@@ -523,7 +523,7 @@ parts = [ball((.44, .46, .44), 44, 30).move(0, -1.28, 2.74),
 for q in (1, -1):
     parts.append(ball((.30, .36, .34), 36, 24).move(q * .155, -1.27, 2.92))                               # twin domes
     parts.append(tube([(q * .20, -1.40, 2.50), (q * .27, -1.66, 2.20), (q * .30, -1.84, 1.96)], [.25, .215, .195], 28, 6))   # tusk sockets
-    parts.append(tube([(q * .34, -1.52, 2.62), (q * .46, -1.42, 2.44), (q * .45, -1.18, 2.34), (q * .34, -1.00, 2.42)], [.085, .078, .075, .07], 18, 6))
+    parts.append(tube([(q * .34, -1.52, 2.62), (q * .455, -1.42, 2.47), (q * .42, -1.24, 2.50), (q * .28, -1.12, 2.66)], [.085, .078, .075, .07], 18, 6))
     parts.append(tube([(q * .16, -1.68, 2.80), (q * .33, -1.62, 2.82), (q * .47, -1.44, 2.76)], [.085, .105, .075], 18, 6))    # brows
 parts.append(tube([(0, -1.50, 2.62), (0, -1.74, 2.36), (0, -1.88, 2.16)], [.30, .235, .20], 28, 6))
 sk = fuse(parts, voxel=.021, smooth=7, tris=10500)
@@ -594,11 +594,13 @@ for i in range(NT):
     p, d = tat(s), unit(tat(s + .02) - tat(max(s - .02, 0)))
     r, h = Tr(s / TLN), TLN / NT
     cf = lathe([(.80 * r, -.55 * h), (.93 * r, -.46 * h), (1.0 * r, -.10 * h), (1.10 * r, .28 * h), (1.13 * r, .42 * h), (1.05 * r, .50 * h), (.86 * r, .46 * h)], 32, 3)
-    b = trunk[min(int(np.searchsorted(td[::10], s) - 1), 5)] if s > 0 else trunk[0]
+    q = np.clip(np.interp(s, td[::10], range(7)) - .5, 0, 5)      # a stiff cuff rides between two bones: no kinks
+    k_ = min(int(q), 4)
+    one_ = lambda g: (setattr(g, 'w', ('map', {trunk[k_]: np.full(len(g.v), 1 - (q - k_)), trunk[k_ + 1]: np.full(len(g.v), q - k_)}, 0)), g)[1]
     if i in (2, 6, 10):
-        m.add(gold(cf.aim(p, d)), b)
+        m.add(one_(gold(cf.aim(p, d))))
     else:
-        m.add(cf.aim(p, d).grad(BONE2, FROST3, 'z', 2.2, .5).use('bone').surface('smooth'), b)
+        m.add(one_(cf.aim(p, d).grad(BONE2, FROST3, 'z', 2.2, .5).use('bone').surface('smooth')))
 m.add(ball((.088, .088, .07), 24, 16).aim(tk[-1], unit(tk[-1] - tk[-3])).paint(FROST3).use('bone').surface('smooth'), trunk[-1])
 
 # Tusks: one long smooth curl each, three gold rings.
@@ -646,7 +648,7 @@ WALLS = []
 for i in range(7):                             # the frost wall: seven broad slabs, shoulder to shoulder on a gentle arc
     k = i - 3
     a = k * .190
-    c = A(0, 1.15, 0) + A(sin(a), -cos(a), 0) * 4.70
+    c = A(0, 1.15, 0) + A(sin(a), -cos(a), 0) * 5.10
     b = m.bone(f'fx_wall{i}', c, c + Z * .5, 'root')
     o = A(sin(a), -cos(a), 0)
     H = 2.30 - .24 * abs(k)
@@ -684,7 +686,7 @@ for q in (1, -1):
     t = np.linspace(0, 1, 33)
     c = A(q * .95, -1.75, 1.75)
     lay = lambda R: c + np.stack([0 * a, -R * cos(a), R * sin(a)], 1)
-    w = .55 * sin(pi * np.minimum(t * .9 + .06, 1)) ** .8
+    w = .55 * sin(pi * np.minimum(t * .97 + .03, 1)) ** .8
     v = np.concatenate([lay(1.95 - w), lay(1.95 - w * .4), lay(1.95)])
     f = [(j * 33 + i, j * 33 + i + 1, (j + 1) * 33 + i + 1, (j + 1) * 33 + i) for j in range(2) for i in range(32)]
     col = np.concatenate([np.column_stack([np.tile(rgb(c_), (33, 1)), al * np.minimum(1, .1 + 1.5 * t)]) for c_, al in ((C2, 0), (C2, .85), (C0, 1))])
@@ -766,8 +768,8 @@ def beast(L, ch, loop=False):
                 p[f'{b}{i}'] = tuple(out_ * o + A(cl(-w[1] * 120 - r[0] * .8, 24), cl(w[0] * 120, 20), 0) * (.7 + .3 * j))
         for i, b in enumerate(trunk):
             g_ = max(f - 2 * i, 0) if not loop else (f - 2 * i) % L
-            k = .4 + .12 * i
-            p[b] = (T_['trunk'][f][0] * k + T_['curl'][f][0] * max(0, i - 1) / 3 + cl(-vs[g_][0] * 2.2, 18) + 2.4 * sin(ph - .55 * i) * e,
+            k = .55
+            p[b] = (T_['trunk'][f][0] * k + T_['curl'][f][0] * i / 8 + cl(-vs[g_][0] * 2.2, 18) + 2.4 * sin(ph - .55 * i) * e,
                     T_['trunk'][f][1] * k, T_['trunk'][f][2] * k + cl(-vs[g_][2] * 2.2, 18) + 4.0 * sin(ph + .9 - .55 * i) * e)
         for i, b in enumerate(tail):
             g_ = max(f - 2 * i, 0) if not loop else (f - 2 * i) % L
@@ -827,7 +829,7 @@ def attack(f):
 
 lift = lambda y, z: (0, y, z)
 play('attack', ATT, attack, hit=HITF, ik={
-    'f.L': {0: 1, 11: 1, 15: 0, 26: 0, SLAM: 1, ATT: 1}, 'f.R': {0: 1, 10: 1, 14: 0, 26: 0, SLAM: 1, ATT: 1},
+    'f.L': {0: 1, 14: 1, 17: 0, 26: 0, SLAM: 1, ATT: 1}, 'f.R': {0: 1, 13: 1, 16: 0, 26: 0, SLAM: 1, ATT: 1},
     'h.L': {0: lift(0, 0)}, 'h.R': {0: lift(0, 0)}})
 c_ = m.clips['attack']['ik']                   # the front feet land a long step ahead, the hind feet follow, then all walk home
 c_['f.L'].update({24: 0})
@@ -879,4 +881,4 @@ for k, st in STEP.items():
     m.clips['attack']['ik'][k] = d
 
 if __name__ == '__main__':
-    m.finish(ao=.42, ao_tint='#3a4f9a', ao_dist=.40, card=dict(clip='attack', frame=22, yaw=38, pitch=4, zoom=1.12))
+    m.finish(ao=.42, ao_tint='#3a4f9a', ao_dist=.40, card=dict(clip='attack', frame=18, yaw=36, pitch=12, zoom=1.22, shift=(-.115, .035)))

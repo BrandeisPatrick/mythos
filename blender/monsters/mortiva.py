@@ -194,14 +194,20 @@ def play(name, L, fn, step=2, extra=(), **kw):
     if not m._stance:
         m.stance({b: norm(k) for b, k in fn(0).items() if not b.startswith('fx')})
     st = {b: norm(k) for b, k in m._stance.items()}
-    keys, used = {}, set()
-    for f in sorted({*range(0, L + 1, step), L, *extra}):
+    frames = sorted({*range(0, L + 1, step), L, *extra})
+    poses = [{b: norm(k) for b, k in fn(f).items()} for f in frames]
+    off_ = lambda i, b: not 0 <= i < len(poses) or b not in poses[i] or (np.ndim(poses[i][b]['scale']) == 0 and poses[i][b]['scale'] <= 2 * HIDDEN)
+    keys = {}
+    for i, (f, p) in enumerate(zip(frames, poses)):
         d = {}
-        for b, k in fn(f).items():
-            k = norm(k)
+        for b in m.bones:                     # an effect that is off waits inside the body, so that it never widens the picture
+            if b.startswith('fx') and off_(i, b):
+                near = [q for q in (i - 1, i + 1) if not off_(q, b)]
+                p[b] = dict(rot=poses[near[0]][b]['rot'], loc=poses[near[0]][b]['loc'], scale=HIDDEN) if near else dict(rot=(0, 0, 0), loc=tuple(A(0, 0, .6) - m.bones[b][0]), scale=HIDDEN)
+        for b, k in p.items():
             s0 = st.get(b, norm({}))
-            if b.startswith('fx'):
-                k['scale'] = k['scale'] if np.ndim(k['scale']) else max(float(k['scale']), HIDDEN)
+            if b.startswith('fx') and not np.ndim(k['scale']):
+                k['scale'] = max(float(k['scale']), HIDDEN)
             e = (quat(k['rot']) @ quat(s0['rot']).inverted()).to_euler('XYZ')
             d[b] = dict(rot=tuple(math.degrees(v) for v in e), loc=tuple(np.subtract(k['loc'], s0['loc'])), scale=k['scale'])
         keys[f] = d
