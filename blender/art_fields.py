@@ -555,17 +555,26 @@ def myth():
 
 def undead():
     """Lantern Graveyard, midnight: the mist round the lantern is Charonyx in his boat."""
-    stage('undead', sky=.10, dark=.35, keep=('prop',))
-    camera((-1.0, -5.2, .8), (.1, 0, 2.2), lens=30, focus=(0, -.3, 1.0), f=8, roll=-3)
-    h = hero('charonyx', 'defend', 1.0, at=(.6, 7.0, 1.3), face=-10, size=1.95); lo, hi = box_of(h)
-    lan = [b.name for b in h['rig'].pose.bones if 'lan' in b.name.lower() or 'lamp' in b.name.lower()]; print('lantern', lan, [b.name for b in h['rig'].pose.bones][:70])
-    shape(h, '#0a2c2a', '#a8f0d4', '#f4ffd8', 7, (1.2, 3.4), 1.9, (-.6, -.2, .8))
-    halo((.6, 11, 6), 8, '#2f8a78', .5, 1.5)
-    terrain(lambda X, Y: .42 * np.exp(-((X * .8) ** 2 + (Y * .7) ** 2) / 1.6) - .42 + .09 * bumps(X, Y, 1.3, 5), stone('earth', '#141a1a', '#27322e', .95, 2.2, .8, .12, 0), (-14, 14), (-6, 20), 200)
-    hero('skullip', 'summon', 1.35, at=(0, 0, 0), face=48, size=1.2, glow=.7)
-    lamp('SPOT', (.8, 6, 5), '#c8ffe4', 40, to=(0, 0, 1), size=.4, angle=46)
-    lamp('AREA', (3.6, -3.2, 2.6), '#d8fff0', 1.6, to=(0, 0, 1), size=1.6)
-    haze_sheet(3.5, .9, 18, 3.0, '#5fae9a', .7, 2); haze_sheet(5.5, 1.8, 22, 4, '#3f8678', .8, 3)
+    stage('undead', sky=.14, dark=.35, keep=('prop',))
+    camera((-1.0, -5.2, .8), (.1, 0, 2.25), lens=30, focus=(0, -.3, 1.0), f=8, roll=-3)
+    h = hero('charonyx', 'defend', 1.0, at=(.9, 8.0, 1.5), face=-12, size=2.35)
+    lan = spot_of(h, 'lantern')
+    shape(h, '#0f4a44', '#c4ffe6', '#f4ffd8', 5, (1.6, 4.2), 1.5, (-.6, -.3, .8), 1.25)
+    halo((.9, 12, 6.5), 10, '#2f9a86', .75, 1.4)
+    bare(orb(lan + V3((0, -.6, -.3)), .22, '#fff0b0', 9)); halo(lan + V3((0, -.8, -.3)), 2.4, '#ffe9a0', 1.1, 2.0)
+    for k, (x, z, w) in enumerate(((-1, 2.4, 1.5), (1.0, 2.0, 1.9), (3.0, 2.6, 1.3))):  # the mist he is made of, drawn along
+        sweep([(x - 6, 6.6, z - .5), (x - 1, 6.4, z + .2), (x + 5, 6.8, z - .3)], [w * .7, w, w * .8], '#6fd8bc', .55, None, seed=k + 2, alpha=.6)
+    terrain(lambda X, Y: .42 * np.exp(-((X * .8 + .4) ** 2 + (Y * .7) ** 2) / 1.6) - .42 + .09 * bumps(X, Y, 1.3, 5), stone('earth', '#1a2220', '#33423c', .95, 2.2, .8, .12, 0), (-14, 14), (-6, 20), 200)
+    g = Geo()
+    for x, y, a, z in ((-2.5, 2.2, .12, 1.25), (2.3, 1.2, -.15, 1.15), (3.4, 3.6, .1, 1.3), (-3.9, 4.6, -.08, 1.4)):  # gravestones
+        c = [(.42 * z, 0), (.42 * z, .72 * z)] + [(.42 * z * math.cos(t), .72 * z + .42 * z * math.sin(t)) for t in np.linspace(0, math.pi, 12)[1:-1]] + [(-.42 * z, .72 * z), (-.42 * z, 0)]
+        rows = [[(x + u * k + v * a, y + d + .10 * v, -.35 + v) for u, v in c] for d, k in ((.0, .92), (.04, 1), (.20, 1), (.24, .92))]
+        g.grid(rows, (False, True), (True, True))
+    geo(g, stone('grave', '#2c3836', '#51625c', .85, 2.4, .7, .10, .5), True, 40)
+    hero('skullip', 'summon', 1.35, at=(-.55, 0, 0), face=44, size=1.15, glow=.7)
+    lamp('SPOT', (1.2, 6, 5), '#c8ffe4', 46, to=(-.5, 0, 1), size=.4, angle=46)
+    lamp('AREA', (3.6, -3.2, 2.6), '#e8fff4', 2.4, to=(-.5, 0, 1), size=1.6)
+    haze_sheet(3.0, .7, 18, 2.4, '#5fae9a', .6, 2); haze_sheet(5.5, 1.6, 22, 3.4, '#3f8678', .8, 3)
 
 
 def leaves(lump, n, size, mats, seed=1, out=.12):
@@ -592,15 +601,15 @@ def leaves(lump, n, size, mats, seed=1, out=.12):
 
 def garden():
     """Glass Garden, early sun: the crown of the old tree and two holes of light in it are the face of Sylvagrand."""
-    stage(None); backdrop('#ffe9a0', '#5fb0c8', '#cfe8b0'); world(1.0)
+    stage(None); backdrop('#ffe9a0', '#5fb0c8', '#cfe8b0'); world(.75)
     camera((.7, -4.8, .35), (0, 0, 2.3), lens=30, focus=(0, -.3, 1.0), f=6, roll=-3)
     L = frozen(hero('sylvagrand', 'attack', .62, at=(-.1, 8.5, -5.2), face=0, size=4.5))
     leaves(L, 110000, .20, None)
     E = [V3((x, 4.6, 6.5)) for x in (-.72, .56)]
     embers(L, '#ffe27a', 5, .3, lambda x, y, z: z > 6.4 and abs(x) < 1.6)
-    lamp('SUN', (0, 0, 9), '#ffedb0', 9, to=V3((0, 0, 9)) + V3((.45, -1, -.75)), size=.3)
+    lamp('SUN', (0, 0, 9), '#ffedb0', 9, to=V3((0, 0, 9)) + V3((.75, -1, -.55)), size=.2)
     for e in E:
-        halo(e + V3((0, 0, .75)), 1.3, '#ffe070', .55, 2.4); shaft(e, (e.x * .3, -.2, .2), .10, .75, '#fff0a8', .35)
+        halo(e + V3((0, 0, .75)), 1.3, '#ffe070', .55, 2.4); shaft(e, (e.x * .3, -.2, .2), .14, 1.1, '#fff0a8', .55)
     q = np.random.RandomState(9)  # the park outside, pale in the morning air
     for y, c, h_ in ((34, '#bcd8b0', 6.0), (27, '#94c090', 3.6)):
         puffs([(x * 2.6 + q.normal(0, .6), y, h_ * q.uniform(.55, 1.0), q.uniform(2.2, 3.4)) for x in range(-9, 10)], shine(c, .8), 3, .30)
@@ -611,6 +620,7 @@ def garden():
     for t in (.35, .7, 1.05):
         a = np.linspace(0, math.pi, 40); d.tube(np.stack([15 * math.cos(t) * np.cos(a), 12 + 9 * math.cos(t) * np.sin(a), 0 * a + 15 * math.sin(t)], 1), .07, 8)
     geo(d, solid('#7f9a80', .4, .6))
+    lamp('SPOT', (-.1, 4.4, 6.4), '#fff0a8', 60, to=(0, 0, .5), size=.4, angle=24)
     hero('bramblit', 'idle', .3, at=(0, 0, 0), face=12, size=1.15)
     terrain(lambda X, Y: .06 * bumps(X, Y, .8, 2) - .03, stone('soil', '#24361a', '#3a5224', .95, 2, .5, cracks=0), (-12, 12), (-6, 16))
     blades(9000, (0, 3.0, 0), 7, .34, vapour('#4a7a30', soft=.5), 2, .012); blades(40, (-1.3, -2.9, -.3), .5, 1.0, solid('#0e2a10', .6), 3, .05); blades(40, (1.7, -2.7, -.3), .5, .9, solid('#0e2a10', .6), 4, .05)
@@ -761,11 +771,14 @@ def arcade():
     """Last Level, a city at night: the lit windows of the skyline are Hiscorion."""
     stage(None); backdrop('#0c1440', '#04050f'); world(.5)
     camera((.7, -5.2, .9), (0, 0, 2.3), lens=30, focus=(0, -.3, 1.1), f=8, roll=-4)
-    hit, dep, col, s = seen(frozen(hero('hiscorion', 'idle', .3)), 11.4, 58); n = hit.shape[1]; q = np.random.RandomState(3)
+    hit, dep, col, s = seen(frozen(hero('hiscorion', 'attack', .59)), 12.2, 60); n = hit.shape[1]; q = np.random.RandomState(3)
     walls, win, roofs = Geo(), {}, []
     i = -10
     while i < n + 10:  # towers, each a few windows wide
-        w = q.randint(9, 15); y = 8 + q.uniform(-1.4, 1.2)
+        w = q.randint(9, 15)
+        if i + 8 < n and i + 8 > 0:  # the gap between two towers goes where it cuts least of him
+            w = min(range(8, 20), key=lambda k: hit[:, i + k - 1].sum() if i + k - 1 < n else 0) 
+        y = 8 + q.uniform(-1.4, 1.2)
         cols = [c for c in range(i, i + w) if 0 <= c < n]
         top = max([int(np.argwhere(hit[:, c]).max()) if hit[:, c].any() else 0 for c in cols] + [q.randint(8, 22)]) + q.randint(1, 4)
         walls.box(((i + (w - 1) / 2 - n / 2) * s, y + .6, -1), ((w - .8) * s, 1.2, 2.2 + top * s), r=.03)
