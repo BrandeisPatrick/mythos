@@ -3,7 +3,6 @@ export const RULES = {
   life: 8000, hand: 5, zones: 5, copies: 3,
   tributes: (level) => (level >= 7 ? 2 : level >= 5 ? 1 : 0),
   firstTurnBattle: false,
-  rally: true, // a player who starts a turn with no monsters and at least 2000 less life than the rival draws one card more
 };
 
 // Spells and traps. The field spell takes its name from the deck. n: the number in the text.
@@ -36,11 +35,11 @@ export const STYLES = {
   Magician: { way: 'Spells', n: 100, name: 'Arcane Rite', text: 'Every spell played leaves a rune. Each rune gives all its monsters 100 ATK. The first spell each turn also draws a card.',
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
     sign: { n: 500, name: 'Falling Constellation', text: 'Spend all your runes. Your rival loses 500 life for each.' },
-    mix: [13, 4, 2], spells: { sign: 2, field: 2, draw: 2, burn: 1, smite: 1, mend: 2, hush: 1 } },
+    mix: [13, 4, 2], spells: { sign: 2, field: 2, draw: 2, burn: 2, smite: 1, mend: 1, hush: 1 } },
   Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of its monsters falls in battle, a small one takes its place. Once a turn.',
     win: 'Flood the field and wash the big ones away.', weak: 'Small monsters. Attacks through defenders.',
     sign: { name: 'Drowning Current', text: 'The rival monster with the highest ATK returns to the hand.' },
-    mix: [19, 3, 1], spells: { sign: 2, field: 1, equip: 2, hush: 1, gale: 1 } },
+    mix: [19, 3, 1], spells: { sign: 2, field: 1, equip: 1, mend: 1, hush: 1, gale: 1 } },
   Tech: { way: 'Machine', n: 300, name: 'Iron Ascent', text: 'Every turn its monsters grow by 300 ATK and DEF.',
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
     sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK.' },
@@ -56,7 +55,7 @@ export const STYLES = {
   Undead: { way: 'Graveyard', name: 'Restless Dead', text: 'Every turn the top card of its deck goes to the graveyard. With fewer than two monsters, a small one comes back from there.',
     win: 'Fill the graves and raise what lies there, from either side.', weak: 'Its own deck runs out. Machines and sticky rivals.',
     sign: { name: 'Grave Dominion', text: 'The strongest fallen monster of either side rises for you, ready to attack.' },
-    mix: [13, 5, 2], spells: { sign: 3, gale: 1, burn: 1, smite: 1, mend: 2, revive: 2 } },
+    mix: [13, 5, 2], spells: { sign: 3, gale: 1, burn: 1, smite: 2, mend: 1, revive: 2 } },
   Garden: { way: 'Drain', n: 500, name: 'Blood Thorns', text: 'Every turn each of its monsters gives 500 life. Life gained is taken from the other side.',
     win: 'Stay alive and bleed the rival dry.', weak: 'Slow. Losing its monsters.',
     sign: { n: 500, name: 'Crimson Harvest', text: 'Gain 500 life for each monster on the field, yours and your rival’s.' },
@@ -80,7 +79,7 @@ export const STYLES = {
   Arcade: { way: 'Lives', n: 100, name: 'Defy Death', text: 'Every monster has two lives. It survives the first lost battle and gains 100 ATK.',
     win: 'Lose, stand up, and come back stronger.', weak: 'Spells and traps, which take every life at once.',
     sign: { n: 300, name: 'One More Life', text: 'One of your monsters gains one more life and 300 ATK.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 2, burn: 2, smite: 1, gale: 2 } },
+    mix: [14, 4, 2], spells: { sign: 3, field: 1, burn: 2, smite: 1, gale: 2, mend: 1 } },
   Racer: { way: 'Speed', n: 1200, name: 'First Blood', text: 'A monster has 1200 more ATK on the turn it is summoned.',
     win: 'Hit first and overtake the defenders.', weak: 'Out of breath after the first strike.',
     sign: { name: 'Overtake', text: 'One of your monsters may attack past the defenders this turn.' },
@@ -191,7 +190,6 @@ export class Duel {
     const card = p.deck.shift();
     p.hand.push(card);
     const out = [{ e: 'draw', p: this.player, card }];
-    if (RULES.rally && p.deck.length && !p.field.some(Boolean) && p.life + 2000 <= this.foe.life) { const c = p.deck.shift(); p.hand.push(c); out.push({ e: 'draw', p: this.player, card: c }); }
     return [...out, ...this.upkeep()];
   }
   // What the deck's own rule does at the start of the turn.
