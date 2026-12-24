@@ -29,5 +29,11 @@ try {
   need(x[0] !== null && x.join() === y.join(), `the duel ended the same on both pages: side ${x[0]} won in turn ${x[2]}`);
   await A.waitForFunction(() => !document.getElementById('over').hidden); await B.waitForFunction(() => !document.getElementById('over').hidden);
   const t = [await A.textContent('#over h2'), await B.textContent('#over h2')]; need(t.sort().join() === 'Defeat,Victory', 'one sees Victory, the other Defeat');
+  const seed = await A.evaluate(() => game.d.seed); await A.click('#again'); await B.waitForFunction(() => document.getElementById('again').classList.contains('lit'), null, { timeout: 5000 });
+  need(await A.isDisabled('#again') && await A.textContent('#again') === 'Waiting', 'a rematch: one asks, the button of the other lights up'); await B.click('#again');
+  for (const p of [A, B]) await p.waitForFunction((k) => game.d.seed !== k && game.d.winner === null && document.getElementById('over').hidden, seed, { timeout: 8000 });
+  const h = () => [game.d.seed, game.d.player, game.d.check(), game.d.me && document.querySelectorAll('#hand button').length > 3].join();
+  need(await A.evaluate(h) === await B.evaluate(h), 'the next duel starts the same on both pages');
+  await A.goBack(); need(await A.evaluate(() => !document.getElementById('sure').hidden && !document.body.classList.contains('choosing')), 'the back button asks before it leaves'); await A.goBack(); need(await A.evaluate(() => document.getElementById('sure').hidden && !!game.d), 'back once more goes on with the duel');
   need(!errs.length, 'no errors');
 } catch (e) { console.log('FAILED', e.message, [...new Set(errs)].join('\n')); process.exitCode = 1; } finally { await b.close(); s.close(); }
