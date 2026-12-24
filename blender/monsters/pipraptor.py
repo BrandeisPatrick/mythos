@@ -1462,4 +1462,4 @@ fx = [dict(bone='fx_wind1', start=1, peak=6, hold=BO - 2, end=BO + 7, loc=(0, 0,
 mo.clip('summon', SL, kp, fx=fx, after=joined(IDLE[0], SL, 14, hatch))
 
 if __name__ == '__main__':
-    m.finish(soft=1, ao=.35, ao_dist=.3, ao_tint='#6a3a40', card=dict(clip='summon', frame=46, yaw=36, pitch=-3, zoom=1.5, shift=(.025, 0)))
+    m.finish(soft=1, ao=.35, ao_dist=.3, ao_tint='#6a3a40', card=dict(clip='summon', frame=46, yaw=36, pitch=-3, zoom=1.5, shift=(-.085, 0)))
