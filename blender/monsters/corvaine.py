@@ -1176,10 +1176,12 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - np.array(HEAD[b]))) for b in FXB})
     else:                                      # hand over to the idle clip without a jump
         for f in range(L + 1):
-            w = max(1 - f / 4, 1 - (L - f) / 6, 0)
-            if w > 0:
-                for b in SPR:
-                    bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], float(smoothstep(w)))
+            w = max(0 if name == 'summon' else 1 - f / 4, 1 - (L - f) / 6, 0)
+            if w > 0:                          # every bone starts and ends in the first pose of idle; an entrance only ends there
+                w = float(smoothstep(w))
+                for b in ST.q:
+                    bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], w)
+                    bodies[f].l[b] = bodies[f].l[b].lerp(ST.l[b], w)
     keep = range(0, L + 1, 2 if loop else 1)
     out = {f: {b: dict(rot=_e(bodies[f].q[b] @ ST.q[b].inverted()), loc=tuple(bodies[f].l[b] - ST.l[b])) for b in ST.q if b != 'root'} for f in keep}
     for f in keep:
@@ -1385,6 +1387,39 @@ def defend_fx(B):
 
 
 make('defend', 62, DEF, fx=defend_fx, guard=(14, 45))
+
+# ================================================================ summon: the ravens come home, the cloak flies open, the fan snaps out
+
+shut = {**hold, 'fo': (.0,)}
+SUM = {
+    0: dict(hp=(0, .10, 1.02), hr=(8, 0, 0), cr=(26, 0, 0), er=(34, 0, 0), bl=(0,), cl=(21,), co=(12,), cre=(8,), **shut),
+    16: dict(hp=(0, .10, 1.01), hr=(8, 0, 0), cr=(28, 0, 0), er=(36, 0, 0), bl=(-1,), cl=(22,), co=(12,), cre=(8,), **shut),
+    22: dict(hp=(0, .08, 1.10), hr=(4, 0, -8), cr=(14, 0, -14), er=(16, 0, 0), bl=(4,), cl=(16,), co=(4,), **shut),
+    28: dict(hp=(0, .02, 1.31), hr=(-3, 0, -6), cr=(-9, 0, -10), er=(-12, 0, 4), ar=(-.80, -.30, 2.42), dr=(-.55, -.25, .80), nr=(.75, -.30, .55), al=(.80, -.34, 2.05), dl=(.75, -.50, .30), nl=(-.2, .2, .95),
+             fo=(1,), bl=(34,), cl=(-8,), co=(-10,), cre=(-14,), ta=(-10,)),
+    36: dict(hp=(0, .02, 1.30), hr=(-2, 0, -6), cr=(-6, 0, -10), er=(-12, 0, 4), ar=(-.80, -.32, 2.38), dr=(-.60, -.25, .75), nr=(.70, -.28, .60), al=(.78, -.36, 2.04), dl=(.75, -.50, .30), nl=(-.2, .2, .95),
+             fo=(1,), bl=(20,), cl=(-4,), co=(-4,), cre=(-6,)),
+    50: dict(hp=(0, .03, 1.265), cr=(5, 0, -8), er=(-4, 0, 5), bl=(4,), fo=(1,)),
+}
+
+
+def summon_fx(B):
+    out = []
+    for i, n in enumerate(RV):                 # they circle in and fold away into the cloak
+        def fly(f, t, i=i):
+            at = lambda q: (lambda k: V(math.cos(2 * math.pi * i / 12 + 4.6 * k) * (2.5 - 2.15 * k ** 1.5), math.sin(2 * math.pi * i / 12 + 4.6 * k) * (2.5 - 2.15 * k ** 1.5), .5 + (i % 3) * .55 + 1.0 * k))(max(q - .5, 0) / 24.5)
+            d = unit(at(f + .5) - at(f - .4))
+            s = .85 * RAMP(t, (0, .1), (.15, 1), (.8, 1), (1, .1))
+            return at(f), Vector((0, -1, 0)).rotation_difference(Vector(d)), V(s, s, s * (1.2 + math.sin(f * 1.5 + i * 1.3)))
+        out.append((n, 1, 25, fly))
+    out.append(('fx_halo', 3, 50, lambda f, t: ((0, 0, .04), (0, 0, f * 3), RAMP(f, (3, .05), (12, .85), (23, .75), (30, 1.25), (42, 1.2), (50, .02)))))
+    out.append(('fx_shock', 25, 35, lambda f, t: ((0, .30, 2.0), (0, 0, 0), .5 + 1.7 * t ** .6 if t < 1 else 0)))
+    out.append(('fx_plumeA', 25, 50, lambda f, t: ((0, .1, 1.8 - .6 * t * t), (0, 100 * t ** .7, 50 * t), RAMP(t, (0, .4), (.2, 1.5), (.65, 1.9), (1, .02)))))
+    out.append(('fx_plumeB', 26, 48, lambda f, t: ((0, .0, 1.7 - .4 * t * t), (0, -110 * t ** .7, 90), RAMP(t, (0, .4), (.2, 1.3), (.65, 1.7), (1, .02)))))
+    return out
+
+
+make('summon', 63, SUM, fx=summon_fx)
 
 CARD = dict(clip='attack', frame=9, yaw=5, pitch=16, zoom=1.22, shift=(.0, .0))
 
