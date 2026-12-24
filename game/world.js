@@ -15,7 +15,7 @@ import { createSeals } from './seals.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
-const SPAN = { small: 2.1, medium: 2.8, ace: 3.9 }; // metres across on the board, so that the rank shows at a glance
+const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board, so that the rank shows at a glance
 export const PITCH = 3, ROW = 3.1, BACK = 6.7, CARD = [1.9, 2.72]; // zone distance, monster row, spell row, card size
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils;
@@ -228,6 +228,18 @@ export function createWorld(canvas) {
     tween(now || calm ? 0.01 : 0.9, (t) => { o.clear(1 - smooth(t, 0.15, 1)); o.shine(2 * Math.sin(Math.PI * Math.min(t * 1.3, 1))); line.material.opacity = 0.85 * t; });
   }
 
+  // The twenty places are sheets of frosted glass in the colours of the two decks.
+  const panes = (() => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 208; c.height = 256;
+    const box = (d, r) => { g.beginPath(); g.roundRect(d, d, 208 - 2 * d, 256 - 2 * d, r); }, l = g.createLinearGradient(0, 0, 150, 256); l.addColorStop(0, '#ffffff66'); l.addColorStop(0.5, '#ffffff33'); l.addColorStop(1, '#ffffff4d');
+    box(5, 20); g.fillStyle = l; g.fill(); g.strokeStyle = '#ffffffd9'; g.lineWidth = 3; g.stroke();
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const o = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.46, 3.02).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }), 20), at = new THREE.Matrix4();
+    o.frustumCulled = false; o.renderOrder = 0; for (let i = 0; i < 20; i++) { const s = spot(i < 10 ? 0 : 1, i % 5, i % 10 > 4); o.setMatrixAt(i, at.makeTranslation(s.x, 0.008, s.z)); o.setColorAt(i, new THREE.Color('#fff')); }
+    scene.add(o); return o;
+  })();
+  function stain(p, color) { if (panes[p] === color) return; panes[p] = color; const c = new THREE.Color({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), 0.2); for (let i = 0; i < 10; i++) panes.setColorAt(p * 10 + i, c); panes.instanceColor.needsUpdate = true; }
+
   // The deck and the fallen lie beside the zones, as high as they have cards; the one that fell last lies open on top.
   const piles = [{}, {}], home0 = (p, kind) => { const k = p ? -1 : 1; return V(k * 3 * PITCH, 0, k * (kind === 'deck' ? BACK : ROW)); };
   function pile(p, kind, n, top) {
@@ -252,7 +264,7 @@ export function createWorld(canvas) {
   const open = (d, p, c) => c && (c.slug ? d.cards[c.slug] : d.face?.(c.kind, p) ?? null); // what is painted on the front
   const sky = (p) => V(p ? -1.5 : 1, 3.4, p ? -BACK - 5 : BACK + 4.5); // cards come from the hand of their owner
   function sync(d) {
-    const fly = mode === 'board' && clock > 0.5 && !d.still;
+    const fly = mode === 'board' && clock > 0.5 && !d.still; d.colors?.forEach((c, p) => stain(p, c));
     for (const p of [0, 1]) if (d.side[p].deck) {
       const g = d.side[p].grave; if (d.side[p].back) seals.sync(p, d.side[p].back.some((b) => b?.up && b.kind === 'sign'), d.side[p].count ?? 0, fly);
       pile(p, 'deck', d.side[p].deck.length); pile(p, 'grave', g.length, open(d, p, g.at(-1)));
@@ -275,10 +287,12 @@ export function createWorld(canvas) {
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; } else { burn(behind[p][z]); behind[p][z] = null; } }
     }
   }
+  // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
+  const rest = (s) => s.p ? 0 : Math.PI + (s.at.x > 0.1 ? 0.95 : -0.95);
   function enter(s) {
     s.body = raise(s.info).then((m) => {
       if (s.gone) return null;
-      s.m = m; m.home = s.at.clone(); m.face = s.p ? 0 : Math.PI; m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
+      s.m = m; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); return null; });
   }
@@ -408,7 +422,7 @@ export function createWorld(canvas) {
     if (!s.m) return;
     if (s.up) await Promise.race([s.up, pause(0.9)]);
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
-    if (long && !calm) { const c = frame(stage(s.m), p ? 0.45 : Math.PI - 0.5, 0.33, [H * 0.2, W * 0.13, H * 0.26, W * 0.13]); mode = 'close'; lit = [s.at]; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
+    if (long && !calm) { const c = frame(stage(s.m), s.m.face + (s.at.x > 0.1 ? -0.5 : 0.45) * (p ? 1 : -1), 0.33, [H * 0.2, W * 0.13, H * 0.26, W * 0.13]); mode = 'close'; lit = [s.at]; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
     await pause(long ? time + 0.35 : Math.min(time, 0.9));
     if (long) home();
   }
@@ -469,10 +483,10 @@ export function createWorld(canvas) {
     if (dust) dust.material.uniforms.t.value = clock;
     time.value = clock;
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
-      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, rest = { small: 0.45, medium: 0.6, ace: 0.85 }[m.rank]; m.u.uPower.value += ((busy ? 1.35 : rest) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
+      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, calmly = { small: 0.12, medium: 0.16, ace: 0.28 }[m.rank]; m.u.uPower.value += ((busy ? 1.35 : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
       if (m.root.visible) vfx.aura(m, dt, m.u.uPower.value);
     }
-    if (mode === 'show' && view) sway();
+    panes.visible = mode !== 'show'; if (mode === 'show' && view) sway();
     if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
     const f = calm ? 1 : 1 - Math.exp(-want.quick * dt); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.shake *= Math.exp(-7 * dt);
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
