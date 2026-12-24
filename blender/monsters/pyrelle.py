@@ -319,11 +319,11 @@ k = np.argsort(oa)
 pa = np.linspace(-pi, pi, 80, endpoint=False)
 pd = np.interp(pa, oa[k], od[k], period=2 * pi)
 rows, col = [], []
-for t, c in ((0, '#ffeaa6'), (.3, '#ffeaa6'), (.52, '#ffe89c'), (.70, '#ffe38c'), (.78, '#ffd265'), (.92, '#ffc248'), (.985, '#ffb83a'), (1.03, '#ff7e1a')):
+for t, c in ((0, '#ffac3a'), (.3, '#ffac3a'), (.52, '#ffa636'), (.70, '#ff9f30'), (.78, '#ff962a'), (.92, '#ff8c24'), (.985, '#fb821e'), (1.03, '#f06412')):
     rows.append((t * pd, c))
 for t in np.linspace(.08, 1, 17):
     th = (1.03 * pd) * (1 - t) ** 1.5 + (1 - (1 - t) ** 1.5) * (1.0 + (pi - 1.0) * t)
-    rows.append((th if t < 1 else th * 0 + pi, mix('#ff7a18', '#c23a12', smoothstep(t, .05, .8))))
+    rows.append((th if t < 1 else th * 0 + pi, mix('#ee6212', '#a82c0e', smoothstep(t, .05, .8))))
 Rf = np.array(Euler((-.115, 0, 0)).to_matrix())        # the middle of the face looks up a little
 pt = []
 for th, c in rows:
@@ -338,21 +338,19 @@ for az, el, wa, we, c, k in ((-50, 16, 7, 17, '#fff4d8', .95), (52, -34, 16, 6, 
     u, w = np.degrees(np.arctan2(n[:, 0], -n[:, 1])) - az, np.degrees(np.arcsin(np.clip(n[:, 2], -1, 1))) - el
     g.tint(c, smoothstep(np.hypot(u / wa, w / we), 1.15, .55) * k)
 m.add(g.use('glow:#ff9a2e'), 'head')
+# A stern face: narrow slanted sockets with burning slits, heavy brows that press down on them, a thin closed mouth.
+EYE_ = A((-.038, -.016), (-.014, .004), (.018, .021), (.050, .032), (.043, .006), (.018, -.014), (-.012, -.022))      # from the nose outwards
 for q, n in ((1, '.L'), (-1, '.R')):
-    ex = q * .062
-    m.add(onto(flat(circle(1, 28) * [.029, .047], .003, .006, 4), face(.010, ex, .022)).paint(INK).use('glow:#4a0a1c'), 'eye' + n)
-    m.add(onto(flat(circle(1, 18) * [.0115, .0165], .003, .003, 2), face(.018, ex + .008, .042)).paint('#ffffff').use('glow:#ffffff'), 'eye' + n)
-    m.add(onto(flat(circle(1, 16) * [.0065, .009], .003, .002, 2), face(.018, ex - .010, .004)).paint(EMBER1).use('glow:#ff8a2a'), 'eye' + n)
-    m.add(onto(flat(circle(1, 20) * [.021, .013], .002, .002, 2), face(.009, q * .100, -.034)).paint(EMBER1).use('glow:#ff8a2a'), 'head')
-    b = spline([(q * .036, .084), (q * .064, .098 if q > 0 else .092), (q * .092, .086)], 6) + ([0, .016] if q > 0 else [0, -.004])
-    m.add(tube(globe(b[:, 0], b[:, 1], HR + .011), [.005 + .0045 * sin(pi * k) for k in np.linspace(0, 1, len(b))], 8, 1).paint(INK).use('glow:#4a0a1c'), 'brow' + n)
-# A lopsided grin.
-o = A((-.040, -.028), (-.012, -.036), (.018, -.034), (.050, -.018), (.050, -.034), (.036, -.062), (.012, -.076), (-.014, -.070), (-.034, -.050))
-m.add(onto(flat(sm(o, 4), .003, .003, 4), face(.011, 0, -.006)).paint(INK).use('glow:#4a0a1c'), 'head')
-o = A((-.012, -.066), (.010, -.056), (.032, -.058), (.028, -.066), (.012, -.073))
-m.add(onto(flat(sm(o, 4), .003, .002, 3), face(.0165, 0, -.006)).paint(EMBER0).use('glow:#ff5a1e'), 'head')
-o = A((.026, -.030), (.043, -.024), (.036, -.043))
-m.add(onto(flat(o, .003, .002, 2), face(.0165, 0, -.006)).paint('#ffffff').use('glow:#ffffff'), 'head')
+    ex = q * .064
+    sock = EYE_ * [q, 1]
+    m.add(onto(flat(sm(sock, 5), .003, .005, 4), face(.010, ex, .020)).paint(INK).use('glow:#2c1050'), 'eye' + n)
+    mid = A(q * .006, .003)
+    m.add(onto(flat(sm(mid + (sock - mid) * [.74, .56], 5), .003, .003, 3), face(.0165, ex, .020)).grad('#ffe886', '#fffdf0', 'z').use('glow:#ffd25a'), 'eye' + n)
+    m.add(onto(flat(circle(1, 16) * [.0052, .0115], .003, .002, 2), face(.021, ex + q * .008, .024)).paint(INK).use('glow:#2c1050'), 'eye' + n)
+    b = spline([(q * .020, .034), (q * .052, .056), (q * .090, .080), (q * .122, .088)], 6)
+    m.add(tube(globe(b[:, 0], b[:, 1], HR + .013), [.004 + .0085 * sin(pi * min(k * 1.25 + .12, 1) ** .8) for k in np.linspace(0, .86, len(b) - 1)] + [0], 8, 1).paint(INK).use('glow:#2c1050'), 'brow' + n)
+b = spline([(-.048, -.058), (-.018, -.056), (.016, -.057), (.050, -.058)], 6)
+m.add(tube(globe(b[:, 0], b[:, 1], HR + .009), [.0008 + .0032 * sin(pi * k) for k in np.linspace(.04, .96, len(b))], 8, 1).paint(INK).use('glow:#2c1050'), 'head')
 # Lantern frame behind the face: four slim ribs and an equator that stops at the cheeks.
 for a in (105, 150, 210, 255):
     e = np.radians(np.linspace(-58, 60, 13))
@@ -1025,8 +1023,8 @@ IDLE0 = dict(keys[0])                                    # where every bone stan
 hems = lambda front, lift: {f'hem{i}': {'add': A(-1, 0, 0) * front * max(cos(2 * pi * i / NH + .28), 0) ** 3, 'loc': (0, -.02 * lift, lift * max(cos(2 * pi * i / NH + .28), 0) ** 3)}
                             for i in range(NH)}
 ATT, STAMP, OPEN, JOIN, BANG = 70, 16, 19, 34, 40
-glare = {'eye.L': dict(scale=(1.05, .72, 1)), 'eye.R': dict(scale=(1.05, .72, 1)),
-         'brow.L': dict(loc=(0, 0, -.014), rot=(0, 10, 0)), 'brow.R': dict(loc=(0, 0, -.010), rot=(0, -10, 0))}
+glare = {'eye.L': dict(scale=(1.08, .88, 1)), 'eye.R': dict(scale=(1.08, .88, 1)),
+         'brow.L': dict(loc=(0, 0, -.006), rot=(0, 4, 0)), 'brow.R': dict(loc=(0, 0, -.006), rot=(0, -4, 0))}
 over = lambda *z: tuple((v, -16) for v in z)       # pages that have turned to the other side lie bent over it
 keys = {
     0: {**hems(0, 0), **blink(1), 'foot.R': dict(loc=(0, 0, 0))},
@@ -1034,7 +1032,7 @@ keys = {
         **arms((-30, 20, 30, 20), (-40, 20, 40, 20)), 'foot.R': dict(loc=(0, 0, 0)), **hems(0, 0)},
     11: {**book((1.38, .08, 1.22), (-10, 0, 32), 0), 'hips': dict(loc=(.055, .07, .035), rot=(-9, 6, -16)), 'chest': (-12, 5, -14), 'head': (-2, -6, 14),
          **arms((34, 10, 42, 6), (40, 14, 48, 10)), 'foot.R': dict(loc=(-.01, -.07, .17), rot=(-26, 0, 0)), **hems(38, .17),
-         'brow.L': dict(loc=(0, 0, .010)), 'brow.R': dict(loc=(0, 0, .006))},
+         'brow.L': dict(loc=(0, 0, .002)), 'brow.R': dict(loc=(0, 0, .002))},
     13: {'foot.R': dict(loc=(-.01, -.08, .18), rot=(-24, 0, 0)), **hems(38, .18), **book((1.37, .09, 1.25), (-8, 0, 33), 0)},
     STAMP: {'foot.R': dict(loc=(-.01, -.05, 0)), **hems(4, 0), 'hips': dict(loc=(-.03, -.09, -.12), rot=(12, -5, 10)), 'chest': (16, -3, 16), 'head': (-20, 4, -12),
             **arms((-20, 24, 0, 10), (8, -34, 6, 0)), **book((1.40, -.08, 1.02), (-26, 2, 12), .05), **glare},
@@ -1050,7 +1048,7 @@ keys = {
     BANG + 6: {'hips': dict(loc=(-.02, -.14, -.05), rot=(8, -3, 11)), 'chest': (9, -2, 15), 'head': (-20, 4, -16), **arms((20, 8, 10, 0), (16, 80, 2, 4)),
                **book((1.54, -.08, 1.12), (-44, 3, -9), 1.0, over(-132, -118, -90)), **glare, 'foot.R': dict(loc=(-.01, -.05, 0))},
     BANG + 12: {**book((1.52, -.04, 1.08), (-42, 5, -10), 1.0, over(-95, -65, -34)), 'foot.R': dict(loc=(-.005, -.025, .05), rot=(-6, 0, 0)), **blink(1.1),
-                'brow.L': dict(loc=(0, 0, .010)), 'brow.R': dict(loc=(0, 0, .006))},
+                'brow.L': dict(loc=(0, 0, .002)), 'brow.R': dict(loc=(0, 0, .002))},
     BANG + 17: {**book((1.47, -.01, 1.05), (-40, 6, -10), 1.0, (-45, -20, -8)), 'foot.R': dict(loc=(0, 0, 0)),
                 'hips': dict(loc=(0, 0, .0), rot=(-2, 0, 0)), 'chest': (-3, 0, 0), 'head': (2, -6, 4), **arms((-6, 14, 32, 16), (-24, 30, 84, 26))},
 }
@@ -1114,7 +1112,7 @@ m.clip('attack', ATT, drag(ATT, keys), fx=[
 
 # ---------------------------------------------------------------- summon: head bowed over the shut book; it rises, she throws it open, the page burns
 
-SUM, WAKE = 56, 22
+SUM, WAKE = 60, 22
 wait_ = {**book((1.30, -.10, .74), (-14, 2, 24), 0), 'hips': dict(loc=(0, .02, -.10), rot=(7, 0, -6)), 'chest': (13, 0, -8), 'head': (20, 2, -8), **arms((-34, 26, 26, 24), (-44, 26, 40, 26)), **blink(.5)}
 keys = {
     0: {**hems(0, 0), **wait_}, 9: {**wait_, **hems(0, 0)},
@@ -1147,7 +1145,7 @@ m.clip('summon', SUM, keys, fx=[
 G0, G1, DEF = 12, 42, 60
 SHUT = (-34, 0, 90)
 SP_ = lambda dz=0, dy=0: tuple(A(-.40, -.60, .80) + A(0, dy, dz))
-squeeze = {'eye.L': dict(scale=(1.15, .22, 1)), 'eye.R': dict(scale=(1.15, .5, 1))}
+squeeze = {'eye.L': dict(scale=(1.08, .6, 1)), 'eye.R': dict(scale=(1.08, .6, 1))}
 
 
 def shield(pos, lean, k=0.0):
