@@ -1483,6 +1483,9 @@ lid = lambda d: euler(LID_AX, d)
 gauge_turn = lambda d: euler(m.gauge_n, d)
 
 
+IDLE0 = {}                                                          # where every bone stands when the idle begins
+
+
 def idle():
     L = 90
     f = np.arange(L + 1)
@@ -1504,6 +1507,7 @@ def idle():
     common(a)
     shoal(a, lambda i, f: (PILOT0[i] + f / L / 3, A(.05 * math.sin(4 * math.pi * f / L), 0, .06 * math.sin(6 * math.pi * f / L)), 0))
     m.clip('idle', L, a.keys(), loop=True)
+    IDLE0.update({q: {b: np.array(v[0], float) for b, v in getattr(a, q).items()} for q in ('rot', 'loc', 'sc')})
 
 
 HIT = 42
@@ -1633,7 +1637,50 @@ def defend():
     m.clip('defend', L, a.keys(), guard=(13, 47))
 
 
+def summon():
+    """It lies in the dark with its lamp out. The lamp flares, the eyes open, the great mouth roars."""
+    L = 60
+    P = lambda v0, v1, v2=Z: [(0, v0), (13, v0), (24, v1, 'o'), (38, v1), (52, v2), (L, v2)]
+    T = mirror_({
+        'body': {'rot': [(0, (15, 0, 6)), (13, (16, 0, 6)), (20, (4, 0, 2)), (27, (-17, 0, -3), 'o'), (38, (-15, 0, 3)), (47, (4, 0, 0)), (L, Z)],
+                 'loc': [(0, (0, .25, -.26)), (13, (0, .27, -.28)), (27, (0, .10, .34), 'o'), (38, (0, -.18, .30)), (48, (0, -.05, -.05)), (L, Z)]},
+        'skull': {'rot': [(0, (6, 0, 0)), (14, (7, 0, 0)), (26, (-26, 0, 0), 'o'), (38, (-24, 0, 0)), (46, (4, 0, 0), 'i'), (54, Z), (L, Z)]},
+        'jaw': {'rot': [(0, (-19, 0, 0)), (14, (-20, 0, 0)), (26, (46, 0, 0), 'o'), (30, (50, 0, 0)), (34, (46, 0, 0)), (38, (49, 0, 0)), (46, (-20, 0, 0), 'i'), (54, (-2, 0, 0)), (L, Z)]},
+        'puff': {'scale': [(0, .97), (14, .96), (27, 1.18, 'o'), (38, 1.14), (46, .97), (L, 1)]},
+        'flame': {'scale': [(0, .12), (8, .12), (12, 1.35, 'o'), (18, 1.05), (38, 1.15), (L, 1)]},
+        'tongue1': {'rot': P(Z, (-14, 0, 0))}, 'tongue2': {'rot': P(Z, (-20, 0, 0))}, 'tongue3': {'rot': P(Z, (-24, 0, 0))},
+        'lid.L': {'rot': [(0, lid(88)), (12, lid(88)), (17, lid(-22), 'o'), (38, lid(-20)), (50, Z), (L, Z)]},
+        'lure1': {'rot': P((12, 0, 0), (-20, 0, 0))}, 'lure2': {'rot': P((8, 0, 0), (-12, 0, 0))}, 'lure3': {'rot': P((6, 0, 0), (-10, 0, 0))},
+        'pec1.L': {'rot': P((0, 16, -34), (0, -26, 24))}, 'pec2.L': {'rot': P((0, 14, -24), (0, -20, 10))},
+        'pelvic1.L': {'rot': P((-16, 8, 0), (18, -12, 0))},
+        **{f'dors{i + 1}': {'rot': P((v, 0, 0), (-v * .5, 0, 0))} for i, v in enumerate((26, 20, 16, 12))},
+        **{f'tail{i + 1}': {'rot': P((0, 0, 12), (0, 0, -12))} for i in range(4)},
+        **{f'ray{i}_1.L': {'rot': P((0, 8, (3.5 - i) * 6), (0, -8, (3.5 - i) * -5))} for i in range(1, 7)},
+        'fx_flare': {'scale': [(0, 0), (8, 0), (13, 1.05, 'o'), (17, .8), (24, 0)]},
+        'fx_halo': {'scale': [(0, 0), (9, 0), (16, 1.0, 'o'), (24, 1.5, 'l'), (28, 0)]},
+        'fx_mouth': {'scale': [(0, 0), (18, 0), (26, 1.1), (37, 1.0), (43, 0)]},
+    })
+    a = Act(L, T)
+    a.rot['needle'] = np.array([gauge_turn(float(track([(0, 120), (10, 120), (26, -120, 'o'), (38, -95), (L, 0)], f))) for f in range(L + 1)])
+    swim(a, (4, 6, 8, 9), 2, .6, np.sin(np.pi * np.arange(L + 1) / L))
+    common(a)
+    shoal(a, lambda i, f: (PILOT0[i] - .10 * (1 - float(smoothstep(f, 0, 50))), A(0, 0, -.35) * (1 - float(smoothstep(f, 8, 40))), 0))
+    w = smoothstep(np.arange(L + 1), L - 16, L)
+    for q, rest in (('rot', Z), ('loc', Z), ('sc', 1.0)):           # land exactly in the first pose of the idle
+        D = getattr(a, q)
+        for b in set(D) | set(IDLE0[q]):
+            if b.startswith('fx_'):
+                continue
+            v = np.array(D[b], float) if b in D else np.tile(np.asarray(rest, float), (L + 1, 1)) if q != 'sc' else np.ones(L + 1)
+            e = IDLE0[q].get(b, np.asarray(rest, float)) - v[L]
+            v = v + (w[:, None] * e if v.ndim == 2 else w * e)
+            D[b] = v if q != 'sc' else list(v)
+    a.extra = {9, 11, 13, 15, 17}
+    m.clip('summon', L, a.keys())
+
+
 idle()
+summon()
 attack()
 defend()
 
