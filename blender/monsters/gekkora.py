@@ -1108,10 +1108,12 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - np.array(HEAD[b]))) for b in FXB})
     else:                                      # hand over to the idle clip without a jump
         for f in range(L + 1):
-            w = max(1 - f / 4, 1 - (L - f) / 6, 0)
-            if w > 0:
-                for b in SPR:
-                    bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], float(smoothstep(w)))
+            w = max(0 if name == 'summon' else 1 - f / 4, 1 - (L - f) / 6, 0)
+            if w > 0:                          # every bone starts and ends in the first pose of idle; an entrance only ends there
+                w = float(smoothstep(w))
+                for b in ST.q:
+                    bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], w)
+                    bodies[f].l[b] = bodies[f].l[b].lerp(ST.l[b], w)
     keep = range(0, L + 1, 2 if loop else 1)
     out = {f: {b: dict(rot=_e(bodies[f].q[b] @ ST.q[b].inverted()), loc=tuple(bodies[f].l[b] - ST.l[b])) for b in ST.q if b != 'root'} for f in keep}
     for f in keep:
@@ -1366,6 +1368,40 @@ def ghost(B):
 
 
 ghost(bodies[GONE - 1])
+
+# ================================================================ summon: he unfolds, and fifteen knives stand round him like a halo
+
+low = dict(al=(.10, -.44, 1.50), ar=(-.13, -.42, 1.44), dl=(-.75, -.30, .55), dr=(.75, -.30, .55), nl=(.4, -.9, .1), nr=(-.4, -.9, .1), pl=(1, .1, -.6), pr=(-1, .1, -.6))
+spread = two((.80, -.24, 1.62), (.6, -.35, .85), (.5, .2, -.8), (1, .3, -.8))
+SUM = {
+    0: dict(hp=(0, .10, .66), hr=(10, 0, 0), cr=(34, 0, 0), er=(30, 0, 0), wg=(-8,), tk=(-6, 0, .5), ey=(0, 18, 0, 18), **low),
+    12: dict(hp=(0, .10, .655), hr=(10, 0, 0), cr=(35, 0, 0), er=(32, 0, 0), wg=(-8,), tk=(-6, 0, .5), ey=(0, 18, 0, 18), **low),
+    18: dict(hp=(0, .08, .74), hr=(4, 0, 0), cr=(18, 0, 0), er=(12, 0, 0), ey=(0, 0, 0, 0), wg=(2,), **low),
+    25: dict(hp=(0, .04, .91), hr=(-2, 0, 0), cr=(-4, 0, 0), er=(-12, 0, 0), wg=(14,), tk=(4, 0, -.6), ey=(0, 0, 0, 0), **spread),
+    38: dict(hp=(0, .04, .90), hr=(-2, 0, 0), cr=(-2, 0, 0), er=(-10, 0, 0), wg=(11,), tk=(3, 0, -.5), ey=(0, 0, 0, 0), **spread),
+    47: dict(hp=(0, .0, .80), hr=(5, 0, 6), cr=(17, 0, -2), er=(-6, 0, -2), wg=(-2,), al=(.40, -.52, 1.34), ar=(-.24, -.50, 1.44), ey=(0, 0, 0, 0)),
+}
+
+
+def summon_fx(B):
+    out = []
+    mid = V(0, .05, 1.25)
+    for i in range(15):
+        p, q, _ = knife_at(i, 33)
+        d = .25 * abs(i - 7)
+        a = 17 + int(d)
+
+        def go(f, t, p=p, q=q, a=a, i=i):
+            e = float(smoothstep(f, a, a + 7))
+            return mid * (1 - e) + p * e + V(0, 0, .02 * math.sin(f * .45 + i)), q, RAMP(f, (a, .1), (a + 4, 1), (39, 1), (43, .02))
+        out.append((KN[i], a, 43, go))
+    out.append(('fx_veil', 4, 46, lambda f, t: ((0, 0, .04), (0, 0, f * 5), RAMP(f, (4, .05), (12, .95), (17, .85), (24, 1.35), (38, 1.3), (46, .02)))))
+    out.append(('fx_shock', 18, 27, lambda f, t: ((0, .1, 1.35), (0, 0, 0), .4 + 1.3 * t ** .6 if t < 1 else 0)))
+    out.append(('fx_charmB', 39, 57, lambda f, t: ((0, .05, 1.5 - .4 * t * t), (0, 120 * t ** .7, 40 * t), RAMP(t, (0, .5), (.2, 1.2), (.65, 1.45), (1, .02)))))
+    return out
+
+
+make('summon', 63, SUM, fx=summon_fx)
 
 CARD = dict(clip='attack', frame=31, yaw=16, pitch=4, zoom=1.3, shift=(0, .01))
 
