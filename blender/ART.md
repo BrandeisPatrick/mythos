@@ -29,7 +29,7 @@ The three first pictures in `art.py` look expensive but fail there: the star hid
 5. Go close: the main figure fills about three quarters of the height; one part may be cut by an edge, one part comes towards us.
 6. Three layers: something dark and blurred in front, the action, a pale place behind it.
 7. One colour family and one accent per picture (the deck's main colour: `DECK` in `viewer/look.js`). Do not make them all orange.
-8. What the card hides (measured on the real card). Everything important lies between 12 and 88 % across and 4 and 79 % down (feet at 78 %; the name lies at 81 to 87 %, the plate from 90 %); for `sign_*` pictures between 16 and 84 % across and 4 and 69 % down (name 71 to 76 %, plate from 78 %).
+8. What the card hides (measured on the real card). Everything important lies between 12 and 88 % across and 4 and 79 % down (feet at 78 %; the name lies at 81 to 87 %, the plate from 90 %); for `sign_*` and `way_*` pictures (gold frame) between 16 and 84 % across and 4 and 69 % down (name 71 to 76 %, plate from 78 %).
 9. Few sparks, thin mist. Up to half of the picture may be almost black: real darkness, light only where it matters. Fog in the deck colour over everything looks cheap.
 10. Test: shrunk to 64 x 73 and in grey one must still see what happens. Next to the others of the deck it must not be mistaken for one of them.
 
