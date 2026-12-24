@@ -381,6 +381,8 @@ def drops(n, at, reach, size=.05, up=1.2, color='#bff4f4', seed=1, mat=None, lo=
         a, q = g.uniform(0, TAU), g.uniform(.05, 1) ** .8
         d = V3((math.cos(a), math.sin(a), up * g.uniform(.5, 1.5)))
         p = V3(at) + V3((math.cos(a), math.sin(a), 0)) * hull + d * reach * q
+        if bpy.context.scene.camera and (p - bpy.context.scene.camera.location).length < 3.9:
+            continue
         p.z = max(p.z - reach * q * q * .55, lo)
         s = size * math.exp(g.normal(-.2, .55)) * (1.25 - .6 * q)
         R = np.array(d.to_track_quat('Z', 'Y').to_matrix()); i = len(V)
@@ -394,7 +396,7 @@ def wet(color='#bff4f4', alpha=.55):
     p = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED')
     p.inputs['Transmission Weight'].default_value, p.inputs['IOR'].default_value = alpha, 1.33
     p.inputs['Coat Weight'].default_value = 1
-    p.inputs['Emission Color'].default_value, p.inputs['Emission Strength'].default_value = rgb(color), .12
+    p.inputs['Emission Color'].default_value, p.inputs['Emission Strength'].default_value = rgb(color), .05
     return m
 
 
@@ -413,7 +415,7 @@ def crown(at, r, h, n=22, color='#a8ece8', seed=1, lean=.45, half=None):
         rad = r * (1 + lean * s ** 1.6 + .10 * np.sin(A * 9 + ph[1] + 3 * s) * (1 - s) * .5)
         V += [(at[0] + rad[i] * math.cos(A[i]), at[1] + rad[i] * math.sin(A[i]), at[2] + H[i] * (s - .22 * s ** 4)) for i in range(m)]
     F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(k) for i in range(m)]
-    o = mesh(V, F, wet(color, .75), name='crown')
+    o = mesh(V, F, wet(color, .92), name='crown')
     s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .035 * r; s.offset = 0
     return o, [V3(V[k * m + i]) for i in range(m) if fing[i] > .85]
 
@@ -498,23 +500,33 @@ def smite():
 
 @art
 def mend():
-    """Sacred Spring: broken, it breaks through the water, and the cracks in its shell close."""
-    stage('garden', sky=.38, dark=.42)
-    GRADE.update(bloom=.45, sat=1.15)
-    h = hold(hero('quarrix', 'idle', 1.0, at=(0, .2, .45), face=32, size=1.9, tilt=(0, 0)))
-    h['root'].rotation_euler = (Matrix.Rotation(math.radians(32), 3, 'Z') @ Matrix.Rotation(math.radians(-26), 3, 'X')).to_euler()
+    """Sacred Spring: broken, it bursts out of the water with a roar, and the cracks in its shell close from the top."""
+    stage(None, sky=.55)
+    backdrop('#0f5458', '#041c26', '#2f8c86')
+    GRADE.update(bloom=.45, sat=1.12)
+    h = hold(hero('quarrix', 'idle', 1.0, at=(-.15, .45, .75), face=0, size=1.9))
+    h['root'].rotation_euler = (Matrix.Rotation(math.radians(9), 3, 'Y') @ Matrix.Rotation(math.radians(44), 3, 'Z') @ Matrix.Rotation(math.radians(-38), 3, 'X')).to_euler()
     bpy.context.view_layer.update()
-    camera((1.0, -4.9, 1.25), (.05, 0, 1.75), lens=41, focus=(.2, -1, 1.6), f=3)
-    cracks(mats_of(h), '#ff4f98', 1.5, .04, 6, (0, 0, .9), (-.3, .1, 1), 1.7)
-    water(.55, '#0e5a60', rings=((0, 0, .10, 1.0, 2.2),))
-    o, tops = crown((0, .1, .5), 1.35, 1.0, 26, seed=5)
-    drops(150, (0, 0, .7), 2.3, .045, 1.25, seed=3, hull=1.3, lo=.6)
-    halo((.2, 3.0, 2.4), 3.6, '#ffb0c8', .75, 1.8)
-    lamp('POINT', (.3, -1.7, .75), '#ff6fa8', .35, size=.5)
-    unseen(lamp('SPOT', (-2, 5, 7), '#fff0d8', 26, to=(0, 0, 1.2), size=.5, angle=50), .08)
-    lamp('AREA', (4, -4, 3.4), '#e6fff6', 4, to=(0, 0, 1.6), size=2.4)
-    sparks(70, (-3, -1, .6), (3, 4, 4.5), '#ff9fc4', .010, 8, 1.6, (0, 0, 1), .3, 2)
-    mist(.006, '#d8fff0', hi=(20, 25, 5))
+    side = Matrix.Rotation(math.radians(44), 3, 'Z') @ V3((1, 0, 0))
+
+    def nod(bone, deg):
+        q = Matrix.Rotation(math.radians(deg), 3, side).to_euler()
+        bend(h, bone, *(math.degrees(a) for a in q))
+    nod('neck', 14); nod('jaw', 26); nod('fl1.L', -52); nod('fl2.L', 26); nod('fl1.R', 22)
+    camera((.9, -4.9, 1.2), (.06, 0, 1.78), lens=43, focus=(.3, -.8, 2.0), f=3.4, roll=-7)
+    cracks(mats_of(h), '#ff4f98', 1.35, .026, 7, (0, 0, .8), (-.35, .1, 1), 1.6)
+    water(.55, '#0a4a50', rings=((0, .1, .11, 1.0, 2.4),))
+    crown((0, .1, .45), 1.4, 1.0, 26, '#9fe8e0', 5)
+    drops(230, (0, 0, .8), 2.9, .038, 1.35, '#e0fffb', 3, wet('#e0fffb', .9), .6, 1.2)
+    halo((.5, 5, 3.6), 5.2, '#ffc0d4', .42, 1.6)
+    for k in range(7):  # light from above
+        x = -2.6 + .85 * k
+        plume([(x + 1.6, 4, 8.5), (x, 3, .4)], [.25, .7], air('#fff4e6', '#ffc4d8', .3, .35, 1.6, 1.0, .05), 16)
+    lamp('POINT', (.3, -1.9, .9), '#ff6fa8', .35, size=.5)
+    unseen(lamp('SPOT', (-1.5, 5, 7), '#fff0e4', 44, to=(0, 0, 1.6), size=.5, angle=50), .1)
+    lamp('AREA', (4, -4, 3.6), '#fff2e8', 4.5, to=(0, 0, 1.9), size=2.4)
+    lamp('AREA', (-4.4, -3, 2.6), '#7ff0e4', 5, to=(-.3, 0, 1.6), size=2.2)
+    sparks(60, (-3, -1, .6), (3, 4, 4.8), '#ff8fbc', .009, 8, 1.8, (0, 0, 1), .3, 2)
 
 
 @art
@@ -648,7 +660,7 @@ def hush():
 @art
 def gale():
     """Sundering Gale: one beat of the wings, seen from the floor, and the hidden cards are torn out of it."""
-    stage('myth', sky=.26, dark=.45)
+    stage('myth', sky=.42, dark=.5)
     GRADE.update(tint='#d6f2fb')
     h = hold(hero('zephrax', 'attack', .8, face=-14, size=1.3, tilt=(-8, 0)))
     plant(h, -.3, 1.4, 1.85)
@@ -660,7 +672,7 @@ def gale():
         leafcard(p, rot, z, back, bend_=.25, twist=.2)
     g = np.random.RandomState(9)
     for k in range(26):  # shreds out of the tear
-        v = g.uniform(.05, .95); w = V3((.75 + g.normal(0, .32), -2.1 + g.normal(0, .35), .75 + 1.3 * v + g.normal(0, .2)))
+        v = g.uniform(.05, .95); w = V3((.75 + g.uniform(-.4, .4), -1.9 + g.uniform(-.2, .8), .75 + 1.3 * v + g.normal(0, .2)))
         dd = g.uniform(.08, .2)
         mesh(
             [w + V3(q) * dd * .55 for q in (g.normal(0, 1, 3), g.normal(0, 1, 3), g.normal(0, 1, 3), g.normal(0, 1, 3))], [(0, 1, 2), (0, 2, 3)], shreds[k % 3], False)
