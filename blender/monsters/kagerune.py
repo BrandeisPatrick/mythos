@@ -527,9 +527,9 @@ class Chain:
             B.face(b, mq(basis(x[i + 1] - x[i], f) @ basis(s.rest[i + 1] - s.rest[i], s.fc).T))
 
 
-def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=None):
+def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=None, fresh=False):
     """Solve every frame, let the soft parts swing, return the poses. Their controls: c[name] = extra curl.
-    jumps: (from, to) frames in which the body is out of sight and the soft parts simply travel with it."""
+    jumps: (from, to) frames in which the body is out of sight and the soft parts simply travel with it. fresh: does not open in the stance."""
     cs = [fn(f) for f in range(L + 1)]
     body = [solve(c) for c in cs]
     G = {k: np.array([s.goal(B, c.get(k)) for B, c in zip(body, cs)]) for k, s in chains.items()}
@@ -541,6 +541,10 @@ def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=No
         else:
             s.x, s.p = s.home[0].copy(), s.home[1].copy()
             first = False
+        if fresh:                                      # the clip opens in a pose of its own: let the soft parts settle into it
+            s.x, s.p = G[k][0].copy(), G[k][0].copy()
+            for j in range(160):
+                s.step(G[k][0], 0, 1 / 120, 60, caps(body[0]))
         for r in range(5 if loop else 1):
             out = [s.x.copy()]
             for f in range(L):
@@ -1019,9 +1023,9 @@ class Links:
                 s.x[1 + k::2] -= f
         s.x[0], s.x[-1] = a, b
 
-    def run(s, body, loop, jumps=()):
+    def run(s, body, loop, jumps=(), fresh=False):
         n, hit = len(body) - 1, lambda B: [(B.at('leg1' + q), B.at('leg2' + q), .17) for q in ('.L', '.R')] + [(B.at('hips'), B.at('chest'), .19), (B.at('leg2.L'), B.at('foot.L'), .09), (B.at('leg2.R'), B.at('foot.R'), .09)]
-        if s.x is None:
+        if s.x is None or fresh:
             a, b = s.ends(body[0])
             t = np.linspace(0, 1, s.n + 1)[:, None]
             s.x = a + (b - a) * t - V(0, .5, .9) * np.sin(np.pi * t)
@@ -1277,6 +1281,34 @@ m.clip('defend', L, keys, guard=(13, 50))
 rest = keys_of(idle, range(0, IDLE + 1, 2), ST)
 park(rest, IDLE, lambda f: (0, .03, 1.0))
 m.clip('idle', IDLE, rest, loop=True)
+
+# ================================================================ summon: the smoke thins, he kneels before the rising moon, then both blades are out
+L = 63
+bow = dict(hips=(0, .16, -.60, 26, 0, -6), waist=(12, 0, 2), chest=(14, 0, 4), head=(38, 0, 0), ear=(-26, 4), hl=(.16, -.62, .74), pl=(.9, .2, .1), sl=(-.62, -.55, .10), hr=(-.16, -.66, .86), pr=(-.9, .3, .1), sr=(.62, -.55, .10),
+           fl=(.10, -.34, 0, 0, 10), fr=(-.12, .50, .06, 38, -14), kl=(.25, -1, .2), kr=(-.25, -1, -.4), flap=(6, 6))
+K = {0: bow, 12: bow,
+     20: dict(hips=(0, .12, -.52, 18, 0, -6), waist=(8, 0, 2), chest=(8, 0, 4), head=(-2, 0, 0), ear=(-10, 0), hl=(.16, -.64, .92), sl=(-.62, -.50, .25), hr=(-.16, -.68, 1.04), sr=(.62, -.50, .25), pl=(.9, .2, -.1), pr=(-.9, .3, -.1), fl=(.10, -.34, 0, 0, 10), fr=(-.12, .50, .05, 34, -16), kr=(-.25, -1, -.3)),
+     27: dict(hips=(0, .06, -.20, 6, 0, -4), waist=(0, 0, 0), chest=(-4, 0, 0), head=(2, 0, 0), hl=(.10, -.60, 1.50), sl=(-.70, -.40, .60), hr=(-.10, -.64, 1.58), sr=(.70, -.40, .60), pl=(.9, .1, -.4), pr=(-.9, .1, -.4), fl=(.12, -.38, 0, 0, 12), fr=(-.16, .44, 0, 8, -28), jaw=(4,), flap=(4, 6)),
+     33: dict(hips=(0, -.02, -.22, 8, 0, -4), waist=(-2, 0, 0), chest=(-10, 0, 0), head=(-4, 0, 0), ear=(-24, 6), hl=(.98, -.22, 1.52), sl=(.30, -.75, .55), hr=(-.98, -.22, 1.60), sr=(-.30, -.75, .55), pl=(.3, .6, -.7), pr=(-.3, .6, -.7), jaw=(24,), fl=(.14, -.42, 0, 0, 14), fr=(-.18, .40, 0, 0, -32), flap=(14, 16)),
+     42: dict(hips=(0, .0, -.23, 9, 0, -6), waist=(0, 0, 0), chest=(-7, 0, 2), head=(-3, 0, 2), ear=(-18, 4), hl=(.94, -.26, 1.46), sl=(.22, -.80, .50), hr=(-.97, -.18, 1.62), sr=(-.18, -.75, .58), pl=(.3, .6, -.7), pr=(-.3, .6, -.7), jaw=(14,), fl=(.14, -.42, 0, 0, 14), fr=(-.18, .40, 0, 0, -32), flap=(4, 5)),
+     52: dict(hips=(0, .05, -.29, 18, 0, -18), jaw=(0,))}
+smn = chain_.run(bake(solve, controls(STANCE, K, L, lambda f, c: {**c, 'tail': c['curl']}), L, chains, False, caps, fresh=True), False, fresh=True)
+keys = keys_of(smn, range(0, L + 1), ST)
+for i, (n, c, d) in enumerate(PUFF['a']):               # he is already there when the smoke lets go of him
+    for f, k, sc in ((0, .30, 1.05), (4, .55, 1.15), (10, .95, .85), (17, 1.30, HIDDEN)):
+        keys[f][n] = dict(loc=tuple(d * k * .75), scale=sc, rot=(0, 0, 9 * f * (1 if i % 2 else -1)))
+for f, k, z in ((0, HIDDEN, -.6), (4, .25, -.5), (14, .72, -.24), (24, 1.02, 0), (30, 1, 0), (33, 1.07, .03), (38, 1, 0), (46, 1, 0), (52, .72, -.25), (57, HIDDEN, -.6)):
+    keys[f]['fx_moon'] = dict(scale=k, loc=(0, 0, z))
+for f, k in ((22, HIDDEN), (27, 1), (31, 1), (34, 1.18), (39, 1), (44, 1), (49, HIDDEN)):
+    keys[f]['fx_halo'] = dict(scale=k)
+o = V(0, -.05, .95) - TG
+for f, k in ((30, HIDDEN), (33, .8), (37, 1.5), (41, 1.85), (43, HIDDEN)):
+    keys[f]['fx_ring'] = dict(scale=k, loc=tuple(o))
+for i, (n, d) in enumerate(bits):
+    for f, k, sc in ((30, .3, HIDDEN), (33, .8, 1), (39, 1.35, 1), (46, 1.7, HIDDEN)):
+        keys[f][n] = dict(loc=tuple(o + d * k), scale=sc, rot=(0, 0, (f - 30) * 16))
+park(keys, L, lambda f: (0, .10, .6))
+m.clip('summon', L, keys, land=33)
 
 if __name__ == '__main__':
     if '--count' in sys.argv:
