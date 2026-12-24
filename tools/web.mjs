@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { dedup, prune, resample, weld, simplify, textureCompress, meshopt } from '@gltf-transform/functions';
+import { dedup, prune, resample, weld, simplifyPrimitive, textureCompress, meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
@@ -18,7 +18,13 @@ for (const s of todo) {
   const doc = await io.read(file(s, '.glb')), count = () => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
   await doc.transform(
     dedup(), resample(), weld(),
-    simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, 52000 / count()), error: 0.0035 }), // ten of them share the battleground; stops earlier where the shape would change
+    // Ten of them share the battleground. Effects keep every triangle (their colours sit in the corners, which the simplifier cannot see);
+    // thin cloth with a lining stays closer to its shape than the rest.
+    (d) => {
+      const all = d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), kind = (p) => p.getMaterial()?.getName() ?? '', n = (l) => l.reduce((s, p) => s + p.getIndices().getCount() / 3, 0);
+      const body = all.filter((p) => !kind(p).startsWith('fx')), ratio = Math.min(1, Math.max(52000 - n(all) + n(body), 30000) / n(body));
+      for (const p of body) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: kind(p).startsWith('cloth') ? 0.0015 : 0.0035 });
+    },
     prune({ keepAttributes: true, keepLeaves: true }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality: 84, resize: [1536, 1536] }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normal/, quality: 80, resize: [1024, 1024] }),

@@ -143,11 +143,13 @@ async function act(move) {
   const g = game; let ev;
   try { ev = d.do(move); } catch (e) { busy = false; $('lore').textContent = e.message; return; }
   link?.send(move, d.check());
-  pick = null;
+  pick = null; still();
   await show(ev); if (g !== game) return;
   busy = false; draw(); save();
   if (d.player !== ME) rival();
 }
+// While something is shown, nothing looks as if it could be tapped.
+function still() { $('info').classList.remove('open'); $('acts').replaceChildren(); for (const b of document.querySelectorAll('#mat button')) { b.classList.remove('aim', 'can'); b.removeAttribute('aria-pressed'); } $('end').disabled = true; }
 async function rival() {
   const g = game;
   busy = true; draw();
@@ -228,11 +230,11 @@ function over(winner, why) {
 function begin(mine, theirs, seed, me = 0) {
   game++; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = [];
   d = new Duel(cards, buildDeck(decks[names[0]], names[0]), buildDeck(decks[names[1]], names[1]), seed ?? Math.floor(Math.random() * 2 ** 31), names);
-  d.begin(); arena = names[1 - ME]; open();
+  d.begin(); arena = names[1]; open();
 }
 function open() {
   document.body.classList.remove('choosing'); $('table').inert = false; $('over').hidden = $('room').hidden = true;
-  ground(arena); if (!fast) world.home(true); draw(); save(); world.run(); fit();
+  ground(arena); if (!fast) world.home(true); draw(); save(); if (!fast) world.run(); fit();
   if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
   if (d.player !== ME) rival();
 }

@@ -1206,7 +1206,7 @@ def simulate(bodies, L, loop, turns):
 _e = lambda q: tuple(math.degrees(a) for a in q.to_euler('XYZ'))
 
 
-def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
+def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, join=0, **ev):
     """Solve every frame, run the springs, write the clip."""
     global ST
     fn = controls(keys, L, extra)
@@ -1215,6 +1215,10 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     if bad:
         print(f'  {name}: a limb is too short at', bad[::4])
     simulate(bodies, L, loop, turns)
+    for f in range(L - join + 1, L + 1):                        # run into the first pose of idle, whatever still swings
+        w = float(smoothstep(f, L - join, L))
+        for b in ST.q:
+            bodies[f].q[b], bodies[f].l[b] = bodies[f].q[b].slerp(ST.q[b], w), bodies[f].l[b].lerp(ST.l[b], w)
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'})
@@ -1598,6 +1602,43 @@ def defend_fx(bodies):
 
 TRAIL = 1.0
 bodies_d = make('defend', DEF, D, spinning, fx=defend_fx, turns=1.5, guard=(11, 45))
+
+# ================================================================ summon: he kneels in a whirl of water, rides it up, lifts the lance and roars
+
+SUM = 60
+FEET = dict(fl=(.28, .03, 0, 20, 0, 0), fr=(-.28, .03, 0, -46, 0, 0))
+KNEEL = dict(FEET, hips=(0, .10, -.40, 24, 0, -12), waist=(10, 0, -4), chest=(12, 0, -4), head=(34, 0, 0), jaw=(0,), g=(-.36, -.44, .80), s=(-.10, -.75, -.42), tr=(-.10,), hold=(0,),
+             gl=(.34, -.42, .62), fd=(.1, -.8, -.5), pn=(0, -.3, -1), opl=(10,), pr=(-1, .2, .2), pl=(1, .2, .1))
+PRIDE = dict(FEET, hips=(0, -.02, -.03, -7, 0, 6), waist=(-5, 0, 4), chest=(-9, 0, 10), head=(-24, 0, 0), jaw=(27,), g=(-.44, -.20, 1.70), s=(.22, -.82, .52), tr=(-.16,), hold=(0,),
+             gl=(.50, -.24, 1.04), fd=(.6, -.6, -.2), pn=(.2, -.3, -1), opl=(30,), pr=(-1, .3, .1), pl=(.8, .7, -.3))
+S = {
+    0: KNEEL,
+    9: dict(KNEEL, hips=(0, .11, -.43, 26, 0, -14)),
+    15: dict(KNEEL, hips=(0, .09, -.40, 20, 0, -14), head=(-4, 0, 0)),
+    25: PRIDE,
+    30: dict(PRIDE, head=(-27, 0, 4), jaw=(31,)),
+    37: dict(PRIDE, head=(-24, 0, -3), jaw=(26,)),
+    46: dict(FEET, hips=(0, .06, -.19, 9, 0, -30), chest=(8, 0, 0), head=(-8, 0, 0), jaw=(3,), g=(-.27, -.10, .92), s=(.30, -1, .13), hold=(.5,), opl=(6,)),
+    51: dict(FEET, hold=(1,), opl=(0,)),
+}
+
+
+def summon_fx(bodies):
+    K = {}
+    play(K, 'fx_gather', (1, 0), (4, 1.1, (0, 0, 40)), (10, 1.0, (0, 0, 150)), (15, .8, (0, 0, 240)), (19, 0, (0, 0, 320)))
+    play(K, 'fx_curl', (13, 0), (15, (.8, .7, .25)), (19, (1, 1, .85)), (23, (1.05, 1.05, 1.15)), (31, (1.05, 1, 1.08)), (38, (1.1, .5, 1.1)), (43, (1.15, .14, 1.14)), (45, 0))
+    play(K, 'fx_board', (13, 0), (15, (.7, .5, .4)), (19, (.9, .8, .8)), (32, (.9, .7, .8)), (40, (.95, .3, .85)), (44, 0))
+    for i, f0, a in ((1, 21, 1.7), (2, 44, 1.5)):
+        play(K, f'fx_set{i}', (f0, 0), (f0 + 1, .6), (f0 + 7, .6 + (a - .6) * .75), (f0 + 12, 0))
+    hy = lambda f: float(bodies[f].l['hips'][1])
+    for i in range(6):                                              # spray leaps off both sides of the crest
+        sg = 1 if i % 2 else -1
+        f0, v = 17 + i // 2 * 2, V(sg * .040, .010, .075)
+        play(K, f'fx_spray{i + 1}', (f0, 0), *[(f0 + d_, 1, (0, sg * 9 * d_, 0), tuple(v * d_ + V(0, .1, -.0055 * d_ * d_))) for d_ in (2, 5, 8, 11)], (f0 + 14, 0, (0, 0, 0), tuple(v * 14 + V(0, .1, -1.08))))
+    return K
+
+
+make('summon', SUM, S, fx=summon_fx, turns=1.5, join=14)
 
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=24, yaw=-34, pitch=13, zoom=1.32, shift=(0, .02)), ao=.42, ao_tint='#a4adbd', ao_dist=.35)

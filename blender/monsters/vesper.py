@@ -246,6 +246,11 @@ class Vesper(Monster):
             xp = [p.copy() for p in x]
             k, grav, damp = ch.get('k', .03), ch.get('grav', 1), ch.get('damp', .985)
             res, xs = {}, None
+            if name in s.settle:        # the clip does not begin in the stance: let the cloth come to rest in its first pose
+                x = [q0 @ h + t0 for h in H]
+                xp = [p.copy() for p in x]
+                for u in range(s.settle[name] * sub):
+                    s._step(ch, x, xp, q0, t0, H, seg, k, grav, damp * .97, dt, 0, ci, W[0], Vector())
             for lp in range(loops):
                 for f in range(L + 1):
                     if f or (lp == 0 and base is None):
@@ -292,7 +297,8 @@ class Vesper(Monster):
                     a = float(smoothstep(f, L - 16, L))
                     if a > 0:
                         res[f] = [p.slerp(r, a) for p, r in zip(res[f], base['rot'][ci])]
-                res[0] = list(base['rot'][ci])
+                if name not in s.settle:
+                    res[0] = list(base['rot'][ci])
         for ci in out:
             names, res, _ = out[ci]
             for i, n in enumerate(names):
@@ -308,6 +314,7 @@ class Vesper(Monster):
         return base
 
     gusts = {}
+    settle = {}         # {clip: frames of rest before it starts}, for clips that begin in a pose of their own
 
     def _gust(s, name, f):
         """Extra wind (x, y, z) in m/s^2 at a frame of a clip: {clip: [(frame, vector), ...]}."""
@@ -2343,7 +2350,49 @@ drive(kd, 'clash', BLOW, BLOW + 6, lambda u, f: ((1.15, 1.5, 1.35, 1.1, .8, .5, 
 drive(kd, 'ripple', BLOW, BLOW + 9, lambda u, f: (.35 + 1.05 * ease(u) if f < BLOW + 8 else .8, wc_(f) + A(.10 * (1 - u), 0, .10 * (1 - u))))
 m.clip('defend', DL, kd, guard=(10, 47))
 
-m.gusts = {'attack': [(0, (0, 0, 0)), (10, (0, 0, 0)), (16, (0, 7, 2)), (23, (0, 5, 1)), (27, (0, -9, 0)), (31, (0, 0, 0)), (37, (0, -3, 1)), (39, (0, 4, 0)), (41, (0, 20, 5)), (47, (0, 15, 4)), (54, (0, 5, 1)), (60, (0, 0, 0)), (AL, (0, 0, 0))],
+# ---------------------------------------------------------------- summon
+# On one knee behind the planted staff, head bowed. The seal opens, an eclipse burns in the staff, she rises with it
+# held high and strikes the ground.
+
+SL, DOWN = 60, 41
+kneel = dict(hip=(-.03, .06, -.40), hipr=(6, 2, -10), spine=(9, 0, 2), chest=(11, 0, 4), look=(38, 0, 2), clL=(0, 2, 6), clR=(0, 0, 4),
+             gR=(-.20, -.50, 1.262), sd=(0, 0, 1), sf=(-.1, -1, 0), grip=1, eR=(-.9, .3, -.5),
+             wL=(.17, -.40, .86), fd=(-.55, -.80, -.15), pn=(-.2, .1, -1), eL=(.9, .2, -.2), cur=(40, 46, 52, 26), fan=3,
+             bL=(.17, -.42, 0), yL=(8, 0), bR=(-.18, .34, 0), yR=(-14, 46), ms=0, mote=(0, -.08, .08), burst=-.05, hal=(0, .02, -.10))
+high = dict(hip=(-.02, -.02, -.015), hipr=(-3, 2, -12), spine=(-6, -2, 4), chest=(-11, -3, 4), look=(-9, 0, 4), clR=(0, 10, 2), clL=(0, -4, -6),
+            gR=(-.34, -.42, 1.70), sd=(-.02, -.05, 1), sf=(-.15, -1, 0), grip=1, eR=(-.9, .3, -.3),
+            wL=(.62, -.10, 1.18), fd=(.55, -.60, .10), pn=(-.1, -.75, .65), eL=(.7, .5, -.5), cur=(4, 8, 14, 4), fan=16,
+            bL=(.20, -.42, 0), yL=(10, 0), bR=(-.24, .10, 0), yR=(-46, 0), burst=.20, hal=(0, .02, .05))
+smn = {
+    0: kneel,
+    13: dict(kneel, look=(36, 0, 2)),
+    19: dict(kneel, hip=(-.03, .05, -.36), chest=(9, 0, 4), look=(16, 0, 2), wL=(.24, -.42, .92), burst=0),
+    24: dict(bR=(-.20, .24, .10), yR=(-30, 30)),
+    28: dict(high, hip=(-.02, .01, -.06), look=(2, 0, 3), gR=(-.32, -.44, 1.54), wL=(.52, -.22, 1.12)),
+    33: high,
+    37: dict(high, gR=(-.35, -.41, 1.73), look=(-10, 0, 4)),
+    DOWN: dict(hip=(-.045, .02, -.115), hipr=(6, 5, -22), spine=(-1, -4, 6), chest=(3, -4, 6), look=(6, 2, 5), gR=(-.47, -.30, 1.262), sd=(-.06, -.04, 1), sf=(-.2, -1, 0),
+               wL=(.60, -.06, 1.16), fd=(.55, -.55, .25), pn=(-.2, -.4, .9), cur=(8, 14, 20, 4), fan=14, burst=-.04, hal=(0, 0, -.02)),
+    46: dict(hip=(-.045, .04, -.085), gR=(-.48, -.28, 1.262), sd=(-.07, -.05, 1), wL=(.50, -.26, 1.18), burst=.08, ms=0, mote=(0, 0, .04)),
+    54: dict(ms=1.12, mote=(0, 0, 0), burst=0),
+}
+for f, h, o, r in ((0, -240, -720, 360), (19, -190, -600, 300), (37, -60, -120, 90), (52, 0, 0, 0)):
+    smn.setdefault(f, {}).update(halo=h, orbit=o, orb=r)
+
+ks, ws = bake(SL, lambda f: controls(smn, SL, f))
+as_ = lambda f, k='orb_at': A(*ws[min(max(f, 0), SL)][k])
+drive(ks, 'seal', 3, 54, lambda u, f: ((.25 + .95 * ease((f - 3) / 12)) * (1 + .12 * math.exp(-max(f - DOWN, 0) / 2.5) * (f >= DOWN)) * (1 if f < 48 else max(1 - ((f - 48) / 6.5) ** 2, 0)),
+                                     (-.02, -.02, .03), (-90, 0, 160 * ease(f / 40) + f)))
+drive(ks, 'gather', 10, 27, lambda u, f: ((.22 + .95 * (1 - ((f - 10) % 6) / 6) ** 1.3) * min(1, (28 - f) / 3), as_(f), (12, 14 * f, 0)))
+drive(ks, 'gather2', 20, 36, lambda u, f: ((.95 - .45 * u) * min(1, (f - 19) / 3, (37 - f) / 3), as_(f), (0, -22 * f, 0)))
+drive(ks, 'core', 12, 44, lambda u, f: ((.18 + .74 * ease((f - 12) / 20) + .03 * (f % 2)) * min(1, (45 - f) / 4), as_(f)))
+drive(ks, 'flash', 32, 39, lambda u, f: ((.5, 1.0, 1.25, 1.15, .95, .7, .4, .15)[f - 32], as_(f) + A(0, -.08, 0), (0, 23 * f, 0)))
+drive(ks, 'burst2', DOWN, DOWN + 12, lambda u, f: ((q := .35 + 1.25 * ease(u * 1.1) if f < DOWN + 10 else 1.6 * (DOWN + 13 - f) / 4, .16 * q, q), (0, 0, .24), (90, 0, -9 * f)))      # pressed flat along the ground
+m.clip('summon', SL, ks)
+m.settle = {'summon': 45}
+
+m.gusts = {'summon': [(0, (0, 0, 0)), (16, (0, 0, 0)), (24, (0, 6, 9)), (34, (0, 8, 6)), (DOWN - 1, (0, 2, 0)), (DOWN + 1, (0, 16, 12)), (DOWN + 6, (0, 6, 3)), (54, (0, 0, 0)), (SL, (0, 0, 0))],
+           'attack': [(0, (0, 0, 0)), (10, (0, 0, 0)), (16, (0, 7, 2)), (23, (0, 5, 1)), (27, (0, -9, 0)), (31, (0, 0, 0)), (37, (0, -3, 1)), (39, (0, 4, 0)), (41, (0, 20, 5)), (47, (0, 15, 4)), (54, (0, 5, 1)), (60, (0, 0, 0)), (AL, (0, 0, 0))],
            'defend': [(0, (0, 0, 0)), (6, (0, 0, 0)), (9, (0, 9, 4)), (15, (0, 2, 1)), (BLOW - 1, (0, 2, 1)), (BLOW + 1, (0, 20, 5)), (BLOW + 5, (0, 9, 2)), (BLOW + 12, (0, 1, 1)), (48, (0, 0, 0)), (DL, (0, 0, 0))]}
 
 if __name__ == '__main__':

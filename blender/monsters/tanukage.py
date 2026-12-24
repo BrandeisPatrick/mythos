@@ -393,7 +393,7 @@ m.bone('chest', (0, 0, .74), (0, 0, .94), 'belly')
 m.bone('neck', (0, 0, .94), (0, -.01, 1.02), 'chest')
 m.bone('head', (0, -.01, 1.02), (0, -.01, 1.32), 'neck')
 m.bone('clav.L', (.08, -.02, .87), tuple(SH), 'chest')
-m.bone('side.L', (.29, 0, .44), (.25, 0, .76), 'belly')           # keeps the flank still when the arm goes up
+m.bone('side.L', (.21, 0, .44), (.22, 0, .74), 'belly')           # keeps the flank still when the arm goes up
 m.bone('arm1.L', tuple(SH), tuple(ap(UA)), 'clav.L')
 m.bone('arm2.L', tuple(ap(UA)), tuple(ap(UA + FA)), 'arm1.L')
 m.bone('hand.L', tuple(ap(UA + FA)), tuple(ap(UA + FA + .09)), 'arm2.L')
@@ -436,10 +436,10 @@ for n in ('fx_smallA', 'fx_smallB', 'fx_leafA', 'fx_leafB', 'fx_leafC', 'fx_leaf
 
 BODY = ['side.L', 'side.R', 'hips', 'belly', 'chest', 'clav.L', 'clav.R', 'arm1.L', 'arm1.R', 'leg1.L', 'leg1.R']
 parts = [tube([(0, .01, .30), (0, .015, .42), (0, .015, .56), (0, .01, .70), (0, 0, .83), (0, -.005, .93), (0, -.01, .99)],
-              [(.20, .18), (.325, .285), (.365, .32), (.345, .30), (.275, .235), (.175, .16), (.12, .12)], sides=44, res=6)]
+              [(.17, .15), (.238, .205), (.252, .220), (.272, .232), (.268, .212), (.185, .16), (.12, .12)], sides=44, res=6)]
 for q in (1, -1):
     parts.append(tube([V(q * .10, -.02, .86), V(q, 1, 1) * SH, V(q, 1, 1) * ap(.10), V(q, 1, 1) * ap(.16)], [.085, .096, .086, .086], sides=28, res=5, cap='flat'))
-    parts.append(tube([(q * .14, 0, .42), (q * .165, -.01, .30), (q * LX, -.02, .23)], [.125, .115, .10], sides=26, res=5))
+    parts.append(tube([(q * .14, 0, .42), (q * .165, -.01, .30), (q * LX, -.02, .23)], [.112, .108, .098], sides=26, res=5))
 body = fuse(parts, voxel=.0175, smooth=6, tris=7200)
 HEM = lambda v: .435 + .10 * smoothstep(-v[:, 1], .05, .30)     # the jacket rises towards the drum
 body.paint(FUR).grad(FUR3, FUR, 'z', .24, .40).use('cloth')
@@ -461,6 +461,11 @@ m.add(hoop(P, .036, .011, PAPER), bones=['hips', 'belly'], power=5)
 m.add(hoop([p + V(0, 0, .034) for p in P], .013, .010, VERM), bones=['hips', 'belly'], power=5)
 for q in (1, -1):                              # sleeve cuffs
     m.add(hoop([V(q, 1, 1) * p for p in loop3(ap(.163), V(0, .092, 0), AN * .092, 28)], .034, .010, PAPER), bones=BODY, power=5)
+for i, (r, w_) in enumerate(((.165, .118),)):       # one round lacquer plate on each shoulder, with a pale rim
+    for k, (gr, c, h_) in enumerate(((1.0, PAPER, 0), (.84, INDIGO2, .014))):
+        o = np.array([(-w_, -r * .55), (w_, -r * .55), (w_ * 1.05, r * .15), (w_ * .55, r * .62), (-w_ * .55, r * .62), (-w_ * 1.05, r * .15)]) * gr
+        g = plate(o, .020, .030, 3, 3, 180).bend_z(.17)
+        m.add(tidy(g.aim(ap(.070) + AN * (.108 + .020 * i + h_), -AD * .9 + AN * .28, AN).paint(c).use('bone')), bone='arm1.L', mirror=True)
 # The jacket's crossed collar.
 for q, l in ((-1, .004), (1, .012)):
     X = [(q * .12, -.02, .955), (q * .105, -.10, .93), (q * .06, -.16, .89), (0, -.18, .84), (-q * .06, -.2, .80)]
@@ -475,7 +480,7 @@ for q, l in ((-1, .004), (1, .012)):
 DA = unit((0, -1, .30))                        # the drum looks forward and a little up
 DU = unit(np.cross((1, 0, 0), DA)) * -1
 DU = DU if DU[2] > 0 else -DU
-DC = V(0, -.375, .635)                         # middle of its skin
+DC = V(0, -.345, .640)                         # middle of its skin
 DR = .245
 
 
@@ -574,7 +579,7 @@ m.add(tidy(neck), bones=['chest', 'neck', 'head'], power=4)
 skull = fuse([ball((.268, .222, .205), 44, 28).move(*hp(0, .02, .02)),
               ball((.140, .130, .112), 28, 18).move(*hp(.135, -.060, -.065)), ball((.140, .130, .112), 28, 18).move(*hp(-.135, -.060, -.065)),
               tube([hp(0, -.10, -.062), hp(0, -.20, -.066), hp(0, -.265, -.060), hp(0, -.295, -.056)], [(.135, .092), (.098, .070), (.066, .052), (.040, .036)], sides=28, res=6)],
-             voxel=.0135, smooth=6, tris=7000)
+             voxel=.0135, smooth=6, tris=6600)
 skull.grad(FUR, FUR2, 'z', HC[2] - .02, HC[2] + .20)
 
 
@@ -594,30 +599,32 @@ nose = ball((.044, .030, .030), 22, 14).move(*hp(0, -.318, -.036)).paint(INK).us
 nose.v[:, 0] *= 1 + (nose.v[:, 2] - HC[2] + .036) * 7
 m.add(nose, 'head')
 for q in (1, -1):
-    E = F.plane(HC + V(q * .118, 0, .022), (q, 0, 0), (0, 0, 1), (-q * .30, 1, 0))
-    o = rounded([(-.062, .020), (-.030, .062), (.020, .070), (.066, .046), (.104, -.012), (.112, -.062), (.072, -.084), (.010, -.074), (-.046, -.040)], 5)
-    m.add(patch(o, E, .0045, .020, .004, col=DUSK, mat='skin'), 'head')          # the dusky patch, drooping to the cheek
-    o = rounded([(-.086, .064), (-.062, .092), (-.012, .122), (.050, .134), (.072, .118), (.018, .096), (-.044, .066)], 5)
-    m.add(patch(o, E, .0045, .020, .004, col=CREAM, mat='skin'), 'head')         # a pale brow
-    m.add(patch(circle(.0500, (0, 0), 30, .054), E, .008, .014, .002, col=PAPER, mat='bone', dome=.010), 'head')
-    m.add(patch(circle(.0370, (-.004, -.002), 28, .0410), E, .015, .013, .0015, col='#b85a00', mat='bone', dome=.005), 'head')
-    m.add(patch(circle(.0310, (-.004, -.002), 26, .0350), E, .0175, .012, .0015, col='#ffb52a', mat='glow:#ffb52a', dome=.004), 'head')
-    m.add(patch(circle(.0165, (-.004, -.002), 18, .0230), E, .0215, .012, .001, col=INK, mat='bone', dome=.002), 'head')
-    m.add(patch(circle(.0095, (-.004 - q * .014, .014), 14), E, .0255, .012, .001, col='#ffffff', mat='glow:#ffffff'), 'head')
-    # A sly upper lid.
-    a = np.radians(np.linspace(155, 22, 9))
-    o = np.vstack([np.stack([np.cos(a) * .054, np.sin(a) * .059], 1), [(.046, .030), (.02, .040), (-.02, .038), (-.046, .029)]])
-    t = math.radians(17)                       # the lid slants down to the nose: a stern look
-    o = np.stack([o[:, 0] * math.cos(t) - (o[:, 1] - .012) * math.sin(t), o[:, 0] * math.sin(t) + (o[:, 1] - .012) * math.cos(t)], 1) + (0, .008)
-    m.add(patch(o, E, .026, .013, .003, col=DUSK, mat='skin'), 'head')
+    E = F.plane(HC + V(q * .112, 0, .024), (q, 0, 0), (0, 0, 1), (-q * .30, 1, 0))
+    # War paint: a dark mask swept back in two points, a pale slash over it, vermilion slashes under it.
+    o = spline(np.array([(-.076, -.024), (-.056, .040), (.030, .066), (.100, .090), (.148, .112), (.134, .050), (.158, .004), (.104, -.020), (.112, -.086), (.045, -.056), (-.034, -.058), (-.076, -.024)]), 4)[:-1]
+    m.add(patch(o, E, .0045, .020, .004, col=DUSK, mat='skin'), 'head')
+    o = spline(np.array([(-.084, .046), (-.024, .094), (.060, .130), (.122, .168), (.066, .104), (-.020, .070), (-.084, .046)]), 4)[:-1]
+    m.add(patch(o, E, .0050, .020, .004, col=PAPER, mat='skin'), 'head')
+    for k in (0, 1):
+        o = spline(np.array([(.018, -.070), (.066, -.082), (.128, -.128), (.062, -.104), (.018, -.070)]) + (-.034 * k, -.030 * k), 4)[:-1]
+        m.add(patch(o, E, .0060, .018, .003, col=VERM, mat='skin'), 'head')
+    eye = spline(np.array([(-.052, -.020), (-.010, -.027), (.036, -.010), (.066, .024), (.024, .018), (-.018, .004), (-.052, -.020)]), 5)[:-1]
+    m.add(patch(grow(eye, .009), E, .010, .012, .003, col=INK, mat='skin'), 'head')
+    m.add(patch(eye, E, .0145, .012, .002, col='#ff8a1e', mat='glow:#ff8a1e', dome=.004), 'head')
+    m.add(patch(clip_to(circle(.0085, (.006, -.004), 12, .022), grow(eye, -.001)), E, .0205, .010, .001, col=INK, mat='bone'), 'head')
+    P = E([(-.070, -.004), (-.030, .018), (.024, .036), (.078, .058)], .010)
+    m.add(lock(P, .040, .040, DUSK, DUSK2, n=(q * .2, -.7, .7), prof=(.5, 1, 1, .7, 0), sides=10), 'head')
 G = F.plane(HC, (1, 0, 0), (0, 0, 1), (0, 1, .0))
-mo = np.vstack([spline([(-.082, -.074), (-.045, -.092), (0, -.086), (.045, -.092), (.095, -.064)], 6),
-                spline([(.086, -.088), (.050, -.118), (0, -.126), (-.045, -.116), (-.076, -.090)], 6)])
-m.add(patch(mo, G, .003, .012, .002, col='#6a1230', mat='skin'), 'head')
-m.add(patch(np.vstack([spline([(-.034, -.112), (0, -.100), (.036, -.112)], 5), spline([(.026, -.120), (0, -.124), (-.026, -.119)], 5)]), G, .0055, .012, .002, col='#ff7f78', mat='skin'), 'head')
-for x, z in ((.050, -.088),):
-    m.add(patch([(x - .014, z), (x + .015, z + .004), (x + .003, z - .026)], G, .007, .012, .002, col='#ffffff', mat='bone'), 'head')
-m.add(bead(G([(0, -.050), (0, -.070), (0, -.087)], .002), .0055, '#6a1230', 4, 8, 'skin'), 'head')
+o = np.array([(0, .066), (.017, .108), (.010, .176), (0, .205), (-.010, .176), (-.017, .108)])
+m.add(patch(rounded(o, 4), F.plane(HC + V(0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, -.35)), .005, .018, .003, col=VERM, mat='skin'), 'head')
+# A snarl: the corners pulled down, one row of teeth and four fangs.
+mo = np.vstack([spline([(-.098, -.112), (-.052, -.084), (0, -.078), (.052, -.084), (.098, -.112)], 6),
+                spline([(.084, -.126), (.046, -.128), (0, -.126), (-.046, -.128), (-.084, -.126)], 6)])
+m.add(patch(mo, G, .003, .012, .002, col='#4a0c26', mat='skin'), 'head')
+for q in (1, -1):
+    for x, z, w, h in ((.052, -.088, .011, -.034), (.030, -.127, .008, .022), (.028, -.083, .007, -.014), (.011, -.081, .007, -.012)):
+        m.add(patch([(q * x - w, z), (q * x + w, z), (q * x, z + h)], G, .007, .012, .002, col='#ffffff', mat='bone'), 'head')
+m.add(bead(G([(0, -.050), (0, -.066), (0, -.080)], .002), .0055, '#4a0c26', 4, 8, 'skin'), 'head')
 
 # Cheek ruff: two plump locks a side, dusk over fur.
 for (x, y, z), d, L, w, c0, c1 in (((.185, -.045, .010), (.95, .36, -.10), .165, .105, DUSK, DUSK2), ((.175, -.060, -.055), (1, .26, -.42), .175, .115, FUR, FUR2)):
@@ -628,9 +635,9 @@ u = np.linspace(-1, 1, 17)
 sec = np.vstack([np.stack([u, .60 * (1 - u ** 2) + .10 * (1 - u ** 4)], 1), np.stack([u[::-1][1:-1], (.55 * (1 - u ** 2) - .16)[::-1][1:-1]], 1)])
 inner = np.arange(len(sec)) >= 17
 rings_, cols_ = [], []
-EL = .185
+EL = .198
 for t in np.linspace(0, 1, 17):
-    w = .092 * math.sqrt(max(1 - max((t - .35) / .65, 0) ** 2.2, 0)) * np.interp(t, [0, .35], [.86, 1])
+    w = .080 * math.sqrt(max(1 - max((t - .35) / .65, 0) ** 2.2, 0)) * np.interp(t, [0, .35], [.86, 1])
     if t == 1:
         rings_.append(np.array([[0, -.02, EL]]))
         cols_.append(mix(DUSK, DUSK, V(0)))
@@ -681,11 +688,20 @@ top_ = F.hit(hp(0, .06, .5), (0, 0, -1))[0]
 lf = (LF + stem).aim(top_ + V(.03, .13, .000), (-.16, -1, .10), (0, .10, 1))
 m.add(lf, 'leafb')
 
+HK, HP = .84, V(0, -.02, 1.035)                # a smaller head on a leaner body
+_on = ('head', 'leafb', 'ear.L', 'ear.R')
+for g in m.parts:
+    if g.w[1][0] in _on:
+        g.v = HP + (g.v - HP) * HK
+for b in ('leafb', 'ear.L', 'ear.R', 'ruff.L', 'ruff.R'):
+    h, t, p = m.bones[b]
+    m.bones[b] = (HP + (h - HP) * HK, HP + (t - HP) * HK, p)
+
 # ================================================================ straw hat on the back
 
 HA = unit((0, 1, .62))                         # it looks back and up, where the player sees it
 HU = unit(V(0, 0, 1) - HA * HA[2])
-HO, HR = V(0, .335, .800), .345
+HO, HR = V(0, .275, .790), .345
 N = 7
 hz = lambda r: .150 * (1 - (r / HR) ** 1.25)
 rows = [(0, hz(0) + .004)]
@@ -728,7 +744,7 @@ for q in (1, -1):                              # its cord comes over the shoulde
     for p in ((.17, .17, .97), (.165, .06, .98), (.155, -.05, .95), (.11, -.15, .905), (.03, -.20, .855)):
         x, n = C.hit(p, -unit(V(p[0], p[1], .25 * (1 if p[1] < 0 else 1.2))) if abs(p[1]) > .08 else (0, 0, -1), 1.0)
         Q.append((x + n * .018) * (q, 1, 1))
-    m.add(bead([V(q * .19, .30, .98)] + Q, .0125, VERM, 4, 10), bones=['chest', 'clav.L', 'clav.R', 'belly'], power=4)
+    m.add(bead([V(q * .175, .205, .955)] + Q, .0125, VERM, 4, 10), bones=['chest', 'clav.L', 'clav.R', 'belly'], power=4)
 
 # ================================================================ scarf
 
@@ -1081,10 +1097,10 @@ shrink({**{n: .3 for n in PUFF}, 'fx_smallA': .3, 'fx_smallB': .3, 'fx_leafA': .
 
 # The ready pose: one paw on the drum, the other making the ninja's sign.
 BASE = dict(
-    hp=(0, 0, .345), hr=(0, 0, 0), cr=(1, 0, 0), er=(-15, 0, 0),
-    fl=(.195, .02, .10, 16, 0, 0), fr=(-.195, -.03, .10, -16, 0, 0), kl=(.35, -1, 0), kr=(-.35, -1, 0),
-    al=(.33, -.33, .80), ar=(-.235, -.37, .90), pl=(1, .5, -.3), pr=(-1, .3, -.7),        # wrists ride on the chest; where the elbows point
-    dl=(-.62, -.62, -.10), dr=(.10, -.12, 1), nl=(.15, -.35, 1), nr=(-1, -.35, .05),      # where fingers and backs of the paws point
+    hp=(0, .01, .322), hr=(3, 0, 5), cr=(9, 0, 8), er=(-11, 0, -6),
+    fl=(.245, -.07, .10, 20, 0, 0), fr=(-.245, .08, .10, -34, 0, 0), kl=(.35, -1, 0), kr=(-.35, -1, 0),
+    al=(.33, -.33, .80), ar=(-.50, -.16, 1.04), pl=(1, .5, -.3), pr=(-1, .4, -.5),        # wrists ride on the chest; where the elbows point
+    dl=(-.62, -.62, -.10), dr=(-.10, -.45, 1), nl=(.15, -.35, 1), nr=(-.35, .85, .35),      # where fingers and backs of the paws point
     ta=(0, 0, 0), sz=(1, 1, 1), lf=(0,))
 
 SPR = {b: (.34, .62, .62) for b in TAIL_} | {b: (.30, .64, .45) for s in SCARF for b in s}

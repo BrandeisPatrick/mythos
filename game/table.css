@@ -81,3 +81,5 @@ h2{font:800 clamp(34px,6vw,58px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-a
 @keyframes hit{30%{color:#ff6a4d;transform:scale(1.25)}}
 @keyframes up{30%{color:#9df0b8;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition:none!important}}
+/* during a blow only the two fighters' names, the damage and Skip are on the screen */
+.fight #low,.fight #top,.fight #info,.fight #info.open,.fight #side{opacity:0!important;pointer-events:none!important}

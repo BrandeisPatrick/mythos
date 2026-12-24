@@ -85,7 +85,7 @@ function play(m, name, fade = 0.15) {
 // ------------------------------------------------------------ the world
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
@@ -111,7 +111,10 @@ export function createWorld(canvas) {
       o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
     });
     root.add(gltf.scene);
-    return { name, info, root, sky, env: pmrem.fromEquirectangular(sky).texture };
+    // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
+    const q = g.getImageData(0, 0, 32, 10).data; let light = 0; for (let i = 0; i < q.length; i += 4) light += (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 255 / (q.length / 4);
+    return { name, info, root, sky, light, env: pmrem.fromEquirectangular(sky).texture };
   }
   async function setGround(name) {
     if (asked === name) return; asked = name;
@@ -120,12 +123,12 @@ export function createWorld(canvas) {
     if (!g || asked !== name) return;
     if (ground) { await tween(0.45, (t) => { veil = t; }); scene.remove(ground.root); }
     ground = g; const i = g.info;
-    scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = i.env ?? 0.9;
+    scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
     scene.backgroundRotation.y = scene.environmentRotation.y = i.turn ?? 0;
     scene.fog = i.fog ? new THREE.Fog(i.fog[0], i.fog[1], i.fog[2]) : null;
-    sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = i.sun?.power ?? 3; sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
+    sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = (i.sun?.power ?? 3) * lerp(1, 0.7, g.light); sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
     fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
-    dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * 1.25; lamp.intensity = i.lamp ?? 1.5;
+    dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * lerp(1.3, 1, g.light); lamp.intensity = i.lamp ?? lerp(1.7, 0.45, g.light);
     specks(i.specks);
     if (veil) tween(0.7, (t) => { veil = 1 - t; });
   }
@@ -181,10 +184,27 @@ export function createWorld(canvas) {
     tween(now || calm ? 0.01 : 0.9, (t) => { o.material.opacity = 1 - smooth(t, 0.15, 1); o.material.emissiveIntensity = 0.22 + 2.2 * Math.sin(Math.PI * Math.min(t * 1.3, 1)); line.material.opacity = 0.85 * t; }).then(() => { o.receiveShadow = false; });
   }
 
+  // The deck and the fallen lie beside the zones, as high as they have cards.
+  const edge = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 4; c.height = 64; for (let y = 0; y < 64; y++) { g.fillStyle = y % 4 < 2 ? '#d9cdb4' : '#4a3f35'; g.fillRect(0, y, 4, 1); } return c; })()), piles = [{}, {}];
+  edge.wrapT = THREE.RepeatWrapping; edge.colorSpace = THREE.SRGBColorSpace;
+  function pile(p, kind, n, tex) {
+    const old = piles[p][kind]; if (old?.n === n) return;
+    if (old) { scene.remove(old.o); old.side.map.dispose(); old.side.dispose(); old.o.geometry.dispose(); old.o.material[2].dispose(); } piles[p][kind] = null;
+    if (!n) return;
+    const h = n * 0.028, side = new THREE.MeshStandardMaterial({ map: edge.clone(), roughness: 0.8 }), top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.18 });
+    side.map.repeat.set(1, n / 16); const o = new THREE.Mesh(new THREE.BoxGeometry(CARD[0], h, CARD[1]), [side, side, top, side, side, side]), k = p ? -1 : 1;
+    o.position.set(k * 3 * PITCH, h / 2 + 0.01, k * (kind === 'deck' ? BACK : ROW)); o.rotation.y = (p ? Math.PI : 0) + (kind === 'deck' ? 0 : 0.09); o.castShadow = o.receiveShadow = true; scene.add(o);
+    piles[p][kind] = { o, n, side };
+  }
+
   // ---- what is on the table
   const field = [Array(5).fill(null), Array(5).fill(null)], behind = [Array(5).fill(null), Array(5).fill(null)], going = new Set();
   // Bring the scene in line with the duel. Monsters that are new rise from their card; ones that left burn away.
   function sync(d) {
+    for (const p of [0, 1]) if (d.side[p].deck) {
+      const g = d.side[p].grave, last = g.findLast((c) => c.type === 'monster');
+      pile(p, 'deck', d.side[p].deck.length, back()); pile(p, 'grave', g.length, last ? front(d.cards[last.slug]) : back());
+    }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
       const m = d.side[p].field[z]; let s = field[p][z];
       if (s && (!m || s.id !== m.id)) { leave(s); s = field[p][z] = null; }
