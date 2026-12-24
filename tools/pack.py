@@ -33,6 +33,8 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         print('something is missing or unknown, left out:', d.name, c.get('attribute'))
         continue
     cards.append(c)
+for c in cards:
+    if c.get('role') == 'fusion': c['extra'] = True  # waits beside the deck, see Duel.fuse in game/rules.js
 cards.sort(key=lambda c: (decks.index(c['deck']), c['level'], c['atk']))
 board = root.parent / 'board'
 for f in sorted(board.glob('*.png')) if board.exists() else []:
