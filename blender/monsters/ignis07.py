@@ -17,19 +17,20 @@ from forge import *
 
 PLASMA, TEAL = 'glow:#ff8a1e', 'glow:#2ff0dc'
 
+forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .001)  # even paint, no pattern at all
+
 # dark, middle, light, material, surface
 PAL = {
-    'W': ('#cbc3c6', '#f8f3ec', '#ffffff', 'bone', ('smooth', 1, .5)),   # white armour
-    'O': ('#e04a06', '#ff7a14', '#ffa838', 'bone', ('smooth', 1, .5)),   # signal orange armour
-    'G': ('#22213a', '#3c4062', '#666f98', 'metal', ('smooth', 1, .5)),  # graphite frame
-    'D': ('#12111e', '#1c1b2c', '#2b2b42', 'bone', ('smooth', 1, .5)),   # panel gaps and lettering
-    'S': ('#8089ad', '#d3dbee', '#ffffff', 'metal', ('smooth', 1, .5)),  # polished rod
-    'R': ('#1a1828', '#302d42', '#4e4a68', 'skin', ('smooth', 1, .5)),   # rubber
+    'W': ('#cbc3c6', '#f8f3ec', '#ffffff', 'bone', ('gloss', 1, .5)),   # white armour
+    'O': ('#e04a06', '#ff7a14', '#ffa838', 'bone', ('gloss', 1, .5)),   # signal orange armour
+    'G': ('#22213a', '#3c4062', '#666f98', 'metal', ('gloss', 1, .5)),  # graphite frame
+    'D': ('#12111e', '#1c1b2c', '#2b2b42', 'bone', ('gloss', 1, .5)),   # panel gaps and lettering
+    'S': ('#8089ad', '#d3dbee', '#ffffff', 'metal', ('gloss', 1, .5)),  # polished rod
+    'R': ('#1a1828', '#302d42', '#4e4a68', 'skin', ('gloss', 1, .5)),   # rubber
     'P': ('#ff6a0a', '#ffa22e', '#ffeaa6', PLASMA, None),
     'T': ('#1cc8c0', '#40f6e2', '#dcfffa', TEAL, None),
 }
 V = lambda *a: Vector(a)
-RS = np.random.RandomState(7)
 
 
 def paint(g, key, axis=2, k=1.0, lo=None, hi=None):
@@ -908,7 +909,7 @@ for i in range(3):  # shutters
     z, w_ = (-.13, 0, .13)[i], (.36, .47, .36)[i]
     put(f'vent{i + 1}', [slab(rect(w_, .088, .036), .026, 'W', .008), pan(rect(w_ * .62, .030, .014), [(0, .016), (.004, .020)], 'O')], at((0, -.695, 2.0 + z)))
 # breast armour: two big curved shells with a single clean intake each
-K = Shell('chest', [(1.99, .10, -.56, -.36, .43), (2.11, .165, -.71, -.32, .475, 2.7), (2.32, .180, -.755, -.28, .49, 2.7), (2.47, .135, -.62, -.20, .47)], mirror=True, dome=(.03, .04))
+K = Shell('chest', [(1.99, .10, -.56, -.36, .43), (2.11, .165, -.71, -.32, .475, 2.7), (2.32, .180, -.755, -.28, .49, 2.7), (2.47, .135, -.62, -.20, .47)], mirror=True, dome=(.03, .04), core='G')
 K.panel(-1.6, 2.9, (1.72, 1.85, 1.72), 3.85, 'W', h=.022).panel(-1.6, 2.9, -.6, .62, 'W', h=.022, step=24).panel(1.05, 2.9, .62, (1.72, 1.78), 'W', h=.022).panel(-1.6, -1.05, .62, 1.72, 'W', h=.022)
 K.vent(-1.05, 1.05, .70, 1.72, 3)
 K.panel(2.9, 6.4, 1.72, 3.9, 'G', h=.016, step=26)
@@ -1217,7 +1218,7 @@ def needle(p, d, w, c0, c1, a0=1.0, a1=.0, at_=.3):
 
 def puff(p, r, top='#fff4e2', low='#b7a2cc', al=.95, seg=8, rings=5, half=False):
     if half:  # the part above the ground
-        g = lat([(r * math.cos(a), r * math.sin(a)) for a in np.radians([-12, 24, 56])] + [(0, r)], seg).move(*p)
+        g = lat([(r * math.cos(a), r * math.sin(a)) for a in np.radians([-14, 14, 40, 66])] + [(0, r)], seg).move(*p)
     else:
         g = ball(r, seg, rings).move(*p)
     g.grad(low, top, 'z', a0=al, a1=al)
@@ -1243,17 +1244,22 @@ def hoop(r, w, col, a=.95, seg=28, y=0.0, n=0):
 
 
 BL = 5.05  # beam length in the model
-e = fxb('fx_sheath')  # outer layers first: the bright ones are drawn over them
-e += [spun([(.0, .24, ORG, .4), (.4, .47, ORG, .26), (1.8, .40, RED, .22), (3.6, .44, RED, .22), (BL - .2, .48, RED, .18), (BL, .2, RED, .0)], 16),
-      spun([(.0, .16, AMB, .75), (.35, .33, AMB, .55), (1.6, .28, ORG, .50), (3.4, .31, ORG, .5), (BL - .2, .35, ORG, .45), (BL, .12, ORG, .2)], 16)]
+e = fxb('fx_sheath')
+e.append(spun([(.0, .24, ORG, .2), (.4, .47, ORG, .10), (1.8, .41, ORG, .10), (3.6, .44, ORG, .10), (BL - .2, .48, ORG, .10), (BL, .2, RED, .0)], 16))
 for i in range(16):
     a = i * 2.4
     r = .30 + .10 * (i % 3)
     e.append(needle((r * math.cos(a), -.25 - i * .22, r * math.sin(a)), (0, -1.3, 0), .05, WHITE if i % 2 else HOT, ORG, .95))
-e = fxb('fx_beam')
-e += [spun([(.0, .10, AMB, .9), (.3, .215, AMB, .85), (2.4, .20, AMB, .85), (BL - .3, .225, AMB, .8), (BL + .02, .05, AMB, .7)], 14),
-      spun([(.0, .08, HOT, .9), (.3, .155, HOT, .9), (BL - .3, .165, HOT, .9), (BL + .01, .05, HOT, .7)], 12),
-      spun([(0, .05, WHITE, 1), (.25, .105, WHITE, 1), (BL - .35, .105, WHITE, 1), (BL, .02, WHITE, 1)], 12)]
+e = fxb('fx_beam')  # a white core between flat flames: from above nothing lies over the core, so it stays white
+for turn in (0, 90):
+    for q in (1, -1):
+        y = np.array([0, .30, 1.5, 2.7, 3.9, BL - .3, BL + .05])
+        w = np.array([.3, 1.12, .92, 1.04, .94, 1.1, .5])
+        rows = ((.10, HOT, 1), (.20, AMB, 1), (.30, ORG, .95), (.40, ORG, .55), (.56, RED, 0))
+        v = [(q * r * k, -d, 0) for d, k in zip(y, w) for r, _, _ in rows]
+        e.append(Geo(v, [(5 * i + j, 5 * i + j + 1, 5 * i + j + 6, 5 * i + j + 5) for i in range(6) for j in range(4)],
+                     [(*rgb(c), al) for _ in y for _, c, al in rows], 'fx', 180).rot(0, turn, 0))
+e.append(spun([(0, .07, WHITE, 1), (.25, .185, WHITE, 1), (1.5, .165, WHITE, 1), (BL - .35, .185, WHITE, 1), (BL, .02, WHITE, 1)], 14))
 e = fxb('fx_helix')
 for k in range(3):
     t = np.linspace(0, 1, 34)
@@ -1261,7 +1267,7 @@ for k in range(3):
     r = .36 * np.sin(np.clip(t * 1.05 + .06, 0, 1) * math.pi) ** .35
     P0 = np.stack([r * np.cos(a), -(.1 + t * (BL - .2)), r * np.sin(a)], 1)
     v = np.vstack([P0 + (0, -.05, 0), P0 * (1.10, 1, 1.10) + (0, .05, 0)])
-    c = np.array([(*mix(rgb(WHITE), rgb(AMB), x), .95) for x in t] * 2)
+    c = np.array([(*mix(rgb(AMB), rgb(ORG), x), .95) for x in t] * 2)
     e.append(Geo(v, [(i, i + 1, 35 + i, 34 + i) for i in range(33)], c, 'fx', 180))
 for i in range(4):
     e.append(spun([(.7 + i * 1.05, .42, HOT, 0), (.72 + i * 1.05, .52, HOT, .9), (.80 + i * 1.05, .60, ORG, 0)], 20))
@@ -1272,7 +1278,7 @@ for i in range(16):
     e.append(needle((.10 * math.cos(a), -.02, .10 * math.sin(a)), (L * math.cos(a), -.42 - .2 * (i % 2), L * math.sin(a)), .13, WHITE if i % 2 else HOT, ORG, 1, .1))
 e += [spun([(-.02, .30, HOT, .9), (.12, .36, AMB, .8), (.40, .52, ORG, 0)], 24), hoop(.62, .16, HOT, .9, 28, .06), hoop(.86, .10, ORG, .8, 28, .02)]
 e = fxb('fx_orb')  # charge: white core, amber shell, three light rings
-e += [ball(.31, 12, 7).grad(RED, ORG, 'z', a0=.22, a1=.26), ball(.21, 12, 7).grad(ORG, HOT, 'z', a0=.6, a1=.6), ball(.14, 12, 7).paint(WHITE, 1)]
+e += [ball(.31, 12, 7).grad(ORG, AMB, 'z', a0=.18, a1=.22), ball(.22, 12, 7).grad(AMB, HOT, 'z', a0=.32, a1=.32), ball(.15, 12, 7).paint(WHITE, 1)]
 for ax, r in (((90, 0, 0), .36), ((35, 40, 0), .42), ((-30, -50, 0), .47)):
     e.append(spun([(-.014, r, WHITE, .95), (.014, r, AMB, .95)], 26).rot(*ax))
 for q in range(2):  # light drawn into the muzzle
@@ -1284,7 +1290,7 @@ for q in range(2):  # light drawn into the muzzle
         r = .85 + .35 * ((i * .37) % 1)
         e.append(needle(d * r, -d * .55, .045, AMB if i % 3 else SKY_, WHITE, .1, 1, .7))
 e = fxb('fx_hit')
-e += [ball(.62, 14, 8).grad(RED, ORG, 'z', a0=.35, a1=.35)] + star(26, 3, .12, 1.0, .17, HOT, ORG) + [ball(.45, 12, 7).grad(ORG, HOT, 'z', a0=.8, a1=.8), ball(.31, 12, 7).paint(WHITE, 1)]
+e += [ball(.62, 14, 8).grad(RED, ORG, 'z', a0=.24, a1=.24)] + star(26, 3, .12, 1.0, .17, HOT, ORG) + [ball(.46, 14, 8).grad(ORG, HOT, 'z', a0=.34, a1=.34), ball(.34, 14, 8).paint(WHITE, 1)]
 e = fxb('fx_hitring')
 e += [spun([(.0, .72, WHITE, 0), (.0, .92, HOT, .95), (.02, 1.0, ORG, .9), (.05, 1.12, RED, 0)], 32)]
 for i in range(16):
@@ -1297,13 +1303,13 @@ for q in range(3):  # missile bursts: bright heart, fire, smoke
         z = 1 - 2 * (i + .5) / 7
         a = i * 2.39996 + q
         d = np.array([math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z])
-        e.append(puff(d * .33, .21 + .05 * (i % 3), HOT if i % 2 else AMB, ORG if i % 2 else RED, .95))
+        e.append(puff(d * .33, .21 + .05 * (i % 3), HOT if i % 2 else AMB, ORG if i % 2 else RED, .95, 10, 6))
     e.append(ball(.30, 10, 6).paint(WHITE, .9))
 e = fxb('fx_smoke')
 for i in range(7):
     a = i * 2.39996
     r = .10 + .25 * math.sqrt(i)
-    e.append(puff((r * math.cos(a), r * math.sin(a), .1 * (i % 3)), .34 - .012 * i, '#fff0dc', '#a78fc0', .88, 10, 6))
+    e.append(puff((r * math.cos(a), r * math.sin(a), .1 * (i % 3)), .34 - .012 * i, '#ecdcca', '#9a86b8', .9, 14, 8))
 e = fxb('fx_flash')
 e += star(14, 5, .02, .55, .10, WHITE, HOT) + [ball(.10, 10, 7).paint(WHITE, 1)]
 for q, sd in SIDES:  # ground dust, a low ring of round puffs
@@ -1311,7 +1317,7 @@ for q, sd in SIDES:  # ground dust, a low ring of round puffs
     for i in range(8):
         a = i * math.pi / 4 + .3
         r = .38 + .07 * (i % 2)
-        e.append(puff((r * math.cos(a), r * math.sin(a), .03), .15 + .03 * (i % 3), '#fff6ea', '#b9a8cc', .9, 11, half=True))
+        e.append(puff((r * math.cos(a), r * math.sin(a), .03), .15 + .03 * (i % 3), '#ead9c6', '#a08db8', .9, 11, half=True))
 for q in range(4):  # steam plume, rising
     e = fxb(f'fx_steam{q + 1}', True)
     for i in range(4):
@@ -1400,9 +1406,9 @@ def apply(P, s):
         P.limb2('leg1' + q, 'leg2' + q, m.bones['foot' + q][0], E, P.d('hips').to_3x3() @ V(.06 * sd, 1, 0))
         P.world('foot' + q, E, R)
         t = s['toes'][q]
-        P.hinge('toe1' + q, (.9, .42 * sd, 0), -t)
-        P.hinge('toe2' + q, (.95, -.3 * sd, 0), -t)
-        P.hinge('toe3' + q, (1, -.05 * sd, 0), t)
+        P.hinge('toe1' + q, (.9, .42 * sd, 0), t * .7)
+        P.hinge('toe2' + q, (.95, -.3 * sd, 0), t * .7)
+        P.hinge('toe3' + q, (1, -.05 * sd, 0), -t * .7)
         P.fk('stab' + q, loc=np.array((.10 * sd, .02, -1)) * s['stab'][q])
         P.fk('tasset' + q, 0, -s['tasset'][q] * sd, 0)
         P.fk('shoulder' + q, *s['shoulder'][q])
@@ -1487,7 +1493,7 @@ def dust(s, q, f, t0, t1, size=1.0, y=0.0):
     if t0 < f < t1:
         t = (f - t0) / (t1 - t0)
         r = size * (.45 + .85 * (1 - (1 - t) ** 2)) * (1 - .8 * float(smoothstep(t, .7, 1)))
-        s['fx'].append(('fx_dust' + q, (s['foot'][q][0], s['foot'][q][1] + y, .02), rot3(0, 0, 40 * (q == '.R')), (r, max(size * 1.3 * (1 - float(smoothstep(t, .6, 1))) * min(1, t * 4), .02), r)))
+        s['fx'].append(('fx_dust' + q, (s['foot'][q][0], s['foot'][q][1] + y, .02), rot3(0, 0, 40 * (q == '.R')), (r, max(size * .85 * (1 - float(smoothstep(t, .6, 1))) * min(1, t * 4), .02), r)))
 
 
 def idle(s, f, L):
@@ -1559,7 +1565,7 @@ def flight(i, f):
 def attack(s, f, L, volley=True):
     k = pchip(f, {0: 0, 10: 1, 52: 1, 66: 0, 75: 0})             # braced
     hot = pchip(f, {0: 0, 11: 0, 30: 1, 46: 1, 60: 0, 75: 0})    # cannon spun up
-    kick = spike(f, FIRE - 1, FIRE + 2, FIRE + 12) + .45 * pchip(f, {0: 0, 33: 0, 38: 1, 47: 1, 55: 0, 75: 0})
+    kick = spike(f, FIRE - 1, FIRE + 3, FIRE + 12) + .45 * pchip(f, {0: 0, 33: 0, 38: 1, 47: 1, 55: 0, 75: 0})
     buzz = math.sin(f * 2.9) * (FIRE <= f <= STOP) + .5 * math.sin(f * 2.3) * float(smoothstep(f, 18, 30)) * (f < FIRE)
     back = pchip(f, {0: 0, FIRE: 0, 34: .15, 40: .29, 47: .34, 75: .34})
     s['turbine'] = 12 * f + pchip(f, {0: 0, 8: 0, 48: 180, 75: 180})
@@ -1574,7 +1580,7 @@ def attack(s, f, L, volley=True):
     s['toes'] = {q: 9 * grip for q in ('.L', '.R')}
     mid = (s['foot']['.L'][1] + s['foot']['.R'][1]) / 2 + .04
     crouch = pchip(f, {0: 0, 5: -.05, 11: .17, 26: .19, 30: .22, 34: .12, 40: .17, 50: .15, 62: .04, 75: 0})
-    s['hips'] = [-.02 * k + .006 * buzz, .04 + .85 * mid + .10 * k - .10 * kick * 0 + .08 * kick, -.17 - crouch + .006 * buzz, 4 + 3 * k - 3 * kick, 0, 8 + 4 * k]
+    s['hips'] = [-.02 * k + .006 * buzz, .04 + .85 * mid + .10 * k + .08 * kick, -.17 - crouch + .006 * buzz, 4 + 3 * k - 3 * kick, 0, 8 + 4 * k]
     s['waist'] = [2 * k - 3 * kick, 0, -3 + 10 * k - 2 * kick]
     s['chest'] = [4 + 7 * k - 11 * kick + .7 * buzz, -2 * k, -5 + 11 * k - 6 * kick]
     turn = s['hips'][5] + s['waist'][2] + s['chest'][2]
@@ -1583,7 +1589,7 @@ def attack(s, f, L, volley=True):
     s['chin'] = [-4 * k, 0]
     s['shoulder'] = {'.L': [6 * k, 4 - 8 * k + 5 * kick, 0], '.R': [-6 * k + 9 * kick, -4 + 2 * k, 0]}
     s['armR'] = [6 - 22 * k + 20 * kick, 8 + 2 * k, 0]
-    s['can'] = [6 + 6.5 * k, 4 - 1.2 * k - 1.5 * kick * 0, 5 * hot * math.sin(f * 1.1) * .3]
+    s['can'] = [6 + 6.5 * k, 4 - 1.2 * k, 5 * hot * math.sin(f * 1.1) * .3]
     s['canw'] = float(smoothstep(f, 1, 11)) * (1 - float(smoothstep(f, 54, 68)))
     s['recoil'] = .20 * spike(f, FIRE - 1, FIRE + 1, FIRE + 6) + (.085 + .035 * math.sin(f * 2.1)) * pchip(f, {0: 0, 33: 0, 36: 1, 47: 1, 53: 0, 75: 0}) - .04 * spike(f, 14, 27, 30)
     s['chinrec'] = 0.0
@@ -1604,7 +1610,7 @@ def attack(s, f, L, volley=True):
     s['hand'] = [-6 - 16 * b, 8, 6 + 10 * b]
     for q in ('.L', '.R'):
         dust(s, q, f, 8, 18, .75)
-        dust(s, q, f, FIRE + 1, 48, 1.15, -.10)
+        dust(s, q, f, FIRE + 1, 48, 1.0, -.10)
     dust(s, '.R', f, 63, 73, .7)
     # the cannon's light
     aim = lambda P: P.d('slide').to_3x3()
@@ -1643,7 +1649,6 @@ def attack(s, f, L, volley=True):
         return
     boom = {}
     for i, t0 in SALVO.items():
-        inside = (Matrix.Identity(4), None)
         if f < t0 or f >= 71:
             continue
         M, P0, RT, u, ax, az, E = flight(i, f)
@@ -1669,7 +1674,6 @@ def attack(s, f, L, volley=True):
     for i, t0 in enumerate((35, 40, 45)):
         t = f - t0
         if 0 <= t < 24:
-            Q = [V(CX - .22, .16, CZ + .02) + V(-.02, .10, -.02) * 0]
             p0 = V(-1.22, .52, 1.42) + V(0, back, 0)
             v0, g = V(-.075 - .012 * i, .012 + .012 * i, .10), .0125
             land = (v0.z + math.sqrt(v0.z ** 2 + 2 * g * (p0.z - .04))) / g
@@ -1708,11 +1712,11 @@ def defend(s, f, L):
     s['shoulder'] = {'.L': [-10 * k, 4 + 6 * k, 0], '.R': [8 * k, -4 + 3 * k, 0]}
     s['armR'] = [6 + 16 * k, 8 + 6 * k, 0]
     s['can'] = [6 + 6 * k, 4 - 10 * k, 0]
-    s['wrist'] = [1.17 - .36 * k, -.34 - .52 * k + .06 * hit, 1.52 + .06 * k]
+    s['wrist'] = [1.17 - .33 * k, -.34 - .47 * k + .06 * hit, 1.52 + .06 * k]
     s['elbow'] = [.9 + .6 * k, .5, -.5 - .3 * k]
     s['curl'] = [34 + 40 * k, 42 + 44 * k, 30 + 32 * k]
     s['thumb'] = [18 + 26 * k, 26 + 26 * k]
-    s['vents'] = [pchip(f, {0: 38, 2 + 2 * i: 38, 9 + 2 * i: 4, 50: 4, 62: 38, 65: 38})] * 3 if False else [pchip(f, {0: 38, 2 + 2 * i: 38, 9 + 2 * i: 4, 50: 4, 62: 38, 65: 38}) for i in range(3)]
+    s['vents'] = [pchip(f, {0: 38, 2 + 2 * i: 38, 9 + 2 * i: 4, 50: 4, 62: 38, 65: 38}) for i in range(3)]
     s['fin'] = [18 * k - 8 * hit, 0]
     s['noz'] = [12 * k, -10 * k]
     s['ant'] = [-20 * k + 14 * hit] * 2
@@ -1765,4 +1769,4 @@ if __name__ == '__main__':
         k = g.w[1][0].split('.')[0]
         n[k] = n.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1])[:60])
-    m.finish(ao=.45 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=38, yaw=-35, pitch=14))
+    m.finish(ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=36, yaw=33, pitch=8, zoom=1.3, shift=(-.075, -.01)))
