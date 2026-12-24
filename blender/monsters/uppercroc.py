@@ -16,12 +16,12 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-EMER, EMER2, EMER3 = '#12a866', '#4fdc92', '#08663f'
-LIME, LIME2 = '#f3efb4', '#cfd77c'
-PUR, PUR2, PUR3 = '#6a28c8', '#9a5cf2', '#3c1184'
+EMER, EMER2, EMER3 = '#1b7552', '#3f9f74', '#0d4634'         # calm, dark skin
+LIME, LIME2 = '#efe6bd', '#bfc28a'
+ORG, ORG2, ORG3 = '#f47b20', '#ffa552', '#bf4d08'            # the colour of the whole Sports deck
 GOLD, GOLD2, GOLD3 = '#ffc531', '#ffe68a', '#c57f0c'
 WHITE, WHITE2 = '#f8f6fb', '#d2cbe4'
-INK = '#1d1038'
+INK = '#2a1440'
 V = lambda *a: np.array(a, float)
 
 
@@ -467,17 +467,17 @@ glove = fuse([ball((.245, .245, .250), 30, 20), ball((.170, .230, .215), 26, 18)
              voxel=.020, smooth=6, tris=2600)
 gl = lambda p: np.array([ap(G0 + .29 + x, y, z) for x, y, z in p])
 glove.v = gl(glove.v)
-glove.paint(PUR).tint(PUR2, lambda v, n: smoothstep(n @ AN, .35, 1) * .6)
-glove.tint(PUR3, lambda v, n: smoothstep(-(n @ AN), .5, 1) * .6)
+glove.paint(ORG).tint(ORG2, lambda v, n: smoothstep(n @ AN, .35, 1) * .6)
+glove.tint(ORG3, lambda v, n: smoothstep(-(n @ AN), .5, 1) * .6)
 glove.use('gem', 180).surface('smooth')
 m.add(glove, 'hand.L', mirror=True)
-m.add(tidy(cuff.paint(PUR3).use('cloth')), 'hand.L', mirror=True)
+m.add(tidy(cuff.paint(INK).use('cloth')), 'hand.L', mirror=True)
 m.add(hoop(AP(G0 + .012, .176, 30), .105, .014, GOLD, 'metal'), 'hand.L', mirror=True)
 m.add(hoop(AP(G0 - .048, .182, 30), .028, .017, WHITE), 'hand.L', mirror=True)
 GC = Cast(glove)
 gT = GC.plane(ap(G0 + .29), tuple(AD), (0, 1, 0), tuple(-AN))
 star = np.array([V(math.cos(a), math.sin(a)) * (1 if i % 2 == 0 else .46) for i, a in enumerate(np.linspace(0, 2 * np.pi, 10, endpoint=False))])
-m.add(patch(star * .118 + (-.015, .02), gT, .007, .03, .004, col=GOLD, mat='metal'), 'hand.L', mirror=True)
+m.add(patch(star * .118 + (-.015, .02), gT, .007, .03, .004, col=WHITE), 'hand.L', mirror=True)
 gF = GC.plane(ap(G0 + .29), (0, 1, 0), tuple(AN), tuple(-AD))
 for i in range(4):                             # knuckle pads, evenly spaced over the fist
     y = -.125 + .088 * i
@@ -488,12 +488,12 @@ for i in range(4):                             # knuckle pads, evenly spaced ove
 LEGS = ['hips', 'leg1.L', 'leg1.R']
 lg = [tube([(q * .215, .02, 1.14), (q * .262, .01, 1.00), (q * .292, -.012, .86), (q * .305, -.025, .745)], [.232, .240, .250, .262], sides=36, res=5, cap='flat') for q in (1, -1)]
 shorts = fuse([tube([(0, .02, 1.36), (0, .025, 1.24), (0, .02, 1.10), (0, .015, 1.00)], [(.40, .35), (.425, .375), (.44, .37), (.28, .28)], sides=40, res=5), *lg], voxel=.030, smooth=4, tris=4800)
-shorts.paint(PUR).use('cloth').surface('smooth')
+shorts.paint(ORG).use('cloth').surface('smooth')
 H = Cast(shorts)
 trim = []
 for q in (1, -1):
     P = [(q * .305 + math.cos(a) * .264, -.025 + math.sin(a) * .264, .765) for a in np.linspace(0, 2 * np.pi, 34, endpoint=False)]
-    trim += [hoop(P, .062, .013, GOLD), hoop([(x, y, .806) for x, y, _ in P], .016, .016, INK)]
+    trim += [hoop(P, .062, .013, WHITE), hoop([(x, y, .806) for x, y, _ in P], .016, .016, INK)]
 
 
 def round_leg(q):
@@ -543,7 +543,7 @@ def medal(c, w, h, layers, step=.09):
     return out
 
 
-gold3 = ((1, .016, GOLD3, 'metal'), (.93, .030, GOLD, 'metal'), (.78, .036, PUR3, 'gem'))
+gold3 = ((1, .016, GOLD3, 'metal'), (.93, .030, GOLD, 'metal'), (.78, .036, INK, 'gem'))
 plates = medal((0, .02), .300, .245, gold3)
 for i in range(14):                            # round studs about the great plate
     a = 2 * math.pi * i / 14
@@ -571,7 +571,7 @@ FX0 = float(ANK[0])
 shaft = tube([(FX0, .050, .17), (FX0, .052, .28), (FX0, .050, .42), (FX0, .045, .555)], [(.120, .135), (.116, .126), (.140, .148), (.160, .168)], sides=32, res=5, cap='flat')
 m.add(tidy(shaft.grad(WHITE2, WHITE, 'z', .15, .35).use('bone')), 'leg2.L', mirror=True)
 ringz = lambda z, r, ry=None, y=.05: [(FX0 + math.cos(a) * r, y + math.sin(a) * (ry or r * 1.06), z) for a in np.linspace(0, 2 * np.pi, 30, endpoint=False)]
-m.add(hoop(ringz(.548, .166, .174, .045), .060, .016, PUR), 'leg2.L', mirror=True)
+m.add(hoop(ringz(.548, .166, .174, .045), .060, .016, ORG), 'leg2.L', mirror=True)
 m.add(hoop(ringz(.500, .158, .166, .046), .018, .012, GOLD), 'leg2.L', mirror=True)
 foot = fuse([ball((.125, .135, .110)).move(FX0, .085, .140), ball((.128, .190, .110)).move(FX0, -.050, .140), ball((.150, .185, .092)).move(FX0, -.260, .112),
              tube([(FX0, .050, .24), (FX0, .02, .18)], [.10, .11], sides=20)], voxel=.020, smooth=5, tris=1700)
@@ -581,15 +581,15 @@ FT = dict(bones=['foot.L', 'toe.L'], power=5, mirror=True)
 BC_ = Cast(foot)
 BT = BC_.plane((FX0, 0, 0), (1, 0, 0), (0, -1, 0), (0, 0, -1))
 SF = Cast(shaft).plane((FX0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0))
-m.add(patch(rounded([(-.056, .20), (.056, .20), (.066, .53), (-.066, .53)], 3), SF, .006, .05, .004, col=PUR, mat='cloth'), 'leg2.L', mirror=True)
+m.add(patch(rounded([(-.056, .20), (.056, .20), (.066, .53), (-.066, .53)], 3), SF, .006, .05, .004, col=ORG, mat='cloth'), 'leg2.L', mirror=True)
 for i in range(5):                             # crossed laces up the shin
     z = .235 + .062 * i
     m.add(bead(SF([(-.060, z), (0, z + .014), (.060, z)], .014), .0125, WHITE), 'leg2.L', mirror=True)
 for y in (.13, .19, .25):
-    m.add(bead(BT([(-.066, y), (0, y + .008), (.066, y)], .008), .0135, PUR), **FT)
+    m.add(bead(BT([(-.066, y), (0, y + .008), (.066, y)], .008), .0135, ORG), **FT)
 for q in (1, -1):
     S = BC_.plane((FX0, 0, 0), (0, -1, 0), (0, 0, 1), (-q, 0, 0))
-    m.add(patch(rounded([(-.16, .085), (.10, .085), (.02, .15), (-.10, .215), (-.18, .20)], 3), S, .006, .04, .004, col=PUR, mat='bone'), **FT)
+    m.add(patch(rounded([(-.16, .085), (.10, .085), (.02, .15), (-.10, .215), (-.18, .20)], 3), S, .006, .04, .004, col=ORG, mat='bone'), **FT)
 sol = np.array([(.0, .225), (.085, .195), (.125, .09), (.118, -.05), (.140, -.18), (.158, -.30), (.120, -.420), (0, -.455), (-.120, -.420), (-.150, -.30), (-.132, -.18), (-.112, -.05), (-.122, .09), (-.085, .195)])
 o = rounded(sol, 3)
 rings = []
@@ -685,7 +685,7 @@ for i in range(5):
     t = 2 * math.pi * (i + .5) / 5
     cr.append(tidy(ball(.024, 12, 8).move(math.cos(t) * .170, math.sin(t) * .170, .204).paint(GOLD2).use('metal')))
     cr.append(tidy(ball((.016, .016, .024), 12, 8).move(math.cos(t) * .158, math.sin(t) * .158, .075).paint('#22ffa0').use('glow:#22ffa0')))
-cr.append(tidy(ball((.134, .134, .110), 24, 12).move(0, 0, .035).paint(PUR).use('cloth')))
+cr.append(tidy(ball((.134, .134, .110), 24, 12).move(0, 0, .035).paint(ORG).use('cloth')))
 for g in cr:
     m.add(g.rot(4, 9, 18).move(*hp(.015, .060, .190)), 'head')
 
@@ -717,7 +717,7 @@ for i in range(12):                            # two rows of plates that join in
             m.add(scute(c + n * (r - .012), d, n, .190 * k, .130 * k, .120 * k), bones=TAIL_B, power=4)
     else:
         m.add(scute(c + up * (r - .012), d, up, .190 * k, .105 * k, .185 * k), bones=TAIL_B, power=4)
-for x, w, col in ((.905, .060, GOLD), (.868, .020, PUR), (.942, .020, PUR)):
+for x, w, col in ((.905, .060, GOLD), (.868, .020, ORG), (.942, .020, ORG)):
     c, d, up, r = on_tail(x)
     m.add(hoop([c + (up * math.cos(t) + np.cross(d, up) * math.sin(t)) * (r + .006) for t in np.linspace(0, 2 * np.pi, 24, endpoint=False)], w, .012, col, 'metal' if col == GOLD else 'cloth'), bones=TAIL_B, power=4)
 
@@ -768,7 +768,7 @@ TH = np.concatenate([np.linspace(-138, -84, 9), np.linspace(-79, 79, 45), np.lin
 VV = np.concatenate([np.linspace(0, .93, 19), [.955, .97, 1.0]])
 tt, vv = np.meshgrid(TH, VV)
 ww = vv * hem(tt)
-for h, cols, band in ((.0, (PUR, GOLD), True), (-.016, (GOLD, GOLD3), False)):     # satin outside, gold lining inside
+for h, cols, band in ((.0, (ORG, WHITE), True), (-.016, (INK, INK), False)):     # satin outside, gold lining inside
     P = robe_pt(tt.ravel(), ww.ravel()) + robe_n(tt.ravel(), ww.ravel()) * h
     r, c = tt.shape
     n_out = len(P)
@@ -784,10 +784,10 @@ for h, cols, band in ((.0, (PUR, GOLD), True), (-.016, (GOLD, GOLD3), False)):  
         n = g.normals()
         if np.mean(np.sum(n * robe_n(tt.ravel()[ids], ww.ravel()[ids]), 1)) * (1 if band else -1) < 0:
             g.f = [q[::-1] for q in g.f]
-        if col == PUR:                         # satin: light on the ridges of the folds, deep in the valleys
+        if col == ORG:                         # satin: light on the ridges of the folds, deep in the valleys
             t_ = tt.ravel()[ids]
             k = np.sin(t_ / 16.5 * np.pi) * smoothstep(ww.ravel()[ids], 1.1, 1.7)
-            g.tint(PUR2, smoothstep(k, .1, 1) * .55).tint(PUR3, smoothstep(-k, .1, 1) * .60)
+            g.tint(ORG2, smoothstep(k, .1, 1) * .55).tint(ORG3, smoothstep(-k, .1, 1) * .60)
         g.p0 = np.stack([tt.ravel()[ids] * .01, np.zeros(len(ids)), ww.ravel()[ids]], 1)
         robe(g.surface('smooth'), tt.ravel()[ids], ww.ravel()[ids])
 # A round golden edge all the way about the open cloth.
@@ -796,7 +796,7 @@ ev = np.concatenate([np.ones(len(TH)), np.linspace(.94, .06, 8), np.zeros(len(TH
 k0 = len(TH) + 8
 et2, ev2 = np.concatenate([[-138.] * 7, TH, [138.] * 7]), np.concatenate([np.linspace(0, .94, 7), np.ones(len(TH)), np.linspace(.94, 0, 7)])
 E = robe_pt(et2, ev2 * hem(et2))
-g = tube(E, .021, sides=8, res=1, cap='round', sharp=180).paint(GOLD).use('cloth')
+g = tube(E, .021, sides=8, res=1, cap='round', sharp=180).paint(INK).use('cloth')
 near_ = np.array([np.argmin(np.linalg.norm(E - p, axis=1)) for p in g.v])
 robe(tidy(g), et2[near_], (ev2 * hem(et2))[near_])
 
@@ -820,8 +820,8 @@ def crest(g):
     robe(g, *back_uv(g.p0[:, 0], g.p0[:, 2]))
 
 
-for g in ([patch(grow(CROWN * (.56, .34) + (0, 1.80), .022), on_back, .020, .06, .006, col=PUR3), patch(CROWN * (.56, .34) + (0, 1.80), on_back, .034, .06, .008, col=GOLD, mat='metal'),
-           patch(grow(ONE * (.60, .46) + (0, 1.545), .022), on_back, .020, .06, .006, col=PUR3), patch(ONE * (.60, .46) + (0, 1.545), on_back, .034, .06, .008, col=GOLD, mat='metal')]
+for g in ([patch(grow(CROWN * (.56, .34) + (0, 1.80), .022), on_back, .020, .06, .006, col=INK), patch(CROWN * (.56, .34) + (0, 1.80), on_back, .034, .06, .008, col=GOLD, mat='metal'),
+           patch(grow(ONE * (.60, .46) + (0, 1.545), .022), on_back, .020, .06, .006, col=INK), patch(ONE * (.60, .46) + (0, 1.545), on_back, .034, .06, .008, col=WHITE)]
           + [patch(circle(.034, (x, 1.80 + .34 * z), 14), on_back, .046, .03, .006, col=GOLD2, mat='metal', dome=.012) for x, z in ((-.336, .64), (0, .81), (.336, .64))]
           + [patch(circle(.026, (x, 1.855), 12), on_back, .046, .03, .004, col='#22ffa0', mat='glow:#22ffa0', dome=.010) for x in (-.12, 0, .12)]):
     crest(g)
@@ -839,7 +839,7 @@ def collar_pt(th, v, h=0.0):
 
 
 tc, vc = np.meshgrid(CT_, HV)
-for h, col, sgn in ((.012, PUR, 1), (-.012, GOLD, -1)):
+for h, col, sgn in ((.012, ORG, 1), (-.012, INK, -1)):
     P = collar_pt(tc.ravel(), vc.ravel(), h)
     r, c = tc.shape
     fs = [(i * c + j, i * c + j + 1, (i + 1) * c + j + 1, (i + 1) * c + j) for i in range(r - 1) for j in range(c - 1)]
@@ -847,11 +847,9 @@ for h, col, sgn in ((.012, PUR, 1), (-.012, GOLD, -1)):
     out = np.stack([np.sin(np.radians(tc.ravel())), np.cos(np.radians(tc.ravel())), 0 * tc.ravel()], 1)
     if np.mean(np.sum(g.normals() * out, 1)) * sgn < 0:
         g.f = [q[::-1] for q in g.f]
-    if col == GOLD:
-        g.grad(GOLD3, GOLD, 'z', 2.42, 2.70)
     m.add(tidy(g), 'chest')
 ce, cv = np.concatenate([[-142.] * 6, CT_, [142.] * 6]), np.concatenate([np.linspace(0, .9, 6), np.ones(len(CT_)), np.linspace(.9, 0, 6)])
-m.add(bead(collar_pt(ce, cv), .024, GOLD, res=1, sides=8), 'chest')
+m.add(bead(collar_pt(ce, cv), .024, WHITE, res=1, sides=8), 'chest')
 for q in (1, -1):                              # two gold clasps and a chain hold the robe across the chest
     c = collar_pt(V(q * 141.), V(.05))[0] + V(0, -.02, -.01)
     m.add(tidy(ball((.058, .030, .058), 14, 8).move(*c).paint(GOLD).use('metal')), 'chest')
@@ -868,7 +866,7 @@ for i in range(9):
 # ================================================================ effects: light with a crisp edge, sea-green and white
 
 HOT, WARM, COOL = '#f2fff2', '#3dffb0', '#0aa86f'
-AQUA, VIO, VIO2 = '#59e8ff', '#b07cff', '#7a34f0'
+AQUA, VIO, VIO2 = '#59e8ff', '#ffa552', '#f47b20'
 
 
 def tongue(path, w, a=(.95, .95, .0), cols=(HOT, WARM, COOL), sides=6, res=3, prof=(0, .8, 1, .62, 0), flat=1.0):
