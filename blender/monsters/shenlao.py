@@ -46,8 +46,6 @@ GOLD_D, GOLD, GOLD_L = '#8a5210', '#eeb02c', '#ffe08a'
 CREAM, TAN, IVORY = '#fff1d2', '#d59a5c', '#fff6e0'
 INK, SLATE, SKY, WHITE = '#26315e', '#7488ba', '#c3d6f0', '#ffffff'
 BOLT, EDGE_V, NIGHT = '#ffe14d', '#6a5cff', '#2a2550'
-rnd = np.random.RandomState(11)
-DRAFT = '--draft' in sys.argv
 
 unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
 col3 = lambda c: rgb(c) if isinstance(c, str) else np.asarray(c, float)
@@ -1286,14 +1284,17 @@ def shards(n, R0, R1, seed, cone=None, size=.10):
     return out
 
 
-def fx(name, parts, at, parent='root', along=(0, 0, .2)):
-    m.bone(name, at, np.array(at, float) + along, parent)
+FX_REST = np.array((-14.0, 9.0, 1.5))   # effects rest far off too: whatever stands near the dragon while its textures bake leaves a shade on it
+
+
+def fx(name, parts, along=(0, 0, .2)):
+    """Parts built round the origin on their own bone. The clips put them in place with Pose.place()."""
+    m.bone(name, FX_REST, FX_REST + along, 'root')
     for g in parts:
-        m.add(g.move(*at), name, fx=True)
+        m.add(g.move(*FX_REST), name, fx=True)
 
 
 FAR = 4.75          # length of the big bolt
-MUZ = np.array((0, -2.2, 1.7))
 
 
 def attack_fx():
@@ -1303,12 +1304,12 @@ def attack_fx():
             a, b = 2 * np.pi * (k + .5 * i) / 5, (.5, -.35, .15, -.1, .4)[k] * (1 if i == 1 else -1)
             d = unit((math.cos(a), b, math.sin(a)))
             parts += glow_bolt(zigzag(d * 1.25, d * .24, 5, .07, 20 * i + k), .050, (LV, LW), (1, .42), 4)
-        fx(f'fx_gather{i}', parts, PEARL_AT)
+        fx(f'fx_gather{i}', parts)
     orb = []
     for r, c, a in ((.40, EDGE_V, .22), (.32, BOLT, .40), (.23, '#ffffff', .85)):
         g = ball(r, 16, 10)
         orb.append(fxg(g.v, g.f, c, a))
-    fx('fx_orb', orb + [fx_ring(.52, .08, 28, .02)], PEARL_AT)
+    fx('fx_orb', orb + [fx_ring(.52, .08, 28, .02)])
     for i in (1, 2):                                    # two versions of the big bolt take turns
         P = zigzag((0, 0, 0), (0, -FAR, 0), 11, .034, 100 + i)
         Q = zigzag((.03, -.1, .02), (0, -FAR * .97, 0), 14, .046, 120 + i)
@@ -1317,13 +1318,13 @@ def attack_fx():
             a = 2.4 * k + 1.1 * i
             d = np.array((math.cos(a), -1.15, .75 * math.sin(a) + .15))
             parts += glow_bolt(zigzag(P[j], P[j] + d * (1.05 - .12 * k), 4, .09, 140 + 10 * i + k), .085, sides=4)
-        fx(f'fx_bolt{i}', parts, MUZ, along=(0, -.2, 0))
-    fx('fx_flash', star(.95, 14, 1), MUZ)
+        fx(f'fx_bolt{i}', parts, along=(0, -.2, 0))
+    fx('fx_flash', star(.95, 14, 1))
     for i in (1, 2, 3):
-        fx(f'fx_ring{i}', [fx_ring(.62, .15)], MUZ)
-    fx('fx_hit', star(1.15, 18, 2) + [fx_ring(.95, .16)], MUZ)
-    fx('fx_spark1', shards(9, .5, 1.2, 5, size=.21), MUZ)
-    fx('fx_spark2', shards(9, .5, 1.3, 6, size=.21), MUZ)
+        fx(f'fx_ring{i}', [fx_ring(.62, .15)])
+    fx('fx_hit', star(1.15, 18, 2) + [fx_ring(.95, .16)])
+    fx('fx_spark1', shards(9, .5, 1.2, 5, size=.21))
+    fx('fx_spark2', shards(9, .5, 1.3, 6, size=.21))
 
 
 def storm_fx():
@@ -1358,9 +1359,9 @@ def defend_fx():
         q = zigzag((math.cos(a), math.sin(a), 0), (math.cos(b), math.sin(b), 0), 4, .09, 200 + k)
         P.append(q[:-1])
     P = np.vstack(P + [P[0][:1]]) * 1.67
-    fx('fx_link', glow_bolt(P, .075, (LV, LW), (1, .40), 5, tip=False), (0, .2, 1.7))
-    fx('fx_jolt', star(1.0, 14, 3) + [fx_ring(.8, .15)], (0, -1.5, 1.6))
-    fx('fx_ripple', [fx_ring(1.0, .16)], (0, -1.5, 1.6))
+    fx('fx_link', glow_bolt(P, .075, (LV, LW), (1, .40), 5, tip=False))
+    fx('fx_jolt', star(1.0, 14, 3) + [fx_ring(.8, .15)])
+    fx('fx_ripple', [fx_ring(1.0, .16)])
 
 
 count(attack_fx)
@@ -1825,4 +1826,4 @@ bake('idle', idle, 90, set(range(0, 91, 3)), loop=True)
 bake('attack', attack, 66, set(range(0, 67, 2)) | set(range(24, 42)), hit=30)
 bake('defend', defend, 62, set(range(0, 63, 2)) | set(range(27, 41)), guard=(12, 46))
 if __name__ == '__main__':
-    m.finish(ao=.42, card=dict(clip='attack', frame=23, yaw=-42, pitch=12, zoom=1.2))
+    m.finish(ao=.42, card=dict(clip='idle', frame=66, yaw=-25, pitch=10, zoom=1.42))
