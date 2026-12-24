@@ -1,5 +1,5 @@
 // The table: shows the duel, takes the player's moves, plays the rival's, and moves in on the arena for battles.
-import { Duel, buildDeck, think, RULES, SPELLS } from './rules.js';
+import { Duel, buildDeck, think, SPELLS, STYLES } from './rules.js';
 import { DECK, ELEMENT, BASE, FACE, el, short, monsterCard, spellCard, cardBack } from '../viewer/look.js';
 import { createStage, role } from '../viewer/topdown.js';
 
@@ -9,7 +9,8 @@ let pace = 1, cards = [], decks = {}, d = null, names = [], pick = null, busy = 
 
 // ------------------------------------------------------------ drawing the table
 const spellName = (kind, p) => (kind === 'field' ? DECK[names[p]][2] : SPELLS[kind].name);
-const face = (c, p) => (c.type === 'spell' ? spellCard(SPELLS[c.kind], spellName(c.kind, p)) : monsterCard(d.cards[c.slug]));
+const spellFace = (kind, p) => spellCard(SPELLS[kind], spellName(kind, p), names[p]);
+const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
 function draw() {
@@ -67,7 +68,7 @@ function tell() {
       text = SPELLS[c.kind].text;
       if (mine() && d.canPlay(c)) { if (pick.mode === 'equip') text = 'Choose a monster to arm.'; else add(SPELLS[c.kind].trap ? 'Set' : 'Play', () => playSpell(c)); }
     } else {
-      const cost = RULES.tributes(d.cards[c.slug].level);
+      const cost = d.cost(c, ME);
       text = d.cards[c.slug].lore ?? '';
       if (pick.mode === 'tribute') text = `Choose ${cost - pick.give.length} of your monsters to give up.`;
       else if (mine() && d.canSummon(c)) { add('Summon', () => summon(c, false)); add('Set', () => summon(c, true)); }
@@ -84,6 +85,7 @@ function tell() {
       }
     }
   }
+  if (!pick) text = `${STYLES[names[ME]].name}: ${STYLES[names[ME]].text}`;
   $('big').replaceChildren(big ?? cardBack()); $('lore').textContent = text; $('acts').replaceChildren(...acts);
 }
 
@@ -94,7 +96,7 @@ function tapMine(z) {
     const g = pick.give, i = g.indexOf(z);
     if (i >= 0) g.splice(i, 1); else g.push(z);
     const c = pick.card;
-    if (g.length === RULES.tributes(d.cards[c.slug].level)) { const hidden = pick.hidden; return act(() => d.summon(c.id, { hidden, tributes: g })); }
+    if (g.length === d.cost(c)) { const hidden = pick.hidden; return act(() => d.summon(c.id, { hidden, tributes: g })); }
     return draw();
   }
   if (pick?.mode === 'equip') { if (d.me.field[z].hidden) return; const { id } = pick.card; return act(() => d.play(id, z)); }
@@ -106,7 +108,7 @@ function tapRival(z) {
   pick = pick?.rival === z ? null : { rival: z }; draw();
 }
 function summon(c, hidden) {
-  if (RULES.tributes(d.cards[c.slug].level)) { pick = { id: c.id, card: c, mode: 'tribute', give: [], hidden }; return draw(); }
+  if (d.cost(c)) { pick = { id: c.id, card: c, mode: 'tribute', give: [], hidden }; return draw(); }
   act(() => d.summon(c.id, { hidden }));
 }
 function playSpell(c) {
@@ -149,8 +151,12 @@ async function show(events) {
     }
     if (e.e === 'position') { draw(); await wait(300); }
     if (e.e === 'set') { draw(); await wait(300); }
-    if (e.e === 'spell') await banner(spellCard(SPELLS[e.kind], spellName(e.kind, e.p)), 950);
-    if (e.e === 'snare') await banner(spellCard(SPELLS.mirror), 1100);
+    if (e.e === 'spell') await banner(spellFace(e.kind, e.p), 950);
+    if (e.e === 'snare') await banner(spellFace(e.kind, e.p), 1100);
+    if (e.e === 'style') await banner(el('span', 'style', STYLES[names[e.p]].name), 650);
+    if (e.e === 'boost') { draw(); for (const s of $('f' + e.p).children) if (s.dataset.z) s.classList.add('grow'); await wait(420); }
+    if (e.e === 'rise') { draw(); spot(e.p, e.z).classList.add('in'); stageLoad(e.slug, e.p); await wait(420); }
+    if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }
     if (e.e === 'battle') await battle(e, events.slice(i + 1));
     if (e.e === 'destroy') { spot(e.p, e.z)?.classList.add('gone'); await wait(e.why === 'battle' ? 250 : 420); }
     if (e.e === 'life') {
@@ -209,12 +215,12 @@ $('skip').onclick = () => stage?.skip();
 // ------------------------------------------------------------ start and end
 function over(winner) {
   $('over').hidden = false; $('over').querySelector('h2').textContent = winner === ME ? 'You win' : 'You lose';
-  try { localStorage.removeItem('mythos-duel'); } catch {}
+  try { localStorage.removeItem('mythos-duel-2'); } catch {}
   $('again').focus();
 }
 function begin(mine, theirs, seed) {
   names = [mine, theirs]; pick = null; seen = new Set(); busy = false;
-  d = new Duel(cards, buildDeck(decks[mine]), buildDeck(decks[theirs]), seed);
+  d = new Duel(cards, buildDeck(decks[mine], mine), buildDeck(decks[theirs], theirs), seed, names);
   d.begin(); open();
 }
 function open() {
@@ -228,7 +234,7 @@ function choose() {
     const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name], [g1, g2] = ELEMENT[boss.attribute];
     b.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`;
     if (boss.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; im.style.objectPosition = `${FACE[boss.slug] ?? 50}% 50%`; i.append(im); }
-    b.append(i, el('b', '', name));
+    b.append(i, el('b', '', name), el('em', '', STYLES[name].way), el('p', '', STYLES[name].text));
     b.onclick = () => { const others = Object.keys(decks).filter((n) => n !== name); begin(name, others[Math.floor(Math.random() * others.length)] ?? name); };
     return b;
   }));
@@ -239,13 +245,13 @@ $('other').onclick = choose;
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) stage?.skip(); else if (pick && !busy) { pick = null; draw(); } } });
 
 // An unfinished duel survives a reload.
-const KEEP = ['side', 'turn', 'player', 'phase', 'winner', 'ids'];
-function save() { if (d.winner !== null) return; try { localStorage['mythos-duel'] = JSON.stringify({ names, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); } catch {} }
+const KEEP = ['side', 'turn', 'player', 'phase', 'winner', 'ids', 'called', 'studied'];
+function save() { if (d.winner !== null) return; try { localStorage['mythos-duel-2'] = JSON.stringify({ names, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); } catch {} }
 function restore() {
   try {
-    const s = JSON.parse(localStorage['mythos-duel']);
+    const s = JSON.parse(localStorage['mythos-duel-2']);
     if (!s.names.every((n) => decks[n]) || !s.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug)))) return false;
-    names = s.names; d = new Duel(cards, [], [], 1); for (const k of KEEP) d[k] = s[k];
+    names = s.names; d = new Duel(cards, [], [], 1, names); for (const k of KEEP) d[k] = s[k];
     open(); return true;
   } catch { return false; }
 }

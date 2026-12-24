@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Duel, buildDeck, think, RULES } from './rules.js';
+import { Duel, buildDeck, think, RULES, STYLES, SPELLS } from './rules.js';
 
 const cards = [
   { slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'mid', level: 6, atk: 2400, defense: 2000 },
@@ -104,4 +104,59 @@ test('400 whole duels between two rivals: always legal, always end, fair', () =>
   console.log(`first ${wins[0]} second ${wins[1]}, ${(turns / 400).toFixed(1)} turns, ${(bosses / 400).toFixed(1)} bosses a duel`);
   assert.ok(Math.min(...wins) > 120, `one side wins too often: ${wins}`);
   assert.ok(bosses > 200, 'bosses hardly appear');
+});
+
+// ---- the ten ways of playing
+function styled(a, b = null) { const d = duel(); d.side[0].style = a; d.side[1].style = b; return d; }
+const next = (d) => { d.finish(); return d.finish(); }; // the rival passes; back to the first player
+test('new spells: draw, revive, hush, gale', () => {
+  const d = duel(), hand = ['draw', 'revive', 'hush', 'gale'].map(spell); d.me.hand = [...hand];
+  assert.equal(d.canPlay(hand[1]), false); assert.equal(d.canPlay(hand[3]), false);
+  d.play(hand[0].id); assert.equal(d.me.hand.length, 5);
+  d.me.grave.push(inHand('small'), inHand('boss')); d.play(hand[1].id); assert.equal(d.me.field[2].slug, 'boss'); assert.equal(d.canAttack(2), true);
+  d.foe.back[1] = spell('mirror'); d.play(hand[3].id); assert.ok(d.foe.back.every((b) => !b));
+  d.foe.field[0] = mon('small'); d.play(hand[2].id); d.finish(); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
+});
+test('the pit takes a strong new monster, not a weak or a hidden one', () => {
+  const d = duel(), a = inHand('wall'), b = inHand('small'); d.foe.back[0] = spell('pit'); d.me.hand = [a, b];
+  d.summon(a.id); assert.ok(d.me.field[2]); d.me.summoned = false;
+  const ev = d.summon(b.id); assert.equal(ev.at(-1).why, 'trap'); assert.equal(d.foe.back[0], null); assert.equal(d.me.field.filter(Boolean).length, 1);
+});
+test('Dragon: two-tribute monsters cost one', () => {
+  const d = styled('Dragon'), boss = inHand('boss'); d.me.hand = [boss]; d.me.field[0] = mon('small'); assert.equal(d.canSummon(boss), true);
+  d.summon(boss.id, { tributes: [0] }); assert.equal(d.me.field.filter(Boolean)[0].slug, 'boss');
+});
+test('Magician: spells strengthen, the first each turn draws', () => {
+  const d = styled('Magician'), s = [spell('burn'), spell('burn')]; d.me.field[0] = mon('small'); d.me.hand = [...s];
+  d.play(s[0].id); assert.equal(d.me.hand.length, 2); d.play(s[1].id); assert.equal(d.me.hand.length, 1); assert.equal(d.atk(0, d.me.field[0]), 2200);
+});
+test('Fish: a small one comes when one falls, once a turn', () => {
+  const d = styled(null, 'Fish'), n = d.foe.deck.length; d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('small');
+  const ev = d.attack(0, 0); assert.equal(ev.at(-1).e, 'rise'); assert.equal(d.foe.deck.length, n - 1); d.attack(1, 1); assert.equal(d.foe.field.filter(Boolean).length, 1);
+});
+test('Tech grows, Garden drains, Undead rises', () => {
+  let d = styled('Tech'); d.me.field[0] = mon('small'); next(d); assert.equal(d.atk(0, d.me.field[0]), 2100); assert.equal(d.def(0, d.me.field[0]), 1600);
+  d = styled('Garden'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); next(d); assert.equal(d.foe.life, 7400); assert.equal(d.me.life, 8600);
+  d = styled('Undead'); d.me.grave.push(inHand('boss'), inHand('wall')); next(d); assert.equal(d.me.field[2].slug, 'wall'); assert.equal(d.me.field[2].pos, 'def'); assert.equal(d.me.grave.length, 1);
+});
+test('Garden can win at the start of its turn', () => {
+  const d = styled('Garden'); d.me.field[0] = mon('small'); d.foe.life = 200; next(d); assert.equal(d.winner, 0);
+});
+test('Sports: stronger together. Myth: strong walls. Dino: through defenders. Shadow: ambush', () => {
+  let d = styled('Sports'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.me.field[2] = mon('small'); assert.equal(d.atk(0, d.me.field[0]), 2100);
+  d = styled(null, 'Myth'); d.me.field[0] = mon('mid'); d.foe.field[0] = mon('wall', { pos: 'def' }); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.me.life, 7300);
+  d = styled('Dino'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { pos: 'def' }); d.attack(0, 0); assert.equal(d.foe.life, 6400);
+  d = styled(null, 'Shadow'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('small', { pos: 'def', hidden: true }); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.me.life, 7900); assert.equal(d.atk(1, d.foe.field[0]), 2400);
+});
+test('every style: 30 cards, known spells, legal duels to the end', () => {
+  for (const [k, s] of Object.entries(STYLES)) {
+    assert.equal(s.mix.reduce((a, b) => a + b) + Object.values(s.spells).reduce((a, b) => a + b), 30, k); assert.ok(Object.keys(s.spells).every((x) => SPELLS[x]));
+    for (const o of Object.keys(STYLES)) for (let seed = 1; seed <= 4; seed++) {
+      const d = new Duel(cards, buildDeck(cards.slice(0, 3), k), buildDeck(cards.slice(0, 3), o), seed, [k, o]); d.begin();
+      for (let i = 0; d.winner === null; i++) {
+        assert.ok(i < 3000); const f = think(d); if (f) f(); else d.finish();
+        for (const p of d.side) assert.equal(p.deck.length + p.hand.length + p.grave.length + p.field.filter(Boolean).length + p.back.filter(Boolean).length + (p.ground ? 1 : 0), 30, `${k} against ${o}: cards lost or doubled`);
+      }
+    }
+  }
 });

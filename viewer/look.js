@@ -6,17 +6,13 @@ export const ELEMENT = { // the two background colours behind the art
 export const DECK = { // frame colour, text on it, the deck's home ground
   Dragon: ['#b8392e', '#fff', 'Caldera Nest'], Magician: ['#6d4bb0', '#fff', 'Tower of Hours'], Fish: ['#2378a8', '#fff', 'Drowned Reef'],
   Tech: ['#31434b', '#fff', 'Orbital Dock'], Sports: ['#e07b1f', '#1b0f14', 'Floodlit Stadium'], Myth: ['#c9a04a', '#1b0f14', 'Temple Steps'],
+  Undead: ['#4c7a74', '#fff', 'Lantern Graveyard'], Garden: ['#5b9a3c', '#1b0f14', 'Glass Garden'], Dino: ['#a8562c', '#fff', 'Fossil Canyon'], Shadow: ['#3b3a63', '#fff', 'Moonlit Rooftops'],
 };
 export const FACE = { cindermaw: 78, gridrhino: 14 }; // where the head is, in % across, for tall crops of wide pictures
-export const BASE = 'assets/monsters/';
+export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const short = (c) => c.name.split(',')[0];
 
-const SIGN = { // spell pictures, drawn as simple solid shapes
-  field: 'M8 78h84L70 38 56 58 40 26z', equip: 'M46 6l8 0 3 58 14 4-3 7-14-2v17h-8V73l-14 2-3-7 14-4z',
-  smite: 'M50 6l9 30 33-8-26 22 26 22-33-8-9 30-9-30-33 8 26-22L8 28l33 8z', mend: 'M50 8C70 36 80 48 80 63a30 30 0 0 1-60 0C20 48 30 36 50 8z',
-  burn: 'M52 6c6 20 28 28 28 54a30 30 0 0 1-60 0c0-14 9-20 13-32 6 5 8 11 8 17 8-9 13-22 11-39z', mirror: 'M50 6l38 22v44L50 94 12 72V28zM50 20L25 34v32l25 14 25-14V34z',
-};
 export function monsterCard(c, atk = c.atk, def = c.defense) {
   const e = el('div', 'card'), [f, ft] = DECK[c.deck] ?? DECK.Myth, [g1, g2] = ELEMENT[c.attribute];
   e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`;
@@ -28,10 +24,10 @@ export function monsterCard(c, atk = c.atk, def = c.defense) {
   e.append(el('b', '', short(c)), lv, art, n);
   return e;
 }
-export function spellCard(s, name = s.name) {
+export function spellCard(s, name = s.name, deck = 'Dragon') { // the home ground looks different for every deck
   const e = el('div', 'card spell');
   e.style.cssText = s.trap ? '--f:#a33a73;--ft:#fff;--g1:#f3b8d8;--g2:#5a1a40' : '--f:#1f7f78;--ft:#fff;--g1:#b5ede2;--g2:#0f4f4e';
-  const art = el('i'); art.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="${SIGN[s.kind]}"/></svg>`;
+  const art = el('i'), im = new Image(); im.alt = ''; im.src = `${SPELLART}${s.kind === 'field' ? `field_${deck.toLowerCase()}` : s.kind}.webp`; art.append(im);
   e.append(el('b', '', name), art, el('span', 'nums', s.trap ? 'Trap' : 'Spell'));
   return e;
 }

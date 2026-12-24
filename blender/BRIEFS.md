@@ -23,7 +23,7 @@ ATK / DEF are the card values. Heights are what the design should measure in Ble
 
 ## Magician
 
-- **morelin** "Morelin, Spore Conjurer". EARTH, level 3, 1300 / 1800, ranged, small, 1.4 m. A tiny stout hedge mage whose wide hat is a
+- **morelin** "Morelin, Spore Conjurer". EARTH, level 3, 1400 / 1900, ranged, small, 1.4 m. A tiny stout hedge mage whose wide hat is a
   smooth spotted mushroom cap; long moustache, layered leaf-cut robe, a gnarled but clean staff with a glowing puffball, and a snail
   familiar with a lantern shell beside him. Teal cap with cream spots, moss green, glowing coral orange. Attack: stamps the staff, a
   fairy ring lights up, three spores drift, then burst on the target in soft rings. Defend: a giant cap grows up and shelters him.
@@ -56,7 +56,7 @@ ATK / DEF are the card values. Heights are what the design should measure in Ble
 
 ## Tech
 
-- **apix** "Apix, Hive Courier". WIND, level 3, 1500 / 1200, ranged, small, 1.3 m, hovers. A round-bodied robot hornet: glossy
+- **apix** "Apix, Hive Courier". WIND, level 3, 1700 / 1400, ranged, small, 1.3 m, hovers. A round-bodied robot hornet: glossy
   honey-yellow and graphite shells, one big lens eye, four blade wings as hologram fans, six neat folded legs, a stinger that is a small
   launcher. Attack: tilts, hexagons light up in a row as a sight, fires three stinger darts with light trails. Defend: twelve tiny
   drones fly out and lock into a honeycomb of light.
@@ -132,10 +132,10 @@ never gory.
 
 Design language: petals, leaves, glossy beetle shells; fresh colours, big soft shapes, dew drops, no brown clutter.
 
-- **bramblit** "Bramblit, Thorn Hare". EARTH, level 3, 1300 / 1300, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
+- **bramblit** "Bramblit, Thorn Hare". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
   long leaf ears, a rosebud tail, and a coat edged with a few big smooth thorns. Leaf green, rose red, cream. Attack: three quick hops, a
   spinning kick with a whip of rose vine. Defend: curls up, and a rose closes round him.
-- **pollenna** "Pollenna, Dandelion Fairy". WIND, level 4, 1500 / 1500, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
+- **pollenna** "Pollenna, Dandelion Fairy". WIND, level 4, 1600 / 1800, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
   petals who hangs from a huge dandelion clock like a parasol, with round leaf wings. Attack: blows, seeds sail out in a spiral and burst
   as small suns. Defend: the clock folds down round her as a silver globe.
 - **snaptrix** "Snaptrix, Flytrap Matron". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic

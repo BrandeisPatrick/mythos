@@ -59,13 +59,16 @@ h2{font:800 clamp(34px,6vw,56px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-a
 #start,#over{position:fixed;inset:0;z-index:6;background:var(--teal);display:grid;align-content:center;gap:22px;padding:18px;overflow:auto}
 #start{display:none}.choosing #start{display:grid}
 #over{background:#1b0f14d9}#over[hidden]{display:none}#over div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-#decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:1100px;margin:auto;width:100%}
-#decks button{background:var(--f);color:var(--ft);display:grid;grid-template-rows:minmax(0,1fr) auto;height:min(46vh,340px);min-height:180px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 3px var(--ink);transition:transform .15s}
+#decks{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1240px;margin:auto;width:100%}
+#decks button{background:var(--f);color:var(--ft);display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;height:min(41vh,360px);min-height:230px;text-align:left;border-radius:6px;overflow:hidden;box-shadow:0 0 0 3px var(--ink);transition:transform .15s}
 #decks button:hover{transform:translateY(-5px)}
 #decks i{background:radial-gradient(circle at 50% 45%,var(--g1),var(--g2) 75%);display:grid;place-items:center;overflow:hidden}
 #decks img{width:100%;height:100%;object-fit:cover}
-#decks b{font:800 28px/1 "Grenze Gotisch",Grenze,serif;padding:8px 10px 12px}
-@media(max-width:600px){#decks{grid-template-columns:1fr 1fr}#decks button{height:25vh;min-height:150px}}
+#decks b{font:800 28px/1 "Grenze Gotisch",Grenze,serif;padding:8px 12px 0}#decks em{font-style:normal;font-weight:700;padding:3px 12px 0}
+#decks p{margin:0;padding:1px 12px 11px;font-size:15px;line-height:1.2;min-height:67px}
+.grow .card{animation:grow .5s}#banner .style{font-size:clamp(32px,6vw,56px)}
+@media(max-width:900px){#start{align-content:start}#decks{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){#decks{grid-template-columns:1fr 1fr}#decks button{height:270px}#decks p{min-height:85px}}
 @media(min-width:1000px){
   #table{--w:min(calc((100vw - 420px)/5.6),calc((100dvh - 330px)/3.95));grid:auto minmax(0,1fr) auto auto/300px minmax(0,1fr)}
   #top,#low{grid-column:1/-1}#mat{grid-area:2/2}#hand{grid-area:4/2}#low{grid-row:3}#top{grid-row:1}
@@ -75,6 +78,7 @@ h2{font:800 clamp(34px,6vw,56px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-a
   #table::after{content:"";grid-area:4/1;background:var(--home)}
 }
 @keyframes in{from{transform:scale(1.5);opacity:0}}
+@keyframes grow{40%{transform:scale(1.12);filter:brightness(1.5)}}
 @keyframes gone{to{transform:scale(.2) rotate(40deg);opacity:0;filter:brightness(4)}}
 @keyframes aim{to{box-shadow:0 0 0 2px var(--ink),0 0 0 7px var(--clay)}}
 @keyframes hit{30%{color:#ff7a5c;transform:scale(1.3)}}
