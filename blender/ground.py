@@ -250,7 +250,7 @@ def liquid(name, deep, foam, scale=0.5, rough=0.12, bump=0.5, much=0.55, glow=0.
 class Ground:
     def __init__(s, name, draft=False):
         s.name, s.draft, s.rnd = name, draft, random.Random(sum(map(ord, name)))
-        s.R, s.shape, s.reach = 14.0, None, 34.0
+        s.R, s.shape, s.reach, s.tone = 14.0, None, 34.0, 0.05  # tone: how light the middle of the floor is, the same everywhere
         s.info = dict(bright=1.25, exposure=1.0, sky=1.0, env=0.9, turn=0, fill=['#c8d0e0', '#4a4038', 0.6], shadow=0.55, shade='#000000', fog=None, specks=None)
         s.parts = {'floor': [], 'land': [], 'prop': []}
 
@@ -274,9 +274,9 @@ class Ground:
         bg = next(n for n in nt.nodes if n.type == 'BACKGROUND'); e = N('ShaderNodeTexEnvironment'); e.image = im; L(e.outputs[0], bg.inputs['Color']); bg.inputs['Strength'].default_value = light
 
     # ---- shapes
-    def add(s, geo, mat, part='prop', smooth=True, sharp=35):
+    def add(s, geo, mat, part='prop', smooth=True, sharp=35, turn=True):
         me = bpy.data.meshes.new(part); me.from_pydata([tuple(map(float, v)) for v in geo.v], [], geo.f); me.materials.append(mat)
-        if part == 'prop':
+        if part == 'prop' and turn:
             b = bmesh.new(); b.from_mesh(me); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(me); b.free()
         ob = bpy.data.objects.new(part, me); bpy.context.scene.collection.objects.link(ob); s.parts[part].append(ob)
         if smooth and part == 'prop' or smooth is True and isinstance(geo, Geo):
@@ -338,16 +338,16 @@ class Ground:
         """The side of the platform: a lip and steps down, following the floor's outline."""
         P = np.array(s.shape or circle(s.R, n)); u = P / np.linalg.norm(P, axis=1, keepdims=True); g, h = Geo(), Geo()
         rows = [(0.0, 0.0), (0.06, -0.03), (0.08, -0.12), (0.08, -0.34), (0.0, -0.42)]; z = -0.42
-        h.grid([np.c_[P + u * q, np.full(len(P), k)] for q, k in rows[:4]], (False, True)); rows = [(0.02, -0.34), (0.02, -0.5)]; o = 0.02; z = -0.5
+        h.grid([np.c_[P + u * q, np.full(len(P), k)] for q, k in rows[:4]][::-1], (False, True)); rows = [(0.02, -0.34), (0.02, -0.5)]; o = 0.02; z = -0.5
         for i in range(steps): o2 = o + wide; k = (depth - 0.5) / steps; rows += [(o2 - 0.06, z), (o2, z - 0.06), (o2 + flare, z - k)]; o = o2 + flare; z -= k
-        g.grid([np.c_[P + u * q, np.full(len(P), k)] for q, k in rows], (False, True)); s.add(g, mat); s.add(h, metal)
+        g.grid([np.c_[P + u * q, np.full(len(P), k)] for q, k in rows][::-1], (False, True)); s.add(g, mat, turn=False); s.add(h, metal, turn=False)
 
     def ground(s, mat, height, n=(150, 40), r0=None, r1=None):
         """The land around: height(x, y, r, angle) in metres, as an array function."""
         a = np.linspace(0, T, n[0], endpoint=False); r = np.linspace(0, 1, n[1]) ** 1.25; r0, r1 = r0 or s.R - 1.5, r1 or s.reach
         A, Q = np.meshgrid(a, r0 + (r1 - r0) * r); x, y = Q * np.cos(A), Q * np.sin(A); g = Geo(); g.grid(np.stack([x, y, height(x, y, Q, A)], -1), (False, True)); return s.add(g, mat, 'land')
 
-    def column(s, stone_, metal, x, y, z, h, r=0.62, broken=False, n=20):
+    def column(s, stone_, metal, x, y, z, h, r=0.62, broken=False, n=12):
         g, k = Geo(), Geo(); top = h if not broken else h * s.rnd.uniform(0.35, 0.7)
         g.box((x, y, z), (r * 3, r * 3, 0.4), r=0.08)
         g.lathe([(r * 1.35, 0.4), (r * 1.42, 0.5), (r * 1.35, 0.62), (r * 1.08, 0.7), (r, 0.85), (r * 0.97, top * 0.5), (r * 0.86, top - (0 if broken else 0.8))] + ([] if broken else [(r * 0.95, h - 0.7), (r * 1.3, h - 0.35)]), (x, y, z), n * 2, lambda a, t: 1 - 0.06 * (np.cos(a * n) > 0.2) * (0.12 < t < 0.9))
@@ -404,14 +404,21 @@ class Ground:
 
     def finish(s):
         t0, d = time.time(), s.draft; sc = bpy.context.scene; px = 1024 if d else 2048; say = lambda *a: print(s.name, f'{time.time() - t0:.0f}s', *a, flush=True)
-        setup(16); sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0; sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.sample_clamp_indirect = 4, 3, 3
+        setup(16); sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0; sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces, sc.cycles.sample_clamp_indirect = 3, 2, 1, 3; sc.cycles.adaptive_threshold = 0.08
+        for m in bpy.data.materials:  # fine enough for these pictures, and three times quicker
+            for n in (m.node_tree.nodes if m.use_nodes else []):
+                if n.type == 'TEX_NOISE': n.inputs['Detail'].default_value = min(n.inputs['Detail'].default_value, 3.5)
         P = s.parts
         for o in P['prop'] + P['land']: o.visible_camera = False
-        s.camera((0, 0, 30), None, ortho=2 * s.R); fl = s.shoot(px, px, 12 if d else 40)[..., :3]; say('floor')
+        s.camera((0, 0, 30), None, ortho=1.6 * s.R); q = s.shoot(256, 256, 2)[..., :3] @ np.array([0.21, 0.72, 0.07], np.float32); k = s.tone / float(np.median(q)); say('light x', round(k, 2))
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT': o.data.energy *= k
+        next(n for n in sc.world.node_tree.nodes if n.type == 'BACKGROUND').inputs['Strength'].default_value *= k
+        s.camera((0, 0, 30), None, ortho=2 * s.R); fl = s.shoot(px, px, 4 if d else 10)[..., :3]; say('floor')
         if P['land']:
             for o in P['prop'] + P['floor']: o.visible_camera = False
             for o in P['land']: o.visible_camera = True
-            s.camera((0, 0, 60), None, ortho=2 * s.reach); la = s.shoot(px, px, 8 if d else 24, True); say('land')
+            s.camera((0, 0, 60), None, ortho=2 * s.reach); la = s.shoot(px, px, 3 if d else 6, True); say('land')
             y, x = np.mgrid[0:px, 0:px]; r = np.hypot(x - px / 2 + 0.5, y - px / 2 + 0.5) / (px / 2) * s.reach; la[..., :3] /= np.maximum(la[..., 3:], 0.01); la[..., 3] = 1 - ease(r, s.reach * 0.74, s.reach * 0.985)
         for o in P['land'] + P['floor'] + P['prop']: o.visible_camera = True
         # Props: one object, one texture.
@@ -423,9 +430,8 @@ class Ground:
         tris = sum(len(p.vertices) - 2 for p in prop.data.polygons); say('unwrapped', tris, 'triangles')
         im = bpy.data.images.new('bake', px, px, float_buffer=True); im.colorspace_settings.name = 'Linear Rec.709'
         for m in prop.data.materials: n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; m.node_tree.nodes.active = n
-        sc.cycles.samples = 6 if d else 20; sc.render.bake.margin = 6; bpy.ops.object.bake(type='COMBINED'); pr = np.empty(px * px * 4, np.float32); im.pixels.foreach_get(pr); pr = pr.reshape(px, px, 4)[::-1, :, :3]; say('baked')
-        # Exposure: the floor's middle tone is the same on every ground.
-        s.gain = getattr(s, 'gain', None) or 1.0
+        sc.cycles.samples = 3 if d else 10; sc.render.bake.margin = 6; sc.render.use_persistent_data = False;  # a kept scene bakes black
+        say(bpy.ops.object.bake(type='COMBINED', use_clear=False, target='IMAGE_TEXTURES', save_mode='INTERNAL')); pr = np.empty(px * px * 4, np.float32); im.pixels.foreach_get(pr); pr = pr.reshape(px, px, 4)[::-1, :, :3]; say('baked')
         # The simple meshes the game loads.
         for o in list(bpy.data.objects):
             if o is not prop and o.type in ('MESH', 'LIGHT') and o not in P['land']: bpy.data.objects.remove(o)
@@ -436,14 +442,14 @@ class Ground:
         def flat(o, half):
             uv = o.data.uv_layers.new(name='UVMap') if not o.data.uv_layers else o.data.uv_layers[0]; co = np.array([o.data.vertices[l.vertex_index].co[:2] for l in o.data.loops]); uv.data.foreach_set('uv', ((co / half + 1) / 2).ravel())
         loop = s.shape or circle(s.R, 96); me = bpy.data.meshes.new('floor'); me.from_pydata([(x, y, 0) for x, y in loop], [], [tuple(range(len(loop)))]); fo = bpy.data.objects.new('floor', me); sc.collection.objects.link(fo); flat(fo, s.R)
-        out = [show(fo, 'floor', s.image('floor', fl * s.gain)), show(prop, 'props', s.image('props', pr * s.gain))]
+        out = [show(fo, 'floor', s.image('floor', fl)), show(prop, 'props', s.image('props', pr))]
         land = None
         if P['land']:
             bpy.ops.object.select_all(action='DESELECT')
             for o in P['land']: o.select_set(True)
             land = P['land'][0]; bpy.context.view_layer.objects.active = land
             if len(P['land']) > 1: bpy.ops.object.join()
-            flat(land, s.reach); out.append(show(land, 'land', s.image('land', la * [s.gain] * 3 + [1] if False else np.concatenate([la[..., :3] * s.gain, la[..., 3:]], -1)), True))
+            flat(land, s.reach); out.append(show(land, 'land', s.image('land', la), True))
         to = os.path.join(ROOT, 'assets/grounds', s.name); os.makedirs(to, exist_ok=True)
         bpy.ops.object.select_all(action='SELECT')
         glb = os.path.join(to, 'ground.glb'); bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=False, export_normals=False, export_image_format='WEBP', export_image_quality=80, export_animations=False, export_yup=True, export_cameras=False, export_lights=False, export_apply=True)
@@ -476,16 +482,15 @@ def arena(G):
     k = Sky(); k.fade((-1, '#0d0c12'), (-0.12, '#231c22'), (0.0, '#c8713c', 1.3), (0.1, '#a5564a'), (0.3, '#4a3a5c'), (1, '#121830')); at = (-10, 11, 12)
     k.light((-10, 11, 2.6), '#ffb060', 2.2, 1.2, 5, 9); k.clouds('#ff9a5c', '#4a2c40', 0.42, 2.0, 0.03, 0.6); k.hills('#2a1c26', 7, -2, haze='#b0624a'); k.hills('#17121b', 6, -4, seed=11, haze='#5a3238')
     G.panorama(k, 0.95); G.sun(at, '#ffd0a0', 3.4)
-    slab, dark, wall, br, fire, glow = stone('slab', '#5d5a60', '#4a474f', 0.55, 1.2, 0.1, cracks=0.25), stone('dark', '#2b2d36', '#22242c', 0.4, 1.2, 0.05, cracks=0), stone('wall', '#75685f', '#5a4f4b', 0.75, 0.8, 0.3, cracks=0.3), plain('bronze', '#b5793a', 1, 0.3, bump=0.05), plain('fire', '#ff9a40', glow=5), plain('eye', '#ffb050', glow=4)
+    slab, dark, wall, br, fire, glow = stone('slab', '#6a6568', '#454149', 0.5, 0.9, 0.16, cracks=0.35), stone('dark', '#25262e', '#1a1b22', 0.4, 1.2, 0.05, cracks=0), stone('wall', '#75685f', '#5a4f4b', 0.75, 0.8, 0.3, cracks=0.3), plain('bronze', '#b5793a', 1, 0.3, bump=0.05), plain('fire', '#ff8a2c', glow=1.1), plain('eye', '#ffb050', glow=1.2)
     G.floor(slab, dark, br); G.edge(wall, br, 2.4, 3, 0.75)
     G.ground(stone('sand', '#4a3f3a', '#39302f', 0.9, 0.5, 0.4, cracks=0.4), lambda x, y, r, a: -2.35 + 0.12 * noise(np.stack([x, y, x * 0], -1) * 0.5))
     g, m = Geo(), Geo()
     for i in range(6):  # the stands: tiers all round, lower in front
-        r = 19.5 + i * 1.7; g.arc(r, r + 1.8, -2.6, -1.4 + i * 0.95, n=120, ch=0.08)
-        g.arc(r, r + 1.8, -2.6, -1.4 + i * 0.95 + (0.5 if i == 5 else 0), T * 0.0, T * 0.5, 80, 0.08) if i == 5 else None
+        r = 19.5 + i * 1.7; g.arc(r, r + 1.8, -2.6, -1.4 + i * 0.95, n=96, ch=0.08)
     for r, z in ((19.46, -1.45),): m.arc(r - 0.05, r + 0.12, z - 0.1, z + 0.12, n=120, ch=0.02)
-    for a in np.linspace(0, T, 12, endpoint=False) + T / 24:  # stairs up through the tiers
-        for i in range(11): r = 19.2 + i * 0.85; g.box((r * math.cos(a), r * math.sin(a), -2.5), (0.95, 1.9, 1.35 + i * 0.52), a, 0.04)
+    for a in np.linspace(0, T, 8, endpoint=False) + T / 16:  # stairs up through the tiers
+        for i in range(11): r = 18.9 + i * 0.85; g.arc(r, r + 0.86, -2.5, -1.45 + i * 0.52, a - 1.0 / r, a + 1.0 / r, 3, 0.04)
     G.add(g, wall); G.add(m, br)
     for i in range(14):
         a = i * T / 14 + T / 28; x, y = 30.5 * math.cos(a), 30.5 * math.sin(a); G.column(wall, br, x, y, 3.2, 7 if y > -6 else 4, 0.8, broken=i % 5 == 3)

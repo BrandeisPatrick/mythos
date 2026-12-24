@@ -87,10 +87,10 @@ export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer);
-  const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6);
+  const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 60 });
-  scene.add(sun, sun.target, fill, blaze);
+  scene.add(sun, sun.target, fill, blaze, lamp, lamp.target);
   const dark = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.55 }));
   dark.position.y = 0.012; dark.receiveShadow = true; dark.renderOrder = 1; scene.add(dark);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 }));
@@ -125,7 +125,7 @@ export function createWorld(canvas) {
     scene.fog = i.fog ? new THREE.Fog(i.fog[0], i.fog[1], i.fog[2]) : null;
     sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = i.sun?.power ?? 3; sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
     fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
-    dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = i.exposure ?? 1;
+    dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * 1.25; lamp.intensity = i.lamp ?? 1.5;
     specks(i.specks);
     if (veil) tween(0.7, (t) => { veil = 1 - t; });
   }
@@ -169,8 +169,16 @@ export function createWorld(canvas) {
     if (card.card) im.src = `${BASE}${card.slug}/${card.card}`;
   });
   function lay(tex, at, p, side) {
-    const o = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.22 }));
+    const o = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.22, transparent: true }));
     o.position.copy(at).setY(0.03); o.rotation.y = (p ? Math.PI : 0) + (side ? Math.PI / 2 : 0); o.receiveShadow = true; scene.add(o); return o;
+  }
+
+  // Once its monster stands, a card has dissolved into light: only its outline stays, across for defence.
+  const outline = new THREE.ShapeGeometry((() => { const [w, h] = CARD.map((x) => x / 2), s = new THREE.Shape([[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => new THREE.Vector2(x, y))), k = 0.055; s.holes.push(new THREE.Path([[-w + k, -h + k], [-w + k, h - k], [w - k, h - k], [w - k, -h + k]].map(([x, y]) => new THREE.Vector2(x, y)))); return s; })()).rotateX(-Math.PI / 2);
+  function fade(s, now) {
+    const o = s.tile, line = new THREE.Mesh(outline, new THREE.MeshBasicMaterial({ color: s.m.glow.clone().lerp(new THREE.Color('#fff'), 0.25).multiplyScalar(1.3), transparent: true, opacity: 0, depthWrite: false }));
+    line.position.y = 0.012; o.add(line);
+    tween(now || calm ? 0.01 : 0.9, (t) => { o.material.opacity = 1 - smooth(t, 0.15, 1); o.material.emissiveIntensity = 0.22 + 2.2 * Math.sin(Math.PI * Math.min(t * 1.3, 1)); line.material.opacity = 0.85 * t; }).then(() => { o.receiveShadow = false; });
   }
 
   // ---- what is on the table
@@ -185,7 +193,7 @@ export function createWorld(canvas) {
         const card = d.cards[m.slug]; s.info = card;
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           if (s.tile) scene.remove(s.tile);
-          s.tile = lay(m.hidden ? back() : front(card), s.at, p, m.pos === 'def'); s.hidden = m.hidden; s.pos = m.pos;
+          s.tile = lay(m.hidden ? back() : front(card), s.at, p, m.pos === 'def'); s.hidden = m.hidden; s.pos = m.pos; if (s.m && !m.hidden) fade(s, true);
         }
         if (!m.hidden && !s.body) enter(s);
       }
@@ -202,7 +210,7 @@ export function createWorld(canvas) {
   }
   function summon(s) {
     const m = s.m, long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0), 1.3);
-    ring(s.at, m.glow, m.wide * 0.75); pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, 22, 0.9);
+    fade(s); ring(s.at, m.glow, m.wide * 0.75); pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, 22, 0.9);
     s.risen = tween(calm ? 0.01 : 1.1, (t) => { m.u.uGone.value = 1 - t; });
     if (m.clips.summon) after(long - 0.25, () => { if (!s.gone && m.now === m.clips.summon) play(m, 'idle', 0.3); }); else m.now.time = Math.random();
     return long;
@@ -346,7 +354,7 @@ export function createWorld(canvas) {
     if (dust) dust.material.uniforms.t.value = clock;
     const f = calm ? 1 : 1 - Math.exp(-want.quick * dt); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.shake *= Math.exp(-7 * dt);
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
-    camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); camera.updateMatrixWorld();
+    camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     canvas.style.opacity = 1 - veil;
   }
   let on = false, last = 0, tick = null, late = 0, seen = 0;

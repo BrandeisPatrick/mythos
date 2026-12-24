@@ -25,7 +25,7 @@ export const SPELLS = {
 // n: the strength of the rule, as written in the text. tools/balance.mjs checks that all of them are fair.
 export const STYLES = {
   Dragon: { way: 'Giants', name: 'Wyrmblood', text: 'Your monsters of level 7 and more need one tribute, not two.', mix: [13, 3, 4], spells: { field: 2, equip: 1, draw: 1, smite: 1, burn: 1, gale: 1, mirror: 1, pit: 1, mend: 1 } },
-  Magician: { way: 'Spells', n: 250, name: 'Arcane Rite', text: 'Each spell you play gives your monsters 250 ATK. The first one each turn also draws a card.', mix: [11, 4, 3], spells: { field: 2, draw: 1, burn: 2, smite: 1, equip: 1, mend: 2, gale: 1, mirror: 1, pit: 1 } },
+  Magician: { way: 'Spells', n: 300, name: 'Arcane Rite', text: 'Each spell you play gives your monsters 300 ATK. The first one each turn also draws a card.', mix: [11, 4, 3], spells: { field: 2, draw: 1, burn: 2, smite: 1, equip: 2, mend: 1, gale: 1, mirror: 1, pit: 1 } },
   Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of your monsters falls in battle, a small one rises from your deck in defence. Once a turn.', mix: [15, 4, 1], spells: { field: 2, equip: 1, burn: 1, mend: 1, hush: 1, draw: 1, gale: 1, mirror: 1, pit: 1 } },
   Tech: { way: 'Growth', n: 300, name: 'Iron Ascent', text: 'Your monsters gain 300 ATK and DEF at the start of each of your turns.', mix: [12, 4, 4], spells: { field: 2, equip: 1, draw: 1, hush: 1, smite: 1, mirror: 1, pit: 1, gale: 1, burn: 1 } },
   Sports: { way: 'Team', n: 100, name: 'United Front', text: 'Each of your monsters gains 100 ATK for every ally beside it.', mix: [14, 4, 2], spells: { field: 2, equip: 1, draw: 1, burn: 1, mend: 1, hush: 1, gale: 1, mirror: 1, pit: 1 } },

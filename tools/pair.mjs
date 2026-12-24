@@ -1,0 +1,32 @@
+// Two pages play a whole duel against each other through game/net.js (two tabs, no internet), clicking what players would click.
+//   node tools/pair.mjs [seed]
+import path from 'node:path';
+import { serve, browser } from './sheet.mjs';
+
+const root = path.resolve(import.meta.dirname, '..'), s = await serve(), b = await browser(), errs = [];
+const need = (ok, why) => { if (!ok) throw new Error(why); console.log('ok  ', why); };
+const c = await b.newContext({ viewport: { width: 1280, height: 720 } });
+await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
+const open = async (hash = '') => { const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`${s.url}/index.html?net=local${hash}`); await p.waitForFunction(() => window.game, null, { timeout: 20000 }); await p.evaluate(() => { game.pace = 0.01; game.fast = true; }); return p; };
+// One sensible click, as in tools/play.mjs.
+const step = () => {
+  const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.textContent === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)');
+  if (game.d.winner !== null) return 'done';
+  if (game.busy || game.d.player !== game.me) return 'wait';
+  const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
+  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? btn('Attack') ?? aim[0] ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+  return 'click';
+};
+try {
+  const A = await open(); await A.click('#friend'); await A.click('#decks button'); await A.waitForFunction(() => document.getElementById('code').textContent.length === 5, null, { timeout: 8000 });
+  const code = await A.textContent('#code'); await A.screenshot({ path: path.join(root, 'build/sheets/pair_room.png') });
+  const B = await open(`#room-${code}`); await B.click('#decks button:nth-child(3)');
+  for (const p of [A, B]) await p.waitForFunction(() => game.d && !document.body.classList.contains('choosing'), null, { timeout: 8000 });
+  need(await A.evaluate(() => game.me) === 0 && await B.evaluate(() => game.me) === 1, `both are in the duel, room ${code}`);
+  let n = 0; for (; n < 900; n++) { const r = [await A.evaluate(step), await B.evaluate(step)]; if (r.every((x) => x === 'done')) break; if (r.every((x) => x === 'wait' || x === 'done')) await new Promise((ok) => setTimeout(ok, 25)); }
+  const [x, y] = [await A.evaluate(() => [game.d.winner, game.d.check(), game.d.turn]), await B.evaluate(() => [game.d.winner, game.d.check(), game.d.turn])];
+  need(x[0] !== null && x.join() === y.join(), `the duel ended the same on both pages: side ${x[0]} won in turn ${x[2]}`);
+  await A.waitForFunction(() => !document.getElementById('over').hidden); await B.waitForFunction(() => !document.getElementById('over').hidden);
+  const t = [await A.textContent('#over h2'), await B.textContent('#over h2')]; need(t.sort().join() === 'Defeat,Victory', 'one sees Victory, the other Defeat');
+  need(!errs.length, 'no errors');
+} catch (e) { console.log('FAILED', e.message, [...new Set(errs)].join('\n')); process.exitCode = 1; } finally { await b.close(); s.close(); }

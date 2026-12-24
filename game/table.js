@@ -30,7 +30,7 @@ const mine = () => d.player === ME && !busy && d.winner === null;
 function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.width = `${Math.min(100, now / RULES.life * 100)}%`; }
 function draw() {
   life(0); life(1);
-  $('who1').textContent = link ? `Friend, ${names[1 - ME]}` : `Rival, ${names[1 - ME]}`; $('who0').textContent = `You, ${names[ME]}`;
+  $('who1').textContent = names[1 - ME]; $('who0').textContent = names[ME]; $('top').setAttribute('aria-label', link ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
   $('backs').replaceChildren(...d.side[1 - ME].hand.map(cardBack));
   $('backs').setAttribute('aria-label', `${d.side[1 - ME].hand.length} cards in the rival's hand`);
   for (const p of [0, 1]) {
@@ -38,7 +38,7 @@ function draw() {
     $('b' + s(p)).replaceChildren();
   }
   if (!fast) world.sync({ side: ME ? [d.side[1], d.side[0]] : d.side, cards: d.cards });
-  $('hand').replaceChildren(...d.side[ME].hand.map(handCard));
+  $('hand').style.setProperty('--n', Math.max(d.side[ME].hand.length, 4)); $('hand').replaceChildren(...d.side[ME].hand.map(handCard));
   $('end').disabled = !mine(); document.body.classList.toggle('yours', d.player === ME);
   tell(); settle();
 }
@@ -156,7 +156,7 @@ async function rival() {
     if (link) {
       while (!inbox.length) { await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; }
       const [move, hash] = inbox.shift();
-      try { ev = d.do(move); if (hash !== d.check()) throw new Error('differs'); } catch { return lost('The two duels no longer match.'); }
+      try { ev = d.do({ ...move, p: 1 - ME }); if (hash !== d.check()) throw new Error('differs'); } catch { return lost('The two duels no longer match.'); }
     } else { await wait(550); if (g !== game) return; const next = think(d); ev = next ? next() : d.finish(); }
     await show(ev); if (g !== game) return;
   }
@@ -279,7 +279,11 @@ $('again').onclick = () => begin(names[ME], names[1 - ME]);
 $('other').onclick = choose;
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) world.skip(); else if (pick && !busy) { pick = null; draw(); } } });
 // Keep the table clear of the hand and the plates.
-function fit() { const wide = innerWidth > 1000, r = (id) => $(id).getBoundingClientRect(); world.resize([wide ? 24 : r('top').bottom + 6, wide ? 170 : 6, Math.max(innerHeight - r('hand').top, 0) + (wide ? 4 : 64), wide ? 250 : 6]); settle(); }
+function fit() {
+  const r = (id) => $(id).getBoundingClientRect(), hand = innerWidth > innerHeight && innerHeight < 560 ? 92 : innerWidth > 1000 || innerWidth > innerHeight ? 172 : 150; // the hand may be out of sight just now
+  if (innerWidth > 1000) world.resize([24, 170, hand, 250]); else if (innerWidth > innerHeight) world.resize([8, 176, hand, 176]); else world.resize([r('top').bottom + 6, 6, hand + 56, 6]);
+  settle();
+}
 addEventListener('resize', () => { if (d) fit(); });
 
 // An unfinished duel against the computer survives a reload.
