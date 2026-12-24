@@ -862,6 +862,46 @@ def both(name, x=0, y=0, z=0, **kw):
     return {name + '.L': l, name + '.R': r}
 
 
+def soften(g, amount=1.0, limit=28):
+    """Round every hard edge of a part: a wide bevel, then the rest melts where two faces still meet at an angle.
+    Plates keep their outline and place, but light runs over their rims instead of breaking there."""
+    d = g.v - g.v.mean(0)
+    ax = np.linalg.eigh(d.T @ d)[1]
+    size = np.sort(np.ptp(d @ ax, axis=0))
+    if size[1] < 1e-5:
+        return g
+    g.bevel(amount * min(max(size[0], .12 * size[1]) * .30, .16 * size[1]), 2, limit)
+    E = {}
+    N = []
+    for i, q in enumerate(g.f):
+        n = np.zeros(3)
+        for k in range(len(q)):
+            E.setdefault((min(q[k - 1], q[k]), max(q[k - 1], q[k])), []).append(i)
+            n += np.cross(g.v[q[k - 1]], g.v[q[k]])
+        N.append(n / (np.linalg.norm(n) + 1e-12))
+    N, e = np.array(N), np.array(list(E))
+    hot = np.zeros(len(g.v))
+    cl = math.cos(math.radians(14))
+    for (i, j), fs in E.items():
+        if len(fs) == 2 and N[fs[0]] @ N[fs[1]] < cl:
+            hot[[i, j]] = 1
+    open_ = [k for k, fs in E.items() if len(fs) == 1]  # the rim of an open sheet stays where it is
+    n = np.zeros(len(g.v))
+    np.add.at(n, e.ravel(), 1)
+    near = hot.copy()
+    np.maximum.at(near, e[:, 0], .5 * hot[e[:, 1]])
+    np.maximum.at(near, e[:, 1], .5 * hot[e[:, 0]])
+    for k in open_:
+        near[list(k)] = 0
+    for _ in range(int(round(6 * amount))):
+        m = np.zeros_like(g.v)
+        np.add.at(m, e[:, 0], g.v[e[:, 1]])
+        np.add.at(m, e[:, 1], g.v[e[:, 0]])
+        g.v += (m / np.maximum(n, 1)[:, None] - g.v) * (.5 * near)[:, None]
+    g.sharp = 180
+    return g
+
+
 class Monster:
     def __init__(s, slug, name, **info):
         """info goes to the json beside the model: attribute, type, level, atk, defense, lore, accent..."""
@@ -1086,10 +1126,19 @@ class Monster:
             bpy.data.materials.remove(m)
         body.modifiers['rig'].show_render = body.modifiers['rig'].show_viewport = True
 
-    def finish(s, ao=0.55, ao_tint='#3a2a55', ao_dist=0.5, card=None, out=None, texture=2048, relief=1.0):
+    def finish(s, ao=0.55, ao_tint='#3a2a55', ao_dist=0.5, card=None, out=None, texture=2048, relief=1.0, soft=0):
         """Build the mesh and rig, bake shading into the colours, write .blend, .glb, .json and the card art.
         card: dict(clip, frame, yaw, pitch, zoom, shift=(x, y), fov) - which moment to paint for the card."""
+        for a in sys.argv:
+            if a.startswith('--soft='):
+                soft = float(a.split('=')[1])
+            if a.startswith('--out='):
+                out = a.split('=')[1]
         t = [p for p in s.parts]
+        if soft:  # rounder: every hard part but effects and cut stones
+            for p in t:
+                if not p.fx and p.mat.split(':')[0] in ('metal', 'bone', 'skin', 'stone', 'glow') and p.sharp < 180:
+                    soften(p, soft)
         s._make_armature()
         body = s._make_object(s.slug + '_body', [p for p in t if not p.fx])
         fx = s._make_object(s.slug + '_fx', [p for p in t if p.fx]) if any(p.fx for p in t) else None

@@ -299,6 +299,8 @@ export function createWorld(canvas) {
   const go = (s, quick = 3.2) => { want.pos.copy(s.pos); want.look.copy(s.look); want.quick = quick; };
   function home(now) { mode = 'board'; go(seat, 2.6); for (const s of field.flat()) if (s?.m) s.m.root.visible = true; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); } }
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
+  // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
+  const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
   // Hide what stands between the camera and the scene.
   function clear(keep, from, look) {
     const a = V().subVectors(look, from).setY(0), n = a.length(); a.normalize();
@@ -311,7 +313,7 @@ export function createWorld(canvas) {
     await Promise.race([s.body, new Promise((ok) => setTimeout(ok, long ? 8000 : 1500))]); // a slow connection never stops the duel
     if (!s.m) return;
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
-    if (long && !calm) { const c = frame(box(s.m), p ? 0.45 : Math.PI - 0.5, 0.2, [H * 0.16, W * 0.12, H * 0.2, W * 0.12]); mode = 'close'; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
+    if (long && !calm) { const c = frame(stage(s.m), p ? 0.45 : Math.PI - 0.5, 0.33, [H * 0.17, W * 0.08, H * 0.24, W * 0.08]); mode = 'close'; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
     await pause(long ? time + 0.35 : Math.min(time, 0.9));
     if (long) home();
   }
@@ -327,7 +329,7 @@ export function createWorld(canvas) {
     const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0;
     if (close && !calm) {
       const pts = [...box(m, stand), ...(t ? box(t) : [end, end.clone().setY(2)])], side = A.at.x + end.x > 0 ? -1 : 1, tall = W < H;
-      const c = frame(pts, (a[0] ? Math.PI * 0 : 0) + side * (tall ? 0.55 : 1.05), tall ? 0.5 : 0.36, [H * 0.12, W * 0.07, H * 0.14, W * 0.07]);
+      const c = frame(pts, (a[0] ? Math.PI * 0 : 0) + side * (tall ? 0.55 : 1.05), tall ? 0.5 : 0.36, [H * 0.2, W * 0.12, H * 0.2, W * 0.12]);
       mode = 'close'; clear([A, B], c.pos, c.look); go(c, 3.4); await pause(0.35);
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
