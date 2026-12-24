@@ -853,7 +853,7 @@ for i, (d, P) in enumerate(LEGP):
     Q = [P[0], (P[0] + P[1]) / 2 + V(0, 0, .055), P[1], (P[1] + P[2]) / 2 + d * .035, P[2], tip, tip + d * .10 + V(0, 0, .035), tip + d * .13 + V(0, 0, .10), tip + d * .085 + V(0, 0, .135)]
     for path, rad in ((Q, [.125, .125, .115, .095, .082, .060, .042, .030, .020]),
                       ([P[2] - d * .02, P[2] + d * .08 + side * .07 - V(0, 0, .010), P[2] + d * .18 + side * .19 - V(0, 0, .008), P[2] + d * .22 + side * .25 + V(0, 0, .05)], [.070, .052, .036, .020])):
-        g = tube(path, rad, sides=11, res=3, sharp=180)
+        g = tube(path, rad, sides=10, res=3, sharp=180)
         g.col[:, :3] = ramp(smoothstep(g.v @ d, .35, 1.12), (0, LIME3), (.45, LIME), (1, ROOT2))
         m.add(tidy(g), bones=[f'legA{i}.L', f'legB{i}.L', f'legC{i}.L'], power=5, mirror=True)
     for t, r in ((.40, .124), (.62, .112)):          # two soft rings round every thigh
@@ -985,7 +985,7 @@ for j, (k, R, L, op) in enumerate(((5, .055, .25, .02), (6, .085, .24, .07), (7,
 for i in range(6):
     a = 2 * math.pi * (i + .25) / 6
     d = V(math.cos(a), math.sin(a), 0)
-    bun.append(blade([d * .03, d * .15 + V(0, 0, .02), d * .29 + V(0, 0, .035), d * .37 - V(0, 0, .02)], .15, (0, 0, 1), LEAF, .5, .020, 11, LEAFC, rib=RIB, fine=False))
+    bun.append(blade([d * .03, d * .15 + V(0, 0, .02), d * .29 + V(0, 0, .035), d * .37 - V(0, 0, .02)], .15, (0, 0, 1), LEAF, .5, .020, 8, LEAFC, rib=RIB, fine=False))
 bun = join(bun)
 m.add(bun.aim(HD + V(0, .20, .395), (0, .45, 1), (0, -1, 0)), 'bun')
 c0 = HD + V(.20, .22, .385)
@@ -1034,12 +1034,12 @@ for k in range(3):
     b.col[:, :3] = ramp(smoothstep(b.v @ unit(V(-.3, -.4, 1)), -.16, .16), (0, COOL), (.5, '#ff5a9e'), (1, '#ffd36b'))
     fx_(b.use('gem', 180), f'fx_ball{k}')
     fx_(ball(.055, 14, 8).scale(1, 1, .5).aim((-.05, -.06, .145), (-.35, -.4, 1)).paint('#ffffff').use('fx'), f'fx_ball{k}')
-    fx_(orb(.235, WARM, .28, seg=28), f'fx_ball{k}')
+    fx_(orb(.235, WARM, .28, seg=24), f'fx_ball{k}')
     for i in range(2):
         a = 2 * math.pi * (i + .25) / 2
         d = V(math.cos(a), 0, math.sin(a))
         fx_(blade([d * .15 + V(0, .02, 0), d * .24 + V(0, .14, 0), d * .17 + V(0, .34, 0)], .15, d, PETAL, -.7, .014, 10, (PINK, '#ffb4d6'), ribh=0, fine=False), f'fx_ball{k}')
-    t = tube([(0, q, 0) for q in np.linspace(0, 1, 7)], [.15, .15, .125, .10, .07, .035, 0], sides=12, res=2, cap='none', sharp=180).use('fx')
+    t = tube([(0, q, 0) for q in np.linspace(0, 1, 7)], [.15, .15, .125, .10, .07, .035, 0], sides=10, res=2, cap='none', sharp=180).use('fx')
     t.col[:, :3] = ramp(t.v[:, 1], (0, WARM), (1, COOL))
     t.col[:, 3] = .55 * (1 - t.v[:, 1]) ** 1.2
     fx_(t, f'fx_trail{k}')
@@ -1099,7 +1099,7 @@ fx_(halo(1.10, .018, SKY2, .85, 56, 5), 'fx_clash')
 for i in range(6):                                   # leaves thrown up when the pot sits down
     a = 2 * math.pi * i / 6
     d = V(math.cos(a), math.sin(a), 0)
-    fx_(blade([d * .55, d * .74 + V(0, 0, .12), d * .95 + V(0, 0, .08)], .17, (0, 0, 1), LEAF, .5, .018, 9, LEAFC, rib=RIB, fine=False), 'fx_dust')
+    fx_(blade([d * .55, d * .74 + V(0, 0, .12), d * .95 + V(0, 0, .08)], .17, (0, 0, 1), LEAF, .5, .018, 7, LEAFC, rib=RIB, fine=False), 'fx_dust')
 
 # ================================================================ the moves
 

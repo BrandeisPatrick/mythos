@@ -400,4 +400,6 @@ humour; open its script and its picture first. All rules of the first section (m
    flags, `node tools/web.mjs <slug>`, then the strips, then look at all of it, then commit. The `.blend` file is ignored on purpose; the
    script makes it again in a minute. Do not add `<slug>_card.webp`, `index.json` or any other file.
 4. `git pull --rebase origin <branch>` before each push. Never force-push. Open no pull request. No model names in commits.
-5. If anything refuses a commit or push, stop there, leave the files in place and report it.
+5. A push that fails with "fetch first", "non-fast-forward" or "cannot lock ref ... expected ..." only met another artist: pull and
+   push again, never forced. If a commit or push is refused for any other reason (permission, policy, secrets, file size), stop there,
+   leave the files in place and report it.
