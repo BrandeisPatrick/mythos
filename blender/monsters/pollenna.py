@@ -995,6 +995,41 @@ show(keys, 'fx_halo', (G0 - 2, 0, (0, 0, .35)), (G0 + 4, 1.0, (0, 0, 0), (0, 0, 
 show(keys, 'fx_halo2', (22, .4), (27, 1.0), (32, 1.2), (35, 0))
 m.clip('defend', DEF, Act(m, DEF, keys, shut, SOFT).done(), guard=(G0, G1))
 
+# Summon: a silver globe hangs over the grass and glows; it bursts open, the seeds stream together to the clock, her wings spread.
+SUM = 60
+curled = {'float': dict(loc=(0, .04, .02), rot=(-2, -3, 0)), 'chest': (10, 0, 0), 'head': (24, -4, -4), **flutter(0, -1.6), 'leg1.L': (-34, 0, 0), 'leg2.L': (46, 0, 0), 'leg1.R': (-34, 0, 0), 'leg2.R': (20, 0, 0)}
+keys = {
+    0: {'blow': dict(scale=HIDDEN), **eyes(.08), **curled}, 22: {**eyes(.08), **curled},
+    32: {'float': dict(loc=(0, -.02, .16), rot=(-8, 0, 0)), 'chest': (-10, 0, 0), 'head': (-6, 0, 0), **eyes(.85), **flutter(0, 1.3), 'leg1.L': (10, 0, 0), 'leg2.L': (6, 0, 0), 'leg1.R': (16, 0, 0), 'leg2.R': (8, 0, 0)},
+    40: {**flutter(0, -.6), 'float': dict(loc=(0, 0, .12), rot=(-3, 3, 0)), 'head': (3, 4, 6), **eyes(.72)},
+    49: {**flutter(0, .4), 'head': (3, 2, 4), **eyes(.72)}, 60: {'blow': dict(scale=HIDDEN), **eyes(1)}}
+
+
+def unfold(a, f):
+    w = curve(f, {0: 1, 24: 1, 44: 0, SUM: 0})
+    grip(a, w, G + A(.05, -.17, -.10), A(0, .10, 1))
+    right(a, curve(f, {0: 1, 22: 1, 34: 0, SUM: 0}), G + A(-.03, -.17, -.22), (0, -30, -70))
+    a._set('core', None, None, curve(f, {0: .45, 26: .45, 42: 1, SUM: 1}))
+    out = curve(f, {0: 0, 20: 0, 24: -.06, 31: .42, 44: 0, SUM: 0})              # a breath in, then the globe bursts
+    for i, n in enumerate(DIR):
+        b, k = f'seed{i}', (1 + n[2]) / 2
+        s = curve(f, {0: 1, 26 + 5 * k: 1, 40 + 9 * k: 0, SUM: 0})
+        if s < 1e-3:
+            continue
+        spin = Quaternion(Vector((0, 0, 1)), math.radians(1.1 * f + 130 * (1 - s)))
+        home, q0 = a.at(b, C + n * CR), a.d(b).to_quaternion()
+        d = spin @ Vector(n)
+        c = lerp(a.at('clock', C), G, s)
+        rad = CR + (GR + out + (i % 3 - 1) * .032 - CR) * s + .15 * sin(pi * s)
+        g_ = curve(f, {0: 2.95, 24: 2.95, 32: 1.9, SUM: 1.9})
+        a.put(b, Vector(lerp(home, c + np.array(d) * rad, min(1, s * 3))), q0.slerp(spin, min(1, s * 1.5)), tuple(1 + (q - 1) * s for q in (g_, 1.0, g_)))
+
+
+show(keys, 'fx_glow', (2, .3), (12, 1), (20, .98), (24, .90), (28, 0))
+show(keys, 'fx_halo', (23, .5), (29, 1.15), (32, 1.3), (34, 0))
+show(keys, 'fx_halo2', (25, .5), (32, 1.25), (36, 1.45), (38, 0))
+m.clip('summon', SUM, Act(m, SUM, keys, unfold, SOFT).done())
+
 if os.environ.get('COUNT'):
     n = {}
     for g in m.parts:

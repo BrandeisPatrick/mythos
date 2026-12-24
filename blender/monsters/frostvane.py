@@ -799,5 +799,39 @@ show(book, 'fx_hedge0', (15, HID), (19, 1.1), (22, 1), (47, 1), (52, HID))
 show(book, 'fx_hedge1', (17, HID), (21, 1.1), (24, 1), (48, 1), (53, HID))
 m.clip('defend', 72, merge(keys, book), wave=[wag(5, 1)], guard=(16, 50))
 
+# ---- summon: a closed dome of stained glass on the ice; the wings burst open, the neck rises, the crest spreads, a cry
+def sunk(pose, bone):
+    """How far a foot is from its place in the stance: the kit pins feet where frame 0 has them, and this clip does not begin in the stance."""
+    M = np.eye(4)
+    for b in reversed(chain_(bone)):
+        k = pose.get(b, {})
+        k = k if isinstance(k, dict) else dict(rot=k)
+        h = np.asarray(m.bones[b][0], float)
+        S = np.eye(4); S[:3, :3] = np.array(Euler([math.radians(a) for a in k.get('rot', (0, 0, 0))]).to_matrix()) * k.get('scale', 1)
+        S[:3, 3] = h + np.asarray(k.get('loc', (0, 0, 0)), float) - S[:3, :3] @ h
+        M = M @ S
+    h = np.asarray(m.bones[bone][0], float)
+    return tuple(h - (M[:3, :3] @ h + M[:3, 3]))
+
+
+chain_ = lambda b: [b, *chain_(m.bones[b][2])] if m.bones[b][2] else [b]
+IDLE0 = {b: (0, 0, 6 * math.sin(-2 * math.pi * .09 * i)) for i, b in enumerate(tail)}         # the tail as idle begins
+grand = full({'hips': dict(loc=(0, .08, .02), rot=(-13, 0, 0)), 'chest': (-11, 0, 0)}, (70, 100, 118, 80, 38), 6, (1.22, -.10, 1.30), still(V(.86, -.02, .52), V(-.05, .84, .54), [-26, 6, 38, 70, 102]), 1.62, 1.6)
+grand['jaw'] = (26, 0, 0)
+grand2 = full({'hips': dict(loc=(0, .06, .0), rot=(-11, 0, 0)), 'chest': (-9, 0, 0)}, (66, 96, 112, 74, 30), 2, (1.24, -.14, 1.22), still(V(.88, -.02, .47), V(-.05, .82, .56), [-26, 6, 38, 70, 102]), 1.7, 1.6)
+grand2['jaw'] = (30, 0, 0)
+crouch = full({'hips': dict(loc=(0, .16, -.40), rot=(-4, 0, 0)), 'chest': (6, 0, 0)}, (118, 168, 172, 34, -14), -22, (HUBD[0], HUBD[1] + .04, HUBD[2] - .03), dome, .5, 1.2)
+closed = full({**low, 'hips': dict(loc=low['hips']['loc'])}, (118, 168, 172, 34, -14), -20, HUBD, dome, .55, 1.4)
+keys = {0: closed, 12: closed, 18: crouch, 28: grand, 38: grand2, 42: grand2, 60: IDLE0}
+book = {}
+show(book, 'fx_floor', (4, HID), (8, .9), (16, 1.7), (19, HID), (21, HID), (24, 1.1), (31, 2.1), (34, HID))
+show(book, 'fx_hedge0', (6, HID), (11, 1.1), (14, 1), (26, 1), (31, HID))
+show(book, 'fx_hedge1', (9, HID), (14, 1.1), (17, 1), (28, 1), (33, HID))
+show(book, 'fx_seal', (8, HID), (13, 1.1), (17, 1), (20, 1.7), (22, HID))
+for j, a in enumerate((26, 29)):
+    for f, k, z in ((a, HID, 0), (a + 4, .8, 50), (a + 10, 1.35, 110), (a + 13, HID, 140)):
+        book.setdefault(f, {})[f'fx_call{j}'] = dict(scale=k, rot=(0, 0, z * (1 if j else -1)))
+m.clip('summon', 60, merge(keys, book), ik={'foot' + sd: {f: sunk(closed, 'meta' + sd) for f in (0, 60)} for sd in ('.L', '.R')})
+
 if __name__ == '__main__':
     m.finish(ao=.45, ao_tint='#a8607c', ao_dist=.35, card=dict(clip='attack', frame=25, yaw=40, pitch=16, zoom=1.22, shift=(-.08, -.035)))

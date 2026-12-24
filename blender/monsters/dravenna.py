@@ -481,7 +481,8 @@ def cpt(u, q, o=0.0, hem=True):
 
 for i, u in enumerate(ur):
     m.chain(f'rib{i}x', [cpt(u, v) for v in np.linspace(.02, 1, NB + 1)], 'chest')
-    m.soft.append(dict(bones=[f'rib{i}x{k + 1}' for k in range(NB)], w=.50, gain=.62, amp=2.0, phase=u * 1.4, most=30))
+    m.soft.append(dict(bones=[f'rib{i}x1', f'rib{i}x2'], w=.46, gain=.75, amp=2.0, phase=u * 1.4, most=28))
+    m.soft.append(dict(bones=[f'rib{i}x3', f'rib{i}x4'], w=.40, gain=.5, amp=2.0, phase=u * 1.4 - 1.4, most=10))
 
 
 def cweights(u, q):
@@ -550,7 +551,17 @@ def hands_(p, at, along, palm=(1, -.2, 0), left=None, lpole=(1, .6, -.1), pole=(
     return p
 
 
-READY = hands_(m.stand(1, 10, 1.45, -14), (-.66, -.34, 1.22), (-.42, -.16, .90), (.95, -.3, .2), (.31, -.20, 1.42), (1, .25, .05))
+def proud(dz=0, tilt=0):
+    """Feet apart, the weight on the left leg, the right foot thrown forward, shoulders turned against the hips, chin down."""
+    p = m.fight(-1, .06, .74, 24, -3)
+    p['hips'] = dict(rot=(-1, -5, 20), loc=(.13 * U, .06 * U, (-.13 + dz) * U))
+    p['spine'] = (-3, 3, -8); p['chest'] = (-3 + tilt, 6, -16); p['neck'] = (5, -2, 2); p['head'] = (5 - tilt, -4, -4)
+    m.place(p, 'leg.L', (.60 * U, .34 * U, m.P['ankle'][2]), (.8, -1, 0), 42)
+    m.place(p, 'leg.R', (-.42 * U, -.66 * U, m.P['ankle'][2]), (-.35, -1, .1), -12)
+    return p
+
+
+READY = hands_(proud(), (-.70, -.44, 1.20), (-.46, -.22, .86), (.95, -.3, .2), (.37, -.10, 1.33), (1, .35, .05))
 for i, u in enumerate(ur):                                               # the wing stands a little open
     READY[f'rib{i}x1'] = (6, -9 * u, 0); READY[f'rib{i}x3'] = (7, -5 * u, 0)
 READY['hand.L'] = (0, 55, 0)
@@ -576,8 +587,8 @@ def fxb(n, p, d=UP, L=.4):
 def flame(L, W, lean=.35, seed=0):
     """A tongue of fire standing on the origin: white-gold at the foot, crimson and clear at the tip."""
     q = np.linspace(0, 1, 11)
-    P_ = np.stack([W * .55 * sin(q * 4.2 + seed) * q, lean * L * q ** 1.8, L * q], 1)
-    r = W * np.maximum(sin(pi * np.minimum(q ** .55, 1)) ** .8, .02) * (1 - .25 * q) + .002
+    P_ = np.stack([W * 1.15 * sin(q * 5.2 + seed) * q, lean * L * q ** 1.8, L * q], 1)
+    r = W * np.maximum(sin(pi * np.minimum(q ** .48, 1)), .02) ** 1.1 * (1 - .30 * q) + .002
     g = tube(P_, r, 8, 1, sharp=180)
     k = np.append(np.repeat(q, 8), [0, 1])[:len(g.v)] if len(g.v) == 90 else np.clip(g.v[:, 2] / L, 0, 1)
     g.col[:, :3] = ramp([(0, '#fff0b8'), (.30, '#ffc23a'), (.62, '#ff6a1c'), (1, '#c8201c')], k)
@@ -593,7 +604,7 @@ for k in range(3):                                                      # three 
     q = np.linspace(0, 1, 44)
     a_ = 2 * pi * (1.55 * q ** .85 + k / 3)
     R = .10 + .62 * q ** .9
-    w = .30 * sin(pi * np.clip(q, 0, 1) ** .7) ** .8 + .004
+    w = .20 * sin(pi * q ** .7) ** .8 * (1 + .22 * sin(q * 34 + 2 * k)) + .004
     C = TIP - np.outer(q * LEN * 1.05, AX)
     o_ = np.outer(cos(a_), ex) + np.outer(sin(a_), ey)
     rows = [C + o_ * R[:, None] - np.outer(w * s_, AX) + o_ * (w * .35 * (1 - s_ * s_))[:, None] for s_ in (-1, -.35, .35, 1)]
@@ -618,7 +629,7 @@ for i in range(NF):                                                      # tongu
     d = A(sin(a_), -cos(a_), 0)
     o = d * 1.05
     n = fxb(f'fx_flame{i}', o)
-    m.add(flame((.78, .52, .64)[i % 3], (.13, .10, .115)[i % 3], .30, i * 1.7).rot(0, 0, math.degrees(a_) + 180).move(*o), n)
+    m.add(flame((1.0, .66, .82)[i % 3], (.125, .095, .11)[i % 3], -.12, i * 1.7).rot(0, 0, math.degrees(a_) + 180).move(*o), n)
     FL.append((d, o))
 SP = []
 rnd = np.random.default_rng(8)
@@ -641,6 +652,10 @@ def air(y, z, pitch, bend, legs, turn=0, head=0):
     return p
 
 
+def lance_(p, along, at, *a, **k):
+    return hands_(p, at, along, *a, **k)
+
+
 def wings(p, back, open_, tail=0):
     """Lay the ribs: swung back, opened to the sides, the ends curled."""
     for i, u in enumerate(ur):
@@ -649,8 +664,8 @@ def wings(p, back, open_, tail=0):
     return p
 
 
-BREATH = hands_(m.stand(1, 7, 1.45, -4), (-.62, -.32, 1.24), (-.42, -.17, .925), (.95, -.3, .2), (.31, -.21, 1.445), (1, .25, .05))
-BREATH['hips']['loc'] = (.11 * U, 0, -.020 * U); BREATH['chest'] = (-2, 5, 7); BREATH['head'] = (-5, -2, 6); BREATH['hand.L'] = (0, 55, 0)
+BREATH = hands_(proud(-.035, -2.5), (-.71, -.43, 1.215), (-.44, -.21, .87), (.95, -.3, .2), (.375, -.10, 1.345), (1, .35, .05))
+BREATH['hand.L'] = (0, 55, 0)
 wings(BREATH, 9, 12, 2)
 for i, u in enumerate(ur):
     READY[f'rib{i}x2'] = (0, 0, 0); BREATH[f'rib{i}x3'] = (5, -7 * u, 0)
@@ -658,16 +673,16 @@ m.play('idle', 90, {0: READY, 45: BREATH}, m.blink({}, 28, 70), loop=True, step=
 
 ATT, HIT = 74, 34
 DN = tuple(AX)
-COIL = wings(hands_(m.fight(-1, .95, 1.0, 30, 26, (0, .45)), (-.12, -.95, .28), (-.52, .30, .98), (.6, 0, -.8), (.55, .45, .95), (.8, .5, -.2), (-1, .7, .3)), 4, 4, 6)
-LEAP = wings(hands_(air(-.45, .95, -6, -14, ((.05, .10, .10), (0, -.75, 1.05)), 0, 0), (-.10, -.15, .98), (-.42, -.62, 3.02), (.5, -.8, 0), (.62, -.30, 2.45), (1, .5, -.3), (-1, .3, .2)), 26, 26, 8)
-APEX = wings(hands_(air(-.80, 1.55, 22, 10, ((.05, .75, .95), (0, .15, .55)), 0, -14), (-.04, -.72, -.50), (-.32, -1.30, 3.35), (.5, 0, -.8), (.36, -1.62, 2.95), (1, .3, .4), (-1, .5, .6)), 34, 40, 6)
-DIVE = wings(hands_(air(-1.05, 1.25, 62, 10, ((.05, .30, .35), (0, .05, .0)), 0, -34), DN, (-.14, -1.86, 2.55), (.6, 0, -.6), (.30, -1.60, 2.42), (1, .2, .4), (-1, .5, .6)), 14, 30, 4)
-STRIKE = wings(hands_(air(-1.42, .80, 70, 12, ((.05, .35, .45), (0, .05, .05)), 0, -40), DN, tuple(TIP - AX * 5.37 * U + A(0, 0, .02)), (.6, 0, -.6), (.32, -2.0, 2.0), (1, .2, .4), (-1, .5, .6)), 8, 34, 4)
-Y1 = -1.95 / U
+COIL = wings(lance_(m.fight(-1, .95, 1.0, 30, 26, (0, .45)), (-.12, -.95, .28), (-.42, .12, 1.10), (.6, 0, -.8), (.55, .45, .95), (.8, .5, -.2), (-1, .7, .3)), 4, 4, 6)
+LEAP = wings(lance_(air(-.45, .95, -6, -14, ((.05, .10, .10), (0, -.75, 1.05)), 0, 0), (-.10, -.15, .98), (-.42, -.62, 3.02), (.5, -.8, 0), (.62, -.30, 2.45), (1, .5, -.3), (-1, .3, .2)), 26, 26, 8)
+APEX = wings(lance_(air(-.80, 1.55, 22, 10, ((.05, .75, .95), (0, .15, .55)), 0, -14), (-.04, -.72, -.50), (-.32, -1.30, 3.35), (.5, 0, -.8), (.36, -1.62, 2.95), (1, .3, .4), (-1, .5, .6)), 34, 40, 6)
+DIVE = wings(lance_(air(-1.05, 1.25, 62, 10, ((.05, .30, .35), (0, .05, .0)), 0, -34), DN, (-.14, -1.86, 2.55), (.6, 0, -.6), (.30, -1.60, 2.42), (1, .2, .4), (-1, .5, .6)), 14, 30, 4)
+STRIKE = wings(lance_(air(-1.42, .80, 70, 12, ((.05, .35, .45), (0, .05, .05)), 0, -40), DN, tuple(TIP - AX * 5.37 * U + A(0, 0, .02)), (.6, 0, -.6), (.32, -2.0, 2.0), (1, .2, .4), (-1, .5, .6)), 8, 34, 4)
+Y1 = -1.68 / U
 G1 = unit(A(0, -.66, -.75))
-LAND = wings(hands_(m.fight(-1, .95, 1.10, 25, 26, (0, Y1)), tuple(G1), tuple(A(-.10, -3.38, .06) - G1 * 5.37 * U), (.6, 0, -.6), (.34, -2.30, 1.18), (1, .2, -.4), (-1, .5, .4)), 38, 30, 6)
-HOLD = wings(hands_(m.fight(-1, .85, 1.10, 25, 20, (0, Y1)), tuple(G1), tuple(A(-.10, -3.38, .06) - G1 * 5.37 * U + A(0, 0, .02)), (.6, 0, -.6), (.40, -2.25, 1.24), (1, .2, -.4), (-1, .5, .4)), 12, 14, 2)
-HOP = wings(hands_(air(-.95, .30, 8, 6, ((.12, -.35, .35), (-.10, .10, .25)), 5, -4), (-.40, -.55, .85), (-.52, -1.30, 1.55), (.9, -.3, .1), (.52, -1.20, 1.60), (1, .2, -.4)), 22, 24, 6)
+LAND = wings(lance_(m.fight(-1, .95, 1.10, 25, 26, (0, Y1)), tuple(G1), tuple(A(-.10, -3.38, .06) - G1 * 5.37 * U), (.6, 0, -.6), (.34, -2.05, 1.16), (1, .2, -.4), (-1, .5, .4)), 38, 30, 6)
+HOLD = wings(lance_(m.fight(-1, .85, 1.10, 25, 20, (0, Y1)), tuple(G1), tuple(A(-.10, -3.38, .06) - G1 * 5.37 * U + A(0, 0, .02)), (.6, 0, -.6), (.40, -2.0, 1.22), (1, .2, -.4), (-1, .5, .4)), 12, 14, 2)
+HOP = wings(lance_(air(-.95, .30, 8, 6, ((.12, -.35, .35), (-.10, .10, .25)), 5, -4), (-.40, -.55, .85), (-.52, -1.30, 1.55), (.9, -.3, .1), (.52, -1.20, 1.60), (1, .2, -.4)), 22, 24, 6)
 K = m.blink({}, 58)
 for k in range(3):
     show(K, f'fx_spiral{k}', (24, (.25, .25, .25), (0, -.1, .75)), (HIT - 5, (.9, .85, .9), (0, 0, .25), (0, 0, 0)), (HIT, (1.0, 1.0, 1.0), (0, 0, 0), (0, 0, 0)), (HIT + 5, (1.35, .75, 1.35)), (HIT + 9, (1.6, .1, 1.6)))
@@ -695,7 +710,7 @@ def kneel(dz=0, lean=8, head=12, back=0):
     m.place(p, 'leg.L', (.17, -.42 + back, m.P['ankle'][2]), (.25, -1, .2), 8)
     p['foot.R'] = (40, 0, 0)
     m.place(p, 'leg.R', (-.17, .10 + back + kz * .97, .13), (-.15, -1, -1.2))
-    hands_(p, (.02, .02, 1), (-.17, -.50 + back, .97 + dz * .5), (.9, -.3, 0), (-.12, -.48 + back, 1.14 + dz * .5), (1, -.1, -.5), (-1, .2, -.5))
+    lance_(p, (.02, .02, 1), (-.17, -.50 + back, .97 + dz * .5), (.9, -.3, 0), (-.12, -.48 + back, 1.14 + dz * .5), (1, -.1, -.5), (-1, .2, -.5))
     p['shout'] = dict(scale=.001)
     return p
 
@@ -705,12 +720,15 @@ def curve(f, t):
     return float(pchip(x, [t[k] for k in x], float(f)))
 
 
+WRAP = None                                                              # how far the wing is closed, by frame
+
+
 def wrap(a, f):
     """The wing folds round her: every rib swings forward and down until the seven stand like the staves of a barrel."""
-    w = curve(f, {0: 0, 5: 0, GA + 1: 1, GB: 1, GB + 13: 0, DEF: 0})
+    w = curve(f, WRAP)
     if w < 1e-3:
         return
-    sq = 1 + .10 * curve(f, {0: 0, 24: 0, 27: -1, 31: .4, 36: 0, DEF: 0})
+    sq = 1 + .10 * curve(f, SQUEEZE)
     c = a.at('chest', Vector(m.bones['chest'][0])); c = A(c.x, c.y - .16, 0)
     for i, u in enumerate(ur):
         s_ = 1 if u >= 0 else -1
@@ -729,14 +747,35 @@ def wrap(a, f):
             a.turn(b, a.d(b).to_quaternion().slerp((M1 @ M0.transposed()).to_quaternion(), float(lag)))
 
 
+WRAP, SQUEEZE = {0: 0, 5: 0, GA + 1: 1, GB: 1, GB + 13: 0, DEF: 0}, {0: 0, 24: 0, 27: -1, 31: .4, 36: 0, DEF: 0}
 KN, KN2 = kneel(), kneel(-.03, 14, 18, .07)
 K = m.blink({}, 27, 56, shut=.35)
 show(K, 'fx_ground', (GA - 4, .3), (GA + 4, 1.12), (26, 1.05), (31, 1.35), (GB, 1.1), (GB + 8, 0))
-show(K, 'fx_ring', (26, .3, tuple(A(0, -1.15, .95) - TIP)), (31, 1.0, tuple(A(0, -1.15, .95) - TIP)), (35, 0, tuple(A(0, -1.15, .95) - TIP)))
+IM = tuple(A(0, -1.10, .95) - TIP)
+show(K, 'fx_star', (26, .2, IM), (29, .75, IM), (35, 0, IM))
 for i, (d, o) in enumerate(FL):
     j = i % 3
     show(K, f'fx_flame{i}', (GA - 4 + j, .1), (GA + 4 + j, (1, 1.15, 1), tuple(d * .08)), (22 + j, (1, .85, 1), tuple(d * .05)), (29, (1.2, 1.7, 1.2), tuple(d * .22)), (37 + j, (1, .9, 1), tuple(d * .06)), (GB, (1, 1.1, 1), tuple(d * .08)), (GB + 8 + j, 0, tuple(d * .2)))
 m.play('defend', DEF, {12: KN, 24: KN, 28: KN2, 34: KN, GB: KN}, K, wrap, guard=(GA, GB))
+
+# summon: she kneels inside the closed wing in a ring of fire; the wing bursts open, she rises and thrusts the lance at the sky
+SUM = 60
+WRAP, SQUEEZE = {0: 1, 15: 1, 26: 0, SUM: 0}, {0: 0, 10: 0, 15: -1, 20: 1, SUM: 0}
+RISE = wings(lance_(m.fight(-1, .30, .85, 24, 4), (-.10, -.12, .98), (-.36, -.42, 1.62), (.6, -.8, 0), (.62, -.12, 1.30), (1, .4, -.3), (-1, .2, -.2)), 30, 40, 8)
+HAIL = proud(.05, -9)
+HAIL['head'] = (-6, -4, 2)
+HAIL = wings(lance_(HAIL, (-.20, -.10, .97), (-.40, -.30, 2.18), (.5, -.85, 0), (.72, -.10, 1.40), (1, .4, -.3), (-1, .3, .1)), 26, 46, 6)
+HAIL2 = proud(.055, -10)
+HAIL2['head'] = (-8, -4, 0)
+HAIL2 = wings(lance_(HAIL2, (-.22, -.12, .97), (-.40, -.30, 2.20), (.5, -.85, 0), (.73, -.08, 1.42), (1, .4, -.3), (-1, .3, .1)), 18, 38, 4)
+K = m.blink({}, 6)
+show(K, 'fx_ground', (4, .3), (12, 1.05), (17, .95), (24, 1.7), (30, 2.1), (33, 0))
+SKY = tuple(A(-.40, -.30, 2.18) + unit(A(-.20, -.10, .97)) * 5.37 * U - TIP)
+show(K, 'fx_star', (29, .2, SKY), (33, .85, SKY), (39, 0, SKY))
+for i, (d, o) in enumerate(FL):
+    j = i % 3
+    show(K, f'fx_flame{i}', (4 + j, .1), (11 + j, (1, 1.05, 1), tuple(d * .06)), (16, (1, .8, 1), tuple(d * -.05)), (22 + j, (1.35, 1.9, 1.35), tuple(d * .55)), (28 + j, (1.0, 1.2, 1.0), tuple(d * .95)), (34 + j, (.4, .1, .4), tuple(d * 1.2)))
+m.play('summon', SUM, {0: KN, 15: kneel(-.03, 12, 16), 24: RISE, 31: HAIL, 41: HAIL2, SUM: READY}, K, wrap)
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):

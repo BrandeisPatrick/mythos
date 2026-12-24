@@ -1367,6 +1367,39 @@ def defend_fx(B):
 
 make('defend', 66, DEF, fx=defend_fx, guard=(12, 45))
 
+# ================================================================ summon: head bowed in his robe; then he rises, throws it open, roars, and strikes his gloves together
+
+RISE, CLAP = 26, 45
+bow = dict(hp=(0, .10, .80), hr=(14, 0, -6), cr=(36, 0, -4), er=(40, 0, 0), al=(.235, -.50, 1.86), ar=(-.235, -.50, 1.86), pl=(.6, -.1, -1), pr=(-.6, -.1, -1), kl=(.5, -1, 0), kr=(-.6, -1, 0), sg=(6, -12), ja=(0,), ro=(0,), ta=(-8, 0, 0))
+SUM = {
+    0: bow,
+    13: {**bow, 'hp': (0, .10, .82)},
+    19: {**bow, 'er': (8, 0, 0), 'hp': (0, .10, .80), 'ja': (3,)},
+    RISE: dict(hp=(0, .06, 1.18), hr=(-4, 0, -8), cr=(-10, 0, -4), er=(-12, 0, 2), al=(.80, -.16, 1.80), ar=(-.80, -.16, 1.80), pl=(.9, .4, -.5), pr=(-.9, .4, -.5), sg=(12, 10), ro=(60,), ja=(24,), ta=(2, 0, 6), kl=(.35, -1, 0), kr=(-.45, -1, 0)),
+    34: dict(hp=(0, .08, 1.15), hr=(-4, 0, -8), cr=(-13, 0, -4), er=(-15, 0, 4), al=(.84, -.12, 1.84), ar=(-.84, -.12, 1.84), pl=(.9, .4, -.5), pr=(-.9, .4, -.5), sg=(13, 10), ro=(40,), ja=(28,), ta=(2, 0, 6)),
+    40: dict(hp=(0, .08, 1.14), cr=(-8, 0, -6), er=(-8, 0, 4), al=(.86, -.20, 1.90), ar=(-.86, -.20, 1.90), sg=(8, 8), ro=(26,), ja=(16,)),
+    CLAP: dict(hp=(0, .04, 1.03), hr=(8, 0, -8), cr=(16, 0, -6), er=(2, 0, 2), al=(.27, -.60, 1.92), ar=(-.27, -.60, 1.92), pl=(.8, .1, -.8), pr=(-.8, .1, -.8), sg=(4, -14), ro=(20,), ja=(5,), ta=(-6, 0, 2)),
+    49: dict(hp=(0, .05, 1.05), cr=(13, 0, -8), al=(.33, -.58, 1.90), ar=(-.33, -.58, 1.90), ro=(8,), ja=(4,)),
+}
+
+
+def summon_fx(B):
+    mid = (fist(B[CLAP], '.L') + fist(B[CLAP], '.R')) / 2
+    return [('fx_shrug', RISE - 2, RISE + 8, lambda f, t: (V(0, .05, 1.0 + .5 * t), (0, 0, 0), (.85 + .85 * t ** .6) * (1 - ez(t, .55, .98)) * (t < .95))),
+            ('fx_shock', RISE - 1, RISE + 9, lambda f, t: (V(0, 0, .03), (0, 0, 0), (.6 + 1.0 * t ** .6) * (1 - ez(t, .6, .98)) * (t < .95))),
+            ('fx_star', CLAP, CLAP + 5, lambda f, t: (mid + V(0, -.10, 0), (0, 12 * t, 0), (.7, 1.1, .9, .55, .2, 0)[f - CLAP])),
+            ('fx_wave', CLAP, CLAP + 9, lambda f, t: (mid + V(0, -.06, 0), (0, 0, 0), (.4 + 1.0 * t ** .7) * (1 - ez(t, .6, .98)) * (t < .95))),
+            ('fx_spark', CLAP + 1, CLAP + 12, lambda f, t: (mid + V(0, -.1, .2 * t - .7 * t * t), (0, 20 * t, 0), (.5 + .6 * t ** .6) * (1 - ez(t, .7, .98)) * (t < .95)))]
+
+
+def settle(f, c, L):
+    """The last frames run into the first breath of the idle clip, so that nothing jumps."""
+    b, w = breathe(0, dict(c)), float(smoothstep(f, L - 10, L))
+    return {k: c[k] + (np.asarray(b[k], float) - c[k]) * w for k in c}
+
+
+make('summon', 62, SUM, lambda f, c: settle(f, c, 62), fx=summon_fx)
+
 CARD = dict(clip='attack', frame=36, yaw=38, pitch=-6, zoom=.86, shift=(-.05, .03))
 
 if __name__ == '__main__':
