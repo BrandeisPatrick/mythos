@@ -7,6 +7,7 @@ export const DECK = { // frame colour, text on it, the deck's home ground
   Dragon: ['#b8392e', '#fff', 'Caldera Nest'], Magician: ['#6d4bb0', '#fff', 'Tower of Hours'], Fish: ['#2378a8', '#fff', 'Drowned Reef'],
   Tech: ['#31434b', '#fff', 'Orbital Dock'], Sports: ['#e07b1f', '#1b0f14', 'Floodlit Stadium'], Myth: ['#c9a04a', '#1b0f14', 'Temple Steps'],
 };
+export const FACE = { cindermaw: 78, gridrhino: 14 }; // where the head is, in % across, for tall crops of wide pictures
 export const BASE = 'assets/monsters/';
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const short = (c) => c.name.split(',')[0];

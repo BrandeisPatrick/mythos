@@ -1,6 +1,6 @@
 // The table: shows the duel, takes the player's moves, plays the rival's, and moves in on the arena for battles.
 import { Duel, buildDeck, think, RULES, SPELLS } from './rules.js';
-import { DECK, ELEMENT, BASE, el, short, monsterCard, spellCard, cardBack } from '../viewer/look.js';
+import { DECK, ELEMENT, BASE, FACE, el, short, monsterCard, spellCard, cardBack } from '../viewer/look.js';
 import { createStage, role } from '../viewer/topdown.js';
 
 const $ = (id) => document.getElementById(id), ME = 0;
@@ -227,7 +227,7 @@ function choose() {
   $('decks').replaceChildren(...Object.entries(decks).map(([name, list]) => {
     const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name], [g1, g2] = ELEMENT[boss.attribute];
     b.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`;
-    if (boss.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; i.append(im); }
+    if (boss.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; im.style.objectPosition = `${FACE[boss.slug] ?? 50}% 50%`; i.append(im); }
     b.append(i, el('b', '', name));
     b.onclick = () => { const others = Object.keys(decks).filter((n) => n !== name); begin(name, others[Math.floor(Math.random() * others.length)] ?? name); };
     return b;

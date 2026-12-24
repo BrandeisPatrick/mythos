@@ -3,3 +3,4 @@ build/
 __pycache__/
 *.blend1
 assets/monsters/_example/
+assets/board/*.png
