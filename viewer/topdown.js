@@ -4,7 +4,7 @@ import { BASE } from './look.js';
 
 const PLATE = { src: 'assets/board/arena.webp', width: 20 }; // metres across
 const LEAN = Math.sin(58 * Math.PI / 180), REACH = 7.4, CLOSE = 3.9; // camera pitch; how far apart they stand; how near a blow lands
-const SIZE = { small: 0.8, medium: 0.92, ace: 1.08 };
+const SPAN = { small: 2.7, medium: 3.7, ace: 5 }; // metres across, so that the role shows at a glance
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const smooth = (x, a = 0, b = 1) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -24,7 +24,7 @@ export function createStage(canvas) {
         const [book] = await Promise.all([fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }), arena()]);
         const clips = {};
         await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ...s, img: await picture(dir + s.file) }; }));
-        return { info: c, clips, k: SIZE[role(c)] };
+        return { info: c, clips, k: Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), 1.25) };
       })();
       cache.set(key, p); p.catch(() => cache.delete(key));
     }
