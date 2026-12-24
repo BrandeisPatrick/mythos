@@ -1,0 +1,53 @@
+{
+  "slug": "pollenna",
+  "name": "Pollenna, Dandelion Fairy",
+  "attribute": "WIND",
+  "type": "Fairy",
+  "level": 4,
+  "atk": 1500,
+  "defense": 1500,
+  "accent": "#ffd84a",
+  "deck": "Garden",
+  "role": "small",
+  "range": "ranged",
+  "lore": "She has never once landed, for the ground keeps whatever it is given. Make a wish on her clock and it will be heard, though the garden decides whose wish it was.",
+  "model": "pollenna.glb",
+  "art": "pollenna_art.png",
+  "tris": 117508,
+  "bones": 109,
+  "size": [
+    1.44,
+    0.95,
+    1.93
+  ],
+  "min": [
+    -0.44,
+    -0.29,
+    0.15
+  ],
+  "max": [
+    0.99,
+    0.66,
+    2.08
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.433
+      ]
+    }
+  },
+  "_warn": []
+}
