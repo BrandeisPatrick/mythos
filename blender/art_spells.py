@@ -400,24 +400,40 @@ def wet(color='#bff4f4', alpha=.55):
     return m
 
 
-def crown(at, r, h, n=22, color='#a8ece8', seed=1, lean=.45, half=None):
-    """The crown of water round something that breaks through: a thin wall that frays into fingers."""
+def crown(at, r, h, n=26, color='#a8ece8', seed=1, lean=.45, grain=.03):
+    """The crown of water round something that breaks through: a low wall that runs out into arms with beads, melted into one skin."""
     g = np.random.RandomState(seed)
-    m, k = 240, 26
-    A = np.linspace(0, TAU, m, endpoint=False)
-    top = .5 + sum(g.uniform(.1, .3) * np.sin(A * q + g.uniform(0, TAU)) for q in (1, 2, 3))
+    mat, parts = wet(color, .92), []
+
+    def bead(p, w):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=w, location=p, segments=16, ring_count=10); parts.append(bpy.context.object)
     ph = g.uniform(0, TAU, 3)
-    fing = np.abs(np.sin(A * n / 2 + .9 * np.sin(A * 3 + ph[0]) + ph[1])) ** 2.4 * (.55 + .45 * np.sin(A * 5 + ph[2]) + .35 * np.sin(A * 8.0 + ph[0]))
-    H = h * (np.clip(top, .22, 1.2) * .62 + fing * .75)
-    V = []
-    for j in range(k + 1):
-        s = j / k
-        rad = r * (1 + lean * s ** 1.6 + .10 * np.sin(A * 9 + ph[1] + 3 * s) * (1 - s) * .5)
-        V += [(at[0] + rad[i] * math.cos(A[i]), at[1] + rad[i] * math.sin(A[i]), at[2] + H[i] * (s - .22 * s ** 4)) for i in range(m)]
-    F = [(j * m + i, j * m + (i + 1) % m, (j + 1) * m + (i + 1) % m, (j + 1) * m + i) for j in range(k) for i in range(m)]
-    o = mesh(V, F, wet(color, .92), name='crown')
-    s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .035 * r; s.offset = 0
-    return o, [V3(V[k * m + i]) for i in range(m) if fing[i] > .85]
+    wall = lambda a: h * (.30 + .10 * math.sin(2 * a + ph[0]) + .07 * math.sin(5 * a + ph[1]))
+    ring = lambda a, z, out: V3((at[0] + (r + out) * math.cos(a), at[1] + (r + out) * math.sin(a), at[2] + z))
+    m, k = 180, 7
+    V = [ring(TAU * q / m, wall(TAU * q / m) * j_ / k, lean * r * .28 * (j_ / k) ** 2 + w) for w in (-.035 * r, .035 * r) for j_ in range(k + 1) for q in range(m)]
+    F = [(w * (k + 1) * m + j_ * m + q, w * (k + 1) * m + j_ * m + (q + 1) % m, w * (k + 1) * m + (j_ + 1) * m + (q + 1) % m, w * (k + 1) * m + (j_ + 1) * m + q) for w in (0, 1) for j_ in range(k) for q in range(m)]
+    e = (k + 1) * m
+    F += [(x + q, x + (q + 1) % m, x + e + (q + 1) % m, x + e + q) for x in (0, k * m) for q in range(m)]
+    parts.append(mesh(V, F, mat))
+    for q in range(n):
+        a = TAU * (q + g.uniform(-.3, .3)) / n; l = h * g.uniform(.35, 1.0); w = r * g.uniform(.030, .05); b = g.uniform(-.12, .12)
+        z0 = wall(a)
+        P = [ring(a + b * t * t, z0 * .55 + (l + z0 * .45) * (t - .30 * t ** 3), lean * r * (.12 + .75 * t ** 1.5)) for t in np.linspace(0, 1, 14)]
+        o = tube(P, [w * x for x in np.interp(np.linspace(0, 1, 14), (0, .2, .7, 1), (3.0, 1.7, .75, .7))], mat, 12); parts.append(o)
+        bead(P[0], w * 2.9); bead(P[-1], w * g.uniform(1.4, 2.0))
+        if g.uniform() < .55:
+            bead(P[-1] + (P[-1] - P[-3]).normalized() * w * g.uniform(4.5, 8), w * g.uniform(.7, 1.2))
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[-1]
+    bpy.ops.object.join()
+    o = bpy.context.object
+    o.data.materials.clear(); o.data.materials.append(mat)
+    x = o.modifiers.new('r', 'REMESH'); x.mode, x.voxel_size, x.use_smooth_shade = 'VOXEL', grain, True
+    x = o.modifiers.new('s', 'SMOOTH'); x.factor, x.iterations = .5, 7
+    return o
 
 
 def fissures(at, reach, color, n=9, width=.05, seed=1, power=10, z=.02, steps=9, bias=None):
@@ -516,8 +532,8 @@ def mend():
     camera((.9, -4.9, 1.2), (.06, 0, 1.78), lens=43, focus=(.3, -.8, 2.0), f=3.4, roll=-7)
     cracks(mats_of(h), '#ff4f98', 1.35, .026, 7, (0, 0, .8), (-.35, .1, 1), 1.6)
     water(.55, '#0a4a50', rings=((0, .1, .11, 1.0, 2.4),))
-    crown((0, .1, .45), 1.4, 1.0, 26, '#9fe8e0', 5)
-    drops(230, (0, 0, .8), 2.9, .038, 1.35, '#e0fffb', 3, wet('#e0fffb', .9), .6, 1.2)
+    crown((0, .1, .45), 1.4, .95, 24, '#c4f6f0', 5)
+    drops(170, (0, 0, .8), 2.9, .032, 1.35, '#e0fffb', 3, wet('#e0fffb', .9), .6, 1.2)
     halo((.5, 5, 3.6), 5.2, '#ffc0d4', .42, 1.6)
     for k in range(7):  # light from above
         x = -2.6 + .85 * k
