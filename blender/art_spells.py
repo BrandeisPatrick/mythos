@@ -271,6 +271,22 @@ def point(h, bone, along):
     return M.translation + (rig.matrix_world @ rig.pose.bones[bone].tail - M.translation).normalized() * along
 
 
+def blade(h, bone='sword'):
+    """Root and tip of what a hero holds: the farthest point of the mesh that hangs on this bone."""
+    rig = h['rig']; a = (rig.matrix_world @ rig.pose.bones[bone].matrix).translation
+    dg, best, tip = bpy.context.evaluated_depsgraph_get(), 0, a
+    for o in h['body']:
+        if bone not in o.vertex_groups:
+            continue
+        g = o.vertex_groups[bone].index; e = o.evaluated_get(dg)
+        for v in o.data.vertices:
+            if any(w.group == g and w.weight > .5 for w in v.groups):
+                q = e.matrix_world @ e.data.vertices[v.index].co
+                if (q - a).length > best:
+                    best, tip = (q - a).length, q
+    return a, tip
+
+
 def picture(file, glow=0.0, rough=.4, dark=1.0):
     m = bpy.data.materials.new('picture')
     nt, N, L = nodes(m)
@@ -446,16 +462,14 @@ def equip():
     h = hold(hero('solhart', 'summon', .9, face=2)); calm(h, 1.5)
     bend(h, 'head', z=-14, x=6)
     camera((-.7, -3.7, 1.15), (.08, 0, 2.42), lens=36, focus=(-.1, -.4, 2.3), f=3.2, roll=-14)
-    rig = h['rig']; b = rig.pose.bones['sword']; M = rig.matrix_world @ b.matrix
-    o = M.translation; d = (rig.matrix_world @ b.tail - o).normalized()
-    tip = o + d * 1.95
+    o, tip = blade(h); d = (tip - o).normalized(); print('blade', (tip - o).length)
     band = []
     for s in np.linspace(0, 1, 90):
         a = s * TAU * 2.6 + .5; u = d.cross(V3((0, 1, 0))).normalized(); w = d.cross(u)
-        band.append(o + d * .12 + d * 1.9 * s + (u * math.cos(a) + w * math.sin(a)) * (.36 - .24 * s))
+        band.append(o + d * .12 + d * ((tip - o).length - .1) * s + (u * math.cos(a) + w * math.sin(a)) * (.36 - .24 * s))
     plume(band, [.032 * math.sin(math.pi * min(1, s * .9 + .1)) + .006 for s in np.linspace(0, 1, 90)], air('#ffe2a0', '#ff9a20', 5, 1, .8, .4, .02), 10)
     plume([tip - d * .3, tip + d * 1, tip + d * 4], [.05, .16, .5], air('#ffe6a0', '#ffb040', .9, .5, 1.8, 1.5, .1))
-    plume([o + d * .2, o + d * 1.0, tip - d * .05], [.10, .13, .05], air('#fff0c8', '#ffc050', 4, .8, 1.0, .5, .1))
+    plume([o + d * .2, o + d * .7, o + d * 1.2, tip, tip + d * .5], [.10, .12, .11, .035, .01], air('#fff0c8', '#ffc860', 4, .85, 1.0, .5, .1))
     halo(o + d * 1.4 + V3((0, .6, 0)), 1.7, '#ffb84a', .55, 2.2); halo(tip, .9, '#ffd890', .7, 3)
     lamp('POINT', o + d * 1.0 + V3((.5, -1.2, .1)), '#ffc060', .6, size=.25)
     lamp('SPOT', (4.6, 4, 5), '#7f9cff', 40, to=(0, 0, 1.6), size=.4, angle=46)
@@ -513,8 +527,12 @@ def burn():
     away = V3((.55, .62, .60)).normalized()
     g = np.random.RandomState(8)
     comet((.25, -2.0, 1.78), .34, away, 3.6, '#ffb050', '#ff2a08', 3.2, 18, 2, magma('#ffd890', '#ff5a14', scale=4.5, power=2.0, share=.5))
-    for k, (x, y, z, r) in enumerate(((-1.35, -.9, 1.6, .15), (2.3, 2.6, 3.0, .24), (.75, 3.2, 5.4, .22), (2.5, 4.5, 3.2, .2), (-2.9, 3.0, 2.6, .22), (-.4, 6, 3.0, .2), (3.6, 7, 6.6, .22), (-2.8, 7, 6.8, .2), (1.2, 8, 7.6, .2))):
-        comet((x, y, z), r, away, r * 11, '#ffb050', '#ff2a08', 4, 8, k + 4, magma('#ffd890', '#ff5a14', scale=1.6 / r, power=2.4, share=.6))
+    cam = bpy.context.scene.camera
+    for k, (u, v, q, r) in enumerate(((-.62, -.30, 4.2, .15), (.60, -.38, 6.2, .13), (.12, .62, 7.0, .12), (.50, .72, 7.6, .11), (.80, .80, 6.6, .13), (-.82, .70, 7.2, .12), (-.86, .22, 6.6, .13), (.28, .36, 7.4, .10),
+                                      (-.30, -.42, 7.0, .09), (.82, -.12, 7.4, .11), (-.15, .86, 7.8, .09), (-.55, .95, 7.4, .10), (.10, -.52, 7.8, .07), (-.80, -.08, 7.8, .08), (.36, .92, 8.0, .09))):  # places in the picture, distance, size
+        p = V3(cam.location) + cam.rotation_euler.to_matrix() @ V3((u * .594, v * .679, -1)) * q
+        comet(p, r, away, r * 12, '#ffb050', '#ff2a08', 4, 8, k + 4, magma('#ffd890', '#ff5a14', scale=1.6 / r, power=2.6, share=.6))
+    halo((-.4, 4.5, 4.6), 5.0, '#7a4cff', .30, 1.8)
     lamp('POINT', (.5, -1.0, 2.2), '#ff7a2a', .35, size=.4)
     lamp('AREA', (-4.6, -2.5, 4.2), '#a99aff', 5, to=(-1.0, .5, 3.6), size=2)
     lamp('AREA', (1.5, -3.5, 4.6), '#ffe0d0', 1.2, to=(-1.0, .5, 3.6), size=1.6)
@@ -552,7 +570,7 @@ def draw():
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.12, location=R @ V3((s * 2.6 * math.cos(a), -.05, 2.6 * math.sin(a)))); bpy.context.object.data.materials.append(gold); bpy.ops.object.shade_smooth()
     mesh([(-.7, y0 + .7, -.8), (.7, y0 + .7, -.8), (.7, y0 + .7, 6), (-.7, y0 + .7, 6)], [(0, 1, 2, 3)], shine('#ffb040', 2.2))
     h = hold(hero('tickit', 'attack', 1.5, face=-6, size=1.95, tilt=(34, 0)))
-    plant(h, .32, -.3, 1.25, 'body')
+    plant(h, .3, -.3, .5, 'body')
     bend(h, 'head', x=-14, z=-40)
     calm(h, .35)
     camera((1.0, -4.8, 1.0), (.05, .6, 2.6), lens=32, focus=(.1, -.6, 2.6), f=3, roll=7)
