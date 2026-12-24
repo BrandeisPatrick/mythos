@@ -583,6 +583,42 @@ What the monster does in the game (last words of each line) is already decided; 
 - **cabinox** "Cabinox, Coin-Op Guardian". THUNDER, level 3, 1000 / 2000, melee, small, 1.7 m. An arcade cabinet that became a knight: the cabinet's curve is its chest and shoulders, the screen its face with two eyes of light, joystick mace, a coin as
   large as a shield. Few big rounded forms. Attack: coin throw, then the mace. Defend: rolls down a shutter with lights. (when turned over: burns the rival)
 
+# Sixth wave: the fused ones, one for each deck
+
+Two monsters of the player go up in light, the lights meet and fall together, and out of them steps ONE new monster (the rule: their levels add up to its own).
+These thirteen are the highlight of every duel, so they are the best models of the game: the largest silhouettes, the calmest big forms, the finest detail.
+Each joins two of its own deck in one body, so that a player sees at once "those two became this": the brief names both. Not a pile of parts: a new, proud, single
+idea. Level 7 or 8, role='fusion' (it then waits beside the deck, never in it). Heights 3.2 to 4 m; still at most 120,000 triangles and about 2 MB for the web.
+Every one carries a **ring or halo of gold light broken into two halves** somewhere in its design (behind the head, round a weapon, on the chest): the sign of the fused.
+Clips as always; `summon` (1.8 to 2.2 s) begins curled round that ring of light and opens into the full pose.
+
+- **ashkarion** "Ashkarion, Dragon Knight Ascendant". Dragon, FIRE, level 8, 3100 / 2400, melee, 3.8 m. Dravenna's knight and Cindermaw's fire: a winged knight in crimson scale plate riding nobody, for the dragon is his
+  own armour: its closed jaws are the helmet, its wings his cape, its tail his balance, a greatsword of cooled lava with a glowing core. Attack: wings beat once, dives, one cut. (destroys the rival's strongest with 2400 ATK or less when it comes)
+- **arcanthe** "Arcanthe, Mistress of Both Moons". Magician, DARK, level 8, 2700 / 2700, ranged, 3.6 m. Kaleida and Vesper: a tall mage in a wide violet robe that is night on one side and day on the other, a mask split in black and white, two crescents
+  orbiting as blades, long sleeves like wings. Attack: the crescents close to a full moon that strikes. (draws two cards when it comes)
+- **tidewrath** "Tidewrath, Admiral of the Drowned Fleet". Fish, WATER, level 8, 3000 / 2300, melee, 3.8 m. Maridelle and Maelstra: the captain risen out of the sea-serpent, whose coiled body carries the coat like a ship's hull, a sail of fins behind,
+  anchor and sabre. Attack: the serpent throws forward, the anchor falls. (returns the rival's strongest to the hand when it comes)
+- **omnistar** "Omnistar, Unit Zero". Tech, LIGHT, level 7, 3000 / 2500, ranged, 3.9 m. Kaizuro and Ignis: a tall white guardian machine with a samurai's silhouette, few long shells, black joints, two shoulder shields, a lance that opens to a cannon, ice-blue lines.
+  Attack: the lance unfolds, one straight beam. (clears a card behind the rival's monsters when it comes)
+- **grandslam** "Grandslam, Captain of Champions". Sports, THUNDER, level 8, 3100 / 2000, melee, 3.6 m. Strikara and Gridrhino: a giant captain in orange and white full armour like a tournament knight of all games, horned helmet, one huge gauntlet, a cape like a pennant, a ball of
+  lightning. Attack: throws the ball up and strikes it with the gauntlet. (its attacks go through defenders)
+- **heliantheon** "Heliantheon, Gate of the Sun". Myth, LIGHT, level 8, 2600 / 3200, melee, 4 m. Heliandros and Gorrath: a temple guardian of gold and honey marble, broad bull shoulders, a sun gate as a shield as tall as itself, calm mask with a crown of rays. Attack: opens the gate,
+  the sun comes through. (your other monsters are stronger)
+- **necrolance** "Necrolance, King of the Pale Riders". Undead, DARK, level 8, 2700 / 2300, melee, 3.7 m. Hollowmere and Mammorth: the king on a mammoth of bone and jade armour, the two grown together below the cloak; a long lance of green fire. Attack: a charge, the lance lowers.
+  (a small fallen monster comes back at the beginning of every turn)
+- **verdantis** "Verdantis, Heart of the Old Forest". Garden, EARTH, level 7, 2900 / 2800, ranged, 3.9 m. Rosabriar and Sylvagrand: a queen in armour of leaves and polished bark, antlers in blossom, a train of living roots, a bow grown from one branch, closed mask of a bud.
+  Attack: draws the bow, an arrow of light blossoms where it hits. (you gain 1000 life when she comes)
+- **karnarok** "Karnarok, Wrath of the First Age". Dino, EARTH, level 7, 3200 / 1800, melee, 3.6 m. Tarrok and Spinarok: a huge upright saurian warlord, chestnut hide with turquoise paint, sail on the back, bone armour, a stone axe of two halves
+  bound in gold. Attack: roars, the axe comes down with the whole body. (gains ATK when it wins)
+- **shikigon** "Shikigon, Night of Hundred Faces". Shadow, DARK, level 8, 2900 / 2200, melee, 3.5 m. Shizuren and Onibara: a tall lord in smooth indigo lacquer, two arms holding blades, two arms of smoke behind him, a hall of masks circling, only one of them awake.
+  Attack: vanishes, all masks laugh, both blades cross. (your rival loses a card when it comes)
+- **confectra** "Confectra, Empress of the Last Course". Candy, WATER, level 7, 2900 / 2500, ranged, 3.7 m. Macarella and Torteron: an empress whose gown is a palace of pink glaze and sugar glass with lit windows, a tall crown of spun sugar over a smooth mask, a sceptre like a
+  frozen fountain. Attack: raises the sceptre, a wave of sugar glass. (all rival monsters lose 500 ATK when she comes)
+- **chronomarch** "Chronomarch, the Engine That Thinks". Clockwork, LIGHT, level 7, 3000 / 2600, melee, 3.9 m. Gyrelle and Boilerheart: a marshal of bright copper with a great open clockwork as a halo behind him, a furnace heart behind glass, one hammer arm, one arm with a
+  baton that is a clock hand. Attack: the halo turns once, the hammer falls on the stroke. (the rival's strongest cannot attack next turn, when it comes)
+- **ultimax** "Ultimax, Final Stage". Arcade, THUNDER, level 8, 3000 / 2300, ranged, 3.7 m. Glitchara and Hiscorion: the last boss as a hero: long coat of cyan light panels over dark armour, a visor with two eyes of pixels, six floating cubes that form wings, then a cannon, then a blade.
+  Attack: the cubes form a cannon, one wide beam. (burns the rival when it comes)
+
 ## Delivery
 
 1. Work on one monster at a time, start to finish, in rounds: silhouette, head, layers, colour, animation, effects, card art.
