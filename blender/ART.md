@@ -37,6 +37,22 @@ Taste of the owner: serious, clean but detailed, smooth and round, high-end. Eve
 A story runs through the set: Solhart swears the oath (equip), loses the crown (sign_candy) and rises as the dead king's servant (sign_undead); nobody else is the victim twice.
 Look at every draft at full size, compare it with the three first pictures, and redo it until it is at least as good; three to six drafts each are normal. Check for: monsters sinking into or floating over the ground, a stiff idle pose where an attack pose would be better, limbs through bodies, the face in the dark, stray effect meshes, black surfaces.
 
+## Eight habits (art director, after measuring us against 16 professional spell cards)
+
+Our first drafts got 4, 3.5 and 3 out of 10: "we photograph a figure on a stand, they cut a moment out of a fight". Where these differ from the rules above, these win.
+
+1. **Cut into the figure.** No whole figure standing on its feet. The main figure is 100 to 130 % of the picture height, cut at knee or hip, at least 60 % of the width. Visible height = distance x 36 / lens; make it .8 to .95 x the monster's height. Go near (2 to 3 units), lens 28 to 36, camera at hip height or lower, looking up. Small figures only when "tiny against huge" is the story. In `field_` pictures the shape of the boss fills the frame, in `way_` pictures the medal is the main figure.
+2. **Face and weapon first.** Three-quarter front view, eyes visible, weapon away from the body so that its outline stands free. `<slug>_card.webp` is the least your pose must reach. Try several seconds of attack and summon, never idle. Filled black, can one still tell what it does?
+3. **One light, and it is the deed.** The brightest spot is the spell; it touches or crosses the figure. Its lamp is 5 to 8 times stronger than the rest. The figures' own glow stays low (`hero(glow=.5)`) unless it is the deed. One weak cool or warm fill for the face.
+4. **Light against dark.** Dark figure before a light place or light figure before a dark one, decided before the first lamp. About a fifth of the picture really dark, a quarter really light. Always an edge light from behind.
+5. **Big shapes instead of sparkles.** Two to four broad sweeps (`sweep()`: bands of light; or a wave, smoke, cloth, flying stone) cross the whole picture, one of them in front of the figure. At most 40 sparks, all flying in the direction of the action.
+6. **Colour only where the light is.** Shadows, ground, sky and mist nearly neutral (blue-black, grey-violet, brown-black); the strong colour belongs to the light, plus one small opposite accent. Never background and figure in the same colour. Mist neutral and thin.
+7. **No empty background, no mush.** Behind the figure one large simple readable shape (gate, cloud, wave, claw, broken wall) in two or three tones, paler with distance; camera f about 5. In front one or two big dark blurred pieces in the lower corners. No floor discs, no stage circles.
+8. **Material that has lived.** `hero(wear=1)` gives bumps, worn edges and dark hollows; no lacquer except on gems. No painter's filter (tested, looks cheap).
+
+`smite` in `art.py` shows the habits in one picture (score of the picture itself still to be raised: a longer tail, calmer light on the body).
+Reviewers accept from 7 out of 10; 5 and 6 come back with three changes, below 5 needs a new composition.
+
 ## Scenes
 
 Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend summon`; times of the hit in the `.json`). Pictures of all monsters: `<slug>_card.webp`.
