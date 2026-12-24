@@ -834,7 +834,7 @@ def _bake_material(mat, surf, tint, relief):
     L(bev.outputs[0], dot.inputs[0])
     L(geo.outputs['Normal'], dot.inputs[1])
     ao = N('ShaderNodeAmbientOcclusion')
-    ao.samples, ao.inputs['Distance'].default_value = 16, 0.05
+    ao.samples, ao.inputs['Distance'].default_value = 16, 0.035
     cav = _X(nt, ao.outputs['AO']).step(.25, .85)
     edge = _X(nt, dot.outputs['Value']).step(.985, .86) * cav
 
