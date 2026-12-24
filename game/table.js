@@ -42,7 +42,7 @@ function zone(p, z) {
       if (pick?.mode === 'tribute') { b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
       else if (pick?.mode === 'equip') { if (!m.hidden) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z)) b.classList.add('can'); }
-      if (m.attacked) b.classList.add('rest');
+      if (m.attacked || m.stuck) b.classList.add('rest');
     } else if (pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
   }
   b.onclick = () => (p === ME ? tapMine(z) : tapRival(z));
@@ -154,6 +154,7 @@ async function show(events) {
     if (e.e === 'spell') await banner(spellFace(e.kind, e.p), 950);
     if (e.e === 'snare') await banner(spellFace(e.kind, e.p), 1100);
     if (e.e === 'style') await banner(el('span', 'style', STYLES[names[e.p]].name), 650);
+    if (e.e === 'coin') await banner(el('span', 'style', e.heads ? 'Heads: +1200' : 'Tails'), 700);
     if (e.e === 'boost') { draw(); for (const s of $('f' + e.p).children) if (s.dataset.z) s.classList.add('grow'); await wait(420); }
     if (e.e === 'rise') { draw(); spot(e.p, e.z).classList.add('in'); stageLoad(e.slug, e.p); await wait(420); }
     if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }
@@ -251,7 +252,7 @@ function restore() {
   try {
     const s = JSON.parse(localStorage['mythos-duel-2']);
     if (!s.names.every((n) => decks[n]) || !s.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug)))) return false;
-    names = s.names; d = new Duel(cards, [], [], 1, names); for (const k of KEEP) d[k] = s[k];
+    names = s.names; d = new Duel(cards, [], [], Date.now(), names); for (const k of KEEP) d[k] = s[k];
     open(); return true;
   } catch { return false; }
 }

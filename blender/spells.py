@@ -468,6 +468,239 @@ def field_shadow():
     look((0, -10.6, 5.0), (0, 3, 4.2), 46)
 
 
+def field_candy():
+    sky('#fff0d8', '#ffc4dc', '#a8c8ff', .9); sun((.5, .8, -.8), '#fff4e8', 3.2)
+    ground('#ffd3e4'); hills(['#ffb8d4', '#ffe0ec'], 18, 3.2, 3)
+    for k, (r, h) in enumerate(((3.3, 1.5), (2.5, 1.4), (1.7, 1.3))):  # a palace of cake
+        z = sum((1.5, 1.4, 1.3)[:k])
+        put(P(lathe([(0, 0), (r, 0), (r + .04, .1), (r + .04, h - .12), (r - .1, h), (0, h)], 72, 1, 50).move(0, 4, z), '#ff9fc8', '#ffd8e8'), P(ring(r + .02, .1, 72, 10).move(0, 4, z + h * .45), '#fffaf4'))
+        n = int(r * 8)
+        for i in range(n):  # frosting that runs over the edge, and a row of cream
+            a = i * TAU / n
+            put(P(tube([(0, 0, .04), (.1, 0, 0), (.14, 0, -.28 - .16 * (i % 3))], [.17, .17, .13], 12, 4).rot(0, 0, math.degrees(a)).move((r - .04) * math.cos(a), 4 + (r - .04) * math.sin(a), z + h), '#fffaf4', mat='skin'))
+            if i % 2:
+                put(P(lathe([(0, 0), (.17, .02), (.19, .12), (.1, .26), (0, .36)], 16, 3).move((r - .28) * math.cos(a), 4 + (r - .28) * math.sin(a), z + h), '#fff4ea', mat='skin'))
+    put(P(ball(.62, 36, 20).move(0, 4, 4.75), '#e0203c', '#ff5a6a', 'gem'), P(tube([(0, 4, 5.3), (.1, 4, 5.8), (.45, 4, 6.2)], .045, 10, 5), '#5a8a3a', mat='skin'))
+    put(G(plate([(-.42, 0), (.42, 0), (.42, .6), (.25, .92), (0, 1.02), (-.25, .92), (-.42, .6)], .1, .03).move(0, .66, .05), '#ffe08a'))
+    for x, z in ((-1.35, .62), (1.35, .62), (-.75, 2.05), (.75, 2.05), (0, 3.4)):
+        put(G(ball((.2, .08, .24), 20, 12).move(x, 4 - math.sqrt(max(.1, (3.36 if z < 1 else 2.56 if z < 3 else 1.76) ** 2 - x * x)), z), '#fff0b0'))
+    for x, y, h, c in ((-2.75, -.6, 3.0, '#7ad0ff'), (2.8, -.9, 2.5, '#ffd23a'), (-4.8, 2.4, 3.8, '#a0e080'), (4.9, 2.0, 3.5, '#ff7ab0')):  # lollipops
+        put(P(tube([(x, y, 0), (x, y, h)], .075, 12, 2), '#ffffff', mat='bone'), P(ball((.85, .2, .85), 40, 20).move(x, y, h + .6), c, mat='gem'))
+        sp = [(x + .74 * t * math.cos(9 * t), y - .2 * math.sqrt(max(0, 1 - .76 * t * t)), h + .6 + .74 * t * math.sin(9 * t)) for t in np.linspace(.03, 1, 22)]
+        put(P(tube(sp, .055, 8, 2), '#ffffff', mat='gem'))
+    for i in range(16):  # sweets along the path
+        s, k = (-1) ** i, i // 2
+        put(P(ball((.24, .24, .18), 24, 14).move(s * (1.0 + .06 * k), -4.2 + k * .62, .16), ('#ff6a9a', '#7ad0ff', '#ffd23a', '#a0e080')[k % 4], mat='gem'))
+    look((0, -10.4, 4.0), (0, 2, 2.9), 42)
+
+
+def cog(r, n, t, c0, c1, at, rot=0, mat='metal'):
+    """A gear wheel that faces the camera."""
+    o = []
+    for i in range(n):
+        for k, q in ((.0, 1), (.2, 1.16), (.5, 1.16), (.7, 1)):
+            a = (i + k) * TAU / n + rot
+            o.append((r * q * math.cos(a), r * q * math.sin(a)))
+    put(crisp(P(extrude(o, t, .02), c0, c1, mat).move(*at)), P(ring(r * .74, r * .05, 64, 10).rot(90).move(at[0], at[1] - t * .55, at[2]), c1, mat=mat), P(ball((r * .22, t * .7, r * .22), 28, 16).move(at[0], at[1] - t * .4, at[2]), c1, mat=mat))
+    for i in range(6):
+        a = i * TAU / 6 + rot
+        put(P(ball((r * .12, t * .3, r * .12), 18, 10).move(at[0] + r * .48 * math.cos(a), at[1] - t * .5, at[2] + r * .48 * math.sin(a)), '#3a2420'))
+
+
+def field_clockwork():
+    sky('#ffd9a0', '#c88a6a', '#3a3a58', .8); sun((.5, .8, -.7), '#ffe8c8', 3.0)
+    ground('#8a6a5a')
+    put(P(block((15, .6, 11), bevel=.05).move(0, 9, 5), '#6a4238', '#a86c50', 'cloth'))
+    for x in (-5.2, -2.6, 2.6, 5.2):  # station hall
+        put(P(tube([(x, 8.4, 0), (x, 8.4, 7.5)], .26, 20, 2), '#8a4a30', '#e09468', 'metal'))
+    for k in range(3):
+        put(P(tube([(-5.4 * math.cos(t), 8.3 - .5 * k, 5.4 + 3.4 * math.sin(t)) for t in np.linspace(0, math.pi, 21)], .17, 12, 2), '#c8744e', '#ffc098', 'metal'))
+    cog(1.6, 14, .4, '#9a5434', '#ffb488', (-3.5, 7.2, 5.6)); cog(1.05, 10, .4, '#b8803a', '#ffe0a0', (-3.9, 7.1, 3.1), .2); cog(1.3, 12, .4, '#9a5434', '#ffb488', (3.7, 7.2, 5.9), .1); cog(.8, 9, .4, '#b8803a', '#ffe0a0', (3.5, 7.1, 3.6))
+    put(P(lathe([(0, 0), (1.35, 0), (1.35, .1), (0, .1)], 56, 1, 40).rot(90).move(0, 7.9, 6.1), '#fff6e0'), P(ring(1.42, .16, 64, 12).rot(90).move(0, 7.8, 6.1), GOLD, mat='metal'))
+    for i in range(12):
+        a = i * TAU / 12
+        put(P(block((.09, .05, .26), bevel=.01).rot(0, math.degrees(a), 0).move(1.1 * math.sin(a), 7.74, 6.1 + 1.1 * math.cos(a)), INK))
+    put(P(leaf(.75, .16, .04, .02).rot(0, -50).move(0, 7.7, 6.1), INK), P(leaf(1.0, .13, .04, .02).rot(0, 20).move(0, 7.68, 6.1), INK))
+    y0 = 1.2  # the engine, seen from the front
+    put(P(lathe([(0, -1.2), (1.35, -1.2), (1.42, -1.05), (1.42, 3), (0, 3)], 64, 1, 40).rot(-90).move(0, y0, 2.15), '#a85a38', '#ffb488', 'metal'), P(ring(1.38, .12, 64, 12).rot(90).move(0, y0 - 1.15, 2.15), GOLD, mat='metal'))
+    put(P(ball((1.05, .3, 1.05), 48, 20).move(0, y0 - 1.15, 2.15), '#4a2c28', '#7a4a3c', 'metal'), G(ball((.36, .2, .36), 32, 16).move(0, y0 - 1.4, 2.15), '#fff0b8'), P(ring(.44, .09, 40, 10).rot(90).move(0, y0 - 1.45, 2.15), GOLD, mat='metal'), glowdisc(1.7, '#ffe09a', (0, y0 - 1.9, 2.15), .7))
+    for i in range(16):
+        a = i * TAU / 16
+        put(P(ball(.07, 12, 8).move(1.18 * math.cos(a), y0 - 1.24, 2.15 + 1.18 * math.sin(a)), GOLD, mat='metal'))
+    put(P(lathe([(.36, 0), (.3, .55), (.48, .85), (.52, 1.0), (.4, 1.0), (0, .92)], 36, 3).move(0, y0 - .4, 3.45), '#4a2c28', '#c8744e', 'metal'))
+    for i, (x, z, r) in enumerate(((.35, 5.15, .34), (.95, 5.5, .46), (1.75, 5.8, .6), (2.75, 6.05, .72))):
+        put(P(ball(r, 32, 18).move(x, y0 - .2, z), '#f0dcd0', '#ffffff', 'cloth'))
+    for i in range(9):  # the plough and the buffers
+        x = -1.6 + i * .4
+        put(P(tube([(x * .55, y0 - 1.25, 1.0), (x, y0 - 2.2, .12)], .085, 12, 3), '#8a4a30', '#ffb488', 'metal'))
+    put(P(block((3.5, .3, .34), bevel=.06).move(0, y0 - 1.25, 1.0), '#8c2430', '#d8483c'))
+    for s in (-1, 1):
+        put(P(ball((.26, .2, .26), 24, 14).move(s * 1.4, y0 - 1.5, 1.0), GOLD, mat='metal'), P(tube([(s * 1.0, -8, .04), (s * 1.0, 8, .04)], .07, 10, 2), '#d8c8c0', mat='metal'), P(ring(.8, .13, 48, 12).rot(0, 90).move(s * 1.55, y0 + .4, .85), '#4a2c28', '#c8744e', 'metal'))
+        for i in range(8):
+            a = i * TAU / 8
+            put(P(tube([(s * 1.55, y0 + .4, .85), (s * 1.55, y0 + .4 + .76 * math.cos(a), .85 + .76 * math.sin(a))], .045, 8, 2), '#c8744e', mat='metal'))
+    for i in range(11):
+        put(P(block((3.0, .3, .06), bevel=.02).move(0, -7.5 + i * .9, .01), '#5a4038', mat='cloth'))
+    lamp((0, y0 - 2.6, 2.4), '#ffd890', 60)
+    look((0, -9.4, 3.6), (0, 2, 3.45), 48)
+
+
+def field_arcade():
+    sky('#8af0ff', '#3aa0e8', '#2a2a8c', .9); sun((.5, .8, -.8), '#ffffff', 3.2)
+    cell = lambda x, y, z, c, s=1.0, d=1.0: put(P(block((.96 * s, .96 * s * d, .96 * s), bevel=.1 * s).move(x, y, z), c, mat='skin'))
+    for x in range(-6, 7):  # a level built from blocks
+        for y in range(0, 4):
+            cell(x, y * 1.0 + 1, -.5, ('#35d0f2', '#1fb0dc')[(x + y) % 2])
+        cell(x, 1, -1.5, '#1a88c0'); cell(x, 1, -2.5, '#15649c')
+    for x, h in ((-5, 2), (-4, 1), (4, 1), (5, 3), (6, 4)):
+        for z in range(h):
+            cell(x, 3, z + .5, '#ffd23a' if z == h - 1 else '#ff8a3a')
+    for i, x in enumerate((-2.0, -1, 0, 1.0)):  # floating blocks
+        cell(x, 2, 3.6, ('#ff5aa8', '#ffd23a', '#ff5aa8', '#ffd23a')[i])
+    for x in (2.6, 3.6):
+        cell(x, 2, 5.2, '#7a5af0')
+    art = ['1.....1..', '11...11..', '1111111..', '1211211.1', '1111111.1', '.11111111', '.1.1.1.1.']  # a cat in the clouds
+    for r, l in enumerate(art):
+        for c, q in enumerate(l):
+            if q != '.':
+                cell(-3.2 + c * .34, 5, 7.4 - r * .34, '#ffffff' if q == '1' else INK, .34)
+    heart = ['.1.1.', '11111', '11111', '.111.', '..1..']
+    for k in range(3):
+        for r, l in enumerate(heart):
+            for c, q in enumerate(l):
+                if q == '1':
+                    cell(1.3 + k * 1.35 + c * .22, 5, 7.5 - r * .22, '#ff4a6a', .22)
+    for x, z in ((-2, 4.85), (-1, 4.85), (0, 4.85), (1, 4.85), (-4, 2.4)):  # coins
+        put(P(lathe([(0, 0), (.3, 0), (.34, .05), (.3, .1), (0, .1)], 32, 1, 40).rot(90, 0, 24).move(x, 2, z), '#ffc81e', '#ffe27a', 'gem'))
+    hero = ['.111.', '11111', '12121', '11111', '.111.', '.1.1.']
+    for r, l in enumerate(hero):
+        for c, q in enumerate(l):
+            if q != '.':
+                cell(-2.55 + c * .3, .9, 1.65 - r * .3, '#3ae08a' if q == '1' else INK, .3, 2)
+    for x in range(3):  # the goal
+        cell(3.0, 2, .5 + x, '#f4f8ff', .5)
+    put(P(tube([(2.6, 1.4, 0), (2.6, 1.4, 3.1)], .09, 14, 2), '#ffffff', mat='bone'))
+    for a in range(4):
+        for bb in range(3):
+            cell(2.6 + .34 + a * .36, 1.4, 3.0 - bb * .36, ('#ffffff', INK)[(a + bb) % 2], .36, .3)
+    for x, z, k in ((-5, 4.8, 1), (5.4, 6.2, .8)):
+        for dx, dz in ((0, 0), (1, 0), (2, 0), (3, 0), (1, 1), (2, 1)):
+            cell(x + dx * .7 * k - 1, 7, z + dz * .7 * k, '#ffffff', .7 * k)
+    look((0, -11.5, 3.6), (0, 2, 3.0), 42)
+
+
+def field_racer():
+    sky('#ff5a9a', '#5a2a9c', '#0c0c2c', .8); sun((.4, .8, -.6), '#e8e0ff', 2.0)
+    ground('#1c1c34')
+    L, R = [], []
+    for t in np.linspace(0, 1, 26):  # a road that swings to the horizon
+        y = -6 + 34 * t; x = 4.6 * math.sin(t * 3.4) * t; w = 3.3
+        L.append((x - w, y, .02)); R.append((x + w, y, .02))
+    M = [tuple((np.array(a) + b) / 2) for a, b in zip(L, R)]
+    put(crisp(P(forge.loft([[tuple(np.array(a) * (1 - k) + np.array(b) * k) for a, b in zip(L, R)] for k in (0, .5, 1)], 1, 1, .02), '#34344e', mat='cloth')))
+    for side in (L, R):
+        for i in range(25):
+            a, b = np.array(side[i]), np.array(side[i + 1])
+            put(P(tube([tuple(a + (0, 0, .1)), tuple(b * .96 + a * .04 + (0, 0, .1))], .17, 10, 2), ('#c6e61e', '#ffffff')[i % 2], mat='skin'))
+    for i in range(0, 24, 2):
+        put(G(block((.16, .85, .03), bevel=0).move(M[i][0], M[i][1] + .3, .06), '#ffffff'))
+    for i, (x, w, h) in enumerate(((-11, 3, 7), (-7.6, 2.4, 9.5), (-4.6, 2.2, 6), (8.4, 2.6, 8), (11.4, 3, 10.5), (5.6, 1.8, 5.4), (-14, 3, 10), (14.6, 3, 7))):  # the city
+        put(P(block((w, 2, h), bevel=.12).move(x, 25, h / 2), '#241c4c', '#4a3a8c', 'cloth'))
+        for a in range(int(w / .55)):
+            for c in range(int(h / .85) - 1):
+                if (a * 7 + c * 3 + i) % 4:
+                    put(G(block((.26, .05, .36), bevel=0).move(x - w / 2 + .45 + a * .55, 23.95, .8 + c * .85), ('#ffd87a', '#ff8ad0')[(a + c + i) % 2]))
+    # the car
+    lime = lambda g: P(g, '#a4c80e', '#e4ff4a', 'gem')
+    car = [lime(block((2.3, 4.7, .56), bevel=.24, seg=4).move(0, 0, .62)), lime(block((2.06, 1.7, .3), taper=(.9, .8), bevel=.13, seg=4).move(0, -1.3, .96)),
+           P(block((1.96, 2.3, .72), taper=(.7, .58), bevel=.2, seg=4).move(0, .45, 1.2), '#141a34', '#4a68a8', 'gem'), lime(block((1.36, 1.3, .13), bevel=.06, seg=3).move(0, .45, 1.58)),
+           P(block((1.5, .1, .26), bevel=.05).move(0, -2.36, .5), INK), P(block((2.34, .5, .09), bevel=.04).move(0, 2.2, 1.42), '#a4c80e', '#e4ff4a', 'gem')]
+    car += [P(block((.26, 1.62, .03), bevel=.01).rot(0, 0, 0).move(s * .27, -1.3, 1.115), INK) for s in (-1, 1)] + [P(block((.26, 1.2, .03), bevel=.01).move(s * .27, .45, 1.655), INK) for s in (-1, 1)]
+    for s in (-1, 1):
+        for y in (-1.45, 1.45):
+            car += [P(lathe([(0, -.2), (.36, -.2), (.5, -.14), (.52, 0), (.5, .14), (.36, .2), (0, .2)], 40, 3).rot(0, 90).move(s * 1.08, y, .5), '#14141c'), P(ball((.05, .3, .3), 28, 16).move(s * 1.28, y, .5), '#ffffff', mat='metal'),
+                    lime(tube([(s * 1.13, y - .68, .52), (s * 1.16, y - .42, .96), (s * 1.16, y, 1.12), (s * 1.16, y + .42, .96), (s * 1.13, y + .68, .52)], [(.1, .2)] * 5, 12, 6))]
+        car += [G(ball((.3, .12, .13), 28, 14).move(s * .74, -2.33, .74), '#fbfff0'), P(tube([(s * .85, 2.05, .9), (s * .85, 2.2, 1.4)], .06, 10, 2), INK)]
+    put(*group(car, (0, 0, -28), (.1, -.6, .05), 1.0))
+    for x, y in ((-1.64, -2.6), (-.33, -3.3)):
+        put(glowdisc(.75, '#f8ffd8', (x, y - .3, .82), .6))
+    lamp((-1.8, -4.6, 2.6), '#fff4e0', 160, 1)
+    for k in range(5):  # streaks of light behind
+        y0, x0 = 1.5, .7 + .36 * k
+        g = tube([(x0, y0, .5 + .13 * k), (x0 + 1.4, y0 + 4, .5 + .13 * k), (x0 + 1.8, y0 + 10, .5 + .1 * k)], [.07, .06, 0], 8, 6); put(G(g, ('#ff4a7a', '#ffb03a')[k % 2]))
+    put(G(ball(2.6, 56, 28).move(3, 40, 9.6), '#ffd0a0'), glowdisc(7, '#ff9ac0', (3, 38, 9.6), .5))
+    look((0, -9.6, 3.0), (0, 2, 2.4), 44)
+
+
+def field_band():
+    sky('#e6207e', '#5a1a7c', '#12081e', .6); sun((.4, .8, -.7), '#ffd0f0', 2.0)
+    ground('#2a1030')
+    put(P(block((11, 7, .9), bevel=.12).move(0, 4.5, .45), '#3a1440', '#8c2a78', 'bone'))
+    for i in range(12):
+        put(G(ball((.17, .1, .17), 20, 12).move(-4.95 + i * .9, .98, .45), ('#ffd23a', '#fff4e0')[i % 2]))
+    for s in (-1, 1):  # speaker towers
+        for k in range(3):
+            put(P(block((2.0, 1.4, 2.0), bevel=.14).move(s * 4.0, 5.2, 1.9 + 2.05 * k), '#2a1a34', '#54305e', 'bone'), P(ring(.72, .1, 48, 12).rot(90).move(s * 4.0, 4.48, 1.8 + 2.05 * k), '#e6207e', mat='metal'),
+                P(lathe([(0, .3), (.2, .22), (.66, 0), (.7, 0)], 40, 3).rot(-90).move(s * 4.0, 4.6, 1.8 + 2.05 * k), '#1a1020', '#7a4a80'), P(ball((.24, .16, .24), 24, 14).move(s * 4.0, 4.42, 1.8 + 2.05 * k), '#ff7ab8', mat='metal'))
+        for k, c in enumerate(('#ff5aa8', '#7ad0ff', '#ffd23a')):  # beams from the rig
+            x = s * (.9 + 1.5 * k)
+            g = lathe([(.12, 0), (1.25, -7.4)], 32); g.f = [f for f in g.f if len(f) == 4]; g.mat = 'fx'; g.grad(c, c, 'z', a0=.0, a1=.42); put(g.rot(0, s * (-10 + 12 * k), 0).move(x, 5.6, 8.7))
+            put(P(ball((.3, .3, .36), 24, 14).move(x, 5.6, 8.8), '#3a2a44', '#8a6a98', 'metal'), G(ball(.2, 20, 12).move(x, 5.4, 8.55), c))
+    for z in (8.95, 9.55):
+        put(P(tube([(-6.5, 5.7, z), (6.5, 5.7, z)], .08, 10, 2), '#b8a8c8', mat='metal'))
+    for i in range(20):
+        put(P(tube([(-6.2 + i * .62, 5.7, 8.95 + .6 * (i % 2)), (-5.58 + i * .62, 5.7, 9.55 - .6 * (i % 2))], .05, 8, 2), '#b8a8c8', mat='metal'))
+    # drums
+    put(P(lathe([(0, -.55), (.95, -.55), (1.0, -.45), (1.0, .45), (.95, .55), (0, .55)], 56, 1, 40).rot(90).move(0, 5.2, 1.95), '#c01468', '#ff6ab0', 'gem'), P(lathe([(0, 0), (.86, 0), (.86, .04), (0, .04)], 48, 1, 40).rot(90).move(0, 4.62, 1.95), '#fff6fa'), P(ring(.98, .08, 56, 10).rot(90).move(0, 4.64, 1.95), '#f4ecff', mat='metal'), P(star(.5, 5, .45, .05).move(0, 4.55, 1.95), '#e6207e'))
+    for s in (-1, 1):
+        put(P(lathe([(0, -.35), (.52, -.35), (.55, .3), (0, .3)], 40, 1, 40).rot(24, 0, 0).move(s * .75, 5.1, 3.2), '#c01468', '#ff6ab0', 'gem'), P(ring(.55, .05, 40, 8).rot(24, 0, 0).move(s * .75, 4.98, 3.48), '#f4ecff', mat='metal'))
+        put(P(lathe([(0, .12), (.2, .1), (.95, 0), (.95, -.02), (0, .06)], 48, 2).rot(18, s * 12, 0).move(s * 1.95, 5.2, 3.9), '#c88a1c', '#ffe89a', 'metal'), P(tube([(s * 1.95, 5.2, .9), (s * 1.95, 5.2, 3.9)], .045, 8, 2), '#d8c8e8', mat='metal'))
+    # an original star-tailed guitar in front
+    o = [(-.62, 0), (-1.05, -.8), (-.35, -1.35), (0, -.95), (.35, -1.35), (1.05, -.8), (.62, 0), (.85, .62), (.24, .5), (-.24, .5), (-.85, .62)]
+    gt = [P(plate(o, .3, .12, rings=5), '#c01468', '#ff5aa8', 'gem'), P(block((.24, .16, 2.5), bevel=.03).move(0, -.14, 1.6), '#3a1c18', '#6a3a28'), P(plate([(-.18, 0), (-.34, .6), (0, .85), (.34, .6), (.18, 0)], .14, .04).move(0, -.12, 2.85), '#e6207e', mat='gem'), P(block((.62, .1, .15), bevel=.04).move(0, -.24, -.1), '#f4ecff', mat='metal'), P(block((.62, .1, .15), bevel=.04).move(0, -.24, -.5), '#f4ecff', mat='metal')]
+    gt += [P(block((.24, .03, .035), bevel=0).move(0, -.235, .55 + i * .27), '#ffe89a', mat='metal') for i in range(9)] + [P(tube([(x, -.27, -.75), (x, -.25, 2.9)], .009, 6, 2), '#ffffff', mat='metal') for x in (-.08, -.03, .03, .08)] + [P(ball(.07, 12, 8).move(s * .36, -.12, 3.1 + .2 * k), '#f4ecff', mat='metal') for s in (-1, 1) for k in range(2)]
+    put(*group(gt, (-10, 24, 0), (-.3, -.7, 2.2), 1.18)); lamp((0, -3, 4), '#ff9ad0', 130)
+    look((0, -11.0, 3.4), (0, 2, 3.7), 46)
+
+
+def field_western():
+    sky('#ffe8b8', '#f4b078', '#6a88c8', .9); sun((.55, .8, -.7), '#fff0d0', 3.6)
+    ground('#ecd6a4'); hills(['#d8a878', '#e8c098'], 24, 3.4, 14)
+    def house(x, y, w, h, c0, c1, turn=0, door=True, sign=False):
+        gs = [P(block((w, 2.6, h), bevel=.04).move(0, 1.3, h / 2), c0, c1, 'cloth'), P(block((w + .3, .24, h * .5), bevel=.05).move(0, -.02, h * 1.02), c0, c1), P(block((w + .6, .34, .22), bevel=.05).move(0, -.05, h * 1.27 + .05), '#fff4dc', mat='bone')]
+        gs += [P(block((w - .1, .05, .05), bevel=0).move(0, -.03, .3 + i * .36), c0, mat='cloth') for i in range(int(h * .8 / .36))]
+        gs += [P(block((w + .5, 1.5, .14), bevel=.04).rot(-9, 0, 0).move(0, -.75, h * .62), '#a87850', '#d8a878')]
+        gs += [P(tube([(s * (w / 2 + .1), -1.35, 0), (s * (w / 2 + .1), -1.35, h * .6)], .085, 12, 2), '#8a5a38', '#c89060') for s in (-1, 1)]
+        if door:
+            gs += [P(block((1.0, .1, 1.7), bevel=.02).move(0, -.02, .85), '#4a2c20')] + [P(plate([(-.24, -.42), (.24, -.42), (.24, .34), (0, .46), (-.24, .34)], .06, .02).move(s * .25, -.14, 1.0), '#c8743c', '#ffb070') for s in (-1, 1)]
+        gs += [G(block((.62, .06, .8), bevel=.03).move(s * w * .32, -.03, h * .84 if h > 3.6 else 1.2), '#ffe6a0') for s in (-1, 1)] + [P(block((.76, .04, .94), bevel=.03).move(s * w * .32, -.0, h * .84 if h > 3.6 else 1.2), '#fff4dc') for s in (-1, 1)]
+        if sign:
+            gs += [P(star(.42, 5, .45, .1).move(0, -.22, h * 1.04), '#d8e0ec', mat='metal')]
+        put(*group(gs, (0, 0, turn), (x, y, 0)))
+    house(-4.1, 6.4, 3.4, 4.0, '#b88860', '#ecc898', 24, sign=True); house(4.3, 6.8, 3.6, 3.5, '#88a8a8', '#c8dcd4', -26); house(-6.3, 12.5, 3.4, 3.6, '#c89a90', '#f0ccc0', 30); house(6.8, 13.2, 3.4, 4.3, '#c8a060', '#f4dca0', -30)
+    # the water tower at the end of the street
+    put(P(lathe([(0, 0), (1.5, 0), (1.55, .1), (1.55, 2.1), (1.5, 2.2), (0, 2.2)], 48, 1, 40).move(.2, 19, 4.4), '#a87048', '#e8b888'), P(lathe([(1.8, 0), (0, 1.3)], 48).move(.2, 19, 6.6), '#7a8ea8', '#c0d0e0'))
+    for z in (4.8, 5.5, 6.2):
+        put(P(ring(1.57, .05, 48, 8).move(.2, 19, z), '#6a7a90', mat='metal'))
+    for a in range(4):
+        t = a * TAU / 4 + .78
+        put(P(tube([(.2 + 1.7 * math.cos(t), 19 + 1.7 * math.sin(t), 0), (.2 + 1.1 * math.cos(t), 19 + 1.1 * math.sin(t), 4.4)], .12, 12, 2), '#8a5a38', '#c89060'))
+    put(G(ball(2.3, 56, 28).move(-1.8, 40, 8.8), '#fff4c8'), glowdisc(7, '#ffe8a8', (-1.8, 38, 8.8), .5))
+    def cactus(x, y, k):
+        sec = [((1 if i % 2 else .86) * math.cos(i * TAU / 24), (1 if i % 2 else .86) * math.sin(i * TAU / 24)) for i in range(24)]
+        for p, r in (([(0, 0, -.1), (0, 0, 1.4), (0, 0, 2.7)], .36), ([(0, 0, 1.0), (.55, 0, 1.05), (.82, 0, 1.4), (.82, 0, 2.1)], .23), ([(0, 0, 1.35), (-.5, 0, 1.4), (-.74, 0, 1.7), (-.74, 0, 2.3)], .21)):
+            put(P(tube([tuple(np.array(q) * k + (x, y, 0)) for q in p], r * k, res=6, section=sec), '#4a8a5a', '#a8d08a', 'skin'))
+        put(P(ball(.13 * k, 14, 8).move(x, y - .1, 3.08 * k), '#ff6a8a', mat='skin'))
+    cactus(3.4, .2, 1.05); cactus(-5.0, 2.6, .9)
+    wheel = [P(ring(.95, .1, 56, 12).rot(90), '#a87048', '#d8a070'), P(ball((.2, .24, .2), 20, 12), '#7a8ea8', mat='metal')] + [P(tube([(0, 0, 0), (.9 * math.cos(i * TAU / 10), 0, .9 * math.sin(i * TAU / 10))], .05, 10, 2), '#c89060') for i in range(10)]
+    put(*group(wheel, (-12, 0, 14), (-2.5, -1.7, .9)))
+    for k in range(9):  # tumbleweed: a loose ball of loops
+        put(P(ring(.52, .035, 40, 8).rot(k * 41, k * 67, k * 23).move(.75, -2.4, .55), '#a87c40', '#e0b870'))
+    hat = [P(lathe([(0, .0), (1.15, .03), (1.25, .12), (1.16, .14), (.55, .1), (.5, .5), (.36, .74), (0, .66)], 56, 4), '#d8b880', '#fff0cc', 'cloth'), P(ring(.54, .07, 48, 10).scale(1, 1, 1.4).move(0, 0, .2), '#2aa0a0'), P(ball((.12, .05, .12), 16, 10).move(0, -.6, .22), '#e8eef8', mat='metal')]
+    put(*group([g.scale(1, .82, 1) for g in hat], (0, 10, 0), (2.15, -2.6, .62), .82), P(block((1.05, .9, .6), bevel=.06).move(2.15, -2.6, .3), '#a87048', '#d8a070'))
+    look((0, -10.0, 3.4), (0, 3, 3.1), 44)
+
+
 # ================================================================ spells and traps
 
 def equip():
@@ -690,7 +923,8 @@ def pit():
     look((0, -9.6, 7.6), (0, .7, .75), 40)
 
 
-PICTURES = [field_dragon, field_magician, field_fish, field_tech, field_sports, field_myth, field_undead, field_garden, field_dino, field_shadow, equip, smite, mend, burn, draw, revive, hush, gale, mirror, pit]
+PICTURES = [field_dragon, field_magician, field_fish, field_tech, field_sports, field_myth, field_undead, field_garden, field_dino, field_shadow,
+            field_candy, field_clockwork, field_arcade, field_racer, field_band, field_western, equip, smite, mend, burn, draw, revive, hush, gale, mirror, pit]
 
 if __name__ == '__main__':
     from PIL import Image
