@@ -10,7 +10,7 @@ import forge
 from forge import *
 
 m = Monster('voltlynx', 'Voltlynx, Grid Runner', deck='Tech', attribute='LIGHT', type='Machine', level=4,
-            atk=1700, defense=1300, accent='#e6ff2e', range='melee',
+            atk=1700, defense=1300, accent='#efff2e', range='melee',
             lore='It was built to carry a single spark from one end of the dark city to the other. '
                  'The city has long been lit, and still no one has found the word that tells it to stop.')
 
@@ -20,8 +20,8 @@ unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 WHITE, SHADE = '#fbfcff', '#aebbe0'
 GRAPH, GRAPH2 = '#59658c', '#2a304a'
 FRAME, FRAME2 = '#1b2036', '#39425f'
-NEON, HOT = '#e4ff1e', '#fbffc2'
-GLOW = 'glow:#dcff20'
+NEON, HOT = '#f3ff1c', '#feffc8'
+GLOW = 'glow:#efff1c'
 
 
 _plain_bake = forge._bake_material
@@ -329,8 +329,8 @@ one('head', graph(shell(head, [(-40, .530), (40, .530), (24, .578), (-24, .578)]
 one('jaw', graph(shell(head, [(180 - 34, .12), (180 - 40, .42), (180 - 48, .53), (180 + 48, .53), (180 + 40, .42), (180 + 34, .12)], .02, .03)))
 # cheek ruff: two broad blades that sweep down and back, the smaller behind
 pair('head',
-     white(blade((.225, -1.00, 1.70), (.385, -.84, 1.49), .125, .026, (.8, -.35, .6), (.045, -.02, .02), (0, -1, 0)).frame(28, 22)),
-     graph(blade((.225, -.88, 1.73), (.375, -.70, 1.56), .110, .024, (.7, -.25, .8), (.04, .0, .02), (0, -1, 0)).frame(26, 20)))
+     white(blade((.225, -1.00, 1.70), (.350, -.80, 1.50), .130, .026, (.8, -.35, .6), (.045, -.02, .02), (0, -1, 0)).frame(28, 22)),
+     graph(blade((.225, -.88, 1.73), (.325, -.66, 1.61), .115, .024, (.7, -.25, .8), (.04, .0, .02), (0, -1, 0)).frame(26, 20)))
 
 # ears: tall blades, dark inside, the top third is light
 ear = blade((.155, -.925, 1.84), (.29, -.83, 2.42), .115, .036, (.25, -1, .15), (.022, -.018, 0))
@@ -364,6 +364,7 @@ pair('leg1.L', th.frame(34, 28),
      white(shell(th, [(-10, .015), (60, .06), (98, .28), (84, .52), (10, .68), (-40, .55), (-46, .24)], .036, .08, inner=6)),
      graph(shell(th, [(-22, .02), (-58, .22), (-52, .56), (-6, .70), (-50, .75), (-104, .50), (-104, .24), (-64, .03)], .026, .02, centre=(-78, .38))),
      graph(shell(th, [(-66, .795), (6, .735), (84, .585), (90, .84), (0, .90), (-80, .88)], .024, .03)))
+pair('leg1.L', graph(strip(th, [(-26, .16), (-31, .32), (-24, .48), (4, .59), (34, .555)], .024, .052, base=.028)))
 sh = Skin([0, .3, .7, 1], [(.30, .38 + B, .71), (.30, .49 + B, .605), (.295, .67 + B, .48), (.29, .80 + B, .40)],
           [(.070, .08), (.082, .098), (.060, .066), (.050, .052)], up=(0, -.6, -.8), side=(1, 0, 0), pw=2.15)
 pair('leg2.L', sh.frame(26, 28),
@@ -410,7 +411,7 @@ for q in (1, -1):
     one('plug', lit(extrude([(q * x, z) for x, z in prong], .040, .012).aim(ho + hv * .24, hv, (0, 0, 1))))
 
 # ================================================================ effects
-YEL, PALE = '#dfff1a', '#fbffd0'
+YEL, PALE = '#efff16', '#feffd6'
 rnd = np.random.RandomState(4)
 
 
@@ -497,10 +498,8 @@ def hexring(R, w, al=.9, sides=6):
 
 for n, y in (('fx_pad', .1), ('fx_land', -1.75)):
     m.bone(n, (0, y, .03), (0, y, .13), 'root')
-    m.add(hexring(1.25, .22), n)
-    m.add(hexring(.85, .12, .6).move(0, 0, .004), n)
-for i in range(3):  # grid runs outward from the pad: three small hexagons each side
-    pass
+    m.add(hexring(1.25, .22).move(0, y, .03), n)
+    m.add(hexring(.85, .12, .6).move(0, y, .034), n)
 
 
 def crescent(R, w, a0, a1, col, al, n=30, cone=.10):
@@ -645,20 +644,35 @@ for q in 'LR':
 FEET = ['fore.L', 'fore.R', 'hind.L', 'hind.R']
 
 # ================================================================ clips
+def clip(name, length, keys, inside, fx=(), **kw):
+    """m.clip, with every free effect parked inside the body while it is off, so that not even a speck of it shows."""
+    keys = {f: dict(q) for f, q in keys.items()}
+    for n, (h, _, parent) in m.bones.items():
+        if not n.startswith('fx') or parent != 'root':
+            continue
+        fr = {0, length}
+        for e in fx:
+            if e['bone'] == n:
+                fr |= {max(e['start'] - 1, 0), min(e['end'] + 1, length)}
+        for f in fr:
+            keys.setdefault(f, {})[n] = dict(loc=tuple(V(*inside(f)) - h))
+    m.clip(name, length, keys, fx=fx, **kw)
+
+
 sway = [dict(bones=tail, axis='z', amp=7, cycles=1, lag=.13)]
-m.clip('idle', 80, {
+clip('idle', 80, {
     20: {'head': (2, 0, 7), 'neck1': (2, 0, 3)},
     40: {'hips': dict(loc=(0, .012, -.030)), 'chest': (2.5, 0, 0), 'neck1': (-3, 0, 0), 'head': (1, 0, 0), **both('ear', 0, 0, 0)},
     46: {**both('ear', -10, 0, 0)}, 50: {**both('ear', 4, 0, 0)}, 54: {**both('ear', 0, 0, 0)},
     60: {'head': (0, 0, -6), 'neck1': (0, 0, -3)},
-}, wave=sway, loop=True)
+}, lambda f: (0, 0, 1.12), wave=sway, loop=True)
 
 crouch = {'sp1': (-5, 0, 0), 'sp2': (-3, 0, 0), 'chest': (9, 0, 0), 'neck1': (12, 0, 0), 'neck2': (6, 0, 0), 'head': (-24, 0, 0), **both('ear', -34, 0, 10)}
 curl = lambda *a: {b: (x, 0, 0) for b, x in zip(tail + ['plug'], a)}
 fly = dict(zip(FEET, [None] * 4))
 keys = {
-    12: {'hips': dict(loc=(0, .22, -.27), rot=(2, 0, 0)), **crouch, **curl(18, 12, 12, 10, 4, 0, 0)},
-    22: {'hips': dict(loc=(0, .30, -.35), rot=(7, 0, 0)), **crouch, **curl(24, 14, 14, 12, 6, 0, 0)},
+    12: {'hips': dict(loc=(0, .22, -.27), rot=(2, 0, 0)), **crouch, **curl(16, 10, 12, 12, 10, 8, 4)},
+    22: {'hips': dict(loc=(0, .30, -.35), rot=(7, 0, 0)), **crouch, **curl(20, 12, 14, 16, 16, 14, 8)},
     # take-off: everything stretches
     27: {'hips': dict(loc=(0, -.70, .28), rot=(-20, 0, 0)), 'sp1': (4, 0, 0), 'sp2': (4, 0, 0), 'chest': (-2, 0, 0), 'neck1': (6, 0, 0),
          'neck2': (4, 0, 0), 'head': (8, 0, 0), **both('ear', -44, 0, 12), **curl(-14, -8, -8, -6, 0, 0, 0),
@@ -711,7 +725,7 @@ for k, n in enumerate(FEET):
     off = -1.72
     step[n] = {(25 if hind else 23): 1, (28 if hind else 25): 0, 38: 0, 41: 1,
                24: (0, 0, 0), 40: (0, off, 0), 49 + (0 if hind else 1): (0, off, 0), 56: (0, off * .48, .34), (62 if hind else 63): (0, 0, 0)}
-m.clip('attack', 72, keys, fx=fx, wave=[dict(bones=tail, axis='z', amp=9, cycles=2, lag=.12)], hit=33, ik=step)
+clip('attack', 72, keys, lambda f: (0, .2 if f < 27 or f > 58 else -1.5, .95), fx=fx, wave=[dict(bones=tail, axis='z', amp=9, cycles=2, lag=.12)], hit=33, ik=step)
 
 brace = {'hips': dict(loc=(0, .16, -.15), rot=(3, 0, 0)), 'sp1': (-3, 0, 0), 'sp2': (-2, 0, 0), 'chest': (4, 0, 0), 'neck1': (14, 0, 0), 'neck2': (8, 0, 0),
          'head': (-16, 0, 0), **both('ear', -30, 0, 10), **curl(20, 14, 14, 14, 8, 4, 0)}
@@ -730,9 +744,9 @@ for n, P, em, d, r, side in tiles:
 for n in ('fx_em1', 'fx_em2'):
     fx += [dict(bone=n, start=2, peak=5, hold=11, end=16)]
 fx.append(dict(bone='fx_wave', start=26, peak=31, hold=31, end=36, scale=1.15))
-m.clip('defend', 64, keys, fx=fx, wave=[dict(bones=tail, axis='z', amp=6, cycles=1, lag=.12)], guard=(15, 47),
+clip('defend', 64, keys, lambda f: (0, .15, 1.05), fx=fx, wave=[dict(bones=tail, axis='z', amp=6, cycles=1, lag=.12)], guard=(15, 47),
        ik={'fore.L': {5: (.03, -.05, .08), 9: (.07, -.10, 0), 52: (.07, -.10, 0), 57: (.03, -.05, .06), 61: (0, 0, 0)},
            'fore.R': {5: (0, 0, 0), 8: (-.04, -.02, .08), 12: (-.07, -.05, 0), 54: (-.07, -.05, 0), 58: (-.03, 0, .06), 62: (0, 0, 0)}})
 
 if __name__ == '__main__':
-    m.finish(ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=.96, shift=(0, .0)))
+    m.finish(ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=1.12, shift=(.01, -.05)))
