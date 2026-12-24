@@ -150,6 +150,8 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 .act::before{content:"";position:absolute;inset:26%;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .act.main{color:#fff;background:linear-gradient(#ffffff40,#fff0 60%),var(--accent);box-shadow:0 0 0 3px #ffffffc7,0 6px 22px color-mix(in srgb,var(--accent) 60%,#0000)}.act.small{width:46px;height:46px}.act:has(span){width:68px;height:68px}.act:has(span)::before{inset:17% 32% 47%}.act span{position:absolute;left:0;right:0;bottom:20%;font-size:14px;font-weight:700;line-height:1;text-align:center;white-space:nowrap}
 .asked #end{visibility:hidden}@media(orientation:portrait){.asked :is(.round,.gear){visibility:hidden}}
+/* the fused monster's card: a golden frame of light, it comes in from above */
+#hand .fused{animation:gift .6s cubic-bezier(.2,1.3,.4,1)}.fused .card,.card.fused{box-shadow:0 0 0 2px #ffe39a,0 0 0 4px #e7ae2c,0 0 22px 4px #ffcf5acc!important}@keyframes gift{from{translate:0 -60px;scale:1.5;opacity:0}}
 .asks #top::before{animation:asks 1.2s ease-in-out infinite}@keyframes asks{50%{box-shadow:0 0 0 5px #ffffffa6}}
 .act:hover{scale:1.06}.act:active{scale:.94}
 #acts .flames{gap:6px}#acts .flames i{width:42px;height:42px;box-shadow:0 0 0 2.5px #f08a24,0 6px 18px rgb(20 26 52/.35)}#acts .flames i:not(.lit){background-color:#ffffffbf}#acts .short i:not(.lit){box-shadow:0 0 0 2.5px var(--red),0 6px 18px rgb(20 26 52/.35);animation:shake .5s}
