@@ -80,7 +80,7 @@ m.bone('waist', (0, .03, 1.30), (0, .04, 1.58), 'hips')
 m.bone('chest', (0, .04, 1.58), (0, .05, 2.02), 'waist')
 m.bone('neck', (0, -.08, 2.06), (0, -.22, 2.20), 'chest')
 m.bone('head', (0, -.22, 2.20), (0, -.22, 2.70), 'neck')
-m.bone('jaw', (0, -.30, 2.22), (0, -.62, 2.13), 'head')
+m.bone('jaw', (0, -.24, 2.24), (0, -.62, 2.13), 'head')
 m.bone('clav.L', (.16, .04, 2.0), tuple(SH), 'chest')
 m.bone('arm1.L', tuple(SH), tuple(ap(UA)), 'clav.L')
 m.bone('arm2.L', tuple(ap(UA)), tuple(ap(UA + FA)), 'arm1.L')
@@ -843,6 +843,9 @@ def jaw():
     A(mv(lip.paint(LIP).tint(SKIN2, lambda v, n: smoothstep(n[:, 2], .1, .9) * .85).surface('smooth')))
     gum = tube([(-.145, -.235, -.158), (-.08, -.312, -.158), (0, -.332, -.156), (.08, -.312, -.158), (.145, -.235, -.158)], .019, sides=8, res=3).paint('#d4607f').surface('smooth')
     A(mv(gum))
+    bag = ball((.150, .130, .085), 16, 10).move(0, -.105, -.215).paint('#4a1230').surface('smooth')      # closes the throat behind the teeth
+    bag.w = ('custom', ['head', 'jaw'], np.full((len(bag.v), 2), .5))
+    m.add(mv(bag))
     tg = tube([(0, -.12, -.175), (0, -.22, -.158), (.0, -.285, -.160)], [(.055, .02), (.052, .018), (.030, .010)], sides=12, res=4).paint('#ea7a98')
     A(mv(tg.surface('smooth')))
     # The great tusks, each with a gold ring.
@@ -986,14 +989,11 @@ def outfit():
     B_(patch(rounded([(.36, -.17), (.52, -.19), (.565, .01), (.52, .22), (.36, .20), (.34, .01)], 4), S, .0, .05, .03, .010, WHITE, LACQ, puff=.012).surface('smooth'))
     B_(patch(rounded([(.40, -.12), (.505, -.13), (.535, .01), (.505, .155), (.40, .145), (.39, .01)], 4), S, .0135, .05, 0, col=ORANGE, mat=LACQ).surface('smooth'))
 
-    # Elbow guards: a white cup with an orange boss.
-    def E_(g):
-        g = arm(g)
-        g.w = ('custom', ['arm1.L', 'arm2.L'], np.full((len(g.v), 2), .5))
-        m.add(g, mirror=True)
-    E_(ball((.128, .080, .128), 18, 10).move(.495, .150, 0).paint(WHITE).use(LACQ).surface('smooth'))
-    E_(ring(.100, .017, 20, 7).rot(90, 0, 0).move(.495, .200, 0).paint(NAVY2).use(LACQ).surface('smooth'))
-    E_(ball((.066, .040, .066), 14, 8).move(.495, .212, 0).paint(ORANGE).use(LACQ).surface('smooth'))
+    # Elbow guards: a white cup with an orange boss, on the outer corner of the bent arm.
+    E_ = lambda g: m.add(arm(g.aim((.50, 0, 0), (.62, .78, 0), (0, 0, 1)).use(LACQ).surface('smooth')), 'arm1.L', mirror=True)
+    E_(ball((.150, .150, .085), 18, 10).move(0, 0, .125).paint(WHITE))
+    E_(ring(.112, .018, 20, 7).move(0, 0, .182).paint(NAVY2))
+    E_(ball((.072, .072, .042), 14, 8).move(0, 0, .196).paint(ORANGE))
 
     # Shoulder caps: three overlapping lacquered shells. From above these are the monster.
     def SC(uv, h):
@@ -1238,7 +1238,7 @@ def solve(c):
     H = quat(c['head'])
     B.aim('neck', B.R['chest'].slerp(H, .5))
     B.aim('head', H)
-    B.set('jaw', quat((-c['jaw'][0], 0, 0)))
+    B.set('jaw', quat((4 + .5 * (c['jaw'][0] - 4), 0, 0)))          # a positive turn drops the chin
     # Legs.
     for q, sg in (('.L', 1), ('.R', -1)):
         x, y, z, yaw, pitch, roll = c['fl' if sg > 0 else 'fr']
@@ -1369,7 +1369,7 @@ def simulate(bodies, L, loop, turns):
                     v = (v + (tgt - x) * k) * c
                     x = x + v
                 x = h + unit(x - h) * ln
-                if np.dot(unit(x - h), d) < .45:          # never swings further than about 60 degrees
+                if np.dot(unit(x - h), d) < (.84 if b.startswith('beard') else .45):          # never swings too far
                     x = h + unit(unit(x - h) + d * .8) * ln
                 st[b] = [x, v, tgt]
                 e = 1.0 if loop else float(smoothstep(f, L, L - 12))
@@ -1595,7 +1595,7 @@ def net():
     k = len(us)
     P = np.array([net_pt(u, v, .01) for v in vs for u in us])
     f = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(vs) - 1) for j in range(k - 1)]
-    out.append(fxg(P, f, mix(C2, C0, P[:, 2] / GH), .20))
+    out.append(fxg(P, f, mix(C2, C0, P[:, 2] / GH), .10))
     return out
 
 
@@ -1656,7 +1656,7 @@ class Track:
         fr = sorted(k[0] for k in keys)
         for f, s_ in ((fr[0], -1), (fr[-1], 1)):
             if f + s_ not in d:
-                d[f + s_] = dict(d[f], scale=HIDDEN)
+                d[f + s_] = dict(scale=HIDDEN) if name in SOLID else dict(d[f], scale=HIDDEN)      # solid ones go straight home
             if f + 2 * s_ not in d:
                 d[f + 2 * s_] = dict(scale=HIDDEN)
 
@@ -1851,7 +1851,7 @@ def defend_fx(bodies):
         for j in range(0, 16, 3):
             t = j / 15
             T(f'fx_bs{i + 1}', (28 + j, H + d * 1.15 * (1 - (1 - t) ** 2) + V(0, 0, -1.0) * t * t, .85 * (1 - smoothstep(t, .5, 1) * .97) + .002, (220 * t + 50 * i, 60 * i, 200 * t)))
-    T('fx_cpk', (28, None, .4), (30, None, .75), (38, None, .75), (42, None, 1.35, (0, 40, 0)), (45, None, 1.2, (0, 90, 0)), (50, None, 1.25, (0, 150, 0)), (55, None, .3, (0, 200, 0)))
+    T('fx_cpk', (28, None, .4, (78, 0, 0)), (30, None, .75, (78, 0, 0)), (38, None, .75, (78, 20, 0)), (42, None, 1.25, (78, 80, 0)), (45, None, 1.12, (78, 110, 0)), (50, None, 1.15, (78, 150, 0)), (55, None, .3, (78, 200, 0)))
     for k in T.t['fx_cpk'].values():
         k['loc'] = (0, -.215, 0) if k['scale'] != HIDDEN else (0, 0, 0)
     T('fx_shine', (41, None, .1), (44, None, 1.25, (0, 20, 0)), (47, None, .95, (0, 35, 0)), (52, None, .02, (0, 60, 0)))
@@ -1863,4 +1863,4 @@ def defend_fx(bodies):
 make('defend', DL, DEFEND, fx=defend_fx, fine=range(8, 52), hit=CATCH, guard=(13, 47), turns=1)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=31, yaw=-28, pitch=3, zoom=1.12), ao=.36, ao_dist=.28, ao_tint='#8fa4de')
+    m.finish(card=dict(clip='attack', frame=31, yaw=-26, pitch=3, zoom=1.3, shift=(-.14, 0)), ao=.36, ao_dist=.28, ao_tint='#8fa4de')

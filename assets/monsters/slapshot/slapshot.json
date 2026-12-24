@@ -1,0 +1,53 @@
+{
+  "slug": "slapshot",
+  "name": "Slapshot Yeti, Goalkeeper of the Glacier",
+  "deck": "Sports",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 5,
+  "atk": 1900,
+  "defense": 2700,
+  "accent": "#4fd8ff",
+  "range": "ranged",
+  "lore": "The rink is a frozen lake no summer has ever reached, and the crease is his. He has kept a clean sheet for nine hundred winters, and he returns every shot harder than it came.",
+  "model": "slapshot.glb",
+  "art": "slapshot_art.png",
+  "tris": 119601,
+  "bones": 93,
+  "size": [
+    2.47,
+    1.72,
+    2.82
+  ],
+  "min": [
+    -1.0,
+    -1.03,
+    -0.02
+  ],
+  "max": [
+    1.48,
+    0.7,
+    2.81
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.933,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.933,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    }
+  },
+  "_warn": []
+}
