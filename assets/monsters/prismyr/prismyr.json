@@ -12,22 +12,22 @@
   "lore": "It hatched where the first dawn struck the glass mountains, and it has never forgiven the dark. Those who counted the seven colours of its breath did not live to dispute the number.",
   "model": "prismyr.glb",
   "art": "prismyr_art.png",
-  "tris": 105388,
+  "tris": 115832,
   "bones": 73,
   "size": [
     2.53,
-    2.76,
-    1.67
+    2.25,
+    1.6
   ],
   "min": [
     -1.27,
-    -0.96,
-    0.0
+    -0.87,
+    -0.0
   ],
   "max": [
     1.27,
-    1.8,
-    1.67
+    1.37,
+    1.59
   ],
   "clips": {
     "idle": {
