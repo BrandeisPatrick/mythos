@@ -8,7 +8,26 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from forge import *
 from forge import _norm
 
-m = Monster('zephrax', 'Zephrax, Tempest Roc', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1300,
+
+class Roc(Monster):
+    def _weights(s, g):
+        """Like the kit's, but a bone's pull fades to nothing instead of stopping short: no crease on a bent neck or shoulder."""
+        kind, names, power = g.w
+        if kind == 'rigid':
+            return super()._weights(g)
+        d = []
+        for n in names:
+            a, b, _ = s.bones[n]
+            ab = b - a
+            t = np.clip(((g.v - a) @ ab) / (ab @ ab + 1e-12), 0, 1)
+            d.append(np.linalg.norm(g.v - (a + t[:, None] * ab), axis=1))
+        d = np.array(d) + 1e-4
+        w = (d.min(0) / d) ** power
+        w = np.maximum(w - np.maximum(np.sort(w, axis=0)[-5] if len(names) > 4 else 0, .03), 0)
+        return {n: q for n, q in zip(names, w / w.sum(0))}
+
+
+m = Roc('zephrax', 'Zephrax, Tempest Roc', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1300,
             deck='Myth', range='melee', accent='#8dff5a',
             lore='It nests in the eye of a storm that has never stopped. Sailors count its wing beats, '
                  'for on the ninth the sky comes down.')
@@ -47,20 +66,20 @@ m.bone('crestS.L', hd(.06, .0, .2), hd(.2, .25, .3), 'head')
 S, E, W, T = A3(.40, .14, 1.97), A3(.90, .24, 2.07), A3(1.42, .14, 2.31), A3(1.76, .10, 2.28)
 m.chain('arm', [S, E, W, T], 'chest', '.L')
 m.bone('pad.L', (.38, .02, 2.02), (.64, -.06, 2.16), 'chest')
-NP = 9
+NP = 7
 PRIM = []                                    # (root, angle above horizontal, length)
 for i in range(NP):
     t = i / (NP - 1)
     PRIM.append((lerp(W, T, .02 + .95 * t) + A3(0, 0, -.01), -86 + 76 * t ** 1.05, .94 + .34 * math.sin(math.pi * (.12 + .68 * t))))
 for i, (p, a, l) in enumerate(PRIM):
     m.bone(f'prim{i + 1}.L', p, p + ray(a) * .4, 'arm3.L')
-NS = 8
+NS = 6
 SECO = []
 for i in range(NS):
     t = i / (NS - 1)
     SECO.append((lerp(E, W, -.02 + .98 * t) + A3(0, 0, -.02), -104 + 16 * t, .74 + .2 * t))
 for i in range(4):
-    p, a, l = SECO[2 * i]
+    p, a, l = SECO[(3 * i + 1) // 2]
     m.bone(f'sec{i + 1}.L', p, p + ray(a) * .35, 'arm2.L')
 m.bone('ter.L', lerp(S, E, .5), lerp(S, E, .5) + ray(-104) * .3, 'arm1.L')
 
@@ -113,11 +132,11 @@ def tally(tag):
 
 
 # ---------------------------------------------------------------- feathers: smooth leaves with a soft gradient and a clean shaft
-SHAPES = {                                   # half width along the feather
-    'blade': [(0, .26), (.15, .6), (.38, .94), (.58, 1), (.77, .84), (.91, .48), (1, 0)],
-    'tile': [(0, .5), (.25, .88), (.5, 1), (.72, .88), (.89, .5), (1, 0)],
-    'long': [(0, .42), (.3, .9), (.5, 1), (.78, .7), (.93, .32), (1, 0)],
-    'plume': [(0, .13), (.3, .27), (.55, .52), (.77, 1), (.91, .76), (.975, .38), (1, 0)],
+SHAPES = {                                   # half width along the feather; all end in a round tip
+    'blade': [(0, .3), (.15, .62), (.38, .92), (.6, 1), (.78, .9), (.9, .66), (.97, .36), (1, 0)],
+    'tile': [(0, .55), (.25, .88), (.5, 1), (.72, .94), (.88, .7), (.965, .38), (1, 0)],
+    'long': [(0, .45), (.3, .9), (.5, 1), (.75, .82), (.9, .52), (.97, .28), (1, 0)],
+    'plume': [(0, .16), (.3, .3), (.55, .55), (.77, 1), (.9, .82), (.97, .46), (1, 0)],
 }
 PROFILE = {k: spline(q, 8) for k, q in SHAPES.items()}
 
@@ -130,18 +149,19 @@ def feather(length, width, shape='tile', stops=((0, EMERALD), (1, TURQ)), ridge=
     pr = PROFILE[shape]
     st, sc = [t for t, _ in stops], np.array([rgb(c) for _, c in stops])
     half = lambda t: max(0., float(np.interp(t, pr[:, 0], pr[:, 1]))) * width / 2
-    us = (-1, 0, 1) if flat else (-1, -.55, 0, .55, 1)
-    us = [(u, False) for u in us] + [(u, True) for u in ((0,) if flat else (.55, 0, -.55))]
+    # The section is a soft lens: round edges, no knife edges.
+    us = [(-math.cos(math.radians(x)), x > 180) for x in (range(0, 360, 60) if flat else range(0, 360, 45))]
 
     def at(t, u, lift=0., back=False):
         x, h = u * half(t), ridge * (1 - .8 * t)
-        y = (thick / 2 + h * .6) * (1 - u * u) + lift if back else -(thick / 2 + h) * (1 - u * u) - lift
+        e = math.sqrt(max(0, 1 - u * u)) * min(1, half(t) / width * 4 + .12)
+        y = (thick / 2 + h * (.25 if flat else .6)) * e + lift if back else -(thick / 2 + h) * e - lift
         k = math.radians(twist * t)
         return A3(sweep * length * t * t + x * math.cos(k) - y * math.sin(k),
                   -(curve * t * t + curl * t ** 4) * length + x * math.sin(k) + y * math.cos(k), t * length)
     tint = lambda t: np.array([np.interp(t, st, sc[:, q]) for q in range(3)])
     n = rows or (6 if flat else 10)
-    ts = [1 - (1 - i / n) ** 1.35 for i in range(n)]
+    ts = [1 - (1 - i / n) ** 1.6 for i in range(n)]
     v, col, f, k = [], [], [], len(us)
     for t in ts:
         c = tint(t)
@@ -160,10 +180,10 @@ def feather(length, width, shape='tile', stops=((0, EMERALD), (1, TURQ)), ridge=
         for back in (False, True):
             q, tt = len(v), ts[:-1]
             for t in tt:
-                w, e = max(.006, width * .042 * (1 - .75 * t)), .005 + width * .03 * (1 - .6 * t)
+                w, e = max(.008, width * .05 * (1 - .7 * t)), .004 + width * .018 * (1 - .6 * t)
                 p, sg = at(t, 0, .001, back), 1 if back else -1
                 v += [p + A3(-w, 0, 0), p + A3(0, sg * e, 0), p + A3(w, 0, 0)]
-                col += [(*(s0 * .62), 1), (*s0, 1), (*(s0 * .62), 1)]
+                col += [(*(s0 * .9), 1), (*s0, 1), (*(s0 * .9), 1)]
             for i in range(len(tt) - 1):
                 a, b = q + 3 * i, q + 3 * i + 3
                 for j in (0, 1):
@@ -178,7 +198,7 @@ def feather(length, width, shape='tile', stops=((0, EMERALD), (1, TURQ)), ridge=
                 v.append(at(t, np.clip(x * re_ * r / max(half(t), 1e-3), -1, 1), .008 + .004 * j))
                 col.append((*rgb(c), 1))
             f += [(q, q + 1 + i, q + 1 + (i + 1) % n_) for i in range(n_)]
-    g = Geo(v, f, col, sharp=60).surface('feather', max(1.2, width / .16), .7)
+    g = Geo(v, f, col, sharp=180).surface('smooth')
     z = np.clip(g.v[:, 2] / length, 0, 1)    # the baked pattern: straight, with the shaft at x = 0
     g.p0 = np.stack([g.v[:, 0] - sweep * length * z * z, g.v[:, 1], g.v[:, 2]], 1)
     return g
@@ -257,7 +277,7 @@ def gplate(outline, thick=.03, bulge=.05, k=.78, rings=4, res=3, lo=GOLD0, hi=GO
 
 def gplume(l, w, lo=GOLD0, hi=GOLD2, **kw):
     """A feather of polished gold."""
-    kw = {'shape': 'tile', 'ridge': .032, 'thick': .022, 'shaft': '#fff3c0', 'rows': 8, **kw}
+    kw = {'shape': 'tile', 'ridge': .032, 'thick': .022, 'shaft': None, 'rows': 8, **kw}
     return feather(l, w, kw.pop('shape'), [(0, lo), (.55, GOLD1), (1, hi)], **kw).use('metal').surface('metal', 1, .5)
 
 
@@ -288,7 +308,7 @@ for q in (1, -1):
                        lerp(KNEE, HOCK, .6) * [q, 1, 1] + A3(0, .03, 0), HOCK * [q, 1, 1] + A3(0, .0, .05)],
                       [.2, .235, .205, .135, .08], sides=16))
     parts.append(tube([(q * .3, .12, 1.95), S * [q, 1, 1] + A3(q * .2, .03, .02), E * [q, 1, 1]], [.17, .13, .09]))
-body = fuse(parts, voxel=.026, smooth=14, tris=6600)
+body = fuse(parts, voxel=.049, smooth=8, tris=99999)
 body.paint(EMERALD).tint(TEAL, lambda v, n: smoothstep(-n[:, 1], -.55, .1)).tint(TURQ, lambda v, n: smoothstep(-n[:, 1], -.05, .5))
 body.tint(WHITE, lambda v, n: smoothstep(-n[:, 1], .4, .95) * smoothstep(v[:, 2], 1.12, 1.5) * .6)
 m.add(body.surface('smooth'), bones=BODY, power=5)
@@ -303,7 +323,7 @@ def surf(c, d, far=.9, tree=None):
     return hit[0], hit[1] if hit[1].dot(d) > 0 else -hit[1]
 
 
-def coat(axis, rows, colour, bones=BODY, tree=None, off=0, power=5, shape='tile', far=.9, post=None, wide=1.5, ridge=.024):
+def coat(axis, rows, colour, bones=BODY, tree=None, off=0, power=5, shape='tile', far=.9, post=None, wide=1.4, ridge=.024, even=0):
     """Rows of overlapping feathers laid evenly over a surface. axis: points from the top down.
     rows: (t, count, half angle, length, lift). off: middle of the arc in degrees, 0 is the front. Widths follow the spacing."""
     ax = spline(axis, 12)
@@ -328,9 +348,12 @@ def coat(axis, rows, colour, bones=BODY, tree=None, off=0, power=5, shape='tile'
             if h is None:
                 continue
             p, nn = h
+            away = p - Vector(c)
+            away = (away - down * away.dot(down)).normalized()
+            nn = (nn + away * even).normalized() if nn.dot(away) > 0 else nn      # a row lies evenly, whatever small dents are under it
             tan = (down - nn * down.dot(nn)).normalized()
-            g = feather(l, wide * s_[-1] / n, shape, colour(p, nn), ridge=ridge, flat=True, curve=-.04, rows=7)
-            g.aim(p - nn * .006, tan + nn * lift, nn)
+            g = feather(l, wide * s_[-1] / n, shape, colour(p, nn), ridge=ridge, flat=True, curve=-.04, rows=6)
+            g.rot(0, 0, 9).aim(p + nn * .002, tan + nn * lift, nn)
             m.add(post(g) if post else g, bones=bones if len(bones) > 1 else None, bone=bones[0] if len(bones) == 1 else None, power=power)
 
 
@@ -348,20 +371,20 @@ def triples(q):
 
 MANE = blend((TURQ, ICE, WHITE), (NIGHT, EMERALD, TURQ))
 coat([(0, -.42, 2.66), (0, -.3, 2.56), (0, -.17, 2.42), (0, -.05, 2.24), (0, -.03, 2.05), (0, -.03, 1.95)],      # mane
-     [(.3, 11, 180, .24, .16), (.43, 12, 180, .28, .2), (.56, 13, 180, .32, .26), (.68, 14, 180, .3, .32)], MANE,
-     bones=['chest', 'neck1', 'neck2', 'neck3', 'head'], shape='long', far=.5, wide=1.7)
+     [(.3, 8, 180, .30, .14), (.47, 9, 180, .36, .18), (.64, 10, 180, .38, .26)], MANE,
+     bones=['chest', 'neck1', 'neck2', 'neck3', 'head'], shape='tile', far=.5, wide=1.6, ridge=.03)
 TORSO = [(0, -.04, 2.12), (0, -.06, 1.8), (0, .08, 1.5), (0, .24, 1.22), (0, .36, 1.12)]
-coat(TORSO, [(.2, 9, 76, .25, .12), (.3, 10, 80, .25, .13), (.4, 9, 76, .25, .13), (.5, 8, 68, .24, .12), (.6, 7, 58, .23, .1)],   # breast
-     blend((TURQ, ICE, WHITE), (TEAL, TURQ, ICE), -.75, .1), bones=['hips', 'spine', 'chest'])
-coat(TORSO, [(.06, 6, 62, .4, .12), (.22, 7, 68, .42, .13), (.4, 6, 62, .44, .14)],                               # mantle
+coat(TORSO, [(.23, 7, 76, .3, .06), (.34, 8, 80, .32, .11), (.45, 7, 74, .32, .11), (.58, 6, 60, .3, .09)],   # breast
+     blend((TURQ, ICE, WHITE), (TEAL, TURQ, ICE), -.75, .1), bones=['hips', 'spine', 'chest'], even=.8)
+coat(TORSO, [(.17, 5, 62, .44, .06), (.31, 6, 68, .46, .08), (.46, 5, 62, .48, .1)],                               # mantle
      lambda p, n: grade(NIGHT, .35, EMERALD, .7, TEAL, .92, ICE), bones=['hips', 'spine', 'chest'], off=180, wide=1.45)
-coat([(0, .2, 1.42), (0, .36, 1.2), (0, .6, 1.0)], [(.22, 5, 66, .36, .08), (.5, 4, 52, .36, .08)],                 # rump
+coat([(0, .2, 1.42), (0, .36, 1.2), (0, .6, 1.0)], [(.22, 4, 66, .4, .08), (.5, 3, 52, .4, .08)],                 # rump
      lambda p, n: grade(NIGHT, .35, EMERALD, .72, TURQ), bones=['hips', 'tail'], off=180)
 tally('body')
 for q, e in ((1, '.L'), (-1, '.R')):         # feathered cuffs; the upper thigh stays smooth
     f = A3(q, 1, 1)
     coat([(q * .22, .14, 1.42), (HIP1 + A3(.03, -.04, -.04)) * f, (KNEE + A3(-.01, .1, 0)) * f, (lerp(KNEE, HOCK, .6) + A3(0, .03, 0)) * f, (HOCK + A3(0, 0, .06)) * f],
-         [(.44, 10, 180, .27, .1), (.58, 10, 180, .25, .12), (.71, 9, 180, .24, .14)],
+         [(.44, 7, 180, .32, .08), (.6, 8, 180, .32, .1), (.75, 7, 180, .27, .12)],
          blend((TURQ, ICE, WHITE), (EMERALD, TEAL, TURQ)), bones=['leg1' + e, 'leg2' + e], power=4, far=.34)
 tally('cuffs')
 
@@ -377,19 +400,19 @@ def flight(p, a, l, b, y, w):
     g = feather(l, w, 'blade', T1, ridge=.024, sweep=-.05, curve=.02, curl=.05, twist=6, shaft=WHITE, rows=12)
     m.add(g.rot(0, 0, 7).aim(p + A3(0, y, 0), d), b, mirror=True)
     for s_ in (-1, 1):
-        g = feather(l * .5, w * .98, 'tile', T2[s_], ridge=.022, flat=True, curl=-.04, rows=8)
+        g = feather(l * .5, w * .98, 'tile', T2[s_], ridge=.022, flat=True, curl=-.04, rows=7)
         m.add(g.rot(0, 0, 7).aim(p + A3(0, y + s_ * .045, .015), d + A3(0, -s_ * .03, 0), (0, s_, 0)), b, mirror=True)
 
 
 for i, (p, a, l) in enumerate(PRIM):
-    flight(p, a, l, f'prim{i + 1}.L', -.012 * (i - 4), .28)
+    flight(p, a, l, f'prim{i + 1}.L', -.016 * (i - 3), .37)
 for i, (p, a, l) in enumerate(SECO):
-    flight(p, a, l, f'sec{i // 2 + 1}.L', -.012 * (i - 4), .27)
-for i in range(4):
-    p = lerp(S, E, .16 + .24 * i) + A3(0, 0, -.02)
-    m.add(feather(.6 + .045 * i, .27, 'tile', T1, ridge=.022, curve=.03, shaft=WHITE).rot(0, 0, 7).aim(p + A3(0, -.012 * i, 0), ray(-110 + 2 * i)), 'ter.L', mirror=True)
+    flight(p, a, l, f'sec{i * 2 // 3 + 1}.L', -.016 * (i - 3), .36)
+for i in range(3):
+    p = lerp(S, E, .2 + .32 * i) + A3(0, 0, -.02)
+    m.add(feather(.62 + .06 * i, .36, 'tile', T1, ridge=.022, curve=.03, shaft=WHITE).rot(0, 0, 7).aim(p + A3(0, -.012 * i, 0), ray(-110 + 2 * i)), 'ter.L', mirror=True)
 ARM = spline([S, E, W, T], 10)
-NC = 13
+NC = 9
 for i in range(NC):                          # third tier: one even row over the arm, back and front
     x = 3.5 + 25.5 * i / (NC - 1)
     k = min(int(x), len(ARM) - 2)
@@ -397,7 +420,7 @@ for i in range(NC):                          # third tier: one even row over the
     b = ['arm1.L', 'arm2.L', 'arm3.L'][min(int(x / 10), 2)]
     a = np.interp(x, [3, 10, 20, 26, 30], [-104, -103, -90, -56, -28])
     for s_ in (-1, 1):
-        g = feather(.34 - .07 * i / (NC - 1), .235 - .03 * i / (NC - 1), 'tile', T3[s_], ridge=.024, flat=True, rows=8)
+        g = feather(.38 - .06 * i / (NC - 1), .33 - .04 * i / (NC - 1), 'tile', T3[s_], ridge=.024, flat=True, rows=7).rot(0, 0, 13)      # like roof tiles: one edge under, one over
         m.add(g.aim(p + A3(0, s_ * .07, .03), ray(a) + A3(0, s_ * .05, 0), (0, s_, 0)), b, mirror=True)
 arm = tube([S, E, W, T, T + A3(.1, -.01, -.04)], [.125, .098, .078, .04, .012], sides=14, res=6, sharp=180).paint(TEAL)
 arm.tint(EMERALD, lambda v, n: smoothstep(n[:, 1], -.4, .4))
@@ -415,11 +438,11 @@ tally('wings')
 
 # ---------------------------------------------------------------- tail and hip plumes
 TCOL = grade(NIGHT, .3, EMERALD, .55, TEAL, .78, TURQ, .94, WHITE)
-for i in range(7):                           # short central fan, stepped like roof tiles
-    k = i - 3
+for i in range(5):                           # short central fan, stepped like roof tiles
+    k = (i - 2) * 1.45
     path = [A3(.035 * k, .44, 1.08 - .018 * abs(k)), A3(.13 * k, .82 - .02 * abs(k), .9 - .035 * abs(k)), A3(.24 * k, 1.2 - .03 * abs(k), .72 - .03 * abs(k)),
             A3(.31 * k, 1.42 - .03 * abs(k), .68 - .02 * abs(k))]
-    g = feather(arclen(path), .28, 'blade', TCOL, ridge=.024, shaft=ICE, rows=12)
+    g = feather(arclen(path), .38, 'blade', TCOL, ridge=.024, shaft=ICE, rows=12)
     m.add(along(g, path, (.28 * k, .35, 1)), bones=['tail', 'tm1', 'tm2'], power=5)
 for j, (off, wd, el, eye) in enumerate(((0, .31, 0, .075), (.55, .27, .12, .062))):    # the fork: two long eyed feathers a side
     q = 1 - off * .42
@@ -430,9 +453,9 @@ for j, (off, wd, el, eye) in enumerate(((0, .31, 0, .075), (.55, .27, .12, .062)
 path = PLUME + [A3(1.6, 1.56, 1.2)]
 g = feather(arclen(path), .28, 'plume', grade(EMERALD, .3, TEAL, .6, TURQ, .95, WHITE), ridge=.022, shaft=ICE, rows=20, eye=(.79, .064))
 m.add(along(g, path, (-.6, -.3, .8)), bones=['pl1.L', 'pl2.L', 'pl3.L'], power=6, mirror=True)
-for i, (a, e, l) in enumerate([(8, 2, .84), (24, -15, .76), (40, -32, .65), (56, -48, .53)]):      # small hip wing
+for i, (a, e, l) in enumerate([(10, 0, .84), (32, -22, .73), (54, -46, .58)]):      # small hip wing
     d = A3(cos(a) * .75, sin(a) + .3, sin(e))
-    g = feather(l, .23, 'blade', T1, ridge=.022, curve=-.03, curl=-.05, shaft=WHITE)
+    g = feather(l, .3, 'blade', T1, ridge=.022, curve=-.03, curl=-.05, shaft=WHITE)
     m.add(g.aim(PLUME[0] + A3(.02, .02, -.02 - .035 * i), d, (.6, -.6, .5)), 'pl1.L', mirror=True)
 tally('tail, plumes')
 
@@ -479,7 +502,7 @@ H = lambda g: g.scale(HS).move(*HEAD)
 hbox = [ball((.135, .19, .12)).move(0, -.08, .14), ball((.095, .14, .08)).move(0, -.21, .115), ball((.125, .17, .12)).move(0, .05, .1)]
 for q in (1, -1):
     hbox += [ball((.045, .1, .035)).rot(12, 0, 0).move(q * .078, -.17, .205), ball((.055, .11, .05)).move(q * .07, -.13, .06)]
-skull = fuse(hbox, voxel=.011, smooth=12, tris=3600)
+skull = fuse(hbox, voxel=.017, smooth=8, tris=99999)
 de = np.minimum(np.linalg.norm(skull.v - EYE * [1, 1, 1] - A3(.03, -.01, 0), axis=1), np.linalg.norm(skull.v - EYE * [-1, 1, 1] - A3(-.03, -.01, 0), axis=1))
 skull.v -= skull.normals() * (.022 * smoothstep(.062 - de, 0, .03))[:, None]
 skull.paint(WHITE).tint(ICE, lambda v, n: smoothstep(v[:, 1], -.12, .1))
@@ -493,15 +516,15 @@ for q in (1, -1):                            # falcon mark: one dark leaf sweepi
     if all(P):
         path = [h[0] + h[1] * .003 for h in P]
         m.add(H(along(feather(arclen(path), .068, 'long', grade('#07201f', .5, NIGHT), ridge=.006, thick=.008, flat=True, rows=9), path, P[1][1])), 'head')
-coat([(0, -.24, .125), (0, -.1, .125), (0, .06, .115), (0, .16, .1)], [(.56, 11, 158, .17, .12), (.8, 11, 165, .2, .16)],       # ruff behind the cheeks
+coat([(0, -.24, .125), (0, -.1, .125), (0, .06, .115), (0, .16, .1)], [(.56, 8, 158, .19, .1), (.8, 8, 165, .23, .14)],       # ruff behind the cheeks
      lambda p, n: grade(EMERALD, .4, TEAL, .8, TURQ) if p.z > .19 else grade(TURQ, .35, ICE, .75, WHITE),
      bones=['head'], tree=stree, post=H, ridge=.014, far=.4, wide=1.45)
-for el, n, l in ((58, 3, .19), (24, 5, .2), (-8, 6, .2)):          # nape, seen from above and behind
-    for az in np.linspace(-1, 1, n) * (26 + 9 * n - 9):
+for el, n, l in ((52, 3, .22), (8, 5, .24)):          # nape, seen from above and behind
+    for az in np.linspace(-1, 1, n) * (20 + 9 * n):
         h = surf((0, .06, .11), (sin(az) * cos(el), cos(az) * cos(el), sin(el)), .4, stree)
         if h is not None:
             tan = Vector((0, .5, -1)) - h[1] * h[1].dot(Vector((0, .5, -1)))
-            m.add(H(feather(l, .125, 'tile', grade(NIGHT, .35, EMERALD, .75, TURQ), ridge=.016, flat=True).aim(h[0] - h[1] * .004, tan.normalized() + h[1] * .22, h[1])), 'head')
+            m.add(H(feather(l, .165, 'tile', grade(NIGHT, .35, EMERALD, .75, TURQ), ridge=.016, flat=True).aim(h[0] - h[1] * .004, tan.normalized() + h[1] * .22, h[1])), 'head')
 # Beak: a smooth hook with a keel on top and a clean lip.
 BSEC = spline([(-1, -.52), (-.99, -.2), (-.87, .22), (-.6, .64), (-.26, .93), (0, 1.06), (.26, .93), (.6, .64), (.87, .22), (.99, -.2), (1, -.52)], 2)
 BSEC = [tuple(q) for q in BSEC] + [(.55, -.42), (-.55, -.42)]
@@ -582,40 +605,32 @@ for l, w, d, z in ((.29, .1, (.2, 1, .06), .066), (.22, .085, (.22, 1, -.28), .0
 H(cab(.022, 14).aim((.137, -.226, .053), (0, 0, 1), (1, -.35, -.1))).add('head', mirror=True)
 
 
-def bolt(l, w):
-    """Lightning-shaped blade growing along +Z."""
-    o = [(-.3, 0), (-.24, .3), (-.62, .27), (-.34, .6), (-.62, .57), (.1, 1), (.05, .62), (.36, .65), (.2, .32), (.6, .35), (.34, 0)]
-    return [(x * w, z * l) for x, z in o]
-
-
 CRESTS = [((.05, .0, .22), .76, .27, (.2, .9, .42), (.7, -.38, .6), ['crest1', 'crest2']), ((.055, .02, .2), .64, .24, (.38, .86, .42), (.66, -.4, .64), ['crestS.L']),
           ((.08, .04, .16), .54, .21, (.62, .8, .16), (.6, -.5, .6), ['crestS.L']), ((.092, .05, .12), .42, .18, (.76, .7, -.1), (.5, -.5, .7), ['crestS.L'])]
-for p, l, w, d, fc, bn in CRESTS:            # sharp emerald blades with a lightning core
+for p, l, w, d, fc, bn in CRESTS:            # smooth swept blades, each with a glowing heart
     kw = dict(bones=bn, power=4) if len(bn) > 1 else dict(bone=bn[0])
-    for th, sc, sl, c0, c1, mat in ((.026, 1, 1, EMERALD, TURQ, 'skin'), (.04, .46, .78, LIME, '#f0ffe0', 'glow:' + LIME)):
-        g = extrude(bolt(l * sl, w * sc), th, bevel=.006 if sc == 1 else 0)
-        if sc != 1:
-            g.move(0, 0, l * .08)
-        g.grad(c0, c1).use(mat).surface('smooth')
-        if sc == 1:
-            g.tint(WHITE, smoothstep(g.v[:, 2], l * .72, l))
-        g.v[:, 0] += .22 * g.v[:, 2] ** 2 / l
-        m.add(H(g.aim(p, d, fc)), mirror=True, **kw)
-for a in (-60, -30, 0, 30, 60):              # five feathers over the root of the crest
-    m.add(H(feather(.22, .1, 'tile', grade(NIGHT, .35, EMERALD, .75, TURQ), ridge=.016, flat=True, curl=-.08)
+    g = feather(l, w * .9, 'long', grade(EMERALD, .4, TURQ, .8, WHITE), ridge=.022, thick=.018, sweep=.2, rows=12)
+    h = feather(l * .42, w * .32, 'long', [(0, LIME), (1, '#eaffd0')], ridge=.024, thick=.034, rows=9).use('glow:' + LIME).move(0, 0, l * .41)
+    h.v[:, 0] += .2 * h.v[:, 2] ** 2 / l
+    for q in (g, h):
+        m.add(H(q.aim(p, d, fc)), mirror=True, **kw)
+for a in (-52, 0, 52):                       # three feathers over the root of the crest
+    m.add(H(feather(.25, .15, 'tile', grade(NIGHT, .35, EMERALD, .75, TURQ), ridge=.016, flat=True, curl=-.08)
             .aim((.075 * sin(a), -.03, .2 + .04 * cos(a)), (sin(a) * .5, 1, .35 * cos(a)), (sin(a), -.3, cos(a)))), 'head')
 tally('head')
 
 # ---------------------------------------------------------------- collar, pauldrons, belt, ribbons
-CY0, NL = -.05, 14
+CY0, NL = -.05, 10
 for i in range(NL):                          # one row of gold feathers under the torc, each resting on the body
     a = -180 + 360 * (i + .5) / NL
+    if 80 < abs(a) < 140:                    # the shoulders are here
+        continue
     r, z = .43, 2.02 + .025 * (1 - cos(a))
     h = surf((0, CY0, z - .05), (sin(a), -cos(a), 0), .62)
     if h is not None and abs(h[0].x) < .45:
-        r = max(r, math.hypot(h[0].x, h[0].y - CY0) + .03)
+        r = max(r, math.hypot(h[0].x, h[0].y - CY0) + .05)
     nn = A3(sin(a), -cos(a), .5)
-    m.add(gplume(.27, .235, flat=True).aim(A3(sin(a) * r, CY0 - cos(a) * r, z) - nn * .03, A3(sin(a) * .42, -cos(a) * .42, -1), nn), 'chest')
+    m.add(gplume(.29, .33, flat=True).rot(0, 0, 9).aim(A3(sin(a) * r, CY0 - cos(a) * r, z) + nn * .005, A3(sin(a) * .6, -cos(a) * .6, -1), nn), 'chest')
 m.add(torc(.39, .39, CY0, 2.1, .04, -.03), 'chest')
 CP, CU, CF = A3(0, -.55, 1.94), A3(0, .22, 1), A3(0, -1, .22)
 cen = Set([gold(lathe([(0, -.03), (.19, -.03), (.205, .0), (.19, .03), (.15, .045), (0, .05)], 36, res=2, sharp=60), GOLD0, GOLD2, 'y').rot(90, 0, 0)])
@@ -636,29 +651,34 @@ b0 = PP + A3(-.02, .04, .1)
 m.add(gold(tube([b0, b0 + A3(.05, -.01, .23), b0 + A3(.21, .04, .46)], [.075, .056, 0], sides=16, res=8, sharp=180), GOLD1, '#fff4c0'), 'pad.L', mirror=True)
 m.add(gold(ring(.078, .017, 24, 8, sharp=180), GOLD0, GOLD1).aim(b0 + A3(.012, 0, .07), (.12, 0, 1)), 'pad.L', mirror=True)
 
-for a, sc in ((14, .85), (42, 1), (72, .95), (104, .85), (138, .8)):        # belt of ten gold feathers, each resting on the body
+for a, sc in ((18, .9), (54, 1), (94, .92), (136, .85)):        # belt of eight gold feathers, each resting on the body
     h = surf((0, .1, 1.32), (sin(a), -cos(a), 0), .6)
     r = max(.35, math.hypot(h[0].x, h[0].y - .1) + .03) if h is not None and a < 60 else .37
-    m.add(gplume(.35 * sc, .24, flat=True).aim(A3(sin(a) * r, .1 - cos(a) * r, 1.37), (.36 * sin(a), -.36 * cos(a), -1), (sin(a), -cos(a), .2)), 'hips', mirror=True)
+    m.add(gplume(.35 * sc, .31, flat=True).rot(0, 0, 8).aim(A3(sin(a) * r, .1 - cos(a) * r, 1.37), (.36 * sin(a), -.36 * cos(a), -1), (sin(a), -cos(a), .2)), 'hips', mirror=True)
 m.add(torc(.37, .37, .1, 1.39, .032, -.05), 'hips')
 cab(.055, 20).aim((0, -.315, 1.37), (0, 0, 1), (0, -1, .1)).add('hips')
 # Two clean war ribbons from the back of the collar, with a gold hem and a swallowtail end.
-RW, n = .21, 25
+RW, n = .22, 25
 sp = spline(BAN + [A3(.5, 1.14, .92)], 12)
 rows, cols = [], []
+US = (-1, -.6, 0, .6, 1)
 for i, t in enumerate(np.linspace(0, 1, n)):
     c = sp[int(round(t * (len(sp) - 1)))]
     w = RW / 2 * (.8 + .35 * t)
-    cc, hem = mix(INDIGO1, INDIGO0, .15 + .5 * t), rgb(GOLD1)
-    rows.append([c + A3(x * w, .016 * (1 - x * x), x * w * .15) for x in (-1, -.8, -.79, 0, .79, .8, 1)])
-    cols.append([(*q, 1) for q in (hem, hem, cc, cc * 1.18, cc, hem, hem)])
-end = np.array(rows[-1])
+    cc = mix(INDIGO1, INDIGO0, .15 + .5 * t)
+    rows.append([c + A3(x * w, .016 * (1 - x * x), x * w * .15) for x in US])
+    cols.append([(*(cc * (1.18 - .18 * abs(x))), 1) for x in US])
 drop = A3(.03, .07, -.2)
-rows.append([end[j] + drop * abs(x) ** 1 for j, x in enumerate((-1, -.8, -.79, 0, .79, .8, 1))])
-cols.append(cols[-1])
+for k in (.5, 1):
+    rows.append([q + drop * abs(x) * k for q, x in zip(rows[n - 1], US)])
+    cols.append(cols[-1])
 rows, cols = np.array(rows), np.array(cols)
-rb = Geo(rows.reshape(-1, 3), [(i * 7 + j, i * 7 + j + 1, i * 7 + 8 + j, i * 7 + 7 + j) for i in range(n) for j in range(6)], cols.reshape(-1, 4), 'cloth', 60)
-m.add(rb.solidify(.014).surface('smooth'), bones=['ban1.L', 'ban2.L', 'ban3.L'], power=6, mirror=True)
+nr = len(rows)
+rb = Geo(rows.reshape(-1, 3), [(i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j) for i in range(nr - 1) for j in range(4)], cols.reshape(-1, 4), 'cloth', 60)
+hem = np.vstack([rows[:-1:2, 0], rows[-1], rows[:-1:2, -1][::-1]])          # one rolled gold hem: down, round the swallowtail and up
+RIB = dict(bones=['ban1.L', 'ban2.L', 'ban3.L'], power=6, mirror=True)
+m.add(rb.solidify(.014).surface('smooth'), **RIB)
+m.add(gold(tube(hem, .0135, sides=8, res=2, up=(0, 1, 0), sharp=180), GOLD1, GOLD2), **RIB)
 cab(.042, 18).rot(0, 0, 180).move(*(BAN[0] + A3(0, .05, .02))).add('chest', mirror=True)
 tally('armour')
 
@@ -771,13 +791,13 @@ TILT = [(7, 5), (-10, 6), (9, -9), (-7, -10), (12, 7), (-11, 9), (8, -12)]
 rs = np.random.RandomState(4)
 for i in range(CY):
     sg = 1 if i % 2 else -1                  # neighbours turn against each other
-    for k, (h, r, sp, w3) in enumerate(((.3, 0, 210, 'g'), (.13, .13, 160, 'l'), (.06, -.12, 200, 'w'), (.05, .24, 120, 't'))):
+    for k, (h, r, sp, w3) in enumerate(((.3, 0, 210, 'g'), (.13, .13, 160, 'l'), (.07, -.12, 200, 'w'))):
         a0 = 97 * k + 50 * i
-        m.add(ribbon(CYR[i] + r, h, a0, a0 + sg * sp, rise=.1, flare=.35, seg=16 if k == 0 else 12, cols=(('t', 0), (w3, .35), ('l', .65), ('w', .9), ('l', 0)) if k == 0 else (('t', 0), (w3, .95), ('t', 0)))
+        m.add(ribbon(CYR[i] + r, h, a0, a0 + sg * sp, rise=.1, flare=.35, seg=28 if k == 0 else 24, cols=(('t', 0), (w3, .35), ('l', .65), ('w', .9), ('l', 0)) if k == 0 else (('t', 0), (w3, .95), ('t', 0)))
               .move(0, 0, .07 * (k - 1.5)).rot(*TILT[i], 0).move(0, -.1, .22 + .37 * i), f'fx_cy{i + 1}')
 for i in range(3):                           # debris: leaves and feathers; arcs of lightning in the wall
-    for k in range(7):
-        a, r, z = 360 * k / 7 + rs.uniform(-15, 15), rs.uniform(1.05, 1.6) + .08 * i, .5 + .7 * i + rs.uniform(-.3, .3)
+    for k in range(5):
+        a, r, z = 360 * k / 5 + rs.uniform(-15, 15), rs.uniform(1.05, 1.6) + .08 * i, .5 + .7 * i + rs.uniform(-.3, .3)
         g = [leaf(.17, .09, .01, .01, seg=6).grad('#c8ff70', '#2f9a4a'), feather(.24, .09, 'long', grade(TURQ, .5, WHITE), flat=True)][k % 2]
         m.add(g.use('fx').rot(*rs.uniform(-180, 180, 3)).move(r * cos(a), r * sin(a) - .1, z), f'fx_deb{i + 1}')
     for k in range(3):
@@ -785,7 +805,7 @@ for i in range(3):                           # debris: leaves and feathers; arcs
         P = [A3(math.cos(math.radians(a + 13 * j)) * (1.25 + .1 * i + .07 * (-1) ** j), math.sin(math.radians(a + 13 * j)) * (1.25 + .1 * i + .07 * (-1) ** j) - .1, z + .11 * (-1) ** j + .03 * j) for j in range(6)]
         spark(P, .022, False).add(f'fx_zap{i + 1}')
 for k in range(6):
-    m.add(ribbon(.7 + .1 * k, .09, 60 * k, 60 * k + 130, flare=2.5, seg=10).move(0, 0, .05), 'fx_gust')
+    m.add(ribbon(.7 + .1 * k, .09, 60 * k, 60 * k + 130, flare=2.5, seg=18).move(0, 0, .05), 'fx_gust')
 for k in range(12):                          # dust: soft puffs thrown outwards along the floor
     a, r = 30 * k + rs.uniform(-8, 8), rs.uniform(.75, 1.15)
     for q in (0, 90):
@@ -805,7 +825,7 @@ for k in range(16):                          # speed lines of the dive
     p = A3(r * cos(a), -1.2 + rs.uniform(-.4, .4), 1.4 + r * .75 * sin(a))
     m.add(fade([p + A3(0, q, .12 * q) for q in np.linspace(0, rs.uniform(1.1, 1.9), 5)], .024, (-sin(a), 0, cos(a)), 'wpt'[k % 3], .85), 'fx_streak')
 for i in range(NF):                          # feathers shaken loose
-    g = feather(.42, .14, 'tile', grade(EMERALD, .4, TURQ, .8, WHITE), curl=.25, shaft=ICE)
+    g = feather(.42, .18, 'tile', grade(EMERALD, .4, TURQ, .8, WHITE), curl=.25, shaft=ICE)
     m.add(g.use('fx').rot(40 * i, 30, 60 * i).move(.5 * (-1) ** i, -2.4, 1.4), f'fx_plume{i + 1}')
 tally('fx')
 

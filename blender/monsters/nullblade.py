@@ -22,12 +22,12 @@ m = Monster('nullblade', 'Nullblade, Ghost Protocol', deck='Tech', attribute='DA
 WIP = '--wip' in sys.argv
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
-ARM, ARM2, ARM3 = ('#2d3880', '#6478d2'), ('#27316f', '#5060b8'), ('#4350a4', '#98a9f4')
-SUIT = ('#0e6476', '#2cc6cf')
-DARK = ('#1d2452', '#3f4c8c')
-CHROME = ('#8395d2', '#f6f9ff')
-PEARL = ('#8a9be0', '#fbfcff')
-EDGE, CUT = '#a3b3ee', '#161c42'
+ARM, ARM2, ARM3 = ('#1a1c22', '#4a4f59'), ('#15171c', '#383c45'), ('#282b33', '#6b717c')      # black and graphite: the Tech deck has no hue
+SUIT = ('#24272e', '#4b5059')
+DARK = ('#0d0e12', '#2a2d34')
+CHROME = ('#8b9099', '#f5f6f8')
+PEARL = ('#8f949d', '#eef0f3')
+EDGE, CUT = '#c3c8d0', '#07080a'
 MG, CY = 'glow:#ff2fa8', 'glow:#19e6ff'
 HOT, ICE = ('#ff1f9c', '#ff86cd'), ('#0fb8e6', '#9cf3ff')
 SIDES = (1, -1)
@@ -534,7 +534,7 @@ put('leg2.L', cuff(.040, .468, 17, .050, .030), mirror=True)
 sa = lambda t: SK_A + skd * t
 sb = lambda t: SK_B - skd * t
 put('shkA.L', turned([(0, -.022), (.014, -.022), (.020, -.014), (.021, .012), (.027, .020), (.027, .060), (.022, .070), (.014, .074), (.014, .235), (.010, .242), (0, .242)], 18, DARK).aim(SK_A, skd, (0, -1, 0)), hoop(.0275, .0045, skd, sa(.040), 20, 8, ICE, CY), mirror=True)
-put('spr.L', coil(sa(.068), sa(.335), .0230, .0062, 6, ('#a3125f', '#ff6cc0'), 6, 12), mirror=True)
+put('spr.L', coil(sa(.068), sa(.335), .0230, .0062, 6, ('#5b606a', '#dfe2e7'), 6, 12), mirror=True)
 put('shkB.L', turned([(0, -.022), (.014, -.022), (.020, -.014), (.021, .014), (.028, .024), (.022, .034), (.009, .036), (.009, .26), (0, .262)], 18, CHROME).aim(SK_B, -skd, (0, -1, 0)), mirror=True)
 put('leg2.L', limb([(KX, -.012, .600), (KX, -.056, .580)], [(.022, .026), (.020, .020)], DARK, 'metal', 14, 4), mirror=True)
 put('foot.L', limb([(KX, -.006, .062), (KX, -.054, .078)], [(.026, .022), (.022, .018)], DARK, 'metal', 14, 4), mirror=True)
@@ -624,7 +624,7 @@ hd(skull.grad(*ARM2, 'z').use('bone').surface('smooth'))
 MK = rod([(0, -.022, -.168), (0, -.024, -.085), (0, -.010, .010), (0, .004, .090)], [(.070, .034), (.108, .070), (.132, .096), (.112, .104)], ridge=.085, rw=52)
 ES = -1                                  # the eyes are on its right: that side faces the rival's camera
 # Half of the face is black glass with five lit segments, the other half a blank polished shell.
-hd(plate_(MK, [(ES * 2.5, -.10, 1), (ES * 34, .12), (ES * 66, .42), (ES * 84, .70), (ES * 80, .90), (ES * 42, .98), (ES * 2.5, .98, 1)], .012, .006, .014, 3, col=(CUT, '#1c2350'), edge='#6f80cc', mat='metal', seg=.012),
+hd(plate_(MK, [(ES * 2.5, -.10, 1), (ES * 34, .12), (ES * 66, .42), (ES * 84, .70), (ES * 80, .90), (ES * 42, .98), (ES * 2.5, .98, 1)], .012, .006, .014, 3, col=(CUT, '#1d2026'), edge='#9ba0aa', mat='metal', seg=.012),
    plate_(MK, [(-ES * 2.5, -.10, 1), (-ES * 34, .12), (-ES * 66, .42), (-ES * 84, .70), (-ES * 80, .90), (-ES * 42, .98), (-ES * 2.5, .98, 1)], .015, .007, .014, 3, col=PEARL, edge='#ffffff', mat='metal', seg=.012),
    neon(MK, [(-ES * 16, .56), (-ES * 38, .66), (-ES * 64, .82)], .0070, ICE, CY, .014, seg=.02))
 
@@ -656,7 +656,7 @@ put('ear.L', lens(.021, ORI + (.020, 0, 0), (1, 0, .1), ICE, CY, CHROME),
 HS, HSD = HC + V(0, .158, .066), unit((0, 1, .22))
 put('head', turned([(.030, -.030), (.052, -.022), (.058, 0), (.054, .020), (.044, .030), (.030, .028)], 26, CHROME).aim(HS, HSD, (0, 0, 1)), hoop(.0545, .0065, HSD, HS + HSD * .008, 28, 8, HOT, MG))
 
-# ================================================================ hair: three smooth strands, indigo at the root, lit towards the point
+# ================================================================ hair: three smooth strands, graphite at the root, lit towards the point
 
 H0 = [(0, .17, 2.243), (0, .34, 2.295), (0, .52, 2.275), (0, .67, 2.165), (0, .78, 2.000), (0, .85, 1.815), (0, .89, 1.62), (0, .92, 1.42)]
 H1 = [(.026, .17, 2.236), (.070, .34, 2.262), (.120, .50, 2.200), (.160, .63, 2.065), (.190, .72, 1.890), (.210, .78, 1.69)]
@@ -686,11 +686,11 @@ for c, (bones, pts) in enumerate(zip(HAIR, HPTS)):
         t = np.concatenate([np.full(len(r), s[a + i]) for i, r in enumerate(rings[a:b])])
         if lit:
             w_ = smoothstep(t, .74, 1.0)[:, None]
-            g.col[:, :3] = mix(('#6a2c9c', '#2264b4', '#2264b4')[c], C_[0], smoothstep(t, .65, .80)) * (1 - w_) + rgb(('#ffc4ea', '#d6fbff', '#d6fbff')[c]) * w_
+            g.col[:, :3] = mix(('#8a1457', '#0c6c8c', '#0c6c8c')[c], C_[0], smoothstep(t, .65, .80)) * (1 - w_) + rgb(('#ffc4ea', '#d6fbff', '#d6fbff')[c]) * w_
             put(None, g.use(M_), bones=bones, power=5)
         else:
             g.col[:, :3] = mix(ARM[0], ARM3[1], smoothstep(t, .02, .42))
-            g.tint(('#a85ae0', '#4aa0f4', '#4aa0f4')[c], smoothstep(t, .48, .65))
+            g.tint(('#c0307f', '#2595b8', '#2595b8')[c], smoothstep(t, .54, .65))
             put(None, g.use('bone').surface('smooth'), bones=bones, power=5)
     for a in (90, 270):                  # one light line along the top, one below
         a = np.radians([a])
@@ -748,9 +748,8 @@ cu = np.unique(np.concatenate([np.linspace(0, 1, 45), [.20, UC]]))
 cv = np.linspace(0, 1, 13)
 circ = dict(bones=CLB, power=5)
 g, vv = grid(COUT, cu, cv, .0045, ARM, 'cloth'), np.tile(cv, len(cu))
-g.col[:, :3] = mix('#5263c4', '#2b3584', smoothstep(vv, 0, .80))
-g.tint('#a02cb4', .85 * smoothstep(vv, .62, 1.0))
-put(None, g, grid(CIN, cu, cv, .0045, ('#0a6474', '#27c4cc'), 'cloth'), **circ)
+g.col[:, :3] = mix('#4a4f59', '#1c1e24', smoothstep(vv, 0, .80))
+put(None, g, grid(CIN, cu, cv, .0045, ('#2b2e36', '#646973'), 'cloth'), **circ)
 rim = np.array([(0, v) for v in np.linspace(.02, 1, 16)] + [(u, 1) for u in cu] + [(1, v) for v in np.linspace(1, .02, 16)])
 P_, N_ = COUT.pn(rim[:, 0], rim[:, 1])
 o_ = np.gradient(P_, axis=0)
@@ -796,7 +795,7 @@ CH_ = spline([(0, .030), (.12, .085), (.36, .150), (.62, .225), (.80, .165), (1,
 co = Face(collar_fn, .42, .19, lambda P, u, v: (P - (0, .01, 0)) * (1, 1, 0))
 ci = Face(collar_fn, .42, .19, lambda P, u, v: -(P - (0, .01, 0)) * (1, 1, 0))
 ku_ = np.linspace(0, 1, 36)
-put('chest', grid(co, ku_, np.linspace(0, 1, 8), .005, ARM), grid(ci, ku_, np.linspace(0, 1, 8), .005, ('#0a6474', '#27c4cc')))
+put('chest', grid(co, ku_, np.linspace(0, 1, 8), .005, ARM), grid(ci, ku_, np.linspace(0, 1, 8), .005, ('#2b2e36', '#646973')))
 P_, N_ = co.pn(ku_, np.ones(36))
 put('chest', tube(P_, .0078, 8, 1, 'round', sharp=180).paint('#ff58bb').use(MG), neon(ci, [(.10, .72), (.36, .74), (.62, .78), (.86, .70)], .0070, ICE, CY, .005), line(co, [(.02, .30), (.36, .34), (.62, .36), (.98, .30)], .0080, .006, CHROME, .004, taper=True))
 # Yoke over the left shoulder, with the clasp in front.
@@ -836,7 +835,7 @@ for i in range(3):
         dr('dring', ridge(q + (0, sd * .0258, 0), np.tile(V(0, sd, 0), (16, 1)), .0085, .006, ICE, taper=True, mat=CY))
     dr('dring', each(leaf_blade(.165, .058, .016, ARM3, 'bone', (HOT, MG), .28, .20), lambda g: g.move(0, 0, .190).rot(0, 90 - a, 0)), pebble(.0155, yr(.172, a + 60), HOT, MG, 14),
        tube([yr(.172, a + e) for e in (44, 52, 60, 68, 76)], .0075, 10, 2, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
-dr('drone', pebble((.068, .064, .068), (0, 0, 0), ARM2, 'metal', 22), hoop(.050, .0075, 'y', (0, -.050, 0), 26, 6, CHROME), turned([(0, .052), (.030, .056), (.046, .052)], 26, (CUT, '#1b2242')).rot(90, 0, 0),
+dr('drone', pebble((.068, .064, .068), (0, 0, 0), ARM2, 'metal', 22), hoop(.050, .0075, 'y', (0, -.050, 0), 26, 6, CHROME), turned([(0, .052), (.030, .056), (.046, .052)], 26, (CUT, '#1d2026')).rot(90, 0, 0),
    hoop(.033, .0055, 'y', (0, -.058, 0), 26, 8, HOT, MG), pebble((.018, .012, .018), (0, -.056, 0), ('#ffd9f0', '#ffffff'), MG, 18), lens(.026, (0, .058, 0), (0, 1, 0), ICE, CY, CHROME))
 for a in (90, 210, 330):
     dr('drone', tube([yr(.058, a), yr(.098, a)], [(.013, .013), (.007, .007)], 12, 4, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
@@ -1640,4 +1639,4 @@ if WIP:
     m.finish(ao=0 if '--ao' not in sys.argv else .5)
     sys.exit()
 CARD = dict(clip='attack', frame=25, yaw=-24, pitch=13, zoom=1.56, shift=(.078, .060))
-m.finish(ao=.5, card=CARD)
+m.finish(ao=.4, ao_tint='#0c0d10', card=CARD)

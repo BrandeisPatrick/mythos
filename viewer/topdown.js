@@ -9,6 +9,20 @@ export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'sm
 const smooth = (x, a = 0, b = 1) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const picture = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+const MOVES = ['idle', 'attack', 'defend'];
+const get = async (src) => { const r = await fetch(src); if (!r.ok) throw new Error(`Missing ${src}`); return r; };
+// The three moves of a side travel in one file (idle, attack, defend, measures; card.moves holds the lengths). Older ones are loose files.
+const bundles = new Map();
+async function bundle(c, who) {
+  const key = `${c.slug}_${who}`;
+  if (!bundles.has(key)) { const p = get(`${BASE}${c.slug}/battle/moves_${who}.webp`).then((r) => r.blob()); bundles.set(key, p); p.catch(() => bundles.delete(key)); }
+  if (bundles.size > 6) bundles.delete(bundles.keys().next().value);
+  const b = await bundles.get(key), at = [0];
+  for (const n of c.moves[who]) at.push(at.at(-1) + n);
+  return (i, type) => b.slice(at[i], at[i + 1], type);
+}
+const measures = async (c, who) => (c.moves ? JSON.parse(await (await bundle(c, who))(3, 'application/json').text()) : (await get(`${BASE}${c.slug}/battle/strips.json`)).json());
+const strip = async (c, who, move, file) => (c.moves ? createImageBitmap((await bundle(c, who))(MOVES.indexOf(move), 'image/webp')) : picture(`${BASE}${c.slug}/battle/${file}`));
 
 export function createStage(canvas) {
   const g = canvas.getContext('2d'), cache = new Map(), side = { you: null, foe: null }, bits = [], queue = [];
@@ -17,10 +31,10 @@ export function createStage(canvas) {
 
   // One side of one monster. The measures come first; the pictures of a move only when a fight needs them.
   const load = async (c, who = 'you', moves = ['idle', 'attack']) => {
-    const key = `${c.slug}_${who}`, dir = `${BASE}${c.slug}/battle/`;
+    const key = `${c.slug}_${who}`;
     if (!cache.has(key)) {
-      const p = fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }).then((book) => {
-        const clips = Object.fromEntries(['idle', 'attack', 'defend'].map((n) => [n, { ppm: book.ppm, ...book.clips[`${who}_${n}`] }]));
+      const p = measures(c, who).then((book) => {
+        const clips = Object.fromEntries(MOVES.map((n) => [n, { ppm: book.ppm, ...book.clips[`${who}_${n}`] }]));
         // How far it reaches behind itself: books, tails and wings count, great waves only in part. Always from your side's
         // pictures, where the shadow falls the other way; the rival's are the same thing turned round.
         const k = Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), c.range === 'ranged' ? 1 : 1.25);
@@ -33,7 +47,7 @@ export function createStage(canvas) {
     const m = await cache.get(key);
     await Promise.all([arena(), ...moves.map((n) => {
       const s = m.clips[n]; s.used = ++uses;
-      return (s.wait ??= picture(dir + s.file).then((i) => { s.img = i; held.add(s); tidy(); }, (e) => { s.wait = null; throw e; }));
+      return (s.wait ??= strip(c, who, n, s.file).then((i) => { s.img = i; held.add(s); tidy(); }, (e) => { s.wait = null; throw e; }));
     })]);
     return m;
   };
@@ -43,7 +57,7 @@ export function createStage(canvas) {
   function tidy() {
     const now = new Set([side.you, side.foe].flatMap((m) => (m ? Object.values(m.clips) : []))), old = [...held].sort((a, b) => a.used - b.used);
     let sum = old.reduce((n, s) => n + weight(s), 0);
-    for (const s of old) if (sum > 300e6 && uses - s.used > 4 && !now.has(s)) { sum -= weight(s); held.delete(s); s.img = s.wait = null; }
+    for (const s of old) if (sum > 300e6 && uses - s.used > 4 && !now.has(s)) { sum -= weight(s); held.delete(s); s.img.close?.(); s.img = s.wait = null; }
   }
   const arena = () => (plate ??= picture(PLATE.src).then((i) => (plate = i)));
 

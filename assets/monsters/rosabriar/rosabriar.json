@@ -1,0 +1,51 @@
+{
+  "slug": "rosabriar",
+  "name": "Rosabriar, Knight of Thorns",
+  "attribute": "EARTH",
+  "level": 4,
+  "attack": 1900,
+  "defense": 1600,
+  "range": "melee",
+  "reach": 3.2,
+  "model": "rosabriar.glb",
+  "art": "rosabriar_art.png",
+  "tris": 176400,
+  "bones": 105,
+  "size": [
+    1.45,
+    1.64,
+    2.64
+  ],
+  "min": [
+    -0.72,
+    -1.08,
+    0.0
+  ],
+  "max": [
+    0.73,
+    0.56,
+    2.64
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    }
+  },
+  "_warn": [
+    "176400 triangles is over the 170000 budget"
+  ]
+}
