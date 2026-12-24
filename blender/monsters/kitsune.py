@@ -83,7 +83,7 @@ m.bone('ball', tuple(BALL0), tuple(BALL0 + V(0, 0, .15)), 'root')
 
 # The three tails share one curve; the outer two lean out like a fan.
 TP = np.array([(0, .06, .73), (0, .20, .69), (0, .40, .72), (0, .57, .88), (0, .65, 1.10), (0, .66, 1.32), (0, .74, 1.52)])
-TR = V(.045, .062, .095, .130, .135, .105, .055)
+TR = V(.036, .048, .088, .130, .135, .105, .055)
 TAILS = []
 
 
@@ -97,7 +97,7 @@ def lean(p, a):
 
 # Each is modelled apart, so that they bake no shadow on each other; the pose brings their roots back to the body.
 APART = [V(0, 1.0, .5), V(1.0, .5, 0), V(-1.0, .5, 0)]
-for i, a in enumerate((0, 54, -54)):
+for i, a in enumerate((0, 62, -62)):
     pts = lean(TP * (1, 1, 1), a)
     pts = pts + APART[i]
     TAILS.append((pts, m.chain(f'tail{i}_', [tuple(p) for p in pts], 'hips')))
@@ -453,7 +453,7 @@ for i in range(9):                             # nine flames lick up from the he
     o = flame2(C / 9 * 1.36, .150 if big else .115 if i % 3 == 1 else .098) + (C / 9 * i + .004, .672)
     kit.append(patch(o, wrap, .0035 + .0008 * (i % 3), .032, col=RED))
 front, back = J.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), J.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
-kit += nine(back, (0, .955), .215)
+kit += nine(back, (0, .945), .232)
 kit += nine(front, (0, .905), .125, rim=.007)
 kit += mark(front, (.082, 1.005), .027)
 for q in (1, -1):                              # and a nine on each shoulder, for the view from above
@@ -563,11 +563,11 @@ m.add(tidy(arm), bones=['arm1.L', 'arm2.L'], power=5, mirror=True)
 # Dark glove of fur: a cuff of locks pointing up the arm.
 glove = tube([ap(.300), ap(.34), ap(.385), ap(.42)], [.0500, .0525, .049, .043], sides=20, res=5).paint(SOCK)
 m.add(tidy(glove), 'arm2.L', mirror=True)
-for i in range(7):
-    a = 2 * math.pi * i / 7
+for i in range(5):
+    a = 2 * math.pi * i / 5
     o = V(0, 1, 0) * math.cos(a) + AN * math.sin(a)
     pts = [ap(x) + o * r for x, r in ((.365, .040), (.335, .0475), (.300, .0500), (.265, .0515), (.232, .054))]
-    m.add(lock(pts, .058, .022, SOCK, SOCK, n=o), 'arm2.L', mirror=True)
+    m.add(lock(pts, .080, .024, SOCK, SOCK, n=o), 'arm2.L', mirror=True)
 W = UA + FA
 hand = [ball((.052, .046, .034), 20, 14)]
 hand[0].v = np.array([ap(W + .045 + p[0], p[1], p[2]) for p in hand[0].v])
@@ -650,7 +650,7 @@ for (x, y, z), d, L, w, c0, c1 in (((.150, -.035, .010), (.95, .40, .10), .150, 
                                    ((.130, -.060, -.085), (.85, .20, -.62), .150, .085, CREAM, CREAM), ((.090, -.070, -.120), (.55, .05, -.9), .115, .070, CREAM, CREAM)):
     m.add(lock(curve(hp(x, y, z), d, (0, -.4, 1), L, .22), w, .052, c0, c1, n=(0, -1, .35)), bones=['head', 'cheek.L'], power=3, mirror=True)
 # Nape locks lie over the collar.
-for x, L, w in ((0, .13, .10), (.075, .12, .09), (.140, .11, .085)):
+for x, L, w in ((0, .10, .150), (.115, .09, .130)):
     for q in ((1, -1) if x else (1,)):
         g = lock([hp(q * x, .165 - x * .35, .02), hp(q * x * 1.15, .215 - x * .4, -.06), hp(q * x * 1.25, .215 - x * .35, -.06 - L * .5), hp(q * x * 1.3, .245 - x * .3, -.06 - L)],
                  w, .05, FUR, FUR3, n=(q * x * 4, 1, 0))
@@ -678,14 +678,14 @@ ear = _stitch(rings, True, 180)
 ear.col[:sum(len(r) for r in rings), :3] = np.vstack(cols)
 ear = tidy(ear.aim(hp(.112, .010, .135), (.34, .02, 1), (.42, -1, 0)))
 m.add(ear, bones=['ear1.L', 'ear2.L'], power=4, mirror=True)
-for x, L in ((-.030, .15), (.012, .19), (.048, .13)):
-    m.add(lock(curve(hp(.118 + x, -.022 - abs(x) * .1, .150), (.30 + x * 2, .04, 1), (.3, -1, 0), L, .10), .042, .022, CREAM, CREAM, n=(.3, -1, 0)), 'ear1.L', mirror=True)
+for x, L in ((.012, .18), (.052, .13)):
+    m.add(lock(curve(hp(.118 + x, -.022 - abs(x) * .1, .150), (.30 + x * 2, .04, 1), (.3, -1, 0), L, .10), .060, .026, CREAM, CREAM, n=(.3, -1, 0)), 'ear1.L', mirror=True)
 
 # Forelock: a small bonfire of hair swept back between the ears.
 HAIR = (FUR3, GOLD, '#ff6a14')
-for x, y, z, d, L, w, li in ((0, -.150, .150, (0, .15, 1), .27, .095, -.85), (.050, -.125, .160, (.18, .28, 1), .235, .085, -.75), (-.050, -.125, .160, (-.18, .28, 1), .235, .085, -.75),
-                             (.018, -.070, .185, (.05, .55, 1), .26, .09, -.55), (-.034, -.03, .19, (-.10, 1, .62), .22, .085, -.42), (.040, .02, .185, (.12, 1, .45), .20, .08, -.40)):
-    m.add(lock(curve(hp(x, y, z), d, (0, -1, .3), L, li, k=6), w, .06, HAIR[0], HAIR[1], n=(0, -1, .5), mid=HAIR[2]), bones=['hair1', 'hair2'], power=3)
+for x, y, z, d, L, w, li in ((0, -.140, .150, (0, .18, 1), .30, .150, -.85), (.066, -.105, .150, (.10, .36, 1), .25, .108, -.75), (-.066, -.105, .150, (-.10, .36, 1), .25, .108, -.75),
+                             (0, -.02, .185, (.02, 1, .58), .25, .150, -.45)):
+    m.add(lock(curve(hp(x, y, z), d, (0, -1, .3), L, li, k=6), w, .075, HAIR[0], HAIR[1], n=(0, -1, .5), mid=HAIR[2], sides=10, res=4), bones=['hair1', 'hair2'], power=3)
 
 # Chest fluff spills over the collar.
 for x, L, w, z in ((.078, .085, .062, 1.128), (.045, .115, .070, 1.130), (0, .150, .080, 1.132)):
@@ -735,21 +735,21 @@ def tail(i):
     cream = tube(W.p[j::3], W.r[j::3] * np.linspace(.90, 1.0, len(W.r[j::3])), sides=18, res=2, sharp=180)
     A(tidy(cream.paint(CREAM)))
     # Orange locks close over the cream, cream locks close over the flame.
-    for q in range(8):
-        a = 2 * math.pi * (q + .5) / 8
-        long = .20 if q % 2 else .145
+    for q in range(5):
+        a = 2 * math.pi * (q + .5) / 5
+        long = .20 if q % 2 else .15
         xs = (.44, .53, .61, .66 + long * .45, .66 + long)
         P = [W.at(x, a, l)[0] for x, l in zip(xs, (-.022, -.004, .003, .005, .012))]
-        A(lock(P, .108, .040, FUR, FUR, n=W.at(.6, a)[1], sides=7, res=3))
-    for q in range(6):
-        a = 2 * math.pi * q / 6
+        A(lock(P, .182, .050, FUR, FUR, n=W.at(.6, a)[1], sides=10, res=4))
+    for q in range(4):
+        a = 2 * math.pi * q / 4
         xs = (.74, .84, .93, 1.0, 1.05)
         P = [W.at(x, a, l)[0] for x, l in zip(xs, (-.02, -.002, .006, .012, .020))]
-        A(lock(P, .080, .034, CREAM, CREAM, n=W.at(.9, a)[1], sides=7, res=3))
+        A(lock(P, .138, .044, CREAM, CREAM, n=W.at(.9, a)[1], sides=10, res=4))
     # The flame itself.
     p, t, e = W.p[-1], W.t[-1], W.e[-1]
     f = np.cross(t, e)
-    for a, L, w, o, b in ((0, .34, .115, 0, .10), (30, .25, .085, .034, .25), (150, .23, .080, .034, .25), (270, .21, .080, .034, .25), (210, .17, .06, .046, .4), (330, .17, .06, .046, .4)):
+    for a, L, w, o, b in ((0, .34, .115, 0, .10), (30, .25, .095, .034, .25), (150, .22, .090, .034, .25), (270, .20, .090, .034, .25)):
         n_ = e * math.cos(math.radians(a)) + f * math.sin(math.radians(a))
         sd = np.cross(t, n_)
         P = [p - t * .05 + n_ * o * .6, p + t * L * .22 + n_ * o * 1.25, p + t * L * .5 + n_ * o * 1.3 + sd * .022, p + t * L * .78 + n_ * (o + .02 * b) - sd * .006, p + t * L + n_ * (o + L * b * .6) + sd * .02]
@@ -832,19 +832,16 @@ pol = lambda r, a, y=0.: V(r * math.cos(a), y, r * math.sin(a))
 fxadd = lambda g, b: m.add(g, b, fx=True)
 
 # The ball on fire: a hot skin, and tongues that lick back over it.
-shell = ball(BR * 1.14, 24, 14).paint(WARM, alpha=.30).use('fx')
-shell.tint(HOT, lambda v, n: smoothstep(-v[:, 1], .02, .16))
+shell = ball(BR * 1.18, 28, 18).paint(WARM, alpha=.55).use('fx')
+shell.tint(HOT, lambda v, n: smoothstep(-v[:, 1], -.10, .12))
 shell.v += P0
 fxadd(shell, 'fx_fire')
-for j, (n, L, r0, w) in enumerate(((7, .62, .150, .070), (5, .92, .095, .075))):
-    for i in range(n):
-        a = 2 * math.pi * (i + .5 * j) / n
-        fxadd(tongue([pol(.11, a, -.125), pol(r0 * 1.12, a + .1, -.04), pol(r0 * 1.15, a + .35, .10), pol(r0 * .85, a + .65, .10 + L * .4), pol(r0 * .25, a + 1.0, L)], w, (.55, .9, .25), sides=8, res=3, prof=(0, .42, 1, .66, 0)), 'fx_fire')
-# Its trail, one metre long; the clip stretches it.
-fxadd(tongue([(0, 0, 0), (0, .06, 0), (0, .3, 0), (0, .65, 0), (0, 1, 0)], .13, (.95, .7, 0), prof=(.6, 1, .8, .45, 0), sides=12), 'fx_trail')
-for i in range(3):
-    a0 = 2 * math.pi * i / 3
-    fxadd(tongue([pol(.15 * (1 - t) ** .7, a0 + t * 7, t * .92) for t in np.linspace(0, 1, 12)], .034, (.95, .85, 0), (HOT, WARM, COOL), 6, 3, prof=(.4, 1, .9, .6, 0)), 'fx_trail')
+for i in range(8):
+    a, L = 2 * math.pi * i / 8, (.62 if i % 2 else .46)
+    fxadd(tongue([pol(.135, a, -.08), pol(.178, a + .04, .01), pol(.160, a + .12, .15), pol(.095, a + .22, .15 + L * .45), pol(.02, a + .3, .15 + L)], .062, (.75, .9, .2), sides=8, prof=(0, .6, 1, .6, 0)), 'fx_fire')
+# Its trail, one metre long; the clip stretches it: a hot core in a smooth cone, both running out to a point.
+fxadd(tongue([(0, t, 0) for t in np.linspace(0, 1, 7)], .150, (.75, .65, 0), (WARM, WARM, COOL), 16, 4, prof=(.9, 1, .80, .60, .40, .20, 0)), 'fx_trail')
+fxadd(tongue([(0, t, 0) for t in np.linspace(0, .72, 7)], .085, (.95, .9, 0), (HOT, HOT, WARM), 12, 4, prof=(1, 1, .82, .62, .42, .2, 0)), 'fx_trail')
 # Rings of fire that the shot leaves in the air.
 fxadd(halo(.30, .022, HOT, .95, 40), 'fx_trail2')
 for i in range(9):
@@ -990,7 +987,7 @@ def pchip(x, y, q):
 # The ready pose: a foot on the ball, a fist on the hip, the other hand saying "come on, then".
 BASE = dict(
     hp=(.045, .03, .612), hr=(2, 3, -8),       # hips: place, turn
-    cr=(5, -4, 8), er=(-10, 5, -3),           # chest and head turns, in the world
+    cr=(13, -4, 6), er=(-9, 5, -3),           # chest and head turns, in the world
     fl=(.135, .075, .125, 24, 0, 0),           # feet: ankle place, then yaw, pitch, roll
     fr=(-.15, -.245, .418, -6, 9, 0),
     kl=(.25, -1, 0), kr=(-.30, -1, .25),       # where the knees point
@@ -998,7 +995,7 @@ BASE = dict(
     pl=(1, .55, .1), pr=(-.45, .65, -.9),      # where the elbows point
     tl=(-60, 20, -30), tr=(150, 0, 20),        # hands: twist, bend, swing
     fg=(75, 15),                               # finger curl
-    ta=(-6, 4, -3),                            # tails: lift, spread, curl
+    ta=(4, 8, -3),                             # tails: lift, spread, curl
     ball=tuple(BALL0), roll=(0,), sp=(0,), ea=(0,))
 
 
@@ -1146,7 +1143,6 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
     return bodies
 
 
-HIDDEN = .001
 pop = lambda t, a=.25, b=.7: float(smoothstep(t, 0, a) * (1 - smoothstep(t, b, 1)))      # grow, hold, vanish
 
 # ================================================================ idle
@@ -1182,7 +1178,7 @@ ATT = {
     4: dict(hp=(.05, .07, .575), hr=(6, 2, -10), cr=(10, -2, 4), er=(6, 4, -4), ball=(-.15, -.20, BR), roll=(-42,), fr=(-.15, -.135, .415, -6, 6, 0), fg=(75, 50), ea=(8,)),
     7: dict(hp=(.05, .07, .585), ball=(-.15, -.30, BR), roll=(0,), fr=(-.15, -.115, .150, -4, 8, 0), kr=(-.2, -1, .2), cr=(12, -2, 2), er=(12, 0, -4)),
     10: dict(hp=(.06, .05, .632), hr=(-4, 4, -8), ball=(-.14, -.44, .52), roll=(-40,), fr=(-.15, -.34, .330, 0, -20, 0), cr=(-6, 0, 6), er=(-8, 0, -2),
-             al=(.36, .05, .95), pl=(.6, .8, -.3), ar=(-.36, -.10, .92), fg=(30, 30), ta=(-4, 6, -2), ea=(-6,)),
+             al=(.36, .05, .95), pl=(.6, .8, -.3), ar=(-.36, -.10, .92), fg=(30, 30), ta=(4, 9, -2), ea=(-6,)),
     15: dict(hp=(.02, .04, .455), hr=(16, 0, -48), ball=(-.10, -.60, 1.55), roll=(-150,), fl=(.15, .02, .125, 10, 0, 0), fr=(-.17, .12, .125, -50, 0, 0), kl=(.35, -1, 0), kr=(-.7, -.8, 0),
              cr=(20, 4, -78), er=(-34, 0, -12), al=(.16, -.34, 1.02), ar=(-.34, .22, .90), pl=(.6, .1, -1), pr=(-.6, .8, -.2), tl=(0, 0, 0), tr=(0, 0, 0), ta=(-14, -6, -4), fg=(35, 35), sp=(0,)),
     18: dict(hp=(.02, -.02, .64), hr=(6, 0, -20), ball=(-.09, -.66, 1.95), roll=(-260,), fl=(.13, .02, .16, 10, 30, 0), fr=(-.12, .10, .17, -30, 34, 0), cr=(4, 0, -24), er=(-30, 0, -5), sp=(14,), ea=(10,)),
@@ -1250,8 +1246,8 @@ def attack_fx(B):
     out.append(('fx_flash', HIT0, HIT0 + 4, lambda f, t: (KICK, (0, f * 11, 0), (.45, 1.10, .95, .6, .25)[f - HIT0])))
     out.append(('fx_burst', HIT, HIT + 13, lambda f, t: (GOAL + (0, .0, .1 * t), (0, 9 * t * 3, 0), float(np.interp(f - HIT, (0, 1, 3, 7, 13), (.55, 1.0, 1.28, 1.2, .05))))))
     out.append(('fx_burst2', HIT, HIT + 9, lambda f, t: (GOAL + (0, .1, 0), (0, -30 * t, 0), float(np.interp(f - HIT, (0, 1, 3, 9), (.9, 1.35, 1.2, .05))))))
-    out.append(('fx_shock', HIT + 1, HIT + 9, lambda f, t: (GOAL, (0, 0, 0), (.5 + 1.35 * t ** .6) * V(1, 1, 1) if t < 1 else .001)))
-    out.append(('fx_ember', HIT + 1, HIT + 15, lambda f, t: (GOAL + (0, .15, .15 * t - .5 * t * t), (0, 25 * t, 0), .6 + 1.5 * t ** .6 if t < .97 else .001)))
+    out.append(('fx_shock', HIT + 1, HIT + 9, lambda f, t: (GOAL, (0, 0, 0), (.5 + 1.35 * t ** .6) * V(1, 1, 1) if t < 1 else 0)))
+    out.append(('fx_ember', HIT + 1, HIT + 15, lambda f, t: (GOAL + (0, .15, .15 * t - .5 * t * t), (0, 25 * t, 0), .6 + 1.5 * t ** .6 if t < .97 else 0)))
     out.append(('fx_ground', HIT + 1, HIT + 15, lambda f, t: ((GOAL[0], GOAL[1], .02), (0, 0, 40 * t), (.35 + .85 * t ** .5) * (1 - smoothstep(t, .7, 1)))))
     return out
 
@@ -1267,12 +1263,12 @@ hold = dict(hr=(12, 0, -14), kl=(.35, -1, 0), kr=(-.6, -1, 0), fl=(.17, -.13, .1
 DEF = {
     3: dict(hp=(.05, .06, .585), ball=(-.15, -.22, BR), roll=(-36,), fr=(-.15, -.150, .415, -6, 6, 0), cr=(8, -2, 4), er=(4, 4, -4)),
     5: dict(ball=(-.15, -.31, BR), roll=(0,), fr=(-.15, -.120, .150, -4, 8, 0), kr=(-.2, -1, .2), cr=(8, -2, 2), er=(6, 0, -4)),
-    8: dict(hp=(.05, .06, .625), ball=(-.10, -.52, .62), roll=(-60,), fr=(-.15, -.33, .34, 0, -20, 0), cr=(-4, 0, 6), er=(-4, 0, -2), al=(.34, -.10, .95), pl=(.8, .6, -.5), ar=(-.34, -.18, .98), fg=(20, 20), ta=(-4, 6, -2)),
-    13: dict(hp=(.0, .08, .515), cr=(16, 0, -4), er=(-4, 0, 0), ta=(-6, 14, -2), ea=(10,), **hold),
-    22: dict(hp=(.0, .10, .500), cr=(17, 0, -4), er=(-4, 0, 0), ta=(-6, 16, -2), ea=(12,), **hold),
+    8: dict(hp=(.05, .06, .625), ball=(-.10, -.52, .62), roll=(-60,), fr=(-.15, -.33, .34, 0, -20, 0), cr=(-4, 0, 6), er=(-4, 0, -2), al=(.34, -.10, .95), pl=(.8, .6, -.5), ar=(-.34, -.18, .98), fg=(20, 20), ta=(4, 9, -2)),
+    13: dict(hp=(.0, .08, .515), cr=(16, 0, -4), er=(-4, 0, 0), ta=(4, 15, -2), ea=(10,), **hold),
+    22: dict(hp=(.0, .10, .500), cr=(17, 0, -4), er=(-4, 0, 0), ta=(4, 17, -2), ea=(12,), **hold),
     25: dict(hp=(.0, .17, .465), cr=(8, 0, -4), er=(6, 0, 0), ta=(0, 20, 0), ea=(26,), **hold),
-    33: dict(hp=(.0, .12, .495), cr=(16, 0, -4), er=(-6, 0, 0), ta=(-6, 16, -2), ea=(12,), **hold),
-    43: dict(hp=(.0, .09, .515), cr=(15, 0, -4), er=(-6, 0, 0), ta=(-6, 12, -2), ea=(8,), **hold),
+    33: dict(hp=(.0, .12, .495), cr=(16, 0, -4), er=(-6, 0, 0), ta=(4, 17, -2), ea=(12,), **hold),
+    43: dict(hp=(.0, .09, .515), cr=(15, 0, -4), er=(-6, 0, 0), ta=(4, 13, -2), ea=(8,), **hold),
     50: dict(hp=(.04, .05, .600), hr=(0, 3, -6), cr=(-4, -2, 4), er=(8, 2, -2), fl=(.135, .075, .125, 24, 0, 0), fr=(-.15, -.05, .16, -8, 6, 0), kr=(-.3, -1, .1), fg=(30, 30), al=(.30, -.12, .92), ar=(-.36, -.20, .96)),
     54: dict(fr=(-.15, -.27, .47, -6, -8, 0), er=(8, 3, -3)),
     57: dict(fr=(-.15, -.250, .425, -6, 8, 0)),
@@ -1312,8 +1308,8 @@ def defend_fx(B):
             ('fx_ring', 11, 47, lambda f, t: (MID, (0, ang(f) * .8, 0), size(f, 10, 42) * kick(f))),
             ('fx_ring2', 13, 46, lambda f, t: (MID + (0, .02, 0), (0, -ang(f) * .45, 0), size(f, 12, 40) * kick(f))),
             ('fx_petal', 13, 46, lambda f, t: (MID + (0, .03, 0), (0, ang(f) * .30, 0), size(f, 12, 41) * kick(f))),
-            ('fx_shock', 24, 32, lambda f, t: (MID + (0, -.06, 0), (0, 0, 0), .55 + .45 * t if t < 1 else .001)),
-            ('fx_ember', 24, 34, lambda f, t: (MID + (0, -.08, -.3 * t * t), (0, 30 * t, 0), .45 + .7 * t ** .6 if t < 1 else .001))]
+            ('fx_shock', 24, 32, lambda f, t: (MID + (0, -.06, 0), (0, 0, 0), .55 + .45 * t if t < 1 else 0)),
+            ('fx_ember', 24, 34, lambda f, t: (MID + (0, -.08, -.3 * t * t), (0, 30 * t, 0), .45 + .7 * t ** .6 if t < 1 else 0))]
 
 
 make('defend', 62, DEF, orbit, fx=defend_fx, guard=(14, 43))
