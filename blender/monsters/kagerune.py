@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import forge
 from forge import *
+from human import lock as hair, strand as loose      # locks with modelled strands
 
 m = Monster('kagerune', 'Kagerune, Moon Fang', deck='Shadow', role='medium', attribute='DARK', type='Beast-Warrior', level=5,
             atk=2200, defense=1600, accent='#9fd4ff', range='melee',
@@ -746,15 +747,28 @@ put('head', pale(line_on(EY, [(-.052, .034), (-.010, .040), (.040, .064)], .020,
 # ears
 EAR = Skin(None, [(.082, -.005, 2.115), (.108, .003, 2.205), (.130, .014, 2.300), (.142, .026, 2.385)], [(.062, .032), (.058, .030), (.036, .020), (.004, .004)], up=(.25, -1, .1))
 put('ear.L', fur(EAR.body(24, 24, dome=(1, 0))), pale(shell(EAR, [(-46, .16), (-40, .5), (0, .86), (40, .5), (46, .16), (0, .06)], .007, base=-.004, flow=True, centre=(0, .4), step=.013, edge=.004)), mirror=True)
-# cheek ruff and mane: broad curved locks in rows
-for i, (z, L, w) in enumerate(((2.01, .23, .066), (1.935, .19, .058))):
-    b = V(.095 - .010 * i, -.025 + .012 * i, z)
-    t = b + V(L * .62, L * .72, L * (.20 - .50 * i))
-    put('head', (pale if i else fur)(blade(b, t, w, .028, (.65, -.75, .1), bend=(.024, .0, -.028), side=(0, 0, 1)).body(16, 14)), mirror=True)
-for i, (x, z, L, w) in enumerate(((0, 2.135, .30, .085), (.070, 2.065, .25, .068))):
-    b = V(x, .045, z)
-    g = fur(blade(b, b + V(x * 1.1, L, .04 - .09 * i), w, .034, (0, .3, 1), bend=(0, 0, .055), side=(1, 0, 0)).body(20, 16))
-    put('head', g, mirror=x > 0)
+# mane and cheek ruff: layers of locks with strands, indigo above, pale below
+DARKH, PALEH = ('#1d1c50', '#5a5eb4', '#aeb2ee'), ('#8284c0', '#dcdcf4', '#ffffff')
+
+
+def tuft(b, d, N, L, W, cols, seed, sag=.10, rise=.05, th=.020, strands=4):
+    """One lock from b along d; it lifts, then falls."""
+    t = np.linspace(0, 1, 9)[:, None]
+    c = V(0, -.03, 2.03)
+    b, L = c + (V(*b) - c) * .72, L + .045                  # the root lies inside the skull
+    P = b + unit(d) * L * t + V(0, 0, rise) * np.sin(np.pi * t * .8) - V(0, 0, sag) * t ** 2
+    return hair(P, unit(N), W, th, cols, strands, seed, .28, .42, .60, -.16)
+
+
+for l_, (n, spread, z, y, L, W, lift) in enumerate(((7, .100, 2.005, .055, .30, .092, 0), (6, .092, 2.060, .070, .29, .084, .012), (5, .072, 2.110, .060, .28, .076, .016), (3, .036, 2.150, .040, .25, .068, .016))):
+    for i, u in enumerate(np.linspace(-1, 1, n)):
+        b = (u * spread, y - .055 * u * u, z - .030 * u * u + lift)
+        put('head', tuft(b, (u * .55, 1, .10 + .10 * l_), (u * .5, .25, 1), L * (1 - .12 * ((i + l_) % 2)), W, DARKH, 11 * l_ + i, .13 - .02 * l_, .035 + .008 * l_))
+for i, u in enumerate((-.7, .1, .8)):
+    t = np.linspace(0, 1, 9)[:, None]
+    put('head', loose(V(u * .06, .05, 2.165) + V(u * .16, .27, .05) * t + V(0, 0, .05) * np.sin(np.pi * t) - V(0, 0, .09) * t ** 2, .0055, DARKH, .8))
+for i, (z, L, W, c) in enumerate(((2.030, .22, .078, DARKH), (1.985, .22, .078, DARKH), (1.940, .19, .072, PALEH), (1.905, .15, .062, PALEH))):
+    put('head', tuft((.098 - .010 * i, -.045 + .012 * i, z), (.62, .72, .16 - .20 * i), (.75, -.62, .15), L, W, c, 70 + i, .03, .018), mirror=True)
 # brow guard with the crescent
 BG = Skin(None, [(0, -.03, 2.02), (0, -.03, 2.10), (0, -.028, 2.16)], [(.144, .156), (.136, .148), (.106, .118)], up=(0, -1, 0))
 put('head', plate_c(shell(BG, [(-62, .30), (62, .30), (66, .62), (30, .78), (0, .92), (-30, .78), (-66, .62)], .014, base=-.012, r=.03, step=.016, edge=.006)))
