@@ -15,10 +15,10 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-FUR, FUR2, FUR3 = '#f47a16', '#ff9c34', '#cf4a0c'          # main, light, deep
+FUR, FUR2, FUR3 = '#f68a24', '#ffa844', '#d2540e'          # main, light, deep
 CREAM, CREAM2 = '#fff1d8', '#f3cf9c'
 SOCK, SOCK2 = '#4a1d1c', '#74302a'                           # the fox's own dark paws and ear tips
-RED, RED2, RED3 = '#dc1626', '#ff3b3f', '#9c0c1e'
+KIT, KIT2, KIT3 = '#f0660e', '#ff9234', '#b8450a'            # the team orange: every Sports kit is orange, white and one dark trim
 WHITE, WHITE2 = '#f7f6f4', '#cfd4e2'
 INK, INK2 = '#221a2e', '#3d3350'
 GOLD, GOLD2 = '#ffc72e', '#e0900f'
@@ -359,6 +359,30 @@ def lock(path, w, t, c0, c1, n=(0, 0, 1), mid=None, sides=8, res=3, prof=(.55, 1
     return tidy(g.use(mat, 180))
 
 
+def pelt(at, s0, cut, points, depth, col, rows=12, sides=40, lift=.10, turn=0.0):
+    """One smooth coat of fur round a limb or tail, from s0 to an even border of `points` flame points at `cut`.
+    The rows of the mesh follow the border, so its edge is one clean line; its lip stands a little proud.
+    at(s, angle, k) -> point at k times the radius; col(s) -> colours."""
+    an = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    b = cut + depth * (1 - 2 * np.abs(np.sin((an + turn) * points / 2)) ** .85)
+    rows_, cols = [], []
+
+    def row(q, k):
+        rows_.append(np.array([at(x, a, k) for x, a in zip(q, an)]))
+        cols.append(col(q))
+    for u in np.linspace(0, 1, rows) ** .85:
+        row(s0 + (b - s0) * u, 1 + lift * float(smoothstep(u, .25, .85)) * (1 - .45 * float(smoothstep(u, .88, 1))))
+    d = (cut - s0) * .012
+    row(b + d * .3, 1 + lift * .1)
+    row(b - d * 3, .90)
+    g = _stitch(rows_, False, 180)
+    vol = sum(np.dot(g.v[q[0]] - g.v.mean(0), np.cross(g.v[q[1]] - g.v[q[0]], g.v[q[2]] - g.v[q[0]])) for q in g.f)
+    if vol < 0:
+        g.f = [q[::-1] for q in g.f]
+    g.col[:, :3] = np.vstack(cols)
+    return tidy(g)
+
+
 def curve(p, d, n, L, lift=0.0, side=0.0, k=5):
     """Points of a lock: from p along d, bending away along n by lift and sideways."""
     d, n = unit(d), unit(n)
@@ -376,7 +400,7 @@ def flame2(w, h, bend=0.0):
     return np.vstack([a, b]) * (w, h)
 
 
-def mark(S, c, r, badge=RED, rim=WHITE, fl=WHITE, h=.004, mat='cloth'):
+def mark(S, c, r, badge=KIT, rim=WHITE, fl=WHITE, h=.004, mat='cloth'):
     """The team mark: a ball with a flame for a tail, flying across a round badge."""
     c = V(*c)
     out = [patch(circle(r * 1.18, c, 22), S, h, .03, col=rim, mat=mat), patch(circle(r, c, 22), S, h + .003, .03, col=badge, mat=mat)]
@@ -394,7 +418,7 @@ NINE = V((.02, .25), (.02, .13), (.14, 0), (.51, 0), (.65, .14), (.65, .86), (.5
 NINE_H = V((.24, .60), (.24, .77), (.27, .80), (.38, .80), (.41, .77), (.41, .60), (.38, .57), (.27, .57)) - (.325, .5)
 
 
-def nine(S, c, H, col=RED, edge=INK, h=.004, rim=.010, st=.030):
+def nine(S, c, H, col=KIT, edge=INK, h=.004, rim=.010, st=.030):
     o, q = NINE * H + c, NINE_H * H + c
     return [patch(grow(o, rim), S, h, st, col=edge, hole=grow(q, -rim)), patch(o, S, h + .004, st, col=col, hole=q)]
 
@@ -407,7 +431,7 @@ torso = tube([(0, .0, .665), (0, 0, .72), (0, 0, .80), (0, 0, .90), (0, .0, 1.0)
 sl = [tube([V(q * .06, 0, 1.05), V(q, 1, 1) * SH, V(q, 1, 1) * ap(.075), V(q, 1, 1) * ap(.135)], [.075, .083, .083, .092], sides=28, res=5, cap='flat')
       for q in (1, -1)]
 jersey = fuse([torso, *sl], voxel=.0168, smooth=6, tris=12000)
-RAG = lambda z: .062 + (1.125 - z) * .60       # the seam between white body and red sleeves
+RAG = lambda z: .062 + (1.125 - z) * .60       # the seam between white body and orange sleeves
 
 
 def jersey_col(v, n):
@@ -416,9 +440,9 @@ def jersey_col(v, n):
 
 
 jersey.grad(WHITE2, WHITE, 'z', .62, .86).use('cloth').surface('smooth')
-jersey.tint(RED3, lambda v, n: smoothstep(n[:, 2], -.75, -.95) * .6)
-jersey.tint(RED, lambda v, n: smoothstep(v[:, 2], .708, .696))
-crisp(jersey, lambda v: np.abs(v[:, 0]) - RAG(v[:, 2]), RED, .012)
+jersey.tint(KIT3, lambda v, n: smoothstep(n[:, 2], -.75, -.95) * .6)
+jersey.tint(KIT, lambda v, n: smoothstep(v[:, 2], .708, .696))
+crisp(jersey, lambda v: np.abs(v[:, 0]) - RAG(v[:, 2]), KIT, .012)
 J = Cast(jersey)
 kit = []
 for sy in (-1, 1):                             # piping on the raglan seams
@@ -432,7 +456,7 @@ for q in (1, -1):                              # sleeve cuffs
         g = hoop(np.array(P) * (q, 1, 1), w, .007, c)
         kit.append(g)
 P = [(math.sin(a) * .170, math.cos(a) * .137, .668) for a in np.linspace(0, 2 * np.pi, 26, endpoint=False)]
-kit.append(hoop(P, .024, .008, RED))
+kit.append(hoop(P, .024, .008, KIT))
 
 
 def wrap(uv, h=0.0):
@@ -451,14 +475,14 @@ C = 2 * math.pi * .15
 for i in range(9):                             # nine flames lick up from the hem
     big = i % 3 == 0
     o = flame2(C / 9 * 1.36, .150 if big else .115 if i % 3 == 1 else .098) + (C / 9 * i + .004, .672)
-    kit.append(patch(o, wrap, .0035 + .0008 * (i % 3), .032, col=RED))
+    kit.append(patch(o, wrap, .0035 + .0008 * (i % 3), .032, col=KIT))
 front, back = J.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), J.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
 kit += nine(back, (0, .945), .232)
 kit += nine(front, (0, .905), .125, rim=.007)
 kit += mark(front, (.082, 1.005), .027)
 for q in (1, -1):                              # and a nine on each shoulder, for the view from above
     sl_ = J.plane(ap(.052) * (q, 1, 1), (0, q, 0), tuple(-AD * (q, 1, 1)), tuple(-AN * (q, 1, 1)))
-    kit += nine(sl_, (0, -.004), .092, col=WHITE, edge=RED3, rim=.007, st=.022)
+    kit += nine(sl_, (0, -.004), .092, col=WHITE, edge=KIT3, rim=.007, st=.022)
 P = [(math.sin(a) * .094, -math.cos(a) * .088, 1.124 - .012 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 26, endpoint=False)]
 kit.append(hoop(P, .034, .011, WHITE))
 kit.append(hoop([(x * 1.06, y * 1.06, z - .02) for x, y, z in P], .010, .009, INK))
@@ -483,8 +507,8 @@ m.add(patch(cc, bS, .003, .01, .001, col=INK), 'arm1.L')
 LEGS = ['hips', 'leg1.L', 'leg1.R']
 pel = tube([(0, 0, .755), (0, 0, .69), (0, 0, .62), (0, 0, .575)], [(.128, .104), (.142, .115), (.148, .120), (.10, .10)], sides=36, res=5)
 lg = [tube([(q * .080, 0, .66), (q * .092, -.004, .58), (q * .102, -.008, .50), (q * .106, -.010, .462)], [.088, .094, .100, .105], sides=30, res=5, cap='flat') for q in (1, -1)]
-shorts = fuse([pel, *lg], voxel=.0185, smooth=4, tris=6000).grad(RED3, RED, 'z', .46, .60).use('cloth').surface('smooth')
-shorts.tint('#5a0612', lambda v, n: smoothstep(n[:, 2], -.7, -.95))
+shorts = fuse([pel, *lg], voxel=.0185, smooth=4, tris=6000).grad(KIT3, KIT, 'z', .46, .60).use('cloth').surface('smooth')
+shorts.tint('#6e2a06', lambda v, n: smoothstep(n[:, 2], -.7, -.95))
 H = Cast(shorts)
 trim = []
 for q in (1, -1):
@@ -492,8 +516,8 @@ for q in (1, -1):
     trim.append(hoop(P, .024, .007, WHITE))
     S = H.plane((0, 0, 0), (0, -1, 0), (0, 0, 1), (-q, 0, 0))
     trim.append(patch(rounded([(-.030, .482), (.036, .482), (.030, .56), (.016, .64), (-.012, .64), (-.026, .56)], 3), S, .004, .02, col=WHITE))
-    trim.append(patch(flame2(.040, .115, .0) + (.002, .490), S, .008, .02, col=RED))
-trim += mark(H.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), (-.110, .545), .027, badge=WHITE, rim=INK, fl=RED)
+    trim.append(patch(flame2(.040, .115, .0) + (.002, .490), S, .008, .02, col=KIT))
+trim += mark(H.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), (-.110, .545), .027, badge=WHITE, rim=INK, fl=KIT)
 m.add(shorts, bones=LEGS, power=5)
 for g in trim:
     m.add(g, bones=LEGS, power=5)
@@ -503,7 +527,7 @@ for g in trim:
 thigh = tube([(.098, -.004, .56), (.105, -.012, .46), (.106, -.016, .39), (.106, -.004, .33)], [.070, .062, .056, .056], sides=18, res=4)
 m.add(tidy(thigh.grad(FUR2, FUR, 'z', .36, .46)), bones=['leg1.L', 'leg2.L'], power=5, mirror=True)
 sock = tube([(.106, -.004, .345), (.107, .004, .29), (.107, .010, .22), (.106, .010, .15), (.105, .005, .10)], [.062, .066, .060, .050, .052], sides=22, res=4, cap='round')
-sock.grad(RED3, RED, 'z', .12, .30).use('cloth').surface('smooth')
+sock.grad(KIT3, KIT, 'z', .12, .30).use('cloth').surface('smooth')
 m.add(sock, 'leg2.L', mirror=True)
 SK = Cast(sock)
 for z, w, r, c in ((.338, .036, .066, WHITE), (.292, .013, .0672, WHITE), (.150, .013, .0515, WHITE)):
@@ -523,7 +547,7 @@ def guard(uv, h=0.0):
 go = rounded([(-.056, .285), (0, .312), (.056, .285), (.060, .22), (.040, .165), (0, .148), (-.040, .165), (-.060, .22)], 3)
 m.add(patch(grow(go, .006), guard, .004, .035, .003, col=GOLD, mat='metal'), 'leg2.L', mirror=True)
 m.add(patch(go, guard, .011, .02, .004, col=WHITE, mat='bone'), 'leg2.L', mirror=True)
-m.add(patch(flame2(.052, .105) + (0, .168), guard, .015, .02, .002, col=RED), 'leg2.L', mirror=True)
+m.add(patch(flame2(.052, .105) + (0, .168), guard, .015, .02, .002, col=KIT), 'leg2.L', mirror=True)
 m.add(patch(flame2(.026, .058) + (.001, .176), guard, .018, .02, .002, col=GOLD), 'leg2.L', mirror=True)
 
 FX0 = .106
@@ -535,14 +559,14 @@ m.add(boot, 'foot.L', mirror=True)
 B = Cast(boot)
 for q in (1, -1):
     S = B.plane((FX0, 0, 0), (0, -1, 0), (0, 0, 1), (-q, 0, 0))
-    for a, (x, w, h) in enumerate(((.0, .040, .085), (.045, .040, .068), (.088, .036, .050))):
+    for a, (x, w, h) in enumerate(((.004, .048, .088), (.060, .044, .062))):
         o = flame2(w, h) * (1, 1)
         o = np.stack([o[:, 0] - o[:, 1] * .55, o[:, 1]], 1)
-        m.add(patch(o + (x, .046), S, .003 + a * .001, .02, .002, col=(GOLD, '#ff8a1c', RED2)[a], mat='bone'), 'foot.L', mirror=True)
+        m.add(patch(o + (x, .046), S, .003 + a * .001, .02, .002, col=(GOLD, '#ff8a1c', KIT2)[a], mat='bone'), 'foot.L', mirror=True)
 sol = np.array([(.0, .092), (.036, .078), (.050, .03), (.044, -.03), (.060, -.085), (.056, -.150), (.028, -.200), (-.004, -.208), (-.036, -.192), (-.054, -.140), (-.052, -.08),
                 (-.042, -.03), (-.050, .03), (-.036, .078)])
-sole = extrude(rounded(sol, 3), .020, .006).rot(-90, 0, 0)
-sole.v[:, 1] *= 1
+sol = ccw(rounded(sol, 3))
+sole = _stitch([np.column_stack([grow(sol, d), np.full(len(sol), z)]) for d, z in ((-.022, -.011), (-.006, -.011), (.001, -.006), (.002, .003), (-.003, .010), (-.014, .012))], True, 180)
 sole = tidy(sole.move(FX0, 0, .036).paint(WHITE).use('bone'))
 m.add(sole, 'foot.L', mirror=True)
 for x, y in ((.026, .055), (-.026, .055), (.036, -.085), (-.032, -.085), (.026, -.150), (-.024, -.150)):
@@ -556,18 +580,15 @@ m.add(hoop(P, .018, .008, GOLD), 'foot.L', mirror=True)
 
 # ================================================================ arms and hands
 
-arm = tube([ap(.05), ap(.14), ap(UA), ap(.30), ap(.385), ap(.42)], [.050, .050, .047, .049, .042, .040], sides=18, res=4)
+arm = tube([ap(.05), ap(.14), ap(UA), ap(.30), ap(.375)], [.050, .050, .047, .049, .042], sides=18, res=4)
 ax = (arm.v - SH) @ AD
 arm.col[:, :3] = mix(FUR2, FUR, smoothstep(ax, .12, .30))
 m.add(tidy(arm), bones=['arm1.L', 'arm2.L'], power=5, mirror=True)
 # Dark glove of fur: a cuff of locks pointing up the arm.
-glove = tube([ap(.300), ap(.34), ap(.385), ap(.42)], [.0500, .0525, .049, .043], sides=20, res=5).paint(SOCK)
-m.add(tidy(glove), 'arm2.L', mirror=True)
-for i in range(5):
-    a = 2 * math.pi * i / 5
-    o = V(0, 1, 0) * math.cos(a) + AN * math.sin(a)
-    pts = [ap(x) + o * r for x, r in ((.365, .040), (.335, .0475), (.300, .0500), (.265, .0515), (.232, .054))]
-    m.add(lock(pts, .080, .024, SOCK, SOCK, n=o), 'arm2.L', mirror=True)
+arm_r = lambda x: np.interp(x, (.20, .26, .30, .34, .385, .43), (.0485, .0510, .0525, .0530, .0480, .0420))
+glove = pelt(lambda x, a, k: ap(x) + (V(0, 1, 0) * math.cos(a) + AN * math.sin(a)) * arm_r(x) * k, .43, .268, 4, -.030,
+             lambda q: np.tile(rgb(SOCK)[:3], (len(q), 1)), 10, 32, .09, math.pi / 2)
+m.add(glove, 'arm2.L', mirror=True)
 W = UA + FA
 hand = [ball((.052, .046, .034), 20, 14)]
 hand[0].v = np.array([ap(W + .045 + p[0], p[1], p[2]) for p in hand[0].v])
@@ -678,8 +699,8 @@ ear = _stitch(rings, True, 180)
 ear.col[:sum(len(r) for r in rings), :3] = np.vstack(cols)
 ear = tidy(ear.aim(hp(.112, .010, .135), (.34, .02, 1), (.42, -1, 0)))
 m.add(ear, bones=['ear1.L', 'ear2.L'], power=4, mirror=True)
-for x, L in ((.012, .18), (.052, .13)):
-    m.add(lock(curve(hp(.118 + x, -.022 - abs(x) * .1, .150), (.30 + x * 2, .04, 1), (.3, -1, 0), L, .10), .060, .026, CREAM, CREAM, n=(.3, -1, 0)), 'ear1.L', mirror=True)
+for x, L in ((.022, .19),):
+    m.add(lock(curve(hp(.118 + x, -.006, .135), (.34, .03, 1), (.3, -1, 0), L, .04), .088, .030, CREAM, CREAM, n=(.3, -1, 0)), 'ear1.L', mirror=True)
 
 # Forelock: a small bonfire of hair swept back between the ears.
 HAIR = (FUR3, GOLD, '#ff6a14')
@@ -725,35 +746,19 @@ def tail(i):
     W = Sweep(pts)
     n = len(pts)
     A = lambda g: m.add(g, bones=bones, power=4)
-    cut = .66
-    k = int(round(cut * 60))
-    core = tube(W.p[:k + 1:3], W.r[:k + 1:3], sides=18, res=2, sharp=180)
-    s = np.array([np.argmin(np.linalg.norm(W.p - p, axis=1)) for p in core.v]) / (len(W.p) - 1)
-    core.col[:, :3] = mix(FUR3, FUR, smoothstep(s, .02, .35))
-    A(tidy(core))
-    j = int(.58 * 60)
-    cream = tube(W.p[j::3], W.r[j::3] * np.linspace(.90, 1.0, len(W.r[j::3])), sides=18, res=2, sharp=180)
-    A(tidy(cream.paint(CREAM)))
-    # Orange locks close over the cream, cream locks close over the flame.
-    for q in range(5):
-        a = 2 * math.pi * (q + .5) / 5
-        long = .20 if q % 2 else .15
-        xs = (.44, .53, .61, .66 + long * .45, .66 + long)
-        P = [W.at(x, a, l)[0] for x, l in zip(xs, (-.022, -.004, .003, .005, .012))]
-        A(lock(P, .182, .050, FUR, FUR, n=W.at(.6, a)[1], sides=10, res=4))
-    for q in range(4):
-        a = 2 * math.pi * q / 4
-        xs = (.74, .84, .93, 1.0, 1.05)
-        P = [W.at(x, a, l)[0] for x, l in zip(xs, (-.02, -.002, .006, .012, .020))]
-        A(lock(P, .138, .044, CREAM, CREAM, n=W.at(.9, a)[1], sides=10, res=4))
+    # Two coats: orange fur closes over the cream in five points, cream fur closes over the flame.
+    at = lambda x, a, k: W.at(x, a, 0, k)[0]
+    A(pelt(at, 0.0, .665, 5, .075, lambda q: mix(FUR3, FUR, smoothstep(q, .02, .35)), 18, 40, .13))
+    A(pelt(at, .56, .985, 5, .055, lambda q: np.tile(rgb(CREAM)[:3], (len(q), 1)), 10, 40, .10, math.pi / 5))
     # The flame itself.
     p, t, e = W.p[-1], W.t[-1], W.e[-1]
+    m.add(tidy(ball((.066, .066, .10), 16, 10).aim(at(.935, 0, 0), t).paint('#ffe76a').use(FIRE)), bones[-1])  # its glowing foot fills the fur
     f = np.cross(t, e)
     for a, L, w, o, b in ((0, .34, .115, 0, .10), (30, .25, .095, .034, .25), (150, .22, .090, .034, .25), (270, .20, .090, .034, .25)):
         n_ = e * math.cos(math.radians(a)) + f * math.sin(math.radians(a))
         sd = np.cross(t, n_)
         P = [p - t * .05 + n_ * o * .6, p + t * L * .22 + n_ * o * 1.25, p + t * L * .5 + n_ * o * 1.3 + sd * .022, p + t * L * .78 + n_ * (o + .02 * b) - sd * .006, p + t * L + n_ * (o + L * b * .6) + sd * .02]
-        g = tube(P, [w * .36, w * .5, w * .40, w * .2, 0], sides=7, res=3, sharp=180)
+        g = tube(P, [w * .40, w * .54, w * .42, w * .2, 0], sides=10, res=3, sharp=180)
         x = np.clip((g.v - p) @ t / L, 0, 1)
         g.col[:, :3] = np.where((x < .5)[:, None], mix('#ffe76a', '#ffa51f', smoothstep(x, .05, .5)), mix('#ffa51f', '#ff4310', smoothstep(x, .5, .95)))
         m.add(g.use(FIRE), bones[-1])
@@ -766,7 +771,7 @@ for i in range(3):
 
 
 def football(r=BR):
-    """Twelve red pentagons and twenty white hexagons, each its own cushioned panel."""
+    """Twelve orange pentagons and twenty white hexagons, each its own cushioned panel."""
     ph = (1 + 5 ** .5) / 2
     P = np.array([unit(p) for a in (-1, 1) for b in (-ph, ph) for p in ((0, a, b), (a, b, 0), (b, 0, a))])
     e = min(np.linalg.norm(P[0] - q) for q in P[1:]) * 1.01
@@ -792,7 +797,7 @@ def football(r=BR):
         g = _stitch(rings, False, 60)
         if np.dot(np.cross(g.v[g.f[-1][1]] - g.v[g.f[-1][0]], g.v[g.f[-1][2]] - g.v[g.f[-1][0]]), n) < 0:
             g.f = [x[::-1] for x in g.f]
-        g.paint(RED if kind == 'p' else WHITE)
+        g.paint(KIT if kind == 'p' else WHITE)
         g.col[:len(ed), :3] = rgb(INK)
         out.setdefault(kind, []).append(g)
     return [join(v) for v in out.values()]
@@ -808,7 +813,7 @@ for g in football():
 HOT, WARM, COOL = '#fff3a0', '#ff9d1c', '#ff3a0c'
 
 
-def tongue(path, w, a=(.95, .95, .0), cols=(HOT, WARM, COOL), sides=6, res=3, prof=(0, .8, 1, .62, 0), flat=1.0):
+def tongue(path, w, a=(.95, .95, .0), cols=(HOT, WARM, COOL), sides=9, res=4, prof=(0, .8, 1, .62, 0), flat=1.0):
     """One see-through tongue of fire along a path, with colour and fade running from root to tip."""
     path = np.asarray(path, float)
     pr = np.interp(np.linspace(0, 1, len(path)), np.linspace(0, 1, len(prof)), prof) * w
@@ -838,7 +843,7 @@ shell.v += P0
 fxadd(shell, 'fx_fire')
 for i in range(8):
     a, L = 2 * math.pi * i / 8, (.62 if i % 2 else .46)
-    fxadd(tongue([pol(.135, a, -.08), pol(.178, a + .04, .01), pol(.160, a + .12, .15), pol(.095, a + .22, .15 + L * .45), pol(.02, a + .3, .15 + L)], .062, (.75, .9, .2), sides=8, prof=(0, .6, 1, .6, 0)), 'fx_fire')
+    fxadd(tongue([pol(.135, a, -.08), pol(.178, a + .04, .01), pol(.160, a + .12, .15), pol(.095, a + .22, .15 + L * .45), pol(.02, a + .3, .15 + L)], .062, (.75, .9, .2), sides=16, res=5, prof=(0, .6, 1, .6, 0)), 'fx_fire')
 # Its trail, one metre long; the clip stretches it: a hot core in a smooth cone, both running out to a point.
 fxadd(tongue([(0, t, 0) for t in np.linspace(0, 1, 7)], .150, (.75, .65, 0), (WARM, WARM, COOL), 16, 4, prof=(.9, 1, .80, .60, .40, .20, 0)), 'fx_trail')
 fxadd(tongue([(0, t, 0) for t in np.linspace(0, .72, 7)], .085, (.95, .9, 0), (HOT, HOT, WARM), 12, 4, prof=(1, 1, .82, .62, .42, .2, 0)), 'fx_trail')
@@ -852,10 +857,10 @@ for i in range(3):
     a0 = 2 * math.pi * i / 3
     q = [V(math.cos(a0 - t * 2.3) * (.72 - .10 * t), math.sin(a0 - t * 2.3) * (.72 - .10 * t), .10 * i - .12 - .16 * t) for t in np.linspace(0, 1, 9)]
     fxadd(tongue(q, .062, (.95, .8, 0), flat=.8, prof=(0, .9, 1, .6, 0)), 'fx_swirl')
-    fxadd(tongue([p * (1.13, 1.13, 1) + (0, 0, .09) for p in q[1:7]], .026, (.9, .8, 0), (HOT, HOT, WARM), 6, 4), 'fx_swirl')
+    fxadd(tongue([p * (1.13, 1.13, 1) + (0, 0, .09) for p in q[1:7]], .026, (.9, .8, 0), (HOT, HOT, WARM), 8, 4), 'fx_swirl')
 # The sweep of the boot: a flat crescent, hot at its outer edge, that ends at the ball.
 for r0, r1, a0, c, z in ((.42, .74, -245, WARM, 0), (.60, .76, -225, HOT, .012)):
-    g = arc(r0, r1, a0, -86, 30).rot(-90, 0, 0)
+    g = arc(r0, r1, a0, -86, 48).rot(-90, 0, 0)
     g.v[:, 1] *= -1
     g.f = [f[::-1] for f in g.f]
     g.col[:, :3] = rgb(c)
@@ -865,15 +870,15 @@ for r0, r1, a0, c, z in ((.42, .74, -245, WARM, 0), (.60, .76, -225, HOT, .012))
 for i in range(9):
     a = 2 * math.pi * i / 9
     L = .46 if i % 2 else .62
-    fxadd(tongue([pol(.03, a), pol(.16, a, -.02), pol(.32, a, -.02), pol(L, a, 0)], .040, (1, .95, .3), (HOT, HOT, WARM), 6, 3), 'fx_flash')
-fxadd(ball(.13, 16, 10).paint('#ffffff', alpha=.95).use('fx').move(*P0), 'fx_flash')
+    fxadd(tongue([pol(.03, a), pol(.16, a, -.02), pol(.32, a, -.02), pol(L, a, 0)], .040, (1, .95, .3), (HOT, HOT, WARM), 9, 4), 'fx_flash')
+fxadd(ball(.13, 22, 12).paint('#ffffff', alpha=.95).use('fx').move(*P0), 'fx_flash')
 # Impact: nine great petals, nine hot ones inside them, a shock ring and embers.
 for i in range(9):
     a = 2 * math.pi * i / 9 + math.pi / 2
     k = 1.0 if i % 2 == 0 else .82
-    fxadd(tongue([pol(.05, a, .05), pol(.34, a + .05, -.12), pol(.70 * k, a + .20, -.10), pol(1.02 * k, a + .30, .06), pol(1.38 * k, a + .22, .28)], .20, (.95, .92, .55), (HOT, WARM, COOL), 8, 4, flat=.75), 'fx_burst')
+    fxadd(tongue([pol(.05, a, .05), pol(.34, a + .05, -.12), pol(.70 * k, a + .20, -.10), pol(1.02 * k, a + .30, .06), pol(1.38 * k, a + .22, .28)], .20, (.95, .92, .55), (HOT, WARM, COOL), 12, 5, flat=.75), 'fx_burst')
     a += math.pi / 9
-    fxadd(tongue([pol(.03, a, -.10), pol(.24, a, -.24), pol(.48, a + .12, -.26), pol(.80, a + .16, -.12)], .13, (1, .95, .6), ('#ffffff', HOT, WARM), 7, 3), 'fx_burst2')
+    fxadd(tongue([pol(.03, a, -.10), pol(.24, a, -.24), pol(.48, a + .12, -.26), pol(.80, a + .16, -.12)], .13, (1, .95, .6), ('#ffffff', HOT, WARM), 10, 4), 'fx_burst2')
 fxadd(ball(.30, 20, 12).paint(HOT, alpha=.85).use('fx').move(*P0), 'fx_burst2')
 fxadd(halo(1.0, .035, HOT, .9, 48, 6), 'fx_shock')
 fxadd(halo(1.10, .018, WARM, .7, 40, 4), 'fx_shock')
@@ -893,7 +898,7 @@ for i in range(9):
 # The ball catches fire.
 for i in range(7):
     a = 2 * math.pi * i / 7
-    fxadd(tongue([pol(.14, a), pol(.22, a + .1), pol(.30, a + .35), pol(.40, a + .5)], .045, (.9, .95, .3), sides=6), 'fx_pop')
+    fxadd(tongue([pol(.14, a), pol(.22, a + .1), pol(.30, a + .35), pol(.40, a + .5)], .045, (.9, .95, .3)), 'fx_pop')
 
 # Defend: a wheel of fire. Its flames all lean one way, so that it reads as spinning.
 RR = .62

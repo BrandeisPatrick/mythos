@@ -14,10 +14,10 @@ function duel(seed = 1) {
   return d;
 }
 
-test('start: 8000 life, five cards, then one drawn', () => {
+test('start: 8000 life, five cards; only the second player draws at first', () => {
   const d = new Duel(cards, buildDeck(cards), buildDeck(cards), 5);
   assert.equal(d.side[0].life, 8000); assert.equal(d.side[0].hand.length, 5);
-  d.begin(); assert.equal(d.me.hand.length, 6); assert.equal(d.me.deck.length, 18);
+  d.begin(); assert.equal(d.me.hand.length, 5); d.finish(); assert.equal(d.me.hand.length, 6); assert.equal(d.me.deck.length, 18);
 });
 test('nobody attacks on the very first turn', () => {
   const d = duel(); d.turn = 1; d.me.field[0] = mon('small');
@@ -136,14 +136,14 @@ test('Fish: a small one comes when one falls, once a turn', () => {
 });
 test('Tech grows, Garden drains, Undead rises', () => {
   let d = styled('Tech'); d.me.field[0] = mon('small'); next(d); assert.equal(d.atk(0, d.me.field[0]), 2100); assert.equal(d.def(0, d.me.field[0]), 1600);
-  d = styled('Garden'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); next(d); assert.equal(d.foe.life, 7400); assert.equal(d.me.life, 8600);
+  d = styled('Garden'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); next(d); assert.equal(d.foe.life, 7200); assert.equal(d.me.life, 8800);
   d = styled('Undead'); d.me.grave.push(inHand('boss'), inHand('wall')); next(d); assert.equal(d.me.field[2].slug, 'wall'); assert.equal(d.me.field[2].pos, 'def'); assert.equal(d.me.grave.length, 1);
 });
 test('Garden can win at the start of its turn', () => {
   const d = styled('Garden'); d.me.field[0] = mon('small'); d.foe.life = 200; next(d); assert.equal(d.winner, 0);
 });
 test('Sports: stronger together. Myth: strong walls. Dino: through defenders. Shadow: ambush', () => {
-  let d = styled('Sports'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.me.field[2] = mon('small'); assert.equal(d.atk(0, d.me.field[0]), 2100);
+  let d = styled('Sports'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.me.field[2] = mon('small'); assert.equal(d.atk(0, d.me.field[0]), 2000);
   d = styled(null, 'Myth'); d.me.field[0] = mon('mid'); d.foe.field[0] = mon('wall', { pos: 'def' }); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.me.life, 7300);
   d = styled('Dino'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { pos: 'def' }); d.attack(0, 0); assert.equal(d.foe.life, 6400);
   d = styled(null, 'Shadow'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('small', { pos: 'def', hidden: true }); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.me.life, 7900); assert.equal(d.atk(1, d.foe.field[0]), 2400);
@@ -159,4 +159,16 @@ test('every style: 30 cards, known spells, legal duels to the end', () => {
       }
     }
   }
+});
+test('Candy: who battles it sticks and weakens. Clockwork: patience pays', () => {
+  let d = styled(null, 'Candy'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small'); d.attack(0, 0);
+  assert.equal(d.atk(0, d.me.field[0]), 2400); next(d); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
+  d = styled('Candy'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('wall', { pos: 'def' }); d.attack(0, 0); d.finish(); d.foe.field[0] && (d.me.field[0].pos = 'atk'); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
+  d = styled('Clockwork'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.attack(0); d.finish(); assert.equal(d.atk(0, d.foe.field[0]), 1800); assert.equal(d.atk(0, d.foe.field[1]), 2500);
+});
+test('Arcade: one extra life. Racer: fast for one turn. Band: once more. Western: heads or tails', () => {
+  let d = styled(null, 'Arcade'); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('small'); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.foe.life, 6900); d.attack(1, 0); assert.equal(d.foe.field[0], null);
+  d = styled('Racer'); const a = inHand('small'); d.me.hand = [a]; d.summon(a.id); assert.equal(d.atk(0, d.me.field[2]), 3000); d.finish(); assert.equal(d.atk(0, d.foe.field[2]), 1800);
+  d = styled('Band'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('small'); d.foe.field[2] = mon('small'); d.attack(0, 0); assert.equal(d.canAttack(0), true); d.attack(0, 1); assert.equal(d.canAttack(0), false);
+  const seen = new Set(); for (let i = 0; i < 40; i++) { d = duel(i + 1); d.side[0].style = 'Western'; d.me.field[0] = mon('small'); const ev = d.attack(0); assert.equal(ev[0].e, 'coin'); seen.add(8000 - d.foe.life); } assert.deepEqual([...seen].sort(), [1800, 3000]);
 });

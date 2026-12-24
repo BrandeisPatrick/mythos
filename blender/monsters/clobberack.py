@@ -15,8 +15,10 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-GREEN, GREEN2, GREEN3 = '#0f7a43', '#1fa65c', '#07472b'      # the team's forest green: main, light, deep
-CREAM, CREAM2 = '#fff3d6', '#dfc89a'
+ORANGE, ORANGE2, ORANGE3 = '#f47b20', '#ff9c45', '#cf5a0e'     # the team's orange: main, light, deep
+TRIM, TRIM2 = '#27305a', '#1a2142'                            # the one dark trim
+CHALK = '#fff8ec'                                            # pinstripes, letters, numbers
+LEAF = '#2fa84a'
 GOLD, GOLD2 = '#ffc42b', '#d98a12'
 SKIN, SKIN2, SKIN3 = '#94707c', '#c29aa4', '#66495e'         # bare face and hands
 FUR, FUR2 = '#2c3040', '#454c62'
@@ -386,7 +388,7 @@ def star2(n, R, r, phase=90):
     return np.stack([q * np.cos(a), q * np.sin(a)], 1)
 
 
-def mark(S, c, r, badge=GREEN, rim=GOLD, leaf_=CREAM, h=.004, mat='cloth', deg=20):
+def mark(S, c, r, badge=TRIM, rim=CHALK, leaf_=CHALK, h=.004, mat='cloth', deg=20):
     """The team mark: an oak leaf on a round badge with a rim."""
     c = V(*c)
     return [patch(circle(r * 1.20, c, 30), S, h, r * .4, col=rim, mat='metal' if rim == GOLD else mat), patch(circle(r, c, 28), S, h + .006, r * .4, col=badge, mat=mat),
@@ -397,7 +399,7 @@ FOUR = V((.36, 0), (.57, 0), (.57, .22), (.68, .22), (.68, .41), (.57, .41), (.5
 FOUR_H = V((.36, .41), (.36, .74), (.18, .41)) - (.34, .5)
 
 
-def number44(S, c, H, col=GREEN, edge=GOLD, h=.004, rim=.018, st=.04, gap=.10):
+def number44(S, c, H, col=CHALK, edge=TRIM, h=.004, rim=.018, st=.04, gap=.10):
     out = []
     for q in (-1, 1):
         d = V(c[0] + q * (.34 + gap / 2) * H, c[1])
@@ -534,7 +536,7 @@ for q in (1, -1):
     caps.append(ball((.25, .15, .19), 28, 18).move(q * .20, -.20, 1.55))        # chest
 hump = ball((.40, .24, .30), 36, 22).move(0, .13, 1.62)
 jersey = fuse([torso, *caps, hump], voxel=.033, smooth=8, tris=8000)
-jersey.grad(CREAM2, CREAM, 'z', .95, 1.35).use('cloth').surface('smooth')
+jersey.grad(ORANGE3, ORANGE, 'z', .95, 1.35).use('cloth').surface('smooth')
 J = Cast(jersey)
 kit = []
 WAIST = .985
@@ -544,20 +546,20 @@ for i in range(26):
     d = V(math.sin(a), -math.cos(a), 0)
     top = 1.80 if abs(math.sin(a)) < .72 else 1.46
     P, N = zip(*[J.hit(V(0, .02, z), -d, 2.0) for z in np.linspace(1.02, top, 12)])
-    kit.append(strap(P, N, .017, .004, GREEN, taper=np.r_[np.ones(11), .8]))
+    kit.append(strap(P, N, .017, .004, CHALK, taper=np.r_[np.ones(11), .8]))
 front, back = J.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), J.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
 kit += number44(back, (0, 1.36), .43, h=.012)
 pl = V((-.35, -.082), (.35, -.082), (.37, 0), (.35, .082), (-.35, .082), (-.37, 0))
 pback = J.plane((0, 0, 1.70), (-1, 0, 0), (0, .10, 1), (0, -1, -.45))
-kit.append(patch(grow(pl, .017), pback, .012, .05, .004, col=GOLD, mat='metal'))
-kit.append(patch(pl, pback, .020, .05, .004, col=GREEN3))
-kit += word('CLOBBER', pback, (0, 0), .105, .026, .088, CREAM, h=.024)
+kit.append(patch(grow(pl, .017), pback, .012, .05, .004, col=CHALK))
+kit.append(patch(pl, pback, .020, .05, .004, col=TRIM))
+kit += word('CLOBBER', pback, (0, 0), .105, .026, .088, CHALK, h=.024)
 # Front: placket with three gold buttons, a small 44 and the badge over the heart.
 P, N = zip(*[J.hit((0, 0, z), (0, 1, 0)) for z in np.linspace(1.80, 1.0, 16)])
-kit.append(strap(P, N, .070, .013, CREAM))
+kit.append(strap(P, N, .070, .013, ORANGE))
 for q in (1, -1):
     P, N = zip(*[J.hit((q * .044, 0, z), (0, 1, 0)) for z in np.linspace(1.80, 1.0, 16)])
-    kit.append(strap(P, N, .015, .012, GREEN))
+    kit.append(strap(P, N, .015, .012, CHALK))
 for z in (1.60, 1.40, 1.20):
     p, n = J.hit((0, 0, z), (0, 1, 0))
     kit.append(tidy(ball((.026, .012, .026), 14, 8).aim(p + n * .016, (0, 0, 1), n).paint(GOLD).use('metal')))
@@ -566,15 +568,15 @@ kit += number44(front, (-.245, 1.50), .17, rim=.012, st=.03, h=.010)
 for q in (1, -1):                              # shoulder caps: badge on top, two bands at the sleeve's end
     s = V(q, 1, 1)
     top = J.plane(s * ap(.02), (0, q, 0), tuple(-AD * s), tuple(-AN * s))
-    kit += mark(top, (.02, .0), .098, h=.004, badge=GREEN)
-    for x, w, c, t in ((.236, .052, GREEN, .012), (.193, .016, GOLD, .008)):
+    kit += mark(top, (.02, .0), .098, h=.004)
+    for x, w, c, t in ((.236, .052, TRIM, .012), (.193, .016, CHALK, .008)):
         P, N = around(J, 0, r=.5, n=40, axis=AD * s, c=s * ap(x), u=(0, 1, 0))
         kit.append(strap(P, N, w, t, c, closed=True))
 m.add(jersey, bones=BODY, power=5)
 for g in kit:
     m.add(g, bones=BODY, power=5)
 # Collar: a thick green roll that lies on the shoulders.
-for r, dz, w, t, c in ((1.0, 0, .062, .024, GREEN), (1.17, -.02, .018, .014, GOLD)):
+for r, dz, w, t, c in ((1.0, 0, .062, .024, TRIM), (1.17, -.02, .018, .014, CHALK)):
     P, N = [], []
     for a in np.linspace(0, 2 * np.pi, 48, endpoint=False):
         o = V(math.sin(a) * .285 * r, -.045 - math.cos(a) * .245 * r, 1.90 + dz - .10 * math.cos(a))
@@ -588,7 +590,7 @@ for r, dz, w, t, c in ((1.0, 0, .062, .024, GREEN), (1.17, -.02, .018, .014, GOL
 LEGS = ['hips', 'leg1.L', 'leg1.R', 'leg2.L', 'leg2.R']
 pel = tube([(0, .03, 1.02), (0, .04, .92), (0, .05, .83), (0, .05, .765)], [(.375, .305), (.40, .33), (.37, .31), (.22, .20)], sides=44, res=6)
 lg = [tube([(q * .205, .03, .90), (q * .250, .01, .74), (q * .295, -.01, .58), (q * .306, -.01, .48), (q * .308, .0, .39)], [.205, .212, .192, .172, .158], sides=36, res=6, cap='flat') for q in (1, -1)]
-pants = fuse([pel, *lg], voxel=.031, smooth=6, tris=6000).grad(CREAM2, CREAM, 'z', .40, .75).use('cloth').surface('smooth')
+pants = fuse([pel, *lg], voxel=.031, smooth=6, tris=6000).grad(ORANGE3, ORANGE, 'z', .40, .75).use('cloth').surface('smooth')
 H = Cast(pants)
 trim = []
 for q in (1, -1):
@@ -600,85 +602,85 @@ for q in (1, -1):
         hi = .93 if abs(a) < 80 else .86 if abs(a) < 100 else .62
         P, N = zip(*[H.hit(axis(z), -d, 1.2) for z in np.linspace(.415, hi, 12)])
         if a:
-            trim.append(strap(P, N, .015, .004, GREEN))
+            trim.append(strap(P, N, .015, .004, CHALK))
         else:
-            trim += [strap(P, N, .088, .005, GOLD), strap(P, N, .064, .011, GREEN)]
+            trim += [strap(P, N, .088, .005, CHALK), strap(P, N, .064, .011, TRIM)]
     P, N = around(H, .405, r=.215, n=36, c=(q * .308, .0, 0))
-    trim.append(strap(P, N, .040, .014, GREEN, closed=True))
+    trim.append(strap(P, N, .040, .014, TRIM, closed=True))
 m.add(pants, bones=LEGS, power=5)
 for g in trim:
     m.add(g, bones=LEGS, power=5)
 P, N = around(H, .985, r=.8, n=56, c=(0, .03, 0))
 P = P + N * .010
-m.add(strap(P, N, .084, .020, GREEN3, 'skin', closed=True), 'hips')
+m.add(strap(P, N, .084, .020, TRIM2, 'skin', closed=True), 'hips')
 for e in (.036, -.036):
     m.add(strap(P + (0, 0, e) + N * .012, N, .014, .010, GOLD, 'metal', closed=True), 'hips')
 for a in (-52, -28, 28, 52, 128, 152, 208, 232):   # belt loops
     i = int(round((a + 270) % 360 / 360 * 56)) % 56
-    m.add(strap([P[i] + N[i] * .022 + (0, 0, z) for z in (-.058, 0, .058)], [N[i]] * 3, .040, .012, CREAM), 'hips')
+    m.add(strap([P[i] + N[i] * .022 + (0, 0, z) for z in (-.058, 0, .058)], [N[i]] * 3, .040, .012, ORANGE), 'hips')
 bk = rounded([(-.105, -.062), (.105, -.062), (.125, 0), (.105, .062), (-.105, .062), (-.125, 0)], 3)
 p = P[np.argmin(P[:, 1])]
 Sb = lambda uv, h=0.0: np.stack([np.atleast_2d(uv)[:, 0], p[1] - .022 - np.broadcast_to(h, len(np.atleast_2d(uv))) + np.atleast_2d(uv)[:, 0] ** 2 * .9, .985 + np.atleast_2d(uv)[:, 1]], 1)
 m.add(patch(bk, Sb, .022, .03, .008, col=GOLD, mat='metal', dome=.008), 'hips')
-m.add(patch(grow(bk, -.026), Sb, .034, .03, .005, col=GREEN3, mat='skin', dome=.006), 'hips')
+m.add(patch(grow(bk, -.026), Sb, .034, .03, .005, col=TRIM2, mat='skin', dome=.006), 'hips')
 m.add(patch(turn2(oak(), 90, .125), Sb, .040, .02, .004, col=GOLD, mat='metal'), 'hips')
 # Back pocket.
 Hb = H.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
-m.add(patch(rounded([(.12, .78), (.30, .78), (.30, .90), (.12, .90)], 2), Hb, .010, .03, .004, col=CREAM2), 'hips')
-m.add(patch(V((.11, .895), (.31, .895), (.31, .922), (.11, .922)), Hb, .014, .03, .004, col=GREEN), 'hips')
+m.add(patch(rounded([(.12, .78), (.30, .78), (.30, .90), (.12, .90)], 2), Hb, .010, .03, .004, col=ORANGE3), 'hips')
+m.add(patch(V((.11, .895), (.31, .895), (.31, .922), (.11, .922)), Hb, .014, .03, .004, col=TRIM), 'hips')
 p, n = H.hit((-.21, 0, .845), (0, -1, 0))
 m.add(tidy(ball((.022, .010, .022), 12, 8).aim(p + n * .014, (0, 0, 1), n).paint(GOLD).use('metal')), 'hips')
 
 # ================================================================ legs: sock and boot
 
 sock = tube([(.304, .0, .43), (.306, .012, .36), (.309, .026, .27), (.310, .036, .19), (.310, .036, .13)], [.140, .148, .138, .112, .112], sides=32, res=5, cap='flat')
-m.add(tidy(sock.grad(GREEN3, GREEN, 'z', .14, .34).use('cloth')), 'leg2.L', mirror=True)
+m.add(tidy(sock.grad(TRIM2, TRIM, 'z', .14, .34).use('cloth')), 'leg2.L', mirror=True)
 SK = Cast(sock)
-for z, w, c in ((.330, .032, CREAM), (.278, .032, CREAM), (.304, .014, GOLD)):
+for z, w, c in ((.330, .032, CHALK), (.278, .032, CHALK), (.304, .014, ORANGE)):
     P, N = around(SK, z, r=.3, n=32, c=(.31, .02, 0))
     m.add(strap(P, N, w, .008, c, closed=True), 'leg2.L', mirror=True)
 FX0 = .315
 boot = fuse([ball((.125, .130, .105), 24, 16).move(FX0, .055, .125), ball((.145, .19, .098), 24, 16).move(FX0, -.13, .110), ball((.140, .135, .076), 24, 16).move(FX0, -.265, .092),
              tube([(FX0, .035, .225), (FX0, .03, .16), (FX0, -.03, .11)], [.124, .124, .11], sides=28, cap='flat')], voxel=.021, smooth=6, tris=2400)
 boot.v[:, 2] = np.maximum(boot.v[:, 2], .055)
-m.add(tidy(boot.grad(GREEN3, GREEN, 'z', .06, .20).use('bone')), 'foot.L', mirror=True)
+m.add(tidy(boot.grad(ORANGE3, ORANGE, 'z', .06, .20).use('bone')), 'foot.L', mirror=True)
 B = Cast(boot)
 sol = [(.0, .185), (.080, .160), (.118, .07), (.108, -.06), (.142, -.18), (.132, -.31), (.070, -.395), (-.012, -.410), (-.088, -.375), (-.130, -.29), (-.126, -.17), (-.100, -.06), (-.110, .07), (-.076, .16)]
-m.add(tidy(extrude(rounded(sol, 3), .046, .012).rot(-90, 0, 0).move(FX0, 0, .052).paint(CREAM).use('bone')), 'foot.L', mirror=True)
+m.add(tidy(extrude(rounded(sol, 3), .046, .012).rot(-90, 0, 0).move(FX0, 0, .052).paint(CHALK).use('bone')), 'foot.L', mirror=True)
 for x, y in ((.065, .10), (-.065, .10), (.085, -.17), (-.078, -.17), (.060, -.31), (-.052, -.31)):
     m.add(tidy(tube([(FX0 + x, y, .04), (FX0 + x, y, .0)], [.034, .022], sides=14, cap='flat', sharp=40).paint(GOLD).use('metal')), 'foot.L', mirror=True)
 T = B.plane((FX0, 0, 0), (1, 0, 0), (0, -1, 0), (0, 0, -1))
-m.add(patch(rounded([(-.050, .06), (.050, .06), (.060, .20), (0, .235), (-.060, .20)], 3), T, .004, .03, .003, col=CREAM), 'foot.L', mirror=True)
+m.add(patch(rounded([(-.050, .06), (.050, .06), (.060, .20), (0, .235), (-.060, .20)], 3), T, .004, .03, .003, col=CHALK), 'foot.L', mirror=True)
 for y in (.085, .130, .175):
     q = V((-.075, y - .012), (-.03, y), (.03, y), (.075, y - .012))
-    m.add(strap(T(q, .012), T(q, .04) - T(q, .012), .021, .009, GREEN), 'foot.L', mirror=True)
+    m.add(strap(T(q, .012), T(q, .04) - T(q, .012), .021, .009, TRIM), 'foot.L', mirror=True)
 for q in (1, -1):
     S = B.plane((FX0, 0, 0), (0, -1, 0), (0, 0, 1), (-q, 0, 0))
     for a in range(2):
         k = V((-.075 + a * .065, .088), (-.020 + a * .065, .195))
         k = np.array([k[0] + (k[1] - k[0]) * t for t in np.linspace(0, 1, 5)])
-        m.add(strap(S(k, .002), S(k, .03) - S(k, .002), .032, .007, GOLD if a else CREAM), 'foot.L', mirror=True)
+        m.add(strap(S(k, .002), S(k, .03) - S(k, .002), .032, .007, TRIM if a else CHALK), 'foot.L', mirror=True)
 P, N = around(B, .212, r=.3, n=32, c=(FX0, .035, 0))
-m.add(strap(P, N, .036, .014, GOLD, closed=True), 'foot.L', mirror=True)
+m.add(strap(P, N, .036, .014, TRIM, closed=True), 'foot.L', mirror=True)
 
 # ================================================================ arms and hands
 
 ARM = ['arm1.L', 'arm2.L']
 arm = tube([ap(.10), ap(.28), ap(.42), ap(UA), ap(.66), ap(.80), ap(.93), ap(1.0)], [.180, .180, .160, .158, .195, .195, .142, .120], sides=36, res=6, cap='flat')
-m.add(tidy(arm.paint(GREEN).use('cloth')), bones=ARM, power=6, mirror=True)
+m.add(tidy(arm.paint('#e56a14').use('cloth')), bones=ARM, power=6, mirror=True)
 AR = Cast(arm)
-for x, w, c in ((.64, .058, CREAM), (.735, .058, CREAM), (.83, .058, CREAM), (.6875, .016, GOLD), (.7825, .016, GOLD)):
+for x, w, c in ((.64, .058, CHALK), (.735, .058, CHALK), (.83, .058, CHALK), (.6875, .016, TRIM), (.7825, .016, TRIM)):
     P, N = around(AR, x, r=.4, n=36, axis=AD, c=SH, u=(0, 1, 0))
     m.add(strap(P, N, w, .006, c, closed=True), bones=ARM, power=6, mirror=True)
 # Right elbow, the one that faces the pitcher: a batter's guard, one plate over another, with the leaf on it.
 gS = AR.plane(ap(.50), (0, 1, 0), tuple(-AD), tuple(-AN))
 o8 = lambda w, h, c: V((-w + c, -h), (w - c, -h), (w, -h + c), (w, h - c), (w - c, h), (-w + c, h), (-w, h - c), (-w, -h + c))
-for g in (patch(o8(.128, .135, .05), gS, .020, .04, .010, col=GOLD, mat='metal'), patch(o8(.108, .115, .044), gS, .034, .035, .010, col=CREAM, mat='bone', dome=.018),
-          patch(turn2(oak(), 0, .125), gS, .052, .025, .004, col=GREEN, mat='bone')):
+for g in (patch(o8(.128, .135, .05), gS, .020, .04, .010, col=TRIM), patch(o8(.108, .115, .044), gS, .034, .035, .010, col=CHALK, mat='bone', dome=.018),
+          patch(turn2(oak(), 0, .125), gS, .052, .025, .004, col=ORANGE, mat='bone')):
     m.add(g.mirrored(), bones=[b[:-1] + 'R' for b in ARM], power=6)
 for x in (.43, .575):
     P, N = around(AR, x, r=.4, n=36, axis=AD, c=SH, u=(0, 1, 0))
-    m.add(strap(P, N, .040, .014, GREEN3, closed=True).mirrored(), bones=[b[:-1] + 'R' for b in ARM], power=6)
+    m.add(strap(P, N, .040, .014, TRIM, closed=True).mirrored(), bones=[b[:-1] + 'R' for b in ARM], power=6)
 # Gloves: green body with a gold knuckle bar, bare thick fingers in half sleeves.
 HAND = ['hand.L', 'fing.L', 'tip.L', 'thumb.L']
 loc = lambda g: g.warp(lambda v: np.array([ap(*p) for p in v]))
@@ -691,16 +693,16 @@ hand = fuse([*palm, *fingers, th], voxel=.0135, smooth=5, tris=3400)
 hand.paint(SKIN3).tint(SKIN, lambda v, n: smoothstep(-(n @ AN), .1, .6))
 hx = lambda v: (v - SH) @ AD - W
 on_th = lambda v: smoothstep(-v[:, 1], .10, .12)
-crisp(hand, lambda v: np.where(v[:, 1] < -.108, .080, .165) - hx(v), GREEN, .017)
+crisp(hand, lambda v: np.where(v[:, 1] < -.108, .080, .165) - hx(v), TRIM, .017)
 m.add(tidy(hand), bones=HAND, power=7, mirror=True)
 HD = Cast(hand)
 hS = HD.plane(ap(W), (0, 1, 0), tuple(-AD), tuple(-AN))
 m.add(patch(rounded([(-.105, -.165), (.105, -.165), (.100, -.120), (-.100, -.120)], 2), hS, .006, .03, .005, col=GOLD, mat='metal', dome=.010), 'hand.L', mirror=True)
-for g in (patch(circle(.052, (0, -.062), 22), hS, .003, .03, .003, col=CREAM), patch(turn2(oak(), 0, .078, (0, -.062)), hS, .008, .02, .002, col=GREEN)):
+for g in (patch(circle(.052, (0, -.062), 22), hS, .003, .03, .003, col=CHALK), patch(turn2(oak(), 0, .078, (0, -.062)), hS, .008, .02, .002, col=ORANGE)):
     m.add(g, 'hand.L', mirror=True)
 P, N = around(HD, W - .012, r=.3, n=30, axis=AD, c=SH, u=(0, 1, 0))
-m.add(strap(P, N, .062, .018, GOLD, closed=True), 'hand.L', mirror=True)
-m.add(strap(P + N * .014, N, .022, .010, GREEN3, closed=True), 'hand.L', mirror=True)
+m.add(strap(P, N, .062, .018, ORANGE, closed=True), 'hand.L', mirror=True)
+m.add(strap(P + N * .014, N, .022, .010, CHALK, closed=True), 'hand.L', mirror=True)
 
 # ================================================================ head
 
@@ -809,13 +811,13 @@ th_ = np.linspace(-180, 180, N1, endpoint=False)
 rings = [dome(V(0.), V(0.), 0.)[0]]
 rings += [dome(th_, rim(th_) * t, 0.)[0] for t in np.linspace(0, 1, N2 + 1)[1:]]
 rings += [dome(th_, rim(th_) * t, -.022)[0] for t in (1.0, .9, .75)]
-hel = _stitch(rings, False, 60).paint(GREEN)
-hel.grad(GREEN, GREEN2, 'z', HC[2] + .05, HC[2] + .32)
+hel = _stitch(rings, False, 60).paint(ORANGE)
+hel.grad(ORANGE, ORANGE2, 'z', HC[2] + .05, HC[2] + .32)
 m.add(hel.use('gem').surface('smooth'), 'head')
 HE = Cast(hel)
 P, N = dome(th_, rim(th_), .0)
-m.add(strap(P, N, .030, .010, GOLD, 'metal', closed=True), 'head')
-for x, w, c, h in ((0, .110, CREAM, .006), (0, .054, GOLD, .011)):       # racing stripe over the crown
+m.add(strap(P, N, .030, .010, TRIM, closed=True), 'head')
+for x, w, c, h in ((0, .110, CHALK, .006), (0, .054, TRIM, .011)):       # racing stripe over the crown
     s = np.linspace(-72, 108, 26)
     P, N = dome(np.where(s < 0, 0, 180.), np.abs(s))
     m.add(strap(P, N, w, h, c), 'head')
@@ -824,18 +826,18 @@ m.add(tidy(ball((.030, .030, .018), 16, 8).aim(P[0] + N[0] * .016, N[0]).paint(G
 for q in (1, -1):                              # three vents a side
     for t, a, b in ((46, 38, 62), (64, 34, 62), (82, 38, 62)):
         P, N = dome(np.full(6, float(q * t)), np.linspace(a, b, 6))
-        m.add(strap(P, N, .028, .005, GREEN3, taper=V(.5, .9, 1, 1, .9, .5)), 'head')
+        m.add(strap(P, N, .028, .005, TRIM, taper=V(.5, .9, 1, 1, .9, .5)), 'head')
 # Brim: a short upturned bill.
 t = np.linspace(-58, 58, 23)
 a, na = dome(t, rim(t) - 2, .004)
 ln = .115 * np.cos(np.radians(t / 58 * 90)) ** .55 + .004
 dr = np.stack([np.sin(np.radians(t * .55)), -np.cos(np.radians(t * .55)), np.full(len(t), .10)], 1)
 curves = [a + dr * (ln * k)[:, None] + V(0, 0, .022) * (4 * k * (1 - k)) for k in (0, .33, .66, 1)]
-m.add(tidy(loft(curves, res=1, cross=3, thick=.022).paint(GREEN3).use('gem')), 'head')
-m.add(bead(curves[-1], .0155, GOLD, res=1, sides=10, mat='metal'), 'head')
+m.add(tidy(loft(curves, res=1, cross=3, thick=.022).paint(ORANGE3).use('gem')), 'head')
+m.add(bead(curves[-1], .0155, TRIM, res=1, sides=10), 'head')
 # The ear guard carries the badge.
 eg = lambda uv, h=0.0: dome(-92 + np.atleast_2d(uv)[:, 0] / .285 * 57.3, 112 - np.atleast_2d(uv)[:, 1] / HR[2] * 57.3, np.broadcast_to(h, len(np.atleast_2d(uv))))[0]
-for g in mark(eg, (0, -.01), .058, badge=CREAM, rim=GOLD, leaf_=GREEN, deg=0):
+for g in mark(eg, (0, -.01), .058, deg=0):
     m.add(g, 'head')
 # The free ear.
 ear = [tidy(ball((.030, .062, .072), 20, 12).move(*hp(.232, .0, -.055)).paint(SKIN).use('skin')), tidy(ball((.020, .036, .044), 16, 10).move(*hp(.254, -.008, -.055)).paint(SKIN3).use('skin'))]
@@ -880,7 +882,7 @@ for z, r, w in ((.93, .104, .052), (1.62, .194, .050)):
 m.add(tidy(lathe_at([(.0001, -.012), (.050, -.008), (.076, .020), (.074, .050), (.048, .072)], 28, 4).paint(GOLD).use('metal')), 'bat')
 a = np.linspace(0, 2 * np.pi * 9, 170)         # the wrapped grip
 P = np.stack([np.cos(a) * .047, np.sin(a) * .047, np.linspace(.085, .60, 170)], 1) + BO
-m.add(strap(P, (P - BO) * (1, 1, 0), .062, .010, GREEN), 'bat')
+m.add(strap(P, (P - BO) * (1, 1, 0), .062, .010, TRIM), 'bat')
 for z in (.085, .605):
     P = np.array([(math.cos(a) * .052, math.sin(a) * .052, z) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]) + BO
     m.add(strap(P, (P - BO) * (1, 1, 0), .026, .010, GOLD, 'metal', closed=True), 'bat')
@@ -891,13 +893,13 @@ for d in (V(1, 0, 0), V(-1, 0, 0)):            # a smooth window in the bark, br
     o = rounded([(-.085, -.17), (0, -.205), (.085, -.17), (.100, 0), (.085, .17), (0, .205), (-.085, .17), (-.100, 0)], 3)
     m.add(patch(grow(o, .013), tS, .006, .04, .003, col=GOLD, mat='metal'), 'bat')
     m.add(patch(o, tS, .012, .04, .003, col=WOOD2, mat='bone'), 'bat')
-    m.add(patch(turn2(oak(), 0, .27), tS, .017, .03, .003, col=GREEN, mat='bone'), 'bat')
+    m.add(patch(turn2(oak(), 0, .27), tS, .017, .03, .003, col=ORANGE3, mat='bone'), 'bat')
 # It is still alive: one twig, two leaves.
 m.add(tidy(tube([bt(0, .165, 1.40), bt(0, .215, 1.44), bt(0, .245, 1.51)], [.024, .019, .014], sides=12, res=5).paint(WOOD).use('bone')), 'bat')
 m.bones['sprig'] = (BO + V(0, .235, 1.49), BO + V(0, .30, 1.66), 'bat')
 for d, L in (((.55, .5, .8), .25), ((-.6, .55, .6), .21)):
     g = plate(turn2(oak(), 0, 1.0), thick=.05, bulge=.05, rings=2).scale(L, L * .55, L).move(0, 0, L * .55)
-    g.grad(GREEN, '#7fd64a', 'z')
+    g.grad(LEAF, '#8fe04f', 'z')
     m.add(tidy(g.aim(bt(0, .243, 1.50), d, (0, 1, .5)).use('cloth')), 'sprig')
 
 # ================================================================ ball
@@ -906,12 +908,12 @@ m.add(tidy(ball(BR, 28, 16).move(*BALL0).paint('#fffaf0').use('bone')), 'ball')
 a = np.linspace(0, 2 * np.pi, 72, endpoint=False)
 P = np.stack([np.cos(a) + .44 * np.cos(3 * a), np.sin(a) - .44 * np.sin(3 * a), 1.327 * np.sin(2 * a)], 1)
 P = P / np.linalg.norm(P, axis=1)[:, None]
-m.add(strap(P * BR * 1.0 + BALL0, P, .017, .0045, GREEN, closed=True), 'ball')
+m.add(strap(P * BR * 1.0 + BALL0, P, .017, .0045, ORANGE, closed=True), 'ball')
 for i in range(0, 72, 4):
     t = unit(P[(i + 1) % 72] - P[i - 1])
     s = np.cross(t, P[i])
     k = np.array([unit(P[i] + s * x * .20 + t * abs(x) * .12) for x in (-1, -.5, 0, .5, 1)])
-    m.add(strap(k * BR * 1.004 + BALL0, k, .010, .004, GREEN), 'ball')
+    m.add(strap(k * BR * 1.004 + BALL0, k, .010, .004, ORANGE), 'ball')
 
 # ================================================================ the mitt, modelled at half its size
 
@@ -953,7 +955,7 @@ m.add(MG(g.use('skin').surface('smooth')), 'mitt')
 MT = Cast(mitt)
 mS = MT.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0))
 bS = MT.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
-for g in mark(bS, (0, -.05), .15, badge=GREEN, rim=GOLD, leaf_=CREAM, h=.004, deg=0):
+for g in mark(bS, (0, -.05), .15, h=.004, deg=0):
     m.add(MG(g), 'mitt')
 for c in (124, 152, 180, 208, 236, 264):       # laces along the heel
     a = math.radians(c)
@@ -961,9 +963,9 @@ for c in (124, 152, 180, 208, 236, 264):       # laces along the heel
     d = V(math.sin(a), 0, math.cos(a))
     P = [d * r * q + V(0, y, 0) for q, y in ((.76, -.105), (.86, -.158), (.96, -.156), (1.045, -.085), (1.045, .000), (.95, .075))]
     N = [d * x + V(0, y, 0) for x, y in ((-.5, -1), (-.1, -1), (.6, -.9), (1, -.1), (1, .5), (.6, 1))]
-    m.add(MG(strap(spline(P, 3), spline(N, 3), .040, .011, GREEN2)), 'mitt')
+    m.add(MG(strap(spline(P, 3), spline(N, 3), .040, .011, CHALK)), 'mitt')
 P = [mS((x, z), .006)[0] for x, z in zip(np.linspace(-.40, .335, 14), .30 + .035 * np.cos(np.linspace(-1.6, 1.6, 14)))]    # one lace ties the fingers
-m.add(MG(strap(P, [(0, -1, .1)] * 14, .036, .011, GREEN2)), 'mitt')
+m.add(MG(strap(P, [(0, -1, .1)] * 14, .036, .011, CHALK)), 'mitt')
 # Web between thumb and first finger: a panel with a gold lattice.
 wb = V((.255, .47), (.40, .52), (.52, .36), (.53, .20), (.40, .16), (.27, .28))
 wS = lambda uv, h=0.0: np.stack([np.atleast_2d(uv)[:, 0], -.085 - np.broadcast_to(h, len(np.atleast_2d(uv))), np.atleast_2d(uv)[:, 1]], 1)

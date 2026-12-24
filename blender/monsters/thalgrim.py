@@ -1086,7 +1086,7 @@ def swirl(at, ax, n, R, w, turns, cols, a=.92, r0=.10, dome=.0, seg=20):
         for u in np.linspace(0, 1, seg):
             r, t = r0 + (R - r0) * u ** .9, a0 - turns * 2 * math.pi * u ** .8
             wd = w * math.sin(math.pi * min(u * .93 + .05, 1)) ** .8 * (.45 + .8 * u)
-            P.append([on(r + k * wd * .75, t + k * wd * .55 / max(r, .05)) for k in (-1, -.4, .3, .70, .78, 1)])
+            P.append([on(r + k * wd * .75, t + k * wd * .55 / max(r, .05)) + ax * (.05 + .30 * wd * (k + 1)) for k in (-1, -.4, .3, .70, .78, 1)])      # each arm lies over the next, like a shingle
             Al.append(np.array([a, a, a, a, .97, .97]) * smoothstep(u, 0, .06))
         out.append(strip(P, cols, np.array(Al)))
     return merge(out)
@@ -1201,7 +1201,7 @@ def attack_fx(bodies):
     spin = lambda q: _e(Quaternion(Vector(ax), math.radians(q)))
     play(K, b, (HIT - 1, 0), (HIT + 1, .55, spin(0)), (HIT + 4, 1.0, spin(-70)), (HIT + 8, 1.12, spin(-160)), (HIT + 12, 1.10, spin(-250)), (HIT + 16, 1.0, spin(-340)), (HIT + 20, .72, spin(-440)), (HIT + 23, 0, spin(-520)))
     b = fxb('eye', TGT)
-    m.add(swirl(TGT + ax * .06, ax, 5, .95, .17, -.75, (SEA, AQUA, FOAM, FOAM, FOAM, FOAM), .95, .06, -.30, 18), b)
+    m.add(swirl(TGT + ax * .30, ax, 5, .95, .17, -.75, (SEA, AQUA, FOAM, FOAM, FOAM, FOAM), .95, .06, -.30, 18), b)
     play(K, b, (HIT, 0), (HIT + 2, .7, spin(0)), (HIT + 5, 1.05, spin(110)), (HIT + 9, 1.1, spin(230)), (HIT + 13, 1.0, spin(350)), (HIT + 18, .7, spin(490)), (HIT + 21, 0, spin(570)))
     b = fxb('crown', TGT)
     m.add(crown(TGT, ax, 10, 1.55, .15, .55), b)
@@ -1254,14 +1254,14 @@ def wall(R, H, span, flip, cols, a0, folds, lean, curl):
     P, C, Al = np.zeros((k, n, 3)), np.zeros((k, n, 3)), np.zeros((k, n))
     for j, t in enumerate(np.linspace(-1, 1, k)):
         a = math.radians(span) * t
-        h = H * (1 - .42 * abs(t) ** 2.4) * (1 + .055 * math.cos(t * math.pi * folds))
-        r = R + prof_[:, 0] * curl * H * (1 - .3 * abs(t)) + .05 * np.cos(t * math.pi * folds * 2 + q * 3) + lean * prof_[:, 1]
+        h = H * (1 - .42 * abs(t) ** 2.4) * (1 + .045 * math.cos(t * math.pi * folds))
+        r = R + prof_[:, 0] * curl * H * (1 - .3 * abs(t)) + lean * prof_[:, 1]
         P[j] = np.stack([math.sin(a) * r * flip, .05 - math.cos(a) * r, prof_[:, 1] * h + .01], 1)
         c = mix(cols[0], cols[1], smoothstep(q, .16, .24))
         c = mix(c, cols[2], smoothstep(q, .40, .48))
         fl = smoothstep(np.cos(t * math.pi * folds * 2 + q * 2.2), .80, .92) * smoothstep(q, .10, .2) * smoothstep(q, .66, .55)
         c = c * (1 - .6 * fl[:, None]) + rgb(cols[3]) * .6 * fl[:, None]
-        e = .70 + .035 * math.cos(t * math.pi * folds * 3)
+        e = .70 + .030 * math.cos(t * math.pi * folds)
         lip = np.maximum(smoothstep(q, e, e + .03), smoothstep(abs(t), .965, .985))
         C[j] = c * (1 - lip[:, None]) + rgb(FOAM) * lip[:, None]
         Al[j] = np.maximum(a0 + .25 * fl, .96 * lip)
@@ -1272,7 +1272,7 @@ def defend_fx(bodies):
     K = {}
     O = V(0, -.6, .02)
     grow = [(9, 0), (12, (.85, .45, .85)), (15, (1.02, 1.12, 1.02)), (18, 1), (27, 1), (29, (1.03, .92, 1.03)), (32, (1, 1.05, 1)), (36, 1), (50, 1), (53, (1.03, .6, 1.03)), (56, 0)]
-    for nm, g, late, sw in (('ink', wall(2.02, 2.15, 74, 1, (INK, '#2f2a86', ABYSS, '#6a59d8'), .60, 5, .10, .62), 0, 1), ('wave', wall(2.38, 1.35, 66, -1, (ABYSS, SEA, AQUA, FOAM), .62, 6, .12, .80), 2, -1)):
+    for nm, g, late, sw in (('ink', wall(2.02, 2.15, 74, 1, (INK, '#2f2a86', ABYSS, '#6a59d8'), .60, 3, .10, .62), 0, 1), ('wave', wall(2.38, 1.35, 66, -1, (ABYSS, SEA, AQUA, FOAM), .62, 4, .12, .80), 2, -1)):
         b = fxb(nm, O)
         m.add(g, b)
         play(K, b, *[(f + late, sc, (0, 0, sw * 3.5 * math.sin(f * .28))) for f, sc in grow])

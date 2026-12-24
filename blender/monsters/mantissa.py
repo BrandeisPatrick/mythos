@@ -1,0 +1,897 @@
+"""Mantissa, Orchid Duelist: an orchid mantis who fences with her forearms.
+
+Seen from behind, five large petals on her back form one orchid: a high collar, two shoulder petals, two long coat tails,
+with a gold column in the middle. All poses are solved from a few controls: hips, feet, wrists and blade directions.
+"""
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from forge import *
+
+# ==== helpers (the three Garden monsters pollenna, mantissa and scarabront each carry their own copy)
+import forge as _kit
+from forge import _stitch
+
+A = lambda *a: np.array(a, float)
+unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
+sin, cos, pi = np.sin, np.cos, np.pi
+UP, FRONT = A(0, 0, 1), A(0, -1, 0)
+_ao0 = _kit._bake_ao
+AO_KEEP = .5
+
+
+def _ao_soft(ob, *a, **kw):
+    """Half of the kit's crease shading: petals and shells stay clean where they overlap."""
+    at = ob.data.color_attributes['Color'].data
+    c0, c1 = (np.empty(len(ob.data.vertices) * 4, np.float32) for _ in range(2))
+    at.foreach_get('color', c0)
+    _ao0(ob, *a, **kw)
+    at.foreach_get('color', c1)
+    at.foreach_set('color', c0 * (1 - AO_KEEP) + c1 * AO_KEEP)
+
+
+_kit._bake_ao = _ao_soft
+
+
+class Fig(Monster):
+    """Monster with exact weights ('map'), plain smooth surfaces everywhere, and glow that keeps its colour in the arena."""
+
+    def add(s, geo, *a, **kw):
+        geo = geo.copy()
+        if geo.mat.startswith('glow'):
+            geo.col[:, :3] *= .72
+        elif geo.surf is None and not geo.mat.startswith('fx'):
+            geo.surface('smooth')
+        return super().add(geo, *a, **kw)
+
+    def _weights(s, g):
+        return g.w[1] if g.w[0] == 'map' else super()._weights(g)
+
+
+def weigh(g, **w):
+    """Exact weights: weigh(g, hips=array, ...). Use _L and _R for .L and .R."""
+    g.w = ('map', {(k[:-2] + '.' + k[-1] if k[-2:] in ('_L', '_R') else k): np.broadcast_to(v, len(g.v)).astype(float) for k, v in w.items()}, 0)
+    return g
+
+
+def ramp(stops, t):
+    """Colour along t through [(position, colour), ...]."""
+    x, c = [q[0] for q in stops], np.array([rgb(q[1]) for q in stops])
+    return np.stack([np.interp(t, x, c[:, i]) for i in range(3)], -1)
+
+
+def frame_along(P, nrm):
+    """Tangent, side and normal along a path; nrm is a rough outward direction (one, or one a point)."""
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-12
+    N = np.broadcast_to(np.asarray(nrm, float), P.shape).copy()
+    N -= T * (N * T).sum(1, keepdims=True)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    return T, np.cross(T, N), N
+
+
+def sweep(P, nrm, w, t, cup=0.0, sides=20, crest=0.0, close=True, sq=1.0):
+    """Closed skin of flat oval rings along P: half width w, half thickness t (numbers or one a point), cup bends the edges
+    towards the normal, crest raises the middle line. sq < 1 makes the oval boxier.
+    g.u (-1..1 across), g.t (0..1 along) and g.top (True on the outer side) help to colour it."""
+    P = np.asarray(P, float)
+    n = len(P)
+    w, t, cup, crest = (np.broadcast_to(np.asarray(q, float), n) for q in (w, t, cup, crest))
+    T, S, N = frame_along(P, nrm)
+    a = np.linspace(0, 2 * pi, sides, endpoint=False)
+    ca, sa = np.sign(cos(a)) * np.abs(cos(a)) ** sq, np.sign(sin(a)) * np.abs(sin(a)) ** sq
+    rows = []
+    for i in range(n):
+        lift = t[i] * sa + cup[i] * w[i] * (ca ** 2 - .5) + crest[i] * (1 - np.abs(ca)) ** 2 * (sa > 0)
+        rows.append(P[i] + np.outer(w[i] * ca, S[i]) + np.outer(lift, N[i]))
+    g = _stitch(rows, close, 180)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    tail = [0, 1] if close else []
+    g.u, g.t = np.concatenate([np.tile(ca, n), np.zeros(len(tail))]), np.concatenate([np.repeat(d / d[-1], sides), tail])
+    g.top = np.concatenate([np.tile(sa >= -1e-6, n), np.ones(len(tail), bool)])
+    g.p0 = np.stack([g.u * w.max(), np.where(g.top, 0, .1), g.t * d[-1]], 1)
+    return g
+
+
+def bud(n=16, pointed=.5, base=.35, wide=.55, tip=0.02):
+    """(t, width) of a petal: base width, widest at `wide`, round (pointed 0) to pointed (1) end. Rows gather at the tip."""
+    t = 1 - (1 - np.linspace(0, 1, n)) ** 1.6
+    a = base + (1 - base) * sin(pi / 2 * np.clip(t / wide, 0, 1)) ** 1.2
+    x = np.clip((t - wide) / (1 - wide), 0, 1)
+    b = (1 - pointed) * np.sqrt(np.maximum(1 - x ** 2, 0)) + pointed * (1 - x ** 1.6) ** 1.15
+    return t, np.maximum(np.where(t < wide, a, b), tip)
+
+
+def petal(o, d, nrm, L, W, bend=0.0, shape=None, thick=.012, cup=.25, sides=18, curl=0.0, crest=0.0):
+    """One petal or leaf from o along d, outer side towards nrm. bend: degrees it leans towards -nrm along its length;
+    curl: extra degrees near the tip (positive turns the tip outwards). W is the full width."""
+    t, w = shape or bud()
+    d, nrm = unit(d), np.asarray(nrm, float)
+    nrm = unit(nrm - d * nrm.dot(d))
+    fine = np.linspace(0, 1, 80)
+    ang = np.radians(-bend * fine + curl * np.maximum(fine - .55, 0) / .45)
+    st = np.outer(cos(ang), d) + np.outer(sin(ang), nrm)
+    Q = np.vstack([[0, 0, 0], np.cumsum((st[1:] + st[:-1]) / 2, 0) / 79]) * L + o
+    P = np.stack([np.interp(t, fine, Q[:, k]) for k in range(3)], 1)
+    an = np.interp(t, fine, ang)
+    N = np.outer(cos(an), nrm) - np.outer(sin(an), d)
+    th = np.minimum(thick * np.minimum(1, .35 + w), w * W * .45)
+    return sweep(P, N, w * W / 2, th / 2 + .001, cup * np.minimum(1, t * 4 + .3), sides, crest)
+
+
+def tone(g, stops, under=None, rim=None, rimw=.2, mid=None, midw=.16):
+    """Colour a sweep along its length; optional darker underside, clean rim and midrib."""
+    g.col[:, :3] = ramp(stops, g.t)
+    if rim is not None:
+        e = np.maximum(np.abs(g.u), smoothstep(g.t, .82, 1.0))
+        g.tint(rim, smoothstep(e, 1 - rimw - .1, 1 - rimw + .1))
+    if mid is not None:
+        g.tint(mid, smoothstep(np.abs(g.u), midw + .06, midw - .06) * smoothstep(g.t, .97, .7) * g.top)
+    if under is not None:
+        g.tint(under, (~g.top) * .8)
+    return g
+
+
+def rings(rows, close=False, sharp=180):
+    return _stitch([np.asarray(r, float) for r in rows], close, sharp)
+
+
+def rod(P, r, sides=14, res=6, **kw):
+    """A round tube with smooth shading."""
+    return tube(P, r, sides, res, sharp=180, **kw)
+
+
+def flat(outline, thick=.006, bulge=.004, rows=4):
+    """Thin pillow in the XZ plane, front -Y, its back on y = 0. For decals with onto()."""
+    o = np.asarray(outline, float)
+    if np.sum(o[:, 0] * np.roll(o[:, 1], -1) - np.roll(o[:, 0], -1) * o[:, 1]) < 0:
+        o = o[::-1]
+    c, k = o.mean(0), len(o)
+    lay = lambda q, y: np.stack([(c + (o - c) * q)[:, 0], np.full(k, y), (c + (o - c) * q)[:, 1]], 1)
+    rs = [lay(1, 0), lay(1, -thick * .7), lay(.94, -thick - bulge * .1)]
+    rs += [lay(q, -thick - bulge * (1 - q * q)) for q in np.linspace(.94, 0, rows + 1)[1:-1]]
+    return _stitch(rs + [np.array([[c[0], -thick - bulge, c[1]]])], False, 60)
+
+
+def oval(rx, rz, n=28, cx=0, cz=0, egg=0.0):
+    a = np.linspace(0, 2 * pi, n, endpoint=False)
+    return np.stack([cx + rx * cos(a) * (1 - egg * sin(a)), cz + rz * sin(a)], 1)
+
+
+def onto(g, fn, lift=0.0):
+    """Lay a flat part on a surface fn(x, z) -> points; its thickness follows the normal."""
+    x, y, z = g.v.T
+    e = 1e-3
+    n = np.cross(fn(x + e, z) - fn(x - e, z), fn(x, z + e) - fn(x, z - e))
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    g.p0 = g.v.copy()
+    g.v = fn(x, z) + n * (lift - y)[:, None]
+    return g
+
+
+def fib(n, turn=0.0):
+    """n even directions on a sphere."""
+    k = np.arange(n) + .5
+    z, a = 1 - 2 * k / n, pi * (1 + 5 ** .5) * k + turn
+    r = np.sqrt(1 - z * z)
+    return np.stack([r * cos(a), r * sin(a), z], 1)
+
+
+# -- movement: keys are filled in to every frame, bodies get true positions, soft parts swing after them
+
+quat = lambda r: Euler([math.radians(v) for v in r], 'XYZ').to_quaternion()
+deg = lambda q: tuple(math.degrees(v) for v in q.to_euler('XYZ'))
+
+
+def pchip(x, y, q):
+    """Smooth curve through keys that never overshoots; it rests at the first, the last and at every turning point."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if len(x) == 1:
+        return np.full(np.shape(q), y[0])
+    h, d = np.diff(x), np.diff(y) / np.diff(x)
+    s = np.zeros(len(x))
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            s[i] = (a + b) / (a / d[i - 1] + b / d[i])
+    i = np.clip(np.searchsorted(x, q, 'right') - 1, 0, len(x) - 2)
+    t = np.clip((q - x[i]) / h[i], 0, 1)
+    return y[i] * (1 + 2 * t) * (1 - t) ** 2 + s[i] * h[i] * t * (1 - t) ** 2 + y[i + 1] * t * t * (3 - 2 * t) + s[i + 1] * h[i] * t * t * (t - 1)
+
+
+class Act:
+    """One clip. keys: {frame: {bone: (x, y, z) or dict(rot, loc, scale)}}, as in the kit. `live(act, f)` may then place
+    bones by true position (put, reach); `soft` chains swing behind; `done()` writes a dense key table for the kit."""
+
+    def __init__(s, m, L, keys, live=None, soft=(), loop=False, step=2):
+        s.m, s.L, s.loop, s.step = m, L, loop, step
+        s.order = list(m.bones)
+        s.st = {b: quat(k.get('rot', (0, 0, 0))) for b, k in m._stance.items()}
+        s.stl = {b: Vector(k.get('loc', (0, 0, 0))) for b, k in m._stance.items()}
+        s.h = {b: Vector(q[0]) for b, q in m.bones.items()}
+        s.tl = {b: Vector(q[1]) for b, q in m.bones.items()}
+        s.par = {b: q[2] for b, q in m.bones.items()}
+        tr = {}
+        fx = lambda b: b.startswith('fx')
+        for f in sorted(keys):
+            for b, k in keys[f].items():
+                if b not in m.bones:
+                    raise KeyError(f'unknown bone {b!r}')
+                k = k if isinstance(k, dict) else {'rot': k}
+                for w, v in k.items():
+                    if np.isscalar(v):
+                        v = (v,) * 3
+                    tr.setdefault((b, w), {})[f] = v
+        s.cur = []
+        fr = np.arange(L + 1)
+        tab = {}
+        for (b, w), t in tr.items():
+            rest = (HIDDEN if fx(b) else 1.0,) * 3 if w == 'scale' else (0, 0, 0)
+            t.setdefault(0, rest); t.setdefault(L, t[0] if loop else rest)
+            x = sorted(t)
+            tab[b, w] = np.stack([pchip(x, [t[q][i] for q in x], fr) for i in range(3)], 1)
+        s.poses = []
+        for f in fr:
+            P = {}
+            for (b, w), a in tab.items():
+                P.setdefault(b, {})[w] = a[f]
+            s.P = {b: [quat(k.get('rot', (0, 0, 0))), Vector(k.get('loc', (0, 0, 0))),
+                       tuple(k['scale']) if 'scale' in k else ((HIDDEN,) * 3 if fx(b) else (1, 1, 1))] for b, k in P.items()}
+            s.D = {}
+            if live:
+                live(s, int(f))
+            s.poses.append(s.P)
+        for c in soft:
+            s._swing(**c)
+
+    # true transforms: D[b] maps rest points to posed points
+    def d(s, b):
+        if b is None:
+            return Matrix.Identity(4)
+        if b not in s.D:
+            q, lo, sc = s.P.get(b, (Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)))
+            q = q @ s.st.get(b, Quaternion())
+            h = s.h[b]
+            S = Matrix.Identity(4)
+            if tuple(sc) != (1, 1, 1):
+                B = s.basis(b)
+                S = (B @ Matrix.Diagonal(sc) @ B.transposed()).to_4x4()
+            s.D[b] = s.d(s.par[b]) @ Matrix.Translation(h + lo + s.stl.get(b, Vector((0, 0, 0)))) @ q.to_matrix().to_4x4() @ S @ Matrix.Translation(-h)
+        return s.D[b]
+
+    def basis(s, b):
+        """Rest axes of a bone, as Blender makes them (roll 0)."""
+        y = (s.tl[b] - s.h[b]).normalized()
+        return bpy.types.Bone.MatrixFromAxisRoll(y, 0.0)
+
+    def at(s, b, x):
+        return s.d(b) @ Vector(x)
+
+    def _set(s, b, q=None, lo=None, sc=None):
+        o = s.P.get(b, [Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)])
+        s.P[b] = [o[0] if q is None else q, o[1] if lo is None else lo, o[2] if sc is None else ((sc,) * 3 if np.isscalar(sc) else tuple(sc))]
+        s.D.clear()
+
+    def turn(s, b, W):
+        """Give bone b the true rotation W (rest axes -> world)."""
+        p = s.d(s.par[b]).to_quaternion()
+        s._set(b, p.inverted() @ W @ s.st.get(b, Quaternion()).inverted())
+
+    def put(s, b, pos, W=None, sc=None):
+        """Bring the head of bone b to a true position, with true rotation W."""
+        pd = s.d(s.par[b])
+        lo = pd.inverted() @ Vector(pos) - s.h[b] - s.stl.get(b, Vector((0, 0, 0)))
+        s._set(b, None, lo, sc)
+        if W is not None:
+            s.turn(b, W)
+
+    def reach(s, up, low, end, target, pole, W=None):
+        """Two-bone limb: the head of `end` goes to target, the joint bends towards pole."""
+        T, h = Vector(target), s.h
+        P = s.at(up, h[up])
+        a, b = (h[low] - h[up]).length, (h[end] - h[low]).length
+        v = T - P
+        D = min(max(v.length, abs(a - b) + 1e-3), (a + b) * .9985)
+        u = v.normalized()
+        pl = Vector(pole)
+        pl = (pl - u * pl.dot(u)).normalized()
+        x = (a * a + D * D - b * b) / (2 * D)
+        K, E = P + u * x + pl * math.sqrt(max(a * a - x * x, 0)), P + u * D
+        # keep the hinge: the plane of the limb at rest turns into the plane of the posed limb
+        hinge0 = (h[low] - h[up]).cross(h[end] - h[low])
+        r = {up: (h[low] - h[up], K - P), low: (h[end] - h[low], E - K)}
+        hinge1 = (K - P).cross(E - K)
+        for bn in (up, low):
+            v0, v1 = r[bn]
+            if hinge0.length < 1e-4 or hinge1.length < 1e-6:
+                s.turn(bn, v0.rotation_difference(v1))
+            else:
+                M = lambda y, n: Matrix((y.normalized(), n.normalized(), y.normalized().cross(n.normalized()))).transposed()
+                s.turn(bn, (M(v1, hinge1) @ M(v0, hinge0).transposed()).to_quaternion())
+        if W is not None:
+            s.turn(end, W)
+
+    def _swing(s, bones, w=.5, z=.35, gain=1.0, amp=2.0, axis=(1, 0, 0), cycles=1, phase=0.0, lag=.7, most=40, lift=0.0):
+        """Damped followers: the tip of each bone trails behind where the body carries it, plus a small steady breeze."""
+        n = s.L + 1
+        for i, b in enumerate(bones):
+            tip, hd = np.zeros((n, 3)), np.zeros((n, 3))
+            for f in range(n):
+                s.P = s.poses[f]; s.D = {}
+                tip[f], hd[f] = s.at(b, s.tl[b]), s.at(b, s.h[b])
+            wi = w * (.86 ** i)
+            y, v, out = tip[0].copy(), np.zeros(3), np.zeros((n, 3))
+            for r in range(3 if s.loop else 1):
+                for f in range(n):
+                    for _ in range(4):
+                        v += (wi * wi * (tip[f] - y) - 2 * z * wi * v) / 4
+                        y = y + v / 4
+                    out[f] = y
+            for f in range(n):
+                s.P = s.poses[f]; s.D = {}
+                e = 1 if s.loop else min(1, (s.L - f) / 8, f / 2)
+                r0 = tip[f] - hd[f]
+                L = np.linalg.norm(r0)
+                dd = (out[f] - tip[f]) * gain * e
+                k = np.linalg.norm(dd)
+                lim = L * math.tan(math.radians(most)) if L > 1e-6 else 0
+                if k > 1e-9:
+                    dd *= lim * math.tanh(k / (lim + 1e-9)) / k
+                q = Vector(r0).rotation_difference(Vector(r0 + dd)) if L > 1e-6 else Quaternion()
+                an = math.radians(amp) * math.sin(2 * pi * cycles * f / s.L + phase - lag * i)
+                W = q @ s.d(b).to_quaternion() @ Quaternion(Vector(axis), an)
+                s.turn(b, W)
+                s.poses[f] = s.P
+
+    def done(s):
+        """-> dense keys for Monster.clip"""
+        out = {}
+        moved = {b for P in s.poses for b in P}
+        frames = sorted(set(range(0, s.L + 1, s.step)) | {s.L})
+        hid = lambda b, i: max(s.poses[frames[min(max(i, 0), len(frames) - 1)]].get(b, (0, 0, (0, 0, 0)))[2]) < 1e-5
+        for i, f in enumerate(frames):
+            for b in moved | {b for b in s.order if b.startswith('fx')}:
+                q, lo, sc = s.poses[f].get(b, (Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)))
+                if b.startswith('fx') and all(hid(b, i + k) for k in (-1, 0, 1)):
+                    q, lo = Quaternion(), Vector((0, 0, 1)) - s.h[b]     # what is hidden waits inside the body, so pictures stay small
+                out.setdefault(f, {})[b] = dict(rot=deg(q), loc=tuple(lo), scale=tuple(max(v, HIDDEN) for v in sc))
+        return out
+
+
+def show(keys, bone, *k):
+    """Keys of an effect: (frame, scale[, loc[, rot]]) ... It is hidden before the first and after the last."""
+    big = lambda v: np.max(v) > 1e-5
+    if big(k[0][1]):
+        k = ((k[0][0] - 1, 0, *k[0][2:]), *k)
+    if big(k[-1][1]):
+        k = (*k, (k[-1][0] + 1, 0, *k[-1][2:]))
+    for q in k:
+        d = keys.setdefault(q[0], {}).setdefault(bone, {})
+        d['scale'] = q[1] if not np.isscalar(q[1]) else max(q[1], HIDDEN)
+        if len(q) > 2:
+            d['loc'] = q[2]
+        if len(q) > 3:
+            d['rot'] = q[3]
+
+
+def fxg(g, c, al=1.0):
+    return g.paint(c, alpha=al).use('fx')
+
+
+def disc_ring(R, w, seg=64, c0='#ffffff', c1='#ffffff', a0=1.0, a1=0.0, h=0.0):
+    """Flat ring about Z, colour and alpha from its outer edge (0) to its inner edge (1)."""
+    a = np.linspace(0, 2 * pi, seg, endpoint=False)
+    v, f, c = [], [], []
+    for q, r in enumerate((R, R - w * .5, R - w)):
+        v.append(np.stack([r * cos(a), r * sin(a), np.full(seg, h)], 1))
+        k = q / 2
+        c.append(np.tile(np.append(mix(c0, c1, k), a0 + (a1 - a0) * k), (seg, 1)))
+    for q in range(2):
+        for i in range(seg):
+            j = (i + 1) % seg
+            f.append((q * seg + i, q * seg + j, (q + 1) * seg + j, (q + 1) * seg + i))
+    return Geo(np.vstack(v), f, np.vstack(c), 'fx', 180)
+# ==== end of helpers
+
+m = Fig('mantissa', 'Mantissa, Orchid Duelist', attribute='WIND', type='Insect', level=6, atk=2400, defense=1700,
+        accent='#ff5fa8', deck='Garden', role='medium', range='melee', reach=3.9,
+        lore='She bows to every opponent, and it is the only slow thing she has ever done. '
+             'The petals fall first, and the news of the duel comes after them.')
+
+WHITE, CREAM, BLUSH, PINK, ROSE, MAG, WINE = '#fffafc', '#ffeef4', '#ffcfe2', '#ff9cc6', '#f4569b', '#cf1f74', '#7d0f4c'
+GREEN0, GREEN1, GREEN2 = '#3f8f48', '#7cc45a', '#c4ec92'
+GOLD0, GOLD1 = '#d98a1c', '#ffd766'
+PETAL = [(0, ROSE), (.16, PINK), (.42, BLUSH), (.75, WHITE), (1, WHITE)]
+
+# ---------------------------------------------------------------- skeleton
+HIP = A(0, 0, 1.15)
+m.bone('root', (0, 0, 0), (0, 0, .2))
+m.bone('hips', HIP, HIP + (0, 0, .13), 'root')
+m.bone('chest', (0, 0, 1.30), (0, 0, 1.75), 'hips')
+m.bone('neck', (0, .0, 1.86), (0, -.01, 2.02), 'chest')
+m.bone('head', (0, -.01, 2.02), (0, -.02, 2.30), 'neck')
+SH, EL, WR = A(.195, .0, 1.765), A(.46, .10, 1.50), A(.66, -.20, 1.30)
+B0, E0 = unit(A(.10, -1, .10)), unit(A(-.15, -.08, -1))          # blade direction and cutting side at rest
+HJ, KN, AN, TO = A(.115, 0, 1.13), A(.205, -.17, .70), A(.215, .13, .345), A(.225, -.115, .045)
+for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
+    m.bone('arm1' + n, SH * q, EL * q, 'chest'); m.bone('arm2' + n, EL * q, WR * q, 'arm1' + n)
+    m.bone('blade' + n, WR * q, (WR + B0 * .5) * q, 'arm2' + n)
+    m.bone('leg1' + n, HJ * q, KN * q, 'hips'); m.bone('leg2' + n, KN * q, AN * q, 'leg1' + n)
+    m.bone('foot' + n, AN * q, TO * q, 'leg2' + n)
+AB = [A(0, .06, 1.16), A(0, .30, 1.07), A(0, .54, 1.08), A(0, .75, 1.22), A(0, .86, 1.44)]
+abd = m.chain('abd', AB, 'hips')
+
+# ---------------------------------------------------------------- body
+g = tube([(0, .01, 1.05), (0, 0, 1.13), (0, 0, 1.235), (0, -.005, 1.40), (0, -.005, 1.58), (0, .0, 1.735), (0, .0, 1.835), (0, -.002, 1.91), (0, -.008, 2.0), (0, -.012, 2.06)],
+         [(.10, .10), (.135, .12), (.092, .088), (.125, .108), (.165, .128), (.165, .118), (.088, .080), (.050, .050), (.044, .044), (.05, .05)], 36, 5, sharp=180)
+z = g.v[:, 2]
+g.col[:, :3] = ramp([(1.05, GREEN1), (1.20, GREEN2), (1.30, CREAM), (1.7, WHITE), (1.84, BLUSH), (1.92, GREEN2), (2.05, GREEN1)], z)
+h, k, l = smoothstep(z, 1.20, 1.36), smoothstep(z, 1.80, 1.90), smoothstep(z, 1.97, 2.05)
+m.add(weigh(g, hips=1 - h, chest=h * (1 - k), neck=k * (1 - l), head=k * l))
+
+
+def trunk(a, z, off=0.0):
+    """Point of the trunk at angle a (0 = front, + = her left) and height z."""
+    a, z = np.broadcast_arrays(np.asarray(a, float), np.asarray(z, float))
+    zz = [1.05, 1.13, 1.235, 1.40, 1.58, 1.735, 1.835, 1.91]
+    rx, ry = (pchip(zz, q, z) + off for q in ([.10, .135, .092, .125, .165, .165, .088, .05], [.10, .12, .088, .108, .128, .118, .08, .05]))
+    return np.stack([rx * sin(a), -ry * cos(a), z], -1)
+
+
+def lay(a, z, W, thick=.016, cup=-.12, off=.010, stops=PETAL, bone='chest', sides=16, **kw):
+    """A petal that follows the trunk: centre line angles a and heights z."""
+    n = 16
+    t = 1 - (1 - np.linspace(0, 1, n)) ** 1.5
+    x = np.linspace(0, 1, len(a))
+    A_, Z_ = np.interp(t, x, a), np.interp(t, x, z)
+    P = trunk(A_, Z_, off)
+    N = np.stack([sin(A_), -cos(A_), 0 * A_], 1)
+    w = W * bud(n, .35, .4, .55)[1] / 2
+    g = sweep(P, N, w, np.minimum(thick, w * .6), cup, sides, .004)
+    m.add(tone(g, stops, **kw), bone)
+    return P
+
+
+# Fencing jacket: two breast petals that cross, a row of gold buttons, a waist of green sepals.
+JACK = [(0, PINK), (.25, BLUSH), (.6, WHITE), (1, WHITE)]
+lay([-1.25, -.75, -.12, .10], [1.77, 1.66, 1.50, 1.34], .25, stops=JACK, off=.012, rim=PINK, rimw=.10)
+lay([1.25, .75, .12, -.16], [1.77, 1.66, 1.50, 1.32], .26, stops=JACK, off=.026, rim=PINK, rimw=.10)
+for i, (a, z) in enumerate(((.42, 1.625), (.24, 1.535), (.09, 1.445))):
+    m.add(ball((.020, .013, .020), 20, 10).move(*trunk(a, z, .050)).paint(GOLD1).use('metal'), 'chest')
+for i in range(9):
+    a = 2 * pi * (i + .5) / 9
+    r = A(sin(a), -cos(a), 0)
+    m.add(tone(petal(trunk(a, 1.205, -.006), r * .10 + UP, r, .19, .095, -10, bud(12, .75, .8, .35), .013, -.3, 14), [(0, GREEN0), (.6, GREEN1), (1, GREEN2)]), 'chest')
+g = lathe([(.085, 1.195), (.104, 1.202), (.112, 1.222), (.104, 1.242), (.085, 1.25)], 40, 3, sharp=180).paint(GOLD1).use('metal')
+m.add(g, 'hips')
+
+# Skirt: orchid petals around the hips, open at the front, and the striped lip as a sash.
+SK = []
+for j, (a, L, W, z0, r0, sl, bend) in enumerate(((.95, .56, .34, 1.185, .085, .62, 26), (1.75, .66, .38, 1.185, .085, .60, 24), (2.62, .60, .34, 1.180, .080, .50, 22))):
+    for q, n in ((1, '.L'), (-1, '.R')):
+        r = A(q * sin(a), -cos(a), 0)
+        o, d = r * r0 + A(0, 0, z0), unit(r * sl - UP * .8)
+        b = m.chain(f'skirt{j}', [o, o + d * L * .45, o + d * L * .95], 'hips', n)
+        g = petal(o, d, r + UP * .7, L, W, bend, bud(17, .22, .35, .60), .020, -.22, 20, 40, .006)
+        m.add(tone(g, PETAL, under=PINK, mid=PINK, midw=.05), bones=['hips'] + b, power=5)
+        SK += b
+for i in range(7):                                                # short upper tier
+    a = 2 * pi * (i + .5) / 7 if i != 3 else pi
+    a = [.62, 1.35, 2.15, pi, -2.15, -1.35, -.62][i]
+    r = A(sin(a), -cos(a), 0)
+    m.add(tone(petal(r * .075 + A(0, 0, 1.205), r * .9 - UP * .5, r * .6 + UP, .27, .22, 42, bud(14, .3, .45, .6), .016, -.25, 16), [(0, MAG), (.35, ROSE), (.8, PINK), (1, BLUSH)], under=ROSE), 'hips')
+lip = m.chain('lip', [A(0, -.085, 1.18), A(0, -.16, .98), A(0, -.17, .76)], 'hips')
+P = spline([(0, -.080, 1.19), (0, -.135, 1.10), (0, -.155, .98), (0, -.150, .86), (0, -.175, .77), (0, -.215, .72)], 5)
+t = np.linspace(0, 1, len(P))
+w = pchip([0, .2, .42, .68, .86, 1], [.035, .070, .060, .125, .110, .012], t)
+g = sweep(P, (0, -1, .25), w, np.minimum(.014, w * .6), -.16, 24, .006)
+g.col[:, :3] = ramp([(0, GOLD1), (.12, '#ffb36a'), (.3, ROSE), (.7, MAG), (1, ROSE)], g.t)
+for c in (-.5, 0, .5):
+    g.tint('#ffd9e8', smoothstep(np.abs(g.u - c), .13, .05) * smoothstep(g.t, .30, .45) * smoothstep(g.t, .95, .80) * g.top * .85)
+m.add(g, bones=['hips'] + lip, power=5)
+
+# Abdomen: six smooth shells, one over the other, curling up behind her.
+C = spline(AB, 12)
+s = np.linspace(0, 1, len(C))
+T, S, N = frame_along(C, (0, 0, 1))
+at = lambda q: tuple(np.array([np.interp(q, s, X[:, k]) for k in range(3)]) for X in (C, T, N))
+RA = lambda q: float(pchip([0, .2, .5, .8, 1.0], [.075, .125, .135, .095, .035], q))
+for i in range(6):
+    a, b = i / 6 * .94, (i + 1.35) / 6 * .94
+    b = min(b, 1)
+    rows, cols = [], []
+    aa = np.linspace(0, 2 * pi, 28, endpoint=False)
+    for u, k in ((0, .80), (.2, .93), (.5, 1.02), (.8, 1.05), (.94, 1.03), (1.0, .97), (.97, .88), (.7, .80)):
+        c, t_, n_ = at(a + (b - a) * u)
+        r = RA(min(a + (b - a) * u, 1)) * k + .004 * (i % 2 == 0)
+        x = np.cross(t_, n_)
+        rows.append(c + np.outer(r * cos(aa) * 1.12, x) + np.outer(r * .9 * sin(aa), n_))
+        base = mix(mix(WHITE, PINK, i / 7), ROSE, smoothstep(u, .74, .90) * .9)
+        cols.append(np.tile(base, (28, 1)))
+    g = rings(rows, True)
+    g.col[:-2, :3] = np.vstack(cols)
+    g.tint(PINK, np.concatenate([np.tile(smoothstep(sin(aa), .90, 1.0) * .55, 8), [0, 0]]))
+    qa = np.clip((a + b) / 2 * 4, 0, 3.999)
+    m.add(g, abd[int(qa)])
+m.add(ball((.035, .035, .05), 18, 12).aim(AB[-1] + unit(AB[-1] - AB[-2]) * .01, AB[-1] - AB[-2]).paint(MAG), abd[-1])
+
+# ---------------------------------------------------------------- the orchid on her back
+O = A(0, .125, 1.70)
+BIG = lambda n=20: bud(n, .18, .22, .56)
+VEIN = [(0, MAG), (.10, ROSE), (.30, PINK), (.60, BLUSH), (.85, WHITE), (1, WHITE)]
+
+
+def orchid(o, d, nrm, L, W, bend, shape, bones, curl=0, power=6, veins=2, thick=.024):
+    g = petal(o, d, nrm, L, W, bend, shape, thick, -.16, 26, curl, .008)
+    tone(g, VEIN, under='#ffb9d8')
+    for i in range(-veins, veins + 1):                            # clean veins that fan out from the heart
+        c = i / (veins + .9) * smoothstep(g.t, -.1, .45)
+        g.tint(ROSE, smoothstep(np.abs(g.u - c), .085, .02) * smoothstep(g.t, .80, .35) * .75)
+    m.add(g, **(dict(bone=bones) if isinstance(bones, str) else dict(bones=bones, power=power)))
+    return g
+
+
+m.bone('collar', O + (0, .0, .08), O + (0, .22, .50), 'chest')
+orchid(O + (0, .01, .06), (0, .50, .87), (0, 1, -.4), .66, .40, 10, bud(20, .55, .30, .50), 'collar', -22)
+for q, n in ((1, '.L'), (-1, '.R')):
+    d = A(q * .86, .34, .40)
+    m.bone('mantle' + n, O + (q * .05, .0, .03), O + unit(d) * .55, 'chest')
+    orchid(O + (q * .045, .012, .03), d, (-q * .35, .75, .70), .70, .62, 26, bud(20, .08, .16, .60), 'mantle' + n, -12, veins=3)
+    d = A(q * .36, .42, -.83)
+    p = O + A(q * .035, .02, -.05)
+    b = m.chain('tail', [p, p + unit(d) * .36, p + unit(d) * .72, p + unit(d) * 1.05], 'chest', n)
+    orchid(p, d, (q * .10, 1, .30), 1.10, .36, 4, bud(24, .62, .25, .46), b, 34)
+g = tube([O + (0, -.02, -.03), O + (0, .05, .0), O + (0, .10, .035), O + (0, .115, .085)], [.045, .062, .052, .028], 22, 5, sharp=180)
+m.add(g.grad(GOLD0, GOLD1, 'z').use('metal'), 'chest')
+m.add(ball((.036, .036, .036), 24, 14).move(*(O + A(0, .145, .015))).grad(MAG, '#ff8fc0', 'z').use('gem').surface('smooth'), 'chest')
+for q in (1, -1):
+    m.add(tone(petal(O + (q * .02, .05, -.02), (q * .8, .55, -.25), (0, .6, .8), .17, .12, 30, bud(12, .2, .5, .6), .014, .2, 14), [(0, GOLD1), (.4, ROSE), (1, MAG)]), 'chest')
+
+# ---------------------------------------------------------------- head: a proud triangle, tilted slightly up
+HD = A(0, -.035, 2.13)
+hz = [-.185, -.165, -.12, -.06, 0, .05, .09, .115]
+g = tube([HD + (0, y, z) for z, y in zip(hz, (-.050, -.050, -.040, -.022, -.006, .004, .010, .012))],
+         [(.016, .016), (.036, .034), (.062, .055), (.098, .078), (.132, .094), (.146, .094), (.128, .078), (.085, .050)], 36, 5, up=(0, 1, 0), sharp=180)
+g.col[:, :3] = ramp([(-.19, ROSE), (-.12, PINK), (-.03, CREAM), (.12, WHITE)], g.v[:, 2] - HD[2])
+m.add(g, 'head')
+for q, n in ((1, '.L'), (-1, '.R')):
+    c, ax = HD + A(q * .138, -.022, .052), unit(A(q * .42, .10, 1))
+    R = np.array(Matrix((unit(np.cross(A(0, 1, 0), ax)), unit(A(0, 1, 0) - ax * ax[1]), ax)).transposed())
+    e = ball((.066, .074, .108), 32, 22, 180)
+    d = e.v / [.066, .074, .108]
+    e.col[:, :3] = ramp([(-1, '#ffbfe0'), (-.3, '#f65aa8'), (.4, '#d62c86'), (1, '#a81a6c')], d[:, 2])
+    look = unit(A(q * .22, -1, .34)) @ R
+    x = np.linalg.norm(d - look, axis=1)
+    e.tint('#2a0620', smoothstep(x, .43, .34))
+    m.add(e.warp(lambda v: v @ R.T + c).use('gem').surface('smooth'), 'head')
+    p = c + R @ (unit(A(-q * .10, -1, .50)) * [.066, .074, .108] * 1.0)
+    m.add(ball((.021, .009, .027), 16, 10).aim(p, ax, unit(p - c)).paint('#ffffff').use('glow:#ffffff'), 'head')
+    P = np.array([c + R @ (unit(A(sin(t_) * q, -cos(t_) * .9, .98 - .38 * abs(t_ - .7))) * [.072, .080, .116]) for t_ in np.linspace(-1.15, 1.7, 12)])
+    g = sweep(P, P - c, .005 + .013 * sin(pi * np.linspace(.03, .97, 12)) ** .8, .008, 0, 12)          # proud brow over the eye
+    m.add(tone(g, [(0, PINK), (1, WHITE)]), 'head')
+    b = m.chain('ant', [HD + A(q * .045, -.055, .105), HD + A(q * .13, -.10, .36), HD + A(q * .27, .10, .56), HD + A(q * .38, .42, .60)], 'head', n)
+    P = [HD + A(q * .045, -.055, .095), HD + A(q * .085, -.105, .24), HD + A(q * .15, -.075, .40), HD + A(q * .245, .06, .54), HD + A(q * .33, .25, .60), HD + A(q * .39, .42, .585)]
+    g = rod(P, [.017, .0145, .013, .012, .0135, .010], 12, 6)
+    m.add(g.grad(ROSE, MAG, 'y', -.1, .4), bones=b, power=6)
+    m.add(ball((.022, .022, .034), 18, 12).aim(P[-1], P[-1] - P[-2]).paint(GOLD1).use('metal'), b[-1])
+    m.add(tone(petal(HD + A(q * .012, -.082, -.120), (q * .10, -.25, -1), (q * .3, -1, .1), .085, .042, -14, bud(10, .7, .7, .4), .014, -.2, 12), [(0, PINK), (1, MAG)]), 'head')
+for q, L, W, el in ((0, .30, .13, .62), (1, .25, .11, .50), (-1, .25, .11, .50)):     # crest of petals swept back like a plume
+    m.add(tone(petal(HD + A(q * .040, -.015, .098), (q * .36, 1 - el, el), (q * .1, -.3, 1), L, W, -4, bud(14, .7, .55, .45), .016, -.2, 16, 40), [(0, MAG), (.4, ROSE), (.8, PINK), (1, WHITE)], under=ROSE), 'head')
+m.add(ball((.026, .016, .034), 20, 12).move(*(HD + A(0, -.088, .045))).grad(GOLD0, GOLD1, 'z').use('metal'), 'head')
+
+# ---------------------------------------------------------------- arms and blades
+SAB = 1.16                                                         # length of a blade
+
+
+def limb(P, r, col, bones, power=7, sides=20):
+    g = rod(P, r, sides, 6)
+    g.col[:, :3] = ramp(col, np.clip(((g.v - P[0]) @ unit(A(*P[-1]) - P[0])) / np.linalg.norm(A(*P[-1]) - P[0]), 0, 1))
+    m.add(g, bones=bones, power=power, mirror=True)
+
+
+def both_(g, bone):
+    m.add(g, bone, mirror=True)
+
+
+limb([SH + (-.05, 0, 0), SH, (SH + EL) / 2 + (0, .006, .004), EL], [.060, .066, .052, .043], [(0, WHITE), (.6, BLUSH), (.85, GREEN2), (1, GREEN1)], ['chest', 'arm1.L', 'arm2.L'], 8)
+limb([EL, EL * .72 + WR * .28 + (.012, .010, 0), EL * .35 + WR * .65, WR], [.043, .056, .050, .036], [(0, GREEN1), (.15, GREEN2), (.3, WHITE), (.8, BLUSH), (1, PINK)], ['arm1.L', 'arm2.L'], 9)
+u1, u2 = unit(EL - SH), unit(WR - EL)
+for i, (k, L, W) in enumerate(((.0, .29, .25), (.30, .25, .21))):      # shoulder petals
+    o = SH + u1 * (k * .37 - .03) + A(0, 0, .045)
+    both_(tone(petal(o, u1 * .85 + UP * .35, UP + u1 * -.3 + A(.2, 0, 0), L, W, 34, bud(15, .25, .5, .58), .018, -.30, 18), PETAL if i else [(0, MAG), (.25, ROSE), (.6, PINK), (1, BLUSH)], under=PINK), 'arm1.L')
+n2 = unit(A(.75, .30, .55) - u2 * np.dot(A(.75, .30, .55), u2))
+both_(tone(petal(EL + u2 * .30 + n2 * .034, -u2 + n2 * .16, n2, .44, .20, 0, bud(16, .55, .55, .42), .018, -.25, 18, 26), [(0, ROSE), (.3, PINK), (.7, WHITE), (1, WHITE)], under=PINK, mid=ROSE, midw=.05), 'arm2.L')
+both_(ball((.050, .050, .050), 22, 14).move(*EL).grad(GREEN1, GREEN2, 'z'), 'arm2.L')
+g = lathe([(.030, -.030), (.052, -.026), (.060, 0), (.052, .026), (.030, .030)], 28, 3, sharp=180).aim(WR - u2 * .015, B0).paint(GOLD1).use('metal')
+both_(g, 'blade.L')
+# The blade: a long petal of steel, pearl along the back, rose along the edge, bending towards the cut.
+t = 1 - (1 - np.linspace(0, 1, 30)) ** 1.35
+an = np.radians(-14 + 62 * t ** 1.25)
+fine = np.linspace(0, 1, 200)
+af = np.radians(-14 + 62 * fine ** 1.25)
+Q = np.cumsum(np.outer(cos(af), B0) + np.outer(sin(af), E0 - B0 * np.dot(E0, B0)), 0) / 200 * SAB
+P = WR + np.stack([np.interp(t, fine, Q[:, k]) for k in range(3)], 1)
+side = np.cross(B0, E0)
+edge_ = -np.outer(sin(an), B0) + np.outer(cos(an), E0)
+w = pchip([0, .07, .16, .45, .75, .92, 1], [.030, .046, .078, .088, .068, .034, .003], t)
+k = 18
+aa = np.linspace(0, 2 * pi, k, endpoint=False)
+rows, cols = [], []
+for i in range(len(P)):
+    x = cos(aa)                                                    # +1 = the edge
+    th = np.minimum(.026, w[i] * .5) * np.where(x > 0, (1 - x) ** .75 * .9 + .1 * (1 - x ** 8), (1 - np.abs(x) ** 2.6) ** .5)
+    rows.append(P[i] + np.outer(w[i] * x, edge_[i]) + np.outer(th * np.sign(sin(aa) + 1e-9) * (np.abs(sin(aa)) > 1e-6), side))
+    c = np.tile(ramp([(0, CREAM), (.55, WHITE), (.85, BLUSH), (1, PINK)], t[i]), (k, 1))
+    e = smoothstep(x, .35, .72)[:, None]
+    cols.append(c * (1 - e) + ramp([(0, PINK), (.4, ROSE), (1, MAG)], t[i]) * e)
+g = rings(rows, True, 60)
+g.col[:-2, :3] = np.vstack(cols); g.col[-2:, :3] = [rgb(PINK), rgb(MAG)]
+BLADE_PATH, BLADE_W, BLADE_E = P.copy(), w.copy(), edge_.copy()
+both_(g.use('bone'), 'blade.L')
+for i, (q, L) in enumerate(((.05, .13), (.13, .15), (.215, .12))):  # three round thorns on the back of the grip
+    j = int(np.argmin(np.abs(t - q)))
+    o = P[j] - edge_[j] * w[j] * .7
+    both_(tube([o, o - edge_[j] * L * .45 + B0 * L * .2, o - edge_[j] * L * .75 + B0 * L * .75], [.026, .019, .006], 14, 5, sharp=180).grad(MAG, PINK, -edge_[j]).use('bone'), 'blade.L')
+
+# ---------------------------------------------------------------- legs
+limb([HJ + (-.02, 0, .03), HJ, (HJ + KN) / 2 + (.012, -.012, 0), KN], [.082, .086, .066, .044], [(0, GREEN2), (.2, CREAM), (.75, WHITE), (.9, GREEN2), (1, GREEN1)], ['hips', 'leg1.L', 'leg2.L'], 8)
+limb([KN, KN * .68 + AN * .32 + (0, .020, 0), KN * .3 + AN * .7, AN], [.044, .056, .036, .031], [(0, GREEN1), (.12, GREEN2), (.3, WHITE), (.8, BLUSH), (1, PINK)], ['leg1.L', 'leg2.L', 'foot.L'], 9)
+u1, u2 = unit(KN - HJ), unit(AN - KN)
+n1 = unit(A(1, .55, .1) - u1 * np.dot(A(1, .55, .1), u1))
+both_(tone(petal(HJ + u1 * .03 + n1 * .055, u1 + n1 * .30, n1, .47, .36, 22, bud(18, .22, .35, .60), .022, -.26, 22, 24, .006), PETAL, under=PINK, mid=PINK, midw=.05), 'leg1.L')
+both_(ball((.052, .052, .052), 22, 14).move(*KN).grad(GREEN1, GREEN2, 'z'), 'leg2.L')
+n2 = unit(A(.25, -1, .2) - u2 * np.dot(A(.25, -1, .2), u2))
+both_(tone(petal(KN - u2 * .055 + n2 * .042, u2 + n2 * .02, n2, .36, .155, 4, bud(16, .75, .65, .35), .018, -.35, 18, 22), [(0, ROSE), (.3, PINK), (.7, WHITE), (1, WHITE)], under=PINK), 'leg2.L')
+P = spline([AN + (0, .004, .02), AN + (0, -.01, -.03), (AN + TO) / 2 + (0, .010, -.006), TO + (.0, .035, .010), TO + (.004, -.055, -.006), TO + (.006, -.150, -.026)], 5)
+n = len(P)
+x = np.linspace(0, 1, n)
+g = sweep(P, (0, -1, .8), pchip([0, .2, .5, .72, .88, 1], [.033, .036, .038, .056, .046, .008], x), pchip([0, .2, .5, .72, .88, 1], [.033, .034, .032, .034, .022, .006], x), 0, 20)
+both_(tone(g, [(0, PINK), (.4, BLUSH), (.75, ROSE), (1, MAG)]), 'foot.L')
+both_(tone(petal(AN + (0, -.028, .035), unit(TO - AN) + A(0, -.2, 0), (0, -1, .8), .24, .135, -8, bud(14, .6, .6, .4), .015, -.4, 16, -20), [(0, ROSE), (.4, PINK), (1, WHITE)], under=PINK), 'foot.L')
+both_(ball((.036, .036, .036), 18, 12).move(*AN).paint(GREEN2), 'foot.L')
+
+# The head is modelled small and grown here, with its feelers.
+K0 = A(0, -.012, 2.045)
+for g_ in m.parts:
+    if g_.w[0] != 'map' and g_.w[1][0].startswith(('head', 'ant')):
+        g_.v = K0 + (g_.v - K0) * 1.2
+for b, (h, t, q) in list(m.bones.items()):
+    if b.startswith('ant'):
+        m.bones[b] = (K0 + (h - K0) * 1.2, K0 + (t - K0) * 1.2, q)
+
+# ---------------------------------------------------------------- effects
+
+HIT = A(0, -3.75, 1.30)
+F0, F1, F2, F3 = '#ff3f9b', '#ff86c0', '#ffc6e2', '#fff4fa'
+fxb = lambda n, h, t=(0, 0, .2): m.bone(n, h, np.asarray(h, float) + t, 'root')
+rs = np.random.RandomState(4)
+
+
+def loose(o, d, n_, L, bone, k=0):
+    """A loose orchid petal: solid, so that it throws a shadow."""
+    g = petal(np.asarray(o, float) - unit(d) * L * .5, d, n_, L, L * .78, 34, bud(14, .06, .35, .6), .016, -.30, 14)
+    m.add(tone(g, [[(0, MAG), (.3, ROSE), (1, PINK)], [(0, ROSE), (.4, PINK), (1, WHITE)]][k % 2], under=PINK), bone)
+
+
+NP = 18
+PT = []
+for i, n in enumerate(fib(NP, 1.1)):                                # the petals that hang in the air
+    o = HIT + n * A(1.30, .95, .75)
+    PT.append(o)
+    fxb(f'fx_pt{i}', o)
+    loose(o, (sin(2.4 * i), cos(2.4 * i), .5 * sin(1.7 * i)), (.4 * sin(i), .4 * cos(3 * i), 1), .27 + .05 * (i % 3), f'fx_pt{i}', i)
+
+
+def cut(o, ang, L, W, bow, bone, tilt=0):
+    """One great cut seen from above: a white core in a rose crescent, pointed at both ends."""
+    d = A(cos(math.radians(ang)), sin(math.radians(ang)), tilt)
+    s_ = unit(np.cross(UP, d))
+    t = np.linspace(-1, 1, 34)
+    for w, c0, c1, h, al in ((1.0, F0, F1, -.012, .80), (.62, F1, F2, .0, .95), (.30, F3, F3, .012, 1)):
+        P = o + np.outer(t * L / 2, d) + np.outer(bow * (1 - t * t), s_) + A(0, 0, h)
+        g = sweep(P, UP, W * w / 2 * np.maximum(1 - np.abs(t) ** 2.2, .004), .004, 0, 6)
+        g.col[:, :3] = ramp([(0, c0), (.5, c1), (1, c0)], g.t)
+        g.col[:, 3] = al
+        m.add(g.use('fx'), bone)
+
+
+for n, a_, bw, z in (('fx_cutA', 38, .55, .06), ('fx_cutB', 142, -.55, .0)):
+    d = A(cos(math.radians(a_)), sin(math.radians(a_)), 0)
+    fxb(n, HIT + (0, 0, z), d * .3)
+    cut(HIT + (0, 0, z), a_, 4.3, .62, bw, n)
+    fxb(n.replace('cut', 'thin'), HIT + (0, 0, z), d * .3)
+fxb('fx_star', HIT + (0, 0, .15)); fxb('fx_ring', HIT + (0, 0, -.2)); fxb('fx_floor', HIT * [1, 1, 0] + (0, 0, .03))
+for i in range(8):
+    a_ = 2 * pi * i / 8 + pi / 8
+    r = A(cos(a_), sin(a_), 0)
+    t = np.linspace(0, 1, 8)
+    L = 1.15 if i % 2 else .75
+    g = sweep(HIT + (0, 0, .15) + np.outer(t * L, r), UP, .15 * (1 - t) ** .8 + .003, .005, 0, 6)
+    g.col[:, :3] = ramp([(0, F3), (.4, F2), (1, F0)], g.t); g.col[:, 3] = .95
+    m.add(g.use('fx'), 'fx_star')
+m.add(disc_ring(1.5, .20, 72, F3, F0, 1, .08).move(*(HIT + (0, 0, -.2))), 'fx_ring')
+m.add(disc_ring(1.7, .34, 72, F1, F0, .85, 0).move(*(HIT * [1, 1, 0] + (0, 0, .03))), 'fx_floor')
+for q, n in ((1, 'fx_dashL'), (-1, 'fx_dashR')):                    # her way across the floor
+    fxb(n, (q * .30, .2, 1.1), (0, -.3, 0))
+    t = np.linspace(0, 1, 26)
+    P = np.stack([q * (.30 + .42 * sin(pi * t)), .2 - 2.7 * t, 1.15 + .25 * sin(2 * pi * t) * q], 1)
+    g = sweep(P, (0, 0, 1), .11 * sin(pi * t) ** .8 + .003, .005, 0, 6)
+    g.col[:, :3] = ramp([(0, F0), (.6, F1), (1, F3)], g.t); g.col[:, 3] = .8 * sin(pi * np.clip(g.t, 0, 1)) ** .5
+    m.add(g.use('fx'), n)
+for j, (R, z, n_, s0) in enumerate(((1.42, .75, 11, 1), (1.22, 1.45, 9, -1))):       # the whirl: two rings of petals that turn against each other
+    b = f'fx_whirl{j}'
+    fxb(b, (0, -.05, z))
+    for i in range(n_):
+        a_ = 2 * pi * i / n_
+        r = A(cos(a_), sin(a_), 0)
+        tt = A(-sin(a_), cos(a_), 0) * s0
+        loose(r * R + (0, -.05, z + .10 * sin(2 * a_ + j)), tt + r * .25, r * .55 + UP, .40, b, i)
+    for k_ in range(3):
+        a_ = np.linspace(0, 2 * pi / 3 * .92, 24) + 2 * pi * k_ / 3
+        P = np.stack([(R + .14) * cos(a_), (R + .14) * sin(a_) - .05, np.full(24, z - .05)], 1)
+        t = np.linspace(0, 1, 24)
+        g = sweep(P, UP, .075 * sin(pi * t) ** .7 + .003, .004, 0, 6)
+        g.col[:, :3] = ramp([(0, F1), (1, F3)], g.t); g.col[:, 3] = .85 * sin(pi * np.clip(g.t, 0, 1)) ** .5
+        m.add(g.use('fx'), b)
+X = A(0, -.92, 1.62)
+fxb('fx_spark', X)
+for i in range(4):
+    a_ = pi / 4 + pi / 2 * i
+    r = A(cos(a_), 0, sin(a_)) * [1, 1, .9] + A(0, .25 * sin(a_), 0)
+    t = np.linspace(0, 1, 7)
+    g = sweep(X + np.outer(t * .55, r), (0, -.6, 1), .07 * (1 - t) ** .8 + .002, .004, 0, 6)
+    g.col[:, :3] = ramp([(0, F3), (1, F0)], g.t)
+    m.add(g.use('fx'), 'fx_spark')
+
+# ---------------------------------------------------------------- poses
+
+BASE = dict(hip=(0, .02, -.12), hrot=(6, 0, 26), chest=(2, 0, 4), neck=(-2, 0, -8), head=(-20, 0, -14), coil=0.0,
+            fR=(-.13, -.44, 0), fL=(.23, .34, 0), yR=(0, 0, -4), yL=(0, 0, 42),
+            wR=(-.40, -.58, 1.46), dR=(-.02, -.86, .50), eR=(.05, -.50, -.86),
+            wL=(.70, .30, 1.90), dL=(.34, .16, .92), eL=(-.05, -.95, .05))
+SIDE = {'.L': A(1, 1, 1), '.R': A(-1, 1, 1)}
+
+
+def curve(f, t):
+    x = sorted(t)
+    v = [np.atleast_1d(np.asarray(t[q], float)) for q in x]
+    r = np.array([pchip(x, [q[i] for q in v], float(f)) for i in range(len(v[0]))])
+    return r if len(r) > 1 else float(r[0])
+
+
+def frame2(d, e):
+    d = unit(d); e = unit(np.asarray(e, float) - d * np.dot(e, d))
+    return Matrix((d, e, np.cross(d, e))).transposed()
+
+
+def solver(L, keys, extra=None, loop=False):
+    """keys: {frame: {control: value}}. Controls that are not named stay as in BASE at both ends."""
+    tr = {}
+    for f, d in keys.items():
+        for k, v in d.items():
+            tr.setdefault(k, {})[f] = v
+    for k, v in BASE.items():
+        t = tr.setdefault(k, {})
+        t.setdefault(0, v); t.setdefault(L, v)
+
+    def live(a, f):
+        c = {k: curve(f, t) for k, t in tr.items()}
+        hip = A(*c['hip'])
+        a._set('hips', quat(c['hrot']), Vector(hip))
+        a._set('chest', quat(c['chest'])); a._set('neck', quat(c['neck'])); a._set('head', quat(c['head']))
+        for i, b in enumerate(abd):
+            a._set(b, quat((c['coil'] * (.5 + .3 * i), 0, 0)))
+        for n, s in SIDE.items():
+            k = n[1]
+            fr = quat(c['y' + k])
+            toe = A(TO[0] * 0, 0, 0) + c['f' + k]                      # the ball of the foot stands here
+            an = Vector(toe) + A2V(A(0, 0, TO[2])) + fr @ Vector((AN - TO) * s)
+            pole = fr @ Vector((s[0] * .35, -1, 0))
+            a.reach('leg1' + n, 'leg2' + n, 'foot' + n, an, pole, fr)
+            wr = hip + c['w' + k]
+            d, e = c['d' + k], c['e' + k]
+            R = frame2(d, e) @ frame2(B0 * s, E0 * s).transposed()
+            if s[0] < 0:                                              # the mirrored blade: its third axis turns round
+                R = frame2(d, e) @ Matrix.Diagonal((1, 1, 1)) @ frame2(B0 * s, E0 * s).transposed()
+            sh = np.array(a.at('arm1' + n, SH * s))
+            back = c.get('p' + k)
+            pl = back if back is not None else (s[0] * .75, .25, -.6)
+            a.reach('arm1' + n, 'arm2' + n, 'blade' + n, wr, pl, R.to_quaternion())
+        if extra:
+            extra(a, f, c)
+    return live
+
+
+A2V = Vector
+SOFT = [dict(bones=[f'skirt{j}1{n}', f'skirt{j}2{n}'], w=.45, z=.32, gain=.8, amp=2.2, phase=j + (n == '.R'), axis=(1, 0, 0), most=32) for j in range(3) for n in SIDE]
+SOFT += [dict(bones=lip, w=.5, gain=.8, amp=2.5, most=28)]
+SOFT += [dict(bones=[f'tail{i}{n}' for i in (1, 2, 3)], w=.42, z=.34, gain=.75, amp=2.4, phase=.6 + 2 * (n == '.R'), most=30) for n in SIDE]
+SOFT += [dict(bones=[f'ant{i}{n}' for i in (1, 2, 3)], w=.6, z=.3, gain=.8, amp=3.0, phase=1 + (n == '.R'), most=30) for n in SIDE]
+SOFT += [dict(bones=['mantle' + n], w=.6, gain=.6, amp=2, phase=n == '.R', axis=(0, 1, 0), most=18) for n in SIDE] + [dict(bones=['collar'], w=.7, gain=.5, amp=1.2, most=12)]
+
+IDLE = 90
+off = lambda k, *d: tuple(np.asarray(BASE[k], float) + d)
+keys = {
+    45: dict(hip=off('hip', .01, -.02, -.035), hrot=off('hrot', 1.5, 0, 2), chest=off('chest', 2.5, 0, 1), head=off('head', 2, 3, -3), coil=5,
+             wR=off('wR', -.01, .0, .045), dR=off('dR', .02, 0, .10), wL=off('wL', .02, .02, .035), dL=off('dL', .04, .06, 0)),
+}
+m.clip('idle', IDLE, Act(m, IDLE, {}, solver(IDLE, keys, None, True), SOFT, True, 3).done(), loop=True)
+# Attack: the bow; three frames of nothing but motion; petals hang in the air; then the cut shows.
+ATT, GO, DONE_, HITF = 66, 14, 18, 28
+bowed = dict(hip=(0, .14, -.24), hrot=(20, 0, 8), chest=(26, 0, 4), neck=(8, 0, 0), head=(-8, 0, 0), coil=9,
+             wR=(.12, -.62, 1.02), dR=(.86, -.10, -.16), eR=(-.10, -.95, -.2), wL=(.70, .22, 1.40), dL=(.52, .62, .45), eL=(.3, -.7, .5))
+cross = dict(wR=(.10, -.62, 1.35), dR=(.55, -.85, .15), eR=(-.85, -.55, 0), wL=(-.10, -.66, 1.50), dL=(-.55, -.85, .25), eL=(.85, -.55, 0))
+wide = dict(hip=(0, -2.25, -.33), hrot=(18, 0, 6), chest=(10, 0, 0), neck=(-6, 0, 0), head=(-26, 0, -6), coil=-6,
+            fR=(-.16, -2.86, 0), fL=(.26, -1.66, 0), yL=(0, 0, 30), yR=(0, 0, 0),
+            wR=(-.70, -.22, 1.12), dR=(-.80, -.40, .10), eR=(-.35, .85, -.1), wL=(.70, -.20, 1.16), dL=(.80, -.40, .14), eL=(.35, .85, -.1))
+salute = dict(hip=(0, -2.15, -.10), hrot=(2, 0, 14), chest=(-2, 0, 4), neck=(-2, 0, -4), head=(-16, 0, -12), coil=2,
+              wR=(-.16, -.50, 1.55), dR=(-.05, -.10, 1), eR=(0, -1, -.1), wL=(.62, .10, 1.20), dL=(.55, .30, -.45), eL=(.2, -.8, -.4))
+keys = {
+    4: dict(hip=(0, .02, -.04), chest=(-4, 0, 4), head=(-24, 0, -12), wR=(-.35, -.50, 1.70), dR=(-.02, -.35, .93)),
+    9: bowed,
+    GO - 1: {**bowed, 'hip': (0, .22, -.29), 'chest': (28, 0, 4), 'head': (-12, 0, 0), 'fR': BASE['fR'], 'fL': BASE['fL']},
+    GO + 1: dict(fR=(-.15, -1.5, .22), fL=(.24, -.5, .16)),
+    GO + 2: {**cross, 'hip': (0, -1.45, -.20), 'hrot': (26, 0, 4), 'chest': (8, 0, 0), 'head': (-26, 0, 0), 'coil': 0},
+    DONE_: wide,
+    HITF - 1: {**wide, 'hip': (0, -2.29, -.35), 'coil': -4},
+    HITF + 1: {**wide, 'hip': (0, -2.25, -.31), 'wR': (-.66, -.28, 1.05), 'dR': (-.70, -.55, -.12), 'wL': (.66, -.26, 1.09), 'dL': (.70, -.55, -.08), 'head': (-20, 0, -6)},
+    HITF + 8: {**wide, 'hip': (0, -2.23, -.30), 'wR': (-.66, -.28, 1.06), 'dR': (-.70, -.55, -.10), 'wL': (.66, -.26, 1.10), 'dL': (.70, -.55, -.06), 'head': (-20, 0, -6)},
+    HITF + 15: salute,
+    HITF + 19: {**salute, 'hip': (0, -2.10, -.18), 'fR': wide['fR'], 'fL': wide['fL']},
+    HITF + 24: dict(hip=(0, -1.0, .22), hrot=(-6, 0, 20), fR=(-.15, -1.65, .36), fL=(.24, -.75, .46), coil=-8),
+    HITF + 30: dict(hip=(0, .04, -.24), hrot=(10, 0, 26), fR=BASE['fR'], fL=BASE['fL'], coil=8, chest=(8, 0, 4)),
+}
+fx = {}
+for i, o in enumerate(PT):
+    n = unit(o - HIT)
+    a_, h_ = (40 if i % 2 else -40), 1 + .12 * (i % 3)
+    v = n * A(1.0, .9, .5) + A(-n[1], n[0], 0) * .45
+    s = DONE_ - 1 + (i % 4) * .5
+    f0 = int(round(s))
+    show(fx, f'fx_pt{i}', (f0, .15, (0, 0, .05), (0, 0, 0)), (f0 + 3, h_, (0, 0, .02), (0, a_ * .15, a_ * .3)), (HITF, h_, tuple(A(0, 0, -.08)), (0, a_ * .5, a_ * .8)),
+         (HITF + 4, h_ * 1.05, tuple(v * .75 + A(0, 0, .15)), (a_, a_, a_ * 2)), (HITF + 11, h_ * .9, tuple(v * 1.25 - A(0, 0, .10)), (a_ * 2, a_ * 1.5, a_ * 3)),
+         (HITF + 15, 0, tuple(v * 1.4 - A(0, 0, .45)), (a_ * 3, a_ * 2, a_ * 4)))
+for n, f in (('fx_cutA', HITF - 1), ('fx_cutB', HITF + 1)):          # scale axes: the bone lies along the cut
+    show(fx, n, (f, (1, .25, 1)), (f + 1, (1.2, 1.0, 1.2)), (f + 4, (1, 1.05, 1)), (f + 7, (.45, 1.10, .45)), (f + 8, 0))
+show(fx, 'fx_star', (HITF, .3), (HITF + 2, 1.15, (0, 0, 0), (0, 0, 0)), (HITF + 5, .9, (0, 0, 0), (0, 0, 14)), (HITF + 9, 0, (0, 0, 0), (0, 0, 30)))
+show(fx, 'fx_ring', (HITF + 1, .3), (HITF + 6, 1.1), (HITF + 9, 1.25), (HITF + 10, 0))
+show(fx, 'fx_floor', (HITF, .3), (HITF + 5, 1.0), (HITF + 9, 1.15), (HITF + 10, 0))
+for n in ('fx_dashL', 'fx_dashR'):
+    show(fx, n, (GO, (1, .1, 1)), (DONE_ - 1, (1, 1, 1)), (DONE_ + 2, (.7, 1, .7)), (DONE_ + 6, (.02, 1, .02)))
+m.clip('attack', ATT, Act(m, ATT, fx, solver(ATT, keys), SOFT, step=1).done(), hit=HITF)
+
+# Defend: the blades cross, and petals whirl round her in two rings.
+DEF, G0, G1 = 60, 12, 42
+guard = dict(hip=(0, .10, -.24), hrot=(4, 0, 4), chest=(6, 0, 0), neck=(-2, 0, 0), head=(-10, 0, -2), coil=8,
+             wR=(-.26, -.60, 1.34), dR=(.58, -.22, .84), eR=(.55, -.62, -.50), wL=(.26, -.66, 1.34), dL=(-.58, -.22, .84), eL=(-.55, -.62, -.50),
+             fR=(-.24, -.36, 0), fL=(.26, .34, 0))
+push = {**guard, 'hip': (0, .20, -.28), 'chest': (0, 0, 0), 'wR': (-.24, -.54, 1.34), 'wL': (.24, -.60, 1.34)}
+keys = {4: dict(hip=(0, .04, -.04), hrot=(0, 0, 14), chest=(-6, 0, 0), wR=(-.62, -.35, 1.60), dR=(-.45, -.40, .8), wL=(.62, -.20, 1.65), dL=(.45, -.35, .82), eL=(-.3, -.9, -.2), fR=(-.18, -.40, .06)),
+        10: guard, 22: guard, 25: push, 31: guard, G1: guard,
+        G1 + 8: dict(hip=(0, .04, -.06), wR=(-.62, -.42, 1.50), dR=(-.50, -.55, .5), wL=(.72, -.05, 1.75), dL=(.50, -.15, .85), eL=(-.2, -.95, 0), chest=(-4, 0, 2))}
+fx = {}
+for f in range(0, DEF + 1, 3):
+    s = curve(f, {0: 0, 5: 0, G0: 1, 22: 1, 25: .90, 29: 1.08, 34: 1, G1: 1, G1 + 5: 1.15, G1 + 10: 0, DEF: 0})
+    for j, w_ in ((0, 11), (1, -13)):
+        a_ = w_ * f % 360
+        fx.setdefault(f, {})[f'fx_whirl{j}'] = dict(scale=max(s, HIDDEN), loc=(0, 0, .35 * curve(f, {0: -1, 5: -1, G0: 0, G1: 0, G1 + 10: 1, DEF: 1})))
+
+
+def whirl(a, f, c):
+    for j, w_ in ((0, 11), (1, -13)):
+        a._set(f'fx_whirl{j}', Quaternion(Vector((0, 0, 1)), math.radians(w_ * f)))
+
+
+show(fx, 'fx_spark', (9, .3), (11, 1.3), (14, 0), (22, .4), (25, 1.7, (0, 0, 0), (0, 40, 0)), (30, 0, (0, 0, 0), (0, 70, 0)))
+m.clip('defend', DEF, Act(m, DEF, fx, solver(DEF, keys, whirl), SOFT).done(), guard=(G0, G1))
+
+if os.environ.get('COUNT'):
+    n = {}
+    for g in m.parts:
+        k = max(g.w[1], key=lambda b: g.w[1][b].max()) if g.w[0] == 'map' else g.w[1][0]
+        k = ''.join(c for c in k if not c.isdigit())
+        n[k] = n.get(k, 0) + sum(len(q) - 2 for q in g.f)
+    print('COUNT', sorted(n.items(), key=lambda q: -q[1]))
+
+if __name__ == '__main__':
+    m.finish(card=dict(clip='idle', frame=45, yaw=28, pitch=9, zoom=1.2), ao_tint='#8a3560', ao=0 if '--draft' in sys.argv else .55)

@@ -22,8 +22,9 @@ forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .
 # dark, middle, light, material, surface
 PAL = {
     'W': ('#cdbfae', '#f8efdf', '#ffffff', 'bone', ('gloss', 1, .5)),   # white wall and shell
-    'R': ('#7e1a16', '#c23a28', '#ea6a4c', 'bone', ('gloss', 1, .5)),   # brick red
-    'B': ('#0b1d58', '#1c48a8', '#4c8cf0', 'bone', ('gloss', 1, .5)),   # deep blue crab
+    'R': ('#123c8c', '#1f63c4', '#4c94f0', 'bone', ('gloss', 1, .5)),   # ocean blue stripes and roof
+    'E': ('#7e1a16', '#cc3a2a', '#f07a5a', 'bone', ('gloss', 1, .5)),   # red accents: door and feelers
+    'B': ('#0a2060', '#184aa6', '#4384ea', 'bone', ('gloss', 1, .5)),   # deep blue crab
     'N': ('#070f30', '#101f55', '#203a86', 'bone', ('gloss', 1, .5)),   # joints and the inside of the shell
     'A': ('#4f86c8', '#a5cdf0', '#eef9ff', 'bone', ('gloss', 1, .5)),   # pale blue edges and the anvil face
     'Y': ('#8a5512', '#d9982c', '#ffe08a', 'metal', ('gloss', 1, .5)),  # brass
@@ -90,26 +91,52 @@ def soft(p, r, seg=3):
 
 # ---------------------------------------------------------------- solids
 
+def dense(p, step=.03):
+    """Even points along an outline, so that the rounding for the pictures stays smooth."""
+    o = []
+    for a, b in zip(p, np.roll(p, -1, 0)):
+        n = max(1, int(round(np.linalg.norm(b - a) / step)))
+        o += [a + (b - a) * i / n for i in range(n)]
+    return np.array(o)
+
+
+def cap(q, base, y, flip=False):
+    """Fill a flat outline with rings that shrink to its middle: no large many-sided face that could crease."""
+    c, n, v, f = q.mean(0), len(q), [], []
+    for i, t in enumerate((.93, .62, .30)):
+        r = c + (q - c) * t
+        v.append(np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]))
+        k0, k1 = (base[0] if i == 0 else base[1] + (i - 1) * n), base[1] + i * n
+        f += [(k0 + j, k0 + (j + 1) % n, k1 + (j + 1) % n, k1 + j) for j in range(n)]
+    v.append(np.array([[c[0], y, c[1]]]))
+    m_ = base[1] + 3 * n
+    f += [(m_ - n + j, m_ - n + (j + 1) % n, m_) for j in range(n)]
+    return v, [t[::-1] for t in f] if flip else f
+
+
 def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
     """A raised flat panel: rings [(inset, height)...] rising towards -Y from a buried foot, then a cap."""
-    p = ccw(poly)
+    p = dense(ccw(poly))
     n, v = len(p), [np.column_stack([p[:, 0], np.full(len(p), deep), p[:, 1]])]
     for ins, h in prof:
         q = inset(p, ins) if ins else p
         v.append(np.column_stack([q[:, 0], np.full(n, -h), q[:, 1]]))
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof)) for j in range(n)]
-    f.append(tuple(range(len(prof) * n, (len(prof) + 1) * n)))
+    cv, cf = cap(q, (len(prof) * n, (len(prof) + 1) * n), -prof[-1][1])
+    v, f = v + cv, f + cf
     return paint(Geo(np.vstack(v), f, sharp=sharp), key, lo=lo, hi=hi)
 
 
 def slab(poly, t, key='N', b=.008, sharp=55):
     """Free plate with both faces chamfered, centred on Y = 0."""
-    p = ccw(poly)
+    p = dense(ccw(poly))
     n, b = len(p), min(b, t * .45)
     q = inset(p, b)
     v = [np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]) for r, y in ((q, t / 2), (p, t / 2 - b), (p, b - t / 2), (q, -t / 2))]
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(3) for j in range(n)]
-    f += [tuple(range(n - 1, -1, -1)), tuple(range(3 * n, 4 * n))]
+    c1, f1 = cap(q, (3 * n, 4 * n), -t / 2)
+    c0, f0 = cap(q, (0, 7 * n + 1), t / 2, True)
+    v, f = v + c1 + c0, f + f1 + f0
     return paint(Geo(np.vstack(v), f, sharp=sharp), key)
 
 
@@ -768,7 +795,7 @@ def tower_raw(u, t):
 tower_s = surface(tower_raw, lambda t: np.stack([np.full_like(t, AX), np.full_like(t, AY), t], -1), .5, 1e-3)
 TA_ = at((AX, AY, 0), (0, 0, 1))
 put('tower', lat(np.vstack([[(.33, 1.36)], spline(PROF, 4)]), 56, 'W'), TA_)
-for q in range(2):  # the red stripe climbs on from the shell, twice round
+for q in range(2):  # the blue stripe climbs on from the shell, twice round
     a0 = 180 * q + 20
     put('tower', patch(tower_s, lambda t, a0=a0: a0 + (t - 1.40) * 350, lambda t, a0=a0: a0 + 88 + (t - 1.40) * 350, 1.41, 2.13, 'R', nt=44, nu=16, shade=(2, 1.0, 1.0, 2.35)))
 put('tower', [lat([(.245, 2.10), (.275, 2.13), (.285, 2.155), (.36, 2.20), (.425, 2.215), (.435, 2.235), (.435, 2.265), (.42, 2.28), (.15, 2.28)], 56, 'W'),
@@ -816,7 +843,7 @@ def on_tower(a, z, o):
 
 arch = lambda w, h: np.array([(-w / 2, 0), (w / 2, 0)] + [(w / 2 * math.cos(t), h - w / 2 + w / 2 * math.sin(t)) for t in np.linspace(0, math.pi, 13)])
 DOOR = 118
-on_tower(DOOR, 1.545, [pan(arch(.215, .315), [(0, .030), (.012, .040)], 'Y', .045), pan(arch(.160, .275), [(0, .034), (.006, .050)], 'B', .02),
+on_tower(DOOR, 1.545, [pan(arch(.215, .315), [(0, .030), (.012, .040)], 'Y', .045), pan(arch(.160, .275), [(0, .034), (.006, .050)], 'E', .02),
                        *moved([lat([(.040, -.01), (.040, .058), (.030, .062), (.028, .052)], 20, 'Y'), lat([(.030, .055), (0, .058)], 18, 'T')], at((0, 0, .185), (0, -1, 0), (0, 0, 1))),
                        out(lat([(.013, 0), (.013, .068), (0, .074)], 12, 'Y'), .050, .095)])
 for a, z, s_ in ((-62, 1.66, 1.0), (28, 1.80, .92), (208, 1.80, .92), (118, 1.945, .80), (298, 1.94, .80)):
@@ -867,7 +894,7 @@ for q, sd in SIDES:
     put('lid' + q, cap, at(tuple(e), n_))
     # feelers
     s_ = np.array([sd, 1, 1])
-    fl = paint(tube(np.array(FEEL) * s_, [.034, .026, .022, .018, .010], sides=12, res=8), 'R', 2)
+    fl = paint(tube(np.array(FEEL) * s_, [.034, .026, .022, .018, .010], sides=12, res=8), 'E', 2)
     m.add(fl, bones=[f'feel{i + 1}{q}' for i in range(4)], power=6)
     put('feel1' + q, lat([(.050, -.05), (.056, .0), (.056, .05), (.040, .07)], 20, 'A'), at(tuple(np.array(FEEL[0]) * s_), (np.array(FEEL[1]) - FEEL[0]) * s_))
 
@@ -1040,7 +1067,7 @@ def cloud(n, R, size, z, seed):
     for i in range(n):
         a = 2 * math.pi * (i + seed) / n
         k = 1 + .16 * math.sin(i * 2.4 + seed * 9)
-        g = ball((size * 1.25 * k, size * k, size * .92 * k), 20, 12).rot(0, 0, math.degrees(a) + 90).move(R * math.cos(a), R * math.sin(a), z + .05 * math.sin(i * 1.7))
+        g = ball((size * 1.25 * k, size * k, size * .92 * k), 16, 10).rot(0, 0, math.degrees(a) + 90).move(R * math.cos(a), R * math.sin(a), z + .05 * math.sin(i * 1.7))
         e.append(g.grad('#4a68b8', '#c9dbf6', 'z', lo=z - size * .75, hi=z + size * 1.0, a0=1, a1=1))
 
 

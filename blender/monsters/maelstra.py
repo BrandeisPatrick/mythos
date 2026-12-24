@@ -71,10 +71,10 @@ m = Serpent('maelstra', 'Maelstra, Abyssal Leviathan', attribute='WATER', type='
             lore='The tide does not turn by the moon, sailors say, but by the slow breathing of Maelstra. '
                  'She opens her crown of fins only twice for any ship: first as a sunrise, then as a grave.')
 
-NAVY, DEEP, TEAL, AQUA, PALE = '#12295e', '#0a1536', '#138a9c', '#3fd0c4', '#d9f7ec'
-ROYAL, SKY = '#1b4fa8', '#46a0f0'       # scales on the back, root and tip
-CORAL, PINK, VIOLET, PLUM = '#ff5f7c', '#ff9fb0', '#6b34c4', '#33145f'
-NACRE_D, IVORY, GOLD, FLESH = '#a78fcb', '#fff4dc', '#ffcf6b', '#b3264f'
+NAVY, DEEP, TEAL, AQUA, PALE = '#12295e', '#0a1536', '#1f70cc', '#58b4f4', '#dcf0fc'
+ROYAL, SKY = '#174aa6', '#3f94ee'       # scales on the back, root and tip
+CORAL, PINK, VIOLET, PLUM = '#ff5f7c', '#ff9fb0', '#2a4fc0', '#0e2466'
+NACRE_D, IVORY, GOLD, FLESH = '#8fa8d8', '#fff4dc', '#ffcf6b', '#b3264f'
 GLOW, CORE = '#22e9f2', '#c4ffff'
 col3 = lambda c: rgb(c) if isinstance(c, str) else np.asarray(c, float)
 
@@ -235,7 +235,7 @@ def rib_path(ang, length, back=BACK, n=15):
     a, b = math.radians(ang), math.radians(back)
     rad = np.array((math.cos(a), 0, math.sin(a)))
     t = np.linspace(0, 1, n)[:, None]
-    hook = np.maximum(t - .90, 0) ** 1.5 * 2.2      # the tip hooks forwards
+    hook = np.maximum(t - .92, 0) ** 1.5 * 1.6      # the tip hooks forwards
     return FC + rad * (.17, 0, .17) + length * (rad * (math.cos(b) * t + .10 * t ** 2 - hook * .15)
                                                 + np.array((0, 1, 0)) * (math.sin(b) * t - .22 * t ** 2 - hook))
 
@@ -430,9 +430,11 @@ def scale(q, d, nr, w, l, c0, c1, tilt=.10, R=0.0):
     e = np.cross(d, nr)
     P = lambda x, t, h: q + e * x * w + d * t * l + nr * (.004 + tilt * t * l + h - ((x * w) ** 2 / (2 * R) if R else 0))
     r = .13 * w + .006
-    out = [(-.80, 0), (-1, .34), (-.93, .62), (-.60, .87), (0, 1), (.60, .87), (.93, .62), (1, .34), (.80, 0)]
+    half = [(-.80, 0), (-1, .30), (-.97, .56), (-.78, .79), (-.43, .945)]
+    out = half + [(0, 1)] + [(-x, t) for x, t in half[::-1]]
     v = np.array([P(x, t, 0) for x, t in out] + [P(0, 0, r * .9), P(0, .42, r * 1.2), P(0, .76, r * .80)])
-    f = [(0, 9, 10, 1), (1, 10, 2), (2, 10, 11, 3), (3, 11, 4), (4, 11, 5), (5, 11, 10, 6), (6, 10, 7), (7, 10, 9, 8), (8, 7, 1, 0), (7, 6, 2, 1), (6, 5, 3, 2), (5, 4, 3)]
+    f = [(0, 11, 12, 1), (1, 12, 13, 2), (2, 13, 4, 3), (4, 13, 6, 5), (6, 13, 8, 7), (8, 13, 12, 9), (9, 12, 11, 10),
+         (10, 9, 1, 0), (9, 8, 2, 1), (8, 7, 3, 2), (7, 6, 4, 3), (6, 5, 4)]
     a, b = col3(c0), col3(c1)
     k = np.array([t for _, t in out] + [0, .30, .62])[:, None]
     return v, f, a * (.55 + .45 * np.clip(k * 2, 0, 1)) * (1 - k ** 1.6) + b * k ** 1.6
@@ -467,8 +469,9 @@ def sheet(P, thick=.012):
     return Geo(np.vstack([g.v + nn, g.v - nn]), f, sharp=180)
 
 
-def shell(outline, thick=.02, bulge=.04, rings=6, res=2, hot='#ffffff', cold='#b9a6e0', trim=GOLD):
-    """Polished armour plate: a slim gilded edge round a smooth pearly dome. Outline as for plate()."""
+def shell(outline, thick=.02, bulge=.04, rings=6, res=2, hot='#ffffff', cold='#a9c0e8', trim=True, lacquer=False):
+    """Polished armour plate: a slim gilded edge round a smooth pearly dome. Outline as for plate(). trim=False: one plain dome.
+    lacquer: deep blue at the root, aqua at the tip, instead of pearl."""
     o = np.asarray(outline, float)
     o = spline(np.vstack([o, o[:1]]), res)[:-1] if res > 1 else o
     if np.sum(o[:, 0] * np.roll(o[:, 1], -1) - np.roll(o[:, 0], -1) * o[:, 1]) < 0:
@@ -484,15 +487,23 @@ def shell(outline, thick=.02, bulge=.04, rings=6, res=2, hot='#ffffff', cold='#b
     add(.92, thick / 2, mix(cold, PLUM, np.full(k, .5)))
     add(1.0, 0, mix(cold, PLUM, np.full(k, .35)))
     gilt = mix('#e9a93c', '#fff0b8', .5 + .5 * np.sin(np.arange(k) * 2 * math.pi / k * 2))
-    add(.97, -thick * .80, gilt)
-    add(.88, -thick * .90, gilt)
-    add(.855, -thick * .45, mix(cold, PLUM, np.full(k, .30)))
+    if trim:
+        add(.97, -thick * .80, gilt)
+        add(.88, -thick * .90, gilt)
+        add(.855, -thick * .45, mix(cold, PLUM, np.full(k, .30)))
+    else:
+        add(.95, -thick * .60, mix(pearl, cold, np.full(k, .75)))
     for i in range(rings - 4):
         t = .80 * (1 - i / (rings - 3.6))
         add(t, -thick * .5 - bulge * (1 - t ** 2), mix(pearl, cold, np.full(k, .75 * t ** 2)))
     top = np.array([[c[0], -thick * .5 - bulge, c[1]]])
     g = forge._stitch([*lay, top], False, 46)
     g.col[:, :3] = np.vstack([*cc, [rgb(hot)]])
+    if lacquer:
+        z = np.array([q[2] for q in g.v])
+        z = (z - z.min()) / (z.max() - z.min())
+        first = 5 * k if trim else 0
+        g.col[first:, :3] = mix('#2348b8', '#6cc4fa', z[first:] ** 1.4 * .9)
     return g.use('bone').surface('smooth')
 
 
@@ -599,8 +610,20 @@ class Fan:
         """Eye spots on both faces. spots: (gap, x, u, [(radius, colour), ...] from outside in)."""
         V, F, Cc, Ww = [], [], [], []
         for i, x, u, rs in spots:
-            n = 18
+            n = 16
             a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+
+            def on(q):
+                """The place on the skin under a point beside the middle of the spot, so that the spot bends with the fin."""
+                def at(z):
+                    g = int(min(max(math.floor(z[0]), 0), s.n - 2))
+                    return s.pt(g, min(max(z[0] - g, 0), 1), min(z[1], 1))[0]
+                z = np.array((i + x, u), float)
+                for _ in range(8):
+                    e = .03
+                    J_ = np.stack([(at(z + (e, 0)) - at(z - (e, 0))) / (2 * e), (at(z + (0, e)) - at(z - (0, e))) / (2 * e)], 1)
+                    z = z + np.linalg.lstsq(J_, q - at(z), rcond=None)[0] * .8
+                return at(z)
             p, w = s.pt(i, x, u)
             nn = s._n(i, x, u)
             ax = unit(s.pt(i, x, min(u + .05, 1))[0] - p)
@@ -608,11 +631,10 @@ class Fan:
             for sg in (1, -1):
                 for lv, (r, c) in enumerate(rs):
                     k = len(V)
-                    V += list(p + np.outer(np.cos(a) * r * 1.35, ax) + np.outer(np.sin(a) * r, ay) + nn * sg * (off + .003 * lv))
-                    Ww += [w] * n
-                    Cc += [rgb(c)] * n
-                    f = tuple(range(k, k + n))
-                    F.append(f if sg > 0 else f[::-1])
+                    V += [on(q) + nn * sg * (off + .004 * lv) for q in [p, *(p + np.outer(np.cos(a) * r * 1.35, ax) + np.outer(np.sin(a) * r, ay))]]
+                    Ww += [w] * (n + 1)
+                    Cc += [rgb(c)] * (n + 1)
+                    F += [(k, k + 1 + j, k + 1 + (j + 1) % n)[::sg] for j in range(n)]
         g = Geo(np.array(V), F, np.hstack([np.array(Cc), np.ones((len(V), 1))]), sharp=180)
         g.w = ('custom', s.names, np.array(Ww))
         return g.surface('smooth', 1.01)
@@ -625,8 +647,8 @@ class Fan:
 
 def ray(path, r, weight, sides=7, n=12, c0=PLUM, c1=IVORY):
     """A fin ray: one clean taper, dark at the root, coral in the middle, a pale hook at the end."""
-    g, u = horn(path, [r, r * .86, r * .70, r * .52, r * .34, 0], n, sides)
-    g.col[:, :3] = mix(mix(c0, CORAL, smoothstep(u, 0, .5)), c1, smoothstep(u, .82, .95))
+    g, u = horn(path, [r, r * .90, r * .80, r * .70, r * .56, 0], n, sides)
+    g.col[:, :3] = mix(mix(mix(c0, '#2f7ad8', smoothstep(u, 0, .4)), CORAL, smoothstep(u, .70, .88)), c1, smoothstep(u, .90, .98))
     names = sorted({b for x in np.linspace(0, 1, 9) for b in weight(x)})
     g.w = ('custom', names, np.array([[weight(x).get(k, 0) for k in names] for x in u]))
     return g.surface('smooth', 1.01)
@@ -654,7 +676,7 @@ GILL = (C.L - .70, C.L - .33)       # the stretch of neck that carries the gill 
 def scales():
     """Even rows of large polished scales. The same number across every row, so they grow and shrink with the body."""
     out, sv = [], []
-    row, s, n, half = 0, .10, 7, 100
+    row, s, n, half = 0, .10, 6, 100
     while s < C.L - .01:
         r = C.at('R', s).mean()
         wi = math.radians(half) * r / n * 1.12
@@ -662,11 +684,11 @@ def scales():
         for j in range(n + row % 2):
             a = 90 + (j - (n - 1 + row % 2) / 2) * 2 * half / n
             back = math.sin(math.radians(a))
-            if abs(a - 90) > half - 2 or GILL[0] < s < GILL[1] and -.15 < back < .72:
+            if abs(a - 90) > half - 2 or GILL[0] < s < GILL[1] and -.15 < back < .72 or s > C.L - .80 and back > .80:
                 continue
             q, nr = C.skin(s, a)
             dark = float(smoothstep(back, -.15, .85))
-            base, tip = mix('#149aa6', ROYAL, dark), mix('#58e0d0', SKY, dark)
+            base, tip = mix('#1f63c4', ROYAL, dark), mix('#6cc0f8', SKY, dark)
             step = wi * 1.42 * long
             d = C.skin(max(s - step, 0), a)[0] - q              # to the next row on the real hide: shorter inside a bend, longer outside
             l = step * min(max(np.linalg.norm(d) / step, .35), 1.3)
@@ -676,7 +698,7 @@ def scales():
         row += 1
     g = merge(out, 'skin', 55).surface('smooth', 1.01)
     m.add(on_spine(g, np.array(sv)[count(out).astype(int)]))
-    print('scales', len(out), 'tris', len(out) * 19)
+    print('scales', len(out), 'tris', len(out) * 23)
 
 
 def scutes():
@@ -697,7 +719,7 @@ def scutes():
             rows.append((p, st, sh))
         n = len(A)
         f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
-        c = [mix(mix('#3aa3ae', PALE, np.full(n, sh)), '#4fc0c0', smoothstep(x, .70, 1.0) * .8) for _, _, sh in rows]
+        c = [mix(mix('#4a9ee0', PALE, np.full(n, sh)), '#4f9fe4', smoothstep(x, .70, 1.0) * .8) for _, _, sh in rows]
         out.append((np.vstack([q[0] for q in rows]), f, np.vstack(c)))
         sv.append(np.concatenate([q[1] for q in rows]))
         s += ln * .98
@@ -763,7 +785,7 @@ def gills():
 def sail_h(s):
     """Height of the sail along the body: tall on the raised back, low on the ground loop, up again on the tail."""
     pts = [(.25, .10), (.9, .20), (S_TAIL, .17), (S_TAIL + 1.5, .13), (S_RISE - 1.2, .15), (S_RISE, .24),
-           (S_RISE + .5, .20), (S_RISE + 1.0, .26), (S_ARM, .52), (C.L - .85, .40), (C.L - .68, .22)]
+           (S_RISE + .5, .20), (S_RISE + 1.0, .26), (S_ARM, .52), (C.L - 1.05, .36), (C.L - .80, .10)]
     return np.interp(s, [p[0] for p in pts], [p[1] for p in pts])
 
 
@@ -790,8 +812,8 @@ def sail_w(s, u):
 
 def sail():
     st = [.25]
-    while st[-1] < C.L - .72:
-        st.append(st[-1] + .145 + .14 * sail_h(st[-1]) / .4)
+    while st[-1] < C.L - .95:
+        st.append(st[-1] + (.105 if S_TAIL - .75 < st[-1] < S_TAIL + .35 else .145) + .14 * sail_h(st[-1]) / .4)
     paths, ws = [], []
     for s in st:
         q, nr = C.skin(s, 90)
@@ -800,20 +822,21 @@ def sail():
         u = np.linspace(0, 1, 9)[:, None]
         paths.append(q - nr * .03 + d * (h + .03) * u - T * .26 * h * u ** 2 + nr * .10 * h * np.maximum(u - .75, 0))
         ws.append(lambda u, s=s: sail_w(s, u))
-    fan = Fan(paths, ws, lambda i, x: .90 * (1 - .20 * math.sin(math.pi * x)))
     big = [i for i, s in enumerate(st[:-1]) if s > S_RISE - .3]
-    g, u, t = fan.grid(4, 4)
+    fan = Fan(paths, ws, lambda i, x: .90 * (1 - (.20 if i in big else .07) * math.sin(math.pi * x)))
+    g, u, t = fan.grid(3, 4)
     g.col[:, :3] = fin_colour(u)
     m.add(g)
-    m.add(fan.rim(segs=5))
+    m.add(fan.rim(segs=6))
     for i, (p, w) in enumerate(zip(paths, ws)):
         m.add(ray(p, .013 + .022 * sail_h(st[i]), w, sides=7 if i in big else 4, n=9 if i in big else 5))
     print('sail spines', len(st))
 
 
-def fin_colour(u, root=VIOLET):
-    """The one gradient shared by every fin: violet root, coral body, pale rosy edge."""
-    return mix(mix(root, CORAL, smoothstep(u, .08, .72)), '#ffc4b4', smoothstep(u, .74, 1) * .85)
+def fin_colour(u, root=NAVY):
+    """The one gradient shared by every fin: navy root, ocean blue body, a coral hem."""
+    c = mix(mix(root, '#1f63c4', smoothstep(u, .05, .45)), '#4aa4f0', smoothstep(u, .40, .80))
+    return mix(c, CORAL, smoothstep(u, .84, .97))
 
 
 EYESPOT = [(1.0, PLUM), (.82, '#ffd27a'), (.62, '#22bccd'), (.38, '#12295e')]
@@ -888,7 +911,6 @@ def frill():
     fan = Fan(paths, ws, lambda i, x: .905 * (1 - .13 * math.sin(math.pi * x)))
     g, u, t = fan.grid(7, 7)
     g.col[:, :3] = fin_colour(u, PLUM)
-    g.tint(VIOLET, bell(u, .30, .16) * .6)
     m.add(g)
     # One even ring of eye spots, set on the short rays
     m.add(fan.discs([(i, 0, .76, spot(.064)) for i in range(1, len(paths) - 1, 2)], .020))
@@ -914,7 +936,7 @@ def pearly(g, k0=.45):
     w = .5 + .5 * np.sin(g.v @ np.array([5, 7, 6]))
     g.col[:, :3] = mix(mix('#cfe9f2', '#f7d5e4', w), '#ffffff', k0)
     lo, hi = g.v[:, 1].min(), g.v[:, 1].max()
-    g.tint('#b9a6e0', smoothstep(g.v[:, 1], lo + (hi - lo) * .45, hi) * .7)
+    g.tint('#a9c0e8', smoothstep(g.v[:, 1], lo + (hi - lo) * .45, hi) * .7)
     return g.use('bone').surface('smooth')
 
 
@@ -925,7 +947,7 @@ def skins():
     c = mix(NAVY, TEAL, smoothstep(u, 2.0, 4.2) * .9)
     c = mix(c, '#2b62b4', bell(u, 0, 1.3) * .5)
     c = mix(c, AQUA, bell(u, 4.05, .5) * band(y, -.36, .08, .1) * .45)
-    c = mix(c, '#0d6f86', bell(u, 5.0, .35) * .8)
+    c = mix(c, '#1a5cb0', bell(u, 5.0, .35) * .8)
     c = c * (1 + np.clip(r * 14, -.45, .22))[:, None]
     e = np.hypot((y - EYE[0]) / .080, (u - EYE[1]) / .60)
     c = mix(c, '#040a1c', np.exp(-(e / 1.05) ** 4) * .9)
@@ -942,7 +964,7 @@ def skins():
     ys = np.concatenate([np.linspace(.12, -.10, 5)[:-1], np.linspace(-.10, -.93, 24)])
     g, y, u = JW.mesh(ys, np.concatenate([np.linspace(0, 1, 3)[:-1], np.linspace(1, 3, 12)[:-1], np.linspace(3, 5, 6)]))
     r = JW.relief(y, u)
-    c = mix(mix('#0d6f86', TEAL, smoothstep(u, 2, 2.8)), PALE, smoothstep(u, 3.6, 4.8) * .9) * (1 + np.clip(r * 14, -.4, .2))[:, None]
+    c = mix(mix('#1a5cb0', TEAL, smoothstep(u, 2, 2.8)), PALE, smoothstep(u, 3.6, 4.8) * .9) * (1 + np.clip(r * 14, -.4, .2))[:, None]
     inner = 1 - smoothstep(u, 1.62, 1.80)
     gum = mix(FLESH, '#e8788c', smoothstep(u, .8, 1.4))
     c = mix(mix(c, gum, inner), '#4a0c34', inner * smoothstep(y, -.18, .02))
@@ -968,7 +990,7 @@ def skins():
 def teeth():
     """A clean, graded row on each jaw, with two pairs of fangs."""
     up, lo = [], []
-    for skin, u0, bag, sg, fang in ((SK, 6.08, up, -1, {1: 2.1, 4: 2.5}), (JW, 1.18, lo, 1, {0: 2.2, 2: 3.2})):
+    for skin, u0, bag, sg, fang in ((SK, 6.08, up, -1, {1: 1.8, 4: 2.1}), (JW, 1.18, lo, 1, {0: 1.6, 2: 1.8})):
         n = 13
         for i in range(n):
             for sd in (1, -1):
@@ -1044,13 +1066,13 @@ def head_scales():
             for sd in (1, -1):
                 p, nr = SK.at(np.array(y), np.array(u * sd))
                 dark = float(1 - smoothstep(u, 1.6, 3.9))
-                out.append(scale(p, (0, 1, -.10), nr, w, w * 2.7, mix('#149aa6', ROYAL, dark), mix('#58e0d0', SKY, dark), .10, .22))
+                out.append(scale(p, (0, 1, -.10), nr, w, w * 2.7, mix('#1f63c4', ROYAL, dark), mix('#6cc0f8', SKY, dark), .10, .22))
     m.add(hs(merge(out, 'skin', 55).surface('smooth')), 'head')
     # Pale plates under the jaw
     out = []
     for y in np.linspace(-.78, .02, 9):
         p, n = JW.at(np.array(y), np.array(5.0))
-        out.append(scale(p, (0, 1, 0), n, .058, .15, '#7fd6cf', PALE, .08))
+        out.append(scale(p, (0, 1, 0), n, .058, .15, '#86c4f2', PALE, .08))
     m.add(hs(jaw_g(merge(out, 'skin', 55).surface('smooth'))), 'jaw')
 
 
@@ -1058,32 +1080,34 @@ def blade(l, w, back=.12):
     return [(-w * .5, l * .12), (-w * .46, l * .36), (-w * .24, l * .70), (0, l), (w * .24, l * .70), (w * .46, l * .36), (w * .5, l * .12), (0, -l * back)]
 
 
+def oval(l, w, back=.3):
+    """Outline of a broad plate with a softly rounded tip, from -l * back to l."""
+    a = np.linspace(0, 2 * np.pi, 20, endpoint=False)
+    x, z = np.sin(a), np.cos(a)
+    z = np.where(z > 0, z, z * back)
+    return np.stack([x * w / 2 * (1 - .28 * np.maximum(z, 0) ** 2), z * l], 1)
+
+
 def armour():
-    # Brow blades, from beside the snout, over the eye, to a spike behind the skull, with a line of gold inlaid along the crest
-    sec = [(1, 0), (.62, .52), (.30, .74), (.12, .56), (-.06, .74), (-.62, .66), (-1, 0), (-.5, -.6), (.6, -.55)]
-    pts = [(.038, -.50, .116), (.080, -.385, .166), (.136, -.265, .222), (.208, -.10, .250), (.30, .08, .295), (.42, .26, .40)]
-    for p, r in ((pts, [(.010, .010), (.032, .026), (.045, .032), (.052, .036), (.040, .028), (0, 0)]),
-                 ([(.215, -.13, .165), (.262, .0, .19), (.33, .13, .235), (.43, .24, .27)], [(.016, .012), (.030, .020), (.022, .016), (0, 0)])):
-        b = tube(p, r, section=sec, res=8, sharp=38)
-        m.add(hs(pearly(b).tint('#f6b93c', np.arange(len(b.v)) % len(sec) == 3)), 'head', mirror=True)
-    # Nasal ridge: five overlapping plates that grow towards the pearl, and one clean horn on the nose
-    for y, w, l in ((-.75, .076, .17), (-.60, .090, .20), (-.445, .108, .22), (-.05, .150, .24)):
-        p, nr = SK.at(np.array(y), np.array(0.0))
-        d = unit(np.array((0, 1, .0)) - nr * nr[1])
-        s = shell([(-w * .5, -l * .08), (-w * .36, l * .30), (0, l * .55), (w * .36, l * .30), (w * .5, -l * .08), (0, -l * .55)], .014, .022)
-        m.add(hs(s.aim(p + nr * .012, unit(d - nr * .10), nr)), 'head')
-    h, _ = horn([(0, -.755, .09), (0, -.735, .145), (0, -.675, .200), (0, -.585, .235)], [.034, .025, .015, 0], 14, 10, '#c9b6ea', IVORY)
-    m.add(hs(h.warp(lambda v: v * (.62, 1, 1))), 'head')
+    # Brow blades: one smooth sweep a side, from the snout over the eye to a point behind the skull
+    b = tube([(.040, -.50, .114), (.082, -.385, .164), (.140, -.265, .218), (.212, -.12, .238), (.285, .03, .262), (.360, .17, .315)],
+             [(.012, .010), (.032, .022), (.044, .028), (.046, .030), (.034, .023), (0, 0)], sides=14, res=6)
+    m.add(hs(pearly(b)), 'head', mirror=True)
+    # Nasal ridge: one long pearl keel that grows towards the brow, and one clean horn on the nose
+    ys = [-.80, -.70, -.58, -.46, -.36, -.30]
+    q, nr = SK.at(np.array(ys), np.zeros(6))
+    m.add(hs(pearly(tube(q + nr * .004, [(.016, .010), (.034, .022), (.040, .026), (.044, .028), (.034, .020), (.012, .008)], sides=14, res=5))), 'head')
+    h, _ = horn([(0, -.745, .09), (0, -.725, .150), (0, -.665, .205), (0, -.580, .235)], [.036, .030, .020, 0], 14, 12, '#b9cdf0', IVORY)
+    m.add(hs(h.warp(lambda v: v * (.70, 1, 1))), 'head')
     # Pearl on the brow in a gold setting
     p, nr = SK.at(np.array(-.235), np.array(0.0))
     q = p + nr * .036
     m.add(hs(ball((.038, .054, .030), 18, 10).aim(q, nr, (0, -1, 0)).paint(GLOW).tint(CORE, lambda v, n: smoothstep(n[:, 2] - .3 * n[:, 1], .5, .95)).use('glow:' + GLOW)), 'head')
     m.add(hs(ring(.047, .0105, 24, 8).scale(.92, 1.24, 1).aim(q - nr * .002, nr, (0, -1, 0)).paint(GOLD).use('metal').surface('smooth')), 'head')
-    # Gill covers: four pearl blades fanning back from the hinge of the jaw
-    for o, d, l, w in (((.222, -.13, .050), (.60, .80, .42), .30, .12), ((.236, -.13, -.005), (.70, .84, .12), .35, .14),
-                       ((.236, -.11, -.060), (.70, .84, -.20), .34, .13), ((.212, -.07, -.115), (.58, .80, -.52), .28, .11)):
-        m.add(hs(shell(blade(l, w), .018, .030, res=3).aim(o, d, (.8, -.75, .2))), 'head', mirror=True)
-    m.add(hs(ball((.020, .030, .030), 14, 8).move(.262, -.115, -.025).paint(GOLD).use('metal').surface('smooth')), 'head', mirror=True)
+    # Gill covers: three broad lacquer blades fanning back from the hinge of the jaw
+    for o, d, l, w in (((.226, -.13, .040), (.60, .80, .34), .30, .15), ((.236, -.12, -.030), (.70, .84, .00), .34, .16),
+                       ((.220, -.09, -.100), (.60, .80, -.40), .29, .14)):
+        m.add(hs(shell(oval(l, w), .020, .040, rings=7, res=1, trim=False, lacquer=True).aim(o, d, (.8, -.75, .2))), 'head', mirror=True)
     # Three smooth chin fins, each shorter than the one before
     for y, l in ((-.80, .21), (-.62, .165), (-.44, .125)):
         p, nr = JW.at(np.array(y), np.array(5.0))
@@ -1093,19 +1117,19 @@ def armour():
 
 
 def horns():
-    A, D = np.array((.125, .00, .20)), unit((.44, .36, .82))
+    A, D = np.array((.125, .00, .20)), unit((.66, .40, .64))
     E_ = np.array((.8, -.1, -.45))
     E_ = unit(E_ - D * D.dot(E_))
-    F = np.array((.385, .235, .60))
+    F = A + D * .50
     up = np.array((-.03, .06, .06))
-    parts = [([A, A + (.10, .10, .13), F - D * .16, F], [.070, .058, .047, .043], 24, '#5a46a0', '#d9cbe8'),
-             ([F - D * .06, F + D * .22, F + D * .44 + up * .5, F + D * .64 + up * 1.4], [.043, .038, .027, 0], 22, '#d9cbe8', '#ffffff')]
+    parts = [([A, A + D * .20 + (-.005, .01, .02), F - D * .16, F], [.070, .058, .047, .043], 24, '#24408f', '#d4def2'),
+             ([F - D * .06, F + D * .22, F + D * .44 + up * .5, F + D * .64 + up * 1.4], [.043, .038, .027, 0], 22, '#d4def2', '#ffffff')]
     for sg in (1, -1):
         e = E_ * sg
-        parts.append(([F - D * .05, F + e * .10 + D * .01, F + e * .160 + D * .13, F + e * .155 + D * .29 + up * .4, F + e * .125 + D * .46 + up], [.036, .036, .033, .024, 0], 24, '#d9cbe8', '#ffffff'))
+        parts.append(([F - D * .05, F + e * .10 + D * .01, F + e * .160 + D * .13, F + e * .155 + D * .29 + up * .4, F + e * .125 + D * .46 + up], [.036, .036, .033, .024, 0], 24, '#d4def2', '#ffffff'))
     for pts, r, n, c0, c1 in parts:
         m.add(hs(horn(pts, r, n, 12, c0, c1)[0]), 'head', mirror=True)
-    for o, d, r, n, w in ((F - D * .085, D, .055, 5, .030), (A + (.058, .058, .078), (.55, .5, .7), .070, 6, .028)):
+    for o, d, r, n, w in ((F - D * .085, D, .055, 5, .030),):
         for g in goldband(o, d, r, n, w=w):
             m.add(hs(g), 'head', mirror=True)
 
@@ -1115,46 +1139,35 @@ def whips():
     for path, r0, r1, bones, base in ((BARB, .0125, .0065, [f'barb{i}.L' for i in range(1, 5)], 'head'), (BARB2, .0100, .0055, ['whisk1.L', 'whisk2.L'], 'jaw')):
         g, u = horn([(path[0] * (.30, .93, 1)), *path], [r0 * (1 - x) ** 1.3 + r1 for x in np.linspace(0, 1, 8)], 34 if base == 'head' else 20, 8)
         g.v = hp(g.v)
-        g.col[:, :3] = mix(mix(VIOLET, CORAL, smoothstep(u, .05, .5)), PINK, smoothstep(u, .6, 1))
+        g.col[:, :3] = mix(mix(NAVY, '#2f7ad8', smoothstep(u, .05, .5)), CORAL, smoothstep(u, .6, 1))
         m.add(g.use('skin'), bones=[base, *bones], power=5, mirror=True)
         k = 1.0 if base == 'head' else .66
         m.add(ball(np.array((.022, .030, .022)) * HS * k, 14, 9).move(*hp(path[-1])).paint(GLOW).tint(CORE, lambda v, n: smoothstep(n[:, 2], .3, .9)).use('glow:' + GLOW), bones[-1], mirror=True)
 
 
 def nape():
-    """Back of the head and neck: a spine of lacquered, gilt-edged plates with a smooth crest, and a collar at the frill roots."""
+    """Back of the head and neck: one clean row of broad lacquered plates, each with a smooth fin, and a collar at the frill roots.
+    No gems and no gold here: two lights on the back of a head read as a second face."""
     rows = []
-    # Two plates close the back of the skull and bridge to the first plate of the neck.
-    for p, nr, w in (((0, .225, .165), (0, .55, 1), .36), ((0, .375, .010), (0, 1, .22), .40)):
+    for p, nr, w in (((0, .235, .160), (0, .60, 1), .40), ((0, .375, .005), (0, 1, .24), .42)):
         nr = unit(nr)
-        rows.append((hp(p), nr, np.array((0, nr[2], -nr[1])), w, .42, 'head', None))
-    for k in range(6):
-        s = C.L - .02 - .140 * k
-        q, nr = C.skin(s, 90, .050)
-        rows.append((q, nr, -C.at('T', s), .31 - .012 * k, .27, None, s))
-    for k, (o, nr, d, w, l, bn, s) in enumerate(rows):
-        put = (lambda g: m.add(g, 'head')) if bn else (lambda g, s=s: m.add(on_spine(g, s)))
+        rows.append((hp(p), nr, np.array((0, nr[2], -nr[1])), w, .42, None))
+    for k in range(5):
+        s = C.L - .03 - .165 * k
+        q, nr = C.skin(s, 90, .046)
+        rows.append((q, nr, -C.at('T', s), .36 - .018 * k, .32, s))
+    for k, (o, nr, d, w, l, s) in enumerate(rows):
+        put = (lambda g: m.add(g, 'head')) if s is None else (lambda g, s=s: m.add(on_spine(g, s)))
         up = unit(d + nr * .14)
-        g = shell(blade(l * .62, w, .75), .020, .034, res=3).bend_z(.26)
-        n = (len(g.v) - 1) // 7
-        z = np.linspace(0, 1, len(g.v) - 5 * n)
-        g.col[5 * n:, :3] = mix('#2348b8', '#5fe0ea', z ** 1.6 * .9)         # deep blue lacquer inside the gilded edge
-        put(g.aim(o, up, nr))
-        if k < 3:                                           # lit pearls set in gold: this is what shows from above
-            e = o + up * l * .20 + nr * .050
-            r = .042 - .005 * k
-            put(ring(r + .004, .011, 20, 7).rot(90).aim(e, up, nr).paint(GOLD).use('metal').surface('smooth'))
-            g = ball((r, .024, r), 14, 8).aim(e, up, nr)
-            put(g.paint(GLOW).tint(CORE, smoothstep(g.v @ nr, float(e @ nr) + .004, float(e @ nr) + .020)).use('glow:' + GLOW))
-        h = .27 - .018 * k
-        c = o + nr * .035 - up * l * (.10 if k < 3 else 0)
-        put(horn([c - nr * .03, c + nr * h * .45 + d * h * .25, c + nr * h * .62 + d * h * .85], [.040, .028, 0], 13, 10, '#8a74d6', IVORY)[0])
-    for u, w, l in ((1.2, .11, .20), (2.0, .12, .22), (2.9, .12, .22), (3.8, .12, .21), (4.6, .10, .18)):
+        put(shell(oval(l * .62, w, .62), .020, .046, rings=7, res=1, trim=False, lacquer=True).bend_z(.24).aim(o, up, nr))
+        h = .25 - .018 * k
+        c = o + nr * .035
+        if k not in (2, 3):                                     # these would stick out from under the skull plates
+            put(horn([c - nr * .04, c + nr * h * .45 + d * h * .25, c + nr * h * .62 + d * h * .85], [.048, .036, 0], 13, 12, '#4f78d0', IVORY)[0])
+    for u, w, l in ((1.5, .16, .24), (2.7, .17, .25), (3.9, .16, .23)):
         for sd in (1, -1):
             p, nr = SK.at(np.array(.235), np.array(u * sd))
-            g = shell(blade(l, w, .5), .016, .026)
-            n = (len(g.v) - 1) // 7
-            g.col[5 * n:, :3] = mix('#2348b8', '#5fe0ea', np.linspace(0, 1, len(g.v) - 5 * n) ** 1.6 * .9)
+            g = shell(oval(l, w, .5), .018, .036, rings=7, res=1, trim=False, lacquer=True)
             m.add(hs(g.aim(p + nr * .012, unit(nr * .62 + np.array((0, 1, -.1))), unit(nr + np.array((0, .3, 0))))), 'head')
 
 
@@ -1196,27 +1209,27 @@ def forefin():
                 continue
             nn = o * math.cos(an) + x * math.sin(an)
             dk = float(smoothstep(math.cos(an), -.1, .9))
-            out['arm1.L' if s < sb else 'arm2.L'].append(scale(q + nn * rr * .97, t, nn, wd, wd * 2.35, mix('#149aa6', ROYAL, dk), mix('#58e0d0', SKY, dk), .10, rr))
+            out['arm1.L' if s < sb else 'arm2.L'].append(scale(q + nn * rr * .97, t, nn, wd, wd * 2.35, mix('#1f63c4', ROYAL, dk), mix('#6cc0f8', SKY, dk), .10, rr))
         s += wd * 1.42
         row += 1
     for bn, o in out.items():
         m.add(merge(o, 'skin', 55).surface('smooth'), bn, mirror=True)
-    # Shoulder armour: three overlapping pearl plates that step down the arm, the top one with a smooth spike
-    for i, (o, l, wd) in enumerate((((.30, -.10, 1.875), .40, .38), ((.40, -.08, 1.795), .37, .34), ((.51, -.06, 1.695), .32, .28))):
+    # Shoulder armour: two broad lacquered plates that step down the arm, each with a smooth spike
+    for i, (o, l, wd) in enumerate((((.31, -.10, 1.87), .44, .42), ((.47, -.07, 1.745), .38, .34))):
         d, nn = np.array((.75, .12, -.42 - .12 * i)), np.array((.45, -.25, .85))
-        g = shell([(-wd * .5, 0), (-wd * .46, l * .30), (-wd * .22, l * .70), (0, l), (wd * .22, l * .70), (wd * .46, l * .30), (wd * .5, 0), (0, -l * .22)], .024, .064, res=3)
+        g = shell([(-wd * .5, 0), (-wd * .46, l * .30), (-wd * .22, l * .70), (0, l), (wd * .22, l * .70), (wd * .46, l * .30), (wd * .5, 0), (0, -l * .22)], .024, .070, res=3, lacquer=True)
         m.add(g.aim(o, d, nn), 'arm1.L', mirror=True)
         c = np.array(o) + unit(d) * l * .40 + unit(nn) * .062
-        m.add(horn([c - unit(nn) * .02, c + unit(nn) * .08 + unit(d) * .03, c + unit(nn) * .13 + unit(d) * .13], [.044 - .006 * i, .030, 0], 12, 10, '#8a74d6', IVORY)[0], 'arm1.L', mirror=True)
+        m.add(horn([c - unit(nn) * .02, c + unit(nn) * .08 + unit(d) * .03, c + unit(nn) * .13 + unit(d) * .13], [.050 - .008 * i, .036, 0], 12, 12, '#4f78d0', IVORY)[0], 'arm1.L', mirror=True)
     # Forearm: a gold armlet, vambrace plates, an elbow fin
     t = unit(w - b)
     for g in goldband(b * .84 + w * .16, t, .114, 6, w=.030):
         m.add(g, 'arm2.L', mirror=True)
     nn = unit(np.array((.10, .35, 1)) - t * t.dot((.10, .35, 1)))
-    for i in range(3):
-        o = b + (w - b) * (.30 + .19 * i) + nn * (.105 - .012 * i)
-        m.add(shell(blade(.24 - .02 * i, .17 - .02 * i, .35), .018, .034, res=2).bend_z(.13).aim(o, t + nn * .10, nn), 'arm2.L', mirror=True)
-    m.add(horn([b - t * .02 + (0, .03, 0), b + (.03, .14, -.02), b + (.10, .30, -.10)], [.062, .040, 0], 14, 10, '#8a74d6', IVORY)[0], 'arm2.L', mirror=True)
+    for i in range(2):
+        o = b + (w - b) * (.32 + .25 * i) + nn * (.105 - .015 * i)
+        m.add(shell(oval(.25 - .03 * i, .19 - .03 * i, .4), .018, .040, rings=7, res=1, trim=False, lacquer=True).bend_z(.13).aim(o, t + nn * .10, nn), 'arm2.L', mirror=True)
+    m.add(horn([b - t * .02 + (0, .03, 0), b + (.03, .14, -.02), b + (.10, .30, -.10)], [.062, .040, 0], 14, 10, '#4f78d0', IVORY)[0], 'arm2.L', mirror=True)
 
     # Hand: a scaled palm, five knuckled rays with claws, the web between them, two hooked thumbs
     paths = [finger(q) for q in FING]
@@ -1237,7 +1250,7 @@ def forefin():
     m.add(fan.rim(), mirror=True)
     m.add(fan.discs([(i, .5, .68, spot(.056)) for i in range(4)]), mirror=True)
     for i, (p, w_) in enumerate(zip(paths[:-1], ws)):
-        m.add(ray(p, .037, w_, sides=9, n=14), mirror=True)
+        m.add(ray(p[:-2], .037, w_, sides=9, n=14), mirror=True)
         d2 = unit(p[-1] - p[-4])                            # a claw in a coral cuff at the end of every ray
         o = p[-3]
         m.add(horn([o - d2 * .02, o + d2 * .07 + (0, -.012, 0), o + d2 * .16 + (0, -.060, 0)], [.023, .018, 0], 9, 9, '#e9c79a', '#fffaf0')[0], f'fin{i + 1}_2.L', mirror=True)
@@ -1252,7 +1265,7 @@ def forefin():
             x = unit(np.cross(ax, (0, 0, 1)))
             nn = x * math.cos(an) + np.cross(ax, x) * math.sin(an)
             up_ = float(smoothstep(nn[1] + nn[2] * .6, -.8, .8))
-            out.append(scale(W + ax * (-.050 + .055 * i) + nn * (.066 - .008 * i), ax, nn, .036, .10, mix('#149aa6', ROYAL, up_), mix('#58e0d0', SKY, up_), .10, .07))
+            out.append(scale(W + ax * (-.050 + .055 * i) + nn * (.066 - .008 * i), ax, nn, .036, .10, mix('#1f63c4', ROYAL, up_), mix('#6cc0f8', SKY, up_), .10, .07))
     m.add(merge(out, 'skin', 55).surface('smooth'), 'hand.L', mirror=True)
     for d, l in (((-.35, -1, .12), .23), ((.02, -1, -.45), .20)):
         d = unit(d)
@@ -1468,7 +1481,7 @@ _mir = lambda R, q: _F @ R @ _F if q == '.R' else R
 _m = lambda r, q: (r[0], -r[1], -r[2]) if q == '.R' else r
 
 # raise, forward, twist, elbow up, elbow in, wrist, spread, curl
-READY = ((-14, 30, 10, 26, 22, 10, 0, 6), (26, 12, 0, 30, 26, 14, 3, 6))
+READY = ((-14, 30, 10, 26, 22, 10, 0, 6), (8, 0, 0, 14, 6, 4, 3, 6))
 
 
 # ---------------------------------------------------------------- poses of the two actions
@@ -1532,12 +1545,15 @@ def drop(p, d, r, long=2.2, c=AQUA, a=1.0):
     x = unit(np.cross(d, (.31, .2, .93)))
     y = np.cross(d, x)
     p = np.asarray(p, float)
-    v = np.array([p + d * r] + [p + (x * math.cos(q) + y * math.sin(q)) * r * .8 for q in np.arange(4) * math.pi / 2] + [p - d * r * long])
-    f = [(0, 1 + i, 1 + (i + 1) % 4) for i in range(4)] + [(5, 1 + (i + 1) % 4, 1 + i) for i in range(4)]
-    return v, f, np.vstack([paint4(FOAM, a), paint4(np.array([col3(FOAM), col3(c), col3(c), col3(mix(c, SEA, .5))]), a), paint4(SEA, a * .15)])
+    q = np.arange(6) * math.pi / 3
+    rg = x * np.cos(q)[:, None] + y * np.sin(q)[:, None]
+    v = np.vstack([p + d * r, p + d * r * .55 + rg * r * .72, p - d * r * .15 + rg * r * .90, p - d * r * long])
+    j = [(1 + i, 1 + (i + 1) % 6) for i in range(6)]
+    f = [(0, a_, b_) for a_, b_ in j] + [(a_, a_ + 6, b_ + 6, b_) for a_, b_ in j] + [(13, b_ + 6, a_ + 6) for a_, b_ in j]
+    return v, f, np.vstack([paint4(FOAM, a), paint4(mix(FOAM, c, .25), np.full(6, a)), paint4(mix(c, SEA, .15), np.full(6, a)), paint4(SEA, a * .15)])
 
 
-def puff(p, r, nr=(0, 0, 1), c=FOAM, a=.5, n=8):
+def puff(p, r, nr=(0, 0, 1), c=FOAM, a=.5, n=18):
     """A soft round of mist."""
     x = unit(np.cross(nr, (.2, .35, .9)))
     y = np.cross(unit(nr), x)
@@ -1548,7 +1564,7 @@ def puff(p, r, nr=(0, 0, 1), c=FOAM, a=.5, n=8):
 
 def blob(p, r, c=FOAM, shade='#9fe9f2', a=.95):
     """A lump of foam: white above, aqua below."""
-    g = ball(r, 5, 3)
+    g = ball(r, 8, 5)
     q = g.v / r
     return g.v + p, g.f, paint4(mix(shade, c, smoothstep(q[:, 2], -.7, .4)), a)
 
@@ -1556,10 +1572,11 @@ def blob(p, r, c=FOAM, shade='#9fe9f2', a=.95):
 def petal(o, d, up, l, w, curl, c0=SEA, c1=FOAM, a0=.25, a1=1.0, n=6):
     """One tongue of a splash: springs from o along d, bends towards up, ends in a point."""
     d, up = unit(d), unit(up)
+    n = max(n, 8)                                           # round tongues, not shards
     t = np.linspace(0, 1, n)[:, None]
     P = np.asarray(o, float) + d * l * (t - .22 * curl * t ** 2) + up * l * curl * t ** 2
     side = unit(np.cross(d, up))
-    ww = w * (np.sin(np.pi * (.14 + .86 * t[:, 0] ** 1.25)) ** .62 + .01)
+    ww = w * (np.sin(np.pi * (.02 + .98 * t[:, 0] ** .92)) ** .62 + .01)
     v = np.stack([P - side * ww[:, None], P + (d - up * .4) * ww[:, None] * .35, P + side * ww[:, None]], 1).reshape(-1, 3)
     al = a0 + (a1 - a0) * t[:, 0]
     c = np.stack([paint4(mix(c0, c1, np.clip(t[:, 0] * 1.5, 0, 1)), al), paint4(mix(mix(c0, INK, .25), mix(c1, GLOW, .6), t[:, 0]), al * .85), paint4(mix(c0, c1, np.clip(t[:, 0] * 1.5, 0, 1)), al)], 1).reshape(-1, 4)
@@ -1606,20 +1623,20 @@ def jet_fx():
     wide = lambda t: .13 + .34 * t ** .8
     end = lambda t: np.minimum(1, (1 - t) * 6) * np.minimum(1, t * 14 + .25)
     flute = lambda t, a, k, turns: .5 + .5 * np.cos(k * a - TAU * turns * t)
-    jetpart('fx_outer', [hose(24, 12, JL * 1.02, lambda t, a: wide(t) * (1 + .30 * flute(t, a, 3, 5)),
+    jetpart('fx_outer', [hose(32, 24, JL * 1.02, lambda t, a: wide(t) * (1 + .30 * flute(t, a, 3, 5)),
                               lambda t, a: mix(INK, SEA, flute(t, a, 3, 5) ** 2), lambda t, a: (.22 + .50 * flute(t, a, 3, 5)) * end(t))])
-    jetpart('fx_sheath', [hose(22, 10, JL, lambda t, a: wide(t) * (.62 + .20 * flute(t, a, 2, -6)),
+    jetpart('fx_sheath', [hose(32, 20, JL, lambda t, a: wide(t) * (.62 + .20 * flute(t, a, 2, -6)),
                                lambda t, a: mix(SEA, AQUA, flute(t, a, 2, -6)), lambda t, a: (.40 + .45 * flute(t, a, 2, -6)) * end(t))])
     # Corkscrew: three ribbons wound round the jet, widening towards the target
     cork = []
     for k in range(3):
-        t = np.linspace(.03, .97, 40)
+        t = np.linspace(.03, .97, 72)
         a = TAU * (2.6 * t ** .85 + k / 3)
         rad = np.stack([np.cos(a), 0 * a, np.sin(a)], 1)
-        q = wide(t) * 1.22 + .07 + .05 * np.sin(2.3 * a + k) + .03 * np.sin(5 * a)
-        cork.append(brush(rad * q[:, None] - np.outer(t * JL, (0, 1, 0)), unit(np.array((0, 1.0, 0)) + rad * .30), (.035 + .085 * t) * (1 + .45 * np.sin(3 * a + k)), a=(1, .85, .05)))
+        q = wide(t) * 1.26 + .07
+        cork.append(brush(rad * q[:, None] - np.outer(t * JL, (0, 1, 0)), unit(np.array((0, 1.0, 0)) + rad * .30), (.045 + .085 * t) * (1 + .25 * np.sin(a + k)), a=(1, .85, .05)))
     jetpart('fx_cork', cork)
-    jetpart('fx_core', [hose(20, 8, JL * .985, lambda t, a: wide(t) * (.30 + .06 * np.cos(2 * a + TAU * 7 * t)) * np.minimum(1, (1 - t) * 9 + .1),
+    jetpart('fx_core', [hose(24, 14, JL * .985, lambda t, a: wide(t) * (.30 + .06 * np.cos(2 * a + TAU * 7 * t)) * np.minimum(1, (1 - t) * 9 + .1),
                              lambda t, a: mix('#ffffff', CORE, t), lambda t, a: np.minimum(1, (1 - t) * 12) * .97)])
     # Foam edge: collars of torn foam that race down the jet, and lumps that ride on its crests
     foam = []
@@ -1629,13 +1646,13 @@ def jet_fx():
             a = TAU * (i + rw.uniform(-.15, .15)) / n
             d = np.array((math.cos(a), 0, math.sin(a)))
             foam.append(petal(d * wide(u) * 1.05 + (0, -JL * u, 0), d * .55 + (0, .8, 0), d, wide(u) * rw.uniform(.8, 1.0), .045 + .075 * u, .5, AQUA, FOAM, .1, .95, n=6))
-    for i in range(20):
+    for i in range(12):
         u, a = rw.uniform(.08, .97), rw.uniform(0, TAU)
         d = np.array((math.cos(a), 0, math.sin(a)))
         foam.append(drop(d * wide(u) * rw.uniform(1.0, 1.35) + (0, -JL * u, 0), d * .25 + (0, -1, 0), rw.uniform(.014, .026) * (1 + 1.6 * u), 3.5, AQUA))
     jetpart('fx_foam', foam)
     drops = []
-    for i in range(46):
+    for i in range(26):
         u, a = rw.uniform(.05, 1.0), rw.uniform(0, TAU)
         d = np.array((math.cos(a), 0, math.sin(a)))
         drops.append(drop(d * (wide(u) * rw.uniform(1.4, 2.5) + .05) + (0, -JL * u, 0), d * rw.uniform(.1, .5) + (0, -1, 0), rw.uniform(.014, .036), rw.uniform(2, 4.5), rw.choice([AQUA, GLOW, SEA])))
@@ -1649,8 +1666,8 @@ def jet_fx():
             burst.append(petal(d * .06 + (0, -.30, 0), d * (1 - .2 * lay) + (0, -.7 - .3 * lay, 0), (0, 1, 0), l * rw.uniform(.9, 1.15), .085, .35, c, FOAM, .3, .95, n=6))
     jetpart('fx_burst', burst)
     # Charge: a bead of light in the throat with currents round it, and water drawn in from the air
-    ch = [puff((0, -.12, 0), .42, (0, 1, 0), GLOW, .55, 12)]
-    g = ball(.105, 10, 6)
+    ch = [puff((0, -.12, 0), .42, (0, 1, 0), GLOW, .55, 24)]
+    g = ball(.105, 20, 12)
     ch.append((g.v + (0, -.12, 0), g.f, paint4(mix(GLOW, '#ffffff', smoothstep(-g.v[:, 1], -.10, .06)), .95)))
     for k in range(4):
         t = np.linspace(0, 1, 14)
@@ -1659,14 +1676,14 @@ def jet_fx():
         ch.append(brush(np.stack([q * np.cos(a), -.12 - .10 * np.sin(a * 2 + k), q * np.sin(a)], 1), np.stack([np.cos(a), .3 + 0 * a, np.sin(a)], 1), .035 * np.sin(np.pi * t) + .004, a=(1, .8, .2)))
     jetpart('fx_charge', ch)
     ga = []
-    for i in range(26):
+    for i in range(18):
         d = unit(rw.normal(size=3) * (1, .8, 1) + (0, -.5, 0))
         ga.append(drop(d * rw.uniform(.55, 1.15), -d, rw.uniform(.014, .030), rw.uniform(3, 6), rw.choice([AQUA, GLOW]), .95))
     jetpart('fx_gather', ga)
     # Splash crown where it lands, thrown out sideways and back; its drops and its mist move on their own
-    mist = [puff(np.array((math.cos(a) * q, rw.uniform(-.1, .25), math.sin(a) * q)), rw.uniform(.34, .60), unit((math.cos(a) * .9, rw.uniform(.5, 1.2), math.sin(a) * .9)), mix(FOAM, AQUA, rw.uniform(0, .5)), .45, 9)
+    mist = [puff(np.array((math.cos(a) * q, rw.uniform(-.1, .25), math.sin(a) * q)), rw.uniform(.34, .60), unit((math.cos(a) * .9, rw.uniform(.5, 1.2), math.sin(a) * .9)), mix(FOAM, AQUA, rw.uniform(0, .5)), .45, 18)
             for a, q in ((TAU * (i + rw.uniform(-.3, .3)) / 14, rw.uniform(.55, .85)) for i in range(14))]
-    a = np.linspace(0, TAU, 28, endpoint=False)
+    a = np.linspace(0, TAU, 56, endpoint=False)
     rad = np.stack([np.cos(a), 0 * a, np.sin(a)], 1)
     mist.append(brush(rad * (1.0 + .05 * np.sin(5 * a))[:, None], rad, .10 + .04 * np.sin(3 * a + 1), a=(.9, .5, 0), closed=True))
     jetpart('fx_mist', mist, AIM)
@@ -1683,7 +1700,7 @@ def jet_fx():
         crown.append(petal(d * -.06, d + (0, rw.uniform(-.5, .3), 0), (0, 1, 0), rw.uniform(.26, .52), .085, .2, '#ffffff', '#ffffff', 1, .9, n=4))
     jetpart('fx_crown', crown, AIM)
     sp = []
-    for i in range(42):
+    for i in range(24):
         a = rw.uniform(0, TAU)
         d = np.array((math.cos(a), rw.uniform(.15, .8), math.sin(a)))
         sp.append(drop(d * rw.uniform(.8, 1.45), d, rw.uniform(.020, .050), rw.uniform(1.6, 3), rw.choice([AQUA, GLOW, SEA])))
@@ -1710,14 +1727,14 @@ def whirl_fx():
         out = []
         for z, w, n, c in levels:
             for k in range(n):
-                t = np.linspace(0, 1, 26 if n < 3 else 18)
+                t = np.linspace(0, 1, 44 if n < 3 else 30)
                 a = sgn * TAU * (t * (.90 / n) + k / n + seed * z)
                 zz = z + .26 * (t - .5) + .05 * np.sin(3 * a)
                 P = rnd(a, zz, wall_r(zz) + .10 * np.sin(2 * a + z))
                 out.append(brush(P, np.tile((0, 0, 1.0), (len(t), 1)), w * np.sin(np.pi * t ** .7) ** .8 + .008, *c, a=(1, .78, .10)))
         return out
     # Veil: thin standing sheet of water with streaks, so the monster still shows through
-    n, h = 44, 5
+    n, h = 80, 6
     a, z = [q.ravel() for q in np.meshgrid(np.linspace(0, TAU, n, endpoint=False), np.linspace(0, 1, h), indexing='ij')]
     zz = z * (1.50 + .22 * np.sin(3 * a) + .10 * np.sin(7 * a + 1))
     st = .5 + .5 * np.sin(6 * a + 4 * z)
@@ -1728,8 +1745,8 @@ def whirl_fx():
     put('fx_wallB', strokes(((.46, .13, 3, (FOAM, AQUA, INK)), (1.16, .13, 2, (FOAM, SEA, INK))), -1, .37))
     # Crest: foam that curls over the top edge, with lumps in between
     cr = []
-    for i in range(24):
-        a = TAU * (i + rw.uniform(-.3, .3)) / 24
+    for i in range(20):
+        a = TAU * (i + rw.uniform(-.2, .2)) / 20
         d = np.array((math.cos(a), math.sin(a), 0))
         tan = np.array((-d[1], d[0], 0))
         z = 1.62 + .14 * math.sin(3 * a) + rw.uniform(-.05, .05)
@@ -1750,13 +1767,13 @@ def whirl_fx():
         o = rnd(a, z) + y * .12
         up = np.array((0, 0, 1.0))
         rows = [(1.0, .02, .02), (.55, .30, .16), (.0, .36, .19), (-.55, .16, .09), (-.85, .05, .03)]
-        v = np.array([o + l * (x * s + up * hh * q[0] + y * w * q[1]) for s, hh, w in rows for q in ((1, 0), (0, 1), (-1, 0), (0, -1))])
-        f = [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for i in range(4) for j in range(4)]
-        col = np.vstack([paint4(np.array([col3(c1), col3(c0), col3(FOAM), col3(c0)]), 1) for _ in rows])
+        v = np.array([o + l * (x * s + up * hh * q[0] + y * w * q[1]) for s, hh, w in rows for q in ((math.cos(e), math.sin(e)) for e in np.arange(8) * math.pi / 4)])
+        f = [(8 * i + j, 8 * i + (j + 1) % 8, 8 * i + 8 + (j + 1) % 8, 8 * i + 8 + j) for i in range(4) for j in range(8)]
+        col = np.vstack([paint4(np.array([col3(q) for q in (c1, c1, c0, FOAM, FOAM, FOAM, c0, c1)]), 1) for _ in rows])
         fish.append((v, f, col))
         fins = np.array([o + l * (x * s + up * q) for s, q in ((-.80, 0), (-1.45, .42), (-1.20, 0), (-1.45, -.42), (.25, .34), (-.30, .70), (-.45, .24))])
         fish.append((fins, [(0, 1, 2), (0, 2, 3), (4, 5, 6)], paint4(np.array([col3(c) for c in (c0, c1, c0, c1, c0, c1, c1)]), .95)))
-        g = ball(l * .080, 4, 3)
+        g = ball(l * .075, 7, 4)
         for sg in (1, -1):
             fish.append((g.v + o + l * (x * .62 + up * .08 + y * sg * .13), g.f, paint4(INK, 1)))
     for i in range(16):
@@ -1764,39 +1781,39 @@ def whirl_fx():
         fish.append(blob(rnd(a, z) * (.96, .96, 1), rw.uniform(.012, .026), CORE, AQUA, .8))
     put('fx_fish', fish)
     ri = []
-    for a in rw.uniform(0, TAU, 54):
+    for a in rw.uniform(0, TAU, 28):
         z = rw.uniform(.9, 2.2)
         d = np.array((-math.sin(a), math.cos(a), rw.uniform(.6, 1.6)))
         ri.append(drop(rnd(a, z, wall_r(1.4) + rw.uniform(-.15, .28)), d, rw.uniform(.016, .036), rw.uniform(1.8, 3.5), rw.choice([AQUA, GLOW, SEA])))
     put('fx_rain', ri)
     gr = []
     for r, w, al in ((2.42, .16, .8), (2.80, .10, .55)):
-        a = np.linspace(0, TAU, 40, endpoint=False)
+        a = np.linspace(0, TAU, 110, endpoint=False)
         d = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
-        q = r + .06 * np.sin(5 * a + r)
+        q = r + .04 * np.sin(3 * a + r)
         gr.append(brush(d * q[:, None] + (0, 0, .03), d, w * (1 + .4 * np.sin(4 * a)), a=(al, al * .6, 0), closed=True))
-    for i in range(20):
-        a = TAU * (i + rw.uniform(-.4, .4)) / 20
+    for i in range(16):
+        a = TAU * (i + rw.uniform(-.25, .25)) / 16
         d = np.array((math.cos(a), math.sin(a), 0))
         gr.append(petal(d * 2.25 + (0, 0, .02), d + (0, 0, .5), (0, 0, 1), rw.uniform(.22, .42), .07, .3, SEA, FOAM, .3, .95, n=4))
     put('fx_ground', gr)
     # The blow lands on the front of the wall
     o = WC + np.array((-.10, -wall_r(1.45) - .06, 1.45))
-    ba = [puff((0, -.02, 0), .85, (0, 1, 0), GLOW, .6, 14)]
+    ba = [puff((0, -.02, 0), .85, (0, 1, 0), GLOW, .6, 28)]
     for lay, (n, l, w, c) in enumerate(((11, 1.0, .135, SEA), (9, .62, .11, GLOW))):
         for i in range(n):
             a = TAU * (i + .5 * lay + rw.uniform(-.25, .25)) / n
             d = np.array((math.cos(a), 0, math.sin(a)))
             ba.append(petal(d * .12, d + (0, -.25 - .3 * lay, 0), np.array((-d[2], -.3, d[0])) * (.6 if i % 2 else -.6) - (0, 0, .7), l * rw.uniform(.8, 1.2), w, .42, c, FOAM, .45, 1, n=8))
-    a = np.linspace(0, TAU, 40, endpoint=False)
+    a = np.linspace(0, TAU, 64, endpoint=False)
     rad = np.stack([np.cos(a), 0 * a, np.sin(a)], 1)
     for r, w in ((.62, .07), (1.12, .05)):
-        ba.append(brush(rad * r * (1 + .02 * np.sin(9 * a))[:, None] - (0, .05, 0), rad, w * (1 + .55 * np.sin(4 * a + r)), a=(1, .7, 0), closed=True))
+        ba.append(brush(rad * r - (0, .05, 0), rad, w * (1 + .35 * np.sin(2 * a + r)), a=(1, .7, 0), closed=True))
     for i in range(10):
         a = TAU * (i + rw.uniform(-.2, .2)) / 10
         d = np.array((math.cos(a), 0, math.sin(a)))
         ba.append(petal((0, -.10, 0) - d * .04, d + (0, -.2, 0), (0, -1, 0), rw.uniform(.22, .55), .075, .1, '#ffffff', '#ffffff', 1, .9, n=4))
-    for i in range(22):
+    for i in range(14):
         a = rw.uniform(0, TAU)
         d = np.array((math.cos(a), rw.uniform(-.8, -.1), math.sin(a)))
         ba.append(drop(d * rw.uniform(.7, 1.35), d, rw.uniform(.020, .045), 2.4, rw.choice([AQUA, GLOW])))

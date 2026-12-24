@@ -345,12 +345,15 @@ class Act:
 
     def done(s):
         """-> dense keys for Monster.clip"""
-        out, prev = {}, {}
+        out = {}
         moved = {b for P in s.poses for b in P}
         frames = sorted(set(range(0, s.L + 1, s.step)) | {s.L})
-        for f in frames:
-            for b in moved:
+        hid = lambda b, i: max(s.poses[frames[min(max(i, 0), len(frames) - 1)]].get(b, (0, 0, (0, 0, 0)))[2]) < 1e-5
+        for i, f in enumerate(frames):
+            for b in moved | {b for b in s.order if b.startswith('fx')}:
                 q, lo, sc = s.poses[f].get(b, (Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)))
+                if b.startswith('fx') and all(hid(b, i + k) for k in (-1, 0, 1)):
+                    q, lo = Quaternion(), Vector((0, 0, 1)) - s.h[b]     # what is hidden waits inside the body, so pictures stay small
                 out.setdefault(f, {})[b] = dict(rot=deg(q), loc=tuple(lo), scale=tuple(max(v, HIDDEN) for v in sc))
         return out
 
@@ -511,7 +514,7 @@ def scalp(a, th, off):
     return skull(np.arctan2(d[:, 0], -d[:, 1]), np.arcsin(np.clip(d[:, 2], -1, 1)), off)
 
 
-edge = lambda a: 1.02 + .86 * smoothstep(np.abs(a), .75, 1.75)    # the hairline
+edge = lambda a: 1.16 + .72 * smoothstep(np.abs(a), .75, 1.75)    # the hairline
 aa = np.linspace(-pi, pi, 56, endpoint=False)
 g = rings([scalp(aa, edge(aa) * q, .004 + .004 * sin(pi * min(q, 1))) for q in np.linspace(.02, 1, 14)] + [scalp(aa, edge(aa), -.01)], True)
 m.add(g.paint(MINT0), 'head')
@@ -520,7 +523,7 @@ for k in range(3):
     m.bone(f'hair{k}a', b0, b0 + A(0, .03, -.13), 'head')
     m.bone(f'hair{k}b', b0 + A(0, .03, -.13), b0 + A(0, .10, -.22), f'hair{k}a')
 LOCKS = [(a, L, W, f, 1) for a, L, W, f in ((pi, 2.02, .150, .105), (-2.50, 1.98, .145, .095), (2.50, 1.98, .145, .095), (-1.86, 1.86, .140, .080), (1.86, 1.86, .140, .080))]
-LOCKS += [(-1.26, 1.60, .125, .040, 0), (1.26, 1.60, .125, .040, 0), (-.74, 1.24, .120, .012, 0), (.72, 1.27, .120, .012, 0), (-.22, 1.06, .110, .010, 0), (.24, 1.09, .110, .010, 0)]
+LOCKS += [(-1.26, 1.86, .125, .018, 0), (1.26, 1.86, .125, .018, 0), (-.78, 1.58, .125, .008, 0), (.76, 1.55, .125, .008, 0), (-.27, 1.36, .120, .006, 0), (.25, 1.30, .120, .006, 0)]
 for j, (a, L, W, flick, back) in enumerate(LOCKS):
     t = 1 - (1 - np.linspace(0, 1, 20)) ** 1.45
     th = .10 + (L - .10) * t

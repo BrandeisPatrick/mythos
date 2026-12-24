@@ -24,14 +24,20 @@ export const SPELLS = {
 export const STYLES = {
   Dragon: { way: 'Giants', name: 'Hoard', text: 'Your greatest monsters need one tribute, not two.', mix: [12, 3, 5], spells: { field: 2, equip: 1, draw: 2, smite: 1, mend: 1, gale: 1, mirror: 1, pit: 1 } },
   Magician: { way: 'Spells', name: 'Spellcraft', text: 'Each spell you play gives your monsters 200 ATK. The first one each turn also draws a card.', mix: [11, 4, 3], spells: { field: 2, draw: 2, burn: 1, smite: 1, equip: 1, mend: 2, hush: 1, gale: 1, mirror: 1 } },
-  Fish: { way: 'Swarm', name: 'Shoal', text: 'When one of your monsters falls in battle, a small one swims up from your deck. Once a turn.', mix: [15, 4, 2], spells: { field: 2, smite: 1, hush: 1, burn: 1, mend: 1, gale: 1, mirror: 1, pit: 1 } },
+  Fish: { way: 'Swarm', name: 'Shoal', text: 'When one of your monsters falls in battle, a small one swims up from your deck. Once a turn.', mix: [15, 3, 2], spells: { field: 2, equip: 1, burn: 1, mend: 2, hush: 1, gale: 1, mirror: 1, pit: 1 } },
   Tech: { way: 'Growth', name: 'Upgrade', text: 'Your monsters gain 300 ATK and DEF at the start of each of your turns.', mix: [12, 4, 4], spells: { field: 2, equip: 2, draw: 1, hush: 2, smite: 1, mirror: 1, pit: 1 } },
-  Sports: { way: 'Team', name: 'Teamwork', text: 'Each of your monsters gains 150 ATK for every teammate.', mix: [14, 4, 2], spells: { field: 2, equip: 1, draw: 2, smite: 1, hush: 1, gale: 1, mirror: 1, mend: 1 } },
+  Sports: { way: 'Team', name: 'Teamwork', text: 'Each of your monsters gains 100 ATK for every teammate.', mix: [14, 4, 2], spells: { field: 2, equip: 1, draw: 1, burn: 1, mend: 1, hush: 1, gale: 1, mirror: 1, pit: 1 } },
   Myth: { way: 'Fortress', name: 'Bulwark', text: 'Your defenders gain 1000 DEF.', mix: [11, 5, 4], spells: { field: 2, mend: 2, mirror: 2, smite: 1, hush: 1, equip: 1, pit: 1 } },
-  Undead: { way: 'Return', name: 'Second Life', text: 'If you start your turn with fewer than two monsters, a small fallen one rises to defend you.', mix: [13, 4, 3], spells: { field: 1, revive: 1, equip: 1, smite: 1, mend: 1, burn: 1, draw: 1, gale: 1, mirror: 1, pit: 1 } },
-  Garden: { way: 'Drain', name: 'Thorns', text: 'At the start of your turn each of your monsters drains 300 life from your rival.', mix: [12, 4, 4], spells: { field: 2, equip: 1, draw: 1, burn: 1, hush: 1, smite: 1, mirror: 2, pit: 1 } },
+  Undead: { way: 'Return', name: 'Second Life', text: 'If you start your turn with fewer than two monsters, a small fallen one rises to defend you.', mix: [13, 4, 3], spells: { field: 1, revive: 1, equip: 1, mend: 1, burn: 2, draw: 1, gale: 1, mirror: 1, pit: 1 } },
+  Garden: { way: 'Drain', name: 'Thorns', text: 'At the start of your turn each of your monsters drains 400 life from your rival.', mix: [12, 4, 4], spells: { field: 2, equip: 1, draw: 1, burn: 1, smite: 1, hush: 1, mirror: 2, pit: 1 } },
   Dino: { way: 'Force', name: 'Trample', text: 'Your attacks deal damage through defenders.', mix: [12, 4, 4], spells: { field: 2, equip: 3, gale: 2, smite: 1, draw: 1, revive: 1 } },
   Shadow: { way: 'Ambush', name: 'Ambush', text: 'Your set monsters gain 600 ATK and DEF when they turn over.', mix: [12, 4, 4], spells: { field: 1, mirror: 2, pit: 2, smite: 1, equip: 1, draw: 1, hush: 1, gale: 1 } },
+  Candy: { way: 'Sticky', name: 'Syrup', text: 'A monster that battles one of yours cannot attack on its next turn and loses 500 ATK.', mix: [12, 4, 4], spells: { field: 2, mend: 1, equip: 2, draw: 1, smite: 1, revive: 1, mirror: 1, pit: 1 } },
+  Clockwork: { way: 'Patience', name: 'Wind-Up', text: 'When your turn ends, each of your monsters that did not attack gains 700 ATK.', mix: [12, 4, 4], spells: { field: 2, equip: 1, hush: 2, mend: 1, smite: 1, gale: 1, mirror: 1, pit: 1 } },
+  Arcade: { way: 'Lives', name: 'Extra Life', text: 'Each of your monsters survives the first battle that would destroy it.', mix: [12, 4, 4], spells: { field: 2, equip: 1, draw: 1, mend: 1, burn: 2, gale: 1, mirror: 1, pit: 1 } },
+  Racer: { way: 'Speed', name: 'Nitro', text: 'A monster gains 1200 ATK on the turn you summon it.', mix: [12, 4, 4], spells: { field: 2, equip: 2, gale: 1, draw: 1, burn: 1, smite: 1, revive: 1, mirror: 1 } },
+  Band: { way: 'Combo', name: 'Encore', text: 'A monster that destroys another in battle may attack once more.', mix: [12, 4, 4], spells: { field: 2, equip: 3, draw: 1, smite: 1, gale: 1, mirror: 1, revive: 1 } },
+  Western: { way: 'Luck', name: 'High Noon', text: 'Every attack of yours tosses a coin. Heads: 1200 ATK more for that battle.', mix: [12, 4, 4], spells: { field: 2, equip: 1, draw: 1, burn: 1, smite: 1, gale: 1, mirror: 2, pit: 1 } },
 };
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
@@ -70,7 +76,7 @@ export class Duel {
   info(m) { return this.cards[m.slug]; }
   bonus(side) { return side.ground ? 500 : 0; }
   is(p, style) { return this.side[p].style === style; }
-  atk(p, m) { return this.info(m).atk + (m.plus ?? 0) + this.bonus(this.side[p]) + (this.is(p, 'Sports') ? 150 * Math.max(0, this.side[p].field.filter(Boolean).length - 1) : 0); }
+  atk(p, m) { return this.info(m).atk + (m.plus ?? 0) + (m.dash ?? 0) + this.bonus(this.side[p]) + (this.is(p, 'Sports') ? 100 * Math.max(0, this.side[p].field.filter(Boolean).length - 1) : 0); }
   def(p, m) { return this.info(m).defense + (m.guard ?? 0) + this.bonus(this.side[p]) + (this.is(p, 'Myth') && m.pos === 'def' ? 1000 : 0); }
   power(p, m) { return m.pos === 'atk' ? this.atk(p, m) : this.def(p, m); }
 
@@ -78,7 +84,8 @@ export class Duel {
   begin() {
     const p = this.me;
     this.turn++; this.phase = 'main'; p.summoned = false; this.called = this.studied = false;
-    for (const m of p.field) if (m) { m.attacked = false; m.turned = false; }
+    for (const m of p.field) if (m) { m.attacked = m.again = false; m.turned = false; }
+    if (this.turn === 1) return this.upkeep(); // whoever starts does not draw: that makes up for the first move
     if (!p.deck.length) return this.end(1 - this.player, 'deck');
     const card = p.deck.shift();
     p.hand.push(card);
@@ -92,7 +99,7 @@ export class Duel {
       return [{ e: 'style', p: n }, { e: 'boost', p: n, by: 300 }];
     }
     if (p.style === 'Garden' && own.length) {
-      const k = 300 * own.length;
+      const k = 400 * own.length;
       p.life += k;
       return [{ e: 'style', p: n }, { e: 'life', p: n, by: k, now: p.life }, ...this.hurt(1 - n, k)];
     }
@@ -104,9 +111,12 @@ export class Duel {
   }
   finish() {
     if (this.winner !== null) return [];
+    const p = this.player, own = this.me.field.filter(Boolean), out = [], idle = own.filter((m) => !m.attacked && !m.hidden);
+    if (this.is(p, 'Clockwork') && idle.length) { for (const m of idle) m.plus = (m.plus ?? 0) + 700; out.push({ e: 'style', p }, { e: 'boost', p, by: 700 }); }
+    for (const m of own) { m.dash = 0; if (m.stuck) m.stuck--; }
     this.me.hushed = false;
-    this.player = 1 - this.player;
-    return [{ e: 'turn', p: this.player }, ...this.begin()];
+    this.player = 1 - p;
+    return [...out, { e: 'turn', p: this.player }, ...this.begin()];
   }
   canBattle() { return RULES.firstTurnBattle || this.turn > 1; }
   end(w, why) { this.winner = w; return [{ e: 'win', p: w, why }]; }
@@ -142,7 +152,7 @@ export class Duel {
     const z = zone ?? this.free(this.player);
     this.need(z !== undefined && !p.field[z], 'That zone is taken.');
     p.hand.splice(i, 1); p.summoned = true;
-    p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0 };
+    p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0, dash: !hidden && this.is(this.player, 'Racer') ? 1200 : 0 };
     out.push({ e: 'summon', p: this.player, z, hidden, slug: card.slug });
     if (!hidden && this.atk(this.player, p.field[z]) >= 1500) { const s = this.spring('pit'); if (s) out.push(s, this.destroy(this.player, z, 'trap')); }
     return out;
@@ -208,7 +218,7 @@ export class Duel {
   }
 
   // ---- battle
-  canAttack(z) { const m = this.me.field[z]; return !!m && this.canBattle() && !this.me.hushed && m.pos === 'atk' && !m.attacked && this.winner === null; }
+  canAttack(z) { const m = this.me.field[z]; return !!m && this.canBattle() && !this.me.hushed && m.pos === 'atk' && !m.attacked && !m.stuck && this.winner === null; }
   attack(z, target = null) {
     this.need(this.canAttack(z), 'That monster cannot attack now.');
     const a = this.player, d = 1 - a, m = this.me.field[z], open = !this.foe.field.some(Boolean);
@@ -216,22 +226,30 @@ export class Duel {
     this.phase = 'battle'; m.attacked = true;
     const s = this.spring('mirror');
     if (s) return [{ ...s, attacker: { p: a, z, slug: m.slug } }, this.destroy(a, z, 'trap')];
-    const A = this.atk(a, m);
-    if (target === null) return [{ e: 'battle', p: a, z, slug: m.slug, direct: true, atk: A, loss: A }, ...this.hurt(d, A)];
+    const coin = this.is(a, 'Western') ? [{ e: 'coin', p: a, heads: this.rnd() < 0.5 }] : [];
+    const A = this.atk(a, m) + (coin[0]?.heads ? 1200 : 0);
+    if (target === null) return [...coin, { e: 'battle', p: a, z, slug: m.slug, direct: true, atk: A, loss: A }, ...this.hurt(d, A)];
     const t = this.foe.field[target], flipped = t.hidden, pos = t.pos;
     this.reveal(d, t);
     const B = this.power(d, t);
     const ev = { e: 'battle', p: a, z, target, slug: m.slug, foe: t.slug, pos, flipped, atk: A, against: B, result: A > B ? 'win' : A < B ? 'lose' : 'tie' };
-    const out = [ev];
+    const out = [...coin, ev], fell = (p, q) => { // an extra life is used up first
+      const x = this.side[p].field[q];
+      if (this.is(p, 'Arcade') && !x.saved) { x.saved = true; out.push({ e: 'style', p }); } else out.push(this.destroy(p, q, 'battle'));
+    };
     if (pos === 'atk') {
-      if (A >= B) out.push(this.destroy(d, target, 'battle'));
-      if (A <= B) out.push(this.destroy(a, z, 'battle'));
+      if (A >= B) fell(d, target);
+      if (A <= B) fell(a, z);
       if (A !== B) out.push(...this.hurt(A > B ? d : a, Math.abs(A - B)));
     } else if (A > B) {
-      out.push(this.destroy(d, target, 'battle'));
+      fell(d, target);
       if (this.is(a, 'Dino')) out.push(...this.hurt(d, A - B));
     }
     else if (A < B) out.push(...this.hurt(a, B - A));
+    const left = [this.side[a].field[z], this.side[d].field[target]]; // who still stands
+    if (this.is(d, 'Candy') && left[0]) { left[0].stuck = 2; left[0].plus = (left[0].plus ?? 0) - 500; out.push({ e: 'style', p: d }); }
+    if (this.is(a, 'Candy') && left[1]) { left[1].stuck = 1; left[1].plus = (left[1].plus ?? 0) - 500; out.push({ e: 'style', p: a }); }
+    if (this.is(a, 'Band') && left[0] && !left[1] && !m.again && this.winner === null) { m.again = true; m.attacked = false; out.push({ e: 'style', p: a }); }
     if (this.winner === null) for (const x of out.filter((q) => q.e === 'destroy')) out.push(...this.shoal(x.p));
     return out;
   }

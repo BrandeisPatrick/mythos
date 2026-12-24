@@ -20,8 +20,8 @@ from forge import *
 V = lambda *a: Vector(a)
 A = lambda *a: np.array(a, float)
 PAL = {  # dark, middle, light, worn edge
-    'crimson': ('#5a0a1c', '#b3142e', '#e53a4a', '#ff8f86'),
-    'gold': ('#9a5206', '#efa516', '#ffd84f', '#fff3b4'),
+    'orange': ('#b8480a', '#f47b20', '#ff9a42', '#ffc48c'),
+    'navy': ('#0e1430', '#1d2850', '#44558c', '#8092c4'),
     'white': ('#8d86a3', '#e6deda', '#fffaf0', '#ffffff'),
     'ivory': ('#9c8a7c', '#e4d5b9', '#fff5dc', '#ffffff'),
     'hide': ('#41345c', '#7d709f', '#b6aacb', '#d9cfea'),
@@ -503,6 +503,38 @@ def refine(loop, step):
     return np.array(o)
 
 
+def patch(place, at):
+    """Smooth curved patch through place(x, z) at the points `at`: the hits themselves sit on the flat faces and folds of the
+    cloth. -> fn(points) giving places, normals, and how far the real surface rises above and drops below the patch."""
+    at = np.asarray(at, float)
+    c = at.mean(0)
+    k = np.abs(at - c).max() + 1e-9
+    cub = len(at) > 24
+
+    def base(p):
+        x, z = ((np.asarray(p, float) - c) / k).T
+        o, I = x * 0, x * 0 + 1
+        return (np.stack([I, x, z, x * x, x * z, z * z] + ([x ** 3, x * x * z, x * z * z, z ** 3] if cub else []), 1),
+                np.stack([o, I, o, 2 * x, z, o] + ([3 * x * x, 2 * x * z, z * z, o] if cub else []), 1),
+                np.stack([o, o, I, o, x, 2 * z] + ([o, x * x, 2 * x * z, 3 * z * z] if cub else []), 1))
+    hit = [place(*q) for q in at]
+    pv, nv = np.array([h[0] for h in hit]), np.array([h[1] for h in hit])
+    co = np.linalg.lstsq(base(at)[0], pv, rcond=None)[0]
+
+    def fn(p):
+        b, bx, bz = base(p)
+        n = np.cross(bx @ co, bz @ co)
+        n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
+        return b @ co, n * sg
+    sg = 1
+    q, n = fn(at)
+    sg = np.sign((n * nv).sum(1).mean())
+    gap = ((pv - q) * n * sg).sum(1)
+    if np.abs(gap).max() > .03:
+        return lambda p: (pv, nv, 0, 0)
+    return lambda p: (*fn(p), max(gap.max(), 0), min(gap.min(), 0))
+
+
 def decal(loops, place, step=.05, lift=.008, rim=.014, sharp=40):
     """Flat shape with holes (even-odd loops of (x, z)) moulded onto a surface. place(x, z) -> point, normal."""
     loops = [refine(q, step) for q in loops]
@@ -524,8 +556,8 @@ def decal(loops, place, step=.05, lift=.008, rim=.014, sharp=40):
     v2 = np.array([tuple(q) for q in vo])
     cen = np.array([v2[list(q)].mean(0) for q in fo])
     fo = [tuple(q) for q, k in zip(fo, ins(cen)) if k]
-    hit = [place(*q) for q in v2]
-    pv, nv = np.array([h[0] for h in hit]), np.array([h[1] for h in hit])
+    pv, nv, hi, lo = patch(place, v2)(v2)
+    lift, rim = lift + hi, rim + (hi - lo if rim else 0)
     v = pv + nv * lift
     q = fo[0]
     if np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]]) @ nv[q[0]] < 0:
@@ -670,7 +702,7 @@ TAIL = [b for b in m.bones if b.startswith('tail')]
 tail = tube([(0, .4, 1.28), (0, .6, 1.12), (0, .68, .96), (0, .72, .8), (0, .74, .7)], [.115, .082, .062, .05, .042], sides=16, res=4)
 m.add(hide(tail, lo=.35, hi=.9).surface('smooth'), bones=TAIL, power=5)
 q = [A(0, .74 + .062 * math.sin(t) * .8, .7) + A(.062 * math.cos(t) * .8, 0, 0) for t in np.linspace(0, 2 * math.pi, 17)[:-1]]
-m.add(shade(strap(q, [(math.cos(t), math.sin(t), 0) for t in np.linspace(0, 2 * math.pi, 17)[:-1]], .05, .022, closed=True, prof=ROUND), 'gold', lo=.4).use('metal'), 'tail4')
+m.add(shade(strap(q, [(math.cos(t), math.sin(t), 0) for t in np.linspace(0, 2 * math.pi, 17)[:-1]], .05, .022, closed=True, prof=ROUND), 'navy', lo=.4).use('metal'), 'tail4')
 tuft = []
 for i in range(6):
     a, k = i * math.pi * 2 / 5, (0 if i == 5 else 1)
@@ -687,7 +719,7 @@ face = fuse([ball((.31, .33, .3), 40, 24).move(0, -.34, 2.54),
              *[ball((.08, .1, .075), 24, 16).move(q * .13, -1.08, 2.335) for q in SIDES],  # nostril wing
              ball((.15, .17, .1), 24, 16).move(0, -.92, 2.42), ball((.13, .12, .09), 24, 16).move(0, -.69, 2.53),  # horn bosses
              *[tube([(q * .07, -.79, 2.535), (q * .17, -.735, 2.56), (q * .27, -.6, 2.6), (q * .31, -.46, 2.6)], [.035, .05, .055, .04], sides=16) for q in SIDES]],
-            voxel=.0145, smooth=16, tris=8800)
+            voxel=.0145, smooth=16, tris=8000)
 hide(face, lo=.3, hi=.92)
 face.tint('#d6c3da', lambda v, n: smoothstep(v[:, 2], 2.3, 2.21) * smoothstep(-v[:, 1], .78, .98) * .8)  # pale lip
 for q in SIDES:
@@ -735,14 +767,14 @@ for q in SIDES:
     o = spline([(q * .165, 2.4), (q * .215, 2.38), (q * .27, 2.385), (q * .285, 2.36), (q * .25, 2.325), (q * .2, 2.325), (q * .165, 2.355), (q * .165, 2.4)], 5)[:-1]
     m.add(decal([o], CHEEK(q), .02, .009, .006).paint('#171022').use('skin').surface('smooth'), 'head')
 
-# mouth: palate, gums, teeth, gold mouthguard, jaw, tongue, tusks
+# mouth: palate, gums, teeth, orange mouthguard, jaw, tongue, tusks
 arch = lambda t, w=.145, y0=-.76, d=.33, z=2.2: A(w * math.sin(t), y0 - d * math.cos(t) ** .8 if math.cos(t) > 0 else y0, z)
 T = np.linspace(-1.5, 1.5, 25)
 mouth = lambda g, c, b: m.add(g.paint(c).use('skin').surface('smooth'), b)
 mouth(ball((.15, .3, .05), 20, 10).move(0, -.8, 2.215), '#5a1229', 'head')
 mouth(tube([arch(t, .152, z=2.2) for t in T], (.021, .027), sides=10, res=1), '#b04a66', 'head')
 guard = strap([arch(t, .16, d=.347, z=2.17) for t in T], [A(math.sin(t), -math.cos(t), 0) for t in T], .052, .018, prof=[(-1, -1), (-.95, .5), (-.6, 1), (.6, 1), (.95, .5), (1, -1)])
-m.add(shade(guard, 'gold', lo=.4, hi=1).use('gem').surface('smooth'), 'head')
+m.add(shade(guard, 'orange', lo=.4, hi=1).use('gem').surface('smooth'), 'head')
 tooth = lambda s: block(s, (.74, .74), .007, 2, sharp=180)
 teeth = [tooth((.034, .024, .052)).rot(180, 0, 0).rot(0, 0, math.degrees(t)).move(*arch(t, .15, d=.335, z=2.152)) for t in np.linspace(-1.3, 1.3, 9)]
 m.add(cat(teeth).paint('#fff3d6').use('bone').surface('smooth'), 'head')
@@ -764,33 +796,31 @@ for q in SIDES:
 tg = tube([(0, -.6, 2.12), (0, -.78, 2.13), (0, -.92, 2.125), (0, -.97, 2.115)], [(.07, .025), (.075, .024), (.06, .018), (.03, .01)], sides=18, res=6)
 mouth(tg, '#d6607e', 'jaw')
 
-# ---------------------------------------------------------------- horns: even rings, a gold band at the root
+# ---------------------------------------------------------------- horns: one polished sweep, dark bands at the root
 
 
-def horn(path, r, rings, amp, res=10):
+def horn(path, r, res=10):
     g = tube(path, r, sides=24, res=res, sharp=180)
     d = g.p0[:, 2]
     L = d.max()
-    k = smoothstep(L * .66 - d, 0, L * .3)
-    g.v += g.normals() * (amp * k * np.sin(d * rings * 2 * math.pi / L))[:, None]
     t = d / L
     g.col[:, :3] = np.where((t < .45)[:, None], mix('#8d6f63', '#e2bf93', smoothstep(t, 0, .45)), mix('#e2bf93', '#fff8e8', smoothstep(t, .45, .95)))
-    return g.tint('#6d5050', k * smoothstep(np.sin(d * rings * 2 * math.pi / L), -.3, -1) * .55).use('bone').surface('smooth')
+    return g.use('bone').surface('smooth')
 
 
 H1 = [(0, -.87, 2.36), (0, -1.03, 2.57), (0, -1.19, 2.82), (0, -1.26, 3.1), (0, -1.21, 3.42)]
 H2 = [(0, -.66, 2.5), (0, -.73, 2.66), (0, -.755, 2.82), (0, -.73, 2.98)]
-m.add(horn(H1, [(.142, .156), (.118, .128), (.09, .097), (.052, .056), 0], 7, .0045), 'head')
-m.add(horn(H2, [(.092, .102), (.068, .074), (.041, .045), 0], 5, .003, 8), 'head')
+m.add(horn(H1, [(.142, .156), (.118, .128), (.09, .097), (.052, .056), 0]), 'head')
+m.add(horn(H2, [(.092, .102), (.068, .074), (.041, .045), 0], 8), 'head')
 
 
-def hoop(path, r, at, w, t, bone, pal='gold', lo=.35, prof=ROUND, n=24):
+def hoop(path, r, at, w, t, bone, pal='navy', lo=.35, prof=ROUND, n=24):
     """Clean ring round a horn at arc length `at`."""
     g = tube(path, r, sides=n, res=16, cap='none')
     d = g.p0[:, 2].reshape(-1, n)[:, 0]
     i = int(np.argmin(np.abs(d - at)))
     P = g.v.reshape(-1, n, 3)[i]
-    m.add(shade(strap(P, P - P.mean(0), w, t, closed=True, prof=prof), pal, lo=lo).use('metal' if pal in ('gold', 'steel') else 'skin').surface('smooth'), bone)
+    m.add(shade(strap(P, P - P.mean(0), w, t, closed=True, prof=prof), pal, lo=lo).use('metal' if pal in ('navy', 'steel') else 'skin').surface('smooth'), bone)
 
 
 R1, R2 = [(.142, .156), (.118, .128), (.09, .097), (.052, .056), (.01, .01)], [(.092, .102), (.068, .074), (.041, .045), (.01, .01)]
@@ -837,12 +867,12 @@ def shell(s, v, up=0.0):
 spt = lambda s, v, up=0.0: A(*[float(x) for x in shell(s, v, up)])
 vs = [v for v in np.linspace(-1, 1, 35) if min(abs(abs(v) - B0), abs(abs(v) - B1), abs(abs(v) - B1 - .035)) > .018]
 vs = sorted([*vs, *[q * k for q in SIDES for k in (B0, B1, B1 + .035)]])
-hel = sheet(shell, np.linspace(0, 1, 33), vs, mat='metal', sharp=180)
+hel = sheet(shell, np.linspace(0, 1, 33), vs, mat='bone', sharp=180)
 ids = [0 if abs(v) < B0 else 1 if abs(v) < B1 else 2 for _, v in hel.uw]
-cols = [shade(hel.copy(), p, lo=lo, hi=1.0).col for p, lo in (('gold', .45), ('white', .5), ('crimson', .28))]
+cols = [shade(hel.copy(), p, lo=lo, hi=1.0).col for p, lo in (('navy', .45), ('white', .5), ('orange', .42))]
 bits = []
 for k, col in enumerate(cols):  # one shell, three crisp colours
-    g = Geo(hel.v.copy(), hel.f, col.copy(), 'metal', 180)
+    g = Geo(hel.v.copy(), hel.f, col.copy(), 'bone', 180)
     cull(g, lambda c, k=k: np.array(ids) != k)
     bits.append(out(g, HC))
 HEL = tree(cat(bits))
@@ -851,14 +881,14 @@ for g in bits:
 m.add(out(sheet(lambda s, v: shell(s, v, -.03), np.linspace(0, 1, 17), np.linspace(-1, 1, 17), mat='cloth', sharp=180), d=(0, 0, -1)).paint('#2b2038').surface('smooth'), 'head')
 rim = [spt(0, v) for v in np.linspace(-1, 1, 47)] + [spt(1, v) for v in np.linspace(1, -1, 47)][1:-1]
 P = smooth(rim, 2, True)
-m.add(shade(strap(P, P - HC, .042, .02, closed=True, prof=ROUND), 'gold', lo=.35).use('metal').surface('smooth'), 'head')
+m.add(shade(strap(P, P - HC, .042, .02, closed=True, prof=ROUND), 'navy', lo=.35).use('metal').surface('smooth'), 'head')
 
 BADGE = [[(.1 * math.cos(math.radians(a)) + s * w * math.cos(math.radians(a)), .1 * math.sin(math.radians(a)) + s * w * math.sin(math.radians(a)))
           for s, rev in ((1, 1), (-1, -1)) for a, w in [(-125 + 180 * t, .036 * (1 - t) ** .75) for t in np.linspace(0, 1, 15)][::rev]],  # a charging horn
          [(-.185, -.045), (-.095, -.045), (-.105, -.018), (-.17, -.018)], [(-.165, .0), (-.112, .0), (-.116, .025), (-.152, .025)]]  # two speed bars
 
 
-def badge(place, k, add, base='white', top='gold', lift=.004, step=.03, flip=1):
+def badge(place, k, add, base='white', top='navy', lift=.004, step=.03, flip=1):
     for ln in BADGE:
         o = np.array(ln) * k * (flip, 1)
         c = o.mean(0)
@@ -876,19 +906,10 @@ for q in SIDES:
     for v in (.27, .42, .56):  # three neat pads inside the brow
         p = spt(.035, q * v, -.055)
         m.add(block((.085, .05, .06), .85, .02, 2, sharp=180).aim(p, (0, 0, 1), p - HC).paint(PAL['ivory'][1]).use('cloth').surface('smooth'), 'head')
-    n = A(q, 0, 0)  # ear vent
-    m.add(shade(ring(.054, .017, 24, 8), 'gold', 'x', lo=.45).aim(A(q * .357, -.345, 2.545), n).use('metal').surface('smooth'), 'head')
-    m.add(ball((.045, .045, .012), 20, 6).aim(A(q * .353, -.345, 2.545), n).paint('#1c1428').use('skin').surface('smooth'), 'head')
+    m.add(shade(ball((.06, .06, .022), 24, 10), 'navy', 'x', lo=.45).aim(A(q * .352, -.345, 2.53), (q, 0, 0)).use('metal').surface('smooth'), 'head')  # a button closes the ear hole
     c, n = drop(HEL, (q * .205, -.24, 2.9), (-q * .3, 0, -1))  # collar the ear grows out of
-    m.add(shade(ring(.066, .024, 20, 7), 'gold', 'x', lo=.45).aim(c + n * .004, n).use('metal').surface('smooth'), 'head')
+    m.add(shade(ring(.066, .024, 20, 7), 'navy', 'x', lo=.45).aim(c + n * .004, n).use('metal').surface('smooth'), 'head')
     m.add(ball((.06, .06, .03), 20, 8).aim(c + n * .004, n).paint(PAL['hide'][0]).use('skin').surface('smooth'), 'head')
-    for s in (.38, .55, .72):  # crown vents: dark slots with a gold lip
-        P = [spt(s + d, q * .3, .001) for d in (-.045, -.02, .02, .045)]
-        N = [p - HC for p in P]
-        m.add(strap(P, N, .062, .008, prof=ROUND, taper=((0, .2, .8, 1), (.55, 1, 1, .55))).paint(PAL['gold'][1]).use('metal').surface('smooth'), 'head')
-        P = [spt(s + d, q * .3, .001) for d in (-.032, -.015, .015, .032)]
-        m.add(strap(P, N, .036, .012, prof=ROUND, taper=((0, .2, .8, 1), (.55, 1, 1, .55))).paint('#1c1428').use('cloth').surface('smooth'), 'head')
-    badge(lambda x, z: drop(HEL, (q * .8, -.27 - x, 2.715 + z), (-q, 0, -.12)), 1.0, lambda g: m.add(g, 'head'), flip=1)
 
 # ---------------------------------------------------------------- face cage: the horn comes through a window between two uprights
 
@@ -908,14 +929,14 @@ m.add(shade(cat(bars), 'steel', lo=.35, hi=1).use('metal').surface('smooth'), 'h
 for q in SIDES:  # brackets
     for p, h in ((A(q * .345, -.47, 2.6), .075), (A(q * .362, -.4, 2.4), .1), (A(q * .345, -.4, 2.29), .085)):
         m.add(block((.036, .085, h), .9, .015, 2, sharp=180).move(*p).paint(PAL['black'][1]).use('metal').surface('smooth'), 'head')
-        m.add(stud(p + (q * .019, 0, 0), (q, 0, 0), .024).paint(PAL['gold'][2]).use('metal'), 'head')
+        m.add(stud(p + (q * .019, 0, 0), (q, 0, 0), .024).paint(PAL['navy'][2]).use('metal'), 'head')
     P = spline([(q * .345, -.36, 2.32), (q * .215, -.58, 2.1), (q * .1, -.7, 1.99)], 8)  # chin strap
     N = P - A(0, -.5, 2.25)
     N[:, 1] *= .3
     m.add(shade(strap(P, N, .055, .014), 'white', lo=.35).surface('smooth'), 'jaw')
-    m.add(shade(strap(P[3:7], N[3:7], .075, .022, prof=ROUND), 'gold', lo=.4).use('metal').surface('smooth'), 'jaw')
+    m.add(shade(strap(P[3:7], N[3:7], .075, .022, prof=ROUND), 'navy', lo=.4).use('metal').surface('smooth'), 'jaw')
 cup = plate([(-.12, -.05), (-.06, -.085), (.06, -.085), (.12, -.05), (.11, .04), (.05, .075), (-.05, .075), (-.11, .04)], .035, .035, 5, 5, sharp=180).bend_z(.17)
-m.add(shade(cup.aim((0, -.72, 1.98), (0, -.8, .25), (0, -.2, -1)), 'crimson', 'y', lo=.9, hi=.4).use('metal').surface('smooth'), 'jaw')
+m.add(shade(cup.aim((0, -.72, 1.98), (0, -.8, .25), (0, -.2, -1)), 'orange', 'y', lo=.9, hi=.4).use('bone').surface('smooth'), 'jaw')
 
 # ---------------------------------------------------------------- jersey
 
@@ -952,41 +973,45 @@ TH = np.linspace(-180, 180, 81)[:-1]
 WJ = [0, .035, .042, .072, .1, *np.linspace(.16, 1, 15)]
 jer = sheet(jersey_pt, TH, WJ, wrap=True, mat='cloth', sharp=180)
 out(jer, (0, 0, 1.8))
-shade(jer, 'crimson', lo=.3, hi=.95)
+shade(jer, 'orange', lo=.3, hi=.95)
 JER = tree(jer)
-jer = crisp(jer, [None, PAL['gold'][1], PAL['white'][2]], [1 if w < .035 else 2 if .042 < w < .072 else 0 for _, w in jer.uw])
+jer = crisp(jer, [None, PAL['navy'][1], PAL['white'][2]], [1 if w < .035 else 2 if .042 < w < .072 else 0 for _, w in jer.uw])
 on_torso(cull(jer.surface('weave', 1.4, .8), lambda c: (np.abs(c[:, 0]) > .56) & (c[:, 2] > 2.06)))
 lin = sheet(lambda t, w: jersey_pt(t, w, -.022), TH[::2], [0, .06, .2], wrap=True)
-on_torso(lin.paint('#5a0a1c').use('cloth').surface('smooth'))
+on_torso(lin.paint('#7a2f08').use('cloth').surface('smooth'))
 P = np.stack(jersey_pt(TH, TH * 0, -.008), 1)
-on_torso(strap(P, np.stack([np.cos(np.radians(TH)), np.sin(np.radians(TH)), TH * 0], 1), .034, .016, closed=True, prof=ROUND).paint(PAL['gold'][1]).surface('smooth'))
+on_torso(strap(P, np.stack([np.cos(np.radians(TH)), np.sin(np.radians(TH)), TH * 0], 1), .034, .016, closed=True, prof=ROUND).paint(PAL['navy'][1]).surface('smooth'))
 
 front = lambda x, z: drop(JER, (x, -.6, z), (0, 1, 0))
 rear = lambda x, z: drop(JER, (-x, .6, z), (0, -1, 0))
 
 
-def eight(cx, cz, w, h, t, grow=0.0):
-    """Athletic block 8: outline and two counters."""
-    o = grow
-    oct_ = lambda x0, x1, z0, z1, k: [(x0 + k, z0), (x1 - k, z0), (x1, z0 + k), (x1, z1 - k), (x1 - k, z1), (x0 + k, z1), (x0, z1 - k), (x0, z0 + k)]
-    a, b, lo, hi = cx - w / 2 - o, cx + w / 2 + o, cz - h / 2 - o, cz + h / 2 + o
-    mid, k, n = cz + .01 * h, .3 * w + o * .4, .055 * w
-    ol = [(a + k, lo), (b - k, lo), (b, lo + k), (b, mid - n * 1.6), (b - n - o * .2, mid), (b, mid + n * 1.6), (b, hi - k), (b - k, hi),
-          (a + k, hi), (a, hi - k), (a, mid + n * 1.6), (a + n + o * .2, mid), (a, mid - n * 1.6), (a, lo + k)]
-    x0, x1 = cx - w / 2 + t + o, cx + w / 2 - t - o
-    c = min(.045, (x1 - x0) * .3)
-    return [ol, oct_(x0, x1, cz - h / 2 + t + o, mid - t * .42 - o, c), oct_(x0, x1, mid + t * .42 + o, cz + h / 2 - t - o, c)]
+def eight(place, cx, cz, w, h, t, grow, lift, deep):
+    """Athletic 8: two rounded loops of one smooth band that share the bar in the middle."""
+    gx, gz = np.meshgrid(np.linspace(cx - w / 2, cx + w / 2, 7), np.linspace(cz - h / 2, cz + h / 2, 9))
+    fit = patch(place, np.stack([gx.ravel(), gz.ravel()], 1))
+    o, x = [], (w - t) / 2
+    for k, (z0, z1) in enumerate(((cz - h / 2 + t / 2, cz), (cz, cz + h / 2 - t / 2))):
+        r, l = min(.29 * w, (z1 - z0) * .42), []
+        for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+            m0 = ((z0 + z1) / 2) + sz * ((z1 - z0) / 2 - r)
+            l += [(cx + sx * (x - r) + r * math.cos(math.radians(a)), m0 + r * math.sin(math.radians(a))) for a in np.linspace(a0, a0 + 90, 5)]
+        l = refine(l, .06)
+        P, N, hi, lo = fit(l)
+        e = lift + hi + .002 * k
+        d = -(deep - lo) / e
+        o.append(strap(P, N, t + 2 * grow, e, closed=True, prof=[(-1, d), (-1, .8), (1, .8), (1, d)] if grow else [(-1, d), (-1, .55), (-.8, 1), (.8, 1), (1, .55), (1, d)]))
+    return cat(o)
 
 
 def number(place, cz, w, h, t, gap):
     for s in SIDES:
-        for grow, lift, rim_, pal in ((.026, .007, .012, 'gold'), (0, .018, .013, 'white')):
-            g = decal(eight(s * (w + gap) / 2, cz, w, h, t, grow), place, .04, lift, rim_, 60)
-            on_torso(shade(g, pal, lo=.5, hi=1.0).surface('smooth'))
+        for grow, lift, pal in ((.024, .008, 'navy'), (0, .020, 'white')):
+            on_torso(shade(eight(place, s * (w + gap) / 2, cz, w, h, t, grow, lift, .012), pal, lo=.5, hi=1.0).surface('smooth'))
 
 
-number(front, 1.66, .315, .46, .078, .053)
-number(rear, 1.67, .37, .55, .09, .055)
+number(front, 1.66, .305, .46, .078, .075)
+number(rear, 1.67, .355, .55, .092, .078)
 
 
 def seam(pts, d, w, col, tr=JER, t=.007, res=6, prof=FLAT):
@@ -996,29 +1021,37 @@ def seam(pts, d, w, col, tr=JER, t=.007, res=6, prof=FLAT):
 
 ax = ('axis', (0, 0, 1.2), (0, 0, 2.2))
 for q in SIDES:  # side stripes from armpit to hem
-    for w, c, t in ((.15, PAL['white'][2], .007), (.09, PAL['gold'][1], .014)):
+    for w, c, t in ((.15, PAL['white'][2], .007), (.09, PAL['navy'][1], .014)):
         th = lambda z: (-8 + 14 * (2.05 - z)) if q > 0 else 188 - 14 * (2.05 - z)
         pts = [[float(x) for x in torso(th(z), z, .3)] for z in np.linspace(2.05, 1.425, 14)]
         seam(pts, ax, w, c, t=t, res=2)
-for d, y in (((0, 1, 0), -1), ((0, -1, 0), 1)):  # gold piping of the yoke
-    seam([(-.62, y, 1.95), (-.35, y, 2.0), (0, y, 2.02), (.35, y, 2.0), (.62, y, 1.95)], d, .032, PAL['gold'][1], t=.014, res=8, prof=ROUND)
-for z, up, w, c, tt in ((2.262, .045, .07, 'gold', .03), (2.312, .035, .055, 'white', .026)):  # collar
+for d, y in (((0, 1, 0), -1), ((0, -1, 0), 1)):  # dark piping of the yoke
+    seam([(-.62, y, 1.95), (-.35, y, 2.0), (0, y, 2.02), (.35, y, 2.0), (.62, y, 1.95)], d, .032, PAL['navy'][1], t=.014, res=8, prof=ROUND)
+for z, up, w, c, tt in ((2.262, .045, .07, 'navy', .03), (2.312, .035, .055, 'white', .026)):  # collar
     a = np.linspace(-180, 180, 65)[:-1]
     P = np.stack(torso(a, np.full(64, z), up), 1) + np.stack([a * 0, -.05 * np.cos(np.radians(a + 90)), -.1 * np.clip(np.cos(np.radians(a + 90)), 0, 1) ** 3], 1)
     N = np.stack([np.cos(np.radians(a)), np.sin(np.radians(a)), np.full(64, .7)], 1)
     on_torso(shade(strap(P, N, w, tt, closed=True, prof=ROUND), c, lo=.4).surface('smooth'))
 
 # name plate over the back number
-NP = np.array([(-.36, 2.09), (-.335, 2.066), (.335, 2.066), (.36, 2.09), (.36, 2.17), (.335, 2.194), (-.335, 2.194), (-.36, 2.17)])
-on_torso(decal([NP], rear, .045, .006, .01).paint(PAL['white'][2]).surface('smooth'))
+NAME = patch(rear, [(x, z) for x in np.linspace(-.35, .35, 15) for z in (2.07, 2.13, 2.19)])
+P, N, hi, lo = NAME([(x, 2.13) for x in np.linspace(-.36, .36, 23)])
+on_torso(strap(P, N, .128, .008 + hi, taper=((0, .025, .06, .94, .975, 1), (.62, .90, 1, 1, .90, .62)),
+               prof=[(-1, -2), (-1, .5), (-.93, 1), (.93, 1), (1, .5), (1, -2)]).paint(PAL['white'][2]).surface('smooth'))
 LET = {'R': [[(0, 0), (0, 1), (.45, 1), (.62, .85), (.62, .65), (.45, .5), (0, .5)], [(.3, .5), (.64, 0)]], 'H': [[(0, 0), (0, 1)], [(.62, 0), (.62, 1)], [(0, .5), (.62, .5)]],
-       'I': [[(.3, 0), (.3, 1)]], 'N': [[(0, 0), (0, 1), (.62, 0), (.62, 1)]],
+       'I': [[(.3, 0), (.3, 1)]], 'N': [[(0, 0), (0, 1)], [(.0, 1), (.62, 0)], [(.62, 0), (.62, 1)]],
        'O': [[(.14, 0), (.48, 0), (.62, .18), (.62, .82), (.48, 1), (.14, 1), (0, .82), (0, .18), (.14, 0)]]}
 for i, ch in enumerate('RHINO'):
     x0 = -.29 + i * .125
     for ln in LET[ch]:
-        q = [rear(x0 + x * .085 / .62, 2.094 + z * .075) for x, z in ln]
-        on_torso(strap([a + b * .007 for a, b in q], [b for a, b in q], .023, .009, prof=[(-1, -.3), (-1, 1), (1, 1), (1, -.3)]).paint(PAL['crimson'][1]).surface('smooth'))
+        ring_ = ln[0] == ln[-1]
+        l = np.array(ln[:-1] if ring_ else ln, float)
+        if len(l) > 2:                                      # round bends
+            l = smooth(refine(l, .16) if ring_ else np.vstack([refine(l, .16)[:-int(round(np.linalg.norm(l[0] - l[-1]) / .16)) or None], l[-1:]]), 1, ring_)
+        P, N, hi, _ = NAME(np.stack([x0 + l[:, 0] * .085 / .62, 2.094 + l[:, 1] * .075], 1))
+        P = P + N * (.010 + hi)
+        g = strap(P, N, .022, .009, closed=True, prof=ROUND) if ring_ else tube(P, .0105, sides=6, res=1 if len(P) > 2 else 3)
+        on_torso(g.paint(PAL['orange'][1]).use('cloth').surface('smooth'))
 
 # ---------------------------------------------------------------- shoulder pads: a round cap over three flared shells
 
@@ -1041,7 +1074,7 @@ dpt = lambda pol, az, r: A(*[float(x) for x in dome(pol, az, r)])
 on_pad = lambda g: m.add(g, 'clav.L', mirror=True)
 
 
-def lame(r, p0, p1, a0, a1, pal, rivet=0, nu=31, nw=7, flare=.036, vee=5, lining=False, bead='gold', lip=.036):
+def lame(r, p0, p1, a0, a1, pal, rivet=0, nu=31, nw=7, flare=.036, vee=5, lining=False, bead='navy', lip=.036):
     """One glossy shell between two polar angles, flared at the lower edge, with a round trim."""
     closed = a1 - a0 >= 360
     az = np.linspace(a0, a1, nu, endpoint=not closed)
@@ -1050,11 +1083,11 @@ def lame(r, p0, p1, a0, a1, pal, rivet=0, nu=31, nw=7, flare=.036, vee=5, lining
     W = np.linspace(0, 1, nw)
     n = nu if closed else nu - 1
     f = [(i * nw + j, (i + 1) % nu * nw + j, (i + 1) % nu * nw + j + 1, i * nw + j + 1) for i in range(n) for j in range(nw - 1)]
-    g = out(Geo([pt(a, w) for a in az for w in W], f, mat='metal', sharp=180), PO)
+    g = out(Geo([pt(a, w) for a in az for w in W], f, mat='bone', sharp=180), PO)
     on_pad(shade(g, pal, lo=.38, hi=1.0).surface('smooth'))
     if lining:
         q = Geo([pt(a, w, -.025) for a in az[::2] for w in (1, .5)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(az[::2]) - 1)], mat='cloth', sharp=180)
-        on_pad(q.paint('#3a2430').surface('smooth'))
+        on_pad(q.paint('#4a2210').surface('smooth'))
     if closed:
         path = np.array([pt(a, 1) for a in az])
     else:
@@ -1062,7 +1095,7 @@ def lame(r, p0, p1, a0, a1, pal, rivet=0, nu=31, nw=7, flare=.036, vee=5, lining
     on_pad(shade(strap(path, path - PO, lip, lip * .5, closed=closed, prof=ROUND), bead, lo=.4).use('metal').surface('smooth'))
     if rivet:
         P = [pt(a, .84) for a in np.linspace(a0 + 16, a1 - 16, rivet)]
-        on_pad(studs(P, [p - PO for p in P], .021).paint(PAL['gold'][2]))
+        on_pad(studs(P, [p - PO for p in P], .021).paint(PAL['navy'][2]))
     return g
 
 
@@ -1070,13 +1103,13 @@ def lame(r, p0, p1, a0, a1, pal, rivet=0, nu=31, nw=7, flare=.036, vee=5, lining
 YP = [18, 28, 38, 46, 52, 56, 66, 70, 76, 84, 92]
 yk = sheet(lambda p, a: dome(p, a, .487 - .03 * smoothstep(p, 46, 92)), YP, np.linspace(-12, 192, 35), sharp=180)
 out(yk, PO)
-shade(yk, 'crimson', lo=.4, hi=1)
-yk = crisp(yk, [None, PAL['white'][2], PAL['gold'][1]], [1 if 52 < p < 56 or 66 < p < 70 else 2 if 56 < p < 66 else 0 for p, _ in yk.uw])
+shade(yk, 'orange', lo=.4, hi=1)
+yk = crisp(yk, [None, PAL['white'][2], PAL['navy'][1]], [1 if 52 < p < 56 or 66 < p < 70 else 2 if 56 < p < 66 else 0 for p, _ in yk.uw])
 on_pad(yk.surface('weave', 1.4, .6))
-lame(.425, 82, 112, -164, -16, 'crimson', lining=True)
+lame(.425, 82, 112, -164, -16, 'orange', lining=True)
 lame(.452, 63, 99, -174, -6, 'white', rivet=5, lining=True)
-lame(.482, 40, 82, -186, 6, 'crimson')
-lame(.515, .5, 47, -180, 180, 'crimson', nu=48, nw=10, vee=9, flare=.04, lip=.044)
+lame(.482, 40, 82, -186, 6, 'orange')
+lame(.515, .5, 47, -180, 180, 'orange', nu=48, nw=10, vee=9, flare=.04, lip=.044)
 CAP = tree(m.parts[-4])
 # white ring let into the cap, and the shoulder number, which reads from above
 a = np.linspace(-180, 180, 49)[:-1]
@@ -1084,8 +1117,8 @@ on_cap = lambda x, z, l=0: drop(CAP, PO + A(*PX) * x + A(*PZ) * z, tuple(-PA), 1
 h = [drop(CAP, dpt(38 - 7 * math.sin(math.radians(t)), t, .56), PO - dpt(38 - 7 * math.sin(math.radians(t)), t, .56), .3) for t in a]
 on_pad(shade(strap(smooth([p + n * .002 for p, n in h], 1, True), [n for _, n in h], .04, .01, closed=True), 'white', lo=.5).use('metal').surface('smooth'))
 for s in SIDES:
-    for grow, lift, rim_, pal in ((.03, .002, 0, 'black'), (.018, .009, .01, 'gold'), (0, .018, .011, 'white')):
-        on_pad(shade(decal(eight(s * .105, -.045, .165, .27, .042, grow), on_cap, .04, lift, rim_, 60), pal, lo=.6 if rim_ else 0, hi=1 if rim_ else .2).use('metal').surface('smooth'))
+    for grow, lift, pal in ((.017, .008, 'navy'), (0, .019, 'white')):
+        on_pad(shade(eight(on_cap, s * .112, -.045, .172, .29, .046, grow, lift, .012), pal, lo=.6, hi=1).use('bone').surface('smooth'))
 # three horns along the outer shell, matching the one on his nose
 for t, L, r in ((-90, .27, .062), (-42, .22, .052), (-138, .22, .052)):
     p = dpt(66, t, .5)
@@ -1096,18 +1129,18 @@ for t, L, r in ((-90, .27, .062), (-42, .22, .052), (-138, .22, .052)):
     s1 = V(*n).orthogonal().normalized()
     s2 = V(*n).cross(s1)
     q = [p + n * .012 + A(*(s1 * math.cos(b) + s2 * math.sin(b))) * r * 1.05 for b in np.linspace(0, 2 * math.pi, 19)[:-1]]
-    on_pad(shade(strap(q, np.array(q) - p, .042, .02, closed=True, prof=R5), 'gold', lo=.4).use('metal').surface('smooth'))
+    on_pad(shade(strap(q, np.array(q) - p, .042, .02, closed=True, prof=R5), 'navy', lo=.4).use('metal').surface('smooth'))
 
 # neck roll behind the helmet
 a = np.linspace(-20, 200, 25)
 P = np.stack([.4 * np.cos(np.radians(a)), .03 + .36 * np.sin(np.radians(a)), 2.3 + .05 * np.sin(np.radians(a))], 1)
-roll = tube(P, .076 + .009 * np.sin(np.arange(25) * math.pi / 2), sides=16, res=2, sharp=180)
+roll = tube(P, .08, sides=16, res=2, sharp=180)
 m.add(shade(roll, 'white', lo=.4, hi=1).use('cloth').surface('smooth'), 'chest')
 RT = tree(roll)
 for i in range(3, 23, 3):
     d = P[i + 1] - P[i - 1]
     q, n = ring_path(RT, P[i] - d, P[i] + d, .5, 18, .2)
-    m.add(shade(strap(q, n, .042, .016, closed=True, prof=R5), 'gold', lo=.4).use('metal').surface('smooth'), 'chest')
+    m.add(shade(strap(q, n, .042, .016, closed=True, prof=R5), 'navy', lo=.4).use('metal').surface('smooth'), 'chest')
 
 # ---------------------------------------------------------------- sleeves
 
@@ -1119,11 +1152,11 @@ S2 = np.cross(AX1, S1)
 slv_pt = lambda a, s, up=0.0: ua(s) + (S1 * math.cos(a) * 1.05 + S2 * math.sin(a)) * (.226 + .03 * s + .005 * math.sin(a * 6 + s * 9) + up) + A(0, .02, 0)
 SA, WS = np.linspace(0, 2 * math.pi, 33)[:-1], [.02, .1, .18, .26, .3, .36, .4, .47, .51, .56, .6]
 g = Geo([slv_pt(a, s) for a in SA for s in WS], [(i * 11 + j, (i + 1) % 32 * 11 + j, (i + 1) % 32 * 11 + j + 1, i * 11 + j + 1) for i in range(32) for j in range(10)], mat='cloth', sharp=180)
-sl = shade(out(g, ua(.3)), 'crimson', lo=.35, hi=1)
-sl = crisp(sl, [None, PAL['white'][2], PAL['gold'][1]], [[0, 0, 0, 1, 2, 2, 1, 0, 0, 0][j] for i in range(32) for j in range(10)]).surface('weave', 1.4, .6)
-li = Geo([slv_pt(a, s, -.022) for a in SA[::2] for s in (.4, .6)], [(2 * i, 2 * ((i + 1) % 16), 2 * ((i + 1) % 16) + 1, 2 * i + 1) for i in range(16)], mat='cloth', sharp=180).paint('#5a0a1c').surface('smooth')
+sl = shade(out(g, ua(.3)), 'orange', lo=.35, hi=1)
+sl = crisp(sl, [None, PAL['white'][2], PAL['navy'][1]], [[0, 0, 0, 1, 2, 2, 1, 0, 0, 0][j] for i in range(32) for j in range(10)]).surface('weave', 1.4, .6)
+li = Geo([slv_pt(a, s, -.022) for a in SA[::2] for s in (.4, .6)], [(2 * i, 2 * ((i + 1) % 16), 2 * ((i + 1) % 16) + 1, 2 * i + 1) for i in range(16)], mat='cloth', sharp=180).paint('#7a2f08').surface('smooth')
 q = np.array([slv_pt(a, .6, -.008) for a in SA])
-cuff = shade(strap(q, q - ua(.6), .045, .02, closed=True, prof=ROUND), 'gold', lo=.4).surface('smooth')
+cuff = shade(strap(q, q - ua(.6), .045, .02, closed=True, prof=ROUND), 'navy', lo=.4).surface('smooth')
 slw = lambda v: [np.clip(1 - smoothstep(np.abs(v[:, 0]), .7, .9), 1e-4, 1), np.clip(smoothstep(np.abs(v[:, 0]), .7, .9), 1e-4, 1)]
 for g in (sl, li, cuff):
     for s in SIDES:
@@ -1156,12 +1189,12 @@ for s in SIDES:
 ET = tree(g)
 back = A(.12, 1, -.05)
 AE = (AX1 + AX2) / 2
-for off, w, h, bul, pal, b in ((-.095, .24, .13, .05, 'white', 'arm1.L'), (.095, .24, .13, .05, 'white', 'arm2.L'), (0, .27, .16, .075, 'crimson', 'arm2.L')):
+for off, w, h, bul, pal, b in ((-.095, .24, .13, .05, 'white', 'arm1.L'), (.095, .24, .13, .05, 'white', 'arm2.L'), (0, .27, .16, .075, 'orange', 'arm2.L')):
     g = oct_plate(w, h, .045, .035, bul, 3, 4).bend_z(.19).aim(EL + AE * off + (0, .19 if off else .205, -.01), AE, back)
     m.add(shade(g, pal, lo=.4, hi=1).use('metal').surface('smooth'), b, mirror=True)
 for e, d, b in ((P[0], AX1, 'arm1.L'), (P[-1], AX2, 'arm2.L')):
     q, n = ring_path(ET, e - d * .02, e + d * .02, .5, 32, .4)
-    m.add(shade(strap(q, n, .042, .018, closed=True, prof=ROUND), 'gold', lo=.4).surface('smooth'), b, mirror=True)
+    m.add(shade(strap(q, n, .042, .018, closed=True, prof=ROUND), 'navy', lo=.4).surface('smooth'), b, mirror=True)
 
 
 def wrap(t, w, thick, pal, s, lo=.45, prof=R5):
@@ -1172,14 +1205,14 @@ def wrap(t, w, thick, pal, s, lo=.45, prof=R5):
 WIDE = [(-1, -.4), (-.97, .5), (-.85, 1), (.85, 1), (.97, .5), (1, -.4)]
 for t in (.46, .56, .66):  # clean wraps on his right forearm
     wrap(t, .062, .02, 'white', -1)
-wrap(.55, .15, .02, 'crimson', 1, prof=WIDE)  # play card on his left
-wrap(.42, .034, .026, 'gold', 1)
-wrap(.68, .034, .026, 'gold', 1)
+wrap(.55, .15, .02, 'orange', 1, prof=WIDE)  # play card on his left
+wrap(.42, .034, .026, 'navy', 1)
+wrap(.68, .034, .026, 'navy', 1)
 c, n0 = drop(ARM, fa(.55) + (0, -.05, .5), (0, .1, -1))
 card = lambda g, col, up=0: m.add(g.bend_z(.24).aim(c + n0 * (.03 + up), (0, -1, 0), n0).paint(col).use('cloth').surface('smooth'), 'arm2.L')
 card(oct_plate(.17, .13, .02, .014, .006, 3, 2), PAL['white'][2])
-card(cat([strap([(x - .024, -.016, -.024), (x + .024, -.016, .024)], [(0, -1, 0)] * 2, .016, .006), strap([(x - .024, -.016, .024), (x + .024, -.016, -.024)], [(0, -1, 0)] * 2, .016, .006)]) if (x := -.04) else None, PAL['crimson'][1])
-card(ring(.022, .008, 20, 6).rot(90, 0, 0).move(.042, -.014, 0).use('cloth'), PAL['crimson'][1])
+card(cat([strap([(x - .024, -.016, -.024), (x + .024, -.016, .024)], [(0, -1, 0)] * 2, .016, .006), strap([(x - .024, -.016, .024), (x + .024, -.016, -.024)], [(0, -1, 0)] * 2, .016, .006)]) if (x := -.04) else None, PAL['orange'][1])
+card(ring(.022, .008, 20, 6).rot(90, 0, 0).move(.042, -.014, 0).use('cloth'), PAL['orange'][1])
 for s in SIDES:
     wrap(.82, .06, .022, 'white', s)
     wrap(.92, .06, .022, 'white', s)
@@ -1188,13 +1221,13 @@ for s in SIDES:
 hs = lambda g: (setattr(g, 'v', g.v @ HM.T + WR), g)[1]
 palm = fuse([block((.2, .27, .115), (.92, .92), .035, 3).move(.125, -.005, 0), tube([(-.05, 0, 0), (.06, 0, 0)], [(.105, .085), (.125, .075)], sides=24),
              ball((.075, .07, .06), 20, 12).move(.08, -.115, -.025), ball((.08, .06, .04), 20, 12).move(.12, .06, -.05)], voxel=.018, smooth=9, tris=1000)
-shade(palm, 'crimson', lo=.35, hi=.95)
+shade(palm, 'orange', lo=.35, hi=.95)
 a = np.linspace(0, 2 * math.pi, 29)[:-1]
 bits = [palm.use('cloth').surface('smooth'),
-        shade(strap([(-.045, math.cos(t) * .12, math.sin(t) * .102) for t in a], [(0, math.cos(t), math.sin(t)) for t in a], .085, .02, closed=True, prof=WIDE), 'gold', lo=.45).use('metal').surface('smooth'),
+        shade(strap([(-.045, math.cos(t) * .12, math.sin(t) * .102) for t in a], [(0, math.cos(t), math.sin(t)) for t in a], .085, .02, closed=True, prof=WIDE), 'navy', lo=.45).use('metal').surface('smooth'),
         shade(oct_plate(.2, .13, .04, .03, .03).aim((.1, 0, .068), (1, 0, .04), (0, 0, 1)), 'white', 'x', lo=.45, hi=1).use('metal').surface('smooth')]
 for y, z in ((-.09, .066), (0, .072), (.085, .066)):
-    bits.append(shade(oct_plate(.082, .085, .026, .026, .032, 3, 3).aim((.205, y, z), (1, 0, .1), (0, 0, 1)), 'gold', 'x', lo=.45, hi=1).use('metal').surface('smooth'))
+    bits.append(shade(oct_plate(.082, .085, .026, .026, .032, 3, 3).aim((.205, y, z), (1, 0, .1), (0, 0, 1)), 'navy', 'x', lo=.45, hi=1).use('metal').surface('smooth'))
 for g in bits:
     m.add(hs(g), 'hand.L', mirror=True)
 
@@ -1205,8 +1238,8 @@ def finger(p0, p1, r, bones, tape=False):
     mid = (p0 + p1) / 2
     loop = lambda c, k: ([c + (0, math.cos(t) * r * k, math.sin(t) * r * k) for t in np.linspace(0, 2 * math.pi, 17)[:-1]], [(0, math.cos(t), math.sin(t)) for t in np.linspace(0, 2 * math.pi, 17)[:-1]])
     add = lambda g, b: m.add(hs(g), b, mirror=True)
-    add(shade(tube([p0 - d * .035, p0, (p0 + mid) / 2, mid], [r * .95, r * 1.14, r * 1.08, r * 1.1], sides=12, res=2, sharp=180), 'crimson', lo=.35, hi=.95).use('cloth').surface('smooth'), bones[0])
-    add(shade(strap(*loop(mid - d * .008, 1.08), .036, .016, closed=True, prof=R5), 'gold', lo=.4).use('metal').surface('smooth'), bones[0])
+    add(shade(tube([p0 - d * .035, p0, (p0 + mid) / 2, mid], [r * .95, r * 1.14, r * 1.08, r * 1.1], sides=12, res=2, sharp=180), 'orange', lo=.35, hi=.95).use('cloth').surface('smooth'), bones[0])
+    add(shade(strap(*loop(mid - d * .008, 1.08), .036, .016, closed=True, prof=R5), 'navy', lo=.4).use('metal').surface('smooth'), bones[0])
     add(hide(tube([mid - d * .006, mid + d * .012, (mid + p1) / 2, p1 - d * .012], [r * .9, r * 1.0, r * 1.05, r * .88], sides=12, res=2, sharp=180), lo=.4, hi=1).surface('smooth'), bones[1])
     if tape:
         add(shade(strap(*loop(mid + (p1 - mid) * .4, 1.03), .056, .013, closed=True, prof=WIDE), 'white', lo=.5).surface('smooth'), bones[1])
@@ -1228,7 +1261,7 @@ legs = [tube([(s * .27, .03, 1.12), (s * .345, .0, .96), (s * .405, -.02, .78), 
 trs = fuse(pel + legs, voxel=.028, smooth=12, tris=4200)
 v, n = trs.v, trs.normals()
 trs.v = v + n * (.008 * np.sin(v[:, 2] * 46 + 7 * np.abs(v[:, 0])) * (np.exp(-((v[:, 2] - .99) / .07) ** 2) * smoothstep(np.abs(v[:, 0]), .1, .25)))[:, None]
-shade(trs, 'gold', lo=.66, hi=1.0)
+shade(trs, 'orange', lo=.45, hi=1.0)
 TRS = tree(trs)
 LEGB = ['hips', 'leg1.L', 'leg1.R', 'leg2.L', 'leg2.R']
 
@@ -1250,26 +1283,26 @@ on_legs(cull(trs.use('cloth').surface('weave', 1.4, .6), lambda c: c[:, 2] > 1.1
 hp = lambda g: m.add(g, 'hips')
 for s in SIDES:
     lax = lambda z: A(s * np.interp(z, [.5, .66, 1.12], [.44, .43, .31]), np.interp(z, [.5, .66, 1.12], [-.02, -.03, .02]), z)
-    for w, c, t in ((.15, PAL['white'][2], .006), (.09, PAL['crimson'][1], .013)):
+    for w, c, t in ((.15, PAL['white'][2], .006), (.09, PAL['navy'][1], .013)):
         P, N = lay(TRS, [lax(z) + (s * .7, .03, 0) for z in np.linspace(1.17, .56, 18)], (-s, 0, 0), .002)
         on_legs(strap(smooth(P, 3), smooth(N, 3), w, t).paint(c).surface('smooth'))
-    # thigh guard: white shell on a crimson back, three gold ribs
+    # thigh guard: white shell on an orange back, three dark ribs
     c, n = drop(TRS, (s * .385, -.8, .885), (0, 1, 0))
     n = n * (1, 1, .2)
     tp = lambda g: m.add(g.aim(c + n * .012, (s * -.05, .06, 1), n).surface('smooth'), 'leg1' + SD[s])
-    tp(shade(oct_plate(.29, .3, .075, .025, .02, 3, 3).bend_z(.25), 'crimson', lo=.4).use('metal'))
+    tp(shade(oct_plate(.29, .3, .075, .025, .02, 3, 3).bend_z(.25), 'orange', lo=.4).use('bone'))
     tp(shade(oct_plate(.24, .25, .065, .055, .05, 3, 5).bend_z(.26), 'white', lo=.4).use('metal'))
     for x, h in ((-.06, .13), (0, .17), (.06, .13)):
-        tp(shade(oct_plate(.036, h, .014, .025, .014, 2, 2).move(x, -.082 + abs(x) * .3, 0).bend_z(.4), 'gold', lo=.45).use('metal'))
-    # knee pad: white shell, crimson cup, gold bar
+        tp(shade(oct_plate(.036, h, .014, .025, .014, 2, 2).move(x, -.082 + abs(x) * .3, 0).bend_z(.4), 'navy', lo=.45).use('metal'))
+    # knee pad: white shell, orange cup, dark bar
     c, n = drop(TRS, (s * .43, -.8, .645), (0, 1, 0))
     n = n * (1, 1, .3)
     kp = lambda g: m.add(g.aim(c + n * .02, (0, 0, 1), n).surface('smooth'), 'leg2' + SD[s])
     kp(shade(oct_plate(.29, .27, .08, .05, .03, 4, 4).bend_z(.22), 'white', lo=.35).use('metal'))
-    kp(shade(oct_plate(.2, .19, .055, .05, .055, 3, 5).move(0, -.045, 0).bend_z(.24), 'crimson', lo=.35).use('metal'))
-    kp(shade(oct_plate(.05, .13, .018, .03, .016, 3, 3).move(0, -.108, 0), 'gold', lo=.45).use('metal'))
+    kp(shade(oct_plate(.2, .19, .055, .05, .055, 3, 5).move(0, -.045, 0).bend_z(.24), 'orange', lo=.35).use('bone'))
+    kp(shade(oct_plate(.05, .13, .018, .03, .016, 3, 3).move(0, -.108, 0), 'navy', lo=.45).use('metal'))
     q, n = ring_path(TRS, (s * .435, -.02, .56), (s * .435, -.02, .52), .5, 32, .5)  # cuff under the knee
-    m.add(shade(strap(q, n, .06, .024, closed=True, prof=ROUND), 'crimson', lo=.4).surface('smooth'), 'leg2' + SD[s])
+    m.add(shade(strap(q, n, .06, .024, closed=True, prof=ROUND), 'orange', lo=.4).surface('smooth'), 'leg2' + SD[s])
 
 # belt
 a = np.linspace(0, 360, 49)[:-1]
@@ -1284,29 +1317,29 @@ def waist(t, z):
 
 P = smooth([waist(t, 1.205) for t in a], 4, True)
 N = np.stack([np.cos(np.radians(a)), np.sin(np.radians(a)), a * 0 + .08], 1)
-hp(shade(strap(P - (0, 0, .035), N, .14, .016, closed=True, prof=WIDE), 'crimson', lo=.4).surface('smooth'))
+hp(shade(strap(P - (0, 0, .035), N, .14, .016, closed=True, prof=WIDE), 'orange', lo=.4).surface('smooth'))
 hp(shade(strap(P, N, .08, .034, closed=True, prof=WIDE), 'black', lo=.45).surface('smooth'))
 for t in (-140, -40, 20, 70, 110, 160):
     i = np.argmin(np.abs((a - t + 180) % 360 - 180))
     hp(shade(strap([P[i] + (0, 0, z) + N[i] * u for z, u in ((-.085, .012), (-.05, .038), (0, .04), (.05, .038), (.07, .012))], [N[i]] * 5, .05, .014), 'white', lo=.5).surface('smooth'))
 i = np.argmin(np.abs(a - 270))
 bp = P[i] + (0, -.075, -.03)
-hp(shade(oct_plate(.3, .17, .05, .03, .02, 4, 4).move(*bp), 'gold', lo=.45, hi=1).use('metal').surface('smooth'))
+hp(shade(oct_plate(.3, .17, .05, .03, .02, 4, 4).move(*bp), 'navy', lo=.45, hi=1).use('metal').surface('smooth'))
 BVB = tree(m.parts[-1])
 bo = np.array(oct_plate(.25, .12, .035, .01, .01, 4, 1).v[1:33])[:, [0, 2]]
-hp(strap([bp + (x, -.03, z) for x, z in bo], [(0, -1, 0)] * 32, .018, .012, closed=True, prof=ROUND).paint(PAL['gold'][2]).use('metal').surface('smooth'))
-badge(lambda x, z: drop(BVB, bp + (x + .015, -.3, z), (0, 1, 0), 0), .48, hp, base=None, top='crimson', lift=.004, step=.02)
+hp(strap([bp + (x, -.03, z) for x, z in bo], [(0, -1, 0)] * 32, .018, .012, closed=True, prof=ROUND).paint(PAL['navy'][2]).use('metal').surface('smooth'))
+badge(lambda x, z: drop(BVB, bp + (x + .015, -.3, z), (0, 1, 0), 0), .48, hp, base=None, top='orange', lift=.004, step=.02)
 
 # ---------------------------------------------------------------- socks and cleats
 
 bulge = lambda z: np.sin(np.pi * np.clip((z - .2) / .34, 0, 1) ** .8)
 zs = [.17, .2, .235, .27, .305, .34, .375, .41, .445, .48, .515, .54]
-cols = [0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0]  # crimson, white, gold hoops
+cols = [0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0]  # orange, white, dark hoops
 u0 = np.linspace(0, 2 * math.pi, 33)[:-1]
 g = sheet(lambda u, w: (.45 - .014 * (w - .2) / .34 + (.138 + .05 * bulge(w)) * np.cos(u), .05 - .055 * (w - .2) / .34 + .03 * np.sin(np.pi * np.clip((w - .2) / .34, 0, 1)) + (.148 + .052 * bulge(w)) * np.sin(u), w),
           u0, zs, wrap=True, sharp=180)
 out(g, (.44, .03, .36))
-m.add(crisp(g, [PAL['crimson'][1], PAL['white'][2], PAL['gold'][1]], [cols[j] for i in range(32) for j in range(11)]).surface('weave', 1.2, .4), 'leg2.L', mirror=True)
+m.add(crisp(g, [PAL['orange'][1], PAL['white'][2], PAL['navy'][1]], [cols[j] for i in range(32) for j in range(11)]).surface('weave', 1.2, .4), 'leg2.L', mirror=True)
 
 FO = [(-.15, .2), (-.175, .06), (-.165, -.08), (-.2, -.2), (-.215, -.31), (-.17, -.39), (-.11, -.385), (-.075, -.43), (0, -.45), (.075, -.43), (.11, -.385), (.17, -.39), (.215, -.31), (.2, -.2), (.165, -.08), (.175, .06), (.15, .2), (.07, .255), (-.07, .255)]
 SOLEZ, FX = .075, .45
@@ -1321,7 +1354,7 @@ def ft(g):
 
 
 so = spline(np.vstack([FO, FO[:1]]), 3)[:-1]
-for z0, z1, gr, pal in ((SOLEZ - .012, SOLEZ + .022, 1.04, 'black'), (SOLEZ + .02, SOLEZ + .042, 1.02, 'gold'), (SOLEZ + .038, SOLEZ + .078, .99, 'white')):
+for z0, z1, gr, pal in ((SOLEZ - .012, SOLEZ + .022, 1.04, 'black'), (SOLEZ + .02, SOLEZ + .042, 1.02, 'navy'), (SOLEZ + .038, SOLEZ + .078, .99, 'white')):
     ys, K = so * gr, len(so)
     rings = [np.stack([ys[:, 0] * q + FX, ys[:, 1] * q, np.full(K, z)], 1) for q, z in ((.96, z0), (1, z0 + .006), (1, z1 - .006), (.95, z1))]
     f = [(i * K + j, i * K + (j + 1) % K, (i + 1) * K + (j + 1) % K, (i + 1) * K + j) for i in range(3) for j in range(K)]
@@ -1336,19 +1369,19 @@ shade(upg, 'white', lo=.45, hi=1)
 UP = tree(upg)
 ft(upg.use('cloth').surface('smooth'))
 q, n = ring_path(UP, (FX, .05, .27), (FX, .05, .31), .6, 26, .4)
-ft(shade(strap(q, n, .07, .036, closed=True, prof=ROUND), 'crimson', lo=.45).surface('smooth'))
+ft(shade(strap(q, n, .07, .036, closed=True, prof=ROUND), 'orange', lo=.45).surface('smooth'))
 P, N = lay(UP, [(FX + .5 * math.cos(t), .06 + .5 * math.sin(t), .165) for t in np.linspace(-.25, math.pi + .25, 25)], ('axis', (FX, .06, 0), (FX, .06, 1)), .001)
-ft(shade(strap(smooth(P, 2), smooth(N, 2), .11, .012, prof=WIDE), 'crimson', lo=.45).surface('smooth'))  # heel counter
+ft(shade(strap(smooth(P, 2), smooth(N, 2), .11, .012, prof=WIDE), 'orange', lo=.45).surface('smooth'))  # heel counter
 for sd in SIDES:
-    for y, c in ((-.05, 'gold'), (-.115, 'crimson')):
+    for y, c in ((-.05, 'navy'), (-.115, 'orange')):
         P, N = lay(UP, [(FX + sd * .5, y + .04, .25), (FX + sd * .5, y, .19), (FX + sd * .5, y - .05, .12)], (-sd, 0, 0), .001, 6)
         ft(strap(P, N, .038, .009).paint(PAL[c][1]).surface('smooth'))
 for i in range(4):  # laces
     y = -.31 + .045 * i
     P, N = lay(UP, [(FX - .085, y, .6), (FX - .045, y, .6), (FX, y, .6), (FX + .045, y, .6), (FX + .085, y, .6)], (0, .25, -1), .004, 3)
-    ft(strap(P, N, .028, .017, prof=R5).paint(PAL['gold'][1]).surface('smooth'))
+    ft(strap(P, N, .028, .017, prof=R5).paint(PAL['navy'][1]).surface('smooth'))
 P, N = lay(UP, [(FX - .5 * math.cos(t), -.275 - .015 * math.sin(t), .12 + .5 * math.sin(t)) for t in np.linspace(.1, 3.04, 23)], ('axis', (FX, -.6, .12), (FX, .2, .12)), .001)
-ft(shade(strap(smooth(P, 1), N, .06, .024, prof=ROUND), 'crimson', lo=.45).surface('smooth'))  # rolled edge the toes come out of
+ft(shade(strap(smooth(P, 1), N, .06, .024, prof=ROUND), 'orange', lo=.45).surface('smooth'))  # rolled edge the toes come out of
 for x, w, L in ((-.125, .073, .11), (0, .086, .15), (.125, .073, .11)):  # three thick toes
     t0 = A(FX + x * .9, -.27, .145)
     ft(hide(tube([t0, t0 + (x * .25, -.07, .0), t0 + (x * .4, -L - .02, -.028)], [(w * 1.0, .064), (w * 1.06, .068), (w * .92, .05)], sides=14, res=2, sharp=180), lo=.4, hi=1).surface('smooth'))
@@ -1356,7 +1389,7 @@ for x, w, L in ((-.125, .073, .11), (0, .086, .15), (.125, .073, .11)):  # three
     ft(nl.aim(t0 + (x * .46, -L - .052, -.018), (0, -.45, .9), (x * .8, -1, -.28)).grad('#fff8e8', '#c99f78', (0, .35, 1)).use('bone').surface('smooth'))
 sp = [lathe([(.042, 0), (.042, .012), (.03, .02), (.0135, .064), (.0, .07)], 10, sharp=180).rot(180, 0, 0).move(FX + x, y, SOLEZ - .006)
       for x, y in ((-.15, -.3), (.15, -.3), (0, -.36), (-.13, -.16), (.13, -.16), (-.1, .13), (.1, .13))]
-ft(cat(sp).paint(PAL['steel'][2]).tint(PAL['gold'][1], lambda v, n: smoothstep(v[:, 2], .04, .055)).use('metal').surface('smooth'))
+ft(cat(sp).paint(PAL['steel'][2]).tint(PAL['navy'][1], lambda v, n: smoothstep(v[:, 2], .04, .055)).use('metal').surface('smooth'))
 
 # ---------------------------------------------------------------- loose gear: ball, towel, bottle, whistle
 
@@ -1387,17 +1420,17 @@ tpt = lambda x, z, up_: (-.43 - .02 * (1.2 - z) + x * (1 - .25 * smoothstep(z, 1
                          -.42 + .3 * np.abs(x + .02) ** 1.3 - .06 * smoothstep(z, 1.25, 1.05) + .017 * np.sin(x * 38) * smoothstep(z, 1.22, .9) + up_, z)
 for up_, sg in ((.0, 1), (.022, -1)):
     g = out(sheet(lambda x, z: tpt(x, z, up_), np.linspace(-.125, .125, 17), zt, sharp=180), d=(0, -sg, 0))
-    g = crisp(shade(g, 'white', lo=.5, hi=1), [None, PAL['crimson'][1], PAL['gold'][1]], [[0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 1][j] for i in range(16) for j in range(14)])
+    g = crisp(shade(g, 'white', lo=.5, hi=1), [None, PAL['orange'][1], PAL['navy'][1]], [[0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 1][j] for i in range(16) for j in range(14)])
     m.add(g.surface('smooth'), bones=TW, power=5)
 edge = [A(*[float(k) for k in tpt(x, z, .011)]) for x, z in [(-.125, z) for z in zt] + [(x, zt[-1]) for x in np.linspace(-.125, .125, 21)[1:]] + [(.125, z) for z in zt[-2::-1]]]
 m.add(tube(edge, .0135, sides=8, res=1).paint(PAL['white'][1]).use('cloth').surface('smooth'), bones=TW, power=5)
 
 # water bottle in a holster on his left hip
 bt = lathe([(.0, 0), (.066, .0), (.074, .012), (.076, .06), (.076, .125), (.076, .126), (.076, .185), (.076, .186), (.074, .2), (.058, .235), (.042, .248)], 20, sharp=180)
-bt = crisp(shade(bt, 'gold', lo=.5, hi=1), [None, PAL['white'][2]], lambda c: ((c[:, 2] > .126) & (c[:, 2] < .185)).astype(int))
+bt = crisp(shade(bt, 'navy', lo=.5, hi=1), [None, PAL['white'][2]], lambda c: ((c[:, 2] > .126) & (c[:, 2] < .185)).astype(int))
 cap = lathe([(.05, .235), (.055, .245), (.055, .275), (.045, .287), (.026, .292), (.024, .315), (.031, .322), (.029, .345), (.018, .355), (.0, .357)], 16, sharp=180)
 hol = lathe([(.0, -.014), (.08, -.012), (.09, .0), (.088, .09), (.096, .096), (.096, .112), (.086, .116), (.08, .11)], 20, sharp=180)
-for g in (bt.use('metal'), cap.paint(PAL['crimson'][1]).use('metal'), shade(hol, 'black', lo=.45).use('cloth')):
+for g in (bt.use('bone'), cap.paint(PAL['orange'][1]).use('bone'), shade(hol, 'black', lo=.45).use('cloth')):
     hp(g.surface('smooth').rot(-6, 9, 20).move(.63, .13, 1.06))
 
 # whistle on a cord
@@ -1407,7 +1440,7 @@ for s in SIDES:
 m.add(tube([(0, -.58, 2.02), (0, -.595, 1.96), (0, -.6, 1.88)], .0115, sides=10).paint(PAL['white'][2]).use('cloth').surface('smooth'), 'whistle1')
 wb = [lathe([(0, -.032), (.042, -.032), (.05, -.022), (.05, .022), (.042, .032), (0, .032)], 28, sharp=60).rot(0, 90, 0).move(0, -.6, 1.835),
       block((.06, .1, .036), (1, .85), .008, 2).move(0, -.675, 1.866), ring(.02, .007, 18, 8).rot(0, 90, 0).move(0, -.6, 1.89)]
-m.add(shade(cat(wb), 'gold', lo=.5).use('metal').surface('smooth'), 'whistle2')
+m.add(shade(cat(wb), 'navy', lo=.5).use('metal').surface('smooth'), 'whistle2')
 m.add(block((.04, .026, .02), 1, .004, 1).move(0, -.65, 1.879).paint('#1c1428').use('metal').surface('smooth'), 'whistle2')
 # ---------------------------------------------------------------- leave out what can never be seen
 
@@ -1451,7 +1484,7 @@ def declutter(rays=26):
 # ---------------------------------------------------------------- effects
 
 DEF, JOLT, WY = 65, 27, -1.95  # length of the defend clip, the blow in it, and where the wall stands
-GOLD, AMBER, RED, CREAM, WHITE = '#ffd23d', '#ff9a1f', '#e8243f', '#fff3c0', '#ffffff'
+GOLD, AMBER, RED, CREAM, WHITE = '#ffd23d', '#ff9a1f', '#1d2850', '#fff3c0', '#ffffff'
 
 
 def flat(v, f, col, al):
@@ -1586,8 +1619,8 @@ def lump(name, g):
 
 CL = [lump(f'clod{i}', clod(i)) for i in range(12)]
 ring_pts = lambda n, R, r, k=0: [(R * math.cos(2 * math.pi * i / n + k), R * math.sin(2 * math.pi * i / n + k), r * .7, r * (1 + .22 * math.sin(i * 2.6 + k))) for i in range(n)]
-lump('dust', cloud(ring_pts(11, .62, .2), 1400))
-lump('dust2', cloud(ring_pts(9, .5, .2, 1.3), 900, '#d8b68c', '#ffffff'))
+lump('dust', cloud(ring_pts(11, .62, .2), 1000))
+lump('dust2', cloud(ring_pts(9, .5, .2, 1.3), 700, '#d8b68c', '#ffffff'))
 heap = [(0, 0, .14, .19), (.2, .1, .1, .14), (-.18, .13, .11, .15), (.03, .29, .09, .13), (-.1, -.12, .08, .1)]
 lump('puffL', cloud(heap, 420))
 lump('puffR', cloud([(-x, *r) for x, *r in heap], 420))
@@ -1609,7 +1642,7 @@ for i in (1, 2):
     fx(f'roar{i}', (0, -1.15, 2.42), halo((.84, .88, .97, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .9, 1, 0), 40).aim((0, -1.15, 2.42), (0, -1, .35), (0, 0, 1)), (0, -1, .35))
 for q in SIDES:  # snort
     d = A(q * .35, -1, -.42)
-    c = cloud([(*(A(q * .13, -1.2, 2.33) + d * k + (0, 0, z)), r) for k, z, r in ((.06, 0, .04), (.14, .01, .06), (.25, .02, .085), (.34, -.02, .1), (.36, .09, .08), (.46, .04, .07))], 420, '#b9c6ea', '#ffffff')
+    c = cloud([(*(A(q * .13, -1.2, 2.33) + d * k + (0, 0, z)), r) for k, z, r in ((.06, 0, .04), (.14, .01, .06), (.25, .02, .085), (.34, -.02, .1), (.36, .09, .08), (.46, .04, .07))], 600, '#b9c6ea', '#ffffff')
     fx('steam' + SD[q], (q * .13, -1.2, 2.33), flat(c.v, c.f, WHITE, .95).paint(WHITE), d, 'head')
     m.parts[-1].col[:, :3] = c.col[:, :3]
 
