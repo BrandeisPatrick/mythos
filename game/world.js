@@ -451,7 +451,8 @@ export function createWorld(canvas) {
   function loop(t) {
     if (!on) return;
     requestAnimationFrame(loop);
-    const real = (t - last) / 1000; last = t; step(Math.min(real, 0.05));
+    const real = (t - last) / 1000; last = t;
+    for (let r = Math.min(real, 0.25); r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
     // Slow devices draw fewer pixels, then lose the bloom.
     if (document.visibilityState === 'visible' && real < 0.5) { late += real; if (++seen === 45) { if (late / seen > 0.027) { if (sharp > 0.6) { sharp *= 0.82; resize(); } else bloom.enabled = false; } seen = late = 0; } }
     composer.render(); tick?.();
