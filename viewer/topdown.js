@@ -13,7 +13,7 @@ const picture = async (src) => { const i = new Image(); i.src = src; await i.dec
 export function createStage(canvas) {
   const g = canvas.getContext('2d'), cache = new Map(), side = { you: null, foe: null }, bits = [], queue = [];
   const cam = { x: 0, y: 0.6, zoom: 1, tx: 0, ty: 0.6, tzoom: 1, shake: 0 };
-  let W = 0, H = 0, unit = 100, gap = REACH, near = 1, broad = 8, tall = 7, clock = 0, busy = false, running = false, last = 0, plate = null;
+  let W = 0, H = 0, unit = 100, gap = REACH, near = 1, broad = 8, lean = 0, tall = 7, clock = 0, busy = false, running = false, last = 0, plate = null;
 
   // One side of one monster: its three strips.
   const load = (c, who = 'you') => {
@@ -24,7 +24,11 @@ export function createStage(canvas) {
         const [book] = await Promise.all([fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }), arena()]);
         const clips = {};
         await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ppm: book.ppm, ...s, img: await picture(dir + s.file) }; }));
-        return { info: c, clips, k: Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), c.range === 'ranged' ? 1 : 1.25) };
+        // How far it reaches behind itself: books, tails and wings count, great waves only in part. Always from your side's
+        // pictures, where the shadow falls the other way; the rival's are the same thing turned round.
+        const k = Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), c.range === 'ranged' ? 1 : 1.25);
+        const back = ['idle', 'attack'].map((n) => { const s = book.clips[`you_${n}`], e = s.frames.map((f) => -f[4]).sort((x, y) => x - y); return e[Math.floor(e.length * 0.7)] / (s.ppm ?? book.ppm) * k; });
+        return { info: c, clips, k, back: Math.min(Math.max(...back), Math.max(...c.size) * k * 0.5 + 1) };
       })();
       cache.set(key, p); p.catch(() => cache.delete(key));
     }
@@ -39,11 +43,12 @@ export function createStage(canvas) {
     const wide = [side.you, side.foe].map((m) => (m ? Math.max(...m.info.size) * m.k : 3.6)), t = smooth((wide[0] + wide[1]) / 2, 2.4, 5);
     gap = 5.2 + (REACH - 5.2) * t; near = 1.32 - 0.32 * t;
     if (side[who]?.info.range === 'ranged') gap = REACH * side[who].k;
-    broad = gap / Math.SQRT2 + (wide[0] + wide[1]) * 0.5; tall = gap / Math.SQRT2 * LEAN + (wide[0] + wide[1]) * 0.45 + 0.6;
+    const [l, r] = [side.you, side.foe].map((m) => m?.back ?? 1.8);
+    broad = gap / Math.SQRT2 + l + r + 0.25; lean = (r - l) / 2; tall = gap / Math.SQRT2 * LEAN + (wide[0] + wide[1]) * 0.45 + 0.6;
     for (const m of [side.you, side.foe]) if (m) Object.assign(m, { d: gap / 2 / Math.SQRT2, push: 0, pushV: 0, dash: 0, gone: 0, flash: 0, clip: 'idle', from: clock - Math.random() * 2 });
     queue.length = bits.length = 0; busy = false; size(); look(0, 0.6, whole(1)); Object.assign(cam, { x: 0, y: 0.6, zoom: cam.tzoom * 1.05, shake: 0 });
   }
-  const look = (x, y, zoom) => { cam.tx = x; cam.ty = y; cam.tzoom = zoom * near; };
+  const look = (x, y, zoom) => { cam.tx = x + lean * smooth(broad * unit * zoom * near / W, 0.8, 1); cam.ty = y; cam.tzoom = zoom * near; }; // on a narrow screen, centre on what is really there
   const whole = (z) => Math.min(z * near, W / unit / broad, H / unit / tall) / near; // no closer than what keeps both in the picture
   const spot = (m) => { const d = m.s * (m.d - m.dash) + m.s * m.push; return [d, d * LEAN]; }; // across, up the screen
   const play = (m, clip) => { m.clip = clip; m.from = clock; };
@@ -129,8 +134,10 @@ export function createStage(canvas) {
     if (D) at(d0, () => play(T, 'defend'));
     if (!calm) {
       const [ax, ay] = middle(A), [tx, ty] = T ? middle(T) : [-ax, -ay + 1.2];
-      at(0, () => (melee ? look(ax * 0.55, 0.6 + (ay - 0.6) * 0.55, 1.22) : look(ax * 0.3, 0.6 + (ay - 0.6) * 0.3, whole(1.15))));
-      at(hit - 0.2, () => (melee ? look(tx * 0.6, 0.6 + (ty - 0.6) * 0.6, 1.3) : look(0, 0.6, whole(1.1))));
+      // Fists and blades: on a narrow screen come only as close as both still fit, and look between them.
+      const fit = W / unit / (broad - (A.lunge?.far ?? 0)) / near, tight = 1 - smooth(fit, 1, 1.3), mid = -A.s * (A.lunge?.far ?? 0) / 2, blow = Math.min(1.3, Math.max(fit, whole(1)));
+      at(0, () => (melee ? look(ax * 0.55 * (1 - tight), 0.6 + (ay - 0.6) * 0.55, Math.min(1.22, blow)) : look(ax * 0.3, 0.6 + (ay - 0.6) * 0.3, whole(1.15))));
+      at(hit - 0.2, () => (melee ? look(tx * 0.6 + (mid - tx * 0.6) * tight, 0.6 + (ty - 0.6) * 0.6, blow) : look(0, 0.6, whole(1.1))));
       at(hit + (fall.length ? 1.05 : 0.7), () => look(0, 0.6, whole(1)));
     }
     at(hit, () => {
