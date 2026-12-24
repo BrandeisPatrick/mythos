@@ -69,6 +69,11 @@ test('defenders cannot attack, new arrivals cannot switch', () => {
 test('no summoning once the battle has begun', () => {
   const d = duel(), a = inHand('small'); d.me.hand = [a]; d.me.field[0] = mon('small'); d.attack(0); assert.equal(d.canSummon(a), false);
 });
+test('every opening hand holds the own rule and a monster that can be summoned; a saved duel starts from empty decks', () => {
+  assert.doesNotThrow(() => new Duel(cards, [], [], 1, ['Dragon', 'Fish']));
+  for (const n of Object.keys(STYLES)) { const own = cards.slice(0, 3);
+    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.equal(s.hand.length, 5); assert.ok(s.hand.some((c) => c.kind === 'way'), n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
+});
 test('spells', () => {
   const d = duel(); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('small');
   const hand = ['field', 'equip', 'smite', 'mend', 'burn'].map(spell); d.me.hand = [...hand];

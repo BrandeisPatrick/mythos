@@ -162,7 +162,7 @@ export class Duel {
     for (const p of this.side) { // the opening hand always holds the deck's own spell
       const i = p.deck.findIndex((c) => c.kind === 'way'); if (i >= RULES.hand) [p.deck[i], p.deck[RULES.hand - 1]] = [p.deck[RULES.hand - 1], p.deck[i]];
       const low = (c) => c.type === 'monster' && !this.tier(c), j = p.deck.findIndex(low); // and, for both players alike, a monster that can be summoned at once
-      const k = p.deck[0].kind === 'way' ? 1 : 0; if (j >= RULES.hand) [p.deck[j], p.deck[k]] = [p.deck[k], p.deck[j]];
+      if (j >= RULES.hand) { const k = p.deck[0].kind === 'way' ? 1 : 0; [p.deck[j], p.deck[k]] = [p.deck[k], p.deck[j]]; }
       p.hand = p.deck.splice(0, RULES.hand);
     }
   }
