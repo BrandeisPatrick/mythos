@@ -6,6 +6,7 @@ bat's wing; at the same scale the two halves close into a perfect round window, 
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import forge
 from forge import *
 
 m = Monster('gargolet', 'Gargolet, Cathedral Imp', deck='Myth', attribute='EARTH', type='Rock', level=4,
@@ -19,7 +20,7 @@ unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 LIME, LIME2, DUSK = '#ecdfc2', '#c9b792', '#7f7cae'
 LEAD, LEAD2 = '#262c4c', '#4a5484'
 GOLD, GOLD2 = '#f2b63c', '#b06a22'
-GLASS = dict(ruby=('#8c0016', '#de1226'), cobalt=('#06208c', '#1258e0'), amber=('#b85000', '#f0a010'))   # deep: the light behind it is strong
+GLASS = dict(ruby=('#780012', '#c20c1f'), cobalt=('#051a78', '#0c46cc'), amber=('#a84400', '#e88e08'))   # deep: the light behind it is strong
 
 
 # ================================================================ kit: smooth skins and what is laid on them
@@ -352,7 +353,7 @@ def eye():
     rr = [.012, .04, .04, .010, .04, .04, .03]
     ir = shell(S, o, .014, rr, crown=.022, inner=6, edge=.006, step=.012)
     top = On(ir, (.138, -.45, 1.062), (.42, -1, .10))
-    ir.use('glow:#ffc93a').paint('#ff8a0a').tint('#fff2a8', lambda v, n: smoothstep(-np.linalg.norm(v - v[-1], axis=1), -.066, -.008))
+    ir.use('glow:#ffc93a').paint('#d85e00').tint('#ffc83c', lambda v, n: smoothstep(-np.linalg.norm(v - v[-1], axis=1), -.066, -.008))
     pup = shell(top, [(.1, -4.0), (1.5, .1), (.5, 4.2), (-1.1, .1)], .004, [.003, .03, .003, .03], base=-.004, inner=3, edge=.002, step=.006)
     shine = shell(top, circ(-2.4, 2.0, .95, 14), .006, .001, base=-.004, inner=2, edge=.002)
     lid = strip(S, [(-9.6, -3.6), (-6.6, 2.2), (.0, 6.8), (8.0, 7.2)], .030, .036, step=.012, taper=(.4, .3))
@@ -402,7 +403,7 @@ def horn():
 
 
 hg, hp, hr = horn()
-hg.surface('growth', .55, .5)
+hg.surface('smooth', 1, .1)
 pair('head', hg)
 for i in (2, 4, 6):
     d = unit(hp[i + 1] - hp[i - 1])
@@ -411,7 +412,7 @@ for i in (2, 4, 6):
 # ================================================================ carving on the body
 # a mantle of smooth stone with a gold hem and one row of lancet lights
 MT = Skin([0, .5, 1, 1.12], [(0, -.262, .935), (0, -.190, .835), (0, -.120, .755), (0, -.112, .742)],
-          [(.128, .118, .118), (.200, .170, .175), (.284, .222, .226), (.288, .226, .230)], up=(0, .6, .8))
+          [(.128, .118, .118), (.200, .170, .175), (.300, .230, .236), (.304, .234, .240)], up=(0, .6, .8))
 one('chest', lime(MT.frame(48, 10, 0, 1.0), lo=LIME))
 one('chest', gold(strip(MT, [(a, .97) for a in np.linspace(0, 360, 61)], .030, .012, step=.02)))
 one('chest', gold(strip(MT, [(a, .10) for a in np.linspace(0, 360, 49)], .028, .012, step=.02)))
@@ -638,8 +639,8 @@ OPEN = {f'petal{i}.{q}': dict(rot=(0, 0, 0), loc=(0, 0, 0), scale=SIZE[i]) for i
 
 # ================================================================ effects
 PALE = '#fff6d8'
-TINT = dict(ruby='#ff1c30', cobalt='#1a62ff', amber='#ffb01a')
-LIT = {TINT['ruby']: '#ff8a70', TINT['cobalt']: '#86c8ff', TINT['amber']: '#fff0b0'}
+TINT = dict(ruby='#e40a20', cobalt='#0c46ee', amber='#fba008')
+LIT = {TINT['ruby']: '#ff5c4c', TINT['cobalt']: '#4aa2ff', TINT['amber']: '#ffdc78'}
 
 
 def fxgeo(v, f, col, al):
@@ -899,5 +900,45 @@ fx = [dict(bone='fx_rose', start=9, peak=15, hold=48, end=55), dict(bone='fx_hal
       dict(bone='fx_glow', start=11, peak=17, hold=47, end=54), dict(bone='fx_flash', start=25, peak=29, hold=30, end=35, scale=1.15)]
 clip('defend', 66, keys, lambda f: (0, .1, .6), fx=fx, guard=(11, 48), wave=[dict(bones=tail[1:], axis='z', amp=6, cycles=1, lag=.13)])
 
+# ================================================================ a clean unwrap
+class _Via:
+    """Stands in for a module and replaces a few of its names."""
+
+    def __init__(s, real, **own):
+        s.__dict__.update(own, _real=real)
+
+    def __getattr__(s, n):
+        return getattr(s._real, n)
+
+
+def unwrap(**kw):
+    """The kit projects the fused body in one go, and an arm in front of the belly lands on the belly's own texture.
+    Here every limb is projected by itself, then all the pieces are packed together."""
+    import bmesh
+    bm = bmesh.from_edit_mesh(bpy.context.edit_object.data)
+    c = np.array([f.calc_center_median() for f in bm.faces])
+    side = np.where(c[:, 0] > 0, 1, -1)
+    q = np.abs(c * V(1, 0, 0)) + c * V(0, 1, 1)
+
+    def near(a, b):
+        t = np.clip((q - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        return np.linalg.norm(q - a - t[:, None] * (b - a), axis=1)
+    d = np.stack([near(V(*a), V(*b)) for a, b in ((SH, EL), (EL, WR), (V(.25, .16, .43), KN), (KN, AN))], 1)
+    region = np.where(d.min(1) < .125, (d.argmin(1) + 1) * side, 0)
+    for r in np.unique(region):
+        for f, k in zip(bm.faces, region == r):
+            f.select_set(bool(k))
+        bmesh.update_edit_mesh(bpy.context.edit_object.data)
+        bpy.ops.uv.smart_project(**kw)
+        bm = bmesh.from_edit_mesh(bpy.context.edit_object.data)
+        bm.faces.ensure_lookup_table()
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=1 / 2048)
+
+
+forge.bpy = _Via(bpy, ops=_Via(bpy.ops, uv=_Via(bpy.ops.uv, smart_project=unwrap)))
+
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=38, yaw=30, pitch=14))
+    m.finish(card=dict(clip='attack', frame=41, yaw=30, pitch=14, zoom=1.12, shift=(0, -.03)))
