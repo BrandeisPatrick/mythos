@@ -6,9 +6,9 @@ import forge
 from forge import *
 
 # ---------------------------------------------------------------- palette
-OBS, OBS_HI, OBS_DK = '#2c1826', '#74384a', '#170c14'       # polished obsidian
-HIDE, HIDE_HI, HIDE_DK = '#c62a20', '#f4643a', '#74161f'     # crimson hide
-TRIM = '#c8683a'                                             # copper edges
+OBS, OBS_HI, OBS_DK = '#650e1c', '#b8222c', '#2a0810'       # plates: deep crimson lacquer
+HIDE, HIDE_HI, HIDE_DK = '#c8302c', '#e04a3a', '#86161f'     # crimson hide
+TRIM = '#e08a48'                                             # copper edges
 BELLY, BELLY_DK = '#ffb060', '#d2582c'
 HOT, EMBER, LAVA, FLAME = '#ffe27a', '#ff7a1f', '#e8330c', '#ff8a3a'
 IVORY, ROOT = '#fbe2b4', '#3c1a1c'                         # horn: tip, root
@@ -232,7 +232,7 @@ for q in (1, -1):
         k1, k2 = BALL * .55 + t * .45 + (0, 0, .055), BALL * .2 + t * .8 + (0, 0, .025)
         limbs.append(T([X * (BALL + (0, .04, .0)), X * (BALL * .8 + t * .2 + (0, 0, .04)), X * k1, X * (k1 * .5 + k2 * .5), X * k2, X * t],
                        [.09, .080, .084, .072, .074, .062], sides=12, res=3))
-body = fuse(torso + limbs, voxel=.022, smooth=12, tris=16000, sharp=180)
+body = fuse(torso + limbs, voxel=.022, smooth=12, tris=14400, sharp=180)
 body.v[:, 2] = np.maximum(body.v[:, 2], 0.0)
 tree = lambda g: BVHTree.FromPolygons([tuple(p) for p in g.v], g.f)
 bvh = tree(body)
@@ -244,7 +244,7 @@ body.tint(HIDE_HI, smoothstep(-nrm[:, 1] - .1 * nrm[:, 2], .1, 1.0) * .55)
 body.tint(HIDE_DK, smoothstep(nrm[:, 1] + .35 * nrm[:, 2], .1, 1.1) * .75)
 body.tint(OBS, (1 - smoothstep(bv[:, 2], .10, .72)) * (bv[:, 1] < .62) * 1.0)
 body.tint(OBS, smoothstep(abs(bv[:, 0]), .82, 1.02) * (bv[:, 1] < .22) * (bv[:, 2] < 1.8) * 1.0)
-body.tint(OBS, smoothstep(bv[:, 1], 1.1, 2.6) * .9)
+body.tint(OBS, smoothstep(bv[:, 1], 1.7, 3.0) * .8)
 m.add(flesh(body.surface('hide', 1.4, .5)))
 
 
@@ -296,8 +296,8 @@ def even(ctl, n, res=10):
 
 
 def shield(w, h, n=14):
-    """Outline of a plate: broad round shoulders that run down to one point."""
-    r = [(0, -.56), (.24, -.38), (.44, -.08), (.48, .20), (.32, .42), (0, .48)]
+    """Outline of a plate: an egg with a soft point at its lower end."""
+    r = [(0, -.53), (.23, -.44), (.42, -.18), (.48, .14), (.35, .41), (0, .50)]
     return even([(x * w, z * h) for x, z in r + [(-x, z) for x, z in r[-2::-1]]], n)
 
 
@@ -334,7 +334,7 @@ PLATES, RIMS = Batch('stone', 46, SLEEK), Batch(GLOW, 180)
 PLATES_C, RIMS_C = Batch('stone', 46, SLEEK), Batch(GLOW, 180)     # on the midline: not mirrored
 
 
-def armour(c, d, up, w, h, thick=.03, bulge=.035, lift=.004, tilt=.03, rim=0, n=14, prof=None, base=OBS, hi=OBS_HI, trim=TRIM,
+def armour(c, d, up, w, h, thick=.03, bulge=.035, lift=.004, tilt=.03, rim=0, n=24, prof=None, base=OBS, hi=OBS_HI, trim=TRIM,
            mirror=False, on=None, at=None, to=None, outline=None):
     """One polished plate on the hide; rim > 0 shows a clean line of fire round its edge."""
     p, nn = out_from(c, d, on)
@@ -417,21 +417,17 @@ def along(s, curve=BACK, dist=bl):
 
 
 LEN, NL, BL = bl[-1], 1.45, 2.35           # whole curve, end of the neck, end of the back
-size = lambda s: np.interp(s, [0, NL, 1.9, BL, LEN], [.20, .27, .33, .30, .085])       # one even swell from head to tail
+size = lambda s: np.interp(s, [0, NL, 1.9, BL, LEN], [.25, .34, .42, .38, .13])       # one even swell from head to tail
 s = .10
 while s < LEN - .12:
     p, t, up = along(s)
     h = size(s)
     r = np.linalg.norm(out_from(p, up)[0] - p)
-    armour(p, up, -t, min(h * .98, r * 1.7), h * 1.12, thick=.030, bulge=.10 * h, tilt=.13 * h)
-    if s < NL - .1 or s > 1.98:                                                  # one flanking row; the wing roots fill the gap
-        p2 = along(min(s + h * .32, LEN - .04))[0]
-        a = math.radians(58)
-        armour(p2, up * math.cos(a) + A([1, 0, 0]) * math.sin(a), -t, h * .78, h * .96, thick=.024, bulge=.09 * h, tilt=.11 * h, n=12, mirror=True, prof=SMALL)
+    armour(p, up, -t, min(h * 1.10, r * 1.9), h * 1.10, thick=.034, bulge=.10 * h, tilt=.11 * h, n=22)      # calm hide on both sides
     q, _ = out_from(p, up)
-    ln = np.interp(s, [0, NL, 1.9, BL, LEN], [.17, .30, .34, .27, .07])
-    spike(q + up * .03 + t * h * .12, unit(up + t * .35), ln, .26 * ln, .016 + .035 * ln, t, side=(1, 0, 0), c0=OBS, c1=FLAME, at=p, sides=6, res=3)
-    s += h * .60
+    ln = np.interp(s, [0, NL, 1.9, BL, LEN], [.20, .32, .36, .30, .09])
+    spike(q + up * .03 + t * h * .12, unit(up + t * .35), ln, .28 * ln, .020 + .045 * ln, t, side=(1, 0, 0), c0=OBS, c1=FLAME, at=p, sides=12, res=4)
+    s += h * (.72 + .30 * math.exp(-((s - 1.62) / .30) ** 2))                        # the back is hollow there: more room
 flank = lambda s, a: (along(s)[0], along(s)[2] * math.cos(math.radians(a)) + A([1, 0, 0]) * math.sin(math.radians(a)))
 seam([flank(s, a) for s, a in ((.20, 96), (.5, 94), (.85, 92), (1.2, 88), (1.42, 80))], .014)
 seam([flank(s, a) for s, a in ((2.15, 84), (2.5, 92), (2.9, 92), (3.3, 92), (3.7, 92), (4.05, 90))], .014, res=6)
@@ -453,23 +449,23 @@ def scute(c, d, up, w, h, dip=.0):
     """Wide belly band with a softly curved lower edge."""
     r = [(0, -.50 - dip), (.24, -.47 - dip * .6), (.45, -.32), (.50, .05), (.42, .42), (0, .46)]
     armour(c, d, up, w, h, thick=.022, bulge=.020, tilt=.020, base=BELLY_DK, hi=BELLY, trim=None, to=(BELT, RIMS_C), prof=[(1, .5, 0), (.95, -.5, .06), (.6, -.5, .6), (0, -.5, 1)],
-           outline=even([(x * w, z * h) for x, z in r + [(-x, z) for x, z in r[-2::-1]]], 16))
+           outline=even([(x * w, z * h) for x, z in r + [(-x, z) for x, z in r[-2::-1]]], 18))
 
 
-NS = 11
+NS = 8
 for k in range(NS):
     s = .12 + k * (fl[-1] - .10) / NS
     p, t, d = front(s)
-    scute(p, d, -t, .26 + .17 * k / NS, .150)
+    scute(p, d, -t, .27 + .17 * k / NS, .205)
 cy = lambda z: float(np.interp(z, [.96, 1.18, 1.40, 1.66, 1.9], [.30, .22, .12, .0, -.03]))
-for z, w in ((1.56, .40), (1.45, .41), (1.34, .41), (1.23, .39), (1.12, .34)):
-    scute((0, cy(z), z), (0, -1, -.05 if z > 1.15 else -.35), (0, 0, 1), w, .165, .06)
+for z, w in ((1.54, .41), (1.38, .42), (1.22, .39), (1.08, .33)):
+    scute((0, cy(z), z), (0, -1, -.05 if z > 1.15 else -.35), (0, 0, 1), w, .225, .06)
 s = BL + .12
 while s < LEN - .3:                                                              # under the tail
     p, t, up = along(s)
     r = np.linalg.norm(out_from(p, -up)[0] - p)
-    scute(p, -up, -t, r * 1.5, .09 + r * .62)
-    s += .065 + r * .45
+    scute(p, -up, -t, r * 1.5, .12 + r * .80)
+    s += .085 + r * .60
 
 # ---------------------------------------------------------------- breast: three broad pairs of plates that sweep back from the furnace heart
 CORE = 1.80
@@ -498,24 +494,20 @@ seam([((0, .02, 1.60), (.80, -.62, 0)), ((0, .06, 1.48), (.90, -.44, 0)), ((0, .
 
 # ---------------------------------------------------------------- shoulders, arms, legs: a few large plates in graded rows
 arm_up = unit(SH - EL)
-for k, (c, d, w, h) in enumerate([((.78, .08, 1.68), (.9, -.2, .2), .25, .27), ((.68, .03, 1.79), (.9, -.25, .25), .33, .33), ((.555, .0, 1.92), (.68, -.28, .8), .41, .36)]):
-    p, n = armour(c, d, arm_up, w, h, thick=.045, bulge=.050, tilt=.055, rim=.013 if k == 2 else 0, mirror=True, n=18)
+for k, (c, d, w, h) in enumerate([((.755, .06, 1.71), (.9, -.2, .2), .33, .36), ((.57, .0, 1.91), (.70, -.28, .8), .46, .42)]):
+    p, n = armour(c, d, arm_up, w, h, thick=.045, bulge=.060, tilt=.055, rim=.013 * k, mirror=True, n=24)
     if k:
-        spike(p + n * .06, unit(n + A([.2, .1, .3])), .20 + .10 * k, .042 + .010 * k, .036 + .009 * k, (.2, .35, 1), mirror=True, at=p, collar=True)
-for k, tt in enumerate((.62, .26)):
-    c = EL * (1 - tt) + WR * tt
-    armour(c, (.85, .0, .55), unit(EL - WR), .175 + .025 * k, .26 + .02 * k, thick=.030, bulge=.030, tilt=.036, mirror=True, n=18)
+        spike(p + n * .06, unit(n + A([.2, .1, .3])), .32, .064, .056, (.2, .35, 1), mirror=True, at=p, collar=True, sides=14)
+armour(EL * .52 + WR * .48, (.85, .0, .55), unit(EL - WR), .235, .44, thick=.034, bulge=.034, tilt=.030, mirror=True, n=24)        # one long bracer
 spike(EL + (0, .04, 0), unit(EL - WR + A([.1, 0, .1])), .30, .052, .046, (.1, .2, 1), mirror=True, sink=0, collar=True)
 thigh_up = unit(HIP - KNEE + A([0, 0, .3]))
-for k, (c, w, h) in enumerate([((.51, -.17, .95), .27, .28), ((.43, -.04, 1.07), .35, .34), ((.34, .08, 1.20), .41, .37)]):
-    armour(c, (.9, -.45, .15), thigh_up, w, h, thick=.045, bulge=.050, tilt=.055, rim=.013 if k == 2 else 0, mirror=True, n=18)
+for k, (c, w, h) in enumerate([((.485, -.13, .99), .34, .36), ((.36, .05, 1.17), .46, .44)]):
+    armour(c, (.9, -.45, .15), thigh_up, w, h, thick=.045, bulge=.060, tilt=.055, rim=.013 * k, mirror=True, n=24)
 seam([(HIP * .85 + KNEE * .15 + (0, .02, .02), (.78, .62, .15)), (HIP * .65 + KNEE * .35, (.80, .60, .1)), (HIP * .35 + KNEE * .65 + (0, .06, 0), (.86, .50, 0)), (HIP * .15 + KNEE * .85 + (0, .07, 0), (.92, .40, 0))], .014)
-armour(KNEE, (.25, -1, .25), (0, -.2, 1), .25, .28, thick=.045, bulge=.060, tilt=.03, mirror=True, n=18)
+armour(KNEE, (.25, -1, .25), (0, -.2, 1), .27, .30, thick=.045, bulge=.060, tilt=.03, mirror=True, n=24)
 spike(out_from(KNEE, (.2, -1, .35))[0] + (0, -.05, 0), (.15, -1, .4), .20, .046, .042, (0, .1, 1), mirror=True, at=KNEE, collar=True)
-for tt, w in ((.74, .15), (.50, .18), (.26, .21)):
-    armour(KNEE * (1 - tt) + HOCK * tt, (.45, -.8, -.3), unit(KNEE - HOCK), w, .22, thick=.030, bulge=.030, tilt=.034, mirror=True, n=14)
-for tt, w in ((.78, .185), (.42, .165)):
-    armour(HOCK * (1 - tt) + BALL * tt, (.1, -.75, .6), unit(HOCK - BALL), w, .21, thick=.028, bulge=.028, tilt=.028, mirror=True, n=14)
+armour(KNEE * .5 + HOCK * .5, (.45, -.8, -.3), unit(KNEE - HOCK), .235, .42, thick=.034, bulge=.034, tilt=.030, mirror=True, n=24)      # one long greave
+armour(HOCK * .60 + BALL * .40, (.1, -.75, .6), unit(HOCK - BALL), .215, .36, thick=.030, bulge=.030, tilt=.026, mirror=True, n=24)
 spike(HOCK + (0, .06, 0), (0, .9, .25), .27, .050, .044, (0, .1, 1), mirror=True, at=HOCK + A([0, .02, -.03]), sink=.02, collar=True)
 
 
@@ -524,42 +516,36 @@ def claw(root, d, down, ln, r, bone, collar=True):
     """Smooth hooked claw that grows out of a neat ring."""
     root, d, down = A(root, float), unit(d), unit(down)
     pts = [root - d * ln * .12, root + d * ln * .38 - down * ln * .04, root + d * ln * .72 + down * ln * .16, root + d * ln * .92 + down * ln * .52]
-    g = tube(pts, [(r * .95, r * 1.05), (r * .84, r), (r * .50, r * .62), 0], sides=8, res=3, up=-down, sharp=180, cap='none')
+    g = tube(pts, [(r * .95, r * 1.05), (r * .84, r), (r * .50, r * .62), 0], sides=12, res=3, up=-down, sharp=180, cap='none')
     g.grad(ROOT, IVORY, unit(d + down * .4)).use('bone').surface(*SLEEK)
     m.add(g, bone, mirror=True)
     if collar:
-        m.add(ring(r * 1.02, r * .24, 14, 5).aim(root - d * ln * .02, d, -down).paint(TRIM).use('bone').surface(*SLEEK), bone, mirror=True)
+        m.add(ring(r * 1.02, r * .26, 20, 8).aim(root - d * ln * .02, d, -down).paint(TRIM).use('bone').surface(*SLEEK), bone, mirror=True)
 
 
 tb = Batch('stone', 46, SLEEK)
 for k, t in enumerate(TOES):
     d = unit((t - BALL) * (1, 1, 0))
     claw(t + d * .035 + (0, 0, .012), d + (0, 0, .25), (0, 0, -1), .25, .058, f'toe{k + 1}.L')
-    for u, w in ((.80, .115), (.48, .130), (.14, .142)):
-        armour(BALL * (1 - u) + t * u, (0, 0, 1), -d, w, .17, thick=.022, bulge=.022, tilt=.020, mirror=True, to=(tb, RIMS), n=12, prof=SMALL)
+    armour(BALL * .42 + t * .58, (0, 0, 1), -d, .135, .27, thick=.024, bulge=.028, tilt=.016, mirror=True, to=(tb, RIMS), n=22)
 tb.done(mirror=True)
 palm = fuse([ball((.082, .062, .088)).aim(WR + HANDV * .09, HANDV, -HN), T([WR - HANDV * .03, WR + HANDV * .12], [.07, .075], sides=12),
-             *[T([WR + HANDV * .05 + (f[0] - WR - HANDV * .15) * .6, f[0]], [.034, .044], sides=10) for f in FINGERS]], voxel=.012, smooth=8, tris=750).surface('hide', 1, .4)
+             *[T([WR + HANDV * .05 + (f[0] - WR - HANDV * .15) * .6, f[0]], [.034, .044], sides=10) for f in FINGERS]], voxel=.012, smooth=8, tris=1600).surface('hide', 1, .4)
 m.add(palm.paint(OBS).tint(HIDE_DK, lambda v, n: smoothstep(-n[:, 2], .2, .9)), 'hand.L', mirror=True)
 pb = Batch('stone', 46, SLEEK)
-armour(WR + HANDV * .09, HN, -HANDV, .165, .19, thick=.020, bulge=.024, tilt=.016, on=tree(palm), to=(pb, RIMS), n=18)
+armour(WR + HANDV * .09, HN, -HANDV, .205, .235, thick=.024, bulge=.034, tilt=.014, on=tree(palm), to=(pb, RIMS), n=24)
 pb.done('hand.L', mirror=True)
 
 
 def digit(pts, r, d, bone, ln):
-    """Smooth finger with soft joints, one plate on the back of every bone, then the claw."""
+    """Plain smooth finger with soft joints, then the claw."""
     q = []
     for a, b in zip(pts, pts[1:]):
         q += [a, a * .5 + b * .5]
     q.append(pts[-1])
-    rr = np.interp(np.linspace(0, 1, len(q)), [0, 1], [r, r * .82]) * A([1.08 if i % 2 == 0 else .92 for i in range(len(q))])
-    g = tube(q, rr, sides=8, res=2, sharp=180).surface('hide', 1, .4)
-    m.add(g.paint(OBS).tint(HIDE, lambda v, n: smoothstep(-(n @ HN), .1, .9) * .5), bone, mirror=True)
-    t, b = tree(g), Batch('stone', 46, SLEEK)
-    for a, c in list(zip(pts, pts[1:]))[::-1]:
-        ax = unit(c - a)
-        armour(a * .5 + c * .5, HN - ax * np.dot(HN, ax), -ax, r * 1.9, np.linalg.norm(c - a) * 1.25, thick=.014, bulge=.014, tilt=.010, on=t, to=(b, RIMS), n=10, prof=MINI)
-    b.done(bone, mirror=True)
+    rr = np.interp(np.linspace(0, 1, len(q)), [0, 1], [r * 1.08, r * .92]) * A([1.05 if i % 2 == 0 else .96 for i in range(len(q))])
+    g = tube(q, rr, sides=12, res=2, sharp=180).surface(*SLEEK)
+    m.add(g.paint(OBS).tint(OBS_HI, lambda v, n: smoothstep(n @ HN, .0, 1) * .7), bone, mirror=True)
     claw(pts[-1], d, -HN, .22 * ln, r * .86, bone)
 
 
@@ -593,10 +579,10 @@ def on_head(g):
 
 #         palate     lip in       lip out       cheek        socket       brow edge    brow top     crest
 SKULL = [(.20, [(0, -.03), (.07, -.02), (.11, .00), (.13, .05), (.135, .10), (.12, .15), (.07, .18), (0, .19)]),
-         (.09, [(0, -.03), (.13, -.03), (.195, -.03), (.225, .03), (.205, .10), (.18, .17), (.10, .22), (0, .235)]),
-         (-.04, [(0, -.03), (.13, -.05), (.20, -.065), (.225, .01), (.175, .09), (.20, .17), (.115, .215), (0, .225)]),
-         (-.15, [(0, -.02), (.12, -.05), (.18, -.065), (.195, -.005), (.125, .065), (.175, .135), (.095, .18), (0, .185)]),
-         (-.27, [(0, -.01), (.10, -.045), (.148, -.055), (.155, .0), (.105, .055), (.115, .095), (.065, .13), (0, .14)]),
+         (.09, [(0, -.03), (.13, -.03), (.195, -.03), (.225, .03), (.205, .10), (.17, .17), (.10, .22), (0, .235)]),
+         (-.04, [(0, -.03), (.13, -.05), (.20, -.065), (.225, .01), (.182, .09), (.172, .17), (.115, .215), (0, .225)]),
+         (-.15, [(0, -.02), (.12, -.05), (.18, -.065), (.195, -.005), (.142, .065), (.138, .140), (.095, .18), (0, .185)]),
+         (-.27, [(0, -.01), (.10, -.045), (.148, -.055), (.155, .0), (.112, .055), (.096, .098), (.065, .13), (0, .14)]),
          (-.40, [(0, -.01), (.08, -.045), (.12, -.05), (.122, .0), (.10, .045), (.08, .078), (.045, .098), (0, .108)]),
          (-.52, [(0, -.02), (.07, -.055), (.105, -.065), (.112, -.01), (.10, .045), (.082, .088), (.045, .108), (0, .10)]),
          (-.61, [(0, -.05), (.05, -.08), (.078, -.095), (.085, -.035), (.072, .02), (.055, .06), (.03, .078), (0, .072)]),
@@ -613,7 +599,7 @@ sk, jw = hull(SKULL), hull(JAW)
 sk_t, jw_t = tree(sk), tree(jw)
 v = sk.v
 sk.paint(HIDE).tint(HIDE_HI, smoothstep(abs(v[:, 0]) - .10, .0, .10) * (1 - smoothstep(v[:, 2], .0, .06)) * .6)
-sk.tint(OBS, smoothstep(v[:, 2] - .10 - .25 * (v[:, 1] + .3), -.018, .018))
+sk.tint(OBS, smoothstep(v[:, 1], -.06, .10) * smoothstep(v[:, 2], .06, .14))
 sk.tint('#1a0508', (np.exp(-((v[:, 1] + .17) / .10) ** 2 - ((v[:, 2] - .07 - .35 * (v[:, 1] + .17)) / .035) ** 2) * 1.8))
 roof = lambda v, n: (n[:, 2] < -.6) * (abs(v[:, 0]) < .17) * (v[:, 1] < .03) * 1.0
 sk.tint(MOUTH, roof).tint(EMBER, lambda v, n: roof(v, n) * smoothstep(v[:, 1], -.32, -.05) * .8)
@@ -626,15 +612,11 @@ m.add(on_head(jw.copy().surface('hide', .8, .4)), 'jaw')
 
 HPL, JPL, HPC = (Batch('stone', 46, SLEEK) for _ in range(3))
 HRM = Batch(GLOW, 180)
-for y, w, h in ((-.23, .150, .19), (-.34, .135, .17), (-.44, .120, .155), (-.53, .105, .14)):          # one row along the snout
-    armour((0, y, 0), (0, 0, 1), (0, 1, .1), w, h, thick=.016, bulge=.018, tilt=.016, on=sk_t, to=(HPC, HRM), n=14)
-armour((0, -.50, .005), (0, -1, .22), (0, .2, 1), .112, .135, thick=.016, bulge=.020, tilt=.006, on=sk_t, to=(HPC, HRM), n=18, prof=BIG, base=OBS_HI, hi='#a8566a')      # beak
-for x, y, w, h in ((.075, .10, .16, .19), (.070, -.02, .15, .18), (.062, -.13, .13, .16)):             # crown
-    armour((x, y, .05), (.28, 0, 1), (0, 1, .1), w, h, thick=.020, bulge=.022, tilt=.022, on=sk_t, to=(HPL, HRM), n=14, mirror=True)
-for y, z, a, w, h in ((-.04, .0, 92, .17, .20), (.08, .03, 84, .20, .23)):                             # cheeks
-    armour((0, y, z), (math.sin(math.radians(a)), 0, math.cos(math.radians(a))), (0, -1, .1), w, h, thick=.024, bulge=.028, tilt=.028, on=sk_t, to=(HPL, HRM), rim=.007 if a < 90 else 0, n=18, mirror=True)
-for x, y, z, w in ((.10, -.20, -.14, .12), (.10, -.07, -.14, .14), (.10, .06, -.13, .16)):             # along the jaw
-    armour((x * .3, y, z), (1, 0, -.35), (0, -1, 0), w, .18, thick=.018, bulge=.020, tilt=.022, on=jw_t, to=(JPL, HRM), n=14, mirror=True)
+armour((0, -.33, 0), (0, 0, 1), (0, 1, .1), .150, .36, thick=.020, bulge=.024, tilt=.010, on=sk_t, to=(HPC, HRM), n=24)          # one long plate down the snout
+armour((0, -.50, .005), (0, -1, .22), (0, .2, 1), .112, .135, thick=.016, bulge=.020, tilt=.006, on=sk_t, to=(HPC, HRM), n=24, prof=BIG, base=OBS_HI, hi='#d8403a')      # beak
+armour((0, .02, .05), (0, 0, 1), (0, 1, .1), .250, .34, thick=.024, bulge=.030, tilt=.020, on=sk_t, to=(HPC, HRM), n=24)            # crown
+armour((0, .04, .02), (1, 0, .06), (0, -1, .1), .22, .30, thick=.026, bulge=.034, tilt=.026, on=sk_t, to=(HPL, HRM), rim=.008, n=24, mirror=True)      # cheek
+armour((.03, -.03, -.14), (1, 0, -.35), (0, -1, 0), .16, .36, thick=.020, bulge=.024, tilt=.020, on=jw_t, to=(JPL, HRM), n=24, mirror=True)      # jaw
 
 
 def edge(table, k, y):
@@ -672,8 +654,8 @@ for tab, k, up, bone in ((SKULL, 1, -1, 'head'), (JAW, 4, 1, 'jaw')):           
     m.add(on_head(tube(pts, .015, sides=6, res=2, sharp=180).paint('#a82c34').tint('#e0605a', lambda v, n: smoothstep(n[:, 2] * up, .0, .8) * .7)), bone, mirror=True)
 
 # Brow blades, swept back into points, with a line of trim; cheekbones.
-BROW = [(.03, -.43, .102), (.092, -.30, .112), (.176, -.175, .150), (.238, -.03, .218), (.285, .16, .33)]
-brow = tube(BROW, [(.018, .018), (.038, .028), (.048, .034), (.046, .038), 0], sides=12, res=5, sharp=180, cap='round')
+BROW = [(.030, -.42, .100), (.072, -.31, .126), (.122, -.19, .172), (.195, -.04, .232), (.285, .16, .33)]
+brow = tube(BROW, [(.014, .014), (.026, .024), (.034, .032), (.042, .038), 0], sides=12, res=5, sharp=180, cap='round')
 m.add(on_head(brow.copy().paint(OBS).tint(OBS_HI, lambda v, n: smoothstep(n[:, 2], .2, .95)).use('bone').surface(*SLEEK)), 'head', mirror=True)
 bt = tree(brow)
 ln_ = []
@@ -701,14 +683,14 @@ nr = ring(1, .36, 18, 8).scale(.023, .013, .020).aim((.093, -.575, .038), (.82, 
 m.add(on_head(nr.paint('#8a1f22')), 'head', mirror=True)
 m.add(on_head(ball((.020, .0095, .008), 12, 8).aim((.091, -.574, .037), (.82, -.45, .35), (0, 1, .4)).paint(EMBER).use(GLOW)), 'head', mirror=True)
 # Eyes: long burning slits that run up and back under the brow, between clean lids.
-EYE = A([(.108, -.268, .036), (.135, -.215, .064), (.172, -.150, .086), (.196, -.085, .112)])
-eye = tube(EYE, [(.004, .004), (.030, .025), (.032, .027), (.004, .004)], sides=10, res=5, sharp=180)
+EYE = A([(.108, -.290, .050), (.138, -.225, .084), (.172, -.140, .112), (.200, -.055, .140)])
+eye = tube(EYE, [(.005, .005), (.036, .032), (.038, .034), (.005, .005)], sides=14, res=6, sharp=180)
 v = eye.v
-eye.paint(HOT).tint(EMBER, np.maximum(smoothstep(-v[:, 1], .215, .262), smoothstep(v[:, 1], -.13, -.09)))
+eye.paint(HOT).tint(EMBER, np.maximum(smoothstep(-v[:, 1], .230, .285), smoothstep(v[:, 1], -.11, -.06)))
 m.add(on_head(eye.use(GLOW)), 'head', mirror=True)
-pup = ball((.008, .010, .030), 10, 8).aim((.1835, -.1935, .079), (-.25, -.1, 1), (.8, -.6, .1))
+pup = ball((.010, .012, .032), 12, 8).aim((.180, -.190, .117), (-.70, -.05, .70), (.7, -.2, .7))
 m.add(on_head(pup.paint('#1a0508')), 'head', mirror=True)
-for dz, r, c in ((.031, .010, OBS), (-.029, .010, HIDE_DK)):
+for dz, r, c in ((.040, .011, OBS), (-.038, .011, HIDE_DK)):
     b = 1 if dz > 0 else -1
     pts = [EYE[0] + (.0, -.02, dz * .3), EYE[1] + (.004, 0, dz), EYE[2] + (.004, 0, dz * 1.05), EYE[3] + (0, .025, dz * .5)]
     q = [A(sk_t.find_nearest(Vector(p))[0]) * .5 + A(p) * .5 for p in pts]
@@ -802,7 +784,7 @@ class Wing:
         out = Geo(np.vstack([P + N * .006, P - N * .006]), f2, sharp=180)
         u = np.tile(np.tile(ff, len(tt)), 2)
         rb = np.tile(np.repeat([abs(math.cos(math.pi * t)) for _, t in tt], nc), 2)
-        out.paint('#7a1220').tint('#c4261e', smoothstep(u, .05, .55)).tint('#f2601e', smoothstep(u, .45, .85)).tint('#ff9a35', smoothstep(u, .75, .97))
+        out.paint('#7a1220').tint('#c8242a', smoothstep(u, .05, .55)).tint('#dc3a26', smoothstep(u, .60, .92)).tint('#ff8a35', smoothstep(u, .88, .99))
         out.tint('#5a0e1c', smoothstep(rb, .70, 1.0) * .7 * (1 - smoothstep(u, .6, .95)))
         out.tint('#ffd070', (u > .99) * 1.0)
         out.w = ('custom', NAMES, np.hstack([W_, W_]))
@@ -814,7 +796,7 @@ class Wing:
         for i in range(5):
             for t in (1 / 3, 2 / 3):
                 p, w = s.at(i, t, FF[1:-1])
-                b.put(forge.tube(p, np.append(np.linspace(.017, .012, RES - 2), .004), sides=5, res=1, cap='none', sharp=180, up=(0, 1, 0)).paint('#7a1220').tint('#e0501c', lambda v, n: smoothstep(np.linalg.norm(v - W, axis=1), .4, 1.4)))
+                b.put(forge.tube(p, np.concatenate([[.002, .010], np.linspace(.015, .012, RES - 4), [.004]]), sides=6, res=1, cap='none', sharp=180, up=(0, 1, 0)).paint('#7a1220').tint('#e0501c', lambda v, n: smoothstep(np.linalg.norm(v - W, axis=1), .4, 1.4)))
                 g = b.gs[-1]
                 near = np.argmin(np.linalg.norm(g.v[:, None] - p[None], axis=2), axis=1)
                 ws.append(w[:, near])
@@ -835,14 +817,14 @@ for i, (c, bs) in enumerate(RIBS[:5]):
     r = np.interp(u, [0, 1], [.052 if i < 4 else .044, .020])
     for j in range(1, n - 1):                             # joints swell softly
         r = r * (1 + .30 * np.exp(-((u - j / (n - 1)) / .045) ** 2))
-    g = forge.tube(p, r, sides=8, res=1, cap='none', sharp=180)
-    uu = np.repeat(u, 8)
-    g.paint(OBS).tint(OBS_HI, smoothstep(uu, .0, .5) * .6).tint('#b03a24', smoothstep(uu, .55, 1) * .8)
+    g = forge.tube(p, r, sides=10, res=1, cap='none', sharp=180)
+    uu = np.repeat(u, 10)
+    g.paint(OBS).tint(OBS_HI, smoothstep(uu, .0, .5) * .6).tint('#c8302c', smoothstep(uu, .55, 1) * .8)
     g.w = ('custom', bs, rib_w(bs, uu))
     m.add(g.use('bone').surface(*SLEEK), mirror=True)
     d = unit(pts[-1] - pts[-2])
     claw(pts[-1] - d * .02, d, (0, .35, -.6), .26, .032, bs[-1])
-    for j in range(1, n - 1):                             # one hook at every joint
+    for j in range(1, 2 if i == 0 else 1):                # one hook, on the leading finger
         t_ = unit(pts[j + 1] - pts[j - 1])
         fw = unit(A([0, -1, 0]) + t_ * t_[1])
         up = unit(np.cross(t_, fw))
@@ -850,43 +832,34 @@ for i, (c, bs) in enumerate(RIBS[:5]):
         r0 = .060 - .010 * j
         spike(pts[j], fw + up * .7, .20 - .03 * j, r0 * .66, r0 * .60, up * .3 + t_, mirror=True, bone=bs[min(j, len(bs) - 1)], sink=0, sides=8)
 m.add(ball((.088, .080, .088), 18, 12).move(*W).paint(OBS).tint(OBS_HI, lambda v, n: smoothstep(n[:, 2], 0, 1)).use('bone').surface(*SLEEK), 'wing2.L', mirror=True)
-for d, lean, ln in (((-.25, -.35, 1), (-.2, -.9, .1), .46), ((.35, -.45, .9), (.5, -.8, 0), .29), ((-.75, -.3, .5), (-.6, -.7, 0), .22)):
+for d, lean, ln in (((-.25, -.35, 1), (-.2, -.9, .1), .48), ((.45, -.45, .8), (.5, -.8, 0), .30)):
     spike(W, d, ln, .036 + .045 * ln, .032 + .04 * ln, lean, mirror=True, bone='wing2.L', sink=.0, collar=ln > .4)
-for tt, w in ((.80, .17), (.60, .19), (.40, .205), (.20, .215)):                          # graded plates along the leading edge, down to the shoulder
-    armour(E * (1 - tt) + W * tt, (-.2, -1, .15), unit(W - E), w, .24, thick=.028, bulge=.030, tilt=.030, mirror=True, n=14)
-for tt, w in ((.94, .235), (.72, .255), (.50, .27)):
-    armour(S * (1 - tt) + E * tt, (-.1, -.6, .8), unit(E - S), w, .30, thick=.032, bulge=.034, tilt=.034, mirror=True, n=14)
-seam([(S * .55 + E * .45, (-.35, .85, .35)), (S * .3 + E * .7, (-.4, .85, .3)), (E, (-.5, .85, .1)), (E * .7 + W * .3, (-.55, .80, .1)), (E * .4 + W * .6, (-.55, .80, .1)), (E * .12 + W * .88, (-.55, .80, .1))], .011)
+for tt, w in ((.72, .20), (.34, .235)):                          # graded plates along the leading edge, down to the shoulder
+    armour(E * (1 - tt) + W * tt, (-.2, -1, .15), unit(W - E), w, .42, thick=.032, bulge=.036, tilt=.034, mirror=True, n=24)
+for tt, w in ((.92, .265), (.56, .30)):
+    armour(S * (1 - tt) + E * tt, (-.1, -.6, .8), unit(E - S), w, .42, thick=.034, bulge=.040, tilt=.036, mirror=True, n=24)
+seam([(E * .86 + W * .14, (-.55, .80, .1)), (E * .5 + W * .5, (-.55, .80, .1)), (E * .12 + W * .88, (-.55, .80, .1))], .013)
 
 # ---------------------------------------------------------------- tail blade
 tp, td = TAIL[-1], unit(TAIL[-1] - TAIL[-2])
-right = [(.045, -.10), (.075, .0), (.215, -.05), (.185, .08), (.150, .22), (.165, .32), (.110, .46), (.045, .60), (0, .74)]
-sm = np.vstack([spline(right[:3], 5)[:-1], spline(right[2:], 5)])
-o = np.vstack([sm, (sm[:-1] * (-1, 1))[::-1]])
-k = len(o)
-ins = lambda f: np.stack([o[:, 0] * f, .06 + (o[:, 1] - .06) * (.35 + .65 * f)], 1)
-lay_ = [(o, .006), (ins(.90), .018), (ins(.86), .018), (ins(.45), .036), (o * (0, 1) * (1, .80) + (0, .02), .046)]       # edge, bevel, flat, spine
-v, f = [], []
-for sy in (-1, 1):
-    v += [(x, sy * y, z) for l, y in lay_ for x, z in l]
-nl = len(lay_)
-for a in (0, nl * k):
-    for j in range(k):
-        j2 = (j + 1) % k
-        for l in range(nl - 1):
-            q = (a + l * k + j, a + l * k + j2, a + (l + 1) * k + j2, a + (l + 1) * k + j)
-            f.append(q if a == 0 else q[::-1])
-f += [(j, nl * k + j, nl * k + (j + 1) % k, (j + 1) % k) for j in range(k)]
-bl2 = Geo(v, f, sharp=32)
-t_ = np.tile(np.repeat(np.arange(nl), k), 2)
-bl2.paint(OBS).tint(OBS_HI, (t_ == 3) * .8).tint(IVORY, (t_ < 2) * 1.0)
+BZ = [-.12, -.06, .0, .07, .15, .27, .42, .58, .70, .75]                   # a smooth spade: one lens section from collar to tip
+bw = lambda z: spline(np.stack([BZ, [.036, .050, .130, .205, .205, .165, .115, .062, .018, .0]], 1), 8)[:, 1] if z is None else np.interp(z, spline(A(BZ)[:, None], 8)[:, 0], bw(None))
+bh = lambda z: np.interp(z, [-.12, .0, .15, .5, .75], [.040, .050, .050, .032, .0])
+face_ = lambda x, z: bh(z) * (1 - np.clip(abs(x) / np.maximum(bw(z), 1e-4), 0, 1) ** 1.6)
+bz, bs_ = np.concatenate([np.linspace(-.12, .70, 24), [.725, .742]]), A([1, .97, .87, .858, .55, .28, 0, -.28, -.55, -.858, -.87, -.97])
+rings = []
+for z in bz:
+    x = np.concatenate([bs_, -bs_]) * bw(z)
+    rings.append(np.stack([x, np.concatenate([np.ones(12), -np.ones(12)]) * face_(x, z), np.full(24, z)], 1))
+rings.append(A([[0, 0, .75]]))
+bl2 = forge._stitch(rings, True, 180)
+q = np.append(np.tile(abs(np.concatenate([bs_, bs_])), len(bz)), [1.] * (len(bl2.v) - 24 * len(bz)))
+bl2.paint(OBS).tint(OBS_HI, smoothstep(q, .8, .1) * .7).tint(IVORY, (q > .865) * 1.0)
 parts = [bl2.use('bone').surface(*SLEEK)]
-for sy in (-1, 1):                                                        # inlaid lines of fire
-    for pts, r in (([(0, .0), (0, .24), (0, .58)], .015), ([(.015, .05), (.075, .10), (.105, .24)], .010)):
-        g = tube([(x, sy * (.045 - .19 * x), z) for x, z in pts], [r, r, .004], sides=8, res=6, up=(0, 1, 0), cap='none', sharp=180).paint(EMBER).tint(HOT, lambda v, n: 1 - smoothstep(abs(v[:, 0]), 0, .03))
-        parts.append(g.use(GLOW))
-        if pts[1][0]:
-            parts.append(g.copy().scale(-1, 1, 1))
+for sy in (-1, 1):                                                        # one inlaid line of fire on each side
+    z = np.linspace(.02, .60, 12)
+    g = forge.tube(np.stack([0 * z, sy * (bh(z) - .001), z], 1), .014 * np.sin(np.linspace(.12, np.pi - .05, 12)) ** .6, sides=8, res=1, up=(0, 1, 0), cap='none', sharp=180)
+    parts.append(g.paint(EMBER).tint(HOT, .6).use(GLOW))
 parts.append(ring(.052, .016, 18, 8).aim((0, 0, -.09), (0, 0, 1)).paint(TRIM).use('bone').surface(*SLEEK))
 for g in parts:
     m.add(g.aim(tp - td * .02, td, (1, 0, 0)), 'tail8')
@@ -990,21 +963,21 @@ def wisp(c, d, side, ln, w, c0='#33222a', c1='#806460', a=.66):
         f = math.radians(-60 + 68 * k)
         pts.append(mid_ + (d * math.cos(f) + e * math.sin(f)) * r * (1 - .13 * k))
     n = len(pts)
-    g = tube(pts, [w * q for q in (.12, .55, .95, 1.0, .95, .8, .62, .4, .12)], sides=5, res=2, cap='none', sharp=180)
-    t = np.repeat(np.linspace(0, 1, len(g.v) // 5), 5)
+    g = tube(pts, [w * q for q in (.12, .55, .95, 1.0, .95, .8, .62, .4, .12)], sides=6, res=4, cap='none', sharp=180)
+    t = np.repeat(np.linspace(0, 1, len(g.v) // 6), 6)
     g.col[:, :3] = mix(c0, c1, smoothstep(g.normals()[:, 2], -.3, .8))
     g.col[:, 3] = a * smoothstep(t, 0, .45)
     return g
 
 
 # The breath, from the outside in: dark smoke, orange, yellow, white core, spiral sparks.
-fx_add(jet(5, .30, .44, 260, '#8a1408', '#ff5a12', .80, .25, res=2), 'fx_orange')
+fx_add(jet(5, .30, .44, 260, '#8a1408', '#ff5a12', .80, .25, res=4), 'fx_orange')
 for i in range(16):
     t, a = .08 + .055 * i, i * 2.4
     r = .44 * np.interp(t, [0, .3, .62, .85, 1], [.2, .56, .78, 1.0, .6]) * .8
     rd = A([math.cos(a), 0, math.sin(a)])
     fx_add(flame(MO + rd * r + (0, -t * BEAM, 0), rd * .55 + (0, -1, 0), .45 + .55 * t, .07 + .07 * t, rd * .6 + (0, .55, 0), '#ff8a1c', '#c81e08', .95, .3), 'fx_orange')
-fx_add(jet(4, .26, .29, -320, '#ff9a1e', '#ffd84a', .95, .5, .97, res=2), 'fx_yellow')
+fx_add(jet(4, .26, .29, -320, '#ff9a1e', '#ffd84a', .95, .5, .97, res=4), 'fx_yellow')
 fx_add(jet(3, .12, .155, 200, '#fff2b8', '#ffffff', 1, .9, .93, res=2), 'fx_white')
 for q in (0, math.pi):
     for i in range(20):
@@ -1266,8 +1239,8 @@ for _ in range(6):                                          # turn the head unti
 LB = (AIMP - mo).length / BEAM
 jd = A(AIMP - mo) / (AIMP - mo).length
 n0 = len(m.parts)
-for i in range(11):
-    t, a = .16 + .08 * i, i * 2.4
+for i in range(7):
+    t, a = .18 + .125 * i, i * 2.4
     r = np.interp(t, [0, 1], [.22, .56])
     rd = A([math.cos(a), 0, .35 + math.sin(a)])
     c = A(mo) + jd * t * LB * BEAM + rd * r
