@@ -21,7 +21,8 @@ export function monsterCard(c, atk = c.atk, def = c.defense) {
   e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`;
   const art = el('i'), n = el('span', 'nums');
   if (c.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${c.slug}/${c.card}`; art.append(im); }
-  const lv = el('small', 'lv', '★'.repeat(c.level)); lv.setAttribute('aria-label', `Level ${c.level}`);
+  const ace = c.level >= 7, lv = el('small', 'lv', '★'.repeat(c.level)); lv.setAttribute('aria-label', `Level ${c.level}`);
+  if (ace) e.classList.add('ace');
   n.append(el('em', atk > c.atk ? 'up' : '', atk), el('em', def > c.defense ? 'up' : '', def));
   e.append(el('b', '', short(c)), lv, art, n);
   return e;
@@ -33,4 +34,4 @@ export function spellCard(s, name = s.name) {
   e.append(el('b', '', name), art, el('span', 'nums', s.trap ? 'Trap' : 'Spell'));
   return e;
 }
-export const cardBack = () => { const e = el('div', 'card back'); e.innerHTML = '<svg viewBox="0 0 59 86" aria-hidden="true"><path d="M29.5 13l6.5 18.5L52 43 36 54.5 29.5 73 23 54.5 7 43l16-11.500z"/><circle cx="29.500" cy="43" r="7.500"/></svg>'; return e; };
+export const cardBack = () => { const e = el('div', 'card back'); e.innerHTML = '<svg viewBox="0 0 59 86" aria-hidden="true"><path d="M29.5 13l6.5 18.5L52 43 36 54.5 29.5 73 23 54.5 7 43l16-11.5z"/><circle cx="29.5" cy="43" r="7.5"/></svg>'; return e; };

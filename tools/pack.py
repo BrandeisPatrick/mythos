@@ -22,10 +22,15 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         c['card'] = f'{d.name}_card.webp'
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
+    if (d / 'battle' / 'strips.json').exists():
+        c['battle'] = True
     if c.get('deck') not in decks:
         print('no deck, left out:', d.name)
         continue
     cards.append(c)
 cards.sort(key=lambda c: (decks.index(c['deck']), c['level'], c['atk']))
+board = root.parent / 'board'
+for f in sorted(board.glob('*.png')) if board.exists() else []:
+    Image.open(f).convert('RGB').save(f.with_suffix('.webp'), quality=88, method=5)
 (root / 'index.json').write_text('[\n' + ',\n'.join(json.dumps(c) for c in cards) + '\n]\n')
 print(len(cards), 'monsters:', ', '.join(c['slug'] for c in cards))

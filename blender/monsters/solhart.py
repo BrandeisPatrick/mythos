@@ -11,7 +11,7 @@ import forge
 from forge import *
 
 m = Monster('solhart', 'Solhart, Dawn Paragon', attribute='LIGHT', type='Warrior', level=7, atk=2600, defense=2100,
-            accent='#ffc93d', deck='Myth', range='melee',
+            accent='#ffc93d', deck='Myth', role='ace', range='melee',
             lore='He swore to stand guard until the longest night was over. When it finally ended, the first sunrise '
                  'chose to wear his armour.')
 
@@ -27,7 +27,7 @@ rnd = np.random.RandomState(7)
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 clip01 = lambda x: np.clip(x, 0, 1)
-Q = .66                   # mesh density of plates and lines, to stay inside the triangle budget
+Q = .62                   # mesh density of plates and lines, to stay inside the triangle budget
 
 
 # ================================================================ armour kit
@@ -527,7 +527,7 @@ m.bone('tasS.L', (.18, .02, 1.35), (.3, .02, 1.0), 'hips')
 HUB = V(.14, .34, 1.76)
 UP, LOW = (14, 34, 53, 71), (104, 125, 146)
 UPL, LOWL = (1.14, 1.52, 1.44, 1.14), (1.05, .84, .62)
-TILT = .28
+TILT = .06
 
 
 def vdir(al):
@@ -594,16 +594,16 @@ m.add(quilt(tube([HIP + V(0, 0, .02), HIP - V(0, 0, .16), KN + V(0, 0, .07), KN 
                  [.125, .115, .082, .074, .05], 14, 5), 24), bones=['hips', 'leg1.L', 'leg2.L'], power=8, mirror=True)
 STEEL = ('#5d6890', '#e6ecff')
 fn, _ = limb_fn([(.70, .03, 1.86), (.80, .03, 1.86)], [.071, .069], (-180, 180), (0, 0, 1))
-m.add(mail(fn, 13, 3, .019, cols=STEEL), bones=['arm1.L', 'arm2.L'], power=8, mirror=True)
+m.add(mail(fn, 12, 2, .021, cols=STEEL), bones=['arm1.L', 'arm2.L'], power=8, mirror=True)
 fn, _ = limb_fn([(.33, .03, 1.79), (.24, .03, 1.71)], [.085, .1], (-180, 180), (0, -1, 0))
-m.add(mail(fn, 14, 3, .022, cols=STEEL), bones=['chest', 'arm1.L'], power=4, mirror=True)
+m.add(mail(fn, 12, 2, .024, cols=STEEL), bones=['chest', 'arm1.L'], power=4, mirror=True)
 # Mail skirt under the hip plates.
 skirt = [(0, .02, .985), (0, .02, 1.10), (0, .02, 1.22)]
 skr = [(.225, .262), (.215, .245), (.18, .205)]
 legs_ = ['hips', 'leg1.L', 'leg1.R', 'tab1', 'tab2']
 sk = limb(skirt, skr, nu=40, nv=5, trim=0, edges='', col=(NAVY, NAVY), mat='cloth', full=True, thick=.01, sharp=180)
 m.add(sk.g[0], bones=legs_, power=2.2)
-m.add(mail(sk.surf[0], 21, 7, .0225, u=(.26, .74), v=(-.02, .96), cols=STEEL), bones=legs_, power=2.2)
+m.add(mail(sk.surf[0], 19, 6, .025, u=(.26, .74), v=(-.02, .96), cols=STEEL), bones=legs_, power=2.2)
 
 # ================================================================ torso
 
@@ -702,6 +702,8 @@ roll = tube([(.15, -.205, 1.90), (.235, -.12, 1.965), (.27, .03, 1.985), (.2, .1
 a_ = np.arctan2(roll.v[:, 2] - 1.94, roll.v[:, 1]) * 3 + roll.v[:, 0] * 30
 roll.v += roll.normals() * (.006 * np.sin(a_ * 2))[:, None]
 add(roll.grad(NAVY, SKY, 'z', 1.86, 2.04).use('cloth', 180), 'chest', mirror=True)
+for p, d, k in (((.165, -.193, 1.912), (.8, .75, .5), .037), ((.205, -.152, 1.942), (.65, .75, .5), .046), ((.246, -.098, 1.968), (.4, .9, .3), .054)):
+    add(gold_(ring(k, .0075, 12, 4)).aim(p, d, (0, 0, 1)), 'chest', mirror=True)
 brooch = lambda g: g.rot(0, 0, 25).move(.168, -.240, 1.895)
 add(brooch(sun(.04, .082, 10, .013, .008, .8)), 'chest', mirror=True)
 add(brooch(jewel(.027, 4)), 'chest', mirror=True)
@@ -722,6 +724,13 @@ sk = limb(crown, crown_r, nu=36, nv=8, edges='b', trim=.018, lift=.007, ridge=.0
 for i in range(1, 6):      # rays engraved up the skull, both sides
     for q in (1, -1):
         sk.line([(.5 + q * .075 * i, .22), (.5 + q * .072 * i, .52), (.5 + q * .066 * i, .80)], w=.0035, h=.004, col=GOLD if i % 2 else CUT, n=8)
+for q in (1, -1):          # a small sun on each side of the nape
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        L = .050 if i % 2 == 0 else .036
+        sk.draw(.5 + q * .385, .33, [(.017 * math.cos(a), .017 * math.sin(a)), (L * math.cos(a), L * math.sin(a))], w=.0052 if i % 2 == 0 else .0036, h=.005, n=2)
+    sk.draw(.5 + q * .385, .33, [(.011 * math.cos(a), .011 * math.sin(a)) for a in np.linspace(0, 2 * np.pi, 9)[:-1]], w=.004, h=.005, closed=True)
+    sk.line([(.5 + q * .30, .10), (.5 + q * .47, .10)], w=.0035, h=.004, n=8)
 add(sk, 'head')
 # Comb: a toothed gold crest from brow to nape that carries the plume.
 cp = spline([(0, -.135, 2.30), (0, -.09, 2.375), (0, 0, 2.418), (0, .09, 2.392), (0, .145, 2.31), (0, .16, 2.23)], 6)
@@ -761,7 +770,15 @@ ch.draw(.74, .56, scroll(.018, 1.4, (-.018, -.045), flip=1, start=-60, n=12), w=
 ch.draw(.78, .27, scroll(.011, 1.2, (-.03, .012), flip=-1, start=60, n=9), w=.0024, h=.003)
 for i in range(4):
     ch.line([(.12 + .05 * i, .84), (.16 + .06 * i, .76)], w=.0022, h=.0018, col=CUT, n=2)
+for i in range(6):         # rays spreading from the mouth corner under the eye
+    a = math.radians(8 + 24 * i)
+    ch.draw(.60, .40, [(.012 * math.cos(a), .012 * math.sin(a)), ((.036 + .010 * (i % 2)) * math.cos(a), (.034 + .010 * (i % 2)) * math.sin(a))], w=.0030, h=.0035, n=2)
 add(ch, 'head', mirror=True)
+# A mane of small golden flames behind the cheek.
+for i in range(6):
+    t = i / 5
+    g = spike(.125 - .045 * t, .017 - .004 * t, .008, ('#ffe07a', '#b9700f', '#ffc53a') if i % 2 == 0 else ('#fff8e6', '#cdbb98', '#fbf3df'), wide=.35, lite=False)
+    add(g.aim((.142 - .004 * t, .062 + .012 * t, 2.175 - .022 * i), (.62 - .1 * t, .72, .10 - .75 * t), (.8, -.6, 0)), 'head', mirror=True)
 ck = limb([(0, .004, 2.085), (0, .004, 2.14), (0, .004, 2.215)], [(.14, .118), (.150, .132), (.152, .138)], (66, 122), nu=8, nv=3, trim=.012, lift=.006,
           thick=.012, col=IVORY, hi=lambda t: (t - 66) * -.0003, lo=lambda t: np.interp(t, [66, 94, 122], [.03, -.01, .01]), studs=.03, sr=.004)
 ck.line([(.25, .25), (.5, .16), (.78, .28)], w=.003, h=.003, n=6)
@@ -839,11 +856,18 @@ ti = limb([(0, .004, 2.300), (0, .006, 2.330)], [(.162, .138), (.156, .130)], (-
           hi=lambda t: .022 * np.cos(np.radians(t)), lo=lambda t: .01 * np.cos(np.radians(t)))
 ti.studs([(x, .5) for x in np.linspace(.04, .96, 21)], .0062, off=.002)
 add(ti, 'head')
+for a in (24, 40, 56, 70):          # sapphires and drops along the tiara
+    k = math.radians(a)
+    p = V(math.sin(k) * .166, -math.cos(k) * .142 + .005, 2.318 + .012 * math.cos(k))
+    n = (math.sin(k), -math.cos(k), .05)
+    st = gem(.012, ('#1c3db4', '#86a6ff'), 4)
+    st.v = st.v * (.62, .8, 1.5)
+    add(st.rot(0, 0, a).move(*p), 'head', mirror=True)
 tiara = lambda g: g.rot(-12, 0, 0).move(0, -.172, 2.318)
 add(tiara(gold_(disc(.044, .012, 18))), 'head')
 add(tiara(jewel(.028, 6).move(0, -.018, 0)), 'head')
 # Plume: horsehair in royal blue.
-for i in range(38):
+for i in range(46):
     t = rnd.uniform(0, 1)
     k = int(t * (len(cp) - 9)) + 4
     o, q = cp[k], rnd.uniform(-1, 1)
@@ -854,7 +878,7 @@ for i in range(38):
     g = tube(pts, [r * .7, r * 1.1, r * 1.2, r * .9, 0], 4, 2, cap='none', sharp=180)
     c = (('#13246f', '#2f5ae6'), ('#1a349a', '#5f8cff'), ('#0f1a55', '#2347c4'))[i % 3]
     m.add(g.grad(c[1], c[0], 'y').use('cloth').surface('smooth'), bones=['head'] + PLUME, power=3)
-Q = .66
+Q = .62
 
 # ================================================================ shoulders and arms
 
@@ -972,7 +996,7 @@ for (t0, t1, bn, k) in ((13, 62, 'tasF.L', 0), (57, 122, 'tasS.L', .02)):
                                                   (1.185, 1.355, .262, .184, -.055, PALE))):
         n_ = 2.5 * (2 - i)
         g = limb([(0, .02, z0 - k), (0, .02, (z0 + z1 - k) / 2), (0, .02, z1)], [(r0, r0 + .034 + k), ((r0 + r1) / 2, (r0 + r1) / 2 + .024 + k), (r1, r1 + .01 + k)],
-                 (t0 + n_, t1 - n_), nu=10, nv=4, trim=.020, lo=pt(ph), col=cl, full=i == 0, studs=.04, se='lrb')
+                 (t0 + n_, t1 - n_), nu=10, nv=3, trim=.020, lo=pt(ph), col=cl, full=i == 0, studs=.04, se='lrb')
         g.draw(.5, .44, [(0, -.045), (.02, -.02), (0, .02), (-.02, -.02)], w=.0038, h=.005, closed=True)
         for q in (1, -1):
             g.draw(.5 + q * .24, .42, [(q * x, y) for x, y in scroll(.020, 1.2, (-.042, -.03), flip=-1, n=9)], w=.0036, h=.005)
@@ -1119,7 +1143,7 @@ def ribbed(g, n, v0, v1, w=.0055, c1='#fff0b0'):
 
 for k, al, L, o in VANES:
     w = .092 if al < 90 else .072
-    d, face = vdir(al), (0, -1, .1)
+    d, face = vdir(al), (0, -1, -.06)
     A = L * JOINT
     inner = blade([(-.06, .022, .022, .014), (A * .16, w * .72, w * .66, .024), (A * .55, w * 1.02, w * .98, .026), (A * .80, w * 1.0, w * .72, .022), (A * .88, w * .96, w * .90, .020),
                    (A * 1.08, w * .50, w * .50, .014), (A * 1.16, 0, 0, .004)], VC, curve=-.05)
@@ -1218,7 +1242,6 @@ for q in (1, -1):
     for i in range(12):
         cs.draw(.5 + q * .405, .06 + .062 * i, [(0, -.026), (.012, 0), (0, .026), (-.012, 0)], w=.0036, h=.004, closed=True, col=('#a8630f', '#ffc94a'), span=(1.0, 1.6), **OFF)
     cs.draw(.5 + q * .22, .24, [(q * x, y) for x, y in scroll(.06, 1.5, (-.10, .06), flip=1, start=-60, n=16)], w=.006, h=.004, col=('#a8630f', '#ffc94a'), span=(1.0, 1.6), **OFF)
-    cs.draw(.5 + q * .27, .62, [(q * x, y) for x, y in scroll(.05, 1.4, (-.05, .12), flip=-1, start=60, n=15)], w=.006, h=.004, col=('#a8630f', '#ffc94a'), span=(1.0, 1.6), **OFF)
 cs.g = cs.g[1:]
 add(cs, bones=CB, power=5)
 
@@ -1265,7 +1288,7 @@ for q in (1, -1):
             for j in range(4):
                 for s_ in (-1, 1):
                     f.line([(.5 + s_ * .1, .22 + .13 * j), (.5 + s_ * .42, .32 + .13 * j)], w=.003, h=.003, col='#6e380a', n=2, back=sd)
-        sw(f.rot(0, q * a, 0).move(q * .045, 0, .14))
+        sw(f.surface('engraved', .3, .6).rot(0, q * a, 0).move(q * .045, 0, .14))
 flip2(lambda: sun(.06, .145, 12, .019, .013, .7).move(0, -.004, .15))
 flip2(lambda: flames(.06, .115, 12, .014).move(0, -.004, .15))
 sw(gold_(ring(.070, .018, 20, 6).rot(90).move(0, 0, .15)))
@@ -1516,7 +1539,8 @@ def solve(c, ref=None):
         # Wings: sweep (+ back), lift (+ down), spread, and a flex that runs out along the fan.
         for w, k, als in (('wing1', 'wu', UP), ('wing2', 'wd', LOW)):
             sw_, li, sp = c[k]
-            B.set(w + q, quat((0, s * li, s * sw_)))
+            up = B.q['chest'] @ Vector((0, 0, 1))         # when he bends low the wings stay up behind him, clear of the helmet
+            B.set(w + q, quat((-.72 * max(math.degrees(math.atan2(-up[1], up[2])) - 8, 0), s * li, s * sw_)))
             for i, al in enumerate(als):
                 j = i + 1 + (4 if w == 'wing2' else 0)
                 fl = c['flex'][0] * math.sin(c['flex'][1] - .55 * j)
@@ -1576,8 +1600,8 @@ class Cloth:
 
     def step(s, R, T, caps, t, dt):
         goal = s.rest @ np.array(R).T + T
-        a = np.array([0, 0, -9.8]) + s.wind(t, s.x)
-        v = (s.x - s.p) * .965
+        a = np.array([0, 0, -13.0]) + s.wind(t, s.x)
+        v = (s.x - s.p) * .945
         s.p = s.x.copy()
         s.x = s.x + v + a * dt * dt
         n = s.x.shape[1]
@@ -1598,6 +1622,9 @@ class Cloth:
                 d = s.x - (A + q[..., None] * ab)
                 L = np.linalg.norm(d, axis=2) + 1e-9
                 s.x += d * (np.maximum(r - L, 0) / L)[..., None]
+            if not s.free:                                # it trails behind and never flips over the head
+                top = goal[:, :1, 2] + .06
+                s.x[..., 2] = np.minimum(s.x[..., 2], top + .15 * np.maximum(s.x[..., 2] - top, 0))
             s.x[..., 2] = np.maximum(s.x[..., 2], .05)
             for i in range(1, n):
                 d = s.x[:, i] - s.x[:, i - 1]
@@ -1726,22 +1753,22 @@ m.clip('idle', IDLE, keys_of(idle, keep, ST), loop=True)
 ATT, HIT = 75, 37
 AK = {
     # crouch
-    5: dict(hips=(0, .11, -.13, 2, 0, -28), sd=(-.70, -.30, -.52), fr=(-.15, .33, .06, -50, 12)),
-    10: dict(hips=(0, .18, -.33, 12, 0, -42), waist=(8, 0, -9), chest=(6, 0, -9), head=(8, 0, 2),
-             hr=(-.60, .16, 1.24), pr=(-.8, .6, .1), sd=(-.80, .28, -.30), hl=(.40, -.40, 1.32), pl=(.9, .3, -.3), sh=(-12, 0, 2),
-             fr=(-.17, .42, 0, -52, 0), wu=(16, 6, .62), wd=(12, -6, .62)),
+    5: dict(hips=(0, .11, -.13, 2, 0, -28), sd=(-.70, -.30, -.52), fr=(-.16, .40, .07, -50, 12)),
+    10: dict(hips=(0, .20, -.44, 14, 0, -42), waist=(10, 0, -10), chest=(8, 0, -10), head=(-2, 0, 2),
+             hr=(-.60, .20, 1.24), pr=(-.8, .6, .1), sd=(-.80, .34, -.22), hl=(.30, -.52, 1.74), pl=(.5, -.7, -1), sh=(-6, 0, 8),
+             fr=(-.19, .56, 0, -54, 0), wu=(16, 6, .62), wd=(12, -6, .62)),
     # gather light
     15: dict(sd=(-.78, .52, .22), hr=(-.60, .12, 1.62)),
-    20: dict(hips=(0, .20, -.27, 4, 0, -44), waist=(-3, 0, -11), chest=(-8, 3, -10), head=(4, 0, -2),
-             hr=(-.50, .10, 1.93), pr=(-.9, .25, -.35), sd=(-.52, .42, .76), hl=(.36, -.44, 1.42), sh=(-8, 0, -8),
+    20: dict(hips=(0, .28, -.36, 4, 0, -46), waist=(-3, 0, -12), chest=(-9, 4, -12), head=(-2, 0, -2),
+             hr=(-.52, .20, 1.93), pr=(-.9, .25, -.35), sd=(-.46, .56, .70), hl=(.24, -.64, 1.97), pl=(.4, -.8, -1), sh=(-4, 0, 2),
              wu=(34, -8, .42), wd=(28, 4, .42)),
-    24: dict(hips=(0, .24, -.36, 8, 0, -46), waist=(-4, 0, -12), chest=(-10, 3, -12), head=(6, 0, -2), sd=(-.48, .56, .68), hr=(-.48, .16, 1.93),
-             fl=(.07, -.26, 0, 12, 0), fr=(-.17, .42, 0, -50, 8), sh=(-8, 0, -8), wu=(38, -8, .40), wd=(32, 4, .40)),
+    24: dict(hips=(0, .32, -.47, 9, 0, -48), waist=(-4, 0, -13), chest=(-11, 4, -14), head=(-2, 0, -2), sd=(-.40, .68, .60), hr=(-.50, .26, 1.92), hl=(.24, -.68, 2.00),
+             fl=(.07, -.26, 0, 12, 0), fr=(-.19, .56, 0, -52, 10), sh=(-4, 0, 2), wu=(38, -8, .40), wd=(32, 4, .40)),
     # leap
-    26: dict(hips=(0, .02, -.16, 10, 0, -36), fl=(.07, -.28, 0, 10, 38), fr=(-.16, .40, 0, -44, 52)),
-    28: dict(fl=(.09, -.38, .16, 6, 52), fr=(-.10, -.10, .20, -26, 50), hips=(0, -.36, .12, 2, 0, -30), wu=(-6, -14, 1.15), wd=(-4, 8, 1.15)),
-    30: dict(hips=(0, -.70, .27, -5, 0, -24), waist=(-9, 0, -8), chest=(-15, 0, -10), head=(8, 0, 0), hr=(-.26, .12, 2.08), pr=(-.9, .1, .1),
-             sd=(-.20, .86, .46), hl=(.62, -.26, 1.56), pl=(.9, .3, -.3), sh=(-12, 0, 38), fl=(.11, -.50, .36, 6, 48), fr=(-.07, -.98, .44, -12, 5)),
+    26: dict(hips=(0, .02, -.16, 10, 0, -36), fl=(.07, -.28, 0, 10, 38), fr=(-.18, .54, 0, -44, 52)),
+    28: dict(fl=(.09, -.38, .16, 6, 52), fr=(-.10, .0, .22, -26, 50), hips=(0, -.36, .14, 2, 0, -30), wu=(2, -16, 1.25), wd=(2, 8, 1.25)),
+    30: dict(hips=(0, -.70, .32, -8, 0, -24), waist=(-10, 0, -9), chest=(-17, 0, -11), head=(2, 0, 0), hr=(-.26, .14, 2.08), pr=(-.9, .1, .1),
+             sd=(-.20, .86, .46), hl=(.62, -.26, 1.56), pl=(.9, .3, -.3), sh=(-12, 0, 38), fl=(.11, -.42, .40, 6, 62), fr=(-.07, -.98, .58, -12, 8)),
     32: dict(sd=(-.16, .72, .68), hr=(-.24, .06, 2.12)),
     33: dict(hips=(0, -1.06, .15, 4, 0, -10), waist=(-2, 0, -4), chest=(-9, 0, -6), sd=(-.16, .42, .90), hr=(-.22, -.06, 2.12),
              fl=(.14, -.68, .22, 12, 44), fr=(-.04, -1.66, .24, -6, -16)),
@@ -1750,12 +1777,12 @@ AK = {
     35: dict(hips=(0, -1.24, -.10, 12, 0, 12), waist=(8, 0, 6), chest=(7, 0, 8), sd=(-.05, -.74, .67), hr=(-.10, -.50, 1.84), fr=(-.02, -1.92, .05, -5, -14),
              fl=(.16, -.76, .07, 16, 42), hl=(.68, -.10, 1.44), sh=(-6, -8, 55)),
     36: dict(sd=(.10, -.98, .12), hr=(-.02, -.60, 1.52), fr=(-.02, -1.94, 0, -5, 0)),
-    HIT: dict(hips=(0, -1.34, -.33, 15, 0, 27), waist=(11, 0, 9), chest=(13, 0, 11), head=(12, 0, 6), sd=(.23, -.86, -.44), hr=(.04, -.60, 1.27),
-              pr=(-.9, .2, -.2), hl=(.66, .06, 1.28), pl=(.7, .8, 0), sh=(6, -14, 66), fl=(.17, -.78, 0, 18, 40), wu=(-20, 12, 1.30), wd=(-16, -4, 1.30)),
+    HIT: dict(hips=(0, -1.34, -.33, 15, 0, 27), waist=(11, 0, 9), chest=(13, 0, 11), head=(0, 0, 4), sd=(.23, -.86, -.44), hr=(.04, -.60, 1.27),
+              pr=(-.9, .2, -.2), hl=(.66, .06, 1.28), pl=(.7, .8, 0), sh=(6, -14, 66), fl=(.17, -.78, 0, 18, 40), wu=(16, 2, 1.18), wd=(16, -2, 1.18)),
     # hold
     40: dict(hips=(0, -1.38, -.37, 18, 0, 31), waist=(13, 0, 10), chest=(15, 0, 13), sd=(.31, -.80, -.51), hr=(.08, -.58, 1.22), hl=(.68, .12, 1.26)),
-    49: dict(hips=(0, -1.36, -.35, 16, 0, 29), waist=(12, 0, 9), chest=(14, 0, 12), head=(10, 0, 4), sd=(.31, -.80, -.50), hr=(.08, -.58, 1.22), hl=(.67, .10, 1.27),
-             sh=(4, -12, 62), fr=(-.02, -1.94, 0, -5, 0), fl=(.17, -.78, 0, 18, 40), wu=(-10, 6, 1.15), wd=(-8, -2, 1.15)),
+    49: dict(hips=(0, -1.36, -.35, 16, 0, 29), waist=(12, 0, 9), chest=(14, 0, 12), head=(-2, 0, 3), sd=(.31, -.80, -.50), hr=(.08, -.58, 1.22), hl=(.67, .10, 1.27),
+             sh=(4, -12, 62), fr=(-.02, -1.94, 0, -5, 0), fl=(.17, -.78, 0, 18, 40), wu=(12, 2, 1.08), wd=(12, -2, 1.08)),
     # recover: spring back into guard
     53: dict(hips=(0, -1.28, -.27, 8, 0, 14), waist=(4, 0, 4), chest=(4, 0, 4), sd=(.02, -.90, -.18), hr=(-.16, -.56, 1.40), fr=(-.02, -1.94, 0, -6, 14), fl=(.17, -.78, 0, 18, 46),
              wu=(24, -14, .9), wd=(18, 8, .9)),
@@ -1801,22 +1828,22 @@ DEF = 62
 DK = {
     5: dict(hips=(0, .10, -.05, -5, 0, -30), waist=(-3, 0, -5), chest=(-5, 0, -3), hl=(.34, -.34, 1.62), pl=(.8, .1, -.7), sh=(-10, 0, 0), hr=(-.62, .10, 1.44), sd=(-.72, .10, -.25), pr=(-.8, .7, 0),
             fl=(.10, -.36, .10, 14, -8), wu=(12, -10, 1.1), wd=(8, 6, 1.1)),
-    9: dict(fl=(.13, -.46, 0, 15, 0), fr=(-.13, .24, 0, -48, 0)),
-    10: dict(hips=(0, .00, -.40, 13, 0, -26), waist=(7, 0, 2), chest=(8, 0, 6), head=(6, 0, 2), hl=(-.02, -.46, 1.36), pl=(.75, -.15, -.6), sh=(-7, 0, 2),
-             hr=(-.60, .24, 1.40), pr=(-.7, .6, .2), sd=(-.62, .60, .42), wu=(-44, 10, .55), wd=(-36, -8, .60), plant=(1,)),
-    12: dict(fr=(-.20, .44, 0, -56, 14)),
-    24: dict(hips=(0, -.02, -.42, 14, 0, -25), waist=(8, 0, 2), chest=(9, 0, 6), fl=(.13, -.46, 0, 15, 0), fr=(-.20, .44, 0, -56, 14), sh=(-7, 0, 2), hl=(-.02, -.46, 1.36), head=(6, 0, 2),
-             hr=(-.60, .24, 1.40), sd=(-.62, .60, .42), wu=(-46, 11, .52), wd=(-38, -8, .57)),
+    9: dict(fl=(.22, -.36, 0, 26, 0), fr=(-.13, .24, 0, -48, 0)),
+    10: dict(hips=(0, .02, -.50, 13, 0, -14), waist=(8, 0, 0), chest=(8, 0, 2), head=(-6, 0, 1), hl=(.0, -.56, 1.40), pl=(.75, -.15, -.6), sh=(-7, 0, 2),
+             hr=(-.70, .12, 1.36), pr=(-.8, .6, .2), sd=(-.80, .34, -.30), wu=(-46, 8, .62), wd=(-40, -8, .66), kl=(.75, -.75, 0), plant=(1,)),
+    12: dict(fr=(-.32, .46, 0, -58, 14)),
+    24: dict(hips=(0, .0, -.52, 14, 0, -13), waist=(9, 0, 0), chest=(9, 0, 2), fl=(.22, -.36, 0, 26, 0), fr=(-.32, .46, 0, -58, 14), sh=(-7, 0, 2), hl=(.0, -.56, 1.40), head=(-6, 0, 1),
+             hr=(-.70, .12, 1.36), sd=(-.80, .34, -.30), wu=(-50, 9, .58), wd=(-43, -8, .62)),
     # the blow lands at 26
-    27: dict(hips=(0, .20, -.47, 4, 0, -30), waist=(4, 0, 0), chest=(-4, 0, 2), head=(18, 0, 4), sh=(-15, 0, 4), hl=(-.02, -.40, 1.38), fl=(.13, -.30, 0, 15, 0), fr=(-.21, .62, 0, -58, 18),
-             hr=(-.62, .16, 1.34), sd=(-.70, .50, .30), wu=(-30, 4, .72), wd=(-24, -2, .75)),
-    31: dict(hips=(0, .24, -.42, 14, 0, -25), waist=(8, 0, 2), chest=(8, 0, 6), head=(5, 0, 2), sh=(-5, 0, 2), hl=(-.02, -.47, 1.36), fl=(.13, -.22, 0, 15, 0), fr=(-.21, .68, 0, -58, 16),
-             hr=(-.60, .24, 1.41), sd=(-.62, .60, .44), wu=(-50, 12, .50), wd=(-40, -8, .55)),
-    44: dict(hips=(0, .22, -.40, 13, 0, -25), waist=(8, 0, 2), chest=(8, 0, 6), sh=(-6, 0, 2), hl=(-.02, -.46, 1.36), fl=(.13, -.22, 0, 15, 0), fr=(-.21, .68, 0, -58, 14), hr=(-.60, .24, 1.41),
-             sd=(-.62, .60, .44), wu=(-44, 10, .55), wd=(-36, -8, .60), plant=(1,)),
+    27: dict(hips=(0, .22, -.57, 3, 0, -20), waist=(4, 0, -2), chest=(-5, 0, 0), head=(12, 0, 6), sh=(-15, 0, 4), hl=(.0, -.50, 1.42), fl=(.22, -.20, 0, 26, 0), fr=(-.33, .64, 0, -60, 18),
+             hr=(-.74, .06, 1.42), sd=(-.86, .10, -.10), wu=(-28, 0, .85), wd=(-22, 0, .88)),
+    31: dict(hips=(0, .26, -.51, 14, 0, -13), waist=(9, 0, 0), chest=(9, 0, 2), head=(-6, 0, 1), sh=(-5, 0, 2), hl=(.0, -.57, 1.40), fl=(.22, -.12, 0, 26, 0), fr=(-.33, .70, 0, -60, 16),
+             hr=(-.70, .12, 1.36), sd=(-.80, .36, -.28), wu=(-54, 10, .56), wd=(-46, -8, .60)),
+    44: dict(kl=(.75, -.75, 0), hips=(0, .24, -.49, 13, 0, -13), waist=(8, 0, 0), chest=(8, 0, 2), sh=(-6, 0, 2), hl=(.0, -.56, 1.40), fl=(.22, -.12, 0, 26, 0), fr=(-.33, .70, 0, -60, 14), hr=(-.70, .12, 1.36),
+             sd=(-.80, .34, -.30), wu=(-46, 8, .62), wd=(-40, -8, .66), plant=(1,)),
     47: dict(plant=(0,)),
     50: dict(hips=(0, .15, -.22, 4, 0, -24), waist=(1, 0, -1), chest=(0, 0, 3), fr=(-.17, .46, .08, -52, 20), hl=(.34, -.38, 1.40), pl=(.85, .1, -.5), sh=(-12, 0, 8), wu=(6, -4, 1.1), wd=(4, 4, 1.1)),
-    54: dict(fr=(-.13, .24, 0, -48, 0), fl=(.13, -.22, 0, 15, 0), sd=(-.68, -.25, -.35), hr=(-.66, .04, 1.44)),
+    54: dict(fr=(-.13, .24, 0, -48, 0), fl=(.22, -.12, 0, 24, 0), sd=(-.68, -.25, -.35), hr=(-.66, .04, 1.44)),
     57: dict(fl=(.10, -.25, .05, 13, 0), hips=(0, .06, -.12, 2, 0, -21)),
     60: dict(fl=(.07, -.26, 0, 12, 0)),
 }
@@ -1839,9 +1866,291 @@ bodies_d, keep_d = bake(dfn, DEF, step=2, fine=(24, 32))
 reach('defend', bodies_d, dfn, (5, 10, 18, 24, 27, 31, 44, 50))
 dkeys = keys_of(bodies_d, keep_d, ST)
 
+# ================================================================ effects
+
+WHITE, LEMON, SUN, AMBER, RED = '#fffdf0', '#ffe98a', '#ffc53a', '#ff9414', '#e8590c'
+
+
+def fan(P, cols, al, tf=None, closed=False):
+    """See-through strip. P: rows x lanes x 3; one colour and one alpha to a lane; tf fades along the rows."""
+    P = np.asarray(P, float)
+    n, k = P.shape[:2]
+    tf = np.ones(n) if tf is None else np.asarray(tf, float)
+    col = np.zeros((n, k, 4))
+    col[..., :3] = np.array([rgb(c) for c in cols])[None]
+    col[..., 3] = np.asarray(al, float)[None] * tf[:, None]
+    f = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + j + 1, i * k + j + 1) for i in range(n if closed else n - 1) for j in range(k - 1)]
+    return Geo(P.reshape(-1, 3), f, col.reshape(-1, 4), 'fx')
+
+
+def halo(rs, cols, al, seg=32):
+    """Flat ring in the XZ plane, facing -Y: one radius, colour and alpha to a lane."""
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    return fan([[(r * math.sin(t), 0, r * math.cos(t)) for r in rs] for t in a], cols, al, closed=True)
+
+
+def shard(a, b, w, c0=WHITE, c1=AMBER, a0=1.0, a1=0.0, cross=True, wide=.25):
+    """Tapered ray from a to b: two crossed kites, so that it shows from every side."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = unit(b - a)
+    x = unit(np.cross(d, (0, .3, 1) if abs(d[2]) < .9 else (0, 1, 0)))
+    out = []
+    for s in ((x, np.cross(d, x)) if cross else (x,)):
+        q = a + (b - a) * wide
+        out.append(Geo([a, q + s * w, b, q - s * w, q], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)],
+                       [(*rgb(c0), a0), (*mix(c0, c1, .6), a0 * .55), (*rgb(c1), a1), (*mix(c0, c1, .6), a0 * .55), (*rgb(c0), a0)], 'fx'))
+    return merge(out)
+
+
+def fxb(name, head, parent='root'):
+    head = np.asarray(head, float)
+    m.bone('fx_' + name, head, head + V(0, 0, .25), parent)
+    return 'fx_' + name
+
+
+def orb(r, c, a, seg=10, rings=6):
+    return ball(r, seg, rings).paint(c, a).use('fx')
+
+
+def play(keys, bone, *k):
+    """k: (frame, scale[, rot[, loc]]). The effect is hidden outside its first and last key."""
+    for f, sc, *rest in k:
+        d = keys.setdefault(f, {}).setdefault(bone, {})
+        d['scale'] = sc if not np.isscalar(sc) else max(sc, HIDDEN)
+        if rest:
+            d['rot'] = rest[0]
+        if len(rest) > 1:
+            d['loc'] = rest[1]
+
+
+HIDDEN = forge.HIDDEN
+
+# -- the slash: ribbons drawn by the blade itself, in four beats, each of several layers
+T_ = np.linspace(32.4, 37.7, 54)
+swept = [solve(att(t), ref) for t in T_]
+edge = lambda k: np.array([b.at('sword', raise_(GRIP + V(0, -BL * k, 0))) for b in swept])
+glowup = smoothstep(T_, 32.4, 34.6)
+wide = .35 + .65 * smoothstep(T_, 32.4, 35.0)      # the tail of the arc runs out to a point
+E0, E1 = edge(0), edge(1)
+lanes = lambda ks: np.stack([E0 + (E1 - E0) * (1.02 - (1.02 - k) * wide)[:, None] for k in ks], 1)
+LAYERS = [(lanes((.28, .62, .84, 1.10, 1.101)), (RED, AMBER, AMBER, AMBER, AMBER), (0, .30, .62, .72, 0)),
+          (lanes((.60, .80, .801, 1.045, 1.046)), (AMBER, SUN, SUN, SUN, SUN), (0, .35, .85, .95, 0)),
+          (lanes((.84, .90, .901, .995, .996)), (LEMON, LEMON, WHITE, WHITE, WHITE), (0, .7, 1, 1, 0)),
+          (lanes((.52, .525, .535, .54)), (LEMON, LEMON, SUN, SUN), (0, .8, .8, 0)),
+          (lanes((.700, .705, .720, .725)), (WHITE, WHITE, LEMON, LEMON), (0, .9, .9, 0)),
+          (lanes((1.135, 1.14, 1.155, 1.16)), (SUN, LEMON, LEMON, SUN), (0, .95, .95, 0))]
+CUTS = [32.4, 34.0, 35.0, 36.0, 37.7]
+for i in range(4):
+    a, b = np.searchsorted(T_, CUTS[i]), min(np.searchsorted(T_, CUTS[i + 1]) + 1, len(T_))
+    bn = fxb(f'arc{i + 1}', edge(.8)[-1])          # all fold away together, into the hit
+    for P, c, al in LAYERS:
+        q = np.unique(np.r_[np.arange(a, b, 1 if i in (1, 2) else 2), b - 1])
+        m.add(fan(P[q], c, al, glowup[q]), bn)
+    play(akeys, bn, (33 + i, 0), (34 + i, 1), (40, 1), (43, 0))
+bn = fxb('streak', edge(.75)[-1])
+for k, a, b, w, c in ((1.17, 8, 46, .012, LEMON), (1.24, 16, 52, .008, SUN), (.66, 4, 40, .010, WHITE), (.42, 14, 50, .008, SUN), (1.32, 24, 50, .006, AMBER), (.86, 0, 30, .007, WHITE)):
+    e, g_ = edge(k)[a:b:3], edge(k + w / BL * 1.6)[a:b:3]
+    t = np.linspace(0, 1, len(e))
+    m.add(fan(np.stack([2 * e - g_, e, g_], 1), (AMBER, c, AMBER), (0, 1, 0), np.sin(np.pi * t ** .7) ** .7), bn)
+play(akeys, bn, (35, 0), (37, 1), (41, 1.03), (47, 1.12, (0, 0, 0), (0, -.10, .10)), (50, 0))
+
+# -- the gathering of light
+core_fx = lambda n: fxb(n, CORE, 'sword')
+for j in range(3):
+    bn = core_fx(f'mote{j + 1}')
+    out = []
+    for i in range(13):
+        d = unit(rnd.normal(size=3))
+        r0 = rnd.uniform(.45, 1.15)
+        L = rnd.uniform(.18, .42)
+        out.append(shard(CORE + d * r0, CORE + d * (r0 + L), rnd.uniform(.026, .046), WHITE, SUN, 1, .0, True, .22))
+    m.add(merge(out), bn)
+    f = 9 + 4 * j
+    play(akeys, bn, (f, 0), (f + 1, 1.25, (0, -30, 0)), (f + 5, .62, (0, 40, 0)), (f + 9, .05, (0, 120, 0)), (f + 10, 0))
+bn = core_fx('halo')
+lay2 = lambda g: g.rot(-90, 0, 0).move(*CORE)          # face the flat of the blade
+H = [halo((.115, .125, .150), (SUN, WHITE, AMBER), (0, 1, 0), 20), halo((.20, .212, .232), (SUN, LEMON, AMBER), (0, .9, 0), 24)]
+for i in range(12):
+    a = 2 * math.pi * i / 12
+    d = V(math.sin(a), 0, math.cos(a))
+    H.append(shard(d * .16, d * (.34 if i % 2 == 0 else .27), .016, WHITE, AMBER, 1, 0, False))
+m.add(lay2(merge(H)), bn)
+m.add(orb(.085, WHITE, .8, 8, 5).move(*CORE), bn)
+m.add(orb(.14, SUN, .30, 8, 5).move(*CORE), bn)
+play(akeys, bn, (12, 0), (16, .55, (0, 0, 0)), (22, 1.0, (0, 0, 70)), (25, 1.35, (0, 0, 110)), (30, 1.05, (0, 0, 170)), (34, .9, (0, 0, 220)), (37, 1.3, (0, 0, 260)), (42, 0))
+bn = core_fx('aura')
+S0, S1 = raise_(GRIP + V(0, -.2, 0)), raise_(GRIP + V(0, -BL * 1.06, 0))
+zz = np.linspace(0, 1, 9)
+wd = np.interp(zz, [0, .1, .6, .8, 1], [.10, .15, .14, .18, .0]) * SIZE
+for ax, k in ((V(1, 0, 0), 1), (V(0, 0, 1), .55)):
+    c = S0 + (S1 - S0) * zz[:, None]
+    m.add(fan(np.stack([c - ax * wd[:, None] * k * 1.25, c - ax * wd[:, None] * k * .7, c, c + ax * wd[:, None] * k * .7, c + ax * wd[:, None] * k * 1.25], 1),
+              (AMBER, SUN, WHITE, SUN, AMBER), (0, .38, .30, .38, 0), .4 + .6 * zz), bn)
+play(akeys, bn, (17, 0), (23, 1), (30, 1.02), (37, 1.04), (46, 1), (51, 0))
+# A sun wheel on the ground while the light is drawn in.
+bn = fxb('sigil', (0, 0, .02))
+g = [halo((.98, 1.02, 1.05), (AMBER, LEMON, AMBER), (0, .95, 0), 40), halo((.70, .73, .75), (AMBER, SUN, AMBER), (0, .9, 0), 32), halo((.30, 1.0), (AMBER, SUN), (0, .26), 24)]
+for i in range(16):
+    a = 2 * math.pi * i / 16
+    d = V(math.sin(a), 0, math.cos(a))
+    g.append(shard(d * (.76 if i % 2 == 0 else 1.06), d * (.97 if i % 2 == 0 else 1.30), .07 if i % 2 == 0 else .045, LEMON, AMBER, .9, .1, False, .12))
+m.add(merge(g).rot(90, 0, 0).move(0, .08, .02), bn)
+play(akeys, bn, (7, 0), (12, .9, (0, 0, -20)), (20, 1.08, (0, 0, 40)), (26, 1.25, (0, 0, 100)), (30, 0, (0, 0, 130)))
+
+# -- the hit: a sunburst, separate rays, shock rings, sparks and glowing cracks
+hb_ = solve(att(HIT), ref)
+HP = hb_.at('sword', raise_(GRIP + V(0, -BL * .80, 0)))
+TP = solve(att(HIT + 2), ref).at('sword', TIP) * V(1, 1, 0) + V(0, 0, .02)
+print('blow lands at', HP.round(2), 'blade tip on the ground at', TP.round(2))
+bn = fxb('burst', HP)
+out = []
+for i in range(16):
+    a, e = 2 * math.pi * i / 16 + rnd.uniform(-.12, .12), rnd.uniform(-.25, .95)
+    d = unit(V(math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
+    out.append(shard(HP + d * .10, HP + d * rnd.uniform(.55, 1.05), rnd.uniform(.07, .12), WHITE, AMBER, 1, 0, True, .3))
+m.add(orb(.44, AMBER, .22).move(*HP), bn)
+m.add(orb(.30, SUN, .45).move(*HP), bn)
+m.add(merge(out), bn)
+m.add(orb(.18, WHITE, 1.0).move(*HP), bn)
+play(akeys, bn, (36, 0), (38, 1.12), (41, 1.0, (0, 0, 14)), (45, .7, (0, 0, 24)), (49, 0))
+bn = fxb('rays', HP)
+out = []
+for i in range(18):
+    a = 2 * math.pi * i / 18
+    d = unit(V(math.sin(a), rnd.uniform(-.35, .35), math.cos(a)))
+    r1 = rnd.uniform(1.15, 1.9)
+    out.append(shard(HP + d * .42, HP + d * r1, .030 + .03 * (i % 3 == 0), LEMON, AMBER, .95, 0, i % 3 == 0, .16))
+m.add(merge(out), bn)
+play(akeys, bn, (36, 0), (39, .85, (0, 0, 0)), (43, 1.15, (0, 10, 0)), (48, 1.35, (0, 18, 0)), (52, 0))
+bn = fxb('shock', HP * V(1, 1, 0) + V(0, 0, .04))
+c = HP * V(1, 1, 0) + V(0, 0, .04)
+m.add(halo((.62, .86, .97, 1.02), (AMBER, SUN, WHITE, SUN), (0, .45, 1, 0), 40).rot(90, 0, 0).move(*c), bn)
+m.add(halo((.40, .55, .60), (AMBER, LEMON, SUN), (0, .8, 0), 32).rot(90, 0, 0).move(*c), bn)
+n = 28
+a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+crown_ = np.array([[(math.sin(t) * .92, math.cos(t) * .92, 0), (math.sin(t) * 1.02, math.cos(t) * 1.02, .10 + .14 * (i % 2)), (math.sin(t) * 1.14, math.cos(t) * 1.14, .22 + .24 * (i % 2))] for i, t in enumerate(a)]) + c
+m.add(fan(crown_, (LEMON, SUN, AMBER), (.85, .4, 0), closed=True), bn)
+play(akeys, bn, (36, 0), (38, .55), (42, 1.25), (47, 1.65), (50, 0))
+bn = fxb('crack', TP)
+for lay_, (wk, c0, c1, al) in enumerate(((2.4, AMBER, RED, .5), (1.0, WHITE, SUN, 1.0))):
+    out = []
+    r2 = np.random.RandomState(11)
+    for i in range(9):
+        a = 2 * math.pi * i / 9 + r2.uniform(-.2, .2)
+        L = r2.uniform(.55, 1.15) * (1.25 if math.cos(a) < -.3 else 1)
+        k = np.linspace(0, 1, 6)
+        d, s_ = V(math.sin(a), math.cos(a), 0), V(math.cos(a), -math.sin(a), 0)
+        j = r2.uniform(-.09, .09, 6) * (k > 0)
+        p = TP + d * (k * L)[:, None] + s_ * j[:, None] + V(0, 0, .004 * lay_)
+        w = .034 * wk * (1 - k)[:, None] + .002
+        out.append(fan(np.stack([p - s_ * w, p, p + s_ * w], 1), (c1, c0, c1), (0 if lay_ == 0 else .6, al, 0 if lay_ == 0 else .6), 1 - .7 * k))
+        if i % 2 == 0:
+            b0 = p[3]
+            d2 = unit(d + s_ * r2.choice([-1, 1]) * .9)
+            q = b0 + d2 * (np.linspace(0, .34, 4))[:, None] * L
+            s2 = V(-d2[1], d2[0], 0)
+            w = .018 * wk * np.linspace(1, 0, 4)[:, None] + .001
+            out.append(fan(np.stack([q - s2 * w, q, q + s2 * w], 1), (c1, c0, c1), (0, al, 0), np.linspace(.8, .2, 4)))
+    m.add(merge(out), bn)
+play(akeys, bn, (37, 0), (40, 1), (52, 1.04), (59, 0))
+bn = fxb('ember', TP)
+out = []
+for i in range(22):
+    a, e = rnd.uniform(0, 2 * math.pi), rnd.uniform(.25, 1.35)
+    d = V(math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))
+    r0 = rnd.uniform(.35, 1.2)
+    out.append(shard(TP + d * r0, TP + d * (r0 + rnd.uniform(.08, .18)), rnd.uniform(.016, .034), LEMON, AMBER, 1, .3, True, .5))
+m.add(merge(out), bn)
+play(akeys, bn, (37, 0), (39, .5), (45, 1.15, (0, 0, 25), (0, 0, .05)), (53, 1.45, (0, 0, 45), (0, 0, .12)), (58, 0, (0, 0, 50), (0, 0, .1)))
+
+# -- the barrier: rings, rays, hexagon panels, sun glyph and runes, each turning on its own bone
+WC = V(.02, -1.02, 1.32)
+face_ = lambda g, d=0.0: g.warp(lambda v: v + np.stack([0 * v[:, 0], .26 * (v[:, 0] ** 2 + v[:, 2] ** 2) - d, 0 * v[:, 0]], 1)).move(*WC)
+bn = fxb('ward', WC)
+m.add(face_(halo((.0, .45, .9, 1.16), (LEMON, SUN, SUN, AMBER), (.05, .10, .20, .34), 40)), bn)
+m.add(face_(halo((1.12, 1.17, 1.20, 1.24), (AMBER, LEMON, WHITE, SUN), (0, .9, 1, 0), 48), .01), bn)
+m.add(face_(halo((.98, 1.0, 1.02), (AMBER, LEMON, AMBER), (0, .9, 0), 40), .01), bn)
+W_ = [(10, 1.0), (24, 1.0), (26, .90), (28, 1.10), (32, 1.0), (45, 1.0)]
+back_ = lambda f: float(np.interp(f, [25, 28, 31], [0, .16, .22]))
+
+
+def ward(bone, t0, t1, spin, grow=1.0):
+    ks = [(t0, 0, (0, 0, 0))]
+    for f, s_ in [(t0 + 3, 1.12)] + [q for q in W_ if q[0] > t0 + 3]:
+        ks.append((f, s_ * grow, (0, spin * (f - t0), 0), (0, back_(f), 0)))
+    play(dkeys, bone, *ks, (t1, 0, (0, spin * (t1 - t0), 0), (0, .22, 0)))
+
+
+ward(bn, 9, 50, 0)
+bn = fxb('wrays', WC)
+out = []
+for i in range(24):
+    a = 2 * math.pi * i / 24
+    d = V(math.sin(a), 0, math.cos(a))
+    big = i % 3 == 0
+    out.append(shard(d * .42, d * (1.52 if big else 1.0 if i % 3 == 1 else .86), .050 if big else .028, WHITE, SUN, .95, .0 if big else .15, False, .22))
+m.add(face_(merge(out), .02), bn)
+ward(bn, 10, 49, 2.6)
+bn = fxb('whex', WC)
+out = []
+for i in range(10):
+    a = 2 * math.pi * i / 10
+    hx = np.array([(math.sin(t), 0, math.cos(t)) for t in np.arange(6) * math.pi / 3])
+    c = V(math.sin(a), 0, math.cos(a)) * .76
+    P = np.stack([c + hx * .10, c + hx * .165, c + hx * .185, c + hx * .20], 1)
+    out.append(fan(P, (AMBER, SUN, WHITE, SUN), (.10, .36, 1, 0), closed=True))
+    out.append(shard(c - V(math.sin(a), 0, math.cos(a)) * .07, c + V(math.sin(a), 0, math.cos(a)) * .09, .035, WHITE, SUN, .9, .6, False, .5))
+m.add(face_(merge(out), .035), bn)
+ward(bn, 11, 48, -3.4)
+bn = fxb('wsun', WC)
+out = [halo((.30, .325, .35), (AMBER, WHITE, AMBER), (0, 1, 0), 28), halo((.0, .12, .15), (WHITE, LEMON, AMBER), (.55, .5, 0), 16)]
+for i in range(12):
+    a = 2 * math.pi * i / 12
+    d = V(math.sin(a), 0, math.cos(a))
+    out.append(shard(d * .15, d * (.29 if i % 2 == 0 else .23), .026, WHITE, AMBER, 1, .3, False, .2))
+m.add(face_(merge(out), .05), bn)
+ward(bn, 11, 47, 5)
+bn = fxb('wrune', WC)
+out = []
+for i in range(14):
+    a = 360 * i / 14
+    gl = RUNES[i % len(RUNES)]
+    for st in gl:
+        p = [NODE[int(q)] * (.030, .045) for q in st]
+        for (x0, z0), (x1, z1) in zip(p[:-1], p[1:]):
+            if (x0, z0) == (x1, z1):
+                continue
+            q0, q1 = V(x0, 0, z0 + 1.34), V(x1, 0, z1 + 1.34)
+            s_ = unit(np.cross(q1 - q0, (0, 1, 0))) * .009
+            out.append(Geo([q0 - s_, q0 + s_, q1 + s_, q1 - s_], [(0, 1, 2, 3)], [(*rgb(LEMON), .95)] * 4, 'fx').rot(0, a, 0))
+m.add(face_(merge(out), .03), bn)
+ward(bn, 12, 47, 1.8)
+# The blow strikes the barrier.
+FP = WC + V(.05, -.12, .10)
+bn = fxb('flash', FP)
+out = []
+for i in range(20):
+    a = 2 * math.pi * i / 20 + rnd.uniform(-.1, .1)
+    d = unit(V(math.sin(a), rnd.uniform(-.7, .0), math.cos(a)))
+    out.append(shard(FP + d * .08, FP + d * rnd.uniform(.5, 1.25), rnd.uniform(.03, .07), WHITE, AMBER, 1, 0, i % 2 == 0, .25))
+m.add(merge(out), bn)
+m.add(orb(.16, WHITE, .95).move(*FP), bn)
+m.add(halo((.45, .62, .68), (AMBER, WHITE, SUN), (0, .9, 0), 32).move(*FP), bn)
+play(dkeys, bn, (24, 0), (26, 1.25), (29, 1.0, (0, 12, 0)), (34, 0, (0, 20, 0)))
+# The shield foot strikes the ground.
+SP = bodies_d[11].at('shield', SHFOOT) * V(1, 1, 0) + V(0, 0, .03)
+bn = fxb('slam', SP)
+m.add(halo((.45, .66, .74), (AMBER, LEMON, SUN), (0, .9, 0), 32).rot(90, 0, 0).move(*SP), bn)
+out = []
+for i in range(12):
+    a = 2 * math.pi * i / 12
+    d = unit(V(math.sin(a), math.cos(a), .35 + .3 * (i % 2)))
+    out.append(shard(SP + d * .15, SP + d * (.75 if i % 2 else .55), .035, LEMON, AMBER, .9, 0, False, .3))
+m.add(merge(out), bn)
+play(dkeys, bn, (9, 0), (11, .7), (15, 1.35), (18, 0))
 
 m.clip('attack', ATT, akeys, hit=HIT)
 m.clip('defend', DEF, dkeys, guard=(11, 46))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=30, yaw=35, pitch=6), ao=.5, ao_tint='#4a3a70')
+    m.finish(card=dict(clip='attack', frame=30, yaw=35, pitch=6), ao=.36, ao_tint='#4a3a70')

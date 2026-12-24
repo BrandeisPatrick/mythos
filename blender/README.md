@@ -46,26 +46,26 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
   They scale from the bone's head, so put the head where the effect should grow from.
 - Materials: `skin cloth stone bone metal gem`, `glow:#hex` for lit parts, `fx`. Colour comes from vertex colours, so give a
   large part enough vertices (`subdiv`, `res`, `sides`) before `grad`, `tint` or `mottle`.
-- **Surfaces.** The build bakes fine relief into a colour and a normal map: a pattern for each part, worn bright edges and
-  dark creases. Each material has a default; choose a better one with `geo.surface(name, size=1, depth=1)`. Patterns follow
+- **Surfaces.** The build bakes fine relief into a colour and a normal map: a pattern for each part, crisp light edges and
+  soft dark creases. Each material has a default; choose a better one with `geo.surface(name, size=1, depth=1)`. Patterns follow
   the part's own shape (along a horn, across a feather), so set `surface` on parts made with `tube`, `leaf`, `plate`.
 
 | Surface | Looks like | Default for |
 | --- | --- | --- |
-| `hide` | pores and creases | skin |
+| `hide` | smooth skin with soft creases | skin |
 | `scales` | rows of small domed scales | |
 | `feather` | shaft and barbs, on a `leaf` | |
 | `membrane` | branching veins | |
-| `growth` | rings and grain, on a `tube` | bone |
-| `rock`, `cracked` | strata and pits; plates split by cracks | stone, - |
-| `metal`, `engraved` | scratches and dents; carved scrollwork | metal, - |
-| `weave`, `leather` | cloth folds; pebbled creases | cloth, - |
+| `growth` | even rings, on a `tube` | bone |
+| `rock`, `cracked` | smooth stone with a few clean joints; plates split by lines | stone, - |
+| `metal`, `engraved` | polished; carved scrollwork | metal, - |
+| `weave`, `leather` | soft cloth folds; smooth leather | cloth, - |
 | `gem`, `smooth` | facets; nearly plain | gem, - |
 
 - **Range.** Pass `range='melee'` or `range='ranged'` to `Monster`. In a duel the rival stands 7.4 m in front. The game carries
   a melee monster forward, so its blow should land 2.5 to 4 m in front of its own origin at the `hit` frame. A ranged effect
   should reach 5.5 to 7 m in front (-Y), at about 1.5 m height, at the `hit` frame.
-- Budget: 120,000 triangles, 140 bones. Spend it: detail is the point.
+- Budget: 120,000 triangles, 140 bones. Spend it on smooth curves first, then on designed detail.
 
 ## Look
 
@@ -81,21 +81,34 @@ sets that style. What they share is the ink line, the cel light and the level of
 - **Animation.** Anticipation, a fast strike (3 to 5 frames), a held impact pose, overlap, settle. The whole body moves, from
   the hips out. Tails, capes, wings and hair drag behind (`wave`). Attack 50 to 75 frames, defend 50 to 65, idle 60 to 90.
 
-## Detail bar
+## Clean but detailed
 
-The person who ordered these asked for *much, much more detail*. Work at three sizes, and finish all three:
+The person who ordered these wants monsters that are **smooth and clean, and still richly detailed**. Think of a polished
+collector's figure: large flowing surfaces, crisp edges, and detail that is designed, placed and finished.
 
-1. **Large**: silhouette and body masses (6 m away).
-2. **Medium**: every large surface is broken up. Overlapping plates, muscle groups, trim, straps, buckles, segmented
-   fingers, folds. No bare smooth area bigger than the monster's own hand.
-3. **Small**: things found only up close. Rivets, engraved lines, rune marks, chipped edges, chain links, stitches, scars,
-   wrinkles round the eyes and mouth, gums, tongue, nostrils, claws with cuticles, growth rings on horns, gem settings.
+- **Smooth forms.** Round, tapering volumes with flowing curves: raise `sides`, `res`, `seg` and `subdiv` until no facet shows
+  on the outline. Soft joins: `fuse` limbs into the body. No `displace` on living parts, no random jitter of position, size or tilt.
+- **Detail by design.** Overlapping plates in ordered rows that grow and shrink evenly, matching trim, inlaid lines that follow
+  the form, one gem where the eye should go, neat segments, clean feather and scale rows, crisp folds. Every piece has a reason.
+- **Rest areas.** Next to each detailed area leave a calm, smooth one. About a third of the surface stays calm. Detail gathers
+  at the head, chest, shoulders, hands and weapon.
+- **Leave out** chips, cracks, scratches, dirt, pits, moss, stitches, rubble, loose straps, tiny spikes and shards, speckle, and
+  anything thinner than 1.5 cm. Merge ten small bits into two good shapes.
+- **Clean colour.** Even areas with a smooth gradient, clear borders between colours, bright and saturated. No `mottle`.
 
-The head gets the most: about a fifth of all triangles. Check it at `zoom=4 cell=900` from the front, three-quarters and side.
+The head still gets about a fifth of all triangles: smooth skull, clean eyes with lids, defined mouth, sharp crest.
+
+## Seen from above
+
+Battles are shown from above: the camera looks down at 58 degrees and sees the monster from behind (`yaw=135`, your side) and
+from the front (`yaw=-45`, the rival's side). Check there first, and finish the top of the head, shoulders, back and weapon:
+`node tools/sheet.mjs <slug> turn yaws=135,-45 pitch=58 cols=2 cell=800`
 
 ## Decks
 
-Monsters come in themed decks of three: a small one (level 3 or 4), a middle one (5 or 6) and a boss (7 or 8). Pass
+Monsters come in themed decks of three: a **small** one (level 3 or 4, about 1.6 m, quick and charming), a **medium** one
+(5 or 6, about 2.4 m, a strong fighter) and an **ace** (7 or 8, 3 m or more, the star of the deck). The size of the design should
+tell the role at a glance: more layers, a bigger crest and grander effects as the role grows. Pass
 `deck='Dragon'` and so on to `Monster`. A deck shares a design language; inside it, silhouettes must differ strongly.
 
 | Deck | Design language | Monsters |
@@ -115,7 +128,7 @@ Monsters come in themed decks of three: a small one (level 3 or 4), a middle one
 - The machine is shared. Use `--draft` while shaping and animating, one build at a time; textures and card art come later.
 - Look at every build: draw sheets and open the pictures. Go from silhouette and proportions, to head and layers of detail
   (close-ups), colour, surfaces, stance, then attack, defend and idle frame by frame. Expect 10 to 18 rounds.
-- Judge it harshly: balloon limbs, bare smooth areas, floating or intersecting parts, parts that tear or detach when they move,
+- Judge it harshly: visible facets, clutter, noisy surfaces, balloon limbs, floating or intersecting parts, parts that tear or detach when they move,
   weak poses, an unreadable face, sliding or sinking feet, effects that show at the wrong time or point the wrong way.
 - Effects need several layers and several beats. Build them from many small shaped parts on their own `fx_*` bones.
 - Card art: choose a dynamic moment and camera in `finish(card=dict(...))` that fills the frame without cropping anything

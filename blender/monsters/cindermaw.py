@@ -7,8 +7,8 @@ from forge import *
 
 # ---------------------------------------------------------------- palette
 OBS, OBS_HI, OBS_DK = '#28161e', '#66343e', '#150b12'
-HIDE, HIDE_HI, HIDE_DK = '#96191f', '#d23a2a', '#3a0f1a'
-BELLY, BELLY_DK = '#d8602c', '#7a1c1c'
+HIDE, HIDE_HI, HIDE_DK = '#b8241f', '#ec5230', '#5c1420'
+BELLY, BELLY_DK = '#ff8a3c', '#5c1518'
 HOT, EMBER, LAVA = '#ffe27a', '#ff7a1f', '#e8330c'
 IVORY = '#f6d9a8'
 GLOW = 'glow:#ff6a1f'
@@ -237,7 +237,7 @@ for q in (1, -1):
         k1, k2 = BALL * .55 + t * .45 + (0, 0, .062), BALL * .2 + t * .8 + (0, 0, .03)
         limbs.append(T([X * (BALL + (0, .04, .0)), X * (BALL * .8 + t * .2 + (0, 0, .04)), X * k1, X * (k1 * .5 + k2 * .5), X * k2, X * t],
                        [.09, .078, .086, .066, .076, .062], sides=10, res=3))
-body = fuse(torso + limbs, voxel=.024, smooth=3, tris=7200, sharp=180)
+body = fuse(torso + limbs, voxel=.024, smooth=3, tris=6600, sharp=180)
 body.v[:, 2] = np.maximum(body.v[:, 2], 0.0)
 tree = lambda g: BVHTree.FromPolygons([tuple(p) for p in g.v], g.f)
 bvh = tree(body)
@@ -647,7 +647,7 @@ def cover_tree():
 
 
 COVER = cover_tree()
-SCALES = Batch('skin', 30, ('hide', .8))
+SCALES = Batch('skin', 180, ('smooth', 1))
 
 
 def scale_geo(w, h, col, bump=.20):
@@ -656,7 +656,7 @@ def scale_geo(w, h, col, bump=.20):
     v = [(-.46 * w, 0, .30 * h), (.46 * w, 0, .30 * h), (.47 * w, 0, -.18 * h), (0, 0, -.60 * h), (-.47 * w, 0, -.18 * h), (0, -bump * w, -.10 * h),
          (.47 * w, t, -.20 * h), (0, t, -.63 * h), (-.47 * w, t, -.20 * h)]
     g = Geo(v, [(5, 1, 0), (5, 2, 1), (5, 3, 2), (5, 4, 3), (5, 0, 4), (2, 3, 7, 6), (3, 4, 8, 7)], sharp=30)
-    k = A([.50, .50, 1.05, 1.35, 1.05, 1.0, .5, .6, .5])
+    k = A([.42, .42, 1.0, 1.35, 1.0, 1.12, .35, .45, .35])
     g.col[:, :3] = np.clip(col, 0, 1) * k[:, None]
     return g
 
@@ -725,7 +725,7 @@ for i in np.random.RandomState(3).permutation(len(bv)):                         
     if b_.startswith(('head', 'neck5')):
         continue
     w = float(np.clip(.36 * FAT.get(b_.split('.')[0], .3), .048, .092))
-    if np.min(np.linalg.norm(A(have) - q, axis=1)) < w * .92:
+    if np.min(np.linalg.norm(A(have) - q, axis=1)) < w * 1.06:
         continue
     if COVER.ray_cast(Vector(q + n * .25), Vector(-n), .24)[0] is not None:
         continue
@@ -822,7 +822,7 @@ def crack(sf, p, d, n, ln, w, rs, depth=0):
 def scar(sf, p, d, n, ln, w, rs, c='#e08a70'):
     pts = trail(sf, A(p, float), d, A(n, float), ln, .18, rs, step=.022)
     e = lambda u: w * math.sin(math.pi * min(max(u, .03), .97)) ** .6
-    draw(sf, pts, lambda u: [(-e(u) * 1.7, .0, HIDE_DK), (-e(u), .014, c), (0, .004, '#3a0a10'), (e(u), .014, c), (e(u) * 1.7, .0, HIDE_DK)], 'skin')
+    draw(sf, pts, lambda u: [(-e(u) * 1.7, .0, HIDE_DK), (-e(u), .009, c), (0, .003, '#3a0a10'), (e(u), .009, c), (e(u) * 1.7, .0, HIDE_DK)], 'skin')
 
 
 # ---------------------------------------------------------------- head
@@ -867,15 +867,15 @@ MOUTH = '#6a1016'
 sk = hull(SKULL)
 sk.paint(HIDE)
 v = sk.v
-sk.tint(OBS, smoothstep(v[:, 2], .06, .16))
-sk.tint(OBS, smoothstep(-v[:, 1], .45, .62) * .7)
+sk.tint(OBS, smoothstep(v[:, 2], .09, .17))
+sk.tint(HIDE_DK, smoothstep(-v[:, 1], .54, .66) * .5)
 sk.tint(HIDE_HI, smoothstep(abs(v[:, 0]) - .12, .0, .08) * (1 - smoothstep(v[:, 2], .0, .05)) * .6)
 sk.tint('#1a0508', (np.exp(-((v[:, 1] + .17) / .10) ** 2 - ((v[:, 2] - .07 - .35 * (v[:, 1] + .17)) / .035) ** 2) * 1.8))
 roof = lambda v, n: (n[:, 2] < -.6) * (abs(v[:, 0]) < .17) * (v[:, 1] < .03) * 1.0
 sk.tint(MOUTH, roof).tint(EMBER, lambda v, n: roof(v, n) * smoothstep(v[:, 1], -.32, -.05) * .8)
 jw = hull(JAW)
 v = jw.v
-jw.paint(HIDE).tint(OBS, 1 - smoothstep(v[:, 2], -.17, -.10)).tint(OBS, smoothstep(-v[:, 1], .42, .58) * .7)
+jw.paint(HIDE).tint(OBS, 1 - smoothstep(v[:, 2], -.18, -.12)).tint(HIDE_DK, smoothstep(-v[:, 1], .46, .60) * .5)
 bed = lambda v, n: (n[:, 2] > .5) * (abs(v[:, 0]) < .14) * 1.0
 jw.tint(MOUTH, bed).tint(EMBER, lambda v, n: bed(v, n) * smoothstep(v[:, 1], -.32, -.05) * .8)
 sk_t, jw_t = tree(sk), tree(jw)
@@ -889,13 +889,13 @@ def colour_of(g):
     return lambda p: g.col[kd.find(Vector(p))[1], :3]
 
 
-HSC, JSC, HRM = Batch('skin', 30, ('hide', .5)), Batch('skin', 30, ('hide', .5)), Batch(GLOW, 180)
+HSC, JSC, HRM = Batch('skin', 180, ('smooth', .5)), Batch('skin', 180, ('smooth', .5)), Batch(GLOW, 180)
 HPL, JPL, HPC = (Batch('stone', 34, ('cracked', .4)) for _ in range(3))
 # Plates first: snout shield, cheeks, brow, then scales wherever the plates leave room.
 for y, w, h in ((-.555, .085, .11), (-.47, .095, .12), (-.38, .10, .13), (-.285, .115, .14)):
     armour((0, y, 0), (0, 0, 1), (0, 1, .1), scale_outline(w, h), thick=.018, bulge=.018, tilt=.014, on=sk_t, to=(HPC, HRM), hot=0, chips=1, carve=y > -.4, groove=OBS_DK)
-armour((0, -.56, -.035), (0, -1, -.12), (0, 0, 1), [(-.026, .04), (0, .055), (.026, .04), (.036, -.02), (.014, -.058), (-.014, -.058), (-.036, -.02)],
-       thick=.018, bulge=.016, tilt=.008, on=sk_t, to=(HPC, HRM), hot=0, carve=True, groove=OBS_DK)
+armour((0, -.50, .012), (0, -1, -.16), (0, 0, 1), [(-.030, .050), (0, .066), (.030, .050), (.050, .0), (.040, -.045), (.014, -.072), (-.014, -.072), (-.040, -.045), (-.050, .0)],
+       thick=.012, bulge=.022, tilt=.006, on=sk_t, to=(HPC, HRM), hot=0, carve=True, groove='#3a0a10', base='#7a1a20', hi='#f0683c')
 for y, z, a, w, h in ((.10, .03, 82, .13, .16), (.0, .02, 88, .13, .16), (-.09, -.01, 95, .12, .14)):
     d = (math.sin(math.radians(a)), 0, math.cos(math.radians(a)))
     armour((0, y, z), d, (0, -1, .1), scale_outline(w, h), thick=.026, bulge=.026, tilt=.03, on=sk_t, to=(HPL, HRM), rim=.006, chips=2, mirror=True, carve=True)
@@ -912,11 +912,11 @@ n1 = limb_scales([(0, .18, .06), (0, 0, .06), (0, -.2, .04), (0, -.4, .02), (0, 
                  on=sk_t, col=colour_of(sk), into=HSC, skip=no_eye, ratio=1.2)
 n2 = limb_scales([(0, .09, -.12), (0, -.1, -.13), (0, -.3, -.125), (0, -.55, -.125)][::-1], [.022, .028, .034, .042], [.3] * 4, (1, 0, 0), arc=(-95, 95),
                  on=jw_t, col=colour_of(jw), into=JSC, skip=lambda q: q[2] > -.092 or q[0] < .004, ratio=1.2)
-for ph, w in ((26, .030), (44, .034), (62, .038)):                                 # the muzzle, seen from the front
-    for th in np.arange(12 if ph < 30 else 4, 130, math.degrees(w * .95 / (.095 * math.sin(math.radians(ph))))):
+for ph, w in ((14, .028), (25, .030), (37, .032), (50, .036), (64, .040)):                                 # the muzzle, seen from the front
+    for th in np.arange(25 if ph < 15 else 12 if ph < 30 else 4, 176, math.degrees(w * .95 / (.095 * math.sin(math.radians(ph))))):
         ph_, th_ = math.radians(ph), math.radians(th)
-        h = sk_t.ray_cast(Vector((0, -.52, -.01)), Vector((math.sin(ph_) * math.sin(th_), -math.cos(ph_), math.sin(ph_) * math.cos(th_))), .4)
-        if h[0] is None or COVER.ray_cast(h[0] + h[1] * .1, -h[1], .095)[0] is not None or h[0][2] < -.09:
+        h = sk_t.ray_cast(Vector((0, -.50, .012)), Vector((math.sin(ph_) * math.sin(th_), -math.cos(ph_), math.sin(ph_) * math.cos(th_))), .4)
+        if h[0] is None or COVER.ray_cast(h[0] + h[1] * .1, -h[1], .095)[0] is not None or h[0][2] < -.125:
             continue
         q, n = A(h[0]), A(h[1])
         d = A([math.sin(th_), .5, math.cos(th_)])
@@ -938,7 +938,7 @@ while y < .02:                                          # lip shields
         x, z = edge(tab, k, y)
         q, n = out_from((0, y, z + dz), (1, 0, 0), on)
         g = slab([(-.5 * w, .02), (.5 * w, .02), (.48 * w, -.018), (-.48 * w, -.018)], .010, .008, CHEAP, 30)
-        g.paint('#5a1420').tint('#b83a30', smoothstep(-g.v[:, 2], -.01, .02) * .8)
+        g.paint('#7a1a20').tint('#f0683c', smoothstep(-g.v[:, 2], -.01, .02) * .8)
         bt.put(lay(g, q, n, (0, 0, up), .003, .006, on, reach=.05))
     y += w * .96
 HSC.done('head', mirror=True, move=on_head)
@@ -968,7 +968,7 @@ def tooth(table, k, y, ln, up, bone, side):
     r = .014 + ln * .13
     c = tube([(x - .012, y, z - up * .020), (x - .004 + out, y - .010, z + up * ln * .55), (x - .014 + out, y + lean, z + up * ln)],
              [(r, r * .8), (r * .66, r * .52), 0], sides=5, res=3, sharp=30, up=(1, 0, 0), cap='none')
-    c.grad('#c98748', '#fff6e0', (0, 0, up)).tint('#7a3a24', rt.uniform(0, .25)).use('bone')
+    c.grad('#e8b878', '#fffdf2', (0, 0, up)).tint('#a8683a', rt.uniform(0, .18)).use('bone').surface('smooth', 1)
     gum = ball((r * 1.35, r * 1.25, .018), 7, 4).move(x - .010, y, z - up * .004).paint('#a8323a').tint('#d85a50', lambda v, n: smoothstep(n[:, 2] * up, -.2, .6) * .6)
     for g in (c, gum):
         m.add(on_head(g.scale(side, 1, 1)), bone)
@@ -1017,9 +1017,9 @@ thorn([(0, -.50, .09), (0, -.54, .18), (0, -.47, .27)], .036, 'head', mirror=Fal
 thorn([(0, -.41, .10), (0, -.42, .15), (0, -.37, .20)], .024, 'head', mirror=False, n=3)
 thorn([(.20, .03, .06), (.29, .14, .08), (.33, .28, .05)], .026, 'head', n=4)
 # Nostrils: flared rims round a live ember.
-nr = ring(1, .32, 14, 6).scale(.030, .019, .024).aim((.093, -.575, .038), (.82, -.45, .35), (0, 1, .4))
+nr = ring(1, .36, 14, 6).scale(.023, .012, .020).aim((.093, -.575, .038), (.82, -.45, .35), (0, 1, .4))
 m.add(on_head(nr.paint(OBS).tint(HIDE, .45)), 'head', mirror=True)
-m.add(on_head(ball((.026, .016, .010), 10, 6).aim((.091, -.574, .037), (.82, -.45, .35), (0, 1, .4)).paint(LAVA).tint(HOT, lambda v, n: smoothstep(n[:, 0], .75, 1)).use(GLOW)), 'head', mirror=True)
+m.add(on_head(ball((.020, .0095, .008), 10, 6).aim((.091, -.574, .037), (.82, -.45, .35), (0, 1, .4)).paint(LAVA).tint(HOT, lambda v, n: smoothstep(n[:, 0], .75, 1)).use(GLOW)), 'head', mirror=True)
 # Eyes: long burning slits that run up and back under the brow, in wrinkled lids.
 EYE = A([(.108, -.268, .036), (.135, -.215, .064), (.172, -.150, .086), (.196, -.085, .112)])
 eye = tube(EYE, [(.004, .004), (.026, .021), (.028, .022), (.004, .004)], sides=10, res=5, sharp=180)
@@ -1118,7 +1118,7 @@ class Wing:
         f = np.atleast_1d(A(f, float))
         u = f * s.end(i, t)
         p = rib_at(i, u) * (1 - t) + rib_at(i + 1, u) * t
-        p[:, 1] += .13 * math.sin(math.pi * t) ** .8 * np.sin(np.pi * np.minimum(u * .95, 1)) * (1 if i < 4 else .3)
+        p[:, 1] += .13 * math.sin(math.pi * t) ** .8 * np.sin(np.pi * np.minimum(u * .95, 1)) * (1 if i < 4 else .85)
         w = np.zeros((len(NAMES), len(u)))
         for j, q in ((i, 1 - t), (i + 1, t)):
             rw = rib_w(RIBS[j][1], u)
@@ -1225,9 +1225,33 @@ class Wing:
         return g
 
 
+    def root_scales(s):
+        """The scaled hide of the back runs out onto the innermost panel, thinning towards the edge."""
+        b, ws, pt = Batch('skin', 180), [], lambda t, u: s.at(4, t, u)[0][0]
+        for k, u in enumerate((.05, .17, .29, .41, .53, .65)):
+            for t in (np.arange(4) + .5 + .5 * (k % 2)) / 4.6 * .62 + .38:
+                if s.rs.rand() < (k - 2) * .16:
+                    continue
+                q, w_ = s.at(4, t, u)
+                q = q[0]
+                x, z = pt(min(t + .04, 1), u) - pt(max(t - .04, 0), u), pt(t, max(u - .04, 0)) - pt(t, u + .04)
+                w = np.linalg.norm(pt(min(t + .067, 1), u) - pt(max(t - .067, 0), u)) * 1.25 * (1 - .08 * k)
+                z, n = unit(z), unit(np.cross(z, x))
+                n = n if n[1] > 0 else -n
+                x = np.cross(-n, z)
+                g = scale_geo(w, w * 1.35, A(forge.rgb(HIDE)) * (1 - .10 * k) * s.rs.uniform(.85, 1.1), .24)
+                lo = (.30 * w - g.v[:, 2]) / w
+                g.v = q + g.v[:, :1] * x + g.v[:, 2:] * z + n * (-g.v[:, 1:2] + .010 + .16 * w * lo[:, None])
+                b.gs.append(g)
+                ws.append(np.repeat(w_[:, :1], len(g.v), axis=1))
+        g = b.geo()
+        g.w = ('custom', NAMES, np.hstack(ws))
+        return g
+
+
 for seed, flip in ((11, False), (23, True)):
     wg = Wing(seed)
-    for g in (wg.sheet(), wg.veins()):
+    for g in (wg.sheet(), wg.veins(), wg.root_scales()):
         m.add(g.mirrored() if flip else g)
 
 RB = Batch('skin', 60)
@@ -1421,17 +1445,21 @@ def ember(p, r, c, alpha=1.0):
     return g.rot(*ry.uniform(0, 90, 3)).move(*p).paint(c, alpha).use('fx')
 
 
-def smoke_curl(c, r, seed, c0='#3a2428', c1='#a08078', a=.62, n=3):
-    """Round puffs with a lit top, as in inked smoke."""
-    rs_ = np.random.RandomState(seed)
-    out = []
-    for i in range(n):
-        g = ball(r * (1 - .22 * i), 9, 6).move(*(A(c) + rs_.uniform(-.8, .8, 3) * r * (i > 0)))
-        t = g.normals()[:, 2]
-        g.col[:, :3] = mix(c0, c1, smoothstep(t, .0, .9))
-        g.col[:, 3] = a * (.75 + .25 * smoothstep(t, -.5, .5))
-        out.append(g)
-    return out
+def wisp(c, d, side, ln, w, c0='#33222a', c1='#806460', a=.66):
+    """A curl of smoke: runs along d, then rolls up towards `side` like a fern."""
+    c, d = A(c, float), unit(d)
+    e = unit(A(side, float) - d * np.dot(side, d))
+    pts = [c, c + d * ln * .30 - e * ln * .07, c + d * ln * .62 + e * ln * .02]
+    r, mid_ = ln * .20, c + d * ln * .74 + e * ln * .22
+    for k in range(6):
+        f = math.radians(-60 + 68 * k)
+        pts.append(mid_ + (d * math.cos(f) + e * math.sin(f)) * r * (1 - .13 * k))
+    n = len(pts)
+    g = tube(pts, [w * q for q in (.12, .55, .95, 1.0, .95, .8, .62, .4, .12)], sides=5, res=2, cap='none', sharp=180)
+    t = np.repeat(np.linspace(0, 1, len(g.v) // 5), 5)
+    g.col[:, :3] = mix(c0, c1, smoothstep(g.normals()[:, 2], -.3, .8))
+    g.col[:, 3] = a * smoothstep(t, 0, .45)
+    return g
 
 
 # The breath, from the outside in: dark smoke, orange, yellow, white core, spiral sparks.
@@ -1450,15 +1478,18 @@ for q in (0, math.pi):
         r = np.interp(t, [0, 1], [.14, .62])
         fx_add(ember(MO + (r * math.cos(a), -t * BEAM, r * math.sin(a)), .016 + .018 * t, HOT if i % 3 else '#ffffff'), 'fx_spiral')
 # Muzzle flare: jagged stars across the jet, and petals of flame.
-for sd_, r0, r1, c0, c1, al, dy in ((31, .30, .80, '#ff7a1c', '#e8330c', .85, .16), (32, .22, .56, '#ffd24a', '#ff9a2a', .95, .20), (33, .13, .34, '#ffffff', '#fff0b0', 1, .24)):
+for sd_, r0, r1, c0, c1, al, dy in ((31, .22, .52, '#ff7a1c', '#e8330c', .85, .36), (32, .16, .38, '#ffd24a', '#ff9a2a', .95, .39), (33, .10, .24, '#ffffff', '#fff0b0', 1, .42)):
     fx_add(star(MO + (0, -dy, 0), 11, r0, r1, sd_, c0, c1, al, .35), 'fx_flare')
 for i in range(7):
     a = i * 2 * math.pi / 7 + .3
     rd = A([math.cos(a), 0, math.sin(a)])
     fx_add(flame(MO + rd * .12 + (0, -.1, 0), rd * .8 + (0, -.7, 0), .62, .07, (0, -.4, 0), HOT, '#ff4a10', 1, .1), 'fx_flare')
 # Charge: orb in the jaws, and streaks that rush in while it breathes in.
-for r, c, a in ((.20, '#ff4a10', .35), (.14, '#ff9a2a', .6), (.085, '#fff3c0', 1)):
-    fx_add(ball(r, 14, 9).move(*(MO + (0, -.12, 0))), 'fx_charge', c, a)
+for fc in ((0, -1, 0), (1, 0, 0)):
+    fx_add(star(MO + (0, -.12, 0), 12, .13, .24, 61, '#ff8a1c', '#ff4a10', .85, .0, face=fc), 'fx_charge')
+    fx_add(star(MO + (0, -.12, 0), 4, .03, 0, 0, '#fff6cf', '#ffc04a', 1, .0, face=fc, long=(.34, .52)), 'fx_charge')
+for r, c, a in ((.12, '#ff9a2a', .6), (.08, '#fff3c0', 1)):
+    fx_add(ball(r, 12, 7).move(*(MO + (0, -.12, 0))), 'fx_charge', c, a)
 for i in range(16):
     a, r = i * 2.4, ry.uniform(.5, 1.05)
     e1 = MO + A([r * math.cos(a), -ry.uniform(.25, .9), r * math.sin(a)])
@@ -1474,11 +1505,13 @@ for i in (1, 2, 3):                                        # shock rings that ru
     d = np.hypot(g.v[:, 0] - MO[0], g.v[:, 2] - MO[2])
     g.col[:, :3], g.col[:, 3] = mix('#fff0a8', '#ff6a18', smoothstep(d, .26, .37)), np.interp(d, [.25, .30, .39], [.5, .95, .1])
     fx_add(g, f'fx_ring{i}')
-    for g in smoke_curl(MO + (0, -.14, .03), .085, 90 + i, '#241820', '#7d6a6a', .78):
-        fx_add(g, f'fx_puff{i}')
+    for k in range(2):
+        a = i * 2.2 + k * 2.6
+        sd_ = A([math.cos(a), .4 * math.sin(a), 0])
+        fx_add(wisp(MO + (.04 * math.cos(a), -.10, .02), sd_ * .35 + (0, -.25, 1), sd_, .55 + .12 * k, .055), f'fx_puff{i}')
 HC = HEART + A([0, -.17, 0])                               # the heart flares: a long glint in a soft disc
 fx_add(star(HC, 14, .20, .30, 41, '#ffb03a', '#ff5a14', .75, .0), 'fx_heart')
-fx_add(star(HC + (0, -.01, 0), 4, .055, 0, 0, '#fff6cf', '#ffb84a', 1, .0, long=(.42, .72)), 'fx_heart')
+fx_add(star(HC + (0, -.01, 0), 4, .055, 0, 0, '#fff6cf', '#ffb84a', 1, .0, long=(.28, .50)), 'fx_heart')
 # Scorched ground under the end of the jet.
 SC = A([0, -5.6, .025])
 for r, w, c, a, k in ((1.5, .85, '#c81e08', .45, 40), (1.05, .6, '#ff6a18', .7, 32), (.55, .32, '#ffe89a', .95, 24)):
@@ -1492,7 +1525,7 @@ for r, w, c, a, k in ((1.5, .85, '#c81e08', .45, 40), (1.05, .6, '#ff6a18', .7, 
 for i in range(12):                                        # fire that licks up from it
     a = i * 2.4
     r = .25 + .07 * i
-    fx_add(flame(SC + (r * .55 * math.cos(a), r * math.sin(a), 0), (math.cos(a) * .3, math.sin(a) * .3, 1), .5 + .4 * ry.rand(), .09, (math.cos(a) * .5, math.sin(a) * .5, 0), HOT, '#e8330c', .95, .15), 'fx_scorch')
+    fx_add(flame(SC + (r * .55 * math.cos(a), r * math.sin(a), 0), (math.cos(a) * .3, math.sin(a) * .3, 1), .28 + .62 * ry.rand(), .06 + .05 * ry.rand(), (-math.sin(a) * .8, math.cos(a) * .8, 0), HOT, '#e8330c', .95, .15), 'fx_scorch')
 # Defence: a dome of glowing shards, a ground ring and a burst where the blow lands.
 DC = A([0, -.30, .9])
 for lat in (8, 30, 52, 72):
@@ -1516,11 +1549,13 @@ g = ring(1.75, .05, 56, section=[(-.12, 0), (0, .02), (.12, 0)]).move(0, -.30, .
 d = np.hypot(g.v[:, 0], g.v[:, 1] + .30)
 g.col[:, :3], g.col[:, 3] = mix(HOT, '#ff4a10', smoothstep(d, 1.6, 1.87)), np.interp(d, [1.63, 1.75, 1.87], [.9, .9, .2])
 fx_add(g, 'fx_halo')
-for i in range(30):
-    a = i * 2 * math.pi / 30 + ry.uniform(-.06, .06)
+for i in range(24):
+    a = i * 2 * math.pi / 24 + ry.uniform(-.06, .06)
     rd = A([math.cos(a), math.sin(a), 0])
-    fx_add(flame(rd * 1.75 + (0, -.30, .02), rd * .25 + (0, 0, 1), ry.uniform(.22, .72), ry.uniform(.05, .10), rd * .3 + (-rd[1] * .5, rd[0] * .5, 0), HOT, '#e8330c', .95, .15), 'fx_halo')
+    fx_add(flame(rd * 1.75 + (0, -.30, .02), rd * .25 + (0, 0, 1), ry.uniform(.22, .72), ry.uniform(.05, .10), rd * .15 + (-rd[1] * .9, rd[0] * .9, 0), HOT, '#e8330c', .95, .15), 'fx_halo')
 BU = A([0, -1.15, 1.55])
+for sd_, r0, r1, c0, c1, al, dy in ((54, .30, 1.05, '#ff5a14', '#e8330c', .8, 0), (55, .20, .72, '#ffc03a', '#ff8a1c', .9, .04)):   # tilted up, for the camera above
+    fx_add(star(BU + (0, -dy, dy), 11, r0, r1, sd_, c0, c1, al, .6, face=(0, -.45, .9)), 'fx_burst')
 for sd_, r0, r1, c0, c1, al, dy in ((51, .42, 1.25, '#ff5a14', '#e8330c', .9, 0), (52, .32, .92, '#ffc03a', '#ff8a1c', .95, .04), (53, .20, .56, '#ffffff', '#fff0b0', 1, .08)):
     fx_add(star(BU + (0, -dy, 0), 13, r0, r1, sd_, c0, c1, al, .7), 'fx_burst')
 for i in range(18):
@@ -1675,10 +1710,16 @@ k8, _, _ = pose({'hips': dict(rot=(5, 0, 0), loc=(0, .03, -.09)), 'spine': (3, 0
                 **both('wing1', 0, 10, -10), **both('wing2', 0, 4, -10), **both('arm1', -8, 6, 0), **both('arm2', 8, 0, 0))
 RB = sides({'arm1.L': (.80, .42, -.42), 'arm2.L': (.42, -.72, .50), 'hand.L': (.12, -.92, .30)})
 rear = {'neck1': (0, .84, .56), 'neck2': (0, .66, .75), 'neck3': (0, .08, 1), 'neck4': (0, -.74, .68), 'neck5': (0, -1, .02), 'head': pitch(-2), 'jaw': pitch(24)}
-k20, _, _ = pose({'hips': dict(rot=(-17, 0, -7), loc=(0, .10, -.05)), 'spine': (-6, 0, 2), 'chest': (-10, 0, 5), 'breast': dict(scale=(1.22, 1.26, 1.22))}, {**rear, **WIDE, **RB})
-k28, _, _ = pose({'hips': dict(rot=(-20, 0, -7), loc=(0, .13, -.08)), 'spine': (-7, 0, 2), 'chest': (-12, 0, 5), 'breast': dict(scale=(1.32, 1.36, 1.32))},
-                 {**rear, 'neck3': (0, .18, 1), 'neck4': (0, -.66, .75), 'head': pitch(5), 'jaw': pitch(17), **WIDE, **RB})
-hipsB = {'hips': dict(rot=(13, 0, -4), loc=(0, -.24, -.12)), 'spine': (6, 0, 0), 'chest': (5, 0, 5), 'breast': dict(scale=.94)}
+k20, _, _ = pose({'hips': dict(rot=(-20, 0, -7), loc=(0, .13, .05)), 'tail1': (15, 0, 0), 'tail2': (8, 0, 0), 'tail4': (3, 0, 0), 'spine': (-7, 0, 2), 'chest': (-12, 0, 5), 'breast': dict(scale=(1.22, 1.26, 1.22))}, {**rear, **WIDE, **RB})
+def hold(j=0, big=1.32):
+    """Breath held to bursting; j shakes it."""
+    return pose({'hips': dict(rot=(-24, 0, -7), loc=(0, .17, .06)), 'tail1': (19, 0, 0), 'tail2': (10, 0, 0), 'tail4': (4, 0, 0), 'spine': (-8, 0, 2), 'chest': (-14 + 1.6 * j, 1.2 * j, 5),
+                 'breast': dict(scale=(big, big * 1.03, big))},
+                {**rear, 'neck3': (.03 * j, .20, 1), 'neck4': (0, -.62, .78), 'head': pitch(6 + 2 * j, 2 * j), 'jaw': pitch(18 + 4 * j), **WIDE, **RB})[0]
+
+
+k28 = hold()
+hipsB = {'hips': dict(rot=(13, 0, -4), loc=(0, -.24, -.12)), 'tail1': (-6, 0, 0), 'tail2': (-2, 0, 0), 'tail4': (4, 0, 0), 'spine': (6, 0, 0), 'chest': (5, 0, 5), 'breast': dict(scale=.94)}
 thrust = {'neck1': (0, -.30, .95), 'neck2': (0, -.62, .78), 'neck3': (0, -.88, .48), 'neck4': (0, -.97, .24), 'neck5': (0, -1, .04)}
 AB = sides({'arm1.L': (.80, .50, -.34), 'arm2.L': (.62, -.30, -.72), 'hand.L': (.40, -.80, -.45)})
 AIMP = Vector((0, -7.0, 1.5))
@@ -1689,35 +1730,38 @@ for _ in range(6):                                          # turn the head unti
     th = math.degrees(math.atan2(mo.z - AIMP.z, mo.y - AIMP.y))
 LB = (AIMP - mo).length / BEAM
 jd = A(AIMP - mo) / (AIMP - mo).length
-for i in range(9):
-    t, a = .16 + .10 * i, i * 2.4
-    r = np.interp(t, [0, 1], [.16, .50])
-    c = A(mo) + jd * t * LB * BEAM + A([r * math.cos(a), 0, abs(r * math.sin(a)) * .9 + .05])
-    for g in smoke_curl(c, .10 + .15 * t, 50 + i, n=2 + i % 2):
-        fx_add(g, 'fx_smoke')
+n0 = len(m.parts)
+for i in range(11):
+    t, a = .16 + .08 * i, i * 2.4
+    r = np.interp(t, [0, 1], [.22, .56])
+    rd = A([math.cos(a), 0, .35 + math.sin(a)])
+    c = A(mo) + jd * t * LB * BEAM + rd * r
+    fx_add(wisp(c, jd * .9 + rd * .7, rd - jd * .5, .55 + .65 * t, .04 + .06 * t), 'fx_smoke')
+n1 = next(i for i, g in enumerate(m.parts) if g.mat == 'fx')    # drawn first, so that the fire burns over the smoke
+m.parts[n1:] = m.parts[n0:] + m.parts[n1:n0]
 print('mouth at the blast', [round(x, 2) for x in mo], 'pitch', round(th, 1), 'jet', round(LB * BEAM, 2))
 k40, _, _ = pose({**hipsB, 'hips': dict(rot=(11, 0, -4), loc=(0, -.19, -.13))}, {**thrust, 'neck2': (0, -.55, .83), 'head': pitch(th), 'jaw': pitch(th + 39), 'tongue': pitch(th + 33), **half(SWEPT, WIDE, .25), **AB})
 k46, _, _ = pose({**hipsB, 'hips': dict(rot=(9, 0, -4), loc=(0, -.14, -.12))}, {**thrust, 'neck1': (0, -.15, .98), 'neck2': (0, -.50, .86), 'head': pitch(th - 1), 'jaw': pitch(th + 36), 'tongue': pitch(th + 28), **half(SWEPT, WIDE, .4), **AB})
-k53, _, _ = pose({'hips': dict(rot=(-9, 0, 0), loc=(0, .07, -.06)), 'spine': (-3, 0, 0), 'chest': (-7, 0, 0), 'breast': dict(scale=1.03)},
+k53, _, _ = pose({'hips': dict(rot=(-9, 0, 0), loc=(0, .07, -.06)), 'tail1': (9, 0, 0), 'tail2': (3, 0, 0), 'tail4': (0, 0, 0), 'spine': (-3, 0, 0), 'chest': (-7, 0, 0), 'breast': dict(scale=1.03)},
                  {'neck1': (0, .45, .9), 'neck2': (0, .35, .95), 'neck3': (0, -.05, 1), 'neck4': (0, -.55, .82), 'neck5': (0, -.90, .45), 'head': pitch(-24), 'jaw': pitch(-6), 'tongue': pitch(-4),
                   **half(WIDE, {b: rel(b, 0, 0, 0) for b in WIDE}, .5)}, **both('arm1', -14, -8, 0), **both('arm2', -10, 0, 0))
 k62, _, _ = pose({'hips': dict(rot=(3, 0, 0), loc=(0, .01, -.05)), 'spine': (1, 0, 0), 'chest': (4, 0, 0), 'breast': dict(scale=.98)},
                  {'neck1': (0, .30, .95), 'neck2': (0, -.02, 1), 'neck3': (0, -.40, .92), 'neck4': (0, -.80, .6), 'neck5': (0, -.99, .1), 'head': pitch(11), 'jaw': pitch(27), 'tongue': pitch(24)},
                  **both('wing1', 0, 8, -6), **both('wing2', 0, 3, -6), **both('arm1', 3, 2, 0), **both('arm2', 4, 0, 0))
-K = {8: k8, 20: k20, 28: k28, 33: kB, 40: k40, 47: k46, 53: k53, 62: k62}
+K = {8: k8, 20: k20, 22: hold(-1, 1.26), 24: hold(1, 1.30), 26: hold(-1, 1.33), 28: k28, 33: kB, 40: k40, 47: k46, 53: k53, 62: k62}
 fxk(K, 'fx_suck', [(9, 1.45), (13, 1.0, (0, 0, 0), (0, 50, 0)), (18, .22, (0, 0, 0), (0, 110, 0)), (20, 1.35, (0, 0, 0), (0, 150, 0)), (27, .2, (0, 0, 0), (0, 260, 0))])
 fxk(K, 'fx_heart', [(12, .3), (20, .95), (22, .8), (25, 1.15), (28, 1.0), (31, 1.5), (34, .4)])
-fxk(K, 'fx_charge', [(15, .2), (21, .7), (23, .6), (26, 1.0), (28, .9), (31, 1.45)])
+fxk(K, 'fx_charge', [(15, .2), (21, .7), (23, .6), (26, 1.0), (28, .9), (31, 1.25)])
 fxk(K, 'fx_flare', [(32, .6), (34, 1.25), (36, .85, (0, 0, 0), (0, 15, 0)), (38, 1.05), (40, .8, (0, 0, 0), (0, 15, 0)), (43, 1.0), (46, .75, (0, 0, 0), (0, 15, 0)), (48, .4)])
 fl_ = ((32, .45, .35), (34, 1.15, 1), (36, .92, 1), (38, 1.10, 1.02), (40, .94, 1), (42, 1.08, 1.02), (44, .93, 1), (46, 1.02, 1), (49, .30, 1.0))
 fxk(K, 'fx_white', [(f, (w, l * LB, w)) for f, w, l in fl_])
 fxk(K, 'fx_yellow', [(f, (w * .98, l * LB, w * .98), (0, 0, 0), (0, 40 * i, 0)) for i, (f, w, l) in enumerate(fl_)])
 fxk(K, 'fx_orange', [(f + (1 if f > 34 else 0), (w * 1.0, l * LB * .99, w), (0, 0, 0), (0, -34 * i, 0)) for i, (f, w, l) in enumerate(fl_)])
 fxk(K, 'fx_spiral', [(f, (w, l * LB, w), (0, 0, 0), (0, 62 * i, 0)) for i, (f, w, l) in enumerate(fl_)])
-fxk(K, 'fx_smoke', [(33, (.6, .6, .6)), (37, (.95, .95, .95)), (46, (1.05, 1.0, 1.05), (0, 0, .08)), (53, (1.15, 1.0, 1.15), (0, 0, .30)), (62, (.75, .85, .75), (0, 0, .75)), (68, (.3, .5, .3), (0, 0, 1.0))])
+fxk(K, 'fx_smoke', [(33, (.6, .6, .6)), (37, (.95, .95, .95)), (46, (1.05, 1.0, 1.05), (0, 0, .08)), (50, (1.05, 1.0, 1.05), (0, 0, .20)), (54, (.4, .8, .4), (0, 0, .40))])
 for i, f in ((1, 33), (2, 38), (3, 43)):
     fxk(K, f'fx_ring{i}', [(f, .45), (f + 3, 1.0, (0, -1.9, 0)), (f + 6, 1.7, (0, -4.2, 0))])
-fxk(K, 'fx_scorch', [(34, .35), (37, 1.0), (40, .9), (43, 1.05), (46, .95), (52, .85), (60, (.6, .25, .6)), (66, (.4, .06, .4))])
+fxk(K, 'fx_scorch', [(32, .4), (34, .95), (37, 1.05), (40, .9), (43, 1.05), (46, .95), (52, .85), (60, (.6, .25, .6)), (66, (.4, .06, .4))])
 fxk(K, 'fx_puff1', [(51, .4), (55, 1.2, (0, -.12, .16)), (61, 1.9, (.10, -.20, .62)), (65, .5, (.12, -.2, .9))])
 fxk(K, 'fx_puff2', [(55, .4), (60, 1.2, (-.05, -.16, .22)), (66, 1.8, (-.12, -.2, .72)), (70, .5, (-.12, -.2, 1.0))])
 fxk(K, 'fx_puff3', [(60, .4), (64, 1.0, (.03, -.12, .16)), (69, 1.5, (.08, -.18, .55)), (72, .5, (.1, -.2, .75))])
@@ -1728,19 +1772,19 @@ m.clip('attack', 75, K, wave=whip, hit=34,
 
 # ---------------------------------------------------------------- defend: the wings close like a furnace door
 FOLD = {'wing1.L': (.62, -.52, .30), 'wing2.L': (-.62, -.66, .42), 'f11.L': (-.46, -.36, -.80), 'f12.L': (-.24, -.04, -.97), 'f13.L': (-.04, .14, -.98),
-        'f21.L': (-.10, -.36, -.92), 'f22.L': (-.05, -.02, -.99), 'f23.L': (-.02, .16, -.98), 'f31.L': (.20, -.24, -.95), 'f32.L': (.12, .02, -1), 'f33.L': (.06, .22, -.98),
-        'f41.L': (.46, -.02, -.88), 'f42.L': (.26, .10, -.96), 'f43.L': (.10, .28, -.96), 'spur.L': (.22, .02, -.96)}
+        'f21.L': (-.10, -.36, -.92), 'f22.L': (-.05, -.02, -.99), 'f23.L': (-.02, .16, -.98), 'f31.L': (.20, -.24, -.95), 'f32.L': (.12, .02, -1), 'f33.L': (.08, .42, -.90),
+        'f41.L': (.46, -.02, -.88), 'f42.L': (.28, .12, -.95), 'f43.L': (.16, .50, -.85), 'spur.L': (.22, .02, -.96)}
 FOLDS = {**FOLD, **mir(FOLD), 'wing1.R': (-.66, -.42, .30), 'wing2.R': (.60, -.62, .42), 'f11.R': (.42, -.22, -.86)}
-TUCK = {'neck1': (0, .30, .95), 'neck2': (0, .10, 1), 'neck3': (0, -.45, .9), 'neck4': (0, -.88, .45), 'neck5': (0, -1, -.05), 'head': pitch(12), 'jaw': pitch(12)}
-GUARD = sides({'arm1.L': (.50, -.70, -.40), 'arm2.L': (-.60, -.70, .40), 'hand.L': (-.55, -.40, .70)})
+TUCK = {'neck1': (0, .30, .95), 'neck2': (0, .10, 1), 'neck3': (0, -.45, .9), 'neck4': (0, -.86, .52), 'neck5': (0, -1, .10), 'head': pitch(-3), 'jaw': pitch(3)}
+GUARD = sides({'arm1.L': (.62, -.10, -.78), 'arm2.L': (-.62, -.62, .20), 'hand.L': (-.75, -.25, .55)})
 d6, _, _ = pose({'hips': dict(rot=(-5, 0, 0), loc=(0, .03, .0)), 'chest': (-6, 0, 0)}, {**WIDE, 'head': pitch(-4), 'jaw': pitch(16)}, **both('arm1', -10, -10, 0))
-low = {'hips': dict(rot=(7, 0, -7), loc=(0, .10, -.24)), 'spine': (8, 0, 4), 'chest': (9, 0, 6)}
+low = {'hips': dict(rot=(7, 0, -7), loc=(0, .10, -.20)), 'spine': (8, 0, 4), 'chest': (9, 0, 6)}
 d12, _, _ = pose(low, {**FOLDS, **TUCK, **GUARD})
-d15, _, _ = pose({**low, 'hips': dict(rot=(5, 0, -7), loc=(0, .10, -.21))}, {**FOLDS, **TUCK, **GUARD})
+d15, _, _ = pose({**low, 'hips': dict(rot=(5, 0, -7), loc=(0, .10, -.17))}, {**FOLDS, **TUCK, **GUARD})
 d25, _, _ = pose(low, {**FOLDS, **TUCK, **GUARD})
-jolt = {b: tuple(unit(v) + (0, .22, -.04)) if b.startswith(('f', 'wing', 'spur')) else v for b, v in FOLDS.items()}
-d28, _, _ = pose({'hips': dict(rot=(-3, 0, -9), loc=(0, .27, -.31)), 'spine': (10, 0, 4), 'chest': (12, 0, 6)}, {**jolt, **TUCK, 'neck2': (0, .35, .95), 'head': pitch(20), 'jaw': pitch(26), **GUARD})
-d34, _, _ = pose({**low, 'hips': dict(rot=(8, 0, -7), loc=(0, .06, -.22))}, {**FOLDS, **TUCK, **GUARD})
+jolt = {b: tuple(unit(v) + (0, .09, -.02)) if b.startswith(('f', 'wing', 'spur')) else v for b, v in FOLDS.items()}
+d28, _, _ = pose({'hips': dict(rot=(-3, 0, -9), loc=(0, .27, -.26)), 'spine': (10, 0, 4), 'chest': (12, 0, 6)}, {**jolt, **TUCK, 'neck2': (0, .35, .95), 'head': pitch(6), 'jaw': pitch(24), **GUARD})
+d34, _, _ = pose({**low, 'hips': dict(rot=(8, 0, -7), loc=(0, .06, -.19))}, {**FOLDS, **TUCK, **GUARD})
 d46, _, _ = pose(low, {**FOLDS, **TUCK, **GUARD})
 d53, _, _ = pose({'hips': dict(rot=(-8, 0, 0), loc=(0, .0, .02)), 'spine': (-3, 0, 0), 'chest': (-7, 0, 0), 'breast': dict(scale=1.1)},
                  {**WIDE, 'neck1': (0, .5, .86), 'neck2': (0, .25, .97), 'neck3': (0, -.3, .95), 'neck4': (0, -.8, .6), 'neck5': (0, -1, .1), 'head': pitch(-5), 'jaw': pitch(26)}, **both('arm1', -8, -14, 0), **both('arm2', -10, 0, 0))
@@ -1763,4 +1807,18 @@ if '--tally' in sys.argv:
     sys.exit()
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=34, yaw=38, pitch=4))
+    m.finish(ao=.48, card=dict(clip='attack', frame=34, yaw=38, pitch=4))
+    if '--check' in sys.argv:                               # lowest point and foot drift through every clip
+        ob = bpy.data.objects['cindermaw_body']
+        for c_ in m.clips:
+            low_, feet = [], []
+            for f in range(0, m.clips[c_]['length'] + 1, 3):
+                m.pose(c_, f)
+                e_ = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                co = np.empty(len(e_.data.vertices) * 3)
+                e_.data.vertices.foreach_get('co', co)
+                co = co.reshape(-1, 3)
+                i_ = int(np.argmin(co[:, 2]))
+                low_.append((f, round(float(co[i_, 2]), 2), [round(float(x), 1) for x in co[i_, :2]]))
+                feet.append([m.arm.pose.bones[b_].matrix.translation.copy() for b_ in ('foot.L', 'foot.R')])
+            print(c_, 'lowest', [q for q in low_ if q[1] < -.02], 'drift L/R', [round(max((q[k_] - feet[0][k_]).length for q in feet), 3) for k_ in (0, 1)])

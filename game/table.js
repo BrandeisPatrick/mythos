@@ -1,7 +1,7 @@
-// The table: shows the duel, takes the player's moves, plays the rival's, and cuts to the 3D scene for battles.
+// The table: shows the duel, takes the player's moves, plays the rival's, and moves in on the arena for battles.
 import { Duel, buildDeck, think, RULES, SPELLS } from './rules.js';
 import { DECK, ELEMENT, BASE, el, short, monsterCard, spellCard, cardBack } from '../viewer/look.js';
-import { createStage } from '../viewer/stage.js';
+import { createStage, role } from '../viewer/topdown.js';
 
 const $ = (id) => document.getElementById(id), ME = 0;
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms * pace));
@@ -33,6 +33,7 @@ function zone(p, z) {
   const b = el('button'), c = d.cards[m.slug];
   b.dataset.z = z;
   b.append(m.hidden ? cardBack() : monsterCard(c, d.atk(p, m), d.def(p, m)));
+  if (!m.hidden && c.battle) { const f = new Image(); f.alt = ''; f.className = `figure ${role(c)}`; f.src = `${BASE}${c.slug}/battle/${p === ME ? 'you' : 'foe'}.webp`; b.append(f); b.classList.add('stands'); }
   if (m.pos === 'def') b.classList.add('def');
   b.setAttribute('aria-label', `${p ? 'Rival' : 'Your'} ${m.hidden && p ? 'face-down monster' : `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}`}, ${m.pos === 'atk' ? 'attack' : 'defence'} position`);
   if (mine()) {
@@ -142,7 +143,7 @@ async function show(events) {
     if (e.e === 'turn') { draw(); await banner(el('span', '', e.p === ME ? 'Your turn' : 'Rival’s turn'), 700); }
     if (e.e === 'summon') {
       draw(); spot(e.p, e.z).classList.add('in');
-      if (!e.hidden) stageLoad(e.slug);
+      if (!e.hidden) stageLoad(e.slug, e.p);
       await wait(420);
       if (!e.hidden && d.cards[e.slug].level >= 7 && !seen.has(e.slug + e.p)) { seen.add(e.slug + e.p); await entrance(e); }
     }
@@ -162,14 +163,14 @@ async function show(events) {
 }
 async function banner(node, ms) { $('banner').replaceChildren(node); await wait(ms); $('banner').replaceChildren(); }
 
-function stageLoad(slug) {
-  try { stage ??= createStage($('view')); } catch { stage = false; } // no 3D here: the duel still works on the table
-  return stage ? stage.load(d.cards[slug]).catch(() => null) : Promise.resolve(null);
+function stageLoad(slug, p) {
+  stage ??= createStage($('view'));
+  return stage.load(d.cards[slug], p === ME ? 'you' : 'foe').catch(() => null); // no pictures: the duel still works on the table
 }
-// Bring the models in, or give up after a while so that a slow connection never stops the duel.
-async function ready(...slugs) {
+// Bring the pictures in, or give up after a while so that a slow connection never stops the duel.
+async function ready(...pairs) {
   if (fast) return false;
-  const all = Promise.all(slugs.map(stageLoad));
+  const all = Promise.all(pairs.map(([slug, p]) => stageLoad(slug, p)));
   const got = await Promise.race([all, new Promise((ok) => setTimeout(() => ok(null), 9000))]);
   return !!got && got.every(Boolean);
 }
@@ -177,7 +178,7 @@ const plate = (p, c, n) => { const v = $('vs' + p); v.replaceChildren(); if (c) 
 async function battle(e, rest) {
   const a = d.cards[e.slug], t = e.foe && d.cards[e.foe], left = e.p === ME;
   const el0 = spot(e.p, e.z); el0?.classList.add('in');
-  if (!(await ready(...[e.slug, e.foe].filter(Boolean)))) return clash(e);
+  if (!(await ready([e.slug, e.p], ...(e.foe ? [[e.foe, 1 - e.p]] : [])))) return clash(e);
   await stage.place(left ? a : t ?? null, left ? t ?? null : a);
   plate(e.p, a, e.atk); plate(1 - e.p, t, e.against);
   $('harm').textContent = '';
@@ -188,12 +189,12 @@ async function battle(e, rest) {
   await stage.fight({ who: left ? 'you' : 'foe', guard: e.pos === 'def', fall, onHit: () => { if (loss) $('harm').textContent = loss.by; } });
   document.body.classList.remove('fight'); await wait(180); stage.stop();
 }
-async function clash(e) { // the same battle without 3D
+async function clash(e) { // the same battle without pictures
   const t = e.target !== undefined ? spot(1 - e.p, e.target) : null;
   t?.classList.add('aim'); await banner(el('span', '', e.direct ? `${e.atk}` : `${e.atk} : ${e.against}`), 900);
 }
 async function entrance(e) {
-  if (!(await ready(e.slug))) return;
+  if (!(await ready([e.slug, e.p]))) return;
   const c = d.cards[e.slug], left = e.p === ME;
   await stage.place(left ? c : null, left ? null : c);
   plate(e.p, c, d.atk(e.p, e)); plate(1 - e.p, null);

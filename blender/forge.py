@@ -175,7 +175,7 @@ class Geo:
         d = np.array([noise.noise(Vector(p * scale) + Vector((seed * 7.1, seed * 3.3, seed))) for p in s.v])
         if ridged:
             d = 0.5 - 2 * np.abs(d)
-        s.v += n * (d * amount)[:, None]
+        s.v += n * (d * amount * 0.5)[:, None]  # gentle: forms stay smooth
         return s
 
     # -- colour
@@ -202,9 +202,9 @@ class Geo:
         return s
 
     def mottle(s, c, scale=4.0, amount=0.5, seed=0, sharp=0.15):
-        """Noise patches of colour c."""
+        """Soft clouds of colour c. Use sparingly: the look is clean."""
         d = np.array([noise.noise(Vector(p * scale) + Vector((seed * 5.7, 0, seed))) for p in s.v])
-        return s.tint(c, smoothstep(d, 0.05, 0.05 + sharp) * amount)
+        return s.tint(c, smoothstep(d, 0.05, 0.3 + sharp) * amount * 0.35)  # soft clouds, never speckle
 
     def use(s, mat, sharp=None):
         s.mat = mat
@@ -727,105 +727,81 @@ class _Pat:
         return _X(s.nt, n.outputs['Distance']), r
 
 
-# Each surface returns (relief 0..1, brightness about 1, relief in metres). Dark grooves, light tops:
-# the pattern is painted into the colour as well as the normal map, so it also reads in flat cel light.
+# Each surface returns (relief 0..1, brightness about 1, relief in metres). The look is clean: broad smooth
+# forms, even colour, and a few deliberate lines. No grain, pores, scratches or pits; detail belongs in the design.
 
 def _scales(p):
-    e, _ = p.cells(17, 'DISTANCE_TO_EDGE', (1, 1, .72))
-    d, r = p.cells(17, 'F1', (1, 1, .72))
-    dome = e.step(0, .16)
-    ridge = p.noise(60, 2, (1, 1, .25))
-    return dome * (1.15 - d * .6) + ridge * .12, .5 + dome * .42 + r * .24 + ridge * .12 - d * .1, .012
+    e, _ = p.cells(12, 'DISTANCE_TO_EDGE', (1, 1, .72))
+    d, r = p.cells(12, 'F1', (1, 1, .72))
+    dome = e.step(0, .22)
+    return dome * (1.2 - d * .7), .68 + dome * .3 + r * .1, .014
 
 
 def _hide(p):
-    e, r = p.cells(38, 'DISTANCE_TO_EDGE', wobble=.05)
-    big, _ = p.cells(6, 'DISTANCE_TO_EDGE', (1, 1, 1.8), wobble=.16)
-    n = p.noise(9, 4)
-    pores, crease = e.step(0, .2), big.step(0, .06)
-    return pores * .4 + crease * .6 + n * .3, .56 + pores * .16 + crease * .16 + n * .28, .006
+    big, _ = p.cells(4, 'DISTANCE_TO_EDGE', (1, 1, 1.8), wobble=.12)
+    return big.step(0, .12), .9 + big.step(0, .12) * .1, .004
 
 
 def _feather(p):
     ax = p.x.abs()
-    barbs = ((p.z - ax * 1.1) * 330 + p.noise(16, 2) * 5).sin() * .5 + .5
-    shaft = ax.step(.012, .004)
-    split = p.noise(1.0, 2, (9, 9, 34)).step(.60, .64) * ax.step(.012, .03)
-    bar = (p.z * 34 + p.noise(8, 2) * 2.5).sin() * .5 + .5
-    return barbs * .5 + shaft * 1.6 - split * .8, .74 + barbs * .24 + shaft * .4 - split * .45 - bar.step(.7, .95) * .14, .004
+    barbs = ((p.z - ax * 1.1) * 120).sin() * .5 + .5
+    shaft = ax.step(.012, .005)
+    return barbs * .35 + shaft * 1.4, .92 + barbs * .07 + shaft * .28, .003
 
 
 def _growth(p):
-    w = p.noise(6, 3)
-    ring = ((p.z * 150 + w * 9).sin() * .5 + .5).step(.05, .75)
-    grain = p.noise(48, 4, (1, 1, .07))
-    chip = p.noise(22, 3).step(.66, .7)
-    return ring * .7 + grain * .5 - chip * .5, .58 + ring * .22 + grain * .4 - chip * .22, .007
+    ring = ((p.z * 70).sin() * .5 + .5).step(.05, .8)
+    return ring, .84 + ring * .16, .005
 
 
 def _rock(p):
-    n, f = p.noise(4.5, 6, rough=.65), p.noise(34, 4, rough=.7)
-    c, _ = p.cells(3.2, 'DISTANCE_TO_EDGE', wobble=.35, wscale=4)
-    crack = c.step(.004, .022)
-    strata = (p.z * 62 + n * 14).sin() * .5 + .5
-    pit = f.step(.36, .3)
-    return n * .8 + f * .3 + crack * .7 + strata * .16 - pit * .3, \
-        .42 + n * .5 + crack * .2 + strata * .1 + f * .12 - pit * .16, .016
+    c, r = p.cells(2.2, 'DISTANCE_TO_EDGE', wobble=.12, wscale=3)
+    line, n = c.step(.004, .03), p.noise(2.2, 2)
+    return line + n * .3, .6 + line * .26 + n * .22, .012
 
 
 def _cracked(p):
-    c, r = p.cells(7, 'DISTANCE_TO_EDGE', wobble=.2, wscale=6)
-    f, crack = p.noise(30, 4), c.step(.004, .05)
-    fine, _ = p.cells(20, 'DISTANCE_TO_EDGE', wobble=.12, wscale=9)
-    fine = fine.step(.002, .02)
-    return crack + fine * .25 + f * .25, .34 + crack * .4 + fine * .14 + f * .28, .014
+    c, _ = p.cells(5, 'DISTANCE_TO_EDGE', wobble=.08, wscale=4)
+    line = c.step(.004, .06)
+    return line, .52 + line * .46, .014
 
 
 def _metal(p):
-    s1, s2 = p.noise(70, 2, (1, .1, .06)), p.noise(80, 2, (.05, .1, 1))
-    dent, _ = p.cells(26, 'SMOOTH_F1')
-    t = p.noise(5, 5, rough=.7)
-    scratch = s1.step(.68, .73).max(s2.step(.7, .75))
-    return dent * .5 - scratch * .5 + t * .15, .72 + t.step(.32, .62) * .3 + scratch * .22 - dent * .12, .003
+    n = p.noise(2.5, 1)
+    return n * .1, .9 + n * .18, .001
 
 
 def _engraved(p):
-    h, b, _ = _metal(p)
-    d, _ = p.cells(8.5, 'SMOOTH_F1', wobble=.1)
-    line = ((d * 5.2).frac() - .5).abs().step(.07, .15)
-    leafy = ((d * 5.2).frac() - .5).abs().step(.3, .36) * p.noise(26, 1).step(.5, .54)
-    return h * .3 + line - leafy * .4, b * (.5 + line * .5) - leafy * .14, .007
+    d, _ = p.cells(5.5, 'SMOOTH_F1', wobble=.04)
+    line = ((d * 4.2).frac() - .5).abs().step(.05, .1)
+    return line, .62 + line * .36, .005
 
 
 def _weave(p):
-    u, v = ((p.x + p.y) * 390).sin() * .5 + .5, (p.z * 390).sin() * .5 + .5
-    fold, wear = p.noise(5, 3, (1.6, 1.6, .25)), p.noise(18, 4)
-    return u.max(v) * .3 + fold * .9 + wear * .2, .6 + u * v * .16 + fold * .4 + wear * .2, .005
+    fold = p.noise(3, 1, (1.6, 1.6, .25))
+    return fold, .82 + fold * .3, .006
 
 
 def _leather(p):
-    e, r = p.cells(60, 'DISTANCE_TO_EDGE', wobble=.03)
-    c, _ = p.cells(7, 'DISTANCE_TO_EDGE', wobble=.3)
-    n, a, b = p.noise(7, 4), e.step(0, .2), c.step(0, .04)
-    return a * .4 + b * .6 + n * .2, .56 + a * .14 + b * .16 + n * .34, .005
+    c, _ = p.cells(4, 'DISTANCE_TO_EDGE', wobble=.12)
+    line = c.step(0, .06)
+    return line, .86 + line * .12, .003
 
 
 def _membrane(p):
-    a, _ = p.cells(4.2, 'DISTANCE_TO_EDGE', wobble=.28, wscale=4)
-    b, _ = p.cells(13, 'DISTANCE_TO_EDGE', wobble=.1, wscale=8)
-    v, w, n = a.step(.035, .006), b.step(.045, .008), p.noise(7, 4)
-    return v + w * .45 + n * .3, .78 + n * .42 - v * .34 - w * .15, .008
+    a, _ = p.cells(3.2, 'DISTANCE_TO_EDGE', wobble=.15, wscale=3)
+    v, n = a.step(.03, .006), p.noise(3, 1)
+    return v, .88 + n * .24 - v * .2, .006
 
 
 def _gem(p):
-    d, r = p.cells(13, 'F1', (1, 1, .4))
-    e, _ = p.cells(13, 'DISTANCE_TO_EDGE', (1, 1, .4))
-    return r * .5, .7 + r * .42 + e.step(.03, 0) * .5, .004
+    d, r = p.cells(9, 'F1', (1, 1, .4))
+    return r * .4, .82 + r * .3, .004
 
 
 def _smooth(p):
-    n = p.noise(6, 4)
-    return n * .3, .86 + n * .28, .002
+    n = p.noise(3, 1)
+    return n * .1, .94 + n * .12, .001
 
 
 SURFACES = dict(scales=_scales, hide=_hide, feather=_feather, growth=_growth, rock=_rock, cracked=_cracked,
@@ -891,7 +867,7 @@ def _bake_material(mat, surf, tint, relief):
     L(base, shade.inputs[0])
     shade.inputs[1].default_value = tuple(rgb(tint) * 1.6 + .06)
     c = lin(shade.outputs[0], base, cav)
-    c = lin(c, lit, edge * (.8 if mat in ('metal', 'stone', 'bone') else .5))
+    c = lin(c, lit, edge * (.45 if mat in ('metal', 'stone', 'bone') else .2))
     L(c, em.inputs['Color'])
     L(em.outputs[0], out.inputs['Surface'])
     bump, d = N('ShaderNodeBump'), N('ShaderNodeBsdfDiffuse')
@@ -1217,8 +1193,9 @@ class Monster:
                 mt = bpy.data.materials[key]
             me.materials.append(mt)
             me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
-            if g.sharp < 180:
-                me.set_sharp_from_angle(angle=math.radians(g.sharp))
+            sharp = g.sharp if g.mat.split(':')[0] in ('gem', 'stone', 'fx') else max(g.sharp, 55)  # soft shading on living parts and armour
+            if sharp < 180:
+                me.set_sharp_from_angle(angle=math.radians(sharp))
             ob = bpy.data.objects.new(f'{name}{i}', me)
             bpy.context.collection.objects.link(ob)
             for bn, w in s._weights(g).items():

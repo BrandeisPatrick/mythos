@@ -76,6 +76,15 @@ class Colossus(Monster):
                     ob.data.materials[i] = q
         return ob
 
+    def pose(s, clip, frame):
+        """The card has a pose of its own. It is made here, after the export, so it is not one of the clips."""
+        if clip == 'card' and 'card' not in s.clips:
+            keep, s.clips = s.clips, {}
+            s.clip('card', 20, s.card_keys)
+            s._make_actions()
+            s.clips = {**keep, **s.clips}
+        super().pose(clip, frame)
+
     def _write(s, act, poses):
         """poses: {bone: {frame: rotation of the bone relative to its parent, on the model's axes}}"""
         bag = act.layers[0].strips[0].channelbag(s.arm.animation_data.action_slot)
@@ -180,13 +189,13 @@ class Colossus(Monster):
             ln = [(r[i + 1] - r[i]).length for i in range(len(bones))]
             N, dt = 6, 1 / (FPS * 6)
 
-            def step(x, old, Da, Db, fa, fb):
+            def step(x, old, Da, Db, fa, fb, drag=.985):
                 for k in range(N):
                     w = (k + 1) / N
                     q = [(Da @ p).lerp(Db @ p, w) for p in r]
                     new = [q[0]]
                     for i in range(1, len(x)):
-                        vel = (x[i] - old[i]) * .985
+                        vel = (x[i] - old[i]) * drag
                         new.append(x[i] + vel + V(0, 0, -9.8 * dt * dt) + (q[i] - x[i]) * spring)
                     for _ in range(4):
                         for i in range(1, len(x)):
@@ -210,8 +219,8 @@ class Colossus(Monster):
             b0 = bones[0]
             x = [D[b0, 0] @ p for p in r]
             old = list(x)
-            for _ in range(90):
-                x, old = step(x, old, D[b0, 0], D[b0, 0], 0, 0)
+            for _ in range(160):
+                x, old = step(x, old, D[b0, 0], D[b0, 0], 0, 0, .93)
             old = list(x)
             still, path = list(x), {0: list(x)}
             for lap in range(3 if loop else 1):
@@ -703,11 +712,24 @@ def mushrooms(at, up, size, n, seed=0, bone='chest', mirror=False, on=None):
         p, nn = seat(on or bone, V(*at) + V(*rs.uniform(-1, 1, 3)) * size * 1.5 * (i > 0), up)
         h = size * (1 if i == 0 else rs.uniform(.5, .8))
         d = (nn + V(0, 0, 1.2) + V(*rs.uniform(-.3, .3, 3))).normalized()
-        st = tube([(0, 0, -.1 * h), (h * .1, 0, h * .4), (0, 0, h * .8)], [h * .13, h * .1, h * .09], sides=5, res=1).paint('#ead9b0')
+        st = tube([(0, 0, -.1 * h), (h * .1, 0, h * .4), (0, 0, h * .8)], [h * .13, h * .1, h * .09], sides=5, res=1, cap='none').paint('#ead9b0')
         cp = lathe([(0, h * 1.12), (h * .3, h * 1.02), (h * .48, h * .8), (h * .46, h * .7)], 8, sharp=50)
         gl = lathe([(h * .45, h * .705), (0, h * .74)], 8, sharp=180).paint('#9dffc6').use(GLOW)
         grow((st + cp.grad('#b5471f', '#ffb45c', 'z', h * .72, h * 1.1)).use('cloth', 50).aim(p, d), bone, mirror)
         grow(gl.aim(p, d), bone, mirror)
+
+
+def facets(g, dark):
+    """Give every face its own tone, so a glowing crystal still shows its cut from any side."""
+    keep = [1, .62, .84, .48, .92, .7]
+    v, f, c = [], [], []
+    for i, q in enumerate(g.f):
+        f.append(tuple(range(len(v), len(v) + len(q))))
+        v += [g.v[j] for j in q]
+        c += [mix(dark, g.col[j, :3], keep[i % 6]) for j in q]
+    out = Geo(np.array(v), f, mat=GLOW)
+    out.col[:, :3] = np.array(c)
+    return out
 
 
 def shards(at, up, size, n, seed=0, bone='chest', mirror=False, glow=1, on=None):
@@ -722,6 +744,8 @@ def shards(at, up, size, n, seed=0, bone='chest', mirror=False, glow=1, on=None)
         c = crystal(h * .2, h, 6, tip=.4, seed=seed + i)
         lit = i < glow
         c.grad('#0b6b45' if not lit else '#0fa05c', '#58e39a' if not lit else '#8dffbf').use('gem' if not lit else GLOW)
+        if lit:
+            c = facets(c, rgb('#0a7a4a'))
         c.aim(p + d * size * (.12 + .03 * i) * (i > 0) - up * h * .12, up + d * rs.uniform(.35, .7) * (i > 0))
         grow(c, bone, mirror)
 
@@ -733,7 +757,7 @@ def rubble(at, up, spread, n, size=.05, seed=0, bone='chest', mirror=False, on=N
         q = V(*at) + V(*(rs.uniform(-1, 1, 3) * np.broadcast_to(spread, 3)))
         p, nn = seat(on or bone, q, up)
         s = size * rs.uniform(.5, 1.2)
-        g = rock((s, s * .8, s * .7), seed * 31 + i, pals[i % len(pals)], 7, 4, 6, .35)
+        g = rock((s, s * .8, s * .7), seed * 31 + i, pals[i % len(pals)], 6, 4, 6, .35)
         grow(g.rot(*rs.uniform(0, 90, 3)).move(*p), bone, mirror)
 
 
@@ -798,7 +822,7 @@ for q in (1, -1):
               tube([f(ELB), f((1.9, 0, 2.08)), f(WRI)], [.2, .25, .19]),
               tube([f((.3, .06, 1.14)), f(KNEE)], [.27, .19]), tube([f(KNEE), f(HOCK)], [.18, .13]),
               tube([f(HOCK), f((.58, .02, .12))], [.13, .12])]
-core = fuse(parts, voxel=.045, smooth=3, tris=3600)
+core = fuse(parts, voxel=.045, smooth=3, tris=3200)
 core.paint(clay).displace(.035, 6, ridged=True).mottle(wet, 7, .8).tint('#8a5230', lambda v, n: smoothstep(n[:, 2], .3, 1) * .6)
 m.add(core, bones=['hips', 'spine', 'chest', 'neck', 'head'] + [b + q for q in ('.L', '.R') for b in (
     'shoulder', 'arm1', 'arm2', 'hand', 'leg1', 'leg2', 'foot')], power=6)
@@ -871,6 +895,9 @@ put('chest', [(-.2, .2), (.2, .18), (.17, -.18), (-.17, -.2)], (.4, .36, 1.68), 
     t=.11, bulge=.04, pal='umber', seed=37, cracks=2, panel=.014)
 put('spine', [(-.17, .13), (.17, .13), (.15, -.13), (-.15, -.13)], (.18, .35, 1.42), (0, 0, 1), (.35, 1, 0),
     t=.1, bulge=.03, pal='basalt', seed=38, step=.08)
+p, n = seat('chest', (0, .27, 3), (0, 0, 1))  # between the mane and the crystals, for the view from above
+put('chest', [(-.27, .13), (.02, .17), (.27, .12), (.24, -.13), (-.02, -.17), (-.25, -.12)], p + n * .03, (0, -1, .4), n, .5,
+    mirror=False, t=.12, bulge=.045, pal='umber', seed=39, step=.1, cracks=2, strata=2)
 rubble((.2, -.3, 1.55), (0, -1, 0), (.2, .02, .05), 7, .045, 1, 'chest', True)
 rubble((.42, .4, 1.92), (0, 1, 0), (.22, .02, .04), 6, .05, 2, 'chest', True)
 rubble((.2, .3, 2.5), (0, .3, 1), (.2, .1, .02), 6, .055, 3, 'chest', True)
@@ -984,6 +1011,8 @@ put('leg2.L', [(-.14, .1), (0, .17), (.14, .1), (.12, -.1), (0, -.16), (-.12, -.
 for q, (p, fc, w) in enumerate((((.66, -.05, .58), (1, -.35, .2), .26), ((.42, -.05, .57), (-1, -.4, .1), .22), ((.55, .13, .66), (.1, 1, .8), .24))):
     put('leg2.L', [(-w / 2, .17), (w / 2, .16), (w * .4, -.18), (-w * .4, -.17)], p, (-.05, -.85, .8), fc,
         t=.09, bulge=.03, pal=('sand', 'umber', 'umber')[q], seed=104 + q, step=.08)
+put('leg2.L', [(-.13, .15), (0, .18), (.13, .15), (.1, -.15), (0, -.19), (-.1, -.15)], (.535, -.1, .515), (-.05, -.82, .57), (.05, -.57, -.82),
+    t=.09, bulge=.035, pal='sand', seed=113, step=.1, cracks=1)
 for i, (d, h) in enumerate((((.05, 1, .5), .24), ((.3, 1, .1), .15), ((-.25, 1, .1), .14))):
     m.add(weather(crystal(h * .4, h, 6, tip=.6, base=1.2, seed=8 + i), 'basalt', 7 + i).aim((.565, .22, .43 - .05 * (i > 0)), d), 'foot.L', mirror=True)
 put('foot.L', [(-.11, .14), (.11, .14), (.14, -.12), (-.14, -.12)], (.575, -.07, .33), (0, .38, 1), (.05, -1, .4), .25,
@@ -1007,7 +1036,7 @@ for q in (-1, 1):  # cloven hoof: ledges round it, grooves down the front
 # ---------------------------------------------------------------- belt
 
 SQ = (1.06, .9)
-belt = ring(.45, seg=32, section=[(-.05, -.12), (.03, -.125), (.06, -.11), (.06, -.085), (.035, -.075), (.035, .075), (.06, .085), (.06, .11), (.03, .125), (-.05, .12)], sharp=25)
+belt = ring(.45, seg=32, section=[(-.05, -.12), (.03, -.125), (.06, -.11), (.06, -.085), (.035, -.075), (.035, .075), (.06, .085), (.06, .115), (.045, .13), (-.05, .075)], sharp=25)
 weather(belt, 'bronze', 3).tint('#3f9a78', lambda v, n: .45 * smoothstep(np.sin(v[:, 0] * 19 + v[:, 1] * 13), .4, .9))
 for g in (belt.scale(*SQ, 1), fret(.489, 18, .1, .013, squash=SQ), rivets(.512, 20, .097, .015, squash=SQ), rivets(.512, 20, -.097, .015, squash=SQ)):
     m.add(g.move(0, .03, 1.19), 'hips')
@@ -1019,7 +1048,7 @@ fp = [ball((.135, .07, .165)).move(0, 0, .01), ball((.05, .045, .04)).move(.075,
 for q in (1, -1):
     fp.append(tube([(0, -.075, .055), (q * .06, -.08, .075), (q * .125, -.035, .125)], [.026, .028, .012], sides=8))
     fp.append(tube([(0, -.07, -.055), (q * .06, -.065, -.05), (q * .085, -.04, -.09), (q * .055, -.06, -.125), (0, -.07, -.13)], [.016, .018, .015, .016, .016], sides=6))
-face = fuse(fp, .0105, 2, 2200, sharp=30)
+face = fuse(fp, .0105, 2, 1700, sharp=30)
 weather(face, 'bronze', 5).tint('#5e3210', lambda v, n: .8 * smoothstep(-n[:, 2], .3, .8)).tint('#fff0a0', lambda v, n: .5 * smoothstep(n[:, 2] - n[:, 1], 1.1, 1.4))
 m.add(face.move(*FB((0, 0, 0))), 'hips')
 m.add(ball((.05, .02, .026), 10, 6).paint('#12060c').use('stone').move(*FB((0, -.062, -.09))), 'hips')
@@ -1040,7 +1069,7 @@ for q in (1, -1):  # chains slung under the belt
     pts = [(q * (.16 + .09 * i), -.5 + .055 * i * i * .32, 1.05 - .09 * math.sin(math.pi * (i + .3) / 5.2)) for i in range(6)]
     for i, (a, b) in enumerate(zip(pts[:-1], pts[1:])):
         d = np.subtract(b, a)
-        lk = ring(.028, .0105, 8, 4, sharp=60).scale(.8, 1.9, 1).rot(90, 0, 0).rot(0, 0, 90 * (i % 2) + 20)
+        lk = ring(.028, .0105, 7, 4, sharp=60).scale(.8, 1.9, 1).rot(90, 0, 0).rot(0, 0, 90 * (i % 2) + 20)
         m.add(weather(lk, 'bronze', i).aim(np.add(a, b) / 2, d), 'hips')
 
 TASR = [[(-2, 3), (-2, -2), (0, -4), (2, -2), (2, 3), (-1, 3), (-1, -1), (1, -1), (1, 1.6)]]
@@ -1070,7 +1099,7 @@ for i, b in enumerate(tail):
     a, c = [np.asarray(q) for q in m.bones[b][:2]]
     L = np.linalg.norm(c - a)
     r = .085 - .01 * i
-    m.add(stone(a + (c - a) * .12, c - (c - a) * .1, r * 2, r * 1.9, .8, (0, 1, .3), ('sand', 'umber')[i % 2], 130 + i, 9, .3), b)
+    m.add(stone(a + (c - a) * .12, c - (c - a) * .1, r * 2, r * 1.9, .8, (0, 1, .3), ('sand', 'umber')[i % 2], 130 + i, 9, .3, 1), b)
     m.add(weather(ring(r * .7, .018, 10, 5), 'bronze', i).aim(a, c - a), b)
     for q in (-1, 0, 1):
         m.add(weather(crystal(.03, .11 - .01 * i, 5, tip=.7, base=1.1, seed=i), 'basalt', i).aim(a + (c - a) * .5 + (q * r * .8, r * .7, .02), (q * .7, 1, .5)), b)
@@ -1156,7 +1185,7 @@ s = slab([(-.075, .035), (0, .045), (.075, .035), (.085, -.02), (.04, -.055), (-
 carve(s, [[(0, .03), (0, -.05)]], .007, col='#0d080c', groove=False, lift=.002, fine=.02, mat='stone')
 head(s.bend_z(.12).aim((0, -.765, -.015), (0, .1, 1), (0, -1, .12)))
 lipc = [(0, -.775, -.075), (.045, -.768, -.098), (.1, -.72, -.108), (.13, -.62, -.112), (.132, -.5, -.118), (.13, -.38, -.112), (.14, -.27, -.09)]
-lip = tube(lipc, [.014, .02, .021, .018, .016, .014, .008], sides=8, res=4, sharp=25)
+lip = tube(lipc, [.014, .02, .021, .018, .016, .014, .008], sides=7, res=3, sharp=25)
 head(weather(lip.displace(.006, 24), 'umber', 3).tint('#2a1016', lambda v, n: .7 * smoothstep(-n[:, 2], .3, .8)), mirror=True)
 # Mouth: gums, teeth, tongue, tusks.
 head(tube([(0, -.72, -.108), (0, -.5, -.11), (0, -.25, -.1)], [(.075, .02), (.105, .02), (.1, .02)], sides=10).paint('#4a121c').use('stone'))
@@ -1178,7 +1207,7 @@ jw = carve(Set([jw]), [[(-.03, .69), (-.035, .6), (-.015, .5)], [(.03, .69), (.0
            plane=((0, 0, 0), (-1, 0, 0), (0, -1, 0)), mat='stone')
 head(jw, 'jaw')
 ll = [(0, -.715, -.165), (.05, -.7, -.168), (.085, -.63, -.168), (.1, -.5, -.165), (.11, -.35, -.16), (.13, -.22, -.14)]
-head(weather(tube(ll, [.013, .016, .016, .014, .012, .007], sides=8, res=4, sharp=25).displace(.005, 24), 'umber', 4), 'jaw', True)
+head(weather(tube(ll, [.013, .016, .016, .014, .012, .007], sides=7, res=3, sharp=25).displace(.005, 24), 'umber', 4), 'jaw', True)
 head(tube([(0, -.68, -.17), (0, -.5, -.165), (0, -.25, -.155)], [(.06, .015), (.085, .015), (.09, .015)], sides=10).paint('#4a121c').use('stone'), 'jaw')
 head(tube([(0, -.25, -.145), (0, -.45, -.14), (0, -.6, -.15), (0, -.66, -.155)], [(.04, .016), (.05, .018), (.042, .015), (.02, .01)], sides=10).grad('#6e1f2a', '#b5483f', (0, -1, 0)).use('skin'), 'jaw')
 for i in range(5):
@@ -1361,18 +1390,17 @@ for b in ('strandA.L', 'strandB.L', 'strandC.L'):  # long moss that swings
     for i in range(5):
         x = (i - 2) * .04
         L = np.linalg.norm(e - p) * (1 - .13 * abs(i - 2.4))
-        g = blade(L, .055, 6).grad('#a8cc4a', '#35551a').use('cloth')
+        g = blade(L, .055, 4).grad('#a8cc4a', '#35551a').use('cloth')
         ax = (0, x, 0) if 'C' not in b else (x, 0, 0)
         grow(g.aim(p + np.array(ax), (.12 * (i - 2) * ('C' in b), .12 * (i - 2) * ('C' not in b), -1), (1, 0, 0) if 'C' not in b else (0, 1, 0)), b, True)
 arm = ((1.5, 0, 2.12), (2.28, 0, 2.05))
 wind = lambda x0, x1, a0, turns, r=.5, n=14: [(x, r * math.sin(t), 2.09 + r * math.cos(t)) for x, t in zip(np.linspace(x0, x1, n), np.linspace(a0, a0 + turns * 2 * math.pi, n))]
 vine(wind(1.56, 2.2, .3, 1.4), 'arm2.L', .016, 9, 1, True, axis=arm)
-vine(wind(2.2, 1.7, 2.6, -.8), 'arm2.L', .011, 5, 2, True, axis=arm)
 vine(wind(1.12, 1.44, 1.2, 1.2, .45, 10), 'arm1.L', .014, 6, 3, True, axis=((1.0, 0, 2.18), (1.5, 0, 2.12)))
 vine([(.7, .2, 2.75), (1.05, .45, 2.7), (1.35, .3, 2.6), (1.5, 0, 2.5), (1.4, -.35, 2.45), (1.2, -.5, 2.3)], 'shoulder.L', .016, 8, 4, True, axis=((.95, .02, 1.9), (.95, .02, 2.55)))
 vine([(-.55, -.5, 2.15), (-.35, -.6, 1.95), (-.42, -.6, 1.7), (-.3, -.6, 1.5)], 'chest', .013, 6, 5, axis=((0, .1, 1.3), (0, .1, 2.4)))
 vine([(.6, .6, 2.4), (.35, .7, 2.2), (.3, .7, 1.9), (.45, .6, 1.6)], 'chest', .016, 8, 6, axis=((0, .1, 1.3), (0, .1, 2.4)))
-vine([(-.2, .7, 2.5), (-.5, .7, 2.2), (-.55, .6, 1.8), (-.3, .6, 1.6)], 'chest', .014, 7, 7, axis=((0, .1, 1.3), (0, .1, 2.4)))
+vine([(-.2, .7, 2.5), (-.5, .7, 2.2), (-.55, .6, 1.8), (-.3, .6, 1.6)], 'chest', .014, 5, 7, axis=((0, .1, 1.3), (0, .1, 2.4)))
 vine([(.3, -.3, 1.1), (.6, -.45, 1.02), (.8, -.1, .95), (.7, .2, .88)], 'leg1.L', .013, 5, 8, True, axis=((.4, .05, 1.15), (.5, -.05, .75)))
 mushrooms((1.22, -.3, 2.66), (.5, -.5, 1), .1, 4, 1, 'shoulder.L', True)
 mushrooms((.72, .42, 2.5), (.2, .6, 1), .11, 4, 2, 'chest', True)
@@ -1433,10 +1461,10 @@ m.tracks = {
                'foot.L': {0: FL, 17: FL, 23: (.62, -.45, .3, -8, 12), 26: (.63, -.86, .16, -8, 11), 28: (.64, -1.12, 0, 0, 10), 49: (.64, -1.12, 0, 0, 10), 56: (.63, -.6, .16, 12, 12), 62: FL, 72: FL},
                'foot.R': {0: FR, 21: FR, 25: (-.62, .02, .1, 26, -20), 28: (-.64, -.34, 0, 22, -20), 31: (-.64, -.34, 0, 18, -20), 42: (-.64, -.34, 0, 14, -20),
                           49: (-.63, -.02, .12, 8, -20), 54: FR, 72: FR}},
-    'defend': {'maul': {0: MAUL0, 6: grip((-.66, -.98, 1.62), (-.95, -.05, .3)),
-                        12: grip((-.42, -1.1, 1.86), (-1, -.04, .1), (.8, .25, -1)), 27: grip((-.42, -1.1, 1.84), (-1, -.04, .1), (.8, .25, -1)),
-                        30: grip((-.42, -.86, 1.78), (-1, .06, .16), (.9, .4, -1)), 38: grip((-.42, -1.06, 1.86), (-1, -.04, .1), (.8, .25, -1)),
-                        48: grip((-.42, -1.08, 1.84), (-1, -.04, .1), (.8, .25, -1)), 56: grip((-.7, -.98, 1.45), (-.94, -.08, .3)), 64: MAUL0},
+    'defend': {'maul': {0: MAUL0, 6: grip((-.66, -.98, 1.5), (-.95, -.05, .3)),
+                        12: grip((-.42, -1.12, 1.62), (-1, -.04, .1), (.8, .25, -1)), 27: grip((-.42, -1.12, 1.6), (-1, -.04, .1), (.8, .25, -1)),
+                        30: grip((-.42, -.88, 1.56), (-1, .06, .16), (.9, .4, -1)), 38: grip((-.42, -1.08, 1.63), (-1, -.04, .1), (.8, .25, -1)),
+                        48: grip((-.42, -1.1, 1.61), (-1, -.04, .1), (.8, .25, -1)), 56: grip((-.7, -.98, 1.45), (-.94, -.08, .3)), 64: MAUL0},
                'foot.L': {0: FL},
                'foot.R': {0: FR, 5: (-.66, .1, .34, -6, -22), 9: (-.7, .2, 0, 0, -24), 50: (-.7, .2, 0, 0, -24), 55: (-.65, .22, .1, 6, -22), 59: FR, 64: FR}}}
 
@@ -1471,25 +1499,27 @@ halo = Geo(halo.v, halo.f, mat='fx').paint('#6dffa8')
 halo.col[:, 3] = .42 * (1 - np.clip(np.hypot(halo.v[:, 0], halo.v[:, 1]) / .6, 0, 1)) ** 1.5
 fxadd(halo.rot(90, 0, 0).move(0, -.66, 1.79), 'rune')
 
-# The path of the maul's head as a ribbon of light.
+# The path of the maul's head as a ribbon of light, in three lengths that light up one after another.
 fr = sorted(swing)
 hp_ = []
-for t in np.linspace(25.2, 29.9, 22):
+for t in np.linspace(25.2, 29.9, 25):
     k = pchip(t, fr, [swing[q] for q in fr])
     d = np.array(k[3:6]) / np.linalg.norm(k[3:6])
-    hp_.append((np.array(k[:3]) + d * 1.1, np.array(k[:3]) + d * 1.95))
-fx_bone('swing', IMP + (0, .1, .3))
-for x0, x1, c in ((-.34, -.42, '#7dffb0'), (.34, .42, '#7dffb0')):
-    v = [p for a, b in hp_ for p in (a + (x0, 0, 0), a * .4 + b * .6 + (x0, 0, 0), b + (x1, 0, 0))]
-    f = [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(len(hp_) - 1) for j in (0, 1)]
-    g = Geo(v, f, mat='fx').paint(c)
-    al = np.repeat(np.linspace(0, 1, len(hp_)) ** 1.6, 3)
-    g.col[:, 3] = al * np.tile((0, .45, .9), len(hp_))
-    fxadd(g, 'swing')
-v = [b + np.array((x, 0, 0)) for a, b in hp_ for x in (-.42, -.2, .2, .42)]
-g = Geo(v, [(i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4) for i in range(len(hp_) - 1) for j in range(3)], mat='fx').paint('#e6fff0')
-g.col[:, 3] = np.repeat(np.linspace(0, 1, len(hp_)) ** 1.8, 4) * np.tile((.9, .35, .35, .9), len(hp_))
-fxadd(g, 'swing')
+    hp_.append((np.array(k[:3]) + d * 1.1, np.array(k[:3]) + d * 1.95, (t - 25.2) / 4.7))
+for part in range(3):
+    seg = hp_[part * 8:part * 8 + 9]
+    n = len(seg)
+    fx_bone(f'swing{part}', seg[-1][1] if part < 2 else IMP + (0, .1, .3))
+    fade = np.array([q[2] for q in seg]) ** 1.6
+    for x0, x1 in ((-.34, -.42), (.34, .42)):
+        v = [p for a, b, _ in seg for p in (a + (x0, 0, 0), a * .4 + b * .6 + (x0, 0, 0), b + (x1, 0, 0))]
+        g = Geo(v, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(n - 1) for j in (0, 1)], mat='fx').paint('#7dffb0')
+        g.col[:, 3] = np.repeat(fade, 3) * np.tile((0, .45, .9), n)
+        fxadd(g, f'swing{part}')
+    v = [b + np.array((x, 0, 0)) for a, b, _ in seg for x in (-.42, -.2, .2, .42)]
+    g = Geo(v, [(i * 4 + j, i * 4 + j + 1, i * 4 + j + 5, i * 4 + j + 4) for i in range(n - 1) for j in range(3)], mat='fx').paint('#e6fff0')
+    g.col[:, 3] = np.repeat(fade, 4) * np.tile((.9, .35, .35, .9), n)
+    fxadd(g, f'swing{part}')
 
 
 def zigzag(a, ang, L, rs, n=7, wob=.35):
@@ -1562,13 +1592,13 @@ for i, (x, y, h) in enumerate(SPK):
     spike(f'spike{i}', x, y, h, i + 1)
 
 
-def puffs(name, at, r, n, seed, col=('#b98a55', '#ffeccb'), spread=1.0):
+def puffs(name, at, r, n, seed, col=('#94683c', '#f3d6a4'), spread=1.0):
     rs = np.random.RandomState(seed)
     fx_bone(name, at)
     for i in range(n):
         s = r * rs.uniform(.55, 1.1)
-        g = ball((s, s, s * .85), 8, 5).displace(s * .5, 1.4 / s, seed + i).use('fx').grad(*col)
-        g.col[:, 3] = .82
+        g = ball((s, s, s * .85), 8, 5).displace(s * .5, 1.4 / s, seed + i).use('fx').grad(*col).tint('#fff8e6', lambda v, n: .7 * smoothstep(n[:, 2] - .5 * n[:, 0], .75, 1.1))
+        g.col[:, 3] = .86
         fxadd(g.move(*(np.array(at) + rs.uniform(-1, 1, 3) * (r * spread, r * spread, r * .35))), name)
 
 
@@ -1598,7 +1628,7 @@ WY = -2.0
 def wall(name, x, w, h, ang, seed, top):
     fx_bone(name, (x, WY + .12 * (ang != 0), -.05))
     pts = [(-w / 2, 0), (w / 2, 0)] + [(q * w / 2, z * h) for q, z in top]
-    s = slab(pts, .3, .02, 'sand', seed, step=.13, jag=.02, rough=.006, bev=.03, dens=.2, cracks=5, lit=1, reach=.5, strata=4, back=True, panel=0, staples=2)
+    s = slab([(x, min(z, h * .84)) for x, z in pts], .3, .02, 'sand', seed, step=.13, jag=.02, rough=.006, bev=.03, dens=.2, cracks=5, lit=1, reach=.5, strata=4, back=True, panel=0, staples=2)
     P = Set(s)
     pn = slab([(-w * .4, .24), (w * .4, .24), (w * .4, h * .74), (-w * .4, h * .74)], .08, .0, 'basalt', seed + 1, step=.13, jag=.008, rough=.002, dens=.3, cracks=2, reach=.2, strata=1)
     carve(pn, LABYRINTH, .032, (0, h * .49), min(w * .4, h * .25) / 4.7, fine=1)
@@ -1611,6 +1641,10 @@ def wall(name, x, w, h, ang, seed, top):
             P.append(beam((q * w * .45, -.225, z - .05), (q * w * .45, -.225, z + .05), .15, .03, 1, 0, pal='bronze'))
             P.append(stud(.028).aim((q * w * .45, -.24, z), (0, -1, 0)))
     rs = np.random.RandomState(seed)
+    n = int(round(w / .2))
+    for i in range(n):  # what is left of the top course
+        x0, hh = (i + .5) / n * w * .98 - w * .49, h * np.interp((i + .5) / n * 2 - 1, [q for q, _ in top[::-1]], [z for _, z in top[::-1]]) + rs.uniform(-.03, .07)
+        P.append(stone((x0, rs.uniform(-.03, .03), h * .8), (x0 + rs.uniform(-.015, .015), 0, hh), w / n * .93, .29, rs.uniform(.75, .95), (0, -1, 0), ('sand', 'umber', 'sand', 'basalt')[(i + seed) % 4], seed + i * 3, 9, .5, 1))
     for i in range(9):  # moss hanging from the broken top, rubble at the foot
         b = blade(rs.uniform(.16, .42), .06, 4).grad('#a8cc4a', '#3a5c1e').use('cloth')
         P.append(b.aim((rs.uniform(-.45, .45) * w, -.24, h * .84), (rs.uniform(-.1, .1), -.1, -1)))
@@ -1624,28 +1658,32 @@ def wall(name, x, w, h, ang, seed, top):
         fxadd(g.rot(0, 0, ang).move(x, WY + .12 * (ang != 0), -.04), name)
 
 
-wall('wallC', 0, 1.2, 1.62, 0, 401, [(1, .86), (.7, .92), (.55, 1.04), (.2, 1.0), (.05, .9), (-.3, .94), (-.5, 1.08), (-.8, 1.05), (-1, .9)])
-wall('wallL', 1.08, .86, 1.32, 24, 402, [(1, .84), (.6, .88), (.45, 1.02), (0, 1.06), (-.3, .94), (-.7, 1.05), (-1, 1.0)])
-wall('wallR', -1.08, .86, 1.38, -24, 403, [(1, 1.0), (.6, 1.04), (.3, .92), (-.1, .96), (-.5, 1.06), (-.8, .9), (-1, .82)])
+wall('wallC', 0, 1.2, 1.42, 0, 401, [(1, .86), (.7, .92), (.55, 1.04), (.2, 1.0), (.05, .9), (-.3, .94), (-.5, 1.08), (-.8, 1.05), (-1, .9)])
+wall('wallL', 1.08, .86, 1.16, 24, 402, [(1, .84), (.6, .88), (.45, 1.02), (0, 1.06), (-.3, .94), (-.7, 1.05), (-1, 1.0)])
+wall('wallR', -1.08, .86, 1.22, -24, 403, [(1, 1.0), (.6, 1.04), (.3, .92), (-.1, .96), (-.5, 1.06), (-.8, .9), (-1, .82)])
 puffs('wdust0', (.8, WY - .3, .15), .26, 4, 50, spread=2.4)
 puffs('wdust1', (-.8, WY - .3, .15), .26, 4, 51, spread=2.4)
 puffs('stamp', (-.7, -.1, .1), .17, 5, 52, spread=2)
 for i, (x, z) in enumerate(((.35, 1.1), (-.4, 1.2), (.75, .8), (-.8, .9))):
     chips(f'wchip{i}', (x, WY - .3, z), .06, 5, 60 + i)
-fx_bone('wflash', (.05, WY - .32, 1.05), (0, -1, 0))
+fx_bone('wflash', (.05, WY - .32, .95), (0, -1, 0))
 for i in range(12):
     a = 2 * math.pi * i / 12 + .15
     g = leaf(.95 if i % 2 else .55, .17, .02, .02, tip=.25, seg=5).use('fx').grad('#ffffff', '#5dff9b', a0=1, a1=.1)
-    fxadd(g.aim((.05, WY - .34, 1.05), (math.cos(a), -.18, math.sin(a)), (0, -1, 0)), 'wflash')
+    fxadd(g.aim((.05, WY - .34, .95), (math.cos(a), -.18, math.sin(a)), (0, -1, 0)), 'wflash')
 for i, (R, w) in enumerate(((.55, .09), (.85, .05))):
-    fx_bone(f'wring{i}', (.05, WY - .36 - .05 * i, 1.05), (0, -1, 0))
-    g = ring(R, seg=36, section=[(-w, 0), (0, -.012), (w * .5, 0), (0, .012)]).use('fx').paint('#9dffc6', .85)
-    fxadd(g.rot(90, 0, 0).move(.05, WY - .36 - .05 * i, 1.05), f'wring{i}')
+    fx_bone(f'wring{i}', (.05, WY - .36 - .05 * i, .95), (0, -1, 0))
+    a = np.linspace(0, 2 * np.pi, 36, endpoint=False)
+    v = np.vstack([np.stack([q * np.cos(a), q * np.sin(a), 0 * a], 1) for q in (R - w * 3, R - w, R, R + w * .3)])
+    g = Geo(v, [(j * 36 + q, j * 36 + (q + 1) % 36, (j + 1) * 36 + (q + 1) % 36, (j + 1) * 36 + q) for j in range(3) for q in range(36)], mat='fx').paint('#5dff9b')
+    g.col[72:108, :3] = rgb('#f2fff6')
+    g.col[:, 3] = np.repeat((0, .35, 1, 0), 36)
+    fxadd(g.rot(90, 0, 0).move(.05, WY - .36 - .05 * i, .95), f'wring{i}')
 MOTE = [(.98, .3, 3.0), (-.9, .2, 2.95), (.1, .5, 2.9), (.5, -.75, 1.7)]
 for i, p in enumerate(MOTE):
     fx_bone(f'mote{i}', p)
     for j, d in enumerate(((0, 0, 0), (.12, .05, .1), (-.09, -.06, .17))):
-        fxadd(crystal(.018, .07 - .015 * j, 4, tip=.5, base=.1, seed=j).paint('#b8ffd6').use(GLOW).move(*(np.array(p) + d)), f'mote{i}')
+        fxadd(crystal(.028, .11 - .02 * j, 4, tip=.5, base=.1, seed=j).grad('#2fe08a', '#d9ffe8').use('fx').move(*(np.array(p) + d)), f'mote{i}')
 
 # ---------------------------------------------------------------- clips
 
@@ -1680,7 +1718,8 @@ k = {
 for f, a in ((9, -10), (22, 26), (30, -20), (33, 8), (42, 4), (56, 0)):
     k.setdefault(f, {}).update(both('ear', 0, 0, a))
 show(k, 'rune', (10, 0), (20, 1), (32, 1), (44, 1), (54, 0))
-show(k, 'swing', (26, 0), (27, 1), (30, 1), (32, (.8, 1, .8)), (35, 0))
+for i, (f0, f1) in enumerate(((26, 30), (27, 31), (28, 31))):
+    show(k, f'swing{i}', (f0, 0), (f0 + 1, 1), (f1, 1), (f1 + 3, 0))
 show(k, 'flash', (29, 0), (30, .9), (31, 1.25), (33, .7), (35, 0))
 show(k, 'crack', (29, 0), (31, .5), (36, 1), (54, 1), (62, 0))
 show(k, 'ring0', (29, 0), (30, (.25, .8, .25)), (33, (.85, 1, .85)), (38, (1.35, .45, 1.35)), (42, (1.5, .01, 1.5)), (43, 0))
@@ -1700,16 +1739,16 @@ for i, (x, y, h) in enumerate(CHIP):
 m.clip('attack', 72, k, hit=HIT)
 
 # Defend: stamp, the wall answers, brace the maul as a bar behind it, ride out the blow.
-low = {'hips': dict(loc=(0, .1, -.24), rot=(6, 0, 0)), 'spine': (5, 0, 0), 'chest': (6, 0, 9), 'neck': (4, 0, -7), 'head': (-6, 0, -11), **both('shoulder', 0, -12, -16), 'jaw': (0, 0, 0)}
+low = {'hips': dict(loc=(0, .1, -.24), rot=(6, 0, 0)), 'spine': (5, 0, 0), 'chest': (6, 0, 9), 'neck': (0, 0, -7), 'head': (-9, 0, -8), **both('shoulder', 0, -8, -16), 'jaw': (0, 0, 0)}
 k = {
     5: {'hips': dict(loc=(.09, .04, .05), rot=(-4, 4, 0)), 'spine': (-4, 0, 0), 'chest': (-5, 0, 4), 'head': (4, 0, -5), **both('shoulder', 0, -10, 0)},
     9: {**low, 'hips': dict(loc=(0, .06, -.27), rot=(9, 0, 0)), 'head': (0, 0, -11), 'jaw': (14, 0, 0)},
-    13: low,
+    13: {**low},
     27: {**low, 'hips': dict(loc=(0, .08, -.25), rot=(7, 0, 0))},
     29: {**low, 'hips': dict(loc=(0, .24, -.3), rot=(-3, 0, 3)), 'spine': (-4, 0, 2), 'chest': (-4, 0, 11), 'head': (10, 4, -11), 'jaw': (10, 0, 0)},
     32: {**low, 'hips': dict(loc=(0, .27, -.3), rot=(0, 0, 2)), 'spine': (0, 0, 1), 'chest': (0, 0, 10), 'head': (2, 2, -11), 'jaw': (6, 0, 0)},
     39: {**low, 'hips': dict(loc=(0, .08, -.23), rot=(7, 0, 0)), 'chest': (8, 0, 9), 'head': (-9, 0, -11), 'jaw': (12, 0, 0)},
-    48: low,
+    48: {**low},
     56: {'hips': dict(loc=(0, .04, -.08), rot=(2, 0, 0)), 'spine': (1, 0, 0), 'chest': (1, 0, 2), 'neck': (0, 0, -1), 'head': (-2, 0, -2), **both('shoulder', 0, -2, -3)},
 }
 for f, a in ((9, -20), (14, -26), (29, -34), (33, -20), (48, -24), (58, 0)):
@@ -1733,10 +1772,22 @@ for i, (x, y, h) in enumerate(((.5, -.9, .5), (-.6, -1.0, .6), (1.0, -.6, .35), 
          (48, 1, (x, y, fall[-1][1]), (400, 240, 0)), (54, 0, (x, y, fall[-1][1]), (400, 240, 0)))
 m.clip('defend', 64, k, guard=(14, 48))
 
+# The picture on the card: planted wide, maul drawn back over the shoulder, roaring at the viewer, the ground breaking.
+m.tracks['card'] = {'maul': {0: MAUL0, 10: grip((-.74, -.92, 1.72), (-.62, -.02, .78), (1, .4, -.5)), 20: MAUL0},
+                    'foot.L': {0: FL, 10: (.78, -.5, 0, 0, 16), 20: FL}, 'foot.R': {0: FR, 10: (-.74, .3, 0, 0, -24), 20: FR}}
+k = {10: {'hips': dict(loc=(0, -.12, -.14), rot=(8, 0, 2)), 'spine': (4, 0, 2), 'chest': (2, 0, 8), 'neck': (0, 0, 2), 'head': (-16, 0, 4),
+          **both('shoulder', 0, -6, -6), 'jaw': (27, 0, 0), **both('ear', 0, 0, -16)}}
+show(k, 'rune', (9, 0), (10, .9))
+show(k, 'crack', (9, 0), (10, .8, (.3, 2.6, 0)))
+for i, (x, y, q) in enumerate(((-1.7, .5, .8), (1.2, .55, .7), (-1.75, .0, .55), (1.45, .1, .5), (.95, 1.1, .8), (-1.35, 1.0, .85))):
+    if i < len(SPK):
+        show(k, f'spike{i}', (9, 0), (10, q, (x - SPK[i][0], y - SPK[i][1], 0)))
+m.card_keys = k
+
 if __name__ == '__main__':
     n = {}
     for g in m.parts:
         q = g.w[1][0][:7].rstrip('0123456789') if g.fx else g.w[1][0].split('.')[0]
         n[q] = n.get(q, 0) + sum(len(f) - 2 for f in g.f)
     print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1])[:40])
-    m.finish(card=dict(clip='attack', frame=24, yaw=35, pitch=4))
+    m.finish(ao=.45, card=dict(clip='card', frame=10, yaw=24, pitch=-4, zoom=1.36))

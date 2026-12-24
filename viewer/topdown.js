@@ -1,0 +1,170 @@
+// The battle scene from above. Everything on it was rendered in Blender: the arena is one picture, and each monster's
+// moves are strips of pictures (see blender/battle.py). This file only plays them, with camera moves, sparks and shake.
+import { BASE } from './look.js';
+
+const PLATE = { src: 'assets/board/arena.webp', width: 20 }; // metres across
+const LEAN = Math.sin(58 * Math.PI / 180), REACH = 7.4, CLOSE = 3.9; // camera pitch; how far apart they stand; how near a blow lands
+const SIZE = { small: 0.8, medium: 0.92, ace: 1.08 };
+export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
+const smooth = (x, a = 0, b = 1) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const picture = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+
+export function createStage(canvas) {
+  const g = canvas.getContext('2d'), cache = new Map(), side = { you: null, foe: null }, bits = [], queue = [];
+  const cam = { x: 0, y: 0.6, zoom: 1, tx: 0, ty: 0.6, tzoom: 1, shake: 0 };
+  let W = 0, H = 0, unit = 100, clock = 0, busy = false, running = false, last = 0, plate = null;
+
+  // One side of one monster: its three strips.
+  const load = (c, who = 'you') => {
+    const key = `${c.slug}_${who}`;
+    if (!cache.has(key)) {
+      const dir = `${BASE}${c.slug}/battle/`;
+      const p = (async () => {
+        const [book] = await Promise.all([fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }), arena()]);
+        const clips = {};
+        await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ...s, img: await picture(dir + s.file) }; }));
+        return { info: c, clips, ppm: book.ppm, k: SIZE[role(c)] };
+      })();
+      cache.set(key, p); p.catch(() => cache.delete(key));
+    }
+    return cache.get(key);
+  };
+  const arena = () => (plate ??= picture(PLATE.src).then((i) => (plate = i)));
+
+  async function place(you, foe) {
+    const [a, b] = await Promise.all([you && load(you, 'you'), foe && load(foe, 'foe')]);
+    side.you = a && { ...a, s: -1 }; side.foe = b && { ...b, s: 1 };
+    for (const m of [side.you, side.foe]) if (m) Object.assign(m, { d: REACH / 2 / Math.SQRT2, push: 0, pushV: 0, dash: 0, gone: 0, flash: 0, clip: 'idle', from: clock - Math.random() * 2 });
+    queue.length = bits.length = 0; busy = false; look(0, 0.6, 1); Object.assign(cam, { x: 0, y: 0.6, zoom: 1.06, shake: 0 });
+  }
+  const look = (x, y, zoom) => { cam.tx = x; cam.ty = y; cam.tzoom = zoom; };
+  const spot = (m) => { const d = m.s * (m.d - m.dash) + m.s * m.push; return [d, d * LEAN]; }; // across, up the screen
+  const play = (m, clip) => { m.clip = clip; m.from = clock; };
+
+  // ---------------------------------------------------------- drawing
+  function size() {
+    const r = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w !== W || h !== H || canvas.width !== Math.round(w * r)) { W = w; H = h; canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+    g.setTransform(r, 0, 0, r, 0, 0); g.imageSmoothingQuality = 'high';
+    unit = Math.max(Math.min(W / 8.4, H / 8.6), W / PLATE.width * 1.1, H / PLATE.width * 1.1);
+  }
+  const at2 = (x, y, z) => [W / 2 + (x - cam.x) * z, H / 2 - (y - cam.y) * z];
+  function sprite(m, z) {
+    const c = m.clips[m.clip], n = c.frames.length, info = m.info.clips[m.clip];
+    let f = (clock - m.from) * c.fps;
+    f = m.clip === 'idle' ? ((f % n) + n) % n : Math.min(f, n - 1);
+    const [px, py] = spot(m), [sx, sy] = at2(px, py, z), q = z / m.ppm * m.k;
+    const one = (i, a, mode) => {
+      const [x, y, w, h, ox, oy] = c.frames[i];
+      g.globalAlpha = a; g.globalCompositeOperation = mode ?? 'source-over';
+      g.drawImage(c.img, x, y, w, h, sx + ox * q, sy + oy * q, w * q, h * q);
+    };
+    const out = m.gone ? 1 - smooth(clock - m.gone, 0.05, 0.45) : 1;
+    if (out <= 0) return;
+    const i = Math.floor(f);
+    one(i, out);
+    if (m.clip === 'idle' && !calm) one((i + 1) % n, out * (f - i)); // idle is slow: melt from picture to picture
+    const lit = Math.max(m.flash, m.gone ? smooth(clock - m.gone, 0, 0.12) : 0);
+    if (lit > 0) { one(i, lit * out, 'lighter'); one(i, lit * out, 'lighter'); }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  function draw() {
+    size();
+    const z = unit * cam.zoom, j = cam.shake * 14;
+    g.fillStyle = '#0c3a42'; g.fillRect(0, 0, W, H);
+    g.save(); g.translate((Math.random() - 0.5) * j, (Math.random() - 0.5) * j);
+    if (plate?.width) { const s = PLATE.width * z, [x, y] = at2(-PLATE.width / 2, PLATE.width / 2, z); g.drawImage(plate, x, y, s, s); }
+    for (const m of [side.foe, side.you]) if (m) sprite(m, z);
+    for (const b of bits) {
+      const [x, y] = at2(b.x, b.y, z), a = 1 - b.t / b.life;
+      g.globalAlpha = Math.min(1, a * 1.6);
+      if (b.glow) {
+        g.globalCompositeOperation = 'lighter';
+        const r = b.r * z * (0.6 + 0.7 * smooth(b.t / b.life)), gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, b.c); gr.addColorStop(1, 'transparent'); g.globalAlpha = a * a * b.glow; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+        g.globalCompositeOperation = 'source-over';
+      } else if (b.ring) { g.strokeStyle = b.c; g.lineWidth = 0.09 * z * a; g.beginPath(); g.ellipse(x, y, b.r * z * smooth(b.t / b.life), b.r * z * smooth(b.t / b.life) * LEAN, 0, 0, 7); g.stroke(); }
+      else { g.fillStyle = b.c; g.save(); g.translate(x, y); g.rotate(b.a); const l = b.r * z, w = l * 0.38; g.beginPath(); g.moveTo(l, 0); g.lineTo(0, w); g.lineTo(-l, 0); g.lineTo(0, -w); g.fill(); g.restore(); }
+    }
+    g.globalAlpha = 1; g.restore();
+  }
+  function burst(x, y, colour, n, big = 1) {
+    if (calm) n = Math.min(n, 8);
+    bits.push({ x, y, t: 0, life: 0.5, r: 2.4 * big, c: colour, glow: 0.9 }, { x, y: y - 0.7, t: 0, life: 0.45, r: 2.3 * big, c: '#fff6df', ring: true });
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, v = (2 + Math.random() * 6) * big;
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1.5, t: 0, life: 0.35 + Math.random() * 0.45, r: 0.06 + Math.random() * 0.14, c: i % 3 ? colour : '#fff6df', a: Math.random() * 6 });
+    }
+  }
+
+  // ---------------------------------------------------------- fighting
+  const at = (t, f) => queue.push([clock + t, f]);
+  const middle = (m) => { const [x, y] = spot(m); return [x, y + Math.min(m.info.size[2], 3) * m.k * 0.45 * Math.cos(58 * Math.PI / 180) + 0.35]; };
+  function shatter(m) {
+    m.gone = clock; if (!calm) cam.shake = 0.8;
+    const [x, y] = middle(m); burst(x, y, m.info.accent ?? '#ffb060', 46, 1.25);
+  }
+  // who: 'you' or 'foe' attacks. guard: the other side defends. fall: sides destroyed. Resolves when it is over.
+  function fight({ who = 'you', guard = false, fall = [], onHit } = {}) {
+    const A = side[who], T = side[who === 'you' ? 'foe' : 'you'];
+    if (busy || !A) return Promise.resolve();
+    busy = true;
+    const a = A.info.clips.attack, D = guard && T ? T.info.clips.defend : null, melee = A.info.range !== 'ranged';
+    const mid = D ? (D.guard[0] + D.guard[1]) / 2 : 0, a0 = 0.25 + (D ? Math.max(0, mid - a.hit) : 0), d0 = D ? Math.max(0, 0.25 + a.hit - mid) : 0;
+    const hit = a0 + a.hit, home = REACH / 2 / Math.SQRT2;
+    let end = Math.max(a0 + a.seconds, D ? d0 + D.seconds : hit + 0.8);
+    if (fall.length) end = Math.max(end, hit + 1.5);
+    // A small monster's beam is shorter: it steps up so that the beam still reaches.
+    A.d = melee ? home : home - (REACH / Math.SQRT2) * (1 - Math.min(A.k, 1));
+    A.lunge = melee ? { from: clock + hit - 0.34, hit: clock + hit, hold: clock + hit + 0.25, end: clock + end - 0.1, far: (REACH - CLOSE * A.k) / Math.SQRT2 } : null;
+    at(a0, () => play(A, 'attack'));
+    if (D) at(d0, () => play(T, 'defend'));
+    if (!calm) {
+      const [ax, ay] = middle(A), [tx, ty] = T ? middle(T) : [-ax, -ay + 1.2];
+      at(0, () => look(ax * 0.55, 0.6 + (ay - 0.6) * 0.55, 1.22));
+      at(hit - 0.2, () => (melee ? look(tx * 0.6, 0.6 + (ty - 0.6) * 0.6, 1.3) : look(tx * 0.2, 0.6 + (ty - 0.6) * 0.2, 1.06)));
+      at(hit + (fall.length ? 1.05 : 0.7), () => look(0, 0.6, 1));
+    }
+    at(hit, () => {
+      const [x, y] = T ? middle(T) : [A.s * -home, A.s * -home * LEAN + 0.8], back = D ? 0.9 : 0.25;
+      burst(x + A.s * back, y + A.s * back * LEAN, A.info.accent ?? '#ffb060', D ? 22 : 38);
+      if (T) { T.pushV = D ? 1.6 : 4; if (!D) T.flash = 0.5; }
+      if (!calm) cam.shake = D ? 0.45 : 0.9;
+      onHit?.();
+    });
+    if (T && !D) at(hit + 0.1, () => { T.flash = 0; });
+    for (const w of fall) if (side[w]) at(hit + (w === who ? 0.5 : 0.35), () => shatter(side[w]));
+    at(a0 + a.seconds, () => { if (!fall.includes(who)) play(A, 'idle'); });
+    if (D) at(d0 + D.seconds, () => { if (!T.gone) play(T, 'idle'); });
+    return new Promise((ok) => at(end + 0.05, () => { busy = false; A.lunge = null; A.dash = 0; ok(); }));
+  }
+
+  // ---------------------------------------------------------- clock
+  function step(dt) {
+    clock += dt;
+    for (let i = 0; i < queue.length; i++) if (queue[i][0] <= clock) { const [q] = queue.splice(i--, 1); q[1](); }
+    for (const m of [side.you, side.foe]) {
+      if (!m) continue;
+      m.pushV += (-m.push * 60 - m.pushV * 9) * dt; m.push += m.pushV * dt;
+      const l = m.lunge;
+      m.dash = l ? l.far * (clock < l.hold ? smooth(clock, l.from, l.hit) : 1 - smooth(clock, l.hold, Math.max(l.end, l.hold + 0.2))) : 0;
+    }
+    const e = 1 - Math.exp(-dt * 6.5);
+    cam.x += (cam.tx - cam.x) * e; cam.y += (cam.ty - cam.y) * e; cam.zoom += (cam.tzoom - cam.zoom) * e; cam.shake *= Math.exp(-dt * 8);
+    for (let i = bits.length; i--;) { const b = bits[i]; b.t += dt; if (b.t >= b.life) bits.splice(i, 1); else if (b.vx !== undefined) { b.x += b.vx * dt; b.y += b.vy * dt; b.vy -= 9 * dt; b.a += dt * 5; } }
+  }
+  function frame(t) {
+    if (!running) return;
+    step(Math.min((t - last) / 1000, 0.05)); last = t; draw();
+    requestAnimationFrame(frame);
+  }
+  return {
+    side, load, place, fight,
+    get busy() { return busy; },
+    run() { if (running) return; running = true; requestAnimationFrame((t) => { last = t; frame(t); }); },
+    stop() { running = false; },
+    skip() { for (let i = 0; busy && i < 900; i++) step(1 / 60); },
+    step(s) { for (let t = 0; t < s - 1e-9; t += 1 / 60) step(1 / 60); draw(); }, // for automated checks
+  };
+}

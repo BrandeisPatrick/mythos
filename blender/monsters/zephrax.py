@@ -13,7 +13,7 @@ m = Monster('zephrax', 'Zephrax, Tempest Roc', attribute='WIND', type='Winged Be
             lore='It nests in the eye of a storm that has never stopped. Sailors count its wing beats, '
                  'for on the ninth the sky comes down.')
 
-NIGHT, EMERALD, TEAL, TURQ, ICE, WHITE = '#0a4a3a', '#0c8552', '#10ad95', '#3cebdc', '#b2fff0', '#f6fff9'
+NIGHT, EMERALD, TEAL, TURQ, ICE, WHITE = '#0c6048', '#10a262', '#14bda2', '#3cebdc', '#b2fff0', '#f6fff9'
 LIME, GOLD0, GOLD1, GOLD2, ETCH = '#8dff5a', '#8a4a10', '#e09a22', '#ffe07a', '#4a2408'
 SCALE0, SCALE1, SCALE2 = '#8f4312', '#e8952a', '#ffd070'
 INDIGO0, INDIGO1 = '#1d1f5c', '#4757c9'
@@ -91,7 +91,7 @@ BOLTS = {'fx_boltA.L': ((1.5, -2.5, 2.7), (.3, -4.4, .2), 3), 'fx_boltB.L': ((1.
          'fx_boltC.L': ((.45, -2.4, 3.0), (.12, -4.7, 1.0), 15)}
 for n, (a, b, _) in BOLTS.items():
     m.bone(n, a, A3(*a) + A3(0, 0, .3), 'root')
-m.bone('fx_claw', (0, -3.6, 1.0), (0, -3.6, 1.4), 'root')
+m.bone('fx_claw', (0, -3.7, 1.45), (0, -3.7, 1.85), 'root')
 m.bone('fx_gust', (0, 0, .05), (0, 0, .4), 'root')
 m.bone('fx_dust', (0, 0, .05), (0, 0, .4), 'root')
 m.bone('fx_burst', (0, -1.2, 1.25), (0, -1.2, 1.6), 'root')
@@ -401,7 +401,7 @@ def links(path, n, r=.02, w=.006, c0=GOLD0, c1=GOLD2):
     return out
 
 
-def rope(rx, ry, cy, z, r=.028, n=26, tilt=0., seg=60):
+def rope(rx, ry, cy, z, r=.028, n=26, tilt=0., seg=54):
     """Twisted rim round the body."""
     g = ring(1, r, seg, 6 if seg > 40 else 5, sharp=50)
     a = np.arctan2(g.v[:, 1], g.v[:, 0])
@@ -424,7 +424,7 @@ for q in (1, -1):
                        lerp(KNEE, HOCK, .6) * [q, 1, 1] + A3(0, .03, 0), HOCK * [q, 1, 1] + A3(0, .0, .05)],
                       [.2, .235, .215, .15, .08], sides=14))
     parts.append(tube([(q * .3, .12, 1.95), S * [q, 1, 1] + A3(q * .2, .03, .02), E * [q, 1, 1]], [.17, .13, .09]))
-body = fuse(parts, voxel=.03, tris=2800)
+body = fuse(parts, voxel=.03, tris=1600)
 body.grad(TEAL, NIGHT, 'y', lo=-.3, hi=.3)
 body.tint(ICE, lambda v, n: smoothstep(-n[:, 1], .1, .7) * smoothstep(v[:, 2], 1.1, 1.4))
 m.add(body, bones=BODY, power=5)
@@ -478,22 +478,32 @@ def coat(axis, rows, colour, bones=BODY, power=5, shape='scale', keep=lambda p, 
 def torso_col(p, n):
     f = -n.y
     if f > .3:
-        return bands(ICE, .6, WHITE) if p.z > 1.66 else bands(TURQ, .62, ICE)
+        return bands(ICE, .55, WHITE) if p.z > 1.6 else bands(TURQ, .5, ICE)
     if f > -.15:
         return bands(TEAL, .62, TURQ)
-    return bands(NIGHT, .64, EMERALD, .86, TEAL)
+    return bands(NIGHT, .5, EMERALD, .8, TURQ)
 
 
 coat([(0, -.04, 2.12), (0, -.06, 1.8), (0, .08, 1.5), (0, .24, 1.22), (0, .36, 1.12)],
      [(.06, 18, 180, .19, .15, 1, 0), (.15, 20, 180, .2, .155, 1, 3), (.24, 21, 180, .21, .16, 1, 3), (.33, 22, 180, .21, .165, 1, 3),
       (.42, 21, 180, .21, .16, 1, 3), (.51, 20, 180, .2, .155, 1, 0), (.6, 18, 180, .2, .155, 1, 0), (.7, 17, 180, .19, .15, 0, 0),
       (.8, 15, 180, .18, .15, 0, 0), (.9, 13, 180, .18, .14, 0, 0)],
-     torso_col, bones=['hips', 'spine', 'chest', 'neck1', 'arm1.L', 'arm1.R'], lift=.26, keep=lambda p, n: not (abs(p.x) > .34 and 1.8 < p.z and abs(n.x) > .75) and not (abs(p.x) > .3 and p.z < 1.32 and n.y < .3)
-     and not (abs(p.x) < .16 and p.y < -.3 and 1.86 < p.z) and p.z < 1.99)
+     torso_col, bones=['hips', 'spine', 'chest', 'neck1', 'arm1.L', 'arm1.R'], lift=.26, keep=lambda p, n: not (abs(p.x) > .34 and 1.8 < p.z and abs(n.x) > .75) and not (abs(p.x) > .3 and p.z < 1.32)
+     and not (abs(p.x) < .22 and p.y < -.34 and 1.42 < p.z) and p.z < 1.99)
+# Breast shingles down the keel, where the rings above are too far apart.
+for k in range(7):
+    for x in np.linspace(-.13, .13, 3) if k % 2 else np.linspace(-.2, .2, 4):
+        z = 1.86 - .075 * k + abs(x) * .16
+        h = surf((x, -.1, z), (0, -1, 0))
+        if h is not None:
+            dn = Vector((0, 0, -1)) - h[1] * -h[1].z
+            m.add(feather(RND.uniform(.17, .2), .155, 'scale', bands(ICE, .55, WHITE) if k < 4 else bands(TEAL, .5, TURQ, .85, ICE), ridge=.022, flat=True, curl=-.03, twist=RND.uniform(-9, 9),
+                          tone=RND.uniform(.88, 1.1), shaft=WHITE, nicks=wear(1, .5, .75) if RND.rand() < .3 else ())
+                  .aim(h[0] - h[1] * .002, dn.normalized() + h[1] * .24 + Vector((x * .5, 0, 0)), h[1]), 'chest')
 # Long scapular feathers hang down the back over the shell, longest in the middle.
 coat([(0, .1, 2.12), (0, .12, 1.8), (0, .2, 1.45)],
      [(.05, 7, 62, .34, .17, 1, 4), (.3, 9, 66, .38, .18, 1, 4), (.58, 8, 60, .42, .18, 1, 4)],
-     lambda p, n: bands(NIGHT, .5, EMERALD, .78, TEAL, .92, TURQ), seed=5, lift=.24, off=(180, 0), shape='point')
+     lambda p, n: bands(NIGHT, .42, EMERALD, .72, TEAL, .88, ICE), seed=5, lift=.24, off=(180, 0), shape='point')
 # Rump and tail coverts.
 coat([(0, .2, 1.42), (0, .36, 1.2), (0, .6, 1.0)],
      [(.15, 7, 70, .3, .16, 1, 3), (.42, 7, 75, .34, .17, 1, 3), (.68, 7, 80, .36, .17, 1, 3)],
@@ -504,7 +514,7 @@ coat([(0, -.42, 2.66), (0, -.3, 2.56), (0, -.17, 2.42), (0, -.05, 2.24), (0, -.0
      [(.2, 12, 180, .13, .08, 0, 0), (.29, 13, 180, .15, .09, 0, 0), (.38, 14, 180, .17, .1, 0, 0), (.47, 15, 180, .2, .11, 1, 0),
       (.56, 16, 180, .22, .125, 1, 0), (.64, 17, 180, .22, .14, 1, 3), (.71, 17, 180, .16, .15, 1, 3)],
      lambda p, n: bands(TURQ, .3, ICE, .6, WHITE) if n.y < 0 else bands(TEAL, .45, TURQ, .75, ICE) if n.y < .35 else bands(NIGHT, .5, EMERALD, .8, TEAL),
-     bones=['chest', 'neck1', 'neck2', 'neck3', 'head'], lift=.26, seed=2, shape='long')
+     bones=['chest', 'neck1', 'neck2', 'neck3', 'head'], lift=.26, seed=2, shape='long', keep=lambda p, n: abs(p.x) < .4)
 for q, e in ((1, '.L'), (-1, '.R')):
     f = A3(q, 1, 1)
     coat([(q * .22, .14, 1.42), (HIP1 + A3(.03, -.04, -.04)) * f, (KNEE + A3(-.01, .1, 0)) * f, (lerp(KNEE, HOCK, .6) + A3(0, .03, 0)) * f, (HOCK + A3(0, 0, .06)) * f],
@@ -516,7 +526,7 @@ tuft(HOCK + A3(0, .03, .1), (0, .25, -1), 9, .2, .55, 'leg2.L', TURQ, ICE, seed=
 for q in (1, -1):
     f = A3(q, 1, 1)
     coat([A3(.24, .1, 1.96) * f, S * f + A3(q * .1, 0, 0), E * f], [(.1, 9, 180, .2, .15, 0, 0), (.3, 9, 180, .2, .15, 0, 0), (.5, 8, 180, .19, .14, 0, 0), (.7, 7, 180, .18, .13, 0, 0)],
-         lambda p, n: bands(TEAL, .5, TURQ, .85, ICE) if n.y < 0 else bands(NIGHT, .5, EMERALD, .85, TEAL), bones=['chest', 'arm1.L' if q > 0 else 'arm1.R'], seed=8, lift=.2)
+         lambda p, n: bands(TEAL, .5, TURQ, .85, ICE) if n.y < 0 else bands(NIGHT, .45, EMERALD, .78, TURQ), bones=['chest', 'arm1.L' if q > 0 else 'arm1.R'], seed=8, lift=.2)
 tally('neck, thighs')
 
 # ---------------------------------------------------------------- wings
@@ -526,7 +536,7 @@ for i, (p, a, l) in enumerate(PRIM):
                 nicks=[(.47 + .02 * (i % 3), 1, .34), (.68 + .015 * (i % 4), 1 if i % 3 else -1, .42)],
                 shaft='#c8fff0', tone=1.04 - .03 * (i % 3))
     m.add(g.rot(0, 0, 7).aim(p + A3(0, y, 0), d), b, mirror=True)
-    for s_, c in ((-1, bands(TEAL, .7, TURQ, .9, ICE)), (1, bands(NIGHT, .66, EMERALD, .88, TEAL))):
+    for s_, c in ((-1, bands(TEAL, .7, TURQ, .9, ICE)), (1, bands(NIGHT, .45, EMERALD, .8, TURQ))):
         for ln, of, wd in ((.5, .035, .21), (.3, .062, .18)):
             g = feather(l * ln, wd, 'point', c, ridge=.018, flat=True, shaft=TURQ if s_ < 0 else TEAL, barbs=4 if ln > .4 else 0, tone=RND.uniform(.88, 1.1),
                         curl=-.05, nicks=wear(1, .5, .7) if i % 2 else ())
@@ -536,7 +546,7 @@ for i, (p, a, l) in enumerate(SECO):
     g = feather(l, .27, 'notch', bands(EMERALD, .4, TEAL, .68, TURQ, .88, WHITE), ridge=.022, sweep=-.03, curve=.02, curl=.04, twist=6,
                 nicks=[(.52 + .03 * (i % 3), 1, .32), (.7, -1 if i % 2 else 1, .3)], shaft='#c8fff0', tone=1.04 - .03 * (i % 3))
     m.add(g.rot(0, 0, 7).aim(p + A3(0, y, 0), d), b, mirror=True)
-    for s_, c in ((-1, bands(TEAL, .7, TURQ, .9, ICE)), (1, bands(NIGHT, .66, EMERALD, .88, TEAL))):
+    for s_, c in ((-1, bands(TEAL, .7, TURQ, .9, ICE)), (1, bands(NIGHT, .45, EMERALD, .8, TURQ))):
         for ln, of, wd in ((.58, .045, .23), (.4, .07, .2)):
             g = feather(l * ln, wd, 'point', c, ridge=.018, flat=True, shaft=TURQ if s_ < 0 else TEAL, barbs=4 if ln > .5 else 0, tone=RND.uniform(.88, 1.1),
                         curl=-.05, nicks=wear(1, .5, .7) if i % 2 else ())
@@ -554,7 +564,7 @@ for row, (n, drop, l, w, off) in enumerate([(15, .06, .24, .15, .07), (15, .0, .
         p = lerp(ARM[k], ARM[k + 1], x - k)
         b = ['arm1.L', 'arm2.L', 'arm3.L'][min(int(x / 10), 2)]
         a = np.interp(x, [3, 10, 20, 27, 30], [-104, -103, -88, -45, -22])
-        for s_, c in ((-1, bands(TURQ, .62, ICE)), (1, bands(EMERALD, .62, TEAL))):
+        for s_, c in ((-1, bands(TURQ, .62, ICE)), (1, bands(EMERALD, .6, TURQ))):
             g = feather(l * RND.uniform(.9, 1.12), w, 'scale', c, ridge=.018, flat=True, shaft=WHITE if s_ < 0 else TURQ, tone=RND.uniform(.88, 1.08), twist=RND.uniform(-10, 10))
             m.add(g.aim(p + A3(0, s_ * off * .7, .04 - drop), ray(a + RND.uniform(-5, 5)) + A3(0, s_ * .06, 0), (0, s_, 0)), b, mirror=True)
 arm = tube([S, E, W, T, T + A3(.1, -.01, -.04)], [.12, .09, .068, .035, .01], sides=8, res=3).paint(TEAL)
@@ -855,11 +865,14 @@ for k, (n, l, w, r, z, half) in enumerate(((15, .24, .18, .43, 2.0, 180), (14, .
     for i in range(n):
         a = -half + 2 * half * (i + .5) / n
         p = A3(sin(a) * r, CY0 - cos(a) * r, z + .05 * (1 - cos(a)) / 2)
+        h = surf((0, CY0, p[2] - .04), (sin(a), -cos(a), 0))              # sit on the breast, never under it
+        r_ = math.hypot(h[0].x, h[0].y - CY0) + .035 if h is not None and abs(h[0].x) < .45 else 0
+        p[:2] = [sin(a) * max(r, r_), CY0 - cos(a) * max(r, r_)]
         nn = A3(sin(a), -cos(a), .5)
         m.add(gplume(l, w, GOLD0 if k == 0 else GOLD1, GOLD2, flat=True, barbs=3).aim(p - nn * .03, A3(sin(a) * .42, -cos(a) * .42, -1), nn), 'chest')
         m.add(stud(p + nn * .012 + A3(sin(a), -cos(a), 0) * .014 - A3(0, 0, .03), nn, .013), 'chest')
 m.add(rope(.385, .385, CY0, 2.1, .032, 30, -.03), 'chest')
-m.add(rope(.355, .355, CY0, 2.14, .02, 40, -.03), 'chest')
+m.add(rope(.355, .355, CY0, 2.14, .02, 40, -.03, 42), 'chest')
 CP, CU, CF = A3(0, -.53, 1.95), A3(0, .22, 1), A3(0, -1, .22)
 cen = gplate([(-.12, .15), (0, .21), (.12, .15), (.18, .05), (.17, -.07), (.08, -.21), (0, -.38), (-.08, -.21), (-.17, -.07), (-.18, .05)], .03, .05, .8, studs=14, w=.009,
              lines=[[(0, -.2), (0, -.29)]], inlay=[swirl(q * .05, -.165, .028, 1.2, 1.2, q) for q in (1, -1)])
@@ -870,7 +883,7 @@ cen.append(sw.paint('#f4ffe0').use('glow:' + LIME))
 cen.extend([gplume(l, .1, GOLD1).rot(0, q * a, 0).move(q * .08, -.025, .04) for q in (1, -1) for l, a in ((.36, 56), (.34, 76), (.28, 98))])
 cen.aim(CP, CU, CF).add('chest')
 for q in (1, -1):                            # swagged chains from the medallion to the shoulders
-    links([A3(q * .1, -.6, 1.8), A3(q * .24, -.6, 1.7), A3(q * .38, -.46, 1.74), A3(q * .43, -.26, 1.9)], 11, .024, .007).add('chest')
+    links([A3(q * .13, -.68, 1.84), A3(q * .22, -.68, 1.71), A3(q * .37, -.54, 1.7), A3(q * .47, -.36, 1.9)], 11, .026, .008).add('chest')
 links([CHC[0] + A3(0, -.03, 0), CHC[1] + A3(0, -.02, 0)], 4, .02, .006).add('chc1')
 drop = Set([faceted(crystal(.036, .17, 6, tip=.62), '#0a6b3c', '#d8ffb0').rot(180, 0, 0).use('glow:' + LIME), gold(lathe([(0, .045), (.02, .035), (.046, .0), (.04, -.03), (.0, -.03)], 8, sharp=30)),
             *[gplume(.13, .05, barbs=0).rot(0, 180 + a, 0).move(0, .0, .01) for a in (-34, 34)]])
@@ -1024,7 +1037,7 @@ for n, (a, b, sd) in BOLTS.items():
         spark(br_, .026, False).add(n, mirror=True)
 for i in range(4):                           # talon cuts, slanting down
     c = gale(1.0, .18, 115, 9)
-    c.rot(0, 0, 90).rot(0, 90, 0).move(0, .6, 0).rot(0, 16, 0).move(.26 * (i - 1.5), -3.6, 1.0 + .07 * (i % 2))
+    c.rot(0, 0, 90).rot(0, 90, 0).move(0, .6, 0).rot(0, 16, 0).move(.26 * (i - 1.5), -3.7, 1.45 + .07 * (i % 2))
     c.add('fx_claw')
 
 
@@ -1207,14 +1220,14 @@ AT = {
     8: K(trunk(27, .12, -.3, 6, look=-6, jaw=0, crest=-8), feet(27, .12, -.3, 74), {'tail': (-34, 0, 0)}, wing((-18, -20, 26), (0, 0, -10), (0, 20, 0), .1)),
     15: K(trunk(31, .16, -.36, 8, look=-10, jaw=0, crest=-12), feet(31, .16, -.36, 78), {'tail': (-40, 0, 0)}, wing((4, -52, 40), (0, -26, 6), (0, -8, 6), -.1)),
     18: K(trunk(30, .14, -.36, 8, look=-12, jaw=6, crest=-10), feet(30, .14, -.36, 78), {'tail': (-38, 0, 0)}, wing((6, -57, 42), (0, -28, 8), (0, -12, 8), -.12)),
-    23: K(trunk(26, -.2, .36, -4, (-20, 2, 6), look=0, jaw=12, crest=6), air(26, 0, -34, -4, -50, 24), {'tail': (-20, 0, 0)}, wing((-8, 14, 4), (0, 10, -10), (0, 14, -10), -.02)),
+    23: K(trunk(26, -.24, .74, -4, (-20, 2, 6), look=0, jaw=12, crest=6), air(26, 6, -34, -4, -46, 24), {'tail': (-20, 0, 0)}, wing((-8, 14, 4), (0, 10, -10), (0, 14, -10), -.02)),
     28: K(trunk(4, -.75, .9, 2, (-16, 4, 8), look=18, jaw=10, crest=14), air(4, 98, -14, 64, 10, 30), {'tail': (4, 0, 0)}, wing((4, -50, 34), (0, -20, 4), (0, -14, 6), -.12)),
     31: K(trunk(-28, -1.45, .74, -6, (-4, 10, 14), look=14, jaw=28, crest=18), air(-28, 92, 36, 78, 40, -14), {'tail': (14, 0, 0)}, wing((2, -46, 14), (0, -18, 0), (0, -14, 0), -.16)),
     34: K(trunk(-38, -2.05, .4, 4, (6, 14, 16), look=8, jaw=38, crest=22), air(-38, 90, 62, 86, 50, -20), {'tail': (24, 0, 0)}, wing((-10, -24, -40), (0, -8, -22), (0, -4, -14), -.16)),
     38: K(trunk(-34, -2.15, .3, 8, (8, 14, 14), look=12, jaw=34, crest=14), air(-34, 86, 64, 80, 30, 36), {'tail': (14, 0, 0)}, wing((-10, 12, -60), (0, 6, -34), (0, 8, -24), -.08)),
     43: K(trunk(-10, -1.85, .42, 4, (-4, 8, 10), look=8, jaw=20, crest=4), air(-10, 86, 10, 64, 10, 24), {'tail': (-6, 0, 0)}, wing((-10, 14, -36), (0, 6, -22), (0, 12, -16), .05)),
     49: K(trunk(16, -1.15, .64, 2, look=8, jaw=8, crest=-6), air(16, 84, -30, 46, -10, 26), {'tail': (-24, 0, 0)}, wing((-10, -50, 16), (0, -22, -4), (0, -6, -4), -.08)),
-    55: K(trunk(16, -.4, .3, 0, look=6, jaw=4, crest=8), air(16, 62, -12, 30, -8, -6), {'tail': (-14, 0, 0)}, wing((-14, 12, -10), (0, 6, -14), (0, 12, -12), -.02)),
+    55: K(trunk(16, -.24, .3, 0, look=6, jaw=4, crest=8), air(16, 62, -12, 30, -8, -6), {'tail': (-14, 0, 0)}, wing((-14, 12, -10), (0, 6, -14), (0, 12, -12), -.02)),
     60: K(trunk(24, .06, -.27, 6, look=2, jaw=2, crest=10), feet(24, .06, -.27, 74), {'tail': (-34, 0, 0)}, wing((-20, -16, 2), (0, -8, -16), (0, 12, -12), -.02)),
     66: K(trunk(18, .06, -.15, 4, look=5, crest=-3), feet(18, .06, -.15, 64), {'tail': (-24, 0, 0)}, wing((-22, -31, 9), (0, -13, -16), (0, 13, -12), -.06)),
 }
@@ -1255,7 +1268,7 @@ for i in range(NF):
                                     f0 + 13: dict(loc=(s_ * (.7 + .1 * i), -1.0 - .1 * i, .1 - .1 * i), rot=(190, 90 * s_, 120)),
                                     f0 + 22: dict(loc=(s_ * (.8 + .12 * i), -1.0, -.7), rot=(280, 60 * s_, 190))})
     afx.append(dict(bone=f'fx_plume{i + 1}', start=f0, peak=f0 + 4, hold=f0 + 13, end=f0 + 22))
-hold = {17: 1, 21: 0, 56: 0, 60: 1}
+hold = {20: 1, 22: 0, 56: 0, 59: 1}
 m.clip('attack', 74, AT, wave=trail(9, 3), fx=afx, ik={'foot.L': hold, 'foot.R': hold}, hit=HIT)
 
 # ---------------------------------------------------------------- defend: hop, slam down behind the wings, take the blow, open out
@@ -1296,8 +1309,8 @@ dfx += [dict(bone='fx_burst', start=30, peak=32, hold=34, end=40, scale=1.1), di
         dict(bone='fx_gust', start=10, peak=16, end=23, scale=1.4)]
 fxkeys(DF, 'fx_gust', {10: (0, 0, 0), 16: (0, 0, 70), 23: (0, 0, 130)})
 hold = {2: 1, 5: 0, 9: 0, 12: 1}
-m.clip('defend', 66, DF, wave=trail(6, 3), fx=dfx, ik={'foot.L': hold, 'foot.R': hold}, guard=GUARD)
+m.clip('defend', 64, DF, wave=trail(6, 3), fx=dfx, ik={'foot.L': hold, 'foot.R': hold}, guard=GUARD)
 
 if __name__ == '__main__':
     print('tris', COUNT)
-    m.finish(ao=.22, ao_dist=.2, ao_tint='#5aa9a4', card=dict(clip='attack', frame=34, yaw=35, pitch=6))
+    m.finish(ao=.22, ao_dist=.2, ao_tint='#5aa9a4', card=dict(clip='attack', frame=32, yaw=28, pitch=-6, zoom=1.44, shift=(.023, -.025)))
