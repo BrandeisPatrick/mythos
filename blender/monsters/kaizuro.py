@@ -18,7 +18,9 @@ STEEL, CY, CORE = '#7f8ba0', '#35dcff', '#d8fbff'
 GL = 'glow:' + CY
 white = lambda c, a, b: ramp([(0, W0), (.45, W1), (1, W2)], (c.z - a) / (b - a))
 
-m.hands(left=95, right=130)
+m.hands(left=95, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U + _a * .08 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(K1)
 
 
