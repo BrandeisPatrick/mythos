@@ -314,12 +314,18 @@ def cloud(lump, mat, voxel=.06, puff=((.9, .30), (.4, .15), (.17, .06)), much=No
     return o
 
 
-def vapour(color, glow=None, power=.0, soft=.35):
-    """What clouds are made of: dull, a little light passes through."""
+def vapour(color, glow=None, power=.0, soft=.35, edge=0):
+    """What clouds are made of: dull, a little light passes through. edge: how far the rim dissolves into air, 0 to 1."""
     m = solid(color, 1.0); nt, N, L = nodes(m); p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
     p.inputs['Specular IOR Level'].default_value = 0
     t, x = N('ShaderNodeBsdfTranslucent'), N('ShaderNodeMixShader'); t.inputs[0].default_value = rgb(color); x.inputs[0].default_value = soft
     L(p.outputs[0], x.inputs[1]); L(t.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs['Surface'])
+    if edge:
+        lw, no, r, a, tr, y, g = (N('ShaderNode' + q) for q in ('LayerWeight', 'TexNoise', 'MapRange', 'Math', 'BsdfTransparent', 'MixShader', 'NewGeometry'))
+        L(g.outputs['Position'], no.inputs['Vector']); no.inputs['Scale'].default_value, no.inputs['Detail'].default_value = 1.6, 7
+        lw.inputs[0].default_value = .5; a.operation = 'MULTIPLY_ADD'; a.inputs[1].default_value = 1.1; L(no.outputs['Fac'], a.inputs[0]); L(lw.outputs['Facing'], a.inputs[2])
+        r.interpolation_type = 'SMOOTHSTEP'; r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = 1.25 - .6 * edge, 1.5 - .3 * edge; L(a.outputs[0], r.inputs['Value'])
+        L(r.outputs[0], y.inputs[0]); L(x.outputs[0], y.inputs[1]); L(tr.outputs[0], y.inputs[2]); L(y.outputs[0], out.inputs['Surface'])
     if glow:
         p.inputs['Emission Color'].default_value, p.inputs['Emission Strength'].default_value = rgb(glow), power
     return m
@@ -337,7 +343,9 @@ def dragon():
     q = np.random.RandomState(4)
     L = frozen(hero('tricoryx', 'idle', .3, at=(.1, 9.0, .1), face=0, size=2.45))
     plume = [(q.normal(0, 1.3 + .10 * k), 10 + q.normal(0, .6), -1.2 + .32 * k, 1.3 + .02 * k) for k in range(18)]
-    cloud(plus(cut(L, 2.6), plume), vapour('#4c4346', soft=.15), .042, ((1.0, .26), (.42, .17), (.2, .07), (.1, .04)), (3.5, 6.5))
+    cloud(plus(cut(L, 2.6), plume), vapour('#4c4346', soft=.15, edge=.8), .042, ((1.0, .26), (.42, .17), (.2, .07), (.1, .04)), (3.5, 6.5))
+    for k in range(7):  # torn wisps, drawn upwards
+        x = -4.5 + 1.5 * k + q.normal(0, .4); sweep([(x, 8.2, 1.5), (x + q.normal(0, .8), 7.8, 5), (x + q.normal(.8, 1.2), 8.4, 10.5)], [1.2, 1.8, 2.6], '#7a2a18', .8, None, seed=k + 3, alpha=.55)
     embers(L, '#ffc03a', 7, .45, lambda x, y, z: z > 5.0)
     lamp('AREA', (0, 5.4, -.6), '#ff5414', 120, to=(0, 9.4, 5), size=8)
     lamp('AREA', (-9, 12, 6), '#ff4a1c', 50, to=(0, 9, 7), size=5); lamp('AREA', (8, 6, 13), '#8a94c8', 45, to=(0, 9, 7), size=5)
@@ -400,10 +408,10 @@ def magician():
 
 def fish():
     """Drowned Reef, from the sea floor: Thalgrim crosses the bright surface far above like the hull of a ship."""
-    stage(None); backdrop('#021a28', '#0a6f8c', '#04485e'); world(.5)
+    stage(None); backdrop('#02142c', '#0a5a9c', '#043a68'); world(.5)
     camera((.6, -4.4, .3), (0, 0, 2.6), lens=26, focus=(0, -.3, 1.1), f=8, roll=-6)
     top = V3((.1, 12.5, 12.5))
-    ripples(12.5, (.1, 12), '#9cf4ea', '#04708e', 14)
+    ripples(12.5, (.1, 12), '#86e4ff', '#04589c', 14)
     shape(hero('thalgrim', 'summon', .87, at=(.1, 9.8, 5.3), face=0, size=2.5, tilt=(-30, 0)), '#021722', '#0f5870', '#4fd8d0', .5, None, 2.8)
     for k, (a, w) in enumerate(((-1.0, .8), (-.55, .5), (.5, .6), (.95, .9))):
         d = V3((math.sin(a), -.45, -math.cos(a))); shaft(top + d * 4 + V3((0, -3, 0)), top + d * 15 + V3((0, -3, 0)), w * .4, w * 2.0, '#a8f4ff', .16)
@@ -413,7 +421,7 @@ def fish():
     lamp('AREA', (-3.0, -3.6, 1.4), '#bff0ff', 3.0, to=(0, 0, 1.0), size=2)
     g, q = Geo(), np.random.RandomState(12)  # a swarm, tiny beside him
     for _ in range(46):
-        a = q.uniform(0, TAU); p = np.array((4.6 * math.cos(a) + q.normal(0, .5) + .2, 8 + q.normal(0, .8), 7.6 + 2.0 * math.sin(a) + q.normal(0, .35))); z = q.uniform(.10, .17); t = V3((-math.sin(a), .2, math.cos(a) * .5)).normalized()
+        a = q.uniform(0, TAU); p = np.array((4.6 * math.cos(a) + q.normal(0, .5) + .2, 8 + q.normal(0, .8), 7.6 + 2.0 * math.sin(a) + q.normal(0, .35))); z = q.uniform(.15, .27); t = V3((-math.sin(a), .2, math.cos(a) * .5)).normalized()
         g.tube([p + np.array(t) * z * k for k in (1.3, .8, .1, -.7, -1.0, -1.6)], [z * .05, z * .34, z * .42, z * .14, z * .10, z * .45], 8, .45)
     geo(g, solid('#04202c', .6))
     corals(((-2.3, .9, 1.5, '#7a2430', 1), (2.2, .6, 1.2, '#7a2430', 2), (-1.7, -2.5, .8, '#04141c', 3), (2.0, -2.4, .8, '#04141c', 4)))
@@ -593,6 +601,10 @@ def garden():
     lamp('SUN', (0, 0, 9), '#ffedb0', 9, to=V3((0, 0, 9)) + V3((.45, -1, -.75)), size=.3)
     for e in E:
         halo(e + V3((0, 0, .75)), 1.3, '#ffe070', .55, 2.4); shaft(e, (e.x * .3, -.2, .2), .10, .75, '#fff0a8', .35)
+    q = np.random.RandomState(9)  # the park outside, pale in the morning air
+    for y, c, h_ in ((34, '#bcd8b0', 6.0), (27, '#94c090', 3.6)):
+        puffs([(x * 2.6 + q.normal(0, .6), y, h_ * q.uniform(.55, 1.0), q.uniform(2.2, 3.4)) for x in range(-9, 10)], shine(c, .8), 3, .30)
+    disc((-6.5, 60, 17), 2.6, '#fff6c8', 3.0); halo((-6.5, 59, 17), 16, '#ffe890', .7, 2.0)
     d = Geo()  # the ribs of the glass house
     for k in range(9):
         a = k * math.pi / 8; t = np.linspace(0, math.pi / 2, 24); d.tube(np.stack([15 * np.cos(t) * math.cos(a), 12 + 9 * np.cos(t) * math.sin(a), 15 * np.sin(t)], 1), .10, 8)
@@ -711,19 +723,23 @@ def clockwork():
     stage(None); backdrop('#141418', '#080a10'); world(.4)
     camera((-.8, -5.2, .7), (.05, 0, 2.3), lens=30, focus=(0, -.3, 1.1), f=8, roll=3)
     q = np.random.RandomState(8)
-    L = frozen(hero('boilerheart', 'attack', .85, at=(-.1, 9.0, .0), face=0, size=2.2))
-    plume = [(q.normal(0, .5 + .09 * k), 9.4 + q.normal(0, .4), 1.6 + .22 * k, .8 + .03 * k) for k in range(12)] + [(s * (1.6 + .6 * k), 9.5, 2.6 + .25 * k + q.normal(0, .2), .9 - .04 * k) for s in (-1, 1) for k in range(7)]
-    cloud(plus(cut(L, 3.4), plume), vapour('#7e8a92', soft=.3), .045, ((.7, .08), (.30, .09), (.13, .06), (.07, .025)), seed=4)
-    embers(L, '#ff4a14', 2.6, .25, lambda x, y, z: z > 3.6)
-    heart = V3((-.6, 7.0, 5.3)); halo(heart + V3((0, -.8, 0)), 2.6, '#ff4a14', .5, 2.0); lamp('POINT', heart + V3((-.2, -2.4, 0)), '#ff5a20', 6, size=.4)
-    lamp('AREA', (-7, 12, 9), '#ffc890', 95, to=(0, 9, 6), size=4); lamp('AREA', (7, 7, 4), '#5a9ab0', 26, to=(0, 9, 6), size=3)
+    L = frozen(hero('boilerheart', 'attack', .85, at=(.25, 9.0, .35), face=0, size=2.2))
+    plume = [(q.normal(0, .5 + .09 * k), 9.4 + q.normal(0, .4), 1.6 + .22 * k, .8 + .03 * k) for k in range(12)] + [(s * (1.2 + .62 * k) + q.normal(0, .2), 9.6 + q.normal(0, .5), 2.9 - .16 * k + q.normal(0, .35), 1.0 + q.uniform(-.35, .25)) for s in (-1, 1) for k in range(9)]
+    cloud(plus(cut(L, 3.4), plume), vapour('#7e8a92', soft=.3, edge=.4), .045, ((.7, .20), (.30, .13), (.13, .055), (.07, .025)), (3.6, 5.2), 4)
+    embers(L, '#ff4a14', 2.6, .33, lambda x, y, z: z > 3.6)
+    heart = V3((-.2, 7.0, 5.6)); halo(heart + V3((0, -.8, 0)), 2.6, '#ff4a14', .5, 2.0); lamp('POINT', heart + V3((-.2, -2.4, 0)), '#ff5a20', 6, size=.4)
+    lamp('AREA', (-7, 12, 9), '#ffc890', 120, to=(0, 9, 6), size=4); lamp('AREA', (7, 7, 4), '#5a9ab0', 26, to=(0, 9, 6), size=3)
     e, d = Geo(), Geo()  # the engine below it, dark, seen from the front
     ring = lambda g, r0, r1, y0, y1, z: g.grid([[(r * math.cos(a), y, z + r * math.sin(a)) for a in np.linspace(0, TAU, 48, endpoint=False)] for r, y in ((r0, y0), (r1, y0), (r1, y1), (r0, y1))], (True, True))
     ring(e, .0, 1.15, 5.6, 9, 1.25); ring(e, .95, 1.22, 5.45, 5.75, 1.25); ring(e, .30, .42, 5.4, 5.6, 1.25)
+    for k in range(12):
+        a = TAU * k / 12; e.blob((1.08 * math.cos(a), 5.43, 1.25 + 1.08 * math.sin(a)), (.05, .05, .05), 1, 0, 6)
     e.lathe([(.34, 0), (.30, .5), (.46, .75), (.46, .85)], (0, 6.4, 2.3), 32); e.box((0, 5.6, -.05), (3.3, .4, .42), r=.05)
-    geo(e, solid('#2a2422', .35, .85), True, 30)
+    geo(e, solid('#6a4a38', .32, .9), True, 30)
+    lamp('AREA', (-3.5, 2.5, 3.5), '#ffd0a0', 9, to=(0, 5.6, 1.2), size=1.5)
     for x in (-1.2, 1.2):
         bare(orb((x, 5.3, .55), .13, '#ffc878', 6)); halo((x, 5.2, .55), .7, '#ffb050', .7, 2)
+    haze_sheet(6.6, 2.6, 16, 3.4, '#8a949c', .55, 3, .5); haze_sheet(4.6, .5, 14, 1.6, '#c89a70', .35, 5, .7)
     g = Geo()
     for y in (4.5, 8, 12, 17):  # the ribs of the station roof
         a = np.linspace(-.1, math.pi + .1, 40); g.tube(np.stack([8.2 * np.cos(a), 0 * a + y, 1.5 + 8.6 * np.sin(a)], 1), .16, 8)
@@ -735,9 +751,9 @@ def clockwork():
         s.box((0, k * .62, -.26), (2.4, .26, .13), r=.02)
     geo(s, stone('sleeper', '#241a14', '#3a2a20', .9, 2, .5, cracks=.3))
     terrain(lambda X, Y: -.25 + .05 * bumps(X, Y, 3, 2), stone('ballast', '#1c1816', '#38302a', .95, 5, 1, cracks=.6), (-12, 12), (-6, 18), 220)
-    hero('tickit', 'summon', .93, at=(0, -.3, -.02), face=8, size=1.15, glow=.7)
+    hero('tickit', 'summon', .93, at=(-.8, -.3, -.12), face=20, size=1.15, glow=.7)
     lamp('SPOT', (.4, 6, 5), '#ffb468', 40, to=(0, 0, 1), size=.4, angle=46)
-    lamp('AREA', (-3.4, -3.4, 2.4), '#ffe6c8', 3.4, to=(0, 0, 1), size=2)
+    lamp('AREA', (-3.4, -3.4, 2.4), '#ffe6c8', 6.0, to=(-.8, 0, .9), size=2)
 
 
 def arcade():
@@ -786,12 +802,12 @@ def arcade():
 HOMES = {
     'dragon': (dragon, dict()),
     'magician': (magician, dict()),
-    'fish': (fish, dict()),
+    'fish': (fish, dict(sat=1.25)),
     'tech': (tech, dict()),
     'sports': (sports, dict()),
     'myth': (myth, dict()),
     'undead': (undead, dict()),
-    'garden': (garden, dict()),
+    'garden': (garden, dict(sat=1.2)),
     'dino': (dino, dict()),
     'shadow': (shadow, dict()),
     'candy': (candy, dict()),
