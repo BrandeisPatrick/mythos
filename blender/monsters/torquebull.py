@@ -500,6 +500,35 @@ for i in range(len(PIPE)):
     show(K, f'fx_flame{i}', (6, .2), (9, .9), (14, 0))
 m.play('defend', DEF, {12: SKID, 26: SKID, 30: BRACE, 38: SKID, GB: SKID}, K, lambda a, f: spin(a, f, {0: 0, 5: 0, 14: -300, 28: -520, GB: -700, 60: -720, DEF: -720}, {0: 0, 9: .85, 20: .55, 30: .95, 44: .5, DEF: 0}), guard=(GA, GB))
 
+# ---- summon: on one fist in his own tyre smoke, wheels screaming; the engine fires, he rears up and drives the hammer into the ground
+SUM, SLAM = 62, 37
+CR0 = m.fight(1, 1.00, 1.25, 8, 54, (0, .10)); CR0['neck'] = (-4, 0, 0); CR0['head'] = (-4, 0, 0)
+pose(CR0, (-1.35, .60, 1.55), (-.15, .75, .55), (.6, 0, .8), (.62, -1.63, .20), (-.9, .6, .4), (.9, -.2, .3))
+CR1 = dict(CR0); CR1['head'] = (-24, 0, 0); CR1['neck'] = (-10, 0, 0)
+REAR = pose(m.stand(1, 0, 1.55, -8, arms=1.0), (-1.18, -.55, 2.72), (-.42, .30, .86), (.35, -.9, .3), (1.40, -.70, 2.20), lpole=(1, .3, -.7))
+REAR['chest'] = (-8, 5, 6); REAR['head'] = (6, -4, -6)
+HITG = pose(m.stand(1, 0, 1.55, -8, arms=1.0), (-1.28, -.92, 1.22), (-.10, -.26, -1), (.55, -.8, 0), (1.15, -.50, 1.42))
+HITG['hips'] = dict(HITG['hips']); HITG['hips']['loc'] = (.11 * U, -.02 * U, -.22 * U); HITG['chest'] = (12, 5, 2); HITG['head'] = (-14, -4, -6)
+K = m.blink({}, 52)
+for f_, v in ((0, .06), (13, .06), (18, 1.25), (28, 1.0)):
+    K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
+for n, (p, q, i) in enumerate(PUFF):
+    s0 = 2 + 2 * i
+    show(K, f'fx_smoke{n}', (s0, .15, (-q * .4, -.5, -.1), (0, 0, 0)), (s0 + 7, .95, (0, 0, 0), (0, 0, 25 * q)), (24, 1.10, (q * .15, .15, .10), (0, 0, 45 * q)), (34, .9, (q * .45, .55, .28), (0, 0, 70 * q)), (42 + i, 0, (q * .7, .9, .55), (0, 0, 95 * q)))
+for i in range(len(PIPE)):
+    show(K, f'fx_flame{i}', (14 + i % 3, .2), (18 + i % 3, 1.3), (22 + i % 3, .6), (29, 1.35), (35, 1.1), (43, 0))
+HG = A(-.98, -.88, .16)                                               # where the hammer lands
+show(K, 'fx_ring', (SLAM - 1, .1, tuple(HG - END)), (SLAM + 6, .72, tuple(HG - END)), (SLAM + 11, .92, tuple(HG - END)), (SLAM + 14, 0, tuple(HG - END)))
+show(K, 'fx_star2', (SLAM - 1, .1, tuple(HG - END)), (SLAM + 2, .75, tuple(HG - END)), (SLAM + 8, 0, tuple(HG - END)))
+for i, d in enumerate(SPARK):
+    d = unit(d * [1, 1, 0] + A(0, .5, .75)); o = HG - END
+    show(K, f'fx_spark{i}', (SLAM - 1, .3, tuple(o)), (SLAM + 5, 1.0, tuple(o + d * .8)), (SLAM + 11, .8, tuple(o + d * 1.15)), (SLAM + 17, 0, tuple(o + d * 1.3 - A(0, 0, .5))))
+for i in range(6):                                                      # dust jumps up round the hammer
+    a = 2 * pi * i / 6 + .4; o = HG + A(cos(a) * .55, sin(a) * .55, .08) - GP[i][0]; e = A(cos(a), sin(a), .5)
+    show(K, f'fx_wall{i}', (SLAM - 1, .1, tuple(o - e * .3)), (SLAM + 5, .55, tuple(o)), (SLAM + 12, .50, tuple(o + e * .2)), (SLAM + 20, 0, tuple(o + e * .45)))
+m.play('summon', SUM, {0: CR0, 11: CR0, 17: CR1, 29: REAR, SLAM: HITG, SLAM + 6: HITG, SUM: READY}, K,
+       lambda a, f: spin(a, f, {0: 0, 20: 1000, 34: 1420, SUM: 1440}, {0: 0, 8: .15, 14: .55, 17: .35, 27: 1.0, 40: .7, SUM: 0}))
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']

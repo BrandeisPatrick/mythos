@@ -426,6 +426,43 @@ for k in range(5):
     show(K, f'fx_whirl{k}', (6 + k, .3, (0, 0, 0), (0, 0, 0)), (12 + k, 1.0, (0, 0, 0), (0, 0, 130)), (28, 1.0, (0, 0, 0), (0, 0, 420)), (32, 1.10, (0, 0, 0), (0, 0, 500)), (GB, 1.0, (0, 0, 0), (0, 0, 800)), (GB + 7, .2, (0, 0, .1), (0, 0, 920)), (GB + 8, 0))
 m.play('defend', DEF, P, K, lambda a, f: turn_(a, cv(f, {0: 0, 5: 0, 14: 360, GB: 1700, 58: 1800, DEF: 1800})), guard=(GA, GB))
 
+# ---- summon: she slides in through a full turn on burning tyres while the wheel circles her; it comes to her hand and she stands
+SUM, GRAB = 62, 40
+REACH = pose(m.stand(-1, 0, 1.55, 14, arms=.62), (-.52, -.62, 1.92), (.25, -.30, .92), (.35, -1, 0), (.52, -.02, 1.02), (-.9, .4, -.3), (1, .5, -.2))
+REACH['chest'] = (-6, -4, -10); REACH['head'] = (-8, 3, -14)
+P = {}
+for f in range(0, 31, 3):
+    k = float(smoothstep(f, -6, 31)); r_ = 1.0 - k
+    P[f] = ride(LOW, -400 * r_, .95 * sin(2.6 * r_) * r_ ** .4, .70 * r_, tilt=-10 * sin(pi * min(1, r_ * 1.05)))
+P[35] = LOW; P[GRAB] = REACH; P[GRAB + 5] = REACH; P[SUM] = READY
+K = m.blink({}, 54)
+for f_, v in ((0, .06), (18, .06), (25, 1.25), (36, 1.0)):
+    K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
+for i, (n, p, a, j) in enumerate(GP):
+    if j:
+        continue
+    b = 2 * pi * i / len(GP) * 1.0; e = A(sin(b), -cos(b), 0); o = e * 1.05 + A(0, 0, .16) - p; s0 = 2 + int(1.1 * i)
+    show(K, n, (s0, .1, tuple(o - e * .45)), (s0 + 8, .72, tuple(o), (0, 0, 40)), (s0 + 18, .78, tuple(o + e * .18 + A(0, 0, .08)), (0, 0, 80)), (s0 + 29, 0, tuple(o + e * .4 + A(0, 0, .35)), (0, 0, 120)))
+for k in range(5):
+    show(K, f'fx_whirl{k}', (8 + 2 * k, .2, (0, 0, 0), (0, 0, -300)), (18 + 2 * k, .95, (0, 0, 0), (0, 0, -60)), (28 + k, .85, (0, 0, 0), (0, 0, 180)), (36 + k, .15, (0, 0, .1), (0, 0, 330)), (37 + k, 0))
+o = A(-.52, -.70, 1.75) - TG
+show(K, 'fx_star', (GRAB - 2, .1, tuple(o)), (GRAB + 1, .55, tuple(o)), (GRAB + 7, 0, tuple(o)))
+show(K, 'fx_halo', (GRAB - 1, .1, tuple(o)), (GRAB + 6, .85, tuple(o)), (GRAB + 11, 0, tuple(o)))
+show(K, 'fx_trail', (2, .4), (8, 1.0), (GRAB - 5, 1.0), (GRAB, 0))
+
+
+def orbit(a, f):
+    turn_(a, cv(f, {0: 0, 30: 1300, 38: 1440, SUM: 1440}))
+    w = cv(f, {0: 1, GRAB - 7: 1, GRAB: 0, SUM: 0})
+    if w > 1e-3:
+        h, q0 = a.at('ring', RC), a.d('ring').to_quaternion()
+        t = math.radians(cv(f, {0: 0, 14: 260, GRAB: 700}) - 100)
+        R = cv(f, {0: .5, 12: 1.25, GRAB - 8: 1.15, GRAB: .8})
+        a.put('ring', h.lerp(Vector((cos(t) * R, sin(t) * R, cv(f, {0: .55, 16: 1.15, GRAB: 1.75}))), w), q0.slerp(Quaternion(Vector(unit(A(0, -.42, .90))), math.radians(cv(f, {0: 0, GRAB: 1300}))) @ FLAT, w))
+
+
+m.play('summon', SUM, P, K, orbit)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']
