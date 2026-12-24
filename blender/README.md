@@ -111,19 +111,38 @@ minutes on a free machine; leave `only=` out for all six), then open the WebP fi
 
 ## Decks
 
-Monsters come in themed decks of three: a **small** one (level 3 or 4, about 1.6 m, quick and charming), a **medium** one
-(5 or 6, about 2.4 m, a strong fighter) and an **ace** (7 or 8, 3 m or more, the star of the deck). The size of the design should
+Monsters come in themed decks: **small** ones (level 3 or 4, about 1.6 m, quick and charming), **medium** ones
+(5 or 6, about 2.4 m, strong fighters) and **aces** (7 or 8, 3 m or more, the stars of the deck). The size of the design should
 tell the role at a glance: more layers, a bigger crest and grander effects as the role grows. Pass
 `deck='Dragon'` and so on to `Monster`. A deck shares a design language; inside it, silhouettes must differ strongly.
 
 | Deck | Design language | Monsters |
 | --- | --- | --- |
-| Dragon | Horn, scale, wing. Each dragon a different body plan and element | cindermaw, shenlao, prismyr |
-| Magician | Ornate dress, floating objects, sigils and spell geometry | vesper, ozymar, pyrelle |
-| Fish | Fins, wet shine, bioluminescence, wreck and coral | maelstra, lanternmaw, razorfin |
-| Tech | Hard surface, panel lines, neon light lines, holograms | ignis07, nullblade, voltlynx |
-| Sports | Beast athletes in bold team kit: padding, laces, numbers, stripes, oversized gear. Heroic and funny | gridrhino, slapshot, kitsune |
-| Myth | Classical legend: stone, gold, feathers | solhart, gorrath, zephrax |
+| Dragon | Horn, scale, wing. Each dragon a different body plan and element | cindermaw, shenlao, prismyr, tricoryx, frostvane, quarrix |
+| Magician | Ornate dress, floating objects, sigils and spell geometry | vesper, ozymar, pyrelle, bibliarch, kaleida, morelin |
+| Fish | Fins, wet shine, bioluminescence, wreck and coral | maelstra, lanternmaw, razorfin, thalgrim, harborclaw, corallance |
+| Tech | Hard surface, panel lines, neon light lines, holograms | ignis07, nullblade, voltlynx, tyrannode, arachnode, apix |
+| Sports | Beast athletes in bold team kit: padding, laces, numbers, stripes, oversized gear. Heroic and funny | gridrhino, slapshot, kitsune, uppercroc, clobberack, boundra |
+| Myth | Classical legend: stone, gold, feathers | solhart, gorrath, zephrax, anubrax, vipera, gargolet |
+
+## What the first monsters taught us
+
+- **The back is what the player sees most.** Give it a designed centre: a number, a crest, a gem, a row of plates. Put nothing that
+  reads as a face on the back of a head or helmet. A wide hat or raised wings hide everything below them from above.
+- **Effects in Cycles.** Cycles sorts see-through layers by real depth, the viewer by order in the mesh. Check every layered beam,
+  flame and shield with a quick strip (`battle.py strips <slug> only=foe_attack ppm=50 spp=4`) before the full build. Give effects a
+  crisp edge; thin soft veils turn into fog. Fade or shrink them out over three frames, never in one.
+- **Size of the strips.** All six files together should stay under 9 MB. Large see-through shields and long smoke cost most. A sheet
+  over 16,000 px high fails: render that clip with `ppm=92`.
+- **Reach.** A melee monster whose blow lands less than 4.5 m in front passes `reach=` (metres from its origin to the blow), and
+  the game lets it step closer.
+- **Ready solutions** to copy into your own script (read them first, they are short):
+  feet and hands that stay planted (`Pose` in ignis07, `solve` in solhart and nullblade), smooth keys (`pchip`), cloth and tails that
+  swing (`Cloth` in solhart, `Soft` in nullblade, `Sweep` in kitsune), plates that follow a curved body (`patch` in slapshot, `plate_`
+  and `neon` in nullblade, `shell` in solhart, `pan` in ignis07), numbers and badges on cloth (`number` in gridrhino), scale rows
+  (`body_scales` in shenlao), wings with skin (`Wing` in cindermaw), hidden faces removed to save triangles (`cull` in gridrhino),
+  fire and beams (`jet`, `flame` in cindermaw), lightning (`zigzag` in shenlao), shaped water (razorfin), a visor or mask (solhart).
+- Rendering all strips takes 10 to 35 minutes. Run two halves side by side in the background with `only=` and look at the result.
 
 ## How to work on a monster
 
