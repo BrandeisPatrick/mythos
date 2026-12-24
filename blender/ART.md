@@ -1,7 +1,7 @@
 # Pictures for spells, traps and deck powers
 
 `blender/art.py` is the kit: our own monsters, posed from their own animations, on their own battlegrounds, lit like a film, developed with a soft lens glow.
-Its three first pictures (`smite`, `equip`, `sign_undead`) show the level to reach or beat.
+Its three first pictures (`smite`, `equip`, `sign_undead`) show the finish of surfaces and light to reach; as pictures they are to be beaten (see below).
 
 ```
 /opt/blender-venv/bin/python blender/art.py <name> draft=1 out=build/art     # 350 x 400, under a minute: judge the composition
@@ -12,7 +12,15 @@ Blender as a module: `python3.13 -m venv /opt/blender-venv && /opt/blender-venv/
 Own pictures go into a file of their own, `blender/art_<group>.py`, which starts with `from art import *` (and `import math`); every picture is one function with `@art`, named like its file.
 Improve `art.py` only by adding helpers at the end of a section; other people are using it at the same time.
 
+## What the best spell pictures of other games have in common
+
+One gesture, one victim, one light. Almost none shows a figure simply standing there. The viewpoint is part of the idea. The effect itself is ONE big shape (a blade, a star, a mouth, a ring) that is still understood at the size of a stamp.
+
+The three first pictures in `art.py` look expensive but fail there: the star hides behind the body, the shield outshines the sword, two equal ghosts instead of one that rises, everything one flat colour. The rows below correct that.
+
 ## Rules
+
+0. **Before anything else the hand-size test: at 58 x 66 px a stranger names the effect in one second.** If the old picture in `assets/spells/` does that better, the new one is not finished.
 
 1. The instant just before or at the hit, never the calm before.
 2. Someone does it, someone suffers or receives it: what changes in the game must change in the picture.
@@ -22,10 +30,11 @@ Improve `art.py` only by adding helpers at the end of a section; other people ar
 6. Three layers: something dark and blurred in front, the action, a pale place behind it.
 7. One colour family and one accent per picture (the deck's main colour: `DECK` in `viewer/look.js`). Do not make them all orange.
 8. The lowest quarter stays quiet: name and effect lie over it. Nothing important in the outer 6 %.
-9. Few sparks, thin mist. If the fog makes the picture one flat colour, take half.
+9. Few sparks, thin mist. Up to half of the picture may be almost black: real darkness, light only where it matters. Fog in the deck colour over everything looks cheap.
 10. Test: shrunk to 64 x 73 and in grey one must still see what happens. Next to the others of the deck it must not be mistaken for one of them.
 
 Taste of the owner: serious, clean but detailed, smooth and round, high-end. Everything is original: no scene, symbol or figure from an existing game or card. People are clothed or armoured adults with covered faces.
+A story runs through the set: Solhart swears the oath (equip), loses the crown (sign_candy) and rises as the dead king's servant (sign_undead); nobody else is the victim twice.
 Look at every draft at full size, compare it with the three first pictures, and redo it until it is at least as good; three to six drafts each are normal. Check for: monsters sinking into or floating over the ground, a stiff idle pose where an attack pose would be better, limbs through bodies, the face in the dark, stray effect meshes, black surfaces.
 
 ## Scenes
@@ -35,51 +44,67 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 ### Ordinary spells and traps — `art_spells.py`
 | file | card and effect | scene |
 |---|---|---|
-| equip | Oathbound Blade: one monster +700 attack | improve the first version: the raised sword is the light, the oath runs along the blade |
-| smite | Star of Ruin: destroys the strongest rival monster | improve the first version: the star an arm's length away, Gorrath's hammer raised in vain, the ground cracking |
-| mend | Sacred Spring: +1000 life | cracked Quarrix breaks through the water surface; the cracks close in rose light |
-| burn | Rain of Cinders: rival −800 life | Pyrelle conducts from above; burning drops fall towards us, huge in front, tiny behind |
-| draw | Vault of Ages: draw two cards | the great vault opens only a slit; Tickit shoots out of the gold light with two cards in his claws |
-| revive | Dawn of the Fallen: strongest fallen one returns in defence | Heliandros kneels behind the shield, half still grey stone, half alive; the chips fly towards the sunrise |
-| hush | Bell of Silence: the rival cannot attack | Wraithel strikes the great bell; the ring of sound reaches Onibara's club; behind the ring all is grey and still |
-| gale | Sundering Gale: destroys the rival's set cards | Zephrax beats his wings; from the floor we see cards torn up, one splits right before us |
-| mirror | Vengeful Mirror (trap): the attacker is destroyed | Shizuren lunges at the glass; the magenta reflection is already outside and strikes first |
-| pit | Maw of the Deep (trap): a summoned monster is destroyed | a cut through the floor: above, tiny Boundra in the summoning light; below, the enormous mouth |
+| equip | Oathbound Blade: one monster +700 attack | white and gold. Solhart; the shield is out of the light or out of the frame. The sword runs corner to corner: the steel ends at its usual length and the rest of the blade is pure light, that is the +700. No wheel behind the head |
+| smite | Star of Ruin: destroys the strongest rival monster | ember red. Gorrath from the front or three-quarter, face lit by the star. The star is as big as his chest, from top right to bottom left, nothing in front of it. The hammer head already breaks apart where they touch |
+| mend | Sacred Spring: +1000 life | turquoise. Quarrix leaps UP out of a great crown of water, the last drops leave as rose light. No cracks. Everything rises here, as everything falls in burn |
+| burn | Rain of Cinders: rival −800 life | black and orange. WE are the target: the dark edge of our own shield in front, the first cinder has just hit it. Pyrelle a black hat silhouette high above. Round glowing coals, no teardrops |
+| draw | Vault of Ages: draw two cards | gold on violet. The great vault opens only a slit; Tickit bursts out of the gold light, claws and two cards towards us (do not water this down) |
+| revive | Dawn of the Fallen: strongest fallen one returns in defence | rose dawn. Heliandros kneels behind the shield, half still grey stone, half alive; the chips fly towards the sunrise |
+| hush | Bell of Silence: the rival cannot attack | grey-blue. Onibara's club has stopped a hand's breadth above small Wraithel, who does not even look up. One ring of sound goes out from Wraithel's own bell; Onibara is grey and still. No second bell; in the shadow of the bell only two green lights |
+| gale | Sundering Gale: destroys the rival's set cards | silver-green. Zephrax beats his wings; from the floor we see cards torn up, one splits right before us |
+| mirror | Vengeful Mirror (trap): the attacker is destroyed | magenta. Shizuren lunges at the glass; the reflection is already outside and strikes first. The real one dark, the reflection pure magenta (do not water this down) |
+| pit | Maw of the Deep (trap): a summoned monster is destroyed | deep blue with one warm lamp. The summoning light is the BAIT: the glowing ring under the newcomer is the lantern on Lanternmaw's forehead, the teeth already come through the floor all round. The victim is Vectorion, proud, wings spread, not yet looking down |
 
 ### Signature spells — `art_signs.py`
 | file | card and effect | scene |
 |---|---|---|
-| sign_dragon | Call of the Elder Wyrm: one more summon | small Dravenna raises the lance; the mountain behind opens one eye |
-| sign_magician | Falling Constellation: −500 life per rune | Vesper pulls the staff down; the runes fall like beads from a torn string, the biggest at us |
-| sign_fish | Drowning Current: strongest rival monster back to the hand | Maelstra's body is the whirlpool; only Gorrath's horns and hammer still show |
-| sign_tech | Core Salvage: a fallen machine makes another stronger | Kaizuro presses the glowing core into the chest; behind, Tyrannode goes dark |
+| sign_dragon | Call of the Elder Wyrm: one more summon | small Dravenna raises the lance; the mountain behind opens one eye, at least as big as she is (do not water this down) |
+| sign_magician | Falling Constellation: −500 life per rune | from the side: Vesper tears the whole constellation out of the sky. The runes hang on ONE line of light that cracks like a whip from top left to bottom right; the first rune has already struck |
+| sign_fish | Drowning Current: strongest rival monster back to the hand | in the throat of Maelstra's whirlpool the brass king Boilerheart spins away on his back, his furnace heart the only orange dot in all the blue |
+| sign_tech | Core Salvage: a fallen machine makes another stronger | Tyrannode's huge dead head lies in front, one eye going out. Kaizuro stands on it and holds up the torn-out core; its cables still hang down, its light runs down the arm into the sword. No disc in a chest |
 | sign_sports | Call the Champion: a monster changes for a bigger one | Kitsune leaves in shadow and slaps the glove of Uppercroc, who steps into the light, seen from the floor |
-| sign_myth | The Seals of Dawn: five lit seals win | Heliandros braced under a hail of arrows; above, five seals in an arc (`assets/cards/seal.glb`), the fifth just catching light |
-| sign_undead | Grave Dominion: the strongest fallen one of either side rises | improve the first version: ghosts clearer, faces readable |
-| sign_garden | Crimson Harvest: +500 life per monster | Mantissa in mid-turn; the cut petals form a red ring round her |
-| sign_dino | Primal Fury: one monster attacks twice | Spinarok's jaws towards us; the first claw mark glows in the rock, the second is under way |
-| sign_shadow | Unseen Blade: a small monster is set face down | Inkit slips under a face-down card in the moonlight; only the tail and one eye still show |
-| sign_candy | Melting Crown: all rivals −400 | Soufflara pours hot sugar; Solhart's crown and sword bend like wax |
-| sign_clockwork | The Stopped Hour: the rival cannot summon | Gyrelle holds the clock hand with both arms; Frostvane stuck halfway out of a summoning circle, sparks hanging in the air |
+| sign_myth | The Seals of Dawn: five lit seals win | this card wins the duel: the most precious picture of all. Anubrax fills the temple gate, wings spread as the wall, arrows shatter on them. Five seals (`assets/cards/seal.glb`) in an arc over the wings, four burning, the fifth just catching light. May be symmetrical, like an altar |
+| sign_undead | Grave Dominion: the strongest fallen one of either side rises | ONE rises, and he was the enemy's: Solhart comes out of the open grave to the waist at Hollowmere's feet, the crown of rays bowed, one shoulder still white and gold, the rest green ghost fire. Hollowmere stands over him with an outstretched hand. No other ghosts; dark night, green only on the risen one |
+| sign_garden | Crimson Harvest: +500 life per monster | the cut is already done: one thin line of red light runs corner to corner through tall roses, all the heads come loose and rise at once. Mantissa stands still at the end of the line, blade low; a bead of light flies to her from every flower. No spinning, no ring of petals |
+| sign_dino | Primal Fury: one monster attacks twice | the claw marks are in FRONT: the first glowing slash runs through a stone slab between us and Spinarok, the second is just opening beside it. Two big parallel strokes must read at hand size |
+| sign_shadow | Unseen Blade: a small monster is set face down | Inkit slips under a face-down card in the moonlight; only the tail and one eye still show; the edge of the card glints like a blade |
+| sign_candy | Melting Crown: all rivals −400 | Soufflara pours hot sugar; Solhart's crown and sword bend like wax (do not water this down) |
+| sign_clockwork | The Stopped Hour: the rival cannot summon | from above: the rival's summoning circle IS a clock face in the floor. Gyrelle rams the great hand into it like a bolt. Frostvane's head and one wing are through, the rest stays unborn light |
 | sign_arcade | One More Life: one more life, +300 | a cracked, dim Joystrix on her knees; a bright one steps out of her, blocks flying into place |
 
 ### Home grounds — `art_fields.py`
-`field_<deck>` for all 13 decks, Hallowed Ground: all your monsters +500. One function with a table of thirteen entries: the deck's smallest monster on its home ground, brave; the shadow it throws (or the shape in the light behind it) is that of the boss. Each with its own camera, light and weather, so that the places are told apart at once.
+`field_<deck>` for all 13 decks, Hallowed Ground: all your monsters +500. The PLACE is the hero and takes two thirds of the picture; a small monster stands in it, brave, and the place itself forms the boss, every time out of something else (never simply a big shadow thirteen times). Each with its own camera, hour, light and weather.
+
+| deck | small one | the boss is made of |
+|---|---|---|
+| dragon | Quarrix | crater smoke, lit from below: Tricoryx's three heads |
+| magician | Morelin | stars joined by thin lines: Bibliarch's wings |
+| fish | Corallance | a dark shape crossing the bright surface far above: Thalgrim, like a ship's hull |
+| tech | Apix | dock lamps going on in rows: Tyrannode's outline |
+| sports | Kitsune | four floodlight shadows that meet as Uppercroc |
+| myth | Gargolet | a sunrise shadow on the temple front: Anubrax, wings spread |
+| undead | Skullip | lantern mist: Charonyx and the boat |
+| garden | Bramblit | tree crowns and two sun spots: Sylvagrand's face |
+| dino | Domelet | the fossil in the canyon wall: Spinarok's sail, seeming to move in the evening light |
+| shadow | Inkit | a figure behind a lit paper wall: Onibara |
+| candy | Jellop | the reflection in the sugar-glazed floor: Torteron |
+| clockwork | Tickit | engine steam, a signal lamp as its heart: Boilerheart |
+| arcade | Joystrix | lit windows of the skyline: Hiscorion |
 
 ### Deck powers — `art_ways.py`
 `way_<deck>`. The deck's emblem is there as a heavy medal (`medal()`), and the power acts on it. The medal is always clearly seen, about a third to half of the width, but never alone in the middle of nothing.
 | file | card and effect | scene |
 |---|---|---|
-| way_dragon | Wyrmblood: bosses cost one tribute | Cindermaw's claw closes round the medal, one single flame before it |
-| way_magician | Arcane Rite: +100 per spell | Pyrelle writes in the air; more and more runes circle the medal |
+| way_dragon | Wyrmblood: bosses cost one tribute | two flames before the medal: one burns, the other is only smoke; one tribute was enough, and Cindermaw's claw is already there |
+| way_magician | Arcane Rite: +100 per spell | Ozymar's glowing tablets circle the medal, a new one just leaps out of it, each brighter than the last |
 | way_fish | Endless Tide: a fallen one is replaced | a wave breaks over it; Razorfin falls back, Corallance already rides out |
-| way_tech | Iron Ascent: +300 every turn | the medal is the reactor in Ignis-07's chest, armour growing outwards in three steps |
-| way_sports | Fresh Legs: attack, then change places | Boundra jumps out on the left in shadow, Strikara in on the right in light |
-| way_myth | Unbroken Wall: +1000 in defence | the medal sits on Gorrath's shield; fire splits to both sides of it |
+| way_tech | Iron Ascent: +300 every turn | the medal is a lift platform tilted towards us; Ignis-07 rises on it, seen from far below. Three rings of light under it, dim, brighter, white; with each ring more armour snaps on. No disc in a chest |
+| way_sports | Fresh Legs: attack, then change places | the medal is the relay baton: Boundra, sinking back below, has thrown it, Strikara takes it in full jump above. One diagonal: tired, medal, fresh |
+| way_myth | Unbroken Wall: +1000 in defence | the inside of the wall: the medal is the boss of a great gate, Gorrath braces his back against it, heels dug in; the fire outside shines in only through the cracks round the medal |
 | way_undead | Restless Dead: small ones come back | the medal is a sunken gravestone; Skullip digs himself out beneath it |
-| way_garden | Blood Thorns: life from the rival | thorns grip the medal; red light runs along them into one opening flower |
-| way_dino | Trample: +200, through defenders | Tricerion's foot stamps the medal into the ground, splinters of a shield flying at us |
-| way_shadow | Veiled Blade: turning up destroys one | Corvaine's fan covers half the medal; behind it one glint and two eyes |
+| way_garden | Blood Thorns: life from the rival | show who pays: at one end the thorns have drained a grey, empty knight's shield, at the other the flower opens blood red; the medal in the middle of the thorns |
+| way_dino | Trample: +200, through defenders | Tricerion's foot stamps the medal into the ground, splinters of a shield fly at us (do not water this down) |
+| way_shadow | Veiled Blade: turning up destroys one | the blade has struck: Corvaine closes the fan before his face, a hair-thin cut of light runs through the medal, the upper part has slipped a finger's width |
 | way_candy | Honeyed Chains: attackers −400 | Clobberack's bat sticks to the medal, long golden threads as he pulls |
 | way_clockwork | Gathering Hour: +600 for those who wait | the medal is a flywheel; Pistonne crouches behind it, spring pressed tight, the hand just before twelve |
-| way_arcade | Defy Death: two lives each | the medal has burst into blocks; Blockard sets the last one back, one heart dark, one bright |
+| way_arcade | Defy Death: two lives each | the emblem is a heart already, no other hearts: half its blocks are grey, half lit, and Blockard's own shattered arm flies back together with them |
