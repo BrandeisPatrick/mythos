@@ -12,12 +12,12 @@
   "lore": "It nests in the eye of a storm that has never stopped. Sailors count its wing beats, for on the ninth the sky comes down.",
   "model": "zephrax.glb",
   "art": "zephrax_art.png",
-  "tris": 119311,
-  "bones": 123,
+  "tris": 119033,
+  "bones": 119,
   "size": [
-    4.53,
+    4.54,
     3.5,
-    3.02
+    3.07
   ],
   "min": [
     -2.27,
@@ -27,7 +27,7 @@
   "max": [
     2.27,
     2.21,
-    3.02
+    3.07
   ],
   "clips": {
     "idle": {
