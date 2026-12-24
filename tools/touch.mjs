@@ -15,7 +15,7 @@ try {
     game.pace = 0.01; game.begin('Dragon', 'Fish', 3); document.getElementById('upright').click(); const d = game.d; d.turn = 5; d.player = 0;
     const by = (n) => Object.values(d.cards).filter((c) => c.deck === n).sort((x, y) => x.level - y.level), A = by('Dragon'), m = (c) => ({ id: 900 + Math.random(), slug: c.slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0 });
     d.side[1].hand.length = d.side[1].deck.length = 0; d.side[1].back.fill(null); d.side.forEach((x) => x.field.fill(null)); d.side[0].field[2] = m(A.at(-1)); if (foes) d.side[1].field[1] = m(by('Fish')[0]);
-    d.side[0].hand.splice(0, 9, { type: 'monster', slug: A[0].slug, id: 700 }, { type: 'monster', slug: A.at(-2).slug, id: 701 }, { type: 'spell', kind: 'mend', id: 702 }); game.draw();
+    d.side[0].hand.splice(0, 9, { type: 'monster', slug: A[0].slug, id: 700 }, { type: 'monster', slug: A.at(-2).slug, id: 701 }, { type: 'spell', kind: 'mend', id: 702 }); for (const x of d.side) x.back[4] = { type: 'spell', kind: 'way', id: 704, up: true }; game.draw();
   }, foes); await p.waitForFunction(() => !document.body.classList.contains('fight') && document.getElementById('f0').children[4].getBoundingClientRect().width > 20, null, { timeout: 20000 }); };
   const at = (q) => p.evaluate((q) => { const r = (typeof q === 'number' ? document.getElementById('f0').children[q] : document.querySelector(q)).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });

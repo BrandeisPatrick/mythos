@@ -1,11 +1,8 @@
 """Simple shapes, fine finish. The card as a real object: a thin slab with a gilded edge, a raised metal frame on the front, a sun medallion on the back.
-The relief is modelled in full (as in ui.py), then taken off as pictures, so that a card in the game costs a few hundred triangles.
+The relief is modelled in full (as in ui.py) and photographed, so that a card in the game costs next to nothing.
   /opt/blender-venv/bin/python blender/card.py [front ace back slab show ...] [spp=32]
--> assets/cards/card.glb                         the slab, 1.866 x 2.72 x 0.05 (game units); materials front, back, edge
-   assets/cards/<front|ace|back>.webp            colour; on the fronts only the metal is opaque, the field and the picture show through, darker in the corners
-   assets/cards/<name>_n.webp, <name>_m.webp     normals; occlusion, roughness, metal
-   assets/cards/<front|ace|back>_lit.webp        the same with studio light, for cards on the flat screen
-   build/card/show.png                           some of them on a table
+-> assets/cards/card.glb                 the slab, 1.866 x 2.72 x 0.05 (game units); materials front, back (with the edge)
+   assets/cards/<front|ace|back>.webp    the metal in studio light; the field and the picture show through, darker in the corners
 """
 import math
 import os
@@ -134,21 +131,19 @@ def save(a, name, q=86):
     os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, name + '.webp'); im.save(f, quality=q, method=6, alpha_quality=90, exact=True); print(name, im.size, os.path.getsize(f) // 1024, 'KB', flush=True)
 
 def pictures(name, spp):
-    n, orm, col, lit = (shoot(name, m, s) for m, s in (('normal', spp), ('orm', spp), ('color', spp), ('lit', spp * 2)))
-    a = n[..., 3:]; save(np.where(a > .5, n[..., :3], np.array([.5, .5, 1])), name + '_n', 90); save(np.where(a > .5, orm[..., :3], np.array([1, .3, 1])), name + '_m', 80)
-    if name == 'back': save(col[..., :3], name); save(np.dstack([lit[..., :3], lit[..., 3]]), name + '_lit'); return
-    mask = shoot(name, 'mask', 16)[..., :1]; shade = (1 - mask) * (1 - orm[..., :1]) * .62  # the dark that the metal throws on the field
-    al = np.clip(mask + shade, 0, 1)
-    for src, out in ((col, name), (lit, name + '_lit')): save(np.dstack([src[..., :3] * mask / np.maximum(al, 1e-3), al * src[..., 3:]]), out)
+    lit = shoot(name, 'lit', spp * 2)
+    if name == 'back': return save(lit, name)
+    mask, orm = shoot(name, 'mask', 16)[..., :1], shoot(name, 'orm', spp); al = np.clip(mask + (1 - mask) * (1 - orm[..., :1]) * .62, 0, 1)  # the dark that the metal throws on the field
+    save(np.dstack([lit[..., :3] * mask / np.maximum(al, 1e-3), al * lit[..., 3:]]), name)
 
 
 # ------------------------------------------------------------ the slab
-def slab(w=1.866, h=2.72, r=.115, t=.05, n=7):
+def slab(w=1.866, h=2.72, r=.115, t=.05, n=4):
     """Rings from the middle of the front over the edge to the middle of the back; the front looks up."""
     def loop(i, z): return [(x, y, z) for x, y in rect(w - 2 * i, h - 2 * i, max(r - i, .01), n=n)]
-    k = 4 * n; prof = [(.045, t / 2), (.012, t / 2), (.003, t / 2 - .006), (0, t / 2 - .014), (0, -t / 2 + .014), (.003, -t / 2 + .006), (.012, -t / 2), (.045, -t / 2)]
+    k = 4 * n; prof = [(.012, t / 2), (0, t / 2 - .012), (0, -t / 2 + .012), (.012, -t / 2)]
     v = [p for i, z in prof for p in loop(i, z)]; f = [(a * k + j, (a + 1) * k + j, (a + 1) * k + (j + 1) % k, a * k + (j + 1) % k) for a in range(len(prof) - 1) for j in range(k)]
-    mats = [0 if a == 0 else 1 if a == len(prof) - 2 else 2 for a in range(len(prof) - 1) for _ in range(k)]
+    mats = [0 if a == 0 else 1 for a in range(len(prof) - 1) for _ in range(k)]
     f += [tuple(range(k)), tuple(range((len(prof) - 1) * k, len(prof) * k))[::-1]]; mats += [0, 1]
     me = bpy.data.meshes.new('card'); me.from_pydata(v, [], f); me.polygons.foreach_set('material_index', mats); me.polygons.foreach_set('use_smooth', [True] * len(f)); uv = me.uv_layers.new(name='uv')
     for p in me.polygons:
@@ -157,7 +152,7 @@ def slab(w=1.866, h=2.72, r=.115, t=.05, n=7):
 
 def export():
     bpy.ops.wm.read_factory_settings(use_empty=True); me = slab()
-    for n in ('front', 'back', 'edge'): m = bpy.data.materials.new(n); m.use_nodes = True; me.materials.append(m)
+    for n in ('front', 'back'): m = bpy.data.materials.new(n); m.use_nodes = True; me.materials.append(m)
     o = bpy.data.objects.new('card', me); bpy.context.scene.collection.objects.link(o); os.makedirs(OUT, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'card.glb'), export_format='GLB', export_yup=True, export_apply=True); print('slab', len(me.polygons), 'faces')
 

@@ -29,11 +29,11 @@ def dome(R, h, mat, x=0, y=0, z=0., n=16, k=5): return lathe([(1e-4, z + h)] + [
 
 def seal():
     u.material = c.material = material; T = .06  # half its thickness
-    lathe([(1e-4, .03), (.47, .03)], 'dark'); hoop(.47, .13, T + .035, 'gold', n=64); hoop(.385, .022, .055, 'gold', n=64)
+    lathe([(1e-4, .03), (.47, .03)], 'dark'); hoop(.47, .13, T + .035, 'gold', n=40, k=6); hoop(.385, .022, .055, 'gold', n=40, k=3)
     for i in range(16): c.ray(.17, .43 if i % 2 == 0 else .33, .058 if i % 2 == 0 else .034, i * TAU / 16, .07 if i % 2 == 0 else .045, .03, 'gold', k=.3)
-    hoop(.2, .055, .1, 'gold', .02); dome(.165, .1, 'core', z=.03, n=24, k=6)
-    for i in range(8): a = i * TAU / 8 + TAU / 16; dome(.03, .03, 'core', .355 * math.cos(a), .355 * math.sin(a), .03, n=10, k=3)
-    for i in range(24): a = i * TAU / 24; dome(.017, .016, 'gold', .47 * math.cos(a), .47 * math.sin(a), T + .03, n=8, k=3)
+    hoop(.2, .055, .1, 'gold', .02, n=28, k=5); dome(.165, .1, 'core', z=.03, n=16, k=4)
+    for i in range(8): a = i * TAU / 8 + TAU / 16; dome(.03, .03, 'core', .355 * math.cos(a), .355 * math.sin(a), .03, n=7, k=2)
+    for i in range(12): a = i * TAU / 12; dome(.02, .018, 'gold', .47 * math.cos(a), .47 * math.sin(a), T + .03, n=6, k=2)
     for i in range(8):  # points outside, like a small sun
         a = i * TAU / 8; c.ray(.5, .66 if i % 2 == 0 else .6, .07, a, .05, 0, 'gold', k=.15)
 

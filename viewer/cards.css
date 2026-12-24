@@ -54,6 +54,7 @@
 .card i::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(#0b102400,#0b1024d9)}
 .card img{width:100%;height:100%;object-fit:contain;display:block;transform:translate(calc(var(--px,0)*-4%),calc(var(--py,0)*-4%)) scale(1.12)}.card.ace img{height:92%;transform:translate(calc(var(--px,0)*-5%),calc(var(--py,0)*-5%)) scale(1.06)}
 .card.spell img{height:100%;object-fit:cover;transform:scale(1.06) translate(calc(var(--px,0)*2%),calc(var(--py,0)*2%))}
+.card.way img{object-fit:contain;transform:translate(calc(var(--px,0)*-5%),calc(-7% + var(--py,0)*-5%)) scale(.74);filter:drop-shadow(0 calc(var(--w)*.03) calc(var(--w)*.05) #0b1024b3)}
 .card b{left:8%;right:8%;bottom:17.4%;height:9%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:calc(var(--w)*.1);white-space:nowrap;text-shadow:0 1px 3px #0b1024cc}
 .card .num{--orb:radial-gradient(circle at 34% 28%,#fff,var(--g1) 34%,var(--g2) 96%);display:grid;place-items:center;left:5.2%;top:3.6%;width:21%;aspect-ratio:1;border-radius:50%;color:#fff;background:var(--orb);box-shadow:0 0 0 calc(var(--w)*.014) #e9edf6,0 0 0 calc(var(--w)*.014 + .6px) #6d7690;font-size:calc(var(--w)*.135);font-weight:700;font-variant-numeric:lining-nums;padding-bottom:1%;text-shadow:0 0 3px #0b1024,0 1px 2px #0b1024cc;isolation:isolate}
 .card.ace .num{left:7.5%;top:5.2%;width:19%;box-shadow:none}
@@ -69,7 +70,7 @@
 .card .nums em::before,.pair em::before{content:"";width:.9em;height:.9em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}
 .card .nums em+em::before,.pair em+em::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
 .card .nums .up{color:#0b6b3c}
-.card.back{background:url(../assets/cards/back_lit.webp) 0 0/100% 100%}.card.back::before{display:none}
+.card.back{background:url(../assets/cards/back.webp) 0 0/100% 100%}.card.back::before{display:none}
 /* Foil on strong cards: colours that run over it as it is tilted, gone when it is seen straight on; a light passes over a boss. */
 .card:is(.foil,.ace,.own) i::before{content:"";position:absolute;inset:0;z-index:1;opacity:calc(.06 + var(--tilt,0)*.5);mix-blend-mode:color-dodge;background:repeating-linear-gradient(115deg,#ff6b8a 0,#ffd86b 9%,#7dffa8 18%,#5cc8ff 27%,#b184ff 36%,#ff6b8a 45%) calc(50% + var(--px,0)*130%) calc(50% + var(--py,0)*130%)/300% 300%}
 .card:is(.ace,.own)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#0000 40%,#ffffff73 48%,#ffffff26 53%,#0000 60%) 120% 0/260% 100% no-repeat;animation:foil 7s infinite}

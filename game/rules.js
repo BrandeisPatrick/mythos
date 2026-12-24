@@ -19,10 +19,11 @@ export const SPELLS = {
   gale: { kind: 'gale', name: 'Sundering Gale', text: 'Destroy every card your rival has set behind the monsters.' },
   mirror: { kind: 'mirror', trap: true, name: 'Vengeful Mirror', text: 'Set it. The next monster that attacks you is destroyed.' },
   pit: { kind: 'pit', trap: true, n: 1500, name: 'Maw of the Deep', text: 'Set it. The next monster your rival summons with 1500 ATK or more is destroyed.' },
+  way: { kind: 'way', stay: true, name: 'Way', text: 'The power of a deck. It works while the card lies on the table. See STYLES.' },
   sign: { kind: 'sign', name: 'Signature', text: 'Every deck has its own. See STYLES.' },
 };
 // The face of a spell: the signature card takes its name and text from the deck.
-export const spellOf = (kind, style) => (kind === 'sign' && STYLES[style]?.sign ? { kind, ...STYLES[style].sign } : SPELLS[kind]);
+export const spellOf = (kind, style) => (kind === 'sign' && STYLES[style]?.sign ? { kind, ...STYLES[style].sign } : kind === 'way' && STYLES[style] ? { kind, stay: true, n: STYLES[style].n, name: STYLES[style].name, text: STYLES[style].text } : SPELLS[kind]);
 
 // Every deck plays its own way: one rule that is always on, three copies or fewer of a signature card (kind 'sign') that no
 // other deck has, and its own mix of small, middle and boss monsters and common spells. win and weak: the plan in a few words.
@@ -34,7 +35,7 @@ export const STYLES = {
     mix: [14, 4, 3], spells: { sign: 3, field: 1, draw: 1, smite: 1, mend: 1, revive: 1, gale: 1 } },
   Magician: { way: 'Spells', n: 100, name: 'Arcane Rite', text: 'Every spell played leaves a rune. Each rune gives all its monsters 100 ATK. The first spell each turn also draws a card.',
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
-    sign: { n: 400, name: 'Falling Constellation', text: 'Spend all your runes. Your rival loses 400 life for each.' },
+    sign: { n: 500, name: 'Falling Constellation', text: 'Spend all your runes. Your rival loses 500 life for each.' },
     mix: [13, 4, 2], spells: { sign: 2, field: 2, draw: 2, burn: 1, smite: 1, mend: 2, hush: 1 } },
   Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of its monsters falls in battle, a small one takes its place. Once a turn.',
     win: 'Flood the field and wash the big ones away.', weak: 'Small monsters. Attacks through defenders.',
@@ -48,15 +49,15 @@ export const STYLES = {
     win: 'Strike, tag out, and send in the ace.', weak: 'Nothing it builds stays. Strong walls.',
     sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
     mix: [17, 3, 1], spells: { sign: 3, field: 2, draw: 1, smite: 1, gale: 1, pit: 1 } },
-  Myth: { way: 'Fortress', n: 900, name: 'Unbroken Wall', text: 'Its monsters in defence have 900 more DEF.',
+  Myth: { way: 'Fortress', n: 1000, name: 'Unbroken Wall', text: 'Its monsters in defence have 1000 more DEF.',
     win: 'Play the Seals of Dawn and hold the walls until the last one is lit.', weak: 'Hardly attacks. Losing defenders, or the Seals themselves, puts them out.',
     sign: { n: 5, stay: true, name: 'The Seals of Dawn', text: 'Stays on the table. Each turn you end with a defender lights a seal. 5 seals win the duel. A defender lost in battle puts one out.' },
     mix: [14, 3, 1], spells: { sign: 3, draw: 2, hush: 3, mirror: 3, pit: 1 } },
   Undead: { way: 'Graveyard', name: 'Restless Dead', text: 'Every turn the top card of its deck goes to the graveyard. With fewer than two monsters, a small one comes back from there.',
     win: 'Fill the graves and raise what lies there, from either side.', weak: 'Its own deck runs out. Machines and sticky rivals.',
     sign: { name: 'Grave Dominion', text: 'The strongest fallen monster of either side rises for you, ready to attack.' },
-    mix: [13, 5, 2], spells: { sign: 2, equip: 1, burn: 2, smite: 1, mend: 2, revive: 2 } },
-  Garden: { way: 'Drain', n: 400, name: 'Blood Thorns', text: 'Every turn each of its monsters gives 400 life. Life gained is taken from the other side.',
+    mix: [13, 5, 2], spells: { sign: 3, gale: 1, burn: 1, smite: 1, mend: 2, revive: 2 } },
+  Garden: { way: 'Drain', n: 500, name: 'Blood Thorns', text: 'Every turn each of its monsters gives 500 life. Life gained is taken from the other side.',
     win: 'Stay alive and bleed the rival dry.', weak: 'Slow. Losing its monsters.',
     sign: { n: 500, name: 'Crimson Harvest', text: 'Gain 500 life for each monster on the field, yours and your rival’s.' },
     mix: [15, 3, 2], spells: { sign: 3, field: 2, draw: 1, smite: 1, mend: 1, pit: 2 } },
@@ -64,7 +65,7 @@ export const STYLES = {
     win: 'Attack every turn. No wall helps.', weak: 'No traps and poor defence. Bigger monsters and ambushes.',
     sign: { name: 'Primal Fury', text: 'One of your monsters may attack twice this turn.' },
     mix: [13, 5, 4], spells: { sign: 3, field: 3, equip: 1, draw: 1 } },
-  Shadow: { way: 'Ambush', n: 2100, name: 'Veiled Blade', text: 'When one of its face-down monsters turns over, the strongest enemy with 2100 ATK or less is destroyed.',
+  Shadow: { way: 'Ambush', n: 2000, name: 'Veiled Blade', text: 'When one of its face-down monsters turns over, the strongest enemy with 2000 ATK or less is destroyed.',
     win: 'Wait unseen, strike first, leave traps behind.', weak: 'Giants above the blade. Destroyed traps.',
     sign: { name: 'Unseen Blade', text: 'A small monster from your deck is set face-down on your side.' },
     mix: [13, 5, 2], spells: { sign: 3, draw: 1, smite: 1, gale: 1, mirror: 2, pit: 2 } },
@@ -76,7 +77,7 @@ export const STYLES = {
     win: 'Wind up, wait, and strike once.', weak: 'The first turns. Attacks while it waits.',
     sign: { name: 'The Stopped Hour', text: 'Your rival cannot summon monsters next turn.' },
     mix: [12, 4, 4], spells: { sign: 2, field: 2, equip: 1, smite: 1, hush: 2, gale: 2 } },
-  Arcade: { way: 'Lives', n: 200, name: 'Defy Death', text: 'Every monster has two lives. It survives the first lost battle and gains 200 ATK.',
+  Arcade: { way: 'Lives', n: 100, name: 'Defy Death', text: 'Every monster has two lives. It survives the first lost battle and gains 100 ATK.',
     win: 'Lose, stand up, and come back stronger.', weak: 'Spells and traps, which take every life at once.',
     sign: { n: 300, name: 'One More Life', text: 'One of your monsters gains one more life and 300 ATK.' },
     mix: [14, 4, 2], spells: { sign: 3, field: 2, burn: 2, smite: 1, gale: 2 } },
@@ -95,7 +96,7 @@ export const STYLES = {
 };
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
-// 30 cards in the mix of the deck's style; monsters marked extra (for later fusions) come after them and never into the main deck.
+// 30 cards in the mix of the deck's style and two copies of the spell that carries its power; monsters marked extra (for later fusions) come after them and never into the main deck.
 // It is (tools/balance.mjs checks that it is fair); every monster of a size turns up equally often.
 export function buildDeck(monsters, style) {
   const { mix, spells } = STYLES[style] ?? PLAIN, by = monsters.filter((m) => !m.extra).sort((a, b) => a.level - b.level || (a.slug < b.slug ? -1 : 1)), out = [];
@@ -103,7 +104,7 @@ export function buildDeck(monsters, style) {
     const tier = by.filter((m) => RULES.tributes(m.level) === t), pool = tier.length ? tier : by;
     for (let i = 0; i < n; i++) out.push({ type: 'monster', slug: pool[i % pool.length].slug });
   });
-  for (const [k, n] of Object.entries(spells)) for (let i = 0; i < n; i++) out.push({ type: 'spell', kind: k });
+  for (const [k, n] of Object.entries(STYLES[style] ? { way: 2, ...spells } : spells)) for (let i = 0; i < n; i++) out.push({ type: 'spell', kind: k });
   for (const m of monsters) if (m.extra) out.push({ type: 'monster', slug: m.slug, extra: true });
   return out;
 }
@@ -159,7 +160,10 @@ export class Duel {
       field: Array(RULES.zones).fill(null), back: Array(RULES.zones).fill(null), ground: null, grave: [], summoned: false, more: 0, count: 0, hushed: false, barred: false,
     }));
     this.turn = 0; this.player = 0; this.phase = 'main'; this.winner = null;
-    for (const p of this.side) p.hand = p.deck.splice(0, RULES.hand);
+    for (const p of this.side) { // the opening hand always holds the deck's own spell
+      const i = p.deck.findIndex((c) => c.kind === 'way'); if (i >= RULES.hand) [p.deck[i], p.deck[RULES.hand - 1]] = [p.deck[RULES.hand - 1], p.deck[i]];
+      p.hand = p.deck.splice(0, RULES.hand);
+    }
   }
 
   shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -168,10 +172,11 @@ export class Duel {
   info(m) { return this.cards[m.slug]; }
   bonus(side) { return side.ground ? SPELLS.field.n : 0; }
   n(p) { return STYLES[this.side[p].style].n; }
-  is(p, style) { return this.side[p].style === style; }
+  on(p) { return this.side[p].back.some((b) => b?.up && b.kind === 'way'); } // the deck's own spell lies on the table: only then its power works
+  is(p, style) { return this.side[p].style === style && this.on(p); }
   atk(p, m) { return Math.max(0, this.info(m).atk + (m.plus ?? 0) + (m.dash ?? 0) + this.bonus(this.side[p]) + (this.is(p, 'Magician') ? this.n(p) * this.side[p].count : 0)); }
   def(p, m) { return Math.max(0, this.info(m).defense + (m.guard ?? 0) + this.bonus(this.side[p]) + (this.is(p, 'Myth') && m.pos === 'def' ? this.n(p) : 0)); }
-  seals(p) { return this.side[p].back.some((b) => b?.up); } // the Seals of Dawn lie on the table
+  seals(p) { return this.side[p].back.some((b) => b?.up && b.kind === 'sign'); } // the Seals of Dawn lie on the table
   strike(p, m) { return this.atk(p, m) + (this.is(p, 'Dino') ? this.n(p) : 0); } // the ATK it attacks with
   tier(x) { return RULES.tributes(this.info(x).level); } // 0 small, 1 middle, 2 boss
   power(p, m) { return m.pos === 'atk' ? this.atk(p, m) : this.def(p, m); }
@@ -192,12 +197,12 @@ export class Duel {
   // What the deck's own rule does at the start of the turn.
   upkeep() {
     const n = this.player, p = this.me, own = p.field.filter(Boolean);
-    if (p.style === 'Tech' && own.length) {
+    if (this.is(n, 'Tech') && own.length) {
       for (const m of own) { m.plus = (m.plus ?? 0) + this.n(n); m.guard = (m.guard ?? 0) + this.n(n); }
       return [{ e: 'style', p: n }, { e: 'boost', p: n, by: this.n(n) }];
     }
-    if (p.style === 'Garden' && own.length) return [{ e: 'style', p: n }, ...this.gain(n, this.n(n) * own.length)];
-    if (p.style === 'Undead') { // the top card is buried first, so that it can rise at once
+    if (this.is(n, 'Garden') && own.length) return [{ e: 'style', p: n }, ...this.gain(n, this.n(n) * own.length)];
+    if (this.is(n, 'Undead')) { // the top card is buried first, so that it can rise at once
       const out = [];
       if (p.deck.length > 1) { p.grave.push(p.deck.shift()); out.push({ e: 'draw', p: n, buried: true }); }
       const i = own.length < 2 ? p.grave.reduce((b, c, q) => (c.type === 'monster' && !this.tier(c) && (b < 0 || this.info(c).defense > this.info(p.grave[b]).defense) ? q : b), -1) : -1;
@@ -320,6 +325,7 @@ export class Duel {
     if (card.type !== 'spell' || this.phase !== 'main' || (card.kind === 'sign' && !SIGN[this.me.style])) return false;
     const aims = this.aims(card);
     if (aims) return aims.length > 0;
+    if (card.kind === 'way') return !this.on(this.player) && this.me.back.some((b) => !b);
     if (card.kind === 'sign') return SIGN[this.me.style].ok(this);
     if (card.kind === 'smite') return this.foe.field.some(Boolean) && this.me.life > SPELLS.smite.n;
     if (SPELLS[card.kind].trap) return this.me.back.some((b) => !b);
@@ -335,11 +341,11 @@ export class Duel {
     p.hand.splice(i, 1);
     const out = [{ e: 'spell', p: this.player, kind: card.kind, z: target }];
     if (SPELLS[card.kind].trap) { const z = p.back.indexOf(null); p.back[z] = card; return [{ e: 'set', p: this.player, z }]; }
-    if (p.style === 'Magician' && card.kind !== 'sign') {
+    if (this.is(this.player, 'Magician') && card.kind !== 'sign') {
       out.push({ e: 'count', p: this.player, now: ++p.count });
       if (p.field.some(Boolean)) out.push({ e: 'boost', p: this.player, by: this.n(this.player) });
     }
-    if (p.style === 'Magician' && p.deck.length > 1 && !this.studied) {
+    if (this.is(this.player, 'Magician') && p.deck.length > 1 && !this.studied) {
       this.studied = true;
       const c = p.deck.shift();
       p.hand.push(c); out.push({ e: 'draw', p: this.player, card: c });
@@ -349,7 +355,7 @@ export class Duel {
       const j = p.grave.reduce((b, c, q) => (c.type === 'monster' && (b < 0 || this.info(c).atk > this.info(p.grave[b]).atk) ? q : b), -1), [c] = p.grave.splice(j, 1);
       out.push(this.rise(this.player, c, 'def', 'grave'));
     }
-    if (card.kind === 'sign' && STYLES[p.style].sign.stay) p.back[p.back.indexOf(null)] = { ...card, up: true }; else p.grave.push(card);
+    if (spellOf(card.kind, p.style).stay) p.back[p.back.indexOf(null)] = { ...card, up: true }; else p.grave.push(card);
     if (card.kind === 'sign') out.push(...SIGN[p.style].run(this, target, p.field[target], STYLES[p.style].sign.n));
     if (card.kind === 'draw') for (const c of p.deck.splice(0, 2)) { p.hand.push(c); out.push({ e: 'draw', p: this.player, card: c }); }
     if (card.kind === 'hush') { this.foe.hushed = true; out.push({ e: 'hush', p: 1 - this.player }); }
@@ -417,7 +423,7 @@ export class Duel {
     return out;
   }
   shoal(p) {
-    const s = this.side[p], i = s.style === 'Fish' && !this.called && this.free(p) !== undefined ? s.deck.findIndex((c) => c.type === 'monster' && !this.tier(c)) : -1;
+    const s = this.side[p], i = this.is(p, 'Fish') && !this.called && this.free(p) !== undefined ? s.deck.findIndex((c) => c.type === 'monster' && !this.tier(c)) : -1;
     if (i < 0) return [];
     this.called = true;
     const [c] = s.deck.splice(i, 1);
@@ -469,12 +475,13 @@ export function think(d) {
   const p = d.player, me = d.me, foe = d.foe, q = 1 - p, way = me.style;
   if (d.winner !== null) return null;
   const top = (list, f) => list.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null);
-  const seen = foe.field.filter(Boolean), wall = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.power(q, m))) - (way === 'Dino' ? d.n(p) : 0); // what an attack has to beat
+  const seen = foe.field.filter(Boolean), wall = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.power(q, m))) - (d.is(p, 'Dino') ? d.n(p) : 0); // what an attack has to beat
   if (d.phase === 'main') {
     const holds = way === 'Myth', worth = (c) => (holds ? d.info(c).defense : d.info(c).atk); // what a monster is good for in this deck
     const own = me.field.map((m, z) => ({ m, z })).filter((x) => x.m).sort((a, b) => (holds ? d.def(p, a.m) - d.def(p, b.m) : d.atk(p, a.m) - d.atk(p, b.m)));
     const best = Math.max(0, ...own.filter((x) => x.m.pos === 'atk' || d.canTurn(x.z)).map((x) => d.atk(p, x.m))), stand = own.filter((x) => x.m.pos === 'def').length;
     const has = (k) => me.hand.find((c) => c.kind === k && d.canPlay(c)), spells = me.hand.some((c) => c.type === 'spell' && c.kind !== 'sign' && !SPELLS[c.kind].trap && d.canPlay(c));
+    if (has('way')) return () => d.play(has('way').id);
     // Give up the weakest monsters, only for something clearly stronger, and never the last walls or the last drain.
     const worthy = (c) => {
       const n = d.cost(c), give = own.slice(0, n), rest = own.length - n + 1;
@@ -525,7 +532,7 @@ export function think(d) {
   }
   if (d.canBattle() && !me.hushed) {
     const ready = me.field.map((m, z) => z).filter((z) => d.canAttack(z)).sort((a, b) => d.atk(p, me.field[a]) - d.atk(p, me.field[b]));
-    const probe = foe.style === 'Myth' ? 1300 : foe.style === 'Shadow' ? d.n(q) + 1 : 1700; // how strong a monster has to be to try a face-down one
+    const probe = foe.style === 'Myth' ? 1300 : d.is(q, 'Shadow') ? d.n(q) + 1 : 1700; // how strong a monster has to be to try a face-down one
     for (const z of ready) {
       const A = d.strike(p, me.field[z]);
       if (d.direct(z)) return () => d.attack(z);
