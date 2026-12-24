@@ -40,7 +40,8 @@ m = SkyDragon('shenlao', 'Shenlao, Storm Coil Dragon', deck='Dragon', attribute=
               lore='Farmers beat their drums for rain and Shenlao beats back. Whatever the pearl in its claw has '
                    'counted, one spark for every dry field, falls in a single stroke.')
 
-JADE_D, JADE, JADE_L, MINT, PEARL = '#063a30', '#0f7d57', '#2fb37c', '#9fe6c0', '#f3fbf0'
+HIDE_D, HIDE, HIDE_L, ROSE, PEARL = '#5c0814', '#a81420', '#cc2a28', '#e4583c', '#ffd9a8'     # crimson: the main colour of the Dragon deck
+JADE_D, JADE, JADE_L = '#063a30', '#0f7d57', '#3cc48a'                                       # his accent
 CRIM_D, CRIM, RED, FLAME, GOLDEN = '#5e0a1c', '#b3142b', '#ea3a2c', '#ff8a2b', '#ffd45e'
 GOLD_D, GOLD, GOLD_L = '#8a5210', '#eeb02c', '#ffe08a'
 CREAM, TAN, IVORY = '#fff1d2', '#d59a5c', '#fff6e0'
@@ -248,7 +249,7 @@ def outward(v, f):
     return [q[::-1] for q in f] if vol < 0 else f
 
 
-# A scale: a gold rim round a smooth jade shield. Points are (across, along), along = 1 at the free tip.
+# A scale: a gold rim round a smooth crimson shield. Points are (across, along), along = 1 at the free tip.
 _OUT9 = np.array([(-.40, -.22), (-.51, .12), (-.50, .44), (-.32, .78), (0, 1.0), (.32, .78), (.50, .44), (.51, .12), (.40, -.22)])
 _OUT7 = np.array([(-.42, -.22), (-.52, .24), (-.38, .70), (0, 1.0), (.38, .70), (.52, .24), (.42, -.22)])
 
@@ -302,8 +303,8 @@ def lock(path, width, thick, flat, cols, K=8, base=.55, peak=.34, sec=_SEC, edge
     return v, outward(v, f), np.clip(col, 0, 1), vx
 
 
-GILT = [(0, '#b8480c'), (.30, '#f8981c'), (.7, '#ffc838'), (1, '#fff0a8')]
-MANE = [(0, CRIM_D), (.25, CRIM), (.55, RED), (.8, FLAME), (1, GOLDEN)]
+MANE = [(0, CRIM_D), (.30, CRIM), (.72, RED), (.9, FLAME), (1, GOLDEN)]        # crimson fire with golden tips
+GILT = [(0, JADE_D), (.35, JADE), (.75, JADE_L), (1, '#c8f5b0')]               # every third lock is jade
 
 
 # ---------------------------------------------------------------- body
@@ -314,7 +315,7 @@ def body_hide():
     g = forge._stitch([C.skin(np.full(n, s), an, -.006)[0] for s in sg] + [C.P[-1:] - C.T[-1:] * .02], True, 180)
     ss = np.concatenate([np.repeat(sg, n), [C.L], [0.0]])[:len(g.v)]
     sn = np.sin(np.radians(np.concatenate([np.tile(an, len(sg)), [0, 0]])))[:len(g.v)]
-    g.paint(JADE).tint(TAN, smoothstep(-sn, .3, .7))
+    g.paint(HIDE).tint(TAN, smoothstep(-sn, .3, .7))
     m.add(on_spine(g.surface('smooth'), ss))
 
 
@@ -322,7 +323,7 @@ S_CUFF = float(C.s[np.nonzero(C.R.mean(1) > .118)[0][-1]])      # where a gold c
 
 
 def body_scales():
-    """Even rows of shields that shrink with the body: deep jade on the back, mint low on the flank, a pearl row
+    """Even rows of shields that shrink with the body: deep crimson on the back, rose low on the flank, a pearl row
     along the belly and a pearl diamond on each flank every sixth row."""
     out, sv = [], []
     row, s = 0, .08
@@ -337,14 +338,14 @@ def body_scales():
             a = 90 + k * 2 * half / (8 if s < S_CUFF else 6)
             q, nr = C.skin(s, a)
             t = abs(k) / ((n - 1) / 2)
-            base = ramp([(0, JADE_D), (.45, JADE), (1, JADE_L)], t)
-            tip = ramp([(0, JADE), (.45, JADE_L), (1, MINT)], t)
+            base = ramp([(0, HIDE_D), (.45, HIDE), (1, HIDE_L)], t)
+            tip = ramp([(0, HIDE), (.45, HIDE_L), (1, ROSE)], t)
             if n % 2 == 0 and abs(k) == (n - 1) / 2:                  # the row beside the belly
-                base, tip = mix(MINT, PEARL, .3), rgb(PEARL)
+                base, tip = mix(ROSE, PEARL, .3), rgb(PEARL)
             elif n % 2 and abs(k) == 2 and row % 6 == 1:              # the flank diamonds
-                base, tip = mix(MINT, PEARL, .5), rgb(WHITE)
+                base, tip = mix(ROSE, PEARL, .5), rgb(WHITE)
             elif n % 2 == 0 and abs(k) in (1.5, 2.5) and row % 6 in (0, 2):
-                base, tip = mix(JADE_L, MINT, .5), mix(MINT, PEARL, .5)
+                base, tip = mix(HIDE_L, ROSE, .5), mix(ROSE, PEARL, .5)
             out.append(scale(q - nr * .004, nr, -C.at('T', s), w * 1.12, l, base, tip, mix(GOLD_D, GOLD, .45 + .55 * t), lite=r < .205))
             sv.append(s)
         s += l * .66
@@ -476,15 +477,15 @@ def head_flesh():
     dent += .010 * np.exp(-(v[:, 0] / .012) ** 2) * smoothstep(z, .12, .16) * smoothstep(-y, .06, .12)        # parting of the brow
     g.v = v - n * dent[:, None]
     n = g.normals()
-    g.paint(JADE)
-    g.tint(JADE_D, smoothstep(z, .10, .20) * smoothstep(-y, -.05, .2) * .75)
-    g.tint(JADE_L, smoothstep(-y, .30, .55) * smoothstep(z, .02, .09) * .55)
-    g.tint(MINT, bell(z, -.005, .035) * smoothstep(x, .09, .15) * .8)
+    g.paint(HIDE)
+    g.tint(HIDE_D, smoothstep(z, .10, .20) * smoothstep(-y, -.05, .2) * .75)
+    g.tint(HIDE_L, smoothstep(-y, .30, .55) * smoothstep(z, .02, .09) * .55)
+    g.tint(ROSE, bell(z, -.005, .035) * smoothstep(x, .09, .15) * .8)
     g.tint(PEARL, bell(y, -.20, .10) * bell(z, .0, .035) * smoothstep(x, .14, .18) * .8)
     lip = smoothstep(-z, .002 - .02, .028) * smoothstep(-y, .02, .12)
     g.tint(CRIM, lip * .9)
     g.tint(FLAME, lip * bell(n[:, 2], .0, .25) * .35)
-    g.tint('#04140f', np.exp(-((x - .118) ** 2 / .0016 + (y + .280) ** 2 / .0026 + (z - .088) ** 2 / .0012)))
+    g.tint('#1a0408', np.exp(-((x - .118) ** 2 / .0016 + (y + .280) ** 2 / .0026 + (z - .088) ** 2 / .0012)))
     g.tint('#2a0510', np.exp(-((x - .088) ** 2 / .0005 + (y + .654) ** 2 / .0006 + (z - .088) ** 2 / .0004)))
     g.tint('#7d1030', smoothstep(-n[:, 2], .35, .7) * (x < .125) * (z < .02) * (y < .04))
     raw = g.copy()
@@ -500,12 +501,12 @@ def head_flesh():
     j = clean(fuse(dn, voxel=.0080, smooth=7, tris=2300))
     v, n = j.v, j.normals()
     x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    j.paint(JADE).tint(CREAM, smoothstep(-z, .100, .140))
+    j.paint(HIDE).tint(CREAM, smoothstep(-z, .100, .140))
     j.tint(CRIM, bell(z, -.062, .022) * smoothstep(-y, .05, .12))
     j.tint('#7d1030', smoothstep(n[:, 2], .35, .7) * (x < .11) * (y < .02))
     m.add(hs(jaw_g(j.surface('smooth'))), 'jaw')
     th = tube([(0, -.30, -.128), (0, -.16, -.150), (0, .0, -.150), (0, .14, -.115)], [(.060, .030), (.105, .050), (.125, .070), (.115, .070)], sides=14, res=5)
-    th.paint(CREAM).tint(JADE, lambda v, n: smoothstep(np.abs(v[:, 0]), .07, .11))
+    th.paint(CREAM).tint(HIDE, lambda v, n: smoothstep(np.abs(v[:, 0]), .07, .11))
     m.add(hs(th.surface('hide', .5)), bones=['jaw', 'head'], power=2)
     m.add(hs(ball((.125, .10, .075), 14, 8).move(0, .015, -.068).paint('#3c0618')), 'head')          # throat lining
     return raw
@@ -563,11 +564,11 @@ def eyes():
     both_head(place(ball((.006, .006, .004), 6, 4).move(-.013, .012, .0275).paint('#ffffff').use('glow:#ffffff')))
     # Lids: a heavy one that slants down to the nose, a thinner one below, and a gold liner that runs back
     lid = tube([(-.056, .006, .010), (-.034, .030, .024), (.0, .036, .030), (.034, .028, .024), (.066, .020, .004)],
-               [.006, .012, .014, .012, .005], sides=7, res=4).paint(JADE_D).tint(JADE_L, lambda v, n: smoothstep(n[:, 1], .2, .8) * .8)
+               [.006, .012, .014, .012, .005], sides=7, res=4).paint(HIDE_D).tint(HIDE_L, lambda v, n: smoothstep(n[:, 1], .2, .8) * .8)
     low = tube([(-.054, .000, .010), (-.030, -.026, .020), (.004, -.034, .024), (.038, -.022, .018), (.070, .012, .002)],
                [.004, .008, .009, .008, .004], sides=6, res=4).paint(CRIM).tint(FLAME, lambda v, n: smoothstep(n[:, 2], .3, .9) * .5)
     bag = tube([(-.050, -.016, .000), (-.024, -.044, .008), (.012, -.052, .010), (.050, -.036, .004), (.082, -.004, -.012)],
-               [.003, .007, .008, .007, .003], sides=6, res=4).paint(JADE).tint(MINT, lambda v, n: smoothstep(n[:, 2], .3, .9) * .7)
+               [.003, .007, .008, .007, .003], sides=6, res=4).paint(HIDE).tint(ROSE, lambda v, n: smoothstep(n[:, 2], .3, .9) * .7)
     for g in (lid, low, bag):
         both_head(place(g.surface('smooth')))
     for a, l in ((6, .100),):                                              # a gold stroke behind the eye
@@ -605,13 +606,13 @@ def head_scales(raw):
     for i, y in enumerate(np.linspace(-.11, .08, 4)):                         # crown
         for k in range(3 - i % 2):
             kk = k + .5 * (i % 2)
-            lay(y, 90 - kk * 27, .096, (0, 1, 0), mix(JADE_D, JADE, .3 + kk / 3), mix(JADE, JADE_L, .3 + kk / 3), mix(GOLD_D, GOLD, .6), .13)
+            lay(y, 90 - kk * 27, .096, (0, 1, 0), mix(HIDE_D, HIDE, .3 + kk / 3), mix(HIDE, HIDE_L, .3 + kk / 3), mix(GOLD_D, GOLD, .6), .13)
     for i, y in enumerate(np.linspace(-.52, -.38, 4)):                        # four plates down the nose
-        lay(y, 90, .050 + .008 * i, (0, 1, .15), JADE, MINT, GOLD, .10)
+        lay(y, 90, .050 + .008 * i, (0, 1, .15), HIDE, ROSE, GOLD, .10)
     for i, y in enumerate(np.linspace(-.145, .030, 4)):                       # cheeks
         for k in range(3 - i % 2):
             kk = k + .5 * (i % 2)
-            lay(y, 18 - kk * 24, .080, (0, 1, -.10), mix(JADE_L, MINT, kk / 3), mix(MINT, PEARL, .3 + .7 * kk / 3), GOLD, .13)
+            lay(y, 18 - kk * 24, .080, (0, 1, -.10), mix(HIDE_L, ROSE, kk / 3), mix(ROSE, PEARL, .3 + .7 * kk / 3), GOLD, .13)
     m.add(hs(merge(out, 'bone', 32).surface('smooth', .5)), 'head')
 
 
@@ -644,7 +645,7 @@ def hair(items, chains, at, mat='cloth', surf=('smooth',)):
 
 
 def head_hair():
-    # The ruff behind cheeks and crown: three even layers, long at the back. Every third lock is gold.
+    # The ruff behind cheeks and crown: three even layers, long at the back. Every third lock is jade.
     it = []
     ch = [['head', 'crest1.L', 'crest2.L'], ['head', 'ruff1.L', 'ruff2.L'], ['head', 'crest1.R', 'crest2.R'], ['head', 'ruff1.R', 'ruff2.R']]
     for layer, (y0, l0, wd, angs) in enumerate(((.015, .27, .105, (70, 42, 14, -14, -40)), (.060, .42, .130, (82, 56, 28, 0, -27)),
@@ -716,7 +717,7 @@ def nostrils(raw):
     both_head(pl(ball((.027, .019, .007), 12, 6).paint('#16020a').use('gem').surface('smooth')))
     a = np.linspace(-.5, 2 * np.pi - 1.0, 16)
     rm = tube(np.stack([np.cos(a) * (.031 + .004 * np.cos(a)), np.sin(a) * .023, .004 + .010 * np.sin(a) + 0 * a], 1),
-              list(.0115 * (1 + .25 * np.sin(a))), sides=7, res=1, cap='flat', sharp=180).paint(JADE).tint(MINT, lambda v, k: smoothstep(k[:, 2], .3, .9))
+              list(.0115 * (1 + .25 * np.sin(a))), sides=7, res=1, cap='flat', sharp=180).paint(HIDE).tint(ROSE, lambda v, k: smoothstep(k[:, 2], .3, .9))
     both_head(pl(rm.surface('smooth')))
 
 
@@ -837,7 +838,7 @@ def leg(name, s0, pts, r, palm, flame, grip=None):
     names = [sp] + B[:3]
     inner = unit(C.at('P', s0) - SH)
     outer = unit(-inner - palm * .5 + np.array((0, 0, .35)))          # where the plates run: the side one sees
-    g.paint(JADE).tint(MINT, lambda v, n: smoothstep(-n @ outer, .1, .9) * .8).tint(JADE_L, lambda v, n: bell(n @ outer, 0, .45) * .5)
+    g.paint(HIDE).tint(ROSE, lambda v, n: smoothstep(-n @ outer, .1, .9) * .8).tint(HIDE_L, lambda v, n: bell(n @ outer, 0, .45) * .5)
     raw = g.copy()
     m.add(custom(g.surface('smooth'), limb_w(along(g.v)), names))
     bvh = BVHTree.FromPolygons([tuple(p) for p in raw.v], raw.f)
@@ -870,7 +871,7 @@ def leg(name, s0, pts, r, palm, flame, grip=None):
             if np.linalg.norm(C.P[i] - q[0]) < C.R[i].mean() * .98:
                 continue
             f = abs(k) / 1.5
-            out.append(scale(q[0] - q[1] * .003, q[1], q[2], w, w * 1.35, mix(JADE_D, JADE, f), mix(JADE, MINT, f), GOLD, lift=.15, lite=w < .115))
+            out.append(scale(q[0] - q[1] * .003, q[1], q[2], w, w * 1.35, mix(HIDE_D, HIDE, f), mix(HIDE, ROSE, f), GOLD, lift=.15, lite=w < .115))
             us.append(max(u, 0))
         u += w * .94
         row += 1
@@ -922,12 +923,12 @@ def leg(name, s0, pts, r, palm, flame, grip=None):
         g = tube(c, list(np.interp(np.linspace(0, 1, len(c)), np.linspace(0, 1, 7), tr)), sides=7, res=1, cap='flat', sharp=180)
         i = np.argmin(np.linalg.norm(g.v[:, None] - c[None], axis=2), axis=1)
         under = np.array([-top(c[j]) @ unit(v - c[j] + 1e-6) for v, j in zip(g.v, i)])
-        toes.append((g.v, g.f, mix(JADE, MINT, smoothstep(under, -.1, .8))))
+        toes.append((g.v, g.f, mix(HIDE, ROSE, smoothstep(under, -.1, .8))))
         c = spline(P, 8)
         for i in (4, 13):
             d1 = unit(c[min(i + 1, len(c) - 1)] - c[i - 1])
             n1 = unit(top(c[i]) - d1 * (top(c[i]) @ d1))
-            plates.append(scale(c[i] + n1 * np.interp(i, np.linspace(0, 24, 7), tr) * .90, n1, d1, .078 * r, .098 * r, JADE_D, JADE_L, GOLD, lift=.12, lite=True))
+            plates.append(scale(c[i] + n1 * np.interp(i, np.linspace(0, 24, 7), tr) * .90, n1, d1, .078 * r, .098 * r, HIDE_D, HIDE_L, GOLD, lift=.12, lite=True))
         cl = tube(K, [.026 * r, .029 * r, .019 * r, 0], sides=8, res=3, cap='none', sharp=180)
         x = np.clip(np.linalg.norm(cl.v - K[0], axis=1) / np.linalg.norm(K[3] - K[0]), 0, 1)
         claws.append((cl.v, cl.f, ramp([(0, CRIM), (.17, CRIM), (.20, GOLD), (.30, '#f3cd86'), (.65, '#fff0cc'), (1, '#ffffff')], x)))

@@ -19,9 +19,9 @@ forge.HIDDEN = 1e-7  # small enough that the viewer's ink line, which has a fixe
 JADE, GLOW = '#5dff9b', 'glow:#5dff9b'
 # dark, middle, light, worn edge
 PAL = {
-    'sand': ('#a9682c', '#e2a550', '#fbd58c', '#fff3cf'),
-    'umber': ('#5a2616', '#9c5229', '#cd8344', '#f0bd80'),
-    'basalt': ('#1d1430', '#3a2c4e', '#5d4a72', '#9a83ac'),
+    'sand': ('#a5670e', '#e5ac30', '#fbd976', '#fff3c4'),  # honey-gold marble: the main colour of the Myth deck
+    'umber': ('#5e3408', '#a8701e', '#d69c3c', '#f2cc80'),  # bronze-brown marble
+    'basalt': ('#241406', '#4a2d10', '#74501f', '#b08a50'),  # dark bronze stone
     'bronze': ('#8a4a08', '#dd9312', '#ffcd45', '#fff2a8'),
     'bone': ('#c99a5c', '#f1dba6', '#fff3d6', '#ffffff'),
 }
@@ -624,7 +624,7 @@ for q in (1, -1):
               tube([f((.3, .06, 1.14)), f(KNEE)], [.27, .19], sides=16), tube([f(KNEE), f(HOCK)], [.18, .13], sides=16),
               tube([f(HOCK), f((.58, .02, .12))], [.13, .12], sides=16)]
 core = fuse(parts, voxel=.04, smooth=8, tris=2200)
-core.grad('#24142a', '#4a2a3a').surface('smooth')
+core.grad('#221407', '#4e3212').surface('smooth')
 m.add(core, bones=['hips', 'spine', 'chest', 'neck', 'head'] + [b + q for q in ('.L', '.R') for b in (
     'shoulder', 'arm1', 'arm2', 'hand', 'leg1', 'leg2', 'foot')], power=6)
 
@@ -757,7 +757,7 @@ for g in (weather(ring(.17, seg=30, section=FET, sharp=30), 'bronze'), ENAMEL(.2
     m.add(g.rot(-14, 0, 0).move(.58, .0, .215), 'foot.L', mirror=True)
 for q in (-1, 1):  # cloven hoof
     h = pad(.19, .43, .2, .085, .05, (.8, .62), .07)
-    m.add(weather(h, 'basalt').tint('#8a74a0', lambda v, n: .5 * smoothstep(v[:, 2], .05, .1)).rot(0, 0, -5 * q).move(.58 + .1 * q, -.1, .1), 'foot.L', mirror=True)
+    m.add(weather(h, 'basalt').tint('#a67c3e', lambda v, n: .5 * smoothstep(v[:, 2], .05, .1)).rot(0, 0, -5 * q).move(.58 + .1 * q, -.1, .1), 'foot.L', mirror=True)
 
 # ---------------------------------------------------------------- belt
 
@@ -947,7 +947,7 @@ flute = np.stack([np.cos(a), np.sin(a)], 1) * (1 - .14 * np.abs(np.sin(a * 6)) *
 sh = tube([(0, 0, -1.0), (0, 0, -.4), (0, 0, .3), (0, 0, .8)], [.072, .076, .084, .094], section=flute, res=2, cap='flat', sharp=35)
 maul(weather(sh, 'sand'))
 for z0, z1 in ((-.22, .22), (-.98, -.53)):  # leather grips between gold rings
-    maul(tube([(0, 0, z0), (0, 0, (z0 + z1) / 2), (0, 0, z1)], [.092, .086, .092], sides=20, res=2, cap='flat').grad('#5a1c22', '#a8443a', (1, .3, 0)).use('cloth').surface('leather', 1))
+    maul(tube([(0, 0, z0), (0, 0, (z0 + z1) / 2), (0, 0, z1)], [.092, .086, .092], sides=20, res=2, cap='flat').grad('#4a2608', '#8c5018', (1, .3, 0)).use('cloth').surface('leather', 1))
     for z in (z0, z1):
         maul(weather(ring(.092, .02, 20, 6), 'bronze').move(0, 0, z))
 B = lambda pr: weather(lathe(pr, 28, sharp=35), 'bronze')
@@ -1101,7 +1101,7 @@ for part in range(3):
 fx_bone('crack', IMP + (0, 0, -.02))
 maze = [[(x * .3, y * .3 + IMP[1]) for x, y in ln] for ln in LABYRINTH]
 path = [[(-x * .24 + .36, IMP[1] - 1.3 - y * .24) for x, y in ln] for ln in turn(KEYSTEP(3))]
-for w, z, c, al in ((.2, .012, '#17102a', .75), (.11, .02, '#1fd675', .95), (.045, .028, '#eafff2', 1)):
+for w, z, c, al in ((.2, .012, '#1c1206', .75), (.11, .02, '#1fd675', .95), (.045, .028, '#eafff2', 1)):
     g = strips(maze + path, w, lambda x, y: (x, y, z), 1).use('fx')
     fxadd(g.paint(c, al), 'crack')
 

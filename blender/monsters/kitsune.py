@@ -15,10 +15,10 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-FUR, FUR2, FUR3 = '#f47a16', '#ff9c34', '#cf4a0c'          # main, light, deep
+FUR, FUR2, FUR3 = '#f68a24', '#ffa844', '#d2540e'          # main, light, deep
 CREAM, CREAM2 = '#fff1d8', '#f3cf9c'
 SOCK, SOCK2 = '#4a1d1c', '#74302a'                           # the fox's own dark paws and ear tips
-RED, RED2, RED3 = '#dc1626', '#ff3b3f', '#9c0c1e'
+KIT, KIT2, KIT3 = '#f0660e', '#ff9234', '#b8450a'            # the team orange: every Sports kit is orange, white and one dark trim
 WHITE, WHITE2 = '#f7f6f4', '#cfd4e2'
 INK, INK2 = '#221a2e', '#3d3350'
 GOLD, GOLD2 = '#ffc72e', '#e0900f'
@@ -400,7 +400,7 @@ def flame2(w, h, bend=0.0):
     return np.vstack([a, b]) * (w, h)
 
 
-def mark(S, c, r, badge=RED, rim=WHITE, fl=WHITE, h=.004, mat='cloth'):
+def mark(S, c, r, badge=KIT, rim=WHITE, fl=WHITE, h=.004, mat='cloth'):
     """The team mark: a ball with a flame for a tail, flying across a round badge."""
     c = V(*c)
     out = [patch(circle(r * 1.18, c, 22), S, h, .03, col=rim, mat=mat), patch(circle(r, c, 22), S, h + .003, .03, col=badge, mat=mat)]
@@ -418,7 +418,7 @@ NINE = V((.02, .25), (.02, .13), (.14, 0), (.51, 0), (.65, .14), (.65, .86), (.5
 NINE_H = V((.24, .60), (.24, .77), (.27, .80), (.38, .80), (.41, .77), (.41, .60), (.38, .57), (.27, .57)) - (.325, .5)
 
 
-def nine(S, c, H, col=RED, edge=INK, h=.004, rim=.010, st=.030):
+def nine(S, c, H, col=KIT, edge=INK, h=.004, rim=.010, st=.030):
     o, q = NINE * H + c, NINE_H * H + c
     return [patch(grow(o, rim), S, h, st, col=edge, hole=grow(q, -rim)), patch(o, S, h + .004, st, col=col, hole=q)]
 
@@ -431,7 +431,7 @@ torso = tube([(0, .0, .665), (0, 0, .72), (0, 0, .80), (0, 0, .90), (0, .0, 1.0)
 sl = [tube([V(q * .06, 0, 1.05), V(q, 1, 1) * SH, V(q, 1, 1) * ap(.075), V(q, 1, 1) * ap(.135)], [.075, .083, .083, .092], sides=28, res=5, cap='flat')
       for q in (1, -1)]
 jersey = fuse([torso, *sl], voxel=.0168, smooth=6, tris=12000)
-RAG = lambda z: .062 + (1.125 - z) * .60       # the seam between white body and red sleeves
+RAG = lambda z: .062 + (1.125 - z) * .60       # the seam between white body and orange sleeves
 
 
 def jersey_col(v, n):
@@ -440,9 +440,9 @@ def jersey_col(v, n):
 
 
 jersey.grad(WHITE2, WHITE, 'z', .62, .86).use('cloth').surface('smooth')
-jersey.tint(RED3, lambda v, n: smoothstep(n[:, 2], -.75, -.95) * .6)
-jersey.tint(RED, lambda v, n: smoothstep(v[:, 2], .708, .696))
-crisp(jersey, lambda v: np.abs(v[:, 0]) - RAG(v[:, 2]), RED, .012)
+jersey.tint(KIT3, lambda v, n: smoothstep(n[:, 2], -.75, -.95) * .6)
+jersey.tint(KIT, lambda v, n: smoothstep(v[:, 2], .708, .696))
+crisp(jersey, lambda v: np.abs(v[:, 0]) - RAG(v[:, 2]), KIT, .012)
 J = Cast(jersey)
 kit = []
 for sy in (-1, 1):                             # piping on the raglan seams
@@ -456,7 +456,7 @@ for q in (1, -1):                              # sleeve cuffs
         g = hoop(np.array(P) * (q, 1, 1), w, .007, c)
         kit.append(g)
 P = [(math.sin(a) * .170, math.cos(a) * .137, .668) for a in np.linspace(0, 2 * np.pi, 26, endpoint=False)]
-kit.append(hoop(P, .024, .008, RED))
+kit.append(hoop(P, .024, .008, KIT))
 
 
 def wrap(uv, h=0.0):
@@ -475,14 +475,14 @@ C = 2 * math.pi * .15
 for i in range(9):                             # nine flames lick up from the hem
     big = i % 3 == 0
     o = flame2(C / 9 * 1.36, .150 if big else .115 if i % 3 == 1 else .098) + (C / 9 * i + .004, .672)
-    kit.append(patch(o, wrap, .0035 + .0008 * (i % 3), .032, col=RED))
+    kit.append(patch(o, wrap, .0035 + .0008 * (i % 3), .032, col=KIT))
 front, back = J.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), J.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
 kit += nine(back, (0, .945), .232)
 kit += nine(front, (0, .905), .125, rim=.007)
 kit += mark(front, (.082, 1.005), .027)
 for q in (1, -1):                              # and a nine on each shoulder, for the view from above
     sl_ = J.plane(ap(.052) * (q, 1, 1), (0, q, 0), tuple(-AD * (q, 1, 1)), tuple(-AN * (q, 1, 1)))
-    kit += nine(sl_, (0, -.004), .092, col=WHITE, edge=RED3, rim=.007, st=.022)
+    kit += nine(sl_, (0, -.004), .092, col=WHITE, edge=KIT3, rim=.007, st=.022)
 P = [(math.sin(a) * .094, -math.cos(a) * .088, 1.124 - .012 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 26, endpoint=False)]
 kit.append(hoop(P, .034, .011, WHITE))
 kit.append(hoop([(x * 1.06, y * 1.06, z - .02) for x, y, z in P], .010, .009, INK))
@@ -507,8 +507,8 @@ m.add(patch(cc, bS, .003, .01, .001, col=INK), 'arm1.L')
 LEGS = ['hips', 'leg1.L', 'leg1.R']
 pel = tube([(0, 0, .755), (0, 0, .69), (0, 0, .62), (0, 0, .575)], [(.128, .104), (.142, .115), (.148, .120), (.10, .10)], sides=36, res=5)
 lg = [tube([(q * .080, 0, .66), (q * .092, -.004, .58), (q * .102, -.008, .50), (q * .106, -.010, .462)], [.088, .094, .100, .105], sides=30, res=5, cap='flat') for q in (1, -1)]
-shorts = fuse([pel, *lg], voxel=.0185, smooth=4, tris=6000).grad(RED3, RED, 'z', .46, .60).use('cloth').surface('smooth')
-shorts.tint('#5a0612', lambda v, n: smoothstep(n[:, 2], -.7, -.95))
+shorts = fuse([pel, *lg], voxel=.0185, smooth=4, tris=6000).grad(KIT3, KIT, 'z', .46, .60).use('cloth').surface('smooth')
+shorts.tint('#6e2a06', lambda v, n: smoothstep(n[:, 2], -.7, -.95))
 H = Cast(shorts)
 trim = []
 for q in (1, -1):
@@ -516,8 +516,8 @@ for q in (1, -1):
     trim.append(hoop(P, .024, .007, WHITE))
     S = H.plane((0, 0, 0), (0, -1, 0), (0, 0, 1), (-q, 0, 0))
     trim.append(patch(rounded([(-.030, .482), (.036, .482), (.030, .56), (.016, .64), (-.012, .64), (-.026, .56)], 3), S, .004, .02, col=WHITE))
-    trim.append(patch(flame2(.040, .115, .0) + (.002, .490), S, .008, .02, col=RED))
-trim += mark(H.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), (-.110, .545), .027, badge=WHITE, rim=INK, fl=RED)
+    trim.append(patch(flame2(.040, .115, .0) + (.002, .490), S, .008, .02, col=KIT))
+trim += mark(H.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), (-.110, .545), .027, badge=WHITE, rim=INK, fl=KIT)
 m.add(shorts, bones=LEGS, power=5)
 for g in trim:
     m.add(g, bones=LEGS, power=5)
@@ -527,7 +527,7 @@ for g in trim:
 thigh = tube([(.098, -.004, .56), (.105, -.012, .46), (.106, -.016, .39), (.106, -.004, .33)], [.070, .062, .056, .056], sides=18, res=4)
 m.add(tidy(thigh.grad(FUR2, FUR, 'z', .36, .46)), bones=['leg1.L', 'leg2.L'], power=5, mirror=True)
 sock = tube([(.106, -.004, .345), (.107, .004, .29), (.107, .010, .22), (.106, .010, .15), (.105, .005, .10)], [.062, .066, .060, .050, .052], sides=22, res=4, cap='round')
-sock.grad(RED3, RED, 'z', .12, .30).use('cloth').surface('smooth')
+sock.grad(KIT3, KIT, 'z', .12, .30).use('cloth').surface('smooth')
 m.add(sock, 'leg2.L', mirror=True)
 SK = Cast(sock)
 for z, w, r, c in ((.338, .036, .066, WHITE), (.292, .013, .0672, WHITE), (.150, .013, .0515, WHITE)):
@@ -547,7 +547,7 @@ def guard(uv, h=0.0):
 go = rounded([(-.056, .285), (0, .312), (.056, .285), (.060, .22), (.040, .165), (0, .148), (-.040, .165), (-.060, .22)], 3)
 m.add(patch(grow(go, .006), guard, .004, .035, .003, col=GOLD, mat='metal'), 'leg2.L', mirror=True)
 m.add(patch(go, guard, .011, .02, .004, col=WHITE, mat='bone'), 'leg2.L', mirror=True)
-m.add(patch(flame2(.052, .105) + (0, .168), guard, .015, .02, .002, col=RED), 'leg2.L', mirror=True)
+m.add(patch(flame2(.052, .105) + (0, .168), guard, .015, .02, .002, col=KIT), 'leg2.L', mirror=True)
 m.add(patch(flame2(.026, .058) + (.001, .176), guard, .018, .02, .002, col=GOLD), 'leg2.L', mirror=True)
 
 FX0 = .106
@@ -562,7 +562,7 @@ for q in (1, -1):
     for a, (x, w, h) in enumerate(((.004, .048, .088), (.060, .044, .062))):
         o = flame2(w, h) * (1, 1)
         o = np.stack([o[:, 0] - o[:, 1] * .55, o[:, 1]], 1)
-        m.add(patch(o + (x, .046), S, .003 + a * .001, .02, .002, col=(GOLD, '#ff8a1c', RED2)[a], mat='bone'), 'foot.L', mirror=True)
+        m.add(patch(o + (x, .046), S, .003 + a * .001, .02, .002, col=(GOLD, '#ff8a1c', KIT2)[a], mat='bone'), 'foot.L', mirror=True)
 sol = np.array([(.0, .092), (.036, .078), (.050, .03), (.044, -.03), (.060, -.085), (.056, -.150), (.028, -.200), (-.004, -.208), (-.036, -.192), (-.054, -.140), (-.052, -.08),
                 (-.042, -.03), (-.050, .03), (-.036, .078)])
 sol = ccw(rounded(sol, 3))
@@ -771,7 +771,7 @@ for i in range(3):
 
 
 def football(r=BR):
-    """Twelve red pentagons and twenty white hexagons, each its own cushioned panel."""
+    """Twelve orange pentagons and twenty white hexagons, each its own cushioned panel."""
     ph = (1 + 5 ** .5) / 2
     P = np.array([unit(p) for a in (-1, 1) for b in (-ph, ph) for p in ((0, a, b), (a, b, 0), (b, 0, a))])
     e = min(np.linalg.norm(P[0] - q) for q in P[1:]) * 1.01
@@ -797,7 +797,7 @@ def football(r=BR):
         g = _stitch(rings, False, 60)
         if np.dot(np.cross(g.v[g.f[-1][1]] - g.v[g.f[-1][0]], g.v[g.f[-1][2]] - g.v[g.f[-1][0]]), n) < 0:
             g.f = [x[::-1] for x in g.f]
-        g.paint(RED if kind == 'p' else WHITE)
+        g.paint(KIT if kind == 'p' else WHITE)
         g.col[:len(ed), :3] = rgb(INK)
         out.setdefault(kind, []).append(g)
     return [join(v) for v in out.values()]
