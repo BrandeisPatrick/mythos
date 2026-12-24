@@ -41,6 +41,18 @@ m = Bibliarch('bibliarch', 'Bibliarch, Keeper of Ten Thousand Pages', deck='Magi
                    'It has never been defeated, for it has not yet written that line.')
 
 
+def _round(fn):
+    """Tubes, rings, balls and turned parts are round by themselves: they take smooth shading and no bevels."""
+    def f(*a, **k):
+        g = fn(*a, **k)
+        g.sharp = 180
+        return g
+    return f
+
+
+tube, ring, ball, lathe = (_round(f) for f in (tube, ring, ball, lathe))
+
+
 def put(g, wmap):
     """Add a part with its own weights: {bone: array}."""
     g = g.copy()
@@ -312,6 +324,44 @@ def lines(P, rows, th, col=INK2, w=.012, side=1, x0=.16, x1=.84, h=.028):
     return join(out)
 
 
+def scribe(P, a, b, letters, amp, w, lift, col=INK2, to=(0, -1, 0), seed=1):
+    """Handwriting: a flat waving stroke that runs from a to b, two (u, v) points, on the surface P, on its side towards to
+    (None: away from the middle axis)."""
+    rs = np.random.RandomState(seed)
+    a, b = A(*a), A(*b)
+    d = b - a
+    c = A(-d[1], d[0]) / np.hypot(*d)
+    size = rs.choice([.5, .6, .75, 1.15, 1.3], letters + 2)
+    out, k = [], 0
+    while k < letters:
+        n = min(rs.randint(4, 8), letters - k)
+        x = np.linspace(k, k + n - .7, n * 5)
+        h = np.interp(x, np.arange(letters + 2), size)
+        q = a + np.outer((x + .13 * np.sin(TAU * x)) / letters, d) + np.outer(-amp * h * np.cos(TAU * x), c)
+        U, V = q[:, 0], q[:, 1]
+        e = 1e-3
+        N = np.cross(P(U + e, V) - P(U - e, V), P(U, V + e) - P(U, V - e))
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        p = P(U, V)
+        N *= np.where(np.sum(N * (p * A(1, 1, 0) if to is None else A(*to)), 1) < 0, -1, 1)[:, None]
+        p = p + N * lift
+        T = np.gradient(p, axis=0)
+        s = np.cross(N, T)
+        s *= (w / 2 * np.interp(x - k, [0, .4, n - 1.1, n - .7], [.4, 1, 1, .3]))[:, None] / (np.linalg.norm(s, axis=1, keepdims=True) + 1e-12)
+        m_ = len(p)
+        out.append(Geo(np.vstack([p + s, p - s]), [(i, m_ + i, m_ + i + 1, i + 1) for i in range(m_ - 1)], sharp=180))
+        k += n
+    return join(out).paint(col).use('cloth').surface('smooth')
+
+
+def limp(P, k=.10):
+    """The same page with soft corners."""
+    def R(U, V):
+        x, y = np.asarray(U, float) * 2 - 1, np.asarray(V, float) * 2 - 1
+        return P((x * (1 - k * y ** 6) + 1) / 2, (y * (1 - k * x ** 6) + 1) / 2)
+    return R
+
+
 def tome(w, h, d, cover=(VIO0, VIO1), bands=3, clasp=True):
     """A closed book: h along z (its height), w along x from the spine (at -x) to the pages, d thick along y."""
     out = {}
@@ -341,7 +391,7 @@ def tome(w, h, d, cover=(VIO0, VIO1), bands=3, clasp=True):
     for i in range(bands):
         z = h * (-.36 + .72 * i / max(bands - 1, 1))
         p = [(-w / 2 - math.cos(q) * r * .62 - .001, math.sin(q) * r * 1.0, z) for q in a]
-        met.append(gold(tube(p, d * .055 + .003, sides=6, res=1, sharp=180)).paint(GOLD1))
+        met.append(gold(tube(p, d * .055 + .003, sides=6, res=1, cap='flat')).paint(GOLD1))
     c = min(w, h) * .24
     for s in (1, -1):
         for sz in (1, -1):
@@ -358,7 +408,7 @@ def block_box(size, bev):
     return block(size, 1, bev, 1)
 
 
-def block_of(w, h, d, n=5):
+def block_of(w, h, d, n=3):
     """The pages of a closed book, with a few clean grooves along the edges."""
     ys = np.linspace(-d / 2, d / 2, 2 * n + 1)
     ins = np.where(np.arange(2 * n + 1) % 2, .006, 0)
@@ -370,9 +420,18 @@ def block_of(w, h, d, n=5):
     return g.use('bone').surface('smooth')
 
 
-def slab_tri(a, b, c, th):
+def slab_tri(a, b, c, th, r=.26):
+    """A three-cornered plate with round corners."""
     n = unit(np.cross(b - a, c - a)) * th / 2
-    g = Geo([a + n, b + n, c + n, a - n, b - n, c - n], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], sharp=20)
+    P_ = [a, b, c]
+    o = []
+    for i in range(3):
+        p, q, s = P_[i], P_[i - 1], P_[(i + 1) % 3]
+        for k in np.linspace(0, 1, 3):
+            o.append((1 - k) ** 2 * (p + (q - p) * r) + 2 * k * (1 - k) * p + k * k * (p + (s - p) * r))
+    o = np.array(o)
+    k = len(o)
+    g = Geo(np.vstack([o + n, o - n]), [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], sharp=20)
     return face(g, (a + b + c) / 3)
 
 
@@ -394,26 +453,28 @@ def lay(parts, bone=None, M=None, at=None, bones=None, scale=1.0, wmap=None):
 
 
 def crane(flap=20, tip=VIO1, th=.010, tail=True, paper=None):
-    """A paper crane, 1 unit from wing tip to wing tip. Flies towards +Z, its back towards -Y, wings along X."""
-    pg, cr, gd = [], [], []
+    """A paper crane, 1 unit from wing tip to wing tip. Flies towards +Z, its back towards -Y, wings along X.
+    The paper is bent, not creased: wings are cupped like a gull's."""
     P1, P2 = paper or (PAGE1, PAGE2)
     a = math.radians(flap)
-    body = Geo([(0, -.055, .02), (.050, .01, .02), (0, .075, .0), (-.050, .01, .02), (0, .0, .19), (0, .0, -.19)],
-               [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)], sharp=5)
-    pg.append(face(body, (0, 0, 0)).paint(P1))
+    pg = [tube([(0, .0, .20), (0, .012, .10), (0, .018, -.02), (0, .0, -.18)], [(.012, .016), (.045, .052), (.048, .056), (.010, .012)], sides=5, res=1, sharp=180, cap='flat').paint(P1)]
     for s in (1, -1):
-        w = lambda x, z, k=1.0: A(s * x * math.cos(a), -math.sin(a) * x * k, z)
-        r0, r1, e0, e1, tp = w(.02, .15), w(.02, -.13), w(.27, .13), w(.25, -.07), w(.5, -.045, .82)
-        pg += [slab_tri(r0, e0, r1, th).paint(P2), slab_tri(e0, e1, r1, th).paint(P1)]
-        cr.append(slab_tri(e0, tp, e1, th))
-    nk = [A(0, .0, .16), A(0, -.10, .36)]
-    pg.append(tube([nk[0] - A(0, 0, .04), nk[1]], [(.026, .034), (.011, .015)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10).paint(P1))
-    gd.append(tube([nk[1] + A(0, .004, -.02), nk[1] + A(0, .055, .085)], [(.016, .024), (0, 0)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10))
+        def W_(u, v, s=s):
+            u, v = np.asarray(u, float), np.asarray(v, float)
+            ch = np.sqrt(np.clip(1 - np.clip((v - .62) / .40, 0, 1) ** 2, .02, 1))
+            z = .01 - .10 * v ** 2 + (.5 - u) * .29 * ch * (1 - .18 * v)
+            x = .5 * v
+            y = -math.sin(a) * x * (1.25 - .55 * v) + .030 * np.cos((u - .5) * 2.6) * -1
+            return np.stack([s * x * math.cos(a * .8), y, z], -1)
+        g = sheet(W_, 3, 5, th)
+        g.col[:, :3] = mix(P2, tip or P2, smoothstep(g.uv[:, 1], .45, .60))
+        pg.append(g)
+    nk = [A(0, .0, .14), A(0, -.045, .25), A(0, -.10, .36)]
+    pg.append(tube(nk, [.026, .017, .011], sides=4, res=1, sharp=180, cap='flat').paint(P1))
+    gd = tube([nk[2] + A(0, .004, -.02), nk[2] + A(0, .012, .030), nk[2] + A(0, .050, .080)], [.014, .017, .003], sides=4, res=1, sharp=180, cap='flat')
     if tail:
-        pg.append(tube([A(0, .0, -.15), A(0, -.13, -.40)], [(.030, .036), (0, 0)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10).paint(P2))
-    c = join(cr)
-    c.paint(tip or P2)
-    return {'bone': join(pg + ([] if tip else [c])).use('bone', 8), **({'cloth': c.use('cloth', 8)} if tip else {}), 'metal': gold(join(gd)).paint(GOLD1).use('metal', 10)}
+        pg.append(tube([A(0, .0, -.13), A(0, -.05, -.27), A(0, -.13, -.40)], [.030, .020, .004], sides=4, res=1, sharp=180, cap='flat').paint(P2))
+    return {'bone': join(pg).use('bone', 180), 'metal': gold(gd).paint(GOLD1).use('metal', 180)}
 
 
 basis = lambda x, y, z: np.stack([unit(x), unit(y), unit(z)], 1)
@@ -449,53 +510,59 @@ def robe_w(z):
     return w
 
 
-zz = np.linspace(.17, 1.72, 18)
-g = grid(lambda U, V: robe_at(U, V, -.03), np.linspace(0, TAU, 40, endpoint=False), zz, True, (0, 0, .9))
-g.grad(VIO0, VIO1)
+zz = np.linspace(.17, 1.72, 9)
+g = grid(lambda U, V: robe_at(U, V, -.085 * smoothstep(-V, -1.5, -.9)), np.linspace(0, TAU, 32, endpoint=False), zz, True, (0, 0, .9))
+g.paint(VIO0)
 put(g.use('cloth', 180).surface('smooth'), robe_w(g.v[:, 2]))
-g = Geo(np.vstack([robe_at(np.linspace(0, TAU, 40, endpoint=False), np.full(40, .17), -.03), [[0, .04, .30]]]), [((i + 1) % 40, i, 40) for i in range(40)], sharp=180)
+g = Geo(np.vstack([robe_at(np.linspace(0, TAU, 32, endpoint=False), np.full(32, .17), -.085), [[0, .04, .30]]]), [((i + 1) % 32, i, 32) for i in range(32)], sharp=180)
 put(g.paint(VIO0).use('cloth').surface('smooth'), robe_w(g.v[:, 2]))
-NROW = 8
-for r in range(NROW):
-    z0 = 1.60 - .155 * r - .004 * r * r
-    ln = .240 + .008 * r
-    n = 14 + 2 * r
-    wd = TAU * RR_(z0 - ln * .5) / n * 1.13
-    pages, ink, trim = [], [], []
-    for i in range(n):
-        a = TAU * (i + .5 * (r % 2)) / n
-        if abs((a + np.pi) % TAU - np.pi) < (.20 if r else .32):
-            continue                       # the stole hangs here
-        d = A(math.sin(a), -math.cos(a), 0)
-        t_ = A(math.cos(a), math.sin(a), 0)
-        top, bot = robe_at(np.float64(a), z0, .010), robe_at(np.float64(a), z0 - ln, .062)
+def flow(z0, hem, gap, off, flare, n, amp, ph, cols, band, rows=(.0, .16, .36, .56, .76), edge=.03, nu=65, th=.014, ink='#e9d3ff', seed=1, letters=70):
+    """One long layer of the robe. hem(a): height of its lower border at the angle a; gap: how far it stands open in front (top, bottom), None: closed.
+    Its folds are soft waves that grow downwards. A band with writing and a gold cord follow the border."""
+    def P(u, v):
+        u, v = np.asarray(u, float), np.asarray(v, float)
+        g0 = 0 if gap is None else gap[0] + (gap[1] - gap[0]) * v ** .7
+        a = g0 + (TAU - 2 * g0) * u
+        z = z0 + (hem(a) - z0) * v
+        return robe_at(a, z, off + flare * v ** 2 + amp * v ** 1.1 * (np.cos(n * a + ph + .5 * v) + .28 * np.cos((2 * n - 5) * a + 1.3)))
+    b0 = 1 - band
+    vs = np.r_[np.array(rows) / .84 * b0 * .97, b0 - .006, b0 + .006, b0 + band * .5, 1]
+    M_ = lambda v: np.interp(v, np.linspace(0, 1, len(vs)), vs)
+    if gap is None:
+        g = grid(P, np.linspace(0, 1, nu - 1, endpoint=False), vs, True, (0, .1, .9))
+        g.uv = g.uv.copy()
+    else:
+        g = sheet(lambda u, v: P(u, M_(v)), nu, len(vs), th)
+        g.uv[:, 1] = M_(g.uv[:, 1])
+    v = g.uv[:, 1]
+    g.col[:, :3] = mix(cols[0], cols[1], smoothstep(v, 0, .9))
+    a = (g.uv[:, 0] * TAU)
+    g.tint(cols[0], smoothstep(-np.cos(n * a + ph + .5 * v), .2, 1) * smoothstep(v, .2, .8) * .55)          # the valleys of the folds lie in shade
+    g.tint(cols[2], smoothstep(v, b0 - .004, b0 + .004))
+    put(g.use('cloth', 180).surface('smooth'), robe_w(g.v[:, 2]))
+    e = np.linspace(0, 1, 97)
+    if gap is None:
+        p = P(e, 0 * e + 1)
+        q = tube(np.vstack([p, p[1:2]]), edge * .5, sides=6, res=1, cap='none')
+    else:
+        k = np.linspace(.02, 1, 26)
+        q = tube(np.vstack([P(0 * k, k)[:-1], P(e, 0 * e + 1), P(0 * k + 1, k)[::-1][1:]]), edge * .5, sides=6, res=1)
+    q = gold(q).paint(GOLD1)
+    put(q, robe_w(q.v[:, 2]))
+    for s in ((.0, .5), (.5, 1)):                       # writing, left and right of his back
+        q = scribe(P, (s[0] + .02, 1 - band * .48), (s[1] - .02, 1 - band * .48), letters // 2, band * .27, .011, th / 2 + .005, ink, None, seed + int(s[0] * 2))
+        put(q, robe_w(q.v[:, 2]))
+    return P
 
-        def P(u, v, top=top, bot=bot, d=d, t_=t_, wd=wd):
-            u, v = np.asarray(u, float), np.asarray(v, float)
-            x = (u - .5) * wd * (.90 + .14 * v)
-            c = top * (1 - v[..., None]) + bot * v[..., None]
-            lift = .035 * v ** 3 - .55 * x ** 2 / wd * (1 - .3 * v)
-            return c + t_ * x[..., None] + d * lift[..., None]
-        g = sheet(P, 3, 4, .010)
-        c = smoothstep(g.uv[:, 1], .0, .75)
-        dark = r % 2 == 1
-        g.col[:, :3] = mix(VIO0, VIO1, c) if dark else mix(PAGE0, PAGE2, c)
-        g.tint(VIO2 if dark else VIO1, smoothstep(g.uv[:, 1], .84, .88))
-        w = robe_w(np.full(len(g.v), z0 - ln * .35))
-        pages.append((g, w))
-        inkc = '#e9d3ff' if dark else INK2
-        q = lines(P, (.52, .64, .76) if r else (.6, .74), .010, inkc)
-        if np.dot(np.cross(q.v[2] - q.v[0], q.v[1] - q.v[0]), d) < 0:
-            q = lines(P, (.52, .64, .76) if r else (.6, .74), .010, inkc, side=-1)
-        ink.append((q, robe_w(np.full(len(q.v), z0 - ln * .35))))
-    for group, mat in ((pages, 'bone'), (ink, 'cloth')):
-        if group:
-            put(join([q for q, _ in group]).use(mat, 40).surface('smooth'), {k: np.concatenate([w[k] for _, w in group]) for k in group[0][1]})
+
+flow(1.62, lambda a: .15 + .015 * np.cos(3 * a), None, .0, .0, 11, .040, np.pi, (VIO0, VIO1, PAGE1), .105, ink=INK2, letters=84, seed=3)
+flow(1.64, lambda a: .62 + .34 * (1 - smoothstep(np.minimum(a, TAU - a), .15, 1.25)), (.33, .24), .030, .055, 9, .032, .4, (PAGE0, PAGE2, VIO1), .115, letters=70, seed=8)
+flow(1.66, lambda a: 1.10 + .10 * np.cos(2 * a) + .22 * (1 - smoothstep(np.minimum(a, TAU - a), .3, 1.3)), (.40, .46), .050, .062, 7, .019, 1.2, (VIO0, VIO2, VIO0), .17, letters=56, seed=5, nu=53)
 
 
 def panel(path, normal, w, names, cols, trim=.014, th=.016, tip=.10, power=6, emblem=None, parent='hips'):
     """A long ribbon with a gold edge and a pointed end."""
-    sp = spline(path, 7)
+    sp = spline(path, 5)
     n = len(sp)
     T = np.gradient(sp, axis=0)
     T /= np.linalg.norm(T, axis=1, keepdims=True)
@@ -510,39 +577,48 @@ def panel(path, normal, w, names, cols, trim=.014, th=.016, tip=.10, power=6, em
         v = np.asarray(v, float)
         x = np.asarray(u, float) * 2 - 1
         cut_ = np.interp(v, t, wv)[..., None]
-        ext = tip * smoothstep(v, .86, 1)[..., None] * (1 - np.abs(x))[..., None]
+        ext = tip * (smoothstep(v, .80, 1) * np.sqrt(np.clip(1 - np.abs(x) ** 2.2, 0, 1)))[..., None]
         return L(sp, v) + L(S, v) * x[..., None] * cut_ + L(T, v) * ext
-    g = sheet(P, 5, n, th)
+    g = sheet(P, 7, n, th)
     g.col[:, :3] = mix(cols[0], cols[1], smoothstep(g.uv[:, 1], 0, .8))
     e = np.linspace(0, 1, n)
-    k = np.linspace(0, 1, 9)
+    k = .5 - .5 * np.cos(np.linspace(0, np.pi, 11))
     pth = np.vstack([P(0 * e, e), P(k, 0 * k + 1)[1:], P(0 * e + 1, e)[::-1][1:]])
-    tr = gold(tube(pth, trim, sides=8, res=1)).paint(GOLD1)
+    tr = gold(tube(pth, trim, sides=5, res=1, cap='flat')).paint(GOLD1)
     return g.use('cloth', 60).surface('smooth'), tr, P
 
 
-FRONT = [robe_at(np.float64(0), z, o) for z, o in ((1.68, .05), (1.45, .085), (1.15, .075), (.85, .08), (.55, .085), (.24, .10))]
+FRONT = [robe_at(np.float64(0), z, o) for z, o in ((1.68, .05), (1.45, .085), (1.15, .075), (.85, .08), (.60, .085), (.40, .095))]
 g, tr, P = panel(FRONT, (0, -1, 0), [.085, .10, .115, .13, .145, .16], None, (VIO1, VIO2))
 for q in (g, tr):
     put(q, robe_w(np.clip(q.v[:, 2], .2, 1.7)))
-sq = lambda w, a, b: [(0, a), (w, 0), (0, -b), (-w, 0)]
-for v, s in ((.34, .75), (.56, .9), (.80, 1.05)):       # gold lozenges with an ink eye down the stole
+def sq(w, a, b):
+    """A lozenge with round corners."""
+    q = np.linspace(0, TAU, 16, endpoint=False)
+    s, c = np.sin(q), np.cos(q)
+    return [(w * np.sign(x) * abs(x) ** 1.35, (a if y > 0 else b) * np.sign(y) * abs(y) ** 1.35) for x, y in zip(s, c)]
+
+
+for v, s in ((.42, .85), (.76, 1.05)):       # round stones in gold rings down the stole
     p = P(np.float64(.5), np.float64(v))
-    for pl, mat, y in ((plate(sq(.055 * s, .085 * s, .085 * s), .014, .010, rings=2), 'metal', .012), (plate(sq(.030 * s, .048 * s, .048 * s), .012, .010, rings=1).paint(ACCENT), GLOW, .024)):
-        q = (gold(pl) if mat == 'metal' else pl).use(mat).aim(p + A(0, -y, 0), (0, .25, 1), (0, -1, 0))
+    up = unit(P(np.float64(.5), np.float64(v - .03)) - p)
+    fr = unit(np.cross(up, A(1, 0, 0)))
+    fr = fr if fr[1] < 0 else -fr
+    for q, y in ((gold(ring(.050 * s, .011 * s, 22, 6).rot(90, 0, 0)).paint(GOLD1), .014), (ball((.036 * s, .016, .036 * s), 14, 8).paint(ACCENT).use(GLOW), .016)):
+        q = q.aim(p + fr * y, up, fr)
         put(q, robe_w(np.full(len(q.v), p[2])))
 g, tr, PB = panel(TAIL, (0, 1, .3), [.075, .10, .125, .15, .175, .19], mark, (VIO0, VIO2), tip=.14)
 m.add(g, bones=['hips'] + mark, power=6)
 m.add(tr, bones=['hips'] + mark, power=6)
-tp = TAIL[-1] + unit(TAIL[-1] - TAIL[-2]) * .17
-for i, (v, s) in enumerate(((.30, .8), (.52, 1.0), (.74, 1.2))):
+tp = TAIL[-1] + unit(TAIL[-1] - TAIL[-2]) * .16
+for i, (v, s) in enumerate(((.36, .9), (.66, 1.2))):
     p, p2 = PB(np.float64(.5), np.float64(v)), PB(np.float64(.5), np.float64(v - .03))
     up = unit(p2 - p)
     nrm_ = unit(np.cross(A(1, 0, 0), up))
     nrm_ = nrm_ if nrm_[1] > 0 else -nrm_
-    q = gold(ring(.058 * s, .010 * s, 28, 8).rot(90, 0, 0)).paint(GOLD1).aim(p + nrm_ * .012, up, nrm_)
-    m.add(q, mark[min(i + 1, 3)])
-    m.add(gold(plate(sq(.030 * s, .046 * s, .046 * s), .014, .012, rings=1)).aim(p + nrm_ * .014, up, nrm_), mark[min(i + 1, 3)])
+    q = gold(ring(.058 * s, .010 * s, 22, 6).rot(90, 0, 0)).paint(GOLD1).aim(p + nrm_ * .012, up, nrm_)
+    m.add(q, mark[2 * i + 1])
+    m.add(gold(ball((.030 * s, .013, .046 * s), 10, 7)).aim(p + nrm_ * .014, up, nrm_), mark[2 * i + 1])
 m.add(gold(ball(.030, 14, 10)).move(*tp), mark[-1])
 m.add(lathe([(.012, 0), (.026, -.02), (.034, -.09), (.044, -.17), (0, -.175)], 14, res=2, sharp=60).grad(VIO0, VIO2).use('cloth').surface('smooth').aim(tp, (0, -.4, 1)), mark[-1])
 
@@ -559,10 +635,10 @@ def body_w(z):
     return {'hips': 1 - a, 'chest': a * (1 - b), 'neck': a * b}
 
 
-us = np.linspace(0, TAU, 96, endpoint=False)
-g = grid(lambda U, V: body_at(U, V, np.where(np.round(U / TAU * 96) % 2 == 0, .0, -.010)), us, np.linspace(0, 1, 12), True, (0, .0, 2.0))
-g.paint(PAGE2).tint(PAGE0, (np.round(g.uv[:, 0] / TAU * 96) % 2) * .85)
-put(g.use('bone', 30).surface('smooth'), body_w(g.v[:, 2]))
+us = np.r_[np.linspace(-.62, .62, 61), np.linspace(.8, TAU - .8, 14)]    # only the front shows between the covers
+g = grid(lambda U, V: body_at(U, V, -.004 + .004 * np.cos(U * 44)), us, np.linspace(0, 1, 9), True, (0, .0, 2.0))
+g.paint(PAGE2).tint(PAGE0, (.5 - .5 * np.cos(g.uv[:, 0] * 44)) * .8)
+put(g.use('bone', 180).surface('smooth'), body_w(g.v[:, 2]))
 # Covers from the front edges round to the spine at his back.
 A0 = math.radians(30)
 uu = np.linspace(A0, TAU - A0, 56)
@@ -574,16 +650,16 @@ for lo, hi in ((.030, .97),):
         a = uu[0] if s == 0 else uu[-1]
         v = np.linspace(lo, hi, 16)
         path = body_at(np.full(16, a), v, .018)
-        q = gold(tube(path, .016, sides=8, res=1)).paint(GOLD1)
+        q = gold(tube(path, .016, sides=6, res=1)).paint(GOLD1)
         put(q, body_w(q.v[:, 2]))
     for v in (lo, hi):
         path = body_at(uu, np.full(len(uu), v), .026 + .030 * smoothstep(np.abs(uu - np.pi), .75, .45))
-        q = gold(tube(path, .014, sides=8, res=1)).paint(GOLD1)
+        q = gold(tube(path, .014, sides=6, res=1)).paint(GOLD1)
         put(q, body_w(q.v[:, 2]))
 bu = np.linspace(np.pi - .62, np.pi + .62, 18)
 for v in (.16, .34, .66, .84):            # raised bands on the spine
     path = body_at(bu, np.full(18, v), .056 - .02 * np.abs(np.linspace(-1, 1, 18)) ** 4)
-    q = gold(tube(path, np.interp(np.abs(np.linspace(-1, 1, 18)), [0, .9, 1], [.024, .022, .012]), sides=10, res=1, sharp=180)).paint(GOLD1)
+    q = gold(tube(path, np.interp(np.abs(np.linspace(-1, 1, 18)), [0, .9, 1], [.024, .022, .012]), sides=7, res=1, sharp=180)).paint(GOLD1)
     q.tint(GOLD2, smoothstep(q.normals()[:, 2], .1, .9) * .7)
     put(q, body_w(np.full(len(q.v), path[0][2])))
 for a in (np.pi - .66, np.pi + .66):      # hinge line on both sides of the spine
@@ -592,8 +668,8 @@ for a in (np.pi - .66, np.pi + .66):      # hinge line on both sides of the spin
     put(q, body_w(q.v[:, 2]))
 # The emblem in the middle of his back: an open book under a sun.
 ec = body_at(np.float64(np.pi), np.float64(.5), .074)
-m.add(gold(ring(.112, .016, 44, 10).rot(90, 0, 0)).paint(GOLD1).move(*ec), 'chest')
-m.add(lathe([(0, .020), (.06, .018), (.108, .004), (.108, -.02), (0, -.02)], 36, sharp=60).rot(-90, 0, 0).grad(INK0, INK2).use('gem').surface('smooth').move(*ec), 'chest')
+m.add(gold(ring(.112, .016, 32, 7).rot(90, 0, 0)).paint(GOLD1).move(*ec), 'chest')
+m.add(lathe([(0, .020), (.06, .018), (.108, .004), (.108, -.02), (0, -.02)], 28, sharp=60).rot(-90, 0, 0).grad(VIO0, VIO1).use('gem').surface('smooth').move(*ec), 'chest')
 for s in (1, -1):
     q = extrude([(0, -.040), (s * .072, -.020), (s * .072, .030), (0, .012)], .016, .003, sharp=30)
     m.add(q.paint(PAGE2).use('bone').surface('smooth').move(*(ec + A(0, .026, -.018))), 'chest')
@@ -622,40 +698,43 @@ cc = body_at(np.float64(0), np.float64(.51), .050)
 m.add(gold(plate(sq(.062, .105, .105), .026, .018, rings=3)).move(*cc), 'chest')
 m.add(plate(sq(.034, .062, .062), .02, .020, rings=2).grad(ACCENT, LIT).use(GLOW, 20).move(*(cc - A(0, .026, 0))), 'chest')
 g = tube([(0, .01, 2.36), (0, .012, 2.47), (0, .010, 2.60)], [.110, .074, .072], sides=24, cap='none', sharp=180)
-put(g.grad(PORC0, PORC1).use('bone').surface('smooth'), {'neck': np.ones(len(g.v))})
+put(g.grad(VIO0, INK2).use('cloth').surface('smooth'), {'neck': np.ones(len(g.v))})
 # Belt: a stack of three thin volumes seen from their edges.
 bl = lambda U, V: body_at(U, 0 * V, .055 + .018 * np.sin(np.clip(V, .03, .97) * np.pi) ** .3) * A(1, 1, 0) + (1.595 + .10 * V)[..., None] * A(0, 0, 1)
 g = grid(bl, np.linspace(0, TAU, 56, endpoint=False), np.linspace(0, 1, 10), True, (0, 0, 1.64))
-m.add(g.grad(INK0, INK2).use('cloth', 60).surface('smooth'), 'hips')
+m.add(g.grad(VIO0, VIO1).use('cloth', 180).surface('smooth'), 'hips')
 for v in (.0, 1.0):
     p = bl(np.linspace(0, TAU, 57), np.full(57, v))
-    m.add(gold(tube(np.vstack([p, p[1:2]]), .014, sides=8, res=1, cap='none')).paint(GOLD1), 'hips')
+    m.add(gold(tube(np.vstack([p, p[1:2]]), .014, sides=6, res=1, cap='none')).paint(GOLD1), 'hips')
 for i in range(10):
     a = TAU * i / 10
     p = bl(np.float64(a), np.float64(.5))
     d = unit(A(math.sin(a), -math.cos(a), 0))
-    m.add(gold(plate(sq(.026, .036, .036), .012, .010, rings=1)).aim(p + d * .004, (0, 0, 1), d), 'hips')
+    m.add(gold(ball((.026, .012, .026), 10, 6)).aim(p + d * .004, (0, 0, 1), d), 'hips')
 
-# Paper ruff: one long strip folded back and forth.
-n = 26
-v, f = [], []
-for i in range(2 * n):
-    a = TAU * i / (2 * n)
-    up = .032 if i % 2 else -.032
-    for r, k, h in ((.095, .4, .0), (.20, .9, .020), (.315, 1.0, -.010)):
-        r2 = r * (1.04 if i % 2 == 0 else 1)
-        v.append((math.sin(a) * r2, -math.cos(a) * r2 * .94 + .012, 2.455 + up * k + h))
-f = [(3 * i + j, 3 * ((i + 1) % (2 * n)) + j, 3 * ((i + 1) % (2 * n)) + j + 1, 3 * i + j + 1) for i in range(2 * n) for j in range(2)]
-g = Geo(v, f, sharp=20).solidify(.010)
-rad = np.linalg.norm(g.v[:, :2], axis=1)
+# Paper ruff: one long page laid round his neck in soft waves.
+rr = np.r_[.095, .19, .285, .295, .325]
+kr = np.interp(rr, [.095, .19, .325], [.2, .75, 1.])
+
+
+def ruff(U, V):
+    r = np.interp(V, np.linspace(0, 1, 5), rr)
+    k = np.interp(r, rr, kr)
+    c = np.cos(13 * U)
+    r = r * (1 + .03 * c * k)
+    return np.stack([np.sin(U) * r, -np.cos(U) * r * .94 + .012, 2.455 + .034 * c * k + .030 * np.sin((r - .095) / .23 * np.pi) - .022 * k], -1)
+
+
+g = sheet(lambda u, v: ruff(TAU * np.asarray(u), v), 92, 5, .012)
+rad = np.interp(g.uv[:, 1], np.linspace(0, 1, 5), rr)
 g.col[:, :3] = mix(PAGE0, PAGE2, smoothstep(rad, .09, .24))
-g.tint(VIO1, smoothstep(rad, .292, .300))
-m.add(g.use('bone', 20).surface('smooth'), 'chest')
+g.tint(VIO1, smoothstep(rad, .286, .294))
+m.add(g.use('bone', 180).surface('smooth'), 'chest')
 
 # ---------------------------------------------------------------- shoulders: thick tomes
 
 for s in (1, -1):
-    c1, c2 = ((VIO0, VIO1), (INK0, INK2))
+    c1, c2 = ((VIO1, VIO2), (VIO0, VIO1))
     for w, h, d, cov, at, out_, tilt in ((.44, .52, .150, c2, A(.475, .02, 2.330), .42, 6), (.36, .44, .130, c1, A(.455, .03, 2.475), .30, -7)):
         # The book lies flat: thickness up, spine outwards.
         yv = unit(A(out_, 0, 1))                 # local y = up and a little outwards
@@ -669,49 +748,40 @@ for s in (1, -1):
             if s < 0:
                 g = g.mirrored()
             m.add(g.use(mat), 'chest')
-    # A ribbon hangs out of the upper tome in front.
-    g, tr, _ = panel([A(.47, -.21, 2.47), A(.49, -.29, 2.42), A(.50, -.30, 2.28), A(.51, -.29, 2.12)], (0, -1, .2), [.030, .032, .036, .040], None, (VIO1, VIO2), trim=.0075, th=.010, tip=.05)
-    for q in (g, tr):
-        q = q if s > 0 else q.mirrored()
-        m.add(q, 'chest')
 
 # ---------------------------------------------------------------- four arms
 
 for p, SH in PAIRS.items():
     EL, WR = SH + D1 * L1, WRI[p]
     LB = Limb([SH - D1 * .10, SH * .5 + EL * .5, EL, EL * .5 + WR * .5, WR + HD * .01], [.088, .072, .054, .050, .036], [.55], [p + 'arm1.L', p + 'arm2.L'])
-    g = grid(LB, np.linspace(0, TAU, 20, endpoint=False), np.linspace(0, 1, 22), True, tuple(EL))
+    g = grid(LB, np.linspace(0, TAU, 14, endpoint=False), np.linspace(0, 1, 15), True, tuple(EL))
     if np.mean(np.sum(g.normals() * (g.v - LB.out(0, g.uv[:, 1])), 1)) < 0:
         g.f = [q[::-1] for q in g.f]
-    c = (INK0, INK2) if p == '' else (VIO0, VIO1)
+    c = (INK1, VIO0) if p == '' else (VIO0, VIO1)
     shade(g, *c).use('cloth', 180).surface('smooth')
     W = LB.w(g.uv[:, 1])
     side(g, W), side(g.copy(), W, True)
-    for v, r in ((.30, .0815), (.42, .073)):
+    for v, r in ((.36, .0785),):
         c_, t = LB.at(v, LB.c), unit(LB.at(v + .02, LB.c) - LB.at(v - .02, LB.c))
-        m.add(gold(ring(r, .011, 24, 8)).paint(GOLD1).aim(c_, t), p + 'arm1.L', mirror=True)
-    # Bell sleeve: twelve folded pages outside, violet inside, gold rim.
+        m.add(gold(ring(r, .011, 20, 6)).paint(GOLD1).aim(c_, t), p + 'arm1.L', mirror=True)
+    # Bell sleeve: ivory outside with soft folds, violet inside, one gold rim.
     f_ = D2
     o = WR - f_ * .27
     pr = lerp1([0, .3, .7, 1], [.056, .076, .125, .185])
-    n = 12
-    v = []
-    kk = np.linspace(0, 1, 7)
-    for i in range(2 * n):
-        a = TAU * i / (2 * n)
-        r = pr(kk) * np.where(i % 2 == 0, 1, 1 - .13 * kk)
-        v.append(np.stack([np.sin(a) * r, -np.cos(a) * r, .30 * kk + (.018 if i % 2 == 0 else 0) * kk], 1))
-    v = np.array(v)
-    N, K_ = 2 * n, 7
-    q = Geo(v.reshape(-1, 3), [(i * K_ + j, ((i + 1) % N) * K_ + j, ((i + 1) % N) * K_ + j + 1, i * K_ + j + 1) for i in range(N) for j in range(K_ - 1)], sharp=20)
+    N, K_ = 42, 5
+    kk = np.linspace(0, 1, K_)
+    qa = np.linspace(0, TAU, N, endpoint=False)
+    v = np.array([np.stack([np.sin(a) * pr(kk) * (1 + .075 * kk * math.cos(7 * a)), -np.cos(a) * pr(kk) * (1 + .075 * kk * math.cos(7 * a)), .30 * kk + .012 * kk * math.cos(7 * a)], 1) for a in qa])
+    q = Geo(v.reshape(-1, 3), [(i * K_ + j, ((i + 1) % N) * K_ + j, ((i + 1) % N) * K_ + j + 1, i * K_ + j + 1) for i in range(N) for j in range(K_ - 1)], sharp=180)
     face(q, (0, 0, .15))
     q.col[:, :3] = mix(PAGE0, PAGE2, smoothstep(q.v[:, 2], 0, .16))
-    m.add(q.use('bone', 20).surface('smooth').aim(o, f_), p + 'arm2.L', mirror=True)
-    q = Geo(v.reshape(-1, 3) * A(.955, .955, 1) - A(0, 0, .002), [(i * K_ + j, i * K_ + j + 1, ((i + 1) % N) * K_ + j + 1, ((i + 1) % N) * K_ + j) for i in range(N) for j in range(K_ - 1)], sharp=180)
+    q.tint(VIO1, smoothstep(q.v[:, 2], .225, .235))
+    m.add(q.use('bone', 180).surface('smooth').aim(o, f_), p + 'arm2.L', mirror=True)
+    q = Geo(v.reshape(-1, 3) * A(.945, .945, 1) - A(0, 0, .002), [(i * K_ + j, i * K_ + j + 1, ((i + 1) % N) * K_ + j + 1, ((i + 1) % N) * K_ + j) for i in range(N) for j in range(K_ - 1)], sharp=180)
     m.add(q.grad(VIO0, VIO1).use('cloth').surface('smooth').aim(o, f_), p + 'arm2.L', mirror=True)
-    rimp = np.vstack([v[:, -1], v[:2, -1]])
-    m.add(gold(tube(rimp, .0095, sides=6, res=1, cap='none')).paint(GOLD1).aim(o, f_), p + 'arm2.L', mirror=True)
-    m.add(gold(ring(.058, .012, 26, 8)).paint(GOLD1).aim(o, f_), p + 'arm2.L', mirror=True)
+    rimp = np.vstack([v[:, -1], v[:2, -1]]) * A(.985, .985, 1)
+    m.add(gold(tube(rimp, .0105, sides=5, res=1, cap='none')).paint(GOLD1).aim(o, f_), p + 'arm2.L', mirror=True)
+    m.add(gold(ring(.058, .012, 22, 6)).paint(GOLD1).aim(o, f_), p + 'arm2.L', mirror=True)
     # Hand.
     h = lambda a, t, k=0: hq(p, a, t, k)
     hand = [ball((.046 * FS, .038 * FS, .018 * FS), 20, 12).aim(h(.05, 0), HN, HT),
@@ -719,7 +789,7 @@ for p, SH in PAIRS.items():
     for a, t, l1, l2, r in FING:
         hand.append(tube([h(a - .02, t * .95), h(a, t), h(a + l1, t * 1.12, .004), h(a + l1 + l2, t * 1.16, .012)], np.array([r, r * 1.02, r * .92, r * .62]) * FS, sides=12))
     hand.append(tube([h(.012, .018, .004), h(.028, .036, .006), h(.062, .068, .016), h(.100, .084, .024)], np.array([.016, .017, .0135, .009]) * FS, sides=12))
-    hand = fuse(hand, voxel=.0062, smooth=4, tris=1900).use('bone').surface('smooth')
+    hand = fuse(hand, voxel=.0062, smooth=4, tris=1250).use('bone').surface('smooth')
     shade(hand, PORC0, PORC1)
     m.add(hand, bones=[p + 'hand.L', p + 'tha.L', p + 'thb.L'] + [f'{p}f{i}{k}.L' for i in range(4) for k in 'ab'], power=7, mirror=True)
 
@@ -728,7 +798,7 @@ mir = lambda v: A(-v[0], v[1], v[2])
 qx = unit(mir(-HN * .80 - HD * .42 + HT * .30))
 qo = mir(hq('', .105, .045, .030))
 NIB = qo - qx * .20
-m.add(tube([qo - qx * .10, qo, qo + qx * .5, qo + qx * 1.02], [.011, .012, .010, .004], sides=8, res=3).paint(PAGE1).use('bone').surface('smooth'), 'hand.R')
+m.add(tube([qo - qx * .10, qo, qo + qx * .4, qo + qx * .80], [.011, .012, .010, .004], sides=8, res=3).paint(PAGE1).use('bone').surface('smooth'), 'hand.R')
 m.add(gold(tube([qo - qx * .09, qo - qx * .13, NIB], [.012, .017, 0], sides=8, res=2)), 'hand.R')
 xv = unit(np.cross(qx, A(0, 1, .2)))
 wq = lambda t: .115 * np.sin(np.clip(t * 1.03, 0, 1) ** .75 * np.pi) ** .65
@@ -737,8 +807,8 @@ for s in (1, -1):
         u, v = np.asarray(u, float), np.asarray(v, float)
         w = np.interp(v, np.linspace(0, 1, 40), wq(np.linspace(0, 1, 40)))
         yv = np.cross(xv, qx)
-        return qo + qx * (.16 + .92 * v + .10 * u * (1 - v * .5))[..., None] + xv * (s * u * w)[..., None] + yv * (.10 * v ** 2 + .10 * u * w)[..., None]
-    g = sheet(QP, 5, 18, .010)
+        return qo + qx * (.14 + .70 * v + .10 * u * (1 - v * .5))[..., None] + xv * (s * u * w)[..., None] + yv * (.10 * v ** 2 + .10 * u * w)[..., None]
+    g = sheet(QP, 4, 13, .010)
     g.col[:, :3] = mix(VIO1, PAGE2, smoothstep(g.uv[:, 1], .30, .72))
     g.tint(VIO0, smoothstep(g.uv[:, 0], .75, 1) * .4 * (g.uv[:, 1] < .5))
     m.add(g.use('bone', 50).surface('smooth'), 'hand.R')
@@ -746,7 +816,7 @@ for s in (1, -1):
 # The seal, in his lower right hand: a turned handle with a wax-red face.
 sx = unit(mir(HT))
 so = mir(hq('g', .070, .0, .030))
-hd_ = lathe([(0, .150), (.026, .146), (.036, .122), (.026, .098), (.018, .080), (.024, .05), (.026, .0), (.022, -.04), (.030, -.066), (.062, -.080), (.070, -.092), (.070, -.112), (.060, -.120), (0, -.120)], 28, res=2, sharp=70)
+hd_ = lathe([(0, .150), (.026, .146), (.036, .122), (.026, .098), (.018, .080), (.024, .05), (.026, .0), (.022, -.04), (.030, -.066), (.062, -.080), (.070, -.092), (.070, -.112), (.060, -.120), (0, -.120)], 20, res=1, sharp=70)
 m.add(gold(hd_).aim(so, sx), 'ghand.R')
 m.add(lathe([(.060, -.118), (.062, -.130), (.052, -.138), (0, -.138)], 28, sharp=60).paint(WAX2).use('gem').surface('smooth').aim(so, sx), 'ghand.R')
 
@@ -762,23 +832,21 @@ def bookleaf(x, y, h):
 
 for s in (1, -1):
     top_ = lambda U, V, s=s: np.stack([s * U * BW * .94, (V - .5) * BH * .93, .022 + bookleaf(U * BW, V, .062)], -1)
-    pg = grid(top_, np.linspace(0, 1, 10), np.linspace(0, 1, 3), out=(0, 0, -1)).paint(PAGE2)
+    pg = grid(top_, np.linspace(0, 1, 16), np.linspace(0, 1, 3), out=(0, 0, -1)).paint(PAGE2)
     sd = []
     for v in (0, 1):
-        e = np.linspace(0, 1, 10)
-        a = top_(e, np.full(10, float(v)))
+        e = np.linspace(0, 1, 16)
+        a = top_(e, np.full(16, float(v)))
         b = a * A(1, 1, 0) + A(0, 0, .016)
-        sd.append(face(Geo(np.vstack([a, b]), [(i, i + 1, 11 + i, 10 + i) for i in range(9)], sharp=180), (0, 0, .03)))
+        sd.append(face(Geo(np.vstack([a, b]), [(i, i + 1, 17 + i, 16 + i) for i in range(15)], sharp=180), (0, 0, .03)))
     a = top_(np.full(3, 1.0), np.linspace(0, 1, 3))
     b = a * A(1, 1, 0) + A(0, 0, .016)
     sd.append(face(Geo(np.vstack([a, b]), [(i, i + 1, 4 + i, 3 + i) for i in range(2)], sharp=180), (0, 0, .03)))
     g = join([pg] + [q.paint(PAGE0) for q in sd])
     m.add(g.move(*BOOK0).use('bone', 50).surface('smooth'), 'book')
     tpp = lambda U, V, s=s: top_(U, V) + BOOK0
-    q = lines(tpp, (.24, .34, .44, .54, .64, .74), 0, INK2, x0=.24, x1=.88, h=.026, side=1)
-    if np.cross(q.v[2] - q.v[0], q.v[1] - q.v[0])[2] < 0:
-        q = lines(tpp, (.24, .34, .44, .54, .64, .74), 0, INK2, x0=.24, x1=.88, h=.026, side=-1)
-    m.add(q.use('cloth').surface('smooth'), 'book')
+    for i, v in enumerate((.20, .32, .44, .56, .68, .80)):
+        m.add(scribe(tpp, (.20, v), (.88 if i % 3 != 2 else .62, v), 9, .026, .0075, .004, INK2, (0, 0, 1), 20 + i + 7 * s), 'book')
     g = block_box((BW, BH, .018), .006).move(s * BW / 2, 0, .006)
     m.add(g.paint(VIO1).use('cloth').surface('smooth').move(*BOOK0), 'book')
     for sy in (1, -1):
@@ -787,50 +855,63 @@ for s in (1, -1):
         m.add(gold(q).paint(GOLD1).move(*BOOK0), 'book')
 m.add(gold(tube([BOOK0 + A(0, -BH / 2, .0), BOOK0 + A(0, BH / 2, .0)], .017, sides=10, res=1)).paint(GOLD1), 'book')
 LP = lambda U, V: np.stack([U * BW * .92, (V - .5) * BH * .90, .022 + bookleaf(U * BW, V, .062) + .010 * np.sin(np.clip(U, 0, 1) * np.pi)], -1) + BOOK0
-g = sheet(LP, 7, 3, .007)
+g = sheet(LP, 12, 3, .007)
 m.add(g.paint(PAGE1).tint(PAGE2, g.uv[:, 0]).use('bone', 50).surface('smooth'), 'leaf')
 for sd_ in (1, -1):
-    m.add(lines(LP, (.24, .34, .44, .54, .64, .74), .007, INK2, side=sd_, x0=.24, x1=.88, h=.026).use('cloth').surface('smooth'), 'leaf')
+    for i, v in enumerate((.20, .32, .44, .56, .68, .80)):
+        m.add(scribe(LP, (.20, v), (.88 if i % 3 != 2 else .62, v), 9, .026, .0075, .0075, INK2, (0, 0, sd_), 40 + i), 'leaf')
 g, tr, _ = panel([BOOK0 + A(.02, -BH / 2 + .02, .03), BOOK0 + A(.03, -BH / 2 - .06, .01), BOOK0 + A(.03, -BH / 2 - .10, -.12), BOOK0 + A(.03, -BH / 2 - .08, -.26)], (0, -1, .3), [.022, .024, .026, .028], None, (VIO1, VIO2), trim=.007, th=.009, tip=.04)
 m.add(g, 'book'), m.add(tr, 'book')
 
 # The scroll hangs from his lower left hand.
 SW = .17
-sp_ = [(0, .0, .0), (0, -.045, -.10), (0, -.055, -.28), (0, -.02, -.46), (0, .03, -.60)]
-sc = spline(sp_, 5)
-SP = lambda U, V: np.stack([(np.asarray(U) - .5) * 2 * SW, np.interp(V, np.linspace(0, 1, len(sc)), sc[:, 1]), np.interp(V, np.linspace(0, 1, len(sc)), sc[:, 2])], -1) + SCROLL0
-g = sheet(SP, 3, 14, .010)
-m.add(g.paint(PAGE1).tint(PAGE2, smoothstep(g.uv[:, 1], 0, .5)).use('bone', 50).surface('smooth'), 'scroll')
+sc = spline([(0, -.035, .0), (0, -.070, -.10), (0, -.080, -.26), (0, -.045, -.42), (0, -.010, -.54)], 5)
+yz = lambda V, arr: np.stack([np.interp(V, np.linspace(0, 1, len(arr)), arr[:, k]) for k in (1, 2)], -1)
+hang = lambda arr: (lambda U, V: np.concatenate([((np.asarray(U) - .5) * 2 * SW)[..., None], yz(V, arr)], -1) + SCROLL0)
+SP = hang(sc)
+
+
+def curl(e, t, side_, r0, pitch, turns, n):
+    """A roll that takes up the page at e, where it runs in the direction t. Returns its path and its middle."""
+    t = t / np.hypot(*t)
+    o = A(-t[1], t[0]) * side_
+    c = e + o * r0
+    q = np.linspace(0, TAU * turns, n)[1:, None]
+    r = r0 - pitch * q / TAU
+    return c + r * (-o * np.cos(q) + t * np.sin(q)), c
+
+
+top_, ct = curl(sc[0, 1:], sc[0, 1:] - sc[1, 1:], -1, .035, .0105, 1.7, 22)
+low_, cb = curl(sc[-1, 1:], sc[-1, 1:] - sc[-2, 1:], -1, .066, .0125, 3.1, 46)
+full = np.vstack([top_[::-1], sc[:, 1:], low_])
+g = sheet(hang(np.column_stack([full[:, 0] * 0, full])), 3, len(full), .006)
+m.add(g.paint(PAGE1).tint(PAGE2, smoothstep(g.v[:, 2], SCROLL0[2] - .5, SCROLL0[2] - .1)).tint(PAGE0, .5 * (np.abs(g.uv[:, 1] - .5) > .42)).use('bone', 180).surface('smooth'), 'scroll')
 for sd_ in (1, -1):
-    m.add(lines(SP, (.16, .26, .36, .46, .56, .66), .010, INK2, side=sd_, x0=.16, x1=.84, h=.024).use('cloth').surface('smooth'), 'scroll')
-m.add(lathe([(0, .012), (.040, .010), (.046, 0), (.040, -.010), (0, -.012)], 20, sharp=50).rot(90, 0, 0).paint(WAX1).use('gem').surface('smooth').move(*(SP(np.float64(.72), np.float64(.80)) + A(0, -.008, 0))), 'scroll')
-for v in (0, 1):
-    c = SP(np.float64(.5), np.float64(v))
-    m.add(tube([c + A(-SW, 0, 0), c + A(SW, 0, 0)], .034 if v else .028, sides=14, res=1, cap='flat', sharp=50).paint(PAGE1).use('bone').surface('smooth'), 'scroll')
-    for q in (1, -1):
-        m.add(gold(lathe([(.036, 0), (.040, .012), (.022, .022), (.018, .04), (.030, .055), (.026, .075), (0, .085)], 16, res=1, sharp=60)).aim(c + A(q * SW, 0, 0), (q, 0, 0)), 'scroll')
+    for i, v in enumerate((.12, .23, .34, .45, .56, .67)):
+        m.add(scribe(SP, (.14, v), (.86 if i % 3 != 2 else .60, v), 11, .022, .0075, .0065, INK2, (0, sd_, 0), 60 + i), 'scroll')
+m.add(lathe([(0, .012), (.026, .011), (.040, .008), (.046, 0), (.040, -.008), (0, -.010)], 28, sharp=180).rot(90, 0, 0).paint(WAX1).use('gem').surface('smooth').move(*(SP(np.float64(.72), np.float64(.84)) + A(0, -.008, 0))), 'scroll')
+for c, r in ((ct, .014), (cb, .022)):
+    c = SCROLL0 + A(0, *c)
+    m.add(gold(tube([c + A(-SW - .02, 0, 0), c + A(SW + .02, 0, 0)], r, sides=16, res=1, cap='flat', sharp=60)), 'scroll')
+    for q in (1, -1):                       # round knobs
+        m.add(gold(lathe([(r + .004, -.004), (r + .010, .004), (r + .006, .014), (.016, .022), (.028, .040), (.030, .054), (.020, .072), (0, .078)], 14, res=1, sharp=180)).aim(c + A(q * (SW + .008), 0, 0), (q, 0, 0)), 'scroll')
 
 # ---------------------------------------------------------------- head
 
 HS, HC = 1.22, A(0, .0, 2.735)
-MW = lerp1([0, .06, .2, .45, .72, 1.0], [.022, .046, .075, .101, .113, .110])
+MW = lerp1([0, .06, .2, .45, .72, 1.0], [.016, .038, .068, .099, .113, .110])
 MD = lerp1([0, .06, .2, .45, .72, 1.0], [.110, .119, .124, .127, .129, .124])
 
 
 def relief(X, Z):
+    """The full mask: one ridge from brow to chin, a heavy brow that slants to it, deep eye slits, hollow cheeks. No nose, no mouth."""
     ax = np.abs(X)
-    nz = np.interp(Z, [-.052, -.042, -.032, .040, .065], [0, .014, .030, .009, 0])
-    nose = nz * np.exp(-(X / np.interp(Z, [-.045, -.02, .05], [.016, .012, .0085])) ** 2)
-    nose += .006 * np.exp(-((ax - .013) / .007) ** 2 - ((Z + .038) / .008) ** 2)
-    bz = .058 + .012 * np.sin(np.clip((ax + .02) / .12, 0, 1) * np.pi * .9)
-    brow = .006 * np.exp(-((Z - bz) / .012) ** 2) * smoothstep(ax, .105, .08) * smoothstep(ax, 0, .014)
-    E = np.exp(-((ax - .045) / .030) ** 2 - ((Z - .022) / .020) ** 2)
-    lid = .013 * np.exp(-((ax - .045) / .023) ** 4 - ((Z - .020) / .0125) ** 2)
-    cheek = .008 * np.exp(-((ax - .058) / .028) ** 2 - ((Z + .030) / .030) ** 2)
-    lw = np.exp(-(X / .021) ** 4)
-    lips = lw * (.0090 * np.exp(-((Z + .076 - .003 * np.cos(ax * 140)) / .0058) ** 2) + .0105 * np.exp(-((Z + .0905) / .0070) ** 2))
-    chin = .009 * np.exp(-(X / .022) ** 2 - ((Z + .132) / .017) ** 2)
-    return nose + brow - .013 * E + lid + cheek + lips + chin
+    ridge = .021 * np.exp(-(ax / .021) ** 1.7) * smoothstep(Z, .100, .040)
+    brow = .015 * np.exp(-((Z - (.040 + .42 * ax)) / .015) ** 2) * smoothstep(ax, .110, .07)
+    slit = .014 * np.exp(-((ax - .050) / .034) ** 4 - ((Z - .012 - .36 * (ax - .047)) / .016) ** 2)
+    hollow = .011 * np.exp(-((ax - .066) / .024) ** 2 - ((Z + .062) / .042) ** 2)
+    chin = .010 * np.exp(-(X / .026) ** 2 - ((Z + .132) / .024) ** 2)
+    return ridge + brow - slit - hollow + chin
 
 
 def mask_at(ph, v):
@@ -841,12 +922,12 @@ def mask_at(ph, v):
     return np.stack([X, -y - relief(X, Z) * np.maximum(c, 0) ** .5, Z], -1) * HS + HC
 
 
-t = np.linspace(-1, 1, 69)
-g = grid(mask_at, np.radians(104) * np.sign(t) * np.abs(t) ** 1.15, np.linspace(0, 1, 68), out=HC)
+t = np.linspace(-1, 1, 43)
+g = grid(mask_at, np.radians(104) * np.sign(t) * np.abs(t) ** 1.15, np.linspace(0, 1, 38), out=HC)
 X, Z = (g.v[:, 0] - HC[0]) / HS, (g.v[:, 2] - HC[2]) / HS
 g.paint(PORC1).tint(PORC0, smoothstep(np.abs(X), .07, .113) * .8)
-el = ((np.abs(X) - .047) / .036) ** 2 + ((Z - .019 - .16 * (np.abs(X) - .047)) / .0145) ** 2
-g.tint(INK0, smoothstep(el, 1.15, .85))
+el = ((np.abs(X) - .048) / .040) ** 2 + ((Z - .012 - .36 * (np.abs(X) - .047)) / .0155) ** 2
+g.tint(INK0, 1 - smoothstep(el, 1.3, 2.3))
 m.add(g.use('bone', 180).surface('smooth', 1, .2), 'head')
 v_of = lambda z: (z + .162) / .285
 ph_of = lambda x, v: np.arcsin(np.clip(np.sign(x) * (np.abs(x) / MW(v)) ** (1 / .92), -1, 1))
@@ -858,83 +939,154 @@ def on_face(x, z, lift):
 
 
 for q in (1, -1):
-    # Eyes: narrow blades of light in dark sockets.
-    s_, t_ = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(0, 1, 5), indexing='ij')
-    th = .0105 * np.sqrt(np.clip(1 - s_ ** 2, 0, 1)) + .0004
-    P_ = on_face(q * (.047 + s_ * .028), .0185 + .16 * s_ * .028 + (t_ - .5) * th, .006)
-    g = Geo(P_.reshape(-1, 3), [(i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j) for i in range(14) for j in range(4)], sharp=180)
-    m.add(face(g, HC + A(0, .2, 0)).paint(ACCENT).tint('#f4e6ff', (1 - np.abs(t_.ravel() - .5) * 1.7) * (1 - s_.ravel() ** 2)).use(GLOW), 'head')
-    # A gold line runs from the eye down the cheek of the mask.
-    c = spline([(.080, .022), (.088, -.022), (.074, -.068), (.044, -.108)], 5)
-    m.add(gold(tube(on_face(q * c[:, 0], c[:, 1], .0), np.interp(np.linspace(0, 1, len(c)), [0, .3, 1], [.004, .0068, .003]), sides=8, res=1, sharp=180)).paint(GOLD1), 'head')
-    x = np.linspace(.016, .092, 11)
-    m.add(tube(on_face(q * x, .044 + .34 * np.clip(x - .016, 0, .05) - .30 * np.maximum(x - .066, 0), .000), np.interp(x, [.016, .045, .092], [.0055, .0068, .003]), sides=8, res=2, sharp=180).paint(INK1).use('cloth').surface('smooth'), 'head')
-m.add(plate(sq(.024, .036, .036), .012, .012, rings=1).paint(ACCENT).use(GLOW, 20).move(*on_face(0., .094, .012)), 'head')
-# Ink-black hair: a smooth cap that runs down into a rolled knot, held by a gold clasp.
+    # Eyes: slanted blades of light deep in the slits.
+    s_, t_ = np.meshgrid(np.linspace(-1, 1, 19), np.linspace(0, 1, 5), indexing='ij')
+    th = .0150 * np.sqrt(np.clip(1 - s_ ** 2, 0, 1)) * (1 - .25 * s_) + .0004
+    P_ = on_face(q * (.049 + s_ * .031), .0125 + .36 * s_ * .031 + (t_ - .5) * th, .005)
+    g = Geo(P_.reshape(-1, 3), [(i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j) for i in range(18) for j in range(4)], sharp=180)
+    m.add(face(g, HC + A(0, .2, 0)).paint('#c050ff').tint('#f4e6ff', (1 - np.abs(t_.ravel() - .5) * 1.9) * (1 - s_.ravel() ** 2) * .6).use(GLOW), 'head')
+    # A gold line runs from the eye down the cheek of the mask; words are written beside it.
+    c = spline([(.088, .020), (.090, -.022), (.074, -.070), (.040, -.112), (.018, -.140)], 7)
+    m.add(gold(tube(on_face(q * c[:, 0], c[:, 1], .0), np.interp(np.linspace(0, 1, len(c)), [0, .3, 1], [.003, .0060, .003]), sides=8, res=1, sharp=180)).paint(GOLD1), 'head')
+    F_ = lambda U, V, q=q: on_face(q * np.asarray(U, float), np.asarray(V, float), 0.)
+    for i, (z, a, b) in enumerate(((-.026, .026, .074), (-.050, .026, .066), (-.074, .024, .054))):
+        m.add(scribe(F_, (a, z), (b, z), 5 - i // 2, .0062, .0030, .0022, VIO0, (0, -1, 0), 80 + i), 'head')
+c = np.linspace(.100, -.150, 30)              # and one down the ridge
+m.add(gold(tube(on_face(0 * c, c, .0), np.interp(c, [-.15, -.05, .08, .1], [.003, .0062, .0075, .005]), sides=8, res=1, sharp=180)).paint(GOLD1), 'head')
+m.add(plate(sq(.022, .034, .034), .014, .012, rings=2).paint(ACCENT).use(GLOW, 180).move(*on_face(0., .082, .012)), 'head')
 S_ = lambda x, y, z: HC + A(x, y, z) * HS
-hair = fuse([ball((.128, .138, .135), 28, 18).move(0, .018, .030), tube([(0, .10, .02), (0, .135, -.06), (0, .125, -.13)], [(.105, .06), (.095, .055), (.060, .045)], sides=24)], voxel=.011, smooth=6, tris=2000)
-hair.v = hair.v * HS + HC
-keep = [f for f in hair.f if not np.all((hair.v[list(f)][:, 1] < HC[1] - .055 * HS) & (hair.v[list(f)][:, 2] < HC[2] + .095 * HS))]
-hair.f = keep
-shade(hair, INK0, INK2, (0, .5, .8))
-m.add(hair.use('cloth', 180).surface('smooth'), 'head')
-m.add(gold(plate(sq(.055, .085, .085), .024, .016, rings=2)).rot(0, 0, 180).move(*S_(0, .182, -.045)), 'head')
+# The hood: one deep fold of violet cloth from the crown down into the ruff, open like a pointed arch.
+HZ = [-.30, -.20, -.10, .0, .07, .115, .150, .180, .204, .215]
+hx, hf, hb = (lerp1(HZ, q) for q in ([.205, .182, .166, .163, .158, .146, .120, .086, .044, .004], [.225, .205, .205, .216, .214, .196, .152, .100, .046, .004], [.225, .205, .190, .184, .176, .160, .128, .090, .046, .004]))
+ho = lambda z: np.radians(np.interp(z, [-.30, -.20, -.08, .02, .07, .100, .120, .134], [40, 46, 51, 52, 44, 30, 16, 0]))
+
+
+def hood_at(az, z, o=0.0):
+    c = np.cos(az)
+    k = 1 + o / .16
+    return np.stack([hx(z) * k * np.sin(az), .012 - np.where(c > 0, hf(z), hb(z)) * k * c, z + 0 * az], -1) * HS + HC
+
+
+HV = lerp1([0, .12, .35, 1], [.215, .185, .115, -.30])
+
+
+def hood(u, v):
+    z = HV(np.asarray(v, float))
+    a = ho(z)
+    return hood_at(a + (TAU - 2 * a) * np.asarray(u, float), z, .004 * np.cos((np.asarray(u) - .5) * 40) * smoothstep(-z, .0, .3) * 4)
+
+
+g = sheet(hood, 35, 17, .022)
+out_ = np.sum(g.normals() * (g.v - (HC + A(0, .01, 0))) * A(1, 1, .3), 1) > 0
+g.col[:, :3] = np.where(out_[:, None], mix(VIO0, VIO1, smoothstep(g.v[:, 2], 2.45, 2.85)), mix(INK2, VIO0, .5))
+w = smoothstep(g.v[:, 2], 2.40, 2.58)
+put(g.use('cloth', 180).surface('smooth'), {'head': w, 'neck': 1 - w})
+v = np.linspace(.86, 0, 34)
+v = v[HV(v) < .136]
+p = np.vstack([hood(0 * v, v), hood(0 * v + 1, v)[::-1]])
+p = p[np.r_[True, np.linalg.norm(np.diff(p, axis=0), axis=1) > 2e-3]]
+q = gold(tube(p, .0135, sides=7, res=1, sharp=180)).paint(GOLD1)
+w = smoothstep(q.v[:, 2], 2.40, 2.58)
+put(q, {'head': w, 'neck': 1 - w})
 # Crown: a gold circlet from which tall bookmarks rise.
-CA_ = lambda a: S_(.133 * math.sin(a), -.142 * math.cos(a) + .016, .112 - .035 * (1 - math.cos(a)) / 2)
+CA_ = lambda a: hood_at(np.float64(a), np.float64(.142 - .022 * (1 - math.cos(a)) / 2), .012)
 pts = np.array([CA_(a) for a in np.linspace(0, TAU, 49)])
 m.add(gold(tube(np.vstack([pts, pts[1:2]]), [(.018, .030)] * 50, sides=10, res=1, cap='none')), 'head')
-for i in range(9):
-    a = TAU * i / 9
+for i in range(7):
+    a = TAU * i / 7
     b = CA_(a)
     d = unit(A(math.sin(a), -math.cos(a), 0))
     h = .62 - .15 * (1 - math.cos(a)) / 2 - .03 * abs(math.sin(a))
     lean = .17
-    c = [(VIO0, VIO2), (PAGE0, PAGE2), (INK0, INK2)][i % 3]
-    w = .062
+    c = [(VIO0, VIO2), (PAGE0, PAGE2), (VIO0, VIO1), (PAGE0, PAGE2), (PAGE0, PAGE2), (VIO0, VIO1), (PAGE0, PAGE2)][i]
+    w = .074
     p = [b + d * .004, b + d * (.03) + A(0, 0, h * .35), b + d * (.065) + A(0, 0, h * .7), b + d * (.05 + lean * .5) + A(0, 0, h)]
     g, tr, PP = panel(p, d, [w * .72, w, w * 1.08, w * .98], None, c, trim=.0095, th=.016, tip=.05)
     m.add(g, 'head'), m.add(tr, 'head')
     e = p[-1] + unit(p[-1] - p[-2]) * .062
-    m.add(gold(ball(.021, 12, 8)).move(*e), 'head')
-    for v in (.40, .62):
+    pale = c[0] == PAGE0
+    for v in (.36,) if not pale else ():
         q = PP(np.float64(.5), np.float64(v))
         up = unit(PP(np.float64(.5), np.float64(v + .03)) - q)
-        m.add((gold(plate(sq(.020, .032, .032), .010, .010, rings=1)) if i % 3 != 1 else plate(sq(.020, .032, .032), .010, .010, rings=1).paint(VIO1).use('cloth')).aim(q + d * .010, up, d), 'head')
-m.add(lathe([(0, .10), (.05, .092), (.095, .05), (.110, 0), (.110, -.02)], 28, res=3, sharp=180).grad(VIO0, VIO2).use('cloth').surface('smooth').move(*S_(0, .016, .112)), 'head')
+        m.add(gold(ball((.024, .012, .040), 10, 7)).aim(q + d * .010, up, d), 'head')
+    if pale:                                # the pale ones are written upon
+        for u in (.32, .66):
+            for sd_ in (1, -1):
+                m.add(scribe(PP, (u, .93 if u < .5 else .80), (u, .26), 11, .10, .0065, .0125, INK2, d * sd_, 90 + i), 'head')
 
-# ---------------------------------------------------------------- wings: rows of paper cranes
+# ---------------------------------------------------------------- wings: pages like great feathers
 
 wsp = spline(WING, 12)
 wt = np.linspace(0, 1, len(wsp))
 WAt = lambda t: np.array([np.interp(t, wt, wsp[:, k]) for k in range(3)])
 wn = unit(A(.10, -1, .12))                  # the wings look forwards
-for row, (n, t0, t1, drop, size, fan0, fan1, dy) in enumerate(((6, .20, 1.0, .02, .86, 22, 84, .0), (5, .22, .92, -.36, .88, 52, 112, .05), (3, .30, .72, -.74, .80, 92, 126, .10))):
-    for i in range(n):
-        u = i / (n - 1)
-        t = t0 + (t1 - t0) * u
-        b = WAt(t)
-        a = math.radians(fan0 + (fan1 - fan0) * u)       # from upright near the body to outwards at the tip
-        d = A(math.sin(a), 0, math.cos(a))
-        down = A(.10 + .10 * u, 0, -1)
-        c = b + unit(down) * -drop * (1 - .25 * u) + d * .10 + A(0, dy + .012 * (i % 2), 0)
-        s = size * (.84 + .24 * u)
-        M = facing(d, wn)
-        parts = crane(12, VIO1 if row == 1 else PAGE2, .011, False, None if row == 1 else (VIO1, VIO2))
-        x = t * 3
-        for sd in (1, -1):
-            for mat, g in parts.items():
-                q = g.copy().scale(s)
-                q.v = q.v @ M.T + c
-                q = q if sd > 0 else q.mirrored()
-                k = min(int(x), 2)
-                m.add(q.use(mat, 8), wing[k] if sd > 0 else _flip(wing[k]))
+
+
+def plume(base, ang, L, W, roll=0.0, sweep=.10, nu=5, th=.011, back=1.0, cut=.8, rows=9, tip=.66, tilt=0.0):
+    """The surface of one long page: round at the tip, cupped, bent back at its end. ang: 0 upright, 90 outwards, 180 down."""
+    a = math.radians(ang)
+    d = unit(A(math.sin(a), tilt, math.cos(a)))
+    n = unit(wn - d * d.dot(wn))
+    s = np.cross(d, n)
+    r = math.radians(roll)
+    n, s = n * math.cos(r) + s * math.sin(r), s * math.cos(r) - n * math.sin(r)
+
+    def P(u, v):
+        u, v = np.asarray(u, float), np.asarray(v, float)
+        x = 2 * u - 1
+        w = W * np.interp(v, [0, .04, .10, .2, .4, .65, 1], [.10, .30, .48, .68, .90, 1, 1.0]) * np.sqrt(np.clip(1 - np.clip((v - tip) / (1.005 - tip), 0, 1) ** 2.2, .0, 1))
+        y = .05 * L * np.sin(v * np.pi * .8) - back * .15 * L * v ** 3 - .22 * W * x ** 2 * (w / W)
+        return base + d * (L * v)[..., None] + s * (x * w + sweep * L * v ** 2)[..., None] + n * y[..., None]
+    vs = np.r_[0, .035, .10, np.linspace(.20, cut - .10, rows - 6), cut - .005, cut + .005, np.array([.45, .75, .92, 1]) * (1 - cut) + cut]     # two rows where the colour changes
+    M_ = lambda v: np.interp(v, np.linspace(0, 1, len(vs)), vs)
+    g = sheet(lambda u, v: P(u, M_(v)), nu, len(vs), th)
+    g.uv[:, 1] = M_(g.uv[:, 1])
+    return g.use('bone', 180).surface('smooth'), P, n
+
+
+def both(g, t):
+    k = min(int(t * 3), 2)
+    m.add(g, wing[k])
+    m.add(g.mirrored(), _flip(wing[k]))
+
+
+for i in range(7):                          # the long outer pages: violet with ivory ends
+    u = i / 6
+    t = .50 + .50 * u
+    g, P, n = plume(WAt(t) + A(0, .030 + .016 * i, 0), 128 - 78 * u, .92 + .16 * math.sin(u * 2.4), .165, roll=9, cut=.78)
+    v = g.uv[:, 1]
+    g.col[:, :3] = mix(VIO0, VIO1, smoothstep(v, .1, .5))
+    g.tint(VIO2, smoothstep(v, .45, .72)).tint(PAGE2, smoothstep(v, .777, .783))
+    both(g, t)
+    k = np.linspace(.02, .90, 8)
+    for sd_ in (1, -1):
+        both(gold(tube(P(0 * k + .5, k) + n * sd_ * .006, np.linspace(.013, .004, 8), sides=4, res=1, cap='flat')).paint(GOLD1), t)
+for i in range(5):                          # the inner pages: ivory, written upon
+    u = i / 4
+    t = .16 + .38 * u
+    g, P, n = plume(WAt(t) + A(0, .050 + .010 * i, 0), 170 - 36 * u, .80 + .08 * u, .165, roll=8, sweep=.06, cut=.87, tilt=.20 * (1 - u))
+    v = g.uv[:, 1]
+    g.col[:, :3] = mix(PAGE0, PAGE2, smoothstep(v, .2, .7))
+    g.tint(VIO1, smoothstep(v, .867, .873))
+    both(g, t)
+    for sd_ in (1, -1):
+        for j, x in ((0, .25), (2, .75)):
+            both(scribe(P, (x, .34), (x, .82 if j != 2 else .70), 7, .046, .0080, .014 if sd_ > 0 else .020, INK2, n * sd_, 110 + 5 * i + j), t)
+for i in range(5):                          # short round covers over the roots, in front and behind
+    u = i / 4
+    t = .12 + .84 * u
+    for sd_, bk in ((-1, .6), (1, -.6)):
+        g, P, n = plume(WAt(t) + A(0, .02 + sd_ * (.050 if sd_ < 0 else .150 + .10 * (1 - u)), .035), 160 - 82 * u, .46 + .04 * math.sin(u * 3), .175, roll=7, sweep=.08, cut=.84, rows=9, back=bk, nu=6, tip=.42)
+        v = g.uv[:, 1]
+        g.col[:, :3] = mix(VIO1, VIO2, smoothstep(v, .1, .8))
+        both(g, t)
 for sd in (1, -1):                         # the arm of the wing: a gold rod with joints
-    P_ = wsp + A(0, .02, 0)
-    g = gold(tube(P_, np.interp(wt, [0, .5, 1], [.034, .026, .012]), sides=10, res=1, sharp=180))
+    P_ = wsp[::3] + A(0, .02, 0)
+    g = tube(P_, np.interp(wt[::3], [0, .3, .7, 1], [.075, .068, .050, .022]), sides=12, res=1, sharp=180).grad(VIO0, VIO1).use('cloth').surface('leather', 1, .4)
     g = g if sd > 0 else g.mirrored()
     m.add(g, bones=[b if sd > 0 else _flip(b) for b in wing], power=6)
-    for j, r in ((1, .052), (2, .044), (3, .032)):
-        m.add(gold(ball(r, 14, 10)).move(*(WING[j] * A(sd, 1, 1))), wing[j - 1] if sd > 0 else _flip(wing[j - 1]))
+    for j, r in ((1, .078), (2, .060), (3, .032)):
+        m.add(gold(ball(r, 12, 8)).move(*(WING[j] * A(sd, 1, 1))), wing[j - 1] if sd > 0 else _flip(wing[j - 1]))
 
 # ---------------------------------------------------------------- rig in the world
 
@@ -1085,7 +1237,7 @@ def ribbon2(pts, w, col, al=1.0, y=0.0, taper=True):
 # The sign: seven strokes that he writes in order. Points in the upright plane, x to his left, about 1 m high.
 arc_ = lambda cx, cz, r, a0, a1, n=16: np.stack([cx + r * np.sin(np.radians(np.linspace(a0, a1, n))), cz + r * np.cos(np.radians(np.linspace(a0, a1, n)))], 1)
 lin = lambda a, b, n=8: np.stack([np.linspace(a[0], b[0], n), np.linspace(a[1], b[1], n)], 1)
-SIGN = [1.35 * q for q in [arc_(0, 0, .52, 200, 20, 20), arc_(0, 0, .52, 20, -160, 20), lin((0, .36), (0, -.36)), arc_(-.15, .02, .19, 60, -170, 14), arc_(.15, .02, .19, -60, 170, 14),
+SIGN = [1.35 * q for q in [arc_(0, 0, .52, 200, 20, 44), arc_(0, 0, .52, 20, -160, 44), lin((0, .36), (0, -.36)), arc_(-.15, .02, .19, 60, -170, 32), arc_(.15, .02, .19, -60, 170, 32),
         lin((.26, .26), (-.26, .26)), lin((-.18, -.30), (.18, -.30))]]
 SC = A(0, -1.42, 2.30)                      # where he writes it
 SGS = 1.0
@@ -1100,7 +1252,7 @@ for j in range(8):
     d, e = A(math.sin(a), 0, math.cos(a)), A(math.cos(a), 0, -math.sin(a))
     add(look_flat([d * r, e * .018, -d * .01, -e * .018], [(0, 1, 2, 3)], WHITE if j % 2 == 0 else LIT))
 add = fxbone('sun')                         # the sign flares: rays and two rings
-add([annulus([.80, .84], [GOLD2, GOLD2], [1, 1], 56), annulus([.92, .945], [ACCENT, ACCENT], [1, 1], 56)])
+add([annulus([.80, .84], [GOLD2, GOLD2], [1, 1], 96), annulus([.92, .945], [ACCENT, ACCENT], [1, 1], 96)])
 for j in range(24):
     a = TAU * j / 24
     d, e = A(math.sin(a), 0, math.cos(a)), A(math.cos(a), 0, -math.sin(a))
@@ -1110,17 +1262,17 @@ for j in range(24):
 
 def loose_page(w=.24, h=.32, c=0, k=0):
     P = lambda U, V: np.stack([(np.asarray(U) - .5) * w, .10 * np.sin(np.asarray(V) * np.pi) * (1 if k % 2 else -1) * .8 + .05 * (np.asarray(U) - .5), (np.asarray(V) - .5) * h], -1)
-    g = sheet(P, 3, 5, .012).paint(VIO1 if c else PAGE1)
+    g = sheet(limp(P), 4, 5, .012).paint(VIO1 if c else PAGE1)
     g.tint(VIO2 if c else PAGE2, g.uv[:, 1])
     ls = [lines(P, (.30, .44, .58, .72), .012, '#e9d3ff' if c else INK2, side=s, h=.05) for s in (1, -1)]
-    return g.use('bone', 40).surface('smooth'), join(ls).use('cloth').surface('smooth')
+    return g.use('bone', 180).surface('smooth'), join(ls).use('cloth').surface('smooth')
 
 
 K = 3.0
 for r in range(3):                          # the river: three helices of pages that turn about -Y
     add = fxbone(f'river{r}', K)
-    for i in range(13):
-        u = i / 12
+    for i in range(10):
+        u = i / 9
         a = TAU * (r / 3 + u * 1.35)
         rad = .18 + .58 * math.sin(np.pi * min(u * .85 + .08, 1)) ** .8
         c = A(math.sin(a) * rad, -3.3 * u, math.cos(a) * rad)
@@ -1132,7 +1284,7 @@ for r in range(3):                          # the river: three helices of pages 
             add(g)
 FL = []
 rs = np.random.RandomState(5)
-for i in range(18):                         # places in the flock: a wedge, larger birds in front
+for i in range(12):                         # places in the flock: a wedge, larger birds in front
     row, k = [(0, 0), (1, -1), (1, 1), (2, -2), (2, 0), (2, 2), (3, -3), (3, -1), (3, 1), (3, 3), (4, -4), (4, -2), (4, 0), (4, 2), (4, 4), (5, -3), (5, 1), (5, 3)][i]
     FL.append((A(k * .36, row * .42, .16 * math.cos(k * 1.3 + row) + .05 * row), 1.0 - .06 * row, k))
 for grp in range(3):                        # flying cranes in three groups, each in two folded shapes
@@ -1145,12 +1297,12 @@ for grp in range(3):                        # flying cranes in three groups, eac
             for mat, g in crane(fl, VIO1 if i % 2 else PAGE2, .014, True, None if i % 2 else (VIO1, VIO2)).items():
                 g = g.scale(s)
                 g.v = g.v @ M.T + c
-                add(g.use(mat, 8))
+                add(g)
 
 
 def seal_geo(R, solid=True):
     """The great wax seal, face up: a soft-edged disc with an open book, a sun and a ring of dots."""
-    n = 60
+    n = 44
     a = np.linspace(0, TAU, n, endpoint=False)
     edge = R * (1 + .035 * np.sin(a * 7) + .020 * np.sin(a * 11 + 1))
     rows = []
@@ -1162,15 +1314,15 @@ def seal_geo(R, solid=True):
     g.paint(WAX1).tint(WAX2, smoothstep(g.v[:, 2], .07 * R, .108 * R))
     out = [g.use('gem', 50).surface('smooth')]
     z = .078 * R
-    met = [gold(ring(R * .70, R * .020, 60, 8)).paint(GOLD1).move(0, 0, z)]
-    for j in range(24):
-        q = TAU * j / 24
-        met.append(gold(ball(R * .024, 8, 6)).paint(GOLD2).move(math.sin(q) * R * .775, -math.cos(q) * R * .775, z))
+    met = [gold(ring(R * .70, R * .020, 48, 6)).paint(GOLD1).move(0, 0, z)]
+    for j in range(16):
+        q = TAU * j / 16
+        met.append(gold(ball(R * .028, 6, 4)).paint(GOLD2).move(math.sin(q) * R * .775, -math.cos(q) * R * .775, z))
     for j in range(7):
         q = math.radians(-75 + 25 * j)
         d = A(math.sin(q), math.cos(q), 0)
         met.append(gold(tube([d * R * .30 + A(0, .06 * R, z), d * R * .56 + A(0, .06 * R, z)], [R * .032, R * .014], sides=6, res=1)).paint(GOLD2))
-    out.append(join(met).use('metal', 60))
+    out.append(join(met).use('metal', 180))
     pg = []
     for s in (1, -1):
         pg.append(extrude([(0, -.34 * R), (s * .48 * R, -.24 * R), (s * .48 * R, .06 * R), (0, -.03 * R)], .05 * R, .008 * R, sharp=30).rot(-90, 0, 0).move(0, 0, z))
@@ -1188,8 +1340,8 @@ for j in range(20):
     d, e = A(math.sin(a), -math.cos(a), 0), A(math.cos(a), math.sin(a), 0)
     add(look_flat([d * 1.16 + e * .035, d * (1.52 if j % 2 == 0 else 1.32), d * 1.16 - e * .035], [(0, 1, 2)], GOLD2 if j % 2 == 0 else ACCENT))
 add = fxbone('scatter', K)                  # pages thrown up by the blow
-for i in range(16):
-    a = TAU * i / 16
+for i in range(10):
+    a = TAU * i / 10
     e = .55 if i % 2 else .95
     d = unit(A(math.sin(a), -math.cos(a), e))
     M = facing(d, unit(np.cross(d, A(-math.cos(a), -math.sin(a), .3))))
@@ -1205,16 +1357,16 @@ for r in range(5):
         a = math.radians((i - (n - 1) / 2) * 15.5)
         d = A(math.sin(a), -math.cos(a), 0)
         M = facing(A(0, 0, 1) - d * .10, d)
-        P = lambda U, V: np.stack([(np.asarray(U) - .5) * .46, .035 * np.cos((np.asarray(U) - .5) * np.pi) * -1 - .05 * (1 - np.asarray(V)) ** 2, (np.asarray(V) - .5) * .60], -1)
+        P = lambda U, V: np.stack([(np.asarray(U) - .5) * .46, .055 * np.cos((np.asarray(U) - .5) * np.pi) * -1 - .05 * (1 - np.asarray(V)) ** 2, (np.asarray(V) - .5) * .60], -1)
         dark = r % 2 == 0
-        g = sheet(P, 4, 5, .022)
+        g = sheet(limp(P), 4, 5, .022)
         g.col[:, :3] = mix(VIO0, VIO1, smoothstep(g.uv[:, 1], -.4, .9)) if dark else mix(PAGE1, PAGE2, g.uv[:, 1])
         if r == 4:
             g.tint(GOLD2, smoothstep(g.uv[:, 1], .88, .92))
-        ls = [lines(P, (.34, .46, .58, .70), .022, '#e9d3ff' if dark else INK2, side=s, h=.045) for s in (1, -1)]
+        ls = [lines(P, (.36, .52, .68), .022, '#e9d3ff' if dark else INK2, side=s, h=.045) for s in (1, -1)]
         for q, mat in ((g, 'bone'), (join(ls), 'cloth')):
             q.v = q.v @ M.T + d * (WR_ + .03 * (r % 2)) * A(1, 1, 0)
-            add(q.use(mat, 40).surface('smooth'))
+            add(q.use(mat, 180).surface('smooth'))
 add = fxbone('wallseal', K)
 add([g.rot(90, 0, 0).scale(1, 1, 1) for g in seal_geo(.60)])
 add = fxbone('wallring')
@@ -1276,7 +1428,7 @@ def props(R, open_book=1.0, leaf=0.0, tilt=(28, 0, 0), swing=0.0):
     c = R.point('hand.L', hq('', .06, 0, .02))
     R.set('book', Q(*tilt), c + A(.02, -.03, .15) - BOOK0)
     R.set('leaf', Q(0, -leaf, 0))
-    c = R.point('ghand.L', hq('g', .085, .0, .035))
+    c = R.point('ghand.L', hq('g', .085, .0, .048))
     R.set('scroll', Q(swing, 0, 25), c - SCROLL0)
 
 
@@ -1538,6 +1690,18 @@ if __name__ == '__main__':
             tally[k] = tally.get(k, 0) + sum(len(q) - 2 for q in g.f)
             if np.isnan(g.v).any():
                 print('NAN', k, len(g.v))
-        print(sorted(((n, *k) for k, n in tally.items()), reverse=True)[:45])
+        if os.environ['TRIS'] == '2':       # what rounding the edges adds
+            from forge import soften
+            tally = {}
+            for g in m.parts:
+                if not g.fx and g.mat.split(':')[0] in ('metal', 'bone', 'glow') and g.sharp < 180:
+                    soften(g, 1)
+                k = (next(iter(g.w[1])), g.mat.split(':')[0])
+                n_ = sum(len(q) - 2 for q in g.f)
+                if n_ > 1300:
+                    print('BIG', n_, *k, g.sharp, np.round(g.v.mean(0), 2))
+                tally[k] = tally.get(k, 0) + sum(len(q) - 2 for q in g.f)
+        print(sum(tally.values()))
+        print(sorted(((n, *k) for k, n in tally.items()), reverse=True)[:80])
         sys.exit()
-    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#3a2a55', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12))
+    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#3a2a55', soft=1, card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12))
