@@ -1128,8 +1128,12 @@ class Monster:
             if a.startswith('--texture='):
                 texture = int(a.split('=')[1])
         if texture and '--draft' not in sys.argv:
+            if fx:
+                fx.hide_render = True  # at rest the effects lie around the body and would shade it
             with _slot():
                 s._textures(body, texture, ao_tint, relief)
+            if fx:
+                fx.hide_render = False
         else:
             for i, m in enumerate(body.data.materials):
                 if '|' in m.name:
