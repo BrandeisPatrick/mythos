@@ -1,6 +1,6 @@
 // The log of a duel: what happened, turn by turn. One line for each move, what came of it as small signs behind it.
 // Nothing the other one has to keep secret gets in: hidden cards stay hidden, their draws are not listed.
-import { DECK, BASE, short, artOf, emblemOf } from '../viewer/look.js';
+import { DECK, BASE, short, artOf, emblemOf, drawn } from '../viewer/look.js';
 
 const MOST = 400, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const STEPS = ['turn', 'summon', 'rise', 'position', 'set', 'spell', 'snare', 'battle', 'style', 'effect', 'win']; // each begins a line; all else is what came of it
@@ -60,7 +60,7 @@ export function createLog(ctx) {
   function thumb(p, c) {
     const e = el(c ? 'button' : 'span', 'thumb'), deck = ctx.names[p]; e.style.setProperty('--f', DECK[deck][0]);
     if (!c) { e.classList.add('back'); return e; }
-    const i = new Image(), m = c.slug && ctx.d.cards[c.slug]; i.alt = ''; i.loading = 'lazy'; i.src = m ? `${BASE}${c.slug}/${m.card}` : c.kind === 'way' ? emblemOf(deck) : artOf(c.kind, deck); if (!m && c.kind !== 'way') e.classList.add('art');
+    const i = new Image(), m = c.slug && ctx.d.cards[c.slug]; i.alt = ''; i.loading = 'lazy'; i.src = m ? `${BASE}${c.slug}/${m.card}` : !drawn(c.kind, deck) ? emblemOf(deck) : artOf(c.kind, deck); if (!m && drawn(c.kind, deck)) e.classList.add('art');
     e.append(i); e.setAttribute('aria-label', name(p, c)); e.onclick = () => ctx.see({ p, card: m ? { type: 'monster', slug: c.slug } : { type: 'spell', kind: c.kind } }); return e;
   }
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
