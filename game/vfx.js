@@ -148,7 +148,19 @@ export function createVfx(scene, { small = false } = {}) {
   const size = (m) => Math.max(0.8, Math.min(1.7, m.tall / 2.6));
   const root = (m) => () => m.root.position;
 
+  const HOT = (k) => new THREE.Color(HUE[k]);
   return {
+    // Spells. comet: something burning falls from the sky and lands at time; n points in a row for a rain of them.
+    comet(from, to, time, s = 1, k = 'fire', wait = 0) {
+      const c = HOT(k); let x = 0;
+      each(time, 210 * some * Math.min(1, s), (dt, e) => { x = e; const p = from.clone().lerp(to, x ** 1.6), v = V().subVectors(from, to).normalize().multiplyScalar(2.5); tongue(p.clone().add(V(rnd(-0.2, 0.2), rnd(-0.2, 0.2), rnd(-0.2, 0.2)).multiplyScalar(s)), c, 1.5 * s, v.clone()); if (rnd() < 0.6) puff(p, v.multiplyScalar(0.3), 0.16, c, { shape: MOTE, w: 1.1 * s, grow: 0.6 }); if (rnd() < 0.3) ember(p, c, 1.2 * s, 0.6); }, wait);
+    },
+    burst(k, p, s = 1, force = 1) { const c = HOT(k), n = Math.round(30 * force * some), low = V(p.x, 0.05, p.z); for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5) * s, rnd(-0.4, 0.6) * s, rnd(-0.5, 0.5) * s)), c, s, 1.2); each(0.45 * force, 40 * some, () => breath[k](around(low, rnd(0.3, 1.3) * s), c, s, 1)); },
+    // A storm that runs from one side of a row to the other.
+    storm(from, to, time) { const c = HOT('wind'), at = V(); let x = 0; each(time, 90 * some, (dt, e) => { x = e; at.lerpVectors(from, to, x); breath.wind(around(at, rnd(0.3, 1.1), rnd(0.2, 1.6)), c, 1.3, 1.4); if (rnd() < 0.2) smoke(around(at, 0.8), DUST, 1); }); for (let i = 0; i < 7; i++) gust(() => at, c, { r: 0.75 + i * 0.2, h: 3.6, y: i * 0.1, w: 0.42, time: time + 0.15, turns: 3.4, a: 1.5, out: 0.5, wait: i * 0.03 }); },
+    // Light that grows out of the ground along a row.
+    bloom(from, to, time, k = 'light') { const c = HOT(k); for (let i = 0; i < 8; i++) ray(from.clone().lerp(to, (i + rnd(0.2, 0.8)) / 8), c, { h: rnd(4, 7), w: 0.62, time: rnd(0.9, 1.3), wait: i * 0.05, lean: 0.05, a: 1 }); each(time, 60 * some, () => breath.light(from.clone().lerp(to, rnd()).add(V(0, rnd(0.2), rnd(-0.5, 0.5))), c, 1.2, 1)); },
+    arc(from, to, k = 'bolt') { const c = HOT(k); for (let i = 0; i < 4; i++) bolt(from, to, c, 0.3 - i * 0.05, 0.3, 0.05 + i * 0.03, i * 0.05); },
     // The entrance: the element rises round the monster and lets go of it.
     arrive(m) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m), o = m.root.position.clone(), r = m.wide * 0.42, h = m.tall;

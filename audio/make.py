@@ -1,6 +1,6 @@
 """Renders all sounds of the game.   python audio/make.py [name ...]     fx, music, or single names; nothing: everything
 Needs numpy, scipy, numba and ffmpeg (see README.md). The same input always gives the same sound."""
-import pathlib, sys, time
+import pathlib, re, sys, time
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from synth import *
@@ -27,10 +27,12 @@ def music(name):
 
 
 if __name__ == '__main__':
-    from music import MUSIC
+    from music import MUSIC, LENGTH
     ask = sys.argv[1:] or ['fx', 'music']; jobs = [(effect, n) for n in FX if n in ask or 'fx' in ask] + [(music, n) for n in MUSIC if n in ask or 'music' in ask]
     if not jobs: sys.exit('unknown: ' + ' '.join(ask) + '\nthere are: ' + ' '.join([*FX, *MUSIC]))
     t = time.time()
     with ProcessPoolExecutor(4) as p:
         for r in [p.submit(f, n) for f, n in jobs]: print(r.result(), flush=True)
+    js = OUT.parent.parent / 'game/sound.js'; line = 'const LOOP = { ' + ', '.join(f'{n}: {round(l / SR, 6):g}' if l % SR == 0 else f'{n}: {l / SR:.6f}' for n, l in LENGTH.items()) + ' };'
+    js.write_text(re.sub(r'const LOOP = .*', line, js.read_text()))  # the player has to know where each loop ends
     print(f'{len(jobs)} files, {time.time() - t:.0f} s')
