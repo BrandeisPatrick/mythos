@@ -13,6 +13,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from forge import *
 
 
+K = 1.07
+
+
 class Drake(Monster):
     """Monster with one more kind of skinning: ('at', names, power, point), a stiff part that rides on smooth skin."""
 
@@ -25,6 +28,18 @@ class Drake(Monster):
             return {n: g.w[2][:, i] for i, n in enumerate(g.w[1])}
         return super()._weights(g)
 
+
+    def _basis(s, b, key):
+        return super()._basis(b, (key[0], tuple(np.asarray(key[1], float) * K), key[2]))
+
+    def finish(s, **kw):
+        """The script is written in handy units; the monster is K times that size."""
+        for g in s.parts:
+            g.v, g.p0 = g.v * K, g._p0() * K
+            if g.w[0] == 'at':
+                g.w = (*g.w[:3], g.w[3] * K)
+        s.bones = {n: (h * K, t * K, p) for n, (h, t, p) in s.bones.items()}
+        super().finish(**kw)
 
     def _textures(s, *a):
         """Hide the effects while baking: at rest they lie around the body and would shade it."""
@@ -41,7 +56,7 @@ m = Drake('prismyr', 'Prismyr, Shard Drake', deck='Dragon', attribute='LIGHT', t
           lore='It hatched where the first dawn struck the glass mountains, and it has never forgiven the dark. '
                'Those who counted the seven colours of its breath did not live to dispute the number.')
 
-PEARL, MILK, ICE, SKY, DEEP = '#eef0f8', '#fbf3f2', '#a8d8f6', '#58aeea', '#2a6fc0'
+PEARL, MILK, ICE, SKY, DEEP = '#e1e7f5', '#f4e8e8', '#a8d8f6', '#58aeea', '#2a6fc0'
 ROSE, GOLD, NIGHT = '#f2a08e', '#ffd9a8', '#1c2b5e'
 SPECTRUM = ['#ff5f86', '#ff9d52', '#ffe45e', '#5fe6a0', '#4fbcff', '#a784ff']
 LIT = ['#ff7a9c', '#ffc766', '#8af0b8', '#6fcbff', '#b79bff']
@@ -114,7 +129,7 @@ m.bone('htoe.L', (.155, .37, .06), (.155, .24, .035), 'hmeta.L')
 m.bone('wing.L', (.10, -.12, .88), HUB, 'chest')
 
 # The open fan. Blade i points along FAN[i]; NRM[i] is its upper side.
-U, W = unit(V(.72, -.08, .78)), unit(V(.02, .92, .30))
+U, W = unit(V(.76, -.08, .66)), unit(V(.02, .92, .30))
 W = unit(W - U * U.dot(W))
 UP = np.cross(U, W)
 BL = [1.08, 1.07, 1.0, .90, .78]
@@ -225,7 +240,7 @@ while s < L - .10:
     u = s / L
     size = np.interp(u, [0, .17, .33, .5, .75, 1], [.085, .13, .175, .165, .105, .055])
     if abs(s + size * .4 - HEART) > .085:
-        dorsal(s, 0, size * 1.12, size * .86, np.interp(u, [0, .3, .6, 1], [30, 24, 20, 16]), thick=.034, rim=.011)
+        dorsal(s, 0, size * 1.12, size * .86, np.interp(u, [0, .3, .6, 1], [30, 24, 20, 16]), thick=.034, rim=.011, lit='#c8e9fd', dark='#62b2ec')
     s += size * .62
     k += 1
 s = HEART + .17
@@ -254,7 +269,7 @@ m.add(gem.aim(HUB + UP * .028, UP, wd), 'wing.L', mirror=True)
 
 for sg in (1, -1):
     pts = []
-    for y, z, a in ((-.20, .75, 62), (-.10, .75, 82), (.04, .75, 93), (.18, .745, 90), (.31, .735, 72), (.42, .735, 62), (.56, .715, 66), (.72, .67, 74)):
+    for y, z, a in ((.0, .75, 92), (.05, .75, 93), (.11, .75, 92), (.18, .745, 90), (.31, .735, 72), (.42, .735, 62), (.56, .715, 66), (.72, .67, 74)):
         a = math.radians(a)
         q, n = seat(V(0, y, z), V(sg * math.sin(a), 0, math.cos(a)))
         pts.append(q + n * .001)
@@ -493,16 +508,16 @@ m.clip('idle', 80, {
 # ---- attack
 c1 = fan({'hips': dict(loc=(0, .08, -.10), rot=(4, 0, 0)), 'chest': (8, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-8, 0, 0), 'neck3': (8, 0, 0),
           'head': (12, 0, 0), **both('wing', -8, -14, 0)}, (.72, .05, .70), (.05, .85, .45), [-22, 6, 34, 62, 88])
-c2 = fan({'hips': dict(loc=(0, .17, -.17), rot=(3, 0, 0)), 'chest': (9, 0, 0), 'neck1': (-28, 0, 0), 'neck2': (-16, 0, 0), 'neck3': (18, 0, 0),
+c2 = fan({'hips': dict(loc=(0, .19, -.20), rot=(3, 0, 0)), 'chest': (9, 0, 0), 'neck1': (-28, 0, 0), 'neck2': (-16, 0, 0), 'neck3': (18, 0, 0),
           'head': (30, 0, 0), 'jaw': (4, 0, 0), **both('wing', -10, -18, 0)}, (.66, .10, .76), (.02, .80, .52), [-24, 6, 36, 66, 94])
-fire = fan({'hips': dict(loc=(0, -.10, -.11), rot=(3, 0, 0)), 'chest': (4, 0, 0), 'neck1': (24, 0, 0), 'neck2': (14, 0, 0), 'neck3': (-14, 0, 0),
+fire = fan({'hips': dict(loc=(0, -.14, -.11), rot=(3, 0, 0)), 'chest': (4, 0, 0), 'neck1': (24, 0, 0), 'neck2': (14, 0, 0), 'neck3': (-14, 0, 0),
             'head': (-30, 0, 0), 'jaw': (30, 0, 0), **both('wing', 12, 6, 14)}, (.70, .55, .50), (-.25, .85, .50), [-20, 0, 20, 40, 60])
-hold = fan({'hips': dict(loc=(0, -.06, -.105), rot=(2, 0, 0)), 'chest': (3, 0, 0), 'neck1': (20, 0, 0), 'neck2': (13, 0, 0), 'neck3': (-12, 0, 0),
+hold = fan({'hips': dict(loc=(0, -.09, -.105), rot=(2, 0, 0)), 'chest': (3, 0, 0), 'neck1': (20, 0, 0), 'neck2': (13, 0, 0), 'neck3': (-12, 0, 0),
             'head': (-27, 0, 0), 'jaw': (27, 0, 0), **both('wing', 10, 4, 12)}, (.72, .48, .52), (-.2, .85, .50), [-22, 0, 22, 44, 66])
 TIP = fk(fire, 'head')[1](MOUTH)
 hd = unit(headed(HP[-1]) - headed(HP[-2]))
 print('mouth at the hit', TIP.round(2), 'muzzle points', (fk(fire, 'head')[0] @ V(0, -1, 0)).round(2))
-END = V(0, -6.9, 1.5)
+END = V(0, -6.4, 1.4)
 bd = unit(END - TIP)
 LENS = TIP + bd * 1.35
 m.bone('fx_beam', TIP, TIP + bd * .4, 'root')
@@ -512,12 +527,14 @@ m.bone('fx_muzzle', TIP, TIP + bd * .2, 'root')
 m.bone('fx_burst', END, END + bd * .3, 'root')
 
 
-def bar(p, q, r0, r1, c, a0, a1, sides=12, squash=1.0):
-    """A straight bar of light from p to q."""
+def bar(p, q, r0, r1, c, a0, a1, sides=12, squash=1.0, fade=0.0):
+    """A straight bar of light from p to q. fade: the last part of it that melts away."""
     g = tube([p, p * .97 + q * .03, (p + q) / 2, q * .97 + p * .03, q], [(r0 * .3, r0 * .3 * squash), (r0, r0 * squash), ((r0 + r1) / 2, (r0 + r1) / 2 * squash), (r1, r1 * squash), (r1 * .1, r1 * .1 * squash)], sides=sides, res=5, cap='none')
     g.paint(c).use('fx')
     t = (g.v - p) @ (q - p) / ((q - p) @ (q - p))
     g.col[:, 3] = a0 + (a1 - a0) * t
+    if fade:
+        g.col[:, 3] *= smoothstep(1 - t, 0, fade)
     return g
 
 
@@ -547,8 +564,8 @@ for i, c in enumerate(SPECTRUM):
     a = math.radians((i - 2.5) * 4.3)
     q = LENS + (bd * math.cos(a) + sd * math.sin(a)) * (np.linalg.norm(END - LENS))
     m.bone(f'fx_ray{i}', LENS, LENS + (q - LENS) * .1, 'root')
-    m.add(bar(LENS, q, .035, .105, c, .95, .9, squash=.45), f'fx_ray{i}')
-    m.add(bar(LENS, q, .012, .036, '#ffffff', .95, .8, 8, squash=.45).move(0, 0, .035), f'fx_ray{i}')
+    m.add(bar(LENS, q, .035, .105, c, .95, .9, squash=.45, fade=.34), f'fx_ray{i}')
+    m.add(bar(LENS, q, .012, .036, '#ffffff', .95, .8, 8, squash=.45, fade=.5).move(0, 0, .035), f'fx_ray{i}')
     RAY.append(q)
 for r, k in ((.30, 0), (.18, 45)):
     m.add(star(r, '#ffffff', '#ffd3e0' if k == 0 else '#bfe6ff').rot(0, k, 0).aim(HT + hd * .03, V(0, 0, 1), TOCAM), 'fx_charge')
@@ -579,9 +596,9 @@ show('fx_muzzle', (26, H), (28, .5), (31, 1.2), (34, 1), (44, .9), (49, H))
 show('fx_beam', (28, H), (30, 1), (32, (1.3, 1, 1.3)), (44, 1), (48, (.12, 1, .12)), (49, H))
 show('fx_lens', (28, H), (30, 1), (32, 1.25), (44, 1), (50, H))
 for i in range(6):
-    show(f'fx_ray{i}', (30, H), (33, 1), (35, (1.25, 1, 1.25)), (44, 1), (48, (.12, 1, .12)), (49, H))
+    show(f'fx_ray{i}', (30, H), (34, 1), (36, (1.25, 1, 1.25)), (44, 1), (48, (.12, 1, .12)), (49, H))
 show('fx_burst', (32, H), (36, 1.0), (42, 1.25), (48, H))
-keys = {11: c1, 24: c2, 28: c2, 32: fire, 35: hold, 46: hold,
+keys = {11: c1, 23: c2, 26: c2, 30: fire, 34: hold, 46: hold,
         56: {'hips': dict(loc=(0, .02, -.04)), 'head': (-4, 0, 0), 'neck1': (-3, 0, 0)}}
 for f, p in fxk.items():
     keys[f] = {**keys.get(f, {}), **p}
@@ -622,13 +639,13 @@ A, B = hub[0] + .06, .70
 nu, nv = 40, 5
 v, f, col = [], [], []
 for p in range(6):                                       # six clear panes from hub to hub
-    e0, e1 = 96 - p * 22.5, 96 - (p + 1) * 22.5
+    e0, e1 = 96 - p * 20, 96 - (p + 1) * 20
     k = len(v)
     for i in range(nu + 1):
         a = math.pi * i / nu
         for j in range(nv + 1):
             e = math.radians(e0 + (e1 - e0) * j / nv)
-            r = math.sin(a) * B
+            r = math.sin(a) * (B - .15 * smoothstep(-e, -.9, .5))
             v.append((A * math.cos(a), hub[1] - r * math.cos(e), max(hub[2] + r * math.sin(e), .01)))
             q = abs(j / nv - .5) * 2
             col.append((*(mix('#cfeeff', ramp(IRIS, i / nu), q ** 3 * .8)), .20 + .34 * q ** 3))
@@ -646,4 +663,4 @@ for f_, p in fxk.items():
 m.clip('defend', 62, keys, wave=[wag(6, 1)], guard=(14, 44))
 
 if __name__ == '__main__':
-    m.finish(ao=.5, ao_tint='#5a6cb4', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.42, shift=(-.02, .03)))
+    m.finish(ao=.5, ao_tint='#8c96c8', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.36, shift=(-.165, -.078)))
