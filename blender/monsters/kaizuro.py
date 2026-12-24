@@ -425,6 +425,20 @@ show(K, 'fx_ripple', (27, .2), (30, 1.0), (34, 1.5), (37, 0))
 m.play('defend', DEF, {8: GRAB, 14: UPR, 26: UPR, 30: PUSH, 36: UPR, GB: UPR, 58: GRAB}, K,
        sword(lambda f: float(f <= 8 or f >= 58), lambda f: smooth_(f, 8, 12) * smooth_(f, 57, 52)), guard=(GA, GB))
 
+# summon: he kneels with bowed head, rises, one arc of light to clear the air, the blade stands for a breath and goes home
+KNEEL = hilt(m.fight(-1, 1.02, .82, 26, 20, (0, .10)))
+KNEEL['head'], KNEEL['neck'] = (16, 0, -8), (10, 0, -6)
+hilt(KNEEL)
+RISE = hilt(m.fight(-1, .30, .80, 30, 6, (0, 0)))
+SWEEP = cut((0, -.05), (-.86, -.30, .42), A(-.86, -.52, 1.62), -14, 2, .22)
+SALUTE = cut((0, .0), (.06, -.20, 1), A(-.30, -.66, 1.34), 4, 0, .10, (.2, 1, 0))
+SUM = 60
+K = {0: {'eye.L': dict(scale=(1, .10, 1)), 'eye.R': dict(scale=(1, .10, 1))}, 9: {'eye.L': dict(scale=(1, .10, 1)), 'eye.R': dict(scale=(1, .10, 1))}, 14: {'eye.L': dict(scale=(1, 1.25, 1)), 'eye.R': dict(scale=(1, 1.25, 1))}, 20: {'eye.L': dict(scale=1), 'eye.R': dict(scale=1)}}
+show(K, 'fx_cut2', (22, .45, (0, 0, .1), (0, -14, 40)), (26, .70, (0, 0, .1), (0, -14, 0)), (33, .78, (0, 0, .1), (0, -14, -26)))
+show(K, 'fx_cut3', (23, .42, (0, 0, .1), (0, -14, 30)), (27, .62, (0, 0, .1), (0, -14, -6)), (35, .72, (0, 0, .1), (0, -14, -34)))
+m.play('summon', SUM, {0: KNEEL, 11: KNEEL, 20: RISE, 25: SWEEP, 29: SWEEP, 37: SALUTE, 43: SALUTE, 51: hilt(rest()), SUM: READY}, K,
+       sword(lambda f: float(f <= 21 or f >= 51), lambda f: smooth_(f, 21, 24) * smooth_(f, 51, 46)))
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']
