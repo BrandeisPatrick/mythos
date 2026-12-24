@@ -889,6 +889,29 @@ def whirl(a, f, c):
 show(fx, 'fx_spark', (9, .3), (11, 1.3), (14, 0), (22, .4), (25, 1.7, (0, 0, 0), (0, 40, 0)), (30, 0, (0, 0, 0), (0, 70, 0)))
 m.clip('defend', DEF, Act(m, DEF, fx, solver(DEF, keys, whirl), SOFT).done(), guard=(G0, G1))
 
+# Summon: she kneels behind crossed blades in a ring of petals, rises, throws both blades wide, salutes and takes guard.
+SUM = 62
+kneels = dict(hip=(0, .08, -.47), hrot=(8, 0, 8), chest=(24, 0, 0), neck=(6, 0, 0), head=(6, 0, 0), coil=10,
+              fR=(-.17, -.34, 0), fL=(.22, .42, 0), wR=(-.22, -.56, 1.18), dR=(.56, -.26, .82), eR=(.55, -.62, -.50),
+              wL=(.22, -.62, 1.18), dL=(-.56, -.26, .82), eL=(-.55, -.62, -.50))
+flung = dict(hip=(0, -.02, -.02), hrot=(-2, 0, 12), chest=(-9, 0, 2), neck=(-4, 0, 0), head=(-24, 0, -6), coil=-5,
+             wR=(-.76, -.16, 1.56), dR=(-.66, -.12, .74), eR=(-.30, -.90, -.2), wL=(.76, -.12, 1.58), dL=(.66, -.12, .74), eL=(.30, -.90, -.2))
+keys = {
+    0: kneels, 12: {**kneels, 'hip': (0, .10, -.49), 'chest': (27, 0, 0)},
+    22: dict(hip=(0, .02, -.14), chest=(4, 0, 0), head=(-14, 0, 0), wR=(-.20, -.58, 1.42), wL=(.20, -.64, 1.42)),
+    27: flung, 36: {**flung, 'hip': (0, -.02, -.04), 'chest': (-7, 0, 2), 'coil': -2, 'fR': (-.17, -.34, 0), 'fL': (.22, .42, 0)},
+    40: dict(fR=(-.15, -.40, .07)),
+    46: dict(hip=(0, .02, -.07), hrot=(4, 0, 20), chest=(0, 0, 4), head=(-18, 0, -12), wR=(-.14, -.52, 1.60), dR=(-.04, -.12, 1), eR=(0, -1, -.1),
+             wL=(.74, .16, 1.70), dL=(.50, .20, .80), eL=(0, -.95, .05), fR=BASE['fR'], fL=(.22, .42, 0)),
+    50: dict(wR=(-.14, -.52, 1.60), dR=(-.04, -.12, 1), eR=(0, -1, -.1), fL=(.225, .38, .06)), 55: dict(fL=BASE['fL'])}
+fx = {}
+for f in range(0, SUM + 1, 2):
+    s = curve(f, {0: .62, 16: .62, 27: 1.12, 34: 1.25, 42: 0, SUM: 0})
+    for j in (0, 1):
+        fx.setdefault(f, {})[f'fx_whirl{j}'] = dict(scale=max(s, HIDDEN), loc=(0, 0, curve(f, {0: -.25, 16: -.25, 34: .10, 42: .5, SUM: .5})))
+show(fx, 'fx_spark', (23, .3), (26, 1.7, (0, 0, 0), (0, 0, 0)), (31, 0, (0, 0, 0), (0, 60, 0)))
+m.clip('summon', SUM, Act(m, SUM, fx, solver(SUM, keys, whirl), SOFT).done())
+
 if os.environ.get('COUNT'):
     n = {}
     for g in m.parts:
