@@ -1,0 +1,53 @@
+{
+  "slug": "solhart",
+  "name": "Solhart, Dawn Paragon",
+  "attribute": "LIGHT",
+  "type": "Warrior",
+  "level": 7,
+  "atk": 2600,
+  "defense": 2100,
+  "accent": "#ffc93d",
+  "deck": "Myth",
+  "role": "ace",
+  "range": "melee",
+  "lore": "He swore to stand guard until the longest night was over. When it finally ended, the first sunrise chose to wear his armour.",
+  "model": "solhart.glb",
+  "art": "solhart_art.png",
+  "tris": 119825,
+  "bones": 136,
+  "size": [
+    2.96,
+    2.19,
+    2.97
+  ],
+  "min": [
+    -1.54,
+    -1.03,
+    0.0
+  ],
+  "max": [
+    1.42,
+    1.16,
+    2.97
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.533
+      ]
+    }
+  },
+  "_warn": []
+}
