@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from human import *
 
-m = Human('rosabriar', 'Rosabriar, Knight of Thorns', H=2.5, build='f', skin='#ffe3d2', attribute='EARTH', level=4, attack=1900, defense=1600,
+m = Human('rosabriar', 'Rosabriar, Knight of Thorns', H=2.5, build='f', skin='#ffe3d2', attribute='EARTH', type='Plant Knight', deck='Garden', lore='She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.', level=4, atk=1900, defense=1600,
           range='melee', reach=3.2)
 U = m.U
 G0, G1, G2, G3 = '#0c3a20', '#1d7437', '#57b549', '#d3f59a'            # leaf green, dark to light
@@ -17,7 +17,21 @@ RED = '#ff2f5c'
 
 INK = '#10201a'
 
-m.hands(left=130, right=140)
+m.hands(left=130, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)       # the hilt lies where the closed fingers really meet
+_ring = ring
+
+
+def stone(at, r, col, bone):
+    """A small round stone in a gold ring, lighter in triangles than jewel()."""
+    p, n, _ = at
+    R = r * U
+    m.add(_ring(R * 1.10, R * .24, 18, 8).aim(p + n * R * .06, n).paint(GOLD).use('metal'), bone)
+    g = ball((R, R, R * .62), 14, 8).grad(tuple(np.array(rgb(col)) * .40), tuple(mix(col, '#ffffff', .45)), 'y')
+    m.add(g.aim(p, n, UP - n * n[2] if abs(n[2]) < .9 else FRONT).use('gem'), bone)
+
+
 m.suit(INK)
 
 # ---- the helmet: a closed bud of leaves, two green lights in the slit, a tail of auburn hair, a rose at the temple
@@ -31,14 +45,14 @@ for q_ in (1, -1):                                                       # leave
         nr = unit(A(q_, .10, .15))
         m.add(tone(petal(o, d, nr, L * U, wd * U, -16, bud(13, .85, .55, .40), .026 * U, -.22, 14, 26, .014), [(0, G0), (.5, G1), (1, G2)], G0, GOLD, .12, G3, .05).use('bone'), 'head')
     a_ = m.HC + A(q_ * .47, -.03, -.03) * U
-    m.jewel((a_, unit(A(q_, -.25, .1)), None), .085, RED if q_ < 0 else '#ffd86b', rays=0, bone='head')
+    stone((a_, unit(A(q_, -.25, .1)), None), .085, RED if q_ < 0 else '#ffd86b', 'head')
 at = m.HC + A(.47, -.10, .02) * U
-m.add(rose(.20 * U, (R0, R1, R2)).aim(at, unit(A(1, -.55, .25)), UP), 'head')
+m.add(rose(.20 * U, (R0, R1, R2), ((3, 14, .66), (4, 38, .86), (6, 70, 1.08))).aim(at, unit(A(1, -.55, .25)), UP), 'head')
 # the tail of hair leaves the crown through a gold ring
 kn = m.HC + A(0, .33, .47) * U
 kd = unit(A(0, .8, .75))
 m.add(lathe([(.10 * U, -.04 * U), (.155 * U, -.05 * U), (.170 * U, .02 * U), (.150 * U, .10 * U), (.10 * U, .11 * U)], 28, 2, 180).aim(kn, kd, UP).paint(GOLD).use('metal'), 'head')
-m._tail('tail', [kn - kd * .02 * U, kn + A(0, .26, .20) * U, kn + A(.03, .66, -.05) * U, kn + A(.10, .84, -.80) * U, kn + A(-.06, .84, -1.65) * U, kn + A(.10, 1.05, -2.35) * U, kn + A(.02, 1.42, -2.95) * U], .25 * U, HAIR, 4, 10)
+m._tail('tail', [kn - kd * .02 * U, kn + A(0, .26, .20) * U, kn + A(.03, .66, -.05) * U, kn + A(.10, .84, -.80) * U, kn + A(-.06, .84, -1.65) * U, kn + A(.10, 1.05, -2.35) * U, kn + A(.02, 1.42, -2.95) * U], .25 * U, HAIR, 4, 9)
 m.gorget((G0, G1), 2, high=140.6, point=3.6)
 q = m.torso(np.zeros(1), 129.0, np.array([.13 * U]))[0]
 
@@ -82,9 +96,9 @@ for q_ in (1, -1):
         d = UP * cos(aa) + A(1, 0, 0) * sin(aa)
         m.add(tone(petal(o - UP * .06 * U - FRONT * (.012 * (k < 2)), d, FRONT, L * U, .30 * U, -10, bud(12, .9, .5, .42), .022 * U, -.24, 12, 30, .010),
                    [(0, G0), (.7, G1), (1, G2)], G0, GOLD, .13, G3, .05).use('bone'), 'shin' + n_)
-    m.jewel((o + FRONT * .045 * U, unit(FRONT + UP * .1), None), .052, RED, bone='shin' + n_)
+    stone((o + FRONT * .045 * U, unit(FRONT + UP * .1), None), .055, RED, 'shin' + n_)
 # ---- a long split coat with a leaf-cut hem, and a cape
-m.skirt(101.5, 3.65, 1.0, gap=1.7, pleats=7, col=(G0, G1), inside='#f3e6bf', off=.07, deep=.055, nb=12, seg=110,
+m.skirt(101.5, 3.65, 1.0, gap=1.7, pleats=7, col=(G0, G1), inside='#f3e6bf', off=.07, deep=.055, nb=12, seg=84,
         hem=lambda a: (.72 + .26 * float(smoothstep(abs(a), .85, 1.7)) - .52 * float(smoothstep(abs(a), 1.8, 2.5))) * (1 - .10 * abs(sin((abs(a) - .85) * 7 * pi / (2 * pi - 1.7)))))
 sun = lambda u, q: smoothstep(np.abs(np.hypot(u * 1.15, (q - .55) * 2.3) - .15 - .10 * np.abs(cos(2.5 * np.arctan2(u, (q - .55) * 2)))), .022, .010)
 m.panel(0, 99.5, 2.35, .66, (G0, G1), inside=IV2, off=.13, emblem=sun)
@@ -94,10 +108,10 @@ for i, (aa, L) in enumerate(((-1.05, .62), (1.05, .62), (-1.75, .80), (1.75, .80
     r_ = A(sin(aa), -cos(aa), 0)
     b = f'sk{int(round((aa % (2 * pi)) / (2 * pi) * 12)) % 12}'
     m.add(tone(petal(o, -UP + r_ * .42, r_, L * U, .46 * U, 6, bud(12, .85, .55, .42), .024 * U, -.20, 12, 20, .014), [(0, G1), (.6, G2), (1, G2)], G0, GOLD, .10, G3, .04).use('bone'), b)
-    m.jewel((o - UP * .10 * U + r_ * .055 * U, unit(r_ + UP * .3), None), .034, RED, bone=b)
+    stone((o - UP * .10 * U + r_ * .055 * U, unit(r_ + UP * .3), None), .036, RED, b)
 m.belt(101.2, .085, .070, '#4a2a18', tilt=0, thick=.030)
 f_ = m.torso(np.zeros(1), 101.2, np.array([.125 * U]))[0]
-m.add(rose(.16 * U, (R0, R1, R2), seed=3).aim(f_, FRONT, UP), 'hips')
+m.add(rose(.16 * U, (R0, R1, R2), ((3, 14, .66), (4, 38, .86), (6, 70, 1.08)), 3).aim(f_, FRONT, UP), 'hips')
 for k in range(5):
     aa = 2 * pi * k / 5 + .3
     m.add(leaf(.22 * U, .11 * U, (G0, G1, G3), 20, GOLD).aim(f_ + A(0, .03 * U, 0), FRONT, -A(sin(aa), 0, cos(aa))), 'hips')
@@ -110,7 +124,7 @@ for q_ in (1, -1):
         d = unit(A(q_ * cos(math.radians(ang)), sin(math.radians(ang)), -.30))
         m.add(tone(petal(c - d * .16 * U + UP * (.17 + dz) * U, d, UP, L * U, wd * U, 52, bud(14, .85, .50, .42), .028 * U, -.26, 16, 46, .018), [(0, G0), (.6, G1), (1, G2)], G0, GOLD, .10, G3, .045).use('bone'), 'upper' + n_)
     if q_ > 0:
-        m.add(rose(.19 * U, (R0, R1, R2), seed=8).aim(c + A(-.05, -.10, .24) * U, (.35, -.7, .75), UP), 'upper.L')
+        m.add(rose(.19 * U, (R0, R1, R2), ((3, 14, .66), (4, 38, .86), (6, 70, 1.08)), 8).aim(c + A(-.05, -.10, .24) * U, (.35, -.7, .75), UP), 'upper.L')
     else:
         m.jewel((c + A(0, -.06, .225) * U, unit(A(-.2, -.4, .9)), None), .070, RED, rays=8, bone='upper.R')
 
@@ -162,10 +176,10 @@ for j, (n, L, W, a0, cols_, nm) in enumerate(((5, .86, .74, .0, (R0, R1, R2), 'p
         if nm == 'se':
             g = tone(petal(o, d * .80 + SN * .62, d, L * U, W * U * .62, 74, bud(13, .85, .5, .40), .022 * U, -.30, 14, 34, .015), [(0, G0), (.6, G1), (1, G2)], G0, GOLD, .10, G3, .05).use('bone')
         else:
-            g = petal(o, d * .62 + SN * .80, d, L * U, W * U, 66 - 6 * j, bud(12, .12, .42, .62), .018 * U, -.32, 14, 20)
+            g = petal(o, d * .62 + SN * .80, d, L * U, W * U, 66 - 6 * j, bud(12, .12, .42, .62), .018 * U, -.32, 10, 20)
             g.col[:, :3] = ramp([(0, R0), (.5, R1), (1, R2)], g.t); g.use('cloth')
         m.add(g, b)
-m.add(rose(.30 * U, (R0, R1, R2), ((3, 10, .8), (4, 24, .95), (5, 40, 1.05)), 6).aim(SC + SN * .02 * U, SN, up_), 'shield')
+m.add(rose(.30 * U, (R0, R1, R2), ((3, 10, .8), (5, 36, 1.02)), 6).aim(SC + SN * .02 * U, SN, up_), 'shield')
 
 
 
@@ -217,6 +231,27 @@ for i in range(6):
     a_ = 2 * pi * i / 6
     fxb(f'fx_mote{i}', GC)
     m.add(ball(.035, 10, 6).move(*GC).paint('#ffe9a0').use('glow:#ffe9a0'), f'fx_mote{i}')
+
+
+# the ring of roses she wakes in (summon)
+RING = []
+for i in range(6):
+    a_ = 2 * pi * (i + .5) / 6
+    c_ = A(1.02 * sin(a_), -1.02 * cos(a_), .02)
+    n = fxb(f'fx_bud{i}', c_)
+    for cnt, tl, L, wd, ph in ((3, 62, .30, .24, 0), (5, 22, .40, .30, .5)):
+        for j in range(cnt):
+            b0 = 2 * pi * (j + ph) / cnt
+            r_ = A(cos(b0), sin(b0), 0)
+            d = r_ * cos(math.radians(tl)) + UP * sin(math.radians(tl))
+            g = petal(c_ + UP * .05, d, unit(UP * -cos(math.radians(tl)) + r_ * sin(math.radians(tl))), L, wd, -28, bud(7, .1, .42, .62), .014, .30, 6, 20)
+            g.col[:, :3] = ramp([(0, R0), (.5, R1), (1, R2)], g.t)
+            m.add(g.use('cloth'), n)
+    for j in range(3):
+        b0 = 2 * pi * j / 3 + .4
+        g = petal(c_, A(cos(b0), sin(b0), .16), UP, .46, .20, 12, bud(7, .85, .5, .4), .014, -.2, 8)
+        m.add(tone(g, [(0, G0), (.6, G1), (1, G2)], G0).use('bone'), n)
+    RING.append(n)
 
 
 # ---------------------------------------------------------------- posture and moves
@@ -288,6 +323,44 @@ for i in range(6):
     P_ = lambda t, r_: (r_ * cos(a_ + t), -.05, r_ * sin(a_ + t))
     show(K, f'fx_mote{i}', (GA, 0, P_(0, .4)), (GA + 8, 1.3, P_(.8, 1.35)), (30, 1.0, P_(1.7, 1.42)), (GB, 1.0, P_(2.8, 1.35)), (GB + 8, 0, P_(3.6, .8)))
 m.play('defend', DEF, {12: RAISE, 23: RAISE, 27: PUSH, 33: RAISE, GB: RAISE}, K, bloom, guard=(GA, GB))
+
+# ---- summon: she kneels in a ring of roses that close as she wakes; she rises, briars climb the lifted blade and it blooms
+SUM, UPR = 62, 34
+
+
+def kneel(lift=0.0, bow=1.0):
+    """One knee on the ground, the rapier planted before her, the bud across the other knee."""
+    p = m.stand(1, -8, 1, 0, .4)
+    p['hips'] = dict(rot=(7, 0, -10), loc=(0, .10, -(1.84 - lift) * U))
+    p['spine'] = (9 * bow, 0, 3); p['chest'] = (9 * bow, 0, 4); p['neck'] = (13 * bow, 0, 0); p['head'] = (17 * bow, 0, 3)
+    an = m.P['ankle'][2]
+    m.place(p, 'leg.L', (.20, -.40, an), (.25, -1, .3), 8)
+    m.place(p, 'leg.R', (-.17, .62, an + .18), (-.15, -1, -.8), quat((58, 0, -6)))
+    return arms(p, (-.26, -.30, -.92), A(-.30, -.52, 1.17), (.7, -.5, 0), A(.36, -.46, .98), (.8, .4, -.5), (-.9, .4, -.2))
+
+
+RAISED = arms(m.stand(-1, 8, 1.15, 0, .5), (.10, -.10, 1), A(-.30, -.42, 1.86), (.7, -.7, 0), A(.50, -.34, 1.28), (.8, .5, -.6), (-1, -.1, -.5))
+RAISED['head'] = (-8, 3, RAISED['head'][2]); RAISED['chest'] = (-5, *RAISED['chest'][1:])
+K = {}
+for f_, v in ((1, .06), (17, .06), (24, 1.2), (36, 1.1), (SUM, 1)):
+    K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
+for i, n in enumerate(RING):
+    t = i % 3
+    show(K, n, (1, 1.0, (0, 0, 0), (0, 0, 0)), (12 + t, (1.08, 1.0, 1.08), (0, 0, 0), (0, 0, 20)), (21 + t, (.42, 1.45, .42), (0, 0, 0), (0, 0, 80)), (28 + t, (.05, .4, .05), (0, 0, -.05), (0, 0, 130)))
+show(K, 'fx_halo', (4, .2, (0, 1.0, -1.38), (-90, 0, 0)), (14, .84, (0, 1.0, -1.38), (-90, 0, 0)), (24, .60, (0, 1.0, -1.38), (-90, 0, 0)), (30, 0, (0, 1.0, -1.38), (-90, 0, 0)))
+HAND = A(-.27, -.44, 2.02)                                               # where the lifted blade begins
+for k_ in range(2):
+    at_ = tuple(HAND - O)
+    show(K, f'fx_vine{k_}', (UPR - 6, (.42, .05, .42), at_, (-88, 0, 0)), (UPR + 1, (.55, .56, .55), at_, (-88, 0, 0)), (UPR + 7, (.6, .58, .6), at_, (-88, 0, 0)), (UPR + 11, (.25, .04, .25), at_, (-88, 0, 0)))
+TOP_ = HAND + A(.10, -.12, 1.12)
+show(K, 'fx_rose', (UPR, .1, tuple(TOP_ - END), (0, 0, 0)), (UPR + 5, .52, tuple(TOP_ - END), (0, 0, 0)), (UPR + 10, .46, tuple(TOP_ - END)), (UPR + 15, 0, tuple(TOP_ - END), (0, 40, 0)))
+show(K, 'fx_star', (UPR + 1, .1, tuple(TOP_ - END), (0, 0, 0)), (UPR + 4, .62, tuple(TOP_ - END)), (UPR + 9, 0, tuple(TOP_ - END)))
+for i, d in enumerate(FLY):
+    s_, o_ = .55 + .18 * (i % 3), TOP_ - END
+    show(K, f'fx_petal{i}', (UPR + 3, .3, tuple(o_), (0, 0, 0)), (UPR + 9, 1.0, tuple(o_ + d * s_), (90, 40 * i, 60)), (UPR + 17, .9, tuple(o_ + d * s_ * 1.35 - A(0, 0, .45)), (200, 40 * i, 160)),
+         (UPR + 25, 0, tuple(o_ + d * s_ * 1.5 - A(0, 0, 1.1)), (300, 40 * i, 260)))
+KN = kneel()
+m.play('summon', SUM, {0: KN, 14: KN, 21: kneel(.30, .5), UPR: RAISED, UPR + 9: RAISED, SUM: READY}, K)
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):

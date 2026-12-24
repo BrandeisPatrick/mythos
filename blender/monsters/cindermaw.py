@@ -1304,6 +1304,41 @@ fxk(K, 'fx_ash1', [(26, .5, (0, -.2, -.2)), (32, 1.2, (0, 0, .2)), (44, 1.3, (0,
 fxk(K, 'fx_heart', [(48, .3), (52, 1.1), (55, .8), (58, .2)])
 m.clip('defend', 62, K, wave=[dict(bones=tail, axis='z', amp=9, cycles=1.5, lag=.10)], guard=(12, 45))
 
+# ---------------------------------------------------------------- summon: a cocoon of wings in the fire, then the roar
+SUM = 66
+IDLE0 = {b: (3 * math.sin(-2 * math.pi * .13 * i), 0, 9 * math.sin(-2 * math.pi * .11 * i)) for i, b in enumerate(tail)}    # the tail as idle begins
+crouch = {'hips': dict(rot=(10, 0, -7), loc=(0, .10, -.36)), 'spine': (12, 0, 4), 'chest': (14, 0, 6)}
+BOW = {'neck1': (0, .10, 1), 'neck2': (0, -.35, .95), 'neck3': (0, -.80, .62), 'neck4': (0, -.98, .10), 'neck5': (0, -.95, -.35), 'head': pitch(30), 'jaw': pitch(34)}
+PLANT = {'foot' + sd: W0['foot' + sd] for sd in ('.L', '.R')}
+s0, _, p0_ = pose(crouch, {**FOLDS, **BOW, **GUARD, **PLANT})
+s14, _, _ = pose({**crouch, 'hips': dict(rot=(10, 0, -7), loc=(0, .10, -.33)), 'breast': dict(scale=1.06)}, {**FOLDS, **BOW, 'head': pitch(26), 'jaw': pitch(32), **GUARD})
+s20, _, _ = pose({**crouch, 'hips': dict(rot=(13, 0, -7), loc=(0, .08, -.42))}, {**FOLDS, **BOW, **GUARD})
+HIGH = sides({'wing1.L': (.62, .30, .76), 'wing2.L': (.52, -.06, .92), 'f11.L': (.76, .02, .72), 'f12.L': (.94, .10, .36), 'f13.L': (.95, .22, -.12),
+              'f21.L': (.90, .12, .36), 'f22.L': (.92, .20, -.20), 'f23.L': (.70, .32, -.62), 'f31.L': (.78, .20, -.24), 'f32.L': (.62, .28, -.70), 'f33.L': (.36, .38, -.84),
+              'f41.L': (.42, .24, -.84), 'f42.L': (.24, .28, -.92), 'f43.L': (.04, .38, -.92), 'spur.L': (.12, .5, -.86)})
+
+
+def roar(j=0, up=1.0):
+    """Reared up, wings at their widest, the head thrown up and forward; j shakes it."""
+    return pose({'hips': dict(rot=(-15 * up, 0, -5), loc=(0, .06, .05)), 'tail1': (12, 0, 0), 'tail2': (6, 0, 0), 'tail4': (3, 0, 0), 'spine': (-6, 0, 2), 'chest': (-10 + j, j, 4),
+                 'breast': dict(scale=(1.05, 1.10, 1.07))},
+                {'neck1': (0, .55, .84), 'neck2': (0, .22, .97), 'neck3': (.02 * j, -.32, .95), 'neck4': (0, -.70, .72), 'neck5': (0, -.92, .40), 'head': pitch(-22 + 1.5 * j, 2 * j), 'jaw': pitch(26 + 3 * j),
+                 'tongue': pitch(8 + 4 * j), **HIGH, **RB})[0]
+
+
+K = {0: s0, 14: s14, 20: s20, 27: pose({'hips': dict(rot=(-9, 0, -5), loc=(0, .0, .0)), 'chest': (-8, 0, 3)}, {**WIDE, 'neck1': (0, .30, .95), 'neck2': (0, .05, 1), 'neck3': (0, -.50, .86),
+     'neck4': (0, -.88, .48), 'neck5': (0, -1, .10), 'head': pitch(4), 'jaw': pitch(24), **RB})[0], 33: roar(), 37: roar(1), 41: roar(-1), 45: roar(1), 49: roar(0, .9), SUM: IDLE0}
+fxk(K, 'fx_dome', [(2, .5), (7, 1.0), (14, .97), (19, .90), (23, 1.18), (25, .2)])
+fxk(K, 'fx_halo', [(1, .3), (6, 1.0), (13, 1.02, (0, 0, 0), (0, 0, 25)), (19, .92, (0, 0, 0), (0, 0, 45)), (24, 1.35, (0, 0, 0), (0, 0, 65)), (31, 1.75, (0, 0, 0), (0, 0, 85)), (34, (1.9, .05, 1.9), (0, 0, 0), (0, 0, 92))])
+fxk(K, 'fx_burst', [(20, .4), (22, 1.2), (25, 1.45), (28, .3)])
+fxk(K, 'fx_ash1', [(8, .5, (0, -.2, -.3)), (22, 1.0, (0, 0, .1)), (34, 1.35, (0, 0, .7)), (48, .6, (0, 0, 1.3))])
+fxk(K, 'fx_heart', [(23, .3), (30, 1.15), (38, .9), (46, 1.05), (54, .2)])
+for i, f in ((1, 32), (2, 37), (3, 42)):                    # the roar rolls out in rings
+    if f'fx_ring{i}' in m.bones:
+        fxk(K, f'fx_ring{i}', [(f, .45), (f + 4, 1.3, (0, -1.0, 0)), (f + 8, 2.1, (0, -2.2, 0))])
+fxk(K, 'fx_puff1', [(50, .4), (54, 1.0, (0, -.12, .16)), (61, 1.5, (.08, -.20, .55)), (64, .4, (.10, -.2, .8))])
+m.clip('summon', SUM, K, ik={'foot' + sd: {f: tuple(P0['foot' + sd] - p0_['foot' + sd]) for f in (0, SUM)} for sd in ('.L', '.R')})
+
 if '--tally' in sys.argv:
     import collections
     tl = collections.Counter()

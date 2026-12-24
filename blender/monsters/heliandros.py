@@ -401,6 +401,37 @@ show(K, 'fx_floor', (GA - 5, .2), (GA + 3, 1.0), (31, 1.08), (36, 1.0), (GB, 1.0
 m.play('defend', DEF, {12: WALL, 27: WALL, 31: PUSH, 38: WALL, GB: WALL}, K, grow, guard=(GA, GB))
 
 
+# ---------------------------------------------------------------- summon: he kneels behind the shield, the sun comes up behind him, he rises and lifts the spear
+SUM, SET = 64, 48
+KN = dict(palm=(1, -.35, 0), look=(.25, -1, .10), lpole=(1, .2, -.4))
+
+
+def kneel(head):
+    p = m.fight(1, 2.72, .50, 12, 12, (0, .10))
+    m.place(p, 'leg.R', A(-.20, .60, .17), (-.25, -.6, -1), quat((38, 0, -12)))
+    arms(p, A(-.66, -.44, 1.44), (-.03, .01, 1), shield=A(.34, -.62, .98), **KN)
+    p['head'] = head
+    return p
+
+
+BOW, WAKE = kneel((34, 0, 4)), kneel((-14, 0, 4))
+LIFT = arms(m.stand(1, 4, 1.18, -4), A(-.62, -.22, 2.42), (-.10, -.02, 1), (1, -.35, 0), A(.86, -.34, 1.42), (.80, -.60, .10), pole=(-1, .3, -.2), lpole=(1, .5, -.2))
+LIFT['head'] = (-14, 0, 2); LIFT['chest'] = (-7, 5, 4)
+DROP = arms(m.stand(1, 10, 1.18, -12), A(-.72, -.30, 1.44), (-.12, .03, 1), (1, -.35, 0), A(.72, -.34, 1.18), (.93, -.36, .10), lpole=(1, .5, -.2))
+DROP['hips']['loc'] = (.11 * U, 0, -.13 * U)
+K = m.blink({}, 57)
+S0, S1 = tuple(A(0, 1.55, -.35)), tuple(A(0, 1.55, .55))
+show(K, 'fx_halo', (20, .25, S0, (0, 0, 0)), (34, 1.0, S1, (0, 40, 0)), (46, 1.08, S1, (0, 70, 0)), (59, 0, S1, (0, 115, 0)))
+show(K, 'fx_halo2', (24, .4, S0), (34, 1.0, S1), (46, 1.0, S1), (56, 0, S1))
+C0 = tuple(A(0, .50, 0))
+show(K, 'fx_floor', (14, .15, C0), (28, .95, C0), (SET, 1.0, C0), (54, 1.35, C0), (60, 0, C0))
+for i, d in enumerate(FLY):
+    b_ = A(0, -.05, .25) - END
+    s_ = 1.1 + .25 * (i % 3)
+    show(K, f'fx_mote{i}', (SET - 1, .4, tuple(b_)), (SET + 5, 1.2, tuple(b_ + d * .9 * s_)), (SET + 14, 0, tuple(b_ + d * 1.4 * s_)))
+m.play('summon', SUM, {0: BOW, 15: BOW, 23: WAKE, 27: WAKE, 38: LIFT, 42: LIFT, SET: DROP, SUM: READY}, K)
+
+
 # ---------------------------------------------------------------- leave out what can never be seen
 def lighten(rays=26):
     """Rigid parts of one bone hide each other for good: drop the faces that are closed in on every side, and thin the densest pieces."""

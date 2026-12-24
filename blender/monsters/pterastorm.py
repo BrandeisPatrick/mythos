@@ -479,6 +479,11 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=euler(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'})
+    if not loop:                                                          # begin and end exactly where the idle clip begins
+        for f, B in enumerate(bodies):
+            w = float(smoothstep(L - f, 0, 12)) * (1 if 0 in keys else float(smoothstep(f, 0, 5)))
+            for b in B.q:
+                B.q[b], B.l[b] = ST.q[b].slerp(B.q[b], w), ST.l[b].lerp(B.l[b], w)
     step = 2 if loop else 1
     out = {f: {b: dict(rot=euler(bodies[f].q[b] @ ST.q[b].inverted()), loc=tuple(bodies[f].l[b] - ST.l[b]), scale=bodies[f].s[b]) for b in ST.q if b != 'root'}
            for f in sorted(set(range(0, L + 1, step)) | {L})}
@@ -496,8 +501,21 @@ def fxb(name, head, parent='root'):
     return 'fx_' + name
 
 
+PLAYS = {}
+
+
+def replay(keys, start, shift, off=(0, 0, 0), size=1.0):
+    """Show effects of an earlier clip again: every bone whose name begins with `start`, shifted in time and place."""
+    for b in [b for b in PLAYS if b.startswith('fx_' + start)]:
+        old = PLAYS[b]
+        play(keys, b, *[(f + shift, sc * size if np.isscalar(sc) else tuple(size * q for q in sc), r[0] if r else (0, 0, 0),
+                         tuple(np.array(r[1] if len(r) > 1 else (0, 0, 0)) * size + np.asarray(off, float))) for f, sc, *r in old])
+        PLAYS[b] = old
+
+
 def play(keys, bone, *k):
     """k: (frame, scale[, rot[, loc]]). The effect is hidden outside its first and last key."""
+    PLAYS[bone] = k
     for f, sc, *rest in k:
         d = keys.setdefault(int(f), {}).setdefault(bone, {})
         d['scale'] = tuple(max(x, HIDDEN) for x in sc) if not np.isscalar(sc) else max(sc, HIDDEN)
@@ -650,8 +668,9 @@ def fin(lead, trail, th, nu=20, nv=28, side=(1, 0, 0), hem=.35):
 
 # ================================================================ Pterastorm
 
-TEAL_D, TEAL, TEAL_L, SKY = '#0c3550', '#14708c', '#36b0bf', '#8fe6df'
-NAVY, CREAM, CREAM_D = '#102142', '#fff0cd', '#e9c48d'
+TEAL_D, TEAL, TEAL_L, SKY = '#4a2211', '#8d4f2a', '#bb7843', '#dba768'   # chestnut, dark to sandy
+JADE = '#17a9a6'
+NAVY, CREAM, CREAM_D = '#2a110a', '#fff0cd', '#e9c48d'
 YELLOW, ORANGE, CORAL, ROSE, VIOLET = '#ffd84a', '#ff9a2a', '#f7553f', '#d42a6b', '#6d2a86'
 GOLD, GOLD_L, GOLD_D, HORN, HORN_L, HORN_D = '#f0a92c', '#ffe08a', '#a85f14', '#e8cf9f', '#fff5da', '#a8764a'
 
@@ -929,7 +948,7 @@ def wingskin(p, n):
     c = over(c, CORAL, edge(.150 - dt, .003))
     c = over(c, ORANGE, edge(.098 - dt, .003))
     c = over(c, YELLOW, edge(.050 - dt, .003))
-    for lim, col in ((1.16, NAVY), (1.06, CREAM), (.86, ORANGE), (.68, CORAL), (.50, NAVY)):
+    for lim, col in ((1.16, NAVY), (1.06, CREAM), (.86, ORANGE), (.70, JADE), (.48, NAVY)):
         c = over(c, col, edge((lim - e) * .25, .003))
     g_ = np.hypot(q[:, 0] - EC[0] - .045, q[:, 1] - EC[1] + .050) - .042
     return over(c, '#ffffff', edge(-g_, .003))
@@ -988,11 +1007,11 @@ g.w = ('custom', WN, wing_w(at, 0))
 m.add(g.surface('smooth'), mirror=True)
 for q in FINGER:
     a, d = W_ + q, unit(q)
-    g = tube([a + d * .0, a + d * .035, a + d * .068 + V(0, 0, -.012), a + d * .088 + V(0, 0, -.034)], [.0235, .021, .013, .003], 14, 4, sharp=180)
+    g = tube([a + d * .0, a + d * .035, a + d * .068 + V(0, 0, -.012), a + d * .088 + V(0, 0, -.034)], [.0235, .021, .015, .0085], 14, 4, sharp=180)
     m.add(g.grad(HORN_D, HORN_L, d).use('bone').surface('smooth'), 'arm2.L', mirror=True)
 for x, y in TOES + ((0, .115),):
     a, d = FT + V(x, y, .030), unit(V(x * .6, y, 0))
-    g = tube([a - d * .004, a + d * .035, a + d * .070 + V(0, 0, .004), a + d * .100 + V(0, 0, -.018)], [.0265, .024, .015, .003], 14, 4, sharp=180)
+    g = tube([a - d * .004, a + d * .035, a + d * .070 + V(0, 0, .004), a + d * .100 + V(0, 0, -.018)], [.0265, .024, .017, .009], 14, 4, sharp=180)
     m.add(g.grad(HORN_D, HORN_L, d).use('bone').surface('smooth'), 'foot.L', mirror=True)
 
 # vane at the end of the tail
@@ -1256,8 +1275,8 @@ SUN = (YELLOW, ORANGE, CORAL)
 make('attack', ATT, A, fx=attack_fx, turns=1.5, hit=HIT)
 
 DEF = 66
-WRAP = dict(hips=(0, .06, -.20, 6, 0, 0), chest=(8, 0, 0), neck=(16, 0, 0), head=(26, 0, 0), wl=(-4, -52, -60), wr=(-4, -52, -60), el=(-32, -8, 0), er=(-32, -8, 0), gl=(-30, 0, 0), gr=(-30, 0, 0), tail=(-10, 0), lid=(10,))
-SHUT = dict(WRAP, hips=(0, .12, -.27, 9, 0, 0), wl=(-6, -57, -63), wr=(-6, -57, -63), lid=(40,))
+WRAP = dict(hips=(0, .06, -.12, 4, 0, 0), chest=(4, 0, 0), neck=(16, 0, 0), head=(26, 0, 0), wl=(24, -50, -50), wr=(24, -50, -50), el=(-32, -14, 0), er=(-32, -14, 0), gl=(-26, -8, 0), gr=(-26, -8, 0), tail=(-10, 0), lid=(10,))
+SHUT = dict(WRAP, hips=(0, .11, -.18, 6, 0, 0), wl=(24, -55, -52), wr=(24, -55, -52), lid=(40,))
 D = {
     5: dict(hips=(0, .02, -.02, 0, 0, 0), wl=(28, 6, 0), wr=(28, 6, 0), el=(10, -4, 0), er=(10, -4, 0), gl=(-2, 8, 0), gr=(-2, 8, 0)),
     12: WRAP, 19: WRAP, 22: SHUT, 28: WRAP, 34: WRAP, 37: SHUT, 43: WRAP, 47: WRAP,
@@ -1324,6 +1343,28 @@ def defend_fx(B):
 
 
 make('defend', DEF, D, fx=defend_fx, turns=1.5, guard=(12, 48))
+
+# ================================================================ summon: the cloak opens, and it was wings
+
+SUM = 62
+S = {
+    0: SHUT, 12: dict(SHUT, lid=(8,)),
+    16: dict(SHUT, hips=(0, .10, -.21, 8, 0, 0), lid=(0,)),
+    25: dict(hips=(0, .0, .02, -8, 0, 0), chest=(-10, 0, 0), neck=(-14, 0, 0), head=(-18, 0, 0), jaw=(24,), wl=(24, -2, 0), wr=(24, -2, 0), el=(10, -10, 0), er=(10, -10, 0), gl=(1, -2, 0), gr=(1, -2, 0), tail=(20, 0), lid=(0,)),
+    33: dict(hips=(0, .0, .01, -9, 0, 0), chest=(-11, 0, 0), neck=(-15, 0, 0), head=(-20, 0, 8), jaw=(28,), wl=(30, 4, 0), wr=(30, 4, 0), el=(13, -8, 0), er=(13, -8, 0), gl=(3, 0, 0), gr=(3, 0, 0), tail=(16, 0)),
+    42: dict(hips=(0, .0, -.0, -7, 0, 0), chest=(-9, 0, 0), neck=(-12, 0, 0), head=(-14, 0, -6), jaw=(24,), wl=(24, 2, 0), wr=(24, 2, 0), el=(12, -8, 0), er=(12, -8, 0), gl=(0, 2, 0), gr=(0, 2, 0), tail=(12, 0)),
+    52: dict(hips=(0, .03, -.09, 6, 0, 0), chest=(3, 0, 0), neck=(-4, 0, 0), head=(8, 0, 0), jaw=(2,), wl=(5, 12, 0), wr=(5, 12, 0), tail=(6, 0)),
+}
+
+
+def summon_fx(B):
+    K = {}
+    replay(K, 'burst', 20 - 49)
+    replay(K, 'lift2', 26 - 15)
+    return K
+
+
+make('summon', SUM, S, fx=summon_fx, turns=1.5)
 
 if __name__ == '__main__':
     m.finish(ao=.22, card=dict(clip='attack', frame=34, yaw=38, pitch=12, zoom=1.2, shift=(-.05, -.075)))
