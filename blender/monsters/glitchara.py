@@ -622,6 +622,11 @@ m.play('summon', SUM, {0: KNEEL, 21: KNEEL, 28: WARD, FULL: WARD, FULL + 7: HAIL
 FLICK = {5: .30, 6: .30, 10: -.24, 11: -.24, 12: .10, 16: .36, 17: -.30, 18: -.30, 21: .16}      # a jump to the side for a frame or two
 for f, k in m.clips['summon']['keys'].items():
     k['glitch'] = dict(rot=(0, 0, 0), loc=(FLICK.get(f, 0), 0, 0), scale=1)
+    w = float(smoothstep(f, SUM - 14, SUM))                              # scarf and coat run into the first picture of idle
+    if w:
+        for b, v in m.clips['idle']['keys'][0].items():
+            if b in k and not b.startswith(('fx', 'cube')):
+                k[b] = dict(k[b], rot=deg(quat(k[b]['rot']).slerp(quat(v['rot']), w)))
 
 if '--check' in sys.argv:
     for g in m.parts:
