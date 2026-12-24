@@ -449,6 +449,21 @@ for i in range(NS):
 show(K, 'fx_halo', (GA - 2, .3), (GA + 4, 1.0), (27, .95), (31, 1.10), (GB, 1.0), (GB + 6, 0))
 m.play('defend', DEF, {12: GUARD, 24: GUARD, 29: PUSH, 35: GUARD, GB: GUARD}, K, plant, guard=(GA, GB))
 
+# summon: he kneels over his lance, rises, salutes with the blade of sugar before his visor and sweeps it to his side
+SUM = 60
+KNEEL = arms(m.fight(1, 1.75, .80, 8, 20, (0, .05)), (.05, -.30, -1), S_(-.36, -.58, 1.16), (.5, .8, 0), S_(.44, -.42, .98), (1, .3, -.4), (-1, .2, .2))
+KNEEL['head'] = (20, 0, 0); KNEEL['neck'] = (12, 0, 0)
+RISE = arms(m.fight(1, .45, .75, 10, 4, (0, -.10)), (-.10, -.75, -.30), S_(-.52, -.60, 1.40), (.9, .2, -.4), S_(.50, -.30, 1.22), (1, .4, -.5))
+SALUTE = arms(m.stand(1, -4, .95, 0), (.0, -.06, 1), S_(-.10, -.56, 1.66), (.6, .8, 0), S_(.52, -.18, 1.20), (1, .5, -.5), (-1, .1, -.7))
+SALUTE['chest'] = (-6, 3, 2); SALUTE['head'] = (-6, 0, 0)
+SWEEP = arms(m.stand(1, -14, 1.05, 10), (-.85, -.62, .12), S_(-.80, -.46, 1.42), (.2, -.2, -1), S_(.50, -.22, 1.18), (1, .5, -.5))
+K = m.blink({}, 7, shut=.25)
+K.update({0: {e: dict(scale=(1, .12, 1)) for e in ('eye.L', 'eye.R')}, 10: {e: dict(scale=(1, .12, 1)) for e in ('eye.L', 'eye.R')}, 19: {e: dict(scale=(1.08, 1.35, 1.08)) for e in ('eye.L', 'eye.R')}, 30: {e: dict(scale=1) for e in ('eye.L', 'eye.R')}})
+tp = tip_of(SALUTE, .0)[0] - BLOWS[1][1]
+show(K, 'fx_star1', (31, .15, tuple(tp)), (35, 1.35, tuple(tp), (0, 0, 0)), (40, .8, tuple(tp), (0, 0, 0)), (44, 0, tuple(tp)))
+show(K, 'fx_halo', (30, .35, (0, .25, 0)), (38, .95, (0, .25, 0)), (45, 1.12, (0, .25, 0)), (49, 0, (0, .25, 0)))
+m.play('summon', SUM, {0: KNEEL, 11: KNEEL, 22: RISE, 32: SALUTE, 40: SALUTE, 49: SWEEP, SUM: READY}, K)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']

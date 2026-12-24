@@ -1,0 +1,58 @@
+{
+  "slug": "pretzelot",
+  "name": "Pretzelot, Knight of the Salted Knot",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ff8fc0",
+  "range": "melee",
+  "reach": 2.9,
+  "lore": "He swore his oath over an oven that has not gone cold in three hundred years. Each grain of salt on his shoulders is a duel he did not lose.",
+  "model": "pretzelot.glb",
+  "art": "pretzelot_art.png",
+  "tris": 169568,
+  "bones": 106,
+  "size": [
+    0.97,
+    0.7,
+    2.07
+  ],
+  "min": [
+    -0.48,
+    -0.39,
+    0.0
+  ],
+  "max": [
+    0.49,
+    0.31,
+    2.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
