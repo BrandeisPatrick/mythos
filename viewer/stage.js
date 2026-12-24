@@ -185,12 +185,12 @@ function fight({ who = 'you', guard = false, fall = [], onHit } = {}) {
   if (!calm) {
     const focus = (x, zoom, turn) => { shot.look.set(x * 0.62, 1.7, 0); shot.zoom = zoom; shot.yaw = turn; };
     at(0, () => focus(attacker.home, 0.72, attacker.dir * 0.42));
-    at(hit - 0.16, () => focus(tx, 0.8, -attacker.dir * 0.1));
+    at(hit - 0.16, () => (melee ? focus(tx, 0.8, -attacker.dir * 0.1) : focus(tx * 0.25, 0.95, attacker.dir * 0.16))); // keep both ends of a beam in view
     at(hit + (fall.length ? 1.2 : 0.75), () => { shot.look.set(0, 1.5, 0); shot.zoom = 1; shot.yaw = 0; });
   }
   at(hit, () => {
     burst(tx - attacker.dir * (D ? 1.3 : 0.5), target ? Math.min(target.info.size[2] * 0.5, 1.7) : 1.4, attacker.info.accent, D ? 26 : 44);
-    if (target) { target.pushV = attacker.dir * (D ? 2.2 : 5); if (!D) flash(target, 0.75); }
+    if (target) { target.pushV = attacker.dir * (D ? 2.2 : 5); if (!D) flash(target, 0.32); }
     if (!calm) view.shake = D ? 0.2 : 0.42;
     onHit?.();
   });
