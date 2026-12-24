@@ -62,8 +62,8 @@ h2{font:800 clamp(34px,6vw,56px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-a
 #decks{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:12px;max-width:1240px;margin:auto;width:100%}
 #decks button{background:var(--f);color:var(--ft);display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;height:min(41vh,360px);min-height:230px;text-align:left;border-radius:6px;overflow:hidden;box-shadow:0 0 0 3px var(--ink);transition:transform .15s}
 #decks button:hover{transform:translateY(-5px)}
-#decks i{background:radial-gradient(circle at 50% 45%,var(--g1),var(--g2) 75%);display:grid;place-items:center;overflow:hidden}
-#decks img{width:100%;height:100%;object-fit:cover}
+#decks i{position:relative;min-height:0;background:radial-gradient(circle at 50% 45%,var(--g1),var(--g2) 75%);display:grid;place-items:center;overflow:hidden}
+#decks img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #decks b{font:800 28px/1 "Grenze Gotisch",Grenze,serif;padding:8px 12px 0}#decks em{font-style:normal;font-weight:700;padding:3px 12px 0}
 #decks p{margin:0;padding:1px 12px 11px;font-size:15px;line-height:1.2;min-height:67px}
 .grow .card{animation:grow .5s}#banner .style{font-size:clamp(32px,6vw,56px)}

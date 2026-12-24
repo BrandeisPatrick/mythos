@@ -1068,6 +1068,28 @@ show(fx, 'fx_glint1', (24, .3), (27, 1.8, (0, 0, 0), (0, 0, 0)), (32, 0, (0, 0, 
 show(fx, 'fx_glint2', (34, .2), (37, 1.3, (0, 0, 0), (0, 0, 0)), (42, 0, (0, 0, 0), (0, 40, 0)))
 m.clip('defend', DEF, Act(m, DEF, fx, solver(DEF, keys), SOFT, step=1).done(), guard=(G0, G1))
 
+# Summon: a stone among the grass. He lifts his head, stands up, tears the shell open over blazing wings, and closes it.
+SUM = 64
+crouch = dict(hip=(0, .08, -.44), hrot=(12, 0, 0), chest=(26, 0, 0), head=(26, 0, 0), fR=(-.50, -.32, 0), fL=(.54, .40, 0), yR=(0, 0, -12), yL=(38, 0, 12),
+              wR=(-.92, -.62, .92), wL=(.92, -.60, .92), fist=22.0)
+roar = dict(hip=(0, -.02, .0), hrot=(-6, 0, 0), chest=(-14, 0, 0), head=(-34, 0, 4), jaw=24.0, ely=OPEN, wing=1.0,
+            wR=(-1.30, -.30, 1.62), wL=(1.30, -.26, 1.62), hR=(-56, 0, 10), hL=(-56, 0, -10), fist=18.0)
+keys = {
+    0: crouch, 11: {**crouch, 'hip': (0, .10, -.47), 'chest': (29, 0, 0)}, 16: dict(head=(-6, 0, 0), ely=(0, 0, 0), wing=0.0),
+    22: dict(hip=(0, .02, -.16), hrot=(8, 0, 0), chest=(14, 0, 0), head=(-16, 0, 0), jaw=0.0, wR=(-1.10, -.30, 1.05), wL=(1.10, -.28, 1.05), ely=(10, 14, 4), wing=.25, fL=(.53, .24, .10), yL=(16, 0, 16)),
+    28: {**roar, 'flap': -16.0, 'fL': BASE['fL'], 'yL': BASE['yL'], 'fR': (-.50, -.32, 0)}, 33: dict(flap=12.0), 38: {**roar, 'flap': -10.0, 'chest': (-12, 0, 0), 'head': (-36, 0, 8)},
+    44: dict(fR=(-.51, -.26, .16), hip=(.05, .02, -.02), flap=6.0, wing=.9, ely=OPEN),
+    49: dict(fR=BASE['fR'], hip=(0, 0, -.18), hrot=(6, 0, 0), chest=(12, 0, 0), head=(-22, 0, 8), jaw=6.0, wR=(-1.12, -.36, 1.0), wL=(1.12, -.30, 1.0), hR=BASE['hR'], hL=BASE['hL'], wing=.5, flap=0.0, ely=(24, 60, 14)),
+    55: dict(ely=(0, 0, 0), wing=0.0, jaw=0.0)}
+fx = {}
+for n in SIDE:
+    show(fx, 'fx_blaze' + n, (23, .2), (28, 1.1), (32, .9), (36, 1.05), (42, .7), (47, 0))
+    show(fx, 'fx_shine' + n, (12, .97), (20, 1), (21, .97))
+HOME = (0, -HIT[1], 0)
+show(fx, 'fx_floor', (26, .3, HOME), (33, .95, HOME), (37, 1.1, HOME), (38, 0, HOME))
+show(fx, 'fx_floor2', (48, .4, HOME), (53, 1.2, HOME), (57, 1.4, HOME), (58, 0, HOME))
+m.clip('summon', SUM, Act(m, SUM, fx, solver(SUM, keys), SOFT, step=1).done())
+
 if os.environ.get('COUNT'):
     n = {}
     for g in m.parts:

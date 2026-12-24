@@ -1131,7 +1131,7 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - P0)) for b in FX})
     else:                                      # hand over to the idle clip without a jump
         for f in range(L + 1):
-            w = max(1 - f / 4, 1 - (L - f) / 6, 0)
+            w = max(0 if name == 'summon' else 1 - f / 4, 1 - (L - f) / 6, 0)   # the entrance starts in a pose of its own
             if w > 0:
                 for b in SPR:
                     bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], float(smoothstep(w)))
@@ -1318,6 +1318,37 @@ def defend_fx(B):
 
 
 make('defend', 62, DEF, orbit, fx=defend_fx, guard=(14, 43))
+
+# ================================================================ summon: curled behind its tails, it springs up in a whirl of fire and pins the ball
+
+low_ = dict(hp=(.02, .10, .36), hr=(24, 0, -10), cr=(44, 0, -6), er=(34, 0, 4), fl=(.17, .02, .125, 24, 0, 0), fr=(-.16, .16, .165, -20, 34, 0), kl=(.5, -1, 0), kr=(-.5, -1, 0),
+            al=(.19, -.42, .84), ar=(-.19, -.42, .84), pl=(1, .2, .2), pr=(-1, .2, .2), tl=(0, -40, 0), tr=(0, -40, 0), fg=(15, 15), ta=(-26, -16, -14), ball=(-.15, -.62, BR), ea=(26,))
+SUM = {
+    0: low_, 9: low_,
+    14: {**low_, 'er': (-16, 0, 2), 'ea': (-12,), 'ta': (-20, -12, -12)},
+    18: {**low_, 'hp': (.02, .08, .33), 'er': (-22, 0, 2), 'cr': (38, 0, -14), 'ta': (-24, -14, -8)},
+    21: dict(hp=(.02, .02, .66), hr=(4, 0, 0), cr=(2, 0, 10), er=(-16, 0, 14), fl=(.12, .04, .17, 10, 30, 0), fr=(-.12, .08, .17, -14, 32, 0), al=(.30, -.10, 1.24), ar=(-.30, -.10, 1.24), pl=(1, .3, -.3), pr=(-1, .3, -.3), tl=(0, 0, 0), tr=(0, 0, 0),
+             fg=(20, 20), ta=(10, 6, 4), ball=(-.15, -.56, BR), sp=(30,), ea=(10,)),
+    25: dict(hp=(.02, .0, 1.02), hr=(-6, 0, 4), cr=(-10, 0, 12), er=(-16, 0, 20), fl=(.13, .12, .62, 4, 40, 0), fr=(-.14, .02, .78, -8, 24, 0), al=(.20, -.24, 1.05), ar=(-.20, -.24, 1.05), pl=(1, 0, -.4), pr=(-1, 0, -.4), fg=(75, 75), ta=(6, 12, 8),
+             ball=(-.15, -.50, BR), roll=(-60,), sp=(190,)),
+    30: dict(hp=(.03, .01, .88), hr=(2, 0, 0), cr=(4, 0, 6), er=(-10, 0, 6), fl=(.15, .08, .42, 20, 20, 0), fr=(-.15, -.16, .62, -6, 6, 0), al=(.40, .02, 1.12), ar=(-.40, .02, 1.12), pl=(.4, .9, -.3), pr=(-.4, .9, -.3), fg=(20, 20), ta=(16, 14, 2),
+             ball=(-.15, -.40, BR), sp=(345,)),
+    34: dict(hp=(.05, .05, .50), hr=(12, 3, -8), cr=(18, -2, 4), er=(4, 2, -2), fl=BASE['fl'], fr=(-.15, -.245, .418, -6, 9, 0), al=(.40, .06, .92), ar=(-.42, -.04, .96), pl=(.6, .8, 0), pr=(-.6, .8, 0), fg=(30, 30), ta=(-4, 15, -4), ball=tuple(BALL0), roll=(-80,), sp=(360,), ea=(14,)),
+    41: dict(hp=(.045, .03, .635), hr=(0, 3, -8), cr=(-10, -4, 6), er=(-20, 4, -3), al=(.36, .02, .84), ar=(-.40, -.12, .90), fg=(90, 90), ta=(12, 14, 2), ball=tuple(BALL0), roll=(-80,), sp=(360,), ea=(-14,)),
+    47: dict(hp=(.045, .03, .606), cr=(10, -4, 6), er=(-6, 5, -3), sp=(360,), ball=tuple(BALL0), roll=(-80,)),
+    56: dict(sp=(360,), roll=(0,)),
+}
+
+
+def summon_fx(B):
+    hip = lambda f: np.array(B[f].X['hips'])
+    return [('fx_ground', 6, 24, lambda f, t: ((.0, .0, .02), (0, 0, 90 * t), (.20 + .52 * smoothstep(t, 0, .6)) * (1 - smoothstep(t, .75, 1)))),
+            ('fx_swirl', 17, 34, lambda f, t: (hip(f) + (0, 0, .06), (0, 0, float(np.interp(f, (17, 21, 25, 30, 34), (0, 110, 260, 420, 500)))), pop(t, .3, .7) * V(1.05, 1.05, 1.2))),
+            ('fx_pop', 33, 40, lambda f, t: (BALL0 + (0, 0, .02), quat((90, 0, f * 14)), .7 + 1.0 * t if t < .7 else 1.4 * (1 - t) / .3)),
+            ('fx_ember', 34, 46, lambda f, t: (V(0, -.05, .5 + .5 * t), quat((90, 0, 40 * t)), .25 + .75 * t ** .6 if t < .92 else 0))]
+
+
+make('summon', 56, SUM, fx=summon_fx)
 
 CARD = dict(clip='attack', frame=28, yaw=-52, pitch=12, zoom=1.3, shift=(-.12, -.01))
 

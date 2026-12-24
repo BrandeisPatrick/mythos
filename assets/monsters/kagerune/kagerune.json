@@ -47,6 +47,11 @@
     "idle": {
       "seconds": 2.8,
       "loop": true
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false,
+      "land": 1.1
     }
   },
   "_warn": []
