@@ -592,23 +592,24 @@ def equip():
 def smite():
     """Star of Ruin: an arm's length away. He throws himself back, and the hammer he lifts against it is already breaking."""
     stage('arena', sky=.07, dark=.3)
-    h = hold(hero('gorrath', 'attack', .85, face=26, size=1.06, glow=.12, tilt=(0, -11))); plant(h, -.62, .2, -.05)
-    bend(h, 'head', x=-10, y=8, z=14); bend(h, 'maul', y=34)
-    camera((-.35, -3.5, .75), (.22, .1, 2.42), lens=30, focus=(-.4, -.5, 2.3), f=5, roll=-6)
-    star = V3((1.42, .1, 3.35)); away = V3((.60, .30, .74)).normalized()
-    boulder(star, .56, magma('#fff0c4', '#ff8a2a', '#1a0804', scale=2.6, power=6, share=.5), 3)
+    h = hold(hero('gorrath', 'attack', .85, face=6, size=.98, glow=.1, tilt=(0, -10))); plant(h, -.66, .2, 0)
+    bend(h, 'head', z=16); bend(h, 'maul', y=52)
+    camera((-.2, -3.75, 1.35), (.24, .1, 2.58), lens=29, focus=(-.4, -.5, 2.3), f=5, roll=-6)
+    star = V3((1.38, -.1, 3.02)); away = V3((.60, .30, .74)).normalized()
+    boulder(star, .62, magma('#ffe2a0', '#ff6a18', '#1a0804', scale=1.9, power=3.2, share=.42), 3)
     halo(star + V3((0, .5, 0)), 2.1, '#ff5a18', .8, 2.4)
     side = V3((.78, 0, -.62))
     for k, (q, w, c, e) in enumerate(((0, 1.25, '#ff6a1c', '#ffd890'), (.55, .75, '#ff3c10', '#ff9a40'), (-.55, .8, '#ff4a14', '#ffb060'), (.1, .4, '#ffc870', '#ffffff'))):
         sweep([star - away * .1 + side * q * .8, star + away * 1.6 + side * q * 1.1, star + away * 4.6 + side * q * 2.0 + V3((0, 0, .25 * (k % 2)))], [w * .9, w * 1.15, w * .7], c, 4.5, e, seed=k + 1)
     sweep([(-2.6, -1.0, .9), (-.2, -1.5, 1.05), (2.4, -.7, 2.0)], [.2, .5, .3], '#ff5a1c', 1.6, None, seed=8, alpha=.5)
-    lamp('POINT', star + V3((-.75, -.75, -.35)), '#ff9040', 7, size=.3)
-    lamp('AREA', (-4, -2.2, 3), '#5a74c8', .9, to=(-.6, 0, 2), size=2.5)
+    lamp('POINT', star + V3((-.7, -1.0, -.1)), '#ff9040', 3.2, size=.3)
+    lamp('AREA', (-4, -2.2, 3), '#6a80c8', 1.6, to=(-.6, 0, 2.2), size=2.5)
     lamp('SPOT', (-2.6, 3.6, 4.4), '#8f9cff', 14, to=(-.6, .2, 2.2), size=.4, angle=46)
     _, tip = blade(h, 'maul'); st = stone_('#5a4632', .9, 1.4)
     g = np.random.RandomState(3)
-    for k in range(9):
-        q = tip + V3((g.uniform(-.45, .35), g.uniform(-.5, .2), g.uniform(-.1, .55))); boulder(q, g.uniform(.05, .15), st, k + 1, .55, (1, .75, 1.2))
+    lamp('POINT', tip.lerp(star, .5) + V3((0, -.6, .1)), '#ffb060', .5, size=.2)
+    for k in range(16):  # the corner of the hammer that is nearest to the star goes to pieces
+        q = tip.lerp(star, g.uniform(.12, .5)) + V3(g.normal(0, .15, 3)) + V3((0, -.25, -.05)); boulder(q, g.uniform(.05, .17), st, k + 1, .55, (1, .75, 1.2))
     for x, y, z, q in ((-1.55, -1.7, .55, .34), (1.35, -1.9, .5, .30)):
         boulder((x, y, z), q, stone_('#0d0b10', .95), k + 4, .6); k += 1
     sparks(34, (-2, -1, 1), (3, 3, 4), '#ff9a40', .010, 9, 6, -away, .15, 4, near=2)
@@ -730,13 +731,13 @@ def revive():
     h = hold(hero('heliandros', 'summon', .62, face=24, size=1.35, glow=.4)); plant(h, -.12, 0, 0)
     camera((.42, -2.95, 1.0), (.16, 0, 1.93), lens=33, focus=(.1, -.6, 1.9), f=5, roll=-5)
     dye(mats_of(h), '#c0281c')
-    turned(mats_of(h), '#5c5750', (-.05, 0, 1.45), (-1, .1, -.35), soft=.05, rough=.16, scale=3.2, edge='#ff7a2a', power=6, light=.8, line=.05)
+    turned(mats_of(h), '#7c756c', (-.05, 0, 1.45), (-1, .1, -.35), soft=.05, rough=.16, scale=3.2, edge='#ff7a2a', power=6, light=.8, line=.05)
     eye = V3(bpy.context.scene.camera.location); q = spot_of(h, 'head'); D = 14.0; sun = eye + (q + V3((.06, 0, .05)) - eye).normalized() * D
-    halo(sun, .165 * D, '#ffd9b4', 5.5, .35); halo(sun + V3((0, -.3, 0)), .42 * D, '#ff8a6a', .55, 2.0)
+    halo(sun, .165 * D, '#ffd9b4', 3.4, .3); halo(sun + V3((0, -.3, 0)), .42 * D, '#ff8a6a', .55, 2.0)
     lamp('SPOT', (1.6, 3.2, 3.4), '#ffb088', 30, to=(0, 0, 1.7), size=.3, angle=50)
-    lamp('SPOT', (-2.8, 3.0, 3.2), '#ffa890', 9, to=(0, 0, 1.6), size=.3, angle=46)
-    lamp('AREA', (3.2, -2.8, 2.6), '#ffc09a', 3.6, to=(.2, 0, 1.8), size=1.4)
-    lamp('AREA', (-3.4, -2.8, 2.4), '#8a9cc8', 1.3, to=(-.2, 0, 1.6), size=2)
+    lamp('SPOT', (-2.8, 3.0, 3.2), '#ffc0a8', 22, to=(-.2, 0, 1.8), size=.3, angle=46)
+    lamp('AREA', (3.2, -2.8, 2.6), '#ffc09a', 1.9, to=(.0, 0, 1.9), size=1.4)
+    lamp('AREA', (-3.4, -2.8, 2.4), '#a8b4d0', 3.4, to=(-.4, 0, 1.6), size=2)
     st = stone_('#6a645c', .92, 1.5)
     for k, (x, y, z, r) in enumerate(((-.78, -1.35, 2.42, .13), (-1.0, -.8, 1.55, .15), (.62, -1.5, 2.55, .10), (-.35, -1.75, 1.30, .08), (.95, .2, 2.75, .13), (1.3, .8, 3.1, .12))):
         boulder((x, y, z), r, st, k + 2, .55, (1.25, .6, .9))
@@ -793,7 +794,7 @@ def gale():
     GRADE.update(tint='#d6f2fb')
     h = hold(hero('zephrax', 'attack', .8, face=-14, size=1.3, glow=.4, tilt=(-4, 0)))
     plant(h, -.3, 1.4, 1.85)
-    bend(h, 'neck1', x=16, z=10); bend(h, 'neck3', x=24, z=8); bend(h, 'head', x=22, z=8)
+    bend(h, 'neck1', x=8, z=8); bend(h, 'head', x=16, z=10)
     camera((.5, -4.6, .5), (0, 1.0, 3.0), lens=26, focus=(0, -.2, 2.8), f=5, roll=-8)
     q = rip(3, .5, .22, .06); back = picture('cards/back.webp', .10, dark=.5); shreds = [solid('#26408c', .5), solid('#d8b468', .4, .5), solid('#c8fff0', .5, 0, '#8dffd0', 3)]
     leafcard((.42, -2.1, 1.15), (14, -30, 26), 1.2, back, right=q, curl=-.25, bend_=.1, edge='#8dffd0')
@@ -806,12 +807,13 @@ def gale():
         dd = g.uniform(.08, .2)
         mesh(
             [w + V3(q) * dd * .55 for q in (g.normal(0, 1, 3), g.normal(0, 1, 3), g.normal(0, 1, 3), g.normal(0, 1, 3))], [(0, 1, 2), (0, 2, 3)], shreds[k % 3], False)
-    sweep([(-5.5, 8, 3.2), (-1.2, 8, 5.2), (1.8, 8, 6.3), (6.5, 8, 9.6)], [1.6, 4.6, 4.2, 1.8], '#a8c8c4', .85, '#f0fff8', seed=5, streak=.35)
-    halo((.2, 9, 5.8), 4.6, '#bfe0d8', .5, 1.7)
-    for k, (P, W, q) in enumerate((([(-2.6, .9, 4.3), (-1.2, -1.2, 2.6), (.5, -2.35, 1.6), (2.2, -2.2, .2)], [.3, .9, .75, .3], 1.5), ([(2.9, .9, 5.0), (2.0, -1.0, 3.2), (.9, -1.75, 1.9), (-1.2, -2.0, .35)], [.3, 1.0, .8, .3], 1.3),
-                                   ([(-3.2, .4, 2.6), (-1.0, -.8, 1.3), (1.6, -.4, 1.2), (3.6, 1.2, 2.8)], [.2, .7, .7, .2], .9))):
-        sweep(P, W, '#a8e8d4', q, '#f4fff8', seed=k + 2, streak=1.4, alpha=.62)
-    lamp('SPOT', (-4.2, -1.2, 7.0), '#eafff2', 60, to=(-.1, .6, 3.0), size=.4, angle=46)
+    sweep([(-5, 4.6, 1.8), (-1.4, 4.6, 4.2), (1.2, 4.6, 5.6), (5, 4.6, 8.2)], [1.0, 3.6, 3.4, 1.4], '#9cc4bc', 1.5, '#eafff6', seed=5, streak=.3)
+    halo((-.1, 4.8, 6.5), 3.0, '#c4e4dc', 1.1, 1.4)
+    for k, (x, z, q) in enumerate(((-1.9, 5.3, 2.0), (2.0, 7.9, 2.1), (-3.4, 4.3, 1.4))):
+        halo((x, 4.9 + .1 * k, z), q, '#a8d0c8', .7, 1.4)
+    for k, (P, W, q) in enumerate((([(-2.5, .9, 3.9), (-2.1, -.8, 2.2), (-.3, -2.3, 1.05), (2.3, -2.3, .75)], [.3, .9, .75, .3], 1.5), ([(3.0, .9, 5.2), (2.3, -1.0, 3.2), (1.0, -1.75, 1.7), (-1.3, -2.0, .35)], [.3, 1.0, .8, .3], 1.3))):
+        sweep(P, W, '#a8e8d4', q, '#f4fff8', seed=k + 2, streak=1.4, alpha=.45)
+    lamp('SUN', (-3.4, -3.6, 5.0), '#fff4dc', 3.6, to=(0, 0, 0), size=.4)
     lamp('SPOT', (3.6, 5, 5.5), '#8fb0c8', 30, to=(0, 1.2, 3), size=.5, angle=50)
     lamp('AREA', (3.2, -3.8, 1.6), '#9ab0b8', 1.4, to=(0, 0, 2.6), size=2)
     rocks(40, (0, .8, 0), 3.6, .07, 1.2, solid('#7a857f', .9), 3)
