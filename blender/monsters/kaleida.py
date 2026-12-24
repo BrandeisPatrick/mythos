@@ -669,10 +669,10 @@ for q in (1, -1):
     edge = np.maximum(np.abs(a), np.abs(b)) == 1
     g = decal(q * X, Z, np.where(edge, -.002, .0035))
     m.add(g.paint(light if q < 0 else BLACK1).use('bone').surface('smooth'), 'head')
-    # Eye: an upturned crescent of light.
+    # Eye: a narrow slanted blade of light.
     s, t = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(0, 1, 5), indexing='ij')
     th = .0125 * np.sqrt(np.clip(1 - s ** 2, 0, 1)) + .0004
-    X, Z = .048 + s * .026, .028 - .012 * s ** 2 + (t - .35) * th * 1.25
+    X, Z = .048 + s * .027, .0225 + .0085 * s + (t - .5) * th * (1.05 - .35 * s)
     g = decal(q * X, Z, .0075)
     m.add(g.paint(ACCENT).tint('#ffe3f4', (1 - np.abs(t.ravel() - .5) * 1.6) * (1 - s.ravel() ** 2)).use(GLOW), 'head')
     s, t = np.meshgrid(np.linspace(.03, 1, 16), np.linspace(0, 1, 5), indexing='ij')
@@ -684,7 +684,7 @@ for q in (1, -1):
     m.add(tube(on_face(q * np.linspace(.0, .080, 14), -.1065 + 9.0 * np.linspace(0, .080, 14) ** 2, .003), np.interp(np.linspace(0, 1, 14), [0, .8, 1], [.0052, .0052, .002]), sides=8, res=1, sharp=180).paint(MAG1).use('gem'), 'head')
     m.add(gold(ball(.0095, 10, 8)).move(*on_face(q * .083, -.040, .004)), 'head')
     x = np.linspace(.016, .096, 10)
-    m.add(tube(on_face(q * x, .074 + .022 * np.sin(np.clip(x / .09, 0, 1) * np.pi * .8), .001), np.interp(x, [.016, .05, .096], [.0045, .0065, .003]), sides=8, res=2, sharp=180).paint(BLACK1 if q > 0 else WHITE1).use('bone').surface('smooth'), 'head')
+    m.add(tube(on_face(q * x, .058 + .30 * np.clip(x - .016, 0, .055) - .25 * np.maximum(x - .071, 0), .001), np.interp(x, [.016, .05, .096], [.0045, .0065, .003]), sides=8, res=2, sharp=180).paint(BLACK1 if q > 0 else WHITE1).use('bone').surface('smooth'), 'head')
 m.add(plate(kite(.018, .024, .030), .012, .012, rings=1).paint(ACCENT).use(GLOW, 20).move(*(on_face(0., .104, .010))), 'head')
 m.add(ball((.100, .112, .15), 24, 14).move(0, .010, HZ - .005).paint(BLACK0).use('cloth').surface('smooth'), 'head')
 
@@ -1345,8 +1345,51 @@ def defend(f):
     return P
 
 
+# ---- summon: a ring of mirrors spins, he rises inside it, and flings it open into the fan
+SL_ = 58
+sm_ = track(dict(
+    loc={0: (0, .05, -.24), 14: (0, .05, -.24), 25: (0, .03, -.10), 31: (0, -.04, .0), 40: (-.03, -.01, -.03), 58: B['loc']},
+    hips={0: (20, 0, 16), 14: (20, 0, 14), 27: (4, 0, 0), 32: (-7, 0, -4), 42: (-2, -4, -8), 58: B['hips']},
+    spine={0: (14, 0, 6), 14: (14, 0, 6), 32: (-6, 0, 0), 58: B['spine']},
+    chest={0: (20, 0, 8), 14: (20, 0, 8), 26: (8, 0, 0), 32: (-14, 0, 4), 44: (-7, 4, 8), 58: B['chest']},
+    neck={0: (10, 0, 0), 14: (10, 0, 0), 32: (0, 0, 0), 58: B['neck']},
+    head={0: (16, 0, 0), 15: (16, 0, 0), 30: (-20, 0, 0), 44: (-12, -3, -4), 58: Z0['head']}))
+
+
+def summon(f):
+    if f == SL_:
+        return idle(0)
+    R = stand({k: sm_(k, f) for k in ('loc', 'hips', 'spine', 'chest', 'neck', 'head')})
+    hands({0: CROSS, 22: CROSS, 31: WIDE, 38: WIDE, 58: SHOW}, f, R, 1)
+    hands({0: CROSB, 22: CROSB, 31: WIDE, 38: WIDE, 58: HIPH}, f, R, -1)
+    soft(R, f, lambda q: sm_('loc', q) - sm_('loc', q - 1), TAU * f / SL_, 1 - ss_(f, 46, 58))
+    turn = -420 * (1 - min(f / 25, 1)) ** 1.6
+    slots, M = {5: 0, 4: 1, 3: 2, 2: 3, 1: 4, 0: 5}, []
+    for k in range(6):
+        w = ss_(f, 25 + abs(k - 2.5) * .8, 38 + abs(k - 2.5) * .8)
+        s = 1 if FANA[k] > 0 else -1
+        rad = 1 + .18 * math.sin(math.pi * min(f / 25, 1))
+        c0, q0 = ring_slot(slots[k], turn)
+        p, q = go((c0 * A(rad, rad, 1), q0), rest_fan(k), w, (s * .45, 0, .35))
+        sc = 1 + .45 * (1 - w) + .10 * math.exp(-abs(f - 40) / 2.5)
+        fly(R, k, p, q, sc)
+        M.append((p, q, sc))
+    gemhold(R, 0, 0, ss_(f, 44, 54))
+    P = finish_frame(R)
+    for k in range(6):
+        if 4 <= f <= 48:
+            fxkey(P, f'm{k}', M[k][2] * min((f - 3) / 4, 1) * min((49 - f) / 5, 1), M[k][0], M[k][1])
+    if 8 <= f <= 48:
+        g = pchip({8: .1, 22: .85, 28: 1.35, 42: 1.45, 48: .02}, f)
+        fxkey(P, 'floor', (g, 1, g), (0, 0, .03), Q(0, 0, 9 * f))
+    if 25 <= f <= 34:
+        fxkey(P, 'flash', pchip({25: .4, 28: 1.7, 34: .02}, f), A(0, .55, 1.75), Q(0, 7 * (f - 25), 0))
+    return P
+
+
 every = lambda fn, L: {f: fn(f) for f in range(0, L + 1)}
 m.clip('idle', IL, every(idle, IL), loop=True)
+m.clip('summon', SL_, every(summon, SL_))
 m.clip('attack', AL, every(attack, AL), hit=HIT)
 m.clip('defend', DL, every(defend, DL), guard=(G0, G1))
 
