@@ -35,20 +35,7 @@ class Pyrelle(Monster):
         return g.w[1] if g.w[0] == 'map' else super()._weights(g)
 
 
-# The kit's crease shading, finer and without grain: more samples, closer to the crease.
 import forge as _kit  # noqa: E402
-_bake0 = _kit._bake_material
-
-
-def _bake_fine(*a):
-    r = _bake0(*a)
-    for n in r[0].node_tree.nodes:
-        if n.type == 'AMBIENT_OCCLUSION':
-            n.samples, n.inputs['Distance'].default_value = 32, .045
-    return r
-
-
-_kit._bake_material = _bake_fine
 _ao0 = _kit._bake_ao
 
 
@@ -75,9 +62,10 @@ m = Pyrelle('pyrelle', 'Pyrelle, Ember Apprentice', attribute='FIRE', type='Spel
 # ---------------------------------------------------------------- skeleton
 
 HC, HR = A(0, 0, 1.035), .222                    # the lantern
-HOME = A(1.60, .02, 1.02)                        # where the book floats
+HOME = A(1.46, .02, 1.02)                        # where the book floats
 BC = A(4.5, .02, 1.02)                           # where it is modelled: far off, so that baked shade does not stain her hand
 AHEAD = 1.5                                      # and the boots stand this far in front of the robe
+KB = .87                                         # the finished book is drawn in by this much
 APART = .6                                       # the loose pages are modelled this far apart, for the same reason
 BW, BH, BT = .92, 1.44, .115                     # cover width and height, half the thickness of the closed book
 NH = 10                                          # hem bones
@@ -383,23 +371,32 @@ for q, n in ((1, '.L'), (-1, '.R')):
     p = [(q * .20, .03, 1.10), (q * .27, .04, 1.07), (q * .31, .05, 1.00), (q * .345, .055, .97)]
     m.add(tube(p, [.028, .034, .022, 0], 12, 5, cap='flat').grad(EMBER1, EMBER0, 'z', .97, 1.1).use(GLOW), 'lock' + n)
 
+# A flame ponytail: what she shows to whoever stands behind her.
+pt = [(0, .185, 1.030), (0, .32, 1.045), (.02, .475, .985), (-.02, .575, .865), (.03, .660, .735), (-.01, .780, .630)]
+pony = m.chain('pony', [pt[0], pt[2], pt[3], pt[5]], 'head')
+m.add(tube(pt, [.045, .085, .108, .090, .050, 0], 14, 5, cap='flat').grad('#ff9226', '#c42408', 'z', 1.0, .66).use(GLOW), bones=pony, power=5)
+for q in (1, -1):
+    o = [(q * .02, .24, 1.03), (q * .09, .38, 1.01), (q * .14, .48, .92), (q * .12, .55, .83), (q * .19, .64, .76)]
+    m.add(tube(o, [.035, .058, .055, .032, 0], 10, 4, cap='flat').grad('#f06414', '#c42408', 'z', 1.0, .78).use(GLOW), bones=pony, power=5)
+m.add(ring(.052, .017, 24, 8).aim((0, .222, 1.034), (0, 1, .1)).paint(GOLD1).use('metal'), 'head')
+
 # ---------------------------------------------------------------- hat (modelled upright, then set back on the head)
 
-TILT = -30
-HO = A(0, .035, 1.150)
-RT = np.array(Euler((math.radians(TILT), math.radians(-5), 0)).to_matrix())
+TILT = -4
+HO = A(0, .015, 1.185)
+RT = np.array(Euler((math.radians(TILT), math.radians(-8), 0)).to_matrix())
 hat = lambda p: HO + np.asarray(p, float) @ RT.T
-RI = .205
+RI = .185
 
 
 def brim(a, t):
-    """Top of the brim: t from the crown (0) to the edge (1). Wide at the sides and back, turned up over the face."""
+    """Top of the brim: t from the crown (0) to the edge (1). A wide saucer, turned up most over the face, so that head and shoulders show from above."""
     a, t = np.broadcast_arrays(np.asarray(a, float), np.asarray(t, float))
     f = (1 + cos(a)) / 2
-    R = .640 - .12 * f ** 2
+    R = .485 - .065 * f ** 2
     r = RI + (R - RI) * t
     t = np.maximum(t, 0)
-    z = -.045 * t ** 1.6 * (1 - f) + (.035 + .17 * f ** 1.5) * t ** 2.2 + .030 * t ** 2 * cos(2 * a + pi)
+    z = (.135 + .055 * f ** 2) * t ** 2 + .016 * t ** 2 * cos(2 * a)
     return np.stack([r * sin(a), -r * cos(a), z], -1)
 
 
@@ -411,7 +408,7 @@ for a, n in ((0, 'brimF'), (pi / 2, 'brim.L'), (pi, 'brimB'), (-pi / 2, 'brim.R'
 def brim_w(g):
     p = (g.v - HO) @ RT
     a = np.arctan2(p[:, 0], -p[:, 1])
-    t = smoothstep(np.hypot(p[:, 0], p[:, 1]), .24, .62)
+    t = smoothstep(np.hypot(p[:, 0], p[:, 1]), .22, .47)
     w = {'hat': 1 - t}
     for c, n in ((0, 'brimF'), (pi / 2, 'brim.L'), (pi, 'brimB'), (-pi / 2, 'brim.R')):
         w[n] = t * np.maximum(cos(a - c), 0) ** 2
@@ -449,30 +446,30 @@ def hoop(t, r, up=0.0, squash=1.0):
 
 m.add(brim_w(hoop(1.0, .0185).paint(GOLD1).use('metal')))
 m.add(brim_w(hoop(.80, .0085, .012).paint(EMBER1).use('cloth').surface('smooth')))
-NB = 16
+NB = 14
 for i in range(NB):        # flames stand on the inlaid line and point to the edge of the crown
     a = 2 * pi * (i + .5) / NB
     big = i % 2 == 0
-    w, h = (.088, .135) if big else (.062, .08)
+    w, h = (.078, .112) if big else (.055, .070)
 
     def fn(x, z, a=a):
-        L = .43
-        return hat(brim(a + x / (.25 + .34), .775 - z / L) + up_ * .012)
+        L = .30
+        return hat(brim(a + x / .40, .775 - z / L) + up_ * .012)
     s = .5 if a < pi else -.5
-    g = onto(flat(flame(w, h, s), .012, .006, 3), fn)
+    g = onto(flat(flame(w, h, s), .012, .006, 2), fn)
     g.col[:, :3] = mix(EMBER0, EMBER2, smoothstep(g.p0[:, 2], 0, h))
     m.add(brim_w(g.use('cloth').surface('smooth')))
 
 # The crown rises, leans over and ends in one bold curl, on her right side, away from the book.
 E = A(-1, 0, 0)        # seen side on from all four battle diagonals
 curl = [(0, -.01), (.0, .11), (.0, .225), (.035, .345), (.125, .445), (.265, .480), (.400, .425), (.455, .305), (.400, .200), (.290, .195), (.265, .285)]
-rad = [.214, .180, .146, .116, .091, .072, .058, .047, .037, .028, .018]
+rad = [.194, .165, .137, .112, .090, .072, .058, .047, .037, .028, .018]
 UP = unit(A(0, -.26, 1))       # upright once the head leans back
 P0 = hat((0, 0, 0))
 curl = [(a * 1.08, b * 1.05) for a, b in curl]
 P = np.array([P0 + E * a + (UP if i > 1 else unit(UP + RT[:, 2] * (2 - i))) * b for i, (a, b) in enumerate(curl)])
 crown = m.chain('hat', [P[1], P[3], P[4], P[5], P[6], P[8], P[10]], 'hat')
-g = tube(P, rad, 32, 5, up=(0, 1, 0))
+g = tube(P, rad, 28, 5, up=(0, 1, 0))
 arc_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
 g.col[:, :3] = mix(WINE1, WINE2, smoothstep(g.v[:, 2], 1.15, 1.6))
 near = np.linalg.norm(g.v - P[-1], axis=1)
@@ -492,13 +489,13 @@ def crown_ring(z, off, ang=ang[::2]):
     return c + r * (np.outer(sin(ang), x) - np.outer(cos(ang), y))
 
 
-g = rings([crown_ring(z, o) for z, o in ((.020, 0), (.024, .012), (.045, .015), (.075, .015), (.096, .012), (.100, 0))]).paint(CREAM1).use('cloth').surface('smooth')
+g = rings([crown_ring(z, o) for z, o in ((.045, 0), (.049, .012), (.070, .015), (.100, .015), (.121, .012), (.125, 0))]).paint(CREAM1).use('cloth').surface('smooth')
 m.add(g.grad(CREAM0, CREAM1, 'z'), 'hat')
-for z in (.024, .096):
+for z in (.049, .121):
     q = [crown_ring(z + .0085 * sin(s), .014 + .0085 * cos(s)) for s in sec]
     m.add(rings(q + [q[0]]).paint(GOLD1).use('metal'), 'hat')
-fr = crown_ring(.06, .022)[0]
-no = unit(fr - (P[0] + (P[1] - P[0]) * .5))
+fr = crown_ring(.092, .022)[0]
+no = unit(fr - (P[0] + (P[1] - P[0]) * .77))
 m.add(ball((.056, .018, .056), 32, 12).aim(fr, ax, no).paint(GOLD1).use('metal'), 'hat')
 m.add(flat(flame(.062, .082, .4), .012, .010, 4).move(0, 0, -.036).aim(fr + no * .017, ax, no).grad(EMBER0, EMBER2, 'z').use('cloth').surface('smooth'), 'hat')
 
@@ -734,7 +731,7 @@ STANCE = {
     'arm1.L': (0, 12, -16), 'arm2.L': (0, -28, -14), 'hand.L': (0, -10, 0),
     'arm1.R': (0, -34, 26), 'arm2.R': (0, 78, 26), 'hand.R': (0, 6, 0),
     'book': dict(rot=(-40, 6, -10), loc=tuple(HOME - BC)), 'bookA': (0, 0, -13), 'bookB': (0, 0, 13),
-    **{f'page{i}': dict(rot=(0, 0, (-3, -8, -15)[i - 1]), loc=(0, APART * i, 0)) for i in (1, 2, 3)}, 'page1b': (0, 0, 2), 'page2b': (0, 0, 5), 'page3b': (0, 0, 9),
+    **{f'page{i}': dict(rot=(0, 0, (-3, -8, -15)[i - 1]), loc=(0, APART * i * KB, 0)) for i in (1, 2, 3)}, 'page1b': (0, 0, 2), 'page2b': (0, 0, 5), 'page3b': (0, 0, 9),
     'foot.L': dict(rot=(0, 0, 14), loc=(0, AHEAD, 0)), 'foot.R': dict(rot=(0, 0, -14), loc=(0, AHEAD, 0)),
 }
 m.stance(STANCE)
@@ -828,6 +825,9 @@ def drag(L, keys, air=None, loop=False, breeze=1.0, amp=1.0):
         d['brimB'] = (cl(lift - ty * 160, 26) - fl * 2.4 * math.sin(ph), 0, 0)
         d['brim.L'] = (0, -lift * .9 - fl * 2.0 * math.sin(ph + .8), 0)
         d['brim.R'] = (0, lift * .9 + fl * 2.0 * math.sin(ph + 1.2), 0)
+        for i, b in enumerate(pony):
+            wx, wy, wz = vt[max(f - 2 * i, 0)] * e
+            d[b] = (cl(-wy * 300 + wz * 160, 20) + fl * 3.5 * math.sin(ph - .9 * i), 0, cl(-wx * 340, 24) + fl * 5 * math.sin(ph + .6 - .9 * i))
         for n, s in (('.L', 1), ('.R', -1)):
             d['lock' + n] = (cl(-ty * 300, 20) + fl * 3 * math.sin(2 * ph + s), cl(tx * 300, 20) + fl * 4 * math.sin(2 * ph + .6 * s), 0)
             d['sleeve' + n] = (cl(-ty * 260, 22) + fl * 3 * math.sin(ph + s), cl(tx * 260, 22) + fl * 2.5 * math.sin(ph + .5), 0)
@@ -860,7 +860,7 @@ def fxg(g, c, al=1.0):
 
 def fireball(r, at, bone, tails=6):
     """A clean round flame flying towards -Y: core, two shells and a swirl of tongues behind it."""
-    k = 24 if r > .3 else 20
+    k = 28 if r > .5 else 23
     m.add(fxg(ball(r * .62, 12, 8), FX3).move(*at), bone)
     g = fxg(ball(r * .84, k, k // 2), FX2, .6)
     m.add(g.move(*at), bone)
@@ -869,37 +869,37 @@ def fireball(r, at, bone, tails=6):
     for i in range(tails):
         a = 2 * pi * i / tails
         s = lambda b, q, y: A(r * q * cos(b), r * y, r * q * sin(b))
-        L = 3.6 if i % 2 else 2.7
+        L = 3.3 if i % 2 else 2.5
         p = [s(a, .66, .10), s(a + .25, .74, .60), s(a + .7, .62, L * .45), s(a + 1.15, .36, L * .75), s(a + 1.6, .14, L)]
-        g = tube(p, [r * .16, r * .36, r * .29, r * .16, 0], 8 if r > .3 else 6, 4 if r > .3 else 3, cap='flat').use('fx')
+        g = tube(p, [r * .16, r * .36, r * .29, r * .16, 0], 7, 4, cap='flat').use('fx')
         t = smoothstep(g.v[:, 1], r * -.2, r * L)
         g.col[:, :3] = mix(FX1, FX0, t)
-        g.col[:, 3] = .95 - .55 * t
+        g.col[:, 3] = 1 - .12 * t
         m.add(g.move(*at), bone)
 
 
 ORG = A(1.50, -.70, 1.45)       # where the fires leave the page
-MEET, HIT = A(0, -3.9, 1.55), A(0, -6.3, 1.5)
+MEET, HIT = A(0, -4.4, 1.6), A(0, -7.4, 1.5)
 balls = []
 for i in range(3):
     b = m.bone(f'fx_ball{i}', ORG, ORG + A(0, -.2, 0), 'root')
-    fireball(.17, ORG, b, 5)
+    fireball(.38, ORG, b, 5)
     balls.append(b)
     for j in range(2):
         e = m.bone(f'fx_ember{i}{j}', ORG, ORG + A(0, -.1, 0), 'root')
-        r = (.062, .040)[j]
-        m.add(fxg(ball(r, 10, 6), FX2).move(*ORG), e)
-        m.add(fxg(ball(r * 1.6, 10, 6), FX0, .45).move(*ORG), e)
+        r = (.105, .070)[j]
+        m.add(fxg(ball(r, 8, 5), FX2).move(*ORG), e)
+        m.add(fxg(ball(r * 1.6, 10, 5), FX0, .45).move(*ORG), e)
 m.bone('fx_big', MEET, MEET + A(0, -.3, 0), 'root')
-fireball(.40, MEET, 'fx_big', 8)
+fireball(.74, MEET, 'fx_big', 8)
 m.bone('fx_join', MEET, MEET + A(0, 0, .3), 'root')
-m.add(ring(.62, .030, 56, 6).rot(90, 0, 0).move(*MEET).paint(FX3, .9).use('fx'), 'fx_join')
-m.add(ring(.78, .016, 56, 6).rot(90, 0, 0).move(*MEET).paint(FX1, .8).use('fx'), 'fx_join')
+m.add(ring(1.02, .042, 56, 6).rot(90, 0, 0).move(*MEET).paint(FX3, .9).use('fx'), 'fx_join')
+m.add(ring(1.24, .022, 56, 6).rot(90, 0, 0).move(*MEET).paint(FX1, .8).use('fx'), 'fx_join')
 
 # Burst: a white heart, two crowns of flame petals and a ring.
 m.bone('fx_heart', HIT, HIT + A(0, 0, .3), 'root')
-m.add(fxg(ball(.48, 32, 18), FX3).move(*HIT), 'fx_heart')
-m.add(fxg(ball(.66, 32, 18), FX2, .55).move(*HIT), 'fx_heart')
+m.add(fxg(ball(.72, 22, 11), FX3).move(*HIT), 'fx_heart')
+m.add(fxg(ball(.95, 24, 12), FX2, .55).move(*HIT), 'fx_heart')
 m.bone('fx_petals', HIT, HIT + A(0, 0, .3), 'root')
 m.bone('fx_petals2', HIT, HIT + A(0, 0, .3), 'root')
 crown_ = [(2 * pi * i / 8, .10, i % 2) for i in range(8)] + [(2 * pi * (i + .5) / 6, .85, 0) for i in range(6)] \
@@ -911,7 +911,7 @@ for i, (a, el, i_) in enumerate(crown_):
     g = tube([d * .25, d * .55 + s * .05, d * .9 + s * .16, d * L + s * .36], [.14, .21, .12, 0], 8, 3, cap='flat').use('fx')
     t = smoothstep(np.linalg.norm(g.v, axis=1), .35, L)
     g.col[:, :3] = mix(FX2, FX0, t)
-    g.col[:, 3] = .95 - .35 * t
+    g.col[:, 3] = 1 - .1 * t
     m.add(g.move(*HIT), 'fx_petals' if i_ else 'fx_petals2')
 m.bone('fx_shock', HIT, HIT + A(0, 0, .3), 'root')
 m.add(ring(1.25, .045, 64, 6).scale(1, 1, .6).move(*HIT).paint(FX2, .85).use('fx'), 'fx_shock')
@@ -919,7 +919,7 @@ m.add(ring(1.42, .020, 64, 6).move(*HIT).paint(FX0, .7).use('fx'), 'fx_shock')
 sparks = []
 for i in range(8):
     b = m.bone(f'fx_spark{i}', HIT, HIT + A(0, 0, .1), 'root')
-    m.add(fxg(ball(.075, 10, 6), FX2).move(*HIT), b)
+    m.add(fxg(ball(.075, 8, 5), FX2).move(*HIT), b)
     m.add(fxg(ball(.115, 10, 6), FX0, .45).move(*HIT), b)
     sparks.append(b)
 
@@ -972,6 +972,14 @@ for i in range(16):
     g = flat(flame(.12, .19 if i % 2 else .13, 0), .012, .006, 2).move(0, 0, R * 1.04).rot(0, 360 * i / 16, 0).rot(0, 0, 180).move(*CO)
     m.add(g.grad(FX2, FX1, 'x').use('fx'), 'fx_halo')
 
+# The book, drawn in: everything modelled around BC.
+for n, (h, t, q) in list(m.bones.items()):
+    if h[0] > 2.5:
+        m.bones[n] = (BC + (h - BC) * KB, BC + (t - BC) * KB, q)
+for g in m.parts:
+    if g.v[:, 0].mean() > 2.5:
+        g.v = BC + (g.v - BC) * KB
+
 # ---------------------------------------------------------------- idle
 
 blink = lambda k: {'eye.L': dict(scale=(1, k, 1)), 'eye.R': dict(scale=(1, k, 1))}
@@ -999,28 +1007,28 @@ glare = {'eye.L': dict(scale=(1.05, .72, 1)), 'eye.R': dict(scale=(1.05, .72, 1)
 over = lambda *z: tuple((v, -16) for v in z)       # pages that have turned to the other side lie bent over it
 keys = {
     0: {**hems(0, 0), **blink(1), 'foot.R': dict(loc=(0, 0, 0))},
-    6: {**book((1.42, .0, .98), (-22, 2, 20), .12), 'hips': dict(loc=(.02, .03, -.07), rot=(4, 0, -8)), 'chest': (8, 0, -10), 'head': (2, 4, -4),
+    6: {**book((1.34, .0, .98), (-22, 2, 20), .12), 'hips': dict(loc=(.02, .03, -.07), rot=(4, 0, -8)), 'chest': (8, 0, -10), 'head': (2, 4, -4),
         **arms((-30, 20, 30, 20), (-40, 20, 40, 20)), 'foot.R': dict(loc=(0, 0, 0)), **hems(0, 0)},
     11: {**book((1.38, .08, 1.22), (-10, 0, 32), 0), 'hips': dict(loc=(.055, .07, .035), rot=(-9, 6, -16)), 'chest': (-12, 5, -14), 'head': (-2, -6, 14),
          **arms((34, 10, 42, 6), (40, 14, 48, 10)), 'foot.R': dict(loc=(-.01, -.07, .17), rot=(-26, 0, 0)), **hems(38, .17),
          'brow.L': dict(loc=(0, 0, .010)), 'brow.R': dict(loc=(0, 0, .006))},
     13: {'foot.R': dict(loc=(-.01, -.08, .18), rot=(-24, 0, 0)), **hems(38, .18), **book((1.37, .09, 1.25), (-8, 0, 33), 0)},
     STAMP: {'foot.R': dict(loc=(-.01, -.05, 0)), **hems(4, 0), 'hips': dict(loc=(-.03, -.09, -.12), rot=(12, -5, 10)), 'chest': (16, -3, 16), 'head': (-20, 4, -12),
-            **arms((-34, 34, -8, 20), (-36, 30, -6, 30)), **book((1.50, -.08, 1.02), (-26, 2, 12), .05), **glare},
-    OPEN: {**book((1.65, -.16, 1.14), (-42, 3, -8), 1.10, (-60, -70, -60)), **hems(0, 0)},
-    22: {**book((1.65, -.10, 1.13), (-46, 3, -9), 1.04, over(-118, -95, -60)), 'hips': dict(loc=(-.02, -.11, -.05), rot=(6, -3, 6)), 'chest': (6, -2, 8), 'head': (-14, 4, -8),
-         **arms((14, 30, 14, 10), (10, 76, 6, 8))},
-    26: book((1.67, -.08, 1.12), (-44, 3, -9), 1.0, over(-134, -122, -98)),
-    30: {**book((1.67, -.09, 1.13), (-44, 3, -9), 1.0, over(-134, -124, -112)), 'hips': dict(loc=(-.02, -.12, -.05), rot=(5, -3, 7)), 'chest': (5, -2, 10), 'head': (-12, 4, -10),
-         **arms((16, 34, 16, 12), (14, 78, 4, 6))},
-    JOIN: {'hips': dict(loc=(-.02, -.05, -.10), rot=(-3, -2, -4)), 'chest': (-5, 0, -6), 'head': (-6, 0, 2), **arms((0, 20, 30, 20), (6, 26, 62, 30))},
+            **arms((-20, 24, 0, 10), (8, -34, 6, 0)), **book((1.40, -.08, 1.02), (-26, 2, 12), .05), **glare},
+    OPEN: {**book((1.52, -.16, 1.14), (-42, 3, -8), 1.10, (-60, -70, -60)), **hems(0, 0)},
+    22: {**book((1.52, -.10, 1.13), (-46, 3, -9), 1.04, over(-118, -95, -60)), 'hips': dict(loc=(-.02, -.11, -.05), rot=(6, -3, 6)), 'chest': (6, -2, 8), 'head': (-14, 4, -8),
+         **arms((14, 20, 14, 4), (22, -14, 4, 0))},
+    26: {**arms(None, (20, 34, 2, 0)), **book((1.54, -.08, 1.12), (-44, 3, -9), 1.0, over(-134, -122, -98))},
+    30: {**book((1.54, -.09, 1.13), (-44, 3, -9), 1.0, over(-134, -124, -112)), 'hips': dict(loc=(-.02, -.12, -.05), rot=(5, -3, 7)), 'chest': (5, -2, 10), 'head': (-12, 4, -10),
+         **arms((16, 26, 16, 6), (14, 80, 2, 2))},
+    JOIN: {'hips': dict(loc=(-.02, -.05, -.10), rot=(-3, -2, -4)), 'chest': (-5, 0, -6), 'head': (-6, 0, 2), **arms((10, 0, 14, 0), (26, -30, 12, 0))},
     BANG - 2: {'hips': dict(loc=(-.02, -.16, -.06), rot=(9, -3, 12)), 'chest': (10, -2, 16), 'head': (-20, 4, -16), **arms((22, 6, 8, 0), (18, 82, 0, 4)),
-               **book((1.67, -.09, 1.13), (-45, 3, -9), 1.0, over(-134, -124, -112))},
+               **book((1.54, -.09, 1.13), (-45, 3, -9), 1.0, over(-134, -124, -112))},
     BANG + 6: {'hips': dict(loc=(-.02, -.14, -.05), rot=(8, -3, 11)), 'chest': (9, -2, 15), 'head': (-20, 4, -16), **arms((20, 8, 10, 0), (16, 80, 2, 4)),
-               **book((1.67, -.08, 1.12), (-44, 3, -9), 1.0, over(-132, -118, -90)), **glare, 'foot.R': dict(loc=(-.01, -.05, 0))},
-    BANG + 12: {**book((1.66, -.04, 1.08), (-42, 5, -10), 1.0, over(-95, -65, -34)), 'foot.R': dict(loc=(-.005, -.025, .05), rot=(-6, 0, 0)), **blink(1.1),
+               **book((1.54, -.08, 1.12), (-44, 3, -9), 1.0, over(-132, -118, -90)), **glare, 'foot.R': dict(loc=(-.01, -.05, 0))},
+    BANG + 12: {**book((1.52, -.04, 1.08), (-42, 5, -10), 1.0, over(-95, -65, -34)), 'foot.R': dict(loc=(-.005, -.025, .05), rot=(-6, 0, 0)), **blink(1.1),
                 'brow.L': dict(loc=(0, 0, .010)), 'brow.R': dict(loc=(0, 0, .006))},
-    BANG + 17: {**book((1.60, -.01, 1.05), (-40, 6, -10), 1.0, (-45, -20, -8)), 'foot.R': dict(loc=(0, 0, 0)),
+    BANG + 17: {**book((1.47, -.01, 1.05), (-40, 6, -10), 1.0, (-45, -20, -8)), 'foot.R': dict(loc=(0, 0, 0)),
                 'hips': dict(loc=(0, 0, .0), rot=(-2, 0, 0)), 'chest': (-3, 0, 0), 'head': (2, -6, 4), **arms((-6, 14, 32, 16), (-24, 30, 84, 26))},
 }
 
@@ -1042,7 +1050,7 @@ def fly(i, f):
     ax_ = unit(MEET - ORG)
     e1 = unit(np.cross(ax_, up_))
     e2 = np.cross(e1, ax_)
-    R_ = .62 * sin(pi * min(t * 1.02, 1)) ** .8
+    R_ = .95 * sin(pi * min(t * 1.02, 1)) ** .8
     p = 2 * pi * (i / 3 + 1.2 * t) + pi / 2
     return c + R_ * (cos(p) * e1 + sin(p) * e2)
 
@@ -1050,25 +1058,25 @@ def fly(i, f):
 for i, b in enumerate(balls):
     for f in range(T0, JOIN + 1):
         v = fly(i, min(f + .5, JOIN)) - fly(i, max(f - .5, T0))
-        s = float(np.interp(f, [T0, T0 + 3, JOIN - 1, JOIN], [HIDDEN, 1, 1, HIDDEN]))
+        s = float(np.interp(f, [T0, T0 + 2, T0 + 6, JOIN - 1, JOIN], [HIDDEN, .5, 1, 1, HIDDEN]))
         keys.setdefault(f, {})[b] = dict(loc=tuple(fly(i, f) - ORG), rot=aim_v(v), scale=s)
     for j in range(2):
         lag = (4.2, 6.2)[j]
         for f in range(T0 + 3, JOIN + 5):
             s = float(np.interp(f, [T0 + 3, T0 + 8, JOIN + 1, JOIN + 4], [HIDDEN, 1, 1, HIDDEN]))
             keys.setdefault(f, {})[f'fx_ember{i}{j}'] = dict(loc=tuple(fly(i, max(f - lag, T0)) - ORG), scale=s)
-for f, y, s in ((JOIN - 2, 0, HIDDEN), (JOIN, 0, 1.1), (JOIN + 1, -.12, .95), (JOIN + 2, -.45, 1), (JOIN + 4, -1.5, 1), (BANG, -2.4, 1), (BANG + 1, -2.4, HIDDEN)):
+for f, y, s in ((JOIN - 2, 0, HIDDEN), (JOIN, 0, 1.1), (JOIN + 1, -.12, .95), (JOIN + 2, -.55, 1), (JOIN + 4, -1.8, 1), (BANG, -3.0, 1), (BANG + 1, -3.0, HIDDEN)):
     keys.setdefault(f, {})['fx_big'] = dict(loc=(0, y, y * .02), scale=s)
 for i, b in enumerate(sparks):
     a = 2 * pi * i / 8 + .3
     d = A(cos(a), sin(a) * .9, .55 + .35 * (i % 3))
     for f, k in ((BANG, .1), (BANG + 4, .95), (BANG + 9, 1.35), (BANG + 15, 1.6)):
-        keys.setdefault(f, {})[b] = dict(loc=tuple(d * k - A(0, 0, .0035) * (f - BANG) ** 2),
-                                         scale={0: HIDDEN, 4: 1, 9: .8, 15: HIDDEN}[f - BANG])
-keys.setdefault(BANG, {})['fx_petals'] = dict(rot=(0, 0, 0), scale=.35)
+        keys.setdefault(f, {})[b] = dict(loc=tuple(d * k * 1.5 - A(0, 0, .0035) * (f - BANG) ** 2),
+                                         scale={0: HIDDEN, 4: 1.7, 9: 1.3, 15: HIDDEN}[f - BANG])
+keys.setdefault(BANG, {})['fx_petals'] = dict(rot=(0, 0, 0), scale=.55)
 keys.setdefault(BANG - 1, {})['fx_petals'] = dict(scale=HIDDEN)
-keys.setdefault(BANG + 3, {})['fx_petals'] = dict(rot=(0, 0, 25), scale=1)
-keys.setdefault(BANG + 7, {})['fx_petals'] = dict(rot=(0, 0, 45), scale=1.08)
+keys.setdefault(BANG + 3, {})['fx_petals'] = dict(rot=(0, 0, 25), scale=1.5)
+keys.setdefault(BANG + 7, {})['fx_petals'] = dict(rot=(0, 0, 45), scale=1.6)
 keys.setdefault(BANG + 12, {})['fx_petals'] = dict(rot=(0, 0, 60), scale=HIDDEN)
 m.clip('attack', ATT, drag(ATT, keys), fx=[
     dict(bone='fx_stamp', start=STAMP - 1, peak=STAMP + 3, hold=STAMP + 5, end=STAMP + 11),
@@ -1077,8 +1085,8 @@ m.clip('attack', ATT, drag(ATT, keys), fx=[
     dict(bone='fx_pageglow', start=OPEN - 1, peak=OPEN + 5, hold=OPEN + 5, end=OPEN + 9, scale=1.9),
     dict(bone='fx_join', start=JOIN - 3, peak=JOIN + 2, hold=JOIN + 2, end=JOIN + 6, scale=1.25),
     dict(bone='fx_heart', start=BANG - 1, peak=BANG + 2, hold=BANG + 3, end=BANG + 9),
-    dict(bone='fx_petals2', start=BANG - 1, peak=BANG + 4, hold=BANG + 6, end=BANG + 13, scale=1.05),
-    dict(bone='fx_shock', start=BANG - 1, peak=BANG + 6, hold=BANG + 7, end=BANG + 13, scale=1.2),
+    dict(bone='fx_petals2', start=BANG - 1, peak=BANG + 4, hold=BANG + 6, end=BANG + 13, scale=1.55),
+    dict(bone='fx_shock', start=BANG - 1, peak=BANG + 6, hold=BANG + 7, end=BANG + 13, scale=1.65),
 ], hit=BANG)
 
 # ---------------------------------------------------------------- defend: the book slams shut in front of her
@@ -1094,7 +1102,7 @@ def shield(pos, lean, k=0.0):
     R_ = Matrix.Rotation(math.radians(lean), 3, 'X') @ Matrix.Rotation(math.radians(90), 3, 'Z')
     e = R_.to_euler('XYZ')
     # the bone sits on the spine: shift so that `pos` is the middle of the cover
-    mid = np.array(R_) @ A(0, -(BW / 2), 0)
+    mid = np.array(R_) @ A(0, -(BW / 2) * KB, 0)
     return book(np.asarray(pos, float) - mid, [math.degrees(v) for v in e], k)
 
 
@@ -1110,7 +1118,7 @@ keys = {
     G1 - 4: {**shield((0, -.82, .79), -29), **duck, 'head': (-6, -14, 14), **blink(1.1)},       # a quick look round the edge
     G1: {**shield((0, -.82, .81), -27), **duck, 'head': (-4, -12, 12), **blink(1.1)},
     49: {**book((1.38, -.46, 1.12), (-34, 4, 20), .5), 'hips': dict(loc=(0, .04, .015), rot=(-3, 0, 0)), 'chest': (-3, 0, 0), 'head': (-2, 4, 0), **blink(1)},
-    55: {**book((1.60, -.03, 1.06), (-41, 6, -10), 1)},
+    55: {**book((1.47, -.03, 1.06), (-41, 6, -10), 1)},
 }
 for f, r in ((8, -40), (G0 + 4, 0), (30, 45), (G1, 75), (G1 + 6, 90)):
     keys.setdefault(f, {})['fx_halo'] = dict(rot=(0, r, 0), scale={8: HIDDEN, G1 + 6: HIDDEN}.get(f, 1))
@@ -1119,5 +1127,5 @@ for f, r, s in ((9, 60, HIDDEN), (G0 + 2, 20, 1.08), (G0 + 5, 10, 1), (22, 0, 1.
 m.clip('defend', DEF, drag(DEF, keys), guard=(G0, G1))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=24, yaw=-28, pitch=14, zoom=1.08, shift=(-.05, -.09)), ao_tint='#5a1a2a',
+    m.finish(card=dict(clip='attack', frame=23, yaw=-24, pitch=14, zoom=1.0, shift=(.03, -.03)), ao_tint='#5a1a2a',
              ao=0 if '--draft' in sys.argv else .55)
