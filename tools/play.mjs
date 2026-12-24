@@ -65,40 +65,34 @@ try {
     }
     await shot('over');
   } else if (mode === 'every') {
-    // Straight to the stage: each monster attacks the next one along, first from your side and then from the rival's.
-    const all = await p.evaluate(async () => {
-      const { createStage } = await import('/viewer/topdown.js');
-      window.cards = (await (await fetch('assets/monsters/index.json')).json()).filter((c) => c.battle);
-      document.getElementById('start').hidden = true; document.body.classList.remove('choosing'); document.body.classList.add('fight');
-      window.stage = createStage(document.getElementById('view')); stage.run();
-      return cards.map((c) => c.slug);
-    });
-    const list = o.only ? o.only.split(',') : all;
-    for (const slug of list) for (const who of ['you', 'foe']) {
-      await p.evaluate(async ([slug, who, guard]) => {
-        const i = cards.findIndex((c) => c.slug === slug), a = cards[i], t = cards[(i + 4) % cards.length], T = who === 'you' ? 'foe' : 'you';
-        await stage.place(who === 'you' ? a : t, who === 'you' ? t : a, who);
-        stage.run();
-        await new Promise((ok) => { stage.fight({ who, guard, fall: guard ? [] : [T], onHit: () => setTimeout(() => { stage.stop(); ok(); }, 90) }); });
-      }, [slug, who, !!o.guard]);
-      await shot(`every_${slug}_${who}`);
-      await p.evaluate(() => { stage.run(); stage.skip(); });
+    // Each monster arrives and strikes the next one along; pictures of the entrance and of the hit.
+    const all = await p.evaluate(() => Object.values(game.d.cards).map((c) => c.slug)), list = o.only ? o.only.split(',') : all;
+    await p.evaluate(() => { game.pace = 0.01; game.world.stop(); });
+    for (const slug of list) {
+      const other = all[(all.indexOf(slug) + 5) % all.length];
+      await p.evaluate(async ([a, b, g, guard]) => {
+        const w = game.world, c = game.d.cards, m = (slug, pos = 'atk') => ({ id: Math.random(), slug, pos, hidden: false }), none = () => [null, null, null, null, null], f = [none(), none()];
+        document.body.classList.remove('choosing'); await w.setGround(g);
+        w.sync({ side: f.map((x) => ({ field: x, back: none() })), cards: c }); await w.go(1.2, 0.1);
+        f[0][2] = m(a); f[1][1] = m(b, guard ? 'def' : 'atk'); w.sync({ side: f.map((x) => ({ field: x, back: none() })), cards: c });
+        await Promise.all([w.field[0][2].body, w.field[1][1].body]); const go = w.present(0, 2, true); await w.go(1, 0.05); w.draw(); window.go = go;
+      }, [slug, other, o.ground ?? 'arena', !!o.guard]);
+      await shot(`every_${slug}_summon`);
+      await p.evaluate(async (guard) => { const w = game.world; await w.go(2.5, 0.05); let hit = false; const f = w.fight([0, 2], [1, 1], { fall: guard ? [] : ['b'], close: true, onHit: () => { hit = true; } }); for (let i = 0; i < 300 && !hit; i++) await w.go(0.05, 0.05); await w.go(0.05, 0.05); w.draw(); window.f = f; }, !!o.guard);
+      await shot(`every_${slug}_hit`);
+      await p.evaluate(async () => { await game.world.go(4, 0.1); });
     }
   } else {
-    // A set position: a strong monster of yours, a defender and a weak one opposite.
-    await p.evaluate(([a, b]) => {
-      game.begin(a, b, 3); const d = game.d; d.turn = 3; d.player = 0; game.pace = 0.5;
+    // A set position on the table: both sides filled, one attack.
+    await p.evaluate(async ([a, b, g]) => {
+      game.pace = 0.01; game.begin(a, b, 3); const w = game.world; w.stop(); const d = game.d; d.turn = 3; d.player = 0;
       const by = (n) => Object.values(d.cards).filter((c) => c.deck === n).sort((x, y) => x.level - y.level), m = (c, o) => ({ id: 900 + Math.random(), slug: c.slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, ...o });
-      const A = by(a), B = by(b);
-      d.side[0].field[2] = m(A[1]); d.side[0].field[1] = m(A[0]); d.side[0].field[3] = m(A[0], { pos: 'def' }); d.side[1].field[2] = m(B[0]); d.side[1].field[1] = m(B[2], { pos: 'def', hidden: true }); game.draw();
-    }, [names[0], names.at(-1)]);
-    await p.click('#f0 button[data-z="2"]'); await shot('aim');
-    await p.click(`#f1 button[data-z="${o.guard ? 1 : 2}"]`);
-    await p.waitForFunction(() => document.body.classList.contains('fight'), null, { timeout: 30000, polling: 30 });
-    if (o.guard) { await p.waitForFunction(() => game.stage.side.foe?.clip === 'defend', null, { timeout: 40000, polling: 30 }); await p.waitForTimeout(+o.guard); }
-    else await p.waitForFunction(() => document.getElementById('harm').textContent, null, { timeout: 40000, polling: 30 });
-    await shot('battle');
-    await p.click('#skip'); await idle(); await shot('after');
+      const A = by(a), B = by(b), f0 = d.side[0].field, f1 = d.side[1].field;
+      f0[0] = m(A[0]); f0[1] = m(A[1]); f0[2] = m(A.at(-1)); f0[3] = m(A[2], { pos: 'def' }); f1[0] = m(B[0]); f1[1] = m(B[1], { pos: 'def' }); f1[2] = m(B.at(-1)); f1[3] = m(B[2], { hidden: true, pos: 'def' }); d.side[1].back[2] = { kind: 'pit' };
+      if (g) await w.setGround(g);
+      game.draw(); await Promise.all(w.field.flat().filter(Boolean).map((s) => s.body)); await w.go(2.5, 0.05); w.draw(); game.draw();
+    }, [o.a ?? names[0], o.b ?? names.at(-1), o.ground]);
+    await shot(`board_${o.ground ?? 'own'}`);
   }
   need(!errs.length, 'errors');
   console.log('ok');
