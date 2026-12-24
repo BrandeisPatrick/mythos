@@ -30,7 +30,8 @@ export function spellCard(s, name = s.name, deck = 'Dragon') { // the home groun
   const e = el('div', 'card spell');
   e.style.cssText = s.trap ? '--f:#a33a73;--ft:#fff;--g1:#f3b8d8;--g2:#5a1a40' : '--f:#1f7f78;--ft:#fff;--g1:#b5ede2;--g2:#0f4f4e';
   const art = el('i'), im = new Image(); im.alt = ''; im.src = `${SPELLART}${s.kind === 'field' ? `field_${deck.toLowerCase()}` : s.kind}.webp`; art.append(im);
-  e.append(el('b', '', name), art, el('span', 'nums', s.trap ? 'Trap' : 'Spell'));
+  const b = el('b', '', name); if (name.length > 13) b.style.fontSize = `calc(var(--w)*${(1.68 / name.length).toFixed(3)})`; // long names stay on the card
+  e.append(b, art, el('span', 'nums', s.trap ? 'Trap' : 'Spell'));
   return e;
 }
 export const cardBack = () => { const e = el('div', 'card back'); e.innerHTML = '<svg viewBox="0 0 59 86" aria-hidden="true"><path d="M29.5 13l6.5 18.5L52 43 36 54.5 29.5 73 23 54.5 7 43l16-11.5z"/><circle cx="29.5" cy="43" r="7.5"/></svg>'; return e; };

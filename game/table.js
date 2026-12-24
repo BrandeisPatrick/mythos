@@ -231,6 +231,7 @@ function open() {
 }
 function choose() {
   document.body.classList.add('choosing'); $('table').inert = true; $('over').hidden = true;
+  const n = Object.keys(decks).length; $('decks').style.setProperty('--n', [5, 4, 3].find((k) => n % k === 0) ?? 5); // full rows
   $('decks').replaceChildren(...Object.entries(decks).map(([name, list]) => {
     const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name], [g1, g2] = ELEMENT[boss.attribute];
     b.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`;

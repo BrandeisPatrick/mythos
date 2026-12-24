@@ -94,26 +94,52 @@ def ngon(r, n=6, x=0.0, z=0.0, a0=0.0):
 
 # ---------------------------------------------------------------- solids
 
+def dense(p, step=.03):
+    """Even points along an outline, so that the rounding for the pictures stays smooth."""
+    o = []
+    for a, b in zip(p, np.roll(p, -1, 0)):
+        n = max(1, int(round(np.linalg.norm(b - a) / step)))
+        o += [a + (b - a) * i / n for i in range(n)]
+    return np.array(o)
+
+
+def cap(q, base, y, flip=False):
+    """Fill a flat outline with rings that shrink to its middle: no large many-sided face that could crease."""
+    c, n, v, f = q.mean(0), len(q), [], []
+    for i, t in enumerate((.93, .62, .30)):
+        r = c + (q - c) * t
+        v.append(np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]))
+        k0, k1 = (base[0] if i == 0 else base[1] + (i - 1) * n), base[1] + i * n
+        f += [(k0 + j, k0 + (j + 1) % n, k1 + (j + 1) % n, k1 + j) for j in range(n)]
+    v.append(np.array([[c[0], y, c[1]]]))
+    m_ = base[1] + 3 * n
+    f += [(m_ - n + j, m_ - n + (j + 1) % n, m_) for j in range(n)]
+    return v, [t[::-1] for t in f] if flip else f
+
+
 def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
     """A raised flat panel: rings [(inset, height)...] rising towards -Y from a buried foot, then a cap."""
-    p = ccw(poly)
+    p = dense(ccw(poly))
     n, v = len(p), [np.column_stack([p[:, 0], np.full(len(p), deep), p[:, 1]])]
     for ins, h in prof:
         q = inset(p, ins) if ins else p
         v.append(np.column_stack([q[:, 0], np.full(n, -h), q[:, 1]]))
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof)) for j in range(n)]
-    f.append(tuple(range(len(prof) * n, (len(prof) + 1) * n)))
+    cv, cf = cap(q, (len(prof) * n, (len(prof) + 1) * n), -prof[-1][1])
+    v, f = v + cv, f + cf
     return paint(Geo(np.vstack(v), f, sharp=sharp), key, lo=lo, hi=hi)
 
 
 def slab(poly, t, key='G', b=.008, sharp=55):
     """Free plate with both faces chamfered, centred on Y = 0."""
-    p = ccw(poly)
+    p = dense(ccw(poly))
     n, b = len(p), min(b, t * .45)
     q = inset(p, b)
     v = [np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]) for r, y in ((q, t / 2), (p, t / 2 - b), (p, b - t / 2), (q, -t / 2))]
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(3) for j in range(n)]
-    f += [tuple(range(n - 1, -1, -1)), tuple(range(3 * n, 4 * n))]
+    c1, f1 = cap(q, (3 * n, 4 * n), -t / 2)
+    c0, f0 = cap(q, (0, 7 * n + 1), t / 2, True)
+    v, f = v + c1 + c0, f + f1 + f0
     return paint(Geo(np.vstack(v), f, sharp=sharp), key)
 
 
@@ -186,25 +212,13 @@ def hose(pts, r, key='C', rib=.05, sides=10, res=10):
                   for a, b in ((p[0], p[2]), (p[-1], p[-3]))]
 
 
-FONT = {'0': '0006464000', '6': '460600404303'}
+GLYPH = {'0': [(0, 0, 1, 7), (4, 0, 5, 7), (1, 0, 4, 1), (1, 6, 4, 7)], '6': [(0, 0, 1, 7), (1, 6, 5, 7), (1, 0, 5, 1), (1, 3, 5, 4), (4, 1, 5, 3)]}
 
 
-def text(s, size=.1, w=1.0):
-    """Lettering, `size` tall, centred on (0, 0): short quads [(x, z)...] that can follow a curve."""
-    u, o = size / 6, []
-    x0 = -(len(s) * 5.6 - 1.6) * u / 2
-    for i, c in enumerate(s):
-        for run in FONT[c].split():
-            p = np.array([(int(run[j]), int(run[j + 1])) for j in range(0, len(run), 2)], float) * u
-            for a, b in zip(p[:-1], p[1:]):
-                L = np.linalg.norm(b - a)
-                d = (b - a) / L
-                nn, a, b = np.array([-d[1], d[0]]) * u * w / 2, a - d * u * w / 2, b + d * u * w / 2
-                k = max(1, int(L / .05))
-                for j in range(k):
-                    q0, q1 = a + (b - a) * j / k, a + (b - a) * (j + 1) / k
-                    o.append(np.array([q0 - nn, q1 - nn, q1 + nn, q0 + nn]) + (x0 + i * 5.6 * u, -size / 2))
-    return o
+def text(s, size=.1):
+    """Lettering, `size` tall, centred on (0, 0): rectangles that touch but never overlap."""
+    u, w = size / 7, len(s) * 6.4 - 1.4
+    return [np.array([(x + i * 6.4 - w / 2, z - 3.5) for x, z in ((a, b), (c, b), (c, d), (a, d))]) * u for i, k in enumerate(s) for a, b, c, d in GLYPH[k]]
 
 
 def flatmark(polys, h, key='D'):
@@ -429,6 +443,20 @@ class Shell:
                 sn = q
             else:
                 tn = q
+        def graded(q):
+            """No wide column right beside a narrow one: the rounding for the pictures would fold there."""
+            q = list(q)
+            i = 0
+            while i < len(q) - 1:
+                near = [q[j + 1] - q[j] for j in (i - 1, i + 1) if 0 <= j < len(q) - 1]
+                if near and q[i + 1] - q[i] > 2.7 * min(near):
+                    q.insert(i + 1, (q[i] + q[i + 1]) / 2)
+                    i = max(i - 2, 0)
+                else:
+                    i += 1
+            return np.array(q)
+        if min(Lu, Lk) > .06:
+            sn, tn = graded(sn), graded(tn)
         X, Y = np.meshgrid(sn, tn)
         if r > .004:
             x, y = X * Lu, Y * Lk
@@ -823,7 +851,7 @@ br = Shell('slide', [(-.84, .125, -.11, .10, 0, 3), (-.64, .20, -.19, .155, 0, 3
 br.panel(-.62, .62, -.3, (1.35, 1.2, 1.35), 'W', h=.028, r=.04).panel(-.62, .62, (1.35, 1.2, 1.35), (4.0, 4.3, 4.0), 'O', h=.034, r=.04)
 br.panel(.70, 2.5, -.1, 1.28, 'O', h=.024, r=.035, sym=True).vent(.95, 2.2, 1.42, 2.30, 4, h=.022, sym=True)
 br.panel(.70, 2.5, 2.42, 4.1, 'W', h=.026, r=.035, sym=True)
-NP = moved([pan(rect(.26, .36, .035, seg=5), [(0, .016), (.008, .026)], 'W', .03), *flatmark(text('06', .140, 1.0), .026)] +
+NP = moved([pan(rect(.26, .36, .035, seg=5), [(0, .016), (.008, .026)], 'W', .03), *flatmark(text('06', .150), .027)] +
            [pan(rect(.26, .020, .009, z=z), [(0, .008), (.004, .012)], 'T', .03) for z in (-.215, .215)], at((0, -.02, GZ + .243), (0, -1, 0), (0, 0, 1)))
 put('slide', NP)
 put('slide', [lat([(.095, -.09), (.095, -.02), (.075, 0), (0, 0)], 20, 'G')], at((0, .92, GZ), (0, 1, 0), (0, 0, 1)))
@@ -831,8 +859,9 @@ keel = Shell('slide', [(.20, .10, .11, .22, 0, 3), (.70, .095, .125, .225, 0, 3)
 keel.panel(2.3, 5.7, .2, 2.6, 'O', h=.014)
 for i, z in enumerate((.52, .90, 1.26)):  # cradles that hold the rails
     a, t = .285 - .016 * i, .05
-    U = soft([(-a - t, .05), (-a - t, -.10), (-a * .62, -.235), (a * .62, -.235), (a + t, -.10), (a + t, .05), (a, .05), (a, -.075), (a * .52, -.165), (-a * .52, -.165), (-a, -.075), (-a, .05)], .03, 3)
-    put('slide', slab(U, .11 - .012 * i, 'G', .014).move(0, -z, GZ))
+    w = a + t / 2
+    U = [(-w, -z, GZ + .04), (-w, -z, GZ - .08), (-w * .72, -z, GZ - .175), (0, -z, GZ - .205), (w * .72, -z, GZ - .175), (w, -z, GZ - .08), (w, -z, GZ + .04)]
+    put('slide', paint(tube(U, [(.055 - .006 * i, t / 2)] * 7, sides=16, res=6, up=(0, 0, 1)), 'G'))
     for sg in (1, -1):
         put('slide', slab(rect(.034, .09 - .01 * i, .012), .075 - .008 * i, 'T', .005).move((a + t + .001) * sg, -z, GZ - .02))
 RX = .128

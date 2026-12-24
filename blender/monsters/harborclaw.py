@@ -90,26 +90,52 @@ def soft(p, r, seg=3):
 
 # ---------------------------------------------------------------- solids
 
+def dense(p, step=.03):
+    """Even points along an outline, so that the rounding for the pictures stays smooth."""
+    o = []
+    for a, b in zip(p, np.roll(p, -1, 0)):
+        n = max(1, int(round(np.linalg.norm(b - a) / step)))
+        o += [a + (b - a) * i / n for i in range(n)]
+    return np.array(o)
+
+
+def cap(q, base, y, flip=False):
+    """Fill a flat outline with rings that shrink to its middle: no large many-sided face that could crease."""
+    c, n, v, f = q.mean(0), len(q), [], []
+    for i, t in enumerate((.93, .62, .30)):
+        r = c + (q - c) * t
+        v.append(np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]))
+        k0, k1 = (base[0] if i == 0 else base[1] + (i - 1) * n), base[1] + i * n
+        f += [(k0 + j, k0 + (j + 1) % n, k1 + (j + 1) % n, k1 + j) for j in range(n)]
+    v.append(np.array([[c[0], y, c[1]]]))
+    m_ = base[1] + 3 * n
+    f += [(m_ - n + j, m_ - n + (j + 1) % n, m_) for j in range(n)]
+    return v, [t[::-1] for t in f] if flip else f
+
+
 def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
     """A raised flat panel: rings [(inset, height)...] rising towards -Y from a buried foot, then a cap."""
-    p = ccw(poly)
+    p = dense(ccw(poly))
     n, v = len(p), [np.column_stack([p[:, 0], np.full(len(p), deep), p[:, 1]])]
     for ins, h in prof:
         q = inset(p, ins) if ins else p
         v.append(np.column_stack([q[:, 0], np.full(n, -h), q[:, 1]]))
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof)) for j in range(n)]
-    f.append(tuple(range(len(prof) * n, (len(prof) + 1) * n)))
+    cv, cf = cap(q, (len(prof) * n, (len(prof) + 1) * n), -prof[-1][1])
+    v, f = v + cv, f + cf
     return paint(Geo(np.vstack(v), f, sharp=sharp), key, lo=lo, hi=hi)
 
 
 def slab(poly, t, key='N', b=.008, sharp=55):
     """Free plate with both faces chamfered, centred on Y = 0."""
-    p = ccw(poly)
+    p = dense(ccw(poly))
     n, b = len(p), min(b, t * .45)
     q = inset(p, b)
     v = [np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]) for r, y in ((q, t / 2), (p, t / 2 - b), (p, b - t / 2), (q, -t / 2))]
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(3) for j in range(n)]
-    f += [tuple(range(n - 1, -1, -1)), tuple(range(3 * n, 4 * n))]
+    c1, f1 = cap(q, (3 * n, 4 * n), -t / 2)
+    c0, f0 = cap(q, (0, 7 * n + 1), t / 2, True)
+    v, f = v + c1 + c0, f + f1 + f0
     return paint(Geo(np.vstack(v), f, sharp=sharp), key)
 
 
@@ -1040,7 +1066,7 @@ def cloud(n, R, size, z, seed):
     for i in range(n):
         a = 2 * math.pi * (i + seed) / n
         k = 1 + .16 * math.sin(i * 2.4 + seed * 9)
-        g = ball((size * 1.25 * k, size * k, size * .92 * k), 20, 12).rot(0, 0, math.degrees(a) + 90).move(R * math.cos(a), R * math.sin(a), z + .05 * math.sin(i * 1.7))
+        g = ball((size * 1.25 * k, size * k, size * .92 * k), 16, 10).rot(0, 0, math.degrees(a) + 90).move(R * math.cos(a), R * math.sin(a), z + .05 * math.sin(i * 1.7))
         e.append(g.grad('#4a68b8', '#c9dbf6', 'z', lo=z - size * .75, hi=z + size * 1.0, a0=1, a1=1))
 
 

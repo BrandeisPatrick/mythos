@@ -592,7 +592,7 @@ def park(keys, L, homes):
             for f in (0, L):
                 keys.setdefault(f, {})[b] = hide(f)
             continue
-        for f in {0, max(fr[0] - 1, 0), min(fr[-1] + 1, L), L} - set(fr):
+        for f in ({f for f in keys if not fr[0] <= f <= fr[-1]} | {0, L}) - set(fr):     # a key on every frame: nothing drifts
             keys.setdefault(f, {})[b] = hide(f)
 
 
@@ -748,7 +748,7 @@ stroke = dict(h=.006, base=-.004, step=.011)
 pr = ((0, .12), (.25, .9), (.55, 1), (1, .10))
 marks = []
 for sg in (1, -1):
-    marks += [line_on(LM, [(sg * .118, -.062), (sg * .165, -.050), (sg * .213, -.010)], .024, prof=pr, **stroke),
+    marks += [line_on(LM, [(sg * .118, -.062), (sg * .155, -.052), (sg * .194, -.026)], .024, prof=pr, **stroke),
               line_on(LM, [(sg * .108, -.103), (sg * .152, -.098), (sg * .192, -.070)], .021, prof=pr, **stroke),
               line_on(LM, [(sg * .034, .152), (sg * .047, .112), (sg * .036, .070)], .022, prof=pr, **stroke)]
 marks.append(on_mask([(0, .152), (.017, .112), (0, .062), (-.017, .112)], .007, flow=True, centre=(0, .11)))
@@ -764,7 +764,7 @@ put('ear.L', paper(shell(for_ear, [(-44, .22), (-40, .50), (0, .84), (40, .50), 
 hd = Skin(None, [HC + (0, 0, -.18), HC + (0, .0, 0), HC + (0, 0, .19)], [(.13, .11), (.236, .209), (.13, .11)], up=(0, 1, 0))
 cord = Surf(lambda u, v: HC + V(0, .004, .035) + np.stack([.238 * np.sin(np.radians(u)), .211 * np.cos(np.radians(u)), 0 * u + v], -1) * np.stack([1 - 0 * v, 1 - 0 * v, 1 + 0 * v], -1),
             math.radians(1) * .22, 1, lambda P, u, v: P - HC)
-put('head', red(line_on(cord, [(-112, .010), (-60, .002), (0, 0), (60, .002), (112, .010)], .034, .013, base=-.012)))
+put('head', red(line_on(cord, [(-97, .006), (-55, .002), (0, 0), (55, .002), (97, .006)], .034, .013, base=-.012)))
 kn = HC + (0, .225, .035)
 put('head', red(ball((.036, .030, .034), 20, 12).move(*kn)))
 loop = [(0, .0, 0), (.045, .012, .038), (.105, .022, .052), (.128, .024, .008), (.095, .016, -.026), (.04, .006, -.012)]
@@ -981,7 +981,7 @@ def leaf_of(x0, x1, top):
         g = Geo(Q, [(i * 9 + j, i * 9 + 9 + j, i * 9 + 10 + j, i * 9 + 1 + j) for i in range(5) for j in range(8)], sharp=180)
         if g.normals()[0][1] * sg < 0:
             g.f = [q[::-1] for q in g.f]
-        g.paint(PAPER1).tint('#ffd9b0', lambda v, n: smoothstep(-v[:, 2], -.70, -.1) * .5).use('bone').surface('smooth', 1, .1)
+        g.paint(PAPER1).tint('#ffd9b0', lambda v, n: smoothstep(-v[:, 2], -.70, -.1) * .15).use('bone').surface('smooth', 1, .1)
         out.append(g)
     P = [(x0 + fr / 2, z0), (x1 - fr / 2, z0), (x1 - fr / 2, zz(x1)), (c, zz(c)), (x0 + fr / 2, zz(x0))]
     o = rounded(P, .03, .05)
@@ -1096,13 +1096,17 @@ for f, k in ((14, HIDDEN), (17, .22), (20, .55), (23, .82), (26, 1), (31, 1)):
     keys[f]['fx_trail'] = dict(scale=(1, 1, max(k, .002)) if k > .01 else HIDDEN)
 keys[35]['fx_trail'] = dict(scale=(.05, .3, 1))
 keys[36]['fx_trail'] = dict(scale=HIDDEN)
-thin = lambda k: (1, max(k, .0006), max(k, .0006))       # the bones point outwards: the stroke swells from a line and dries to one
-for i, n in enumerate(sect):
-    s, e = 31.6 + .60 * i, 43 + .75 * i
-    for f in range(31, 54):
-        k = 1.04 * float(smoothstep(f, s, s + 2)) - .04 * float(smoothstep(f, s + 2, s + 4))
-        keys[f][n] = dict(scale=thin(k * (1 - float(smoothstep(f, e, e + 4)))))
-    keys[30][n] = keys[54][n] = dict(scale=HIDDEN)
+home_ = [m.bones[n][0] for n in sect]
+for f in range(31, 54):                                 # it swells behind the brush, then dries; what is not drawn waits at its end
+    k = [1.04 * float(smoothstep(f, 31.6 + .6 * i, 33.6 + .6 * i)) - .04 * float(smoothstep(f, 33.6 + .6 * i, 35.6 + .6 * i)) for i in range(NS)]
+    k = [q * (1 - float(smoothstep(f, 43 + .75 * i, 47 + .75 * i))) for i, q in enumerate(k)]
+    on = [i for i in range(NS) if k[i] > .03]
+    for i, n in enumerate(sect):
+        if i in on:
+            keys[f][n] = dict(scale=(1, k[i], max(k[i], .3)))           # the bones point outwards: k is the width
+        else:
+            j = min(max(i, on[0]), on[-1]) if on else (0 if f < 40 else NS - 1)
+            keys[f][n] = dict(scale=HIDDEN, loc=tuple(home_[j] - home_[i]))
 for i, (n, d) in enumerate(drops):
     for f, k, r in ((34, 0, HIDDEN), (36, .30, 1), (39, .72, 1.1), (43, .98, .8), (47, 1.08, HIDDEN)):
         keys[f][n] = dict(loc=tuple(d * k + V(0, 0, -1.1 * (max(f - 36, 0) / 11) ** 2)), scale=r)
