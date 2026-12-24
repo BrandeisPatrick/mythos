@@ -1,0 +1,57 @@
+{
+  "slug": "macarella",
+  "name": "Macarella, Duchess of Layers",
+  "deck": "Candy",
+  "role": "medium",
+  "attribute": "LIGHT",
+  "type": "Spellcaster",
+  "level": 5,
+  "atk": 2000,
+  "defense": 2200,
+  "accent": "#c8fff2",
+  "range": "ranged",
+  "lore": "At her court nobody has ever seen a blade drawn. They have only heard the fan close, and counted the empty chairs.",
+  "model": "macarella.glb",
+  "art": "macarella_art.png",
+  "tris": 169713,
+  "bones": 59,
+  "size": [
+    1.8,
+    1.38,
+    2.88
+  ],
+  "min": [
+    -0.96,
+    -0.78,
+    -0.05
+  ],
+  "max": [
+    0.84,
+    0.6,
+    2.84
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

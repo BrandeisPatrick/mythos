@@ -1,4 +1,4 @@
-"""Tyrannode, Firewall Rex: a cyber tyrant in polished white shells, with light-blade teeth and hologram fins of glowing bricks.
+"""Tyrannode, Firewall Rex: a cyber tyrant in a few big, polished white shells, with light-blade teeth and hologram fins.
 
 The panel kit (Skin, shell, strip, band) is the one from voltlynx and apix: panels and lines are laid on smooth swept skins.
 The fins are see-through, so they hang on fx bones that every clip keeps switched on (see `clip`). The great jaw of the
@@ -19,8 +19,8 @@ V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
 WHITE, SHADE = '#f4f6f9', '#aeb4be'  # the Tech deck has no hue: a white machine, colour only in its light
-GRAPH, GRAPH2 = '#5d636e', '#22252b'
-FRAME, FRAME2 = '#0f1114', '#363b44'
+GRAPH, GRAPH2 = '#7b828e', '#4a505b'
+FRAME, FRAME2 = '#666d79', '#949ba6'  # what lies between the shells is a calm middle grey, never a black gap
 CYAN, BLUE, VIOLET, PALE = '#1fe9ff', '#4c86ff', '#a93dff', '#effbff'
 GLOW = 'glow:#8fdcff'
 
@@ -209,6 +209,81 @@ shell = lambda S_, o, *a, **k: _shell(S_, o, *a, **{'step': .062, **k, 'inner': 
 strip = lambda S_, o, *a, **k: _strip(S_, o, *a, **{'step': .075, **k})
 
 
+
+def plate(S, ctl, t=.045, edge=.05, inner=8, centre=None, bulge=0.0, step=.055, base=-.02):
+    """A big shell with a flowing outline (closed curve through ctl) and a full quarter-round rim."""
+    k = np.array([S.ku, S.kv])
+    q = np.asarray(ctl, float) * k
+    n = len(q)
+    o = []
+    for i in range(n):
+        a, b, c, d = q[i - 1], q[i], q[(i + 1) % n], q[(i + 2) % n]
+        for w in np.linspace(0, 1, 12, endpoint=False):
+            o.append(.5 * (2 * b + (c - a) * w + (2 * a - 5 * b + 4 * c - d) * w * w + (3 * b - a - 3 * c + d) * w ** 3))
+    o = np.array(o)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([o, o[:1]]), axis=0), axis=1))])
+    n = max(24, int(L[-1] / step))
+    x = np.linspace(0, L[-1], n, endpoint=False)
+    o = np.stack([np.interp(x, L, np.append(o[:, j], o[0, j])) for j in (0, 1)], 1)
+    c = o.mean(0) if centre is None else np.asarray(centre, float) * k
+    d = np.linalg.norm(o - c, axis=1, keepdims=True)
+    rows = [(0, base)] + [(edge * (1 - math.cos(a)), t * (.12 + .88 * math.sin(a))) for a in np.radians((0, 22, 45, 68, 90))]
+    P = []
+    for ins, h in rows:
+        z = c + (o - c) * np.maximum(1 - ins / d, .1)
+        P.append(S.at(z[:, 0] / k[0], z[:, 1] / k[1], np.full(n, h)))
+    for w in np.linspace(1, 0, inner + 1)[1:-1]:
+        z = c + (o - c) * np.maximum(1 - edge / d, .1) * w
+        P.append(S.at(z[:, 0] / k[0], z[:, 1] / k[1], np.full(n, t + bulge * (1 - w * w))))
+    mid = S.at(c[0] / k[0], c[1] / k[1], t + bulge)
+    v = np.vstack(P + [mid[None]])
+    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(P) - 1) for j in range(n)]
+    f += [((len(P) - 1) * n + j, (len(P) - 1) * n + (j + 1) % n, len(v) - 1) for j in range(n)]
+    g = Geo(v, f, sharp=180)
+    if np.cross(v[f[-1][1]] - v[f[-1][0]], mid - v[f[-1][0]]) @ (mid - S.at(c[0] / k[0], c[1] / k[1], -.05)) < 0:
+        g.f = [z[::-1] for z in g.f]
+    th = np.unwrap(np.arctan2(*(o - c).T[::-1]))
+    th, rd = (th, d[:, 0]) if th[-1] > th[0] else (th[::-1], d[::-1, 0])
+    th, rd = np.concatenate([th - 2 * math.pi, th, th + 2 * math.pi]), np.tile(rd, 3)
+
+    def top(u, v):
+        """How high the plate stands over its skin at (u, v)."""
+        z = np.stack(np.broadcast_arrays(np.asarray(u, float) * k[0], np.asarray(v, float) * k[1]), -1) - c
+        w = np.linalg.norm(z, axis=-1) / (np.interp(np.arctan2(z[..., 1], z[..., 0]), th, rd) - edge)
+        return t + bulge * (1 - np.minimum(w, 1) ** 2)
+    TOP[id(S)] = top
+    return g
+
+
+TOP = {}                                                               # the last plate laid on each skin
+
+
+def line(S, path, w=.014, h=.0022, col='#9aa1ac'):
+    """A fine seam along [(u, v), ...] on the plate last laid on this skin: engraved grey, or with h a raised line."""
+    p = spline(path, 8)
+    k = np.array([S.ku, S.kv]); q = p * k
+    T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.stack([-T[:, 1], T[:, 0]], 1)
+    n = len(q); ww = w * np.minimum(1, .15 + 6 * np.minimum(np.linspace(0, 1, n), np.linspace(1, 0, n)))[:, None]
+    rows = []
+    for a, hh in ((-.5, -.005), (-.36, h * .75), (0, h), (.36, h * .75), (.5, -.005)):
+        z = q + N * ww * a
+        u, v = z[:, 0] / k[0], z[:, 1] / k[1]
+        rows.append(S.at(u, v, TOP[id(S)](u, v) + hh))
+    f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(4) for j in range(n - 1)]
+    g = Geo(np.vstack(rows), f, sharp=180)
+    a, b, c = g.v[n], g.v[n + 1], g.v[2 * n]
+    if np.cross(b - a, c - a) @ (S.at(p[0][0], p[0][1], .1) - S.at(p[0][0], p[0][1])) < 0:
+        g.f = [z[::-1] for z in g.f]
+    return g.use('skin').paint(col)
+
+
+def bolt(S, u, v, R=.020):
+    """A small round bolt that sits in a plate."""
+    t = float(TOP[id(S)](u, v))
+    a, b = S.at(u, v, t - .006), S.at(u, v, t + .05)
+    return lathe([(0, .012), (R * .55, .0115), (R * .88, .008), (R, 0)], 18, 2, 180).aim(a, unit(b - a)).use('metal').paint('#a9b0ba')
+
+
 # ---- finishes
 def tone(g, mat, hi, lo, a=-.25, b=.9, k=.85):
     g.use(mat).surface('smooth', 1, .15)
@@ -231,16 +306,17 @@ def lit(g, t=None):
     return g
 
 
-white = lambda g: tone(g, 'bone', WHITE, SHADE, -.3, .85, .85)
+white = lambda g: tone(g, 'gem', WHITE, SHADE, -.1, .95, .8)
 graph = lambda g: tone(g, 'metal', GRAPH, GRAPH2, -.6, .7, 1)
 gloss = lambda g: tone(g, 'gem', '#262930', '#0b0c0f', -.7, .4, 1)
 rubber = lambda g: tone(g, 'skin', FRAME2, FRAME, -.95, .15, 1)
-pearl = lambda g: tone(g, 'bone', '#ccd1d9', '#7f8691', -.2, 1, .9)
+pearl = lambda g: tone(g, 'gem', '#c3c9d2', '#8e95a1', -.2, 1, .9)
 
 
 def disc(c, axis, R, d, bev=.018, seg=28):
-    g = lathe([(0, 0), (R, 0), (R, d - bev), (R - bev * .4, d - bev * .3), (R - bev, d), (R * .66, d), (R * .60, d - .014),
-               (R * .50, d - .014), (R * .44, d), (0, d + .006)], seg, sharp=50)
+    b = min(d * .55, R * .28)
+    rim = [(R - b + b * math.cos(a), d - b + b * math.sin(a)) for a in np.radians((0, 22, 45, 68, 90))]
+    g = lathe([(0, 0), (R, 0)] + rim + [(R * .64, d - .004), (R * .56, d - .016), (R * .30, d - .018), (0, d - .018)], 36, sharp=180)
     return g.aim(c, axis)
 
 
@@ -280,85 +356,83 @@ m.mirror_bones()
 TY = [-1.02, -.78, -.42, -.05, .30, .62, .92, 1.16]
 torso = Skin(TY, [(0, y, z) for y, z in zip(TY, (2.44, 2.38, 2.26, 2.14, 2.07, 2.05, 2.05, 2.05))],
              [(.27, .28, .30), (.43, .43, .50), (.55, .53, .62), (.50, .50, .54), (.46, .46, .46), (.47, .45, .46), (.36, .36, .38), (.25, .26, .27)], pw=2.3)
-m.add(rubber(torso.frame(40, 34)), bones=['hips', 'spine', 'chest'], power=5)
-ROWS = [-.90, -.56, -.20, .14, .46, .76, 1.06]
-bone_at = lambda y: 'chest' if y < -.20 else 'spine' if y < .14 else 'hips'
-C = 13
-one('chest', graph(strip(torso, [(0, -.96), (0, -.22)], .150, .012)))
-one('spine', graph(strip(torso, [(0, -.20), (0, .12)], .150, .012)))
-one('hips', graph(strip(torso, [(0, .14), (0, 1.12)], .150, .012)))
-for i in range(6):
-    a, b = ROWS[i], ROWS[i + 1]
-    bn = bone_at((a + b) / 2)
-    k = 1.0
-    # an indigo under-plate shows as an even rim behind every white one
-    pair(bn, graph(shell(torso, [(C - 1, a + .06), (C - 1, b + .018), (42, b + .075), (74, b + .018), (76, a + .10), (42, a + .12)], .024, .04, inner=2)),
-         white(shell(torso, [(C, a + .012), (C, b - .022), (42, b + .030), (72, b - .025), (75, a + .040), (42, a + .066)], .046, .035)))
-    if i < 5:
-        pair(bn, (pearl if i % 2 else white)(shell(torso, [(81, a + .035), (78, b - .03), (100, b + .015), (124, b - .03), (126, a + .035), (102, a + .07)], .036, .03)))
-    pair(bn, pearl(shell(torso, [(180, a + .03), (133, a + .055), (131, b - .010), (180, b - .035)], .028, .025, centre=(156, (a + b) / 2), inner=2)))
-# flank light: one line from the chest to the hips, broken only at the joints
-for bn, a, b in (('chest', -.84, -.24), ('spine', -.17, .10), ('hips', .17, 1.02)):
-    pair(bn, lit(strip(torso, [(77.5, a), (77.5, b)], .030, .050)))
+m.add(rubber(torso.frame(36, 28)), bones=['hips', 'spine', 'chest'], power=5)
+BODY = dict(bones=['hips', 'spine', 'chest'], power=5)
+# one white shell from the shoulders over the back to the hips, one breastplate, a calm grey belly
+BT = .050
+m.add(pearl(plate(torso, [(180, -.96), (143, -.84), (134, -.52), (148, -.24), (180, -.14), (212, -.24), (226, -.52), (217, -.84)], .040, .05, 7, (180, -.55))), **BODY)
+m.add(white(plate(torso, [(0, -.99), (62, -.93), (104, -.80), (122, -.50), (112, -.12), (103, .30), (100, .72), (78, 1.06), (0, 1.13), (-78, 1.06), (-100, .72), (-103, .30), (-112, -.12), (-122, -.50), (-104, -.80), (-62, -.93)],
+                  BT, .060, 11, (0, .06), .062)), **BODY)
+for q in (1, -1):
+    m.add(line(torso, [(q * 14, -.24), (q * 48, -.17), (q * 74, -.22)]), **BODY)
+    m.add(line(torso, [(q * 86, -.24), (q * 100, -.27), (q * 114, -.36)]), **BODY)
+    m.add(line(torso, [(q * 14, .36), (q * 46, .44), (q * 72, .40)]), **BODY)
+    m.add(lit(line(torso, [(q * 80, -.80), (q * 81, -.3), (q * 80, .3), (q * 79, .92)], .032, .010)), **BODY)
+    for u, v in ((92, -.62), (92, -.54)):
+        m.add(bolt(torso, q * u, v), 'chest')
 
 # ================================================================ neck
 nk = Skin([0, .3, .65, 1], [(0, -.70, 2.36), (0, -.92, 2.60), (0, -1.10, 2.84), (0, -1.26, 3.04)],
-          [(.37, .36), (.335, .32), (.30, .285), (.27, .25)], up=(0, .75, .65), ribs=lambda v: .012 * math.cos(v * 2 * math.pi / .1))
-m.add(rubber(nk.frame(32, 42)), bones=['chest', 'neck1', 'neck2', 'head'], power=4)
-NB = [('chest', .10, .31), ('neck1', .33, .53), ('neck2', .55, .75), ('neck2', .77, .93)]
-for i, (b, a, c) in enumerate(NB):
-    one(b, graph(strip(nk, [(0, a - .01), (0, c + .01)], .13, .016)))
-    pair(b, graph(shell(nk, [(15, a + .03), (15, c + .022), (62, c + .028), (112, c - .01), (106, a + .02), (60, a + .05)], .024, .03, inner=2)),
-         white(shell(nk, [(16, a), (16, c - .012), (62, c - .006), (110, c - .045), (104, a - .04), (60, a + .012)], .046, .03)))
-    if i < 3:
-        pair(b, pearl(shell(nk, [(180, a + .02), (128, a - .01), (124, c - .05), (180, c - .02)], .026, .025, centre=(154, (a + c) / 2), inner=2)))
+          [(.37, .36), (.335, .32), (.30, .285), (.27, .25)], up=(0, .75, .65), ribs=lambda v: .010 * math.cos(v * 2 * math.pi / .16))
+m.add(rubber(nk.frame(30, 30)), bones=['chest', 'neck1', 'neck2', 'head'], power=4)
+NECK = dict(bones=['chest', 'neck1', 'neck2', 'head'], power=4)
+m.add(white(plate(nk, [(0, -.0), (58, .02), (102, .14), (106, .42), (98, .72), (66, .94), (0, .985), (-66, .94), (-98, .72), (-106, .42), (-102, .14), (-58, .02)], .046, .05, 9, (0, .48), .05)), **NECK)
+for q in (1, -1):
+    for v in (.36, .66):
+        m.add(line(nk, [(q * 16, v), (q * 50, v + .03), (q * 88, v - .02)]), **NECK)
 
 # ================================================================ skull
 HK = [0, .15, .38, .62, .92, 1.16, 1.30]
 HZ = (3.08, 3.09, 3.09, 3.06, 3.02, 2.985, 2.96)
 hd = Skin(HK, [(0, -1.08 - k, z) for k, z in zip(HK, HZ)],
           [(.20, .19, .16), (.34, .27, .20), (.385, .30, .20), (.305, .235, .175), (.250, .200, .165), (.215, .165, .150), (.09, .07, .07)], pw=2.5)
-one('head', rubber(hd.frame(40, 34)))
-one('head', graph(strip(hd, [(0, .06), (0, 1.18)], .105, .036)), lit(strip(hd, [(0, .50), (0, 1.15)], .040, .052, taper=(.3, .6))))
-pair('head',
-     graph(shell(hd, [(9, .05), (9, .655), (30, .655), (47, .545), (47, .285), (90, .225), (93, .04)], .028, .04, centre=(36, .22), inner=3)),
-     white(shell(hd, [(11, .06), (11, .600), (27, .600), (42, .500), (43, .255), (84, .195), (88, .06)], .062, [.03, .03, .05, .06, .07, .05, .05], centre=(32, .20), inner=6)),
-     white(shell(hd, [(12, .690), (12, 1.145), (48, 1.19), (92, 1.16), (101, 1.02), (100, .74), (62, .680), (34, .665)], .040, .04, centre=(58, .92), inner=6)),
-     white(shell(hd, [(80, .315), (74, .59), (98, .69), (110, .60), (112, .34), (98, .24)], .036, .04)))
-EYE = [(58, .555), (49, .490), (51, .325), (68, .355), (72, .47)]
-pair('head', gloss(shell(hd, [(64, .62), (46, .53), (47, .285), (74, .315), (80, .50)], .012, .03, inner=3)),
-     lit(shell(hd, EYE, .030, [.012, .04, .012, .04, .04], inner=4, edge=.010), 0).tint(PALE, lambda v, n: smoothstep(-np.linalg.norm((v - v[-1]) * (1, .6, 1.6), axis=1), -.075, -.01)))
-# nostril slots and three light tiles that shrink along the snout
-pair('head', gloss(strip(hd, [(40, 1.085), (54, 1.135)], .040, .050, base=.03)))
-for k in range(3):
-    s = .036 - .007 * k
-    v0, u0 = .80 + .095 * k, 52
-    q = [(u0 + a * s / hd.ku, v0 + b * s / hd.kv) for a, b in ((-1, -.8), (1, -.8), (1, .8), (-1, .8))]
-    pair('head', lit(shell(hd, q, .050, .008, base=.03, inner=2)))
+one('head', rubber(hd.frame(36, 28)))
+HT = .052
+one('head', white(plate(hd, [(0, .02), (56, .05), (92, .16), (99, .36), (97, .62), (99, .95), (94, 1.16), (60, 1.235), (0, 1.25), (-60, 1.235), (-94, 1.16), (-99, .95), (-97, .62), (-99, .36), (-92, .16), (-56, .05)],
+                        HT, .045, 12, (0, .60), .045)))
+one('head', graph(hd.frame(40, 6, 1.12, 1.30, .012)))                  # brushed metal at the lips
+one('head', lit(line(hd, [(0, .48), (0, .8), (0, 1.12)], .040, .012)))
+HTOP = TOP[id(hd)]
+EYE = [(73, .625), (62, .50), (52, .315), (62, .33), (74, .47)]
+pair('head', gloss(plate(hd, [(78, .70), (58, .56), (46, .27), (62, .25), (82, .46)], HT + .034, .030, 5, (66, .46), .012)),
+     lit(plate(hd, EYE, HT + .046, .018, 5, (66, .46), .014), 0).tint(PALE, lambda v, n: smoothstep(-np.linalg.norm((v - v[-1]) * (1, .6, 1.6), axis=1), -.075, -.01)))
+# one heavy brow that runs from the snout over the eye into the horn
+BR = [(66, .80), (54, .62), (42, .40), (36, .18)]
+br = Skin([0, .35, .7, 1], [hd.at(u, v, HT + h) for (u, v), h in zip(BR, (.0, .040, .052, .03))], [(.014, .012), (.056, .048), (.082, .062), (.060, .046)], up=(.35, 0, 1), side=(1, 0, -.3))
+pair('head', white(br.frame(20, 18)))
+nc = hd.at(50, 1.165, float(HTOP(50, 1.165)) - .006)
+pair('head', gloss(ball((.040, .017, .016), 18, 10).rot(0, 0, -28).aim(nc, unit(nc - hd.at(50, 1.165, -.1)), (0, 0, 1))))
+for k in range(3):                                                    # three round lights that shrink along the snout
+    c_, d_ = hd.at(60, .86 + .080 * k, float(HTOP(60, .86 + .080 * k)) - .003), hd.at(60, .86 + .080 * k, HT + .2)
+    R = .034 - .006 * k
+    pair('head', graph(lathe([(R * .80, .0), (R * .86, .012), (R * 1.05, .015), (R * 1.24, .010), (R * 1.30, 0)], 24, 1, 180).aim(c_, unit(d_ - c_))),
+         lit(lathe([(0, .012), (R * .5, .010), (R * .84, .003)], 20, 1, 180).aim(c_, unit(d_ - c_))))
+TOP[id(hd)] = HTOP
+pair('head', line(hd, [(88, .62), (74, .72), (52, .80), (30, .80), (14, .74)], .012), line(hd, [(93, .26), (78, .20), (50, .13), (20, .11)], .012))
 # two swept horns over the brow
 def blade(base, tip, w, thick, face, bend=(0, 0, 0), side=(1, 0, 0), top=.35, root=.72):
     p, q, k = V(*base), V(*tip), V(*bend)
     return Skin([0, top, .68, 1], [p, p + (q - p) * top + k * .8, p + (q - p) * .68 + k, q],
-                [(w * root, thick), (w, thick), (w * .70, thick * .8), (.004, .004)], up=face, side=side)
+                [(w * root, thick), (w, thick), (w * .70, thick * .8), (w * .16, thick * .22)], up=face, side=side)
 
 
 hn = blade((.25, -1.40, 3.30), (.44, -.82, 3.62), .075, .050, (.4, .2, 1), (.055, .02, -.02), (1, -.3, 0))
 pair('head', white(hn.frame(24, 16, 0, .66)), lit(hn.frame(24, 12, .685, 1.0, -.002)), rubber(hn.frame(18, 4, .64, .70, -.010)), graph(ball((.095, .11, .07), 18, 10).move(.25, -1.39, 3.29)))
-pair('head', white(blade((.33, -1.22, 3.02), (.50, -.86, 2.92), .095, .034, (1, .2, .2), (.05, 0, 0), (0, 0, 1)).frame(24, 16)))
+pair('head', white(blade((.31, -1.24, 2.98), (.43, -.62, 3.10), .070, .040, (1, .2, .2), (.05, 0, -.02), (0, 0, 1)).frame(24, 16)))
 
 # jaw
 JK = [0, .25, .60, .90, 1.0]
 jw = Skin(JK, [(0, -1.34 - .92 * k, z) for k, z in zip(JK, (2.84, 2.80, 2.76, 2.755, 2.765))],
           [(.27, .06, .15), (.285, .05, .175), (.225, .045, .15), (.180, .045, .125), (.09, .03, .06)], pw=2.6)
 one('jaw', rubber(jw.frame(32, 20)), lit(shell(jw, [(-34, .22), (34, .22), (26, .86), (-26, .86)], .010, .05, inner=3), .72))
-pair('jaw', white(shell(jw, [(84, .04), (80, .50), (78, .95), (120, .985), (146, .80), (142, .20), (118, .03)], .040, .045, centre=(112, .5), inner=6)),
-     graph(shell(jw, [(180, .10), (150, .12), (152, .84), (180, .92)], .030, .03, centre=(166, .5), inner=2)))
+one('jaw', white(plate(jw, [(180, .03), (232, .01), (276, .06), (284, .50), (278, .93), (236, .975), (180, .985), (124, .975), (82, .93), (76, .50), (84, .06), (128, .01)], .042, .04, 9, (180, .52), .045)))
+pair('jaw', line(jw, [(104, .10), (108, .40), (112, .72), (140, .88)], .012))
 pair('head', graph(disc((.335, -1.42, 2.90), (1, 0, 0), .105, .075)), lit(halo((.335, -1.42, 2.90), (1, 0, 0), .052, .066, .066), .1))
 
 
 # teeth: blades of light in an even row
 def tooth(p, d, L, w, t):
-    g = tube([p - d * .02, p + d * L * .45, p + d * L], [(w, w * .62), (w * .78, w * .5), (0, 0)], 6, 2, up=(1, 0, 0), sharp=30)
+    g = tube(np.array([p - d * .02, p + d * L * .45, p + d * L * .84, p + d * L]), np.array([w * .82, w * .70, w * .36, w * .14]), 8, 2, up=(1, 0, 0), sharp=180)
     g.use(GLOW)
     k = smoothstep(np.linalg.norm(g.v - p, axis=1), 0, L)
     g.col[:, :3] = spectrum(np.array(t)) * (1 - k[:, None]) + rgb(PALE) * k[:, None]
@@ -380,31 +454,31 @@ pair('arm1.L', rubber(a1.frame(20, 10)), white(shell(a1, [(-85, .06), (0, .0), (
 pair('arm2.L', graph(ball(.095, 24, 14).move(.50, -.58, 1.84)))
 cd = unit((-.05, -1, -.12))
 ca = lambda g: g.aim((.50, -.60, 1.835), cd)
-pair('arm2.L', white(ca(lathe([(0, -.06), (.07, -.05), (.105, .0), (.118, .10), (.118, .24), (.105, .30), (.088, .315), (0, .315)], 36, sharp=50))),
-     graph(ca(lathe([(.09, .30), (.082, .33), (.078, .50), (.092, .515), (.092, .56), (.080, .575), (.058, .575), (.054, .54), (0, .52)], 32, sharp=45))),
+pair('arm2.L', white(ca(lathe([(0, -.06), (.07, -.05), (.105, .0), (.118, .10), (.118, .24), (.105, .30), (.088, .315), (0, .315)], 28, 2, sharp=180))),
+     graph(ca(lathe([(.09, .30), (.082, .33), (.078, .50), (.092, .515), (.092, .56), (.080, .575), (.058, .575), (.054, .54), (0, .52)], 28, 2, sharp=180))),
      lit(ca(lathe([(0, .528), (.052, .545), (.040, .552), (0, .556)], 24)), 0), lit(ca(ring(.119, .012, 36, 8).move(0, 0, .17)), .1))
 
 # ================================================================ legs
 HB = LG
 th = Skin([0, .30, .66, 1], [(.36, .46, 2.32), (.51, .30, 1.94), (.61, .06, 1.56), (.60, -.10, 1.28)],
           [(.22, .12), (.45, .24), (.35, .22), (.20, .165)], up=(1, 0, .12), side=(0, -1, 0), pw=2.15)
-pair('leg1.L', rubber(th.frame(28, 20)),
-     white(shell(th, [(-14, .02), (58, .06), (96, .26), (86, .50), (8, .66), (-46, .54), (-54, .24)], .052, .12, inner=7)),
-     graph(shell(th, [(-26, .02), (-66, .22), (-60, .56), (-8, .69), (-52, .76), (-106, .52), (-106, .24), (-68, .03)], .038, .03, centre=(-85, .38))),
-     white(shell(th, [(-70, .80), (6, .72), (88, .56), (94, .84), (0, .94), (-84, .90)], .038, .04)),
-     lit(strip(th, spline([(-32, .14), (-43, .30), (-34, .47), (6, .575), (50, .52)], 6), .032, .068, base=.042, step=.05), .55))
-q4 = lambda S_, u, v, r: [(u + a * r / S_.ku, v + b * r / S_.kv) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-pair('leg1.L', graph(shell(th, q4(th, 24, .27, .105), .066, .03, base=.03, inner=3)), lit(shell(th, q4(th, 24, .27, .062), .076, .016, base=.04, inner=2), .5),
-     graph(shell(th, q4(th, 24, .27, .030), .084, .010, base=.05, inner=2)))
+pair('leg1.L', rubber(th.frame(30, 20)),
+     white(plate(th, [(-10, -.01), (52, .03), (98, .20), (108, .44), (84, .74), (4, .90), (-74, .84), (-104, .56), (-98, .26), (-58, .05)], .056, .06, 10, (2, .42), .055)),
+     lit(line(th, [(-32, .14), (-46, .30), (-38, .48), (4, .62), (52, .57)], .034, .010), .55),
+     line(th, [(-88, .60), (-50, .74), (4, .80), (62, .72)]))
+c_, d_ = th.at(24, .30, float(TOP[id(th)](24, .30))), unit(th.at(24, .30, .2) - th.at(24, .30, .1))    # a round lens set deep in the thigh
+pair('leg1.L', graph(lathe([(.074, -.02), (.076, .006), (.086, .020), (.102, .024), (.118, .016), (.124, -.02)], 36, 1, 180).aim(c_, d_)),
+     gloss(lathe([(0, -.006), (.050, -.004), (.076, .006)], 32, 1, 180).aim(c_, d_)), lit(lathe([(.040, -.002), (.050, .007), (.058, -.001)], 32, 1, 180).aim(c_, d_), .5),
+     lit(lathe([(0, .008), (.014, .006), (.020, -.004)], 20, 1, 180).aim(c_, d_), .5))
 sh = Skin([0, .3, .7, 1], [(.60, -.12, 1.32), (.60, .05, 1.14), (.585, .31, .90), (.58, .46, .75)],
           [(.155, .18), (.195, .230), (.145, .155), (.115, .120)], up=(0, -.6, -.8), side=(1, 0, 0), pw=2.15)
-pair('leg2.L', rubber(sh.frame(24, 18)),
-     white(shell(sh, [(0, .05), (72, .10), (122, .22), (112, .66), (0, .80), (-112, .66), (-122, .22), (-72, .10)], .044, .05, inner=6)),
-     graph(shell(sh, [(180, .22), (140, .24), (134, .70), (180, .84), (226, .70), (220, .24)], .030, .03, inner=3)),
-     lit(strip(sh, [(0, .20), (0, .66)], .030, .058, base=.03), .6),
+pair('leg2.L', rubber(sh.frame(26, 18)),
+     white(plate(sh, [(0, .02), (66, .05), (124, .20), (134, .46), (112, .74), (0, .86), (-112, .74), (-134, .46), (-124, .20), (-66, .05)], .046, .045, 8, (0, .44), .03)),
+     line(sh, [(-86, .62), (-40, .70), (0, .72), (40, .70), (86, .62)], .012),
+     lit(line(sh, [(0, .16), (0, .38), (0, .58)], .032, .010), .6),
      graph(disc((.815, -.115, 1.31), (1, 0, 0), .165, .095)), lit(halo((.815, -.115, 1.31), (1, 0, 0), .083, .102, .086), .55))
 mt = Skin([0, .5, 1], [(.58, .48, .80), (.58, .38, .50), (.58, .25, .22)], [(.120, .125), (.118, .120), (.145, .145)], up=(0, -1, -.3), side=(1, 0, 0), pw=2.2)
-pair('foot.L', rubber(mt.frame(22, 10)), white(shell(mt, [(0, .08), (100, .18), (98, .72), (0, .90), (-98, .72), (-100, .18)], .036, .04, inner=4)),
+pair('foot.L', rubber(mt.frame(22, 10)), white(plate(mt, [(0, .04), (84, .10), (118, .34), (104, .70), (0, .90), (-104, .70), (-118, .34), (-84, .10)], .038, .035, 6, (0, .46), .02)),
      graph(disc((.67, .46, .76), (1, 0, 0), .12, .07)))
 hl = blade((.58, .30, .24), (.58, .68, .07), .075, .065, (0, .3, 1), (0, 0, .03))
 pair('foot.L', white(hl.frame(20, 14)))
@@ -415,26 +489,25 @@ for a, L in ((-26, 1.24), (0, 1.36), (26, 1.24)):
     T = Skin([0, .35, .75, 1], [b, b + d * .17 * L + V(0, 0, .015), b + d * .33 * L - V(0, 0, .02), b + d * .42 * L - V(0, 0, .045)],
              [(.100, .100), (.115, .105), (.095, .082), (.062, .054)], up=(0, 0, 1), side=(-d[1], d[0], 0), pw=2.3)
     c = b + d * .41 * L - V(0, 0, .045)
-    pair('toes.L', rubber(T.frame(16, 8)), white(shell(T, [(-84, .22), (0, .12), (84, .22), (84, .52), (0, .60), (-84, .52)], .024, .025, inner=3)),
-         white(shell(T, [(-84, .60), (0, .68), (84, .60), (84, .92), (0, .98), (-84, .92)], .022, .02, inner=3)),
-         lit(tube([c - d * .02, c + d * .08 + V(0, 0, .002), c + d * .25 - V(0, 0, .060)], [(.050, .048), (.045, .045), (0, 0)], 10, 4), .75))
+    pair('toes.L', rubber(T.frame(16, 8)), white(plate(T, [(0, .06), (76, .16), (98, .46), (84, .84), (0, .97), (-84, .84), (-98, .46), (-76, .16)], .026, .025, 4, (0, .52), bulge=.016, step=.058)),
+         line(T, [(-62, .60), (0, .66), (62, .60)], .010),
+         lit(tube([c - d * .02, c + d * .08 + V(0, 0, .002), c + d * .19 - V(0, 0, .036), c + d * .245 - V(0, 0, .060)], [(.050, .048), (.046, .046), (.026, .026), (.010, .010)], 16, 4, sharp=180), .75))
 
 # ================================================================ tail: even bands, white above, indigo below
 nT = len(TAIL)
 tl = Skin(np.arange(float(nT)), TAIL, [(r, r) for r in (.285, .235, .192, .155, .122, .092, .060)], up=(0, -.1, 1))
 m.add(rubber(tl.frame(24, 40, 0, nT - 1)), bones=['hips'] + tail, power=6)
-for i in range(12):
-    v0, v1 = i * .5 + .02, i * .5 + .49
-    b = tail[i // 2]
-    k = 1 - .05 * i
-    g = band(tl, v0, v1, .016 * k, .042 * k, 32, 4, .014 * k)
+for i in range(6):
+    v0, v1 = i + .02, i + 1.07 if i < 5 else i + .98
+    k = 1 - .10 * i
+    g = band(tl, v0, v1, .020 * k, .046 * k, 32, 8, .020 * k)
     n = g.normals()
-    white(g).tint(GRAPH2, smoothstep(-n[:, 2], .30, .36))
-    one(b, g)
-    pair(b, lit(strip(tl, [(76, v0 + .06), (76, v1 - .06)], .030 * (.5 + .5 * k), .050 * k + .004, base=.02)))
+    white(g).tint(GRAPH, smoothstep(-n[:, 2], .15, .60))
+    one(tail[i], g)
+    pair(tail[i], lit(strip(tl, [(76, v0 + .12), (76, v1 - .14)], .032 * (.5 + .5 * k), .056 * k + .006, base=.02, taper=(.35, .35))))
 e = V(*TAIL[-1])
 ed = unit(e - V(*TAIL[-2]))
-sp = Skin([0, .22, .6, 1], [e - ed * .04, e + ed * .10, e + ed * .32, e + ed * .62], [(.07, .06), (.135, .055), (.10, .040), (.004, .004)], up=(0, -.4, 1))
+sp = Skin([0, .22, .6, 1], [e - ed * .04, e + ed * .10, e + ed * .32, e + ed * .62], [(.07, .06), (.135, .055), (.10, .040), (.018, .010)], up=(0, -.4, 1))
 one(tail[-1], white(sp.frame(28, 14, 0, .42)), lit(sp.frame(28, 14, .45, 1.0, -.002), 1), rubber(sp.frame(20, 4, .40, .48, -.010)))
 
 # ================================================================ effects kit
@@ -504,25 +577,18 @@ def fin(bone, S_, v, L, H, lean=26):
         o = V(s * .022, 0, 0) + up * .03
 
         def P(u, t, o=o, d=d):
-            lead = L * (.02 + .30 * t + .78 * t * t)      # the front edge sweeps back in a curve
-            rear = L * (1.0 + .34 * t - .10 * t * t)
-            return a + o + ax * (lead + (rear - lead) * u) + d * H * (t - .10 * t * t * u)
-        R = max(3, int(round(H / .17)))
-        ts = np.linspace(.0, 1.0, R + 1)
-
-        def us(r, R=R):
-            k = max(1, int(round(L * (1 - .7 * r / R) / .24)))
-            e = np.linspace(0, 1, k + 1)
-            if r % 2 and k > 1:
-                e = np.concatenate([[0], (e[:-1] + e[1:]) / 2, [1]])
-            return e
-        m.add(bricks(P, ts, us, lambda u, t: SP(t0 * .75 + .30 * t), .95, .10), n)
-        # crisp outline
-        q = [P(0, t) for t in np.linspace(0, 1, 12)] + [P(u, 1) for u in np.linspace(0, 1, 5)[1:]] + [P(1, t) for t in np.linspace(1, 0, 12)[1:]]
-        q = np.array(q)
+            mid = L * (.50 + .22 * t + .34 * t * t)       # a leaf that sweeps back, round at its tip
+            half = L * .50 * (1 - .30 * t) * math.sqrt(max(1 - t ** 3.4, 0))
+            return a + o + ax * (mid + half * (2 * u - 1)) + d * H * t + V(s * .10 * H * math.sin(math.pi * u) * (1 - .5 * t), 0, 0)
+        tt, uu = 1 - (1 - np.linspace(0, 1, 11)) ** 1.6, np.linspace(0, 1, 7)
+        rows = [np.array([P(u, t) for u in uu]) for t in tt]
+        m.add(grid(rows, [SP(t0 * .75 + .30 * t) for t in tt], [(.20 + .34 * abs(2 * uu - 1) ** 2.5) * (.75 + .25 * t) for t in tt]), n)
+        for q_, w_ in ((.36, .010), (.66, .008)):                      # two fine bars of light across the leaf
+            m.add(grid([np.array([P(u, q_ + e + .05 * math.sin(math.pi * u)) + V(s * .003, 0, 0) for u in np.linspace(.04, .96, 9)]) for e in (-w_ / H, 0, w_ / H)], [SP(t0), PALE, SP(t0)], [0, .9, 0]), n)
+        q = np.array([P(0, t) for t in tt] + [P(1, t) for t in tt[-2::-1]])     # a crisp soft rim
         c = q.mean(0)
         w = lambda k: q + (c - q) / np.linalg.norm(c - q, axis=1, keepdims=True) * k
-        m.add(grid([w(-.006), w(.008), w(.024)], [PALE, PALE, SP(t0)], [.95, 1, .0]), n)
+        m.add(grid([w(-.004), w(.008), w(.024)], [PALE, PALE, SP(t0)], [.95, 1, .0]), n)
     FINS.append((n, t0, bone))
 
 
@@ -597,13 +663,14 @@ for n in ('fx_jawU', 'fx_jawL'):
 
 def ghost(S_, us, vs, bone, t0, t1):
     """A skin as a net of light bricks with a clear pane behind."""
-    P = lambda u, t: grow(S_.at(us[0] + (us[1] - us[0]) * u, vs[0] + (vs[1] - vs[0]) * t))
-    ts = np.linspace(0, 1, 6)
-
-    def edges(r):
-        e = np.linspace(0, 1, 7)
-        return e if r % 2 == 0 else np.concatenate([[0], (e[:-1] + e[1:]) / 2, [1]])
-    m.add(bricks(P, ts, edges, lambda u, t: SP(t0 + (t1 - t0) * t), .80, .07), bone)
+    P = lambda u, t: grow(S_.at(us[0] + (us[1] - us[0]) * np.asarray(u, float), vs[0] + (vs[1] - vs[0]) * np.asarray(t, float)))
+    u, t = np.linspace(0, 1, 29), np.linspace(0, 1, 15)
+    al = lambda q: .30 + .35 * np.maximum(np.abs(2 * u - 1), abs(2 * q - 1)) ** 4
+    m.add(grid([P(u, np.full(29, q)) for q in t], [SP(t0 + (t1 - t0) * q) for q in t], [al(q) for q in t]), bone)
+    for q in (.012, .34, .67, .988):
+        m.add(grid([P(u, np.full(29, q + e)) for e in (-.012, 0, .012)], [SP(t0 + (t1 - t0) * q), PALE, SP(t0 + (t1 - t0) * q)], [.2, 1, .2]), bone)
+    for q in (.008, .26, .74, .992):
+        m.add(grid([P(np.full(15, q + e), t) for e in (-.008, 0, .008)], [SP((t0 + t1) / 2), PALE, SP((t0 + t1) / 2)], [.2, 1, .2]), bone)
 
 
 def holo(g):
@@ -830,5 +897,42 @@ for n, c, part in cols:
 clip('defend', 66, keys, lambda f: (0, .3, 1.9), fx=fx, wave=sway(2.5), guard=(17, 48),
      ik={'foot.L': {4: (0, 0, 0), 7: (.05, -.02, .16), 10: (.12, -.06, 0), 54: (.12, -.06, 0), 58: (.05, 0, .12), 62: (0, 0, 0)}})
 
+def carry(keys, fx):
+    """An effect holds its path also on the frames where it only grows or fades."""
+    for e in fx:
+        b = e['bone']
+        t = {f: k[b] for f, k in keys.items() if k.get(b)}
+        x = sorted(t)
+        for f in (e['start'], e['peak'], e['hold'], e['end']):
+            if x and f not in t:
+                keys.setdefault(f, {})[b] = {c: tuple(float(np.interp(f, x, [t[i].get(c, (0, 0, 0))[j] for i in x])) for j in range(3)) for c in ('rot', 'loc')}
+    return fx
+
+
+# ---- summon: it lies in standby with every fin dark; the light runs from the skull to the tail, it heaves itself up, stamps and roars
+SUM = 64
+SLEEP = {'hips': dict(loc=(0, .16, -.62), rot=(10, 0, 0)), 'spine': (5, 0, 0), 'chest': (9, 0, 0), 'neck1': (26, 0, 0), 'neck2': (18, 0, 0), 'head': (-26, 0, 0), 'jaw': (-12, 0, 0),
+         **both('arm1', 24, 0, 0), **curl(-6, -4, 2, 4, 4, 2)}
+keys = {0: SLEEP, 10: {**SLEEP, 'hips': dict(loc=(0, .16, -.65), rot=(11, 0, 0))}, 17: {**SLEEP, 'head': (-18, 0, 8), 'neck1': (22, 0, 5)},
+        28: {'hips': dict(loc=(0, .06, .02), rot=(-6, 0, 0)), 'spine': (-3, 0, 0), 'chest': (-4, 0, 0), 'neck1': (-2, 0, 0), 'neck2': (4, 0, 0), 'head': (-4, 0, 0), 'jaw': (-10, 0, 0), **both('arm1', 6, 0, 0),
+             **curl(6, 6, 4, 2, 0, 0)},
+        34: {'hips': dict(loc=(0, .02, -.22), rot=(7, 0, 0)), 'chest': (5, 0, 0), 'neck1': (13, 0, 0), 'neck2': (7, 0, 0), 'head': (-15, 0, 0), 'jaw': (-10, 0, 0), **both('arm1', 14, 0, 0), **curl(6, 4, 2, 0, 0, 0)},
+        40: {**roar, 'head': (8, 0, 4)}, 45: {**roar, 'head': (9, 0, -6)}, 50: {**roar, 'head': (6, 0, 0), 'jaw': (24, 0, 0)}, SUM: {}}
+for i, (n, _, _) in enumerate(FINS):
+    f = 6 + int(round(i * 1.35))
+    for q, s in ((0, .03), (f, .03), (f + 5, 1.32), (f + 10, 1.0), (37 + i // 3, 1.0), (41 + i // 3, 1.34), (49 + i // 3, 1.28), (60, 1)):
+        keys.setdefault(q, {})[n] = dict(scale=s)
+fx = [dict(bone='fx_roar0', start=37, peak=42, hold=44, end=49, scale=1.1), dict(bone='fx_roar1', start=41, peak=47, hold=49, end=54, scale=1.15)]
+PF = [m.bones['foot.' + q][0] for q in 'RL']
+for k, (f, i) in enumerate(((33, 0), (4, 1), (4, 0))):                  # squares of light: under both feet at the start, again where it stamps
+    x, y = STEPS[k]
+    q = V(*PF[i]) + V(0, (.26 if i == 0 else -.32) - .12, 0)
+    for g_ in (f, f + 22):
+        keys.setdefault(g_, {})[f'fx_step{k}'] = dict(loc=(q[0] - x, q[1] - y, 0))
+    fx.append(dict(bone=f'fx_step{k}', start=f, peak=f + 5, hold=f + (6 if k == 0 else 16), end=f + (14 if k == 0 else 22), scale=1.5 if k == 0 else 1.0))
+for f, a in ((26, 0), (30, 26), (34, 0)):
+    keys.setdefault(f, {})['toes.R'] = (a, 0, 0)
+clip('summon', SUM, keys, lambda f: (0, .1, 1.9), fx=carry(keys, fx), wave=sway(3), ik={'foot.R': {25: (0, 0, 0), 30: (0, -.04, .34), 34: (0, 0, 0)}})
+
 if __name__ == '__main__':
-    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3f48', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.17, shift=(-.15, .0)))
+    m.finish(soft=1, ao=.30, ao_dist=.5, ao_tint='#3a3f48', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.17, shift=(-.15, .0)))

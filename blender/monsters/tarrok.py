@@ -989,6 +989,54 @@ show(K, 'fx_floor', (9, .2), (16, 1.05), (19, 1), (GB, 1), (GB + 8, 0)); show(K,
 show(K, 'fx_spark', (26, .2), (29, 1.15), (32, 1), (36, 0))
 m.play('defend', DL, {7: LIFT, 13: PLANT, 26: PLANT, 30: SHOVE, 36: PLANT, GB: PLANT}, K, guard=(GA, GB))
 
+# ================================================================ summon: he kneels among old bones of light; they fall open, the eyes wake, he stands up and strikes the ground with the shaft
+SL, RISE, KNOCK = 64, 17, 42
+
+
+def kneel(lift=0.0, bow=1.0):
+    """One knee on the ground, both hands on the planted axe."""
+    p = m.stand(1, -8, 1, 0, .4)
+    p['hips'] = dict(rot=(8, 0, -10), loc=(0, .10 * k_, -(1.80 - lift) * U))
+    p['spine'] = (9 * bow, 0, 3); p['chest'] = (10 * bow, 0, 4); p['neck'] = (13 * bow, 0, 0); p['head'] = (17 * bow, 0, 3)
+    an = m.P['ankle'][2]
+    m.place(p, 'leg.L', (.24 * k_, -.40 * k_, an), (.30, -1, .3), 8)
+    m.place(p, 'leg.R', (-.20 * k_, .62 * k_, an + .18 * k_), (-.2, -1, -.8), quat((58, 0, -6)))
+    return ready(p, (-.16, -.84, 1.43), (0, -.02, 1), (1, .35, 0), (.12, -.78, 1.60), (1, .2, -.5))
+
+
+k_ = 2.6 / 2.5
+KN = kneel()
+HIGH = ready(m.stand(1, 6, 1.35, 0), (-.62, -.62, 2.06), (-.10, -.12, 1), (1, .2, 0), (.70, -.40, 1.30), (.9, .4, -.6))
+HIGH['chest'] = (-6, *HIGH['chest'][1:]); HIGH['head'] = (-9, 0, HIGH['head'][2])
+STRUCK = ready(m.stand(1, 8, 1.35, 0), (-.72, -.72, 1.40), (-.02, -.02, 1), (1, .2, 0), (.74, -.34, 1.26), (.9, .4, -.6))
+STRUCK['hips'] = dict(STRUCK['hips'], loc=(*STRUCK['hips']['loc'][:2], -.075 * U)); STRUCK['chest'] = (6, *STRUCK['chest'][1:]); STRUCK['head'] = (3, 0, STRUCK['head'][2])
+K = {}
+for f_, v in ((0, .06), (RISE - 3, .06), (RISE + 3, 1.25), (34, 1.05), (KNOCK - 2, 1), (KNOCK + 2, 1.3), (KNOCK + 12, 1), (SL, 1)):
+    K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
+for n, q, k in RIBS:                                                    # they stand shut round him, and fall open from the top
+    sh = lambda a: (0, 0, -q * a)
+    s0 = RISE - 3 + (5 - k)
+    show(K, n, (0, .92, (0, 0, 0), sh(0)), (s0, 1, (0, 0, 0), sh(0)), (s0 + 8, .95, (0, 0, 0), sh(-60)), (s0 + 13, 0, (0, 0, 0), sh(-80)))
+show(K, 'fx_spine', (0, .95), (RISE, 1), (RISE + 13, 0))
+show(K, 'fx_floor2', (0, .75), (RISE, 1), (RISE + 9, 0))
+bt = A(-.74, -.72, 0)
+at_ = lambda n, z=.05: tuple(bt * [1, 1, 0] + UP * z - np.asarray(m.bones[n][0]))
+show(K, 'fx_ring2', (KNOCK - 1, .1, at_('fx_ring2')), (KNOCK + 6, .95, at_('fx_ring2')), (KNOCK + 9, 1.05, at_('fx_ring2')), (KNOCK + 14, 0, at_('fx_ring2')))
+for i, d in enumerate(CHIP):
+    c0 = np.array(at_(f'fx_chip{i}', .10))
+    r_ = d * [1, 1, 0]
+    show(K, f'fx_chip{i}', (KNOCK - 1, 0, tuple(c0), (0, 0, 0)), (KNOCK + 3, 1.0, tuple(c0 + r_ * .45 + UP * .42), (120, 0, 60)), (KNOCK + 7, .95, tuple(c0 + r_ * .75 + UP * .40), (240, 0, 130)), (KNOCK + 12, 0, tuple(c0 + r_ * 1.0), (330, 0, 190)))
+m.play('summon', SL, {0: KN, RISE - 4: KN, RISE + 5: kneel(.35, .35), 34: HIGH, 38: HIGH, KNOCK: STRUCK, KNOCK + 6: STRUCK, SL: READY}, K)
+to_, by_ = (m.clips[n]['keys'] for n in ('idle', 'summon'))                # cape, braids and tassels hang at the end exactly as idle begins
+for f, p in by_.items():
+    t = float(smoothstep(f, SL - 16, SL))
+    for b, k in p.items():
+        if t > 0 and b in to_[0] and not b.startswith('fx'):
+            e = to_[0][b]
+            q0, q1 = (quat(x.get('rot', (0, 0, 0))) for x in (k, e))
+            k['rot'] = deg(q0.slerp(q1 if q0.dot(q1) > 0 else -q1, t))
+            k['loc'] = tuple(A(*k.get('loc', (0, 0, 0))) * (1 - t) + A(*e.get('loc', (0, 0, 0))) * t)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']

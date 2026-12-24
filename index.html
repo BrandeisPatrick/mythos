@@ -17,7 +17,7 @@
   <section class="plate" id="top"><i class="face" id="face1"></i><div class="in"><b id="who1">Rival</b><span class="life" id="life1">8000</span><i class="gauge" id="bar1"><i></i></i></div><div class="counts" id="backs"></div></section>
   <section class="plate" id="low"><i class="face" id="face0"></i><div class="in"><b id="who0">You</b><span class="life" id="life0">8000</span><i class="gauge" id="bar0"><i></i></i></div><div class="counts" id="count0"></div></section>
   <aside id="info"><div id="big"></div><div id="say"><b id="title"></b><p id="lore" role="status"></p><div id="acts"></div></div></aside>
-  <div id="side"><button id="cam"></button><button id="end"><span>End turn</span></button></div>
+  <div id="side"><button id="quit" aria-label="Leave the duel" title="Leave the duel"></button><button id="cam"></button><button id="end"><span>End turn</span></button></div>
   <div id="hand"></div>
   <div class="vs" id="vs0"></div><div class="vs" id="vs1"></div><div id="harm"></div><button id="skip" class="btn">Skip</button>
 </main>
@@ -26,5 +26,7 @@
 <section id="room" hidden><div class="slab"><h2 id="roomsay">Play a friend</h2><p id="code"></p><div class="line" id="hosting"><button id="copy" class="btn">Copy invitation</button></div>
   <form id="joining"><label for="typed">Have a code?</label><input id="typed" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Join</button></form><button id="leave">Back</button></div></section>
 <section id="over" hidden><i id="crest"></i><h2></h2><p id="why"></p><div><button id="again" class="btn">Rematch</button><button id="other" class="btn">Change deck</button></div></section>
+<section id="sure" class="ask" hidden role="dialog" aria-modal="true" aria-labelledby="suresay"><div class="slab"><h2 id="suresay">Leave this duel?</h2><p></p><div><button id="stay" class="btn">Keep playing</button><button id="go" class="btn">Leave</button></div></div></section>
+<section id="tilt" class="ask" hidden role="dialog" aria-modal="true" aria-labelledby="tiltsay"><div class="slab"><i id="phone" aria-hidden="true"><i></i></i><h2 id="tiltsay">Turn your phone sideways</h2><p>Nothing happens? Switch off the rotation lock.</p><div><button id="wide" class="btn" hidden>Turn for me</button><button id="upright" class="btn">Play upright</button></div></div></section>
 <script type="module" src="game/table.js"></script>
 </body></html>

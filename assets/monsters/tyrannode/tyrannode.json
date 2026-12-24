@@ -12,20 +12,20 @@
   "lore": "The old kings of the earth were not extinct, only offline. It guards the last gate of the network, and it has never once asked an intruder for the password.",
   "model": "tyrannode.glb",
   "art": "tyrannode_art.png",
-  "tris": 119341,
+  "tris": 119572,
   "bones": 78,
   "size": [
-    1.83,
-    6.09,
+    1.89,
+    6.1,
     3.41
   ],
   "min": [
-    -0.92,
+    -0.94,
     -2.5,
     0.03
   ],
   "max": [
-    0.92,
+    0.94,
     3.6,
     3.44
   ],
@@ -46,6 +46,10 @@
         0.567,
         1.6
       ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
     }
   },
   "_warn": []

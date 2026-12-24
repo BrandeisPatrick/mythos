@@ -574,9 +574,10 @@ class Motion:
             W = s.fk(L)
         return L, W
 
-    def clip(s, name, length, keys, live=None, fx=(), loop=False, after=None, settle=10, **ev):
+    def clip(s, name, length, keys, live=None, fx=(), loop=False, after=None, settle=10, settled=False, **ev):
         """keys: {frame: {bone or control: rot or dict(rot, loc, scale)}}. live(f) -> extra offsets for that frame.
-        fx: list of dicts, see fxkeys. after(f, W) may return more bone poses once the body is solved."""
+        fx: list of dicts, see fxkeys. after(f, W) may return more bone poses once the body is solved.
+        settled: live() ends at nothing by itself, it is taken as it is."""
         tr = {}
         for f, pose in keys.items():
             for n, k in pose.items():
@@ -586,7 +587,7 @@ class Motion:
         for (n, w), t in tr.items():
             for f in (0, length):
                 t.setdefault(f, np.ones(1) if w == 'scale' else np.zeros(3))
-        ctl, still = [], live(0) if live else {}  # what moves by itself starts and ends in the stance
+        ctl, still = [], live(0) if live and not settled else {}  # what moves by itself starts and ends in the stance
         for f in range(length + 1):
             c = {}
             for (n, w), t in tr.items():
@@ -1291,7 +1292,7 @@ def idle(f):
 K = Keys()
 for f, a in ((26, 0), (30, 62), (31, 62), (35, 0), (66, 0), (70, 62), (71, 62), (75, 0)):
     K.setdefault(f, {}).update(lids(a))
-mo.clip('idle', 90, K, live=idle, loop=True)
+IDLE = mo.clip('idle', 90, K, live=idle, loop=True)
 
 # ================================================================ attack: about turn, wind up, and over the top
 K = Keys()
@@ -1495,6 +1496,51 @@ for i in range(5):
 fx += [dict(bone='fx_guard1', start=11, peak=16, hold=46, end=52, rot=lambda f: (0, 0, 0)), dict(bone='fx_guard2', start=13, peak=19, hold=44, end=50),
        dict(bone='fx_block', start=25, peak=27, hold=29, end=34), dict(bone='fx_blockring', start=26, peak=31, hold=31, end=37, scale=1.3)]
 mo.clip('defend', 70, K, live=lock, after=(lambda f, W: {n: free(W, n, W['chest'][1], k=.002) for n in ROCKS}), fx=fx, guard=(SHUT, OPEN - 2))
+
+# ================================================================ summon: a hill of stone lies on the card; the locks open, he stands up and the mace calls
+def joined(W0, L, n=16, more=None):
+    """An entrance ends in the first pose of idle: what trails on springs is led there over the last n frames."""
+    def fn(f, W):
+        out, a = dict(more(f, W) or {}) if more else {}, float(smoothstep(f, L - n, L))
+        if a > 0:
+            for b in tail:
+                p = m.bones[b][2]
+                q0, q1 = (Matrix((w[p][0].T @ w[b][0]).tolist()).to_quaternion() for w in (W, W0))
+                out[b] = (np.array(q0.slerp(q1, a).to_matrix()), np.zeros(3), 1.0)
+        return out
+    return fn
+
+
+K = Keys()
+SL, UP_, MC_ = 65, 17, 43                                               # length, the locks open, the mace strikes the ground
+for f, z in ((0, -.42), (8, -.42), (UP_, -.40)):
+    K.body(f, 0, .02, z, 2)
+for f in (0, UP_):
+    K.at(f, chest=(3, 0, 0), neck=(16, 0, 0), head=(-4, 0, 0), jaw=(0, 0, 0))
+    K.tail(f, -20, -12, -6, -2, 0, 0)
+    K.setdefault(f, {}).update(lids(66))
+for lg, o in (('FL', .20), ('FR', .20), ('HL', .16), ('HR', .16)):
+    s0 = UP_ + dict(FL=3, HR=5, FR=9, HL=11)[lg]                          # one leg after the other
+    K.plant(0, lg, out=o); K.plant(s0, lg, out=o); K.plant(s0 + 4, lg, z=.14, out=o * .5, pitch=10); K.plant(s0 + 7, lg)
+K.body(24, 0, .06, -.26, -5, 3); K.body(31, 0, .06, .04, -4, -3); K.body(37, 0, .08, .06, -3)
+K.body(MC_, 0, .02, -.06, 2); K.body(MC_ + 4, 0, .02, -.08, 1); K.body(56, 0, 0, .01, 0)
+# the tail rises like a gate and falls
+K.tail(27, 4, 6, 6, 5, 4, 3); K.tail(37, 30, 20, 13, 9, 6, 4); K.tail(MC_ - 3, 20, 18, 14, 10, 8, 6); K.tail(MC_, -22, -15, -11, -8, -6, -6); K.tail(MC_ + 2, -17, -12, -9, -7, -6, -6); K.tail(MC_ + 5, -20, -15, -11, -8, -6, -6)
+K.at(28, chest=(0, 0, 0), neck=(2, 0, 0), head=(6, 0, 0)); K.at(37, neck=(10, 0, 0), head=(12, 0, 0), jaw=(0, 0, 0))
+K.at(MC_ + 2, neck=(-14, 0, 0), head=(-14, 0, 0), jaw=(26, 0, 0)); K.at(MC_ + 9, neck=(-12, 0, 0), head=(-12, 0, 0), jaw=(24, 0, 0)); K.at(60, neck=(0, 0, 0), head=(0, 0, 0), jaw=(0, 0, 0))
+for f, a in ((UP_ + 6, 66), (UP_ + 12, 16), (56, 20), (62, 0)):
+    K.setdefault(f, {}).update(lids(a))
+unlock = lambda f: lock(f + OPEN - UP_)
+away = lambda f, W: {n: free(W, n, W['chest'][1], k=.002) for n in ROCKS}
+WS = mo.clip('summon', SL, K, live=unlock, settled=True)
+mw = WS[MC_]['mace'][0] @ (MC - m.bones['mace'][0]) + WS[MC_]['mace'][1]
+print('summon: mace on the ground', np.round(mw, 2))
+to = tuple(V(mw[0], mw[1], .06) - HIT * V(1, 1, 0) - V(0, 0, HIT[2]))
+fx = [dict(bone=f'fx_line{i}', start=0, peak=2 + i, hold=UP_ - 2 + i, end=UP_ + 4 + i) for i in range(5)]
+fx += [dict(bone='fx_guard1', start=2, peak=9, hold=UP_, end=UP_ + 8), dict(bone='fx_dig', start=UP_ + 1, peak=UP_ + 8, hold=UP_ + 9, end=UP_ + 16, scale=1.05),
+       dict(bone='fx_wave1', start=MC_ - 1, peak=MC_ + 5, hold=MC_ + 6, end=MC_ + 12, loc=to, scale=1.1), dict(bone='fx_wave2', start=MC_, peak=MC_ + 7, hold=MC_ + 8, end=MC_ + 14, loc=to, scale=1.0),
+       dict(bone='fx_petals', start=MC_ - 1, peak=MC_ + 3, hold=MC_ + 5, end=MC_ + 11, loc=to, scale=.9), dict(bone='fx_beam', start=MC_ - 1, peak=MC_ + 4, hold=MC_ + 8, end=MC_ + 15, loc=to, scale=.9)]
+mo.clip('summon', SL, K, live=unlock, settled=True, fx=fx, after=joined(IDLE[0], SL, 16, away))
 
 if __name__ == '__main__':
     m.finish(ao=.35, ao_dist=.4, ao_tint='#5a3038', card=dict(clip='idle', frame=0, yaw=34, pitch=16, zoom=1.32, shift=(-.055, -.065)))

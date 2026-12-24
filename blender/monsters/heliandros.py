@@ -21,7 +21,9 @@ B0, B1, B2 = '#4a2a0e', '#9a5f1a', '#d08e2c'                              # old 
 RAY = (np.array([0, .06, .30, .60, .85, 1.0]), np.array([.55, .90, .74, .46, .20, .07]))       # a sun ray: broad foot, straight taper, small round tip
 gold = lambda t: ramp([(0, A0), (.45, A1), (1, A2)], np.clip(t, 0, 1))
 
-m.hands(left=140, right=150)
+m.hands(left=140, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(INK)
 
 # ---------------------------------------------------------------- helmet

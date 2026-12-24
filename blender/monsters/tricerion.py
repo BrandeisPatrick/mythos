@@ -1222,7 +1222,7 @@ def idle(f):
 K = Keys()
 for f, a in ((22, 0), (27, 66), (29, 66), (35, 0), (64, 0), (68, 66), (69, 66), (74, 0)):
     K.setdefault(f, {}).update(lids(a))
-mo.clip('idle', 90, K, live=idle, loop=True)
+IDLE = mo.clip('idle', 90, K, live=idle, loop=True)
 
 # ================================================================ attack: the sun fills, he scrapes, he comes
 K = Keys()
@@ -1403,6 +1403,48 @@ fx += [dict(bone='fx_halo', start=12, peak=16, hold=OPEN - 4, end=OPEN + 3), dic
        dict(bone='fx_sun2', start=13, peak=19, hold=OPEN - 5, end=OPEN + 2, rot=turning(3.2), loc=back),
        dict(bone='fx_block', start=26, peak=28, hold=30, end=35), dict(bone='fx_blockring', start=27, peak=32, hold=32, end=38, scale=1.35)]
 mo.clip('defend', 70, K, fx=fx, guard=(SHUT, OPEN - 2))
+
+# ================================================================ summon: he bows, the sun climbs his frill ray by ray, he rears and the ground answers
+def joined(W0, L, n=16, more=None):
+    """An entrance ends in the first pose of idle: what trails on springs is led there over the last n frames."""
+    def fn(f, W):
+        out, a = dict(more(f, W) or {}) if more else {}, float(smoothstep(f, L - n, L))
+        if a > 0:
+            for b in tail:
+                p = m.bones[b][2]
+                q0, q1 = (Matrix((w[p][0].T @ w[b][0]).tolist()).to_quaternion() for w in (W, W0))
+                out[b] = (np.array(q0.slerp(q1, a).to_matrix()), np.zeros(3), 1.0)
+        return out
+    return fn
+
+
+K = Keys()
+SL, DOWN = 65, 41
+for f, z in ((0, -.30), (10, -.32), (19, -.26)):
+    K.body(f, 0, .06, z, 7)
+for f in (0, 19):
+    K.at(f, neck=(12, 0, 0), head=(20, 0, 0), jaw=(0, 0, 0), frill=(7, 0, 0))
+    K.setdefault(f, {}).update(lids(66 if f == 0 else 30))
+    K.tail(f, -8, -5, 0, 4, 6, 6)
+# up on the hind legs
+K.body(27, 0, .26, .22, -15); K.body(33, 0, .34, .40, -24); K.body(36, 0, .32, .38, -23); K.body(DOWN, 0, -.04, -.16, 6); K.body(47, 0, -.02, -.12, 4); K.body(57, 0, 0, .01, 0)
+K.at(27, neck=(-6, 0, 0), head=(-4, 0, 0), frill=(-4, 0, 0)); K.at(34, neck=(-4, 0, 0), head=(-6, 5, 5), frill=(-6, 0, 0), jaw=(26, 0, 0)); K.at(37, neck=(0, 0, 0), head=(0, 0, 0), jaw=(22, 0, 0))
+K.at(DOWN, neck=(10, 0, 0), head=(10, 0, 0), frill=(6, 0, 0), jaw=(4, 0, 0)); K.at(47, neck=(8, 0, 0), head=(8, 0, 0), frill=(-2, 0, 0), jaw=(0, 0, 0)); K.at(59, neck=(0, 0, 0), head=(0, 0, 0), frill=(0, 0, 0))
+K.tail(33, -12, -10, -4, 2, 6, 8); K.tail(DOWN, 10, 8, 5, 2, 0, -2); K.tail(50, 3, 2, 0, 0, 0, 0)
+for q, d in (('FL', 0), ('FR', 2)):
+    K.plant(0, q); K.plant(21 + d, q); K.plant(29 + d, q, -.30, .95, .02, -34); K.plant(35, q, -.42, 1.12 - .12 * d, .02, -38); K.plant(DOWN, q, -.16, 0, .08); K.plant(50 + 2 * d, q, -.16, 0, .08); K.plant(54 + 2 * d, q, -.06, .12, .03, 8); K.plant(58 + 2 * d, q)
+for q in ('HL', 'HR'):
+    K.plant(0, q); K.plant(SL, q)
+for f, a in ((26, 6), (34, 22), (DOWN, 26), (52, 22), (60, 0)):
+    K.setdefault(f, {}).update(lids(a))
+WS = mo.clip('summon', SL, K)
+fy = float(np.mean([WS[DOWN][b][1][1] for b in ('hand.L', 'hand.R')]))
+print('summon: fore feet land at', round(fy, 2), 'highest', round(float(WS[35]['hand.L'][1][2]), 2))
+gl = (0, fy - m.bones['fx_ground'][0][1], 0)
+fx = [dict(bone=f'fx_ray{i}', start=3 + int(2.2 * i), peak=6 + int(2.2 * i), hold=50, end=59) for i in range(8)]
+fx += [dict(bone='fx_halo', start=20, peak=25, hold=50, end=59), dict(bone='fx_ground', start=DOWN - 1, peak=DOWN + 6, hold=DOWN + 8, end=DOWN + 15, loc=gl, scale=1.05),
+       dict(bone='fx_plant', start=DOWN - 1, peak=DOWN + 5, hold=DOWN + 6, end=DOWN + 13, loc=(0, fy + .95, 0), scale=1.15)]
+mo.clip('summon', SL, K, fx=fx, after=joined(IDLE[0], SL))
 
 if __name__ == '__main__':
     m.finish(ao=.35, ao_dist=.4, ao_tint='#6a3a34', card=dict(clip='attack', frame=8, yaw=33, pitch=8, zoom=1.34, shift=(-.115, -.035)))

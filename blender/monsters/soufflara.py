@@ -60,7 +60,9 @@ def flame(h, r, turns=.8, lobes=4, bend=.08, cols=((0, FIRE), (.55, C2), (1, '#f
 
 
 # ---------------------------------------------------------------- the woman
-m.hands(left=28, right=140, spread=.4)
+m.hands(left=28, right=232, spread=.4)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(INK)
 m.HAIRC = (C0, C1, C2)
 F = m.helm((P0, P1, P2), eye='#ffb648', slant=.52, brow_=(IV2, IV), crest=False, gem=None, keel=.060, muzzle=.045, jaw=.26, wide=.96)

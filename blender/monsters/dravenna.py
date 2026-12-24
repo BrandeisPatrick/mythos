@@ -24,7 +24,9 @@ BRAID = ('#0b080d', '#2a2230', '#7d6f8c')
 INK = '#17111a'
 
 human.Form.__init__.__defaults__ = (68, 40)                              # a slightly lighter helmet net than usual: there are many scales to pay for
-m.hands(left=62, right=140)
+m.hands(left=62, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(INK)
 
 

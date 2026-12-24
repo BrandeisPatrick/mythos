@@ -1,6 +1,6 @@
-"""Voltlynx, Grid Runner: a robotic lynx in smooth white shells over a dark flexible frame.
+"""Voltlynx, Grid Runner: a robotic lynx in a few big, smooth white shells over a calm grey frame.
 
-Every body part is a `Skin`: a smooth surface swept along a curve, with u (degrees round it) and v (along it). The dark
+Every body part is a `Skin`: a smooth surface swept along a curve, with u (degrees round it) and v (along it). The grey
 frame is the skin itself; the shell panels, the light line and the trim are laid on the same skin, so they follow it exactly.
 """
 import os
@@ -18,8 +18,8 @@ V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
 WHITE, SHADE = '#fbfcff', '#c2c6cf'
-GRAPH, GRAPH2 = '#4c4f58', '#22242a'
-FRAME, FRAME2 = '#17191e', '#363a43'
+GRAPH, GRAPH2 = '#7b828e', '#4a505b'
+FRAME, FRAME2 = '#666d79', '#949ba6'  # what lies between the shells is a calm middle grey, never a black gap
 NEON, HOT = '#f3ff1c', '#feffc8'
 GLOW = 'glow:#efff1c'
 
@@ -144,6 +144,15 @@ def rounded(pts, r, step=.02):
     return full[np.linalg.norm(full - np.roll(full, 1, 0), axis=1) > 1e-6]
 
 
+def round_hex(turn=0, r=.28, n=36):
+    """A hexagon of radius 1 with round corners, as n points (cos, sin)."""
+    a = np.radians(60 * np.arange(6) + turn)
+    p = rounded(np.stack([np.cos(a), np.sin(a)], 1), r, .05)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([p, p[:1]]), axis=0), axis=1))])
+    q = np.linspace(0, d[-1], n, endpoint=False)
+    return np.stack([np.interp(q, d, np.append(p[:, j], p[0, j])) for j in (0, 1)], 1)
+
+
 def shell(S, outline, t=.024, r=.035, base=-.012, crown=0.0, centre=None, inner=4, step=.030, edge=.012):
     """A smooth panel with a rolled edge. outline: [(u, v), ...], star-shaped about its centre."""
     k = np.array([S.ku, S.kv])
@@ -193,9 +202,83 @@ def strip(S, path, w=.045, h=.014, base=-.004, step=.03, taper=(1, 1)):
     return g
 
 
+def plate(S, ctl, t=.045, edge=.05, inner=8, centre=None, bulge=0.0, step=.055, base=-.02):
+    """A big shell with a flowing outline (closed curve through ctl) and a full quarter-round rim."""
+    k = np.array([S.ku, S.kv])
+    q = np.asarray(ctl, float) * k
+    n = len(q)
+    o = []
+    for i in range(n):
+        a, b, c, d = q[i - 1], q[i], q[(i + 1) % n], q[(i + 2) % n]
+        for w in np.linspace(0, 1, 12, endpoint=False):
+            o.append(.5 * (2 * b + (c - a) * w + (2 * a - 5 * b + 4 * c - d) * w * w + (3 * b - a - 3 * c + d) * w ** 3))
+    o = np.array(o)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([o, o[:1]]), axis=0), axis=1))])
+    n = max(24, int(L[-1] / step))
+    x = np.linspace(0, L[-1], n, endpoint=False)
+    o = np.stack([np.interp(x, L, np.append(o[:, j], o[0, j])) for j in (0, 1)], 1)
+    c = o.mean(0) if centre is None else np.asarray(centre, float) * k
+    d = np.linalg.norm(o - c, axis=1, keepdims=True)
+    rows = [(0, base)] + [(edge * (1 - math.cos(a)), t * (.12 + .88 * math.sin(a))) for a in np.radians((0, 22, 45, 68, 90))]
+    P = []
+    for ins, h in rows:
+        z = c + (o - c) * np.maximum(1 - ins / d, .1)
+        P.append(S.at(z[:, 0] / k[0], z[:, 1] / k[1], np.full(n, h)))
+    for w in np.linspace(1, 0, inner + 1)[1:-1]:
+        z = c + (o - c) * np.maximum(1 - edge / d, .1) * w
+        P.append(S.at(z[:, 0] / k[0], z[:, 1] / k[1], np.full(n, t + bulge * (1 - w * w))))
+    mid = S.at(c[0] / k[0], c[1] / k[1], t + bulge)
+    v = np.vstack(P + [mid[None]])
+    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(P) - 1) for j in range(n)]
+    f += [((len(P) - 1) * n + j, (len(P) - 1) * n + (j + 1) % n, len(v) - 1) for j in range(n)]
+    g = Geo(v, f, sharp=180)
+    if np.cross(v[f[-1][1]] - v[f[-1][0]], mid - v[f[-1][0]]) @ (mid - S.at(c[0] / k[0], c[1] / k[1], -.05)) < 0:
+        g.f = [z[::-1] for z in g.f]
+    th = np.unwrap(np.arctan2(*(o - c).T[::-1]))
+    th, rd = (th, d[:, 0]) if th[-1] > th[0] else (th[::-1], d[::-1, 0])
+    th, rd = np.concatenate([th - 2 * math.pi, th, th + 2 * math.pi]), np.tile(rd, 3)
+
+    def top(u, v):
+        """How high the plate stands over its skin at (u, v)."""
+        z = np.stack(np.broadcast_arrays(np.asarray(u, float) * k[0], np.asarray(v, float) * k[1]), -1) - c
+        w = np.linalg.norm(z, axis=-1) / (np.interp(np.arctan2(z[..., 1], z[..., 0]), th, rd) - edge)
+        return t + bulge * (1 - np.minimum(w, 1) ** 2)
+    TOP[id(S)] = top
+    return g
+
+
+TOP = {}                                                               # the last plate laid on each skin
+
+
+def line(S, path, w=.014, h=.0022, col='#9aa1ac'):
+    """A fine seam along [(u, v), ...] on the plate last laid on this skin: engraved grey, or with h a raised line."""
+    p = spline(path, 8)
+    k = np.array([S.ku, S.kv]); q = p * k
+    T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.stack([-T[:, 1], T[:, 0]], 1)
+    n = len(q); ww = w * np.minimum(1, .15 + 6 * np.minimum(np.linspace(0, 1, n), np.linspace(1, 0, n)))[:, None]
+    rows = []
+    for a, hh in ((-.5, -.005), (-.36, h * .75), (0, h), (.36, h * .75), (.5, -.005)):
+        z = q + N * ww * a
+        u, v = z[:, 0] / k[0], z[:, 1] / k[1]
+        rows.append(S.at(u, v, TOP[id(S)](u, v) + hh))
+    f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(4) for j in range(n - 1)]
+    g = Geo(np.vstack(rows), f, sharp=180)
+    a, b, c = g.v[n], g.v[n + 1], g.v[2 * n]
+    if np.cross(b - a, c - a) @ (S.at(p[0][0], p[0][1], .1) - S.at(p[0][0], p[0][1])) < 0:
+        g.f = [z[::-1] for z in g.f]
+    return g.use('skin').paint(col)
+
+
+def bolt(S, u, v, R=.020):
+    """A small round bolt that sits in a plate."""
+    t = float(TOP[id(S)](u, v))
+    a, b = S.at(u, v, t - .006), S.at(u, v, t + .05)
+    return lathe([(0, .012), (R * .55, .0115), (R * .88, .008), (R, 0)], 18, 2, 180).aim(a, unit(b - a)).use('metal').paint('#a9b0ba')
+
+
 # ---- finishes
 def white(g, lo=None, hi=None):
-    g.use('bone').surface('smooth', 1, .2)
+    g.use('gem').surface('smooth', 1, .1)
     n = g.normals()
     g.paint(WHITE).tint(SHADE, smoothstep(-n[:, 2], -.25, .9) * .75)
     return g
@@ -261,40 +344,48 @@ m.bone('plug', TAIL[-1], (0, 2.3, 1.68), tail[-1])
 m.mirror_bones()
 
 # ================================================================ torso
-bell = lambda v: .010 * math.cos((v - .02) * 2 * math.pi / .065) * float(smoothstep(v, -.04, .02) * smoothstep(-v, -.38, -.33))
+bell = lambda v: .008 * math.cos((v - .02) * 2 * math.pi / .10) * float(smoothstep(v, -.04, .02) * smoothstep(-v, -.38, -.33))
 TY = [-.80, -.70, -.52, -.32, -.02, .18, .38, .58, .78, .92]
 torso = Skin(TY, [(0, y, z) for y, z in zip(TY, (1.18, 1.17, 1.15, 1.14, 1.17, 1.20, 1.19, 1.17, 1.17, 1.19))],
              [(.07, .09, .10), (.19, .21, .22), (.265, .30, .31), (.285, .34, .32), (.24, .28, .235), (.195, .23, .185),
               (.215, .25, .21), (.24, .265, .25), (.18, .185, .20), (.07, .075, .08)], pw=2.25, ribs=bell)
-m.add(torso.frame(44, 84), bones=['hips', 'sp1', 'sp2', 'chest'], power=5)
-C = 8.5  # half the channel of the light line, degrees
-for b, a, c in (('chest', -.58, .010), ('sp2', .030, .178), ('sp1', .198, .335), ('hips', .355, .89)):
-    one(b, graph(strip(torso, [(0, a - .010), (0, c + .010)], .078, .007)))
-pair('chest',
-     white(shell(torso, [(C, -.505), (C, -.325), (64, -.255), (76, -.40), (44, -.505)], .036, .05)),
-     white(shell(torso, [(C, -.305), (C, .015), (50, .070), (76, .0), (68, -.235)], .031)),
-     graph(shell(torso, [(82, -.235), (86, .01), (124, -.03), (128, -.26)], .022)),
-     graph(shell(torso, [(180, -.44), (134, -.46), (130, -.07), (180, -.03)], .02, centre=(157, -.24))))
-for b, y in (('sp2', .095), ('sp1', .255)):
-    pair(b, white(shell(torso, [(C, y - .057), (C, y + .073), (50, y + .120), (94, y + .055), (90, y - .045), (50, y - .005)], .026, .02)))
-pair('hips',
-     white(shell(torso, [(C, .345), (C, .585), (58, .615), (84, .53), (80, .36), (50, .390)], .031)),
-     white(shell(torso, [(C, .605), (C, .87), (70, .855), (80, .69), (58, .635)], .026)),
-     graph(shell(torso, [(180, .44), (128, .46), (110, .66), (128, .84), (180, .88)], .018, centre=(152, .66))))
+m.add(torso.frame(38, 52), bones=['hips', 'sp1', 'sp2', 'chest'], power=5)
+BODY = dict(bones=['hips', 'sp1', 'sp2', 'chest'], power=5)
+# one shell from the shoulders over the whole back to the hips; it bends with the spine
+m.add(white(plate(torso, [(0, -.60), (52, -.57), (88, -.42), (96, -.18), (84, .06), (76, .22), (82, .42), (92, .62), (76, .84), (0, .885), (-76, .84), (-92, .62), (-82, .42), (-76, .22), (-84, .06), (-96, -.18), (-88, -.42), (-52, -.57)],
+                  .034, .035, 11, (0, .13), .020, step=.036)), **BODY)
+for q in (1, -1):
+    for v in (-.02, .30):
+        m.add(line(torso, [(q * 14, v), (q * 44, v + .035), (q * 72, v - .005)], .010), **BODY)
+    for v in (-.40, -.35):
+        m.add(bolt(torso, q * 70, v, .013), 'chest')
 # breastplate: two smooth halves and a dark hexagon where they meet
 br = Skin([0, .45, 1], [(0, -.57, 1.42), (0, -.59, 1.15), (0, -.47, .88)], [(.18, .15), (.215, .210), (.10, .10)], up=(0, -1, 0), pw=2.2)
-pair('chest', white(shell(br, [(3, .08), (3, .97), (30, .93), (72, .50), (74, .20), (40, .06)], .030, [.01, .01, .04, .08, .05, .05])))
+one('chest', white(plate(br, [(0, .04), (44, .09), (74, .26), (70, .54), (34, .90), (0, .98), (-34, .90), (-70, .54), (-74, .26), (-44, .09)], .034, .035, 8, (0, .48), .020, step=.036)))
+for q in (1, -1):
+    one('chest', line(br, [(q * 60, .24), (q * 40, .56), (q * 14, .84)], .010))
 hexa = lambda S, u, v, R, sq=0: [(u + R * math.cos(math.radians(60 * i + sq)) / S.ku, v + R * math.sin(math.radians(60 * i + sq)) / S.kv) for i in range(6)]
-one('chest', graph(shell(br, hexa(br, 0, .47, .078, 30), .044, .012, base=.01, inner=2)))
+
+
+def lens(S, u, v, R):
+    """A round light set deep in a brushed ring, on the plate last laid on this skin."""
+    t = float(TOP[id(S)](u, v))
+    a, d = S.at(u, v, t), unit(S.at(u, v, t + .1) - S.at(u, v, t))
+    return (graph(lathe([(R * .62, -.012), (R * .64, .004), (R * .74, .013), (R * .88, .014), (R, .007), (R * 1.04, -.012)], 32, 1, 180).aim(a, d)),
+            visor(lathe([(0, -.004), (R * .42, -.003), (R * .64, .003)], 28, 1, 180).aim(a, d)), lit(lathe([(0, .010), (R * .22, .008), (R * .42, -.002)], 24, 1, 180).aim(a, d)))
+
+
+one('chest', *lens(br, 0, .47, .074))
 
 # ================================================================ neck: dark bellows, collar plates in a row
 nk = Skin([0, .35, .7, 1], [(0, -.46, 1.26), (0, -.60, 1.39), (0, -.73, 1.53), (0, -.86, 1.67)],
           [(.20, .20), (.185, .175), (.165, .155), (.15, .14)], up=(0, .7, .7),
-          ribs=lambda v: .008 * math.cos(v * 2 * math.pi / .105))
-m.add(nk.frame(36, 44), bones=['chest', 'neck1', 'neck2', 'head'], power=4)
-for b, a, c in (('chest', .08, .29), ('neck1', .32, .54), ('neck2', .57, .79)):
-    one(b, graph(strip(nk, [(0, a), (0, c)], .072, .012)))
-    pair(b, white(shell(nk, [(14, a), (14, c), (80, c - .035), (114, a + .06), (100, a - .05), (60, a - .03)], .030, .022)))
+          ribs=lambda v: .006 * math.cos(v * 2 * math.pi / .15))
+m.add(nk.frame(30, 28), bones=['chest', 'neck1', 'neck2', 'head'], power=4)
+NECK = dict(bones=['chest', 'neck1', 'neck2', 'head'], power=4)
+m.add(white(plate(nk, [(0, .03), (56, .05), (100, .16), (112, .42), (96, .70), (54, .82), (0, .85), (-54, .82), (-96, .70), (-112, .42), (-100, .16), (-56, .05)], .032, .03, 8, (0, .44), .014, step=.036)), **NECK)
+for q in (1, -1):
+    m.add(line(nk, [(q * 18, .46), (q * 54, .47), (q * 92, .38)], .010), **NECK)
 
 
 # ================================================================ head
@@ -302,7 +393,7 @@ def blade(base, tip, w, thick, face, bend=(0, 0, 0), side=(1, 0, 0), top=.3):
     """A smooth pointed blade with a lens section; `face` is the way its flat side looks."""
     p, q, k = V(*base), V(*tip), V(*bend)
     return Skin([0, top, .66, 1], [p, p + (q - p) * top + k * .8, p + (q - p) * .66 + k, q],
-                [(w * .72, thick), (w, thick), (w * .68, thick * .8), (.004, .004)], up=face, side=side)
+                [(w * .72, thick), (w, thick), (w * .70, thick * .85), (w * .13, thick * .32)], up=face, side=side)
 
 
 HY = [0, .10, .24, .36, .46, .54, .585]
@@ -310,18 +401,17 @@ head = Skin(HY, [(0, -.80 - y, z) for y, z in zip(HY, (1.72, 1.73, 1.725, 1.705,
             [(.12, .11, .10), (.22, .17, .15), (.275, .205, .18), (.248, .175, .165), (.158, .110, .125), (.112, .076, .090), (.045, .032, .036)],
             pw=2.25)
 one('head', visor(head.frame(44, 44)))
-one('head', graph(strip(head, [(0, .02), (0, .548)], .066, .026)), lit(strip(head, [(0, .03), (0, .540)], .038, .040, taper=(1, .5))))
-pair('head',
-     # skull with a brow that sweeps to a point over the nose
-     white(shell(head, [(8.5, .015), (10, .425), (19, .400), (33, .290), (44, .205), (80, .175), (94, .08), (70, .015)], .036, [.02, .01, .02, .05, .05, .06, .05, .04], centre=(33, .14))),
-     # muzzle
-     white(shell(head, [(14, .462), (20, .548), (80, .560), (136, .525), (112, .435), (56, .452)], .026, .022, centre=(64, .505))),
-     # cheek
-     graph(shell(head, [(103, .08), (101, .22), (100, .375), (124, .43), (140, .26), (132, .08)], .024, .03)))
-eye = [(60, .438), (43, .385), (46, .245), (68, .325)]
-eyeg = lit(shell(head, eye, .018, [.010, .05, .010, .05], inner=3, edge=.007))
+# one smooth skull with a brow that sweeps down to a point between the eyes, one muzzle, a black glass face
+one('head', white(plate(head, [(0, .005), (62, .012), (92, .07), (84, .165), (52, .200), (36, .285), (20, .395), (0, .450), (-20, .395), (-36, .285), (-52, .200), (-84, .165), (-92, .07), (-62, .012)], .036, .024, 9, (0, .17), .012, step=.024)),
+    lit(line(head, [(0, .03), (0, .20), (0, .36), (0, .43)], .040, .007)))
+one('head', white(plate(head, [(0, .468), (44, .448), (84, .436), (124, .428), (134, .500), (118, .552), (66, .572), (0, .574), (-66, .572), (-118, .552), (-134, .500), (-124, .428), (-84, .436), (-44, .448)], .022, .016, 7, (0, .520), .004, step=.022)))
+pair('head', line(head, [(34, .505), (66, .490), (104, .470)], .007), line(head, [(6, .566), (40, .552), (84, .520), (118, .474)], .006),
+     white(tube([head.at(116, .520, .010), head.at(116, .520, .012) + V(0, -.006, -.040), head.at(116, .520, .010) + V(0, .004, -.078)], [(.014, .012), (.011, .010), (.003, .003)], 12, 4, sharp=180)),
+     graph(plate(head, [(104, .06), (98, .20), (99, .37), (122, .43), (140, .28), (134, .09)], .024, .020, 5, (118, .24), step=.03)))
+eye = [(66, .432), (52, .370), (47, .225), (66, .315)]
+eyeg = lit(shell(head, eye, .018, [.022, .06, .022, .06], inner=3, edge=.007))
 pair('head', eyeg.tint(HOT, lambda v, n: smoothstep(-np.linalg.norm((v - v[-1]) * (1, .5, 1.6), axis=1), -.055, -.01)))
-one('head', graph(shell(head, [(-40, .530), (40, .530), (24, .578), (-24, .578)], .034, .012, inner=2)))  # nose
+one('head', visor(plate(head, [(0, .528), (34, .533), (42, .552), (20, .580), (0, .583), (-20, .580), (-42, .552), (-34, .533)], .030, .009, 4, (0, .556), step=.014)))  # nose
 one('jaw', graph(shell(head, [(180 - 34, .12), (180 - 40, .42), (180 - 48, .53), (180 + 48, .53), (180 + 40, .42), (180 + 34, .12)], .02, .03)))
 # cheek ruff: two broad blades that sweep down and back, the smaller behind
 pair('head',
@@ -330,10 +420,10 @@ pair('head',
 
 # ears: tall blades, dark inside, the top third is light
 ep, eq, ek = V(.165, -.925, 1.82), V(.345, -.80, 2.56), V(.020, -.018, 0)
-ear = Skin([0, .3, .66, 1], [ep, ep + (eq - ep) * .3 + ek, ep + (eq - ep) * .66 + ek, eq],
-           [(.128, .036), (.112, .036), (.062, .026), (.003, .003)], up=(.25, -1, .15), side=(1, 0, 0))
+ear = Skin([0, .3, .66, .93, 1], [ep, ep + (eq - ep) * .3 + ek, ep + (eq - ep) * .66 + ek, ep + (eq - ep) * .93 + ek * .3, eq],
+           [(.128, .038), (.114, .040), (.066, .032), (.026, .020), (.004, .004)], up=(.25, -1, .15), side=(1, 0, 0))
 pair('ear.L', white(ear.frame(28, 20, .0, .655)), lit(ear.frame(28, 12, .675, 1.0, -.001)), rubber(ear.frame(20, 4, .64, .69, -.008)),
-     rubber(shell(ear, [(-50, .14), (-42, .48), (0, .61), (42, .48), (50, .14), (0, .06)], .008, .03, inner=3)))
+     rubber(plate(ear, [(0, .05), (46, .13), (44, .36), (28, .53), (0, .60), (-28, .53), (-44, .36), (-46, .13)], .006, .012, 5, (0, .32), step=.03)))
 
 # ================================================================ legs
 def joint(bone, c, ax, R, d):
@@ -343,33 +433,29 @@ def joint(bone, c, ax, R, d):
 up1 = Skin([0, .34, .70, 1], [(.225, -.46, 1.42), (.285, -.47, 1.15), (.31, -.39, .90), (.312, -.335, .74)],
            [(.085, .06), (.178, .105), (.130, .088), (.08, .07)], up=(1, 0, .15), side=(0, -1, 0), pw=2.1)
 pair('arm1.L', up1.frame(32, 26),
-     white(shell(up1, [(-20, .015), (62, .06), (98, .26), (84, .48), (4, .70), (-52, .58), (-58, .22)], .036, .07, inner=6)),
-     graph(shell(up1, [(-34, .02), (-72, .22), (-64, .60), (-22, .69), (-60, .74), (-104, .52), (-104, .22), (-70, .04)], .026, .02, centre=(-84, .36))),
-     graph(shell(up1, [(-74, .775), (0, .735), (84, .565), (90, .80), (0, .91), (-82, .88)], .024, .03)),
-     graph(shell(up1, hexa(up1, 18, .29, .072), .048, .012, base=.02, inner=2)),
-     lit(shell(up1, hexa(up1, 18, .29, .040), .058, .008, base=.03, inner=2)))
+     white(plate(up1, [(-16, -.005), (58, .03), (98, .20), (104, .44), (70, .68), (0, .84), (-72, .72), (-100, .46), (-94, .20), (-56, .04)], .036, .036, 8, (2, .40), .020, step=.034)),
+     line(up1, [(-78, .58), (-40, .69), (4, .73), (60, .62)], .010))
+pair('arm1.L', *lens(up1, 18, .29, .062))
 fore = Skin([0, .3, .65, 1], [(.311, -.335, .74), (.312, -.375, .58), (.305, -.43, .38), (.30, -.47, .19)],
             [(.070, .078), (.084, .098), (.067, .072), (.056, .060)], up=(0, -1, -.2), side=(1, 0, 0), pw=2.15)
 pair('arm2.L', fore.frame(26, 30),
-     white(shell(fore, [(0, .02), (75, .13), (118, .24), (104, .50), (0, .62), (-104, .50), (-118, .24), (-75, .13)], .028, .03, inner=6)),
-     graph(shell(fore, [(0, .65), (104, .53), (102, .66), (0, .77), (-102, .66), (-104, .53)], .022, .02, inner=3)),
-     white(shell(fore, [(0, .80), (102, .69), (100, .90), (0, .97), (-100, .90), (-102, .69)], .024, .02, inner=3)))
+     white(plate(fore, [(0, .0), (66, .07), (120, .24), (112, .52), (98, .80), (0, .93), (-98, .80), (-112, .52), (-120, .24), (-66, .07)], .028, .026, 8, (0, .46), .010, step=.032)),
+     line(fore, [(-96, .60), (-46, .66), (0, .675), (46, .66), (96, .60)], .010))
 joint('arm2.L', (.345, -.335, .74), (1, 0, 0), .068, .055)
 
 th = Skin([0, .34, .68, 1], [(.19, .70 + B, 1.36), (.255, .62 + B, 1.12), (.285, .50 + B, .87), (.30, .39 + B, .71)],
           [(.10, .06), (.225, .112), (.168, .102), (.085, .075)], up=(1, 0, .15), side=(0, -1, 0), pw=2.1)
 pair('leg1.L', th.frame(34, 28),
-     white(shell(th, [(-10, .015), (60, .06), (98, .28), (84, .52), (10, .68), (-40, .55), (-46, .24)], .036, .08, inner=6)),
-     graph(shell(th, [(-22, .02), (-58, .22), (-52, .56), (-6, .70), (-50, .75), (-104, .50), (-104, .24), (-64, .03)], .026, .02, centre=(-78, .38))),
-     graph(shell(th, [(-66, .795), (6, .735), (84, .585), (90, .84), (0, .90), (-80, .88)], .024, .03)))
+     white(plate(th, [(-6, -.005), (56, .03), (98, .22), (104, .48), (72, .72), (4, .88), (-72, .78), (-100, .50), (-94, .22), (-52, .04)], .036, .04, 9, (2, .42), .024, step=.036)),
+     line(th, [(-80, .62), (-42, .74), (4, .78), (58, .68)], .010), lit(line(th, [(-40, .16), (-52, .32), (-42, .48), (0, .58), (46, .52)], .020, .006)))
 sh = Skin([0, .3, .7, 1], [(.30, .38 + B, .71), (.30, .49 + B, .605), (.295, .67 + B, .48), (.29, .80 + B, .40)],
           [(.070, .08), (.082, .098), (.060, .066), (.050, .052)], up=(0, -.6, -.8), side=(1, 0, 0), pw=2.15)
 pair('leg2.L', sh.frame(26, 28),
-     white(shell(sh, [(0, .06), (75, .10), (122, .22), (110, .70), (0, .80), (-110, .70), (-122, .22), (-75, .10)], .028, .03, inner=6)))
+     white(plate(sh, [(0, .03), (66, .07), (122, .22), (122, .50), (100, .76), (0, .88), (-100, .76), (-122, .50), (-122, .22), (-66, .07)], .028, .026, 6, (0, .45), .010, step=.032)))
 joint('leg2.L', (.335, .385 + B, .705), (1, 0, 0), .07, .055)
 mt = Skin([0, .5, 1], [(.29, .81 + B, .42), (.29, .775 + B, .25), (.29, .73 + B, .09)], [(.052, .056), (.050, .052), (.058, .062)],
           up=(0, 1, 0), side=(1, 0, 0), pw=2.15)
-pair('foot.L', mt.frame(24, 16), white(shell(mt, [(0, .06), (100, .14), (96, .74), (0, .84), (-96, .74), (-100, .14)], .022, .03)))
+pair('foot.L', mt.frame(24, 16), white(plate(mt, [(0, .04), (84, .10), (112, .40), (98, .74), (0, .88), (-98, .74), (-112, .40), (-84, .10)], .022, .02, 5, (0, .46), step=.03)))
 joint('foot.L', (.325, .80 + B, .40), (1, 0, 0), .05, .035)
 
 
@@ -377,13 +463,13 @@ def paw(bone, x, y, s=1.0):
     """Broad round lynx paw: dark pad, one smooth cover, four toes with light claws."""
     P = Skin([0, .35, .75, 1], [(x, y + .13 * s, .10), (x, y + .04 * s, .098), (x, y - .10 * s, .078), (x, y - .19 * s, .065)],
              [(.05 * s, .05), (.098 * s, .088), (.115 * s, .066), (.08 * s, .035)], up=(0, 0, 1), pw=2.4)
-    pair(bone, P.frame(26, 14), white(shell(P, [(0, .04), (82, .16), (84, .66), (0, .74), (-84, .66), (-82, .16)], .022, .04)))
+    pair(bone, P.frame(26, 14), white(plate(P, [(0, .02), (70, .10), (96, .36), (84, .68), (0, .82), (-84, .68), (-96, .36), (-70, .10)], .022, .02, 5, (0, .42), step=.034)))
     for i in range(4):
         d = (i - 1.5) * .062 * s
         bk = .02 * abs(i - 1.5) ** 2 * s
         a, b, c = V(x + d * .8, y - .10 * s, .078), V(x + d * 1.08, y - .19 * s + bk, .070), V(x + d * 1.14, y - .245 * s + bk, .040)
         T = Skin([0, .6, 1], [a, b, c], [(.034 * s, .036), (.034 * s, .037), (.022 * s, .024)], up=(0, 0, 1), pw=2.2)
-        cl = tube([c + V(0, .012, .004), c + V(0, -.034, -.004), c + V(0, -.066, -.030)], [(.013, .016), (.011, .014), (0, 0)], 8, 3)
+        cl = tube([c + V(0, .012, .004), c + V(0, -.034, -.004), c + V(0, -.066, -.030)], [(.014, .017), (.012, .015), (.004, .005)], 10, 3, sharp=180)
         pair(bone, white(T.frame(14, 8)), lit(cl))
 
 
@@ -406,11 +492,11 @@ def barrel(S, a, c, h, seg=28):
 
 for i in range(nT - 1):
     b, a, c = tail[i], i + .06, i + .91
-    one(b, (graph if i % 2 else white)(barrel(tl, a, c, .021)))
+    one(b, white(barrel(tl, a, c, .021)))
 hv = V(0, 1, -.04)
 ho = V(*TAIL[-1])
 sec = Skin([0, .25, .7, 1], [ho - hv * .02, ho + hv * .05, ho + hv * .17, ho + hv * .22], [(.06, .055), (.150, .072), (.180, .074), (.14, .05)], up=(0, 0, 1), pw=3)
-one('plug', white(sec.frame(36, 20)), graph(shell(sec, [(-40, .28), (40, .28), (40, .78), (-40, .78)], .010, .02, inner=3)),
+one('plug', white(sec.frame(36, 20)), graph(shell(sec, [(-40, .28), (40, .28), (40, .78), (-40, .78)], .010, .035, inner=3)),
     lit(strip(sec, [(0, .0), (0, .82)], .040, .024)),
     graph(barrel(Skin([0, 1], [ho + hv * .185, ho + hv * .255], [(.150, .052), (.150, .052)], pw=3), 0, 1, .010, 36)))
 pz = np.linspace(0, 1, 26) ** .9 * .74                                    # two blades of light with a soft lens section
@@ -423,8 +509,8 @@ for q in (1, -1):
     one('plug', g.aim(ho + hv * .24, hv, (0, 0, 1)))
 
 # the light line: one bendy strip each for tail, back and neck, so that it never breaks between the stiff segments
-m.add(lit(strip(torso, [(0, -.60), (0, .90)], .046, .026, step=.02)), bones=['hips', 'sp1', 'sp2', 'chest'], power=6)
-m.add(lit(strip(nk, [(0, .04), (0, .775)], .044, .030, step=.02)), bones=['chest', 'neck1', 'neck2', 'head'], power=6)
+m.add(lit(line(torso, [(0, -.56), (0, -.2), (0, .1), (0, .4), (0, .86)], .044, .008)), bones=['hips', 'sp1', 'sp2', 'chest'], power=6)
+m.add(lit(line(nk, [(0, .06), (0, .3), (0, .55), (0, .81)], .042, .008)), bones=['chest', 'neck1', 'neck2', 'head'], power=6)
 m.add(lit(strip(tl, [(0, .0), (0, nT - 1.)], .042, .040, step=.02)), bones=tail, power=6)
 
 # ================================================================ effects
@@ -445,7 +531,7 @@ def line_glow(S, a, c, w):
     loc = np.array([np.linalg.norm(S.raw(1, v) - S.raw(-1, v)) / 2 for v in vs])
     off, al = np.array([-1.15, -.55, -.42, 0, .42, .55, 1.15]) * w, [0, .55, .95, 1, .95, .55, 0]
     k = len(off)
-    v = np.vstack([S.at(off / q, np.full(k, x), .048 - abs(off) * .25) for x, q in zip(vs, loc)])
+    v = np.vstack([S.at(off / q, np.full(k, x), .068 - abs(off) * .25) for x, q in zip(vs, loc)])
     f = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(8) for j in range(k - 1)]
     return [fxgeo(v, f, [YEL, YEL, PALE, PALE, PALE, YEL, YEL] * 9, al * 9)]
 
@@ -511,11 +597,11 @@ for i, (y, q) in enumerate([(.62, 1), (.22, -1), (-.25, 1), (.66, -1), (.10, 1),
 
 def hexring(R, w, al=.9, sides=6):
     """Hexagon outline lying on the ground."""
-    a = np.radians(60 * np.arange(6) + 30)
-    d = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
+    c = round_hex(30)
+    d, k = np.column_stack([c, 0 * c[:, 0]]), len(c)
     v = np.vstack([d * (R - w), d * (R - w * .3), d * R])
-    f = [(j * 6 + i, j * 6 + (i + 1) % 6, (j + 1) * 6 + (i + 1) % 6, (j + 1) * 6 + i) for j in (0, 1) for i in range(6)]
-    return fxgeo(v, f, [YEL] * 6 + [PALE] * 6 + [YEL] * 6, [0] * 6 + [al] * 6 + [al] * 6)
+    f = [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in (0, 1) for i in range(k)]
+    return fxgeo(v, f, [YEL] * k + [PALE] * k + [YEL] * k, [0] * k + [al] * k + [al] * k)
 
 
 for n, y in (('fx_pad', .1), ('fx_land', -1.75)):
@@ -602,19 +688,19 @@ for i in range(-3, 4):
             continue
         n = f'fx_hex{len(tiles)}'
         m.bone(n, P, P + V(0, 0, .1), 'root')
-        th6 = np.radians(60 * np.arange(6))
+        hx = round_hex(0, .26, 24)
         # rolled frame, bright line, clear pane
         rows = [(.965, .0, YEL, .75), (.93, .028, PALE, 1), (.85, .028, PALE, 1), (.80, .006, YEL, .75), (.78, .0, YEL, .30), (.40, .0, YEL, .16)]
         v, col, al = [], [], []
         for q, h, cc, aa in rows:
-            pp = dome(a + HX * q * np.cos(th6), b + HX * q * np.sin(th6))
+            pp = dome(a + HX * q * hx[:, 0], b + HX * q * hx[:, 1])
             v.append(pp + (pp - SC) / SR * h)
-            col += [cc] * 6
-            al += [aa] * 6
+            col += [cc] * 24
+            al += [aa] * 24
         v = np.vstack(v + [P[None]])
         k = len(rows)
-        f = [(r * 6 + s_, r * 6 + (s_ + 1) % 6, (r + 1) * 6 + (s_ + 1) % 6, (r + 1) * 6 + s_) for r in range(k - 1) for s_ in range(6)]
-        f += [((k - 1) * 6 + s_, (k - 1) * 6 + (s_ + 1) % 6, len(v) - 1) for s_ in range(6)]
+        f = [(r * 24 + s_, r * 24 + (s_ + 1) % 24, (r + 1) * 24 + (s_ + 1) % 24, (r + 1) * 24 + s_) for r in range(k - 1) for s_ in range(24)]
+        f += [((k - 1) * 24 + s_, (k - 1) * 24 + (s_ + 1) % 24, len(v) - 1) for s_ in range(24)]
         m.add(fxgeo(v, f, col + [YEL], al + [.10]), n)
         side = 1 if a > 1e-6 or (abs(a) < 1e-6 and j % 2) else -1
         em = V(side * .43, -.50, 1.22)
@@ -809,4 +895,4 @@ hop = {n: {23 + (n[0] == 'h'): (0, 0, 0), 28: (0, 0, .30 if n[0] == 'f' else .20
 clip('summon', 54, keys, lambda f: (0, .05, .72 if f < 24 else 1.0), fx=fx, ik=hop)
 
 if __name__ == '__main__':
-    m.finish(ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=1.06, shift=(.01, -.05)))
+    m.finish(soft=1, ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=1.06, shift=(.01, -.05)))
