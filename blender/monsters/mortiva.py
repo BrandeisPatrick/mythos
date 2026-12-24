@@ -247,15 +247,15 @@ def trim(fn, prof, c0, c1=None, mt='cloth', sharp=70):
     return g.use(mt)
 
 m = Figure('mortiva', 'Mortiva, Bone Weaver', attribute='DARK', type='Fiend', level=6, atk=2300, defense=1800,
-           accent='#c07cff', deck='Undead', role='medium', range='ranged',
+           accent='#7fe8c4', deck='Undead', role='medium', range='ranged',
            lore='She spins what the dying leave unsaid, and there has never been a shortage of thread. '
                 'Kings have sent their finest cloth to buy her favour; she returned it unpicked, with the kings inside.')
 
 BONE0, BONE1, BONE2 = '#d9bf92', '#f6e6c4', '#fffaf0'
-PLUM0, PLUM1, PLUM2, SILK = '#2c0d4e', '#5c2296', '#9a4fd6', '#dba0ff'
-TEAL0, TEAL1, TEAL2 = '#0d5a68', '#1fb5ae', '#8df5e2'
+JADE0, JADE1, JADE2, SILK = '#15493f', '#45957f', '#82c6b0', '#cdf0e2'
+TEAL0, TEAL1, TEAL2 = '#17594b', '#4fcfa6', '#d2fbe9'
 BRZ0, BRZ1, BRZ2 = '#7a4a1c', '#b87a34', '#f0c071'
-GLOW = 'glow:#4fe6d2'
+GLOW = 'glow:#5fe6b8'
 
 # The pictures subdivide every surface once more, so the model itself can be lean: same calls, about half the triangles.
 _tube, _ball, _lathe, _ring = tube, ball, lathe, ring
@@ -323,12 +323,12 @@ def rolls(fn, n, z0, z1, amp, seg=72, k=4):
 NW = 11
 g, idx = rolls(R, NW, .205, 1.115, .036)
 t = (g.v[:, 2] - .2) / .92
-g.col[:, :3] = mix(PLUM1, PLUM2, smoothstep(t, 0, .55))
+g.col[:, :3] = mix(JADE1, JADE2, smoothstep(t, 0, .55))
 g.tint(SILK, smoothstep(t, .55, 1.0) * .75)
 m.add(g.use('metal', 80), 'skirt')
-for i in (2, 5, 8):                           # three turns of ghost silk
+for i in (2, 5, 8):                           # three turns of gold thread
     z = .205 + .91 * (i + .5) / NW
-    m.add(ring(R(z) + .014, .034, 96, 10).move(0, 0, z).paint(TEAL1).use('metal'), 'skirt')
+    m.add(ring(R(z) + .014, .034, 96, 10).move(0, 0, z).paint(BRZ2).use('metal'), 'skirt')
 # Lower flange: a polished bone wheel with a bronze tyre and sixteen lights, on a spindle point.
 fl = lathe([(0, .13), (.60, .125), (.88, .118), (.965, .125), (.985, .150), (.965, .176), (.90, .190), (.82, .205), (.60, .21), (0, .21)], 112, 3)
 m.add(fl.grad(BONE1, BONE2, 'z', .12, .2).use('bone'), 'skirt')
@@ -347,7 +347,7 @@ for i in range(8):
     m.add(rib.grad(BONE1, BONE2, 'z', .2, 1.1).use('bone').surface('smooth'), 'skirt')
     m.add(ball((.050, .050, .034), 24, 12).move((R(.215) + .046) * sin(a), -(R(.215) + .046) * cos(a), .212).paint(BRZ2).use('metal'), 'skirt')
 # Peplum: two rows of petals over the top of the bobbin.
-for row, (n, l, w, z0, r0, tilt, c0, c1) in enumerate(((10, .30, .215, 1.150, .235, 40, PLUM0, PLUM2), (10, .21, .165, 1.195, .170, 34, BONE1, BONE2))):
+for row, (n, l, w, z0, r0, tilt, c0, c1) in enumerate(((10, .30, .215, 1.150, .235, 40, JADE0, JADE2), (10, .21, .165, 1.195, .170, 34, BONE1, BONE2))):
     for i in range(n):
         a = 2 * pi * (i + .5 * row) / n
         o = A(sin(a), -cos(a), 0)
@@ -375,8 +375,8 @@ def torso(a, z, off=0.0):
 
 zs = np.linspace(1.17, 2.12, 34)
 g = rings([torso(ang[::2], z) for z in zs], False, 180).use('skin')
-g.col[:, :3] = mix(PLUM0, PLUM1, smoothstep(g.v[:, 2], 1.2, 1.75))
-g.tint('#b98ae0', smoothstep(g.v[:, 2], 1.90, 2.02))
+g.col[:, :3] = mix(JADE0, JADE1, smoothstep(g.v[:, 2], 1.2, 1.75))
+g.tint('#a4dcc8', smoothstep(g.v[:, 2], 1.90, 2.02))
 m.add(g, bones=['hips', 'waist', 'chest', 'neck'], power=5)
 TB = ['waist', 'chest']
 for i, (zb, zf) in enumerate(((1.36, 1.30), (1.455, 1.385), (1.55, 1.47), (1.645, 1.555))):   # a corset of ribs
@@ -408,7 +408,7 @@ for i in (0, 6, 1, 5, 2, 4, 3):                # a ruff of seven broad petals, t
     lift = .006 * (3 - abs(i - 3)) * face_
     p0 = A(0, .012, 1.888) + o * [.105, .085, 0] + lift
     bow = lambda v, l=l: v + np.stack([0 * v[:, 0], -.42 * (v[:, 2] / l) ** 2 * .10 + 1.1 * v[:, 0] ** 2, 0 * v[:, 0]], 1)
-    m.add(plate(ol, .020, .008, 3).warp(bow).grad(PLUM1, BONE2, 'z', .02, .16).aim(p0, d, face_).use('bone').surface('smooth'), 'collar')
+    m.add(plate(ol, .020, .008, 3).warp(bow).grad(JADE1, BONE2, 'z', .02, .16).aim(p0, d, face_).use('bone').surface('smooth'), 'collar')
     e = bow(np.stack([ol[:, 0], 0 * ol[:, 0], ol[:, 1]], 1))
     e = np.vstack([e[len(e) // 7 * 1 + 1:], e[:0]])
     g = tube(e, .0115, 9, 1).aim(p0, d, face_)
@@ -429,7 +429,7 @@ hd = ball((1, 1, 1), 48, 28, 180)
 d = hd.v.copy()
 k = 1 - .20 * smoothstep(-d[:, 2], .15, 1)
 hd.v = HC + np.stack([d[:, 0] * RX * k, d[:, 1] * RY, d[:, 2] * RZ], 1)
-m.add(hd.paint(PLUM0).use('skin'), 'head')
+m.add(hd.paint(JADE0).use('skin'), 'head')
 on = lambda off, dx=0, dz=0: (lambda x, z: skull(x + dx, z + dz, off))
 MR = .176                                     # mask radius along the face
 th = np.linspace(-pi / 2, pi / 2, 29)
@@ -461,7 +461,7 @@ def lune(x0, x1, z0, z1, thick, fn, nx=14, nz=26):
 W_ = lambda u: MR * np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, 0))
 term = lambda u: -.032 * sin(pi * u)
 m.add(lune(lambda u: term(u) + .000, lambda u: W_(u), -MR * 1.12, MR * 1.12, .017, on(.0)).grad(BONE1, BONE2, 'z').use('bone').surface('smooth'), 'head')
-m.add(lune(lambda u: -W_(u), lambda u: term(u) - .004, -MR * 1.12, MR * 1.12, .012, on(.0)).grad(PLUM0, '#4a1f86', 'z').use('skin'), 'head')
+m.add(lune(lambda u: -W_(u), lambda u: term(u) - .004, -MR * 1.12, MR * 1.12, .012, on(.0)).grad(JADE0, '#1f6153', 'z').use('skin'), 'head')
 c = np.linspace(0, 2 * pi, 65)[:-1]
 rim = skull(MR * cos(c), MR * 1.12 * sin(c), .008)
 q = [rim + (rim - HC) * 0]
@@ -472,18 +472,18 @@ bi = np.cross(nrm_, tan)
 m.add(rings([rim + .0155 * (cos(s) * nrm_ + sin(s) * bi) for s in np.linspace(0, 2 * pi, 11)]).paint(BRZ2).use('metal'), 'head')
 # Night side: an open eye of ghost fire. Moon side: an eye that sleeps.
 alm = closed([(-.046, .006), (-.018, .034), (.022, .034), (.048, -.004), (.018, -.026), (-.022, -.020)], 5)
-m.add(onto(flat(alm * [-1.15, 1.25], .005, .004, 4), on(.0125, -.078, .022)).paint('#12062a').use('skin'), 'head')
-m.add(onto(flat(alm * [-.95, 1.0], .004, .009, 4), on(.0165, -.078, .022)).grad(TEAL1, '#b8fff2', 'z').use(GLOW), 'eye')
-m.add(onto(flat(oval(.0125, .024, 24), .003, .003, 3), on(.0285, -.074, .024)).paint('#06303a').use('glow:#06303a'), 'eye')
+m.add(onto(flat(alm * [-1.15, 1.25], .005, .004, 4), on(.0125, -.078, .022)).paint('#06211c').use('skin'), 'head')
+m.add(onto(flat(alm * [-.95, 1.0], .004, .009, 4), on(.0165, -.078, .022)).grad(TEAL1, '#d0ffec', 'z').use(GLOW), 'eye')
+m.add(onto(flat(oval(.0125, .024, 24), .003, .003, 3), on(.0285, -.074, .024)).paint('#06332a').use('glow:#06332a'), 'eye')
 br = lambda pts, r, off, c0, mt: m.add(tube(skull(*np.asarray(spline(pts, 6)).T, off), [r * (.35 + .65 * sin(pi * q)) for q in np.linspace(.06, .94, (len(pts) - 1) * 6 + 1)], 10, 1).paint(c0).use(mt), 'head')
 br([(-.134, .028), (-.108, .060), (-.066, .067), (-.030, .040)], .011, .016, BONE2, 'bone')
-br([(.036, .026), (.060, .002), (.094, -.002), (.128, .030)], .012, .018, PLUM1, 'skin')
-br([(.040, .070), (.074, .090), (.116, .080)], .009, .017, PLUM1, 'skin')
+br([(.036, .026), (.060, .002), (.094, -.002), (.128, .030)], .012, .018, JADE1, 'skin')
+br([(.040, .070), (.074, .090), (.116, .080)], .009, .017, JADE1, 'skin')
 m.add(onto(flat(flame(.030, .062, 0, 10) * [1, 1], .006, .006, 3), on(.014, .082, -.082)).grad(TEAL1, TEAL2, 'z').use(GLOW), 'head')
 nz = tube([skull(0, .035, .010), skull(0, -.005, .020), skull(0, -.036, .030), skull(0, -.050, .016)], [.007, .011, .016, .009], 14, 6)
 m.add(nz.paint(BONE2).use('bone').surface('smooth'), 'head')
 lip = closed([(-.034, .000), (-.012, .012), (0, .008), (.012, .012), (.034, .000), (.014, -.016), (-.014, -.016)], 5)
-m.add(onto(flat(lip, .008, .008, 3), on(.012, 0, -.096)).paint('#c03a86').use('skin'), 'head')
+m.add(onto(flat(lip, .008, .008, 3), on(.012, 0, -.096)).paint('#b8503c').use('skin'), 'head')
 
 # Hair: wound like thread, in a coil round the head and a great bobbin of a knot.
 AX = unit(A(0, .62, .78))
@@ -497,11 +497,11 @@ def coil(cen, ax, prof, n, amp, seg, c0, c1, k=4):
 
 
 hs = spline([(-.075, .186), (-.03, .200), (.03, .200), (.09, .180), (.14, .145), (.18, .095), (.200, .050)], 6)
-m.add(coil(HC + A(0, .062, .006), unit(A(0, .80, .60)), hs, 7, .019, 52, PLUM1, PLUM2), 'head')
+m.add(coil(HC + A(0, .062, .006), unit(A(0, .80, .60)), hs, 7, .019, 52, JADE1, JADE2), 'head')
 KN = HC + A(0, .175, .235)
 KA = unit(A(0, .50, .85))
 ks = spline([(-.115, .080), (-.10, .125), (-.05, .162), (0, .172), (.05, .162), (.095, .122), (.120, .070), (.128, .02)], 6)
-m.add(coil(KN, KA, ks, 6, .020, 52, PLUM2, SILK), 'head')
+m.add(coil(KN, KA, ks, 6, .020, 52, JADE2, SILK), 'head')
 m.add(ball(.036, 24, 14).move(*(KN + KA * .135)).paint(BRZ2).use('metal'), 'head')
 m.add(ring(.118, .018, 56, 12).aim(KN - KA * .105, KA).paint(BRZ2).use('metal'), 'head')
 for q in (1, -1):                              # two bone pins through the knot, two loops at the temples
@@ -509,7 +509,7 @@ for q in (1, -1):                              # two bone pins through the knot,
     m.add(tube([KN - d * .27, KN, KN + d * .27], [.010, .017, .019], 12, 4).grad(BONE1, BONE2, 'z').use('bone').surface('smooth'), 'head')
     m.add(ball(.034, 22, 14).move(*(KN + d * .285)).grad(TEAL1, TEAL2, 'z').use(GLOW), 'head')
     p = [(q * .150, -.030, 2.29), (q * .200, -.030, 2.19), (q * .200, .010, 2.09), (q * .165, .085, 2.08), (q * .13, .13, 2.17)]
-    m.add(tube(p, [.020, .027, .029, .027, .020], 14, 6).grad(PLUM1, PLUM2, 'z').use('metal'), 'head')
+    m.add(tube(p, [.020, .027, .029, .027, .020], 14, 6).grad(JADE1, JADE2, 'z').use('metal'), 'head')
 # A crescent of bronze behind the head.
 t = np.radians(np.linspace(-222, 42, 25))
 cr = np.stack([.305 * cos(t), 0 * t, .305 * sin(t)], 1) @ np.array(Euler((rad(-20), 0, 0)).to_matrix()).T + HC + A(0, .16, .13)
@@ -521,7 +521,7 @@ for k_, (S, E, Wr), big in (('u', (SHU, ELU, WRU), 1.0), ('l', (SHL, ELL, WRL), 
     n1, n2, n3 = (k_ + x + '.L' for x in ('arm1', 'arm2', 'hand'))
     X = A(1, 0, 0)
     up = tube([S - X * .05, S + X * .06, S + X * .20, E - X * .02, E + X * .05], np.array([.050, .056, .047, .040, .038]) * big, 24, 5)
-    m.add(up.grad(PLUM1, PLUM2, 'x').use('skin'), bones=['chest', n1, n2], power=6, mirror=True)
+    m.add(up.grad(JADE1, JADE2, 'x').use('skin'), bones=['chest', n1, n2], power=6, mirror=True)
     fo = tube([E - X * .03, E + X * .08, E + X * .22, Wr - X * .02, Wr + X * .03], np.array([.037, .043, .036, .028, .028]) * big, 24, 5)
     m.add(fo.grad(BONE1, BONE2, 'x').use('bone').surface('smooth'), bones=[n1, n2, n3], power=6, mirror=True)
     pd = lathe([(.0, .085), (.045, .080), (.085, .055), (.108, .015), (.112, -.020), (.100, -.040), (.085, -.030)], 40, 4)
@@ -570,7 +570,7 @@ for q in (1, -1):
         a = 2 * pi * i / 8
         o = A(0, cos(a), sin(a))
         p = flat(flame(.105, .235, 0, 12), .012, .006, 3).move(0, 0, .135).aim(SP + A(q * .3835, 0, 0), o * .994 - A(q * .055, 0, 0), (q, 0, 0))
-        m.add(p.grad(PLUM1, PLUM2, o).use('cloth'), 'reel')
+        m.add(p.grad(JADE1, JADE2, o).use('cloth'), 'reel')
 g, idx = rolls(lambda z: .335 + .035 * math.cos(z / .30 * pi / 2), 8, -.292, .292, .028, 60)
 g.col[:, :3] = mix(TEAL1, TEAL2, .5 + .5 * cos(g.v[:, 2] / .30 * pi))
 m.add(g.use('metal', 80).aim(SP, (1, 0, 0), (0, 0, 1)), 'reel')
@@ -596,7 +596,7 @@ REST_T = {}
 thread('threadL', SP + A(.10, -.36, .05), (.55, .55, 1.75), (.66, -.15, 2.1), .0115, GLOW, TEAL1)
 thread('threadR', SP + A(-.10, -.36, .05), (-.55, .55, 1.75), (-.66, -.15, 2.1), .0115, GLOW, TEAL1)
 thread('cradle', (.5, -.5, 1.4), (0, -.7, 1.2), (-.5, -.5, 1.4), .0115, GLOW, TEAL1)
-W0, W1, W2, W3 = '#f4fffc', '#9ffbe8', '#37d8c8', '#8a3fe0'
+W0, W1, W2, W3 = '#f4fff9', '#adf7d8', '#4ccf9f', '#1f7f66'
 for i in range(4):
     thread(f'fx_line{i}', (0, -1, 1.6), (0, -3.5, 1.4), (0, -6, 1.2), .016, 'fx', W1, 26, 6)
 
@@ -629,15 +629,15 @@ for i in range(18):
     d = A(cos(el) * cos(a), cos(el) * sin(a), sin(el))
     l = 1.75 if i % 2 else 1.25
     g = tube([HIT + d * .25, HIT + d * .60, HIT + d * l], [.045, .080, 0], 8, 3, cap='none')
-    g.col[:, :3] = mix(W0, '#c98aff' if i % 2 else W2, smoothstep(np.linalg.norm(g.v - HIT, axis=1), .4, l))
+    g.col[:, :3] = mix(W0, '#ffd27a' if i % 2 else W2, smoothstep(np.linalg.norm(g.v - HIT, axis=1), .4, l))
     m.add(g.use('fx'), 'fx_star' if i % 2 else 'fx_star2')
-for n, R_, w, c_ in (('fx_floor1', 1.0, .24, '#c98aff'), ('fx_floor2', .66, .14, W0)):
+for n, R_, w, c_ in (('fx_floor1', 1.0, .24, '#ffd27a'), ('fx_floor2', .66, .14, W0)):
     m.bone(n, FLOOR, FLOOR + A(0, 0, .3), 'root')
-    m.add(flatring(R_, w, W3, '#a65cf0' if '1' in n else W2, c_, (0, .85, 1), 88, 'z', FLOOR + A(0, 0, .02 if '2' in n else 0)), n)
+    m.add(flatring(R_, w, W3, '#eaa93a' if '1' in n else W2, c_, (0, .85, 1), 88, 'z', FLOOR + A(0, 0, .02 if '2' in n else 0)), n)
 sparks = []
 for i in range(8):
     b = m.bone(f'fx_spark{i}', HIT, HIT + A(0, 0, .1), 'root')
-    m.add(fxg(tube([HIT - A(0, 0, .14), HIT, HIT + A(0, 0, .14)], [0, .055, 0], 8, 2), W0 if i % 2 else '#d9a6ff'), b)
+    m.add(fxg(tube([HIT - A(0, 0, .14), HIT, HIT + A(0, 0, .14)], [0, .055, 0], 8, 2), W0 if i % 2 else '#ffe0a0'), b)
     sparks.append(b)
 # Cocoon: broad ribbons of thread wound round her in four storeys.
 CC = A(0, 0, 1.42)
@@ -648,7 +648,7 @@ for j in range(4):
     storeys.append(b)
     u = np.linspace(j / 4, (j + 1) / 4, 65)
     a = 2 * pi * TURNS * u
-    for k, (dz, w, c_, off) in enumerate(((0, .125, W1, 0), (.125, .018, W0, .012), (-.125, .018, '#d9a6ff', .012))):
+    for k, (dz, w, c_, off) in enumerate(((0, .125, W1, 0), (.125, .018, W0, .012), (-.125, .018, '#ffe0a0', .012))):
         lo, hi_ = egg(CC, CR + off, CH, a, np.clip(u + (dz - w) / CH * 1.0, 0, 1)), egg(CC, CR + off, CH, a, np.clip(u + (dz + w) / CH, 0, 1))
         s = np.linspace(0, 1, 4 if k == 0 else 2)
         v = np.concatenate([(lo * (1 - q) + hi_ * q) + (lo - CC) * [1, 1, 0] * .018 * math.sin(pi * q) for q in s])
@@ -922,4 +922,4 @@ def defend(f):
 play('defend', DEF, defend, guard=(D0, D1))
 
 if __name__ == '__main__':
-    m.finish(ao=.42, ao_tint='#4a2f8a', ao_dist=.30, card=dict(clip='idle', frame=0, yaw=28, pitch=6, zoom=1.2))
+    m.finish(ao=.42, ao_tint='#2f6a60', ao_dist=.30, card=dict(clip='idle', frame=0, yaw=28, pitch=6, zoom=1.2))
