@@ -1150,7 +1150,7 @@ MELT = {0: 0, 54: 0, 58: .30, 62: .66, 66: .93, 68: 1.0, 74: 1}
 def defend(f):
     c = defend_c(f)
     k = pchip({0: 0, 5: 0, 9: 1, 55: 1, 59: 0, 74: 0}, f)
-    c['cherry'] = (0, 0, c['cherry'][2] - k * float(sum(DFW[1][f])), c['cherry'][3], 0)
+    c['cherry'] = (0, 0, max(c['cherry'][2] - k * float(sum(DFW[1][f])), 0), c['cherry'][3], 0)      # never down into the lid
     P = assemble(f, c, DFW)
     if 4 < f < 68:
         fl, me = pchip(FLOW, f), pchip(MELT, f)
