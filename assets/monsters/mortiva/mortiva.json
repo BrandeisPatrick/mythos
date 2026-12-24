@@ -1,0 +1,53 @@
+{
+  "slug": "mortiva",
+  "name": "Mortiva, Bone Weaver",
+  "attribute": "DARK",
+  "type": "Fiend",
+  "level": 6,
+  "atk": 2300,
+  "defense": 1800,
+  "accent": "#7fe8c4",
+  "deck": "Undead",
+  "role": "medium",
+  "range": "ranged",
+  "lore": "She spins what the dying leave unsaid, and there has never been a shortage of thread. Kings have sent their finest cloth to buy her favour; she returned it unpicked, with the kings inside.",
+  "model": "mortiva.glb",
+  "art": "mortiva_art.png",
+  "tris": 117513,
+  "bones": 67,
+  "size": [
+    2.37,
+    2.62,
+    2.86
+  ],
+  "min": [
+    -1.21,
+    -1.14,
+    0.01
+  ],
+  "max": [
+    1.16,
+    1.48,
+    2.87
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.6
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.533
+      ]
+    }
+  },
+  "_warn": []
+}

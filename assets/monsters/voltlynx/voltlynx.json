@@ -12,11 +12,11 @@
   "lore": "It was built to carry a single spark from one end of the dark city to the other. The city has long been lit, and still no one has found the word that tells it to stop.",
   "model": "voltlynx.glb",
   "art": "voltlynx_art.png",
-  "tris": 111942,
+  "tris": 112738,
   "bones": 101,
   "size": [
     0.91,
-    4.28,
+    4.29,
     2.14
   ],
   "min": [
@@ -26,7 +26,7 @@
   ],
   "max": [
     0.45,
-    2.74,
+    2.75,
     2.14
   ],
   "clips": {

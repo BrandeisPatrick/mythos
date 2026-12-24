@@ -1,0 +1,53 @@
+{
+  "slug": "charonyx",
+  "name": "Charonyx, Ferryman of the Grey River",
+  "deck": "Undead",
+  "attribute": "DARK",
+  "type": "Zombie",
+  "level": 8,
+  "role": "ace",
+  "atk": 2700,
+  "defense": 2700,
+  "accent": "#4fe0b0",
+  "range": "ranged",
+  "lore": "He takes one coin for the crossing, and he has never once been asked for the way back. On nights without wind the river comes to him, and those who hear the oar have already paid.",
+  "model": "charonyx.glb",
+  "art": "charonyx_art.png",
+  "tris": 115324,
+  "bones": 67,
+  "size": [
+    2.79,
+    4.79,
+    3.88
+  ],
+  "min": [
+    -1.39,
+    -2.4,
+    0.0
+  ],
+  "max": [
+    1.39,
+    2.4,
+    3.88
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}

@@ -95,26 +95,43 @@ def ngon(r, n=6, x=0.0, z=0.0, a0=0.0):
 
 # ---------------------------------------------------------------- solids
 
+def eased(p):
+    """Extra points near the ends of long edges, so that round corners keep their shape when the picture is subdivided."""
+    p, o = ccw(p), []
+    L = np.linalg.norm(np.roll(p, -1, 0) - p, axis=1)
+    for i in range(len(p)):
+        a, b = p[i], p[(i + 1) % len(p)]
+        o.append(a)
+        if L[i] > .12:
+            for near, t in ((L[i - 1], 0), (L[(i + 1) % len(p)], 1)):
+                if near < L[i] / 5:
+                    k = min(max(near * 1.6, .022) / L[i], .3)
+                    o.append(a + (b - a) * (k if t == 0 else 1 - k))
+    return np.array(o)
+
+
 def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
     """A raised flat panel: rings [(inset, height)...] rising towards -Y from a buried foot, then a cap."""
-    p = ccw(poly)
+    p = eased(poly)
     n, v = len(p), [np.column_stack([p[:, 0], np.full(len(p), deep), p[:, 1]])]
     for ins, h in prof:
         q = inset(p, ins) if ins else p
         v.append(np.column_stack([q[:, 0], np.full(n, -h), q[:, 1]]))
-    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof)) for j in range(n)]
-    f.append(tuple(range(len(prof) * n, (len(prof) + 1) * n)))
+    k = len(v) - 1
+    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(k) for j in range(n)]
+    v.append(v[-1])  # the face has a rim of its own: joined to the narrow bevel, the rounding for the pictures would crumple it
+    f.append(tuple(range((k + 1) * n, (k + 2) * n)))
     return paint(Geo(np.vstack(v), f, sharp=sharp), key, lo=lo, hi=hi)
 
 
 def slab(poly, t, key='G', b=.008, sharp=55):
     """Free plate with both faces chamfered, centred on Y = 0."""
-    p = ccw(poly)
+    p = eased(poly)
     n, b = len(p), min(b, t * .45)
     q = inset(p, b)
-    v = [np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]) for r, y in ((q, t / 2), (p, t / 2 - b), (p, b - t / 2), (q, -t / 2))]
+    v = [np.column_stack([r[:, 0], np.full(n, y), r[:, 1]]) for r, y in ((q, t / 2), (p, t / 2 - b), (p, b - t / 2), (q, -t / 2), (q, t / 2), (q, -t / 2))]  # each face has a rim of its own, see pan
     f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(3) for j in range(n)]
-    f += [tuple(range(n - 1, -1, -1)), tuple(range(3 * n, 4 * n))]
+    f += [tuple(range(5 * n - 1, 4 * n - 1, -1)), tuple(range(5 * n, 6 * n))]
     return paint(Geo(np.vstack(v), f, sharp=sharp), key)
 
 
@@ -125,6 +142,7 @@ def box(sx, sy, sz, key='G', b=.012, r=0.0):
 def lat(prof, seg=24, key='G', smooth=1):
     """Revolve [(radius, z)...] about Z, listed from the bottom up the outside and in over the top. Open ends stay open."""
     p = np.asarray(spline(prof, smooth) if smooth > 1 else prof, float)
+    seg = max(20, round(seg * .72)) if seg > 20 else seg
     a, v, f, start = np.linspace(0, 2 * np.pi, seg, endpoint=False), [], [], []
     for r, z in p:
         start.append(len(v))
@@ -345,7 +363,7 @@ class Shell:
     smooth curves between them; -1..0 and n-1..n are the domed ends, `dome` high.
     """
 
-    STEP = 17  # degrees a surface may turn between two edge loops
+    STEP = 24  # degrees a surface may turn between two edge loops
 
     def __init__(s, bone, rows, T=None, mirror=False, core='D', dome=(.03, .03), res=1, around=20):
         s.bone, s.T, s.mirror = bone, np.eye(4) if T is None else T, mirror
@@ -515,7 +533,7 @@ class Shell:
             p = ccw(p)
             p = np.stack([p[:, 0] * c - p[:, 1] * sn, p[:, 0] * sn + p[:, 1] * c], 1)
             Q, N = s.point(np.interp(p[:, 0], q, U), k + p[:, 1] / sk, normal=True)
-            put(s.bone, paint(Geo(Q + N * (h + .006), [(0, 1, 2, 3)]), key), s.T, s.mirror)
+            put(s.bone, paint(Geo(Q + N * (h + .009), [(0, 1, 2, 3)]), key), s.T, s.mirror)
         return s
 
     def spot(s, u, k):
@@ -835,7 +853,7 @@ K.mark(text('07', .10), 2, 1.95, .02, 'D')
 
 # ---------------------------------------------------------------- legs
 
-Shell.STEP = 22
+Shell.STEP = 30
 K = Shell('leg1.L', [(.02, .085, -.10, .09), (.18, .125, -.17, .12), (.42, .135, -.18, .12), (.58, .11, -.12, .10)], T1, True, core='G')
 K.panel(-1.05, 1.05, .15, 2.65, 'W', h=.022).panel(1.05, 3.1, (.35, .1), 2.65, 'W', h=.022).panel(-2.6, -1.05, .3, 2.5, 'G', h=.012)
 K.strip(.02, u=1.62, k=(.75, 2.2), h=.026)
@@ -886,7 +904,7 @@ put('stab.L', lat([(.034, .10), (.034, .28), (.046, .30), (.046, .33), (.012, .4
 
 # ---------------------------------------------------------------- chest and reactor
 
-Shell.STEP = 17
+Shell.STEP = 24
 K = Shell('chest', [(1.74, .27, -.25, .33), (1.88, .44, -.41, .42), (2.12, .60, -.50, .47), (2.36, .625, -.46, .47), (2.50, .52, -.32, .42)], core='G', dome=(.02, .045), res=2, around=32)
 K.panel(-1.05, 1.05, -.2, 1.35, 'W', h=.022).strip(.022, u=(-.8, .8), k=.45, h=.028)
 K.panel(1.1, 3.0, .15, 1.45, 'O', h=.020, sym=True).panel(1.35, 3.1, 1.45, 3.75, 'W', h=.022, sym=True)
@@ -910,10 +928,10 @@ for i in range(3):  # shutters
     put(f'vent{i + 1}', [slab(rect(w_, .088, .036), .026, 'W', .008), pan(rect(w_ * .62, .030, .014), [(0, .016), (.004, .020)], 'O')], at((0, -.695, 2.0 + z)))
 # breast armour: two big curved shells with a single clean intake each
 K = Shell('chest', [(1.99, .10, -.56, -.36, .43), (2.11, .165, -.71, -.32, .475, 2.7), (2.32, .180, -.755, -.28, .49, 2.7), (2.47, .135, -.62, -.20, .47)], mirror=True, dome=(.03, .04), core='G')
-K.panel(-1.6, 2.9, (1.72, 1.85, 1.72), 3.85, 'W', h=.022).panel(-1.6, 2.9, -.6, .62, 'W', h=.022, step=24).panel(1.05, 2.9, .62, (1.72, 1.78), 'W', h=.022).panel(-1.6, -1.05, .62, 1.72, 'W', h=.022)
+K.panel(-1.6, 2.9, (1.72, 1.85, 1.72), 3.45, 'W', h=.022).panel(-1.6, 2.9, -.6, .62, 'W', h=.022, step=24).panel(1.05, 2.9, .62, (1.72, 1.78), 'W', h=.022).panel(-1.6, -1.05, .62, 1.72, 'W', h=.022)
 K.vent(-1.05, 1.05, .70, 1.72, 3)
-K.panel(2.9, 6.4, 1.72, 3.9, 'G', h=.016, step=26)
-K.panel(-.62, .62, (2.05, 1.95, 2.05), (3.55, 3.8, 3.55), 'O', h=.028, r=.03, step=11)
+K.panel(2.9, 6.4, 1.72, 3.45, 'G', h=.016, step=26)
+K.panel(-.62, .62, (2.05, 1.95, 2.05), (3.30, 3.38, 3.30), 'O', h=.028, r=.03, step=11)
 for i, (z, x, y) in enumerate(((1.945, .40, -.545), (1.845, .31, -.47))):  # ribs
     K = Shell('chest', [(z - .045, .09, y, y + .16, x), (z, .12, y - .035, y + .16, x + .01), (z + .045, .10, y - .02, y + .14, x + .02)], mirror=True, dome=(.012, .012), core='G', around=16)
     K.panel(-1.9, 2.2, -.5, 2.5, 'W' if i else 'O', h=.012, step=30)
@@ -937,11 +955,11 @@ K.vent(3.28, 4.72, 1.55, 2.45, 4).panel(3.28, 4.72, .7, 1.45, 'W', h=.022)
 K.strip(.022, u=(2.3, 5.7), k=(2.62, 2.72, 2.62), h=.028)
 K.mark(text('07', .145, 1.15), 4, 3.55, .024, 'D')
 PK = at((0, .60, 2.735), (0, 1, 0), (0, 0, 1))
-put('chest', pan(rect(.55, .36, .09, seg=5), [(0, .010), (.008, .018)], 'W'), PK)
+put('chest', pan(rect(.55, .36, .09, seg=5), [(0, .034), (.008, .044), (.020, .048)], 'W', .05), PK)
 for q in (1, -1):  # twin intake fans
-    put('chest', [out(lat([(.125, .0), (.125, .045), (.112, .060), (.096, .060), (.090, .025)], 26, 'G'), q * .142, .0, .01), out(lat([(.092, .018), (.04, .022), (0, .022)], 24, 'P'), q * .142, .0, .01),
-                  out(lat([(.034, .02), (.034, .046), (.022, .058), (0, .06)], 16, 'O'), q * .142, .0, .01)], PK)
-    put('chest', [pan([(.030, -.016), (.092, -.034), (.092, .010), (.030, .016)], [(0, .046)], 'S', -.036).rot(0, 60 * i, 0).move(q * .142, 0, .0) for i in range(6)], PK)
+    put('chest', [out(lat([(.125, .0), (.125, .045), (.112, .060), (.096, .060), (.090, .025)], 26, 'G'), q * .142, .0, .040), out(lat([(.092, .018), (.04, .022), (0, .022)], 24, 'P'), q * .142, .0, .040),
+                  out(lat([(.034, .02), (.034, .046), (.022, .058), (0, .06)], 16, 'O'), q * .142, .0, .040)], PK)
+    put('chest', [pan([(.030, -.016), (.092, -.034), (.092, .010), (.030, .016)], [(0, .076)], 'S', -.066).rot(0, 60 * i, 0).move(q * .142, 0, .0) for i in range(6)], PK)
 for n, (p, d, r) in NOZ.items():
     TN = at(p, d, (0, 0, 1))
     put('chest', [lat([(r * .9, -.20), (r * 1.10, -.10), (r * 1.10, -.02), (r * .95, .015), (r * .5, .015)], 24, 'W'), lat([(r * 1.125, -.075), (r * 1.125, -.045)], 24, 'O')], TN, True)
@@ -1023,7 +1041,7 @@ for i, z in enumerate((2.12, 2.01)):  # two lames under it
 put('shoulder.L', sideways(lat([(.13, -.02), (.155, .0), (.155, .10), (.13, .12), (.13, .32)], 32, 'G'), .55, .04, 2.29), None, True)
 put('shoulder.L', paint(sideways(ring(.157, .011, 32, 8), .60, .04, 2.29), 'O'), None, True)
 
-Shell.STEP = 22
+Shell.STEP = 30
 TU = limb(ELB, SHO)
 LU = float(np.linalg.norm(np.subtract(ELB, SHO)))
 K = Shell('arm1.L', [(.0, .07, -.07, .07), (.12, .125, -.15, .09), (.32, .135, -.17, .10), (.46, .11, -.12, .09), (.56, .09, -.09, .09)], TU, True, core='G')
@@ -1065,8 +1083,8 @@ K = Shell('arm2.R', [(-.27, .11, -.10, .13, 0, 3), (-.14, .205, -.19, .20, 0, 3)
 K.panel(.95, 3.0, (.75, .95), 3.25, 'W', h=.026, sym=True).panel(3.0, 5.0, .6, 3.4, 'G', h=.016)
 K.panel(-3.0, 3.0, -.5, (.75, .95, .75), 'O', h=.024).panel(-3.0, 3.0, 3.25, 4.4, 'O', h=.024)
 K.strip(.022, u=2.62, k=(1.2, 3.0), h=.030).strip(.022, u=-2.62, k=(1.2, 3.0), h=.030)
-for q in (1, -1):  # the name runs along the barrel
-    K.mark(text('IGNIS-07', .080, 1.05), 1.42 * q, 2.0, .026, 'D', 90 * q)
+for q in (1, -1):  # its number along the barrel
+    K.mark(text('07', .150, 1.15), 1.42 * q, 2.0, .026, 'D', 90 * q)
 for n, z0 in (('fins1', .42), ('fins2', .12)):  # cooling fins that rise when hot
     put('arm2.R', [slab(rect(.31, .27, .04, 0, z0 + .06), .06, 'W', .012).move(0, -.215, 0), pan(rect(.25, .21, .03, 0, z0 + .06), [(0, .25)], 'P', -.2)], TC)
     for i in range(5):
@@ -1143,8 +1161,8 @@ for q in (1, -1):
     put('shield', pan(soft([(q * .175, -.60), (q * .24, -.665), (q * .40, -.45), (q * .40, .45), (q * .24, .665), (q * .175, .60)], .05), [(0, .040), (.006, .050), (.018, .056)], 'W'), TS2)
     put('shield', pan(rect(.020, .82, .009, q * .152, 0), [(0, .040)], 'T'), TS2)
 for z0, z1, key in ((-.66, -.24, 'O'), (-.21, .21, 'W'), (.24, .66, 'O')):
-    put('shield', pan(rect(.265, z1 - z0, .045, 0, (z0 + z1) / 2), [(0, .046), (.006, .056), (.018, .062)], key), TS2)
-put('shield', [out(lat([(.105, .05), (.105, .075), (.094, .088), (.074, .088), (.066, .070)], 32, 'G')), out(lat([(.066, .068), (.05, .082), (.025, .090), (0, .092)], 24, 'T'))] + flatmark([q + (0, .44) for q in text('07', .17, 1.15)], .062), TS2)
+    put('shield', pan(rect(.252, z1 - z0, .045, 0, (z0 + z1) / 2), [(0, .046), (.006, .056), (.018, .062)], key), TS2)
+put('shield', [out(lat([(.105, .05), (.105, .075), (.094, .088), (.074, .088), (.066, .070)], 32, 'G')), out(lat([(.066, .068), (.05, .082), (.025, .090), (0, .092)], 24, 'T'))] + flatmark([q + (0, .44) for q in text('07', .17, 1.15)], .067), TS2)
 back = lambda *g: moved(g, rot_y180)
 put('shield', back(pan(soft(inset(ccw(mid), .05), .08), [(0, .030), (.010, .040)], 'W')), TS2)
 put('shield', [box(.09, .03, 1.1, 'O', .008, .03).move(0, .045, 0), box(.07, .24, .16, 'G', .015, .03).move(0, .15, 0), sideways(cyl(.06, .12, 20, 'S'), -.06, .29, 0)], TS2)
@@ -1218,7 +1236,7 @@ def needle(p, d, w, c0, c1, a0=1.0, a1=.0, at_=.3):
 
 def puff(p, r, top='#fff4e2', low='#b7a2cc', al=.95, seg=8, rings=5, half=False):
     if half:  # the part above the ground
-        g = lat([(r * math.cos(a), r * math.sin(a)) for a in np.radians([-14, 14, 40, 66])] + [(0, r)], seg).move(*p)
+        g = lat([(r * math.cos(a), r * math.sin(a)) for a in np.radians([-14, 10, 30, 50, 70])] + [(0, r)], seg).move(*p)
     else:
         g = ball(r, seg, rings).move(*p)
     g.grad(low, top, 'z', a0=al, a1=al)
@@ -1238,7 +1256,7 @@ def star(n, seed, r0, r1, w, c0, c1, lift=0.0, front=None):
     return o
 
 
-def hoop(r, w, col, a=.95, seg=28, y=0.0, n=0):
+def hoop(r, w, col, a=.95, seg=64, y=0.0, n=0):
     """Flat ring around the axis, bright in the middle of its width."""
     return spun([(y, r - w / 2, col, 0), (y, r, col, a), (y, r + w / 2, col, 0)], n or seg, turn=math.pi / 6 if n == 6 else 0)
 
@@ -1270,17 +1288,17 @@ for k in range(3):
     c = np.array([(*mix(rgb(AMB), rgb(ORG), x), .95) for x in t] * 2)
     e.append(Geo(v, [(i, i + 1, 35 + i, 34 + i) for i in range(33)], c, 'fx', 180))
 for i in range(4):
-    e.append(spun([(.7 + i * 1.05, .42, HOT, 0), (.72 + i * 1.05, .52, HOT, .9), (.80 + i * 1.05, .60, ORG, 0)], 20))
+    e.append(spun([(.7 + i * 1.05, .42, HOT, 0), (.72 + i * 1.05, .52, HOT, .9), (.80 + i * 1.05, .60, ORG, 0)], 40))
 e = fxb('fx_muz')  # muzzle flash
 for i in range(16):
     a = i * math.pi / 8
     L = .62 if i % 2 else .95
     e.append(needle((.10 * math.cos(a), -.02, .10 * math.sin(a)), (L * math.cos(a), -.42 - .2 * (i % 2), L * math.sin(a)), .13, WHITE if i % 2 else HOT, ORG, 1, .1))
-e += [spun([(-.02, .30, HOT, .9), (.12, .36, AMB, .8), (.40, .52, ORG, 0)], 24), hoop(.62, .16, HOT, .9, 28, .06), hoop(.86, .10, ORG, .8, 28, .02)]
+e += [spun([(-.02, .30, HOT, .9), (.12, .36, AMB, .8), (.40, .52, ORG, 0)], 40), hoop(.62, .16, HOT, .9, 64, .06), hoop(.86, .10, ORG, .8, 72, .02)]
 e = fxb('fx_orb')  # charge: white core, amber shell, three light rings
-e += [ball(.31, 12, 7).grad(ORG, AMB, 'z', a0=.18, a1=.22), ball(.22, 12, 7).grad(AMB, HOT, 'z', a0=.32, a1=.32), ball(.15, 12, 7).paint(WHITE, 1)]
+e += [ball(.31, 18, 10).grad(ORG, AMB, 'z', a0=.18, a1=.22), ball(.22, 18, 10).grad(AMB, HOT, 'z', a0=.32, a1=.32), ball(.15, 18, 10).paint(WHITE, 1)]
 for ax, r in (((90, 0, 0), .36), ((35, 40, 0), .42), ((-30, -50, 0), .47)):
-    e.append(spun([(-.014, r, WHITE, .95), (.014, r, AMB, .95)], 26).rot(*ax))
+    e.append(spun([(-.014, r, WHITE, .95), (.014, r, AMB, .95)], 48).rot(*ax))
 for q in range(2):  # light drawn into the muzzle
     e = fxb(f'fx_conv{q + 1}')
     for i in range(22):
@@ -1290,9 +1308,9 @@ for q in range(2):  # light drawn into the muzzle
         r = .85 + .35 * ((i * .37) % 1)
         e.append(needle(d * r, -d * .55, .045, AMB if i % 3 else SKY_, WHITE, .1, 1, .7))
 e = fxb('fx_hit')
-e += [ball(.62, 14, 8).grad(RED, ORG, 'z', a0=.24, a1=.24)] + star(26, 3, .12, 1.0, .17, HOT, ORG) + [ball(.46, 14, 8).grad(ORG, HOT, 'z', a0=.34, a1=.34), ball(.34, 14, 8).paint(WHITE, 1)]
+e += [ball(.62, 22, 12).grad(RED, ORG, 'z', a0=.24, a1=.24)] + star(26, 3, .12, 1.0, .17, HOT, ORG) + [ball(.46, 20, 11).grad(ORG, HOT, 'z', a0=.34, a1=.34), ball(.34, 18, 10).paint(WHITE, 1)]
 e = fxb('fx_hitring')
-e += [spun([(.0, .72, WHITE, 0), (.0, .92, HOT, .95), (.02, 1.0, ORG, .9), (.05, 1.12, RED, 0)], 32)]
+e += [spun([(.0, .72, WHITE, 0), (.0, .92, HOT, .95), (.02, 1.0, ORG, .9), (.05, 1.12, RED, 0)], 72)]
 for i in range(16):
     a = i * math.pi / 8
     e.append(needle((.8 * math.cos(a), 0, .8 * math.sin(a)), (.55 * math.cos(a), 0, .55 * math.sin(a)), .07, HOT, ORG, .95))
@@ -1303,13 +1321,13 @@ for q in range(3):  # missile bursts: bright heart, fire, smoke
         z = 1 - 2 * (i + .5) / 7
         a = i * 2.39996 + q
         d = np.array([math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z])
-        e.append(puff(d * .33, .21 + .05 * (i % 3), HOT if i % 2 else AMB, ORG if i % 2 else RED, .95, 10, 6))
+        e.append(puff(d * .33, .21 + .05 * (i % 3), HOT if i % 2 else AMB, ORG if i % 2 else RED, .95, 13, 7))
     e.append(ball(.30, 10, 6).paint(WHITE, .9))
 e = fxb('fx_smoke')
 for i in range(7):
     a = i * 2.39996
     r = .10 + .25 * math.sqrt(i)
-    e.append(puff((r * math.cos(a), r * math.sin(a), .1 * (i % 3)), .34 - .012 * i, '#ecdcca', '#9a86b8', .9, 14, 8))
+    e.append(puff((r * math.cos(a), r * math.sin(a), .1 * (i % 3)), .34 - .012 * i, '#ecdcca', '#9a86b8', .9, 16, 9))
 e = fxb('fx_flash')
 e += star(14, 5, .02, .55, .10, WHITE, HOT) + [ball(.10, 10, 7).paint(WHITE, 1)]
 for q, sd in SIDES:  # ground dust, a low ring of round puffs
@@ -1317,22 +1335,22 @@ for q, sd in SIDES:  # ground dust, a low ring of round puffs
     for i in range(8):
         a = i * math.pi / 4 + .3
         r = .38 + .07 * (i % 2)
-        e.append(puff((r * math.cos(a), r * math.sin(a), .03), .15 + .03 * (i % 3), '#ead9c6', '#a08db8', .9, 11, half=True))
+        e.append(puff((r * math.cos(a), r * math.sin(a), .03), .15 + .03 * (i % 3), '#ead9c6', '#a08db8', .9, 16, half=True))
 for q in range(4):  # steam plume, rising
     e = fxb(f'fx_steam{q + 1}', True)
     for i in range(4):
         z = i / 3
-        e.append(puff((.05 * math.sin(i * 2.1), .05 * math.cos(i * 1.7), .06 + .62 * z), .06 + .09 * z, '#ffffff', '#d5d8f0', .85 - .5 * z, 9, 5))
+        e.append(puff((.05 * math.sin(i * 2.1), .05 * math.cos(i * 1.7), .06 + .62 * z), .06 + .09 * z, '#ffffff', '#d5d8f0', .85 - .5 * z, 11, 6))
 TL, TN_ = 6.0, 1.6  # smoke trail: a flat parabola TL long that drops TN_, thick where the missile was, thin at the head
 for q in range(6):
     e = fxb(f'fx_trail{q + 1}')
     t = np.concatenate([[0], np.linspace(.03, 1, 13)])
-    rr = np.where(np.arange(14) % 2, .105, .080) * (1 - .55 * t) * np.where(t < .02, .1, 1)
-    a = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    rr = .095 * (1 - .55 * t) * np.where(t < .02, .1, 1)
+    a = np.linspace(0, 2 * np.pi, 12, endpoint=False)
     v = np.array([(r * math.cos(b), -TL * u, TN_ * u * u + r * math.sin(b)) for u, r in zip(t, rr) for b in a])
     c0, c1 = rgb('#b7a2cc'), rgb('#fff4e6')
     c = np.array([(*(mix(mix(c0, c1, .5 - .5 * math.sin(b)), rgb(ORG if u < .93 else HOT), float(smoothstep(u, .80, .93)))), .15 + .75 * float(smoothstep(u, 0, .35))) for u in t for b in a])
-    e.append(Geo(v, [(i * 8 + j, i * 8 + (j + 1) % 8, (i + 1) * 8 + (j + 1) % 8, (i + 1) * 8 + j) for i in range(13) for j in range(8)], c, 'fx', 180))
+    e.append(Geo(v, [(i * 12 + j, i * 12 + (j + 1) % 12, (i + 1) * 12 + (j + 1) % 12, (i + 1) * 12 + j) for i in range(13) for j in range(12)], c, 'fx', 180))
 
 # hexagon barrier: 19 tiles on a sphere in front of the mech
 HC, HR, HS = V(.10, -.30, 1.30), 2.15, .62  # its centre, radius and spacing

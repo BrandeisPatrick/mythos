@@ -15,12 +15,14 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-SK, SK2, SK3 = '#22bd9c', '#8df5b4', '#148b98'             # skin: main, light, deep
-VIO, VIO2, VIO3 = '#7a4be0', '#b18cff', '#5530ae'          # the wandering bands
+SK, SK2, SK3 = '#403e90', '#7480cc', '#2a2862'             # skin: main, light, deep
+VIO, VIO2, VIO3 = '#6d9ce8', '#a8c8ff', '#4a74c4'          # the wandering bands
 SUN, SUN2 = '#ffd24a', '#ff9a3c'
-BELLY, BELLY2 = '#f3ffd0', '#c9f2a0'
-INDIGO, INDIGO2, INDIGO3 = '#3c4bb0', '#6379de', '#2c3890'
+PALE = '#cfe0ff'                                             # thin bands between them
+BELLY, BELLY2 = '#e6e9fc', '#b4bce8'
+INDIGO, INDIGO2, INDIGO3 = '#312e6c', '#4b4896', '#242150'
 VERM, VERM2, VERM3 = '#ee4023', '#ff6a3c', '#bf2614'
+VEST, VEST2 = '#282558', '#3d3a80'
 PAPER, PAPER2, PAPER3 = '#fffaf0', '#e4dff2', '#c9c0e4'
 GOLD, GOLD2 = '#ffcf45', '#dc9420'
 STEEL, STEEL2 = '#f2f6ff', '#9fb0d8'
@@ -371,9 +373,9 @@ def cloud(balls, c0, c1, n=1500):
     return tidy(g.grad(c0, c1, 'z').use('cloth'))
 
 
-def slab(P, us, vs, t, col=None, mat='cloth', edge=.16):
+def slab(P, us, vs, t, col=None, mat='cloth', edge=.16, col2=None):
     """A soft plate over the surface P(u, v) -> point, thick in the middle, rounded to nothing at its rim. us and vs: grid lines in
-    0..1. col(u, v) -> linear rgb. Good for cloth wings, collars, feathers and fan leaves."""
+    0..1. col(u, v) -> linear rgb; col2 for the other side. Good for cloth wings, collars, feathers and fan leaves."""
     us, vs = np.asarray(us, float), np.asarray(vs, float)
     nu, nv = len(us), len(vs)
     X = np.array([[P(u, v) for v in vs] for u in us])
@@ -407,7 +409,13 @@ def slab(P, us, vs, t, col=None, mat='cloth', edge=.16):
     if col is not None:
         for i, u in enumerate(us):
             for j, w in enumerate(vs):
-                g.col[ij(i, j), :3] = g.col[idx[i, j], :3] = rgb(col(u, w))
+                g.col[idx[i, j], :3] = rgb((col2 or col)(u, w))
+                g.col[ij(i, j), :3] = rgb(col(u, w))
+    uv = np.zeros((len(v), 2))
+    for i, u in enumerate(us):
+        for j, w in enumerate(vs):
+            uv[ij(i, j)] = uv[idx[i, j]] = (u, w)
+    g.uv = uv                                  # where on the surface every vertex lies
     g.p0 = np.array([[a, 0, b] for a in us for b in vs] + [[0, 0, 0]] * (len(v) - nu * nv), float)
     return tidy(g)
 
@@ -561,15 +569,15 @@ body = fuse(parts, voxel=.0215, smooth=6, tris=6000)
 body.paint(SK).grad(SK, SK2, 'z', 1.45, 1.75)
 xarm = lambda v: np.abs(v[:, 0])
 VE = lambda v: np.minimum(.335 + .10 * (1.60 - v[:, 2]) - xarm(v), np.where(v[:, 1] < .0, xarm(v) - .38 * np.clip(v[:, 2] - 1.36, 0, 1), 1))
-crisp(body, VE, PAPER, .0145)
-on = np.abs(body.col[:, :3] - rgb(PAPER)).sum(1) < 1e-3
-body.col[on, :3] = mix(PAPER2, PAPER, smoothstep(body.v[on, 2], 1.1, 1.5))
+crisp(body, VE, VEST, .0145)
+on = np.abs(body.col[:, :3] - rgb(VEST)).sum(1) < 1e-3
+body.col[on, :3] = mix(VEST, VEST2, smoothstep(body.v[on, 2], 1.1, 1.5))
 sk = ~on & (body.v[:, 1] < -.05) & (np.abs(body.v[:, 0]) < .2)
 body.col[sk, :3] = mix(SK2, BELLY, smoothstep(body.v[sk, 2], 1.72, 1.5))
 m.add(tidy(body.use('cloth')), bones=BODY, power=5)
 C = Cast(body)
 for q in (1, -1):                              # collar: indigo with a vermilion lining, crossing at the sash
-    for l, w, c, dx in ((.004, 1.0, VERM, -.022), (.012, 1.2, INDIGO, 0)):
+    for l, w, c, dx in ((.004, 1.0, VERM, -.022), (.012, 1.2, PAPER, 0)):
         Q = []
         for z in np.linspace(1.70, 1.22, 9):
             x = max(.38 * (z - 1.36), -.05 if q > 0 else -.02) + dx * (1 if z > 1.34 else 0)
@@ -579,7 +587,7 @@ for q in (1, -1):                              # collar: indigo with a vermilion
         m.add(sweep(Q, [.050 * w] * len(Q), [c], n=26, section=band(1.35, .36), up=(0, -1, .3)), bones=BODY, power=5)
     P = [ap(.012) + V(0, 1, 0) * math.cos(a) * .148 + AN * math.sin(a) * .155 for a in np.linspace(0, 2 * np.pi, 30, endpoint=False)]
     P = [C.near(p, .003) for p in P]
-    m.add(hoop([p * (q, 1, 1) for p in P], .034, .012, INDIGO), bones=BODY, power=5)
+    m.add(hoop([p * (q, 1, 1) for p in P], .034, .012, PAPER), bones=BODY, power=5)
 
 
 def wing(u, v):
@@ -592,8 +600,8 @@ def wing(u, v):
 
 def wing_col(u, v):
     if u > .86 or abs(2 * v - 1) > .83:
-        return INDIGO
-    return mix(PAPER2, PAPER, V(smoothstep(u, 0, .6)))[0]
+        return PAPER
+    return mix(VEST, INDIGO2, V(smoothstep(u, 0, .6)))[0]
 
 
 g = slab(wing, lines(12, (.86,)), lines(12, (.085, .915)), .036, wing_col, edge=.10)
@@ -605,7 +613,7 @@ for s_ in (.30, .5, .70):                      # three pressed pleats
 # ================================================================ sash
 
 WB = ['hips', 'waist', 'side.L', 'side.R']
-for z, w, t, c, l in ((1.135, .215, .016, VERM, .012), (1.135, .045, .013, GOLD, .026), (1.228, .022, .014, INDIGO, .014), (1.045, .022, .014, INDIGO, .010)):
+for z, w, t, c, l in ((1.135, .215, .016, VERM, .012), (1.135, .045, .013, GOLD, .026), (1.228, .022, .014, PAPER, .014), (1.045, .022, .014, PAPER, .010)):
     m.add(girdle(C if z > 1.1 else PC, (0, .10, z), (1, 0, 0), (0, 1, 0), w, t, c, lift=l), bones=WB, power=5)
 kn = ball((.062, .045, .062), 22, 14).move(.215, -.105, 1.115).paint(VERM2).use('cloth')
 m.add(tidy(kn), bones=WB, power=5)
@@ -631,7 +639,7 @@ for x, y, d in ((-.069, -.292, (-.02, -1, -.25)), (.104, -.268, (.05, -1, -.25))
 # ================================================================ arms: bands of colour wander along them
 
 arm = sweep([ap(.06), ap(.20), ap(UA), ap(.50), ap(.66), ap(W + .01)], [.100, .098, .088, .096, .078, .066],
-            [SK2, SK, VIO, SK, SUN, SK, VIO, SK, (SK, SK3)], (.22, .30, .385, .43, .455, .53, .60, .66), n=26, sides=28)
+            [SK2, SK, VIO, SK, PALE, SK, VIO, SK, (SK, SK3)], (.22, .30, .385, .43, .455, .53, .60, .66), n=26, sides=28)
 m.add(arm.use('skin'), bones=['arm1.L', 'arm2.L'], power=7, mirror=True)
 for x, r, w, c in ((.600, .0905, .150, PAPER), (.532, .0975, .024, VERM), (.668, .083, .024, VERM), (.600, .0965, .020, INDIGO)):
     m.add(hoop([ap(x) + V(0, 1, 0) * math.cos(a) * r + AN * math.sin(a) * r for a in np.linspace(0, 2 * np.pi, 28, endpoint=False)], w, .010, c), 'arm2.L', mirror=True)
@@ -804,7 +812,7 @@ TR = np.interp(np.linspace(0, 1, len(TP)), [0, .08, .2, .5, .8, .96, 1], [.12, .
 cuts, cols = [], [(SK3, SK)]
 for a, w_ in ((.16, .045), (.26, .018), (.32, .050), (.43, .018), (.49, .050), (.60, .018), (.655, .045), (.755, .018), (.81, .05)):
     cuts += [a, a + w_]
-    cols += [SUN if w_ < .03 else VIO, SK if a < .8 else SK2]
+    cols += [PALE if w_ < .03 else VIO, SK if a < .8 else SK2]
 tail = sweep(TP, TR, cols, cuts, n=60, sides=24, mat='skin', eps=.009)
 m.add(given(tail, TAIL_, along_chain(tail.t, NT)))
 
@@ -929,7 +937,7 @@ halo('fx_shock', 1.13, .016, HOT, .9)
 for n, k, s, R in (('fx_wind', 6, 1, 1.0), ('fx_wind2', 6, -1, .72)):     # crescents of wind wheel round the target
     for i in range(k):
         a = 2 * math.pi * i / k
-        for w_, o, c in ((.085, 0, (HOT, MINT, SK)), (.036, .13, (HOT, LILA, VIO))):
+        for w_, o, c in ((.085, 0, (HOT, MINT, '#2fb0b4')), (.036, .13, (HOT, LILA, VIO))):
             tongue(n, [pol((R - o) * (1 + .10 * t), a + s * t * 1.15, -.25 * t) for t in np.linspace(0, 1, 6)], w_, c, (.1, .95, .95), prof=(0, .5, 1, .9, 0), flat=.6)
 for i in range(10):
     a = 2 * math.pi * i / 10
