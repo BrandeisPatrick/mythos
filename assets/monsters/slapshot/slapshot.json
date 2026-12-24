@@ -12,17 +12,17 @@
   "lore": "The rink is a frozen lake no summer has ever reached, and the crease is his. He has kept a clean sheet for nine hundred winters, and he returns every shot harder than it came.",
   "model": "slapshot.glb",
   "art": "slapshot_art.png",
-  "tris": 119490,
+  "tris": 116499,
   "bones": 93,
   "size": [
     2.47,
-    1.72,
-    2.82
+    1.73,
+    2.83
   ],
   "min": [
     -1.0,
-    -1.03,
-    -0.02
+    -1.04,
+    -0.03
   ],
   "max": [
     1.48,
