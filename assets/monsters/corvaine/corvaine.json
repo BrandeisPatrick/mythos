@@ -1,0 +1,53 @@
+{
+  "slug": "corvaine",
+  "name": "Corvaine, Raven Regent",
+  "deck": "Shadow",
+  "role": "ace",
+  "attribute": "DARK",
+  "type": "Winged Beast",
+  "level": 7,
+  "atk": 2600,
+  "defense": 2300,
+  "accent": "#b69cff",
+  "range": "ranged",
+  "lore": "He was asked to mind the throne for a single night, and that night has not yet ended. Every letter of protest sent to him has come back folded in the shape of a raven.",
+  "model": "corvaine.glb",
+  "art": "corvaine_art.png",
+  "tris": 117770,
+  "bones": 106,
+  "size": [
+    3.51,
+    3.6,
+    3.14
+  ],
+  "min": [
+    -2.48,
+    -1.88,
+    0.01
+  ],
+  "max": [
+    1.02,
+    1.71,
+    3.16
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}

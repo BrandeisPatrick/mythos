@@ -813,7 +813,7 @@ def feather(path, w, t, face, tip=.30, root=.35, sides=18, rows=12):
 
 # ================================================================ the monster
 m = Figure('ankylord', 'Ankylord, Siege Tail', deck='Dino', role='medium', attribute='EARTH', type='Dinosaur', level=5,
-           atk=2000, defense=2700, accent='#3fd6a0', range='melee',
+           atk=2000, defense=2700, accent='#3fd6a0', range='melee', reach=3.5,
            lore='Three kings laid siege to the hill before one of them noticed that it was breathing. '
                 'It bears them no grudge, but it has not forgotten which way they came.')
 _BONES = m.bones

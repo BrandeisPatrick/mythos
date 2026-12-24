@@ -62,9 +62,73 @@ class Shark(Monster):
         fx = [o for o in bpy.data.objects if o.name.endswith('_fx')]
         for o in fx:
             o.hide_render = True
+        body = a[0]
+        me = body.data
+        mine = [i for i, q in enumerate(me.materials) if q.name.startswith('skin|smooth|1|0.51')]
+        idx = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get('material_index', idx)
+        on_ = np.zeros(len(me.vertices), bool)
+        for i in np.nonzero(np.isin(idx, mine))[0]:
+            on_[list(me.polygons[i].vertices)] = True
         super()._textures(*a)
+        s._repaint(body, on_)
         for o in fx:
             o.hide_render = False
+
+    def _repaint(s, body, on_):
+        """Draw the skin's colours again, dot by dot in the texture: the stripe, the belly and the gills get clean edges
+        that do not follow the mesh."""
+        me = body.data
+        n = len(me.vertices)
+        co, no, col = np.empty(n * 3), np.empty(n * 3), np.empty(n * 4)
+        me.vertices.foreach_get('co', co)
+        me.vertices.foreach_get('normal', no)
+        me.color_attributes['Color'].data.foreach_get('color', col)
+        co, no, col = co.reshape(-1, 3), no.reshape(-1, 3), col.reshape(-1, 4)[:, :3]
+        shade = np.zeros((n, 3))
+        g = skin_col(Geo(co[on_], []))
+        shade[on_] = np.clip(col[on_] / np.maximum(g.col[:, :3], 1e-3), .2, 1.3)
+        im = next(q for q in bpy.data.images if q.name == s.slug + '_color')
+        size = im.size[0]
+        real = list(me.materials)
+        got = []
+        for k, val in (('p_', co + 4), ('n_', no + 4), ('s_', shade)):
+            at = me.attributes.new(k, 'FLOAT_VECTOR', 'POINT')
+            at.data.foreach_set('vector', val.astype(np.float32).ravel())
+            fl = bpy.data.images.new(k, size, size, float_buffer=True)
+            fl.colorspace_settings.name = 'Non-Color'
+            t = bpy.data.materials.new(k)
+            t.use_nodes = True
+            nt = t.node_tree
+            nt.nodes.clear()
+            o, e, a, i = (nt.nodes.new('ShaderNode' + q) for q in ('OutputMaterial', 'Emission', 'Attribute', 'TexImage'))
+            a.attribute_name, i.image, nt.nodes.active = k, fl, i
+            nt.links.new(a.outputs['Vector'], e.inputs['Color'])
+            nt.links.new(e.outputs[0], o.inputs['Surface'])
+            for j in range(len(real)):
+                me.materials[j] = t
+            bpy.context.scene.cycles.samples = 1
+            bpy.ops.object.bake(type='EMIT')
+            q = np.empty(size * size * 4, np.float32)
+            fl.pixels.foreach_get(q)
+            got.append(q.reshape(-1, 4)[:, :3])
+            for j, x in enumerate(real):
+                me.materials[j] = x
+            bpy.data.materials.remove(t)
+            bpy.data.images.remove(fl)
+            me.attributes.remove(me.attributes[k])
+        P, N, S = got
+        px = np.nonzero(S.min(1) > .15)[0]
+        g = skin_col(Geo(P[px].astype(float) - 4, []), unit3(N[px].astype(float) - 4), True)
+        c = np.clip(g.col[:, :3] * S[px], 0, 1)
+        out = np.empty(size * size * 4, np.float32)
+        im.pixels.foreach_get(out)
+        out = out.reshape(-1, 4)
+        out[px, :3] = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
+        im.pixels.foreach_set(out.ravel())
+        im.update()
+        im.pack()
+        print(f'  repainted {len(px)} dots')
 
 
 m = Shark('razorfin', 'Razorfin, Reef Lancer', deck='Fish', attribute='WATER', type='Fish', level=4, atk=1800, defense=1200,
@@ -189,10 +253,10 @@ def prof(f):
     b = np.clip((F0 - f) / (F0 - BACK), 0, 1)
     fr = lambda p, q: (1 - u ** p) ** q
     bk = (1 - b ** 2.2) ** .5
-    w = .178 * np.where(f > F0, fr(1.75, .80), bk)
-    t = .150 * np.where(f > F0, fr(1.7, .82), bk)
-    bt = -.150 * np.where(f > F0, fr(1.6, .85), bk)
-    s = .012 * u
+    w = .178 * np.where(f > F0, fr(2, .95), bk)
+    t = .150 * np.where(f > F0, fr(2, 1.0), bk)
+    bt = -.150 * np.where(f > F0, fr(2, 1.15), bk)
+    s = .012 * u * u
     return w + 1e-4, t + s + 1e-4, bt + s - 1e-4
 
 
@@ -262,6 +326,43 @@ def grad3(fn, p, e=1e-3):
     return np.stack([fn(p + V(*(e * (k == i) for k in range(3)))) - fn(p - V(*(e * (k == i) for k in range(3)))) for i in range(3)], 1) / (2 * e)
 
 
+def tidy(v, f):
+    """Where the surface runs along the grid, surface nets leave slivers between two corners of three edges each. Closing such
+    a face like a book makes the mesh regular again, so that no dents show when it is rounded."""
+    f = np.asarray(f)
+    for _ in range(12):
+        val = np.bincount(f.ravel(), minlength=len(v))
+        edge = np.zeros(len(v), bool)                      # corners on an open border stay
+        e = np.sort(np.vstack([f[:, [k, (k + 1) % 4]] for k in range(4)]), 1)
+        u, c = np.unique(e, axis=0, return_counts=True)
+        edge[u[c == 1]] = True
+        used, to, gone = np.zeros(len(v), bool), np.arange(len(v)), np.zeros(len(f), bool)
+        k = val[f]
+        best = np.maximum(np.where((k[:, 0] == 3) & (k[:, 2] == 3), k[:, 1] + k[:, 3], 0), np.where((k[:, 1] == 3) & (k[:, 3] == 3), k[:, 0] + k[:, 2], 0))
+        near = [[] for _ in v]
+        for i, q in enumerate(f):
+            for x in q:
+                near[x].append(i)
+        for i in np.argsort(-best, kind='stable'):
+            if best[i] < 9:
+                break
+            q = f[i]
+            a, b = (q[0], q[2]) if k[i, 0] == 3 and k[i, 2] == 3 and k[i, 1] + k[i, 3] == best[i] else (q[1], q[3])
+            around = np.unique(f[near[a] + near[b]])
+            if used[around].any() or edge[q].any():
+                continue
+            used[around] = True
+            v[a] = (v[a] + v[b]) / 2
+            to[b], gone[i] = a, True
+        if not gone.any():
+            break
+        f = to[f[~gone]]
+    ix = np.unique(f)
+    back = np.zeros(len(v), int)
+    back[ix] = np.arange(len(ix))
+    return v[ix], back[f]
+
+
 def nets(fn, lo, hi, h):
     """Surface nets on a regular grid, then drawn onto the true surface."""
     ax = [np.arange(a, b + h, h) for a, b in zip(lo, hi)]
@@ -291,20 +392,21 @@ def nets(fn, lo, hi, h):
             q.append(idx[tuple(c.T)])
         q = np.stack(q, 1)
         f.append(np.where(up[:, None], q, q[:, ::-1]))
-    f = np.vstack(f)
-    for _ in range(5):
+    v, f = tidy(v, np.vstack(f))
+    e, c = np.unique(np.sort(np.vstack([f[:, [k, (k + 1) % 4]] for k in range(4)]), 1), axis=0, return_counts=True)
+    rim = np.zeros(len(v), bool)
+    rim[e[c == 1]] = True
+    for _ in range(16):
         g = grad3(fn, v)
         v = v - g * (fn(v) / np.maximum((g * g).sum(1), .2))[:, None]
-        # relax along the surface, so that the quads are even
-        s, c = np.zeros_like(v), np.zeros(len(v))
-        for i in range(4):
-            np.add.at(s, f[:, i], v[f[:, (i + 1) % 4]])
-            np.add.at(c, f[:, i], 1)
-        t = s / np.maximum(c, 1)[:, None] - v
         g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9
-        inner = c > 3
-        if _ < 4:
-            v = v + (t - g * (t * g).sum(1)[:, None]) * (.5 * inner)[:, None]
+        for _k in range(0 if _ == 15 else 5):              # relax along the surface, so that the quads are even
+            s, c = np.zeros_like(v), np.zeros(len(v))
+            for i in range(4):
+                np.add.at(s, f[:, i], v[f[:, (i + 1) % 4]])
+                np.add.at(c, f[:, i], 1)
+            t = s / np.maximum(c, 1)[:, None] - v
+            v = v + (t - g * (t * g).sum(1)[:, None]) * (.5 * (c > 3 if _k % 2 else c > 2) * ~rim)[:, None]
     for _ in range(6):                                                    # iron out the few quads that folded over
         a, b, c, d = (v[f[:, i]] for i in range(4))
         g = grad3(fn, (a + b + c + d) / 4)
@@ -325,7 +427,9 @@ def nets(fn, lo, hi, h):
 # ---------------------------------------------------------------- colours and weights as functions of the place
 
 EYE0 = None
-STRW = np.array([(-.40, .010), (-.33, .034), (-.15, .052), (.1, .060), (.35, .055), (.6, .040), (.9, .022)])    # stripe: y, half width
+STRW = np.array([(-.40, .010), (-.33, .034), (-.15, .052), (.1, .060), (.35, .055), (.6, .040), (.9, .022)])
+    # stripe: y, half width
+STRS = spline(STRW, 12)
 
 
 def armness(p):
@@ -333,8 +437,10 @@ def armness(p):
     return smoothstep(x * ca - (p[:, 2] - SH[2]) * sa - SH[0] * ca, -.055, .02) * (p[:, 2] < 1.5) * (p[:, 2] > .72) * smoothstep(x, .12, .20)
 
 
-def skin_col(g):
-    p, n = g.v, unit3(grad3(field, g.v))
+def skin_col(g, n=None, fine=False):
+    """fine: drawn dot by dot in the texture, so thin marks may be put in."""
+    p = g.v
+    n = unit3(grad3(field, p)) if n is None else n
     q = p.copy()
     q[:, 0] = np.abs(q[:, 0])
     f, z = HC[1] - p[:, 1], p[:, 2] - HC[2]
@@ -362,18 +468,24 @@ def skin_col(g):
     g.tint(BELLY, b)
     g.tint(BELLY2, b * smoothstep(np.abs(th), 20, 62) * (1 - fade) * .6)
     # one bold stripe from the nose over the crown and the back to the tail
-    w = np.interp(p[:, 1], STRW[:, 0], STRW[:, 1])
+    w = np.interp(p[:, 1], STRS[:, 0], STRS[:, 1])
     top = (p[:, 1] > .10) & (n[:, 1] > -.2) & (p[:, 2] > .66 - .1 * (p[:, 1] > .3)) | (z > .0)
     under = (p[:, 1] > .13) & (p[:, 2] < tz)
     g.tint(NAVY, smoothstep(w - np.abs(p[:, 0]), -.007, .007) * top * ~under * ~((f > .33) & (z < .02)))
-    side = np.abs(np.abs(p[:, 0]) - w - .021)
-    g.tint('#a9dcf2', smoothstep(side, .013, .004) * top * ~under * (p[:, 2] < 1.42 + .3 * (z > 0)) * (f < .24) * .9)
+    side = np.abs(np.abs(p[:, 0]) - w - .021) + .016 * smoothstep(f, .06, .23) + .016 * smoothstep(p[:, 1], .24, .11) * (p[:, 2] < 1.42)
+    g.tint('#a9dcf2', smoothstep(side, .013, .004) * top * ~under * (p[:, 2] < 1.42 + .3 * (z > 0)) * .9)
     # inside of the mouth
     ins = (f > MC - .012) * (f < NOSE) * smoothstep(chin(f, zup(np.maximum(f, MC))) - .034 - np.abs(p[:, 0]), -.006, .006) * smoothstep(MF - .028 - f, 0, .008) * (n[:, 2] < -.3)
     ins = np.maximum(ins, (np.abs(f - MC) < .014) * (n[:, 1] < -.4) * (z < zup(MC) - .004) * (np.abs(p[:, 0]) < .13) * (z > -.075)) * (z > -.14) * (p[:, 1] < .1) * smoothstep(z - zup(np.maximum(f, MC)), -.045, -.030)
     g.tint('#7d1626', ins)
     e = np.linalg.norm(q - EYE0, axis=1)
     g.tint(NAVY, smoothstep(e, .058, .050))
+    if fine:                                                              # three broad crescent gills
+        for i in range(3):
+            t = (z + .014) / -.062
+            fc = -.100 - .046 * i + .022 * t * t
+            wd = .0085 * np.sqrt(np.maximum(1 - t * t, 0))
+            g.tint(NAVY, smoothstep(wd - np.abs(f - fc), -.0012, .0022) * (np.abs(t) < 1) * (np.abs(p[:, 0]) > .06) * (np.abs(n[:, 0]) > .3))
     return g
 
 
@@ -400,8 +512,7 @@ def weigh(g, names=None, power=5):
         d.append(q)
     d = np.array(d)
     w = (d.min(0) / d) ** power
-    w = np.where(w >= np.sort(w, axis=0)[-min(4, len(w))], w, 0)
-    w = np.where(w < .03, 0, w)
+    w = np.maximum(w - np.maximum(np.sort(w, axis=0)[-5] if len(w) > 4 else 0, .03), 0)      # four bones at most, and no step where one ends
     g.w = ('custom', names, (w / w.sum(0)).T)
     return g
 
@@ -434,21 +545,24 @@ def cast(o, d, fn=field, far=.6):
 ES, EN = cast(hd(.125, .015), (.80, -.12, .42))
 EYE0 = ES - EN * .025
 
-for lo, hi, h in ((V(-.72, -.20, .19), V(.72, .84, 1.437), .0200), (V(-.21, -.52, 1.425), V(.21, .26, 1.76), .0124),
+for lo, hi, h in ((V(-.72, -.20, .19), V(.72, .84, 1.452), .0217), (V(-.21, -.52, 1.425), V(.21, .26, 1.76), .0124),
                   (V(.02, -.29, -.03), V(.31, .10, .20), .0115)):
     g = nets(field, lo, hi, h)
     if lo[2] < 0:
         g.v[:, 2] = np.where(g.v[:, 2] < .006, .006 * .3 + g.v[:, 2] * .0, g.v[:, 2])     # flat soles
-    if lo[2] > 0 and hi[2] < 1.45:                                                        # the forearm goes on inside the wrist band
+    if lo[2] > 0 and hi[2] < 1.5:                                                        # the forearm goes on inside the wrist band
         keep = np.abs(g.v[:, 0]) * ca - (g.v[:, 2] - SH[2]) * sa - SH[0] * ca < np.where(np.abs(g.v[:, 0]) > .35, WR + .012, 9)
         ix = np.cumsum(keep) - 1
         g = Geo(g.v[keep], [tuple(ix[list(q)]) for q in g.f if keep[list(q)].all()], sharp=180)
     skin_col(g)
-    weigh(g).surface('smooth', 1, .5)
+    if lo[2] > 1:                                                         # the throat stays well inside the lower jaw, never level with it
+        dp = -jawbone(g.v)
+        g.v = g.v - unit3(grad3(jawbone, g.v)) * (.020 * smoothstep(dp, -.004, .012) * (g.v[:, 2] < HC[2] - .02))[:, None]
+    weigh(g).surface('smooth', 1, .51)
     m.add(g, mirror=lo[0] > 0)
 
 # lower jaw
-g = nets(jawbone, V(-.19, -.42, HC[2] - .18), V(.19, .0, HC[2] + .02), .0134)
+g = nets(jawbone, V(-.19, -.42, HC[2] - .205), V(.19, .03, HC[2] + .02), .0134)
 f_, z_ = HC[1] - g.v[:, 1], g.v[:, 2] - HC[2]
 n_ = unit3(grad3(jawbone, g.v))
 g.paint(BELLY).tint(BELLY2, smoothstep(-n_[:, 2], .3, 1) * .7).tint('#7d1626', smoothstep(z_ - zlo(np.maximum(f_, MC)) + .008, 0, .005) * (n_[:, 2] > .3))
@@ -500,7 +614,7 @@ def eye():
     b.tint('#0a1330', smoothstep(a, 66, 72))
     b.use('glow:#ffb020').aim(EYE0, look)
     m.add(b, 'head', mirror=True)
-    m.add(ball(.0095, 10, 6).paint('#ffffff').move(*(EYE0 + unit(look + V(.30, 0, .12)) * R)).use('glow:#ffffff'), 'head', mirror=True)
+    m.add(ball(.0095, 10, 6).paint('#ffffff').move(*(EYE0 + unit(look + V(.30, 0, .12)) * (R - .004))).use('glow:#ffffff'), 'head', mirror=True)
     # a heavy lid, tilted so that he looks keen
     u = np.linspace(0, 1, 25)
     ax = unit(np.cross(look, (0, 0, 1)))
@@ -534,14 +648,6 @@ def eye():
 
 
 eye()
-gl_ = []
-for i in range(4):                                                        # four crescent gills
-    pts = []
-    for t in np.linspace(-1, 1, 9):
-        P_, N_ = cast(hd(-.105 - .036 * i + .020 * t * t, -.012 - .058 * t * (1 - .07 * i)), (1, 0, .10))
-        pts.append(P_ - N_ * .0008)
-    gl_.append(tube(pts, [(0, 0), (.0060, .0026), (.0080, .0030), (.0088, .0032), (.0090, .0032), (.0088, .0032), (.0080, .0030), (.0060, .0026), (0, 0)], 6, 1, up=(1, 0, 0), sharp=180).paint(NAVY))
-m.add(merge(gl_).surface('smooth', 1, .2), 'head', mirror=True)
 g = ball((.011, .006, .007), 12, 8).paint(NAVY)                           # nostrils
 P_, N_ = cast(hd(.33, .02), (.6, -.55, .50))
 m.add(g.aim(P_ - N_ * .001, (.5, .5, .6), N_).surface('smooth'), 'head', mirror=True)
@@ -559,7 +665,7 @@ def hand_field(p):
     return d
 
 
-g = nets(hand_field, V(-.045, -.11, -.13), V(.18, .08, .05), .0113)
+g = nets(hand_field, V(-.045, -.11, -.13), V(.18, .08, .05), .0122)
 g.paint(DEEP).tint(NAVY, smoothstep(g.v[:, 0] - g.v[:, 2] * .8, .10, .19) * .85)
 th_ = pipe(g.v, [V(.03, -.05, -.02), V(.045, -.066, -.030), V(.085, -.070, -.066), V(.112, -.050, -.100)], [.02] * 4)
 w = np.zeros((len(g.v), 4))
@@ -626,39 +732,43 @@ def shell(R=.2, spread=68, dome=.06, ribs=7, relief=.011, thick=.013, nv=11, k=6
     """A scallop: hinge at the origin, fanning out along -Z, its back towards -Y."""
     nu, rim = ribs * k, R * .055 if rim is None else rim
     a = np.linspace(-1, 1, nu + 1)
+    a = .5 * a + .5 * np.sin(a * np.pi / 2)            # closer together at the ends, where the fan turns round
     v = np.concatenate([np.linspace(.07, .82, nv - 5), [.86, .885, .92, .965, 1]])            # rows gather at the rim
     A, W = np.meshgrid(a, v)
     wave = np.cos(A * math.pi * ribs)                 # +1 in the grooves at both edges of the fan
     wave = -wave if ribs % 2 == 0 else -wave
     rib = .5 + .5 * -np.cos((A + 1) * math.pi * ribs)
-    r = R * W * (.62 + .38 * np.maximum(np.cos(A * math.pi * .5), 0) ** .55 + .022 * (rib - .5) * W)
+    end = np.maximum(1 - np.abs(A) ** 7, 0) ** .45      # round corners
+    r = R * W * ((.70 + .30 * np.maximum(np.cos(A * math.pi * .5), 0) ** .8) * (.50 + .50 * end) + .018 * (rib - .5) * W * end)
     th = np.radians(A * spread)
     x, z = r * np.sin(th) * wide, -r * np.cos(th)
-    y = -(dome * np.sin(np.pi * (.12 + .74 * W) ** .85) * (1 - .55 * A ** 2) + relief * rib ** .8 * np.sin(np.pi * np.minimum(W * .62, 1)) * smoothstep(W, .885, .82) + rim * smoothstep(W, .86, .895) * smoothstep(W, 1.04, .96) + lip * W ** 4)
+    bowl = -dome * np.sin(np.pi * (.12 + .74 * W) ** .85) * (1 - .55 * A ** 2)
+    y = bowl - (relief * rib * end * np.sin(np.pi * np.minimum(W * .62, 1)) * smoothstep(W, .885, .82) + rim * end * smoothstep(W, .86, .895) * smoothstep(W, 1.04, .96) + lip * W ** 4)
     P = np.stack([x, y, z], -1)
     top = P.reshape(-1, 3)
-    du, dv = np.gradient(P, axis=1), np.gradient(P, axis=0)
-    N = unit3(np.cross(du, dv).reshape(-1, 3))
+    B = np.stack([x, bowl, z], -1)                     # the inside follows the plain bowl, so that it never shows through the ribs
+    N = unit3(np.cross(np.gradient(B, axis=1), np.gradient(B, axis=0)).reshape(-1, 3))
     if N[:, 1].mean() > 0:
         N = -N
-    V2 = np.vstack([top, top - N * thick])
+    w_, e_ = W.reshape(-1, 1), end.reshape(-1, 1)
+    V2 = np.vstack([top, B.reshape(-1, 3) * (1 - .035 * w_ ** 6) - N * thick * (.45 + .55 * e_)])
     n, c = nv, nu + 1
     f1 = [(i * c + j, i * c + j + 1, (i + 1) * c + j + 1, (i + 1) * c + j) for i in range(n - 1) for j in range(c - 1)]
     o = n * c
     loop = [j for j in range(c)] + [i * c + c - 1 for i in range(1, n)] + [(n - 1) * c + j for j in range(c - 2, -1, -1)] + [i * c for i in range(n - 2, 0, -1)]
     f2 = [tuple(q + o for q in x)[::-1] for x in f1]
     side = [(loop[i], loop[(i + 1) % len(loop)], loop[(i + 1) % len(loop)] + o, loop[i] + o) for i in range(len(loop))]
-    g = Geo(V2, f1 + f2 + side, sharp=60)
+    g = Geo(V2, f1 + f2 + side, sharp=180)
     nn = g.normals()
     if (nn[:o] * N).sum() < 0:
         g.f = [q[::-1] for q in g.f]
     ww, rr = np.tile(W.ravel(), 2), np.tile(rib.ravel(), 2)
     g.paint(PEARL).tint(PINK, (1 - smoothstep(rr, .05, .55)) * smoothstep(ww, 1.0, .5) * .9).tint('#e79a90', smoothstep(ww, .42, .08) * .8)
-    g.tint('#bfe3f2', smoothstep(np.abs(ww - .66), .075, .03) * .4).tint('#f3c98a', smoothstep(ww, .855, .89))
+    g.tint('#bfe3f2', smoothstep(np.abs(ww - .66), .075, .03) * .4).tint('#f3c98a', smoothstep(ww, .855, .89) * np.tile(smoothstep(end, .0, .5).ravel(), 2))
     return g.use('bone').surface('smooth', 1, .4)
 
 
-def pearl(r, c, bone, mirror=False, seg=14):
+def pearl(r, c, bone, mirror=False, seg=12):
     g = ball(r, seg, seg * 2 // 3).paint('#fff3ee').tint('#f3c7cf', lambda v, n: smoothstep(-n[:, 2], -.1, .9)).tint('#cfeffc', lambda v, n: smoothstep(n[:, 2], .4, 1) * .5)
     m.add(g.move(*c).use('gem').surface('smooth', 1, .2), bone, mirror=mirror)
 
@@ -689,7 +799,8 @@ aa = np.linspace(0, 2 * np.pi, 56, endpoint=False)
 def girth(a, z, off=0.0):
     """Point on the trunk at angle a (0 = front, towards his left)."""
     d = V(math.sin(a), -math.cos(a), 0)
-    return cast(V(0, .02, z), d, trunk)[0] + d * off
+    fn = trunk if abs(a - math.pi) < .75 else lambda p: np.minimum(trunk(p), np.maximum(field(p), trunk(p) - .022 * float(smoothstep(abs(a - math.pi), .75, 1.35))))
+    return cast(V(0, .02, z), d, fn)[0] + d * off
 
 
 rows = []
@@ -760,7 +871,7 @@ m.add(g.use('cloth').surface('smooth', 1, 1))
 # ================================================================ fins
 
 
-def fin(lead, trail, side, th=.03, nu=18, nv=26, c0=BLUE, c1=DEEP, c2=NAVY, rays=6, tipw=.72, edge=None, taper=.85):
+def fin(lead, trail, side, th=.03, nu=18, nv=26, c0=BLUE, c1=DEEP, c2=NAVY, rays=6, tipw=.72, edge=None, taper=.96):
     """A clean blade of a fin between its leading and trailing edge (points from root to tip)."""
     L, T = (spline(np.asarray(q, float), 24) for q in (lead, trail))
 
@@ -774,13 +885,13 @@ def fin(lead, trail, side, th=.03, nu=18, nv=26, c0=BLUE, c1=DEEP, c2=NAVY, rays
     rings, col = [], []
     for i in range(nv):
         v = i / (nv - 1)
-        rib = 1 - .16 * smoothstep(s, .18, .4) * (.5 + .5 * np.cos(s * rays * 2 * np.pi)) * (1 - v) ** .5
+        rib = 1 - .09 * smoothstep(s, .18, .4) * (.5 + .5 * np.cos(s * rays * 2 * np.pi)) * (1 - v) ** .5
         t = th * (1 - taper * v ** 1.2) * pr * rib
         c = L[i] + np.outer(s, T[i] - L[i])
         rings.append(np.vstack([c + np.outer(t, side), (c - np.outer(t, side))[-2:0:-1]]))
-        a = mix(mix(c0, c1, smoothstep(v, .0, .6)), c2, smoothstep(v + .10 * s, tipw - .02, tipw + .03))
+        a = mix(mix(c0, c1, smoothstep(v, .0, .6)), c2, smoothstep(v + .10 * s, tipw - .05, tipw + .06))
         ray = smoothstep(np.cos(s * rays * 2 * np.pi), .55, .95) * smoothstep(s, .2, .4) * (v < tipw - .06) * (1 - v)
-        a = np.broadcast_to(a, (nu, 3)) * (1 - ray[:, None] * .55) + rgb(NAVY) * ray[:, None] * .55
+        a = np.broadcast_to(a, (nu, 3)) * (1 - ray[:, None] * .25) + rgb(NAVY) * ray[:, None] * .25
         col.append(np.vstack([a, a[-2:0:-1]]))
     g = forge._stitch(rings, True, 60)
     c = np.ones((len(g.v), 4))
@@ -799,7 +910,7 @@ m.add(g)
 g = fin([(.235, .030, .0), (.16, .105, .012), (.05, .185, .022), (-.085, .235, .030)], [(.075, .030, .0), (.050, .085, .008), (-.005, .150, .018), (-.088, .234, .030)], (0, 0, 1), .016, 18, 20, rays=4, tipw=.62)
 m.add(arm(g, UA), 'arm2.L', mirror=True)
 # small ones behind the calves
-g = fin([V(.143, .055, .40), V(.150, .115, .42), V(.158, .185, .47)], [V(.143, .045, .23), V(.150, .10, .325), V(.158, .187, .465)], (1, 0, 0), .017, 16, 16, rays=3, tipw=.60)
+g = fin([V(.140, .020, .385), V(.150, .115, .42), V(.158, .185, .47)], [V(.143, .030, .24), V(.150, .10, .325), V(.158, .187, .465)], (1, 0, 0), .017, 16, 16, rays=3, tipw=.60)
 m.add(g, 'leg2.L', mirror=True)
 # tail fin: a crescent
 E = TAIL[-1]
@@ -824,7 +935,7 @@ def horn():
         a = np.linspace(0, 2 * np.pi, k, endpoint=False)
         tw = 2 * np.pi * 3.1 * u ** .92
         w = np.cos(3 * (a - tw / 1.0 * 1.0))
-        rr = r * (1 + .115 * (np.abs(w) ** .8 * np.sign(w)))
+        rr = r * (1 + .115 * smoothstep(u, .015, .07) * (np.abs(w) ** .8 * np.sign(w)))
         rings.append(np.stack([rr * np.cos(a), np.full(k, -(HORN + (TIP - HORN) * u)), rr * np.sin(a)], 1) + LO)
         c = mix(IVORY, IVORY3, smoothstep(u, .35, 1.0))
         gr = smoothstep(-w, .55, .95)[:, None] * (.75 - .35 * u)
@@ -869,7 +980,7 @@ for i in range(5):
     a = 2 * math.pi * i / 5
     d = V(math.sin(a), 0, math.cos(a))
     m.add(shell(.135, 50, .026, 4, .007, .009, 8, 5).aim(lp(G1 + .018) + d * .026, V(0, -.30, 0) - d * .95, d * .55 + V(0, 1.0, 0) * -.9), 'lance')
-m.add(turned([(G1 + .015, 0), (G1 + .015, .045), (G1 + .03, .052), (G1 + .055, .050), (G1 + .075, .043), (G1 + .075, 0)], (CORAL, CORAL2), 'cloth', 32, 1).surface('smooth'), 'lance')
+m.add(turned([(G1 + .015, 0), (G1 + .015, .045), (G1 + .03, .052), (G1 + .055, .052), (G1 + .078, .049), (G1 + .082, .040), (G1 + .082, 0)], (CORAL, CORAL2), 'cloth', 32, 1).surface('smooth'), 'lance')
 # butt: a smooth taper, a pearl held in gold, and a small pair of fins that balance the horn
 m.add(turned([(BUTT, 0), (BUTT, .016), (-.45, .019), (G0 - .02, .023), (G0 - .02, 0)], (IVORY3, IVORY), 'bone', 24, 1).surface('smooth', 1, .3), 'lance')
 m.add(gold(BUTT - .012, BUTT + .022, .027), 'lance')
@@ -1006,7 +1117,7 @@ def solve(c):
         a = c[k][0] * sg
         B.set('fg1' + q, Quaternion(ax, math.radians(-a * .55)))
         B.set('fg2' + q, Quaternion(ax, math.radians(-a * .95)))
-        B.set('th1' + q, Quaternion(ax, math.radians(a * .5)))
+        B.set('th1' + q, Quaternion(ax, math.radians(a * .35)))
     return B
 
 
@@ -1162,7 +1273,7 @@ def tongue(pts, r, c0=SEA, c1=FOAM, a0=.75, a1=.95, sides=6, res=3, flat=.55):
 
 def bead(c, r, col=AQUA, a=.9):
     """A round drop with a white glint."""
-    g = ball(r, 8, 6).paint(col, a)
+    g = ball(r, 12, 7).paint(col, a)
     g.tint(FOAM, lambda v, n: smoothstep(n[:, 2] - n[:, 1] * .4, .55, .75))
     return g.move(*c).use('fx')
 
@@ -1202,9 +1313,9 @@ A = {
     20: dict(hips=(0, -.36, -.27, 27, 0, -22), waist=(6, 0, 0), chest=(6, 0, 0), head=(-14, 0, 0), g=(-.24, -.38, .88), s=(.08, -1, .10), hold=(0,), jaw=(14,),
              fl=(.17, -.72, .20, 4, -8, 0), fr=(-.21, .12, .15, -46, 22, 0), gl=(.42, -.80, 1.0), fd=(.6, -.6, .3), opl=(25,), tr=(-.20,), kr=(-.6, -.9, 0)),
     26: dict(hips=(0, -1.06, -.29, 32, 0, 22), waist=(7, 0, 8), chest=(8, 0, 14), head=(-16, 0, 2), g=(-.10, -2.05, 1.03), s=(.03, -1, .10), hold=(0,), jaw=(24,),
-             fl=(.17, -1.42, .20, 6, -6, 0), fr=(-.20, -.40, .17, -34, 30, 0), gl=(.56, -.80, 1.12), fd=(.7, .55, .35), pn=(.2, .2, -1), opl=(95,), tr=(-.24,), pr=(-1, .1, -.5), pl=(.5, .6, -.6), kr=(-.4, -1, 0)),
+             fl=(.17, -1.42, .20, 6, -6, 0), fr=(-.20, -.40, .17, -34, 30, 0), gl=(.56, -.80, 1.12), fd=(.7, .55, .35), pn=(.2, .2, -1), opl=(45,), tr=(-.24,), pr=(-1, .1, -.5), pl=(.5, .6, -.6), kr=(-.4, -1, 0)),
     34: dict(hips=(0, -1.13, -.30, 33, 0, 24), waist=(7, 0, 8), chest=(8, 0, 15), head=(-15, 0, 2), g=(-.10, -2.12, 1.01), s=(.03, -1, .10), hold=(0,), jaw=(20,),
-             fl=(.17, -1.48, .12, 6, 0, 0), fr=(-.20, -.47, .08, -34, 28, 0), gl=(.55, -.86, 1.14), fd=(.7, .55, .4), pn=(.2, .2, -1), opl=(90,), tr=(-.24,), pr=(-1, .1, -.5), pl=(.5, .6, -.6), kr=(-.4, -1, 0)),
+             fl=(.17, -1.48, .12, 6, 0, 0), fr=(-.20, -.47, .08, -34, 28, 0), gl=(.55, -.86, 1.14), fd=(.7, .55, .4), pn=(.2, .2, -1), opl=(42,), tr=(-.24,), pr=(-1, .1, -.5), pl=(.5, .6, -.6), kr=(-.4, -1, 0)),
     42: dict(hips=(0, -.98, -.22, 18, 0, -8), waist=(5, 0, 0), chest=(6, 0, 4), head=(-10, 0, 0), g=(-.27, -1.20, .98), s=(.22, -1, .22), jaw=(4,), hold=(0,),
              fl=(.17, -1.42, 0, 6, 0, 0), fr=(-.20, -.44, 0, -45, 0, 0), gl=(.46, -1.28, 1.02), fd=(.1, -.9, .1), opl=(30,), tr=(-.20,), kr=(-.8, -.8, 0)),
     49: dict(hips=(0, -.46, -.06, 6, 0, -30), waist=(4, 0, -3), g=(-.25, -.60, 1.02), s=(.28, -1, .22), hold=(.8,), opl=(10,), gl=(.2, -.8, 1.05),
@@ -1215,8 +1326,8 @@ A = {
 
 def wave_sheet():
     """The curl: a crescent of water that rises behind and beside him, folds inwards and rolls in at the lip."""
-    prof_ = spline([(.62, .0), (.44, .05), (.28, .20), (.16, .43), (.05, .68), (-.07, .85), (-.21, .90), (-.33, .81), (-.36, .67), (-.28, .59), (-.20, .64)], 4)
-    n, k = len(prof_), 47
+    prof_ = spline([(.62, .0), (.44, .05), (.28, .20), (.16, .43), (.05, .68), (-.07, .85), (-.21, .90), (-.33, .81), (-.36, .67), (-.28, .59), (-.20, .64)], 5)
+    n, k = len(prof_), 61
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(prof_, axis=0), axis=1))])
     q = d / d[-1]
     P, C, Al = np.zeros((n, k, 3)), np.zeros((n, k, 3)), np.zeros((n, k))
@@ -1224,17 +1335,17 @@ def wave_sheet():
         ph = math.radians(128) * t
         h = (1 - abs(t) ** 1.7) ** .9 * .98 + .004
         sc = .02 + .98 * h ** .6
-        foam = .035 * math.cos(t * math.pi * 11) * smoothstep(q, .70, .95) * h
+        foam = .035 * math.cos(t * math.pi * 6) * smoothstep(q, .70, .95) * h
         rad = prof_[:, 0] * sc + foam
         P[:, j, 0] = math.sin(ph) * (.66 + rad)
         P[:, j, 1] = math.cos(ph) * (.84 + rad * (1.25 if math.cos(ph) > 0 else 1)) + .10
         P[:, j, 2] = prof_[:, 1] * h + .004
         c = mix(ABYSS, SEA, smoothstep(q, .10, .22))
         c = mix(c, AQUA, smoothstep(q, .40, .48))
-        flow = smoothstep(math.cos(t * math.pi * 11), .80, .92) * smoothstep(q, .10, .2) * smoothstep(q, .60, .45)
+        flow = smoothstep(math.cos(t * math.pi * 6), .55, .98) * smoothstep(q, .10, .2) * smoothstep(q, .60, .45)
         c = c * (1 - .6 * flow[:, None]) + rgb(AQUA) * .6 * flow[:, None]
-        cr = .60 + .04 * math.cos(t * math.pi * 11)
-        lip = np.maximum(smoothstep(q, cr, cr + .03) * smoothstep(q, .90, .86), smoothstep(q, .065, .045))
+        cr = .60 + .03 * math.cos(t * math.pi * 6)
+        lip = np.maximum(smoothstep(q, cr - .02, cr + .05) * smoothstep(q, .92, .86), smoothstep(q, .085, .035))
         c = np.where((q > .88)[:, None], rgb(ABYSS), c)
         C[:, j] = c * (1 - lip[:, None]) + rgb(FOAM) * lip[:, None]
         Al[:, j] = .86 + .11 * lip
@@ -1310,11 +1421,11 @@ def attack_fx(bodies):
     out = []
     for i in range(3):
         a0 = 2 * math.pi * i / 3
-        t = np.linspace(0, 1, 13)
+        t = np.linspace(0, 1, 17)
         pts = [LO + V(0, -(.30 + 1.22 * u), 0) + (.225 * (1 - u) ** .85 + .030) * V(math.cos(a0 + 8.5 * u), 0, math.sin(a0 + 8.5 * u)) for u in t]
         r_ = .040 * np.sin(np.pi * np.clip(t * .92 + .04, 0, 1)) ** .7 * (1 - .45 * t)
         r_[0] = 0
-        out.append(tongue(pts, r_, SEA, FOAM, .55, .95, res=3, flat=.55))
+        out.append(tongue(pts, r_, SEA, FOAM, .55, .95, res=4, flat=.55))
     m.add(merge(out), b)
     play(K, b, (18, 0), (20, (.7, .7, .7), (0, 0, 0)), (22, 1, (0, 80, 0)), (24, 1, (0, 170, 0)), (26, 1.05, (0, 260, 0)), (29, 1.05, (0, 350, 0)), (32, .9, (0, 430, 0)), (35, 0, (0, 500, 0)))
     # 5. the blow: a crown of water bursts from the point
@@ -1359,7 +1470,7 @@ X_ = unit(V(1, 0, 0) - AX * AX[0])
 Z_ = np.cross(X_, AX)
 Z_ = Z_ if Z_[2] > 0 else -Z_
 UP = dict(axis=tuple(AX), g=tuple(GC), s=tuple(X_), rf=(0, .76, .64), rfw=(1,), opr=(38,), off=(.030,), tr=(.27,), hold=(0,), head=(-2, 0, 0), chest=(2, 0, 6), waist=(2, 0, 4),
-          gl=(.27, -.34, 1.14), fd=(-.25, .35, 1), pn=(.1, -1, .6), opl=(60,), pr=(-1, .1, -.8), pl=(.8, .1, -.9), fl=(.30, .03, 0, 20, 0, 0), fr=(-.30, .03, 0, -40, 0, 0))
+          gl=(.27, -.34, 1.14), fd=(-.25, .35, 1), pn=(.1, -1, .6), opl=(42,), pr=(-1, .1, -.8), pl=(.8, .1, -.9), fl=(.30, .03, 0, 20, 0, 0), fr=(-.30, .03, 0, -40, 0, 0))
 D = {
     4: dict(hips=(0, .08, -.15, 4, 0, -20), g=(-.18, -.34, 1.08), s=(.75, -.70, .28), tr=(.0,), rfw=(.4,), hold=(0,), gl=(.28, -.46, 1.02), fd=(-.2, -.4, .8), opl=(40,), pr=(-1, .3, -.6)),
     9: dict(UP, hips=(0, .10, -.24, 6, 0, 6)),

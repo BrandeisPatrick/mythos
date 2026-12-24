@@ -15,9 +15,9 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-NIGHT, NIGHT2 = '#2f2784', '#4337ac'                       # feathers: root, middle, tip and rim
-VIO, VIO2, LILAC = '#5b49d2', '#8d76f6', '#d8caff'
-BLUE = '#3f62d8'
+NIGHT, NIGHT2 = '#1d1b46', '#2b2962'                       # feathers: root, middle, tip and rim
+VIO, VIO2, LILAC = '#3a3782', '#5f5cb2', '#d9d8f6'
+BLUE = '#36488e'
 VERM, VERM2, VERM3 = '#ee4023', '#ff6a3c', '#bf2614'
 PAPER, PAPER2 = '#fffaf0', '#ded6f4'
 GOLD, GOLD2, GOLD3 = '#ffd45c', '#e8a02a', '#b8741a'

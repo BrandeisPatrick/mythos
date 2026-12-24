@@ -17,9 +17,9 @@ m = Monster('voltlynx', 'Voltlynx, Grid Runner', deck='Tech', attribute='LIGHT',
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
-WHITE, SHADE = '#fbfcff', '#aebbe0'
-GRAPH, GRAPH2 = '#59658c', '#2a304a'
-FRAME, FRAME2 = '#1b2036', '#39425f'
+WHITE, SHADE = '#fbfcff', '#c2c6cf'
+GRAPH, GRAPH2 = '#4c4f58', '#22242a'
+FRAME, FRAME2 = '#17191e', '#363a43'
 NEON, HOT = '#f3ff1c', '#feffc8'
 GLOW = 'glow:#efff1c'
 
@@ -215,7 +215,7 @@ def rubber(g):
 
 def visor(g):
     g.use('gem').surface('smooth', 1, .1)
-    return g.paint('#0b1024').tint('#27336b', lambda v, n: smoothstep(n[:, 2], 0, 1) * .8)
+    return g.paint('#0b0c10').tint('#2c3038', lambda v, n: smoothstep(n[:, 2], 0, 1) * .8)
 
 
 def lit(g):
@@ -224,8 +224,8 @@ def lit(g):
 
 def disc(c, axis, R, d, bev=.012, seg=32):
     """A turned joint cap on an axis."""
-    g = lathe([(0, 0), (R, 0), (R, d - bev), (R - bev * .4, d - bev * .3), (R - bev, d), (R * .62, d), (R * .56, d - .008),
-               (R * .5, d - .008), (R * .44, d), (0, d + .004)], seg, sharp=50)
+    g = lathe([(0, 0), (R * .96, 0), (R, d * .3), (R, d - bev), (R - bev * .35, d - bev * .3), (R - bev, d), (R * .66, d), (R * .56, d - .004),
+               (R * .48, d - .010), (R * .24, d - .010), (0, d - .009)], seg, sharp=180)
     return g.aim(c, axis)
 
 
@@ -269,22 +269,18 @@ torso = Skin(TY, [(0, y, z) for y, z in zip(TY, (1.18, 1.17, 1.15, 1.14, 1.17, 1
 m.add(torso.frame(44, 84), bones=['hips', 'sp1', 'sp2', 'chest'], power=5)
 C = 8.5  # half the channel of the light line, degrees
 for b, a, c in (('chest', -.58, .010), ('sp2', .030, .178), ('sp1', .198, .335), ('hips', .355, .89)):
-    one(b, graph(strip(torso, [(0, a - .010), (0, c + .010)], .078, .007)), lit(strip(torso, [(0, a), (0, c)], .044, .024)))
+    one(b, graph(strip(torso, [(0, a - .010), (0, c + .010)], .078, .007)))
 pair('chest',
-     white(shell(torso, [(C, -.60), (C, -.325), (64, -.255), (74, -.48), (40, -.62)], .036)),
+     white(shell(torso, [(C, -.505), (C, -.325), (64, -.255), (76, -.40), (44, -.505)], .036, .05)),
      white(shell(torso, [(C, -.305), (C, .015), (50, .070), (76, .0), (68, -.235)], .031)),
      graph(shell(torso, [(82, -.235), (86, .01), (124, -.03), (128, -.26)], .022)),
      graph(shell(torso, [(180, -.44), (134, -.46), (130, -.07), (180, -.03)], .02, centre=(157, -.24))))
 for b, y in (('sp2', .095), ('sp1', .255)):
-    pair(b, graph(shell(torso, [(C, y - .057), (C, y + .073), (50, y + .120), (94, y + .055), (90, y - .045), (50, y - .005)], .026, .02)))
+    pair(b, white(shell(torso, [(C, y - .057), (C, y + .073), (50, y + .120), (94, y + .055), (90, y - .045), (50, y - .005)], .026, .02)))
 pair('hips',
      white(shell(torso, [(C, .345), (C, .585), (58, .615), (84, .53), (80, .36), (50, .390)], .031)),
      white(shell(torso, [(C, .605), (C, .87), (70, .855), (80, .69), (58, .635)], .026)),
      graph(shell(torso, [(180, .44), (128, .46), (110, .66), (128, .84), (180, .88)], .018, centre=(152, .66))))
-# inlaid lines that echo the plate edges
-pair('chest', graph(strip(torso, [(14, -.385), (38, -.365), (62, -.315)], .022, .046, base=.026)),
-     graph(strip(torso, [(14, -.055), (36, -.035), (60, .0 - .035)], .022, .041, base=.021)))
-pair('hips', graph(strip(torso, [(14, .655), (36, .668), (62, .700)], .022, .036, base=.016)))
 # breastplate: two smooth halves and a dark hexagon where they meet
 br = Skin([0, .45, 1], [(0, -.57, 1.42), (0, -.59, 1.15), (0, -.47, .88)], [(.18, .15), (.215, .210), (.10, .10)], up=(0, -1, 0), pw=2.2)
 pair('chest', white(shell(br, [(3, .08), (3, .97), (30, .93), (72, .50), (74, .20), (40, .06)], .030, [.01, .01, .04, .08, .05, .05])))
@@ -297,8 +293,8 @@ nk = Skin([0, .35, .7, 1], [(0, -.46, 1.26), (0, -.60, 1.39), (0, -.73, 1.53), (
           ribs=lambda v: .008 * math.cos(v * 2 * math.pi / .105))
 m.add(nk.frame(36, 44), bones=['chest', 'neck1', 'neck2', 'head'], power=4)
 for b, a, c in (('chest', .08, .29), ('neck1', .32, .54), ('neck2', .57, .79)):
-    one(b, graph(strip(nk, [(0, a), (0, c)], .072, .012)), lit(strip(nk, [(0, a + .01), (0, c - .01)], .042, .027)))
-    pair(b, (white if b != 'neck1' else graph)(shell(nk, [(14, a), (14, c), (80, c - .035), (114, a + .06), (100, a - .05), (60, a - .03)], .030, .022)))
+    one(b, graph(strip(nk, [(0, a), (0, c)], .072, .012)))
+    pair(b, white(shell(nk, [(14, a), (14, c), (80, c - .035), (114, a + .06), (100, a - .05), (60, a - .03)], .030, .022)))
 
 
 # ================================================================ head
@@ -337,7 +333,7 @@ ep, eq, ek = V(.165, -.925, 1.82), V(.345, -.80, 2.56), V(.020, -.018, 0)
 ear = Skin([0, .3, .66, 1], [ep, ep + (eq - ep) * .3 + ek, ep + (eq - ep) * .66 + ek, eq],
            [(.128, .036), (.112, .036), (.062, .026), (.003, .003)], up=(.25, -1, .15), side=(1, 0, 0))
 pair('ear.L', white(ear.frame(28, 20, .0, .655)), lit(ear.frame(28, 12, .675, 1.0, -.001)), rubber(ear.frame(20, 4, .64, .69, -.008)),
-     visor(shell(ear, [(-50, .14), (-42, .48), (0, .61), (42, .48), (50, .14), (0, .06)], .008, .03, inner=3)))
+     rubber(shell(ear, [(-50, .14), (-42, .48), (0, .61), (42, .48), (50, .14), (0, .06)], .008, .03, inner=3)))
 
 # ================================================================ legs
 def joint(bone, c, ax, R, d):
@@ -366,7 +362,6 @@ pair('leg1.L', th.frame(34, 28),
      white(shell(th, [(-10, .015), (60, .06), (98, .28), (84, .52), (10, .68), (-40, .55), (-46, .24)], .036, .08, inner=6)),
      graph(shell(th, [(-22, .02), (-58, .22), (-52, .56), (-6, .70), (-50, .75), (-104, .50), (-104, .24), (-64, .03)], .026, .02, centre=(-78, .38))),
      graph(shell(th, [(-66, .795), (6, .735), (84, .585), (90, .84), (0, .90), (-80, .88)], .024, .03)))
-pair('leg1.L', graph(strip(th, [(-26, .16), (-31, .32), (-24, .48), (4, .59), (34, .555)], .024, .052, base=.028)))
 sh = Skin([0, .3, .7, 1], [(.30, .38 + B, .71), (.30, .49 + B, .605), (.295, .67 + B, .48), (.29, .80 + B, .40)],
           [(.070, .08), (.082, .098), (.060, .066), (.050, .052)], up=(0, -.6, -.8), side=(1, 0, 0), pw=2.15)
 pair('leg2.L', sh.frame(26, 28),
@@ -399,23 +394,38 @@ paw('foot.L', .29, .69 + B, 1.05)
 nT = len(TAIL)
 tl = Skin(np.arange(float(nT)), TAIL, [(r, r) for r in (.088, .080, .074, .069, .065, .062, .060)], up=(0, -.6, .8))
 m.add(tl.frame(20, 60, 0, nT - 1, -.004), bones=tail, power=6)
+
+
+def barrel(S, a, c, h, seg=28):
+    """A smooth sleeve on a skin; both ends roll inwards."""
+    q = np.array([0, .015, .06, .14, .3, .5, .7, .86, .94, .985, 1])
+    r = np.array([-.012, .4, .80, 1, 1.08, 1.12, 1.08, 1, .80, .4, -.012])
+    ang = np.linspace(0, 360, seg, endpoint=False)
+    return _close([S.at(ang, np.full(seg, a + (c - a) * t), np.full(seg, x if x < 0 else h * x)) for t, x in zip(q, r)])
+
+
 for i in range(nT - 1):
     b, a, c = tail[i], i + .06, i + .91
-    one(b, (graph if i % 2 else white)(tl.frame(26, 8, a, c, .020)), lit(strip(tl, [(0, a + .03), (0, c - .03)], .040, .038, base=.01)))
+    one(b, (graph if i % 2 else white)(barrel(tl, a, c, .021)))
 hv = V(0, 1, -.04)
 ho = V(*TAIL[-1])
 sec = Skin([0, .25, .7, 1], [ho - hv * .02, ho + hv * .05, ho + hv * .17, ho + hv * .22], [(.06, .055), (.150, .072), (.180, .074), (.14, .05)], up=(0, 0, 1), pw=3)
 one('plug', white(sec.frame(36, 20)), graph(shell(sec, [(-40, .28), (40, .28), (40, .78), (-40, .78)], .010, .02, inner=3)),
     lit(strip(sec, [(0, .0), (0, .82)], .040, .024)),
-    graph(Skin([0, 1], [ho + hv * .19, ho + hv * .25], [(.158, .06), (.158, .06)], pw=3).frame(32, 4)))
-prong = [(.034, 0), (.140, 0), (.172, .10), (.186, .21), (.180, .33), (.154, .45), (.108, .58), (.036, .74), (.034, .4)]
+    graph(barrel(Skin([0, 1], [ho + hv * .185, ho + hv * .255], [(.150, .052), (.150, .052)], pw=3), 0, 1, .010, 36)))
+pz = np.linspace(0, 1, 26) ** .9 * .74                                    # two blades of light with a soft lens section
+px = cubic([0, .10, .21, .33, .45, .58, .70, .74], [(.034, .140), (.034, .172), (.034, .186), (.034, .180), (.034, .154), (.035, .108), (.036, .054), (.037, .039)])(pz)
+pa = np.linspace(0, 2 * np.pi, 20, endpoint=False)
 for q in (1, -1):
-    one('plug', lit(extrude([(q * x, z) for x, z in prong], .040, .012).aim(ho + hv * .24, hv, (0, 0, 1))))
+    mid_, hw = px.mean(1), (px[:, 1] - px[:, 0]) / 2
+    g = lit(_close([np.stack([q * (c0 + w0 * np.cos(pa)), min(.024, w0 * .5) * np.sin(pa), np.full(20, z)], 1) for c0, w0, z in zip(mid_, hw, pz)]))
+    g.tint(HOT, np.append(np.tile(abs(np.sin(pa)) ** 1.5, len(pz)) * np.repeat(1 - .7 * pz / .74, 20), [0, 0]))
+    one('plug', g.aim(ho + hv * .24, hv, (0, 0, 1)))
 
-# the light under the light: one bendy strip each for tail, back and neck closes the gaps between the stiff segments
-m.add(lit(strip(torso, [(0, -.64), (0, .90)], .044, .020)), bones=['hips', 'sp1', 'sp2', 'chest'], power=6)
-m.add(lit(strip(nk, [(0, .0), (0, 1.0)], .042, .023)), bones=['chest', 'neck1', 'neck2', 'head'], power=6)
-m.add(lit(strip(tl, [(0, .0), (0, nT - 1.)], .040, .034)), bones=tail, power=6)
+# the light line: one bendy strip each for tail, back and neck, so that it never breaks between the stiff segments
+m.add(lit(strip(torso, [(0, -.60), (0, .90)], .046, .026, step=.02)), bones=['hips', 'sp1', 'sp2', 'chest'], power=6)
+m.add(lit(strip(nk, [(0, .04), (0, .775)], .044, .030, step=.02)), bones=['chest', 'neck1', 'neck2', 'head'], power=6)
+m.add(lit(strip(tl, [(0, .0), (0, nT - 1.)], .042, .040, step=.02)), bones=tail, power=6)
 
 # ================================================================ effects
 YEL, PALE = '#efff16', '#feffd6'
@@ -430,9 +440,14 @@ def fxgeo(v, f, col, al):
 
 
 def line_glow(S, a, c, w):
-    """Two layers of light over a stretch of the light line."""
-    core, halo = strip(S, [(0, a), (0, c)], w, .040, base=.018), strip(S, [(0, a), (0, c)], w * 2.6, .050, base=.030)
-    return [core.paint(PALE, .95).use('fx'), halo.paint(YEL, .38).use('fx')]
+    """A flat ribbon of light over a stretch of the light line: bright in the middle, soft at both sides, no blocky ends."""
+    vs = np.linspace(a, c, 9)
+    loc = np.array([np.linalg.norm(S.raw(1, v) - S.raw(-1, v)) / 2 for v in vs])
+    off, al = np.array([-1.15, -.55, -.42, 0, .42, .55, 1.15]) * w, [0, .55, .95, 1, .95, .55, 0]
+    k = len(off)
+    v = np.vstack([S.at(off / q, np.full(k, x), .048 - abs(off) * .25) for x, q in zip(vs, loc)])
+    f = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(8) for j in range(k - 1)]
+    return [fxgeo(v, f, [YEL, YEL, PALE, PALE, PALE, YEL, YEL] * 9, al * 9)]
 
 
 runs = []  # from the plug to the nose
@@ -546,7 +561,7 @@ m.bone('fx_trail', (0, -1.5, 1.45), (0, -1.5, 1.6), 'root')
 for x, w, z, y0 in ((0, .17, 0, 1.0), (.36, .08, -.12, .6), (-.36, .08, -.12, .6)):
     t = np.linspace(0, 1, 16)
     p = np.stack([x * (1 - .25 * t), y0 + (-1.5 - y0) * t, 1.12 + z + .62 * np.sin(math.pi * .62 * t)], 1)
-    ww = w * t[:, None] ** .8 * V(1, 0, 0)
+    ww = w * (t ** .8 * (1 - t ** 5) + .002)[:, None] * V(1, 0, 0)
     f = [(j * 16 + i, j * 16 + i + 1, (j + 1) * 16 + i + 1, (j + 1) * 16 + i) for j in (0, 1) for i in range(15)]
     m.add(fxgeo(np.vstack([p - ww, p, p + ww]), f, [YEL] * 16 + [PALE] * 16 + [YEL] * 16, np.concatenate([.15 * t, .9 * t, .15 * t])), 'fx_trail')
 
