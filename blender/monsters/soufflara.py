@@ -193,7 +193,7 @@ def applique(bones, at, R, r=.012, back=False, off=.014, lines=(FLM, IN_)):
 
 zt = m.torso(np.zeros(1), 100.0, np.zeros(1))[0][2]
 applique('pn1x0', (0, zt - 2.15 * U), .25 * U, .013)
-applique('sk6b', (0, zt - 2.7 * U), .62 * U, .026, True, .018)
+applique('sk6b', (0, zt - 2.7 * U), .62 * U, .024, True, .032)
 for i, aa in enumerate((-.98, .98, -1.62, 1.62, -2.30, 2.30)):
     o = m.torso(np.array([aa]), 101.0, np.array([.13 * U]))[0]
     r_ = A(sin(aa), -cos(aa), 0)
@@ -424,7 +424,7 @@ fxb('fx_wave', CEN)
 m.add(disc_ring(1.0, .16, 72, '#ffffff', '#ffb050', .95, 0).move(*(CEN + A(0, 0, .04))), 'fx_wave')
 
 # the silver dome: polished, a pink enamel band with gold flames, a gold rim and a handle
-DR, DH = 1.72, 2.95
+DR, DH = 1.74, 3.22
 DC = A(0, 0, 0)
 n = fxb('fx_dome', DC, UP, 6)
 q = np.linspace(0, 1, 17)
@@ -501,10 +501,39 @@ sh(K, 'fx_dring', (15, .7), (20, 1.0), (32, .95), (36, 1.18), (42, 1.0), (GB, 1.
 sh(K, 'fx_shine', (19, .1, (0, 0, 0), (0, 0, 0)), (22, 1.0, (0, 0, 0), (0, 0, 40)), (26, 0, (0, 0, 0), (0, 0, 80)))
 m.play('defend', DEF, {6: LIFT, 13: KNEE, 30: KNEE, 35: DUCK, 41: KNEE, GB + 1: KNEE, GB + 9: LIFT}, K, furl, guard=(GA, GB))
 
+# summon: the silver dome lifts, and there she kneels; the ribbons unfurl, the whisk goes up and takes fire
+SUM = 66
+RISE = arms(m.fight(1, .35, .75, 14, 0, (0, -.05)), (-.02, -.10, 1), S_(-.52, -.45, 1.45), (.9, -.3, 0), S_(.40, -.62, 1.45), (.3, -.8, .5), (0, -.6, .8))
+HAIL = arms(m.stand(1, -4, 1.0, 0, arms=.6), (.03, -.05, 1), S_(-.40, -.36, 2.12), (.8, -.5, 0), S_(.78, -.30, 1.72), (.7, -.6, .4), (0, -.2, 1), (-.7, .4, .2))
+HAIL['chest'] = (-8, 4, 4); HAIL['head'] = (-9, 0, 0)
+BOW_ = dict(KNEE); BOW_['head'] = (16, 0, 0)
+
+
+def unfurl(a, f):
+    w = curve(f, {0: 1, 22: 1, 36: -.10, 44: 0, SUM: 0})
+    if abs(w) > 1e-3:
+        for c in 'ABC':
+            for q_, s_ in ((1, 'L'), (-1, 'R')):
+                b = f'rb{c}{s_}1'
+                a._set(b, Quaternion(Vector((0, 1, 0)), math.radians(q_ * w * dict(A=62, B=30, C=8)[c])) @ a.P.get(b, [Quaternion()])[0], None, 1 - max(w, 0) * dict(A=.52, B=.55, C=.50)[c])
+
+
+E2 = ('eye.L', 'eye.R')
+K = {0: {e: dict(scale=(1, .12, 1)) for e in E2}, 22: {e: dict(scale=(1, .12, 1)) for e in E2}, 31: {e: dict(scale=(1.08, 1.3, 1.08)) for e in E2}, 42: {e: dict(scale=1) for e in E2},
+     36: {'spark': dict(scale=.05)}, 46: {'spark': dict(scale=1.45)}, 54: {'spark': dict(scale=1)}}
+K[0]['spark'] = dict(scale=.05)
+sh(K, 'fx_dome', (0, 1, (0, 0, 0), (0, 0, 0)), (10, 1, (0, 0, 0), (0, 0, 0)), (13, (1.03, .95, 1.03), (0, 0, 0), (0, 0, 0)), (20, (.95, 1.0, .95), (0, 0, 2.2), (0, 0, 30)), (27, .45, (0, 0, 4.6), (0, 0, 70)), (30, .03, (0, 0, 5.2), (0, 0, 90)))
+sh(K, 'fx_dring', (11, .75), (18, 1.05), (25, 1.25), (30, 0))
+hd = on_staff(HAIL, ZT + .5) - STC
+sh(K, 'fx_eye', (37, .15, tuple(hd)), (42, .60, tuple(hd)), (48, .85, tuple(hd)), (52, 0, tuple(hd)))
+sh(K, 'fx_storm1', (36, .06, tuple(hd), (0, 0, 0)), (42, .42, tuple(hd), (0, 0, -170)), (47, .50, tuple(hd), (0, 0, -330)), (52, .04, tuple(hd), (0, 0, -480)))
+sh(K, 'fx_storm3', (37, .06, tuple(hd), (0, 0, 0)), (43, .42, tuple(hd), (0, 0, -170)), (48, .50, tuple(hd), (0, 0, -330)), (53, .04, tuple(hd), (0, 0, -480)))
+m.play('summon', SUM, {0: BOW_, 17: BOW_, 29: RISE, 41: HAIL, 49: HAIL, SUM: READY}, K, unfurl)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']
         v = (('body', 22, 4), ('body', 155, 8), ('head', 22, 3), ('chest', 20, 4))
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 700)
     else:
-        m.finish(card=dict(clip='attack', frame=28, yaw=24, pitch=1, zoom=1.42, shift=(0, .01)), ao_tint='#7a2a4a', ao=0 if '--draft' in sys.argv else .5)
+        m.finish(card=dict(clip='attack', frame=28, yaw=24, pitch=1, zoom=1.2, shift=(-.01, .035)), ao_tint='#7a2a4a', ao=0 if '--draft' in sys.argv else .5)

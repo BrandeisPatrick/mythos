@@ -667,6 +667,32 @@ show(K, 'fx_whirl', (GA - 1, .4, (0, 0, 0), (0, 0, 0)), (GA + 5, 1.0, (0, 0, 0),
 show(K, 'fx_clash', (BL - 1, .3, (0, 0, 0), (0, 0, 0)), (BL + 1, 1.15, (0, .05, 0), (0, 12, 0)), (BL + 4, .85, (0, .13, 0), (0, 25, 0)), (BL + 9, 0, (0, .1, 0), (0, 40, 0)))
 m.play('defend', DEF, {11: RAISE, BL - 1: RAISE, BL + 3: PUSH, BL + 12: RAISE, GB: RAISE}, K, guard, guard=(GA, GB))
 
+# the entrance: wound down to the last coil, then the key turns, she leaps once and lands in her stance
+LOW = ground(m.fight(1, .92, 1.0, 14, 26), .12, 0, (-.44, -.42, .56), (.78, -.46, .42), (.40, -.34, .52), palm=(0, -.4, -1), pole=(-1, .4, .1), lpole=(1, .4, .1))
+COILED = ground(m.fight(1, 1.0, 1.0, 14, 30), .09, 0, (-.44, -.42, .50), (.78, -.46, .38), (.40, -.32, .46), palm=(0, -.4, -1), pole=(-1, .4, .1), lpole=(1, .4, .1))
+UP_ = air(0, 1.95, 2, 10, ((.12, .06, -.74), (-.14, .16, -.72)), (-.34, -.14, .66), (.10, -.30, .95), (.42, .02, .62), pitch=44, spine=-5, **CR)
+TOP = air(0, 2.30, 6, 16, ((.17, -.16, -.46), (-.17, .02, -.56)), (-.30, -.14, .78), (-.55, .30, .78), (.46, .0, .52), pitch=26, spine=0, **CR)
+DOWN = ground(m.fight(1, .72, 1.02, 22, 18), .13, 0, (-.44, -.26, .68), (-.40, -.40, .82), (.44, -.12, .60), palm=(.5, .2, -.8), pole=(-.9, .5, -.4), lpole=(1, .55, -.1))
+BOUNCE = ground(m.fight(1, .06, .92, 26, 1), SP + .05, 0, (-.42, -.20, .95), (-.42, -.08, .90), (.37, -.09, .88), palm=(.5, .2, -.8), pole=(-.9, .5, -.5), lpole=(1, .55, -.1))
+K = m.blink({}, 5, 36, shut=.2)
+home = lambda p: tuple(A(*p) - END)
+show(K, 'fx_blast', (14, .2), (18, .9, (0, 0, .15)), (23, 1.3, (0, 0, .45)), (27, 0, (0, 0, .6)))
+for k in range(3):
+    show(K, f'fx_gust{k}', (13 + k, .5, (0, 0, .1), (0, 0, 0)), (19 + k, 1.0, (0, 0, .9), (0, 0, 150)), (26 + k, .9, (0, 0, .7), (0, 0, 290)), (32 + k, 0, (0, 0, .1), (0, 0, 400)))
+for k in range(2):
+    t = 32 + 5 * k
+    show(K, f'fx_ring{k}', (t, .15, home((0, 0, .02)), (0, 0, 0)), (t + 5, .85 + .15 * k, home((0, 0, .02)), (0, 0, 14)), (t + 10, 1.15 + .15 * k, home((0, 0, .02)), (0, 0, -8)), (t + 13, 0, home((0, 0, .02)), (0, 0, 10)))
+show(K, 'fx_puff', (32, .25), (37, .80, (0, 0, 0), (0, 0, 20)), (41, .92), (46, 0, (0, 0, -.05)))
+
+
+def wake(a, f):
+    springs(a, f, {0: 1, 12: 1, 16: 1.2, 19: .88, 22: 1.08, 26: 1, 60: 1})
+    a._set('wind', Quaternion(Vector(nb), math.radians(curve(f, {0: 0, 2: 0, 12: -270, 17: 180, 34: 360, 60: 360}))))
+    a._set('needle', Quaternion(Vector(nn_), math.radians(curve(f, {0: -120, 10: 60, 20: 0, 60: 0}))))
+
+
+m.play('summon', 58, {0: LOW, 8: COILED, 11: COILED, 16: UP_, 23: TOP, 32: DOWN, 35: DOWN, 43: BOUNCE, 58: READY}, K, wake)
+
 if __name__ == '__main__':
     args = [x for x in sys.argv[1:] if not x.startswith('--')]
     if 'sizes' in args:
