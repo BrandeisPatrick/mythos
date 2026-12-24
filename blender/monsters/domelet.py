@@ -1049,8 +1049,8 @@ def attack_fx(B):
     ax = lambda q: euler(turn(UPF, q))
     play(K, b, (HIT - 1, 0), (HIT, .7, ax(-14)), (HIT + 2, 1.12, ax(0)), (HIT + 5, 1.0, ax(8)), (HIT + 8, .55, ax(24)), (HIT + 10, 0, ax(40)))
     ring_c, ring_a = (STAR_D, STAR, STAR_L, WHITE, WHITE), (0, .75, .95, 1, .95)
-    shock(K, 'ringa', IM, unit(V(0, -.62, .78)), HIT, HIT + 9, .45, 1.55, .30, .10, ring_c, ring_a, .05)
-    shock(K, 'ringb', IM + V(0, .05, 0), unit(V(0, -.62, .78)), HIT + 3, HIT + 14, .40, 1.45, .20, .06, (TEAL, TEAL_L, WHITE, WHITE, TEAL_L), (0, .7, .95, 1, .95), .04)
+    shock(K, 'ringa', IM + V(0, 0, .12), unit(V(0, -.27, .96)), HIT, HIT + 9, .45, 1.55, .30, .10, ring_c, ring_a, .05)
+    shock(K, 'ringb', IM + V(0, .05, .05), unit(V(0, -.27, .96)), HIT + 3, HIT + 14, .40, 1.45, .20, .06, (TEAL, TEAL_L, WHITE, WHITE, TEAL_L), (0, .7, .95, 1, .95), .04)
     shock(K, 'ground', V(0, IM[1] + .25, .03), (0, 0, 1), HIT + 1, HIT + 13, .5, 1.9, .34, .10, (DUST, DUST_L, WHITE, WHITE, CREAM), (0, .5, .85, 1, .9), .05)
     for i in range(8):
         a = 2 * math.pi * (i + .5) / 8
