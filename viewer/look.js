@@ -11,7 +11,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
 export const FACE = { cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
-export const GROUNDS = ['arena']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
+export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const short = (c) => c.name.split(',')[0];

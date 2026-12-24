@@ -181,10 +181,27 @@ export function createWorld(canvas) {
     tween(now || calm ? 0.01 : 0.9, (t) => { o.material.opacity = 1 - smooth(t, 0.15, 1); o.material.emissiveIntensity = 0.22 + 2.2 * Math.sin(Math.PI * Math.min(t * 1.3, 1)); line.material.opacity = 0.85 * t; }).then(() => { o.receiveShadow = false; });
   }
 
+  // The deck and the fallen lie beside the zones, as high as they have cards.
+  const edge = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 4; c.height = 64; for (let y = 0; y < 64; y++) { g.fillStyle = y % 4 < 2 ? '#d9cdb4' : '#4a3f35'; g.fillRect(0, y, 4, 1); } return c; })()), piles = [{}, {}];
+  edge.wrapT = THREE.RepeatWrapping; edge.colorSpace = THREE.SRGBColorSpace;
+  function pile(p, kind, n, tex) {
+    const old = piles[p][kind]; if (old?.n === n) return;
+    if (old) { scene.remove(old.o); old.side.map.dispose(); old.side.dispose(); old.o.geometry.dispose(); old.o.material[2].dispose(); } piles[p][kind] = null;
+    if (!n) return;
+    const h = n * 0.028, side = new THREE.MeshStandardMaterial({ map: edge.clone(), roughness: 0.8 }), top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.18 });
+    side.map.repeat.set(1, n / 16); const o = new THREE.Mesh(new THREE.BoxGeometry(CARD[0], h, CARD[1]), [side, side, top, side, side, side]), k = p ? -1 : 1;
+    o.position.set(k * 3 * PITCH, h / 2 + 0.01, k * (kind === 'deck' ? BACK : ROW)); o.rotation.y = (p ? Math.PI : 0) + (kind === 'deck' ? 0 : 0.09); o.castShadow = o.receiveShadow = true; scene.add(o);
+    piles[p][kind] = { o, n, side };
+  }
+
   // ---- what is on the table
   const field = [Array(5).fill(null), Array(5).fill(null)], behind = [Array(5).fill(null), Array(5).fill(null)], going = new Set();
   // Bring the scene in line with the duel. Monsters that are new rise from their card; ones that left burn away.
   function sync(d) {
+    for (const p of [0, 1]) if (d.side[p].deck) {
+      const g = d.side[p].grave, last = g.findLast((c) => c.type === 'monster');
+      pile(p, 'deck', d.side[p].deck.length, back()); pile(p, 'grave', g.length, last ? front(d.cards[last.slug]) : back());
+    }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
       const m = d.side[p].field[z]; let s = field[p][z];
       if (s && (!m || s.id !== m.id)) { leave(s); s = field[p][z] = null; }

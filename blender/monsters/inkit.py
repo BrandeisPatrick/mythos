@@ -1,4 +1,4 @@
-"""Inkit, Paper Cat: a sleek cat of living ink behind a white paper mask; its tail is a calligraphy brush.
+"""Inkit, Paper Cat: a lean, sly assassin of living ink behind a white paper mask; its tail is a calligraphy brush.
 
 Everything is laid on smooth surfaces: `Skin` is a cross-section swept along a curve, `Cast` a modelled body seen from one side;
 `shell` puts a plate on them and `line_on` a brush line. Poses are written as controls (hips, head, paws) and solved for each frame;
@@ -656,7 +656,7 @@ SPINE = ['hips', 'spine', 'chest', 'neck']
 # ================================================================ the ink body: one skin
 tor = Skin(None, [(0, .47, .66), (0, .36, .65), (0, .18, .645), (0, -.02, .63), (0, -.20, .63), (0, -.34, .66)],
            [(.05, .05), (.150, .135, .150), (.128, .120, .105), (.135, .125, .130), (.158, .140, .165), (.09, .09)])
-nk = Skin(None, [(0, -.24, .68), (0, -.35, .82), (0, -.43, .98)], [(.125, .12), (.098, .10), (.12, .12)], up=(0, .7, .7))
+nk = Skin(None, [(0, -.24, .68), (0, -.345, .82), (0, -.405, .95)], [(.120, .115), (.088, .088), (.080, .076)], up=(0, .7, .7))
 parts = [tor.body(32, 40), nk.body(28, 20)]
 FL = Skin(None, [(.095, -.25, .68), (.122, -.225, .52), (.128, -.175, .36), (.126, -.205, .24), (.125, -.24, .11)],
           [(.085, .115), (.072, .092), (.054, .060), (.047, .050), (.050, .054)], up=(0, -1, 0))
@@ -672,8 +672,9 @@ for x, y, s in ((.125, -.285, 1.0), (.150, .345, .95)):
     pw += [ball((.029, .046, .036), 16, 10).move(x + d * .047, y - .078 * s + abs(d) * .014, .038) for d in (-1, 0, 1)]
     for g in pw:
         parts += [g, g.mirrored()]
-skull = ball((.240, .215, .212), 40, 24).move(*HC)
-parts += [skull, ball((.13, .10, .09), 24, 14).move(0, -.60, 1.00)]
+HP, HS = V(0, -.43, .95), V(.84, .84, .72)              # the head is modelled large and set on small: no kitten
+small = lambda v: HP + (v - HP) * HS
+parts += [ball((.236, .205, .210), 40, 24).move(*(HC + (0, .014, 0))).warp(small), ball((.11, .08, .07), 24, 14).move(0, -.575, 1.00).warp(small)]
 body = fuse(parts, voxel=.0180, smooth=7, tris=99999)
 put(None, ink(body), bones=[b for b in m.bones if b in SPINE + ['head', 'arm1.L', 'arm2.L', 'paw.L', 'leg1.L', 'leg2.L', 'foot.L', 'arm1.R', 'arm2.R', 'paw.R', 'leg1.R', 'leg2.R', 'foot.R']], power=6)
 
@@ -684,8 +685,8 @@ def wisp(pts, w, t, up, n=22):
     return Skin(None, pts, r[:len(pts)] if len(pts) == 5 else [r[0], r[1], r[3], r[4]], up=up, side=(0, 0, 1)).body(18, n)
 
 
-put('head', [ink(wisp([(.17, -.40, 1.06), (.235, -.34, 1.055), (.285, -.29, 1.085), (.31, -.25, 1.15)], .052, .028, (.8, -.4, 0))),
-             ink(wisp([(.155, -.40, .97), (.215, -.33, .935), (.27, -.285, .94), (.31, -.25, .985)], .046, .026, (.8, -.4, 0)))], mirror=True)
+put('head', [ink(wisp([(.17, -.40, 1.06), (.245, -.31, 1.055), (.295, -.20, 1.085), (.320, -.09, 1.15)], .056, .028, (.8, -.4, 0))),
+             ink(wisp([(.155, -.40, .97), (.225, -.30, .935), (.27, -.21, .935), (.300, -.12, .975)], .050, .026, (.8, -.4, 0)))], mirror=True)
 put('arm1.L', ink(wisp([(.125, -.20, .42), (.13, -.125, .385), (.132, -.075, .395), (.133, -.045, .44)], .038, .024, (1, 0, 0))), mirror=True)
 put('leg2.L', ink(wisp([(.15, .385, .235), (.153, .465, .215), (.155, .52, .235), (.156, .55, .285)], .036, .022, (1, 0, 0))), mirror=True)
 
@@ -739,9 +740,9 @@ LM = Surf(lambda u, v: face_.at(u, v, MT), out=face_.out, eps=.003)
 
 def eye(sg):
     s = lambda pts: [(sg * x, z) for x, z in pts]
-    dark = on_mask(s([(.044, -.012), (.072, -.022), (.112, -.012), (.150, .022), (.178, .066), (.135, .062), (.092, .048), (.060, .024)]), .005, flow=True, centre=(sg * .105, .020))
-    gl = on_mask(s([(.066, .002), (.090, -.004), (.120, .008), (.146, .036), (.112, .036), (.083, .024)]), .010, flow=True, centre=(sg * .102, .015), base=.002)
-    slit = on_mask(s([(.102, .038), (.110, .015), (.102, -.006), (.094, .014)]), .014, flow=True, centre=(sg * .102, .016), base=.006, inner=2)
+    dark = on_mask(s([(.034, -.030), (.066, -.030), (.112, -.012), (.156, .026), (.204, .092), (.150, .070), (.096, .038), (.056, .006)]), .005, flow=True, centre=(sg * .108, .014))
+    gl = on_mask(s([(.058, -.018), (.088, -.014), (.122, .004), (.156, .040), (.116, .033), (.082, .012)]), .010, flow=True, centre=(sg * .104, .010), base=.002)
+    slit = on_mask(s([(.110, .030), (.114, .012), (.108, -.008), (.102, .010)]), .014, flow=True, centre=(sg * .108, .011), base=.006, inner=2)
     gl.grad('#ffb400', '#fff39a', 'z')
     gl.use('glow:#ffc21a')
     return black(dark), gl, black(slit)
@@ -754,11 +755,12 @@ marks = []
 for sg in (1, -1):
     marks += [line_on(LM, [(sg * .118, -.062), (sg * .155, -.052), (sg * .194, -.026)], .024, prof=pr, **stroke),
               line_on(LM, [(sg * .108, -.103), (sg * .152, -.098), (sg * .192, -.070)], .021, prof=pr, **stroke),
-              line_on(LM, [(sg * .034, .152), (sg * .047, .112), (sg * .036, .070)], .022, prof=pr, **stroke)]
+              line_on(LM, [(sg * .030, .150), (sg * .043, .108), (sg * .030, .062)], .020, prof=pr, **stroke),
+              line_on(LM, [(sg * .022, .012), (sg * .072, .048), (sg * .124, .092), (sg * .172, .130)], .030, prof=((0, .2), (.3, 1), (.65, .8), (1, .08)), **stroke)]
 marks.append(on_mask([(0, .152), (.017, .112), (0, .062), (-.017, .112)], .007, flow=True, centre=(0, .11)))
 marks.append(on_mask([(-.027, -.040), (.027, -.040), (.012, -.062), (0, -.068), (-.012, -.062)], .010, r=.008, centre=(0, -.052)))
 put('head', red(marks))
-mouth = [line_on(LM, [(sg * .001, -.072), (sg * .008, -.092), (sg * .032, -.104), (sg * .062, -.090)], .010, h=.005, base=-.004, step=.008, ends=(1, .2)) for sg in (1, -1)]
+mouth = [line_on(LM, [(sg * .001, -.072), (sg * .010, -.096), (sg * .052, -.104), (sg * .104, -.078)], .012, h=.005, base=-.004, step=.008, ends=(1, .2)) for sg in (1, -1)]
 put('head', black(mouth))
 
 # ================================================================ ears, cord with bow, collar with bell
@@ -810,11 +812,25 @@ for t in np.linspace(0, 1, 22):
     rings.append(hair.at(ua, v_, -.006 if t == 0 else .007 * min(1, t * 8) * (1 - t ** 3)))
 put(None, [q.use('gem') for q in ink(close(rings))], bones=['brush1', 'brush2'], power=6)
 
+# the small head, then the whole cat drawn out: narrower, longer, taller
+LEAN = V(.86, 1.06, 1.19)
+on_head = lambda b: b == 'head' or b.startswith(('ear', 'rib'))
+for g in m.parts:
+    if all(on_head(b) for b in g.w[1]):
+        g.v = small(g.v)
+    if set(g.w[1]) == {'bell'}:
+        g.v = bp + (0, 0, .088) + (g.v - bp - (0, 0, .088)) * .74
+    g.v = g.v * LEAN
+for b, (h, t, p) in list(m.bones.items()):
+    if on_head(b):
+        h, t = small(h), small(t)
+    m.bones[b] = (h * LEAN, t * LEAN, p)
+
 # ================================================================ poses
 FEET = {'fl': ('arm1.L', 'arm2.L', 'paw.L', (0, 1, .1)), 'fr': ('arm1.R', 'arm2.R', 'paw.R', (0, 1, .1)),
         'hl': ('leg1.L', 'leg2.L', 'foot.L', (.15, -1, 0)), 'hr': ('leg1.R', 'leg2.R', 'foot.R', (-.15, -1, 0))}
-STANCE = dict(at=(0, 0, 0), turn=(0, 0, 0), size=(1, 1, 1), hips=(0, .02, -.035, 2, 0, 0), spine=(-3, 0, 0), chest=(-2, 0, 0), neck=(-6, 0, 0), head=(10, 0, 0),
-              ear=(0, 0), bell=(0, 0), fl=(.01, -.05, 0, 0), fr=(-.01, .035, 0, 0), hl=(.02, .06, 0, 0), hr=(-.02, -.03, 0, 0), curl=(0, 0, 0), br=(0, 0, 0))
+STANCE = dict(at=(0, 0, 0), turn=(0, 0, 0), size=(1, 1, 1), hips=(0, .02, -.085, 5, 0, 0), spine=(-2, 0, 0), chest=(5, 0, 0), neck=(22, 0, 0), head=(2, 0, 0),
+              ear=(-14, 4), bell=(0, 0), fl=(-.01, -.16, 0, 0), fr=(.01, .10, 0, 0), hl=(.01, .13, 0, 0), hr=(-.01, -.10, 0, 0), curl=(0, 0, 0), br=(0, 0, 0))
 
 
 def solve(c):
@@ -839,7 +855,7 @@ def solve(c):
 
 chains = dict(tail=Chain(tail + ['brush1', 'brush2'], 'hips', (1, .30, .22, .16, .13, .11), 0, .86, 5, .10, 34),
               ribL=Chain(rib['L'], 'head', (1, .10, .05, .03), 5, .88, 5, .05, 40, .0, hit=('nk',)), ribR=Chain(rib['R'], 'head', (1, .10, .05, .03), 5, .88, 5, .05, 40, .6, hit=('nk',)))
-caps = lambda B: dict(nk=(B.at('chest', (0, -.06, .66)), B.at('neck', (0, -.42, .95)), .15))
+caps = lambda B: dict(nk=(B.at('chest', V(0, -.06, .66) * LEAN), B.at('neck', V(0, -.42, .95) * LEAN), .13))
 IDLE = 80
 
 
@@ -851,7 +867,7 @@ def breathe(f, c):
     c['neck'] = c['neck'] + (-2.5 * up, 0, 3 * s)
     c['head'] = c['head'] + (1.5 * math.sin(w - .7), 5 * math.sin(w - .5), 9 * s)
     tw = max(0, 1 - abs(f - 50) / 3) + max(0, 1 - abs(f - 58) / 3) * .7
-    c['ear'] = np.array((-16 * tw + 2 * s, 6 * tw))
+    c['ear'] = c['ear'] + (-14 * tw + 2 * s, 5 * tw)
     c['bell'] = np.array((5 * math.sin(2 * w), 6 * math.sin(w)))
     c['curl'] = np.array((3 * math.sin(w), 0, 5 * math.sin(w - .6)))
     return {**c, 'tail': c['curl']}
@@ -891,7 +907,7 @@ for R, r in ((.47, .013), (.30, .011)):
     put('fx_pool', pale(rope(np.stack([R * w_ * np.cos(a), R * w_ * np.sin(a), 0 * a + .046], 1), r, 8, .05, True)))
 fxb('fx_mask', HC)                                      # the mask floats on it, face up
 m2, r2 = shell(face_, outl, t=.016, base=-.022, inner=5, step=.030, edge=.007, flow=True, centre=(0, 0), trim=.012, trim_w=.020)
-put('fx_mask', paper(m2), red(r2), [g.copy() for g in red(marks)], eye(1), eye(-1))
+put('fx_mask', [g.copy().warp(lambda v: HC + (v - HC) * HS * LEAN) for g in flat([paper(m2), red(r2), red(marks), eye(1), eye(-1)])])
 path = lambda t: V(.26 * math.sin(2 * math.pi * t), GO * t, 0)
 fxb('fx_trail', (0, 0, 0))
 flat_ = Surf(lambda u, v: np.stack(np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float), 0. * np.asarray(u, float)), -1), out=lambda P, u, v: np.broadcast_to(V(0, 0, 1), P.shape))
@@ -1094,7 +1110,7 @@ for f in range(8, 35):                                   # the puddle glides on 
     k = float(smoothstep(f, 7, 13)) * (1 - float(smoothstep(f, 29, 34))) or HIDDEN
     keys[f]['fx_pool'] = dict(loc=tuple(p), scale=(k * (1 - .25 * (sp - 1)), max(k, HIDDEN), k * sp), rot=(0, 0, 40 * math.cos(2 * math.pi * t) * math.sin(math.pi * t) * .5))
     if 13 <= f <= 29:
-        s = 1.12 if 14 <= f <= 27 else (HIDDEN if f in (13, 29) else .8)
+        s = 1.2 if 14 <= f <= 27 else (HIDDEN if f in (13, 29) else .8)
         keys[f]['fx_mask'] = dict(loc=tuple(p + V(0, .28, .20 + .02 * math.sin(f)) - HC), rot=(-66 + 5 * math.sin(f * .7), 0, 10 * math.sin(f * .5)), scale=s)
 for f, k in ((14, HIDDEN), (17, .22), (20, .55), (23, .82), (26, 1), (31, 1)):
     keys[f]['fx_trail'] = dict(scale=(1, 1, max(k, .002)) if k > .01 else HIDDEN)
@@ -1206,4 +1222,4 @@ if __name__ == '__main__':
     if '--count' in sys.argv:
         for ln, n in sorted(COUNT.items(), key=lambda q: -q[1])[:14]:
             print(f'  line {ln}: {n} triangles')
-    m.finish(ao=.26, ao_dist=.22, ao_tint='#3a3a7a', card=dict(clip='attack', frame=38, yaw=-122, pitch=32, zoom=1.62, shift=(.02, .035)))
+    m.finish(ao=.26, ao_dist=.22, ao_tint='#3a3a7a', card=dict(clip='attack', frame=38, yaw=-122, pitch=32, zoom=1.52, shift=(.045, .03)))
