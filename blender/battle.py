@@ -321,7 +321,7 @@ def board():
         lo, hi = sorted((s * (m + 0.03), s * (top + 0.05)))
         for q in (box(-half - 0.08, lo, -half - 0.03, hi), box(half + 0.03, lo, half + 0.08, hi), box(-half - 0.08, *(hi, half + 0.08, hi + 0.05) if s > 0 else (lo - 0.05, half + 0.08, lo))):
             ring.prism(q, -0.3, 0.03, chamfer=0.012)
-    X, Y = half + 2.9, top + 2.6
+    X, Y = half + 4.4, top + 2.6
     y = -Y
     while y < Y:
         h, x = rnd.uniform(0.5, 0.8), -X + rnd.uniform(-0.4, 0)
@@ -560,7 +560,7 @@ if __name__ == '__main__':
         kind = pos[1] if pos[0] == 'plate' else 'arena'
         board() if kind == 'board' else arena()
         light()
-        camera(g('width', 8.6 if kind == 'board' else (20.0 if pos[0] == 'plate' else 13.0)))
+        camera(g('width', 13.0 if kind == 'board' else (20.0 if pos[0] == 'plate' else 13.0)))
         if pos[0] == 'look' and len(pos) > 6:
             for side, (slug, clip, f) in (('you', pos[1:4]), ('foe', pos[4:7])):
                 rig, _, acts = monster(slug, side)
@@ -569,4 +569,4 @@ if __name__ == '__main__':
         setup(g('spp', 48 if pos[0] == 'plate' else 12))
         path = os.path.abspath(o.get('out', os.path.join(ROOT, 'assets/board' if pos[0] == 'plate' else 'build/look', kind + '.png')))
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        print(path, f"{render(path, g('w', 2000 if pos[0] == 'plate' else 1280), g('h', 2000 if pos[0] == 'plate' else 720)):.1f} s")
+        print(path, f"{render(path, g('w', 2000 if pos[0] == 'plate' else 1280), g('h', (1320 if kind == 'board' else 2000) if pos[0] == 'plate' else 720)):.1f} s")

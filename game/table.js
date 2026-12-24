@@ -164,6 +164,7 @@ async function show(events) {
 async function banner(node, ms) { $('banner').replaceChildren(node); await wait(ms); $('banner').replaceChildren(); }
 
 function stageLoad(slug, p) {
+  if (!d.cards[slug].battle) return Promise.resolve(null);
   stage ??= createStage($('view'));
   return stage.load(d.cards[slug], p === ME ? 'you' : 'foe').catch(() => null); // no pictures: the duel still works on the table
 }

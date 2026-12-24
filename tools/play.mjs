@@ -14,7 +14,8 @@ const shot = async (n) => { const f = path.join(root, 'build/sheets', `game_${o.
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 try {
   p.on('pageerror', (e) => errs.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && !/ERR_FAILED/.test(m.text()) && errs.push(m.text()));
+  p.on('console', (m) => m.type() === 'error' && !/ERR_FAILED|404/.test(m.text()) && errs.push(m.text()));
+  p.on('response', (r) => r.status() === 404 && errs.push('missing ' + new URL(r.url()).pathname));
   await p.route('https://**/*', (r) => {
     const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/);
     return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort();
@@ -77,6 +78,6 @@ try {
     await shot('battle');
     await p.click('#skip'); await idle(); await shot('after');
   }
-  need(!errs.length, errs.join('\n'));
+  need(!errs.length, 'errors');
   console.log('ok');
-} catch (e) { console.log('FAILED', e.message, errs.join('\n')); process.exitCode = 1; await shot('failed').catch(() => {}); } finally { await b.close(); s.close(); }
+} catch (e) { console.log('FAILED', e.message, '\n' + [...new Set(errs)].join('\n')); process.exitCode = 1; await shot('failed').catch(() => {}); } finally { await b.close(); s.close(); }

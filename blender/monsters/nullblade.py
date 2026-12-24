@@ -1,10 +1,11 @@
-"""Nullblade, Ghost Protocol: a cyber-assassin in carbon armour with a one-edged light sword.
+"""Nullblade, Ghost Protocol: a cyber-assassin in sleek dark armour with a one-edged light sword.
 
 Three things are added to the kit here:
-  Face     a surface that armour panels, light lines and bolts are laid on (a rod, a flat, or a ray cast onto a body)
-  Rig      poses written as controls (hips, hands, blade direction, feet, drone) and solved to bone rotations;
+  Face     a surface that armour plates and light lines are laid on (a rod, a flat, or a ray cast onto a body);
+           plates have flowing outlines, soft bevels and even seams
+  Pose     poses written as controls (hips, hands, blade direction, feet, drone) and solved to bone rotations;
            pistons and springs are aimed at their mounts, cloak and hair are simulated
-  effects  the slashes are swept from the solved blade, the after-images are cut from the posed body
+  light    the slashes are swept from the solved blade, the after-images are cut from the posed body
 """
 import os
 import sys
@@ -18,20 +19,21 @@ m = Monster('nullblade', 'Nullblade, Ghost Protocol', deck='Tech', attribute='DA
             lore='The city deleted its name, its face and the order that sent it. The blade still remembers all three, '
                  'and by the time an alarm sounds it is already standing behind you.')
 
+WIP = '--wip' in sys.argv
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
-rnd = np.random.RandomState(11)
-CARB, CARB2 = ('#161b32', '#39457a'), ('#10142a', '#29325a')
-SUIT = ('#07303f', '#157a8a')
-GUN = ('#20263f', '#5f6da0')
-CHROME = ('#6d7ba6', '#eef4ff')
-RUB = ('#0d101c', '#262c40')
-EDGE, CUT = '#93a4d2', '#0a0c16'
+ARM, ARM2, ARM3 = ('#151a38', '#3b4886'), ('#0f1330', '#28336a'), ('#262f62', '#6678c4')
+SUIT = ('#08404f', '#1ba0ae')
+DARK = ('#0b0e20', '#232a4a')
+CHROME = ('#8395d2', '#f6f9ff')
+PEARL = ('#8a9be0', '#fbfcff')
+EDGE, CUT = '#8fa1e0', '#080a16'
 MG, CY = 'glow:#ff2fa8', 'glow:#19e6ff'
 HOT, ICE = ('#ff1f9c', '#ffc4ea'), ('#0fc4e6', '#d6fbff')
+SIDES = (1, -1)
 
 
-# ================================================================ hard-surface kit
+# ================================================================ smooth hard-surface kit
 
 def merge(gs):
     gs = list(gs)
@@ -48,16 +50,14 @@ def flat_list(q):
     return [g for x in q if x is not None for g in flat_list(x)]
 
 
-COUNT, LINES = {}, {}
+LINES = {}
 
 
 def put(bone, *parts, mirror=False, bones=None, power=4):
     """Attach nested lists of parts; those that share a material are joined first."""
     gs, seen = flat_list(parts), {}
-    key = bone or bones[0]
     ln = sys._getframe(1).f_lineno
     LINES[ln] = LINES.get(ln, 0) + sum(len(f) - 2 for g in gs for f in g.f) * (2 if mirror else 1)
-    COUNT[key] = COUNT.get(key, 0) + sum(len(f) - 2 for g in gs for f in g.f) * (2 if mirror else 1)
     for g in gs:
         seen.setdefault((g.mat, g.sharp, g.surf), []).append(g)
     for q in seen.values():
@@ -76,7 +76,7 @@ class Face:
     """fn(u, v) -> points; ku, kv: metres for one unit of u and v; ref(P, u, v) -> which way is out."""
 
     def __init__(s, fn, ku=1.0, kv=1.0, ref=None, h=.006):
-        s.fn, s.ku, s.kv, s.ref, s.h, s.sg = fn, ku, kv, ref, h, 1
+        s.fn, s.ku, s.kv, s.ref, s.h = fn, ku, kv, ref, h
 
     def pn(s, u, v):
         u, v = np.asarray(u, float), np.asarray(v, float)
@@ -103,24 +103,26 @@ def axis_frame(path, front):
 
 
 def along(P, v):
-    s = spline(P, 8) if len(P) > 2 else P
+    """Smooth curve through P at v = 0..1, carried straight on past the ends."""
+    s = spline(P, 10) if len(P) > 2 else np.asarray(P, float)
     t = np.linspace(0, 1, len(s))
-    return np.stack([np.interp(v, t, s[:, k]) for k in range(s.shape[1])], -1)
+    v = np.asarray(v, float)
+    out = np.stack([np.interp(v, t, s[:, k]) for k in range(s.shape[1])], -1)
+    lo, hi = np.minimum(v, 0)[..., None], np.maximum(v - 1, 0)[..., None]
+    return out + lo * (s[1] - s[0]) / (t[1] - t[0]) + hi * (s[-1] - s[-2]) / (t[-1] - t[-2])
 
 
-def rod(path, r, front=(0, -1, 0), sq=1.0):
-    """Face round an axis: u in degrees from the front, v 0..1 along the path. r: numbers or (front, side) pairs."""
+def rod(path, r, front=(0, -1, 0), ridge=0.0, rw=40):
+    """Face round an axis: u in degrees from the front, v 0..1 along the path. r: numbers or (front, side) pairs.
+    ridge raises a crisp keel along the front, rw degrees wide."""
     P, F, S, L = axis_frame(path, front)
     R = np.array([(q, q) if np.isscalar(q) else q for q in r], float)
 
     def fn(u, v):
-        q, w = np.radians(u), along(R, v)
-        c, k = np.cos(q), np.sin(q)
-        if sq != 1:
-            c, k = np.sign(c) * np.abs(c) ** sq, np.sign(k) * np.abs(k) ** sq
-        return along(P, v) + (c * w[..., 0])[..., None] * F + (k * w[..., 1])[..., None] * S
-    f = Face(fn, math.pi / 180 * R.mean(), L, lambda p, u, v: p - along(P, v))
-    return f
+        q, w = np.radians(u), np.maximum(along(R, v), .002)
+        k = 1 + ridge * np.clip(1 - np.abs(u) / rw, 0, 1) ** 1.25
+        return along(P, v) + (np.cos(q) * w[..., 0] * k)[..., None] * F + (np.sin(q) * w[..., 1])[..., None] * S
+    return Face(fn, math.pi / 180 * R.mean(), L, lambda p, u, v: p - along(P, v))
 
 
 def cast(geo, path, r, front=(0, -1, 0), reach=.45):
@@ -138,103 +140,123 @@ def cast(geo, path, r, front=(0, -1, 0), reach=.45):
             if h[0] is not None:
                 out[i] = h[0]
         return out
-    return Face(fn, math.pi / 180 * r, L, lambda p, u, v: p - along(P, v), h=.016)
+    return Face(fn, math.pi / 180 * r, L, lambda p, u, v: p - along(P, v), h=.024)
 
 
-def front_of(geo, sg=1, y=.6):
-    """Points of a body seen straight from the front (sg=1) or the back: u = x, v = z."""
+def seen(geo, axis, sg):
+    """Points of a body seen along an axis: from the front (y, -1), the back (y, 1) or above (z, 1)."""
     tree = BVHTree.FromPolygons([tuple(p) for p in geo.v], geo.f)
+    D = V(0, sg, 0) if axis == 'y' else V(0, 0, sg)
 
     def fn(u, v):
-        out = np.stack([u, 0 * u, v], -1)
+        out = np.stack([u, 0 * u, v], -1) if axis == 'y' else np.stack([u, v, 0 * u + 1.8], -1)
         for i in np.ndindex(u.shape):
-            h = tree.ray_cast(Vector((u[i], -sg * y, v[i])), Vector((0, sg, 0)), 2 * y)
+            o = V(u[i], 0, v[i]) if axis == 'y' else V(u[i], v[i], 1.8)
+            h = tree.ray_cast(Vector(o + D * .6), Vector(-D), 1.2)
             if h[0] is not None:
                 out[i] = h[0]
         return out
-    return Face(fn, ref=lambda P, u, v: np.broadcast_to(V(0, -sg, 0), P.shape), h=.004)
+    return Face(fn, ref=lambda P, u, v: np.broadcast_to(D, P.shape), h=.016)
 
 
-def top_of(geo):
-    """Points of a body seen straight from above: u = x, v = y."""
-    tree = BVHTree.FromPolygons([tuple(p) for p in geo.v], geo.f)
-
-    def fn(u, v):
-        out = np.stack([u, v, 0 * u + 1.8], -1)
-        for i in np.ndindex(u.shape):
-            h = tree.ray_cast(Vector((u[i], v[i], 2.3)), Vector((0, 0, -1)), 2)
-            if h[0] is not None:
-                out[i] = h[0]
-        return out
-    return Face(fn, ref=lambda P, u, v: np.broadcast_to(V(0, 0, 1), P.shape), h=.010)
+def curve(pts, k=(1, 1), closed=True, seg=.024):
+    """Flowing line through (u, v) points, in metres. A third value of 1 on a point keeps it a sharp tip."""
+    P = [(np.array(p[:2], float) * k, len(p) > 2 and p[2]) for p in pts]
+    n, out = len(P), []
+    get = lambda i: P[i % n] if closed else P[min(max(i, 0), n - 1)]
+    for i in range(n if closed else n - 1):
+        (b, tb), (c, tc) = get(i), get(i + 1)
+        a = b if tb or (not closed and i == 0) else get(i - 1)[0]
+        d = c if tc or (not closed and i == n - 2) else get(i + 2)[0]
+        q = max(1, int(math.ceil(np.linalg.norm(c - b) / seg)))
+        for t in np.arange(q) / q:
+            out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    if not closed:
+        out.append(P[-1][0])
+    return np.array(out)
 
 
 def inset(q, d):
     e = np.roll(q, -1, 0) - q
     n = np.stack([-e[:, 1], e[:, 0]], 1) / (np.linalg.norm(e, axis=1, keepdims=True) + 1e-12)
     n0 = np.roll(n, 1, 0)
-    return q + d * (n + n0) / np.maximum(1 + (n * n0).sum(1), .35)[:, None]
+    return q + d * (n + n0) / np.maximum(1 + (n * n0).sum(1), .45)[:, None]
 
 
-def panel(S, out, h=.012, ch=.005, base=.012, inner=1, groove=None, col=CARB, edge=EDGE, mat='bone',
-          surf=('weave', 1.7, .7), seg=.035, bulge=0.0, c=None, sharp=28, axis=1, step=None):
-    """Armour plate on a face: outline [(u, v)...], side walls, a bright chamfer, optional engraved groove (offset, width,
-    depth) parallel to the rim, optional raised inner field step=(offset, height). Open underneath."""
+def plate_(S, pts, h=.016, ch=.007, base=.012, inner=1, seam=0.0, col=ARM, edge=EDGE, mat='bone', surf='smooth', seg=.031,
+           bulge=0.0, c=None, axis=1, hi=.6):
+    """Armour plate on a face: a flowing outline, a rounded lit edge, and optionally an even seam `seam` metres in."""
     k = V(S.ku, S.kv)
-    q = np.asarray(out, float) * k
+    q = curve(pts, k, True, seg)
     if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0:
         q = q[::-1]
-    L = np.linalg.norm(np.roll(q, -1, 0) - q, axis=1)
-    idx = [(i, j / n) for i, n in enumerate(np.maximum(1, np.round(L / seg)).astype(int)) for j in range(n)]
-    ii, tt = np.array([a for a, _ in idx]), np.array([b for _, b in idx])[:, None]
-    den = lambda p: p[ii] * (1 - tt) + np.roll(p, -1, 0)[ii] * tt
     cen = q.mean(0) if c is None else np.asarray(c, float) * k
-    rings, top, last = [(den(q), -base, 0), (den(q), h - ch, 1), (den(inset(q, ch)), h, 2)], h, ch
-    if groove:
-        g0, gw, gd = groove
-        rings += [(den(inset(q, g0)), h, 3), (den(inset(q, g0 + gw * .5)), h - gd, 4), (den(inset(q, g0 + gw)), h, 3)]
-        last = g0 + gw
-    if step:
-        g0, gh = step
-        rings += [(den(inset(q, g0)), h, 3), (den(inset(q, g0 + abs(gh))), h + gh, 2)]
-        last, top = g0 + abs(gh), h + gh
-    p = den(inset(q, last))
+    rings, last = [(q, -base, 0), (q, h - ch, 1), (inset(q, ch * .30), h - ch * .30, 2), (inset(q, ch), h, 3)], ch
+    if seam:
+        rings += [(inset(q, seam), h, 3), (inset(q, seam + .002), h - .0045, 4), (inset(q, seam + .008), h - .0045, 4), (inset(q, seam + .010), h, 3)]
+        last = seam + .010
+    p = inset(q, last)
     for i in range(1, inner + 1):
         f = 1 - i / (inner + 1)
-        rings.append((cen + (p - cen) * f, top + bulge * (1 - f * f), 3))
-    rings.append((cen[None], top + bulge, 3))
+        rings.append((cen + (p - cen) * f, h + bulge * (1 - f * f), 3))
+    rings.append((cen[None], h + bulge, 3))
     A = np.vstack([r[0] for r in rings]) / k
     H = np.concatenate([np.full(len(r[0]), r[1]) for r in rings])
     tag = np.concatenate([np.full(len(r[0]), r[2]) for r in rings])
     P, N = S.pn(A[:, 0], A[:, 1])
-    v, f, n = P + N * H[:, None], [], len(ii)
+    v, f, n = P + N * H[:, None], [], len(q)
     for r in range(len(rings) - 2):
         a, b = r * n, r * n + n
         f += [(a + j, a + (j + 1) % n, b + (j + 1) % n, b + j) for j in range(n)]
     a = (len(rings) - 2) * n
     f += [(a + j, a + (j + 1) % n, a + n) for j in range(n)]
-    g = Geo(v, f, mat=mat, sharp=sharp)
+    g = Geo(v, f, mat=mat, sharp=60)
     if (g.normals() * N).sum() < 0:
         g.f = [x[::-1] for x in g.f]
     t = A[:, axis]
-    base_c = mix(col[0], col[1], (t - t.min()) / (np.ptp(t) + 1e-9))
-    for i, cc in ((0, rgb(col[0]) * .5), (1, base_c * .8), (2, base_c * .45 + rgb(edge) * .55), (3, base_c), (4, rgb(CUT))):
+    bc = mix(col[0], col[1], (t - t.min()) / (np.ptp(t) + 1e-9))
+    for i, cc in ((0, rgb(col[0]) * .5), (1, bc * .85), (2, bc * (1 - hi) + rgb(edge) * hi), (3, bc), (4, rgb(CUT))):
         g.col[tag == i, :3] = cc[tag == i] if np.ndim(cc) == 2 else cc
-    g.surf = (surf[0], float(surf[1]), float(surf[2])) if surf else None
+    g.surf = (surf, 1.0, 1.0) if surf else None
     return g
 
 
-def slab(out, th=.012, **kw):
-    """Free-standing plate in the XZ plane with a chamfer on both faces."""
-    a = panel(FLAT, out, h=th / 2, base=0, **kw)
+def slab(pts, th=.016, **kw):
+    """Free-standing plate in the XZ plane, finished on both faces."""
+    kw.setdefault('ch', th * .42)
+    a = plate_(FLAT, pts, h=th / 2, base=0, **kw)
     b = a.copy()
     b.v[:, 1] *= -1
     b.f = [q[::-1] for q in b.f]
     return merge([a, b])
 
 
-def ridge(P, N, w=.004, h=.004, col=EDGE, closed=False, taper=False, mat='metal', sink=.003):
-    """Thin line lying on a surface, open underneath, so it gets no ink of its own."""
+def grid(S, u, v, h=0.0, col=ARM, mat='bone', surf='smooth', lip=0.0, axis=1, wrap=False):
+    """Smooth skin over a face; lip turns the free edges inwards."""
+    U, W = np.meshgrid(np.asarray(u, float), np.asarray(v, float), indexing='ij')
+    P, N = S.pn(U, W)
+    a, b = U.shape
+    Q = P + N * h
+    f = [(i * b + j, ((i + 1) % a) * b + j, ((i + 1) % a) * b + j + 1, i * b + j + 1) for i in range(a if wrap else a - 1) for j in range(b - 1)]
+    t = (W if axis else U).ravel()
+    c = mix(*col, (t - t.min()) / (np.ptp(t) + 1e-9))
+    vs, cs, n = [Q.reshape(-1, 3)], [c], a * b
+    if lip:
+        rim = [(i, 0) for i in range(a)] + [(a - 1, j) for j in range(1, b)] + [(i, b - 1) for i in range(a - 2, -1, -1)] + [(0, j) for j in range(b - 2, 0, -1)]
+        vs.append(np.array([Q[i, j] - N[i, j] * lip for i, j in rim]))
+        cs.append(np.array([c[i * b + j] * .5 for i, j in rim]))
+        r = [i * b + j for i, j in rim]
+        f += [(r[i], n + i, n + (i + 1) % len(r), r[(i + 1) % len(r)]) for i in range(len(r))]
+    g = Geo(np.vstack(vs), f, mat=mat, sharp=60)
+    if (g.normals()[:n] * N.reshape(-1, 3)).sum() < 0:
+        g.f = [x[::-1] for x in g.f]
+    g.col[:, :3] = np.vstack(cs)
+    g.surf = (surf, 1.0, 1.0) if surf else None
+    return g
+
+
+def ridge(P, N, w=.0065, h=.005, col=EDGE, closed=False, taper=False, mat='metal', sink=.003):
+    """Rounded line lying on a surface, open underneath, so it gets no ink of its own."""
     c0, c1 = (col, col) if isinstance(col, str) else col
     n = len(P)
     T = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else np.gradient(P, axis=0)
@@ -243,162 +265,111 @@ def ridge(P, N, w=.004, h=.004, col=EDGE, closed=False, taper=False, mat='metal'
     k = np.ones(n)
     if taper and not closed:
         t = np.linspace(0, 1, n)
-        k = np.clip(np.minimum(t, 1 - t) * 5 + .12, 0, 1) if n > 3 else np.linspace(1, .1, n)
+        k = np.clip(np.sin(np.pi * t) ** .6, .04, 1)
     k = k[:, None]
-    v = np.stack([P - S * w * k - N * sink, P + N * h * k, P + S * w * k - N * sink], 1).reshape(-1, 3)
+    v = np.stack([P - S * w * k - N * sink, P - S * w * .5 * k + N * h * k, P + S * w * .5 * k + N * h * k, P + S * w * k - N * sink], 1).reshape(-1, 3)
     f = []
     for i in range(n if closed else n - 1):
-        a, b = 3 * i, 3 * ((i + 1) % n)
-        f += [(a, b, b + 1, a + 1), (a + 1, b + 1, b + 2, a + 2)]
-    g = Geo(v, f, mat=mat, sharp=80)
-    if (g.normals()[1::3] * N).sum() < 0:
+        a, b = 4 * i, 4 * ((i + 1) % n)
+        f += [(a + j, b + j, b + j + 1, a + j + 1) for j in range(3)]
+    g = Geo(v, f, mat=mat, sharp=180)
+    if (g.normals()[1::4] * N).sum() < 0:
         g.f = [q[::-1] for q in g.f]
-    g.col[:, :3], g.col[1::3, :3] = rgb(c0), rgb(c1)
+    g.col[:, :3] = rgb(c0)
+    g.col[1::4, :3] = g.col[2::4, :3] = rgb(c1)
     if not mat.startswith('glow'):
         g.surf = ('smooth', 1.0, 1.0)
     return g
 
 
-def path_on(S, pts, closed=False, seg=.032):
-    p = np.asarray(pts, float) * (S.ku, S.kv)
-    if closed:
-        p = np.vstack([p, p[:1]])
-    out = [p[0]]
-    for a, b in zip(p[:-1], p[1:]):
-        n = max(1, int(round(np.linalg.norm(b - a) / seg)))
-        out += [a + (b - a) * (j + 1) / n for j in range(n)]
-    q = np.array(out[:-1] if closed else out) / (S.ku, S.kv)
+def path_on(S, pts, closed=False, seg=.024):
+    q = curve(pts, V(S.ku, S.kv), closed, seg) / (S.ku, S.kv)
     return S.pn(q[:, 0], q[:, 1])
 
 
-def line(S, pts, w=.0035, h=.004, col=CUT, off=0.0, closed=False, mat='metal', seg=.032, taper=False):
+def line(S, pts, w=.0065, h=.005, col=CUT, off=0.0, closed=False, mat='metal', seg=.036, taper=False):
     P, N = path_on(S, pts, closed, seg)
     return ridge(P + N * off, N, w, h, col, closed, taper, mat)
 
 
-def neon(S, pts, w=.005, col=HOT, mat=MG, off=0.0, closed=False, seg=.032):
-    """Light line in a dark channel."""
+def neon(S, pts, w=.0065, col=HOT, mat=MG, off=0.0, closed=False, seg=.036, taper=True):
+    """Inlaid light line in a dark channel, tapering to both ends."""
     P, N = path_on(S, pts, closed, seg)
     P = P + N * off
-    return [ridge(P, N, w * 2.3, .0025, CUT, closed, mat='metal'), ridge(P + N * .002, N, w, .0042, col[::1], closed, mat=mat)]
+    return [ridge(P, N, w * 1.75, .0022, CUT, closed, taper, 'metal'), ridge(P + N * .0015, N, w, .0048, col, closed, taper, mat)]
 
 
-def studs(P, N, r=.006, col=CHROME, n=6, mat='metal', h=.7):
-    """Flat hexagonal bolts, open underneath."""
-    P, N = np.atleast_2d(P), np.atleast_2d(N)
-    a = np.arange(n) * 2 * np.pi / n
-    vs, fs, cs = [], [], []
-    for p, q in zip(P, N):
-        x = unit(np.cross(q, (0, 0, 1) if abs(q[2]) < .9 else (1, 0, 0)))
-        y = np.cross(q, x)
-        c = np.outer(np.cos(a), x) + np.outer(np.sin(a), y)
-        b = len(vs) * (2 * n + 1)
-        vs.append(np.vstack([p + c * r - q * r * .4, p + c * r * .8 + q * r * h, p + q * r * h * .55]))
-        cs.append(np.vstack([[rgb(col[0])] * n, [rgb(col[1])] * n, [rgb(col[0]) * .5]]))
-        for i in range(n):
-            j = (i + 1) % n
-            fs += [(b + i, b + j, b + n + j, b + n + i), (b + n + i, b + n + j, b + 2 * n)]
-    g = Geo(np.vstack(vs), fs, np.hstack([np.vstack(cs), np.ones(((2 * n + 1) * len(P), 1))]), mat, 40)
-    g.surf = None if mat.startswith('glow') else ('smooth', 1.0, 1.0)
-    return g
-
-
-def bolts(S, uv, r=.006, off=0.0, **kw):
-    uv = np.asarray(uv, float)
-    P, N = S.pn(uv[:, 0], uv[:, 1])
-    return studs(P + N * off, N, r, **kw)
-
-
-def hull(pts, bev=.005, col=CARB, mat='bone', surf=('weave', 1.7, .7), sym=False, sharp=28, axis='z', edge=EDGE):
-    """Convex block through the points, with chamfered edges."""
-    pts = [tuple(p) for p in pts]
-    if sym:
-        pts += [(-x, y, z) for x, y, z in pts if abs(x) > 1e-6]
-    bm = bmesh.new()
-    for p in pts:
-        bm.verts.new(p)
-    bmesh.ops.convex_hull(bm, input=bm.verts)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(2), verts=bm.verts, edges=bm.edges)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.verts.index_update()
-    g = Geo([tuple(v.co) for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces], mat=mat, sharp=sharp)
-    bm.free()
-    n0 = len(g.f)
-    if bev:
-        g.bevel(bev, 1, 12)
-    g.grad(*col, axis)
-    g.p0 = g.v.copy()
-    g.surf = (surf[0], float(surf[1]), float(surf[2])) if surf else None
-    return g
-
-
-def turned(profile, seg=14, col=GUN, mat='metal', axis='z', sharp=35, res=1, surf=None):
-    """Lathe work: [(radius, z)...], shaded by height, axis turned to 'x', 'y' or a vector."""
-    g = forge.lathe(profile, seg, res, sharp)
+def turned(profile, seg=24, col=DARK, mat='metal', axis='z', res=1):
+    """Lathe work: [(radius, z)...], axis turned to 'x', 'y' or a vector."""
+    g = forge.lathe(profile, seg, res, 60)
     r = np.linalg.norm(g.v[:, :2], axis=1)
-    g.col[:, :3] = mix(col[0], col[1], np.clip(r / r.max(), 0, 1) ** 2 * .6 + .4 * (g.v[:, 2] > g.v[:, 2].min() + 1e-6))
+    g.col[:, :3] = mix(col[0], col[1], np.clip(r / r.max(), 0, 1) ** 2 * .5 + .5 * smoothstep(g.v[:, 2], g.v[:, 2].min(), g.v[:, 2].max()))
     g.mat = mat
-    if surf:
-        g.surface(*surf)
-    if isinstance(axis, str):
-        axis = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[axis]
+    if not mat.startswith('glow'):
+        g.surface('smooth')
+    axis = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[axis] if isinstance(axis, str) else axis
     return g.aim((0, 0, 0), axis, (0, -1, 0) if abs(axis[1]) < .9 else (0, 0, 1))
 
 
-def cable(pts, r=.008, col=RUB, sides=6, res=4, mat='bone', bands=0, bcol=CHROME, cap='flat'):
-    """Hose; bands: number of bright rings painted along it."""
-    g = tube(pts, r, sides, res, cap=cap, sharp=180)
-    g.col[:, :3] = mix(col[0], col[1], smoothstep(g.normals()[:, 2], -.6, .8))
+def pebble(r, at=(0, 0, 0), col=ARM, mat='bone', seg=16, axis='z'):
+    g = ball(r, seg, seg // 2)
+    t = g.v[:, 'xyz'.index(axis)]
+    g.grad(col[0], col[1], axis, t.min(), t.max()).move(*at)
     g.mat = mat
-    if bands:
-        t = g.p0[:, 2] / g.p0[:, 2].max()
-        g.tint(bcol[1], (np.abs((t * bands) % 1 - .5) < .13) * .9)
-    return g.surface('smooth')
+    return g if mat.startswith('glow') else g.surface('smooth')
 
 
-def coil(a, b, R, r, turns, col=CHROME, sides=5, per=10):
+def limb(path, r, col=ARM, mat='bone', sides=14, res=4, cap='round', axis=None, **kw):
+    g = tube(path, r, sides, res, cap, sharp=180, **kw)
+    if axis is None:
+        t = g.p0[:, 2]
+        g.col[:, :3] = mix(col[0], col[1], (t - t.min()) / (np.ptp(t) + 1e-9))
+    else:
+        g.grad(col[0], col[1], axis)
+    g.mat = mat
+    return g if mat.startswith('glow') else g.surface('smooth')
+
+
+def hoop(R, r, axis, at, seg=22, sides=6, col=CHROME, mat='metal'):
+    g = ring(R, r, seg, sides, sharp=180).grad(col[0], col[1], 'z')
+    g.mat = mat
+    if not mat.startswith('glow'):
+        g.surface('smooth')
+    axis = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[axis] if isinstance(axis, str) else axis
+    return g.aim(at, axis, (0, -1, 0) if abs(unit(axis)[1]) < .9 else (0, 0, 1))
+
+
+def coil(a, b, R, r, turns, col=CHROME, sides=8, per=14):
     n = int(turns * per)
     t = np.linspace(0, 1, n + 1)
     q = 2 * np.pi * turns * t
-    g = tube(np.stack([R * np.cos(q), R * np.sin(q), t * np.linalg.norm(V(*b) - V(*a))], 1), r, sides, 1, cap='flat', sharp=180)
-    g.col[:, :3] = mix(*col, smoothstep(g.normals()[:, 2], -.5, .9))
+    g = tube(np.stack([R * np.cos(q), R * np.sin(q), t * np.linalg.norm(V(*b) - V(*a))], 1), r, sides, 1, sharp=180)
+    g.col[:, :3] = mix(*col, smoothstep(g.normals()[:, 2], -.6, .9))
     g.mat = 'metal'
     return g.surface('smooth').aim(a, V(*b) - V(*a), (0, -1, 0))
 
 
-def ringx(R, r, axis, at, seg=18, sides=5, col=CHROME, mat='metal'):
-    g = ring(R, r, seg, sides).grad(col[0], col[1], 'z')
-    g.mat = mat
-    if not mat.startswith('glow'):
-        g.surface('smooth')
-    axis = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}.get(axis, axis) if isinstance(axis, str) else axis
-    return g.aim(at, axis, (0, -1, 0) if abs(unit(axis)[1]) < .9 else (0, 0, 1))
+def lens(r, at, axis, c=ICE, mat=CY, rim=CHROME, seg=18):
+    """A round light in a polished setting."""
+    return aimed([ball((r, r, r * .55), seg, 6).grad(c[0], c[1], 'z', -.1 * r, .55 * r).use(mat), ring(r * 1.18, r * .26, seg + 2, 6, sharp=180).grad(rim[0], rim[1], 'z').use('metal').surface('smooth')],
+                 at, axis, (0, 0, 1) if abs(unit(axis)[2]) < .9 else (0, -1, 0))
 
 
-def vent(S, u, v, w, h, n=4, off=0.0, slant=0.0, col=GUN):
-    """Dark louvre: a recessed box with slats. w, h in metres."""
-    du, dv = w / 2 / S.ku, h / 2 / S.kv
-    sl = slant / 2 / S.kv
-    out = [line(S, [(u - du * .5, v - dv), (u - du * .5, v + dv)], w * .28, .002, CUT, off), line(S, [(u + du * .5, v - dv), (u + du * .5, v + dv)], w * .28, .002, CUT, off)]
-    for i in range(n):
-        y = v - dv + 2 * dv * (i + .5) / n
-        out.append(line(S, [(u - du, y - sl), (u + du, y + sl)], h / n * .30, .006, (col[0], EDGE), off, seg=.03))
+def leaf_blade(L, w, th=.018, col=ARM, mat='bone', lit=None, wide=.34, sweep=.10):
+    """Slender swept blade along +Z with a lit rear edge (towards -X)."""
+    o = [(0, 0), (w * .46, L * .10), (w * .50, L * wide), (w * .26 + sweep * L * .35, L * .72), (sweep * L, L, 1), (-w * .20 + sweep * L * .28, L * .66), (-w * .46, L * wide), (-w * .40, L * .10)]
+    out = [slab(o, th, col=col, mat=mat, c=(sweep * L * .15, L * .36), hi=.75, seg=.040)]
+    if lit:
+        c, mt = lit
+        P = curve([(-w * .36, L * .10), (-w * .42, L * wide), (-w * .17 + sweep * L * .28, L * .66), (sweep * L * .97, L * .975)], closed=False, seg=.045)
+        P = np.stack([P[:, 0], 0 * P[:, 0], P[:, 1]], 1)
+        N = np.tile(unit((-1, 0, .12)), (len(P), 1))
+        out.append(ridge(P, N, th * .40, .006, c, taper=True, mat=mt))
     return out
 
 
 GLYPHS = ('0124', '0342', '1452', '0254', '1034', '3021', '4152', '0135', '2043', '5310')
 GN = [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)]
-
-
-def glyphs(S, u, v, size, text, mat=CY, col=ICE, off=0.0, w=None, vert=False):
-    """A row of small angular signs (invented, not a real script)."""
-    out = []
-    for i, ch in enumerate(text):
-        p = [GN[int(k)] for k in GLYPHS[int(ch)]]
-        a, b = (0, -i * 2.9) if vert else (i * 1.75, 0)
-        out.append(line(S, [(u + (x + a) * size / 2 / S.ku, v + (y + b) * size / 2 / S.kv) for x, y in p], w or size * .09, size * .06, col, off, mat=mat, seg=1))
-    return out
 
 
 # ================================================================ skeleton (arms out to the side, legs straight)
@@ -442,611 +413,302 @@ m.bone('wbl', (.97, AY, SHZ + .05), (1.15, AY, SHZ + .05), 'arm2.L')
 GRIP = V(-1.066, AY, SHZ - .036)
 m.bone('sword', GRIP, GRIP + (0, -.4, 0), 'hand.R')
 
-# ================================================================ bodysuit
+KX = HIPX + .016
+CAPSEC = [(math.copysign(abs(math.cos(a)) ** .55, math.cos(a)), math.copysign(abs(math.sin(a)) ** .55, math.sin(a))) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]     # rounded bar
+
+
+def flip_y(gs):
+    """The same parts for the other face of a flat thing."""
+    out = []
+    for g in flat_list(gs):
+        h = g.copy()
+        h.v = h.v * (1, -1, 1)
+        h.f = [q[::-1] for q in h.f]
+        out.append(h)
+    return out
+
+
+# ================================================================ undersuit: one smooth skin
 
 core = tube([(0, .02, 1.13), (0, .02, 1.22), (0, .018, 1.32), (0, .012, 1.43), (0, .004, 1.56), (0, .0, 1.69), (0, .008, 1.80), (0, .016, 1.88), (0, .012, 1.98)],
-            [(.10, .085), (.140, .105), (.122, .098), (.104, .084), (.128, .098), (.158, .112), (.150, .098), (.075, .066), (.050, .052)], 20, 5)
+            [(.10, .085), (.138, .105), (.116, .096), (.100, .084), (.130, .100), (.162, .114), (.150, .098), (.075, .066), (.050, .052)], 28, 6)
 bits = [core]
-for q in (1, -1):
-    bits += [ball((.092, .036, .060), 14, 10).move(q * .080, -.076, 1.725),
-             tube([(q * .162, .045, 1.78), (q * .150, .048, 1.64), (q * .100, .035, 1.46)], [.045, .050, .025], 10, 4),
-             tube([(q * .03, .035, 1.95), (q * .10, .028, 1.885), (q * .20, .012, 1.845)], [.038, .050, .056], 10, 4),
-             ball((.088, .085, .095), 14, 10).move(q * .078, .070, 1.17),
-             tube([(q * .105, .015, 1.22), (q * .120, .0, 1.08), (q * .127, -.012, .92), (q * .128, -.018, .775)], [(.098, .104), (.094, .102), (.076, .082), (.050, .054)], 16, 5),
-             tube([(q * .150, -.045, 1.12), (q * .162, -.055, 1.0), (q * .142, -.045, .84)], [.040, .050, .028], 10, 4),
-             tube([(q * .085, -.060, 1.10), (q * .098, -.066, .96), (q * .112, -.055, .83)], [.034, .042, .026], 10, 4),
-             tube([(q * .110, .070, 1.10), (q * .120, .062, .97), (q * .125, .035, .82)], [.042, .046, .024], 10, 4),
-             tube([(q * .045, -.082, 1.60), (q * .045, -.074, 1.46), (q * .040, -.080, 1.32)], [.030, .028, .026], 8, 4)]
-raw = fuse(bits, voxel=.014, smooth=5, tris=60000)
-suit = raw.copy().decimate(5200)
-suit.grad(*SUIT, 'z', .8, 1.9).tint(SUIT[0], lambda v, n: .7 * smoothstep(n[:, 1], -.2, .9))
-suit.tint('#1d9aa6', lambda v, n: .5 * smoothstep(-n[:, 1] + .5 * n[:, 2], .5, 1.1)).use('skin').surface('weave', 1.2, .8)
+for q in SIDES:
+    bits += [ball((.104, .026, .066), 20, 14).move(q * .078, -.078, 1.730),
+             tube([(q * .162, .045, 1.78), (q * .150, .048, 1.64), (q * .100, .035, 1.46)], [.045, .050, .025], 14, 5),
+             tube([(q * .03, .035, 1.95), (q * .10, .028, 1.885), (q * .20, .012, 1.845)], [.038, .050, .056], 14, 5),
+             ball((.088, .085, .095), 20, 14).move(q * .078, .070, 1.17),
+             tube([(q * .105, .015, 1.22), (q * .120, .0, 1.08), (q * .127, -.012, .92), (q * .128, -.018, .775)], [(.098, .104), (.096, .104), (.074, .080), (.048, .052)], 20, 6)]
+raw = fuse(bits, voxel=.013, smooth=12, tris=60000)
+suit = raw.copy().decimate(6000)
+suit.grad(*SUIT, 'z', .8, 1.9).tint(SUIT[0], lambda v, n: .6 * smoothstep(n[:, 1], -.1, .9)).use('skin').surface('smooth')
 m.add(suit, bones=['hips', 'waist', 'chest', 'neck', 'clav.L', 'clav.R', 'leg1.L', 'leg1.R'], power=5)
 torso_only = Geo(raw.v, [f for f in raw.f if raw.v[list(f)][:, 2].min() > 1.16])
-TORSO = cast(torso_only, [(0, .012, 1.18), (0, .012, 1.90)], .13)     # v = (z - 1.18) / .72
+TORSO = cast(torso_only, [(0, .012, 1.18), (0, .012, 1.90)], .13)     # u: degrees from the front, + to its left; v = (z - 1.18) / .72
+HIPF = cast(raw, [(0, .012, 1.10), (0, .012, 1.30)], .13)
 thigh_only = Geo(raw.v, [f for f in raw.f if raw.v[list(f)][:, 0].min() > .004 and raw.v[list(f)][:, 2].max() < 1.24])
 THIGH = cast(thigh_only, [(.128, -.018, .76), (.115, .008, 1.22)], .09, reach=.3)
+TOPS = seen(torso_only, 'z', 1)
 tz = lambda z: (z - 1.18) / .72
-tp = lambda pts: [(u, tz(z)) for u, z in pts]
-sym_u = lambda pts: [(-u, v) for u, v in pts]
+T = lambda pts: [(p[0], tz(p[1]), *p[2:]) for p in pts]
+TB = lambda pts: [(180 - p[0], tz(p[1]), *p[2:]) for p in pts]
+HF = lambda pts: [(p[0], (p[1] - 1.10) / .20, *p[2:]) for p in pts]
 
-# ---------------------------------------------------------------- chest: layered plates round a hexagonal core
-LEFT_RIGHT = (1, -1)
-for q in LEFT_RIGHT:
-    k = lambda pts: tp([(q * u, z) for u, z in pts])
-    pec = [(5, 1.700), (10, 1.775), (26, 1.812), (56, 1.806), (70, 1.755), (64, 1.690), (44, 1.655), (16, 1.640)]
-    put('chest', panel(TORSO, k(pec), .024, .008, groove=(.022, .005, .004), bulge=.006),
-        neon(TORSO, k([(22, 1.670), (43, 1.682), (57, 1.712)]), .0045, off=.024),
-        bolts(TORSO, k([(12, 1.755), (30, 1.795), (62, 1.782), (15, 1.660)]), .006, .024),
-        line(TORSO, k([(30, 1.800), (34, 1.752), (50, 1.735), (66, 1.738)]), .0026, .0012, CUT, .0245),
-        vent(TORSO, *k([(47, 1.770)])[0], .040, .020, 3, .024))
-    # Collar bone plate and shoulder strap.
-    put('chest', panel(TORSO, k([(14, 1.788), (18, 1.835), (30, 1.862), (62, 1.846), (66, 1.818), (30, 1.822)]), .016, .005, col=CARB2),
-        panel(TORSO, k([(3, 1.782), (3, 1.842), (12, 1.850), (12, 1.790)]), .012, .004, col=CARB2))
-    # Rib blades, each over the one below.
-    for i in range(4):
-        z, w = 1.628 - .046 * i, 70 - 7 * i
-        rb = [(17 + 2 * i, z - .022), (20 + 2 * i, z + .008), (w - 12, z + .044), (w + 14, z + .036), (w + 6, z + .006), (w - 16, z - .006)]
-        put('chest' if i < 3 else 'waist', panel(TORSO, k(rb), .017 - .002 * i, .005, col=CARB if i % 2 == 0 else CARB2),
-            line(TORSO, k([(24 + 2 * i, z - .006), (w - 10, z + .024), (w + 6, z + .022)]), .0022, .0010, CUT, .0175 - .002 * i))
-        put('chest' if i < 3 else 'waist', neon(TORSO, k([(w - 6, z + .024), (w + 6, z + .021)]), .0035, ICE, CY, .0168 - .002 * i))
-    # Flank: woven muscle cords and a side plate.
-    for i in range(5):
-        u0 = 74 + 11 * i
-        P = [TORSO.at(q * (u0 - 8 + 16 * t), tz(1.33 + .25 * t), .004)[0] for t in np.linspace(0, 1, 6)]
-        put(None, cable(P, .0105, ('#0b3c4a', '#2796a4') if i % 2 else CARB2, 6, 3), bones=['hips', 'waist', 'chest'], power=5)
-    # Abdomen: four rows of small plates.
-    for i in range(4):
-        z = 1.530 - .056 * i
-        a = [(3.5, z - .022), (3.5, z + .024), (22 - i, z + .030), (34 - 2 * i, z + .014), (30 - 2 * i, z - .020), (14, z - .030)]
-        put('waist' if i < 3 else 'hips', panel(TORSO, k(a), .013, .0045, col=CARB2 if i % 2 else CARB, bulge=.003, step=(.009, -.0025)))
-        b = [(37 - 2 * i, z - .016), (41 - 2 * i, z + .018), (56 - i, z + .030), (58 - i, z - .002)]
-        put('waist' if i < 3 else 'hips', panel(TORSO, k(b), .009, .004, col=SUIT, edge='#49b8c4', mat='skin'))
-    # Shoulder blade plate with a fin and thruster slots.
-    bl = [(112, 1.60), (106, 1.74), (118, 1.82), (150, 1.845), (163, 1.80), (161, 1.66), (146, 1.575)]
-    put('chest', panel(TORSO, k(bl), .024, .008, groove=(.016, .005, .004), bulge=.004), vent(TORSO, *k([(140, 1.755)])[0], .058, .055, 5, .026, .008),
-        neon(TORSO, k([(118, 1.655), (122, 1.700), (150, 1.700)]), .0045, off=.024),
-        bolts(TORSO, k([(113, 1.735), (154, 1.822), (148, 1.602), (154, 1.68)]), .006, .024))
-    lb = [(120, 1.48), (116, 1.565), (140, 1.560), (158, 1.52), (158, 1.42), (138, 1.41)]
-    put('waist', panel(TORSO, k(lb), .015, .005, col=CARB2, step=(.012, -.003)), line(TORSO, k([(124, 1.50), (142, 1.50), (150, 1.45)]), .0024, .001, CUT, .013))
-# Sternum: spear-shaped keel with the reactor.
-keel = [(0, 1.560), (-7, 1.625), (-12, 1.70), (-7, 1.785), (0, 1.80), (7, 1.785), (12, 1.70), (7, 1.625)]
-put('chest', panel(TORSO, tp(keel), .034, .010, col=GUN, mat='metal', surf=('metal', 1, .7)))
-CP, CN = TORSO.at(0, tz(1.715), .036)
-CN = unit(CN * (0, 1, 1))
-hexr = lambda r, n=6, a0=30: [(r * math.cos(math.radians(a0 + 360 / n * i)), r * math.sin(math.radians(a0 + 360 / n * i))) for i in range(n)]
-put('chest', aimed([panel(FLAT, hexr(.040), .014, .006, .02, col=CHROME, mat='metal', surf=None),
-                    panel(FLAT, hexr(.028), .017, .004, .0, col=(CUT, CUT), edge=CUT, mat='metal', surf=None),
-                    panel(FLAT, hexr(.021), .021, .006, .0, col=HOT, edge='#ffffff', mat=MG, surf=None),
-                    studs(np.array([(x, -.012, z) for x, z in hexr(.0355, 6, 0)]), np.tile(V(0, -1, 0), (6, 1)), .0042)],
-                   CP - CN * .004, np.cross(V(1, 0, 0), -CN) * -1, CN))
-put('chest', neon(TORSO, tp([(0, 1.578), (0, 1.664)]), .0055, off=.033))
-for q in LEFT_RIGHT:
-    put('chest', line(TORSO, tp([(q * 6, 1.76), (q * 9, 1.70), (q * 4.5, 1.60)]), .0022, .001, CUT, .0345))
+# ================================================================ torso plates
 
-# Trapezius, hips and seat: woven patches with piping, so that no part of the suit is left bare.
-TOPS = top_of(torso_only)
-HIPF = cast(raw, [(0, .012, 1.10), (0, .012, 1.30)], .13)
-hz = lambda pts: [(u, (z - 1.10) / .2) for u, z in pts]
-CORD = ('#0a3a48', '#2fb0bd')
-for q in LEFT_RIGHT:
-    k = lambda pts: [(q * u, v) for u, v in pts]
-    put('chest', panel(TOPS, k([(.064, -.030), (.076, .052), (.125, .060), (.178, .042), (.186, -.018), (.150, -.052), (.092, -.052)]), .011, .004, col=CARB2, groove=(.010, .003, .003)),
-        neon(TOPS, k([(.094, -.030), (.140, -.028), (.166, -.004)]), .0036, off=.011), bolts(TOPS, k([(.084, .040), (.160, .034)]), .005, .011))
-    put('hips', panel(HIPF, hz(k([(17, 1.215), (24, 1.246), (52, 1.250), (60, 1.216), (44, 1.178), (24, 1.176)])), .007, .003, col=CARB2, surf=('scales', .5, .8)),
-        line(HIPF, hz(k([(10, 1.165), (26, 1.166), (50, 1.170), (66, 1.206)])), .0036, .004, CORD, .001, mat='cloth'), line(HIPF, hz(k([(12, 1.150), (30, 1.150), (56, 1.156), (72, 1.192)])), .0024, .003, CUT, .0005, mat='cloth'))
-    put('hips', panel(HIPF, hz(k([(112, 1.238), (122, 1.250), (160, 1.250), (171, 1.225), (165, 1.150), (142, 1.112), (120, 1.150)])), .012, .005, col=CARB2, groove=(.012, .004, .003), bulge=.004),
-        neon(HIPF, hz(k([(128, 1.180), (136, 1.215), (156, 1.224)])), .0040, ICE, CY, .012), bolts(HIPF, hz(k([(120, 1.232), (164, 1.232), (142, 1.128)])), .0055, .012))
+put('chest', plate_(TORSO, T([(5, 1.812, 1), (34, 1.846), (66, 1.822), (86, 1.742), (68, 1.668), (36, 1.632), (5, 1.652, 1)]), .020, .008, seam=.013, bulge=.003),
+    neon(TORSO, T([(6, 1.632), (36, 1.608), (70, 1.644), (94, 1.735), (92, 1.79)]), .0075, ICE, CY, .002),
+    plate_(TORSO, TB([(17, 1.850), (50, 1.856), (82, 1.800), (74, 1.705), (46, 1.640), (17, 1.575, 1)]), .020, .008, seam=.013, bulge=.008),
+    neon(TORSO, TB([(86, 1.780), (78, 1.690), (48, 1.622), (20, 1.555)]), .0070, HOT, MG, .002),
+    plate_(TOPS, [(.052, -.050), (.115, -.056), (.180, -.040), (.188, .040), (.118, .070), (.052, .060)], .016, .007, col=ARM2), mirror=True)
+RC, RN = TORSO.at(0, tz(1.728), .004)
+put('chest', plate_(TORSO, T([(0, 1.800, 1), (17, 1.735), (0, 1.625, 1), (-17, 1.735)]), .026, .008, col=CHROME, mat='metal', edge='#ffffff', bulge=.004), lens(.022, RC + RN * .026, RN, ICE, CY))
+put('waist', plate_(TORSO, T([(46, 1.585), (80, 1.628), (108, 1.590), (102, 1.470), (82, 1.372), (58, 1.350), (60, 1.470)]), .016, .007, seam=.011, col=ARM2),
+    plate_(TORSO, TB([(17, 1.545), (46, 1.600), (68, 1.628), (72, 1.545), (50, 1.430), (20, 1.350), (16, 1.42)]), .016, .007, seam=.011, col=ARM2), mirror=True)
+for i, (z, w) in enumerate(((1.560, 34), (1.482, 38), (1.404, 36))):
+    put('waist', plate_(TORSO, T([(0, z - .040), (w * .6, z - .032), (w, z + .002), (w * .9, z + .032), (0, z + .026), (-w * .9, z + .032), (-w, z + .002), (-w * .6, z - .032)]), .017, .007))
+# Spine: eleven shields that overlap downwards, each with its light.
+for i in range(11):
+    z = 1.895 - .064 * i
+    w = (13, 15, 16, 16, 15, 14, 13.5, 13, 13, 12.5, 11.5)[i]
+    b = 'chest' if z > 1.54 else 'waist' if z > 1.36 else 'hips'
+    put(b, plate_(TORSO, TB([(0, z - .044, 1), (w * .8, z - .004), (w, z + .024), (0, z + .034), (-w, z + .024), (-w * .8, z - .004)]), .030, .009, .010, col=ARM3, bulge=.010, c=(180, tz(z + .004))),
+        plate_(TORSO, TB([(0, z - .022, 1), (w * .42, z + .012), (0, z + .018), (-w * .42, z + .012)]), .043, .003, 0, 1, col=HOT, edge='#ffffff', mat=MG, surf=None, c=(180, tz(z + .003))))
 
-# ---------------------------------------------------------------- spine: lit vertebrae, ports and hoses
-BACK = front_of(torso_only, -1)
-for i, z in enumerate(np.linspace(1.885, 1.255, 11)):
-    b = 'chest' if z > 1.52 else 'waist' if z > 1.36 else 'hips'
-    P, N = BACK.at(0, z, 0)
-    N = unit(N * (0, 1, 1))
-    up = np.cross(N, V(1, 0, 0))
-    if up[2] < 0:
-        up = -up
-    s = 1.0 + .35 * math.sin(math.pi * min(i / 6, 1)) if i < 7 else 1.18 - .06 * (i - 7)
-    L = .032 + .040 * math.sin(math.pi * (i + .6) / 11)
-    body = hull([(.020 * s, -.004, -.018), (.020 * s, -.004, .018), (.012 * s, -.036, -.014), (.012 * s, -.036, .014), (.030 * s, .012, -.012), (.030 * s, .012, .014)],
-                0, CHROME, 'metal', ('metal', 1, .6), True)
-    wing = [hull([(q * .018 * s, -.004, -.009), (q * .018 * s, -.004, .010), (q * .018 * s, -.026, 0), (q * .062 * s, .006, .022), (q * .060 * s, .012, .010), (q * .062 * s, -.004, .016)],
-                 0, GUN, 'metal', ('metal', 1, .6)) for q in LEFT_RIGHT]
-    fin = slab([(0, -.016), (.030, -.012), (.030 + L, .012 + L * .55), (.026, .016), (0, .016)], .011, ch=.003, col=CARB, inner=0).rot(0, 0, -90).move(0, -.004, 0)
-    glow = hull([(.013 * s, -.002, -.0315), (.013 * s, -.002, -.0165), (.009 * s, -.030, -.030), (.009 * s, -.030, -.018)], 0, ICE, CY, None, True)
-    face = aimed([body, wing, fin, glow, studs(V((.021 * s, -.022, 0), (-.021 * s, -.022, 0)), V((1, -.5, 0), (-1, -.5, 0)), .005, HOT, mat=MG)], P, up, N)
-    put(b, face)
-    if i in (1, 3, 5, 7, 9):          # a socket each side, with a hose that dives under the armour
-        for q in LEFT_RIGHT:
-            u = q * (.066 + .010 * math.sin(i))
-            Q, M = BACK.at(u, z - .028, .006)
-            put(b, aimed([turned([(0, .0), (.017, .0), (.017, .014), (.012, .018), (.010, .012), (0, .012)], 10), ], Q, M, (0, 0, 1)),
-                aimed([turned([(0, .0125), (.0095, .0125)], 8, (HOT if i % 4 == 1 else ICE), MG if i % 4 == 1 else CY)], Q, M, (0, 0, 1)))
-            if i in (3, 5, 7):
-                E, EN = BACK.at(q * .125, z - .085, 0)
-                put(b, cable([Q + M * .010, Q + M * .045 + V(q * .010, 0, -.012), (Q + E) / 2 + V(q * .014, .045, -.030), E], .0075, RUB, 6, 4, bands=5),
-                    cable([Q + V(0, 0, .012), Q + M * .030 + V(q * .012, 0, .016), (Q + E) / 2 + V(q * .030, .028, .0), E + V(q * .012, 0, .03)], .0055, ('#0b3c4a', '#2ba9b8'), 5, 4))
+# Neck and gorget.
+put('neck', limb([(0, .016, 1.86), (0, .012, 1.94), (0, -.004, 2.06)], [.060, .050, .050], SUIT, 'skin', 16, 4), [hoop(.053, .0075, (0, -.12, 1), (0, .012 - .011 * i, 1.945 + .030 * i), 26, 8, DARK) for i in range(3)])
+GG = rod([(0, .014, 1.850), (0, .012, 1.935)], [(.086, .094), (.066, .068)])
+put('chest', grid(GG, np.linspace(0, 360, 36, endpoint=False), (0, .3, .6, .85, 1), .0, ARM2, lip=.012, wrap=True), line(GG, [(a, 1.0) for a in range(0, 360, 12)], .007, .006, CHROME, 0, True))
 
-# ---------------------------------------------------------------- neck
-put('neck', *[ringx(.056 - .0016 * i, .0075, (0, .12, 1), (0, .012 - .002 * i, 1.905 + .0165 * i), 16, 6, RUB, 'bone') for i in range(7)],
-    ringx(.050, .0045, (0, .12, 1), (0, .005, 1.962), 18, 5, HOT, MG))
-for q in LEFT_RIGHT:
-    put('neck', cable([(q * .040, .055, 1.90), (q * .058, .045, 1.96), (q * .050, .03, 2.04)], .009, GUN, 6, 3, 'metal', 4),
-        cable([(q * .052, -.028, 1.89), (q * .056, -.038, 1.95), (q * .046, -.045, 2.03)], .0075, RUB, 6, 3, bands=4))
-put('chest', panel(rod([(0, .012, 1.855), (0, .012, 1.915)], [(.088, .098), (.066, .072)]), [(-150, 0), (-150, .7), (-60, 1), (-24, .75), (0, .35), (24, .75), (60, 1), (150, .7), (150, 0)],
-                   .012, .005, col=GUN, mat='metal', surf=('metal', 1, .6), c=(0, .3), inner=0))
+# ================================================================ belt and hips
 
-# ================================================================ belt, hips, throwing shards
-
-BELT = rod([(0, .018, 1.262), (0, .018, 1.332)], [(.106, .136), (.102, .126)], sq=.9)
-for i in range(16):
-    a = 360 / 16 * i + 11.25
-    if abs((a + 180) % 360 - 180) < 14:
-        continue
-    put('hips', panel(BELT, [(a - 9.5, .14), (a - 9.5, .86), (a + 9.5, .86), (a + 9.5, .14)], .012, .004, col=CARB2 if i % 2 else GUN, inner=0, mat='bone' if i % 2 else 'metal',
-                      surf=('weave', 1.7, .7) if i % 2 else ('metal', 1, .6)))
-for v in (.06, .94):
-    put('hips', line(BELT, [(a, v) for a in range(0, 360, 12)], .006, .008, GUN, closed=True, seg=.05))
-put('hips', panel(BELT, [(-20, .2), (-12, 1.15), (12, 1.15), (20, .2), (0, -.55)], .026, .007, col=CHROME, mat='metal', surf=('metal', 1, .6), step=(.010, -.004)),
-    panel(BELT, [(-7, .30), (0, .85), (7, .30), (0, -.15)], .030, .004, col=HOT, edge='#ffffff', mat=MG, surf=None, inner=0))
-# Cod plate and seat plates, over the suit.
-put('hips', panel(TORSO, tp([(-17, 1.262), (17, 1.262), (10, 1.205), (3, 1.178), (-3, 1.178), (-10, 1.205)]), .018, .006, col=CARB, groove=(.012, .004, .003)))
-for q in LEFT_RIGHT:
-    # Three lames that ride on the hip and swing with the thigh.
-    H = rod([(q * .128, .015, 1.04), (q * .150, .018, 1.17), (q * .142, .02, 1.285)], [(.112, .062), (.122, .066), (.098, .050)], (q, 0, 0))
-    s = lambda pts: [(q * u, v) for u, v in pts]        # u: + is the front on both sides
-    b = 'tas.L' if q > 0 else 'tas.R'
-    put(b, panel(H, s([(-62, .62), (-50, .96), (46, .98), (66, .70), (58, .50), (10, .38), (-48, .44)]), .010, .006, col=CARB2),
-        panel(H, s([(-54, .40), (-60, .66), (0, .74), (64, .62), (56, .34), (14, .20), (-34, .24)]), .021, .007, groove=(.014, .005, .004)),
-        panel(H, s([(-40, .22), (-46, .44), (4, .50), (50, .40), (40, .14), (10, -.06), (-18, .04)]), .032, .008, step=(.014, -.003)),
-        neon(H, s([(-30, .30), (6, .36), (36, .28)]), .005, off=.029),
-        neon(H, s([(-48, .56), (-20, .62)]), .0038, ICE, CY, .021),
-        bolts(H, s([(-54, .60), (57, .56), (0, .68), (-42, .88), (40, .90)]), .006, .021 if q else 0),
-        vent(H, *s([(40, .82)])[0], .036, .022, 3, .010))
-
-
-def shard(L=.15, w=.030, mat=MG, col=HOT):
-    """Throwing blade: chrome kite with a lit edge and an eyelet."""
-    return [slab([(0, 0), (w * .45, L * .10), (w * .30, L * .26), (w * .62, L * .42), (0, L), (-w * .62, L * .42), (-w * .30, L * .26), (-w * .45, L * .10)], .008, ch=.0025, col=CHROME, mat='metal',
-                 surf=('metal', 1, .6), inner=0),
-            line(FLAT, [(w * .56, L * .43), (w * .02, L * .95)], .0032, .003, col, .003, mat=mat, seg=1),
-            line(FLAT, [(-w * .56, L * .43), (-w * .02, L * .95)], .0032, .003, col, .003, mat=mat, seg=1),
-            line(FLAT, [(0, L * .32), (0, L * .70)], .0028, .002, CUT, .004, seg=1), studs(V((0, -.004, L * .17)), V((0, -1, 0)), .0052, (CUT, CUT))]
-
-
-for i in range(4):                       # a fan of four on the right hip, three on the back
-    a = -100 - 13 * i
-    P, N = BELT.at(a, .25, .040)
-    d = unit(V(-.10 - .05 * i, .10 + .14 * i, -1))
-    put('hips', aimed(shard(.175), P + N * .002 - d * .02, d, N), aimed([slab([(-.013, -.03), (.013, -.03), (.013, .022), (-.013, .022)], .016, ch=.003, col=GUN, mat='metal', surf=('metal', 1, .6), inner=0)], P - N * .006, d, N))
+BELT = rod([(0, .018, 1.245), (0, .018, 1.330)], [(.122, .152), (.110, .134)])
+put('hips', grid(BELT, np.linspace(0, 360, 44, endpoint=False), (0, .08, .5, .92, 1), .0, ARM2, lip=.012, wrap=True),
+    [line(BELT, [(a, v) for a in range(0, 360, 10)], .006, .005, CHROME, 0, True) for v in (.06, .94)],
+    plate_(HIPF, HF([(0, 1.300), (22, 1.290), (30, 1.235), (14, 1.150), (0, 1.070, 1), (-14, 1.150), (-30, 1.235), (-22, 1.290)]), .024, .008, seam=.011),
+    plate_(HIPF, HF([(180, 1.290), (202, 1.285), (210, 1.220), (196, 1.130), (180, 1.050, 1), (164, 1.130), (150, 1.220), (158, 1.285)]), .024, .008, seam=.011))
+BC, BN = BELT.at(0, .5)
+put('hips', lens(.021, BC + BN * .008, BN, HOT, MG, CHROME))
+TF = rod([(.120, .015, 1.290), (.136, .008, .985)], [(.122, .124), (.132, .134)], (1, -.30, 0))
+put('tas.L', plate_(TF, [(0, -.05), (44, .02), (58, .26), (50, .58), (20, .86), (-6, 1.10, 1), (-32, .78), (-54, .48), (-58, .22), (-44, .02)], .020, .009, .014, seam=.014, bulge=.008, axis=1, col=(ARM[1], ARM[0])), mirror=True)
+put('tas.L', neon(TF, [(30, .10), (36, .42), (10, .76), (-6, .96)], .0075, HOT, MG, .020))
+# Three throwing blades, nested on the right hip plate.
 for i in range(3):
-    P, N = BELT.at(158 + 14 * i, .25, .034)
-    d = unit(V(.12 * (1 - i), .22, -1))
-    put('hips', aimed(shard(.15, .028, CY, ICE), P - d * .015, d, N), aimed([slab([(-.012, -.03), (.012, -.03), (.012, .02), (-.012, .02)], .016, ch=.003, col=GUN, mat='metal', surf=('metal', 1, .6), inner=0)], P - N * .006, d, N))
-for a, w, hh in ((52, .034, .060), (78, .030, .050), (104, .034, .064)):      # pouches on the left
-    P, N = BELT.at(a, .45, .012)
-    hw, o = w, .022
-    put('hips', aimed([hull([(x, y, z) for x in (-hw, hw) for y, z in ((0, .02), (0, -hh), (-o, .012), (-o * 1.15, -hh * .45), (-o, -hh * .95))], .004, SUIT, 'cloth', ('leather', .5, .8)),
-                       panel(FLAT, [(-hw * 1.08, -.018), (-hw * 1.08, .020), (hw * 1.08, .020), (hw * 1.08, -.018), (0, -.034)], .028, .004, .02, col=CARB2),
-                       studs(V((0, -.030, -.010)), V((0, -1, 0)), .006, ICE, mat=CY)], P, (0, 0, 1), N))
+    p, n_ = TF.at(-30 + 24 * i, .16 + .05 * abs(i - 1), .046)
+    d = unit(TF.at(-20 + 14 * i, .85, .040)[0] - p)
+    g = aimed(leaf_blade(.185, .040, .014, CHROME, 'metal', (ICE, CY), .3, 0), p, d, n_)
+    put('tas.R', [Geo(q.v * (-1, 1, 1), [f[::-1] for f in q.f], q.col, q.mat, q.sharp) for q in g])
 
 # ================================================================ legs
 
-TH = lambda pts: pts
-plate_a = [(-44, .34), (-30, .17), (4, .11), (46, .20), (74, .42), (70, .80), (36, .93), (-6, .90), (-40, .70)]
-put('leg1.L', panel(THIGH, plate_a, .020, .008, groove=(.018, .005, .004), bulge=.006, seg=.03),
-    panel(THIGH, [(-20, .36), (-10, .26), (30, .30), (46, .46), (40, .66), (8, .72), (-18, .60)], .029, .007, .01, col=CARB2, step=(.012, -.003)),
-    neon(THIGH, [(56, .30), (66, .46), (62, .74)], .005, off=.020), neon(THIGH, [(-30, .28), (-36, .42)], .0035, ICE, CY, .020),
-    neon(THIGH, [(4, .36), (4, .50), (22, .60)], .0045, off=.0265),
-    bolts(THIGH, [(-36, .62), (-2, .84), (40, .86), (36, .24), (2, .17)], .0062, .020), glyphs(THIGH, 30, .40, .018, '03', off=.027),
-    line(THIGH, [(-38, .50), (-26, .56), (-26, .74), (-4, .80), (36, .78)], .0026, .0012, CUT, .0205), mirror=True)
-put('leg1.L', panel(THIGH, [(86, .24), (100, .16), (134, .26), (146, .50), (134, .74), (98, .80), (84, .62)], .016, .006, col=CARB2, groove=(.012, .004, .003)),
-    vent(THIGH, 114, .50, .050, .060, 5, .017, .008), bolts(THIGH, [(96, .24), (138, .50), (96, .72)], .0055, .016), mirror=True)
-for i in range(6):                       # cords down the back of the thigh and a pair of straps
-    u = 160 + 13 * i
-    P = [THIGH.at(u, t, .003)[0] for t in np.linspace(.12, .86, 7)]
-    put(None, cable(P, .011, ('#0b3c4a', '#2796a4') if i % 2 else CARB2, 6, 3), bones=['leg1.L', 'hips'], power=6, mirror=True)
-put('leg1.L', panel(THIGH, [(-58, .34), (-54, .66), (-74, .86), (-112, .84), (-128, .62), (-120, .36), (-88, .26)], .008, .004, col=CARB2, surf=('scales', .5, .8), step=(.012, -.002)),
-    neon(THIGH, [(-74, .42), (-72, .62), (-92, .74)], .0036, ICE, CY, .007), line(THIGH, [(-48, .22), (-86, .17), (-126, .26)], .0036, .004, CORD, .001, mat='cloth'), mirror=True)
-for v in (.24, .78):
-    put('leg1.L', line(THIGH, [(a, v) for a in range(74, 318, 20)], .011, .016, CARB2, .004, mat='cloth', seg=.08), mirror=True)
-    P, N = THIGH.at(176, v, .010)
-    put('leg1.L', aimed([slab([(-.020, -.017), (.020, -.017), (.020, .017), (-.020, .017)], .024, ch=.004, col=CHROME, mat='metal', surf=('metal', 1, .6), inner=0)], P, (0, 0, 1), N), mirror=True)
-
-# Knee: two discs on a pin, a lit ring, a faceted cap.
-KX, KY, KZ = .128, -.02, .735
-put('leg2.L', turned([(0, -.054), (.020, -.054), (.026, -.050), (.036, -.050), (.042, -.044), (.042, -.030), (.030, -.026), (.030, .026), (.042, .030), (.042, .044), (.036, .050), (.026, .050), (.020, .054), (0, .054)], 16, GUN, 'metal', 'x').move(KX, KY, KZ),
-    [ringx(.0315, .0045, 'x', (KX + q * .051, KY, KZ), 16, 5, HOT, MG) for q in LEFT_RIGHT],
-    [studs(np.array([(KX + q * .050, KY + .023 * math.cos(a), KZ + .023 * math.sin(a)) for a in np.arange(5) * 2 * np.pi / 5]), np.tile(V(q, 0, 0), (5, 1)), .0045) for q in LEFT_RIGHT], mirror=True)
-KC = rod([(KX, -.012, .640), (KX, -.022, .735), (KX, -.012, .845)], [(.066, .058), (.078, .064), (.074, .064)])
-put('knee.L', panel(KC, [(-52, .44), (-34, .78), (-12, .98), (12, .98), (34, .78), (52, .44), (30, .14), (0, -.05), (-30, .14)], .030, .016, .020, groove=(.026, .004, .003)),
-    panel(KC, [(-16, .42), (0, .72), (16, .42), (0, .16)], .040, .006, .005, col=CHROME, mat='metal', surf=('metal', 1, .6), inner=0),
-    neon(KC, [(-34, .46), (-22, .70)], .0045, off=.022), neon(KC, [(34, .46), (22, .70)], .0045, off=.022),
-    bolts(KC, [(-40, .48), (40, .48), (0, .90)], .006, .024), mirror=True)
-
-# Shin: a carbon spar with a guard in front, a heel fin, hoses and the clamp of the running blade.
-spar = hull([(KX + sx * w, y, z) for sx in (-1, 1) for w, y, z in ((.030, -.045, .69), (.030, .028, .70), (.024, -.052, .56), (.028, .045, .55), (.022, -.012, .455), (.024, .052, .455))], .005, CARB2)
-put('leg2.L', spar, mirror=True)
-SG = rod([(KX, .055, .40), (KX, .022, .54), (KX, .000, .70)], [(.052, .040), (.080, .056), (.084, .060)])
-put('leg2.L', panel(SG, [(-80, .93), (-40, 1.02), (0, .93), (40, 1.02), (80, .93), (86, .66), (56, .34), (18, .05), (0, -.06), (-18, .05), (-56, .34), (-86, .66)], .018, .008, .014, groove=(.018, .005, .004), c=(0, .6), bulge=.004),
-    panel(SG, [(0, .20), (-20, .50), (-15, .84), (0, .78), (15, .84), (20, .50)], .028, .009, .01, col=CARB2),
-    neon(SG, [(-34, .36), (-52, .60), (-48, .86)], .005, off=.018), neon(SG, [(34, .36), (52, .60), (48, .86)], .005, off=.018),
-    neon(SG, [(0, .32), (0, .66)], .0042, ICE, CY, .028),
-    bolts(SG, [(-66, .84), (66, .84), (-62, .62), (62, .62)], .0062, .018), mirror=True)
-for q in LEFT_RIGHT:                     # calf cheeks
-    cf = [(.045, .425), (.082, .52), (.118, .64), (.092, .70), (.030, .69), (.016, .58)]
-    put('leg2.L', each([slab([(y, z) for y, z in cf], .014, ch=.005, groove=(.012, .004, .003), col=CARB),
-                        line(FLAT, [(.052, .47), (.080, .55), (.100, .64)], .0048, .004, HOT, .007, mat=MG, seg=1)], lambda g: g.rot(0, 0, 90).scale(q, 1, 1).move(KX + q * .040, 0, 0)), mirror=True)
-fin = slab([(0, 0), (.022, .055), (.115, .175), (.050, .115), (.014, .110), (-.006, .06)], .012, ch=.004, col=CHROME, mat='metal', surf=('metal', 1, .6), inner=0)
-put('leg2.L', fin.rot(0, 0, 90).move(KX, .075, .585), mirror=True)
-for q in LEFT_RIGHT:
-    put('leg2.L', cable([(KX + q * .022, .035, .705), (KX + q * .030, .085, .62), (KX + q * .020, .078, .50), (KX + q * .012, .060, .44)], .011, ('#0b3c4a', '#2796a4'), 6, 4), mirror=True)
-put('leg2.L', cable([(KX, .040, .70), (KX, .100, .61), (KX, .092, .48), (KX, .070, .43)], .009, RUB, 6, 4, bands=9, bcol=('#000000', '#ff5fbe')), mirror=True)
-
-# Running blade: a carbon spring that forks into two toes, with a second leaf inside the bend.
-sec = [(-1, -.6), (-.5, -1), (.5, -1), (1, -.6), (1, .6), (.5, 1), (-.5, 1), (-1, .6)]
+put('leg1.L', plate_(THIGH, [(-48, .22), (0, .12), (34, .10), (60, .30), (64, .60), (38, .86), (4, .94, 1), (-40, .74), (-62, .46)], .020, .008, seam=.013, bulge=.010),
+    plate_(THIGH, [(80, .10), (106, .22), (118, .56), (98, .86, 1), (80, .56)], .018, .008, col=ARM2, bulge=.006),
+    plate_(THIGH, [(136, .22), (180, .10), (222, .24), (218, .62), (180, .82, 1), (142, .60)], .018, .008, col=ARM2, bulge=.008),
+    neon(THIGH, [(68, .04), (72, .32), (71, .62), (60, .90)], .0075, ICE, CY, .002), mirror=True)
+KC = rod([(KX, .002, .660), (KX, -.006, .735), (KX, .004, .830)], [(.058, .054), (.074, .060), (.062, .056)], ridge=.10, rw=50)
+put('knee.L', pebble((.052, .054, .056), (KX, -.006, .735), DARK, 'metal', 16),
+    plate_(KC, [(0, -.12, 1), (44, .16), (72, .50), (50, .84), (0, 1.16, 1), (-50, .84), (-72, .50), (-44, .16)], .012, .008, .02, col=ARM3, bulge=.006), mirror=True)
+KP, KN = KC.at(0, .50)
+put('knee.L', lens(.017, KP + KN * .016, KN, HOT, MG), mirror=True)
+put('leg2.L', limb([(KX, .000, .725), (KX, .014, .62), (KX, .034, .52), (KX, .046, .44)], [(.046, .046), (.052, .056), (.042, .046), (.036, .040)], SUIT, 'skin', 14, 4), mirror=True)
+SG = rod([(KX, .046, .420), (KX, .024, .54), (KX, .004, .690)], [(.050, .046), (.068, .058), (.070, .064)], ridge=.16, rw=46)
+put('leg2.L', plate_(SG, [(0, -.30, 1), (40, .06), (84, .46), (92, .84), (56, 1.02), (0, .94, 1), (-56, 1.02), (-92, .84), (-84, .46), (-40, .06)], .010, .008, .018, seam=.012, c=(0, .5)),
+    plate_(SG, [(124, .10), (180, -.06), (236, .10), (244, .62), (212, .92), (180, 1.0), (148, .92), (116, .62)], .010, .008, .016, col=ARM2, bulge=.012),
+    neon(SG, [(108, .92), (107, .60), (112, .22), (128, .0)], .0065, ICE, CY, .002),
+    aimed(leaf_blade(.215, .058, .018, ARM3, 'bone', (HOT, MG), .30, .12), (KX, .082, .575), (0, .62, .78), (1, 0, 0)), mirror=True)
+# Running blade: a smooth spring leaf that forks into two toes; its rims are lit.
 BL = [(.030, .500), (.062, .405), (.098, .310), (.100, .205), (.058, .110), (-.018, .046)]
 FT = ['leg2.L', 'foot.L', 'toe.L']
-bl = tube([(KX, y, z) for y, z in BL], [(.0105, .034), (.0115, .036), (.012, .037), (.012, .037), (.0115, .036), (.0105, .034)], 8, 6, 'flat', (1, 0, 0), sec, sharp=35)
-put(None, bl.grad('#6d7ba6', CARB[0], 'z', .02, .5).use('bone').surface('weave', 1.7, .7), bones=FT, power=5, mirror=True)
-for q in LEFT_RIGHT:
-    pr = tube([(KX + q * .0185, y, z) for y, z in ((.012, .068), (-.018, .046), (-.085, .020), (-.160, .012), (-.232, .028))],
-              [(.0105, .0155), (.0105, .0155), (.0100, .0165), (.0085, .0160), (.004, .0075)], 8, 5, 'flat', (1, 0, 0), sec, sharp=35)
-    put(None, pr.grad(CARB[0], '#7d8cba', 'y', -.25, .02).use('bone').surface('weave', 1.7, .7), bones=FT, power=5, mirror=True)
-    # Lit edges of the spring, tread blocks and steel claws.
-    E = spline([(KX + q * .0375, y, z) for y, z in BL[1:]] + [(KX + q * .0355, -.085, .020)], 6)
-    put(None, ridge(E, np.tile(V(q, 0, 0), (len(E), 1)), .0052, .003, HOT, mat=MG), bones=FT, power=5, mirror=True)
-    for i in range(5):
-        y = -.060 - .032 * i
-        put('foot.L' if y > -.09 else 'toe.L', block((.029, .024, .012), (.86, .7), 0).move(KX + q * .0185, y, .0045 + .0006 * i).paint('#141726').use('cloth').surface('smooth'), mirror=True)
-    put('toe.L', hull([(KX + q * (.0185 + a * .014), -.205, z) for a in (-1, 1) for z in (.014, .034)] + [(KX + q * .021, -.285, .010), (KX + q * .0185, -.215, .044)], .002, CHROME, 'metal', ('metal', 1, .6), axis='y'), mirror=True)
-lf = tube([(KX, y, z) for y, z in ((.012, .470), (.040, .385), (.066, .305), (.064, .215), (.030, .135), (-.030, .080))], [(.006, .022)] * 5 + [(.005, .018)], 8, 5, 'flat', (1, 0, 0), sec, sharp=35)
-put(None, lf.grad(*CHROME, 'z').use('metal').surface('metal', 1, .6), bones=FT, power=5, mirror=True)
-clamp = lambda y, z, a, w=.046: each([hull([(sx * w, sy * .026, sz * .024) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)], .006, GUN, 'metal', ('metal', 1, .6)),
-                                      studs(np.array([(sx * .030, sy * .027, 0) for sx in (-1, 1) for sy in (-1, 1)]), np.array([(0, sy, 0) for sx in (-1, 1) for sy in (-1, 1)]), .008)], lambda g: g.rot(a, 0, 0).move(KX, y, z))
-put('leg2.L', clamp(.040, .468, 17), clamp(.066, .398, 20, .043), mirror=True)
-put('foot.L', clamp(.030, .096, -58, .041), mirror=True)
-
-# Coil-over shock absorber, stretched between the shin and the blade.
+bl = tube([(KX, y, z) for y, z in BL], [(.0115, .038), (.0125, .040), (.013, .041), (.013, .041), (.0125, .040), (.0115, .036)], 8, 5, 'round', (1, 0, 0), CAPSEC, sharp=180)
+put(None, bl.grad(PEARL[1], ARM[1], 'z', .02, .5).use('bone').surface('smooth'), bones=FT, power=5, mirror=True)
+for q in SIDES:
+    pr = tube([(KX + q * .0195, y, z) for y, z in ((.012, .068), (-.018, .046), (-.085, .020), (-.160, .013), (-.235, .026), (-.285, .018))],
+              [(.0115, .0165), (.0115, .0165), (.0115, .0175), (.0100, .0170), (.0070, .0120), (.002, .002)], 8, 4, 'round', (1, 0, 0), CAPSEC[::2], sharp=180)
+    put(None, pr.grad(ARM[1], PEARL[1], 'y', -.25, .02).use('bone').surface('smooth'), bones=FT, power=5, mirror=True)
+    E = spline([(KX + q * .0415, y, z) for y, z in BL[1:]] + [(KX + q * .0375, -.085, .020)], 7)
+    put(None, ridge(E, np.tile(V(q, 0, 0), (len(E), 1)), .0065, .004, HOT, taper=True, mat=MG), bones=FT, power=5, mirror=True)
+cuff = lambda y, z, a, w, r: each([tube([(0, 0, -.020), (0, 0, .020)], [(w, r), (w, r)], 8, 4, 'round', (0, 1, 0), CAPSEC, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth')], lambda g: g.rot(a, 0, 0).move(KX, y, z))
+put('leg2.L', cuff(.040, .468, 17, .050, .030), mirror=True)
+# Shock absorber between shin and blade.
 sa = lambda t: SK_A + skd * t
 sb = lambda t: SK_B - skd * t
-put('shkA.L', turned([(0, -.020), (.016, -.020), (.019, -.012), (.019, .012), (.026, .018), (.026, .058), (.029, .062), (.029, .070), (.014, .074), (.014, .235), (.011, .240), (0, .240)], 12, GUN).aim(SK_A, skd, (0, -1, 0)),
-    ringx(.0265, .004, skd, sa(.040), 14, 5, ICE, CY), mirror=True)
-put('spr.L', coil(sa(.068), sa(.335), .0225, .0052, 7, ('#a3125f', '#ff6cc0')), mirror=True)
-put('shkB.L', turned([(0, -.020), (.016, -.020), (.019, -.012), (.019, .016), (.027, .022), (.027, .030), (.0085, .034), (.0085, .26), (0, .262)], 12, CHROME).aim(SK_B, -skd, (0, -1, 0)), mirror=True)
-put('leg2.L', hull([(KX + sx * .020, y, z) for sx in (-1, 1) for y, z in ((-.060, .592), (-.070, .560), (-.02, .620), (-.02, .545))], .004, GUN, 'metal', ('metal', 1, .6)), mirror=True)
-put('foot.L', hull([(KX + sx * .024, y, z) for sx in (-1, 1) for y, z in ((-.072, .095), (-.034, .100), (-.082, .045), (-.018, .060))], .004, GUN, 'metal', ('metal', 1, .6)), mirror=True)
+put('shkA.L', turned([(0, -.022), (.014, -.022), (.020, -.014), (.021, .012), (.027, .020), (.027, .060), (.022, .070), (.014, .074), (.014, .235), (.010, .242), (0, .242)], 18, DARK).aim(SK_A, skd, (0, -1, 0)), hoop(.0275, .0045, skd, sa(.040), 20, 8, ICE, CY), mirror=True)
+put('spr.L', coil(sa(.068), sa(.335), .0230, .0062, 6, ('#a3125f', '#ff6cc0'), 6, 12), mirror=True)
+put('shkB.L', turned([(0, -.022), (.014, -.022), (.020, -.014), (.021, .014), (.028, .024), (.022, .034), (.009, .036), (.009, .26), (0, .262)], 18, CHROME).aim(SK_B, -skd, (0, -1, 0)), mirror=True)
+put('leg2.L', limb([(KX, -.012, .600), (KX, -.056, .580)], [(.022, .026), (.020, .020)], DARK, 'metal', 14, 4), mirror=True)
+put('foot.L', limb([(KX, -.006, .062), (KX, -.054, .078)], [(.026, .022), (.022, .018)], DARK, 'metal', 14, 4), mirror=True)
 
-# ================================================================ arms: steel bones, cords, pistons, carbon shells
+# ================================================================ arms
 
 UP = (0, 0, 1)                           # with the arm out to the side, its outer face looks up; +u runs to the front
 AX = lambda x, y=0.0, z=0.0: V(x, AY + y, SHZ + z)
-UA = rod([AX(.27), AX(.42), AX(.585)], [.052, .056, .046], UP)
-FA = rod([AX(.645), AX(.72), AX(.86), AX(.965)], [(.056, .056), (.060, .058), (.047, .045), (.036, .037)], UP)
-put('arm1.L', ball(.058, 18, 12).move(.225, AY, SHZ).grad(*GUN, 'z').use('metal').surface('metal', 1, .6), ringx(.0585, .006, 'x', AX(.236), 20, 5), ringx(.047, .005, 'x', AX(.262), 18, 5, HOT, MG),
-    turned([(0, .25), (.050, .25), (.050, .275), (.040, .285), (.024, .290), (.021, .40), (.024, .405), (.024, .43), (.021, .435), (.021, .55), (.034, .56), (.034, .575), (0, .575)], 14, CHROME, 'metal', 'x').move(0, AY, SHZ), mirror=True)
-for i, u in enumerate((38, 142, 218, 322)):
-    P = [UA.at(u, t, h)[0] for t, h in ((-.02, -.028), (.2, -.016), (.5, -.010), (.8, -.018), (1.02, -.026))]
-    put('arm1.L', cable(P, [.012, .018, .020, .017, .011], SUIT if i % 2 else ('#0b3c4a', '#2796a4'), 8, 4), mirror=True)
-for i, u in enumerate((90, 180, 270)):
-    P = [UA.at(u, t, h)[0] for t, h in ((.0, -.02), (.5, -.004), (1.0, -.018))]
-    if i:
-        put('arm1.L', cable(P, .0075, RUB, 6, 5, bands=7), mirror=True)
-put('arm1.L', panel(UA, [(-62, .22), (-48, .06), (0, -.02), (50, .06), (64, .24), (58, .66), (30, .84), (0, .93), (-34, .82), (-58, .60)], .013, .006, groove=(.013, .004, .003), bulge=.004),
-    panel(UA, [(-26, .30), (0, .18), (28, .32), (22, .60), (0, .70), (-22, .56)], .021, .006, .008, col=CARB2),
-    neon(UA, [(-44, .30), (-42, .56), (-24, .72)], .0045, off=.013), neon(UA, [(-10, .40), (12, .50)], .0035, ICE, CY, .021),
-    bolts(UA, [(48, .22), (46, .60), (0, .06), (0, .82)], .0055, .013), mirror=True)
-put('arm1.L', panel(UA, [(152, .22), (152, .66), (180, .78), (208, .66), (208, .22), (180, .12)], .006, .004, col=CARB2), mirror=True)
-# Elbow: a clevis with a lit pin and a back spike.
-put('arm2.L', turned([(0, -.056), (.022, -.056), (.028, -.050), (.040, -.048), (.044, -.040), (.044, .040), (.040, .048), (.028, .050), (.022, .056), (0, .056)], 16, GUN).move(.615, AY, SHZ),
-    [ringx(.033, .0042, 'z', AX(.615, 0, q * .050), 16, 5, ICE, CY) for q in LEFT_RIGHT], [studs(AX(.615, 0, q * .056), V(0, 0, q), .015, CHROME, 6) for q in LEFT_RIGHT],
-    slab([(-.030, 0), (.045, .018), (.020, .055), (-.016, .150), (-.028, .085), (-.036, .030)], .014, ch=.005, col=CARB, groove=(.010, .003, .003), inner=0).rot(-90, 0, 0).move(.625, AY + .030, SHZ), mirror=True)
-put('arm1.L', [hull([(.555, AY + sy * .032, SHZ + q * .062), (.555, AY - sy * .032, SHZ + q * .050)] + [(x, AY + s2 * .020, SHZ + q * z) for x in (.615, .640) for s2 in (-1, 1) for z in (.056, .066)] + [(.555, AY + .03, SHZ + q * .040), (.555, AY - .03, SHZ + q * .040)], .004, CARB2)
-               for q in LEFT_RIGHT for sy in (1,)], mirror=True)
-# Forearm: a lit core seen through the slits between four shells.
-put('arm2.L', turned([(0, .64), (.034, .64), (.047, .665), (.048, .74), (.040, .84), (.030, .93), (.026, .962), (0, .962)], 14, RUB, 'bone', 'x').move(0, AY, SHZ).surface('smooth'), mirror=True)
-for q in (-1, 1):
-    put('arm2.L', ridge(np.array([FA.at(q * 66, t, -.008)[0] for t in np.linspace(.06, .92, 8)]), np.array([FA.at(q * 66, t)[1] for t in np.linspace(.06, .92, 8)]), .0065, .004, HOT, mat=MG),
-        ridge(np.array([FA.at(q * 124, t, -.008)[0] for t in np.linspace(.10, .90, 8)]), np.array([FA.at(q * 124, t)[1] for t in np.linspace(.10, .90, 8)]), .005, .004, ICE, mat=CY), mirror=True)
-put('arm2.L', panel(FA, [(-56, .10), (-34, -.02), (34, -.02), (56, .10), (54, .74), (36, .98), (0, 1.02), (-36, .98), (-54, .74)], .013, .006, .016, groove=(.012, .004, .003), bulge=.003),
-    bolts(FA, [(-44, .16), (44, .16), (-40, .78), (40, .78)], .0055, .013), mirror=True)
-for q in (-1, 1):
-    put('arm2.L', panel(FA, [(q * 77, .16), (q * 84, .06), (q * 108, .06), (q * 114, .20), (q * 112, .74), (q * 96, .92), (q * 78, .80)], .012, .005, .016, col=CARB2, step=(.010, -.003)), mirror=True)
-put('arm2.L', panel(FA, [(136, .16), (158, .06), (202, .06), (224, .16), (222, .70), (196, .90), (164, .90), (138, .70)], .010, .005, .016, groove=(.012, .004, .003)), vent(FA, 180, .44, .040, .070, 5, .010), mirror=True)
-# Elbow piston on two aimed bones.
+UA = rod([AX(.27), AX(.42), AX(.585)], [.055, .058, .047], UP)
+FA = rod([AX(.640), AX(.72), AX(.86), AX(.968)], [(.052, .054), (.062, .062), (.050, .050), (.038, .040)], UP)
+put('arm1.L', pebble((.064, .066, .066), AX(.225), DARK, 'metal', 18), limb([AX(.23), AX(.33), AX(.46), AX(.60)], [.046, .050, .047, .036], SUIT, 'skin', 16, 4),
+    plate_(UA, [(0, -.02, 1), (62, .06), (104, .28), (96, .66), (50, .92), (0, 1.04, 1), (-62, .92), (-118, .66), (-126, .30), (-70, .06)], .010, .008, .016, seam=.012, axis=1, col=(ARM[1], ARM[0])),
+    neon(UA, [(112, .10), (112, .45), (100, .80), (76, .98)], .0065, ICE, CY, -.004), mirror=True)
+put('arm2.L', pebble((.045, .047, .047), AX(.615), CHROME, 'metal', 16), limb([AX(.625), AX(.72), AX(.86), AX(.985)], [.040, .050, .040, .028], SUIT, 'skin', 16, 4),
+    plate_(FA, [(0, -.05, 1), (62, .04), (112, .24), (106, .60), (62, .92), (0, 1.0), (-62, .92), (-106, .60), (-112, .24), (-62, .04)], .010, .008, .016, seam=.013, bulge=.004, axis=1),
+    neon(FA, [(26, .10), (30, .45), (22, .86)], .0070, HOT, MG, .010),
+    aimed(leaf_blade(.300, .060, .018, ARM3, 'bone', (ICE, CY), .30, .10), AX(.845, .046, .006), (-1, .22, .06), (0, .2, 1)),
+    lens(.017, AX(.615, 0, .047), (0, 0, 1), ICE, CY), hoop(.034, .009, 'x', AX(.982), 24, 10, CHROME), mirror=True)
+# One clean piston inside each elbow, on two aimed bones.
 A0, B0 = m.bones['actA.L'][0], m.bones['actB.L'][0]
-put('actA.L', turned([(0, -.016), (.012, -.016), (.014, -.008), (.014, .010), (.017, .016), (.017, .150), (.020, .154), (.020, .166), (.010, .170), (0, .170)], 12, GUN).aim(A0, (1, 0, 0), (0, -1, 0)),
-    ringx(.0175, .003, 'x', A0 + (.030, 0, 0), 12, 5, HOT, MG), mirror=True)
+put('actA.L', turned([(0, -.018), (.012, -.018), (.017, -.010), (.017, .150), (.021, .156), (.021, .168), (.012, .174), (0, .174)], 18, DARK).aim(A0, (1, 0, 0), (0, -1, 0)), hoop(.0180, .0042, 'x', A0 + (.030, 0, 0), 18, 8, HOT, MG), mirror=True)
 bd = unit(m.bones['actB.L'][1] - B0)
-put('actB.L', turned([(0, -.014), (.011, -.014), (.013, -.006), (.013, .012), (.0075, .018), (.0075, .245), (0, .247)], 10, CHROME).aim(B0, bd, (0, -1, 0)), mirror=True)
-put('arm1.L', turned([(0, -.022), (.009, -.022), (.011, -.018), (.011, .018), (.009, .022), (0, .022)], 10, GUN).move(*A0), hull([(.32, AY - .03, SHZ - .012), (.36, AY - .03, SHZ - .012), (.32, AY - .03, SHZ + .012), (.36, AY - .03, SHZ + .012), (.332, AY - .062, SHZ + .010), (.348, AY - .062, SHZ + .010), (.332, AY - .062, SHZ - .010), (.348, AY - .062, SHZ - .010)], .002, GUN, 'metal', None), mirror=True)
-# Wrist.
-put('arm2.L', [ringx(.030 - .0008 * i, .0065, 'x', AX(.958 + .0095 * i), 14, 5, RUB, 'bone') for i in range(3)], mirror=True)
-put('hand.L', ringx(.030, .0065, 'x', AX(.990), 16, 6), ringx(.0265, .004, 'x', AX(1.000), 14, 5, ICE, CY), mirror=True)
-
-# ---------------------------------------------------------------- hands
-palm = hull([AX(x, y, z) for x, y, z in ((1.000, -.030, -.014), (1.000, .030, -.014), (1.000, -.026, .012), (1.000, .026, .012), (1.050, -.047, -.016), (1.050, .047, -.016), (1.094, -.046, -.012), (1.094, .046, -.012),
-                                         (1.092, -.046, .010), (1.092, .046, .010), (1.045, -.044, .016), (1.045, .044, .016))], .005, CARB2)
-put('hand.L', palm, mirror=True)
-HB = Face(lambda u, v: np.stack([1.0 + u, AY + v, SHZ + .016 - 2.2 * v * v], -1), ref=lambda P, u, v: np.broadcast_to(V(0, 0, 1), P.shape))
-put('hand.L', panel(HB, [(.004, -.024), (.004, .024), (.044, .042), (.082, .042), (.090, .018), (.084, 0), (.090, -.018), (.082, -.042), (.044, -.042)], .011, .004, .008, groove=(.009, .003, .002), c=(.045, 0)),
-    neon(HB, [(.020, 0), (.052, 0)], .004, off=.011), neon(HB, [(.052, 0), (.074, .022)], .003, off=.011), neon(HB, [(.052, 0), (.074, -.022)], .003, off=.011), bolts(HB, [(.030, .026), (.030, -.026)], .0045, .011), mirror=True)
-
-
-def finger(i, a, b, c, w):
-    """Three jointed links on two bones: a and b are the bone ends, c the tip."""
-    A_, B_, C_ = [np.asarray(q, float) for q in (a, b, c)]
-    d, face = unit(C_ - A_), V(0, 0, 1) if i < 5 else unit(V(.2, -.5, .8))
-    side = np.cross(d, face)
-    knk = lambda P, r, h: turned([(0, -h), (r * .7, -h), (r, -h * .7), (r, h * .7), (r * .7, h), (0, h)], 8, CHROME, 'metal').aim(P, side, d)
-    L1, L2 = np.linalg.norm(B_ - A_), np.linalg.norm(C_ - B_)
-
-    def link(L, w0, w1):
-        return hull([(sx * q, y, z) for sx in (-1, 1) for q, y, z in ((w0 * .5, -.008, .006), (w0 * .5, .007, .006), (w1 * .5, -.0075, L - .005), (w1 * .5, .006, L - .005), (w0 * .36, -.0125, .012), (w1 * .36, -.0115, L - .010))], .0015, CARB, 'bone', ('smooth', 1, 1))
-    p1 = [knk(A_, w * .56, w * .56), link(L1, w, w * .92).aim(A_, d, face), line(FLAT, [(0, .014), (0, L1 - .012)], .0022, .002, ICE, .0125, mat=CY, seg=1).aim(A_, d, face)]
-    k = L2 * .46                         # the last link is bent a little for good
-    fp = unit(face - d * np.dot(face, d))
-    dt = unit(d * math.cos(.55) - fp * math.sin(.55))
-    J = B_ + d * k
-    tip = hull([(sx * w * .42, y, .004) for sx in (-1, 1) for y in (-.008, .006)] + [(sx * w * .34, y, L2 - k - .012) for sx in (-1, 1) for y in (-.007, .005)] + [(0, .002, L2 - k + .016)], .0012, GUN, 'metal', ('metal', 1, .5))
-    p2 = [knk(B_, w * .52, w * .50), link(k, w * .92, w * .84).aim(B_, d, face), knk(J, w * .46, w * .46), tip.aim(J, dt, unit(face - dt * np.dot(face, dt)))]
-    return p1, p2
-
-
+put('actB.L', turned([(0, -.016), (.011, -.016), (.015, -.008), (.015, .012), (.0088, .020), (.0088, .245), (0, .248)], 16, CHROME).aim(B0, bd, (0, -1, 0)), mirror=True)
+# Hands: a smooth palm, one plate on its back, tapering fingers with polished tips.
+put('hand.L', limb([AX(.992, 0, -.002), AX(1.030, 0, -.004), AX(1.092, 0, -.004)], [(.028, .022), (.044, .021), (.048, .017)], SUIT, 'skin', 14, 4), mirror=True)
+HB = Face(lambda u, v: np.stack([1.0 + u, AY + v, SHZ + .015 - 2.4 * v * v], -1), ref=lambda P, u, v: np.broadcast_to(V(0, 0, 1), P.shape))
+put('hand.L', plate_(HB, [(.002, 0), (.012, .026), (.046, .042), (.090, .042), (.100, 0), (.090, -.042), (.046, -.042), (.012, -.026)], .012, .006, .010, seam=.010, col=ARM, seg=.016, axis=0),
+    lens(.0115, (1.046, AY, SHZ + .027), (0, 0, 1), HOT, MG, seg=16), mirror=True)
 for i in range(1, 6):
     (h0, t0, _), (h1, t1, _) = m.bones[f'fga{i}.L'], m.bones[f'fgb{i}.L']
-    p1, p2 = finger(i, h0, h1, t1, .0205 if i < 5 else .022)
-    put(f'fga{i}.L', p1, mirror=True)
-    put(f'fgb{i}.L', p2, mirror=True)
-
-# Left forearm: housing and wrist blade (it slides out along its own bone). Right forearm: a hologram projector.
+    d, fc = unit(t1 - h0), V(0, 0, 1) if i < 5 else unit(V(.2, -.5, .8))
+    w = .0118 if i < 5 else .0130
+    dn = unit(fc - d * np.dot(fc, d))
+    dt = unit(d * math.cos(.45) - dn * math.sin(.45))
+    L1, L2 = np.linalg.norm(h1 - h0), np.linalg.norm(t1 - h1)
+    J = h1 + d * L2 * .42
+    put(f'fga{i}.L', limb([h0, h0 + d * L1], [w * 1.02, w * .96], SUIT, 'skin', 8, 2), limb([h0 + dn * w * .55 + d * .006, h0 + dn * w * .62 + d * L1 * .5, h0 + dn * w * .5 + d * (L1 - .004)], [(w * .74, w * .55), (w * .80, w * .60), (w * .66, w * .5)], ARM3, 'bone', 8, 2), mirror=True)
+    put(f'fgb{i}.L', limb([h1, J], [w * .98, w * .90], SUIT, 'skin', 8, 2), limb([J - d * .002, J + dt * L2 * .30, J + dt * (L2 * .58 + .018)], [w * .96, w * .78, 0], CHROME, 'metal', 8, 4), mirror=True)
+# Left forearm: a slim housing and the wrist blade, which slides out along its own bone.
 WB = V(.97, AY, SHZ + .058)
 WTURN = lambda g: g.move(0, -AY, -SHZ).rot(-68, 0, 0).move(0, AY, SHZ)
-put('arm2.L', each(aimed([hull([(x, y, z) for x in (-.024, .024) for y, z in ((0, -.16), (0, .015), (-.016, -.15), (-.024, -.08), (-.020, .01))], .005, GUN, 'metal', ('metal', 1, .6)),
-                     panel(FLAT, [(-.017, -.13), (-.017, -.02), (.017, -.02), (.017, -.13)], .028, .004, .012, col=CARB, inner=0),
-                     neon(FLAT, [(0, -.115), (0, -.035)], .004, off=.028), studs(np.array([(sx * .021, -.021, z) for sx in (-1, 1) for z in (-.12, -.03)]), np.tile(V(0, -1, 0), (4, 1)), .005)],
-                    WB - (0, 0, .014), (1, 0, 0), (0, 0, 1)), WTURN))
-wb = [(-.016, -.10), (.016, -.10), (.018, .06), (.013, .10), (.019, .15), (.004, .315), (-.014, .22), (-.016, .10)]
-put('wbl', each(aimed([slab(wb, .009, ch=.004, col=CHROME, mat='metal', surf=('metal', 1, .6), inner=0), line(FLAT, [(0, .02), (.002, .24)], .003, .002, CUT, .004, seg=.1),
-                  [line(FLAT, [(.0175, .055), (.0125, .10), (.0185, .15), (.004, .312)], .0045, .003, HOT, .0015, mat=MG, seg=.1).rot(0, 0, z) for z in (0,)],
-                  studs(V((0, -.004, .02)), V((0, -1, 0)), .005)], WB - (0, 0, .008), (1, 0, 0), (0, 0, 1)), WTURN))
-put('arm2.R', aimed([hull([(x, y, z) for x in (-.022, .022) for y, z in ((0, -.12), (0, .0), (-.018, -.11), (-.022, -.02))], .005, GUN, 'metal', ('metal', 1, .6)),
-                     turned([(0, 0), (.019, 0), (.019, .008), (.014, .011), (.013, .006), (0, .006)], 14, CHROME, axis='y').rot(0, 0, 180).move(0, -.020, -.055),
-                     turned([(0, 0), (.0125, 0)], 12, ICE, CY, 'y').rot(0, 0, 180).move(0, -.0275, -.055), neon(FLAT, [(-.013, -.022), (.013, -.022)], .0035, ICE, CY, .021)],
-                    V(-.92, AY, SHZ + .044), (-1, 0, 0), (0, 0, 1)))
+put('arm2.L', each([tube([WB + (-.175, 0, -.012), WB + (-.130, 0, -.002), WB + (-.02, 0, -.004), WB + (.018, 0, -.012)], [(.006, .004), (.024, .015), (.025, .015), (.014, .007)], 8, 4, 'round', UP, CAPSEC[::2], sharp=180).grad(ARM[0], ARM[1], 'z').use('bone').surface('smooth')], WTURN))
+put('wbl', each(aimed(leaf_blade(.430, .056, .014, CHROME, 'metal', (HOT, MG), .50, .03), WB + (-.09, 0, .004), (1, 0, 0), (0, -.927, .375)), WTURN))
 
 # ================================================================ sword: +Z along the blade, the edge towards +X
 
 SW_L = 1.66
-bow = lambda z: -.040 * (np.asarray(z, float) / SW_L) ** 2
-SP = np.array([(.150, -.034, .016, .0150), (.40, -.034, .016, .0140), (.43, -.028, .012, .0120), (.80, -.028, .012, .0110), (1.20, -.027, .011, .0100), (1.44, -.026, .010, .0085), (1.545, -.012, .010, .0065), (1.60, .002, .010, .0040)])
-ED = np.array([(.42, .014, .0125), (.50, .050, .0115), (.80, .052, .0105), (1.20, .051, .0095), (1.44, .046, .0085), (1.56, .032, .0060), (SW_L, .004, .0010)])
-hexs = [(-1, 0), (-.62, -1), (.8, -1), (1, -.5), (1, .5), (.8, 1), (-.62, 1)]
-SP[:, 1:3] *= 1.28
-SP[:, 3] *= 1.12
-ED[:, 1] *= 1.28
-ED[:, 2] *= 1.12
-spine = tube([((a + b) / 2 + bow(z), 0, z) for z, a, b, t in SP], [((b - a) / 2, t) for z, a, b, t in SP], 8, 4, 'flat', (0, 1, 0), [(-x, y) for x, y in hexs], sharp=30)
-spine.grad(CARB2[0], '#4c5a88', 'z', .2, 1.7).use('metal').surface('metal', 1, .6)
-zz = np.unique(np.concatenate([np.linspace(.42, 1.44, 22), np.linspace(1.44, SW_L, 8)]))
-ex, et = np.interp(zz, ED[:, 0], ED[:, 1]) + bow(zz), np.interp(zz, ED[:, 0], ED[:, 2])
-ix = np.interp(zz, SP[:, 0], SP[:, 2]) + bow(zz) - .002
-ix = np.minimum(ix, ex - .001)
-ev = np.stack([np.stack([ix, et, zz], 1), np.stack([(ix + ex) / 2, et * .62, zz], 1), np.stack([ex, 0 * zz, zz], 1), np.stack([(ix + ex) / 2, -et * .62, zz], 1), np.stack([ix, -et, zz], 1)], 1).reshape(-1, 3)
-ef = [(5 * i + j, 5 * i + j + 1, 5 * i + j + 6, 5 * i + j + 5) for i in range(len(zz) - 1) for j in range(4)]
+bow = lambda z: -.050 * (np.asarray(z, float) / SW_L) ** 2
+SP = np.array([(.150, -.046, .022, .0165), (.40, -.044, .022, .0155), (.80, -.038, .018, .0130), (1.20, -.036, .015, .0110), (1.44, -.033, .013, .0090), (1.57, -.014, .012, .0065), (1.63, .002, .008, .0030)])
+ED = np.array([(.40, .022, .0130), (.48, .060, .0125), (.80, .070, .0115), (1.20, .069, .0105), (1.44, .062, .0090), (1.57, .042, .0065), (SW_L, .004, .0010)])
+spine = tube([((a + b) / 2 + bow(z), 0, z) for z, a, b, t in SP], [((b - a) / 2, t) for z, a, b, t in SP], 8, 5, 'round', (0, 1, 0), CAPSEC, sharp=180)
+spine.grad(ARM2[0], ARM3[1], 'z', .2, 1.7).use('metal').surface('smooth')
+zz = np.unique(np.concatenate([np.linspace(.40, 1.44, 16), np.linspace(1.44, SW_L, 10)]))
+sm = lambda Q, k: np.interp(zz, spline(Q, 10)[:, 0], spline(Q, 10)[:, k])
+ex, et = sm(ED, 1) + bow(zz), sm(ED, 2)
+ix = np.minimum(sm(SP, 2) + bow(zz) - .004, ex - .001)
+ev = np.stack([np.stack([ix + (ex - ix) * a, et * b, zz], 1) for a, b in ((0, 1), (.35, .86), (.72, .48), (1, 0), (.72, -.48), (.35, -.86), (0, -1))], 1).reshape(-1, 3)
+ef = [(7 * i + j, 7 * i + j + 1, 7 * i + j + 8, 7 * i + j + 7) for i in range(len(zz) - 1) for j in range(6)]
 edge = Geo(ev, ef, mat=MG, sharp=60)
-edge.col[:, :3] = np.tile(np.array([rgb('#ff1690'), rgb('#ff58bb'), rgb('#ffe9f7'), rgb('#ff58bb'), rgb('#ff1690')]), (len(zz), 1))
-if edge.normals()[::5, 1].sum() < 0:
+edge.col[:, :3] = np.tile(np.array([rgb(c) for c in ('#ff1690', '#ff2fa8', '#ff7ccb', '#fff0fa', '#ff7ccb', '#ff2fa8', '#ff1690')]), (len(zz), 1))
+if edge.normals()[::7, 1].sum() < 0:
     edge.f = [q[::-1] for q in edge.f]
-zb = np.linspace(.42, 1.52, 12)
-SWD = [spine, edge, ridge(np.stack([np.interp(zb, SP[:, 0], SP[:, 1]) + bow(zb), 0 * zb, zb], 1), np.tile(V(-1, 0, 0), (12, 1)), .0046, .004, HOT, mat=MG)]
-for sd in (1, -1):
-    F2 = Face(lambda u, v, sd=sd: np.stack([u + bow(v), -sd * np.interp(v, SP[:, 0], SP[:, 3]), v], -1), ref=lambda P, u, v, sd=sd: np.broadcast_to(V(0, -sd, 0), P.shape))
-    SWD += [panel(F2, [(-.034, .165), (-.034, .37), (-.012, .405), (.017, .385), (.017, .19), (.005, .165)], .009, .004, .004, col=CARB, groove=(.007, .003, .002), inner=0),
-            vent(F2, -.008, .225, .026, .055, 5, .009, .004), neon(F2, [(-.008, .275), (-.008, .370)], .0038, ICE, CY, .009),
-            bolts(F2, [(-.026, .180), (.008, .180), (-.026, .360)], .0042, .009)]
-    for i in range(7):                   # segmented back plates with a cyan data line in the gaps
-        z = .445 + .148 * i
-        k = 1 - .05 * i
-        SWD += [panel(F2, [(-.032 * k, z), (-.032 * k, z + .108), (-.014, z + .124), (.009, z + .108), (.009, z + .016), (-.006, z)], .0055, .003, .004, col=CARB if i % 2 else GUN, mat='bone', inner=0),
-                line(F2, [(-.022, z + .030), (-.022, z + .085)], .0022, .001, CUT, .0056, seg=.1)]
-        if i < 6:
-            SWD += [line(F2, [(-.026, z + .124), (-.002, z + .142)], .0040, .003, ICE, .0005, mat=CY, seg=.1)]
-        SWD += [glyphs(F2, -.004, z + .042, .014, str(i), mat=MG, col=HOT, off=.0058, w=.0016)]
-    SWD += [line(F2, [(.0138, .43), (.0125, 1.44)], .0028, .003, '#ffd6ef', .0, mat=MG, seg=.12)]
-for i in range(5):                       # cooling teeth on the back of the housing
-    z = .185 + .038 * i
-    SWD.append(hull([(-.036, y, z + a) for y in (-.006, .006) for a in (0, .024)] + [(-.062, y, z + a) for y in (-.003, .003) for a in (.012, .026)], .0015, CHROME, 'metal', None, axis='x'))
-# Guard: a collar, one long prong over the knuckles, one short one behind.
-SWD += [hull([(x, sy * y, z) for sy in (-1, 1) for x, y, z in ((-.040, .016, .108), (-.050, .014, .150), (.030, .018, .104), (.060, .012, .150), (-.030, .024, .128), (.030, .024, .128))], .005, GUN, 'metal', ('metal', 1, .6)),
-        slab([(.030, .150), (.075, .172), (.112, .110), (.104, .030), (.088, -.020), (.090, .040), (.074, .100), (.040, .108)], .020, ch=.005, col=CARB, c=(.082, .105), inner=0),
-        slab([(-.032, .108), (-.040, .150), (-.074, .205), (-.110, .235), (-.082, .165), (-.060, .118)], .018, ch=.005, col=CARB, inner=0),
-        ringx(.030, .006, 'z', (0, 0, .156), 16, 5), ringx(.0285, .0045, 'z', (0, 0, .102), 16, 5, HOT, MG)]
-for sd in (1, -1):
-    SWD += each([neon(FLAT, [(.050, .142), (.078, .150), (.098, .108), (.096, .045)], .0036, off=.010), neon(FLAT, [(-.044, .135), (-.066, .165), (-.092, .212)], .003, ICE, CY, .009),
-                 studs(V((-.020, -.0235, .128), (.020, -.0235, .128)), V((0, -1, 0), (0, -1, 0)), .0065), panel(FLAT, hexr(.012, 6), .029, .004, .01, col=HOT, edge='#ffffff', mat=MG, surf=None, inner=0).move(0, 0, .128)],
-                (lambda g: g) if sd > 0 else (lambda g: (setattr(g, 'v', g.v * (1, -1, 1)), setattr(g, 'f', [q[::-1] for q in g.f]), g)[-1]))
-grip = tube([(0, 0, -.150), (0, 0, -.02), (0, 0, .098)], [(.0165, .0145), (.0195, .0165), (.0175, .0155)], 14, 8, 'flat', (0, 1, 0), sharp=180)
-SWD.append(grip.paint(RUB[1]).use('cloth').surface('leather', .5, .8))
-for dr in (1, -1):
-    t = np.linspace(0, 1, 60)
-    q = dr * t * 2 * np.pi * 4.5
-    Pg = np.stack([np.cos(q) * .0195, np.sin(q) * .0168, -.146 + .240 * t], 1)
-    SWD.append(ridge(Pg, np.stack([np.cos(q), np.sin(q), 0 * q], 1), .0038, .0028, ('#0b3c4a', '#2ba9b8'), mat='cloth'))
-SWD += [turned([(0, -.205), (.010, -.205), (.022, -.192), (.024, -.172), (.018, -.158), (.018, -.150), (0, -.150)], 8, GUN), ringx(.0215, .004, 'z', (0, 0, -.170), 14, 5, ICE, CY),
-        hull([(.0, 0, -.250), (.012, .004, -.200), (.012, -.004, -.200), (-.010, .004, -.200), (-.010, -.004, -.200)], 0, CHROME, 'metal', None)]
+SWD = [spine, edge]
+half = []
+F2 = Face(lambda u, v: np.stack([u + bow(v), -np.interp(v, SP[:, 0], SP[:, 3]), v], -1), ref=lambda P, u, v: np.broadcast_to(V(0, -1, 0), P.shape))
+half += [plate_(F2, [(-.036, .200), (-.034, .400), (-.012, .480, 1), (.012, .400), (.012, .200), (-.012, .175)], .006, .005, .006, 1, seam=.009, col=ARM, c=(-.012, .3)),
+         neon(F2, [(-.012, .52), (-.012, .90), (-.010, 1.20), (-.008, 1.46)], .0055, ICE, CY, 0), line(F2, [(.018, .44), (.014, .90), (.010, 1.30), (.010, 1.56)], .0050, .004, CHROME, 0, taper=True)]
+# Guard: two smooth crescents that sweep past the hand, on a lit collar.
+SWD += [turned([(0, .096), (.024, .096), (.036, .108), (.040, .128), (.036, .148), (.026, .160), (0, .160)], 24, CHROME).scale(1.25, .80, 1),
+        slab([(.026, .150), (.070, .158), (.112, .120), (.126, .052), (.112, -.030, 1), (.100, .040), (.080, .086), (.034, .106)], .024, col=ARM, c=(.092, .100), ch=.008),
+        slab([(-.026, .106), (-.062, .118), (-.092, .172), (-.128, .240, 1), (-.080, .210), (-.044, .160)], .022, col=ARM, c=(-.066, .160), ch=.008),
+        hoop(.0215, .0055, 'z', (0, 0, .094), 22, 8, HOT, MG)]
+half += [neon(FLAT, [(.046, .140), (.082, .136), (.108, .090), (.112, .020)], .0055, HOT, MG, .012), neon(FLAT, [(-.046, .136), (-.074, .172), (-.110, .220)], .0050, HOT, MG, .011),
+         lens(.015, (0, -.031, .128), (0, -1, 0), ICE, CY, CHROME)]
+SWD += [half, flip_y(half), limb([(0, 0, -.160), (0, 0, -.03), (0, 0, .100)], [(.0165, .0145), (.0200, .0170), (.0180, .0160)], SUIT, 'skin', 14, 4),
+        [hoop(.0195, .0042, 'z', (0, 0, -.125 + .045 * i), 14, 6, DARK) for i in range(5)],
+        turned([(0, -.215), (.010, -.212), (.023, -.196), (.026, -.178), (.020, -.162), (0, -.160)], 20, CHROME), hoop(.0215, .0045, 'z', (0, 0, -.160), 20, 8, ICE, CY)]
 SWAX = ((0, -1, 0), (0, 0, 1))
 put('sword', aimed(SWD, GRIP, *SWAX))
 
 # ================================================================ head
 
 HC = V(0, -.020, 2.170)
-hd = lambda *parts: put('head', each(parts, lambda g: g.move(*HC)))
-hd2 = lambda *parts: (hd(*parts), hd(each(parts, lambda g: g.move(*-HC).mirrored())))     # both sides
-STEEL = ('#7f8fbd', '#f3f7ff')
-
-# Faceted mask, one half given.
-MV = V([(0, -.096, .128), (0, -.150, .060), (0, -.160, -.020), (0, -.140, -.112), (0, -.092, -.162),
-        (.056, -.072, .126), (.094, -.036, .078), (.105, -.022, -.008), (.072, -.038, -.094), (.018, -.074, -.158),
-        (.052, -.124, .062), (.069, -.104, -.026), (.028, -.116, -.110)]).reshape(-1, 3)
-MF = [(0, 5, 10, 1), (5, 6, 10), (1, 10, 11, 2), (10, 6, 7, 11), (2, 11, 12, 3), (11, 7, 8, 12), (12, 8, 9), (3, 12, 9, 4)]
-rim = [0, 5, 6, 7, 8, 9, 4]
-back = MV[rim] * (.95, 1, .95) + (0, .030, 0)
-hv = np.vstack([MV, back])
-hf = MF + [(rim[i + 1], rim[i], 13 + i, 14 + i) for i in range(6)]
-mir = {i: (i if abs(hv[i][0]) < 1e-6 else len(hv) + k) for k, i in enumerate(range(len(hv)))}
-av = np.vstack([hv, hv * (-1, 1, 1)])
-mask = Geo(av, hf + [tuple(mir[i] for i in f[::-1]) for f in hf], sharp=5)
-used = np.unique([i for f in mask.f for i in f])
-mask = Geo(av[used], [[int(np.searchsorted(used, i)) for i in f] for f in mask.f], sharp=5)
-if (mask.normals()[:, 1] * (mask.v[:, 1] < -.1)).sum() > 0:
-    mask.f = [f[::-1] for f in mask.f]
-mask.bevel(.004, 1, 6)
-mask.grad(*STEEL, 'z', -.17, .10).tint('#5a68a0', lambda v, n: .55 * smoothstep(np.abs(n[:, 0]), .45, .95)).tint('#ffffff', lambda v, n: .5 * smoothstep(n[:, 2], .2, .6))
-mask.use('bone').surface('metal', .8, .5)
-hd(mask.copy())
-MK = front_of(mask)
-MK.h = .003
-# The eye column: a black slot with a steel bezel and five lit segments, the third the largest.
-ES = -1                                  # the side the eyes are on: the battle camera sees the front from its right
-slot = [(ES * x, z) for x, z in ((.027, .062), (.066, .076), (.077, .040), (.079, .0), (.070, -.058), (.046, -.106), (.031, -.100), (.031, -.040), (.024, .015))]
-hd(panel(MK, slot, .0035, .0015, .004, col=(CUT, '#11152a'), edge='#1c2340', surf=('smooth', 1, 1), seg=.014, c=(ES * .050, -.005)),
-   line(MK, slot, .0040, .0085, GUN, .001, True, seg=.012))
+hd = lambda *p: put('head', each(p, lambda g: g.move(*HC)))
+skull = fuse([ball((.084, .110, .086), 28, 18).move(0, .012, .036), ball((.070, .084, .090), 24, 16).move(0, -.040, -.060), tube([(0, .05, .050), (0, .12, .060), (0, .170, .066)], [.080, .058, .044], 22, 5)], voxel=.009, smooth=10, tris=1500)
+hd(skull.grad(*ARM2, 'z').use('bone').surface('smooth'))
+MK = rod([(0, -.022, -.168), (0, -.024, -.085), (0, -.010, .010), (0, .004, .090)], [(.070, .034), (.108, .070), (.132, .096), (.112, .104)], ridge=.085, rw=52)
+ES = -1                                  # the eyes are on its right: that side faces the rival's camera
+# Half of the face is black glass with five lit segments, the other half a blank polished shell.
+hd(plate_(MK, [(ES * 2.5, -.10, 1), (ES * 34, .12), (ES * 66, .42), (ES * 84, .70), (ES * 80, .90), (ES * 42, .98), (ES * 2.5, .98, 1)], .012, .006, .014, 3, col=(CUT, '#1c2350'), edge='#6f80cc', mat='metal', seg=.012),
+   plate_(MK, [(-ES * 2.5, -.10, 1), (-ES * 34, .12), (-ES * 66, .42), (-ES * 84, .70), (-ES * 80, .90), (-ES * 42, .98), (-ES * 2.5, .98, 1)], .015, .007, .014, 3, col=PEARL, edge='#ffffff', mat='metal', seg=.012),
+   neon(MK, [(-ES * 16, .56), (-ES * 38, .66), (-ES * 64, .82)], .0070, ICE, CY, .014, seg=.02))
 
 
-def eye(S, x, z, w, h, ax=1.0, az=1.0, off=0.0):
-    """One lit segment: a slanted lozenge with a white-hot core."""
-    sk = .0045
-    q = [(x + ES * a * ax, z + b * az) for a, b in ((-w, -h * .55 - sk), (w * .75, -h + sk), (w, h * .55 + sk), (-w * .75, h - sk))]
-    q2 = [(x + (a - x) * .55, z + (b - z) * .42) for a, b in q]
-    hd(panel(S, q, .0085 + off, .0025, .0, col=('#ff1f9c', '#ff5cbb'), edge='#ff9ad6', mat=MG, surf=None, seg=.02, inner=0),
-       panel(S, q2, .0105 + off, .001, .0, col=('#ffd9f0', '#ffffff'), edge='#ffffff', mat=MG, surf=None, seg=.02, inner=0))
+def eye(S, u, v, w, h, off=0.0, sk=.004, pop=.010, seg=.016):
+    """One lit segment: a pointed almond with a white core. w, h in metres."""
+    q = lambda k: [(u + ES * a * k / S.ku, v + b * k / S.kv, *t) for a, b, *t in ((-w, -sk, 1), (-w * .25, -h), (w * .45, -h * .72), (w, sk, 1), (w * .25, h), (-w * .45, h * .72))]
+    return [plate_(S, q(1), pop + off, .004, .002, 1, col=('#ff1f9c', '#ff5cbb'), edge='#ff9ad6', mat=MG, surf=None, seg=seg), plate_(S, q(.55), pop + .0025 + off, .002, .001, 1, col=('#ffd9f0', '#ffffff'), edge='#ffffff', mat=MG, surf=None, seg=seg)]
 
 
-for x, z, w, h in ((.0480, .044, .0165, .0100), (.0515, .012, .0205, .0145), (.0510, -.025, .0165, .0105), (.0465, -.055, .0130, .0085), (.0405, -.081, .0090, .0065)):
-    eye(MK, ES * x, z, w, h)
-    for sx in (-1, 1):                   # small lashes of the bezel
-        hd(line(MK, [(ES * (x + sx * w * 1.10), z - h * .5), (ES * (x + sx * w * 1.26), z - h * .3)], .0022, .003, CHROME, .004, seg=1))
-# Blank half: one thin sensor cut, etched signs, panel seams.
-hd(line(MK, [(.022, .012), (.040, .020), (.068, .044)], .0060, .0025, CUT, .001, seg=.008), line(MK, [(.026, .0138), (.040, .020), (.064, .0405)], .0034, .0042, ICE, .001, mat=CY, seg=.008))
-hd(line(MK, [(0, .048), (0, -.020), (0, -.108)], .0020, .0010, CUT, .0010, seg=.012))
-for q in LEFT_RIGHT:
-    hd(line(MK, [(q * .004, -.078), (q * .022, -.094), (q * .050, -.090), (q * .066, -.070)], .0020, .001, CUT, .0004, seg=.01))
-hd(line(MK, [(.072, -.012), (.050, -.030), (.048, -.066), (.030, -.084)], .0020, .001, CUT, .0004, seg=.01), line(MK, [(.012, .040), (.018, -.004), (.012, -.050)], .0020, .001, CUT, .0010, seg=.01),
-   glyphs(MK, .022, -.056, .013, '417', mat='metal', col='#39457a', off=.0008, w=.0014, vert=True),
-   [line(MK, [(.056 - .0042 * i, -.020 - .001 * i), (.056 - .0042 * i, -.034 - .0005 * i)], .0010 + .0007 * (i % 3 == 0), .001, '#39457a', .0004, seg=.02) for i in range(6)],
-   bolts(MK, [(.080, .050), (.082, -.016), (.062, -.076), (-.084, .040), (-.086, -.016), (-.064, -.090), (.016, -.128), (-.016, -.128)], .0036, .0, col=('#39457a', '#c9d6f8')))
-# Chin block, jaw guards and breather hoses.
-hd(hull([(.030, -.088, -.146), (.038, -.050, -.140), (.020, -.074, -.176), (.022, -.036, -.170), (.050, .0, -.130), (.026, -.090, -.128)], .003, GUN, 'metal', ('metal', 1, .6), True))
-JG = lambda pts, h, **kw: panel(Face(lambda u, v: np.stack([.092 - 1.6 * np.clip(-.005 - v, 0, 1) ** 1.6 + .10 * u, u, v], -1), ref=lambda P, u, v: np.broadcast_to(V(1, 0, 0), P.shape), h=.004), pts, h, **kw)
-hd2(JG([(-.060, -.020), (-.052, .070), (.0, .086), (.052, .060), (.070, -.010), (.050, -.070), (.004, -.118), (-.044, -.128), (-.056, -.080)], .012, ch=.005, col=CARB, groove=(.010, .003, .003), c=(0, -.02)))
-JF = Face(lambda u, v: np.stack([.104 - 1.6 * np.clip(-.005 - v, 0, 1) ** 1.6 + .10 * u, u, v], -1), ref=lambda P, u, v: np.broadcast_to(V(1, 0, 0), P.shape), h=.004)
-hd2(vent(JF, -.020, -.076, .036, .030, 4, .0005, .004), neon(JF, [(-.046, -.014), (-.040, .052), (-.004, .070)], .0036, HOT, MG), bolts(JF, [(.044, .046), (.040, -.052), (-.044, -.106)], .0045))
-hd2(cable([(.066, -.052, -.106), (.088, -.040, -.140), (.082, .020, -.156), (.060, .070, -.120)], .0085, RUB, 6, 4, bands=6), cable([(.030, -.060, -.166), (.060, -.040, -.176), (.066, .020, -.168), (.040, .075, -.130)], .007, ('#0b3c4a', '#2ba9b8'), 6, 4))
-# Cranium: overlapping lames swept from the brow to the hair socket.
-CR = rod([(0, -.085, .045), (0, -.02, .048), (0, .07, .048), (0, .150, .056)], [(.076, .078), (.094, .096), (.092, .094), (.058, .058)], UP)
-cr = tube([(0, -.045, .046), (0, .0, .042), (0, .07, .042), (0, .155, .052)], [(.070, .068), (.092, .090), (.088, .086), (.050, .050)], 16, 3)
-hd(cr.grad(*CARB2, 'z').use('bone').surface('weave', 1.7, .7), hull([(.070, .0, -.02), (.060, .100, -.02), (.044, .110, -.100), (.050, .02, -.120), (.030, .130, -.02), (.030, .120, -.07)], .004, CARB2, sym=True))
-hd(panel(CR, [(-9, -.06), (-13, .22), (-11, .60), (-7, 1.0), (7, 1.0), (11, .60), (13, .22), (9, -.06)], .026, .007, col=CARB, groove=(.006, .003, .002)), neon(CR, [(0, .02), (0, .34)], .0035, HOT, MG, .026), neon(CR, [(0, .46), (0, .90)], .0035, ICE, CY, .026))
-for i in range(4):
-    a, b = -.04 + .235 * i, .31 + .235 * i
-    hd2(panel(CR, [(17, a + .06), (15, b - .02), (34, b + .03), (58, b - .03), (74, b - .12), (70, a + .02), (48, a - .02)], .018 - .002 * i, .005, col=CARB if i % 2 == 0 else CARB2, inner=1),
-        line(CR, [(24, a + .10), (24, b - .10), (40, b - .05), (60, b - .10)], .0020, .001, CUT, .0182 - .002 * i), bolts(CR, [(63, b - .12)], .0042, .018 - .002 * i))
-    if i < 3:
-        hd2(neon(CR, [(44, a + .06), (62, a + .09)], .0030, ICE, CY, .0175 - .002 * i))
-hd2(panel(CR, [(80, -.02), (78, .20), (92, .34), (118, .30), (122, .04), (100, -.06)], .012, .004, col=GUN, mat='metal', surf=('metal', 1, .6)),
-    panel(CR, [(82, .62), (80, .94), (128, .92), (136, .60), (110, .52)], .012, .004, col=CARB), vent(CR, 106, .74, .036, .040, 4, .012))
-# Brow: a pointed visor that overhangs the mask, in two halves.
-BR = [(0, -.186, .034), (0, -.160, .088), (0, -.112, .134), (.060, -.144, .078), (.116, -.030, .126), (.106, -.018, .152), (.052, -.092, .144), (0, -.13, .044), (.096, -.028, .100)]
-hd2(hull(BR, .004, ('#242b45', '#66759f'), 'metal', ('metal', 1, .6), axis='z'))
-BF = front_of(merge([hull(BR, .004, sym=True)]))
-for q in LEFT_RIGHT:
-    hd(neon(BF, [(q * .010, .056), (q * .054, .090), (q * .094, .119)], .0030, HOT, MG, .0005, seg=.014), line(BF, [(q * .010, .096), (q * .046, .120), (q * .080, .132)], .0020, .001, CUT, .0008, seg=.014),
-       bolts(BF, [(q * .026, .098), (q * .068, .118)], .0036, .0))
-eye(BF, ES * .050, .104, .0150, .0085)
-# The row of eyes runs on over the crown, in its own black channel.
-cs = [(ES * a, b) for a, b in ((22, .10), (46, .12), (48, .34), (42, .62), (34, .72), (25, .60), (22, .34))]
-hd(panel(CR, cs, .0235, .003, .012, col=(CUT, '#11152a'), edge='#2a3257', surf=('smooth', 1, 1), seg=.02), line(CR, cs, .0042, .0060, GUN, .0225, True, seg=.02))
-for u, v, w, h in ((35, .215, .0175, .0125), (35.5, .345, .0150, .0105), (34.5, .460, .0125, .0085), (32.5, .555, .0095, .0065)):
-    eye(CR, ES * u, v, w, h, 1 / CR.ku, 1 / CR.kv, .0215)
-# Cheek blades beside the chin.
-hd2(slab([(-.010, .0), (.012, .004), (.016, .040), (.004, .092), (-.012, .050)], .008, ch=.003, col=CHROME, mat='metal', surf=('metal', 1, .6), inner=0).rot(0, 0, 90).rot(28, 0, 0).move(.090, -.050, -.100))
-# Sensor hubs and the swept blades.
-hd2(turned([(.0, 0), (.040, 0), (.040, .010), (.034, .016), (.028, .016), (.026, .010), (.020, .010), (.018, .020), (.010, .024), (0, .024)], 16, GUN, axis='x').move(.098, .030, -.004),
-    ringx(.0225, .0038, 'x', (.110, .030, -.004), 16, 5, HOT, MG), studs(np.array([(.114, .030 + .031 * math.cos(a), -.004 + .031 * math.sin(a)) for a in np.arange(6) * math.pi / 3]), np.tile(V(1, 0, 0), (6, 1)), .0038), studs(V(.122, .030, -.004), V(1, 0, 0), .007, ICE, mat=CY))
-ORI = HC + V(.108, .040, .006)
+for u, v, w, h in ((25, .905, .0190, .0125), (27, .740, .0230, .0165), (27, .560, .0195, .0130), (25, .405, .0155, .0100), (22, .280, .0115, .0075)):
+    hd(eye(MK, ES * u, v, w, h, .006))
+# Helmet: a brow visor, three lames that overlap backwards, a polished crest. The eyes run on over the crown.
+CR = rod([(0, -.088, .030), (0, -.03, .046), (0, .06, .052), (0, .160, .062)], [(.066, .092), (.090, .102), (.088, .098), (.054, .056)], UP)
+lame = lambda v0, v1, w0, w1, h, col, **kw: plate_(CR, [(0, v0 - .06, 1), (w0 * .6, v0 + .01), (w0, v0 + .06), (w1, v1 - .10), (w1 * .6, v1 - .02), (0, v1 + .05, 1), (-w1 * .6, v1 - .02), (-w1, v1 - .10), (-w0, v0 + .06), (-w0 * .6, v0 + .01)], h, .008, .016, 2, col=col, axis=1, c=(0, (v0 + v1) / 2), **kw)
+hd(lame(.60, .96, 100, 96, .008, ARM2), lame(.30, .70, 108, 104, .016, ARM, seam=.011), lame(-.06, .40, 108, 110, .028, ARM3, seam=.011))
+for u, v, w, h, off in ((30, .165, .0185, .0130, .026), (31, .315, .0160, .0110, .026), (31, .490, .0140, .0095, .014), (31, .630, .0115, .0080, .014)):
+    hd(eye(CR, ES * u, v, w, h, off))
+cp = [CR.at(0, v, h)[0] for v, h in zip(np.linspace(-.14, 1.0, 9), (.022, .030, .032, .032, .030, .026, .020, .014, .008))]
+hd(tube(cp, [(.002, .003), (.010, .018), (.013, .026), (.014, .030), (.013, .030), (.012, .026), (.010, .020), (.008, .014), (.003, .004)], 8, 3, 'round', UP, [(math.sin(a), math.cos(a) * (1 if math.cos(a) > 0 else .6)) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False)], sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
+# Cheek guards that frame the mask.
+JF = rod([(0, .010, -.150), (0, .012, -.050), (0, .012, .070)], [(.080, .060), (.104, .090), (.118, .110)])
+put('head', each([plate_(JF, [(42, -.08, 1), (62, .22), (94, .52), (112, .90), (140, .92), (130, .40), (92, .05)], .010, .008, .018, col=ARM, c=(96, .42), seg=.016)], lambda g: g.move(*HC)), mirror=True)
+# Sensor hubs and two swept blades on each.
+ORI = HC + V(.106, .034, .012)
+put('head', pebble((.022, .036, .036), ORI, DARK, 'metal', 14), mirror=True)
+put('ear.L', lens(.021, ORI + (.020, 0, 0), (1, 0, .1), ICE, CY, CHROME),
+    aimed(leaf_blade(.430, .062, .018, ARM3, 'bone', (HOT, MG), .30, .06), ORI + (.006, .014, .012), (.30, .84, .52), (.25, -.55, .80)),
+    aimed(leaf_blade(.280, .046, .016, ARM, 'bone', (ICE, CY), .30, .06), ORI + (.006, .010, -.016), (.36, .92, .06), (.2, -.15, .97)), mirror=True)
+HS, HSD = HC + V(0, .158, .066), unit((0, 1, .22))
+put('head', turned([(.030, -.030), (.052, -.022), (.058, 0), (.054, .020), (.044, .030), (.030, .028)], 26, CHROME).aim(HS, HSD, (0, 0, 1)), hoop(.0545, .0065, HSD, HS + HSD * .008, 28, 8, HOT, MG))
 
-
-def ear(L, w, d, at, mat, col, face=(1, -.25, .15)):
-    o = [(-w * .42, -.012), (w * .40, -.012), (w * .58, L * .22), (w * .40, L * .42), (w * .30, L * .44), (w * .20, L * .72), (0, L), (-w * .16, L * .66), (-w * .30, L * .40), (-w * .55, L * .24)]
-    return aimed([slab(o, .013, ch=.004, col=(CARB[0], '#5a6896'), groove=(.007, .003, .002), inner=0, c=(0, L * .34)),
-                  line(FLAT, [(w * .57, L * .22), (w * .40, L * .42), (w * .30, L * .445), (w * .20, L * .72), (0, L * .985)], .0052, .004, col, .002, mat=mat, seg=.05),
-                  line(FLAT, [(w * .57, L * .22), (w * .40, L * .42), (w * .30, L * .445), (w * .20, L * .72), (0, L * .985)], .0052, .004, col, .002, mat=mat, seg=.05).rot(0, 0, 180).scale(-1, 1, 1),
-                  line(FLAT, [(-w * .10, L * .10), (-w * .10, L * .30), (w * .06, L * .40)], .0030, .002, CUT, .0065, seg=.05), studs(V((0, -.006, L * .06)), V((0, -1, 0)), .007)], at, d, face)
-
-
-put('ear.L', ear(.45, .078, unit((.26, .78, .58)), ORI, MG, HOT), ear(.30, .056, unit((.34, .95, .10)), ORI + V(.006, .004, -.012), CY, ICE), ear(.20, .040, unit((.30, .85, -.38)), ORI + V(.004, 0, -.020), MG, HOT),
-    cable([ORI + V(.012, 0, .01), ORI + V(.055, .06, .10), ORI + V(.085, .13, .21)], .0042, GUN, 5, 3), ball(.0085, 8, 6).move(*(ORI + V(.087, .135, .217))).paint(ICE[1]).use(CY), mirror=True)
-# Hair socket.
-HR, HD_ = V(0, .150, 2.236), unit((0, .95, .26))
-put('head', turned([(0, -.03), (.050, -.03), (.054, -.018), (.054, .002), (.046, .012), (.046, .022), (.050, .028), (.050, .040), (.040, .050), (.036, .046), (0, .046)], 18, GUN).aim(HR, HD_, UP),
-    ringx(.0475, .0045, HD_, HR + HD_ * .017, 20, 5, HOT, MG), ringx(.046, .005, HD_, HR + HD_ * .044, 20, 5),
-    studs(np.array([HR + HD_ * -.008 + .055 * (math.cos(a) * V(1, 0, 0) + math.sin(a) * np.cross(HD_, V(1, 0, 0))) for a in np.arange(8) * math.pi / 4]),
-          np.array([math.cos(a) * V(1, 0, 0) + math.sin(a) * np.cross(HD_, V(1, 0, 0)) for a in np.arange(8) * math.pi / 4]), .006))
-
-# ================================================================ fibre-optic hair: three chains
+# ================================================================ hair: smooth fibre-optic tails, dark at the root, lit towards the point
 
 H0 = [(0, .17, 2.243), (0, .34, 2.295), (0, .52, 2.275), (0, .67, 2.165), (0, .78, 2.000), (0, .85, 1.815), (0, .89, 1.62), (0, .92, 1.42)]
 H1 = [(.026, .17, 2.236), (.070, .34, 2.262), (.120, .50, 2.200), (.160, .63, 2.065), (.190, .72, 1.890), (.210, .78, 1.69)]
 HAIR = [m.chain('hair', H0, 'head'), m.chain('hal', H1, 'head'), m.chain('har', [(-x, y, z) for x, y, z in H1], 'head')]
 HPTS = [V(H0).reshape(-1, 3), V(H1).reshape(-1, 3), V(H1).reshape(-1, 3) * (-1, 1, 1)]
-for c, (bones, pts, n) in enumerate(zip(HAIR, HPTS, (15, 8, 8))):
-    cur = spline(pts, 6)
-    tt = np.linspace(0, 1, len(cur))
-    T = unit(np.gradient(cur, axis=0).sum(0))
-    for i in range(n):
-        a, rr = 2.4 * i, math.sqrt((i + .5) / n)
-        L = rnd.uniform(.72, 1.0) if i else 1.0
-        s = np.linspace(0, L, 11)
-        P = np.stack([np.interp(s, tt, cur[:, k]) for k in range(3)], 1)
-        D = np.stack([np.interp(s, tt, np.gradient(cur, axis=0)[:, k]) for k in range(3)], 1)
-        D /= np.linalg.norm(D, axis=1, keepdims=True)
-        X = np.tile(V(1, 0, 0), (11, 1))
-        X -= D * (X * D).sum(1, keepdims=True)
-        X /= np.linalg.norm(X, axis=1, keepdims=True)
-        Y = np.cross(D, X)
-        spread = np.interp(s, [0, .1, .16, .22, .5, .8, 1], [.026, .021, .018, .024, .055, .070, .080]) * rr * (1 if c == 0 else .8)
-        w = a + .9 * s * (1 if i % 2 else -1)
-        P = P + X * (spread * np.cos(w))[:, None] + Y * (spread * np.sin(w))[:, None]
-        lit = i % 5 == 2
-        mg = (i + c) % 3 != 1
-        r = .0062 if lit else .0095
-        k = 9
+for c, (bones, pts) in enumerate(zip(HAIR, HPTS)):
+    cur, NS = spline(pts, 5), 28
+    s = np.linspace(0, 1, NS)
+    P = np.stack([np.interp(s, np.linspace(0, 1, len(cur)), cur[:, k]) for k in range(3)], 1)
+    G = np.gradient(P, axis=0)
+    G /= np.linalg.norm(G, axis=1, keepdims=True)
+    C_, M_ = ((HOT, MG), (ICE, CY), (ICE, CY))[c]
+    X_ = V(1, 0, 0) if c == 0 else unit(np.cross((0, .4, 1), cur[-1] - cur[0]))
+    rr = (.062, .046, .046)[c] * np.interp(s, [0, .10, .22, .30, .48, .70, .88, 1], [.62, .92, .84, .80, 1.0, .80, .42, 0])
+    lob = 6                              # six soft flutes, a light line in every groove
+    ph = np.linspace(0, 2 * np.pi, lob * 5, endpoint=False)
+
+    def flute(a, i):
+        k = (1 - .20 * (.5 + .5 * np.cos(lob * a)) ** 2) * rr[i]
+        Y_ = np.cross(X_, G[i])
+        return P[i] + np.outer(np.cos(a) * k, unit(X_ - G[i] * np.dot(X_, G[i]))) + np.outer(np.sin(a) * k * .72, Y_)
+    rings = [flute(ph, i) for i in range(NS - 1)] + [P[-1][None]]
+    k0 = 17                              # from here on the fibres are lit
+    for a, b, lit in ((0, k0 + 1, False), (k0, NS, True)):
+        g = forge._stitch(rings[a:b], False, 180)
+        if ((g.v[:len(ph)] - P[a]) * g.normals()[:len(ph)]).sum() < 0:
+            g.f = [q[::-1] for q in g.f]
+        t = np.concatenate([np.full(len(r), s[a + i]) for i, r in enumerate(rings[a:b])])
         if lit:
-            g = tube(P, [r] * 9 + [r, 0], 5, 2, 'flat', sharp=180).use(MG if mg else CY)
-            g.col[:, :3] = mix(*(HOT if mg else ICE), smoothstep(g.p0[:, 2], 0, g.p0[:, 2].max()))
-            put(None, g, bones=bones, power=6)
-            continue
-        g = tube(P[:k + 1], np.linspace(r, r * .75, k + 1), 6, 2, 'flat', sharp=180).use('bone').surface('smooth')
-        t = g.p0[:, 2] / g.p0[:, 2].max()
-        c0, c1 = (CARB[0], '#3b4a7c') if i % 2 else ('#07303f', '#1c8c9c')
-        g.col[:, :3] = mix(c0, c1, smoothstep(t, .1, .9)) * (.65 + .5 * smoothstep(g.normals()[:, 2], -.5, .8))[:, None]
-        g.tint('#c2d0f5', (np.abs(t - .90) < .035) * .9)
-        put(None, g, bones=bones, power=6)
-        e = tube([P[k], (P[k] + P[k + 1]) / 2, P[k + 1]], [r * .78, r * 1.15, 0], 6, 2, 'flat', sharp=180).use(MG if mg else CY)
-        e.col[:, :3] = mix(*(HOT if mg else ICE), smoothstep(e.p0[:, 2], 0, e.p0[:, 2].max()))
-        put(None, e, bones=bones, power=6)
-for j, r in ((1, .030), (3, .066)):                       # binders
-    d = unit(HPTS[0][j] - HPTS[0][j - 1])
-    o = HPTS[0][j] - d * .015
-    put(HAIR[0][j], turned([(r * .80, -.022), (r * 1.05, -.022), (r * 1.2, -.012), (r * 1.2, .012), (r * 1.05, .022), (r * .80, .022)], 16, GUN).aim(o, d, UP), ringx(r * 1.2, .0045, d, o, 18, 5, ICE if j > 1 else HOT, CY if j > 1 else MG))
+            w_ = smoothstep(t, .74, 1.0)[:, None]
+            g.col[:, :3] = mix(('#6a1b86', '#0b4aa0', '#0b4aa0')[c], C_[0], smoothstep(t, .61, .74)) * (1 - w_) + rgb(C_[1]) * w_
+            put(None, g.use(M_), bones=bones, power=5)
+        else:
+            g.col[:, :3] = mix(ARM2[0], ARM3[1], smoothstep(t, .05, .62))
+            put(None, g.use('bone').surface('smooth'), bones=bones, power=5)
+    for j in range(lob):
+        a = np.array([2 * np.pi * j / lob])
+        q = np.array([flute(a, i)[0] for i in range(6, k0 + 1)])
+        n_ = q - P[6:k0 + 1]
+        n_ /= np.linalg.norm(n_, axis=1, keepdims=True)
+        put(None, ridge(q, n_, .0075, .005, C_, taper=True, mat=M_), bones=bones, power=5)
+    f = .25                              # one polished clasp holds each tail together
+    p = np.array([np.interp(f, s, P[:, k]) for k in range(3)])
+    d = unit(np.array([np.interp(f + .02, s, P[:, k]) for k in range(3)]) - p)
+    R_ = .058 if c == 0 else .044
+    put(bones[int(f * len(bones))], turned([(R_ * .84, -.026), (R_, -.018), (R_ * 1.06, 0), (R_, .018), (R_ * .84, .026)], 22, CHROME).scale(1, .78, 1).aim(p, d, np.cross(X_, d)), hoop(R_ * 1.05, .0055, 'z', (0, 0, 0), 24, 6, C_, M_).scale(1, .78, 1).aim(p, d, np.cross(X_, d)))
 
-# ================================================================ half-cloak with a high collar
+# ================================================================ half-cape: one whole smooth cloth with two points
 
-AN = spline([(.172, -.108, 1.868), (.240, -.070, 1.892), (.285, .020, 1.898), (.205, .118, 1.885), (.105, .158, 1.872), (.005, .158, 1.858)], 8)
-HE = spline([(.380, -.190, 0), (.520, -.120, 0), (.590, .110, 0), (.480, .400, 0), (.260, .540, 0), (.010, .520, 0)], 8)
-CL = lambda s: np.interp(s, [0, .15, .4, .7, 1], [.70, .86, 1.04, 1.18, 1.10])
+AN = spline([(.172, -.108, 1.868), (.240, -.070, 1.892), (.285, .020, 1.898), (.205, .118, 1.885), (.118, .158, 1.874), (.030, .160, 1.862)], 8)
+HE = spline([(.380, -.190, 0), (.520, -.120, 0), (.590, .110, 0), (.480, .400, 0), (.280, .540, 0), (.050, .530, 0)], 8)
+CL = lambda s: np.interp(s, [0, .15, .4, .7, 1], [.74, .90, 1.06, 1.18, 1.10])
 NC, NB = 6, 4
 
 
@@ -1055,7 +717,7 @@ def cloak_pt(s, v):
     t = np.linspace(0, 1, len(AN))
     A_ = np.stack([np.interp(s, t, AN[:, k]) for k in range(3)], -1)
     B_ = np.stack([np.interp(s, t, HE[:, k]) for k in range(2)], -1)
-    w = (v ** .8)[..., None]
+    w = (np.maximum(v, 0) ** .8)[..., None]
     p = np.empty(s.shape + (3,))
     p[..., :2] = A_[..., :2] * (1 - w) + B_ * w
     p[..., 2] = A_[..., 2] - CL(s) * (v - .06 * np.sin(np.pi * np.clip(v * 3, 0, 1)))
@@ -1064,103 +726,58 @@ def cloak_pt(s, v):
 
 CLOAK = [m.chain(f'cl{c}', cloak_pt(c / (NC - 1), np.linspace(0, 1, NB + 1)), 'chest') for c in range(NC)]
 CLB = [b for c in CLOAK for b in c]
-nu, nv = 61, 22
-SU = np.linspace(0, 1, nu)
-cut = np.zeros(nu)
-for c0, wd, dp in ((3, 3, .22), (9, 3, .10), (14, 4, .30), (20, 3, .13), (25, 5, .36), (32, 3, .16), (37, 4, .28), (43, 3, .11), (48, 5, .38), (54, 3, .18), (59, 3, .25)):
-    cut = np.maximum(cut, dp * np.clip(1 - np.abs(np.arange(nu) - c0) / wd, 0, 1) ** .8)
-cut += rnd.uniform(0, .04, nu)
+tail = lambda u, c, w: np.clip(1 - np.abs(u - c) / w, 0, 1) ** 1.25
+UC = .70                                 # the middle of the long point, where the sign sits
+HEM = lambda u: .60 + .40 * np.maximum(tail(u, .20, .24) * .72, tail(u, UC, .33))      # two swallow points, one longer
 
 
 def cloak_fn(u, v):
-    u, v = np.clip(u, 0, 1), np.clip(v, 0, 1.05) * (1 - np.interp(u, SU, cut))
+    u, v = np.clip(u, 0, 1), np.clip(v, 0, 1.05) * HEM(np.clip(u, 0, 1))
     p = cloak_pt(u, v)
-    ph = u * 26 + 1.1 * np.sin(u * 7)
     out = p - (0, .02, 0)
     out[..., 2] = 0
     out /= np.linalg.norm(out, axis=-1, keepdims=True) + 1e-9
-    calm = 1 - .72 * smoothstep(np.abs(u - .74), .20, .12) * smoothstep(v, .75, .6)      # the marked field hangs flat
-    return p + out * (np.sin(ph) * (.006 + .040 * smoothstep(v, .05, .8)) * calm)[..., None]
+    calm = 1 - .80 * smoothstep(np.abs(u - UC), .22, .10)          # the marked field hangs flat
+    return p + out * (np.cos(u * 2 * np.pi * 5) * (.004 + .040 * smoothstep(v, .05, .85)) * calm)[..., None]
 
 
-U_, V_ = np.meshgrid(SU, np.linspace(0, 1, nv), indexing='ij')
-Pc = cloak_fn(U_, V_)
-hole = lambda i, j: any(abs(i - a) + 1.5 * abs(j - b) < r for a, b, r in ((11, 17, 2.1), (29, 18, 1.8), (41, 16, 2.3), (53, 17, 1.6), (34, 14, 1.1)))
-cf = [(i * nv + j, (i + 1) * nv + j, (i + 1) * nv + j + 1, i * nv + j + 1) for i in range(nu - 1) for j in range(nv - 1) if not hole(i, j)]
-cloth = Geo(Pc.reshape(-1, 3), cf, sharp=180)
-fold = np.sin(U_ * 26 + 1.1 * np.sin(U_ * 7)).ravel()
-dn = V_.ravel()
 CIN = Face(cloak_fn, .85, 1.0, lambda P, u, v: -(P - (0, .02, 0)) * (1, 1, 0), h=.012)
 COUT = Face(cloak_fn, .85, 1.0, lambda P, u, v: (P - (0, .02, 0)) * (1, 1, 0), h=.012)
-N_in = CIN.pn(U_, V_)[1].reshape(-1, 3)
-if (cloth.normals() * N_in).sum() > 0:
-    cloth.f = [q[::-1] for q in cloth.f]
-lin = cloth.copy()
-cloth.paint('#20284a').tint('#4a5a92', .65 * smoothstep(fold, .1, 1)).tint('#0f1428', .75 * smoothstep(-fold, .1, 1)).tint('#5c1547', .55 * smoothstep(dn, .72, 1))
-lin.f = [q[::-1] for q in lin.f]
-lin.v += N_in * .009
-lin.paint('#0c5668').tint('#19a0b0', .6 * smoothstep(-fold, .1, 1)).tint('#08303e', .7 * smoothstep(fold, .1, 1)).tint('#a01763', .6 * smoothstep(dn, .66, 1))
-for g in (cloth, lin):
-    put(None, g.use('cloth').surface('weave', 1.3, .8), bones=CLB, power=5)
-# Close the gap between cloth and lining along the hem and sides.
-ei = [(i, nv - 1) for i in range(nu)]
-for path_ in ([(0, j) for j in range(nv)] + ei + [(nu - 1, j) for j in range(nv - 1, -1, -1)],):
-    a = np.array([Pc[i, j] for i, j in path_])
-    b = a + np.array([N_in.reshape(nu, nv, 3)[i, j] for i, j in path_]) * .009
-    n = len(a)
-    hem = Geo(np.vstack([a, b]), [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], sharp=180)
-    put(None, hem.paint('#ff4db2').use(MG), bones=CLB, power=5)
+CLEV = Face(lambda u, v: cloak_fn(u, v / HEM(np.clip(u, 0, 1))), .85, 1.0, COUT.ref, h=.012)       # level heights, whatever the hem does
+cu = np.unique(np.concatenate([np.linspace(0, 1, 49), [.20, UC]]))
+cv = np.linspace(0, 1, 18)
 circ = dict(bones=CLB, power=5)
-for i in range(15):                      # traces of the lining: down, jog, down, pad
-    u = .035 + .93 * i / 14
-    d1, d2, d3 = rnd.uniform(.10, .30), rnd.uniform(.12, .28), rnd.uniform(.08, .2)
-    j1, j2 = rnd.choice([-1, 1]) * rnd.uniform(.018, .040), rnd.choice([-1, 1]) * rnd.uniform(.015, .035)
-    end = min(.93, d1 + d2 + d3 + .28 + rnd.uniform(0, .12))
-    u1, u2 = np.clip([u + j1, u + j1 + j2], .02, .98)
-    mg = i % 3 != 1
-    pts = [(u, .03), (u, d1), (u1, d1 + abs(j1)), (u1, d1 + d2 + .1), (u2, d1 + d2 + .1 + abs(j2)), (u2, end)]
-    C_, M_ = (HOT, MG) if mg else (ICE, CY)
-    put(None, line(CIN, pts, .0046, .004, C_, .0105, mat=M_, seg=.045), bolts(CIN, [(u2, end), (u1, d1 + d2 * .5)], .0125, .010, col=C_, mat=M_), **circ)
-    if i % 2:
-        put(None, line(CIN, [(u1, d1 + d2 * .5), (np.clip(u1 + .03, 0, .98), d1 + d2 * .5 + .035), (np.clip(u1 + .03, 0, .98), min(d1 + d2 * .5 + .20, .9))], .0032, .004, (ICE, HOT)[mg % 2 == 0], .0105, mat=CY if mg else MG, seg=.045), **circ)
-for v, w_, c_ in ((.035, .010, GUN), (.075, .0035, ('#0fa5b8', '#8ef4ff'))):      # trim on the outside
-    put(None, line(COUT, [(u, v) for u in np.linspace(.01, .99, 24)], w_, .006, c_, .002, mat='metal' if w_ > .005 else CY, seg=.04), **circ)
-for u in (.02, .98):
-    put(None, line(COUT, [(u, .06), (u, .84)], .0065, .005, GUN, .002, seg=.04), **circ)
-for i in range(17):
-    u = .05 + .9 * i / 16
-    put(None, line(COUT, [(u, .10), (u, .125)], .0026, .002, '#8fa3e0', .002, mat='cloth', seg=.05), **circ)
-EM = lambda x, y: (.735 + x / .85, .44 + y)
-for i, (y, w, hh) in enumerate(((.150, .070, .021), (.068, .088, .031), (-.024, .070, .022), (-.094, .052, .017), (-.150, .034, .012))):      # sign on the back: the wearer's own row of eyes
-    q = [EM(-w, y - hh * .55 - .014), EM(w * .8, y - hh + .014), EM(w, y + hh * .55 + .014), EM(-w * .8, y + hh - .014)]
-    put(None, panel(COUT, q, .007, .003, .002, col=HOT, edge='#ffc4ea', mat=MG, surf=None, inner=0), **circ)
-for sx in (-1, 1):
-    put(None, line(COUT, [EM(sx * .060, .235), EM(sx * .125, .195), EM(sx * .125, .050), EM(sx * .105, .020), EM(sx * .105, -.110), EM(sx * .045, -.215)], .0058, .005, ('#0fa5b8', '#8ef4ff'), .004, mat=CY, seg=.05), **circ)
-# Mantle: two rows of small overlapping plates below the shoulder seam.
-for r_, (n_, v0_, L_, w_) in enumerate(((11, .205, .125, .052), (12, .115, .130, .050))):
-    for i in range(n_):
-        u = (i + .5) / n_
-        a = w_ / .85
-        put(None, panel(COUT, [(u - a, v0_ - L_ * .45), (u - a * .92, v0_ + L_ * .28), (u, v0_ + L_ * .62), (u + a * .92, v0_ + L_ * .28), (u + a, v0_ - L_ * .45)], .010 + .008 * r_, .004, .004, col=(CARB2, CARB)[r_], inner=0),
-            line(COUT, [(u - a * .5, v0_ + L_ * .22), (u, v0_ + L_ * .40), (u + a * .5, v0_ + L_ * .22)], .0028, .003, ICE if r_ else HOT, .010 + .008 * r_, mat=CY if r_ else MG, seg=.05), **circ)
-# Traces and a net of cells woven into the lower half.
-for u, v0_, v1_, j, mg in ((.40, .34, .74, .035, 0), (.47, .34, .62, -.03, 1), (.33, .36, .66, .03, 1), (.93, .34, .78, .02, 0), (.12, .32, .60, .025, 0), (.20, .34, .56, -.02, 1)):
-    vm = (v0_ + v1_) / 2
-    put(None, line(COUT, [(u, v0_), (u, vm), (u + j, vm + abs(j)), (u + j, v1_)], .0034, .003, HOT if mg else ICE, .002, mat=MG if mg else CY, seg=.06), bolts(COUT, [(u + j, v1_), (u, v0_)], .0095, .002, col=HOT if mg else ICE, mat=MG if mg else CY), **circ)
-for i in range(9):
-    for j in range(3):
-        u, v = .06 + .108 * i + (.054 if j % 2 else 0), .60 + .075 * j
-        if u < .97 and abs(u - .735) > .10 and rnd.uniform() > .15:
-            put(None, line(COUT, [(u + .040 * math.cos(a), v + .034 * math.sin(a)) for a in np.arange(6) * math.pi / 3 + .52], .0026, .003, ('#2c3763', '#5266a8'), .002, True, mat='cloth', seg=.07), **circ)
-for u0 in (.26, .44, .80):               # seams with stitches
-    put(None, line(COUT, [(u0, .08), (u0 + .012, .45), (u0, .80)], .0036, .003, '#0b0f20', .002, mat='cloth', seg=.06), **circ)
-for i in range(44):                      # the torn hem breaks up into pixels
-    u, v = rnd.uniform(.02, .98), 1 + rnd.uniform(.0, .09) ** 1.0
-    p = cloak_pt(u, (1 - np.interp(u, SU, cut)) * 1.0) + V(rnd.uniform(-.015, .015), rnd.uniform(-.015, .015), -rnd.uniform(.008, .085))
-    s_ = rnd.uniform(.006, .0135) * (1.1 - (v - 1) * 4)
-    put(None, block(s_ * 2, 1, 0).rot(0, 0, 28).move(*p).paint(('#19c8ec', '#ff2fa8', '#ff7cc9')[i % 3]).use(MG if i % 3 else CY), **circ)
+g, vv = grid(COUT, cu, cv, .0045, ARM, 'cloth'), np.tile(cv, len(cu))
+g.col[:, :3] = mix('#36428a', '#141a40', smoothstep(vv, 0, .75))
+g.tint('#7a1f8e', .85 * smoothstep(vv, .62, 1.0))
+put(None, g, grid(CIN, cu, cv, .0045, ('#0a6474', '#27c4cc'), 'cloth'), **circ)
+rim = np.array([(0, v) for v in np.linspace(.02, 1, 16)] + [(u, 1) for u in cu] + [(1, v) for v in np.linspace(1, .02, 16)])
+P_, N_ = COUT.pn(rim[:, 0], rim[:, 1])
+o_ = np.gradient(P_, axis=0)
+o_ = np.cross(o_, N_)
+o_ /= np.linalg.norm(o_, axis=1, keepdims=True)
+if o_[len(o_) // 2, 2] > 0:
+    o_ = -o_
+rs_ = []                                  # rounded lit hem that wraps both sides
+for a_ in np.linspace(-90, 90, 5):
+    q = math.radians(a_)
+    rs_.append(P_ + o_ * (.007 * math.cos(q) - .001) + N_ * (.0085 * math.sin(q)))
+nn = len(P_)
+hem = Geo(np.vstack(rs_), [(j * nn + i, j * nn + i + 1, (j + 1) * nn + i + 1, (j + 1) * nn + i) for j in range(4) for i in range(nn - 1)], sharp=180)
+if (hem.normals()[2 * nn:3 * nn] * o_).sum() < 0:
+    hem.f = [q[::-1] for q in hem.f]
+put(None, hem.paint('#ff58bb').use(MG), **circ)
+# Outside: the sign of the five eyes, framed by two long lines. Inside: circuit lines that follow the folds.
+for v, w, h in ((.255, .074, .024), (.350, .100, .036), (.455, .084, .028), (.550, .064, .021), (.630, .044, .015)):
+    put(None, eye(CLEV, UC, v, w, h, 0, .009, .012, .03), **circ)
+for sx in SIDES:
+    put(None, neon(COUT, [(UC + sx * .150, .16), (UC + sx * .165, .42), (UC + sx * .115, .68), (UC + sx * .012, .93)], .0090, ICE, CY, .0050, seg=.05), **circ)
+put(None, neon(COUT, [(.08, .22), (.10, .55), (.19, .92)], .0085, ICE, CY, .0050, seg=.05), neon(COUT, [(.36, .22), (.32, .55), (.21, .92)], .0085, ICE, CY, .0050, seg=.05), **circ)
+for i in range(5):
+    u = .10 + .2 * i
+    put(None, neon(CIN, [(u, .10), (u, .42), (u + .035, .52), (u + .035, .88)], .0070, ICE, CY, .0050, seg=.05), **circ)
 
-# Collar: a tall flared band on three stays, plus the shoulder clasp.
+# High collar: one flared shell, bright inside.
 KA = spline([(.095, -.112, 1.868), (.150, -.060, 1.905), (.148, .030, 1.925), (.085, .098, 1.925), (-.010, .118, 1.915), (-.090, .092, 1.900)], 8)
 
 
@@ -1170,110 +787,60 @@ def collar_fn(u, v):
     a = np.stack([np.interp(u, t, KA[:, k]) for k in range(3)], -1)
     o = (a - (0, .01, 0)) * (1, 1, 0)
     o /= np.linalg.norm(o, axis=-1, keepdims=True)
-    h = np.interp(u, [0, .12, .4, .7, 1], [.050, .085, .150, .215, .140])
-    return a + o * (.012 + .115 * np.maximum(v, 0) ** 1.5 * h / .2)[..., None] + (h * v)[..., None] * V(0, .10, 1)
+    h = np.interp(u, *CH_)
+    v = np.maximum(v, 0)
+    return a + o * (.012 + .125 * v ** 1.5 * h / .2)[..., None] + (h * v)[..., None] * V(0, .10, 1)
 
 
+CH_ = spline([(0, .030), (.12, .085), (.36, .150), (.62, .225), (.80, .165), (1, .040)], 8).T
 co = Face(collar_fn, .42, .19, lambda P, u, v: (P - (0, .01, 0)) * (1, 1, 0))
 ci = Face(collar_fn, .42, .19, lambda P, u, v: -(P - (0, .01, 0)) * (1, 1, 0))
-TOP = lambda u: np.interp(u, [0, .05, .22, .27, .50, .55, .78, .83, .97, 1], [.80, 1.0, .88, 1.04, .90, 1.05, .92, 1.05, .90, .72])
-gu, gv = np.meshgrid(np.array([0, .025, .05, .09, .13, .175, .22, .27, .32, .38, .44, .50, .55, .61, .67, .73, .78, .83, .88, .925, .97, 1]), np.linspace(0, 1, 6), indexing='ij')
-gp = [(i * 6 + j, (i + 1) * 6 + j, (i + 1) * 6 + j + 1, i * 6 + j + 1) for i in range(21) for j in range(5)]
-for S_, off, c0, c1 in ((co, .004, '#1a213e', '#46527f'), (ci, .004, '#0a4a5a', '#1b9fb0')):
-    P_, N_ = S_.pn(gu, gv * TOP(gu))
-    g = Geo((P_ + N_ * off).reshape(-1, 3), gp, mat='cloth', sharp=180)
-    if (g.normals() * N_.reshape(-1, 3)).sum() < 0:
-        g.f = [q[::-1] for q in g.f]
-    g.col[:, :3] = mix(c0, c1, gv.ravel())
-    put('chest', g.surface('weave', 1.3, .8))
-uu = np.linspace(0, 1, 40)
-P_, N_ = co.pn(uu, TOP(uu))
-put('chest', ridge(P_, unit(V(.3, .2, 1)) * np.ones((40, 1)), .0075, .005, HOT, mat=MG), line(co, [(u, .10) for u in np.linspace(.01, .99, 12)], .007, .006, GUN, .005),
-    line(co, [(u, TOP(u) - .14) for u in uu[1:-1]], .0030, .004, ('#39457a', '#93a4d2'), .005))
-for i in range(9):
-    u = .06 + .11 * i
-    t_ = .72 if i % 2 else .52
-    C_, M_ = ((HOT, MG), (ICE, CY))[i % 2]
-    put('chest', line(ci, [(u, .06), (u, t_ * .5), (u + .022, t_ * .5 + .10), (u + .022, t_)], .0032, .004, C_, .0055, mat=M_), bolts(ci, [(u + .022, t_ + .03)], .0075, .0055, col=C_, mat=M_))
-for u in (.245, .525, .805):
-    put('chest', line(co, [(u, .0), (u, .5), (u, .96)], .0095, .010, CHROME, .004, taper=False), bolts(co, [(u, .12), (u, .78)], .0065, .013))
-# Yoke plate over the left shoulder and the clasp in front.
-YK = rod([(.150, .020, 1.850), (.215, .020, 1.850), (.290, .020, 1.838)], [(.070, .118), (.074, .116), (.062, .098)], UP)
-put('chest', panel(YK, [(-96, .12), (-100, .60), (-60, .90), (0, 1.0), (60, .90), (100, .60), (96, .12), (50, -.05), (-50, -.05)], .012, .006, groove=(.012, .004, .003), c=(0, .45)),
-    panel(YK, [(-52, .28), (-46, .62), (0, .74), (46, .62), (52, .28), (0, .14)], .021, .006, .01, col=CARB2, step=(.012, -.003)), neon(YK, [(-70, .30), (-66, .66), (-20, .86), (20, .86), (66, .66), (70, .30)], .0045, ICE, CY, .012),
-    bolts(YK, [(-84, .30), (84, .30), (-78, .66), (78, .66), (0, .0)], .0065, .012))
-P, N = V(.150, -.146, 1.822), unit((.35, -1, .15))
-put('chest', aimed([panel(FLAT, hexr(.036, 6), .014, .006, .03, col=CHROME, mat='metal', surf=('metal', 1, .6)), panel(FLAT, hexr(.022, 6), .020, .005, .0, col=ICE, edge='#ffffff', mat=CY, surf=None), ], P, UP, N),
-    cable([P + (.0, .01, 0), V(.06, -.150, 1.790), V(-.04, -.142, 1.808), V(-.128, -.112, 1.826)], .0085, CHROME, 6, 4, 'metal', 0),
-    turned([(0, -.012), (.016, -.012), (.020, -.004), (.020, .006), (.014, .012), (0, .012)], 8, GUN, axis=unit((-.4, -1, .3))).move(-.130, -.112, 1.826))
+ku_ = np.linspace(0, 1, 36)
+put('chest', grid(co, ku_, np.linspace(0, 1, 8), .005, ARM), grid(ci, ku_, np.linspace(0, 1, 8), .005, ('#0a6474', '#27c4cc')))
+P_, N_ = co.pn(ku_, np.ones(36))
+put('chest', tube(P_, .0078, 8, 1, 'round', sharp=180).paint('#ff58bb').use(MG), neon(ci, [(.10, .72), (.36, .74), (.62, .78), (.86, .70)], .0070, ICE, CY, .005), line(co, [(.02, .30), (.36, .34), (.62, .36), (.98, .30)], .0080, .006, CHROME, .004, taper=True))
+# Yoke over the left shoulder, with the clasp in front.
+YK = rod([(.130, .020, 1.852), (.215, .020, 1.856), (.300, .020, 1.836)], [(.074, .128), (.082, .130), (.066, .108)], UP)
+put('chest', plate_(YK, [(0, -.06), (62, .0), (96, .30), (88, .66), (46, .98), (0, 1.12, 1), (-46, .98), (-88, .66), (-96, .30), (-62, .0)], .012, .009, .020, seam=.014, bulge=.008, col=(ARM[1], ARM[0]), axis=1),
+    neon(YK, [(66, .22), (40, .60), (0, .74), (-40, .60), (-66, .22)], .0075, HOT, MG, .013))
+q_, n_ = YK.at(74, .42, .014)
+put('chest', lens(.024, q_, n_, ICE, CY, CHROME))
 
-# ================================================================ right pauldron: three angular lames and a fin
+# ================================================================ right pauldron: three smooth lames and a swept fin
 
-PR = rod([(-.170, .012, SHZ - .002), (-.255, .012, SHZ), (-.350, .012, SHZ - .012)], [(.082, .098), (.092, .106), (.070, .084)], UP)
-f_ = lambda pts: pts
-put('pad.R', panel(PR, [(-88, .52), (-70, .86), (-26, 1.10), (0, 1.32), (26, 1.10), (70, .86), (88, .52), (50, .40), (-50, .40)], .008, .006, col=CARB2, c=(0, .7)),
-    panel(PR, [(-96, .24), (-78, .62), (-30, .84), (0, 1.02), (30, .84), (78, .62), (96, .24), (54, .10), (-54, .10)], .020, .007, groove=(.012, .004, .003), c=(0, .45)),
-    panel(PR, [(-80, -.06), (-62, .34), (-22, .54), (0, .70), (22, .54), (62, .34), (80, -.06), (40, -.20), (-40, -.20)], .034, .009, step=(.015, -.004), c=(0, .15)),
-    neon(PR, [(-74, .60), (-28, .80), (0, .96), (28, .80), (74, .60)], .0052, off=.0195), neon(PR, [(-66, .80), (-26, 1.02), (0, 1.22), (26, 1.02), (66, .80)], .0040, ICE, CY, .0078),
-    bolts(PR, [(-82, .30), (82, .30), (-66, .02), (66, .02), (-76, .60), (76, .60)], .0065, .020), glyphs(PR, -14, .14, .030, '629', off=.0295, w=.0030, mat=MG, col=HOT))
-fn = [(-.010, .060), (-.075, .085), (-.150, .150), (-.225, .250), (-.170, .235), (-.100, .180), (-.040, .150), (.015, .110)]
-put('pad.R', each([slab([(x, z) for x, z in fn], .015, ch=.005, groove=(.010, .003, .003), c=(-.09, .135), inner=0),
-                   line(FLAT, [(-.018, .072), (-.078, .098), (-.150, .162), (-.205, .235)], .005, .004, HOT, .0075, mat=MG, seg=.05), line(FLAT, [(-.018, .072), (-.078, .098), (-.150, .162), (-.205, .235)], .005, .004, HOT, .0075, mat=MG, seg=.05).rot(0, 0, 180).scale(-1, 1, 1)],
-                  lambda g: g.rot(0, -8, 24).move(-.215, .010, SHZ + .022)))
-# Left shoulder joint, mostly under the cloak.
-put('pad.L', panel(rod([(.190, .012, SHZ), (.255, .012, SHZ), (.335, .012, SHZ - .01)], [(.066, .080), (.072, .084), (.056, .070)], UP), [(-80, .30), (-50, .84), (0, 1.0), (50, .84), (80, .30), (40, .05), (-40, .05)], .010, .006, c=(0, .5)))
+PS = lambda x0, x1, r: rod([(x0, .012, SHZ + .004), ((x0 + x1) / 2, .012, SHZ + .010), (x1, .012, SHZ - .012)], [(r[0] * .92, r[1] * .95), r, (r[0] * .72, r[1] * .74)], UP)
+shell = lambda lo, tip: [(0, -.04), (60, .0), (98, .22), (92, .56), (50, lo), (0, tip, 1), (-50, lo), (-92, .56), (-98, .22), (-60, .0)]
+for x0, x1, r, col, h in ((-.345, -.470, (.074, .080), ARM2, .006), (-.270, -.410, (.088, .096), ARM, .008), (-.150, -.350, (.106, .122), ARM3, .012)):
+    S_ = PS(x0, x1, r)
+    put('pad.R', plate_(S_, shell(.84, 1.06), h, .010, .022, seam=.014, bulge=.010, col=(col[1], col[0]), axis=1))
+S_ = PS(-.150, -.350, (.106, .122))
+put('pad.R', neon(S_, [(74, .20), (52, .54), (0, .72), (-52, .54), (-74, .20)], .0085, HOT, MG, .016), lens(.020, *S_.at(0, .24, .022), ICE, CY, CHROME),
+    aimed(leaf_blade(.330, .088, .024, ARM3, 'bone', (ICE, CY), .28, .16), (-.235, .075, SHZ + .080), (-.34, .62, .72), (.2, -.75, .65)),
+    aimed(leaf_blade(.215, .066, .020, ARM, 'bone', (ICE, CY), .28, .16), (-.310, .070, SHZ + .050), (-.52, .72, .46), (.1, -.5, .85)))
 
-# ================================================================ drone: a broken ring round one eye
+# ================================================================ drone: a ring of three smooth arcs round one eye
 
 DR = V(-.55, .42, 2.06)
 m.bone('drone', DR, DR + (0, -.2, 0), 'root')
 m.bone('dring', DR, DR + (0, -.12, 0), 'drone')
 m.bone('dgim', DR, DR + (0, 0, .12), 'drone')
 dr = lambda b, *p: put(b, each(p, lambda g: g.scale(1.22).move(*DR)))
-
-
-def sector(R, a0, a1, sec, n, col=CARB, mat='bone', surf=('weave', 1.7, .7)):
-    """Part of a ring round the Y axis; sec: closed [(outward, along y)...]."""
-    t = np.radians(np.linspace(a0, a1, n))
-    rows = [np.array([((R + x) * math.cos(a), y, (R + x) * math.sin(a)) for x, y in sec]) for a in t]
-    g = forge._stitch(rows, True, 28)
-    k = len(sec)
-    c = np.tile([.0, .35, 1, 1, .35, .0, 0, 0][:k], n)
-    g.col[:, :3] = rgb(col[0])
-    g.col[:n * k, :3] = mix(*col, c)
-    g.mat = mat
-    return g.surface(*surf) if surf else g
-
-
-OS = [(-.020, -.020), (.012, -.030), (.030, -.016), (.030, .016), (.012, .030), (-.020, .020), (-.028, .010), (-.028, -.010)]
+yr = lambda R, a: V(R * math.cos(math.radians(a)), 0, R * math.sin(math.radians(a)))
 for i in range(3):
     a = 120 * i + 30
-    S2 = [(x * 1.25, y * 1.3) for x, y in OS]
-    dr('dring', sector(.172, a - 46, a + 46, OS, 13, ('#1c2238', '#566394')), sector(.176, a - 22, a + 22, S2, 7, ('#141829', '#7482b0'), 'metal', ('metal', 1, .6)))
-    for sd in (-1, 1):
-        q = np.radians(np.linspace(a - 43, a + 43, 14))
-        for k0, k1 in ((0, 5), (8, 14)):
-            t = q[k0:k1]
-            dr('dring', ridge(np.stack([.166 * np.cos(t), 0 * t + sd * .0265, .166 * np.sin(t)], 1), np.tile(unit((-.35, sd, 0)), (len(t), 1)) * (1, 1, 1), .0055, .004, HOT, mat=MG))
-        dr('dring', studs(np.array([(.176 * math.cos(math.radians(a + e)), sd * .038, .176 * math.sin(math.radians(a + e))) for e in (-14, 0, 14)]), np.tile(V(0, sd, 0), (3, 1)), .0065))
-    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-    dr('dring', slab([(-.026, .205), (.026, .205), (.016, .250), (.030, .275), (0, .345), (-.012, .262), (-.022, .240)], .014, ch=.004, col=CARB, inner=0).rot(0, 90 - a, 0),
-       line(FLAT, [(.012, .225), (.018, .272), (0, .335)], .004, .003, ICE, .0065, mat=CY, seg=.05).rot(0, 90 - a, 0),
-       ball((.012, .016, .012), 8, 6).move(.172 * math.cos(math.radians(a + 60)), 0, .172 * math.sin(math.radians(a + 60))).paint(ICE[1]).use(CY),
-       cable([(.172 * math.cos(math.radians(a + e)), 0, .172 * math.sin(math.radians(a + e))) for e in (44, 52, 60, 68, 76)], .0065, CHROME, 5, 2, 'metal'))
-dr('drone', ball((.066, .062, .066), 20, 12).grad(*CARB2, 'z').use('metal').surface('metal', 1, .6),
-   turned([(.0, .030), (.056, .030), (.058, .044), (.052, .058), (.044, .062), (.040, .050), (0, .050)], 20, GUN).rot(90, 0, 0), ringx(.050, .0048, 'y', (0, -.061, 0), 22, 5),
-   turned([(0, .051), (.039, .051)], 18, (CUT, '#1b2242'), 'metal').rot(90, 0, 0), ringx(.030, .0042, 'y', (0, -.053, 0), 18, 5, HOT, MG), ball((.017, .012, .017), 12, 8).move(0, -.054, 0).paint('#ffe6f6').use(MG),
-   [line(FLAT, [(.021 * math.cos(a), .021 * math.sin(a)), (.027 * math.cos(a), .027 * math.sin(a))], .0022, .002, HOT, .053, mat=MG, seg=1) for a in np.arange(6) * math.pi / 3],
-   turned([(0, .050), (.030, .050), (.036, .062), (.028, .078), (.022, .074), (0, .066)], 14, GUN).rot(-90, 0, 0), turned([(0, .0675), (.0205, .075)], 12, ICE, CY).rot(-90, 0, 0),
-   studs(np.array([(.050 * math.cos(a), -.045, .050 * math.sin(a)) for a in np.arange(8) * math.pi / 4 + .39]), np.array([unit((math.cos(a), -.4, math.sin(a))) for a in np.arange(8) * math.pi / 4 + .39]), .0055))
+    aa = np.linspace(a - 48, a + 48, 11)
+    w_ = np.interp(np.abs(aa - a), [0, 34, 48], [1, .86, .30])
+    dr('dring', tube([yr(.172, q) for q in aa], np.stack([.034 * w_, .026 * w_], 1), 12, 2, 'round', (0, 1, 0), sharp=180).grad(ARM[0], ARM3[1], 'y', .03, -.03).use('bone').surface('smooth'))
+    for sd in SIDES:
+        q = np.array([yr(.172, t) for t in np.linspace(a - 38, a + 38, 16)])
+        dr('dring', ridge(q + (0, sd * .0258, 0), np.tile(V(0, sd, 0), (16, 1)), .0085, .006, ICE, taper=True, mat=CY))
+    dr('dring', each(leaf_blade(.165, .058, .016, ARM3, 'bone', (HOT, MG), .28, .20), lambda g: g.move(0, 0, .190).rot(0, 90 - a, 0)), pebble(.0155, yr(.172, a + 60), HOT, MG, 14),
+       tube([yr(.172, a + e) for e in (44, 52, 60, 68, 76)], .0075, 10, 2, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
+dr('drone', pebble((.068, .064, .068), (0, 0, 0), ARM2, 'metal', 22), hoop(.050, .0075, 'y', (0, -.050, 0), 26, 6, CHROME), turned([(0, .052), (.030, .056), (.046, .052)], 26, (CUT, '#1b2242')).rot(90, 0, 0),
+   hoop(.033, .0055, 'y', (0, -.058, 0), 26, 8, HOT, MG), pebble((.018, .012, .018), (0, -.056, 0), ('#ffd9f0', '#ffffff'), MG, 18), lens(.026, (0, .058, 0), (0, 1, 0), ICE, CY, CHROME))
 for a in (90, 210, 330):
-    dr('drone', hull([(.060, y, z) for y in (-.012, .012) for z in (-.013, .013)] + [(.096, y, z) for y in (-.007, .007) for z in (-.007, .007)], .003, GUN, 'metal', None).rot(0, -a, 0))
-GS = [(-.006, -.013), (.006, -.013), (.009, 0), (.006, .013), (-.006, .013), (-.009, 0)]
-dr('dgim', sector(.106, 0, 360, GS, 41, CHROME, 'metal', ('metal', 1, .6)))
-for a in range(0, 360, 30):
-    t = math.radians(a)
-    dr('dgim', studs(V((.1145 * math.cos(t), 0, .1145 * math.sin(t))), V((math.cos(t), 0, math.sin(t))), .0050, ICE if a % 90 else HOT, 4, CY if a % 90 else MG))
+    dr('drone', tube([yr(.058, a), yr(.098, a)], [(.013, .013), (.007, .007)], 12, 4, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
+dr('dgim', hoop(.108, .0085, 'y', (0, 0, 0), 34, 6, CHROME), [pebble(.0125, yr(.108, a), ICE, CY, 14) for a in (0, 90, 180, 270)])
 
 # ================================================================ motion: controls -> bones
 
@@ -1341,7 +908,7 @@ class Pose:
 
 STANCE = dict(
     hips=(.02, .12, -.375, 20, 0, -22), waist=(10, 0, -6), chest=(10, 2, -4), head=(-13, 0, 2), clav=(0, 8),
-    hr=(-.72, .02, 1.34), pr=(-.5, .75, .45), sd=(-.86, .42, -.26), se=(-.60, -.72, -.62), flip=(0,),
+    hr=(-.72, .02, 1.34), pr=(-.5, .75, .45), sd=(-.86, .42, -.26), se=(-.44, -.90, .10), flip=(0,),
     hl=(.27, -.78, 1.53), pl=(.75, .30, -.55), fd=(-.15, -1, .62), pn=(-.25, -.62, -1), curl=(8, 36, 13), gr=(66, 98),
     fl=(.27, -.47, 0, 0, 18), fr=(-.32, .42, 0, 10, -36), kl=(.45, -1, .1), kr=(-.85, -.65, .1),
     dr=(-.70, .26, 1.92, -50, 0, 10), spin=(0, 0), wb=(0,), ear=(0,), vis=(1, 1, 1))
@@ -1472,6 +1039,17 @@ class Soft:
                 s.x += d * (np.maximum(r - L, 0) / L)[..., None]
             s.x[..., 2] = np.maximum(s.x[..., 2], .06)
             for i in range(1, n):
+                if i > 1:                        # tails and cape bend in a curve, they never fold
+                    e, d = s.x[:, i - 1] - s.x[:, i - 2], s.x[:, i] - s.x[:, i - 1]
+                    e, d = [q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9) for q in (e, d)]
+                    co = (e * d).sum(1, keepdims=True)
+                    lim = math.radians(24 if s.sd is None else 26)
+                    if co.min() < math.cos(lim):
+                        k = d - e * co
+                        k /= np.linalg.norm(k, axis=1, keepdims=True) + 1e-9
+                        q = np.where(co < math.cos(lim), s.x[:, i - 1] + (e * math.cos(lim) + k * math.sin(lim)) * s.len[:, i - 1][:, None], s.x[:, i])
+                        s.p[:, i] += (q - s.x[:, i]) * .9
+                        s.x[:, i] = q
                 d = s.x[:, i] - s.x[:, i - 1]
                 s.x[:, i] = s.x[:, i - 1] + d * (s.len[:, i - 1] / (np.linalg.norm(d, axis=1) + 1e-9))[:, None]
         s.x[:, 0] = goal[:, 0]
@@ -1499,8 +1077,8 @@ def capsules(B):
 SETTLED = {}
 
 
-def bake(fn, L, loop=False, gust=lambda f: V(0, 0, 0)):
-    """Solve every frame, run the soft parts, return the poses."""
+def bake(fn, L, loop=False, gust=lambda f: V(0, 0, 0), jumps=()):
+    """Solve every frame, run the soft parts, return the poses. jumps: (from, to) frames in which the body is out of sight."""
     def wind(t, x, k):
         w = 2 * math.pi * t / (L if loop else 80.0)
         a = np.zeros_like(x)
@@ -1510,7 +1088,7 @@ def bake(fn, L, loop=False, gust=lambda f: V(0, 0, 0)):
         a[..., 2] = k * .9 * np.sin(2 * w + x[..., 1] * 3)
         return a + gust(t) * k
     body = [solve(fn(f), REF) for f in range(L + 1)]
-    soft = {'cloak': Soft(CLOAK, 'chest', lambda t, x: wind(t, x, 1.0) + V(2.6, 2.6, .6), (1, .02, .004, 0), hit=('torso', 'ual', 'fal', 'tl', 'sl', 'tr', 'sr'))}
+    soft = {'cloak': Soft(CLOAK, 'chest', lambda t, x: wind(t, x, 1.0) + V(2.6, 2.6, .6), (1, .05, .02, .012, .008), hit=('torso', 'ual', 'fal', 'tl', 'sl', 'tr', 'sr'))}
     for i, r in enumerate(HAIR):
         soft[f'hair{i}'] = Soft([r], 'head', lambda t, x, i=i: wind(t, x, (1.5, 1.7, 1.6)[i]) + V((0, 1.6, -3.4)[i], 2.2, 5.2 + .8 * i), (1, .22, .06, .012, 0), side=False, drag=.955, hit=('torso', 'head'))
     for k, s in soft.items():
@@ -1527,6 +1105,9 @@ def bake(fn, L, loop=False, gust=lambda f: V(0, 0, 0)):
                 t = j / sub
                 caps = {k: (ca[k][0] * (1 - t) + cb[k][0] * t, ca[k][1] * (1 - t) + cb[k][1] * t, ca[k][2]) for k in ca}
                 for s in soft.values():
+                    if any(a <= f < b for a, b in jumps):       # the soft parts travel with it
+                        go = np.array(N.at(s.bone, HEAD[s.bone]) - A.at(s.bone, HEAD[s.bone])) * .85 / sub
+                        s.x, s.p = s.x + go, s.p + go
                     s.step(A.R[s.bone].slerp(N.R[s.bone], t).to_matrix(), A.T[s.bone].lerp(N.T[s.bone], t), caps, f + t, dt)
             for k, s in soft.items():
                 pos[k].append(s.x.copy())
@@ -1569,7 +1150,7 @@ def breathe(f, c):
     c['dr'] = c['dr'] + (.075 * math.sin(w), .055 * math.cos(w), .045 * math.sin(2 * w), 4 * s, 0, 7 * l)
     c['spin'] = np.array((-240.0 * f / IDLE, 360.0 * f / IDLE))
     j = max(0, 1 - abs(f - 58) / 1.5) - max(0, 1 - abs(f - 61) / 1.2) * .7        # a skipped frame in the machine
-    c['head'] = c['head'] + (0, 9 * j, 13 * j)
+    c['head'] = c['head'] + (0, 7 * j, 9 * j)
     c['ear'] = np.array((7 * max(0, math.sin(2 * w - 1)) ** 6 - 16 * abs(j),))
     c['chest'] = c['chest'] + (0, 3 * j, 4 * j)
     c['hl'] = c['hl'] + (.02 * j, 0, -.03 * j)
@@ -1579,12 +1160,483 @@ def breathe(f, c):
 idle = bake(controls({}, IDLE, breathe), IDLE, True)
 ST = idle[0]
 m.stance({b: dict(rot=deg(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.s.get(b, 1)) for b in BODY if b != 'root'})
+
+# ================================================================ light: flat drawings with soft edges
+
+HIDDEN = forge.HIDDEN
+MGX, CYX, WHX = ('#ffd9f0', '#ff2fa8'), ('#e6feff', '#19d8f5'), ('#ffffff', '#ff9ad6')
+O3 = (0, 0, 0)
+
+
+def soft(P, N, core, halo, col=CYX, a=1.0, ah=.55, closed=False, fade=None):
+    """Glowing line: a bright core that fades out on both sides."""
+    P, n = np.asarray(P, float), len(P)
+    T_ = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else np.gradient(P, axis=0)
+    S = np.cross(np.broadcast_to(N, P.shape), T_)
+    S /= np.linalg.norm(S, axis=1, keepdims=True) + 1e-12
+    f = np.ones(n) if fade is None else np.asarray(fade, float)
+    v = np.stack([P + S * o for o in (-halo, -core, core, halo)], 1).reshape(-1, 3)
+    c = np.tile(np.stack([np.r_[rgb(col[0] if i in (1, 2) else col[1]), (0, a, a, 0)[i]] for i in range(4)]), (n, 1))
+    c[:, 3] *= np.repeat(f, 4)
+    q = [(4 * i + j, 4 * i + j + 1, 4 * ((i + 1) % n) + j + 1, 4 * ((i + 1) % n) + j) for i in range(n if closed else n - 1) for j in range(3)]
+    return Geo(v, q, c, 'fx', 180)
+
+
+class Sheet:
+    """A plane in space to draw on, in metres."""
+
+    def __init__(s, c, ex, ey):
+        s.c, s.ex = V(*c), unit(ex)
+        s.ey = unit(V(*ey) - s.ex * np.dot(ey, s.ex))
+        s.n = np.cross(s.ex, s.ey)
+
+    def at(s, p, h=0.0):
+        p = np.asarray(p, float)
+        return s.c + p[..., :1] * s.ex + p[..., 1:2] * s.ey + s.n * h
+
+    def line(s, p, core=.006, halo=.018, col=CYX, a=1.0, ah=.55, closed=False, fade=None, h=0.0):
+        return soft(s.at(p, h), s.n, core, halo, col, a, ah, closed, fade)
+
+    def ring(s, R, core=.006, halo=.018, col=CYX, a0=0, a1=360, a=1.0, ah=.55, seg=9, fade=None):
+        full = abs(a1 - a0) >= 360
+        n = max(3, int(abs(a1 - a0) / seg))
+        t = np.radians(np.linspace(a0, a1, n + (0 if full else 1), endpoint=not full))
+        return s.line(np.stack([R * np.cos(t), R * np.sin(t)], 1), core, halo, col, a, ah, full, fade)
+
+    def fill(s, p, col, a0, a1, h=0.0):
+        """Polygon with alpha a0 in the middle and a1 at the rim."""
+        p = np.asarray(p, float)
+        v = np.vstack([s.at(p, h), s.at(p.mean(0)[None], h)])
+        n = len(p)
+        c = np.hstack([np.tile(rgb(col), (n + 1, 1)), np.r_[np.full(n, a1), a0][:, None]])
+        return Geo(v, [(i, (i + 1) % n, n) for i in range(n)], c, 'fx', 180)
+
+    def rects(s, rs, h=0.0):
+        """[(x, y, width, height, colour, alpha)...]"""
+        v, f, c = [], [], []
+        for x, y, w, hh, col, a in rs:
+            b = len(v)
+            v += list(s.at(V((x - w / 2, y - hh / 2), (x + w / 2, y - hh / 2), (x + w / 2, y + hh / 2), (x - w / 2, y + hh / 2)), h))
+            c += [np.r_[rgb(col), a]] * 4
+            f.append((b, b + 1, b + 2, b + 3))
+        return Geo(v, f, c, 'fx', 180)
+
+    def text(s, x, y, size, chars, col=CYX, a=1.0, ang=0.0, w=.13):
+        out, ca, sa = [], math.cos(ang), math.sin(ang)
+        for i, ch in enumerate(chars):
+            p = V([GN[int(k)] for k in GLYPHS[int(ch)]]).reshape(-1, 2) * size / 2 + (i * size * .85, 0)
+            out.append(s.line(np.stack([x + p[:, 0] * ca - p[:, 1] * sa, y + p[:, 0] * sa + p[:, 1] * ca], 1), size * w * .5, size * w * 1.2, col, a))
+        return out
+
+
+def fxput(bone, head, axis, *parts, parent='root'):
+    """Make an effect bone and hang the drawings on it. The bone points along `axis`: that is its own y for scaling."""
+    head = np.asarray(head, float)
+    m.bone(bone, head, head + .2 * unit(axis), parent)
+    g = merge([Geo(q.v, q.f, q.col, 'fx', 180) for q in flat_list(parts)])
+    m.add(g, bone)
+    LINES[bone] = sum(len(f) - 2 for f in g.f)
+
+
+def fxkeys(keys, bone, seq):
+    """seq: {frame: scale or (scale, loc) or (scale, loc, turn)}, where scale is a number or a list of three."""
+    for f, q in seq.items():
+        sc, lo, tr = (*q, None)[:3] if isinstance(q, tuple) else (q, O3, None)
+        keys.setdefault(f, {})[bone] = dict(rot=O3 if tr is None else deg(tr), loc=tuple(lo), scale=tuple(sc) if isinstance(sc, list) else sc)
+
+
+nq = lambda n, a: Quaternion(Vector(n), math.radians(a))
+Zq = lambda a: nq((0, 0, 1), a)
+GROUND = Sheet((0, 0, .018), (1, 0, 0), (0, 1, 0))
+pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+ngon = lambda n, r, a0=0: [pol(r, a0 + 360 / n * i) for i in range(n)]
+
+# Always on: a sight on the ground in two counter-turning parts, two glyph panels, the hum of the blade.
+g1 = [GROUND.ring(.98, .010, .030, CYX, 120 * i + 8, 120 * i + 104, .8, .4, 8) for i in range(3)]
+g1 += [GROUND.line([pol(1.02, i * 15), pol(1.02 + (.11 if i % 4 == 0 else .05), i * 15)], .007, .016, CYX, .75, .35) for i in range(24)]
+for i in range(3):
+    g1 += GROUND.text(*pol(.86, 120 * i + 50), .10, '417', CYX, .85, math.radians(120 * i + 146))
+fxput('fx_sig1', (0, 0, .018), (0, 0, 1), g1)
+g2 = [GROUND.line(ngon(3, .74, 90), .008, .024, MGX, .75, .4, True), GROUND.ring(.60, .005, .014, MGX, 0, 360, .5, .3, 12)]
+for i in range(3):
+    a = 120 * i + 90
+    g2 += [GROUND.fill([pol(.80, a), pol(.93, a - 6), pol(.93, a + 6)], '#ff2fa8', .8, .6), GROUND.ring(.67, .013, .028, MGX, a + 38, a + 82, .7, .4, 8)]
+fxput('fx_sig2', (0, 0, .022), (0, 0, 1), g2)
+
+
+def holo(c, w, h, col, seed, normal=(0, -.45, .9)):
+    """A small screen of glyphs, a gauge and a graph, tipped up towards the camera."""
+    n = unit(normal)
+    S, r = Sheet(c, (1, 0, 0), np.cross(n, (1, 0, 0))), np.random.RandomState(seed)
+    x, y, k = w / 2, h / 2, .045
+    o = [(-x, -y), (x - k, -y), (x, -y + k), (x, y), (-x + k, y), (-x, y - k)]
+    out = [S.fill(o, col[1], .18, .34), S.line(o, .0045, .012, col, .95, .5, True)]
+    for j in range(2):
+        out += S.text(-x + .034, y - .075 - .068 * j, .052, ''.join(str(r.randint(10)) for _ in range(3)), col, .95, 0, .15)
+    out += [S.rects([(-x + .045 + .032 * i, -y + .028 + q / 2, .021, q, col[1], .9) for i, q in enumerate((.022, .036, .054, .044, .066))])]
+    G_ = Sheet(S.at(V(x - .082, .0)), S.ex, S.ey)
+    return out + [G_.ring(.056, .0055, .014, col, 20, 290, 1, .5, 24), G_.ring(.032, .004, .010, col, 0, 360, .8, .4, 40)]
+
+
+H1C, H2C = V(.80, -.50, 1.42), V(-.36, -1.02, 1.00)
+fxput('fx_hol1', H1C, (1, 0, 0), holo(H1C, .40, .27, CYX, 3, (.1, -.35, .93)))
+fxput('fx_hol2', H2C, (1, 0, 0), holo(H2C, .32, .24, MGX, 8, (-.2, -.35, .92)))
+z_ = np.linspace(.43, SW_L + .02, 12)
+xe = np.interp(z_, ED[:, 0], ED[:, 1]) + bow(z_)
+a_, b_ = np.stack([xe - .014, 0 * z_, z_], 1), np.stack([xe + .055, 0 * z_, z_ + .004], 1)
+hum = Geo(np.vstack([a_, b_]), [(i, i + 1, 13 + i, 12 + i) for i in range(11)], np.vstack([np.tile(np.r_[rgb('#ff5cbb'), .6], (12, 1)), np.tile(np.r_[rgb('#ff2fa8'), 0], (12, 1))]), 'fx', 180)
+fxput('fx_hum', GRIP + (0, -.43, 0), (0, -1, 0), hum.aim(GRIP, *SWAX), parent='sword')
+rs = np.random.RandomState(5)
+gl = []
+for i in range(9):                       # loose slices round the body, for the skipped frame
+    S_ = Sheet((rs.uniform(-.25, .25), rs.uniform(-.45, .1), rs.uniform(.6, 1.75)), (1, 0, 0), (0, .55, .83))
+    gl.append(S_.rects([(0, 0, rs.uniform(.18, .55), rs.uniform(.022, .045), ('#19d8f5', '#ff2fa8')[i % 2], .75)]))
+fxput('fx_gl', (0, -.15, 1.1), (0, 0, 1), gl)
+
+
+def ambient(keys, L, off=None):
+    """Keys of the lights that are always on. off: (from, to) frames in which they are switched off."""
+    fr = set(range(0, L + 1, 4)) | {L}
+    if off:
+        fr = {f for f in fr if not off[0] - 3 < f < off[1] + 4} | {off[0] - 3, off[0], off[1], off[1] + 4}
+    for f in sorted(fr):
+        t, w = f / L, 2 * math.pi * f / L
+        k = HIDDEN if off and off[0] <= f <= off[1] else 1.0
+        fxkeys(keys, 'fx_sig1', {f: (k, O3, Zq(120 * t))})
+        fxkeys(keys, 'fx_sig2', {f: (k * (1 + .03 * math.sin(2 * w)), O3, Zq(-240 * t))})
+        fxkeys(keys, 'fx_hol1', {f: (k, (.02 * math.sin(w), .015 * math.cos(w), .03 * math.sin(w)), Zq(4 * math.sin(w)))})
+        fxkeys(keys, 'fx_hol2', {f: (k, (.02 * math.cos(w), .01 * math.sin(w), .025 * math.cos(w)), Zq(-5 * math.sin(w)))})
+    for f in range(0, L + 1, 2):
+        w = 2 * math.pi * f / L
+        fxkeys(keys, 'fx_hum', {f: [1 + .28 * math.sin(9 * w) + .25 * math.sin(4 * w), 1, 1]})
+    if L % 2:
+        fxkeys(keys, 'fx_hum', {L: [1, 1, 1]})
+
+
 FI = sorted(set(range(0, IDLE + 1, 4)) | {56, 57, 58, 59, 60, 61, 62, 63})
-m.clip('idle', IDLE, keys_of(idle, FI), loop=True)
-WIP = '--wip' in sys.argv
+ik = keys_of(idle, FI)
+ambient(ik, IDLE)
+fxkeys(ik, 'fx_gl', {56: HIDDEN, 57: (1.0, (.05, 0, .05)), 58: (1.1, (-.07, 0, .06)), 59: (.8, (.03, 0, .04)), 60: HIDDEN, 61: (1.0, (-.04, 0, .05)), 62: HIDDEN})
+m.clip('idle', IDLE, ik, loop=True)
+
+# ================================================================ attack: blink, three cuts, held pose, late burst
+
+ATT, HIT = 75, 30
+A_KEYS = {
+    9: dict(hips=(.03, .30, -.50, 30, 0, -34), waist=(14, 0, -10), chest=(12, 0, -10), head=(-22, 0, 6), hr=(-.66, .30, 1.30), sd=(-.62, .74, -.10), se=(-.72, -.62, -.10), hl=(.22, -.70, 1.40),
+            curl=(20, 50, 6), dr=(-.55, .10, 2.10, -40, 0, 10), ear=(14,), wb=(.0,)),
+    12: dict(hips=(.03, .33, -.52, 32, 0, -36), hl=(.24, -.70, 1.36), hr=(-.64, .34, 1.32), fl=(.27, -.47, 0, 0, 18), fr=(-.32, .42, 0, 10, -36), head=(-22, 0, 6), dr=(-.50, -.10, 2.15, -40, 0, 0)),
+    16: dict(hips=(-.02, -1.30, -.36, 20, 0, -44), waist=(8, 0, -12), chest=(8, 0, -16), head=(-8, 0, 0), clav=(0, 6), hr=(-.62, .22, 1.18), pr=(-.6, .6, -.1), sd=(-.70, .70, -.22), se=(-.7, -.7, 0),
+             fl=(.25, -1.95, 0, 0, 14), fr=(-.30, -.95, 0, 12, -38), hl=(.40, -.48, 1.45), curl=(30, 60, 4), wb=(.05,)),
+    18.5: dict(hips=(0, -1.40, -.36, 18, 0, 0), chest=(8, 0, 4), hr=(-.26, -.68, 1.42), sd=(-.42, -.90, .06), se=(.80, -.40, .40)),
+    20.5: dict(hips=(.02, -1.44, -.32, 14, 0, 30), waist=(4, 0, 8), chest=(4, 0, 16), head=(-6, 0, 0), hr=(.24, -.52, 1.70), pr=(-.9, .1, -.5), sd=(.82, -.36, .42), se=(.45, .85, .1), hl=(.62, .10, 1.42), clav=(4, 10)),
+    22: dict(hips=(.03, -1.44, -.32, 12, 0, 36), chest=(4, 0, 20), hr=(.25, -.40, 1.74), sd=(.92, .14, .34), se=(-.2, .9, -.2)),
+    24: dict(hips=(0, -1.48, -.37, 20, 0, 6), chest=(10, 0, 0), hr=(-.14, -.72, 1.50), pr=(-.7, .3, .5), sd=(.12, -1, .02), se=(-.95, -.15, -.25)),
+    26: dict(hips=(-.04, -1.48, -.40, 20, 0, -34), waist=(8, 0, -12), chest=(8, 0, -16), head=(-10, 0, 4), hr=(-.66, -.10, 1.32), pr=(-.4, .8, .4), sd=(-.92, .30, -.12), se=(-.3, -.95, 0), hl=(.42, -.55, 1.50), clav=(0, 6),
+             fr=(-.30, -.95, 0, 12, -38)),
+    28: dict(hips=(-.03, -1.52, -.40, 20, 0, -40), hr=(-.60, .14, 1.42), sd=(-.62, .78, .04), se=(-.75, -.6, 0), fr=(-.28, -1.55, .14, -8, -24), hl=(.40, -.60, 1.46)),
+    30: dict(hips=(0, -1.72, -.44, 26, 0, 6), waist=(10, 0, 4), chest=(12, 0, 6), head=(-20, 0, 0), hr=(-.14, -.76, 1.30), pr=(-.6, .3, .6), sd=(-.14, -.99, -.02), se=(1, -.2, 0), hl=(.60, .02, 1.40), fr=(-.24, -2.34, 0, -4, -8),
+             fl=(.40, -1.30, .02, 16, 38), kr=(-.6, -1, .1)),
+    32: dict(hips=(.03, -1.76, -.50, 26, 0, 42), waist=(10, 0, 14), chest=(12, 0, 16), hr=(.42, -.52, 1.16), pr=(-.6, -.2, .7), sd=(.93, .18, -.02), se=(.2, 1, .1), hl=(.66, .36, 1.50), curl=(4, 14, 18), pl=(.4, .5, -.8), fd=(.7, .9, .2),
+             pn=(0, .2, -1), wb=(.10,), head=(-24, 0, -4), dr=(-.75, -1.05, 1.95, -50, 0, 20)),
+    46: dict(hips=(.03, -1.76, -.56, 28, 0, 46), waist=(10, 0, 14), chest=(13, 0, 16), hr=(.44, -.50, 1.15), sd=(.90, .30, -.02), se=(.3, .95, .1), hl=(.67, .38, 1.52), head=(-25, 0, -6), pl=(.4, .5, -.8), fd=(.7, .9, .2), pn=(0, .2, -1),
+             curl=(2, 10, 18), wb=(.10,), fr=(-.24, -2.34, 0, -4, -8), fl=(.40, -1.30, .02, 16, 38), kr=(-.6, -1, .1), pr=(-.6, -.2, .7), dr=(-.95, -1.00, 1.98, -50, 0, 20), ear=(-8,)),
+    50: dict(hips=(.02, -1.66, -.40, 12, 0, 20), hr=(-.20, -.50, 1.35), sd=(.20, -.90, .30), se=(-.9, -.2, 0), hl=(.45, -.40, 1.50), pr=(-.6, .3, .4), fr=(-.24, -2.30, 0, 0, -8), fl=(.38, -1.32, .02, 14, 34), dr=(-1.10, -.88, 2.05, -50, 0, 16)),
+    54: dict(hips=(.02, .20, -.48, 26, 0, -20), waist=(12, 0, -6), chest=(12, 0, -4), head=(-18, 0, 2), hr=(-.70, .05, 1.30), pr=(-.5, .75, .45), sd=(-.82, .48, -.30), se=(-.46, -.88, .06), hl=(.26, -.72, 1.42), fl=(.27, -.47, 0, 0, 18),
+             fr=(-.32, .42, 0, 10, -36), kr=(-.85, -.65, .1), curl=(24, 50, 8), pl=(.75, .30, -.55), fd=(-.15, -1, .62), pn=(-.25, -.62, -1), wb=(.03,), ear=(6,), dr=(-1.15, -.30, 2.05, -50, 0, 14)),
+    62: dict(hips=(.02, .13, -.36, 18, 0, -22), dr=(-.88, .16, 1.98, -50, 0, 12)),
+}
+LINE1, LINE2 = (.12, 1.35, .12), HIDDEN                  # squeezed to an upright sliver, then gone
+BLINK = {12: 1, 13: LINE1, 14: LINE2, 15: LINE1, 16: 1, 50: 1, 51: LINE1, 52: LINE2, 53: LINE1, 54: 1}
+
+
+def live(f, c):
+    c['spin'] = np.array((-720.0 * f / ATT, 720.0 * f / ATT))
+    if 32 < f < 47:                      # the pose is held, not frozen
+        c['hr'] = c['hr'] + (.004 * math.sin(f * 2.1), 0, .004 * math.cos(f * 1.7))
+    return c
+
+
+afn = controls(A_KEYS, ATT, live)
+att = bake(afn, ATT, jumps=((12, 16), (50, 54)), gust=lambda t: V(0, 14 * math.exp(-((t - 16) / 3.0) ** 2) - 4 * math.exp(-((t - 53) / 2.5) ** 2), 2 * math.exp(-((t - 31) / 4.0) ** 2)))
+for f, q in BLINK.items():
+    att[f].s['hips'] = q
+FA_ = sorted(set(range(0, 9, 2)) | set(range(9, 36)) | set(range(36, 48, 2)) | set(range(48, 58)) | set(range(58, ATT, 3)) | {ATT})
+ak = keys_of(att, FA_)
+ambient(ak, ATT, off=(12, 58))
+
+tipw = lambda B, z, x=0.0: B.at('sword', GRIP + (-x, -z, 0))
+
+
+def sweep(f0, f1, n=26, r0=.62):
+    """Slash swept from the blade itself -> magenta crescent, cyan echo, path of the tip."""
+    ts = np.linspace(f0, f1, n)
+    bs = [solve(afn(t), REF) for t in ts]
+    base, tip = np.array([tipw(b, .30) for b in bs]), np.array([tipw(b, SW_L, .02) for b in bs])
+    for _ in range(6):                   # an even, flowing curve
+        for q in (base, tip):
+            q[1:-1] = q[1:-1] * .5 + (q[:-2] + q[2:]) * .25
+    u, d = np.linspace(0, 1, n), tip - base
+    body_ = np.sin(np.pi * np.clip(u * .88 + .06, 0, 1)) ** .6
+
+    def ribbon(rows, k0, shift=0.0, a=1.0):
+        v, c = [], []
+        for i in range(n):
+            s0 = 1 - (1 - k0) * body_[i]
+            for t, al, col in rows:
+                v.append(base[i] + d[i] * (s0 + (1 - s0) * min(t, 1) + max(t - 1, 0) + shift))
+                c.append(np.r_[rgb(col), al * a * min(1, .22 + 1.3 * u[i])])
+        k = len(rows)
+        return Geo(v, [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(n - 1) for j in range(k - 1)], np.array(c), 'fx', 180)
+    main = [ribbon(((0, 0, '#c0107a'), (.35, .25, '#ff2fa8'), (.70, .55, '#ff2fa8'), (.90, .92, '#ff8fd0'), (.965, 1.0, '#fff2fa'), (1.0, .95, '#ffffff'), (1.045, 0, '#ff2fa8')), r0)]
+    for t in (.40, .66):                 # two clean lines inside the crescent
+        p = base + d * (1 - (1 - r0) * body_ * (1 - t))[:, None]
+        N_ = np.cross(np.gradient(p, axis=0), d)
+        main.append(soft(p[2:-1], N_[2:-1] / (np.linalg.norm(N_[2:-1], axis=1, keepdims=True) + 1e-9), .006, .014, WHX, .85, .4, fade=np.linspace(0, 1, n - 3)))
+    echo = [ribbon(((0, 0, '#0b8fb8'), (.5, .4, '#19d8f5'), (.86, .95, '#8ff4ff'), (1.0, 1.0, '#eaffff'), (1.05, 0, '#19d8f5')), .90, .085, .95),
+            ribbon(((0, 0, '#19d8f5'), (.5, .85, '#19d8f5'), (1, 0, '#19d8f5')), .975, -.19, .9)]
+    for i in range(12):                  # square sparks thrown off the tip, growing towards the front of the stroke
+        j = int(np.interp(i, [0, 11], [n * .35, n - 2]))
+        k = .022 + .0030 * i
+        p = tip[j] + d[j] * (.10 + .05 * (i % 3))
+        echo.append(Sheet(p, unit(tip[j] - tip[j - 1]), unit(d[j])).rects([(0, 0, k * 1.8, k, ('#19d8f5', '#ff5cbb')[i % 2], .95)]))
+    return main, echo, tip
+
+
+CUTS = [(17.0, 20.6, 18, 20), (22.4, 26.0, 23, 25), (28.3, 32.0, 29, 31)]
+for i, (f0, f1, on, full) in enumerate(CUTS):
+    main, echo, tip = sweep(f0, f1, 34 if i == 2 else 28, (.55, .55, .42)[i])
+    c, ax = tip[len(tip) // 2], unit(tip[-1] - tip[0])
+    out = unit(c - (tip[0] + tip[-1]) / 2)
+    end = full + (9 if i == 2 else 5)
+    for b, part, k in ((f'fx_c{i + 1}a', main, 0), (f'fx_c{i + 1}b', echo, 1)):
+        fxput(b, c, ax, part)
+        o = tuple(out * .06 * (k + 1))
+        fxkeys(ak, b, {on - 1 + k: HIDDEN, on + k: (.93, tuple(-out * .10)), full + k: (1.0, O3), end - 3: (1.03, o), end - 1 + k: ([.10, 1.12, .10], o), end + 1 + k: ([.01, 1.25, .01], o), end + 2 + k: HIDDEN})
+
+# The mark the three cuts leave, and its late burst.
+MC = V(.02, -3.10, 1.12)
+MS = Sheet(MC, (1, 0, 0), (0, .80, .60))
+lines1, lines2 = [], []
+for a, L_, col in ((38, 1.05, MGX), (142, 1.05, MGX), (90, .92, WHX)):
+    d = V(*pol(1, a))
+    t = np.linspace(-1, 1, 13)[:, None]
+    lines1.append(MS.line(t * d * L_, .016, .060, col, 1, .7, fade=(1 - np.abs(t[:, 0]) ** 3)))
+    lines2.append(MS.line(t * d * L_ * .85 + V(-d[1], d[0]) * .055, .008, .022, CYX, .95, .6, fade=(1 - np.abs(t[:, 0]) ** 3)))
+lines2 += [MS.ring(.34, .009, .026, CYX, 20 + 90 * i, 85 + 90 * i, .95, .5, 10) for i in range(4)] + [MS.ring(.44, .005, .015, MGX, 0, 360, .7, .4, 12)]
+lines2 += [MS.line([pol(.40, 45 + 90 * i), pol(.54, 45 + 90 * i)], .010, .024, CYX, 1, .5) for i in range(4)]
+fxput('fx_x1', MC, MS.n, lines1)
+fxput('fx_x2', MC, MS.n, lines2)
+fxkeys(ak, 'fx_x1', {29: HIDDEN, 30: .35, 32: 1.0, 38: .96, 39: 1.12, 41: 1.5, 42: HIDDEN})
+fxkeys(ak, 'fx_x2', {30: HIDDEN, 32: (1.35, O3, nq(MS.n, -50)), 35: (1.0, O3, nq(MS.n, 0)), 39: (.80, O3, nq(MS.n, 25)), 40: (.7, O3, nq(MS.n, 30)), 41: HIDDEN})
+
+
+def shards(c, n, R, k0, seed, cols):
+    """An even fan of long square-cut splinters round a point, each with a bright core and a tail."""
+    q, out = np.random.RandomState(seed), []
+    for i in range(n):
+        a = 2 * np.pi * (i + (seed % 3) / 3) / n
+        d = unit((math.cos(a), math.sin(a), .55 * math.sin(3 * a + seed)))
+        r = R * (1 + .22 * (i % 3 - 1))
+        up = unit((0, 0, 1) - d * d[2])
+        S_, k = Sheet(V(*c) + d * r, d, np.cross(up, d)), k0 * (1.15 - .25 * (i % 3))
+        dia = [(-k * 1.5, 0), (0, -k * .55), (k * 1.7, 0), (0, k * .55)]
+        out += [S_.fill(dia, cols[i % len(cols)], 1.0, .95), S_.fill([(x * .5, y * .5) for x, y in dia], '#ffffff', 1.0, .9, .002)]
+        out.append(soft(np.stack([V(*c) + d * (r * .45), V(*c) + d * (r - k * 1.2)]), up, k * .10, k * .30, CYX if i % 2 else MGX, .9, .5, fade=(0, 1)))
+    return out
+
+
+for i, (n_, R, k) in enumerate(((14, .55, .090), (18, .95, .075), (22, 1.38, .058))):
+    fxput(f'fx_p{i + 1}', MC, (0, 0, 1), shards(MC, n_, R, k, 21 + i, (('#ff2fa8', '#19d8f5'), ('#19d8f5', '#ff8fd0'), ('#ff2fa8', '#8ff4ff'))[i]))
+    b = 39 + i // 2
+    fxkeys(ak, f'fx_p{i + 1}', {b - 1: HIDDEN, b: (.22, O3, Zq(-10)), b + 3: (.86, (0, 0, .03), Zq(4 + 6 * i)), b + 7: (1.04, (0, 0, -.02), Zq(9 + 8 * i)), b + 11: ([.80, .60, .80], (0, 0, -.25), Zq(12 + 10 * i)), b + 14: ([.4, .1, .4], (0, 0, -.60), Zq(14 + 11 * i)), b + 15: HIDDEN})
+MG_ = Sheet((MC[0], MC[1], .02), (1, 0, 0), (0, 1, 0))
+imp = [MG_.ring(.75, .020, .085, WHX, 0, 360, 1, .6, 8), MG_.ring(.58, .008, .026, CYX, 0, 360, .9, .5, 9), MG_.line(ngon(6, .95, 30), .012, .034, MGX, .9, .5, True)]
+imp += [MG_.line([pol(.82, a), pol(1.02 + .14 * (i % 2), a)], .011, .028, CYX if i % 2 else MGX, 1, .5) for i, a in enumerate(range(0, 360, 30))]
+fxput('fx_imp', (MC[0], MC[1], .02), (0, 0, 1), imp)
+fxkeys(ak, 'fx_imp', {38: HIDDEN, 39: .15, 43: (1.0, O3, Zq(20)), 47: (1.22, O3, Zq(26)), 49: ([1.30, .1, 1.30], (0, 0, -.012), Zq(28)), 50: HIDDEN})
+
+# ---------------------------------------------------------------- after-images cut from the posed body
+
+def posed(B):
+    """The solid parts of the body in a pose, slightly swollen, as one mesh: a clean silhouette."""
+    out = []
+    for g in m.parts:
+        if g.fx or len(g.v) < 40 or g.w[1][0].startswith(('fg', 'dr', 'dg', 'sp')):
+            continue
+        e = {}
+        for f in g.f:
+            for i, j in zip(f, f[1:] + f[:1]):
+                e[min(i, j), max(i, j)] = e.get((min(i, j), max(i, j)), 0) + 1
+        if g.w[1] == CLB and g.mat == 'cloth':
+            g = Geo(g.v, g.f).solidify(.05).skin(CLB, 5)
+        elif min(e.values()) < 2:        # open underneath: plates and lines
+            continue
+        v, o = g.v + g.normals() * .014, np.zeros_like(g.v)
+        for b, w in m._weights(g).items():
+            o += w[:, None] * (v @ np.array(B.R[b].to_matrix()).T + np.array(B.T[b]))
+        out.append(Geo(o, g.f))
+    return merge(out)
+
+
+def slices(g, seed, cols):
+    """Cut a figure into bands across the dash, with even gaps, pushed sideways by turns; returns two sets."""
+    n = g.normals()
+    g = Geo(g.v, list({frozenset(f): f for f in g.f if n[list(f), 2].mean() > -.15 and len(set(f)) == len(f)}.values()))      # the cameras look down
+    sets, y, k = ([], []), g.v[:, 1].min(), 0
+    tree = KDTree(len(g.v))
+    for i, p in enumerate(g.v):
+        tree.insert(p, i)
+    tree.balance()
+    while y < g.v[:, 1].max():
+        h = (.15, .11, .13, .09)[(k + seed) % 4]
+        bm = bmesh.new()
+        vs = [bm.verts.new(p) for p in g.v]
+        for f in g.f:
+            bm.faces.new([vs[i] for i in f])
+        for yc, no in ((y, (0, -1, 0)), (y + h * .86, (0, 1, 0))):
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, yc, 0), plane_no=no, clear_outer=True)
+        bmesh.ops.delete(bm, geom=[q for q in bm.verts if not q.link_faces], context='VERTS')
+        bm.verts.index_update()
+        v = np.array([tuple(p.co) for p in bm.verts]).reshape(-1, 3)
+        f = [[p.index for p in t.verts] for t in bm.faces]
+        bm.free()
+        if len(f):
+            up = np.array([n[tree.find(p)[1], 2] for p in v])          # brighter where the form turns away
+            v[:, 0] += (.045, -.055, .02, -.035, .08, -.02)[k % 6]
+            sets[k % 2].append(Geo(v, f, np.hstack([np.tile(rgb(cols[k % 2]), (len(v), 1)), np.clip(.95 - .72 * up, .22, .95)[:, None]]), 'fx', 180))
+        y += h
+        k += 1
+    return sets
+
+
+for nm, f, seed, t0, t1, cols in (('A', 12, 4, 12, 24, ('#ff2fa8', '#19d8f5')), ('B', 16, 9, 14, 27, ('#19d8f5', '#c84dff'))):
+    g = forge.fuse([posed(att[f])], voxel=.028, smooth=5, tris=2600)
+    if nm == 'B':
+        g.v[:, 1] += .72                 # half way along the dash
+    c = V(0, .33 if nm == 'A' else -.6, 1.0)
+    for i, part in enumerate(slices(g, seed, cols)):
+        b, q = f'fx_g{nm}{i + 1}', np.random.RandomState(seed * 7 + i)
+        fxput(b, c, (0, 0, 1), part)
+        seq = {t0 - 1: HIDDEN, t1 + 1: ([1.6, .05, .03], O3), t1 + 2: HIDDEN}
+        for t in range(t0, t1 + 1):
+            late = max(0, (t - (t0 + t1) / 2) / (t1 - t0) * 2)
+            seq[t] = ([1 + .12 * late * q.uniform(.4, 1), 1, 1 - .25 * late], (q.normal(0, .020 + .07 * late) + (.05 if i else -.05) * late, .05 * late, 0))
+        fxkeys(ak, b, seq)
+q, ln = np.random.RandomState(3), []     # speed lines along the dash
+for i in range(18):
+    x, z = -.42 + .84 * ((i * 7) % 18) / 17, .15 + 1.6 * i / 17
+    y = .5 - .5 * ((i * 5) % 7) / 6
+    for L_ in ((.70, .30), (.45, .55))[i % 2]:
+        ln.append(soft(V((x, y, z), (x, y - L_ * .5, z), (x, y - L_, z)), unit((.3, 0, 1)), .007, .022, (MGX, CYX, WHX)[i % 3], .95, .5, fade=(0, .8, 1)))
+        y -= L_ + .09
+fxput('fx_ln', (0, .55, .9), (0, -1, 0), ln)
+fxkeys(ak, 'fx_ln', {11: HIDDEN, 12: [1, .15, 1], 15: 1, 18: ([.9, .95, .9], (0, -.25, 0)), 21: ([.5, .3, .5], (0, -1.35, 0)), 22: HIDDEN, 49: HIDDEN, 50: ([1, .2, 1], (0, -1.6, 0)), 52: ([1, .9, 1], (0, -.2, 0)), 55: ([.5, .2, .5], (0, .1, 0)), 56: HIDDEN})
+fxkeys(ak, 'fx_gl', {12: HIDDEN, 13: (.9, (.04, .1, 0)), 14: ([.6, 1.1, .6], (-.05, -.6, 0)), 15: (.9, (.03, -1.1, 0)), 16: HIDDEN, 50: HIDDEN, 51: (.9, (.05, -1.4, 0)), 52: ([.6, 1.1, .6], (-.05, -.6, 0)), 53: (.9, (.02, .1, 0)), 54: HIDDEN})
+m.clip('attack', ATT, ak, hit=HIT)
+
+# ================================================================ defend: reverse guard behind a projected hexagon
+
+DEF, BLOW = 60, 27
+GP = dict(hips=(.02, .10, -.40, 12, 0, -8), waist=(6, 0, -2), chest=(6, 0, 4), head=(-14, 0, 0), clav=(2, 8), hr=(-.44, -.50, 1.36), pr=(-.7, .25, .35), sd=(-.95, .24, -.08), se=(-.22, -.92, .30), flip=(180,),
+          hl=(.36, -.56, 1.40), pl=(.8, .2, -.3), fd=(-.30, -.55, .90), pn=(-.1, -1, -.35), curl=(12, 26, 12), dr=(-.90, -.08, 2.02, -30, 0, 34), wb=(.06,), ear=(10,), fl=(.30, -.47, 0, 0, 18), fr=(-.34, .42, 0, 10, -36))
+mod = lambda d, **kw: {**d, **{k: tuple(np.add(d[k], v)) for k, v in kw.items()}}
+D_KEYS = {
+    3: dict(hips=(.02, .14, -.41, 22, 0, -24), hr=(-.70, .02, 1.40), flip=(0,), hl=(.26, -.70, 1.46), dr=(-.68, .16, 2.02, -50, 0, 10)),
+    7: dict(hr=(-.60, -.34, 1.50), sd=(-.90, -.10, .42), flip=(80,), se=(-.30, -.90, .20)),
+    11: mod(GP, hips=(0, -.02, .03, 0, 0, 0)), 13: GP, BLOW - 1: mod(GP, hips=(0, -.02, .01, 0, 0, 0)),
+    BLOW + 2: mod(GP, hips=(.02, .12, -.05, -7, 0, -6), chest=(-6, 0, -5), head=(8, 0, -6), hr=(.0, .08, .03), hl=(.0, .09, .03), dr=(0, .10, .06, 14, 0, 0), ear=(-22,)),
+    BLOW + 5: mod(GP, hips=(.01, .06, -.05, 3, 0, 2), chest=(3, 0, 2), head=(-4, 0, 3), hr=(.0, .02, -.02), hl=(.0, .02, -.02), ear=(4,)),
+    BLOW + 9: mod(GP, hips=(0, .02, -.01, 0, 0, 0)), 43: GP,
+    47: dict(hips=(.02, .15, -.44, 22, 0, -20), hr=(-.62, -.24, 1.46), sd=(-.90, -.06, .38), flip=(80,), se=(-.30, -.90, .20), hl=(.28, -.70, 1.44), dr=(-.62, .02, 2.12, -40, 0, 12), wb=(.0,), ear=(0,)),
+    51: dict(hips=(.02, .13, -.36, 18, 0, -22), hr=(-.74, .02, 1.36), sd=(-.86, .46, -.30), flip=(0,), chest=(10, 2, -4), waist=(10, 0, -6)),
+}
+
+
+def ward(f, c):
+    c['spin'] = np.array((-720.0 * f / DEF, 720.0 * f / DEF))
+    if BLOW <= f < BLOW + 10:            # the shock rings out
+        a = math.exp(-(f - BLOW) / 3.5) * math.sin((f - BLOW) * 2.4)
+        c['hr'] = c['hr'] + (.0, .016 * a, .020 * a)
+        c['hl'] = c['hl'] + (.0, .016 * a, -.020 * a)
+    return c
+
+
+dfn = controls(D_KEYS, DEF, ward)
+dfd = bake(dfn, DEF, gust=lambda t: V(0, 14 * math.exp(-((t - BLOW - 1) / 2.5) ** 2), 2 * math.exp(-((t - BLOW - 1) / 3.0) ** 2)))
+dk = keys_of(dfd, sorted(set(range(0, 16)) | set(range(16, BLOW - 1, 3)) | set(range(BLOW - 1, BLOW + 12)) | set(range(BLOW + 12, 43, 3)) | set(range(43, 54)) | set(range(54, DEF, 3)) | {DEF}))
+ambient(dk, DEF, off=(6, 52))
+
+SC, SN = V(.10, -1.10, 1.36), unit((.05, -.66, .75))      # tipped back, so that both cameras look onto it
+SH = Sheet(SC, (1, 0, 0), np.cross(SN, (1, 0, 0)))
+sq = lambda a: nq(SH.n, a)
+HEXR = 1.06
+# Frame: a double hexagon with weighted corners over a faint pane.
+fr_ = [SH.fill(ngon(6, HEXR, 0), '#19d8f5', .02, .20), SH.line(ngon(6, HEXR, 0), .016, .050, CYX, 1, .6, True), SH.line(ngon(6, HEXR - .075, 0), .006, .018, CYX, .8, .4, True)]
+for i in range(6):
+    a = 60 * i
+    k = V(*pol(1, a))
+    e = V(-k[1], k[0])
+    fr_ += [SH.line([k * (HEXR + .06) + (-k * .5 + e * .87) * .20, k * (HEXR + .06), k * (HEXR + .06) + (-k * .5 - e * .87) * .20], .016, .040, MGX, 1, .6), SH.fill([k * (HEXR + .10) + e * .035, k * (HEXR + .19), k * (HEXR + .10) - e * .035], '#ff2fa8', 1, .8)]
+fxput('fx_s1', SC, SN, fr_)
+# Tiles: a honeycomb in two sets that lock in one after the other.
+cells = []
+for i in range(-4, 5):
+    for j in range(-4, 5):
+        c = V(1.5 * i, math.sqrt(3) * (j + i / 2)) * .148
+        if max(abs(c[1]), abs(c[0] * math.sqrt(3) / 2 + c[1] / 2), abs(c[0] * math.sqrt(3) / 2 - c[1] / 2)) < .75:
+            cells.append(c)
+near = [c for c in cells if np.linalg.norm(c) < .46]
+for b, q in (('fx_s2', near), ('fx_s3', [c for c in cells if np.linalg.norm(c) >= .46])):
+    fxput(b, SC, SN, [SH.fill([c + V(*p) for p in ngon(6, .134, 0)], '#19d8f5' if b == 'fx_s3' else '#6fe9ff', .02, .34 if b == 'fx_s3' else .44, .010) for c in q])
+# Two rings that turn against each other: one with ticks and glyphs, one with arrow heads.
+r1 = [SH.ring(.80, .010, .030, CYX, 90 * i + 6, 90 * i + 84, 1, .5, 7, None) for i in range(4)]
+r1 += [SH.line([pol(.83, a), pol(.90 if i % 3 else .95, a)], .008, .018, CYX, .9, .4) for i, a in enumerate(range(0, 360, 15))]
+r2 = [SH.ring(.50, .013, .038, MGX, 120 * i + 14, 120 * i + 106, 1, .6, 8) for i in range(3)] + [SH.ring(.22, .008, .024, MGX, 0, 360, .9, .5, 15)]
+for i in range(3):
+    a = 120 * i
+    r2 += [SH.fill([pol(.42, a - 7), pol(.62, a), pol(.42, a + 7)], '#ff2fa8', 1, .8, .02), *Sheet(SH.at(V(*pol(.36, a + 60)), .02), SH.ex, SH.ey).text(-.10, -.05, .10, ('41', '73', '26')[i], MGX, 1, 0, .16)]
+fxput('fx_r1', SC + SN * .05, SN, each(r1, lambda g: g.move(*(SN * .05))))
+fxput('fx_r2', SC + SN * .09, SN, each(r2, lambda g: g.move(*(SN * .09))))
+# Two scan lines on one bone.
+fxput('fx_scan', SC + SN * .03, SH.ex, [SH.line([(-.86, y), (0, y), (.86, y)], .010, .070, WHX if y else CYX, .95, .5, fade=(.0, 1, .0), h=.03) for y in (0, -.12)])
+# The drone's light: thin rays to the corners of the frame.
+DP = V(*GP['dr'][:3]) + (0, -.06, -.02)
+ray = []
+for i in range(6):
+    p, p2 = SH.at(V(*pol(HEXR, 60 * i))), SH.at(V(*pol(HEXR, 60 * i + 60)))
+    ray.append(Geo([DP, p, p2], [(0, 1, 2)], np.array([[*rgb('#8ff4ff'), .30], [*rgb('#19d8f5'), .03], [*rgb('#19d8f5'), .03]]), 'fx', 180))
+    ray.append(soft(np.stack([DP, (DP + p) / 2, p]), unit(np.cross(np.cross(p - DP, (.5, -.3, .8)), p - DP)), .004, .012, CYX, .8, .4, fade=(1, .6, .3)))
+fxput('fx_beam', DP, SC - DP, ray)
+# The blow: ripples and broken tiles spreading from the middle of the pane.
+rp = [SH.ring(.46, .022, .090, WHX, 0, 360, 1, .7, 9, None), SH.ring(.62, .010, .030, MGX, 0, 360, .9, .5, 9)] + [SH.line([pol(.50, a), pol(.80 + .12 * (i % 2), a)], .012, .030, WHX if i % 2 else MGX, 1, .5) for i, a in enumerate(range(10, 370, 30))]
+fxput('fx_hit', SC + SN * .12, SN, each(rp, lambda g: g.move(*(SN * .12))))
+px = []
+for i in range(30):
+    a, r = 137.5 * i, .16 + .115 * math.sqrt(i) * 1.15
+    k = .115 * (1.15 - .7 * i / 30)
+    S_ = Sheet(SH.at(V(*pol(r, a)), .14 + .10 * (i % 3)), SH.ex, SH.ey)
+    px.append(S_.rects([(0, 0, k, k, ('#ff2fa8', '#19d8f5', '#ffffff')[i % 3], .95)]))
+fxput('fx_px', SC + SN * .14, SN, px)
+
+on = lambda f, d=0: f + d
+for b, d, turn in (('fx_s1', 0, 0), ('fx_s2', 2, 0), ('fx_s3', 4, 0), ('fx_r1', 3, 130), ('fx_r2', 4, -220)):
+    s_ = {8 + d: (HIDDEN, O3, sq(0)), 9 + d: (.25, O3, sq(turn * .02)), 12 + d: (1.07, O3, sq(turn * .10)), 14 + d: (1.0, O3, sq(turn * .15))}
+    for f, k, push in ((20, 1.0, 0), (BLOW - 1, 1.0, 0), (BLOW, .93, .10), (BLOW + 2, 1.06, -.05), (BLOW + 5, 1.0, 0), (36, 1.0, 0)):
+        s_[f] = (k, tuple(-SN * push), sq(turn * f / 45))
+    e = 43 - d // 2
+    s_.update({e: (1.0, O3, sq(turn * e / 45)), e + 2: (1.10, O3, sq(turn * 1.1)), e + 4: ([1.25, 1, .02], O3, sq(0) if not turn else sq(turn * 1.2)), e + 5: HIDDEN})
+    fxkeys(dk, b, s_)
+sw = lambda f: .62 * math.cos((f - 14) / 28 * 2 * math.pi)
+fxkeys(dk, 'fx_scan', {13: HIDDEN, **{f: ([1, 1.12 - .35 * abs(sw(f)) / .62, 1], tuple(SH.ey * sw(f))) for f in range(14, 43, 2)}, 43: HIDDEN})
+fxkeys(dk, 'fx_beam', {8: HIDDEN, 9: [1, .1, 1], 12: 1, **{f: [1 + .02 * math.sin(f * 2.3), 1, 1 + .02 * math.sin(f * 2.3)] for f in range(14, 42, 3)}, 42: 1, 45: [.05, 1, .05], 46: HIDDEN})
+fxkeys(dk, 'fx_hit', {BLOW - 1: HIDDEN, BLOW: .25, BLOW + 3: 1.0, BLOW + 6: (1.45, O3, sq(10)), BLOW + 8: ([1.75, 1, 1.75], O3, sq(12)), BLOW + 9: HIDDEN})
+fxkeys(dk, 'fx_px', {BLOW - 1: HIDDEN, BLOW: (.45, O3), BLOW + 1: (.8, tuple(SH.ex * .05)), BLOW + 2: (.9, tuple(SH.ex * -.05)), BLOW + 4: (1.15, tuple(SN * .12)), BLOW + 7: (1.4, tuple(SN * .22)), BLOW + 9: ([1.6, 1, .04], tuple(SN * .25)), BLOW + 10: HIDDEN})
+m.clip('defend', DEF, dk, guard=(14, 43))
+
 if WIP:
-    m.clip('attack', 10, {}, hit=5)
-    m.clip('defend', 10, {}, guard=(3, 6))
-    print(sorted(LINES.items(), key=lambda q: -q[1])[:45])
+    print(sorted(LINES.items(), key=lambda q: -q[1])[:44], 'fx', sum(q for k, q in LINES.items() if isinstance(k, str)))
     m.finish(ao=0 if '--ao' not in sys.argv else .5)
     sys.exit()
+CARD = dict(clip='attack', frame=33, yaw=-35, pitch=22)
+m.finish(ao=.5, card=CARD)

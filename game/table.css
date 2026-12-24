@@ -16,15 +16,15 @@ h2{font:800 clamp(34px,6vw,56px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-a
 #end,#acts button,#over button,#skip{min-height:44px;padding:2px 20px 5px;font:800 22px/1 "Grenze Gotisch",Grenze,serif;background:var(--bone);color:var(--ink);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
 #end{background:var(--clay);color:#fff}#end:disabled{filter:brightness(.6) saturate(.5);cursor:default}
 /* The board is a Blender picture, 8.6 slots wide, with its slots exactly under this grid. */
-#mat{--u:calc(var(--w)*8.6);display:grid;align-content:center;justify-content:center;gap:var(--g);position:relative;overflow:hidden;background:#c9b79c url(../assets/board/board.webp) center/var(--u) var(--u) no-repeat}
+#mat{--u:calc(var(--w)*13);display:grid;align-content:center;justify-content:center;gap:var(--g);position:relative;overflow:hidden;background:#c9b79c url(../assets/board/board.webp) center/var(--u) auto no-repeat}
 #mat::before,#mat::after{content:"";position:absolute;inset:0 0 50%;background:linear-gradient(var(--away,transparent),transparent);opacity:.55;pointer-events:none}
 #mat::after{inset:50% 0 0;background:linear-gradient(transparent,var(--home,transparent))}
 .row{display:grid;grid-template-columns:repeat(5,var(--w));gap:var(--g);z-index:1}
 .row>*{width:var(--w);height:calc(var(--w)*1.458);border-radius:3px;position:relative;display:grid;place-items:center}
 .row.back>*{height:calc(var(--w)*.5);overflow:hidden}.row.back .card{--w:calc(var(--z)*.34);transform:rotate(90deg)}
 #table{--z:var(--w);--g:calc(var(--w)*.08)}
-#line{height:calc(var(--w)*.36);z-index:1;text-shadow:0 1px 3px #000,0 0 6px #000;display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:10px;white-space:nowrap}
-#line span{overflow:hidden;text-overflow:ellipsis}#line span:last-child{margin-left:auto}
+#line{height:calc(var(--w)*.36);z-index:1;display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:10px;white-space:nowrap}
+#line span{overflow:hidden;text-overflow:ellipsis;background:var(--ink);padding:1px 10px 3px;border-radius:2px}#line span:empty{visibility:hidden}#line span:last-child{margin-left:auto}
 .row .card{transition:transform .25s,filter .2s}
 .def .card{transform:rotate(90deg) scale(.68)}
 .row .stands .card i img{opacity:.28}
