@@ -3,7 +3,6 @@
   "name": "Rosabriar, Knight of Thorns",
   "attribute": "EARTH",
   "level": 4,
-  "attack": 1900,
   "defense": 1600,
   "range": "melee",
   "reach": 3.2,
@@ -47,5 +46,10 @@
   },
   "_warn": [
     "176400 triangles is over the 170000 budget"
-  ]
+  ],
+  "atk": 1900,
+  "type": "Plant Knight",
+  "deck": "Garden",
+  "lore": "She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.",
+  "accent": "#e2ff8a"
 }

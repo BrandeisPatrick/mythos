@@ -1505,9 +1505,44 @@ def defend(s, f, L):
         steam(s, 4 + i, WHI[i], f, BLOW + 1, BLOW + 18, .7, (-20, 30 * sd, 0), .7)
 
 
+def summon(s, f, L):
+    """The engine wakes: cold and bowed over its planted hammer, then fire, wheels, whistle, and it stands."""
+    P_ = lambda **k: pchip(f, {int(a[1:]): b for a, b in k.items()})
+    k = P_(f0=1, f15=1, f20=1.06, f36=-.10, f46=.02, f60=0)              # 1 = bowed, 0 = the stance
+    w = lambda a, b: b + (a - b) * k
+    buzz = math.sin(f * 2.6) * spike(f, 6, 16, 26)
+    roll = P_(f0=-900, f7=-900, f18=-720, f40=-60, f52=0, f60=0)
+    s['phase'] = {'.L': 25 + roll, '.R': 205 + roll}
+    s['cog'] = P_(f0=-108, f8=-108, f46=0, f60=0)
+    s['clock'] = [P_(f0=-31, f10=-31, f42=-1, f60=-1), P_(f0=-366, f10=-366, f42=-6, f60=-6), 0.0]
+    s['hips'] = [.006 * buzz, w(.16, .05), w(-.44, -.10) + .006 * buzz, w(13, 3), 0, w(4, 9)]
+    s['chest'] = [w(13, -7) - 6 * spike(f, 22, 34, 48) + .6 * buzz, 0, w(0, -4)]
+    s['head'] = [w(24, 4) - 10 * spike(f, 24, 35, 50), 0, -4]
+    s['gw'] = 1 - ramp(f, 26, 46)
+    s['grip'] = [P_(f0=-.86, f17=-.86, f28=-1.12, f40=-1.42, f60=-1.40), P_(f0=-1.24, f17=-1.24, f28=-1.24, f40=-1.02, f60=-.98), P_(f0=1.10, f17=1.10, f28=1.30, f40=1.52, f60=1.45)]
+    s['shaft'] = [P_(f0=.02, f17=.02, f28=-.15, f40=-.22, f60=-.24), P_(f0=-.93, f17=-.93, f28=-.74, f40=-.12, f60=-.20), P_(f0=-.38, f17=-.38, f28=.55, f40=1.0, f60=1.0)]
+    s['blow'] = [P_(f0=0, f60=-.10), P_(f0=.38, f17=.38, f28=-.55, f40=-1.0, f60=-1.0), P_(f0=-.93, f17=-.93, f28=-.74, f40=-.05, f60=-.12)]
+    s['ram'] = .16 * spike(f, 36, 39, 48)
+    s['ram2'] = .12 * spike(f, 10, 18, 34)
+    s['lamp'] = [w(1.36, 1.42), w(-.86, -.92), w(1.44, 1.66) + .30 * spike(f, 24, 36, 52)]
+    s['swing'] = [P_(f0=0, f20=0, f30=-20, f39=16, f48=-7, f60=0), 0]
+    s['heart'] = P_(f0=.55, f7=.55, f13=1.30, f19=1.02, f25=1.24, f32=1.0, f60=1.0)
+    s['skirt'] = [13 + 6 * max(k, 0), 13 + 6 * max(k, 0)]
+    for i, sd in enumerate((1, -1)):
+        steam(s, 6 + i, JET[i], f, 7, 25, .95, (8, 82 * sd, 0), .8)
+        steam(s, 4 + i, WHI[i], f, 27, 46, 1.0, (-22, 34 * sd, 0), .8)
+    steam(s, 1, CHIM, f, 11, 29, .95, (-14, 6, 0), .8)
+    steam(s, 2, CHIM, f, 21, 41, 1.15, (-12, -8, 0), .9)
+    steam(s, 3, CHIM, f, 33, 55, 1.2, (-14, 4, 0), 1.0)
+    t = (f - 8) / 22
+    if 0 < t < 1:
+        q = (.7 + 1.0 * (1 - (1 - t) ** 2.2)) * (1 - ramp(t, .75, 1))
+        s['fx'].append(('fx_cloud', (0, 0, 0), rot3(0, 0, 14 * t), (max(q, .02), max(q, .02), max(1.1 * float(smoothstep(t, 0, .2) * (1 - smoothstep(t, .5, 1))), .02))))
+
+
 def poser(P, clip, f, L):
     s = ready()
-    dict(idle=idle, attack=attack, defend=defend)[clip](s, f, L)
+    dict(idle=idle, attack=attack, defend=defend, summon=summon)[clip](s, f, L)
     apply(P, s)
 
 
@@ -1554,6 +1589,7 @@ m.poser = poser
 m.clip('idle', 90, {}, loop=True)
 m.clip('attack', 75, {}, hit=HIT)
 m.clip('defend', 65, {}, guard=(12, 50))
+m.clip('summon', 60, {})
 
 if 'dbg' in sys.argv:
     for nm, L_ in (('idle', 90), ('attack', 75), ('defend', 65)):
