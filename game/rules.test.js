@@ -256,10 +256,8 @@ test('the texts name the numbers that the rules use, in two short sentences at m
   for (const [k, s] of all) { if (s.n > 2) assert.ok(s.text.includes(String(s.n)), `${k}: ${s.text}`); assert.ok(s.text.length <= 160, `${k}: ${s.text.length} letters`); }
   assert.equal(spellOf('sign', 'Fish').name, STYLES.Fish.sign.name); assert.equal(spellOf('burn', 'Fish'), SPELLS.burn);
 });
-test('rally: far behind and without monsters, one card more', () => {
-  const d = duel(); d.foe.life = 6000; d.finish(); assert.equal(d.me.hand.length, 2);
-  const e = duel(); e.foe.life = 6100; e.finish(); assert.equal(e.me.hand.length, 1);
-  const f = duel(); f.foe.life = 6000; f.foe.field[0] = mon('small'); f.finish(); assert.equal(f.me.hand.length, 1);
+test('no hidden help: whoever is far behind draws one card like anybody else', () => {
+  const d = duel(); d.foe.life = 1000; d.finish(); assert.equal(d.me.hand.length, 1);
 });
 
 // ---- one duel on two screens

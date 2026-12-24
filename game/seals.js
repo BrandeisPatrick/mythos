@@ -7,7 +7,7 @@ export function createSeals(loader, { scene, tween, after, sparks, ring, shine, 
   const file = loader.loadAsync('assets/cards/seal.glb'), N = 5, sets = [null, null];
   const turn = (p, i) => (i - (N - 1) / 2) * (p ? -1 : 1), home = (p, i) => { const x = turn(p, i) * 1.55; return V(x, 1.7 + 0.12 * (4 - turn(p, i) ** 2), (p ? -1 : 1) * 0.3); }; // watched: upright in the air, in a slight bow
   const rest = (p, i) => V(turn(p, i) * 1.62 + (sets[1 - p] ? (p ? -0.4 : 0.4) : 0), 0.16, sets[1 - p] ? (p ? -0.24 : 0.24) : 0.02); // else: lying along the middle of the table, where nothing covers them
-  let up = 0;
+  let up = 0, clock = 0; const late = [0, 0];
   const metal = { gold: new THREE.MeshStandardMaterial({ color: '#f0b04a', metalness: 1, roughness: 0.3, emissive: '#6a3c08', emissiveIntensity: 0.5 }), dark: new THREE.MeshStandardMaterial({ color: '#1a2150', metalness: 0.2, roughness: 0.35 }) };
   const halo = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'), s = g.createRadialGradient(64, 64, 4, 64, 64, 64); c.width = c.height = 128; s.addColorStop(0, '#fff'); s.addColorStop(0.25, '#ffd98a'); s.addColorStop(1, '#0000'); g.fillStyle = s; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   async function make(p, from) {
@@ -27,7 +27,8 @@ export function createSeals(loader, { scene, tween, after, sparks, ring, shine, 
     sync(p, on, lit, live) {
       const s = sets[p]; if (s?.busy) return;
       if (!on) { if (s) { if (live) this.shatter(p); else away(p); } return; }
-      if (!s) { if (!live) show(p, lit); return; }
+      if (!s) { late[p] ||= clock || 0.01; if (!live || clock - late[p] > 4) show(p, lit); return; } // 4: should their entrance ever be missed, they are simply there
+      late[p] = 0;
       if (!live) { s.lit = lit; s.list.forEach((x) => { x.fire = x.i < lit ? 1 : 0; paint(x); }); }
     },
     get spots() { return [...Array(N).keys()].flatMap((i) => [home(0, i), home(1, i)]); }, home,
@@ -64,6 +65,6 @@ export function createSeals(loader, { scene, tween, after, sparks, ring, shine, 
       await tween(calm ? 0.01 : 1.1, (t) => { sun.scale.setScalar(2 + 15 * (1 - (1 - t) ** 2)); sun.material.opacity = 0.8 * (1 - smooth(t, 0.2, 1)); }); scene.remove(sun); sun.material.dispose(); s.busy = false; away(p);
     },
     // hide: during a fight nothing stands in the way. to: the camera, which they always look at.
-    step(clock, hide, to, dt) { up = clamp(up + (hide && sets.some((s) => s?.busy) ? dt : -dt) * 2.4, 0, 1); for (const s of sets) for (const x of s?.list ?? []) { x.h.visible = !hide || !!s.busy; const p = sets.indexOf(s), k = mild(up); if (x.h.gold) x.h.gold.castShadow = k > 0.5; if (!x.free) { const a = rest(p, x.i); x.h.position.lerpVectors(a, x.at, k).y += Math.sin(clock * 1.4 + x.i * 0.9) * lerp(0.03, 0.07, k); } x.h.rotation.set(lerp(-1.15, -0.2, k), Math.atan2(to.x - x.h.position.x, to.z - x.h.position.z) * 0.6 * k + x.spin + Math.sin(clock * 0.8 + x.i) * 0.12 * k, 0); x.h.scale.setScalar(Math.max(x.size * lerp(0.62, 1, k), 0.01)); if (x.fire >= 1) x.glow.material.opacity = 0.6 + 0.14 * Math.sin(clock * 5 + x.i * 2); } },
+    step(now, hide, to, dt) { clock = now; up = clamp(up + (hide && sets.some((s) => s?.busy) ? dt : -dt) * 2.4, 0, 1); for (const s of sets) for (const x of s?.list ?? []) { x.h.visible = !hide || !!s.busy; const p = sets.indexOf(s), k = mild(up); if (x.h.gold) x.h.gold.castShadow = k > 0.5; if (!x.free) { const a = rest(p, x.i); x.h.position.lerpVectors(a, x.at, k).y += Math.sin(clock * 1.4 + x.i * 0.9) * lerp(0.03, 0.07, k); } x.h.rotation.set(lerp(-1.15, -0.2, k), Math.atan2(to.x - x.h.position.x, to.z - x.h.position.z) * 0.6 * k + x.spin + Math.sin(clock * 0.8 + x.i) * 0.12 * k, 0); x.h.scale.setScalar(Math.max(x.size * lerp(0.62, 1, k), 0.01)); if (x.fire >= 1) x.glow.material.opacity = 0.6 + 0.14 * Math.sin(clock * 5 + x.i * 2); } },
   };
 }
