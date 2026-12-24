@@ -300,7 +300,7 @@ function restore() {
 
 const res = await fetch(BASE + 'index.json');
 cards = (await res.json()).filter((c) => c.web);
-for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 2 && STYLES[n]) decks[n] = l; }
+for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) decks[n] = l; }
 asked = location.hash.match(/^#room-([A-Za-z0-9]{5})$/)?.[1].toUpperCase() ?? '';
 if (asked) { $('friend').click(); $('ask').textContent = `Room ${asked}: choose your deck`; choose(); } else if (!restore()) choose();
 // For automated checks.
