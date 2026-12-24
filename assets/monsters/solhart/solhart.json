@@ -10,6 +10,7 @@
   "deck": "Myth",
   "role": "ace",
   "range": "melee",
+  "reach": 3.4,
   "lore": "He swore to stand guard until the longest night was over. When it finally ended, the first sunrise chose to wear his armour.",
   "model": "solhart.glb",
   "art": "solhart_art.png",

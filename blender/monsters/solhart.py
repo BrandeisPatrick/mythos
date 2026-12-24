@@ -28,7 +28,7 @@ def _clean_bake(*args):
 forge._bake_material = _clean_bake
 
 m = Monster('solhart', 'Solhart, Dawn Paragon', attribute='LIGHT', type='Warrior', level=7, atk=2600, defense=2100,
-            accent='#ffc93d', deck='Myth', role='ace', range='melee',
+            accent='#ffc93d', deck='Myth', role='ace', range='melee', reach=3.4,
             lore='He swore to stand guard until the longest night was over. When it finally ended, the first sunrise '
                  'chose to wear his armour.')
 
