@@ -814,7 +814,7 @@ def feather(path, w, t, face, tip=.30, root=.35, sides=18, rows=12):
 
 # ================================================================ the monster
 m = Figure('pipraptor', 'Pipraptor, Egg Runner', deck='Dino', role='small', attribute='WIND', type='Dinosaur', level=4,
-           atk=1800, defense=900, accent='#ff7a5c', range='melee',
+           atk=1800, defense=900, accent='#ff7a5c', range='melee', reach=3.3,
            lore='He broke his shell in a hurry and has not found the time to take off the other half. '
                 'The herd that tried to teach him to walk is still some way behind.')
 _BONES = m.bones
