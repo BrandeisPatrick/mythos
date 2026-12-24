@@ -1,4 +1,4 @@
-import { spellSigns } from './signs.js';
+import { monsterSigns, spellSigns } from './signs.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
 export const ELEMENT = { // the two background colours behind the art
   FIRE: ['#ffb35c', '#7a1a1c'], DARK: ['#c9a4f5', '#2c1a4f'], LIGHT: ['#fff6d0', '#c98f2a'],
@@ -33,6 +33,7 @@ export function monsterCard(c, atk = c.atk, def = c.defense) {
   e.style.setProperty('--bg', `url(${new URL(scene(c.deck, c.level >= 7), document.baseURI)})`);
   n.append(el('em', atk > c.atk ? 'up' : '', atk), el('em', def > c.defense ? 'up' : '', def));
   e.append(picture(c.card && `${BASE}${c.slug}/${c.card}`), el('u', 'rim'), title(e, short(c)), el('u', 'gem'), lv, el('small', 'num', c.level), n);
+  const own = monsterSigns(c.slug); if (own) { const small = monsterSigns(c.slug, true); own.classList.add('full'); small.classList.add('brief'); e.classList.add('able'); e.append(own, small); }
   return e;
 }
 export function spellCard(s, name = s.name, deck = 'Dragon') { // the home ground looks different for every deck
