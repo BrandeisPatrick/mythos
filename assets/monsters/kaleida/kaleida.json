@@ -12,22 +12,22 @@
   "lore": "Six mirrors attend it, and each remembers a different face. It bows only once, for by the second bow there is nobody left to applaud.",
   "model": "kaleida.glb",
   "art": "kaleida_art.png",
-  "tris": 112111,
+  "tris": 116397,
   "bones": 96,
   "size": [
-    2.85,
-    0.85,
-    2.62
+    2.91,
+    0.81,
+    2.65
   ],
   "min": [
-    -1.41,
+    -1.44,
     -0.43,
     -0.0
   ],
   "max": [
-    1.44,
-    0.43,
-    2.62
+    1.47,
+    0.38,
+    2.65
   ],
   "clips": {
     "idle": {
