@@ -31,6 +31,12 @@ def mix(a, b, t):
 
 
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+# Everything here is turned round and shaded as one smooth skin; no part keeps a hard edge.
+_lathe, _ring, _tube = lathe, ring, tube
+tube = lambda *a, sharp=180, **kw: _tube(*a, sharp=sharp, **kw)
+lathe = lambda profile, seg=24, res=2, sharp=180: _lathe(profile, seg, max(res, 2 if seg > 20 else 1), sharp)
+ring = lambda R=1.0, r=.05, seg=32, sides=8, section=None, sharp=180: _ring(R, r, seg, sides, section, sharp)
+half_round = lambda t: (lambda u, q: t * (.30 + .70 * np.sqrt(np.clip(1 - (2 * q - 1) ** 2, 0, 1))))        # section of a trim: a bead, not a strip
 
 
 # ---------------------------------------------------------------- clean baking
@@ -412,7 +418,8 @@ def pleat(t, k, seed=0.0):
 
 
 def coat_len(t):
-    return np.where(t < .66, .62 + .50 * (np.clip(t, 0, 1) / .66) ** 1.2, 1.12 - .36 * (np.clip(t - .66, 0, 1) / .34))
+    f = lambda t: np.where(t < .66, .62 + .50 * (np.clip(t, 0, 1) / .66) ** 1.2, 1.12 - .36 * (np.clip(t - .66, 0, 1) / .34))
+    return np.mean([f(np.asarray(t, float) + o) for o in np.linspace(-.14, .14, 9)], 0)          # one round sweep, no corner
 
 
 def coat_at(t, d, off=0.0, fold=1.0):
@@ -420,7 +427,7 @@ def coat_at(t, d, off=0.0, fold=1.0):
     ph = np.radians(58 + 119 * t)
     s = d / 1.12
     fl = (.22 + .17 * smoothstep(t, 0, .7)) * np.maximum(s, 0) ** 1.05 + .022 * np.sin(np.pi * np.clip(s * 3, 0, 1))
-    w = (pleat(t, 6, .15) - .6) * .060 * fold * np.clip(s * 1.25, 0, 1) ** .8 * (1 - .85 * np.exp(-((t - .655) / .085) ** 4)) 
+    w = (pleat(t, 4, .38) - .6) * .066 * fold * np.clip(s * 1.25, 0, 1) ** .8 * (1 - .85 * np.exp(-((t - .655) / .085) ** 4)) 
     r = fl + w + off
     return np.stack([np.sin(ph) * (.144 + r), -np.cos(ph) * (.114 + r * 1.15), CZ - d], -1)
 
@@ -720,7 +727,7 @@ class Surf:
         put(g, s.mirror)
         return s
 
-    def _bit(s, p, f, col, mat, w, sharp=40):
+    def _bit(s, p, f, col, mat, w, sharp=180):
         g = Geo(p, f, None, mat, sharp).paint(col).surface('smooth')
         g.w = ('map', {k: np.broadcast_to(q, len(p)).copy() for k, q in w.items()}, 0)
         s.bits.setdefault((mat, sharp), []).append(g)
@@ -780,15 +787,15 @@ class Surf:
         s._bit(q, f, col, mat, {b: np.repeat(np.broadcast_to(x, len(u)), 2) for b, x in s.W(u, v).items()})
         return s
 
-    def cord(s, uv, r, col, mat='metal', lift=.007, res=1, sides=4):
+    def cord(s, uv, r, col, mat='metal', lift=.007, res=1, sides=6):
         """A raised piping along points (u, v). Very thin ones are drawn flat."""
         if r <= .0046 and lift == .007:
             return s.line(uv, 2.1 * r, col, mat, lift=.0090, res=res)
         u, v = s.path(uv, res)
         n = s._norm(u, v)
         g = rope(s.P(u, v) + n * lift, r, {b: np.broadcast_to(x, len(u)) for b, x in s.W(u, v).items()}, sides, up=n[0])
-        g.paint(col).use(mat, 60).surface('smooth')
-        s.bits.setdefault((mat, 60), []).append(g)
+        g.paint(col).use(mat, 180).surface('smooth')
+        s.bits.setdefault((mat, 181), []).append(g)
         return s
 
     def row(s, uv, shapes, sizes, step, col, mat='metal', ang=0, lift=.0095, ends=.5, side=1):
@@ -811,7 +818,7 @@ class Surf:
         return s
 
 
-def rope(p, r, W, sides=6, up=(0, -1, 0), section=None, twist=0.0, sharp=60):
+def rope(p, r, W, sides=6, up=(0, -1, 0), section=None, twist=0.0, sharp=180):
     """Tube along given points with a weight per point. r: number or per point; 0 at an end makes a point."""
     p = np.asarray(p, float)
     k = len(p)
@@ -893,15 +900,29 @@ HAIR0, HAIR1, HAIR2 = '#8f80c6', '#cfc6ec', '#ffffff'
 # ---------------------------------------------------------------- clean shapes used all over
 # One motif runs through the whole figure: a moon on its back that cradles a pearl.
 
-LENS = [(math.cos(a), math.sin(a) * abs(math.sin(a)) ** .35) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)]
+LENS = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)]
 
 
 LENS8 = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
 
 
-def petal(path, w, d, res=4, up=(0, -1, 0), c=(STEEL1, STEEL2), section=None, sharp=50):
-    """A smooth blade with a crisp edge: half widths w and half depths d along a curve."""
-    return steel(tube(path, np.column_stack([np.broadcast_to(w, len(path)), np.broadcast_to(d, len(path))]), section=section or LENS, res=res, up=up, sharp=sharp), *c)
+def petal(path, w, d, res=4, up=(0, -1, 0), c=(STEEL1, STEEL2), section=None, sharp=180, tip=.42):
+    """A smooth leaf: half widths w and half depths d along a curve. An end of width 0 closes in a round tip."""
+    path = np.asarray(path, float)
+    w, d = [np.broadcast_to(np.asarray(q, float), len(path)) for q in (w, d)]
+    q = spline(np.column_stack([path, w, d]), 12)
+    x = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q[:, :3], axis=0), axis=1))])
+    x /= x[-1]
+    n = (len(path) - 1) * res + 1
+    k = np.linspace(0, 1, n)
+    a, b = w[0] == 0, w[-1] == 0
+    k = .5 - .5 * np.cos(np.pi * k) if a and b else np.sin(k * np.pi / 2) if b else 1 - np.cos(k * np.pi / 2) if a else k
+    q = np.stack([np.interp(k, x, q[:, i]) for i in range(5)], 1)
+    for on, e in ((a, k), (b, 1 - k)):              # the last stretch is a half ellipse, tip * the greatest width across
+        if on:
+            for i, m_ in ((3, w.max()), (4, d.max())):
+                q[:, i] = np.sqrt(np.maximum(q[:, i], 0) ** 2 + (tip * m_) ** 2 * smoothstep(e, .6, .0)) * np.sqrt(np.clip(1 - np.clip(1 - e / .16, 0, 1) ** 2, 0, 1))
+    return steel(tube(q[:, :3], q[:, 3:], section=section or LENS, res=1, up=up, sharp=sharp), *c)
 
 
 def luna(S, u, v, r, ang=0, col=STEEL2, pearl=True, side=1, lift=.0100, drop=0):
@@ -911,27 +932,27 @@ def luna(S, u, v, r, ang=0, col=STEEL2, pearl=True, side=1, lift=.0100, drop=0):
 
 
 def lobes(ph, n, off=0.0):
-    """A row of petals round the body, each with a soft point: 1 at the points, 0 between them."""
+    """A row of petals round the body, one round wave: 1 at the lowest places, 0 between them."""
     t = np.abs(((ph / 360 * n + .5 + off) % 1) * 2 - 1)
-    return 1 - .5 * t - .5 * t ** 3
+    return .5 + .5 * np.cos(np.pi * t)
 
 
 def edge(S, us, vf, w, col=STEEL2, thick=.024, ln=1.0, wrap=False, back=False):
     """Solid silver edge of width w (metres) that ends at v = vf(u). ln: metres per unit of v."""
     f = lambda u, q: vf(u) - (1 - q) * w / (ln(u) if callable(ln) else ln)
-    S.sheet(us, [0, .5, 1], col, STEEL1, thick=thick, mat='metal', wrap=wrap, sharp=60, P=lambda u, q: S.P(u, f(u, q)), W=lambda u, q: S.W(u, f(u, q)), surf=('smooth',), back=back)
+    S.sheet(us, [0, .25, .75, 1], col, STEEL1, thick=half_round(thick * 1.35), mat='metal', wrap=wrap, sharp=180, P=lambda u, q: S.P(u, f(u, q)), W=lambda u, q: S.W(u, f(u, q)), surf=('smooth',), back=back)
 
 
 # ---------------------------------------------------------------- robes, from the inside out
 
 coat_w = lambda t, d: blend((1 - smoothstep(t, .22, .69), chainw(cA, [.82 * k for k in CK], d, 'hips')),
                             (smoothstep(t, .22, .69), chainw(cB, [1.10 * k for k in CK], d, 'hips')))
-shade = lambda t: pleat(t, 6, .15)
+shade = lambda t: pleat(t, 4, .38)
 
 # Layer 1: a pale under-robe, knee long, seen in the gap between coat and leg.
 ur_len = lambda t: .64 + .12 * t
 UR = Surf(lambda t, v: coat_at(t * 1.12 - .16, v * ur_len(t), -.034, .55), lambda t, v: coat_w(np.clip(t * 1.12 - .16, 0, 1), v * ur_len(t)))
-uu = np.linspace(0, .82, 25)
+uu = np.linspace(0, .82, 19)
 UR.sheet(uu, np.linspace(0, 1, 7), lambda t, v: mix(mix('#e4e6fc', '#b0aeec', v), '#7a74c8', .6 * (1 - shade(t * 1.12 - .16)) * np.clip(v * 2, 0, 1)), NIGHT, thick=.012, back=False, sharp=180)
 edge(UR, uu, lambda u: 1 + 0 * u, .022, ln=ur_len)
 
@@ -939,20 +960,20 @@ edge(UR, uu, lambda u: 1 + 0 * u, .022, ln=ur_len)
 
 
 def coat_col(t, v):
-    c = mix(NIGHT, BLACK, smoothstep(v, .2, 1.1))
-    c = mix(c, INDIGO, .95 * smoothstep(shade(t), .35, 1) * smoothstep(v, 0, .3) * (1 - .35 * v))
-    return mix(c, '#160a38', .6 * (1 - smoothstep(shade(t), .0, .4)) * smoothstep(v, .05, .4))
+    c = mix(INDIGO, NIGHT, smoothstep(v, .2, 1.1))
+    c = mix(c, VIOLET, .95 * smoothstep(shade(t), .35, 1) * smoothstep(v, 0, .3) * (1 - .35 * v))
+    return mix(c, NIGHT, .6 * (1 - smoothstep(shade(t), .0, .4)) * smoothstep(v, .05, .4))
 
 
 CO = Surf(lambda t, v: coat_at(t, v * coat_len(t)), lambda t, v: coat_w(t, v * coat_len(t)))
-cu = np.linspace(0, 1, 45)
+cu = np.linspace(0, 1, 37)
 CO.sheet(cu, np.linspace(0, 1, 12), coat_col, lambda t, v: mix(NIGHT, LINING0, smoothstep(v, .1, 1) * (.5 + .5 * shade(t))), thick=.016, sharp=180)
 CO.sheet(cu, [0, .5, 1], INDIGO, INDIGO, thick=.0260, P=lambda u, q: CO.P(u, 1 - (1 - q) * .115 / coat_len(u)), W=lambda u, q: CO.W(u, 1 - (1 - q) * .115 / coat_len(u)), back=False, sharp=180)
 edge(CO, cu, lambda u: 1 + 0 * u, .026, ln=coat_len, thick=.036, back=True)
 cwid = lambda v: .30 + .95 * v                      # rough width of the panel, for borders of even width
 for e0, sg in ((0, 1), (1, -1)):
     b = lambda q, v, e0=e0, sg=sg: e0 + sg * q * .024 / cwid(v)
-    CO.sheet([0, .5, 1], np.linspace(.03, 1, 14), STEEL2, STEEL1, thick=.030, mat='metal', sharp=60, P=lambda q, v, b=b: CO.P(b(q, v), v),
+    CO.sheet([0, .25, .75, 1], np.linspace(.03, 1, 14), STEEL2, STEEL1, back=False, thick=lambda q, v: half_round(.036)(v, q), mat='metal', sharp=180, P=lambda q, v, b=b: CO.P(b(q, v), v),
              W=lambda q, v, b=b: CO.W(b(q, v), v), surf=('smooth',))
 CO.done()
 # Three great moons climb each tail.
@@ -966,7 +987,7 @@ CD.done()
 pep_len = lambda t: .20 + .23 * lobes(t * 360, 3, -.5) + .05 * t
 pmap = lambda t: t * 1.10 - .10
 PE = Surf(lambda t, v: coat_at(pmap(t), v * pep_len(t), .022, .8), lambda t, v: coat_w(np.clip(pmap(t), 0, 1), v * pep_len(t)))
-pu = np.linspace(0, 1, 49)
+pu = np.linspace(0, 1, 37)
 PE.sheet(pu, np.linspace(0, 1, 7), lambda t, v: mix(mix(VIOLET, INDIGO, smoothstep(v, 0, 1)), '#40248c', .55 * (1 - shade(pmap(t))) * v), LINING0, back=False, sharp=180)
 edge(PE, pu, lambda u: 1 + 0 * u, .022, ln=pep_len, thick=.026)
 PE.done()
@@ -978,26 +999,26 @@ PD.done()
 
 # Hanging strips: a sash and two stole ends.
 def strip(S, length, tip, wid, u, v, col, inner, tw=.016):
-    """Cut a hanging strip that ends in a soft point: length at the edges, + tip in the middle."""
-    L_ = lambda q: length + tip * (1 - np.abs(q - .5) * 2)
+    """Cut a hanging strip that ends in a round tongue: length at the edges, + tip in the middle."""
+    L_ = lambda q: length + tip * np.sqrt(np.clip(1 - ((q - .5) * 1.96) ** 2, 0, 1))
     P, W = S.P, S.W
     S.P, S.W = (lambda q, w: P(q, w * L_(q))), (lambda q, w: W(q, w * L_(q)))
-    S.sheet(np.linspace(0, 1, u), np.linspace(0, 1, v), col, inner, sharp=180)
+    S.sheet(.5 - .5 * np.cos(np.linspace(0, 1, u + 2) * np.pi), np.linspace(0, 1, v), col, inner, sharp=180)
     for e0, sg in ((0, 1), (1, -1)):
         b = lambda q, w, e0=e0, sg=sg: e0 + sg * q * tw / wid(w)
-        S.sheet([0, .5, 1], np.linspace(0, 1, v), STEEL2, STEEL1, thick=.025, mat='metal', sharp=60, P=lambda q, w, b=b: S.P(b(q, w), w), W=lambda q, w, b=b: S.W(b(q, w), w), surf=('smooth',))
-    edge(S, np.linspace(0, 1, 9), lambda q: 1 + 0 * q, tw * 1.25, ln=length, thick=.027)
+        S.sheet([0, .25, .75, 1], np.linspace(0, 1, v), STEEL2, STEEL1, back=False, thick=lambda q, w: half_round(.032)(w, q), mat='metal', sharp=180, P=lambda q, w, b=b: S.P(b(q, w), w), W=lambda q, w, b=b: S.W(b(q, w), w), surf=('smooth',))
+    edge(S, .5 - .5 * np.cos(np.linspace(0, 1, 11) * np.pi), lambda q: 1 + 0 * q, tw * 1.25, ln=length, thick=.027)
     return S
 
 
 FRONT = (0, 5, 1)
 sash_w = lambda u, d: chainw(sash, SK, d, 'hips')
 S1 = Surf(lambda u, d: sash_at(u, d) + A(0, .024, 0), sash_w, FRONT, mirror=False)
-strip(S1, .80, .10, lambda w: .15 + .07 * w, 7, 14, lambda u, v: mix(NIGHT, INDIGO, .25 + .6 * v), NIGHT)
+strip(S1, .80, .10, lambda w: .15 + .07 * w, 6, 11, lambda u, v: mix(NIGHT, INDIGO, .25 + .6 * v), NIGHT)
 luna(S1, .5, .885, .034, lift=.0095)
 S1.done()
 S2 = Surf(lambda u, d: sash_at(.5 + (u - .5) * .72, d) - A(0, .005, 0), sash_w, FRONT, mirror=False)
-strip(S2, .60, .09, lambda w: .108 + .05 * w, 7, 12, lambda u, v: mix(VIOLET, LILAC, smoothstep(v, .35, 1.1)), INDIGO, .014)
+strip(S2, .60, .09, lambda w: .108 + .05 * w, 6, 10, lambda u, v: mix(VIOLET, LILAC, smoothstep(v, .35, 1.1)), INDIGO, .014)
 SM = Surf(lambda u, d: sash_at(.5 + (u - .5) * .72, d) - A(0, .005, 0), sash_w, None, S2.sg, False)
 for w0, ph_, fl in ((.125, -.45, 0), (.235, 0, 0), (.355, 1, 0), (.475, 0, 1), (.585, -.45, 1)):     # phases of the moon
     r = .027 if ph_ < 1 else .033
@@ -1007,7 +1028,7 @@ for w0, ph_, fl in ((.125, -.45, 0), (.235, 0, 0), (.355, 1, 0), (.475, 0, 1), (
     SM.stamp(sh if ph_ < 1 else dot(24), .5, w0, r * .95, '#f8f0ff', lift=.0110)
 SM.done()
 S3 = Surf(stole_at, lambda u, d: chainw(stl, TK, d, 'hips'), FRONT)
-strip(S3, .43, .07, lambda w: .072 + .03 * w, 6, 11, lambda u, v: mix('#eceefd', '#b8b4ee', smoothstep(v, .1, 1)), NIGHT, .013)
+strip(S3, .43, .07, lambda w: .072 + .03 * w, 5, 9, lambda u, v: mix('#eceefd', '#b8b4ee', smoothstep(v, .1, 1)), NIGHT, .013)
 luna(S3, .5, .80, .026, col=INDIGO, lift=.0095)
 S3.done()
 
@@ -1021,7 +1042,6 @@ SL.sheet(us, [0, .14, .30, .48, .66, .84, 1],
          lambda u, s: mix(NIGHT, LINING1, smoothstep(s, .30, 1)), thick=.016, wrap=True, sharp=180)
 loop_ = np.append(us, 1.0)
 edge(SL, us, lambda u: 1.005 + 0 * u, .028, ln=.62, thick=.032, wrap=True, back=True)
-SL.cord([(u, .860) for u in loop_], .0070, STEEL2, sides=4)
 for u0 in (.17, .83):                              # one moon on each broad side
     SL.stamp(hoop(.88, 32), u0, .60, .066, STEEL2)
     luna(SL, u0, .60, .044, ang=90 if u0 < .5 else -90, lift=.0098)
@@ -1040,7 +1060,7 @@ UA.done()
 
 # ---------------------------------------------------------------- shoulder mantle: three great layers
 
-hem = lambda ph: 1.475 - .080 * lobes(ph, 8) - .050 * np.cos(np.radians(ph)) ** 2
+hem = lambda ph: 1.475 - .080 * lobes(ph, 6) - .050 * np.cos(np.radians(ph)) ** 2
 
 
 def mantle_at(u, v):
@@ -1066,9 +1086,9 @@ MA = Surf(mantle_at, mantle_w, (0, 0, 1.3), mirror=False)
 MA.sg = 1 if MA._norm(A(.5), A(.8))[0] @ A(0, -1, 0) > 0 else -1
 
 
-def cape(vend, lift, c0, c1, trim, w0=0, mat='cloth', nv=6, c_in=NIGHT, thick=.014):
+def cape(vend, lift, c0, c1, trim, w0=0, mat='cloth', nv=6, c_in=INDIGO, thick=.016):
     """One layer of the mantle: the same flowing surface, cut at v = vend(angle) and raised by lift."""
-    mu = np.linspace(0, 1, 73)[:-1]
+    mu = np.linspace(0, 1, 61)[:-1]
     ve = lambda u: vend((np.asarray(u) - .5) * 360)
     P = lambda u, w: mantle_at(u, w * ve(u)) + MA._norm(np.asarray(u, float), np.asarray(w * ve(u), float)) * lift
     S = Surf(P, lambda u, w: mantle_w(u, w * ve(u)), None, MA.sg, False)
@@ -1078,39 +1098,34 @@ def cape(vend, lift, c0, c1, trim, w0=0, mat='cloth', nv=6, c_in=NIGHT, thick=.0
 
 
 ml = np.linspace(0, 1, 73)
-C1 = cape(lambda ph: 1 + 0 * ph, 0, VIOLET, INDIGO, .024, .45)
+C1 = cape(lambda ph: 1 + 0 * ph, 0, INDIGO, VIOLET, .024, .45)
 C1.done()
-C2 = cape(lambda ph: .56 + .20 * lobes(ph, 8, .5), .020, INDIGO, BLACK, .020, .30, nv=8)
-for k in range(8):
-    if k in (1, 3, 4, 6):                               # those two lie under the veil
-        luna(C2, (k + .5) / 8, .72, .036, lift=.0160)
+C2 = cape(lambda ph: .56 + .20 * lobes(ph, 6, .5), .022, INDIGO, VIOLET, .022, .30, nv=9)
 C2.done()
-C3 = cape(lambda ph: .30 + .15 * lobes(ph, 8), .040, INDIGO, LILAC, .014, 0, 'metal', 7, INDIGO)
+C3 = cape(lambda ph: .30 + .15 * lobes(ph, 6), .044, VIOLET, LILAC, .018, 0, 'metal', 7, INDIGO)
 C3.done()
 
-# Pauldrons: two smooth horns of the moon on each shoulder.
-for path_, w_, d_, up_ in (([(.10, .015, 1.655), (.24, .010, 1.700), (.40, .015, 1.760), (.54, .030, 1.865), (.625, .050, 2.010)], [.050, .092, .088, .052, 0], [.020, .032, .030, .018, 0], (-.10, -.80, .60)),
-                           ([(.12, -.015, 1.600), (.25, -.020, 1.612), (.40, -.012, 1.600), (.52, .000, 1.540), (.595, .015, 1.440)], [.046, .080, .076, .046, 0], [.018, .028, .026, .016, 0], (.14, -.78, .62))):
+# Pauldrons: two full round leaves on each shoulder, silver with a violet inlay that swells out of them.
+for path_, w_, d_, up_ in (([(.10, .015, 1.650), (.23, .008, 1.700), (.37, .012, 1.765), (.485, .026, 1.860), (.550, .046, 1.985)], [.060, .112, .116, .084, 0], [.030, .050, .050, .036, 0], (-.10, -.80, .60)),
+                           ([(.12, -.015, 1.600), (.25, -.022, 1.616), (.38, -.016, 1.606), (.485, -.002, 1.556), (.548, .014, 1.470)], [.050, .092, .094, .070, 0], [.026, .042, .042, .030, 0], (.14, -.78, .62))):
     up_ = unit(up_)
     pp, ww = A(*path_), A(*w_)
-    m.add(petal(pp, ww, d_, 5, up_).tint(VIOLET, lambda v, n: smoothstep(-(n @ up_), .25, .6)).tint(NIGHT, lambda v, n: .7 * smoothstep(-(n @ up_), .25, .6) * smoothstep(v[:, 0], .42, .18)), 'pauld.L', mirror=True)                                            # silver blade
-    k = A(.94, .74, .72, .66, 0)
-    g = petal(pp + up_ * .006, ww * k, A(*d_) * 1.02, 5, up_)
-    g.paint(NIGHT).tint(VIOLET, lambda v, n: smoothstep(v[:, 0], .16, .42)).tint(LILAC, lambda v, n: .85 * smoothstep(v[:, 0], .42, .62))
-    m.add(g.use('metal'), 'pauld.L', mirror=True)                                                         # inlaid enamel
-    m.add(petal(pp[:-1] + up_ * (A(*d_)[:-1, None] * 1.02 + .005), [.004, .0085, .0085, 0], [.004, .006, .006, 0], 5, up_, (STEEL2, STEEL2), section=[(1, 0), (0, 1), (-1, 0), (0, -1)]), 'pauld.L', mirror=True)
+    m.add(petal(pp, ww, d_, 5, up_).tint(VIOLET, lambda v, n: smoothstep(-(n @ up_), .15, .6)), 'pauld.L', mirror=True)
+    g = petal(pp[:-1].tolist() + [pp[-1] * .72 + pp[-2] * .28], ww * A(.94, .74, .74, .70, 0), A(*d_) * 1.0, 5, up_)
+    g.move(*(up_ * .010)).paint(INDIGO).tint(VIOLET, lambda v, n: smoothstep(v[:, 0], .14, .36)).tint(LILAC, lambda v, n: .80 * smoothstep(v[:, 0], .36, .55))
+    m.add(g.use('metal'), 'pauld.L', mirror=True)
 
 
 def crescent(R, w, a=115, n=33, depth=.35, face=(0, -1, 0)):
     """A crescent lying on its back in the XZ plane, thickest at the bottom, with a ridge on each side."""
-    t = np.radians(np.linspace(-90 - a, -90 + a, n))
-    k = np.linspace(-1, 1, n)
-    ww = np.maximum(1 - np.abs(k) ** 1.7, 0) ** .9 * w
+    k = np.sin(np.linspace(-1, 1, n) * np.pi / 2)
+    t = np.radians(-90 + a * k)
+    ww = (.78 * np.maximum(1 - np.abs(k) ** 1.7, 0) ** .9 + .22 * np.maximum(1 - np.abs(k) ** 14, 0) ** .5) * w      # horns with round ends
     rad = R - ww * .15
     pts = np.stack([np.cos(t) * rad, 0 * t, np.sin(t) * rad], 1)
     r = np.stack([np.maximum(ww, 0), np.maximum(ww * depth, 0)], 1)
     r[0] = r[-1] = 0
-    return tube(pts, r, section=[(-1, 0), (-.55, .72), (0, 1), (.55, .72), (1, 0), (.55, -.72), (0, -1), (-.55, -.72)], res=1, up=face, sharp=42)
+    return tube(pts, r, section=LENS, res=1, up=face, sharp=180)
 
 
 def crescent_surf(R, w, a, depth, place, W, back=False, mirror=False):
@@ -1133,7 +1148,7 @@ def sign_by(S, u, v, out):
     return S
 
 
-gemset(.030, 'pauld.L', (.232, -.086, 1.700), (.02, -.85, .60))
+gemset(.030, 'pauld.L', (.236, -.108, 1.716), (.02, -.85, .60))
 
 # Clasp: the moon and its pearl, on a single silver cord.
 BR = A(0, -.232, 1.520)
@@ -1173,7 +1188,7 @@ m.add(steel(gor, STEEL0, STEEL2), 'chest')
 # Three smooth plates step down from the breast to the belt.
 for i, (z, w, h, y, bn) in enumerate(((1.262, .066, .112, -.100, 'spine'), (1.326, .082, .116, -.110, 'spine'), (1.394, .100, .120, -.120, 'chest'))):
     P = lambda s, v, z=z, w=w, h=h, y=y: np.stack([
-        (s * 2 - 1) * w * np.interp(v, [0, .35, .7, 1], [1, .96, .66, .04]),
+        (s * 2 - 1) * w * np.interp(v, [0, .35, .7, 1], [1, .98, .82, .30]),
         y - .030 * (1 - np.abs(s * 2 - 1) ** 1.8) - .008 * np.sin(np.pi * v) + .055 * np.abs(s * 2 - 1) ** 2 + .01 * v,
         z + h * (.5 - .16 * (1 - np.abs(s * 2 - 1))) - h * v * (.62 + .38 * (1 - np.abs(s * 2 - 1)))], -1)
     T = Surf(P, solo(bn), (0, 1, z), mirror=False)
@@ -1183,13 +1198,13 @@ for i, (z, w, h, y, bn) in enumerate(((1.262, .066, .112, -.100, 'spine'), (1.32
 
 # ---------------------------------------------------------------- belt
 
-belt = lathe([(1.0, 1.104), (1.075, 1.112), (1.075, 1.150), (1.05, 1.188), (.96, 1.196), (.92, 1.15)], 40).scale(.150, .120, 1)
+belt = lathe([(1.0, 1.104), (1.075, 1.112), (1.075, 1.150), (1.05, 1.188), (.96, 1.196), (.92, 1.15)], 32).scale(.150, .120, 1)
 m.add(belt.paint(BLACK).tint(NIGHT, lambda v, n: smoothstep(v[:, 2], 1.10, 1.19)).use('cloth'), 'hips')
 BE = Surf(lambda u, z: np.stack([np.sin(2 * np.pi * u) * (.1605 - .03 * (z - 1.115)), -np.cos(2 * np.pi * u) * (.129 - .03 * (z - 1.115)), z + 0 * u], -1), solo('hips'), mirror=False)
 sign_by(BE, .25, 1.15, (1, 0, 0))
 bl = np.linspace(0, 1, 41)
 for z in (1.112, 1.190):
-    BE.cord([(u + .5, z) for u in bl], .0095, STEEL2, lift=.002, sides=5)
+    BE.cord([(u + .5, z) for u in bl], .0095, STEEL2, lift=.002, sides=6)
 for i in (2, 4, 6, 8, 10):
     luna(BE, i / 12, 1.150, .029, lift=.004)
 BE.done()
@@ -1201,9 +1216,9 @@ gemset(.029, 'hips', BU + A(0, -.006, .010), (0, -1, .05), mirror=False, col=WAR
 a = math.radians(112)
 o = A(math.sin(a) * .172, -math.cos(a) * .146, 1.128)
 out_ = A(math.sin(a), -math.cos(a), 0)
-q = [o - out_ * .005, o + out_ * .030 - A(0, 0, .07), o + out_ * .095 - A(0, 0, .19), o + out_ * .185 - A(0, 0, .36)]
-m.add(petal(q, [.050, .078, .066, 0], [.014, .020, .016, 0], 6, out_), 'coata1.L', mirror=True)
-m.add(petal([p + out_ * .007 for p in q], [.030, .057, .046, 0], [.014, .020, .016, 0], 6, out_, (INDIGO, VIOLET)), 'coata1.L', mirror=True)
+q = [o - out_ * .005, o + out_ * .030 - A(0, 0, .07), o + out_ * .090 - A(0, 0, .18), o + out_ * .150 - A(0, 0, .31)]
+m.add(petal(q, [.054, .086, .080, 0], [.014, .020, .016, 0], 6, out_), 'coata1.L', mirror=True)
+m.add(petal([p + out_ * .007 for p in q], [.034, .062, .056, 0], [.014, .020, .016, 0], 6, out_, (INDIGO, VIOLET)), 'coata1.L', mirror=True)
 gemset(.017, 'coata1.L', q[1] + out_ * .026 + A(0, 0, .004), out_ + A(0, 0, .35))
 
 # ---------------------------------------------------------------- armoured gloves
@@ -1226,10 +1241,10 @@ def phalanx(p, q, r0, r1, up, claw=False):
     d = unit(q - p)
     ln = np.linalg.norm(q - p)
     if claw:
-        e = q + d * ln * .42 - up * r0 * .55
-        g = tube([p - d * r0 * .3, p + d * ln * .45 + up * r0 * .10, e], [r0 * 1.02, r0 * .90, 0], sides=10, res=4, up=up, sharp=180)
+        e = q + d * ln * .16 - up * r0 * .30
+        g = tube([p - d * r0 * .3, p + d * ln * .45 + up * r0 * .10, e], [r0 * 1.02, r0 * .92, r0 * .52], sides=8, res=3, up=up, sharp=180)
     else:
-        g = tube([p, p * .5 + q * .5, q], [r0 * 1.10, r0 * .98, r1 * 1.08], sides=10, res=2, up=up, sharp=180)
+        g = tube([p, p * .5 + q * .5, q], [r0 * 1.10, r0 * .98, r1 * 1.08], sides=8, res=1, up=up, sharp=180)
     return steel(g, STEEL1, STEEL2).use('metal').surface('smooth')
 
 
@@ -1264,7 +1279,7 @@ leg = tube([HIP + A(-.01, .01, .03), HIP * .55 + KNEE * .45 + A(.005, -.005, 0),
 leg.grad(BLACK, NIGHT, lo=.5, hi=1.0).use('cloth')
 m.add(leg, bones=['hips', 'leg1.L', 'leg2.L'], power=7, mirror=True)
 at_leg = lambda z: HIP + (ANK - HIP) * ((HIP[2] - z) / (HIP[2] - ANK[2]))
-TEAR = [(math.sin(a) * abs(math.cos(a / 2)) ** .5, math.cos(a) * .5) for a in np.linspace(0, 2 * math.pi, 20, endpoint=False)]
+TEAR = [(math.sin(a) * abs(math.cos(a / 2)) ** .22, math.cos(a) * .5) for a in np.linspace(0, 2 * math.pi, 20, endpoint=False)]
 
 
 def tile(at, up, face, w, h, bulge, bone, c0=STEEL0, c1=STEEL2, bend=.075, pts=TEAR, inner=.70):
@@ -1272,7 +1287,7 @@ def tile(at, up, face, w, h, bulge, bone, c0=STEEL0, c1=STEEL2, bend=.075, pts=T
     o = A(*[(x * w, z * h) for x, z in pts])
     if np.sum(o[:, 0] * np.roll(o[:, 1], -1) - np.roll(o[:, 0], -1) * o[:, 1]) < 0:
         o = o[::-1]
-    m.add(steel(plate([tuple(q) for q in o], .012, bulge, rings=4, sharp=60).bend_z(bend).aim(at, up, face), c0, c1), bone, mirror=True)
+    m.add(steel(plate([tuple(q) for q in o], .012, bulge, rings=4, sharp=180).bend_z(bend).aim(at, up, face), c0, c1), bone, mirror=True)
     c, k = o.mean(0), len(o)
 
     def P(u, v):     # polar: u round the outline, v from the centre out
@@ -1288,7 +1303,7 @@ def tile(at, up, face, w, h, bulge, bone, c0=STEEL0, c1=STEEL2, bend=.075, pts=T
     ring_ = [i / k for i in range(k + 1)]
     T.cord([(u, .975) for u in ring_], .0080, STEEL2, lift=.002, sides=6)
     if inner:
-        T.cord([(u, inner) for u in ring_], .0055, VIOLET, 'metal', lift=.002, sides=5)
+        T.cord([(u, inner) for u in ring_], .0055, VIOLET, 'metal', lift=.002, sides=6)
     T.done()
 
 
@@ -1309,27 +1324,25 @@ def greave_at(u, z):
 
 
 G = sign_by(Surf(greave_at, solo('leg2.L')), .5, .35, (0, -1, 0))
-gu, gl = np.linspace(0, 1, 29)[:-1], np.linspace(0, 1, 25)
+gu, gl = np.linspace(0, 1, 23)[:-1], np.linspace(0, 1, 21)
 G.sheet(gu, np.linspace(.105, .56, 9), lambda u, z: mix(STEEL0, STEEL2, smoothstep(z, .08, .56)), STEEL0, thick=.012, mat='metal', wrap=True, sharp=180, back=False, surf=('smooth',))
 for z in (.558, .108):
     G.cord([(u, z) for u in gl], .0095, STEEL2, lift=.006, sides=6)
-G.cord([(.5, z) for z in np.linspace(.15, .53, 11)], .0070, STEEL2, lift=.005, sides=4)
-for q in (-1, 1):                                    # two inlaid lines that follow the calf
-    G.cord([(.5 + q * (.045 + .085 * math.sin(math.pi * k)), .15 + .36 * k) for k in np.linspace(0, 1, 11)], .0055, VIOLET, 'metal', lift=.006, sides=4)
+G.cord([(.5, z) for z in np.linspace(.15, .53, 11)], .0070, STEEL2, lift=.005, sides=6)
 G.done()
 tile(KNEE + A(.002, -.070, .020), (0, -.10, 1), (.12, -1, 0), .060, .220, .040, 'leg2.L', STEEL1, STEEL2, pts=[(x, -z) for x, z in TEAR[::-1]], inner=0)
 gemset(.019, 'leg2.L', KNEE + A(.007, -.116, .0), (.12, -1, .1))
 
 # Pointed boots under four smooth plates.
 sab = tube([ANK + A(0, .055, -.045), ANK + A(0, .01, -.03), ANK + A(.002, -.09, -.045), ANK + A(.004, -.17, -.066), ANK + A(.006, -.285, -.070)],
-           [(.030, .040), (.042, .056), (.045, .042), (.034, .024), (0, 0)], sides=14, res=4, up=(0, 0, 1), sharp=180)
+           [(.030, .040), (.042, .056), (.045, .042), (.036, .026), (.020, .016)], sides=14, res=4, up=(0, 0, 1), sharp=180)
 sab.warp(lambda v: np.stack([v[:, 0], v[:, 1], np.maximum(v[:, 2], .012)], 1))
 m.add(sab.paint(NIGHT).use('cloth'), 'foot.L', mirror=True)
-sole = extrude([(-.030, .062), (.0, .070), (.030, .062), (.040, .02), (.047, -.08), (.036, -.17), (.008, -.295), (-.030, -.17), (-.043, -.08), (-.040, .02)], .016, .004)
+sole = extrude([(-.030, .062), (.0, .070), (.030, .062), (.040, .02), (.047, -.08), (.038, -.17), (.030, -.25), (.006, -.300), (-.020, -.25), (-.034, -.17), (-.043, -.08), (-.040, .02)], .018, .006, res=2)
 m.add(sole.rot(90, 0, 0).scale(1, -1, 1).move(ANK[0], ANK[1], .009).paint(STEEL1).use('metal'), 'foot.L', mirror=True)
 for i in range(4):
     y, s, h = [np.interp(i, range(4), q) for q in ([.000, -.068, -.130, -.190], [1.04, 1.0, .86, .62], [.058, .034, .010, -.014])]
-    p = plate([(math.cos(a) * .050, math.sin(a) * (.050 if i < 3 else .085)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)], .010, .020, rings=3, sharp=60).scale(s, 1, 1).bend_z(.050 * s)
+    p = plate([(math.cos(a) * .050, math.sin(a) * (.050 if i < 3 else .085)) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)], .010, .020, rings=3, sharp=180).scale(s, 1, 1).bend_z(.050 * s)
     m.add(steel(p.aim(ANK + A(.002 + .001 * i, y, h), (0, 1, .60 - .08 * i), (0, -.5, 1)), STEEL1, STEEL2, axis='y'), 'foot.L', mirror=True)
 m.add(ring(.052, .0090, 24, 6).scale(.92, 1.08, 1).rot(28, 0, 0).move(ANK[0], ANK[1] + .008, ANK[2] - .004).paint(STEEL2).use('metal'), 'foot.L', mirror=True)
 
@@ -1352,7 +1365,7 @@ def head_at(ph, z, grow=0.0):
 
 
 G1 = lambda x, s: np.exp(-(x / s) ** 2)
-EX, EZ, EL_ = .0350, 1.8885, .0250
+EX, EZ, EL_ = .0360, 1.8885, .0285
 
 
 def almond(x, z):
@@ -1360,7 +1373,7 @@ def almond(x, z):
     a = np.abs(x) - EX
     zz = z - EZ - a * .44 - 4 * np.maximum(a, 0) ** 2
     q = np.clip(1 - (a / EL_) ** 2, 0, 1)
-    up, lo = .0074 * q ** .8, .0050 * q ** .9
+    up, lo = .0104 * q ** .7, .0062 * q ** .8
     ins = np.where(zz > 0, 1 - zz / np.maximum(up, 1e-5), 1 + zz / np.maximum(lo, 1e-5))
     return np.where(q > 0, np.clip(ins, 0, 1), 0), a / EL_, zz, up, lo
 
@@ -1402,17 +1415,17 @@ def mask_col(ph, z0):
     z = mask_z(ph, z0)
     x = head_at(ph, z, .0085)[..., 0]
     w = np.abs(x)
-    silver = mix(mix('#8f84c0', '#cfc7ee', smoothstep(z, 1.880, 1.945)), STEEL0, .6 * smoothstep(np.abs(ph), 40, 80))
+    silver = mix(mix('#a79dd6', '#e4defb', smoothstep(z, 1.880, 1.945)), STEEL0, .6 * smoothstep(np.abs(ph), 40, 80))
     enamel = mix(mix('#1f0f4c', '#472a96', smoothstep(z, 1.775, 1.862)), '#6a45c4', .55 * G1(x, .010) * smoothstep(z, 1.775, 1.80))
     c = mix(silver, enamel, smoothstep(z - seam_z(x), .0012, -.0012))
     ins, a, zz, u, l = almond(x, z)
     near = np.clip(1.30 - np.abs(a) ** 2.4, 0, 1) ** .5
-    return mix(c, '#0e0524', np.maximum(near * smoothstep(np.abs(zz - .001), .0125, .0085), smoothstep(ins, 0, .12)))
+    return mix(c, '#0e0524', np.maximum(near * smoothstep(np.abs(zz - .002), .0155, .0115), smoothstep(ins, 0, .12)))
 
 
 MK = Surf(mask_at, solo('head'), hs((0, .02, 1.88)), mirror=False)
-mph = np.unique(np.concatenate([np.linspace(-80, -36, 14), np.linspace(-36, 36, 39), np.linspace(36, 80, 13)]))
-mzz = np.unique(np.concatenate([np.linspace(1.769, 1.798, 7), np.linspace(1.798, 1.824, 14), np.linspace(1.824, 1.878, 15), np.linspace(1.878, 1.914, 18), np.linspace(1.914, 1.978, 5)]))
+mph = np.unique(np.concatenate([np.linspace(-80, -36, 11), np.linspace(-36, 36, 36), np.linspace(36, 80, 11)]))
+mzz = np.unique(np.concatenate([np.linspace(1.769, 1.798, 6), np.linspace(1.798, 1.824, 9), np.linspace(1.824, 1.878, 13), np.linspace(1.878, 1.914, 17), np.linspace(1.914, 1.978, 5)]))
 MK.sheet(mph, mzz, mask_col, thick=.007, mat='bone', back=False, sharp=180, surf=('smooth', FACE_KEY))
 
 
@@ -1438,7 +1451,7 @@ nn_ *= MK.sg / (np.linalg.norm(nn_, axis=-1, keepdims=True) + 1e-12)
 use_ = .15 * real_ + .85 * soft_
 use_ /= np.linalg.norm(use_, axis=-1, keepdims=True)
 m.calm = ((mask_at(pg_, zg_) + nn_ * .0035).reshape(-1, 3), use_.reshape(-1, 3))
-MK.cord([(p, 1.7692) for p in np.linspace(-80, 80, 41)], .0050, STEEL2, lift=.002, sides=5)        # silver binding along the jaw
+MK.cord([(p, 1.7692) for p in np.linspace(-80, 80, 41)], .0050, STEEL2, lift=.002, sides=6)        # silver binding along the jaw
 sxz = lambda x, z: (float(ph_of(np.asarray(x), np.asarray(z), .0085)), z)
 
 
@@ -1455,7 +1468,7 @@ MK.line([pt(*q) for q in arc_], .0052, STEEL2, 'metal', lift=.0045)             
 MK.line([pt(x, float(seam_z(np.float64(x)))) for x in np.linspace(-.074, .074, 45)], .0066, STEEL2, 'metal', lift=.0045)      # rim between silver and enamel
 for q in (1, -1):                       # three breathing slits on each cheek
     for i in range(3):
-        MK.line([pt(q * (.0200 + .0085 * i), 1.8235 + .0030 * i), pt(q * (.0235 + .0085 * i), 1.8045 + .0050 * i)], .0040, '#0e0524', lift=.0040, taper=1)
+        MK.line([pt(q * (.0200 + .0085 * i), 1.8235 + .0030 * i), pt(q * (.0235 + .0085 * i), 1.8045 + .0050 * i)], .0052, '#0e0524', lift=.0040, taper=2, res=4)
 MK.done()
 
 
@@ -1463,16 +1476,16 @@ def eye_at(s, r):
     """The lit eye, laid over the socket: s along it (-1 inner .. 1 outer), r from the lower to the upper lid."""
     a = s * EL_ * .97
     q = np.clip(1 - (a / EL_) ** 2, 0, 1)
-    z = EZ + a * .44 + 4 * np.maximum(a, 0) ** 2 - .0048 * q ** .9 + r * (.0048 * q ** .9 + .0068 * q ** .8)
+    z = EZ + a * .44 + 4 * np.maximum(a, 0) ** 2 - .0060 * q ** .8 + r * (.0060 * q ** .8 + .0098 * q ** .7)
     p = face_at(ph_of(EX + a, z, .0085), z, .0085, 1.12)
     p[..., 1] -= .0048 + .0014 * np.sin(np.pi * np.clip(r, 0, 1)) * q
     return p
 
 
 EY = Surf(eye_at, solo('head'), hs((0, .02, 1.88)))
-EY.sheet(np.linspace(-1, 1, 17), np.linspace(0, 1, 7), lambda s, r: mix(mix('#c26bff', '#ffffff', G1(s + .10, .50) * G1(r - .42, .50)), '#7a22d8', .9 * smoothstep(r, .74, 1) + .4 * smoothstep(np.abs(s), .7, 1)),
+EY.sheet(np.linspace(-1, 1, 17), np.linspace(0, 1, 7), lambda s, r: mix(mix('#d592ff', '#ffffff', G1(s + .10, .62) * G1(r - .45, .55)), '#a04cf0', .5 * smoothstep(r, .82, 1) + .4 * smoothstep(np.abs(s), .8, 1)),
          thick=.001, mat=EYE_GLOW, back=False, sharp=180)
-EY.line([(s_, 1.0) for s_ in np.linspace(-1, 1, 21)], .0044, '#12062a', lift=.0012)
+EY.line([(s_, 1.0) for s_ in np.linspace(-1, 1, 21)], .0026, '#12062a', lift=.0012)
 EY.line([(s_, 0.0) for s_ in np.linspace(-1, 1, 21)], .0018, '#3a1470', lift=.0012)
 EY.done()
 
@@ -1500,11 +1513,11 @@ gemset(.021, 'head', hs((0, .011, 2.020)), (0, .05, 1), (0, -1, 0), mirror=False
 veil_len = lambda u: .74 - .20 * lobes((u - .5) * 180, 4, .5) ** 1.0 * (1 - np.abs(u - .5) * 2) - .10 * np.abs((u - .5) * 2) ** 3
 veil_len = lambda u: .60 + .16 * lobes((u - .5) * 360, 2, .5)
 VE = Surf(lambda u, v: veil_at(u, v * veil_len(u)), lambda u, v: chainw(veil, VK, v * veil_len(u), 'head'), (0, -5, 1.6), mirror=False)
-vu = np.linspace(0, 1, 41)
+vu = np.linspace(0, 1, 33)
 VE.sheet(vu, np.linspace(0, 1, 13), lambda u, v: mix(mix(VIOLET, INDIGO, smoothstep(v, .1, 1)), NIGHT, .55 * (1 - pleat(u, 6)) * np.clip(v * 4, 0, 1) * smoothstep(np.abs(u - .5) * 2, .45, .7)), LINING0, sharp=180, back=False)
 edge(VE, vu, lambda u: 1 + 0 * u, .024, ln=veil_len, thick=.026)
 for q in (0, 1):
-    VE.cord([(abs(q - .015), v) for v in np.linspace(.03, 1, 15)], .0085, STEEL2, sides=5)
+    VE.cord([(abs(q - .015), v) for v in np.linspace(.03, 1, 15)], .0085, STEEL2, sides=6)
 VE.done()
 # The great emblem on its back: the moon cradling its pearl.
 VD = Surf(veil_at, lambda u, d: chainw(veil, VK, d, 'head'), None, VE.sg, False)
@@ -1522,7 +1535,7 @@ def lock_of(pts, r, wf, n=15, seed=0, bend=(0, 0, 0)):
     """A smooth strand of hair that tapers to a point. wf(t) -> weights."""
     c, t = along(pts, n)
     c = c + np.asarray(bend, float) * np.sin(np.pi * t)[:, None]
-    rr = r * np.interp(t, [0, .12, .5, .8, 1], [.7, 1, .9, .55, .0])
+    rr = r * np.interp(t, [0, .12, .5, .8, .95, 1], [.7, 1, .96, .80, .46, .0])
     sec = [(math.cos(a), .62 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
     g = rope(c, rr, wf(t), section=sec, sharp=180, twist=.5 * math.sin(seed))
     g.col[:, :3] = np.repeat(mix(mix(HAIR0, HAIR1, smoothstep(t, 0, .3)), HAIR2, .5 + .4 * np.sin(seed + 5 * t)), len(sec), 0)
@@ -1531,7 +1544,7 @@ def lock_of(pts, r, wf, n=15, seed=0, bend=(0, 0, 0)):
 
 bw = lambda names, k0: (lambda t: chainw(names, list(np.linspace(k0, 1, len(names) + 1)), t, 'head'))
 # The braid over its left shoulder.
-pts, t = along(BRAID, 42)
+pts, t = along(BRAID, 36)
 tn = np.gradient(pts, axis=0)
 tn /= np.linalg.norm(tn, axis=1, keepdims=True)
 sd = np.cross(tn, A(0, -1, 0))
@@ -1539,24 +1552,24 @@ sd /= np.linalg.norm(sd, axis=1, keepdims=True)
 fr_ = np.cross(sd, tn)
 W_ = bw(braid, .2)(t)
 env = np.interp(t, [0, .1, .85, .93, 1], [.45, 1, .85, .65, .75])
-sec = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 7, endpoint=False)]
+sec = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
 out = []
 for k in range(3):
     a = 2 * math.pi * (5.0 * t + k / 3)
     c = pts + sd * (.0205 * np.sin(a) * env)[:, None] + fr_ * (.0105 * np.sin(2 * a) * env)[:, None]
     g = rope(c, .0168 * env, W_, section=sec, sharp=180).use('bone').surface('smooth')
-    g.col[:, :3] = mix(HAIR0, HAIR2, np.repeat(.55 + .45 * np.sin(2 * a), 7))
+    g.col[:, :3] = mix(HAIR0, HAIR2, np.repeat(.55 + .45 * np.sin(2 * a), 6))
     out.append(g)
 put(out, False)
 for tz, r in ((.22, .029), (.93, .021)):
-    i = int(tz * 41)
+    i = int(tz * 35)
     bn = max(((w[i], n) for n, w in W_.items()))[1]
     m.add(steel(lathe([(r * .9, -.014), (r * 1.1, -.010), (r * 1.1, .010), (r * .9, .014)], 18).scale(1, .85, 1).aim(pts[i], tn[i], (0, -1, 0)), STEEL1, STEEL2), bn)
 e = pts[-1]
 put([lock_of([e - tn[-1] * .03, e + A(0, -.004, -.04), e + A(.004, .0, -.125)], .019, lambda t: {braid[-1]: np.ones_like(t)}, 12, 1)], False)
 # Long smooth strands on the right, and one on each side of the mask.
 out = []
-for k, (dx, dy, ln, r) in enumerate(((0, 0, 1, .021), (.020, .010, .84, .016), (-.022, .006, .90, .017))):
+for k, (dx, dy, ln, r) in enumerate(((-.008, 0, 1, .026), (.021, .010, .86, .021))):
     c, _ = along(LOCK, 24)
     n = max(int(24 * ln), 4)
     c = c[:n] + A(dx, dy, 0) * np.minimum(np.linspace(0, 2.2, n), 1)[:, None]
@@ -1579,14 +1592,14 @@ BA = Surf(band_at, solo('head'), hs((0, 0, 1.93)), mirror=False)
 bu = np.linspace(0, 1, 49)
 BA.sheet(bu[:-1], [0, 1], STEEL1, STEEL0, back=False, thick=.012, mat='metal', wrap=True, surf=('smooth',), sharp=180)
 for v in (0, 1):
-    BA.cord([(u + .5, v) for u in bu], .0072, STEEL2, lift=.005, sides=5)
-BA.cord([(u + .5, .5) for u in bu], .0058, VIOLET, 'metal', lift=.004, sides=4)
+    BA.cord([(u + .5, v) for u in bu], .0072, STEEL2, lift=.005, sides=6)
+BA.cord([(u + .5, .5) for u in bu], .0058, VIOLET, 'metal', lift=.004, sides=6)
 BA.done()
 
 CR = A(0, -.055, 2.215)
 hp = lambda g: g.move(*CR).warp(lambda v: hs(v))
-m.add(steel(hp(crescent(.235, .062, 128, 45, .36)), STEEL1, STEEL2).surface('smooth'), 'head')
-m.add(hp(crescent(.262, .058, 118, 35, .30).move(0, .026, -.004)).grad(NIGHT, VIOLET).use('metal'), 'head')
+m.add(steel(hp(crescent(.235, .062, 128, 35, .36)), STEEL1, STEEL2).surface('smooth'), 'head')
+m.add(hp(crescent(.262, .058, 118, 29, .30).move(0, .026, -.004)).grad(NIGHT, VIOLET).use('metal'), 'head')
 m.add(hp(crescent(.190, .0100, 100, 33, .9).move(0, -.008, .0)).paint('#d79cff').use(GLOW), 'head')
 for k, phz in ((1, .35), (2, -.35)):                   # moon phases, waxing to the brow and waning after it
     for sg in (-1, 1):
@@ -1595,7 +1608,7 @@ for k, phz in ((1, .35), (2, -.35)):                   # moon phases, waxing to 
         rr = .229
         c = hs(CR + A(math.cos(a) * rr, -.0245 + .0013 * k * k, math.sin(a) * rr))
         al = lambda g: g.aim(c, (0, -1, .04), (0, 0, 1))
-        m.add(al(lathe([(r * 1.24, -.008), (r * 1.26, .004), (r * 1.10, .009), (r * 1.0, .004), (.0, .004)], 20)).paint(STEEL2).use('metal'), 'head')
+        m.add(al(lathe([(r * 1.20, -.030), (r * 1.26, .002), (r * 1.10, .009), (r * 1.0, .004), (.0, .004)], 20)).paint(STEEL2).use('metal'), 'head')
         m.add(al(lathe([(r * .98, .003), (r * .7, .0062), (0, .0075)], 20)).paint('#1a0b38').use('gem'), 'head')
         q, f, h = moon(phz, 17)
         if sg < 0:
@@ -1603,12 +1616,11 @@ for k, phz in ((1, .35), (2, -.35)):                   # moon phases, waxing to 
         g = Geo(np.stack([q[:, 0] * r * .86, 0 * q[:, 0], q[:, 1] * r * .86], 1), f, sharp=40).aim(c + A(0, -.0095, 0), (0, .0, 1), (0, -1, 0))
         m.add(g.paint('#c79cff').use(GLOW), 'head')
 gemset(.026, 'head', hs(CR + A(0, -.036, -.226)), (0, -1, .10), mirror=False, col=WARM, mat='gem')
-# Smooth flames rise from the bowl of the moon, the middle one with a pearl before it.
+# One broad smooth flame rises from the bowl of the moon, with a pearl before it.
 P0_ = lambda x, z: hs(A(x, CR[1] + .004, CR[2] + z))
-m.add(petal([P0_(0, -.180), P0_(0, -.130), P0_(0, -.075), P0_(0, .030)], [.014, .030, .024, 0], [.010, .014, .012, 0]), 'head')
-for (x0, z0, x1, z1, x2, z2, x3, z3, w) in ((.040, -.165, .074, -.125, .088, -.075, .078, -.010, .028),):
-    m.add(petal([P0_(x0, z0), P0_(x1, z1), P0_(x2, z2), P0_(x3, z3)], [w * .55, w, w * .8, 0], [.007, .010, .008, 0]), 'head', mirror=True)
-m.add(ball(.0155, 14, 9).move(*(P0_(0, -.105) + A(0, -.014, 0))).paint('#b07cf6').use(GLOW), 'head')
+m.add(petal([P0_(0, -.185), P0_(0, -.135), P0_(0, -.080), P0_(0, .012)], [.030, .058, .046, 0], [.014, .022, .018, 0], 6), 'head')
+m.add(petal([P0_(0, -.185), P0_(0, -.135), P0_(0, -.085), P0_(0, -.018)], [.018, .038, .029, 0], [.018, .028, .023, 0], 6, c=(INDIGO, LILAC)), 'head')
+m.add(ball(.0190, 14, 9).move(*(P0_(0, -.120) + A(0, -.024, 0))).paint('#b07cf6').use(GLOW), 'head')
 
 # A moon hangs from each horn on a smooth rod.
 c0 = EAR + A(0, 0, .020)
@@ -1624,11 +1636,11 @@ m.add(petal([e + A(0, 0, -.074), e + A(0, 0, -.105), e + A(0, 0, -.165)], [.006,
 # ---------------------------------------------------------------- halo: one clean band in three pieces, a gem in each gap
 
 
-def bow(R, w, dep, a0, a1, n=37, tail=.35, section=((-1, 0), (-.72, 1), (.72, 1), (1, 0), (.72, -1), (-.72, -1))):
+def bow(R, w, dep, a0, a1, n=31, tail=.35, section=[(np.sign(math.cos(a)) * abs(math.cos(a)) ** .8, np.sign(math.sin(a)) * abs(math.sin(a)) ** .8) for a in np.linspace(0, 2 * math.pi, 12, endpoint=False)]):
     k = np.sin(np.linspace(-math.pi / 2, math.pi / 2, n))          # closer together at the ends
     t = np.radians((a0 + a1) / 2 + (a1 - a0) / 2 * k)
     e_ = np.maximum(1 - np.abs(k) ** 14, 0) ** tail
-    return tube(np.stack([np.cos(t) * R, 0 * t, np.sin(t) * R], 1), np.stack([w * e_, w * dep * e_], 1), section=list(section), res=1, up=(0, -1, 0), sharp=42)
+    return tube(np.stack([np.cos(t) * R, 0 * t, np.sin(t) * R], 1), np.stack([w * e_, w * dep * e_], 1), section=list(section), res=1, up=(0, -1, 0), sharp=180)
 
 
 for k in range(3):
@@ -1639,7 +1651,7 @@ for k in range(3):
         m.add(ro(bow(HR, .0085, .7, 43, 137, 31, section=((-1, 0), (0, 1), (1, 0), (0, -1))).move(0, y, 0)).paint('#d08cff').use(GLOW), b)
     m.add(ro(steel(crescent(.052, .019, 118, 23).move(0, 0, HR + .075), STEEL1, STEEL2)), b)                   # a moon and its pearl on the crown of each arc
     m.add(ro(ball(.0195, 14, 9).move(0, 0, HR + .078)).paint('#b07cf6').use(GLOW), b)
-    g = petal([(0, 0, HR - .066), (0, 0, HR), (0, 0, HR + .066)], [0, .033, 0], [0, .022, 0], 4, c=('#7a3fe0', '#ecc8ff'), section=[(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)], sharp=20)
+    g = petal([(0, 0, HR - .066), (0, 0, HR), (0, 0, HR + .066)], [0, .033, 0], [0, .024, 0], 6, c=('#7a3fe0', '#ecc8ff'))
     m.add(ro(g.rot(0, 60, 0).use('gem')), f'sha{k + 1}')
 
 # ---------------------------------------------------------------- staff, built upright with the grip at the origin
@@ -1665,8 +1677,8 @@ def horn_warp(v):
                      v[..., 2] + .16 * smoothstep(v[..., 0], .06, .20) * smoothstep(v[..., 2], -.02, .13)], -1)
 
 
-st(steel(crescent(.170, .050, 126, 45, .34).warp(horn_warp).move(0, 0, ORB), STEEL1, STEEL2).surface('smooth'))
-st(crescent(.194, .042, 104, 33, .32).warp(horn_warp).move(0, .0, ORB - .008).grad(NIGHT, VIOLET).use('metal'))
+st(steel(crescent(.170, .050, 126, 35, .34).warp(horn_warp).move(0, 0, ORB), STEEL1, STEEL2).surface('smooth'))
+st(crescent(.194, .042, 104, 27, .32).warp(horn_warp).move(0, .0, ORB - .008).grad(NIGHT, VIOLET).use('metal'))
 st(crescent(.126, .0100, 96, 29, 1.0).move(0, 0, ORB).paint('#d79cff').use(GLOW))
 for sx in (1, -1):                                                                  # two smooth wings under the moon
     st(petal([(.012 * sx, 0, .905), (.070 * sx, 0, .905), (.125 * sx, 0, .870), (.165 * sx, 0, .800)], [.012, .030, .024, 0], [.012, .016, .012, 0]))
@@ -2383,5 +2395,13 @@ m.gusts = {'summon': [(0, (0, 0, 0)), (16, (0, 0, 0)), (24, (0, 6, 9)), (34, (0,
            'defend': [(0, (0, 0, 0)), (6, (0, 0, 0)), (9, (0, 9, 4)), (15, (0, 2, 1)), (BLOW - 1, (0, 2, 1)), (BLOW + 1, (0, 20, 5)), (BLOW + 5, (0, 9, 2)), (BLOW + 12, (0, 1, 1)), (48, (0, 0, 0)), (DL, (0, 0, 0))]}
 
 if __name__ == '__main__':
+    if os.environ.get('TRIS'):
+        import collections
+        tally = collections.Counter()
+        for g in m.parts:
+            ks = list(g.w[1]) if g.w[0] == 'map' else [str(g.w[1])]
+            tally[(str(ks[:3]), g.mat.split(':')[0], g.fx)] += sum(len(q) - 2 for q in g.f)
+        print('TALLY', sum(tally.values()), [(n, k) for k, n in tally.most_common(45)])
+        sys.exit()
     m.size = 1.20
-    m.finish(ao=0 if os.environ.get('FAST') else .24, ao_dist=.30, ao_tint='#a48fd6', card=dict(clip='attack', frame=57, yaw=40, pitch=3, zoom=1.32, shift=(.002, -.024)))
+    m.finish(soft=1, ao=0 if os.environ.get('FAST') else .24, ao_dist=.30, ao_tint='#a48fd6', card=dict(clip='attack', frame=57, yaw=40, pitch=3, zoom=1.32, shift=(.002, -.024)))
