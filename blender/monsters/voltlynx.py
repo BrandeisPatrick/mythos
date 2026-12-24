@@ -329,11 +329,13 @@ one('head', graph(shell(head, [(-40, .530), (40, .530), (24, .578), (-24, .578)]
 one('jaw', graph(shell(head, [(180 - 34, .12), (180 - 40, .42), (180 - 48, .53), (180 + 48, .53), (180 + 40, .42), (180 + 34, .12)], .02, .03)))
 # cheek ruff: two broad blades that sweep down and back, the smaller behind
 pair('head',
-     white(blade((.225, -1.00, 1.70), (.350, -.80, 1.50), .130, .026, (.8, -.35, .6), (.045, -.02, .02), (0, -1, 0)).frame(28, 22)),
-     graph(blade((.225, -.88, 1.73), (.325, -.66, 1.61), .115, .024, (.7, -.25, .8), (.04, .0, .02), (0, -1, 0)).frame(26, 20)))
+     white(blade((.225, -1.00, 1.70), (.450, -.80, 1.41), .125, .026, (.8, -.35, .6), (.045, -.02, .02), (0, -1, 0)).frame(28, 22)),
+     graph(blade((.225, -.88, 1.73), (.430, -.60, 1.55), .108, .024, (.7, -.25, .8), (.04, .0, .02), (0, -1, 0)).frame(26, 20)))
 
 # ears: tall blades, dark inside, the top third is light
-ear = blade((.155, -.925, 1.84), (.29, -.83, 2.42), .115, .036, (.25, -1, .15), (.022, -.018, 0))
+ep, eq, ek = V(.165, -.925, 1.82), V(.345, -.80, 2.56), V(.020, -.018, 0)
+ear = Skin([0, .3, .66, 1], [ep, ep + (eq - ep) * .3 + ek, ep + (eq - ep) * .66 + ek, eq],
+           [(.128, .036), (.112, .036), (.062, .026), (.003, .003)], up=(.25, -1, .15), side=(1, 0, 0))
 pair('ear.L', white(ear.frame(28, 20, .0, .655)), lit(ear.frame(28, 12, .675, 1.0, -.001)), rubber(ear.frame(20, 4, .64, .69, -.008)),
      visor(shell(ear, [(-50, .14), (-42, .48), (0, .61), (42, .48), (50, .14), (0, .06)], .008, .03, inner=3)))
 
@@ -402,13 +404,18 @@ for i in range(nT - 1):
     one(b, (graph if i % 2 else white)(tl.frame(26, 8, a, c, .020)), lit(strip(tl, [(0, a + .03), (0, c - .03)], .040, .038, base=.01)))
 hv = V(0, 1, -.04)
 ho = V(*TAIL[-1])
-sec = Skin([0, .25, .7, 1], [ho - hv * .02, ho + hv * .05, ho + hv * .17, ho + hv * .22], [(.06, .055), (.135, .070), (.160, .072), (.12, .05)], up=(0, 0, 1), pw=3)
+sec = Skin([0, .25, .7, 1], [ho - hv * .02, ho + hv * .05, ho + hv * .17, ho + hv * .22], [(.06, .055), (.150, .072), (.180, .074), (.14, .05)], up=(0, 0, 1), pw=3)
 one('plug', white(sec.frame(36, 20)), graph(shell(sec, [(-40, .28), (40, .28), (40, .78), (-40, .78)], .010, .02, inner=3)),
-    lit(strip(sec, [(0, .06), (0, .82)], .040, .024)),
-    graph(Skin([0, 1], [ho + hv * .19, ho + hv * .25], [(.14, .06), (.14, .06)], pw=3).frame(32, 4)))
-prong = [(.034, 0), (.122, 0), (.140, .09), (.146, .18), (.140, .27), (.120, .36), (.085, .45), (.036, .55), (.034, .3)]
+    lit(strip(sec, [(0, .0), (0, .82)], .040, .024)),
+    graph(Skin([0, 1], [ho + hv * .19, ho + hv * .25], [(.158, .06), (.158, .06)], pw=3).frame(32, 4)))
+prong = [(.034, 0), (.140, 0), (.172, .10), (.186, .21), (.180, .33), (.154, .45), (.108, .58), (.036, .74), (.034, .4)]
 for q in (1, -1):
     one('plug', lit(extrude([(q * x, z) for x, z in prong], .040, .012).aim(ho + hv * .24, hv, (0, 0, 1))))
+
+# the light under the light: one bendy strip each for tail, back and neck closes the gaps between the stiff segments
+m.add(lit(strip(torso, [(0, -.64), (0, .90)], .044, .020)), bones=['hips', 'sp1', 'sp2', 'chest'], power=6)
+m.add(lit(strip(nk, [(0, .0), (0, 1.0)], .042, .023)), bones=['chest', 'neck1', 'neck2', 'head'], power=6)
+m.add(lit(strip(tl, [(0, .0), (0, nT - 1.)], .040, .034)), bones=tail, power=6)
 
 # ================================================================ effects
 YEL, PALE = '#efff16', '#feffd6'
@@ -458,7 +465,7 @@ def flat(g, up=(0, -.85, .53)):
     return g.aim((0, 0, 0), (0, .53, .85), up)
 
 
-pt = ho + hv * .78
+pt = ho + hv * .98
 m.bone('fx_spark', pt, pt + V(0, 0, .1), 'plug')
 m.add(star(.42, .07, 4).rot(-90, 0, 0).move(*pt), 'fx_spark')
 m.add(star(.42, .07, 4).move(*pt), 'fx_spark')
@@ -634,10 +641,10 @@ def limb(names, dy, dz, body=(0, 0), pitch=0.0, about=(0, 0)):
 
 
 arm, leg = (lambda q: (f'arm1.{q}', f'arm2.{q}', f'paw.{q}')), (lambda q: (f'leg1.{q}', f'leg2.{q}', f'foot.{q}'))
-low, hipc = (0, -.045), tuple(m.bones['hips'][0][1:])
-m.stance({'hips': dict(loc=(0, 0, -.045), rot=(2, 0, 0)), 'neck1': (7, 0, 0), 'neck2': (5, 0, 0), 'head': (-11, 0, 0),
-          **limb(arm('L'), -.17, 0, low, 2, hipc), **limb(arm('R'), .10, 0, low, 2, hipc),
-          **limb(leg('L'), .13, 0, low, 2, hipc), **limb(leg('R'), -.13, 0, low, 2, hipc)})
+low, hipc = (0, -.13), tuple(m.bones['hips'][0][1:])
+m.stance({'hips': dict(loc=(0, 0, -.13), rot=(7, 0, 0)), 'neck1': (13, 0, 0), 'neck2': (8, 0, 0), 'head': (-22, 0, 0),
+          **limb(arm('L'), -.28, 0, low, 7, hipc), **limb(arm('R'), .10, 0, low, 7, hipc),
+          **limb(leg('L'), .13, 0, low, 7, hipc), **limb(leg('R'), -.13, 0, low, 7, hipc)})
 for q in 'LR':
     m.ik('fore.' + q, arm(q))
     m.ik('hind.' + q, leg(q))
@@ -667,12 +674,12 @@ clip('idle', 80, {
     60: {'head': (0, 0, -6), 'neck1': (0, 0, -3)},
 }, lambda f: (0, 0, 1.12), wave=sway, loop=True)
 
-crouch = {'sp1': (-5, 0, 0), 'sp2': (-3, 0, 0), 'chest': (9, 0, 0), 'neck1': (12, 0, 0), 'neck2': (6, 0, 0), 'head': (-24, 0, 0), **both('ear', -34, 0, 10)}
+crouch = {'sp1': (-5, 0, 0), 'sp2': (-3, 0, 0), 'chest': (9, 0, 0), 'neck1': (5, 0, 0), 'neck2': (2, 0, 0), 'head': (-14, 0, 0), **both('ear', -34, 0, 10)}
 curl = lambda *a: {b: (x, 0, 0) for b, x in zip(tail + ['plug'], a)}
 fly = dict(zip(FEET, [None] * 4))
 keys = {
-    12: {'hips': dict(loc=(0, .22, -.27), rot=(2, 0, 0)), **crouch, **curl(16, 10, 12, 12, 10, 8, 4)},
-    22: {'hips': dict(loc=(0, .30, -.35), rot=(7, 0, 0)), **crouch, **curl(20, 12, 14, 16, 16, 14, 8)},
+    12: {'hips': dict(loc=(0, .20, -.17), rot=(1, 0, 0)), **crouch, **curl(16, 10, 12, 12, 10, 8, 4)},
+    22: {'hips': dict(loc=(0, .28, -.24), rot=(3, 0, 0)), **crouch, **curl(20, 12, 14, 16, 16, 14, 8)},
     # take-off: everything stretches
     27: {'hips': dict(loc=(0, -.70, .28), rot=(-20, 0, 0)), 'sp1': (4, 0, 0), 'sp2': (4, 0, 0), 'chest': (-2, 0, 0), 'neck1': (6, 0, 0),
          'neck2': (4, 0, 0), 'head': (8, 0, 0), **both('ear', -44, 0, 12), **curl(-14, -8, -8, -6, 0, 0, 0),
@@ -693,13 +700,13 @@ keys = {
          'neck2': (0, 0, 6), 'head': (-14, 0, 12), 'jaw': (14, 0, 0), **both('ear', -24, 0, 8), **curl(20, 10, 6, 4, 0, 0, 0),
          'arm1.L': (-44, 0, -32), 'arm2.L': (-20, 0, 0), 'paw.L': (34, 0, 0), 'arm1.R': (-20, 0, 6), 'arm2.R': (-10, 0, 0), 'paw.R': (20, 0, 0),
          **both('leg1', -10, 0, 0), **both('leg2', 8, 0, 0), **both('foot', 4, 0, 0)},
-    42: {'hips': dict(loc=(0, -1.72, -.20), rot=(4, 0, 0)), 'sp1': (-4, 0, 0), 'sp2': (-2, 0, 0), 'chest': (6, 0, 0), 'neck1': (10, 0, 0),
+    42: {'hips': dict(loc=(0, -1.72, -.12), rot=(4, 0, 0)), 'sp1': (-4, 0, 0), 'sp2': (-2, 0, 0), 'chest': (6, 0, 0), 'neck1': (10, 0, 0),
          'neck2': (2, 0, 0), 'head': (-18, 0, 0), 'jaw': (6, 0, 0), **both('ear', -16, 0, 6), **curl(26, 14, 10, 6, 0, 0, 0), **both('arm1', 0), **both('leg1', 0)},
-    49: {'hips': dict(loc=(0, -1.62, -.24), rot=(2, 0, 0)), 'sp1': (-4, 0, 0), 'sp2': (-2, 0, 0), 'chest': (6, 0, 0), 'neck1': (8, 0, 0),
+    49: {'hips': dict(loc=(0, -1.62, -.15), rot=(2, 0, 0)), 'sp1': (-4, 0, 0), 'sp2': (-2, 0, 0), 'chest': (6, 0, 0), 'neck1': (8, 0, 0),
          'neck2': (2, 0, 0), 'head': (-15, 0, 0), 'jaw': (0, 0, 0), **both('ear', -8, 0, 4), **curl(14, 10, 6, 4, 0, 0, 0)},
     56: {'hips': dict(loc=(0, -.80, .20), rot=(8, 0, 0)), 'sp1': (4, 0, 0), 'sp2': (4, 0, 0), 'chest': (2, 0, 0), 'neck1': (0, 0, 0), 'head': (-6, 0, 0),
          **both('ear', -20, 0, 4), **curl(10, 4, 0, 0, 0, 0, 0)},
-    63: {'hips': dict(loc=(0, .06, -.12), rot=(-2, 0, 0)), 'sp1': (-2, 0, 0), 'sp2': (-2, 0, 0), 'chest': (4, 0, 0), 'neck1': (6, 0, 0), 'head': (-8, 0, 0),
+    63: {'hips': dict(loc=(0, .06, -.06), rot=(-2, 0, 0)), 'sp1': (-2, 0, 0), 'sp2': (-2, 0, 0), 'chest': (4, 0, 0), 'neck1': (6, 0, 0), 'head': (-8, 0, 0),
          **both('ear', -4, 0, 0), **curl(-6, -4, -4, 0, 0, 0, 0)},
 }
 fx = [dict(bone='fx_spark', start=6, peak=9, hold=11, end=15), dict(bone='fx_pad', start=9, peak=20, hold=25, end=31, scale=1),
@@ -727,9 +734,9 @@ for k, n in enumerate(FEET):
                24: (0, 0, 0), 40: (0, off, 0), 49 + (0 if hind else 1): (0, off, 0), 56: (0, off * .48, .34), (62 if hind else 63): (0, 0, 0)}
 clip('attack', 72, keys, lambda f: (0, .2 if f < 27 or f > 58 else -1.5, .95), fx=fx, wave=[dict(bones=tail, axis='z', amp=9, cycles=2, lag=.12)], hit=33, ik=step)
 
-brace = {'hips': dict(loc=(0, .16, -.15), rot=(3, 0, 0)), 'sp1': (-3, 0, 0), 'sp2': (-2, 0, 0), 'chest': (4, 0, 0), 'neck1': (14, 0, 0), 'neck2': (8, 0, 0),
-         'head': (-16, 0, 0), **both('ear', -30, 0, 10), **curl(20, 14, 14, 14, 8, 4, 0)}
-hitp = {**brace, 'hips': dict(loc=(0, .27, -.19), rot=(4, 0, 0)), 'head': (-10, 0, 0), **both('ear', -40, 0, 12), **curl(26, 16, 16, 14, 8, 4, 0)}
+brace = {'hips': dict(loc=(0, .16, -.08), rot=(3, 0, 0)), 'sp1': (-3, 0, 0), 'sp2': (-2, 0, 0), 'chest': (4, 0, 0), 'neck1': (7, 0, 0), 'neck2': (4, 0, 0),
+         'head': (-10, 0, 0), **both('ear', -30, 0, 10), **curl(20, 14, 14, 14, 8, 4, 0)}
+hitp = {**brace, 'hips': dict(loc=(0, .27, -.11), rot=(4, 0, 0)), 'head': (-10, 0, 0), **both('ear', -40, 0, 12), **curl(26, 16, 16, 14, 8, 4, 0)}
 keys, fx = {9: dict(brace), 25: dict(brace), 29: dict(hitp), 38: dict(brace), 48: dict(brace)}, []
 for n, P, em, d, r, side in tiles:
     s0 = 5 + int(round(4.5 * (d - .9)))
@@ -749,4 +756,4 @@ clip('defend', 64, keys, lambda f: (0, .15, 1.05), fx=fx, wave=[dict(bones=tail,
            'fore.R': {5: (0, 0, 0), 8: (-.04, -.02, .08), 12: (-.07, -.05, 0), 54: (-.07, -.05, 0), 58: (-.03, 0, .06), 62: (0, 0, 0)}})
 
 if __name__ == '__main__':
-    m.finish(ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=1.12, shift=(.01, -.05)))
+    m.finish(ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=1.06, shift=(.01, -.05)))
