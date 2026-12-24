@@ -19,6 +19,20 @@ RED = 'glow:#ff1f3c'
 
 forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .001)  # even paint, no pattern at all
 
+_plain_bake = forge._bake_material
+
+
+def _clean_bake(*a):
+    """The bake's own crease shading leaves grain on wide shells; the shading per vertex is enough here (from voltlynx)."""
+    out = _plain_bake(*a)
+    for n in out[0].node_tree.nodes:
+        if n.type == 'AMBIENT_OCCLUSION':
+            n.inputs['Distance'].default_value = .001
+    return out
+
+
+forge._bake_material = _clean_bake
+
 # dark, middle, light, material, surface
 PAL = {
     'W': ('#cfc3b4', '#f7f0e2', '#ffffff', 'bone', ('gloss', 1, .5)),   # off-white armour
@@ -27,7 +41,7 @@ PAL = {
     'D': ('#15121b', '#211d29', '#312c3b', 'bone', ('gloss', 1, .5)),   # panel gaps and lettering
     'S': ('#8d8a99', '#d6d4de', '#ffffff', 'metal', ('gloss', 1, .5)),  # polished rod
     'C': ('#5c0f1e', '#a31d32', '#d8485a', 'skin', ('gloss', 1, .5)),   # power cable
-    'T': ('#ff0c30', '#ff2445', '#ff4a60', RED, None),
+    'T': ('#d0001c', '#ea0626', '#ff1a38', RED, None),
 }
 V = lambda *a: Vector(a)
 
@@ -823,8 +837,8 @@ br = Shell('slide', [(-.84, .125, -.11, .10, 0, 3), (-.64, .20, -.19, .155, 0, 3
 br.panel(-.62, .62, -.3, (1.35, 1.2, 1.35), 'W', h=.028, r=.04).panel(-.62, .62, (1.35, 1.2, 1.35), (4.0, 4.3, 4.0), 'O', h=.034, r=.04)
 br.panel(.70, 2.5, -.1, 1.28, 'O', h=.024, r=.035, sym=True).vent(.95, 2.2, 1.42, 2.30, 4, h=.022, sym=True)
 br.panel(.70, 2.5, 2.42, 4.1, 'W', h=.026, r=.035, sym=True)
-NP = moved([pan(rect(.225, .36, .035, seg=5), [(0, .016), (.008, .026)], 'W', .03), *flatmark(text('06', .150, 1.25), .026)] +
-           [pan(rect(.225, .020, .009, z=z), [(0, .008), (.004, .012)], 'T', .03) for z in (-.215, .215)], at((0, -.02, GZ + .243), (0, -1, 0), (0, 0, 1)))
+NP = moved([pan(rect(.26, .36, .035, seg=5), [(0, .016), (.008, .026)], 'W', .03), *flatmark(text('06', .140, 1.0), .026)] +
+           [pan(rect(.26, .020, .009, z=z), [(0, .008), (.004, .012)], 'T', .03) for z in (-.215, .215)], at((0, -.02, GZ + .243), (0, -1, 0), (0, 0, 1)))
 put('slide', NP)
 put('slide', [lat([(.095, -.09), (.095, -.02), (.075, 0), (0, 0)], 20, 'G')], at((0, .92, GZ), (0, 1, 0), (0, 0, 1)))
 keel = Shell('slide', [(.20, .10, .11, .22, 0, 3), (.70, .095, .125, .225, 0, 3), (1.35, .07, .13, .20, 0, 3), (1.52, .035, .14, .18, 0, 3)], G, core='G', dome=(.02, .04))
@@ -900,7 +914,7 @@ NBODY = sum(len(q) - 2 for g in m.parts for q in g.f)
 
 # ---------------------------------------------------------------- effects, built along -Y around the origin
 
-WHITE, HOT, CRIM, DEEP = '#fff4f0', '#ff8f96', '#ff1a3a', '#9c0020'
+WHITE, HOT, CRIM, DEEP = '#fff4f0', '#ff7a80', '#ee0022', '#8c0016'
 FO = (0, .1, ZH)  # hidden effects wait here, inside the hull
 FXB = {}
 
@@ -1002,7 +1016,7 @@ for i in range(12):
     a = i * math.pi / 6
     L = .42 if i % 2 else .85
     e.append(needle((.06 * math.cos(a), -.02, .06 * math.sin(a)), (L * math.cos(a), -.35 - .2 * (i % 2), L * math.sin(a)), .12, WHITE if i % 2 else HOT, CRIM, 1, .1))
-e += [ball(.15, 16, 10).paint(WHITE, 1), spun([(.05, .24, HOT, .9), (.10, .27, CRIM, .9), (.42, .38, CRIM, 0)], 24)]
+e += [ball(.15, 16, 10).paint(WHITE, 1), spun([(.05, .20, HOT, 0), (.05, .27, HOT, 1), (.05, .33, CRIM, 1), (.05, .36, CRIM, 0)], 32)]
 e = fxb('fx_orb')  # charge between the rail tips
 e += [ball(.20, 18, 10).grad(DEEP, CRIM, 'z', a0=.30, a1=.35), ball(.13, 16, 10).paint(HOT, .85), ball(.085, 14, 8).paint(WHITE, 1)]
 for ax, r in (((90, 0, 0), .27), ((35, 40, 0), .31)):
@@ -1022,7 +1036,7 @@ for i in range(3):  # light that runs up the barrel: arrowheads over the split
         g = Geo([(x, y, h) for x, y in a], [(0, 1, 4, 5), (1, 2, 3, 4)], mat='fx').paint(c, 1)
         e.append(g)
 e = fxb('fx_hit')
-e += star(24, 3, .10, .95, .15, HOT, CRIM) + [ball(.38, 18, 10).grad(DEEP, CRIM, 'z', a0=.6, a1=.6), ball(.25, 16, 10).paint(WHITE, 1)]
+e += star(24, 3, .10, .95, .15, HOT, CRIM) + [ball(.30, 20, 12).paint(WHITE, 1)]
 e = fxb('fx_hitring')
 e += [spun([(.0, .78, CRIM, 0), (.0, .86, CRIM, .95), (.0, .93, WHITE, 1), (.0, 1.0, CRIM, .9), (0, 1.03, CRIM, 0)], 48)]
 for i in range(12):
@@ -1035,33 +1049,43 @@ for n in LEGS:  # sand thrown up round each foot
         for i in range(9):  # overlapping, so that they read as one cloud
             a = i * math.pi * 2 / 9 + .3
             r = .30 + .04 * (i % 3)
-            e.append(puff((r * math.cos(a), r * math.sin(a), 0), .17 + .025 * (i % 2), '#f6e6c2', '#c9a981', 1, 14, half=True).scale(1, 1, .62))
+            e.append(puff((r * math.cos(a), r * math.sin(a), 0), .17 + .025 * (i % 2), '#dcc49c', '#a3825e', 1, 14, half=True).scale(1, 1, .62))
 for i in range(2):
     e = fxb(f'fx_steam{i + 1}', True)
     for j in range(4):
         z = j / 3
         e.append(puff((.04 * math.sin(j * 2.1), .04 * math.cos(j * 1.7), .06 + .6 * z), .06 + .08 * z, '#ffffff', '#e3cfd2', .9 - .4 * z, 12, 7))
-NLAS = 18
-for i in range(NLAS):  # one metre of laser along -Y, stretched between two legs
+NLAS = 6
+for i in range(NLAS):  # one metre of laser along -Y, stretched between two knees
     e = fxb(f'fx_las{i + 1}')
     for turn in (0, 90):
-        e += [g.rot(90, 0, 0).rot(0, turn, 0) for g in laser([(0, 0), (0, .5), (0, 1)], .8)]
-WR, NW = 1.45, 12
-e = fxb('fx_web')  # the web: twelve spokes and five rows of threads that sag inwards
-ang = [math.pi * 2 * i / NW + math.pi / NW for i in range(NW)]
-rad = [WR * (1.0 if i % 2 else .86) for i in range(NW)]
-for a, r in zip(ang, rad):
-    e += laser([(math.cos(a) * x, math.sin(a) * x) for x in (.10, r * .5, r)], 1.0)
-for t in (.24, .42, .60, .78, .95):
+        e += [g.rot(90, 0, 0).rot(0, turn, 0) for g in laser([(0, 0), (0, .5), (0, 1)], .9)]
+NW, WR = 18, (.95, 1.22, 1.50, 1.79, 2.10)
+WEBC = V(0, -.12, 0)
+
+
+def bowl(g):
+    """Lift a flat web into a bowl round the walker, its front wall higher than the rest."""
+    def f(v):
+        r, x, y = np.hypot(v[:, 0], v[:, 2]), v[:, 0], v[:, 2]
+        front = np.clip(-y / np.maximum(r, 1e-6), -1, 1)
+        t = np.clip((r - WR[0]) / (WR[-1] - WR[0]), 0, 1.2)
+        return np.stack([x, y, .07 + (.80 + .62 * smoothstep(front, -.2, 1)) * t ** 1.5 + v[:, 1]], 1)
+    return g.warp(f)
+
+
+e = fxb('fx_web', True)  # the web: eighteen spokes and five rows of threads that sag between them
+ang = [math.pi * 2 * (i + .5) / NW for i in range(NW)]
+for a in ang:
+    e += [bowl(g) for g in laser([(math.cos(a) * x, math.sin(a) * x) for x in np.linspace(WR[0], WR[-1] + .08, 7)], 1.0)]
+    q = np.array([[math.cos(a) * (WR[-1] + .08), y, math.sin(a) * (WR[-1] + .08)] for y in (-.02, .02)])
+    e.append(bowl(Geo([tuple(c + .055 * np.array([math.cos(b), 0, math.sin(b)])) for c in q for b in np.arange(4) * math.pi / 2 + a], [(0, 1, 2, 3), (7, 6, 5, 4)], mat='fx').paint(WHITE, 1)))
+for r in WR:
     for i in range(NW):
-        j = (i + 1) % NW
-        p, q = [np.array([math.cos(ang[k]), math.sin(ang[k])]) * rad[k] * t for k in (i, j)]
-        e += laser([(p + (q - p) * u) * (1 - .55 * u * (1 - u)) for u in np.linspace(0, 1, 7)], .85)
-for a, r in zip(ang, rad):
-    e.append(Geo([(math.cos(a) * r + .07 * math.cos(b), y, math.sin(a) * r + .07 * math.sin(b)) for y in (-.02, .02) for b in np.arange(4) * math.pi / 2 + a], [(0, 1, 2, 3), (7, 6, 5, 4)], mat='fx').paint(WHITE, 1))
-e.append(spun([(0, .11, CRIM, 1), (0, .17, WHITE, 1), (0, .20, CRIM, 1)], 6))
+        p, q = [np.array([math.cos(ang[k]), math.sin(ang[k])]) * r for k in (i, (i + 1) % NW)]
+        e += [bowl(g) for g in laser([(p + (q - p) * u) * (1 - .30 * u * (1 - u)) for u in np.linspace(0, 1, 6)], .9)]
 e = fxb('fx_ripple')
-e += [spun([(0, .84, CRIM, 0), (.0, .90, CRIM, .95), (0, .96, WHITE, 1), (0, 1.0, CRIM, .9)], NW)]
+e += [spun([(0, .84, CRIM, 0), (.0, .90, CRIM, .95), (0, .96, WHITE, 1), (0, 1.0, CRIM, .9)], 48)]
 e = fxb('fx_flash')
 e += star(14, 5, .02, .65, .11, WHITE, CRIM) + [ball(.11, 12, 7).paint(WHITE, 1)]
 for name, gs in FXB.items():
@@ -1269,26 +1293,25 @@ def defend(s, f, L):
     for i in range(6):
         a, b = ring_[i], ring_[(i + 1) % 6]
         on, off = 11 + 1.0 * min(i, 6 - i), 49 + .7 * min(i, 6 - i)
-        for q, (za, zb) in enumerate(((.30, .30), (1.02, 1.02), (.30, 1.02) if i % 2 else (1.02, .30))):
-            t = pchip(f, {on + q: .02, on + q + 3: 1, off + q: 1, off + q + 3: .02})
-            if on + q < f < off + q + 3:
-                def las(P, a=a, b=b, za=za, zb=zb, t=t, n=3 * i + q + 1):
-                    A, C = P.pt('tib_' + a, tib_at(a, za)), P.pt('tib_' + b, tib_at(b, zb))
-                    w = 1 + .8 * hit
-                    return f'fx_las{n}', A, V(0, -1, 0).rotation_difference(C - A).to_matrix(), (w, max((C - A).length * t, .01), w)
-                fx(las)
-    c = V(0, -1.78 + push * .9 + .10 * hit, 1.22)
-    R = rot3(-24 + 5 * hit + 2 * j)
-    if 13 < f < 53:
-        z = pchip(f, {13: .02, 17: .75, 20: 1.07, 23: 1, 48: 1, 53: .02}) * (1 + .06 * hit)
-        fx(('fx_web', c + R @ V(0, .16 * hit, 0), R @ rot3(0, pchip(f, {13: -80, 21: 0, 48: 0, 53: 40}), 0), (z, 1, z)))
+        t = pchip(f, {on: .02, on + 3: 1, off: 1, off + 3: .02})
+        if on < f < off + 3:
+            def las(P, a=a, b=b, t=t, n=i + 1):
+                A, C = P.pt('tib_' + a, tib_at(a, 1.0)), P.pt('tib_' + b, tib_at(b, 1.0))
+                w = 1 + .8 * hit
+                return f'fx_las{n}', A, V(0, -1, 0).rotation_difference(C - A).to_matrix(), (w, max((C - A).length * t, .01), w)
+            fx(las)
+    if 12 < f < 54:  # the bowl spins up out of the ground
+        z = pchip(f, {12: .30, 16: .85, 19: 1.05, 22: 1, 48: 1, 54: .32})
+        up = pchip(f, {12: .02, 15: .15, 20: 1.12, 23: 1, 47: 1, 53: .02}) * (1 + .10 * hit)
+        fx(('fx_web', WEBC + V(0, push, 0), rot3(0, 0, pchip(f, {12: -70, 22: 0, 47: 0, 54: 40})), (z, z, up)))
+    c = V(0, -2.10 + push + .10 * hit, 1.30)
+    R = rot3(-35)
     if BLOW - 1 <= f < BLOW + 9:
         z = pchip(f, {BLOW - 1: .4, BLOW: 1.6, BLOW + 2: 1.3, BLOW + 9: .04})
-        fx(('fx_flash', c + R @ V(0, -.08, 0), R @ rot3(0, 31 * f, 0), (z, z, z)))
-    for t0 in (BLOW,):
-        if t0 <= f < t0 + 10:
-            z = .2 + 1.3 * ((f - t0) / 10) ** .7
-            fx(('fx_ripple', c + R @ V(0, -.05, 0), R, (z, 1, z)))
+        fx(('fx_flash', c, R @ rot3(0, 31 * f, 0), (z, z, z)))
+    if BLOW <= f < BLOW + 10:
+        z = (.2 + 1.0 * ((f - BLOW) / 10) ** .7) * (1 - .95 * float(smoothstep(f, BLOW + 7, BLOW + 10)))
+        fx(('fx_ripple', c, R, (z, 1, z)))
 
 
 def tib_at(k, z):
@@ -1315,4 +1338,4 @@ if __name__ == '__main__':
         k = g.w[1][0].split('.')[0]
         n[k] = n.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print('by bone', sorted(n.items(), key=lambda kv: -kv[1])[:24])
-    m.finish(ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=30, yaw=33, pitch=14, zoom=1.2))
+    m.finish(ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=40, yaw=36, pitch=20, zoom=1.12, shift=(-.02, .0)))
