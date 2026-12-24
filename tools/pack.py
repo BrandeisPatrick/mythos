@@ -22,7 +22,8 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         c['card'] = f'{d.name}_card.webp'
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
-    if (d / 'battle' / 'strips.json').exists():
+    book = d / 'battle' / 'strips.json'
+    if book.exists() and len(json.loads(book.read_text())['clips']) == 6:  # all three moves, from both sides
         c['battle'] = True
     if c.get('deck') not in decks:
         print('no deck, left out:', d.name)
