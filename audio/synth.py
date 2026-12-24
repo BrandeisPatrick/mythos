@@ -46,7 +46,7 @@ def _harm(ph, b, K, tilt, odd):
         for k in range(1, K + 1):
             if not odd or k & 1: a += s1 * g * w[k]
             g *= b[i]
-            if g < 1e-5: break
+            if g < 1e-4: break
             s0, s1 = s1, c * s1 - s0
         out[i] = a
     return out
