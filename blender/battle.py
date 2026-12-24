@@ -46,7 +46,7 @@ def lit(m):
     if kind in ('glow', 'fx'):
         e = N('ShaderNodeEmission')
         L(ca.outputs['Color'], e.inputs['Color'])
-        e.inputs['Strength'].default_value = 5 if kind == 'glow' else 3.2
+        e.inputs['Strength'].default_value = 2.2 if kind == 'glow' else 1.25
         if kind == 'glow':
             L(e.outputs[0], out.inputs['Surface'])
             return
@@ -199,9 +199,9 @@ def bowl(x, y, z, r, metal, fire):
 
 def mats():
     """Clean, polished materials: even colour, crisp edges, warm gold on deep teal."""
-    return dict(slab=stone('slab', '#c9b79c', '#b39d85', rough=0.55, bump=0.06, cracks=0.0), dark=stone('dark', '#1d4a55', '#153a47', rough=0.28, bump=0.03, cracks=0.0),
-                wall=stone('wall', '#d8c6a6', '#b9a184', rough=0.6, bump=0.08, cracks=0.0), gold=plain('gold', '#f0b040', 1, 0.22), rune=plain('rune', '#ffb04a', glow=4),
-                bronze=plain('bronze', '#b07a3a', 1, 0.28), fire=plain('fire', '#ffb060', glow=9), water=plain('water', '#0c5560', 0, 0.05, bump=0.2))
+    return dict(slab=stone('slab', '#b9ab93', '#9f8f7c', rough=0.5, bump=0.06, cracks=0.0), dark=stone('dark', '#1d4a55', '#153a47', rough=0.28, bump=0.03, cracks=0.0),
+                wall=stone('wall', '#c9bb9f', '#a8977f', rough=0.6, bump=0.08, cracks=0.0), gold=plain('gold', '#f0b040', 1, 0.22), rune=plain('rune', '#ffb04a', glow=1.6),
+                bronze=plain('bronze', '#b07a3a', 1, 0.28), fire=plain('fire', '#ffc070', glow=2.2), water=plain('water', '#0c5560', 0, 0.05, bump=0.2))
 
 
 def around(M, rnd, inside, reach=16):
@@ -443,8 +443,8 @@ def setup(spp, clear=False):
     c.use_denoising, c.denoiser = True, 'OPENIMAGEDENOISE'
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transparent_max_bounces = 3, 2, 2, 24
     c.sample_clamp_indirect = 4
-    sc.view_settings.view_transform, sc.view_settings.look = 'AgX', 'AgX - Punchy'
-    sc.view_settings.exposure = 0.45
+    sc.view_settings.view_transform = 'Khronos PBR Neutral'  # keeps clean colours clean
+    sc.view_settings.exposure = 0.1
     r.film_transparent, r.use_persistent_data = clear, True
     r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.compression = 'PNG', 'RGBA' if clear else 'RGB', 15
 
@@ -512,6 +512,7 @@ def strips(slug, ppm=100, spp=10, only=None):
                 p = os.path.join(tempfile.gettempdir(), f'{slug}_{side}_{clip}_{f}.png')
                 dt = render(p, w, h)
                 im = Image.open(p).convert('RGBA')
+                im.putalpha(im.getchannel('A').point(lambda a: max(0, round((a - 16) * 255 / 239))))  # drop the faint haze on the ground
                 os.remove(p)
                 box = im.getchannel('A').point(lambda a: 255 if a > 5 else 0).getbbox() or (0, 0, 2, 2)
                 # x, y: from the monster's own ground point to the picture's top left corner, in pixels, y down

@@ -701,7 +701,18 @@ for k, z in enumerate((2.1, 2.2, 2.3)):
            .024, .022, .7, '#2a1f42')
 neck.surface('cracked', .8)
 cull(neck, lambda c: c[:, 2] < 2.06)
-m.add(neck, bones=['chest', 'neck', 'head'], power=4)
+NK = ['chest', 'neck', 'head']
+m.add(neck, bones=NK, power=4)
+NT = tree(neck)
+for k, (z, w, hh, y) in enumerate(((2.17, .5, .13, .3), (2.265, .44, .13, .22), (2.36, .38, .13, .13), (2.455, .3, .12, .04))):  # armour folds down the nape
+    for s in SIDES:
+        q = [(s * x, y + .1, z - .5 * abs(x) ** 1.5 + dz) for x, dz in ((.0, -hh * .5), (w * .5, -hh * .34), (w * .62, 0), (w * .45, hh * .5), (0, hh * .42))]
+        g = decal([[(x, z_) for x, _, z_ in q]], lambda x, z_: drop(NT, (x, .3, z_ + .1), (0, -1, -.35), .4), .06, .016 - .002 * k, .03, 60)
+        c_ = np.mean([p[2] for p in q])
+        hide(g, lo=.15, hi=.95, seed=k).tint(PAL['hide'][0], lambda v, n: smoothstep(np.abs(v[:, 0]), .02, 0) * .5)
+        m.add(g.use('skin').surface('cracked', .5), bones=NK, power=4)
+    if k < 3:
+        m.add(bumps(NT, [(s * (.07 + .07 * i), .5, z + .02 - .02 * i) for s in SIDES for i in range(3)], None, .018, 20 + k, (0, -1, -.5)).move(0, .012, .01), bones=NK, power=4)
 
 belly = fuse([ball((.55, .47, .3), 28, 16).move(0, -.06, 1.42), ball((.44, .36, .22), 24, 14).move(0, -.23, 1.35),
               *[ball((.16, .24, .12)).move(q * .44, -.02, 1.3) for q in SIDES]], voxel=.036, tris=4200)
@@ -1088,13 +1099,13 @@ for q in SIDES:
     bar([(q * .335, -.6, 2.6), (q * .35, -.64, 2.5), (q * .35, -.66, 2.38)], .0165)
 # uprights beside the horn: his right one is whole and bowed, his left one has snapped
 bar([(-.2, -.79, 2.62), (-.235, -.95, 2.56), (-.235, -1.1, 2.42), (-.19, -1.185, 2.25)], .018)
-bar([(.2, -.79, 2.62), (.25, -.9, 2.61), (.31, -1.0, 2.66), (.345, -1.05, 2.73)], .018, 'flat')
-bar([(.19, -1.185, 2.25), (.225, -1.2, 2.34), (.29, -1.24, 2.4)], .018, 'flat')
+bar([(.2, -.79, 2.62), (.235, -.9, 2.6), (.275, -.97, 2.625), (.3, -1.0, 2.67)], .018, 'flat')
+bar([(.19, -1.185, 2.25), (.21, -1.19, 2.33), (.25, -1.205, 2.375)], .018, 'flat')
 cage = steel(cat(bars), axis='z')
 cage.tint(PAL['gold'][0], lambda v, n: (ridge_noise(v, 13, 3) > .28) * .55)  # rust bloom
 m.add(cage, 'head')
 frac = [lathe([(.0165, 0), (.012, .012), (.017, .02), (.006, .032), (0, .024)], 7, sharp=20).aim(p, d) for p, d in
-        (((.345, -1.05, 2.73), (.4, -.6, .8)), ((.29, -1.24, 2.4), (.7, -.4, .6)))]
+        (((.3, -1.0, 2.67), (.4, -.5, .9)), ((.25, -1.205, 2.375), (.7, -.3, .7)))]
 m.add(cat(frac).paint('#fff3d0').use('metal'), 'head')
 welds = [(q * x, y, z) for q in SIDES for x, y, z in ((.3, -.93, 2.308), (.288, -.925, 2.13), (.235, -.9, 1.965), (.12, -1.235, 2.222), (.112, -1.212, 2.05), (.09, -1.095, 1.917), (.348, -.66, 2.375))]
 m.add(steel(cat([ball((.027, .027, .024), 8, 5).move(*p) for p in welds])), 'head')
@@ -1358,7 +1369,7 @@ def on_top(x, z):
 
 for s in SIDES:
     for grow, lift, rim, pal in ((.014, .004, .008, 'gold'), (0, .01, .008, 'white')):
-        on_pad(shade(decal(eight(s * .098, -.115, .168, .25, .044, grow), on_top, .05, lift, rim, 50), pal, lo=.45, mott=.25, scale=9).use('metal').surface('smooth'))
+        on_pad(shade(decal(eight(s * .09, -.17, .155, .235, .041, grow), on_top, .05, lift, rim, 50), pal, lo=.45, mott=.25, scale=9).use('metal').surface('smooth'))
 # grooves pressed into the big cap
 for az0 in (-150, -120, -60, -30):
     pts = [A(*[float(x) for x in dome(p, az0 + (p - 30) * .1, .531)]) for p in np.linspace(43, 55, 4)]
@@ -1377,8 +1388,8 @@ on_pad(cat(gs).use('metal').surface('smooth'))
 rs = np.random.RandomState(31)
 PV = np.linspace(4, 88, 15)
 AZN = 27
-edgeA = [24 + 10 * math.sin(i * 1.3) + rs.uniform(-16, 16) for i in range(15)]
-edgeB = [156 + 10 * math.sin(i * 1.7) + rs.uniform(-16, 16) for i in range(15)]
+edgeA = [30 * min(1, i / 5) + 8 * math.sin(i * 1.3) + rs.uniform(-12, 12) for i in range(15)]
+edgeB = [180 - 30 * min(1, i / 5) + 8 * math.sin(i * 1.7) + rs.uniform(-12, 12) for i in range(15)]
 sk = lambda i, t: edgeA[i] + (edgeB[i] - edgeA[i]) * t
 v, f = [], []
 for i, p in enumerate(PV):
@@ -1395,6 +1406,14 @@ yoke = crisp(yoke, [None, PAL['white'][2], PAL['gold'][1]], [2 if b in (9, 10) e
 yoke.mottle('#5a1020', 6, .35, 3)
 on_pad(yoke.surface('weave', 1, .8))
 YK = np.array(v).reshape(15, AZN, 3)
+for i, c, off in ((8, 'gold', -.012), (12, 'gold', .012), (3, 'crimson', 0)):  # seams of the shoulder stripes
+    P = smooth(YK[i, 1:-1], 1)
+    N = P - PO
+    N /= np.linalg.norm(N, axis=1)[:, None]
+    if not off:
+        on_pad(strap(P + N * .002, N, .022, .005, prof=[(-1, 0), (-.6, 1), (.6, 1), (1, 0)]).paint(PAL['crimson'][0]))
+        off = .02
+    on_pad(stitches(P + N * .002, N, .036, .021, .006, .005, off=off).paint(PAL[c][1 if c == 'gold' else 3]))
 rag = []
 for i in range(14):
     for e, s in ((0, -1), (AZN - 1, 1)):
@@ -1779,8 +1798,8 @@ for s in SIDES:
         for i, y in enumerate((.0, -.055, -.11)):
             P, N = lay(UP, [(FX + sd * .5, y + .04, .25), (FX + sd * .5, y, .19), (FX + sd * .5, y - .05, .12)], (-sd, 0, 0), .001, 4)
             ft(strap(P, N, .028, .007, taper=((0, 1), (.6, 1.1))).paint(PAL['gold'][1] if i != 1 else PAL['crimson'][1]))
-    tg = plate([(-.075, -.1), (.075, -.1), (.09, .1), (.06, .15), (-.06, .15), (-.09, .1)], .02, .02, 3, 2).bend_z(.14)
-    ft(tg.aim((FX, -.17, .3), (0, .1, 1), (0, -1, .1)).paint(PAL['gold'][1]).tint(PAL['gold'][0], .25).use('cloth').surface('leather'))
+    tg = plate([(-.07, -.08), (.07, -.08), (.085, .05), (.05, .085), (-.05, .085), (-.085, .05)], .02, .02, 2, 2).bend_z(.14)
+    ft(tg.aim((FX, -.165, .28), (0, .02, 1), (0, -1, .1)).paint(PAL['crimson'][1]).tint(PAL['crimson'][0], .25).use('cloth').surface('leather'))
     for i in range(5):
         y, z = -.335 + .034 * i, .0
         for sd in SIDES:
@@ -1891,6 +1910,47 @@ wb = [ring(.017, .005, 10, 5).rot(0, 90, 0).move(0, -.6, 1.895).paint(PAL['steel
 m.add(cat([g.use('metal') for g in wh_b]), 'whistle1')
 m.add(cat([g.use('metal') for g in wb]).surface('smooth'), 'whistle2')
 
+
+# ---------------------------------------------------------------- leave out what can never be seen
+
+def declutter(rays=26):
+    """Drop faces that parts moving with them enclose on every side: undersides of rivets, hide under tape and so on."""
+    k = np.arange(rays) + .5
+    ph, th = np.arccos(1 - 2 * k / rays), np.pi * (1 + 5 ** .5) * k
+    dirs = [Vector(q) for q in np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1)]
+    groups, gone = {}, 0
+    for g in m.parts:
+        if not g.fx:
+            groups.setdefault(g.w[1][0] if g.w[0] == 'rigid' else (g.w[0], tuple(g.w[1])), []).append(g)
+    for gs in groups.values():
+        tr = tree(gs)
+        for g in gs:
+            nr, kill = g.normals(), []
+            for q in g.f:
+                p = g.v[list(q)]
+                c = p.mean(0)
+                n = np.cross(p[1] - p[0], p[2] - p[0]) if len(q) == 3 else np.cross(p[2] - p[0], p[3] - p[1])
+                l = np.linalg.norm(n)
+                if l < 1e-12:
+                    kill.append(True)
+                    continue
+                n = Vector(n / l)
+                hid = True
+                for a in (c, *(c + (p - c) * .75)):
+                    o = Vector(a) + n * .0015
+                    for d in dirs:
+                        if d.dot(n) > .08 and tr.ray_cast(o, d, 4)[0] is None:
+                            hid = False
+                            break
+                    if not hid:
+                        break
+                kill.append(hid)
+            if any(kill):
+                gone += sum(len(q) - 2 for q, z in zip(g.f, kill) if z)
+                cull(g, lambda c: kill)
+    m.parts[:] = [g for g in m.parts if len(g.f)]
+    print(f'  {gone} hidden triangles left out')
+
 # ---------------------------------------------------------------- animation
 
 m.hang = [dict(bones=TW, thigh=.3, spring=.01, limit=75), dict(bones=['whistle1', 'whistle2'], spring=.06, limit=50),
@@ -1910,4 +1970,5 @@ for n in ('idle', 'attack', 'defend'):
     m.tracks[n] = base(10)
     m.clip(n, 10, {}, loop=n == 'idle', **({'hit': 5} if n == 'attack' else {'guard': (2, 5)} if n == 'defend' else {}))
 if __name__ == '__main__':
+    declutter()
     m.finish(ao=0 if '--fast' in sys.argv else .55, card=dict(clip='attack', frame=20, yaw=35, pitch=6))

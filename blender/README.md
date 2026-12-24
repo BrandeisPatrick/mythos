@@ -104,6 +104,11 @@ Battles are shown from above: the camera looks down at 58 degrees and sees the m
 from the front (`yaw=-45`, the rival's side). Check there first, and finish the top of the head, shoulders, back and weapon:
 `node tools/sheet.mjs <slug> turn yaws=135,-45 pitch=58 cols=2 cell=800`
 
+The game plays battles as image strips that Cycles renders from that camera. After the full build, make them (about five
+minutes on a free machine; leave `only=` out for all six), then open the WebP files in `assets/monsters/<slug>/battle/` and look:
+`/opt/blender-venv/bin/python blender/battle.py strips <slug> only=foe_attack ppm=50 spp=4` is a quick trial, and
+`/opt/blender-venv/bin/python blender/battle.py strips <slug>` the real thing. `battle.py look` shows two monsters on the arena.
+
 ## Decks
 
 Monsters come in themed decks of three: a **small** one (level 3 or 4, about 1.6 m, quick and charming), a **medium** one
