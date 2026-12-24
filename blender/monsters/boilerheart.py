@@ -472,7 +472,7 @@ class Loco(Monster):
 
 
 m = Loco('boilerheart', 'Boilerheart, the Midnight Express', deck='Clockwork', role='ace', attribute='FIRE', type='Machine', level=8,
-         atk=3000, defense=2400, accent='#ff8a2a', range='melee', reach=3.2,
+         atk=3000, defense=2400, accent='#ff8a2a', range='melee', reach=3.6,
          lore='It left the last station a hundred years ago and has never once been late. '
               'Those who hear the whistle at midnight are already on the timetable.')
 
@@ -558,7 +558,9 @@ def heart(s_=1.0, k=40):
 
 o = heart(.27)
 rows = [(0.001, .115), (.3, .11), (.6, .085), (.82, .05), (.95, .02), (1.0, 0)]
-v = np.concatenate([np.stack([o[:, 0] * a, np.full(len(o), -b), o[:, 1] * a], 1) for a, b in rows])
+ci = o / np.linalg.norm(o, axis=1, keepdims=True) * .20   # round in the middle, a heart at the rim: no seam below the notch
+mixed = lambda a: ci * (1 - smoothstep(a, .3, .95)) + o * smoothstep(a, .3, .95)
+v = np.concatenate([np.stack([mixed(a)[:, 0] * a, np.full(len(o), -b), mixed(a)[:, 1] * a], 1) for a, b in rows])
 k = len(o)
 g = Geo(v, [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(len(rows) - 1) for j in range(k)], sharp=180)
 q = np.linalg.norm(g.v[:, [0, 2]], axis=1)
@@ -726,7 +728,10 @@ put('head', AT(pipe([visor(u, 0.0) + A(0, -.004, 0) for u in np.linspace(-1.05, 
 # chimney crown
 put('head', AT(turn([(.165, .49), (.165, .535), (.135, .56)], 'I', 32, .012)))
 wall = lambda prof, key: paint(forge._stitch([np.column_stack([q * np.cos(np.arange(32) * TAU / 32), q * np.sin(np.arange(32) * TAU / 32), np.full(32, z)]) for q, z in prof], False, 60), key)
-put('head', AT(wall(spline([(.128, .52), (.115, .60), (.122, .68), (.165, .77), (.215, .84), (.225, .865)], 3), 'C')))
+g = wall(spline([(.128, .52), (.115, .60), (.122, .68), (.165, .77), (.215, .84), (.225, .865)], 3), 'C')
+if np.sum(g.normals()[:, :2] * g.v[:, :2]) < 0:
+    g.f = [q[::-1] for q in g.f]
+put('head', AT(g))
 g = wall([(.206, .885), (.196, .860), (.150, .790), (.105, .720), (.095, .690)], 'N')
 if np.sum(g.normals()[:, :2] * g.v[:, :2]) > 0:
     g.f = [q[::-1] for q in g.f]
@@ -1079,7 +1084,7 @@ def apply(P, s):
     P.wl = grasp('.L', G, b, up, .45)
     P.wrist['.L'] = max(P.wrist.get('.L', 0), P.wl)
     P.world('lamp', P.D['hand.L'] @ V(*GRIP), rot3(0, 0, math.degrees(math.atan2(b.x, -b.y))) @ rot3(0, s['swing'][0], 0) @ rot3(s['swing'][1], 0, 0))
-    P.fk('lantern', 0, 0, s['turn'])
+    P.fk('lantern', 0, 0, s['turn'] + 73.3 - math.degrees(math.atan2(b.x, -b.y)))  # its light looks ahead, whatever the hand does
     for e in s['fx']:
         n, pos, R, sc = e(P) if callable(e) else e
         P.world(n, V(*pos), R)
@@ -1229,7 +1234,7 @@ for i in range(3):
         z = 1 - .95 * (k + .5) / n
         t = k * 2.39996 + i
         d = A(math.sqrt(1 - z * z) * math.cos(t), math.sqrt(1 - z * z) * math.sin(t), z * .9)
-        e.append(needle(d * .10, d * (.85 + .45 * (k % 3 == 0)), .13, HOT, ORG, 1, .75))
+        e.append(needle(d * .235, d * (.72 + .45 * (k % 3 == 0)), .13, HOT, ORG, 1, .75))
     e += [ball(.27, 16, 8).grad(HOT, WHITE, 'z', a0=1, a1=1)]
 e = fxb('fx_fire')  # the furnace, when its door is open: smooth tongues of flame round the heart, towards -Y
 for i in range(9):
@@ -1349,10 +1354,10 @@ def attack(s, f, L):
     kick = jolt(f, HIT, 2.5, 5) + 1.2 * jolt(f, S2, 2.5, 5) + 1.8 * jolt(f, S3, 3.5, 6)
     # left foot steps in, the right one follows on its toes
     sl, bl = ramp(f, 22, 31), ramp(f, 57, 67)
-    s['foot']['.L'] = [.60 + .06 * (sl - bl), -.34 - .84 * (sl - bl), .24 * math.sin(math.pi * sl) + .12 * math.sin(math.pi * bl), -8 * math.sin(math.pi * sl), 14 - 6 * (sl - bl)]
+    s['foot']['.L'] = [.60 + .06 * (sl - bl), -.34 - .72 * (sl - bl), .24 * math.sin(math.pi * sl) + .12 * math.sin(math.pi * bl), -8 * math.sin(math.pi * sl), 14 - 6 * (sl - bl)]
     sr, br = ramp(f, 24, 31), ramp(f, 63, 73)
     s['foot']['.R'] = [-.62, .30 - .34 * (sr - br), .08 * math.sin(math.pi * sr) + .10 * math.sin(math.pi * br), 10 * math.sin(math.pi * br), -26]
-    s['hips'] = [P_(f0=0, f18=-.06, f32=.06, f52=.06, f75=0), P_(f0=.05, f8=.10, f20=.16, f25=.02, f32=-.72, f52=-.70, f62=-.32, f75=.05),
+    s['hips'] = [P_(f0=0, f18=-.06, f32=.06, f52=.06, f75=0), P_(f0=.05, f8=.10, f20=.16, f25=.02, f32=-.56, f52=-.54, f62=-.26, f75=.05),
                  P_(f0=-.10, f8=-.20, f20=-.04, f25=-.10, f32=-.36, f52=-.34, f64=-.20, f75=-.10) + .05 * r + .010 * kick,
                  P_(f0=3, f8=6, f20=-6, f26=-2, f32=17, f52=16, f64=7, f75=3), 0, P_(f0=9, f20=-16, f25=-12, f32=22, f52=20, f75=9)]
     s['waist'] = [0, 0, P_(f0=-3, f20=-10, f25=-8, f32=8, f52=8, f75=-3)]
@@ -1360,19 +1365,21 @@ def attack(s, f, L):
     s['head'] = [P_(f0=4, f8=10, f20=10, f32=-2, f52=-2, f75=4) - kick, 0, P_(f0=-4, f20=34, f25=28, f32=-28, f52=-26, f75=-4)]
     # the hammer: back over the shoulder, then down
     s['gw'] = ramp(f, 2, 12) * (1 - ramp(f, 60, 74))
-    s['grip'] = [P_(f0=-1.40, f10=-1.34, f20=-1.10, f25=-1.08, f29=-.95, f32=-.46, f52=-.46, f62=-1.0, f75=-1.40),
-                 P_(f0=-.98, f8=-1.0, f14=-.60, f20=.32, f25=.34, f28=-.55, f30=-1.50, f32=-2.00, f52=-1.98, f62=-1.50, f75=-.98),
-                 P_(f0=1.45, f8=1.55, f14=2.30, f20=2.85, f25=2.92, f28=2.95, f30=2.05, f32=1.02, f52=1.02, f62=1.35, f75=1.45) + .62 * r]
+    s['grip'] = [P_(f0=-1.40, f10=-1.34, f20=-1.10, f25=-1.06, f29=-.90, f32=-.46, f52=-.46, f62=-1.0, f75=-1.40),
+                 P_(f0=-.98, f8=-1.0, f14=-.60, f20=.32, f25=.30, f28=-.80, f30=-2.10, f32=-2.36, f52=-2.34, f62=-1.60, f75=-.98),
+                 P_(f0=1.45, f8=1.55, f14=2.30, f20=2.85, f25=3.10, f28=3.42, f30=2.45, f32=1.02, f52=1.02, f62=1.35, f75=1.45) + .62 * r]
     s['shaft'] = [P_(f0=-.24, f14=-.20, f20=-.10, f25=-.10, f32=.12, f52=.12, f62=-.15, f75=-.24),
-                  P_(f0=-.20, f8=-.25, f14=.05, f20=.72, f25=.80, f28=.25, f30=-.55, f32=-.95, f52=-.95, f62=-.70, f75=-.20),
-                  P_(f0=1.0, f14=1.0, f20=.70, f25=.60, f28=1.0, f30=.80, f32=-.27, f52=-.27, f62=.75, f75=1.0) + .28 * r]
-    s['blow'] = [P_(f0=-.10, f20=0, f75=-.10), P_(f0=-1, f14=-1, f20=-.70, f25=-.60, f28=-1.0, f30=-.80, f32=.27, f52=.27, f58=-.4, f62=-.75, f75=-1),
-                 P_(f0=-.12, f14=0, f20=.72, f25=.80, f28=.25, f30=-.55, f32=-.95, f52=-.95, f58=-.9, f62=-.70, f75=-.12)]
+                  P_(f0=-.20, f8=-.25, f14=.05, f20=.72, f25=.80, f28=.62, f30=-.45, f32=-.95, f52=-.95, f62=-.70, f75=-.20),
+                  P_(f0=1.0, f14=1.0, f20=.70, f25=.60, f28=.78, f30=.88, f32=-.27, f52=-.27, f62=.75, f75=1.0) + .28 * r]
+    s['blow'] = [P_(f0=-.10, f20=0, f75=-.10), P_(f0=-1, f14=-1, f20=-.70, f25=-.60, f28=-.78, f30=-.88, f32=.27, f52=.27, f58=-.4, f62=-.75, f75=-1),
+                 P_(f0=-.12, f14=0, f20=.72, f25=.80, f28=.62, f30=-.45, f32=-.95, f52=-.95, f58=-.9, f62=-.70, f75=-.12)]
     s['ram'] = r
     s['ram2'] = .16 * P_(f0=0, f10=0, f22=1, f29=1, f32=0, f75=0) + .10 * (spike(f, HIT, HIT + 2, HIT + 4) + spike(f, S2, S2 + 2, S2 + 4) + spike(f, S3, S3 + 3, S3 + 9))
     # the lamp gives the signal, then swings back for balance
     s['lamp'] = [P_(f0=1.42, f10=1.70, f18=1.80, f25=1.80, f32=1.78, f52=1.75, f75=1.42), P_(f0=-.92, f10=-1.00, f18=-.78, f25=-.78, f32=.10, f52=.05, f75=-.92),
                  P_(f0=1.66, f10=2.15, f18=3.00, f25=3.00, f32=2.02, f52=1.95, f75=1.66)]
+    an = math.radians(P_(f0=73.3, f18=132, f25=136, f32=172, f52=172, f75=73.3))
+    s['bar'] = [math.sin(an), -math.cos(an), .10]
     s['fist'] = P_(f0=.5, f14=.5, f18=.6, f25=.6, f34=.2, f52=.2, f75=.5)
     s['axis']['.L'] = [P_(f0=.90, f18=.40, f25=.40, f32=.70, f52=.70, f75=.90), 0, P_(f0=.43, f18=.92, f25=.92, f32=.71, f52=.71, f75=.43)]
     s['swing'] = [P_(f0=0, f8=-14, f16=20, f21=-8, f26=0, f33=-38, f39=26, f46=-14, f54=8, f64=-4, f75=0), 0]
@@ -1400,7 +1407,7 @@ def attack(s, f, L):
     # steam: chimney beats time, the whistles call, the side cocks blow
     steam(s, 1, CHIM, f, 2, 18, .85, (-16, 0, 0), .8)
     steam(s, 2, CHIM, f, 11, 28, 1.05, (-20, 10, 0), .9)
-    steam(s, 3, CHIM, f, S3, S3 + 20, 1.1, (-6, -8, 0), 1.0)
+    steam(s, 3, CHIM, f, S3 + 1, S3 + 21, 1.1, (-6, -8, 0), 1.0)
     for i, sd in enumerate((1, -1)):
         steam(s, 4 + i, WHI[i], f, 14, 31, .95, (-22, 34 * sd, 0), .7)
         steam(s, 6 + i, JET[i], f, 5, 21, .8, (8, 82 * sd, 0), .7)
@@ -1459,6 +1466,7 @@ def defend(s, f, L):
     s['ram2'] = .12 * P_(f0=0, f12=0, f17=1, f48=1, f54=0, f65=0)
     s['lamp'] = [g(1.42, 1.55, .05), g(-.92, -.98, -.12) + .06 * hit, g(1.66, 2.98)]
     s['axis']['.L'] = [g(.90, .55), 0, g(.43, .83)]
+    s['bar'] = [g(1.0, .92), g(-.30, .40), .10]
     s['fist'] = g(.5, .7)
     s['turn'] = 180 * P_(f0=0, f8=0, f16=1, f50=1, f60=0, f65=0)
     s['swing'] = [P_(f0=0, f5=12, f12=-16, f18=8, f24=-3, f30=0) + 16 * jolt(f, BLOW, 7, 9) * (f >= BLOW) * (1 - ramp(f, 50, 60)) - 8 * spike(f, 52, 57, 64), 0]
