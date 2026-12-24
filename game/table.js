@@ -32,7 +32,7 @@ function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = decks[names[p]]?.at(-1), deck = names[p];
-  if (f.dataset.deck !== deck) { f.dataset.deck = deck; f.style.setProperty('--f', DECK[deck][0]); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
+  if (f.dataset.deck !== deck) { f.dataset.deck = deck; f.parentNode.style.setProperty('--f', DECK[deck][0]); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
   $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck'], ['grave', q.grave.length, 'cards in the graveyard'], COUNT[deck] && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say]) => { const e = el('span', k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
 }
 function draw() {
@@ -242,7 +242,7 @@ function begin(mine, theirs, seed, me = 0) {
   d.begin(); arena = names[1]; open();
 }
 function open() {
-  document.body.classList.remove('choosing'); document.body.style.removeProperty('--f'); $('table').inert = false; $('over').hidden = $('room').hidden = true;
+  document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   ground(arena); if (!fast) world.home(true); draw(); save(); if (!fast) world.run(); fit();
   if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
   const g = game, first = () => { if (g === game && d.player !== ME) rival(); };

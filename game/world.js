@@ -157,7 +157,7 @@ export function createWorld(canvas) {
     if (!grounds.has(name)) { const p = build(name); grounds.set(name, p); p.catch(() => grounds.delete(name)); }
     const g = await grounds.get(name).catch(() => null);
     if (asked !== name) return; if (!g) { if (!ground) veil = 0; return; }
-    if (ground) { await tween(0.45, (t) => { veil = t; }); scene.remove(ground.root); }
+    if (ground) { if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(ground.root); }
     if (asked !== name) { ground = null; return; } // chosen anew while the old one faded
     ground = g; const i = g.info;
     for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, -2)) { // phones have little memory: keep three
@@ -171,7 +171,7 @@ export function createWorld(canvas) {
     dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * lerp(1.3, 1, g.light); lamp.intensity = i.lamp ?? lerp(1.7, 0.45, g.light);
     const even = 1 / renderer.toneMappingExposure; tone.uKey.value.set(i.sun?.color ?? '#fff').lerp(new THREE.Color('#fff'), 0.62).multiplyScalar(0.84 * even); tone.uShade.value.set(i.fill?.[0] ?? '#ccd').lerp(new THREE.Color('#8a86c8'), 0.5).multiplyScalar(0.46 * even);
     specks(i.specks);
-    if (veil) tween(0.7, (t) => { veil = 1 - t; });
+    if (veil) { if (on) tween(0.7, (t) => { veil = 1 - t; }); else veil = 0; }
   }
   let dust = null;
   function specks(o) { // embers, snow, petals, dust, bubbles: small soft points that drift
