@@ -414,6 +414,7 @@ def light():
     for nm, en, d, col, ang in (('sun', 4.6, (0.75, -0.55, -0.95), (1, 0.82, 0.62), 0.03), ('back', 1.1, (-0.6, -0.8, -0.5), (0.65, 0.78, 1), 0.2)):
         li = bpy.data.objects.new(nm, bpy.data.lights.new(nm, 'SUN'))
         li.data.energy, li.data.color, li.data.angle = en, col, ang
+        li.data.use_shadow = nm == 'sun'  # one clean shadow each
         li.rotation_euler = Vector(d).to_track_quat('-Z', 'Y').to_euler()
         sc.collection.objects.link(li)
 
