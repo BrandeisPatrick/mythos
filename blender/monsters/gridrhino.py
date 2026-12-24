@@ -1,8 +1,9 @@
 """Gridrhino, Iron Linebacker: a colossal upright rhinoceros in football kit.
 
 Order: helpers, skeleton, hide, head and helmet, jersey and pads, arms and gloves, trousers, socks and cleats, loose gear,
-effects, animation. The look is a polished figure: smooth volumes, crisp borders between colours, few and large details. Spine, neck, head and pads are posed in the clips; arms, legs and the ball follow targets (TRACKS)
-and `Player` solves them, so feet stay planted and roll over the toes and the ball can be held, tossed and spiked.
+effects, animation. The look is a polished figure: smooth volumes, crisp borders between colours, few and large details.
+Spine, neck, head and pads are posed in the clips; arms, legs and the ball follow targets (`track`) that `Player` solves,
+so feet stay planted and roll over the toes, and the ball can be held, tossed and spiked.
 Towel, whistle, tail, belly and ears are a small spring simulation.
 """
 import math
@@ -659,7 +660,7 @@ on_torso(cull(belly, lambda c: (c[:, 2] > 1.56) | (c[:, 2] < 1.15)))
 arm = fuse([tube([(.6, .02, 2.07), (.74, .02, 2.04), (.95, .05, 1.96), (1.23, .08, 1.86)], [.17, (.2, .21), (.19, .205), .145], sides=28),
             ball((.17, .13, .13), 24, 16).move(.98, -.05, 1.98),
             tube([(1.18, .07, 1.875), (1.34, .05, 1.83), (1.53, 0, 1.765), (1.74, -.045, 1.695)], [.15, (.185, .195), (.158, .168), (.118, .132)], sides=28),
-            ball((.15, .1, .11), 24, 16).move(1.39, -.07, 1.83), ball((.15, .1, .1), 24, 16).move(1.36, .15, 1.8)], voxel=.026, smooth=14, tris=3400)
+            ball((.15, .1, .11), 24, 16).move(1.39, -.07, 1.83), ball((.15, .1, .1), 24, 16).move(1.36, .15, 1.8)], voxel=.026, smooth=14, tris=3000)
 hide(arm, axis=(-.2, 0, 1), lo=.25, hi=.95)
 arm.surface('smooth')
 ARM = tree(arm)
@@ -686,7 +687,7 @@ face = fuse([ball((.31, .33, .3), 40, 24).move(0, -.34, 2.54),
              *[ball((.08, .1, .075), 24, 16).move(q * .13, -1.08, 2.335) for q in SIDES],  # nostril wing
              ball((.15, .17, .1), 24, 16).move(0, -.92, 2.42), ball((.13, .12, .09), 24, 16).move(0, -.69, 2.53),  # horn bosses
              *[tube([(q * .07, -.79, 2.535), (q * .17, -.735, 2.56), (q * .27, -.6, 2.6), (q * .31, -.46, 2.6)], [.035, .05, .055, .04], sides=16) for q in SIDES]],
-            voxel=.0145, smooth=16, tris=9200)
+            voxel=.0145, smooth=16, tris=8800)
 hide(face, lo=.3, hi=.92)
 face.tint('#d6c3da', lambda v, n: smoothstep(v[:, 2], 2.3, 2.21) * smoothstep(-v[:, 1], .78, .98) * .8)  # pale lip
 for q in SIDES:
@@ -726,7 +727,7 @@ for q in SIDES:
     m.add(at(ball((.009, .004, .009), 10, 6).move(-q * .006 + .014, -k * .83, .014)).paint('#fffbe0').use('glow:#fff6c0'), 'head')
     for r, e0, e1, lo in ((k * 1.16, 20, 90, .4), (k * 1.13, -36, -90, .45)):
         g = out(sheet(lambda u, w: (r * np.sin(u) * np.cos(w) * 1.12, -r * np.cos(u) * np.cos(w) * .95, r * np.sin(w) * 1.05),
-                      np.radians(np.linspace(-110, 110, 19)), np.radians(np.linspace(e0, e1, 7)), mat='skin', sharp=180), (0, 0, 0))
+                      np.radians(np.linspace(-110, 110, 17)), np.radians(np.linspace(e0, e1, 6)), mat='skin', sharp=180), (0, 0, 0))
         rimv = [(r * 1.0 * math.sin(u) * math.cos(math.radians(e0)) * 1.12, -r * math.cos(u) * math.cos(math.radians(e0)) * .95, r * math.sin(math.radians(e0)) * 1.05) for u in np.radians(np.linspace(-110, 110, 19))]
         m.add(at(hide(g, lo=lo, hi=lo + .3)).surface('smooth'), 'head')
         m.add(at(tube(rimv, .011, sides=8, res=1)).paint(PAL['hide'][0]).use('skin').surface('smooth'), 'head')
@@ -736,7 +737,7 @@ for q in SIDES:
 
 # mouth: palate, gums, teeth, gold mouthguard, jaw, tongue, tusks
 arch = lambda t, w=.145, y0=-.76, d=.33, z=2.2: A(w * math.sin(t), y0 - d * math.cos(t) ** .8 if math.cos(t) > 0 else y0, z)
-T = np.linspace(-1.5, 1.5, 31)
+T = np.linspace(-1.5, 1.5, 25)
 mouth = lambda g, c, b: m.add(g.paint(c).use('skin').surface('smooth'), b)
 mouth(ball((.15, .3, .05), 20, 10).move(0, -.8, 2.215), '#5a1229', 'head')
 mouth(tube([arch(t, .152, z=2.2) for t in T], (.021, .027), sides=10, res=1), '#b04a66', 'head')
@@ -747,7 +748,7 @@ teeth = [tooth((.034, .024, .052)).rot(180, 0, 0).rot(0, 0, math.degrees(t)).mov
 m.add(cat(teeth).paint('#fff3d6').use('bone').surface('smooth'), 'head')
 jaw = fuse([tube([(0, -.42, 2.24), (0, -.72, 2.1), (0, -.99, 2.075)], [(.2, .13), (.168, .088), (.145, .064)], sides=32, res=7),
             *[ball((.1, .13, .11), 24, 16).move(q * .15, -.55, 2.18) for q in SIDES],
-            ball((.115, .075, .062), 24, 16).move(0, -1.0, 2.06)], voxel=.0165, smooth=10, tris=2400)
+            ball((.115, .075, .062), 24, 16).move(0, -1.0, 2.06)], voxel=.0165, smooth=10, tris=2100)
 top = smoothstep(jaw.v[:, 2], 2.1, 2.14) * smoothstep(-jaw.v[:, 1], .6, .68) * smoothstep(np.abs(jaw.v[:, 0]), .13, .1)
 jaw.v[:, 2] -= .035 * top
 hide(jaw, lo=.3, hi=.8).tint('#d6c3da', lambda v, n: smoothstep(-v[:, 1], .82, .98) * .8)
@@ -783,7 +784,7 @@ m.add(horn(H1, [(.142, .156), (.118, .128), (.09, .097), (.052, .056), 0], 7, .0
 m.add(horn(H2, [(.092, .102), (.068, .074), (.041, .045), 0], 5, .003, 8), 'head')
 
 
-def hoop(path, r, at, w, t, bone, pal='gold', lo=.35, prof=ROUND, n=28):
+def hoop(path, r, at, w, t, bone, pal='gold', lo=.35, prof=ROUND, n=24):
     """Clean ring round a horn at arc length `at`."""
     g = tube(path, r, sides=n, res=16, cap='none')
     d = g.p0[:, 2].reshape(-1, n)[:, 0]
@@ -848,7 +849,7 @@ HEL = tree(cat(bits))
 for g in bits:
     m.add(g.surface('smooth'), 'head')
 m.add(out(sheet(lambda s, v: shell(s, v, -.03), np.linspace(0, 1, 17), np.linspace(-1, 1, 17), mat='cloth', sharp=180), d=(0, 0, -1)).paint('#2b2038').surface('smooth'), 'head')
-rim = [spt(0, v) for v in np.linspace(-1, 1, 61)] + [spt(1, v) for v in np.linspace(1, -1, 61)][1:-1]
+rim = [spt(0, v) for v in np.linspace(-1, 1, 47)] + [spt(1, v) for v in np.linspace(1, -1, 47)][1:-1]
 P = smooth(rim, 2, True)
 m.add(shade(strap(P, P - HC, .042, .02, closed=True, prof=ROUND), 'gold', lo=.35).use('metal').surface('smooth'), 'head')
 
@@ -879,7 +880,7 @@ for q in SIDES:
     m.add(shade(ring(.054, .017, 24, 8), 'gold', 'x', lo=.45).aim(A(q * .357, -.345, 2.545), n).use('metal').surface('smooth'), 'head')
     m.add(ball((.045, .045, .012), 20, 6).aim(A(q * .353, -.345, 2.545), n).paint('#1c1428').use('skin').surface('smooth'), 'head')
     c, n = drop(HEL, (q * .205, -.24, 2.9), (-q * .3, 0, -1))  # collar the ear grows out of
-    m.add(shade(ring(.066, .024, 24, 8), 'gold', 'x', lo=.45).aim(c + n * .004, n).use('metal').surface('smooth'), 'head')
+    m.add(shade(ring(.066, .024, 20, 7), 'gold', 'x', lo=.45).aim(c + n * .004, n).use('metal').surface('smooth'), 'head')
     m.add(ball((.06, .06, .03), 20, 8).aim(c + n * .004, n).paint(PAL['hide'][0]).use('skin').surface('smooth'), 'head')
     for s in (.38, .55, .72):  # crown vents: dark slots with a gold lip
         P = [spt(s + d, q * .3, .001) for d in (-.045, -.02, .02, .045)]
@@ -947,7 +948,7 @@ def jersey_pt(th, w, up=0.0):
     return torso(th, z, .035 + f + up)
 
 
-TH = np.linspace(-180, 180, 97)[:-1]
+TH = np.linspace(-180, 180, 81)[:-1]
 WJ = [0, .035, .042, .072, .1, *np.linspace(.16, 1, 15)]
 jer = sheet(jersey_pt, TH, WJ, wrap=True, mat='cloth', sharp=180)
 out(jer, (0, 0, 1.8))
@@ -957,7 +958,7 @@ jer = crisp(jer, [None, PAL['gold'][1], PAL['white'][2]], [1 if w < .035 else 2 
 on_torso(cull(jer.surface('weave', 1.4, .8), lambda c: (np.abs(c[:, 0]) > .56) & (c[:, 2] > 2.06)))
 lin = sheet(lambda t, w: jersey_pt(t, w, -.022), TH[::2], [0, .06, .2], wrap=True)
 on_torso(lin.paint('#5a0a1c').use('cloth').surface('smooth'))
-P = np.stack(jersey_pt(TH, np.zeros(96), -.008), 1)
+P = np.stack(jersey_pt(TH, TH * 0, -.008), 1)
 on_torso(strap(P, np.stack([np.cos(np.radians(TH)), np.sin(np.radians(TH)), TH * 0], 1), .034, .016, closed=True, prof=ROUND).paint(PAL['gold'][1]).surface('smooth'))
 
 front = lambda x, z: drop(JER, (x, -.6, z), (0, 1, 0))
@@ -1083,8 +1084,8 @@ on_cap = lambda x, z, l=0: drop(CAP, PO + A(*PX) * x + A(*PZ) * z, tuple(-PA), 1
 h = [drop(CAP, dpt(38 - 7 * math.sin(math.radians(t)), t, .56), PO - dpt(38 - 7 * math.sin(math.radians(t)), t, .56), .3) for t in a]
 on_pad(shade(strap(smooth([p + n * .002 for p, n in h], 1, True), [n for _, n in h], .04, .01, closed=True), 'white', lo=.5).use('metal').surface('smooth'))
 for s in SIDES:
-    for grow, lift, rim_, pal in ((.018, .005, .01, 'gold'), (0, .014, .011, 'white')):
-        on_pad(shade(decal(eight(s * .105, -.045, .165, .27, .042, grow), on_cap, .04, lift, rim_, 60), pal, lo=.6).use('metal').surface('smooth'))
+    for grow, lift, rim_, pal in ((.03, .002, 0, 'black'), (.018, .009, .01, 'gold'), (0, .018, .011, 'white')):
+        on_pad(shade(decal(eight(s * .105, -.045, .165, .27, .042, grow), on_cap, .04, lift, rim_, 60), pal, lo=.6 if rim_ else 0, hi=1 if rim_ else .2).use('metal').surface('smooth'))
 # three horns along the outer shell, matching the one on his nose
 for t, L, r in ((-90, .27, .062), (-42, .22, .052), (-138, .22, .052)):
     p = dpt(66, t, .5)
@@ -1160,12 +1161,11 @@ for off, w, h, bul, pal, b in ((-.095, .24, .13, .05, 'white', 'arm1.L'), (.095,
     m.add(shade(g, pal, lo=.4, hi=1).use('metal').surface('smooth'), b, mirror=True)
 for e, d, b in ((P[0], AX1, 'arm1.L'), (P[-1], AX2, 'arm2.L')):
     q, n = ring_path(ET, e - d * .02, e + d * .02, .5, 32, .4)
-    q = [e + A(*(V(*(k - e)).normalized())) * .186 for k in q] if False else q
     m.add(shade(strap(q, n, .042, .018, closed=True, prof=ROUND), 'gold', lo=.4).surface('smooth'), b, mirror=True)
 
 
 def wrap(t, w, thick, pal, s, lo=.45, prof=R5):
-    q, n = ring_path(ARM, fa(t - .05), fa(t + .05), .5, 28, .5)
+    q, n = ring_path(ARM, fa(t - .05), fa(t + .05), .5, 24, .5)
     put(shade(strap(q, n, w, thick, closed=True, prof=prof), pal, lo=lo, hi=1).surface('smooth'), 'arm2.L', s)
 
 
@@ -1187,7 +1187,7 @@ for s in SIDES:
 # gloves, built in hand space and then turned into place
 hs = lambda g: (setattr(g, 'v', g.v @ HM.T + WR), g)[1]
 palm = fuse([block((.2, .27, .115), (.92, .92), .035, 3).move(.125, -.005, 0), tube([(-.05, 0, 0), (.06, 0, 0)], [(.105, .085), (.125, .075)], sides=24),
-             ball((.075, .07, .06), 20, 12).move(.08, -.115, -.025), ball((.08, .06, .04), 20, 12).move(.12, .06, -.05)], voxel=.018, smooth=9, tris=1100)
+             ball((.075, .07, .06), 20, 12).move(.08, -.115, -.025), ball((.08, .06, .04), 20, 12).move(.12, .06, -.05)], voxel=.018, smooth=9, tris=1000)
 shade(palm, 'crimson', lo=.35, hi=.95)
 a = np.linspace(0, 2 * math.pi, 29)[:-1]
 bits = [palm.use('cloth').surface('smooth'),
@@ -1207,7 +1207,7 @@ def finger(p0, p1, r, bones, tape=False):
     add = lambda g, b: m.add(hs(g), b, mirror=True)
     add(shade(tube([p0 - d * .035, p0, (p0 + mid) / 2, mid], [r * .95, r * 1.14, r * 1.08, r * 1.1], sides=12, res=2, sharp=180), 'crimson', lo=.35, hi=.95).use('cloth').surface('smooth'), bones[0])
     add(shade(strap(*loop(mid - d * .008, 1.08), .036, .016, closed=True, prof=R5), 'gold', lo=.4).use('metal').surface('smooth'), bones[0])
-    add(hide(tube([mid - d * .03, mid, (mid + p1) / 2, p1 - d * .012], [r * .95, r * 1.0, r * 1.05, r * .88], sides=12, res=2, sharp=180), lo=.4, hi=1).surface('smooth'), bones[1])
+    add(hide(tube([mid - d * .006, mid + d * .012, (mid + p1) / 2, p1 - d * .012], [r * .9, r * 1.0, r * 1.05, r * .88], sides=12, res=2, sharp=180), lo=.4, hi=1).surface('smooth'), bones[1])
     if tape:
         add(shade(strap(*loop(mid + (p1 - mid) * .4, 1.03), .056, .013, closed=True, prof=WIDE), 'white', lo=.5).surface('smooth'), bones[1])
     nail = plate([(-r * .8, -.03), (r * .8, -.03), (r * .94, .02), (r * .5, .055), (-r * .5, .055), (-r * .94, .02)], .03, .024, 3, 2, sharp=180).bend_z(r * 1.1)
@@ -1225,10 +1225,10 @@ pel = [ball((.5, .42, .27), 40, 20).move(0, .02, 1.1), ball((.3, .24, .24), 28, 
        tube([(0, .02, .98), (0, .02, 1.24)], [(.44, .4), (.52, .455)], sides=40, cap='flat')]
 legs = [tube([(s * .27, .03, 1.12), (s * .345, .0, .96), (s * .405, -.02, .78), (s * .43, -.03, .65), (s * .435, -.02, .53)],
              [(.25, .29), (.262, .285), (.23, .24), (.195, .205), (.188, .195)], sides=32) for s in SIDES]
-trs = fuse(pel + legs, voxel=.028, smooth=12, tris=4600)
+trs = fuse(pel + legs, voxel=.028, smooth=12, tris=4200)
 v, n = trs.v, trs.normals()
 trs.v = v + n * (.008 * np.sin(v[:, 2] * 46 + 7 * np.abs(v[:, 0])) * (np.exp(-((v[:, 2] - .99) / .07) ** 2) * smoothstep(np.abs(v[:, 0]), .1, .25)))[:, None]
-shade(trs, 'gold', lo=.48, hi=1)
+shade(trs, 'gold', lo=.66, hi=1.0)
 TRS = tree(trs)
 LEGB = ['hips', 'leg1.L', 'leg1.R', 'leg2.L', 'leg2.R']
 
@@ -1272,7 +1272,7 @@ for s in SIDES:
     m.add(shade(strap(q, n, .06, .024, closed=True, prof=ROUND), 'crimson', lo=.4).surface('smooth'), 'leg2' + SD[s])
 
 # belt
-a = np.linspace(0, 360, 65)[:-1]
+a = np.linspace(0, 360, 49)[:-1]
 
 
 def waist(t, z):
@@ -1363,7 +1363,7 @@ ft(cat(sp).paint(PAL['steel'][2]).tint(PAL['gold'][1], lambda v, n: smoothstep(v
 BC, BL, BR = m.bones['ball'][0], .31, .182
 zc = [0, .05, .1, .15, .163, .19, .218, .235, .255, .275, .29, .3, .306]
 prof = [(0, -BL)] + [(BR * (1 - (abs(x) / BL) ** 1.75) ** .82, x) for x in [-z for z in zc[:0:-1]] + zc] + [(0, BL)]
-bl = lathe(prof, 32, sharp=180)
+bl = lathe(prof, 28, sharp=180)
 bl.p0 = bl.v.copy()
 bl.paint(PAL['leather'][1]).tint('#d9803a', lambda v, n: smoothstep(-v[:, 0], -.02, .17)).tint(PAL['leather'][0], lambda v, n: smoothstep(np.abs(v[:, 2]), .22, .31) * .5)
 bl = crisp(bl, [None, PAL['white'][2]], lambda c: ((np.abs(c[:, 2]) > .163) & (np.abs(c[:, 2]) < .218)).astype(int))
@@ -1386,17 +1386,17 @@ zt = [1.27, 1.21, 1.15, 1.09, 1.03, .97, .91, .86, .825, .79, .755, .72, .685, .
 tpt = lambda x, z, up_: (-.43 - .02 * (1.2 - z) + x * (1 - .25 * smoothstep(z, 1.05, 1.22)) * .85,
                          -.42 + .3 * np.abs(x + .02) ** 1.3 - .06 * smoothstep(z, 1.25, 1.05) + .017 * np.sin(x * 38) * smoothstep(z, 1.22, .9) + up_, z)
 for up_, sg in ((.0, 1), (.022, -1)):
-    g = out(sheet(lambda x, z: tpt(x, z, up_), np.linspace(-.125, .125, 21), zt, sharp=180), d=(0, -sg, 0))
-    g = crisp(shade(g, 'white', lo=.5, hi=1), [None, PAL['crimson'][1], PAL['gold'][1]], [[0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 1][j] for i in range(20) for j in range(14)])
+    g = out(sheet(lambda x, z: tpt(x, z, up_), np.linspace(-.125, .125, 17), zt, sharp=180), d=(0, -sg, 0))
+    g = crisp(shade(g, 'white', lo=.5, hi=1), [None, PAL['crimson'][1], PAL['gold'][1]], [[0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 1][j] for i in range(16) for j in range(14)])
     m.add(g.surface('smooth'), bones=TW, power=5)
 edge = [A(*[float(k) for k in tpt(x, z, .011)]) for x, z in [(-.125, z) for z in zt] + [(x, zt[-1]) for x in np.linspace(-.125, .125, 21)[1:]] + [(.125, z) for z in zt[-2::-1]]]
 m.add(tube(edge, .0135, sides=8, res=1).paint(PAL['white'][1]).use('cloth').surface('smooth'), bones=TW, power=5)
 
 # water bottle in a holster on his left hip
-bt = lathe([(.0, 0), (.066, .0), (.074, .012), (.076, .06), (.076, .125), (.076, .126), (.076, .185), (.076, .186), (.074, .2), (.058, .235), (.042, .248)], 28, sharp=180)
+bt = lathe([(.0, 0), (.066, .0), (.074, .012), (.076, .06), (.076, .125), (.076, .126), (.076, .185), (.076, .186), (.074, .2), (.058, .235), (.042, .248)], 20, sharp=180)
 bt = crisp(shade(bt, 'gold', lo=.5, hi=1), [None, PAL['white'][2]], lambda c: ((c[:, 2] > .126) & (c[:, 2] < .185)).astype(int))
-cap = lathe([(.05, .235), (.055, .245), (.055, .275), (.045, .287), (.026, .292), (.024, .315), (.031, .322), (.029, .345), (.018, .355), (.0, .357)], 24, sharp=180)
-hol = lathe([(.0, -.014), (.08, -.012), (.09, .0), (.088, .09), (.096, .096), (.096, .112), (.086, .116), (.08, .11)], 28, sharp=180)
+cap = lathe([(.05, .235), (.055, .245), (.055, .275), (.045, .287), (.026, .292), (.024, .315), (.031, .322), (.029, .345), (.018, .355), (.0, .357)], 16, sharp=180)
+hol = lathe([(.0, -.014), (.08, -.012), (.09, .0), (.088, .09), (.096, .096), (.096, .112), (.086, .116), (.08, .11)], 20, sharp=180)
 for g in (bt.use('metal'), cap.paint(PAL['crimson'][1]).use('metal'), shade(hol, 'black', lo=.45).use('cloth')):
     hp(g.surface('smooth').rot(-6, 9, 20).move(.63, .13, 1.06))
 
@@ -1463,7 +1463,7 @@ def flat(v, f, col, al):
     return Geo(v, f, c, 'fx', 180)
 
 
-def halo(rs, cols, als, seg=48, h=None):
+def halo(rs, cols, als, seg=40, h=None):
     """Flat ring round the z axis, made of bands: radius, colour and alpha at each edge; h lifts the edges."""
     a = np.linspace(0, 2 * math.pi, seg, endpoint=False)
     n = len(rs)
@@ -1492,28 +1492,19 @@ def dart(a, b, w, col, al=1.0, tail=0.0, n=(0, 0, 1)):
     return flat([a, k + s, b, k - s], [(0, 1, 2, 3)], col, [tail, al, al, al])
 
 
-def puffs(blobs, lo='#c9ab86', hi='#fff6e2', al=1.0):
-    """Cartoon cloud: smooth balls with one gradient over all of them."""
-    g = cat([ball(r, 14, 8).scale(1, 1, .85).move(*c) for *c, r in blobs])
-    z = smoothstep(g.v[:, 2], g.v[:, 2].min(), g.v[:, 2].max())
-    out_ = flat(g.v, g.f, WHITE, al)
-    out_.col[:, :3] = mix(lo, hi, z)
-    return out_
+def cloud(blobs, tris, lo='#c79f74', hi='#fff4dc', voxel=None):
+    """Cartoon cloud in one smooth skin."""
+    g = fuse([ball(r, 16, 10).scale(1, 1, .9).move(*c) for *c, r in blobs], voxel=voxel or min(b[-1] for b in blobs) / 5, smooth=3, tris=tris)
+    return g.grad(lo, hi, 'z').use('cloth').surface('smooth')
 
 
 def clod(k):
     """Lump of turf: soil below, a cap of grass with three blades on top."""
-    s = 1 + .35 * math.sin(k * 2.4)
-    b = ball((.085 * s, .07 * s, .055 * s), 12, 8)
-    b.v[:, :2] *= (1 + .16 * np.sin(np.arctan2(b.v[:, 1], b.v[:, 0]) * 3 + k))[:, None]
-    g = flat(b.v, b.f, WHITE, 1)
-    g.col[:, :3] = mix('#5a3018', '#9a5c30', smoothstep(b.v[:, 2], -.05 * s, .02 * s))
-    c = ball((.09 * s, .076 * s, .035 * s), 12, 6).move(0, 0, .035 * s)
-    c.v[:, :2] *= (1 + .16 * np.sin(np.arctan2(c.v[:, 1], c.v[:, 0]) * 3 + k))[:, None]
-    t = flat(c.v, c.f, WHITE, 1)
-    t.col[:, :3] = mix('#2f7d2a', '#8fd84a', smoothstep(c.v[:, 2], .0, .07 * s))
-    bl = [dart((x * s, y * s, .04 * s), (x * 1.9 * s, y * 1.9 * s, .13 * s), .035 * s, '#a6e85c', 1, 1, (y, -x, .01)) for x, y in ((.03, .02), (-.035, .015), (.005, -.035))]
-    return cat([g, t, *bl])
+    s = 1 + .3 * math.sin(k * 2.4)
+    lump = lambda r, z, c0, c1: ball(r, 10, 5).warp(lambda v: v * np.stack([1 + .16 * np.sin(np.arctan2(v[:, 1], v[:, 0]) * 3 + k)] * 2 + [np.ones(len(v))], 1)).move(0, 0, z).grad(c0, c1)
+    gs = [lump((.1 * s, .085 * s, .065 * s), 0, '#5a3018', '#a8683a'), lump((.107 * s, .092 * s, .042 * s), .042 * s, '#2f8a2c', '#96dc4c')]
+    gs += [tube([(x * s, y * s, .05 * s), (x * 1.5 * s, y * 1.5 * s, .1 * s), (x * 2.2 * s, y * 2.2 * s, .118 * s)], [.026 * s, .018 * s, 0], sides=5, res=1).paint('#a6e85c') for x, y in ((.035, .025), (-.04, .018), (.006, -.04))]
+    return cat(gs).use('cloth').surface('smooth')
 
 
 def ribbon(pts, w, col, al, place, closed=False, lift=0.0):
@@ -1578,15 +1569,29 @@ def fling(f0, f1, p, v, spin=(300, 200, 0), size=1.0, g=9.8):
     return pop(*fr)
 
 
-# --- shared: turf clods, dust, star, rings
-CL = [fx(f'clod{i}', (0, 0, 0), clod(i)) for i in range(12)]
-ring_pts = lambda n, R, r, z=.0, k=0: [(R * math.cos(2 * math.pi * i / n + k), R * math.sin(2 * math.pi * i / n + k), z + r * .55, r * (1 + .25 * math.sin(i * 2.6 + k))) for i in range(n)]
-fx('dust', (0, 0, 0), puffs(ring_pts(9, .55, .17)))
-fx('puffL', (0, 0, 0), puffs([(0, 0, .12, .17), (.16, .1, .09, .13), (-.14, .14, .1, .14), (.02, .26, .07, .11)]))
-fx('puffR', (0, 0, 0), puffs([(0, 0, .12, .17), (-.16, .1, .09, .13), (.14, .14, .1, .14), (-.02, .26, .07, .11)]))
-fx('star', (0, 0, 0), [burst(10, 1.55, .62, AMBER, '#ff5a1c', .95, off=-.02), burst(10, 1.2, .5, GOLD, GOLD, 1).rot(0, 0, 9), burst(8, .72, .32, WHITE, CREAM, 1, off=.02),
-                       burst(8, 1.3, .5, AMBER, '#ff5a1c', .95, off=-.02).rot(90, 0, 11), burst(8, 1.0, .42, GOLD, GOLD, 1).rot(90, 0, 0), burst(6, .6, .28, WHITE, CREAM, 1, off=.02).rot(90, 0, 0)])
-fx('ground', (0, 0, .03), [halo((.62, .8, .94, 1.0), (GOLD, GOLD, CREAM, WHITE), (0, .55, .95, 0)), halo((.44, .52, .6), (RED, RED, AMBER), (0, .8, 0))])
+# --- clods and dust are solid: lit and inked like the body. They are modelled small, so that they take little of the texture,
+# in a yard of their own behind him, so that nothing shades them; between uses they hide, shrunk to a point, in his pelvis.
+SMALL, NEST = 2.5, {}
+
+
+def lump(name, g):
+    i = len(NEST)
+    c = A(-1.5 + i % 4, 3 + i // 4, 0)
+    b = m.bone('fx_' + name, c, c + (0, 0, .1), 'root')
+    g.v = g.v / SMALL
+    m.add(g.move(*c), b)
+    NEST[b] = c
+    return b
+
+
+CL = [lump(f'clod{i}', clod(i)) for i in range(12)]
+ring_pts = lambda n, R, r, k=0: [(R * math.cos(2 * math.pi * i / n + k), R * math.sin(2 * math.pi * i / n + k), r * .7, r * (1 + .22 * math.sin(i * 2.6 + k))) for i in range(n)]
+lump('dust', cloud(ring_pts(11, .62, .2), 1400))
+lump('dust2', cloud(ring_pts(9, .5, .2, 1.3), 900, '#d8b68c', '#ffffff'))
+heap = [(0, 0, .14, .19), (.2, .1, .1, .14), (-.18, .13, .11, .15), (.03, .29, .09, .13), (-.1, -.12, .08, .1)]
+lump('puffL', cloud(heap, 420))
+lump('puffR', cloud([(-x, *r) for x, *r in heap], 420))
+fx('ground', (0, 0, .03), [halo((.7, .8, .97, 1.0), (GOLD, GOLD, CREAM, WHITE), (0, .9, 1, 0)), halo((.5, .52, .6, .62), (RED, RED, AMBER, AMBER), (0, .95, .95, 0))])
 
 # --- attack
 sp = []
@@ -1596,15 +1601,17 @@ for i in range(16):
     sp.append(dart((x, 1.7 - .22 * k, z), (x * .92, -.35 - .13 * k, z * .97 + .03), .05 + .012 * (i % 3), [CREAM, GOLD, GOLD, GOLD] if i % 3 else [WHITE] * 4, .95, 0, (math.cos(t), 0, math.sin(t))))
 fx('speed', (0, -.4, 1.05), sp, (0, 1, 0))
 fx('track', (0, .7, .02), [flat([(x - .1, .7, 0), (x + .1, .7, 0), (x + .13, -1.2, 0), (x, -1.75, 0), (x - .13, -1.2, 0)], [(0, 1, 2, 3, 4)], '#5a3a20', [0, 0, .75, .75, .75]) for x in (-.45, .46)], (0, -1, 0))
-fx('shock', (0, 0, 0), [halo((.66, .84, .95, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .7, 1, 0)).rot(90, 0, 0)], (0, -1, 0))
-fx('shock2', (0, 0, 0), [halo((.78, .9, 1.0), (RED, AMBER, GOLD), (0, .9, 0)).rot(90, 0, 0)], (0, -1, 0))
+fx('shock', (0, 0, 0), [halo((.74, .82, .97, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .9, 1, 0)).rot(90, 0, 0)], (0, -1, 0))
+fx('shock2', (0, 0, 0), [halo((.84, .87, .97, 1.0), (RED, RED, AMBER, GOLD), (0, .95, .95, 0)).rot(90, 0, 0)], (0, -1, 0))
 rays = [dart((.5 * math.cos(t), -.1, .5 * math.sin(t)), ((1.35 + .35 * (i % 2)) * math.cos(t), -.75, (1.35 + .35 * (i % 2)) * math.sin(t)), .15, WHITE if i % 2 else GOLD, 1, 0, (0, 1, 0)) for i, t in enumerate(np.linspace(0, 2 * math.pi, 13)[:-1] + .2)]
 fx('rays', (0, 0, 0), rays, (0, -1, 0))
 for i in (1, 2):
-    fx(f'roar{i}', (0, -1.15, 2.42), halo((.8, .9, .97, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .55, .95, 0), 40), (0, -1, .35))
+    fx(f'roar{i}', (0, -1.15, 2.42), halo((.84, .88, .97, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .9, 1, 0), 40).aim((0, -1.15, 2.42), (0, -1, .35), (0, 0, 1)), (0, -1, .35))
 for q in SIDES:  # snort
     d = A(q * .35, -1, -.42)
-    fx('steam' + SD[q], (q * .13, -1.2, 2.33), puffs([(*(A(q * .13, -1.2, 2.33) + d * k + (0, 0, z)), r) for k, z, r in ((.08, 0, .05), (.2, .03, .075), (.34, .0, .095), (.36, .11, .07), (.48, .05, .06))], '#cfd8ee', '#ffffff', .92), d, 'head')
+    c = cloud([(*(A(q * .13, -1.2, 2.33) + d * k + (0, 0, z)), r) for k, z, r in ((.06, 0, .04), (.14, .01, .06), (.25, .02, .085), (.34, -.02, .1), (.36, .09, .08), (.46, .04, .07))], 420, '#b9c6ea', '#ffffff')
+    fx('steam' + SD[q], (q * .13, -1.2, 2.33), flat(c.v, c.f, WHITE, .95).paint(WHITE), d, 'head')
+    m.parts[-1].col[:, :3] = c.col[:, :3]
 
 # --- defend: a field stood on end
 wall = lambda x, z, up=0.0: (x, WY + .13 * x * x - up, z)
@@ -1618,13 +1625,13 @@ def pane(z0, z1, c0, c1, a0, a1):
 
 
 line = lambda x0, z0, x1, z1, w, c, al=1.0, up=.0, n=2: ribbon([(x0 + (x1 - x0) * k / (n - 1), z0 + (z1 - z0) * k / (n - 1)) for k in range(n)], w, c, al, wall, lift=up)
-r1 = [pane(0, .98, AMBER, GOLD, .62, .34)] + [line(x, 0, x, .98, .055, WHITE, .95, .01) for x in (-1.8, -1.2, -.6, 0, .6, 1.2, 1.8)]
+r1 = [pane(0, .98, '#ffb12a', '#ffd34f', .72, .52)] + [line(x, 0, x, .98, .055, WHITE, .95, .01) for x in (-1.8, -1.2, -.6, 0, .6, 1.2, 1.8)]
 r1 += [line(x - .07, z, x + .07, z, .04, WHITE, .95, .01) for x in (-1.5, -.9, -.3, .3, .9, 1.5) for z in (.3, .64)] + [line(-WX, .04, WX, .04, .09, WHITE, 1, .012, 15)]
-r2 = [pane(1.0, 1.84, AMBER, GOLD, .5, .3), line(-WX, .99, WX, .99, .05, RED, 1, .01, 15)]
+r2 = [pane(1.0, 1.84, '#ffb12a', '#ffd34f', .66, .46), line(-WX, .99, WX, .99, .05, RED, 1, .01, 15)]
 for t, x in (('10', -1.25), ('20', 0), ('30', 1.25)):
     r2 += figures(t, x, 1.17, .5, lambda u, v, up=0: wall(u, v, .015 + up))
 r2 += [flat([wall(x - .09 * q, 1.34, .02), wall(x + .09 * q, 1.42, .02), wall(x - .09 * q, 1.5, .02)], [(0, 1, 2)], WHITE, 1) for x, q in ((-.63, 1), (.63, -1), (-1.9, -1), (1.9, 1))]
-r3 = [pane(1.86, 2.5, AMBER, GOLD, .42, .2), line(-WX, 1.85, WX, 1.85, .05, RED, 1, .01, 15), line(-WX, 2.5, WX, 2.5, .08, WHITE, 1, .012, 15)]
+r3 = [pane(1.86, 2.5, '#ffb12a', '#ffd34f', .58, .36), line(-WX, 1.85, WX, 1.85, .05, RED, 1, .01, 15), line(-WX, 2.5, WX, 2.5, .08, WHITE, 1, .012, 15)]
 for x in np.linspace(-1.68, 1.68, 7):
     for dz, c in ((0, GOLD), (.16, CREAM)):
         r3.append(ribbon([(x - .2, 1.98 + dz), (x, 2.13 + dz), (x + .2, 1.98 + dz)], .085, c, 1, wall, lift=.012))
@@ -1640,19 +1647,20 @@ for q in SIDES:
     posts += [g, flat(b_.v, b_.f, CREAM, 1)]
 fx('posts', (0, WY, 0), posts)
 fl = [ribbon([(u, 0) for u in np.linspace(-2.2, 2.2, 15)], .1, WHITE, 1, turf), ribbon([(u, 1.05) for u in np.linspace(-2.3, 2.3, 15)], .07, GOLD, 1, turf)]
-fl.insert(0, flat([turf(u, v, -.01) for u in np.linspace(-2.25, 2.25, 15) for v in (0, 1.05)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(14)], [AMBER, GOLD] * 15, [.55, .2] * 15))
+fl.insert(0, flat([turf(u, v, -.01) for u in np.linspace(-2.25, 2.25, 15) for v in (0, 1.05)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(14)], ['#ffb12a', '#ffd34f'] * 15, [.75, .4] * 15))
 for t, u in (('30', 1.3), ('20', 0), ('10', -1.3)):
     fl += figures(t, -u, .26, .5, turf)
 fl += [ribbon([(u, .06 + k), (u, .26 + k)], .05, WHITE, 1, turf, lift=.004) for u in (-2.0, -.65, .65, 2.0) for k in (0, .72)]
 fx('field', (0, WY - .12, .03), fl, (0, -1, 0))
-fx('ripple', (0, 0, 0), [halo((.7, .86, .95, 1.0), (GOLD, CREAM, WHITE, WHITE), (0, .8, 1, 0), 40).rot(90, 0, 0), halo((.42, .52, .58), (RED, RED, AMBER), (0, .95, 0), 32).rot(90, 0, 0)], (0, -1, 0))
+fx('star', (0, 0, 0), [burst(10, 1.55, .62, AMBER, '#ff5a1c', .95, off=-.02), burst(10, 1.2, .5, GOLD, GOLD, 1).rot(0, 0, 9), burst(8, .72, .32, WHITE, CREAM, 1, off=.02),
+                       burst(8, 1.3, .5, AMBER, '#ff5a1c', .95, off=-.02).rot(90, 0, 11), burst(8, 1.0, .42, GOLD, GOLD, 1).rot(90, 0, 0), burst(6, .6, .28, WHITE, CREAM, 1, off=.02).rot(90, 0, 0)])
+fx('ripple', (0, 0, 0), [halo((.78, .84, .97, 1.0), (GOLD, CREAM, WHITE, WHITE), (0, .9, 1, 0), 40).rot(90, 0, 0), halo((.44, .46, .56, .58), (RED, RED, AMBER, AMBER), (0, 1, 1, 0), 32).rot(90, 0, 0)], (0, -1, 0))
 for i in (1, 2):
-    fx(f'beat{i}', (-.05, -.82, 1.78), [halo((.62, .8, .94, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .6, 1, 0), 36), *([burst(8, .5, .2, WHITE, GOLD, 1)] if i == 1 else [])], (0, -1, .55), 'chest')
+    fx(f'beat{i}', (-.05, -.82, 1.78), [halo((.72, .78, .96, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .9, 1, 0), 36).aim((-.05, -.82, 1.78), (0, -1, .55), (0, 0, 1)), *([burst(8, .5, .2, WHITE, GOLD, 1).aim((-.05, -.82, 1.78), (0, -1, .55), (0, 0, 1))] if i == 1 else [])], (0, -1, .55), 'chest')
 
-Q = (0, 0, 0)
 IDLE_FX = {}
 for q in SIDES:  # two snorts
-    IDLE_FX['fx_steam' + SD[q]] = {**pop((36, .35), (40, .9), (45, 1.15, (q * .05, -.2, -.02)), (49, .5, (q * .09, -.34, .05))), **pop((78, .35), (81, .8), (85, 1.0, (q * .05, -.18, -.02)), (88, .4, (q * .08, -.3, .04)))}
+    IDLE_FX['fx_steam' + SD[q]] = {**pop((46, .35), (49, .9), (54, 1.15, (q * .05, -.2, -.02)), (58, .5, (q * .09, -.34, .05))), **pop((78, .35), (81, .8), (85, 1.0, (q * .05, -.18, -.02)), (88, .4, (q * .08, -.3, .04)))}
 IDLE_FX['fx_clod0'] = fling(60, 78, (-.56, .45, .05), (-.3, 1.5, 2.2), (260, 90, 0), .75)
 IDLE_FX['fx_clod3'] = fling(61, 78, (-.62, .45, .05), (-.7, 1.1, 1.8), (-240, 60, 0), .6)
 IDLE_FX['fx_clod1'] = fling(72, 88, (-.56, .45, .05), (.1, 1.6, 2.1), (240, -90, 0), .7)
@@ -1681,10 +1689,11 @@ ATT_FX.update({
     'fx_shock2': pop((32, .3, up(TIP, 0, -.3, 0)), (35, 1.0, up(TIP, 0, -.5, 0)), (39, 1.35, up(TIP, 0, -.7, 0)), (41, (1.4, 1, .1), up(TIP, 0, -.7, 0))),
     'fx_rays': pop((31, .5, TIP), (32, 1.15, up(TIP, 0, -.1, 0)), (35, 1.45, up(TIP, 0, -.45, 0)), (37, (1.6, .2, 1.6), up(TIP, 0, -.8, 0))),
     'fx_ground': {**pop((31, .5, (0, -3.0, 0)), (34, 1.7, (0, -3.0, 0)), (39, 2.35, (0, -3.0, 0)), (41, 2.5, (0, -3.0, -.02))), **pop((57, .25, (-.5, -1.3, 0)), (60, .85, (-.5, -1.3, 0)), (64, 1.15, (-.5, -1.3, 0)))},
-    'fx_dust': {**pop((32, .5, (0, -3.0, 0)), (36, 1.75, (0, -3.0, 0), (0, 0, 12)), (41, 2.1, (0, -3.0, .05), (0, 0, 20)), (45, (2.3, .8, 2.3), (0, -3.0, .1), (0, 0, 24)), (48, (2.4, .2, 2.4), (0, -3.0, .1), (0, 0, 26))),
-                **pop((57, .3, (-.5, -1.3, 0)), (61, .8, (-.5, -1.3, 0), (0, 0, 14)), (66, (.95, .35, .95), (-.5, -1.3, .03), (0, 0, 24)))},
-    'fx_roar1': pop((61, .3), (64, 1.0, (0, -.35, .12)), (67, 1.5, (0, -.7, .24)), (68, (1.6, 1, .1), (0, -.75, .26))),
-    'fx_roar2': pop((64, .3), (67, 1.0, (0, -.35, .12)), (70, 1.45, (0, -.7, .24)), (71, (1.55, 1, .1), (0, -.75, .26))),
+    'fx_dust': {**pop((32, .5, (0, -3.0, 0)), (36, 1.75, (0, -3.0, 0), (0, 0, 12)), (41, 2.1, (0, -3.0, .05), (0, 0, 20)), (45, 1.75, (0, -3.0, .06), (0, 0, 34)), (49, .85, (0, -3.0, .1), (0, 0, 62)), (52, .15, (0, -3.0, .16), (0, 0, 90))),
+                **pop((57, .3, (-.5, -1.3, 0)), (61, .8, (-.5, -1.3, 0), (0, 0, 14)), (65, .6, (-.5, -1.3, .03), (0, 0, 32)), (69, .12, (-.5, -1.3, .08), (0, 0, 60)))},
+    'fx_dust2': pop((33, .4, (0, -3.0, .05)), (37, 1.15, (0, -3.0, .16), (0, 0, -14)), (41, 1.45, (0, -3.0, .28), (0, 0, -24)), (45, 1.05, (0, -3.0, .3), (0, 0, -42)), (49, .3, (0, -3.0, .24), (0, 0, -74)), (50, .12, (0, -3.0, .2), (0, 0, -82))),
+    'fx_roar1': pop((61, .3), (64, .75, (0, -.35, .12)), (67, 1.1, (0, -.7, .24)), (68, (1.15, 1, .1), (0, -.75, .26))),
+    'fx_roar2': pop((64, .3), (67, .75, (0, -.35, .12)), (70, 1.1, (0, -.7, .24)), (71, (1.15, 1, .1), (0, -.75, .26))),
 })
 
 SHV = [(JOLT, 0), (30, .24), (40, .24), (43, .34), (45, -.1), (48, -1.0), (50, -1.35)]  # how far the wall is pushed
@@ -1698,16 +1707,29 @@ DEF_FX.update({
     'fx_ripple': {**pop((JOLT, .3, (0, WY - .1, 1.55)), (29, .95, (0, WY + .1, 1.55)), (32, 1.45, (0, WY + .1, 1.55)), (34, (1.6, 1, .1), (0, WY + .1, 1.55))), **pop((45, .4, (0, WY - .3, 1.6)), (47, 1.1, (0, WY - 1.0, 1.6)), (50, 1.5, (0, WY - 1.6, 1.6)))},
     'fx_star': pop((JOLT - 1, .2, (0, WY - .15, 1.55)), (JOLT, .7, (0, WY - .15, 1.55)), (29, .85, (0, WY - .05, 1.55), (0, 0, 8)), (32, .6, (0, WY + .02, 1.55), (0, 0, 16)), (34, .2, (0, WY + .02, 1.55), (0, 0, 20))),
     'fx_ground': {**pop((11, .3, (-.8, .0, 0)), (14, .8, (-.8, .0, 0)), (17, .95, (-.8, .0, 0))), **pop((28, .7, (0, WY + .1, 0)), (31, 1.7, (0, WY + .2, 0)), (35, 2.2, (0, WY + .2, 0)))},
-    'fx_dust': pop((12, .3, (-.8, 0, 0)), (15, .75, (-.8, 0, 0), (0, 0, 14)), (20, (.95, .25, .95), (-.8, 0, .03), (0, 0, 24))),
+    'fx_dust': pop((12, .3, (-.8, 0, 0)), (15, .75, (-.8, 0, 0), (0, 0, 14)), (19, .6, (-.8, 0, .03), (0, 0, 32)), (23, .12, (-.8, 0, .08), (0, 0, 60))),
     'fx_puffL': pop((28, .4, (.78, .0, 0)), (32, 1.25, (.8, .2, 0)), (37, 1.0, (.82, .42, .06)), (40, .4, (.82, .5, .14))),
     'fx_puffR': pop((28, .4, (-.8, .45, 0)), (32, 1.25, (-.82, .65, 0)), (37, 1.0, (-.84, .87, .06)), (40, .4, (-.84, .95, .14))),
-    'fx_beat1': {**pop((53, .3), (55, .85, (0, -.15, .06)), (57, 1.15, (0, -.3, .12))), **pop((59, .3), (61, .9, (0, -.15, .06)), (63, 1.2, (0, -.3, .12)))},
-    'fx_beat2': {**pop((54, .3), (56, .9, (0, -.25, .1)), (58, 1.5, (0, -.5, .2))), **pop((60, .3), (62, 1.0, (0, -.25, .1)), (64, 1.6, (0, -.5, .2)))},
+    'fx_beat1': {**pop((53, .3), (55, .7, (0, -.15, .06)), (57, .85, (0, -.3, .12))), **pop((59, .3), (61, .75, (0, -.15, .06)), (63, .9, (0, -.3, .12)))},
+    'fx_beat2': {**pop((54, .3), (56, .75, (0, -.25, .1)), (58, 1.1, (0, -.5, .2))), **pop((60, .3), (62, .8, (0, -.25, .1)), (64, 1.2, (0, -.5, .2)))},
 })
 for q in SIDES:
     DEF_FX['fx_steam' + SD[q]] = pop((44, .4), (46, 1.2), (50, 1.4, (q * .06, -.2, -.02)), (53, .5, (q * .1, -.3, .03)))
-for i in range(4):
-    DEF_FX[CL[i]] = fling(28 + i % 2, 46, ((.78, -.8)[i % 2], (.0, .45)[i % 2], .06), ((.4, -.5)[i % 2] * (1 + i // 2), 1.6 + .5 * (i // 2), 2.6 + .3 * i), (300, 150, 0), .85)
+
+
+def solid(t, hips):
+    """Real scale and place for the clods and dust, and the pelvis as their hiding place all through the clip."""
+    out_, hf = {b: v for b, v in t.items() if b not in NEST}, sorted(hips)
+    home = lambda f: A(0, .12, .98) + pchip(f, hf, [hips[q][3:] for q in hf])
+    for b, c in NEST.items():
+        fr = {f: dict(v, scale=tuple(np.multiply(v['scale'], SMALL)) if np.ndim(v['scale']) else v['scale'] * SMALL, loc=tuple(v['loc'] - c)) for f, v in t.get(b, {}).items() if np.max(v['scale']) > .01}
+        seen = set(fr)
+        for f in range(hf[-1] + 1):
+            last = [q for q in t.get(b, {}) if q <= f]
+            if (f in hips or f + 1 in seen or f - 1 in seen) and not (last and max(last) in seen):
+                fr[f] = dict(scale=.001, loc=tuple(home(f) - c), rot=(0, 0, 0))
+        out_[b] = fr
+    return out_
 # ---------------------------------------------------------------- animation
 
 m.hang = [dict(bones=TW, thigh=.3, spring=.01, limit=75), dict(bones=['whistle1', 'whistle2'], spring=.06, limit=50),
@@ -1753,7 +1775,6 @@ def track(clip, L, **t):
     m.tracks[clip] = {k: {0: e, L: e, **t.get(k.replace('.', '_'), {})} for k, e in ENDS.items()}
 
 
-REST = {**{k: {0: v[0]} for k, v in {**hold(1, {0: .28}), **hold(-1, {0: .45})}.items()}}
 CURL = {**{k: v[0] for k, v in hold(1, {0: .28}).items()}, **{k: v[0] for k, v in hold(-1, {0: .45}).items()}}
 m._stance.update({k: {'rot': v} for k, v in CURL.items()})
 fist = lambda side, t: {k: {f: tuple(np.subtract(q, CURL[k])) for f, q in v.items()} for k, v in hold(side, t).items()}
@@ -1766,20 +1787,21 @@ toss = lambda x, y, z: ('chest', (x, y, z), HL[2], HL[3], HL[4])
 track('idle', IDLE,
       foot_R={50: FEET['foot.R'], 54: (-.55, .0, .13, 22, -14), 58: (-.54, -.12, .0, 6, -14), 63: (-.57, .36, .0, 28, -18), 67: (-.55, .02, .12, 24, -14), 70: (-.54, -.1, .0, 6, -14), 75: (-.57, .36, .0, 28, -18),
               80: (-.56, .24, .09, 12, -20), 84: FEET['foot.R']},
-      hand_L={10: HL, 14: toss(.6, -.84, 1.16), 19: toss(.56, -.9, 1.58), 26: toss(.58, -.88, 1.4), 35: toss(.57, -.9, 1.5), 39: toss(.6, -.78, 1.2), 47: HL},
+      hand_L={7: HL, 12: toss(.62, -.76, 1.26), 16: toss(.56, -.9, 1.62), 24: toss(.58, -.88, 1.4), 40: toss(.57, -.9, 1.5), 45: toss(.62, -.76, 1.22), 54: HL},
       hand_R={22: ('chest', (-1.04, -.52, 1.47), *HR_[2:]), 44: HR_, 60: ('chest', (-1.08, -.42, 1.5), *HR_[2:]), 78: HR_},
-      ball={18: (*TUCK, dict(fly=.62, spin=1, axis=(1, 0, 0))), 37: TUCK})
+      ball={15: (*TUCK, dict(fly=1.1, spin=2, axis=(1, 0, 0))), 42: TUCK})
+HIPS = {0: (0, 0, 0, 0, 0, 0), 22: (-1.5, 0, 0, 0, .01, .018), 45: (0, 0, 0, 0, 0, -.008), 56: (4, 2, -3, .05, -.02, -.03), 63: (6, 2, 3, .06, -.03, -.045), 69: (4, 2, -3, .05, -.02, -.03), 75: (6, 2, 3, .06, -.03, -.045),
+               90: (0, 0, 0, 0, 0, 0)}
 m.clip('idle', IDLE, keys(
-    {'hips': {0: (0, 0, 0, 0, 0, 0), 22: (-1.5, 0, 0, 0, .01, .018), 45: (0, 0, 0, 0, 0, -.008), 56: (4, 2, -3, .05, -.02, -.03), 63: (6, 2, 3, .06, -.03, -.045), 69: (4, 2, -3, .05, -.02, -.03), 75: (6, 2, 3, .06, -.03, -.045),
-               90: (0, 0, 0, 0, 0, 0)},
+    {'hips': HIPS,
      'spine': {0: (0, 0, 0), 22: (-2.5, 0, 0), 45: (1, 0, 0), 66: (-1, 0, 0), 90: (0, 0, 0)},
      'chest': {0: (0, 0, 0), 20: (-5, 0, 3), 45: (2, 0, 0), 63: (-1, 0, -3), 78: (2, 0, 0), 90: (0, 0, 0)},
      'neck': {0: (0, 0, 0), 22: (4, 0, 0), 45: (-1, 0, 0), 58: (5, 0, 4), 76: (6, 0, -4), 90: (0, 0, 0)},
-     'head': {0: (0, 0, 0), 12: (4, 0, 6), 20: (-6, 0, 8), 28: (-9, 0, 9), 37: (5, 0, 8), 46: (0, 0, 0), 58: (8, 3, 0), 64: (12, 0, 0), 70: (8, -3, 0), 76: (12, 0, 0), 90: (0, 0, 0)},
+     'head': {0: (0, 0, 0), 11: (4, 0, 9), 19: (-8, 0, 12), 28: (-12, 0, 13), 38: (-2, 0, 13), 44: (7, 0, 10), 52: (0, 0, 0), 58: (8, 3, 0), 64: (12, 0, 0), 70: (8, -3, 0), 76: (12, 0, 0), 90: (0, 0, 0)},
      'jaw': {0: (0, 0, 0), 14: (-5, 0, 0), 26: (4, 0, 0), 34: (8, 0, 0), 46: (0, 0, 0), 60: (-6, 0, 0), 70: (5, 0, 0), 90: (0, 0, 0)},
-     'clav.L': {0: (0, 0, 0), 12: (0, -5, 3), 24: (0, -7, 0), 40: (0, 2, -3), 58: (0, -6, 4), 72: (0, 3, -3), 90: (0, 0, 0)},
-     'clav.R': {0: (0, 0, 0), 14: (0, 4, -3), 26: (0, 7, 0), 42: (0, -2, 3), 62: (0, 7, -5), 76: (0, -3, 3), 90: (0, 0, 0)}},
-    fist(-1, {0: .45, 24: .62, 45: .45, 62: .9, 80: .45, 90: .45}), fist(1, {0: .28, 16: .28, 20: .02, 32: .02, 38: .34, 90: .28}), IDLE_FX), loop=True)
+     'clav.L': {0: (0, 0, 0), 12: (0, 3, -3), 20: (0, -9, 0), 34: (0, -5, 4), 45: (0, 4, -3), 58: (0, -9, 5), 72: (0, 4, -4), 90: (0, 0, 0)},
+     'clav.R': {0: (0, 0, 0), 14: (0, 8, -5), 28: (0, 10, 2), 42: (0, -3, 5), 62: (0, 10, -6), 76: (0, -4, 4), 90: (0, 0, 0)}},
+    fist(-1, {0: .45, 24: .62, 45: .45, 62: .9, 80: .45, 90: .45}), fist(1, {0: .28, 13: .28, 17: .02, 38: .02, 43: .34, 90: .28}), solid(IDLE_FX, HIPS)), loop=True)
 
 # ------------ attack: three-point stance, paws the turf, charges horn first, tosses, trots back, spikes the ball, roars
 
@@ -1787,7 +1809,7 @@ ATT, HIT = 75, 31
 gnd = lambda x, y, z=.2: ('root', (x, y, z), (.25, -.95, -.3), (0, .3, -1), (-1, .1, -.5))
 TIGHT = ('chest', (.5, -.62, 1.44), (-.7, -.7, .1), (-.2, .15, .97), (.8, .5, -.3))
 track('attack', ATT,
-      foot_L={4: FEET['foot.L'], 7: (.54, -.24, .07, 8, 8), 10: (.52, -.32, 0, 0, 6), 25: (.52, -.32, 0, 0, 6), 27: (.5, -.34, .02, 48, 4), 29: (.46, -1.05, .26, 24, 0), 31: (.46, -1.78, 0, -8, 4), 33: (.46, -1.8, 0, 0, 4), 39: (.46, -1.8, 0, 0, 4),
+      foot_L={4: FEET['foot.L'], 7: (.54, -.24, .07, 8, 8), 10: (.52, -.32, 0, 0, 6), 25: (.52, -.32, 0, 0, 6), 27: (.5, -.34, .02, 48, 4), 29: (.46, -1.05, .26, 24, 0), 31: (.46, -1.78, 0, -8, 4), 33: (.46, -1.8, 0, 0, 4), 38: (.46, -1.8, 0, 0, 4),
               43: (.48, -1.3, .2, 14, 6), 47: (.52, -.55, 0, 0, 10), 53: (.56, -.14, .0, 0, 16)},
       foot_R={2: FEET['foot.R'], 6: (-.52, .34, .1, 18, -8), 10: (-.5, .46, 0, 32, -6), 13: (-.5, .3, .16, 36, -6), 15: (-.5, .02, .02, 12, -6), 18: (-.5, .62, .0, 46, -6), 20: (-.5, .34, .18, 38, -6), 22: (-.5, .02, .02, 12, -6),
               25: (-.5, .6, .0, 46, -6), 26: (-.48, .4, .16, 52, -4), 28: (-.44, -.52, .16, 24, 0), 30: (-.44, -.62, 0, 24, -4), 32: (-.46, -.62, 0, 52, -8), 37: (-.46, -.7, 0, 50, -8), 41: (-.48, -.7, .0, 26, -10),
@@ -1802,10 +1824,11 @@ track('attack', ATT,
               56: ('chest', (-.52, -.88, 1.55), (.1, -.7, -.7), (.05, .5, -.85), (-.9, .4, -.1)), 58: ('chest', (-.55, -.7, 1.3), (.1, -.5, -.8), (.05, .6, -.7), (-.9, .4, -.1)),
               62: ('chest', (-1.3, -.42, 2.2), (-.35, -.5, .8), (.5, -.8, -.1), (-.8, .5, -.5)), 67: ('chest', (-1.12, -.5, 1.7), (.0, -.9, .3), (.7, -.3, -.6), (-.9, .5, -.35))},
       ball={42: TUCK, 46: GRIP, 55: (*GRIP, dict(fly=0)), 57: ('root', (-.5, -1.3, .19), (1, 0, 0), (0, 0, 1), dict(fly=1.35, spin=2, axis=(1, 0, 0))), 69: TUCK})
-m.clip('attack', ATT, keys(
-    {'hips': {0: (0, 0, 0, 0, 0, 0), 5: (12, 0, 0, 0, .08, -.02), 10: (38, 0, 0, 0, .12, -.2), 15: (37, 0, 2, .02, .1, -.2), 18: (40, 0, -3, -.03, .06, -.23), 22: (37, 0, 2, .02, .12, -.2), 25: (34, 0, -2, 0, .3, -.27),
+HIPS = {0: (0, 0, 0, 0, 0, 0), 5: (12, 0, 0, 0, .08, -.02), 10: (38, 0, 0, 0, .12, -.2), 15: (37, 0, 2, .02, .1, -.2), 18: (40, 0, -3, -.03, .06, -.23), 22: (37, 0, 2, .02, .12, -.2), 25: (34, 0, -2, 0, .3, -.27),
               28: (32, 0, 0, 0, -.5, -.08), 31: (27, 0, 0, 0, -1.42, -.12), 34: (29, 0, 0, 0, -1.56, -.14), 37: (2, 0, 0, 0, -1.4, -.04), 41: (-2, 0, 0, 0, -1.16, -.0), 45: (2, 0, 0, 0, -.6, .02), 49: (4, 0, 0, 0, -.12, -.05),
-              52: (-6, 0, -6, 0, .06, .02), 56: (24, 0, 8, 0, -.16, -.14), 58: (22, 0, 8, 0, -.14, -.15), 62: (-6, 0, 0, 0, -.02, .0), 66: (-4, 0, 0, 0, 0, .02), 70: (3, 0, 0, 0, .01, -.04), 75: (0, 0, 0, 0, 0, 0)},
+              52: (-6, 0, -6, 0, .06, .02), 56: (24, 0, 8, 0, -.16, -.14), 58: (22, 0, 8, 0, -.14, -.15), 62: (-6, 0, 0, 0, -.02, .0), 66: (-4, 0, 0, 0, 0, .02), 70: (3, 0, 0, 0, .01, -.04), 75: (0, 0, 0, 0, 0, 0)}
+m.clip('attack', ATT, keys(
+    {'hips': HIPS,
      'spine': {0: (0, 0, 0), 10: (10, 0, 0), 25: (8, 0, 0), 31: (3, 0, 0), 34: (5, 0, 0), 37: (-8, 0, 0), 42: (0, 0, 0), 49: (0, 0, 0), 52: (-8, 0, -10), 56: (14, 0, 12), 58: (12, 0, 10), 62: (-10, 0, 0), 67: (-8, 0, 0), 75: (0, 0, 0)},
      'chest': {0: (0, 0, 0), 10: (6, 0, 0), 18: (6, 0, -4), 25: (4, 0, 4), 31: (0, 0, 0), 34: (2, 0, 0), 37: (-14, 0, 0), 42: (2, 0, 0), 49: (0, 0, 0), 52: (-14, 0, -16), 56: (16, 0, 16), 58: (14, 0, 14), 62: (-14, 0, 0), 67: (-11, 0, 0), 75: (0, 0, 0)},
      'neck': {0: (0, 0, 0), 10: (-18, 0, 0), 22: (-18, 0, 0), 25: (-12, 0, 0), 31: (12, 0, 0), 34: (13, 0, 0), 37: (-14, 0, 0), 42: (4, 0, 0), 52: (6, 0, 6), 56: (-6, 0, -6), 62: (-12, 0, 0), 67: (-10, 0, 0), 75: (0, 0, 0)},
@@ -1814,7 +1837,7 @@ m.clip('attack', ATT, keys(
      'jaw': {0: (0, 0, 0), 10: (-7, 0, 0), 26: (-7, 0, 0), 31: (14, 0, 0), 38: (12, 0, 0), 44: (0, 0, 0), 54: (-6, 0, 0), 57: (8, 0, 0), 61: (22, 0, 0), 67: (20, 0, 0), 72: (0, 0, 0)},
      'clav.L': {0: (0, 0, 0), 10: (0, -4, -12), 25: (0, -4, -10), 31: (0, -10, -10), 37: (0, -6, 6), 45: (0, 0, -10), 52: (0, 0, 4), 57: (0, 4, 14), 62: (0, -14, 6), 67: (0, -12, 6), 75: (0, 0, 0)},
      'clav.R': {0: (0, 0, 0), 10: (0, -4, 10), 25: (0, -4, 10), 31: (0, 10, -10), 37: (0, 6, -6), 45: (0, 0, 10), 52: (0, 22, -10), 56: (0, 2, 16), 62: (0, 14, -6), 67: (0, 12, -6), 75: (0, 0, 0)}},
-    fist(-1, {0: .45, 7: .1, 10: .16, 24: .16, 27: 1, 38: 1, 43: .2, 46: .38, 54: .38, 56: .0, 60: .2, 64: .55, 75: .45}), fist(1, {0: .28, 40: .28, 46: .2, 52: .5, 58: .2, 63: .55, 67: .05, 75: .28}), ATT_FX), hit=HIT)
+    fist(-1, {0: .45, 7: .1, 10: .16, 24: .16, 27: 1, 38: 1, 43: .2, 46: .38, 54: .38, 56: .0, 60: .2, 64: .55, 75: .45}), fist(1, {0: .28, 40: .28, 46: .2, 52: .5, 58: .2, 63: .55, 67: .05, 75: .28}), solid(ATT_FX, HIPS)), hit=HIT)
 
 # ------------ defend: flips the ball up, stamps, braces both palms on a rising wall of yard lines, skids under the blow,
 # shoves the wall away, catches the ball without looking and beats his chest
@@ -1825,31 +1848,25 @@ thump = lambda x, y, z: ('chest', (x, y, z), (.85, .1, .35), (.1, .97, -.1), (-.
 track('defend', DEF,
       foot_L={3: FEET['foot.L'], 6: (.68, -.3, .14, 10, 16), 9: (.78, -.42, 0, 0, 20), JOLT: (.78, -.42, 0, 0, 20), 33: (.78, -.19, 0, -5, 20), 36: (.78, -.19, 0, 0, 20), 47: (.78, -.19, 0, 0, 20), 50: (.66, -.17, .1, 8, 18), 53: FEET['foot.L']},
       foot_R={5: FEET['foot.R'], 9: (-.72, .06, .34, -10, -20), 12: (-.8, .04, 0, 0, -24), JOLT: (-.8, .04, 0, 0, -24), 33: (-.8, .28, 0, -5, -24), 36: (-.8, .28, 0, 0, -24), 53: (-.8, .28, 0, 0, -24), 56: (-.66, .2, .1, 8, -22), 59: FEET['foot.R']},
-      hand_L={3: ('chest', (.62, -.72, 1.2), *HL[2:]), 6: ('chest', (.62, -.86, 1.6), *HL[2:]), 10: CROSS(1), 14: PUSH(1, WY + .36), JOLT: PUSH(1, WY + .36), 31: PUSH(1, WY + .6), 39: PUSH(1, WY + .6), 42: PUSH(1, WY + .7, 1.66), 45: PUSH(1, WY + .26, 1.86),
+      hand_L={3: ('chest', (.62, -.72, 1.2), *HL[2:]), 6: ('chest', (.62, -.86, 1.6), *HL[2:]), 10: CROSS(1), 14: PUSH(1, WY + .36), JOLT: PUSH(1, WY + .36), 30: PUSH(1, WY + .74), 35: PUSH(1, WY + .6), 39: PUSH(1, WY + .6), 42: PUSH(1, WY + .7, 1.66), 45: PUSH(1, WY + .26, 1.86),
               50: ('chest', (.6, -.74, 1.42), *HL[2:]), 53: ('chest', (.62, -.62, 1.26), *HL[2:]), 58: HL},
-      hand_R={4: ('chest', (-1.0, -.45, 1.75), (.2, -.7, .7), (.6, -.6, 0), (-.9, .3, -.3)), 10: CROSS(-1), 14: PUSH(-1, WY + .36), JOLT: PUSH(-1, WY + .36), 31: PUSH(-1, WY + .6), 39: PUSH(-1, WY + .6), 42: PUSH(-1, WY + .7, 1.66),
+      hand_R={4: ('chest', (-1.0, -.45, 1.75), (.2, -.7, .7), (.6, -.6, 0), (-.9, .3, -.3)), 10: CROSS(-1), 14: PUSH(-1, WY + .36), JOLT: PUSH(-1, WY + .36), 30: PUSH(-1, WY + .74), 35: PUSH(-1, WY + .6), 39: PUSH(-1, WY + .6), 42: PUSH(-1, WY + .7, 1.66),
               45: PUSH(-1, WY + .26, 1.86), 50: thump(-.8, -.85, 1.98), 53: thump(-.33, -.72, 1.9), 56: thump(-.78, -.85, 1.98), 59: thump(-.33, -.72, 1.9), 61: thump(-.6, -.8, 1.8)},
       ball={3: TUCK, 6: (*TUCK, dict(fly=1.9, spin=3, axis=(1, 0, 0))), 50: TUCK})
-m.clip('defend', DEF, keys(
-    {'hips': {0: (0, 0, 0, 0, 0, 0), 3: (4, 0, 0, 0, .02, -.06), 6: (-2, 0, 0, .03, .03, .02), 12: (4, 0, 0, 0, -.14, -.17), 16: (2, 0, 0, 0, -.12, -.13), 25: (3, 0, 0, 0, -.14, -.15), JOLT: (3, 0, 0, 0, -.14, -.15), 30: (-4, 0, 0, 0, .15, -.17),
+HIPS = {0: (0, 0, 0, 0, 0, 0), 3: (4, 0, 0, 0, .02, -.06), 6: (-2, 0, 0, .03, .03, .02), 12: (4, 0, 0, 0, -.14, -.17), 16: (2, 0, 0, 0, -.12, -.13), 25: (3, 0, 0, 0, -.14, -.15), JOLT: (3, 0, 0, 0, -.14, -.15), 30: (-3, 0, 0, 0, .1, -.17),
               35: (4, 0, 0, 0, .04, -.18), 39: (3, 0, 0, 0, .04, -.16), 42: (2, 0, 0, 0, .2, -.18), 45: (15, 0, 0, 0, -.2, -.08), 48: (8, 0, 0, 0, -.02, -.02), 50: (-3, 0, 0, 0, .02, .0), 53: (-1, 0, 2, 0, .02, -.02), 56: (-5, 0, -2, 0, .02, .01),
-              59: (-1, 0, 2, 0, .02, -.02), 65: (0, 0, 0, 0, 0, 0)},
-     'spine': {0: (0, 0, 0), 6: (-4, 0, 0), 12: (3, 0, 0), JOLT: (3, 0, 0), 30: (-6, 0, 0), 35: (4, 0, 0), 42: (-3, 0, 0), 45: (6, 0, 0), 50: (-6, 0, 0), 60: (-5, 0, 0), 65: (0, 0, 0)},
+              59: (-1, 0, 2, 0, .02, -.02), 65: (0, 0, 0, 0, 0, 0)}
+m.clip('defend', DEF, keys(
+    {'hips': HIPS,
+     'spine': {0: (0, 0, 0), 6: (-4, 0, 0), 12: (3, 0, 0), JOLT: (3, 0, 0), 30: (-4, 0, 0), 35: (4, 0, 0), 42: (-3, 0, 0), 45: (6, 0, 0), 50: (-6, 0, 0), 60: (-5, 0, 0), 65: (0, 0, 0)},
      'chest': {0: (0, 0, 0), 6: (-6, 0, 0), 12: (4, 0, 0), JOLT: (3, 0, 0), 30: (-7, 0, 0), 35: (4, 0, 0), 42: (-3, 0, 0), 45: (6, 0, 0), 50: (-9, 0, -4), 53: (-3, 0, 5), 56: (-10, 0, -4), 59: (-3, 0, 5), 65: (0, 0, 0)},
      'neck': {0: (0, 0, 0), 6: (-4, 0, 0), 12: (2, 0, 0), JOLT: (2, 0, 0), 30: (10, 0, 0), 42: (2, 0, 0), 50: (-6, 0, 0), 60: (-5, 0, 0), 65: (0, 0, 0)},
      'head': {0: (0, 0, 0), 6: (-10, 0, 0), 12: (3, 0, 0), 24: (2, 0, 0), JOLT: (2, 0, 0), 30: (20, 0, 0), 35: (4, 0, 0), 42: (8, 0, 0), 45: (-6, 0, 0), 50: (-10, 0, 0), 53: (-4, 0, 0), 56: (-12, 0, 0), 59: (-4, 0, 0), 65: (0, 0, 0)},
      'jaw': {0: (0, 0, 0), 5: (6, 0, 0), 11: (-8, 0, 0), 41: (-8, 0, 0), 45: (16, 0, 0), 60: (14, 0, 0), 65: (0, 0, 0)},
      'clav.L': {0: (0, 0, 0), 6: (0, -6, 0), 12: (0, -4, -14), 30: (0, -8, -20), 45: (0, -4, -20), 52: (0, 0, 0)},
      'clav.R': {0: (0, 0, 0), 6: (0, 10, 0), 12: (0, 4, 14), 30: (0, 8, 20), 45: (0, 4, 20), 50: (0, 8, 2), 53: (0, 2, 12), 56: (0, 8, 2), 59: (0, 2, 12), 65: (0, 0, 0)}},
-    fist(-1, {0: .45, 6: .2, 10: .9, 13: .05, 45: .0, 50: 1, 59: 1, 65: .45}), fist(1, {0: .28, 3: .28, 6: .0, 10: .9, 13: .05, 45: .0, 50: .28}), DEF_FX), guard=(13, 45))
+    fist(-1, {0: .45, 6: .2, 10: .9, 13: .05, 45: .0, 50: 1, 59: 1, 65: .45}), fist(1, {0: .28, 3: .28, 6: .0, 10: .9, 13: .05, 45: .0, 50: .28}), solid(DEF_FX, HIPS)), guard=(13, 45))
 
 if __name__ == '__main__':
     declutter()
-    m.finish(ao=0 if '--fast' in sys.argv else .55, card=dict(clip='attack', frame=30, yaw=35, pitch=6))
-    if '--probe' in sys.argv:
-        for clip, frs in (('attack', (28, 29, 30, 31, 34, 37)), ('defend', (12, 27, 30))):
-            for f in frs:
-                m.pose(clip, f)
-                pb = m.arm.pose.bones['head']
-                M = pb.matrix @ pb.bone.matrix_local.inverted()
-                print('PROBE', clip, f, 'horn', [round(x, 2) for x in M @ V(0, -1.21, 3.42)], 'jaw', [round(x, 2) for x in M @ V(0, -1.2, 2.0)])
+    m.finish(card=dict(clip='attack', frame=24, yaw=43, pitch=4, zoom=1.42, shift=(-.065, 0)))
