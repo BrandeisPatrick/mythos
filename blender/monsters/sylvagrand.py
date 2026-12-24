@@ -540,6 +540,8 @@ class Stage:
             c = {n: pchip_(a, b, float(f)) for n, (a, b) in tr.items()}
             if extra:
                 extra(f, c)
+            if s.st is None and f == 0:                # every later clip starts and ends in the first pose of idle
+                first = c
             s.over = 0
             bodies.append(s.solve(c))
             worst = max(worst, (s.over, f))
@@ -547,7 +549,7 @@ class Stage:
             print(f'  {name}: a limb is {worst[0]:.2f} m too short at frame {worst[1]}')
         s.swing(bodies, L, loop)
         if s.st is None:
-            s.st = bodies[0]
+            s.st, s.base = bodies[0], first
             s.m.stance({b: dict(rot=_e(s.st['q'][b]), loc=tuple(s.st['l'][b]), scale=s.st['s'].get(b, 1)) for b in s.main})
         S = s.st
         if not loop:                               # hand over to the idle clip without a jump
@@ -562,7 +564,7 @@ class Stage:
             out[f] = {b: dict(rot=_e(B['q'][b] @ S['q'][b].inverted()), loc=tuple(B['l'][b] - S['l'][b]), scale=B['s'].get(b, 1)) for b in s.main}
         for b, a0, a1, g in (fx(bodies) if fx else ()):
             H = np.array(s.H[b])
-            for f in range(max(a0, 1), min(a1, L - 1) + 1):
+            for f in range(max(a0, 0 if name == 'summon' else 1), min(a1, L - 1) + 1):          # an entrance may open on an effect
                 if loop and f % 2:
                     continue
                 p, r, z = g(f, (f - a0) / max(a1 - a0, 1))
@@ -1308,6 +1310,32 @@ def defend_fx(B):
     return out
 
 
+# The entrance: he kneels like an old stump, his heart kindles, he rises, throws his arms wide, and one step shakes the ground.
+kneel = {'hips@': (0, .06, -.46), 'hips': (26, 0, 0), 'spine': (18, 0, 0), 'chest': (16, 0, 0), 'neck': (8, 0, 0), 'head': (4, 0, 0), 'jaw': (0, 0, 0), 'heart#': (.7,), **FEET,
+         '>arm.L': (.92, -1.02, .50, 6, 0, 0), '>arm.R': (-.92, -1.02, .50, -6, 0, 0), '|arm.L': (1, .45, .3), '|arm.R': (-1, .45, .3), **lr('clav', 0, 8, -8)}
+wide = {'hips@': (0, .06, -.07), 'hips': (-3, 0, 0), 'spine': (-6, 0, 0), 'chest': (-10, 0, 0), 'neck': (-2, 0, 0), 'head': (-30, 0, 0), 'jaw': (20, 0, 0), 'heart#': (1.4,), **lr('clav', 0, -10, 6),
+        '>arm.L': (1.84, -.52, 2.05, 20, -90, -20), '>arm.R': (-1.84, -.52, 2.05, -20, -90, 20), '|arm.L': (.6, .5, -.8), '|arm.R': (-.6, .5, -.8)}
+SUM = {
+    0: {**kneel}, 9: {**kneel},
+    13: {**kneel, 'hips@': (0, .05, -.50), 'heart#': (1.3,)},
+    18: {**kneel, 'hips@': (0, .02, -.42), 'head': (-20, 0, 0), 'heart#': (1.0,)},
+    25: {'hips@': (0, -.02, -.22), 'hips': (14, 0, 0), 'spine': (10, 0, 0), 'chest': (8, 0, 0), 'neck': (-4, 0, 0), 'head': (-34, 0, 0), '>arm.L': (1.24, -.92, .98, 10, -20, 0), '>arm.R': (-1.24, -.92, .98, -10, -20, 0), 'heart#': (1.2,)},
+    34: {**wide}, 42: {**wide, 'chest': (-12, 0, 0), 'jaw': (23, 0, 0)},
+    46: {'>leg.L': (.56, -.18, .40, 12, 10, 0), 'hips@': (-.06, .03, -.10), 'jaw': (6, 0, 0), 'chest': (-2, 0, -2)},
+    50: {'>leg.L': (.50, -.10, .17, 12, 0, 0), '>leg.R': (-.58, .14, .17, -21, 0, 0), 'hips@': (.02, .0, -.17), 'hips': (9, 0, -4), 'spine': (6, 0, 0), 'chest': (6, 0, -3), 'neck': (-4, 0, 2), 'head': (-36, 0, 4), 'jaw': (0, 0, 0), 'heart#': (1.1,), 'clav.L': (0, 0, 0), 'clav.R': (0, 0, 0),
+         '>arm.L': (1.40, -.60, 1.02, 18, -18, 0), '>arm.R': (-1.44, -.40, .94, -14, -12, 0), '|arm.L': (.8, .7, .1), '|arm.R': (-.8, .7, .1)},
+    55: {'>leg.R': (-.55, .16, .23, -22, 5, 0)}, 59: {'>leg.R': (-.52, .18, .17, -22, 0, 0)},
+}
+
+
+def summon_fx(B):
+    return [('fx_glow', 10, 46, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 4, 0), lerp(f, (10, 14, 18, 34, 42, 46), (.2, 1.2, .9, 1.35, 1.3, .1)))),
+            ('fx_motes', 12, 40, lambda f, t: ((0, 0, .1 + 1.3 * t), (0, 0, 110 * t), (1.0 + .5 * t ** .5) * float(smoothstep(t, 0, .15)) * (1 - float(smoothstep(t, .7, 1))))),
+            ('fx_ring2', 32, 44, lambda f, t: ((0, 0, .06), (0, 0, 0), (1.0 + 1.0 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
+            ('fx_ring', 50, 61, lambda f, t: ((.50, -.15, .05), (0, 0, 0), (.45 + .85 * t ** .6) * (1 - float(smoothstep(t, .65, 1)))))]
+
+
+S.clip('summon', 65, SUM, fx=summon_fx)
 S.clip('defend', 74, DEF, fx=defend_fx, guard=(16, 46))
 
 if __name__ == '__main__':
