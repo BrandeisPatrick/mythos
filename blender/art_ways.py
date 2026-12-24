@@ -171,6 +171,23 @@ def blade(a, b, width, bow, mat, side=(0, -1, 0), n=24):
     return mesh(V, F, mat, False, 'blade')
 
 
+def amber(core='#ffb52e', rim='#a83c00', power=.28):
+    """Honey: light gathers in the middle, the edges are deep and dark, the surface is wet."""
+    m = solid(rim, .06)
+    nt, N, L = nodes(m)
+    p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    lw, r = N('ShaderNodeLayerWeight'), N('ShaderNodeValToRGB')
+    lw.inputs[0].default_value = .45
+    L(lw.outputs['Facing'], r.inputs[0])
+    e = r.color_ramp.elements
+    e[0].color, e[1].color = rgb(core), rgb(rim); e[0].position, e[1].position = .05, .75
+    L(r.outputs[0], p.inputs['Emission Color']); L(r.outputs[0], p.inputs['Base Color'])
+    p.inputs['Emission Strength'].default_value = power
+    p.inputs['Coat Weight'].default_value, p.inputs['Coat Roughness'].default_value = 1, .02
+    m.cycles.emission_sampling = 'NONE'
+    return m
+
+
 def syrup(blobs, mat, res=.035):
     """Something thick that runs together: a list of (point, radius)."""
     d = bpy.data.metaballs.new('syrup'); d.resolution, d.render_resolution, d.threshold = res, res, .3
@@ -283,7 +300,7 @@ def bramble(path, r, bark, thorn, vein=None, seed=1, every=5, grow=1.0):
         L = R[i] * g.uniform(2.2, 3.4)
         tube([P[i] + o * R[i] * .7 + (o * L + d * L * .5 * t) * t for t in (0, .25, .5, .75, 1)], [R[i] * f for f in (.62, .40, .23, .1, .004)], thorn, 10)
     if vein:
-        tube([p + (eye - p).normalized() * q * .92 for p, q in zip(P, R)], [q * .13 for q in R], vein, 8)
+        tube([p + (eye - p).normalized() * q * .99 for p, q in zip(P, R)], [q * .11 for q in R], vein, 8)
 
 
 def smooth(points, n=60):
@@ -500,12 +517,15 @@ def way_sports():
 def way_magician():
     """Arcane Rite: tablets circle the emblem, each brighter than the last, and a new one just leaps out of it."""
     stage('magician', sky=.2, dark=.4, at=(7, 0, 0))
-    hero('ozymar', 'summon', .8, at=(-.45, 1.2, -.62), face=8, size=1.75, glow=1.2)
+    h = hero('ozymar', 'summon', .8, at=(-.45, 1.2, -.62), face=8, size=1.75, glow=1.2)
+    freeze(h)
+    for k in range(3):                                             # his own tablets stay out of the picture
+        h['rig'].pose.bones[f'tab{k}'].scale = (.001,) * 3
     at = V3((-.05, 0, 1.72))
     c = coin('magician', at, .92, face=-10, tilt=-6, spin=10)
-    camera((-.3, -5.0, 1.2), (.05, 0, 2.2), lens=37, focus=(.2, -.2, 2.1), f=5, roll=-6)
+    camera((-.3, -5.0, .95), (.05, 0, 1.88), lens=37, focus=(.2, -.2, 1.9), f=5, roll=-6)
     frame, slab = solid('#e0c088', .5), solid('#4a2f86', .45)
-    turn = Euler((.62, -.30, 0)).to_matrix()
+    turn = Euler((.46, -.34, 0)).to_matrix()
     face = bpy.context.scene.camera.rotation_euler.to_matrix()
     n = 6
     for k in range(n):
@@ -513,11 +533,11 @@ def way_magician():
         p = at + turn @ V3((1.62 * math.cos(a), 1.62 * math.sin(a), 0))
         g = k / (n - 1)
         tablet(p, face @ Euler((.15 * math.sin(a), .45 * math.cos(a), .25 * math.sin(2 * a))).to_matrix(), .42 + .12 * g, k, '#ffcf80' if g > .6 else '#c8a0ff', 1 + 7 * g ** 2, frame, slab)
-    P = on(c, .75, -.35, .15)
-    q = V3((1.05, -1.5, 1.75))
+    P = on(c, .62, .55, .15)
+    q = V3((1.02, -1.5, 2.55))
     sweep([P, P.lerp(q, .5) + V3((.05, 0, .15)), q], [.25, .55, .5], '#ffb050', 4, '#fff0c8', seed=3)
-    tablet(q, face @ Euler((-.25, .35, -.28)).to_matrix(), .52, 4, '#fff2d0', 9, frame, slab)
-    lamp('POINT', q + V3((-.1, .35, .1)), '#ffc070', 1.4, size=.2)
+    tablet(q, face @ Euler((-.25, .35, -.28)).to_matrix(), .60, 4, '#fff2d0', 7, solid('#ffe6b0', .4, 0, '#ffb450', .8), solid('#6a4090', .4, 0, '#c070ff', .35))
+    lamp('POINT', q + V3((-.3, .4, -.2)), '#ffc070', 1.0, size=.2)
     lamp('POINT', at + V3((-1.2, .6, .5)), '#a070ff', 1.6, size=.4)
     lamp('AREA', (-4, -3, 4.5), '#ffe0c8', 3.5, to=(-.4, .5, 2.4), size=1.4)
     lamp('SPOT', (1.5, 5, 6.5), '#b48aff', 34, to=(-.4, .5, 2.2), size=.4, angle=50)
@@ -528,7 +548,7 @@ def way_magician():
 @art
 def way_candy():
     """Honeyed Chains: the bat sticks to the emblem, and the honey pulls threads."""
-    stage('candy', sky=1.1, dark=1.0, at=(7, 0, 0))
+    stage('candy', sky=.7, dark=.6, at=(7, 0, 0))
     h = hero('clobberack', 'attack', 1.5, at=(2.0, -.1, -.62), face=-14, size=1.16)
     rig = h['rig']; e = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones['bat']
     lo, hi = rig.matrix_world @ e.head, rig.matrix_world @ e.tail
@@ -536,8 +556,8 @@ def way_candy():
     h['root'].location += shift; lo += shift; hi += shift
     bpy.context.view_layer.update()
     c = coin('candy', hi + V3((-1.36, .5, .02)), .95, face=16, tilt=-2, spin=-10)
-    camera((-.1, -5.2, 1.0), (.14, 0, 2.15), lens=38, focus=(-.3, .3, 2.3), f=5, roll=6)
-    honey = solid('#ff9a12', .07, 0, '#ff7a08', .35)
+    camera((-.1, -5.2, 1.0), (-.06, 0, 2.18), lens=35, focus=(-.3, .3, 2.3), f=5, roll=-14)
+    honey = amber()
     g = np.random.RandomState(4)
     # a crust on the right half of the emblem, running down over the rim
     B = []
@@ -551,7 +571,7 @@ def way_candy():
     for k in range(20):
         a, r, t = g.uniform(-1.0, 1.1), g.uniform(.72, 1.05), g.uniform(.6, 1.0)
         thread(on(c, r * math.cos(a), r * math.sin(a), .14), lo + (hi - lo) * t + V3(g.normal(0, .06, 3)), g.uniform(.04, .45), g.uniform(.035, .10), honey)
-    lamp('AREA', (-3.5, -4.5, 4), '#fff0e0', 7, to=(-.4, 0, 2.0), size=1.8)
+    lamp('AREA', (-3.5, -4.5, 4), '#fff0e0', 4.5, to=(-.4, 0, 2.0), size=1.8)
     lamp('AREA', (4, -3, 2.5), '#ffb0d0', 5, to=(.8, 0, 1.8), size=2)
     lamp('SPOT', (.5, 5, 5.5), '#ffd48a', 50, to=(-.3, .3, 2.2), size=.4, angle=50)
     mist(.004, '#ffc8dc', hi=(20, 25, 9))
@@ -636,7 +656,7 @@ def way_arcade():
     for n in ('fore.R',):
         h['rig'].pose.bones[n].scale = (.001,) * 3
     base = link(bpy.data.objects.new('base', None))
-    base.location, base.rotation_euler = (-.62, -.1, 2.3), Euler((math.radians(90), 0, math.radians(14)))
+    base.location, base.rotation_euler = (-.62, -.1, 2.3), Euler((math.radians(90), 0, math.radians(-4)))
     bpy.context.view_layer.update()
     M, g, u = base.matrix_world, np.random.RandomState(5), .125
     heart = ('.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...')
@@ -659,7 +679,7 @@ def way_arcade():
                 R = Euler(g.normal(0, 1.3 * min(1, q * 2), 3)).to_matrix()
             sets.setdefault((kind, dead), []).append((M @ p, s, M.to_3x3() @ R))
     look = {'rim': ('#c08a4a', .28, .95), 'gold': ('#ffcf6a', .25, .9), 'enamel': ('#17a8d4', .3, 0), 'heart': ('#fff4e0', .4, 0)}
-    grey = {'rim': '#5a5c62', 'gold': '#6c6e74', 'enamel': '#23262c', 'heart': '#c4c6cc'}
+    grey = {'rim': '#5a5c62', 'gold': '#6c6e74', 'enamel': '#23262c', 'heart': '#8f9299'}
     for (kind, dead), items in sets.items():
         c, ro, me = look[kind]
         cubes(items, solid(grey[kind], .7) if dead else solid(c, ro, me, *(('#ffe8c8', .35) if kind == 'heart' else ('#17a8d4', .12) if kind == 'enamel' else ())))
@@ -671,7 +691,7 @@ def way_arcade():
         p = a0.lerp(goal, t) + V3(g.normal(0, .05 + .16 * t, 3))
         (lit if k % 6 == 0 else arm).append((p, .15 * (1.25 - .55 * t) * g.uniform(.7, 1.15), (M.to_3x3() @ Euler(g.normal(0, .15 + 1.0 * t, 3)).to_matrix())))
     cubes(arm, solid('#2f8fb8', .35, .2)); cubes(lit, solid('#ffe9b0', .3, 0, '#ffdf90', 2.5))
-    camera((-.3, -4.9, 1.2), (.1, 0, 2.2), lens=36, focus=(-.3, 0, 2.2), f=5, roll=-6)
+    camera((-.3, -4.9, 1.0), (.2, 0, 2.2), lens=41, focus=(-.3, 0, 2.2), f=5, roll=-6)
     sweep([goal + V3((-.5, .3, -.2)), goal.lerp(a0, .5) + V3((0, .25, .15)), a0 + V3((.1, .2, .1))], [.3, .8, .6], '#4ae0ff', 2.6, '#e8fbff', seed=4)
     lamp('POINT', goal.lerp(a0, .5) + V3((.1, -.9, .2)), '#8feaff', .8, size=.3)
     lamp('AREA', (-3, -4.5, 4.5), '#ffeedd', 3.5, to=(-.1, 0, 2.2), size=1.6)
@@ -746,15 +766,18 @@ def way_garden():
     bpy.context.view_layer.update()
     at = lambda x, y, z: S.matrix_world @ V3((x, y, z))
     bark, thorn, vein = solid('#2b4420', .6), solid('#7a4a34', .5), shine('#ff1020', 3.2)
+    petal = solid('#8e0618', .55, 0, '#ff1020', .05)
+    for m, k in ((bark, 1.6), (thorn, 1.0), (petal, .9), (dead, 1.3), (dull, 1.3)):
+        age(m, next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), k)
     head = V3((-.98, -.9, 3.1)); look = V3((.42, -1, .12))
     wind = lambda a0, a1, n, w, f: [on(c, (1.03 + w * math.cos(f * a)) * math.cos(a), (1.03 + w * math.cos(f * a)) * math.sin(a), w * math.sin(f * a) - .02) for a in np.linspace(a0, a1, n)]
     bramble(smooth([at(.9, -.25, .0), at(.5, .15, .40), at(-.1, .28, .42), at(-.75, .55, .2)] + wind(-.35, 2.7, 24, .26, 4) + [head + V3((.05, .55, -.75)), head + V3((-.05, .15, -.1))], 140), .115, bark, thorn, vein, 1, 5, .3)
     bramble(smooth([at(-.9, -.75, -.1), at(-.3, -.42, .40), at(.45, -.30, .36), at(.98, .25, -.1), on(c, 1.35, .75, -.2)] + wind(.55, -3.9, 30, .24, 5) + [on(c, -1.35, .55, .2), head + V3((-.25, .4, -.55))], 140), .10, bark, thorn, vein, 2, 5, .3)
-    bramble(smooth([(-1.9, .4, .2), (-1.3, .2, .9)] + wind(3.7, 5.6, 20, .27, 4) + [at(-.3, 1.0, .3)], 110), .085, bark, thorn, None, 3, 5)
-    bloom(head, .72, look, solid('#b00a22', .5, 0, '#ff1020', .12), rings=((4, .30, 1.0), (5, .50, .85), (6, .72, .62), (7, .95, .38), (8, 1.15, .1)))
+    bramble(smooth([(-2.6, .9, 1.5), (-1.7, .5, 1.05)] + wind(3.5, 5.3, 20, .27, 4) + [at(-.2, -.2, -.3), at(.3, -1.2, -.4)], 110), .085, bark, thorn, vein, 3, 4, .5)
+    bloom(head, .72, look, petal, rings=((4, .30, 1.0), (5, .50, .85), (6, .72, .62), (7, .95, .38), (8, 1.15, .1)))
     orb(head + look.normalized() * .14, .08, '#ff5a4a', 3, '#ffd0a0')
     lamp('POINT', head + look * .6, '#ff4a48', .35, size=.15)
-    lamp('AREA', (-3.5, -4.5, 4.5), '#fff0dc', 4.5, to=(-.2, 0, 2.1), size=1.4)
+    lamp('SPOT', (-3.5, -4.5, 4.2), '#fff0dc', 14, to=(-.1, 0, 2.3), size=1.0, angle=32)
     lamp('AREA', (3.5, -3, 3), '#d8e4ff', 2.0, to=(1.2, -.5, 1.2), size=1.4)
     lamp('SPOT', (1, 5.5, 6), '#d8ffb0', 45, to=(.2, .2, 2.0), size=.4, angle=50)
     sparks(24, (-2, -1.5, 1), (2, 2, 4), '#ff5a5a', .008, 6, 3, (-1, 0, 1), .3, 5, near=2)

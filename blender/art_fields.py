@@ -38,6 +38,29 @@ def trim(*keep):
             b.to_mesh(o.data); b.free()
 
 
+def stand(h, x, y, z=0.0):
+    """Puts a hero so that the middle of its body is over (x, y) and its lowest point at z, wherever its clip has carried it."""
+    lo, hi = box_of(h); h['root'].location += V3((x - (lo.x + hi.x) / 2, y - (lo.y + hi.y) / 2, z - lo.z)); bpy.context.view_layer.update()
+    return h
+
+
+def nod(h, up=25, turn=0, bone='head'):
+    """Lifts the head of a hero by some degrees and turns it (to its own left), whatever its clip says; the rest keeps the pose."""
+    rig = h['rig']; bpy.context.view_layer.update()
+    e = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()); keep = {b.name: b.matrix_basis.copy() for b in e.pose.bones}
+    for t in list(rig.animation_data.nla_tracks):
+        rig.animation_data.nla_tracks.remove(t)
+    for b in rig.pose.bones:
+        b.matrix_basis = keep[b.name]
+    bpy.context.view_layer.update()
+    b = next((b for b in rig.pose.bones if b.name == bone), None) or next(b for b in rig.pose.bones if bone in b.name)
+    back = rig.matrix_world.inverted().to_3x3() @ h['root'].matrix_world.to_3x3(); x, z = (back @ V3((1, 0, 0))).normalized(), (back @ V3((0, 0, 1))).normalized()
+    R = Matrix.Rotation(math.radians(turn), 4, z) @ Matrix.Rotation(math.radians(-up), 4, x); p = Matrix.Translation(b.matrix.translation)
+    b.matrix = p @ R @ p.inverted() @ b.matrix
+    bpy.context.view_layer.update()
+    return h
+
+
 def geo(g, mat, smooth=True, sharp=None):
     o = mesh(g.v, g.f, mat, smooth)
     if sharp:
@@ -358,58 +381,72 @@ def dragon():
     sparks(40, (-4, -1, 0), (4, 7, 6), '#ff8a30', .014, 9, 3, (.3, 0, 1), .3, 4)
 
 
-def constellation(h, at, wide, n=150, tol=2.2, color='#cdbcff', star='#fff2d0', r=.045, line=.014, more=30):
-    """The outline of a hero as stars joined by thin lines, a breath of light between them, and some stars inside."""
-    hit, dep, col, s = seen(frozen(h), wide, n); g = np.random.RandomState(5)
+def constellation(h, at, wide, n=190, tol=2.4, color='#b9a8ff', star='#fff2d0', r=.045, line=.010, more=40):
+    """A hero drawn in the night sky: stars of very different size, a few thin lines between them, star dust where the figure has folds."""
+    hit, dep, col, s = seen(frozen(h), wide, n); g = np.random.RandomState(11)
     put = lambda q: V3((at[0] + (q[0] - n / 2) * s, at[1], at[2] + q[1] * s))
     S = []
     for P in outline(hit, tol)[:4]:
-        for a, b in zip(P, np.roll(P, -1, 0)):
-            A, B = put(a), put(b); d = B - A; S.append((A, 1.0))
-            if d.length > .12:
-                bare(tube([A + d * .06, B - d * .06], line, shine(color, 1.8, .9), 6))
-    J = np.argwhere(hit & (np.abs(np.gradient(dep, axis=1)) > .08)); g.shuffle(J)
+        for k, (a, b) in enumerate(zip(P, np.roll(P, -1, 0))):
+            A, B = put(a), put(b); d = B - A
+            if g.rand() < .8:
+                S.append((A, 1.0))
+            if d.length > .12 and g.rand() < .58:
+                bare(tube([A + d * .10, B - d * .10], line, shine(color, 1.4, .8), 6))
+    J = np.argwhere(hit & (np.abs(np.gradient(dep, axis=1)) > .06)); g.shuffle(J)
     S += [(put((i, j)), .6) for j, i in J[:more]]
     for p, z in S:
-        k = r * z * math.exp(g.normal(0, .5)); bare(orb(p, k, star, 6, '#ffffff'))
+        k = min(r * z * math.exp(g.normal(0, .8)), .13); bare(orb(p, k, star, 6, '#ffffff'))
         if k > r * 1.7:
             halo(p, k * 5, color, .5, 2.4)
-    k = Geo()  # the breath of light: brighter where the figure has folds
-    e = np.clip(np.abs(np.gradient(dep, axis=1)) * 5 + np.abs(np.gradient(dep, axis=0)) * 5, 0, 1)
-    for j, i in np.argwhere(hit & (e > .07) & (g.rand(*hit.shape) < .85)):
-        p = put((i + .5, j + .5)) + V3((g.normal(0, .02), .1, g.normal(0, .02))); z = s * (.10 + .22 * e[j, i]) * g.uniform(.6, 1.3)
+    k, e = Geo(), np.clip(np.abs(np.gradient(dep, axis=1)) * 5 + np.abs(np.gradient(dep, axis=0)) * 5, 0, 1)
+    rim = hit & ~(np.roll(hit, 2, 0) & np.roll(hit, -2, 0) & np.roll(hit, 2, 1) & np.roll(hit, -2, 1))
+    for j, i in np.argwhere(hit & ((e > .05) | rim | (g.rand(*hit.shape) < .10)) & (g.rand(*hit.shape) < .8)):
+        p = put((i + .5, j + .5)) + V3((g.normal(0, .05), .1, g.normal(0, .05))); z = s * (.16 + .26 * max(e[j, i], .7 * rim[j, i])) * math.exp(g.normal(0, .45))
         k.box(p, (z, .01, z), r=0)
-    bare(geo(k, shine(color, 2.2, .8), False))
+    bare(geo(k, shine(color, 1.7, .8), False))
 
 
 def magician():
-    """Tower of Hours, deep night: stars joined by thin lines draw the Bibliarch over the open book."""
+    """Tower of Hours, deep night: over the open book the stars join into the wings of the Bibliarch, and their light falls on the little one."""
     stage('magician', sky=.10, dark=.35, keep=())
-    camera((.9, -5.6, 1.3), (-.05, 0, 2.25), lens=30, focus=(0, -.3, 1.0), f=7, roll=4)
-    constellation(hero('bibliarch', 'idle', .3, face=0), (-.5, 9.0, 1.3), 12.0)
-    halo((-.5, 11, 6.5), 9, '#4a2cc0', .45, 1.5)
+    camera((.9, -5.6, 1.2), (-.05, 0, 1.75), lens=30, focus=(0, -.3, 1.0), f=8, roll=4)
+    constellation(hero('bibliarch', 'idle', .3, face=0), (-2.2, 9.0, 1.7), 10.2)
+    halo((-2.2, 11, 6.5), 8, '#4a2cc0', .40, 1.5)
+    tw, li = Geo(), Geo()  # the tower with its lit clock, far away
+    x, y = 5.6, 20
+    tw.lathe([(1.9, 0), (1.7, 7.2), (2.1, 7.5), (2.1, 10.6), (2.4, 10.9), (2.4, 11.2), (.05, 16.5)], (x, y, -4), 10); tw.lathe([(.6, 0), (.55, 3.6), (.8, 3.8), (.04, 6.4)], (x - 2.6, y, -1), 8)
+    geo(tw, solid('#1a1240', .8, glow='#1a1240', power=.6), True, 30)
+    disc((x - .15, y - 2.3, 5.1), 1.25, '#ffdf9a', 1.6); hands = Geo()
+    for a, l in ((.0, 1.0), (1.05, .7)):
+        hands.tube([(x - .15, y - 2.4, 5.1), (x - .15 + l * math.sin(a), y - 2.4, 5.1 + l * math.cos(a))], .07, 6)
+    for k in range(12):
+        a = TAU * k / 12; hands.blob((x - .15 + 1.05 * math.sin(a), y - 2.4, 5.1 + 1.05 * math.cos(a)), (.07, .05, .07), 1, 0, 6)
+    geo(hands, solid('#1a1030', .8))
+    for a, b in ((-.5, 1.2), (.5, 0), (-.3, -1.4)):
+        li.box((x + a, y - 1.95, b), (.26, .1, .7), r=.02)
+    geo(li, shine('#ffcf80', 2.0))
     page = lambda X: .42 * np.exp(-((np.abs(X) - 1.1) / .9) ** 2) - .42 * np.exp(-(X / .22) ** 2)
     ink, paper = Geo(), Geo()
     for k in range(14):  # a thick open book: many sheets, the edges a little uneven
-        x = np.linspace(-2.7 - .02 * (k % 3), 2.7 + .02 * ((k + 1) % 3), 60); z = page(x) - .05 - .045 * k
-        for y0, y1 in ((-1.75 + .02 * (k % 2), 1.75),):
-            paper.grid(np.stack([np.stack([x, 0 * x + y, z], -1) for y in (y0, y1)]))
+        u = np.linspace(-2.7 - .02 * (k % 3), 2.7 + .02 * ((k + 1) % 3), 60); z = page(u) - .05 - .045 * k
+        paper.grid(np.stack([np.stack([u, 0 * u + v, z], -1) for v in (-1.75 + .02 * (k % 2), 1.75)]))
     g = np.random.RandomState(2)
     for side in (-1, 1):
         for k in range(13):
-            a, b = .42, g.uniform(1.7, 2.35); x = side * np.linspace(a, b, 24); y = 1.45 - k * .235
-            ink.grid(np.stack([np.stack([x, 0 * x + y + q, page(x) - .035], -1) for q in (-.03, .03)]))
-    geo(paper, solid('#cbb88e', .85)); geo(ink, solid('#3a2460', .7, glow='#8a5cff', power=.5))
+            u = side * np.linspace(.42, g.uniform(1.7, 2.35), 24); v = 1.45 - k * .235
+            ink.grid(np.stack([np.stack([u, 0 * u + v + q, page(u) - .035], -1) for q in (-.03, .03)]))
+    geo(paper, stone('page', '#a8946c', '#d0bd94', .9, 2.0, .3, cracks=0)); geo(ink, solid('#3a2460', .7, glow='#8a5cff', power=.35))
     c = Geo(); c.box((0, 0, -1.0), (5.9, 3.9, .3), r=.08); geo(c, solid('#2a1440', .5), True, 30)
-    hero('morelin', 'summon', .87, at=(-.55, 0, .20), face=18, size=1.35, glow=.9)
-    lamp('SPOT', (-1.5, 5, 6), '#a88cff', 34, to=(0, 0, 1), size=.5, angle=46)
-    lamp('AREA', (1.2, -4.4, 2.0), '#ffd9a0', 4.0, to=(-.5, 0, 1), size=1.6)
+    stand(hero('morelin', 'summon', .87, face=22, size=1.62, glow=.6), -.45, -.2, .20)
+    lamp('AREA', (-1.3, 6.5, 6.5), '#b4a0ff', 60, to=(-.3, 0, 1), size=4); lamp('SPOT', (-3.6, 3.5, 3.6), '#a894ff', 26, to=(-.45, 0, 1.2), size=.4, angle=40)
+    lamp('AREA', (1.4, -4.6, 2.0), '#ffd9a0', 2.8, to=(-.5, 0, 1), size=1.6)
 
 
 def fish():
     """Drowned Reef, from the sea floor: Thalgrim crosses the bright surface far above like the hull of a ship."""
     stage(None); backdrop('#02142c', '#0a5a9c', '#043a68'); world(.5)
-    camera((.6, -4.4, .3), (0, 0, 2.6), lens=26, focus=(0, -.3, 1.1), f=8, roll=-6)
+    camera((.6, -4.6, .35), (0, 0, 2.1), lens=26, focus=(0, -.3, 1.1), f=8, roll=-6)
     top = V3((.1, 12.5, 12.5))
     ripples(12.5, (.1, 12), '#86e4ff', '#04589c', 14)
     shape(hero('thalgrim', 'summon', .87, at=(.1, 9.8, 5.3), face=0, size=2.5, tilt=(-30, 0)), '#021722', '#0f5870', '#4fd8d0', .5, None, 2.8)
@@ -461,48 +498,97 @@ def corals(spots):
 
 
 def tech():
-    """Orbital Dock, lights out: the dock lamps go on row by row and draw Tyrannode on the hull."""
-    stage(None); backdrop('#05070c', '#020308'); world(.6)
-    camera((1.0, -5.2, 1.2), (-.1, 0, 2.2), lens=30, focus=(0, -.3, 1.4), f=8, roll=5)
-    hit, dep, col, s = seen(frozen(hero('tyrannode', 'attack', .6, face=52)), 11.0, 58)
-    g, on, half, off = Geo(), Geo(), Geo(), Geo()
+    """Orbital Dock, lights out: the hangar lamps go on row by row, and Tyrannode looks down from the dock gate."""
+    stage(None); backdrop('#05070c', '#020308'); world(.5)
+    camera((.9, -5.2, .75), (0, 0, 1.85), lens=30, focus=(-.4, -.3, 1.4), f=8, roll=4)
+    hit, dep, col, s = seen(frozen(hero('tyrannode', 'attack', .50, face=72)), 11.0, 160); n = hit.shape[1]; q = np.random.RandomState(2)
+    X0, Z0 = -1.55, 1.7; put = lambda i, j, y=8.0: (X0 + (i - n / 2) * s, y, Z0 + j * s)
+    g = Geo()
     for i in range(-14, 15):  # the hull: tall plates
         for j in range(0, 9):
             g.box((i * 1.05, 8.4 + .06 * ((i * 7 + j * 3) % 3), -1.5 + j * 1.55), (1.0, .5, 1.5), r=.05)
-    geo(g, solid('#4a545f', .34, .85), True, 30)
-    n = hit.shape[1]
-    ed = hit & ~(np.roll(hit, 1, 0) & np.roll(hit, -1, 0) & np.roll(hit, 1, 1) & np.roll(hit, -1, 1))
-    for j in range(-6, hit.shape[0] + 14):
-        for i in range(-12, n + 12):
-            inn = 0 <= j < hit.shape[0] and 0 <= i < n
-            q = on if inn and ed[j, i] else half if inn and hit[j, i] else off
-            q.box(((i - n / 2) * s - 1.0, 8.0, 1.6 + j * s), (s * .62, .06, s * .30), r=0)
-    geo(on, shine('#e6fbff', 8)); geo(half, shine('#3fb4e0', 1.5)); geo(off, shine('#1c2a38', .35))
-    hero('apix', 'attack', .66, at=(-.55, -.6, .15), face=34, size=1.25, glow=1.2)
+    geo(g, solid('#39424c', .42, .8), True, 30)
+    round_, bulbs, tubes, off = Geo(), Geo(), Geo(), Geo()
+    for P in outline(hit, .5)[:3]:  # round lamps of very different size along its edge
+        P = np.vstack([P, P[:1]]); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = 0
+        while t < d[-1]:
+            k = q.choice([.8, 1.0, 1.4, 2.2], p=[.4, .3, .2, .1]); x, z = np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1]); p = put(x, z)
+            (bulbs if k > 1.3 else round_).lathe([(.055 * k, 0), (.050 * k, .05), (.02 * k, .07)], (0, 0, 0), 14)
+            G_ = bulbs if k > 1.3 else round_; m = len(G_.v) - 42; G_.v[m:] = [(p[0] + a, p[1] - c, p[2] + b) for a, b, c in G_.v[m:]]
+            t += 2.0 + 1.7 * k
+    for j in range(3, hit.shape[0], 7):  # long tubes, row by row, brighter where its body turns to us
+        i = 0
+        while i < n:
+            if hit[j, i]:
+                e = i
+                while e < n and hit[j, e] and e - i < 26 and abs(dep[j, e] - dep[j, i]) < .16:
+                    e += 1
+                if e - i > 4:
+                    a, b = put(i + 1.2, j, 8.02), put(e - 1.2, j, 8.02); tubes.tube([a, b], .035, 8)
+                i = e + 1
+            else:
+                i += 1
+    for j in range(-2, 26):  # the lamps that are still dark
+        for i in range(-9, 10):
+            x, z = i * 1.05 + .5, .1 + j * .52; u, v = (x - X0) / s + n / 2, (z - Z0) / s
+            if not (0 <= u < n and 0 <= v < hit.shape[0] and hit[int(v), int(u)]):
+                off.tube([(x - .28, 8.05, z), (x + .28, 8.05, z)], .03, 6)
+    geo(round_, shine('#c4f0ff', 4)); geo(bulbs, shine('#f4fdff', 7)); geo(tubes, shine('#38c0ee', 2.9)); geo(off, shine('#24405a', .35))
+    gate = Geo()  # the dock gate, dark, before the hull
+    for x in (-6.3, 4.75):
+        gate.box((x, 6.4, -.2), (1.3, 1.2, 12), r=.08)
+        for k in range(8):
+            gate.box((x - .5 * np.sign(x), 5.9, .4 + k * 1.3), (.5, .5, .5), r=.05)
+    for k in range(5):
+        gate.tube([(-4.6 - .1 * k, 6.0, 9.6 + .22 * k), (0, 6.0, 8.9 + .22 * k), (5.2, 6.0, 9.7 + .22 * k)], .07, 8, smooth=8)
+    geo(gate, solid('#1c222a', .5, .7), True, 30); am = Geo()
+    for x in (-5.6, 4.05):
+        for k in range(9):
+            am.box((x, 5.75, .5 + k * 1.05), (.07, .05, .55), r=0)
+    geo(am, shine('#ff9a3c', 1.6))
+    h = stand(hero('apix', 'attack', .88, face=34, size=1.42, glow=.9, wear=1.6), -1.15, -.5, .12)
+    for m in {q_.material for o in h['body'] for q_ in o.material_slots}:
+        p = next((k for k in m.node_tree.nodes if k.type == 'BSDF_PRINCIPLED'), None)
+        if p and not p.inputs['Roughness'].is_linked:
+            p.inputs['Roughness'].default_value = max(p.inputs['Roughness'].default_value, .42)
     deck_ = Geo()
     for i in range(-6, 7):
         for j in range(-3, 7):
             deck_.box((i * 1.2, j * 1.2, -.2), (1.17, 1.17, .2), r=.03)
-    geo(deck_, solid('#14181e', .22, .8), True, 30)
-    lamp('AREA', (0, 7, 5), '#a8ecff', 26, to=(0, 0, 1.2), size=5)
-    lamp('AREA', (-3.6, -3.4, 3), '#ffffff', 12.0, to=(-.5, -.6, 1), size=3.5)
-    lamp('AREA', (3.4, .5, 2.4), '#8fe8ff', 14, to=(-.5, -.6, 1.2), size=2)
+    geo(deck_, stone('deck', '#0c0f14', '#161b22', .42, 1.6, .3, cracks=0), True, 30)
+    lamp('AREA', (0, 7.0, 5), '#5cd4ff', 12, to=(-.5, 0, .5), size=5)
+    for p, w in (((.6, 6.4, 5), 50), ((3.0, 2.6, 3.4), 60), ((-4.2, 2.2, 3.0), 60)):
+        only(lamp('SPOT', p, '#5cdcff', w, to=(-1.15, -.5, 1.2), size=.8, angle=40), h['body'])
+    lamp('AREA', (-3.0, -4.0, 2.6), '#ffffff', 5.0, to=(-.75, -.4, 1.2), size=1.8)
 
 
 def sports():
-    """Floodlit Stadium, from the roof: the shadows of the floodlights run together behind the little one, and there stands Uppercroc."""
-    stage(None); backdrop('#0a0c14', '#05060c'); world(.4)
-    camera((.7, -5.2, 6.3), (.05, 2.6, .2), lens=30, focus=(0, 0, 1), f=9, roll=6)
-    pitch = terrain(lambda X, Y: 0 * X, turf(), (-60, 60), (-10, 160), 4)
-    w = solid('#e8f0e0', .9); L = [band_ring((0, 1.0), 4.6, .14, w), band_ring((0, 1.0), .16, .3, w)]
-    L += [mesh([(-20, .93, .006), (20, .93, .006), (20, 1.07, .006), (-20, 1.07, .006)], [(0, 1, 2, 3)], w, False)]
-    h = hero('kitsune', 'attack', .30, at=(-.75, -1.35, 0), face=18, size=1.5, glow=.35)
-    b = caster(hero('uppercroc', 'summon', .9, at=(.55, .3, 0), face=66, size=2.75))
-    d = V3((.04, 1, -.78)); place = [pitch] + L
-    only(lamp('SUN', (0, 0, 9), '#fff0dc', 5.0, to=V3((0, 0, 9)) + d, size=.05), place, b['body'])
-    only(lamp('SUN', (0, 0, 9), '#fff0dc', 2.2, to=V3((0, 0, 9)) + V3((.6, .8, -.8)), size=.05), h['body'], h['body'])
-    for x, y in ((1.2, .3), (-1.2, .3), (.7, -1)):
-        only(lamp('SUN', (0, 0, 9), '#ffd8b0', .4, to=V3((0, 0, 9)) + V3((x, y, -.9)), size=.05), None, h['body'])
+    """Floodlit Stadium at night: the ball comes at us, the fox behind it, and the light throws Uppercroc on the empty stand."""
+    stage(None); backdrop('#101a3a', '#04060e', '#0a1026'); world(.5)
+    camera((-.6, -4.9, .55), (.1, 0, 1.75), lens=28, focus=(0, -.5, 1), f=8, roll=4)
+    pitch = terrain(lambda X, Y: 0 * X, turf(), (-60, 60), (-10, 7.5), 4)
+    w = solid('#e8f0e0', .9); band_ring((0, 6.2), 4.2, .14, w); mesh([(-60, 6.9, .006), (60, 6.9, .006), (60, 7.04, .006), (-60, 7.04, .006)], [(0, 1, 2, 3)], w, False)
+    g, st = Geo(), Geo()
+    for k in range(21):  # the stand: rows of concrete, rows of seats
+        y, z = 8.4 + k * .62, .8 + k * .60; g.box((0, y + .3, z - 1.6), (46, .64, 1.6), r=.03)
+        for i in range(-30, 31):
+            if i % 10:
+                st.box((i * .52, y + .16, z), (.40, .10, .36), r=.04)
+    g.box((0, 7.9, -.2), (46, .3, 1.35), r=.03)
+    place = [geo(g, stone('concrete', '#8a90a4', '#a8aec0', .85, 1.4, .5, cracks=.15), True, 30), geo(st, solid('#c86a30', .5), True, 30)]
+    m, lampsg = Geo(), Geo()
+    for x, z, t in ((-7.6, 15.4, .25), (9.4, 14.6, -.3)):  # two masts of light
+        m.tube([(x, 22.5, 3), (x, 22.5, z + 1.4)], .16, 8); m.box((x, 22.4, z - .1), (3.1, .2, 2.2), turn=t * .5, r=.03)
+        for i in range(5):
+            for j in range(3):
+                lampsg.blob((x + (i - 2) * .56, 22.2, z + .3 + j * .66), (.21, .1, .21), 1, 0, 8)
+        halo((x, 21.8, z + 1), 6.5, '#a8c4ff', .55, 1.9); shaft((x, 21.6, z + 1), (x * .25, 2, .5), .8, 4.0, '#a8c0ff', .05)
+    geo(m, solid('#1a2038', .5, .6)); geo(lampsg, shine('#f0f6ff', 9))
+    h = stand(hero('kitsune', 'attack', .30, face=16, size=1.7, glow=.35), -1.0, -.4)
+    b = caster(hero('uppercroc', 'summon', .9, at=(1.5, .6, 0), face=80, size=2.45))
+    only(lamp('SPOT', (-1.6, -22, 1.6), '#ffd8a8', 640, to=(1.6, 9, 4.6), size=.10, angle=36, blend=1.0), place + [pitch], b['body'])
+    lamp('SPOT', (3.0, 5, 5.5), '#cfe0ff', 15, to=(-1, -.4, 1.2), size=.3, angle=40); lamp('SPOT', (-3.6, 4, 4.5), '#cfe0ff', 10, to=(-1, -.4, 1.2), size=.3, angle=40)
+    lamp('AREA', (-2.6, -4.2, 2.2), '#ffe8d0', 2.0, to=(-1, -.4, 1.1), size=1.6)
 
 
 def turf():
@@ -525,10 +611,10 @@ def band_ring(c, r, w, mat, z=.008, n=160):
 
 
 def myth():
-    """Temple Steps, first sun: it throws the shadow of Anubrax, wings spread, on the temple front."""
-    stage('myth', sky=.24, keep=(), turn=70)
-    camera((-1.2, -5.0, .6), (.1, 0, 2.35), lens=30, focus=(0, -.3, .9), f=8, roll=3)
-    g, wall = Geo(), []
+    """Temple Steps, first sun: the shadow that starts at the cub's own paws climbs the temple front as Anubrax, wings spread."""
+    stage('myth', sky=.13, keep=(), turn=70)
+    camera((-1.2, -5.2, .75), (.1, 0, 1.75), lens=30, focus=(0, -.3, .9), f=8, roll=3)
+    g = Geo()
     for k in range(9):
         g.box((0, 2.0 + k * .45 + 4, -.35 + k * .17), (30, 8, .17), r=.03)
     for j in range(10):  # the wall, block by block
@@ -539,18 +625,18 @@ def myth():
     for i in range(-9, 10):  # the frieze
         for q in (-.17, 0, .17):
             g.box((i * .88 + q, 7.42, 9.40), (.10, .10, .52), r=.015)
-    for x in (-6.6, -4.4, 4.4, 6.6):
+    for x in (-6.6, -4.9, 4.9, 6.6):
         g.lathe([(.62, 0), (.62, .3), (.46, .5), (.40, 7.6), (.62, 8.0), (.62, 8.3)], (x, 8.2, 1.0), 40, wave=lambda a, h: 1 + .05 * np.cos(a * 16))
     g.box((0, 8.5, 9.3), (16, 2.2, .7), r=.05); g.box((0, 8.5, 10.0), (17.2, 2.6, .35), r=.05)
     k = len(g.v); g.v += [(x, y, z) for y in (7.3, 9.6) for x, z in ((-8.6, 10.35), (8.6, 10.35), (0, 13.3))]; g.f += [(k, k + 1, k + 2), (k + 5, k + 4, k + 3), (k, k + 2, k + 5, k + 3), (k + 1, k + 4, k + 5, k + 2)]
-    wall = [geo(g, stone('marble', '#d8c4a0', '#efe2c8', .7, .8, .35, cracks=.15), True, 30)]
-    fl = terrain(lambda X, Y: -.02 + 0 * X, stone('pave', '#b8a080', '#d8c4a0', .8, 1.0, .4, cracks=.4), (-14, 14), (-7, 8), 4)
-    h = hero('gargolet', 'summon', 1.35, at=(-.3, 0, 0), face=24, size=1.05, glow=.6)
-    b = caster(hero('anubrax', 'attack', .5, at=(.35, 5.0, 1.75), face=0, size=1.95))
-    d = V3((-.10, 1, -.02))
-    only(lamp('SUN', (0, 0, 9), '#ff9c74', 4.8, to=V3((0, 0, 9)) + d, size=.10), wall + [fl], b['body'])
-    only(lamp('SUN', (0, 0, 9), '#ffc48a', 3.2, to=V3((0, 0, 9)) + V3((.5, 1, -.25)), size=.10), h['body'] + [fl], h['body'])
-    lamp('AREA', (3, 3, 4), '#8fa8ff', 5, to=(0, 0, .9), size=2)
+    wall = geo(g, stone('marble', '#c8b08a', '#ecdcc0', .8, .8, .5, cracks=.3), True, 30)
+    fl = terrain(lambda X, Y: -.02 + .015 * bumps(X, Y, 2.0, 3), stone('pave', '#8a7a78', '#a89a94', .85, 1.0, .6, cracks=.5), (-14, 14), (-7, 8), 200)
+    h = nod(stand(hero('gargolet', 'attack', .28, face=26, size=1.6, glow=1.4), .50, -.1), 20)
+    b = caster(hero('anubrax', 'attack', .5, at=(.35, .1, 0), face=0, size=1.72))
+    s = lamp('SPOT', (2.0, -22, 1.9), '#ffa860', 520, to=(-.2, 8.6, 5.2), size=.10, angle=34, blend=1.0); only(s, [wall, fl], b['body'])
+    only(lamp('SUN', (0, 0, 9), '#ffb070', 2.6, to=V3((0, 0, 9)) + V3((.75, 1, -.25)), size=.10), h['body'], h['body'])
+    lamp('SPOT', (1.6, 4.5, 3.6), '#ffd08a', 16, to=(-.4, 0, 1.2), size=.3, angle=40)
+    lamp('AREA', (3.4, -3, 2.4), '#8f8cff', 2.0, to=(-.3, 0, .9), size=2)
 
 
 def undead():
@@ -600,46 +686,51 @@ def leaves(lump, n, size, mats, seed=1, out=.12):
 
 
 def garden():
-    """Glass Garden, early sun: the crown of the old tree and two holes of light in it are the face of Sylvagrand."""
-    stage(None); backdrop('#ffe9a0', '#5fb0c8', '#cfe8b0'); world(.75)
-    camera((.7, -4.8, .35), (0, 0, 2.3), lens=30, focus=(0, -.3, 1.0), f=6, roll=-3)
-    L = frozen(hero('sylvagrand', 'attack', .62, at=(-.1, 8.5, -5.2), face=0, size=4.5))
-    leaves(L, 110000, .20, None)
-    E = [V3((x, 4.6, 6.5)) for x in (-.72, .56)]
-    embers(L, '#ffe27a', 5, .3, lambda x, y, z: z > 6.4 and abs(x) < 1.6)
-    lamp('SUN', (0, 0, 9), '#ffedb0', 9, to=V3((0, 0, 9)) + V3((.75, -1, -.55)), size=.2)
-    for e in E:
-        halo(e + V3((0, 0, .75)), 1.3, '#ffe070', .55, 2.4); shaft(e, (e.x * .3, -.2, .2), .14, 1.1, '#fff0a8', .55)
+    """Glass Garden, the sun low behind the old tree: its crown stands dark with glowing edges, and two gaps in it are the eyes of Sylvagrand."""
+    stage(None); backdrop('#f6e6b4', '#5f9aa8', '#d4dcae'); world(.8)
+    camera((.8, -5.2, .55), (0, 0, 1.75), lens=30, focus=(-.4, -.3, 1.0), f=8, roll=-3)
+    L = frozen(hero('sylvagrand', 'attack', .62, at=(.7, 8.5, -3.9), face=0, size=3.4))
+    leaves(L, 110000, .17, [vapour(c, soft=.62) for c in ('#1c3a1c', '#234a20', '#17301a', '#2c5a24')])
+    few = L[1][L[0][L[1]][:, :, 2].mean(1) > 1.5]; pick = np.random.RandomState(3).rand(len(few)) < .5
+    leaves((L[0], few[pick], L[2][:pick.sum()]), 900, .20, [vapour(c, soft=.6, glow=c, power=.25) for c in ('#ff9ac0', '#a07ae0')], 5, .3)
+    embers(L, '#ffd24a', 9, .3, lambda x, y, z: z > 4.2 and abs(x - .7) < 1.5)
+    disc((3.1, 60, 25), 3.4, '#fff4c4', 3.0); halo((3.1, 58, 25), 26, '#ffdc80', .75, 1.8)
     q = np.random.RandomState(9)  # the park outside, pale in the morning air
-    for y, c, h_ in ((34, '#bcd8b0', 6.0), (27, '#94c090', 3.6)):
+    for y, c, h_ in ((34, '#c4d0a0', 5.0), (27, '#8fae86', 3.0)):
         puffs([(x * 2.6 + q.normal(0, .6), y, h_ * q.uniform(.55, 1.0), q.uniform(2.2, 3.4)) for x in range(-9, 10)], shine(c, .8), 3, .30)
-    disc((-6.5, 60, 17), 2.6, '#fff6c8', 3.0); halo((-6.5, 59, 17), 16, '#ffe890', .7, 2.0)
     d = Geo()  # the ribs of the glass house
     for k in range(9):
-        a = k * math.pi / 8; t = np.linspace(0, math.pi / 2, 24); d.tube(np.stack([15 * np.cos(t) * math.cos(a), 12 + 9 * np.cos(t) * math.sin(a), 15 * np.sin(t)], 1), .10, 8)
+        a = k * math.pi / 8; t = np.linspace(0, math.pi / 2, 24); d.tube(np.stack([14 * np.cos(t) * math.cos(a), 13 + 9 * np.cos(t) * math.sin(a), 12.5 * np.sin(t)], 1), .10, 8)
     for t in (.35, .7, 1.05):
-        a = np.linspace(0, math.pi, 40); d.tube(np.stack([15 * math.cos(t) * np.cos(a), 12 + 9 * math.cos(t) * np.sin(a), 0 * a + 15 * math.sin(t)], 1), .07, 8)
-    geo(d, solid('#7f9a80', .4, .6))
-    lamp('SPOT', (-.1, 4.4, 6.4), '#fff0a8', 60, to=(0, 0, .5), size=.4, angle=24)
-    hero('bramblit', 'idle', .3, at=(0, 0, 0), face=12, size=1.15)
-    terrain(lambda X, Y: .06 * bumps(X, Y, .8, 2) - .03, stone('soil', '#24361a', '#3a5224', .95, 2, .5, cracks=0), (-12, 12), (-6, 16))
-    blades(9000, (0, 3.0, 0), 7, .34, vapour('#4a7a30', soft=.5), 2, .012); blades(40, (-1.3, -2.9, -.3), .5, 1.0, solid('#0e2a10', .6), 3, .05); blades(40, (1.7, -2.7, -.3), .5, .9, solid('#0e2a10', .6), 4, .05)
-    lamp('AREA', (-3, -3.4, 2.4), '#fff4d4', 3.4, to=(0, 0, 1), size=2); lamp('AREA', (-6, 0, 8), '#d8f0ff', 9, to=(0, 8, 6), size=5)
+        a = np.linspace(0, math.pi, 40); d.tube(np.stack([14 * math.cos(t) * np.cos(a), 13 + 9 * math.cos(t) * np.sin(a), 0 * a + 12.5 * math.sin(t)], 1), .07, 8)
+    geo(d, solid('#2f4a40', .4, .6))
+    lamp('SUN', (0, 0, 9), '#ffe2a0', 9, to=V3((0, 0, 9)) + V3((-.25, -1, -.62)), size=.10)
+    lamp('AREA', (9, 12, 8), '#ffd890', 90, to=(.7, 8.5, 5), size=3); lamp('AREA', (-8, 12, 7), '#ffd890', 60, to=(.7, 8.5, 4), size=3)
+    nod(stand(hero('bramblit', 'attack', .66, face=46, size=1.85, glow=.3), -.95, -.1, .0), 16, 16)
+    terrain(lambda X, Y: .06 * bumps(X, Y, .8, 2) - .03, stone('soil', '#0c140a', '#16200e', .95, 2, .5, cracks=0), (-12, 12), (-6, 16))
+    blades(26000, (0, 2.6, 0), 7, .34, vapour('#345c24', soft=.6), 2, .013); blades(50, (-1.7, -3.0, -.3), .5, .9, solid('#0a1c0c', .6), 3, .05); blades(50, (2.2, -2.8, -.3), .5, .9, solid('#0a1c0c', .6), 4, .05)
+    lamp('AREA', (-3.4, -3.8, 2.6), '#fff0d8', 3.0, to=(-.7, 0, 1), size=1.6)
 
 
 def dino():
-    """Fossil Canyon, last sun: the old sail-back in the rock wall seems to walk."""
-    stage(None); backdrop('#c87848', '#3a3a68', '#d88a5a'); world(.35)
-    camera((-1.2, -5.0, .7), (.1, 0, 2.3), lens=30, focus=(0, -.3, .9), f=8, roll=3)
-    X, Z = np.meshgrid(np.linspace(-11, 11, 620), np.linspace(-.5, 11.5, 420))
-    bump = lambda X, Z: .5 * bumps(X, Z * .5, .22, 4) + .04 * np.sin(Z * 4 + 5 * bumps(X, Z, .3, 9)) + .035 * bumps(X, Z, 1.6, 6)
-    g = Geo(); g.grid(np.stack([X, 7.5 + bump(X, Z) + layers(X, Z), Z], -1)); geo(g, stone('cliff', '#7a5038', '#a87a54', .95, 1.0, .5, cracks=.0))
-    fossil(lambda x, z: 7.50 + float(bump(np.array([[x]]), np.array([[z]]))[0, 0]), (-.05, 2.35), 1.2)
-    terrain(lambda X, Y: .08 * bumps(X, Y, .9, 2), stone('dust', '#7a4a2c', '#a87048', .95, 1.6, .5, cracks=0), (-12, 12), (-6, 9))
-    rocks(5, (-2.0, -2.6, -.35), .7, .26, .5, solid('#1c0f0a', .95), 5); rocks(6, (2.1, -2.6, -.25), .7, .30, .4, solid('#1c0f0a', .95), 9); rocks(26, (0, 6.2, 0), 5.5, .20, .05, stone('scree', '#7a5038', '#a87a54', .95, 2, .5, cracks=0), 7)
-    hero('domelet', 'summon', 1.40, at=(-.35, 0, 0), face=22, size=1.05)
-    lamp('SUN', (0, 0, 9), '#ffb074', 6, to=V3((0, 0, 9)) + V3((1, .30, -.42)), size=.05)
-    lamp('AREA', (3, -4, 2), '#d8d4ff', 4.5, to=(0, 0, .8), size=2)
+    """Fossil Canyon, last sun: right over the little one's helmet the old sail-back in the rock opens its jaws again."""
+    stage(None); backdrop('#e09060', '#2c2c58', '#c8785a'); world(.22)
+    camera((-1.0, -5.2, .6), (.1, 0, 1.75), lens=30, focus=(0, -.3, .9), f=8, roll=3)
+    X, Z = np.meshgrid(np.linspace(-14, 5.6, 620), np.linspace(-1.5, 11.0, 440))
+    bump = lambda X, Z: .5 * bumps(X, Z * .5, .22, 4) + .04 * np.sin(Z * 4 + 5 * bumps(X, Z, .3, 9)) + .035 * bumps(X, Z, 1.6, 6) + 1.6 * np.clip(X - 4.0, 0, 9) ** 2 + .8 * np.clip(Z - 9.4 + .5 * bumps(X, Z, .5, 3), 0, 9) ** 1.5
+    g = Geo(); g.grid(np.stack([X, 7.5 + bump(X, Z) + layers(X, Z), Z], -1)); geo(g, stone('cliff', '#4e3426', '#7a563e', .95, 1.0, .7, cracks=.12))
+    fossil(lambda x, z: 7.60 + float(bump(np.array([[x]]), np.array([[z]]))[0, 0]), (-1.05, 2.0), 1.08)
+    q = np.random.RandomState(4); far = Geo()  # beyond the mouth of the canyon: pale tables of rock
+    for x, y, w, z in ((11.5, 24, 4.0, 7.2), (20, 40, 6.0, 12.0), (14.0, 44, 4.0, 9.0)):
+        far.lathe([(w * 1.25, 0), (w * 1.05, z * .45), (w * .92, z * .5), (w * .88, z * .92), (w * .8, z)], (x, y, -1), 28, wave=lambda a, h: 1 + .10 * np.sin(5 * a + 1) + .06 * np.sin(11 * a))
+    geo(far, solid('#b06a50', 1, glow='#c87a5c', power=.35), True, 40)
+    disc((30, 90, 19.0), 3.6, '#ffe0a0', 4); halo((30, 88, 19.0), 34, '#ff9a4a', .9, 1.9)
+    terrain(lambda X, Y: .08 * bumps(X, Y, .9, 2) + .02 * bumps(X, Y, 5, 8), stone('dust', '#4a3024', '#6e4a34', .95, 1.6, .8, cracks=.15), (-16, 30), (-6, 60), 300)
+    rocks(26, (0, 6.2, 0), 5.5, .20, .05, stone('scree', '#4e3426', '#7a563e', .95, 2, .5, cracks=0), 7)
+    nod(stand(hero('domelet', 'attack', .30, face=44, size=1.62, glow=.4), .25, -.2), 34)
+    lamp('SUN', (0, 0, 9), '#ffb070', 7.5, to=V3((0, 0, 9)) + V3((-1, .30, -.30)), size=.05)
+    lamp('SPOT', (3.6, 3.4, 3.2), '#ffb878', 24, to=(.2, -.2, 1.2), size=.3, angle=40)
+    lamp('AREA', (-3.0, -4.4, 2.4), '#c8c4ff', 3.0, to=(.2, 0, 1.0), size=2)
 
 
 def layers(X, Z):
@@ -685,47 +776,64 @@ def fossil(depth, at, k):
 
 
 def shadow():
-    """Moonlit Rooftops: behind the lit paper wall stands Onibara."""
-    stage(None); backdrop('#0a1030', '#03040e'); world(.5)
-    camera((-.9, -5.0, 1.0), (.1, 0, 2.3), lens=30, focus=(0, -.3, 1.0), f=8, roll=-4)
-    paper = mesh([(-9, 5, .3), (9, 5, .3), (9, 5, 12), (-9, 5, 12)], [(0, 1, 2, 3)], vapour('#f0d8b4', soft=1.0), False)
+    """Moonlit Rooftops: the cat crouches in the moonlight, and the shadow at its paws climbs the paper wall as Onibara."""
+    stage(None); backdrop('#141c44', '#05060f', '#0c1230'); world(.45)
+    camera((-.5, -5.0, .75), (.15, 0, 1.55), lens=30, focus=(0, -.3, .8), f=8, roll=-4)
+    ox = -1.3; W = 4.1  # the wall ends right of the middle; beyond it the night, a roof, the moon
+    pm = stone('paper', '#aab8e0', '#c2cdf0', .95, .7, .10, cracks=0)
+    paper = mesh([(ox - 9, 6, .3), (ox + W, 6, .3), (ox + W, 6, 12), (ox - 9, 6, 12)], [(0, 1, 2, 3)], pm, False)
     g = Geo()
-    for i in range(-8, 9):
-        g.box((i * 1.05, 4.93, .3), (.17 if i % 4 == 0 else .05, .12, 12), r=.01)
-    for j in range(14):
-        g.box((0, 4.93, .3 + j * .9), (18, .12, .17 if j == 0 else .05), r=.01)
-    geo(g, solid('#0c0a10', .6), True, 30)
+    for i in range(-3, 3):
+        g.box((ox + W - .12 - (i + 3) * 2.45, 5.9, .2), (.24, .2, 12), r=.02)
+        g.box((ox + W - 1.34 - (i + 3) * 2.45, 5.95, .2), (.05, .1, 12), r=.01)
+    for j in range(6):
+        g.box((ox + W - 7.3, 5.95 if j else 5.9, .25 + j * 2.15), (14.6, .1 if j else .24, .05 if j else .26), r=.01)
+    frame = geo(g, solid('#0b0d1e', .6), True, 30)
     f = Geo()
     for i in range(-10, 11):
-        f.box((i * .62, 1.2, -.15), (.6, 7.4, .15), r=.02)
-    geo(f, stone('boards', '#1c1822', '#2c2632', .45, 2.0, .3, cracks=.1), True, 30)
-    b = caster(hero('onibara', 'idle', .3, at=(.7, 9.2, -.3), face=0, size=2.1))
-    b['root'].location.z = -.2
-    only(lamp('POINT', (.6, 21, 4.2), '#ff8a3c', 135, size=.3), [paper], b['body'])
-    only(lamp('POINT', (.8, 8.0, 4.6), '#ff7a30', 1.6, size=1), [paper], [])
-    hero('inkit', 'idle', .3, at=(-.1, 0, 0), face=26, size=1.2, glow=.6)
-    lamp('AREA', (0, 4.4, 2.5), '#ffb868', 7, to=(0, 0, 1), size=3)
-    lamp('AREA', (-3.4, -3.4, 3.4), '#8fa8ff', 4.0, to=(0, 0, 1), size=1.6)
+        f.box((i * .74, 1.6, -.15), (.715, 8.8, .15), r=.02)
+    boards = geo(f, stone('boards', '#2a2e4a', '#3c4264', .55, 2.4, .6, cracks=.25), True, 30)
+    r = Geo()  # the next roof, tile by tile
+    for i in range(15):
+        x = 3.6 + i * .42; r.tube([(x, 9.0, 1.55 - .02 * i), (x + .1, 10.5, 2.5), (x + .2, 12.0, 3.9)], .17, 10, smooth=4)
+        r.blob((x, 8.95, 1.55 - .02 * i), (.19, .08, .19), 1, 0, 8)
+    r.tube([(3.3, 12, 4.4), (5, 12, 4.05), (11, 12, 4.0)], .26, 10, smooth=5); r.tube([(3.3, 9.1, 1.5), (3.22, 10.5, 2.75), (3.3, 12, 4.5), (3.15, 12.1, 5.0)], .20, 10, smooth=5)
+    geo(r, solid('#1c2450', .42)); r = Geo(); r.box((7.5, 10.5, -3), (6, 1.5, 4.4), r=.02); geo(r, solid('#0c1026', .8), True, 30)
+    m = V3((13.0, 26, 17.2)); disc(m, 2.1, '#eef2ff', 2.2, '#b4c2ee'); halo(m + V3((0, .5, 0)), 6.5, '#5a78e0', .7, 1.8)
+    h = stand(hero('inkit', 'attack', .30, face=22, size=1.85, glow=.8), .02, -.3)
+    b = caster(hero('onibara', 'idle', .3, at=(-.1, .1, 0), face=0, size=2.05))
+    s = lamp('SPOT', (3.4, -22, 2.3), '#b4c6ff', 430, to=(-1.4, 6, 4.6), size=.12, angle=40, blend=.9); only(s, [paper, frame, boards], b['body'])
+    lamp('SPOT', (3.8, 5.5, 5.5), '#d4deff', 34, to=(0, 0, .7), size=.3, angle=40)
+    lamp('AREA', (-3.4, -3.6, 2.6), '#c0ccff', 4.0, to=(0, 0, .7), size=1.6); lamp('AREA', (2.6, -4, .6), '#ff9a5a', .8, to=(.4, 0, .9), size=1)
 
 
 def candy():
-    """Sugar Palace, a floor of pink glaze: the little one stands on it, and out of the mirror looks Torteron."""
-    stage('candy', sky=1.4, dark=2.4, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
-    camera((.6, -8.4, .85), (.05, 0, -1.45), lens=30, focus=(0, -.6, .6), f=9, roll=4)
-    b = hero('torteron', 'idle', .3, at=(-.7, 2.6, -.02), face=24, size=2.0, wear=.5, glow=.3); b['root'].scale.z = -2.0
+    """Sugar Palace, a lake of dark berry glaze: the little one touches it, and out of the mirror looks Torteron."""
+    stage('candy', sky=1.0, dark=1.5, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
+    camera((.6, -8.4, .95), (.05, 0, -.95), lens=30, focus=(0, -.6, .6), f=9, roll=3)
+    b = hero('torteron', 'idle', .3, at=(-1.25, 2.4, -.02), face=62, size=1.95, wear=.5, glow=1.6); b['root'].scale.z = -1.95
     m = bpy.data.materials.new('glaze'); nt, N, L = nodes(m)
     for q in list(nt.nodes):
         nt.nodes.remove(q)
-    out, t, gl, x, f, no, bu = (N('ShaderNode' + s) for s in ('OutputMaterial', 'BsdfTransparent', 'BsdfGlossy', 'MixShader', 'Fresnel', 'TexNoise', 'Bump'))
-    t.inputs[0].default_value = rgb('#f4d4e0'); gl.inputs['Roughness'].default_value = .05; f.inputs[0].default_value = 1.18
-    no.inputs['Scale'].default_value = .8; bu.inputs['Strength'].default_value = .08; L(no.outputs[0], bu.inputs['Height']); L(bu.outputs[0], gl.inputs['Normal'])
+    paw = (.9, -.9, 0)
+    out, t, gl, x, f, g, d, w, e, h, bu = (N('ShaderNode' + s) for s in ('OutputMaterial', 'BsdfRefraction', 'BsdfGlossy', 'MixShader', 'Fresnel', 'NewGeometry', 'VectorMath', 'Math', 'MapRange', 'Math', 'Bump'))
+    d.operation = 'DISTANCE'; d.inputs[1].default_value = paw; L(g.outputs['Position'], d.inputs[0])
+    w.operation = 'SINE'; k = N('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = 7.5; L(d.outputs['Value'], k.inputs[0]); L(k.outputs[0], w.inputs[0])
+    e.inputs['From Min'].default_value, e.inputs['From Max'].default_value, e.inputs['To Min'].default_value, e.inputs['To Max'].default_value = .3, 2.9, 1, 0; L(d.outputs['Value'], e.inputs['Value'])
+    h.operation = 'MULTIPLY'; L(w.outputs[0], h.inputs[0]); L(e.outputs[0], h.inputs[1]); L(h.outputs[0], bu.inputs['Height']); bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = .5, .035
+    t.inputs[0].default_value = rgb('#ffe4ec'); t.inputs['IOR'].default_value = 1.05; t.inputs['Roughness'].default_value = .0; gl.inputs['Roughness'].default_value = .04; f.inputs[0].default_value = 1.16
+    for q in (t, gl):
+        L(bu.outputs[0], q.inputs['Normal'])
     L(f.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(gl.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs[0])
-    o = mesh([(-30, -12, 0), (30, -12, 0), (30, 15, 0), (-30, 15, 0)], [(0, 1, 2, 3)], m, False); o.visible_shadow = False
-    mesh([(-60, 9, -30), (60, 9, -30), (60, 9, 0), (-60, 9, 0)], [(0, 1, 2, 3)], solid('#b87898', 1, glow='#b8a0d8', power=.30), False)
-    hero('jellop', 'summon', 1.40, at=(.25, 0, 0), face=44, size=1.35, glow=.5)
-    lamp('AREA', (-5, -5, -2.0), '#ffe8dc', 7, to=(0, 2, -3), size=3); lamp('AREA', (5, 4, -3), '#c87cff', 9, to=(0, 1.6, -3), size=3)
-    lamp('SPOT', (.4, 6, 6), '#ffe0ec', 24, to=(0, 0, .6), size=.4, angle=46).visible_glossy = False
-    lamp('AREA', (-3.4, -4.4, 2.4), '#fff0e6', 3, to=(0, 0, .6), size=2)
+    o = mesh([(-30, -12, 0), (30, -12, 0), (30, 15, 0), (-30, 15, 0)], [(0, 1, 2, 3)], m, False); o.visible_shadow = o.visible_diffuse = False
+    mesh([(-60, 9, -40), (60, 9, -40), (60, 9, 0), (-60, 9, 0)], [(0, 1, 2, 3)], solid('#3a0c24', 1, glow='#5a1636', power=.55), False)
+    stand(hero('jellop', 'attack', .30, face=52, size=1.6, glow=.4), .15, 0)
+    lamp('AREA', (-5, -5, -2.5), '#fff0e0', 11, to=(-.5, 2, -3), size=2.5); lamp('AREA', (5, 4, -2), '#ff9ac8', 14, to=(-.5, 1.6, -3), size=2)
+    lamp('SPOT', (.8, 6, 6), '#ffe0ec', 34, to=(0, 0, .6), size=.4, angle=46)
+    lamp('AREA', (-3.4, -4.4, 2.4), '#fff0e6', 4.5, to=(0, 0, .6), size=2)
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT':
+            o.visible_glossy = o.visible_transmission = False
 
 
 def clockwork():
@@ -767,11 +875,39 @@ def clockwork():
     lamp('AREA', (-3.4, -3.4, 2.4), '#ffe6c8', 6.0, to=(-.8, 0, .9), size=2)
 
 
+def scorpion(n=64, m=48):
+    """The last boss as lit windows: two open claws, the tail and its sting high above. Kinds: 1 body, 2 sting, 3 eyes, 4 shade between the parts."""
+    X, Z = np.meshgrid(np.arange(n), np.arange(m)); K = np.zeros((m, n), int)
+    disc_ = lambda x, z, rx, rz=None: ((X - x) / rx) ** 2 + ((Z - z) / (rz or rx)) ** 2 <= 1
+
+    def limb(P, r0, r1):
+        P = np.array(P, float); t = np.linspace(0, len(P) - 1, 90); w = np.zeros((m, n), bool)
+        for q in t:
+            w |= disc_(np.interp(q, range(len(P)), P[:, 0]), np.interp(q, range(len(P)), P[:, 1]), r0 + (r1 - r0) * q / (len(P) - 1))
+        return w
+    path = np.array([(33, 17), (39, 20), (43.5, 25.5), (44, 32), (40.5, 38), (34, 41), (27.5, 39.5)])
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    for k, t in enumerate(np.linspace(0, d[-1], 9)):  # the tail, joint by joint
+        x, z = np.interp(t, d, path[:, 0]), np.interp(t, d, path[:, 1]); K[disc_(x, z, 2.75 - .06 * k)] = 1
+    K[limb([(26, 39), (23, 36), (22.5, 31.5)], 3.0, .6)] = 2
+    for s in (-1, 1):
+        f = lambda x: 31.5 + s * x
+        for a, b, c in (((7, 9), (13, 9.5), (17, 1)), ((6, 7), (10.5, 6.5), (12.5, 0)), ((4, 6), (6.5, 4), (7, 0))):
+            K[limb([(f(a[0]), a[1]), (f(b[0]), b[1]), (f(c[0]), c[1])], 1.0, .7)] = 1
+        K[limb([(f(7), 12), (f(15), 11.5), (f(21), 15)], 1.9, 2.2)] = 1
+        claw = disc_(f(23.5), 23.5, 6.6, 8.2); u, v = (X - 31.5) * s - 23.0, Z - 21.5
+        claw &= ~((v > 0) & (np.abs(u + .12 * v) < .8 + .30 * v)); K[claw] = 1
+    K[disc_(31.5, 11.5, 9.6, 6.6)] = 1; K[(Z == 7) & (np.abs(X - 31.5) < 6)] = 4; K[(Z == 5) & (np.abs(X - 31.5) < 4)] = 4
+    for x in (27.5, 35.5):
+        K[(np.abs(X - x) < 1.6) & (np.abs(Z - 12.5) < 1.6)] = 3
+    return K
+
+
 def arcade():
     """Last Level, a city at night: the lit windows of the skyline are Hiscorion."""
     stage(None); backdrop('#0c1440', '#04050f'); world(.5)
-    camera((.7, -5.2, .9), (0, 0, 2.3), lens=30, focus=(0, -.3, 1.1), f=8, roll=-4)
-    hit, dep, col, s = seen(frozen(hero('hiscorion', 'attack', .59)), 12.2, 60); n = hit.shape[1]; q = np.random.RandomState(3)
+    camera((.7, -5.2, .7), (0, 0, 1.8), lens=30, focus=(0, -.3, 1.1), f=8, roll=-4)
+    kinds = scorpion(); hit = kinds > 0; n = hit.shape[1]; s = 11.0 / n; q = np.random.RandomState(3)
     walls, win, roofs = Geo(), {}, []
     i = -10
     while i < n + 10:  # towers, each a few windows wide
@@ -781,17 +917,17 @@ def arcade():
         y = 8 + q.uniform(-1.4, 1.2)
         cols = [c for c in range(i, i + w) if 0 <= c < n]
         top = max([int(np.argwhere(hit[:, c]).max()) if hit[:, c].any() else 0 for c in cols] + [q.randint(8, 22)]) + q.randint(1, 4)
-        walls.box(((i + (w - 1) / 2 - n / 2) * s, y + .6, -1), ((w - .8) * s, 1.2, 2.2 + top * s), r=.03)
+        walls.box(((i + (w - 1) / 2 - n / 2) * s + .25, y + .6, -1), ((w - .8) * s, 1.2, 2.2 + top * s), r=.03)
         roofs.append(((i + (w - 1) / 2 - n / 2) * s, y + .6, 1.2 + top * s, (w - .8) * s))
         for c in range(i, i + w - 1):
             for j in range(-6, top - 1):
                 inn = 0 <= c < n and 0 <= j < hit.shape[0] and hit[j, c]
                 k = 'off'
                 if inn:
-                    r_, g_, b_ = col[j, c]; k = 'dark' if max(r_, g_, b_) < .08 else 'pink' if r_ > 1.6 * g_ and b_ > .08 else 'gold' if r_ > 1.5 * b_ else 'cyan'
+                    k = ('', 'cyan', 'pink', 'gold', 'dark')[kinds[j, c]]
                 elif q.rand() < .10:
                     k = 'dim'
-                win.setdefault(k, Geo()).box(((c + .5 - n / 2) * s, y - .02, 1.1 + j * s), (s * .66, .05, s * .72), r=0)
+                win.setdefault(k, Geo()).box(((c + .5 - n / 2) * s + .25, y - .02, 1.1 + j * s), (s * .66, .05, s * .72), r=0)
         i += w
     print({k: len(v.v) // 8 for k, v in win.items()})
     tops = Geo()
@@ -806,7 +942,7 @@ def arcade():
             geo(win[k], shine(c, p), False)
     r = Geo(); r.box((0, .6, -.5), (4.4, 4.0, .5), r=.04); r.box((0, 2.5, 0), (4.4, .2, .3), r=.03)
     geo(r, stone('roof', '#141a34', '#222a4c', .5, 2, .3, cracks=.1), True, 30)
-    hero('joystrix', 'summon', .87, at=(-.1, 0, 0), face=20, size=1.0, glow=.8)
+    stand(hero('joystrix', 'attack', 1.15, face=34, size=1.28, glow=.8), -1.0, -.1)
     lamp('SPOT', (.4, 6, 5), '#6fe0ff', 40, to=(0, 0, 1), size=.4, angle=46)
     lamp('AREA', (-3.4, -3.4, 2.4), '#e6f6ff', 4.0, to=(0, 0, 1.2), size=2)
     lamp('AREA', (3.4, -1.6, 1.8), '#ff5cb8', 3.4, to=(0, 0, 1), size=2)
