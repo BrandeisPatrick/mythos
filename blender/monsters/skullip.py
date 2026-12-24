@@ -482,6 +482,9 @@ class Rig:
             R = rotm(get(b, (0, 0, 0))) @ rotm(s.st.get(b, (0, 0, 0)))
             l = np.asarray(get(b + '@', (0, 0, 0)), float) + s.st.get(b + '@', (0, 0, 0))
             sc = get(b + '*', s.st.get(b + '*', 1.0))
+            q = get(b + '!', s.st.get(b + '!')) if b not in s.limbs else None
+            if q is not None:  # aimed: what was up points along q[:3], what was in front along q[3:]
+                R = basis(q[:3], q[3:]) @ basis((0, 0, 1), (0, -1, 0)).T @ R
             if b in loc:  # solved as part of a limb
                 R = loc[b][0]
             M = np.eye(4)
@@ -587,6 +590,10 @@ class Rig:
                 return v
             return get
         raw = [s.fk(getter(f)) for f in range(L + 1)]
+        for b, (src, k) in getattr(s, 'follow', {}).items():   # a bone that takes part of another one's turn
+            for D, loc in raw:
+                q = Matrix([list(r) for r in loc[src][0]]).to_quaternion()
+                loc[b] = (np.array(Matrix.Identity(3).to_quaternion().slerp(q, k).to_matrix()), loc[b][1], loc[b][2])
         for c in s.springs:
             s.trail(raw, c, L, loop)
         out = {}
@@ -661,7 +668,12 @@ class Rig:
             Rp = P
             for i, b in enumerate(bones):
                 R0 = Rp @ loc[b][0]
-                q = swing(R0 @ (r[i + 1] - r[i]), p[i + 1] - p[i]) @ R0
+                u, w = unit(R0 @ (r[i + 1] - r[i])), unit(p[i + 1] - p[i])
+                ang, top = math.acos(np.clip(u @ w, -1, 1)), math.radians(c.get('limit', 60))
+                if ang > 1e-4:  # the swing eases off towards its limit
+                    k_ = top * math.tanh(ang / top) / ang
+                    w = unit(u * math.sin((1 - k_) * ang) + w * math.sin(k_ * ang)) if ang < 3.1 else u
+                q = swing(u, w) @ R0
                 loc[b] = (Rp.T @ q, loc[b][1], loc[b][2])
                 Rp = q
 
@@ -786,9 +798,9 @@ g = crisp(g, lambda p: .017 - sock(p), INKY)
 g = crisp(g, lambda p: .007 - hole(p), INKY)
 one('head', g)
 # eyes: round ghost lights, pale in the middle
-eye = ball((.076, .036, .086), 20, 12)
-eye.col[:, :3] = mix(TEAL, PALE, smoothstep(np.linalg.norm(eye.v[:, [0, 2]] / (.076, .086), axis=1), .95, .45))
-pair('eye.L', eye.use(GLOW).rot(0, 0, 20).move(.152, -.690, .962))
+eye = ball((.082, .034, .040), 20, 12)
+eye.col[:, :3] = mix(TEAL, PALE, smoothstep(np.linalg.norm(eye.v[:, [0, 2]] / (.082, .040), axis=1), .95, .45))
+pair('eye.L', eye.use(GLOW).rot(0, -24, 0).rot(0, 0, 20).move(.150, -.690, .955))       # burning slits that rise outwards
 # teeth: an even row of rounded pegs, one longer pair
 for x, y, r, l in ((.024, -.900, .021, .020), (.068, -.886, .023, .024), (.108, -.850, .028, .050), (.128, -.792, .023, .022), (.138, -.738, .022, .020)):
     pair('head', bone_(cast(lambda p: cone(p, (x, y, .745), (x, y, .745 - l), r, r * .62), (x - .04, y - .04, .62), (x + .04, y + .04, .79), .0119, 6)).paint('#fffdf2'))
@@ -806,8 +818,6 @@ def jaw(p):
 one('jaw', bone_(cast(jaw, (-.24, -.90, .58), (.24, -.38, .85), .0165)))
 for x, y in ((.022, -.822), (.062, -.805), (.096, -.745)):
     pair('jaw', bone_(cast(lambda p: cone(p, (x, y, .69), (x, y, .716), .020, .014), (x - .03, y - .03, .66), (x + .03, y + .03, .76), .0106, 6)).paint('#fffdf2'))
-tongue = Skin([0, .5, .85, 1], [(0, -.60, .690), (0, -.76, .722), (0, -.868, .690), (0, -.893, .655)], [(.05, .016), (.056, .017), (.045, .015), (.012, .006)])
-one('jaw', flame(tongue.body(24, 20), 'y', -.75, -.90))
 
 # ears: broad, soft, hanging; the tips turn to ghost light
 ear = Skin([0, .22, .5, .74, .92, 1], [(.15, -.295, 1.115), (.295, -.315, 1.168), (.388, -.345, 1.02), (.408, -.370, .85), (.390, -.385, .69), (.384, -.388, .645)],
@@ -1021,8 +1031,8 @@ g.f = keep
 fx('fx_skull', (0, 0, 0), park=away)
 m.add(g.use('fx'), 'fx_skull')
 for s in (-1, 1):
-    e = ball((.20, .11, .22), 24, 16).rot(0, 0, 20 * s).move(*((V(.152 * s, -.690, .962) - JP) * K))
-    q = np.linalg.norm((e.v - e.v.mean(0)) / (.20, .30, .22), axis=1)
+    e = ball((.22, .11, .115), 24, 16).rot(0, -24 * s, 0).rot(0, 0, 20 * s).move(*((V(.152 * s, -.690, .962) - JP) * K))
+    q = np.linalg.norm((e.v - e.v.mean(0)) / (.22, .30, .20), axis=1)
     e.col[:, :3] = mix('#38d9a6', '#f4fff9', smoothstep(q, .95, .45))
     m.add(e.use('fx'), 'fx_skull')
     for x, y, r, l in ((.024, -.900, .024, .050), (.074, -.886, .027, .060), (.118, -.845, .034, .105), (.138, -.775, .027, .060), (.146, -.705, .026, .055)):
@@ -1224,6 +1234,39 @@ away = lambda f: V(0, -.05, .28)
 for n in PARK:
     PARK[n] = away
 rig.clip('defend', 65, K_, T, guard=(12, 45), wave=[dict(bones=tail[:3], axis='z', amp=10, cycles=4, lag=.07)])
+
+
+# ================================================================ summon: he stalks up out of the glowing grave and howls
+away = lambda f: V(0, .05, .45)
+for n in PARK:
+    PARK[n] = away
+prowl = {'hips': (18, 0, 0), 'hips@': (0, .16, -.20), 'chest': (10, 0, 0), 'neck': (24, 0, 0), 'head': (26, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, 16, 0)}
+howl = {'hips': (-6, 0, 0), 'hips@': (0, .05, -.015), 'chest': (-8, 0, 0), 'neck': (-26, 0, 0), 'head': (-34, 0, 0), 'jaw': (36, 0, 0), 'ear1+': (0, -20, 0)}
+K_ = {0: prowl, 12: {**prowl, 'head': (22, 0, 7)}, 20: {'hips': (12, 0, 0), 'hips@': (0, .04, -.12), 'chest': (10, 0, 6), 'neck': (12, 0, 0), 'head': (4, 0, -10), 'jaw': (6, 0, 0), 'ear1+': (0, 8, 0)},
+      25: {'hips': (14, 0, 0), 'hips@': (0, .10, -.15), 'chest': (12, 0, 0), 'neck': (18, 0, 0), 'head': (18, 0, 0), 'jaw': (0, 0, 0)}, 31: howl, 41: howl,
+      49: {'hips': (3, 0, 0), 'hips@': (0, 0, -.03), 'chest': (3, 0, 0), 'neck': (2, 0, 0), 'head': (4, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, -8, 0)}}
+T = {'eye+*': {0: (1, 1, .3), 18: (1, 1, .3), 23: 1., 29: (1.15, 1, 1.3), 42: (1.15, 1, 1.3), 56: 1.},
+     'paw.R>': {12: (0, 0, 0), 15: (0, .04, .09), 19: (0, .10, 0), 25: (0, .10, 0), 45: (0, .10, 0), 49: (0, .04, .06), 53: (0, 0, 0)}}
+for i in range(3):
+    T[f'tuft{i}*'] = {0: (.6, .5, .6), 24: (.8, .7, .8), 31: (1.35, 1.8, 1.35), 42: (1.25, 1.55, 1.25), 56: 1.}
+T['flame*'] = {0: .6, 24: .8, 31: (1.25, 1.35, 1.25), 42: 1.2, 56: 1.}
+T['wisp*'] = {0: (.6, .5, .6), 31: (1.3, 1.6, 1.3), 42: 1.2, 56: 1.}
+P0 = V(0, -.10, 0)
+put(T, 'hole1', {0: P0, 56: P0}, {0: 1.15, 34: 1.15, 46: OFF})
+put(T, 'fx_ward', {0: (0, -.05, .05), 56: (0, -.05, .05)}, {24: OFF, 31: 1.05, 41: 1.12, 48: OFF})
+put(T, 'fx_pulse', {0: (0, -.05, .06), 56: (0, -.05, .06)}, {28: OFF, 32: .8, 39: 1.7, 43: OFF})
+for i, n in enumerate(CLOD):
+    q = 2 * math.pi * i / 7
+    throw(T, n, 3 + i, P0 + (.35 * math.cos(q), .35 * math.sin(q), .05), P0 + (.85 * math.cos(q), .85 * math.sin(q), .05), .40 + .08 * (i % 3), 16 + i)
+    T[n + '@'][56] = T[n + '@'][16 + i]
+for i, n in enumerate(WISP):
+    pth = {}
+    for f in range(26, 50, 3):
+        q = 2 * math.pi * i / 6 + (f - 26) * .09
+        pth[f] = V(.72 * math.cos(q), -.05 + .72 * math.sin(q), .25 + (f - 26) * .035)
+    pth[56] = pth[47]
+    put(T, n, pth, {25 + i // 2: OFF, 31 + i // 2: 1.2, 41: 1.1, 47: OFF})
+rig.clip('summon', 56, K_, T, wave=[dict(bones=tail[:3], axis='z', amp=8, cycles=2, lag=.07)])
 
 
 def card():

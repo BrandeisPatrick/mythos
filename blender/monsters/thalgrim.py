@@ -953,7 +953,7 @@ def simulate(bodies, L, loop, turns):
 _e = lambda q: tuple(math.degrees(a) for a in q.to_euler('XYZ'))
 
 
-def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
+def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, land=0, **ev):
     """Solve every frame, run the springs, write the clip."""
     global ST
     fn = controls(keys, L, extra)
@@ -962,6 +962,10 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     if bad:
         print(f'  {name}: a limb is too short at', bad[::4])
     simulate(bodies, L, loop, turns)
+    for f in range(L + 1 - land, L + 1):                    # settle exactly into the first picture of idle
+        e = float(smoothstep(f, L - land, L))
+        for b, q in bodies[f].q.items():
+            bodies[f].q[b], bodies[f].l[b] = q.slerp(ST.q[b], e), bodies[f].l[b].lerp(ST.l[b], e)
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'})
@@ -1306,6 +1310,39 @@ def defend_fx(bodies):
 
 
 bodies_d = make('defend', DEF, D, swayed, fx=defend_fx, turns=1.5, guard=(15, 49))
+
+# ================================================================ summon: a dark knot of arms on the sea bed bursts open, sabre to the sky
+
+SUM = 62
+KNOT = dict(X, hips=(0, .10, -.34, 12, 0, 0), waist=(9, 0, 0), chest=(11, 0, 0), head=(26, 0, 0), dome=(8, 0, 0))
+U_ = {
+    0: dict(KNOT),
+    14: dict(KNOT, hips=(0, .10, -.30, 9, 0, 0), head=(20, 0, 0)),
+    19: dict(KNOT, hips=(0, .12, -.38, 13, 0, 0), dome=(10, 0, 0)),
+    30: dict(hips=(0, -.02, .14, -5, 0, 0), waist=(-3, 0, 0), chest=(-6, 0, 0), head=(-5, 0, 0), dome=(-8, 0, 0),
+             a1=arm_(1.05, -1.45, 1.75, .3, -.4, .9, .72, -1.0), a2=arm_(1.95, -.35, 1.95, .5, -.2, .9, 1.25, -.12), a3=arm_(1.60, .45, 2.75, .3, -.3, .9, 1.20, .62),
+             a6=arm_(-1.15, .75, 3.10, -.1, -.3, .9, -1.12, .72), a7=arm_(-2.00, .10, 2.35, -.4, -.3, .9, -1.25, -.05), a8=arm_(-.95, -1.10, 2.55, -.1, -.2, 1, -.80, -.92),
+             gun1=(.45, -.7, .60, 0, .4, 1), gun2=(-.10, -.6, .80, 0, .6, .8), gun3=(-.55, -.7, .45, 0, .3, 1), sabre=(.08, -.12, 1, 0, 1, .1)),
+    39: dict(hips=(0, .02, .05, -2, 0, 0), chest=(-2, 0, 0), head=(0, 0, 0), dome=(4, 0, 0), a8=arm_(-.95, -1.08, 2.48, -.1, -.2, 1, -.80, -.92), sabre=(.04, -.10, 1, 0, 1, .1)),
+    50: dict(hips=(0, 0, -.05, 2, 0, 0), a8=arm_(-1.02, -1.45, 1.80, -.1, -.6, .8, -.80, -.92), sabre=(-.10, -1, .45, .1, .6, .9)),
+}
+
+
+def landed(f, c):
+    c = breathe(0, c)
+    c['sway'] = 2 * math.pi * f / SUM
+    return c
+
+
+def summon_fx(bodies):
+    K = {}
+    play(K, 'fx_gather', (1, 0), (5, 1.0, (0, 0, 20)), (12, .95, (0, 0, 90)), (19, .72, (0, 0, 170)), (23, 1.15, (0, 0, 205)), (28, 0, (0, 0, 230)))
+    play(K, 'fx_ring', (20, 0), (23, .6), (30, 1.35), (36, 1.7), (40, 0))
+    play(K, 'fx_ring2', (23, 0), (26, .6), (34, 1.2), (41, 1.4), (45, 0))
+    return K
+
+
+make('summon', SUM, U_, landed, fx=summon_fx, turns=1, land=10)
 
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=18, yaw=30, pitch=8, zoom=1.38), ao=.42, ao_tint='#92a7cb', ao_dist=.4)

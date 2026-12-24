@@ -1817,5 +1817,46 @@ def bake(name, fn, L, frames, **kw):
 bake('idle', idle, 90, set(range(0, 91, 3)), loop=True)
 bake('attack', attack, 66, set(range(0, 67, 2)) | set(range(24, 42)), hit=30)
 bake('defend', defend, 62, set(range(0, 63, 2)) | set(range(27, 41)), guard=(12, 46))
+# ---------------------------------------------------------------- summon: the storm ball opens and the dragon unrolls out of it
+def summon(f, L=66):
+    x = f / L
+    P, H = path_at(f, [(0, COIL), (12, COIL), (33, WIND), (41, WIND), (66, REST)], lag=5)
+    on = float(kf(f, (0, 1), (13, 1), (31, 0)))
+    ps0 = Pose()
+    lay(ps0, P, H)
+    guard_ = ps0.point(m.bones['armR1'][2], HEADS['armR1']) + unit(np.array((-.75, -.95, .05))) * .80
+    high = kf(f, (24, PEARL_AT), (35, (-.92, -.96, 2.34)), (43, (-.92, -.96, 2.36)), (62, PEARL_AT))
+    roar = float(kf(f, (24, 0), (32, 1), (45, 1), (55, 0)))
+    ps = act(x, P, H, wave=float(kf(f, (0, .2), (14, .25), (40, .6), (66, 1))),
+             turn=(12 * on - 13 * roar, 0, 5 * roar * math.sin(f * .55)), jaw=float(kf(f, (0, -9), (22, -9), (32, 20), (44, 19), (55, 0))),
+             at=high * (1 - on) + guard_ * on, left=kf(f, (24, (0, 0, 0)), (36, (.12, -.05, .20)), (45, (.12, -.05, .20)), (60, (0, 0, 0))),
+             gust=float(kf(f, (0, 0), (14, 0), (24, 1.5), (34, -.4), (40, .9), (54, -.3), (66, 0))), stir=float(kf(f, (0, .6), (30, 1.7), (46, 1.5), (66, 1))),
+             glow=1 + .25 * on + .35 * roar, halo=1 + .5 * roar, tuck=on)
+    for i, (n, spec, yaw, at0, size) in enumerate(CLOUDS):              # the white wall wheels open and settles under him
+        l, r = drift(ps, x, i)
+        u = float(smoothstep(kf(f, (0, 1), (10, 1), (40, 0))))
+        a = yaw * (1 - u) + (WALL[i] + 2.4 * f) * u
+        w = np.array((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)) * (1.75 + .5 * math.sin(math.pi * u)) + (0, .16, 1.10 + .12 * math.sin(i * 2.1 + f * .12))
+        q = (np.array(at0) + l) * (1 - u) + w * u + (0, 0, .4 * math.sin(math.pi * u))
+        curl(ps, n, q, a, 360 * float(kf(f, (0, -1), (44, 0))), 1 + (.28 if i > 3 else .05) * u, yaw, drift(ps, x, i, 1 - u)[1])
+        if i < 4:                                                       # the dark ones are torn away by the roar
+            a = GATE[i] + 90 * i + 5 * f
+            k = float(kf(f, (0, .95), (18, 1), (33, 0)))
+            curl(ps, f'fx_storm{i + 1}', np.array((math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)) * (2.2 + .9 * (1 - k)) + (0, .16, .7 + .5 * (1 - k)), a, -8 * f, max(k * .95, HIDDEN))
+    for i, w in enumerate(((48, 53), (52, 57), (44, 48))):
+        flicker(ps, f, i, w[0] <= f < w[1])
+    ps.place('fx_link', np.array((0, .16, 1.3)), eul(0, 0, 3 * f), (.95 + .012 * f) if f in (6, 7, 9, 10, 15, 16, 18, 19) else HIDDEN)
+    pc = ps.point('armR3', PEARL_AT)
+    for i in (1, 2):                                                    # lightning runs into the raised pearl
+        k = (f - 24 + 3 * (i - 1)) / 6
+        ps.place(f'fx_gather{i}', pc, eul(0, 47 * math.floor(k), 61 * math.floor(k)), float(np.interp(k % 1, (0, .8, 1), (1.2, .45, .2))) if 24 <= f <= 41 else HIDDEN)
+    ps.place('fx_flash', pc, eul(f * 31, f * 17, 0), float(np.interp(f, (31, 33, 36, 40, 44), (HIDDEN, .9, 1.1, .6, HIDDEN))))
+    t = (f - 33) / 13
+    ps.place('fx_ripple', ps.point('head', C.P[0]) + (0, -.5 - .6 * max(t, 0), 0), eul(-10), .35 + 1.3 * t ** .6 if 0 <= t < .7 else 1.40 * (1 - t) / .3 if 0 < t < 1 else HIDDEN)
+    return tuck(ps)
+
+
+bake('summon', summon, 66, set(range(0, 67, 2)))
+
 if __name__ == '__main__':
     m.finish(ao=.42, card=dict(clip='idle', frame=66, yaw=-25, pitch=10, zoom=1.42))

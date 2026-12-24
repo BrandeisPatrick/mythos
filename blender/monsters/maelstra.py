@@ -1959,5 +1959,39 @@ clip('idle', 84, idle, loop=True)
 clip('attack', ATK, attack, fine=((15, 64),), hit=HIT)
 clip('defend', DEF, defend, fine=((4, 56),), guard=(13, 45))
 
+SUM = 60
+
+
+def summon(f):
+    """Her entrance: she lies curled over her own coil, water runs round her, then she rears up, opens her crown of fins and roars."""
+    lag = (0, 0, 0, .5, 1.1, 1.7)
+    low = GUARDED + np.array([(0, 0, 0), (0, .02, -.02), (.02, .04, -.10), (.02, .04, -.24), (0, .02, -.40), (0, -.06, -.62)])
+    tall = BACKED + np.array([(0, 0, 0), (0, 0, 0), (0, 0, .02), (0, .02, .05), (0, -.16, .10), (0, -.30, .14)])
+    keys = {0: low, 9: low + (0, 0, -.02), 27: tall, 36: tall + (0, -.05, .02), 43: tall + (0, -.04, 0), 57: ST0}
+    st = np.stack([track(f - lag[i], {k: v[i] for k, v in keys.items()}) for i in range(6)])
+    roar = track(f, {0: 0, 27: 0, 31: 1, 42: 1, 48: 0, SUM: 0})
+    st[5] += (.016 * math.sin(f * 2.1) * roar, 0, .010 * math.sin(f * 2.5) * roar)
+    fold = (30, 34, 0, 10, 26, 8, -9, 16)
+    wide = ((16, -14, 0, 20, 4, -6, 8, -6), (24, -16, 0, 20, 4, -6, 8, -6))
+    P = pose(st=st, ph=f / SUM, sway=track(f, {0: .1, 30: .1, SUM: 1}), ripple=track(f, {0: .4, 20: .6, 32: 1.6, 44: 1.2, SUM: 1}),
+             head=track(f, {0: (26, 0, 0), 9: (28, 0, 0), 24: (-14, 0, 0), 30: (-20, 0, 0), 42: (-18, 0, 0), 56: (0, 0, 0), SUM: (0, 0, 0)}),
+             jaw=track(f, {0: -11, 20: -11, 26: 6, 31: 36, 42: 33, 49: 2, SUM: 0}), flare=track(f, {0: -34, 16: -34, 28: 30, 34: 22, 43: 24, 54: -4, SUM: 0}),
+             cup=track(f, {0: 24, 16: 24, 27: 0, SUM: 0}), shake=2.6 * roar * math.sin(f * 2.3),
+             arms=[track(f - i, {0: fold, 11: fold, 28: wide[i], 43: wide[i], 57: READY[i]}) for i in (0, 1)],
+             tight=track(f, {0: 1.3, 10: 1.4, 27: .1, SUM: 0}), tail=track(f, {0: -9, 12: -9, 28: 6, 42: 4, SUM: 0}), flick=track(f, {0: 0, 24: 0, 29: 20, 35: -10, 41: 0, SUM: 0}),
+             drag=track(f, {0: 0, 12: 0, 21: 30, 29: -16, 36: 6, 44: 0, SUM: 0}), lid=track(f, {0: 46, 8: 46, 16: 0, SUM: 0}), lick=track(f, {0: 0, 30: 0, 34: 9, 42: 9, 50: 0, SUM: 0}))[0]
+    dn = np.array((0, 0, 1.0))
+    if 1 <= f <= 40:                                        # the tide runs round her once and falls
+        up = track(f, {1: .001, 6: .45, 20: .95, 27: .80, 34: .30, 40: .001})
+        w = track(f, {1: .70, 20: .98, 40: 1.25})
+        for b, sp in (('fx_wallA', 12), ('fx_ground', -5)):
+            fxset(P, b, (w if up > .02 else .001, up, w if up > .02 else .001), spin=sp * f, axis=dn)
+        if f >= 20:
+            fxset(P, 'fx_rain', (w, up, w) if up > .05 else .001, spin=8 * f, axis=dn)
+    return P
+
+
+clip('summon', SUM, summon, fine=((1, 42),))
+
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=29, yaw=-30, pitch=9, zoom=1.34, shift=(-.104, -.048)))

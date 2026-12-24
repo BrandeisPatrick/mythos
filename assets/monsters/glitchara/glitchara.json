@@ -1,0 +1,54 @@
+{
+  "slug": "glitchara",
+  "name": "Glitchara, Corrupted Heroine",
+  "deck": "Arcade",
+  "role": "medium",
+  "attribute": "DARK",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1900,
+  "accent": "#35d0f2",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "She saved the kingdom ten thousand times, until one night the kingdom failed to load. She still goes where the last command sent her, a little to the left of herself.",
+  "model": "glitchara.glb",
+  "art": "glitchara_art.png",
+  "tris": 168441,
+  "bones": 116,
+  "size": [
+    1.47,
+    2.41,
+    2.45
+  ],
+  "min": [
+    -0.82,
+    -0.76,
+    0.0
+  ],
+  "max": [
+    0.66,
+    1.64,
+    2.45
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.6
+      ]
+    }
+  },
+  "_warn": []
+}

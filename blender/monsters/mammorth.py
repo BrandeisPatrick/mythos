@@ -880,5 +880,33 @@ for k, st in STEP.items():
         d[f] = v
     m.clips['attack']['ik'][k] = d
 
+# Summon: he lies buried to the tusks, the fire no more than an ember; he heaves up, stamps the ground white and trumpets.
+SUM, STAMP = 66, 36
+baseS = beast(SUM, dict(
+    loc={0: (0, .05, -.62), 8: (0, .05, -.60), 20: (0, .10, -.18), 30: (0, .10, .02), STAMP: (0, -.02, -.24), 42: (0, 0, -.10), 54: (0, 0, .0), SUM: (0, 0, 0)},
+    pelvis={0: (4, 0, 0), 8: (5, 0, 0), 18: (9, 0, 2), 30: (-13, 0, 0), STAMP: (6, 0, 0), 44: (-3, 0, 0), SUM: (0, 0, 0)},
+    chest={0: (6, 0, 0), 10: (6, 0, -4), 18: (2, 0, 5), 30: (-7, 0, 0), STAMP: (6, 0, 0), 45: (-5, 0, 0), 54: (-3, 0, 0), SUM: (0, 0, 0)},
+    neck={0: (16, 0, 0), 10: (16, 0, 6), 18: (8, 0, -8), 30: (-6, 0, 0), STAMP: (16, 0, 0), 45: (-17, 0, 0), 54: (-13, 0, 0), SUM: (0, 0, 0)},
+    skull={0: (24, 0, 0), 10: (22, 0, 8), 18: (12, 0, -10), 30: (-4, 0, 0), STAMP: (18, 0, 0), 45: (-22, 0, 0), 54: (-16, 0, 0), SUM: (0, 3, 0)},
+    jaw={0: (0, 0, 0), STAMP: (0, 0, 0), 45: (22, 0, 0), 54: (12, 0, 0), SUM: (0, 0, 0)},
+    trunk={0: (10, 0, 0), 24: (0, 0, 0), STAMP: (4, 0, 0), 45: (-46, 0, 0), 54: (-32, 0, 0), SUM: (0, 0, 0)},
+    curl={0: (0, 0, 0), STAMP: (0, 0, 0), 45: (-28, 0, 0), 54: (-18, 0, 0), SUM: (0, 0, 0)},
+    tail={0: (-10, 0, 0), 30: (20, 0, 0), STAMP: (-4, 0, 0), 46: (20, 0, 0), SUM: (0, 0, 0)},
+    burn={0: .45, 12: .45, 30: .9, STAMP: 1.0, 44: 1.2, 54: 1.12, SUM: 1}))
+
+
+def summon(f):
+    if f in (0, SUM):                          # the feet take their places from the first frame
+        return idle(0)
+    p = baseS(f)
+    p['fx_slam1'] = dict(loc=(0, 1.20, 0), scale=pop(f, STAMP - 1, STAMP + 8, STAMP + 9, STAMP + 16, 2.4))
+    p['fx_slam2'] = dict(loc=(0, 1.20, 0), scale=pop(f, STAMP + 1, STAMP + 10, STAMP + 11, STAMP + 17, 2.2))
+    p['fx_frost'] = dict(scale=pop(f, 2, 10, 22, 32, 2.3))
+    return p
+
+
+up_ = {0: (0, 0, 0), 22: (0, 0, 0), 31: (0, -.10, .42), STAMP: (0, 0, 0), SUM: (0, 0, 0)}
+play('summon', SUM, summon, ik={'f.L': dict(up_), 'f.R': {0: (0, 0, 0), 24: (0, 0, 0), 32: (0, -.10, .34), STAMP: (0, 0, 0), SUM: (0, 0, 0)}})
+
 if __name__ == '__main__':
     m.finish(ao=.42, ao_tint='#2f6a60', ao_dist=.40, card=dict(clip='attack', frame=18, yaw=36, pitch=12, zoom=1.22, shift=(-.115, .035)))

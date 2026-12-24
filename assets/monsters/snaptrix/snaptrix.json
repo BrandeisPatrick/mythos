@@ -40,6 +40,10 @@
       "loop": false,
       "hit": 1.433
     },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    },
     "defend": {
       "seconds": 2.267,
       "loop": false,
