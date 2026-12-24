@@ -998,7 +998,7 @@ def simulate(bodies, L, loop, turns):
 _e = lambda q: tuple(math.degrees(a) for a in q.to_euler('XYZ'))
 
 
-def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
+def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, land=0, **ev):
     """Solve every frame, run the springs, write the clip."""
     global ST
     fn = controls(keys, L, extra)
@@ -1007,6 +1007,10 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     if bad:
         print(f'  {name}: a limb is too short at', bad[::4])
     simulate(bodies, L, loop, turns)
+    for f in range(L + 1 - land, L + 1):                    # settle exactly into the first picture of idle
+        e = float(smoothstep(f, L - land, L))
+        for b, q in bodies[f].q.items():
+            bodies[f].q[b], bodies[f].l[b] = q.slerp(ST.q[b], e), bodies[f].l[b].lerp(ST.l[b], e)
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'} | {f'fx_coral{i + 1}': dict(loc=tuple(PARK - V(*FAR[i]))) for i in range(5)})
@@ -1294,6 +1298,33 @@ def defend_fx(bodies):
 
 
 bodies_d = make('defend', DEF, D, fx=defend_fx, turns=1.5, guard=(14, 44))
+
+# ================================================================ summon: coiled behind the shield, up like a spring, the lance raised, a landing in the surf
+
+SUM = 54
+LOW = dict(DN, hips=(0, .06, -.27, 20, 0, 4), waist=(12, 0, 0), chest=(12, 0, 2), head=(36, 0, 0), squash=(1,), g=(-.36, .0, .70), s=(-.05, -.30, .95))
+U_ = {
+    0: dict(LOW),
+    11: dict(LOW, hips=(0, .07, -.30, 22, 0, 4), head=(30, 0, 0)),
+    18: dict(hips=(0, -.04, .40, 2, 0, -6), waist=(0, 0, 0), chest=(-4, 0, 0), head=(4, 0, 0), squash=(0,), fly=(.7,), g=(-.42, -.22, 1.52), s=(-.05, -.30, 1), pr=(-1, .3, -.2), sp=(.40, -.40, 1.24), sn=(.45, -1, .1), wig=(-2,)),
+    25: dict(hips=(0, -.06, .62, -4, 0, -10), waist=(-2, 0, 0), chest=(-6, 0, -4), head=(4, 0, 0), fly=(1,), g=(-.44, -.16, 1.86), s=(-.14, -.10, 1), pr=(-1, .3, -.2), sp=(.50, -.24, 1.42), sn=(.7, -1, .1), wig=(-4,)),
+    33: dict(hips=(0, -.02, .20, 0, 0, -12), fly=(.45,), squash=(0,), g=(-.40, -.20, 1.30), s=(.0, -.55, .9), pr=(-1, .3, -.2), sp=(.46, -.32, 1.06), wig=(-5,)),
+    38: dict(hips=(0, .04, -.17, 8, 0, -14), fly=(0,), squash=(.8,), head=(18, 0, 0), g=(-.36, -.14, .72), s=(.20, -1, .22), sp=(.40, -.36, .70), wig=(0,)),
+    46: dict(hips=(0, .02, .03, 2, 0, -14), squash=(0,), head=(12, 0, 0)),
+}
+
+
+def summon_fx(bodies):
+    K = {}
+    play(K, 'fx_gather', (1, 0), (4, .9, (0, 0, 30)), (9, .85, (0, 0, 130)), (13, .65, (0, 0, 230)), (16, .5, (0, 0, 310)), (18, 0, (0, 0, 350)))
+    play(K, 'fx_kick', (13, 0), (15, .8), (18, 1.15, (0, 0, 8)), (22, 1.3, (0, 0, 14)), (26, (.95, .4, .95), (0, 0, 17)), (28, 0, (0, 0, 18)), (36, 0), (38, .7), (41, 1.0, (0, 0, 8)), (45, (.9, .4, .9), (0, 0, 14)), (47, 0, (0, 0, 16)))
+    play(K, 'fx_kr1', (13, 0), (15, .6), (22, 1.5), (27, 0))
+    play(K, 'fx_kr2', (36, 0), (38, .7), (44, 1.7), (49, 0))
+    play(K, 'fx_land1', (37, 0), (39, .6), (45, 1.3), (51, 0))
+    return K
+
+
+make('summon', SUM, U_, lambda f, c: breathe(0, c), fx=summon_fx, turns=1, land=10)
 
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=18, yaw=38, pitch=8, zoom=1.27, shift=(-.055, .01)), ao=.42, ao_tint='#a3b8d8', ao_dist=.35)
