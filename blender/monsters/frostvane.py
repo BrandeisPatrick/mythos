@@ -1,4 +1,4 @@
-"""Frostvane, Glacier Wyvern: a slender wyvern whose front limbs are two fans of ice panes in silver spars.
+"""Frostvane, Glacier Wyvern: a slender wyvern whose front limbs are two fans of ruby ice in silver spars.
 
 How it is built
 * `fan` makes every pane on the monster: silver spars, glass between them, divided by cross bars like a church window.
@@ -32,7 +32,8 @@ m = Wyvern('frostvane', 'Frostvane, Glacier Wyvern', deck='Dragon', attribute='W
                 'They were right to fear the day it turned its head and looked at them.')
 
 SNOW, FROSTC, AQUA, TEAL = '#f2fbff', '#c9f0fa', '#86dcee', '#3fa9cf'
-NAVY_D, NAVY, NAVY_L = '#0f1c4d', '#1d3a86', '#3f68c4'
+NAVY_D, NAVY, NAVY_L = '#3d0814', '#741022', '#b0263a'            # the deep shades, now wine
+RUBY_D, RUBY, RUBY_L, BLUSH = '#8f1428', '#c8303a', '#e4686a', '#ffd6d0'
 SILVER_D, SILVER, SILVER_L = '#7f93b5', '#c3d1e6', '#f6faff'
 ROSE, GOLD, NIGHT = '#ff8f9e', '#ffd79a', '#17143a'
 SLATE, SLATE_L, FROST, LAV, WHITE, VIOLET, VIOLET_D, AMBER = NAVY, NAVY_L, SNOW, SILVER_L, '#ffffff', TEAL, NAVY, GOLD   # names used by the shared shapes
@@ -141,11 +142,11 @@ def slice_(o, R, axis, lo, hi, c, mat='skin', seg=40, n=9, lip=.012):
 
 
 
-ICE = ('#93e9f3', '#45c3dc', '#2a98c4', '#66d6e6', '#b8f4f8', '#38afd0')
+ICE = ('#d63c46', '#ae1a2c', '#861023', '#c42a37', '#e65a5e', '#9a1629')
 metal = lambda g, a=SILVER, b=SILVER_L, ax='z': g.grad(a, b, ax).use('metal').surface('smooth')
 
 
-def pane(l, w, thick=.03, tip=.45, root=.5, rim=.014, n=16, lit='#bdeefa', dark='#48b2dc', edge=SILVER_L):
+def pane(l, w, thick=.03, tip=.45, root=.5, rim=.014, n=16, lit='#e4585c', dark='#a81a2c', edge=SILVER_L):
     """One kite of ice in a silver frame, growing along +Z, front -Y: a light and a deep facet with a crisp ridge."""
     t = np.linspace(0, 1, n + 1)
     a = root + (1 - root) * np.sin(np.pi / 2 * np.clip(t / tip, 0, 1))
@@ -155,7 +156,7 @@ def pane(l, w, thick=.03, tip=.45, root=.5, rim=.014, n=16, lit='#bdeefa', dark=
     h = np.minimum(thick, hw * .7)
     P = lambda x, y: np.stack([x, y, t * l], 1)
     e = np.tile(rgb(edge), (n + 1, 1))
-    A, Ar = mix(dark, lit, smoothstep(t, 0, .8)), mix(lit, WHITE, smoothstep(t, .1, .9))
+    A, Ar = mix(dark, lit, smoothstep(t, 0, .8)), mix(lit, BLUSH, smoothstep(t, .1, 1) * .45)
     B, Br = mix(NAVY_L, dark, smoothstep(t, 0, .7)), mix(dark, lit, smoothstep(t, .1, 1) * .7)
     i_ = hw - r_
     return strips([(P(-hw, 0 * h), e, P(-i_, -h * .6), e), (P(-i_, -h * .6), A, P(0 * h, -h), Ar), (P(0 * h, -h), Br, P(i_, -h * .6), B),
@@ -263,7 +264,7 @@ def add_fan(curve, n, names, up, cells, r0, start=.10, stop=.94, scallop=.065, b
             c0, c1 = ICE[(j * 2 + c + tint) % 6], ICE[(j * 2 + c + 3 + tint) % 6]
             sheen = .8 * smoothstep(u + v * .7, .25, .80) * (1 - smoothstep(u + v * .7, .90, 1.45))   # one broad, soft gleam
             top = mix(c0, c1, smoothstep(u * .7 + (1 - v) * .5, .1, 1.1))
-            top = top * (1 - .5 * sheen[..., None]) + rgb('#e4fbff') * .5 * sheen[..., None]
+            top = top * (1 - .4 * sheen[..., None]) + rgb('#ff8f88') * .4 * sheen[..., None]
             low = mix(NAVY, NAVY_L, smoothstep(u * .6 + v * .5, 0, 1.1))
             for dz, col, flip in ((.004, top, False), (-.004, low, True)):
                 p, t = S(s, v, dz)
@@ -307,9 +308,9 @@ body = fuse([torso, tl, *limbs], voxel=.0165, smooth=7, tris=24000)
 
 
 def coat(v, n):
-    c = np.tile(rgb('#cfe9f6'), (len(v), 1))
+    c = np.tile(rgb('#cf4347'), (len(v), 1))
     over = lambda c, col, t: c * (1 - t[:, None]) + rgb(col) * t[:, None]
-    c = over(c, AQUA, smoothstep(v[:, 1], .7, 1.8) * .95)
+    c = over(c, RUBY_D, smoothstep(v[:, 1], .7, 1.9) * .9)
     leg = (np.abs(v[:, 0]) > .08) * (v[:, 1] < .62) * (v[:, 2] < .95) * (np.abs(v[:, 0]) < .45)
     c = over(c, NAVY_L, leg * smoothstep(v[:, 2], .72, .40))
     c = over(c, NAVY, leg * smoothstep(v[:, 2], .40, .10))
@@ -344,7 +345,7 @@ def ride(g, p, bones=SPINE, power=5):
     return m.add(g)
 
 
-# ---------------------------------------------------------------- panes along the back, navy plates down the throat
+# ---------------------------------------------------------------- panes along the back, frost plates down the throat
 LINE = spline([NECK[5], NECK[4], NECK[3], NECK[2], NECK[1], V(0, -.33, 1.29), V(0, -.18, 1.22), V(0, .02, 1.13), V(0, .22, 1.065), V(0, .42, 1.03), *TAIL], 24)
 DIST = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(LINE, axis=0), axis=1))])
 at = lambda s: np.array([np.interp(s, DIST, LINE[:, k]) for k in range(3)])
@@ -380,7 +381,7 @@ while s < STAR + .95:
 s = .07
 while s < STAR + .10:
     size = np.interp(s, [.05, .5, STAR], [.105, .150, .235])
-    on_line(s, 180, scute(size * 1.0, size * 1.05, thick=.030, blunt=.5, wide=.45, tipw=.65, lit=NAVY_L, dark=NAVY, edge=SILVER_L), size, 10)
+    on_line(s, 180, scute(size * 1.0, size * 1.05, thick=.030, blunt=.5, wide=.45, tipw=.65, lit='#f3fbff', dark='#c3e2ee', edge=SILVER_L), size, 10)
     s += size * .60
 
 # The snow-star between the shoulders: six silver arms and a clear stone.
@@ -413,7 +414,7 @@ q, n = seat(at(STAR), V(0, .25, 1), CORE)
 fwd = unit(V(0, -1, 0) - n * -n[1])
 dish = lathe([(0, -.03), (.150, -.026), (.172, -.006), (.176, .008), (.164, .020), (.150, .014), (0, .014)], 44, res=3)
 ride(metal(dish).aim(q + n * .006, n, fwd), q)
-disc = lathe([(.150, .0), (.10, .012), (0, .016)], 44).grad('#1f7fb0', '#3fb0d4').use('gem').surface('smooth')
+disc = lathe([(.150, .0), (.10, .012), (0, .016)], 44).grad(NAVY, RUBY).use('gem').surface('smooth')
 ride(disc.aim(q + n * .020, n, fwd), q)
 ride(flake(.150, .020, WHITE, SILVER, 'metal', .022).aim(q + n * .034, fwd, n), q)
 stone = lathe([(.038, 0), (.031, .020), (.015, .032), (0, .034)], 6, sharp=8).use('gem').surface('smooth')
@@ -432,7 +433,7 @@ for sk, w in ((where(-.40) - .03, .017),):
     m.add(metal(tube(loop, w, sides=12, res=4, cap='none')), bones=['chest', *neck], power=5)
     q, n = seat(c0, -cu, CORE)
     ride(metal(lathe([(0, -.02), (.044, -.018), (.054, 0), (.050, .018), (.038, .014), (0, .012)], 30, res=3)).aim(q + n * .018, n, -cd), q)
-    g = lathe([(.040, 0), (.034, .020), (.017, .033), (0, .035)], 8, sharp=8).grad('#ff6f8c', '#ffe9dc').use('gem').surface('smooth')
+    g = lathe([(.040, 0), (.034, .020), (.017, .033), (0, .035)], 8, sharp=8).grad('#58c4e0', '#f2fdff').use('gem').surface('smooth')
     ride(g.aim(q + n * .032, n, -cd), q)
 for o, d, n, l, w, b in ((V(.215, -.18, 1.36), V(.90, .30, -.05), V(-.05, -.25, 1), .32, .21, 'arm1.L'), (V(.200, -.31, 1.27), V(.75, .10, -.62), V(.35, -.9, .35), .26, .16, 'arm1.L'),
                          (V(.262, .22, 1.02), V(.22, -.42, -.80), V(.95, -.1, .25), .34, .22, 'leg1.L')):
@@ -460,8 +461,8 @@ sk = [tube([H + V(0, .06, .005), H + V(0, -.03, .025), H + V(0, -.13, .022), H +
 for q in (1, -1):
     sk.append(ball((.042, .075, .042), 20, 14).move(*(H + V(q * .058, -.03, -.030))))
     sk.append(tube([H + V(q * .026, -.29, .032), H + V(q * .052, -.21, .070), H + V(q * .080, -.12, .102), H + V(q * .100, .0, .104), H + V(q * .110, .11, .100)], [.008, .018, .023, .017, .004], sides=14))
-skull = fuse(sk, voxel=.0066, smooth=6, tris=13000).paint('#cfe9f6')
-skull.tint(AQUA, lambda v, n: smoothstep(v[:, 1], H[1] - .24, H[1] - .44) * .9)
+skull = fuse(sk, voxel=.0066, smooth=6, tris=13000).paint('#cf4347')
+skull.tint(RUBY_D, lambda v, n: smoothstep(v[:, 1], H[1] - .24, H[1] - .44) * .9)
 m.add(skull.surface('smooth'), 'head')
 HS = BVHTree.FromPolygons([tuple(p) for p in skull.v], [tuple(q) for q in skull.f])
 jaw = tube([H + V(0, .0, -.066), H + V(0, -.10, -.072), H + V(0, -.23, -.070), H + V(0, -.36, -.074), H + V(0, -.440, -.076)], [(.070, .030), (.064, .026), (.042, .020), (.026, .015), (.010, .008)], sides=24, res=7).paint(NAVY).surface('smooth')
@@ -474,7 +475,7 @@ for sg in (1, -1):
 EO, ER = H + V(.052, -.105, .034), .064
 gaze, lift = unit(V(.76, -.50, .42)), unit(V(-.25, .0, 1))
 m.add(ball(ER, 28, 18).move(*EO).paint(NIGHT).use('skin').surface('smooth'), 'head', mirror=True)
-m.add(cap(EO, ER * 1.012, gaze, 40, '#ff6d8f', '#ffd98c', 'glow:#ff9aa0', lift, sx=1.15), 'head', mirror=True)
+m.add(cap(EO, ER * 1.012, gaze, 40, '#ffa83a', '#ffeeb0', 'glow:#ffc860', lift, sx=1.15), 'head', mirror=True)
 m.add(cap(EO, ER * 1.028, gaze, 27, NIGHT, '#3a1c4c', 'skin', lift, sx=.42), 'head', mirror=True)
 m.add(cap(EO, ER * 1.042, gaze + lift * .13 + V(0, -.12, 0), 8, '#ffffff', '#ffffff', 'glow:#ffffff', lift), 'head', mirror=True)
 m.add(slice_(EO, ER * 1.085, unit(V(-.10, .30, 1)), .56, 1.0, SILVER, 'metal', lip=.008), 'head', mirror=True)
@@ -799,4 +800,4 @@ show(book, 'fx_hedge1', (17, HID), (21, 1.1), (24, 1), (48, 1), (53, HID))
 m.clip('defend', 72, merge(keys, book), wave=[wag(5, 1)], guard=(16, 50))
 
 if __name__ == '__main__':
-    m.finish(ao=.45, ao_tint='#7f92c8', ao_dist=.35, card=dict(clip='attack', frame=25, yaw=40, pitch=16, zoom=1.22, shift=(-.08, -.035)))
+    m.finish(ao=.45, ao_tint='#a8607c', ao_dist=.35, card=dict(clip='attack', frame=25, yaw=40, pitch=16, zoom=1.22, shift=(-.08, -.035)))

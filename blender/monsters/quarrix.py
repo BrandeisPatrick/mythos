@@ -1,4 +1,4 @@
-"""Quarrix, Geode Hatchling: a squat baby drake in a round shell of slate that opens on a glowing geode.
+"""Quarrix, Geode Hatchling: a squat baby drake in a round shell of wine-red slate that opens on a glowing geode.
 
 How it is built
 * The shell is eight pairs of curved bands that all turn about one axle through the middle of the body (x). Standing, they
@@ -64,7 +64,7 @@ m = Geode('quarrix', 'Quarrix, Geode Hatchling', deck='Dragon', attribute='EARTH
           lore='The miners took it for a stone and carried it home, where it slept through two kings and a flood. '
                'It has since woken once, and the hill it disliked is now a valley.')
 
-SLATE_D, SLATE, SLATE_L, FROST = '#354a7c', '#6283c0', '#9dbbe8', '#d6e6fb'
+SLATE_D, SLATE, SLATE_L, FROST = '#5e0c1c', '#9f1e2b', '#cc4542', '#f7b7a4'
 VIOLET_D, VIOLET, LAV, WHITE = '#4a1fa0', '#8e4df0', '#d6b4ff', '#f8f2ff'
 CREAM, SAND, AMBER, NIGHT = '#fdeccb', '#eec79a', '#ffb937', '#1d1a3c'
 unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
@@ -219,7 +219,7 @@ def band(i, last=False):
         return C + np.stack([PART + R0 * np.cos(a) + dx, -np.cos(q) * np.sin(a) * r, np.sin(q) * np.sin(a) * r], 1)
     t = (aa - aa[0]) / (aa[-1] - aa[0])
     tone = lambda c0, c1: mix(c0, c1, smoothstep(t, .05, .95))
-    dark, mid, light = tone(SLATE_D, '#48629a'), tone('#48629a', SLATE), tone(SLATE, SLATE_L)
+    dark, mid, light = tone(SLATE_D, '#7e1524'), tone('#7e1524', SLATE), tone(SLATE, SLATE_L)
     rows = []
     U = [0, .2, .4, .55, .66]
     for a, b in zip(U, U[1:]):
@@ -302,7 +302,7 @@ nrm = body.normals()
 
 
 def coat(v, n):
-    c = np.tile(rgb('#7f98c8'), (len(v), 1))
+    c = np.tile(rgb('#a82a34'), (len(v), 1))
     over = lambda c, col, t: c * (1 - t[:, None]) + rgb(col) * t[:, None]
     legs = (np.abs(v[:, 0]) > .22) * (v[:, 2] < .42)
     c = over(c, SLATE, smoothstep(v[:, 2], .30, .06) * legs * .85)
@@ -390,7 +390,7 @@ for q in (1, -1):
     parts.append(tube([(q * .070, -.89, .850), (q * .120, -.825, .930), (q * .190, -.735, .945), (q * .215, -.62, .905)], [.018, .030, .034, .018], sides=16))
     parts.append(ball((.034, .040, .024), 16, 10).move(q * .058, -.965, .806))
 skull = fuse(parts, voxel=.0095, smooth=7, tris=13000)
-skull.paint('#8aa3d2')
+skull.paint('#b43239')
 skull.tint(SLATE, lambda v, n: smoothstep(n[:, 2], .25, .75) * smoothstep(v[:, 1], -.86, -.72) * .55)
 skull.tint(CREAM, lambda v, n: smoothstep(v[:, 2], .728, .712) * smoothstep(v[:, 1], -.56, -.62))
 m.add(skull.surface('smooth'), 'head')
@@ -413,8 +413,8 @@ m.add(cap(EO, ER * 1.012, gaze, 46, '#ff7a2e', '#ffd95e', 'glow:#ffb937', lift),
 m.add(cap(EO, ER * 1.024, gaze, 27, '#241c52', '#4a2a86', 'skin', lift, sx=.62), 'head', mirror=True)
 m.add(cap(EO, ER * 1.036, gaze + lift * .06 + V(-.20, 0, 0), 9, '#ffffff', '#ffffff', 'glow:#ffffff', lift), 'head', mirror=True)
 lid = unit(V(.10, .50, 1))
-m.add(slice_(EO, ER * 1.075, lid, .27, 1.0, '#6b86ba'), 'head', mirror=True)
-m.add(slice_(EO, ER * 1.055, unit(V(-.05, -.10, -1)), .62, 1.0, '#8aa3d2'), 'head', mirror=True)
+m.add(slice_(EO, ER * 1.075, lid, .27, 1.0, '#861826'), 'head', mirror=True)
+m.add(slice_(EO, ER * 1.055, unit(V(-.05, -.10, -1)), .62, 1.0, '#b43239'), 'head', mirror=True)
 
 # Crown: three overlapping plates over the skull, two nub horns, and a cheek plate that points back.
 for y, l, w, li in ((-.835, .19, .155, 7), (-.745, .22, .20, 8), (-.635, .23, .23, 9)):
@@ -671,4 +671,4 @@ hold = {k: {0: 1, 5: 1, 8: 0, 49: 0, 55: 1} for k in FEET}
 m.clip('defend', 64, merge(keys, book), wave=[wag(4, 1)], ik=hold, guard=(12, 46))
 
 if __name__ == '__main__':
-    m.finish(ao=.45, ao_tint='#7f86c0', ao_dist=.35, card=dict(clip='idle', frame=0, yaw=38, pitch=20, zoom=1.25, shift=(-.058, -.055)))
+    m.finish(ao=.45, ao_tint='#a8607c', ao_dist=.35, card=dict(clip='idle', frame=0, yaw=38, pitch=20, zoom=1.25, shift=(-.058, -.055)))
