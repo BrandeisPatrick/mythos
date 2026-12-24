@@ -6,7 +6,8 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
-decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow']
+decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
+         'Candy', 'Clockwork', 'Arcade', 'Racer', 'Band', 'Western']
 cards = []
 for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('_')):
     f = d / f'{d.name}.json'
