@@ -163,15 +163,15 @@ async function show(events) {
 }
 async function banner(node, ms) { $('banner').replaceChildren(node); await wait(ms); $('banner').replaceChildren(); }
 
-function stageLoad(slug, p) {
+function stageLoad(slug, p, moves) {
   if (!d.cards[slug].battle) return Promise.resolve(null);
   stage ??= createStage($('view'));
-  return stage.load(d.cards[slug], p === ME ? 'you' : 'foe').catch(() => null); // no pictures: the duel still works on the table
+  return stage.load(d.cards[slug], p === ME ? 'you' : 'foe', moves).catch(() => null); // no pictures: the duel still works on the table
 }
 // Bring the pictures in, or give up after a while so that a slow connection never stops the duel.
 async function ready(...pairs) {
   if (fast) return false;
-  const all = Promise.all(pairs.map(([slug, p]) => stageLoad(slug, p)));
+  const all = Promise.all(pairs.map((x) => stageLoad(...x)));
   const got = await Promise.race([all, new Promise((ok) => setTimeout(() => ok(null), 9000))]);
   return !!got && got.every(Boolean);
 }
@@ -179,8 +179,8 @@ const plate = (p, c, n) => { const v = $('vs' + p); v.replaceChildren(); if (c) 
 async function battle(e, rest) {
   const a = d.cards[e.slug], t = e.foe && d.cards[e.foe], left = e.p === ME;
   const el0 = spot(e.p, e.z); el0?.classList.add('in');
-  if (!(await ready([e.slug, e.p], ...(e.foe ? [[e.foe, 1 - e.p]] : [])))) return clash(e);
-  await stage.place(left ? a : t ?? null, left ? t ?? null : a, left ? 'you' : 'foe');
+  if (!(await ready([e.slug, e.p], ...(e.foe ? [[e.foe, 1 - e.p, e.pos === 'def' ? ['idle', 'defend'] : ['idle']]] : [])))) return clash(e);
+  await stage.place(left ? a : t ?? null, left ? t ?? null : a, left ? 'you' : 'foe', e.pos === 'def');
   plate(e.p, a, e.atk); plate(1 - e.p, t, e.against);
   $('harm').textContent = '';
   document.body.classList.add('fight'); stage.run();

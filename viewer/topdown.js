@@ -15,30 +15,41 @@ export function createStage(canvas) {
   const cam = { x: 0, y: 0.6, zoom: 1, tx: 0, ty: 0.6, tzoom: 1, shake: 0 };
   let W = 0, H = 0, unit = 100, gap = REACH, near = 1, broad = 8, lean = 0, eye = 0.6, tall = 7, clock = 0, busy = false, running = false, last = 0, plate = null;
 
-  // One side of one monster: its three strips.
-  const load = (c, who = 'you') => {
-    const key = `${c.slug}_${who}`;
+  // One side of one monster. The measures come first; the pictures of a move only when a fight needs them.
+  const load = async (c, who = 'you', moves = ['idle', 'attack']) => {
+    const key = `${c.slug}_${who}`, dir = `${BASE}${c.slug}/battle/`;
     if (!cache.has(key)) {
-      const dir = `${BASE}${c.slug}/battle/`;
-      const p = (async () => {
-        const [book] = await Promise.all([fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }), arena()]);
-        const clips = {};
-        await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ppm: book.ppm, ...s, img: await picture(dir + s.file) }; }));
+      const p = fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }).then((book) => {
+        const clips = Object.fromEntries(['idle', 'attack', 'defend'].map((n) => [n, { ppm: book.ppm, ...book.clips[`${who}_${n}`] }]));
         // How far it reaches behind itself: books, tails and wings count, great waves only in part. Always from your side's
         // pictures, where the shadow falls the other way; the rival's are the same thing turned round.
         const k = Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), c.range === 'ranged' ? 1 : 1.25);
         const most = (clip, f) => { const s = book.clips[clip], e = s.frames.map(f).sort((x, y) => x - y); return e[Math.floor(e.length * 0.7)] / (s.ppm ?? book.ppm) * k; };
         const back = ['idle', 'attack'].map((n) => most(`you_${n}`, (f) => -f[4])), up = Math.max(most(`${who}_idle`, (f) => -f[5]), Math.min(most(`${who}_attack`, (f) => -f[5]), 3.4)), down = Math.min(most(`${who}_idle`, (f) => f[5] + f[3]), 0.9);
         return { info: c, clips, k, up, down, back: Math.min(Math.max(...back), Math.max(...c.size) * k * 0.5 + 1) };
-      })();
+      });
       cache.set(key, p); p.catch(() => cache.delete(key));
     }
-    return cache.get(key);
+    const m = await cache.get(key);
+    await Promise.all([arena(), ...moves.map((n) => {
+      const s = m.clips[n]; s.used = ++uses;
+      return (s.wait ??= picture(dir + s.file).then((i) => { s.img = i; held.add(s); tidy(); }, (e) => { s.wait = null; throw e; }));
+    })]);
+    return m;
   };
+  // Unpacked, a long move is over 100 MB. Let go of the ones used longest ago, so that phones do not run out of memory.
+  let uses = 0;
+  const held = new Set(), weight = (s) => s.img.width * s.img.height * 4;
+  function tidy() {
+    const now = new Set([side.you, side.foe].flatMap((m) => (m ? Object.values(m.clips) : []))), old = [...held].sort((a, b) => a.used - b.used);
+    let sum = old.reduce((n, s) => n + weight(s), 0);
+    for (const s of old) if (sum > 300e6 && uses - s.used > 4 && !now.has(s)) { sum -= weight(s); held.delete(s); s.img = s.wait = null; }
+  }
   const arena = () => (plate ??= picture(PLATE.src).then((i) => (plate = i)));
 
-  async function place(you, foe, who = 'you') { // who will attack: a shot decides how far apart they stand
-    const [a, b] = await Promise.all([you && load(you, 'you'), foe && load(foe, 'foe')]);
+  async function place(you, foe, who = 'you', guard = true) { // who will attack: a shot decides how far apart they stand
+    const moves = (w) => (w === who ? ['idle', 'attack'] : guard ? ['idle', 'defend'] : ['idle']);
+    const [a, b] = await Promise.all([you && load(you, 'you', moves('you')), foe && load(foe, 'foe', moves('foe'))]);
     side.you = a && { ...a, s: -1 }; side.foe = b && { ...b, s: 1 };
     // Small monsters stand closer together and the camera comes down to them.
     const wide = [side.you, side.foe].map((m) => (m ? Math.max(...m.info.size) * m.k : 3.6)), t = smooth((wide[0] + wide[1]) / 2, 2.4, 5);
@@ -65,6 +76,7 @@ export function createStage(canvas) {
   const at2 = (x, y, z) => [W / 2 + (x - keep(cam.x, PLATE.width / 2 - W / 2 / z)) * z, H / 2 - (y - keep(cam.y, PLATE.width / 2 - H / 2 / z)) * z];
   function sprite(m, z) {
     const c = m.clips[m.clip], n = c.frames.length, info = m.info.clips[m.clip];
+    if (!c.img) return;
     let f = (clock - m.from) * c.fps;
     f = m.clip === 'idle' ? ((f % n) + n) % n : Math.min(f, n - 1);
     const [px, py] = spot(m), [sx, sy] = at2(px, py, z), q = z / c.ppm * m.k;
@@ -178,6 +190,7 @@ export function createStage(canvas) {
   return {
     side, load, place, fight,
     get busy() { return busy; },
+    get megabytes() { return Math.round([...held].reduce((n, s) => n + weight(s), 0) / 1e6); }, // of unpacked pictures, for checks
     run() { if (running) return; running = true; requestAnimationFrame((t) => { last = t; frame(t); }); },
     stop() { running = false; },
     skip() { for (let i = 0; busy && i < 900; i++) step(1 / 60); },
