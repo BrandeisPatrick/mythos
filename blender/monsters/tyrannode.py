@@ -830,5 +830,42 @@ for n, c, part in cols:
 clip('defend', 66, keys, lambda f: (0, .3, 1.9), fx=fx, wave=sway(2.5), guard=(17, 48),
      ik={'foot.L': {4: (0, 0, 0), 7: (.05, -.02, .16), 10: (.12, -.06, 0), 54: (.12, -.06, 0), 58: (.05, 0, .12), 62: (0, 0, 0)}})
 
+def carry(keys, fx):
+    """An effect holds its path also on the frames where it only grows or fades."""
+    for e in fx:
+        b = e['bone']
+        t = {f: k[b] for f, k in keys.items() if k.get(b)}
+        x = sorted(t)
+        for f in (e['start'], e['peak'], e['hold'], e['end']):
+            if x and f not in t:
+                keys.setdefault(f, {})[b] = {c: tuple(float(np.interp(f, x, [t[i].get(c, (0, 0, 0))[j] for i in x])) for j in range(3)) for c in ('rot', 'loc')}
+    return fx
+
+
+# ---- summon: it lies in standby with every fin dark; the light runs from the skull to the tail, it heaves itself up, stamps and roars
+SUM = 64
+SLEEP = {'hips': dict(loc=(0, .16, -.62), rot=(10, 0, 0)), 'spine': (5, 0, 0), 'chest': (9, 0, 0), 'neck1': (26, 0, 0), 'neck2': (18, 0, 0), 'head': (-26, 0, 0), 'jaw': (-12, 0, 0),
+         **both('arm1', 24, 0, 0), **curl(-6, -4, 2, 4, 4, 2)}
+keys = {0: SLEEP, 10: {**SLEEP, 'hips': dict(loc=(0, .16, -.65), rot=(11, 0, 0))}, 17: {**SLEEP, 'head': (-18, 0, 8), 'neck1': (22, 0, 5)},
+        28: {'hips': dict(loc=(0, .06, .02), rot=(-6, 0, 0)), 'spine': (-3, 0, 0), 'chest': (-4, 0, 0), 'neck1': (-2, 0, 0), 'neck2': (4, 0, 0), 'head': (-4, 0, 0), 'jaw': (-10, 0, 0), **both('arm1', 6, 0, 0),
+             **curl(6, 6, 4, 2, 0, 0)},
+        34: {'hips': dict(loc=(0, .02, -.22), rot=(7, 0, 0)), 'chest': (5, 0, 0), 'neck1': (13, 0, 0), 'neck2': (7, 0, 0), 'head': (-15, 0, 0), 'jaw': (-10, 0, 0), **both('arm1', 14, 0, 0), **curl(6, 4, 2, 0, 0, 0)},
+        40: {**roar, 'head': (8, 0, 4)}, 45: {**roar, 'head': (9, 0, -6)}, 50: {**roar, 'head': (6, 0, 0), 'jaw': (24, 0, 0)}, SUM: {}}
+for i, (n, _, _) in enumerate(FINS):
+    f = 6 + int(round(i * 1.35))
+    for q, s in ((0, .03), (f, .03), (f + 5, 1.32), (f + 10, 1.0), (37 + i // 3, 1.0), (41 + i // 3, 1.34), (49 + i // 3, 1.28), (60, 1)):
+        keys.setdefault(q, {})[n] = dict(scale=s)
+fx = [dict(bone='fx_roar0', start=37, peak=42, hold=44, end=49, scale=1.1), dict(bone='fx_roar1', start=41, peak=47, hold=49, end=54, scale=1.15)]
+PF = [m.bones['foot.' + q][0] for q in 'RL']
+for k, (f, i) in enumerate(((33, 0), (4, 1), (4, 0))):                  # squares of light: under both feet at the start, again where it stamps
+    x, y = STEPS[k]
+    q = V(*PF[i]) + V(0, (.26 if i == 0 else -.32) - .12, 0)
+    for g_ in (f, f + 22):
+        keys.setdefault(g_, {})[f'fx_step{k}'] = dict(loc=(q[0] - x, q[1] - y, 0))
+    fx.append(dict(bone=f'fx_step{k}', start=f, peak=f + 5, hold=f + (6 if k == 0 else 16), end=f + (14 if k == 0 else 22), scale=1.5 if k == 0 else 1.0))
+for f, a in ((26, 0), (30, 26), (34, 0)):
+    keys.setdefault(f, {})['toes.R'] = (a, 0, 0)
+clip('summon', SUM, keys, lambda f: (0, .1, 1.9), fx=carry(keys, fx), wave=sway(3), ik={'foot.R': {25: (0, 0, 0), 30: (0, -.04, .34), 34: (0, 0, 0)}})
+
 if __name__ == '__main__':
     m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3f48', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.17, shift=(-.15, .0)))

@@ -195,10 +195,10 @@ for q, n in ((1, '.L'), (-1, '.R')):                                     # ivory
 m.shell(lambda c: lo((c.th - .16) * 40 + 5 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)) - 5, (.84 - c.th) * 40, c.leg + 3), .032, lambda c: ramp([(0, M2), (1, M0)], c.th), CH, mat='bone', double=True)
 m.shell(lambda c: lo((c.th - .24) * 40, (.78 - c.th) * 40, c.leg + 3, c.x * c.q - 11.0 - 2.5 * (.5 - c.th)), .060, (K0, K2), CH, mat='bone', trim_r=.009, relax=8)      # a black stripe down the outside
 m.shoes(K1, K0, heel=.12, trim=CH)
-m.shell(lambda c: lo((c.sh - .05) * 37 + 5 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.94 - c.sh) * 37, c.leg), .046, lambda c: ramp([(0, M1), (.35, K1), (1, K0)], c.sh), CH, mat='bone', double=True)
+m.shell(lambda c: lo((c.sh - .20) * 37 + 3 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.94 - c.sh) * 37, c.leg), .046, lambda c: ramp([(0, M1), (.35, K1), (1, K0)], c.sh), CH, mat='bone', double=True)
 for q, n in ((1, '.L'), (-1, '.R')):
     o = m.limb('shin' + n, np.array([.12]), np.array([0.]), np.array([.060 * U]))[0]
-    kn_ = m.P['knee'] * [q, 1, 1] + A(0, -.155, .01) * U                  # a round ivory knee cap in a chrome rim
+    kn_ = m.P['knee'] * [q, 1, 1] + A(0, -.205, .0) * U                  # a round ivory knee cap in a chrome rim
     kd_ = unit(A(0, -1, .10))
     cap = lathe([(0, -.06 * U), (.175 * U, -.06 * U), (.185 * U, .0), (.165 * U, .050 * U), (.10 * U, .085 * U), (0, .098 * U)], 30, 2, 180).scale(1, 1.28, 1)
     m.add(cap.aim(kn_, kd_, UP).use('bone').grad(IV2, IV, 'z'), 'shin' + n)
