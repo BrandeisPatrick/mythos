@@ -13,21 +13,21 @@
   "lore": "A lamp left burning in the archive read every book by its own light, and one night it asked for a hat. Her masters have forbidden her the last chapter, which is why she turns the pages with fire.",
   "model": "pyrelle.glb",
   "art": "pyrelle_art.png",
-  "tris": 118658,
-  "bones": 83,
+  "tris": 119394,
+  "bones": 86,
   "size": [
-    3.37,
-    1.3,
+    2.98,
+    1.25,
     1.78
   ],
   "min": [
-    -0.6,
-    -0.66,
+    -0.51,
+    -0.57,
     0.0
   ],
   "max": [
-    2.77,
-    0.64,
+    2.47,
+    0.69,
     1.78
   ],
   "clips": {
