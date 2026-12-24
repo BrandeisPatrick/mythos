@@ -367,6 +367,27 @@ def halo(at, r, color, power=3.0, soft=2.0):
     return o
 
 
+def medal(deck, at, size=1.0, face=0, tilt=0, glow=0.0):
+    """The deck's emblem as a heavy round medal standing upright; face 0 looks at the viewer. glow lights the emblem from inside."""
+    at = Vector(at)
+    turn = Euler((math.radians(90 + tilt), 0, math.radians(face)))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=size * .97, depth=size * .16, location=at, rotation=turn)
+    body = bpy.context.object; body.data.materials.append(solid('#8a6a3c', .3, .9))
+    b = body.modifiers.new('b', 'BEVEL'); b.width, b.segments = size * .05, 4
+    bpy.ops.object.shade_smooth()
+    bpy.ops.mesh.primitive_plane_add(size=2 * size * 1.02, location=at + turn.to_matrix() @ Vector((0, 0, size * .085)), rotation=turn)
+    o = bpy.context.object
+    m = bpy.data.materials.new('medal'); o.data.materials.append(m)
+    nt, N, L = nodes(m)
+    p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    im = N('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.abspath(os.path.join(ROOT, 'assets', 'ui', f'emblem_{deck}.webp')))
+    L(im.outputs['Color'], p.inputs['Base Color']); L(im.outputs['Alpha'], p.inputs['Alpha'])
+    p.inputs['Metallic'].default_value, p.inputs['Roughness'].default_value = .35, .34
+    if glow:
+        L(im.outputs['Color'], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = glow
+    return o
+
+
 def ringwave(at, r, color, width=.12, power=8, wobble=.0, seed=1, n=160, alpha=.9):
     g = np.random.RandomState(seed)
     ph = g.uniform(0, TAU, 4)
@@ -462,7 +483,7 @@ def make(name):
     os.remove(tmp)
     out = OPT['out'] or os.path.join(ROOT, 'assets', 'spells')
     os.makedirs(out, exist_ok=True)
-    im.save(os.path.join(out, name + '.webp'), quality=88, method=6)
+    im.save(os.path.join(out, name + '.webp'), quality=84, method=6)
     print(f'{name} {im.size} -> {out}', flush=True)
 
 
