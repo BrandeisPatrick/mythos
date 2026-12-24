@@ -22,14 +22,14 @@ m = Monster('nullblade', 'Nullblade, Ghost Protocol', deck='Tech', attribute='DA
 WIP = '--wip' in sys.argv
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
-ARM, ARM2, ARM3 = ('#151a38', '#3b4886'), ('#0f1330', '#28336a'), ('#262f62', '#6678c4')
-SUIT = ('#08404f', '#1ba0ae')
+ARM, ARM2, ARM3 = ('#1a2046', '#4757a0'), ('#121739', '#303d80'), ('#2c3672', '#7587d6')
+SUIT = ('#0a4958', '#22b2bd')
 DARK = ('#0b0e20', '#232a4a')
 CHROME = ('#8395d2', '#f6f9ff')
 PEARL = ('#8a9be0', '#fbfcff')
 EDGE, CUT = '#8fa1e0', '#080a16'
 MG, CY = 'glow:#ff2fa8', 'glow:#19e6ff'
-HOT, ICE = ('#ff1f9c', '#ffc4ea'), ('#0fc4e6', '#d6fbff')
+HOT, ICE = ('#ff1f9c', '#ff86cd'), ('#0fb8e6', '#9cf3ff')
 SIDES = (1, -1)
 
 
@@ -687,7 +687,7 @@ for c, (bones, pts) in enumerate(zip(HAIR, HPTS)):
         t = np.concatenate([np.full(len(r), s[a + i]) for i, r in enumerate(rings[a:b])])
         if lit:
             w_ = smoothstep(t, .74, 1.0)[:, None]
-            g.col[:, :3] = mix(('#6a1b86', '#0b4aa0', '#0b4aa0')[c], C_[0], smoothstep(t, .61, .74)) * (1 - w_) + rgb(C_[1]) * w_
+            g.col[:, :3] = mix(('#6a1b86', '#0b4aa0', '#0b4aa0')[c], C_[0], smoothstep(t, .61, .74)) * (1 - w_) + rgb(('#ffc4ea', '#d6fbff', '#d6fbff')[c]) * w_
             put(None, g.use(M_), bones=bones, power=5)
         else:
             g.col[:, :3] = mix(ARM2[0], ARM3[1], smoothstep(t, .05, .62))
@@ -1278,7 +1278,7 @@ def holo(c, w, h, col, seed, normal=(0, -.45, .9)):
     return out + [G_.ring(.056, .0055, .014, col, 20, 290, 1, .5, 24), G_.ring(.032, .004, .010, col, 0, 360, .8, .4, 40)]
 
 
-H1C, H2C = V(.80, -.50, 1.42), V(-.36, -1.02, 1.00)
+H1C, H2C = V(.80, -.50, 1.42), V(-.62, -.95, 1.00)
 fxput('fx_hol1', H1C, (1, 0, 0), holo(H1C, .40, .27, CYX, 3, (.1, -.35, .93)))
 fxput('fx_hol2', H2C, (1, 0, 0), holo(H2C, .32, .24, MGX, 8, (-.2, -.35, .92)))
 z_ = np.linspace(.43, SW_L + .02, 12)
@@ -1346,8 +1346,7 @@ A_KEYS = {
              fr=(-.32, .42, 0, 10, -36), kr=(-.85, -.65, .1), curl=(24, 50, 8), pl=(.75, .30, -.55), fd=(-.15, -1, .62), pn=(-.25, -.62, -1), wb=(.03,), ear=(6,), dr=(-1.15, -.30, 2.05, -50, 0, 14)),
     62: dict(hips=(.02, .13, -.36, 18, 0, -22), dr=(-.88, .16, 1.98, -50, 0, 12)),
 }
-LINE1, LINE2 = (.12, 1.35, .12), HIDDEN                  # squeezed to an upright sliver, then gone
-BLINK = {12: 1, 13: LINE1, 14: LINE2, 15: LINE1, 16: 1, 50: 1, 51: LINE1, 52: LINE2, 53: LINE1, 54: 1}
+BLINK = {12: 1, 13: HIDDEN, 14: HIDDEN, 15: HIDDEN, 16: 1, 50: 1, 51: HIDDEN, 52: HIDDEN, 53: HIDDEN, 54: 1}       # out of sight
 
 
 def live(f, c):
@@ -1472,7 +1471,7 @@ def posed(B):
             g = Geo(g.v, g.f).solidify(.05).skin(CLB, 5)
         elif min(e.values()) < 2:        # open underneath: plates and lines
             continue
-        v, o = g.v + g.normals() * .014, np.zeros_like(g.v)
+        v, o = g.v + g.normals() * .024, np.zeros_like(g.v)
         for b, w in m._weights(g).items():
             o += w[:, None] * (v @ np.array(B.R[b].to_matrix()).T + np.array(B.T[b]))
         out.append(Geo(o, g.f))
@@ -1482,7 +1481,7 @@ def posed(B):
 def slices(g, seed, cols):
     """Cut a figure into bands across the dash, with even gaps, pushed sideways by turns; returns two sets."""
     n = g.normals()
-    g = Geo(g.v, list({frozenset(f): f for f in g.f if n[list(f), 2].mean() > -.15 and len(set(f)) == len(f)}.values()))      # the cameras look down
+    g = Geo(g.v, list({frozenset(f): f for f in g.f if len(set(f)) == len(f)}.values()))
     sets, y, k = ([], []), g.v[:, 1].min(), 0
     tree = KDTree(len(g.v))
     for i, p in enumerate(g.v):
@@ -1504,14 +1503,14 @@ def slices(g, seed, cols):
         if len(f):
             up = np.array([n[tree.find(p)[1], 2] for p in v])          # brighter where the form turns away
             v[:, 0] += (.045, -.055, .02, -.035, .08, -.02)[k % 6]
-            sets[k % 2].append(Geo(v, f, np.hstack([np.tile(rgb(cols[k % 2]), (len(v), 1)), np.clip(.95 - .72 * up, .22, .95)[:, None]]), 'fx', 180))
+            sets[k % 2].append(Geo(v, f, np.hstack([np.tile(rgb(cols[k % 2]), (len(v), 1)), np.clip(.58 - .30 * np.abs(up), .28, .58)[:, None]]), 'fx', 180))
         y += h
         k += 1
     return sets
 
 
 for nm, f, seed, t0, t1, cols in (('A', 12, 4, 12, 24, ('#ff2fa8', '#19d8f5')), ('B', 16, 9, 14, 27, ('#19d8f5', '#c84dff'))):
-    g = forge.fuse([posed(att[f])], voxel=.028, smooth=5, tris=2600)
+    g = forge.fuse([posed(att[f])], voxel=.028, smooth=8, tris=1500)
     if nm == 'B':
         g.v[:, 1] += .72                 # half way along the dash
     c = V(0, .33 if nm == 'A' else -.6, 1.0)
@@ -1638,5 +1637,5 @@ if WIP:
     print(sorted(LINES.items(), key=lambda q: -q[1])[:44], 'fx', sum(q for k, q in LINES.items() if isinstance(k, str)))
     m.finish(ao=0 if '--ao' not in sys.argv else .5)
     sys.exit()
-CARD = dict(clip='attack', frame=33, yaw=-35, pitch=22)
+CARD = dict(clip='attack', frame=25, yaw=-24, pitch=13, zoom=1.56, shift=(.078, .060))
 m.finish(ao=.5, card=CARD)

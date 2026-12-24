@@ -1,0 +1,52 @@
+{
+  "slug": "nullblade",
+  "name": "Nullblade, Ghost Protocol",
+  "deck": "Tech",
+  "attribute": "DARK",
+  "type": "Cyborg",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#ff2fa8",
+  "range": "melee",
+  "lore": "The city deleted its name, its face and the order that sent it. The blade still remembers all three, and by the time an alarm sounds it is already standing behind you.",
+  "model": "nullblade.glb",
+  "art": "nullblade_art.png",
+  "tris": 119018,
+  "bones": 138,
+  "size": [
+    2.88,
+    1.78,
+    2.08
+  ],
+  "min": [
+    -2.16,
+    -0.99,
+    0.0
+  ],
+  "max": [
+    0.72,
+    0.79,
+    2.09
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.933,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.433
+      ]
+    }
+  },
+  "_warn": []
+}
