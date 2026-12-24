@@ -46,6 +46,10 @@
         0.433,
         1.5
       ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
     }
   },
   "_warn": []
