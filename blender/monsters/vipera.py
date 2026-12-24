@@ -18,7 +18,8 @@ unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 sin, cos, pi = np.sin, np.cos, np.pi
 
 JADE0, JADE1, JADE2, MINT = '#0b4a3c', '#1f9068', '#5fd09a', '#b9f5cf'
-BR0, BR1, BR2 = '#7a3f1a', '#c98436', '#ffd58a'
+BR0, BR1, BR2 = '#8a5216', '#d8952c', '#ffdf96'
+GOLD0, GOLD1, GOLD2, GOLD3 = '#a86a14', '#dd9f26', '#f6c64e', '#ffeaa6'      # the Myth deck is gold
 PUR0, PUR1, PUR2 = '#2d1048', '#5b2488', '#9a55cc'
 SKIN0, SKIN1 = '#79bd9a', '#c4ecd0'
 INK = '#1c0f26'
@@ -181,8 +182,8 @@ an = np.linspace(0, 2 * pi, ns, endpoint=False)
 g = rings([B.at(B.p, 0.0)[None]] + [B.skin(u, an, -.004) for u in us[1:]])
 ua = np.concatenate([[0], np.repeat(us[1:], ns)])
 aa = np.concatenate([[0], np.tile(np.abs((an + pi) % (2 * pi) - pi), len(us) - 1)])
-g.col[:, :3] = mix(JADE0, JADE1, smoothstep(aa, .6, 1.7))
-g.tint('#d9e8a8', smoothstep(aa, 1.75, 2.1))
+g.col[:, :3] = mix(GOLD0, GOLD1, smoothstep(aa, .6, 1.7))
+g.tint('#fbeec4', smoothstep(aa, 1.75, 2.1))
 m.add(body_w(g.use('skin'), ua))
 
 
@@ -193,7 +194,7 @@ def scale_shape(w, l, n=6):
     return np.vstack([r, (r * [-1, 1])[-2::-1]])
 
 
-# Even rows of scales that shrink towards the tail; the middle row is a keel of bronze plates.
+# Even rows of scales that shrink towards the tail; the middle row is a keel of jade plates.
 u, row = B.L - .30, 0
 while u > .55:
     r = float(np.interp(u, B.s, B.r))
@@ -210,12 +211,12 @@ while u > .55:
         g = onto(flat(scale_shape(w * (1.06 if mid else 1), l * (1.08 if mid else 1)), .010, .010 if not mid else .018, 1), fn)
         q = smoothstep(-g.p0[:, 2] / l, 0, 1)
         if mid:
-            g.col[:, :3] = mix(BR1, BR2, q)
-            g.use('metal')
+            g.col[:, :3] = mix(JADE0, JADE2, q)
+            g.use('skin')
         else:
-            g.col[:, :3] = mix(mix(JADE0, JADE1, t), mix(JADE1, JADE2, .3 + .7 * t), q)
+            g.col[:, :3] = mix(mix(GOLD0, GOLD1, t), mix(GOLD1, GOLD2, .4 + .6 * t), q)
             if abs(k) == 1.5 and row % 6 == 1:
-                g.col[:, :3] = mix(JADE1, MINT, q)
+                g.col[:, :3] = mix(GOLD1, GOLD3, q)
             g.use('skin')
         m.add(body_w(g, u + g.p0[:, 2]))
     u -= l * .70
@@ -230,7 +231,7 @@ while u > B.L * .86:
     g = Geo(np.vstack(rows), [(i * 11 + j, i * 11 + j + 1, i * 11 + j + 12, i * 11 + j + 11) for i in range(3) for j in range(10)], sharp=60)
     if (g.normals()[:, 1]).mean() > 0:
         g.f = [q[::-1] for q in g.f]
-    m.add(body_w(g.grad('#a9c98a', '#fbf3c8', 'z').use('skin'), u))
+    m.add(body_w(g.grad('#e8cf94', '#fff6da', 'z').use('skin'), u))
     u -= l * .86
 # Three bronze rings and a pointed tip on the tail.
 for c, k in ((.62, 1.0), (.44, 1.0), (.29, 1.0)):
@@ -535,11 +536,6 @@ m.add(face_(g.aim(q, dv, (0, 0, -1))).paint(BR2).use('metal'), 'shield')
 for s in (1, -1):
     w = np.cross(dv, A(0, 0, 1))
     m.add(face_(ball(.0095, 10, 6).move(*(q + dv * .022 + w * s * .020 + A(0, 0, .018)))).paint('#8dffbe').use(GLOW), 'shield')
-# Straps to the shoulders.
-for q in (1, -1):
-    p = [A(q * .10, .085, 1.675), A(q * .095, .142, 1.60), A(q * .06, .165, 1.50)]
-    m.add(tube(p, [(.022, .008)] * 3, 10, 4).paint(PUR1).use('cloth'), 'chest')
-
 # ---------------------------------------------------------------- bow: two serpents, tail to tail at the grip
 
 G = WR + A(.112, .0, -.020)      # the grip in the left hand; she aims along +X in the rest pose
@@ -953,4 +949,4 @@ for f, r, s in ((19, 0, HIDDEN), (24, 20, 1.5), (27, 30, 1.0), (32, 45, HIDDEN))
 m.clip('defend', DEF, drag(DEF, keys), guard=(D0, D1), ik=free(DEF), fx=[dict(bone='fx_ground', start=8, peak=15, hold=D1, end=D1 + 6)])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=27, yaw=-38, pitch=10, zoom=1.10, shift=(0, .0)), ao_tint='#2a1c40', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='attack', frame=27, yaw=-38, pitch=10, zoom=1.06, shift=(0, .0)), ao_tint='#2a1c40', ao=0 if '--draft' in sys.argv else .55)

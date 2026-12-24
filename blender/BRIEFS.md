@@ -1,3 +1,30 @@
+# The main colour of every archetype
+
+The project owner's rule: **each archetype has one distinct main colour, and all its monsters share it.** A player must know the deck
+from across the room. The main colour, from its light to its dark shades, covers about two thirds of the monster: body, armour or
+dress. Accents, glow and effects are free and show the element. **This rule wins over the colours in the single designs below**: where
+a design names another colour for the large areas, use a shade of the main colour there and keep the named colour as the accent. Inside
+a deck, tell monsters apart by silhouette, by light and dark, and by their accent.
+
+| Archetype | Main colour | Around | Notes |
+| --- | --- | --- | --- |
+| Dragon | crimson red | `#c8302c` | cindermaw dark red, shenlao red and gold, prismyr pale rose crystal (rainbow wings stay), quarrix wine-red slate with the violet geode, frostvane ruby ice in silver spars, tricoryx deep red with yellow throats |
+| Magician | violet | `#7a45c8` | vesper as she is, pyrelle in a violet witch's dress with orange fire, ozymar violet enamel and gold, morelin violet cap, kaleida violet and white diamonds, bibliarch violet bindings and robe with ivory pages |
+| Fish | ocean blue | `#1f63c4` | razorfin and maelstra close already, lanternmaw deep blue with the warm mouth, corallance blue shell with coral accents, harborclaw blue with a blue-and-white tower, thalgrim midnight to ocean blue |
+| Tech | black or white, no hue | `#15171c` / `#f2f4f7` | the only colourless deck: each machine is either mostly black or mostly white, colour lives only in the light lines. White: ignis07, voltlynx, tyrannode. Black: nullblade, apix, arachnode |
+| Sports | orange | `#f47b20` | the team kit is orange with white and one dark trim; fur and skin may stay natural but the kit and gear dominate |
+| Myth | gold | `#e0a92e` | gold, honey marble, bronze. zephrax golden plumage with turquoise tips, gargolet golden stone, vipera golden scales, anubrax gold armour over the dark body |
+| Undead | jade grey-green | `#5fae98` | bone stays bone; cloth, armour, fire and trim are jade |
+| Garden | leaf green | `#4fa83d` | flowers are the accents; mantissa and pollenna wear green leaves with their petals |
+| Dino | chestnut brown | `#8d4f2a` | brown to sand hide; painted patterns are the accents |
+| Shadow | midnight indigo | `#2f2d66` | keep a pale trim so that shapes read; onibara indigo lacquer with vermilion mask and cords |
+| Candy | pastel pink | `#ff9fc8` | |
+| Clockwork | polished copper | `#c8744e` | |
+| Arcade | bright cyan | `#35d0f2` | |
+| Racer | acid lime | `#c6e61e` | |
+| Band | hot magenta | `#e6207e` | |
+| Western | pale sand | `#e6cfa0` | |
+
 # Second wave: 18 new monsters
 
 Each deck gets a second small, medium and ace monster. Read `blender/README.md` first; it holds the style and the rules.
@@ -199,6 +226,57 @@ brush-like curves.
   vermilion with black cords and gold, a horned full mask with a wide grin, a white mane, a studded iron club wrapped in paper charms.
   Attack: stamps like a wrestler, the charms burn off, the club falls with a pillar of red fire. Defend: a wall of folding screens snaps
   open before him, painted with a tiger.
+
+# Fourth wave: six new genres, one signature monster each
+
+As different from everything else as possible: every genre has its own world, its own material and its own humour. First comes **one
+ace** per genre that sets the look for the rest of the deck. Surfaces stay smooth and clean; the material does the talking.
+
+## Candy (everything is dessert)
+
+- **torteron** "Torteron, the Seven-Tier Castle". EARTH, level 8, 2700 / 3000, ranged, ace, 3.5 m. A giant gentle tortoise whose shell is a
+  wedding-cake castle: round tiers of pink sponge and glossy frosting in even piped rows, wafer towers, sugar-glass windows with light
+  inside, cherries as domes; skin like marzipan, toenails of white chocolate. Materials: frosting, gel, sugar glass. Attack: the top tier opens,
+  a cannon of spun sugar fires a giant cherry that bursts in a ring of cream. Defend: frosting runs down and sets as a smooth glazed dome.
+
+## Clockwork (steam, springs and polished copper)
+
+- **boilerheart** "Boilerheart, the Midnight Express". FIRE, level 8, 3000 / 2400, melee, ace, 3.6 m. A steam locomotive that stands up as a
+  knight: boiler chest with a round firebox door over a glowing heart, a plough as visor, a chimney crown, driving wheels as shoulders with
+  coupling rods that really move with the arms, a clock face on the back, a signal lamp in one hand and a hammer made of pistons in the other.
+  Copper with dark iron and cream dials. Attack: wheels spin up, a whistle of steam, the piston hammer comes down in three strokes in
+  one. Defend: arms close like a tunnel gate, a great cog of light turns before him.
+
+## Arcade (the last boss of a game that never existed)
+
+- **hiscorion** "Hiscorion, the Final Stage". LIGHT, level 8, 2900 / 2300, ranged, ace, 3.4 m. A scorpion king built from clean cubes with
+  softly rounded edges, like a sculpture of toy blocks: few, well-chosen block sizes, clear steps instead of curves, a crown of blocks, claws like
+  arcade cabinets with glowing screens, a tail of floating separate cubes with a power gem at the tip. Cyan in three flat steps, with
+  yellow and magenta blocks as accents. Its poses move in snappy steps. Attack: the tail loads block by block, a beam of cubes shoots and the target
+  is hit by a burst of blocks and stars. Defend: blocks fall from above and stack into a wall with a perfect row.
+
+## Racer (hot rods that grew horns)
+
+- **torquebull** "Torquebull, Redline King". WIND, level 8, 3100 / 1900, melee, ace, 3.1 m, long and low. Half bull, half muscle car: smooth
+  lacquered body panels as muscles, an engine with chrome intakes rising from the shoulders, exhaust pipes that sweep back like a mane, horns of
+  chrome, headlight eyes, front legs with hooves, huge rear wheels in place of hind legs, two black racing stripes. Attack: the rear wheels burn
+  smoke, he rears like a dragster and shoots forward in a streak of light. Defend: skids side-on, tyre smoke and a wall of speed lines.
+
+## Band (the loudest deck in the world)
+
+- **amplifex** "Amplifex, Lord of the Encore". DARK, level 8, 2900 / 2200, ranged, ace, 3.6 m. A stage that became a giant: a lion-maned
+  singer whose mane is a fan of organ pipes, shoulders of round speaker cones that pump with the beat, a long coat with piano-key hem, boots like flight
+  cases, and a double-necked guitar shaped like a battle axe. Magenta lacquer, black, chrome. Attack: windmill strike on the strings, the
+  speakers swell, three rings of sound in magenta light roll out and the last one breaks like a wave. Defend: speakers stack up into a wall,
+  an equaliser of light rises and falls.
+
+## Western (a frontier at the end of the world)
+
+- **buzzardane** "Buzzardane, Marshal of the Last Mile". WIND, level 8, 2800 / 2300, ranged, ace, 3.5 m. A tall hunched vulture marshal: a
+  very wide hat, a long pale leather coat that opens like wings, a soft round feather collar, a calm hooked beak, a star badge, spurs that
+  ring, a lasso of light on one hip and a long silver revolver with an engraved barrel. Sand and cream leather, turquoise and silver.
+  Attack: a still moment while a tumbleweed rolls by, a draw too quick to see, one shot that becomes a sun with a trail of dust. Defend: the
+  lasso spins round him as a ring of light, the coat closes like a wing.
 
 ## Delivery
 

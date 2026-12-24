@@ -258,7 +258,7 @@ function restore() {
 
 const res = await fetch(BASE + 'index.json');
 cards = await res.json();
-for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length) decks[n] = l; }
+for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 2 && STYLES[n]) decks[n] = l; }
 if (!restore()) choose();
 // For automated checks.
 window.game = { get d() { return d; }, get busy() { return busy; }, get stage() { return stage; }, begin, set pace(x) { pace = x; }, set fast(x) { fast = x; }, draw, act };

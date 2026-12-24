@@ -118,7 +118,8 @@ minutes on a free machine; leave `only=` out for all six), then open the WebP fi
 Monsters come in themed decks: **small** ones (level 3 or 4, about 1.6 m, quick and charming), **medium** ones
 (5 or 6, about 2.4 m, strong fighters) and **aces** (7 or 8, 3 m or more, the stars of the deck). The size of the design should
 tell the role at a glance: more layers, a bigger crest and grander effects as the role grows. Pass
-`deck='Dragon'` and so on to `Monster`. A deck shares a design language; inside it, silhouettes must differ strongly.
+`deck='Dragon'` and so on to `Monster`. **Each deck has one main colour** (table at the top of `BRIEFS.md`) that covers about two
+thirds of every monster in it. A deck shares a design language; inside it, silhouettes must differ strongly.
 
 | Deck | Design language | Monsters |
 | --- | --- | --- |
@@ -132,6 +133,12 @@ tell the role at a glance: more layers, a bigger crest and grander effects as th
 | Garden | Petals, leaves, glossy shells, dew | sylvagrand, scarabront, mantissa, snaptrix, pollenna, bramblit |
 | Dino | Smooth powerful bodies, bold painted patterns | spinarok, tricerion, pterastorm, ankylord, pipraptor, domelet |
 | Shadow | Folk tale tricksters and ninja: ink, paper, moon | onibara, corvaine, gekkora, kagerune, tanukage, inkit |
+| Candy | Frosting, sugar glass, gel, marzipan | torteron |
+| Clockwork | Copper, steam, wheels, dials | boilerheart |
+| Arcade | Clean rounded blocks, flat colours, snappy steps | hiscorion |
+| Racer | Car lacquer, chrome, exhaust, stripes | torquebull |
+| Band | Stage, speakers, keys, organ pipes | amplifex |
+| Western | Pale leather, silver, dust, wide hats | buzzardane |
 
 ## What the first monsters taught us
 

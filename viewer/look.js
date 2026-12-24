@@ -3,10 +3,12 @@ export const ELEMENT = { // the two background colours behind the art
   FIRE: ['#ffb35c', '#7a1a1c'], DARK: ['#c9a4f5', '#2c1a4f'], LIGHT: ['#fff6d0', '#c98f2a'],
   EARTH: ['#e9cf9a', '#5c3a1e'], WATER: ['#a8e8ef', '#123f6b'], WIND: ['#d8f5a8', '#1b5a45'],
 };
-export const DECK = { // frame colour, text on it, the deck's home ground
-  Dragon: ['#b8392e', '#fff', 'Caldera Nest'], Magician: ['#6d4bb0', '#fff', 'Tower of Hours'], Fish: ['#2378a8', '#fff', 'Drowned Reef'],
-  Tech: ['#31434b', '#fff', 'Orbital Dock'], Sports: ['#e07b1f', '#1b0f14', 'Floodlit Stadium'], Myth: ['#c9a04a', '#1b0f14', 'Temple Steps'],
-  Undead: ['#4c7a74', '#fff', 'Lantern Graveyard'], Garden: ['#5b9a3c', '#1b0f14', 'Glass Garden'], Dino: ['#a8562c', '#fff', 'Fossil Canyon'], Shadow: ['#3b3a63', '#fff', 'Moonlit Rooftops'],
+export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.md), text on it, its home ground
+  Dragon: ['#c8302c', '#fff', 'Caldera Nest'], Magician: ['#7a45c8', '#fff', 'Tower of Hours'], Fish: ['#1f63c4', '#fff', 'Drowned Reef'],
+  Tech: ['#15171c', '#fff', 'Orbital Dock'], Sports: ['#f47b20', '#1b0f14', 'Floodlit Stadium'], Myth: ['#e0a92e', '#1b0f14', 'Temple Steps'],
+  Undead: ['#5fae98', '#1b0f14', 'Lantern Graveyard'], Garden: ['#4fa83d', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
+  Candy: ['#ff9fc8', '#1b0f14', 'Sugar Palace'], Clockwork: ['#c8744e', '#1b0f14', 'Steam Terminus'], Arcade: ['#35d0f2', '#1b0f14', 'Last Level'],
+  Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
 export const FACE = { cindermaw: 78, gridrhino: 14 }; // where the head is, in % across, for tall crops of wide pictures
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';

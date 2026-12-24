@@ -613,7 +613,7 @@ for q in (1, -1):
                    [.135, .130, .118, .092, .082, .100, .102, .078, .064], sides=28, res=6)]
     for z, r in ((2.17, .062), (2.045, .058), (1.925, .054)):
         parts.append(ball((.072, .045, r), 18, 12).move(q * .070, -.118 - .012 * (z < 2.0), z))
-body = fuse(parts, voxel=.0185, smooth=5, tris=8000).use('gem').surface('smooth')
+body = fuse(parts, voxel=.0185, smooth=5, tris=7400).use('gem').surface('smooth')
 
 
 def sheen(g):
@@ -634,7 +634,7 @@ FX0 = .21
 foot = [ball((.075, .080, .070), 20, 14).move(FX0, .06, .085), tube([(FX0, .03, .15), (FX0, -.06, .11), (FX0, -.20, .072)], [(.066, .07), (.070, .058), (.078, .040)], sides=20, res=5)]
 for x, y, r in ((-.055, -.315, .034), (-.012, -.325, .029), (.026, -.312, .027), (.060, -.290, .026)):
     foot.append(tube([(FX0 + x * .8, -.18, .062), (FX0 + x, y + .05, .060), (FX0 + x, y, .050)], [r, r * 1.05, r * .85], sides=14, res=4))
-foot = fuse(foot, voxel=.0135, smooth=4, tris=1600)
+foot = fuse(foot, voxel=.0135, smooth=4, tris=1300)
 foot.v[:, 2] = np.maximum(foot.v[:, 2], .030)
 m.add(sheen(foot.use('gem').surface('smooth')), 'foot.L', mirror=True)
 FT = Cast(foot)
@@ -665,7 +665,7 @@ for y, L, r in ((-.088, .190, .036), (-.030, .225, .037), (.030, .215, .036), (.
 pts = [hq(.02, -.060, -.020), hq(.065, -.112, -.040), hq(.125, -.150, -.055), hq(.175, -.170, -.067)]
 gs.append(tube(pts, [.040 * HS, .042 * HS, .038 * HS, .031 * HS], sides=14, res=5))
 claws.append((pts[-1], unit(pts[-1] - pts[-2]), .031 * HS, 'thumb.L'))
-hand = fuse(gs, voxel=.0112, smooth=5, tris=2500)
+hand = fuse(gs, voxel=.0112, smooth=5, tris=2200)
 m.add(sheen(hand.use('gem').surface('smooth')), bones=HAND, power=7, mirror=True)
 for p, d, r, b in claws:
     m.add(tidy(tube([p - d * .020, p + d * .022, p + d * .055 - AN * .008, p + d * .092 - AN * .022], [r * 1.12, r * 1.05, r * .65, 0], sides=12, res=4).paint(GOLD).use('metal')), b, mirror=True)
@@ -695,6 +695,7 @@ gem_(p + AN * .006, AN, .030, RUBY, '#ff6a6a', 'arm1.L', up=AD, mirror=True)
 
 def collar(u, v):
     """u: bearing from the front, v: 0 at the neck, 1 at the hem."""
+    v = np.maximum(v, 0)
     r = .135 + .335 * v
     fr, sd = np.cos(u), np.abs(np.sin(u))
     x = np.sin(u) * r * (1.0 + .30 * smoothstep(v, 0, .8))
@@ -731,7 +732,7 @@ def kilt_r(v):
     return z, np.interp(z, (.78, .95, 1.20, 1.55, 1.70, 1.76), (.605, .555, .475, .375, .305, .275))
 
 
-NP = 26
+NP = 24
 
 
 def kilt(u, v, off=0.0):
@@ -813,7 +814,7 @@ for q in (1, -1):                              # two side sashes with gold ends
 
 # ================================================================ tail: sleek, ringed with gold
 
-tl = tube(TP, [.060, .056, .054, .062, .056, 0], sides=16, res=6)
+tl = tube(TP, [.060, .056, .054, .062, .056, 0], sides=13, res=6)
 m.add(sheen(tl.use('gem').surface('smooth')), bones=TAILB, power=5)
 TC = Cast(tl)
 cv = spline(np.array(TP), 10)
@@ -1048,9 +1049,9 @@ hz = (13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)) / 
 rings = [V((0, -.36, .1))] + [np.stack([hx * k, np.full(40, y), (hz - .1) * k + .1], 1) for k, y in ((.35, -.345), (.62, -.29), (.82, -.20), (.95, -.09), (1, 0), (.95, .09), (.82, .20), (.62, .29), (.35, .345))] + [V((0, .36, .1))]
 ht = _stitch(rings, False, 180).scale(.165)
 m.add(tidy(ht.move(*HEART0).grad('#b00f35', '#ff5a6a', 'z').use('glow:#ff3a55')), 'heart')
-for i in range(5):
-    a = (i - 2) * .5
-    m.add(tidy(tube([HEART0 + V(math.sin(a) * .025, 0, .085), HEART0 + V(math.sin(a) * .055, 0, .135 + .02 * math.cos(a)), HEART0 + V(math.sin(a) * .085, 0, .20 + .035 * math.cos(a * 2))], [.013, .012, 0], sides=8, res=3).paint(GOLD).use('metal')), 'heart')
+P = np.stack([hx, np.zeros(40), hz], 1) * .165        # set in gold, like a jewel
+C_ = V(0, 0, .02)
+m.add(strap(P + HEART0, P - C_, .050, .012, GOLD, 'metal', closed=True), 'heart')
 
 # ================================================================ posing: joints from goals
 
@@ -1127,11 +1128,11 @@ def pchip(x, y, q):
 # The ready pose: the scales planted at his right, the left hand held out for the heart.
 BASE = dict(
     hp=(.0, .02, 1.635), hr=(0, 0, -5),        # hips: place, turn
-    cr=(2, 0, -6), er=(-9, 0, 9),              # chest and head turns, in the world
+    cr=(2, 0, -6), er=(-14, 0, 9),              # chest and head turns, in the world
     fl=(.29, -.14, .17, 14, 0, 0),             # feet: ankle place, then yaw, pitch, roll
     fr=(-.30, .14, .17, -26, 0, 0),
     kl=(.30, -1, 0), kr=(-.42, -1, 0),         # where the knees point
-    al=(.74, -.66, 2.12), ar=(-.70, -.5, 2.0),         # wrists of the free hands, riding on the chest
+    al=(.84, -.70, 2.20), ar=(-.70, -.5, 2.0),         # wrists of the free hands, riding on the chest
     pl=(1, .5, -.9), pr=(-1, .5, -.7),         # where the elbows point
     dl=(.05, -1, .22), nl=(.15, .25, -1),      # free hands: where the fingers point, where the back of the hand looks
     dr=(0, -1, .2), nr=(-.2, .2, 1),
@@ -1457,17 +1458,17 @@ fxadd(sparkle(.55, .14), 'fx_verdict')
 DW, DH = .80, 2.75                             # half width and height of the opening
 gate = []
 for q in (1, -1):
-    gate.append(slab((q * (DW + .20), 0, 0), (q * (DW + .13), 0, DH), .40, .32, .84))
+    gate.append(slab((q * (DW + .20), 0, 0), (q * (DW + .13), 0, DH), .40, .14, .84))
 gate.append(slab((-DW - .32, 0, DH + .10), (DW + .32, 0, DH + .10), .30, .22))
 for i, (z, w, dp) in enumerate(((DH + .245, 1.16, .30), (DH + .30, 1.22, .38), (DH + .365, 1.30, .46))):
     gate.append(slab((-w, 0, z), (w, 0, z), dp, .07))
 gate.append(slab((-DW - .45, 0, .05), (DW + .45, 0, .05), .62, .10))
 fxadd(lit(join(gate), '#b8660f', '#ffbf33', '#fff2b8'), 'fx_door')
 for q in (1, -1):                              # turquoise inlays on both faces of the pylons
-    for y in (-.172, .172):
+    for y in (-.076, .076):
         for z in (.22, .72, 1.22, 1.72, 2.22):
             x, h = q * (DW + .20 - .07 * (z + .1) / DH), .15
-            fxadd(sheet([(x - .085, y, z - h * .6), (x + .085, y, z - h * .6), (x + .08, y, z + h), (x - .08, y, z + h)], [(0, 1, 2, 3)], [TURQ, TURQ, TURQ2, TURQ2], 1), 'fx_door')
+            fxadd(sheet([(x - .085, y, z - h * .6), (x + .085, y, z - h * .6), (x + .08, y, z + h), (x - .08, y, z + h)], [(0, 1, 2, 3) if y < 0 else (3, 2, 1, 0)], [TURQ, TURQ, TURQ2, TURQ2], 1), 'fx_door')
 su = ball((.20, .10, .20), 24, 14).move(0, 0, 0)
 fxadd(lit(su, '#ff7a1c', '#ffd23a', '#fffbe0'), 'fx_sun')
 for q in (1, -1):
@@ -1487,11 +1488,11 @@ for i in range(7):                             # rays inside the opening
     fxadd(sheet([(0, -.02, 1.45), (math.sin(a - .07) * r, -.02, 1.45 + math.cos(a - .07) * r), (math.sin(a + .07) * r, -.02, 1.45 + math.cos(a + .07) * r)], [(0, 1, 2)], [WHITE, HOT, HOT], [1, .9, .9]), 'fx_glow')
 for b, q in (('fx_leafL', 1), ('fx_leafR', -1)):          # drawn from the hinge inwards
     e = lambda x: -q * x
-    gs = [slab((e(DW / 2), 0, .10), (e(DW / 2 - .01), 0, DH - .02), DW - .03, .07)]
+    gs = [slab((e(DW / 2), 0, .10), (e(DW / 2 - .01), 0, DH - .02), DW - .03, .03)]
     fxadd(lit(join(gs), '#b3650e', '#ffb52b', '#ffe89a'), b)
-    for y in (-.042, .042):
+    for y in (-.018, .018):
         for z0, z1 in ((.24, .94), (1.06, 1.76), (1.88, 2.58)):
-            fxadd(sheet([(e(.09), y, z0), (e(DW - .12), y, z0), (e(DW - .12), y, z1), (e(.09), y, z1)], [(0, 1, 2, 3)], [LAPIS, LAPIS, TURQ2, TURQ2], 1), b)
+            fxadd(sheet([(e(.09), y, z0), (e(DW - .12), y, z0), (e(DW - .12), y, z1), (e(.09), y, z1)], [(0, 1, 2, 3) if (y < 0) == (q < 0) else (3, 2, 1, 0)], [LAPIS, LAPIS, TURQ2, TURQ2], 1), b)
 fxadd(sheet([(-.80, 0, 0), (.80, 0, 0), (1.3, -1.0, 0), (-1.3, -1.0, 0)], [(0, 1, 2, 3)], [HOT, HOT, WARM, WARM], [.9, .9, 0, 0]), 'fx_sill')
 
 # -- the jackal of sand: his own head, larger, drawn looking along -Y from the end of the column
@@ -1521,12 +1522,12 @@ for i in range(8):                             # a mane of sand streams back fro
     a = TAU * (i + .5) / 8
     fxadd(tongue([pol(.26, a, .05), pol(.40, a + .05, .30), pol(.42, a + .15, .70), pol(.30, a + .30, 1.15)], .125, (1, 1, 1), (SAND2, SAND, COOL), 6, 3, prof=(.4, 1, .75, 0)), 'fx_head')
 # -- the column behind it, one metre long; the clip stretches it. Ribs run round it, three ribbons wind about it.
-yy = np.linspace(0, 1, 27)
+yy = np.linspace(0, 1, 23)
 rad = .30 + .035 * np.cos(yy * TAU * 6.5) + .05 * np.sin(yy * math.pi)
-col = _stitch([np.stack([np.cos(t_ := np.linspace(0, TAU, 28, endpoint=False)) * r, np.full(28, y), np.sin(t_) * r], 1) for y, r in zip(yy, rad)], False, 180)
-if (col.normals()[28 * 5] @ (col.v[28 * 5] - V(0, yy[5], 0))) < 0:
+col = _stitch([np.stack([np.cos(t_ := np.linspace(0, TAU, 22, endpoint=False)) * r, np.full(22, y), np.sin(t_) * r], 1) for y, r in zip(yy, rad)], False, 180)
+if (col.normals()[22 * 5] @ (col.v[22 * 5] - V(0, yy[5], 0))) < 0:
     col.f = [x[::-1] for x in col.f]
-fxadd(lit(col, d=(-.35, 0, .9)), 'fx_col')
+fxadd(lit(col, '#e09a30', SAND, SAND2, d=(-.35, 0, .9)), 'fx_col')
 for b, n, R, w, c in (('fx_twist', 3, .44, .070, (SAND2, WARM, SAND)), ('fx_twist2', 2, .56, .050, (TURQ2, TURQ2, TURQ))):
     for i in range(n):
         fxadd(tongue([pol(R + .05 * math.sin(t * 5), TAU * i / n + t * TAU * 1.5, t) for t in np.linspace(0, 1, 15)], w, (1, 1, 1), c, 5, 2, prof=(0, 1, 1, 1, 1, 1, 0)), b)
@@ -1663,8 +1664,8 @@ def attack_fx(B):
     end = lambda f: 1 - up(f, 50, 53)
     hs = lambda f: float(np.interp(f, (33, 36, 44, 48), (.30, .80, 1.05, 1.15))) * end(f)
     out.append(('fx_head', 34, 53, lambda f, t: (trk(min(f, HIT)) - V(0, .25 * max(f - HIT, 0), 0), dv(f), hs(f))))
-    gape = lambda f: float(np.interp(f, (34, 37, 42, 46, 49), (6, 26, 14, 36, 6)))
-    out.append(('fx_jaw', 34, 53, lambda f, t: (trk(min(f, HIT)) - V(0, .25 * max(f - HIT, 0), 0) + np.array(dv(f) @ Vector((0, 0, -.115 * 2.35 * hs(f)))), dv(f) @ quat((gape(f), 0, 0)), hs(f))))
+    gape = lambda f: float(np.interp(f, (34, 37, 42, 46, 49), (4, 20, 10, 25, 4)))
+    out.append(('fx_jaw', 34, 53, lambda f, t: (trk(min(f, HIT)) - V(0, .25 * max(f - HIT, 0), 0) + np.array(dv(f) @ Vector((0, 0, -.092 * 2.35 * hs(f)))), dv(f) @ quat((gape(f), 0, 0)), hs(f))))
 
     def column(f, w=1.0, spin=0.0):
         a, b = trk(min(f, HIT)) + np.array(dv(f) @ Vector((0, .15, 0))), S0 + V(0, 0, 0)
@@ -1693,12 +1694,12 @@ L_DEF, BLOW = 70, 32
 hold = dict(fl=(.36, -.26, .17, 18, 0, 0), fr=(-.34, .24, .17, -34, 0, 0), kl=(.4, -1, 0), kr=(-.55, -1, 0), st=(0, 9, -32), dl=(0, -.12, 1), nl=(0, 1, .12), cl=(-2, 0), pl=(1, .3, -.6))
 DEF = {
     5: dict(hp=(.0, .04, 1.56), hr=(4, 0, -8), cr=(9, 0, -12), er=(2, 0, 4), wf=(-8,), al=(.60, -.56, 2.0), sg=(-1.10, -.42, GZ + .02)),
-    13: dict(hp=(.0, .06, 1.50), hr=(2, 0, -4), cr=(-2, 0, -2), er=(-10, 0, 2), sg=(-.74, -.62, 2.06), al=(.36, -.92, 2.44), wr=(2, 12, -30), wf=(-14,), bt=(6,), ea=(6,), **hold),
-    22: dict(hp=(.0, .06, 1.49), hr=(2, 0, -4), cr=(0, 0, -2), er=(-9, 0, 2), sg=(-.74, -.62, 2.05), al=(.36, -.92, 2.43), wr=(3, 14, -34), wf=(-16,), bt=(-3,), ea=(6,), **hold),
-    BLOW - 1: dict(hp=(.0, .06, 1.49), hr=(2, 0, -4), cr=(0, 0, -2), er=(-9, 0, 2), sg=(-.74, -.62, 2.05), al=(.36, -.92, 2.43), wr=(3, 14, -34), wf=(-16,), bt=(3,), ea=(6,), **hold),
-    BLOW + 2: dict(hp=(.0, .13, 1.45), hr=(0, 0, -6), cr=(-7, 0, -6), er=(-3, 0, 4), sg=(-.74, -.55, 2.03), al=(.36, -.80, 2.42), wr=(4, 18, -40), wf=(-20,), bt=(12,), ea=(18,), **hold),
-    42: dict(hp=(.0, .06, 1.50), hr=(2, 0, -4), cr=(1, 0, -2), er=(-10, 0, 2), sg=(-.74, -.62, 2.05), al=(.36, -.92, 2.43), wr=(3, 14, -34), wf=(-16,), bt=(-6,), ea=(6,), **hold),
-    52: dict(hp=(.0, .05, 1.52), hr=(2, 0, -4), cr=(0, 0, -3), er=(-10, 0, 3), sg=(-.80, -.60, 2.08), al=(.40, -.90, 2.40), wr=(2, 10, -26), wf=(-10,), bt=(3,), ea=(2,), **hold),
+    13: dict(hp=(.0, .06, 1.50), hr=(2, 0, -4), cr=(-2, 0, -2), er=(-10, 0, 2), sg=(-.74, -.62, 2.06), al=(.36, -.92, 2.44), wr=(2, 22, -20), wf=(-52,), bt=(6,), ea=(6,), **hold),
+    22: dict(hp=(.0, .06, 1.49), hr=(2, 0, -4), cr=(0, 0, -2), er=(-9, 0, 2), sg=(-.74, -.62, 2.05), al=(.36, -.92, 2.43), wr=(3, 24, -22), wf=(-60,), bt=(-3,), ea=(6,), **hold),
+    BLOW - 1: dict(hp=(.0, .06, 1.49), hr=(2, 0, -4), cr=(0, 0, -2), er=(-9, 0, 2), sg=(-.74, -.62, 2.05), al=(.36, -.92, 2.43), wr=(3, 24, -22), wf=(-60,), bt=(3,), ea=(6,), **hold),
+    BLOW + 2: dict(hp=(.0, .13, 1.45), hr=(0, 0, -6), cr=(-7, 0, -6), er=(-3, 0, 4), sg=(-.74, -.55, 2.03), al=(.36, -.80, 2.42), wr=(4, 30, -28), wf=(-66,), bt=(12,), ea=(18,), **hold),
+    42: dict(hp=(.0, .06, 1.50), hr=(2, 0, -4), cr=(1, 0, -2), er=(-10, 0, 2), sg=(-.74, -.62, 2.05), al=(.36, -.92, 2.43), wr=(3, 24, -22), wf=(-60,), bt=(-6,), ea=(6,), **hold),
+    52: dict(hp=(.0, .05, 1.52), hr=(2, 0, -4), cr=(0, 0, -3), er=(-10, 0, 3), sg=(-.80, -.60, 2.08), al=(.40, -.90, 2.40), wr=(2, 14, -14), wf=(-36,), bt=(3,), ea=(2,), **hold),
     60: dict(hp=(.0, .03, 1.60), hr=(0, 0, -5), cr=(4, 0, -6), er=(-4, 0, 7), sg=(-1.14, -.40, GZ), wr=(0, -4, 4), wf=(6,), bt=(-10,), al=(.66, -.74, 2.20), dl=(.05, -1, .5), nl=(.15, .5, -.8)),
 }
 
@@ -1730,7 +1731,7 @@ if '--count' in sys.argv:
         t[k] = t.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print(sorted(t.items(), key=lambda x: -x[1])[:45])
 
-CARD = dict(clip='idle', frame=0, yaw=20, pitch=8, zoom=1.2)
+CARD = dict(clip='attack', frame=22, yaw=18, pitch=4, zoom=1.35)
 
 if __name__ == '__main__':
     m.finish(card=CARD)

@@ -17,9 +17,10 @@ A = lambda *a: np.array(a, float)
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 sin, cos, pi = np.sin, np.cos, np.pi
 
-TEAL0, TEAL1, TEAL2 = '#07565f', '#128a8c', '#35c4ae'
+CAP0, CAP1, CAP2 = '#3a1a78', '#6a35bd', '#a274ea'      # the Magician deck is violet
 CREAM0, CREAM1 = '#ecd0a0', '#fff4dc'
 MOSS0, MOSS1, MOSS2 = '#24521f', '#4c8a2c', '#9ccb4a'
+ROBE0, ROBE1 = '#35206e', '#7d55c8'
 CORAL0, CORAL1, CORAL2 = '#e8431f', '#ff7a45', '#ffc08a'
 BARK0, BARK1 = '#4a2a1c', '#8f5a34'
 GOLD0, GOLD1 = '#a8691f', '#f7c766'
@@ -58,7 +59,7 @@ def _ao_soft(ob, *a, **kw):
 
 _kit._bake_ao = _ao_soft
 
-m = Morelin('morelin', 'Morelin, Spore Conjurer', attribute='EARTH', type='Plant', level=3, atk=1300, defense=1800,
+m = Morelin('morelin', 'Morelin, Spore Conjurer', attribute='EARTH', type='Plant', level=3, atk=1400, defense=1900,
             accent='#ff7a45', deck='Magician', role='small', range='ranged',
             lore='He planted a single spell beneath the old oak and forgot which one. The village that stood there is very quiet '
                  'now, and the mushrooms greet him by name.')
@@ -165,7 +166,7 @@ def robe_w(g, z0=None):
 ang = np.linspace(0, 2 * pi, 64, endpoint=False)
 zs = np.linspace(.73, .035, 18)
 rows = [robe(ang, z) for z in zs] + [robe(ang, .028, -.01)] + [robe(ang, z, -.02) for z in (.05, .14, .26)]
-m.add(robe_w(cloth(rings(rows).grad('#17351a', MOSS0, 'z', .0, .6))))
+m.add(robe_w(cloth(rings(rows).grad('#1f1244', ROBE0, 'z', .0, .6))))
 
 
 def leaf_shape(w, h, n=9):
@@ -196,17 +197,19 @@ def leaf_row(z0, w, h, n, lift, c0, c1, phase=0.0, skip=0.0, wt=robe_w, surf=rob
             t = -g.p0[:, 2] / h
             g.col[:, :3] = mix(c0, c1, smoothstep(t, 0, 1))
             edge = smoothstep(np.abs(g.p0[:, 1]), .011, .002)
-            g.tint(MOSS2, edge * .55)
+            g.tint('#c3a4f2', edge * .45)
             m.add(wt(cloth(g)))
-            v = [(0, -h * .10), (0, -h * .5), (0, -h * .86)]
+            if wt is not robe_w:         # the mantle stays calm
+                continue
+            v = [(0, -h * q_) for q_ in (.12, .34, .57, .78)]
             p = np.array([fn(np.array([x]), np.array([z]))[0] for x, z in v])
             nrm = A(sin(a), -cos(a), .15)
-            m.add(wt(cloth(tube(p + nrm * .021, [.0085, .0075, .003], 5, 2, cap='flat').paint(MOSS2))))
+            m.add(wt(cloth(tube(p + nrm * .018, [.0085, .0095, .0085, .0045], 5, 1).paint(MOSS2))))
 
 
-leaf_row(.250, .270, .212, 10, .006, '#2f6b26', '#5fa034', .5)
-leaf_row(.385, .245, .190, 10, .014, '#3c7c2c', '#7db83e', 0, .25)
-leaf_row(.520, .225, .185, 9, .022, '#2f6b26', '#5fa034', .5, .25)
+leaf_row(.250, .270, .212, 10, .006, '#43278a', '#7a4fc6', .5)
+leaf_row(.385, .245, .190, 10, .014, '#5535a0', '#9570dc', 0, .25)
+leaf_row(.520, .225, .185, 9, .022, '#43278a', '#7a4fc6', .5, .25)
 
 # Cream tunic front with three coral toadstool buttons.
 gap = lambda z: .055 + .055 * smoothstep(z, .60, .10)
@@ -251,7 +254,7 @@ def mantle_w(g):
     return g
 
 
-leaf_row(.71, .245, .260, 8, .020, '#1c6a4a', '#49ad62', .5, .22, mantle_w, mantle, .040)
+leaf_row(.71, .245, .260, 8, .020, '#5a2f9e', '#a67fe6', .5, .22, mantle_w, mantle, .040)
 leaf_row(.745, .185, .150, 7, .036, '#4c9440', '#a4d65a', .5, .16, mantle_w, mantle, .03)
 m.add(rings([np.stack([r * sin(ang[::2]), -r * cos(ang[::2]), np.full(32, z)], 1) for r, z in
              ((.115, .690), (.142, .700), (.150, .718), (.138, .734), (.10, .738))]).paint(GOLD1).use('metal'), 'chest')
@@ -355,8 +358,8 @@ def mushroom_cap(fn, put, wt, L, gills=26, seg=88, spots=(), rim=.0135, glow=Tru
     ts = np.linspace(.015, 1, 16)
     g = rings([[put(fn(0, 0))]] + [put(fn(an, t)) for t in ts])
     t = np.concatenate([[0], np.repeat(ts, seg)])
-    g.col[:, :3] = mix(TEAL2, TEAL1, smoothstep(t, .0, .65))
-    g.tint(TEAL0, smoothstep(t, .62, 1.0) * .9)
+    g.col[:, :3] = mix(CAP2, CAP1, smoothstep(t, .0, .65))
+    g.tint(CAP0, smoothstep(t, .62, 1.0) * .9)
     axis = put(A(0, 0, 1)) - put(A(0, 0, 0))
     if ((g.v - put(A(0, 0, -.2))) * g.normals()).sum(1).mean() < 0:
         g.f = [q[::-1] for q in g.f]
@@ -392,7 +395,7 @@ SPOTS = [q for q in SPOTS if not (q[1] == .43 and abs(q[0] - pi) < .6)]
 mushroom_cap(dome, hat, cap_w, DL, spots=SPOTS)
 # His sign, on the back of the cap where everyone behind him can see it: a glowing spiral in a gold ring.
 sign = lambda g, lift=0.0: cap_w(onto(g, lambda x, z, f=plane(dome, pi, .60, DL): hat(f(x, z))))
-m.add(sign(flat(circle(.118, 40), .010, .006, 3)).paint(TEAL0).use('skin'))
+m.add(sign(flat(circle(.118, 40), .010, .006, 3)).paint(CAP0).use('skin'))
 g = ring(.118, .0135, 44, 8).rot(90, 0, 0)
 m.add(sign(g.move(0, -.006, 0)).paint(GOLD1).use('metal'))
 m.add(sign(spiral(.084, 2.0, .0125, 40).move(0, -.018, 0)).paint(CORAL1).use(GLOW))
@@ -442,7 +445,7 @@ for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
     rows += [pts(X[-1] + .001, ry[-1] - .009, rz[-1] - .009, cz[-1], 1)] + [pts(x, a - .013, c - .013, z, k_ ** 3) for x, a, c, z, k_ in list(zip(X, ry, rz, cz, k))[::-1][:6]]
     g = rings(rows)
     out = np.arange(len(g.v)) < N * kk
-    g.col[:, :3] = np.where(out[:, None], mix(MOSS0, MOSS1, smoothstep(np.abs(g.v[:, 0]), .12, .44)), rgb('#c85a30'))
+    g.col[:, :3] = np.where(out[:, None], mix(ROBE0, ROBE1, smoothstep(np.abs(g.v[:, 0]), .12, .44)), rgb('#c85a30'))
 
     def sleeve_w(g, n=n):
         x, z = np.abs(g.v[:, 0]), g.v[:, 2]
@@ -680,7 +683,7 @@ def drag(L, keys, loop=False, breeze=1.0):
 # ---------------------------------------------------------------- effects
 
 FX0, FX1, FX2, FX3 = '#ff4f24', '#ff8a4c', '#ffc988', '#fff3d6'
-FT0, FT1 = '#17b0a4', '#7ff0d0'
+FT0, FT1 = '#7a45c8', '#c9a6ff'
 fxg = lambda g, c, al=1.0: g.paint(c, alpha=al).use('fx')
 torus = lambda R, r, at, n=56: ring(R, r, n, 6).move(*at)
 
@@ -872,4 +875,4 @@ for i, (b, at) in enumerate(motes):
 m.clip('defend', DEF, drag(DEF, keys), fx=[dict(bone='fx_guard', start=8, peak=16, hold=G1, end=G1 + 7)], guard=(G0_, G1))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=26, yaw=20, pitch=16, zoom=1.0, shift=(0, .0)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='attack', frame=26, yaw=20, pitch=16, zoom=.97, shift=(0, .0)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .55)
