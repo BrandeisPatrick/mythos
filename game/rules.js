@@ -20,7 +20,7 @@ const SPELL_COUNT = { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 
 export function buildDeck(monsters) {
   const by = [...monsters].sort((a, b) => a.level - b.level), out = [];
   const tier = (t) => by.filter((m) => RULES.tributes(m.level) === t);
-  for (const [t, n] of [[0, 8], [1, 5], [2, 3]]) {
+  for (const [t, n] of [[0, 9], [1, 3], [2, 4]]) {
     const pool = tier(t).length ? tier(t) : by;
     for (let i = 0; i < n; i++) out.push({ type: 'monster', slug: pool[i % pool.length].slug });
   }
@@ -186,7 +186,9 @@ export function think(d) {
       const cost = own.slice(0, RULES.tributes(d.info(c).level));
       return !cost.length || d.info(c).atk > Math.max(...cost.map((x) => d.info(x.m).atk));
     });
-    const pick = best(worth, (c) => d.info(c).atk);
+    // Holding a two-tribute monster with one body on the field: bring a second body first, then the giant.
+    const giant = me.hand.some((c) => c.type === 'monster' && RULES.tributes(d.info(c).level) === 2), free = worth.filter((c) => !RULES.tributes(d.info(c).level));
+    const pick = best(giant && own.length === 1 && free.length && d.atk(p, own[0].m) >= wall ? free : worth, (c) => d.info(c).atk);
     if (pick) {
       const i = d.info(pick), hide = i.atk + d.bonus(me) < wall && i.defense >= 1200;
       return () => d.summon(pick.id, { hidden: hide, tributes: own.slice(0, RULES.tributes(i.level)).map((x) => x.z) });

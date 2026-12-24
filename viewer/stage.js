@@ -67,6 +67,7 @@ const lip = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.6, 0.7, 72, 1, true
 lip.position.y = -0.36; scene.add(lip);
 const land = new THREE.Mesh(new THREE.CircleGeometry(120, 48).rotateX(-Math.PI / 2), stone('#5e3338'));
 land.position.y = -0.7; land.receiveShadow = true; scene.add(land);
+const columns = [];
 for (let i = 0; i < 16; i++) { // broken temple columns around the ring
   const a = (i / 16) * 2 * Math.PI + 0.2, h = [6.5, 3.2, 7.4, 1.6, 5.2][i % 5], r = 13 + (i % 3) * 2.5;
   const c = new THREE.Group(), m = stone('#56323a');
@@ -74,7 +75,7 @@ for (let i = 0; i < 16; i++) { // broken temple columns around the ring
   const foot = new THREE.Mesh(new THREE.BoxGeometry(2, 0.5, 2), m); foot.position.y = 0.2;
   c.add(shaft, foot);
   if (h > 5) { const cap = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.6, 1.9), m); cap.position.y = h + 0.3; cap.rotation.y = 0.1 * i; c.add(cap); }
-  c.position.set(Math.sin(a) * r, -0.7, Math.cos(a) * r); c.rotation.y = -a; c.userData.a = a; scene.add(c);
+  c.position.set(Math.sin(a) * r, -0.7, Math.cos(a) * r); c.rotation.y = -a; columns.push([c, a]); scene.add(c);
 }
 
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
@@ -228,6 +229,7 @@ function step(dt) {
   camera.position.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)).multiplyScalar(d).add(view.look);
   camera.position.x += Math.sin(clock * 71) * view.shake; camera.position.y = Math.max(0.35, camera.position.y + Math.cos(clock * 93) * view.shake);
   camera.lookAt(view.look);
+  for (const [c, a] of columns) c.visible = Math.cos(a - y) < 0.35; // none between the camera and the ring
 }
 let running = false;
 function frame(t) {

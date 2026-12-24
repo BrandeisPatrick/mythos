@@ -1,6 +1,7 @@
 // Loads a monster GLB and dresses it for the duel: cel shading, ink outline, glowing effects.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const steps = new THREE.DataTexture(new Uint8Array([70, 70, 150, 255]), 4, 1, THREE.RedFormat);
 steps.minFilter = steps.magFilter = THREE.NearestFilter;
@@ -75,7 +76,7 @@ function softNormals(g) {
 }
 
 export async function loadMonster(url, info) {
-  const gltf = await new GLTFLoader().loadAsync(url);
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
   const accent = info.accent ?? '#88aaff', size = Math.max(...info.size), meshes = [];
   gltf.scene.traverse((o) => o.isMesh && meshes.push(o));
   const root = new THREE.Group();

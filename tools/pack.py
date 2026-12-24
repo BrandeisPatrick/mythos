@@ -1,12 +1,12 @@
-"""Collect every monster into assets/monsters/index.json and make small card pictures for the web.
-Run after building monsters: /opt/blender-venv/bin/python tools/pack.py"""
+"""Collect every monster into assets/monsters/index.json, by deck and level, with small card pictures for the web.
+Run after building monsters: node tools/web.mjs && /opt/blender-venv/bin/python tools/pack.py"""
 import json
 from pathlib import Path
 
 from PIL import Image
 
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
-order = ['FIRE', 'DARK', 'LIGHT', 'EARTH', 'WATER', 'WIND']
+decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth']
 cards = []
 for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('_')):
     f = d / f'{d.name}.json'
@@ -20,7 +20,12 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         im.thumbnail((640, 640), Image.LANCZOS)
         im.save(d / f'{d.name}_card.webp', quality=88)
         c['card'] = f'{d.name}_card.webp'
+    if (d / f'{d.name}_web.glb').exists():
+        c['web'] = f'{d.name}_web.glb'
+    if c.get('deck') not in decks:
+        print('no deck, left out:', d.name)
+        continue
     cards.append(c)
-cards.sort(key=lambda c: order.index(c['attribute']))
+cards.sort(key=lambda c: (decks.index(c['deck']), c['level'], c['atk']))
 (root / 'index.json').write_text('[\n' + ',\n'.join(json.dumps(c) for c in cards) + '\n]\n')
 print(len(cards), 'monsters:', ', '.join(c['slug'] for c in cards))

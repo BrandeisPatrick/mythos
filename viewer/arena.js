@@ -23,7 +23,7 @@ function draw() {
 async function place() {
   const me = ++turn; buttons(false);
   try { await Promise.all([stage.load(want.you), stage.load(want.foe)]); if (me !== turn) return; await stage.place(want.you, want.foe); $('msg').textContent = ''; buttons(true); }
-  catch { if (me === turn) $('msg').textContent = 'That monster could not be loaded. Choose another card.'; }
+  catch (e) { console.error(e.message); if (me === turn) $('msg').textContent = 'That monster could not be loaded. Choose another card.'; }
 }
 const buttons = (on) => { $('atk').disabled = $('def').disabled = !on; };
 async function go(o) { if (stage.busy) return; buttons(false); await stage.fight(o); buttons(true); }

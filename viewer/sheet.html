@@ -9,7 +9,7 @@ const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d;
 const dir = get('dir', '/assets/monsters'), slug = get('slug'), mode = get('mode', 'turn');
 const cell = +get('cell', 480), cols = +get('cols', 4), zoom = +get('zoom', 1);
 const info = await (await fetch(`${dir}/${slug}/${slug}.json`)).json();
-const m = await loadMonster(`${dir}/${slug}/${info.model}`, info);
+const m = await loadMonster(`${dir}/${slug}/${q.has("web") ? `${slug}_web.glb` : info.model}`, info);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#8d93a6');
 scene.add(m.root); addLights(scene);
