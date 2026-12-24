@@ -423,9 +423,9 @@ for y, l, w, li in ((-.835, .19, .155, 7), (-.745, .22, .20, 8), (-.635, .23, .2
     b = rad(li)
     m.add(scute(l, w, thick=.034, blunt=.55).aim(q - n * .004 - d * .02, d * math.cos(b) + n * math.sin(b), n * math.cos(b) - d * math.sin(b)), 'head')
 hd = unit(V(.42, .62, .62))
-hb = V(.150, -.585, .930)
+hb = seat(V(.10, -.62, .83), hd, HS)[0] - hd * .030
 m.add(shard(.046, .20).aim(hb, hd, (0, -1, 0)), 'head', mirror=True)
-m.add(ring(.046, .016, 28, 12).aim(hb + hd * .035, hd).paint(FROST).use('bone').surface('smooth'), 'head', mirror=True)
+m.add(ring(.047, .018, 28, 12).aim(hb + hd * .030, hd).paint(FROST).use('bone').surface('smooth'), 'head', mirror=True)
 for z, l, w, dz in ((.80, .185, .110, .22), (.715, .165, .100, -.05)):
     q, n = seat(V(.10, -.60, z), V(1, 0, 0), HS)
     d = unit(V(.55, .82, dz))
