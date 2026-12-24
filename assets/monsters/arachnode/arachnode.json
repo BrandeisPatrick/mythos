@@ -12,22 +12,22 @@
   "lore": "It crossed the desert in nine nights and left no track but six small rings in the sand. On the tenth morning a tower was missing, and the thunder arrived an hour later.",
   "model": "arachnode.glb",
   "art": "arachnode_art.png",
-  "tris": 115703,
+  "tris": 58408,
   "bones": 79,
   "size": [
     3.79,
     3.79,
-    2.2
+    2.19
   ],
   "min": [
-    -1.9,
-    -2.15,
+    -1.89,
+    -2.14,
     -0.0
   ],
   "max": [
     1.89,
     1.65,
-    2.2
+    2.19
   ],
   "clips": {
     "idle": {
