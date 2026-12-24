@@ -629,7 +629,7 @@ def fit(slug):
         print(slug, name, im.size, '->', sheet.size)
 
 
-def strips(slug, ppm=0, spp=4, only=None, over=2):
+def strips(slug, ppm=0, spp=2, only=None, over=2):
     """Render every clip from both sides on a clear background, with its shadow, and pack each into one WebP.
     Pictures are drawn `over` times too large and scaled down: that gives clean outlines for the price of few samples."""
     import tempfile
@@ -653,6 +653,7 @@ def strips(slug, ppm=0, spp=4, only=None, over=2):
         ground.data.materials.append(plain('ground', '#8f8272', 0, 0.9))
         setup(spp, clear=True)
         bpy.context.scene.cycles.use_adaptive_sampling = False
+        bpy.context.scene.cycles.denoising_prefilter = 'FAST'  # with 2 samples: half the time of 4, no visible difference
         for clip in ('idle', 'attack', 'defend'):
             if only and only != f'{side}_{clip}':
                 continue
@@ -698,7 +699,7 @@ if __name__ == '__main__':
     o = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
     g = lambda k, d: type(d)(o.get(k, d))
     if pos[0] == 'strips':
-        strips(pos[1], g('ppm', 0), g('spp', 4), o.get('only'))
+        strips(pos[1], g('ppm', 0), g('spp', 2), o.get('only'))
     elif pos[0] == 'fit':
         fit(pos[1])
     elif pos[0] in ('plate', 'look'):
