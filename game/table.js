@@ -14,7 +14,7 @@ const s = (p) => (p === ME ? 0 : 1), world = createWorld($('view'));
 // ------------------------------------------------------------ how much of the show you want
 // Settings, kept on this device. A row: name, icon, choices as [value, word or icon, what a screen reader says].
 const ROWS = {
-  cam: ['Camera', 'smart', [['smart', '--i-smart', 'Close for key moments'], ['film', '--i-film', 'Always close'], ['board', '--i-board', 'Board only']]],
+  cam: ['Camera', 'film', [['smart', 'Auto', 'Close for key moments'], ['film', 'Close', 'Always close'], ['board', 'Board', 'Board only']]],
   speed: ['Speed', 'speed', [[1, '1×'], [1.5, '1.5×'], [2, '2×']]],
   gfx: ['Graphics', 'gfx', [['low', 'Light'], ['auto', 'Auto'], ['high', 'Best']]],
 };
@@ -128,24 +128,24 @@ function handCard(c) {
   b.classList.toggle('no', mine() && !ok); b.setAttribute('aria-pressed', pick?.id === c.id);
   return b;
 }
-// One flame for each monster that has to be given up; lit: already chosen (or there at all).
-const flames = (n, lit = 0) => { const e = el('span', 'flames'); for (let i = 0; i < n; i++) e.append(el('i', i < lit ? 'lit' : '')); return e; };
+// How many monsters have to be given up; lit: already chosen (or there at all).
+const flames = (n, lit = 0) => el('span', 'flames', `Tribute ${Math.min(n, lit)}/${n}`);
 
 // Whatever is selected: its card, round buttons right beside it, and the sentence for screen readers and the small "i".
 function tell() {
-  const acts = [], add = (name, sign, f, main = !acts.length) => { const b = el('button', main ? 'act main' : 'act'); b.dataset.act = name; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--m', `var(--i-${sign})`); b.onclick = f; acts.push(b); }, back = () => { add('Back', 'x', () => { pick = null; draw(); }); acts.at(-1).className = 'act small'; };
+  const acts = [], add = (name, sign, f, main = !acts.length) => { const b = el('button', main ? 'act main' : 'act'); b.dataset.act = name; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--m', `var(--i-${sign})`); if (sign !== 'x') b.append(el('span', '', name)); b.onclick = f; acts.push(b); }, back = () => { add('Back', 'x', () => { pick = null; draw(); }); acts.at(-1).className = 'act small'; };
   let text = '', big = null, fx = null, head = '', hint = '';
   if (pick?.card) {
     const c = pick.card;
     big = face(c, ME);
     if (c.type === 'spell') {
       const x = spell(c.kind, ME); text = x.text; fx = spellSigns(x, names[ME]);
-      if (pick.mode === 'aim') { hint = 'Choose one of your monsters.'; back(); } else if (playable(c)) add(x.trap ? 'Set' : 'Play', x.trap ? 'trap' : 'spark', () => playSpell(c));
+      if (pick.mode === 'aim') { hint = 'Choose one of your monsters.'; back(); } else if (playable(c)) add(x.trap ? 'Set' : 'Play', x.trap ? 'veil' : 'spark', () => playSpell(c));
     } else {
       const cost = d.cost(c, ME);
       [fx, text] = rule(ME);
       if (pick.mode === 'tribute') { hint = `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length)); back(); }
-      else if (playable(c)) { add('Summon', 'atk', () => summon(c, false)); add('Set', 'veil', () => summon(c, true)); }
+      else if (playable(c)) { add('Summon', 'rise', () => summon(c, false)); add('Set', 'veil', () => summon(c, true)); }
       else if (mine() && d.phase === 'main' && (!d.me.summoned || d.me.more) && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
     }
   } else if (pick?.z !== undefined) {
@@ -363,17 +363,17 @@ function meet(go) {
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {
   const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0];
-  const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
+  const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, pic = (x, cls = '') => { const i = new Image(); i.alt = ''; i.className = `pic ${cls}`; i.src = `${BASE}${x.slug}/${x.card}`; return i; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
   const T = [
-    [[c(small), ic('to'), ic('beast')], 'Summon one monster each turn.'],
-    [[c(mid), sg('= 1'), ic('flame'), c(big), sg('= 2'), ic('flame')], 'Level 5 and 6 cost one of your monsters, level 7 and up cost two.'],
+    [[c(small), ic('to'), pic(small)], 'Summon one monster each turn.'],
+    [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'Level 5 and 6 cost one of your monsters, level 7 and up cost two.'],
     [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−400', 'red')], 'Higher ATK wins. The difference is lost as life.'],
     [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender, DEF counts. No life is lost.'],
     [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−1900', 'red')], 'No monster in the way? Attack the rival directly.'],
-    [[spellCard(spellOf('burn')), ic('spark'), cardBack(), ic('trap')], 'Spells work at once. Traps are set and wait for the rival.'],
-    [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck), ic('to'), ic('spark')], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
+    [[spellCard(spellOf('burn')), el('span', 'gap'), cardBack(), ic('to'), spellCard(spellOf('mirror'))], 'Spells work at once. Traps are set and wait for the rival.'],
+    [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
   ];
-  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does.'));
+  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div', pic.length > 5 ? 'tight' : ''); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does.'));
 }
 function open(greet) {
   held.clear(); look = null; $('pile').hidden = $('log').hidden = true; document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
@@ -422,7 +422,7 @@ function meters(name) {
     const v = Object.fromEntries(Object.keys(decks).map((n) => { const l = buildDeck(decks[n], n), m = l.filter((c) => c.type === 'monster').map((c) => cards.find((q) => q.slug === c.slug)), mean = (k) => m.reduce((a, c) => a + c[k], 0) / m.length; return [n, [mean('atk'), mean('defense'), l.length - m.length]]; }));
     return Object.fromEntries(Object.entries(v).map(([n, x]) => [n, x.map((y, i) => { const all = Object.values(v).map((q) => q[i]), a = Math.min(...all), b = Math.max(...all); return 1 + Math.round(4 * (y - a) / (b - a || 1)); })]));
   })();
-  return scale[name].map((n, i) => { const e = el('span', 'meter'); e.style.setProperty('--m', `var(--i-${['atk', 'def', 'spark'][i]})`); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${['Attack', 'Defence', 'Spells'][i]} ${n} of 5`); for (let q = 0; q < 5; q++) e.append(el('i', q < n ? 'on' : '')); return e; });
+  return scale[name].map((n, i) => { const e = el('span', 'meter'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${['Attack', 'Defence', 'Spells'][i]} ${n} of 5`); e.append(el('b', '', ['Attack', 'Defence', 'Spells'][i])); for (let q = 0; q < 5; q++) e.append(el('i', q < n ? 'on' : '')); return e; });
 }
 const label = () => { $('play').textContent = !friend ? 'Duel' : asked ? `Join ${asked}` : 'Invite'; $('solo').setAttribute('aria-pressed', !friend); $('friend').setAttribute('aria-pressed', friend); };
 // The monster stands in the room that the words and the decks leave free.
