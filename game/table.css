@@ -1,83 +1,175 @@
-:root{--ink:#0e0b11;--coal:#1a151e;--bone:#ece2cb;--bronze:#b48d52;--blood:#a32a24;--gold:#ffcf5a}
+/* The interface around the 3D table. Stone, bronze and enamel are rendered in Blender (blender/ui.py -> assets/ui). */
+:root{--ink:#0e0b11;--bone:#f0e6d0;--dim:#b3a794;--bronze:#c08a4a;--gold:#ffcf5a;--blood:#a32a24;--pw:280px;--end:112px;--gap:16px;
+  --st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:var(--ink);color:var(--bone);font:500 17px/1.3 Grenze,Georgia,serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+body{margin:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:var(--ink);color:var(--bone);font:500 17px/1.3 Grenze,Georgia,serif;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+u{text-decoration:none}img{-webkit-user-drag:none}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
-h2{font:800 clamp(34px,6vw,58px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-align:center}
+h2{font:800 clamp(30px,5vw,52px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-align:center;text-shadow:0 2px 10px #000}
+.btn{min-height:48px;padding:2px 12px 5px;font:800 22px/1 "Grenze Gotisch",Grenze,serif;color:#fff;text-shadow:0 1px 3px #000;border:solid transparent;border-width:0 12px;border-image:url(../assets/ui/btn_red.webp) 26 28 fill/13px 14px/0 stretch;transition:filter .12s,transform .12s;white-space:nowrap}
+.btn.dark,.btn[aria-pressed=false],#other,#copy,#skip{border-image-source:url(../assets/ui/btn_dark.webp)}
+.btn:hover{filter:brightness(1.2)}.btn:active{transform:translateY(2px);filter:brightness(.85)}.btn[aria-pressed=false]{color:var(--dim)}
+
 #table{position:fixed;inset:0;background:var(--ink)}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 #table::after{content:"";position:absolute;inset:auto 0 0;height:210px;background:linear-gradient(transparent,#0b080ee6 70%);pointer-events:none;transition:opacity .35s}
+
+/* numbers and targets on the table */
 #mat{position:absolute;inset:0;overflow:hidden;transition:opacity .2s}
 #mat button,#mat div div{position:absolute;left:0;top:0}#mat>div{position:static}
-#mat .nums{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);display:flex;gap:7px;white-space:nowrap;background:#0e0b11d9;padding:0 8px 2px;font-weight:700;font-size:clamp(12px,1.25vw,18px);line-height:1.25;font-variant-numeric:lining-nums tabular-nums;border-bottom:2px solid var(--bronze)}
-#mat em{font-style:normal;color:#a99f8d}#mat .atk em:first-child,#mat .def em:last-child{color:#fff}#mat .atk .up:first-child,#mat .def .up:last-child{color:var(--gold)}
-#mat .veiled .nums{opacity:.7}#mat .rest .nums{opacity:.55}
-#mat button::before{content:"";position:absolute;inset:0;border:2px solid transparent;transition:border-color .15s,background .15s}
-#mat .can::before{border-color:#ece2cb99}#mat [aria-pressed=true]::before{border-color:var(--gold);background:#ffcf5a22}
-#mat .aim::before{border-color:#ff6a4d;background:#ff4d3322;animation:aim .8s infinite alternate}#mat button:hover::before{border-color:#fff}
-.plate{position:absolute;background:#0e0b11e0;padding:8px 14px 10px;width:220px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px;z-index:2;border-top:2px solid var(--bronze);transition:opacity .3s}
-.plate b{font:700 18px/1.1 Grenze,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.life{font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
-.gauge{grid-column:1/-1;height:5px;background:#3a2f35;display:block}.gauge i{display:block;height:100%;background:var(--bone);transition:width .5s}
-#top .gauge i{background:var(--blood)}#top{right:18px;top:14px}#low{left:18px;bottom:18px}
+#mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;align-items:center;gap:.45em;white-space:nowrap;padding:1px .55em 2px .35em;border-radius:3px;background:linear-gradient(#332a34,#120e15);box-shadow:0 0 0 1px #0b0709,0 0 0 2px var(--bronze),0 0 0 3px #0b0709,0 3px 8px #000a;font-weight:700;font-size:clamp(13px,1.35vw,20px);line-height:1.2;font-variant-numeric:lining-nums tabular-nums}
+#mat em{font-style:normal;color:#a3988a;font-size:.78em;display:flex;align-items:center;gap:.15em}
+#mat .atk em:first-child,#mat .def em:last-child{color:#fff;font-size:1em}#mat .def em:last-child{order:-1;color:#cfe0ff}
+#mat .atk em:first-child::before,#mat .def em:last-child::before{content:"";width:1.2em;height:1.2em;background:url(../assets/ui/atk.webp) center/126%}#mat .def em:last-child::before{background-image:url(../assets/ui/def.webp)}
+#mat .atk .up:first-child,#mat .def .up:last-child{color:var(--gold)}
+#mat .veiled .nums{opacity:.75}#mat .rest .nums{filter:brightness(.62)}
+#mat button::before{content:"";position:absolute;inset:0;border-radius:4px;transition:background .15s,box-shadow .15s}
+#mat .can::before{box-shadow:inset 0 0 0 2px #f0e6d0a0,0 0 14px #ffcf5a55}#mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px var(--gold),0 0 22px #ffcf5a99;background:#ffcf5a1c}
+#mat .aim::before{animation:aim .75s infinite alternate}#mat button:hover::before{background:#fff2}
+
+/* who plays: name plate with the boss of the deck in its socket */
+.plate{position:absolute;width:var(--pw);height:calc(var(--pw)*.294);z-index:2;transition:opacity .3s}
+.plate::before{content:"";position:absolute;inset:0;background:url(../assets/ui/plate.webp) 0 0/100% 100%;z-index:1}
+#top::before{transform:scaleX(-1)}
+#top{right:calc(var(--gap) + var(--sr));top:calc(10px + var(--st))}#low{left:calc(var(--gap) + var(--sl));bottom:calc(14px + var(--sb))}
+.face{position:absolute;left:4%;top:13%;width:21.4%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 30%,color-mix(in oklab,var(--f,#444) 55%,#fff),var(--f,#444) 45%,#000 120%)}
+.face::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 3px 9px #000c}
+.face img{position:absolute;left:50%;top:50%;height:auto}
+#top .face{left:auto;right:4%}
+.plate .in{position:absolute;z-index:2;left:31%;right:6.5%;top:21%;bottom:21%;display:grid;grid-template-columns:1fr auto;align-content:space-evenly;align-items:baseline;column-gap:8px}
+#top .in{left:6.5%;right:31%}
+.plate b{font:800 calc(var(--pw)*.079)/1 "Grenze Gotisch",Grenze,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}
+.life{font-weight:700;font-size:calc(var(--pw)*.105);line-height:.9;font-variant-numeric:tabular-nums lining-nums;text-shadow:0 1px 3px #000}
+.gauge{--h:calc(var(--pw)*.062);--v:1;grid-column:1/-1;height:var(--h);position:relative;display:block;background:linear-gradient(#0a0709,#2b2028);border-radius:var(--h)}
+.gauge::before,.gauge i{content:"";position:absolute;left:calc(var(--h)*.45);top:18%;bottom:18%;width:calc((100% - var(--h)*.9)*var(--v))}
+.gauge::before{background:#fff3d0;transition:width .7s .45s;opacity:.85}
+.gauge i{background:linear-gradient(#fff9,#fff0 38%,#0000 60%,#0005),linear-gradient(90deg,#138a62,#5df0b0);box-shadow:0 0 8px #4ff0ae99;transition:width .25s}
+#top .gauge i{background:linear-gradient(#fff9,#fff0 38%,#0000 60%,#0005),linear-gradient(90deg,#7c1410,#ff5a3c);box-shadow:0 0 8px #ff4a3399}
+.gauge::after{content:"";position:absolute;inset:0;border:solid transparent;border-width:0 calc(var(--h)*.9);border-image:url(../assets/ui/gauge.webp) 0 54 fill/0 calc(var(--h)*.9)/0 stretch}
 .life.hit{animation:hit .5s}.life.up{animation:up .5s}
-#backs{grid-column:1/-1;display:flex;padding-top:5px;height:38px}#backs .card{--w:22px;margin-right:-6px}
-#side{position:absolute;right:18px;bottom:18px;display:grid;gap:10px;justify-items:end;z-index:3}
-#end,#acts button,#over button,#skip,#room button,#mode button{min-height:44px;padding:2px 20px 5px;font:800 22px/1 "Grenze Gotisch",Grenze,serif;background:var(--bone);color:var(--ink)}
-#end{background:var(--blood);color:#fff;min-width:150px}#end:disabled{background:#3a2f35;color:#9a8f86;cursor:default}
-#cam{font-size:15px;min-height:32px;padding:2px 10px;background:#0e0b11cc;color:var(--bone)}
-#hand{position:absolute;left:0;right:0;bottom:0;touch-action:pan-x;display:flex;justify-content:safe center;gap:6px;padding:16px 200px 14px 256px;overflow-x:auto;scrollbar-width:none;z-index:1;pointer-events:none;transition:transform .35s}
-#hand button{flex:none;pointer-events:auto}#hand .card{--w:96px;transition:transform .15s}
-#hand button:hover .card{transform:translateY(-5px)}#hand [aria-pressed=true] .card{transform:translateY(-10px);box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--gold)}
-#hand .no .card{filter:brightness(.55) saturate(.7)}
-#info{position:absolute;left:18px;top:50%;transform:translateY(-58%);width:222px;display:grid;gap:12px;justify-items:center;z-index:3;transition:opacity .2s}
-#big .card{--w:200px}#say{width:100%;background:#0e0b11e0;padding:10px 12px;display:grid;gap:10px;border-top:2px solid var(--bronze)}
-#lore{margin:0;font-size:16px;line-height:1.3}#acts{display:flex;gap:8px;flex-wrap:wrap}#acts:empty{display:none}#acts button{flex:1}
-.fight #mat,.fight #info,.fight #side,.fight #table::after{opacity:0;pointer-events:none}.fight #hand{transform:translateY(110%)}
-.vs{position:absolute;top:0;padding:14px 24px 18px;font:800 clamp(22px,4vw,34px)/1.05 "Grenze Gotisch",Grenze,serif;max-width:48vw;opacity:0;transition:opacity .25s;z-index:2;text-shadow:0 2px 12px #000,0 0 3px #000}
-.fight .vs{opacity:1}.vs strong{display:block;font:700 clamp(34px,8vw,64px)/.95 Grenze,serif;font-variant-numeric:lining-nums}
-#vs0{left:0;top:auto;bottom:0}#vs1{right:0;text-align:right}.fight #top{opacity:0}
-#harm{position:absolute;inset:auto 0 38%;text-align:center;font:700 clamp(60px,14vw,130px)/1 Grenze,serif;color:#fff;text-shadow:0 0 30px #d5291c,0 4px 14px #000;pointer-events:none;z-index:3;font-variant-numeric:lining-nums}
+.counts{position:absolute;display:flex;gap:4px;z-index:1}#top .counts{top:92%;right:30%}#low .counts{bottom:92%;left:30%}
+.counts span{display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 1px 4px;background:#120e15d9;box-shadow:inset 0 0 0 1px #6d5130;border-radius:3px;font-weight:700;font-size:16px;font-variant-numeric:lining-nums tabular-nums}
+.counts span::before{content:"";width:20px;height:20px;background:url(../assets/ui/deck.webp) center/128%}.counts .hand::before{background-image:url(../assets/ui/hand.webp)}.counts .grave::before{background-image:url(../assets/ui/grave.webp)}
+
+/* turn and phase */
+#phase{position:absolute;left:calc(var(--gap) + var(--sl));top:calc(12px + var(--st));z-index:2;transition:opacity .3s;text-shadow:0 1px 4px #000,0 0 2px #000}
+#turn{font:800 30px/1 "Grenze Gotisch",Grenze,serif;display:block;font-variant-numeric:lining-nums}
+#phase ol{list-style:none;display:flex;margin:6px 0 0;padding:0}
+#phase li{position:relative;width:64px;padding-top:18px;text-align:center;font-size:15px;font-weight:700;color:#c9bda9;line-height:1.1}
+#phase li::before{content:"";position:absolute;left:50%;top:1px;width:11px;height:11px;margin-left:-5.5px;transform:rotate(45deg);background:#2a2129;box-shadow:0 0 0 2px var(--bronze),0 0 0 3px #0b0709;z-index:1}
+#phase li+li::after{content:"";position:absolute;right:50%;top:5px;width:100%;height:3px;background:var(--bronze);box-shadow:0 0 0 1px #0b0709}
+#phase .now{color:#fff}#phase .now::before{background:#ff6a4a;box-shadow:0 0 0 2px #ffb08a,0 0 12px 3px #ff4a2a}.yours #phase .now::before{background:var(--gold);box-shadow:0 0 0 2px #ffe9a8,0 0 12px 3px #ffb52a}
+
+/* camera and end of turn */
+#side{position:absolute;right:calc(var(--gap) + var(--sr));bottom:calc(12px + var(--sb));display:flex;align-items:flex-end;gap:8px;z-index:3}
+#end{position:relative;width:var(--end);height:var(--end);border-radius:50%;background:url(../assets/ui/end_off.webp) center/100%;display:grid;place-items:center;font:800 calc(var(--end)*.205)/.92 "Grenze Gotisch",Grenze,serif;text-align:center;transition:transform .12s,filter .15s}
+#end span{width:3em;color:#8f8792;text-shadow:0 1px 2px #000}
+.yours #end{background-image:url(../assets/ui/end_on.webp);filter:drop-shadow(0 0 12px #ff4a2a66)}.yours #end span{color:#fff}.yours #end:disabled{filter:brightness(.7)}
+body:not(.yours) #end span{font-size:0;width:44%;aspect-ratio:1;background:url(../assets/ui/wait.webp) center/110%}
+#end:not(:disabled):hover{filter:brightness(1.15) drop-shadow(0 0 16px #ff5a3a)}#end:not(:disabled):active{transform:scale(.94)}#end:disabled{cursor:default}
+#cam{position:relative;width:54px;height:54px;background:url(../assets/ui/cam_smart.webp) center/62% no-repeat,url(../assets/ui/socket.webp) center/100%}
+#cam[data-cam=film]{background-image:url(../assets/ui/cam_film.webp),url(../assets/ui/socket.webp)}#cam[data-cam=board]{background-image:url(../assets/ui/cam_board.webp),url(../assets/ui/socket.webp)}
+#quit{width:44px;height:44px;opacity:.85;background:url(../assets/ui/close.webp) center/60% no-repeat,url(../assets/ui/socket.webp) center/100%}#quit:hover{filter:brightness(1.2);opacity:1}#quit:active{transform:scale(.94)}
+#cam:hover{filter:brightness(1.2)}#cam:active{transform:scale(.94)}
+#cam span{position:absolute;right:0;bottom:112%;padding:5px 12px 7px;background:#120e15f2;box-shadow:inset 0 0 0 1px var(--bronze);border-radius:3px;white-space:nowrap;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}#cam .told{opacity:1}
+
+/* hand */
+#hand{position:absolute;left:0;right:0;bottom:0;touch-action:pan-x;display:flex;justify-content:safe center;gap:7px;min-height:calc(166px + var(--sb));padding:14px calc(200px + var(--sr)) calc(12px + var(--sb)) calc(310px + var(--sl));overflow-x:auto;scrollbar-width:none;z-index:1;pointer-events:none;transition:transform .35s}
+#hand::-webkit-scrollbar{display:none}
+#hand button{flex:none;pointer-events:auto;align-self:flex-end}#hand .card{--w:96px;transition:transform .15s,box-shadow .15s}
+#hand button:hover .card{transform:translateY(-6px)}#hand [aria-pressed=true] .card{transform:translateY(-10px);box-shadow:0 0 0 2px var(--gold),0 0 20px #ffcf5a}
+#hand .no .card{filter:brightness(.5) saturate(.7)}
+
+/* the chosen card and what can be done with it */
+#info{position:absolute;left:calc(var(--gap) + var(--sl));top:50%;transform:translateY(-55%);width:244px;display:grid;gap:10px;justify-items:center;z-index:3;transition:opacity .2s}
+#big .card{--w:min(216px,calc((100dvh - 460px)*.68))}
+#say{width:100%;display:grid;gap:8px;padding:4px 2px;border:20px solid transparent;border-image:url(../assets/ui/panel.webp) 46 fill/22px/0 stretch}
+#title{font:800 23px/1 "Grenze Gotisch",Grenze,serif;color:var(--gold)}#title:empty{display:none}#big:not(:empty)+#say #title{display:none}
+#lore{margin:0;font-size:17px;line-height:1.25}#lore:empty{display:none}#acts{display:flex;gap:6px;flex-wrap:wrap;margin:0 -8px}#acts:empty{display:none}#acts button{flex:1;padding:2px 0 5px}
+
+/* close to the fight */
+.vs{position:absolute;top:0;padding:calc(18px + var(--st)) 26px 24px;font:800 clamp(24px,4vw,38px)/1.05 "Grenze Gotisch",Grenze,serif;max-width:52vw;opacity:0;transition:opacity .25s;z-index:2;text-shadow:0 2px 12px #000,0 0 3px #000}
+.vs::before{content:"";position:absolute;inset:0 -40% 0 0;z-index:-1;background:radial-gradient(ellipse at 0 0,#000a,#0000 68%)}
+.fight .vs:not(:empty){opacity:1}.vs strong{display:block;font:700 clamp(38px,8vw,72px)/.95 Grenze,serif;font-variant-numeric:lining-nums;color:#fff}
+.vs .lv{display:block;height:24px;width:calc(var(--n)*22px);margin-top:6px;background:url(../assets/ui/star.webp) left center/22px auto repeat-x}#vs1 .lv{margin-left:auto}
+#vs0{left:0;top:auto;bottom:0;padding-bottom:calc(20px + var(--sb));padding-left:calc(26px + var(--sl))}#vs0::before{background:radial-gradient(ellipse at 0 100%,#000a,#0000 68%)}#vs1{right:0;text-align:right;padding-right:calc(26px + var(--sr))}#vs1::before{inset:0 0 0 -40%;background:radial-gradient(ellipse at 100% 0,#000a,#0000 68%)}
+#harm{position:absolute;inset:auto 0 38%;text-align:center;font:700 clamp(72px,16vw,150px)/1 Grenze,serif;pointer-events:none;z-index:3;font-variant-numeric:lining-nums;color:#0000;background:linear-gradient(#fff 25%,#ffd27a 52%,#e0341c 80%) center/100% 100%;-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 0 #2a0503) drop-shadow(0 0 22px #ff3a1c)}
 #harm:not(:empty){animation:in .3s}
-#skip{position:absolute;right:18px;bottom:18px;opacity:0;pointer-events:none;z-index:4}.fight #skip{opacity:1;pointer-events:auto}
-#banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;z-index:4;font:800 clamp(42px,8vw,84px)/1 "Grenze Gotisch",Grenze,serif;color:#fff;text-shadow:0 2px 24px #000,0 0 4px #000}
-#banner>*{animation:in .3s}#banner .card{--w:180px;text-shadow:none}#banner .style{font-size:clamp(34px,6vw,60px);color:var(--gold)}
+#skip{position:absolute;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));opacity:0;pointer-events:none;z-index:4}.fight #skip{opacity:1;pointer-events:auto}
+#banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;z-index:4;font:800 clamp(44px,8vw,88px)/1 "Grenze Gotisch",Grenze,serif;color:#fff;text-shadow:0 3px 0 #2a0f08,0 0 26px #000,0 0 5px #000}
+#banner>*{animation:in .3s}#banner .card{--w:min(210px,46dvh);text-shadow:none;box-shadow:0 0 60px #000,0 0 40px #ffcf5a88}
+#banner>span{padding:.72em .5em;min-width:min(92vw,640px);text-align:center;background:url(../assets/ui/flourish.webp) top/min(88vw,600px) no-repeat,url(../assets/ui/flourish.webp) bottom/min(88vw,600px) no-repeat,radial-gradient(closest-side,#000b,#0000)}
+#banner .style{font-size:clamp(34px,6vw,62px);color:var(--gold)}
 .away #banner::after{content:"Waiting for your friend";font:700 24px Grenze,serif}
-#start,#over,#room{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% 0,#33232b,var(--ink) 75%);display:grid;align-content:center;justify-items:center;gap:20px;padding:18px;overflow:auto}
+
+/* deck screen, room, end */
+#start,#over,#room{position:fixed;inset:0;z-index:6;background:radial-gradient(circle at 50% -10%,#4a2f2a,#1d1419 45%,var(--ink) 80%);display:grid;align-content:center;justify-items:center;gap:12px;padding:calc(10px + var(--st)) calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));overflow:auto;overscroll-behavior:contain}
 #start{display:none}.choosing #start{display:grid}#room{z-index:7}
-#over{background:#0e0b11d9}#over div,#room .line,#room form,#mode{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}#over p{margin:0;font-size:20px;text-align:center}
-#mode button{background:#0000;color:#a99f8d;border-bottom:3px solid #0000}#mode [aria-pressed=true]{color:#fff;border-color:var(--bronze)}
-#code{margin:0;font:700 clamp(56px,16vw,120px)/1 Grenze,serif;letter-spacing:.08em;user-select:text;-webkit-user-select:text}#code:empty{display:none}
-#typed{font:700 30px/1 Grenze,serif;width:7em;height:52px;text-align:center;text-transform:uppercase;background:var(--ink);color:#fff;border:2px solid var(--bronze);letter-spacing:.1em}#room label{font-size:20px}#leave{background:#0000!important;color:var(--bone)!important}
-#decks{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:12px;max-width:1240px;width:100%}
-#decks button{background:linear-gradient(#0000,#0008),var(--f);color:var(--ft);display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;height:min(38vh,340px);min-height:230px;text-align:left;overflow:hidden;box-shadow:0 0 0 1px #000,0 0 0 3px #57452b;transition:transform .15s,box-shadow .15s}
-#decks button:hover{transform:translateY(-5px);box-shadow:0 0 0 1px #000,0 0 0 3px var(--gold)}
-#decks i{position:relative;min-height:0;background:radial-gradient(circle at 50% 40%,color-mix(in oklab,var(--f) 60%,#fff),color-mix(in oklab,var(--f) 45%,#000) 70%);overflow:hidden}
+#logo{width:min(320px,60vw,36dvh);height:auto;display:block;margin:-6px 0 -8px}
+#room h2,#over h2{padding-bottom:46px;background:url(../assets/ui/flourish.webp) bottom/min(100%,380px) no-repeat;width:min(100%,480px)}
+#start h2{font-size:clamp(26px,3.4vw,38px)}
+#mode,#over div,#room .line,#room form{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+#over{background:radial-gradient(circle at 50% 35%,#2a1d1bcc,#0a070cf2 75%)}#over.lost{background:radial-gradient(circle at 50% 35%,#1b1c26cc,#07060af5 75%)}
+#crest{width:min(400px,72vw,48dvh);aspect-ratio:42/40;background:url(../assets/ui/victory.webp) center/contain no-repeat;animation:in .5s;filter:drop-shadow(0 0 40px #ffb52a55)}.lost #crest{background-image:url(../assets/ui/defeat.webp);filter:none}
+#over h2{font-size:clamp(48px,9vw,84px)}.won h2{color:var(--gold)}.lost h2{color:#c9ccd8}#over p{margin:0;font-size:20px;text-align:center}#over p:empty{display:none}
+.slab{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:center;padding:8px 2px;border:26px solid transparent;border-image:url(../assets/ui/panel.webp) 46 fill/30px/0 stretch;width:min(560px,100%)}
+#code{margin:0;font:700 clamp(52px,15vw,104px)/1 Grenze,serif;letter-spacing:.1em;padding-left:.1em;color:var(--gold);user-select:text;-webkit-user-select:text;text-shadow:0 3px 0 #2a1408,0 0 24px #ffb52a55}#code:empty{display:none}
+#typed{font:700 30px/1 Grenze,serif;width:5.2em;height:52px;text-align:center;text-transform:uppercase;background:#0b080d;color:#fff;border:2px solid var(--bronze);border-radius:4px;letter-spacing:.1em;user-select:text;-webkit-user-select:text}#room label{font-size:20px}#leave{min-height:44px;padding:0 20px;font-weight:700;font-size:19px;color:var(--dim)}
+#decks{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:12px;max-width:1280px;width:100%}
+#decks button{position:relative;background:linear-gradient(#0000 20%,#000b),var(--f);color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000a;display:grid;grid-template:minmax(0,1fr) auto auto auto/auto 1fr;column-gap:8px;height:min(32.5vh,320px);min-height:224px;text-align:left;padding:9px 9px 14px;transition:transform .15s,filter .15s}
+#decks button::after{content:"";position:absolute;inset:0;border:solid transparent;border-width:24px;border-image:url(../assets/ui/frame.webp) 62/26px/0 stretch;pointer-events:none}
+#decks button:hover{transform:translateY(-4px);filter:brightness(1.12)}#decks button:active{transform:scale(.98)}
+#decks i{grid-column:1/-1;position:relative;min-height:0;background:radial-gradient(circle at 50% 40%,color-mix(in oklab,var(--f) 55%,#fff),color-mix(in oklab,var(--f) 45%,#000) 70%);overflow:hidden;box-shadow:inset 0 -14px 20px #0009}
 #decks img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#decks b{font:800 28px/1 "Grenze Gotisch",Grenze,serif;padding:8px 12px 0}#decks em{font-style:normal;font-weight:700;padding:3px 12px 0}
-#decks p{margin:0;padding:1px 12px 11px;font-size:15px;line-height:1.2;min-height:67px}
+#decks u{grid-row:2/4;width:58px;height:58px;margin:-16px 0 0 5px;background:var(--e) center/contain no-repeat;position:relative;filter:drop-shadow(0 2px 4px #000)}
+#decks b{font:800 27px/1 "Grenze Gotisch",Grenze,serif;padding-top:5px}#decks em{font-style:normal;font-weight:700;line-height:1.1;color:#ffe2a8}
+#decks p{grid-column:1/-1;margin:0;padding:5px 9px 0;font-size:15px;line-height:1.18;min-height:60px}
 .grow .nums{animation:up .5s}
+
+/* a phone held upright: everything in two bars, above and below the table */
 @media(max-width:1000px) and (orientation:portrait){
-  #hand{padding:12px 6px 10px;gap:5px}#hand .card{--w:clamp(58px,calc((100vw - 12px)/var(--n,5) - 5px),96px)}
-  #low{left:8px;bottom:142px;width:150px;padding:4px 10px 6px}#top{right:8px;left:8px;top:8px;width:auto;grid-template-columns:auto 1fr auto;padding:4px 10px 6px}#top .gauge{grid-column:1/-1;order:5}#backs{grid-column:auto;height:32px;padding:0}#top .life{order:3}
-  .life{font-size:24px}.plate b{font-size:16px}#side{right:8px;bottom:142px;grid-auto-flow:column;align-items:center}#end{min-width:0;font-size:19px;padding:2px 14px 4px}#cam{font-size:0;width:44px;height:44px;padding:0}#cam::before{content:"◉";font-size:22px}
-  #info{left:8px;right:8px;width:auto;top:auto;bottom:196px;transform:none;grid-template-columns:auto 1fr;align-items:end;gap:8px;opacity:0;pointer-events:none}#info.open{opacity:1;pointer-events:auto}#big .card{--w:92px}#lore{font-size:15px;max-height:6.2em;overflow:auto}
-  #table::after{height:200px}
+  :root{--pw:clamp(168px,47vw,250px);--end:clamp(74px,20vw,100px);--gap:6px}
+  #top{top:calc(6px + var(--st))}#phase{top:calc(8px + var(--st));left:calc(8px + var(--sl))}#turn{font-size:20px}#phase ol{margin-top:4px}#phase li{width:clamp(38px,11.2vw,60px);font-size:12.5px;padding-top:15px}#phase li::before{width:9px;height:9px;margin-left:-4.5px}#phase li+li::after{top:4px;height:2px}
+  #top .counts{right:0;top:100%;margin-top:3px}#low .counts{left:6px;bottom:100%;margin-bottom:3px}
+  .counts span{height:20px;font-size:14px;padding:0 6px 1px 3px}.counts span::before{width:17px;height:17px}
+  #hand{min-height:calc(130px + var(--sb));padding:12px 6px calc(8px + var(--sb));gap:4px}#hand .card{--w:clamp(56px,calc((100vw - 12px)/var(--n,5) - 4px),76px)}
+  #low,#side{bottom:calc(132px + var(--sb))}#side{align-items:center;gap:4px}#cam{width:48px;height:48px}
+  #info{left:6px;right:6px;width:auto;top:auto;bottom:calc(131px + var(--end) + var(--sb));transform:none;grid-template-columns:auto 1fr;align-items:end;gap:6px;opacity:0;pointer-events:none}#info.open{opacity:1;pointer-events:auto}#info.open:has(#acts:empty){pointer-events:none}
+  #big .card{--w:104px}#say{border-width:15px;border-image-width:18px;padding:0 2px;gap:4px}#big:not(:empty)+#say #title{display:block}#title{font-size:21px}#lore{font-size:15.5px;line-height:1.18;max-height:3.54em;overflow:auto}#info:has(#acts:empty) #big{display:none}#info:has(#acts:empty) #say{grid-column:1/-1}
+  #table::after{height:230px}
+  #start{align-content:start}#decks{grid-template-columns:repeat(3,1fr)}#decks button{height:300px}
 }
-@media(max-width:900px){#start{align-content:start}#decks{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){#decks{grid-template-columns:1fr 1fr}#decks button{height:270px}#decks p{min-height:85px}#mat .nums{gap:4px;padding:0 4px 1px;font-size:12px}}
-@media(max-width:600px){#mode button,#ask{font-size:19px}#mode{gap:0}#mode button{padding:2px 10px 4px}#ask{font-size:34px}}
-@media(max-height:560px) and (orientation:landscape){ /* a phone on its side: the table in the middle, everything else in the corners */
-  .plate{width:158px;padding:4px 10px 6px}.plate b{font-size:15px}.life{font-size:22px}#top{right:8px;top:6px}#low{left:8px;bottom:8px}#backs{height:30px;padding-top:3px}#backs .card{--w:18px}
-  #side{right:8px;bottom:8px}#end{min-width:0;font-size:19px;padding:2px 14px 4px}#cam{font-size:0;width:44px;height:44px;padding:0;justify-self:end}#cam::before{content:"◉";font-size:22px}
-  #hand{padding:8px 176px 8px;gap:4px}#hand .card{--w:min(58px,calc((100vw - 360px)/var(--n,5) - 4px))}#table::after{height:110px}
-  #info{left:8px;top:8px;transform:none;width:172px;gap:6px;opacity:0;pointer-events:none}#info.open{opacity:1;pointer-events:auto}#big .card{--w:92px}#say{padding:6px 8px;gap:6px}#lore{font-size:14px;line-height:1.2;max-height:4.8em;overflow:auto}
-  #mat .nums{font-size:12px;gap:4px;padding:0 4px 1px}#decks button{height:220px}#start,#room{align-content:start}
+@media(max-width:600px) and (orientation:portrait){#decks{grid-template-columns:1fr 1fr;gap:8px}#decks button{height:284px;padding:8px 8px 12px}#decks u{width:46px;height:46px;margin-left:3px}#decks b{font-size:23px}#decks p{font-size:15px;min-height:88px;padding:4px 7px 0}
+  #mode{flex-wrap:nowrap;gap:4px;width:100%}#mode .btn{font-size:18px;padding:2px 0 4px;flex:1;white-space:normal}}
+@media(max-width:600px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){#mat .nums{font-size:15px;line-height:1;display:grid;justify-items:center;gap:0;padding:0 7px 2px 3px;bottom:-14px}#mat .nums em{line-height:1.05}#mat .atk em:last-child,#mat .def em:first-child{font-size:11.5px;padding-left:4px}}
+/* and a short one, as in a browser with its bars: words and buttons side by side, so that your monsters stay in sight */
+@media(max-width:600px) and (max-height:750px) and (orientation:portrait){#big{display:none}#say{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}#info.open #title{display:block}#lore{grid-column:1;grid-row:2;max-height:3.54em}#acts{grid-column:2;grid-row:1/3;margin:0 -6px 0 0;flex-wrap:nowrap}#acts .btn{font-size:20px;min-width:92px}#info:has(#acts:empty) #lore{grid-column:1/-1}}
+/* a phone on its side: the table in the middle, everything else in the corners */
+@media(max-height:560px) and (orientation:landscape){
+  :root{--pw:180px;--end:78px;--gap:8px}
+  #top{top:calc(5px + var(--st))}#low{bottom:calc(6px + var(--sb))}#side{bottom:calc(6px + var(--sb));flex-direction:column;gap:2px;align-items:center}#cam{width:46px;height:46px}#phase{top:calc(6px + var(--st))}#turn{font-size:20px}#phase ol{margin-top:3px}#phase li{width:46px;font-size:12.5px;padding-top:14px}#phase li::before{width:9px;height:9px;margin-left:-4.5px}#phase li+li::after{top:4px;height:2px}
+  .counts span{height:20px;font-size:14px;padding:0 6px 1px 3px}.counts span::before{width:17px;height:17px}#top .counts{right:4px}#low .counts{left:4px}
+  #hand{min-height:calc(98px + var(--sb));padding:7px calc(100px + var(--sr)) calc(6px + var(--sb)) calc(192px + var(--sl));gap:4px}#hand .card{--w:min(58px,calc((100vw - 300px)/var(--n,5) - 4px))}#table::after{height:120px}
+  #info{left:calc(8px + var(--sl));top:calc(4px + var(--st));transform:none;width:186px;gap:0;opacity:0;pointer-events:none}#info.open{opacity:1;pointer-events:auto}
+  #big .card{--w:86px}#say{border-width:14px;border-image-width:16px;padding:0;gap:5px}#lore{font-size:14.5px;line-height:1.15;max-height:4.6em;overflow:auto}#acts button{font-size:19px;min-height:44px}body:has(#info.open) #phase,body:has(#info.open) #low .counts{opacity:0}
+  #hand [aria-pressed=true] .card{transform:translateY(-6px)}#start,#room{align-content:start}#decks{grid-template-columns:repeat(5,1fr)}#decks button{height:236px;padding:8px 8px 12px}#decks b{font-size:20px}#decks u{width:40px;height:40px}#decks p{font-size:14px}#logo{width:170px}#over{gap:6px}#crest{width:36dvh}#over h2{font-size:44px}
 }
+/* during a blow only the two fighters' names, the damage and Skip are on the screen */
+.fight #mat,.fight #low,.fight #top,.fight #info,.fight #info.open,.fight #side,.fight #phase,.fight #table::after{opacity:0!important;pointer-events:none!important}.fight #hand{transform:translateY(110%)}
 @keyframes in{from{transform:scale(1.35);opacity:0}}
-@keyframes aim{to{border-color:#ffb199;background:#ff4d3344}}
+@keyframes aim{from{box-shadow:inset 0 0 0 2px #ff6a4d,0 0 6px #ff4d33;background:#ff4d3314}to{box-shadow:inset 0 0 0 4px #ffb199,0 0 24px #ff4d33;background:#ff4d3340}}
 @keyframes hit{30%{color:#ff6a4d;transform:scale(1.25)}}
 @keyframes up{30%{color:#9df0b8;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;transition:none!important}}
+/* phones: only the value that counts, so that the monster stays visible; the card shows both */
+@media(max-width:600px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){#mat .atk em:last-child,#mat .def em:first-child{display:none}#mat .nums{display:flex;gap:4px;bottom:-12px}}
+/* the question to turn the phone */
+.ask{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:#0b080ee6}.ask[hidden]{display:none}.ask .slab{text-align:center}.ask h2,.ask p{margin:0}.ask p{opacity:.75;font-size:17px}.ask .slab>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#phone{display:block;width:74px;height:132px;margin:14px 40px;border:4px solid #c69a56;border-radius:15px;background:linear-gradient(#2a2130,#120e15);box-shadow:0 0 0 1px #3b2a16,0 6px 24px #000a,inset 0 0 14px #000;position:relative;animation:tilt 2.8s cubic-bezier(.6,0,.2,1) infinite}
+#phone i{position:absolute;inset:18px 8px;border-radius:4px;background:repeating-linear-gradient(0deg,#0000 0 11px,#c69a5555 11px 12px),repeating-linear-gradient(90deg,#0000 0 11px,#c69a5555 11px 12px),radial-gradient(#7a2a24,#2a1216)}
+@keyframes tilt{0%,22%{transform:none}55%,85%{transform:rotate(-90deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#phone{animation:none;transform:rotate(-90deg)}}

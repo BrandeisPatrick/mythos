@@ -1,7 +1,7 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
 import { Duel, buildDeck, think, SPELLS, STYLES, RULES } from './rules.js';
-import { DECK, ELEMENT, BASE, FACE, GROUNDS, el, short, monsterCard, spellCard, cardBack } from '../viewer/look.js';
+import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, monsterCard, spellCard, cardBack } from '../viewer/look.js';
 import { createWorld, role } from './world.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,8 +12,8 @@ const s = (p) => (p === ME ? 0 : 1), world = createWorld($('view'));
 // ------------------------------------------------------------ how much of the show you want
 const CAMS = { smart: 'Camera: key moments', film: 'Camera: always close', board: 'Camera: board only' };
 let cam = 'smart'; try { cam = CAMS[localStorage['mythos-cam']] ? localStorage['mythos-cam'] : 'smart'; } catch {}
-const camera = () => { $('cam').textContent = CAMS[cam]; };
-$('cam').onclick = () => { const k = Object.keys(CAMS); cam = k[(k.indexOf(cam) + 1) % 3]; try { localStorage['mythos-cam'] = cam; } catch {} camera(); }; camera();
+const camera = () => { $('cam').dataset.cam = cam; $('cam').replaceChildren(el('span', '', CAMS[cam])); };
+$('cam').onclick = () => { const k = Object.keys(CAMS); cam = k[(k.indexOf(cam) + 1) % 3]; try { localStorage['mythos-cam'] = cam; } catch {} camera(); const l = $('cam').firstChild; l.className = 'told'; setTimeout(() => { l.className = ''; }, 1800); }; camera();
 // The camera comes down for what matters: bosses, a monster's first blow, and blows that end a monster or the duel.
 function worth(e, rest) {
   if (cam !== 'smart') return cam === 'film';
@@ -27,12 +27,17 @@ const spellFace = (kind, p) => spellCard(SPELLS[kind], spellName(kind, p), names
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.width = `${Math.min(100, now / RULES.life * 100)}%`; }
+function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.setProperty('--v', Math.min(1, now / RULES.life)); }
+// Name plate, picture of the deck's boss, and how many cards lie where.
+function sign(p) {
+  const q = d.side[p], f = $('face' + s(p)), boss = decks[names[p]]?.at(-1), deck = names[p];
+  if (f.dataset.deck !== deck) { f.dataset.deck = deck; f.style.setProperty('--f', DECK[deck][0]); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
+  $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck'], ['grave', q.grave.length, 'cards in the graveyard']].filter(Boolean).map(([k, n, say]) => { const e = el('span', k, n); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
+}
 function draw() {
   life(0); life(1);
   $('who1').textContent = names[1 - ME]; $('who0').textContent = names[ME]; $('top').setAttribute('aria-label', link ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
-  $('backs').replaceChildren(...d.side[1 - ME].hand.map(cardBack));
-  $('backs').setAttribute('aria-label', `${d.side[1 - ME].hand.length} cards in the rival's hand`);
+  sign(0); sign(1); $('turn').textContent = `Turn ${d.turn}`; for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
   for (const p of [0, 1]) {
     $('f' + s(p)).replaceChildren(...[0, 1, 2, 3, 4].map((z) => zone(p, z)));
     $('b' + s(p)).replaceChildren();
@@ -80,7 +85,7 @@ function handCard(c) {
 // The words and buttons for whatever is selected.
 function tell() {
   const acts = [], add = (t, f) => { const b = el('button', '', t); b.onclick = f; acts.push(b); };
-  let text = '', big = null;
+  let text = '', big = null, head = '';
   if (pick?.card) {
     const c = pick.card;
     big = face(c, ME);
@@ -105,8 +110,10 @@ function tell() {
       }
     }
   }
-  if (!pick) text = d.player === ME || !link ? `${STYLES[names[ME]].name}: ${STYLES[names[ME]].text}` : 'Your friend is thinking.';
-  $('big').replaceChildren(...(big ? [big] : [])); $('lore').textContent = text; $('acts').replaceChildren(...acts); $('info').classList.toggle('open', !!pick);
+  if (big) head = big.querySelector('b')?.textContent ?? 'Face-down';
+  else if (link && d.player !== ME) text = 'Your friend is thinking.';
+  else { head = STYLES[names[ME]].name; text = STYLES[names[ME]].text; }
+  $('big').replaceChildren(...(big ? [big] : [])); $('title').textContent = head; $('lore').textContent = text; $('acts').replaceChildren(...acts.map((b, i) => { b.className = i ? 'btn dark' : 'btn'; return b; })); $('info').classList.toggle('open', !!pick);
 }
 
 // ------------------------------------------------------------ the player's moves
@@ -143,11 +150,13 @@ async function act(move) {
   const g = game; let ev;
   try { ev = d.do(move); } catch (e) { busy = false; $('lore').textContent = e.message; return; }
   link?.send(move, d.check());
-  pick = null;
+  pick = null; still();
   await show(ev); if (g !== game) return;
   busy = false; draw(); save();
   if (d.player !== ME) rival();
 }
+// While something is shown, nothing looks as if it could be tapped.
+function still() { $('info').classList.remove('open'); $('acts').replaceChildren(); for (const b of document.querySelectorAll('#mat button')) { b.classList.remove('aim', 'can'); b.removeAttribute('aria-pressed'); } $('end').disabled = true; }
 async function rival() {
   const g = game;
   busy = true; draw();
@@ -197,10 +206,10 @@ async function show(events) {
   draw();
 }
 async function banner(node, ms) { $('banner').replaceChildren(node); await wait(ms); $('banner').replaceChildren(); }
-const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (c) v.append(short(c), el('strong', '', n)); };
+const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.append(short(c), n === undefined ? lv : el('strong', '', n)); };
 async function arrive(e, close) {
   if (fast) return;
-  const c = d.cards[e.slug]; if (close) { plate(e.p, c, '★'.repeat(c.level)); plate(1 - e.p, null); $('harm').textContent = ''; }
+  const c = d.cards[e.slug]; if (close) { plate(e.p, c); plate(1 - e.p, null); $('harm').textContent = ''; }
   await world.present(s(e.p), e.z, close); if (!close) await wait(150);
 }
 async function battle(e, rest) {
@@ -220,7 +229,7 @@ $('skip').onclick = () => world.skip();
 
 // ------------------------------------------------------------ start and end
 function over(winner, why) {
-  $('over').hidden = false; $('over').querySelector('h2').textContent = winner === ME ? 'Victory' : 'Defeat';
+  $('over').hidden = false; $('over').className = winner === ME ? 'won' : 'lost'; $('over').querySelector('h2').textContent = winner === ME ? 'Victory' : 'Defeat';
   $('why').textContent = why === 'deck' ? 'No cards were left to draw.' : ''; $('again').hidden = !!link;
   try { localStorage.removeItem('mythos-duel-3'); } catch {}
   (link ? $('other') : $('again')).focus();
@@ -228,24 +237,35 @@ function over(winner, why) {
 function begin(mine, theirs, seed, me = 0) {
   game++; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = [];
   d = new Duel(cards, buildDeck(decks[names[0]], names[0]), buildDeck(decks[names[1]], names[1]), seed ?? Math.floor(Math.random() * 2 ** 31), names);
-  d.begin(); arena = names[1 - ME]; open();
+  d.begin(); arena = names[1]; open();
 }
 function open() {
   document.body.classList.remove('choosing'); $('table').inert = false; $('over').hidden = $('room').hidden = true;
-  ground(arena); if (!fast) world.home(true); draw(); save(); world.run(); fit();
+  ground(arena); if (!fast) world.home(true); draw(); save(); if (!fast) world.run(); fit();
   if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
-  if (d.player !== ME) rival();
+  const g = game, first = () => { if (g === game && d.player !== ME) rival(); };
+  if (phone.matches && !upright) { $('tilt').hidden = false; $('wide').hidden = !(screen.orientation?.lock && document.documentElement.requestFullscreen); level = first; } else first(); // the duel waits
 }
+// Phones: the table is widest sideways, so ask once a visit; upright works as well.
+const phone = matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:600px)'); let upright = false, level = null;
+const settled = () => { $('tilt').hidden = true; const f = level; level = null; f?.(); };
+phone.addEventListener('change', () => { if (!phone.matches && level) settled(); });
+$('upright').onclick = () => { upright = true; settled(); };
+$('wide').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { $('wide').hidden = true; } };
+$('quit').onclick = () => { $('sure').querySelector('p').textContent = link ? 'The duel ends for your friend as well.' : 'You go back to the decks.'; $('sure').hidden = false; $('stay').focus({ preventScroll: true }); };
+$('stay').onclick = () => { $('sure').hidden = true; };
+$('go').onclick = () => { try { localStorage.removeItem('mythos-duel-3'); } catch {} choose(); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
 let friend = false;
 function choose() {
-  game++; link?.close(); link = null; world.stop();
+  game++; level = null; $('tilt').hidden = $('sure').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away'); world.stop();
   document.body.classList.add('choosing'); $('table').inert = true; $('over').hidden = $('room').hidden = true;
   const n = Object.keys(decks).length; $('decks').style.setProperty('--n', [5, 4, 3].find((k) => n % k === 0) ?? 5); // full rows
   $('decks').replaceChildren(...Object.entries(decks).map(([name, list]) => {
-    const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name], [g1, g2] = ELEMENT[boss.attribute];
+    const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name], [g1, g2] = ELEMENT[boss.attribute] ?? ELEMENT.LIGHT;
     b.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`;
     if (boss.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; im.style.objectPosition = (FACE[boss.slug] ?? [50, 12]).map((x) => `${x}%`).join(' '); i.append(im); }
-    b.append(i, el('b', '', name), el('em', '', STYLES[name].way), el('p', '', STYLES[name].text));
+    b.style.setProperty('--e', emblem(name)); b.append(i, el('u'), el('b', '', name), el('em', '', STYLES[name].way), el('p', '', STYLES[name].text));
     b.onclick = () => { if (friend) return meet(name); const others = Object.keys(decks).filter((x) => x !== name); begin(name, others[Math.floor(Math.random() * others.length)] ?? name); };
     return b;
   }));
@@ -267,12 +287,12 @@ async function meet(name, code = asked) {
   $('joining').onsubmit = (e) => { e.preventDefault(); const c = $('typed').value.trim().toUpperCase(); if (c.length === 5) meet(name, c); };
 }
 function lost(why) {
-  game++; busy = false; link?.close(); link = null; asked = ''; $('banner').replaceChildren();
+  game++; busy = false; link?.close(); link = null; document.body.classList.remove('away'); asked = ''; $('banner').replaceChildren();
   if (document.body.classList.contains('choosing')) { $('room').hidden = false; $('roomsay').textContent = why; $('code').textContent = ''; $('hosting').hidden = true; $('joining').hidden = false; return; }
-  $('over').hidden = false; $('over').querySelector('h2').textContent = 'Duel ended'; $('why').textContent = why; $('again').hidden = true; $('other').focus();
+  $('over').hidden = false; $('over').className = 'lost'; $('over').querySelector('h2').textContent = 'Duel ended'; $('why').textContent = why; $('again').hidden = true; $('other').focus();
 }
 $('copy').onclick = async () => { const b = $('copy'); try { await navigator.clipboard.writeText(net.inviteLink($('code').textContent)); b.textContent = 'Copied'; } catch { b.textContent = net.inviteLink($('code').textContent); } setTimeout(() => { b.textContent = 'Copy invitation'; }, 2500); };
-$('leave').onclick = () => { asked = ''; link?.close(); link = null; $('room').hidden = true; $('ask').textContent = 'Choose your deck'; };
+$('leave').onclick = () => { asked = ''; link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; $('ask').textContent = 'Choose your deck'; };
 
 $('end').onclick = () => act({ a: 'finish' });
 $('again').onclick = () => begin(names[ME], names[1 - ME]);
@@ -280,8 +300,8 @@ $('other').onclick = choose;
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) world.skip(); else if (pick && !busy) { pick = null; draw(); } } });
 // Keep the table clear of the hand and the plates.
 function fit() {
-  const r = (id) => $(id).getBoundingClientRect(), hand = innerWidth > innerHeight && innerHeight < 560 ? 92 : innerWidth > 1000 || innerWidth > innerHeight ? 172 : 150; // the hand may be out of sight just now
-  if (innerWidth > 1000) world.resize([24, 170, hand, 250]); else if (innerWidth > innerHeight) world.resize([8, 176, hand, 176]); else world.resize([r('top').bottom + 6, 6, hand + 56, 6]);
+  const top = $('top').offsetTop + $('top').offsetHeight, hand = $('hand').offsetHeight, wide = innerWidth > innerHeight, flat = wide && innerHeight < 560; // offsets, because the hand may be moved out of sight just now
+  if (innerWidth > 1000 && !flat) world.resize([24, 170, hand - 6, 260]); else if (wide) world.resize([8, 186, hand - 4, 186]); else world.resize([top + 6, 6, hand + $('low').offsetHeight - 4, 6]);
   settle();
 }
 addEventListener('resize', () => { if (d) fit(); });
@@ -300,7 +320,7 @@ function restore() {
 
 const res = await fetch(BASE + 'index.json');
 cards = (await res.json()).filter((c) => c.web);
-for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 2 && STYLES[n]) decks[n] = l; }
+for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) decks[n] = l; }
 asked = location.hash.match(/^#room-([A-Za-z0-9]{5})$/)?.[1].toUpperCase() ?? '';
 if (asked) { $('friend').click(); $('ask').textContent = `Room ${asked}: choose your deck`; choose(); } else if (!restore()) choose();
 // For automated checks.
