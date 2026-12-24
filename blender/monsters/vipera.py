@@ -535,11 +535,6 @@ m.add(face_(g.aim(q, dv, (0, 0, -1))).paint(BR2).use('metal'), 'shield')
 for s in (1, -1):
     w = np.cross(dv, A(0, 0, 1))
     m.add(face_(ball(.0095, 10, 6).move(*(q + dv * .022 + w * s * .020 + A(0, 0, .018)))).paint('#8dffbe').use(GLOW), 'shield')
-# Straps to the shoulders.
-for q in (1, -1):
-    p = [A(q * .10, .085, 1.675), A(q * .095, .142, 1.60), A(q * .06, .165, 1.50)]
-    m.add(tube(p, [(.022, .008)] * 3, 10, 4).paint(PUR1).use('cloth'), 'chest')
-
 # ---------------------------------------------------------------- bow: two serpents, tail to tail at the grip
 
 G = WR + A(.112, .0, -.020)      # the grip in the left hand; she aims along +X in the rest pose
@@ -953,4 +948,4 @@ for f, r, s in ((19, 0, HIDDEN), (24, 20, 1.5), (27, 30, 1.0), (32, 45, HIDDEN))
 m.clip('defend', DEF, drag(DEF, keys), guard=(D0, D1), ik=free(DEF), fx=[dict(bone='fx_ground', start=8, peak=15, hold=D1, end=D1 + 6)])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=27, yaw=-38, pitch=10, zoom=1.10, shift=(0, .0)), ao_tint='#2a1c40', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='attack', frame=27, yaw=-38, pitch=10, zoom=1.06, shift=(0, .0)), ao_tint='#2a1c40', ao=0 if '--draft' in sys.argv else .55)
