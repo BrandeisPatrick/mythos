@@ -17,6 +17,7 @@ Forty effects and fourteen pieces of music, all computed: no samples, no recordi
     sound.play('lay', { gain: 1, rate: 1, pan: 0, delay: 0 });   // delay in seconds, pan -1..1
     sound.music('Dragon');  sound.music('home');  sound.music(null);
     sound.level = { fx: 0.8, music: 0.5 };                       // 0..1; 0 for the music also stops loading it
+    sound.hush();                                                // stops all effects within 0.15 s: in world.skip()
     sound.load();                                                // all effects ahead of time (0.8 MB), best in begin()
 
 - `wake()` belongs on every touch, it costs nothing when the sound runs. iOS counts the end of a touch, not its start, therefore `pointerup` as well. After a phone call or a change of app the next touch brings the sound back. The mute switch of an iPhone silences it, as in most games.
@@ -72,6 +73,8 @@ Lengths with the room's echo. Onset: where the loud moment lies, so that it can 
 | `win` | 4.3 | 55 ms | the motif in brass, a bright chord | table.js `over()`: `winner === ME`; `sound.music(null)` with it |
 | `lose` | 4.1 | 4 ms | the motif low, it stays open | the same, otherwise |
 | `vs` | 2.5 | 463 ms | from left and right, they meet | table.js `meet()`, when the page with both decks appears |
+
+Newer events: `effect` (a monster's own power) `power` at gain 1.5 with its element at gain 0.5; `tire` `power` with `rate: 0.7`; `drop` `draw` with `rate: 0.85`.
 
 Left and right: `pan: (z - 2) * 0.25` for something in zone z of your side, `pan: (2 - z) * 0.25` for the rival's.
 A little variety for sounds that come often (`draw`, `lay`, `swing`, `hit_light`): `rate: 0.95 + Math.random() * 0.1`. For heavy monsters `rate: 0.9`.
