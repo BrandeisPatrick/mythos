@@ -95,9 +95,11 @@ def lean(p, a):
     return TP[0] + np.stack([q[:, 0] * c + q[:, 2] * s, q[:, 1] * k, -q[:, 0] * s + q[:, 2] * c + abs(s) * .10 * q[:, 1]], 1)
 
 
+# Each is modelled apart, so that they bake no shadow on each other; the pose brings their roots back to the body.
+APART = [V(0, 1.0, .5), V(1.0, .5, 0), V(-1.0, .5, 0)]
 for i, a in enumerate((0, 54, -54)):
     pts = lean(TP * (1, 1, 1), a)
-    pts = pts + (0, 0, 0) if a else pts
+    pts = pts + APART[i]
     TAILS.append((pts, m.chain(f'tail{i}_', [tuple(p) for p in pts], 'hips')))
 
 FX = ['fx_fire', 'fx_trail', 'fx_trail2', 'fx_swirl', 'fx_kick', 'fx_flash', 'fx_burst', 'fx_burst2', 'fx_shock', 'fx_ember',
@@ -415,6 +417,7 @@ def jersey_col(v, n):
 
 jersey.grad(WHITE2, WHITE, 'z', .62, .86).use('cloth').surface('smooth')
 jersey.tint(RED3, lambda v, n: smoothstep(n[:, 2], -.75, -.95) * .6)
+jersey.tint(RED, lambda v, n: smoothstep(v[:, 2], .708, .696))
 crisp(jersey, lambda v: np.abs(v[:, 0]) - RAG(v[:, 2]), RED, .012)
 J = Cast(jersey)
 kit = []
@@ -836,7 +839,7 @@ fxadd(shell, 'fx_fire')
 for j, (n, L, r0, w) in enumerate(((7, .62, .150, .070), (5, .92, .095, .075))):
     for i in range(n):
         a = 2 * math.pi * (i + .5 * j) / n
-        fxadd(tongue([pol(.11, a, -.125), pol(r0 * 1.12, a + .1, -.04), pol(r0 * 1.15, a + .35, .10), pol(r0 * .85, a + .65, .10 + L * .4), pol(r0 * .25, a + 1.0, L)], w, (.7, .9, .25), sides=8, res=3), 'fx_fire')
+        fxadd(tongue([pol(.11, a, -.125), pol(r0 * 1.12, a + .1, -.04), pol(r0 * 1.15, a + .35, .10), pol(r0 * .85, a + .65, .10 + L * .4), pol(r0 * .25, a + 1.0, L)], w, (.55, .9, .25), sides=8, res=3, prof=(0, .42, 1, .66, 0)), 'fx_fire')
 # Its trail, one metre long; the clip stretches it.
 fxadd(tongue([(0, 0, 0), (0, .06, 0), (0, .3, 0), (0, .65, 0), (0, 1, 0)], .13, (.95, .7, 0), prof=(.6, 1, .8, .45, 0), sides=12), 'fx_trail')
 for i in range(3):
@@ -940,8 +943,8 @@ class Body:
         s.R[b], s.q[b], s.l[b] = R, s.R[p].inverted() @ R, Vector(loc)
         s.X[b] = s.X[p] + s.R[p] @ (HEAD[b] - (HEAD[p] if p else Vector((0, 0, 0))) + s.l[b])
 
-    def turn(s, b, q):
-        s.set(b, s.R[PAR[b]] @ q)
+    def turn(s, b, q, loc=(0, 0, 0)):
+        s.set(b, s.R[PAR[b]] @ q, loc)
 
     def at(s, b, p):
         """Where a point of the model goes when it rides on bone b."""
@@ -1060,7 +1063,7 @@ def solve(c, f):
         B.turn(n, Quaternion())
     up, sp, cu = c['ta']
     for i, (g, ph) in enumerate(((0, 0), (1, 1), (-1, 2))):
-        B.turn(f'tail{i}_1', quat((up - (0 if i else 12) + 3 * SWAY(f, i, 0), sp * g, 4 * SWAY(f, i, .5))))
+        B.turn(f'tail{i}_1', quat((up - (0 if i else 12) + 3 * SWAY(f, i, 0), sp * g, 4 * SWAY(f, i, .5))), -APART[i])
         for k in range(2, 7):
             B.turn(f'tail{i}_{k}', quat((cu - (0 if i else 5) + (2.0 + .5 * k) * SWAY(f, i, k), sp * g * .12, (1.4 + .5 * k) * SWAY(f + 9, i, k))))
     B.set('ball', quat((float(c['roll'][0]), 0, 0)), c['ball'] - BALL0)
@@ -1073,7 +1076,7 @@ SPR = [b for b in m.bones if b[:4] in SPRING]
 def aim(B, b, x):
     p = PAR[b]
     base = B.R[p] @ B.q0[b]
-    B.set(b, (base @ (TAIL[b] - HEAD[b])).rotation_difference(x) @ base)
+    B.set(b, (base @ (TAIL[b] - HEAD[b])).rotation_difference(x) @ base, B.l[b])
 
 
 def simulate(bodies, L, loop):
@@ -1088,7 +1091,7 @@ def simulate(bodies, L, loop):
         for b in SPR:
             k, damp, lim = SPRING[b[:4]]
             p = PAR[b]
-            h = B.X[p] + B.R[p] @ (HEAD[b] - HEAD[p])
+            h = B.X[p] + B.R[p] @ (HEAD[b] - HEAD[p] + B.l[b])
             r = B.R[p] @ B.q0[b] @ (TAIL[b] - HEAD[b])
             ln = r.length
             tgt = h + r
@@ -1185,12 +1188,12 @@ ATT = {
     18: dict(hp=(.02, -.02, .64), hr=(6, 0, -20), ball=(-.09, -.66, 1.95), roll=(-260,), fl=(.13, .02, .16, 10, 30, 0), fr=(-.12, .10, .17, -30, 34, 0), cr=(4, 0, -24), er=(-30, 0, -5), sp=(14,), ea=(10,)),
     21: dict(hp=(.02, -.05, .93), hr=(-4, 0, 0), ball=(-.08, -.70, 1.99), roll=(-400,), fl=(.12, .06, .52, 0, 35, 0), fr=(-.12, .16, .60, 0, 40, 0), kl=(.2, -1, 0), kr=(-.2, -1, 0), sp=(110,),
              al=(.12, -.24, 1.02), ar=(-.12, -.22, 1.02), pl=(1, 0, -.4), pr=(-1, 0, -.4), cr=(0, 0, 14), er=(-14, 0, 30), ta=(4, 10, 6), fg=(70, 70)),
-    25: dict(hp=(.04, -.07, 1.03), hr=(-6, -14, 20), ball=(-.07, -.73, 1.62), roll=(-560,), fl=(.12, .10, .60, 0, 35, 0), fr=(-.36, .22, .92, -30, 25, -30), kr=(-.6, -.6, .6), sp=(268,),
-             cr=(-4, -8, 34), er=(-8, 0, 40)),
-    HIT0: dict(hp=(.08, -.10, .985), hr=(-20, -54, 54), ball=tuple(KICK), roll=(-680,), fl=(.20, .10, .52, 40, 30, 0), fr=(-.045, -.575, 1.085, 0, -8, 40), kl=(.6, -.6, 0), kr=(-.4, -.2, 1), sp=(360,),
-               cr=(-32, -44, 34), er=(-4, -18, 4), al=(.38, -.02, 1.10), ar=(-.33, .20, .98), pl=(.3, .8, -.5), pr=(-.4, .9, -.2), ta=(0, 4, -4), fg=(20, 20), ea=(-14,)),
-    31: dict(hp=(.08, -.10, .915), hr=(-16, -46, 76), fr=(.16, -.555, 1.12, 24, -14, 46), kr=(-.3, -.1, 1), cr=(-26, -38, 54), er=(-4, -14, 8), fl=(.18, .06, .40, 40, 26, 0), sp=(360,)),
-    35: dict(hp=(.06, -.07, .69), hr=(0, -10, 56), fr=(.10, -.42, .60, 20, 10, 10), kr=(-.3, -1, .4), fl=(.15, .06, .135, 34, 6, 0), kl=(.4, -1, 0), cr=(-2, -10, 40), er=(-6, 0, 6), al=(.38, .04, 1.0), ar=(-.36, .10, 1.0)),
+    25: dict(hp=(.04, -.07, 1.03), hr=(-6, 14, 20), ball=(-.07, -.73, 1.62), roll=(-560,), fl=(.12, .10, .60, 0, 35, 0), fr=(-.36, .22, .92, -30, 25, -30), kr=(-.6, -.6, .6), sp=(268,),
+             cr=(-4, 14, 34), er=(-8, 4, 40)),
+    HIT0: dict(hp=(.08, -.10, .985), hr=(-8, 42, 58), ball=tuple(KICK), roll=(-680,), fl=(.20, .10, .52, 40, 30, 0), fr=(-.045, -.575, 1.085, 0, -8, 40), kl=(.6, -.6, 0), kr=(-.4, -.2, 1), sp=(360,),
+               cr=(-12, 50, 46), er=(-8, 20, 10), al=(.38, -.02, 1.10), ar=(-.33, .20, .98), pl=(.3, .8, -.5), pr=(-.4, .9, -.2), ta=(0, 4, -4), fg=(20, 20), ea=(-14,)),
+    31: dict(hp=(.08, -.10, .915), hr=(-8, 38, 78), fr=(.16, -.555, 1.12, 24, -14, 46), kr=(-.3, -.1, 1), cr=(-10, 44, 62), er=(-8, 18, 12), fl=(.18, .06, .40, 40, 26, 0), sp=(360,)),
+    35: dict(hp=(.06, -.07, .69), hr=(0, 12, 56), fr=(.10, -.42, .60, 20, 10, 10), kr=(-.3, -1, .4), fl=(.15, .06, .135, 34, 6, 0), kl=(.4, -1, 0), cr=(-2, 14, 40), er=(-6, 0, 6), al=(.38, .04, 1.0), ar=(-.36, .10, 1.0)),
     39: dict(hp=(.02, -.04, .490), hr=(14, 0, 26), fr=(-.15, -.30, .125, -8, 0, 0), kr=(-.35, -1, 0), fl=(.16, .075, .125, 24, 0, 0), kl=(.35, -1, 0), cr=(18, 0, 14), er=(-20, 0, 2), ta=(-4, 12, -2), al=(.40, -.04, .92), ar=(-.38, .02, .95),
              fg=(20, 20), ea=(8,)),
     45: dict(hp=(.04, .0, .615), hr=(-2, 2, 4), cr=(-10, 0, -4), er=(-16, 4, 0), fr=(-.15, -.27, .125, -8, 0, 0), ar=(-.32, -.10, 1.38), pr=(-1, .3, -.5), al=(.22, -.16, .98), pl=(1, .3, -.5), tr=(0, 0, 0), tl=(0, 0, 0), fg=(85, 95), ta=(-4, 8, -2), ea=(-4,)),
@@ -1231,7 +1234,7 @@ def attack_fx(B):
         d = pos(min(f + 1, HIT)) - pos(min(f + 1, HIT) - 1) if f >= HIT0 else V(0, 0, -1)
         r = Vector((0, -1, 0)).rotation_difference(Vector(unit(d))) if f >= HIT0 else quat((-70, 0, 0))
         tw = Quaternion(Vector((0, 1, 0)), math.radians(f * 47))
-        return pos(f), r @ tw, (.55 + .25 * smoothstep(f, 19, 24)) if f < HIT0 else 1.0 + .45 * smoothstep(f, HIT0, HIT0 + 5)
+        return pos(f), r @ tw, (.55 + .25 * smoothstep(f, 19, 24)) if f < HIT0 else (1.0 + .45 * smoothstep(f, HIT0, HIT0 + 5)) * V(1, .30 + .70 * min((f - HIT0) / 3, 1), 1)
     out.append(('fx_fire', 18, HIT, fire))
 
     def trail(f, t):
@@ -1315,7 +1318,7 @@ def defend_fx(B):
 
 make('defend', 62, DEF, orbit, fx=defend_fx, guard=(14, 43))
 
-CARD = dict(clip='attack', frame=28, yaw=-34, pitch=12, zoom=1.42, shift=(-.02, -.045))
+CARD = dict(clip='attack', frame=28, yaw=-52, pitch=12, zoom=1.3, shift=(-.12, -.01))
 
 if __name__ == '__main__':
     m.finish(card=CARD)
