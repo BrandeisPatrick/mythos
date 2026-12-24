@@ -1296,4 +1296,4 @@ def defend_fx(bodies):
 bodies_d = make('defend', DEF, D, fx=defend_fx, turns=1.5, guard=(14, 44))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=24, yaw=-34, pitch=13, zoom=1.3), ao=.42, ao_tint='#c79aa8', ao_dist=.35)
+    m.finish(card=dict(clip='attack', frame=18, yaw=38, pitch=8, zoom=1.27, shift=(-.055, .01)), ao=.42, ao_tint='#c79aa8', ao_dist=.35)
