@@ -5,7 +5,6 @@ The kit builds the parts. On top of it this script adds three things of its own:
   Rig      a control rig (hands, feet and staff are placed in world space, limbs are solved)
   Vesper   a small cloth simulation, run on the finished clips and written to the cloth bones
 """
-import inspect
 import os
 import sys
 import time
@@ -15,9 +14,9 @@ from forge import *
 
 ACCENT = '#b45cff'
 GLOW = 'glow:' + ACCENT
-# Palette: near-black indigo and violet cloth, moon silver, violet light, and one small warm accent.
-BLACK, NIGHT, INDIGO, VIOLET, LILAC = '#0d0826', '#1c134c', '#30248a', '#6b46d8', '#ab97f4'
-STEEL0, STEEL1, STEEL2, ENGR = '#5d679f', '#bfc8ec', '#f5f8ff', '#39407f'
+# Palette: violet cloth from deep to light, moon silver, violet light, and one small warm accent.
+BLACK, NIGHT, INDIGO, VIOLET, LILAC = '#1b0d40', '#38207c', '#5631ac', '#7a45c8', '#b396f2'
+STEEL0, STEEL1, STEEL2, ENGR = '#6f63a8', '#bdb6e6', '#f1ecff', '#39407f'
 LINING0, LINING1 = '#7a35c4', '#d08cff'
 WARM, LEATHER = '#ffb860', '#33203f'
 
@@ -122,34 +121,10 @@ _kit_card = forge._card
 
 
 def _clean_card(s, body, fx, path, **kw):
-    """The card's ink line has one width for the whole figure; on the small face it would fold into blots.
-    So it is drawn finer there and on the hair. The last wisps of the blast are left out of the picture."""
-    src, mark = inspect.getsource(_kit_card), 'md.use_rim = False\n'
-    if mark not in src:
-        return _kit_card(s, body, fx, path, **kw)
-    me, pts = body.data, s.calm[0]
-    kd = KDTree(len(pts))
-    for i, q in enumerate(pts):
-        kd.insert(q, i)
-    kd.balance()
-    w = np.ones(len(me.vertices))
-    for f in me.polygons:
-        n = me.materials[f.material_index].name
-        if n.startswith('bone'):
-            w[list(f.vertices)] = .45
-        elif n.startswith(EYE_GLOW):
-            w[list(f.vertices)] = .1
-    for i in np.nonzero(w == .45)[0]:
-        if kd.find(me.vertices[i].co)[2] < .010:
-            w[i] = .16
-    vg = body.vertex_groups.new(name='ink_width')
-    for v in np.unique(w):
-        vg.add([int(i) for i in np.nonzero(w == v)[0]], float(v), 'REPLACE')
+    """The last wisps of the blast are left out of the picture."""
     if fx:
         fx.hide_render = True
-    ns = dict(vars(forge))
-    exec(src.replace(mark, mark + "    md.vertex_group, md.thickness_vertex_group = 'ink_width', 0\n", 1), ns)
-    ns['_card'](s, body, fx, path, **kw)
+    _kit_card(s, body, None, path, **kw)
     if fx:
         fx.hide_render = False
 
@@ -628,10 +603,10 @@ def dome(n=8, h=.65):
     return A(*v), f, np.array([-.1] * n + [h * .75] * n + [h])
 
 
-def moon(ph, n=9):
+def moon(ph, n=13):
     """ph: 1 full, 0 half, negative crescent, lit side +x."""
     if ph >= 1:
-        return dot(12)
+        return dot(20)
     t = np.linspace(-math.pi / 2, math.pi / 2, n)
     R_ = 1 if n < 20 else 4                        # large ones get more rows
     v = [np.stack([(1 - q) * np.cos(t) - q * ph * np.cos(t), np.sin(t)], 1) for q in np.linspace(0, 1, R_ + 1)]
@@ -767,7 +742,10 @@ class Surf:
             du = np.stack([r @ pu, r @ pv], 1) @ G
             U, Vv = U + .8 * du[:, 0], Vv + .8 * du[:, 1]
         p = s.P(U, Vv) + s._norm(U, Vv) * side * (lift + h * size)[:, None]
-        s._bit(p, f, col, mat, s.W(U, Vv))
+        s._bit(p, f, col, mat, s.W(U, Vv), 180)
+        if mat == GLOW:                          # a pearl: deep at the rim, bright in the middle
+            g = s.bits[(mat, 180)][-1]
+            g.tint('#f3e4ff', np.clip(h / max(h.max(), 1e-6), 0, 1) ** 2 * .9)
         return s
 
     def path(s, uv, res=1):
@@ -894,7 +872,7 @@ def rig1(g, bone):
     return g
 
 
-def gemset(r, bone, at, face, up=(0, 0, 1), sy=1.0, col='#e2b8ff', mat=GLOW, mirror=True, rim=STEEL2):
+def gemset(r, bone, at, face, up=(0, 0, 1), sy=1.0, col='#a468f4', mat=GLOW, mirror=True, rim=STEEL2):
     """A smooth round stone in a plain silver ring."""
     face, at = unit(face), A(*at)
     st = lathe([(r, .02 * r), (r * .94, .26 * r), (r * .70, .52 * r), (r * .36, .66 * r), (0, .70 * r)], 18, sharp=180).scale(1, sy, 1).aim(at, face, up)
@@ -922,7 +900,7 @@ def petal(path, w, d, res=4, up=(0, -1, 0), c=(STEEL1, STEEL2), section=None, sh
 def luna(S, u, v, r, ang=0, col=STEEL2, pearl=True, side=1, lift=.0100, drop=0):
     S.stamp(moon(-.58, 17), u, v, r, col, ang=ang - 90, lift=lift, side=side)
     if pearl:
-        S.stamp(dome(12), u, v - drop, r * .30, '#ecd0ff', GLOW, lift=lift, side=side)
+        S.stamp(dome(16), u, v - drop, r * .38, '#9a5cf0', GLOW, lift=lift, side=side)
 
 
 def lobes(ph, n, off=0.0):
@@ -956,22 +934,19 @@ edge(UR, uu, lambda u: 1 + 0 * u, .022, ln=ur_len)
 def coat_col(t, v):
     c = mix(NIGHT, BLACK, smoothstep(v, .2, 1.1))
     c = mix(c, INDIGO, .95 * smoothstep(shade(t), .35, 1) * smoothstep(v, 0, .3) * (1 - .35 * v))
-    return mix(c, '#07041a', .6 * (1 - smoothstep(shade(t), .0, .4)) * smoothstep(v, .05, .4))
+    return mix(c, '#160a38', .6 * (1 - smoothstep(shade(t), .0, .4)) * smoothstep(v, .05, .4))
 
 
 CO = Surf(lambda t, v: coat_at(t, v * coat_len(t)), lambda t, v: coat_w(t, v * coat_len(t)))
 cu = np.linspace(0, 1, 45)
 CO.sheet(cu, np.linspace(0, 1, 12), coat_col, lambda t, v: mix(NIGHT, LINING0, smoothstep(v, .1, 1) * (.5 + .5 * shade(t))), thick=.016, sharp=180)
-CO.sheet(cu, [0, .5, 1], INDIGO, INDIGO, thick=.0178, P=lambda u, q: CO.P(u, 1 - (1 - q) * .115 / coat_len(u)), W=lambda u, q: CO.W(u, 1 - (1 - q) * .115 / coat_len(u)), back=False, sharp=180)
-edge(CO, cu, lambda u: 1 + 0 * u, .026, ln=coat_len, thick=.030, back=True)
-CO.cord([(u, 1 - .118 / coat_len(u)) for u in cu], .0075, STEEL2, sides=4)
+CO.sheet(cu, [0, .5, 1], INDIGO, INDIGO, thick=.0260, P=lambda u, q: CO.P(u, 1 - (1 - q) * .115 / coat_len(u)), W=lambda u, q: CO.W(u, 1 - (1 - q) * .115 / coat_len(u)), back=False, sharp=180)
+edge(CO, cu, lambda u: 1 + 0 * u, .026, ln=coat_len, thick=.036, back=True)
 cwid = lambda v: .30 + .95 * v                      # rough width of the panel, for borders of even width
 for e0, sg in ((0, 1), (1, -1)):
     b = lambda q, v, e0=e0, sg=sg: e0 + sg * q * .024 / cwid(v)
     CO.sheet([0, .5, 1], np.linspace(.03, 1, 14), STEEL2, STEEL1, thick=.030, mat='metal', sharp=60, P=lambda q, v, b=b: CO.P(b(q, v), v),
              W=lambda q, v, b=b: CO.W(b(q, v), v), surf=('smooth',))
-for u in np.linspace(.07, .93, 9):                   # moons along the hem
-    luna(CO, u, 1 - .068 / float(coat_len(u)), .027, lift=.0112)
 CO.done()
 # Three great moons climb each tail.
 CD = Surf(coat_at, coat_w, None, CO.sg)
@@ -985,9 +960,8 @@ pep_len = lambda t: .20 + .23 * lobes(t * 360, 3, -.5) + .05 * t
 pmap = lambda t: t * 1.10 - .10
 PE = Surf(lambda t, v: coat_at(pmap(t), v * pep_len(t), .022, .8), lambda t, v: coat_w(np.clip(pmap(t), 0, 1), v * pep_len(t)))
 pu = np.linspace(0, 1, 49)
-PE.sheet(pu, np.linspace(0, 1, 7), lambda t, v: mix(mix(VIOLET, INDIGO, smoothstep(v, 0, 1)), '#2a1a66', .55 * (1 - shade(pmap(t))) * v), LINING0, back=False, sharp=180)
+PE.sheet(pu, np.linspace(0, 1, 7), lambda t, v: mix(mix(VIOLET, INDIGO, smoothstep(v, 0, 1)), '#40248c', .55 * (1 - shade(pmap(t))) * v), LINING0, back=False, sharp=180)
 edge(PE, pu, lambda u: 1 + 0 * u, .022, ln=pep_len, thick=.026)
-PE.cord([(u, 1 - .046 / pep_len(u)) for u in pu], .0050, STEEL1, sides=4)
 PE.done()
 PD = Surf(lambda t, d: coat_at(pmap(t), d, .022, .8), lambda t, d: coat_w(np.clip(pmap(t), 0, 1), d), None, PE.sg)
 for k in range(1, 6, 2):
@@ -1098,15 +1072,13 @@ def cape(vend, lift, c0, c1, trim, w0=0, mat='cloth', nv=6, c_in=NIGHT, thick=.0
 
 ml = np.linspace(0, 1, 73)
 C1 = cape(lambda ph: 1 + 0 * ph, 0, VIOLET, INDIGO, .024, .45)
-C1.cord([(u, .860) for u in ml], .0055, STEEL1, sides=4)
 C1.done()
 C2 = cape(lambda ph: .56 + .20 * lobes(ph, 8, .5), .020, INDIGO, BLACK, .020, .30, nv=8)
 for k in range(8):
-    if k not in (0, 7):                               # those two lie under the veil
-        luna(C2, (k + .5) / 8, .74, .026, lift=.0098)
+    if k in (1, 3, 4, 6):                               # those two lie under the veil
+        luna(C2, (k + .5) / 8, .72, .036, lift=.0160)
 C2.done()
-C3 = cape(lambda ph: .30 + .15 * lobes(ph, 8), .040, STEEL0, STEEL2, .014, 0, 'metal', 7, STEEL0)
-C3.cord([(u, .80) for u in ml], .0050, VIOLET, 'cloth', sides=4)
+C3 = cape(lambda ph: .30 + .15 * lobes(ph, 8), .040, INDIGO, LILAC, .014, 0, 'metal', 7, INDIGO)
 C3.done()
 
 # Pauldrons: two smooth horns of the moon on each shoulder.
@@ -1184,7 +1156,6 @@ TO = Surf(torso_at, lambda u, z: chainw(['hips', 'spine', 'chest'], [1.0, 1.17, 
 TO.sheet(np.linspace(0, 1, 27)[:-1], np.linspace(.99, 1.56, 11), lambda u, z: mix(BLACK, INDIGO, .75 * smoothstep(z, 1.1, 1.45)), wrap=True, back=False, sharp=180)
 for sx in (1, -1):                               # crossed lapels and a side seam
     TO.cord([(sx * .165 * k, 1.47 - .28 * (1 - k)) for k in np.linspace(0, 1, 12)], .0095, STEEL2, sides=8)
-    TO.cord([(sx * (.26 + .01 * k), 1.19 + .30 * k) for k in np.linspace(0, 1, 9)], .0070, STEEL1, sides=6)
 TO.cord([(.5, z) for z in np.linspace(1.19, 1.5, 12)], .0080, STEEL1, sides=6)
 TO.done()
 neck = tube([(0, .012, 1.65), (0, .012, 1.73), (0, .008, 1.80)], [(.050, .050), (.043, .045), (.045, .049)], sides=20, res=3, cap='none')
@@ -1201,7 +1172,6 @@ for i, (z, w, h, y, bn) in enumerate(((1.262, .066, .112, -.100, 'spine'), (1.32
     T = Surf(P, solo(bn), (0, 1, z), mirror=False)
     T.sheet(np.linspace(0, 1, 9), np.linspace(0, 1, 7), lambda s, v: mix(STEEL2, STEEL1, smoothstep(v, 0, 1.1)), STEEL0, thick=.014, mat='metal', sharp=180, back=False, surf=('smooth',))
     T.cord([(0, v) for v in (0, .2, .35, .5, .7, .85, 1)] + [(1, v) for v in (1, .85, .7, .5, .35, .2, 0)], .0075, STEEL2, lift=.004, sides=6)
-    T.cord([(.5, v) for v in np.linspace(.12, .80, 7)], .0060, VIOLET, 'cloth', lift=.006, sides=5)
     T.done()
 
 # ---------------------------------------------------------------- belt
@@ -1213,8 +1183,8 @@ sign_by(BE, .25, 1.15, (1, 0, 0))
 bl = np.linspace(0, 1, 41)
 for z in (1.112, 1.190):
     BE.cord([(u + .5, z) for u in bl], .0095, STEEL2, lift=.002, sides=5)
-for i in range(1, 12):
-    luna(BE, i / 12, 1.150, .023, lift=.004)
+for i in (2, 4, 6, 8, 10):
+    luna(BE, i / 12, 1.150, .029, lift=.004)
 BE.done()
 BU = A(0, -.150, 1.158)
 m.add(steel(lathe([(.062, 0), (.066, .008), (.060, .016), (.052, .015), (.046, .010), (.0, .010)], 32).aim(BU + A(0, .010, 0), (0, -1, 0)), STEEL0, STEEL1), 'hips')
@@ -1244,19 +1214,16 @@ gemset(.0145, 'hand.L', hand(.052, -.031), -NP, D)
 
 
 def phalanx(p, q, r0, r1, up, claw=False):
-    """One armoured finger bone: under-glove, a collar at the joint, a smooth plate on the back, or a claw."""
+    """One finger of the glove: a smooth silver form, the last one drawn out to a claw."""
     p, q, up = A(*p), A(*q), unit(up)
     d = unit(q - p)
     ln = np.linalg.norm(q - p)
-    out = [tube([p, q], [r0 * .92, r1 * .92], sides=6, res=1, cap='none').paint('#3a2f78').use('metal')]
-    out.append(lathe([(r0 * .8, -r0 * .55), (r0 * 1.18, -r0 * .25), (r0 * 1.18, r0 * .25), (r0 * .9, r0 * .55)], 8).aim(p, d).paint(STEEL1).use('metal'))
-    e = q + d * ln * (.42 if claw else .02) - up * r0 * (.55 if claw else 0)
-    out.append(petal([p + up * r0 * .45, p + d * ln * .45 + up * r0 * .70, e + up * r0 * (0 if claw else .45)], [r0 * .95, r0 * 1.02, 0 if claw else r1 * .8], [r0 * .45, r0 * .55, 0 if claw else r1 * .4], 3, up, (STEEL1, STEEL2), section=LENS8))
-    g = out[0]
-    for o in out[1:]:
-        g = g + o
-    g.sharp = 50
-    return g.use('metal').surface('smooth')
+    if claw:
+        e = q + d * ln * .42 - up * r0 * .55
+        g = tube([p - d * r0 * .3, p + d * ln * .45 + up * r0 * .10, e], [r0 * 1.02, r0 * .90, 0], sides=10, res=4, up=up, sharp=180)
+    else:
+        g = tube([p, p * .5 + q * .5, q], [r0 * 1.10, r0 * .98, r1 * 1.08], sides=10, res=2, up=up, sharp=180)
+    return steel(g, STEEL1, STEEL2).use('metal').surface('smooth')
 
 
 for n in FING:                          # left: open, every phalanx on its bone
@@ -1542,7 +1509,6 @@ VE = Surf(lambda u, v: veil_at(u, v * veil_len(u)), lambda u, v: chainw(veil, VK
 vu = np.linspace(0, 1, 41)
 VE.sheet(vu, np.linspace(0, 1, 13), lambda u, v: mix(mix(VIOLET, INDIGO, smoothstep(v, .1, 1)), NIGHT, .55 * (1 - pleat(u, 6)) * np.clip(v * 4, 0, 1) * smoothstep(np.abs(u - .5) * 2, .45, .7)), LINING0, sharp=180, back=False)
 edge(VE, vu, lambda u: 1 + 0 * u, .024, ln=veil_len, thick=.026)
-VE.cord([(u, 1 - .060 / veil_len(u)) for u in vu], .0060, STEEL1, sides=4)
 for q in (0, 1):
     VE.cord([(abs(q - .015), v) for v in np.linspace(.03, 1, 15)], .0085, STEEL2, sides=5)
 VE.done()
@@ -1628,10 +1594,10 @@ hp = lambda g: g.move(*CR).warp(lambda v: hs(v))
 m.add(steel(hp(crescent(.235, .062, 128, 45, .36)), STEEL1, STEEL2).surface('smooth'), 'head')
 m.add(hp(crescent(.262, .058, 118, 35, .30).move(0, .026, -.004)).grad(NIGHT, VIOLET).use('metal'), 'head')
 m.add(hp(crescent(.190, .0100, 100, 33, .9).move(0, -.008, .0)).paint('#d79cff').use(GLOW), 'head')
-for k, phz in ((1, .5), (2, 0), (3, -.5)):                   # moon phases, waxing to the brow and waning after it
+for k, phz in ((1, .35), (2, -.35)):                   # moon phases, waxing to the brow and waning after it
     for sg in (-1, 1):
-        a = math.radians(-90 + sg * (10 + 23 * k))
-        r = .0265 - .0028 * k
+        a = math.radians(-90 + sg * (6 + 32 * k))
+        r = .0330 - .0030 * k
         rr = .229
         c = hs(CR + A(math.cos(a) * rr, -.0245 + .0013 * k * k, math.sin(a) * rr))
         al = lambda g: g.aim(c, (0, -1, .04), (0, 0, 1))
@@ -1641,14 +1607,14 @@ for k, phz in ((1, .5), (2, 0), (3, -.5)):                   # moon phases, waxi
         if sg < 0:
             q, f, h = flip2((q, f, h))
         g = Geo(np.stack([q[:, 0] * r * .86, 0 * q[:, 0], q[:, 1] * r * .86], 1), f, sharp=40).aim(c + A(0, -.0095, 0), (0, .0, 1), (0, -1, 0))
-        m.add(g.paint('#f4e2ff').use(GLOW), 'head')
+        m.add(g.paint('#c79cff').use(GLOW), 'head')
 gemset(.026, 'head', hs(CR + A(0, -.036, -.226)), (0, -1, .10), mirror=False, col=WARM, mat='gem')
 # Smooth flames rise from the bowl of the moon, the middle one with a pearl before it.
 P0_ = lambda x, z: hs(A(x, CR[1] + .004, CR[2] + z))
 m.add(petal([P0_(0, -.180), P0_(0, -.130), P0_(0, -.075), P0_(0, .030)], [.014, .030, .024, 0], [.010, .014, .012, 0]), 'head')
-for (x0, z0, x1, z1, x2, z2, x3, z3, w) in ((.030, -.170, .052, -.130, .060, -.080, .050, -.022, .022), (.075, -.155, .104, -.118, .116, -.075, .108, -.030, .017)):
+for (x0, z0, x1, z1, x2, z2, x3, z3, w) in ((.040, -.165, .074, -.125, .088, -.075, .078, -.010, .028),):
     m.add(petal([P0_(x0, z0), P0_(x1, z1), P0_(x2, z2), P0_(x3, z3)], [w * .55, w, w * .8, 0], [.007, .010, .008, 0]), 'head', mirror=True)
-m.add(ball(.0155, 14, 9).move(*(P0_(0, -.105) + A(0, -.014, 0))).paint('#ecd0ff').use(GLOW), 'head')
+m.add(ball(.0155, 14, 9).move(*(P0_(0, -.105) + A(0, -.014, 0))).paint('#b07cf6').use(GLOW), 'head')
 
 # A moon hangs from each horn on a smooth rod.
 c0 = EAR + A(0, 0, .020)
@@ -1658,7 +1624,7 @@ m.add(rod(A(*erk[1]), A(*erk[2])), ear[1], mirror=True)
 m.add(ball(.0170, 14, 10).move(*erk[1]).paint(WARM).use('gem'), ear[1], mirror=True)
 e = A(*erk[2])
 m.add(steel(ring(.034, .0085, 26, 7).rot(90, 0, 0).move(*(e + A(0, 0, -.034))), STEEL1, STEEL2), ear[2], mirror=True)
-m.add(ball(.0150, 14, 9).move(*(e + A(0, 0, -.034))).paint('#ecd0ff').use(GLOW), ear[2], mirror=True)
+m.add(ball(.0150, 14, 9).move(*(e + A(0, 0, -.034))).paint('#b07cf6').use(GLOW), ear[2], mirror=True)
 m.add(petal([e + A(0, 0, -.074), e + A(0, 0, -.105), e + A(0, 0, -.165)], [.006, .0125, 0], [.006, .0125, 0], 5), ear[2], mirror=True)
 
 # ---------------------------------------------------------------- halo: one clean band in three pieces, a gem in each gap
@@ -1678,7 +1644,7 @@ for k in range(3):
     for y in (-.0135, .0135):
         m.add(ro(bow(HR, .0085, .7, 43, 137, 31, section=((-1, 0), (0, 1), (1, 0), (0, -1))).move(0, y, 0)).paint('#d08cff').use(GLOW), b)
     m.add(ro(steel(crescent(.052, .019, 118, 23).move(0, 0, HR + .075), STEEL1, STEEL2)), b)                   # a moon and its pearl on the crown of each arc
-    m.add(ro(ball(.0195, 14, 9).move(0, 0, HR + .078)).paint('#ecd0ff').use(GLOW), b)
+    m.add(ro(ball(.0195, 14, 9).move(0, 0, HR + .078)).paint('#b07cf6').use(GLOW), b)
     g = petal([(0, 0, HR - .066), (0, 0, HR), (0, 0, HR + .066)], [0, .033, 0], [0, .022, 0], 4, c=('#7a3fe0', '#ecc8ff'), section=[(math.cos(a), math.sin(a)) for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)], sharp=20)
     m.add(ro(g.rot(0, 60, 0).use('gem')), f'sha{k + 1}')
 
@@ -1722,7 +1688,7 @@ st(steel(lathe([(.008, -.18), (.014, -.13), (.020, -.095), (.008, -.080)], 14).m
 st(ring(.118, .0070, 36, 6).paint('#e3b8ff').use(GLOW).move(0, 0, ORB), 'orbit')
 for i in range(3):
     a = 2 * math.pi * i / 3
-    st(ball(.017, 12, 8).move(math.cos(a) * .118, math.sin(a) * .118, ORB).paint('#f4e2ff').use(GLOW), 'orbit')
+    st(ball(.017, 12, 8).move(math.cos(a) * .118, math.sin(a) * .118, ORB).paint('#b98af8').use(GLOW), 'orbit')
 
 # ---------------------------------------------------------------- control rig
 
@@ -1994,9 +1960,13 @@ def see(v, f, col, al):
 
 def annulus(rr, cols, als, n=48, a0=0, a1=360, y=0.0):
     """Flat rings in the upright plane, from radius to radius, each with its colour and see-through value."""
+    m_ = n
+    n = int(math.ceil(max(n * .7, 44 * (a1 - a0) / 360 * min(1, .35 + max(rr) * .65))))          # round, whatever its size
     t = np.radians(np.linspace(a0, a1, n + 1))
     v, c, a, f, k = [], [], [], [], n + 1
     for r, q, al in zip(rr, cols, als):
+        if not np.isscalar(al):
+            al = np.interp(np.linspace(0, 1, k), np.linspace(0, 1, m_ + 1), al)
         v.append(np.stack([np.sin(t) * r, 0 * t + y, np.cos(t) * r], 1))
         c.append(np.tile(rgb(q), (k, 1)))
         a.append(np.broadcast_to(al, k))
@@ -2007,10 +1977,10 @@ def annulus(rr, cols, als, n=48, a0=0, a1=360, y=0.0):
 
 def band(r, w, col, al=1.0, n=40, y=0.0, glow=.0, gc=FV, a0=0, a1=360):
     """A crisp ring; glow adds soft light on both sides."""
-    out = []
-    if glow:
-        out = [annulus([r - w / 2 - glow, r, r + w / 2 + glow], [gc] * 3, [0, .75, 0], n, a0, a1, y)]
-    return out + [annulus([r - w / 2, r + w / 2], [col, col], [al, al], n, a0, a1, y)]
+    i, o = r - w / 2, r + w / 2
+    if glow:                                 # one sheet, so that nothing lies on top of anything else
+        return [annulus([i - glow, i, i + 1e-4, o - 1e-4, o, o + glow], [gc, gc, col, col, gc, gc], [0, .6, al, al, .6, 0], n, a0, a1, y)]
+    return [annulus([i, o], [col, col], [al, al], n, a0, a1, y)]
 
 
 def flat(sh, size, x, z, ang, col, al=1.0, y=0.0):
@@ -2083,7 +2053,7 @@ def coil(y0, y1, r0, r1, turns, w, col, al, n=60, ph=0.0, flip=1):
     return see(v, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)], col, a)
 
 
-def sickle(R, w, a, col, al, n=10):
+def sickle(R, w, a, col, al, n=16):
     """A thin crescent blade in the plane of travel, its back towards -Y. Turned later about the Y axis."""
     t = np.radians(np.linspace(-a, a, n))
     k = np.maximum(1 - np.abs(np.linspace(-1, 1, n)) ** 2, 0) * w
@@ -2150,8 +2120,8 @@ for r, n, s in ((1.0, 14, .055), (.72, 10, .045)):
     add(signs([star(4, .25)], r, s, n, FW, 1, .0, .5))
 add(annulus([.55, .66, .70], [FV, FL, FL], [0, .7, 0], 40))
 add = fxbone('gather2')
-add([coil(-.55, .55, .10, .85, 1.25, .11, FV, .85, 28, p) for p in (0, 1 / 3, 2 / 3)])
-add([coil(-.55, .55, .10, .85, 1.25, .035, FW, .9, 28, p) for p in (.01, 1 / 3 + .01, 2 / 3 + .01)])
+add([coil(-.55, .55, .10, .85, 1.25, .11, FV, .85, 40, p) for p in (0, 1 / 3, 2 / 3)])
+add([coil(-.55, .55, .115, .865, 1.25, .035, FW, .9, 40, p) for p in (0, 1 / 3, 2 / 3)])
 
 EC = lambda k=1.0: [pearl(.40 * k, FN, .30), pearl(.335 * k, FV, .45), pearl(.285 * k, FL, .75), pearl(.255 * k, FW, 1), pearl(.215 * k, FK, 1)]
 add = fxbone('core')                         # a small eclipse swelling in the staff's crescent
@@ -2163,30 +2133,29 @@ add(annulus([0, .20, .42], [FW, FP, FV], [1, 1, 0], 24, y=-.01))
 add([sickle(.62, .10, 74, FL, .95).rot(0, 60 * k, 0) for k in range(3)])
 
 LB = 3.60                                    # length of the beam
-yb = np.array([0, .12, .35, .7, 1.1, 1.6, 2.1, 2.7, 3.2, LB])
-rb = np.array([.09, .26, .38, .43, .42, .44, .43, .47, .58, .74])
+yb = np.array([0, .05, .14, .30, .55, .9, 1.3, 1.7, 2.1, 2.5, 2.9, 3.2, 3.45, LB, LB + .08, LB + .11])
+rb = np.array([.06, .19, .29, .37, .42, .43, .43, .44, .45, .47, .51, .55, .55, .44, .22, .01])
 add = fxbone('beamk')
-add(beam(yb, rb * .62, FK, .62, 14, .16))
-add(beam(yb, rb * .50, FN, .85, 14, .14, 1))
-add(beam(yb, rb * .41, FV, .92, 14, .10, 2))
+add(beam(yb, rb * .62, FK, .62, 20, .05))
+add(beam(yb, rb * .50, FN, .85, 20, .05, 1))
+add(beam(yb, rb * .41, FV, .92, 20, .04, 2))
 add = fxbone('coila')
-add([coil(.1, LB - .2, .30, .62, 2.8, .20, FN, .8, 48, p) for p in (0, .5)])
-add([coil(.1, LB - .2, .30, .62, 2.8, .11, FL, 1, 48, p) for p in (.004, .504)])
+add([coil(.1, LB - .2, .30, .62, 2.8, .20, FN, .8, 72, p) for p in (0, .5)])
+add([coil(.1, LB - .2, .325, .645, 2.8, .11, FL, 1, 72, p) for p in (0, .5)])
 add = fxbone('beamw')
-add(beam(yb, rb * .29, FL, .95, 12, .08, 3))
-add(beam(yb, rb * .18, FW, 1, 12, .05, 4))
+add(beam(yb, rb * .29, FL, .95, 16, .03, 3))
+add(beam(yb, rb * .18, FW, 1, 14, .02, 4))
 add = fxbone('coilb')
-add([coil(.3, LB - .5, .46, .80, 1.8, .055, FP, 1, 36, p, -1) for p in (0, 1 / 3, 2 / 3)])
+add([coil(.3, LB - .5, .46, .80, 1.8, .055, FP, 1, 60, p, -1) for p in (0, 1 / 3, 2 / 3)])
 add([band(.42 + .10 * j, .035, FW, .95, 28, -y0)[0] for j, y0 in enumerate((.7, 1.6, 2.5))])
 
 add = fxbone('shock')                        # rings that run down the beam
 for r, y0, w in ((.62, 0, .07), (.86, .30, .05), (.70, .75, .035)):
-    add(annulus([r - w * 1.8, r, r + w * 1.8], [FN] * 3, [0, .85, 0], 30, y=y0))
-    add(annulus([r - w / 2, r + w / 2], [FL, FW], [1, 1], 30, y=y0))
+    add(band(r, w, FL, 1, 30, y0, w * 1.3, FN))
 add = fxbone('moonfly')                      # crescents that trail the lance
 for j, (R, y0, rr) in enumerate(((.55, .25, .0), (.42, .85, .10), (.32, 1.35, .16))):
     for k in range(4 - j):
-        g = [sickle(R * 1.12, .20 * R / .5, 80, FN, .8), sickle(R, .15 * R / .5, 76, FL, 1), sickle(R, .06 * R / .5, 70, FW, 1)]
+        g = [sickle(R * 1.12, .20 * R / .5, 80, FN, .8), sickle(R, .15 * R / .5, 76, FL, 1).move(0, 0, .008), sickle(R, .06 * R / .5, 70, FW, 1).move(0, 0, .016)]
         add([q.move(rr, y0, 0).rot(0, 360 * k / (4 - j) + 25 * j, 0) for q in g])
 add = fxbone('eclipse')                      # the eclipse at the head of the lance
 add(EC(1.15))
@@ -2194,7 +2163,7 @@ add(rays(8, .26, [.62, .44], .06, FW, 1, 0, 0, 0, .1))
 add([sickle(.50, .10, 70, FW, 1).rot(0, k * 90, 0) for k in range(2)])
 
 add = fxbone('burst')                        # it breaks on the target
-add([pearl(.62, FN, .45), pearl(.50, FV, .6), pearl(.40, FL, .9), pearl(.33, FW, 1)])
+add([pearl(.58, FV, .55, 24, 12), pearl(.44, FL, .9, 24, 12), pearl(.34, FW, 1, 24, 12)])
 rng = np.random.default_rng(4)
 for i in range(22):                          # spikes in every direction
     d = unit(rng.normal(size=3) * A(1, .75, 1))
@@ -2203,13 +2172,12 @@ for i in range(22):                          # spikes in every direction
     for c, kk, al in ((FN, 1.12, .85), (FL if i % 3 else FW, 1, 1)):
         add(see([d * .25 - s * w * kk, d * .25 + s * w * kk, d * L_ * kk], [(0, 1, 2)], c, [al, al, al * .5]))
 add = fxbone('burst2')                       # rings, sickles and shards thrown out
-add(annulus([.70, .86, .98], [FN, FV, FN], [0, .85, 0], 36))
-add(annulus([.84, .90], [FW, FL], [1, 1], 36, y=-.002))
-add([g.rot(90, 0, 0) for g in (annulus([.92, 1.06, 1.16], [FN, FV, FN], [0, .8, 0], 36), annulus([1.03, 1.09], [FL, FW], [1, 1], 36))])
-add([q.move(0, .1, 0).rot(20 * k, 72 * k, 0) for k in range(5) for q in (sickle(1.12, .20, 38, FN, .85), sickle(1.10, .13, 35, FP, 1))])
+add(band(.87, .06, FP, 1, 36, 0, .12))
+add([g.rot(90, 0, 0) for g in band(1.06, .06, FL, 1, 36, 0, .11)])
+add([q.move(0, .1, 0).rot(20 * k, 72 * k, 0) for k in range(5) for q in (sickle(1.12, .20, 38, FN, .85), sickle(1.10, .13, 35, FP, 1).move(0, 0, .014))])
 add(motes(16, lambda r: unit(r.normal(size=3)) * (.6 + .75 * r.random()), (.05, .12), 7))
 add = fxbone('after', (0, -3.5, 1.27))       # afterglow along the path of the lance
-add(motes(24, lambda r: A(r.normal() * .22, -1.7 + 3.4 * r.random(), r.normal() * .22), (.035, .095), 9))
+add(motes(16, lambda r: A(r.normal() * .22, -1.7 + 3.4 * r.random(), r.normal() * .22), (.035, .095), 9))
 add([band(.34 + .12 * k, .018, FL, .8, 24, 1.2 - 1.0 * k)[0] for k in range(4)])
 
 # ---------------------------------------------------------------- effects: the ward

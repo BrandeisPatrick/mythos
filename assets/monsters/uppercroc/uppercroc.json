@@ -1,0 +1,53 @@
+{
+  "slug": "uppercroc",
+  "name": "Uppercroc, Undisputed Champion",
+  "deck": "Sports",
+  "attribute": "WATER",
+  "type": "Beast-Warrior",
+  "level": 8,
+  "atk": 2900,
+  "defense": 2400,
+  "accent": "#3dffb0",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Three hundred challengers have entered his ring, and the bell has never been rung a second time. The belt was made for a giant who asked, politely, to be excused.",
+  "model": "uppercroc.glb",
+  "art": "uppercroc_art.png",
+  "tris": 115519,
+  "bones": 71,
+  "size": [
+    1.86,
+    3.74,
+    2.96
+  ],
+  "min": [
+    -0.93,
+    -1.2,
+    -0.0
+  ],
+  "max": [
+    0.92,
+    2.54,
+    2.96
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}

@@ -15,13 +15,14 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-FUR, FUR2, FUR3 = '#d08a44', '#eeb568', '#a55f2c'          # main, light, deep
+FUR, FUR2, FUR3 = '#66649c', '#8e8cc0', '#474480'          # main, light, deep
 CREAM, CREAM2 = '#fff2da', '#f2d3a4'
-DUSK, DUSK2 = '#43337c', '#7560c4'                          # the dark mask and paws
-INDIGO, INDIGO2, INDIGO3 = '#4053bd', '#7088ea', '#303d9c'
+DUSK, DUSK2 = '#232050', '#4d4a94'                          # the dark mask and paws
+INDIGO, INDIGO2, INDIGO3 = '#322f70', '#4f4c9c', '#262356'
 VERM, VERM2, VERM3 = '#ee4023', '#ff6a3c', '#bf2614'
 PAPER, PAPER2 = '#fffaf0', '#ded8f0'
-STRAW, STRAW2, STRAW3 = '#ffe08e', '#eab64e', '#c98a2c'
+STRAW, STRAW2, STRAW3 = '#615ea8', '#3b387e', '#282558'      # the hat is straw, dyed indigo
+SOLE = '#e8c27a'
 LEAFG, LEAFG2, LEAFG3 = '#58c22e', '#a4ea5a', '#2f8f2e'
 GOLD, GOLD2 = '#ffcf45', '#dc9420'
 INK = '#241b45'
@@ -335,6 +336,7 @@ def sweep(path, r, cols, cuts=(), n=22, sides=24, up=(0, 0, 1), section=None, ma
         q_ = cols[i]
         c.append(rgb(q_) if isinstance(q_, str) else mix(q_[0], q_[1], np.clip((t - b[i]) / (b[i + 1] - b[i]), 0, 1)))
     g.col[:, :3] = np.array(c)[row]
+    g.t = ts[row]                              # where along the length every vertex lies
     return tidy(g.use(mat))
 
 
@@ -482,11 +484,11 @@ def to_drum(g):
 
 
 shell_ = lathe([(0, -.20), (.18, -.20), (.225, -.18), (.262, -.13), (.274, -.08), (.262, -.035), (.250, -.015), (.244, -.004), (.20, -.004), (0, -.004)], 48, 2, sharp=180)
-shell_.paint(VERM).tint(VERM2, lambda v, n: smoothstep(v[:, 2], -.16, -.06) * .6).tint(VERM3, lambda v, n: smoothstep(v[:, 2], -.12, -.18))
+shell_.paint(INDIGO).tint(INDIGO2, lambda v, n: smoothstep(v[:, 2], -.16, -.06) * .6).tint(INDIGO3, lambda v, n: smoothstep(v[:, 2], -.12, -.18))
 m.add(to_drum(shell_.use('bone')), 'drum')
 skin_ = lathe([(0, .012), (.10, .0115), (.20, .008), (.232, .001), (.240, -.010), (.20, -.016), (0, -.016)], 48, 1, sharp=180).paint(PAPER)
 m.add(to_drum(skin_.use('bone')), 'drum')
-for z, r, w, c, mt in ((-.004, .247, .017, INDIGO, 'cloth'), (-.150, .252, .014, GOLD, 'metal')):
+for z, r, w, c, mt in ((-.004, .247, .017, VERM, 'cloth'), (-.150, .252, .014, GOLD, 'metal')):
     m.add(to_drum(ring(r, w, 56, 10, sharp=180).move(0, 0, z).paint(c).use(mt)), 'drum')
 for i in range(16):                            # one even row of gold studs
     a = 2 * math.pi * i / 16
@@ -529,7 +531,7 @@ foot = fuse([ball((.082, .10, .062)).move(LX, -.01, .075), ball((.088, .10, .055
 foot.v[:, 2] = np.maximum(foot.v[:, 2], .030)
 m.add(tidy(foot.grad(INDIGO3, INDIGO2, 'z', .03, .13).use('cloth')), 'foot.L', mirror=True)
 sol = rounded([(0, .10), (.062, .075), (.078, .0), (.092, -.10), (.082, -.19), (.03, -.235), (-.04, -.228), (-.082, -.17), (-.086, -.09), (-.074, .0), (-.058, .075)], 4)
-s_ = extrude(sol, .030, .009, sharp=180).rot(-90, 0, 0).move(LX, 0, .017).paint(STRAW2).use('cloth')
+s_ = extrude(sol, .030, .009, sharp=180).rot(-90, 0, 0).move(LX, 0, .017).paint(SOLE).use('cloth')
 m.add(tidy(s_), 'foot.L', mirror=True)
 FC = Cast(foot)
 for q in (1, -1):
