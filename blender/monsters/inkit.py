@@ -518,9 +518,9 @@ class Chain:
             B.face(b, mq(basis(x[i + 1] - x[i], f) @ basis(s.rest[i + 1] - s.rest[i], s.fc).T))
 
 
-def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=None):
+def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=None, fresh=False):
     """Solve every frame, let the soft parts swing, return the poses. Their controls: c[name] = extra curl.
-    jumps: (from, to) frames in which the body is out of sight and the soft parts simply travel with it."""
+    jumps: (from, to) frames in which the body is out of sight and the soft parts simply travel with it. fresh: does not open in the stance."""
     cs = [fn(f) for f in range(L + 1)]
     body = [solve(c) for c in cs]
     G = {k: np.array([s.goal(B, c.get(k)) for B, c in zip(body, cs)]) for k, s in chains.items()}
@@ -532,6 +532,10 @@ def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=No
         else:
             s.x, s.p = s.home[0].copy(), s.home[1].copy()
             first = False
+        if fresh:                                      # the clip opens in a pose of its own: let the soft parts settle into it
+            s.x, s.p = G[k][0].copy(), G[k][0].copy()
+            for j in range(160):
+                s.step(G[k][0], 0, 1 / 120, 60, caps(body[0]))
         for r in range(5 if loop else 1):
             out = [s.x.copy()]
             for f in range(L):
@@ -1156,6 +1160,47 @@ m.clip('defend', L, keys, guard=(16, 46))
 rest = keys_of(idle, range(0, IDLE + 1, 2), ST)
 park(rest, IDLE, lambda f: (0, 0, .62))
 m.clip('idle', IDLE, rest, loop=True)
+
+# ================================================================ summon: out of the puddle, once round, and the brush has drawn its ring
+L = 54
+K = {0: dict(at=(0, 0, 0), size=(1, 1, 1), hips=(0, .02, -.27, 4, 0, 0), chest=(12, 0, 0), neck=(34, 0, 0), head=(38, 0, 0), ear=(-44, 12), curl=(-12, 0, 0), fl=(.05, -.14, 0, 0), fr=(-.05, -.06, 0, 0), hl=(.05, .05, 0, 0), hr=(-.05, 0, 0, 0)),
+     9: dict(at=(0, 0, 0), size=(1, 1, 1), hips=(0, .05, -.30, 2, 0, 0), chest=(14, 0, 0), neck=(36, 0, 0), head=(30, 0, 0), ear=(-44, 12), curl=(-10, 0, 0), fl=(.05, -.14, 0, 0), fr=(-.05, -.06, 0, 0), hl=(.05, .05, 0, 0), hr=(-.05, 0, 0, 0)),
+     14: dict(at=(0, 0, .30), size=(.94, .94, 1.12), hips=(0, 0, 0, -16, 8, 0), chest=(-6, 0, 4), neck=(-4, 0, 0), head=(6, 0, 0), curl=(-15, 0, 0), fl=(.06, -.20, .24, 45), fr=(-.06, -.14, .20, 40), hl=(.05, .20, .10, 45), hr=(-.05, .22, .12, 45)),
+     19: dict(at=(0, 0, .52), size=(1, 1, 1), hips=(0, 0, 0, -4, 14, 0), chest=(0, 0, 6), neck=(6, 0, 0), head=(6, 0, 0), curl=(-17, 0, 0), ear=(-36, 12), fl=(.06, -.18, .24, 45), fr=(-.06, -.14, .20, 40), hl=(.06, .16, .14, 40), hr=(-.06, .20, .16, 40)),
+     26: dict(at=(0, 0, 0), size=(1, 1, 1), hips=(0, .05, -.25, 4, 0, 0), chest=(10, 0, 0), neck=(20, 0, 0), head=(-6, 0, 0), ear=(-34, 10), curl=(-4, 0, 0), fl=(.07, -.14, 0, 0), fr=(-.07, -.06, 0, 0), hl=(.06, .06, 0, 0), hr=(-.06, .02, 0, 0)),
+     35: dict(hips=(0, .05, -.21, 3, 0, 0), chest=(8, 0, 0), neck=(16, 0, 0), head=(-8, 0, 0), ear=(-26, 8), curl=(3, 0, 0), fl=(.07, -.14, 0, 0), fr=(-.07, -.06, 0, 0), hl=(.06, .06, 0, 0), hr=(-.06, .02, 0, 0)),
+     43: dict(hips=(0, .02, -.08, 1, 0, 0), chest=(-2, 0, 0), neck=(-6, 0, 0), head=(4, 0, 0), ear=(-6, 2), curl=(2, 0, 0), fl=(.03, -.09, .05, 10), fr=(-.02, .0, 0, 0))}
+whirl = lambda f: -270 * (1 - float(smoothstep(f, 9.5, 25.5)))
+
+
+def twist(f, c):
+    c['turn'] = c['turn'] + (0, 0, whirl(f))
+    return {**c, 'tail': c['curl']}
+
+
+smn = bake(solve, controls(STANCE, K, L, twist), L, chains, False, caps, fresh=True)
+keys = keys_of(smn, range(0, L + 1), ST)
+for f in range(0, 34):
+    k = (1 + .05 * math.sin(f * .9)) * (1 - float(smoothstep(f, 20, 32)))
+    keys[f]['fx_pool'] = dict(scale=(k, k, k) if k > .01 else HIDDEN, loc=(0, .04, 0), rot=(0, 0, 2.0 * f))
+up_ = V(0, -GO, -.62)                                   # the same ring of strands, now round the cat itself
+when = [next((f for f in range(9, 30) if whirl(f) + 450 >= A0 + (A1 - A0) * (i + .5) / NS), 28) for i in range(NS)]
+for f in range(10, 45):
+    k = [float(smoothstep(f, w - 1.5, w + .8)) * (1 - float(smoothstep(f, 31 + .8 * i, 36 + .8 * i))) for i, w in enumerate(when)]
+    on = [i for i in range(NS) if k[i] > .03]
+    for i, n in enumerate(sect):
+        if i in on:
+            keys[f][n] = dict(scale=(1, k[i] * .8, max(k[i], .3)), loc=tuple(up_))
+        else:
+            j = min(max(i, on[0]), on[-1]) if on else (0 if f < 25 else NS - 1)
+            keys[f][n] = dict(scale=HIDDEN, loc=tuple(home_[j] - home_[i] + up_))
+for i, (n, d) in enumerate(drops):
+    o = V(d[0], d[1] * 1.0, 0)
+    o = unit(V(math.cos(.7 * i), math.sin(.7 * i), 0))
+    for f, k, z, r in ((11, .3, .05, HIDDEN), (13, .55, .55, 1), (17, .95, .95, 1.05), (22, 1.30, .60, .8), (26, 1.45, .10, HIDDEN)):
+        keys[f][n] = dict(loc=tuple(o * k + V(0, 0, z) - m.bones[n][0]), scale=r)
+park(keys, L, lambda f: (0, 0, .30))
+m.clip('summon', L, keys, land=26)
 
 if __name__ == '__main__':
     if '--count' in sys.argv:
