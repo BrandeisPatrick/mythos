@@ -1,4 +1,4 @@
-"""Pipraptor, Egg Runner: a young chestnut raptor painted in turquoise and coral who still wears half of his spotted egg.
+"""Pipraptor, Egg Runner: a lean chestnut raptor painted in turquoise and coral who still wears half of his spotted egg.
 
 Kit first (soft bodies, paint, motion, shapes), then skeleton, body, paint, head, egg, feathers and gear, effects, clips.
 The body is one continuous skin with an exact smooth surface; every pattern is painted into the texture by a function.
@@ -824,6 +824,7 @@ COCOA = '#5c2c16'
 CORAL, CORAL3 = '#ff6a4d', '#e04a3c'
 TEAL, TEAL2, TEAL3 = '#12b5ad', '#4fe0cf', '#08727f'
 CREAM, CREAM2 = '#fbe3b8', '#e8bd84'
+DARK = '#3a170c'
 INK, GOLD, GOLD2 = '#1c2036', '#ffc23d', '#d98a1c'
 
 # ---------------------------------------------------------------- skeleton
@@ -835,8 +836,8 @@ m.bone('neck1', (0, -.34, .86), (0, -.405, .97), 'chest')
 m.bone('neck2', (0, -.405, .97), (0, -.43, 1.09), 'neck1')
 m.bone('head', (0, -.43, 1.11), (0, -.80, 1.16), 'neck2')
 m.bone('jaw', (0, -.50, 1.135), (0, -.84, 1.09), 'head')
-EYE, ER = V(.130, -.640, 1.238), .092
-ED = unit((.78, -.60, .14))
+EYE, ER = V(.098, -.690, 1.222), .054
+ED = unit((.80, -.60, .08))
 m.bone('lid.L', tuple(EYE), tuple(EYE + V(.06, 0, 0)), 'head')
 m.bone('eye.L', tuple(EYE), tuple(EYE + ED * .05), 'head')
 m.chain('arm', [(.115, -.30, .80), (.245, -.17, .67), (.257, -.35, .575)], 'chest', '.L')
@@ -847,26 +848,27 @@ m.bone('toe.L', (.19, .03, .055), (.19, -.14, .03), 'foot.L')
 m.mirror_bones()
 TAIL = [(0, .22, .74), (0, .42, .745), (0, .62, .76), (0, .82, .80), (0, 1.02, .87), (0, 1.21, .97), (0, 1.38, 1.10)]
 tail = m.chain('tail', TAIL, 'hips')
-HC = V(0, -.462, 1.240)                    # middle of the egg on his head
+HC = V(0, -.468, 1.236)                    # middle of the egg on his head
 m.bone('helm', tuple(HC), tuple(HC + V(0, 0, .2)), 'head')
 
 # ---------------------------------------------------------------- body
 spine = Limb([(0, -.45, 1.17), (0, -.425, 1.07), (0, -.40, .97), (0, -.32, .86), (0, -.20, .79), (0, -.04, .75), (0, .12, .735), *TAIL[1:-1], (0, 1.36, 1.085)],
-             [.085, .080, .086, (.125, .11), (.150, .125, .150), (.150, .125, .155), (.150, .125, .14), (.098, .095, .10), (.072, .074), (.057, .06), (.045, .048), (.034, .037), .020],
+             [.076, .066, .070, (.106, .100), (.128, .118, .140), (.116, .104, .122), (.122, .108, .112), (.080, .080, .082), (.060, .062), (.049, .051), (.040, .042), (.031, .034), .020],
              bones=['head', 'neck2', 'neck1', 'chest', 'belly', 'hips', *tail], up=(0, .6, .8))
 leg = Limb([(.115, .10, .72), (.165, .03, .60), (.188, -.085, .475), (.19, .03, .34), (.19, .125, .235), (.19, .085, .135), (.19, .03, .060)],
-           [(.092, .125), (.106, .145), (.080, .094), (.056, .066), (.040, .043), (.036, .036), (.042, .042)], k=.075, bones=['leg1.L', 'leg2.L', 'foot.L'], up=(0, -1, .3), soft=.7)
+           [(.080, .118), (.094, .142), (.066, .084), (.046, .060), (.033, .037), (.031, .032), (.040, .041)], k=.075, bones=['leg1.L', 'leg2.L', 'foot.L'], up=(0, -1, .3), soft=.7)
 toes = [Limb([(.19, .035, .062), (.19 + a * .5, -.045, .058), (.19 + a, -.125 + abs(a) * .5, .036)], [.036, .036, .027], k=.030, bones=['foot.L', 'toe.L'], soft=.6) for a in (.062, -.012)]
 spur = Limb([(.185, .03, .085), (.135, -.01, .095), (.118, -.045, .115)], [.030, .030, .026], k=.03, bones=['toe.L'])
 arm = Limb([(.10, -.29, .80), (.182, -.235, .738), (.245, -.17, .675), (.254, -.26, .617), (.257, -.35, .577), (.257, -.40, .565)],
            [.052, .048, .041, .042, .033, .034], k=.035, bones=['arm1.L', 'arm2.L', 'hand.L'], up=(1, 0, .2), soft=.8)
 fing = [Limb([(.257 + a * .4, -.39, .565), (.257 + a, -.45, .563 - abs(a) * .2), (.257 + a * 1.25, -.485, .540)], [.022, .021, .017], k=.022, bones=['hand.L']) for a in (.034, 0, -.034)]
-skull = Ell((0, -.51, 1.225), (.182, .20, .155), k=.06, bones=['head'])
-snout = Limb([(0, -.56, 1.215), (0, -.68, 1.185), (0, -.78, 1.168), (0, -.832, 1.160)], [(.155, .115, .055), (.128, .092, .050), (.104, .072, .044), (.080, .052, .036)], k=.07, bones=['head'])
-mound = Ell(EYE - ED * .020, ER * 1.10, k=.045, bones=['head'])
-cheek = Ell((.105, -.60, 1.155), (.060, .075, .045), k=.05, bones=['head'])
-nose = Ell((.044, -.832, 1.196), (.028, .034, .024), k=.03, bones=['head'])
-body = Body(spine, *two(leg, *toes, spur, arm, *fing), skull, snout, *two(mound, nose, cheek))
+skull = Ell((0, -.51, 1.222), (.140, .19, .128), k=.06, bones=['head'])
+snout = Limb([(0, -.56, 1.210), (0, -.70, 1.184), (0, -.82, 1.164), (0, -.905, 1.152)], [(.124, .100, .055), (.100, .080, .050), (.076, .060, .042), (.054, .040, .032)], k=.07, bones=['head'])
+mound = Ell(EYE - ED * .016, ER * 1.12, k=.035, bones=['head'])
+brow = Limb([(.104, -.600, 1.276), (.122, -.668, 1.272), (.104, -.738, 1.246), (.064, -.800, 1.218)], [.020, .025, .021, .012], k=.020, bones=['head'])  # a hard ridge that shades the eye
+cheek = Ell((.088, -.60, 1.150), (.050, .080, .042), k=.05, bones=['head'])
+nose = Ell((.030, -.890, 1.178), (.020, .030, .017), k=.03, bones=['head'])
+body = Body(spine, *two(leg, *toes, spur, arm, *fing), skull, snout, *two(mound, brow, nose, cheek))
 skin = body.mesh(.0148, tau=.05)
 
 
@@ -909,11 +911,13 @@ def skin_paint(p, q):
     col = lay(col, thigh, onleg)
     col = lay(col, base, onarm)
     # head: cream lips and cheeks, a turquoise blaze from egg to nose, a dark ring round the eye
-    hc = lay(base, CREAM, edge(1.176 + .10 * smoothstep(-p[:, 1], .62, .40) * 0 - .030 * smoothstep(-p[:, 1], .66, .84) - p[:, 2] + .0))
-    hc = lay(hc, TEAL, edge(.052 * smoothstep(-p[:, 1], .845, .60) - .004 - ax) * (p[:, 2] > 1.18))
+    hc = lay(base, CREAM, edge(1.166 - .030 * smoothstep(-p[:, 1], .66, .90) - p[:, 2]))
+    hc = lay(hc, TEAL, edge(.046 * smoothstep(-p[:, 1], .915, .62) - .004 - ax) * (p[:, 2] > 1.17))
     e = np.linalg.norm((m_ - EYE - ED * .03) @ frame_of(ED, (0, 0, 1)) * (0, 1, 1), axis=1)
-    hc = lay(hc, TEAL3, edge(ER * 1.16 - e) * (np.linalg.norm(m_ - EYE, axis=1) < ER * 1.5))
-    hc = lay(hc, INK, edge(1 - np.linalg.norm((m_ - (.050, -.862, 1.204)) / (.015, .03, .010), axis=1), .15))
+    u = -p[:, 1] - .69                                    # war paint: a dark band through the eye, back under the shell and down to the lip
+    hc = lay(hc, DARK, edge(.040 - .020 * smoothstep(np.abs(u), .03, .13) - np.abs(p[:, 2] - 1.222 + .30 * u * (u > 0) + .10 * u * (u < 0))) * edge(.125 - u) * (ax > .045))
+    hc = lay(hc, DARK, edge(ER * 1.20 - e) * (np.linalg.norm(m_ - EYE, axis=1) < ER * 1.6))
+    hc = lay(hc, INK, edge(1 - np.linalg.norm((m_ - (.036, -.918, 1.182)) / (.010, .022, .007), axis=1), .15))
     return np.where(head[:, None], hc, col)
 
 
@@ -921,25 +925,25 @@ painted(skin, skin_paint)
 m.add(skin)
 
 # ---------------------------------------------------------------- mouth
-jaw = Body(Limb([(0, -.49, 1.130), (0, -.60, 1.118), (0, -.72, 1.106), (0, -.800, 1.102)], [(.120, .018, .054), (.116, .018, .052), (.094, .016, .044), (.070, .014, .034)], k=.03, bones=['jaw']))
+jaw = Body(Limb([(0, -.49, 1.130), (0, -.62, 1.116), (0, -.76, 1.102), (0, -.872, 1.098)], [(.098, .018, .050), (.092, .018, .048), (.070, .015, .038), (.048, .012, .026)], k=.03, bones=['jaw']))
 jg = jaw.mesh(.0125)
-m.add(painted(jg, lambda p, q: lay(np.tile(rgb(CREAM), (len(p), 1)), '#c8324a', edge(p[:, 2] - pchip(np.array([.49, .60, .72, .82]), np.array([1.134, 1.124, 1.111, 1.106]), -p[:, 1])))))
-tongue = ball((.055, .12, .014), 20, 12).rot(5, 0, 0).move(0, -.65, 1.126)
+m.add(painted(jg, lambda p, q: lay(np.tile(rgb(CREAM), (len(p), 1)), '#c8324a', edge(p[:, 2] - pchip(np.array([.49, .62, .76, .89]), np.array([1.134, 1.122, 1.107, 1.102]), -p[:, 1])))))
+tongue = ball((.042, .13, .013), 20, 12).rot(5, 0, 0).move(0, -.68, 1.122)
 m.add(tongue.paint('#ff8f8f').surface('smooth'), 'jaw')
 
 # ---------------------------------------------------------------- eyes
-IR = '#ffb52e'
+SLANT = -16                                # how fierce the lids fall towards the nose
 
 
 def eye_paint(p, q):
     d = unit(q)
     a = np.degrees(np.arccos(np.clip(-d[:, 1], -1, 1)))
     x, z = d[:, 0], d[:, 2]
-    col = np.tile(rgb('#fffaf0'), (len(p), 1))
-    col = lay(col, '#7a3208', edge((50 - a) * rad(1) * ER, .002))
-    col = lay(col, ramp((z + .55) / 1.1, (0, '#ffd75a'), (.6, '#ff9a1f'), (1, '#c9560f')), edge((46 - a) * rad(1) * ER, .002))
-    col = lay(col, INK, edge(1 - np.hypot(x / .37, z / .50), .03))
-    for cx, cz, r in ((-.24, .28, .165), (.19, -.24, .085)):
+    col = np.tile(rgb('#2a0f08'), (len(p), 1))
+    col = lay(col, '#8a3608', edge((68 - a) * rad(1) * ER, .002))
+    col = lay(col, ramp((z + .55) / 1.1, (0, '#ffe27a'), (.55, '#ffab24'), (1, '#d8600f')), edge((62 - a) * rad(1) * ER, .002))
+    col = lay(col, INK, edge(1 - np.hypot(x / .15, z / .70), .05))
+    for cx, cz, r in ((-.26, .16, .11),):
         col = lay(col, '#ffffff', edge(1 - np.hypot(x - cx, z - cz) / r, .05))
     return col
 
@@ -968,10 +972,14 @@ def lid(c, d, R, a0, col, line, thick=.012, tilt=0.0):
     return g.surface('smooth').aim(c, np.cross(d, S), d)
 
 
-m.add(lid(EYE, ED, ER * 1.03, 66, CORAL3, INK, tilt=-12), 'lid.L', mirror=True)
+m.add(lid(EYE, ED, ER * 1.04, 24, HIDE3, INK, .009, tilt=SLANT), 'lid.L', mirror=True)
+g = lid(V(0, 0, 0), V(0, -1, 0), ER * 1.035, 40, HIDE3, INK, .008)       # the lower lid, still
+g.v = g.v * (-1, 1, -1)
+g = g.rot(0, SLANT, 0)
+m.add(g.aim(EYE, np.cross(ED, unit(np.cross((0, 0, 1), ED))), ED), 'head', mirror=True)
 
 # ---------------------------------------------------------------- the egg
-ER0, TOP, LOW, TILT = .243, 1.20, 1.02, -25.0
+ER0, TOP, LOW, TILT = .205, 1.16, 1.04, -22.0
 TEETH = 9
 
 
@@ -993,14 +1001,18 @@ SPOTS = [(-90, 47, .115, 1), (-20, 30, .075, 0), (35, 62, .12, 1), (95, 34, .105
 
 def egg_paint(p, q):
     d = unit(q / (1, 1, 1.1))
-    col = lay(np.tile(rgb('#ffe9c2'), (len(p), 1)), '#dda869', smoothstep(-q[:, 2] / ER0, -.3, .9) * .55)
+    col = lay(np.tile(rgb('#ecd3a2'), (len(p), 1)), '#b57f45', smoothstep(-q[:, 2] / ER0, -.3, .9) * .55)
     for th, ph, r, big in SPOTS:
         c = unit(egg_at(np.array(rad(th)), np.array(float(ph))) / (1, 1, 1.1))
         a = np.arccos(np.clip(d @ c, -1, 1))
         rr = r * 2.35
-        col = lay(col, TEAL if big else CORAL, edge((rr - a) * ER0))
+        col = lay(col, TEAL3 if big else '#a8382a', edge((rr - a) * ER0))
         if big:
-            col = lay(col, TEAL2, edge((rr * .52 - a) * ER0))
+            col = lay(col, TEAL, edge((rr * .55 - a) * ER0))
+    th, ph = np.arctan2(d[:, 1], d[:, 0]), np.degrees(np.arccos(np.clip(d[:, 2], -1, 1)))
+    for t0, top, amp in ((-1.92, 34, .10), (-.60, 52, .07), (.85, 40, .09), (2.55, 48, .08), (3.9, 60, .06)):   # old cracks that run up from the broken rim
+        off = (th - t0 - amp * zig((ph - top) / 26) + np.pi) % (2 * np.pi) - np.pi
+        col = lay(col, '#5a3216', edge(ER0 * (.020 * smoothstep(ph, top, 100) + .004 - np.abs(off) * np.sin(np.radians(ph))), .0015) * edge((ph - top) * .01, .01) * (ph < 112))
     e = q[:, 0] ** 2 + q[:, 1] ** 2 + (q[:, 2] / np.where(q[:, 2] > 0, TOP, LOW)) ** 2
     return lay(col, '#ffdca6', edge(ER0 * .985 - np.sqrt(e), .001))
 
@@ -1046,8 +1058,14 @@ claw('toe.L', [(.119, -.035, .114), (.112, -.085, .150), (.108, -.140, .140), (.
 for a in (.034, 0, -.034):
     x = .257 + a * 1.25
     claw('hand.L', [(x, -.478, .543), (x + a * .2, -.512, .533), (x + a * .3, -.538, .505)], [(.0135, .0135), (.011, .012), (0, 0)])
-for x, y, l in ((.040, -.858, .014), (.078, -.815, .018), (.094, -.755, .013)):
-    m.add(horn([(x, y, 1.150), (x, y, 1.135), (x * .97, y, 1.127 - l)], [(.011, .009), (.010, .008), (0, 0)], 12, 4, up=(1, 0, 0)).paint('#fffaf0').use('bone'), 'head', mirror=True)
+for i, l in enumerate((.022, .027, .021, .026, .019, .022, .015)):   # an even row of small fangs along the lip, and the lower ones between them
+    y = -.900 + .040 * i
+    x = float(pchip(np.array([.60, .70, .82, .905]), np.array([.098, .086, .062, .036]), np.array([-y]))[0])
+    m.add(horn([(x, y, 1.142 - .02 * i / 6), (x * 1.02, y, 1.126 - .012 * i / 6), (x * .99, y + .006, 1.120 - l - .008 * i / 6)], [(.0100, .0115), (.0085, .010), (0, 0)], 12, 4, up=(1, 0, 0)).paint('#fff4dc').use('bone'), 'head', mirror=True)
+for i, l in enumerate((.020, .015, .018, .014)):
+    y = -.862 + .052 * i
+    x = float(pchip(np.array([.60, .76, .872]), np.array([.076, .058, .034]), np.array([-y]))[0])
+    m.add(horn([(x, y, 1.098 + .006 * i), (x, y, 1.110 + .006 * i), (x * .98, y + .004, 1.114 + l + .006 * i)], [(.0090, .0100), (.0075, .009), (0, 0)], 12, 4, up=(1, 0, 0)).paint('#fff4dc').use('bone'), 'jaw', mirror=True)
 
 
 # ---------------------------------------------------------------- feathers and gear
@@ -1066,6 +1084,11 @@ for i in range(5):                                         # broad quills along 
     L = .185 + .085 * f
     pts = [b, b + d * L * .5 + V(.018, 0, .022), b + d * L + V(.012, 0, -.004)]
     m.add(painted(feather(pts, .078 + .012 * f, .014, unit(V(.45, .25, .85)) + V(0, 0, .0)), plume), 'arm2.L', mirror=True)
+for i, (b, bone, L) in enumerate((((0, -.330, 1.050), 'neck1', .150), ((0, -.268, .965), 'neck1', .185), ((0, -.170, .915), 'chest', .190), ((0, -.060, .880), 'chest', .165))):
+    for q in ((0,) if i in (0, 3) else (-1, 1)):            # a wild mane of quills down the nape
+        d = unit(V(q * .42, .86, .52 - .10 * i))
+        b_ = V(*b) + V(q * .030, 0, -.012)
+        m.add(painted(feather([b_ - d * .03, b_ + d * L * .5 + V(0, 0, .014), b_ + d * L], .058, .013, unit(np.cross(V(1, 0, 0), d)) + V(q * .3, 0, 0)), plume), bone)
 te, td = V(*TAIL[-1]), unit(V(*TAIL[-1]) - V(*TAIL[-2]))
 for i, a in enumerate((-50, 50, -25, 25, 0)):              # a fan at the end of the tail
     s0, u0 = V(math.sin(rad(a)), 0, 0), td * math.cos(rad(a))
@@ -1087,7 +1110,7 @@ m.add(painted(band(body, spine, .172, .070, .015, 64), strap))
 m.add(painted(band(body, leg, .845, .050, .012, 36), strap), mirror=True)
 m.add(painted(band(body, arm, .80, .040, .011, 32), strap), mirror=True)
 # an amber drop on the breast
-c, nr = body.cast(V(0, -.80, .835), V(0, 1, .12))
+c, nr = body.cast(V(0, -.80, .770), V(0, 1, .12))
 c, nr = c[0] + nr[0] * .006, nr[0]
 m.add(lathe([(0, -.01), (.050, -.01), (.054, .006), (.050, .018), (.040, .020)], 36, sharp=180).aim(c, nr).paint(GOLD).use('metal').surface('smooth'), 'chest')
 m.add(ball((.040, .040, .024), 28, 14).aim(c + nr * .014, nr).paint('#ff8a1e').tint('#ffd36a', lambda v, n: smoothstep(n[:, 2], -.2, 1)).use('gem').surface('smooth'), 'chest')
@@ -1145,11 +1168,10 @@ def lids(a):
 look = lambda a, b: both('eye', 0, 0, 0)
 idle_keys = {
     14: {'head': (0, 0, 0), 'neck2': (0, 0, 0)}, 24: {'head': (-3, 9, 12), 'neck2': (0, 0, 8)}, 36: {'head': (-3, 9, 12), 'neck2': (0, 0, 8)},
-    44: {'head': (5, 0, 0), 'neck2': (3, 0, 0), 'helm': (0, 0, 0)}, 50: {'head': (7, 0, 0), 'helm': dict(rot=(13, 0, 0), loc=(0, -.012, -.012))},
-    55: {'head': (-13, 0, 0), 'neck2': (-6, 0, 0), 'helm': dict(rot=(13, 0, 0), loc=(0, -.012, -.012))}, 59: {'head': (6, 0, 0), 'neck2': (2, 0, 0), 'helm': dict(rot=(-5, 0, 0), loc=(0, .01, .03))},
-    64: {'head': (-2, 0, 0), 'neck2': (0, 0, 0), 'helm': dict(rot=(0, 0, 0), loc=(0, 0, 0))}, 70: {'head': (0, 0, 0)},
+    42: {'head': (3, 0, 0), 'neck2': (2, 0, 0)}, 47: {'head': (5, -7, -13), 'neck2': (4, 0, -8), 'jaw': (0, 0, 0)}, 53: {'head': (4, -7, -13), 'neck2': (4, 0, -8), 'jaw': (13, 0, 0)},
+    58: {'head': (5, -6, -11), 'neck2': (4, 0, -7), 'jaw': (0, 0, 0)}, 70: {'head': (0, 0, 0), 'neck2': (0, 0, 0)},
 }
-for f, a in ((7, 0), (10, 74), (11, 74), (14, 0), (46, 0), (50, 40), (55, 74), (59, 0)):
+for f, a in ((7, 0), (10, 74), (11, 74), (14, 0), (44, 0), (49, 10), (57, 10), (61, 0), (74, 0), (77, 74), (78, 74), (81, 0)):
     idle_keys.setdefault(f, {}).update(lids(a))
 IDLE = mo.clip('idle', 90, idle_keys, live=idle, loop=True)
 
@@ -1211,7 +1233,7 @@ for q, s_ in (('L', -.07), ('R', .07)):
     foot(46, q, 0, -2.70, .02, 0, 0, 0)
     foot(51, q, 0, -2.70, 0, 0)
 at(33, chest=(12, 0, 0), neck1=(6, 0, 0), neck2=(8, 0, 0), head=(2, 0, 0), jaw=(8, 0, 0)); at(37, chest=(16, 0, 0), neck1=(16, 0, 0), neck2=(16, 0, 0), head=(12, 0, 0), jaw=(24, 0, 0)); at(41, chest=(14, 0, 0), neck1=(14, 0, 0), neck2=(14, 0, 0), head=(12, 0, 0), jaw=(20, 0, 0))
-arms(33, -20, 0, -10, -10); arms(37, 58, 0, 42, 20); arms(41, 52, 0, 36, 16)
+arms(33, -20, 0, -10, -10); arms(37, -26, 0, -36, -10); arms(41, -22, 0, -32, -8)
 tails(33, -6, -4, 0, 0, 0, 0); tails(37, 12, 10, 8, 6, 4, 0); tails(41, 14, 12, 8, 6, 4, 0)
 hips(47, 0, -2.62, -.20, 10); hips(51, 0, -2.62, -.16, 10)
 at(47, chest=(8, 0, 0), neck1=(8, 0, 0), neck2=(-4, 0, 0), head=(-12, 0, 0), jaw=(4, 0, 0)); at(52, chest=(8, 0, 0), neck1=(6, 0, 0), neck2=(-2, 0, 0), head=(-10, 0, 0), jaw=(0, 0, 0))
@@ -1223,7 +1245,7 @@ for q, d in (('L', 0), ('R', 1)):
 at(60, chest=(6, 0, 0), head=(-10, 0, 0)); at(69, chest=(6, 0, 0), head=(-8, 0, 0), neck1=(4, 0, 0)); arms(60, 26); arms(69, 14)
 for f, a in ((26, 0), (29, 12), (41, 12), (46, 0), (54, 0), (56, 74), (58, 0)):
     kp.setdefault(f, {}).update(lids(a))
-for f, x in ((44, 0), (47, 16), (52, 0)):
+for f, x in ((44, 0), (47, 4), (52, 0)):
     at(f, helm=(x, 0, 0))
 
 keys = kp
@@ -1311,7 +1333,7 @@ mo.clip('attack', 78, keys, fx=fx, hit=37)
 
 # ================================================================ defend: into the egg
 kp = {}
-KE = 1.95                                     # the closed egg against the half he wears
+KE = .474 / ER0                                     # the closed egg against the half he wears
 CZ = LOW * ER0 * KE + .01
 SHUT, OPEN = 14, 47
 
@@ -1440,4 +1462,4 @@ fx = [dict(bone='fx_wind1', start=1, peak=6, hold=BO - 2, end=BO + 7, loc=(0, 0,
 mo.clip('summon', SL, kp, fx=fx, after=joined(IDLE[0], SL, 14, hatch))
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_dist=.3, ao_tint='#6a3a40', card=dict(clip='attack', frame=36, yaw=50, pitch=9, zoom=1.1, shift=(-.075, .055)))
+    m.finish(soft=1, ao=.35, ao_dist=.3, ao_tint='#6a3a40', card=dict(clip='summon', frame=46, yaw=36, pitch=-3, zoom=1.5, shift=(-.085, 0)))
