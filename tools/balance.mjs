@@ -15,6 +15,10 @@ if (arg.includes('plan')) {
     if (m && !cards.some((c) => c.slug === m[1])) cards.push({ slug: m[1], deck, level: +m[2], atk: +m[3], defense: +m[4] });
   }
 }
+if (arg.includes('plan')) for (const n of Object.keys(STYLES)) if (cards.filter((c) => c.deck === n).length < 3) { // no monsters planned yet: use typical ones
+  cards = cards.filter((c) => c.deck !== n);
+  for (const [level, atk, defense] of [[4, 1700, 1300], [3, 1500, 1700], [5, 2100, 2200], [6, 2400, 1800], [7, 2700, 2400], [8, 2950, 2250]]) cards.push({ slug: `${n}${level}`, deck: n, level, atk, defense });
+}
 const names = Object.keys(STYLES).filter((n) => cards.some((c) => c.deck === n)), of = (n) => cards.filter((c) => c.deck === n);
 const win = Object.fromEntries(names.map((n) => [n, {}])), len = {};
 let first = 0, all = 0, why = {};
