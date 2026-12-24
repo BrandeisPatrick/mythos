@@ -85,7 +85,7 @@ function play(m, name, fade = 0.15) {
 // ------------------------------------------------------------ the world
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
@@ -111,7 +111,10 @@ export function createWorld(canvas) {
       o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
     });
     root.add(gltf.scene);
-    return { name, info, root, sky, env: pmrem.fromEquirectangular(sky).texture };
+    // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
+    const q = g.getImageData(0, 0, 32, 10).data; let light = 0; for (let i = 0; i < q.length; i += 4) light += (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 255 / (q.length / 4);
+    return { name, info, root, sky, light, env: pmrem.fromEquirectangular(sky).texture };
   }
   async function setGround(name) {
     if (asked === name) return; asked = name;
@@ -120,12 +123,12 @@ export function createWorld(canvas) {
     if (!g || asked !== name) return;
     if (ground) { await tween(0.45, (t) => { veil = t; }); scene.remove(ground.root); }
     ground = g; const i = g.info;
-    scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = i.env ?? 0.9;
+    scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
     scene.backgroundRotation.y = scene.environmentRotation.y = i.turn ?? 0;
     scene.fog = i.fog ? new THREE.Fog(i.fog[0], i.fog[1], i.fog[2]) : null;
-    sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = i.sun?.power ?? 3; sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
+    sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = (i.sun?.power ?? 3) * lerp(1, 0.7, g.light); sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
     fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
-    dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * 1.25; lamp.intensity = i.lamp ?? 1.5;
+    dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * lerp(1.3, 1, g.light); lamp.intensity = i.lamp ?? lerp(1.7, 0.45, g.light);
     specks(i.specks);
     if (veil) tween(0.7, (t) => { veil = 1 - t; });
   }
