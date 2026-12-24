@@ -13,12 +13,12 @@
   <h1 class="off">Mythos duel</h1>
   <canvas id="view" aria-hidden="true"></canvas>
   <div id="mat"><div id="b1"></div><div id="f1"></div><div id="f0"></div><div id="b0"></div><button class="yard" data-p="1"><span>0</span></button><button class="yard" data-p="0"><span>0</span></button></div>
-  <div id="phase"><b id="turn">1</b><ol><li data-phase="main" aria-label="Main phase" title="Main phase"></li><li data-phase="battle" aria-label="Battle phase" title="Battle phase"></li><li data-phase="end" aria-label="End" title="End"></li></ol></div>
+  <div id="phase"><span>Turn</span><b id="turn">1</b><ol><li data-phase="main"><span>Main</span></li><li data-phase="battle"><span>Battle</span></li><li data-phase="end"><span>End</span></li></ol></div>
   <section class="plate" id="top"><i class="face" id="face1"></i><div class="in"><b id="who1" class="off">Rival</b><span class="life" id="life1">8000</span><i class="gauge" id="bar1"><i></i></i></div><div class="counts" id="backs"></div></section>
   <section class="plate" id="low"><i class="face" id="face0"></i><div class="in"><b id="who0" class="off">You</b><span class="life" id="life0">8000</span><i class="gauge" id="bar0"><i></i></i></div><div class="counts" id="count0"></div></section>
   <svg id="arrows" aria-hidden="true"><path/><path/></svg>
   <aside id="info"><div id="big"></div><div id="say"><div id="fx"></div><b id="title"></b><p id="lore"></p><p id="hint" class="off" role="status"></p></div></aside>
-  <div id="side"><button id="book" class="round" aria-label="Log" title="Log"></button><button class="gear" aria-label="Settings" title="Settings"></button><button id="end" aria-label="End turn" title="End turn"></button></div>
+  <div id="side"><button id="book" class="round" aria-label="Log" title="Log"></button><button class="gear" aria-label="Settings" title="Settings"></button><button id="end" aria-label="End turn" title="End turn"><span>End<br>turn</span></button></div>
   <div id="hand"></div>
   <div id="acts" role="group" aria-label="Moves"></div>
   <div class="vs" id="vs0"></div><div class="vs" id="vs1"></div><div id="harm"></div><button id="skip" aria-label="Skip" title="Skip"></button>
@@ -29,7 +29,7 @@
 <section id="start"><button class="gear" aria-label="Settings" title="Settings"></button><img id="logo" src="assets/ui/logo.webp" alt="Mythos" width="940" height="380">
   <div id="hero"><h2 id="ask">Choose your deck</h2><em id="way"></em><div id="plan"></div></div>
   <div id="decks" role="group" aria-label="Decks"></div>
-  <div id="launch"><div id="mode" role="group" aria-label="Opponent"><button id="solo" aria-pressed="true" aria-label="Against the computer" title="Against the computer"></button><button id="friend" aria-pressed="false" aria-label="With a friend" title="With a friend"></button></div><button id="play" class="btn">Duel</button></div>
+  <div id="launch"><div id="mode" role="group" aria-label="Opponent"><button id="solo" aria-pressed="true" aria-label="Against the computer" title="Against the computer"><span>Computer</span></button><button id="friend" aria-pressed="false" aria-label="With a friend" title="With a friend"><span>Friend</span></button></div><button id="play" class="btn">Duel</button></div>
 </section>
 <section id="room" hidden><div class="slab"><h2 id="roomsay">Play a friend</h2><p id="code"></p><div class="line" id="hosting"><button id="copy" class="btn">Copy link</button></div>
   <form id="joining"><label for="typed" class="off">Have a code?</label><input id="typed" placeholder="CODE" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Join</button></form><button id="leave">Back</button></div></section>
