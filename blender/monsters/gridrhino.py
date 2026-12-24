@@ -259,11 +259,16 @@ class Player(Monster):
                             new[i] = new[i - 1] + d.normalized() * ln[i - 1]
                     x, old = new, x
                 return x, old
+            x = [D[bones[0], L] @ p for p in r]  # hanging still in the stance, where every clip ends
+            old = list(x)
+            for _ in range(80):
+                x, old = step(x, old, L, L)
+            still = list(x)
             x = [D[bones[0], 0] @ p for p in r]
             old = list(x)
             for _ in range(80):
                 x, old = step(x, old, 0, 0)
-            still, path = list(x), {0: list(x)}
+            path = {0: list(x)}
             old = list(x)
             for lap in range(3 if loop else 1):
                 for f in range(1, L + 1):

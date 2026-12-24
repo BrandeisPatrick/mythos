@@ -1258,12 +1258,12 @@ class Monster:
             t.setdefault(L, zero)
         fo, fh = sorted(off), sorted(hold)
         ease = lambda f, fr, val: np.interp(f, fr, val) if len(fr) < 2 else _ease(f, fr, val)
-        sc, poses, foot0 = bpy.context.scene, {}, None
+        sc, poses = bpy.context.scene, {}
+        sc.frame_set(L)  # every clip ends in the stance, but an entrance may begin lying down or in the air
+        foot0 = pbs[2].matrix.copy()
         for f in sorted(set(range(0, L + 1, 2)) | {L}):
             sc.frame_set(f)
             m = [b.matrix.copy() for b in pbs]
-            if foot0 is None:
-                foot0 = m[2].copy()
             base = par.matrix @ par.bone.matrix_local.inverted()
             P, K, E = m[0].translation, m[1].translation, m[2].translation
             o = Vector([ease(f, fo, [off[q][k] for q in fo]) for k in range(3)])

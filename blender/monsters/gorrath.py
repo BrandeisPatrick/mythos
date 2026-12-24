@@ -231,12 +231,17 @@ class Colossus(Monster):
                     x, old = new, x
                 return x, old
             b0 = bones[0]
+            x = [D[b0, L] @ p for p in r]  # hanging still in the stance, where every clip ends
+            old = list(x)
+            for _ in range(160):
+                x, old = step(x, old, D[b0, L], D[b0, L], L, L, .93)
+            still = list(x)
             x = [D[b0, 0] @ p for p in r]
             old = list(x)
             for _ in range(160):
                 x, old = step(x, old, D[b0, 0], D[b0, 0], 0, 0, .93)
             old = list(x)
-            still, path = list(x), {0: list(x)}
+            path = {0: list(x)}
             for lap in range(3 if loop else 1):
                 for f in range(1, L + 1):
                     x, old = step(x, old, D[b0, f - 1], D[b0, f], f - 1, f)
