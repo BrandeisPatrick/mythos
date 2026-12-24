@@ -277,7 +277,9 @@ for dr in (1, -1):                                                       # the w
 # glaze poured over its upper third
 n = 60
 x = np.linspace(-1, 1, n)
-top = np.array([O_[np.argmin(np.abs(np.arctan2(O_[:, 0], O_[:, 1] - .18) - v))] for v in np.linspace(-1.50, 1.50, n)])
+x = SW * .985 * sin(x * pi / 2 * .985)
+up_ = O_[O_[:, 1] > .18 - 1e-9]; up_ = up_[np.argsort(up_[:, 0])]
+top = np.stack([x, np.interp(x, up_[:, 0], up_[:, 1])], 1)
 low = .30 - .62 * drops((top[:, 0] / SW * .5 + .5) * 2 * pi, 5, 2) * (1 - .35 * np.abs(top[:, 0] / SW) ** 2)
 rows = []
 for k, h in ((0, .02), (0, .075), (.04, .098), (.3, .110), (.6, .112), (.85, .114), (.95, .108), (1.0, .080), (1.0, .03)):
@@ -453,4 +455,4 @@ if __name__ == '__main__':
         v = (('body', 25, 6), ('body', 155, 8), ('head', 25, 3), ('chest', 20, 4))
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 700)
     else:
-        m.finish(card=dict(clip='defend', frame=8, yaw=24, pitch=-1, zoom=1.12, shift=(-.02, 0)), ao_tint='#7a2a4a', ao=0 if '--draft' in sys.argv else .5)
+        m.finish(card=dict(clip='defend', frame=8, yaw=24, pitch=-1, zoom=1.44, shift=(.03, -.012)), ao_tint='#7a2a4a', ao=0 if '--draft' in sys.argv else .5)

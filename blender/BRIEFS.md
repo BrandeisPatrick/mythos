@@ -51,6 +51,14 @@ The silhouette must differ strongly from every monster already in `assets/monste
 
 ATK / DEF are the card values. Heights are what the design should measure in Blender.
 
+## Change of plan (newest word from the project owner, stands above everything below)
+The game is now **live 3D**: monsters stand on a battleground and fight there. So:
+1. **No more battle strips.** Stop strips that are rendering, do not commit any. Needed per monster: script, `<slug>.glb`, `<slug>.json`, `<slug>_art.png` and `<slug>_web.glb` (`node tools/web.mjs <slug>`, pull first: it makes a lighter model now).
+2. **Every monster gets a fourth clip, `summon`**: its own entrance, 1.3 to 2.2 s, on its card, ending exactly in the first pose of `idle`. It shows who the monster is (a dragon unfolds its wings and roars, a knight rises from one knee and draws the blade, a machine unfolds and powers up). The game adds the light column and lets the body appear from the ground up during the first second, so do not scale it from nothing. Same `play(...)`/clip call as the others, name `summon`, no loop; it must end up in the GLB and in the JSON `clips`.
+3. `defend` now plays on **every** attack on the monster, whatever its position.
+4. More serious: noble, dangerous, mythic. No cute faces, no jokes.
+Work in this order: first add `summon` to the monsters you have already finished (rebuild, web model, one commit each, push at once), then finish the one you are on.
+
 ## Dragon
 
 - **quarrix** "Quarrix, Geode Hatchling". EARTH, level 3, 1400 / 1900, melee, small, 1.4 m. A squat wingless baby drake inside a round
