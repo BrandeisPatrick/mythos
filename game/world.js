@@ -157,12 +157,7 @@ export function createWorld(canvas) {
     return faces.get(key);
   }
   const rule = (g, c, w, i) => { g.strokeStyle = c; g.lineWidth = w; g.strokeRect(i, i, 256 - 2 * i, 366 - 2 * i); };
-  const back = () => paint('back', (g) => {
-    g.fillStyle = '#17131c'; g.fillRect(0, 0, 256, 366); rule(g, '#a8854a', 7, 6); rule(g, '#54432a', 2, 18);
-    g.translate(128, 183); g.strokeStyle = '#a8854a'; g.lineWidth = 3;
-    for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, -34); g.lineTo(9, -62); g.lineTo(0, i % 2 ? -78 : -96); g.lineTo(-9, -62); g.closePath(); g.stroke(); }
-    g.beginPath(); g.arc(0, 0, 30, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 102, 0, 7); g.stroke();
-  });
+  const back = () => paint('back', (g, done) => { g.fillStyle = '#17131c'; g.fillRect(0, 0, 256, 366); const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 256, 366); done(); }; im.src = 'assets/ui/back.webp'; });
   const front = (card) => paint(card.slug, (g, done) => {
     const [bg] = DECK[card.deck] ?? ['#444'];
     g.fillStyle = bg; g.fillRect(0, 0, 256, 366); g.fillStyle = '#0d0a10'; g.fillRect(16, 16, 224, 270); rule(g, '#a8854a', 6, 4);
@@ -193,7 +188,7 @@ export function createWorld(canvas) {
     if (!n) return;
     const h = n * 0.028, side = new THREE.MeshStandardMaterial({ map: edge.clone(), roughness: 0.8 }), top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.18 });
     side.map.repeat.set(1, n / 16); const o = new THREE.Mesh(new THREE.BoxGeometry(CARD[0], h, CARD[1]), [side, side, top, side, side, side]), k = p ? -1 : 1;
-    o.position.set(k * 3 * PITCH, h / 2 + 0.01, k * (kind === 'deck' ? BACK : ROW)); o.rotation.y = (p ? Math.PI : 0) + (kind === 'deck' ? 0 : 0.09); o.castShadow = o.receiveShadow = true; scene.add(o);
+    o.position.set(k * 3 * PITCH, h / 2 + 0.01, k * (kind === 'deck' ? BACK : ROW)); o.rotation.y = (p ? Math.PI : 0) + (kind === 'deck' ? 0 : 0.09); o.castShadow = o.receiveShadow = true; o.visible = W > H; scene.add(o);
     piles[p][kind] = { o, n, side };
   }
 
@@ -298,6 +293,7 @@ export function createWorld(canvas) {
     camera.aspect = W / H; camera.fov = W < H ? 38 : 32; camera.updateProjectionMatrix();
     const tall = W < H, s = frame(corners(2.5 * PITCH + 0.1, -BACK - 1.5, BACK + 1.5, 1.5), 0, tall ? 1.02 : 0.88, safe); seat.pos.copy(s.pos); seat.look.copy(s.look);
     if (mode === 'board') home(true);
+    for (const s of piles) for (const k of ['deck', 'grave']) if (s[k]) s[k].o.visible = W > H; // no room for them on an upright phone
   }
   let mode = 'board', sharp = 1;
   const go = (s, quick = 3.2) => { want.pos.copy(s.pos); want.look.copy(s.look); want.quick = quick; };
