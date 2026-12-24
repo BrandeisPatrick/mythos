@@ -691,7 +691,7 @@ hand = fuse([*palm, *fingers, th], voxel=.0135, smooth=5, tris=3400)
 hand.paint(SKIN3).tint(SKIN, lambda v, n: smoothstep(-(n @ AN), .1, .6))
 hx = lambda v: (v - SH) @ AD - W
 on_th = lambda v: smoothstep(-v[:, 1], .10, .12)
-crisp(hand, lambda v: np.where(v[:, 1] < -.108, .085, .205) - hx(v), GREEN, .010)
+crisp(hand, lambda v: np.where(v[:, 1] < -.108, .080, .165) - hx(v), GREEN, .017)
 m.add(tidy(hand), bones=HAND, power=7, mirror=True)
 HD = Cast(hand)
 hS = HD.plane(ap(W), (0, 1, 0), tuple(-AD), tuple(-AN))
@@ -718,7 +718,7 @@ skull = fuse([ball((.225, .24, .22), 40, 26).move(*hp(0, .02, .02)), tube(brow, 
               tube([hp(0, -.22, .03), hp(0, -.275, -.01), hp(0, -.325, -.045)], [(.034, .03), (.040, .034), (.050, .034)], sides=20, res=5),
               ball((.062, .060, .042), 24, 14).move(*hp(.055, -.318, -.052)), ball((.062, .060, .042), 24, 14).move(*hp(-.055, -.318, -.052)),
               ball((.040, .045, .030), 20, 12).move(*hp(0, -.345, -.062))],
-             voxel=.0155, smooth=3, tris=10000)
+             voxel=.0155, smooth=3, tris=9000)
 skull.paint(FUR)
 
 
@@ -1011,7 +1011,8 @@ class Body:
         la, lb = (HEAD[b] - HEAD[a]).length, (HEAD[c] - HEAD[b]).length
         d = T - P
         D = np.linalg.norm(d)
-        s.over = max(s.over, D - (la + lb))
+        if D - (la + lb) > s.over:
+            s.over, s.who = D - (la + lb), a
         u = d / D
         D = min(max(D, abs(la - lb) + .02), (la + lb) * .998)
         pole = unit(pole - u * (np.asarray(pole) @ u))
@@ -1209,7 +1210,7 @@ def make(name, L, keys, extra=None, gear=None, loop=False, fx=None, **ev):
     simulate(bodies, L, loop)
     over = max((b.over, i) for i, b in enumerate(bodies))
     if over[0] > .02:
-        print(f'  {name}: a limb is {over[0]:.2f} m too short at frame {over[1]}')
+        print(f'  {name}: {bodies[over[1]].who} is {over[0]:.2f} m too short at frame {over[1]}')
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.sc.get(b, 1)) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - P0)) for b in FX})
@@ -1449,16 +1450,16 @@ ATT = {
               bc=(.30, -.42, 1.80), bd=(124, 62, 0), pl=(1, .3, -.3), ar=(-.86, -.55, 1.34), dr=(-.7, -.8, .2), gr=(0,)),
     30: dict(hp=(-.05, .19, .84), hr=(2, 0, 88), cr=(8, 0, 104), er=(-14, 0, 24), fl=(.05, .42, .15, 92, 0, 0), fr=(.10, -.24, .50, 70, 24, 0), kr=(1, -.4, .3),
              bc=(.22, -.44, 1.78), bd=(136, 58, 0), gr=(.85,), ar=(-.20, -.62, 1.62)),
-    33: dict(hp=(-.05, .02, .78), hr=(4, 0, 58), cr=(12, 0, 92), er=(-8, 0, 16), fr=(.04, -.68, .15, 40, 0, 0), fl=(.05, .42, .15, 90, 0, 0), kr=(.8, -1, 0),
+    33: dict(hp=(-.05, .02, .78), hr=(4, 0, 58), cr=(12, 0, 92), er=(-8, 0, 16), fr=(.02, -.56, .15, 40, 0, 0), fl=(.05, .42, .15, 90, 0, 0), kr=(.8, -1, 0),
              bc=(.20, -.50, 1.66), bd=(130, 46, 0), gr=(1,), gl=(1,)),
     34: dict(hp=(-.05, -.04, .77), hr=(4, 0, 38), cr=(14, 0, 66), bc=(.16, -.60, 1.56), bd=(92, 24, 0)),
     HIT0: dict(hp=(-.05, -.14, .75), hr=(4, 0, 4), cr=(16, 0, 14), er=(-6, 0, 8), bc=(.02, -.76, 1.56), bd=(-4, 0, 0), gr=(1,), gl=(1,), pl=(1, .1, -.5), pr=(-.6, -.3, -.8),
                fl=(.06, .40, .17, 62, 14, 0), kl=(1, -.3, 0)),
     38: dict(hr=(4, 0, -18), cr=(14, 0, -28), er=(-8, 0, 4), bc=(-.26, -.68, 1.52), bd=(-112, 6, 0)),
-    40: dict(hp=(-.04, -.18, .76), hr=(3, 0, -30), cr=(8, 0, -46), er=(-10, 0, 0), bc=(-.28, -.56, 1.64), bd=(-184, 26, 0), fl=(.06, .38, .22, 34, 34, 0), kl=(.7, -1, 0), pr=(-1, .1, -.7)),
+    40: dict(hp=(-.04, -.18, .76), hr=(3, 0, -30), cr=(8, 0, -46), er=(-10, 0, 0), bc=(-.28, -.56, 1.64), bd=(-184, 26, 0), fl=(.08, .26, .22, 34, 34, 0), kl=(.7, -1, 0), pr=(-1, .1, -.7)),
     43: dict(hp=(-.04, -.20, .76), hr=(2, 0, -34), cr=(3, 0, -54), er=(-13, 0, -2), bc=(-.29, -.52, 1.70), bd=(-206, 36, 0), gl=(1,), gr=(1,)),
-    50: dict(hp=(-.04, -.19, .77), hr=(2, 0, -32), cr=(2, 0, -50), er=(-15, 0, -2), bc=(-.29, -.52, 1.71), bd=(-208, 38, 0), gl=(1,), gr=(1,), fl=(.06, .38, .22, 34, 34, 0), fr=(.04, -.68, .15, 40, 0, 0), ar=(-.72, -.45, 1.30)),
-    53: dict(hp=(-.04, -.15, .77), fr=(.02, -.66, .17, 34, 0, 0), bc=(-.34, -.85, 2.28), bd=(-216, 88, 0), gl=(0,), gr=(0,), cr=(4, 0, -30), er=(-20, 0, 0)),
+    50: dict(hp=(-.04, -.21, .74), hr=(2, 0, -32), cr=(2, 0, -50), er=(-15, 0, -2), bc=(-.29, -.52, 1.71), bd=(-208, 38, 0), gl=(1,), gr=(1,), fl=(.08, .26, .22, 34, 34, 0), fr=(.02, -.56, .15, 40, 0, 0), ar=(-.72, -.45, 1.30)),
+    53: dict(hp=(-.04, -.15, .77), fr=(.01, -.55, .17, 34, 0, 0), bc=(-.34, -.85, 2.28), bd=(-216, 88, 0), gl=(0,), gr=(0,), cr=(4, 0, -30), er=(-20, 0, 0)),
     57: dict(hp=(-.02, .0, .84), hr=(4, 0, -10), cr=(4, 0, -10), er=(-26, 0, 6), bc=(.10, -1.02, 2.86), bd=(-240, 235, 0), al=(.60, -.62, 1.70), dl=(-.3, -.6, 1), nl=(.8, .6, .2), pl=(1, .3, -.6),
              fl=(.36, .20, .15, 28, 0, 0), kl=(.45, -1, 0), fr=(-.12, -.52, .22, 10, 10, 0), gl=(0,), cl=(20, 20)),
     62: dict(hp=(.0, .07, .80), hr=(8, 0, -4), cr=(20, 0, 0), er=(-14, 0, 4), bc=(.56, -.56, 1.52), bd=(-290, 398, 0), gl=(1,), fr=(-.42, -.10, .15, -24, 0, 0), kr=(-.5, -1, 0), al=(.66, -.56, 1.40),
@@ -1512,7 +1513,7 @@ def attack_fx(B):
         fxadd(swoosh(max(33, i - (3 if i < 42 else 2)), i, C), f'fx_sw{i}')
         out.append((f'fx_sw{i}', i, i, lambda f, t: (C, (0, 0, 0), 1)))
     out.append(('fx_crack', HIT0, HIT0 + 4, lambda f, t: (K, (0, f * 13, 0), (.75, 1.2, 1.0, .55, .2)[f - HIT0])))
-    out.append(('fx_crackring', HIT0, HIT0 + 6, lambda f, t: (K + (0, -.5 * t, 0), (0, 0, 0), .45 + .65 * t ** .6 if t < 1 else 0)))
+    out.append(('fx_crackring', HIT0, HIT0 + 6, lambda f, t: (K + (0, -.5 * t, 0), (0, 0, 0), (.45 + .65 * t ** .6) * (1 - smoothstep(t, .6, 1)))))
     dirn = lambda f: Vector((0, -1, 0)).rotation_difference(Vector(unit(pos(min(f + 1, HIT)) - pos(min(f + 1, HIT) - 1))))
     out.append(('fx_comet', HIT0 + 1, HIT, lambda f, t: (pos(f), dirn(f) @ Quaternion((0, 1, 0), math.radians(f * 41)), 1.25 + .65 * t)))
     out.append(('fx_tail', HIT0 + 1, HIT, lambda f, t: (pos(f), dirn(f), (1.5 + .3 * t, min(np.linalg.norm(pos(f) - K) * .92, 3.6), 1.5 + .3 * t))))
@@ -1566,19 +1567,20 @@ def catch(B):
 
 def defend_fx(B):
     mid = lambda f: np.array(B[f].X['mitt']) + np.array(B[f].R['mitt'] @ Vector((0, -.12, 0)))
-    G_ = V(0, -.15, .02)
+    G_, T45 = V(0, -.10, .02), (0, 0, 45)       # turned, so that the battle camera sees it stand on its point
+    q45 = lambda c: np.array(quat(T45) @ Vector(c))
     size = lambda f, a, b: float(smoothstep(f, a, a + 5) * (1 - smoothstep(f, b, b + 5)))
     kick = lambda f: 1 + .07 * math.exp(-((f - BLOW - 1) / 2.0) ** 2)
-    out = [('fx_dia', 9, 52, lambda f, t: (G_, (0, 0, 0), size(f, 8, 47) * kick(f))),
-           ('fx_dia2', 12, 51, lambda f, t: (G_, (0, 0, 90 * float(smoothstep(f, 11, 20)) - 90), size(f, 11, 46) * kick(f))),
-           ('fx_wall', 14, 50, lambda f, t: (G_, (0, 0, 0), V(1, 1, size(f, 13, 45) * (1 + .5 * math.exp(-((f - BLOW - 1) / 2.5) ** 2) + .06 * math.sin(f * .7))) * V(kick(f), kick(f), 1))),
+    out = [('fx_dia', 9, 52, lambda f, t: (G_, T45, size(f, 8, 47) * kick(f))),
+           ('fx_dia2', 12, 51, lambda f, t: (G_, (0, 0, 90 * float(smoothstep(f, 11, 20)) - 45), size(f, 11, 46) * kick(f))),
+           ('fx_wall', 14, 49, lambda f, t: (G_, T45, float(smoothstep(f, 50, 46)) * V(1, 1, size(f, 13, 45) * (1 + .5 * math.exp(-((f - BLOW - 1) / 2.5) ** 2) + .06 * math.sin(f * .7))) * V(kick(f), kick(f), 1))),
            ('fx_catch', CATCH, CATCH + 7, lambda f, t: (mid(f), B[f].R['mitt'], .72 + .45 * t ** .6 if t < 1 else 0)),
            ('fx_catch2', BLOW, BLOW + 7, lambda f, t: (mid(f), B[f].R['mitt'] @ quat((0, 25 * t, 0)), (.9 + .9 * t ** .5) * (1 - smoothstep(t, .6, 1)))),
-           ('fx_crackring', BLOW, BLOW + 8, lambda f, t: (mid(f), B[f].R['mitt'], (.7 + 1.1 * t ** .6) if t < 1 else 0)),
+           ('fx_crackring', BLOW, BLOW + 8, lambda f, t: (mid(f), B[f].R['mitt'], (.7 + .8 * t ** .6) * (1 - smoothstep(t, .6, 1)))),
            ('fx_pop', 7, 13, lambda f, t: (mid(10), (0, 0, 9 * f), pop(t, .3, .5) * 1.6))]
     for i, c in enumerate(CO):
         s = 11 + 2 * i
-        out.append((f'fx_base{i + 1}', s, 51, lambda f, t, c=c, s=s: (G_ + c * .945 * kick(f) + (0, 0, .015 + .5 * max(0, 1 - (f - s) / 4) ** 2), (0, 0, 0), size(f, s - 1, 46))))
+        out.append((f'fx_base{i + 1}', s, 51, lambda f, t, c=c, s=s: (G_ + q45(c) * .945 * kick(f) * float(smoothstep(f, 53, 46)) + (0, 0, .015 + .5 * max(0, 1 - (f - s) / 4) ** 2), T45, size(f, s - 1, 46))))
     return out
 
 
@@ -1592,7 +1594,7 @@ if '--count' in sys.argv:
         t[k] = t.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print(sorted(t.items(), key=lambda x: -x[1])[:45])
 
-CARD = dict(clip='attack', frame=36, yaw=-40, pitch=10, zoom=1.2)
+CARD = dict(clip='attack', frame=36, yaw=24, pitch=8, zoom=1.36, shift=(.045, .0))
 
 if __name__ == '__main__':
     m.finish(card=CARD)
