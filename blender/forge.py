@@ -24,7 +24,7 @@ from mathutils.kdtree import KDTree
 
 ROOT = os.environ.get('FORGE_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FPS = 30
-HIDDEN = 0.001  # scale of an fx bone while its effect is off
+HIDDEN = 1e-6  # scale of an fx bone while its effect is off
 
 
 # ---------------------------------------------------------------- colour
