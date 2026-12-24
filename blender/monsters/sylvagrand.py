@@ -666,8 +666,8 @@ def join(parts):
     return out
 
 
-BARK, BARK2, BARK3 = '#8fc39a', '#dcf2cb', '#3f8a72'      # silver-green: main, light, deep
-STR, STR2 = '#a3d3a6', '#e2f5cd'
+BARK, BARK2, BARK3 = '#79bd66', '#c9eda2', '#2c7a40'      # leaf green: main, light, deep
+STR, STR2 = '#97d27c', '#dcf6b6'
 CR, CR2, CR3 = '#3fae45', '#b4e65a', '#157a4a'            # the crown
 WIS, WIS2, WIS3 = '#8b52ee', '#d9c2ff', '#5a2bc2'         # wisteria
 BL, BL2 = '#ff9fc6', '#fff0f6'
@@ -715,7 +715,7 @@ m.bone('apron', (0, -.28, 1.12), (0, -.38, .60), 'hips')
 m.bone('apronB', (0, .38, 1.14), (0, .48, .62), 'hips')
 m.bone('puffT', (0, .12, 2.90), (0, .14, 3.40), 'neck')
 m.bone('puffB', (0, .45, 2.75), (0, .85, 3.0), 'neck')
-HRT = V(0, -.325, 1.745)
+HRT = V(0, -.365, 1.765)
 m.bone('heart', HRT, HRT + (0, 0, .2), 'chest')
 FXH = V(0, 0, 1.75)
 fxb(m, *[f'fx_run{i}' for i in range(6)], *[f'fx_bud{i}' for i in range(5)], 'fx_spear', 'fx_bloom', 'fx_bloom2', 'fx_ring', 'fx_ring2', 'fx_star', 'fx_motes', 'fx_glow', 'fx_slam', 'fx_dust',
@@ -757,7 +757,7 @@ def flesh(P):
 
 def hollow(P):                                        # an almond in the chest, its edge a thick rolled lip
     A = mir(P)
-    w = .235 * np.sqrt(np.maximum(1 - np.square((A[:, 2] - 1.745) / .40), 0)) ** 1.25
+    w = .255 * np.sqrt(np.maximum(1 - np.square((A[:, 2] - 1.745) / .40), 0)) ** 1.25
     q = np.hypot(np.maximum(A[:, 0] - w, 0), np.maximum(np.abs(A[:, 2] - 1.745) - .40, 0))
     inn = np.where(A[:, 0] < w, -np.minimum(w - A[:, 0], .2) * .7, q)
     return np.where(A[:, 1] < .1, inn, .5)
@@ -846,11 +846,21 @@ for pts, r in (
         ([(1.20, .32, 1.68), (1.32, .22, 1.45), (1.36, .12, 1.20), (1.38, .06, 1.00)], .044),
         ([(1.02, .0, 1.62), (1.08, -.04, 1.42), (1.16, -.10, 1.22), (1.22, -.14, 1.02)], .040)):
     strand(pts, r)
+# A clean rolled lip round the opening in the chest
+P = []
+for t in np.linspace(0, 2 * math.pi, 19):
+    s_, c_ = math.sin(t), math.cos(t)
+    P.append((.285 * math.copysign(abs(s_) ** 1.15, s_), -.62, 1.745 + .435 * c_))
+P = onto(flesh, P, .012, 8)
+P[-1] = P[0]
+g = tube(P, np.linspace(.058, .058, 19), sides=8, res=2, cap='none', sharp=180)
+g.col[:, :3] = mix(STR, STR2, smoothstep(g.v[:, 2], 1.3, 2.2))
+ride(tidy(g))
 # The heart's own light runs over the shoulders into the fists, and down the back
 for pts, r in (([(.30, -.46, 1.98), (.46, -.42, 2.22), (.74, -.26, 2.42), (1.00, -.14, 2.10), (1.20, -.12, 1.72), (1.33, -.30, 1.30), (1.40, -.30, .92)], .034),
                ([(.30, .30, 2.45), (.34, .50, 2.10), (.24, .46, 1.65), (.32, .44, 1.20)], .032)):
     P = onto(flesh, pchip_(np.linspace(0, 1, len(pts)), np.array(pts), np.linspace(0, 1, 13)), .004, 6)
-    g = round_tube(P, r * np.sin(np.pi * np.linspace(.04, .96, 13)) ** .5, '#ffb52a', '#ffe27a', 8, 2, mat='glow:#ffb52a')
+    g = round_tube(P, r * np.sin(np.pi * np.linspace(.04, .96, 13)) ** .5, '#cd8e00', '#d8b040', 8, 2, mat='glow:#ffb52a')
     ride(g)
     ride(flip(g))
 # Root toes, and moss-green nails of leaf on the knees
@@ -892,7 +902,7 @@ def heart_f(P):
 
 
 hb = melt(heart_f, HRT - .30, HRT + .30, .026, 3)
-hb.col[:, :3] = ramp(smoothstep(hb.v @ unit(V(-.3, -.5, 1)), *(np.quantile(hb.v @ unit(V(-.3, -.5, 1)), (.02, .98)))), (0, '#e05a00'), (.55, '#ff9a14'), (1, '#ffd558'))
+hb.col[:, :3] = ramp(smoothstep(hb.v @ unit(V(-.3, -.5, 1)), *(np.quantile(hb.v @ unit(V(-.3, -.5, 1)), (.02, .98)))), (0, '#b26200'), (.5, '#cd8e00'), (1, '#d8b040'))
 m.add(tidy(hb.use('glow:#ffb52a', 180)), 'heart')
 for s in (1, -1):                                     # two small roots hold it
     for z0, z1, x in ((2.03, 1.87, .15), (1.42, 1.57, .14)):
@@ -920,7 +930,7 @@ m.add(head, 'head')
 for s in (1, -1):
     e = HD + V(s * .118, -.258, .066)
     g = ball((.074, .046, .062), 18, 10)
-    g.col[:, :3] = ramp(np.clip(np.linalg.norm(g.v[:, [0, 2]] / V(.074, .062), axis=1), 0, 1), (0, '#ffd95a'), (.55, '#ffb020'), (1, '#e06a00'))
+    g.col[:, :3] = ramp(np.clip(np.linalg.norm(g.v[:, [0, 2]] / V(.074, .062), axis=1), 0, 1), (0, '#e0b848'), (.6, '#cd8e00'), (1, '#a85200'))
     m.add(tidy(g.use('glow:#ffc23a', 180)).rot(-24, -14 * s, 14 * s).move(*e), 'head')
 hw = lambda P: face(P)
 for pts, r in (([(.10, -.36, .22), (.13, -.25, .32), (.14, -.05, .38)], .024), ([(.0, -.34, .20), (0, -.27, .33), (0, -.05, .385)], .028), ([(.25, -.16, -.02), (.28, -.02, .10), (.27, .12, .20)], .024)):
@@ -1129,7 +1139,7 @@ for i in range(12):                                   # sparks of gold, like pol
 for i in range(12):                                   # rays round the heart
     a = 2 * math.pi * i / 12
     d = V(math.cos(a), 0, math.sin(a))
-    fx_(blade([d * .36, d * .46, d * (.68 if i % 2 else .56)], .085, (0, -1, 0), LEAF, .1, .03, 5, (HOT, WARM), ribh=0, fine=False).use('fx', 180), 'fx_glow')
+    fx_(blade([d * .37, d * .45, d * (.60 if i % 2 else .52)], .070, (0, -1, 0), LEAF, .1, .03, 5, (HOT, WARM), ribh=0, fine=False).use('fx', 180), 'fx_glow')
 for q in (1, -1):                                     # the blow of the two fists
     fx_(halo(.55, .040, HOT, .95, 36, 5).move(q * .96, 0, .03), 'fx_slam')
     fx_(halo(.66, .024, COOL, .85, 36, 4).move(q * .96, 0, .03), 'fx_slam')
@@ -1210,13 +1220,13 @@ def breathe(f, c):
 
 
 def idle_fx(B):
-    out = [('fx_glow', 2, IDLE - 2, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.34, 0), (0, f * 2, 0), .78 + .14 * math.exp(-(((f % 30) / 30 - .15) / .09) ** 2)))]
+    out = [('fx_glow', 2, IDLE - 2, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 2, 0), .78 + .14 * math.exp(-(((f % 30) / 30 - .15) / .09) ** 2)))]
     for k, (f0, p) in enumerate(((6, V(1.05, -.55, 2.5)), (42, V(-1.0, .75, 2.5)))):
         out.append((f'fx_petal{k}', f0, f0 + 42, lambda f, t, p=p: (p + V(.25 * math.sin(5 * t), -.15 * math.sin(4 * t), -2.4 * t), (25 * math.sin(7 * t), 20 * math.cos(6 * t), 200 * t), pop(t, .12, .86))))
     return out
 
 
-S.clip('idle', IDLE, {}, breathe, loop=True, fx=idle_fx)
+S.clip('idle', IDLE, {}, breathe, loop=True, fx=lambda B: idle_fx(B)[1:])
 
 HIT = 41
 FEET = {'>leg.L': (.62, -.22, .17, 14, 0, 0), '>leg.R': (-.62, .10, .17, -20, 0, 0)}
@@ -1245,7 +1255,7 @@ ATT = {
 
 def attack_fx(B):
     fade = lambda f, a, n=6: 1 - float(smoothstep(f, a, a + n))
-    out = [('fx_glow', 4, 58, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.34, 0), (0, f * 4, 0), lerp(f, (4, 20, 26, 41, 58), (.3, 1.15, 1.35, 1.3, .1)))),
+    out = [('fx_glow', 22, 58, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 4, 0), lerp(f, (4, 20, 26, 41, 58), (.3, 1.15, 1.35, 1.3, .1)))),
            ('fx_slam', 26, 36, lambda f, t: ((0, -1.46, 0), (0, 0, 0), (1, 1, .5 + .9 * t ** .6) if 0 else (.80 + .35 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
            ('fx_dust', 26, 39, lambda f, t: ((0, -1.46, .05 + .5 * t - .35 * t * t), (0, 0, 0), (.85 + .35 * t ** .5) * (1 - float(smoothstep(t, .6, 1)))))]
     for s in range(6):
@@ -1287,10 +1297,10 @@ DEF = {
 
 def defend_fx(B):
     jolt = lambda f: math.exp(-((f - 29.5) / 1.8) ** 2)
-    out = [('fx_glow', 4, 56, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.34, 0), (0, f * 4, 0), lerp(f, (4, 14, 29, 30, 46, 56), (.3, 1.1, 1.0, 1.4, 1.0, .1))))]
+    out = [('fx_glow', 4, 56, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 4, 0), lerp(f, (4, 14, 29, 30, 46, 56), (.3, 1.1, 1.0, 1.4, 1.0, .1))))]
     for k in range(5):
         f0 = 8 + abs(k - 2)
-        out.append((f'fx_wall{k}', f0, 58, lambda f, t, k=k, f0=f0: ((0, .10 * jolt(f), 0), (-5 * jolt(f), 0, 0), (1, lerp(f - f0, (0, 3, 6, 8, 10), (.03, .55, 1.08, .98, 1.0)) * (1 - float(smoothstep(f, 47 + abs(k - 2), 56 + abs(k - 2)))), 1))))
+        out.append((f'fx_wall{k}', f0, 58, lambda f, t, k=k, f0=f0: ((0, .10 * jolt(f), 0), (-5 * jolt(f), 0, 0), (1 - .75 * float(smoothstep(f, 52, 58)), lerp(f - f0, (0, 3, 6, 8, 10), (.08, .55, 1.08, .98, 1.0)) * (1 - .92 * float(smoothstep(f, 46 + abs(k - 2), 56))), 1 - .75 * float(smoothstep(f, 52, 58))))))
     out += [('fx_wstar', 29, 34, lambda f, t: ((0, -2.25, 1.5), (0, 25 * t, 0), (1.2, 2.0, 1.8, 1.2, .7, .2)[f - 29])),
             ('fx_wring', 29, 39, lambda f, t: ((0, -2.12, 1.5), (90, 0, 0), (.4 + 1.15 * t ** .6) * (1 - float(smoothstep(t, .65, 1))))),
             ('fx_ring', 8, 18, lambda f, t: ((0, 0, .06), (0, 0, 0), (1.2 + .75 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
@@ -1302,4 +1312,4 @@ S.clip('defend', 74, DEF, fx=defend_fx, guard=(16, 46))
 
 if __name__ == '__main__':
     m.count()
-    m.finish(ao=.35, card=dict(clip='attack', frame=20, yaw=24, pitch=13, zoom=1.12))
+    m.finish(ao=.35, card=dict(clip='attack', frame=20, yaw=24, pitch=13, zoom=1.06, shift=(0, -.015)))

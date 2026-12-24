@@ -1,0 +1,54 @@
+{
+  "slug": "gravemir",
+  "name": "Gravemir, Tomb Sentinel",
+  "deck": "Undead",
+  "attribute": "EARTH",
+  "type": "Zombie",
+  "level": 5,
+  "role": "medium",
+  "atk": 2100,
+  "defense": 2300,
+  "accent": "#4fe0b0",
+  "range": "melee",
+  "reach": 3.9,
+  "lore": "He dug the graves of nine kings and guards them with the stone that was meant for his own. Those who come to rob the dead are not turned away; there is always room for one more.",
+  "model": "gravemir.glb",
+  "art": "gravemir_art.png",
+  "tris": 115448,
+  "bones": 65,
+  "size": [
+    2.27,
+    1.63,
+    2.69
+  ],
+  "min": [
+    -1.19,
+    -0.93,
+    0.01
+  ],
+  "max": [
+    1.08,
+    0.7,
+    2.69
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.333,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}
