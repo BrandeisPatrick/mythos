@@ -22,12 +22,12 @@ m = Monster('nullblade', 'Nullblade, Ghost Protocol', deck='Tech', attribute='DA
 WIP = '--wip' in sys.argv
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
-ARM, ARM2, ARM3 = ('#1a2046', '#4757a0'), ('#121739', '#303d80'), ('#2c3672', '#7587d6')
-SUIT = ('#0a4958', '#22b2bd')
-DARK = ('#0b0e20', '#232a4a')
+ARM, ARM2, ARM3 = ('#2d3880', '#6478d2'), ('#27316f', '#5060b8'), ('#4350a4', '#98a9f4')
+SUIT = ('#0e6476', '#2cc6cf')
+DARK = ('#1d2452', '#3f4c8c')
 CHROME = ('#8395d2', '#f6f9ff')
 PEARL = ('#8a9be0', '#fbfcff')
-EDGE, CUT = '#8fa1e0', '#080a16'
+EDGE, CUT = '#a3b3ee', '#161c42'
 MG, CY = 'glow:#ff2fa8', 'glow:#19e6ff'
 HOT, ICE = ('#ff1f9c', '#ff86cd'), ('#0fb8e6', '#9cf3ff')
 SIDES = (1, -1)
@@ -357,6 +357,7 @@ def lens(r, at, axis, c=ICE, mat=CY, rim=CHROME, seg=18):
 
 def leaf_blade(L, w, th=.018, col=ARM, mat='bone', lit=None, wide=.34, sweep=.10):
     """Slender swept blade along +Z with a lit rear edge (towards -X)."""
+    th *= 1.4
     o = [(0, 0), (w * .46, L * .10), (w * .50, L * wide), (w * .26 + sweep * L * .35, L * .72), (sweep * L, L, 1), (-w * .20 + sweep * L * .28, L * .66), (-w * .46, L * wide), (-w * .40, L * .10)]
     out = [slab(o, th, col=col, mat=mat, c=(sweep * L * .15, L * .36), hi=.75, seg=.040)]
     if lit:
@@ -519,7 +520,7 @@ put('leg2.L', plate_(SG, [(0, -.30, 1), (40, .06), (84, .46), (92, .84), (56, 1.
 # Running blade: a smooth spring leaf that forks into two toes; its rims are lit.
 BL = [(.030, .500), (.062, .405), (.098, .310), (.100, .205), (.058, .110), (-.018, .046)]
 FT = ['leg2.L', 'foot.L', 'toe.L']
-bl = tube([(KX, y, z) for y, z in BL], [(.0115, .038), (.0125, .040), (.013, .041), (.013, .041), (.0125, .040), (.0115, .036)], 8, 5, 'round', (1, 0, 0), CAPSEC, sharp=180)
+bl = tube([(KX, y, z) for y, z in BL], [(.0115, .038), (.0125, .040), (.013, .041), (.013, .041), (.0125, .040), (.0115, .036)], 8, 3, 'round', (1, 0, 0), CAPSEC, sharp=180)
 put(None, bl.grad(PEARL[1], ARM[1], 'z', .02, .5).use('bone').surface('smooth'), bones=FT, power=5, mirror=True)
 for q in SIDES:
     pr = tube([(KX + q * .0195, y, z) for y, z in ((.012, .068), (-.018, .046), (-.085, .020), (-.160, .013), (-.235, .026), (-.285, .018))],
@@ -544,10 +545,10 @@ UP = (0, 0, 1)                           # with the arm out to the side, its out
 AX = lambda x, y=0.0, z=0.0: V(x, AY + y, SHZ + z)
 UA = rod([AX(.27), AX(.42), AX(.585)], [.055, .058, .047], UP)
 FA = rod([AX(.640), AX(.72), AX(.86), AX(.968)], [(.052, .054), (.062, .062), (.050, .050), (.038, .040)], UP)
-put('arm1.L', pebble((.064, .066, .066), AX(.225), DARK, 'metal', 18), limb([AX(.23), AX(.33), AX(.46), AX(.60)], [.046, .050, .047, .036], SUIT, 'skin', 16, 4),
+put('arm1.L', pebble((.064, .066, .066), AX(.225), DARK, 'metal', 18), limb([AX(.23), AX(.33), AX(.46), AX(.60)], [.046, .050, .047, .036], SUIT, 'skin', 14, 3),
     plate_(UA, [(0, -.02, 1), (62, .06), (104, .28), (96, .66), (50, .92), (0, 1.04, 1), (-62, .92), (-118, .66), (-126, .30), (-70, .06)], .010, .008, .016, seam=.012, axis=1, col=(ARM[1], ARM[0])),
     neon(UA, [(112, .10), (112, .45), (100, .80), (76, .98)], .0065, ICE, CY, -.004), mirror=True)
-put('arm2.L', pebble((.045, .047, .047), AX(.615), CHROME, 'metal', 16), limb([AX(.625), AX(.72), AX(.86), AX(.985)], [.040, .050, .040, .028], SUIT, 'skin', 16, 4),
+put('arm2.L', pebble((.045, .047, .047), AX(.615), CHROME, 'metal', 16), limb([AX(.625), AX(.72), AX(.86), AX(.985)], [.040, .050, .040, .028], SUIT, 'skin', 14, 3),
     plate_(FA, [(0, -.05, 1), (62, .04), (112, .24), (106, .60), (62, .92), (0, 1.0), (-62, .92), (-106, .60), (-112, .24), (-62, .04)], .010, .008, .016, seam=.013, bulge=.004, axis=1),
     neon(FA, [(26, .10), (30, .45), (22, .86)], .0070, HOT, MG, .010),
     aimed(leaf_blade(.300, .060, .018, ARM3, 'bone', (ICE, CY), .30, .10), AX(.845, .046, .006), (-1, .22, .06), (0, .2, 1)),
@@ -570,8 +571,8 @@ for i in range(1, 6):
     dt = unit(d * math.cos(.45) - dn * math.sin(.45))
     L1, L2 = np.linalg.norm(h1 - h0), np.linalg.norm(t1 - h1)
     J = h1 + d * L2 * .42
-    put(f'fga{i}.L', limb([h0, h0 + d * L1], [w * 1.02, w * .96], SUIT, 'skin', 8, 2), limb([h0 + dn * w * .55 + d * .006, h0 + dn * w * .62 + d * L1 * .5, h0 + dn * w * .5 + d * (L1 - .004)], [(w * .74, w * .55), (w * .80, w * .60), (w * .66, w * .5)], ARM3, 'bone', 8, 2), mirror=True)
-    put(f'fgb{i}.L', limb([h1, J], [w * .98, w * .90], SUIT, 'skin', 8, 2), limb([J - d * .002, J + dt * L2 * .30, J + dt * (L2 * .58 + .018)], [w * .96, w * .78, 0], CHROME, 'metal', 8, 4), mirror=True)
+    put(f'fga{i}.L', limb([h0, h0 + d * L1], [w * 1.02, w * .96], SUIT, 'skin', 8, 1), limb([h0 + dn * w * .55 + d * .006, h0 + dn * w * .62 + d * L1 * .5, h0 + dn * w * .5 + d * (L1 - .004)], [(w * .74, w * .55), (w * .80, w * .60), (w * .66, w * .5)], ARM3, 'bone', 8, 2), mirror=True)
+    put(f'fgb{i}.L', limb([h1, J], [w * .98, w * .90], SUIT, 'skin', 8, 1), limb([J - d * .002, J + dt * L2 * .30, J + dt * (L2 * .58 + .018)], [w * .96, w * .80, w * .42], CHROME, 'metal', 8, 3), mirror=True)
 # Left forearm: a slim housing and the wrist blade, which slides out along its own bone.
 WB = V(.97, AY, SHZ + .058)
 WTURN = lambda g: g.move(0, -AY, -SHZ).rot(-68, 0, 0).move(0, AY, SHZ)
@@ -636,14 +637,14 @@ def eye(S, u, v, w, h, off=0.0, sk=.004, pop=.010, seg=.016):
 
 for u, v, w, h in ((25, .905, .0190, .0125), (27, .740, .0230, .0165), (27, .560, .0195, .0130), (25, .405, .0155, .0100), (22, .280, .0115, .0075)):
     hd(eye(MK, ES * u, v, w, h, .006))
-# Helmet: a brow visor, three lames that overlap backwards, a polished crest. The eyes run on over the crown.
-CR = rod([(0, -.088, .030), (0, -.03, .046), (0, .06, .052), (0, .160, .062)], [(.066, .092), (.090, .102), (.088, .098), (.054, .056)], UP)
-lame = lambda v0, v1, w0, w1, h, col, **kw: plate_(CR, [(0, v0 - .06, 1), (w0 * .6, v0 + .01), (w0, v0 + .06), (w1, v1 - .10), (w1 * .6, v1 - .02), (0, v1 + .05, 1), (-w1 * .6, v1 - .02), (-w1, v1 - .10), (-w0, v0 + .06), (-w0 * .6, v0 + .01)], h, .008, .016, 2, col=col, axis=1, c=(0, (v0 + v1) / 2), **kw)
-hd(lame(.60, .96, 100, 96, .008, ARM2), lame(.30, .70, 108, 104, .016, ARM, seam=.011), lame(-.06, .40, 108, 110, .028, ARM3, seam=.011))
-for u, v, w, h, off in ((30, .165, .0185, .0130, .026), (31, .315, .0160, .0110, .026), (31, .490, .0140, .0095, .014), (31, .630, .0115, .0080, .014)):
+# Helmet: one smooth dome from brow to nape, a brow visor over its front edge, a polished crest. The eyes run on over the crown.
+CR = rod([(0, -.088, .030), (0, -.03, .046), (0, .06, .052), (0, .160, .062)], [(.066, .092), (.092, .104), (.092, .102), (.058, .062)], UP)
+lame = lambda v0, v1, w0, w1, h, col, inner=2, **kw: plate_(CR, [(0, v0 - .06), (w0 * .6, v0 + .01), (w0, v0 + .06), (w1, v1 - .10), (w1 * .6, v1 - .02), (0, v1 + .03), (-w1 * .6, v1 - .02), (-w1, v1 - .10), (-w0, v0 + .06), (-w0 * .6, v0 + .01)], h, .010, .016, inner, col=col, axis=1, c=(0, (v0 + v1) / 2), **kw)
+hd(lame(.0, .99, 108, 100, .016, (ARM[0], ARM3[1]), 9, seg=.022), lame(-.06, .30, 108, 110, .030, ARM3, 3, seam=.013))
+for u, v, w, h, off in ((30, .135, .0200, .0140, .028), (31, .430, .0185, .0130, .013), (31, .640, .0150, .0105, .013)):
     hd(eye(CR, ES * u, v, w, h, off))
-cp = [CR.at(0, v, h)[0] for v, h in zip(np.linspace(-.14, 1.0, 9), (.022, .030, .032, .032, .030, .026, .020, .014, .008))]
-hd(tube(cp, [(.002, .003), (.010, .018), (.013, .026), (.014, .030), (.013, .030), (.012, .026), (.010, .020), (.008, .014), (.003, .004)], 8, 3, 'round', UP, [(math.sin(a), math.cos(a) * (1 if math.cos(a) > 0 else .6)) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False)], sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
+cp = [CR.at(0, v, h)[0] for v, h in zip(np.linspace(-.14, 1.0, 9), (.022, .032, .036, .036, .034, .030, .024, .018, .010))]
+hd(tube(cp, [(.004, .005), (.013, .020), (.017, .028), (.018, .032), (.017, .032), (.016, .028), (.014, .022), (.011, .016), (.005, .006)], 14, 4, 'round', UP, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
 # Cheek guards that frame the mask.
 JF = rod([(0, .010, -.150), (0, .012, -.050), (0, .012, .070)], [(.080, .060), (.104, .090), (.118, .110)])
 put('head', each([plate_(JF, [(42, -.08, 1), (62, .22), (94, .52), (112, .90), (140, .92), (130, .40), (92, .05)], .010, .008, .018, col=ARM, c=(96, .42), seg=.016)], lambda g: g.move(*HC)), mirror=True)
@@ -651,35 +652,33 @@ put('head', each([plate_(JF, [(42, -.08, 1), (62, .22), (94, .52), (112, .90), (
 ORI = HC + V(.106, .034, .012)
 put('head', pebble((.022, .036, .036), ORI, DARK, 'metal', 14), mirror=True)
 put('ear.L', lens(.021, ORI + (.020, 0, 0), (1, 0, .1), ICE, CY, CHROME),
-    aimed(leaf_blade(.430, .062, .018, ARM3, 'bone', (HOT, MG), .30, .06), ORI + (.006, .014, .012), (.30, .84, .52), (.25, -.55, .80)),
-    aimed(leaf_blade(.280, .046, .016, ARM, 'bone', (ICE, CY), .30, .06), ORI + (.006, .010, -.016), (.36, .92, .06), (.2, -.15, .97)), mirror=True)
+    aimed(leaf_blade(.430, .078, .020, ARM3, 'bone', (HOT, MG), .30, .06), ORI + (.006, .012, .004), (.30, .84, .52), (.25, -.55, .80)), mirror=True)
 HS, HSD = HC + V(0, .158, .066), unit((0, 1, .22))
 put('head', turned([(.030, -.030), (.052, -.022), (.058, 0), (.054, .020), (.044, .030), (.030, .028)], 26, CHROME).aim(HS, HSD, (0, 0, 1)), hoop(.0545, .0065, HSD, HS + HSD * .008, 28, 8, HOT, MG))
 
-# ================================================================ hair: smooth fibre-optic tails, dark at the root, lit towards the point
+# ================================================================ hair: three smooth strands, indigo at the root, lit towards the point
 
 H0 = [(0, .17, 2.243), (0, .34, 2.295), (0, .52, 2.275), (0, .67, 2.165), (0, .78, 2.000), (0, .85, 1.815), (0, .89, 1.62), (0, .92, 1.42)]
 H1 = [(.026, .17, 2.236), (.070, .34, 2.262), (.120, .50, 2.200), (.160, .63, 2.065), (.190, .72, 1.890), (.210, .78, 1.69)]
 HAIR = [m.chain('hair', H0, 'head'), m.chain('hal', H1, 'head'), m.chain('har', [(-x, y, z) for x, y, z in H1], 'head')]
 HPTS = [V(H0).reshape(-1, 3), V(H1).reshape(-1, 3), V(H1).reshape(-1, 3) * (-1, 1, 1)]
 for c, (bones, pts) in enumerate(zip(HAIR, HPTS)):
-    cur, NS = spline(pts, 5), 28
+    cur, NS = spline(pts, 5), 30
     s = np.linspace(0, 1, NS)
     P = np.stack([np.interp(s, np.linspace(0, 1, len(cur)), cur[:, k]) for k in range(3)], 1)
     G = np.gradient(P, axis=0)
     G /= np.linalg.norm(G, axis=1, keepdims=True)
     C_, M_ = ((HOT, MG), (ICE, CY), (ICE, CY))[c]
     X_ = V(1, 0, 0) if c == 0 else unit(np.cross((0, .4, 1), cur[-1] - cur[0]))
-    rr = (.062, .046, .046)[c] * np.interp(s, [0, .10, .22, .30, .48, .70, .88, 1], [.62, .92, .84, .80, 1.0, .80, .42, 0])
-    lob = 6                              # six soft flutes, a light line in every groove
-    ph = np.linspace(0, 2 * np.pi, lob * 5, endpoint=False)
+    kn = spline(np.array([(0, .62), (.10, .84), (.22, .80), (.34, .86), (.50, 1.0), (.70, .84), (.86, .48), (1, .06)]), 8)
+    rr = (.066, .050, .050)[c] * np.interp(s, kn[:, 0], kn[:, 1])
+    ph = np.linspace(0, 2 * np.pi, 18, endpoint=False)
 
-    def flute(a, i):
-        k = (1 - .20 * (.5 + .5 * np.cos(lob * a)) ** 2) * rr[i]
-        Y_ = np.cross(X_, G[i])
-        return P[i] + np.outer(np.cos(a) * k, unit(X_ - G[i] * np.dot(X_, G[i]))) + np.outer(np.sin(a) * k * .72, Y_)
-    rings = [flute(ph, i) for i in range(NS - 1)] + [P[-1][None]]
-    k0 = 17                              # from here on the fibres are lit
+    def skin_(a, i):
+        x = unit(X_ - G[i] * np.dot(X_, G[i]))
+        return P[i] + np.outer(np.cos(a) * rr[i], x) + np.outer(np.sin(a) * rr[i] * .78, np.cross(x, G[i]))
+    rings = [skin_(ph, i) for i in range(NS - 1)] + [P[-1][None]]
+    k0 = 19                              # from here on the strand is lit
     for a, b, lit in ((0, k0 + 1, False), (k0, NS, True)):
         g = forge._stitch(rings[a:b], False, 180)
         if ((g.v[:len(ph)] - P[a]) * g.normals()[:len(ph)]).sum() < 0:
@@ -687,17 +686,18 @@ for c, (bones, pts) in enumerate(zip(HAIR, HPTS)):
         t = np.concatenate([np.full(len(r), s[a + i]) for i, r in enumerate(rings[a:b])])
         if lit:
             w_ = smoothstep(t, .74, 1.0)[:, None]
-            g.col[:, :3] = mix(('#6a1b86', '#0b4aa0', '#0b4aa0')[c], C_[0], smoothstep(t, .61, .74)) * (1 - w_) + rgb(('#ffc4ea', '#d6fbff', '#d6fbff')[c]) * w_
+            g.col[:, :3] = mix(('#6a2c9c', '#2264b4', '#2264b4')[c], C_[0], smoothstep(t, .65, .80)) * (1 - w_) + rgb(('#ffc4ea', '#d6fbff', '#d6fbff')[c]) * w_
             put(None, g.use(M_), bones=bones, power=5)
         else:
-            g.col[:, :3] = mix(ARM2[0], ARM3[1], smoothstep(t, .05, .62))
+            g.col[:, :3] = mix(ARM[0], ARM3[1], smoothstep(t, .02, .42))
+            g.tint(('#a85ae0', '#4aa0f4', '#4aa0f4')[c], smoothstep(t, .48, .65))
             put(None, g.use('bone').surface('smooth'), bones=bones, power=5)
-    for j in range(lob):
-        a = np.array([2 * np.pi * j / lob])
-        q = np.array([flute(a, i)[0] for i in range(6, k0 + 1)])
-        n_ = q - P[6:k0 + 1]
+    for a in (90, 270):                  # one light line along the top, one below
+        a = np.radians([a])
+        q = np.array([skin_(a, i)[0] for i in range(9, k0 + 1)])
+        n_ = q - P[9:k0 + 1]
         n_ /= np.linalg.norm(n_, axis=1, keepdims=True)
-        put(None, ridge(q, n_, .0075, .005, C_, taper=True, mat=M_), bones=bones, power=5)
+        put(None, ridge(q, n_, .0110, .006, C_, taper=True, mat=M_), bones=bones, power=5)
     f = .25                              # one polished clasp holds each tail together
     p = np.array([np.interp(f, s, P[:, k]) for k in range(3)])
     d = unit(np.array([np.interp(f + .02, s, P[:, k]) for k in range(3)]) - p)
@@ -728,7 +728,7 @@ CLOAK = [m.chain(f'cl{c}', cloak_pt(c / (NC - 1), np.linspace(0, 1, NB + 1)), 'c
 CLB = [b for c in CLOAK for b in c]
 tail = lambda u, c, w: np.clip(1 - np.abs(u - c) / w, 0, 1) ** 1.25
 UC = .70                                 # the middle of the long point, where the sign sits
-HEM = lambda u: .60 + .40 * np.maximum(tail(u, .20, .24) * .72, tail(u, UC, .33))      # two swallow points, one longer
+HEM = lambda u: .60 + .40 * np.log(np.exp(14 * tail(u, .20, .24) * .72) + np.exp(14 * tail(u, UC, .33)) - 1) / 14 - .17 * np.clip((np.abs(np.asarray(u) - .5) - .34) / .16, 0, 1) ** 2      # two swallow points, one longer
 
 
 def cloak_fn(u, v):
@@ -744,12 +744,12 @@ def cloak_fn(u, v):
 CIN = Face(cloak_fn, .85, 1.0, lambda P, u, v: -(P - (0, .02, 0)) * (1, 1, 0), h=.012)
 COUT = Face(cloak_fn, .85, 1.0, lambda P, u, v: (P - (0, .02, 0)) * (1, 1, 0), h=.012)
 CLEV = Face(lambda u, v: cloak_fn(u, v / HEM(np.clip(u, 0, 1))), .85, 1.0, COUT.ref, h=.012)       # level heights, whatever the hem does
-cu = np.unique(np.concatenate([np.linspace(0, 1, 49), [.20, UC]]))
-cv = np.linspace(0, 1, 18)
+cu = np.unique(np.concatenate([np.linspace(0, 1, 45), [.20, UC]]))
+cv = np.linspace(0, 1, 13)
 circ = dict(bones=CLB, power=5)
 g, vv = grid(COUT, cu, cv, .0045, ARM, 'cloth'), np.tile(cv, len(cu))
-g.col[:, :3] = mix('#36428a', '#141a40', smoothstep(vv, 0, .75))
-g.tint('#7a1f8e', .85 * smoothstep(vv, .62, 1.0))
+g.col[:, :3] = mix('#5263c4', '#2b3584', smoothstep(vv, 0, .80))
+g.tint('#a02cb4', .85 * smoothstep(vv, .62, 1.0))
 put(None, g, grid(CIN, cu, cv, .0045, ('#0a6474', '#27c4cc'), 'cloth'), **circ)
 rim = np.array([(0, v) for v in np.linspace(.02, 1, 16)] + [(u, 1) for u in cu] + [(1, v) for v in np.linspace(1, .02, 16)])
 P_, N_ = COUT.pn(rim[:, 0], rim[:, 1])
@@ -1198,6 +1198,7 @@ class Sheet:
         return soft(s.at(p, h), s.n, core, halo, col, a, ah, closed, fade)
 
     def ring(s, R, core=.006, halo=.018, col=CYX, a0=0, a1=360, a=1.0, ah=.55, seg=9, fade=None):
+        seg = min(seg, 5)
         full = abs(a1 - a0) >= 360
         n = max(3, int(abs(a1 - a0) / seg))
         t = np.radians(np.linspace(a0, a1, n + (0 if full else 1), endpoint=not full))
@@ -1372,7 +1373,7 @@ def sweep(f0, f1, n=26, r0=.62):
     ts = np.linspace(f0, f1, n)
     bs = [solve(afn(t), REF) for t in ts]
     base, tip = np.array([tipw(b, .30) for b in bs]), np.array([tipw(b, SW_L, .02) for b in bs])
-    for _ in range(6):                   # an even, flowing curve
+    for _ in range(26):                  # an even, flowing curve
         for q in (base, tip):
             q[1:-1] = q[1:-1] * .5 + (q[:-2] + q[2:]) * .25
     u, d = np.linspace(0, 1, n), tip - base
@@ -1404,7 +1405,7 @@ def sweep(f0, f1, n=26, r0=.62):
 
 CUTS = [(17.0, 20.6, 18, 20), (22.4, 26.0, 23, 25), (28.3, 32.0, 29, 31)]
 for i, (f0, f1, on, full) in enumerate(CUTS):
-    main, echo, tip = sweep(f0, f1, 34 if i == 2 else 28, (.55, .55, .42)[i])
+    main, echo, tip = sweep(f0, f1, 60 if i == 2 else 46, (.55, .55, .42)[i])
     c, ax = tip[len(tip) // 2], unit(tip[-1] - tip[0])
     out = unit(c - (tip[0] + tip[-1]) / 2)
     end = full + (9 if i == 2 else 5)
@@ -1471,7 +1472,7 @@ def posed(B):
             g = Geo(g.v, g.f).solidify(.05).skin(CLB, 5)
         elif min(e.values()) < 2:        # open underneath: plates and lines
             continue
-        v, o = g.v + g.normals() * .024, np.zeros_like(g.v)
+        v, o = g.v + g.normals() * .042, np.zeros_like(g.v)
         for b, w in m._weights(g).items():
             o += w[:, None] * (v @ np.array(B.R[b].to_matrix()).T + np.array(B.T[b]))
         out.append(Geo(o, g.f))
@@ -1488,7 +1489,7 @@ def slices(g, seed, cols):
         tree.insert(p, i)
     tree.balance()
     while y < g.v[:, 1].max():
-        h = (.15, .11, .13, .09)[(k + seed) % 4]
+        h = (.23, .17, .20, .15)[(k + seed) % 4]
         bm = bmesh.new()
         vs = [bm.verts.new(p) for p in g.v]
         for f in g.f:
@@ -1496,6 +1497,7 @@ def slices(g, seed, cols):
         for yc, no in ((y, (0, -1, 0)), (y + h * .86, (0, 1, 0))):
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, yc, 0), plane_no=no, clear_outer=True)
         bmesh.ops.delete(bm, geom=[q for q in bm.verts if not q.link_faces], context='VERTS')
+        bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)      # closed ends: no gaps from the front
         bm.verts.index_update()
         v = np.array([tuple(p.co) for p in bm.verts]).reshape(-1, 3)
         f = [[p.index for p in t.verts] for t in bm.faces]
@@ -1510,7 +1512,7 @@ def slices(g, seed, cols):
 
 
 for nm, f, seed, t0, t1, cols in (('A', 12, 4, 12, 24, ('#ff2fa8', '#19d8f5')), ('B', 16, 9, 14, 27, ('#19d8f5', '#c84dff'))):
-    g = forge.fuse([posed(att[f])], voxel=.028, smooth=8, tris=1500)
+    g = forge.fuse([posed(att[f])], voxel=.028, smooth=22, tris=1150)
     if nm == 'B':
         g.v[:, 1] += .72                 # half way along the dash
     c = V(0, .33 if nm == 'A' else -.6, 1.0)
