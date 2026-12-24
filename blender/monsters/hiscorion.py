@@ -498,7 +498,7 @@ SCREENS = {
     'n3': ['..XXXXX...', '......XX..', '......XX..', '...XXXX...', '......XX..', '......XX..', '......XX..', '..XXXXX...'],
     'n2': ['..XXXXX...', '......XX..', '......XX..', '...XXXX...', '..XX......', '..XX......', '..XX......', '..XXXXXX..'],
     'n1': ['....XX....', '...XXX....', '..XXXX....', '....XX....', '....XX....', '....XX....', '....XX....', '..XXXXXX..'],
-    'star': ['....XX....', '....XX....', '.XXXXXXXX.', '..XXXXXX..', '...XXXX...', '..XXXXXX..', '..XX..XX..', '.XX....XX.'],
+    'star': ['..........', '....XX....', '...XXXX...', 'XXXXXXXXXX', '..XXXXXX..', '..XXXXXX..', '.XXX..XXX.', '..........'],
     'shield': ['.XXX..XXX.', '.XXXXXXXX.', '.XXXWWXXX.', '.XXWWWWXX.', '.XXXWWXXX.', '..XXXXXX..', '...XXXX...', '....XX....'],
 }
 for n, art in SCREENS.items():
@@ -842,4 +842,4 @@ if __name__ == '__main__':
         q = g.w[1][0].split('.')[0].rstrip('0123456789')
         n[q] = n.get(q, 0) + sum(len(x) - 2 for x in g.f)
     print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1]))
-    m.finish(ao=0, card=dict(clip='attack', frame=36, yaw=32, pitch=12, zoom=1.2))
+    m.finish(ao=0, card=dict(clip='attack', frame=44, yaw=-30, pitch=16, zoom=1.2, shift=(.045, -.02)))
