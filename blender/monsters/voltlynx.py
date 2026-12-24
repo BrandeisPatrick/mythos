@@ -770,5 +770,43 @@ clip('defend', 64, keys, lambda f: (0, .15, 1.05), fx=fx, wave=[dict(bones=tail,
        ik={'fore.L': {5: (.03, -.05, .08), 9: (.07, -.10, 0), 52: (.07, -.10, 0), 57: (.03, -.05, .06), 61: (0, 0, 0)},
            'fore.R': {5: (0, 0, 0), 8: (-.04, -.02, .08), 12: (-.07, -.05, 0), 54: (-.07, -.05, 0), 58: (-.03, 0, .06), 62: (0, 0, 0)}})
 
+# summon: it lies flat and dark, the charge runs from plug to nose, and it springs awake
+def lie(down, back, pitch):
+    """Legs folded under a body that lies `down` lower, feet where they always stand (added to the stance)."""
+    b, st = (back, low[1] - down), m._stance
+    q = {**limb(arm('L'), -.28, 0, b, 7 + pitch, hipc), **limb(arm('R'), .10, 0, b, 7 + pitch, hipc),
+         **limb(leg('L'), .13, 0, b, 7 + pitch, hipc), **limb(leg('R'), -.13, 0, b, 7 + pitch, hipc)}
+    return {'hips': dict(loc=(0, back, -down), rot=(pitch, 0, 0)), **{n: (r[0] - st[n]['rot'][0], 0, 0) for n, r in q.items()}}
+
+
+asleep = {'neck1': (22, 0, 0), 'neck2': (12, 0, 0), 'head': (-20, 0, 0), **both('ear', -52, 0, 14), **curl(-34, -20, -10, 4, 10, 12, 8)}
+still = {b: (0, 0, 7 * math.sin(-2 * math.pi * .13 * i)) for i, b in enumerate(tail)}  # the tail as idle's first picture has it
+stand = {b: (0, 0, 0) for b in ('sp1', 'sp2', 'chest', 'neck1', 'neck2', 'head', 'jaw', 'plug', 'ear.L', 'ear.R')}
+keys = {
+    0: {**lie(.40, .06, 0), **asleep},
+    13: {'hips': dict(loc=(0, .06, -.40)), **asleep},
+    20: {'hips': dict(loc=(0, .10, -.43), rot=(2, 0, 0)), 'chest': (4, 0, 0), 'neck1': (14, 0, 0), 'neck2': (8, 0, 0), 'head': (-22, 0, 0),
+         **both('ear', -30, 0, 10), **curl(6, 8, 10, 12, 10, 8, 4)},
+    # the spring: all four paws leave the ground
+    27: {'hips': dict(loc=(0, -.02, .24), rot=(-9, 0, 0)), 'sp1': (-5, 0, 0), 'sp2': (-5, 0, 0), 'chest': (-6, 0, 0), 'neck1': (-8, 0, 0), 'neck2': (-4, 0, 0),
+         'head': (10, 0, 0), 'jaw': (4, 0, 0), **both('ear', -12, 0, 4), **curl(-16, -12, -10, -8, 0, 0, 0)},
+    # it lands wide and snarls
+    33: {'hips': dict(loc=(0, .02, -.20), rot=(1, 0, 0)), 'sp1': (-3, 0, 0), 'sp2': (-3, 0, 0), 'chest': (7, 0, 0), 'neck1': (8, 0, 0), 'neck2': (2, 0, 0),
+         'head': (-18, 0, 0), 'jaw': (10, 0, 0), **both('ear', -34, 0, 10), **curl(24, 16, 14, 14, 10, 8, 4)},
+    38: {'hips': dict(loc=(0, .03, -.10), rot=(-3, 0, 0)), 'sp1': (-2, 0, 0), 'sp2': (-2, 0, 0), 'chest': (-3, 0, 4), 'neck1': (-7, 0, 5), 'neck2': (-3, 0, 4),
+         'head': (4, 0, 8), 'jaw': (20, 0, 0), **both('ear', -24, 0, 8), **curl(20, 14, 12, 12, 10, 8, 4)},
+    43: {'hips': dict(loc=(0, .02, -.05), rot=(-1, 0, 0)), 'sp1': (0, 0, 0), 'sp2': (0, 0, 0), 'chest': (0, 0, -2), 'neck1': (-3, 0, -3), 'neck2': (0, 0, -2),
+         'head': (2, 0, -6), 'jaw': (12, 0, 0), **both('ear', -8, 0, 2), **curl(8, 6, 4, 4, 2, 2, 0)},
+    54: {'hips': dict(loc=(0, 0, 0)), **stand, **still},
+}
+fx = [dict(bone='fx_spark', start=5, peak=8, hold=10, end=14), dict(bone='fx_pad', start=30, peak=35, hold=39, end=46)]
+for i in range(len(runs)):  # the line lights up piece by piece and sinks back once it stands
+    fx.append(dict(bone=f'fx_run{i}', start=7 + int(i * .75), peak=9 + int(i * .75), hold=42, end=50))
+for i, n in enumerate(bolts):
+    s0 = 32 + int(1.5 * i)
+    fx.append(dict(bone=n, start=s0, peak=s0 + 1, hold=s0 + 3, end=s0 + 5))
+hop = {n: {23 + (n[0] == 'h'): (0, 0, 0), 28: (0, 0, .30 if n[0] == 'f' else .20), 32 + (n[0] == 'h'): (0, 0, 0)} for n in FEET}
+clip('summon', 54, keys, lambda f: (0, .05, .72 if f < 24 else 1.0), fx=fx, ik=hop)
+
 if __name__ == '__main__':
     m.finish(ao=.28, ao_dist=.3, ao_tint='#4a4a86', card=dict(clip='attack', frame=22, yaw=35, pitch=12, zoom=1.06, shift=(.01, -.05)))

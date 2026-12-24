@@ -921,6 +921,31 @@ for n, i in pads:
     fx.append(dict(bone=n, start=s0, peak=s0 + 5, hold=50 - abs(i - 4), end=57 - abs(i - 4)))
 clip('defend', 68, keys, lambda f: (0, .3, 1.0), fx=fx, guard=(13, 50), wave=HB_)
 
+# ================================================================ summon: three heads asleep on the water wake one after the other
+SUM = 63
+SLEEP = dict(c=(V(0, .10, -1.30), gaze(0, 14), 2), l=(V(.25, .25, -.75), gaze(18, 14), 2), r=(V(-.20, .20, -.95), gaze(-18, 14), 2))
+TALL = dict(c=(V(0, .30, .42), gaze(0, -26), 46), l=(V(.10, .10, .72), gaze(20, -24), 48), r=(V(-.05, .30, .78), gaze(-20, -24), 42))
+WAKE = {k: (V(0, .30, .30), gaze(dict(c=0, l=16, r=-16)[k], 6), 6) for k in 'clr'}
+DOWN = -.40
+more = lambda d, a: {k: (v[0] + V(*a), v[1], v[2] + d) for k, v in TALL.items()}
+keys = {0: pose((0, 0, DOWN), **SLEEP), 9: pose((0, 0, DOWN), **SLEEP),
+        17: pose((0, .02, DOWN * .85), r=WAKE['r'], l=half(SLEEP['l'], WAKE['l'], .25), c=SLEEP['c']),
+        23: pose((0, .04, DOWN * .55), r=half(WAKE['r'], TALL['r'], .5), l=WAKE['l'], c=half(SLEEP['c'], WAKE['c'], .3)),
+        29: pose((0, .08, DOWN * .20), (-2, 0, 0), (-2, 0, 0), r=half(WAKE['r'], TALL['r'], .8), l=half(WAKE['l'], TALL['l'], .6), c=WAKE['c']),
+        36: pose((0, .10, .03), (-4, 0, 0), (-4, 0, 0), **TALL), 41: pose((0, .10, .02), (-4, 0, 0), (-4, 0, 0), **more(4, (.05, -.04, .03))),
+        46: pose((0, .09, .02), (-3, 0, 0), (-4, 0, 0), **more(-2, (-.04, -.02, .0))),
+        SUM: {b: (0, 0, 5 * math.sin(-2 * math.pi * .10 * i)) for i, b in enumerate(tail[1:] + ['paddle'])}}
+fx = [dict(bone='fx_rip1', start=3, peak=13, hold=14, end=19, scale=1.35), dict(bone='fx_rip2', start=16, peak=26, hold=27, end=31, scale=1.6), dict(bone='fx_wave', start=33, peak=42, hold=43, end=47, scale=1.7)]
+for n, d, f0, f1 in (('fx_rip1', (0, 2.75, 0), 3, 19), ('fx_rip2', (0, 2.75, 0), 16, 31), ('fx_wave', (0, .1 - GOAL[1], 0), 33, 47)):
+    for f in (f0, f1):
+        keys.setdefault(f, {})[n] = dict(loc=d)
+for n, i in pads:                                # lily pads open round her on the water
+    s0 = 5 + abs(i - 4)
+    for f in (s0, 48 + abs(i - 4)):
+        keys.setdefault(f, {})[n] = dict(loc=(0, 1.35, 0))
+    fx.append(dict(bone=n, start=s0, peak=s0 + 6, hold=40 + abs(i - 4), end=48 + abs(i - 4)))
+clip('summon', SUM, keys, lambda f: (0, .3, 1.0), fx=fx, ik={k_: {f: (0, 0, -DOWN) for f in (0, SUM)} for k_ in LEGS})
+
 # ================================================================ a clean unwrap
 class _Via:
     """Stands in for a module and replaces a few of its names."""
