@@ -13,7 +13,7 @@ const picture = async (src) => { const i = new Image(); i.src = src; await i.dec
 export function createStage(canvas) {
   const g = canvas.getContext('2d'), cache = new Map(), side = { you: null, foe: null }, bits = [], queue = [];
   const cam = { x: 0, y: 0.6, zoom: 1, tx: 0, ty: 0.6, tzoom: 1, shake: 0 };
-  let W = 0, H = 0, unit = 100, gap = REACH, near = 1, clock = 0, busy = false, running = false, last = 0, plate = null;
+  let W = 0, H = 0, unit = 100, gap = REACH, near = 1, broad = 8, tall = 7, clock = 0, busy = false, running = false, last = 0, plate = null;
 
   // One side of one monster: its three strips.
   const load = (c, who = 'you') => {
@@ -23,8 +23,8 @@ export function createStage(canvas) {
       const p = (async () => {
         const [book] = await Promise.all([fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }), arena()]);
         const clips = {};
-        await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ...s, img: await picture(dir + s.file) }; }));
-        return { info: c, clips, k: Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), 1.25) };
+        await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ppm: book.ppm, ...s, img: await picture(dir + s.file) }; }));
+        return { info: c, clips, k: Math.min(Math.max(SPAN[role(c)] / Math.max(...c.size), 0.5), c.range === 'ranged' ? 1 : 1.25) };
       })();
       cache.set(key, p); p.catch(() => cache.delete(key));
     }
@@ -32,16 +32,19 @@ export function createStage(canvas) {
   };
   const arena = () => (plate ??= picture(PLATE.src).then((i) => (plate = i)));
 
-  async function place(you, foe) {
+  async function place(you, foe, who = 'you') { // who will attack: a shot decides how far apart they stand
     const [a, b] = await Promise.all([you && load(you, 'you'), foe && load(foe, 'foe')]);
     side.you = a && { ...a, s: -1 }; side.foe = b && { ...b, s: 1 };
     // Small monsters stand closer together and the camera comes down to them.
     const wide = [side.you, side.foe].map((m) => (m ? Math.max(...m.info.size) * m.k : 3.6)), t = smooth((wide[0] + wide[1]) / 2, 2.4, 5);
     gap = 5.2 + (REACH - 5.2) * t; near = 1.32 - 0.32 * t;
+    if (side[who]?.info.range === 'ranged') gap = REACH * side[who].k;
+    broad = gap / Math.SQRT2 + (wide[0] + wide[1]) * 0.5; tall = gap / Math.SQRT2 * LEAN + (wide[0] + wide[1]) * 0.45 + 0.6;
     for (const m of [side.you, side.foe]) if (m) Object.assign(m, { d: gap / 2 / Math.SQRT2, push: 0, pushV: 0, dash: 0, gone: 0, flash: 0, clip: 'idle', from: clock - Math.random() * 2 });
-    queue.length = bits.length = 0; busy = false; look(0, 0.6, 1); Object.assign(cam, { x: 0, y: 0.6, zoom: 1.06 * near, shake: 0 });
+    queue.length = bits.length = 0; busy = false; size(); look(0, 0.6, whole(1)); Object.assign(cam, { x: 0, y: 0.6, zoom: cam.tzoom * 1.05, shake: 0 });
   }
   const look = (x, y, zoom) => { cam.tx = x; cam.ty = y; cam.tzoom = zoom * near; };
+  const whole = (z) => Math.min(z * near, W / unit / broad, H / unit / tall) / near; // no closer than what keeps both in the picture
   const spot = (m) => { const d = m.s * (m.d - m.dash) + m.s * m.push; return [d, d * LEAN]; }; // across, up the screen
   const play = (m, clip) => { m.clip = clip; m.from = clock; };
 
@@ -52,7 +55,8 @@ export function createStage(canvas) {
     g.setTransform(r, 0, 0, r, 0, 0); g.imageSmoothingQuality = 'high';
     unit = Math.max(Math.min(W / 8.4, H / 8.6), W / PLATE.width * 1.1, H / PLATE.width * 1.1);
   }
-  const at2 = (x, y, z) => [W / 2 + (x - cam.x) * z, H / 2 - (y - cam.y) * z];
+  const keep = (v, room) => Math.min(Math.max(v, -Math.max(room, 0)), Math.max(room, 0)); // never look past the edge of the arena
+  const at2 = (x, y, z) => [W / 2 + (x - keep(cam.x, PLATE.width / 2 - W / 2 / z)) * z, H / 2 - (y - keep(cam.y, PLATE.width / 2 - H / 2 / z)) * z];
   function sprite(m, z) {
     const c = m.clips[m.clip], n = c.frames.length, info = m.info.clips[m.clip];
     let f = (clock - m.from) * c.fps;
@@ -74,7 +78,7 @@ export function createStage(canvas) {
   }
   function draw() {
     size();
-    const z = unit * cam.zoom, j = cam.shake * 14;
+    const z = Math.max(unit * cam.zoom, W / PLATE.width * 1.02, H / PLATE.width * 1.02), j = cam.shake * 14;
     g.fillStyle = '#0c3a42'; g.fillRect(0, 0, W, H);
     g.save(); g.translate((Math.random() - 0.5) * j, (Math.random() - 0.5) * j);
     if (plate?.width) { const s = PLATE.width * z, [x, y] = at2(-PLATE.width / 2, PLATE.width / 2, z); g.drawImage(plate, x, y, s, s); }
@@ -125,9 +129,9 @@ export function createStage(canvas) {
     if (D) at(d0, () => play(T, 'defend'));
     if (!calm) {
       const [ax, ay] = middle(A), [tx, ty] = T ? middle(T) : [-ax, -ay + 1.2];
-      at(0, () => look(ax * 0.55, 0.6 + (ay - 0.6) * 0.55, 1.22));
-      at(hit - 0.2, () => (melee ? look(tx * 0.6, 0.6 + (ty - 0.6) * 0.6, 1.3) : look(tx * 0.2, 0.6 + (ty - 0.6) * 0.2, 1.06)));
-      at(hit + (fall.length ? 1.05 : 0.7), () => look(0, 0.6, 1));
+      at(0, () => (melee ? look(ax * 0.55, 0.6 + (ay - 0.6) * 0.55, 1.22) : look(ax * 0.3, 0.6 + (ay - 0.6) * 0.3, whole(1.15))));
+      at(hit - 0.2, () => (melee ? look(tx * 0.6, 0.6 + (ty - 0.6) * 0.6, 1.3) : look(0, 0.6, whole(1.1))));
+      at(hit + (fall.length ? 1.05 : 0.7), () => look(0, 0.6, whole(1)));
     }
     at(hit, () => {
       const [x, y] = T ? middle(T) : [A.s * -home, A.s * -home * LEAN + 0.8], back = D ? 0.9 : 0.25;

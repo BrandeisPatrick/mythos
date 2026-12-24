@@ -180,7 +180,7 @@ async function battle(e, rest) {
   const a = d.cards[e.slug], t = e.foe && d.cards[e.foe], left = e.p === ME;
   const el0 = spot(e.p, e.z); el0?.classList.add('in');
   if (!(await ready([e.slug, e.p], ...(e.foe ? [[e.foe, 1 - e.p]] : [])))) return clash(e);
-  await stage.place(left ? a : t ?? null, left ? t ?? null : a);
+  await stage.place(left ? a : t ?? null, left ? t ?? null : a, left ? 'you' : 'foe');
   plate(e.p, a, e.atk); plate(1 - e.p, t, e.against);
   $('harm').textContent = '';
   document.body.classList.add('fight'); stage.run();
@@ -197,7 +197,7 @@ async function clash(e) { // the same battle without pictures
 async function entrance(e) {
   if (!(await ready([e.slug, e.p]))) return;
   const c = d.cards[e.slug], left = e.p === ME;
-  await stage.place(left ? c : null, left ? null : c);
+  await stage.place(left ? c : null, left ? null : c, left ? 'you' : 'foe');
   plate(e.p, c, d.atk(e.p, e)); plate(1 - e.p, null);
   $('harm').textContent = ''; document.body.classList.add('fight'); stage.run();
   await wait(350);
