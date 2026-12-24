@@ -69,6 +69,7 @@ function dress(o, u, el) {
       if (ash > 0.) discard;`)
       .replace('#include <opaque_fragment>', `
       ${kind === 'glow' ? '' : 'float rim = pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 3.); outgoingLight += uGlow * rim * .16;'}
+      ${kind === 'glow' ? '' : `float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (lit > .6) outgoingLight *= (.6 + ${kind === 'metal' || kind === 'gem' ? '.75' : '.32'} * (1. - exp(-(lit - .6) * 1.5))) / lit; // pale bodies keep their shape`}
       ${live ? SURFACE[el] : ''}
       outgoingLight = mix(outgoingLight, vec3(1.6), uFlash);
       if (uGone > 0.) outgoingLight += uGlow * 5. * smoothstep(-.09, 0., ash);

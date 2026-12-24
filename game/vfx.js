@@ -22,7 +22,7 @@ const ember = `{ vec3 b = vBody; float f = n3(b * 2.6 - vec3(0., uTime * 1.5, 0.
 export const SURFACE = {
   fire: ember, soul: ember,
   bolt: `{ vec3 b = vBody; float k = floor(uTime * 13.), g = floor(uTime * 5.); float gate = smoothstep(.52, .66, n3(b * 1.3 + g * 3.7));
-    float w = abs(n3(b * 3. + k * 1.9) + (n3(b * 9. + k) - .5) * .22 - .5); float halo = smoothstep(.13, 0., w) * gate * min(uPower, 1.), core = smoothstep(.022, .004, w) * gate; outgoingLight = mix(outgoingLight, uHue * .75, halo * .75) + (uHue + .4) * core * 1.9 * uPower; }`,
+    float w = abs(n3(b * 3. + k * 1.9) + (n3(b * 9. + k) - .5) * .22 - .5); float halo = smoothstep(.13, 0., w) * gate * min(uPower, 1.), core = smoothstep(.022, .004, w) * gate; outgoingLight = mix(outgoingLight, uHue * .6, halo * .7) + (uHue + .25) * core * 1.15 * uPower; }`,
   water: `{ vec3 b = vBody; float w = abs(n3(b * 2.4 + vec3(uTime * .25, -uTime * .5, 0.)) - n3(b * 3.4 - vec3(0., uTime * .4, uTime * .2))); outgoingLight += uHue * smoothstep(.09, 0., w) * .55 * uPower; }`,
   wind: `{ vec3 b = vBody; float w = n3(vec3(b.x * .9 + uTime * .9, b.y * 6. + sin(b.x * 2. + uTime) * .8, b.z * .9)); outgoingLight += uHue * smoothstep(.66, .86, w) * .5 * uPower; }`,
   light: `{ vec3 b = vBody; float y = fract(b.y * .32 - uTime * .28 + n3(b * 1.6) * .12); float w = smoothstep(.0, .1, y) * smoothstep(.2, .1, y); outgoingLight += uHue * (w * .55 + pow(n3(b * 11. + floor(uTime * 3.)), 14.) * 9.) * uPower; }`,
