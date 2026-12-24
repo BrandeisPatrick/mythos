@@ -1358,32 +1358,25 @@ EX, EZ, EL_ = .0350, 1.8885, .0250
 def almond(x, z):
     """Coordinates of the eye opening: how far inside (0..1), along (-1 inner .. 1 outer corner), height, lids."""
     a = np.abs(x) - EX
-    zz = z - EZ - a * .30 - 6 * np.maximum(a, 0) ** 2
+    zz = z - EZ - a * .44 - 4 * np.maximum(a, 0) ** 2
     q = np.clip(1 - (a / EL_) ** 2, 0, 1)
-    up, lo = .0098 * q ** .72, .0068 * q ** .9
+    up, lo = .0074 * q ** .8, .0050 * q ** .9
     ins = np.where(zz > 0, 1 - zz / np.maximum(up, 1e-5), 1 + zz / np.maximum(lo, 1e-5))
     return np.where(q > 0, np.clip(ins, 0, 1), 0), a / EL_, zz, up, lo
 
 
-mouth = lambda x: 1.8110 + 3 * x ** 2 * 1.0
+seam_z = lambda x: 1.8745 + .32 * np.maximum(np.abs(x) - .012, 0) - .010 * G1(x, .010)      # where the silver brow plate meets the enamel
 
 
 def relief(x, z):
-    """How far the features stand out of the plain head shape: a calm, idealised face."""
+    """How far the mask stands out of the plain head shape: a smooth keel from brow to chin, brow ridge, deep sockets."""
     w = np.abs(x)
-    d = 0 * z
-    d = d + G1(x, .0072 + .0042 * smoothstep(z, 1.885, 1.848)) * np.interp(z, [1.834, 1.8385, 1.845, 1.853, 1.880, 1.905, 1.925], [0, .008, .0225, .0255, .0175, .0100, .003])
-    d = d + .0062 * G1(w - .0115, .0052) * G1(z - 1.8470, .0066)
-    mz, k = mouth(x), np.clip(1 - (w / .0215) ** 2, 0, 1) ** .7
-    up = z - mz
-    d = d + .0062 * k * G1(up - .0050 - .0010 * G1(w - .006, .004), .0044) + .0076 * k * G1(up + .0058, .0050)
-    d = d + .0075 * G1(x, .016) * G1(z - 1.7785, .011) - .0022 * G1(x, .02) * G1(z - 1.7955, .0055)
-    d = d + .0055 * G1(w - .046, .020) * G1(z - 1.858 - (w - .047) * .4, .016)
-    bz = 1.9095 + np.maximum(w - .010, 0) * .28 - 4.0 * np.maximum(w - .045, 0) ** 2
-    d = d + .0062 * G1(z - bz, .0080) * smoothstep(w, .002, .016) * smoothstep(w, .074, .054)
+    d = G1(x, .013 + .010 * smoothstep(z, 1.87, 1.80)) * np.interp(z, [1.772, 1.790, 1.815, 1.850, 1.878, 1.905, 1.930], [.004, .0125, .0175, .0190, .0150, .0085, .002])
+    d = d + .0045 * G1(w - .048, .020) * G1(z - 1.852 - (w - .047) * .4, .017)
+    bz = 1.9060 + np.maximum(w - .010, 0) * .42 - 3.0 * np.maximum(w - .050, 0) ** 2
+    d = d + .0082 * G1(z - bz, .0080) * smoothstep(w, .002, .016) * smoothstep(w, .078, .058)
     ins, a, zz, u, l = almond(x, z)
-    d = d - .0060 * G1(w - EX, .022) * G1(zz, .015)
-    return d
+    return d - .0075 * G1(w - EX, .024) * G1(zz, .0125)
 
 
 ph_of = lambda x, z, g: np.degrees(np.arcsin(np.clip(x / (np.interp(z, hz_[:, 0], hz_[:, 1]) + g), -1, 1)))
@@ -1401,27 +1394,20 @@ FA.sheet(np.linspace(-180, 160, 18), np.linspace(1.768, 2.006, 6), '#1c0f3a', th
 mlo = lambda ph: 1.769 + .115 * smoothstep(np.abs(ph), 24, 80) ** 1.25
 mask_z = lambda ph, z: np.where(z < 1.878, mlo(ph) + (z - 1.769) * (1.878 - np.minimum(mlo(ph), 1.8775)) / (1.878 - 1.769), z)
 mask_at = lambda ph, z: face_at(ph, mask_z(ph, z), .0085, 1.12)
-DC = (.043, 1.873, .1055)                         # the lit part of the face is a disc; outside it lies the eclipse
-lit = lambda x, z: DC[2] - np.hypot(x - DC[0], z - DC[1])
+DC = (.043, 1.873, .1055)                         # the eclipse whose silver limb is inlaid in the enamel
 
 
 def mask_col(ph, z0):
+    """Closed mask: moon silver above, dark violet enamel below, black sockets."""
     z = mask_z(ph, z0)
     x = head_at(ph, z, .0085)[..., 0]
     w = np.abs(x)
-    c = mix('#fffcff', '#e2d6f6', smoothstep(np.abs(ph), 40, 80))
-    c = mix(c, '#d3c2ee', .6 * smoothstep(z, 1.80, 1.768) + .45 * G1(w - EX, .022) * G1(z - EZ, .018))
-    c = mix(c, '#c4aee6', .6 * G1(z - 1.8370, .0040) * (w < .015))                         # under the nose
-    mz, k = mouth(x), np.clip(1 - (w / .0215) ** 2, 0, 1)
-    up = z - mz
-    lip = np.clip(np.where(up > 0, 1 - (up / (.0092 * k ** .8 + 1e-5)) ** 6, 1 - (up / (.0110 * k ** .8 + 1e-5)) ** 6), 0, 1) * (k > 0)
-    c = mix(c, mix('#7434c4', '#b06ee8', smoothstep(up, 0, -.008)), lip)
-    c = mix(c, '#2a1050', .9 * G1(up, .0014) * (w < .0225))
+    silver = mix(mix('#8f84c0', '#cfc7ee', smoothstep(z, 1.880, 1.945)), STEEL0, .6 * smoothstep(np.abs(ph), 40, 80))
+    enamel = mix(mix('#1f0f4c', '#472a96', smoothstep(z, 1.775, 1.862)), '#6a45c4', .55 * G1(x, .010) * smoothstep(z, 1.775, 1.80))
+    c = mix(silver, enamel, smoothstep(z - seam_z(x), .0012, -.0012))
     ins, a, zz, u, l = almond(x, z)
-    near = np.clip(1.35 - a ** 2, 0, 1) ** .5
-    c = mix(c, '#8a4ade', .85 * near * smoothstep(zz - u, .0095, .0040) * (zz > 0))         # painted upper lid
-    c = mix(c, '#3a1a7a', .92 * (x < .01) * smoothstep(lit(x, z), .001, -.001))
-    return mix(c, '#0e0524', smoothstep(ins, 0, .12))
+    near = np.clip(1.30 - np.abs(a) ** 2.4, 0, 1) ** .5
+    return mix(c, '#0e0524', np.maximum(near * smoothstep(np.abs(zz - .001), .0125, .0085), smoothstep(ins, 0, .12)))
 
 
 MK = Surf(mask_at, solo('head'), hs((0, .02, 1.88)), mirror=False)
@@ -1433,8 +1419,8 @@ MK.sheet(mph, mzz, mask_col, thick=.007, mat='bone', back=False, sharp=180, surf
 # The ink line follows the normals. On the finely modelled face it would fold over itself, so it follows a plainer one.
 def calm_relief(x, z):
     w = np.abs(x)
-    d = G1(x, .0095) * np.interp(z, [1.822, 1.838, 1.852, 1.885, 1.925], [0, .013, .019, .013, .002])
-    return d + .0050 * G1(x, .020) * G1(z - 1.809, .0100) + .0060 * G1(x, .017) * G1(z - 1.779, .011) + .0050 * G1(z - 1.9095 - np.maximum(w - .010, 0) * .3, .0100) * smoothstep(w, .000, .016) * smoothstep(w, .075, .050)
+    d = G1(x, .016) * np.interp(z, [1.772, 1.790, 1.850, 1.885, 1.925], [.003, .011, .017, .012, .002])
+    return d + .0060 * G1(z - 1.9060 - np.maximum(w - .010, 0) * .40, .0100) * smoothstep(w, .000, .016) * smoothstep(w, .078, .055)
 
 
 def calm_at(ph, z):
@@ -1464,11 +1450,12 @@ def unz(ph, z):
 
 pt = lambda x, z: unz(*sxz(x, z))
 arc_ = [(DC[0] - DC[2] * math.cos(t), DC[1] + DC[2] * math.sin(t)) for t in np.linspace(-.985, 1.02, 40)]
-arc_ = [q for q in arc_ if q[1] > float(mlo(sxz(*q)[0])) + .002 and q[1] < 1.972]
+arc_ = [q for q in arc_ if float(mlo(sxz(*q)[0])) + .002 < q[1] < float(seam_z(np.float64(q[0]))) - .003]
 MK.line([pt(*q) for q in arc_], .0052, STEEL2, 'metal', lift=.0045)                                 # the silver limb of the eclipse
-# One tear of light under its left eye.
-MK.line([pt(.0350, 1.8815), pt(.0362, 1.866), pt(.0350, 1.850), pt(.0318, 1.832)], .0066, '#7a38d0', lift=.0043, res=6, taper=1)
-MK.stamp(drop(), *pt(.0360, 1.862), .0074, '#e9c4ff', GLOW, lift=.0058, ang=180)
+MK.line([pt(x, float(seam_z(np.float64(x)))) for x in np.linspace(-.074, .074, 45)], .0066, STEEL2, 'metal', lift=.0045)      # rim between silver and enamel
+for q in (1, -1):                       # three breathing slits on each cheek
+    for i in range(3):
+        MK.line([pt(q * (.0200 + .0085 * i), 1.8235 + .0030 * i), pt(q * (.0235 + .0085 * i), 1.8045 + .0050 * i)], .0040, '#0e0524', lift=.0040, taper=1)
 MK.done()
 
 
@@ -1476,7 +1463,7 @@ def eye_at(s, r):
     """The lit eye, laid over the socket: s along it (-1 inner .. 1 outer), r from the lower to the upper lid."""
     a = s * EL_ * .97
     q = np.clip(1 - (a / EL_) ** 2, 0, 1)
-    z = EZ + a * .30 + 6 * np.maximum(a, 0) ** 2 - .0066 * q ** .9 + r * (.0066 * q ** .9 + .0086 * q ** .72)
+    z = EZ + a * .44 + 4 * np.maximum(a, 0) ** 2 - .0048 * q ** .9 + r * (.0048 * q ** .9 + .0068 * q ** .8)
     p = face_at(ph_of(EX + a, z, .0085), z, .0085, 1.12)
     p[..., 1] -= .0048 + .0014 * np.sin(np.pi * np.clip(r, 0, 1)) * q
     return p
