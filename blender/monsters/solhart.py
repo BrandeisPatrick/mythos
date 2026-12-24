@@ -32,13 +32,14 @@ m = Monster('solhart', 'Solhart, Dawn Paragon', attribute='LIGHT', type='Warrior
             lore='He swore to stand guard until the longest night was over. When it finally ended, the first sunrise '
                  'chose to wear his armour.')
 
-IVORY = ('#bfae90', '#f0e5cc')
-PALE = ('#d0bf9d', '#faf2de')
-GOLD = ('#a86210', '#ffc03a')
-ENAMEL = ('#101d66', '#2b54da')
+IVORY = ('#dcdad8', '#fbf9f4')
+PALE = ('#e6e4e2', '#fffefb')
+GOLD = ('#d9952a', '#ffd25e')
+ENAMEL = ('#1a34a4', '#3a68ee')
 HIDE = ('#3c2012', '#7a4826')
 BLUE, NAVY, SKY = '#2347c4', '#0f1a55', '#3f6cf0'
 GLOW = 'glow:#ffc53d'
+hot = lambda c, k=.6: tuple(rgb(c) * k)      # lamps are drawn at double strength: darker paint keeps their own hue
 rnd = np.random.RandomState(7)
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
@@ -112,7 +113,7 @@ def add(g, bone=None, mirror=False, **kw):
     """Attach a part or a group. Parts of one material on one bone are joined first."""
     gs = Group(g).g
     for q in gs:                      # polished: the kit's surfaces, spread so wide that no clouds or grain show
-        if q.surf is None and q.mat in ('metal', 'cloth'):
+        if q.surf is None and q.mat in ('metal', 'cloth', 'bone'):
             q.surface('smooth', 90, .02)
     key = lambda q: (q.mat, q.sharp, q.surf)
     for k in dict.fromkeys(key(q) for q in gs):
@@ -242,6 +243,8 @@ def shell(fn, nu=6, nv=4, trim=.026, lift=.011, thick=.018, edges='lrbt', col=IV
         new[used] = np.arange(len(used))
         k = Geo(vs[used], [tuple(new[list(q)]) for q in fs], np.hstack([cs[used], np.ones((len(used), 1))]), mat, sharp)
         k.p0 = flat[used]
+        if not w and mat == 'metal':      # polished enamel: a metal field only mirrors the dark ground
+            k.use('bone', sharp)
         if not w and surf:
             k.surface(*surf)
         parts.append(k)
@@ -353,13 +356,13 @@ def feather(L, w, cols=('#ffd45a', '#efe2c4', '#fffaf0'), curve=0.0, t=.012, spi
     f = blade([(0, w * .42, w * .42, t), (L * .28, w * .95, w * .92, t * 1.3), (L * .60, w * .92, w * .80, t * 1.1), (L * .86, w * .50, w * .36, t * .7), (L, 0, 0, 0)],
               (cols[0], cols[2], cols[1]), curve=curve, fine=2)
     for sd in (False, True) if spine else ():
-        f.line([(.5, .03), (.5, .92)], w=w * .15, h=.005, col=('#c98a20', '#ffe28a'), n=5, back=sd)
+        f.line([(.5, .03), (.5, .92)], w=w * .15, h=.005, col=('#e09a24', '#ffe28a'), n=5, back=sd)
     return f
 
 
-def sun(r0, r1, n, w, t=.012, alt=.7, phase=0, cols=('#ffe07a', '#d98a16', '#ffc53a')):
+def sun(r0, r1, n, w, t=.012, alt=.7, phase=0, cols=('#ffe48a', '#eaa62e', '#ffcf55'), **kw):
     """Ring of rays in the XZ plane, front to -Y."""
-    return Group(merge([spike((r1 - r0) * (1 if i % 2 == 0 else alt), w * (1 if i % 2 == 0 else .8), t, cols).move(0, 0, r0)
+    return Group(merge([spike((r1 - r0) * (1 if i % 2 == 0 else alt), w * (1 if i % 2 == 0 else .8), t, cols, **kw).move(0, 0, r0)
                         .rot(0, 360 * i / n + phase, 0).g[0] for i in range(n)]))
 
 
@@ -374,29 +377,22 @@ def disc(r, bulge, seg=24, thick=.02, rings=3):
     return g
 
 
-def gem(r, c=('#ff7a08', '#ffe98c'), seg=12):
+def gem(r, c=(hot('#ff9a1c'), hot('#fff09a')), seg=20):
     a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
     k = lambda q, y: np.stack([r * q * np.cos(a), np.full(seg, -r * y), r * q * np.sin(a)], 1)
-    g = forge._stitch([k(1, -.2), k(.94, .25), k(.62, .56), V(0, -r * .72, 0)[None]], False, 180)
+    g = forge._stitch([k(1, -.2), k(.97, .16), k(.80, .42), k(.45, .62), V(0, -r * .70, 0)[None]], False, 180)
     if (g.normals()[-1] * V(0, -1, 0)).sum() < 0:
         g.f = [q[::-1] for q in g.f]
-    return g.grad(c[0], c[1], 'z', -r, r * .9).use(GLOW)
+    return g.grad(c[0], c[1], 'z', -r, r * .9).use(GLOW, 180)
 
 
 gold_ = lambda g, c0=GOLD[0], c1=GOLD[1], ax='z': g.grad(c0, c1, ax).use('metal')
 
 
-def jewel(r, prongs=6, seg=12):
-    """Gem in a pronged setting, facing -Y."""
+def jewel(r, *_):
+    """Smooth gem in one round gold ring, facing -Y."""
     big = r > .035
-    out = Group(gold_(ring(r * 1.16, r * .24, 28 if big else 16, 8 if big else 5).rot(90)), gem(r, seg=seg if big else 10).move(0, -r * .12, 0))
-    for i in range(prongs):
-        t = (i + .5) * 2 * np.pi / prongs
-        d = V(math.sin(t), 0, math.cos(t))
-        P = [d * r * 1.36 + V(0, r * .05, 0), d * r * 1.2 - V(0, r * .34, 0), d * r * .66 - V(0, r * .66, 0)]
-        out += (gold_(tube(P, [r * .18, r * .16, 0], 6, 2, cap='none'), '#c98a20', '#ffe48a') if big else
-                ridge(np.array(P), np.array([unit(d - V(0, .4, 0)), unit(d * .5 - V(0, 1, 0)), V(0, -1, 0)]), r * .2, r * .2, ('#b9801e', '#ffe48a')))
-    return out
+    return Group(gold_(ring(r * 1.18, r * .27, 32 if big else 22, 8).rot(90)), gem(r, seg=24 if big else 16).move(0, -r * .12, 0))
 
 
 def scroll(r, turns=1.4, tail=(0, 0), n=12, flip=1, start=90):
@@ -523,36 +519,32 @@ add(limb(chest_p, [(.15, .15), (.19, .242), (.215, .305), (.205, .32), (.15, .24
 # Placard: blue enamel over the ribs, framed in gold, with one pair of scrolls.
 pl = limb([(0, .02, 1.475), (0, .02, 1.56), (0, .02, 1.66)], [(.168, .176), (.205, .225), (.247, .285)], (-50, 50), ridge=.10, rw=30, nu=16, nv=6,
           trim=.02, col=ENAMEL, lo=lambda t: -.085 * np.exp(-(t / 18) ** 2), hi=lambda t: -.045 * np.clip(np.abs(t) / 50, 0, 1))
-for q in (1, -1):
-    pl.draw(.5 + q * .23, .54, [(q * x, y) for x, y in scroll(.036, 1.15, (-.055, -.075), flip=-1, n=20)], w=.0078, h=.007)
 add(pl, 'chest')
 # Wing-shaped pectoral plates, three to a side.
-for lay, (z0, z1, t0, t1, g) in enumerate(((1.63, 1.75, 20, 88, .014), (1.69, 1.83, 15, 86, .028), (1.77, 1.92, 9, 80, .044))):
-    k = {0: chest_r[1:4], 1: chest_r[2:4], 2: chest_r[2:5]}[lay]
+for lay, (z0, z1, t0, t1, g) in enumerate(((1.64, 1.78, 20, 88, .016), (1.75, 1.92, 9, 82, .040))):
+    k = {0: chest_r[1:4], 1: chest_r[2:5]}[lay]
     r = [(a + g, b + g) for a, b in k]
     p = limb([(0, .02, z0), (0, .02, (z0 + z1) / 2), (0, .02, z1)], r if len(r) == 3 else r + r[-1:], (t0, t1), nu=14, nv=5,
              trim=.022, lo=lambda t, a=t0, b=t1: -.07 * np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1) ** .7) + .02,
-             hi=lambda t, k=lay: (.05 if k < 2 else -.0) * np.clip((t - 40) / 50, 0, 1), col=PALE)
+             hi=lambda t, k=lay: (.05 if k < 1 else -.0) * np.clip((t - 40) / 50, 0, 1), col=PALE)
     add(p, 'chest', mirror=True)
 # Sun gem in its setting, on two ranks of rays.
 WHITE_ = ('#fffaf0', '#d8c7a4', '#fbf3df')
 at = lambda g, y=-.292, z=1.735: g.rot(-6, 0, 0).move(0, y, z)
 hug = lambda g: g.warp(lambda v: v + np.stack([0 * v[:, 0], 1.5 * v[:, 0] ** 2, 0 * v[:, 0]], 1))
-add(hug(at(sun(.06, .175, 12, .026, .010, 1, 15, WHITE_), -.284)), 'chest')
-add(hug(at(sun(.06, .215, 12, .026, .013, .78))), 'chest')
+add(hug(at(sun(.06, .205, 8, .042, .016, .80, lite=False))), 'chest')
 add(at(gold_(disc(.092, .014, 32)), -.294), 'chest')
 add(at(jewel(.056, 6), -.312), 'chest')
 # Belly lames.
-for i, (z0, z1, bn, fr, sd) in enumerate(((1.455, 1.555, 'waist', .158, .162), (1.405, 1.495, 'waist', .150, .156),
-                                         (1.355, 1.445, 'waist', .148, .156), (1.315, 1.395, 'hips', .158, .168))):
+for i, (z0, z1, bn, fr, sd) in enumerate(((1.435, 1.555, 'waist', .156, .161), (1.365, 1.475, 'waist', .149, .156),
+                                         (1.315, 1.405, 'hips', .157, .167))):
     add(limb([(0, .02, z0), (0, .02, z1)], [(fr + .013, sd + .013), (fr - .012, sd - .01)], (-125, 125), nu=22, nv=2,
              ridge=.08, rw=30, edges='b', trim=.02, lo=peak(-.045, 45)), bn)
 # Belt: one enamel band and a sun buckle.
 add(limb([(0, .02, 1.285), (0, .02, 1.375)], [(.188, .205), (.178, .192)], nu=36, nv=2, edges='bt', trim=.017, lift=.008, col=ENAMEL), 'hips')
 buckle = lambda g: g.move(0, -.205, 1.325)
-add(buckle(sun(.045, .130, 12, .022, .01, .74)), 'hips')
-add(buckle(gold_(disc(.060, .02, 28))), 'hips')
-add(buckle(jewel(.034, 4).move(0, -.028, 0)), 'hips')
+add(buckle(gold_(disc(.072, .02, 32))), 'hips')
+add(buckle(jewel(.042, 4).move(0, -.028, 0)), 'hips')
 # Gorget: collar and throat plate.
 add(limb([(0, .015, 1.90), (0, .012, 1.98), (0, .0, 2.075)], [(.185, .2), (.142, .142), (.172, .174)], nu=36, nv=5,
          edges='bt', trim=.02, ridge=.1, rw=30, hi=lambda t: -.055 * np.exp(-(t / 45) ** 2) + .05 * np.clip(np.abs(t) / 180, 0, 1),
@@ -564,15 +556,11 @@ roll = tube([(.15, -.205, 1.90), (.235, -.12, 1.965), (.27, .03, 1.985), (.2, .1
             [.03, .05, .06, .06, .06], 14, 5)
 add(roll.grad(NAVY, SKY, 'z', 1.86, 2.04).use('cloth', 180), 'chest', mirror=True)
 brooch = lambda g: g.rot(0, 0, 25).move(.168, -.240, 1.895)
-add(brooch(sun(.036, .086, 8, .020, .009, 1)), 'chest', mirror=True)
-add(brooch(jewel(.030, 4)), 'chest', mirror=True)
-for i in range(2):         # two chains between the brooches
-    t = np.linspace(-1, 1, 9)
-    P = np.stack([t * .135, -.262 - .02 * (1 - t ** 2) - .010 * i, 1.875 - (.030 + .034 * i) * (1 - t ** 2)], 1)
-    add(gold_(tube(P, [.0080] * 9, 6, 2, sharp=180), '#c98a20', '#ffd45a'), 'chest')
+add(brooch(jewel(.044, 4)), 'chest', mirror=True)
 
 # ================================================================ helmet
 
+WING = ('#ffe9b0', '#e6e4e2', '#fffefb')     # ivory feathers with a warm edge
 Q = 1.35                  # finer plates for the head
 HC = V(0, .0, 2.2)
 add(ball((.100, .128, .15), 18, 12).move(*HC).paint('#0b1030').use('cloth'), 'head')
@@ -621,7 +609,7 @@ def visor(z0, z1, th, rf=.146, rs=.121, nu=10, d=0.0):
 
 
 eye0, eye1 = lambda t: 2.171 + .00066 * t, lambda t: 2.171 + .00066 * t + .050 * clip01(1.04 - t / 74) ** .5
-add(visor(eye0, eye1, (0, 74), nu=14).grad('#ffe98a', '#ff9d10', 'x', .02, .118), 'head', mirror=True)
+add(visor(eye0, eye1, (0, 74), nu=14).grad(hot('#ffee9a'), hot('#ffae2a'), 'x', .02, .118), 'head', mirror=True)
 core = visor(lambda t: eye0(t) + .010, lambda t: eye0(t) + .010 + .024 * clip01(1 - ((t - 26) / 24) ** 2) ** .5, (5, 50), nu=14, d=.003)
 add(core.paint('#fffdf0'), 'head', mirror=True)
 add(visor(lambda t: 2.075 + 0 * t, lambda t: 2.19 + 0 * t, (-5.5, 5.5), .148, nu=2).grad('#ff7a04', '#ffe98a', 'z', 2.08, 2.18), 'head')
@@ -631,32 +619,26 @@ add(boss(Group(gold_(disc(.048, .008, 28)), disc(.037, .010, 24).paint('#2b54da'
                sun(.010, .036, 8, .010, .006, 1).move(0, -.018, 0), gold_(disc(.018, .010, 18)).move(0, -.018, 0))), 'head', mirror=True)
 # Helmet wings: three clean rows of feathers.
 W0 = V(.150, .03, 2.232)
-for i in range(5):
-    t = i / 4
-    d = V(.34 + .12 * t, .62 + .42 * t, 1.0 - .92 * t)
-    f = feather(.40 - .19 * t, .036 - .007 * t, ('#ffd45a', '#efe2c4', '#fffaf0'), curve=-.13, t=.010)
-    add(f.aim(W0 + V(.005 + .004 * i, .014 * i, -.010 * i), d, (1, -.25, 0)), 'head', mirror=True)
 for i in range(4):
     t = i / 3
-    d = V(.40 + .1 * t, .60 + .40 * t, .95 - .85 * t)
-    f = feather(.20 - .07 * t, .030 - .004 * t, ('#ffe07a', '#d08a18', '#ffc53a'), curve=-.1, t=.009)
-    add(f.aim(W0 + V(.020 + .003 * i, -.006 + .014 * i, -.004 - .009 * i), d, (1, -.25, 0)), 'head', mirror=True)
-for i in range(3):
-    t = i / 2
-    d = V(.44, .58 + .40 * t, .9 - .8 * t)
-    f = feather(.105 - .02 * t, .024 - .003 * t, ('#8fb0ff', '#1c3db4', '#3f6cf0'), curve=-.08, t=.008, spine=False)
-    add(f.aim(W0 + V(.031, -.010 + .016 * i, -.004 - .010 * i), d, (1, -.25, 0)), 'head', mirror=True)
+    d = V(.34 + .12 * t, .62 + .42 * t, 1.0 - .92 * t)
+    f = feather(.40 - .17 * t, .050 - .008 * t, WING, curve=-.13, t=.014, spine=False)
+    f.g[0].use('bone')
+    add(f.aim(W0 + V(.005 + .005 * i, .018 * i, -.013 * i), d, (1, -.25, 0)), 'head', mirror=True)
+for i in range(2):
+    d = V(.42 + .1 * i, .60 + .36 * i, .92 - .72 * i)
+    f = feather(.19 - .04 * i, .044 - .004 * i, ('#ffe48a', '#eaa62e', '#ffcf55'), curve=-.1, t=.013, spine=False)
+    add(f.aim(W0 + V(.026 + .004 * i, -.002 + .024 * i, -.006 - .016 * i), d, (1, -.25, 0)), 'head', mirror=True)
 # Sunburst crest: two ranks of rays on a tiara, with a pronged gem.
 TC = V(0, -.012, 2.305)
-for rank, rays in enumerate((((0, .36, .032), (20, .23, .025), (40, .28, .027), (60, .19, .022), (78, .14, .018)),
-                             ((10, .20, .019), (30, .19, .019), (50, .17, .018), (69, .13, .015)))):
+for rank, rays in enumerate((((0, .36, .044), (25, .27, .038), (49, .22, .033), (71, .16, .027)),)):
     for a, L, w in rays:
         k = math.radians(a)
         d = V(math.sin(k), .10 + .22 * math.sin(k) + .06 * rank, math.cos(k))
-        cols = ('#ffe07a', '#d08a18', '#ffc53a') if rank == 0 else ('#ffffff', '#d8c7a4', '#fbf3df')
+        cols = ('#ffe48a', '#eaa62e', '#ffcf55')
         o = TC + V(math.sin(k) * .092, -.135 + .075 * math.sin(k) ** 2 + .018 * rank, .028 + .050 * math.cos(k))
-        add(spike(L, w, .014, cols, wide=.3, lite=False).aim(o, d, (math.sin(k) * .5, -1, .1)), 'head', mirror=a > 0)
-add(limb([(0, .004, 2.300), (0, .006, 2.330)], [(.162, .138), (.156, .130)], (-82, 82), nu=24, nv=1, trim=0, edges='', col=('#a8620f', '#ffc53a'), thick=.012,
+        add(spike(L, w, .018, cols, wide=.3, lite=False).aim(o, d, (math.sin(k) * .5, -1, .1)), 'head', mirror=a > 0)
+add(limb([(0, .004, 2.300), (0, .006, 2.330)], [(.162, .138), (.156, .130)], (-82, 82), nu=24, nv=1, trim=0, edges='', col=('#d9952a', '#ffc53a'), thick=.012,
          hi=lambda t: .022 * np.cos(np.radians(t)), lo=lambda t: .01 * np.cos(np.radians(t))), 'head')
 tiara = lambda g: g.rot(-12, 0, 0).move(0, -.172, 2.318)
 add(tiara(gold_(disc(.046, .012, 28))), 'head')
@@ -685,24 +667,18 @@ def pad(t0, t1, r, th=112, lo=None, hi=None, **kw):
     return limb(k, r, (-th, th), front=up, lo=lo, hi=hi, **kw)
 
 
-for t0, t1, r, th in ((.80, 1.16, [.158, .170, .152], 100), (.66, 1.02, [.172, .188, .172], 104), (.52, .89, [.186, .208, .192], 108),
-                      (.36, .76, [.20, .232, .216], 112)):
-    add(pad(t0, t1, r, th, hi=peak(.055, 60), ridge=.06, rw=40, nu=22, nv=3, edges='rlt', trim=.022), 'pad2.L', mirror=True)
+for t0, t1, r, th in ((.78, 1.16, [.160, .174, .152], 100), (.58, 1.00, [.180, .200, .178], 105), (.36, .82, [.20, .230, .206], 112)):
+    add(pad(t0, t1, r, th, hi=peak(.055, 60), ridge=.06, rw=40, nu=24, nv=4, edges='rlt', trim=.020), 'pad2.L', mirror=True)
 tp = pad(-.02, .60, [.15, .235, .264], 116, hi=peak(.10, 60), lo=peak(-.03, 80), ridge=.16, rw=45, nu=30, nv=9, trim=.030, col=PALE)
-tp.line([(.5, .13), (.5, .80)], w=.013, h=.012, n=12)
 add(tp, 'pad1.L', mirror=True)
 # Feathers standing on the shoulder.
-for i in range(4):
-    f = feather(.42 - .065 * i, .050 - .004 * i, ('#ffe07a', '#d08a18', '#ffc53a'), curve=.10, t=.014)
-    add(f.aim(along(.14 + .14 * i) + V(0, .03 + .025 * i, .212 + .018 * i), (.60 + .20 * i, .34, .82 - .18 * i), (0, -1, .2)), 'pad1.L', mirror=True)
 for i in range(3):
-    f = feather(.21 - .03 * i, .038 - .003 * i, ('#8fb0ff', '#1c3db4', '#3f6cf0'), curve=.08, t=.012, spine=False)
-    add(f.aim(along(.18 + .15 * i) + V(0, .0 + .025 * i, .222 + .016 * i), (.60 + .22 * i, .28, .82 - .18 * i), (0, -1, .2)), 'pad1.L', mirror=True)
+    f = feather(.42 - .08 * i, .066 - .006 * i, ('#ffe48a', '#eaa62e', '#ffcf55'), curve=.10, t=.020, spine=False)
+    add(f.aim(along(.15 + .19 * i) + V(0, .03 + .035 * i, .212 + .024 * i), (.60 + .22 * i, .55, .74 - .20 * i), (-.25, -.55, .8)), 'pad1.L', mirror=True)
 # Sun boss on the front of the shoulder.
 sb = lambda g: g.rot(14, 0, 24).move(*(along(.40) + V(.03, -.262, .045)))
-add(sb(sun(.040, .105, 12, .022, .011, .76)), 'pad1.L', mirror=True)
-add(sb(gold_(disc(.056, .018, 28))), 'pad1.L', mirror=True)
-add(sb(jewel(.030, 4).move(0, -.026, 0)), 'pad1.L', mirror=True)
+add(sb(gold_(disc(.070, .018, 32))), 'pad1.L', mirror=True)
+add(sb(jewel(.042, 4).move(0, -.026, 0)), 'pad1.L', mirror=True)
 
 arm = lambda x: V(x, .03, 1.86)
 UPF = (0, 0, 1)
@@ -712,11 +688,10 @@ add(limb([arm(.625), arm(.665), arm(.70)], [.090, .089, .080], front=UPF, nu=24,
 add(limb([arm(.675), arm(.75), arm(.825)], [.086, .113, .086], (-100, 100), front=(0, 1, 0), nu=18, nv=6, trim=.016, ridge=.25, rw=50, col=PALE), 'arm2.L', mirror=True)
 for x0, x1, bn in ((.645, .70, 'arm1.L'), (.80, .855, 'arm2.L')):
     add(limb([arm(x0), arm(x1)], [.092, .092], (-86, 86), front=(0, 1, 0), nu=14, nv=1, edges='bt', trim=.014, lift=.006, ridge=.12, rw=50), bn, mirror=True)
-add(gold_(spike(.19, .036, .028, wide=.2, lite=False).g[0], '#a86210', '#ffd45a', 'y').aim((.75, .128, 1.86), (.2, 1, .15), (0, 0, 1)), 'arm2.L', mirror=True)
+add(gold_(spike(.19, .036, .028, wide=.2, lite=False).g[0], '#d9952a', '#ffd45a', 'y').aim((.75, .128, 1.86), (.2, 1, .15), (0, 0, 1)), 'arm2.L', mirror=True)
 # Gauntlet: flared cuff with one gold ring, ridge plate, gem.
 gt = limb([arm(.795), arm(.87), arm(.97), arm(1.05)], [.125, .100, .082, .072], front=UPF, nu=28, nv=7, edges='bt', trim=.018,
           lo=lambda t: -.05 * np.exp(-((np.abs(t) - 20) / 60) ** 2), col=PALE)
-gt.line([(x, .60) for x in np.linspace(0, 1, 25)[:-1]], w=.0085, h=.008, closed=True)
 add(gt, 'arm2.L', mirror=True)
 rp = blade([(0, .024, .024, .012), (.07, .054, .054, .022), (.2, .040, .040, .020), (.31, 0, 0, 0)], ('#ffd45a', '#efe2c4', '#fff8e4'))
 add(rp.rot(0, 180, 0).move(0, 0, .31).aim((.772, .03, 1.960), (1, 0, -.13), UPF), 'arm2.L', mirror=True)
@@ -750,11 +725,10 @@ for bn, a, b, w in (('fga5.L', T0_, T1_, .019), ('fgb5.L', T1_, T2_, .017)):
 # Skirt plates: three lames each, on bones that ride up with the thigh.
 for (t0, t1, bn, k) in ((13, 62, 'tasF.L', 0), (57, 122, 'tasS.L', .02)):
     pt = lambda h, a=t0, b=t1: (lambda t: h * (1 - np.abs((t - (a + b) / 2) / ((b - a) / 2)) ** 1.6))
-    for i, (z0, z1, r0, r1, ph, cl) in enumerate(((1.01, 1.17, .258, .222, -.085, IVORY), (1.10, 1.26, .262, .208, -.07, PALE),
-                                                  (1.185, 1.355, .262, .184, -.055, PALE))):
-        n_ = 2.5 * (2 - i)
+    for i, (z0, z1, r0, r1, ph, cl) in enumerate(((1.01, 1.21, .258, .214, -.085, IVORY), (1.135, 1.355, .264, .184, -.065, PALE))):
+        n_ = 2.5 * (1 - i)
         add(limb([(0, .02, z0 - k), (0, .02, (z0 + z1 - k) / 2), (0, .02, z1)], [(r0, r0 + .034 + k), ((r0 + r1) / 2, (r0 + r1) / 2 + .024 + k), (r1, r1 + .01 + k)],
-                 (t0 + n_, t1 - n_), nu=12, nv=3, trim=.020, lo=pt(ph), col=cl, full=i == 0), bn, mirror=True)
+                 (t0 + n_, t1 - n_), nu=14, nv=5, trim=.020, lo=pt(ph), col=cl, full=i == 0), bn, mirror=True)
 add(limb([(0, .02, 1.08), (0, .02, 1.22), (0, .02, 1.35)], [(.262, .29), (.232, .25), (.18, .2)], (126, 234), nu=16, nv=5,
          trim=.022, lo=lambda t: -.05 * (1 - np.abs((t - 180) / 54))), 'hips')
 
@@ -768,20 +742,20 @@ def tab(u, v):
     return np.stack([s * w, y + .020 * np.cos(s * 6) * v, z], -1)
 
 
-tb = shell(tab, nu=20, nv=14, trim=.018, lift=.004, thick=.012, edges='lrb', col=(NAVY, SKY), gold=('#d08a18', '#ffc94a'), out=(0, -1, 0),
+tb = shell(tab, nu=20, nv=14, trim=.018, lift=.004, thick=.012, edges='lrb', col=(NAVY, SKY), gold=('#eaa62e', '#ffc94a'), out=(0, -1, 0),
            full=True, mat='cloth', sharp=70)
 SUNV = .56
-for i in range(12):
-    a = 2 * math.pi * i / 12
-    L = .088 if i % 2 == 0 else .066
-    tb.draw(.5, SUNV, [(r * math.sin(a), -r * math.cos(a)) for r in (.036, L)], w=.0085, h=.005, col=('#d08a18', '#ffd766'), n=4, mat='cloth')
-tb.draw(.5, SUNV, [(.024 * math.sin(a), .024 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 21)[:-1]], w=.0085, h=.005, closed=True, col=('#d08a18', '#ffe38a'), mat='cloth')
+for i in range(8):
+    a = 2 * math.pi * i / 8
+    L = .092 if i % 2 == 0 else .070
+    tb.draw(.5, SUNV, [(r * math.sin(a), -r * math.cos(a)) for r in (.038, L)], w=.013, h=.005, col=('#eaa62e', '#ffd766'), n=4, mat='cloth')
+tb.draw(.5, SUNV, [(.024 * math.sin(a), .024 * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 21)[:-1]], w=.0085, h=.005, closed=True, col=('#eaa62e', '#ffe38a'), mat='cloth')
 add(tb, bones=TAB, power=5)
 
 leg = lambda z, dy=0: V(np.interp(z, [.13, .69, 1.24], [.17, .17, .15]), np.interp(z, [.13, .69, 1.24], [.03, 0, .02]) + dy, z)
 add(limb([leg(.80), leg(.96), leg(1.14)], [(.116, .112), (.142, .132), (.147, .137)], nu=30, nv=7, edges='bt', ridge=.06, rw=40, trim=.020,
          lo=peak(-.05, 60)), 'leg1.L', mirror=True)
-for z0, z1, r in ((.775, .865, .112), (.735, .82, .106)):
+for z0, z1, r in ((.745, .865, .110),):
     add(limb([leg(z0), leg(z1)], [(r + .004, r - .002), (r + .002, r - .004)], (-120, 120), nu=22, nv=2, ridge=.06, rw=40, trim=.016, edges='b',
              lo=peak(-.03, 60)), 'leg1.L', mirror=True)
 # Knee: a smooth cop with a sun gem and one wing of feathers.
@@ -791,11 +765,9 @@ kp = shell(lambda u, v: np.stack([.17 + (2 * u - 1) * np.interp(v, kv, kw_),
                                   -.185 + .55 * np.abs(2 * u - 1) ** 1.8 * np.interp(v, [0, .5, 1], [.04, .10, .04]) + .30 * (v - .45) ** 2 - .018 * (1 - np.abs(2 * u - 1)),
                                   .535 + .345 * v - .03 * np.abs(2 * u - 1)], -1), nu=16, nv=12, trim=.018, col=PALE, out=(0, -1, 0), thick=.03)
 add(kp, 'leg2.L', mirror=True)
-add(sun(.026, .070, 8, .016, .008, 1).move(.17, -.200, .695), 'leg2.L', mirror=True)
-add(jewel(.030, 4).move(.17, -.208, .695), 'leg2.L', mirror=True)
-for i in range(3):
-    f = feather(.21 - .035 * i, .036 - .004 * i, ('#ffe07a', '#d08a18', '#ffc53a'), t=.011)
-    add(f.aim((.17 + (.095 + .004 * i), -.045 + .014 * i, .735 - .032 * i), (.55, .72, .80 - .55 * i), (1, -.55, 0)), 'leg2.L', mirror=True)
+add(jewel(.040, 4).move(.17, -.208, .695), 'leg2.L', mirror=True)
+f = feather(.23, .054, ('#ffe48a', '#eaa62e', '#ffcf55'), t=.017, spine=False)
+add(f.aim((.268, -.040, .725), (.55, .78, .62), (1, -.55, 0)), 'leg2.L', mirror=True)
 # Greave: shin plate over the calf shell, ankle lames.
 add(limb([leg(.13), leg(.24, .005), leg(.38, .022), leg(.50, .018), leg(.60, 0)],
          [(.072, .066), (.076, .072), (.098, .094), (.108, .102), (.1, .098)], nu=26, nv=9, edges='bt', trim=.018,
@@ -804,15 +776,15 @@ sp = limb([leg(.20), leg(.34), leg(.48), leg(.60)], [(.094, .082), (.110, .098),
           trim=.020, lo=peak(-.07, 60), hi=peak(.03, 50), col=PALE)
 sp.line([(.5, .10), (.5, .86)], w=.009, h=.008, n=12)
 add(sp, 'leg2.L', mirror=True)
-for i, (z0, z1, r0, r1) in enumerate(((.115, .19, .086, .084), (.15, .225, .084, .086))):
-    add(limb([leg(z0), leg(z1)], [(r0 + .006, r0), (r1 + .004, r1)], (-125, 125), nu=20, nv=1, edges='b', trim=.015, lift=.006, ridge=.12, rw=40, lo=peak(-.018, 60)),
-        'leg2.L' if i else 'foot.L', mirror=True)
+for i, (z0, z1, r0, r1) in enumerate(((.115, .215, .087, .086),)):
+    add(limb([leg(z0), leg(z1)], [(r0 + .006, r0), (r1 + .004, r1)], nu=24, nv=1, edges='b', trim=.015, lift=.006, ridge=.12, rw=40, lo=peak(-.018, 60)),
+        'foot.L', mirror=True)
 # Sabaton: heel cup, five lames, pointed toe, sole.
 fx = .17
 add(limb([(fx, .035, .03), (fx, .035, .10), (fx, .03, .16)], [.090, .084, .092], (75, 285), nu=20, nv=4, edges='bt', trim=.016), 'foot.L', mirror=True)
-for i, (y0, y1, r0, r1) in enumerate(((-.055, .03, .088, .110), (-.095, -.015, .078, .098), (-.135, -.055, .070, .088), (-.175, -.095, .062, .079), (-.205, -.14, .057, .069))):
+for i, (y0, y1, r0, r1) in enumerate(((-.075, .03, .083, .110), (-.140, -.045, .069, .090), (-.205, -.115, .057, .074))):
     add(limb([(fx, y0, .02), (fx, y1, .025)], [(r0, .076 - .001 * i), (r1, .080)], (-94, 94), front=(0, 0, 1), nu=13, nv=2, edges='b', trim=.015, lift=.007, ridge=.1,
-             rw=40, lo=peak(-.018, 60)), 'foot.L' if i < 4 else 'toe.L', mirror=True)
+             rw=40, lo=peak(-.018, 60)), 'foot.L' if i < 2 else 'toe.L', mirror=True)
 toe = limb([(fx, -.37, .018), (fx, -.29, .015), (fx, -.21, .015), (fx, -.17, .018)], [(.012, .008), (.042, .050), (.056, .072), (.060, .076)], (-92, 92),
            front=(0, 0, 1), nu=16, nv=7, edges='t', trim=.015, ridge=.15, rw=40, col=(PALE[1], PALE[0]))
 add(toe, 'toe.L', mirror=True)
@@ -824,38 +796,37 @@ add(sole(-.31, -.17, .035, .072), 'toe.L', mirror=True)
 
 # ================================================================ wings
 
-VC = ('#ffd95e', '#c67c12', '#f4ad28')
-LIT = ('#ffd45a', '#ffa21a', '#ffe88a')
+VC = ('#ffe27a', '#e09a24', '#ffc648')
+LIT = (hot('#ffcf4a'), hot('#ffb52a'), hot('#ffe98a'))
 
 for k, al, L, o in VANES:
-    w = .096 if al < 90 else .076
+    w = .104 if al < 90 else .084
     d, face = vdir(al), (0, -1, -.06)
     A = L * JOINT
     inner = blade([(-.06, .022, .022, .014), (A * .20, w * .74, w * .70, .024), (A * .62, w * 1.0, w * .96, .027), (A * .98, w * .72, w * .72, .020), (A * 1.16, 0, 0, .004)], VC, curve=-.05)
     outer = blade([(-.10 * L, 0, 0, .004), (.0, w * .66, w * .64, .022), (.14 * L, w * .86, w * .78, .022), (.32 * L, w * .50, w * .42, .013), (L * (1 - JOINT), 0, 0, 0)], VC, curve=-.05)
     for g in (inner, outer):          # the backs face the player who owns him: keep them bright
-        g.tint('#ffa41a', lambda v, n: .85 * smoothstep(n[:, 1], .0, .4))
+        g.tint('#ffd268', lambda v, n: .85 * smoothstep(n[:, 1], .0, .4))
     fl = blade([(A * .12, 0, 0, .026), (A * .34, w * .28, w * .28, .036), (A * .66, w * .26, w * .26, .035), (A * .90, 0, 0, .020)], LIT, curve=-.05, mat=GLOW, fine=2)
     fl2 = blade([(.05 * L, 0, 0, .024), (.13 * L, w * .18, w * .18, .028), (.28 * L, 0, 0, .012)], LIT, curve=-.03, mat=GLOW, fine=2)
     add((inner + fl).aim(o, d, face), f'vane{k}.L', mirror=True)
     J = m.bones[f'tip{k}.L'][0]
     add((outer + fl2).aim(J, d, face), f'tip{k}.L', mirror=True)
     for q in (0, 180):
-        add(gold_(disc(w * .34, .012, 16, .014, 2)).move(0, -.022, 0).rot(0, 0, q).aim(J, d, face), f'tip{k}.L', mirror=True)
+        add(gold_(disc(w * .42, .008, 24, .008)).move(0, -.021, 0).rot(0, 0, q).aim(J, d, face), f'tip{k}.L', mirror=True)
 for z, r, bn in ((0, .088, 'wing1.L'), (-.1, .072, 'wing2.L')):
     add(ball((r, r * .7, r), 16, 10).grad(*PALE).use('metal').move(*(HUB + V(.02, 0, z))), bn, mirror=True)
     add(gold_(ring(r * .98, .013, 20, 6).rot(90)).move(*(HUB + V(.02, 0, z))), bn, mirror=True)
 # Armoured wing arms over the vane roots.
 for a, L, w, z, bn in ((42, .54, .085, .0, 'wing1.L'), (120, .38, .062, -.1, 'wing2.L')):
     for q, y in ((1, -.055), (-1, .135)):
-        for i in range(3):
+        for i in range(2):
             f = blade([(-.05, w * .5, w * .5, .02), (L * .3, w, w * .92, .032), (L * .7, w * .60, w * .62, .02), (L, 0, 0, 0)], ('#ffcf52', '#efe0bf', '#fff8e6'), fine=2)
-            f.line([(.5, .08), (.5, .88)], w=.010, h=.008, n=8)
-            add(f.scale(1 - .26 * i).aim(HUB + V(0, y - q * .020 * i, z), vdir(a + 13 * i * (1 if z == 0 else -1)), (0, -q, 0)), bn, mirror=True)
+            f.g[0].use('bone')
+            add(f.scale(1.08 - .30 * i).aim(HUB + V(0, y - q * .020 * i, z), vdir(a + 13 * i * (1 if z == 0 else -1)), (0, -q, 0)), bn, mirror=True)
 # Sun medallion between the wings.
 med = lambda g: g.rot(0, 0, 180).move(0, .345, 1.70)
-add(med(sun(.09, .185, 12, .030, .010, 1, 15, WHITE_)), 'chest')
-add(med(sun(.09, .225, 12, .030, .013, .8)), 'chest')
+add(med(sun(.09, .235, 8, .052, .017, .8, lite=False)), 'chest')
 add(med(gold_(disc(.112, .03, 36, .03))), 'chest')
 add(med(ring(.096, .011, 36, 8).rot(90).move(0, -.022, 0).grad('#ffd45a', '#fff0b8').use('metal')), 'chest')
 add(med(jewel(.050, 6).move(0, -.046, 0)), 'chest')
@@ -875,30 +846,39 @@ def cape_fn(u, v):
     return p
 
 
-# Doubled rows and columns keep the borders of the gold hem crisp.
 BU, BV = .925, .952
-SS = np.r_[-1, -BU - .006, np.linspace(-BU, BU, 57), BU + .006, 1]
-VS = np.r_[np.linspace(0, BV, 17), BV + .004, 1]
-nc, nr = len(SS), len(VS)
-U, Vv = np.meshgrid((SS + 1) / 2, VS, indexing='ij')
-F = [(i * nr + j, (i + 1) * nr + j, (i + 1) * nr + j + 1, i * nr + j + 1) for i in range(nc - 1) for j in range(nr - 1)]
-cape = Geo(cape_fn(U, Vv).reshape(-1, 3), F, sharp=180)
-down, sidew = Vv.ravel(), np.abs(2 * U - 1).ravel()
-fold = np.cos((2 * U - 1) * 7 * np.pi).ravel() * (1 - .9 * np.exp(-((sidew / .62) ** 4 + ((down - .54) / .25) ** 4)))
-cape.paint(BLUE).tint(SKY, .5 * smoothstep(fold, .0, 1)).tint(NAVY, .6 * smoothstep(-fold, .0, 1)).tint(NAVY, .35 * smoothstep(down, .5, 1.0))
-hem = (sidew > BU + .001) | (down > BV + .001)
-cape.tint('#ffc23a', hem * 1.0).tint('#c67c12', hem * .6 * smoothstep(-fold, .0, 1))
+
+
+def cloth_grid(S_, V_, keep=None):
+    n, k = len(S_), len(V_)
+    u, v = np.meshgrid((np.asarray(S_) + 1) / 2, V_, indexing='ij')
+    f = [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for i in range(n - 1) for j in range(k - 1) if keep is None or keep(i, j)]
+    x = (2 * u - 1).ravel()
+    fold = np.cos(x * 7 * np.pi) * (1 - .9 * np.exp(-((np.abs(x) / .62) ** 4 + ((v.ravel() - .54) / .25) ** 4)))
+    used = np.unique([q for h in f for q in h])
+    new = np.zeros(n * k, int)
+    new[used] = np.arange(len(used))
+    return Geo(cape_fn(u, v).reshape(-1, 3)[used], [tuple(int(new[q]) for q in h) for h in f], sharp=180), fold[used], v.ravel()[used]
+
+
+cape, fold, down = cloth_grid(np.r_[-.945, np.linspace(-BU, BU, 57), .945], np.r_[np.linspace(0, BV, 17), .965])
+cape.paint(BLUE).tint(SKY, .5 * smoothstep(fold, .0, 1)).tint(NAVY, .45 * smoothstep(-fold, .0, 1)).tint(NAVY, .25 * smoothstep(down, .5, 1.0))
+# The gold hem is a border of its own, so that its edge follows the cloth without teeth.
+HS, HV = np.r_[-1.006, -.965, np.linspace(-BU, BU, 57), .965, 1.006], np.r_[np.linspace(0, BV, 17), .978, 1.004]
+hem, fold, _ = cloth_grid(HS, HV, lambda i, j: i < 2 or i >= len(HS) - 3 or j >= 16)
+hem.paint('#ffc94a').tint('#e09a24', .5 * smoothstep(-fold, .0, 1))
 CB = [b for c in CAPE for b in c]
-add(cape.solidify(.014).use('cloth').surface('smooth', 90, .02), bones=CB, power=5)
+for g, t in ((cape, .014), (hem, .024)):
+    add(g.solidify(t).use('cloth').surface('smooth', 90, .02), bones=CB, power=5)
 # Embroidery on the outside: a great sun.
 cs = Group(ball(.001, 3, 2), surf=(cape_fn, 1))
 if cs.norm(np.array([.5]), np.array([.5]))[1][0, 1] < 0:
     cs.surf = (cape_fn, -1)
-SEW = dict(off=.0115, mat='cloth', h=.007, col=('#d08a18', '#ffd45a'), span=(1.0, 1.6))
-for i in range(24):
-    a = 2 * math.pi * i / 24
-    L = .28 if i % 4 == 0 else .215 if i % 2 == 0 else .165
-    cs.draw(.5, .54, [(r * math.sin(a), -r * math.cos(a)) for r in (.115, L)], w=.017 if i % 2 == 0 else .011, n=8, **SEW)
+SEW = dict(off=.0115, mat='cloth', h=.007, col=('#eaa62e', '#ffd45a'), span=(1.0, 1.6))
+for i in range(12):
+    a = 2 * math.pi * i / 12
+    L = .28 if i % 2 == 0 else .20
+    cs.draw(.5, .54, [(r * math.sin(a), -r * math.cos(a)) for r in (.115, L)], w=.024 if i % 2 == 0 else .018, n=8, **SEW)
 for r, w in ((.092, .013), (.040, .016)):
     cs.draw(.5, .54, [(r * math.sin(a), r * math.cos(a)) for a in np.linspace(0, 2 * np.pi, 33)[:-1]], w=w, closed=True, **SEW)
 cs.g = cs.g[1:]
@@ -911,21 +891,15 @@ BL = 1.74   # blade tip, from the grip
 sw = lambda g: add(Group(g).aim(GRIP, (0, -1, 0), (0, 0, 1)), 'sword')
 flip2 = lambda f: (sw(f()), sw(Group(f()).rot(0, 0, 180)))       # the same on both faces
 sw(blade([(.17, .098, .098, .020), (.24, .080, .080, .028), (.33, .106, .106, .028), (.55, .094, .094, .027), (.90, .092, .092, .025),
-          (1.15, .096, .096, .023), (1.38, .120, .120, .019), (1.56, .078, .078, .013), (BL, 0, 0, 0)], ('#f6f9ff', '#8c9cd0', '#c4d0f2'), fine=4))
-sw(blade([(.2, .038, .038, .031), (.36, .044, .044, .036), (.9, .034, .034, .032), (1.22, .022, .022, .027), (1.40, 0, 0, .012)], ('#ffd45a', '#b8700f', '#f0a41c')))
+          (1.15, .096, .096, .023), (1.38, .120, .120, .019), (1.56, .078, .078, .013), (BL, 0, 0, 0)], ('#ffffff', '#b9c8f4', '#dfe8ff'), fine=4, mat='bone'))
+sw(blade([(.2, .038, .038, .031), (.36, .044, .044, .036), (.9, .034, .034, .032), (1.22, .022, .022, .027), (1.40, 0, 0, .012)], ('#ffd45a', '#e09a24', '#f0a41c')))
 sw(blade([(.30, 0, 0, .034), (.42, .020, .020, .0425), (.9, .017, .017, .038), (1.18, .010, .010, .031), (1.32, 0, 0, .018)], LIT, mat=GLOW))
 # Guard: a rising sun between two swept wings.
 for q in (1, -1):
-    for L, a, w in ((.30, 80, .036), (.24, 60, .031), (.18, 40, .026), (.17, 104, .026)):
-        sw(blade([(0, w * .7, w * .7, .020), (L * .4, w, w, .022), (L * .72, w * .62, w * .55, .016), (L, 0, 0, 0)], ('#ffe07a', '#d08a18', '#ffc53a'), fine=2).rot(0, q * a, 0).move(q * .045, 0, .14))
-flip2(lambda: sun(.06, .145, 12, .022, .013, .76).move(0, -.004, .15))
+    for L, a, w in ((.31, 82, .048), (.23, 52, .040)):
+        sw(blade([(0, w * .7, w * .7, .020), (L * .4, w, w, .022), (L * .72, w * .62, w * .55, .016), (L, 0, 0, 0)], ('#ffe07a', '#eaa62e', '#ffc53a'), fine=2).rot(0, q * a, 0).move(q * .045, 0, .14))
 sw(gold_(ring(.070, .019, 32, 8).rot(90).move(0, 0, .15)))
-sw(ball((.058, .054, .058), 20, 14).grad('#ff8a0c', '#fff3b0', 'z').use(GLOW).move(0, 0, .15))
-for i in range(6):          # claws round the core
-    a = math.pi / 3 * i
-    d = V(math.sin(a), 0, math.cos(a))
-    for s_ in (1, -1):
-        sw(gold_(tube([d * .070 + V(0, s_ * .010, .15), d * .060 + V(0, s_ * .040, .15), d * .034 + V(0, s_ * .056, .15)], [.011, .009, 0], 6, 2, cap='none')))
+sw(ball((.058, .054, .058), 20, 14).grad(hot('#ffa52a'), hot('#fff6c0'), 'z').use(GLOW).move(0, 0, .15))
 sw(tube([(0, 0, -.2), (0, 0, .1)], [.023, .025], 14, 6, sharp=180).paint(BLUE).use('cloth').surface('leather', .6))
 t_ = np.linspace(0, 1, 40)
 a2 = t_ * 2 * np.pi * 3.5
@@ -935,10 +909,6 @@ for z in (-.185, .088):
 sw(gold_(lathe([(0, -.275), (.02, -.268), (.040, -.250), (.046, -.228), (.038, -.206), (.026, -.194), (.024, -.18)], 22)))
 flip2(lambda: jewel(.026, 4).move(0, -.040, -.230))
 sw(gold_(spike(.085, .019, .015, lite=False).g[0]).rot(0, 180, 0).move(0, 0, -.265))
-# Letters of the dawn, written by the barrier.
-NODE = V((-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1), (1, 1)).reshape(-1, 2)
-RUNES = [((0, 6, 4, 8, 2),), ((1, 7), (3, 7, 5)), ((0, 4, 6), (4, 8), (4, 2)), ((1, 7), (6, 4, 8), (0, 4, 2)), ((0, 8), (6, 2)), ((1, 5, 7, 3, 1), (7, 7.0)), ((0, 6, 5, 0), (5, 2)),
-         ((3, 7, 5, 1, 3),), ((1, 7), (4, 8), (1, 5))]
 
 # ================================================================ shield (built upright, facing -Y)
 
@@ -958,32 +928,18 @@ def kite(k=1.0, front=0.0, top=.62, bot=-.76, tip=.075):
 
 shd = lambda g: add(g, 'shield')
 s0 = shell(kite(), nu=22, nv=20, trim=.046, lift=.022, thick=.025, out=(0, -1, 0), full=True)
-s0.line([(.036, .035), (.036, .966), (.5, .966), (.964, .966), (.964, .035)], w=.0095, h=.009, col=('#c67c12', '#fff0b8'), n=64, closed=True, off=.021)      # a bead round the rim
+s0.line([(.036, .035), (.036, .966), (.5, .966), (.964, .966), (.964, .035)], w=.0095, h=.009, col=('#e09a24', '#fff0b8'), n=64, closed=True, off=.021)      # a bead round the rim
 shd(s0)
 shd(shell(kite(.77, .020), nu=22, nv=20, trim=.019, lift=.011, thick=.012, out=(0, -1, 0), col=ENAMEL))
-shd(shell(kite(.60, .034), nu=18, nv=18, trim=.012, lift=.007, thick=.008, out=(0, -1, 0), col=('#0b1450', '#1d3fc0')))
 SZ = .10
 on = lambda g, z=SZ, y=-.085: Group(g).warp(lambda v: v + np.stack([0 * v[:, 0], .9 * v[:, 0] ** 2, 0 * v[:, 0]], 1)).move(*(SHC + V(0, y, z)))
-shd(on(Group(*[spike(.235 if i % 2 == 0 else .165, .042 if i % 2 == 0 else .032, .016, ('#ffe07a', '#c67c12', '#ffc53a') if i % 2 == 0 else WHITE_, lite=False, fine=2)
+shd(on(Group(*[spike(.235 if i % 2 == 0 else .165, .042 if i % 2 == 0 else .032, .016, ('#ffe07a', '#e09a24', '#ffc53a') if i % 2 == 0 else WHITE_, lite=False, fine=2)
                .move(0, 0, .125).rot(0, 22.5 * i, 0) for i in range(16)])))
 shd(on(gold_(disc(.150, .030, 44, .03))))
 shd(on(ring(.146, .015, 44, 8).rot(90).grad('#ffd45a', '#fff0b8').use('metal'), y=-.098))
-# The sun's face.
-R = .100
-b_ = lambda x, y, z, s: ball(tuple(k * R for k in s), 18, 12).move(x * R, y * R, z * R)
-fc = [b_(0, .10, 0, (1.02, .42, 1.08)), b_(0, -.26, -.62, (.30, .20, .20)), tube([V(0, -.30, .42) * R, V(0, -.46, .05) * R, V(0, -.66, -.16) * R], [.11 * R, .12 * R, .16 * R], 12, 5)]
-for q in (1, -1):
-    fc += [b_(q * .50, -.16, -.22, (.32, .26, .28)), b_(q * .15, -.42, -.18, (.13, .13, .10)),
-           tube([V(q * .10, -.36, .34) * R, V(q * .42, -.36, .50) * R, V(q * .78, -.12, .36) * R], [.09 * R, .13 * R, .05 * R], 10, 5),
-           tube([V(0, -.42, -.40) * R, V(q * .16, -.38, -.385) * R, V(q * .34, -.24, -.40) * R], [.075 * R, .065 * R, .02 * R], 10, 4),
-           tube([V(0, -.40, -.50) * R, V(q * .14, -.36, -.50) * R, V(q * .27, -.24, -.46) * R], [.07 * R, .06 * R, .02 * R], 10, 4)]
-face = fuse(fc, voxel=.0055, smooth=4, tris=2600).use('metal', 180)
-face.grad('#c67c12', '#ffd257', 'z', -R, R).tint('#8a4c0c', lambda v, n: .7 * smoothstep(-n[:, 2], .3, .85)).tint('#fff0b0', lambda v, n: .5 * smoothstep(n[:, 2], .5, .95))
-fg = Group(face)
-for q in (1, -1):
-    fg += ball((.20 * R, .10 * R, .085 * R), 16, 10).rot(0, q * -12, 0).move(q * .40 * R, -.30 * R, .16 * R).grad('#ffb52a', '#fffbe0', 'z').use(GLOW)
-shd(on(fg, y=-.112))
-shd(on(blade([(-.60, 0, 0, 0), (-.46, .024, .024, .014), (-.30, .030, .030, .018), (-.10, .018, .018, .012)], ('#ffe07a', '#c67c12', '#ffc53a')), y=-.066))
+# The heart of the sun: one smooth gem.
+shd(on(jewel(.082), y=-.112))
+shd(on(blade([(-.60, 0, 0, 0), (-.46, .024, .024, .014), (-.30, .030, .030, .018), (-.10, .018, .018, .012)], ('#ffe07a', '#e09a24', '#ffc53a')), y=-.066))
 for q in (1, -1):          # corner bosses
     for z, x in ((.46, .262), (-.12, .270)):
         shd(Group(gold_(disc(.036, .012, 18, .02, 2)), gem(.019, seg=10).move(0, -.018, 0)).move(*(SHC + V(q * x, .058 if z > 0 else .055, z))))
@@ -1481,7 +1437,7 @@ def fxb(name, head, parent='root'):
     return 'fx_' + name
 
 
-def orb(r, c, a, seg=10, rings=6):
+def orb(r, c, a, seg=24, rings=14):
     return ball(r, seg, rings).paint(c, a).use('fx')
 
 
@@ -1499,33 +1455,24 @@ def play(keys, bone, *k):
 HIDDEN = forge.HIDDEN
 
 # -- the slash: ribbons drawn by the blade itself, in four beats, each of several layers
-T_ = np.linspace(32.4, 37.7, 54)
+T_ = np.linspace(32.4, 37.7, 96)
 swept = [solve(att(t), ref) for t in T_]
 edge = lambda k: np.array([b.at('sword', raise_(GRIP + V(0, -BL * k, 0))) for b in swept])
 glowup = smoothstep(T_, 32.4, 34.6)
 wide = .35 + .65 * smoothstep(T_, 32.4, 35.0)      # the tail of the arc runs out to a point
 E0, E1 = edge(0), edge(1)
 lanes = lambda ks: np.stack([E0 + (E1 - E0) * (1.02 - (1.02 - k) * wide)[:, None] for k in ks], 1)
-LAYERS = [(lanes((.28, .62, .84, 1.10, 1.101)), (RED, AMBER, AMBER, AMBER, AMBER), (0, .30, .62, .72, 0)),
-          (lanes((.60, .80, .801, 1.045, 1.046)), (AMBER, SUN, SUN, SUN, SUN), (0, .35, .85, .95, 0)),
-          (lanes((.84, .90, .901, .995, .996)), (LEMON, LEMON, WHITE, WHITE, WHITE), (0, .7, 1, 1, 0)),
-          (lanes((.52, .525, .535, .54)), (LEMON, LEMON, SUN, SUN), (0, .8, .8, 0)),
-          (lanes((.700, .705, .720, .725)), (WHITE, WHITE, LEMON, LEMON), (0, .9, .9, 0)),
-          (lanes((1.135, 1.14, 1.155, 1.16)), (SUN, LEMON, LEMON, SUN), (0, .95, .95, 0))]
+# One single sheet: the lanes blend from a red inner veil to a white hot edge, so no two layers can fight.
+KS = np.r_[np.linspace(.30, .84, 8), np.linspace(.88, 1.0, 6), 1.045, 1.052]
+hue = lambda k: tuple(np.interp(k, [.30, .52, .72, .88, .95], [rgb(c)[j] for c in (RED, AMBER, AMBER, SUN, WHITE)]) for j in range(3))
+SHEET = lanes(tuple(KS))
+SAL = np.interp(KS, [.30, .55, .80, .92, 1.045, 1.052], [0, .42, .82, 1, 1, 0])
 CUTS = [32.4, 34.0, 35.0, 36.0, 37.7]
 for i in range(4):
     a, b = np.searchsorted(T_, CUTS[i]), min(np.searchsorted(T_, CUTS[i + 1]) + 1, len(T_))
     bn = fxb(f'arc{i + 1}', edge(.8)[-1])          # all fold away together, into the hit
-    for P, c, al in LAYERS:
-        q = np.unique(np.r_[np.arange(a, b, 1 if i in (1, 2) else 2), b - 1])
-        m.add(fan(P[q], c, al, glowup[q]), bn)
+    m.add(fan(SHEET[a:b], [hue(k) for k in KS], SAL, glowup[a:b]), bn)
     play(akeys, bn, (33 + i, 0), (34 + i, 1), (40, 1), (43, 0))
-bn = fxb('streak', edge(.75)[-1])
-for k, a, b, w, c in ((1.17, 8, 46, .012, LEMON), (1.24, 16, 52, .008, SUN), (.66, 4, 40, .010, WHITE), (.42, 14, 50, .008, SUN), (1.32, 24, 50, .006, AMBER), (.86, 0, 30, .007, WHITE)):
-    e, g_ = edge(k)[a:b:3], edge(k + w / BL * 1.6)[a:b:3]
-    t = np.linspace(0, 1, len(e))
-    m.add(fan(np.stack([2 * e - g_, e, g_], 1), (AMBER, c, AMBER), (0, 1, 0), np.sin(np.pi * t ** .7) ** .7), bn)
-play(akeys, bn, (35, 0), (37, 1), (41, 1.03), (47, 1.12, (0, 0, 0), (0, -.10, .10)), (50, 0))
 
 # -- the gathering of light
 core_fx = lambda n: fxb(n, CORE, 'sword')
@@ -1548,8 +1495,8 @@ for i in range(12):
     d = V(math.sin(a), 0, math.cos(a))
     H.append(shard(d * .16, d * (.34 if i % 2 == 0 else .27), .016, WHITE, AMBER, 1, 0, False))
 m.add(lay2(merge(H)), bn)
-m.add(orb(.085, WHITE, .8, 8, 5).move(*CORE), bn)
-m.add(orb(.14, SUN, .30, 8, 5).move(*CORE), bn)
+m.add(orb(.085, WHITE, .8, 24, 14).move(*CORE), bn)
+m.add(orb(.14, SUN, .30, 24, 14).move(*CORE), bn)
 play(akeys, bn, (12, 0), (16, .55, (0, 0, 0)), (22, 1.0, (0, 0, 70)), (25, 1.35, (0, 0, 110)), (30, 1.05, (0, 0, 170)), (34, .9, (0, 0, 220)), (37, 1.3, (0, 0, 260)), (42, 0))
 bn = core_fx('aura')
 S0, S1 = raise_(GRIP + V(0, -.2, 0)), raise_(GRIP + V(0, -BL * 1.06, 0))
@@ -1597,11 +1544,10 @@ m.add(merge(out), bn)
 play(akeys, bn, (36, 0), (39, .85, (0, 0, 0)), (43, 1.15, (0, 10, 0)), (48, 1.35, (0, 18, 0)), (52, 0))
 bn = fxb('shock', HP * V(1, 1, 0) + V(0, 0, .04))
 c = HP * V(1, 1, 0) + V(0, 0, .04)
-m.add(halo((.62, .86, .97, 1.02), (AMBER, SUN, WHITE, SUN), (0, .45, 1, 0), 40).rot(90, 0, 0).move(*c), bn)
-m.add(halo((.40, .55, .60), (AMBER, LEMON, SUN), (0, .8, 0), 32).rot(90, 0, 0).move(*c), bn)
-n = 28
-a = np.linspace(0, 2 * np.pi, n, endpoint=False)
-crown_ = np.array([[(math.sin(t) * .92, math.cos(t) * .92, 0), (math.sin(t) * 1.02, math.cos(t) * 1.02, .10 + .14 * (i % 2)), (math.sin(t) * 1.14, math.cos(t) * 1.14, .22 + .24 * (i % 2))] for i, t in enumerate(a)]) + c
+m.add(halo((.62, .86, .97, 1.02), (AMBER, SUN, WHITE, SUN), (0, .45, 1, 0), 72).rot(90, 0, 0).move(*c), bn)
+m.add(halo((.40, .55, .60), (AMBER, LEMON, SUN), (0, .8, 0), 64).rot(90, 0, 0).move(*c), bn)
+a = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+crown_ = np.array([[(math.sin(t) * q, math.cos(t) * q, z) for q, z in ((.92, 0), (1.03, .16), (1.12, .30))] for t in a]) + c
 m.add(fan(crown_, (LEMON, SUN, AMBER), (.85, .4, 0), closed=True), bn)
 play(akeys, bn, (36, 0), (38, .55), (42, 1.25), (47, 1.65), (50, 0))
 bn = fxb('crack', TP)
@@ -1636,13 +1582,13 @@ for i in range(22):
 m.add(merge(out), bn)
 play(akeys, bn, (37, 0), (39, .5), (45, 1.15, (0, 0, 25), (0, 0, .05)), (53, 1.45, (0, 0, 45), (0, 0, .12)), (58, 0, (0, 0, 50), (0, 0, .1)))
 
-# -- the barrier: rings, rays, hexagon panels, sun glyph and runes, each turning on its own bone
+# -- the barrier: rings, hexagon panels and a sun glyph, each turning on its own bone
 WC = V(.02, -1.02, 1.32)
 face_ = lambda g, d=0.0: g.warp(lambda v: v + np.stack([0 * v[:, 0], .26 * (v[:, 0] ** 2 + v[:, 2] ** 2) - d, 0 * v[:, 0]], 1)).move(*WC)
 bn = fxb('ward', WC)
-m.add(face_(halo((.0, .45, .9, 1.16), (LEMON, SUN, SUN, AMBER), (.05, .10, .20, .34), 40)), bn)
-m.add(face_(halo((1.12, 1.17, 1.20, 1.24), (AMBER, LEMON, WHITE, SUN), (0, .9, 1, 0), 48), .01), bn)
-m.add(face_(halo((.98, 1.0, 1.02), (AMBER, LEMON, AMBER), (0, .9, 0), 40), .01), bn)
+m.add(face_(halo((.0, .45, .9, 1.16), (LEMON, SUN, SUN, AMBER), (.05, .10, .20, .34), 72)), bn)
+m.add(face_(halo((1.12, 1.17, 1.20, 1.24), (AMBER, LEMON, WHITE, SUN), (0, .9, 1, 0), 72), .01), bn)
+m.add(face_(halo((.98, 1.0, 1.02), (AMBER, LEMON, AMBER), (0, .9, 0), 72), .01), bn)
 W_ = [(10, 1.0), (24, 1.0), (26, .90), (28, 1.10), (32, 1.0), (45, 1.0)]
 back_ = lambda f: float(np.interp(f, [25, 28, 31], [0, .16, .22]))
 
@@ -1655,19 +1601,10 @@ def ward(bone, t0, t1, spin, grow=1.0):
 
 
 ward(bn, 9, 50, 0)
-bn = fxb('wrays', WC)
-out = []
-for i in range(24):
-    a = 2 * math.pi * i / 24
-    d = V(math.sin(a), 0, math.cos(a))
-    big = i % 3 == 0
-    out.append(shard(d * .42, d * (1.52 if big else 1.0 if i % 3 == 1 else .86), .050 if big else .028, WHITE, SUN, .95, .0 if big else .15, False, .22))
-m.add(face_(merge(out), .02), bn)
-ward(bn, 10, 49, 2.6)
 bn = fxb('whex', WC)
 out = []
-for i in range(10):
-    a = 2 * math.pi * i / 10
+for i in range(8):
+    a = 2 * math.pi * i / 8
     hx = np.array([(math.sin(t), 0, math.cos(t)) for t in np.arange(6) * math.pi / 3])
     c = V(math.sin(a), 0, math.cos(a)) * .76
     P = np.stack([c + hx * .10, c + hx * .165, c + hx * .185, c + hx * .20], 1)
@@ -1683,21 +1620,6 @@ for i in range(12):
     out.append(shard(d * .15, d * (.29 if i % 2 == 0 else .23), .026, WHITE, AMBER, 1, .3, False, .2))
 m.add(face_(merge(out), .05), bn)
 ward(bn, 11, 47, 5)
-bn = fxb('wrune', WC)
-out = []
-for i in range(14):
-    a = 360 * i / 14
-    gl = RUNES[i % len(RUNES)]
-    for st in gl:
-        p = [NODE[int(q)] * (.030, .045) for q in st]
-        for (x0, z0), (x1, z1) in zip(p[:-1], p[1:]):
-            if (x0, z0) == (x1, z1):
-                continue
-            q0, q1 = V(x0, 0, z0 + 1.34), V(x1, 0, z1 + 1.34)
-            s_ = unit(np.cross(q1 - q0, (0, 1, 0))) * .009
-            out.append(Geo([q0 - s_, q0 + s_, q1 + s_, q1 - s_], [(0, 1, 2, 3)], [(*rgb(LEMON), .95)] * 4, 'fx').rot(0, a, 0))
-m.add(face_(merge(out), .03), bn)
-ward(bn, 12, 47, 1.8)
 # The blow strikes the barrier.
 FP = WC + V(.05, -.12, .10)
 bn = fxb('flash', FP)
@@ -1726,4 +1648,4 @@ m.clip('attack', ATT, akeys, hit=HIT)
 m.clip('defend', DEF, dkeys, guard=(11, 46))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=35, yaw=40, pitch=3, zoom=1.12, shift=(0, .085)), ao=.36, ao_tint='#8c7862')
+    m.finish(card=dict(clip='attack', frame=35, yaw=40, pitch=3, zoom=1.12, shift=(0, .085)), ao=.16, ao_tint='#c0a888')
