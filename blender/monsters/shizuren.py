@@ -522,6 +522,26 @@ for i in range(2):
 show(K, 'fx_ward', (GA - 4, .2), (GA + 4, 1.05), (26, .95), (31, 1.15), (GB, 1.0), (GB + 7, 0))
 m.play('defend', DEF, {12: GUARD, 25: GUARD, 29: SINK, 36: GUARD, GB: GUARD}, K, guard=(GA, GB))
 
+# Summon: she kneels in the ring of her own scarf, blade at the hip, eyes closed. One cut opens the dark, then she stands.
+SUM, DRAW_ = 60, 26
+KNEEL = lambda d: strike(1, .98 - d, .92, 42, 20, (0, .10), (.20, -.34, .86 + .5 * d), (.42, .88, -.20), (.8, -.2, .5), (.34, -.16, .84 + .5 * d), (-.5, -.7, -.1), 1.0, (.8, .7, .1))
+SLASH = strike(-1, .62, 1.12, 30, 8, (0, -.05), (-.62, -.52, 1.30), (-.80, -.42, .38), (.3, -.8, .3), (.42, .16, 1.18), (-.6, .2, -.8))
+SLOW = strike(-1, .54, 1.10, 26, 6, (0, -.05), (-.66, -.46, 1.28), (-.86, -.25, .30), (.4, -.7, .2), (.44, .12, 1.16), (-.6, .2, -.8))
+KNEEL_, LOW = KNEEL(0), KNEEL(.06)
+for p in (KNEEL_, LOW):
+    p['head'] = (26, 0, p['head'][2]); p['neck'] = (14, 0, p['neck'][2])
+K = {}
+for f_, v in ((1, .06), (20, .06), (24, 1.25), (34, 1.1), (SUM, 1)):
+    K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
+show(K, 'fx_scarf0', (2, .5, (0, 0, -.45), (0, 0, 0)), (12, 1.0, (0, 0, -.35), (0, 0, 160)), (22, .9, (0, 0, -.2), (0, 0, 330)), (29, 0, (0, 0, .3), (0, 0, 480)))
+show(K, 'fx_scarf1', (2, .4, (0, 0, -.5), (0, 0, 0)), (12, .9, (0, 0, -.45), (0, 0, -150)), (22, .8, (0, 0, -.3), (0, 0, -320)), (28, 0, (0, 0, .2), (0, 0, -470)))
+show(K, 'fx_ward', (3, .2), (12, .85), (22, .7), (DRAW_ + 4, 1.25), (DRAW_ + 11, 0))
+show(K, 'fx_cut0', (DRAW_ - 3, (.3, .3, .3), (0, 2.3, 0), (0, 0, 40)), (DRAW_ + 1, .92, (0, 1.95, 0), (0, 0, 0)), (DRAW_ + 8, .98, (0, 1.85, .03), (0, 0, -8)), (DRAW_ + 14, 0, (0, 1.75, .05), (0, 0, -14)))
+for i, d in enumerate(MOTE):
+    o_ = A(0, 1.75, 0)
+    show(K, f'fx_mote{i}', (DRAW_ + 1, .3, tuple(o_), (0, 0, 0)), (DRAW_ + 8, 1.2, tuple(o_ + d * .7), (0, 160, 0)), (DRAW_ + 18, 0, tuple(o_ + d * 1.0 + A(0, 0, .25)), (0, 340, 0)))
+m.play('summon', SUM, {0: KNEEL_, 12: KNEEL_, 21: LOW, DRAW_: SLASH, 38: SLOW, SUM: READY}, K)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']
