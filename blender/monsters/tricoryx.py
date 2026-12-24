@@ -10,16 +10,17 @@ import forge
 from forge import *
 
 m = Monster('tricoryx', 'Tricoryx, Mire Hydra', deck='Dragon', role='ace', attribute='DARK', type='Dragon', level=8,
-            atk=3000, defense=2500, accent='#c8ff2e', range='ranged',
+            atk=3000, defense=2500, accent='#ffd23c', range='ranged',
             lore='One head remembers, one head listens, and the third has never agreed with either. '
                  'The old road ends at the edge of its marsh, and so does every map that was drawn by a truthful hand.')
 
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
-GREEN, DEEP, LEAF = '#2f8a55', '#0b3f3a', '#58bd5a'
-PLUM, PLUM2, ROSE = '#6a2168', '#2f0f3c', '#d65ab0'
-LIME, CREAM = '#c9e07a', '#f3efc0'
+RED, DEEP, FLAME = '#a01a18', '#4c0818', '#c4342a'      # crimson leads
+MOSS, SPROUT = '#2c7a44', '#86cc48'                    # green only as a small accent
+PLUM, PLUM2, ROSE = '#4a1240', '#260820', '#b8408c'
+LIME, CREAM = '#ecd25a', '#f6e6b4'
 ACID, ACID2 = '#d2ee10', '#86b800'
 HORN, HORN2 = '#f4ecc8', '#7c5a4a'
 
@@ -210,8 +211,8 @@ class On:
 
 
 # ---- finishes
-def hide(g, top=GREEN, low=DEEP, plum=.55):
-    """Deep green above, plum in the shade below."""
+def hide(g, top=RED, low=DEEP, plum=.55):
+    """Crimson above, plum in the shade below."""
     n = g.normals()
     g.use('skin').surface('smooth', 1, .1)
     return g.paint(top).tint(low, smoothstep(-n[:, 2], -.75, .35)).tint(PLUM, smoothstep(-n[:, 2], .1, .95) * plum)
@@ -247,7 +248,7 @@ def circ(u, v, r, n=20, r2=None):
     return [(u + r * math.cos(t), v + (r2 or r) * math.sin(t)) for t in a]
 
 
-def lily(R, n=28, dome=.10, thick=.035, notch=.30, green=LEAF, rim=PLUM, stretch=1.12, base=GREEN):
+def lily(R, n=28, dome=.10, thick=.035, notch=.30, green=FLAME, rim=PLUM, stretch=1.12, base=RED):
     """A water-lily leaf in the XZ plane, its face towards -Y, the notch at -Z. Even veins, a rolled plum rim."""
     a = np.linspace(-math.pi / 2, 1.5 * math.pi, n, endpoint=False)
     off = np.abs((a + math.pi / 2 + math.pi) % (2 * math.pi) - math.pi)
@@ -380,8 +381,9 @@ def lay(S, u, v, R, tilt=16, bone=None, bones=None, lift=.0, back=1, **kw):
 
 
 near_bone = lambda y: 'hips' if y > .85 else 'spine' if y > .28 else 'chest'
-GOLDEN = dict(green='#a8d84e', base='#4f9f45')          # the middle row is lighter: one bright path from neck to tail
-COOL = dict(green='#2f9a72', base='#176150')
+GOLDEN = dict(green='#d4522a', base='#a01f16')          # the middle row is lighter: one bright path from neck to tail
+COOL = dict(green='#8c1a30', base='#540c22')
+POND = dict(green=SPROUT, base=MOSS)
 for v, R in ((1.80, .32), (1.42, .41), (.98, .50), (.48, .57), (-.06, .52), (-.52, .36)):
     lay(torso, 0, v, R, 13, near_bone(v), lift=.018, **GOLDEN)
 for v, R in ((1.58, .29), (1.16, .36), (.70, .41), (.22, .40), (-.24, .33)):
@@ -441,8 +443,8 @@ one('paddle', hide(g).tint(PLUM, smoothstep(r_, .20, .46)).tint(ROSE, smoothstep
 for u in (-1, 1):
     for i in range(4):
         v0 = .22 + .155 * i
-        one('paddle', plum(strip(pad, [(8 * u, v0), (50 * u, v0 + .08), (76 * u, v0 + .15)], .026, .012, taper=(1, .3)), LEAF, GREEN))
-one('paddle', plum(strip(pad, [(0, .05), (0, .95)], .05, .022, taper=(1, .3)), LEAF, GREEN))
+        one('paddle', plum(strip(pad, [(8 * u, v0), (50 * u, v0 + .08), (76 * u, v0 + .15)], .026, .012, taper=(1, .3)), FLAME, RED))
+one('paddle', plum(strip(pad, [(0, .05), (0, .95)], .05, .022, taper=(1, .3)), FLAME, RED))
 
 # ================================================================ heads
 BIG = 1.28          # heads a size larger than life, to carry from above
@@ -467,7 +469,7 @@ def eye(k, skin, c, n, o, slit=.9, lid=None, up=(0, 0, 1)):
     crown(k, lit(ball_, '#9ab800', '#e6fa3c', .9), plum(shell(top, [(mid[0], mid[1] - h), (mid[0] + w, mid[1]), (mid[0], mid[1] + h), (mid[0] - w, mid[1])], .005,
           [.003, .03, .003, .03], base=-.004, inner=2, edge=.002, step=.008), '#160620', '#160620'), mirror=True)
     if lid is not None:
-        crown(k, hide(strip(S, np.asarray(lid, float) * 1.26 + (0, .5), .030, .040, step=.02, taper=(.4, .3)), LEAF, GREEN, 0), mirror=True)
+        crown(k, hide(strip(S, np.asarray(lid, float) * 1.26 + (0, .5), .030, .040, step=.02, taper=(.4, .3)), FLAME, RED, 0), mirror=True)
 
 
 def teeth(k, pts, ln, r, down=True, jaw=False):
@@ -487,7 +489,7 @@ for q in (1, -1):
 bull = fuse(B_, voxel=.0165, smooth=7, tris=4800)
 crown('c', hide(bull, plum=.2))
 bj = fuse([tube([(0, .02, -.13), (0, -.30, -.185), (0, -.62, -.185), (0, -.80, -.165)], [(.20, .075), (.17, .07), (.15, .062), (.12, .05)], 28)], voxel=.017, smooth=3, tris=1300)
-crown('c', hide(bj, LIME, GREEN, 0), jaw=True)
+crown('c', hide(bj, LIME, RED, 0), jaw=True)
 mouth = lambda w, y0, y1, z, t=.012: ball((w, (y0 - y1) / 2, t), 20, 6).move(0, (y0 + y1) / 2, z)
 crown('c', plum(mouth(.155, -.10, -.80, -.108), '#8a1f5a', PLUM2))
 crown('c', lit(mouth(.09, -.12, -.70, -.128, .016), '#93b000', ACID), jaw=True)
@@ -501,7 +503,7 @@ crown('c', horn(tube(hb, [.105, .10, .083, .062, .036, 0], 20, 4), (1, -.2, 1.2)
 for i, r_ in ((1, .098), (2, .081)):
     d_ = unit(V(*hb[i + 1]) - V(*hb[i - 1]))
     crown('c', plum(ring(r_ * 1.03, .017, 28, 10).aim(hb[i], d_), ROSE, PLUM), mirror=True)
-ear_ = petal(.34, .17, .3, GREEN, LEAF, .02)
+ear_ = petal(.34, .17, .3, MOSS, SPROUT, .02)
 crown('c', ear_.aim((.24, .04, .06), (.9, .35, -.12), (.1, -.8, .6)), mirror=True)
 for i, (y, z, r_) in enumerate(((.13, .20, .15), (-.04, .262, .135), (-.20, .262, .105))):   # a cap of three leaves
     crown('c', lily(r_, 22).aim((0, y, z), unit((0, -.95, .12 - .25 * (i == 0) * 0)), unit((0, .10 + .1 * i, 1))))
@@ -515,9 +517,9 @@ for q in (1, -1):
     C_ += [tube([(q * .07, -.50, .085), (q * .135, -.36, .125), (q * .18, -.18, .125), (q * .17, .0, .09)], [.026, .036, .036, .02], 14),
            ball((.10, .16, .09), 20, 14).move(q * .14, -.10, -.03)]
 cobra = fuse(C_, voxel=.0145, smooth=7, tris=3900)
-crown('l', hide(cobra, LEAF, GREEN, .1))
+crown('l', hide(cobra, FLAME, RED, .1))
 cj = fuse([tube([(0, .02, -.095), (0, -.28, -.13), (0, -.54, -.125), (0, -.65, -.115)], [(.165, .05), (.135, .046), (.10, .040), (.06, .03)], 26)], voxel=.015, smooth=3, tris=1000)
-crown('l', hide(cj, LIME, GREEN, 0), jaw=True)
+crown('l', hide(cj, LIME, RED, 0), jaw=True)
 crown('l', plum(mouth(.125, -.08, -.64, -.073), '#8a1f5a', PLUM2))
 crown('l', lit(mouth(.075, -.10, -.56, -.092, .014), '#93b000', ACID), jaw=True)
 crown('l', horn(tube([(.075, -.595, -.05), (.078, -.62, -.13), (.074, -.60, -.22), (.070, -.565, -.285)], [.026, .024, .016, 0], 12, 4), 'z', root=HORN, tip=HORN), mirror=True)
@@ -543,11 +545,11 @@ def bend(g):
 hg = hood.frame(44, 20)
 r_ = np.abs(hg.v[:, 0] - hx)
 HB = ['ln3', 'ln4', 'ln5']
-m.add(bend(hide(hg, GREEN, DEEP, .2).tint(PLUM, smoothstep(r_, .38, .64)).tint(ROSE, smoothstep(r_, .66, .78) * .8)), bones=HB, power=6)
+m.add(bend(hide(hg, RED, DEEP, .2).tint(PLUM, smoothstep(r_, .38, .64)).tint(ROSE, smoothstep(r_, .66, .78) * .8)), bones=HB, power=6)
 for i in range(4):          # chevrons on the back, ribs of light on the front
     v = 3.05 + .43 * i
     w = (52, 62, 62, 52)[i]
-    m.add(bend(plum(strip(hood, [(-w, v + .22), (-22, v + .10), (0, v - .08), (22, v + .10), (w, v + .22)], .058, .016, taper=(.25, .25)), LEAF, GREEN)), bones=HB, power=6)
+    m.add(bend(plum(strip(hood, [(-w, v + .22), (-22, v + .10), (0, v - .08), (22, v + .10), (w, v + .22)], .058, .016, taper=(.25, .25)), FLAME, RED)), bones=HB, power=6)
 for i in range(5):
     v = 2.95 + .36 * i
     for q in (1, -1):
@@ -563,7 +565,7 @@ for q in (1, -1):
     R_ += [tube([(q * .06, -.34, .13), (q * .14, -.26, .185), (q * .205, -.10, .18), (q * .19, .04, .13)], [.03, .046, .046, .02], 14),
            ball((.10, .15, .11), 20, 14).move(q * .14, -.06, -.02)]
 bird = fuse(R_, voxel=.015, smooth=7, tris=3900)
-crown('r', hide(bird, '#3a7f6c', DEEP, .5))
+crown('r', hide(bird, '#8e1a2a', DEEP, .5))
 bill = Skin([0, .3, .6, .82, 1], [(0, -.24, .045), (0, -.46, .055), (0, -.68, .02), (0, -.81, -.07), (0, -.835, -.21)],
             [(.165, .115, .10), (.125, .105, .075), (.085, .085, .055), (.05, .055, .04), (.004, .004, .004)], up=(0, -.1, 1), pw=1.9)
 crown('r', horn(bill.frame(26, 24), (0, -1, 0), .3, .8, tip=HORN2, root='#f0c84a'))
@@ -583,7 +585,7 @@ for i, (y, z, r_) in enumerate(((.12, .185, .12), (-.04, .245, .11))):
     crown('r', lily(r_, 22).aim((0, y, z), (0, -1, .05), unit((0, .15, 1))))
 for i, a in enumerate((100, 124, 148)):   # cheek frill
     d = V(math.sin(math.radians(a)) * .8, .62, math.cos(math.radians(a)) * .8)
-    crown('r', petal(.26, .13, .2, GREEN, LEAF, .02).aim((.14, -.02, .02 - .05 * i), d, unit((.6, -.8, .3))), mirror=True)
+    crown('r', petal(.26, .13, .2, MOSS, SPROUT, .02).aim((.14, -.02, .02 - .05 * i), d, unit((.6, -.8, .3))), mirror=True)
 
 # ================================================================ stance: necks are aimed by where the head should be
 LEGS = {f'{b}.{q}': (f'{l}1.{q}', f'{l}2.{q}', f'{b}.{q}') for b, l in (('hand', 'arm'), ('foot', 'leg')) for q in 'LR'}
@@ -803,7 +805,7 @@ for i in range(10):
 # the lotus shield is solid: real petals on hidden bones, so that it has light, shade and a shadow
 LO = V(0, -2.75, .04)
 shield = []
-for row, (cnt, ln, w, open_, r0, a_, b_) in enumerate(((11, 1.75, .74, 60, .42, PLUM, ROSE), (9, 2.05, .76, 34, .30, '#7c2a7c', '#f08ad0'), (7, 1.80, .66, 13, .18, '#a03c94', '#ffc4e4'))):
+for row, (cnt, ln, w, open_, r0, a_, b_) in enumerate(((11, 1.75, .74, 60, .42, '#7a0c22', '#dc3a30'), (9, 2.05, .76, 34, .30, '#9a1424', '#f0663a'), (7, 1.80, .66, 13, .18, '#c8302c', '#ffc65a'))):
     for i in range(cnt):
         a = 2 * math.pi * (i + (.5 if row == 1 else 0)) / cnt - math.pi / 2
         d, o_ = V(math.cos(a), math.sin(a), 0), math.radians(open_)
@@ -823,7 +825,7 @@ for i in range(9):
     c = LO + V(math.cos(a) * R, math.sin(a) * R * .72 + .1, .0)
     n = f'fx_pad{i}'
     m.bone(n, c, c + V(0, 0, .2), 'root')
-    m.add(lily(.44 if i % 2 == 0 else .34, 22, **(GOLDEN if i % 2 else {})).aim(c, -V(math.cos(a), math.sin(a), 0), (0, 0, 1)), n)
+    m.add(lily(.44 if i % 2 == 0 else .34, 22, **POND).aim(c, -V(math.cos(a), math.sin(a), 0), (0, 0, 1)), n)
     pads.append((n, i))
 for n in ('fx_rip1', 'fx_rip2'):
     m.bone(n, LO, LO + V(0, 0, .3), 'root')

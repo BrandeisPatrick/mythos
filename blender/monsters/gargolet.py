@@ -17,10 +17,11 @@ m = Monster('gargolet', 'Gargolet, Cathedral Imp', deck='Myth', attribute='EARTH
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
-LIME, LIME2, DUSK = '#ecdfc2', '#c9b792', '#7f7cae'
-LEAD, LEAD2 = '#262c4c', '#4a5484'
-GOLD, GOLD2 = '#f2b63c', '#b06a22'
-GLASS = dict(ruby=('#780012', '#c20c1f'), cobalt=('#051a78', '#0c46cc'), amber=('#a84400', '#e88e08'))   # deep: the light behind it is strong
+LIME, LIME2, DUSK = '#e0a030', '#b87014', '#8c4a26'   # honey marble
+LEAD, LEAD2 = '#2b1716', '#5c3226'
+GOLD, GOLD2 = '#a8602a', '#5a2a12'                  # bronze trim and horns
+GLASS = dict(ruby=('#780012', '#c20c1f'), cobalt=('#051a78', '#0c46cc'), amber=('#8c3000', '#cc5c04'),
+             honey=('#a86400', '#e8a414'))   # deep: the light behind it is strong
 
 
 # ================================================================ kit: smooth skins and what is laid on them
@@ -382,7 +383,7 @@ ear = Skin([0, .22, .55, .8, 1], [ea, ea + (eb - ea) * .22 + (0, 0, .015), ea + 
            [(.085, .05), (.135, .046), (.115, .034), (.062, .022), (.003, .003)], up=en, side=(-.5, 0, 1))
 pair('ear.L', lime(ear.frame(28, 22), lo=LIME))
 inner = shell(ear, [(-52, .10), (-56, .36), (-46, .66), (0, .90), (46, .66), (56, .36), (52, .10)], .004, .02, inner=4, base=-.02, edge=.006)
-pair('ear.L', inner.use('stone', 180).surface('smooth', 1, .1).paint('#7a62a8').tint('#c39ad0', lambda v, n: smoothstep((v - ea) @ unit(eb - ea), .1, .5)))
+pair('ear.L', inner.use('stone', 180).surface('smooth', 1, .1).paint('#7e3c1c').tint('#c8743a', lambda v, n: smoothstep((v - ea) @ unit(eb - ea), .1, .5)))
 for u in (-24, 20):
     pair('ear.L', lime(strip(ear, [(u, .12), (u * .9, .4), (u * .5, .70)], .020, .014, taper=(1, .2)), lo=LIME))
 rim = [ear.at(np.array(90.), np.array(t), .0) for t in np.linspace(.1, .96, 9)]
@@ -420,7 +421,7 @@ for i in range(14):
     a, w = (i + .5) * 360 / 14, 8.6
     one('chest', lead(shell(MT, [(a - w, .86), (a - w, .52), (a, .26), (a + w, .52), (a + w, .86)], .008, [.008, .03, .004, .03, .008], centre=(a, .62), inner=2, edge=.004)))
     w = 6.4
-    one('chest', glass(shell(MT, [(a - w, .81), (a - w, .54), (a, .34), (a + w, .54), (a + w, .81)], .013, [.006, .03, .004, .03, .006], centre=(a, .62), crown=.004, inner=2, edge=.004), ('cobalt', 'ruby')[i % 2]))
+    one('chest', glass(shell(MT, [(a - w, .81), (a - w, .54), (a, .34), (a + w, .54), (a + w, .81)], .013, [.006, .03, .004, .03, .006], centre=(a, .62), crown=.004, inner=2, edge=.004), ('honey', 'ruby')[i % 2]))
 
 # back: a round window between the shoulders, then three pointed lights down the spine
 bc = torso.at(np.array(0.), np.array(.47), .004)
@@ -431,7 +432,7 @@ one('spine', gold(lathe([(0, -.06), (.118, -.06), (.124, .006), (.120, .018), (.
 for i in range(8):
     pt = [(.030, 0), (.052, .020), (.074, .0255), (.092, 0), (.074, -.0255), (.052, -.020)]
     g = plate(pt, .016, .008, 3, res=2).rot(0, 45 * i + 22.5, 0).rot(-90, 0, 0).move(0, 0, .017)
-    one('spine', glass(g.aim(bc, bn, bu), ('ruby', 'cobalt')[i % 2]))
+    one('spine', glass(g.aim(bc, bn, bu), ('honey', 'ruby')[i % 2]))
 one('spine', glass(ball((.026, .026, .014), 20, 10).move(0, 0, .017).aim(bc, bn), 'amber'))
 
 
@@ -452,7 +453,7 @@ BL = Skin([0, .5, 1], [(0, -.22, .74), (0, -.11, .56), (0, .06, .42)], [(.13, .1
 for i in range(4):
     S = On(body, (0, -.05, .55), (0, -1, -.35), far=.7)
     z, w = 14 - 8.2 * i, (9.5, 11, 11, 9)[i]
-    one('chest' if i < 2 else 'spine', lime(shell(S, [(-w, z), (w, z), (w * .82, z - 6), (0, z - 9.4), (-w * .82, z - 6)], .020 - .002 * i, .02, crown=.006, inner=4), base='#faf6ea', lo='#ddd2b8'))
+    one('chest' if i < 2 else 'spine', lime(shell(S, [(-w, z), (w, z), (w * .82, z - 6), (0, z - 9.4), (-w * .82, z - 6)], .020 - .002 * i, .02, crown=.006, inner=4), base='#f6d488', lo='#d9a040'))
 
 # ================================================================ tail
 tl = Skin(np.arange(7.), TAIL, [(r, r) for r in (.085, .062, .050, .044, .039, .034, .028)], up=(0, 0, 1))
@@ -520,16 +521,17 @@ Z0, Z1, Z2 = .115, .225, .345
 
 def lights(i):
     """The panes of petal i: (outline, colour), x across and z out from the hub."""
-    big, small = (('ruby', 'cobalt') if i % 2 == 0 else ('cobalt', 'ruby'))
+    big, small = (('amber', 'honey') if i % 2 == 0 else ('honey', 'amber'))   # warm panes lead
+    spark = 'ruby' if i % 2 == 0 else 'cobalt'                              # one jewel in each petal
     w, out = wide, []
-    out.append(([(-w(Z0), Z0), (w(Z0), Z0), (w(Z1), Z1), (0, Z1 + .03), (-w(Z1), Z1)], 'amber'))
+    out.append(([(-w(Z0), Z0), (w(Z0), Z0), (w(Z1), Z1), (0, Z1 + .03), (-w(Z1), Z1)], big))
     for s in (1, -1):
         out.append(([(0, Z1 + .03), (s * w(Z1), Z1), (s * w(Z2), Z2), (0, Z2 + .035)], small))
     td = [(0, Z2 + .055), (.030, Z2 + .13), (.036, Z2 + .20), (.022, R - .115), (0, R - .052)]  # a flame of amber in the lancet
     for s in (1, -1):
         side_ = [(s * x, z) for x, z in ARCH if z < R - .09]
         out.append(([(0, Z2 + .035), (s * w(Z2), Z2)] + side_ + [(s * .012, R - .05)] + [(s * x, z) for x, z in td[::-1][1:-1]], big))
-    out.append((td + [(-x, z) for x, z in td[1:-1][::-1]], 'amber'))
+    out.append((td + [(-x, z) for x, z in td[1:-1][::-1]], spark))
     return out
 
 
@@ -539,12 +541,12 @@ def petal(i):
     arch, back = ARCH, [(-x, z) for x, z in ARCH[::-1]][1:]
     parts = [lead(extrude([(w(.06), .06)] + arch + back + [(-w(.06), .06)], .016, 0))]
     for o, c in lights(i):
-        parts.append(pane(o, c, .004 if c == 'amber' and len(o) > 5 else .0075))
+        parts.append(pane(o, c, .004 if c in ('ruby', 'cobalt') else .0075))
     # stone tracery round the edge, and slim ribs along the rays
     tr = [(x, 0, z) for x, z in arch + back]
-    parts.append(lime(tube(tr, [(.018, .021)] * len(tr), 8, 2, up=(0, 1, 0)), lo=LIME))
+    parts.append(gold(tube(tr, [(.018, .021)] * len(tr), 8, 2, up=(0, 1, 0))))
     for s in (1, -1):
-        parts.append(lime(tube([(s * w(Z0) * .97, 0, Z0), (s * w(SPRING) * .985, 0, SPRING)], [(.010, .017), (.017, .021)], 8, 3), lo=LIME))
+        parts.append(gold(tube([(s * w(Z0) * .97, 0, Z0), (s * w(SPRING) * .985, 0, SPRING)], [(.010, .017), (.017, .021)], 8, 3)))
     cap = lathe([(0, 0), (.026, .004), (.031, .022), (.018, .042), (.012, .052), (.017, .066), (.010, .088), (0, .125)], 14, 2, sharp=60).move(0, 0, R - .026)
     parts.append(gold(cap))
     return parts
@@ -639,8 +641,8 @@ OPEN = {f'petal{i}.{q}': dict(rot=(0, 0, 0), loc=(0, 0, 0), scale=SIZE[i]) for i
 
 # ================================================================ effects
 PALE = '#fff6d8'
-TINT = dict(ruby='#e40a20', cobalt='#0c46ee', amber='#fba008')
-LIT = {TINT['ruby']: '#ff5c4c', TINT['cobalt']: '#4aa2ff', TINT['amber']: '#ffdc78'}
+TINT = dict(ruby='#e40a20', cobalt='#0c46ee', amber='#e86400', honey='#fbb010')
+LIT = {TINT['ruby']: '#ff5c4c', TINT['cobalt']: '#4aa2ff', TINT['amber']: '#ffb84e', TINT['honey']: '#ffe894'}
 
 
 def fxgeo(v, f, col, al):
@@ -740,21 +742,21 @@ def sail(a, r0, ln, w, col, al, twist=70):
 
 
 for i in range(9):
-    nm = ('ruby', 'amber', 'cobalt')[i % 3]
+    nm = ('amber', 'honey', 'ruby')[i % 3]
     m.add(sail(40 * i, .86, 2.9 if i % 3 != 1 else 2.3, .20, TINT[nm], .92).move(*CC), 'fx_comet')
 for i in range(6):
-    m.add(sail(60 * i + 25, .62, 3.5, .13, TINT[('amber', 'ruby', 'cobalt')[i % 3]], .85, 110).move(*CC), 'fx_tail')
+    m.add(sail(60 * i + 25, .62, 3.5, .13, TINT[('honey', 'amber', 'cobalt')[i % 3]], .85, 110).move(*CC), 'fx_tail')
 
 IM = V(0, -2.95, .035)
 for n in ('fx_stamp', 'fx_ring', 'fx_burst'):
     m.bone(n, IM, IM + V(0, 0, .3), 'root')
 m.add(FLAT(rose(2.45, .95, .70, ins=.011), IM), 'fx_stamp')
-m.add(FLAT(hoop(1.80, 1.92, TINT['amber'], .95), IM, .01), 'fx_stamp')
-m.add(FLAT(crown_(20, 1.95, 2.55, .11, .95, ('ruby', 'amber', 'cobalt', 'amber')), IM, .012), 'fx_ring')
+m.add(FLAT(hoop(1.80, 1.92, TINT['honey'], .95), IM, .01), 'fx_stamp')
+m.add(FLAT(crown_(20, 1.95, 2.55, .11, .95, ('honey', 'amber', 'honey', 'ruby')), IM, .012), 'fx_ring')
 for k in range(2):   # tall pointed flames of glass light, standing like a crown round the blow
     for i in range(10):
         a = 36 * i + 18 * k
-        g = ray(0, (1.55, 1.05)[k], .17, TINT[('ruby', 'cobalt', 'amber')[(i + k) % 3] if k == 0 else 'amber'], .95).rot((-32, -48)[k], 0, 0).move(0, .0, 0)
+        g = ray(0, (1.55, 1.05)[k], .17, TINT[('amber', 'ruby', 'amber', 'honey', 'cobalt')[i % 5] if k == 0 else 'honey'], .95).rot((-32, -48)[k], 0, 0).move(0, .0, 0)
         g.v += V(0, (.95, 1.15)[k], .0)
         m.add(g.rot(0, 0, a).move(*IM), 'fx_burst')
 shards = []
@@ -763,7 +765,7 @@ for i in range(12):
     n = f'fx_shard{i}'
     o = IM + V(math.cos(a) * .6, math.sin(a) * .6, .35)
     m.bone(n, o, o + V(0, 0, .1), 'root')
-    nm = ('ruby', 'cobalt', 'amber')[i % 3]
+    nm = ('amber', 'honey', 'ruby', 'honey', 'amber', 'cobalt')[i % 6]
     big = 1 + .35 * (i % 2)
     g = light_pane([(-.09, 0), (0, -.15), (.09, 0), (0, .20)], TINT[nm], .95, .8, .004)
     g = g + g.copy().rot(0, 0, 90)
