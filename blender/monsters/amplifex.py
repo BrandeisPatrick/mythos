@@ -229,7 +229,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
 # ================================================================ the coat's tails, with real piano keys for a hem
 Z0, LEN, FLARE, GAP, PL, DEEP, OFF = 101.0, 3.75, 1.02, 1.75, 6, .060, .085
 hem = lambda a: .80 + .20 * float(smoothstep(abs(a), .8, 2.2))
-SEG = 76
+SEG = 68
 m.skirt(Z0, LEN, FLARE, gap=GAP, pleats=PL, col=(M0, M2), trim=CH, inside=K1, off=OFF, deep=DEEP, nb=12, seg=SEG, hem=hem, line=False, mat='bone')
 
 
@@ -466,6 +466,17 @@ def flatfx(outline, c, al=1.0):
     return Geo(v, f, col, mat='fx', sharp=180)
 
 
+def note(size=1.0, two=False):
+    """A note of our own cut, in the XZ plane, from simple round and square solids that stay clean when they are rounded."""
+    hd = lambda x, z: lathe([(0, -.035), (.10, -.035), (.118, 0), (.10, .035), (0, .035)], 14, 1, 180).scale(1.18, .84, 1).rot(90, 0, 0).rot(0, -18, 0).move(x, 0, z)
+    bar = lambda x, z, w, h, r=0: block((w, .055, h), 1, 0).rot(0, r, 0).move(x, 0, z)
+    if two:
+        g = many([hd(0, 0), hd(.36, .06), bar(.105, .23, .042, .46), bar(.465, .29, .042, .46), bar(.285, .475, .40, .095, -9.5)])
+    else:
+        g = many([hd(0, 0), bar(.105, .22, .042, .44), bar(.175, .365, .19, .085, 38)])
+    return g.scale(size)
+
+
 START, GOAL = A(-.10, -1.55, 2.05), A(0, -6.35, 1.45)
 RD = unit(A(0, -.62, .78))                                               # rings lean far back: both cameras see them open
 WAVE = ('#ff1f92', '#ffc2e2')
@@ -475,8 +486,8 @@ for k in range(3):
         g = ring(R, r, 40, 5, sharp=180)
         m.add(fxg(g, c, .96).aim(START - RD * (.02 if r > .05 else -.05), RD, UP), n)
     m.add(disc_ring(.84, .34, 56, '#ff2f9a', '#ff2f9a', .55, .0).aim(START, RD, UP), n)
-    for i in range(24):                                                  # the wave form round the ring
-        a_ = 2 * pi * i / 24
+    for i in range(22):                                                  # the wave form round the ring
+        a_ = 2 * pi * i / 22
         h_ = .10 + .20 * abs(sin(i * 1.7 + k))
         q_ = np.array([(-.030, .95), (.030, .95), (.030, .95 + h_ * .8), (0, .95 + h_), (-.030, .95 + h_ * .8)])
         m.add(flatfx(q_ @ np.array([[cos(a_), sin(a_)], [-sin(a_), cos(a_)]]), WAVE).rot(90, 0, 0).aim(START, RD, UP), n)
@@ -514,10 +525,7 @@ NOTES = []
 for i in range(9):                                                       # notes of our own cut: a drop with a hooked stem
     a_ = 2 * pi * i / 9 + .2
     n = fxb(f'fx_note{i}', GOAL)
-    e_ = np.linspace(0, 2 * pi, 14, endpoint=False)
-    head_ = np.column_stack([.13 * cos(e_) - .05 * sin(e_), .095 * sin(e_)])
-    g = lathe([(0, -.03), (.12, -.03), (.135, 0), (.12, .03), (0, .03)], 12, 1, 180).scale(1.1, .85, 1).rot(90, 0, 0) + extrude([(.10, 0), (.145, 0), (.145, .34), (.27, .26), (.25, .16), (.31, .27), (.16, .46), (.10, .46)], .05, .010, 1, 40)
-    m.add((g.paint(HOT if i % 2 else '#ffe3f2').use('glow:' + HOT)).scale(1.1).rot(0, 0, 40 * i).move(*GOAL), n)
+    m.add(neon(note(1.05), HOT if i % 2 else '#ffb0d8').rot(0, 0, 40 * i).move(*GOAL), n)
     NOTES.append((n, A(cos(a_), sin(a_) * .9, 0), 1 + .35 * (i % 3)))
 
 # ---- the wall: speaker cabinets, real ones, that rise from the ground and lock
