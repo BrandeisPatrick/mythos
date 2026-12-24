@@ -1,7 +1,7 @@
 """Ignis-07, Siege Frame: a reverse-jointed artillery mech in white and light grey over a graphite frame.
 
-Nothing here is soft: every shell, ram, lid, barrel and finger rides on one bone. The armour is made of `Shell`s: smooth
-forms through rounded cross-sections, skinned with a few large curved panels, so the panel lines are real, even gaps.
+Nothing here is soft: every shell, ram, lid, barrel and finger rides on one bone. The armour is made of `Shell`s: few big
+smooth forms through rounded cross-sections, one closed skin each, with engraved lines, soft insets and light strips on them.
 `Mech` writes the clips itself, one key a frame: legs, arms, shield boom and rams are solved from targets.
 """
 import math
@@ -22,11 +22,13 @@ forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .
 # dark, middle, light, material, surface
 PAL = {
     'W': ('#cfd2d7', '#f2f4f7', '#ffffff', 'bone', ('gloss', 1, .5)),   # white armour
-    'O': ('#6f747d', '#959ba4', '#bfc4cb', 'bone', ('gloss', 1, .5)),   # light grey second colour: the Tech deck has no hue
-    'G': ('#1b1d22', '#363940', '#666a73', 'metal', ('gloss', 1, .5)),  # graphite frame
-    'D': ('#0f1013', '#1b1d21', '#2c2f35', 'bone', ('gloss', 1, .5)),   # panel gaps and lettering
+    'O': ('#858b95', '#a9afb8', '#cdd2d9', 'bone', ('gloss', 1, .5)),   # light grey second colour: the Tech deck has no hue
+    'G': ('#5b616b', '#828995', '#b4bac4', 'metal', ('gloss', 1, .5)),  # frame: a middle grey, never a black gap
+    'K': ('#1b1d22', '#33363d', '#6a6e78', 'metal', ('gloss', 1, .5)),  # few large quiet dark parts: visor, tubes, gun sleeve
+    'D': ('#4d525b', '#5b606a', '#6d727c', 'bone', ('gloss', 1, .5)),   # lettering
+    'L': ('#8d939d', '#a3a9b3', '#b4bac3', 'bone', ('gloss', 1, .5)),   # engraved lines
     'S': ('#888c95', '#d8dbe1', '#ffffff', 'metal', ('gloss', 1, .5)),  # polished rod
-    'R': ('#17181b', '#2d2f34', '#4c4f56', 'skin', ('gloss', 1, .5)),   # rubber
+    'R': ('#4f545d', '#6b717b', '#8b919b', 'skin', ('gloss', 1, .5)),   # matt rubber
     'P': ('#ff6a0a', '#ffa22e', '#ffeaa6', PLASMA, None),
     'T': ('#1cc8c0', '#40f6e2', '#dcfffa', TEAL, None),
 }
@@ -110,7 +112,7 @@ def eased(p):
     return np.array(o)
 
 
-def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
+def pan(poly, prof, key='W', deep=.012, sharp=180, lo=None, hi=None):
     """A raised flat panel: rings [(inset, height)...] rising towards -Y from a buried foot, then a cap."""
     p = eased(poly)
     n, v = len(p), [np.column_stack([p[:, 0], np.full(len(p), deep), p[:, 1]])]
@@ -124,7 +126,7 @@ def pan(poly, prof, key='W', deep=.012, sharp=55, lo=None, hi=None):
     return paint(Geo(np.vstack(v), f, sharp=sharp), key, lo=lo, hi=hi)
 
 
-def slab(poly, t, key='G', b=.008, sharp=55):
+def slab(poly, t, key='G', b=.008, sharp=180):
     """Free plate with both faces chamfered, centred on Y = 0."""
     p = eased(poly)
     n, b = len(p), min(b, t * .45)
@@ -142,7 +144,19 @@ def box(sx, sy, sz, key='G', b=.012, r=0.0):
 def lat(prof, seg=24, key='G', smooth=1):
     """Revolve [(radius, z)...] about Z, listed from the bottom up the outside and in over the top. Open ends stay open."""
     p = np.asarray(spline(prof, smooth) if smooth > 1 else prof, float)
-    seg = max(20, round(seg * .72)) if seg > 20 else seg
+    if smooth <= 1 and len(p) > 2 and p[:, 0].max() > .075:                                       # every corner of the outline gets a small radius
+        o = [p[0]]
+        for a, b, c in zip(p[:-2], p[1:-1], p[2:]):
+            la, lc = np.linalg.norm(a - b), np.linalg.norm(c - b)
+            u, w = (a - b) / max(la, 1e-9), (c - b) / max(lc, 1e-9)
+            if u @ w > -.80:                                            # turns by more than 37 degrees
+                q = min(.30 * la, .30 * lc, .010)
+                o += [b + u * q, b + w * q]
+            else:
+                o.append(b)
+        p = np.array(o + [p[-1]])
+    R_ = p[:, 0].max()
+    seg = max(10 if R_ < .02 else 12 if R_ < .06 else 16 if R_ < .11 else 20, round(seg * .68))
     a, v, f, start = np.linspace(0, 2 * np.pi, seg, endpoint=False), [], [], []
     for r, z in p:
         start.append(len(v))
@@ -156,7 +170,7 @@ def lat(prof, seg=24, key='G', smooth=1):
                 f.append((i + j, i + j2, k))
             elif r1 >= 1e-5:
                 f.append((i, k + j2, k + j))
-    return paint(Geo(v, f, sharp=55), key)
+    return paint(Geo(v, f, sharp=180), key)
 
 
 def cyl(r, h, seg=16, key='G', b=.008):
@@ -190,7 +204,7 @@ def beam2(a, b, w, t, key='G', bev=.01, face=(0, -1, 0)):
 def rod(a, b, r, key='S', seg=12):
     a, b = np.asarray(a, float), np.asarray(b, float)
     L = np.linalg.norm(b - a)
-    return paint(lathe([(0, 0), (r, 0), (r, L), (0, L)], seg, sharp=55), key).aim(a, b - a, (.3, -1, .2))
+    return paint(lathe([(0, 0), (r, 0), (r, L), (0, L)], seg, sharp=180), key).aim(a, b - a, (.3, -1, .2))
 
 
 def hose(pts, r, key='R', rib=.05, sides=10, res=10):
@@ -232,19 +246,17 @@ def flatmark(polys, h, key='D'):
 
 
 def lamp(w, hh, x=0, z=0, h=0.0, key='T'):
-    """A light in a round-ended dark frame."""
-    return [pan(rect(w + .024, hh + .024, hh * .5 + .01, x, z), [(0, h + .006), (.004, h + .010)], 'G', -h + .003),
-            pan(rect(w, hh, hh * .45, x, z), [(0, h + .013)], key, -h)]
+    """A light in a round-ended frame."""
+    return [pan(rect(w + .024, hh + .024, hh * .5 + .012, x, z, 5), [(0, h + .003), (.004, h + .008)], 'G', -h + .003),
+            pan(rect(w, hh, hh * .5, x, z, 5), [(0, h + .009), (.003, h + .012)], key, -h)]
 
 
 def wheel(r, t, side=1, cap='W', hub='O', x=0, y=0, z=0):
-    """Joint cover facing along X: graphite rim, coloured dished cap, bright hub."""
-    if r > .1:
-        o = [lat([(r, 0), (r, t * .45), (r * .93, t * .68), (r * .80, t * .7)], 24, 'G'),
-             lat([(r * .80, t * .6), (r * .80, t * .85), (r * .74, t), (r * .50, t * 1.04), (r * .44, t * .86), (r * .3, t * .86)], 24, cap),
-             lat([(r * .36, t * .8), (r * .36, t * 1.1), (r * .28, t * 1.24), (0, t * 1.28)], 16, hub)]
-    else:
-        o = [lat([(r, 0), (r, t * .6), (r * .84, t), (r * .46, t), (r * .42, t * .7)], 18, cap), lat([(r * .44, t * .6), (r * .40, t * 1.1), (0, t * 1.2)], 14, hub)]
+    """Joint cover facing along X: one round dished cap with a hub like a lens."""
+    o = [lat([(r, 0), (r, t * .45), (r * .975, t * .72), (r * .90, t * .92), (r * .78, t), (r * .62, t * .97), (r * .50, t * .84), (r * .46, t * .7)], 32 if r > .1 else 24, cap),
+         lat([(r * .47, t * .7), (r * .44, t * .92), (r * .34, t * 1.08), (r * .18, t * 1.17), (0, t * 1.2)], 24 if r > .1 else 20, hub)]
+    for g in o:
+        g.sharp = 180
     return [g.rot(0, 90 * side, 0).move(x, y, z) for g in o]
 
 
@@ -363,9 +375,9 @@ class Shell:
     smooth curves between them; -1..0 and n-1..n are the domed ends, `dome` high.
     """
 
-    STEP = 24  # degrees a surface may turn between two edge loops
+    STEP = 32  # degrees a surface may turn between two edge loops
 
-    def __init__(s, bone, rows, T=None, mirror=False, core='D', dome=(.03, .03), res=1, around=20):
+    def __init__(s, bone, rows, T=None, mirror=False, core='W', dome=(.03, .03), res=1, around=26, lift=None):
         s.bone, s.T, s.mirror = bone, np.eye(4) if T is None else T, mirror
         r = np.array([tuple(q) + (0, 2.5)[len(q) - 4:] for q in rows], float)
         s.n, s.dome, s.res = len(r) - 1, dome, 16
@@ -373,11 +385,13 @@ class Shell:
         rate = lambda a, b, h: h * max(0, 1 - (b[1] + b[3] - b[2]) / (a[1] + a[3] - a[2])) / abs(b[0] - a[0])
         s.t0 = [math.atan(rate(s.tab[i], s.tab[j], h)) for i, j, h in ((1, 0, dome[0]), (-2, -1, dome[1]))]  # the ends go on in the slope of the sides
         s.lo, s.hi = r[:, 0].min(), r[:, 0].max()
+        s.base = lift if lift is not None else .020 if core in ('W', 'O') else 0.0          # the skin stands this far outside the sections
         if core:
-            k = np.concatenate([[-.94, -.5], np.linspace(0, s.n, s.n * res + 1), s.n + np.array([.5, .94])])
+            e = np.array([.25, .60, .93] if around > 28 else [.40, .90])
+            k = np.concatenate([-e[::-1], np.linspace(0, s.n, s.n * res + 1), s.n + e])
             u = np.linspace(0, 8, around, endpoint=False)
             P, N = s.point(*np.meshgrid(u, k), normal=True)
-            g = forge._stitch(list(P - N * .003), True, 55)
+            g = forge._stitch(list(P + N * (s.base - .001)), True, 180)
             put(bone, paint(g, core, lo=s.lo, hi=s.hi), s.T, mirror)
 
     def point(s, u, k, normal=False):
@@ -486,7 +500,7 @@ class Shell:
             j2 = (j + 1) % n
             f.append((o + j, o + j2, ri[j2] * ns + rj[j2], ri[j] * ns + rj[j]))
             f.append((o + n + j, o + n + j2, o + j2, o + j))
-        g = paint(Geo(np.vstack(v), f, sharp=55), key, lo=s.lo - s.dome[0], hi=s.hi + s.dome[1])
+        g = paint(Geo(np.vstack(v), f, sharp=180), key, lo=s.lo - s.dome[0], hi=s.hi + s.dome[1])
         if tint is not None:
             g.col[:, :3] *= tint
         if put_:
@@ -498,9 +512,31 @@ class Shell:
         a, b_ = ((u + h, k), (u - h, k)) if along == 'u' else ((u, k + h), (u, k - h))
         return np.linalg.norm(s.point(*a) - s.point(*b_), axis=-1) / (2 * h)
 
-    def strip(s, w, u=None, k=None, key='T', h=.010, **kw):
+    def tone(s, u0, u1, k0, k1, key='O', h=.006, r=.05, sym=False):
+        """A second tone that lies in the skin: a flat inset with large round corners."""
+        return s.panel(u0, u1, k0, k1, key, s.base + h, gap=0, b=.005, r=r, deep=.002, sym=sym)
+
+    def plate(s, u0, u1, k0, k1, key='W', h=.020, r=.09, step=20):
+        """A big second shell over the first, with a wide round rim."""
+        s.panel(u0, u1, k0, k1, key, s.base + h, gap=0, b=.016, r=r, step=step, deep=0)
+        s.base += h
+        return s
+
+    def line(s, u, k, w=.007):
+        """An engraved line in the skin."""
+        return s.strip(w, u=u, k=k, key='L', h=.0028, b=.0015)
+
+    def bolts(s, *uk, r=.013):
+        """Small round bolts."""
+        for u, k in uk:
+            g = lat([(r, 0), (r * .92, r * .28), (r * .55, r * .46), (0, r * .5)], 12, 'S')
+            g.sharp = 180
+            put(s.bone, out(g, 0, 0, s.base - .001), s.spot(u, k), s.mirror)
+        return s
+
+    def strip(s, w, u=None, k=None, key='T', h=.006, b=.003, **kw):
         """An inlaid line w metres wide. strip(u=(from, to), k=place) runs round the form, strip(u=place, k=(from, to)) along it."""
-        kw = dict(gap=0, b=.004, r=w * .45, step=s.STEP * 1.3, **kw)
+        h, kw = s.base + h, dict(gap=0, b=b, r=w * .45, step=s.STEP * 1.3, **kw)
         if np.ndim(u):
             q = s._edge(k)
             uu = lambda t: u[0] + (u[1] - u[0]) * t
@@ -511,14 +547,17 @@ class Shell:
         side = lambda sg: (lambda t: q(t) + sg * w / 2 / np.maximum(s.speed(q(t) + .12, kk(np.asarray(t, float)), 'u'), .02))
         return s.panel(side(-1), side(1), k[0], k[1], key, h, **kw)
 
-    def vent(s, u0, u1, k0, k1, n=4, key='G', glow='P', h=.016, sym=False):
-        """Glowing slot under n even bars that run round the form."""
-        s.panel(u0, u1, k0, k1, glow, .002, 0, .001, 0, deep=.001, sym=sym)
+    def vent(s, u0, u1, k0, k1, n=3, key='W', glow='P', sym=False):
+        """A soft-cornered glowing opening with n round bars over it."""
+        s.tone(u0, u1, k0, k1, 'G', .005, .04, sym)
         a, b_ = s._edge(k0), s._edge(k1)
+        x0, x1 = u0 + (u1 - u0) * .06, u1 - (u1 - u0) * .06
+        e = [lambda t, q=q: a(t) + (b_(t) - a(t)) * q for q in (.09, .91)]
+        s.panel(x0, x1, e[0], e[1], glow, s.base + .008, 0, .002, .03, deep=0, sym=sym)
         for i in range(n):
-            q = [(i + .24) / n, (i + .76) / n]
-            e = [lambda t, q=q_: a(t) + (b_(t) - a(t)) * q for q_ in q]
-            s.panel(u0, u1, e[0], e[1], key, h, 0, .005, 0, step=s.STEP * 1.5, deep=0, sym=sym)
+            q = (i + 1) / (n + 1)
+            e = [lambda t, q=q_: a(t) + (b_(t) - a(t)) * q for q_ in (q - .30 / (n + 1), q + .30 / (n + 1))]
+            s.panel(x0, x1, e[0], e[1], key, s.base + .020, 0, .008, .012, step=s.STEP, deep=0, sym=sym)
         return s
 
     def mark(s, polys, u, k, h=.022, key='D', turn=0):
@@ -533,7 +572,7 @@ class Shell:
             p = ccw(p)
             p = np.stack([p[:, 0] * c - p[:, 1] * sn, p[:, 0] * sn + p[:, 1] * c], 1)
             Q, N = s.point(np.interp(p[:, 0], q, U), k + p[:, 1] / sk, normal=True)
-            put(s.bone, paint(Geo(Q + N * (h + .009), [(0, 1, 2, 3)]), key), s.T, s.mirror)
+            put(s.bone, paint(Geo(Q + N * (s.base + .0022), [(0, 1, 2, 3)]), key), s.T, s.mirror)
         return s
 
     def spot(s, u, k):
@@ -838,25 +877,22 @@ K = Shell('hips', [(1.29, .13, -.16, .18), (1.42, .23, -.24, .26), (1.54, .23, -
 put('hips', sideways(lat([(.10, -.42), (.125, -.40), (.125, -.30), (.105, -.29), (.105, .29), (.125, .30), (.125, .40), (.10, .42)], 28, 'G'), 0, .02, 1.42))
 for q in (1, -1):
     put('hips', sideways(lat([(.128, -.028), (.134, -.022), (.134, .022), (.128, .028)], 28, 'O'), q * .35, .02, 1.42))
-K = Shell('hips', [(1.17, .135, -.31, -.16, 0, 3), (1.28, .175, -.375, -.15, 0, 3), (1.46, .190, -.40, -.14, 0, 3), (1.56, .150, -.35, -.14, 0, 3)])  # front guard
-K.panel(.42, 2.8, -.5, 3.4, 'W', sym=True, h=.022).panel(-.42, .42, -.5, 1.5, 'G', h=.018).panel(-.42, .42, 1.5, 3.4, 'O', h=.022)
+K = Shell('hips', [(1.17, .135, -.31, -.16, 0, 3), (1.28, .175, -.375, -.15, 0, 3), (1.46, .190, -.40, -.14, 0, 3), (1.56, .150, -.35, -.14, 0, 3)], dome=(.05, .04))  # front guard
+K.tone(-.62, .62, -.35, (1.15, 1.35, 1.15)).line((-1.7, 1.7), (2.35, 2.1, 2.35)).bolts((.95, 2.75), (-.95, 2.75))
 K = Shell('hips', [(1.16, .06, .20, .29), (1.30, .15, .19, .37), (1.48, .18, .18, .38), (1.57, .14, .18, .32)])  # rear keel
-K.panel(2.2, 5.8, -.6, .9, 'O').panel(2.2, 3.45, .9, 3.5, 'W', sym=True).vent(3.45, 4.55, 1.05, 2.7, 4)
-put('waist', lat([(.17, 1.55), (.20, 1.58), (.20, 1.62), (.165, 1.635), (.18, 1.655), (.18, 1.675), (.155, 1.69), (.20, 1.71), (.21, 1.78)], 32, 'G').move(0, .02))
-put('waist', lat([(.186, 1.655), (.186, 1.675)], 32, 'P').move(0, .02))
+K.vent(3.45, 4.55, 1.05, 2.7, 3)
+put('waist', lat([(.17, 1.54), (.212, 1.60), (.178, 1.64), (.212, 1.68), (.178, 1.72), (.215, 1.79)], 32, 'R', 3).move(0, .02))  # rubber bellows
 for x, y in ((.17, -.14),):
     put('waist', [rod((q * x, s_ * y + .02, 1.56), (q * x * 1.25, s_ * y * 1.25 + .02, 1.80), .026, 'S') for q in (1, -1) for s_ in (1, -1)])
 # side skirts
-K = Shell('tasset.L', [(1.06, .024, -.09, .09, .775), (1.18, .034, -.185, .185, .765), (1.38, .036, -.215, .215, .715), (1.56, .028, -.13, .13, .635)], mirror=True, core='G', dome=(.02, .02))
-K.panel(.35, 3.65, (.95, .75, .95), 3.4, 'W', h=.02).panel(.35, 3.65, -.6, (.95, .75, .95), 'O', h=.02).strip(.016, u=(.8, 3.2), k=(1.17, .97, 1.17), h=.024)
-K.mark(text('07', .10), 2, 1.95, .02, 'D')
+K = Shell('tasset.L', [(1.06, .024, -.09, .09, .775), (1.18, .034, -.185, .185, .765), (1.38, .036, -.215, .215, .715), (1.56, .028, -.13, .13, .635)], mirror=True, dome=(.03, .03), lift=.014)
+K.tone(.55, 3.45, -.4, (.72, .52, .72)).strip(.018, u=(.8, 3.2), k=(1.17, .97, 1.17)).mark(text('07', .10), 2, 1.95, key='D').bolts((1.5, 2.85), (2.5, 2.85))
 
 # ---------------------------------------------------------------- legs
 
-Shell.STEP = 30
-K = Shell('leg1.L', [(.02, .085, -.10, .09), (.18, .125, -.17, .12), (.42, .135, -.18, .12), (.58, .11, -.12, .10)], T1, True, core='G')
-K.panel(-1.05, 1.05, .15, 2.65, 'W', h=.022).panel(1.05, 3.1, (.35, .1), 2.65, 'W', h=.022).panel(-2.6, -1.05, .3, 2.5, 'G', h=.012)
-K.strip(.02, u=1.62, k=(.75, 2.2), h=.026)
+Shell.STEP = 36
+K = Shell('leg1.L', [(.02, .085, -.10, .09), (.18, .125, -.17, .12), (.42, .135, -.18, .12), (.58, .11, -.12, .10)], T1, True)
+K.tone(2.9, 5.3, .35, 2.5, 'R').strip(.022, u=1.62, k=(.75, 2.2)).bolts((.55, 2.55), (.95, 2.55))
 put('leg1.L', wheel(.15, .085, 1, 'W', 'O', x=.13, z=L1) + wheel(.12, .04, -1, 'G', 'S', x=-.10, z=L1), T1, True)
 RA = limb(W1(0, .16, L1 - .06), W2(0, .10, L2 + .17))
 put('ramA1.L', [lat([(.048, -.03), (.056, -.01), (.056, .22), (.05, .26), (.03, .27), (0, .27)], 20, 'O'), lat([(.059, .19), (.059, .225)], 20, 'G'), sideways(cyl(.045, .15, 16, 'G'), -.075)], RA, True)
@@ -866,16 +902,16 @@ put('leg1.L', [beam2((x, .04, L1 - .12), (x, .17, L1 - .05), .08, .024, 'G', fac
 put('leg2.L', sideways(lat([(.13, -.14), (.145, -.12), (.145, .12), (.13, .14)], 28, 'G'), 0, 0, L2), T2, True)
 put('leg2.L', wheel(.15, .06, 1, 'W', 'O', x=.13, z=L2) + wheel(.15, .06, -1, 'W', 'O', x=-.13, z=L2), T2, True)
 put('leg2.L', [beam2((x, .02, L2), (x, .10, L2 + .18), .11, .03, 'G', face=(1, 0, 0)) for x in (-.09, .09)], T2, True)
-K = Shell('leg2.L', [(-.02, .06, -.06, .06), (.10, .15, -.17, .07), (.20, .195, -.235, .11), (.44, .185, -.245, .12), (.66, .145, -.20, .09), (.80, .11, -.14, .05)], T2, True, core='G', dome=(.02, .02))
-K.panel(-1.7, 1.7, (1.0, .72, 1.0), (1.75, 1.45, 1.75), 'O', h=.024)                                                   # flared hem
-K.panel(.13, 1.15, (1.42, 1.62), 4.7, 'W', h=.024, sym=True).strip(.022, u=0.0, k=(1.75, 3.5), h=.012)                   # shin with a light line
-K.panel(1.15, 3.2, (1.62, 1.9), 4.4, 'W', h=.024, sym=True).panel(1.7, 3.2, (.95, 1.2), (1.75, 1.9), 'G', h=.014, sym=True)
-K.mark(text('07', .11), 2, 2.75, .024, 'D')
+K = Shell('leg2.L', [(-.02, .06, -.06, .06), (.10, .15, -.17, .07), (.20, .195, -.235, .11), (.44, .185, -.245, .12), (.66, .145, -.20, .09), (.80, .11, -.14, .05)], T2, True, dome=(.02, .02), around=30)
+K.tone(-2.4, 2.4, (1.05, .75, 1.05), (1.72, 1.42, 1.72)).strip(.022, u=0.0, k=(1.85, 3.5)).tone(3.2, 4.8, 1.3, 4.2, 'R')     # flared hem, light line, rubber calf
+K.plate(.55, 3.0, (1.85, 2.05), 4.0).mark(text('07', .11), 2, 2.75, key='D').bolts((.95, 3.6), (1.2, 3.6))
+K.base = .020
+K.plate(-3.0, -.55, (2.05, 1.85), 4.0).bolts((-.95, 3.6), (-1.2, 3.6))
 K = Shell('leg2.L', [(.66, .09, -.25, -.10), (.80, .15, -.30, -.07), (.96, .14, -.29, -.09), (1.08, .075, -.23, -.12)], T2, True, dome=(.03, .05))  # knee cowl
-K.panel(-2.9, 2.9, -.6, (.62, .42, .62), 'W', h=.02).panel(-2.9, 2.9, (.62, .42, .62), 3.75, 'O', h=.024)
-K.on(0, 1.55, lamp(.075, .02, 0, 0, .022))
-K = Shell('leg2.L', [(.28, .10, .09, .20), (.38, .145, .07, .26), (.60, .145, .07, .27), (.74, .09, .06, .18)], T2, True)  # calf thruster
-K.panel(1.7, 6.3, (1.5, 1.2, 1.5), 3.7, 'W', h=.02).panel(1.7, 6.3, -.5, .35, 'O', h=.02).vent(2.9, 5.1, .45, 1.15, 2)
+K.line((-2.4, 2.4), (.75, .5, .75)).bolts((1.0, 2.3), (-1.0, 2.3))
+K.on(0, 1.55, lamp(.075, .02, 0, 0, .020))
+K = Shell('leg2.L', [(.28, .10, .09, .20), (.38, .145, .07, .26), (.60, .145, .07, .27), (.74, .09, .06, .18)], T2, True, core='O')  # calf thruster
+K.line((1.9, 6.1), (1.0, .8, 1.0))
 for x in (-.072, .072):
     put('leg2.L', [lat([(.045, 0), (.045, .04), (.06, .08), (.076, .15), (.068, .152), (.05, .09), (.0, .085)], 20, 'S'), lat([(.052, .09), (.05, .12), (0, .13)], 14, 'P')], T2 @ at((x, .18, .31), (0, .42, -.9)), True)
 put('ramB1.L', [lat([(.040, -.03), (.046, -.01), (.046, .19), (.04, .21), (0, .215)], 16, 'G'), lat([(.049, .13), (.049, .17)], 16, 'O'), sideways(cyl(.036, .15, 14, 'S'), -.075)], limb(W2(0, .15, .42), (FX, FY + .2, .23)), True)
@@ -886,16 +922,16 @@ TF = at((FX, FY, 0))
 put('foot.L', sideways(cyl(.085, .24, 24, 'S'), -.12, 0, .30), TF, True)
 put('foot.L', wheel(.095, .035, 1, 'O', 'S', x=.11, z=.30) + wheel(.095, .035, -1, 'O', 'S', x=-.11, z=.30), TF, True)
 put('foot.L', [beam2((x, .02, .12), (x, 0, .33), .15, .035, 'G', face=(1, 0, 0)) for x in (-.105, .105)], TF, True)
-K = Shell('foot.L', [(.04, .165, -.19, .20), (.12, .195, -.23, .235), (.20, .155, -.18, .19), (.26, .09, -.09, .12)], TF, True, core='G', dome=(.02, .01))
-K.panel(-1.6, 1.6, .85, (2.6, 2.9, 2.6), 'W', h=.022).panel(1.6, 6.4, .95, 2.3, 'W', h=.018).strip(.018, u=(-1.2, 1.2), k=1.35, h=.026)
+K = Shell('foot.L', [(.04, .165, -.19, .20), (.12, .195, -.23, .235), (.20, .155, -.18, .19), (.26, .09, -.09, .12)], TF, True, dome=(.02, .02), around=30)
+K.strip(.018, u=(-1.2, 1.2), k=1.35).line((1.7, 6.3), 1.5)
 for n, (p, d) in TOES.items():
     TT = at((p[0], p[1], 0), (*d, 0), (0, 0, 1))  # forward is +Z, up is -Y, the ground is y = 0
     back = n[3] == '3'
     big = .92 if back else 1.0
     put(n, sideways(cyl(.078, .17, 20, 'G'), -.085, -.12, 0), TT, True)
-    K = Shell(n, [(.02, .070, -.18, -.03), (.13 * big, .088, -.195, -.015), (.28 * big, .070, -.135, -.008), (.38 * big, .045, -.085, -.004)], TT, True, core='G', dome=(.03, .02))
-    K.panel(-1.9, 1.9, -.4, 1.75, 'W', h=.018).panel(-1.9, 1.9, 1.75, 3.3, 'O', h=.018)
-    K = Shell(n, [(.36 * big, .044, -.085, -.002), (.46 * big, .030, -.058, .0), (.55 * big, .008, -.018, .004)], TT, True, core='S', dome=(.01, .01), around=12)
+    K = Shell(n, [(.02, .070, -.18, -.03), (.13 * big, .088, -.195, -.015), (.28 * big, .070, -.135, -.008), (.38 * big, .045, -.085, -.004)], TT, True, dome=(.03, .02), res=1, around=20, lift=.016)
+    K.line((-1.8, 1.8), 1.6)
+    K = Shell(n, [(.36 * big, .044, -.085, -.002), (.46 * big, .030, -.058, .0), (.55 * big, .008, -.018, .004)], TT, True, core='S', dome=(.01, .01), res=1, around=14, lift=0)
 SP = m.bones['stab.L'][0]  # stabiliser: a spike in a sleeve beside each foot
 TS = at(SP, (.10, .02, -1), (0, -1, 0))
 put('foot.L', [lat([(.03, -.14), (.05, -.125), (.062, -.10), (.062, .20), (.05, .23), (.03, .235)], 24, 'G'), lat([(.066, -.05), (.070, -.04), (.070, .12), (.066, .13)], 24, 'W'), lat([(.0725, .02), (.0725, .045)], 24, 'T')], TS, True)
@@ -904,17 +940,15 @@ put('stab.L', lat([(.034, .10), (.034, .28), (.046, .30), (.046, .33), (.012, .4
 
 # ---------------------------------------------------------------- chest and reactor
 
-Shell.STEP = 24
-K = Shell('chest', [(1.74, .27, -.25, .33), (1.88, .44, -.41, .42), (2.12, .60, -.50, .47), (2.36, .625, -.46, .47), (2.50, .52, -.32, .42)], core='G', dome=(.02, .045), res=2, around=32)
-K.panel(-1.05, 1.05, -.2, 1.35, 'W', h=.022).strip(.022, u=(-.8, .8), k=.45, h=.028)
-K.panel(1.1, 3.0, .15, 1.45, 'O', h=.020, sym=True).panel(1.35, 3.1, 1.45, 3.75, 'W', h=.022, sym=True)
+Shell.STEP = 32
+K = Shell('chest', [(1.74, .27, -.25, .33), (1.88, .44, -.41, .42), (2.12, .60, -.50, .47), (2.36, .625, -.46, .47), (2.50, .52, -.32, .42)], dome=(.03, .03), res=2, around=44)
+K.strip(.022, u=(-.8, .8), k=.45).tone(1.25, 2.95, .25, 1.35, sym=True).line((1.2, 3.0), 1.55).line((-3.0, -1.2), 1.55).bolts((1.5, .75), (1.7, .75), (-1.5, .75), (-1.7, .75))
 TR = at(TURB, (0, -1, 0), (0, 0, 1))  # reactor: forward is local +Z
 put('chest', lat([(.30, -.16), (.335, -.08), (.340, .05), (.325, .115), (.30, .135), (.262, .135), (.254, .11), (.250, -.05), (0, -.05)], 40, 'G'), TR)
 put('chest', lat([(.248, -.044), (.17, -.030), (.10, -.018), (0, -.018)], 40, 'P'), TR)
-for i in range(4):  # armour ring in four arcs, a light line inside it
-    a = np.radians(np.linspace(4, 86, 13) + 90 * i + 45)
-    seg_ = np.vstack([np.column_stack([.352 * np.cos(a), .352 * np.sin(a)]), np.column_stack([.284 * np.cos(a[::-1]), .284 * np.sin(a[::-1])])])
-    put('chest', pan(seg_, [(0, .024), (.004, .032), (.012, .036)], 'O' if i == 2 else 'W', lo=-.35, hi=.35), at((0, TURB[1] - .115, TURB[2])))
+put('chest', lat([(.356, .02), (.362, .112), (.354, .146), (.334, .163), (.310, .167), (.292, .160), (.283, .146), (.283, .10)], 64, 'O'), TR)  # one round armour ring, a light line inside it
+for a in (225, 315):
+    put('chest', [lat([(.011, 0), (.0105, .003), (.007, .006), (0, .0065)], 16, 'S').move(.319 * math.cos(b), .319 * math.sin(b), .165) for b in (math.radians(a - 4), math.radians(a + 4))], TR)
 put('chest', lat([(.279, .128), (.279, .141), (.266, .141), (.266, .128)], 48, 'T'), TR)
 for i in range(11):  # turbine: broad swept blades
     c0, c1, c2 = [(math.cos(q), math.sin(q)) for q in (0, .16, .34)]
@@ -925,35 +959,27 @@ for i in range(11):  # turbine: broad swept blades
 put('turbine', [lat([(.082, .0), (.088, .03), (.078, .07), (.055, .10), (.03, .115), (0, .12)], 20, 'G'), lat([(.052, .100), (.056, .106), (.03, .126), (0, .13)], 20, 'T')], TR)
 for i in range(3):  # shutters
     z, w_ = (-.13, 0, .13)[i], (.36, .47, .36)[i]
-    put(f'vent{i + 1}', [slab(rect(w_, .088, .036), .026, 'W', .008), pan(rect(w_ * .62, .030, .014), [(0, .016), (.004, .020)], 'O')], at((0, -.695, 2.0 + z)))
+    put(f'vent{i + 1}', [slab(rect(w_, .088, .043, seg=6), .030, 'W', .013), pan(rect(w_ * .62, .026, .013, seg=5), [(0, .016), (.004, .020)], 'O')], at((0, -.695, 2.0 + z)))
 # breast armour: two big curved shells with a single clean intake each
-K = Shell('chest', [(1.99, .10, -.56, -.36, .43), (2.11, .165, -.71, -.32, .475, 2.7), (2.32, .180, -.755, -.28, .49, 2.7), (2.47, .135, -.62, -.20, .47)], mirror=True, dome=(.03, .04), core='G')
-K.panel(-1.6, 2.9, (1.72, 1.85, 1.72), 3.45, 'W', h=.022).panel(-1.6, 2.9, -.6, .62, 'W', h=.022, step=24).panel(1.05, 2.9, .62, (1.72, 1.78), 'W', h=.022).panel(-1.6, -1.05, .62, 1.72, 'W', h=.022)
-K.vent(-1.05, 1.05, .70, 1.72, 3)
-K.panel(2.9, 6.4, 1.72, 3.45, 'G', h=.016, step=26)
-K.panel(-.62, .62, (2.05, 1.95, 2.05), (3.30, 3.38, 3.30), 'O', h=.028, r=.03, step=11)
+K = Shell('chest', [(1.99, .10, -.56, -.36, .43), (2.11, .165, -.71, -.32, .475, 2.7), (2.32, .180, -.755, -.28, .49, 2.7), (2.47, .135, -.62, -.20, .47)], mirror=True, dome=(.03, .04), res=2, around=30)
+K.vent(-1.05, 1.05, .62, 1.55, 3).tone(3.2, 6.0, .5, 3.1, 'R').strip(.020, u=(1.35, 2.7), k=1.1).plate(-1.7, 3.0, (1.78, 1.95, 1.78), 3.7).tone(-.75, .75, 2.25, 3.05, h=.009, r=.06).bolts((1.75, 2.1), (2.0, 2.1))
 for i, (z, x, y) in enumerate(((1.945, .40, -.545), (1.845, .31, -.47))):  # ribs
-    K = Shell('chest', [(z - .045, .09, y, y + .16, x), (z, .12, y - .035, y + .16, x + .01), (z + .045, .10, y - .02, y + .14, x + .02)], mirror=True, dome=(.012, .012), core='G', around=16)
-    K.panel(-1.9, 2.2, -.5, 2.5, 'W' if i else 'O', h=.012, step=30)
-K = Shell('chest', [(2.50, .035, -.12, .36, .385), (2.62, .042, -.16, .37, .415), (2.71, .028, -.09, .33, .425)], mirror=True, core='G', dome=(.02, .02))  # collar
-K.panel(.25, 3.75, .1, 2.6, 'W', h=.016, step=26).panel(-3.6, -.4, .1, 2.6, 'W', h=.012, step=26).strip(.018, u=(.7, 3.3), k=2.0, h=.020)
-DK = at((0, .14, 2.545), (0, 1, 0), (0, 0, 1))  # deck behind the head: x to the right, z to the rear
+    K = Shell('chest', [(z - .045, .09, y, y + .16, x), (z, .12, y - .035, y + .16, x + .01), (z + .045, .10, y - .02, y + .14, x + .02)], mirror=True, dome=(.012, .012), core='O', around=24, lift=.012)
+K = Shell('chest', [(2.50, .035, -.12, .36, .385), (2.62, .042, -.16, .37, .415), (2.71, .028, -.09, .33, .425)], mirror=True, dome=(.02, .02), lift=.013)  # collar
+K.strip(.018, u=(.7, 3.3), k=2.0)
+DK = at((0, .14, 2.558), (0, 1, 0), (0, 0, 1))  # deck behind the head: x to the right, z to the rear
 put('chest', [out(lat([(.150, 0), (.150, .03), (.135, .045), (.118, .045), (.112, .02)], 26, 'W'), 0, .06), out(lat([(.112, .012), (.05, .018), (0, .018)], 24, 'P'), 0, .06), out(lat([(.040, .01), (.040, .035), (.028, .045), (0, .047)], 20, 'O'), 0, .06)], DK)
 put('chest', [box(.23, .020, .022, 'G', .006, .01).rot(0, a, 0).move(0, -.032, .06) for a in (0, 60, 120)], DK)
-for q in (1, -1):
-    put('chest', [pan(rect(.11, .20, .03, q * .245, .06), [(0, .004)], 'P'), pan(rect(.13, .025, .01, q * .245, .06), [(0, .014), (.004, .018)], 'G')] + [pan(rect(.13, .025, .01, q * .245, .06 + z), [(0, .014), (.004, .018)], 'G') for z in (-.066, .066)], DK)
+
 put('chest', pan(rect(.17, .16, .03), [(0, .004)], 'P'), at((.525, .11, 2.50), (0, 1, 0), (.55, 0, 1)), True)  # under the shoulder flaps
 put('flap.L', [slab(rect(.21, .22, .05, 0, -.11), .026, 'W', .009), pan(rect(.11, .10, .03, 0, -.11), [(0, .017), (.004, .021)], 'O')], at((.52, .22, 2.525), (0, 1, 0), (.55, 0, 1)), True)
-put('chest', lat([(.14, -.1), (.14, .0), (.12, .015), (.13, .035), (.105, .05), (.115, .07), (.09, .085), (.09, .14)], 28, 'G'), at((0, -.27, 2.42), (0, -.25, 1)))
+put('chest', lat([(.145, -.1), (.145, .0), (.118, .025), (.132, .05), (.104, .075), (.114, .10), (.09, .14)], 32, 'R', 3), at((0, -.27, 2.42), (0, -.25, 1)))
 
 # ---------------------------------------------------------------- backpack
 
-K = Shell('chest', [(1.78, .27, .40, .72, 0, 2.8), (1.94, .43, .38, .92, 0, 3), (2.28, .47, .38, 1.0, 0, 3.2), (2.56, .43, .38, .95, 0, 3), (2.70, .32, .38, .82, 0, 2.8)], core='G', dome=(.03, .04))
-K.panel(4.72, 6.1, .7, (2.75, 2.85), 'W', h=.024).panel(1.9, 3.28, .7, (2.85, 2.75), 'W', h=.024)
-K.panel(1.9, 6.1, -.6, .7, 'O', h=.022).panel(1.9, 6.1, (2.75, 2.92, 2.75), 4.35, 'W', h=.024).panel(-1.9, 1.9, 2.5, 4.35, 'W', h=.024)
-K.vent(3.28, 4.72, 1.55, 2.45, 4).panel(3.28, 4.72, .7, 1.45, 'W', h=.022)
-K.strip(.022, u=(2.3, 5.7), k=(2.62, 2.72, 2.62), h=.028)
-K.mark(text('07', .145, 1.15), 4, 3.55, .024, 'D')
+K = Shell('chest', [(1.78, .27, .40, .72, 0, 2.8), (1.94, .43, .38, .92, 0, 3), (2.28, .47, .38, 1.0, 0, 3.2), (2.56, .43, .38, .95, 0, 3), (2.70, .32, .38, .82, 0, 2.8)], dome=(.05, .06), res=2, around=44)
+K.vent(3.28, 4.72, 1.45, 2.35, 3).strip(.022, u=(2.3, 5.7), k=(2.62, 2.72, 2.62)).line((2.1, 5.9), (.95, .8, .95)).tone(3.2, 4.8, -.3, .55)
+K.mark(text('07', .145, 1.15), 4, 3.45, key='D').bolts((2.75, 1.2), (2.75, 1.42), (5.25, 1.2), (5.25, 1.42))
 PK = at((0, .60, 2.735), (0, 1, 0), (0, 0, 1))
 put('chest', pan(rect(.55, .36, .09, seg=5), [(0, .034), (.008, .044), (.020, .048)], 'W', .05), PK)
 for q in (1, -1):  # twin intake fans
@@ -971,36 +997,30 @@ put('chest', [capsule(.105, .66, 24, 'W'), lat([(.109, .20), (.112, .205), (.112
 put('chest', [box(.12, .16, .05, 'G', .012, .02).move(.47, .66, z) for z in (2.02, 2.44)], None, True)
 # swept wings
 TW = at((.35, .62, 2.68), (.80, .42, .46), (.50, 0, -.70))  # x runs backwards, z out along the wing
-K = Shell('fin.L', [(-.04, .15, -.045, .045, .04, 2.2), (.16, .235, -.050, .050, .10, 2.2), (.42, .215, -.040, .040, .21, 2.2), (.68, .140, -.026, .026, .36, 2.2), (.88, .050, -.012, .012, .52, 2.2)], TW, core='G', dome=(.02, .02))
+K = Shell('fin.L', [(-.04, .15, -.045, .045, .04, 2.2), (.16, .235, -.050, .050, .10, 2.2), (.42, .215, -.040, .040, .21, 2.2), (.68, .140, -.026, .026, .36, 2.2), (.88, .050, -.012, .012, .52, 2.2)], TW, dome=(.03, .03), lift=.012, around=30)
 for c in (0, 4):
-    K.panel(c - 1.72, c + 1.72, .1, .72, 'W', h=.012).panel(c - 1.72, c + 1.72, (2.45, 2.2) if c else (2.2, 2.45), 4.4, 'O', h=.012)
-    K.panel(c - 1.72, c - .62, .72, (2.2, 2.28) if not c else (2.45, 2.37), 'W', h=.012).panel(c + .62, c + 1.72, .72, (2.37, 2.45) if not c else (2.28, 2.2), 'W', h=.012)
-    for i in range(4 if c else 0):
-        K.panel(c - .62, c + .62, .80 + .37 * i, 1.06 + .37 * i, 'S', h=.012, gap=.004, r=.012)
-K.strip(.022, u=-1.98, k=(.3, 3.9), h=.006)
+    K.tone(c - 1.6, c + 1.6, 2.35, 4.2)
+    for i in range(3 if c else 0):
+        K.tone(c - .55, c + .55, .85 + .42 * i, 1.10 + .42 * i, 'R', .010, .02)
+K.strip(.022, u=-1.98, k=(.3, 3.9))
 BIN_L = {k: v for k, v in BIN.items() if k[0] == 'fin.L'}
 for (_, *k), gs in list(BIN_L.items()):
     BIN[('fin.R', *k)] = [g.mirrored() for g in gs]
 
 # ---------------------------------------------------------------- head
 
-K = Shell('head', [(2.36, .14, -.47, -.17), (2.43, .235, -.60, -.11), (2.485, .272, -.655, -.07, 0, 2.6), (2.565, .268, -.585, -.05, 0, 2.6), (2.66, .225, -.44, -.05), (2.735, .12, -.30, -.12)], core='G', dome=(.02, .02))
-K.panel(-2.75, 2.75, 1.98, 3.02, 'D', h=.004, gap=0, b=.002, r=0).strip(.056, u=(-2.6, 2.6), k=(2.62, 2.42, 2.62), h=.012)      # visor
-K.panel(.22, 1.95, (.72, .5), 1.94, 'W', h=.022, sym=True).panel(-.22, .22, .3, 1.94, 'O', h=.026)                          # lip and chin line
-K.panel(2.0, 6.0, .4, 1.94, 'G', h=.010)
-K.panel(.16, 2.9, (3.02, 3.32), (3.92, 3.75), 'W', h=.034, sym=True, r=.022)                                                # brow, lower in the middle
-K.panel(.0, 4.0, (3.98, 3.82), 5.94, 'W', h=.022, sym=True, r=.01)                                                                  # crown
-K.panel(2.95, 4.0, 2.1, (3.75, 3.68), 'W', h=.022, sym=True)
-K.on(1.05, 3.55, lamp(.060, .018, 0, 0, .034)).on(-1.05, 3.55, lamp(.060, .018, 0, 0, .034))
-eye = pan(rect(.085, .040, .018), [(0, .013), (.004, .016)], 'T')
+K = Shell('head', [(2.36, .14, -.47, -.17), (2.43, .235, -.60, -.11), (2.485, .272, -.655, -.07, 0, 2.6), (2.565, .268, -.585, -.05, 0, 2.6), (2.66, .225, -.44, -.05), (2.735, .12, -.30, -.12)], dome=(.03, .02), res=2, around=44)
+K.panel(-2.75, 2.75, 1.98, 3.02, 'K', h=.024, gap=0, b=.004, r=.03).strip(.050, u=(-2.55, 2.55), k=(2.60, 2.42, 2.60), h=.010)     # visor: a dark band of glass with the light in it
+K.panel(-2.9, 2.9, (3.34, 2.98, 3.34), (3.95, 3.95), 'W', h=.050, gap=0, b=.016, r=.03, step=12)                          # one brow, lower in the middle
+K.tone(-1.0, 1.0, (.45, .35, .45), 1.55).line((-3.1, 3.1), 4.75).line((3.2, 4.8), 2.4)
+K.on(1.25, 3.62, lamp(.060, .018, 0, 0, .047)).on(-1.25, 3.62, lamp(.060, .018, 0, 0, .047))
+eye = pan(rect(.085, .040, .018), [(0, .031), (.004, .035)], 'T')
 eye.col[:, :3] = rgb('#ffffff')
 put('eye', eye, K.spot(0, 2.42))
-K = Shell('head', [(.00, .020, -.030, .06), (.10, .024, -.060, .06), (.27, .026, -.100, .05), (.46, .024, -.120, .04), (.64, .014, -.085, .03)], at((0, -.625, 2.555), (0, .56, .16), (0, -.16, 1)), core='G', dome=(.02, .03))  # crest
-K.panel(-3.4, 3.4, -.5, 4.6, 'O', h=.010, r=.012)
-K = Shell('head', [(2.33, .022, -.50, -.32, .205), (2.40, .034, -.60, -.20, .255), (2.485, .034, -.61, -.12, .292), (2.55, .022, -.50, -.10, .297)], mirror=True, core='G', dome=(.015, .012))  # cheek guards
-K.panel(-.6, 3.6, -.3, 3.3, 'W', h=.014).panel(.55, 1.35, .7, 1.55, 'O', h=.020, r=.016)
-K = Shell('head', [(2.325, .065, -.60, -.42), (2.37, .105, -.66, -.42), (2.41, .10, -.655, -.44)], core='G', dome=(.015, .015))  # chin
-K.panel(-2.2, 2.2, -.5, 2.5, 'O', h=.014)
+K = Shell('head', [(.00, .020, -.030, .06), (.10, .024, -.060, .06), (.27, .026, -.100, .05), (.46, .024, -.120, .04), (.64, .014, -.085, .03)], at((0, -.625, 2.555), (0, .56, .16), (0, -.16, 1)), core='O', dome=(.02, .03), lift=.010, around=24)  # crest
+K = Shell('head', [(2.33, .022, -.50, -.32, .205), (2.40, .034, -.60, -.20, .255), (2.485, .034, -.61, -.12, .292), (2.55, .022, -.50, -.10, .297)], mirror=True, dome=(.015, .015), lift=.013)  # cheek guards
+K.line((.4, 3.4), 1.7).bolts((2.0, 2.3), r=.012)
+K = Shell('head', [(2.325, .065, -.60, -.42), (2.37, .105, -.66, -.42), (2.41, .10, -.655, -.44)], core='O', dome=(.015, .015), lift=.012)  # chin
 put('head', wheel(.088, .045, 1, 'W', 'T', .285, -.28, 2.57), None, True)
 fin = soft([(-.05, -.05), (.055, -.05), (.075, .16), (.045, .58), (.010, .66), (-.028, .46), (-.06, .14)], .03, 2)
 EL = at((.335, -.28, 2.57), (.34, .82, .72), (1, 0, -.3))   # x runs backwards on the left
@@ -1009,7 +1029,7 @@ half = lambda p, z0, z1: np.array([q for q in p if z0 <= q[1] <= z1])
 for n, T, sc in (('antenna.L', EL, (1, 1)), ('antenna.R', ER, (-.95, .72))):
     p = ccw(fin * sc)
     z1 = .40 * sc[1]
-    put(n, slab(p, .026, 'G', .008), T)
+    put(n, slab(p, .040, 'W', .016), T)
     lower, tip = [], []
     for a, b_ in zip(p, np.roll(p, -1, 0)):  # cut the outline once across
         for lst, keep in ((lower, lambda q: q[1] < z1), (tip, lambda q: q[1] >= z1)):
@@ -1017,8 +1037,8 @@ for n, T, sc in (('antenna.L', EL, (1, 1)), ('antenna.R', ER, (-.95, .72))):
                 lst.append(a)
             if keep(a) != keep(b_):
                 lst.append(a + (b_ - a) * (z1 - a[1]) / (b_[1] - a[1]))
-    for q, key in ((lower, 'W'), (tip, 'O')):
-        g = pan(inset(ccw(q), .005), [(0, .017), (.006, .023)], key)
+    for q, key in ((tip, 'O'),):
+        g = pan(inset(ccw(q), .012), [(0, .018), (.004, .023)], key)
         put(n, [g, g.copy().rot(0, 0, 180).scale(-1, 1, 1)], T)
 put('antenna.R', [lat([(.018, -.02), (.018, .12), (.011, .15), (.009, .74), (0, .75)], 14, 'S').move(-.105, 0, 0), ball(.020, 14, 10).move(-.105, 0, .75).paint('#7ffff0').use(TEAL), box(.10, .035, .05, 'G', .01, .015).move(-.06, 0, .02)], ER)
 TG = at((0, -.44, 2.285), (0, -1, 0), (0, 0, 1))  # chin cannon
@@ -1028,46 +1048,40 @@ put('chin', [lat([(.045, -.10), (.066, -.08), (.070, -.02), (.070, .12), (.056, 
 
 # ---------------------------------------------------------------- shoulders and arms
 
-K = Shell('shoulder.L', [(2.15, .15, -.24, .22, 1.02), (2.27, .245, -.36, .32, 1.035), (2.44, .265, -.385, .34, 1.025), (2.60, .20, -.28, .26, .985)], mirror=True, core='G', dome=(.03, .07))
-K.panel(-2.6, 6 - .55, -.7, (.55, .42, .55), 'O', h=.022, step=24)                                                          # hem
-K.panel(-2.7, -.55, .62, (3.86, 3.8), 'W', h=.026).panel(.55, 3.5, .62, (3.8, 3.86), 'W', h=.026).panel(3.5, 5.2, .62, 3.8, 'W', h=.022)
-K.panel(-.55, .55, .62, 1.85, 'W', h=.026).panel(-.55, .55, 1.85, 3.85, 'O', h=.030)                                         # a band up and over
-K.strip(.022, u=(-2.3, 3.3), k=.60, h=.020)
+K = Shell('shoulder.L', [(2.15, .15, -.24, .22, 1.02), (2.27, .245, -.36, .32, 1.035), (2.44, .265, -.385, .34, 1.025), (2.60, .20, -.28, .26, .985)], mirror=True, dome=(.05, .09), res=2, around=38)
+K.tone(-2.5, 5.3, -.45, (.40, .30, .40)).strip(.024, u=(-2.3, 3.3), k=.60)                                                  # hem and light line
+K.plate(-2.2, 3.3, 1.0, (3.6, 3.75, 3.6)).line((-1.9, 3.0), 1.45).tone(.9, 3.0, 1.75, 2.75, h=.009, r=.08).bolts((-.75, 1.75), (-.5, 1.75))
 for sd, n in ((1, 'shoulder.L'), (-1, 'shoulder.R')):  # round hatch on the crown
     put(n, [lat([(.118, .0), (.118, .030), (.108, .040), (.090, .042), (.086, .034), (0, .034)], 32, 'G').move(sd * .985, -.01, 2.655), lat([(.080, .03), (.080, .046), (.070, .054), (0, .058)], 28, 'O').move(sd * .985, -.01, 2.655)])
 for i, z in enumerate((2.12, 2.01)):  # two lames under it
-    K = Shell('shoulder.L', [(z - .08, .016, -.19 + .03 * i, .17 - .03 * i, 1.225 - .035 * i), (z, .024, -.25 + .03 * i, .23 - .03 * i, 1.245 - .035 * i), (z + .07, .018, -.24 + .03 * i, .22 - .03 * i, 1.245 - .035 * i)], mirror=True, core='G', dome=(.015, .01))
-    K.panel(.2, 3.8, -.5, 2.4, 'W' if i == 0 else 'O', h=.012)
+    K = Shell('shoulder.L', [(z - .08, .016, -.19 + .03 * i, .17 - .03 * i, 1.225 - .035 * i), (z, .024, -.25 + .03 * i, .23 - .03 * i, 1.245 - .035 * i), (z + .07, .018, -.24 + .03 * i, .22 - .03 * i, 1.245 - .035 * i)], mirror=True, core='W' if i == 0 else 'O', dome=(.015, .01), lift=.012)
 put('shoulder.L', sideways(lat([(.13, -.02), (.155, .0), (.155, .10), (.13, .12), (.13, .32)], 32, 'G'), .55, .04, 2.29), None, True)
-put('shoulder.L', paint(sideways(ring(.157, .011, 32, 8), .60, .04, 2.29), 'O'), None, True)
 
-Shell.STEP = 30
+Shell.STEP = 36
 TU = limb(ELB, SHO)
 LU = float(np.linalg.norm(np.subtract(ELB, SHO)))
-K = Shell('arm1.L', [(.0, .07, -.07, .07), (.12, .125, -.15, .09), (.32, .135, -.17, .10), (.46, .11, -.12, .09), (.56, .09, -.09, .09)], TU, True, core='G')
-K.panel(-1.4, 3.3, .75, 3.3, 'W', h=.022).strip(.020, u=1.0, k=(1.2, 2.6), h=.026)
+K = Shell('arm1.L', [(.0, .07, -.07, .07), (.12, .125, -.15, .09), (.32, .135, -.17, .10), (.46, .11, -.12, .09), (.56, .09, -.09, .09)], TU, True, around=30)
+K.tone(-3.4, -1.3, .7, 2.9, 'R').line((-1.1, 4.2), .8).bolts((2.2, 2.7), (2.5, 2.7))
 put('arm1.L', wheel(.12, .05, 1, 'W', 'O', x=.10) + wheel(.12, .05, -1, 'W', 'S', x=-.10) + [sideways(cyl(.105, .2, 28, 'G'), -.10)], TU, True)
 put('ramC1.L', [lat([(.032, -.02), (.038, .0), (.038, .24), (.03, .27), (0, .275)], 18, 'O'), lat([(.041, .19), (.041, .22)], 18, 'G')], limb((1.0, .22, 2.16), (1.10, .10, 1.66)), True)
 put('ramC2.L', lat([(.020, -.02), (.020, .30), (0, .30)], 14, 'S'), limb((1.10, .10, 1.66), (1.0, .22, 2.16)), True)
 # left gauntlet
 TA = at(ELB, np.subtract(WRI, ELB), (0, 0, 1))  # forward is +Z, up is -Y, inwards is +X
-K = Shell('arm2.L', [(-.07, .07, -.08, .07), (.06, .145, -.20, .09), (.20, .175, -.245, .11), (.36, .155, -.21, .105), (.50, .115, -.14, .08)], TA, core='G', dome=(.03, .02))
-K.panel(-.85, .85, .55, 2.3, 'W', h=.024, gap=.016).panel(.85, 3.1, .55, 2.95, 'W', h=.024, sym=True).panel(-.85, .85, 2.3, 4.4, 'O', h=.026).panel(.85, 3.1, 2.95, 4.4, 'O', h=.024, sym=True)
-K.strip(.022, u=0.0, k=(.95, 2.0), h=.028).mark(text('07', .12), -2, 1.75, .024, 'D', -90)
+K = Shell('arm2.L', [(-.07, .07, -.08, .07), (.06, .145, -.20, .09), (.20, .175, -.245, .11), (.36, .155, -.21, .105), (.50, .115, -.14, .08)], TA, dome=(.04, .03), res=2, around=30)
+K.tone(-3.3, 3.3, (2.75, 2.6, 2.75), 3.9, r=.04).strip(.022, u=0.0, k=(.95, 2.1)).line((-3.0, 3.0), (.7, .5, .7))
+K.mark(text('07', .12), -2, 1.75, key='D', turn=-90).bolts((1.9, 2.2), (2.2, 2.2))
 put('arm2.L', [lat([(.09, .50), (.098, .51), (.098, .56), (.08, .575), (0, .58)], 24, 'G')], TA)
-K = Shell('hand.L', [(.0, .07, -.05, .05, .0, 3), (.10, .145, -.065, .06, .0, 3), (.215, .155, -.055, .05, .0, 3)], TH, core='G', dome=(.02, .012))
-K = Shell('hand.L', [(.03, .08, -.085, -.03, 0, 2.6), (.11, .135, -.115, -.03, 0, 2.6), (.21, .145, -.095, -.03, 0, 2.6)], TH, core=None)
-K.panel(-1.9, 1.9, -.2, 2.2, 'W', h=.012).strip(.018, u=(-1.0, 1.0), k=1.35, h=.018)
+K = Shell('hand.L', [(.0, .07, -.05, .05, .0, 3), (.10, .145, -.065, .06, .0, 3), (.215, .155, -.055, .05, .0, 3)], TH, core='R', dome=(.02, .012))
+K = Shell('hand.L', [(.03, .08, -.085, -.03, 0, 2.6), (.11, .135, -.115, -.03, 0, 2.6), (.21, .145, -.095, -.03, 0, 2.6)], TH, dome=(.03, .02), lift=.012)
+K.strip(.018, u=(-1.0, 1.0), k=1.35).bolts((.55, .55), (-.55, .55), r=.010)
 put('hand.L', sideways(cyl(.075, .15, 24, 'S'), -.075, 0, 0), TH)
 
 
 def finger(n, T, L, w, tip, key='W'):
-    """One phalanx: a round joint and a smooth capped shaft with an armour shell on the back."""
-    put(n, sideways(lat([(w * .30, 0), (w * .54, w * .12), (w * .54, w * .98), (w * .30, w * 1.10)], 12, 'S'), -w * .55, 0, 0), T)
-    e = .62 if tip else .9
-    put(n, slab(rect(w * .80, L * .9, w * .2, z=L * .52, seg=1), w * .8, 'G', w * .16), T)
-    K = Shell(n, [(w * .45, w * .46, -w * .66, w * .05), (L * .55, w * .50, -w * .70, w * .05), (L * .95, w * .44 * e, -w * .60 * e, w * .05)], T, core=None, dome=(.012, .012))
-    K.panel(-1.9, 1.9, -.6, 2.6, key, h=.004, gap=0, b=.005, r=.010, step=34)
+    """One phalanx: a round rubber joint and one smooth capped shell, rounder at the back."""
+    put(n, sideways(cyl(w * .50, w * .86, 16, 'R', w * .2), -w * .43, 0, 0), T)
+    e = .72 if tip else .92
+    Shell(n, [(w * .34, w * .42, -w * .58, w * .36), (L * .50, w * .52, -w * .68, w * .42), (L * .92, w * .46 * e, -w * .60 * e, w * .38 * e)], T, core=key, dome=(.012, .020 if tip else .012), res=1, around=12, lift=.002)
 
 
 for n, (x, z, L, k) in FING.items():
@@ -1079,16 +1093,15 @@ for n, a, b_ in (('thumb1', (.13, .02, .07), (.2, .03, .15)), ('thumb2', (.2, .0
 
 TC = at((CX, ELBR[1], CZ), (0, -1, 0), (0, 0, 1))  # forward is +Z, up is -Y, outwards is +X
 put('arm2.R', wheel(.135, .055, 1, 'W', 'O', x=.16, y=-.04) + wheel(.135, .055, -1, 'W', 'S', x=-.16, y=-.04), TC)
-K = Shell('arm2.R', [(-.27, .11, -.10, .13, 0, 3), (-.14, .205, -.19, .20, 0, 3), (.16, .225, -.215, .225, 0, 3), (.50, .215, -.205, .215, 0, 3), (.68, .165, -.16, .17, 0, 3)], TC, core='G', dome=(.03, .02))
-K.panel(.95, 3.0, (.75, .95), 3.25, 'W', h=.026, sym=True).panel(3.0, 5.0, .6, 3.4, 'G', h=.016)
-K.panel(-3.0, 3.0, -.5, (.75, .95, .75), 'O', h=.024).panel(-3.0, 3.0, 3.25, 4.4, 'O', h=.024)
-K.strip(.022, u=2.62, k=(1.2, 3.0), h=.030).strip(.022, u=-2.62, k=(1.2, 3.0), h=.030)
+K = Shell('arm2.R', [(-.27, .11, -.10, .13, 0, 3), (-.14, .205, -.19, .20, 0, 3), (.16, .225, -.215, .225, 0, 3), (.50, .215, -.205, .215, 0, 3), (.68, .165, -.16, .17, 0, 3)], TC, dome=(.05, .03), res=2, around=44)
+K.tone(-2.9, 2.9, (.15, .35, .15), (.78, .98, .78), r=.04).tone(-3.3, 3.3, 3.45, 4.0, r=.02)
+K.strip(.022, u=2.62, k=(1.2, 3.0)).strip(.022, u=-2.62, k=(1.2, 3.0)).bolts((2.0, 3.25), (2.2, 3.25), (-2.0, 3.25), (-2.2, 3.25))
 for q in (1, -1):  # its number along the barrel
-    K.mark(text('07', .150, 1.15), 1.42 * q, 2.0, .026, 'D', 90 * q)
+    K.mark(text('07', .150, 1.15), 1.42 * q, 2.0, key='D', turn=90 * q)
 for n, z0 in (('fins1', .42), ('fins2', .12)):  # cooling fins that rise when hot
     put('arm2.R', [slab(rect(.31, .27, .04, 0, z0 + .06), .06, 'W', .012).move(0, -.215, 0), pan(rect(.25, .21, .03, 0, z0 + .06), [(0, .25)], 'P', -.2)], TC)
-    for i in range(5):
-        put(n, slab(soft([(-.125, -.09), (.125, -.09), (.125, .04), (.085, .085), (-.085, .085), (-.125, .04)], .025, 2), .022, 'S', .007).rot(90, 0, 0).move(0, -.255, z0 - .032 + .046 * i), TC)
+    for i in range(4):
+        put(n, slab(soft([(-.125, -.09), (.125, -.09), (.125, .04), (.085, .085), (-.085, .085), (-.125, .04)], .025, 2), .022, 'S', .007).rot(90, 0, 0).move(0, -.255, z0 - .032 + .061 * i), TC)
     put(n, [box(.035, .035, .235, 'O', .01, .01).move(x, -.315, z0 + .06) for x in (-.06, .06)], TC)
 # ammo drum and its chute
 TD = TC @ at((.35, .17, .26))
@@ -1097,19 +1110,16 @@ put('drum', [lat([(.06, -.18), (.15, -.18), (.178, -.165), (.185, -.14), (.185, 
 for i in range(8):
     a = 2 * math.pi * i / 8
     put('drum', lat([(.028, .17), (.028, .195), (.016, .215), (0, .218)], 14, 'S').move(.118 * math.cos(a), .118 * math.sin(a), 0), TD)
-K = Shell('arm2.R', [(.0, .055, -.095, .095, 0, 4), (.10, .060, -.10, .10, 0, 4), (.20, .055, -.095, .095, 0, 4)], TC @ at((.18, -.02, .26), (.85, .55, 0), (0, 0, 1)), core='G', dome=(.01, .01))
-K.panel(-3.2, 3.2, .1, 1.9, 'O', h=.014)
+K = Shell('arm2.R', [(.0, .055, -.095, .095, 0, 4), (.10, .060, -.10, .10, 0, 4), (.20, .055, -.095, .095, 0, 4)], TC @ at((.18, -.02, .26), (.85, .55, 0), (0, 0, 1)), core='O', dome=(.01, .01), lift=.012)
 put('arm2.R', [beam2((.17, .15, z), (.35, .17, z), .10, .035, 'G', face=(0, 0, 1)) for z in (.045, .475)], TC)
 # recoiling sleeve and barrels
-put('slide', [lat([(.13, .54), (.185, .60), (.190, .62), (.190, .74), (.212, .78), (.214, .92), (.205, .955), (.185, .97), (.165, .97), (.16, .90), (0, .90)], 32, 'G')], TC)
-for i in range(4):
-    a = np.radians(np.linspace(5, 85, 9) + 90 * i)
-    put('slide', [paint(forge._stitch([np.stack([r * np.cos(a), r * np.sin(a), np.full(9, z)], 1) for r, z in ((.19, .625), (.205, .63), (.212, .64), (.212, .75), (.205, .76), (.19, .765))], False, 55), 'O' if i in (0, 2) else 'W', 1, lo=-.2, hi=.2)], TC)
+put('slide', [lat([(.13, .54), (.185, .60), (.190, .62), (.190, .74), (.212, .78), (.214, .92), (.205, .955), (.185, .97), (.165, .97), (.16, .90), (0, .90)], 40, 'K')], TC)
+put('slide', lat([(.186, .615), (.203, .622), (.214, .645), (.216, .69), (.214, .735), (.203, .758), (.186, .765)], 40, 'W'), TC)
 put('slide', lat([(.216, .845), (.219, .85), (.219, .872), (.216, .877)], 32, 'T'), TC)
-K = Shell('slide', [(.60, .030, -.29, -.18, 0, 3), (.74, .045, -.325, -.18, 0, 3), (1.10, .042, -.30, -.195, 0, 3), (1.42, .018, -.245, -.205, 0, 3)], TC, core='G', dome=(.02, .02))  # top blade
-K.panel(-2.6, 2.6, -.3, 2.15, 'W', h=.012).panel(-2.6, 2.6, 2.15, 3.4, 'O', h=.012)
-K = Shell('slide', [(.62, .04, .18, .32, 0, 3), (.78, .062, .18, .39, 0, 3), (1.08, .055, .19, .35, 0, 3), (1.36, .020, .20, .26, 0, 3)], TC, core='G', dome=(.02, .02))  # keel
-K.panel(1.2, 6.8, -.3, 2.1, 'W', h=.014).panel(1.2, 6.8, 2.1, 3.4, 'O', h=.014).strip(.018, u=2.2, k=(.7, 1.8), h=.018).strip(.018, u=5.8, k=(.7, 1.8), h=.018)
+K = Shell('slide', [(.60, .030, -.29, -.18, 0, 3), (.74, .045, -.325, -.18, 0, 3), (1.10, .042, -.30, -.195, 0, 3), (1.42, .018, -.245, -.205, 0, 3)], TC, dome=(.03, .02), lift=.012)  # top blade
+K.tone(-2.4, 2.4, 2.1, 3.0, r=.02)
+K = Shell('slide', [(.62, .04, .18, .32, 0, 3), (.78, .062, .18, .39, 0, 3), (1.08, .055, .19, .35, 0, 3), (1.36, .020, .20, .26, 0, 3)], TC, dome=(.03, .02), lift=.012)  # keel
+K.tone(1.6, 6.4, 2.1, 3.0, r=.02).strip(.018, u=2.2, k=(.7, 1.8)).strip(.018, u=5.8, k=(.7, 1.8))
 for i in range(6):
     a = math.radians(60 * i)
     x, y = .115 * math.cos(a), .115 * math.sin(a)
@@ -1122,21 +1132,19 @@ pipe('arm2.R', 'chest', [tuple((TC @ (-.02, .02, -.24, 1))[:3]), tuple((TC @ (-.
 # ---------------------------------------------------------------- missile pod
 
 TP = at((POD[0], 0, 2.89), (0, -1, 0), (0, 0, 1))  # forward is +Z, up is -Y, outwards is +X
-K = Shell('pod', [(-.47, .24, -.17, .16, 0, 4), (-.34, .355, -.245, .235, 0, 5), (.26, .375, -.26, .25, 0, 6), (.36, .372, -.257, .247, 0, 6), (.40, .365, -.25, .24, 0, 6)], TP, core='G', dome=(.02, .012))
+K = Shell('pod', [(-.47, .24, -.17, .16, 0, 4), (-.34, .355, -.245, .235, 0, 5), (.26, .375, -.26, .25, 0, 6), (.36, .372, -.257, .247, 0, 6), (.40, .365, -.25, .24, 0, 6)], TP, dome=(.05, .02), res=2, around=44)
 for q in (1, -1):
-    K.panel(*sorted((q * 1.02, q * 2.98)), .35, 2.9, 'W', h=.022)
-    K.strip(.024, u=2.05 * q, k=(.75, 2.55), h=.028)
-K.panel(-.42, .42, .95, 2.05, 'W', h=.024).panel(.42, 1.02, .35, 2.9, 'O', h=.024, sym=True).panel(-.42, .42, 2.05, 2.9, 'O', h=.024).vent(-.42, .42, .37, .92, 3)
-K.panel(2.98, 5.02, .35, 2.9, 'G', h=.014)
-K.panel(-4, 4, 2.92, 4.0, 'G', h=.018, r=0, step=24)
-K.mark(text('07', .24, 1.15), 0, 1.5, .024, 'D')
+    K.strip(.024, u=2.05 * q, k=(.75, 2.55)).bolts((1.55 * q, .6), (1.75 * q, .6))
+put('pod', pan(rect(.665, .425, .10, seg=5), [(0, .0), (.004, .004)], 'K', .02), at((POD[0], PY - .021, 2.89)))  # dark face behind the tubes
+K.line((-2.9, 2.9), 2.75).tone(-.75, .75, .55, .95)
+K.mark(text('07', .24, 1.15), 0, 1.75, key='D')
 for i in range(6):
     x, z = POD[0] + PX[i % 3], PZ[i // 3]
     TT = at((x, PY + .025, z), (0, -1, 0), (0, 0, 1))
-    put('pod', [lat([(.108, -.04), (.108, .05), (.10, .062), (.088, .062), (.084, .045), (.084, .012), (0, .012)], 18, 'G')], TT)
+    put('pod', [lat([(.108, -.04), (.108, .05), (.10, .062), (.088, .062), (.084, .045), (.084, .012), (0, .012)], 24, 'K')], TT)
     top = i // 3 == 1
     zz = -.115 if top else .115
-    put(f'lid{i + 1}', [slab(rect(.222, .222, .045, 0, zz), .026, 'W', .009), pan(ngon(.066, 20, 0, zz), [(0, .017), (.006, .023)], 'O'), sideways(cyl(.016, .13, 12, 'G'), -.065, .004, 0)],
+    put(f'lid{i + 1}', [slab(rect(.222, .222, .06, 0, zz, 3), .032, 'W', .013), pan(ngon(.066, 20, 0, zz), [(0, .017), (.006, .021)], 'O'), sideways(cyl(.016, .13, 12, 'G'), -.065, .004, 0)],
         at((x, PY - .07, z + (.115 if top else -.115))))
 for x in (-.39, .39):  # trunnion
     put('shoulder.R', [beam2((POD[0] + x * .72, .10, 2.52), (POD[0] + x, .10, 2.78), .22, .045, 'G', face=(1, 0, 0))])
@@ -1155,14 +1163,14 @@ for i, p in enumerate(SHELL0):
 TS2 = at(SH)
 rot_y180 = np.diag([-1.0, -1.0, 1.0, 1.0])
 mid = [(-.41, -.46), (-.25, -.68), (.25, -.68), (.41, -.46), (.41, .46), (.25, .68), (-.25, .68), (-.41, .46)]
-put('shield', slab(soft(mid, .10), .05, 'G', .014), TS2)
-edge = [(.008, .048), (.020, .056)]  # a soft bevel
+put('shield', slab(soft(mid, .12, 4), .05, 'G', .018), TS2)
+bulge = [(0, .030), (.004, .042), (.012, .051), (.026, .058), (.050, .062)]  # a wide round rim
+put('shield', pan(soft(inset(ccw(mid), .012), .11, 4), bulge, 'W'), TS2)
+put('shield', pan(rect(.27, 1.12, .10, 0, 0, 6), [(0, .062), (.004, .067), (.012, .070)], 'O'), TS2)
 for q in (1, -1):
-    put('shield', pan(soft([(q * .175, -.60), (q * .24, -.665), (q * .40, -.45), (q * .40, .45), (q * .24, .665), (q * .175, .60)], .05), [(0, .040), (.006, .050), (.018, .056)], 'W'), TS2)
-    put('shield', pan(rect(.020, .82, .009, q * .152, 0), [(0, .040)], 'T'), TS2)
-for z0, z1, key in ((-.66, -.24, 'O'), (-.21, .21, 'W'), (.24, .66, 'O')):
-    put('shield', pan(rect(.252, z1 - z0, .045, 0, (z0 + z1) / 2), [(0, .046), (.006, .056), (.018, .062)], key), TS2)
-put('shield', [out(lat([(.105, .05), (.105, .075), (.094, .088), (.074, .088), (.066, .070)], 32, 'G')), out(lat([(.066, .068), (.05, .082), (.025, .090), (0, .092)], 24, 'T'))] + flatmark([q + (0, .44) for q in text('07', .17, 1.15)], .067), TS2)
+    put('shield', pan(rect(.020, .82, .010, q * .205, 0), [(0, .062), (.003, .068)], 'T'), TS2)
+    put('shield', [out(lat([(.013, 0), (.0125, .003), (.009, .006), (0, .0065)], 16, 'S'), q * .285, z, .062) for z in (-.45, .45)], TS2)
+put('shield', [out(lat([(.105, .06), (.105, .082), (.096, .093), (.078, .093), (.066, .078)], 36, 'G')), out(lat([(.068, .074), (.05, .088), (.025, .096), (0, .098)], 28, 'T'))] + flatmark([q + (0, .44) for q in text('07', .17, 1.15)], .071), TS2)
 back = lambda *g: moved(g, rot_y180)
 put('shield', back(pan(soft(inset(ccw(mid), .05), .08), [(0, .030), (.010, .040)], 'W')), TS2)
 put('shield', [box(.09, .03, 1.1, 'O', .008, .03).move(0, .045, 0), box(.07, .24, .16, 'G', .015, .03).move(0, .15, 0), sideways(cyl(.06, .12, 20, 'S'), -.06, .29, 0)], TS2)
@@ -1170,25 +1178,21 @@ for q, sd in (('L', 1), ('R', -1)):
     a0, a1, b0, b1 = SW + .035, SW + .425, SW + .455, SW + .82
     w1 = [(sd * a0, -.50), (sd * a1, -.45), (sd * a1, .45), (sd * a0, .50)]
     w2 = [(sd * b0, -.43), (sd * (b1 - .12), -.36), (sd * b1, -.16), (sd * b1, .20), (sd * (b1 - .12), .40), (sd * b0, .43)]
-    face = [(0, .024), (.006, .034), (.018, .040)]
-    put(f'wing1{q}', [slab(soft(w1, .04), .035, 'G', .012), pan(soft([(sd * (a0 + .015), -.475), (sd * (a1 - .015), -.43), (sd * (a1 - .015), .22), (sd * (a0 + .015), .12)], .035), face, 'W'),
-                      pan(soft([(sd * (a0 + .015), .15), (sd * (a1 - .015), .25), (sd * (a1 - .015), .43), (sd * (a0 + .015), .475)], .035), face, 'O'),
-                      pan(rect(.020, .44, .009, sd * (a0 + a1) / 2, -.14), [(0, .044)], 'T')], TS2)
-    put(f'wing2{q}', [slab(soft(w2, .05), .035, 'G', .012), pan(soft([(sd * (b0 + .015), .02), (sd * (b1 - .015), .10), (sd * (b1 - .015), .195), (sd * (b1 - .125), .385), (sd * (b0 + .015), .41)], .035), face, 'W'),
-                      pan(soft([(sd * (b0 + .015), -.41), (sd * (b1 - .125), -.345), (sd * (b1 - .015), -.155), (sd * (b1 - .015), .07), (sd * (b0 + .015), -.01)], .035), face, 'O')], TS2)
+    face = [(0, .014), (.004, .026), (.012, .034), (.026, .040), (.050, .043)]
+    put(f'wing1{q}', [slab(soft(w1, .07, 3), .035, 'G', .012), pan(inset(soft(w1, .07, 3), .010), face, 'W'), pan(rect(.020, .56, .010, sd * (a0 + a1) / 2, 0), [(0, .043), (.003, .049)], 'T')], TS2)
+    put(f'wing2{q}', [slab(soft(w2, .08, 3), .035, 'G', .012), pan(inset(soft(w2, .08, 3), .010), face, 'O')], TS2)
     put('shield', [cyl(.024, .16, 14, 'S').move(sd * (SW + .02), .045, z - .08) for z in (-.32, .32)], TS2)
     put(f'wing1{q}', [cyl(.021, .12, 14, 'S').move(sd * (SW + .435), -.055, z - .06) for z in (-.24, .24)], TS2)
     for n_, w_, key in (('wing1', w1, 'W'), ('wing2', w2, 'O')):  # clean plates on the back too
         put(n_ + q, back(pan(inset(ccw([(-x, z) for x, z in soft(w_, .04, 2)]), .035), [(0, .022), (.008, .030)], key)), TS2)
 for n, s_ in (('crown', 1), ('skirt', -1)):
     ol = np.array([(-.25, .24), (.25, .24), (.25, .50), (.12, .66), (-.12, .66), (-.25, .50)]) * (1, s_)
-    put(n, [slab(soft(ol, .05), .03, 'G', .01), pan(inset(soft(ol, .05), .018), [(0, .020), (.006, .028), (.016, .032)], 'O' if s_ > 0 else 'W'), pan(rect(.20, .020, .009, 0, s_ * .53), [(0, .037)], 'T')], TS2 @ at((0, .045, 0)))
+    put(n, [slab(soft(ol, .07, 3), .03, 'G', .01), pan(inset(soft(ol, .07, 3), .010), [(0, .012), (.004, .022), (.012, .029), (.026, .034)], 'O' if s_ > 0 else 'W'), pan(rect(.20, .020, .009, 0, s_ * .53), [(0, .037)], 'T')], TS2 @ at((0, .045, 0)))
 b0, b1, b2 = [np.array(q) for q in (m.bones['boom1'][0], m.bones['boom2'][0], m.bones['boom2'][1])]
 for n, a, b_, k in (('boom1', b0, b1, 'W'), ('boom2', b1, b2, 'O')):
     TB = at(a, b_ - a, (0, 0, 1))
     L = float(np.linalg.norm(b_ - a))
-    K = Shell(n, [(.02, .05, -.055, .055, 0, 3), (.14, .072, -.08, .08, 0, 3), (L - .16, .062, -.068, .068, 0, 3), (L - .02, .045, -.05, .05, 0, 3)], TB, core='G')
-    K.panel(-3, 3, .7, 2.3, k, h=.014, step=30)
+    K = Shell(n, [(.02, .05, -.055, .055, 0, 3), (.14, .072, -.08, .08, 0, 3), (L - .16, .062, -.068, .068, 0, 3), (L - .02, .045, -.05, .05, 0, 3)], TB, core=k, lift=.013)
     put(n, wheel(.095, .03, 1, 'W', 'O', .06) + wheel(.095, .03, -1, 'W', 'O', -.06) + [sideways(cyl(.085, .14, 24, 'G'), -.07)], TB)
 put('shoulder.L', [lat([(.14, -.06), (.14, .0), (.11, .035), (0, .035)], 28, 'G').move(1.02, .36, 2.45), beam2((1.02, .24, 2.36), (1.02, .38, 2.52), .18, .11, 'G')])
 
@@ -1826,4 +1830,4 @@ if __name__ == '__main__':
         k = g.w[1][0].split('.')[0]
         n[k] = n.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1])[:60])
-    m.finish(ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=36, yaw=33, pitch=8, zoom=1.3, shift=(-.075, -.01)))
+    m.finish(ao=.16 if '--draft' not in sys.argv else 0, soft=1, card=dict(clip='attack', frame=36, yaw=33, pitch=8, zoom=1.3, shift=(-.075, -.01)))

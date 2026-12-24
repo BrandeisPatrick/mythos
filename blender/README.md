@@ -183,3 +183,22 @@ thirds of every monster in it. A deck shares a design language; inside it, silho
   important, look at the picture, and adjust.
 - Done means: the final build (no flags) has run, it prints no WARNING of its own, and all three clips look right.
 - Report: one paragraph on the result, triangle and bone counts, sheet paths, and an honest list of remaining flaws.
+
+## Battlegrounds
+
+`blender/ground.py` builds the places where the duels happen, one for each deck and a neutral one:
+
+    /opt/blender-venv/bin/python blender/ground.py dragon draft   # a quick look, under a minute on a free machine
+    /opt/blender-venv/bin/python blender/ground.py dragon         # the real one
+
+Both write `assets/grounds/<name>/` (`ground.glb` with the light baked into its pictures, `sky.webp`, `ground.json` with sun, mist and drifting
+specks) and a picture of the board view and two battle views in `build/grounds/<name>.png`, with the same tone curve as the game.
+
+A theme is a function `theme(G)` in that file, or `build(G)` in `blender/grounds/<name>.py`, which wins if it exists. `G.floor` lays the stones and
+the twenty places, `G.edge` the side of the platform, `G.ground` the land or sea around, `G.add` any other shape. Rules that keep it playable:
+
+- The floor is nearly colourless (`G.calm`), so that monsters of the deck's colour stand out. The colour belongs in the inlays, lamps, banners, land and sky.
+- `G.tone` sets how light the floor is. The kit measures it and sets the lamps to match, so lamp strengths only matter relative to each other.
+- Nothing stands inside |x| < 10.5, |y| < 8.8, and nothing tall in front (y < -9) unless it is beyond |x| = 14 or behind the player's camera (y < -29); `far()` sees to that.
+- The low battle cameras look at the horizon from every side, so big, dark, hazy shapes (`G.haze`) belong all round at 25 to 40 metres.
+- Keep a ground under 3 MB and about 60,000 triangles.
