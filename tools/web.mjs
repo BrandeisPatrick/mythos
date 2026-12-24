@@ -19,11 +19,13 @@ for (const s of todo) {
   await doc.transform(
     dedup(), resample(), weld(),
     // Ten of them share the battleground. Effects keep every triangle (their colours sit in the corners, which the simplifier cannot see);
-    // thin cloth with a lining stays closer to its shape than the rest.
+    // cloth is two thin layers, cloak and lining, that would poke through each other: it stays whole as well. The rest pays for it.
     (d) => {
-      const all = d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), kind = (p) => p.getMaterial()?.getName() ?? '', n = (l) => l.reduce((s, p) => s + p.getIndices().getCount() / 3, 0);
-      const body = all.filter((p) => !kind(p).startsWith('fx')), ratio = Math.min(1, Math.max(52000 - n(all) + n(body), 30000) / n(body));
-      for (const p of body) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: kind(p).startsWith('cloth') ? 0.0015 : 0.0035 });
+      const all = d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), kind = (p) => (p.getMaterial()?.getName() ?? '').split(':')[0], n = (l) => l.reduce((s, p) => s + p.getIndices().getCount() / 3, 0);
+      const rest = all.filter((p) => !['cloth', 'fx'].includes(kind(p))), cloth = all.filter((p) => kind(p) === 'cloth'), much = n(cloth); // more than any cloak has: whole suits, which bear a little
+      if (much > 38000) for (const p of cloth) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 38000 / much, error: 0.0008 });
+      const ratio = Math.min(1, Math.max(56000 - n(all) + n(rest), 28000) / n(rest));
+      for (const p of rest) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: 0.0035 });
     },
     prune({ keepAttributes: true, keepLeaves: true }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality: 84, resize: [1536, 1536] }),
