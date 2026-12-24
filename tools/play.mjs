@@ -1,6 +1,6 @@
 // Plays the game in a headless browser by clicking what a player would click.
-//   node tools/play.mjs duel [w=1280 h=720]     whole duels on the table, without 3D, checking the page against the rules
-//   node tools/play.mjs battle [w= h=]          one summon and one 3D battle, with pictures
+//   node tools/play.mjs duel [w=1280 h=720]     whole duels on the table, without battle scenes, checking the page against the rules
+//   node tools/play.mjs battle [w= h=]          one battle scene, with pictures
 // index=<file> swaps in another monster list for testing.
 import fs from 'node:fs';
 import path from 'node:path';

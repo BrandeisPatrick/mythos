@@ -6,6 +6,7 @@ the lower left and face the upper right; the rival is opposite. Run with /opt/bl
   plate arena | board [w=2000 h=2000 spp=48]        the two backgrounds -> assets/board/
   look <you> <clip> <frame> <foe> <clip> <frame> [w=1280 h=720 width=13 spp=12 out=file]    a still, to judge a scene
 """
+import fcntl
 import json
 import math
 import os
@@ -470,7 +471,6 @@ def strips(slug, ppm=100, spp=10, only=None):
     out = os.path.join(folder, 'battle')
     os.makedirs(out, exist_ok=True)
     book = os.path.join(out, 'strips.json')
-    data = json.load(open(book)) if only and os.path.exists(book) else {'ppm': ppm, 'pitch': PITCH, 'clips': {}}
     t0 = time.time()
     for side in ('you', 'foe'):
         if only and not only.startswith(side):
@@ -539,8 +539,12 @@ def strips(slug, ppm=100, spp=10, only=None):
             if max(sheet.size) > 16000:
                 raise SystemExit(f'{name} is too tall for WebP: {sheet.size}')
             sheet.save(os.path.join(out, name), quality=84, method=5)
-            data['clips'][f'{side}_{clip}'] = {'file': name, 'fps': 30 / STEP[clip], 'frames': place}
-            json.dump(data, open(book, 'w'), separators=(',', ':'))
+            with open(os.path.join(tempfile.gettempdir(), slug + '.lock'), 'w') as lock:  # clips may be rendered side by side
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                data = json.load(open(book)) if os.path.exists(book) else {}
+                data = {'pitch': PITCH, 'clips': data.get('clips', {})}
+                data['clips'][f'{side}_{clip}'] = {'file': name, 'ppm': ppm, 'fps': 30 / STEP[clip], 'frames': place}
+                json.dump(data, open(book, 'w'), separators=(',', ':'))
             print(name, sheet.size, f'{os.path.getsize(os.path.join(out, name)) / 1e6:.2f} MB', flush=True)
 
 

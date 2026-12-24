@@ -315,7 +315,7 @@ def body_hide():
     g = forge._stitch([C.skin(np.full(n, s), an, -.006)[0] for s in sg] + [C.P[-1:] - C.T[-1:] * .02], True, 180)
     ss = np.concatenate([np.repeat(sg, n), [C.L], [0.0]])[:len(g.v)]
     sn = np.sin(np.radians(np.concatenate([np.tile(an, len(sg)), [0, 0]])))[:len(g.v)]
-    g.paint(JADE_D).tint(TAN, smoothstep(-sn, .3, .7))
+    g.paint(JADE).tint(TAN, smoothstep(-sn, .3, .7))
     m.add(on_spine(g.surface('smooth'), ss))
 
 
@@ -377,7 +377,7 @@ def body_scutes():
         f = [((i + 1) * n + j, (i + 1) * n + j + 1, i * n + j + 1, i * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
         out.append((v, f, np.vstack([q[2] for q in rows])))
         sv.append(np.concatenate([q[1] for q in rows]))
-        s += ln * .92
+        s += ln * .98
     g = merge(out, 'skin', 45).surface('smooth', 1, .3)
     # The first plate decides which way the faces point.
     nr = Geo(out[3][0], out[3][1]).normals()
@@ -1124,7 +1124,7 @@ CLOUD_W = dict(hi=WHITE, mid='#dbe7f8', lo='#8ea3cf', ink='#3d4f8e')
 CLOUD_S = dict(hi='#8f86c8', mid='#4b4788', lo='#231f4d', ink='#ffe14d')
 
 
-def scroll(R, turn=1, tail=2.2, r=.36, turns=1.30, K=26, sides=8, ink=True, pal=CLOUD_W, squash=.8):
+def scroll(R, turn=1, tail=2.2, r=.36, turns=1.30, K=24, sides=7, ink=True, pal=CLOUD_W, squash=.8):
     """One curl of a painted cloud in the XZ plane: a stream comes in low, swells, and rolls up on itself."""
     P, rr = [], []
     for x in np.linspace(tail, 0, 3, endpoint=False):
@@ -1174,7 +1174,7 @@ MIDL = [(.0, .04, .32, 1, 0), (.50, -.06, .21, -1, .08)]
 SMALL = [(.0, .0, .28, 1, 0)]
 CLOUDS = [  # bone, spec, yaw, centre, size
     ('cloud1', BIG, 18, (.42, -.95, .42), .95), ('cloud2', BIG, -30, (-1.45, -.30, .34), 1.0), ('cloud3', MIDL, 40, (1.45, .85, .44), 1.0),
-    ('cloud4', MIDL, 60, (.10, 1.40, .52), .95), ('cloud5', SMALL, -24, (-1.98, .55, 2.32), .95), ('cloud6', SMALL, 30, (1.98, .78, 2.10), .85),
+    ('cloud4', MIDL, 60, (.10, 1.40, .52), .95), ('cloud5', SMALL, -24, (-2.10, .34, 2.30), .95), ('cloud6', SMALL, 30, (1.98, .78, 2.10), .85),
     ('cloud7', SMALL, -10, (-.92, .42, 1.42), .85)]
 LEAN = -48          # they lie back, so that the battle camera above sees the curls
 
@@ -1207,7 +1207,411 @@ count(plume)
 count(collar)
 count(clouds)
 
+
+# ---------------------------------------------------------------- effects
+# Those made of see-through layers are drawn in the order they are added: wide and dim first, white core last.
+LV, LY, LW = (EDGE_V, .42), (BOLT, .85), ('#ffffff', 1.0)
+IN_BODY = 13        # solid effects rest inside this spine bone, where even their ink outline cannot be seen
+
+
+def fxg(v, f, c, a):
+    c = np.tile(rgb(c), (len(v), 1)) if isinstance(c, str) else c
+    a = np.full(len(v), a) if np.isscalar(a) else a
+    return Geo(v, f, np.column_stack([c, a]), 'fx')
+
+
+def glow_bolt(P, r, layers=(LV, LY, LW), k=(1, .56, .24), sides=5, tip=True):
+    """One jagged line as nested tubes."""
+    n = len(P)
+    t = np.linspace(0, 1, n)
+    prof = (.55 + .45 * np.sin(np.clip(t * 1.4 + .12, 0, 1) * np.pi)) * (1 - .35 * t)
+    if tip:
+        prof[-1] = 0
+    out = []
+    for (c, a), w in zip(layers, k):
+        g = tube(P, list(np.maximum(r * prof * w, 0)), sides=sides, res=1, cap='flat')
+        out.append(fxg(g.v, g.f, c, a))
+    return out
+
+
+def fx_ring(R0, w, seg=36, dy=.10, c0='#ffffff', c1=EDGE_V, a=.9):
+    """A soft band that opens forwards (-Y): bright in the middle, clear at both edges."""
+    t = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    rows = [np.stack([np.cos(t) * q, np.full(seg, y), np.sin(t) * q], 1) for q, y in ((R0 - w, dy), (R0 - w * .3, dy * .35), (R0 + w * .15, 0), (R0 + w, -dy * .7))]
+    f = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(3) for j in range(seg)]
+    col = np.vstack([np.tile(rgb(c), (seg, 1)) for c in (c1, BOLT, c0, c1)])
+    return fxg(np.vstack(rows), f, col, np.repeat([0, a * .7, a, 0], seg))
+
+
+def star(R_, n=10, seed=0, flat=.0, r=.09):
+    """Spikes in all directions: long and short in turn, white at the heart, violet at the points."""
+    out = []
+    k = np.arange(n) + .5
+    ph, th = np.arccos(1 - 2 * k / n), np.pi * (1 + 5 ** .5) * k + seed
+    for i in range(n):
+        d = np.array((np.cos(th[i]) * np.sin(ph[i]), np.sin(th[i]) * np.sin(ph[i]) * (1 - flat), np.cos(ph[i])))
+        L_ = R_ * (1 if i % 2 else .62)
+        x = unit(np.cross(d, (.3, .2, 1)))
+        y = np.cross(d, x)
+        rr = R_ * r
+        ringv = [x * rr * math.cos(q) + y * rr * math.sin(q) + d * rr for q in np.arange(4) * np.pi / 2]
+        v = np.array([(0, 0, 0)] + ringv + [d * L_])
+        f = [(0, 1 + (j + 1) % 4, 1 + j) for j in range(4)] + [(1 + j, 1 + (j + 1) % 4, 5) for j in range(4)]
+        out.append(fxg(v, f, np.vstack([rgb('#ffffff')] + [rgb(BOLT)] * 4 + [rgb(EDGE_V)]), np.array([1, .95, .95, .95, .95, 0])))
+    return out
+
+
+def shards(n, R0, R1, seed, cone=None, size=.10):
+    """Bright drops flying apart. cone: a direction they keep to."""
+    rs, out = np.random.RandomState(seed), []
+    for i in range(n):
+        d = unit(rs.normal(size=3))
+        if cone is not None:
+            d = unit(np.array(cone, float) * 1.5 + d)
+        c, L_ = d * np.interp(i, [0, n - 1], [R0, R1]), size * (1.25 if i % 2 else .8)
+        x = unit(np.cross(d, (.2, .3, 1)))
+        y = np.cross(d, x)
+        w = L_ * .30
+        v = np.array([c - d * L_, c + x * w, c + y * w, c - x * w, c - y * w, c + d * L_ * .7])
+        f = [(0, 1 + (j + 1) % 4, 1 + j) for j in range(4)] + [(5, 1 + j, 1 + (j + 1) % 4) for j in range(4)]
+        out.append(fxg(v, f, np.vstack([rgb(BOLT)] + [rgb('#fffbe0')] * 4 + [rgb('#ffffff')]), np.array([0, 1, 1, 1, 1, 1])))
+    return out
+
+
+def fx(name, parts, at, parent='root', along=(0, 0, .2)):
+    m.bone(name, at, np.array(at, float) + along, parent)
+    for g in parts:
+        m.add(g.move(*at), name, fx=True)
+
+
+FAR = 4.75          # length of the big bolt
+MUZ = np.array((0, -2.2, 1.7))
+
+
+def attack_fx():
+    for i in (1, 2):                                    # lightning that runs into the pearl
+        parts = []
+        for k in range(5):
+            a, b = 2 * np.pi * (k + .5 * i) / 5, (.5, -.35, .15, -.1, .4)[k] * (1 if i == 1 else -1)
+            d = unit((math.cos(a), b, math.sin(a)))
+            parts += glow_bolt(zigzag(d * 1.25, d * .24, 5, .07, 20 * i + k), .050, (LV, LW), (1, .42), 4)
+        fx(f'fx_gather{i}', parts, PEARL_AT)
+    orb = []
+    for r, c, a in ((.40, EDGE_V, .22), (.32, BOLT, .40), (.23, '#ffffff', .85)):
+        g = ball(r, 16, 10)
+        orb.append(fxg(g.v, g.f, c, a))
+    fx('fx_orb', orb + [fx_ring(.52, .08, 28, .02)], PEARL_AT)
+    for i in (1, 2):                                    # two versions of the big bolt take turns
+        P = zigzag((0, 0, 0), (0, -FAR, 0), 11, .034, 100 + i)
+        Q = zigzag((.03, -.1, .02), (0, -FAR * .97, 0), 14, .046, 120 + i)
+        parts = glow_bolt(Q, .080, (LV, LY), (1, .45), 4) + glow_bolt(P, .215, sides=6)
+        for k, j in enumerate((2, 4, 6, 7, 9)):         # forks
+            a = 2.4 * k + 1.1 * i
+            d = np.array((math.cos(a), -1.15, .75 * math.sin(a) + .15))
+            parts += glow_bolt(zigzag(P[j], P[j] + d * (1.05 - .12 * k), 4, .09, 140 + 10 * i + k), .085, sides=4)
+        fx(f'fx_bolt{i}', parts, MUZ, along=(0, -.2, 0))
+    fx('fx_flash', star(.95, 14, 1), MUZ)
+    for i in (1, 2, 3):
+        fx(f'fx_ring{i}', [fx_ring(.62, .15)], MUZ)
+    fx('fx_hit', star(1.15, 18, 2) + [fx_ring(.95, .16)], MUZ)
+    fx('fx_spark1', shards(12, .5, 1.2, 5, size=.16), MUZ)
+    fx('fx_spark2', shards(12, .5, 1.3, 6, size=.16), MUZ)
+
+
+def storm_fx():
+    """Dark thunderheads, solid like the white clouds. They gather in both the attack and the defence."""
+    at = J[IN_BODY]
+    for i, spec in enumerate((BIG, MIDL, BIG, MIDL)):
+        fx(f'fx_storm{i + 1}', cloud(spec, 0, (0, 0, 0), 1.0, CLOUD_S, pitch=LEAN), at, SP[IN_BODY])
+
+
+def drum():
+    """A thunder drum: a red lacquer barrel in gold, a pale skin with a coiled bolt inlaid. The skin faces up (+Z)."""
+    g = lathe([(0, -.075), (.215, -.075), (.225, -.055), (.262, 0), (.225, .055), (.215, .075), (0, .075)], 28, sharp=35)
+    z, q = g.v[:, 2], np.hypot(g.v[:, 0], g.v[:, 1])
+    g.paint(RED).tint(CREAM, (np.abs(z) > .07) * 1.0)
+    out = [g.use('skin').surface('smooth')]
+    for h in (.066, -.066):
+        out.append(ring(.224, .021, 28, 6).move(0, 0, h).paint(GOLD).use('metal').surface('smooth'))
+    th = np.linspace(.6, 2 * np.pi * 1.35, 14)
+    sp = np.stack([np.cos(th) * (.030 + .0145 * th), np.sin(th) * (.030 + .0145 * th), np.full(14, .076)], 1)
+    out.append(tube(sp, list(.017 * np.sin(np.linspace(.25, .9, 14) * np.pi) + .002), sides=5, res=1, sharp=180).paint('#3a2fe0').surface('smooth'))
+    for a in (90, 210, 330):
+        l = leaf(.13, .085, .02, .012, tip=.4, seg=6).rot(-90, 0, 0).rot(0, 0, 180).move(0, .235, 0).rot(0, 0, a - 90)
+        out.append(l.grad(GOLD, '#fff0a8', (math.cos(math.radians(a)), math.sin(math.radians(a)), 0)).use('metal').surface('smooth'))
+    return out
+
+
+def defend_fx():
+    at = J[IN_BODY]
+    for i in range(6):
+        fx(f'fx_drum{i + 1}', drum(), at, SP[IN_BODY])
+    P = []
+    for k in range(6):                                  # a ring of lightning from drum to drum
+        a, b = (math.radians(q) for q in (60 * k, 60 * k + 60))
+        q = zigzag((math.cos(a), math.sin(a), 0), (math.cos(b), math.sin(b), 0), 4, .09, 200 + k)
+        P.append(q[:-1])
+    P = np.vstack(P + [P[0][:1]]) * 1.45
+    fx('fx_link', glow_bolt(P, .075, (LV, LW), (1, .40), 5, tip=False), (0, .2, 1.7))
+    fx('fx_jolt', star(1.0, 14, 3) + [fx_ring(.8, .15)], (0, -1.5, 1.6))
+    fx('fx_ripple', [fx_ring(1.0, .16)], (0, -1.5, 1.6))
+
+
+count(attack_fx)
+count(storm_fx)
+count(defend_fx)
+
+# ---------------------------------------------------------------- motion: small tools
+I3 = np.eye(3)
+
+
+def rotm(axis, deg):
+    return np.array(Quaternion(Vector(axis), math.radians(deg)).to_matrix())
+
+
+def eul(x=0, y=0, z=0):
+    return np.array(Euler([math.radians(q) for q in (x, y, z)], 'XYZ').to_matrix())
+
+
+def between(a, b):
+    return np.array(Vector(a).rotation_difference(Vector(b)).to_matrix())
+
+
+def kf(f, *keys, ease=smoothstep):
+    """Value at frame f from (frame, value) keys, eased between them."""
+    fr = [k[0] for k in keys]
+    if f <= fr[0]:
+        return np.asarray(keys[0][1], float)
+    for (a, va), (b, vb) in zip(keys, keys[1:]):
+        if f <= b:
+            t = float(ease((f - a) / (b - a)))
+            return np.asarray(va, float) * (1 - t) + np.asarray(vb, float) * t
+    return np.asarray(keys[-1][1], float)
+
+
+HEADS = {n: b[0] for n, b in m.bones.items()}
+
+
+class Pose:
+    """One frame. D[bone] = (A, t) moves a point p of the rest model to A p + t; `out` collects the kit's keys."""
+
+    def __init__(s):
+        s.D, s.out = {}, {}
+
+    def of(s, n):
+        while n and n not in s.D:
+            n = m.bones[n][2]
+        return s.D[n] if n else (I3, np.zeros(3))
+
+    def set(s, n, rot=I3, loc=(0, 0, 0), scale=1.0):
+        A, t = s.of(m.bones[n][2])
+        h, loc = HEADS[n], np.asarray(loc, float)
+        sc = scale if np.isscalar(scale) else 1.0
+        s.D[n] = (A @ rot * sc, A @ (h + loc - rot @ h * sc) + t)
+        s.out[n] = dict(rot=tuple(math.degrees(q) for q in Matrix(rot).to_euler('XYZ')), loc=tuple(loc), scale=scale)
+
+    def place(s, n, at, rot=I3, scale=1.0):
+        """Put a bone's head at a point of the world, whatever its parent does."""
+        A, t = s.of(m.bones[n][2])
+        s.set(n, A.T @ rot, A.T @ (np.asarray(at, float) - t) - HEADS[n], scale)
+
+    def point(s, n, p):
+        A, t = s.of(n)
+        return A @ np.asarray(p, float) + t
+
+    def limb(s, n, wrist, hand):
+        """Reach: the wrist goes to a point of the world and the hand takes a rotation there."""
+        S0, E0, W0 = (HEADS[n + k] for k in '123')
+        A, t = s.of(m.bones[n + '1'][2])
+        S = A @ S0 + t
+        a, b = np.linalg.norm(E0 - S0), np.linalg.norm(W0 - E0)
+        d = np.asarray(wrist, float) - S
+        D = float(np.clip(np.linalg.norm(d), abs(a - b) + .05, (a + b) * .985))
+        u = unit(d)
+        pole = A @ (E0 - (S0 + W0) / 2)
+        pole = unit(pole - u * (pole @ u))
+        x = (a * a + D * D - b * b) / (2 * D)
+        E = S + u * x + pole * math.sqrt(max(a * a - x * x, 0))
+        W = S + u * D
+        R1 = between(A @ (E0 - S0), E - S) @ A
+        R2 = between(R1 @ (W0 - E0), W - E) @ R1
+        s.set(n + '1', A.T @ R1)
+        s.set(n + '2', R1.T @ R2)
+        s.set(n + '3', R2.T @ hand)
+
+
+# ---------------------------------------------------------------- motion: the body as a path
+MN = 161
+SN = np.linspace(0, C.L, MN)
+
+
+def path_pose(rows):
+    """Control rows (x, y, z, back x, y, z), skull to tail -> node arrays at the body's true length."""
+    d = dense([(*q[:3], *(q[3] if len(q) == 4 else q[5])) for q in rows])
+    q = Path(d[:, :3], d[:, 3:])
+    if q.L < C.L:
+        n = int((C.L - q.L) / .02) + 2
+        P = np.vstack([q.P, q.P[-1] - q.T[-1] * .02 * np.arange(1, n)[:, None]])
+        q = Path(P, np.vstack([q.N, np.tile(q.N[-1], (n - 1, 1))]))
+    return dict(P=q.at('P', SN), T=q.at('T', SN), N=q.at('N', SN))
+
+
+REST = path_pose(CTRL)
+_g = np.exp(-.5 * ((SN[:, None] - SN[None]) / .55) ** 2)
+_g /= _g.sum(1, keepdims=True)
+
+
+def blend(poses, W):
+    """Mix poses with a weight for each node (columns of W), turning the path instead of cutting corners: lengths hold."""
+    P, T, N = (sum(w[:, None] * q[k] for q, w in zip(poses, W.T)) for k in 'PTN')
+    T = unit(T)
+    ds = C.L / (MN - 1)
+    Q = P[0] - np.vstack([np.zeros(3), np.cumsum((T[1:] + T[:-1]) / 2 * ds, axis=0)])
+    Q = Q + _g @ (P - Q)
+    return Q + (P[0] - Q[0]) * np.exp(-SN / .8)[:, None], N
+
+
+def path_at(f, keys, lag=0.0):
+    """keys: (frame, pose). The head leads, the tail follows `lag` frames later."""
+    fr = [k[0] for k in keys]
+    W = np.zeros((MN, len(keys)))
+    for n in range(MN):
+        x = f - lag * SN[n] / C.L * (1 if fr[0] < f < fr[-1] else 0)
+        i = int(np.clip(np.searchsorted(fr, x, 'right') - 1, 0, len(fr) - 2))
+        t = float(smoothstep((x - fr[i]) / (fr[i + 1] - fr[i])))
+        W[n, i], W[n, i + 1] = 1 - t, t
+    return blend([k[1] for k in keys], W)
+
+
+def swim(P, N, phase, amp=1.0):
+    """A wave that runs from head to tail, sideways and up and down, a quarter turn apart."""
+    T = -unit(np.gradient(P, axis=0))
+    N = unit(N - T * np.sum(N * T, 1, keepdims=True))
+    B = np.cross(N, T)
+    e = amp * (.012 + .088 * smoothstep(SN, .3, 2.4) - .02 * smoothstep(SN, 8, C.L))
+    a = 2 * np.pi * (SN / 3.4 - phase)
+    return P + B * (e * np.sin(a))[:, None] + N * (e * .7 * np.cos(a))[:, None] - np.array((0, 0, .0)), N
+
+
+def lay(ps, P, H, head=(0, 0, 0), dz=0.0):
+    """Lay spine bones and head on a path."""
+    P = P + np.array((0, 0, dz))
+    q = Path(P, H)
+    for i, n in enumerate(SP):
+        c = MID[i]
+        F0 = np.stack([C.at(k, c) for k in 'BTN'], 1)
+        F1 = np.stack([np.array([np.interp(c, SN, getattr(q, k)[:, j]) for j in range(3)]) for k in 'BTN'], 1)
+        F1 = np.stack([unit(F1[:, k]) for k in range(3)], 1)
+        U, _, V = np.linalg.svd(F1 @ F0.T)
+        A = U @ V
+        p1 = np.array([np.interp(c, SN, P[:, j]) for j in range(3)])
+        ps.set(n, A, p1 - J[i] - A @ (C.at('P', c) - J[i]))
+    ps.set('head', eul(*head), P[0] - C.P[0])
+
+
+# ---------------------------------------------------------------- motion: hair, whiskers, bells, clouds
+_dir = lambda n: unit(m.bones[n][1] - m.bones[n][0])
+SWAY = []       # bone, axis 1, axis 2, amplitude, lag, turn that a gust from the front gives it
+
+
+def _sway(names, amp, lag=.12, gust=0.0, ph=0.0, grow=1.0):
+    for i, n in enumerate(names):
+        d = _dir(n)
+        ax = np.cross(d, (0, 1, 0))                 # turning about this swings the bone back, to +Y
+        ax = unit(ax) if np.linalg.norm(ax) > .2 else np.array((1.0, 0, 0))
+        SWAY.append((n, ax, unit(np.cross(ax, d)), amp * grow ** i, ph + lag * i, gust))
+
+
+for k, sd in enumerate(('.L', '.R')):
+    _sway([f'whisk{i + 1}{sd}' for i in range(5)], 6.5, .13, 9, .1 * k)
+    _sway(['crest1' + sd, 'crest2' + sd], 5, .16, 5, .05 + .08 * k, 1.5)
+    _sway(['ruff1' + sd, 'ruff2' + sd], 5, .16, 6, .25 + .08 * k, 1.5)
+    _sway(['tuft' + sd], 7, .1, 12, .4 + .1 * k)
+    _sway(['brow' + sd], 3, .1, 6, .5)
+    _sway(['ear' + sd], 5, .1, 10, .15 + .3 * k)
+_sway(['beard1', 'beard2', 'beard3'], 7, .14, 14, .3, 1.2)
+for k, a in enumerate('ABC'):
+    _sway([f'plume{a}1', f'plume{a}2'], 10, .16, 8, .45 + .07 * k, 1.5)
+for k, n in enumerate(('bellC', 'bellL', 'bellR', 'tassL', 'tassR')):
+    _sway([n], 9, .1, 16, .17 * k)
+for i in range(NM):
+    SWAY.append((f'mane{i + 1}', C.at('B', S_M[i]), C.at('T', S_M[i]), 8, .35 + .11 * i, -10))
+for k, n in enumerate(('armR5', 'armL5', 'legL5', 'legR5')):
+    _sway([n], 8, .1, 8, .2 * k)
+
+
+def secondary(ps, x, cycles=2, gust=0.0, amp=1.0):
+    """x: 0..1 through the clip. gust: 1 = blown back hard, -1 = swinging forward."""
+    for n, a1, a2, amp_, ph, g in SWAY:
+        w = 2 * math.pi * (cycles * x - ph)
+        ps.set(n, rotm(a1, amp * amp_ * math.sin(w) + gust * g) @ rotm(a2, amp * amp_ * .7 * math.cos(w * 1 + .6)))
+
+
+CL = [q[0] for q in CLOUDS]
+
+
+def drift(ps, x, i, amp=1.0):
+    a = 2 * math.pi * (x + i * .29)
+    return amp * np.array((.07 * math.sin(a), .05 * math.cos(a), .045 * math.sin(a + 1.2))), eul(3 * amp * math.sin(a + .5), 0, 6 * amp * math.cos(a))
+
+
+def flicker(ps, f, i, on):
+    """Small arcs snap on for a few frames at a time."""
+    ps.set(f'arc{i + 1}', eul(0, 0, 40 * (f // 4 % 3)), scale=1.0 if on else HIDDEN)
+
+
+# ---------------------------------------------------------------- idle: swimming on the spot
+def feet(ps, f, x, give=1.0):
+    """Hind legs paddle softly with the wave."""
+    for n, ph in (('legL', .0), ('legR', .4)):
+        w = 2 * math.pi * (x - ph)
+        W0 = HEADS[n + '3']
+        A, _ = ps.of(m.bones[n + '1'][2])
+        ps.limb(n, ps.point(m.bones[n + '1'][2], W0) + give * np.array((.03 * math.sin(w), .05 * math.cos(w), .05 * math.sin(w))),
+                A @ rotm((1, 0, 0), give * 8 * math.sin(w + .8)))
+        ps.set(n + '4', rotm(np.cross(_dir(n + '4'), (0, 0, 1)), give * 9 * math.sin(w + 1.4)))
+
+
+GRIP0 = HEADS['armR3'] - PEARL_AT       # wrist seen from the pearl
+
+
+def idle(f, L=90):
+    x = f / L
+    ps = Pose()
+    P, H = swim(REST['P'], REST['N'], x)
+    s1, c1 = math.sin(2 * math.pi * x), math.cos(2 * math.pi * x)
+    lay(ps, P, H, head=(2.2 * s1, 1.5 * c1, 3.0 * s1), dz=.05 * c1)
+    ps.set('jaw', eul(-3 - 3 * c1))
+    ps.set('tongue', eul(4 * s1, 0, 4 * c1))
+    pearl_ = PEARL_AT + (.02 * s1, .02 * c1, .05 * c1)
+    ps.limb('armR', pearl_ + GRIP0, I3)
+    ps.set('armR4')
+    A, _ = ps.of(m.bones['armL1'][2])
+    ps.limb('armL', ps.point(m.bones['armL1'][2], HEADS['armL3']) + (.02 * c1, .04 * s1, .05 * s1), eul(6 * s1, 0, 4 * c1))
+    ps.set('armL4', rotm(np.cross(_dir('armL4'), (0, 0, 1)), 8 * math.sin(2 * math.pi * x + 1)))
+    feet(ps, f, x)
+    ps.set('pearl', eul(0, 0, 0), scale=1 + .055 * math.sin(4 * math.pi * x))
+    ps.set('aura', eul(0, 8 * s1, 0), scale=1 + .16 * math.sin(4 * math.pi * x + .7))
+    secondary(ps, x)
+    for i, n in enumerate(CL):
+        l, r = drift(ps, x, i)
+        ps.set(n, r, l)
+    for i, w in enumerate((((8, 13), (52, 56)), ((30, 36), (76, 80)), ((20, 24), (62, 68)))):
+        flicker(ps, f, i, any(a <= f < b for a, b in w))
+    return ps.out
+
+
+def bake(name, fn, L, frames, **kw):
+    """Work out every frame in `frames`; effect bones, which snap on and off, are keyed on every frame."""
+    keys = {}
+    for f in range(L + 1):
+        o = fn(f, L)
+        keys[f] = o if f in frames or f in (0, L) else {b: k for b, k in o.items() if b.startswith(('fx', 'arc'))}
+    m.clip(name, L, keys, **kw)
+
+
+bake('idle', idle, 90, set(range(0, 91, 3)), loop=True)
 if __name__ == '__main__':
-    for n in ('idle', 'attack', 'defend'):
-        m.clip(n, 60, {}, loop=n == 'idle', **({'hit': 30} if n == 'attack' else {'guard': (12, 46)} if n == 'defend' else {}))
+    for n in ('attack', 'defend'):
+        m.clip(n, 60, {}, **({'hit': 30} if n == 'attack' else {'guard': (12, 46)}))
     m.finish(card=dict(clip='attack', frame=20, yaw=35, pitch=6))

@@ -24,7 +24,7 @@ export function createStage(canvas) {
         const [book] = await Promise.all([fetch(dir + 'strips.json').then((r) => { if (!r.ok) throw new Error(`No battle pictures for ${c.slug}`); return r.json(); }), arena()]);
         const clips = {};
         await Promise.all(['idle', 'attack', 'defend'].map(async (n) => { const s = book.clips[`${who}_${n}`]; clips[n] = { ...s, img: await picture(dir + s.file) }; }));
-        return { info: c, clips, ppm: book.ppm, k: SIZE[role(c)] };
+        return { info: c, clips, k: SIZE[role(c)] };
       })();
       cache.set(key, p); p.catch(() => cache.delete(key));
     }
@@ -54,7 +54,7 @@ export function createStage(canvas) {
     const c = m.clips[m.clip], n = c.frames.length, info = m.info.clips[m.clip];
     let f = (clock - m.from) * c.fps;
     f = m.clip === 'idle' ? ((f % n) + n) % n : Math.min(f, n - 1);
-    const [px, py] = spot(m), [sx, sy] = at2(px, py, z), q = z / m.ppm * m.k;
+    const [px, py] = spot(m), [sx, sy] = at2(px, py, z), q = z / c.ppm * m.k;
     const one = (i, a, mode) => {
       const [x, y, w, h, ox, oy] = c.frames[i];
       g.globalAlpha = a; g.globalCompositeOperation = mode ?? 'source-over';
