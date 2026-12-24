@@ -345,12 +345,15 @@ class Act:
 
     def done(s):
         """-> dense keys for Monster.clip"""
-        out, prev = {}, {}
+        out = {}
         moved = {b for P in s.poses for b in P}
         frames = sorted(set(range(0, s.L + 1, s.step)) | {s.L})
-        for f in frames:
-            for b in moved:
+        hid = lambda b, i: max(s.poses[frames[min(max(i, 0), len(frames) - 1)]].get(b, (0, 0, (0, 0, 0)))[2]) < 1e-5
+        for i, f in enumerate(frames):
+            for b in moved | {b for b in s.order if b.startswith('fx')}:
                 q, lo, sc = s.poses[f].get(b, (Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)))
+                if b.startswith('fx') and all(hid(b, i + k) for k in (-1, 0, 1)):
+                    q, lo = Quaternion(), Vector((0, 0, 1)) - s.h[b]     # what is hidden waits inside the body, so pictures stay small
                 out.setdefault(f, {})[b] = dict(rot=deg(q), loc=tuple(lo), scale=tuple(max(v, HIDDEN) for v in sc))
         return out
 
@@ -520,7 +523,7 @@ VEIN = [(0, MAG), (.10, ROSE), (.30, PINK), (.60, BLUSH), (.85, WHITE), (1, WHIT
 
 def orchid(o, d, nrm, L, W, bend, shape, bones, curl=0, power=6, veins=2, thick=.024):
     g = petal(o, d, nrm, L, W, bend, shape, thick, -.16, 26, curl, .008)
-    tone(g, VEIN, under=PINK)
+    tone(g, VEIN, under='#ffb9d8')
     for i in range(-veins, veins + 1):                            # clean veins that fan out from the heart
         c = i / (veins + .9) * smoothstep(g.t, -.1, .45)
         g.tint(ROSE, smoothstep(np.abs(g.u - c), .085, .02) * smoothstep(g.t, .80, .35) * .75)
@@ -561,7 +564,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     x = np.linalg.norm(d - look, axis=1)
     e.tint('#2a0620', smoothstep(x, .43, .34))
     m.add(e.warp(lambda v: v @ R.T + c).use('gem').surface('smooth'), 'head')
-    p = c + R @ (unit(A(q * .02, -1, .62)) * [.066, .074, .108] * 1.0)
+    p = c + R @ (unit(A(-q * .10, -1, .50)) * [.066, .074, .108] * 1.0)
     m.add(ball((.021, .009, .027), 16, 10).aim(p, ax, unit(p - c)).paint('#ffffff').use('glow:#ffffff'), 'head')
     P = np.array([c + R @ (unit(A(sin(t_) * q, -cos(t_) * .9, .98 - .38 * abs(t_ - .7))) * [.072, .080, .116]) for t_ in np.linspace(-1.15, 1.7, 12)])
     g = sweep(P, P - c, .005 + .013 * sin(pi * np.linspace(.03, .97, 12)) ** .8, .008, 0, 12)          # proud brow over the eye
@@ -891,4 +894,4 @@ if os.environ.get('COUNT'):
     print('COUNT', sorted(n.items(), key=lambda q: -q[1]))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='defend', frame=16, yaw=24, pitch=9, zoom=1.12), ao_tint='#8a3560', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='idle', frame=45, yaw=28, pitch=9, zoom=1.2), ao_tint='#8a3560', ao=0 if '--draft' in sys.argv else .55)
