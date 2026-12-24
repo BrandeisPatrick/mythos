@@ -49,6 +49,19 @@ def frame(up=0.0, right=0.0, zoom=1.0):
     c.shift_y, c.shift_x, c.lens = -up, -right, c.lens * zoom
 
 
+def dye(m, color):
+    """Multiplies the colour of a material (its base only) by a colour or a number."""
+    nt, N, L = nodes(m)
+    p = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+    b, v = p.inputs['Base Color'], N('ShaderNodeVectorMath')
+    v.operation, v.inputs[1].default_value = 'MULTIPLY', (color,) * 3 if not isinstance(color, str) else rgb(color)[:3]
+    if b.is_linked:
+        L(b.links[0].from_socket, v.inputs[0])
+    else:
+        v.inputs[0].default_value = tuple(b.default_value)[:3]
+    L(v.outputs[0], b)
+
+
 def on(c, x, y, z=0):
     """A point on a coin: x right, y up on its face, z out of it."""
     return c.matrix_world @ V3((x, y, z))
@@ -367,6 +380,24 @@ def cracks(at, reach_, mat, n=9, w=.05, seed=1, z=.012):
         mesh(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(11)], mat, False, 'crack')
 
 
+def breakage(c, start, angle, length, w=.045, seed=1, forks=2, z=.205, mat=None):
+    """A real crack over the face of a coin: broad and jagged, dark, with a light broken edge beside it."""
+    g = np.random.RandomState(seed)
+    mat = mat or (solid('#0c0705', 1), solid('#d8b98a', .7))
+    x, y, a, P = start[0], start[1], math.radians(angle), []
+    for i in range(11):
+        P.append((x, y)); b = a + g.normal(0, .55); d = length / 10 * g.uniform(.6, 1.4)
+        x += math.cos(b) * d; y += math.sin(b) * d
+    W = [w * (1 - i / 10.5) * g.uniform(.6, 1.3) for i in range(11)]
+    n = V3((-math.sin(a), math.cos(a), 0))
+    for m, off, f, dz in ((mat[1], .55, .55, -.004), (mat[0], 0, 1, 0)):
+        V = [on(c, *(V3((px, py, z + dz)) + n * (q * f * s_ + w * off * (1 - i / 11)))) for i, ((px, py), q) in enumerate(zip(P, W)) for s_ in (-.5, .5)]
+        mesh(V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(10)], m, False, 'crack')
+    for k in range(forks):
+        i = g.randint(2, 7)
+        breakage(c, P[i], angle + g.choice([-1, 1]) * g.uniform(35, 65), length * .4, w * .6, seed + 7 + k, 0, z, mat)
+
+
 def cut(c, angle, off, side, slip=(0, 0, 0), fill='gold'):
     """Leaves only one side (1 or -1) of a coin along a line on its face (angle in degrees, off from the middle) and shifts it by slip."""
     import bmesh
@@ -565,32 +596,32 @@ def way_sports():
 def way_magician():
     """Arcane Rite: tablets circle the emblem, each larger and brighter than the last; the newest just leaps out of it."""
     stage('magician', sky=.16, dark=.35, at=(7, 0, 0))
-    h = freeze(hero('ozymar', 'summon', .8, at=(-.42, 1.0, -.32), face=16, size=1.7, glow=.5))
+    h = freeze(hero('ozymar', 'summon', .8, at=(-.12, .75, -1.02), face=-4, size=1.7, glow=.5))
     for k in range(3):                                             # his own tablets stay out of the picture
         h['rig'].pose.bones[f'tab{k}'].scale = (.001,) * 3
     for k in ('frame', 'sandb', 'sandn', 'sandw'):
         h['rig'].pose.bones[k].scale = (.001,) * 3
-    at = V3((-.02, 0, 1.62))
+    at = V3((-.02, -.2, 1.58))
     c = coin('magician', at, .80, face=-6, tilt=-4, spin=10)
-    q = V3((.98, -1.2, 2.72))
-    bend(h, 'head', (0, 0, 1), 22)
+    q = V3((.86, -.9, 2.62))
+    bend(h, 'head', (1, 0, 0), 14)
     reach(h, 'arm2.R', on(c, -.50, 1.02, .25))
-    camera((-.3, -5.2, 1.15), (.0, 0, 1.95), lens=39, focus=(.1, -.2, 1.9), f=5, roll=-5)
-    frame(.10)
+    camera((-.2, -5.2, 2.9), (.02, 0, 2.02), lens=40, focus=(.1, -.2, 1.9), f=5, roll=-5)
+    frame(.08)
     frame_, slab = solid('#c9a56a', .5), solid('#3a2470', .5)
     turn = Euler((.62, -.26, 0)).to_matrix()
     look = bpy.context.scene.camera.rotation_euler.to_matrix()
     n = 6
     for k in range(n):
-        a = 2.5 + 2.95 * k / (n - 1)
+        a = 2.75 + 3.3 * k / (n - 1)
         g = k / (n - 1)
-        tablet(at + turn @ V3((1.24 * math.cos(a), 1.24 * math.sin(a), 0)), look @ Euler((.15 * math.sin(a), .45 * math.cos(a), .2 * math.sin(2 * a))).to_matrix(), .25 + .19 * g, k,
+        tablet(at + V3((0, 0, .16)) + turn @ V3((1.16 * math.cos(a), 1.16 * math.sin(a) * .72, 0)), look @ Euler((.15 * math.sin(a), .45 * math.cos(a), .2 * math.sin(2 * a))).to_matrix(), .24 + .15 * g, k,
                '#ffcf80' if g > .6 else '#c8a0ff', .5 + 6 * g ** 2, frame_, slab)
     P = on(c, .62, .70, .15)
     sweep([P, P.lerp(q, .5) + V3((.08, 0, .10)), q], [.18, .5, .45], '#ffb050', 4, '#fff0c8', seed=3)
     tablet(q, look @ Euler((-.25, .35, -.22)).to_matrix(), .50, 4, '#fff2d0', 7, solid('#ffe6b0', .4, 0, '#ffb450', .8), solid('#6a4090', .4, 0, '#c070ff', .35))
     lamp('POINT', q + V3((-.35, .3, -.1)), '#ffc070', 1.6, size=.2)
-    lamp('SPOT', (-2.6, -4.2, 4.6), '#ffe4cc', 13, to=(-.4, .7, 2.9), size=.6, angle=26)
+    lamp('SPOT', (-2.6, -4.2, 4.6), '#ffe4cc', 15, to=spot_of(h, 'head'), size=.5, angle=20)
     lamp('AREA', (-3.2, -3.5, 2.2), '#ffe4cc', 1.8, to=(0, 0, 1.6), size=1.2)
     lamp('SPOT', (1.8, 5, 6.5), '#9a7aff', 30, to=(-.4, .5, 2.6), size=.4, angle=50)
     sparks(22, (-1.5, -1.5, 1), (2, 1.5, 3.6), '#ffd090', .008, 7, 3, (.4, 0, 1), .3, 4, near=2)
@@ -690,24 +721,32 @@ def way_tech():
 
 @art
 def way_dino():
-    """Trample: the foot stamps the emblem into the ground, and a shield bursts."""
-    stage('dino', sky=.4, dark=.5, at=(7, 0, 0))
+    """Trample: the foot stamps the emblem into the ground so that it cracks, and the shield that stood in the way bursts."""
+    stage('dino', sky=.13, dark=.3, at=(7, 0, 0))
     GRADE['flip'] = True                                            # the sign is the same from both sides
-    h = freeze(hero('tricerion', 'attack', .3, at=(-.2, 1.15, 0), face=30, size=1.25))
-    c = coin('dino', (-.7, -1.05, .80), .98, face=-4, tilt=-24, spin=-8)
-    reach(h, 'arm2.R', on(c, .1, .98, 0) + V3((0, 0, .34)))
-    camera((-.6, -6.0, 1.0), (.1, 0, 1.75), lens=41, focus=(-.3, -1.0, 1.2), f=4, roll=-8)
-    frame(.10, .03, .84)
-    cracks((-.6, -1.4), 2.4, shine('#ff8a2a', 1.0), 9, .016, 4)
-    boulders(26, (-.7, -.9, 0), 1.25, .20, .25, solid('#7a5236', .85), 8)
-    boulders(80, (-.5, -.6, .1), 2.8, .11, .8, solid('#8a6446', .85), 3)
-    splinters(16, (-1.8, -2.6, .7), (1.9, -.6, 2.6), .17, solid('#9a6a3c', .55), (.3, -1, .5), 6)
-    splinters(9, (-1.6, -2.6, .7), (1.8, -.6, 2.4), .13, solid('#c9ced8', .25, .9), (.3, -1, .5), 9)
-    lamp('SPOT', (3.5, 5, 6), '#ffc070', 50, to=(0, 0, 1.6), size=.4, angle=50)
-    lamp('AREA', (-4.6, -2.2, 4.6), '#ffe8cc', 8, to=(0, -.5, 1.4), size=1.8)
-    lamp('AREA', (4, -3, 1.6), '#7aa0ff', 2.5, to=(0, 0, 1.4), size=2)
-    halo((-.7, .3, .4), 2.4, '#ffb060', .35, 1.6)
-    mist(.012, '#ffd0a0', hi=(20, 25, 6))
+    h = freeze(hero('tricerion', 'attack', .3, at=(-.35, 1.15, 0), face=26, size=1.25, glow=1.0))
+    c = coin('dino', (-.62, -1.05, .82), .82, face=-6, tilt=-22, spin=-10)
+    for m in bpy.data.materials:
+        if m.name.startswith('ivory'):
+            dye(m, '#d9c7a4')
+    reach(h, 'arm2.R', on(c, .1, .96, 0) + V3((0, 0, .33)))
+    camera((-.6, -6.0, 1.0), (.1, 0, 1.75), lens=41, focus=(-.3, -1.0, 1.2), f=5, roll=-8)
+    frame(.15, -.03, .92)
+    breakage(c, (.12, .98), -108, 1.25, .085, 3, 3)
+    breakage(c, (-.02, 1.0), -160, .8, .06, 8, 1)
+    cracks((-.6, -1.4), 1.9, solid('#080504', 1), 8, .06, 4)
+    soil = solid('#4a3424', .95)
+    boulders(34, (-.65, -.95, 0), 1.15, .17, .22, soil, 8)
+    boulders(60, (-.5, -.6, .1), 2.6, .09, .8, soil, 3)
+    splinters(17, (-1.8, -2.4, .9), (1.7, -.8, 1.9), .19, solid('#8a5a32', .6), (.3, -1, .5), 16)
+    splinters(9, (-1.6, -2.4, .9), (1.6, -.8, 1.8), .14, solid('#aab0bc', .3, .9), (.3, -1, .5), 19)
+    for x, z, r, k in ((1.0, 2.3, 2.6, .55), (2.2, 1.5, 2.0, .45), (.0, 1.4, 2.0, .40), (1.9, 3.0, 1.5, .3)):    # one light cloud of dust behind the head
+        halo((x, 3.3, z), r, '#d9b48a', k * 1.5, 1.2)
+    lamp('SPOT', (3.5, 5, 6), '#ffc890', 50, to=(0, 0, 1.6), size=.4, angle=50)
+    lamp('AREA', (-4.6, -2.2, 4.6), '#ffe8cc', 3.5, to=(0, -.5, 1.4), size=1.8)
+    lamp('SPOT', (-2.2, -4.5, 3.6), '#ffe8cc', 16, to=on(c, .1, 1.1, .1), size=.4, angle=24)
+    lamp('AREA', (3.6, -4.2, 3.4), '#ffe2c0', 6, to=(1.0, -.6, 2.3), size=1.4)
+    mist(.004, '#a89c90', hi=(20, 25, 6))
 
 
 @art
@@ -819,11 +858,16 @@ def way_garden():
     """Blood Thorns: thorns have drained a knight's shield until it is grey and empty; its life runs red past the emblem into one opening flower."""
     stage('garden', sky=.22, dark=.28, at=(7, 0, 0))
     c = coin('garden', (.0, 0, 2.05), 1.0, face=-10, tilt=-4, spin=8)
+    for m in bpy.data.materials:
+        if m.name.startswith('ivory'):
+            dye(m, '#cdb994')
+        elif m.name.startswith('enamel'):
+            dye(m, .30)
     camera((.1, -5.0, 1.4), (.0, 0, 2.15), lens=37, focus=(-.2, -.4, 2.1), f=5, roll=-6)
-    frame(.07, .0, .90)
+    frame(.09, .04, .90)
     # the shield of the one who pays
     S = link(bpy.data.objects.new('shield', None))
-    S.location, S.rotation_euler, S.scale = (1.12, -.65, 1.0), (Euler((math.radians(74), math.radians(0), math.radians(-24))).to_matrix() @ Matrix.Rotation(math.radians(-22), 3, 'Z')).to_euler(), (.72,) * 3
+    S.location, S.rotation_euler, S.scale = (1.0, -.75, 1.05), (Euler((math.radians(74), math.radians(0), math.radians(-24))).to_matrix() @ Matrix.Rotation(math.radians(-22), 3, 'Z')).to_euler(), (.72,) * 3
     kite = 'M50 4 C62 13 78 16 90 15 C90 54 78 82 50 98 C22 82 10 54 10 15 C22 16 38 13 50 4 Z'
     inner = 'M50 17 C60 24 70 27 80 27 C79 54 70 74 50 86 C30 74 21 54 20 27 C30 27 40 24 50 17 Z'
     dead, dull = solid('#8d8f90', .75, .35), solid('#55585a', .9)
@@ -835,14 +879,19 @@ def way_garden():
     petal = solid('#8e0618', .55, 0, '#ff1020', .05)
     for m, k in ((bark, 1.6), (thorn, 1.0), (petal, .9), (dead, 1.3), (dull, 1.3)):
         age(m, next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), k)
-    head = V3((-.98, -.9, 3.1)); look = V3((.42, -1, .12))
+    head = V3((-.80, -.95, 3.12)); look = V3((.42, -1, .12))
     wind = lambda a0, a1, n, w, f: [on(c, (1.03 + w * math.cos(f * a)) * math.cos(a), (1.03 + w * math.cos(f * a)) * math.sin(a), w * math.sin(f * a) - .02) for a in np.linspace(a0, a1, n)]
     bramble(smooth([at(.9, -.25, .0), at(.5, .15, .40), at(-.1, .28, .42), at(-.75, .55, .2)] + wind(-.35, 2.7, 24, .26, 4) + [head + V3((.05, .55, -.75)), head + V3((-.05, .15, -.1))], 140), .115, bark, thorn, vein, 1, 5, .3)
     bramble(smooth([at(-.9, -.75, -.1), at(-.3, -.42, .40), at(.45, -.30, .36), at(.98, .25, -.1), on(c, 1.35, .75, -.2)] + wind(.55, -3.9, 30, .24, 5) + [on(c, -1.35, .55, .2), head + V3((-.25, .4, -.55))], 140), .10, bark, thorn, vein, 2, 5, .3)
     bramble(smooth([(-2.6, .9, 1.5), (-1.7, .5, 1.05)] + wind(3.5, 5.3, 20, .27, 4) + [at(-.2, .1, -.3), at(.5, -.1, -.4)], 110), .085, bark, thorn, vein, 3, 4, .5)
-    bloom(head, .72, look, petal, rings=((4, .30, 1.0), (5, .50, .85), (6, .72, .62), (7, .95, .38), (8, 1.15, .1)))
+    bloom(head, .64, look, petal, rings=((4, .30, 1.0), (5, .50, .85), (6, .72, .62), (7, .95, .38), (8, 1.15, .1)))
     orb(head + look.normalized() * .14, .08, '#ff5a4a', 3, '#ffd0a0')
-    lamp('POINT', head + look * .6, '#ff4a48', .35, size=.15)
+    # what flows: one stream from the broken shield round the emblem into the flower, brighter on its way
+    way = [at(.35, -.2, .5), on(c, .98, -.55, .42)] + [on(c, 1.17 * math.cos(a), 1.17 * math.sin(a), .40) for a in np.linspace(-.2, 2.05, 6)] + [head + V3((.12, -.25, -.05))]
+    sweep(way, [.10, .16, .18, .20, .22, .25, .28, .30, .22], '#ff1424', 5, '#ffb0a0', seed=3, n=140)
+    tube(smooth(way, 90), [.008 + .024 * i / 89 for i in range(90)], shine('#ff3a3a', 6), 10)
+    lamp('POINT', head + look * .6, '#ff4a48', .5, size=.15)
+    breakage(S, (.35, .75), -115, 1.5, .10, 5, 3, .27)
     lamp('SPOT', (-3.5, -4.5, 4.2), '#fff0dc', 14, to=(-.1, 0, 2.3), size=1.0, angle=32)
     lamp('AREA', (3.5, -3, 3), '#d8e4ff', 2.0, to=(1.2, -.5, 1.2), size=1.4)
     lamp('SPOT', (1, 5.5, 6), '#d8ffb0', 45, to=(.2, .2, 2.0), size=.4, angle=50)
