@@ -1,0 +1,54 @@
+{
+  "slug": "scarabront",
+  "name": "Scarabront, Jewel Colossus",
+  "attribute": "EARTH",
+  "type": "Insect",
+  "level": 7,
+  "atk": 2700,
+  "defense": 2700,
+  "accent": "#3fe08a",
+  "deck": "Garden",
+  "role": "ace",
+  "range": "melee",
+  "reach": 4.1,
+  "lore": "Kings sent armies to cut one stone from his back, and the garden grew well where they camped. He kneels to nobody; when he turns away, it is so that the light may fall on what they came for.",
+  "model": "scarabront.glb",
+  "art": "scarabront_art.png",
+  "tris": 118584,
+  "bones": 53,
+  "size": [
+    2.84,
+    2.21,
+    3.89
+  ],
+  "min": [
+    -1.42,
+    -1.27,
+    -0.01
+  ],
+  "max": [
+    1.42,
+    0.94,
+    3.88
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    }
+  },
+  "_warn": []
+}
