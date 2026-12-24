@@ -1286,6 +1286,53 @@ def defend_fx(B):
 
 make('defend', 62, DEF, ball_defend, fx=defend_fx, guard=(12, 42))
 
+# ================================================================ summon: bowed over the ball; then the springs let go, and the ball is driven into the ground
+
+SLAM, SPT = 38, V(-.16, -.74, 0)
+bowed = dict(hp=(0, .10, .400), hr=(40, 0, 0), cr=(50, 0, -8), er=(44, 0, 0), g2=(0,), g1=(1,), ho=(-.6, .8, .5), bw=(1,), bc=(-.27, -.13, .92), al=(.34, .16, .88), pl=(.6, .9, 0), fg=(20, 5), ix=(20, 0),
+             fl=tip(.165, 0, 10, 8), fr=tip(-.165, .06, -10, 8), ta=(-12, 0, -6), ea=(24,), **low)
+SUM = {
+    0: bowed,
+    11: {**bowed, 'hp': (0, .10, .415)},
+    17: {**bowed, 'er': (-10, 0, 0), 'ea': (-10,), 'hp': (0, .10, .420)},
+    21: {**bowed, 'er': (-8, 0, 0), 'ea': (12,), 'hp': (0, .10, .370)},
+    25: dict(**air((0, .06, .920), (.150, .16, -.60, 6, 52, 0), (-.150, .22, -.60, -6, 52, 0)), hr=(10, 0, 0), cr=(0, 0, 0), er=(-20, 0, 0), al=(.26, -.30, 1.35), pl=(1, .2, -.4), ta=(-6, 0, 4), ea=(-14,)),
+    31: dict(**air((0, .04, 1.50), (.160, .18, -.36, 4, 60, 0), (-.150, .34, -.40, -4, 70, 0)), hr=(12, 0, 0), cr=(-16, 0, -28), er=(12, 0, 0), bc=(-.31, .02, 1.63), ho=(-.25, .75, -.55), bw=(1,), g1=(1,), al=(.26, -.34, 1.18), ta=(8, 0, 8), ea=(-8,)),
+    35: dict(**air((0, .06, 1.08), (.170, -.06, -.50, 8, 20, 0), (-.160, .12, -.54, -8, 34, 0)), hr=(18, 0, 0), cr=(30, 0, 22), er=(2, 0, 0), bw=(0,), ball=(-.14, -.62, 1.46), ho=(0, .3, 1), g1=(1,), al=(.36, .16, 1.12), ta=(-6, 0, -6), ea=(14,)),
+    36: dict(g1=(0,)),
+    39: dict(hp=(0, .10, .420), hr=(34, 0, 0), cr=(38, 0, 6), er=(-22, 0, 0), fl=(.165, 0, .150, 12, 0, 0), fr=(-.165, .11, .150, -14, 0, 0), al=(.42, .10, .98), ar=(-.44, -.10, .84), tr=(0, 30, 0), ta=(-10, 0, -4), ea=(16,), fg=(20, 20), ix=(20, 20), **low),
+    45: dict(hp=(0, .10, .590), hr=(14, 0, 4), cr=(6, 0, -5), er=(-14, 0, 2), al=(.36, -.10, 1.02), ar=(-.38, -.20, 1.04), tr=(0, 0, 0), g2=(0,), ea=(-10,), ta=(-6, 0, 6)),
+    51: dict(hp=(0, .10, .535), hr=(22, 0, 4), cr=(19, 0, -5), er=(-10, 2, 3), g2=(1,), g1=(0,), bw=(0,), ho=(0, .2, 1), ea=(4,)),
+}
+
+
+def ball_summon(f, c):
+    k = [(35, V(-.14, -.62, 1.46), 0), (SLAM, SPT + V(0, 0, BR), 0), (51, BALL0, .42)]
+    for (a, p, _), (b, q, h) in zip(k, k[1:]):
+        if a <= f <= b:
+            t = (f - a) / (b - a)
+            c['ball'] = p + (q - p) * t
+            c['ball'][2] = drop(t, p[2], q[2], h)
+    c['spin'] = V(720 * max(51 - max(f, 35), 0) / 16, 360 * 3 * min(f - 60, 0) / IDLE)
+    return c
+
+
+def summon_fx(B):
+    return [('fx_gust', 22, 31, lambda f, t: (V(0, .08, .02), (0, 0, 60 * t), (.55 + .85 * t ** .5) * (1 - ez(t, .6, .98)) * (t < .92))),
+            ('fx_crown', SLAM, SLAM + 13, lambda f, t: (SPT + V(0, 0, .02), (0, 0, 34 * t), float(np.interp(f - SLAM, (0, 2, 5, 9, 13), (.30, .80, .92, .65, .03))))),
+            ('fx_shock', SLAM, SLAM + 9, lambda f, t: (SPT + V(0, 0, .03), (0, 0, 0), (.4 + 1.05 * t ** .6) * (1 - ez(t, .65, 1)))),
+            ('fx_spark', SLAM + 1, SLAM + 14, lambda f, t: (SPT + V(0, 0, .35 + .3 * t - .5 * t * t), (0, 22 * t, 0), (.5 + .7 * t ** .6) * (1 - ez(t, .75, 1)))),
+            ('fx_gust2', SLAM, SLAM + 8, lambda f, t: (V(0, .06, .02), (0, 0, -60 * t), (.5 + .7 * t ** .5) * (1 - ez(t, .6, .98)) * (t < .92)))]
+
+
+def settle(f, c, L):
+    """The last frames run into the first breath of the idle clip, so that nothing jumps."""
+    b, w = breathe(0, dict(c)), float(smoothstep(f, L - 10, L))
+    return {k: c[k] + (np.asarray(b[k], float) - c[k]) * w for k in c}
+
+
+make('summon', 60, SUM, lambda f, c: settle(f, ball_summon(f, c), 60), fx=summon_fx)
+
 CARD = dict(clip='attack', frame=32, yaw=-28, pitch=-14, zoom=.86, shift=(.125, .0))
 
 if __name__ == '__main__':

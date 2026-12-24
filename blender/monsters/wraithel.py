@@ -849,5 +849,35 @@ def defend(f):
 
 play('defend', DEF, defend, guard=(D0, D1), ik={'hand.L': {0: 0, DEF: 0}, 'hand.R': {0: 0, DEF: 0}})
 
+# Summon: a great bell stands on the ground and tolls twice; it lifts, two eyes open in the dark under it, and he puts it on.
+SUM = 58
+baseS = ghost(SUM, dict(
+    head={0: (10, 0, 0), 24: (10, 0, 0), 34: (-20, 0, 0), 42: (-4, 0, 0), 48: (-18, 0, 0), SUM: (-15, 0, 0)},
+    rot={0: (0, 0, 0), 24: (4, 0, 0), 34: (-6, 0, 0), 43: (4, 0, 0), SUM: (0, 0, 0)},
+    loc={0: (0, 0, -.03), 24: (0, 0, -.03), 34: (0, 0, .14), 43: (0, 0, -.05), 50: (0, 0, .02), SUM: (0, 0, 0)},
+    size={0: .62, 22: .62, 33: 1.04, 38: 1, SUM: 1},
+    lid={0: .06, 26: .06, 32: 1.15, 41: 1.1, 43: .4, 47: 1, SUM: 1},
+    free={0: 1, 35: 1, 43: 0, SUM: 0},
+    bpos={0: FL, 5: FL, 9: (0, .05, .10), 13: FL, 17: (0, -.05, .10), 21: FL, 32: (0, .02, 1.72), 36: (0, .02, 1.66), 43: h0, SUM: h0},
+    brot={0: (0, 0, -40), 5: (0, 0, -40), 9: (-9, 0, -34), 13: (0, 0, -30), 17: (9, 0, -24), 21: (0, 0, -18), 32: (0, 0, 0), 43: (-15, 5, 0), SUM: (-15, 5, 0)},
+    bsc={0: 2.0, 21: 2.0, 32: 1.30, 40: 1.0, SUM: 1},
+    worn={0: (0, 0, 0, 0, 0, 0), 43: (0, 0, 0, 0, 0, 0), 46: (0, 7, 0, 0, 0, 0), 50: (0, -4, 0, 0, 0, 0), SUM: (0, 0, 0, 0, 0, 0)},
+    flare={0: -26, 22: -26, 33: 10, 43: 4, SUM: 0},
+    armL={0: (-60, 40, -10, 60), 24: (-60, 40, -10, 60), 33: (22, 6, 44, 6), 40: (14, 20, 40, 14), SUM: REST['armL']},
+    armR={0: (-60, 40, -10, 60), 24: (-60, 40, -10, 60), 33: (22, 6, 44, 6), 40: (14, 20, 40, 14), SUM: REST['armR']}))
+
+
+def summon(f):
+    if f == SUM:
+        return idle_(0)
+    p = baseS(f)
+    p['fx_runes'] = dict(rot=(0, 0, 5.0 * f), loc=(0, 0, pchip(f, {0: -.25, 20: 0, 30: .75})), scale=pop(f, 4, 10, 22, 27, 1))
+    for i, a in enumerate((9, 17, 43)):
+        p[f'fx_hum{i}'] = dict(scale=pop(f, a, a + 9, a + 10, a + 14, 1.7))
+    return p
+
+
+play('summon', SUM, summon, ik={'hand.L': {0: 0, SUM: 0}, 'hand.R': {0: 0, SUM: 0}})
+
 if __name__ == '__main__':
     m.finish(ao=.42, ao_tint='#2f6a60', ao_dist=.30, card=dict(clip='attack', frame=10, yaw=30, pitch=6, zoom=1.2))

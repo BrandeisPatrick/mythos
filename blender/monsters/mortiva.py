@@ -921,5 +921,37 @@ def defend(f):
 
 play('defend', DEF, defend, guard=(D0, D1))
 
+# Summon: a cocoon turns on the ground and unwinds from the top; she rises out of it, the needles snap out, one eye lights up.
+SUM = 62
+baseS = lady(SUM, dict(
+    loc={0: (0, 0, -.10), 16: (0, 0, -.10), 34: (0, 0, .08), 44: (0, 0, -.03), SUM: (0, 0, 0)},
+    waist={0: (14, 0, 0), 14: (14, 0, 0), 32: (-9, 0, 0), 42: (4, 0, 0), SUM: (0, 0, 0)}, chest={0: (10, 0, 0), 14: (10, 0, 0), 32: (-13, 0, 0), 42: (0, 0, 0), SUM: (-4, 0, 3)},
+    head={0: (22, 0, 0), 16: (22, 0, 0), 34: (-16, 0, 0), 44: (-2, 4, 8), SUM: (-9, 6, 4)},
+    spin={0: -900, 22: -330, 40: -30, SUM: 0}, reel={0: 720, 30: 180, SUM: 0},
+    spool={0: (0, .20, -.20), 20: (0, .20, -.20), 36: (0, .06, .14), SUM: (0, 0, 0)}, slack={0: .3, 24: .3, 36: 1.2, SUM: 1},
+    lid={0: .08, 26: .08, 31: 1.3, 44: 1.1, SUM: 1},
+    uL={0: (.20, -.34, 1.80), 18: (.20, -.34, 1.80), 32: (.58, -.10, 2.42), 42: off('uL', (.02, 0, -.05)), SUM: H0['uL'][0]},
+    uR={0: (-.20, -.38, 1.74), 18: (-.20, -.38, 1.74), 32: (-.58, -.10, 2.42), 42: off('uR', (-.02, 0, -.05)), SUM: H0['uR'][0]},
+    uL_n={0: (-.55, -.10, .82), 18: (-.55, -.10, .82), 32: (.30, -.10, .95), SUM: H0['uL'][1]}, uR_n={0: (.55, -.20, .82), 18: (.55, -.20, .82), 32: (-.30, -.10, .95), SUM: H0['uR'][1]},
+    lL={0: (.18, -.48, 1.46), 18: (.18, -.48, 1.46), 33: (.74, -.20, 1.62), 43: off('lL', (.02, 0, -.04)), SUM: H0['lL'][0]},
+    lR={0: (-.18, -.52, 1.38), 18: (-.18, -.52, 1.38), 33: (-.74, -.20, 1.62), 43: off('lR', (-.02, 0, -.04)), SUM: H0['lR'][0]},
+    lL_n={0: (-.70, -.25, .62), 18: (-.70, -.25, .62), 33: (.95, -.20, .25), SUM: H0['lL'][1]}, lR_n={0: (.70, -.35, .58), 18: (.70, -.35, .58), 33: (-.95, -.20, .25), SUM: H0['lR'][1]}))
+
+
+def summon(f):
+    p = idle(0) if f == SUM else baseS(f)
+    p.pop('_hands', None)
+    if f == SUM:
+        return p
+    for j, b in enumerate(storeys):                                    # the ribbons fall from the top storey down
+        z = 14 + 4 * (3 - j)
+        k = 1.0 if f <= z else max(0.0, 1 - ((f - z) / 9) ** 1.5)
+        p[b] = dict(scale=max(HIDDEN, k), rot=(0, 0, pchip(f, {0: 0, 14: 160, 40: 620})), loc=(0, 0, -1.0 * (1 - k) * (k > 0)))
+    p['fx_whirl'] = dict(scale=pop(f, 0, 6, 22, 38, 1) if f > 0 else HIDDEN)
+    return p
+
+
+play('summon', SUM, summon)
+
 if __name__ == '__main__':
     m.finish(ao=.42, ao_tint='#2f6a60', ao_dist=.30, card=dict(clip='idle', frame=0, yaw=28, pitch=6, zoom=1.2))

@@ -1,0 +1,56 @@
+{
+  "slug": "bibliarch",
+  "name": "Bibliarch, Keeper of Ten Thousand Pages",
+  "deck": "Magician",
+  "attribute": "LIGHT",
+  "type": "Spellcaster",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2700,
+  "accent": "#b57bff",
+  "range": "ranged",
+  "lore": "Every battle ever lost is entered in its pages, together with the date on which it will be lost again. It has never been defeated, for it has not yet written that line.",
+  "model": "bibliarch.glb",
+  "art": "bibliarch_art.png",
+  "tris": 119676,
+  "bones": 102,
+  "size": [
+    4.21,
+    2.07,
+    3.86
+  ],
+  "min": [
+    -2.11,
+    -0.96,
+    0.01
+  ],
+  "max": [
+    2.11,
+    1.11,
+    3.87
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 3.2,
+      "loop": false,
+      "hit": 1.867
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.867
+      ]
+    }
+  },
+  "_warn": []
+}

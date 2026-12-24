@@ -540,6 +540,8 @@ class Stage:
             c = {n: pchip_(a, b, float(f)) for n, (a, b) in tr.items()}
             if extra:
                 extra(f, c)
+            if s.st is None and f == 0:                # every later clip starts and ends in the first pose of idle
+                first = c
             s.over = 0
             bodies.append(s.solve(c))
             worst = max(worst, (s.over, f))
@@ -547,7 +549,7 @@ class Stage:
             print(f'  {name}: a limb is {worst[0]:.2f} m too short at frame {worst[1]}')
         s.swing(bodies, L, loop)
         if s.st is None:
-            s.st = bodies[0]
+            s.st, s.base = bodies[0], first
             s.m.stance({b: dict(rot=_e(s.st['q'][b]), loc=tuple(s.st['l'][b]), scale=s.st['s'].get(b, 1)) for b in s.main})
         S = s.st
         if not loop:                               # hand over to the idle clip without a jump
@@ -562,7 +564,7 @@ class Stage:
             out[f] = {b: dict(rot=_e(B['q'][b] @ S['q'][b].inverted()), loc=tuple(B['l'][b] - S['l'][b]), scale=B['s'].get(b, 1)) for b in s.main}
         for b, a0, a1, g in (fx(bodies) if fx else ()):
             H = np.array(s.H[b])
-            for f in range(max(a0, 1), min(a1, L - 1) + 1):
+            for f in range(max(a0, 0 if name == 'summon' else 1), min(a1, L - 1) + 1):          # an entrance may open on an effect
                 if loop and f % 2:
                     continue
                 p, r, z = g(f, (f - a0) / max(a1 - a0, 1))
@@ -1240,6 +1242,32 @@ def defend_fx(B):
             ('fx_dust', 13, 25, lambda f, t: ((0, 0, .12 + .45 * t - .25 * t * t), (0, 0, 70 * t), (.8 + .7 * t ** .5) * (1 - float(smoothstep(t, .6, 1)))))]
 
 
+# The entrance: a sealed pot rattles, rises on its roots, and she bursts out with all three mouths wide open.
+closed = {**in_, **shut, **low}
+SUM = {
+    0: {**closed}, 6: {**closed},
+    8: {**closed, 'pot': (0, 3, 3)}, 10: {**closed, 'pot': (2, -4, -3), 'lidpot@': tuple(TOP + (0, 0, .05))}, 12: {**closed, 'pot': (-2, 4, 4)}, 14: {**closed, 'pot': (0, -3, -2), 'lidpot@': tuple(TOP + (0, 0, .04))},
+    19: {**in_, **shut, **feet(), 'pot@': (0, 0, .02), 'pot': (0, 0, 0)},
+    22: {**in_, **shut, 'pot@': (0, 0, -.07), 'pot': (3, 0, 0)},
+    24: {**in_, 'lidpot': (68, 0, 0), 'lidpot@': (0, -.45, .95)},
+    26: {**in_, 'lidpot': (52, 0, 0), 'lidpot@': (0, .55, 1.45), 'pot@': (0, 0, .04), 'stem1#': (.60,)},
+    31: {'bun#': (1,), 'lidpot': (20, 0, 0), 'lidpot@': (0, .72, .95), 'pot@': (0, .04, .08), 'pot': (-5, 0, 0), 'stem1#': (1.07,), 'arm1.L#': (1.07,), 'arm1.R#': (1.07,), 'stem1@': (0, 0, .02), 'arm1.L@': (0, 0, 0), 'arm1.R@': (0, 0, 0),
+         'stem1': (-10, 0, 0), 'stem2': (-8, 0, 0), 'stem3': (-4, 0, 0), 'head': (-12, 0, 0), 'jawU': (-58, 0, 0), 'jawL': (16, 0, 0), 'lid.L': (-8, 0, 0), 'lid.R': (-8, 0, 0), **{b + '#': (1.06,) for _, b in LV}, **thrust('.L', True), **thrust('.R', True),
+         'hjU.L': (-60, 0, 0), 'hjL.L': (15, 0, 0), 'hjU.R': (-60, 0, 0), 'hjL.R': (15, 0, 0)},
+    37: {'lidpot': (0, 0, 0), 'lidpot@': (0, 0, 0), 'pot@': (0, -.05, -.02), 'pot': (5, 0, 0), 'stem1#': (1,), 'arm1.L#': (1,), 'arm1.R#': (1,), 'stem1@': (0, 0, 0), 'stem1': (6, 0, 0), 'stem2': (6, 0, 0), 'stem3': (5, 0, 0), 'head': (-24, 0, -8), 'jawU': (-60, 0, 0), 'jawL': (16, 0, 0),
+         **{b + '#': (1,) for _, b in LV}, **thrust('.L', True), **thrust('.R', True), 'hjU.L': (-56, 0, 0), 'hjL.L': (15, 0, 0), 'hjU.R': (-56, 0, 0), 'hjL.R': (15, 0, 0)},
+    45: {'pot@': (0, -.05, -.03), 'stem1': (7, 0, 0), 'stem2': (6, 0, 0), 'stem3': (5, 0, 0), 'head': (-26, 0, 10), 'jawU': (-54, 0, 0), 'jawL': (15, 0, 0)},
+    50: {'pot@': (0, 0, -.05), 'jawU': (-2, 0, 0), 'jawL': (2, 0, 0), 'hjU.L': (-3, 0, 0), 'hjL.L': (3, 0, 0), 'hjU.R': (-3, 0, 0), 'hjL.R': (3, 0, 0), 'lid.L': (14, 0, 0), 'lid.R': (14, 0, 0), 'head': (-22, 0, 6)},
+    54: {'jawU': (-9, 0, 0), 'jawL': (9, 0, 0), 'lid.L': (6, 0, 0), 'lid.R': (6, 0, 0)},
+}
+
+
+def summon_fx(B):
+    return [('fx_dust', 16, 28, lambda f, t: ((0, 0, .12 + .5 * t - .3 * t * t), (0, 0, 70 * t), (.8 + .7 * t ** .5) * (1 - float(smoothstep(t, .6, 1))))),
+            ('fx_clash', 28, 40, lambda f, t: ((0, 0, 1.2), (0, 0, 0), (.6 + 1.1 * t ** .6) * (1 - float(smoothstep(t, .7, 1)))))]
+
+
+S.clip('summon', 62, SUM, fx=summon_fx)
 S.clip('defend', 68, DEF, fx=defend_fx, guard=(15, 44))
 
 if __name__ == '__main__':

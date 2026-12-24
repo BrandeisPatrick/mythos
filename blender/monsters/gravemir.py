@@ -482,6 +482,9 @@ class Rig:
             R = rotm(get(b, (0, 0, 0))) @ rotm(s.st.get(b, (0, 0, 0)))
             l = np.asarray(get(b + '@', (0, 0, 0)), float) + s.st.get(b + '@', (0, 0, 0))
             sc = get(b + '*', s.st.get(b + '*', 1.0))
+            q = get(b + '!', s.st.get(b + '!')) if b not in s.limbs else None
+            if q is not None:  # aimed: what was up points along q[:3], what was in front along q[3:]
+                R = basis(q[:3], q[3:]) @ basis((0, 0, 1), (0, -1, 0)).T @ R
             if b in loc:  # solved as part of a limb
                 R = loc[b][0]
             M = np.eye(4)
@@ -587,6 +590,10 @@ class Rig:
                 return v
             return get
         raw = [s.fk(getter(f)) for f in range(L + 1)]
+        for b, (src, k) in getattr(s, 'follow', {}).items():   # a bone that takes part of another one's turn
+            for D, loc in raw:
+                q = Matrix([list(r) for r in loc[src][0]]).to_quaternion()
+                loc[b] = (np.array(Matrix.Identity(3).to_quaternion().slerp(q, k).to_matrix()), loc[b][1], loc[b][2])
         for c in s.springs:
             s.trail(raw, c, L, loop)
         out = {}
@@ -1344,6 +1351,38 @@ PARK_AT = lambda f: V(0, .1, 1.0)
 for n in PARK:
     PARK[n] = PARK_AT
 rig.clip('defend', 62, K_, T, guard=(10, 45))
+
+# ================================================================ summon: he kneels at his own stone, looks up, and rises
+kneel = {'hips': (10, 0, 6), 'hips@': (0, .02, -.44), 'waist': (8, 0, 4), 'chest': (8, 0, 4), 'neck': (8, 0, 0), 'head': (24, 0, -8), 'jaw': (-4, 0, 0),
+         'hand.L>': LH(.06, -.72, .80), 'hand.L!': aim_((0, .05, 1), (0, -1, .05)), 'hand.R>': RH(-.66, -.46, 1.02), 'hand.R!': aim_((-.02, -.06, 1), (-.45, -1, 0))}
+K_ = {0: kneel, 14: kneel, 21: {**kneel, 'neck': (-4, 0, 0), 'head': (-14, 0, -6), 'jaw': (8, 0, 0)},
+      32: {'hips': (-2, 0, 0), 'hips@': (0, .02, .03), 'waist': (-3, 0, 0), 'chest': (-8, 0, -4), 'neck': (0, 0, 0), 'head': (-4, 0, 2), 'jaw': (16, 0, 0), 'pad.R': (0, 34, 0),
+           'hand.L>': LH(.52, -.60, 1.26), 'hand.L!': aim_((0, .08, 1), (.3, -1, 0)), 'hand.R>': RH(-.80, -.34, 1.80), 'hand.R!': aim_((-.10, .06, 1), (-.45, -1, 0))},
+      36: {'hips': (-2, 0, 0), 'hips@': (0, .02, .035), 'chest': (-9, 0, -4), 'head': (-4, 0, 2), 'pad.R': (0, 36, 0),
+           'hand.L>': LH(.53, -.60, 1.28), 'hand.L!': aim_((0, .08, 1), (.3, -1, 0)), 'hand.R>': RH(-.80, -.32, 1.84), 'hand.R!': aim_((-.10, .08, 1), (-.45, -1, 0))},
+      41: {'hips': (4, 0, 0), 'hips@': (0, 0, -.09), 'waist': (3, 0, 0), 'chest': (7, 0, 2), 'head': (-8, 0, 0), 'jaw': (0, 0, 0), 'pad.R': (0, 0, 0),
+           'hand.L>': LH(.52, -.52, 1.00), 'hand.L!': aim_((0, .10, 1), (.28, -1, 0)), 'hand.R>': RH(-.80, -.46, 1.03), 'hand.R!': aim_((-.06, -.08, 1), (-.45, -1, 0))},
+      48: {'hips': (1, 0, 0), 'hips@': (0, 0, -.02), 'chest': (1, 0, 0), 'head': (-2, 0, 0), 'hand.R>': RH(-.80, -.43, 1.06)}}
+T = {'foot.R>': {0: (.02, .30, .10), 21: (.02, .30, .10), 27: (0, .16, .10), 32: (0, 0, 0)}, 'foot.R': {0: (48, 0, 0), 21: (48, 0, 0), 32: (0, 0, 0)},
+     'foot.L>': {0: (0, -.10, 0), 32: (0, -.10, 0), 44: (0, -.10, 0), 48: (0, -.05, .06), 52: (0, 0, 0)},
+     'eye+*': {0: (1, 1, .06), 14: (1, 1, .06), 21: 1.15, 30: 1., 58: 1.}, 'belly*': {0: .55, 14: .6, 30: 1.2, 44: 1.1, 58: 1.}}
+put(T, 'fx_ward', {0: (0, -.05, .03), 58: (0, -.05, .03)}, {4: OFF, 14: .9, 30: 1.02, 41: 1.12, 49: OFF})
+T['fx_ward'] = {0: (0, 0, -60), 58: (0, 0, 40)}
+put(T, 'fx_ring', {0: (-.55, -.45, .05), 58: (-.55, -.45, .05)}, {39: OFF, 42: .8, 48: 1.9, 52: OFF})
+for i, n in enumerate(HANDS[1:5]):              # the dead lift him to his feet
+    x, y, z, k = ((.95, .35, 24, .95), (-.95, .40, -24, .95), (.62, 1.0, 40, .75), (-.62, 1.05, -40, .75))[i]
+    put(T, n, {0: (x, y, -.2 * k), 8 + i: (x, y, -.2 * k), 18 + i: (x, y, .30 * k), 31: (x, y, .34 * k), 39: (x, y, -.25 * k), 58: (x, y, -.25 * k)}, {8 + i: OFF, 16 + i: k, 31: k * 1.08, 40: OFF})
+    T[n] = {0: (10, 0, z), 31: (-6, 0, z), 58: (24, 0, z)}
+for i, n in enumerate(CLOD):
+    q = 2 * math.pi * i / 8 + .3
+    a_ = V(-.55, -.45, 0)
+    throw(T, n, 40, a_ + V(.12 * math.cos(q), .12 * math.sin(q), .05), a_ + V(.80 * math.cos(q), .75 * math.sin(q), .06), .30 + .08 * (i % 3), 51)
+    T[n + '@'][58] = T[n + '@'][51]
+PARK_AT = lambda f: V(0, .05, .9)
+for n in PARK:
+    PARK[n] = PARK_AT
+rig.clip('summon', 58, K_, T)
+
 
 def card():
     """The stone in front, the spade drawn back, the dead behind him."""

@@ -1720,6 +1720,46 @@ def defend_fx(B):
 
 make('defend', L_DEF, DEF, fx=defend_fx, guard=(20, 46))
 
+# ================================================================ summon: kneels inside his own wings, throws them open, plants the scales
+
+L_SUM, PLANT = 64, 46
+kneel = dict(fl=(.30, -.46, .17, 12, 0, 0), fr=(-.32, .52, .27, -20, 38, 0), kl=(.35, -1, 0), kr=(-.45, -1, -.1), sg=(-.74, -.62, 1.80), st=(0, 0, 0),
+             al=(.30, -.86, 2.10), dl=(-.6, -.6, .5), nl=(.3, -1, .1), cl=(20, 24), pl=(1, .3, -.6), wr=(3, 26, -24), wf=(-62,), hb=(0,))
+SUM = {
+    0: dict(hp=(.0, .06, 1.16), hr=(10, 0, -4), cr=(26, 0, -6), er=(30, 0, -4), ea=(24,), **kneel),
+    16: dict(hp=(.0, .06, 1.15), hr=(10, 0, -4), cr=(27, 0, -6), er=(29, 0, -4), ea=(24,), **kneel),
+    25: dict(hp=(.0, .06, 1.18), hr=(8, 0, -4), cr=(22, 0, -5), er=(-6, 0, 0), ea=(0,), **kneel),
+    38: dict(hp=(-.01, .03, 1.655), hr=(-2, 0, 0), cr=(-9, 0, 0), er=(-16, 0, 3), sg=(-1.02, -.52, 2.62), st=(-4, 0, 10), al=(.92, -.36, 2.30), dl=(.5, -.7, .4), nl=(.2, .3, -1), wr=(-10, -20, 10), wf=(26,), ea=(-10,), hb=(0,),
+             fl=(.29, -.16, .17, 14, 0, 0), fr=(-.30, .16, .17, -26, 0, 0)),
+    41: dict(hp=(-.01, .03, 1.66), cr=(-9, 0, 0), er=(-15, 0, 4), sg=(-1.02, -.52, 2.64), st=(-4, 0, 10), al=(.92, -.38, 2.30), wr=(-11, -21, 11), wf=(28,), hb=(0,)),
+    PLANT: dict(hp=(.0, .02, 1.57), hr=(4, 0, -5), cr=(9, 0, -7), er=(-10, 0, 7), sg=(-1.14, -.40, GZ), bt=(12,), wr=(3, 8, -4), wf=(6,), hb=(.3,)),
+    52: dict(hp=(.0, .02, 1.64), cr=(1, 0, -6), bt=(-14,), wr=(-2, -4, 2), wf=(6,), hb=(1.25,)),
+    57: dict(bt=(0,), hb=(1,)),
+}
+
+
+def arrive(f, c):
+    """The last frames run into the first breath of the idle clip."""
+    if f > L_SUM - 12:
+        w, c2 = float(smoothstep(f, L_SUM - 12, L_SUM)), breathe(0, {n: np.array(v, float) for n, v in c.items()})
+        c = {n: c[n] + (c2[n] - c[n]) * w for n in c}
+    return c
+
+
+def summon_fx(B):
+    up = lambda f, a, b: float(smoothstep(f, a, b))
+    pan = lambda f: np.array(B[f].X['heart']) + V(0, 0, .02)
+    foot = V(-1.14, -.40, .04)
+    crown = lambda f: V(0, .55, 3.95 + .20 * up(f, 26, 40))
+    return [('fx_ground', 14, 61, lambda f, t: (V(0, -.02, .02), (0, 0, 70 * t), 1.75 * up(f, 13, 26) * (1 - up(f, 54, 61)))),
+            ('fx_sun', 27, 56, lambda f, t: (crown(f), (0, 0, 0), 1.25 * up(f, 26, 36) * (1 - up(f, 49, 56)))),
+            ('fx_shock', PLANT, PLANT + 10, lambda f, t: (foot, (0, 0, 0), (.4 + 1.5 * t ** .6) * (1 - smoothstep(t, .75, 1)))),
+            ('fx_grain', PLANT, PLANT + 13, lambda f, t: (foot + (0, 0, .3 + .5 * t - .9 * t * t), (0, 0, 50 * t), (.3 + .75 * t ** .55) * (1 - smoothstep(t, .7, 1)))),
+            ('fx_beat2', 50, 58, lambda f, t: (pan(f), (0, 0, 0), (.5 + 1.1 * t ** .7) * (1 - smoothstep(t, .6, 1))))]
+
+
+make('summon', L_SUM, SUM, arrive, fx=summon_fx)
+
 declutter()
 if '--count' in sys.argv:
     t = {}

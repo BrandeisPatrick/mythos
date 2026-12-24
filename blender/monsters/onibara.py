@@ -527,9 +527,9 @@ class Chain:
             B.face(b, mq(basis(x[i + 1] - x[i], f) @ basis(s.rest[i + 1] - s.rest[i], s.fc).T))
 
 
-def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=None):
+def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=None, fresh=False):
     """Solve every frame, let the soft parts swing, return the poses. Their controls: c[name] = extra curl.
-    jumps: (from, to) frames in which the body is out of sight and the soft parts simply travel with it."""
+    jumps: (from, to) frames in which the body is out of sight and the soft parts simply travel with it. fresh: does not open in the stance."""
     cs = [fn(f) for f in range(L + 1)]
     body = [solve(c) for c in cs]
     G = {k: np.array([s.goal(B, c.get(k)) for B, c in zip(body, cs)]) for k, s in chains.items()}
@@ -541,6 +541,10 @@ def bake(solve, fn, L, chains, loop=False, caps=lambda B: {}, jumps=(), after=No
         else:
             s.x, s.p = s.home[0].copy(), s.home[1].copy()
             first = False
+        if fresh:                                      # the clip opens in a pose of its own: let the soft parts settle into it
+            s.x, s.p = G[k][0].copy(), G[k][0].copy()
+            for j in range(160):
+                s.step(G[k][0], 0, 1 / 120, 60, caps(body[0]))
         for r in range(5 if loop else 1):
             out = [s.x.copy()]
             for f in range(L):
@@ -1271,6 +1275,38 @@ m.clip('defend', L, keys, guard=(16, 48))
 rest = keys_of(idle, range(0, IDLE + 1, 2), ST)
 park(rest, IDLE, lambda f: (0, .03, 1.6))
 m.clip('idle', IDLE, rest, loop=True)
+
+# ================================================================ summon: he rises from a deep squat, stamps, and the rose of fire opens round him
+L = 66
+sq = dict(hips=(0, .16, -.66, 20, 0, -6), waist=(12, 0, 2), chest=(14, 0, 4), head=(30, 0, 0), hr=(-1.02, -.72, 1.20), pr=(-.9, .3, .1), sr=(-.42, -.88, .04), hl=(.90, -.62, 1.04), pl=(.9, .4, .1), sl=(-.35, -.85, .10), fl=(.36, -.14, 0, 0, 34), fr=(-.36, .10, 0, 0, -40), kl=(.75, -1, 0), kr=(-.85, -1, 0))
+K = {0: sq, 9: sq,
+     17: dict(hips=(0, .10, -.40, 8, 0, -6), waist=(4, 0, 2), chest=(2, 0, 4), head=(-2, 0, 0), hr=(-1.10, -.62, 1.66), sr=(-.62, -.62, .42), hl=(.96, -.50, 1.36), fl=(.32, -.14, 0, 0, 30), fr=(-.32, .11, 0, 0, -37)),
+     24: dict(hips=(.22, .02, -.18, 2, 14, -4), waist=(0, -6, 0), chest=(0, -8, 4), head=(4, 4, 0), hl=(1.00, -.46, 1.66), fl=(.28, -.14, 0, 0, 27), fr=(-.66, -.06, .40, 10, -40), hr=(-1.14, -.42, 2.12), sr=(-.76, -.24, .60), sway=(4, 6, 0)),
+     29: dict(hips=(.36, .0, -.10, 0, 22, -4), waist=(0, -8, 0), chest=(-4, -12, 6), head=(8, 6, 0), hl=(1.16, -.40, 1.90), fl=(.26, -.14, 0, 0, 26), fr=(-1.02, -.14, .86, 14, -44), hr=(-1.16, -.36, 2.22), sr=(-.80, -.20, .55), sway=(6, 10, 0)),
+     31: dict(hips=(.36, .0, -.09, 0, 22, -4), fr=(-1.04, -.14, .92, 14, -44)),
+     36: dict(hips=(-.04, .02, -.48, 10, -2, 0), waist=(6, 0, 0), chest=(8, 0, 0), head=(-6, 0, 0), hl=(1.02, -.66, 1.22), fr=(-.34, .06, 0, 0, -36), hr=(-1.06, -.62, 1.82), sr=(-.60, -.40, .70), sway=(-6, -4, 0)),
+     46: dict(hips=(0, .02, -.34, 6, 0, -4), waist=(2, 0, 0), chest=(-4, 0, 2), head=(-4, 0, 0), hl=(1.04, -.52, 1.46), fr=(-.34, .06, 0, 0, -36), hr=(-1.10, -.52, 2.04), sway=(3, 3, 0)),
+     58: dict(hips=(0, .06, -.29, 7, 0, -8), fr=(-.28, .11, 0, 0, -34))}
+smn = bake(solve, controls(STANCE, K, L, lambda f, c: c), L, chains, False, caps, fresh=True)
+keys = keys_of(smn, range(0, L + 1), ST)
+for f, k in ((35, HIDDEN), (37, .9), (40, 1.7), (44, 2.2), (46, HIDDEN)):
+    keys[f]['fx_stamp'] = dict(scale=(k, 1, k) if k > .01 else HIDDEN)
+for i, (n, d_) in enumerate(dust):
+    for f, k, sc in ((35, .3, HIDDEN), (37, .8, 1), (40, 1.25, 1.15), (44, 1.6, .8), (48, 1.8, HIDDEN)):
+        keys[f][n] = dict(loc=tuple(d_ * k), scale=sc, rot=(0, 0, (f - 35) * (6 if i % 2 else -6)))
+for r_, (n, w0, h0) in enumerate(((fire[0], 1.62, 1.15), (fire[1], 1.75, .62))):       # two rings of petals, wide enough to stand round him
+    s, e = 36 + r_, 50 + r_
+    for f in range(s, e + 7):
+        up = float(smoothstep(f, s, s + 5)); dn = 1 - float(smoothstep(f, e, e + 6))
+        w = w0 * (.55 + .45 * up) * (.80 + .20 * dn)
+        h = h0 * up * dn * (1 + .07 * math.sin(f * 1.35 + r_ * 1.7))
+        keys[f][n] = dict(scale=(w, max(h, .015), w) if f not in (s, e + 6) else HIDDEN, loc=tuple(-HIT), rot=(0, 0, (22 if r_ else -18) * (f - s) / 16))
+for i, (n, dr) in enumerate(sparks):
+    for f, t in ((37, 0), (39, .22), (43, .60), (47, .90), (51, 1.15)):
+        o = V(dr[0], dr[1], 0) * 1.5
+        keys[f][n] = dict(loc=tuple(-HIT + o + dr * V(.8, .8, 1.9) * t - V(0, 0, 2.6 * t * t)), scale=HIDDEN if t in (0, 1.15) else 1.1 - .4 * t)
+park(keys, L, lambda f: (0, 0, 1.4))
+m.clip('summon', L, keys, land=36)
 
 if __name__ == '__main__':
     if '--count' in sys.argv:
