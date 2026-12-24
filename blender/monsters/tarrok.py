@@ -346,7 +346,7 @@ class Hunter(Human):
             if g.fx or getattr(g, 'keep', None) or getattr(g, 'brush', None) or n < 260 or g.mat == 'gem':
                 continue
             old, w = g.v.copy(), g.w
-            _modify(g, 'DECIMATE', ratio=.51)
+            _modify(g, 'DECIMATE', ratio=.495)
             g.chart = None
             if w[0] == 'map':
                 kd = KDTree(len(old))
@@ -517,8 +517,9 @@ def skull_paint(p, q):
     c = lay(c, B0, smoothstep(-v[:, 2], .02, .34) * smoothstep(v[:, 1], -1.2, -.5) * .5)
     for y0, w in ((-.84, .034), (-1.00, .030), (-1.15, .026)):         # war paint: three bars across the snout
         c = lay(c, OCH, edge(w - np.abs(v[:, 1] - y0 + .34 * ax_), .006) * (v[:, 2] > -.13 - .30 * (-v[:, 1] - .8)))
-    for y0, w in ((-.06, .030), (.10, .034), (.27, .036)):             # and three more over the crown, for those who look down on him
-        c = lay(c, C1, edge(w * np.clip((.40 - ax_) / .16, 0, 1) - np.abs(v[:, 1] - y0 + .42 * ax_), .006) * (v[:, 2] > .30))
+    for x0, y0, y1 in ((.105, -.12, .50), (.215, -.02, .40), (.320, .08, .30)):      # long strokes that run back over the crown
+        t = np.clip((v[:, 1] - y0) / (y1 - y0), 0, 1)
+        c = lay(c, C1, edge(.030 * np.sqrt(np.clip(4 * t * (1 - t), 0, 1)) - np.abs(ax_ - x0 * (1 - .25 * t)) - 1e-3, .006) * (v[:, 2] > .20))
     d = np.min([f(p)[0] for f in cuts], 0)
     c = lay(c, OCH, edge(.052 * U - np.min([f(p)[0] for f in cuts[:2]], 0), .002) * (v[:, 1] < -.2) * .9)      # red round the sockets
     return lay(c, '#070403', edge(.006 * U - d, .0025))
@@ -879,7 +880,7 @@ for i in range(9):                                                      # smooth
     d = unit(A(cos(a), sin(a) * .8 - .1, .55 + .25 * (i % 3)))
     n = fxb(f'fx_chip{i}', HP)
     g = ball((.055, .055, .13), 10, 7).aim(HP, d)
-    m.add((g.paint(B2).use('bone') if i % 3 else g.paint(AMBER).use('glow:' + AMBER)), n)
+    m.add((g.paint(B2).use('bone') if i % 3 else g.paint(AMBER).use('glow:' + AMBER)), n, fx=not i % 3)
     CHIP.append(d)
 # the guard: a rib cage of light that shuts round him, a sternum, a ring on the ground
 RIBS = []
@@ -893,7 +894,7 @@ for k in range(6):
         t = np.linspace(0, 1, 26)
         g = tube(P, .058 * (1.05 - .62 * t) * (.7 + .5 * sin(pi * t)), 7, 1, sharp=180)
         g.col[:, :3] = ramp([(0, AMBER), (.6, HOTT), (1, PALE)], np.clip(-(g.v[:, 1] - .9) / 2.2, 0, 1))
-        m.add(g.use('glow:' + HOTT), n)
+        m.add(g.use('glow:' + HOTT), n, fx=True)
         N_ = P - A(0, -.18, 0) - P * [0, 0, 1]; N_ /= np.linalg.norm(N_, axis=1, keepdims=True)
         up_ = np.outer(sin(pi * np.clip(t, .03, .97)) ** .5, UP)
         v = np.vstack([P - up_ * .16, P, P + up_ * .16])
@@ -904,9 +905,9 @@ for k in range(6):
 fxb('fx_spine', (0, 1.0, .3))
 for k in range(9):
     z = .42 + .29 * k
-    m.add(ball((.085, .075, .10), 12, 8).move(0, 1.0 - .02 * k, z).paint(HOTT).use('glow:' + HOTT), 'fx_spine')
+    m.add(ball((.085, .075, .10), 12, 8).move(0, 1.0 - .02 * k, z).paint(HOTT).use('glow:' + HOTT), 'fx_spine', fx=True)
 fxb('fx_stern', (0, -1.36, 1.75))
-m.add(sweep(np.array([(0, -1.34, z) for z in np.linspace(2.45, .95, 9)]), FRONT, np.array([.10, .10, .075, .07, .07, .065, .06, .05, .02]), .035, 0, 14).paint(PALE).use('glow:' + HOTT), 'fx_stern')
+m.add(sweep(np.array([(0, -1.34, z) for z in np.linspace(2.45, .95, 9)]), FRONT, np.array([.10, .10, .075, .07, .07, .065, .06, .05, .02]), .035, 0, 14).paint(PALE).use('glow:' + HOTT), 'fx_stern', fx=True)
 fxb('fx_floor', (0, -.15, .04)); m.add(disc_ring(1.62, .20, 80, HOTT, AMBER, 1, 0).move(0, -.15, .04), 'fx_floor')
 fxb('fx_floor2', (0, -.15, .05)); m.add(disc_ring(1.95, .09, 80, PALE, AMBER, .9, .1).move(0, -.15, .05), 'fx_floor2')
 BL = A(0, -1.50, 1.75)
