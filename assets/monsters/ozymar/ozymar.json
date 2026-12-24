@@ -12,20 +12,20 @@
   "lore": "He was granted one hour to live and has not yet permitted it to end. Those who ask him the time are given exactly as much as remains to them.",
   "model": "ozymar.glb",
   "art": "ozymar_art.png",
-  "tris": 119440,
+  "tris": 119944,
   "bones": 67,
   "size": [
-    2.56,
-    2.24,
+    2.54,
+    2.23,
     2.66
   ],
   "min": [
-    -1.28,
+    -1.27,
     -0.85,
     0.07
   ],
   "max": [
-    1.28,
+    1.27,
     1.39,
     2.73
   ],

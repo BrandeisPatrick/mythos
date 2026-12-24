@@ -1,0 +1,54 @@
+{
+  "slug": "sprocket",
+  "name": "Sprocket, Spring-Heeled Courier",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#7df2dc",
+  "range": "melee",
+  "reach": 3.1,
+  "lore": "No door was ever locked quickly enough to keep her letters out. She has delivered every message but one, and that one is addressed to you.",
+  "model": "sprocket.glb",
+  "art": "sprocket_art.png",
+  "tris": 169748,
+  "bones": 88,
+  "size": [
+    1.4,
+    1.17,
+    2.33
+  ],
+  "min": [
+    -0.83,
+    -0.33,
+    0.0
+  ],
+  "max": [
+    0.57,
+    0.84,
+    2.33
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    }
+  },
+  "_warn": []
+}
