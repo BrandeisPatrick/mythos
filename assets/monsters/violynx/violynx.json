@@ -1,0 +1,53 @@
+{
+  "slug": "violynx",
+  "name": "Violynx, String Duellist",
+  "deck": "Band",
+  "attribute": "LIGHT",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2100,
+  "accent": "#ffe08a",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "He gives every rival the choice of the tune. None has yet asked for a long one, and he has been too polite to say that it makes no difference.",
+  "model": "violynx.glb",
+  "art": "violynx_art.png",
+  "tris": 169586,
+  "bones": 90,
+  "size": [
+    1.29,
+    1.65,
+    2.65
+  ],
+  "min": [
+    -0.53,
+    -1.09,
+    0.0
+  ],
+  "max": [
+    0.76,
+    0.56,
+    2.65
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.567
+      ]
+    }
+  },
+  "_warn": []
+}

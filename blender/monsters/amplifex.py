@@ -503,17 +503,28 @@ m.add(star(.40, 4, .09, '#ffffff', '#ffb8dd').rot(0, 0, 45).aim(SP + GF * .02, G
 # the last ring breaks: a crown of curling waves, a floor of bars, a ring on the stones
 FL = A(0, -6.35, .05)
 fxb('fx_crown', FL); fxb('fx_crown2', FL)
-for b_, cnt, L_, W_, op, off_ in (('fx_crown', 12, 1.75, .70, 34, 0), ('fx_crown2', 9, 1.25, .56, 14, .3)):
-    for i in range(cnt):
-        a_ = 2 * pi * i / cnt + off_
-        d = A(cos(a_), sin(a_), 0)
-        o_ = math.radians(op)
-        g = petal(FL + d * (.62 if cnt > 9 else .30), d * sin(o_) + UP * cos(o_), d * cos(o_) - UP * sin(o_), L_, W_, -18, bud(10, .55, .55, .45), .03, -.28, 9, -96)
-        g.col[:, :3] = ramp([(0, '#8a0a4c'), (.45, '#f01c86'), (.8, '#ff8cc8'), (1, '#ffffff')], g.t)
-        g.col[:, 3] = .97
-        m.add(g.use('fx'), b_)
+for b_, r0, hgt, over, wob, nw in (('fx_crown', 1.02, 1.18, .62, .13, 9), ('fx_crown2', .40, .74, .42, .10, 7)):      # a wave that rises in a ring and breaks outwards
+    q_ = np.linspace(0, 1, 15)
+    ang = np.radians(np.interp(q_, [0, .35, .6, .8, 1], [38, 68, 100, 165, 235]))        # the way the water runs: out, up, over, down, in
+    st_ = np.stack([-cos(ang) * -1, sin(ang)], 1)
+    pr = np.vstack([[0, 0], np.cumsum((st_[1:] + st_[:-1]) / 2, 0)])
+    pr[:, 0] = np.interp(q_, [0, .35, .6, .8, 1], [0, .28, .52, .86, 1.0]) * over; pr[:, 1] = np.interp(q_, [0, .35, .6, .8, 1], [0, .62, .98, .96, .70]) * hgt
+    pr = spline(pr[::2], 2)
+    n_ = 56
+    t_ = np.linspace(0, 2 * pi, n_, endpoint=False)
+    v, c = [], []
+    for k, (x, z) in enumerate(pr):
+        f = k / (len(pr) - 1)
+        w_ = 1 + wob * cos(nw * t_ + .8 * f) * f
+        r_ = r0 + x * w_
+        v.append(np.stack([r_ * cos(t_), r_ * sin(t_), z * w_], 1) + FL)
+        c.append(np.tile(np.append(ramp([(0, '#7a0842'), (.45, '#ee1a82'), (.74, '#ff7abf'), (.90, '#ffe3f2'), (1, '#ffffff')], np.array([f]))[0], .97), (n_, 1)))
+    m_ = len(pr)
+    f_ = [(k * n_ + a, k * n_ + (a + 1) % n_, (k + 1) * n_ + (a + 1) % n_, (k + 1) * n_ + a) for k in range(m_ - 1) for a in range(n_)]
+    m.add(Geo(np.vstack(v), f_, np.vstack(c), mat='fx', sharp=180), b_)
+m.add(star(.95, 6, .12, '#ffffff', '#ff9ed2').aim(FL + UP * .10, UP, FRONT), 'fx_crown2')
 fxb('fx_floor', FL)
-m.add(disc_ring(1.05, 1.03, 48, '#ff2f9a', '#ffffff', .95, .98).move(*(FL + UP * .02)), 'fx_crown')
+m.add(disc_ring(1.06, .68, 56, '#8a0a4c', '#ff2f9a', .95, .90).move(*(FL + UP * .02)), 'fx_crown')
 m.add(disc_ring(1.95, .20, 72, '#ffffff', '#ff3fa6', .95, .2).move(*FL), 'fx_floor')
 m.add(disc_ring(1.55, .10, 72, '#ff9ed2', '#ff3fa6', .9, .2).move(*FL), 'fx_floor')
 for i in range(32):
