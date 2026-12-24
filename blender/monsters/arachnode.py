@@ -19,20 +19,6 @@ RED = 'glow:#ff1f3c'
 
 forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .001)  # even paint, no pattern at all
 
-_plain_bake = forge._bake_material
-
-
-def _clean_bake(*a):
-    """The bake's own crease shading leaves grain on wide shells; the shading per vertex is enough here (from voltlynx)."""
-    out = _plain_bake(*a)
-    for n in out[0].node_tree.nodes:
-        if n.type == 'AMBIENT_OCCLUSION':
-            n.inputs['Distance'].default_value = .001
-    return out
-
-
-forge._bake_material = _clean_bake
-
 # dark, middle, light, material, surface
 PAL = {
     'W': ('#cfc3b4', '#f7f0e2', '#ffffff', 'bone', ('gloss', 1, .5)),   # off-white armour

@@ -19,20 +19,6 @@ LIGHT = 'glow:#ffc93a'
 
 forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .001)  # even paint, no pattern at all
 
-_plain_bake = forge._bake_material
-
-
-def _clean_bake(*a):
-    """The bake's own crease shading leaves grain on wide shells; the shading per vertex is enough here (from voltlynx)."""
-    out = _plain_bake(*a)
-    for n in out[0].node_tree.nodes:
-        if n.type == 'AMBIENT_OCCLUSION':
-            n.inputs['Distance'].default_value = .001
-    return out
-
-
-forge._bake_material = _clean_bake
-
 # dark, middle, light, material, surface
 PAL = {
     'W': ('#cdbfae', '#f8efdf', '#ffffff', 'bone', ('gloss', 1, .5)),   # white wall and shell
@@ -747,7 +733,7 @@ put('shell', paint(inner, 'N', 1, lo=.3, hi=-.4))
 c0, r0 = coil(np.array(T0))
 lip = [tuple(p) for p in coil_raw(np.linspace(0, 360, 48, endpoint=False), np.full(48, T0))]
 lipc = np.array(lip) - c0
-sec = [(-.075, .01), (-.02, .060), (.055, .050), (.085, .0), (.055, -.045), (-.02, -.045), (-.075, -.03)]  # rolled lip: along the tube, outwards
+sec = [(-.050, .004), (-.015, .030), (.028, .026), (.045, .0), (.028, -.030), (-.015, -.032), (-.050, -.020)]  # rolled lip: along the tube, outwards
 dt = coil(np.array(T0 + 1e-3))[0] - c0
 dt /= np.linalg.norm(dt)
 sec = spline(np.array(sec + [sec[0]]), 3)[:-1]
@@ -757,12 +743,12 @@ g = Geo(v, [(i * k + j, i * k + (j + 1) % k, ((i + 1) % 48) * k + (j + 1) % k, (
 vol = sum(np.dot(g.v[q[0]] - c0, np.cross(g.v[q[1]] - g.v[q[0]], g.v[q[2]] - g.v[q[0]])) for q in g.f)
 if np.dot(np.cross(g.v[g.f[1][1]] - g.v[g.f[1][0]], g.v[g.f[1][2]] - g.v[g.f[1][0]]), lipc[0]) < 0:
     g.f = [q[::-1] for q in g.f]
-put('shell', paint(g, 'W', *ZS))
+put('shell', paint(g, 'Y', 2))
 TS1 = T0 + .035
 put('shell', [patch(coil_s, 22, 58, TS1, 1.78, 'R', nt=120, nu=7, shade=ZS), patch(coil_s, -60, -24, TS1, 1.05, 'R', nt=90, nu=7, shade=ZS),
               patch(coil_s, 66, 71, TS1, 1.70, 'Y', h=.020, nt=110, nu=2, shade=ZS), patch(coil_s, -20, -15.5, TS1, 1.1, 'Y', h=.016, nt=90, nu=2, shade=ZS),
               patch(coil_s, 14, 18, TS1, 1.70, 'Y', h=.016, nt=110, nu=2, shade=ZS)])
-for i in range(9):  # portholes in a row round the widest whorl, evenly smaller
+for i in range(7):  # portholes in a row round the widest whorl, evenly smaller
     t = .05 + .098 * i
     P, N = coil_s(np.array(-.5), np.array(t))
     r = .078 * math.exp(-.55 * (t - T0)) + .012
@@ -875,7 +861,7 @@ for q, sd in SIDES:
     put('eye2' + q, [lat([(.086, zs(.086) - .002), (.080, zs(.080) + .006), (.044, zs(.044) + .007)], 28, 'T'), lat([(.050, zs(.05) + .004), (.044, zs(.044) + .010), (0, zs(0) + .010)], 24, 'K')], F)
     put('eye2' + q, paint(ball(.018, 12, 8), 'W').move(.028 * sd, -.030, zs(.04) + .012), F)
     # upper lid: a blue cap, lower towards the middle
-    n_ = np.array([-.42 * sd, -.10, .90])
+    n_ = np.array([-.40 * sd, .12, .90])
     th = np.radians(np.linspace(80, 0, 14))
     cap = lat([(.108, .012), (.124, .014)] + [(.1275 * math.sin(t), .1275 * math.cos(t)) for t in th], 40, 'B')
     put('lid' + q, cap, at(tuple(e), n_))
@@ -1055,7 +1041,7 @@ def cloud(n, R, size, z, seed):
         a = 2 * math.pi * (i + seed) / n
         k = 1 + .16 * math.sin(i * 2.4 + seed * 9)
         g = ball((size * 1.25 * k, size * k, size * .92 * k), 20, 12).rot(0, 0, math.degrees(a) + 90).move(R * math.cos(a), R * math.sin(a), z + .05 * math.sin(i * 1.7))
-        e.append(g.grad('#a9bdea', '#ffffff', 'z', lo=z - size * .7, hi=z + size * .75, a0=1, a1=1))
+        e.append(g.grad('#4a68b8', '#c9dbf6', 'z', lo=z - size * .75, hi=z + size * 1.0, a0=1, a1=1))
 
 
 cloud(20, 1.66, .36, .20, 0)
@@ -1308,4 +1294,4 @@ if __name__ == '__main__':
         k = g.w[1][0].split('.')[0]
         n[k] = n.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print('by bone', sorted(n.items(), key=lambda kv: -kv[1])[:24])
-    m.finish(ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=42, yaw=32, pitch=14, zoom=1.15))
+    m.finish(ao=.16 if '--draft' not in sys.argv else 0, card=dict(clip='attack', frame=42, yaw=30, pitch=10, zoom=1.24, shift=(-.02, -.045)))
