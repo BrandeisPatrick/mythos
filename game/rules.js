@@ -162,7 +162,7 @@ export class Duel {
     for (const p of this.side) { // the opening hand always holds the deck's own spell
       const i = p.deck.findIndex((c) => c.kind === 'way'); if (i >= RULES.hand) [p.deck[i], p.deck[RULES.hand - 1]] = [p.deck[RULES.hand - 1], p.deck[i]];
       const low = (c) => c.type === 'monster' && !this.tier(c), j = p.deck.findIndex(low); // and, for both players alike, a monster that can be summoned at once
-      const k = p.deck[0].kind === 'way' ? 1 : 0; if (j >= RULES.hand) [p.deck[j], p.deck[k]] = [p.deck[k], p.deck[j]];
+      if (j >= RULES.hand) { const k = p.deck[0].kind === 'way' ? 1 : 0; [p.deck[j], p.deck[k]] = [p.deck[k], p.deck[j]]; }
       p.hand = p.deck.splice(0, RULES.hand);
     }
   }
@@ -235,7 +235,7 @@ export class Duel {
   cost(card, p = this.player) { const n = RULES.tributes(this.info(card).level); return n === 2 && this.is(p, 'Dragon') ? 1 : n; }
   // A monster comes from the deck or the graveyard without a summon.
   rise(p, c, pos, from, z = this.free(p)) {
-    this.side[p].field[z] = { id: c.id, slug: c.slug, pos, hidden: false, attacked: false, turned: true, plus: 0, guard: 0 };
+    this.side[p].field[z] = { id: c.id, slug: c.slug, pos, hidden: false, attacked: false, turned: true, plus: 0, guard: 0, ...this.late };
     return { e: 'rise', p, z, slug: c.slug, from };
   }
   // Where in your deck a monster of the same size waits (up: one, for the next size), or -1. Who is stuck stays.
@@ -278,9 +278,10 @@ export class Duel {
     return (h * 0x100000 + (g >>> 12)).toString(36);
   }
 
-  // ---- main phase
+  // ---- cards are played before the battle and after it; whoever arrives after the first attack waits until the next turn
+  get late() { return this.phase === 'battle' ? { late: this.turn } : {}; }
   canSummon(card) {
-    if (card.type !== 'monster' || (this.me.summoned && !this.me.more) || this.me.barred || this.phase !== 'main') return false;
+    if (card.type !== 'monster' || (this.me.summoned && !this.me.more) || this.me.barred || this.winner !== null) return false;
     const cost = this.cost(card), have = this.me.field.filter(Boolean).length;
     return cost ? have >= cost : have < RULES.zones;
   }
@@ -295,7 +296,7 @@ export class Duel {
     const z = zone ?? this.free(this.player);
     this.need(z !== undefined && !p.field[z], 'That zone is taken.');
     p.hand.splice(i, 1); if (p.summoned) p.more--; p.summoned = true;
-    p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0, dash: !hidden && this.is(this.player, 'Racer') ? this.n(this.player) : 0 };
+    p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0, dash: !hidden && this.is(this.player, 'Racer') ? this.n(this.player) : 0, ...this.late };
     out.push({ e: 'summon', p: this.player, z, hidden, slug: card.slug });
     if (!hidden && this.atk(this.player, p.field[z]) >= SPELLS.pit.n) { const s = this.spring('pit'); if (s) out.push(s, this.destroy(this.player, z, 'trap')); }
     return out;
@@ -308,7 +309,7 @@ export class Duel {
     return { e: 'snare', p, z, kind };
   }
   // Switch between attack and defence once a turn, not on the turn it arrived and not after attacking.
-  canTurn(z) { const m = this.me.field[z]; return !!m && this.phase === 'main' && !m.turned && !m.attacked; }
+  canTurn(z) { const m = this.me.field[z]; return !!m && !m.turned && !m.attacked && this.winner === null; }
   turnTo(z) {
     this.need(this.canTurn(z), 'That monster cannot change position now.');
     const m = this.me.field[z];
@@ -322,7 +323,7 @@ export class Duel {
     return ok ? this.me.field.map((m, z) => z).filter((z) => this.me.field[z] && ok(this, this.me.field[z], z)) : null;
   }
   canPlay(card) {
-    if (card.type !== 'spell' || this.phase !== 'main' || (card.kind === 'sign' && !SIGN[this.me.style])) return false;
+    if (card.type !== 'spell' || this.winner !== null || (card.kind === 'sign' && !SIGN[this.me.style])) return false;
     const aims = this.aims(card);
     if (aims) return aims.length > 0;
     if (card.kind === 'way') return !this.on(this.player) && this.me.back.some((b) => !b);
@@ -374,7 +375,7 @@ export class Duel {
   }
 
   // ---- battle
-  canAttack(z) { const m = this.me.field[z]; return !!m && this.canBattle() && !this.me.hushed && m.pos === 'atk' && !m.attacked && !m.stuck && this.winner === null; }
+  canAttack(z) { const m = this.me.field[z]; return !!m && this.canBattle() && !this.me.hushed && m.pos === 'atk' && !m.attacked && !m.stuck && m.late !== this.turn && this.winner === null; }
   // May this monster strike the rival directly? Always when no monster is in the way.
   direct(z) { return !this.foe.field.some(Boolean) || !!this.me.field[z]?.past; }
   attack(z, target = null) {
@@ -484,7 +485,7 @@ export function think(d) {
   if (d.winner !== null) return null;
   const top = (list, f) => list.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null);
   const seen = foe.field.filter(Boolean), wall = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.power(q, m))) - (d.is(p, 'Dino') ? d.n(p) : 0); // what an attack has to beat
-  if (d.phase === 'main') {
+  const plan = (after) => { // after: the battle is over, what is left goes to the table
     const holds = way === 'Myth', worth = (c) => (holds ? d.info(c).defense : d.info(c).atk); // what a monster is good for in this deck
     const own = me.field.map((m, z) => ({ m, z })).filter((x) => x.m).sort((a, b) => (holds ? d.def(p, a.m) - d.def(p, b.m) : d.atk(p, a.m) - d.atk(p, b.m)));
     const threat = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.atk(q, m))); // what may attack a new monster
@@ -530,8 +531,8 @@ export function think(d) {
     for (const { m, z } of own) {
       if (!d.canTurn(z)) continue;
       const strong = d.atk(p, m) >= wall;
-      if (m.pos === 'def' && ((strong && !me.hushed && (!holds || stand > 1)) || (m.hidden && strikes))) return () => d.turnTo(z);
-      if (m.pos === 'atk' && ((!strong && d.def(p, m) > d.atk(p, m)) || (holds && !stand) || (!d.canBattle() && holds))) return () => d.turnTo(z);
+      if (!after && m.pos === 'def' && ((strong && !me.hushed && (!holds || stand > 1)) || (m.hidden && strikes))) return () => d.turnTo(z);
+      if (m.pos === 'atk' && ((!strong && d.def(p, m) > d.atk(p, m)) || (holds && !stand) || ((after || !d.canBattle()) && holds))) return () => d.turnTo(z);
     }
     if (has('equip')) {
       const t = top(own.filter((x) => !x.m.hidden && x.m.pos === 'atk'), (x) => d.atk(p, x.m));
@@ -539,7 +540,8 @@ export function think(d) {
     }
     const late = sign();
     if (late) return late;
-  }
+  };
+  const first = d.phase === 'main' && plan(); if (first) return first;
   if (d.canBattle() && !me.hushed) {
     const kill = deadly(d); if (kill) return kill;
     const ready = me.field.map((m, z) => z).filter((z) => d.canAttack(z)).sort((a, b) => d.atk(p, me.field[a]) - d.atk(p, me.field[b]));
@@ -552,5 +554,5 @@ export function think(d) {
       if (t) return () => d.attack(z, t.i);
     }
   }
-  return null;
+  return (d.phase === 'battle' && plan(true)) || null;
 }
