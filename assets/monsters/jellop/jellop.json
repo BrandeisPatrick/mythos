@@ -1,0 +1,57 @@
+{
+  "slug": "jellop",
+  "name": "Jellop, Syrup Stalker",
+  "deck": "Candy",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1700,
+  "accent": "#ff5f9e",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "It has no bones to break and no footsteps to hear. The guards of the Sugar Palace look for it on the walls, and forget the floor.",
+  "model": "jellop.glb",
+  "art": "jellop_art.png",
+  "tris": 118189,
+  "bones": 48,
+  "size": [
+    0.89,
+    3.65,
+    1.21
+  ],
+  "min": [
+    -0.44,
+    -1.48,
+    0.01
+  ],
+  "max": [
+    0.45,
+    2.17,
+    1.21
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.167,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
