@@ -1,0 +1,52 @@
+{
+  "slug": "tyrannode",
+  "name": "Tyrannode, Firewall Rex",
+  "deck": "Tech",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2000,
+  "accent": "#4fd8ff",
+  "range": "melee",
+  "lore": "The old kings of the earth were not extinct, only offline. It guards the last gate of the network, and it has never once asked an intruder for the password.",
+  "model": "tyrannode.glb",
+  "art": "tyrannode_art.png",
+  "tris": 119341,
+  "bones": 78,
+  "size": [
+    1.83,
+    6.09,
+    3.41
+  ],
+  "min": [
+    -0.92,
+    -2.5,
+    0.03
+  ],
+  "max": [
+    0.92,
+    3.6,
+    3.44
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.6
+      ]
+    }
+  },
+  "_warn": []
+}

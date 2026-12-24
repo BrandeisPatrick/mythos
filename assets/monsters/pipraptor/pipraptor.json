@@ -10,6 +10,7 @@
   "defense": 900,
   "accent": "#ff7a5c",
   "range": "melee",
+  "reach": 3.3,
   "lore": "He broke his shell in a hurry and has not found the time to take off the other half. The herd that tried to teach him to walk is still some way behind.",
   "model": "pipraptor.glb",
   "art": "pipraptor_art.png",

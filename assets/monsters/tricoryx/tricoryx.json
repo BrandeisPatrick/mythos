@@ -8,7 +8,7 @@
   "level": 8,
   "atk": 3000,
   "defense": 2500,
-  "accent": "#c8ff2e",
+  "accent": "#ffd23c",
   "range": "ranged",
   "lore": "One head remembers, one head listens, and the third has never agreed with either. The old road ends at the edge of its marsh, and so does every map that was drawn by a truthful hand.",
   "model": "tricoryx.glb",

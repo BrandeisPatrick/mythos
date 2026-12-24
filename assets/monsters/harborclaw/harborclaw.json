@@ -1,0 +1,52 @@
+{
+  "slug": "harborclaw",
+  "name": "Harborclaw, Lighthouse Hermit",
+  "deck": "Fish",
+  "attribute": "WATER",
+  "type": "Aqua",
+  "level": 6,
+  "atk": 2000,
+  "defense": 2800,
+  "accent": "#ffc93a",
+  "range": "ranged",
+  "lore": "Sailors steered by its lamp for a hundred years before one of them noticed that the coast had moved. It has never lost a ship, though it has kept a few.",
+  "model": "harborclaw.glb",
+  "art": "harborclaw_art.png",
+  "tris": 115877,
+  "bones": 53,
+  "size": [
+    2.97,
+    4.08,
+    3.16
+  ],
+  "min": [
+    -1.49,
+    -2.61,
+    -0.0
+  ],
+  "max": [
+    1.48,
+    1.47,
+    3.16
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.7
+      ]
+    }
+  },
+  "_warn": []
+}
