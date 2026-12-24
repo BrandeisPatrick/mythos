@@ -143,11 +143,13 @@ async function act(move) {
   const g = game; let ev;
   try { ev = d.do(move); } catch (e) { busy = false; $('lore').textContent = e.message; return; }
   link?.send(move, d.check());
-  pick = null;
+  pick = null; still();
   await show(ev); if (g !== game) return;
   busy = false; draw(); save();
   if (d.player !== ME) rival();
 }
+// While something is shown, nothing looks as if it could be tapped.
+function still() { $('info').classList.remove('open'); $('acts').replaceChildren(); for (const b of document.querySelectorAll('#mat button')) { b.classList.remove('aim', 'can'); b.removeAttribute('aria-pressed'); } $('end').disabled = true; }
 async function rival() {
   const g = game;
   busy = true; draw();
