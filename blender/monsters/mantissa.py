@@ -560,12 +560,14 @@ for q, n in ((1, '.L'), (-1, '.R')):
     e = ball((.066, .074, .108), 32, 22, 180)
     d = e.v / [.066, .074, .108]
     e.col[:, :3] = ramp([(-1, '#ffbfe0'), (-.3, '#f65aa8'), (.4, '#d62c86'), (1, '#a81a6c')], d[:, 2])
-    look = unit(A(q * .22, -1, .34)) @ R
-    x = np.linalg.norm(d - look, axis=1)
-    e.tint('#2a0620', smoothstep(x, .43, .34))
+    look = unit(A(q * .10, -1, .10)) @ R
+    dim = A(.066, .074, .108)
+    pn = unit(R @ (look / dim))
+    m.add(ball((.0235, .010, .046), 26, 16, 180).aim(c + R @ (look * dim) - pn * .0035, ax, pn).paint('#2a0620').use('gem').surface('smooth'), 'head')
     m.add(e.warp(lambda v: v @ R.T + c).use('gem').surface('smooth'), 'head')
-    p = c + R @ (unit(A(-q * .10, -1, .50)) * [.066, .074, .108] * 1.0)
-    m.add(ball((.021, .009, .027), 16, 10).aim(p, ax, unit(p - c)).paint('#ffffff').use('glow:#ffffff'), 'head')
+    hl = unit(A(q * .30, -1, .34)) @ R
+    p = c + R @ (hl * [.066, .074, .108] * 1.075)
+    m.add(ball((.0135, .006, .018), 18, 12, 180).aim(p, ax, unit(R @ (hl / [.066, .074, .108]))).paint('#ffffff').use('glow:#ffffff'), 'head')
     P = np.array([c + R @ (unit(A(sin(t_) * q, -cos(t_) * .9, .98 - .38 * abs(t_ - .7))) * [.072, .080, .116]) for t_ in np.linspace(-1.15, 1.7, 12)])
     g = sweep(P, P - c, .005 + .013 * sin(pi * np.linspace(.03, .97, 12)) ** .8, .008, 0, 12)          # proud brow over the eye
     m.add(tone(g, [(0, PINK), (1, WHITE)]), 'head')

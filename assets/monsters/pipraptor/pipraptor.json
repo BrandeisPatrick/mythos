@@ -1,0 +1,53 @@
+{
+  "slug": "pipraptor",
+  "name": "Pipraptor, Egg Runner",
+  "deck": "Dino",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Dinosaur",
+  "level": 4,
+  "atk": 1800,
+  "defense": 900,
+  "accent": "#ff7a5c",
+  "range": "melee",
+  "lore": "He broke his shell in a hurry and has not found the time to take off the other half. The herd that tried to teach him to walk is still some way behind.",
+  "model": "pipraptor.glb",
+  "art": "pipraptor_art.png",
+  "tris": 108536,
+  "bones": 56,
+  "size": [
+    0.94,
+    2.46,
+    1.51
+  ],
+  "min": [
+    -0.47,
+    -0.85,
+    0.01
+  ],
+  "max": [
+    0.47,
+    1.61,
+    1.52
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}

@@ -1,4 +1,4 @@
-"""Pipraptor, Egg Runner: a young raptor in coral and turquoise who still wears half of his spotted egg.
+"""Pipraptor, Egg Runner: a young chestnut raptor painted in turquoise and coral who still wears half of his spotted egg.
 
 Kit first (soft bodies, paint, motion, shapes), then skeleton, body, paint, head, egg, feathers and gear, effects, clips.
 The body is one continuous skin with an exact smooth surface; every pattern is painted into the texture by a function.
@@ -213,8 +213,8 @@ class Body:
             v = v - g * (f / np.maximum((g * g).sum(1), .15))[:, None].clip(-.05, .05)
         return v, unit(g)
 
-    def mesh(s, h=.02, relax=14, tau=.03, mat='skin'):
-        key = [h, relax, tau, KIT] + [(q.k, q.cut, q.bones, q.c.tobytes(), q.r.tobytes(), q.M.tobytes() if isinstance(q, Ell) else (q.up.tobytes(), q.cap, q.soft)) for q in s.p]
+    def mesh(s, h=.02, relax=14, tau=.03, mat='skin', even=12):
+        key = [h, relax, tau, even, KIT] + [(q.k, q.cut, q.bones, q.c.tobytes(), q.r.tobytes(), q.M.tobytes() if isinstance(q, Ell) else (q.up.tobytes(), q.cap, q.soft)) for q in s.p]
         key += [_BONES[b][0].tobytes() for q in s.p for b in q.bones or []]
         keep = os.path.join(tempfile.gettempdir(), 'skin_' + hashlib.sha1(repr(key).encode()).hexdigest() + '.npz')
         if os.path.exists(keep):  # an unchanged body need not be laid again
@@ -275,7 +275,11 @@ class Body:
             v, nr = s.pull(v + .6 * (l - nr * (l * nr).sum(1)[:, None]))
         g = Geo(v, f, mat=mat, sharp=180).surface('smooth')
         if any(q.bones for q in s.p):
-            g.w = s.weights(v, tau)
+            k, names, w = s.weights(v, tau)
+            for _ in range(even):  # let the pull of each bone fade evenly over the skin: no creases at the joints
+                w = .4 * w + .6 * np.stack([np.bincount(ed[:, 0], w[ed[:, 1], j], len(v)) for j in range(w.shape[1])], 1) / deg
+            w[w < np.sort(w, 1)[:, [-min(4, w.shape[1])]]] = 0
+            g.w = (k, names, w / w.sum(1, keepdims=True))
         g.chart = s.charts(g)
         np.savez(keep, v=v, f=f, c=g.chart, n=np.array(g.w[1] if g.w else []), w=g.w[2] if g.w else np.zeros(0))
         return g
@@ -815,9 +819,11 @@ m = Figure('pipraptor', 'Pipraptor, Egg Runner', deck='Dino', role='small', attr
                 'The herd that tried to teach him to walk is still some way behind.')
 _BONES = m.bones
 
-CORAL, CORAL2, CORAL3 = '#ff6a4d', '#ff9a72', '#d93f3a'
+HIDE, HIDE2, HIDE3 = '#a85e30', '#cf8a4e', '#743a1b'          # chestnut, the colour of the whole deck
+COCOA = '#5c2c16'
+CORAL, CORAL3 = '#ff6a4d', '#e04a3c'
 TEAL, TEAL2, TEAL3 = '#12b5ad', '#4fe0cf', '#08727f'
-CREAM, CREAM2 = '#fff0d6', '#f6cf9f'
+CREAM, CREAM2 = '#fbe3b8', '#e8bd84'
 INK, GOLD, GOLD2 = '#1c2036', '#ffc23d', '#d98a1c'
 
 # ---------------------------------------------------------------- skeleton
@@ -878,20 +884,21 @@ def skin_paint(p, q):
     onarm = edge(np.minimum(ds - da - .012, .165 - np.abs(p[:, 1] + .30)) if 0 else ds - da - .012) * (p[:, 1] < -.05) * (p[:, 1] > -.52) * (p[:, 2] < 1.0)
     onleg = edge(ds - dl - .010) * (p[:, 1] > -.25) * (p[:, 2] < .80)
     head = (p[:, 1] < -.52) & (p[:, 2] > 1.0)
-    base = np.tile(rgb(CORAL), (n, 1))
-    base = lay(base, CORAL2, smoothstep(p[:, 2], .70, 1.25) * .35)
-    base = lay(base, CORAL3, smoothstep(-p[:, 2], -.42, -.05) * .55)
+    base = np.tile(rgb(HIDE), (n, 1))
+    base = lay(base, HIDE2, smoothstep(p[:, 2], .60, 1.25) * .55)
+    base = lay(base, HIDE3, smoothstep(-p[:, 2], -.42, -.05) * .8)
     col = base.copy()
     # cream from the throat to the tip of the tail
     wide = pchip(np.array([0, .10, .35, .7, 1.1, 1.9]), np.array([66., 64, 60, 56, 50, 40]), s)
     cream = lay(np.tile(rgb(CREAM), (n, 1)), CREAM2, smoothstep(-p[:, 2], -.95, -.55) * .5)
     col = lay(col, cream, edge((np.abs(a) - (180 - wide)) * rad(1) * np.minimum(r, .15)))
-    # back: a turquoise mantle whose edge runs in even tongues
+    # back: a dark mantle whose edge runs in even tongues, with a row of turquoise diamonds
     reach = pchip(np.array([0, .2, .5, .9, 1.4, 1.95]), np.array([50., 56, 62, 66, 80, 100]), s)
     k = rad(1) * np.minimum(r, .13)
     d = reach + 25 * zig((s - .02) / .165) - np.abs(a)
-    col = lay(col, TEAL, edge(d * k))
-    col = lay(col, TEAL3, edge((d - 40) * k) * .9)
+    col = lay(col, COCOA, edge(d * k))
+    col = lay(col, TEAL, edge((d - 40) * k))
+    col = lay(col, TEAL2, edge((d - 62) * k))
     # thigh: three tongues that come round from behind; the shin wears a turquoise stocking edge
     lt, la, lr = leg.coords(m_)
     z = lt * leg.L
@@ -986,7 +993,7 @@ SPOTS = [(-90, 47, .115, 1), (-20, 30, .075, 0), (35, 62, .12, 1), (95, 34, .105
 
 def egg_paint(p, q):
     d = unit(q / (1, 1, 1.1))
-    col = lay(np.tile(rgb('#fff8ea'), (len(p), 1)), '#f3d3a8', smoothstep(-q[:, 2] / ER0, -.3, .9) * .55)
+    col = lay(np.tile(rgb('#ffe9c2'), (len(p), 1)), '#dda869', smoothstep(-q[:, 2] / ER0, -.3, .9) * .55)
     for th, ph, r, big in SPOTS:
         c = unit(egg_at(np.array(rad(th)), np.array(float(ph))) / (1, 1, 1.1))
         a = np.arccos(np.clip(d @ c, -1, 1))
@@ -1046,10 +1053,10 @@ for x, y, l in ((.040, -.858, .014), (.078, -.815, .018), (.094, -.755, .013)):
 # ---------------------------------------------------------------- feathers and gear
 def plume(p, q):
     x, z = np.abs(q[:, 0]), q[:, 2]
-    c = lay(np.tile(rgb(TEAL), (len(p), 1)), TEAL3, smoothstep(z, .35, 0) * .8)
-    c = lay(c, CREAM, edge(z - .66 + .07 * x ** 2, .008))
-    c = lay(c, CORAL, edge(z - .74 + .07 * x ** 2, .008))
-    return lay(c, TEAL2, edge(.075 * (1 - z) + .01 - x, .03) * edge(.62 - z, .01))
+    c = lay(np.tile(rgb(HIDE), (len(p), 1)), COCOA, smoothstep(z, .35, 0) * .8)
+    c = lay(c, TEAL, edge(z - .58 + .07 * x ** 2, .008))
+    c = lay(c, CORAL, edge(z - .76 + .07 * x ** 2, .008))
+    return lay(c, HIDE2, edge(.075 * (1 - z) + .01 - x, .03) * edge(.54 - z, .01))
 
 
 for i in range(5):                                         # broad quills along the forearm, longer towards the wrist
@@ -1070,7 +1077,7 @@ for i, a in enumerate((-50, 50, -25, 25, 0)):              # a fan at the end of
 
 def strap(p, q):
     x = np.abs(q[:, 1])
-    c = np.tile(rgb(TEAL3), (len(p), 1))
+    c = np.tile(rgb(CORAL3), (len(p), 1))
     z = zig(q[:, 0] / (2 * np.pi), 12) * .16
     c = lay(c, CREAM, edge(.10 - np.abs(q[:, 1] - z), .02))
     return lay(c, GOLD, edge(x - .36, .015))
@@ -1388,4 +1395,4 @@ fx = [dict(bone='fx_shut', start=12, peak=16, hold=17, end=22, loc=(0, 0, CZ - .
 mo.clip('defend', 68, kp, fx=fx, after=inside, guard=(SHUT, OPEN - 2))
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_dist=.3, ao_tint='#8a4a5a', card=dict(clip='attack', frame=36, yaw=50, pitch=9, zoom=1.1, shift=(-.075, .055)))
+    m.finish(ao=.35, ao_dist=.3, ao_tint='#6a3a40', card=dict(clip='attack', frame=36, yaw=50, pitch=9, zoom=1.1, shift=(-.075, .055)))

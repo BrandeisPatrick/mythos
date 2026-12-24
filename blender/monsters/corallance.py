@@ -14,11 +14,11 @@ import forge
 from forge import *
 
 HIDDEN = forge.HIDDEN
-ROSE, ROSE2, DEEP, WINE = '#f4727c', '#ffa79c', '#d6485f', '#8e2347'
-CREAM, CREAM2 = '#fff4e2', '#f3cfb8'
-TEAL, TEAL2, TEAL3 = '#22b8bd', '#8ff0e2', '#0e6d8c'
+ROSE, ROSE2, DEEP, WINE = '#256fd0', '#62a9ee', '#184fa6', '#0f3178'
+CREAM, CREAM2, SAND = '#9ccbf7', '#74b0ea', '#fff1da'
+TEAL, TEAL2, TEAL3 = '#1f63c4', '#74c4f5', '#123f90'
 CORAL, CORAL2, CORAL3 = '#f0452f', '#ff9a72', '#a81f2c'
-PEARL, PINK = '#fff8ee', '#f7c3b4'
+PEARL, PINK = '#b4d8fa', '#4a93e0'
 GOLD, GOLD2 = '#e8b24a', '#ffe39a'
 FOAM, AQUA, SEA, ABYSS = '#f4feff', '#7fe6f7', '#2fa8ea', '#1666c4'
 V = lambda *a: np.array(a, float)
@@ -455,7 +455,7 @@ def fin(lead, trail, side, th=.03, nu=18, nv=26, c0=TEAL3, c1=TEAL, c2=TEAL2, ra
 
 
 
-def lame(P, X, Y, prof, n=40, sq=2.5, cols=None, belly=62):
+def lame(P, X, Y, prof, n=40, sq=2.5, cols=None, belly=52):
     """One ring of armour round an axis. P(t): middle, X(t), Y(t): half axes at t 0..1; prof: (t, lift, colour index)."""
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
     c, s = np.cos(a), np.sin(a)
@@ -481,7 +481,7 @@ COLS = (ROSE, ROSE2, '#f0bd62')
 
 
 def stud(p, d, r, bone=None, w=None):
-    g = ball(r, 10, 7).paint(TEAL).tint(TEAL2, lambda v, n: smoothstep(n @ unit(d), .3, .95)).use('gem').surface('smooth', 1, .2)
+    g = ball(r, 10, 7).paint(CORAL).tint(CORAL2, lambda v, n: smoothstep(n @ unit(d), .3, .95)).use('gem').surface('smooth', 1, .2)
     g.move(*p)
     m.add(g, bone)
 
@@ -682,7 +682,7 @@ def horn():
         w = np.cos(3 * a - 2 * np.pi * 5.4 * u ** .92)
         rr = r * (1 + .17 * np.abs(w) ** .8 * np.sign(w))
         rings.append(np.stack([rr * np.cos(a), np.full(k, -(FOOT + (TIP - FOOT) * u)), rr * np.sin(a)], 1) + LO)
-        c = mix(mix(CORAL, CORAL2, smoothstep(u, .15, .6)), CREAM, smoothstep(u, .62, .95))
+        c = mix(mix(CORAL, CORAL2, smoothstep(u, .15, .6)), SAND, smoothstep(u, .62, .95))
         gr = smoothstep(-w, .3, .9)[:, None] * (.8 - .35 * u)
         col.append(c * (1 - gr) + mix(CORAL3, '#f3a184', smoothstep(u, .3, .9)) * gr)
     rings.append(lp(TIP + .018)[None])
@@ -731,7 +731,7 @@ pearl(.027, lp(BUTT - .032), 'lance')
 
 # ================================================================ shield: one great scallop, hinge below, a turquoise rim
 
-g = shell(.60, 66, .085, 9, .018, .024, 15, 6, wide=.86, rim=.020, cols=(PEARL, ROSE2, ROSE, TEAL))
+g = shell(.60, 66, .085, 9, .018, .024, 15, 6, wide=.86, rim=.020, cols=(SAND, '#f6c9ae', CORAL2, TEAL))
 m.add(g.aim(SO + V(0, 0, -.31), (0, 0, -1), (0, -1, 0)), 'shield')
 g = shell(.235, 62, .045, 5, .012, .016, 11, 6, cols=(TEAL2, TEAL, TEAL3, GOLD)).aim(SO + V(0, -.075, -.30), (0, 0, -1), (0, -1, 0))
 m.add(g, 'shield')
@@ -1296,4 +1296,4 @@ def defend_fx(bodies):
 bodies_d = make('defend', DEF, D, fx=defend_fx, turns=1.5, guard=(14, 44))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=18, yaw=38, pitch=8, zoom=1.27, shift=(-.055, .01)), ao=.42, ao_tint='#c79aa8', ao_dist=.35)
+    m.finish(card=dict(clip='attack', frame=18, yaw=38, pitch=8, zoom=1.27, shift=(-.055, .01)), ao=.42, ao_tint='#a3b8d8', ao_dist=.35)
