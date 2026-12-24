@@ -486,7 +486,7 @@ def sports():
     pitch = terrain(lambda X, Y: 0 * X, turf(), (-20, 20), (-10, 40), 4)
     w = solid('#e8f0e0', .9); L = [band_ring((0, 1.0), 4.6, .14, w), band_ring((0, 1.0), .16, .3, w)]
     L += [mesh([(-20, .93, .006), (20, .93, .006), (20, 1.07, .006), (-20, 1.07, .006)], [(0, 1, 2, 3)], w, False)]
-    h = hero('kitsune', 'attack', .5, at=(-.75, -1.35, 0), face=18, size=1.5, glow=.35)
+    h = hero('kitsune', 'attack', .30, at=(-.75, -1.35, 0), face=18, size=1.5, glow=.35)
     b = caster(hero('uppercroc', 'summon', .9, at=(.55, .3, 0), face=66, size=2.75))
     d = V3((.04, 1, -.78)); place = [pitch] + L
     only(lamp('SUN', (0, 0, 9), '#fff0dc', 5.0, to=V3((0, 0, 9)) + d, size=.05), place, b['body'])
@@ -516,12 +516,19 @@ def band_ring(c, r, w, mat, z=.008, n=160):
 
 def myth():
     """Temple Steps, first sun: it throws the shadow of Anubrax, wings spread, on the temple front."""
-    stage(None); backdrop('#e8a090', '#34508c', '#e8b8a8'); world(.28)
+    stage('myth', sky=.24, keep=(), turn=70)
     camera((-1.2, -5.0, .6), (.1, 0, 2.35), lens=30, focus=(0, -.3, .9), f=8, roll=3)
     g, wall = Geo(), []
     for k in range(9):
         g.box((0, 2.0 + k * .45 + 4, -.35 + k * .17), (30, 8, .17), r=.03)
-    g.box((0, 9.2, 1.0), (15, 1.2, 10), r=.04)
+    for j in range(10):  # the wall, block by block
+        for i in range(-5, 6):
+            a, b = (max(-7.2, min(7.2, (i + .5 * (j % 2) + e) * 1.62)) for e in (-.5, .5))
+            if b - a > .2:
+                g.box(((a + b) / 2, 9.2, 1.0 + j * .97), (b - a - .015, 1.2, .96), r=.022)
+    for i in range(-9, 10):  # the frieze
+        for q in (-.17, 0, .17):
+            g.box((i * .88 + q, 7.42, 9.40), (.10, .10, .52), r=.015)
     for x in (-6.6, -4.4, 4.4, 6.6):
         g.lathe([(.62, 0), (.62, .3), (.46, .5), (.40, 7.6), (.62, 8.0), (.62, 8.3)], (x, 8.2, 1.0), 40, wave=lambda a, h: 1 + .05 * np.cos(a * 16))
     g.box((0, 8.5, 9.3), (16, 2.2, .7), r=.05); g.box((0, 8.5, 10.0), (17.2, 2.6, .35), r=.05)
@@ -600,15 +607,25 @@ def dino():
     """Fossil Canyon, last sun: the old sail-back in the rock wall seems to walk."""
     stage(None); backdrop('#c87848', '#3a3a68', '#d88a5a'); world(.35)
     camera((-1.2, -5.0, .7), (.1, 0, 2.3), lens=30, focus=(0, -.3, .9), f=8, roll=3)
-    n = 260
-    X, Z = np.meshgrid(np.linspace(-11, 11, n), np.linspace(-.5, 11.5, n))
+    X, Z = np.meshgrid(np.linspace(-11, 11, 620), np.linspace(-.5, 11.5, 420))
     bump = lambda X, Z: .5 * bumps(X, Z * .5, .22, 4) + .04 * np.sin(Z * 4 + 5 * bumps(X, Z, .3, 9)) + .035 * bumps(X, Z, 1.6, 6)
-    g = Geo(); g.grid(np.stack([X, 7.5 + bump(X, Z), Z], -1)); geo(g, stone('cliff', '#7a5038', '#a87a54', .95, 1.0, .5, cracks=.0))
+    g = Geo(); g.grid(np.stack([X, 7.5 + bump(X, Z) + layers(X, Z), Z], -1)); geo(g, stone('cliff', '#7a5038', '#a87a54', .95, 1.0, .5, cracks=.0))
     fossil(lambda x, z: 7.50 + float(bump(np.array([[x]]), np.array([[z]]))[0, 0]), (-.05, 2.35), 1.2)
     terrain(lambda X, Y: .08 * bumps(X, Y, .9, 2), stone('dust', '#7a4a2c', '#a87048', .95, 1.6, .5, cracks=0), (-12, 12), (-6, 9))
+    rocks(5, (-2.0, -2.6, -.35), .7, .26, .5, solid('#1c0f0a', .95), 5); rocks(6, (2.1, -2.6, -.25), .7, .30, .4, solid('#1c0f0a', .95), 9); rocks(26, (0, 6.2, 0), 5.5, .20, .05, stone('scree', '#7a5038', '#a87a54', .95, 2, .5, cracks=0), 7)
     hero('domelet', 'summon', 1.40, at=(-.35, 0, 0), face=22, size=1.05)
     lamp('SUN', (0, 0, 9), '#ffb074', 6, to=V3((0, 0, 9)) + V3((1, .30, -.42)), size=.05)
     lamp('AREA', (3, -4, 2), '#d8d4ff', 4.5, to=(0, 0, .8), size=2)
+
+
+def layers(X, Z):
+    """Beds of sandstone, some stand out, some have crumbled away; round the skeleton the rock has been laid bare and smooth."""
+    h = Z * 1.5 + .12 * X + .8 * bumps(X, Z, .16, 21) + .25 * bumps(X, Z, .8, 22); i = np.floor(h); f = h - i
+    q = np.random.RandomState(6).uniform(-.42, .30, 64); a, b = q[i.astype(int) % 64], q[(i.astype(int) + 1) % 64]
+    t = np.clip((f - .82) / .18, 0, 1); bed = a + (b - a) * t * t * (3 - 2 * t)
+    rough = .16 * bumps(X, Z * 2.2, 1.1, 23, 5) + .07 * np.abs(bumps(X * 1.0, Z * .35, 3.0, 24, 4))
+    bare_ = np.exp(-(np.clip(np.hypot((X + .3) / 6.4, (Z - 5.3) / 3.5) - .72, 0, 9) / .16) ** 2)
+    return (bed + rough) * (1 - .93 * bare_) + .10 * bare_
 
 
 def fossil(depth, at, k):
@@ -633,13 +650,14 @@ def fossil(depth, at, k):
     for q in ((2.75, 1.45), (2.75, 1.2), (2.55, 1.02)):
         leg([(2.35, 1.35), q], (.06, .02))
     # the skull: long jaws, open
-    leg([(2.55, 3.8), (3.1, 4.25), (4.0, 4.15), (4.95, 3.75)], (.26, .34, .22, .15)); leg([(2.75, 3.6), (3.4, 3.15), (4.6, 2.75)], (.16, .15, .09))
+    leg([(2.5, 3.85), (3.0, 4.22), (3.9, 4.12), (4.6, 3.93), (5.0, 3.72)], (.24, .38, .24, .15, .17)); leg([(2.75, 3.6), (3.4, 3.15), (4.6, 2.75)], (.16, .15, .09))
     for i in range(8):
         x = 3.35 + i * .2; leg([(x, 3.98 - i * .035), (x + .02, 3.66 - i * .035)], (.05, .008))
         if i < 7:
             leg([(x, 3.25 - i * .06), (x + .03, 3.5 - i * .06)], (.045, .008))
     geo(g, stone('fossil', '#e8d4ac', '#c8a878', .7, 2.0, .4, cracks=.5))
-    e = P(3.05, 4.3, .30 * k); bare(orb(e, .08 * k, '#ff6a14', 4, '#ff9a3c')); halo(e, .9 * k, '#ff5a14', .7, 2.2)
+    e = P(3.12, 4.28, .26 * k); d = Geo(); d.blob(e, (.17 * k, .10 * k, .15 * k), 1, .05, 12); d.blob(P(3.62, 4.24, .20 * k), (.12 * k, .06 * k, .07 * k), 2, .05, 10); d.blob(P(4.45, 3.97, .13 * k), (.07 * k, .04 * k, .04 * k), 3, .05, 10)
+    geo(d, solid('#140804', .9)); e = P(3.12, 4.28, .37 * k); bare(orb(e, .08 * k, '#ff6a14', 4, '#ff9a3c')); halo(e, .9 * k, '#ff5a14', .7, 2.2)
 
 
 def shadow():
@@ -725,13 +743,14 @@ def arcade():
     stage(None); backdrop('#0c1440', '#04050f'); world(.5)
     camera((.7, -5.2, .9), (0, 0, 2.3), lens=30, focus=(0, -.3, 1.1), f=8, roll=-4)
     hit, dep, col, s = seen(frozen(hero('hiscorion', 'idle', .3)), 11.4, 58); n = hit.shape[1]; q = np.random.RandomState(3)
-    walls, win = Geo(), {}
+    walls, win, roofs = Geo(), {}, []
     i = -10
     while i < n + 10:  # towers, each a few windows wide
         w = q.randint(9, 15); y = 8 + q.uniform(-1.4, 1.2)
         cols = [c for c in range(i, i + w) if 0 <= c < n]
         top = max([int(np.argwhere(hit[:, c]).max()) if hit[:, c].any() else 0 for c in cols] + [q.randint(8, 22)]) + q.randint(1, 4)
         walls.box(((i + (w - 1) / 2 - n / 2) * s, y + .6, -1), ((w - .8) * s, 1.2, 2.2 + top * s), r=.03)
+        roofs.append(((i + (w - 1) / 2 - n / 2) * s, y + .6, 1.2 + top * s, (w - .8) * s))
         for c in range(i, i + w - 1):
             for j in range(-6, top - 1):
                 inn = 0 <= c < n and 0 <= j < hit.shape[0] and hit[j, c]
@@ -743,7 +762,13 @@ def arcade():
                 win.setdefault(k, Geo()).box(((c + .5 - n / 2) * s, y - .02, 1.1 + j * s), (s * .66, .05, s * .72), r=0)
         i += w
     print({k: len(v.v) // 8 for k, v in win.items()})
-    geo(walls, solid('#161e46', .4, .3), True, 30)
+    tops = Geo()
+    for x, y, z, w in roofs:  # tanks, masts and warning lights on the roofs
+        a = q.uniform(-.25, .25) * w
+        if q.rand() < .5:
+            walls.box((x + a, y, z), (.5, .5, .45), r=.03)
+        h_ = q.uniform(.6, 1.6); walls.tube([(x - a, y, z), (x - a, y, z + h_)], .03, 6); tops.blob((x - a, y, z + h_), (.07, .07, .07), 1, 0, 6)
+    geo(tops, shine('#ff4a6a', 6)); geo(walls, solid('#161e46', .4, .3), True, 30)
     for k, c, p in (('off', '#1a2458', .6), ('dim', '#3a6ab0', .6), ('dark', '#1a4a90', .7), ('pink', '#ff3c9e', 3.5), ('gold', '#ffd23c', 4.0), ('cyan', '#3cd0ff', 2.4)):
         if k in win:
             geo(win[k], shine(c, p), False)
@@ -751,7 +776,7 @@ def arcade():
     geo(r, stone('roof', '#141a34', '#222a4c', .5, 2, .3, cracks=.1), True, 30)
     hero('joystrix', 'summon', .87, at=(-.1, 0, 0), face=20, size=1.0, glow=.8)
     lamp('SPOT', (.4, 6, 5), '#6fe0ff', 40, to=(0, 0, 1), size=.4, angle=46)
-    lamp('AREA', (-3.4, -3.4, 2.4), '#e6f6ff', 1.8, to=(0, 0, 1), size=2)
+    lamp('AREA', (-3.4, -3.4, 2.4), '#e6f6ff', 4.0, to=(0, 0, 1.2), size=2)
     lamp('AREA', (3.4, -1.6, 1.8), '#ff5cb8', 3.4, to=(0, 0, 1), size=2)
 
 
