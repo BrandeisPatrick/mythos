@@ -1211,7 +1211,7 @@ def attack_fx(B):
         o = V(0, 0, 0)
         b = fxb('blade' + nm, p0)
         g = merge([crescent(1.10, .52), *[tongue([V(sx * x, y, .02), V(sx * (x + .06), y + .5, .02), V(sx * (x + .02), y + 1.25, .03)], [0, w, 0], WHITE, AQUA, 1, .2, flat=.6)
-                                          for sx in (1, -1) for x, y, w in ((1.02, .95, .050), (.62, .80, .036))]])
+                                          for sx in (1, -1) for x, y, w in ((1.02, .95, .055),)]])
         g.move(*p0)
         m.add(g, b)
         R_ = lambda roll: euler(quat((0, 0, yaw)) @ quat((dn, 0, 0)) @ quat((0, roll, 0)))
