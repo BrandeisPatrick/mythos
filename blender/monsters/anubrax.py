@@ -543,52 +543,26 @@ def shell(fn, u0, u1, v0, v1, nu, nv, col, mat='cloth', lift=.008, sink=.006, be
     return g.surface('smooth')
 
 
-def quill(L, w, col, col2, back=True, front=True, bar=None, rim=GOLD, k=9):
-    """A cloisonne feather along +Z: a gold blade with enamel laid in it. Its outside looks towards +Y."""
-    t = np.linspace(0, 1, k)
-    hw = w / 2 * np.interp(t, (0, .10, .35, .70, .86, 1), (.42, .70, .96, 1, .80, .0)) ** 1.0
-    hw[-1] = 0
-    side = lambda s: [(s * a, z * L) for a, z in zip(hw, t)]
-    # round tip
-    tipz = lambda x: math.sqrt(max(1 - x * x, 0))
-    n = 5
-    body = [(w / 2 * a, L * z) for a, z in ((.42, 0), (.80, .14), (1, .50), (1, 1 - w / 2 / L))]
-    cap = [(w / 2 * math.cos(a), L - w / 2 + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, n + 2)[1:-1]]
-    o = np.array(body + cap + [(-x, z) for x, z in body[::-1]])
-    S = lambda s: (lambda uv, h=0.0: np.stack([np.atleast_2d(uv)[:, 0], s * (.0 + np.broadcast_to(h, len(np.atleast_2d(uv))) + .010 * (1 - (np.atleast_2d(uv)[:, 0] / (w / 2)) ** 2)), np.atleast_2d(uv)[:, 1]], 1))
-    gs = []
-    for s, on in ((1, back), (-1, front)):
-        gs.append(('m', fan_(o, S(s), .008, rim)))
-        if on:
-            i = grow(o, -w * .10)
-            e = fan_(i, S(s), .014, col)
-            z = np.clip(e.v[:, 2] / L, 0, 1)
-            e.col[:, :3] = mix(col, col2, smoothstep(z, .25, .95))
-            gs.append(('e', e.use('bone', 180)))
-    return gs
-
-
-def fan_(o, S, h, col):
-    """Outline -> low dome with a rim that drops to the mid plane."""
-    o = ccw(o)
-    n = len(o)
-    mid = np.stack([np.zeros(n), np.clip(o[:, 1], o[:, 1].min() + .02, o[:, 1].max() - .02)], 1)
-    v = np.vstack([S(o, 0.0) * (1, 0, 1), S(grow(o, -.004), h), S(mid, h + .004)])
-    f = []
-    for i in range(n):
-        j = (i + 1) % n
-        f += [(i, j, n + j, n + i), (n + i, n + j, 2 * n + j, 2 * n + i)]
-    f = [tuple(dict.fromkeys(q)) for q in f]
-    g = Geo(v, f, mat='metal', sharp=50)
-    q = g.f[n // 2]
-    c = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])
-    s = np.sign(S(V(0, .1), 1.0)[0][1])
-    # outward test on a top face
-    q = g.f[2 * (n // 3) + 1]
-    c = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])
-    if c[1] * s < 0:
-        g.f = [x[::-1] for x in g.f]
-    return g.paint(col).surface('smooth')
+def quill(L, w, col, col2, back=True, front=True, rim=GOLD, t=.012):
+    """A smooth enamelled feather along +Z, one closed lens-shaped solid with a round end. Its outside looks towards +Y."""
+    r = w / 2
+    xs = V(-1, -.86, -.77, 0, .77, .86, 1)
+    bow = .04 + 1.30 * np.sqrt(1 - xs ** 2)       # how far each lengthwise line runs on into the round end
+    st = [(0, .42, 0, 1, 1), (L * .20, .88, 0, 1, 1), (L - r, 1, 0, 1, 1), (L - r, 1, .72, .92, 1), (L - r, 1, .84, .82, 0), (L - r, 1, 1, .12, 0)]
+    rings, cols = [], []
+    for z, k, q, th, on in st:
+        y, zz = np.maximum(np.sqrt(1 - xs ** 2), .16) * t * th * (.6 + .4 * k), z + bow * r * q
+        rings.append(np.vstack([np.stack([xs * r * k, -y, zz], 1), np.stack([xs * r * k, y, zz], 1)[::-1]]))
+        c, e = np.tile(rgb(rim), (14, 1)), mix(col, col2, float(smoothstep((z + r * q) / L, .25, .95)))
+        if on and front:
+            c[2:5] = e
+        if on and back:
+            c[9:12] = e
+        cols.append(c)
+    g = _stitch(rings, True, 180)
+    g.col[:len(st) * 14, :3] = np.vstack(cols)
+    g.col[len(st) * 14:, :3] = rgb(rim)
+    return [('q', g.use('bone', 180).surface('smooth'))]
 
 
 def gem_(p, n, r, col=TURQ, glow=TURQ2, bones='chest', rim=GOLD, flat=.55, up=(0, 0, 1), mirror=False, stretch=1.0):
@@ -615,7 +589,7 @@ for q in (1, -1):
                    [.135, .130, .118, .092, .082, .100, .102, .078, .064], sides=28, res=6)]
     for z, r in ((2.17, .062), (2.045, .058), (1.925, .054)):
         parts.append(ball((.072, .045, r), 18, 12).move(q * .070, -.118 - .012 * (z < 2.0), z))
-body = fuse(parts, voxel=.0185, smooth=5, tris=6400).use('gem').surface('smooth')
+body = fuse(parts, voxel=.0185, smooth=5, tris=5700).use('skin').surface('smooth')
 
 
 def sheen(g):
@@ -631,14 +605,14 @@ BC = Cast(body)
 LEGB = ['leg1.L', 'leg2.L']
 leg = tube([(.165, .02, 1.72), (.180, .01, 1.45), (.192, -.005, 1.15), (.200, -.02, .95), (.204, .015, .72), (.208, .035, .50), (.21, .04, .30), (.21, .04, .15)],
            [(.105, .120), (.135, .15), (.130, .135), (.098, .105), (.108, .118), (.090, .098), (.066, .070), (.064, .068)], sides=24, res=5)
-m.add(sheen(leg.use('gem').surface('smooth')), bones=LEGB + ['hips'], power=6, mirror=True)
+m.add(sheen(leg.use('skin').surface('smooth')), bones=LEGB + ['hips'], power=6, mirror=True)
 FX0 = .21
 foot = [ball((.075, .080, .070), 20, 14).move(FX0, .06, .085), tube([(FX0, .03, .15), (FX0, -.06, .11), (FX0, -.20, .072)], [(.066, .07), (.070, .058), (.078, .040)], sides=20, res=5)]
 for x, y, r in ((-.055, -.315, .034), (-.012, -.325, .029), (.026, -.312, .027), (.060, -.290, .026)):
     foot.append(tube([(FX0 + x * .8, -.18, .062), (FX0 + x, y + .05, .060), (FX0 + x, y, .050)], [r, r * 1.05, r * .85], sides=14, res=4))
 foot = fuse(foot, voxel=.0135, smooth=4, tris=1100)
 foot.v[:, 2] = np.maximum(foot.v[:, 2], .030)
-m.add(sheen(foot.use('gem').surface('smooth')), 'foot.L', mirror=True)
+m.add(sheen(foot.use('skin').surface('smooth')), 'foot.L', mirror=True)
 FT = Cast(foot)
 sole = rounded([(.0, .150), (.070, .115), (.078, .02), (.082, -.10), (.105, -.24), (.080, -.345), (.0, -.375), (-.075, -.36), (-.092, -.24), (-.072, -.08), (-.070, .06)], 3)
 m.add(tidy(extrude(sole, .034, .008).rot(-90, 0, 0).move(FX0, 0, .018).paint(GOLD).use('metal')), 'foot.L', mirror=True)
@@ -667,8 +641,8 @@ for y, L, r in ((-.088, .190, .036), (-.030, .225, .037), (.030, .215, .036), (.
 pts = [hq(.02, -.060, -.020), hq(.065, -.112, -.040), hq(.125, -.150, -.055), hq(.175, -.170, -.067)]
 gs.append(tube(pts, [.040 * HS, .042 * HS, .038 * HS, .031 * HS], sides=14, res=5))
 claws.append((pts[-1], unit(pts[-1] - pts[-2]), .031 * HS, 'thumb.L'))
-hand = fuse(gs, voxel=.0112, smooth=5, tris=1900)
-m.add(sheen(hand.use('gem').surface('smooth')), bones=HAND, power=7, mirror=True)
+hand = fuse(gs, voxel=.0112, smooth=5, tris=1700)
+m.add(sheen(hand.use('skin').surface('smooth')), bones=HAND, power=7, mirror=True)
 for p, d, r, b in claws:
     m.add(tidy(tube([p - d * .020, p + d * .022, p + d * .055 - AN * .008, p + d * .092 - AN * .022], [r * 1.12, r * 1.05, r * .65, 0], sides=12, res=4).paint(GOLD).use('metal')), b, mirror=True)
 HD = Cast(hand)
@@ -817,7 +791,7 @@ for q in (1, -1):                              # two side sashes with gold ends
 # ================================================================ tail: sleek, ringed with gold
 
 tl = tube(TP, [.060, .056, .054, .062, .056, 0], sides=13, res=6)
-m.add(sheen(tl.use('gem').surface('smooth')), bones=TAILB, power=5)
+m.add(sheen(tl.use('skin').surface('smooth')), bones=TAILB, power=5)
 TC = Cast(tl)
 cv = spline(np.array(TP), 10)
 for i, w, c in ((13, .05, GOLD), (27, .034, TURQ), (30, .05, GOLD), (39, .034, GOLD)):
@@ -855,11 +829,11 @@ parts = [ball((.128 * K, .165 * K, .128 * K), 34, 22).move(*hp(0, .03, .035)),
 for q in (1, -1):
     parts += [tube([hp(q * .040, -.170, .045), hp(q * .085, -.125, .072), hp(q * .122, -.03, .068)], np.array([.024, .032, .026]) * K, sides=16, res=5),
               ball((.055 * K, .085 * K, .050 * K), 20, 14).move(*hp(q * .082, -.075, -.045))]
-skull = fuse(parts, voxel=.0128, smooth=4, tris=5400).use('gem').surface('smooth')
+skull = fuse(parts, voxel=.0128, smooth=4, tris=5000).use('skin').surface('smooth')
 m.add(sheen(skull), 'head')
 F = Cast(skull)
 jaw = tube([hp(0, .0, -.090), hp(0, -.12, -.108), hp(0, -.27, -.118), hp(0, -.400, -.116), hp(0, -.440, -.110)], np.array([(.066, .034), (.060, .032), (.042, .024), (.028, .018), (.018, .013)]) * K, sides=24, res=6)
-m.add(sheen(jaw.use('gem').surface('smooth')), 'jaw')
+m.add(sheen(jaw.use('skin').surface('smooth')), 'jaw')
 m.add(tidy(ball((.036 * K, .030 * K, .026 * K), 18, 12).move(*hp(0, -.492, -.052)).paint(INK).use('gem')), 'head')
 for q in (1, -1):
     S = F.plane(HC + V(0, 0, 0), (0, -q, 0), (0, 0, 1), (-q, .55, 0))
@@ -898,7 +872,7 @@ for t in np.linspace(0, 1, 23):
 ear = _stitch(rings, True, 180)
 ear.col[:sum(len(r) for r in rings), :3] = np.vstack(cols)
 E0, E1 = m.bones['ear1.L'][0], m.bones['ear2.L'][1]
-ear = tidy(ear.aim(E0 - (0, 0, .02), E1 - E0, (.38, -1, 0))).use('gem')
+ear = tidy(ear.aim(E0 - (0, 0, .02), E1 - E0, (.38, -1, 0))).use('skin')
 m.add(ear, bones=['ear1.L', 'ear2.L'], power=4, mirror=True)
 EC = Cast(ear)
 for t, w in ((.17, .050), (.30, .026)):
@@ -979,7 +953,7 @@ for i, (o, d, L) in enumerate(QUILLS):
     k = .010 * (i % 2)
     for g in lay(quill(L, w, HONEY, GOLD3, rim=BRONZE), -.004 * i + k):
         m.add(g, f'quill{i}.L', mirror=True)
-    tip = quill(.13, w * .62, TURQ, TURQ2, front=False)[1][1]          # a turquoise eye near the end
+    tip = quill(.13, w * .62, TURQ, TURQ2, front=False, rim=TURQ)[0][1]          # a turquoise eye near the end
     m.add(tip.move(0, .008, L - .185).aim(o + n * (-.004 * i + k) - d * .035, d, -n), f'quill{i}.L', mirror=True)
     for g in lay(quill(L * .60, w * .97, HONEY, HONEY2, front=False, rim=BRONZE), .026 - .004 * i + k):
         m.add(g, f'quill{i}.L', mirror=True)
@@ -1754,7 +1728,7 @@ if '--count' in sys.argv:
         t[k] = t.get(k, 0) + sum(len(q) - 2 for q in g.f)
     print(sorted(t.items(), key=lambda x: -x[1])[:45])
 
-CARD = dict(clip='attack', frame=13, yaw=16, pitch=5, zoom=1.22, shift=(0, .0))
+CARD = dict(clip='attack', frame=13, yaw=16, pitch=5, zoom=1.17, shift=(0, -.018))
 
 if __name__ == '__main__':
     m.finish(card=CARD)
