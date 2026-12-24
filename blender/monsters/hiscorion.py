@@ -824,9 +824,74 @@ def defend(P, s, f, L):
     P.scale['fx_row'] = (z, z, z) if (f // 2) % 2 == 0 or f > CLEAR + 1 else HIDDEN
 
 
+RISE, LOCK, CROWN = 12, [16, 19, 22, 25, 28, 31, 34], 42
+
+
+def summon(P, s, f, L):
+    """His entrance: he lies folded, the blocks of his tail in a ring on the ground. He stands up, the blocks climb to their places one
+    after another, the claws open, the crown comes down, he roars."""
+    k = lambda d, w=3: snap(f, d, w)
+    s['chest'][:] = k({0: [0, .06, -.44, 0, 0, 0], RISE: [0, .06, -.44, 0, 0, 0], RISE + 4: [0, .04, -.22, -3, 0, 0], RISE + 9: [0, 0, .05, -5, 0, 0], RISE + 13: [0] * 6, CROWN: [0] * 6, CROWN + 2: [0, 0, -.12, 2, 0, 0],
+                       CROWN + 6: [0, -.05, .04, -7, 0, 0], L - 5: [0, -.05, .04, -7, 0, 0], L: [0] * 6})
+    s['head'] = k({0: [16, 0, 0], RISE: [16, 0, 0], RISE + 9: [4, 0, 0], CROWN: [4, 0, 0], CROWN + 2: [12, 0, 0], CROWN + 6: [-12, 0, 0], L - 5: [-12, 0, 0], L: [0] * 3})
+    s['jaw'] = float(k({0: 0, CROWN + 2: 0, CROWN + 6: 28, L - 5: 28, L: 0}))
+    s['eyes'] = float(k({0: .12, RISE - 2: .12, RISE + 2: 1, CROWN + 2: .5, CROWN + 6: 1.15, L: 1}))
+    s['crown'] = float(np.interp(f, [0, CROWN - 8, CROWN, CROWN + 2, CROWN + 4], [2.1, 2.1, 0, .06, 0])) if f < CROWN + 4 else 0.0
+    P.scale['crown'] = float(smoothstep(f, CROWN - 10, CROWN - 7)) if f < CROWN - 6 else 1
+    for i, t in enumerate(LOCK):
+        h = P.h(f'tail{i + 1}' if i < 6 else 'tip')
+        a = math.radians(200 + 23 * i)                                   # the ring behind him, half a step up from the ground
+        ground = V((2.05 * math.cos(a) * -1, .55 - 1.75 * math.sin(a), .34)) - h
+        q = float(smoothstep(f, t - 6, t))
+        arc_ = V((0, .35, .55)) * math.sin(math.pi * q)
+        s['tail'][i] = np.array(ground * (1 - q) + arc_ * (1 if 0 < q < 1 else 0))
+        s['tailr'][i] = np.array((0, 0, 90)) * (1 - q)
+        s['tails'][i] = 1 + .20 * max(0, 1 - abs(f - t - 1) / 3)
+    s['gem'] = float(k({0: .8, LOCK[6]: .8, LOCK[6] + 3: 1.35, LOCK[6] + 8: 1}))
+    s['gemr'] = float(k({0: 0, LOCK[6]: 0, LOCK[6] + 4: 90, CROWN + 6: 180, L: 360}, 4))
+    for q, sd in SIDES:
+        s['claw'][q][:] = k({0: [-.42, .10, -.30, 26, 0, -14], RISE + 2: [-.42, .10, -.30, 26, 0, -14], RISE + 9: [-.30, .06, .06, 6, 0, -8], CROWN + 2: [-.30, .06, .0, 6, 0, -8], CROWN + 6: [.14, -.06, .24, -8, 12, 0], L - 5: [.14, -.06, .24, -8, 12, 0], L: [0] * 6})
+        s['fing'][q][:] = k({0: [-12] * 2, CROWN + 2: [-12] * 2, CROWN + 6: [24] * 2, L - 5: [24] * 2, L: [0] * 2})
+    s['screen'] = '' if f < 6 else 'n3' if f < 18 else 'n2' if f < 30 else 'n1' if f < CROWN else 'star' if f < L - 4 else 'bolt'
+    for i in range(4):                                                   # the legs find their places from front to back
+        for q in (0, 1):
+            t = 3 + 2 * i + q
+            s['step'][i][q] = .16 * max(0, 1 - abs(f - RISE - t) / 2.5)
+    first = ready()                                                      # the last frames run into the first picture of idle
+    idle(P, first, 0, 80)
+    w = float(smoothstep(f, L - 5, L))
+    s['chest'] = list(np.add(s['chest'], np.multiply(first['chest'], w)))
+    s['abdz'] = list(np.multiply(first['abdz'], w))
+    s['headz'], s['crown'] = first['headz'] * w, s['crown'] + first['crown'] * w
+    for n in ('tail', 'step'):
+        s[n] = s[n] + first[n] * w
+    for q, _ in SIDES:
+        s['claw'][q] = s['claw'][q] + first['claw'][q] * w
+    apply(P, s)
+    for i, t in enumerate(LOCK[:6]):
+        z = pop(f, t - 1, t + 7, 2, 4, 1.25)
+        if z > 0:
+            n = f'tail{i + 1}'
+            P.D[f'fx_cage{i + 1}'] = Matrix.Translation(P.pt(n, P.h(n))) @ Matrix.Translation(-HOME)
+            P.scale[f'fx_cage{i + 1}'] = z
+    for n, r, t0, turn in (('fx_ground1', 2.3, CROWN, 0), ('fx_ground2', 1.9, CROWN + 3, 45), ('fx_ground2', 1.7, RISE, 45)):
+        q = (f - t0) / 12
+        if 0 < q < 1:
+            P.world(n, V((0, 0, .06)), rot3(0, 0, turn))
+            P.scale[n] = (.6 + (r - .6) * (1 - (1 - q) ** 2.2)) * (1 if q < .75 else (1 - q) / .25)
+    t = (f - CROWN) / 14
+    if 0 < t < 1:                                                        # sparks of the crown
+        top = P.pt('crown', P.h('crown'))
+        for i in range(8):
+            a = 2 * math.pi * i / 8
+            e = 1 - (1 - t) ** 2.4
+            P.world(f'fx_cube{i + 1}', top + V((math.cos(a) * 1.0 * e, math.sin(a) * 1.0 * e, .15 + .7 * e - .9 * t * t)), rot3(90 * e, 0, 45 * i))
+            P.scale[f'fx_cube{i + 1}'] = .6 * min(1, t * 6) * (1 - float(smoothstep(t, .6, 1)))
+
+
 def poser(P, clip, f, L):
     s = ready()
-    dict(idle=idle, attack=attack, defend=defend)[clip](P, s, f, L)
+    dict(idle=idle, attack=attack, defend=defend, summon=summon)[clip](P, s, f, L)
     if clip == 'idle':
         apply(P, s)
 
@@ -835,6 +900,7 @@ m.poser = poser
 m.clip('idle', 80, {}, loop=True)
 m.clip('attack', 70, {}, hit=HIT)
 m.clip('defend', 62, {}, guard=(22, 49))
+m.clip('summon', 62, {})
 
 if __name__ == '__main__':
     n = {}

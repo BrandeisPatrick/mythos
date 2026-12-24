@@ -597,6 +597,37 @@ for q_, n in ((1, 'fx_copyL'), (-1, 'fx_copyR')):
     show(K, n, *[(f, (1, 1, 1) if x else (.05, 1, 1), (q_ * x, .34 + y * (1 + q_ * .5), 0)) for f, x, y in JUMP])
 m.play('defend', DEF, {10: WARD, 24: WARD, 28: WARD2, 33: WARD, GB: WARD}, K, live_falls(64), step=1, guard=(GA, GB))
 
+# the entrance: on one knee behind the planted sword, not yet all there; she flickers to both sides while the bar on the blade fills.
+# Then both copies run into her, one cut upwards, and she lowers the sword.
+SUM, FULL = 62, 32
+KNEEL = arms(m.fight(1, .98, .86, 12, 20, (0, .10)), A(-.10, -.80, 1.36), (.02, -.05, -1), (.9, -.3, 0), A(.12, -.70, 1.44), (.9, .1, -.5), (-.9, .1, -.5))
+KNEEL['head'] = (14, 0, 0)
+HAIL = arms(m.fight(1, .30, 1.15, 22, -4, (0, -.05)), A(-.42, -.40, 2.02), (.16, -.30, 1), (.9, -.3, 0), A(.62, -.30, 1.12))
+SWEEP = arms(m.fight(1, .34, 1.15, 8, 6, (0, -.05)), A(-.52, -.66, 1.30), (-.30, -.85, .10), (.9, -.3, 0), A(.62, -.14, 1.10))
+K = m.blink({}, 1, shut=.05)
+for e in ('eye.L', 'eye.R'):
+    for f, k in ((0, .05), (FULL - 6, .05), (FULL - 2, 1)):
+        K.setdefault(f, {})[e] = dict(scale=(1, k, 1))
+segs(K, {0: 0, 6: 0, 9: 1, 12: 2, 15: 3, 18: 5, 21: 6, 24: 7, 27: 8, FULL - 2: 9, SUM: 9})
+for q_, n in ((1, 'fx_copyL'), (-1, 'fx_copyR')):
+    show(K, n, (22, (.05, 1, 1), (q_ * 1.7, .3, 0)), (24, (1, 1, 1), (q_ * 1.45, .3, 0)), (28, (1, 1, 1), (q_ * 1.30, .25, 0)), (FULL, (1, 1, 1), (q_ * .35, .08, 0)), (FULL + 2, (.05, 1, 1), (0, 0, 0)))
+W_ = lambda f: tuple(A(0, -.75, 1.35) - AT)
+show(K, 'fx_star', (FULL, .2, W_(0)), (FULL + 3, 1.25, W_(0)), (FULL + 9, 0, W_(0)))
+show(K, 'fx_line', (FULL - 1, (.1, 1, 1), W_(0)), (FULL + 1, (1.1, 1, 1), W_(0)), (FULL + 6, (1.3, 1, .8), W_(0)), (FULL + 10, (1.5, 1, .02), W_(0)))
+for i, (n, d) in enumerate(BITS):
+    o_ = A(0, -.6, 1.35) - AT
+    q = d * (.7 + .4 * (i % 3))
+    show(K, n, (FULL + 1, .2, tuple(o_), (0, 0, 0)), (FULL + 6, 1.0, tuple(o_ + q * .75), (60, 40 * i, 90)), (FULL + 13, .9, tuple(o_ + q * 1.1 - A(0, 0, .2)), (90, 40 * i, 180)), (FULL + 21, 0, tuple(o_ + q * 1.2 - A(0, 0, .8)), (180, 40 * i, 200)))
+m.play('summon', SUM, {0: KNEEL, 21: KNEEL, 28: WARD, FULL: WARD, FULL + 7: HAIL, FULL + 13: HAIL, FULL + 20: SWEEP, SUM: READY}, K, live_falls(SUM, lambda f: float(smoothstep(f, 0, 6))), step=1)
+FLICK = {5: .30, 6: .30, 10: -.24, 11: -.24, 12: .10, 16: .36, 17: -.30, 18: -.30, 21: .16}      # a jump to the side for a frame or two
+for f, k in m.clips['summon']['keys'].items():
+    k['glitch'] = dict(rot=(0, 0, 0), loc=(FLICK.get(f, 0), 0, 0), scale=1)
+    w = float(smoothstep(f, SUM - 14, SUM))                              # scarf and coat run into the first picture of idle
+    if w:
+        for b, v in m.clips['idle']['keys'][0].items():
+            if b in k and not b.startswith(('fx', 'cube')):
+                k[b] = dict(k[b], rot=deg(quat(k[b]['rot']).slerp(quat(v['rot']), w)))
+
 if '--check' in sys.argv:
     for g in m.parts:
         me = _kit._to_mesh(g)
