@@ -810,8 +810,13 @@ SURFACES = dict(scales=_scales, hide=_hide, feather=_feather, growth=_growth, ro
 DEFAULT_SURFACE = {'skin': 'hide', 'cloth': 'weave', 'stone': 'rock', 'bone': 'growth', 'metal': 'metal', 'gem': 'gem'}
 
 
+CALM = dict(scales=(.45, .5), engraved=(.7, .6), feather=(.3, .35), membrane=(.5, .45), growth=(.3, .35), cracked=(.5, .4))
+
+
 def _bake_material(mat, surf, tint, relief):
-    """A material that only exists while baking: vertex colour x pattern, worn edges, dark creases, bump."""
+    """A material that only exists while baking: the painted colour, and a soft trace of the pattern where the pattern is the
+    design (scales, feathers, engraving). Everything else stays perfectly smooth: no grime in creases, no worn edges, no bumps.
+    Light and shade come from the renderer, not from the paint."""
     m = bpy.data.materials.new('bake')
     m.use_nodes = True
     nt = m.node_tree
@@ -819,60 +824,23 @@ def _bake_material(mat, surf, tint, relief):
     N, L = nt.nodes.new, nt.links.new
     out, em, ca = N('ShaderNodeOutputMaterial'), N('ShaderNodeEmission'), N('ShaderNodeVertexColor')
     ca.layer_name = 'Color'
-    img = N('ShaderNodeTexImage')
+    img, d = N('ShaderNodeTexImage'), N('ShaderNodeBsdfDiffuse')
     nt.nodes.active = img
-    if mat.startswith('glow'):
-        L(ca.outputs['Color'], em.inputs['Color'])
-        L(em.outputs[0], out.inputs['Surface'])
-        d = N('ShaderNodeBsdfDiffuse')
+    L(ca.outputs['Color'], em.inputs['Color'])
+    L(em.outputs[0], out.inputs['Surface'])
+    if mat.startswith('glow') or surf[0] not in CALM:
         return m, img, out, em, d
     name, size, depth = surf
     h, tone, amp = SURFACES[name](_Pat(nt, size))
-    bev, geo, dot = N('ShaderNodeBevel'), N('ShaderNodeNewGeometry'), N('ShaderNodeVectorMath')
-    bev.samples, bev.inputs['Radius'].default_value = 4, 0.014
-    dot.operation = 'DOT_PRODUCT'
-    L(bev.outputs[0], dot.inputs[0])
-    L(geo.outputs['Normal'], dot.inputs[1])
-    ao = N('ShaderNodeAmbientOcclusion')
-    ao.samples, ao.inputs['Distance'].default_value = 16, 0.035
-    cav = _X(nt, ao.outputs['AO']).step(.25, .85)
-    edge = _X(nt, dot.outputs['Value']).step(.985, .86) * cav
-
-    def lin(a, b, t):
-        x = N('ShaderNodeMix')
-        x.data_type = 'RGBA'
-        for sk, q in ((x.inputs[0], t), (x.inputs[6], a), (x.inputs[7], b)):
-            if isinstance(q, (_X,)):
-                L(q.o, sk)
-            elif hasattr(q, 'node'):
-                L(q, sk)
-            else:
-                sk.default_value = q
-        return x.outputs[2]
-
-    def mul(a, f, add=0.0):
-        x = N('ShaderNodeVectorMath')
-        x.operation = 'MULTIPLY_ADD'
-        L(a, x.inputs[0])
-        if isinstance(f, _X):
-            L(f.o, x.inputs[1])
-        else:
-            x.inputs[1].default_value = (f,) * 3
-        x.inputs[2].default_value = (add,) * 3
-        return x.outputs[0]
-    base = mul(ca.outputs['Color'], tone.max(.12))
-    lit = mul(ca.outputs['Color'], 1.75 if mat != 'metal' else 1.9, .035)
-    shade = N('ShaderNodeVectorMath')
-    shade.operation = 'MULTIPLY'
-    L(base, shade.inputs[0])
-    shade.inputs[1].default_value = tuple(rgb(tint) * 1.6 + .06)
-    c = lin(shade.outputs[0], base, cav)
-    c = lin(c, lit, edge * (.45 if mat in ('metal', 'stone', 'bone') else .2))
-    L(c, em.inputs['Color'])
-    L(em.outputs[0], out.inputs['Surface'])
-    bump, d = N('ShaderNodeBump'), N('ShaderNodeBsdfDiffuse')
+    kt, kh = CALM[name]
+    x = N('ShaderNodeVectorMath')
+    x.operation = 'MULTIPLY'
+    L(ca.outputs['Color'], x.inputs[0])
+    L((tone * kt + (1 - kt)).o, x.inputs[1])
+    L(x.outputs[0], em.inputs['Color'])
+    bump = N('ShaderNodeBump')
     bump.inputs['Strength'].default_value = 1
-    bump.inputs['Distance'].default_value = amp * depth * size ** .5 * relief
+    bump.inputs['Distance'].default_value = amp * depth * size ** .5 * relief * kh
     L(h.o, bump.inputs['Height'])
     L(bump.outputs[0], d.inputs['Normal'])
     return m, img, out, em, d
@@ -1409,11 +1377,18 @@ def _bake_ao(ob, strength, tint, dist, rays=24):
             if hit[0] is not None:
                 h += 1 - hit[3] / dist
         occ[i] = h / rays
+    # Even it out along the surface, so that no single vertex shows as a blotch.
+    ed = np.empty(len(me.edges) * 2, np.int64)
+    me.edges.foreach_get('vertices', ed)
+    ed = ed.reshape(-1, 2)
+    deg = np.maximum(np.bincount(ed.ravel(), minlength=n), 1)
+    for _ in range(4):
+        occ = occ * .4 + .6 * (np.bincount(ed[:, 0], occ[ed[:, 1]], n) + np.bincount(ed[:, 1], occ[ed[:, 0]], n)) / deg
     a = me.color_attributes['Color']
     col = np.empty(n * 4, np.float32)
     a.data.foreach_get('color', col)
     col = col.reshape(-1, 4)
-    t = np.clip(occ * 1.6, 0, 1)[:, None] * strength
+    t = np.clip(occ * 1.3, 0, 1)[:, None] * strength * .6
     col[:, :3] *= (1 - t) + t * rgb(tint) * 1.2
     glow = np.zeros(n, bool)
     for p in me.polygons:
@@ -1427,107 +1402,7 @@ def _bake_ao(ob, strength, tint, dist, rays=24):
 
 # ---------------------------------------------------------------- card art (Cycles)
 
-def _toon(m):
-    """Swap a material for a cel shader. Render only: the exported file keeps the plain material."""
-    nt = m.node_tree
-    kind = m.name.partition(':')[0]
-    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
-    ca = next((n for n in nt.nodes if n.type == 'VERTEX_COLOR'), None) or nt.nodes['color']
-    nm = next((n for n in nt.nodes if n.type == 'NORMAL_MAP'), None)
-    N, L = nt.nodes.new, nt.links.new
-    if kind in ('glow', 'fx'):
-        e = N('ShaderNodeEmission')
-        L(ca.outputs['Color'], e.inputs['Color'])
-        e.inputs['Strength'].default_value = 1.15
-        if kind == 'fx':
-            t, x, at = N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeAttribute')
-            at.attribute_name = 'Color'
-            L(at.outputs['Alpha'], x.inputs[0])
-            L(t.outputs[0], x.inputs[1])
-            L(e.outputs[0], x.inputs[2])
-            L(x.outputs[0], out.inputs['Surface'])
-        else:
-            L(e.outputs[0], out.inputs['Surface'])
-        return
-    d, amb, s1 = N('ShaderNodeBsdfToon'), N('ShaderNodeEmission'), N('ShaderNodeAddShader')
-    d.inputs['Size'].default_value, d.inputs['Smooth'].default_value = 0.72, 0.06
-    if nm:
-        L(nm.outputs[0], d.inputs['Normal'])
-    L(ca.outputs['Color'], d.inputs['Color'])
-    L(ca.outputs['Color'], amb.inputs['Color'])
-    amb.inputs['Strength'].default_value = 0.3
-    L(d.outputs[0], s1.inputs[0])
-    L(amb.outputs[0], s1.inputs[1])
-    last = s1
-    if kind in ('metal', 'gem', 'bone'):
-        g, s2 = N('ShaderNodeBsdfToon'), N('ShaderNodeAddShader')
-        g.component = 'GLOSSY'
-        g.inputs['Size'].default_value, g.inputs['Smooth'].default_value = 0.22, 0.05
-        g.inputs['Color'].default_value = (0.5, 0.5, 0.5, 1) if kind != 'bone' else (0.12, 0.12, 0.12, 1)
-        L(s1.outputs[0], s2.inputs[0])
-        L(g.outputs[0], s2.inputs[1])
-        last = s2
-    L(last.outputs[0], out.inputs['Surface'])
-
-
-def _card(s, body, fx, path, clip='attack', frame=0, yaw=30, pitch=8, zoom=1.0, shift=(0, 0), fov=32, size=1024):
-    import addon_utils
-    addon_utils.enable('cycles')
-    sc = bpy.context.scene
+def _card(s, body, fx, path, clip='attack', frame=0, yaw=30, pitch=8, zoom=1.0, shift=(0, 0), fov=32, size=1100):
+    import battle
     s.pose(clip, frame)
-    for m in list(bpy.data.materials):
-        _toon(m)
-    ink = bpy.data.materials.new('ink')
-    ink.use_nodes = True
-    nt = ink.node_tree
-    nt.nodes.clear()
-    o, x, t, e, g, lp, mx = [nt.nodes.new('ShaderNode' + k) for k in
-                             ('OutputMaterial', 'MixShader', 'BsdfTransparent', 'Emission', 'NewGeometry',
-                              'LightPath', 'Math')]
-    e.inputs['Color'].default_value = (0.012, 0.008, 0.02, 1)
-    # Drawn only where the camera sees the inside of the shell; light passes through it.
-    mx.operation, mx.use_clamp = 'SUBTRACT', True
-    mx.inputs[0].default_value = 1
-    sub = nt.nodes.new('ShaderNodeMath')
-    sub.operation = 'SUBTRACT'
-    nt.links.new(lp.outputs['Is Camera Ray'], sub.inputs[0])
-    nt.links.new(g.outputs['Backfacing'], sub.inputs[1])
-    nt.links.new(sub.outputs[0], mx.inputs[1])
-    nt.links.new(mx.outputs[0], x.inputs[0])
-    nt.links.new(e.outputs[0], x.inputs[1])
-    nt.links.new(t.outputs[0], x.inputs[2])
-    nt.links.new(x.outputs[0], o.inputs['Surface'])
-    k = len(body.data.materials)
-    body.data.materials.append(ink)
-    ob = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    co = np.empty(len(ob.data.vertices) * 3)
-    ob.data.vertices.foreach_get('co', co)
-    co = co.reshape(-1, 3)
-    cen, rad = (co.min(0) + co.max(0)) / 2, np.linalg.norm(co.max(0) - co.min(0)) / 2
-    md = body.modifiers.new('ink', 'SOLIDIFY')
-    md.thickness, md.offset, md.use_flip_normals, md.material_offset = rad * 0.008, 1, True, k
-    md.use_rim = False
-    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
-    sc.collection.objects.link(cam)
-    sc.camera = cam
-    cam.data.angle = math.radians(fov)
-    y, p = math.radians(yaw), math.radians(pitch)
-    d = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
-    cam.location = Vector(cen) + d * (rad / math.sin(math.radians(fov) / 2) / zoom * 0.92)
-    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-    cam.data.shift_x, cam.data.shift_y = shift
-    for nm, en, dr, col in (('key', 3.4, (-0.55, 0.75, -0.8), (1, 0.97, 0.92)),
-                            ('rim', 2.2, (0.7, -0.8, -0.35), rgb(s.info.get('accent', '#88aaff')) * 0.7 + 0.3)):
-        li = bpy.data.objects.new(nm, bpy.data.lights.new(nm, 'SUN'))
-        li.data.energy, li.data.angle, li.data.color = en, 0.01, tuple(col)
-        # Lights follow the camera's yaw, so every card is lit the same way.
-        li.rotation_euler = (Matrix.Rotation(y, 3, 'Z') @ Vector(dr)).to_track_quat('-Z', 'Y').to_euler()
-        sc.collection.objects.link(li)
-    r = sc.render
-    r.engine = 'CYCLES'
-    sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising = 'CPU', 48, False
-    sc.cycles.max_bounces, sc.cycles.transparent_max_bounces = 1, 16
-    sc.view_settings.view_transform = 'Standard'
-    r.film_transparent, r.resolution_x, r.resolution_y, r.filepath = True, size, size, path
-    r.image_settings.file_format, r.image_settings.color_mode = 'PNG', 'RGBA'
-    bpy.ops.render.render(write_still=True)
+    battle.portrait(body, fx, path, yaw, pitch, zoom, shift, fov, size, s.info.get('accent', '#88aaff'))

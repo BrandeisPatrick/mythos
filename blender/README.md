@@ -20,9 +20,9 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
 | File | What it is |
 | --- | --- |
 | `<slug>.glb` | Skinned mesh, skeleton and the clips `idle`, `attack`, `defend`. Loads in Unity, Godot, Unreal, three.js |
-| `<slug>.blend` | The same, to open and edit in Blender. Clips are NLA tracks |
+| `<slug>.blend` | The same, to open and edit in Blender. Not in git: the script makes it in a minute |
 | `<slug>.json` | Card stats, size, and clip times in seconds: `attack.hit` is the impact, `defend.guard` the time it is safe |
-| `<slug>_art.png` | Card art, 1024 px, transparent background |
+| `<slug>_art.png` | Card art, transparent background: soft studio light, one clean line around the figure |
 
 ## Conventions
 
@@ -46,9 +46,13 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
   They scale from the bone's head, so put the head where the effect should grow from.
 - Materials: `skin cloth stone bone metal gem`, `glow:#hex` for lit parts, `fx`. Colour comes from vertex colours, so give a
   large part enough vertices (`subdiv`, `res`, `sides`) before `grad`, `tint` or `mottle`.
-- **Surfaces.** The build bakes fine relief into a colour and a normal map: a pattern for each part, crisp light edges and
-  soft dark creases. Each material has a default; choose a better one with `geo.surface(name, size=1, depth=1)`. Patterns follow
-  the part's own shape (along a horn, across a feather), so set `surface` on parts made with `tube`, `leaf`, `plate`.
+- **Surfaces are smooth.** The person who ordered these asked for smoother surfaces, and that decides every doubt. Colour comes from
+  your vertex colours alone: no grime in creases, no worn edges, no bumps. Only `scales`, `engraved`, `feather`, `membrane`, `growth` and
+  `cracked` still leave a soft trace of their pattern; use them where the pattern is the design, and `smooth` everywhere else.
+  Set them with `geo.surface(name, size=1, depth=1)`; patterns follow the part's own shape (along a horn, across a feather).
+- **Pictures are rounder than the model.** For the card and the battle frames every surface is subdivided once and hard edges turn into
+  narrow soft ones (`soften` in battle.py). So look at the card art and a trial strip, not only at the viewer. A clean mesh gives a clean
+  result: even quads, no needle-thin triangles, no two sheets closer than 4 mm, no part that only just touches another.
 
 | Surface | Looks like | Default for |
 | --- | --- | --- |
@@ -69,9 +73,9 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
 
 ## Look
 
-Cel-shaded duel monsters in the spirit of turn-of-the-century trading card art. Every design is original: no copies of
+Duel monsters in the spirit of turn-of-the-century trading card art, finished like polished collector's figures. Every design is original: no copies of
 existing cards or characters. The deck is varied on purpose: a monster may be heroic, cute, mechanical or grim, and its brief
-sets that style. What they share is the ink line, the cel light and the level of detail.
+sets that style. What they share is the smooth finish, the soft light, the line around the figure and the level of detail.
 
 - **Silhouette first.** Recognisable as a black shape at 100 px. Big shapes, sharp ends, clear gaps. Exaggerate: small
   head, heavy shoulders, huge weapon or wings.
@@ -104,7 +108,7 @@ Battles are shown from above: the camera looks down at 58 degrees and sees the m
 from the front (`yaw=45`, the rival's side). Check there first, and finish the top of the head, shoulders, back and weapon:
 `node tools/sheet.mjs <slug> turn yaws=-135,45 pitch=58 cols=2 cell=800`
 
-The game plays battles as image strips that Cycles renders from that camera. After the full build, make them (about five
+The game plays battles as image strips that Cycles renders from that camera. After the full build, make them (15 to 40
 minutes on a free machine; leave `only=` out for all six), then open the WebP files in `assets/monsters/<slug>/battle/` and look:
 `/opt/blender-venv/bin/python blender/battle.py strips <slug> only=foe_attack ppm=50 spp=4` is a quick trial, and
 `/opt/blender-venv/bin/python blender/battle.py strips <slug>` the real thing. `battle.py look` shows two monsters on the arena.
@@ -132,8 +136,8 @@ tell the role at a glance: more layers, a bigger crest and grander effects as th
 - **Effects in Cycles.** Cycles sorts see-through layers by real depth, the viewer by order in the mesh. Check every layered beam,
   flame and shield with a quick strip (`battle.py strips <slug> only=foe_attack ppm=50 spp=4`) before the full build. Give effects a
   crisp edge; thin soft veils turn into fog. Fade or shrink them out over three frames, never in one.
-- **Size of the strips.** All six files together should stay under 9 MB. Large see-through shields and long smoke cost most. A sheet
-  over 16,000 px high fails: render that clip with `ppm=92`.
+- **Size of the strips.** All six files together should stay under 14 MB. Large see-through shields and long smoke cost most. A sheet
+  over 16,000 px high fails: render that clip with `ppm=110`.
 - **Reach.** A melee monster whose blow lands less than 4.5 m in front passes `reach=` (metres from its origin to the blow), and
   the game lets it step closer.
 - **Ready solutions** to copy into your own script (read them first, they are short):
@@ -142,7 +146,7 @@ tell the role at a glance: more layers, a bigger crest and grander effects as th
   and `neon` in nullblade, `shell` in solhart, `pan` in ignis07), numbers and badges on cloth (`number` in gridrhino), scale rows
   (`body_scales` in shenlao), wings with skin (`Wing` in cindermaw), hidden faces removed to save triangles (`cull` in gridrhino),
   fire and beams (`jet`, `flame` in cindermaw), lightning (`zigzag` in shenlao), shaped water (razorfin), a visor or mask (solhart).
-- Rendering all strips takes 10 to 35 minutes. Run two halves side by side in the background with `only=` and look at the result.
+- Rendering all strips takes 15 to 40 minutes. Run two halves side by side in the background with `only=` and look at the result.
 
 ## How to work on a monster
 

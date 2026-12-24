@@ -2,7 +2,7 @@
 
 The camera looks down from the south, without perspective, so a strip can be placed anywhere on the arena. You stand at
 the lower left and face the upper right; the rival is opposite. Run with /opt/blender-venv/bin/python blender/battle.py ...
-  strips <slug> [ppm=100 spp=10 only=you_attack]    every clip from both sides -> assets/monsters/<slug>/battle/
+  strips <slug> [ppm=130 spp=4 only=you_attack]    every clip from both sides -> assets/monsters/<slug>/battle/
   plate arena | board [w=2000 h=2000 spp=48]        the two backgrounds -> assets/board/
   look <you> <clip> <frame> <foe> <clip> <frame> [w=1280 h=720 width=13 spp=12 out=file]    a still, to judge a scene
 """
@@ -19,6 +19,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = os.environ.get('FORGE_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+ROUND = int(os.environ.get('ROUND', 1))  # how often every surface is subdivided for the picture
 PITCH, FOV, SPOT = 58, 24, 2.616  # degrees down, lens, and how far from the middle each side stands along x and y
 FACE = {'you': 135, 'foe': -45}
 
@@ -45,6 +46,7 @@ def lit(m):
     if ca is None:
         return
     if kind in ('glow', 'fx'):
+        m.cycles.emission_sampling = 'NONE'  # thousands of glowing triangles are too many lamps; they still shine on what is near
         e = N('ShaderNodeEmission')
         L(ca.outputs['Color'], e.inputs['Color'])
         e.inputs['Strength'].default_value = 2.2 if kind == 'glow' else 1.25
@@ -56,12 +58,54 @@ def lit(m):
         L(at.outputs['Alpha'], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(e.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs['Surface'])
         return
     p = N('ShaderNodeBsdfPrincipled')
-    metal, rough, coat = {'metal': (0.85, 0.3, 0), 'gem': (0.1, 0.08, 1), 'bone': (0, 0.42, 0.15), 'skin': (0, 0.5, 0.12), 'cloth': (0, 0.85, 0)}.get(kind, (0, 0.6, 0))
-    p.inputs['Metallic'].default_value, p.inputs['Roughness'].default_value, p.inputs['Coat Weight'].default_value = metal, rough, coat
+    metal, rough, coat, soft = {'metal': (0.9, 0.24, 0, 0), 'gem': (0.1, 0.06, 1, 0), 'bone': (0, 0.36, 0.3, 0.05), 'skin': (0, 0.42, 0.25, 0.08),
+                                'cloth': (0, 0.7, 0, 0.04)}.get(kind, (0, 0.5, 0.1, 0))
+    for k, v in (('Metallic', metal), ('Roughness', rough), ('Coat Weight', coat), ('Coat Roughness', 0.15)):
+        p.inputs[k].default_value = v
     L(ca.outputs['Color'], p.inputs['Base Color'])
     if nm:
         L(nm.outputs[0], p.inputs['Normal'])
     L(p.outputs[0], out.inputs['Surface'])
+
+
+def soften(o, levels=1, edge=0.35):
+    """Round the model for the picture: every surface is subdivided, and hard edges become narrow soft ones. The game file
+    keeps its own triangle count. Plain subdivision shrinks a shape; the points are moved out first, so that the round
+    surface passes through the modelled ones and nothing underneath shows through."""
+    me = o.data
+    n, ne = len(me.vertices), len(me.edges)
+    sh = me.attributes.get('sharp_edge')
+    if sh is not None:
+        s = np.zeros(ne, bool)
+        sh.data.foreach_get('value', s)
+        hard = np.zeros(n, bool)  # crystals and lamps keep their facets
+        for q in me.polygons:
+            if me.materials[q.material_index].name.startswith(('gem', 'glow')):
+                hard[list(q.vertices)] = True
+        ed = np.empty(ne * 2, np.int32)
+        me.edges.foreach_get('vertices', ed)
+        cr = me.attributes.get('crease_edge') or me.attributes.new('crease_edge', 'FLOAT', 'EDGE')
+        cr.data.foreach_set('value', np.where(s, np.where(hard[ed[::2]], 1.0, edge), 0).astype(np.float32))
+        k = np.zeros(ne, bool) if not hard.any() else s & hard[ed[::2]]
+        sh.data.foreach_set('value', k)
+    tmp = bpy.data.objects.new('tmp', me)
+    bpy.context.scene.collection.objects.link(tmp)
+    for q in (tmp, o):
+        md = q.modifiers.new('round', 'SUBSURF')
+        md.levels, md.render_levels, md.use_limit_surface = levels, levels, False
+        md.boundary_smooth = 'PRESERVE_CORNERS'
+    v0 = np.empty(n * 3, np.float32)
+    me.vertices.foreach_get('co', v0)
+    v = v0.copy()
+    for _ in range(3):
+        bpy.context.view_layer.update()
+        e = tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+        q = np.empty(len(e.vertices) * 3, np.float32)
+        e.vertices.foreach_get('co', q)
+        v += (v0 - q[:n * 3]) * 0.8
+        me.vertices.foreach_set('co', v)
+        me.update()
+    bpy.data.objects.remove(tmp)
 
 
 def stone(name, a, b, rough=0.8, scale=3.0, bump=0.35, moss=0.0, cracks=0.6):
@@ -377,6 +421,8 @@ def monster(slug, side, at=None, scale=1.0):
                 t.mute = True
         else:
             meshes.append(o)
+            if ROUND and '_fx' not in o.name:
+                soften(o, ROUND)
             mats |= {m for m in o.data.materials if m}
             if '_fx' in o.name:
                 o.visible_shadow = False
@@ -459,11 +505,65 @@ def render(path, w, h):
     return time.time() - t
 
 
+def portrait(body, fx, path, yaw, pitch, zoom, shift, fov, size, accent):
+    """The card picture: a polished figure in soft studio light on a clear background, with one clean line around it."""
+    from PIL import Image, ImageFilter
+    sc = bpy.context.scene
+    for m in list(bpy.data.materials):
+        lit(m)
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = body.evaluated_get(dg)
+    co = np.empty(len(e.data.vertices) * 3)
+    e.data.vertices.foreach_get('co', co)
+    co = co.reshape(-1, 3)
+    cen, rad = (co.min(0) + co.max(0)) / 2, np.linalg.norm(co.max(0) - co.min(0)) / 2
+    soften(body, 1)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.angle = math.radians(fov)
+    y, p = math.radians(yaw), math.radians(pitch)
+    d = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
+    cam.location = Vector(cen) + d * (rad / math.sin(math.radians(fov) / 2) / zoom * 0.92)
+    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    cam.data.shift_x, cam.data.shift_y = shift
+    light()
+    for nm in ('sun', 'back'):
+        bpy.data.objects.remove(bpy.data.objects[nm])
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.8
+    ramp = next(n for n in sc.world.node_tree.nodes if n.type == 'VALTORGB').color_ramp.elements
+    for q, c in zip(ramp, ('#8f86a8', '#d9cfe0', '#b9cdf5')):  # a grey-violet room with a cool ceiling: shadows stay clean
+        q.color = rgb(c)
+    glow = tuple(0.45 + 0.55 * c for c in rgb(accent)[:3])
+    turn = Matrix.Rotation(y, 3, 'Z')  # the lights follow the camera, so that every card is lit the same way
+    for nm, en, dr, col, ang in (('key', 3.6, (0.6, 0.75, -0.85), (1, 0.95, 0.88), 0.35), ('rim', 4.2, (-0.75, -0.8, -0.3), glow, 0.2),
+                                 ('fill', 0.7, (-0.8, 0.6, -0.1), (0.75, 0.85, 1), 0.6)):
+        li = bpy.data.objects.new(nm, bpy.data.lights.new(nm, 'SUN'))
+        li.data.energy, li.data.angle, li.data.color = en, ang, col
+        li.rotation_euler = (turn @ Vector(dr)).to_track_quat('-Z', 'Y').to_euler()
+        sc.collection.objects.link(li)
+    setup(48, clear=True)
+    render(path, size, size)
+    im = Image.open(path).convert('RGBA')
+    if fx:
+        fx.hide_render = True
+    setup(8, clear=True)
+    render(path, size, size)
+    a = Image.open(path).convert('RGBA').getchannel('A')
+    w = size // 200
+    a = a.filter(ImageFilter.MaxFilter(2 * w + 1)).filter(ImageFilter.GaussianBlur(w * 0.45)).point(lambda v: max(0, min(255, round((v - 90) * 3))))
+    line = Image.new('RGBA', im.size, '#1b0f1e')
+    line.putalpha(a)
+    line.alpha_composite(im)
+    line.save(path)
+
+
 STEP = {'idle': 5, 'attack': 2, 'defend': 2}  # one picture for so many frames of 1/30 s
 
 
-def strips(slug, ppm=100, spp=10, only=None):
-    """Render every clip from both sides on a clear background, with its shadow, and pack each into one WebP."""
+def strips(slug, ppm=130, spp=4, only=None, over=2):
+    """Render every clip from both sides on a clear background, with its shadow, and pack each into one WebP.
+    Pictures are drawn `over` times too large and scaled down: that gives clean outlines for the price of few samples."""
     import tempfile
 
     from PIL import Image
@@ -484,6 +584,7 @@ def strips(slug, ppm=100, spp=10, only=None):
         ground.is_shadow_catcher = True
         ground.data.materials.append(plain('ground', '#8f8272', 0, 0.9))
         setup(spp, clear=True)
+        bpy.context.scene.cycles.use_adaptive_sampling = False
         for clip in ('idle', 'attack', 'defend'):
             if only and only != f'{side}_{clip}':
                 continue
@@ -511,8 +612,8 @@ def strips(slug, ppm=100, spp=10, only=None):
                 camera(max(w, h) / ppm if h > w else w / ppm, VIEW[0] * float(mid[0]) + VIEW[1] * float(mid[1]))
                 bpy.context.scene.camera.data.sensor_fit = 'AUTO'
                 p = os.path.join(tempfile.gettempdir(), f'{slug}_{side}_{clip}_{f}.png')
-                dt = render(p, w, h)
-                im = Image.open(p).convert('RGBA')
+                dt = render(p, w * over, h * over)
+                im = Image.open(p).convert('RGBa').resize((w, h), Image.BOX if over == 2 else Image.LANCZOS).convert('RGBA')
                 im.putalpha(im.getchannel('A').point(lambda a: max(0, round((a - 16) * 255 / 239))))  # drop the faint haze on the ground
                 os.remove(p)
                 box = im.getchannel('A').point(lambda a: 255 if a > 5 else 0).getbbox() or (0, 0, 2, 2)
@@ -521,6 +622,8 @@ def strips(slug, ppm=100, spp=10, only=None):
                 print(f'{side} {clip} {f}/{n} {w}x{h} {dt:.1f} s, {time.time() - t0:.0f} s so far', flush=True)
             # Pack into rows.
             W = max(2048, max(a.width for a, _, _ in shots))
+            if sum((a.width + 2) * (a.height + 2) for a, _, _ in shots) > W * 11000:
+                W = 4096
             x = y = row = 0
             place = []
             for a, ox, oy in shots:
@@ -555,7 +658,7 @@ if __name__ == '__main__':
     o = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
     g = lambda k, d: type(d)(o.get(k, d))
     if pos[0] == 'strips':
-        strips(pos[1], g('ppm', 100), g('spp', 10), o.get('only'))
+        strips(pos[1], g('ppm', 130), g('spp', 4), o.get('only'))
     elif pos[0] in ('plate', 'look'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         kind = pos[1] if pos[0] == 'plate' else 'arena'
