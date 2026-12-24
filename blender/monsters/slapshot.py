@@ -1,6 +1,6 @@
 """Slapshot Yeti, Goalkeeper of the Glacier: a shaggy ice hockey goalkeeper.
 
-Fur is built from hundreds of tapered locks that carry their own weights: the root follows the body, the tip follows a
+Fur is built from about a hundred broad, round-tipped locks that carry their own weights: the root follows the body, the tip follows a
 fur bone. Limbs are not posed joint by joint: each clip says where the hips, skates, stick and catching glove are, and
 `solve` finds the rest. Fur, belt, medal and laces then trail behind on springs.
 """
@@ -279,21 +279,18 @@ def cord(path, r=.014, col=CREAM, sides=7, res=3, cap='flat'):
 
 class Fur:
     """Collects sculpted locks and turns them into one part with its own weights."""
-    SEC = [(math.cos(a) * k, math.sin(a) * k * (1.0 if math.sin(a) < 0 else .55)) for a, k in
-           ((0, 1), (-.62, 1.0), (-1.12, .84), (-1.62, 1.02), (-2.3, 1.0), (-math.pi, 1), (-4.2, 1), (-5.2, 1))]
-
     def __init__(s):
         s.g, s.w = [], []
 
-    def lock(s, base, d, n, L, W, body, fur=None, tone=0, curl=.15, sway=0.0, T=.46, give=.85, res=2):
-        """A smooth teardrop of hair with one groove. base, direction it grows, outward normal, length, width.
+    def lock(s, base, d, n, L, W, body, fur=None, tone=0, curl=.15, sway=0.0, T=.34, give=.85, sides=10):
+        """A smooth, full lock with a round tip. base, direction it grows, outward normal, length, width.
         body: {bone: weight} at the root; fur: the bone its tip follows. curl > 0 lifts the tip; sway bends it sideways."""
-        t = np.array([0, .22, .50, .78, 1.0])
-        p = np.stack([sway * L * (1.5 * t ** 2 - .55 * np.sin(np.pi * t) * .7), -curl * L * (t ** 2 - .45 * t), t * L], 1)
-        w = np.array([.74, 1.0, .86, .50, 0]) * W / 2
-        h = np.array([.55, .95, .85, .52, 0]) * W * T
-        sec = s.SEC if sway >= 0 else [(-x, y) for x, y in s.SEC]
-        g = tube(p, np.stack([w, h], 1), res=res, section=sec, up=(0, 1, 0), cap='none', sharp=180)
+        t = np.array([0, .16, .36, .56, .74, .87, .96, 1.0])
+        L = L * 1.10
+        p = np.stack([sway * L * (2.0 * t ** 2 - .75 * np.sin(np.pi * t) * .7), -curl * L * (t ** 2 - .45 * t), t * L], 1)
+        w = np.array([.78, .98, 1.0, .87, .64, .41, .21, 0]) * W / 2
+        h = np.array([.60, .90, 1.0, .90, .68, .44, .22, 0]) * W * T
+        g = tube(p, np.stack([w, h], 1), sides=sides, res=1, up=(0, 1, 0), cap='none', sharp=180)
         tt = np.clip(g.p0[:, 2] / g.p0[:, 2].max(), 0, 1)
         c0, c1, c2 = FUR[tone]
         g.col[:, :3] = np.where((tt < .45)[:, None], mix(c0, c1, smoothstep(tt, .02, .45)), mix(c1, c2, smoothstep(tt, .42, .85)))
@@ -365,8 +362,6 @@ P = np.stack([J(q) for q in UV])
 band = np.zeros((len(rows) - 1, NU), int)
 band[0] = band[3] = 2
 band[1:3] = 1
-band[14] = 2
-band[15:] = 1
 TB = ['hips', 'waist', 'chest', 'clav.L', 'clav.R', 'leg1.L', 'leg1.R']
 
 
@@ -403,7 +398,7 @@ def tubegrid(cx, r, ang=36, fold=0.0):
 cx = [-.20, -.13, -.06, .0, .06, .12, .18, .235, .26, .30, .34, .365, .40, .425]
 rr = [(.20, .22), (.235, .25), (.256, .268), (.265, .275), (.262, .272), (.253, .264), (.243, .256), (.240, .254), (.240, .254), (.244, .258), (.250, .264), (.255, .269), (.262, .276), (.266, .280)]
 P, UV = tubegrid(cx, rr, 36, .035)
-band = np.repeat(np.array([1, 1, 1, 0, 0, 0, 0, 3, 1, 1, 3, 0, 3])[:, None], 36, 1)
+band = np.repeat(np.array([0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 3, 0, 3])[:, None], 36, 1)
 sl = grid(P, UV, band, (NAVY2, ORANGE, ORANGE, WHITE), closed=True).surface('weave', 1.6)
 sl.f = [q[::-1] for q in sl.f]
 m.add(arm(sl), bones=['chest', 'clav.L', 'arm1.L'], power=3, mirror=True)
@@ -893,7 +888,7 @@ def mask():
     g = patch(out, MS, .0, .042, .020, .006, NAVY2, LACQ, hole=win)
     v2 = g.p0[:, [0, 2]]
     A(g.tint(NAVY, smoothstep(v2[:, 1], .15, .75) * .6).surface('smooth'))
-    M = lambda o, c, h=.0035, mt=LACQ: A(patch(deg(o), MS, h, .042, 0, col=c, mat=mt) if mt.startswith('glow') else patch(deg(o), MS, h, .042, 0, col=c, mat=mt).surface('smooth'))
+    M = lambda o, c, h=.0035, mt=LACQ: A(patch(deg(o), MS, h, .042, 0, col=c, mat=mt) if mt.startswith('glow') else patch(deg(o), MS, h + .004, .042, .014, .004, col=c, mat=mt).surface('smooth'))
     ln = lambda o, k=4: spline(np.asarray(o, float), k)
     # Painted maw round the window: an orange mouth, white fangs.
     gumo = np.vstack([sym(ln([(4, -58), (18, -57), (33, -50), (46, -36), (52, -14), (51, 8), (45, 27), (30, 40), (14, 44), (4, 45)], 3))])
@@ -928,15 +923,11 @@ def mask():
         A(tube(bul(deg(np.stack([k, np.full(13, al)], 1))) + V(0, 0, .004), .0125, sides=8, res=1).paint(STEEL).use('metal').surface('smooth'))
     A(ball((.285, .325, .30), 20, 12).rot(TILT, 0, 0).move(*(MC + HC)).paint('#14306a').surface('smooth'))
     A(hoop(MS(out, -.006), .017, 7).paint(WHITE).use(LACQ).surface('smooth'))
-    # Ear bolts, chin strap and the harness of the plate behind the head.
+    # Ear bolts, and the plate behind the head.
     for q in (1, -1):
         c, n = MS(deg([(q * 77, 38)]), .002)[0], V(q, 0, 0)
         for r, h, c_, mt in ((.060, .014, WHITE, LACQ), (.042, .026, ORANGE, LACQ), (.021, .038, GOLD, 'metal')):
             A(tube([c - n * .01, c + n * h * .8, c + n * h], [r, r, r * .86], sides=20, res=1, cap='flat', sharp=50).paint(c_).use(mt).surface('smooth'))
-        A(strap([c + n * .004, c + V(-q * .008, .02, -.14), c + V(-q * .05, -.03, -.27)], .020, .006, NAVY3, up=(0, 1, 0)))
-        k = np.linspace(0, 1, 6)[:, None]
-        o = np.array([(q * 26, 172)]) * (1 - k) + np.array([(q * 68, 124)]) * k
-        A(strap(MS(deg(o), .030), .022, .007, ORANGE, 2, up=(0, .6, -.8)))
     bp = lambda o, h, c: A(patch(rounded(deg(o), 4), MS, h, .045, .02 if c != NAVY2 else 0, .010, c, LACQ, puff=.012 if c != NAVY2 else 0).surface('smooth'))
     bp(sym([(6, 152), (24, 154), (37, 165), (35, 182), (20, 194), (6, 197)]), .026, WHITE)
     fl = []
@@ -964,8 +955,8 @@ def outfit():
     one = np.array([(-.115, 0), (.115, 0), (.115, .075), (.052, .075), (.052, .36), (-.018, .36), (-.112, .292), (-.112, .212), (-.045, .245), (-.045, .075), (-.115, .075)])
     grow = np.array([(-.143, -.027), (.143, -.027), (.143, .102), (.079, .102), (.079, .387), (-.027, .387), (-.139, .306), (-.139, .170), (-.072, .203), (-.072, .102), (-.143, .102)])
     for u0, z0, k in ((0, 1.385, 1.0), (math.pi * .55, 1.42, 1.25)):
-        T(patch(grow * k + (u0, z0), J, .010, .055, .012, .006, ORANGE).surface('smooth'))
-        T(patch(one * k + (u0, z0), J, .022, .055, .012, .006, WHITE).surface('smooth'))
+        T(patch(grow * k + (u0, z0), J, .010, .034, .012, .006, ORANGE).surface('smooth'))
+        T(patch(one * k + (u0, z0), J, .022, .030, .012, .006, WHITE).surface('smooth'))
     # Laced collar.
     ps = np.linspace(-2.6, 2.6, 37)
     rim = np.stack([ps * .55, 2.085 - .13 * np.exp(-(ps / .30) ** 2)], 1)
@@ -1014,7 +1005,6 @@ def outfit():
         R2 = np.array([[math.cos(a_), math.sin(a_)], [-math.sin(a_), math.cos(a_)]])
         C(patch(np.array([(.0, -.011), (.040, -.011), (.056, -.034), (.070, -.028), (.060, -.011), (.080, -.010), (.102, 0), (.080, .010), (.060, .011), (.070, .028), (.056, .034), (.040, .011), (.0, .011)]) @ R2 - (.005, 0),
                 SC, .048, .08, 0, col='#7fe6ff', mat=GLOW))
-    m.add(strap([(.52, .10, 2.29), (.41, .12, 2.29), (.28, .13, 2.23)], .034, .010, ORANGE, 4, up=(0, 1, 0)), 'clav.L', mirror=True)
     # The glacier rides on his back: a fan of five great crystals.
     for x, h, r, d in ((0, .66, .092, (0, 1, .42)), (.17, .56, .078, (.50, .9, .40)), (-.17, .56, .078, (-.50, .9, .40)), (.31, .46, .064, (.95, .62, .42)), (-.31, .46, .064, (-.95, .62, .42))):
         g = crystal(r, h, 6, .36, .72, 0)
@@ -1064,7 +1054,7 @@ def mantle():
     """A ruff of great locks from the neck over the shoulders, row over row, even on both sides."""
     BS = ['chest', 'clav.L', 'clav.R', 'neck']
     for row, (n, L, W, tilt, rx, ry, z0, z1, k) in enumerate((
-            (8, .50, .225, -1.05, .48, .39, 2.12, .13, .42), (8, .45, .195, -.85, .41, .33, 2.19, .09, .28), (7, .38, .165, -.62, .33, .265, 2.255, .03, .42), (6, .33, .145, -.50, .24, .19, 2.335, 0, .95))):
+            (5, .47, .36, -1.20, .46, .37, 2.12, .13, .42), (5, .42, .32, -1.0, .38, .31, 2.20, .09, .28), (4, .36, .27, -.75, .29, .24, 2.28, .03, .42))):
         for i in range(n + 1):
             ps = math.pi - (math.pi - k) * (i + .5 * (row % 2)) / n
             if ps < k - .01:
@@ -1078,22 +1068,22 @@ def mantle():
                 f = 'furA' if ps < 1.05 else 'furB' if ps < 2.05 else 'furC' if ps < 2.85 else 'furH'
                 f += '' if f == 'furH' else '.L' if q > 0 else '.R'
                 s = 1 - .22 * (cy > .5) * (row < 2)
-                F.lock(base, d, V(q * sx * .8, cy * .8, .65), L * s, W, near(base, BS), f, (0, 1, 2, 1)[row], curl=.22, sway=.30 * q * (1 if cy < .3 else -.6) * (sx > .01))
+                F.lock(base, d, V(q * sx * .8, cy * .8, .65), L * s, W, near(base, BS), f, (0, 1, 2)[row], curl=.18, sway=.16 * q * (1 if cy < .3 else -.6) * (sx > .01))
     for q in (1, -1):          # from under the shoulder caps
         s = '.L' if q > 0 else '.R'
-        for i in range(8):
-            a = math.radians(-126 + 252 * i / 7)
+        for i in range(5):
+            a = math.radians(-116 + 232 * i / 4)
             o = ap(0)
             p, n = ap(.17 + .04 * math.cos(a), -math.sin(a) * .262, math.cos(a) * .262), ap(0, -math.sin(a), math.cos(a)) - o
             d = ap(1.0, -math.sin(a) * .42, math.cos(a) * .20) - o + V(0, 0, -.45)
             f = V(q, 1, 1)
-            F.lock(p * f, d * f, n * f, .37, .19, {'arm1' + s: 1.0}, 'furD' + s, 0, curl=.22, sway=.26 * q * np.sign(math.sin(a) + .01))
+            F.lock(p * f, d * f, n * f, .36, .29, {'arm1' + s: 1.0}, 'furD' + s, 0, curl=.18, sway=.12 * q * np.sign(math.sin(a) + .01))
 
 
 def arms():
     for q in (1, -1):
         s, f = '.L' if q > 0 else '.R', V(q, 1, 1)
-        for row, (x, k, r, L, W, tone) in enumerate(((.45, 8, .150, .36, .170, 1), (.565, 8, .165, .36, .180, 0), (.675, 8, .150, .25, .160, 1))):
+        for row, (x, k, r, L, W, tone) in enumerate(((.46, 5, .150, .36, .270, 1), (.62, 5, .160, .30, .270, 0))):
             for i in range(k):
                 a = 2 * np.pi * (i + .5 * (row % 2)) / k
                 n = V(0, -math.sin(a), math.cos(a))
@@ -1102,55 +1092,54 @@ def arms():
                 p, w = ap(x, *(n[1:] * r)), ap(*n) - o
                 d = ap(1.0, *(n[1:] * .40)) - o + V(0, 0, -.10 - .75 * under)
                 body = {'arm1' + s: .5, 'arm2' + s: .5} if row == 0 else {'arm2' + s: 1.0}
-                F.lock(p * f, d * f, w * f, L * (1 + .40 * under * (row < 2)) * (1 - (.12, .34, .48)[row] * max(math.sin(a), 0)), W, body, ('furE' if under > .5 else 'furF') + s, tone, curl=.20, sway=-.26 * np.sign(math.sin(a) + .01))
+                F.lock(p * f, d * f, w * f, L * (1 + .40 * under * (row < 2)) * (1 - (.12, .40)[row] * max(math.sin(a), 0)), W, body, ('furE' if under > .5 else 'furF') + s, tone, curl=.18, sway=-.12 * np.sign(math.sin(a) + .01))
 
 
 def legs():
     for q in (1, -1):
         s, f = '.L' if q > 0 else '.R', V(q, 1, 1)
-        for row, (z, k, r) in enumerate(((.62, 6, .155), (.46, 7, .160), (.31, 6, .135))):
+        for row, (z, k, r) in enumerate(((.62, 4, .150), (.46, 4, .155), (.31, 4, .130))):
             for i in range(k):
-                a = math.radians(-18 + 216 * i / (k - 1))
+                a = math.radians((-14 if row != 1 else 8) + (208 if row != 1 else 164) * i / (k - 1))
                 n = V(math.cos(a), math.sin(a), 0)
                 p = V(.352, .025, z) + n * r
-                F.lock(p * f, V(n[0] * .5, n[1] * .5, -1) * f, n * f, .31, .165, {'leg2' + s: 1.0}, 'furG' + s, row % 2, curl=.22, sway=.24 * q * np.sign(math.cos(a) + .01))
+                F.lock(p * f, V(n[0] * .5, n[1] * .5, -1) * f, n * f, .31, .265, {'leg2' + s: 1.0}, 'furG' + s, row % 2, curl=.18, sway=.10 * q * np.sign(math.cos(a) + .01))
 
 
 def headfur():
     H = {'head': 1.0}
     hf = lambda p, d, n, L, W, b=H, f=None, **k: F.lock(HC + V(*p), V(*d), V(*n), L, W, b, f, **k)
     # Mane out from under the back of the mask.
-    for row, (al, n, L, W) in enumerate(((172, 7, .40, .155), (202, 6, .42, .160))):
+    for row, (al, n, L, W) in enumerate(((172, 5, .38, .250), (202, 4, .40, .260))):
         for i in range(n):
             la = math.radians(-74 + 148 * i / (n - 1))
             t = math.radians(al + TILT)
             u = V(math.sin(la), -math.cos(la) * math.cos(t), math.cos(la) * math.sin(t))
-            hf(u * (.29, .30, .30) + (0, .02, .02), u * (1, 1, .4) + (0, .5, -.75), u, L, W, H, 'crest2', tone=row, curl=.20, sway=.28 * np.sign(la) if abs(la) > .01 else 0)
-    # Crest: five locks fanned out of the back of the shell.
-    for x, y, z, L, a in ((0, .335, .335, .44, 0), (.075, .325, .320, .38, .40), (-.075, .325, .320, .38, -.40), (.140, .300, .290, .31, .85), (-.140, .300, .290, .31, -.85)):
-        hf((x, y, z), (a, 1.0, .72 - abs(a) * .35), (a * .3, -.5, .8), L, .125, H, 'crest1', tone=2, curl=.26, sway=.24 * np.sign(a))
+            hf(u * (.29, .30, .30) + (0, .02, .02), u * (1, 1, .4) + (0, .5, -.75), u, L, W, H, 'crest2', tone=row, curl=.18, sway=.14 * np.sign(la) if abs(la) > .01 else 0)
+    # Crest: three locks fanned out of the back of the shell.
+    for x, y, z, L, a in ((.105, .315, .305, .36, .55), (-.105, .315, .305, .36, -.55), (0, .335, .335, .44, 0)):
+        hf((x, y, z), (a, 1.0, .72 - abs(a) * .35), (a * .3, -.5, .8), L, .200, H, 'crest1', tone=2, curl=.24, sway=.14 * np.sign(a))
     for q in (1, -1):
-        # Brows: two heavy strokes slanting to a scowl.
-        hf((q * .048, -.272, .066), (q, -.30, .36), (0, -.8, .5), .19, .078, H, None, tone=2, curl=.10, sway=-.10 * q)
-        hf((q * .120, -.248, .106), (q, .10, .34), (0, -.8, .5), .18, .080, H, None, tone=2, curl=.12, sway=-.10 * q)
-        # Cheeks: three rows sweeping back and down, larger towards the shoulder.
-        for x, y, zs, L, W in ((.222, -.150, (-.010, -.085, -.160), .23, .120), (.248, -.070, (.000, -.085, -.175), .30, .145), (.255, .020, (-.030, -.120, -.215), .36, .165)):
+        # Brows: one heavy stroke each, slanting to a scowl.
+        hf((q * .040, -.276, .074), (q, .06, .40), (0, -.8, .5), .27, .098, H, None, tone=2, curl=.06, sway=-.10 * q, T=.42)
+        # Cheeks: two rows of three sweeping back and down, larger towards the shoulder.
+        for x, y, zs, L, W in ((.226, -.135, (-.010, -.095, -.180), .26, .175), (.250, .000, (-.010, -.115, -.220), .35, .235)):
             for j, z in enumerate(zs):
-                hf((q * (x - .012 * j), y, z), (q * .85, .05 - max(-y - .1, 0) * 2, -.35 - .42 * j), (q * .8, -.6, .1), L * (1.12 + .08 * j), W * .92, H, None, tone=(1, 0, 2)[j], curl=.20, sway=-.28 * q)
+                hf((q * (x - .012 * j), y, z), (q * .85, .05 - max(-y - .1, 0) * 2, -.40 - .42 * j), (q * .8, -.6, .1), L * (1.10 + .06 * j), W, H, None, tone=(1, 0, 2)[j], curl=.18, sway=-.14 * q)
     # Beard: tiers of smooth locks that grow towards the middle, tipped with ice.
     JW = {'jaw': 1.0}
-    for r, (n, w, y, z, L, W) in enumerate(((7, .185, -.235, -.262, .27, .118), (6, .150, -.305, -.258, .26, .112), (5, .105, -.345, -.246, .22, .100))):
+    for r, (n, w, y, z, L, W) in enumerate(((5, .180, -.235, -.262, .28, .178), (4, .135, -.305, -.258, .26, .166), (3, .080, -.345, -.246, .22, .150))):
         for i in range(n):
             x = -w + 2 * w * i / (n - 1)
             c = 1 - (x / .24) ** 2
             hf(V(x, y + 1.9 * x * x, z + .4 * x * x), (x * 2.0, -.24 - .10 * r, -1), (x * 2, -1, 0), L * (.62 + .50 * c), W, JW, 'beard1' if r < 1 or abs(x) > .11 else 'beard2',
-               tone=(0, 1, 2)[r], curl=.14, sway=1.5 * x)
-    for i in range(5):          # throat, to close the gap between jaw and ruff
-        a = math.radians(-70 + 140 * i / 4)
-        hf((math.sin(a) * .20, -.13 - math.cos(a) * .04, -.27), (math.sin(a) * .6, -.45 * math.cos(a) - .1, -1), (math.sin(a), -math.cos(a), 0), .30, .19, {'neck': .5, 'head': .5}, None, tone=3, curl=.05)
-    for x, z, L in ((-.150, -.330, .15), (-.078, -.395, .19), (0, -.425, .23), (.078, -.395, .19), (.150, -.330, .15)):
+               tone=(0, 1, 2)[r], curl=.12, sway=.8 * x)
+    for i in range(4):          # throat, to close the gap between jaw and ruff
+        a = math.radians(-66 + 132 * i / 3)
+        hf((math.sin(a) * .20, -.13 - math.cos(a) * .04, -.27), (math.sin(a) * .6, -.45 * math.cos(a) - .1, -1), (math.sin(a), -math.cos(a), 0), .30, .27, {'neck': .5, 'head': .5}, None, tone=3, curl=.05)
+    for x, z, L in ((-.105, -.365, .17), (0, -.425, .23), (.105, -.365, .17)):
         y = -.470 + 3.0 * x * x + .25 * (z + .425)
-        g = tube([(0, .055, -.07), (0, .010, .02), (0, 0, L * .55), (0, .006, L)], [.012, .026, .018, 0], sides=8, res=2, sharp=180)
+        g = tube([(0, .055, -.07), (0, .010, .02), (0, 0, L * .55), (0, .006, L)], [.020, .036, .026, .006], sides=10, res=2, sharp=180)
         m.add(g.grad('#38b2f8', '#e4fbff', 'z').tint('#eaf8ff', lambda v, n: smoothstep(v[:, 2], .05, -.01)).use('gem').surface('smooth').aim(big(HC + V(x, y, z)), (x * 1.4, -.16, -1)), 'beard1')
 
 
@@ -1447,6 +1436,7 @@ def spikes(dirs, r0, r1, w, c0=C0, c1=C2, a1=0.0):
 
 def halo(R, w0, w1, c=C2, a=.9, seg=40, pts=0, amp=0.0, z=0.0):
     """A flat ring on the ground, clear at both edges; pts and amp give it frost points outside."""
+    seg = pts * 8 if pts else max(seg, 64)
     t = np.linspace(0, 2 * np.pi, seg, endpoint=False)
     k = 1 + amp * np.abs(np.cos(t * pts / 2)) ** 3 if pts else np.ones(seg)
     rows = [(R - w0, 0, c), (R - w0 * .25, a * .8, C1), (R, a, C0), (R + w1, 0, c)]
@@ -1485,10 +1475,17 @@ def crown(R0, R1, h, n, c0=C0, c1=C2, a=.95, a0=-math.pi, a1=math.pi, lean=0.0, 
     t = a0 + (a1 - a0) * np.arange(k) / (2 * n)
     up_ = np.where(np.arange(k) % 2 == 1, np.where(np.arange(k) % 4 == 1, 1.0, .70), .30)
     e = np.ones(k) if full else np.sin(np.pi * np.clip(np.arange(k) / (k - 1), .06, .94)) ** .6
+    q, j = np.arange(4 * k if full else 4 * k - 3) / 4, np.arange(k + 1) % k          # round the tongues off
+    j0 = np.floor(q).astype(int)
+    w = smoothstep(q - j0)
+    ease = lambda x: x[j[j0]] * (1 - w) + x[j[np.minimum(j0 + 1, k)]] * w
+    tip = ease(np.where(np.arange(k) % 2 == 1, a * .55, 0.0))
+    up_, e, t = ease(up_), ease(e), a0 + (a1 - a0) * q / (2 * n)
+    k = len(q)
     ring_ = lambda r, zz: np.stack([np.cos(t) * r, np.sin(t) * r - lean * zz, np.broadcast_to(zz, k)], 1)
     v = np.vstack([ring_(R0, np.zeros(k)), ring_(R0 + (R1 - R0) * .45 * up_ * e, h * .55 * up_ * e), ring_(R0 + (R1 - R0) * up_ * e, h * up_ * e)]) + (0, 0, z)
     f = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(2) for j in range(k if full else k - 1)]
-    al = np.concatenate([np.full(k, a * .75), np.full(k, a), np.where(np.arange(k) % 2 == 1, a * .55, 0)])
+    al = np.concatenate([np.full(k, a * .75), np.full(k, a), tip])
     return fxg(v, f, np.vstack([np.tile(rgb(c), (k, 1)) for c in (c0, c0, c1)]), al)
 
 
@@ -1546,7 +1543,7 @@ def comet(L):
             col = np.array([mix(rgb(c), rgb(c1), x) for x in t])
             out.append(fxg(v, f, np.tile(col, (3, 1)), np.concatenate([0 * t, a * (1 - t ** 1.5), 0 * t])))
     for k in range(3):
-        q = np.linspace(0, 1, 13)
+        q = np.linspace(0, 1, 34)
         ph = 2 * np.pi * (k / 3 + q * 1.3)
         p = np.stack([np.cos(ph) * (.10 + .22 * q), np.sin(ph) * (.10 + .22 * q), q * L * .92], 1)
         g = tube(p, list(.032 * (1 - q) ** .8 + .002), sides=4, res=1, cap='none')
