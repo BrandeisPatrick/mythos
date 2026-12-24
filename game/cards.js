@@ -2,7 +2,7 @@
 // a thin slab (blender/card.py) with one picture. The metal frame is a photograph of the Blender model, light included.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DECK, ELEMENT, BASE, short, scene, artOf, emblemOf } from '../viewer/look.js';
+import { DECK, ELEMENT, BASE, short, scene, artOf, emblemOf, drawn } from '../viewer/look.js';
 import { pieces } from '../viewer/signs.js';
 
 const DIR = 'assets/cards/', W = 437, H = 636, U = W / 5.9, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; // the units of blender/card.py
@@ -27,7 +27,7 @@ export function createCards(loader, { small = false } = {}) {
   // The front of a monster or a spell. x: { slug, name, level, atk, defense, deck, attribute, card } or { kind, name, deck, trap }
   function front(x) {
     const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
-    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7 || x.kind === 'sign' || x.kind === 'way', body = x.slug || x.kind === 'way'; faces.set(key, m); // body: something that stands before a place
+    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7 || x.kind === 'sign' || x.kind === 'way', body = x.slug || !drawn(x.kind, x.deck); faces.set(key, m); // body: something that stands before a place
     const own = body ? (DECK[x.deck] ?? ['#666'])[0] : x.trap ? '#9c2f6e' : '#1f8a80', [g1, g2] = x.slug ? ELEMENT[x.attribute] ?? ELEMENT.LIGHT : x.trap ? ['#f3b8d8', '#7a2458'] : ['#b5ede2', '#0f5f5c'];
     const draw = (far, near, over) => {
       const [l, u, w, h] = ace ? [X(-2.72), Y(4.07), 5.44 * U, 8.14 * U] : [X(-2.44), Y(3.78), 4.88 * U, 6.52 * U], b = g.createLinearGradient(0, 0, W, H); b.addColorStop(0, mixed(own, '#fff', 0.38)); b.addColorStop(0.45, own); b.addColorStop(1, mixed(own, '#000', 0.22)); g.fillStyle = b; g.fillRect(0, 0, W, H);

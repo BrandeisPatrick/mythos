@@ -399,7 +399,8 @@ export function createWorld(canvas) {
     aim(first); setTimeout(() => { if (mode === 'show') for (const k of files.keys()) if (k !== star.slug) forget(k); }, 1500);
   }
   function reset() { table++; seals.clear(); home(true); }
-  function home(now) { mode = 'board'; rite = -1; lit = null; star = null; go(seat, 2.6); for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); } }
+  function home(now) { mode = 'board'; rite = -1; lit = null; star = null; go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
+  const back = () => { for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; }; // whoever stood in the way turns up again when the camera is out of his reach
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
@@ -435,7 +436,7 @@ export function createWorld(canvas) {
   }
 
   // One attack. a, b: [player, zone] or b = null for a blow at the rival. fall: who is destroyed. close: bring the camera down.
-  async function fight(a, b, { fall = [], close = true, onHit } = {}) {
+  async function fight(a, b, { fall = [], close = true, onAct, onHit } = {}) {
     const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
     if (left()) return; if (!A?.m) { onHit?.(); return; }
@@ -453,7 +454,7 @@ export function createWorld(canvas) {
     // The defend move plays on every attack, whatever the position.
     if (def) { t.turn = Math.atan2(-dir.x, -dir.z); after(late / speed, () => play(t, 'defend', 0.12)); }
     await pause(wait / speed); if (left()) return;
-    play(m, 'attack', 0.12); m.turn = face;
+    play(m, 'attack', 0.12); m.turn = face; onAct?.(info.hit / speed);
     if (!calm) { const h = info.hit / speed, go = Math.min(h * 0.45, 0.4); vfx.charge(m, h * 0.8); if (!melee) after(h - go, () => vfx.fly(m, m.root.position.clone().addScaledVector(dir, m.wide * 0.35).setY(m.tall * 0.55), goal, go)); }
     const hit = info.hit / speed, from = A.at.clone(), run = Math.min(hit * 0.62, 0.5);
     const lunge = after(melee ? hit - run : 0, () => tween(melee ? run * 0.92 : Math.min(hit * 0.7, 0.6), (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * 0.35 : 0); }));

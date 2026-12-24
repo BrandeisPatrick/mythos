@@ -19,7 +19,9 @@ export const scene = (deck, ace) => { const n = deck.toLowerCase(); return `asse
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const short = (c) => c.name.split(',')[0];
 
-export const emblemOf = (deck) => `assets/ui/emblem_${deck.toLowerCase()}.webp`, artOf = (kind, deck) => `${SPELLART}${kind === 'field' || kind === 'sign' ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
+export const emblemOf = (deck) => `assets/ui/emblem_${deck.toLowerCase()}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
+const POWERS = ['Dragon', 'Myth', 'Undead'];
+export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
 const style = (e, f, ft, g1, g2, deck) => { e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`; e.style.setProperty('--e', emblem(deck)); };
 const title = (e, name) => { const b = el('b', '', name); e.style.setProperty('--fit', Math.min(0.142, 1.86 / name.length).toFixed(3)); if (name.length > 17) b.style.letterSpacing = '-.02em'; return b; }; // long names stay on the card
@@ -37,10 +39,10 @@ export function monsterCard(c, atk = c.atk, def = c.defense) {
   return e;
 }
 export function spellCard(s, name = s.name, deck = 'Dragon') { // the home ground looks different for every deck
-  const e = el('div', s.trap ? 'card spell trap' : s.kind === 'way' ? 'card spell own way' : s.kind === 'sign' ? 'card spell own' : 'card spell'); // own: the deck's signature card
+  const e = el('div', s.trap ? 'card spell trap' : !drawn(s.kind, deck) ? 'card spell own way' : s.kind === 'way' ? 'card spell own' : s.kind === 'sign' ? 'card spell own' : 'card spell'); // own: the deck's signature card
   style(e, ...(s.trap ? ['#8a2560', '#fff', '#f3b8d8', '#5a1a40'] : ['#17645f', '#fff', '#b5ede2', '#0f4f4e']), deck);
-  if (s.kind === 'way') { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--bg', `url(${new URL(scene(deck, true), document.baseURI)})`); } // the deck's emblem before its home ground
-  e.append(picture(s.kind === 'way' ? emblemOf(deck) : artOf(s.kind, deck)), el('u', 'rim'), title(e, name));
+  if (!drawn(s.kind, deck)) { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--bg', `url(${new URL(scene(deck, true), document.baseURI)})`); } // the deck's emblem before its home ground
+  e.append(picture(!drawn(s.kind, deck) ? emblemOf(deck) : artOf(s.kind, deck)), el('u', 'rim'), title(e, name));
   const full = spellSigns(s, deck), brief = spellSigns(s, deck, true); full.classList.add('full'); brief.classList.add('brief'); e.append(full, brief);
   return e;
 }

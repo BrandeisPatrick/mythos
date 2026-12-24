@@ -61,6 +61,8 @@ Reviewers accept from 7 out of 10; 5 and 6 come back with three changes, below 5
 4. **The monsters' own lights compete with the spell:** turn them down to a tenth of it before the first draft. A dark gap between the spell and the body, or they melt together at hand size.
 5. **Smooth equals toy.** Whatever is near us (slabs, stone, skin, plates) needs grain, chipped edges, uneven colour. Stone is dark and rough, not lilac plaster. Cracks are broad and uneven, never a net of neon wire. Feet and knees touch the ground and their shadows.
 6. **Colour from the deck, not from habit.** Orange only for fire. Look at the picture beside your last three. Same development settings and the same camera f everywhere, so that all are equally sharp.
+7. **Separate figure and background** (the point that lifts most pictures most). In grey the outline of head and weapon is readable all the way round, about two stops of difference to what lies behind. If not: first take the colour out of world light and mist, then darken the background, only then add lamps.
+8. **Vary the layout** inside a series, and keep one recognisable piece of the place. Yardstick: `assets/spells/sign_dragon.webp`, the first accepted picture. No pixel-grid dinosaur (a web browser has one).
 
 ## Scenes
 

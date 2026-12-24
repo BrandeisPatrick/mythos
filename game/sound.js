@@ -2,6 +2,7 @@
 //   sound.wake()                                 inside the first touch or key: browsers start audio only there
 //   sound.play('hit_heavy', { gain, rate, pan, delay })   gain 1 = as mixed, rate 1 = as recorded, pan -1..1, delay in seconds
 //   sound.music('Dragon')                        cross-fades to that piece; null fades out
+//   sound.hush()                                 stops the effects, for a scene that is skipped
 //   sound.level = { fx: 0.8, music: 0.5 }        0..1 each; one alone leaves the other as it is
 // Nothing here ever throws or waits: without audio, without a file or without permission the game is simply silent.
 
@@ -22,8 +23,8 @@ const clamp = (x, a, b, or) => (x !== null && x !== '' && Number.isFinite(+x) ? 
 export function createSound({ base = 'assets/sound/' } = {}) {
   const asked = (() => { try { return new URLSearchParams(location.search).has('sound'); } catch { return false; } })();
   const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext, mute = !Audio || (!!globalThis.navigator?.webdriver && !asked);
-  const level = { fx: 0.8, music: 0.5 }, files = new Map(), voices = new Set(), last = {};
-  let ctx = null, fxBus, songBus, duck, low = 1, until = 0, want = null, song = null, turn = 0, coming = null, awake = false, woke = 0;
+  const level = { fx: 0.8, music: 0.5 }, files = new Map(), voices = new Set();
+  let ctx = null, fxBus, songBus, duck, low = 1, until = 0, want = null, song = null, turn = 0, coming = null, awake = false, woke = 0, called = 0;
 
   const quiet = (f) => { try { return f(); } catch { return undefined; } };
   const hidden = () => globalThis.document?.visibilityState === 'hidden';
@@ -68,7 +69,7 @@ export function createSound({ base = 'assets/sound/' } = {}) {
     source.buffer = buffer; source.playbackRate.value = rate; g.gain.value = gain * amp(MIX[name] ?? -5); source.connect(g);
     if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(fxBus); v.out = p; } else { g.connect(fxBus); v.out = g; }
     voices.add(v); source.onended = () => { voices.delete(v); quiet(() => { source.disconnect(); g.disconnect(); v.out.disconnect(); }); };
-    source.start(at); last[name] = at; if (DUCK[name]) dip(...DUCK[name], at);
+    source.start(at); if (DUCK[name]) dip(...DUCK[name], at);
   }
   function dip(db, hold, at) { // a deeper or longer step back wins over the one that is running
     const to = amp(-db), now = ctx.currentTime, p = duck.gain, end = at + hold; if (now < until && to >= low && end <= until) return;
@@ -120,11 +121,13 @@ export function createSound({ base = 'assets/sound/' } = {}) {
         const { gain, rate, pan, delay } = how ?? {};
         if (!ctx || !awake || hidden() || level.fx === 0) return;
         if (ctx.state !== 'running' && performance.now() - woke > 600) return; // only the very first touch may still wait for the audio to open
-        const o = { gain: clamp(gain, 0, 4, 1), rate: clamp(rate, 0.25, 4, 1), pan: clamp(pan, -1, 1, 0) }, at = ctx.currentTime + clamp(delay, 0, 30, 0), f = load(name);
+        const o = { gain: clamp(gain, 0, 4, 1), rate: clamp(rate, 0.25, 4, 1), pan: clamp(pan, -1, 1, 0) }, at = ctx.currentTime + clamp(delay, 0, 30, 0), f = load(name), mine = called;
         if (f.buffer) sing(name, f.buffer, o, at);
-        else f.ready.then((b) => quiet(() => { if (b && !hidden() && ctx.currentTime - at < 0.35) sing(name, b, o, at); })); // too late is worse than not at all
+        else f.ready.then((b) => quiet(() => { if (b && mine === called && !hidden() && ctx.currentTime - at < 0.35) sing(name, b, o, at); })); // too late is worse than not at all
       });
     },
+    // Fades out every effect that sounds or is still to come: for a scene that is skipped.
+    hush(time = 0.15) { quiet(() => { called++; for (const v of [...voices]) stop(v, clamp(time, 0.01, 2, 0.15)); if (ctx && until > ctx.currentTime) { until = 0; glide(duck.gain, 1, 0.6); } }); },
     // Fetches effects ahead of time, best at the start of a duel. Without names: all of them (about 0.8 MB).
     load(names = Object.keys(MIX)) { quiet(() => { if (ctx && awake) for (const n of names) load(n); }); },
     music(name) { quiet(() => { want = name ? String(name).toLowerCase() : null; start(); }); },
