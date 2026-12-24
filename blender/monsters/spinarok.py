@@ -479,6 +479,11 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=euler(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'})
+    if not loop:                                                          # begin and end exactly where the idle clip begins
+        for f, B in enumerate(bodies):
+            w = float(smoothstep(L - f, 0, 12)) * (1 if 0 in keys else float(smoothstep(f, 0, 5)))
+            for b in B.q:
+                B.q[b], B.l[b] = ST.q[b].slerp(B.q[b], w), ST.l[b].lerp(B.l[b], w)
     step = 2 if loop else 1
     out = {f: {b: dict(rot=euler(bodies[f].q[b] @ ST.q[b].inverted()), loc=tuple(bodies[f].l[b] - ST.l[b]), scale=bodies[f].s[b]) for b in ST.q if b != 'root'}
            for f in sorted(set(range(0, L + 1, step)) | {L})}
@@ -496,8 +501,21 @@ def fxb(name, head, parent='root'):
     return 'fx_' + name
 
 
+PLAYS = {}
+
+
+def replay(keys, start, shift, off=(0, 0, 0), size=1.0):
+    """Show effects of an earlier clip again: every bone whose name begins with `start`, shifted in time and place."""
+    for b in [b for b in PLAYS if b.startswith('fx_' + start)]:
+        old = PLAYS[b]
+        play(keys, b, *[(f + shift, sc * size if np.isscalar(sc) else tuple(size * q for q in sc), r[0] if r else (0, 0, 0),
+                         tuple(np.array(r[1] if len(r) > 1 else (0, 0, 0)) * size + np.asarray(off, float))) for f, sc, *r in old])
+        PLAYS[b] = old
+
+
 def play(keys, bone, *k):
     """k: (frame, scale[, rot[, loc]]). The effect is hidden outside its first and last key."""
+    PLAYS[bone] = k
     for f, sc, *rest in k:
         d = keys.setdefault(int(f), {}).setdefault(bone, {})
         d['scale'] = tuple(max(x, HIDDEN) for x in sc) if not np.isscalar(sc) else max(sc, HIDDEN)
@@ -650,8 +668,9 @@ def fin(lead, trail, th, nu=20, nv=28, side=(1, 0, 0), hem=.35):
 
 # ================================================================ Spinarok
 
-NIGHT, BLUE_D, BLUE, BLUE_L, SKY = '#0a1a4a', '#123a8c', '#1d5fc4', '#4a97ea', '#a9dcff'
-WHITE, PEARL, PEARL_D = '#ffffff', '#f7f3ea', '#c9d3e4'
+NIGHT, BLUE_D, BLUE, BLUE_L, SKY = '#2a120a', '#5c2d16', '#8d4f2a', '#b8733e', '#e9c594'   # chestnut hide, night to sand
+TIDE_D, TIDE, TIDE_L, SAND = '#0f3f9e', '#1c67d2', '#54b0f4', '#f2d5a2'                 # the blue is kept for the sail
+WHITE, PEARL, PEARL_D = '#ffffff', '#fbeccb', '#dcb987'
 ORANGE, ORANGE_L, ORANGE_D = '#ff7a1a', '#ffb13d', '#d9480f'
 GOLD_D, GOLD, GOLD_L, HORN_D, HORN, HORN_L = '#a85f14', '#f0a92c', '#ffe08a', '#a8764a', '#ecd6a8', '#fff7e0'
 
@@ -789,8 +808,8 @@ def skin(p, n):
     st = stripe(s / .335, np.clip((180 - a) / 88, 0, 1) ** 1.3, .27) * .335
     zone = free * (s > .82) * (s < 3.45) * (a > 90)
     c = over(c, NIGHT, edge(st + .030, .004) * zone)
-    c = over(c, PEARL, edge(st + .008, .004) * zone)
-    c = over(c, ramp(a, (100, ORANGE_L), (170, ORANGE)), edge(st - .020, .004) * zone)
+    c = over(c, SAND, edge(st + .008, .004) * zone)
+    c = over(c, ramp(a, (100, BLUE_D), (170, NIGHT)), edge(st - .018, .004) * zone)
     # pearl belly from the chin to the tail
     lim = np.interp(s, [0, .5, 1.1, 1.7, 2.1, 2.5, 2.9, 3.2, 3.5, 3.8, 4.4], [70, 66, 60, 50, 43, 42, 50, 64, 78, 84, 84])
     b = edge((lim - a) * .006, .005) * edge(np.minimum(leg, arm) + .01, .006) * (1 - smoothstep(-y, 1.0, 1.1))
@@ -807,8 +826,8 @@ def skin(p, n):
         out = smoothstep((q - a_ - np.outer(al_ * np.linalg.norm(b_ - a_), ax_))[:, 0] / np.maximum(dl, .02), .0, .85)
         e = (w * out - np.abs(al_ - at) * np.linalg.norm(b_ - a_)) * (dl < .42)
         ok = (dl < .42) * (np.minimum(leg, 9) < .06 if a_ is HIP else arm < .06) * (z < 1.62 if a_ is HIP else 1) * (out > .02)
-        c = over(c, PEARL, edge(e, .004) * ok)
-        c = over(c, ORANGE, edge(e - .020, .004) * ok)
+        c = over(c, SAND, edge(e, .004) * ok)
+        c = over(c, NIGHT, edge(e - .018, .004) * ok)
     # dark socks and gloves with a white edge
     ft = edge(.40 - z + .10 * (y - .3), .005) * (x > .1)
     c = over(c, PEARL, edge(.435 - z + .10 * (y - .3), .005) * (x > .1))
@@ -866,7 +885,7 @@ def tooth(o, d, r, ln):
     """A smooth cone, a little curved."""
     d = unit(d)
     back = V(0, 1, 0)
-    g = tube([o - d * .018, o + d * ln * .35, o + d * ln * .75 + back * ln * .06, o + d * ln + back * ln * .17], [r, r * .92, r * .50, r * .10], 9, 2, sharp=180)
+    g = tube([o - d * .018, o + d * ln * .35, o + d * ln * .75 + back * ln * .06, o + d * ln + back * ln * .17], [r, r * .92, r * .56, r * .28], 9, 2, sharp=180)
     return g.grad(HORN, WHITE, d).use('bone').surface('smooth')
 
 
@@ -929,10 +948,10 @@ def sailskin(p, n):
         t = (v - reach_) / (1 - reach_)
         d = (np.where(t > 0, wide * 1.55 * np.abs(t) ** .75, t * 3) - fr) * .20
         ok = 1.0
-        c = over(c, PEARL, edge(d + .012, .004) * ok)
-        c = over(c, ramp(v, (.2, ORANGE_L), (.7, ORANGE), (1, ORANGE_D)), edge(d - .012, .004) * ok)
+        c = over(c, WHITE, edge(d + .012, .004) * ok)
+        c = over(c, ramp(v, (.2, TIDE_L), (.6, TIDE), (1, TIDE_D)), edge(d - .012, .004) * ok)
     c = over(c, NIGHT, edge(v - .905, .004))                                  # a dark border, a white hem
-    c = over(c, PEARL, edge(v - .955, .004))
+    c = over(c, WHITE, edge(v - .955, .004))
     return over(c, BLUE, edge(.055 - v, .010))
 
 
@@ -979,10 +998,10 @@ TF = spline([(0, 1.72, 1.36), (0, 1.90, 1.60), (0, 2.20, 1.76), (0, 2.55, 1.84),
 def tailfin(p, n):
     r = np.min([seg(p * V(0, 1, 1), a, b)[0] for a, b in zip(TF[:-1], TF[1:])], 0)
     c = ramp(p[:, 2], (1.3, BLUE), (1.7, BLUE_D))
-    c = over(c, PEARL, edge(.150 - r, .004))
-    c = over(c, ORANGE, edge(.128 - r, .004))
+    c = over(c, SAND, edge(.150 - r, .004))
+    c = over(c, BLUE_D, edge(.128 - r, .004))
     c = over(c, NIGHT, edge(.062 - r, .004))
-    return over(c, PEARL, edge(.030 - r, .004))
+    return over(c, SAND, edge(.030 - r, .004))
 
 
 g.skin(['tail3', 'tail4'], 3)
@@ -994,7 +1013,7 @@ m.add(painted(g, tailfin, (g.v[:, 0] > 0).astype(float)))
 def claw(o, d, r, ln, bone, hook=.45):
     d = unit(d)
     dn = V(0, 0, -1)
-    g = tube([o - d * .02, o + d * ln * .35 + dn * ln * .02 * hook, o + d * ln * .72 + dn * ln * .30 * hook, o + d * ln * .95 + dn * ln * .85 * hook], [r, r * .93, r * .58, r * .10], 12, 4, sharp=180)
+    g = tube([o - d * .02, o + d * ln * .35 + dn * ln * .02 * hook, o + d * ln * .72 + dn * ln * .30 * hook, o + d * ln * .95 + dn * ln * .85 * hook], [r, r * .93, r * .62, r * .27], 12, 4, sharp=180)
     m.add(g.grad(HORN_D, HORN_L, unit(d + dn * hook)).use('bone').surface('smooth'), bone, mirror=True)
 
 
@@ -1164,12 +1183,12 @@ def ribs(K, f_on, f_off, order=None, lag=1.6, big=1.0):
             e = sail_at(np.array([u]), np.array([.985]))[0]
             m.bone(b, a, e, par)
             pts = [a + (e - a) * t for t in (0, .3, .7, 1)]
-            m.add(tube(pts, [(.040, .088), (.038, .066), (.032, .048), (.016, .024)], sides=8, res=3, sharp=180, up=(1, 0, 0)).grad(SPARK, SPARK_L, 'z').use('fx'), b)
+            m.add(tube(pts, [(.040, .088), (.038, .066), (.032, .048), (.016, .024)], sides=8, res=3, sharp=180, up=(1, 0, 0)).grad('#6cc8ff', '#f2fdff', 'z').use('fx'), b)
             for sg in (1, -1):                                             # and the panels beside it glow with it
                 U_, V_ = np.linspace(u - .47 / NR, u + .47 / NR, 5), np.linspace(.06, .93, 7)
                 P = np.array([sail_at(U_, np.full(5, q)) + np.array([[sg * (.030 + .055 * (1 - q)), 0, 0]]) for q in V_])
                 k_ = 1 - np.abs(np.linspace(-1, 1, 5))
-                C = np.array([[mix(mix(SPARK, '#ff5a14', .4), SPARK_L, k * (.35 + .65 * q)) for k in k_] for q in V_])
+                C = np.array([[mix('#1f7df0', '#e6fbff', k * (.35 + .65 * q)) for k in k_] for q in V_])
                 m.add(strip(P, C, np.array([[(.30 + .55 * k) * (.35 + .65 * q) for k in k_] for q in V_])), b)
         s = f_on + lag * (i - 1)
         play(K, b, (s, (1, 0, 1)), (s + 3, (1.15, 1.02, 1.15)), (s + 6, (1, 1, 1)), (f_off, (big, 1, big)), (f_off + 3, (0, 1, 0)))
@@ -1239,6 +1258,8 @@ def attack_fx(B):
     # the roar: rings of storm light leave his jaws
     mo = B[14].at('head', V(0, -1.95, 2.56))
     d = unit(V(0, -1, .50))
+    global ROAR, RING0
+    ROAR = mo
     for i, f0 in enumerate((12, 16, 20)):
         shock(K, f'roar{i}', mo + d * .15, d, f0, f0 + 7, .15, .75, .14, .05, (SPARK, SPARK, SPARK_L, WHITE, WHITE), (0, .7, 1, 1, 1), .03, 32)
     # water gathers and rises in two walls beside his way
@@ -1274,6 +1295,7 @@ def attack_fx(B):
     for i, (x, y) in enumerate(((1.15, .1), (-1.15, .1))):
         splash(K, f'side{i}', V(x, cy + y, .05), HIT + 3 + i % 2, .62, 6, 11)
     g0 = V(0, cy + .35, .05)
+    RING0 = .1 - g0[1]
     shock(K, 'ringa', g0, (0, 0, 1), HIT, HIT + 13, .7, 2.75, .46, .12, WCOL, WAL, .10, 46)
     shock(K, 'ringb', g0 + V(0, 0, .02), (0, 0, 1), HIT + 5, HIT + 20, .5, 2.4, .32, .09, WCOL, WAL, .07, 46)
     shock(K, 'light', F_, n_, HIT, HIT + 8, .4, 1.5, .24, .07, (SPARK, SPARK, SPARK_L, WHITE, WHITE), (0, .7, 1, 1, 1), .04, 44)
@@ -1343,6 +1365,32 @@ def defend_fx(B):
 
 
 make('defend', DEF, D, fx=defend_fx, turns=1, guard=(12, 52))
+
+# ================================================================ summon: he rises from the flood, and the sail takes fire
+
+SUM = 66
+LOW = dict(hips=(0, .16, -.46, 15, 0, 0), chest=(9, 0, 0), neck=(12, 0, 0), head=(26, 0, 0), jaw=(0,), al=(26, -4, 6), ar=(26, -4, 6), bl=(-50, 0, 0), br=(-50, 0, 0), lid=(60,), tail=(4, 0))
+S = {
+    0: LOW, 11: LOW,
+    17: dict(LOW, head=(12, 0, 0), lid=(6,), hips=(0, .16, -.42, 12, 0, 0)),
+    29: dict(hips=(0, .06, -.03, -12, 0, 0), chest=(-10, 0, 0), neck=(-14, 0, 0), head=(-22, 0, 0), jaw=(30,), al=(22, -34, 14), ar=(22, -34, 14), hl=(-28, 0, 0), hr=(-28, 0, 0), lid=(0,), tail=(-4, 0)),
+    36: dict(hips=(0, .06, -.04, -13, 0, 0), chest=(-10, 0, 0), neck=(-15, 0, 0), head=(-26, 0, 9), jaw=(38,), al=(26, -38, 14), ar=(26, -38, 14), hl=(-30, 0, 0), hr=(-30, 0, 0)),
+    46: dict(hips=(0, .06, -.06, -11, 0, 0), chest=(-9, 0, 0), neck=(-13, 0, 0), head=(-20, 0, -8), jaw=(36,), al=(24, -34, 14), ar=(24, -34, 14), hl=(-26, 0, 0), hr=(-26, 0, 0)),
+    56: dict(hips=(0, .0, -.12, 1, 0, 0), chest=(1, 0, 0), neck=(-4, 0, 0), head=(9, 0, 0), jaw=(5,), lid=(8,), tail=(0, 0)),
+}
+
+
+def summon_fx(B):
+    K = {}
+    ribs(K, 16, 54, lag=1.5)
+    d = B[36].at('head', V(0, -1.95, 2.56)) - ROAR
+    for i, f in enumerate((29, 34, 39)):
+        replay(K, f'roar{i}', f - (12, 16, 20)[i], d)
+    replay(K, 'ringb', 18 - HIT - 5, (0, RING0, 0), .9)
+    return K
+
+
+make('summon', SUM, S, fx=summon_fx, turns=1)
 
 if __name__ == '__main__':
     m.finish(ao=.22, card=dict(clip='attack', frame=36, yaw=35, pitch=14, zoom=1.36, shift=(-.03, .0)))
