@@ -513,6 +513,39 @@ for i, n in enumerate(BAND):
 m.play('defend', DEF, {6: LIFT, GA - 2: PLANT, 25: PLANT, 29: SHOVE, 35: PLANT, GB: PLANT}, burn(K, DEF, {0: 1, GA: .35, GB: .35, DEF: 1}), pads, guard=(GA, GB))
 
 
+# ================================================================ summon: he kneels at the broken blade; the crown catches fire, he rises, and the lost half burns again
+def kneel(head):
+    p = m.stand(1, 0, 1.1, 0)
+    p['hips'] = dict(rot=(10, 0, 4), loc=(0, .10 * U, -1.62 * U))
+    p['spine'] = (8, 0, -2); p['chest'] = (8, 0, -2); p['neck'] = (head * .4, 0, 0); p['head'] = (head * .6, 0, 0)
+    an = m.P['ankle'][2]
+    m.place(p, 'leg.L', (.40 * U, -.62 * U, an), (.25, -1, .5), 10)
+    m.place(p, 'leg.R', (-.36 * U, 1.42 * U, an + .16 * U), (-.15, -1, -.35), quat((58, 0, -8)))
+    return arms(p, A(0, -.62, 1.05), (0, .06, -1), (1, .2, 0), None, (.9, .5, -.2), (-.9, .5, -.2), -.38)
+
+
+BOW, LOOK = kneel(34), kneel(-16)
+DRAWN = arms(m.stand(1, 2, 1.10, -6), A(-.44, -.62, 1.62), (-.22, -.30, .93), (.9, -.35, .1), A(.48, -.34, 1.26))
+DRAWN['head'] = (-14, -3, -6); DRAWN['chest'] = (-5, 5, 3)
+K, SUM = {}, 60
+for f in (0, 13):
+    for e in ('eye.L', 'eye.R'):
+        K.setdefault(f, {})[e] = dict(scale=(1, .05, 1))
+for f, k in ((19, 1.5), (28, 1.0), (SUM, 1.0)):
+    for e in ('eye.L', 'eye.R'):
+        K.setdefault(f, {})[e] = dict(scale=(1, k, 1))
+burn(K, SUM, {0: .02, 24: .02, 34: .55, 40: 1.25, 48: 1.05, SUM: 1})
+for f in list(K):
+    if 'blaze' in K[f]:
+        k = float(pchip([0, 12, 21, 30, SUM], [.05, .05, 1.35, 1.1, 1.0], float(f)))
+        K[f]['blaze'] = dict(rot=(0, 0, 0), scale=tuple(k * x for x in K[f]['blaze']['scale']))
+show(K, 'fx_ward', (14, .1), (22, .95), (40, 1.05), (46, 1.22), (51, .02))
+for i, n in enumerate(WALL):
+    a_ = 2 * pi * (i + .5) / 7
+    at_ = tuple(A(1.22 * sin(a_), -1.22 * cos(a_), .02) - m.bones[n][0])
+    show(K, n, (18 + i, (.3, .3, .05), at_), (25 + i, (.60, .60, .62), at_), (40, (.66, .66, .72), at_), (49, (.05, .05, .02), at_))
+m.play('summon', SUM, {0: BOW, 13: BOW, 20: LOOK, 24: LOOK, 37: DRAWN, 43: DRAWN, SUM: READY}, K, pads)
+
 
 def card():
     """Sword up beside him, the wind in cloak and hair."""

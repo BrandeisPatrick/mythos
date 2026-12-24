@@ -1588,6 +1588,69 @@ def defend_fx(B):
 
 make('defend', L_DEF, DEF, gear=catch, fx=defend_fx, guard=(CATCH, 44))
 
+# ================================================================ summon: rises off one fist, tears the bat out of the ground, shoulders it
+
+L_SUM, STAMP = 62, 43
+
+
+def fist(keys):
+    """Turn each key's `aw`, a wrist in the world, into the wrist on the chest that solve() reads."""
+    out = {f: dict(k) for f, k in keys.items()}
+    fn = controls({f: {n: v for n, v in k.items() if n != 'aw'} for f, k in out.items()}, L_SUM)
+    for f, k in out.items():
+        if 'aw' in k:
+            B = solve(fn(f), f)
+            k['ar'] = tuple(np.array(HEAD['chest'] + B.R['chest'].inverted() @ (Vector(k.pop('aw')) - B.X['chest'])))
+    return out
+
+
+down = dict(fl=(.52, .04, .15, 38, 0, 0), fr=(-.46, .26, .19, -34, 16, 0), kl=(1, -1, .1), kr=(-1, -1, .1), bw=(1,), bx=(.86, -.34, 1.365), bd=(10, -89, 0), gl=(1,), pl=(1, .5, -.9),
+            aw=(-.36, -.66, .30), dr=(0, -.25, -1), nr=(0, -1, .25), cu=(80, 95), pr=(-1, .3, .1))
+SUM = fist({
+    0: dict(hp=(.0, .16, .56), hr=(20, 0, -6), cr=(46, 0, -8), er=(26, 0, -4), **down),
+    14: dict(hp=(.0, .16, .55), hr=(20, 0, -6), cr=(47, 0, -8), er=(24, 0, -4), **down),
+    23: dict(hp=(.0, .14, .57), hr=(18, 0, -4), cr=(42, 0, -4), er=(-14, 0, 0), **down),
+    27: dict(hp=(.0, .14, .55), hr=(20, 0, -2), cr=(44, 0, 0), er=(-18, 0, 0), **down),
+    35: dict(hp=(.0, .06, .88), hr=(2, 0, 2), cr=(-4, 0, 8), er=(-24, 0, 2), bw=(0,), bc=(.74, -.52, 1.96), bd=(60, 40, 0), gl=(1,), pl=(1, .2, -.8), ar=(-.86, -.40, 1.06), dr=(0, -.6, -.8), nr=(-1, 0, 0), cu=(74, 90),
+             fl=(.46, .02, .15, 34, 0, 0), fr=(-.40, -.10, .34, -24, 14, 0), kr=(-.7, -1, .1)),
+    39: dict(hp=(.02, .06, .92), hr=(-2, 0, 4), cr=(-10, 0, 8), er=(-22, 0, 2), bc=(.80, -.34, 2.06), bd=(76, 96, 0), gl=(1,), pl=(1, .2, -.8), ar=(-.92, -.36, 1.10), dr=(0, -.6, -.8), nr=(-1, 0, 0), cu=(74, 90),
+             fl=(.44, .06, .15, 30, 0, 0), fr=(-.42, -.24, .42, -24, 10, 0), kr=(-.6, -1, .2)),
+    STAMP: dict(hp=(-.02, .04, .76), hr=(8, 0, -2), cr=(20, 0, -2), er=(-20, 0, 3), bc=(.60, -.50, 1.62), bd=(68, 66, 0), ar=(-.86, -.52, 1.04), dr=(0, -.7, -.7), nr=(-1, 0, 0), cu=(74, 90), fl=(.42, .10, .15, 28, 0, 0), fr=(-.44, -.14, .15, -24, 0, 0)),
+    51: dict(hp=(.0, .06, .85), cr=(16, 0, -4), er=(-27, 0, 5), ar=(-.68, -.60, 1.24), bd=(65, 48, 0)),
+})
+
+
+def arrive(f, c):
+    """The last frames run into the first breath of the idle clip."""
+    if f > L_SUM - 12:
+        w, c2 = float(smoothstep(f, L_SUM - 12, L_SUM)), breathe(0, {n: np.array(v, float) for n, v in c.items()})
+        c = {n: c[n] + (c2[n] - c[n]) * w for n in c}
+    return c
+
+
+def late_ball(B):
+    h = lambda f: np.array(B[f].X['ball'])
+    for f in range(L_SUM + 1):
+        if f < 44:
+            B[f].place('ball', B[f].at('chest', (0, 0, 1.5)), Quaternion(), 0)
+        elif f < 53:
+            t = (f - 44) / 9
+            B[f].place('ball', h(53) * (1 - t) + h(f) * t + V(0, 0, 1.9 * (1 - t * t)), quat((40 * (f - 53), 0, 0)), min(1, .2 + t * 1.8))
+
+
+def summon_fx(B):
+    tip = lambda f: B[f].at('bat', BO + V(0, 0, 1.78))
+    F_ = V(-.44, -.30, .03)
+    up = lambda f, a, b: float(smoothstep(f, a, b))
+    return [('fx_dia', 25, 58, lambda f, t: (V(0, -.02, .015), (0, 0, 45 + 90 * (1 - up(f, 25, 36))), .92 * up(f, 24, 34) * (1 - up(f, 51, 58)))),
+            ('fx_glint', 36, 44, lambda f, t: (tip(f), (0, 0, 9 * f), pop(t, .3, .6) * 1.25)),
+            ('fx_ground', STAMP, STAMP + 13, lambda f, t: (V(0, -.02, .04), (0, 0, 30 * t), (.7 + 1.35 * t ** .5) * (1 - smoothstep(t, .72, 1)))),
+            ('fx_petal', STAMP, STAMP + 13, lambda f, t: (F_ + (.44, 0, .25 + .5 * t - .7 * t * t), (0, 0, 60 * t), (.55 + 1.0 * t ** .55) * (1 - smoothstep(t, .7, 1)))),
+            ('fx_pop', 52, 58, lambda f, t: (np.array(B[f].X['ball']), (0, 0, 9 * f), pop(t, .3, .5) * .8))]
+
+
+make('summon', L_SUM, SUM, arrive, late_ball, fx=summon_fx)
+
 declutter()
 if '--count' in sys.argv:
     t = {}

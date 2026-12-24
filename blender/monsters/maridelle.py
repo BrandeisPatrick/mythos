@@ -482,6 +482,32 @@ m.play('defend', DEF, {6: SWEEP, GA: RAISE, 24: RAISE, 28: PUSH, 34: RAISE, GB: 
 
 
 
+# ---------------------------------------------------------------- summon: on one knee in the surf, both hands to the sabre; she rises and lifts it
+SUM = 60
+
+
+def kneel(drop, lean, head):
+    p = m.fight(1, 1, 1, 14, lean)
+    p['hips'] = dict(rot=(lean * .5, 0, -10), loc=(0, .10 * U, -drop * U))
+    p['head'] = (head, 0, 4)
+    an = m.P['ankle'][2]
+    m.place(p, 'leg.L', (.40 * U, -1.45 * U, an), (.30, -1, .2), 8)
+    m.place(p, 'leg.R', (-.38 * U, 1.75 * U, an + .16 * U), (-.18, -1, -.35), Euler([math.radians(a) for a in (52, 0, -8)], 'XYZ').to_quaternion())
+    return p
+
+
+KNEE = arms(kneel(1.72, 14, 16), (.10, -.42, -1), A(-.18, -.78, 1.02), (-.2, .9, -.3), A(.22, -.62, 1.02), (.9, .1, -.4), (-1, .1, .1), palm(A(-.8, .5, -.4), A(-.5, -.7, -.2)))
+WAKE = arms(kneel(1.66, 10, 2), (.10, -.42, -1), A(-.18, -.78, 1.05), (-.2, .9, -.3), A(.22, -.62, 1.05), (.9, .1, -.4), (-1, .1, .1), palm(A(-.8, .5, -.4), A(-.5, -.7, -.2)))
+RISE = arms(m.fight(1, .45, .95, 16, 6, (0, .05)), (-.80, -.80, .10), A(-.58, -.70, 1.50), (.4, -.5, -.6), A(.50, -.42, 1.45), (.9, .3, -.3), (-1, .3, -.4))
+SKY = arms(m.stand(1, 2, 1.25, -4), (-.10, -.16, 1), A(-.46, -.46, 2.02), (.8, -.6, 0), A(.55, -.20, 1.42), (.9, .3, -.3), (-1, .2, -.3))
+SKY['chest'] = (-6, 4, 2); SKY['head'] = (-8, 0, -2)
+DOWN = arms(m.stand(1, 6, 1.15, -8), (-.55, -.80, .30), A(-.66, -.52, 1.42), (.8, -.5, 0), HIPL + A(.08, -.02, .04), (1, .45, .10), (-1, .4, -.35), REST_H)
+K = {}
+show(K, 'fx_ride', (1, (.8, .8, .15)), (6, (1, 1, .7), (0, 0, 0), (0, 0, 40)), (16, (1.05, 1.05, 1), (0, 0, 0), (0, 0, 150)), (25, (1.15, 1.15, 1.25), (0, 0, 0), (0, 0, 260)), (33, (1.3, 1.3, .6), (0, 0, 0), (0, 0, 320)), (38, (1.4, 1.4, .08), (0, 0, 0), (0, 0, 350)))
+show(K, 'fx_set0', (4, .3), (12, 1.2), (19, 1.6)); show(K, 'fx_set1', (24, .4), (31, 1.2), (39, 1.6))
+m.play('summon', SUM, {0: KNEE, 10: KNEE, 16: WAKE, 25: RISE, 34: SKY, 40: SKY, 50: DOWN, SUM: READY}, K)
+
+
 def slim(g, n):
     """Fewer triangles for a big hidden or even surface; every new point takes the weights of the nearest old one."""
     if sum(len(f) - 2 for f in g.f) <= n:
