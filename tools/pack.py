@@ -29,6 +29,9 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
     if c.get('deck') not in decks:
         print('no deck, left out:', d.name)
         continue
+    if c.get('attribute') not in ('FIRE', 'DARK', 'LIGHT', 'EARTH', 'WATER', 'WIND', 'THUNDER') or not all(c.get(k) for k in ('atk', 'defense', 'level', 'lore', 'size', 'clips', 'card', 'web')):
+        print('something is missing or unknown, left out:', d.name, c.get('attribute'))
+        continue
     cards.append(c)
 cards.sort(key=lambda c: (decks.index(c['deck']), c['level'], c['atk']))
 board = root.parent / 'board'

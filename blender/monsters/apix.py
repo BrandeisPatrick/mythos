@@ -585,7 +585,7 @@ def clip(name, length, keys, inside, fx=(), beat=3, amp=13, **kw):
     keys = {f: dict(q) for f, q in keys.items()}
     for n in WINGS:
         for f in (0, length):
-            keys.setdefault(f, {})[n] = dict(scale=1)
+            keys.setdefault(f, {}).setdefault(n, dict(scale=1))
     for n, (h, _, parent) in m.bones.items():
         if n.startswith('fx') and parent == 'root':
             fr = {0, length}
@@ -668,6 +668,51 @@ for i, (n, c, P, x, z) in enumerate(drones):
         keys.setdefault(f, {})[c] = dict(scale=sc)
 fx.append(dict(bone='fx_wave', start=28, peak=33, hold=33, end=37, scale=1.2))
 clip('defend', 64, keys, lambda f: (0, .15, 1.1), fx=fx, wave=dang, beat=5, guard=(15, 46))
+
+def carry(keys, fx):
+    """An effect holds its path also on the frames where it only grows or fades."""
+    for e in fx:
+        b = e['bone']
+        t = {f: k[b] for f, k in keys.items() if k.get(b)}
+        x = sorted(t)
+        for f in (e['start'], e['peak'], e['hold'], e['end']):
+            if x and f not in t:
+                keys.setdefault(f, {})[b] = {c: tuple(float(np.interp(f, x, [t[i].get(c, (0, 0, 0))[j] for i in x])) for j in range(3)) for c in ('rot', 'loc')}
+    return fx
+
+
+# ---- summon: a closed black seed sinks from above; the comb lights up behind it, the wings burst open and the sting swings down
+SUM = 58
+seed = lambda z, k=1.0: {'body': dict(rot=(34 * k, 0, 0), loc=(0, .10, z)), 'head': (52 * k, 0, 0), 'abd1': (-24 * k, 0, 0), 'abd2': (-26 * k, 0, 0), 'abd3': (-26 * k, 0, 0), 'abd4': (-22 * k, 0, 0),
+                         'sting': (-10 * k, 0, 0), 'lid': (30 * k, 0, 0), **both('ant1', -40 * k, 0, 0), **both('leg1a', 40 * k, 0, 0), **both('leg2a', 46 * k, 0, 0), **both('leg3a', 52 * k, 0, 0),
+                         **both('leg1b', 30 * k, 0, 0), **both('leg2b', 30 * k, 0, 0), **both('leg3b', 30 * k, 0, 0)}
+burst = {'body': dict(rot=(-30, 0, 0), loc=(0, .10, .26)), 'head': (10, 0, 0), 'abd1': (12, 0, 0), 'abd2': (12, 0, 0), 'abd3': (10, 0, 0), 'abd4': (8, 0, 0), 'sting': (6, 0, 0), 'lid': (0, 0, 0),
+         **both('ant1', 14, 0, 0), **both('leg1a', -14, 0, 22), **both('leg2a', -8, 0, 16), **both('leg3a', -6, 0, 12)}
+thrust = {'body': dict(rot=(-24, 0, 0), loc=(0, -.06, -.04)), 'abd1': (-12, 0, 0), 'abd2': (-14, 0, 0), 'abd3': (-14, 0, 0), 'abd4': (-10, 0, 0), 'head': (20, 0, 0), 'lid': (12, 0, 0), **both('leg1a', 12, 0, 8)}
+keys = {0: seed(.62), 10: seed(.34, 1.04), 19: {**seed(.06, 1.08)}, 27: burst, 33: burst, 42: thrust, 58: {}}
+for i, n in enumerate(WINGS):
+    t = 21 + 2 * (i // 2)
+    for f, sc in ((0, .04), (t, .04), (t + 5, 1.16), (t + 9, .96), (t + 13, 1)):
+        keys.setdefault(f, {})[n] = dict(scale=sc)
+fx, BK = [], V(0, .62, 1.28)
+for i in range(SI):                                                    # hexagons close in on the seed from far to near
+    c = MZ + (TG - MZ) * ((i + .75) / (SI + 1.1))
+    n, a = f'fx_sight{i}', math.radians(90 + 72 * i)
+    out = BK + V(math.cos(a) * 1.05, 0, math.sin(a) * .85)
+    for f, p_, r in ((2 + 2 * i, BK + (out - BK) * 1.5, 120), (10 + 2 * i, out, 0), (24, out, -30), (31, BK + (out - BK) * 1.6, -60)):
+        keys.setdefault(f, {})[n] = dict(loc=tuple(p_ - c), rot=(0, r, 0), scale=1 if f != 2 + 2 * i else 0.01)
+    fx.append(dict(bone=n, start=2 + 2 * i, peak=9 + 2 * i, hold=25, end=31))
+for f, r, z in ((20, 60, 0), (28, 0, 0), (40, -40, 0)):
+    keys.setdefault(f, {})['fx_lock'] = dict(loc=tuple(BK - TG), rot=(0, r, 0))
+fx.append(dict(bone='fx_lock', start=20, peak=28, hold=31, end=40, scale=1.55))
+for f in (22, 34):
+    keys.setdefault(f, {})['fx_flash2'] = dict(loc=tuple(V(0, -.05, 1.35) - MZ))
+fx.append(dict(bone='fx_flash2', start=22, peak=26, hold=27, end=34, scale=2.0))
+for n, d in cells:
+    for f, k in ((23, 0), (31, .95), (39, 1.45)):
+        keys.setdefault(f, {})[n] = dict(loc=tuple(BK + d * k - HITS[2]), rot=(0, 90 * k, 0))
+    fx.append(dict(bone=n, start=23, peak=28, hold=31, end=39))
+clip('summon', SUM, keys, lambda f: (0, .15, 1.1), fx=carry(keys, fx), wave=dang, beat=5)
 
 if __name__ == '__main__':
     m.finish(ao=.28, ao_dist=.3, ao_tint='#30343c', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12, shift=(.0, -.03)))

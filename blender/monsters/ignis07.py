@@ -1,4 +1,4 @@
-"""Ignis-07, Siege Frame: a reverse-jointed artillery mech in white and signal orange over a graphite frame.
+"""Ignis-07, Siege Frame: a reverse-jointed artillery mech in white and light grey over a graphite frame.
 
 Nothing here is soft: every shell, ram, lid, barrel and finger rides on one bone. The armour is made of `Shell`s: smooth
 forms through rounded cross-sections, skinned with a few large curved panels, so the panel lines are real, even gaps.
@@ -21,12 +21,12 @@ forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .
 
 # dark, middle, light, material, surface
 PAL = {
-    'W': ('#cbc3c6', '#f8f3ec', '#ffffff', 'bone', ('gloss', 1, .5)),   # white armour
-    'O': ('#e04a06', '#ff7a14', '#ffa838', 'bone', ('gloss', 1, .5)),   # signal orange armour
-    'G': ('#22213a', '#3c4062', '#666f98', 'metal', ('gloss', 1, .5)),  # graphite frame
-    'D': ('#12111e', '#1c1b2c', '#2b2b42', 'bone', ('gloss', 1, .5)),   # panel gaps and lettering
-    'S': ('#8089ad', '#d3dbee', '#ffffff', 'metal', ('gloss', 1, .5)),  # polished rod
-    'R': ('#1a1828', '#302d42', '#4e4a68', 'skin', ('gloss', 1, .5)),   # rubber
+    'W': ('#cfd2d7', '#f2f4f7', '#ffffff', 'bone', ('gloss', 1, .5)),   # white armour
+    'O': ('#6f747d', '#959ba4', '#bfc4cb', 'bone', ('gloss', 1, .5)),   # light grey second colour: the Tech deck has no hue
+    'G': ('#1b1d22', '#363940', '#666a73', 'metal', ('gloss', 1, .5)),  # graphite frame
+    'D': ('#0f1013', '#1b1d21', '#2c2f35', 'bone', ('gloss', 1, .5)),   # panel gaps and lettering
+    'S': ('#888c95', '#d8dbe1', '#ffffff', 'metal', ('gloss', 1, .5)),  # polished rod
+    'R': ('#17181b', '#2d2f34', '#4c4f56', 'skin', ('gloss', 1, .5)),   # rubber
     'P': ('#ff6a0a', '#ffa22e', '#ffeaa6', PLASMA, None),
     'T': ('#1cc8c0', '#40f6e2', '#dcfffa', TEAL, None),
 }
@@ -870,7 +870,7 @@ K = Shell('leg2.L', [(-.02, .06, -.06, .06), (.10, .15, -.17, .07), (.20, .195, 
 K.panel(-1.7, 1.7, (1.0, .72, 1.0), (1.75, 1.45, 1.75), 'O', h=.024)                                                   # flared hem
 K.panel(.13, 1.15, (1.42, 1.62), 4.7, 'W', h=.024, sym=True).strip(.022, u=0.0, k=(1.75, 3.5), h=.012)                   # shin with a light line
 K.panel(1.15, 3.2, (1.62, 1.9), 4.4, 'W', h=.024, sym=True).panel(1.7, 3.2, (.95, 1.2), (1.75, 1.9), 'G', h=.014, sym=True)
-K.mark(text('07', .11), 2, 2.75, .024, 'O')
+K.mark(text('07', .11), 2, 2.75, .024, 'D')
 K = Shell('leg2.L', [(.66, .09, -.25, -.10), (.80, .15, -.30, -.07), (.96, .14, -.29, -.09), (1.08, .075, -.23, -.12)], T2, True, dome=(.03, .05))  # knee cowl
 K.panel(-2.9, 2.9, -.6, (.62, .42, .62), 'W', h=.02).panel(-2.9, 2.9, (.62, .42, .62), 3.75, 'O', h=.024)
 K.on(0, 1.55, lamp(.075, .02, 0, 0, .022))
@@ -1770,9 +1770,47 @@ def defend(s, f, L):
     steam(s, 4, 'chest', (-.52, .12, 2.52), f, BLOW + 5, BLOW + 21, .6, (-20, -16, 0))
 
 
+def summon(s, f, L):
+    """It arrives folded, powers up, stands, opens every hatch, stamps and shuts them. Every channel ends where idle begins."""
+    k = pchip(f, {0: 1, 9: 1, 25: -.06, 31: 0, L: 0})                    # folded up
+    up = pchip(f, {0: 0, 20: 0, 28: 1, 39: 1, 50: 0, L: 0})              # everything open
+    wake = pchip(f, {0: 1, 12: 1, 21: 0, L: 0})                          # head down
+    stamp = spike(f, 35, 37, 47)
+    s['turbine'] = pchip(f, {0: 0, 3: 0, 30: 600, L: 1080})
+    s['barrels'] = pchip(f, {0: 0, 17: 0, 30: 420, 46: 720, L: 720})
+    step = ramp(f, 28, 36)
+    lift = math.sin(math.pi * step)
+    s['foot']['.L'] = [.74 - .06 * (1 - step), -.30 + .16 * (1 - step), .20 * lift, 8 * lift, 16]
+    s['hips'] = [-.05 * lift, .04 + .02 * k, -.17 - .27 * k - .06 * stamp + .02 * up, 4 + 9 * k + 2 * stamp, 0, 8 - 6 * k]
+    s['waist'] = [7 * k, 0, -3 + 3 * k]
+    s['chest'] = [4 + 13 * k - 8 * up + 5 * stamp, 0, -5 + 5 * k]
+    s['head'] = [-5 + 24 * wake - 6 * up, 0, 4 - 4 * k]
+    s['eye'] = .03 * spike(f, 13, 17, 22) - .03 * spike(f, 20, 24, 29)
+    s['shoulder'] = {'.L': [-6 * k, 4 + 9 * k - 7 * up, 0], '.R': [-6 * k, -4 - 9 * k + 7 * up, 0]}
+    s['armR'] = [6 + 14 * k - 8 * up, 8 + 4 * k, 0]
+    s['can'] = [6 + 8 * k, 4 + 16 * k - 16 * up, 0]
+    s['wrist'] = [1.17 - .10 * k + .22 * up, -.34 - .08 * k - .04 * up, 1.52 - .10 * k + .06 * up]
+    s['curl'] = [34 + 40 * k - 20 * up, 42 + 40 * k - 20 * up, 30 + 30 * k - 14 * up]
+    s['thumb'] = [18 + 24 * k - 10 * up, 26 + 24 * k - 10 * up]
+    s['vents'] = [pchip(f, {0: 4, 11 + 2 * i: 4, 19 + 2 * i: 86, 40: 86, 52: 38, L: 38}) for i in range(3)]
+    s['flap'] = pchip(f, {0: 0, 21: 0, 27: 52, 40: 52, 48: 0, L: 0})
+    s['fins'] = [pchip(f, {0: 0, 22 + 2 * i: 0, 28 + 2 * i: 1, 40: 1, 50: 0, L: 0}) for i in range(2)]
+    s['fin'] = [34 * k - 14 * up, 0]
+    s['noz'] = [16 * k - 12 * up, -12 * k + 10 * up]
+    s['ant'] = [-26 * wake + 8 * up] * 2
+    s['tasset'] = {q: 14 + 12 * k + 6 * stamp for q in ('.L', '.R')}
+    s['pod'] = [12 * k - 12 * up, 0, 0]
+    s['lids'] = [118 * pchip(f, {0: 0, 20 + i: 0, 25 + i: 1.07, 27 + i: 1, 38 + i: 1, 45 + i: 0, L: 0}) for i in (0, 2, 4, 1, 3, 5)]
+    dust(s, '.R', f, 1, 14, .9)
+    dust(s, '.L', f, 35, 50, 1.1)
+    steam(s, 1, 'chest', (.52, .12, 2.52), f, 22, 40, .9, (-20, 16, 0))
+    steam(s, 2, 'chest', (-.52, .12, 2.52), f, 24, 42, .9, (-20, -16, 0))
+    steam(s, 3, 'arm2.R', (CX, -.32, CZ + .36), f, 29, 46, .8, (-10, 0, 0))
+
+
 def poser(P, clip, f, L):
     s = ready()
-    dict(idle=idle, attack=attack, defend=defend)[clip](s, f, L)
+    dict(idle=idle, attack=attack, defend=defend, summon=summon)[clip](s, f, L)
     apply(P, s)
 
 
@@ -1780,6 +1818,7 @@ m.poser = poser
 m.clip('idle', 90, {}, loop=True)
 m.clip('attack', 75, {}, hit=33)
 m.clip('defend', 65, {}, guard=(14, 50))
+m.clip('summon', 57, {})
 
 if __name__ == '__main__':
     n = {}

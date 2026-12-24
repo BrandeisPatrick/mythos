@@ -16,6 +16,25 @@
 4. **Hair and fur are detailed.** Layers of locks, every lock with visible strands, a band of light, tips that split, loose single strands. Use
    `hair()`, `lock()`, `bundle()`, `braid()`, `beard()` from `blender/human.py`; the same functions make manes, tails and fur collars.
 
+## Newest word (24 December): fewer edges, rounder, and good up close
+
+The owner looked at the Tech and Magician decks in the live game: "too many edges ... less edges or less sharp, because the modelling
+of the edge is not really detailed", and "our model can't be looked in close detail". The Dragon deck is fine. So:
+
+1. **Few big forms.** Merge neighbouring small plates into one long, curved shell (about 12 to 18 main forms on a whole monster: a chest is
+   one or two shells, a thigh one, a tail a smooth tapering row). If a line does not explain how the body moves, it goes.
+2. **No black gaps.** What lies under the plates takes a middle tone near the shell's own (for example '#7d8490' under white), not
+   near-black. Dark parts are allowed as a few large quiet areas, never as lines between plates.
+3. **Rounded edges.** Call `m.finish(..., soft=1)`: new in forge.py, it bevels and melts every hard edge of metal, bone, skin, stone and
+   glow parts. Try `--soft=1` on the command line first. Widen your own bevels too, round the corners of outlines (`res=4` or more),
+   use more sides on tubes and rings (24+), and let plates bulge. No flat facets: paper, crystal and glass also get curved faces.
+4. **Detail that holds up close, without new edges:** shallow engraved lines and soft insets (few, following the form), a second tone that
+   flows over a shell, fine trim along ONE border, small round bolts in pairs, lenses with depth, cables, stitched cloth, a clear
+   material change (gloss shell, matt rubber joint, brushed metal). Look at the head, chest and hands from 1.5 m away: that is the test.
+5. Same silhouette idea, colours, values, clips and timing. At most 120,000 triangles.
+
+`blender/examples/rounder.webp`: above the old Tyrannode, below only points 2 and 3 done by machine. Points 1 and 4 need your hand.
+
 # The main colour of every archetype
 
 The project owner's rule: **each archetype has one distinct main colour, and all its monsters share it.** A player must know the deck

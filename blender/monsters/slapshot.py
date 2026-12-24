@@ -1855,5 +1855,44 @@ def defend_fx(bodies):
 
 make('defend', DL, DEFEND, fx=defend_fx, fine=range(8, 52), hit=CATCH, guard=(13, 47), turns=1)
 
+# ================================================================ summon: he rises from the butterfly, brings the stick down on the ice and roars
+
+SL, SLAP = 57, 27
+_st = {k: STANCE[k] for k in ('fl', 'fr', 'kl', 'kr', 'pad', 'ff')}
+SUMMON = {
+    0: K(hips=(0, .06, -.56, 18, 0, 0), waist=(10, 0, 0), chest=(12, 0, 0), head=(26, 0, 0), heel=(-.26, -.86, .05), sd=(.52, -.20, -.83), st=(1, -.05, 0), gl=(.74, -.74, 1.04), fd=(.1, -.6, .8), pn=(-.6, -.8, 0), close=(40,), **KNEEL),
+    9: K(hips=(0, .06, -.56, 16, 0, 0), waist=(9, 0, 0), chest=(10, 0, 0), head=(16, 0, 0), jaw=(6,), heel=(-.26, -.86, .05), sd=(.52, -.20, -.83), st=(1, -.05, 0), gl=(.74, -.74, 1.06), fd=(.1, -.6, .8), pn=(-.6, -.8, 0), close=(40,), **KNEEL),
+    19: K(hips=(0, .14, -.20, 2, 0, -8), waist=(0, 0, -4), chest=(-8, 0, -8), head=(-6, 0, 4), jaw=(14,), heel=(-.44, -1.18, 1.36), sd=(.14, -.92, .10), st=(.9, 0, .4), gl=(.96, -.44, 1.52), fd=(.4, -.2, .9), pn=(-.2, -1, 0), close=(10,), **_st),
+    22: K(hips=(0, .14, -.19, 1, 0, -9), chest=(-9, 0, -9), heel=(-.44, -1.18, 1.46), sd=(.14, -.92, .18), st=(.9, 0, .4)),
+    SLAP: K(hips=(0, .02, -.33, 16, 0, 2), waist=(10, 0, 2), chest=(8, 0, 2), head=(-4, 0, 0), jaw=(10,), heel=(-.24, -.96, .05), sd=(.42, -.34, -.86), st=(1, -.06, 0), gl=(1.02, -.50, 1.30)),
+    30: K(hips=(0, .03, -.32, 15, 0, 2), heel=(-.24, -.96, .05), sd=(.42, -.34, -.86), st=(1, -.06, 0)),
+    36: K(hips=(0, .16, -.18, 2, 0, 0), waist=(-2, 0, 0), chest=(-10, 0, 0), head=(-18, 0, 0), jaw=(32,), heel=(-.36, -.72, .40), sd=(.28, -.20, -.94), gl=(1.06, -.40, 1.62), fd=(.45, -.1, .9), close=(-8,)),
+    45: K(hips=(0, .16, -.18, 2, 0, 0), waist=(-2, 0, 0), chest=(-10, 0, 0), head=(-17, 0, 0), jaw=(28,), heel=(-.36, -.72, .38), sd=(.28, -.20, -.94), gl=(1.06, -.40, 1.60), fd=(.45, -.1, .9), close=(-8,)),
+    52: K(jaw=(8,), close=(0,)),
+}
+_first = breathe(0, {k: np.asarray(v, float) for k, v in STANCE.items()})
+
+
+def arrive(f, c):
+    w = float(smoothstep(f, SL - 12, SL))              # the last pose is the first of idle
+    return {k: v + (_first[k] - np.asarray(STANCE[k], float)) * w for k, v in c.items()}
+
+
+def summon_fx(bodies):
+    T = Track()
+    G = V(-.10, -1.06, .015)
+    T('fx_frost', (SLAP, G, .15, (0, 0, -40)), (SLAP + 5, G, 1.25), (SLAP + 8, G, 1.15), (SLAP + 17, G, 1.2, (0, 0, 8)), (SLAP + 25, G, .02, (0, 0, 24)))
+    T('fx_cryA', (SLAP + 1, G, .1), (SLAP + 5, G, 1.12), (SLAP + 8, G, 1.0), (SLAP + 16, G, 1.0), (SLAP + 23, G, .24, (0, 0, 40)))
+    T('fx_sprB', (SLAP, G, .3), (SLAP + 2, G, 1.15), (SLAP + 5, G, (1.45, 1.1, 1.45)), (SLAP + 9, G, (1.7, .05, 1.7)))
+    T('fx_wave', (SLAP, G, .3), (SLAP + 4, G, 1.6), (SLAP + 10, G, 2.4), (SLAP + 15, G, (2.7, .02, 2.7)), (SLAP + 16, G, .02))
+    breath(T, bodies, 'fx_br1', 5, 15)
+    breath(T, bodies, 'fx_br2', 35, 18, 1.6, 1.2)
+    o = T.out(SL)
+    o[SL] = {b: dict(rot=(0, 0, 0), loc=(0, 0, 0)) for b in ST.q if b != 'root'}
+    return o
+
+
+make('summon', SL, SUMMON, arrive, fx=summon_fx, fine=range(0, SL + 1), turns=1)
+
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=31, yaw=-26, pitch=3, zoom=1.3, shift=(-.14, 0)), ao=.36, ao_dist=.28, ao_tint='#8b8fa6')
