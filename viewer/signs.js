@@ -1,6 +1,7 @@
 // What a card or a deck does, said as short as it can be said. Only three signs, each with a number: sword (atk), shield (def), heart (life).
 // Everything else is a keyword in quotes. # is the card's own number; "!" at the end: it happens to the rival (red).
 // Before the bar stands the short form for small cards. The full sentence stays beside the enlarged card.
+import { effectSign, effectText } from '../game/effects.js';
 const SAY = {
   field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"! heart-#', mend: 'heart+#', burn: 'heart-#!',
   draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"On attack" | "On attack: destroy"', pit: '"On summon" | "On summon: destroy" atk#+!',
@@ -37,5 +38,10 @@ export function signs(line, n = '', say = '') {
 export function spellSigns(s, deck, brief) {
   const [a, b] = lineOf(s, deck).split('|');
   return signs(brief ? a : b ?? a, s.n, brief ? '' : s.text);
+}
+// What a single monster can do: { full } with its moment in front, { brief } without. null: it simply fights.
+export function monsterSigns(slug, brief) {
+  const f = effectSign(slug); if (!f) return null;
+  const row = signs(f.line, f.n, brief ? '' : effectText(slug)); if (!brief && f.moment) row.prepend(node('span', 'when', f.moment)); return row;
 }
 export const waySigns = (deck, style) => signs(WAY[deck].split('|').at(-1), style.n, style.text);

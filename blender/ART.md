@@ -29,7 +29,7 @@ The three first pictures in `art.py` look expensive but fail there: the star hid
 5. Go close: the main figure fills about three quarters of the height; one part may be cut by an edge, one part comes towards us.
 6. Three layers: something dark and blurred in front, the action, a pale place behind it.
 7. One colour family and one accent per picture (the deck's main colour: `DECK` in `viewer/look.js`). Do not make them all orange.
-8. The lowest quarter stays quiet: name and effect lie over it. Nothing important in the outer 6 %.
+8. What the card hides (measured on the real card). Everything important lies between 12 and 88 % across and 4 and 72 % down; for `sign_*` pictures between 16 and 84 % across and 4 and 64 % down. Below that lie the name and the effect.
 9. Few sparks, thin mist. Up to half of the picture may be almost black: real darkness, light only where it matters. Fog in the deck colour over everything looks cheap.
 10. Test: shrunk to 64 x 73 and in grey one must still see what happens. Next to the others of the deck it must not be mistaken for one of them.
 
@@ -52,6 +52,15 @@ Our first drafts got 4, 3.5 and 3 out of 10: "we photograph a figure on a stand,
 
 `smite` in `art.py` shows the habits in one picture (score of the picture itself still to be raised: a longer tail, calmer light on the body).
 Reviewers accept from 7 out of 10; 5 and 6 come back with three changes, below 5 needs a new composition.
+
+## Learned from the first finished pictures (both reviewers)
+
+1. **The one it happens to must know it.** Never an everyday pose with an effect beside it: off balance, limbs spread, head turned to the danger, lit by the thing that hits it, and something on it breaks, bends or goes out. Serious, never a joke.
+2. **Whose effect is it?** A card that helps your monster must not look like a threat to it (the giant shadow has to grow from the cat's own paws).
+3. **Cut at knee or hip**, 100 % of the height and more, except where tiny against huge is the story. The reviewers found no figure large enough.
+4. **The monsters' own lights compete with the spell:** turn them down to a tenth of it before the first draft. A dark gap between the spell and the body, or they melt together at hand size.
+5. **Smooth equals toy.** Whatever is near us (slabs, stone, skin, plates) needs grain, chipped edges, uneven colour. Stone is dark and rough, not lilac plaster. Cracks are broad and uneven, never a net of neon wire. Feet and knees touch the ground and their shadows.
+6. **Colour from the deck, not from habit.** Orange only for fire. Look at the picture beside your last three. Same development settings and the same camera f everywhere, so that all are equally sharp.
 
 ## Scenes
 
