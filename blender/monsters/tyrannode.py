@@ -392,7 +392,7 @@ pair('leg1.L', rubber(th.frame(28, 20)),
      white(shell(th, [(-14, .02), (58, .06), (96, .26), (86, .50), (8, .66), (-46, .54), (-54, .24)], .052, .12, inner=7)),
      graph(shell(th, [(-26, .02), (-66, .22), (-60, .56), (-8, .69), (-52, .76), (-106, .52), (-106, .24), (-68, .03)], .038, .03, centre=(-85, .38))),
      white(shell(th, [(-70, .80), (6, .72), (88, .56), (94, .84), (0, .94), (-84, .90)], .038, .04)),
-     lit(strip(th, [(-32, .14), (-42, .30), (-36, .47), (4, .585), (50, .53)], .030, .068, base=.042), .55))
+     lit(strip(th, spline([(-32, .14), (-43, .30), (-34, .47), (6, .575), (50, .52)], 6), .032, .068, base=.042, step=.05), .55))
 q4 = lambda S_, u, v, r: [(u + a * r / S_.ku, v + b * r / S_.kv) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
 pair('leg1.L', graph(shell(th, q4(th, 24, .27, .105), .066, .03, base=.03, inner=3)), lit(shell(th, q4(th, 24, .27, .062), .076, .016, base=.04, inner=2), .5),
      graph(shell(th, q4(th, 24, .27, .030), .084, .010, base=.05, inner=2)))
@@ -402,7 +402,7 @@ pair('leg2.L', rubber(sh.frame(24, 18)),
      white(shell(sh, [(0, .05), (72, .10), (122, .22), (112, .66), (0, .80), (-112, .66), (-122, .22), (-72, .10)], .044, .05, inner=6)),
      graph(shell(sh, [(180, .22), (140, .24), (134, .70), (180, .84), (226, .70), (220, .24)], .030, .03, inner=3)),
      lit(strip(sh, [(0, .20), (0, .66)], .030, .058, base=.03), .6),
-     graph(disc((.725, -.115, 1.31), (1, 0, 0), .165, .095)), lit(halo((.725, -.115, 1.31), (1, 0, 0), .083, .102, .086), .55))
+     graph(disc((.815, -.115, 1.31), (1, 0, 0), .165, .095)), lit(halo((.815, -.115, 1.31), (1, 0, 0), .083, .102, .086), .55))
 mt = Skin([0, .5, 1], [(.58, .48, .80), (.58, .38, .50), (.58, .25, .22)], [(.120, .125), (.118, .120), (.145, .145)], up=(0, -1, -.3), side=(1, 0, 0), pw=2.2)
 pair('foot.L', rubber(mt.frame(22, 10)), white(shell(mt, [(0, .08), (100, .18), (98, .72), (0, .90), (-98, .72), (-100, .18)], .036, .04, inner=4)),
      graph(disc((.67, .46, .76), (1, 0, 0), .12, .07)))
@@ -456,7 +456,7 @@ def grid(rows, cols, als, closed=False):
 SP = lambda t: tuple(spectrum(np.array(float(t))))
 
 
-def bricks(P, ts, us, col, al, gap=.10, up=None):
+def bricks(P, ts, us, col, al, gap=.10, fill=1.0):
     """Glowing bricks on a sheet P(u, t): ts = heights of the rows, us(row) -> edges along the row. Bright frame, clear heart."""
     v, f, c, a = [], [], [], []
     for r in range(len(ts) - 1):
@@ -465,7 +465,7 @@ def bricks(P, ts, us, col, al, gap=.10, up=None):
             u0, u1, t0, t1 = e[j], e[j + 1], ts[r], ts[r + 1]
             um, tm = (u0 + u1) / 2, (t0 + t1) / 2
             s = len(v)
-            for q, cc, aa in ((1 - gap, 0, .95), (1 - gap * 2.6, 1, 1.0), (1 - gap * 3.4, 0, .45), (.02, 0, .16)):
+            for q, cc, aa in ((1 - gap, 0, .95), (1 - gap * 2.6, 1, 1.0), (1 - gap * 3.4, 0, min(.45 * fill, .85)), (.02, 0, min(.16 * fill, .8))):
                 for su, st in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
                     # the frame keeps an even width whatever the shape of the brick
                     w, h = np.linalg.norm(P(u1, tm) - P(u0, tm)), np.linalg.norm(P(um, t1) - P(um, t0))
@@ -541,7 +541,7 @@ for i, (v, L, H) in enumerate(((.35, .25, .50), (1.10, .24, .43), (1.90, .22, .3
 
 def panel(w, h, col, al=1.0):
     """One square data tile in the XZ plane that faces -Y."""
-    return bricks(lambda u, t: V((u - .5) * w, 0, (t - .5) * h), [0, 1], lambda r: np.array([0, 1.]), lambda u, t: col, al, .16)
+    return bricks(lambda u, t: V((u - .5) * w, 0, (t - .5) * h), [0, 1], lambda r: np.array([0, 1.]), lambda u, t: col, al, .18, 3)
 
 
 def star(R, r, n=4, turn=0, col=CYAN):
@@ -568,15 +568,15 @@ place = lambda g, p: g.aim(p, FACE, (0, -1, 0))
 
 # roar: two rings of data tiles
 MOUTH = V(0, -2.75, 2.85)
-for k, (N, R, s) in enumerate(((12, .95, .20), (16, 1.45, .17))):
+for k, (N, R, s) in enumerate(((12, .95, .27), (16, 1.45, .27))):
     n = f'fx_roar{k}'
     m.bone(n, MOUTH - V(0, .25 * k, 0), MOUTH + V(0, -.25 * k, .2), 'root')
     for i in range(N):
         a = 360 * i / N
         g = panel(s * 1.5, s, SP(.5 + .5 * math.sin(math.radians(a)) if k else i / N)).move(0, 0, R).rot(0, a, 0)
         m.add(place(g, MOUTH - V(0, .25 * k, 0)), n)
-    m.add(place(hoop(R * .80, .05, SP(.15 + .6 * k)), MOUTH - V(0, .25 * k, 0)), n)
-    m.add(place(hoop(R * 1.16, .035, SP(.35 + .6 * k), .8), MOUTH - V(0, .25 * k, 0)), n)
+    m.add(place(hoop(R * .76, .09, SP(.15 + .6 * k)), MOUTH - V(0, .25 * k, 0)), n)
+    m.add(place(hoop(R * 1.24, .08, SP(.35 + .6 * k), .9), MOUTH - V(0, .25 * k, 0)), n)
 
 # steps: a square of light under each footfall
 STEPS = [(-.58, -.62), (.58, -2.12), (-.58, -1.55)]
@@ -606,6 +606,13 @@ def ghost(S_, us, vs, bone, t0, t1):
     m.add(bricks(P, ts, edges, lambda u, t: SP(t0 + (t1 - t0) * t), .80, .07), bone)
 
 
+def holo(g):
+    """Light has no shadow and no ink line: teeth and eyes of the great jaw belong to the effects."""
+    g.use('fx')
+    g.col[:, 3] = .93
+    return g
+
+
 ghost(hd, (-112, 112), (.10, 1.24), 'fx_jawU', .95, .10)
 ghost(jw, (72, 288), (.02, .97), 'fx_jawL', .95, .35)
 for s in (1, -1):
@@ -615,14 +622,14 @@ for s in (1, -1):
         L = .20 + .10 * math.sin(math.pi * (i + 1) / 8)
         g = tooth(hd.at(108, v) * f3, unit((.06 * s, -.03, -1)), L, .046, .1)
         g.v = grow(g.v)
-        m.add(g, 'fx_jawU')
+        m.add(holo(g), 'fx_jawU')
     for i in range(7):
         g = tooth(jw.at(76, .34 + .093 * i) * f3, unit((.06 * s, -.03, 1)), .16 + .07 * math.sin(math.pi * (i + 1) / 7), .042, .4)
         g.v = grow(g.v)
-        m.add(g, 'fx_jawL')
+        m.add(holo(g), 'fx_jawL')
     g = lit(shell(hd, EYE, .030, [.012, .04, .012, .04, .04], inner=3, edge=.010), 0).tint(PALE, lambda v, n: np.full(len(v), .4))
     g.v = grow(g.v)
-    m.add(g if s > 0 else g.mirrored(), 'fx_jawU')
+    m.add(holo(g if s > 0 else g.mirrored()), 'fx_jawU')
 
 # the blow
 m.bone('fx_hit', TGT, TGT + V(0, 0, .2), 'root')
@@ -664,7 +671,7 @@ for c in range(9):
             if top and c in (0, 8):
                 continue
             g = bricks(lambda u, t, r=r, sft=sft: wall(c + .5 + sft + (u - .5) * 1.0, r + t), [0, 1], lambda q: np.array([0, 1.]),
-                       lambda u, t, r=r: SP(r / (NR - 1)), .92, .10)
+                       lambda u, t, r=r: SP(r / (NR - 1)), .95, .15, 2.4)
             m.add(g, n)
         cols.append((n, c, part))
 m.bone('fx_ripple', wall(4.5, 3, .1), wall(4.5, 3.4, .1), 'root')
@@ -672,7 +679,7 @@ a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
 for r, w in ((1.0, .13), (1.35, .06)):
     pts = lambda q: np.array([wall(4.5 + (r + q) * math.cos(x) / (WR_ * math.radians(SPAN) / 9), 3 + (r + q) * math.sin(x) / BH, .08) for x in a])
     m.add(grid([pts(-w), pts(0), pts(w)], [CYAN, PALE, VIOLET], [0, 1, 0], True), 'fx_ripple')
-PLANT = (-26, -24, -20, -12, -4, 0)
+PLANT = (-23.5, -24, -20, -12, -4, 0)
 
 
 def tip(hip, loc, turns):
@@ -824,4 +831,4 @@ clip('defend', 66, keys, lambda f: (0, .3, 1.9), fx=fx, wave=sway(2.5), guard=(1
      ik={'foot.L': {4: (0, 0, 0), 7: (.05, -.02, .16), 10: (.12, -.06, 0), 54: (.12, -.06, 0), 58: (.05, 0, .12), 62: (0, 0, 0)}})
 
 if __name__ == '__main__':
-    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3480', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.0))
+    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3480', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.0, shift=(-.13, .0)))
