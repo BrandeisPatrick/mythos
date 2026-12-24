@@ -1,12 +1,16 @@
-"""Kaizuro, White Circuit Samurai: a calm swordsman sealed in smooth white plates over a black suit. A wide helmet with a neck guard of
-four white bands and a broken crescent of light, a dark war mask with two lights, one machine arm, split armoured skirts, and a sheath almost
-as long as he is. The blade stays hidden until the one moment it is needed.
+"""Kaizuro, White Circuit Samurai: a calm swordsman in a few large, round white shells over a grey suit. A wide helmet whose neck guard is
+one long bell, a broken crescent of light, a dark war mask with two lights, one machine arm, six long skirt plates on a divided coat, and a
+sheath almost as long as he is. The blade stays hidden until the one moment it is needed.
+
+Every plate is a `dish`: one curved sheet with round corners, a thick rolled rim and a shallow groove that follows it. What would be more
+plates is drawn on them as engraved lines (`etch`), so that the form stays calm from afar and has something to show up close.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import human
 from human import *
+from human import _stitch
 
 m = Human('kaizuro', 'Kaizuro, White Circuit Samurai', H=2.6, build='m', attribute='LIGHT', type='Machine Warrior', deck='Tech', level=6, atk=2500, defense=1600,
           range='melee', reach=3.6, accent='#5fe9ff',
@@ -14,6 +18,7 @@ m = Human('kaizuro', 'Kaizuro, White Circuit Samurai', H=2.6, build='m', attribu
 U = m.U
 W0, W1, W2 = '#aab3c2', '#e6eaf0', '#ffffff'                             # white plates, shaded to lit
 K0, K1, K2 = '#0b0d12', '#1b1f29', '#3b4353'                             # suit, mask, lacquer
+MID, MID2, ETCH = '#747c8a', '#939baa', '#8d97a8'                        # what lies under the plates; engraved lines
 STEEL, CY, CORE = '#7f8ba0', '#35dcff', '#d8fbff'
 GL = 'glow:' + CY
 white = lambda c, a, b: ramp([(0, W0), (.45, W1), (1, W2)], (c.z - a) / (b - a))
@@ -21,27 +26,82 @@ white = lambda c, a, b: ramp([(0, W0), (.45, W1), (1, W2)], (c.z - a) / (b - a))
 m.hands(left=95, right=232)
 _g, _a, _p = m.grip[-1]
 m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U + _a * .08 * U, _a, _p)       # the shaft lies where the closed fingers really meet
-m.suit(K1)
+m.suit(MID)
 
 
 # ---------------------------------------------------------------- plates of our own
-def lame(P, nrm, h, t=.022, cols=(W0, W1, W2), cup=.10, sq=.55, trim=STEEL, light=False, ends=1.0):
-    """One long curved band of armour along the points P: h high, rolled edges, a fine rim on the lower side. -> parts"""
-    P = np.asarray(P, float)
-    n = len(P)
-    k = np.linspace(-1, 1, n)
-    w = h / 2 * U * (1 - (1 - ends) * np.abs(k) ** 6) * np.sqrt(np.clip(1.012 - np.abs(k) ** 14, .02, 1))
-    g = sweep(P, nrm, w, t * U, cup, 14, 0, True, sq)
-    T, S, N = frame_along(P, nrm)
-    dn = 1 if S[n // 2][2] < 0 else -1                                    # which side of the band hangs down
-    g.col[:, :3] = ramp([(0, cols[2]), (.55, cols[1]), (1, cols[0])], .5 + .5 * g.u * dn)
-    g.tint(K1, (~g.top) * .9)
-    out = [g.use('bone')]
-    i = np.arange(1, n - 1)
-    for u, r, c, mt in ((.96, .0085, trim, 'metal'), *(((.62, .0075, CY, GL),) if light else ())):
-        q = P[i] + S[i] * (dn * u * w[i])[:, None] + N[i] * (t * U * (.55 if u > .9 else 1.0) + cup * w[i] * (u * u - .5))[:, None]
-        out.append(cord(q, N[i], r * U, .8, False, None, c, 4, mt))
-    return out
+def dish(fn, hw, hh, bone=None, t=.050, col=None, groove=.075, corner=3.0, n=60, crown=.0, shape=None, out=None, weights=None, inner=4):
+    """One large armour shell on the surface fn(x, y) -> points; x and y run about in heads from -hw..hw and -hh..hh (y down).
+    Round corners (corner: 2 = oval, more = squarer), a thick rolled rim, one shallow groove at `groove` heads inside it, a soft swell (crown).
+    shape(x, y) -> (x, y) bends the outline. Coloured by col(y -1..1); grey underneath. -> place(x, y, h) for things that lie on it."""
+    sh = shape or (lambda x, y: (x, y))
+    e = 4e-3
+
+    def place(x, y, h=0.0, raw=False):
+        x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+        f = (lambda a, b: fn(a, b)) if raw else (lambda a, b: fn(*sh(a, b)))
+        P = f(x, y)
+        N = np.cross(f(x + e, y) - f(x - e, y), f(x, y + e) - f(x, y - e))
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        N *= np.where((N * out(P)).sum(-1) < 0, -1, 1)[..., None]
+        return P + N * (np.asarray(h, float) * U)[..., None], N
+    wide = hw >= hh
+    L, S = (hw, hh) if wide else (hh, hw)
+    a = (np.arange(n) + .5) / n * 2 * pi                                 # symmetric about the long axis, so the middle closes in clean quads
+    se = lambda v: np.sign(v) * np.abs(v) ** (2 / corner)
+    q = np.stack([L * se(cos(a)), S * se(sin(a))], 1)
+    d_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([q, q[:1]]), axis=0), axis=1))])
+    k = (np.arange(n) + .5) / n * d_[-1]                                  # even steps along the rim
+    q = np.stack([np.interp(k - (d_[-1] - 0) * 0, d_, np.append(q[:, c], q[0, c])) for c in (0, 1)], 1)
+    q = .5 * (q + (q * [1, -1])[::-1])
+    core = np.stack([np.clip(q[:, 0], -(L - S * .96), L - S * .96), 0 * q[:, 1]], 1)
+    dist = np.linalg.norm(q - core, axis=1, keepdims=True)
+    d0 = groove + .016 if groove else t * .85
+
+    def at(i):                                                           # even insets to the groove, then one flowing field to the middle
+        f = np.maximum(1 - np.minimum(i, d0) / dist, .1)
+        return core + (q - core) * f * (1 - max(i - d0, 0) / (S - d0))
+    rim = [(1 - cos(x), sin(x)) for x in np.radians([-90, -50, -10, 30, 60, 90])]
+    prof = [(d0 + (S - d0) * x, -t, 'u') for x in (.93, .6, .25)] + [(t * 1.3, -t, 'u')] + [(t * .85 * c, -t / 2 + t / 2 * z, 'r') for c, z in rim]
+    if groove:
+        prof += [(groove - .016, 0, 't'), (groove, -.012, 'g'), (groove + .016, 0, 't')]
+    prof += [(d0 + (S - d0) * x, 0, 't') for x in np.linspace(0, .93, inner + 1)[1:]]
+    rows, tag, yy = [], [], []
+    for ins, h, kind in prof:
+        o = at(ins)
+        x, y = (o[:, 0], o[:, 1]) if wide else (o[:, 1], o[:, 0])
+        sw = crown * (1 - np.clip(1 - np.minimum(ins, S) / S, 0, 1) ** 2) if kind in 'tg' else 0
+        rows.append(place(x, y, np.full(n, h + sw))[0]); tag += [kind] * n; yy.append(y / hh)
+    g = _stitch(rows, False, 180)
+    for r_, flip in ((0, True), (len(rows) - 1, False)):                  # close the two middles
+        b = r_ * n
+        for j in range(n // 2 - 1):
+            f = (b + j, b + j + 1, b + n - 2 - j, b + n - 1 - j)
+            g.f.append(f[::-1] if flip else f)
+    g.f = [f[::-1] for f in g.f] if (g.normals()[-n:] * out(rows[-1])).sum() < 0 else g.f
+    tag, yy = np.array(tag), np.concatenate(yy)
+    g.col[:, :3] = (col or (lambda y: ramp([(0, W2), (.55, W1), (1, W0)], .5 + .5 * y)))(yy)
+    g.tint(ETCH, (tag == 'g') * .85)
+    g.tint(MID, (tag == 'u') * 1.0)
+    if weights:
+        g.w = ('map', weights(yy), 0)
+        m.add(g.use('bone'))
+    else:
+        m.add(g.use('bone'), bone)
+
+    def draw_(pts, r=.0075, col=ETCH, mat='bone', lift=.0, flat=.35, fine=10):
+        """A line on the plate through (x, y) in -1..1: engraved by default, or light with col=CY, mat=GL."""
+        c = spline(np.asarray(pts, float), fine) if len(pts) > 2 else np.linspace(pts[0], pts[1], fine)
+        P, N = place(c[:, 0] * hw, c[:, 1] * hh, np.full(len(c), lift + crown * (1 - (np.abs(c)).max(1) ** 2)))
+        k = np.linspace(0, 1, len(c))
+        l_ = cord(P, N, r * U * np.minimum(1, .25 + 7 * np.minimum(k, 1 - k)), flat, False, None, col, 6, mat)
+        if weights:
+            l_.w = ('map', weights(np.concatenate([np.repeat(c[:, 1], 6), c[[0, -1], 1]])), 0)
+            m.add(l_)
+        else:
+            m.add(l_, bone)
+    place.draw = draw_
+    return place
 
 
 def arc(c, r, a0, a1, z=0.0, n=30, ry=1.0):
@@ -51,60 +111,58 @@ def arc(c, r, a0, a1, z=0.0, n=30, ry=1.0):
     return np.asarray(c) + d * r * U + UP * z * U, np.stack([sin(a), -cos(a), 0 * a], 1)
 
 
-def put(parts, bone):
-    for g in parts:
-        m.add(g, bone)
-
-
 def bolt(p, n, r, bone, light=True):
     """A round joint cover with a ring of light."""
     pf = [(0, -.5), (.98, -.5), (1.04, -.1), (.98, .22), (.80, .30), (.70, .24), (.60, .24), (.52, .34), (0, .42)]
-    m.add(lathe([(a * r * U, b * r * U) for a, b in pf], 32, 3, 180).aim(p, n, UP if abs(unit(n)[2]) < .9 else FRONT).paint(W1).use('bone'), bone)
+    m.add(lathe([(a * r * U, b * r * U) for a, b in pf], 26, 1, 180).aim(p, n, UP if abs(unit(n)[2]) < .9 else FRONT).paint(W1).use('bone'), bone)
     if light:
-        m.add(ring(.65 * r * U, .060 * r * U, 32, 8).move(0, 0, .27 * r * U).aim(p, n, UP if abs(unit(n)[2]) < .9 else FRONT).paint(CY).use(GL), bone)
+        m.add(ring(.65 * r * U, .070 * r * U, 26, 6, None, 180).move(0, 0, .27 * r * U).aim(p, n, UP if abs(unit(n)[2]) < .9 else FRONT).paint(CY).use(GL), bone)
 
 
 # ---------------------------------------------------------------- the helmet
 F = m.helm((W0, W1, W2), eye=CY, trim=STEEL, slant=.50, slit=1.05, crest=False, holes=False, brow_=(W1, W2),
            visor=lambda c: ramp([(0, K0), (.7, K1), (1, K2)], (c.z - 139) / 12), muzzle=.085, keel=.035)
 fn = human._helm_shape(m, muzzle=.085, keel=.035)
-for k in range(9):                                                      # ribs of the dome, gathered under a cap
-    az = pi + (k - 4) * .56
-    e = np.linspace(.12, 1.36, 16)
-    P = fn(np.full(16, az), e)
+for k in (-3, -1, 1, 3):                                                # four engraved lines gather under a cap
+    az = pi + k * .62
+    e = np.linspace(.30, 1.36, 14)
+    P = fn(np.full(14, az), e)
     N = unit(P - m.HC)
-    m.add(cord(P + N * .036 * U, N, .0105 * U * np.minimum(1, .4 + 4 * np.linspace(0, 1, 16)), .9, False, None, STEEL), 'head')
+    m.add(cord(P + N * .034 * U, N, .0085 * U * np.minimum(1, .3 + 4 * np.linspace(0, 1, 14)), .5, False, None, ETCH, 6, 'bone'), 'head')
 top_ = fn(np.array(0.), np.array(pi / 2 - 1e-3))
 m.add(lathe([(0, .02 * U), (.150 * U, .012 * U), (.160 * U, .040 * U), (.110 * U, .062 * U), (.060 * U, .075 * U), (0, .080 * U)], 28, 2, 180).move(*top_).paint(W1).use('bone'), 'head')
 m.add(ring(.108 * U, .010 * U, 28, 8).move(0, 0, .064 * U).move(*top_).paint(CY).use(GL), 'head')
 for q_ in (1, -1):                                                       # one line of light a side runs from the eye down the war mask
     F.draw([(q_ * 5.6, 149.2), (q_ * 4.9, 147.2), (q_ * 3.7, 145.0), (q_ * 2.5, 143.0), (q_ * 1.9, 141.0)], off=.066, r=.0095, col=CY, mat=GL)
 H = m.HC
-for i in range(4):                                                      # the neck guard: four bands that open like a wide hat
-    a0 = .98 + .07 * i
-    P, N = arc(H + A(0, .02, 0) * U, .575 + .150 * i, a0, 2 * pi - a0, .02 - .125 * i, 34, .98)
-    lift = np.abs(np.linspace(-1, 1, 34)) ** 3                          # the front ends rise a little
-    P = P + np.outer(lift * (.05 + .035 * i) * U, UP)
-    put(lame(P, N * .62 + UP * .88, .265, .020, light=i == 3), 'head')
-for q_ in (1, -1):                                                       # the front ends of the neck guard turn back in a long swept plate
-    o = H + A(q_ * .44, -.20, -.13) * U
-    g = petal(o, A(q_ * .95, .10, .30), A(q_ * -.05, -1, .35), .56 * U, .25 * U, 26, bud(16, .55, .85, .40), .034 * U, -.12, 18, -20)
-    m.add(tone(g, [(0, W1), (1, W2)], K1, STEEL, .10).use('bone'), 'head')
-    bolt(H + A(q_ * .465, -.10, .02) * U, A(q_, -.35, .10), .088, 'head')
+def bell(x, y):                                                         # the neck guard: one long bell behind and beside the head
+    a = pi + x / .80
+    q = np.clip((y + .30) / .60, 0, 1.1)
+    r_ = .56 + .56 * q ** 1.25
+    z_ = .10 - .50 * q ** .82 * 1 + (.17 * q + .02) * np.abs(x / 1.70) ** 3
+    return H + A(0, .02, 0) * U + np.stack([sin(a) * r_, -cos(a) * r_ * .98, z_], -1) * U
+
+
+GUARD = dish(bell, 1.70, .30, 'head', .046, lambda y: ramp([(0, W2), (.5, W2), (1, W1)], .5 + .5 * y), .070, 3.4, 104, .012, out=lambda P: (P - H) * [1, 1, 0] + UP * .5)
+for y in (-.30, .22):
+    GUARD.draw([(x, y) for x in np.linspace(-.80, .80, 13)], .0085, fine=3)
+GUARD.draw([(x, .62) for x in np.linspace(-.80, .80, 13)], .0105, CY, GL, .003, .8, 3)
+for q_ in (1, -1):
+    bolt(GUARD(q_ * 1.52, -.09, .010)[0], GUARD(q_ * 1.52, -.09)[1], .066, 'head')
 C0 = H + A(0, -.47, .27) * U                                             # crest: a broken crescent of light in a white socket
 for q_ in (1, -1):
-    for a0, a1, w0, w1 in ((9, 48, .070, .096), (52, 92, .092, .074), (96, 142, .070, .024)):
-        a = np.radians((a0 + a1) / 2 + (a1 - a0) / 2 * sin(np.linspace(-pi / 2, pi / 2, 22)))
+    for a0, a1, w0, w1 in ((9, 66, .070, .100), (73, 142, .096, .030)):
+        a = np.radians((a0 + a1) / 2 + (a1 - a0) / 2 * sin(np.linspace(-pi / 2, pi / 2, 26)))
         R = .66
         P = C0 + A(0, -.03, R + .06) * U + np.stack([q_ * R * sin(a) * U, .10 * (1 - cos(a)) * U, -R * cos(a) * U], 1)
-        k = .5 + .5 * sin(np.linspace(-pi / 2, pi / 2, 22))
+        k = .5 + .5 * sin(np.linspace(-pi / 2, pi / 2, 26))
         w = (w0 + (w1 - w0) * k) * np.sqrt(np.clip(1.0 - np.abs(2 * k - 1) ** 5, .02, 1)) * U
-        g = sweep(P, FRONT, w, .026 * U, 0, 16, .012 * U)
+        g = sweep(P, FRONT, w, .038 * U * np.sqrt(np.clip(1.0 - np.abs(2 * k - 1) ** 5, .06, 1)), 0, 16, .008 * U)
         g.col[:, :3] = ramp([(0, CORE), (.55, CORE), (1, CY)], np.abs(g.u))
         m.add(g.use(GL), 'head')
-        g = sweep(P + A(0, .030, 0) * U, FRONT, w * .62, .022 * U, 0, 12, 0, True, .7)
+        g = sweep(P + A(0, .034, 0) * U, FRONT, w * .66, .026 * U, 0, 12, 0, True, .9)
         m.add(g.paint(W1).tint(STEEL, smoothstep(np.abs(g.u), .75, .95) * .8).use('bone'), 'head')
-g = petal(C0 + A(0, -.02, -.10) * U, UP - FRONT * .16, FRONT, .56 * U, .23 * U, 0, bud(16, .55, .5, .42), .050 * U, -.10, 20, 0, .02)
+g = petal(C0 + A(0, -.02, -.10) * U, UP - FRONT * .16, FRONT, .44 * U, .25 * U, 0, bud(16, .20, .6, .46, .10), .070 * U, -.10, 20, 0, .01)
 m.add(tone(g, [(0, W1), (1, W2)], K1, STEEL, .12).use('bone'), 'head')
 m.jewel((C0 + A(0, -.055, .08) * U, unit(FRONT + UP * .16), None), .062, CY, STEEL, 0, 1.35, 'head')
 # a long dark cord of cables from the crown, with threads of light
@@ -114,19 +172,21 @@ m.add(lathe([(.08 * U, -.05 * U), (.145 * U, -.05 * U), (.160 * U, .02 * U), (.1
 TP = [kn, kn + A(.04, .34, .10) * U, kn + A(.16, .84, -.12) * U, kn + A(.36, 1.12, -.90) * U, kn + A(.42, 1.16, -1.85) * U, kn + A(.66, 1.46, -2.60) * U]
 m._tail('tail', TP, .19 * U, (K0, K2, '#aab8d0'), 4, 7)
 
-m.gorget((W0, W2), 2, STEEL, high=139.6, point=2.4)
-del m.parts[-1], m.parts[-4]                                            # its finest line sinks half into the plate and shows as scratches
+m.gorget((W0, W2), 1, None, high=139.8, wide=1.04, point=0)
+m.shell(lambda c: lo(c.z - 124.0, 138.6 - c.z, c.trunk + 1.2), .036, lambda c: white(c, 118, 139), STEEL, trim_r=.010, mat='bone', relax=10)      # one yoke over collar bones and back
 
 
 # ---------------------------------------------------------------- body: a smooth white cuirass with lines of light
 bust = lambda c: 128.4 - c.z - .15 * np.maximum(c.ax - 9, 0) ** 1.3
-m.shell(lambda c: lo(c.z - 109.5 - .16 * np.maximum(9 - c.ax, 0) ** 1.25 * (c.y < 2), bust(c), c.trunk + 1), .062, lambda c: white(c, 104, 131), STEEL, trim_r=.012, mat='bone', relax=12)
-for k in range(3):                                                      # bands over the waist
-    m.shell(lambda c, k=k: lo(c.z - (96.4 + 4.7 * k), (102.0 + 4.7 * k) - c.z, c.trunk + 2), .032 + .010 * k, lambda c, k=k: white(c, 93.5 + 4.7 * k, 102.5 + 4.7 * k), STEEL, trim_r=.007, mat='bone', relax=6)
+m.shell(lambda c: lo(c.z - 109.5 - .16 * np.maximum(9 - c.ax, 0) ** 1.25 * (c.y < 2), bust(c), c.trunk + 1), .062, lambda c: white(c, 104, 131), STEEL, trim_r=.015, mat='bone', relax=12)
+m.shell(lambda c: lo(c.z - 96.0, 112.0 - c.z, c.trunk + 2), .040, lambda c: white(c, 93, 114), None, mat='bone', relax=8)      # one smooth waist
+for z_ in (100.2, 104.6):
+    m.seam(lambda c, z_=z_: c.z - z_, lambda c: c.trunk + 2, .041, ETCH, .0085, 'bone', flat=.4)
 for q_ in (1, -1):                                                       # circuit lines: they fall from the shoulders into one spine of light
     m.draw([(q_ * 9.2, 126.4), (q_ * 8.2, 123.2), (q_ * 4.4, 118.6), (q_ * 1.5, 115.0), (q_ * 1.5, 111.0)], off=.082, r=.0095, col=CY, mat=GL, taper=False)
-    m.draw([(q_ * 12.0, 121.6), (q_ * 10.8, 118.6), (q_ * 7.6, 115.2), (q_ * 7.2, 112.2)], off=.082, r=.0060, col=CY, mat=GL, taper=False)
     m.draw([(q_ * 9.2, 126.2), (q_ * 8.4, 121), (q_ * 4.2, 116.5), (q_ * 2.6, 111.5)], back=True, off=.084, r=.0095, col=CY, mat=GL, taper=False)
+m.draw([(-12.2, 113.6), (-8, 112.6), (-3.0, 112.3), (3.0, 112.3), (8, 112.6), (12.2, 113.6)], off=.060, r=.0085, col=ETCH, mat='bone')      # engraved: under the ribs, along the collar
+m.draw([(-8, 114.2), (0, 113.6), (8, 114.2)], back=True, off=.060, r=.0085, col=ETCH, mat='bone')
 p, nn, w = m.spot(0, 123.6)
 m.jewel((p + nn * .066 * U, unit(nn + A(0, 0, .1)), w), .060, CY, STEEL, 0, 1.0)
 bp = m.torso(pi, 123.0, .10 * U)                                         # the core between the shoulder blades: the back is what the player sees
@@ -138,67 +198,81 @@ LE, RI = A(1, 0, 0), A(-1, 0, 0)
 for q_ in (1, -1):
     n_ = '.L' if q_ > 0 else '.R'
     s_ = m.P['shoulder'] * [q_, 1, 1]
-    nl = 5 if q_ < 0 else 3                                              # the sword side carries the big guard, the machine arm a light one
-    for i in range(nl):
-        big = q_ < 0
-        c = s_ + A(q_ * (.02 + .055 * i), 0, 0) * U
-        hw_ = (.98 if big else .82) * (.74 if i == 0 else 1) - .02 * i
-        P, N = arc(c, (.46 if big else .40) + .034 * i, q_ * pi / 2 - hw_, q_ * pi / 2 + hw_, .27 - .205 * i, 18, 1.16)
-        lift = np.abs(np.linspace(-1, 1, 18)) ** 2.5
-        P = P + np.outer(lift * .05 * U, UP)
-        put(lame(P, N * (.55 + .10 * i) + UP * (.72 - .13 * i), .285, .023, light=i == nl - 1), 'upper' + n_)
-    g = ball((.36 * U, .37 * U, .19 * U), 32, 16).move(*(s_ + A(q_ * .02, 0, .19) * U))
-    m.add(g.grad(W1, W2).use('bone'), 'upper' + n_)
-    bolt(s_ + A(q_ * .08, -.02, .365) * U, A(q_ * .22, 0, 1), .125, 'upper' + n_)
+    big = q_ < 0                                                         # the sword side carries the big guard, the machine arm a light one
+    kr, ln, hx = (1.0, .62, .60) if big else (.90, .46, .52)
+    arch = [(-.27, .30), (-.02, .405), (.27, .31), (.445, .06), (.515, -.24), (.560, -.62)]      # its section: out over the shoulder and down
+    ac = spline(np.array(arch) * [kr, 1], 12)
+    al_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ac, axis=0), axis=1))])
+
+    def cap(x, y, s_=s_, q_=q_, ac=ac, al_=al_, kr=kr, ln=ln):
+        u = (np.asarray(y) + ln) / (2 * ln) * (al_[-1] if big else al_[-1] * .80)
+        th = np.asarray(x) / (.47 * kr)
+        px, pz = np.interp(u, al_, ac[:, 0]), np.interp(u, al_, ac[:, 1])
+        k_ = 1 - .72 * (1 - cos(th))                                     # it closes round the arm in front and behind
+        return s_ + np.stack([q_ * (px * k_ + .02), -sin(th) * .455 * kr, pz * (1 - .30 * (1 - cos(th)) * (pz > 0))], -1) * U
+    PAD = dish(cap, hx, ln, 'upper' + n_, .050, None, .070, 3.0, 66, .014, out=lambda P, s_=s_: P - s_ + UP * .1 * U)
+    for y in ((.02, .34) if big else (.12,)):
+        PAD.draw([(x, y) for x in np.linspace(-.80, .80, 9)], .0085, fine=3)
+    PAD.draw([(x, .66) for x in np.linspace(-.78, .78, 9)], .0105, CY, GL, .003, .8, 3)
+    bolt(PAD(0, -.40 * ln, .006)[0], PAD(0, -.40 * ln)[1], .125, 'upper' + n_)
 R_ = lambda c: -c.x                                                      # her right side only
-m.shell(lambda c: lo((c.up - .52) * 29, (.90 - c.up) * 29, c.arm + 1.5, R_(c)), .032, lambda c: white(c, 104, 130), STEEL, mat='bone', trim_r=.008)
-m.shell(lambda c: lo((c.fo - .14) * 24, (.96 - c.fo) * 24, c.arm, R_(c)), .042, lambda c: ramp([(0, W2), (1, W0)], c.fo), STEEL, mat='bone', trim_r=.010, double=True, lift=lambda c: .045 * smoothstep(c.fo, .75, .25))
+m.shell(lambda c: lo((c.up - .52) * 29, (.90 - c.up) * 29, c.arm + 1.5, R_(c)), .032, lambda c: white(c, 104, 130), None, mat='bone')
+m.shell(lambda c: lo((c.fo - .14) * 24, (.96 - c.fo) * 24, c.arm, R_(c)), .042, lambda c: ramp([(0, W2), (1, W0)], c.fo), STEEL, mat='bone', trim_r=.013, lift=lambda c: .045 * smoothstep(c.fo, .75, .25))
 o = m.limb('fore.R', np.array([.60]), np.array([-.2]), np.array([.066 * U]))[0]
 
 # ---------------------------------------------------------------- left arm: a machine, dark core and white segments
 L_ = lambda c: c.x
-m.shell(lambda c: lo((c.up - .30) * 29, (.94 - c.up) * 29, c.arm + 1.5, L_(c)), .020, lambda c: ramp([(0, K2), (1, K1)], c.up), None, mat='metal')
-m.shell(lambda c: lo((c.fo - .04) * 24, (1.02 - c.fo) * 24, c.arm, L_(c)), .020, lambda c: ramp([(0, K2), (1, K1)], c.fo), None, mat='metal')
-for a, b, nm in ((.50, .82, 'up'), (.16, .46, 'fo'), (.54, .90, 'fo')):
+m.shell(lambda c: lo((c.up - .30) * 29, (.94 - c.up) * 29, c.arm + 1.5, L_(c)), .020, lambda c: ramp([(0, MID2), (1, MID)], c.up), None, mat='metal')
+m.shell(lambda c: lo((c.fo - .04) * 24, (1.02 - c.fo) * 24, c.arm, L_(c)), .020, lambda c: ramp([(0, MID2), (1, MID)], c.fo), None, mat='metal')
+for a, b, nm in ((.46, .84, 'up'), (.17, .90, 'fo')):
     k_ = 29 if nm == 'up' else 24
-    m.shell(lambda c, a=a, b=b, nm=nm, k_=k_: lo((c[nm] - a) * k_, (b - c[nm]) * k_, c.arm + 1, L_(c)), .060, lambda c, nm=nm: ramp([(0, W2), (1, W1)], c[nm]), CY, mat='bone', trim_r=.0085, trim_mat=GL)
+    m.shell(lambda c, a=a, b=b, nm=nm, k_=k_: lo((c[nm] - a) * k_, (b - c[nm]) * k_, c.arm + 1, L_(c)), .060, lambda c, nm=nm: ramp([(0, W2), (1, W1)], c[nm]), CY, mat='bone', trim_r=.011, trim_mat=GL)
 e_, w_, u_ = m.P['elbow'], m.P['wrist'], m.P['shoulder']
+m.seam(lambda c: (c.fo - .52) * 24, lambda c: lo(c.arm + 1, L_(c)), .061, ETCH, .0085, 'bone', flat=.4)
 ed = unit(np.cross(unit(e_ - u_), unit(w_ - e_) + A(.01, 0, 0)))
 for s_ in (1, -1):
     bolt(e_ + ed * s_ * .155 * U, ed * s_, .125, 'fore.L')
 
 # ---------------------------------------------------------------- legs
-m.shell(lambda c: lo((c.th - .28) * 40, (.86 - c.th) * 40, c.leg + 2, -c.y + 5), .036, lambda c: ramp([(0, W2), (1, W0)], c.th), STEEL, mat='bone', trim_r=.009)
-m.shoes(W1, K1, shaft=.62, trim=STEEL)
-m.shell(lambda c: lo((c.sh - .05) * 37 + 4 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.90 - c.sh) * 37, c.leg), .056, lambda c: ramp([(0, W2), (1, W0)], c.sh), STEEL, mat='bone', trim_r=.011, double=True)
+m.shell(lambda c: lo((c.th - .28) * 40, (.86 - c.th) * 40, c.leg + 2, -c.y + 5), .036, lambda c: ramp([(0, W2), (1, W0)], c.th), STEEL, mat='bone', trim_r=.013)
+m.shoes(W1, MID, shaft=.62, trim=None)
+m.shell(lambda c: lo((c.sh - .05) * 37 + 4 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.90 - c.sh) * 37, c.leg), .056, lambda c: ramp([(0, W2), (1, W0)], c.sh), STEEL, mat='bone', trim_r=.014)
 for q_ in (1, -1):
     n_ = '.L' if q_ > 0 else '.R'
     o = m.limb('shin' + n_, np.array([.04]), np.array([0.]), np.array([.075 * U]))[0]
-    g = petal(o - UP * .20 * U, UP, FRONT, .50 * U, .36 * U, -16, bud(15, .25, .6, .5), .032 * U, -.24, 20, 26, .012)
-    m.add(tone(g, [(0, W1), (1, W2)], K1, STEEL, .10).use('bone'), 'shin' + n_)
-    bolt(o + FRONT * .035 * U, FRONT, .072, 'shin' + n_)
+    knee = lambda x, y, o=o: o + np.stack([.19 * sin(x / .19), -.035 - .125 * cos(x / .19) * (1 - .55 * (y / .26) ** 2) + .115, -y + .02], -1) * U
+    KN = dish(knee, .235, .255, 'shin' + n_, .044, None, .055, 2.5, 44, .020, out=lambda P, o=o: P - o - (0, .15 * U, 0))      # a round knee
+    bolt(KN(0, 0, .018)[0], KN(0, 0)[1], .078, 'shin' + n_)
     P = np.array([m.limb('shin' + n_, np.array([t]), np.array([0.]), np.array([.075 * U]))[0] for t in np.linspace(.26, .84, 12)])
     m.add(cord(P, FRONT, .0095 * U, .8, False, None, CY, 6, GL), 'shin' + n_)
 
 # ---------------------------------------------------------------- split armoured skirts over a long divided coat
 CL, CF = 3.45, .95
-m.skirt(100.5, CL, CF, gap=1.25, pleats=9, col=(W0, W2), inside=K1, off=.06, deep=.045, trim=K2, pattern=lambda a, q: .92 * float(smoothstep(q, .80, .28)), nb=12, seg=92,
+m.skirt(100.5, CL, CF, gap=1.25, pleats=7, seg=66, col=(W0, W2), inside=MID, off=.06, deep=.040, trim=MID2, pattern=lambda a, q: .92 * float(smoothstep(q, .80, .28)), nb=12,
         hem=lambda a: (.86 + .16 * float(smoothstep(abs(a), 1.0, 2.4))) * (1 - .12 * float(smoothstep(abs(a), 2.75, 3.1))))
 hc = A(0, m.J['hips'][1] * m.S, m.M(A(0, 0, 1.0))[2])
-for aa, hw_, nl in ((.60, .27, 5), (-.60, .27, 5), (1.48, .38, 6), (-1.48, .38, 6), (2.55, .42, 7), (-2.55, .42, 7)):
-    b = int(round((aa % (2 * pi)) / (2 * pi) * 12)) % 12
-    for i in range(nl):                                                 # the bands ride on the coat, wherever it swings
-        d = .16 + .235 * i
-        r0 = float(np.linalg.norm((m.torso(np.array([aa]), 100.5, np.array([.0]))[0] - hc)[:2])) / U
-        out_ = CF * 1.06 * (1 - (1 - d / CL / 1.3) ** 1.7)
-        P, N = arc(hc, r0 + .115 + out_, aa - hw_, aa + hw_, -d + .10, 13, .97)
-        k_ = np.abs(np.linspace(-1, 1, 13))
-        P = P + np.outer(-.05 * (1 - k_ ** 2) * U, UP)
-        put(lame(P, N + UP * .34, .300, .022, light=i == nl - 1), f'sk{b}' if d / CL < .42 else f'sk{b}b')
-m.belt(101.4, .15, .080, K1, STEEL, thick=.030)
+for aa, hw_, ln in ((.62, .27, 1.32), (-.62, .27, 1.32), (1.50, .40, 1.56), (-1.50, .40, 1.56), (2.56, .43, 1.76), (-2.56, .43, 1.76)):
+    b = int(round((aa % (2 * pi)) / (2 * pi) * 12)) % 12                  # one long curved plate each; it rides on the coat, wherever that swings
+    r0 = float(np.linalg.norm((m.torso(np.array([aa]), 100.5, np.array([.0]))[0] - hc)[:2])) / U
+    rm = r0 + .115 + CF * .45
+
+    def tas(x, y, aa=aa, ln=ln, r0=r0, rm=rm):
+        d = np.asarray(y) + ln / 2 + .06
+        r_ = r0 + .125 + CF * 1.06 * (1 - (1 - np.clip(d, 0, 9) / CL / 1.3) ** 1.7)
+        a = aa + np.asarray(x) / rm
+        return hc + np.stack([sin(a) * r_, -cos(a) * r_ * .97, .06 - d], -1) * U
+
+    def wt(y, b=b, ln=ln):
+        k_ = smoothstep(((y + 1) * ln / 2 + .06) / CL, .30, .50)
+        return {f'sk{b}': 1 - k_, f'sk{b}b': k_}
+    TA = dish(tas, hw_ * rm, ln / 2, None, .048, None, .070, 3.6, 64, .022, shape=lambda x, y, ln=ln: (x * (1 + .10 * y / ln), y), out=lambda P: (P - hc) * [1, 1, 0], weights=wt)
+    for y in (-.36, .10):
+        TA.draw([(x, y + .035 * (1 - x * x)) for x in np.linspace(-.76, .76, 7)], .0085, fine=3)
+    TA.draw([(x, .60 + .035 * (1 - x * x)) for x in np.linspace(-.72, .72, 7)], .0105, CY, GL, .003, .8, 3)
+m.belt(101.4, .15, .080, MID, STEEL, thick=.036)
 f_ = m.torso(np.zeros(1), 101.4, np.array([.135 * U]))[0]
 bolt(f_, FRONT, .155, 'hips')
-m.panel(0, 99.0, 2.05, .46, (K0, K1), CY, off=.125, tip=.25, flare=.05, inside=K0, emblem=lambda u, q: smoothstep(np.abs(np.abs(u) - .45 * (q > .35) - .0), .07, .03) * (q > .12) * (q < .80) * .9)
+m.panel(0, 99.0, 2.05, .46, (K1, K2), CY, off=.125, tip=.25, flare=.05, inside=MID, emblem=lambda u, q: smoothstep(np.abs(np.abs(u) - .45 * (q > .35) - .0), .07, .03) * (q > .12) * (q < .80) * .9)
 
 # ---------------------------------------------------------------- the sheath on his left hip: long, white, one line of light
 MO = hc + A(.80, -.52, .16) * U                                          # its mouth
@@ -208,9 +282,9 @@ LS = 5.6
 q = np.linspace(0, 1, 40)
 bow = lambda q: -.26 * (q * (1 - q)) * 4 * .5
 SP = MO + np.outer(q * LS * U, SD) + np.outer(bow(q) * U, SN)
-g = sweep(SP, np.cross(SD, SN), .098 * U * (1 - .16 * q) * np.sqrt(np.clip(1.01 - q ** 40, .05, 1)), .060 * U * (1 - .10 * q), 0, 20, 0, True, .8)
+g = sweep(SP, np.cross(SD, SN), .098 * U * (1 - .16 * q) * np.sqrt(np.clip(1.01 - q ** 40, .05, 1)), .064 * U * (1 - .10 * q), 0, 24, 0, True, 1.0)
 g.col[:, :3] = ramp([(0, W2), (.7, W1), (1, W0)], g.t)
-g.tint(K1, smoothstep(g.t, .845, .850) + smoothstep(g.t, .060, .055))
+g.tint(K2, smoothstep(g.t, .845, .850) + smoothstep(g.t, .060, .055))
 m.bone('sheath', MO, MO + SD * .5 * U, 'hips')
 m.add(g.use('bone'), 'sheath')
 TT, SS, NN = frame_along(SP, np.cross(SD, SN))
@@ -219,7 +293,7 @@ for s_ in (1, -1):
 for t_, r_ in ((.012, 1.16), (.060, 1.14), (.27, 1.12), (.845, 1.10), (.985, 1.0)):
     i = int(t_ * 39)
     a = np.linspace(0, 2 * pi, 28, endpoint=False)
-    P = SP[i] + np.outer(cos(a) * .098 * U * (1 - .16 * t_) * r_, SS[i]) + np.outer(sin(a) * .062 * U * r_, NN[i])
+    P = SP[i] + np.outer(cos(a) * .098 * U * (1 - .16 * t_) * r_, SS[i]) + np.outer(sin(a) * .066 * U * r_, NN[i])
     m.add(cord(P, P - SP[i], .020 * U, .9, True, None, STEEL), 'sheath')
 for t_ in (.075, .255):                                                 # the cords that tie it to the belt
     i = int(t_ * 39)
@@ -242,8 +316,8 @@ for k in range(9):                                                      # the wr
         P = np.array([B(.052 * sin(t) * 1.0, s_ * .040 * cos(t) ** 1 if False else s_ * (.038 * abs(cos(t)) + .004), zz + s_ * .044 * sin(t)) for t in np.linspace(-pi / 2, pi / 2, 9)])
         m.add(cord(P, pn * s_, .0135 * U, .7, False, None, K1, 6, 'cloth'), 'sword')
 m.add(lathe([(0, -.06 * U), (.055 * U, -.05 * U), (.060 * U, .03 * U), (0, .04 * U)], 24, 3, 180).aim(B(0, 0, -.64), ax, side).paint(STEEL).use('metal'), 'sword')
-a = np.linspace(0, 2 * pi, 6, endpoint=False)                             # a guard with six soft corners
-rr = lambda t: .150 / np.cos((t + pi / 6) % (pi / 3) - pi / 6) ** .8
+# a guard with six soft corners
+rr = lambda t: .158 * (1 + .035 * np.cos(6 * t))
 t = np.linspace(0, 2 * pi, 48, endpoint=False)
 rows = [np.array([B(rr(x) * k * cos(x), rr(x) * k * sin(x), zz) for x in t]) for k, zz in ((.35, .272), (.92, .272), (1.0, .290), (.92, .308), (.35, .308))]
 m.add(rings(rows, True).paint(W1).use('bone'), 'sword')
@@ -441,10 +515,31 @@ show(K, 'fx_cut3', (23, .42, (0, 0, .1), (0, -14, 30)), (27, .62, (0, 0, .1), (0
 m.play('summon', SUM, {0: KNEEL, 11: KNEEL, 20: RISE, 25: SWEEP, 29: SWEEP, 37: SALUTE, 43: SALUTE, 51: hilt(rest()), SUM: READY}, K,
        sword(lambda f: float(f <= 21 or f >= 51), lambda f: smooth_(f, 21, 24) * smooth_(f, 51, 46)))
 
+def thin():
+    """The kit cuts its garments very finely; the big calm forms keep their curve with fewer triangles."""
+    m._dress()
+    for f in m._forms:
+        f._dress()
+    for g in m.parts:
+        k = sum(len(f) - 2 for f in g.f)
+        if g.fx or g.mat == 'hair' or k < 300:
+            continue
+        v0, w0 = g.v.copy(), g.w
+        g.decimate(int(k * (.62 if k > 3000 else .84)))
+        if w0[0] == 'map':
+            kd = human.KDTree(len(v0))
+            for i, x in enumerate(v0):
+                kd.insert(x, i)
+            kd.balance()
+            i = [kd.find(x)[1] for x in g.v]
+            g.w = ('map', {b: np.broadcast_to(x, len(v0))[i] for b, x in w0[1].items()}, 0)
+
+
 if __name__ == '__main__':
+    thin()
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']
         v = (('body', 25, 5), ('body', 155, 25), ('head', 22, 3), ('chest', 20, 4))
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 700)
     else:
-        m.finish(card=dict(clip='attack', frame=59, yaw=22, pitch=-3, zoom=1.17, shift=(-.085, 0)), ao=0 if '--draft' in sys.argv else .4, ao_tint='#3a4458')
+        m.finish(card=dict(clip='attack', frame=59, yaw=22, pitch=-3, zoom=1.17, shift=(-.085, 0)), ao=0 if '--draft' in sys.argv else .4, ao_tint='#5a6478', soft=1)
