@@ -5,8 +5,10 @@ The kit builds the parts. On top of it this script adds three things of its own:
   Rig      a control rig (hands, feet and staff are placed in world space, limbs are solved)
   Vesper   a small cloth simulation, run on the finished clips and written to the cloth bones
 """
+import inspect
 import os
 import sys
+import time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import forge
 from forge import *
@@ -38,12 +40,14 @@ unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 # porcelain, hair and stones, and more room in the texture for the mask.
 
 FACE_KEY = 1.01                 # pattern size that marks the mask's material
-ROOM = {'|1.01|': 3.4, 'glow': 1.6}
+EYE_GLOW = 'glow:#b45cfe'       # a name of its own, so that the eyes keep their pixels while the plain lines need few
+ROOM = {'|1.01|': 3.4, 'glow': .75, EYE_GLOW: 2.2}
 _kit_material, _kit_ao = forge._bake_material, forge._bake_ao
 _roomy = [False]
 
 
 def _more_room():
+    t0 = time.time()
     ob = bpy.context.view_layer.objects.active
     me, uv = ob.data, ob.data.uv_layers['UVMap'].data
     k = np.ones(len(me.materials))
@@ -61,21 +65,26 @@ def _more_room():
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
-    bpy.ops.uv.pack_islands(rotate=False, scale=True, margin_method='FRACTION', margin=.0008, shape_method='AABB')
+    bpy.ops.uv.pack_islands(rotate=False, scale=True, margin_method='FRACTION', margin=.0008, shape_method='CONVEX')
     bpy.ops.object.mode_set(mode='OBJECT')
+    print(f'  pack {time.time() - t0:.1f} s')
 
 
 def _clean_material(mat, surf, tint, relief):
     if not _roomy[0]:
         _roomy[0] = True
         _more_room()
-    soft = mat in ('bone', 'gem')
+    soft = mat in ('bone', 'gem', 'cloth')
     out = _kit_material(mat, surf, '#cbc0de' if soft else tint, relief)
     for n in out[0].node_tree.nodes:
         if n.type == 'AMBIENT_OCCLUSION':
             n.inputs['Distance'].default_value, n.samples = .012 if soft else .035, 16
+        elif n.type == 'TEX_NOISE':              # one even tone: the soft clouds read as stains on pale cloth
+            for l in list(n.inputs['Scale'].links):
+                out[0].node_tree.links.remove(l)
+            n.inputs['Scale'].default_value = 0
         elif n.type == 'BEVEL':
-            n.inputs['Radius'].default_value = .007
+            n.inputs['Radius'].default_value = 0 if mat in ('cloth', 'bone', 'gem') else .007       # no worn edges on cloth: they show its rows
     return out
 
 
@@ -91,12 +100,61 @@ def _clean_ao(ob, *a, **kw):
     for f in me.polygons:
         if me.materials[f.material_index].name.startswith(('bone', 'gem')):
             keep[list(f.vertices)] = True
-    c1 = c1.reshape(-1, 4)
-    c1[keep] = c1[keep] * .25 + c0.reshape(-1, 4)[keep] * .75
+    # Even the shadows out along the surface, so that they lie as soft gradients and not in the rows of the mesh.
+    c0, c1 = c0.reshape(-1, 4), c1.reshape(-1, 4)
+    k = c1[:, :3] / np.maximum(c0[:, :3], 1e-4)
+    e = np.empty(len(me.edges) * 2, np.int32)
+    me.edges.foreach_get('vertices', e)
+    a, b = e.reshape(-1, 2).T
+    deg = np.maximum(np.bincount(np.r_[a, b], minlength=n), 1)[:, None]
+    for _ in range(14):
+        mean = np.stack([np.bincount(np.r_[a, b], np.r_[k[b, j], k[a, j]], n) for j in range(3)], 1) / deg
+        k = .4 * k + .6 * mean
+    k[c0[:, :3] < 1e-3] = 1
+    glow = np.all(c1 == c0, 1)
+    k[glow] = 1
+    k[keep] = k[keep] * .25 + .75
+    c1[:, :3] = c0[:, :3] * k
     at.data.foreach_set('color', c1.ravel())
 
 
-forge._bake_material, forge._bake_ao = _clean_material, _clean_ao
+_kit_card = forge._card
+
+
+def _clean_card(s, body, fx, path, **kw):
+    """The card's ink line has one width for the whole figure; on the small face it would fold into blots.
+    So it is drawn finer there and on the hair. The last wisps of the blast are left out of the picture."""
+    src, mark = inspect.getsource(_kit_card), 'md.use_rim = False\n'
+    if mark not in src:
+        return _kit_card(s, body, fx, path, **kw)
+    me, pts = body.data, s.calm[0]
+    kd = KDTree(len(pts))
+    for i, q in enumerate(pts):
+        kd.insert(q, i)
+    kd.balance()
+    w = np.ones(len(me.vertices))
+    for f in me.polygons:
+        n = me.materials[f.material_index].name
+        if n.startswith('bone'):
+            w[list(f.vertices)] = .45
+        elif n.startswith(EYE_GLOW):
+            w[list(f.vertices)] = .1
+    for i in np.nonzero(w == .45)[0]:
+        if kd.find(me.vertices[i].co)[2] < .010:
+            w[i] = .16
+    vg = body.vertex_groups.new(name='ink_width')
+    for v in np.unique(w):
+        vg.add([int(i) for i in np.nonzero(w == v)[0]], float(v), 'REPLACE')
+    if fx:
+        fx.hide_render = True
+    ns = dict(vars(forge))
+    exec(src.replace(mark, mark + "    md.vertex_group, md.thickness_vertex_group = 'ink_width', 0\n", 1), ns)
+    ns['_card'](s, body, fx, path, **kw)
+    if fx:
+        fx.hide_render = False
+
+
+forge._bake_material, forge._bake_ao, forge._card = _clean_material, _clean_ao, _clean_card
 
 # ---------------------------------------------------------------- monster with cloth
 
@@ -1452,7 +1510,7 @@ def eye_at(s, r):
 
 EY = Surf(eye_at, solo('head'), hs((0, .02, 1.88)))
 EY.sheet(np.linspace(-1, 1, 17), np.linspace(0, 1, 7), lambda s, r: mix(mix('#c26bff', '#ffffff', G1(s + .10, .50) * G1(r - .42, .50)), '#7a22d8', .9 * smoothstep(r, .74, 1) + .4 * smoothstep(np.abs(s), .7, 1)),
-         thick=.001, mat=GLOW, back=False, sharp=180)
+         thick=.001, mat=EYE_GLOW, back=False, sharp=180)
 EY.line([(s_, 1.0) for s_ in np.linspace(-1, 1, 21)], .0044, '#12062a', lift=.0012)
 EY.line([(s_, 0.0) for s_ in np.linspace(-1, 1, 21)], .0018, '#3a1470', lift=.0012)
 EY.done()
@@ -2322,4 +2380,4 @@ m.gusts = {'attack': [(0, (0, 0, 0)), (10, (0, 0, 0)), (16, (0, 7, 2)), (23, (0,
 
 if __name__ == '__main__':
     m.size = 1.20
-    m.finish(ao=0 if os.environ.get('FAST') else .24, ao_dist=.30, ao_tint='#a48fd6', card=dict(clip='attack', frame=35, yaw=35, pitch=6))
+    m.finish(ao=0 if os.environ.get('FAST') else .24, ao_dist=.30, ao_tint='#a48fd6', card=dict(clip='attack', frame=57, yaw=40, pitch=3, zoom=1.32, shift=(.002, -.024)))
