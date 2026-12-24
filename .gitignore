@@ -5,3 +5,4 @@ __pycache__/
 assets/monsters/_example/
 assets/board/*.png
 assets/monsters/*/*.blend
+assets/monsters/*/battle/moves_*.webp

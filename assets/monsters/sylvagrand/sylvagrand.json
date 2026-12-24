@@ -1,0 +1,53 @@
+{
+  "slug": "sylvagrand",
+  "name": "Sylvagrand, Heart of the Old Forest",
+  "deck": "Garden",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2900,
+  "accent": "#ffc83a",
+  "range": "ranged",
+  "lore": "The old forest had one heart, and in the year of the axes it stood up and walked. Where it slept there are villages now, and none of them owns a saw.",
+  "model": "sylvagrand.glb",
+  "art": "sylvagrand_art.png",
+  "tris": 119830,
+  "bones": 77,
+  "size": [
+    3.57,
+    3.0,
+    4.3
+  ],
+  "min": [
+    -1.81,
+    -1.67,
+    -0.05
+  ],
+  "max": [
+    1.76,
+    1.33,
+    4.25
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.533
+      ]
+    }
+  },
+  "_warn": []
+}
