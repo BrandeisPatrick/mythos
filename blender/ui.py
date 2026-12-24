@@ -10,7 +10,7 @@ import sys
 
 import bpy
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'ui')
@@ -231,9 +231,8 @@ def defeat():
     for x, y, a in ((-.95, -1.3, .5), (.9, -1.42, 2), (.25, -1.62, 1)): relief(move(turn(star(3, .16, .08), a), x, y), .1, 0, 'iron', .02)
 
 def logo():
-    f = os.path.join(ROOT, 'build', 'uifont', 'gotisch.ttf'); c = bpy.data.curves.new('t', 'FONT'); c.body = 'Mythos'; c.font = bpy.data.fonts.load(f); c.align_x = 'CENTER'; c.size = 2.7; c.space_character = 1.04; c.extrude = .09; c.bevel_depth = .035; c.bevel_resolution = 3
-    add(c, 'gold', .16).location = (0, -.42, .16); d = c.copy(); d.offset = .075; d.bevel_depth = .02; d.materials.clear(); add(d, 'iron', .05).location = (0, -.42, .04); d.extrude = .04
-    n = len(bpy.context.scene.collection.objects); flourish(); [setattr(o, 'location', (o.location.x * 1, o.location.y - 1.3, o.location.z)) for o in list(bpy.context.scene.collection.objects)[n:]]
+    """The word mark: flat dark ink, nothing carved, for the light glass interface."""
+    f = ImageFont.truetype(os.path.join(ROOT, 'build', 'uifont', 'gotisch.ttf'), 300); a, b, c, d = f.getbbox('Mythos'); im = Image.new('RGBA', (c - a + 8, d - b + 8)); ImageDraw.Draw(im).text((4 - a, 4 - b), 'Mythos', font=f, fill='#1b2036'); save(im, 'logo')
 
 def card(kind):
     """The metalwork of a card, 5.9 x 8.6: rim, name bar, picture frame, plates for the values. The coloured field shows through."""
@@ -271,7 +270,7 @@ def back():
 
 PIECES = dict(emblems=(9.6, 9.6, 80, emblems), icons=(8.8, 6.6, 60, icons), panel=(2.4, 2.4, 100, panel), frame=(2.4, 2.4, 100, frame), btn_red=(2.4, 1.2, 80, lambda: button('#8a130f')), btn_dark=(2.4, 1.2, 80, lambda: button('')), btn_gold=(2.4, 1.2, 80, lambda: button('#a8680e')),
               plate=(6.8, 2.0, 100, nameplate), gauge=(6.0, .6, 100, gauge), socket=(2.1, 2.1, 72, socket), end_on=(2.7, 2.7, 96, lambda: endturn(1)), end_off=(2.7, 2.7, 96, lambda: endturn(0)), flourish=(7.6, .8, 100, flourish),
-              victory=(4.2, 4.0, 110, victory), defeat=(4.2, 4.0, 110, defeat), logo=(9.4, 3.8, 100, logo), card=(5.9, 8.6, 80, lambda: card('monster')), card_ace=(5.9, 8.6, 80, lambda: card('ace')), card_spell=(5.9, 8.6, 80, lambda: card('spell')), card_trap=(5.9, 8.6, 80, lambda: card('trap')), back=(5.9, 8.6, 50, back), **{f'mini{k}': (5.9, 8.6, 42, lambda n=n: small(n)) for k, n in (('', 'monster'), ('_ace', 'ace'), ('_spell', 'spell'), ('_trap', 'trap'))})
+              victory=(4.2, 4.0, 110, victory), defeat=(4.2, 4.0, 110, defeat), card=(5.9, 8.6, 80, lambda: card('monster')), card_ace=(5.9, 8.6, 80, lambda: card('ace')), card_spell=(5.9, 8.6, 80, lambda: card('spell')), card_trap=(5.9, 8.6, 80, lambda: card('trap')), back=(5.9, 8.6, 50, back), **{f'mini{k}': (5.9, 8.6, 42, lambda n=n: small(n)) for k, n in (('', 'monster'), ('_ace', 'ace'), ('_spell', 'spell'), ('_trap', 'trap'))})
 CELLS = dict(emblems=(4, 4, [f'emblem_{n}' for n in DECKS]), icons=(4, 3, ['atk', 'def', 'deck', 'grave', 'hand', 'star', 'cam_smart', 'cam_film', 'cam_board', 'wait', 'jewel', 'close']))
 
 
@@ -300,4 +299,4 @@ def save(im, n): im.save(os.path.join(OUT, n + '.webp'), quality=84, method=6, a
 
 if __name__ == '__main__':
     o = dict(a.split('=') for a in sys.argv[1:] if '=' in a); names = [a for a in sys.argv[1:] if '=' not in a] or list(PIECES)
-    for n in names: render(n, int(o.get('spp', 48)))
+    for n in names + ['logo'] * (len(names) == len(PIECES)): logo() if n == 'logo' else render(n, int(o.get('spp', 48)))

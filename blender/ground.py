@@ -170,6 +170,8 @@ class Geo:
     def box(s, at, size, turn=0.0, r=0.06, taper=1.0, tilt=0.0):
         """A block with rounded edges, standing on at."""
         x, y, h = size[0] / 2, size[1] / 2, size[2]; r = min(r, x * 0.45, y * 0.45, h * 0.45); rows = []
+        if r <= 0:  # a plain block, for small lights and cubes
+            c, w = math.cos(turn), math.sin(turn); s.grid([[(at[0] + u * k * c - v * k * w, at[1] + u * k * w + v * k * c, at[2] + z + v * k * tilt) for u, v in ((x, y), (-x, y), (-x, -y), (x, -y))] for z, k in ((0, 1), (h, taper))], (False, True), (True, True)); return
         for inset, z in ((r, 0), (r * 0.3, r * 0.3), (0, r), (0, h - r), (r * 0.3, h - r * 0.3), (r, h)):
             k = mix(1, taper, z / h); q = []
             for sx, sy, a0 in ((1, 1, 0), (-1, 1, 1), (-1, -1, 2), (1, -1, 3)):
@@ -563,6 +565,29 @@ def spires(G, mat, spots, z=-6, n=11, bend=0.1, sharp=50):
     G.add(g, mat, sharp=sharp)
 
 
+def crags(G, mat, spots, z=-6, n=26, flow=None):
+    """Mountains of real rock: buttresses, gullies and ledges, with lower shoulders around the peak. spots: (x, y, radius, height).
+    flow: a material that runs down every second mountain in winding streams, on the side of the arena."""
+    g, f_, R = Geo(), Geo(), G.rnd
+    def peak(x, y, r, h, n, m, s):
+        a, u = np.linspace(0, T, n, endpoint=False), np.linspace(0, 1, m); A, U = np.meshgrid(a, u); lean = R.uniform(-0.16, 0.16), R.uniform(-0.16, 0.16)
+        q = np.stack([np.cos(A) * 1.5 + s, np.sin(A) * 1.5, U * h / r * 0.55], -1); ridge = 1 - np.abs(noise(q, 3)) * 2.2; low = noise(np.stack([np.cos(A) * 0.9 + s, np.sin(A) * 0.9, U * 1.6 + s], -1), 8); fine = noise(q * 2.7, 5)
+        k = (1.18 * (1 - U) ** 0.8 + 0.13 * (1 - U ** 6)) * (1 + 0.34 * ridge + 0.42 * low + 0.12 * fine); led = 0.07 * np.sin(U * 17 + 4 * low + s); H = h * (U + led * 0.35 * (1 - U) + 0.05 * low * U)
+        rad = r * np.maximum(k * (1 + led), 0.03); bx, by = lean[0] * h * U ** 1.4, lean[1] * h * U ** 1.4
+        P = np.stack([x + bx + rad * np.cos(A), y + by + rad * np.sin(A), z + H], -1); g.grid(P, (False, True), (False, True)); return P
+    def stream(P, a, top, wide, s):  # lies on the rock: the surface is read from the mesh of the mountain
+        m, n = P.shape[:2]; U, V = np.meshgrid(np.linspace(0, top, 20), np.linspace(-1, 1, 7), indexing='ij'); k = 1 - U / top
+        A = a + 0.2 * np.sin(U * 13 + s) * (0.4 + k) + V * wide * (0.3 + 0.7 * k ** 0.7) * (1 + 0.45 * noise(np.stack([U * 9 + s, np.sign(V) * 2, U * 0], -1), 4)) * np.minimum(1, 0.15 + 5 * k)
+        i, j = U * (m - 1), (A % T) / T * n; i0, j0 = np.minimum(i.astype(int), m - 2), j.astype(int) % n; u, v = (i - i0)[..., None], (j - np.floor(j))[..., None]; j1 = (j0 + 1) % n
+        Q = (P[i0, j0] * (1 - v) + P[i0, j1] * v) * (1 - u) + (P[i0 + 1, j0] * (1 - v) + P[i0 + 1, j1] * v) * u; Q[..., :2] += (np.stack([np.cos(A), np.sin(A)], -1) * (0.5 * (1 - V ** 2) - 0.02)[..., None]); f_.grid(Q)
+    for o, (x, y, r, h) in enumerate(spots):
+        s = R.uniform(0, 50); P = peak(x, y, r, h, n, 15, s); b = math.atan2(-y, -x)
+        if flow and o % 2: stream(P, b + 0.1, R.uniform(0.55, 0.72), 0.27, s); stream(P, b - 0.62, R.uniform(0.3, 0.45), 0.15, s + 5)
+        for i in range(2): c = b + (1.5 if i else -1.5) + R.uniform(-0.35, 0.2); f = R.uniform(0.38, 0.7); peak(x + r * 0.95 * math.cos(c), y + r * 0.95 * math.sin(c), r * R.uniform(0.42, 0.62), h * f, 14, 9, s + i * 7 + 3)
+    G.add(g, mat, sharp=42)
+    if flow: G.add(f_, flow, turn=False, sharp=80)
+
+
 def mesas(G, mat, spots, z=-3):
     """Flat-topped rocks in layers. spots: (x, y, radius, height)."""
     c = Geo()
@@ -620,10 +645,11 @@ def banners(G, cloth, metal, spots, h=6.0, w=1.7):
 
 def falls(G, mat, spots):
     """Falling water, lava or light: (x, y, top, bottom, width, direction it falls towards)."""
-    g = Geo(); u, v = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(0, 1, 12))
-    for x, y, z1, z0, w, a in spots:
-        out = 0.4 + 1.6 * np.minimum(v * 4, 1) ** 0.5 + 0.8 * v + 0.16 * np.sin(u * 9 + x) - 0.5 * u * u; q = u * w / 2 * (0.9 + 0.25 * v)
-        g.grid(np.stack([x - math.sin(a) * q + math.cos(a) * out, y + math.cos(a) * q + math.sin(a) * out, z1 + (z0 - z1) * v ** 1.6], -1)[::-1])
+    g = Geo(); u, v = np.meshgrid(np.linspace(-1, 1, 13), np.concatenate([[0, 0.02, 0.05, 0.09, 0.14], np.linspace(0.2, 1, 9)]))
+    for x, y, z1, z0, w, a in spots:  # it wells up behind the lip, bends over it and falls in uneven strands
+        edge = 0.32 * noise(np.stack([v * 0 + x, u * 2.2, v * 0 + y], -1), 4); over = np.clip(v / 0.12, 0, 1); side = 1 + 0.16 * noise(np.stack([v * 5, np.sign(u) * 3 + x, v * 0], -1), 9) * np.minimum(v * 5, 1)
+        out = -1.5 + 2.2 * over ** 0.7 + 1.1 * v + 0.2 * np.sin(u * 7 + x) * over - 0.7 * u * u; q = u * w / 2 * (0.72 + 0.2 * over + 0.22 * v) * side; top = z1 + w * (0.12 * edge - 0.16 * np.abs(u) ** 2.5)
+        g.grid(np.stack([x - math.sin(a) * q + math.cos(a) * out, y + math.cos(a) * q + math.sin(a) * out, top + (z0 - top) * np.clip((v - 0.03) / 0.97, 0, 1) ** 1.35], -1)[::-1])
     G.add(g, mat, turn=False, sharp=80)
 
 
@@ -693,19 +719,14 @@ def arena(G):
 def dragon(G):
     """A jagged plateau of basalt in a burning caldera, between the ribs of something ancient."""
     k = Sky(); k.fade((-1, '#3a0c06'), (-0.15, '#8a2410', 1.1), (0.0, '#d85a24', 1.4), (0.12, '#7a2a20'), (0.4, '#2a1418'), (1, '#0f090d')); k.clouds('#d8582e', '#2a1214', 0.62, 2.2, 0.0, 0.95, flat=2); k.hills('#1c0d0e', 17, -4, 1.7, haze='#a83c18'); k.hills('#100809', 9, -5, 2.5, 21, haze='#5a200f'); G.panorama(k, 0.8)
-    G.sun((-4, 11, 14), '#ffdcc0', 3.4); G.haze = ('#4a1a10', 0.5); G.calm = 0.92; G.tone = 0.04; r = random.Random(4)
+    G.sun((-2, 7, 17), '#ffdcc0', 3.4); G.haze = ('#4a1a10', 0.5); G.calm = 0.92; G.tone = 0.04; r = random.Random(4)
     rock, dark, gold, bone, lava = stone('rock', '#4a4244', '#2c2628', 0.7, 0.8, 0.4, cracks=0.3), stone('crag', '#352b2e', '#1f191b', 0.8, 0.5, 0.4, cracks=0.2), plain('gold', '#d8923a', 1, 0.27, bump=0.05), stone('bone', '#b8a184', '#8a7058', 0.5, 0.5, 0.25, cracks=0.2), molten('lava', power=1.0, scale=0.22, cover=0.55)
     P = [polar((13.1 + r.uniform(0, 2.6)) * (1.06 if abs(math.cos(a)) > 0.7 else 1), a + r.uniform(-0.05, 0.05))[:2] for a in np.linspace(0, T, 26, endpoint=False)]
     G.floor(cracked('basalt', '#4a484a', '#302e31', '#ff4a0c', cold=10.4, glow=1.0, scale=0.32), MID('panel', '#5c5a5e', '#4e4c50'), gold, star=6, layout='rock', shape=P, rim=False); G.edge(cracked('cliff', '#4a4244', '#2a2426', '#ff5a14', 9, 1.2, 0.3), gold, 5.4, rough=0.55, flare=1.6); G.ground(lava, lambda x, y, q, a: -5 + 0.25 * swell(x, y, 0.3), r0=11)
     ribs(G, bone, 18.6, 5, -5.5, 4.6, -5.5, 11.5, 0.7, 6.5); hexes(G, rock, [(*polar(q, a)[:2], 3.0, h) for a, q, h in ((0.62, 25, 4), (1.15, 23.5, 3), (2.0, 23.5, 2.5), (2.5, 25, 5))] + [(-9, -21, 2.2, -2.5), (10, -20, 2.2, -2.8)], -5.5)
-    spires(G, dark, [(*far(a + r.uniform(-0.1, 0.1), q), w, h) for a, q, w, h in ((0.05, 30, 4, 15), (0.35, 34, 5, 24), (0.8, 33, 4, 17), (1.2, 36, 6, 27), (1.95, 36, 6, 25), (2.4, 33, 4.4, 18), (2.8, 34, 5, 23), (3.1, 30, 4, 14), (3.5, 32, 5, 18), (3.9, 34, 5, 22), (4.3, 36, 5, 15), (4.75, 36, 6, 20), (5.2, 36, 5, 17), (5.6, 34, 5, 23), (5.95, 32, 4, 16))])
-    falls(G, streaks('lavafall', '#c02a08', '#ffb040', 0.85), [(*far(a, 31), h, -5, w, a + math.pi) for a, h, w in ((0.35, 9, 3), (2.8, 9, 3.2), (3.9, 8, 3), (5.6, 9, 3.2), (4.75, 7, 3))])
-    g, h = Geo(), Geo()  # the skull behind the plateau: horns, brow and teeth
-    g.blob((0, 22.5, 0.8), (4.6, 4.2, 3.8), 3, 0.12, 16); g.blob((0, 18.6, -1.3), (2.7, 3.4, 1.8), 4, 0.08, 14)
-    for sg in (-1, 1):
-        g.tube([(sg * 2.6, 22, 3.3), (sg * 5.6, 22.5, 5.5), (sg * 8.0, 22, 8.3), (sg * 8.2, 20.5, 11.7), (sg * 6.6, 19, 13.9)], [1.25, 1.1, 0.8, 0.45, 0.06], 14, smooth=6); g.blob((sg * 2.5, 19.9, 1.5), (1.35, 1.2, 0.75), 5, 0.1, 10); h.blob((sg * 1.95, 18.75, 0.65), (0.55, 0.45, 0.4), 1, 0, 8)
-        for i in range(4): g.tube([(sg * (0.6 + i * 0.55), 15.8 + i * 0.5, -2.0), (sg * (0.66 + i * 0.58), 15.6 + i * 0.5, -3.4)], [0.28, 0.03], 8)
-    G.add(g, bone); G.add(h, plain('eyes', '#ff6a1c', glow=1.3)); G.rocks(rock, 22, 17, 28, -5.2, (0.5, 1.6))
+    crags(G, dark, [(*far(a + r.uniform(-0.1, 0.1), q), w, h) for a, q, w, h in ((0.05, 30, 4, 15), (0.35, 34, 5, 24), (0.8, 33, 4, 17), (1.2, 36, 6, 27), (1.95, 36, 6, 25), (2.4, 33, 4.4, 18), (2.8, 34, 5, 23), (3.1, 30, 4, 14), (3.5, 32, 5, 18), (3.9, 34, 5, 22), (4.3, 36, 5, 15), (4.75, 36, 6, 20), (5.2, 36, 5, 17), (5.6, 34, 5, 23), (5.95, 32, 4, 16))], flow=streaks('lavafall', '#b82808', '#ff8c24', 0.6, 0.8))
+    eyes = predator(G, bone, plain('socket', '#120604', 0, 0.95), stone('fang', '#e0cda8', '#b09468', 0.4, 1, 0.1, cracks=0), (6.4, 30.0, 1.5), -T / 4 - 0.5, 1.45, 0.26, 0.05, horns=[([(1.3, 1.2, 3.3), (-0.4, 2.3, 4.6), (-3.0, 3.3, 5.6), (-5.2, 3.5, 7.4), (-6.2, 2.9, 9.8)], [0.75, 0.72, 0.56, 0.34, 0.05]), ([(0.3, 1.9, 2.4), (-1.6, 3.2, 2.9), (-3.6, 4.0, 3.9), (-4.8, 4.1, 5.4)], [0.5, 0.42, 0.28, 0.04])])  # the skull behind the plateau
+    h = Geo(); [h.blob(e, (0.42, 0.42, 0.42), 1, 0, 8) for e in eyes]; G.add(h, plain('eyes', '#ff6a1c', glow=1.3)); G.lamp((-3.5, 17.5, 7.5), '#ffc8a0', 3200, 2); G.rocks(rock, 22, 17, 28, -5.2, (0.5, 1.6))
     for a in (0.25, 1.05, 2.09, 2.89, -0.85, -2.29): G.brazier(gold, plain('fire', '#ff7a22', glow=1.1), *polar(12.6, a)[:2], 0, 0.72, 90, '#ff8a4c')
     for x, y in ((19, 6), (-19, 6), (0, -20), (12, 19), (-12, 19), (30, -14), (-30, -14)): G.lamp((x, y, -2.0), '#ff5a1c', 1100, 2)
     G.info.update(fill=['#c8a090', '#a03a18', 0.7], fog=['#6a2314', 48, 120], specks=dict(n=220, color='#ff7a30', light=2.2, speed=0.9, size=0.075, sway=0.9))
@@ -917,7 +938,34 @@ def garden(G):
 
 
 def fern(g, x, y, z, k, rnd, n=8):
-    for j in range(n): u = j * T / n + x; q = k * rnd.uniform(0.75, 1.2); g.tube([(x, y, z), (x + 0.5 * q * math.cos(u), y + 0.5 * q * math.sin(u), z + 1.0 * k), (x + 1.2 * q * math.cos(u), y + 1.2 * q * math.sin(u), z + 0.9 * k), (x + 1.7 * q * math.cos(u), y + 1.7 * q * math.sin(u), z + 0.3 * k)], np.array([0.08, 0.24, 0.2, 0.02]) * k, 5, 0.22, 3)
+    for j in range(n): u = j * T / n + x; q = k * rnd.uniform(0.75, 1.2); g.tube([(x, y, z), (x + 0.5 * q * math.cos(u), y + 0.5 * q * math.sin(u), z + 1.0 * k), (x + 1.2 * q * math.cos(u), y + 1.2 * q * math.sin(u), z + 0.9 * k), (x + 1.7 * q * math.cos(u), y + 1.7 * q * math.sin(u), z + 0.3 * k)], np.array([0.08, 0.24, 0.2, 0.02]) * k, 4, 0.22, 2)
+
+
+def predator(G, bone, dark, tooth, at, face, k=1.0, gape=0.0, nod=0.0, horns=None):
+    """The skull of a great meat eater, ten metres long: carved openings under a hard slanting brow, curved fangs, an open jaw.
+    at: the hinge of the jaw. face: where the snout points. nod: snout down (radians). Returns the places of the eyes."""
+    c, s, cn, sn = math.cos(face), math.sin(face), math.cos(nod), math.sin(nod); L = 10.0; rnd = random.Random(7)
+    def put(P): P = np.asarray(P, float); x, y, z = P[..., 0], P[..., 1], P[..., 2]; x, z = x * cn + z * sn, z * cn - x * sn; return np.stack([at[0] + k * (x * c - y * s), at[1] + k * (x * s + y * c), at[2] + k * z], -1)
+    U = [0, 0.06, 0.15, 0.27, 0.37, 0.5, 0.65, 0.8, 0.9, 0.96, 1.0]; wide = lambda u: np.interp(u, U, [1.3, 1.9, 2.2, 2.1, 1.7, 1.28, 1.08, 0.92, 0.74, 0.54, 0.2]); top = lambda u: np.interp(u, U, [2.7, 3.4, 3.75, 3.8, 3.4, 2.95, 2.65, 2.25, 1.85, 1.45, 0.85]); low = lambda u: np.interp(u, U, [0.9, 0.6, 0.45, 0.5, 0.5, 0.25, 0.0, -0.05, 0.05, 0.2, 0.45])
+    u, v = np.meshgrid(np.linspace(0, 1, 50), np.linspace(0, T, 40, endpoint=False), indexing='ij'); w, a, b = wide(u), top(u), low(u); m, h = (a + b) / 2, (a - b) / 2; cv, sv = np.cos(v), np.sin(v)
+    y, z = w * np.sign(cv) * np.abs(cv) ** 0.62 * (1 - 0.42 * np.clip(sv, 0, 1) ** 2), m + h * np.sign(sv) * np.abs(sv) ** 0.75; x = u * L; r = noise(np.stack([x * 1.3, y * 1.3, z * 1.3], -1), 3); y = y * (1 + 0.05 * r); z = z + 0.1 * r * (sv > 0.3)
+    holes = [(3.0, 2.3, 0.7, 0.86, -0.55), (5.15, 1.62, 1.15, 0.68, 0.2), (1.15, 1.95, 0.5, 0.85, -0.2), (8.7, 1.2, 0.42, 0.24, 0.3)]; g, d, f = Geo(), Geo(), Geo()
+    for hx, hz, rx, rz, q in holes:  # eye socket, the great window before it, temple, nostril
+        p, e = (x - hx) * math.cos(q) + (z - hz) * math.sin(q), (z - hz) * math.cos(q) - (x - hx) * math.sin(q); y = y * (1 - 0.6 * ease(-np.hypot(p / rx, e / rz), -1.22, -0.9) * (np.abs(cv) > 0.25))
+        for sg in (-1, 1): n = 14; A = np.linspace(0, T, n, endpoint=False); P = np.array([[(hx + math.cos(q) * rx * j * math.cos(t) - math.sin(q) * rz * j * math.sin(t), sg * (wide(hx / L) * (0.52 if j < 0.9 else 0.6)), hz + math.sin(q) * rx * j * math.cos(t) + math.cos(q) * rz * j * math.sin(t)) for t in A] for j in (0.03, 0.6, 0.98)]); d.grid(put(P), (False, True), (True, False))
+    g.grid(put(np.stack([x, y, z], -1)), (False, True), (True, True))
+    for sg in (-1, 1):
+        S = lambda *q: put([(px, sg * py, pz) for px, py, pz in q])
+        g.tube(S((0.8, 1.35, 3.1), (1.9, 1.62, 3.46), (3.0, 1.66, 3.28), (4.0, 1.38, 2.7), (4.8, 1.05, 2.3)), np.array([0.18, 0.34, 0.38, 0.3, 0.1]) * k, 9, smooth=4)  # the brow, falling towards the snout
+        g.tube(S((4.0, 0.6, 3.05), (5.6, 0.5, 2.66), (7.2, 0.42, 2.3), (8.6, 0.28, 1.82)), np.array([0.14, 0.24, 0.22, 0.06]) * k, 7, smooth=3); g.tube(S((0.4, 1.9, 0.9), (2.2, 2.2, 0.75), (4.2, 1.65, 0.75), (6.0, 1.18, 0.5)), np.array([0.34, 0.36, 0.3, 0.1]) * k, 8, smooth=3)
+        for i in range(12):  # fangs, longest at the middle of the snout
+            q = 0.4 + 0.55 * i / 11; n = (0.62 + 0.85 * math.exp(-((q - 0.7) / 0.13) ** 2)) * (1.0 if i % 2 == 0 else 0.7) * rnd.uniform(0.9, 1.1); X, Y, Z = q * L, wide(q) * 0.9, low(q) + 0.18
+            f.tube(S((X, Y, Z), (X - 0.02, Y * 1.03, Z - n * 0.55), (X - 0.3 * n, Y * 0.98, Z - n)), np.array([0.19, 0.145, 0.012]) * k * (0.8 + 0.3 * n), 5, smooth=1)
+        J = lambda X, Z: (X * math.cos(gape) + Z * math.sin(gape), Z * math.cos(gape) - X * math.sin(gape)); K = [(0.3, 1.85, 0.3, 0.5), (1.6, 1.95, -0.45, 0.62), (3.4, 1.62, -0.75, 0.6), (5.6, 1.12, -0.8, 0.47), (7.6, 0.92, -0.72, 0.42), (8.9, 0.55, -0.62, 0.42), (9.3, 0.0, -0.62, 0.36)]
+        g.tube(S(*[(J(X, Z)[0], Y, J(X, Z)[1]) for X, Y, Z, _ in K]), np.array([q[3] for q in K]) * k, 10, 1.35, 4)
+        for i in range(10): X = 4.3 + 4.5 * i / 9; Y = np.interp(X, [q[0] for q in K], [q[1] for q in K]); n = (0.5 + 0.35 * (i > 5)) * (1 if i % 2 else 0.7); f.tube(S(*[(J(X - o, Z)[0], Y, J(X - o, Z)[1]) for o, Z in ((0, -0.35), (0, 0.1 + n * 0.4), (0.18, 0.1 + n))]), np.array([0.16, 0.125, 0.012]) * k, 5, smooth=1)
+        for H, R in horns or (): g.tube(S(*H), np.array(R) * k, 12, smooth=5)
+    G.add(g, bone, sharp=60); G.add(d, dark, sharp=80); G.add(f, tooth, sharp=60); return [tuple(put((3.05, sg * 1.2, 2.5))) for sg in (-1, 1)]
 
 
 def dino(G):
@@ -928,12 +976,11 @@ def dino(G):
     a = np.linspace(0, T, 64, endpoint=False); r = 14.2 + 0.9 * np.sin(a * 2 + 0.6) + 0.7 * np.sin(a * 3 + 2) + 0.35 * np.sin(a * 7); P = np.stack([r * np.cos(a) * 1.04, r * np.sin(a) * 0.98], -1)
     G.floor(slab, MID('panel', '#5a544c', '#4c4740'), gold, star=6, layout='rock', shape=P, rim=False, lines=True); G.edge(wall, gold, 5.2, rough=0.5, flare=1.4)
     G.ground(stone('sand', '#b88858', '#946444', 0.95, 0.35, 0.8, cracks=0), lambda x, y, r, a: -4.6 + 0.6 * swell(x, y, 0.28) + 0.12 * np.maximum(r - 20, 0), r0=10); river = streaks('river', '#3c7c8c', '#c8ecec', 0.25)
-    ribs(G, bone, 18.0, 5, -5, 4.4, -5, 11.0, 0.66, 6); g, h = Geo(), Geo(); s2, z = 1.2, -0.6  # the skull, resting on its jaw
-    g.blob((0, 21.0, z + 2.2), (2.5 * s2, 2.7 * s2, 2.0 * s2), 2, 0.07, 14); g.blob((0, 17.8, z + 1.2), (1.55 * s2, 2.7 * s2, 1.15 * s2), 5, 0.05, 12); g.blob((0, 18.1, z - 0.9), (1.4 * s2, 2.9 * s2, 0.55 * s2), 6, 0.05, 10)
-    for sg in (-1, 1):
-        h.blob((sg * 1.95, 19.1, z + 2.8), (0.8, 0.75, 0.7), 1, 0, 9); h.blob((sg * 0.7, 15.0, z + 1.75), (0.32, 0.4, 0.3), 1, 0, 7); g.tube([(sg * 1.2, 20.2, z + 4.1), (sg * 2.6, 19.4, z + 4.05), (sg * 3.1, 20.6, z + 2.6), (sg * 2.8, 21.6, z + 0.6)], [0.4, 0.5, 0.42, 0.3], 10, smooth=4)
-        for i in range(6): g.tube([(sg * (0.75 + 0.14 * i), 15.0 + i * 0.75, z + 0.35), (sg * (0.8 + 0.14 * i), 14.8 + i * 0.75, z - 0.75)], [0.23, 0.03], 7)
-    N_ = [(6 + 5 * i, 30 - 0.35 * i * i, 1 + 3.2 * i ** 1.15) for i in range(0, 4)]  # a long neck that still looks over the canyon wall
+    ribs(G, bone, 18.0, 5, -5, 4.4, -5, 11.0, 0.66, 6); g, h = Geo(), Geo()
+    predator(G, stone('oldbone', '#d8bc94', '#9c7c5c', 0.65, 0.7, 0.3, cracks=0.25), plain('socket', '#140a07', 0, 0.95), stone('fang', '#f0e2c4', '#c8ac80', 0.4, 1, 0.1, cracks=0), (12.6, 31.0, 0.0), -T / 4 - 0.95, 1.15, 0.22, 0.0)
+    c = Geo()
+    for x, y, r, q in ((12.5, 34, 5.2, 5.5), (16.5, 30, 3.6, 4.0), (7.2, 33.5, 3.4, 4.2), (13.2, 28.6, 2.2, 2.6), (6.0, 29.4, 1.8, 1.7), (9.4, 26.0, 1.5, 1.2), (3.4, 25.4, 1.3, 0.9), (11.8, 25.4, 1.7, 1.2)): c.blob((x, y, -4.4), (r, r * 0.9, q * 1.05), int(x * 3), 0.24, 10, 1.6)  # the rock it is sunk into
+    G.add(c, wall, sharp=60)
     for sg in (-1,):
         q = [(sg * (4 + 3.2 * i), 30 - 0.35 * i, -2 + 11.5 * math.sin(i / 5 * 1.45)) for i in range(7)]; g.tube(q, [1.5, 1.2, 0.95, 0.75, 0.6, 0.5, 0.45], 10, smooth=3); e = q[-1]; g.blob((e[0] - 1.4, e[1] - 0.5, e[2] - 0.1), (2.0, 0.9, 0.8), 3, 0.08, 9); h.blob((e[0] - 1.0, e[1] - 1.2, e[2] + 0.25), (0.35, 0.3, 0.3), 1, 0, 6)
         for a_, b_ in zip(q, q[1:]): g.tube([a_, (a_[0], a_[1], a_[2] + 2.1)], [0.42, 0.08], 6); g.tube([((a_[0] + b_[0]) / 2, a_[1], (a_[2] + b_[2]) / 2), ((a_[0] + b_[0]) / 2, a_[1], (a_[2] + b_[2]) / 2 + 1.9)], [0.36, 0.07], 6)
@@ -994,19 +1041,26 @@ def sports(G):
     o.grid([[(*ell(18.2 + u, a), -1.24 + v) for u, v in ((0, 0), (0, 1.1), (0.25, 1.1), (0.25, 0))] for a in A], (True, False)); rows = 12
     for i in range(rows): r = 18.6 + i * 1.3; z = -0.7 + i * 0.95; g.grid([[(*ell(q, a), h) for q, h in ((r, z - 1), (r, z - 0.05), (r + 0.05, z), (r + 1.32, z))] for a in A], (True, False))
     g.grid([[(*ell(q, a), h) for q, h in ((34.2, 9.7), (34.2, 13.6), (35.2, 13.6))] for a in A], (True, False)); o.grid([[(*ell(q, a), h) for q, h in ((34.1, 12.2), (34.1, 12.9))] for a in A], (True, False)); cols = [Geo() for _ in range(4)]
-    for i in range(rows):  # the crowd: rounded heads and shoulders, simpler further up
-        r = 19.4 + i * 1.3; z = -0.7 + i * 0.95; m = int(T * r / (1.4 + 0.1 * i))
+    skin = [Geo() for _ in range(3)]
+    def card(geo, o, a, P, bulge):  # a rounded shape that looks to the middle: nobody ever sees the crowd from behind
+        k = len(geo.v); geo.v += [(o[0] + math.sin(a) * x, o[1] - math.cos(a) * x, o[2] + z) for x, z in P] + [(o[0] - math.cos(a) * bulge, o[1] - math.sin(a) * bulge, o[2] + sum(z for _, z in P) / len(P))]; geo.f += [(k + i, k + (i + 1) % len(P), k + len(P)) for i in range(len(P))]
+    for i in range(rows):  # the crowd: shirts, heads, and here and there raised arms
+        r = 19.4 + i * 1.3; z = -0.7 + i * 0.95; m = int(T * r * 1.08 / (1.0 + 0.012 * i))
         for j in range(m):
-            a = T * (j + rnd.uniform(-0.25, 0.25)) / m
-            if abs((a % (T / 8)) - T / 16) < 0.05 or rnd.random() < 0.1: continue
-            cols[rnd.randrange(4)].lathe([(0.33, 0), (0.38, 0.5), (0.14, 0.72), (0.23, 0.92), (0.02, 1.2)], (*ell(r, a), z), 5 if i < 3 else 4)
-    for q, col in zip(cols, ('#e8863c', '#d8d0c4', '#4c4a5c', '#b04c28')): G.add(q, plain('crowd' + col, col, 0, 0.8), sharp=89)
+            a = T * (j + rnd.uniform(-0.2, 0.2)) / m; side = int(math.cos(a - 0.4) > 0) * 2
+            if abs((a % (T / 8)) - T / 16) < 0.028 or rnd.random() < 0.04: continue
+            w_ = (*ell(r + rnd.uniform(-0.15, 0.15), a), z + rnd.uniform(-0.12, 0.12)); c_ = cols[side if rnd.random() < 0.45 else rnd.randrange(4)]; f = rnd.uniform(0.9, 1.12)
+            card(c_, w_, a, [(-0.33 * f, 0), (0.33 * f, 0), (0.4 * f, 0.42 * f), (0.2 * f, 0.66 * f), (-0.2 * f, 0.66 * f), (-0.4 * f, 0.42 * f)], 0.26); card(skin[rnd.randrange(3)], (w_[0] - math.cos(a) * 0.05, w_[1] - math.sin(a) * 0.05, w_[2] + 0.84 * f), a, [(0.19 * math.cos(q), 0.23 * math.sin(q)) for q in np.linspace(0, T, 6 if i < 5 else 5, endpoint=False)], 0.16)
+            if rnd.random() < 0.13: [card(c_, w_, a, [(sg * 0.3, 0.42), (sg * 0.42, 0.4), (sg * 0.56, 1.25), (sg * 0.44, 1.27)][::sg], 0.05) for sg in (-1, 1)]
+    for q, col in zip(cols, ('#e8863c', '#d8d0c4', '#4c4a5c', '#b04c28')): G.add(q, plain('crowd' + col, col, 0, 0.8), sharp=89, turn=False)
+    for q, col in zip(skin, ('#c08c68', '#8a5a3e', '#4a3026')): G.add(q, plain('skin' + col, col, 0, 0.7), sharp=89, turn=False)
     G.add(g, wall, turn=False); G.add(o, org, turn=False)
     for a in (0.42, 1.02, 2.12, 2.72, -0.42, -2.72, -1.1, -2.04):  # floodlight masts
         x, y = ell(34.5, a); h = 20; c.tube([(x, y, 4), (x * 0.99, y * 0.99, h)], [0.6, 0.4], 8); u = math.atan2(-y, -x); c.box((x * 0.985, y * 0.985, h), (0.7, 7.4, 4.0), u, 0.15); G.lamp((x * 0.9, y * 0.9, h), '#fff0dc', 2600, 2)
         for i in range(5):
-            for j in range(3): dx, dy = -math.sin(u) * (i - 2) * 1.35, math.cos(u) * (i - 2) * 1.35; l.blob((x * 0.985 + math.cos(u) * 0.4 + dx, y * 0.985 + math.sin(u) * 0.4 + dy, h + 0.8 + j * 1.2), (0.48,) * 3, n=5, rough=0)
-    G.add(c, plain('mast', '#4a4852', 0.6, 0.4)); G.add(l, white); b, s2, f = Geo(), Geo(), Geo()
+            for j in range(3): dx, dy = -math.sin(u) * (i - 2) * 1.35, math.cos(u) * (i - 2) * 1.35; card(l, (x * 0.985 + math.cos(u) * 0.42 + dx, y * 0.985 + math.sin(u) * 0.42 + dy, h + 0.8 + j * 1.2), u + math.pi, [(0.5 * math.cos(q), 0.5 * math.sin(q)) for q in np.linspace(0, T, 8, endpoint=False)], 0.14)
+    for x, y in ((0, 19), (-17, 14), (17, 14)): G.lamp((x, y, 13), '#ffe8d0', 1500, 3)  # the stand opposite would lie in the shade
+    G.add(c, plain('mast', '#4a4852', 0.6, 0.4)); G.add(l, white, turn=False); b, s2, f = Geo(), Geo(), Geo()
     for i in range(18): a = T * i / 18; x, y = ell(18.05, a); b.box((x, y, -1.2), (0.12, 2.6, 1.0), math.atan2(y, x), 0.04)
     G.add(b, plain('board', '#ff8a34', 0, 0.5, glow=0.55))
     for sg in (1, -1):  # big screens over both ends, each with a star

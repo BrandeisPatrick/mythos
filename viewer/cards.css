@@ -1,37 +1,34 @@
-/* Cards. Their metal is rendered in Blender (blender/ui.py): a full frame for reading a card, a bolder one where the card is small (the hand). */
-.card{position:relative;width:var(--w);aspect-ratio:59/86;color:#fff;text-align:left;font-family:Grenze,Georgia,serif;line-height:1;border-radius:calc(var(--w)*.05);container:card/inline-size;
-  background:linear-gradient(#fff3,#0000 30%,#0008),var(--f);box-shadow:0 calc(var(--w)*.02) calc(var(--w)*.06) #000a}
+/* Cards: a plain sheet in a pale tint of the deck's colour, a large picture, dark ink. One layout for reading a card, a bolder one where it is small (the hand). */
+.card{--ic:currentColor;position:relative;width:var(--w);aspect-ratio:59/86;color:#1b2036;text-align:left;font-family:Grenze,Georgia,serif;line-height:1;border-radius:calc(var(--w)*.07);container:card/inline-size;
+  background:linear-gradient(#ffffffb3,#fff0 30%),color-mix(in oklab,var(--f) 24%,#f6f8fd);box-shadow:0 calc(var(--w)*.03) calc(var(--w)*.1) rgb(20 26 52/.35)}
 .card>*{position:absolute;margin:0}
-.card .rim{inset:0;background:url(../assets/ui/card.webp) 0 0/100% 100%}
-.ace.card .rim{background-image:url(../assets/ui/card_ace.webp)}.spell.card .rim{background-image:url(../assets/ui/card_spell.webp)}.trap.card .rim{background-image:url(../assets/ui/card_trap.webp)}
-.card b{left:7%;right:16%;top:3%;height:9.4%;display:flex;align-items:center;font-weight:700;font-size:calc(var(--w)*.092);white-space:nowrap;text-shadow:0 1px 2px #000}
-.card .gem{right:5.6%;top:3.5%;width:12.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,var(--g1) 24%,var(--g2) 78%);box-shadow:0 0 0 calc(var(--w)*.009) #e0ab5c,0 0 0 calc(var(--w)*.016) #2a190c,inset 0 calc(var(--w)*-.01) calc(var(--w)*.02) #0008}
-.card .lv{right:6%;top:13.6%;height:5.2%;width:calc(var(--n)*5.9%*1.25);background:url(../assets/ui/star.webp) right/calc(100%/var(--n)) auto repeat-x;overflow:hidden;font-size:0}
-.card i{left:6%;right:6%;top:20.8%;bottom:33.6%;overflow:hidden;background:radial-gradient(circle at 50% 45%,var(--g1),var(--g2) 75%)}
+.card .rim{inset:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--w)*.012 + .5px) color-mix(in oklab,var(--f) 82%,#fff)}
+.card:is(.ace,.own) .rim{box-shadow:inset 0 0 0 calc(var(--w)*.012 + 1px) #d9a740}
+.card b{left:7%;right:20%;top:3.4%;height:9%;display:flex;align-items:center;font-weight:700;font-size:calc(var(--w)*.092);white-space:nowrap}
+.card .gem{right:7%;top:4.4%;width:9.5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,var(--g1) 30%,var(--g2) 95%)}
+.card .lv{right:7%;top:62.4%;height:5.4%;width:calc(var(--n)*7.2%);background:url(../assets/ui/star.webp) right/calc(100%/var(--n)) auto repeat-x;overflow:hidden;font-size:0;filter:drop-shadow(0 1px 2px #1b203699)}
+.card i{left:5%;right:5%;top:14%;bottom:30.4%;overflow:hidden;border-radius:calc(var(--w)*.04);background:radial-gradient(circle at 50% 45%,var(--g1),var(--g2) 78%)}
 .card img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.12)}
-.card.spell i{top:15.6%;bottom:29.4%}.card.spell img{object-fit:cover;transform:none}
-.card .kind{left:8%;right:20%;top:68.6%;font-weight:700;font-size:calc(var(--w)*.062);color:#ffe2a8;text-shadow:0 1px 2px #000}
-.card .lore{left:8%;right:8%;top:74%;height:13.8%;overflow:hidden;font-size:calc(var(--w)*.057);line-height:1.12;text-shadow:0 1px 2px #000;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
-.card.spell .lore{top:72.6%;height:15.4%;font-size:calc(var(--w)*.064)}.card.spell .kind{display:none}
-.card .mark{right:5.5%;top:61.5%;width:15%;aspect-ratio:1;background:var(--e) center/contain no-repeat;filter:drop-shadow(0 1px 2px #000)}
-.card.spell .mark{right:41%;width:18%;top:auto;bottom:.6%}
-.card .nums{left:7%;right:7%;bottom:2.6%;height:8.6%;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:calc(var(--w)*.096);font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 2px #000}
-.card.spell .nums{font-size:calc(var(--w)*.072)}
-.card .nums em,.pair em{font-style:normal;display:flex;align-items:center;gap:.12em}.card .nums em::before,.pair em::before{content:"";width:1.25em;height:1.25em;background:url(../assets/ui/atk.webp) center/124%}
-.card .nums em+em::before,.pair em+em::before{background-image:url(../assets/ui/def.webp)}
-.card .nums .up{color:#ffcf5a}
+.card.spell i{bottom:32%}.card.spell img{object-fit:cover;transform:none}
+.card .kind{left:7%;right:7%;top:71.4%;font-weight:700;font-size:calc(var(--w)*.062);color:color-mix(in oklab,var(--f) 45%,#1b2036)}
+.card .lore{left:7%;right:7%;top:76.6%;height:12.4%;overflow:hidden;font-size:calc(var(--w)*.057);line-height:1.12;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.card.spell .lore{top:70.6%;height:17%;font-size:calc(var(--w)*.066);line-height:1.14}.card.spell .kind,.card .mark{display:none}
+.card .nums{left:7%;right:7%;bottom:2.4%;height:8.6%;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:calc(var(--w)*.096);font-variant-numeric:lining-nums tabular-nums}
+.card.spell .nums{font-size:calc(var(--w)*.066);color:color-mix(in oklab,var(--f) 45%,#1b2036)}
+.card .nums em,.pair em{font-style:normal;display:flex;align-items:center;gap:.2em}
+.card .nums em::before,.pair em::before{content:"";width:.9em;height:.9em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.500 3.500l-1 5.200-9 9-4.200-4.200 9-9zM4 13l7 7M7 17l-3.500 3.500%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.500 3.500l-1 5.200-9 9-4.200-4.200 9-9zM4 13l7 7M7 17l-3.500 3.500%22/%3E%3C/svg%3E") center/contain no-repeat}
+.card .nums em+em::before,.pair em+em::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l7.500 2.600v5.700c0 4.700-3.200 7.900-7.500 9.700-4.300-1.800-7.500-5-7.500-9.700V5.600z%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l7.500 2.600v5.700c0 4.700-3.200 7.900-7.500 9.700-4.300-1.800-7.500-5-7.500-9.700V5.600z%22/%3E%3C/svg%3E")}
+.card .nums .up{color:#0b6b3c}
 .card .num{display:none}
 .card.back{background:#1a151e url(../assets/ui/back.webp) 0 0/100% 100%}
-.card.ace::after{content:"";position:absolute;inset:1.5%;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#0000 38%,#fff6cf55 47%,#ffd97a22 53%,#0000 62%) 120% 0/260% 100% no-repeat;animation:foil 6s infinite}
-@keyframes foil{0%,55%{background-position:120% 0}100%{background-position:-60% 0}}
+.card.ace::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#0000 40%,#ffffff73 48%,#ffffff26 53%,#0000 60%) 120% 0/260% 100% no-repeat;animation:foil 7s infinite}
+@keyframes foil{0%,60%{background-position:120% 0}100%{background-position:-60% 0}}
 @container card (max-width:130px){
-  .rim{background-image:url(../assets/ui/mini.webp)!important}
-  .ace>.rim{background-image:url(../assets/ui/mini_ace.webp)!important}.spell>.rim{background-image:url(../assets/ui/mini_spell.webp)!important}.trap>.rim{background-image:url(../assets/ui/mini_trap.webp)!important}
-  .card b{left:6.5%;right:6.5%;top:3.4%;height:13.6%;justify-content:center;font-size:calc(var(--w)*var(--fit,.142))}
-  .card i{left:6%;right:6%;top:18.4%;bottom:18.4%}.card.spell i{top:18.4%;bottom:18.4%}
-  .card .gem,.card .kind,.card .lore,.card .mark,.card .lv{display:none}
-  .card .num{display:grid;place-items:center;left:6%;top:18.8%;width:27%;aspect-ratio:1;background:url(../assets/ui/star.webp) center/100%;font-size:calc(var(--w)*.125);font-weight:700;color:#3a1c04;padding-top:3%}
-  .card .nums{left:7.5%;right:7.5%;bottom:3.3%;height:13.6%;font-size:calc(var(--w)*.15)}.card .nums em::before{display:none}.card .nums em+em{color:#b9d2ff}.card .nums em+em.up{color:#ffcf5a}
+  .card b{left:5%;right:5%;top:2.6%;height:14%;justify-content:center;font-size:calc(var(--w)*var(--fit,.142))}
+  .card i,.card.spell i{left:5%;right:5%;top:17%;bottom:17%}
+  .card .gem,.card .kind,.card .lore,.card .lv{display:none}
+  .card .num{display:grid;place-items:center;left:8%;top:19%;width:22%;aspect-ratio:1;border-radius:50%;background:#f8faffeb;font-size:calc(var(--w)*.145);font-weight:700;font-variant-numeric:lining-nums;padding-bottom:1%}
+  .card .nums{left:8%;right:8%;bottom:2.4%;height:14%;font-size:calc(var(--w)*.158)}.card .nums em::before{display:none}.card .nums em+em{color:#4a5070;font-weight:500}.card .nums em+em.up{color:#0b6b3c}
   .card.spell .nums{justify-content:center;font-size:calc(var(--w)*.13)}
 }
 @media(prefers-reduced-motion:reduce){.card.ace::after{animation:none}}

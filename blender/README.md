@@ -201,4 +201,5 @@ the twenty places, `G.edge` the side of the platform, `G.ground` the land or sea
 - `G.tone` sets how light the floor is. The kit measures it and sets the lamps to match, so lamp strengths only matter relative to each other.
 - Nothing stands inside |x| < 10.5, |y| < 8.8, and nothing tall in front (y < -9) unless it is beyond |x| = 14 or behind the player's camera (y < -29); `far()` sees to that.
 - The low battle cameras look at the horizon from every side, so big, dark, hazy shapes (`G.haze`) belong all round at 25 to 40 metres.
-- Keep a ground under 3 MB and about 60,000 triangles.
+- Keep a ground under 2 MB and 60,000 triangles. Above 65,535 vertices the file grows by another 300 KB. `Geo.box` with `r=0` makes a plain block of twelve triangles for lights and small cubes.
+- `clockwork`, `candy` and `arcade` in `blender/grounds/` are examples of themes in their own file.
