@@ -92,3 +92,33 @@ The person who ordered these asked for *much, much more detail*. Work at three s
    wrinkles round the eyes and mouth, gums, tongue, nostrils, claws with cuticles, growth rings on horns, gem settings.
 
 The head gets the most: about a fifth of all triangles. Check it at `zoom=4 cell=900` from the front, three-quarters and side.
+
+## Decks
+
+Monsters come in themed decks of three: a small one (level 3 or 4), a middle one (5 or 6) and a boss (7 or 8). Pass
+`deck='Dragon'` and so on to `Monster`. A deck shares a design language; inside it, silhouettes must differ strongly.
+
+| Deck | Design language | Monsters |
+| --- | --- | --- |
+| Dragon | Horn, scale, wing. Each dragon a different body plan and element | cindermaw, shenlao, prismyr |
+| Magician | Ornate dress, floating objects, sigils and spell geometry | vesper, ozymar, pyrelle |
+| Fish | Fins, wet shine, bioluminescence, wreck and coral | maelstra, lanternmaw, razorfin |
+| Tech | Hard surface, panel lines, neon light lines, holograms | ignis07, nullblade, voltlynx |
+| Sports | Beast athletes in bold team kit: padding, laces, numbers, stripes, oversized gear. Heroic and funny | gridrhino, slapshot, kitsune |
+| Myth | Classical legend: stone, gold, feathers | solhart, gorrath, zephrax |
+
+## How to work on a monster
+
+- Own only `blender/monsters/<slug>.py`, `assets/monsters/<slug>/` and sheets named `<slug>*` in `build/sheets/`. Other artists
+  use the kit, viewer and tools at the same time: do not edit those. If the kit lacks something, solve it in your own script
+  and say so in your report. Do not run git commands that change anything.
+- The machine is shared. Use `--draft` while shaping and animating, one build at a time; textures and card art come later.
+- Look at every build: draw sheets and open the pictures. Go from silhouette and proportions, to head and layers of detail
+  (close-ups), colour, surfaces, stance, then attack, defend and idle frame by frame. Expect 10 to 18 rounds.
+- Judge it harshly: balloon limbs, bare smooth areas, floating or intersecting parts, parts that tear or detach when they move,
+  weak poses, an unreadable face, sliding or sinking feet, effects that show at the wrong time or point the wrong way.
+- Effects need several layers and several beats. Build them from many small shaped parts on their own `fx_*` bones.
+- Card art: choose a dynamic moment and camera in `finish(card=dict(...))` that fills the frame without cropping anything
+  important, look at the picture, and adjust.
+- Done means: the final build (no flags) has run, it prints no WARNING of its own, and all three clips look right.
+- Report: one paragraph on the result, triangle and bone counts, sheet paths, and an honest list of remaining flaws.
