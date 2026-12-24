@@ -1,6 +1,6 @@
 """Ozymar, Sandglass Djinn: a calm golden mask over a turquoise torso that runs out as sand through an hourglass.
 
-His collar is a sundial with 24 enamel tiles and the crest on his headdress is its gnomon. All motion is written as
+His collar is a sundial with 24 enamel tiles, and his tall headdress stands in it like the pointer. All motion is written as
 functions of time (see `pose`) and keyed on every frame: arms are solved to hand targets, tablets fly between slots.
 Solid sand effects are modelled small, far from the body, and scaled up by their bone, to save texture space.
 """
@@ -15,7 +15,7 @@ GOLD0, GOLD1, GOLD2 = '#b8741a', '#f2b632', '#ffe48a'
 TEAL0, TEAL1, TEAL2 = '#0b6c80', '#19b3ac', '#7aeed6'
 ENAM0, ENAM1 = '#0b7f93', '#2fd3cb'
 IVORY0, IVORY1 = '#f0cd92', '#fff6e0'
-SAND0, SAND1, SAND2 = '#a9561a', '#f6bb5c', '#fff0b8'
+SAND0, SAND1, SAND2 = '#c8701e', '#ffcb62', '#fff6c8'
 DEEP, LIT, WHITE = '#073a4a', '#8ffff0', '#ffffff'
 
 A = lambda *a: np.array(a, float)
@@ -221,6 +221,33 @@ def arm_w(v):
 
 
 put(body, arm_w(body.v))
+
+# Back panel: a tabard of gold and enamel that hangs from the collar, so that the battle camera sees it.
+BKY = lerp1([0, .25, .6, 1], [.262, .285, .276, .262])
+BKW = lerp1([0, .25, .55, .8, .93, 1], [.120, .140, .150, .120, .070, .012])
+
+
+def back_at(u, v):
+    u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
+    x, z = u * BKW(v), 1.72 - .49 * v
+    return np.stack([x, BKY(v) - 1.6 * x ** 2, z], -1)
+
+
+BKO = (0, -.4, 1.53)
+g = tile(back_at, -1, 1, 0, 1, .010, BKO, 7, 14, .06, .015, sink=.018)
+put(gold(g).use('metal', 60), arm_w(g.v))
+ts = []
+for v0, v1, k in ((.06, .30, 3), (.34, .58, 3), (.62, .86, 2)):
+    for i in range(k):
+        e = 1.70 / k
+        ts.append(tile(back_at, -.85 + e * i + .035, -.85 + e * (i + 1) - .035, v0, v1, .019, BKO, 3, 2, .03, .012, sink=-.006))
+g = join(ts).grad(ENAM0, ENAM1)
+put(g.use('gem', 40), arm_w(g.v))
+c = back_at(0., .60) + A(0, .020, 0)
+g = gold(ball((.036, .018, .036), 18, 10).move(*c))
+put(g, arm_w(g.v))
+g = ball((.022, .016, .022), 14, 8).move(*(c + A(0, .012, 0))).paint(ACCENT).use(GLOW)
+put(g, arm_w(g.v))
 
 # Hands: one smooth skin, bent by finger bones.
 hand = [ball((.050, .044, .021), 20, 12).aim(hp(.05, 0), HN, HT),
@@ -438,10 +465,12 @@ m.add(gold(join([hoop(s, .011) for s in (.215, .345, .74)])), 'head')
 m.add(join([tile(dress_at, TAU * (i + .06) / 20, TAU * (i + .94) / 20, .235, .325, .007, DO, 2, 2, .02, .012) for i in range(20)]).grad(ENAM0, ENAM1).use('gem', 40), 'head')
 cap = grid(lambda U, V: dress_at(U, V) + nrm(dress_at, U, np.minimum(V, .995), DO) * .009, np.linspace(0, TAU, 48, endpoint=False), np.concatenate([np.linspace(.745, .8, 3), .8 + .2 * np.sin(np.linspace(.1, 1, 10) * np.pi / 2)]), True, DO)
 m.add(gold(cap).use('metal', 180), 'head')
-# Gnomon: the dial's pointer grows out of the cap and sweeps back to a point.
-g = tube([(0, .05, HZ + .565), (0, .15, HZ + .640), (0, .27, HZ + .668), (0, .41, HZ + .672), (0, .57, HZ + .725)],
-         [(.010, .010), (.030, .030), (.036, .038), (.024, .030), (0, 0)], sides=16, res=6, sharp=180)
-m.add(gold(g), 'head')
+# Six enamel petals on the cap, and a short round finial.
+m.add(join([tile(dress_at, TAU * (i + .10) / 6, TAU * (i + .90) / 6, .79, .935, .015, DO, 5, 3, .05, .012, sink=-.006) for i in range(6)]).grad(ENAM0, ENAM1).use('gem', 40), 'head')
+tp = dress_at(0.0, 1.0)
+ax_ = unit((0, .45, 1))
+m.add(gold(lathe([(.052, -.012), (.054, .006), (.036, .016), (.022, .024), (.024, .034)], 24, sharp=60)).aim(tp, ax_), 'head')
+m.add(gold(ball(.036, 18, 12)).move(*(tp + ax_ * .058)), 'head')
 # Front jewel and side discs.
 j = dress_at(0.0, .045) - A(0, .022, 0)
 m.add(gold(plate([(-.034, 0), (-.020, .040), (0, .098), (.020, .040), (.034, 0), (.020, -.026), (0, -.038), (-.020, -.026)], .022, .016, rings=3, res=3)).aim(j, (0, .10, 1), (0, -1, .1)), 'head')
@@ -471,7 +500,7 @@ for j in range(4):
 zs = .5
 sec = [(-.062, -.026), (-.050, -.034), (.020, -.034), (.034, -.026), (.040, -.012), (.034, .000), (.030, .010), (.022, .030), (.010, .038), (-.040, .038), (-.056, .032), (-.062, .020)]
 for q in (1, -1):
-    g = ring(RR, 0, 72, section=[(a, b * q) for a, b in sec])
+    g = ring(RR, 0, 72, section=[(a * 1.25, b * q * 1.25) for a, b in sec])
     if q < 0:
         g.f = [p[::-1] for p in g.f]
     face(g, (0, 0, 0)) if False else None
@@ -481,7 +510,7 @@ for q in (1, -1):
     g = join(ts).paint(ENAM1).tint(IVORY1, np.repeat([1.0 if i % 6 == 0 else 0 for i in range(24)], len(ts[0].v))).use('gem', 40)
     if q < 0:
         g.scale(1, 1, -1)
-    m.add(g.move(0, 0, ZC + q * (HH + .018)), 'frame')
+    m.add(g.move(0, 0, ZC + q * (HH + .0275)), 'frame')
 RIB = lerp1([-1, -.75, -.4, 0, .4, .75, 1], [.560, .545, .430, .300, .430, .545, .560])
 for i in range(4):
     a = TAU * i / 4
@@ -512,12 +541,12 @@ def see(g, col, al):
 glass_at = lambda U, V: np.stack([GR(np.abs(V)) * np.sin(U), -GR(np.abs(V)) * np.cos(U), ZC + .47 * V], -1)
 kk = np.linspace(-1, 1, 25)
 g = grid(glass_at, np.linspace(0, TAU, 36, endpoint=False), kk, True, (0, 0, ZC))
-m.add(see(g, '#6fdcd6', .045 + .10 * smoothstep(np.abs(g.uv[:, 1]), .8, 1)), 'fx_glass')
+m.add(see(g, '#6fdcd6', .018 + .09 * smoothstep(np.abs(g.uv[:, 1]), .8, 1)), 'fx_glass')
 for a, w, al in ((-62, .13, .62), (-45, .045, .5), (28, .09, .45), (118, .13, .62), (135, .045, .5), (208, .09, .45)):
     for q in (1, -1):
         c = np.radians(a)
         g = grid(lambda U, V: glass_at(c + U * w * np.sin(np.clip((V - .30) / .58, 0, 1) * np.pi) ** .7, q * V) * A(1.012, 1.012, 1), np.linspace(-1, 1, 5), np.linspace(.30, .88, 9))
-        m.add(see(g, '#e8fffb', .8 * al * (1 - np.abs(g.uv[:, 0]) ** 2)), 'fx_glass')
+        m.add(see(g, '#e8fffb', .55 * al * (1 - np.abs(g.uv[:, 0]) ** 2)), 'fx_glass')
 
 # ---------------------------------------------------------------- sand body
 
@@ -538,7 +567,7 @@ def dune(R, tw, zz, amp, seg=84, k=LOBES):
 
 UPR = lerp1([.60, .68, .78, .90, 1.02, 1.12, 1.20, 1.27], [.046, .058, .130, .238, .272, .212, .168, .140])
 twist = lerp1([.14, .30, .62, .80, 1.05, 1.27], [-1.6, -.5, 2.0, 4.0, 5.6, 6.6])
-g = dune(UPR, twist, np.linspace(.60, 1.27, 40), lambda V: np.interp(V, [.6, .75, 1.0, 1.27], [.25, .42, .36, .1]))
+g = dune(UPR, twist, np.linspace(.60, 1.27, 29), lambda V: np.interp(V, [.6, .75, 1.0, 1.27], [.25, .42, .36, .1]))
 wz = lambda v: smoothstep(v[:, 2], .62, 1.18)
 put(g, {'sandw': wz(g.v), 'sandn': 1 - wz(g.v)})
 LOR = lerp1([.14, .165, .20, .26, .34, .44, .54, .64], [.350, .390, .372, .285, .172, .088, .052, .046])
@@ -607,7 +636,7 @@ def stroke(pts, w, y, d, close=False, res=1):
 
 
 def glyphs(y, d=.45, w=.024):
-    k = np.linspace(0, 1, 32)
+    k = np.linspace(0, 1, 28)
     sp = np.stack([(.012 + .052 * k) * np.cos(k * 1.75 * TAU + 1.2), .175 + (.012 + .052 * k) * np.sin(k * 1.75 * TAU + 1.2)], 1)
     out = [stroke(sp, w * .8, y, d)]
     out += [stroke([(-.085, .068), (.085, .068)], w, y, d), stroke([(-.085, -.092), (.085, -.092)], w, y, d)]
@@ -892,7 +921,7 @@ def solve_arm(sd, wrist, d, n, pole, curl, spread=0.0):
 
 # Hand poses: wrist, fingers towards, palm towards, elbow towards, curl
 REST_L = ((.80, -.26, 1.47), (.62, -.70, .36), (-.25, .30, 1), (.35, .35, -.9), 18)
-REST_R = ((.74, -.36, 1.60), (.45, -.75, .55), (-.25, .45, 1), (.35, .35, -.9), 24)
+REST_R = ((.40, -.46, 1.66), (.02, -.96, .28), (-.10, -.25, -.95), (.85, .15, -.35), 12)
 HIGH = ((.60, -.36, 1.78), (.10, -.72, .70), (-.35, -.40, -.75), (.7, .4, -.5), 14)
 LOW = ((.52, -.36, 1.30), (.05, -.98, .05), (-.25, -.1, 1), (.6, .6, -.4), 14)
 DRAW = ((.47, .02, 1.45), (-.05, -.42, .90), (-.05, -.92, -.40), (.55, .75, -.3), 30)
@@ -967,8 +996,8 @@ def idle(f):
     t = f / IL
     s, c = math.sin(TAU * t), math.cos(TAU * t)
     up = .035 * (1 - c) / 2
-    ctl = dict(loc=(0, 0, up), hips=(1.0 * s, 0, 2 * s), spine=(.8 * s, 0, 1 * s), chest=(-1.5 - 1.4 * c, 0, 1.5 * s), neck=(1, 0, 0),
-               head=(-13 + 1.6 * math.sin(TAU * t - .9), 1.5 * s, -4 * s), frame=(0, 0, .022 * (1 + math.sin(TAU * t - 1.2 * 1)) / 2), flip=0, pool=1)
+    ctl = dict(loc=(0, 0, up), hips=(1.0 * s, 0, 2 * s), spine=(.8 * s, 0, 1 * s), chest=(-5 - 1.4 * c, 0, 1.5 * s), neck=(1, 0, 0),
+               head=(-9 + 1.6 * math.sin(TAU * t - .9), 1.5 * s, -4 * s), frame=(0, 0, .022 * (1 + math.sin(TAU * t - 1.2 * 1)) / 2), flip=0, pool=1)
     arms = [hands({0: REST_L}, 0, 1, .018 * math.sin(TAU * t - .8)), hands({0: REST_R}, 0, -1, .018 * math.sin(TAU * t - 1.6))]
     T = [(*orbit(i, 120 * t, .035 * math.sin(TAU * (t + i / 3))), 1.0) for i in range(3)]
     # A bob that reads the same after a third of a turn: tablet i takes the place of tablet i + 1.
@@ -977,7 +1006,7 @@ def idle(f):
 
 I0 = idle(0)
 # Clips begin and end on idle's first frame.
-zero = dict(loc=(0, 0, 0), chest=(-2.9, 0, 0), neck=(1, 0, 0), head=(-13 + 1.6 * math.sin(-.9), 0, 0), frame=(0, 0, .022 * (1 + math.sin(-1.2)) / 2))
+zero = dict(loc=(0, 0, 0), chest=(-6.4, 0, 0), neck=(1, 0, 0), head=(-9 + 1.6 * math.sin(-.9), 0, 0), frame=(0, 0, .022 * (1 + math.sin(-1.2)) / 2))
 BR = (.018 * math.sin(-.8), .018 * math.sin(-1.6))
 
 
