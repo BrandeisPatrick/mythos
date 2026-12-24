@@ -453,6 +453,29 @@ show(K, 'fx_floor', (4, .1), (12, 1.05), (16, 1.0), (30, 1.10), (35, 1.0), (GB, 
 show(K, 'fx_clash', (25, .2), (29, 1.15), (35, 0))
 m.play('defend', DEF, {6: SWEEP0, 13: SWEEP1, 19: WAIT, 25: WAIT, 29: JOLT, 35: WAIT, GB: WAIT}, K, guard=(GA, GB))
 
+# ---- summon: a duellist's greeting. He stands bowed; five lines of music rise round him; he salutes with the bow, cuts the air, and begins to play
+SUM = 58
+low = m.stand(1, 6, 1.35, -6)
+low['spine'], low['chest'], low['neck'], low['head'] = (20, 4, 3), (22, 5, 5), (10, 0, 0), (14, -3, -4)
+BOWED = arms(low, (-.92, .10, -.30), A(-.86, -.06, 1.02), (0, -.6, -.7), A(.16, -.62, 1.22), LP, (-1, .5, -.3))
+low2 = {k_: (dict(v) if isinstance(v, dict) else v) for k_, v in m.stand(1, 6, 1.35, -6).items()}
+low2['spine'], low2['chest'], low2['neck'], low2['head'] = (22, 4, 3), (25, 5, 5), (11, 0, 0), (16, -3, -4)
+BOWED2 = arms(low2, (-.90, .16, -.24), A(-.88, .02, 1.02), (0, -.6, -.7), A(.15, -.60, 1.17), LP, (-1, .5, -.3))
+SALUTE = arms(m.stand(1, 2, 1.15, 0), (.02, -.10, 1), A(-.17, -.52, 1.56), (.7, .6, 0), A(.46, -.34, 1.22), (.9, .4, -.6), (-1, .2, -.6))
+SAL2 = arms(m.stand(1, 0, 1.15, 0), (.02, -.04, 1), A(-.17, -.50, 1.62), (.7, .6, 0), A(.48, -.32, 1.22), (.9, .4, -.6), (-1, .2, -.6))
+CUT = arms(m.fight(-1, .22, .75, 24, 4, (0, -.10)), (-.62, -.60, -.42), A(-.74, -.52, 1.10), (.3, -.3, -1), A(.44, -.34, 1.34), LP, (-1, .5, -.3))
+K = {}
+for f, s_ in ((0, .10), (22, .10), (27, 1.2), (32, 1)):
+    for e in ('eye.L', 'eye.R'):
+        K.setdefault(f, {})[e] = dict(scale=(1, s_, 1))
+for k in range(5):
+    show(K, f'fx_staff{k}', (6 + k, (.30, 1, .30), (0, 0, -.50), (0, 0, 0)), (16 + k, (.82, 1, .82), (0, 0, -.10), (0, 0, 90)), (30, (.80, 1, .80), (0, 0, .10), (0, 0, 190)), (39 + k // 2, (1.12, 1, 1.12), (0, 0, .10), (0, 0, 270)), (44 + k // 2, (1.35, 1, 1.35), (0, 0, .10), (0, 0, 300)), (47 + k // 2, 0, (0, 0, .10), (0, 0, 310)))
+for i, n in enumerate(ORB):
+    s0 = 12 + i % 5
+    show(K, n, (s0, .2, (0, 0, -.4), (0, 0, -40)), (s0 + 7, .85, (0, 0, 0), (0, 0, 50)), (36, .95, (0, 0, .10), (0, 0, 150)), (45, 0, (0, 0, .5), (0, 0, 220)))
+show(K, 'fx_floor', (4, .1), (14, .95), (34, .95), (42, 1.25), (46, 0))
+m.play('summon', SUM, {0: BOWED, 12: BOWED2, 18: BOWED2, 28: SALUTE, 34: SAL2, 40: CUT, 44: CUT, SUM: READY}, K)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']

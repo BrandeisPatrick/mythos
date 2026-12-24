@@ -902,6 +902,36 @@ fx = [dict(bone='fx_rose', start=9, peak=15, hold=48, end=55), dict(bone='fx_hal
       dict(bone='fx_glow', start=11, peak=17, hold=47, end=54), dict(bone='fx_flash', start=25, peak=29, hold=30, end=35, scale=1.15)]
 clip('defend', 66, keys, lambda f: (0, .1, .6), fx=fx, guard=(11, 48), wave=[dict(bones=tail[1:], axis='z', amp=6, cycles=1, lag=.13)])
 
+# ================================================================ summon: a sealed window that lights up, bursts open, and the stone beneath it wakes
+SUM = 58
+SEAL = {'neck': (10, 0, 0), 'head': (24, 0, 0), **both('ear', 4, 40, 40)}       # frame 0 keeps chest and hips at rest: the feet take their places from it
+BOW_ = {**SEAL, 'hips': dict(loc=(0, .14, -.08), rot=(3, 0, 0)), 'spine': (3, 0, 0), 'chest': (6, 0, 0)}
+COILED = {**BOW_, 'hips': dict(loc=(0, .20, -.13), rot=(5, 0, 0)), 'chest': (9, 0, 0), 'head': (28, 0, 0)}
+REAR = {'hips': dict(loc=(0, .10, .12), rot=(-20, 0, 0)), 'spine': (-7, 0, 0), 'chest': (-12, 0, 0), 'neck': (-8, 0, 0), 'head': (-16, 0, 0), **both('ear', 0, 0, 8), **tl_(-14, -8, -4, 0, 0, 0)}
+STAMP = {'hips': dict(loc=(0, -.06, -.13), rot=(5, 0, 0)), 'spine': (4, 0, 0), 'chest': (9, 0, 0), 'neck': (-4, 0, 0), 'head': (-14, 0, 0), **both('ear', 0, 14, 22), **tl_(14, 8, 4, 0, 0, 0)}
+keys = {0: wing(SEAL, RC, (1, 0, 0), RUP, 1.06), 5: wing(BOW_, RC, (1, 0, 0), RUP, 1.06), 16: wing(BOW_, RC, (1, 0, 0), RUP, 1.06),
+        21: wing(COILED, RC + (0, .06, -.02), (1, 0, 0), RUP, 1.06), 25: wing(REAR, (.72, -.10, 1.16), (1, -.10, .35), (-.30, .25, .92), 1.18),
+        30: rest_wing(REAR, 46, -6), 34: rest_wing({**REAR, 'head': (-12, 0, 0)}, 40, -4), 40: rest_wing(STAMP, -34, 4), 47: rest_wing({**STAMP, 'hips': dict(loc=(0, -.03, -.07), rot=(3, 0, 0))}, 16, 0),
+        SUM: {**{b: (0, 0, 0) for b in zero}, **rest_wing({}, 0)}}
+keys = {f: dict(v) for f, v in keys.items()}
+keys[SUM].update({b: (0, 0, 6 * math.sin(-2 * math.pi * .13 * i)) for i, b in enumerate(tail[1:])})      # where the tail of idle begins
+del keys[SUM]['foot.L'], keys[SUM]['foot.R'], keys[SUM]['hand.L'], keys[SUM]['hand.R']
+for f, a in ((5, -70), (13, 0), (22, 26), (27, 60)):
+    keys.setdefault(f, {})['fx_rose'] = dict(rot=turn(a))
+    keys.setdefault(f, {})['fx_halo'] = dict(rot=(0, 0, 0))
+for f, a in ((39, -50), (43, 0), (55, 28)):
+    keys.setdefault(f, {})['fx_stamp'] = dict(loc=tuple(-IM + (0, 0, .035)), rot=(0, 0, a))
+    keys.setdefault(f, {})['fx_ring'] = dict(loc=tuple(-IM + (0, 0, .035)))
+fx = [dict(bone='fx_rose', start=5, peak=14, hold=22, end=27), dict(bone='fx_halo', start=12, peak=20, hold=23, end=28), dict(bone='fx_flash', start=20, peak=24, hold=25, end=30, scale=1.3),
+      dict(bone='fx_stamp', start=39, peak=43, hold=48, end=55, scale=.72), dict(bone='fx_ring', start=39, peak=43, hold=44, end=49, scale=.75)]
+for i, (n, d) in enumerate(shards):                       # splinters of light where the seal breaks
+    a = 2 * math.pi * i / 12
+    out_ = V(math.cos(a), 0, math.sin(a))
+    for f, k_ in ((23, .35), (28, 1.0), (35, 1.35)):
+        keys.setdefault(f, {})[n] = dict(loc=tuple(FC + out_ * k_ * (1 + .15 * (i % 3)) + RN * k_ * .7 - m.bones[n][0]), rot=(100 * k_, 70 * k_, 0))
+    fx.append(dict(bone=n, start=23, peak=26, hold=29, end=35))
+clip('summon', SUM, keys, lambda f: (0, .1, .6), fx=fx, ik={k_: {27: (0, 0, 0), 31: (0, 0, 0), **({24: (0, 0, 0), 30: (0, -.06, .30), 35: (0, -.06, .26), 40: (0, 0, 0)} if k_.startswith('hand') else {})} for k_ in LEGS})
+
 # ================================================================ a clean unwrap
 class _Via:
     """Stands in for a module and replaces a few of its names."""

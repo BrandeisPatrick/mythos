@@ -13,7 +13,7 @@
   "lore": "He was asked to play one more song. That was in the reign of the old king, and the hall has not yet been allowed to go home.",
   "model": "amplifex.glb",
   "art": "amplifex_art.png",
-  "tris": 168456,
+  "tris": 168549,
   "bones": 107,
   "size": [
     3.34,
@@ -47,6 +47,10 @@
         0.5,
         1.667
       ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
     }
   },
   "_warn": []
