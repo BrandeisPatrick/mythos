@@ -2,7 +2,7 @@
 
 The camera looks down from the south, without perspective, so a strip can be placed anywhere on the arena. You stand at
 the lower left and face the upper right; the rival is opposite. Run with /opt/blender-venv/bin/python blender/battle.py ...
-  strips <slug> [ppm=130 spp=4 only=you_attack]    every clip from both sides -> assets/monsters/<slug>/battle/
+  strips <slug> [ppm= spp=4 only=you_attack]       every clip from both sides -> assets/monsters/<slug>/battle/
   plate arena | board [w=2000 h=2000 spp=48]        the two backgrounds -> assets/board/
   look <you> <clip> <frame> <foe> <clip> <frame> [w=1280 h=720 width=13 spp=12 out=file]    a still, to judge a scene
 """
@@ -561,7 +561,75 @@ def portrait(body, fx, path, yaw, pitch, zoom, shift, fov, size, accent):
 STEP = {'idle': 5, 'attack': 2, 'defend': 2}  # one picture for so many frames of 1/30 s
 
 
-def strips(slug, ppm=130, spp=4, only=None, over=2):
+def density(info):
+    """Pixels per metre. The game shows large monsters smaller, so they need fewer; a phone has to hold all of it unpacked."""
+    span = 5 if info['level'] >= 7 else 3.7 if info['level'] >= 5 else 2.7  # as in viewer/topdown.js
+    k = min(max(span / max(info['size']), 0.5), 1 if info.get('range') == 'ranged' else 1.25)
+    return round(min(max(106 * k, 90), 130))
+
+
+def pack(out, slug, side, clip, shots, ppm, fps):
+    """One WebP with every picture of a move, and its places in strips.json."""
+    import tempfile
+
+    from PIL import Image
+    book = os.path.join(out, 'strips.json')
+    # Pack into rows.
+    W = max(2048, max(a.width for a, _, _ in shots))
+    if sum((a.width + 2) * (a.height + 2) for a, _, _ in shots) > W * 11000:
+        W = 4096
+    x = y = row = 0
+    place = []
+    for a, ox, oy in shots:
+        if x + a.width > W:
+            x, y, row = 0, y + row + 2, 0
+        place.append((x, y, a.width, a.height, ox, oy))
+        x, row = x + a.width + 2, max(row, a.height)
+    sheet = Image.new('RGBA', (W, y + row))
+    for (a, _, _), q in zip(shots, place):
+        sheet.paste(a, q[:2])
+    sheet = sheet.crop((0, 0, max(q[0] + q[2] for q in place), y + row))
+    name = f'{side}_{clip}.webp'
+    if clip == 'idle':  # the first idle picture also stands on the card board
+        a, ox, oy = shots[0]
+        token = a.copy(); token.thumbnail((360, 360), Image.LANCZOS)
+        token.save(os.path.join(out, f'{side}.webp'), quality=88, method=5)
+    if max(sheet.size) > 16000:
+        raise SystemExit(f'{name} is too tall for WebP: {sheet.size}')
+    sheet.save(os.path.join(out, name), quality=84, method=5)
+    with open(os.path.join(tempfile.gettempdir(), slug + '.lock'), 'w') as lock:  # clips may be rendered side by side
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = json.load(open(book)) if os.path.exists(book) else {}
+        data = {'pitch': PITCH, 'clips': data.get('clips', {})}
+        data['clips'][f'{side}_{clip}'] = {'file': name, 'ppm': ppm, 'fps': fps, 'frames': place}
+        json.dump(data, open(book, 'w'), separators=(',', ':'))
+    return name, sheet
+
+
+def fit(slug):
+    """Bring strips that were rendered finer than needed down to the right density, without rendering again."""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    folder = os.path.join(ROOT, 'assets', 'monsters', slug)
+    ppm, out = density(json.load(open(os.path.join(folder, slug + '.json')))), os.path.join(folder, 'battle')
+    for key, c in json.load(open(os.path.join(out, 'strips.json')))['clips'].items():
+        s = ppm / c['ppm']
+        if s > 0.97:
+            continue
+        im, shots = Image.open(os.path.join(out, c['file'])).convert('RGBA'), []
+        for x, y, w, h, ox, oy in c['frames']:
+            # Whole pixels in the new size: the picture sits on a slightly larger clear sheet first.
+            nx, ny = math.floor(ox * s), math.floor(oy * s)
+            nw, nh = math.ceil((ox + w) * s) - nx, math.ceil((oy + h) * s) - ny
+            pad = Image.new('RGBA', (w + 8, h + 8)); pad.paste(im.crop((x, y, x + w, y + h)), (4, 4))
+            x0, y0 = nx / s - ox + 4, ny / s - oy + 4
+            a = pad.convert('RGBa').resize((nw, nh), Image.LANCZOS, box=(max(x0, 0), max(y0, 0), min(x0 + nw / s, w + 8), min(y0 + nh / s, h + 8))).convert('RGBA')
+            shots.append((a, nx, ny))
+        name, sheet = pack(out, slug, *key.split('_'), shots, ppm, c['fps'])
+        print(slug, name, im.size, '->', sheet.size)
+
+
+def strips(slug, ppm=0, spp=4, only=None, over=2):
     """Render every clip from both sides on a clear background, with its shadow, and pack each into one WebP.
     Pictures are drawn `over` times too large and scaled down: that gives clean outlines for the price of few samples."""
     import tempfile
@@ -571,7 +639,7 @@ def strips(slug, ppm=130, spp=4, only=None, over=2):
     info = json.load(open(os.path.join(folder, slug + '.json')))
     out = os.path.join(folder, 'battle')
     os.makedirs(out, exist_ok=True)
-    book = os.path.join(out, 'strips.json')
+    ppm = ppm or density(info)
     t0 = time.time()
     for side in ('you', 'foe'):
         if only and not only.startswith(side):
@@ -620,35 +688,7 @@ def strips(slug, ppm=130, spp=4, only=None, over=2):
                 # x, y: from the monster's own ground point to the picture's top left corner, in pixels, y down
                 shots.append((im.crop(box), round(-w / 2 + mid[0] * ppm + box[0]), round(-h / 2 - mid[1] * ppm + box[1])))
                 print(f'{side} {clip} {f}/{n} {w}x{h} {dt:.1f} s, {time.time() - t0:.0f} s so far', flush=True)
-            # Pack into rows.
-            W = max(2048, max(a.width for a, _, _ in shots))
-            if sum((a.width + 2) * (a.height + 2) for a, _, _ in shots) > W * 11000:
-                W = 4096
-            x = y = row = 0
-            place = []
-            for a, ox, oy in shots:
-                if x + a.width > W:
-                    x, y, row = 0, y + row + 2, 0
-                place.append((x, y, a.width, a.height, ox, oy))
-                x, row = x + a.width + 2, max(row, a.height)
-            sheet = Image.new('RGBA', (W, y + row))
-            for (a, _, _), q in zip(shots, place):
-                sheet.paste(a, q[:2])
-            sheet = sheet.crop((0, 0, max(q[0] + q[2] for q in place), y + row))
-            name = f'{side}_{clip}.webp'
-            if clip == 'idle':  # the first idle picture also stands on the card board
-                a, ox, oy = shots[0]
-                token = a.copy(); token.thumbnail((360, 360), Image.LANCZOS)
-                token.save(os.path.join(out, f'{side}.webp'), quality=88, method=5)
-            if max(sheet.size) > 16000:
-                raise SystemExit(f'{name} is too tall for WebP: {sheet.size}')
-            sheet.save(os.path.join(out, name), quality=84, method=5)
-            with open(os.path.join(tempfile.gettempdir(), slug + '.lock'), 'w') as lock:  # clips may be rendered side by side
-                fcntl.flock(lock, fcntl.LOCK_EX)
-                data = json.load(open(book)) if os.path.exists(book) else {}
-                data = {'pitch': PITCH, 'clips': data.get('clips', {})}
-                data['clips'][f'{side}_{clip}'] = {'file': name, 'ppm': ppm, 'fps': 30 / STEP[clip], 'frames': place}
-                json.dump(data, open(book, 'w'), separators=(',', ':'))
+            name, sheet = pack(out, slug, side, clip, shots, ppm, 30 / STEP[clip])
             print(name, sheet.size, f'{os.path.getsize(os.path.join(out, name)) / 1e6:.2f} MB', flush=True)
 
 
@@ -658,7 +698,9 @@ if __name__ == '__main__':
     o = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a)
     g = lambda k, d: type(d)(o.get(k, d))
     if pos[0] == 'strips':
-        strips(pos[1], g('ppm', 130), g('spp', 4), o.get('only'))
+        strips(pos[1], g('ppm', 0), g('spp', 4), o.get('only'))
+    elif pos[0] == 'fit':
+        fit(pos[1])
     elif pos[0] in ('plate', 'look'):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         kind = pos[1] if pos[0] == 'plate' else 'arena'

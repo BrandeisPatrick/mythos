@@ -141,7 +141,8 @@ tell the role at a glance: more layers, a bigger crest and grander effects as th
   flame and shield with a quick strip (`battle.py strips <slug> only=foe_attack ppm=50 spp=4`) before the full build. Give effects a
   crisp edge; thin soft veils turn into fog. Fade or shrink them out over three frames, never in one.
 - **Size of the strips.** All six files together should stay under 14 MB. Large see-through shields and long smoke cost most. A sheet
-  over 16,000 px high fails: render that clip with `ppm=110`.
+  over 16,000 px high fails: render that clip with a lower `ppm=`. Otherwise leave `ppm` out: the script picks the density from the
+  monster's size on the screen. `battle.py fit <slug>` brings strips that are too fine down without rendering again.
 - **Reach.** A melee monster whose blow lands less than 4.5 m in front passes `reach=` (metres from its origin to the blow), and
   the game lets it step closer.
 - **Ready solutions** to copy into your own script (read them first, they are short):
