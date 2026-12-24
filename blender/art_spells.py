@@ -271,6 +271,22 @@ def point(h, bone, along):
     return M.translation + (rig.matrix_world @ rig.pose.bones[bone].tail - M.translation).normalized() * along
 
 
+def blade(h, bone='sword'):
+    """Root and tip of what a hero holds: the farthest point of the mesh that hangs on this bone."""
+    rig = h['rig']; a = (rig.matrix_world @ rig.pose.bones[bone].matrix).translation
+    dg, best, tip = bpy.context.evaluated_depsgraph_get(), 0, a
+    for o in h['body']:
+        if bone not in o.vertex_groups:
+            continue
+        g = o.vertex_groups[bone].index; e = o.evaluated_get(dg)
+        for v in o.data.vertices:
+            if any(w.group == g and w.weight > .5 for w in v.groups):
+                q = e.matrix_world @ e.data.vertices[v.index].co
+                if (q - a).length > best:
+                    best, tip = (q - a).length, q
+    return a, tip
+
+
 def picture(file, glow=0.0, rough=.4, dark=1.0):
     m = bpy.data.materials.new('picture')
     nt, N, L = nodes(m)
@@ -389,7 +405,7 @@ def crown(at, r, h, n=22, color='#a8ece8', seed=1, lean=.45, half=None):
     A = np.linspace(0, TAU, m, endpoint=False)
     top = .5 + sum(g.uniform(.1, .3) * np.sin(A * q + g.uniform(0, TAU)) for q in (1, 2, 3))
     ph = g.uniform(0, TAU, 3)
-    fing = np.abs(np.sin(A * n / 2 + .9 * np.sin(A * 3 + ph[0]) + ph[1])) ** 2.4 * (.6 + .5 * np.sin(A * 5 + ph[2]))
+    fing = np.abs(np.sin(A * n / 2 + .9 * np.sin(A * 3 + ph[0]) + ph[1])) ** 2.4 * (.55 + .45 * np.sin(A * 5 + ph[2]) + .35 * np.sin(A * 8.0 + ph[0]))
     H = h * (np.clip(top, .22, 1.2) * .62 + fing * .75)
     V = []
     for j in range(k + 1):
@@ -446,16 +462,14 @@ def equip():
     h = hold(hero('solhart', 'summon', .9, face=2)); calm(h, 1.5)
     bend(h, 'head', z=-14, x=6)
     camera((-.7, -3.7, 1.15), (.08, 0, 2.42), lens=36, focus=(-.1, -.4, 2.3), f=3.2, roll=-14)
-    rig = h['rig']; b = rig.pose.bones['sword']; M = rig.matrix_world @ b.matrix
-    o = M.translation; d = (rig.matrix_world @ b.tail - o).normalized()
-    tip = o + d * 1.95
+    o, tip = blade(h); d = (tip - o).normalized(); print('blade', (tip - o).length)
     band = []
     for s in np.linspace(0, 1, 90):
         a = s * TAU * 2.6 + .5; u = d.cross(V3((0, 1, 0))).normalized(); w = d.cross(u)
-        band.append(o + d * .12 + d * 1.9 * s + (u * math.cos(a) + w * math.sin(a)) * (.36 - .24 * s))
+        band.append(o + d * .12 + d * ((tip - o).length - .1) * s + (u * math.cos(a) + w * math.sin(a)) * (.36 - .24 * s))
     plume(band, [.032 * math.sin(math.pi * min(1, s * .9 + .1)) + .006 for s in np.linspace(0, 1, 90)], air('#ffe2a0', '#ff9a20', 5, 1, .8, .4, .02), 10)
     plume([tip - d * .3, tip + d * 1, tip + d * 4], [.05, .16, .5], air('#ffe6a0', '#ffb040', .9, .5, 1.8, 1.5, .1))
-    plume([o + d * .2, o + d * 1.0, tip - d * .05], [.10, .13, .05], air('#fff0c8', '#ffc050', 4, .8, 1.0, .5, .1))
+    plume([o + d * .2, o + d * .7, o + d * 1.2, tip, tip + d * .5], [.10, .12, .11, .035, .01], air('#fff0c8', '#ffc860', 4, .85, 1.0, .5, .1))
     halo(o + d * 1.4 + V3((0, .6, 0)), 1.7, '#ffb84a', .55, 2.2); halo(tip, .9, '#ffd890', .7, 3)
     lamp('POINT', o + d * 1.0 + V3((.5, -1.2, .1)), '#ffc060', .6, size=.25)
     lamp('SPOT', (4.6, 4, 5), '#7f9cff', 40, to=(0, 0, 1.6), size=.4, angle=46)
@@ -485,22 +499,22 @@ def smite():
 @art
 def mend():
     """Sacred Spring: broken, it breaks through the water, and the cracks in its shell close."""
-    stage('garden', sky=.55, dark=.55)
-    GRADE.update(bloom=.45, sat=1.05)
+    stage('garden', sky=.38, dark=.42)
+    GRADE.update(bloom=.45, sat=1.15)
     h = hold(hero('quarrix', 'idle', 1.0, at=(0, .2, .45), face=32, size=1.9, tilt=(0, 0)))
     h['root'].rotation_euler = (Matrix.Rotation(math.radians(32), 3, 'Z') @ Matrix.Rotation(math.radians(-26), 3, 'X')).to_euler()
     bpy.context.view_layer.update()
     camera((1.0, -4.9, 1.25), (.05, 0, 1.75), lens=41, focus=(.2, -1, 1.6), f=3)
-    cracks(mats_of(h), '#ff6fa8', 1.5, .035, 4, (0, 0, .9), (-.3, .1, 1), 1.7)
+    cracks(mats_of(h), '#ff4f98', 1.5, .04, 6, (0, 0, .9), (-.3, .1, 1), 1.7)
     water(.55, '#0e5a60', rings=((0, 0, .10, 1.0, 2.2),))
     o, tops = crown((0, .1, .5), 1.35, 1.0, 26, seed=5)
     drops(150, (0, 0, .7), 2.3, .045, 1.25, seed=3, hull=1.3, lo=.6)
-    halo((0, 2.0, 1.6), 3.0, '#ff8fb8', .45, 2)
+    halo((.2, 3.0, 2.4), 3.6, '#ffb0c8', .75, 1.8)
     lamp('POINT', (.3, -1.7, .75), '#ff6fa8', .35, size=.5)
     unseen(lamp('SPOT', (-2, 5, 7), '#fff0d8', 26, to=(0, 0, 1.2), size=.5, angle=50), .08)
-    lamp('AREA', (4, -4, 3.4), '#d8fff4', 5, to=(0, 0, 1.4), size=2.4)
+    lamp('AREA', (4, -4, 3.4), '#e6fff6', 4, to=(0, 0, 1.6), size=2.4)
     sparks(70, (-3, -1, .6), (3, 4, 4.5), '#ff9fc4', .010, 8, 1.6, (0, 0, 1), .3, 2)
-    mist(.010, '#d8fff0', hi=(20, 25, 5))
+    mist(.006, '#d8fff0', hi=(20, 25, 5))
 
 
 @art
@@ -513,8 +527,12 @@ def burn():
     away = V3((.55, .62, .60)).normalized()
     g = np.random.RandomState(8)
     comet((.25, -2.0, 1.78), .34, away, 3.6, '#ffb050', '#ff2a08', 3.2, 18, 2, magma('#ffd890', '#ff5a14', scale=4.5, power=2.0, share=.5))
-    for k, (x, y, z, r) in enumerate(((-1.35, -.9, 1.6, .15), (2.3, 2.6, 3.0, .24), (.75, 3.2, 5.4, .22), (2.5, 4.5, 3.2, .2), (-2.9, 3.0, 2.6, .22), (-.4, 6, 3.0, .2), (3.6, 7, 6.6, .22), (-2.8, 7, 6.8, .2), (1.2, 8, 7.6, .2))):
-        comet((x, y, z), r, away, r * 11, '#ffb050', '#ff2a08', 4, 8, k + 4, magma('#ffd890', '#ff5a14', scale=1.6 / r, power=2.4, share=.6))
+    cam = bpy.context.scene.camera
+    for k, (u, v, q, r) in enumerate(((-.62, -.30, 4.2, .15), (.60, -.38, 6.2, .13), (.12, .62, 7.0, .12), (.50, .72, 7.6, .11), (.80, .80, 6.6, .13), (-.82, .70, 7.2, .12), (-.86, .22, 6.6, .13), (.28, .36, 7.4, .10),
+                                      (-.30, -.42, 7.0, .09), (.82, -.12, 7.4, .11), (-.15, .86, 7.8, .09), (-.55, .95, 7.4, .10), (.10, -.52, 7.8, .07), (-.80, -.08, 7.8, .08), (.36, .92, 8.0, .09))):  # places in the picture, distance, size
+        p = V3(cam.location) + cam.rotation_euler.to_matrix() @ V3((u * .594, v * .679, -1)) * q
+        comet(p, r, away, r * 12, '#ffb050', '#ff2a08', 4, 8, k + 4, magma('#ffd890', '#ff5a14', scale=1.6 / r, power=2.6, share=.6))
+    halo((-.4, 4.5, 4.6), 5.0, '#7a4cff', .30, 1.8)
     lamp('POINT', (.5, -1.0, 2.2), '#ff7a2a', .35, size=.4)
     lamp('AREA', (-4.6, -2.5, 4.2), '#a99aff', 5, to=(-1.0, .5, 3.6), size=2)
     lamp('AREA', (1.5, -3.5, 4.6), '#ffe0d0', 1.2, to=(-1.0, .5, 3.6), size=1.6)
@@ -550,9 +568,9 @@ def draw():
         for k in range(9):
             a = math.radians(-80 + 20 * k)
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.12, location=R @ V3((s * 2.6 * math.cos(a), -.05, 2.6 * math.sin(a)))); bpy.context.object.data.materials.append(gold); bpy.ops.object.shade_smooth()
-    mesh([(-.7, y0 + .7, -.8), (.7, y0 + .7, -.8), (.7, y0 + .7, 6), (-.7, y0 + .7, 6)], [(0, 1, 2, 3)], shine('#ffb040', 2.2))
+    mesh([(-.7, y0 + .7, -.8), (.7, y0 + .7, -.8), (.7, y0 + .7, 6), (-.7, y0 + .7, 6)], [(0, 1, 2, 3)], shine('#ffcf7a', 3.0))
     h = hold(hero('tickit', 'attack', 1.5, face=-6, size=1.95, tilt=(34, 0)))
-    plant(h, .32, -.3, 1.25, 'body')
+    plant(h, .3, -.3, .5, 'body')
     bend(h, 'head', x=-14, z=-40)
     calm(h, .35)
     camera((1.0, -4.8, 1.0), (.05, .6, 2.6), lens=32, focus=(.1, -.6, 2.6), f=3, roll=7)
@@ -604,16 +622,22 @@ def hush():
     for z, q in ((.93, .7), (.2, .87), (-.45, 1.09)):
         P = [bell + R @ V3((q * math.cos(a), q * math.sin(a), z)) for a in np.linspace(0, TAU, 80)]
         tube(P, .045, solid('#d8a24a', .25, 1), 10)
+    for k in range(18):
+        a = TAU * k / 18
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.07, location=bell + R @ V3((.93 * math.cos(a), .93 * math.sin(a), -.14))); bpy.context.object.data.materials.append(solid('#e0b060', .25, 1)); bpy.ops.object.shade_smooth()
+    tube([bell + R @ V3((.24 * math.cos(a), 0, 1.62 + .26 * math.sin(a))) for a in np.linspace(0, TAU, 40)], .07, solid('#d8a24a', .25, 1), 12)
+    unseen(lamp('AREA', bell + V3((-.6, -3.2, 1.2)), '#ffe0b0', 2.2, to=bell, size=1.4), .4)
     camera((-.1, -5.6, 1.15), (.05, .4, 2.3), lens=28.5, focus=(.2, .2, 2.4), f=3.2, roll=5)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=bell, segments=96, ring_count=48); s = bpy.context.object
-    bpy.ops.object.shade_smooth()
-    m = bpy.data.materials.new('shell'); s.data.materials.append(m); nt, N, L = nodes(m)
-    for q in list(nt.nodes): nt.nodes.remove(q)
-    out, e, t, x, lw, k = (N('ShaderNode' + a) for a in ('OutputMaterial', 'Emission', 'BsdfTransparent', 'AddShader', 'LayerWeight', 'Math'))
-    lw.inputs[0].default_value = .5; k.operation = 'POWER'; k.inputs[1].default_value = 9; L(lw.outputs['Facing'], k.inputs[0])
-    y = N('ShaderNodeMath'); y.operation = 'MULTIPLY'; y.inputs[1].default_value = 4; L(k.outputs[0], y.inputs[0]); L(y.outputs[0], e.inputs[1])
-    e.inputs[0].default_value = rgb('#6fffd8'); L(t.outputs[0], x.inputs[0]); L(e.outputs[0], x.inputs[1]); L(x.outputs[0], out.inputs[0]); m.cycles.emission_sampling = 'NONE'
-    s.visible_shadow = s.visible_diffuse = s.visible_glossy = False
+    for rr, kk in ((r, 4), (r * .80, .7), (r * .62, .35)):  # the ring and its echoes
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=rr, location=bell, segments=96, ring_count=48); s = bpy.context.object
+        bpy.ops.object.shade_smooth()
+        m = bpy.data.materials.new('shell'); s.data.materials.append(m); nt, N, L = nodes(m)
+        for q in list(nt.nodes): nt.nodes.remove(q)
+        out, e, t, x, lw, k = (N('ShaderNode' + a) for a in ('OutputMaterial', 'Emission', 'BsdfTransparent', 'AddShader', 'LayerWeight', 'Math'))
+        lw.inputs[0].default_value = .5; k.operation = 'POWER'; k.inputs[1].default_value = 9; L(lw.outputs['Facing'], k.inputs[0])
+        y = N('ShaderNodeMath'); y.operation = 'MULTIPLY'; y.inputs[1].default_value = kk; L(k.outputs[0], y.inputs[0]); L(y.outputs[0], e.inputs[1])
+        e.inputs[0].default_value = rgb('#6fffd8'); L(t.outputs[0], x.inputs[0]); L(e.outputs[0], x.inputs[1]); L(x.outputs[0], out.inputs[0]); m.cycles.emission_sampling = 'NONE'
+        s.visible_shadow = s.visible_diffuse = s.visible_glossy = False
     lamp('POINT', bell + V3((.6, -.8, -.9)), '#8affdc', 3, size=.4)
     lamp('SPOT', (3, 6, 7), '#a8b8ff', 34, to=(1.4, .8, 1.8), size=.5, angle=50)
     lamp('AREA', (4.6, -4, 3), '#ffb0a0', 5, to=(1.8, 1, 2), size=2)
@@ -625,20 +649,26 @@ def hush():
 def gale():
     """Sundering Gale: one beat of the wings, seen from the floor, and the hidden cards are torn out of it."""
     stage('myth', sky=.26, dark=.45)
-    GRADE.update(tint='#c4f0ee')
+    GRADE.update(tint='#d6f2fb')
     h = hold(hero('zephrax', 'attack', .8, face=-14, size=1.3, tilt=(-8, 0)))
     plant(h, -.3, 1.4, 1.85)
     camera((.5, -4.6, .5), (0, 1.0, 3.0), lens=26, focus=(0, -.2, 2.8), f=3.6, roll=-8)
-    q = rip(3, .5, .22, .06); back = picture('cards/back.webp', .10, dark=.5)
+    q = rip(3, .5, .22, .06); back = picture('cards/back.webp', .10, dark=.5); shreds = [solid('#26408c', .5), solid('#d8b468', .4, .5), solid('#c8fff0', .5, 0, '#8dffd0', 3)]
     leafcard((.42, -2.1, 1.15), (14, -30, 26), 1.2, back, right=q, curl=-.25, bend_=.1, edge='#8dffd0')
     leafcard((1.10, -2.0, 1.55), (-6, -4, -30), 1.2, back, left=q, curl=-.25, bend_=.1, edge='#8dffd0')
     for p, rot, z in (((-1.75, -.4, 1.35), (40, 30, 30), .9), ((2.5, 1.2, 2.2), (-30, -40, 20), 1.0), ((-3.0, 3.4, 2.6), (60, 10, 50), 1.0), ((2.9, 4, 5.4), (20, 60, -30), 1.0)):
         leafcard(p, rot, z, back, bend_=.25, twist=.2)
+    g = np.random.RandomState(9)
+    for k in range(26):  # shreds out of the tear
+        v = g.uniform(.05, .95); w = V3((.75 + g.normal(0, .32), -2.1 + g.normal(0, .35), .75 + 1.3 * v + g.normal(0, .2)))
+        dd = g.uniform(.08, .2)
+        mesh(
+            [w + V3(q) * dd * .55 for q in (g.normal(0, 1, 3), g.normal(0, 1, 3), g.normal(0, 1, 3), g.normal(0, 1, 3))], [(0, 1, 2), (0, 2, 3)], shreds[k % 3], False)
     for k in range(16):
         a0, rr, z0 = rnd.uniform(0, TAU), rnd.uniform(1.5, 3.4), rnd.uniform(0, 4.5)
         P = [(rr * (1 + .12 * s) * math.cos(a0 + 2.4 * s), 1.4 + rr * math.sin(a0 + 2.4 * s) * .8, z0 + 1.3 * s) for s in np.linspace(0, 1, 40)]
         plume(P, [.10 * math.sin(math.pi * s) + .01 for s in np.linspace(0, 1, 40)], air('#e8fffa', '#7fe8d8', 2.0, .55, 1.4, 1.2, .2, .5), 12)
-    halo((.5, 9, 4.5), 6, '#bfffe8', .55, 1.8)
+    halo((.3, 9, 5.2), 6.5, '#c8f4ff', 1.0, 1.7)
     lamp('SPOT', (-1.5, 7, 8), '#d8fff4', 60, to=(0, 1.5, 3), size=.5, angle=55)
     lamp('AREA', (3.5, -3.6, 1.2), '#ffe6b8', 5, to=(-.4, 0, 3.6), size=2)
     lamp('AREA', (-4, -3.5, 2.2), '#9fe8ff', 5, to=(-.2, 0, 3.4), size=2)

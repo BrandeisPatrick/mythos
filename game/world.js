@@ -307,7 +307,27 @@ export function createWorld(canvas) {
     s.gone = true; if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
-    tween(0.9, (t) => { m.u.uGone.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => o.isMesh && o.material.dispose()); });
+    tween(0.9, (t) => { m.u.uGone.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.skeleton?.dispose(); } }); });
+  }
+
+  // ---- glass: what guards a player, and how it breaks
+  const G = 44, splinters = Array.from({ length: G }, () => ({ p: V(0, -50), v: V(), r: V(), w: V(), life: 0, s: 1 }));
+  const glass = new THREE.InstancedMesh(new THREE.CircleGeometry(0.2, 3).scale(1, 1.5, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), G); glass.frustumCulled = false; glass.renderOrder = 8; scene.add(glass);
+  let chip = 0;
+  function shatter(at, dir, color, n, force) {
+    const across = V(-dir.z, 0, dir.x);
+    for (let i = 0; i < n; i++) { const c = splinters[chip = (chip + 1) % G], u = Math.random() * 2 - 1, h = Math.random() * 2.4; c.p.copy(at).addScaledVector(across, u * 1.5).setY(0.1 + h); c.v.copy(dir).multiplyScalar(2 + Math.random() * 6 * force).addScaledVector(across, u * 4 * force).setY(1 + Math.random() * 4 * force); c.r.set(Math.random() * 6, Math.random() * 6, 0); c.w.set(Math.random() * 9 - 4.5, Math.random() * 9 - 4.5, Math.random() * 5); c.life = 0.7 + Math.random() * 0.5; c.s = 0.6 + Math.random() * 1.1; glass.setColorAt(chip, new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.35 + Math.random() * 0.4)); }
+    glass.instanceColor.needsUpdate = true;
+  }
+  // The pane of light in front of a player: it shows itself just before the blow and holds nothing.
+  function guard(at, dir, color, time) {
+    const o = add(new THREE.Mesh(new THREE.CircleGeometry(1.7, 6), glowing(color, 0.55))), e = add(new THREE.Mesh(new THREE.RingGeometry(1.62, 1.7, 6), glowing(color, 2))); for (const x of [o, e]) { x.position.copy(at).setY(1.5); x.rotation.y = Math.atan2(dir.x, dir.z); }
+    tween(time, (t) => { const k = smooth(t, 0, 0.4); for (const x of [o, e]) x.scale.setScalar(0.7 + 0.3 * k); o.material.opacity = 0.5 * k; e.material.opacity = k; }).then(() => { drop(o); drop(e); });
+  }
+  // The blow runs on across the table to whoever it was meant for.
+  function wave(at, dir, color, k) {
+    const o = add(new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48, 1, -0.95, 1.9).rotateX(-Math.PI / 2), glowing(color, 1.6 + k))); o.position.copy(at).setY(0.12); o.rotation.y = Math.atan2(dir.x, dir.z) - Math.PI / 2;
+    tween(0.55, (t) => { o.scale.setScalar(1 + t * (5 + 5 * k)); o.material.opacity = (1 - t) ** 1.5; }).then(() => drop(o));
   }
 
   // ---- light and sparks; fire, lightning, water and the other elements are in vfx.js
@@ -319,6 +339,8 @@ export function createWorld(canvas) {
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvThick = abs(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));');
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <opaque_fragment>', 'diffuseColor.a *= vThick * vThick;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'soft'; return m; };
+  // A monster uses what it can do: two rings of its own colour run out from under it.
+  function power(p, z) { const f = field[p][z]; if (!f?.m) return; const c = new THREE.Color(f.info.accent ?? '#ffffff'); ring(f.at, c, 1.1); pause(0.16).then(() => ring(f.at, c, 1.7)); }
   function ring(at, color, r) {
     const o = add(new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 72).rotateX(-Math.PI / 2), glowing(color))); o.position.copy(at).setY(0.06);
     tween(0.8, (t) => { o.scale.setScalar(r * (0.3 + 1.1 * (1 - (1 - t) ** 3))); o.material.opacity = 1 - t; }).then(() => drop(o));
@@ -375,7 +397,8 @@ export function createWorld(canvas) {
     if (mode === 'board') home(true); else if (mode === 'show') aim(true);
     for (const s of piles) for (const k of ['deck', 'grave']) if (s[k]) s[k].o.visible = W > H; // no room for them on an upright phone
   }
-  let mode = 'board', sharp = 1, auto = true, speed = 1;
+  let mode = 'board', sharp = 1, auto = true, speed = 1, table = 0; // table: counts up when a duel is left or begun; a scene that belongs to the one before stops where it is
+  const watch = () => { const now = table; return () => now !== table; };
   const go = (s, quick = 3.2) => { want.pos.copy(s.pos); want.look.copy(s.look); want.quick = quick; };
   // The start page: one monster alone on its ground, the camera sways round it. margins: what lies over the picture.
   let star = null, room = safe, view = null;
@@ -386,7 +409,7 @@ export function createWorld(canvas) {
   }
   function sway() { const at = spot(1, 2), a = 0.32 + (calm ? 0 : Math.sin(clock * 0.22) * 0.3); for (const k of ['pos', 'look']) want[k].copy(view[k]).sub(at).applyAxisAngle(V(0, 1, 0), a).add(at); }
   async function show(card, margins) {
-    const first = !star; room = margins; mode = 'show';
+    const first = !star; room = margins; if (mode !== 'show') { table++; seals.clear(); } mode = 'show';
     if (star?.slug !== card.slug) {
       star = card; const none = () => ({ field: Array(5).fill(null), back: Array(5).fill(null), deck: [], grave: [] }), side = [none(), none()];
       side[1].field[2] = { id: `show-${card.slug}`, slug: card.slug, pos: 'atk', hidden: false }; sync({ side, cards: { [card.slug]: card } });
@@ -395,77 +418,109 @@ export function createWorld(canvas) {
     if (mode !== 'show' || star !== card || !s?.m) return;
     aim(first); setTimeout(() => { if (mode === 'show') for (const k of files.keys()) if (k !== star.slug) forget(k); }, 1500);
   }
-  function home(now) { mode = 'board'; lit = null; star = null; go(seat, 2.6); for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); } }
+  function reset() { table++; seals.clear(); home(true); }
+  function home(now) { mode = 'board'; waiting = false; rite = -1; lit = null; star = null; go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
+  const back = () => { for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; }; // whoever stood in the way turns up again when the camera is out of his reach
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
   const seals = createSeals(loader, { scene, tween, after, sparks, ring, shine, pillar, glowing, add, drop, calm });
+  let rite = -1; // whose seals are being watched: they stay in sight until the camera goes back
   const card0 = (p) => behind[p].find((o) => o?.sealed)?.at ?? spot(p, 2, true);
   // The seals: 'rise' from their card, 'light' one, one goes 'out', all 'shatter', or they 'win'. close: the camera comes to them.
   async function seal(what, p, now, close) {
-    if (close && !calm) { const tall = W < H, c = frame([...seals.spots.filter((v, i) => i % 2 === p), V(-4.1, 0, 0), V(4.1, 0, 0), V(0, 3.9, 0), V(0, 0, 1)], p ? 0.2 : -0.2, 0.36, [H * 0.1, W * (tall ? 0.03 : 0.12), H * 0.24, W * (tall ? 0.03 : 0.12)]); clear([], c.pos, c.look); mode = 'close'; go(c, 3.4); await pause(what === 'win' ? 0.2 : 0.35); }
+    const left = watch();
+    if (close && !calm) { const tall = W < H, c = frame([...seals.spots.filter((v, i) => i % 2 === p), V(-4.1, 0, 0), V(4.1, 0, 0), V(0, 3.9, 0), V(0, 0, 1)], p ? 0.2 : -0.2, 0.36, [H * 0.1, W * (tall ? 0.03 : 0.12), H * 0.24, W * (tall ? 0.03 : 0.12)]); clear([], c.pos, c.look); mode = 'close'; rite = p; go(c, 3.4); await pause(what === 'win' ? 0.2 : 0.35); if (left()) return; }
     const wall = field[p].filter((s) => s?.m && s.pos === 'def'), from = wall.length ? wall[Math.floor(wall.length / 2)].at : null;
     await (what === 'rise' ? seals.rise(p, card0(p)) : what === 'light' ? seals.light(p, now, from) : what === 'out' ? seals.out(p, now) : what === 'shatter' ? seals.shatter(p) : seals.win(p));
-    if (what === 'win') cam.shake = 0.3; await pause(0.25); if (close) home();
+    if (left()) return; if (what === 'win') cam.shake = 0.3; await pause(0.25); if (close && !left()) home();
   }
 
-  // Hide what stands between the camera and the scene.
+  // Hide what stands between the camera and the scene, and what stands nearer than the scene, half in the picture and half out of it.
   function clear(keep, from, look) {
-    const a = V().subVectors(look, from).setY(0), n = a.length(); a.normalize();
-    for (const s of field.flat()) if (s?.m) { const v = V().subVectors(s.m.root.position, from).setY(0), t = v.dot(a), off = v.addScaledVector(a, -t).length(); s.m.root.visible = !!s.ready && (keep.includes(s) || !(t < n - 0.8 && off < 2.6 + t * 0.12)); }
+    const a = V().subVectors(look, from).setY(0), n = a.length(), eye = new THREE.PerspectiveCamera(camera.fov, W / H, 0.1, 500); a.normalize(); eye.position.copy(from); eye.lookAt(look); eye.updateMatrixWorld();
+    const cut = (m) => { const r = m.wide / 2, p = m.root.position; const n = [[r, 0], [-r, 0], [0, r], [0, -r]].filter(([x, z]) => { const q = V(p.x + x, m.tall / 2, p.z + z).project(eye); return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; }).length; return n > 0 && n < 4; };
+    for (const s of field.flat()) if (s?.m) { const v = V().subVectors(s.m.root.position, from).setY(0), t = v.dot(a), off = v.addScaledVector(a, -t).length(); s.m.root.visible = !!s.ready && (keep.includes(s) || !(t < n - 0.8 && (off < 2.6 + t * 0.12 || cut(s.m)))); }
+  }
+
+  // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
+  async function triumph(p, z) {
+    const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
+    const m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = frame(at, turn, 0.16, [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.m.root.visible = false; go(c, 2.6); await pause(0.45); if (left()) return true;
+    play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
+    const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
+    await pause(1.5); return true;
+  }
+
+  // Spells happen on the table. p: whom they meet, z: which zone, or none for all. Returns when they land.
+  const line = (p, k = 0) => [V(-5.4, 0.2, (p ? -1 : 1) * (BACK + k)), V(5.4, 0.2, (p ? -1 : 1) * (BACK + k))];
+  async function cast(what, p, z) {
+    if (calm) return; const s = z === undefined ? null : field[p][z], at = s?.at ?? spot(p, z ?? 2), m = s?.m, h = m ? Math.min(m.tall * 0.5, 1.6) : 0.4, goal = at.clone().setY(h), left = watch(), side = p ? -1 : 1;
+    if (what === 'star') { vfx.comet(V(at.x + 5.5, 10.5, at.z - 4), goal, 0.6, 1.25); await pause(0.58); if (left()) return; vfx.burst('fire', goal, 1.3, 1.5); sparks(goal, 1, '#ffb05a', 40, 1.3); ring(at, '#ff8a3c', 3); shine(goal, '#ff7a2a', 44, 0.6); cam.shake = 0.3; slow = 0.06; await pause(0.12); }
+    if (what === 'cinders') { const [a, b] = line(p, 0.9); for (let i = 0; i < 6; i++) { const e = a.clone().lerp(b, (i * 2.2 % 6 + 0.5) / 6), t = 0.45, w = i * 0.09; vfx.comet(e.clone().add(V(2, 8, -2)), e, t, 0.55, 'fire', w); after(t + w, () => { if (!left()) { vfx.burst('fire', e, 0.6, 0.4); ring(e, '#ff8a3c', 0.9); } }); } await pause(0.75); if (left()) return; cam.shake = 0.14; }
+    if (what === 'storm') { const [a, b] = line(p); vfx.storm(p ? b : a, p ? a : b, 0.75); await pause(0.6); }
+    if (what === 'bloom') { const [a, b] = line(p, 0.9); vfx.bloom(a, b, 0.9); shine(V(0, 2, side * BACK), '#ffe2a0', 14, 0.9); await pause(0.45); }
+    if (what === 'mirror') { vfx.arc(V(at.x * 0.4, 1.2, -side * BACK), goal, 'bolt'); await pause(0.16); if (left()) return; shatter(at, V(0, 0, side), '#c9b8ff', 22, 0.8); vfx.burst('light', goal, 1, 0.8); ring(at, '#c9b8ff', 2.4); shine(goal, '#c9b8ff', 34, 0.45); cam.shake = 0.2; await pause(0.1); }
+    if (what === 'maw') { vfx.burst('dark', at.clone().setY(0.2), 1.3, 1.3); ring(at, '#8f3cff', 2.2); after(0.12, () => ring(at, '#8f3cff', 1.3)); shine(goal, '#7a2bff', 22, 0.6); cam.shake = 0.14; await pause(0.35); }
+    if (what === 'hush') { for (const f of field[p]) if (f?.m) { ring(f.at, '#8f7cff', 1.6); vfx.burst('dark', f.at.clone().setY(0.3), 0.8, 0.4); } await pause(0.35); }
   }
 
   // Show one monster as it arrives. Returns when the camera may go back.
   async function present(p, z, long = true) {
-    const s = field[p][z]; if (!s) return;
+    const s = field[p][z], left = watch(); if (!s) return; hold++;
     await Promise.race([s.body, new Promise((ok) => setTimeout(ok, long ? 8000 : 1500))]); // a slow connection never stops the duel
-    if (!s.m) return;
-    if (s.up) await Promise.race([s.up, pause(0.9)]);
+    if (!s.m || left()) return;
+    if (s.up) await Promise.race([s.up, pause(0.9)]); if (left()) return;
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
     if (long && !calm) { const c = frame(stage(s.m), s.m.face + (s.at.x > 0.1 ? -0.5 : 0.45) * (p ? 1 : -1), 0.33, [H * 0.2, W * 0.13, H * 0.26, W * 0.13]); mode = 'close'; lit = [s.at]; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
     await pause(long ? time + 0.35 : Math.min(time, 0.9));
-    if (long) home();
+    if (long && !left()) home();
   }
 
   // One attack. a, b: [player, zone] or b = null for a blow at the rival. fall: who is destroyed. close: bring the camera down.
-  async function fight(a, b, { fall = [], close = true, onHit } = {}) {
-    const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]];
+  // harm: how much life it costs; it decides how heavy the blow looks. linger: more blows of this side may follow, the camera waits for them.
+  let hold = 0, flank = 0, waiting = false;
+  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, onAct, onHit } = {}) {
+    hold++; waiting = false; const weight = Math.min(1, harm / 2800);
+    const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
-    if (!A?.m) { onHit?.(); return; }
+    if (left()) return; if (!A?.m) { onHit?.(); return; }
     const m = A.m, t = B?.m, info = m.card.clips.attack, melee = m.card.range === 'melee', k = m.k, speed = close ? 1 : 1.35;
     const end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize();
     const reach = (melee ? (m.card.reach ?? 3.2) * k + (t ? t.wide * 0.16 : 0) : 6 * k), stand = end.clone().addScaledVector(dir, -reach), face = Math.atan2(dir.x, dir.z);
     const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0;
     if (close && !calm) {
-      const pts = [...box(m, stand), stand.clone().setY(m.tall * (melee ? 1.45 : 1.15)), ...(melee ? box(m, A.at.clone().lerp(stand, 0.12)) : []), ...(t ? box(t) : [end, end.clone().setY(2)])], side = A.at.x + end.x > 0 ? -1 : 1, tall = W < H;
+      const pts = [...box(m, stand), stand.clone().setY(m.tall * (melee ? 1.45 : 1.15)), ...box(m, A.at.clone().lerp(stand, melee ? 0.12 : 0.3)), ...(t ? box(t) : [end, end.clone().setY(2)])], side = flank && mode === 'close' ? flank : A.at.x + end.x > 0 ? -1 : 1, tall = W < H; flank = side;
       const c = frame(pts, (a[0] ? Math.PI * 0 : 0) + side * (tall ? 0.55 : 1.05), tall ? 0.5 : 0.36, [H * 0.23, W * 0.16, H * 0.23, W * 0.16]);
-      mode = 'close'; lit = [stand, end]; clear([A, B], c.pos, c.look); go(c, 3.4); await pause(0.35);
+      mode = 'close'; lit = [stand, end]; clear([A, B], c.pos, c.look); go(c, 3.4); await pause(0.35); if (left()) return;
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
     const goal = end.clone().addScaledVector(dir, t ? -t.wide * 0.18 : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
     // The defend move plays on every attack, whatever the position.
     if (def) { t.turn = Math.atan2(-dir.x, -dir.z); after(late / speed, () => play(t, 'defend', 0.12)); }
-    await pause(wait / speed);
-    play(m, 'attack', 0.12); m.turn = face;
+    await pause(wait / speed); if (left()) return;
+    play(m, 'attack', 0.12); m.turn = face; onAct?.(info.hit / speed);
     if (!calm) { const h = info.hit / speed, go = Math.min(h * 0.45, 0.4); vfx.charge(m, h * 0.8); if (!melee) after(h - go, () => vfx.fly(m, m.root.position.clone().addScaledVector(dir, m.wide * 0.35).setY(m.tall * 0.55), goal, go)); }
     const hit = info.hit / speed, from = A.at.clone(), run = Math.min(hit * 0.62, 0.5);
     const lunge = after(melee ? hit - run : 0, () => tween(melee ? run * 0.92 : Math.min(hit * 0.7, 0.6), (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * 0.35 : 0); }));
-    await pause(hit); await lunge;
+    if (!t && !calm) after(Math.max(0, hit - 0.35), () => { if (!left()) guard(end, dir, panes[1 - a[0]] ?? m.glow, 0.36); });
+    await pause(hit); await lunge; if (left()) return;
     const at = goal, lost = fall.includes('b');
-    sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1.2); if (!calm) vfx.strike(m, at, dir, lost || !t ? 1.6 : 1); ring(end, m.glow, 2.6); shine(at, m.glow, 34, 0.45);
-    if (!calm) { cam.shake = lost || !t ? 0.32 : 0.16; slow = 0.07; }
+    sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, (lost || !t ? 1.3 : 0.9) + weight * 0.7); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, 26 + weight * 26, 0.45);
+    if (!t && !calm) { shatter(end, dir, panes[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
+    if (!calm) { cam.shake = Math.max(lost || !t ? 0.16 : 0.1, 0.1 + weight * 0.38); slow = 0.04 + weight * 0.11; }
     if (t) { t.u.uFlash.value = 0.1; tween(0.1, (x) => { t.u.uFlash.value = 0.1 * (1 - x); }); const shove = lost ? 0.7 : 0.28; tween(0.55, (x) => { t.root.position.copy(B.at).addScaledVector(dir, shove * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (lost ? 1 : 1 - x)); }); }
     onHit?.();
-    await pause(0.3);
+    await pause(0.3); if (left()) return;
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); }
     if (fall.includes('a')) { field[a[0]][a[1]] = null; leave(A); }
     else {
       after(Math.max(info.seconds / speed - hit - 0.5, 0.1), () => { if (A.gone) return; const s = m.root.position.clone(); play(m, 'idle', 0.45); m.turn = m.face; tween(0.45, (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(s, A.at, e).setY(Math.sin(x * Math.PI) * 0.3); }).then(() => { m.mixer.timeScale = 1; }); });
     }
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? (G.guard[0] + G.guard[1]) / 2 : 0)) / speed - 0.3, 0.2), () => { if (B.gone) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); t.turn = t.face; t.root.position.copy(B.at); });
-    await pause(close ? (lost ? 0.85 : 0.6) : 0.25);
-    if (close) home();
-    await pause(close ? 0.45 : 0.2);
+    await pause(close ? (lost ? 0.85 : 0.6) : 0.25); if (left()) return;
+    if (close && linger) { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
+    await pause(linger ? 0.1 : close ? 0.45 : 0.2);
   }
 
   // ---- the loop
@@ -480,6 +535,7 @@ export function createWorld(canvas) {
     }
     chips.forEach((c, i) => { c.life -= dt; c.v.y -= 12 * dt; c.p.addScaledVector(c.v, dt); if (c.p.y < 0.05 && c.life > 0) { c.p.y = 0.05; c.v.y *= -0.35; } M.compose(c.p, Q.setFromEuler(E.set(clock * 7 + i, clock * 5, i)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); bits.setMatrixAt(i, M); });
     bits.instanceMatrix.needsUpdate = true;
+    if (splinters.some((c) => c.life > -0.2)) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
     if (dust) dust.material.uniforms.t.value = clock;
     time.value = clock;
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
@@ -491,10 +547,10 @@ export function createWorld(canvas) {
     const f = calm ? 1 : 1 - Math.exp(-want.quick * dt); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.shake *= Math.exp(-7 * dt);
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
     camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
-    vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt); aimSun();
+    vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
     canvas.style.opacity = 1 - veil;
   }
-  let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0;
+  let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
   function thrift(n) { spare = n; bloom.enabled = n < 1; if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
   // Close to a monster the shadows are drawn for it alone: four times as fine at the same cost.
   let lit = null, near = null;
@@ -516,17 +572,22 @@ export function createWorld(canvas) {
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, setGround, fight, present, seal, resize, home, show, step,
+    sync, setGround, fight, present, triumph, cast, seal, power, resize, home, reset, show, step,
     preload: (cards) => cards.reduce((q, c) => q.then(() => file(c)).catch(() => {}), Promise.resolve()),
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) { const s = z === 'grave' ? home0(p, 'grave') : spot(p, z, behindRow), w = CARD[0] / 2 + 0.25, h = CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
-    get mode() { return mode; }, get camera() { return camera; }, get field() { return field; }, set onframe(f) { tick = f; },
+    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, set onframe(f) { tick = f; },
     run() { if (on) return; on = true; requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; },
     draw() { composer.render(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
     quality(x) { auto = x === 'auto'; seen = late = 0; thrift(x === 'low' ? 4 : 0); }, get spare() { return spare; },
-    skip() { for (let i = 0; i < 40; i++) step(0.05); },
+    // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
+    async skip() {
+      if (hurry) return; hurry = true; const left = watch();
+      for (let i = 0, more = 2; i < 80 && more && !left(); i++) { if (mode === 'board') more--; for (let q = 0; q < 4; q++) step(0.05); await new Promise((ok) => setTimeout(ok)); }
+      hurry = false;
+    },
   };
 }
