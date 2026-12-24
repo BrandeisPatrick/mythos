@@ -18,9 +18,9 @@ m = Monster('tyrannode', 'Tyrannode, Firewall Rex', deck='Tech', attribute='LIGH
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
-WHITE, SHADE = '#fdfcff', '#a9a6e6'
-GRAPH, GRAPH2 = '#5a5fa8', '#241f52'
-FRAME, FRAME2 = '#150f33', '#3b347a'
+WHITE, SHADE = '#f4f6f9', '#aeb4be'  # the Tech deck has no hue: a white machine, colour only in its light
+GRAPH, GRAPH2 = '#5d636e', '#22252b'
+FRAME, FRAME2 = '#0f1114', '#363b44'
 CYAN, BLUE, VIOLET, PALE = '#1fe9ff', '#4c86ff', '#a93dff', '#effbff'
 GLOW = 'glow:#8fdcff'
 
@@ -233,9 +233,9 @@ def lit(g, t=None):
 
 white = lambda g: tone(g, 'bone', WHITE, SHADE, -.3, .85, .85)
 graph = lambda g: tone(g, 'metal', GRAPH, GRAPH2, -.6, .7, 1)
-gloss = lambda g: tone(g, 'gem', '#322c70', '#0e0a28', -.7, .4, 1)
+gloss = lambda g: tone(g, 'gem', '#262930', '#0b0c0f', -.7, .4, 1)
 rubber = lambda g: tone(g, 'skin', FRAME2, FRAME, -.95, .15, 1)
-pearl = lambda g: tone(g, 'bone', '#cfcdf6', '#7d78c8', -.2, 1, .9)
+pearl = lambda g: tone(g, 'bone', '#ccd1d9', '#7f8691', -.2, 1, .9)
 
 
 def disc(c, axis, R, d, bev=.018, seg=28):
@@ -831,4 +831,4 @@ clip('defend', 66, keys, lambda f: (0, .3, 1.9), fx=fx, wave=sway(2.5), guard=(1
      ik={'foot.L': {4: (0, 0, 0), 7: (.05, -.02, .16), 10: (.12, -.06, 0), 54: (.12, -.06, 0), 58: (.05, 0, .12), 62: (0, 0, 0)}})
 
 if __name__ == '__main__':
-    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3480', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.17, shift=(-.15, .0)))
+    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3f48', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.17, shift=(-.15, .0)))
