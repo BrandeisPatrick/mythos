@@ -155,18 +155,18 @@ limbs = []
 for q in (1, -1):
     limbs += [
         tube([(q * .10, -.24, .76), (q * .135, -.21, .62), (q * .15, -.15, .47), (q * .15, -.175, .29), (q * .15, -.20, .10)],
-             [(.085, .115), (.076, .096), (.054, .062), (.042, .045), (.044, .044)], sides=20, res=6),
-        tube([(q * .15, -.17, .062), (q * .15, -.25, .056), (q * .15, -.31, .04)], [.048, .060, .040], sides=18),
+             [(.096, .130), (.086, .108), (.054, .062), (.036, .039), (.042, .042)], sides=20, res=6),
+        tube([(q * .15, -.17, .062), (q * .15, -.25, .056), (q * .15, -.31, .04)], [.052, .068, .046], sides=18),
         tube([(q * .075, .34, .73), (q * .135, .27, .60), (q * .165, .20, .46), (q * .163, .31, .36), (q * .155, .43, .26)],
-             [(.095, .145), (.096, .130), (.066, .072), (.049, .052), (.038, .041)], sides=20, res=6),
-        tube([(q * .155, .435, .265), (q * .155, .41, .16), (q * .155, .37, .06)], [.037, .035, .042], sides=16),
-        tube([(q * .155, .37, .055), (q * .155, .30, .054), (q * .155, .24, .04)], [.043, .056, .038], sides=18),
+             [(.102, .155), (.106, .145), (.068, .076), (.043, .047), (.034, .037)], sides=20, res=6),
+        tube([(q * .155, .435, .265), (q * .155, .41, .16), (q * .155, .37, .06)], [.034, .031, .042], sides=16),
+        tube([(q * .155, .37, .055), (q * .155, .30, .054), (q * .155, .24, .04)], [.048, .064, .043], sides=18),
         tube([(q * .07, -.13, .85), (q * .16, -.11, .93), (HUB[0] * q, HUB[1], HUB[2])], [.075, .052, .042], sides=18),
     ]
-    for dx in (-.040, 0, .040):
+    for dx in (-.046, 0, .046):
         far = .012 if dx == 0 else 0
-        limbs.append(tube([(q * .15 + dx * .7, -.27, .045), (q * .15 + dx * 1.15, -.345 - far, .026)], [.030, .024], sides=12))
-        limbs.append(tube([(q * .155 + dx * .7, .27, .045), (q * .155 + dx * 1.15, .20 - far, .026)], [.029, .023], sides=12))
+        limbs.append(tube([(q * .15 + dx * .7, -.27, .045), (q * .15 + dx * 1.15, -.345 - far, .026)], [.033, .027], sides=12))
+        limbs.append(tube([(q * .155 + dx * .7, .27, .045), (q * .155 + dx * 1.15, .20 - far, .026)], [.032, .026], sides=12))
 tl = tube([(0, .36, .735)] + TAIL, [.115, .098, .076, .060, .047, .036, .027, .018], sides=20, res=8)
 body = fuse([torso, tl, *limbs], voxel=.0125, smooth=7, tris=34000)
 
@@ -216,7 +216,10 @@ at = lambda s: np.array([np.interp(s, DIST, LINE[:, k]) for k in range(3)])
 plate_shape = outline(.5, .55, .8)
 
 
-def dorsal(s, ang, l, w, lift, **kw):
+EDGE = [(0, ROSE), (.6, GOLD), (1, '#fff0d8')]
+
+
+def dorsal(s, ang, l, w, lift, mat='gem', **kw):
     """A plate that grows out of the skin at length s along the spine and points to the tail."""
     p, d = at(s), unit(at(s + .02) - at(s - .02))
     side = V(1, 0, 0)
@@ -228,7 +231,7 @@ def dorsal(s, ang, l, w, lift, **kw):
     n = unit(n - d * n.dot(d) * .6)
     fl = unit(d - n * n.dot(d))
     b = math.radians(lift)
-    g = glass(l, w, shape=plate_shape, **kw)
+    g = glass(l, w, **{'shape': plate_shape, **kw}).use(mat)
     g.aim(q - n * .012 - fl * l * .12, fl * math.cos(b) + n * math.sin(b), n * math.cos(b) - fl * math.sin(b))
     return ride(g, q)
 
@@ -236,13 +239,27 @@ def dorsal(s, ang, l, w, lift, **kw):
 L = DIST[-1]
 s, k = .07, 0
 HEART = float(DIST[np.argmin(np.abs(LINE[:, 1] + .13))])
+COLLAR = DIST[np.argmin(np.abs(LINE[:, 1] + .395) + (LINE[:, 2] < .8))]
 while s < L - .10:
     u = s / L
     size = np.interp(u, [0, .17, .33, .5, .75, 1], [.085, .13, .175, .165, .105, .055])
-    if abs(s + size * .4 - HEART) > .085:
+    if abs(s + size * .4 - HEART) > .085 and abs(s + size * .4 - COLLAR) > .05:
         dorsal(s, 0, size * 1.12, size * .86, np.interp(u, [0, .3, .6, 1], [30, 24, 20, 16]), thick=.034, rim=.011, lit='#c8e9fd', dark='#62b2ec')
     s += size * .62
     k += 1
+s = .10                                                    # a small row on each side of the neck, down to the collar
+while s < COLLAR - .075:
+    size = np.interp(s, [.10, COLLAR], [.062, .085])
+    for sg in (1, -1):
+        dorsal(s, sg * 58, size * 1.15, size * .8, 14, thick=.024, rim=.009, lit='#c4e8ff', dark='#62b2ec')
+    s += size * .74
+s = .085                                                   # pearl scutes down the throat and the chest
+while s < HEART - .11:
+    size = np.interp(s, [.08, COLLAR, HEART], [.088, .150, .175])
+    if abs(s + size * .4 - COLLAR) > .05:
+        dorsal(s, 180, size * 1.05, size * 1.02, 11, 'bone', thick=.030, rim=.010, shape=outline(.45, .7, .6), root='#cfd8ee',
+               lit='#fbf4f4', dark='#dde4f4', edge=EDGE)
+    s += size * .62
 s = HEART + .17
 while s < 1.36:
     size = np.interp(s, [HEART + .17, HEART + .32, .95, 1.36], [.080, .115, .11, .055])
@@ -261,6 +278,21 @@ for a, l, w in ((0, .34, .105), (34, .25, .08), (-34, .25, .08)):
 
 # ---------------------------------------------------------------- pink-gold: hub rings, flank line, heart prism
 metal = lambda g, a=ROSE, b=GOLD, ax='z': g.grad(a, b, ax).use('metal')
+c0, cd = at(COLLAR), unit(at(COLLAR + .03) - at(COLLAR - .03))   # collar with one prism gem
+cu = unit(np.cross(cd, V(1, 0, 0)))
+cu = cu if cu[2] > 0 else -cu
+loop = []
+for a in np.linspace(180, 540, 33):
+    a = math.radians(a)
+    q, n = seat(c0, cu * math.cos(a) + V(1, 0, 0) * math.sin(a))
+    loop.append(q + n * .004)
+m.add(metal(tube(loop, .0165, sides=12, res=4, cap='none')), bones=['chest', *neck], power=5)
+q, n = seat(c0, -cu)
+face = -cd
+ride(metal(lathe([(0, -.02), (.040, -.018), (.048, 0), (.044, .016), (.034, .012), (0, .010)], 30, res=3).scale(.9, 1.15, 1)).aim(q + n * .010, n, face), q)
+g = lathe([(.036, 0), (.031, .018), (.016, .030), (0, .032)], 8, sharp=8).scale(.9, 1.15, 1).grad('#5cc0ff', '#f4fbff').use('gem').surface('smooth')
+ride(g.aim(q + n * .022, n, face), q)
+
 wd = unit(HUB - V(.10, -.12, .88))
 cup = lathe([(.0, -.03), (.044, -.028), (.058, -.008), (.060, .012), (.050, .024), (.040, .020), (0, .018)], 28, res=3)
 m.add(metal(cup).aim(HUB + UP * .012, UP, wd), 'wing.L', mirror=True)
@@ -269,11 +301,11 @@ m.add(gem.aim(HUB + UP * .028, UP, wd), 'wing.L', mirror=True)
 
 for sg in (1, -1):
     pts = []
-    for y, z, a in ((.0, .75, 92), (.05, .75, 93), (.11, .75, 92), (.18, .745, 90), (.31, .735, 72), (.42, .735, 62), (.56, .715, 66), (.72, .67, 74)):
+    for y, z, a in ((.47, .732, 66), (.55, .715, 68), (.64, .695, 70), (.74, .665, 72), (.84, .637, 74), (.95, .612, 74)):
         a = math.radians(a)
         q, n = seat(V(0, y, z), V(sg * math.sin(a), 0, math.cos(a)))
         pts.append(q + n * .001)
-    g = tube(pts, [.004, .010, .0115, .0115, .011, .010, .008, .002], sides=10, res=8)
+    g = tube(pts, [.003, .009, .010, .009, .008, .002], sides=10, res=8)
     m.add(metal(g, ROSE, GOLD, 'y'), bones=['hips', 'chest', *tail], power=5)
 
 q, n = seat(at(HEART), V(0, .05, 1))                         # the heart prism, between the wings
@@ -286,13 +318,13 @@ ride(g.use('gem').surface('smooth').aim(q + n * .022, n, fwd), q)
 
 # ---------------------------------------------------------------- head
 HB = [(0, -.505, 1.245), (0, -.56, 1.285), (0, -.625, 1.296), (0, -.695, 1.278), (0, -.765, 1.252), (0, -.835, 1.234), (0, -.885, 1.228)]
-skull = tube(HB, [(.064, .064), (.100, .088), (.112, .092), (.092, .074), (.064, .050), (.047, .036), (.034, .026)], sides=28, res=8)
+skull = tube(HB, [(.064, .064), (.100, .090), (.112, .096), (.092, .082), (.064, .062), (.040, .042), (.016, .022)], sides=28, res=8)
 bits = [skull]
 for q in (1, -1):
     bits.append(ball((.050, .068, .050), 20, 14).move(q * .066, -.60, 1.262))          # cheek
-    bits.append(tube([(q * .034, -.78, 1.276), (q * .060, -.70, 1.330), (q * .088, -.62, 1.358), (q * .094, -.54, 1.345)],
-                     [.012, .020, .024, .012], sides=14))                                 # brow
-    bits.append(ball((.016, .020, .012), 14, 10).move(q * .022, -.868, 1.250))         # nostril mound
+    bits.append(tube([(q * .034, -.78, 1.276), (q * .060, -.70, 1.330), (q * .088, -.62, 1.358), (q * .108, -.515, 1.362)],
+                     [.012, .024, .031, .010], sides=14))                                 # brow
+    bits.append(ball((.010, .018, .009), 14, 10).move(q * .020, -.852, 1.262))         # nostril mound
 head = fuse(bits, voxel=.0072, smooth=6, tris=15000)
 c = np.tile(rgb(PEARL), (len(head.v), 1))
 head.col[:, :3] = c
@@ -300,11 +332,17 @@ head.tint(ICE, lambda v, n: smoothstep(v[:, 1], -.74, -.88) * .75 + smoothstep(n
 head.surface('smooth')
 m.add(head, 'head')
 jaw = tube([(0, -.60, 1.222), (0, -.68, 1.212), (0, -.76, 1.200), (0, -.83, 1.194), (0, -.868, 1.197)],
-           [(.074, .030), (.070, .026), (.050, .021), (.037, .017), (.024, .012)], sides=22, res=7).paint(MILK).surface('smooth')
+           [(.080, .036), (.073, .031), (.050, .024), (.032, .018), (.014, .010)], sides=22, res=7).paint(MILK).surface('smooth')
 m.add(jaw, 'jaw')
 mouth = tube([(0, -.62, 1.226), (0, -.72, 1.219), (0, -.80, 1.212), (0, -.852, 1.210)],
-             [(.066, .014), (.056, .014), (.038, .012), (.022, .008)], sides=18, res=5).paint('#c2476a').surface('smooth')
+             [(.066, .014), (.056, .014), (.034, .012), (.014, .007)], sides=18, res=5).paint('#c2476a').surface('smooth')
 m.add(mouth, 'jaw')
+
+for sg in (1, -1):                                         # jaw line: a clean ridge that ends in a crystal
+    g = tube([(sg * .028, -.835, 1.190), (sg * .052, -.755, 1.194), (sg * .076, -.675, 1.206), (sg * .088, -.60, 1.226)], [.004, .010, .013, .012], sides=12, res=6)
+    m.add(metal(g, GOLD, ROSE, 'y'), 'jaw')
+    d = unit(V(sg * .50, .85, -.05))
+    m.add(glass(.135, .052, thick=.028, rim=.009, shape=outline(.38, .5), root=SKY).aim(V(sg * .084, -.612, 1.226), d, V(sg, 0, .35)), 'jaw')
 
 HEADSKIN = BVHTree.FromPolygons([tuple(p) for p in head.v], [tuple(q) for q in head.f])
 
@@ -374,7 +412,7 @@ hd = ht[-1]
 m.add(metal(ring(.050, .014, 32, 12)).aim(HP[1], ht[1]), 'head')
 
 # A slim crystal along the bridge of the nose.
-g = glass(.185, .058, thick=.022, rim=.009, shape=outline(.35, .5, .7), root=SKY)
+g = glass(.175, .060, thick=.022, rim=.009, shape=outline(.35, .5, .7), root=SKY)
 p0 = np.array(HEADSKIN.ray_cast(Vector((0, -.70, 1.6)), Vector((0, 0, -1)))[0])
 p1 = np.array(HEADSKIN.ray_cast(Vector((0, -.86, 1.6)), Vector((0, 0, -1)))[0])
 m.add(g.aim(p0 + V(0, 0, .002), p1 - p0, V(0, -.3, 1)), 'head')
@@ -386,16 +424,18 @@ for (p, d, l, w) in ((V(.070, -.555, 1.335), V(.42, .84, .42), .33, .088), (V(.0
 m.add(glass(.13, .085, thick=.03, rim=.010, shape=plate_shape).aim(V(0, -.60, 1.368), V(0, .97, .06), V(0, -.1, 1)), 'head')
 
 # Claws.
-for dx in (-.040, 0, .040):
+for dx in (-.046, 0, .046):
     far = .012 if dx == 0 else 0
     for x, y, b in ((.15, -.345, 'ffoot.L'), (.155, .20, 'htoe.L')):
         cl = tube([(x + dx * 1.15, y - far + .008, .030), (x + dx * 1.2, y - far - .028, .027), (x + dx * 1.25, y - far - .055, .006)], [.017, .013, 0], sides=12)
         m.add(cl.grad('#8fd0ff', DEEP, (0, -1, 0)).use('gem').surface('smooth'), b, mirror=True)
-# One smooth guard on each shoulder, haunch and shin.
-for y, z, a, l, w, b, dr in ((-.235, .70, 88, .20, .115, 'fl1.L', V(0, .35, -.9)), (.30, .70, 82, .23, .13, 'hl1.L', V(.1, -.35, -.9))):
+# Layered crystal guards with a thin gold edge on each shoulder and hip.
+for y, z, a, l, w, b, dr in ((-.235, .665, 90, .17, .115, 'fl1.L', V(0, .30, -.9)), (-.245, .735, 84, .17, .135, 'fl1.L', V(0, .25, -.9)),
+                             (.285, .640, 92, .19, .125, 'hl1.L', V(.1, -.35, -.9)), (.305, .715, 82, .20, .150, 'hl1.L', V(.1, -.30, -.9))):
     q, n = seat(V(0, y, z), V(math.sin(math.radians(a)), 0, math.cos(math.radians(a))))
     d = unit(dr - n * n.dot(dr))
-    m.add(glass(l, w, thick=.034, rim=.011, shape=outline(.4, .6)).aim(q + n * .004 - d * l * .30, unit(d + n * .12), n), b, mirror=True)
+    up_ = .014 if z > .70 else .004
+    m.add(glass(l, w, thick=.032, rim=.010, shape=outline(.4, .6), edge=EDGE, lit='#c8e9fd', dark='#62b2ec').aim(q + n * up_ - d * l * .30, unit(d + n * .14), n), b, mirror=True)
 
 # ---------------------------------------------------------------- wing blades
 BW = [.172, .182, .176, .164, .146]
@@ -427,7 +467,7 @@ def low(p):
 def headed(p):
     p = np.array(p, float)
     y = p[..., 1]
-    p[..., 1] = np.where(y < -.66, -.66 + (y + .66) * .84, y) - .07
+    p[..., 1] = np.where(y < -.66, -.66 + (y + .66) * .70, y) - .07
     p[..., 0] *= 1.07
     p[..., 2] -= .06
     return low(p)
@@ -441,9 +481,10 @@ m.bones = {b: ((headed if b in ('head', 'jaw') else low)(h), (headed if b in ('h
 HUB, HT, MOUTH = low(HUB), headed(HT), headed(V(0, -.85, 1.214))
 
 # ---------------------------------------------------------------- posing
-STANCE = {'chest': (-3, 0, 0), 'neck1': (-4, 0, 0), 'neck3': (4, 0, 0), 'head': (5, 0, 0),
-          'tail1': (6, 0, 7), 'tail2': (0, 0, 13), 'tail3': (0, 0, 14), 'tail4': (-6, 0, -10), 'tail5': (-6, 0, -20), 'tail6': (0, 0, -18)}
-m.stance(STANCE)
+OLD = {'chest': (-3, 0, 0), 'neck1': (-4, 0, 0), 'neck3': (4, 0, 0), 'head': (5, 0, 0)}   # the poses below are drawn on this
+BODY = ['hips', 'chest', *neck, 'head']
+STANCE = {'hips': dict(loc=(0, .03, -.045), rot=(6, 0, 0)), 'chest': (7, 0, 0), 'neck1': (-12, 0, 5), 'neck2': (-8, 0, 8), 'neck3': (2, 0, 6), 'head': (8, 5, 10),
+          'tail1': (2, 0, 10), 'tail2': (-4, 0, 17), 'tail3': (-5, 0, 22), 'tail4': (-8, 0, 20), 'tail5': (-9, 0, 24), 'tail6': (-6, 0, 24)}
 R3 = lambda r: np.array(Euler([math.radians(a) for a in r], 'XYZ').to_matrix())
 
 
@@ -453,9 +494,10 @@ def fk(pose, bone):
     R0, f0 = fk(pose, par) if par else (np.eye(3), lambda p: np.asarray(p, float))
     k = pose.get(bone, {})
     k = k if isinstance(k, dict) else {'rot': k}
-    st = STANCE.get(bone, (0, 0, 0))
-    R = R3(k.get('rot', (0, 0, 0))) @ R3(st)
-    loc = np.asarray(k.get('loc', (0, 0, 0)), float)
+    st = STANCE.get(bone, {})
+    st = st if isinstance(st, dict) else {'rot': st}
+    R = R3(k.get('rot', (0, 0, 0))) @ R3(st.get('rot', (0, 0, 0)))
+    loc = np.asarray(k.get('loc', (0, 0, 0)), float) + np.asarray(st.get('loc', (0, 0, 0)), float)
     return R0 @ R, lambda p: f0(h + loc + R @ (np.asarray(p, float) - h))
 
 
@@ -465,6 +507,45 @@ def turn(pose, bone, R):
     e = Matrix((R0.T @ R).tolist()).to_euler('XYZ')
     pose[bone] = tuple(math.degrees(a) for a in e)
 
+
+angles = lambda R: tuple(math.degrees(a) for a in Matrix(R.tolist()).to_euler('XYZ'))
+
+
+def placed(pose):
+    """A body pose drawn on OLD, as keys on top of the stance."""
+    out = dict(pose)
+    for b in BODY:
+        k = pose.get(b, {})
+        k = k if isinstance(k, dict) else {'rot': k}
+        st = STANCE.get(b, {})
+        st = st if isinstance(st, dict) else {'rot': st}
+        R = R3(k.get('rot', (0, 0, 0))) @ R3(OLD.get(b, (0, 0, 0)))
+        out[b] = dict(rot=angles(R @ R3(st.get('rot', (0, 0, 0))).T),
+                      loc=tuple(np.asarray(k.get('loc', (0, 0, 0)), float) - np.asarray(st.get('loc', (0, 0, 0)), float)))
+    return out
+
+
+def plant(a, b, e, kids, step):
+    """Bend a leg of the stance so that its end stands where it was drawn, plus a step."""
+    P, K0, E0 = m.bones[a][0], m.bones[b][0], m.bones[e][0]
+    R0, f0 = fk({}, m.bones[a][2])
+    P1, E1 = f0(P), E0 + V(*step)
+    la, lb = np.linalg.norm(K0 - P), np.linalg.norm(E0 - K0)
+    d = E1 - P1
+    D = min(np.linalg.norm(d), (la + lb) * .999)
+    u_ = unit(d)
+    pole = (K0 - P) - (E0 - P) * ((K0 - P) @ (E0 - P)) / ((E0 - P) @ (E0 - P))
+    pole = unit(pole - u_ * pole.dot(u_))
+    x = (la * la + D * D - lb * lb) / (2 * D)
+    K1 = P1 + u_ * x + pole * math.sqrt(max(la * la - x * x, 0))
+    spin = lambda v0, v1: np.array(Vector(v0).rotation_difference(Vector(v1)).to_matrix())
+    Ra, Rb = spin(K0 - P, K1 - P1), spin(E0 - K0, E1 - K1)
+    STANCE[a], STANCE[b], STANCE[e] = angles(R0.T @ Ra), angles(Ra.T @ Rb), angles(Rb.T)
+
+
+for sd_, f_, h_ in (('.L', (.035, -.10, 0), (.03, -.05, 0)), ('.R', (-.035, .02, 0), (-.03, .07, 0))):
+    plant('fl1' + sd_, 'fl2' + sd_, 'ffoot' + sd_, (), f_)
+    plant('hl1' + sd_, 'hl2' + sd_, 'hmeta' + sd_, (), h_)
 
 frame = lambda d, n: np.stack([unit(d), unit(n - unit(d) * unit(d).dot(n)), np.cross(unit(d), unit(n - unit(d) * unit(d).dot(n)))], 1)
 
@@ -490,6 +571,7 @@ def fan(pose, u, w, angs, bend=0.0):
     return blades(pose, ds, [n] * 5, bend)
 
 
+m.stance(STANCE)
 m.ik('ff.L', ('fl1.L', 'fl2.L', 'ffoot.L'))
 m.ik('ff.R', ('fl1.R', 'fl2.R', 'ffoot.R'))
 m.ik('hf.L', ('hl1.L', 'hl2.L', 'hmeta.L'))
@@ -499,21 +581,21 @@ m.ik('hf.R', ('hl1.R', 'hl2.R', 'hmeta.R'))
 wag = lambda amp, cyc=1, lag=.10: dict(bones=tail, axis='z', amp=amp, cycles=cyc, lag=lag)
 open_ = fan({'hips': dict(loc=(0, .01, -.018)), 'chest': (2, 0, 0), **both('wing', 0, 5, 0)}, (.86, -.16, .47), (.0, .92, .30), [-18, 7, 32, 57, 82])
 m.clip('idle', 80, {
-    20: {'head': (4, 10, 12), 'neck2': (0, 0, 7)},
-    34: {'head': (5, 12, 14), 'neck2': (0, 0, 8)},
+    20: {'head': (4, 8, 8), 'neck2': (0, 0, 5)},
+    34: {'head': (5, 9, 9), 'neck2': (0, 0, 5)},
     40: open_,
-    58: {'head': (-3, -4, -8), 'neck2': (0, 0, -6)},
+    58: {'head': (-3, -10, -20), 'neck2': (0, 0, -14)},
 }, wave=[wag(7)], loop=True)
 
 # ---- attack
-c1 = fan({'hips': dict(loc=(0, .08, -.10), rot=(4, 0, 0)), 'chest': (8, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-8, 0, 0), 'neck3': (8, 0, 0),
-          'head': (12, 0, 0), **both('wing', -8, -14, 0)}, (.72, .05, .70), (.05, .85, .45), [-22, 6, 34, 62, 88])
-c2 = fan({'hips': dict(loc=(0, .19, -.20), rot=(3, 0, 0)), 'chest': (9, 0, 0), 'neck1': (-28, 0, 0), 'neck2': (-16, 0, 0), 'neck3': (18, 0, 0),
-          'head': (30, 0, 0), 'jaw': (4, 0, 0), **both('wing', -10, -18, 0)}, (.66, .10, .76), (.02, .80, .52), [-24, 6, 36, 66, 94])
-fire = fan({'hips': dict(loc=(0, -.14, -.11), rot=(3, 0, 0)), 'chest': (4, 0, 0), 'neck1': (24, 0, 0), 'neck2': (14, 0, 0), 'neck3': (-14, 0, 0),
-            'head': (-30, 0, 0), 'jaw': (30, 0, 0), **both('wing', 12, 6, 14)}, (.70, .55, .50), (-.25, .85, .50), [-20, 0, 20, 40, 60])
-hold = fan({'hips': dict(loc=(0, -.09, -.105), rot=(2, 0, 0)), 'chest': (3, 0, 0), 'neck1': (20, 0, 0), 'neck2': (13, 0, 0), 'neck3': (-12, 0, 0),
-            'head': (-27, 0, 0), 'jaw': (27, 0, 0), **both('wing', 10, 4, 12)}, (.72, .48, .52), (-.2, .85, .50), [-22, 0, 22, 44, 66])
+c1 = fan(placed({'hips': dict(loc=(0, .08, -.10), rot=(4, 0, 0)), 'chest': (8, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-8, 0, 0), 'neck3': (8, 0, 0),
+          'head': (12, 0, 0), **both('wing', -8, -14, 0)}), (.72, .05, .70), (.05, .85, .45), [-22, 6, 34, 62, 88])
+c2 = fan(placed({'hips': dict(loc=(0, .19, -.20), rot=(3, 0, 0)), 'chest': (9, 0, 0), 'neck1': (-28, 0, 0), 'neck2': (-16, 0, 0), 'neck3': (18, 0, 0),
+          'head': (30, 0, 0), 'jaw': (4, 0, 0), **both('wing', -10, -18, 0)}), (.66, .10, .76), (.02, .80, .52), [-24, 6, 36, 66, 94])
+fire = fan(placed({'hips': dict(loc=(0, -.14, -.11), rot=(3, 0, 0)), 'chest': (4, 0, 0), 'neck1': (24, 0, 0), 'neck2': (14, 0, 0), 'neck3': (-14, 0, 0),
+            'head': (-30, 0, 0), 'jaw': (30, 0, 0), **both('wing', 12, 6, 14)}), (.70, .55, .50), (-.25, .85, .50), [-20, 0, 20, 40, 60])
+hold = fan(placed({'hips': dict(loc=(0, -.09, -.105), rot=(2, 0, 0)), 'chest': (3, 0, 0), 'neck1': (20, 0, 0), 'neck2': (13, 0, 0), 'neck3': (-12, 0, 0),
+            'head': (-27, 0, 0), 'jaw': (27, 0, 0), **both('wing', 10, 4, 12)}), (.72, .48, .52), (-.2, .85, .50), [-22, 0, 22, 44, 66])
 TIP = fk(fire, 'head')[1](MOUTH)
 hd = unit(headed(HP[-1]) - headed(HP[-2]))
 print('mouth at the hit', TIP.round(2), 'muzzle points', (fk(fire, 'head')[0] @ V(0, -1, 0)).round(2))
@@ -605,10 +687,10 @@ for f, p in fxk.items():
 m.clip('attack', 70, keys, wave=[wag(8, 2)], hit=34)
 
 # ---- defend: the hubs swing out and forward, the blades close as meridians of a shell between them
-g1 = fan({'hips': dict(loc=(0, .04, -.03)), 'chest': (-4, 0, 0), 'head': (4, 0, 0), **both('wing', -6, -14, -6)},
+g1 = fan(placed({'hips': dict(loc=(0, .04, -.03)), 'chest': (-4, 0, 0), 'head': (4, 0, 0), **both('wing', -6, -14, -6)}),
          (.60, -.25, .76), (.0, .90, .40), [-26, 2, 30, 58, 86])
-crouch = {'hips': dict(loc=(0, .17, -.20), rot=(7, 0, 0)), 'chest': (12, 0, 0), 'neck1': (-31, 0, 0), 'neck2': (-55, 0, 0), 'neck3': (54, 0, 0),
-          'head': (10, 0, 0), **both('wing', 0, 30, -36)}
+crouch = placed({'hips': dict(loc=(0, .17, -.20), rot=(7, 0, 0)), 'chest': (12, 0, 0), 'neck1': (-31, 0, 0), 'neck2': (-55, 0, 0), 'neck3': (54, 0, 0),
+          'head': (10, 0, 0), **both('wing', 0, 30, -36)})
 ELEV = [80, 56, 32, 9, -14]
 
 
@@ -630,7 +712,7 @@ def shell(p, out=.12, bend=72):
 
 
 shut = shell(crouch)
-push = shell({**crouch, 'hips': dict(loc=(0, .23, -.26), rot=(5, 0, 0)), 'head': (14, 0, 0)}, .10, 74)
+push = shell({**crouch, **{b: v for b, v in placed({'hips': dict(loc=(0, .23, -.26), rot=(5, 0, 0)), 'head': (14, 0, 0)}).items() if b in ('hips', 'head')}}, .10, 74)
 hub = fk(shut, 'wing.L')[1](HUB)
 print('hub in the dome', hub.round(2))
 reach(shut, ('nose', 'head', headed(V(0, -.89, 1.23))), ('horn root', 'head', headed(V(0, -.67, 1.43))), ('horn tip', 'head', HT), ('elbow', 'fl1.L', m.bones['fl1.L'][1]))
@@ -663,4 +745,4 @@ for f_, p in fxk.items():
 m.clip('defend', 62, keys, wave=[wag(6, 1)], guard=(14, 44))
 
 if __name__ == '__main__':
-    m.finish(ao=.5, ao_tint='#8c96c8', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.36, shift=(-.165, -.078)))
+    m.finish(ao=.5, ao_tint='#8c96c8', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.2, shift=(-.092, -.05)))
