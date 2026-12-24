@@ -563,8 +563,8 @@ def hoop(R, w, col, al=1.0, sides=48, sq=0.0):
     return grid([d * (R - w), d * (R - w * .4), d * R], [col, PALE, col], [0, al, al * .8], True)
 
 
-FACE = unit(V(0, .50, 1))  # effects lean back a little, so that the battle camera sees their faces
-place = lambda g, p: g.aim(p, FACE, (0, -1, 0))
+# flat effects lie back so far that both battle cameras, front and rear, see their face
+place = lambda g, p: g.aim(p, unit((0, .87, .50)), (0, -.50, .87))
 
 # roar: two rings of data tiles
 MOUTH = V(0, -2.75, 2.85)
@@ -831,4 +831,4 @@ clip('defend', 66, keys, lambda f: (0, .3, 1.9), fx=fx, wave=sway(2.5), guard=(1
      ik={'foot.L': {4: (0, 0, 0), 7: (.05, -.02, .16), 10: (.12, -.06, 0), 54: (.12, -.06, 0), 58: (.05, 0, .12), 62: (0, 0, 0)}})
 
 if __name__ == '__main__':
-    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3480', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.0, shift=(-.13, .0)))
+    m.finish(ao=.30, ao_dist=.5, ao_tint='#3a3480', card=dict(clip='attack', frame=39, yaw=38, pitch=6, zoom=1.17, shift=(-.15, .0)))

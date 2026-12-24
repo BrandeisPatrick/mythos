@@ -374,6 +374,7 @@ for i, (a, b, c) in enumerate(LEGS):
          cream(tube([c + V(0, 0, .02), c + V(-.012, -.018, -.045), c + V(-.045, -.045, -.085)], [(.022, .022), (.017, .017), (0, 0)], 12, 4)))
 
 # ================================================================ effects kit
+TILT = unit((0, .87, .50)), (0, -.50, .87)  # flat effects lie back so far that both battle cameras, front and rear, see their face
 YEL, PALE, AMB = MINT, '#eafff8', '#ffb400'
 
 
@@ -502,33 +503,33 @@ for i in range(SI):
     n = f'fx_sight{i}'
     m.bone(n, c, c + V(0, 0, .1), 'root')
     R = .20 + .055 * i
-    m.add(hexframe(R, .075, 1, .24).aim(c, unit(V(0, .45, 1)), (0, -1, 0)), n)
-    m.add(hexframe(R * .48, .045, .95, 0, turn=0).aim(c, unit(V(0, .45, 1)), (0, -1, 0)), n)
+    m.add(hexframe(R, .075, 1, .24).aim(c, *TILT), n)
+    m.add(hexframe(R * .48, .045, .95, 0, turn=0).aim(c, *TILT), n)
 m.bone('fx_lock', TG, TG + V(0, 0, .1), 'root')
 lk = [hexframe(.86, .12, 1, .14)]
 for k in range(6):
     a = 60 * k
     lk.append(Geo([(.62, 0, 0), (1.02, 0, -.11), (.95, 0, 0), (1.02, 0, .11)], [(0, 1, 2), (0, 2, 3)], mat='fx').paint(AMB, .95).rot(0, -a, 0))
 for g in lk:
-    m.add(g.aim(TG, unit(V(0, .55, 1)), (0, -1, 0)), 'fx_lock')
+    m.add(g.aim(TG, *TILT), 'fx_lock')
 
 # muzzle flash and hits
 for i in range(3):
     m.bone(f'fx_flash{i}', MZ, MZ + V(0, 0, .1), 'root')
     for g in (star(.42, .08, 6, 15 * i), star(.30, .07, 3, 20 * i, AMB).move(0, -.01, 0)):
-        m.add(g.aim(MZ, unit(V(0, .5, 1)), (0, -1, 0)), f'fx_flash{i}')
+        m.add(g.aim(MZ, *TILT), f'fx_flash{i}')
 HITS = [TG + V(-.30, .1, .15), TG + V(.32, 0, .05), TG + V(0, -.1, -.08)]
 for i, h in enumerate(HITS):
     m.bone(f'fx_hit{i}', h, h + V(0, 0, .1), 'root')
     s = (.8, .85, 1.25)[i]
     for g in (hexframe(.62 * s, .10 * s, 1, .22), star(1.0 * s, .15 * s, 6, 0), star(.62 * s, .14 * s, 6, 30, AMB).move(0, -.02, 0)):
-        m.add(g.aim(h, unit(V(0, .55, 1)), (0, -1, 0)), f'fx_hit{i}')
+        m.add(g.aim(h, *TILT), f'fx_hit{i}')
 cells = []
 for k in range(8):  # little cells fly off the last hit
     a = math.radians(45 * k + 10)
     n = f'fx_cell{k}'
     m.bone(n, HITS[2], HITS[2] + V(0, 0, .1), 'root')
-    m.add(hexframe(.12, .045, 1, .35, MINT if k % 2 else AMB).aim(HITS[2], unit(V(0, .5, 1)), (0, -1, 0)), n)
+    m.add(hexframe(.12, .045, 1, .35, MINT if k % 2 else AMB).aim(HITS[2], *TILT), n)
     cells.append((n, V(math.cos(a) * 1.15, -.1 + .35 * math.sin(a), .85 * math.sin(a) + .1)))
 
 # twelve drones, each the heart of one cell of the comb: columns of 2, 3, 2, 3, 2
@@ -664,4 +665,4 @@ fx.append(dict(bone='fx_wave', start=28, peak=33, hold=33, end=37, scale=1.2))
 clip('defend', 64, keys, lambda f: (0, .15, 1.1), fx=fx, wave=dang, beat=5, guard=(15, 46))
 
 if __name__ == '__main__':
-    m.finish(ao=.28, ao_dist=.3, ao_tint='#5a3a4a', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.2, shift=(.04, -.03)))
+    m.finish(ao=.28, ao_dist=.3, ao_tint='#5a3a4a', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12, shift=(.0, -.03)))
