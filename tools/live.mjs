@@ -15,7 +15,7 @@ try {
   const end = Date.now() + o.secs * 1000; let last = '', n = 0;
   while (Date.now() < end) {
     const r = await p.evaluate(() => {
-      const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.textContent === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)'), vs = q('.vs').map((x) => x.textContent).join(' | ');
+      const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.dataset.act === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)'), vs = q('.vs').map((x) => x.textContent).join(' | ');
       const state = `${document.body.className} ${game.world.mode}${document.getElementById('harm').textContent ? ' harm' : ''}`;
       if (game.d.winner !== null) return ['done', state, vs]; if (game.busy || game.d.player !== game.me) return ['wait', state, vs];
       const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');

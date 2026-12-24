@@ -7,7 +7,7 @@
 // With ?net=local two tabs of one browser talk without the internet, for tests.
 import { STYLES } from './rules.js';
 
-export const VERSION = 3; // raise it whenever old and new pages could no longer play together
+export const VERSION = 5; // raise it whenever old and new pages could no longer play together
 export const ACTIONS = new Set(['summon', 'play', 'attack', 'turn', 'finish', 'resign']); // those of Duel.do, and giving up
 const LETTERS = 'ACDEFGHJKMNPQRTUWXY34679', PREFIX = 'mythos-duel-'; // nothing that looks like something else
 const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'];
@@ -44,6 +44,7 @@ export function cleanAction(x) {
   if (x.id !== undefined) { if (!whole(x.id, 9999)) return null; o.id = x.id; }
   for (const k of ['z', 't']) if (x[k] !== undefined) { if (x[k] !== null && !whole(x[k], 4)) return null; o[k] = x[k]; }
   if (x.hidden !== undefined) { if (typeof x.hidden !== 'boolean') return null; o.hidden = x.hidden; }
+  if (x.to !== undefined) { if (!whole(x.to, 4)) return null; o.to = x.to; }
   if (x.tributes !== undefined) {
     if (!Array.isArray(x.tributes) || x.tributes.length > 5 || !x.tributes.every((z) => whole(z, 4)) || new Set(x.tributes).size !== x.tributes.length) return null;
     o.tributes = [...x.tributes];

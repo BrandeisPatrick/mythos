@@ -10,6 +10,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BASE, GROUNDS, DECK } from '../viewer/look.js';
+import { createCards, THICK } from './cards.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
@@ -189,58 +190,71 @@ export function createWorld(canvas) {
     dust.frustumCulled = false; dust.renderOrder = 6; scene.add(dust);
   }
 
-  // ---- cards on the stone
-  const flat = new THREE.PlaneGeometry(...CARD).rotateX(-Math.PI / 2), faces = new Map();
-  function paint(key, draw) { // small canvas pictures: card faces and the back
-    if (!faces.has(key)) {
-      const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c); c.width = 256; c.height = 366; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-      faces.set(key, t); draw(c.getContext('2d'), () => { t.needsUpdate = true; });
-    }
-    return faces.get(key);
+  // ---- cards on the stone: real slabs that are thrown, land, turn over and burn away
+  const cards = createCards(loader), LIE = THICK / 2 + 0.012;
+  const mild = (t) => t * t * (3 - 2 * t);
+  // Lays a card at a place. from: where it comes flying from, or nothing if it simply lies there.
+  function lay(face, at, p, { hidden = false, side = false, from = null } = {}) {
+    const o = cards.make(face), yaw = (p ? Math.PI : 0) + (side ? Math.PI / 2 : 0), roll = hidden ? Math.PI : 0; o.rotation.order = 'YXZ'; o.at = at.clone().setY(LIE); o.yaw = yaw; o.roll = roll; scene.add(o); pose(o, 1);
+    if (!from || calm) return o;
+    const a = from.clone(), high = 2.4, turn = (p ? -1 : 1) * (1.1 + Math.random() * 0.5); o.position.copy(a);
+    o.landed = tween(0.5, (t) => { const e = 1 - (1 - t) ** 2.2; o.position.lerpVectors(a, o.at, e); o.position.y = lerp(a.y, LIE, t * t) + high * Math.sin(Math.PI * t) * (1 - t * 0.55); o.rotation.set((1 - mild(t)) * (p ? 0.9 : -0.9), yaw + turn * (1 - e), roll + (1 - e) * turn * 0.5); })
+      .then(() => { pose(o, 1); if (o.parent) { puff(o.at); cam.shake = Math.max(cam.shake, 0.05); } });
+    return o;
   }
-  const rule = (g, c, w, i) => { g.strokeStyle = c; g.lineWidth = w; g.strokeRect(i, i, 256 - 2 * i, 366 - 2 * i); };
-  const back = () => paint('back', (g, done) => { g.fillStyle = '#17131c'; g.fillRect(0, 0, 256, 366); const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, 256, 366); done(); }; im.src = 'assets/ui/back.webp'; });
-  const front = (card) => paint(card.slug, (g, done) => {
-    const [bg] = DECK[card.deck] ?? ['#444'];
-    g.fillStyle = bg; g.fillRect(0, 0, 256, 366); g.fillStyle = '#0d0a10'; g.fillRect(16, 16, 224, 270); rule(g, '#a8854a', 6, 4);
-    const s = g.createRadialGradient(128, 150, 10, 128, 150, 160); s.addColorStop(0, `color-mix(in oklab, ${bg} 70%, white)`); s.addColorStop(1, `color-mix(in oklab, ${bg} 45%, black)`); g.fillStyle = s; g.fillRect(18, 18, 220, 266);
-    g.fillStyle = '#0d0a10'; g.fillRect(16, 298, 224, 52); g.fillStyle = '#e8d6ae'; g.font = '700 30px Grenze, Georgia, serif'; g.textAlign = 'center'; g.fillText(card.name.split(',')[0], 128, 334, 210); done();
-    const im = new Image(); im.onload = () => { const k = Math.min(214 / im.width, 258 / im.height); g.drawImage(im, 128 - im.width * k / 2, 151 - im.height * k / 2, im.width * k, im.height * k); done(); };
-    if (card.card) im.src = `${BASE}${card.slug}/${card.card}`;
-  });
-  function lay(tex, at, p, side) {
-    const o = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.22, transparent: true }));
-    o.position.copy(at).setY(0.03); o.rotation.y = (p ? Math.PI : 0) + (side ? Math.PI / 2 : 0); o.receiveShadow = true; scene.add(o); return o;
+  function pose(o) { o.position.copy(o.at); o.rotation.set(0, o.yaw, o.roll); }
+  // Turns a card over or across: it is lifted, turned in the air and set down.
+  function turnCard(o, p, { hidden, side }) {
+    const y0 = o.yaw, r0 = o.roll; o.yaw = (p ? Math.PI : 0) + (side ? Math.PI / 2 : 0); o.roll = hidden ? Math.PI : 0; if (calm) return pose(o);
+    const y1 = o.yaw, r1 = o.roll, high = r0 === r1 ? 0.25 : 1.35; o.landed = tween(r0 === r1 ? 0.3 : 0.5, (t) => { const e = mild(t); o.position.y = LIE + high * Math.sin(Math.PI * t); o.rotation.set(0, lerp(y0, y1, e), lerp(r0, r1, e)); }).then(() => pose(o));
+  }
+  function burn(o, color = '#ffd27a') {
+    if (calm || !o.body.visible) { scene.remove(o); o.dispose(); return; }
+    sparks(o.at, 0.4, new THREE.Color(color), 16, 0.6); const y = o.position.y;
+    tween(0.5, (t) => { o.position.y = y + t * 1.1; o.rotation.x = t * 0.5; o.shine(1.6 * Math.sin(Math.PI * Math.min(1, t * 1.4))); o.clear(1 - mild(t)); }).then(() => { scene.remove(o); o.dispose(); });
+  }
+  function puff(at) { // the air a card pushes away as it lands
+    const o = add(new THREE.Mesh(edgeRing, new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.3, depthWrite: false }))); o.position.copy(at).setY(0.03);
+    tween(0.35, (t) => { o.scale.setScalar(1 + t * 0.55); o.material.opacity = 0.3 * (1 - t) ** 2; }).then(() => { scene.remove(o); o.material.dispose(); });
   }
 
   // Once its monster stands, a card has dissolved into light: only its outline stays, across for defence.
   const outline = new THREE.ShapeGeometry((() => { const [w, h] = CARD.map((x) => x / 2), s = new THREE.Shape([[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => new THREE.Vector2(x, y))), k = 0.055; s.holes.push(new THREE.Path([[-w + k, -h + k], [-w + k, h - k], [w - k, h - k], [w - k, -h + k]].map(([x, y]) => new THREE.Vector2(x, y)))); return s; })()).rotateX(-Math.PI / 2);
+  const edgeRing = outline.clone().scale(1.02, 1, 1.02);
   function fade(s, now) {
     const o = s.tile, line = new THREE.Mesh(outline, new THREE.MeshBasicMaterial({ color: s.m.glow.clone().lerp(new THREE.Color('#fff'), 0.25).multiplyScalar(1.3), transparent: true, opacity: 0, depthWrite: false }));
-    line.position.y = 0.012; o.add(line);
-    tween(now || calm ? 0.01 : 0.9, (t) => { o.material.opacity = 1 - smooth(t, 0.15, 1); o.material.emissiveIntensity = 0.22 + 2.2 * Math.sin(Math.PI * Math.min(t * 1.3, 1)); line.material.opacity = 0.85 * t; }).then(() => { o.receiveShadow = false; });
+    o.add(line); o.faded = true;
+    tween(now || calm ? 0.01 : 0.9, (t) => { o.clear(1 - smooth(t, 0.15, 1)); o.shine(2 * Math.sin(Math.PI * Math.min(t * 1.3, 1))); line.material.opacity = 0.85 * t; });
   }
 
-  // The deck and the fallen lie beside the zones, as high as they have cards.
-  const edge = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 4; c.height = 64; for (let y = 0; y < 64; y++) { g.fillStyle = y % 4 < 2 ? '#d9cdb4' : '#4a3f35'; g.fillRect(0, y, 4, 1); } return c; })()), piles = [{}, {}];
-  edge.wrapT = THREE.RepeatWrapping; edge.colorSpace = THREE.SRGBColorSpace;
-  function pile(p, kind, n, tex) {
-    const old = piles[p][kind]; if (old?.n === n) return;
-    if (old) { scene.remove(old.o); old.side.map.dispose(); old.side.dispose(); old.o.geometry.dispose(); old.o.material[2].dispose(); } piles[p][kind] = null;
+  // The deck and the fallen lie beside the zones, as high as they have cards; the one that fell last lies open on top.
+  const piles = [{}, {}], home0 = (p, kind) => { const k = p ? -1 : 1; return V(k * 3 * PITCH, 0, k * (kind === 'deck' ? BACK : ROW)); };
+  function pile(p, kind, n, top) {
+    const old = piles[p][kind], key = `${n} ${top?.slug ?? top?.kind ?? ''}`; if (old?.key === key) return;
+    if (old) { scene.remove(old.o); old.o.traverse((x) => x.isInstancedMesh && x.dispose()); old.top?.dispose(); } piles[p][kind] = null;
+    if (old && kind === 'deck' && old.n - n > 0 && old.n - n < 3 && !calm && W > H) for (let i = 0; i < old.n - n; i++) after(i * 0.16, () => dealt(p, old.o.high));
     if (!n) return;
-    const h = n * 0.028, side = new THREE.MeshStandardMaterial({ map: edge.clone(), roughness: 0.8 }), top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: '#fff', emissiveMap: tex, emissiveIntensity: 0.18 });
-    side.map.repeat.set(1, n / 16); const o = new THREE.Mesh(new THREE.BoxGeometry(CARD[0], h, CARD[1]), [side, side, top, side, side, side]), k = p ? -1 : 1;
-    o.position.set(k * 3 * PITCH, h / 2 + 0.01, k * (kind === 'deck' ? BACK : ROW)); o.rotation.y = (p ? Math.PI : 0) + (kind === 'deck' ? 0 : 0.09); o.castShadow = o.receiveShadow = true; o.visible = W > H; scene.add(o);
-    piles[p][kind] = { o, n, side };
+    const o = new THREE.Group(), pack = kind === 'deck' ? cards.stack(n, true) : n > 1 ? cards.stack(n - 1, false) : null; if (pack) o.add(pack); o.high = pack?.high ?? 0;
+    let last = null; if (kind !== 'deck') { last = cards.make(top); last.position.y = o.high + THICK / 2; last.rotation.y = 0.06; o.add(last); }
+    o.position.copy(home0(p, kind)).setY(0.01); o.rotation.y = (p ? Math.PI : 0) + (kind === 'deck' ? 0 : 0.09); o.visible = W > H; scene.add(o);
+    piles[p][kind] = { o, n, key, top: last };
+  }
+  // A card leaves the deck for the hand of its owner.
+  function dealt(p, high) {
+    const o = cards.make(null), a = home0(p, 'deck').setY(high + 0.1), b = V(p ? 2 : -1, p ? 3 : 4.5, p ? -BACK - 6 : BACK + 5.5); o.rotation.order = 'YXZ'; scene.add(o);
+    tween(0.55, (t) => { const e = mild(t); o.position.lerpVectors(a, b, e); o.position.y += Math.sin(Math.PI * t) * 1.2; o.rotation.set((p ? -1 : 1) * e * 0.9, (p ? Math.PI : 0) + e * 0.5, Math.PI + e * 0.4); }).then(() => { scene.remove(o); o.dispose(); });
   }
 
   // ---- what is on the table
   const field = [Array(5).fill(null), Array(5).fill(null)], behind = [Array(5).fill(null), Array(5).fill(null)], going = new Set();
   // Bring the scene in line with the duel. Monsters that are new rise from their card; ones that left burn away.
+  const open = (d, p, c) => c && (c.slug ? d.cards[c.slug] : d.face?.(c.kind, p) ?? null); // what is painted on the front
+  const sky = (p) => V(p ? -1.5 : 1, 3.4, p ? -BACK - 5 : BACK + 4.5); // cards come from the hand of their owner
   function sync(d) {
+    const fly = mode === 'board' && clock > 0.5 && !d.still;
     for (const p of [0, 1]) if (d.side[p].deck) {
-      const g = d.side[p].grave, last = g.findLast((c) => c.type === 'monster');
-      pile(p, 'deck', d.side[p].deck.length, back()); pile(p, 'grave', g.length, last ? front(d.cards[last.slug]) : back());
+      const g = d.side[p].grave;
+      pile(p, 'deck', d.side[p].deck.length); pile(p, 'grave', g.length, open(d, p, g.at(-1)));
     }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
       const m = d.side[p].field[z]; let s = field[p][z];
@@ -249,20 +263,22 @@ export function createWorld(canvas) {
       if (s) {
         const card = d.cards[m.slug]; s.info = card;
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
-          if (s.tile) scene.remove(s.tile);
-          s.tile = lay(m.hidden ? back() : front(card), s.at, p, m.pos === 'def'); s.hidden = m.hidden; s.pos = m.pos; if (s.m && !m.hidden) fade(s, true);
+          const face = m.hidden && p ? null : card, side = m.pos === 'def';
+          if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: fly ? sky(p) : null });
+          else { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
+          s.hidden = m.hidden; s.pos = m.pos;
         }
         if (!m.hidden && !s.body) enter(s);
       }
-      const b = !!d.side[p].back[z];
-      if (b !== !!behind[p][z]) { if (b) behind[p][z] = lay(back(), spot(p, z, true), p); else { scene.remove(behind[p][z]); behind[p][z] = null; } }
+      const b = d.side[p].back[z];
+      if (!!b !== !!behind[p][z]) { if (b) behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); else { burn(behind[p][z]); behind[p][z] = null; } }
     }
   }
   function enter(s) {
     s.body = raise(s.info).then((m) => {
       if (s.gone) return null;
-      s.m = m; m.home = s.at.clone(); m.face = s.p ? 0 : Math.PI; m.root.position.copy(m.home); m.root.rotation.y = m.face; scene.add(m.root);
-      summon(s); return m;
+      s.m = m; m.home = s.at.clone(); m.face = s.p ? 0 : Math.PI; m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
+      s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); return null; });
   }
   function summon(s) {
@@ -273,7 +289,7 @@ export function createWorld(canvas) {
     return long;
   }
   function leave(s) {
-    s.gone = true; if (s.tile) scene.remove(s.tile);
+    s.gone = true; if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
     tween(0.9, (t) => { m.u.uGone.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => o.isMesh && o.material.dispose()); });
@@ -339,7 +355,7 @@ export function createWorld(canvas) {
     if (mode === 'board') home(true); else if (mode === 'show') aim(true);
     for (const s of piles) for (const k of ['deck', 'grave']) if (s[k]) s[k].o.visible = W > H; // no room for them on an upright phone
   }
-  let mode = 'board', sharp = 1;
+  let mode = 'board', sharp = 1, auto = true, speed = 1;
   const go = (s, quick = 3.2) => { want.pos.copy(s.pos); want.look.copy(s.look); want.quick = quick; };
   // The start page: one monster alone on its ground, the camera sways round it. margins: what lies over the picture.
   let star = null, room = safe, view = null;
@@ -359,14 +375,14 @@ export function createWorld(canvas) {
     if (mode !== 'show' || star !== card || !s?.m) return;
     aim(first); setTimeout(() => { if (mode === 'show') for (const k of files.keys()) if (k !== star.slug) forget(k); }, 1500);
   }
-  function home(now) { mode = 'board'; star = null; go(seat, 2.6); for (const s of field.flat()) if (s?.m) s.m.root.visible = true; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); } }
+  function home(now) { mode = 'board'; star = null; go(seat, 2.6); for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); } }
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
   // Hide what stands between the camera and the scene.
   function clear(keep, from, look) {
     const a = V().subVectors(look, from).setY(0), n = a.length(); a.normalize();
-    for (const s of field.flat()) if (s?.m) { const v = V().subVectors(s.m.root.position, from).setY(0), t = v.dot(a), off = v.addScaledVector(a, -t).length(); s.m.root.visible = keep.includes(s) || !(t < n - 0.8 && off < 2.6 + t * 0.12); }
+    for (const s of field.flat()) if (s?.m) { const v = V().subVectors(s.m.root.position, from).setY(0), t = v.dot(a), off = v.addScaledVector(a, -t).length(); s.m.root.visible = !!s.ready && (keep.includes(s) || !(t < n - 0.8 && off < 2.6 + t * 0.12)); }
   }
 
   // Show one monster as it arrives. Returns when the camera may go back.
@@ -374,6 +390,7 @@ export function createWorld(canvas) {
     const s = field[p][z]; if (!s) return;
     await Promise.race([s.body, new Promise((ok) => setTimeout(ok, long ? 8000 : 1500))]); // a slow connection never stops the duel
     if (!s.m) return;
+    if (s.up) await Promise.race([s.up, pause(0.9)]);
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
     if (long && !calm) { const c = frame(stage(s.m), p ? 0.45 : Math.PI - 0.5, 0.33, [H * 0.2, W * 0.13, H * 0.26, W * 0.13]); mode = 'close'; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
     await pause(long ? time + 0.35 : Math.min(time, 0.9));
@@ -452,9 +469,9 @@ export function createWorld(canvas) {
     if (!on) return;
     requestAnimationFrame(loop);
     const real = (t - last) / 1000; last = t;
-    for (let r = Math.min(real, 0.25); r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
+    for (let r = Math.min(real, 0.25) * speed; r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
     // Slow devices draw fewer pixels, then lose the bloom.
-    if (document.visibilityState === 'visible' && real < 0.5) { late += real; if (++seen === 45) { if (late / seen > 0.027) { if (sharp > 0.6) { sharp *= 0.82; resize(); } else bloom.enabled = false; } seen = late = 0; } }
+    if (auto && document.visibilityState === 'visible' && real < 0.5) { late += real; if (++seen === 45) { if (late / seen > 0.027) { if (sharp > 0.6) { sharp *= 0.82; resize(); } else bloom.enabled = false; } seen = late = 0; } }
     composer.render(); tick?.();
   }
   const P = V();
@@ -470,6 +487,8 @@ export function createWorld(canvas) {
     run() { if (on) return; on = true; requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; },
     draw() { composer.render(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
+    set speed(x) { speed = x; },
+    quality(x) { auto = x === 'auto'; sharp = x === 'low' ? 0.62 : 1; bloom.enabled = x !== 'low'; seen = late = 0; resize(); },
     skip() { for (let i = 0; i < 40; i++) step(0.05); },
   };
 }

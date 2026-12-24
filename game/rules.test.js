@@ -155,9 +155,8 @@ test('Sports: who attacked makes way for a fresh teammate of the same size', () 
   const ev = d.finish(), n = STYLES.Sports.n; assert.equal(ev.find((e) => e.e === 'destroy').why, 'return'); assert.equal(d.foe.field[0].slug, 'small'); assert.notEqual(d.foe.field[0].id, m.id); assert.equal(d.foe.deck.at(-1).id, m.id);
   assert.equal(d.foe.field[0].pos, 'def'); assert.equal(d.atk(1 - d.player, d.foe.field[0]), 1800 + n); assert.equal(d.def(1 - d.player, d.foe.field[0]), 1300 + n); assert.equal(d.foe.field[1].slug, 'mid');
 });
-test('Myth: every turn ended with a defender lights a seal, the last one wins', () => {
-  const d = styled('Myth'), n = STYLES.Myth.n; next(d); assert.equal(d.me.count, 0); d.me.field[0] = mon('wall', { pos: 'def' }); next(d); assert.equal(d.me.count, 1); d.me.count = n - 1;
-  const ev = d.finish(); assert.deepEqual(ev.at(-1), { e: 'win', p: 0, why: 'seals' }); assert.equal(d.winner, 0);
+test('Myth: defenders are harder, and no seal burns without the card', () => {
+  const d = styled('Myth'); d.me.field[0] = mon('wall', { pos: 'def' }); d.me.field[1] = mon('wall'); assert.equal(d.def(0, d.me.field[0]), 2100 + STYLES.Myth.n); assert.equal(d.def(0, d.me.field[1]), 2100); next(d); next(d); assert.equal(d.me.count, 0);
 });
 test('Dino: stronger in attack only, and through defenders', () => {
   const d = styled('Dino'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { pos: 'def' }); const [b] = d.attack(0, 0); assert.equal(b.atk, 2900 + STYLES.Dino.n); assert.equal(d.foe.life, 8000 - (2900 + STYLES.Dino.n - 1300)); assert.equal(d.atk(0, d.me.field[0]), 2900);
@@ -167,6 +166,9 @@ test('Shadow: turning over strikes the strongest within reach, on either turn', 
   assert.equal(d.turnTo(0).at(-1).why, 'ambush'); assert.equal(d.foe.field[1], null); assert.ok(d.foe.field[2]);
   d = styled(null, 'Shadow'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('wall', { pos: 'def', hidden: true }); const ev = d.attack(0, 0); assert.equal(d.me.field[0], null); assert.ok(!ev.some((e) => e.e === 'battle')); assert.equal(d.me.life, 8000);
   d = styled(null, 'Shadow'); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('wall', { pos: 'def', hidden: true }); assert.equal(d.attack(0, 0).find((e) => e.e === 'battle').flipped, true); assert.equal(d.foe.field[0], null);
+});
+test('a monster goes to the chosen zone, never onto a taken one', () => {
+  const d = styled(null), a = inHand('small'); d.me.hand = [a]; d.me.field[4] = mon('wall'); assert.throws(() => d.do({ a: 'summon', id: a.id, to: 4 })); assert.equal(d.me.hand.length, 1); d.do({ a: 'summon', id: a.id, to: 3 }); assert.equal(d.me.field[3].slug, 'small');
 });
 // ---- the signature cards
 const sign = (way, set) => { const d = styled(way), c = spell('sign'); d.me.hand = [c]; set?.(d); return { d, c, n: STYLES[way].sign.n, play: (z) => d.do({ a: 'play', id: c.id, z }) }; };
@@ -183,9 +185,17 @@ test('Tech: the fallen become parts', () => {
 test('Sports: the next size comes in and attacks', () => {
   const { d, play } = sign('Sports'); d.me.field[0] = mon('small'); play(0); assert.equal(d.me.field[0].slug, 'mid'); assert.equal(d.canAttack(0), true); d.me.field[1] = mon('boss'); assert.deepEqual(d.aims({ kind: 'sign' }), [0]);
 });
-test('Myth: all defenders harder. Candy: all rivals weaker, never below nothing', () => {
-  let { d, n, play } = sign('Myth', (x) => { x.me.field[0] = mon('wall', { pos: 'def' }); x.me.field[1] = mon('small'); }); play(); assert.equal(d.def(0, d.me.field[0]), 2100 + n); assert.equal(d.atk(0, d.me.field[1]), 1800);
-  ({ d, n, play } = sign('Candy', (x) => { x.foe.field[0] = mon('wall', { plus: -700 }); x.foe.field[1] = mon('small'); })); play(); assert.equal(d.atk(1, d.foe.field[1]), 1800 - n); assert.equal(d.atk(1, d.foe.field[0]), 0);
+test('Myth: the Seals lie open on the table, a defender lights one each turn, the last one wins', () => {
+  const { d, c, n, play } = sign('Myth'); play(); assert.equal(d.me.back.filter((b) => b?.up).length, 1); assert.equal(d.me.grave.length, 0); assert.equal(d.canPlay(spell('sign')), false); next(d); assert.equal(d.me.count, 0);
+  d.me.field[0] = mon('wall', { pos: 'def' }); next(d); assert.equal(d.me.count, 1); d.me.count = n - 1; assert.deepEqual(d.finish().at(-1), { e: 'win', p: 0, why: 'seals' }); assert.equal(d.winner, 0); assert.ok(c);
+});
+test('Myth: a lost defender puts one seal out, a lost card all of them', () => {
+  const d = styled(null, 'Myth'); d.foe.back[0] = { ...spell('sign'), up: true }; d.foe.count = 3; d.foe.field[0] = mon('small', { pos: 'def' }); d.foe.field[1] = mon('small'); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss');
+  assert.deepEqual(d.attack(0, 0).at(-1), { e: 'count', p: 1, now: 2, out: true }); d.attack(1, 1); assert.equal(d.foe.count, 2);
+  const e = styled(null, 'Myth'), g = spell('gale'); e.foe.back[0] = { ...spell('sign'), up: true }; e.foe.count = 3; e.me.hand = [g]; e.play(g.id); assert.equal(e.foe.count, 0); assert.equal(e.seals(1), false); assert.equal(e.foe.grave.at(-1).up, undefined);
+});
+test('Candy: all rivals weaker, never below nothing', () => {
+  const { d, n, play } = sign('Candy', (x) => { x.foe.field[0] = mon('wall', { plus: -700 }); x.foe.field[1] = mon('small'); }); play(); assert.equal(d.atk(1, d.foe.field[1]), 1800 - n); assert.equal(d.atk(1, d.foe.field[0]), 0);
 });
 test('Undead: the strongest of either grave rises and may attack', () => {
   const { d, c, play } = sign('Undead'); assert.equal(d.canPlay(c), false); d.me.grave.push(inHand('mid')); d.foe.grave.push(inHand('boss')); play(); const z = d.me.field.findIndex(Boolean); assert.equal(d.me.field[z].slug, 'boss'); assert.equal(d.foe.grave.length, 0); assert.equal(d.canAttack(z), true);

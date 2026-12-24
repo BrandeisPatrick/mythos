@@ -10,7 +10,7 @@ await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/t
 const open = async (hash = '') => { const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`${s.url}/index.html?net=local${hash}`); await p.waitForFunction(() => window.game, null, { timeout: 20000 }); await p.evaluate(() => { game.pace = 0.01; game.fast = true; }); return p; };
 // One sensible click, as in tools/play.mjs.
 const step = () => {
-  const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.textContent === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)');
+  const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.dataset.act === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)');
   if (game.d.winner !== null) return 'done';
   if (game.busy || game.d.player !== game.me) return 'wait';
   const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
@@ -22,6 +22,7 @@ try {
   const code = await A.textContent('#code'); await A.screenshot({ path: path.join(root, 'build/sheets/pair_room.png') });
   const B = await open(`#room-${code}`); await B.click('#decks button:nth-child(3)'); await B.click('#play');
   for (const p of [A, B]) await p.waitForFunction(() => game.d && !document.body.classList.contains('choosing'), null, { timeout: 8000 });
+  for (const p of [A, B]) await p.click('#ready');
   need(await A.evaluate(() => game.me) === 0 && await B.evaluate(() => game.me) === 1, `both are in the duel, room ${code}`);
   let n = 0; for (; n < 900; n++) { const r = [await A.evaluate(step), await B.evaluate(step)]; if (r.every((x) => x === 'done')) break; if (r.every((x) => x === 'wait' || x === 'done')) await new Promise((ok) => setTimeout(ok, 25)); }
   const [x, y] = [await A.evaluate(() => [game.d.winner, game.d.check(), game.d.turn]), await B.evaluate(() => [game.d.winner, game.d.check(), game.d.turn])];

@@ -27,7 +27,7 @@ try {
   await p.waitForFunction(() => window.game, null, { timeout: 15000 });
   await shot('decks');
   const names = await p.$$eval('#decks button b', (l) => l.map((x) => x.textContent));
-  await p.click('#decks button'); await p.click('#play');
+  await p.click('#decks button'); await p.click('#play'); await p.click('#ready');
   const idle = () => p.waitForFunction(() => !game.busy || game.d.winner !== null, null, { timeout: 40000, polling: 30 });
   const wide = await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#end,#mat,#info')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
   need(wide, 'something is off the screen');
@@ -41,7 +41,7 @@ try {
         if (await p.evaluate(() => game.d.winner !== null)) break;
         // Read the screen, then click one sensible thing.
         const act = await p.evaluate(() => {
-          const q = (x) => document.querySelector(x), go = (e, n) => { e.click(); return n; }, btn = (t) => [...document.querySelectorAll('#acts button')].find((x) => x.textContent === t);
+          const q = (x) => document.querySelector(x), go = (e, n) => { e.click(); return n; }, btn = (t) => [...document.querySelectorAll('#acts button')].find((x) => x.dataset.act === t);
           const own = [...document.querySelectorAll('#f0 button')], aim = [...document.querySelectorAll('#f1 .aim')];
           if (own.some((x) => x.classList.contains('aim'))) return go(own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'), 'choose');
           if (btn('Summon')) return go(btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon'), 'summon');
