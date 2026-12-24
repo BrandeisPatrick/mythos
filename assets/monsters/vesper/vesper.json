@@ -13,7 +13,7 @@
   "lore": "He dueled the noon sun for a single hour of darkness and won. He has carried that hour in his staff ever since, and lends it only to the fallen.",
   "model": "vesper.glb",
   "art": "vesper_art.png",
-  "tris": 119912,
+  "tris": 119176,
   "bones": 125,
   "size": [
     1.78,
@@ -27,7 +27,7 @@
   ],
   "max": [
     0.81,
-    0.79,
+    0.8,
     3.08
   ],
   "clips": {
