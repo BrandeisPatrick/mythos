@@ -1,0 +1,54 @@
+{
+  "slug": "bramblit",
+  "name": "Bramblit, Thorn Hare",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 3,
+  "atk": 1300,
+  "defense": 1300,
+  "accent": "#ff5f86",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The gardener planted one rose to keep the hares away. By midsummer the rose had grown ears, and it has kept the gardener away ever since.",
+  "model": "bramblit.glb",
+  "art": "bramblit_art.png",
+  "tris": 119500,
+  "bones": 61,
+  "size": [
+    0.99,
+    0.87,
+    1.46
+  ],
+  "min": [
+    -0.56,
+    -0.43,
+    -0.01
+  ],
+  "max": [
+    0.43,
+    0.44,
+    1.45
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.433
+      ]
+    }
+  },
+  "_warn": []
+}

@@ -485,7 +485,7 @@ class Stage:
             if lim is None:
                 s.put(B, b, Rp @ quat(c.get(b, zero)), c.get(b + '@', zero))
                 continue
-            a, k, e, space, hinge = s.limbs[lim]
+            a, k, e, space, rest = s.limbs[lim]
             g = np.asarray(c['>' + lim], float)
             T, pole, Re = g[:3], np.asarray(c['|' + lim], float), quat((g[4], g[5], g[3]))
             if space:
@@ -504,7 +504,7 @@ class Stage:
             axn = np.cross(u, pole)
             for n, d_, r_ in ((a, K - P0, s.H[k] - s.H[a]), (k, E - K, s.H[e] - s.H[k])):
                 r_ = np.array(r_)
-                s.put(B, n, Mq(frame3(d_, axn) @ frame3(r_, np.cross(unit(r_), hinge)).T))
+                s.put(B, n, Mq(frame3(d_, axn) @ frame3(r_, np.cross(unit(r_), rest)).T))
             s.put(B, e, Re)
             done[k] = done[e] = 1
         return B
@@ -929,6 +929,9 @@ for i in range(8):
     g = blade([d * .02, d * L * .5, d * L], .15, (0, -1, 0), LEAF, .2, .05, 8, ('#ffffff', WARM), ribh=0, fine=False)
     g.v += FXH
     m.add(g.use('fx', 180), 'fx_hit')
+g = orb(.07, '#ffffff', .95)
+g.v += FXH
+m.add(g, 'fx_hit')
 g = halo(.62, .030, HOT, .95, 56, 8).rot(90, 0, 0)
 g.v += FXH
 m.add(g, 'fx_ring')
@@ -978,7 +981,7 @@ for i in range(9):
 
 # ================================================================ the moves
 
-LIMB = {f'leg{s}': (f'leg1{s}', f'leg2{s}', f'foot{s}', 'go', V(1, 0, 0)) for s in ('.L', '.R')}
+LIMB = {f'leg{s}': (f'leg1{s}', f'leg2{s}', f'foot{s}', 'go', V(0, -1, 0)) for s in ('.L', '.R')}
 BASE = {
     'go@': (0, 0, 0), 'go': (0, 0, 0), 'go#': (1,), 'hips@': (0, .02, -.012), 'hips': (6, 0, -10), 'chest': (4, 0, -6), 'head': (-32, 0, 16),
     '>leg.L': (.165, -.03, .065, 8, 0, 0), '>leg.R': (-.175, .13, .065, -26, 0, 0), '|leg.L': (.35, -1, .1), '|leg.R': (-.5, -1, .1),
