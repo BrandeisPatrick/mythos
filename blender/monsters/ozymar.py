@@ -292,7 +292,7 @@ m.add(join([t for i, t in enumerate(t2) if not i % 2]).use('bone', 40).surface('
 g = join([ball(.0125, 10, 6).move(*(col_at(TAU * i / 24, .73) + nrm(col_at, TAU * i / 24, .73, CO) * .012)) for i in range(0, 24, 2)])
 m.add(gold(g).paint(GOLD1), 'chest')
 drops = []
-for i in range(12):
+for i in range(1, 12):       # none in front: the pendant hangs there
     a = TAU * i / 12
     p, o = col_at(a, .985), unit(A(math.sin(a) * .75, -math.cos(a), 0))
     ln = .150 if i % 3 == 0 else .105
@@ -328,7 +328,7 @@ for ln, wd, c, off, r0, k in ((.150, .074, 'e', .5, .008, 12), (.105, .066, 'g',
         p, o = belt_at(a, .03), unit(A(math.sin(a), -math.cos(a) * 1.1, 0))
         pl = plate([(-.42 * wd, .01), (.42 * wd, .01), (.56 * wd, -.45 * ln), (.36 * wd, -.78 * ln), (0, -ln), (-.36 * wd, -.78 * ln), (-.56 * wd, -.45 * ln)], .013, .010, rings=1, res=2)
         pl = gold(pl) if c == 'g' else pl.grad(ENAM1, ENAM0).use('gem', 55)
-        ds.append(pl.aim(p + o * r0, unit(A(0, 0, 1) - o * .62), o))
+        ds.append(pl.aim(p + o * r0, unit(A(0, 0, 1) - o * .78), o))
     m.add(join(ds), 'hips')
 g = plate([(-.060, .045), (0, .068), (.060, .045), (.066, 0), (.045, -.06), (0, -.095), (-.045, -.06), (-.066, 0)], .03, .022, rings=4, res=4)
 m.add(gold(g).move(0, -.172, 1.262), 'hips')
@@ -536,9 +536,9 @@ def dune(R, tw, zz, amp, seg=84, k=LOBES):
     return g.use('skin', 180).surface('smooth')
 
 
-UPR = lerp1([.60, .68, .78, .90, 1.02, 1.12, 1.20, 1.27], [.046, .058, .130, .240, .305, .280, .205, .150])
+UPR = lerp1([.60, .68, .78, .90, 1.02, 1.12, 1.20, 1.27], [.046, .058, .130, .238, .272, .212, .168, .140])
 twist = lerp1([.14, .30, .62, .80, 1.05, 1.27], [-1.6, -.5, 2.0, 4.0, 5.6, 6.6])
-g = dune(UPR, twist, np.linspace(.60, 1.27, 40), lambda V: np.interp(V, [.6, .75, 1.0, 1.27], [.25, .42, .40, .2]))
+g = dune(UPR, twist, np.linspace(.60, 1.27, 40), lambda V: np.interp(V, [.6, .75, 1.0, 1.27], [.25, .42, .36, .1]))
 wz = lambda v: smoothstep(v[:, 2], .62, 1.18)
 put(g, {'sandw': wz(g.v), 'sandn': 1 - wz(g.v)})
 LOR = lerp1([.14, .165, .20, .26, .34, .44, .54, .64], [.350, .390, .372, .285, .172, .088, .052, .046])
