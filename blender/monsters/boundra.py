@@ -15,12 +15,12 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 from forge import _stitch
 
-FUR, FUR2, FUR3 = '#e3a35a', '#fbca8a', '#ab672e'            # sand
+FUR, FUR2, FUR3 = '#dfae78', '#fad9ac', '#a8713f'            # warm sand, paler than the kit
 CREAM = '#fff2dc'
 PAW, PAW2 = '#5b3626', '#87553b'
 SKY, SKY2, SKY3 = '#22a4f4', '#7fd0ff', '#0f6ec2'
 WHITE, WHITE2 = '#f8fafc', '#cfdbe8'
-ORANGE, ORANGE2, ORANGE3 = '#ff7a14', '#ffa94a', '#c94f06'
+ORANGE, ORANGE2, ORANGE3 = '#f47b20', '#ffa552', '#c9540b'      # the colour of the whole Sports deck
 NAVY, NAVY2 = '#16254d', '#2c4380'
 AIR = 'glow:#8df0ff'
 V = lambda *a: np.array(a, float)
@@ -399,7 +399,7 @@ torso = tube([(0, .010, .738), (0, .012, .79), (0, .008, .86), (0, .002, .95), (
 strap = [tube([V(q * .05, 0, 1.150), V(q, 1, 1) * ap(-.02), V(q, 1, 1) * ap(.020)], [.080, .084, .087], sides=26, res=4, cap='flat') for q in (1, -1)]
 jersey = fuse([torso, *strap], voxel=.0150, smooth=5, tris=14000)
 jersey.tint(NAVY, lambda v, n: smoothstep(np.abs(n @ AD), .93, .99) * (np.abs(v[:, 0]) > .14))
-jersey.grad(SKY3, SKY, 'z', .70, .90).use('cloth').surface('smooth')
+jersey.grad(ORANGE3, ORANGE, 'z', .68, .84).use('cloth').surface('smooth')
 SIDE = lambda z: .118 + .022 * np.clip((.95 - z) / .25, 0, 1)
 crisp(jersey, lambda v: np.where(v[:, 2] < 1.10, np.abs(v[:, 0]) - SIDE(v[:, 2]), -.05), WHITE, .006)
 J = Cast(jersey)
@@ -408,16 +408,16 @@ kit = []
 for sy in (-1, 1):                             # orange piping down both sides
     for q in (1, -1):
         P = [J.hit((q * SIDE(z), 0, z), (0, -sy, 0)) for z in np.linspace(1.085, .755, 9)]
-        kit.append(bead([p + n * .002 for p, n in P], .0085, ORANGE))
+        kit.append(bead([p + n * .002 for p, n in P], .0085, NAVY))
 kit += number(back, (0, 1.045), .164, rim=.010)
 kit += number(front, (0, 1.045), .105, rim=.007, st=.022)
-kit.append(patch(rounded([(-.125, 1.150), (0, 1.140), (.125, 1.150), (.100, 1.200), (0, 1.190), (-.100, 1.200)], 3), back, .004, .025, col=ORANGE))
+kit.append(patch(rounded([(-.125, 1.150), (0, 1.140), (.125, 1.150), (.100, 1.200), (0, 1.190), (-.100, 1.200)], 3), back, .004, .025, col=WHITE))
 P = [(math.sin(a) * .194, .010 + math.cos(a) * .180, .742) for a in np.linspace(0, 2 * np.pi, 30, endpoint=False)]
-kit.append(hoop(P, .030, .009, ORANGE))
+kit.append(hoop(P, .030, .009, NAVY))
 # The pouch: a front pocket with a spare ball looking out of it.
 po = rounded([(-.105, .905), (0, .893), (.105, .905), (.098, .815), (.055, .765), (0, .755), (-.055, .765), (-.098, .815)], 3)
-kit.append(patch(grow(po, .007), front, .012, .025, .004, col=ORANGE))
-kit.append(patch(po, front, .020, .025, .005, col=SKY2, dome=.022))
+kit.append(patch(grow(po, .007), front, .012, .025, .004, col=NAVY))
+kit.append(patch(po, front, .020, .025, .005, col=ORANGE2, dome=.022))
 P = front([(-.108, .908), (-.055, .899), (0, .896), (.055, .899), (.108, .908)], .030)
 kit.append(bead(P, .0125, WHITE))
 for g in kit:
@@ -426,8 +426,8 @@ m.add(jersey, bones=BODY, power=5)
 
 
 def basketball(r, seam):
-    g = tidy(ball(r, 30, 20).paint(ORANGE)).use('bone', 180)
-    g.tint(ORANGE2, lambda v, n: smoothstep(n[:, 2], .2, 1) * .5)
+    g = tidy(ball(r, 30, 20).paint('#dc5f14')).use('bone', 180)
+    g.tint(ORANGE, lambda v, n: smoothstep(n[:, 2], .2, 1) * .5)
     out = [g]
     a = np.linspace(0, 2 * np.pi, 30, endpoint=False)
     for P in (np.stack([np.cos(a), np.sin(a), a * 0], 1), np.stack([a * 0, np.cos(a), np.sin(a)], 1)):
@@ -445,7 +445,7 @@ for g in basketball(.062, .0045):
     m.add(g.rot(20, 30, 0).move(.018, -.150, .925), bones=['waist'])
 # V-neck: cream fluff, one broad lock over two.
 neckline = [(math.sin(a) * .100, -math.cos(a) * .088 + .0, 1.222 - .024 * max(math.cos(a), 0)) for a in np.linspace(0, 2 * np.pi, 26, endpoint=False)]
-m.add(hoop(neckline, .026, .010, ORANGE), 'chest')
+m.add(hoop(neckline, .026, .010, NAVY), 'chest')
 for x, L, w in ((.040, .075, .070), (0, .105, .085)):
     for q in ((1, -1) if x else (1,)):
         m.add(lock([(q * x * .7, -.045, 1.262), (q * x, -.092, 1.240), (q * x * 1.1, -.118, 1.240 - L * .4), (q * x, -.128, 1.240 - L * .75), (q * x * .8, -.122, 1.240 - L)],
@@ -456,18 +456,18 @@ for x, L, w in ((.040, .075, .070), (0, .105, .085)):
 LEGS = ['hips', 'leg1.L', 'leg1.R']
 pel = tube([(0, .012, .800), (0, .014, .745), (0, .012, .67), (0, .008, .61)], [(.128, .118), (.146, .136), (.172, .160), (.12, .13)], sides=40, res=5)
 lg = [tube([(q * .098, .004, .72), (q * .114, .0, .62), (q * .124, -.008, .53), (q * .130, -.014, .455)], [.118, .124, .126, .130], sides=34, res=5, cap='flat') for q in (1, -1)]
-shorts = fuse([pel, *lg], voxel=.0165, smooth=5, tris=7000).grad(WHITE2, WHITE, 'z', .46, .62).use('cloth').surface('smooth')
+shorts = fuse([pel, *lg], voxel=.0165, smooth=5, tris=7000).grad(ORANGE3, ORANGE, 'z', .44, .58).use('cloth').surface('smooth')
 shorts.tint(NAVY, lambda v, n: smoothstep(n[:, 2], -.7, -.95))
 H = Cast(shorts)
 trim = []
 for q in (1, -1):
     P = [(q * .130 + math.cos(a) * .131, -.014 + math.sin(a) * .131, .468) for a in np.linspace(0, 2 * np.pi, 28, endpoint=False)]
-    trim.append(hoop(P, .034, .008, SKY))
-    trim.append(hoop([(x, y, .494) for x, y, _ in P], .012, .010, ORANGE))
+    trim.append(hoop(P, .034, .008, WHITE))
+    trim.append(hoop([(x, y, .494) for x, y, _ in P], .012, .010, NAVY))
     S = H.plane((0, .0, 0), (0, -1, 0), (0, 0, 1), (-q, 0, 0))
-    trim.append(patch(rounded([(-.052, .505), (.056, .505), (.040, .60), (.020, .700), (-.014, .700), (-.036, .60)], 3), S, .004, .025, col=SKY))
+    trim.append(patch(rounded([(-.052, .505), (.056, .505), (.040, .60), (.020, .700), (-.014, .700), (-.036, .60)], 3), S, .004, .025, col=WHITE))
     for k, (w, h, x, z) in enumerate(((.105, .046, -.052, .512), (.082, .040, -.040, .566), (.058, .032, -.028, .616))):
-        trim.append(patch(gust(w, h) + (x, z), S, .008, .02, col=(WHITE, WHITE, ORANGE)[k]))
+        trim.append(patch(gust(w, h) + (x, z), S, .008, .02, col=(ORANGE, ORANGE, SKY)[k]))
 for g in trim:
     m.add(g, bones=LEGS, power=7)
 m.add(shorts, bones=LEGS, power=7)
@@ -536,16 +536,16 @@ arm.tint(CREAM, lambda v, n: smoothstep(-(n @ AN), .55, .85) * smoothstep((v - S
 m.add(tidy(arm), bones=['clav.L', 'arm1.L', 'arm2.L'], power=5, mirror=True)
 AP = lambda x, r, c=(0, 0): [ap(x, c[0] + math.cos(a) * r, c[1] + math.sin(a) * r) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
 hole = [ap(.018, math.cos(a) * .087, math.sin(a) * .087) for a in np.linspace(0, 2 * np.pi, 26, endpoint=False)]
-m.add(hoop(hole, .024, .009, ORANGE), bones=['clav.L', 'chest'], power=3, mirror=True)
+m.add(hoop(hole, .024, .009, WHITE), bones=['clav.L', 'chest'], power=3, mirror=True)
 F = V(-1, 1, 1)
 W = UA + FA
 # Right arm: the shooting sleeve. Left: a wristband.
-slv = tube([ap(.095), ap(.15), ap(UA), ap(.30), ap(.385)], [.0665, .0595, .0545, .0580, .0500], sides=24, res=5, cap='none').paint(WHITE).use('cloth')
-slv.grad(WHITE2, WHITE, tuple(AN), None, None)
+slv = tube([ap(.095), ap(.15), ap(UA), ap(.30), ap(.385)], [.0665, .0595, .0545, .0580, .0500], sides=24, res=5, cap='none').paint(ORANGE).use('cloth')
+slv.grad(ORANGE3, ORANGE, tuple(AN), None, None)
 A2 = dict(bones=['arm1.R', 'arm2.R'], power=5)
-for g in [slv] + [hoop(AP(x, r), w, .006, c) for x, r, w, c in ((.100, .0675, .026, ORANGE), (.140, .0625, .018, SKY), (.172, .0590, .018, SKY), (.300, .0600, .018, SKY), (.332, .0570, .018, SKY), (.383, .0520, .024, ORANGE))]:
+for g in [slv] + [hoop(AP(x, r), w, .006, c) for x, r, w, c in ((.100, .0675, .026, NAVY), (.140, .0625, .018, WHITE), (.172, .0590, .018, WHITE), (.300, .0600, .018, WHITE), (.332, .0570, .018, WHITE), (.383, .0520, .024, NAVY))]:
     m.add(tidy(g).mirrored(), **A2)
-m.add(hoop(AP(.372, .0470), .056, .011, SKY), 'arm2.L')
+m.add(hoop(AP(.372, .0470), .056, .011, ORANGE), 'arm2.L')
 m.add(hoop(AP(.372, .0480), .016, .014, WHITE), 'arm2.L')
 
 palm = fuse([ball((.056, .052, .036), 20, 14), tube([(-.06, 0, 0), (.0, 0, 0)], [.038, .042], sides=16)], voxel=.0095, smooth=4, tris=1400)
@@ -635,14 +635,14 @@ m.add(tidy(ear.aim(hp(.080, .005, .100), (.27, .06, 1), (.55, -1, 0))), bones=['
 
 # Headband, its knot and two streaming ends.
 hb = [F_.near(hp(math.sin(a) * .16, .015 - math.cos(a) * .17, .098 + .010 * math.cos(a)), .003) for a in np.linspace(0, 2 * np.pi, 34, endpoint=False)]
-m.add(hoop(hb, .046, .009, WHITE), 'head')
-m.add(hoop(hb, .016, .012, ORANGE), 'head')
+m.add(hoop(hb, .046, .009, ORANGE), 'head')
+m.add(hoop(hb, .016, .012, WHITE), 'head')
 m.add(tidy(ball((.030, .022, .026), 14, 10).move(*hp(0, .165, .085)).paint(ORANGE).use('cloth')), 'head')
 for q, L in ((1, 0), (-1, .02)):
     a = [V(q * .010, .100, 1.530), V(q * .045, .165, 1.512), V(q * .082, .200, 1.492), V(q * .112, .228, 1.468 - L), V(q * .138, .250, 1.442 - L)]
     g = tube(a, [(.012, .0055), (.022, .0055), (.027, .0055), (.031, .0055), (.034, .005)], section=[(-1, -.6), (-.8, -1), (.8, -1), (1, -.6), (1, .6), (.8, 1), (-.8, 1), (-1, .6)], res=4, cap='flat', up=(0, .4, 1))
     s = 'L' if q > 0 else 'R'
-    g.grad(WHITE, WHITE, 'y').tint(ORANGE, lambda v, n: smoothstep(v[:, 1], .226, .230))
+    g.grad(ORANGE, ORANGE, 'y').tint(WHITE, lambda v, n: smoothstep(v[:, 1], .226, .230))
     m.add(tidy(g.use('cloth')), bones=[f'band1.{s}', f'band2.{s}'], power=4)
 # A quiff of three broad locks over the band.
 for x, y, L, w, li, si in ((0, -.085, .20, .105, -.70, .10), (.052, -.050, .165, .085, -.62, 0), (-.052, -.050, .165, .085, -.62, 0)):
@@ -672,7 +672,7 @@ def tail_ring(x, lift, w, t, col, mat='cloth'):
 
 
 # A striped tail sleeve, wide band and two thin ones; stripes down the back lead to it.
-for x, w, c in ((.560, .110, SKY), (.500, .022, ORANGE), (.622, .022, ORANGE), (.560, .030, WHITE)):
+for x, w, c in ((.560, .110, ORANGE), (.500, .022, NAVY), (.622, .022, NAVY), (.560, .030, WHITE)):
     m.add(tail_ring(x, .004 if c != WHITE else .009, w, .009, c), bones=TAIL_B, power=4)
 for x, w, c in ((.800, .030, WHITE), (.850, .018, ORANGE)):
     m.add(tail_ring(x, .003, w, .008, c), bones=TAIL_B, power=4)
