@@ -49,6 +49,23 @@ def _bake_fine(*a):
 
 
 _kit._bake_material = _bake_fine
+_ao0 = _kit._bake_ao
+
+
+def _ao_soft(ob, *a, **kw):
+    """Broad shade: gentle on her, almost none on the book, whose printed signs would stain the pages below them."""
+    me = ob.data
+    co, c0, c1 = np.empty(len(me.vertices) * 3), np.empty(len(me.vertices) * 4, np.float32), np.empty(len(me.vertices) * 4, np.float32)
+    me.vertices.foreach_get('co', co)
+    at = me.color_attributes['Color'].data
+    at.foreach_get('color', c0)
+    _ao0(ob, *a, **kw)
+    at.foreach_get('color', c1)
+    k = np.where(co.reshape(-1, 3)[:, 0] > 2.5, .15, .75)[:, None]
+    at.foreach_set('color', (c0.reshape(-1, 4) * (1 - k) + c1.reshape(-1, 4) * k).astype(np.float32).ravel())
+
+
+_kit._bake_ao = _ao_soft
 
 m = Pyrelle('pyrelle', 'Pyrelle, Ember Apprentice', attribute='FIRE', type='Spellcaster', level=4, atk=1600, defense=1500,
             accent='#ff8a2a', deck='Magician', role='small', range='ranged',
@@ -60,6 +77,7 @@ m = Pyrelle('pyrelle', 'Pyrelle, Ember Apprentice', attribute='FIRE', type='Spel
 HC, HR = A(0, 0, 1.035), .222                    # the lantern
 HOME = A(1.60, .02, 1.02)                        # where the book floats
 BC = A(4.5, .02, 1.02)                           # where it is modelled: far off, so that baked shade does not stain her hand
+AHEAD = 1.5                                      # and the boots stand this far in front of the robe
 APART = .6                                       # the loose pages are modelled this far apart, for the same reason
 BW, BH, BT = .92, 1.44, .115                     # cover width and height, half the thickness of the closed book
 NH = 10                                          # hem bones
@@ -78,7 +96,7 @@ for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
     m.bone('arm2' + n, EL * q, WR * q, 'arm1' + n)
     m.bone('hand' + n, WR * q, (WR + A(.12, 0, 0)) * q, 'arm2' + n)
     m.bone('sleeve' + n, (EL + A(.05, 0, -.03)) * q, (WR + A(0, 0, -.22)) * q, 'arm2' + n)
-    m.bone('foot' + n, A(.115, -.16, .05) * q, A(.13, -.42, .05) * q, 'root')
+    m.bone('foot' + n, A(.115, -.16 - AHEAD, .05) * q, A(.13, -.42 - AHEAD, .05) * q, 'root')
 m.bone('skirt', (0, 0, .22), (0, 0, .4), 'root')
 
 # ---------------------------------------------------------------- surfaces and ornaments
@@ -460,7 +478,7 @@ g.col[:, :3] = mix(WINE1, WINE2, smoothstep(g.v[:, 2], 1.15, 1.6))
 near = np.linalg.norm(g.v - P[-1], axis=1)
 g.tint(EMBER1, smoothstep(near, .16, .03) * .9)
 m.add(g.use('cloth').surface('smooth'), bones=['hat'] + crown, power=5)
-m.add(ball(.034, 20, 12).move(*(P[-1] + unit(P[-1] - P[-2]) * .03)).grad(EMBER1, '#fff0b0', 'z').use('cloth').surface('smooth'), crown[-1])
+m.add(ball(.034, 20, 12).move(*(P[-1] + unit(P[-1] - P[-2]) * .03)).grad(EMBER1, '#ffe08a', 'z').use(GLOW), crown[-1])
 hb = P[0]
 ax = unit(P[1] - P[0])
 
@@ -532,10 +550,10 @@ for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
     # Boots with a turned-up toe.
     f = [(.115, -.10, .22), (.115, -.12, .14), (.115, -.15, .075), (.12, -.30, .062), (.128, -.42, .062), (.132, -.505, .085), (.133, -.530, .125)]
     bt = tube([A(*p) * q for p in f], [(.05, .05), (.052, .055), (.06, .062), (.066, .058), (.07, .056), (.045, .04), (.018, .018)], 18, 4).grad(WINE0, WINE2, 'y', -.1, -.5)
-    m.add(bt.use('skin').surface('smooth'), 'foot' + n)
-    m.add(ball(.022, 16, 10).move(*(A(.133, -.532, .145) * q)).paint(GOLD1).use('metal'), 'foot' + n)
+    m.add(bt.move(0, -AHEAD, 0).use('skin').surface('smooth'), 'foot' + n)
+    m.add(ball(.022, 16, 10).move(*(A(.133, -.532 - AHEAD, .145) * q)).paint(GOLD1).use('metal'), 'foot' + n)
     so = tube([A(.115, -.09, .014) * q, A(.12, -.28, .014) * q, A(.128, -.47, .016) * q], [(.055, .014), (.066, .014), (.052, .014)], 14, 4)
-    m.add(so.paint(EMBER0).use('skin').surface('smooth'), 'foot' + n)
+    m.add(so.move(0, -AHEAD, 0).paint(EMBER0).use('skin').surface('smooth'), 'foot' + n)
 
 # ---------------------------------------------------------------- the book (modelled open and flat, pages to the front)
 
@@ -717,7 +735,7 @@ STANCE = {
     'arm1.R': (0, -34, 26), 'arm2.R': (0, 78, 26), 'hand.R': (0, 6, 0),
     'book': dict(rot=(-40, 6, -10), loc=tuple(HOME - BC)), 'bookA': (0, 0, -13), 'bookB': (0, 0, 13),
     **{f'page{i}': dict(rot=(0, 0, (-3, -8, -15)[i - 1]), loc=(0, APART * i, 0)) for i in (1, 2, 3)}, 'page1b': (0, 0, 2), 'page2b': (0, 0, 5), 'page3b': (0, 0, 9),
-    'foot.L': (0, 0, 14), 'foot.R': (0, 0, -14),
+    'foot.L': dict(rot=(0, 0, 14), loc=(0, AHEAD, 0)), 'foot.R': dict(rot=(0, 0, -14), loc=(0, AHEAD, 0)),
 }
 m.stance(STANCE)
 
@@ -844,9 +862,9 @@ def fireball(r, at, bone, tails=6):
     """A clean round flame flying towards -Y: core, two shells and a swirl of tongues behind it."""
     k = 24 if r > .3 else 20
     m.add(fxg(ball(r * .62, 12, 8), FX3).move(*at), bone)
-    g = fxg(ball(r * .84, k, k // 2), FX2, .75)
+    g = fxg(ball(r * .84, k, k // 2), FX2, .6)
     m.add(g.move(*at), bone)
-    g = fxg(ball(r, k, k // 2), '#ff7a1e', .6)
+    g = fxg(ball(r, k, k // 2), '#ff7a1e', .38)
     m.add(g.move(*at), bone)
     for i in range(tails):
         a = 2 * pi * i / tails
