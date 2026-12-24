@@ -326,7 +326,7 @@ def rounded(pts, r=.07, n=3, step=.12):
 def slab(pts, t=.1, bulge=.035, pal='sand', r=.07, bev=.03, panel=0, trim=0, back=False):
     """Polished cushion of stone, outline [(x, z)...], front towards -Y: round corners, a round bevel and a domed face.
     `panel` sinks the middle inside an even border, `trim` lays a gold line of that width round it."""
-    o = rounded(pts, r)
+    o = rounded(pts, r, 3 if r > .085 else 2, .16)
     c, h = (o.min(0) + o.max(0)) / 2, np.ptp(o, axis=0) / 2
     small = h.min()
     inset = lambda d: c + (o - c) * (1 - d / h)
@@ -342,9 +342,9 @@ def slab(pts, t=.1, bulge=.035, pal='sand', r=.07, bev=.03, panel=0, trim=0, bac
         e.append(np.zeros(1))
         put_ring(small * .12, t / 2)
     put_ring(0, t / 2 - (.012 if back else 0))
-    for k in (0, 30, 60, 90):
+    for k in (0, 45, 90):
         a = math.radians(k)
-        put_ring(bev * (1 - math.cos(a)), -t / 2 + bev - bev * math.sin(a), .5 if k in (30, 60) else .2)
+        put_ring(bev * (1 - math.cos(a)), -t / 2 + bev - bev * math.sin(a), .5 if k == 45 else .2)
     dome = lambda d: -t / 2 - bulge * (1 - (1 - (d - bev) / (small - bev)) ** 2)
     d0 = bev
     if panel:
@@ -352,7 +352,7 @@ def slab(pts, t=.1, bulge=.035, pal='sand', r=.07, bev=.03, panel=0, trim=0, bac
         put_ring(bev + w, dome(bev + w), .25)
         put_ring(bev + w + panel * .6, dome(bev + w) + panel)
         d0 = bev + w + panel * .6
-    for k in (.3, .65):
+    for k in (.3, .65) if small > .13 else (.45,):
         d = d0 + (small - d0) * k
         put_ring(d, dome(d) + panel)
     R.append(np.array([[c[0], -t / 2 - bulge + panel, c[1]]]))
@@ -367,29 +367,53 @@ def slab(pts, t=.1, bulge=.035, pal='sand', r=.07, bev=.03, panel=0, trim=0, bac
     return out
 
 
-def strips(lines, width, place, fine=.09, taper=1.0):
-    """Flat ribbons along polylines; place(x, z) puts a point on the surface."""
+def strips(lines, width, place, fine=.09, soft=0.0, arc=False):
+    """Flat ribbons along polylines, each in one piece with rounded corners; place(x, z) puts a point on the surface."""
     v, f = [], []
     for ln in lines:
         p = np.asarray(ln, float)
-        n = max(len(p) - 1, 1)
-        for i, (a, b) in enumerate(zip(p[:-1], p[1:])):
-            d = b - a
-            L = np.linalg.norm(d)
-            d = d / L
-            s, k = np.array([-d[1], d[0]]) / 2, max(1, int(math.ceil(L / fine)))
-            ends = width / 2 if taper == 1 else width * .15
-            for j, h in enumerate(np.linspace(-ends, L + ends, k + 1)):
-                w = width * (1 + (taper - 1) * (i + max(0, min(1, h / L))) / n)
-                for sg in (1, -1):
-                    v.append(place(*(a + d * h + s * sg * w)))
-                if j:
-                    q = len(v)
-                    f.append((q - 4, q - 3, q - 1, q - 2))
+        loop = len(p) > 3 and np.linalg.norm(p[0] - p[-1]) < 1e-6
+        if loop:
+            p = p[:-1]
+        n, q = len(p), []
+        for i in range(n):  # every corner becomes a short curve
+            b = p[i]
+            if not loop and i in (0, n - 1):
+                e = p[1] if i == 0 else p[-2]
+                q.append(b + (b - e) / np.linalg.norm(b - e) * width * .5)
+                continue
+            a, c = p[i - 1] - b, p[(i + 1) % n] - b
+            la, lc = np.linalg.norm(a), np.linalg.norm(c)
+            if a @ c / (la * lc) < -.9:
+                q.append(b)
+                continue
+            d = min(soft or width * .8, .45 * la, .45 * lc)
+            a, c = b + a / la * d, b + c / lc * d
+            q += [a, (a + 2 * b + c) / 4, c] if arc else [a, c]
+        o = []
+        for i in range(len(q) - (not loop)):
+            a, b = q[i], q[(i + 1) % len(q)]
+            k = max(1, int(math.ceil(np.linalg.norm(b - a) / fine)))
+            o += [a + (b - a) * h / k for h in range(k)]
+        o = np.array(o if loop else o + [q[-1]])
+        d = np.roll(o, -1, 0) - o
+        if not loop:
+            d[-1] = d[-2]
+        d /= np.linalg.norm(d, axis=1)[:, None]
+        e = np.roll(d, 1, 0)
+        if not loop:
+            e[0] = d[0]
+        t = d + e
+        t /= np.linalg.norm(t, axis=1)[:, None]
+        w = width / 2 / np.maximum((t * d).sum(1), .6)
+        m0, k = len(v), len(o)
+        for x, y, h in zip(o, np.stack([-t[:, 1], t[:, 0]], 1), w):
+            v += [place(*(x + y * h)), place(*(x - y * h))]
+        f += [(m0 + 2 * i, m0 + 2 * i + 1, m0 + (2 * i + 3) % (2 * k), m0 + (2 * i + 2) % (2 * k)) for i in range(k if loop else k - 1)]
     return Geo(v, f, sharp=180)
 
 
-def carve(target, lines, w=.026, at=(0, 0), k=1.0, col=JADE, fine=.08, groove=True, taper=1.0, lift=.007, plane=None, mat=GLOW):
+def carve(target, lines, w=.026, at=(0, 0), k=1.0, col=JADE, fine=.08, groove=True, soft=0.0, lift=.007, plane=None, mat=GLOW):
     """Rune lines [[(x, z)...]...] (grid units times k) laid on the front of a slab, or seen along plane=(origin, right, up)."""
     st = target if isinstance(target, Set) else Set([target])
     g = st[0]
@@ -410,22 +434,55 @@ def carve(target, lines, w=.026, at=(0, 0), k=1.0, col=JADE, fine=.08, groove=Tr
             q.f = [x[::-1] for x in q.f]
         return q
     if groove:
-        st.append(out(strips(lines, w * 2.0, on(lift), fine, taper)).paint('#1a0d14').use('stone'))
+        st.append(out(strips(lines, w * 2.0, on(lift), fine, soft or w * 1.2, True)).paint('#1a0d14').use('stone'))
         lift += .006
-    st.append(out(strips(lines, w, on(lift), fine, taper)).paint(col).use(mat))
+    st.append(out(strips(lines, w, on(lift), fine, soft or w * 1.2, True)).paint(col).use(mat))
     return st
 
 
+def pad(w, d, h, r=.05, e=.03, taper=(1, 1), shear=0.0, n=3):
+    """Cushion block centred on the origin: rounded corners seen from above (r), rounded top and bottom edges (e)."""
+    r, e = min(r, .49 * w, .49 * d), min(e, .45 * h, .4 * w, .4 * d)
+    a = np.linspace(0, np.pi / 2, n + 1)
+    o = []
+    for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        c = np.array((sx * (w / 2 - r), sy * (d / 2 - r)))
+        o += [c + r * np.array((math.cos(t + q * math.pi / 2), math.sin(t + q * math.pi / 2))) for t in a]
+        far = (d if q % 2 == 1 else w) / 2 - r  # a point in the middle of each long side
+        if far > .06:
+            o.append(np.array((0, sy * d / 2)) if q in (0, 2) else np.array((sx * w / 2, 0)))
+    o = np.array(o)
+    half = np.array((w / 2, d / 2))
+    st = [(e + (min(w, d) / 2 - e) * .45, -h / 2)] * (n > 2) + [(e * (1 - math.sin(t)), -h / 2 + e * (1 - math.cos(t))) for t in np.radians((0, 30, 60, 90) if n > 2 else (0, 45, 90))]
+    rows = st + [(q, -z) for q, z in st[::-1]]
+    R = [np.array([[0, 0, -h / 2]])]
+    for q, z in rows:
+        R.append(np.column_stack([o * (1 - q / half), np.full(len(o), z)]))
+    R.append(np.array([[0, 0, h / 2]]))
+    g = forge._stitch(R, False, 60)
+    k = g.v[:, 2] / h + .5
+    g.v[:, 0] *= 1 + (taper[0] - 1) * k
+    g.v[:, 1] = g.v[:, 1] * (1 + (taper[1] - 1) * k) + shear * k
+    return g
+
+
 def beam(a, b, w, h, taper=1.0, bevel=.02, face=(0, -1, 0), pal='sand', seg=1):
-    """Squared bar with round edges from a to b, w across, h deep along `face`."""
+    """Bar with round edges from a to b, w across, h deep along `face`."""
     a, b = np.asarray(a, float), np.asarray(b, float)
-    g = block((w, h, np.linalg.norm(b - a)), taper, bevel, seg, sharp=50)
+    g = pad(w, h, np.linalg.norm(b - a), bevel * 1.25, bevel, (taper, taper), n=2 if max(w, h) < .3 else 3)
     return weather(g, pal).aim((a + b) / 2, b - a, face)
 
 
 def stone(a, b, w, h, taper=1.0, face=(0, -1, 0), pal='sand', soft=.28, seg=2):
     """Pebble-smooth block from a to b."""
     return beam(a, b, w, h, taper, soft * min(w, h), face, pal, seg)
+
+
+def petal(L, w, t, pal, curve=0.0, sides=8, res=2):
+    """Plump leaf along +Z with a soft point, front to -Y; curve bends the tip to the front."""
+    z = np.array((0, .3, .65, 1)) * L
+    g = tube(np.stack([0 * z, -curve * z * z / L, z], 1), [(w * .34, t * .7), (w * .5, t), (w * .4, t * .85), (0, 0)], sides=sides, res=res, up=(0, -1, 0), sharp=180)
+    return weather(g, pal)
 
 
 def rock(r, pal='basalt', seg=18, rings=10):
@@ -459,8 +516,8 @@ def fret(R, n, h, w=.012, col='#46200a', mat='stone', squash=(1, 1), z=0):
     ku, kz = 2 * math.pi * R / (4 * n), h / 3
     lines = [[(x * ku, (y - 1.5) * kz) for x, y in ln] for ln in KEYSTEP(n)]
     lines = [lines[0][:-1]]
-    on = lambda x, y: (R * math.cos(x / R) * squash[0], R * math.sin(x / R) * squash[1], y + z)
-    g = strips(lines, w, on, fine=max(.03, R * .35))
+    on = lambda x, y: ((R + .003) * math.cos(x / R) * squash[0], (R + .003) * math.sin(x / R) * squash[1], y + z)
+    g = strips(lines, w, on, fine=max(.03, R * .2))
     if (g.normals()[:, :2] * g.v[:, :2]).sum() < 0:
         g.f = [q[::-1] for q in g.f]
     return g.paint(col).use(mat)
@@ -495,22 +552,11 @@ def seat(bones, at, up):
     return p, n if n.dot(up) > 0 else -n
 
 
-def gem(h, r, sides=6, tip=.42, dark='#0c8a55', light='#c9ffe2', mat='gem'):
-    """Regular cut crystal growing along +Z, all facets even."""
-    g = lathe([(r * .7, 0), (r, h * (1 - tip) * .75), (r * .86, h * (1 - tip)), (0, h)], sides, sharp=5)
-    return g.grad(dark, light).use(mat)
-
-
-def facets(g, dark='#0a8a52', keep=(1, .55, .85, .4, .92, .68)):
-    """Give every face its own even tone, so a glowing crystal shows its cut from any side."""
-    v, f, c = [], [], []
-    for i, q in enumerate(g.f):
-        f.append(tuple(range(len(v), len(v) + len(q))))
-        v += [g.v[j] for j in q]
-        c += [mix(dark, g.col[j, :3], keep[i % 6]) for j in q]
-    out = Geo(np.array(v), f, mat=GLOW)
-    out.col[:, :3] = np.array(c)
-    return out
+def gem(h, r, sides=14, dark='#0c8a55', light='#c9ffe2', mat='gem', res=2):
+    """Polished blade of stone or jade growing along +Z: a full foot, a long smooth taper, a soft point."""
+    pr = spline([(r * .72, 0), (r, h * .24), (r * .84, h * .52), (r * .46, h * .79), (0, h)], res)
+    pr[-1, 0] = 0
+    return lathe(pr, sides, sharp=180).grad(dark, light).use(mat).surface('smooth')
 
 
 def cabochon(r, rim=.3, h=.55, col=('#0a7a48', '#4bea98')):
@@ -577,7 +623,7 @@ for q in (1, -1):
               tube([f(ELB), f((1.9, 0, 2.08)), f(WRI)], [.2, .25, .19], sides=16),
               tube([f((.3, .06, 1.14)), f(KNEE)], [.27, .19], sides=16), tube([f(KNEE), f(HOCK)], [.18, .13], sides=16),
               tube([f(HOCK), f((.58, .02, .12))], [.13, .12], sides=16)]
-core = fuse(parts, voxel=.04, smooth=8, tris=4200)
+core = fuse(parts, voxel=.04, smooth=8, tris=2200)
 core.grad('#24142a', '#4a2a3a').surface('smooth')
 m.add(core, bones=['hips', 'spine', 'chest', 'neck', 'head'] + [b + q for q in ('.L', '.R') for b in (
     'shoulder', 'arm1', 'arm2', 'hand', 'leg1', 'leg2', 'foot')], power=6)
@@ -635,15 +681,16 @@ put('chest', [(-.25, .13), (.0, .17), (.25, .13), (.23, -.13), (0, -.16), (-.23,
 
 # ---------------------------------------------------------------- shoulders: a polished dome, a gold key band and a dark skirt
 
+ENAMEL = lambda R, r: weather(ring(R, r, 36, 6), 'basalt')  # a dark inlaid line round a gold band
 DOME = ((1.0, .02, 2.36), (.42, -.04, 1), (.1, -1, .1))
-prof = [(.5 * math.sin(a), .4 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 9)]
-dome = weather(lathe([(max(r, 0) if i else 0, z) for i, (r, z) in enumerate(prof)] + [(.47, -.04), (.3, -.05)], 40, sharp=50), 'sand')
-dome = carve(Set([dome]), HORNS, .036, (0, .0), .082, fine=.06, plane=((0, 0, 0), (1, 0, 0), (0, 1, 0)))
+prof = [(.5 * math.sin(a), .4 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 7)]
+dome = weather(lathe([(max(r, 0) if i else 0, z) for i, (r, z) in enumerate(prof)] + [(.47, -.04), (.3, -.05)], 48, sharp=50), 'sand')
+dome = carve(Set([dome]), HORNS, .036, (0, .0), .082, fine=.045, soft=.05, plane=((0, 0, 0), (1, 0, 0), (0, 1, 0)))
 m.add(weather(ring(.375, seg=40, section=[(-.024, -.02), (.024, -.032), (.022, .0), (0, .016), (-.024, .012)], sharp=35), 'bronze').move(0, 0, .268).aim(*DOME), 'shoulder.L', mirror=True)
-GAP = [(-.05, -.07), (.045, -.07), (.07, -.055), (.07, -.035), (.05, -.028), (.05, .028), (.07, .035), (.07, .055), (.045, .07), (-.05, .07)]
+GAP = [(-.05, -.07), (.045, -.07), (.066, -.055), (.066, -.035), (.05, -.022), (.05, .022), (.066, .035), (.066, .055), (.045, .07), (-.05, .07)]
 rim = weather(ring(.475, seg=40, section=GAP, sharp=30), 'bronze').move(0, 0, -.04)
-skirt = weather(lathe([(.4, -.1), (.485, -.1), (.53, -.14), (.55, -.2), (.535, -.25), (.49, -.27), (.36, -.27)], 40, sharp=50), 'basalt')
-for g in dome + [rim, fret(.526, 14, .05, .012, z=-.04), skirt]:
+skirt = weather(lathe([(.4, -.1), (.485, -.1), (.53, -.14), (.55, -.2), (.535, -.25), (.49, -.27), (.36, -.27)], 48, sharp=50), 'basalt')
+for g in dome + [rim, ENAMEL(.52, .017).move(0, 0, -.04), skirt]:
     m.add(g.aim(*DOME), 'shoulder.L', mirror=True)
 for a in (-90, 90):  # one boss front and back
     b = cabochon(.05)
@@ -666,9 +713,9 @@ for face, off, w, pal, rune in (((0, 1, 0), .275, .5, 'basalt', FRET), ((0, 0, 1
         t=.13, bulge=.045, pal=pal, rune=rune, r=.09, bev=.04, trim=.022 if rune else 0, panel=.012 if rune else 0)
 m.add(rock((.225, .235, .235), 'umber', 20, 10).move(1.52, .02, 2.12), 'arm2.L', mirror=True)
 m.add(weather(tube([(1.5, .16, 2.12), (1.47, .3, 2.13), (1.4, .48, 2.18)], [.11, .085, 0], sides=16, res=5), 'basalt'), 'arm2.L', mirror=True)
-m.add(weather(ring(.115, .026, 24, 10), 'bronze').aim((1.49, .2, 2.12), (-.2, 1, .1)), 'arm2.L', mirror=True)
+m.add(weather(ring(.115, .026, 20, 6), 'bronze').aim((1.49, .2, 2.12), (-.2, 1, .1)), 'arm2.L', mirror=True)
 CUFF = [(-.04, -.1), (.05, -.1), (.08, -.085), (.08, -.06), (.055, -.05), (.055, .05), (.08, .06), (.08, .085), (.05, .1), (-.04, .1)]
-for g in (weather(ring(.27, seg=32, section=CUFF, sharp=30), 'bronze'), fret(.33, 9, .075, .015)):
+for g in (weather(ring(.27, seg=26, section=CUFF, sharp=30), 'bronze'), fret(.329, 8, .075, .015)):
     m.add(g.rot(0, 90, 0).move(2.3, 0, 2.05), 'arm2.L', mirror=True)
 
 # Fist, closed round an upright shaft at GRIP.
@@ -706,17 +753,17 @@ m.add(weather(tube([(.565, .17, .43), (.57, .3, .46), (.58, .42, .55)], [.09, .0
 put('foot.L', [(-.11, .14), (.11, .14), (.14, -.12), (-.14, -.12)], (.575, -.07, .33), (0, .38, 1), (.05, -1, .4), .25, t=.1, bulge=.035, pal='sand', r=.055)
 put('foot.L', [(-.11, .13), (.11, .13), (.13, -.11), (-.13, -.11)], (.57, .2, .27), (0, .5, 1), (.05, 1, .1), .25, t=.09, bulge=.03, pal='umber', r=.05)
 FET = [(-.03, -.06), (.035, -.06), (.055, -.045), (.055, -.035), (.036, -.028), (.036, .028), (.055, .035), (.055, .045), (.035, .06), (-.03, .06)]
-for g in (weather(ring(.17, seg=30, section=FET, sharp=30), 'bronze'), fret(.21, 7, .042, .011)):
+for g in (weather(ring(.17, seg=30, section=FET, sharp=30), 'bronze'), ENAMEL(.208, .015)):
     m.add(g.rot(-14, 0, 0).move(.58, .0, .215), 'foot.L', mirror=True)
 for q in (-1, 1):  # cloven hoof
-    h = block((.19, .43, .2), (.8, .62), .055, 3, (0, .07), 60)
+    h = pad(.19, .43, .2, .085, .05, (.8, .62), .07)
     m.add(weather(h, 'basalt').tint('#8a74a0', lambda v, n: .5 * smoothstep(v[:, 2], .05, .1)).rot(0, 0, -5 * q).move(.58 + .1 * q, -.1, .1), 'foot.L', mirror=True)
 
 # ---------------------------------------------------------------- belt
 
 SQ = (1.06, .9)
-belt = ring(.45, seg=48, section=[(-.05, -.12), (.03, -.125), (.06, -.11), (.06, -.085), (.035, -.075), (.035, .075), (.06, .085), (.06, .115), (.045, .13), (-.05, .075)], sharp=30)
-for g in (weather(belt, 'bronze').scale(*SQ, 1), fret(.489, 16, .1, .016, squash=SQ)):
+belt = ring(.45, seg=40, section=[(-.05, -.12), (.03, -.125), (.06, -.11), (.06, -.085), (.035, -.075), (.035, .075), (.06, .085), (.06, .115), (.045, .13), (-.05, .075)], sharp=30)
+for g in (weather(belt, 'bronze').scale(*SQ, 1), fret(.491, 14, .1, .018, squash=SQ)):
     m.add(g.move(0, .03, 1.19), 'hips')
 # The warden's face on the buckle: polished gold, bright eyes, open mouth, a mane of flames.
 FB = lambda p: np.array((0, -.5, 1.17)) + np.asarray(p, float)
@@ -726,15 +773,15 @@ fp = [ball((.135, .07, .165)).move(0, 0, .01), ball((.05, .045, .04)).move(.075,
 for q in (1, -1):
     fp.append(tube([(0, -.075, .055), (q * .06, -.08, .075), (q * .125, -.035, .125)], [.026, .028, .012], sides=8))
     fp.append(tube([(0, -.07, -.055), (q * .06, -.065, -.05), (q * .085, -.04, -.09), (q * .055, -.06, -.125), (0, -.07, -.13)], [.016, .018, .015, .016, .016], sides=6))
-face = fuse(fp, .0095, 3, 2000)
+face = fuse(fp, .0095, 3, 1000)
 m.add(weather(face, 'bronze').tint('#7a4210', lambda v, n: .6 * smoothstep(-n[:, 2], .3, .9)).move(*FB((0, 0, 0))), 'hips')
 m.add(ball((.05, .02, .026), 14, 8).paint('#1a0a14').use('stone').move(*FB((0, -.062, -.09))), 'hips')
 for q in (1, -1):
     m.add(leaf(.075, .036, .012, .01, seg=6).grad('#d9ffe8', JADE).use(GLOW).aim(FB((.028 * q, -.068, .028)), (.9 * q, .35, .42), (.3 * q, -1, 0)), 'hips')
     m.add(weather(tube([(.03 * q, -.075, -.115), (.032 * q, -.092, -.09), (.034 * q, -.095, -.055)], [.013, .011, 0], sides=8, res=3), 'bone').move(*FB((0, 0, 0))), 'hips')
-for i in range(12):  # even flames round the face
-    a = math.radians(-90 + 360 * (i + .5) / 12)
-    b = weather(leaf(.17, .095, .025, .018, tip=.35, seg=5, curve=.2), 'bronze')
+for i in range(9):  # even flames round the face
+    a = math.radians(-90 + 360 * (i + .5) / 9)
+    b = petal(.17, .12, .03, 'bronze', .2)
     m.add(b.aim(FB((.125 * math.cos(a), .03, .15 * math.sin(a))), (math.cos(a), .1, math.sin(a)), (0, -1, 0)), 'hips')
 g = weather(lathe([(0, .02), (.2, .02), (.235, .0), (.235, -.03), (0, -.03)], 32, sharp=35), 'bronze')
 m.add(g.aim(FB((0, .06, 0)), (0, -1, 0), (0, 0, 1)), 'hips')
@@ -761,7 +808,7 @@ for i, b in enumerate(tail):
     a, c = [np.asarray(q) for q in m.bones[b][:2]]
     L, r = np.linalg.norm(c - a), .1 - .011 * i
     m.add(weather(ball((r, r, L * .5), 16, 8), 'sand' if i % 2 == 0 else 'umber').aim((a + c) / 2, a - c), b)
-    m.add(weather(ring(r * .72, .024, 18, 6), 'bronze').aim(a, c - a), b)
+    m.add(weather(ring(r * .72, .024, 14, 6), 'bronze').aim(a, c - a), b)
 m.add(weather(lathe([(0, .0), (.06, .02), (.1, .1), (.085, .17), (.03, .27), (0, .33)], 20), 'basalt').rot(180, 0, 0).move(0, .8, .33), 'tail5')
 
 # ---------------------------------------------------------------- head: built looking to -Y, then pitched and placed
@@ -778,7 +825,7 @@ sk = [ball((.195, .19, .19)).move(0, -.03, .03), ball((.14, .13, .12)).move(0, .
 for q in (1, -1):
     sk += [ball((.075, .11, .05)).move(q * .125, -.2, .115), ball((.06, .14, .065)).move(q * .15, -.2, -.05), ball((.08, .13, .1)).move(q * .12, -.02, -.1),
            ball((.05, .07, .05)).move(q * .1, -.69, .0), tube([(q * .06, -.3, .11), (q * .05, -.5, .095), (q * .07, -.66, .07)], [.035, .026, .03], sides=8)]
-skull = fuse(sk, voxel=.0155, smooth=5, tris=5400)
+skull = fuse(sk, voxel=.0155, smooth=5, tris=3600)
 EYE_N = V(.62, -.78, .36).normalized()
 bv = BVHTree.FromPolygons([tuple(p) for p in skull.v], skull.f)
 EYE = bv.ray_cast(V(.128, -.3, .06) + EYE_N * .3, -EYE_N)[0]
@@ -804,7 +851,7 @@ lid = lambda s, r: weather(tube([(-.072, -.006, -.008), (-.038, -.023, .033 * s)
 head(R_e(lid(1, .016), .006), mirror=True)
 head(R_e(lid(-1, .012), .004), mirror=True)
 # Brow: one smooth tapering horn of stone above each eye, well clear of it.
-br = tube([(.022, -.425, .112), (.09, -.36, .15), (.18, -.25, .192), (.255, -.13, .225), (.31, -.03, .25)], [(.03, .03), (.04, .036), (.038, .034), (.026, .024), (0, 0)], sides=12, res=4)
+br = tube([(.022, -.425, .112), (.09, -.36, .15), (.18, -.25, .192), (.255, -.13, .225), (.31, -.03, .25)], [(.03, .03), (.04, .036), (.038, .034), (.026, .024), (0, 0)], sides=10, res=4)
 head(weather(br, 'sand').tint(PAL['sand'][3], lambda v, n: .5 * smoothstep(n[:, 2], .3, .9)), mirror=True)
 # Forehead stone with its rune.
 s = slab([(-.13, .16), (0, .2), (.13, .16), (.17, .05), (.1, -.13), (0, -.18), (-.1, -.13), (-.17, .05)], .08, .03, 'basalt', .04, .02, panel=.008, trim=.015)
@@ -836,7 +883,7 @@ m.add(weather(nr, 'bronze').scale(HK).move(*np.array(m.bones['nosering'][0])), '
 # Lower jaw.
 jp = [tube([(0, -.08, -.17), (0, -.32, -.2), (0, -.55, -.2), (0, -.68, -.185)], [(.15, .07), (.118, .06), (.108, .048), (.088, .038)], sides=16),
       ball((.06, .05, .045)).move(0, -.68, -.21)] + [ball((.05, .1, .07)).move(q * .12, -.08, -.14) for q in (1, -1)]
-head(weather(fuse(jp, .0155, 5, 1600), 'umber'), 'jaw')
+head(weather(fuse(jp, .0155, 5, 1300), 'umber'), 'jaw')
 ll = [(0, -.715, -.165), (.05, -.7, -.168), (.085, -.63, -.168), (.1, -.5, -.165), (.11, -.35, -.16), (.13, -.22, -.14)]
 head(weather(tube(ll, [.013, .016, .016, .014, .012, .007], sides=8, res=3), 'umber'), 'jaw', True)
 head(tube([(0, -.68, -.17), (0, -.5, -.165), (0, -.25, -.155)], [(.06, .015), (.085, .015), (.09, .015)], sides=12).paint('#4a121c').use('stone'), 'jaw')
@@ -845,7 +892,7 @@ for i in range(5):
     p = spline(ll, 6)[2 + i * 5]
     if i != 2:
         head(beam((p[0] * .88, p[1] * .99, -.17), (p[0] * .88, p[1] * .99, -.13), .032, .028, .78, .008, (p[0], p[1] + .4, 0), 'bone', 1), 'jaw', True)
-tk = tube([(.085, -.57, -.17), (.125, -.6, -.145), (.155, -.615, -.09), (.158, -.605, -.035), (.146, -.585, .01)], [.022, .028, .024, .016, 0], sides=12, res=5)
+tk = tube([(.085, -.57, -.17), (.125, -.6, -.145), (.155, -.615, -.09), (.158, -.605, -.035), (.146, -.585, .01)], [.022, .028, .024, .016, 0], sides=10, res=4)
 head(tk.grad('#b0703c', '#fff6dc', 'z', -.16, .02).use('bone').surface('smooth'), 'jaw', True)
 head(band([(.128, -.602, -.14), (.147, -.612, -.112)], [.034, .032], 14), 'jaw', True)
 # Cheek stone and the boss the jaw turns on.
@@ -863,13 +910,13 @@ hp = np.array([(.11, -.01, .15), (.27, .02, .2), (.48, .0, .23), (.68, -.1, .33)
 hr = np.array([.115, .124, .11, .085, .054, 0])
 p, r = spline(hp, 7), np.maximum(spline(hr[:, None], 7)[:, 0], 0)
 r[-1] = 0
-g = tube(p, r, sides=18, res=1, cap='flat', sharp=60)
+g = tube(p, r, sides=14, res=1, cap='flat', sharp=60)
 d = np.linalg.norm(g.v[:, None] - p[None], axis=2).argmin(1)
 g.col[:, :3] = np.where((d < 18)[:, None], mix('#7a3a1c', '#e8b878', smoothstep(d / 18, 0, 1)), mix('#e8b878', '#fff8e4', smoothstep((d - 18) / 17, 0, .9)))
 head(g.use('bone').surface('smooth'), mirror=True)
 for i0, w, n in ((4, .06, 8), (16, .046, 7)):
     R = r[i0] * 1.06
-    b = ring(R, seg=26, section=[(-.02, -w), (.012, -w), (.026, -w * .84), (.026, -w * .74), (.01, -w * .64), (.01, w * .64), (.026, w * .74), (.026, w * .84), (.012, w), (-.02, w)], sharp=30)
+    b = ring(R, seg=20, section=[(-.02, -w), (.012, -w), (.026, -w * .84), (.026, -w * .74), (.01, -w * .64), (.01, w * .64), (.026, w * .74), (.026, w * .84), (.012, w), (-.02, w)], sharp=30)
     for g in (weather(b, 'bronze'), fret(R + .0125, n, w * .95, .0115)):
         head(g.aim(p[i0], p[i0 + 1] - p[i0 - 1]), mirror=True)
 # Ears.
@@ -877,17 +924,16 @@ ear = Set([leaf(.27, .16, .035, .02, tip=.4, seg=9, curve=.12, sharp=60)])
 weather(ear[0], 'umber')
 ear.append(leaf(.2, .085, .012, .004, tip=.4, seg=8, curve=.14, sharp=60).grad('#2a1224', '#7a3a3a').use('stone').move(0, -.031, .028))
 head(ear.aim((.2, .02, .09), (1, .22, -.3), (.2, -1, .1)), 'ear.L', True)
-# Mane: rows of even, overlapping stone scales from the crown to the back.
-for row in range(6):
-    t = row / 5
-    c, r = np.array((0, -.37, 2.565)) * (1 - t) + np.array((0, .02, 2.42)) * t, .215 + .15 * t
-    n = 7 if row % 2 == 0 else 6
+# Mane: rows of even, plump, overlapping stone petals from the crown to the back.
+for row in range(5):
+    t = row / 4
+    c, r = np.array((0, -.36, 2.555)) * (1 - t) + np.array((0, .03, 2.42)) * t, .215 + .14 * t
+    n = 5 if row % 2 == 0 else 4
     for i in range(n):
-        a = (i - (n - 1) / 2) * .4
-        L = (.25 + .03 * t) * (1 - .12 * abs(a))
-        g = weather(leaf(L, .15 + .035 * t, .04, .022, tip=.5, seg=7, curve=-.06, sharp=60), 'umber' if row % 2 == 0 else 'basalt')
+        a = (i - (n - 1) / 2) * .56
+        g = petal(.29 + .03 * t, .158 + .072 * t, .036, 'umber' if row % 2 == 0 else 'basalt', -.1, 8)
         o = np.array((math.sin(a), 0, math.cos(a)))
-        m.add(g.aim(c + r * o * (1, 0, .95), o * .28 + (0, 1, 0), o - np.array((0, .28, 0))), 'head' if row < 1 else 'neck' if row < 4 else 'chest')
+        m.add(g.aim(c + r * o * (1, 0, .95), o * .24 + (0, 1, 0), o - np.array((0, .24, 0))), 'head' if row < 1 else 'neck' if row < 3 else 'chest')
 # ---------------------------------------------------------------- the maul: a temple column, capital first
 
 def maul(g, four=False):
@@ -896,17 +942,17 @@ def maul(g, four=False):
             m.add(q.copy().rot(0, 0, 90 * i).move(MX, MY, MZ), 'maul')
 
 
-a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+a = np.linspace(0, 2 * np.pi, 36, endpoint=False)
 flute = np.stack([np.cos(a), np.sin(a)], 1) * (1 - .14 * np.abs(np.sin(a * 6)) ** .6)[:, None]
 sh = tube([(0, 0, -1.0), (0, 0, -.4), (0, 0, .3), (0, 0, .8)], [.072, .076, .084, .094], section=flute, res=2, cap='flat', sharp=35)
 maul(weather(sh, 'sand'))
 for z0, z1 in ((-.22, .22), (-.98, -.53)):  # leather grips between gold rings
-    maul(tube([(0, 0, z0), (0, 0, (z0 + z1) / 2), (0, 0, z1)], [.092, .086, .092], sides=24, res=3, cap='flat').grad('#5a1c22', '#a8443a', (1, .3, 0)).use('cloth').surface('leather', 1))
+    maul(tube([(0, 0, z0), (0, 0, (z0 + z1) / 2), (0, 0, z1)], [.092, .086, .092], sides=20, res=2, cap='flat').grad('#5a1c22', '#a8443a', (1, .3, 0)).use('cloth').surface('leather', 1))
     for z in (z0, z1):
-        maul(weather(ring(.092, .02, 28, 10), 'bronze').move(0, 0, z))
+        maul(weather(ring(.092, .02, 20, 6), 'bronze').move(0, 0, z))
 B = lambda pr: weather(lathe(pr, 28, sharp=35), 'bronze')
 maul(B([(0, -1.24), (.04, -1.23), (.085, -1.18), (.115, -1.11), (.12, -1.06), (.1, -1.02), (.11, -1.0), (.09, -.97), (0, -.97)]))
-maul(facets(gem(.17, .05, 6, .6, '#1fbf74', '#a4ffcf')).rot(180, 0, 0).move(0, 0, -1.2))
+maul(gem(.19, .055, 14, '#1fbf74', '#a4ffcf').rot(180, 0, 0).move(0, 0, -1.2))
 maul(B([(0, .25), (.105, .25), (.125, .265), (.11, .285), (.11, .375), (.125, .395), (.105, .41), (0, .41)]))
 maul(B([(0, .6), (.11, .6), (.14, .62), (.118, .645), (.118, .755), (.155, .775), (.17, .815), (.15, .855), (.12, .87), (0, .87)]))
 maul(fret(.1195, 6, .078, .0125, '#7dffb0', GLOW, z=.70))
@@ -914,26 +960,22 @@ maul(weather(lathe([(0, .82), (.13, .83), (.15, .95), (.2, 1.06), (.28, 1.14), (
 for i in range(8):  # acanthus: two even rows of curling leaves
     big = i % 2 == 0
     L = .36 if big else .26
-    lf = weather(leaf(L, .15 if big else .13, .035, .025, tip=.5, seg=7, curve=.42, sharp=45), 'sand' if big else 'umber')
+    lf = petal(L, .16 if big else .14, .03, 'sand' if big else 'umber', .42, 8, 3)
     maul(lf.aim((0, -.135 if big else -.15, .85), (0, -.06, 1), (0, -1, 0)).rot(0, 0, 45 * i))
-th = np.linspace(0, 2 * np.pi * 1.6, 22)  # gold scrolls on the corners
+th = np.linspace(0, 2 * np.pi * 1.4, 16)  # gold scrolls on the corners
 vol = tube(np.stack([.12 * np.exp(-.13 * th) * np.cos(th), 0 * th, .12 * np.exp(-.13 * th) * np.sin(th)], 1), .032 * np.exp(-.06 * th), sides=6, res=1)
 maul(weather(vol.scale(1, 2.0, 1), 'bronze').move(.31, 0, 1.12).rot(0, 0, 45), True)
 maul(weather(ball((.034, .075, .034), 14, 8), 'bronze').move(.31, 0, 1.12).rot(0, 0, 45), True)
-maul(weather(block((.76, .76, .13), .94, .04, 2, sharp=60), 'sand').move(0, 0, 1.24))
-for k in range(4):  # a row of even beads under the gold course
-    for i in range(4):
-        maul(weather(ball((.055, .03, .045), 10, 6), 'sand').move((i - 1.5) * .15, -.32, 1.345).rot(0, 0, 90 * k))
-maul(weather(block((.62, .62, .42), 1, .05, 2, sharp=60), 'basalt').move(0, 0, 1.52))
+maul(weather(pad(.76, .76, .13, .1, .045, (.95, .95)), 'sand').move(0, 0, 1.24))
+maul(weather(pad(.62, .62, .42, .07, .04), 'basalt').move(0, 0, 1.52))
 rune = [[(-6, -3), (-6, 3), (-1, 3), (-1, -1.5), (-4, -1.5), (-4, 1), (-2.6, 1)], [(-6, -3), (6, -3), (6, 3), (1, 3), (1, -1.5), (4, -1.5), (4, 1), (2.6, 1)]]
 fc = slab([(-.27, -.155), (.27, -.155), (.27, .155), (-.27, .155)], .08, .015, 'basalt', .04, .02, trim=.02)
 maul(carve(fc, rune, .028, (0, 0), .033, fine=.5).move(0, -.305, 1.52), True)
-for z, w in ((1.33, .7), (1.71, .72)):
-    maul(weather(block((w, w, .1), 1, .03, 2, sharp=60), 'bronze').move(0, 0, z))
-    ln = [[(x * .05 - .3, (y - 1.5) * .017) for x, y in KEYSTEP(3)[0][:-1]]]
-    maul(strips(ln, .0125, lambda x, y: (x, -w / 2 - .002, y), .5).paint('#46200a').use('stone').move(0, 0, z), True)
+for z, w in ((1.345, .72), (1.71, .74)):  # two plain gold courses, each with one dark inlaid line
+    maul(weather(pad(w, w, .11, .1, .032), 'bronze').move(0, 0, z))
+    maul(weather(pad(w + .012, w + .012, .034, .105, .012), 'basalt').move(0, 0, z))
 for i in range(4):  # gold corner posts
-    maul(beam((.3, -.3, 1.37), (.3, -.3, 1.68), .1, .1, 1, .03, (1, -1, 0), 'bronze', 3).rot(0, 0, 90 * i))
+    maul(weather(tube([(.292, -.292, 1.37), (.292, -.292, 1.68)], .058, 10, 2), 'bronze').rot(0, 0, 90 * i))
 # The striking face: one polished cushion with a gold ring and a jade sun.
 s = slab([(-.33, -.33), (.33, -.33), (.33, .33), (-.33, .33)], .17, .06, 'sand', .1, .06)
 maul(s.rot(-90, 0, 0).move(0, 0, 1.82))
@@ -947,8 +989,9 @@ for i in range(-3, 4):
     a, L = math.radians(12 * i), (.74, .65, .53, .4)[abs(i)]
     at = np.array((.175 * i, .43 - .012 * i * i, 2.6 - .014 * i * i))
     d = np.array((math.sin(a), .5, math.cos(a)))
-    m.add(facets(gem(L, L * .2, 6, .45, '#1fbf74', '#a4ffcf')).rot(0, 0, 30).aim(at - d * .05, d, (0, -1, 0)), 'chest')
-    s = weather(lathe([(L * .13, -.03), (L * .24, -.01), (L * .245, .03), (L * .2, .06), (L * .15, .06)], 20, sharp=40), 'bronze')
+    m.add(gem(L, L * .2, 14, '#0fa85e', '#94ffc6', GLOW, 2).scale(1, .8, 1).aim(at - d * .05, d, (0, -1, 0))
+          .tint('#07794a', lambda v, n: .85 * smoothstep(n @ np.array((.55, .35, -.75)), -.55, .95)), 'chest')  # a lit blade with a soft shaded side
+    s = weather(lathe([(L * .13, -.03), (L * .24, -.01), (L * .245, .03), (L * .2, .06), (L * .15, .06)], 16, sharp=40), 'bronze')
     m.add(s.aim(at, d, (0, -1, 0)), 'chest')
 
 # ---------------------------------------------------------------- stance and tracks
@@ -1034,12 +1077,12 @@ fxadd(halo.rot(90, 0, 0).move(0, -.66, 1.79), 'rune')
 # The path of the maul's head as a ribbon of light, in three lengths that light up one after another.
 fr = sorted(swing)
 hp_ = []
-for t in np.linspace(25.2, 29.9, 25):
+for t in np.linspace(25.2, 29.9, 43):
     k = pchip(t, fr, [swing[q] for q in fr])
     d = np.array(k[3:6]) / np.linalg.norm(k[3:6])
     hp_.append((np.array(k[:3]) + d * 1.1, np.array(k[:3]) + d * 1.95, (t - 25.2) / 4.7))
 for part in range(3):
-    seg = hp_[part * 8:part * 8 + 9]
+    seg = hp_[part * 14:part * 14 + 15]
     n = len(seg)
     fx_bone(f'swing{part}', seg[-1][1] if part < 2 else IMP + (0, .1, .3))
     fade = np.array([q[2] for q in seg]) ** 1.6
@@ -1078,7 +1121,7 @@ fx_bone('flash', IMP + (0, 0, .25))
 for i in range(13):
     a = 2 * math.pi * i / 13 + .2
     L = (1.5 if i % 2 else .9)
-    g = leaf(L, .26, .02, .02, tip=.25, seg=5).use('fx').grad('#ffffff', '#5dff9b', a0=1, a1=.1)
+    g = leaf(L, .26, .02, .02, tip=.25, seg=7).use('fx').grad('#ffffff', '#5dff9b', a0=1, a1=.1)
     fxadd(g.aim(IMP + (0, 0, .25), (math.cos(a), .35 * math.sin(a), abs(math.sin(a)) * .9 + .1), (0, -.6, .8)), 'flash')
 
 # Rock spikes, one bone each, bursting up one after another towards the rival.
@@ -1093,7 +1136,7 @@ def spike(name, x, y, h, turn_):
         lit, big = i == 4, i == 0
         L = h * (1 if big else .42 if lit else .6)
         pal = PAL[('sand', 'umber', 'basalt', 'umber', 'sand')[i]]
-        g = gem(L * 1.1, L * (.2 if big else .22), 6, .5, pal[0], pal[3]).use('stone') if not lit else gem(L * 1.1, L * .24, 6, .5, '#12a862', '#c9ffe2', GLOW)
+        g = gem(L * 1.1, L * (.2 if big else .22), 10, pal[0], pal[3], 'stone', 1) if not lit else gem(L * 1.1, L * .24, 10, '#12a862', '#c9ffe2', GLOW, 1)
         off = 0 if big else h * .2
         d = (math.cos(a) * .42 * (not big), -.25 + math.sin(a) * .42 * (not big), 1)
         fxadd(g.surface('smooth').aim((x + math.cos(a) * off, y + math.sin(a) * off, -.1), d), name)
@@ -1107,17 +1150,17 @@ def puffs(name, at, r, n, seed, col=('#94683c', '#f3d6a4'), spread=1.0):
     rs = np.random.RandomState(seed)
     fx_bone(name, at)
     for i in range(n):
-        s = r * rs.uniform(.55, 1.1)
-        g = ball((s, s, s * .85), 11, 6).use('fx').grad(*col).tint('#fff8e6', lambda v, n: .7 * smoothstep(n[:, 2] - .5 * n[:, 0], .75, 1.1))
+        s = r * rs.uniform(.75, 1.15)
+        g = ball((s, s, s * .85), 14, 8).use('fx').grad(*col).tint('#fff8e6', lambda v, n: .7 * smoothstep(n[:, 2] - .5 * n[:, 0], .75, 1.1))
         g.col[:, 3] = .86
         fxadd(g.move(*(np.array(at) + rs.uniform(-1, 1, 3) * (r * spread, r * spread, r * .35))), name)
 
 
 DUST = [(1, 0), (-1, 0), (.75, .7), (-.75, .7), (.8, -.7), (-.8, -.7)]
 for i, (x, y) in enumerate(DUST):
-    puffs(f'dust{i}', IMP + (x * .7, y * .7, .22), .32, 4, 20 + i)
-puffs('dust6', (0, -5.2, .2), .3, 5, 31, spread=2.2)
-puffs('dust7', (0, -6.8, .25), .36, 5, 32, spread=2.0)
+    puffs(f'dust{i}', IMP + (x * .7, y * .7, .22), .32, 3, 20 + i)
+puffs('dust6', (0, -5.2, .2), .3, 4, 31, spread=2.2)
+puffs('dust7', (0, -6.8, .25), .36, 4, 32, spread=2.0)
 
 
 def chips(name, at, size, n, seed):
@@ -1125,13 +1168,13 @@ def chips(name, at, size, n, seed):
     fx_bone(name, at)
     for i in range(n):
         s = size * rs.uniform(.5, 1.2)
-        g = weather(block((s * 1.8, s * 1.4, s * 1.2), .85, s * .3, 1, sharp=60), ('sand', 'umber', 'basalt')[i % 3])
+        g = weather(ball((s, s * .8, s * .7), 10, 6), ('sand', 'umber', 'basalt')[i % 3])  # smooth pebbles
         fxadd(g.rot(*rs.uniform(0, 90, 3)).move(*(np.array(at) + rs.uniform(-1, 1, 3) * size * 3)), name)
 
 
 CHIP = [(1.3, .5, 1.5), (-1.4, .4, 1.7), (.7, -1.2, 2.1), (-.6, -1.4, 1.9), (.2, 1.1, 1.4), (1.7, -.6, 1.0)]
 for i in range(len(CHIP)):
-    chips(f'chip{i}', IMP + (.2 * CHIP[i][0], .2 * CHIP[i][1], .1), .1, 4, 40 + i)
+    chips(f'chip{i}', IMP + (.2 * CHIP[i][0], .2 * CHIP[i][1], .1), .12, 2, 40 + i)
 
 # The guard: three leaves of an old labyrinth wall.
 WY = -2.0
@@ -1148,7 +1191,7 @@ def wall(name, x, w, h, ang, tops):
         P.append(stone((-w * .53, -.02, z), (w * .53, -.02, z), t, d, 1, (0, -1, 0), 'umber'))
     for q in (-1, 1):  # pillars in gold bands
         P.append(stone((q * w * .45, -.13, .18), (q * w * .45, -.13, h * .76), .12, .16, 1, (0, -1, 0), 'sand', .34))
-        for z in (.3, h * .67):
+        for z in (h * .67,):
             P.append(beam((q * w * .45, -.13, z - .04), (q * w * .45, -.13, z + .04), .15, .2, 1, .02, pal='bronze'))
     for i, k in enumerate(tops):
         c = (i - 1) * w * .345
@@ -1160,15 +1203,15 @@ def wall(name, x, w, h, ang, tops):
 wall('wallC', 0, 1.2, 1.42, 0, (1.0, 1.1, 1.0))
 wall('wallL', 1.08, .86, 1.18, 24, (1.05, 1.02, .97))
 wall('wallR', -1.08, .86, 1.18, -24, (.97, 1.02, 1.05))
-puffs('wdust0', (.8, WY - .3, .15), .26, 4, 50, spread=2.4)
-puffs('wdust1', (-.8, WY - .3, .15), .26, 4, 51, spread=2.4)
-puffs('stamp', (-.7, -.1, .1), .17, 5, 52, spread=2)
+puffs('wdust0', (.8, WY - .3, .15), .26, 3, 50, spread=2.4)
+puffs('wdust1', (-.8, WY - .3, .15), .26, 3, 51, spread=2.4)
+puffs('stamp', (-.7, -.1, .1), .17, 3, 52, spread=2)
 for i, (x, z) in enumerate(((.35, 1.1), (-.4, 1.2), (.75, .8), (-.8, .9))):
-    chips(f'wchip{i}', (x, WY - .3, z), .065, 4, 60 + i)
+    chips(f'wchip{i}', (x, WY - .3, z), .08, 2, 60 + i)
 fx_bone('wflash', (.05, WY - .32, .95), (0, -1, 0))
 for i in range(12):
     a = 2 * math.pi * i / 12 + .15
-    g = leaf(.95 if i % 2 else .55, .17, .02, .02, tip=.25, seg=5).use('fx').grad('#ffffff', '#5dff9b', a0=1, a1=.1)
+    g = leaf(.95 if i % 2 else .55, .17, .02, .02, tip=.25, seg=7).use('fx').grad('#ffffff', '#5dff9b', a0=1, a1=.1)
     fxadd(g.aim((.05, WY - .34, .95), (math.cos(a), -.18, math.sin(a)), (0, -1, 0)), 'wflash')
 for i, (R, w) in enumerate(((.55, .09), (.85, .05))):
     fx_bone(f'wring{i}', (.05, WY - .36 - .05 * i, .95), (0, -1, 0))
@@ -1288,5 +1331,5 @@ if __name__ == '__main__':
     for g in m.parts:
         q = g.w[1][0][:7].rstrip('0123456789') if g.fx else g.w[1][0].split('.')[0]
         n[q] = n.get(q, 0) + sum(len(f) - 2 for f in g.f)
-    print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1])[:40])
+    print('tris by bone', sorted(n.items(), key=lambda kv: -kv[1])[:16], 'fx', sum(sum(len(f) - 2 for f in g.f) for g in m.parts if g.fx))
     m.finish(ao=.45, card=dict(clip='card', frame=10, yaw=24, pitch=-4, zoom=1.36))
