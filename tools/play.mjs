@@ -9,7 +9,7 @@ import { serve, browser } from './sheet.mjs';
 const root = path.resolve(import.meta.dirname, '..'), [mode = 'duel', ...rest] = process.argv.slice(2);
 const o = { w: 1280, h: 720, duels: 2, seed: 7, ...Object.fromEntries(rest.map((x) => x.split('='))) };
 const s = await serve(), b = await browser(), errs = [];
-const p = await b.newPage({ viewport: { width: +o.w, height: +o.h } });
+const p = await b.newPage({ viewport: { width: +o.w, height: +o.h }, deviceScaleFactor: +(o.dpr ?? 1) });
 const shot = async (n) => { const f = path.join(root, 'build/sheets', `game_${o.w}_${n}.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); console.log(f); };
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 try {
