@@ -230,7 +230,7 @@ export function createWorld(canvas) {
   }
   function summon(s) {
     const m = s.m, long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0), 1.3);
-    fade(s); ring(s.at, m.glow, m.wide * 0.75); pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
+    fade(s); ring(s.at, m.glow, m.wide * 0.75); if (calm) pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
     s.risen = tween(calm ? 0.01 : 1.1, (t) => { m.u.uGone.value = 1 - t; });
     if (m.clips.summon) after(long - 0.25, () => { if (!s.gone && m.now === m.clips.summon) play(m, 'idle', 0.3); }); else m.now.time = Math.random();
     return long;
@@ -253,7 +253,7 @@ export function createWorld(canvas) {
   const column = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'), s = g.createLinearGradient(0, 0, 0, 128); c.width = 4; c.height = 128; s.addColorStop(0, '#000'); s.addColorStop(1, '#fff'); g.fillStyle = s; g.fillRect(0, 0, 4, 128); const t = new THREE.CanvasTexture(c); return t; })();
   function pillar(at, color, r, h) {
     const o = add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 40, 1, true).translate(0, h / 2, 0), glowing(color, 1.2, { map: column }))); o.position.copy(at);
-    tween(1.1, (t) => { o.scale.set(1 - t * 0.35, 0.4 + 0.6 * smooth(t, 0, 0.3), 1 - t * 0.35); o.material.opacity = (calm ? 0.7 : 0.26) * smooth(t, 0, 0.15) * (1 - smooth(t, 0.45, 1)); }).then(() => drop(o));
+    tween(1.1, (t) => { o.scale.set(1 - t * 0.35, 0.4 + 0.6 * smooth(t, 0, 0.3), 1 - t * 0.35); o.material.opacity = 0.7 * smooth(t, 0, 0.15) * (1 - smooth(t, 0.45, 1)); }).then(() => drop(o));
   }
   const drop = (o) => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); };
   function shine(at, color, power, time) { blaze.position.copy(at); blaze.color.set(color); tween(time, (t) => { blaze.intensity = power * (1 - t) ** 2; }); }
