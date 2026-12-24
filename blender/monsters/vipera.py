@@ -791,9 +791,10 @@ def petal(L, w, tilt, curl, n=9):
     for ti, h in zip(t, half):
         a = math.radians(tilt + curl * ti)
         y, z = -L * ti * sin(a), L * ti * cos(a)
-        cup = .16 * w * (x ** 2)
-        front.append(np.stack([x * h, y - cup * cos(a) - .035 * (1 - x ** 2), z - cup * 0 * sin(a)], 1))
-        back.append(np.stack([x[::-1] * h, y - (cup * cos(a))[::-1] + .050 * (1 - x ** 2), z * np.ones(7)], 1))
+        up_, th = A(0, cos(a), sin(a)), .030 * (1 - x ** 2) * (1 - .6 * ti)      # towards the heart; thickness thins to the rim
+        c = np.stack([x * h, np.full(7, y), np.full(7, z)], 1) + np.outer(.30 * h * x ** 2, up_)
+        front.append(c - np.outer(th, up_))
+        back.append((c + np.outer(th, up_) + up_ * .004)[::-1])
     return rings([np.vstack([f, b]) for f, b in zip(front, back)], True, 60)
 
 
