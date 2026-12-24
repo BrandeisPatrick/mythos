@@ -97,7 +97,7 @@ export const STYLES = {
 };
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
-// 30 cards in the mix of the deck's style and two copies of the spell that carries its power; monsters marked extra (for later fusions) come after them and never into the main deck.
+// 30 cards in the mix of the deck's style and two copies of the spell that carries its power; monsters marked extra (fusions) come after them and never into the main deck.
 // It is (tools/balance.mjs checks that it is fair); every monster of a size turns up equally often.
 export function buildDeck(monsters, style) {
   const { mix, spells } = STYLES[style] ?? PLAIN, by = monsters.filter((m) => !m.extra).sort((a, b) => a.level - b.level || (a.slug < b.slug ? -1 : 1)), out = [];
@@ -121,10 +121,10 @@ const all = (d) => d.me.field.filter(Boolean);
 const SIGN = {
   Dragon: { ok: () => true, run: (d) => { d.me.more++; return []; } },
   Magician: { ok: (d) => d.me.count > 0, run: (d, z, m, n) => { const k = d.me.count; d.me.count = 0; return [{ e: 'count', p: d.player, now: 0 }, ...d.hurt(1 - d.player, k * n)]; } },
-  Fish: { ok: (d) => d.foe.field.some(Boolean), run: (d) => { const p = 1 - d.player, z = d.top(p), { hidden } = d.foe.field[z], e = d.destroy(p, z, 'return'); d.foe.hand.push(d.foe.grave.pop()); return [hidden ? { ...e, hidden } : e]; } },
+  Fish: { ok: (d) => d.foe.field.some(Boolean), run: (d) => { const p = 1 - d.player, z = d.top(p), { hidden } = d.foe.field[z], e = d.destroy(p, z, 'return'); d.stow(p, 'hand', d.foe.grave.pop()); return [hidden ? { ...e, hidden } : e]; } },
   Tech: { aim: (d, m) => !m.hidden && d.me.grave.some((c) => c.type === 'monster'), run: (d, z, m) => {
     const g = d.me.grave, i = g.reduce((b, c, q) => (c.type === 'monster' && (b < 0 || d.info(c).atk > d.info(g[b]).atk) ? q : b), -1), [c] = g.splice(i, 1), by = Math.round(d.info(c).atk / 200) * 100;
-    d.me.deck.push(c); grown(m, by);
+    d.stow(d.player, 'deck', c); grown(m, by);
     return [{ e: 'boost', p: d.player, by, z }];
   } },
   Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => d.swap(z, d.bench(m, 1), 'atk') },
@@ -157,7 +157,7 @@ export class Duel {
     this.ids = 0;
     this.side = [deckA, deckB].map((d, i) => ({
       style: styles[i] ?? null, life: RULES.life, deck: this.shuffle(d.filter((c) => !c.extra).map((c) => ({ ...c, id: ++this.ids }))), hand: [],
-      extra: d.filter((c) => c.extra).map((c) => ({ ...c, id: ++this.ids })), // open to its owner, not drawn from; empty today
+      extra: d.filter((c) => c.extra).map((c) => ({ ...c, id: ++this.ids })), // fused monsters: open to their owner, never drawn
       field: Array(RULES.zones).fill(null), back: Array(RULES.zones).fill(null), ground: null, grave: [], summoned: false, more: 0, count: 0, hushed: false, barred: false,
     }));
     this.turn = 0; this.player = 0; this.phase = 'main'; this.winner = null;
@@ -259,7 +259,7 @@ export class Duel {
   bench(m, up = 0) { return m.stuck ? -1 : this.me.deck.findIndex((c) => c.type === 'monster' && this.tier(c) === this.tier(m) + up); }
   swap(z, i, pos) { // your monster goes under the deck, card i of the deck takes its place
     const p = this.me, m = p.field[z], [c] = p.deck.splice(i, 1);
-    p.field[z] = null; p.deck.push({ type: 'monster', slug: m.slug, id: m.id });
+    p.field[z] = null; this.stow(this.player, 'deck', { type: 'monster', slug: m.slug, id: m.id });
     return [{ e: 'destroy', p: this.player, z, slug: m.slug, why: 'return', ...(m.hidden ? { hidden: true } : {}) }, this.rise(this.player, c, pos, 'deck', z)];
   }
   // A set monster turns over. From the Shadow deck it strikes at once.
@@ -275,7 +275,7 @@ export class Duel {
 
   // ---- the same duel on two screens: plain data in, and a short sum of the whole state to compare
   // One move of the player whose turn it is: { a: 'summon', id, hidden, tributes, to (the zone, if chosen) } | { a: 'play', id, z } | { a: 'attack', z, t }
-  // | { a: 'turn', z } | { a: 'set', id } | { a: 'finish' }, and { a: 'answer', z } of the player who is asked. With p, the move is refused unless it is that player's turn. A bad move throws and changes nothing.
+  // | { a: 'turn', z } | { a: 'set', id } | { a: 'fuse', id, tributes, to } | { a: 'finish' }, and { a: 'answer', z } of the player who is asked. With p, the move is refused unless it is that player's turn. A bad move throws and changes nothing.
   do({ a, p, id, z, t, hidden, tributes, to } = {}) {
     const zone = (q) => Number.isInteger(q) && q >= 0 && q < RULES.zones;
     this.need(this.winner === null, 'The duel is over.');
@@ -283,11 +283,11 @@ export class Duel {
     this.need(!this.ask, 'The rival is asked first.');
     this.need(p === undefined || p === this.player, 'It is not your turn.');
     if (a === 'set') return this.set(id);
+    if (a === 'fuse') { const g = tributes ?? []; this.need(Array.isArray(g) && g.every(zone) && (to === undefined || to === null || zone(to)), 'There is no such zone.'); return this.fuse(id, g, to ?? undefined); }
     if (a === 'summon') { const g = tributes ?? []; this.need(Array.isArray(g) && g.every(zone) && (to === undefined || to === null || zone(to)), 'There is no such zone.'); return this.summon(id, { hidden: hidden === true, tributes: g, zone: to ?? undefined }); }
     if (a === 'play') { this.need(z === undefined || z === null || zone(z), 'There is no such zone.'); return this.play(id, z ?? undefined); }
     if (a === 'attack') { this.need(zone(z) && (t === undefined || t === null || zone(t)), 'There is no such zone.'); return this.attack(z, t ?? null); }
     if (a === 'turn') { this.need(zone(z), 'There is no such zone.'); return this.turnTo(z); }
-    // A later { a: 'fuse', id, with: [zones] } belongs here: id is a card of side.extra.
     this.need(a === 'finish', 'Unknown move.');
     return this.finish();
   }
@@ -300,6 +300,23 @@ export class Duel {
 
   // ---- cards are played before the battle and after it; whoever arrives after the first attack waits until the next turn
   get late() { return this.phase === 'battle' ? { late: this.turn } : {}; }
+  // A card goes back to the hand or the deck; a fused monster always to its own place.
+  stow(p, where, c) { const s = this.side[p]; (c.type === 'monster' && this.info(c).extra ? s.extra : s[where]).push(c); }
+  // Fusion: two of your open monsters whose levels together reach that of the fused one become it. That is no normal summon.
+  // Which zones may (still) be chosen for it, one of them already given or none.
+  partners(card, give = []) {
+    const f = this.me.field, n = this.info(card).level, open = f.map((m, z) => z).filter((z) => f[z] && !f[z].hidden && !this.info(f[z]).extra), fit = (a, b) => a !== b && this.info(f[a]).level + this.info(f[b]).level >= n;
+    return open.filter((a) => (give.length ? !give.includes(a) && fit(a, give[0]) : open.some((b) => fit(a, b))));
+  }
+  canFuse(card) { return this.winner === null && !this.me.barred && this.me.extra.some((c) => c.id === card.id) && this.partners(card).length > 1; }
+  fuse(id, give, zone) {
+    const p = this.me, i = p.extra.findIndex((c) => c.id === id), card = p.extra[i], [a, b] = give;
+    this.need(card && this.canFuse(card), 'You cannot fuse now.'); this.need(give.length === 2 && this.partners(card).includes(a) && this.partners(card, [a]).includes(b), 'These two do not fit together.');
+    this.need(zone === undefined || !p.field[zone] || give.includes(zone), 'That zone is taken.');
+    const out = give.map((z) => this.destroy(this.player, z, 'fuse')), z = zone ?? a; p.extra.splice(i, 1);
+    p.field[z] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late };
+    return [...out, { e: 'summon', p: this.player, z, hidden: false, slug: card.slug, fuse: true }, ...this.moment('summon', z)];
+  }
   canSummon(card) {
     if (card.type !== 'monster' || (this.me.summoned && !this.me.more) || this.me.barred || this.winner !== null) return false;
     const cost = this.cost(card), have = this.me.field.filter(Boolean).length;
@@ -577,6 +594,13 @@ export function think(d) {
     if (has('mend') && (me.life < 7000 || way === 'Garden')) return () => d.play(has('mend').id);
     if (d.is(p, 'Magician') && me.ground && has('field')) return () => d.play(has('field').id); // one more rune
     const kill = deadly(d); if (kill) return kill; // the win lies on the table: nothing is given up or turned first
+    // Two that cannot get through alone become one that can: the weakest pair that fits.
+    const fused = after ? null : me.extra.filter((c) => d.canFuse(c)).sort((a, b) => d.info(b).atk - d.info(a).atk)[0];
+    const F = fused ? d.info(fused).atk + d.bonus(me) : 0;
+    if (fused && F > wall && F > best + 300 && (wall + 300 >= best || threat + 200 >= best || own.length > 2)) {
+      const l = d.partners(fused), pairs = l.flatMap((a) => d.partners(fused, [a]).filter((b) => a < b).map((b) => [a, b])), sum = ([a, b]) => worth(me.field[a]) + worth(me.field[b]) + (me.field[a].plus ?? 0) + (me.field[b].plus ?? 0), two = pairs.sort((a, b) => sum(a) - sum(b))[0];
+      return () => d.fuse(fused.id, two);
+    }
     // A set monster turns over when that strikes something: the ambush deck's own, or one with an effect for it.
     const strikes = way === 'Shadow' && d.top(q, d.n(p)) >= 0, trick = (slug) => { const f = EFFECTS[slug]; return f?.when === 'flip' && (f.deed === 'kill' ? d.top(q, f.n) >= 0 : f.deed === 'return' ? seen.length > 0 : true); };
     const pick = () => {

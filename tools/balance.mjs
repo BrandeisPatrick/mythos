@@ -8,7 +8,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..'), arg = process.argv.slice(2), opt = (k, v) => arg.find((x) => x.startsWith(`${k}=`))?.slice(k.length + 1) ?? v;
 const N = +opt('n', 60), plan = arg.includes('plan'), S = +opt('seed', 1);
 const { Duel, buildDeck, think, reply, STYLES } = await import(path.resolve(root, opt('rules', 'game/rules.js')));
-const pick = ({ slug, deck, level, atk, defense }) => ({ slug, deck, level, atk, defense });
+const pick = ({ slug, deck, level, atk, defense, extra }) => ({ slug, deck, level, atk, defense, ...(extra ? { extra } : {}) });
 const cards = JSON.parse(fs.readFileSync(`${root}/assets/monsters/index.json`)).filter((c) => c.web || plan).map(pick);
 if (plan) {
   let deck = '';
@@ -18,16 +18,17 @@ if (plan) {
     if (m && !cards.some((c) => c.slug === m[1])) cards.push({ slug: m[1], deck, level: +m[2], atk: +m[3], defense: +m[4] });
   }
 }
+if (opt('fuse', '')) for (const n of new Set(cards.map((c) => c.deck))) if (cards.filter((c) => c.deck === n).length > 2) cards.push({ slug: `both${n}`, deck: n, level: +opt('sum', 7), atk: +opt('fuse'), defense: 2500, extra: true }); // a stand-in for each deck's fused monster
 const of = (n) => cards.filter((c) => c.deck === n), names = Object.keys(STYLES).filter((n) => of(n).length >= 3), only = opt('only', names.join()).split(',');
 const win = Object.fromEntries(names.map((n) => [n, Object.fromEntries(names.map((m) => [m, 0]))])), len = Object.fromEntries(names.map((n) => [n, []])), why = {}, turns = [];
-let first = 0, all = 0, back = 0;
+const fused = {}; let first = 0, all = 0, back = 0;
 for (const [i, a] of names.entries()) for (const [j, b] of names.entries()) {
   if (a === b || (!only.includes(a) && !only.includes(b))) continue;
   for (let k = 0; k < N; k++) {
     const d = new Duel(cards, buildDeck(of(a), a), buildDeck(of(b), b), S * 1e6 + k * 7919 + i * 131 + j * 17, [a, b]), low = [0, 0]; if (reply) d.minds = [reply, reply];
     let last = d.begin(), steps = 0;
     while (d.winner === null) {
-      const f = think(d); last = f ? f() : d.finish();
+      const f = think(d); last = f ? f() : d.finish(); if (last.some?.((e) => e.fuse)) fused[d.player ? b : a] = (fused[d.player ? b : a] ?? 0) + 1;
       const gap = d.side[0].life - d.side[1].life; low[0] = Math.max(low[0], -gap); low[1] = Math.max(low[1], gap);
       if (++steps > 3000) throw new Error(`${a} against ${b} does not end`);
     }
@@ -43,3 +44,4 @@ for (const n of names) {
 }
 turns.sort((x, y) => x - y);
 console.log(`${cards.length} monsters, ${all} duels, whoever starts wins ${((100 * first) / all).toFixed(1)}%, middle half of the duels ${turns[all >> 2]}-${turns[(all * 3) >> 2]} turns, won from 2000 or more life behind ${Math.round((100 * back) / all)}%, ends by`, why);
+if (Object.keys(fused).length) console.log('fusions per duel:', names.map((n) => `${n} ${((fused[n] ?? 0) / len[n].length).toFixed(2)}`).join(', '));
