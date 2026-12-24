@@ -3,7 +3,7 @@
 import { BASE } from './look.js';
 
 const PLATE = { src: 'assets/board/arena.webp', width: 20 }; // metres across
-const LEAN = Math.sin(58 * Math.PI / 180), REACH = 7.4, CLOSE = 3.9; // camera pitch; how far apart they stand; how near a blow lands
+const LEAN = Math.sin(58 * Math.PI / 180), REACH = 7.4, CLOSE = 4.5; // camera pitch; how far apart they stand; how near a blow lands
 const SPAN = { small: 2.7, medium: 3.7, ace: 5 }; // metres across, so that the role shows at a glance
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const smooth = (x, a = 0, b = 1) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
@@ -13,7 +13,7 @@ const picture = async (src) => { const i = new Image(); i.src = src; await i.dec
 export function createStage(canvas) {
   const g = canvas.getContext('2d'), cache = new Map(), side = { you: null, foe: null }, bits = [], queue = [];
   const cam = { x: 0, y: 0.6, zoom: 1, tx: 0, ty: 0.6, tzoom: 1, shake: 0 };
-  let W = 0, H = 0, unit = 100, clock = 0, busy = false, running = false, last = 0, plate = null;
+  let W = 0, H = 0, unit = 100, gap = REACH, near = 1, clock = 0, busy = false, running = false, last = 0, plate = null;
 
   // One side of one monster: its three strips.
   const load = (c, who = 'you') => {
@@ -35,10 +35,13 @@ export function createStage(canvas) {
   async function place(you, foe) {
     const [a, b] = await Promise.all([you && load(you, 'you'), foe && load(foe, 'foe')]);
     side.you = a && { ...a, s: -1 }; side.foe = b && { ...b, s: 1 };
-    for (const m of [side.you, side.foe]) if (m) Object.assign(m, { d: REACH / 2 / Math.SQRT2, push: 0, pushV: 0, dash: 0, gone: 0, flash: 0, clip: 'idle', from: clock - Math.random() * 2 });
-    queue.length = bits.length = 0; busy = false; look(0, 0.6, 1); Object.assign(cam, { x: 0, y: 0.6, zoom: 1.06, shake: 0 });
+    // Small monsters stand closer together and the camera comes down to them.
+    const wide = [side.you, side.foe].map((m) => (m ? Math.max(...m.info.size) * m.k : 3.6)), t = smooth((wide[0] + wide[1]) / 2, 2.4, 5);
+    gap = 5.2 + (REACH - 5.2) * t; near = 1.32 - 0.32 * t;
+    for (const m of [side.you, side.foe]) if (m) Object.assign(m, { d: gap / 2 / Math.SQRT2, push: 0, pushV: 0, dash: 0, gone: 0, flash: 0, clip: 'idle', from: clock - Math.random() * 2 });
+    queue.length = bits.length = 0; busy = false; look(0, 0.6, 1); Object.assign(cam, { x: 0, y: 0.6, zoom: 1.06 * near, shake: 0 });
   }
-  const look = (x, y, zoom) => { cam.tx = x; cam.ty = y; cam.tzoom = zoom; };
+  const look = (x, y, zoom) => { cam.tx = x; cam.ty = y; cam.tzoom = zoom * near; };
   const spot = (m) => { const d = m.s * (m.d - m.dash) + m.s * m.push; return [d, d * LEAN]; }; // across, up the screen
   const play = (m, clip) => { m.clip = clip; m.from = clock; };
 
@@ -84,17 +87,17 @@ export function createStage(canvas) {
         const r = b.r * z * (0.6 + 0.7 * smooth(b.t / b.life)), gr = g.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, b.c); gr.addColorStop(1, 'transparent'); g.globalAlpha = a * a * b.glow; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
         g.globalCompositeOperation = 'source-over';
-      } else if (b.ring) { g.strokeStyle = b.c; g.lineWidth = 0.09 * z * a; g.beginPath(); g.ellipse(x, y, b.r * z * smooth(b.t / b.life), b.r * z * smooth(b.t / b.life) * LEAN, 0, 0, 7); g.stroke(); }
+      } else if (b.ring) { g.strokeStyle = b.c; g.lineWidth = 0.1 * z * a * a; g.beginPath(); g.ellipse(x, y, b.r * z * smooth(b.t / b.life), b.r * z * smooth(b.t / b.life) * LEAN, 0, 0, 7); g.stroke(); }
       else { g.fillStyle = b.c; g.save(); g.translate(x, y); g.rotate(b.a); const l = b.r * z, w = l * 0.38; g.beginPath(); g.moveTo(l, 0); g.lineTo(0, w); g.lineTo(-l, 0); g.lineTo(0, -w); g.fill(); g.restore(); }
     }
     g.globalAlpha = 1; g.restore();
   }
   function burst(x, y, colour, n, big = 1) {
     if (calm) n = Math.min(n, 8);
-    bits.push({ x, y, t: 0, life: 0.5, r: 2.4 * big, c: colour, glow: 0.9 }, { x, y: y - 0.7, t: 0, life: 0.45, r: 2.3 * big, c: '#fff6df', ring: true });
+    bits.push({ x, y, t: 0, life: 0.5, r: 2.4 * big, c: colour, glow: 0.9 }, { x, y: y - 0.7, t: 0, life: 0.45, r: 2.3 * big, c: colour, ring: true });
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.283, v = (2 + Math.random() * 6) * big;
-      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1.5, t: 0, life: 0.35 + Math.random() * 0.45, r: 0.06 + Math.random() * 0.14, c: i % 3 ? colour : '#fff6df', a: Math.random() * 6 });
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1.5, t: 0, life: 0.35 + Math.random() * 0.45, r: 0.05 + Math.random() * 0.1, c: i % 3 ? colour : '#fff6df', a: Math.random() * 6 });
     }
   }
 
@@ -112,12 +115,12 @@ export function createStage(canvas) {
     busy = true;
     const a = A.info.clips.attack, D = guard && T ? T.info.clips.defend : null, melee = A.info.range !== 'ranged';
     const mid = D ? (D.guard[0] + D.guard[1]) / 2 : 0, a0 = 0.25 + (D ? Math.max(0, mid - a.hit) : 0), d0 = D ? Math.max(0, 0.25 + a.hit - mid) : 0;
-    const hit = a0 + a.hit, home = REACH / 2 / Math.SQRT2;
+    const hit = a0 + a.hit, home = gap / 2 / Math.SQRT2;
     let end = Math.max(a0 + a.seconds, D ? d0 + D.seconds : hit + 0.8);
     if (fall.length) end = Math.max(end, hit + 1.5);
     // A small monster's beam is shorter: it steps up so that the beam still reaches.
-    A.d = melee ? home : home - (REACH / Math.SQRT2) * (1 - Math.min(A.k, 1));
-    A.lunge = melee ? { from: clock + hit - 0.34, hit: clock + hit, hold: clock + hit + 0.25, end: clock + end - 0.1, far: (REACH - CLOSE * A.k) / Math.SQRT2 } : null;
+    A.d = melee ? home : home - Math.max(gap - REACH * A.k, 0) / Math.SQRT2;
+    A.lunge = melee ? { from: clock + hit - 0.34, hit: clock + hit, hold: clock + hit + 0.25, end: clock + end - 0.1, far: Math.max(gap - CLOSE * A.k, 0) / Math.SQRT2 } : null;
     at(a0, () => play(A, 'attack'));
     if (D) at(d0, () => play(T, 'defend'));
     if (!calm) {
