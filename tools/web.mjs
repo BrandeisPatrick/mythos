@@ -15,17 +15,16 @@ const file = (s, end) => path.join(root, s, s + end), age = (f) => (fs.existsSyn
 const names = process.argv.slice(2);
 const todo = names.length ? names : fs.readdirSync(root).filter((s) => !s.startsWith('_') && age(file(s, '.glb')) > age(file(s, '_web.glb')));
 for (const s of todo) {
-  const doc = await io.read(file(s, '.glb'));
+  const doc = await io.read(file(s, '.glb')), count = () => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
   await doc.transform(
     dedup(), resample(), weld(),
-    simplify({ simplifier: MeshoptSimplifier, ratio: 0.6, error: 0.0006 }), // stops earlier where the shape would change
+    simplify({ simplifier: MeshoptSimplifier, ratio: Math.min(1, 52000 / count()), error: 0.0035 }), // ten of them share the battleground; stops earlier where the shape would change
     prune({ keepAttributes: true, keepLeaves: true }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality: 86, resize: [2048, 2048] }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normal/, quality: 82, resize: [1024, 1024] }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality: 84, resize: [1536, 1536] }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normal/, quality: 80, resize: [1024, 1024] }),
     meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
   );
   const out = await io.writeBinary(doc);
   fs.writeFileSync(file(s, '_web.glb'), out);
-  const tris = doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
-  console.log(s, (age && fs.statSync(file(s, '.glb')).size / 1e6).toFixed(1), 'MB ->', (out.length / 1e6).toFixed(1), 'MB,', Math.round(tris), 'triangles');
+  console.log(s, (age && fs.statSync(file(s, '.glb')).size / 1e6).toFixed(1), 'MB ->', (out.length / 1e6).toFixed(1), 'MB,', Math.round(count()), 'triangles');
 }

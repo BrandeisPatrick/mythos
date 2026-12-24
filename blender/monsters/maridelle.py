@@ -210,16 +210,21 @@ for q_ in (1, -1):
 
 # ---------------------------------------------------------------- coat tails, sash, cape
 m.skirt(101.5, 3.55, 1.05, gap=1.55, pleats=6, col=(B0, B1), inside='#9fd2fb', off=.09, deep=.060, nb=12, seg=100,
-        hem=lambda a: (.90 - .42 * float(smoothstep(abs(a), 1.9, 2.6))) * (1 - .055 * abs(sin(abs(a) * 5))))
+        hem=lambda a: (.90 - .62 * float(smoothstep(abs(a), 1.65, 2.35))) * (1 - .055 * abs(sin(abs(a) * 5))))
 m.panel(0, 100, 1.75, .62, (B0, B1), inside=B0, off=.07, tip=.8)
 m.panel(.32, 100, 2.35, .34, (C0, C1), inside=C0, off=.27, tip=.75)
-m.panel(.74, 100, 1.80, .30, (C0, C1), inside=C0, off=.27, tip=.75)
+m.panel(.60, 100, 1.80, .30, (C0, C1), inside=C0, off=.27, tip=.75)
 m.belt(102.5, .20, .075, C1, trim=GOLD, tilt=0, thick=.030, mat='cloth')
 m.belt(100.6, .085, .110, '#1a2244', tilt=5, thick=.030)
 f_ = m.torso(np.zeros(1), 101.0, np.array([.155 * U]))[0]
 m.add(shell(.30 * U, 64, .050 * U, 7, .012 * U, .020 * U, 10, 5, cols=(PE, PE2, B2, GOLD)).aim(f_ + UP * .13 * U, -UP, FRONT), 'hips')
 m.jewel((f_ + FRONT * .055 * U + UP * .06 * U, FRONT, None), .058, '#38d8ff', bone='hips')
 m.cape((B0, B1), 4.55, 1.15, 1.10, 5, GOLD, 131, inside='#9fd2fb', hem=lambda u: 1 - .06 * abs(sin(u * pi * 2.5)), off=.37, pattern=lambda u, q: float(smoothstep(abs(q - .85), .035, .012)))
+for d_ in m.soft:                                                        # cape and coat tails swing together, the cape stays outside
+    if d_['bones'][0].startswith('cape'):
+        d_.update(gain=.6, amp=1.5, most=26)
+    elif d_['bones'][0].startswith('sk'):
+        d_.update(most=13)
 # the badge on the cape: a manta in gold over a round of coral
 zb_ = m.M(A(0, 0, .945))[2]
 qb_ = (m.M(A(0, 0, 1.31))[2] - zb_) / (4.55 * U)
@@ -457,6 +462,8 @@ show(K, 'fx_ring', (HIT + 1, .3), (HIT + 6, 1.4), (HIT + 11, 2.0))
 show(K, 'fx_floor', (HIT + 3, .3), (HIT + 10, 1.2), (HIT + 19, 1.7))
 for i, d in enumerate(DROP):
     show(K, f'fx_drop{i}', (HIT + 1 + i % 3, .5), (HIT + 6 + i % 3, 1.2, tuple(d * .55 + A(0, 0, .10))), (HIT + 12 + i % 3, 1.0, tuple(d * .95 - A(0, 0, .15))), (HIT + 18 + i % 3, .2, tuple(d * 1.2 - A(0, 0, .95))))
+for f_, r_ in ((12, 0), (HIT - 6, 14), (HIT, 24), (HIT + 13, 24), (54, 8), (60, 0)):        # the hair flies clear of the cape
+    K.setdefault(f_, {})['tail1'] = (r_, 0, 0)
 m.play('attack', ATT, {9: CALL, 12: CALL, 17: S1, 23: S2, HIT - 1: CUT, HIT + 3: THRU, HIT + 13: REST, 54: BACK}, K, hit=HIT)
 
 DEF, GA, GB = 66, 15, 47

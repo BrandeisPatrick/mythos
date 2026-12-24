@@ -670,5 +670,37 @@ show(book, 'fx_glint', (23, HID), (26, 1.2), (29, .9), (32, HID))
 hold = {k: {0: 1, 5: 1, 8: 0, 49: 0, 55: 1} for k in FEET}
 m.clip('defend', 64, merge(keys, book), wave=[wag(4, 1)], ik=hold, guard=(12, 46))
 
+# ---- summon: a sealed geode that rocks, shines, hops and springs open; the hatchling stamps down and lifts its head
+def sunk(pose, bone):
+    """How far a foot is from its place in the stance: the kit pins feet where frame 0 has them, and this clip does not begin in the stance."""
+    M = np.eye(4)
+    for b in reversed(chain_(bone)):
+        k = pose.get(b, {})
+        k = k if isinstance(k, dict) else dict(rot=k)
+        h = np.asarray(m.bones[b][0], float)
+        S = np.eye(4); S[:3, :3] = np.array(Euler([math.radians(a) for a in k.get('rot', (0, 0, 0))]).to_matrix()) * k.get('scale', 1)
+        S[:3, 3] = h + np.asarray(k.get('loc', (0, 0, 0)), float) - S[:3, :3] @ h
+        M = M @ S
+    h = np.asarray(m.bones[bone][0], float)
+    return tuple(h - (M[:3, :3] @ h + M[:3, 3]))
+
+
+chain_ = lambda b: [b, *chain_(m.bones[b][2])] if m.bones[b][2] else [b]
+FOOT = dict(zip(FEET, ('ffoot.L', 'ffoot.R', 'hfoot.L', 'hfoot.R')))
+IDLE0 = {b: (0, 0, 7 * math.sin(-2 * math.pi * .10 * i)) for i, b in enumerate(tail[1:])}      # the tail as idle begins
+up_ = lambda z, a, h: {'carry': dict(loc=(0, 0, z)), 'core': dict(rot=(a, 0, 0)), **shell(-.12), **tuck(0), 'head': (h, 0, -6), 'neck': dict(rot=(h * .5, 0, 0))}
+keys = {0: B(0, UPB, 1.0), 10: B(0, UPB, 1.1), 14: B(0, UPB, 1.2), 18: B(0, UPB, 1.3), 22: B(0, UPB - .03, 1.42), 26: B(0, UPB + .34, 1.3),
+        31: up_(.24, -10, -14), 35: up_(-.05, 3, -4), 41: up_(0, -7, -26), 47: up_(0, -6, -24), 56: {**up_(0, 0, 0), **shell(0), 'head': (0, 0, 0)}, 56 + 2: IDLE0}
+for f, a in ((0, 0), (6, 0), (10, 9), (14, -11), (18, 8), (22, 0), (26, -6)):
+    keys.setdefault(f, {})['core'] = dict(rot=(a, 0, 0))
+book = {}
+for f, k, a in ((5, HID, -60), (10, .85, -30), (18, 1.05, 10), (23, 1.2, 40), (27, 1.45, 60), (30, HID, 75)):
+    book.setdefault(f, {})['fx_halo'] = dict(scale=k, rot=(0, 0, a))
+show(book, 'fx_glint', (17, HID), (21, 1.3), (25, HID))
+show(book, 'fx_wave', (33, HID), (36, .9), (42, 1.7), (45, HID))
+for j in range(3):
+    show(book, f'fx_spark{j}', (25 + j, HID), (28 + j, .9), (32 + j, 1.5), (34 + j, HID))
+m.clip('summon', 58, merge(keys, book), ik={k: {1: 0, 31: 0, 35: 1, 57: 1, **{f: sunk(keys[0], FOOT[k]) for f in (2, 58)}} for k in FEET})
+
 if __name__ == '__main__':
     m.finish(ao=.45, ao_tint='#a8607c', ao_dist=.35, card=dict(clip='idle', frame=0, yaw=38, pitch=20, zoom=1.25, shift=(-.058, -.055)))
