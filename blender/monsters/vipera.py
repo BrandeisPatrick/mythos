@@ -843,6 +843,23 @@ keys = {
     68: {'hips': dict(loc=(-.030, 0, .010), rot=(0, -2, -2)), 'chest': (0, -1, 1), 'head': (0, 2, -2)},
 }
 m.clip('idle', IDLE, drag(IDLE, keys, loop=True), loop=True, ik=free(IDLE))
+FIRST = keys[0]
+
+
+def land(L, keys, first, n=18):
+    """Bring everything that trails behind the body into the first pose of idle, so that the entrance joins without a jump."""
+    for f, d in keys.items():
+        a = float(smoothstep(f, L - n, L))
+        for b, v in first.items():
+            if b not in d or b.startswith('fx') or a <= 0:
+                continue
+            p, q = [dict(w) if isinstance(w, dict) else {'rot': w} for w in (d[b], v)]
+            for k in ('rot', 'loc'):
+                if k in p or k in q:
+                    p[k] = tuple(A(*p.get(k, (0, 0, 0))) * (1 - a) + A(*q.get(k, (0, 0, 0))) * a)
+            d[b] = p
+    return keys
+
 
 # ---------------------------------------------------------------- attack: rise, draw, all eyes on the target, one arrow that becomes five serpents
 
@@ -947,6 +964,31 @@ for f, r, s in ((9, -40, HIDDEN), (15, 0, 1.0), (24, 25, 1.15), (30, 45, 1.0), (
 for f, r, s in ((19, 0, HIDDEN), (24, 20, 1.5), (27, 30, 1.0), (32, 45, HIDDEN)):
     keys.setdefault(f, {})['fx_flash'] = dict(rot=(0, r, 0), scale=s)
 m.clip('defend', DEF, drag(DEF, keys), guard=(D0, D1), ik=free(DEF), fx=[dict(bone='fx_ground', start=8, peak=15, hold=D1, end=D1 + 6)])
+
+# ---------------------------------------------------------------- summon: coiled behind the mirror; it swings away, she rises and every snake wakes
+
+SUM = 62
+hid = {'hips': dict(loc=(0, .10, -.44), rot=(9, 0, 8)), 'chest': (18, 0, 6), 'neck': (6, 0, 0), 'head': (16, 0, -6), **arms((-30, 62, 20, 44), (-34, 58, 20, 50)),
+       'bow': to('bow', (0, 40, 0)), **look(-.25, 10)}
+tall = {'hips': dict(loc=(.02, .05, .26), rot=(-7, 0, -8)), 'chest': (-10, 0, -8), 'neck': (-2, 0, 0), 'head': (-4, 0, 8)}
+keys = {
+    0: {**hid, **swing(188, .42, .02, 24)},
+    14: {**hid, 'hips': dict(loc=(0, .11, -.47), rot=(10, 0, 9)), **swing(188, .42, .02, 24)},
+    22: {'hips': dict(loc=(0, .06, -.18), rot=(2, 0, 4)), 'chest': (6, 0, 4), 'neck': (2, 0, 0), 'head': (8, 0, -4), **swing(104, .38, .02), **arms((-20, 44, 22, 30), (-34, 40, 24, 40)), **look(0)},
+    31: {**tall, **swing(20, .14), **arms((40, 6, 34, 0), (-14, -26, 18, -4)), 'bow': to('bow', (0, 0, 0)), **look(-.7, -10)},
+    36: {**tall, 'hips': dict(loc=(.02, .03, .29), rot=(-8, 0, -9)), **swing(0), **arms((46, 2, 38, 0), (-10, -32, 16, -8)), 'bow': to('bow', (0, 0, 0)), **look(-.9, -14)},
+    45: {**tall, 'hips': dict(loc=(.02, .0, .25), rot=(-3, 0, -8)), 'chest': (-2, 0, -8), 'head': (-6, 0, 10), **swing(0), **arms((34, 10, 30, 6), (-22, -24, 24, 4)),
+         'bow': to('bow', (0, -6, 0)), **look(.35, -6)},
+    SUM: {**swing(0)},
+}
+for f in range(0, SUM + 1, 2):           # the coils loosen as she rises
+    k = 1 - float(smoothstep(f, 14, 36))
+    keys.setdefault(f, {}).update({b: dict(own=tuple(A(*v['own']) * k)) for b, v in tight.items()})
+for f, r, s in ((2, -30, HIDDEN), (9, 0, 1.0), (16, 40, 1.1), (21, 60, HIDDEN)):
+    keys.setdefault(f, {})['fx_shine'] = dict(rot=(0, r, 0), scale=s)
+for f, r, s in ((10, 0, HIDDEN), (14, 20, 1.5), (18, 40, HIDDEN)):
+    keys.setdefault(f, {})['fx_flash'] = dict(rot=(0, r, 0), scale=s)
+m.clip('summon', SUM, land(SUM, drag(SUM, keys), FIRST), ik=free(SUM), fx=[dict(bone='fx_ground', start=28, peak=36, hold=44, end=52)])
 
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=27, yaw=-38, pitch=10, zoom=1.06, shift=(0, .0)), ao_tint='#2a1c40', ao=0 if '--draft' in sys.argv else .55)
