@@ -56,8 +56,8 @@ m = Drake('prismyr', 'Prismyr, Shard Drake', deck='Dragon', attribute='LIGHT', t
           lore='It hatched where the first dawn struck the glass mountains, and it has never forgiven the dark. '
                'Those who counted the seven colours of its breath did not live to dispute the number.')
 
-PEARL, MILK, ICE, SKY, DEEP = '#e1e7f5', '#f4e8e8', '#a8d8f6', '#58aeea', '#2a6fc0'
-ROSE, GOLD, NIGHT = '#f2a08e', '#ffd9a8', '#1c2b5e'
+PEARL, MILK, ICE, SKY, DEEP = '#f6cdd0', '#fdeae4', '#ea7a84', '#cc2f3c', '#8a1020'
+ROSE, GOLD, NIGHT = '#f2a08e', '#ffd9a8', '#4a0a1a'
 SPECTRUM = ['#ff5f86', '#ff9d52', '#ffe45e', '#5fe6a0', '#4fbcff', '#a784ff']
 LIT = ['#ff7a9c', '#ffc766', '#8af0b8', '#6fcbff', '#b79bff']
 unit = lambda v: np.asarray(v, float) / (np.linalg.norm(v) + 1e-12)
@@ -81,7 +81,7 @@ def outline(tip=.6, root=.3, sharp=.85):
     return w
 
 
-def glass(l, w, thick=.03, rim=.012, shape=None, curve=0.0, sweep=0.0, n=20, lit='#b9e2fb', dark='#4aa2e6',
+def glass(l, w, thick=.03, rim=.012, shape=None, curve=0.0, sweep=0.0, n=20, lit='#ffb3b6', dark='#c8302c',
           root=None, edge=IRIS, back=1.0, closed=False):
     """A flat crystal growing along +Z, front -Y: one smooth dome that runs from light to deep, with a coloured rim.
     closed rounds off the root as well, for plates whose root shows.
@@ -98,7 +98,7 @@ def glass(l, w, thick=.03, rim=.012, shape=None, curve=0.0, sweep=0.0, n=20, lit
     c = np.stack([sweep * t ** 2, curve * t ** 2, t * l], 1)
     e = ramp(edge, t)
     root = root or dark
-    A, Ar = mix(root, lit, smoothstep(t, 0, .55)), mix(root, '#eaf7ff', smoothstep(t, 0, .8) * .9)
+    A, Ar = mix(root, lit, smoothstep(t, 0, .55)), mix(root, '#fff0ec', smoothstep(t, 0, .8) * .9)
     B, Br = mix(root, dark, smoothstep(t, 0, .6)), mix(root, lit, smoothstep(t, 0, .8) * .75)
     v, col, f = [], [], []
     for sgn, hh in ((-1, h), (1, h * back)):
@@ -256,22 +256,22 @@ while s < L - .10:
     u = s / L
     size = np.interp(u, [0, .17, .33, .5, .75, 1], [.085, .13, .175, .165, .105, .055])
     if abs(s + size * .4 - HEART) > .085 and abs(s + size * .4 - COLLAR) > .05:
-        dorsal(s, 0, size * 1.12, size * .86, np.interp(u, [0, .3, .6, 1], [30, 24, 20, 16]), thick=.034, rim=.011, lit='#c8e9fd', dark='#62b2ec')
+        dorsal(s, 0, size * 1.12, size * .86, np.interp(u, [0, .3, .6, 1], [30, 24, 20, 16]), thick=.034, rim=.011, root='#dc5560', lit='#ffa6a8', dark='#d23c48')
     s += size * .62
     k += 1
 s = .085                                                   # pearl scutes down the throat and the chest
 while s < HEART - .11:
     size = np.interp(s, [.08, COLLAR, HEART], [.088, .150, .175])
     if abs(s + size * .4 - COLLAR) > .05:
-        dorsal(s, 180, size * 1.05, size * 1.02, 11, 'bone', thick=.030, rim=.010, shape=outline(.45, .7, .6), root='#cfd8ee',
-               lit='#fbf4f4', dark='#dde4f4', edge=EDGE)
+        dorsal(s, 180, size * 1.05, size * 1.02, 11, 'bone', thick=.030, rim=.010, shape=outline(.45, .7, .6), root='#f2c0c0',
+               lit='#fff2ec', dark='#f6d2d0', edge=EDGE)
     s += size * .62
 s = HEART + .17
 while s < 1.36:
     size = np.interp(s, [HEART + .17, HEART + .32, .95, 1.36], [.105, .145, .135, .075])
     for sg in (1, -1):
         dorsal(s, sg * np.interp(s, [HEART, .75, 1.36], [54, 47, 50]), size * 1.1, size * .8, 14, thick=.026, rim=.009,
-               lit='#c4e8ff', dark='#58ade8')
+               root='#d04450', lit='#ff989c', dark='#c8303c')
     s += size * .74
 
 # Tail fan: three clean blades, the same family as the wings.
@@ -302,7 +302,7 @@ ride(g.aim(q + n * .022, n, face), q)
 wd = unit(HUB - V(.10, -.12, .88))
 cup = lathe([(.0, -.03), (.044, -.028), (.058, -.008), (.060, .012), (.050, .024), (.040, .020), (0, .018)], 28, res=3)
 m.add(metal(cup).aim(HUB + UP * .012, UP, wd), 'wing.L', mirror=True)
-gem = lathe([(.040, 0), (.034, .016), (.018, .026), (0, .028)], 28, res=4, sharp=180).grad('#ff8fb4', '#ffe9f0').use('gem').surface('smooth')
+gem = lathe([(.040, 0), (.034, .016), (.018, .026), (0, .028)], 28, res=4, sharp=180).grad('#58c8f4', '#eefcff').use('gem').surface('smooth')
 m.add(gem.aim(HUB + UP * .028, UP, wd), 'wing.L', mirror=True)
 
 for sg in (1, -1):
@@ -319,7 +319,7 @@ fwd = V(0, -1, 0)
 g = lathe([(0, -.02), (.062, -.018), (.074, -.004), (.076, .010), (.066, .022), (.054, .018), (0, .016)], 36, res=3).scale(.92, 1.2, 1)
 ride(metal(g).aim(q + n * .004, n, fwd), q)
 g = lathe([(.056, 0), (.050, .022), (.030, .038), (0, .040)], 32, res=4, sharp=180).scale(.92, 1.2, 1)
-g.col[:, :3] = ramp([(0, '#ff6f9c'), (.55, '#ff9db4'), (1, '#fff0f2')], g.v[:, 2] / .040)
+g.col[:, :3] = ramp([(0, '#2f9fe0'), (.55, '#7cd4fa'), (1, '#f0fcff')], g.v[:, 2] / .040)
 ride(g.use('gem').surface('smooth').aim(q + n * .022, n, fwd), q)
 
 # ---------------------------------------------------------------- head
@@ -400,7 +400,7 @@ u = np.linspace(0, 1, len(HP))
 hr = .058 * (1 - u ** 1.6) + 4e-4
 tri = [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in (0, 120, 240)]   # (forward, side)
 hv, hf, hc = [], [], []
-for j, (c0, c1) in enumerate((('#7cc6f6', '#e2f4ff'), (ROSE, '#ffd9c0'), ('#3f93dd', '#a5dafb'))):
+for j, (c0, c1) in enumerate((('#e2545c', '#ffdcd8'), (ROSE, '#ffd9c0'), ('#b01c2a', '#ff9a9c'))):
     P0, P1 = np.array(tri[j]), np.array(tri[(j + 1) % 3])
     for x0, x1, rim in ((0, .12, 1), (.12, .88, 0), (.88, 1, 1)):
         k = len(hv)
@@ -434,13 +434,13 @@ for dx in (-.046, 0, .046):
     far = .012 if dx == 0 else 0
     for x, y, b in ((.15, -.345, 'ffoot.L'), (.155, .20, 'htoe.L')):
         cl = tube([(x + dx * 1.15, y - far + .008, .030), (x + dx * 1.2, y - far - .028, .027), (x + dx * 1.25, y - far - .055, .006)], [.017, .013, 0], sides=12)
-        m.add(cl.grad('#8fd0ff', DEEP, (0, -1, 0)).use('gem').surface('smooth'), b, mirror=True)
+        m.add(cl.grad('#ff9aa0', DEEP, (0, -1, 0)).use('gem').surface('smooth'), b, mirror=True)
 # One smooth crystal guard with a thin gold edge on each shoulder and hip.
 for y, z, a, l, w, b, dr in ((-.240, .715, 86, .245, .150, 'fl1.L', V(0, .28, -.9)), (.300, .695, 86, .265, .165, 'hl1.L', V(.1, -.32, -.9))):
     q, n = seat(V(0, y, z), V(math.sin(math.radians(a)), 0, math.cos(math.radians(a))))
     d = unit(dr - n * n.dot(dr))
     up_ = .010
-    m.add(glass(l, w, thick=.032, rim=.010, shape=outline(.4, .6), closed=True, curve=.012, n=14, edge=EDGE, lit='#c8e9fd', dark='#62b2ec').aim(q + n * up_ - d * l * .34, unit(d + n * .10), n), b, mirror=True)
+    m.add(glass(l, w, thick=.032, rim=.010, shape=outline(.4, .6), closed=True, curve=.012, n=14, edge=EDGE, root='#dc5560', lit='#ffa6a8', dark='#d23c48').aim(q + n * up_ - d * l * .34, unit(d + n * .10), n), b, mirror=True)
 
 # ---------------------------------------------------------------- wing blades
 BW = [.172, .182, .176, .164, .146]
@@ -448,7 +448,11 @@ blade_shape = outline(.62, .22, .75)
 for i in range(5):
     l = BL[i]
     kw = dict(thick=.030, shape=blade_shape, curve=CURVE[i], sweep=.10 * l, n=28)
-    g = glass(l, BW[i], rim=.013, root='#8ccff8', **kw)
+    # Ruby at the hub, its own colour of the rainbow towards the tip.
+    g = glass(l, BW[i], rim=.013, root='#c8302c', **kw)
+    z = np.clip(g.v[:, 2] / l, 0, 1)
+    g.tint('#ffe6e0', smoothstep(z, .30, .62) * .8)          # through a pale band, so that red and green never mix to brown
+    g.tint(LIT[i], smoothstep(z, .52, .95) * .92)
     lift = UP * (.020 - .010 * i)
     w = [smoothstep(g.v[:, 2] / l, q - .13, q + .13) for q in (.26, .47, .68)]
     g.aim(HUB + FAN[i] * .02 + lift, FAN[i], NRM[i])
@@ -751,4 +755,4 @@ for f_, p in fxk.items():
 m.clip('defend', 62, keys, wave=[wag(6, 1)], guard=(14, 44))
 
 if __name__ == '__main__':
-    m.finish(ao=.5, ao_tint='#8c96c8', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.2, shift=(-.092, -.05)))
+    m.finish(ao=.5, ao_tint='#c88c94', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.2, shift=(-.092, -.05)))

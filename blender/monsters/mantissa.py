@@ -345,12 +345,15 @@ class Act:
 
     def done(s):
         """-> dense keys for Monster.clip"""
-        out, prev = {}, {}
+        out = {}
         moved = {b for P in s.poses for b in P}
         frames = sorted(set(range(0, s.L + 1, s.step)) | {s.L})
-        for f in frames:
-            for b in moved:
+        hid = lambda b, i: max(s.poses[frames[min(max(i, 0), len(frames) - 1)]].get(b, (0, 0, (0, 0, 0)))[2]) < 1e-5
+        for i, f in enumerate(frames):
+            for b in moved | {b for b in s.order if b.startswith('fx')}:
                 q, lo, sc = s.poses[f].get(b, (Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)))
+                if b.startswith('fx') and all(hid(b, i + k) for k in (-1, 0, 1)):
+                    q, lo = Quaternion(), Vector((0, 0, 1)) - s.h[b]     # what is hidden waits inside the body, so pictures stay small
                 out.setdefault(f, {})[b] = dict(rot=deg(q), loc=tuple(lo), scale=tuple(max(v, HIDDEN) for v in sc))
         return out
 
@@ -398,6 +401,8 @@ m = Fig('mantissa', 'Mantissa, Orchid Duelist', attribute='WIND', type='Insect',
 WHITE, CREAM, BLUSH, PINK, ROSE, MAG, WINE = '#fffafc', '#ffeef4', '#ffcfe2', '#ff9cc6', '#f4569b', '#cf1f74', '#7d0f4c'
 GREEN0, GREEN1, GREEN2 = '#3f8f48', '#7cc45a', '#c4ec92'
 GOLD0, GOLD1 = '#d98a1c', '#ffd766'
+L0, L1, L2, L3, L4 = '#1f6b2c', '#3f9437', '#5cb545', '#8fd45f', '#d6f5a2'
+LEAFY = [(0, L0), (.25, L1), (.65, L2), (1, L3)]
 PETAL = [(0, ROSE), (.16, PINK), (.42, BLUSH), (.75, WHITE), (1, WHITE)]
 
 # ---------------------------------------------------------------- skeleton
@@ -422,7 +427,7 @@ abd = m.chain('abd', AB, 'hips')
 g = tube([(0, .01, 1.05), (0, 0, 1.13), (0, 0, 1.235), (0, -.005, 1.40), (0, -.005, 1.58), (0, .0, 1.735), (0, .0, 1.835), (0, -.002, 1.91), (0, -.008, 2.0), (0, -.012, 2.06)],
          [(.10, .10), (.135, .12), (.092, .088), (.125, .108), (.165, .128), (.165, .118), (.088, .080), (.050, .050), (.044, .044), (.05, .05)], 36, 5, sharp=180)
 z = g.v[:, 2]
-g.col[:, :3] = ramp([(1.05, GREEN1), (1.20, GREEN2), (1.30, CREAM), (1.7, WHITE), (1.84, BLUSH), (1.92, GREEN2), (2.05, GREEN1)], z)
+g.col[:, :3] = ramp([(1.05, L1), (1.20, L2), (1.35, L3), (1.7, L4), (1.84, L3), (1.92, L2), (2.05, L1)], z)
 h, k, l = smoothstep(z, 1.20, 1.36), smoothstep(z, 1.80, 1.90), smoothstep(z, 1.97, 2.05)
 m.add(weigh(g, hips=1 - h, chest=h * (1 - k), neck=k * (1 - l), head=k * l))
 
@@ -450,7 +455,7 @@ def lay(a, z, W, thick=.016, cup=-.12, off=.010, stops=PETAL, bone='chest', side
 
 
 # Fencing jacket: two breast petals that cross, a row of gold buttons, a waist of green sepals.
-JACK = [(0, PINK), (.25, BLUSH), (.6, WHITE), (1, WHITE)]
+JACK = [(0, L1), (.35, L2), (1, L3)]
 lay([-1.25, -.75, -.12, .10], [1.77, 1.66, 1.50, 1.34], .25, stops=JACK, off=.012, rim=PINK, rimw=.10)
 lay([1.25, .75, .12, -.16], [1.77, 1.66, 1.50, 1.32], .26, stops=JACK, off=.026, rim=PINK, rimw=.10)
 for i, (a, z) in enumerate(((.42, 1.625), (.24, 1.535), (.09, 1.445))):
@@ -458,7 +463,7 @@ for i, (a, z) in enumerate(((.42, 1.625), (.24, 1.535), (.09, 1.445))):
 for i in range(9):
     a = 2 * pi * (i + .5) / 9
     r = A(sin(a), -cos(a), 0)
-    m.add(tone(petal(trunk(a, 1.205, -.006), r * .10 + UP, r, .19, .095, -10, bud(12, .75, .8, .35), .013, -.3, 14), [(0, GREEN0), (.6, GREEN1), (1, GREEN2)]), 'chest')
+    m.add(tone(petal(trunk(a, 1.205, -.006), r * .10 + UP, r, .19, .095, -10, bud(12, .75, .8, .35), .013, -.3, 14), [(0, L0), (.6, L1), (1, L2)]), 'chest')
 g = lathe([(.085, 1.195), (.104, 1.202), (.112, 1.222), (.104, 1.242), (.085, 1.25)], 40, 3, sharp=180).paint(GOLD1).use('metal')
 m.add(g, 'hips')
 
@@ -476,7 +481,7 @@ for i in range(7):                                                # short upper 
     a = 2 * pi * (i + .5) / 7 if i != 3 else pi
     a = [.62, 1.35, 2.15, pi, -2.15, -1.35, -.62][i]
     r = A(sin(a), -cos(a), 0)
-    m.add(tone(petal(r * .075 + A(0, 0, 1.205), r * .9 - UP * .5, r * .6 + UP, .27, .22, 42, bud(14, .3, .45, .6), .016, -.25, 16), [(0, MAG), (.35, ROSE), (.8, PINK), (1, BLUSH)], under=ROSE), 'hips')
+    m.add(tone(petal(r * .075 + A(0, 0, 1.205), r * .9 - UP * .5, r * .6 + UP, .27, .22, 42, bud(14, .3, .45, .6), .016, -.25, 16), LEAFY, under=L0, rim=L4, rimw=.08), 'hips')
 lip = m.chain('lip', [A(0, -.085, 1.18), A(0, -.16, .98), A(0, -.17, .76)], 'hips')
 P = spline([(0, -.080, 1.19), (0, -.135, 1.10), (0, -.155, .98), (0, -.150, .86), (0, -.175, .77), (0, -.215, .72)], 5)
 t = np.linspace(0, 1, len(P))
@@ -503,11 +508,11 @@ for i in range(6):
         r = RA(min(a + (b - a) * u, 1)) * k + .004 * (i % 2 == 0)
         x = np.cross(t_, n_)
         rows.append(c + np.outer(r * cos(aa) * 1.12, x) + np.outer(r * .9 * sin(aa), n_))
-        base = mix(mix(WHITE, PINK, i / 7), ROSE, smoothstep(u, .74, .90) * .9)
+        base = mix(mix(L3, L1, i / 6), L0, smoothstep(u, .74, .90) * .85)
         cols.append(np.tile(base, (28, 1)))
     g = rings(rows, True)
     g.col[:-2, :3] = np.vstack(cols)
-    g.tint(PINK, np.concatenate([np.tile(smoothstep(sin(aa), .90, 1.0) * .55, 8), [0, 0]]))
+    g.tint(L4, np.concatenate([np.tile(smoothstep(sin(aa), .90, 1.0) * .55, 8), [0, 0]]))
     qa = np.clip((a + b) / 2 * 4, 0, 3.999)
     m.add(g, abd[int(qa)])
 m.add(ball((.035, .035, .05), 18, 12).aim(AB[-1] + unit(AB[-1] - AB[-2]) * .01, AB[-1] - AB[-2]).paint(MAG), abd[-1])
@@ -518,18 +523,18 @@ BIG = lambda n=20: bud(n, .18, .22, .56)
 VEIN = [(0, MAG), (.10, ROSE), (.30, PINK), (.60, BLUSH), (.85, WHITE), (1, WHITE)]
 
 
-def orchid(o, d, nrm, L, W, bend, shape, bones, curl=0, power=6, veins=2, thick=.024):
+def orchid(o, d, nrm, L, W, bend, shape, bones, curl=0, power=6, veins=2, thick=.024, green=False):
     g = petal(o, d, nrm, L, W, bend, shape, thick, -.16, 26, curl, .008)
-    tone(g, VEIN, under=PINK)
+    tone(g, LEAFY if green else VEIN, under=L1 if green else '#ffb9d8', **(dict(rim=PINK, rimw=.07) if green else {}))
     for i in range(-veins, veins + 1):                            # clean veins that fan out from the heart
         c = i / (veins + .9) * smoothstep(g.t, -.1, .45)
-        g.tint(ROSE, smoothstep(np.abs(g.u - c), .085, .02) * smoothstep(g.t, .80, .35) * .75)
+        g.tint(L4 if green else ROSE, smoothstep(np.abs(g.u - c), .085, .02) * smoothstep(g.t, .80, .35) * (.35 if green else .75))
     m.add(g, **(dict(bone=bones) if isinstance(bones, str) else dict(bones=bones, power=power)))
     return g
 
 
 m.bone('collar', O + (0, .0, .08), O + (0, .22, .50), 'chest')
-orchid(O + (0, .01, .06), (0, .50, .87), (0, 1, -.4), .66, .40, 10, bud(20, .55, .30, .50), 'collar', -22)
+orchid(O + (0, .01, .06), (0, .50, .87), (0, 1, -.4), .66, .40, 10, bud(20, .55, .30, .50), 'collar', -22, green=True)
 for q, n in ((1, '.L'), (-1, '.R')):
     d = A(q * .86, .34, .40)
     m.bone('mantle' + n, O + (q * .05, .0, .03), O + unit(d) * .55, 'chest')
@@ -537,7 +542,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     d = A(q * .36, .42, -.83)
     p = O + A(q * .035, .02, -.05)
     b = m.chain('tail', [p, p + unit(d) * .36, p + unit(d) * .72, p + unit(d) * 1.05], 'chest', n)
-    orchid(p, d, (q * .10, 1, .30), 1.10, .36, 4, bud(24, .62, .25, .46), b, 34)
+    orchid(p, d, (q * .10, 1, .30), 1.10, .36, 4, bud(24, .62, .25, .46), b, 34, green=True)
 g = tube([O + (0, -.02, -.03), O + (0, .05, .0), O + (0, .10, .035), O + (0, .115, .085)], [.045, .062, .052, .028], 22, 5, sharp=180)
 m.add(g.grad(GOLD0, GOLD1, 'z').use('metal'), 'chest')
 m.add(ball((.036, .036, .036), 24, 14).move(*(O + A(0, .145, .015))).grad(MAG, '#ff8fc0', 'z').use('gem').surface('smooth'), 'chest')
@@ -549,7 +554,7 @@ HD = A(0, -.035, 2.13)
 hz = [-.185, -.165, -.12, -.06, 0, .05, .09, .115]
 g = tube([HD + (0, y, z) for z, y in zip(hz, (-.050, -.050, -.040, -.022, -.006, .004, .010, .012))],
          [(.016, .016), (.036, .034), (.062, .055), (.098, .078), (.132, .094), (.146, .094), (.128, .078), (.085, .050)], 36, 5, up=(0, 1, 0), sharp=180)
-g.col[:, :3] = ramp([(-.19, ROSE), (-.12, PINK), (-.03, CREAM), (.12, WHITE)], g.v[:, 2] - HD[2])
+g.col[:, :3] = ramp([(-.19, L1), (-.12, L2), (-.03, L3), (.12, L4)], g.v[:, 2] - HD[2])
 m.add(g, 'head')
 for q, n in ((1, '.L'), (-1, '.R')):
     c, ax = HD + A(q * .138, -.022, .052), unit(A(q * .42, .10, 1))
@@ -557,19 +562,21 @@ for q, n in ((1, '.L'), (-1, '.R')):
     e = ball((.066, .074, .108), 32, 22, 180)
     d = e.v / [.066, .074, .108]
     e.col[:, :3] = ramp([(-1, '#ffbfe0'), (-.3, '#f65aa8'), (.4, '#d62c86'), (1, '#a81a6c')], d[:, 2])
-    look = unit(A(q * .22, -1, .34)) @ R
-    x = np.linalg.norm(d - look, axis=1)
-    e.tint('#2a0620', smoothstep(x, .43, .34))
+    look = unit(A(q * .10, -1, .10)) @ R
+    dim = A(.066, .074, .108)
+    pn = unit(R @ (look / dim))
+    m.add(ball((.0235, .010, .046), 26, 16, 180).aim(c + R @ (look * dim) - pn * .0035, ax, pn).paint('#2a0620').use('gem').surface('smooth'), 'head')
     m.add(e.warp(lambda v: v @ R.T + c).use('gem').surface('smooth'), 'head')
-    p = c + R @ (unit(A(q * .02, -1, .62)) * [.066, .074, .108] * 1.0)
-    m.add(ball((.021, .009, .027), 16, 10).aim(p, ax, unit(p - c)).paint('#ffffff').use('glow:#ffffff'), 'head')
+    hl = unit(A(q * .30, -1, .34)) @ R
+    p = c + R @ (hl * [.066, .074, .108] * 1.075)
+    m.add(ball((.0135, .006, .018), 18, 12, 180).aim(p, ax, unit(R @ (hl / [.066, .074, .108]))).paint('#ffffff').use('glow:#ffffff'), 'head')
     P = np.array([c + R @ (unit(A(sin(t_) * q, -cos(t_) * .9, .98 - .38 * abs(t_ - .7))) * [.072, .080, .116]) for t_ in np.linspace(-1.15, 1.7, 12)])
     g = sweep(P, P - c, .005 + .013 * sin(pi * np.linspace(.03, .97, 12)) ** .8, .008, 0, 12)          # proud brow over the eye
-    m.add(tone(g, [(0, PINK), (1, WHITE)]), 'head')
+    m.add(tone(g, [(0, L1), (1, L2)]), 'head')
     b = m.chain('ant', [HD + A(q * .045, -.055, .105), HD + A(q * .13, -.10, .36), HD + A(q * .27, .10, .56), HD + A(q * .38, .42, .60)], 'head', n)
     P = [HD + A(q * .045, -.055, .095), HD + A(q * .085, -.105, .24), HD + A(q * .15, -.075, .40), HD + A(q * .245, .06, .54), HD + A(q * .33, .25, .60), HD + A(q * .39, .42, .585)]
     g = rod(P, [.017, .0145, .013, .012, .0135, .010], 12, 6)
-    m.add(g.grad(ROSE, MAG, 'y', -.1, .4), bones=b, power=6)
+    m.add(g.grad(L1, L0, 'y', -.1, .4), bones=b, power=6)
     m.add(ball((.022, .022, .034), 18, 12).aim(P[-1], P[-1] - P[-2]).paint(GOLD1).use('metal'), b[-1])
     m.add(tone(petal(HD + A(q * .012, -.082, -.120), (q * .10, -.25, -1), (q * .3, -1, .1), .085, .042, -14, bud(10, .7, .7, .4), .014, -.2, 12), [(0, PINK), (1, MAG)]), 'head')
 for q, L, W, el in ((0, .30, .13, .62), (1, .25, .11, .50), (-1, .25, .11, .50)):     # crest of petals swept back like a plume
@@ -590,14 +597,14 @@ def both_(g, bone):
     m.add(g, bone, mirror=True)
 
 
-limb([SH + (-.05, 0, 0), SH, (SH + EL) / 2 + (0, .006, .004), EL], [.060, .066, .052, .043], [(0, WHITE), (.6, BLUSH), (.85, GREEN2), (1, GREEN1)], ['chest', 'arm1.L', 'arm2.L'], 8)
-limb([EL, EL * .72 + WR * .28 + (.012, .010, 0), EL * .35 + WR * .65, WR], [.043, .056, .050, .036], [(0, GREEN1), (.15, GREEN2), (.3, WHITE), (.8, BLUSH), (1, PINK)], ['arm1.L', 'arm2.L'], 9)
+limb([SH + (-.05, 0, 0), SH, (SH + EL) / 2 + (0, .006, .004), EL], [.060, .066, .052, .043], [(0, L3), (.6, L2), (1, L1)], ['chest', 'arm1.L', 'arm2.L'], 8)
+limb([EL, EL * .72 + WR * .28 + (.012, .010, 0), EL * .35 + WR * .65, WR], [.043, .056, .050, .036], [(0, L1), (.4, L3), (1, L2)], ['arm1.L', 'arm2.L'], 9)
 u1, u2 = unit(EL - SH), unit(WR - EL)
 for i, (k, L, W) in enumerate(((.0, .29, .25), (.30, .25, .21))):      # shoulder petals
     o = SH + u1 * (k * .37 - .03) + A(0, 0, .045)
-    both_(tone(petal(o, u1 * .85 + UP * .35, UP + u1 * -.3 + A(.2, 0, 0), L, W, 34, bud(15, .25, .5, .58), .018, -.30, 18), PETAL if i else [(0, MAG), (.25, ROSE), (.6, PINK), (1, BLUSH)], under=PINK), 'arm1.L')
+    both_(tone(petal(o, u1 * .85 + UP * .35, UP + u1 * -.3 + A(.2, 0, 0), L, W, 34, bud(15, .25, .5, .58), .018, -.30, 18), PETAL if i else LEAFY, under=PINK if i else L0), 'arm1.L')
 n2 = unit(A(.75, .30, .55) - u2 * np.dot(A(.75, .30, .55), u2))
-both_(tone(petal(EL + u2 * .30 + n2 * .034, -u2 + n2 * .16, n2, .44, .20, 0, bud(16, .55, .55, .42), .018, -.25, 18, 26), [(0, ROSE), (.3, PINK), (.7, WHITE), (1, WHITE)], under=PINK, mid=ROSE, midw=.05), 'arm2.L')
+both_(tone(petal(EL + u2 * .30 + n2 * .034, -u2 + n2 * .16, n2, .44, .20, 0, bud(16, .55, .55, .42), .018, -.25, 18, 26), LEAFY, under=L0, mid=L4, midw=.05), 'arm2.L')
 both_(ball((.050, .050, .050), 22, 14).move(*EL).grad(GREEN1, GREEN2, 'z'), 'arm2.L')
 g = lathe([(.030, -.030), (.052, -.026), (.060, 0), (.052, .026), (.030, .030)], 28, 3, sharp=180).aim(WR - u2 * .015, B0).paint(GOLD1).use('metal')
 both_(g, 'blade.L')
@@ -618,7 +625,7 @@ for i in range(len(P)):
     x = cos(aa)                                                    # +1 = the edge
     th = np.minimum(.026, w[i] * .5) * np.where(x > 0, (1 - x) ** .75 * .9 + .1 * (1 - x ** 8), (1 - np.abs(x) ** 2.6) ** .5)
     rows.append(P[i] + np.outer(w[i] * x, edge_[i]) + np.outer(th * np.sign(sin(aa) + 1e-9) * (np.abs(sin(aa)) > 1e-6), side))
-    c = np.tile(ramp([(0, CREAM), (.55, WHITE), (.85, BLUSH), (1, PINK)], t[i]), (k, 1))
+    c = np.tile(ramp([(0, L1), (.35, L2), (.75, L3), (1, L4)], t[i]), (k, 1))
     e = smoothstep(x, .35, .72)[:, None]
     cols.append(c * (1 - e) + ramp([(0, PINK), (.4, ROSE), (1, MAG)], t[i]) * e)
 g = rings(rows, True, 60)
@@ -628,23 +635,23 @@ both_(g.use('bone'), 'blade.L')
 for i, (q, L) in enumerate(((.05, .13), (.13, .15), (.215, .12))):  # three round thorns on the back of the grip
     j = int(np.argmin(np.abs(t - q)))
     o = P[j] - edge_[j] * w[j] * .7
-    both_(tube([o, o - edge_[j] * L * .45 + B0 * L * .2, o - edge_[j] * L * .75 + B0 * L * .75], [.026, .019, .006], 14, 5, sharp=180).grad(MAG, PINK, -edge_[j]).use('bone'), 'blade.L')
+    both_(tube([o, o - edge_[j] * L * .45 + B0 * L * .2, o - edge_[j] * L * .75 + B0 * L * .75], [.026, .019, .006], 14, 5, sharp=180).grad(L0, L2, -edge_[j]).use('bone'), 'blade.L')
 
 # ---------------------------------------------------------------- legs
-limb([HJ + (-.02, 0, .03), HJ, (HJ + KN) / 2 + (.012, -.012, 0), KN], [.082, .086, .066, .044], [(0, GREEN2), (.2, CREAM), (.75, WHITE), (.9, GREEN2), (1, GREEN1)], ['hips', 'leg1.L', 'leg2.L'], 8)
-limb([KN, KN * .68 + AN * .32 + (0, .020, 0), KN * .3 + AN * .7, AN], [.044, .056, .036, .031], [(0, GREEN1), (.12, GREEN2), (.3, WHITE), (.8, BLUSH), (1, PINK)], ['leg1.L', 'leg2.L', 'foot.L'], 9)
+limb([HJ + (-.02, 0, .03), HJ, (HJ + KN) / 2 + (.012, -.012, 0), KN], [.082, .086, .066, .044], [(0, L2), (.5, L3), (1, L1)], ['hips', 'leg1.L', 'leg2.L'], 8)
+limb([KN, KN * .68 + AN * .32 + (0, .020, 0), KN * .3 + AN * .7, AN], [.044, .056, .036, .031], [(0, L1), (.4, L3), (1, L2)], ['leg1.L', 'leg2.L', 'foot.L'], 9)
 u1, u2 = unit(KN - HJ), unit(AN - KN)
 n1 = unit(A(1, .55, .1) - u1 * np.dot(A(1, .55, .1), u1))
-both_(tone(petal(HJ + u1 * .03 + n1 * .055, u1 + n1 * .30, n1, .47, .36, 22, bud(18, .22, .35, .60), .022, -.26, 22, 24, .006), PETAL, under=PINK, mid=PINK, midw=.05), 'leg1.L')
+both_(tone(petal(HJ + u1 * .03 + n1 * .055, u1 + n1 * .30, n1, .47, .36, 22, bud(18, .22, .35, .60), .022, -.26, 22, 24, .006), LEAFY, under=L0, mid=L4, midw=.05, rim=PINK, rimw=.07), 'leg1.L')
 both_(ball((.052, .052, .052), 22, 14).move(*KN).grad(GREEN1, GREEN2, 'z'), 'leg2.L')
 n2 = unit(A(.25, -1, .2) - u2 * np.dot(A(.25, -1, .2), u2))
-both_(tone(petal(KN - u2 * .055 + n2 * .042, u2 + n2 * .02, n2, .36, .155, 4, bud(16, .75, .65, .35), .018, -.35, 18, 22), [(0, ROSE), (.3, PINK), (.7, WHITE), (1, WHITE)], under=PINK), 'leg2.L')
+both_(tone(petal(KN - u2 * .055 + n2 * .042, u2 + n2 * .02, n2, .36, .155, 4, bud(16, .75, .65, .35), .018, -.35, 18, 22), LEAFY, under=L0), 'leg2.L')
 P = spline([AN + (0, .004, .02), AN + (0, -.01, -.03), (AN + TO) / 2 + (0, .010, -.006), TO + (.0, .035, .010), TO + (.004, -.055, -.006), TO + (.006, -.150, -.026)], 5)
 n = len(P)
 x = np.linspace(0, 1, n)
 g = sweep(P, (0, -1, .8), pchip([0, .2, .5, .72, .88, 1], [.033, .036, .038, .056, .046, .008], x), pchip([0, .2, .5, .72, .88, 1], [.033, .034, .032, .034, .022, .006], x), 0, 20)
-both_(tone(g, [(0, PINK), (.4, BLUSH), (.75, ROSE), (1, MAG)]), 'foot.L')
-both_(tone(petal(AN + (0, -.028, .035), unit(TO - AN) + A(0, -.2, 0), (0, -1, .8), .24, .135, -8, bud(14, .6, .6, .4), .015, -.4, 16, -20), [(0, ROSE), (.4, PINK), (1, WHITE)], under=PINK), 'foot.L')
+both_(tone(g, [(0, L2), (.5, L1), (1, L0)]), 'foot.L')
+both_(tone(petal(AN + (0, -.028, .035), unit(TO - AN) + A(0, -.2, 0), (0, -1, .8), .24, .135, -8, bud(14, .6, .6, .4), .015, -.4, 16, -20), [(0, ROSE), (.4, PINK), (1, BLUSH)], under=PINK), 'foot.L')
 both_(ball((.036, .036, .036), 18, 12).move(*AN).paint(GREEN2), 'foot.L')
 
 # The head is modelled small and grown here, with its feelers.
@@ -854,7 +861,7 @@ show(fx, 'fx_star', (HITF, .3), (HITF + 2, 1.15, (0, 0, 0), (0, 0, 0)), (HITF + 
 show(fx, 'fx_ring', (HITF + 1, .3), (HITF + 6, 1.1), (HITF + 9, 1.25), (HITF + 10, 0))
 show(fx, 'fx_floor', (HITF, .3), (HITF + 5, 1.0), (HITF + 9, 1.15), (HITF + 10, 0))
 for n in ('fx_dashL', 'fx_dashR'):
-    show(fx, n, (GO, (1, .1, 1)), (DONE_ - 1, (1, 1, 1)), (DONE_ + 2, (.7, 1, .7)), (DONE_ + 6, (.02, 1, .02)))
+    show(fx, n, (GO, (1, .1, 1)), (DONE_ - 1, (1, 1, 1)), (DONE_ + 2, (.7, 1, .7)), (DONE_ + 4, (.25, 1, .25)), (DONE_ + 5, 0))
 m.clip('attack', ATT, Act(m, ATT, fx, solver(ATT, keys), SOFT, step=1).done(), hit=HITF)
 
 # Defend: the blades cross, and petals whirl round her in two rings.
@@ -891,4 +898,4 @@ if os.environ.get('COUNT'):
     print('COUNT', sorted(n.items(), key=lambda q: -q[1]))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='defend', frame=16, yaw=24, pitch=9, zoom=1.12), ao_tint='#8a3560', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='idle', frame=45, yaw=28, pitch=9, zoom=1.2), ao_tint='#1d4a2c', ao=0 if '--draft' in sys.argv else .55)

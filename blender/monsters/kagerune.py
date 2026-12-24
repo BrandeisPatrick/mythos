@@ -232,13 +232,22 @@ def shell(S, outline, t=.02, r=.03, base=-.010, crown=0.0, centre=None, inner=4,
     return g, line_on(S, q / k, trim_w, trim, base=t * .4, closed=True, metres=False, lift=t * .55)
 
 
-def line_on(S, path, w=.02, h=.010, base=-.004, step=.028, ends=(1, 1), closed=False, metres=None, lift=0.0, prof=None, sides=3):
-    """A raised rounded line on a surface along [(u, v), ...]. ends: width at both ends (0 = a brush tip).
+def line_on(S, path, w=.02, h=.010, base=-.004, step=.028, ends=(1, 1), closed=False, metres=None, lift=0.0, prof=None, sides=3, ring=False):
+    """A raised rounded line on a surface along [(u, v), ...]. ends: width at both ends (0 = a brush tip). ring: right round a limb.
     prof: width along the length as [(t, k), ...], for brush strokes that swell."""
     k = np.array([S.ku, S.kv])
-    c = smooth_line(np.asarray(path, float) * k, step, closed)
-    n = len(c)
-    t = (np.roll(c, -1, 0) - np.roll(c, 1, 0)) if closed else np.gradient(c, axis=0)
+    if ring:                                            # right round a limb: u runs from 0 to 360 and meets itself
+        p, closed = np.asarray(path, float), True
+        n = max(10, int(round(360 * S.ku / step)))
+        q = np.linspace(0, 360, n, endpoint=False)
+        o = np.argsort(p[:, 0] % 360)
+        c = np.stack([q, np.interp(q, p[o, 0] % 360, p[o, 1], period=360)], 1) * k
+        t = np.roll(c, -1, 0) - np.roll(c, 1, 0)
+        t[[0, -1], 0] += 360 * k[0]
+    else:
+        c = smooth_line(np.asarray(path, float) * k, step, closed)
+        n = len(c)
+        t = (np.roll(c, -1, 0) - np.roll(c, 1, 0)) if closed else np.gradient(c, axis=0)
     u, v = c[:, 0] / k[0], c[:, 1] / k[1]
     P, N = S.pn(u, v)
     lu, lv = S.scale_at(u, v)
@@ -831,7 +840,7 @@ for q in (1,):
 # sash with a knot at the hip, and its two ends
 SW = Skin([0, 1], [(0, .034, 1.16), (0, .026, 1.31)], [(.180, .140), (.160, .128)], up=(0, -1, 0), pw=2.2)
 for i, v in enumerate((.16, .50, .84)):
-    put('hips' if v < .5 else None, red(line_on(SW, [(u, v + .03 * math.sin(math.radians(u))) for u in range(0, 360, 30)], .062, .020 + .004 * (i == 1), base=-.014, step=.03, closed=True)), **({} if v < .5 else dict(bones=['hips', 'waist'], power=5)))
+    put('hips' if v < .5 else None, red(line_on(SW, [(u, v + .03 * math.sin(math.radians(u))) for u in range(0, 360, 30)], .062, .020 + .004 * (i == 1), base=-.014, step=.03, ring=True)), **({} if v < .5 else dict(bones=['hips', 'waist'], power=5)))
 put('hips', silver(ball((.050, .026, .050), 24, 12).move(0, -.142, 1.235)), plate_c(ball((.033, .022, .033), 20, 10).move(0, -.158, 1.235)))
 
 
@@ -865,16 +874,16 @@ put('pad.L', silver(line_on(PM, [(24 * math.cos(q), .26 + .115 * math.sin(q)) fo
 FA = Skin([0, .35, .8, 1], [(.62, .02, 1.755), (.72, .02, 1.755), (.90, .02, 1.76), (.97, .02, 1.76)], [(.064, .066), (.077, .076), (.055, .055), (.052, .052)], up=(0, 0, 1), side=(0, -1, 0))
 put('arm2.L', cloth(FA.body(26, 16, .06, .98, dome=(.4, .4))), mirror=True)
 for i in range(4):
-    put('arm2.L', wrap_c(line_on(FA, [(u, .16 + .215 * i + .05 * math.sin(math.radians(u))) for u in range(0, 360, 36)], .026, .008, base=-.008, step=.034, sides=3, closed=True)), mirror=True)
+    put('arm2.L', wrap_c(line_on(FA, [(u, .16 + .215 * i + .05 * math.sin(math.radians(u))) for u in range(0, 360, 36)], .026, .008, base=-.008, step=.034, sides=3, ring=True)), mirror=True)
 g, tr = shell(FA, [(-50, .10), (0, .02), (50, .10), (62, .52), (44, .88), (0, .98), (-44, .88), (-62, .52)], t=.022, base=-.004, r=.03, step=.020, inner=4, trim=.012, trim_w=.015)
 put('arm2.L', plate_c(g), silver(tr), mirror=True)
-put('arm1.L', red(line_on(ARM, [(u, .50 + .008 * math.sin(math.radians(u))) for u in range(0, 360, 36)], .034, .012, base=-.008, step=.02, closed=True)), mirror=True)
+put('arm1.L', red(line_on(ARM, [(u, .50 + .008 * math.sin(math.radians(u))) for u in range(0, 360, 36)], .034, .012, base=-.008, step=.02, ring=True)), mirror=True)
 
 # ================================================================ shins: wraps, knee and shin guards
 for i in range(4):
     v = .24 + .105 * i
-    put('leg2.L', wrap_c(line_on(SHIN, [(u, v + .012 * math.sin(math.radians(u))) for u in range(0, 360, 36)], .030, .009, base=-.008, step=.034, sides=3, closed=True)), mirror=True)
-put('leg2.L', red(line_on(SHIN, [(u, .135) for u in range(0, 360, 36)], .036, .014, base=-.02, step=.024, closed=True)), mirror=True)
+    put('leg2.L', wrap_c(line_on(SHIN, [(u, v + .012 * math.sin(math.radians(u))) for u in range(0, 360, 36)], .030, .009, base=-.008, step=.034, sides=3, ring=True)), mirror=True)
+put('leg2.L', red(line_on(SHIN, [(u, .135) for u in range(0, 360, 36)], .036, .014, base=-.02, step=.024, ring=True)), mirror=True)
 g, tr = shell(SHIN, [(-58, .20), (0, .15), (58, .20), (62, .40), (0, .58), (-62, .40)], t=.026, base=-.004, r=.025, step=.020, inner=4, trim=.012, trim_w=.015)
 put('leg2.L', plate_c(g), silver(tr), mirror=True)
 g, tr = shell(PAN, [(-46, .60), (0, .52), (46, .60), (50, .76), (0, .86), (-50, .76)], t=.022, base=-.014, r=.04, step=.022, inner=5, crown=.014, trim=.012, trim_w=.016)

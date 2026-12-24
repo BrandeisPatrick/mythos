@@ -613,8 +613,8 @@ def skullpart(p):
     d = smax(d, -(np.linalg.norm(p - EYE, axis=1) - .082), .022)                          # sockets
     d = smin(d, pipe(p, brow, [.026, .038, .036, .022]), .02)
     d = smax(d, -ell(p, V(.062, -.500, 1.030), V(.017, .024, .014)), .012)                # nostrils
-    m_ = np.abs(p[:, 2] - zmouth(p[:, 1])) - .0065                                        # a firm, straight mouth
-    d = smax(d, -np.maximum(m_, p[:, 1] + .235), .015)
+    m_ = np.exp(-((p[:, 2] - zmouth(p[:, 1])) / .013) ** 2) * smoothstep(-p[:, 1], .215, .27)   # a firm, straight mouth
+    d = d + .017 * m_
     return d
 
 
@@ -703,12 +703,17 @@ R0 = dict(hips=.24, chest=.20, neck=.15, head=.26, arm1=.075, arm2=.055, hand=.0
 g = nets(field, (steps(-.52, .52, (0, .0165)), steps(-.62, 1.08, (-.62, .0135), (-.2, .0155), (.2, .018), (1.1, .018)),
                  steps(-.03, 1.32, (0, .0165), (.8, .0165), (.9, .0135), (1.3, .0135))))
 g = trim(g, np.sum(((g.v - DC) / (DR * .90)) ** 2, axis=1) > 1)                              # the dome covers this
-weigh(g, R0, 5)
+weigh(g, R0, 3.6)
 # the head is one stiff piece, and so is the neck below its chin
 hw = smoothstep(g.v[:, 2] + (g.v[:, 1] + .1) * -.10, .90, 1.0) * (np.abs(g.v[:, 0]) < .34)
 names = g.w[1]
 W = g.w[2] * (1 - hw[:, None])
 W[:, names.index('head')] += hw
+for n_, sg in (('leg1.L', 1), ('leg1.R', -1)):                                              # the belly does not follow the legs
+    i = names.index(n_)
+    k = W[:, i] * (1 - smoothstep(g.v[:, 0] * sg, .05, .19))
+    W[:, i] -= k
+    W[:, names.index('hips')] += k
 g.w = ('custom', names, W)
 print('  skin', sum(len(q) - 2 for q in g.f))
 ZONE = np.argmax(g.w[2], axis=1) + 40 * ((g.v[:, 2] > zmouth(g.v[:, 1])) & (g.v[:, 1] < -.2))
@@ -893,7 +898,7 @@ for bone, a, b, r0, r1, col in (('arm2.L', ELB, WR, .064, .060, (TEAL, TEAL_L)),
 
 # ================================================================ motion
 
-STANCE = dict(hips=(0, .02, -.035, 5, 0, 0), chest=(4, 0, 0), head=(-2, 0, 0), jaw=(0,), lid=(0,), tail=(0, 0),
+STANCE = dict(hips=(0, .02, -.035, 5, 0, 0), chest=(3, 0, 0), head=(-9, 0, 0), jaw=(0,), lid=(0,), tail=(0, 0),
               al=(18, 0, -10), ar=(18, 0, -10), bl=(-30, 0, 0), br=(-30, 0, 0),
               fl=(.235, .0, 0, 14, 0, 0), fr=(-.235, .0, 0, -14, 0, 0), pop=(1, 1, 1))
 SWING = [('tail1', .20, .66, 0, 5, 0, 'z', 2, 30), ('tail2', .17, .70, 0, 8, .7, 'z', 5, 34), ('tail3', .15, .72, 0, 11, 1.4, 'z', 7, 36), ('tail4', .14, .74, 0, 13, 2.1, 'z', 8, 38)]
@@ -954,7 +959,7 @@ CREAM, WHITE, DUST, DUST_L = '#ffe9a8', '#fffdf2', '#c79a68', '#f6dcae'
 
 def starshape(r, thick, c0, c1, c2, rf=.5, hole=0.0):
     """A plump five-pointed star in the XZ plane, light in the middle. hole: 0..1 leaves an open frame."""
-    n = 50 if r > .2 else 20
+    n = 50 if r > .2 else 40
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
     rs = np.linspace(.15, 1.35, 400) * r
     o = []
@@ -968,7 +973,7 @@ def starshape(r, thick, c0, c1, c2, rf=.5, hole=0.0):
     cc = np.stack([mix(c0, c1, smoothstep(k, 0, .6)) if k < .75 else rgb(c2) for k, _ in lv])
     front = strip(P, np.tile(cc[None], (n, 1, 1)), 1.0, True)
     back = strip(P * V(1, -1, 1), np.tile(cc[None], (n, 1, 1)), 1.0, True)
-    return merge([front, back])
+    return merge([front, back]) if r > .2 else front
 
 
 def follow(f, bodies, k=1.0):
@@ -978,10 +983,10 @@ def follow(f, bodies, k=1.0):
 ATT, HIT = 66, 36
 FL, FR = STANCE['fl'], STANCE['fr']
 A = {
-    5: dict(hips=(0, .06, -.075, 12, 0, 6), chest=(8, 0, 0), head=(10, 0, 4), fr=(-.235, -.13, .07, -14, 12, 0), lid=(16,), al=(30, -20, 0), ar=(30, -20, 0)),
+    5: dict(hips=(0, .06, -.075, 12, 0, 6), chest=(8, 0, 0), head=(10, 0, 4), fr=(-.235, -.13, .07, -14, 12, 0), lid=(4,), al=(30, -20, 0), ar=(30, -20, 0)),
     9: dict(hips=(0, .05, -.085, 15, 0, -4), head=(16, 0, 0), fr=(-.235, .23, .0, -14, 22, 0)),
     12: dict(hips=(0, .06, -.07, 12, 0, 6), head=(12, 0, 4), fr=(-.235, -.12, .08, -14, 12, 0)),
-    16: dict(hips=(0, .08, -.10, 17, 0, -4), chest=(8, 0, 0), head=(20, 0, 0), fr=(-.235, .25, .0, -14, 24, 0), lid=(20,)),
+    16: dict(hips=(0, .08, -.10, 17, 0, -4), chest=(8, 0, 0), head=(20, 0, 0), fr=(-.235, .25, .0, -14, 24, 0), lid=(4,)),
     21: dict(hips=(0, .13, -.15, 20, 0, 0), chest=(10, 0, 0), head=(36, 0, 0), fl=(.235, -.02, 0, 8, 0, 0), fr=(-.235, .25, .0, -10, 22, 0), al=(60, -10, 0), ar=(60, -10, 0), lid=(12,)),
     25: dict(hips=(0, -.22, -.09, 28, 0, 0), chest=(10, 0, 5), head=(46, 0, 0), fl=(.20, -.45, .13, 4, -10, 0), fr=(-.21, .27, .0, -6, 38, 0), al=(95, 0, 0), ar=(40, 0, 0)),
     28: dict(hips=(0, -.78, -.07, 30, 0, 0), chest=(10, 0, 0), head=(52, 0, 0), fl=(.19, -.92, .0, 0, 0, 0), fr=(-.20, -.30, .19, 0, 40, 0)),
@@ -1044,8 +1049,8 @@ def attack_fx(B):
     ax = lambda q: euler(turn(UPF, q))
     play(K, b, (HIT - 1, 0), (HIT, .7, ax(-14)), (HIT + 2, 1.12, ax(0)), (HIT + 5, 1.0, ax(8)), (HIT + 8, .55, ax(24)), (HIT + 10, 0, ax(40)))
     ring_c, ring_a = (STAR_D, STAR, STAR_L, WHITE, WHITE), (0, .75, .95, 1, .95)
-    shock(K, 'ringa', IM, unit(V(0, -.62, .78)), HIT, HIT + 9, .45, 1.55, .30, .10, ring_c, ring_a, .05)
-    shock(K, 'ringb', IM + V(0, .05, 0), unit(V(0, -.62, .78)), HIT + 3, HIT + 14, .40, 1.45, .20, .06, (TEAL, TEAL_L, WHITE, WHITE, TEAL_L), (0, .7, .95, 1, .95), .04)
+    shock(K, 'ringa', IM + V(0, 0, .12), unit(V(0, -.27, .96)), HIT, HIT + 9, .45, 1.55, .30, .10, ring_c, ring_a, .05)
+    shock(K, 'ringb', IM + V(0, .05, .05), unit(V(0, -.27, .96)), HIT + 3, HIT + 14, .40, 1.45, .20, .06, (TEAL, TEAL_L, WHITE, WHITE, TEAL_L), (0, .7, .95, 1, .95), .04)
     shock(K, 'ground', V(0, IM[1] + .25, .03), (0, 0, 1), HIT + 1, HIT + 13, .5, 1.9, .34, .10, (DUST, DUST_L, WHITE, WHITE, CREAM), (0, .5, .85, 1, .9), .05)
     for i in range(8):
         a = 2 * math.pi * (i + .5) / 8
@@ -1150,4 +1155,4 @@ def defend_fx(B):
 make('defend', DEF, D, fx=defend_fx, turns=1, guard=(10, 46))
 
 if __name__ == '__main__':
-    m.finish(ao=.22, card=dict(clip='attack', frame=31, yaw=38, pitch=14, zoom=1.35))
+    m.finish(ao=.22, card=dict(clip='attack', frame=12, yaw=33, pitch=17, zoom=1.22, shift=(-.065, -.045)))

@@ -1,0 +1,53 @@
+{
+  "slug": "inkit",
+  "name": "Inkit, Paper Cat",
+  "deck": "Shadow",
+  "role": "small",
+  "attribute": "DARK",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1300,
+  "accent": "#ff5a3c",
+  "range": "melee",
+  "lore": "A calligrapher left one stroke unfinished, and by morning it had walked off the page. It still wears the paper, so that people will know which side of it to be afraid of.",
+  "model": "inkit.glb",
+  "art": "inkit_art.png",
+  "tris": 116233,
+  "bones": 70,
+  "size": [
+    0.63,
+    1.76,
+    1.64
+  ],
+  "min": [
+    -0.33,
+    -0.73,
+    0.01
+  ],
+  "max": [
+    0.31,
+    1.03,
+    1.64
+  ],
+  "clips": {
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.533
+      ]
+    },
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    }
+  },
+  "_warn": []
+}

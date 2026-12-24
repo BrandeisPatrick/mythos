@@ -10,7 +10,7 @@ cards = skip.map(({ slug, deck, level, atk, defense }) => ({ slug, deck, level, 
 if (arg.includes('plan')) {
   let deck = '';
   for (const l of fs.readFileSync(`${root}/blender/BRIEFS.md`, 'utf8').split('\n')) {
-    if (l.startsWith('## ')) deck = l.slice(3).split(' ')[0];
+    const h = l.match(/^###? (\w+)/); if (h) deck = h[1];
     const m = l.match(/^- \*\*(\w+)\*\*.*level (\d), (\d+) \/ (\d+)/);
     if (m && !cards.some((c) => c.slug === m[1])) cards.push({ slug: m[1], deck, level: +m[2], atk: +m[3], defense: +m[4] });
   }

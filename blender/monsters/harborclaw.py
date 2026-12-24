@@ -22,8 +22,9 @@ forge.SURFACES['gloss'] = lambda p: (p.noise(3, 1) * 0, p.noise(3, 1) * 0 + 1, .
 # dark, middle, light, material, surface
 PAL = {
     'W': ('#cdbfae', '#f8efdf', '#ffffff', 'bone', ('gloss', 1, .5)),   # white wall and shell
-    'R': ('#7e1a16', '#c23a28', '#ea6a4c', 'bone', ('gloss', 1, .5)),   # brick red
-    'B': ('#0b1d58', '#1c48a8', '#4c8cf0', 'bone', ('gloss', 1, .5)),   # deep blue crab
+    'R': ('#123c8c', '#1f63c4', '#4c94f0', 'bone', ('gloss', 1, .5)),   # ocean blue stripes and roof
+    'E': ('#7e1a16', '#cc3a2a', '#f07a5a', 'bone', ('gloss', 1, .5)),   # red accents: door and feelers
+    'B': ('#0a2060', '#184aa6', '#4384ea', 'bone', ('gloss', 1, .5)),   # deep blue crab
     'N': ('#070f30', '#101f55', '#203a86', 'bone', ('gloss', 1, .5)),   # joints and the inside of the shell
     'A': ('#4f86c8', '#a5cdf0', '#eef9ff', 'bone', ('gloss', 1, .5)),   # pale blue edges and the anvil face
     'Y': ('#8a5512', '#d9982c', '#ffe08a', 'metal', ('gloss', 1, .5)),  # brass
@@ -794,7 +795,7 @@ def tower_raw(u, t):
 tower_s = surface(tower_raw, lambda t: np.stack([np.full_like(t, AX), np.full_like(t, AY), t], -1), .5, 1e-3)
 TA_ = at((AX, AY, 0), (0, 0, 1))
 put('tower', lat(np.vstack([[(.33, 1.36)], spline(PROF, 4)]), 56, 'W'), TA_)
-for q in range(2):  # the red stripe climbs on from the shell, twice round
+for q in range(2):  # the blue stripe climbs on from the shell, twice round
     a0 = 180 * q + 20
     put('tower', patch(tower_s, lambda t, a0=a0: a0 + (t - 1.40) * 350, lambda t, a0=a0: a0 + 88 + (t - 1.40) * 350, 1.41, 2.13, 'R', nt=44, nu=16, shade=(2, 1.0, 1.0, 2.35)))
 put('tower', [lat([(.245, 2.10), (.275, 2.13), (.285, 2.155), (.36, 2.20), (.425, 2.215), (.435, 2.235), (.435, 2.265), (.42, 2.28), (.15, 2.28)], 56, 'W'),
@@ -842,7 +843,7 @@ def on_tower(a, z, o):
 
 arch = lambda w, h: np.array([(-w / 2, 0), (w / 2, 0)] + [(w / 2 * math.cos(t), h - w / 2 + w / 2 * math.sin(t)) for t in np.linspace(0, math.pi, 13)])
 DOOR = 118
-on_tower(DOOR, 1.545, [pan(arch(.215, .315), [(0, .030), (.012, .040)], 'Y', .045), pan(arch(.160, .275), [(0, .034), (.006, .050)], 'B', .02),
+on_tower(DOOR, 1.545, [pan(arch(.215, .315), [(0, .030), (.012, .040)], 'Y', .045), pan(arch(.160, .275), [(0, .034), (.006, .050)], 'E', .02),
                        *moved([lat([(.040, -.01), (.040, .058), (.030, .062), (.028, .052)], 20, 'Y'), lat([(.030, .055), (0, .058)], 18, 'T')], at((0, 0, .185), (0, -1, 0), (0, 0, 1))),
                        out(lat([(.013, 0), (.013, .068), (0, .074)], 12, 'Y'), .050, .095)])
 for a, z, s_ in ((-62, 1.66, 1.0), (28, 1.80, .92), (208, 1.80, .92), (118, 1.945, .80), (298, 1.94, .80)):
@@ -893,7 +894,7 @@ for q, sd in SIDES:
     put('lid' + q, cap, at(tuple(e), n_))
     # feelers
     s_ = np.array([sd, 1, 1])
-    fl = paint(tube(np.array(FEEL) * s_, [.034, .026, .022, .018, .010], sides=12, res=8), 'R', 2)
+    fl = paint(tube(np.array(FEEL) * s_, [.034, .026, .022, .018, .010], sides=12, res=8), 'E', 2)
     m.add(fl, bones=[f'feel{i + 1}{q}' for i in range(4)], power=6)
     put('feel1' + q, lat([(.050, -.05), (.056, .0), (.056, .05), (.040, .07)], 20, 'A'), at(tuple(np.array(FEEL[0]) * s_), (np.array(FEEL[1]) - FEEL[0]) * s_))
 

@@ -1,0 +1,54 @@
+{
+  "slug": "domelet",
+  "name": "Domelet, Rock Butter",
+  "deck": "Dino",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Dinosaur",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "accent": "#ffc04a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The masons polished his skull for a year and painted a star on it, so that he would know which end was the front. He has since opened every gate in the kingdom, and most of the walls beside them.",
+  "model": "domelet.glb",
+  "art": "domelet_art.png",
+  "tris": 118014,
+  "bones": 91,
+  "size": [
+    0.93,
+    1.68,
+    1.53
+  ],
+  "min": [
+    -0.46,
+    -0.63,
+    -0.0
+  ],
+  "max": [
+    0.46,
+    1.05,
+    1.53
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.333,
+        1.533
+      ]
+    }
+  },
+  "_warn": []
+}

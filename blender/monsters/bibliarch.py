@@ -1,7 +1,7 @@
 """Bibliarch, Keeper of Ten Thousand Pages: a floating librarian who is himself made of books and folded paper.
 
-His torso is a bound book, so the player looks at its crimson spine; the robe is rows of pages, the wings are rows of
-paper cranes. Four arms are solved to hand targets in the world. The sign he writes appears stroke by stroke under the
+His torso is a bound book, so the player looks at its violet spine; the robe is rows of violet and ivory pages, the
+wings are rows of paper cranes. Four arms are solved to hand targets in the world. The sign he writes appears stroke by stroke under the
 quill. Cranes in flight flap by swapping two folded shapes, as in stop motion.
 """
 import os
@@ -10,11 +10,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from forge import *
 from forge import _flip
 
-ACCENT = '#ff5a4a'
+ACCENT = '#b57bff'
 GLOW = 'glow:' + ACCENT
 GOLD0, GOLD1, GOLD2 = '#b8741a', '#f2b632', '#ffe48a'
-CRIM0, CRIM1, CRIM2 = '#6d0a1c', '#c01a35', '#f0485a'
-INK0, INK1, INK2 = '#0c0a14', '#1b1830', '#3c3860'
+VIO0, VIO1, VIO2 = '#3c1a80', '#7a45c8', '#a77bea'
+WAX0, WAX1, WAX2 = '#6d0a1c', '#c4182f', '#f0485a'       # crimson, kept for the seal alone
+INK0, INK1, INK2 = '#160b2e', '#27144f', '#43287e'
 PAGE0, PAGE1, PAGE2 = '#dcbf8c', '#f8e6c0', '#fffaec'
 PORC0, PORC1 = '#e6d8d2', '#fffaf6'
 WHITE, LIT = '#ffffff', '#ffe9c4'
@@ -311,7 +312,7 @@ def lines(P, rows, th, col=INK2, w=.012, side=1, x0=.16, x1=.84, h=.028):
     return join(out)
 
 
-def tome(w, h, d, cover=(CRIM0, CRIM1), bands=3, clasp=True):
+def tome(w, h, d, cover=(VIO0, VIO1), bands=3, clasp=True):
     """A closed book: h along z (its height), w along x from the spine (at -x) to the pages, d thick along y."""
     out = {}
     t = .16 * d
@@ -392,25 +393,26 @@ def lay(parts, bone=None, M=None, at=None, bones=None, scale=1.0, wmap=None):
             m.add(g, bone, bones=bones)
 
 
-def crane(flap=20, tip=CRIM1, th=.010, tail=True):
+def crane(flap=20, tip=VIO1, th=.010, tail=True, paper=None):
     """A paper crane, 1 unit from wing tip to wing tip. Flies towards +Z, its back towards -Y, wings along X."""
     pg, cr, gd = [], [], []
+    P1, P2 = paper or (PAGE1, PAGE2)
     a = math.radians(flap)
     body = Geo([(0, -.055, .02), (.050, .01, .02), (0, .075, .0), (-.050, .01, .02), (0, .0, .19), (0, .0, -.19)],
                [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)], sharp=5)
-    pg.append(face(body, (0, 0, 0)).paint(PAGE1))
+    pg.append(face(body, (0, 0, 0)).paint(P1))
     for s in (1, -1):
         w = lambda x, z, k=1.0: A(s * x * math.cos(a), -math.sin(a) * x * k, z)
         r0, r1, e0, e1, tp = w(.02, .15), w(.02, -.13), w(.27, .13), w(.25, -.07), w(.5, -.045, .82)
-        pg += [slab_tri(r0, e0, r1, th).paint(PAGE2), slab_tri(e0, e1, r1, th).paint(PAGE1)]
+        pg += [slab_tri(r0, e0, r1, th).paint(P2), slab_tri(e0, e1, r1, th).paint(P1)]
         cr.append(slab_tri(e0, tp, e1, th))
     nk = [A(0, .0, .16), A(0, -.10, .36)]
-    pg.append(tube([nk[0] - A(0, 0, .04), nk[1]], [(.026, .034), (.011, .015)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10).paint(PAGE1))
+    pg.append(tube([nk[0] - A(0, 0, .04), nk[1]], [(.026, .034), (.011, .015)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10).paint(P1))
     gd.append(tube([nk[1] + A(0, .004, -.02), nk[1] + A(0, .055, .085)], [(.016, .024), (0, 0)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10))
     if tail:
-        pg.append(tube([A(0, .0, -.15), A(0, -.13, -.40)], [(.030, .036), (0, 0)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10).paint(PAGE2))
+        pg.append(tube([A(0, .0, -.15), A(0, -.13, -.40)], [(.030, .036), (0, 0)], section=[(1, 0), (0, 1), (-1, 0), (0, -1)], res=1, cap='flat', sharp=10).paint(P2))
     c = join(cr)
-    c.paint(tip or PAGE2)
+    c.paint(tip or P2)
     return {'bone': join(pg + ([] if tip else [c])).use('bone', 8), **({'cloth': c.use('cloth', 8)} if tip else {}), 'metal': gold(join(gd)).paint(GOLD1).use('metal', 10)}
 
 
@@ -449,10 +451,10 @@ def robe_w(z):
 
 zz = np.linspace(.17, 1.72, 18)
 g = grid(lambda U, V: robe_at(U, V, -.03), np.linspace(0, TAU, 40, endpoint=False), zz, True, (0, 0, .9))
-g.grad(CRIM0, CRIM1)
+g.grad(VIO0, VIO1)
 put(g.use('cloth', 180).surface('smooth'), robe_w(g.v[:, 2]))
 g = Geo(np.vstack([robe_at(np.linspace(0, TAU, 40, endpoint=False), np.full(40, .17), -.03), [[0, .04, .30]]]), [((i + 1) % 40, i, 40) for i in range(40)], sharp=180)
-put(g.paint(CRIM0).use('cloth').surface('smooth'), robe_w(g.v[:, 2]))
+put(g.paint(VIO0).use('cloth').surface('smooth'), robe_w(g.v[:, 2]))
 NROW = 8
 for r in range(NROW):
     z0 = 1.60 - .155 * r - .004 * r * r
@@ -476,16 +478,16 @@ for r in range(NROW):
             return c + t_ * x[..., None] + d * lift[..., None]
         g = sheet(P, 3, 4, .010)
         c = smoothstep(g.uv[:, 1], .0, .75)
-        g.col[:, :3] = mix(PAGE0, PAGE2, c)
-        if r % 4 == 3:
-            g.tint(CRIM1, smoothstep(g.uv[:, 1], .80, .86))
+        dark = r % 2 == 1
+        g.col[:, :3] = mix(VIO0, VIO1, c) if dark else mix(PAGE0, PAGE2, c)
+        g.tint(VIO2 if dark else VIO1, smoothstep(g.uv[:, 1], .84, .88))
         w = robe_w(np.full(len(g.v), z0 - ln * .35))
         pages.append((g, w))
-        if r % 4 != 3:
-            q = lines(P, (.52, .64, .76) if r else (.6, .74), .010, INK2)
-            if np.dot(np.cross(q.v[2] - q.v[0], q.v[1] - q.v[0]), d) < 0:
-                q = lines(P, (.52, .64, .76) if r else (.6, .74), .010, INK2, side=-1)
-            ink.append((q, robe_w(np.full(len(q.v), z0 - ln * .35))))
+        inkc = '#e9d3ff' if dark else INK2
+        q = lines(P, (.52, .64, .76) if r else (.6, .74), .010, inkc)
+        if np.dot(np.cross(q.v[2] - q.v[0], q.v[1] - q.v[0]), d) < 0:
+            q = lines(P, (.52, .64, .76) if r else (.6, .74), .010, inkc, side=-1)
+        ink.append((q, robe_w(np.full(len(q.v), z0 - ln * .35))))
     for group, mat in ((pages, 'bone'), (ink, 'cloth')):
         if group:
             put(join([q for q, _ in group]).use(mat, 40).surface('smooth'), {k: np.concatenate([w[k] for _, w in group]) for k in group[0][1]})
@@ -520,7 +522,7 @@ def panel(path, normal, w, names, cols, trim=.014, th=.016, tip=.10, power=6, em
 
 
 FRONT = [robe_at(np.float64(0), z, o) for z, o in ((1.68, .05), (1.45, .085), (1.15, .075), (.85, .08), (.55, .085), (.24, .10))]
-g, tr, P = panel(FRONT, (0, -1, 0), [.085, .10, .115, .13, .145, .16], None, (CRIM1, CRIM2))
+g, tr, P = panel(FRONT, (0, -1, 0), [.085, .10, .115, .13, .145, .16], None, (VIO1, VIO2))
 for q in (g, tr):
     put(q, robe_w(np.clip(q.v[:, 2], .2, 1.7)))
 sq = lambda w, a, b: [(0, a), (w, 0), (0, -b), (-w, 0)]
@@ -529,7 +531,7 @@ for v, s in ((.34, .75), (.56, .9), (.80, 1.05)):       # gold lozenges with an 
     for pl, mat, y in ((plate(sq(.055 * s, .085 * s, .085 * s), .014, .010, rings=2), 'metal', .012), (plate(sq(.030 * s, .048 * s, .048 * s), .012, .010, rings=1).paint(ACCENT), GLOW, .024)):
         q = (gold(pl) if mat == 'metal' else pl).use(mat).aim(p + A(0, -y, 0), (0, .25, 1), (0, -1, 0))
         put(q, robe_w(np.full(len(q.v), p[2])))
-g, tr, PB = panel(TAIL, (0, 1, .3), [.075, .10, .125, .15, .175, .19], mark, (CRIM0, CRIM2), tip=.14)
+g, tr, PB = panel(TAIL, (0, 1, .3), [.075, .10, .125, .15, .175, .19], mark, (VIO0, VIO2), tip=.14)
 m.add(g, bones=['hips'] + mark, power=6)
 m.add(tr, bones=['hips'] + mark, power=6)
 tp = TAIL[-1] + unit(TAIL[-1] - TAIL[-2]) * .17
@@ -542,7 +544,7 @@ for i, (v, s) in enumerate(((.30, .8), (.52, 1.0), (.74, 1.2))):
     m.add(q, mark[min(i + 1, 3)])
     m.add(gold(plate(sq(.030 * s, .046 * s, .046 * s), .014, .012, rings=1)).aim(p + nrm_ * .014, up, nrm_), mark[min(i + 1, 3)])
 m.add(gold(ball(.030, 14, 10)).move(*tp), mark[-1])
-m.add(lathe([(.012, 0), (.026, -.02), (.034, -.09), (.044, -.17), (0, -.175)], 14, res=2, sharp=60).grad(CRIM0, CRIM2).use('cloth').surface('smooth').aim(tp, (0, -.4, 1)), mark[-1])
+m.add(lathe([(.012, 0), (.026, -.02), (.034, -.09), (.044, -.17), (0, -.175)], 14, res=2, sharp=60).grad(VIO0, VIO2).use('cloth').surface('smooth').aim(tp, (0, -.4, 1)), mark[-1])
 
 # ---------------------------------------------------------------- torso: a bound book
 
@@ -566,7 +568,7 @@ A0 = math.radians(30)
 uu = np.linspace(A0, TAU - A0, 56)
 for lo, hi in ((.030, .97),):
     g = grid(lambda U, V: body_at(U, V, .026 + .030 * smoothstep(np.abs(U - np.pi), .75, .45)), uu, np.linspace(lo, hi, 16), out=(0, 0, 2.0))
-    g.grad(CRIM0, CRIM1).tint(CRIM2, smoothstep(g.v[:, 2], 2.2, 2.42) * .3)
+    g.grad(VIO0, VIO1).tint(VIO2, smoothstep(g.v[:, 2], 2.2, 2.42) * .3)
     put(g.use('cloth', 180).surface('leather', 1, .4), body_w(g.v[:, 2]))
     for s in (0, 1):                      # thickness at the open edges
         a = uu[0] if s == 0 else uu[-1]
@@ -647,13 +649,13 @@ f = [(3 * i + j, 3 * ((i + 1) % (2 * n)) + j, 3 * ((i + 1) % (2 * n)) + j + 1, 3
 g = Geo(v, f, sharp=20).solidify(.010)
 rad = np.linalg.norm(g.v[:, :2], axis=1)
 g.col[:, :3] = mix(PAGE0, PAGE2, smoothstep(rad, .09, .24))
-g.tint(CRIM1, smoothstep(rad, .292, .300))
+g.tint(VIO1, smoothstep(rad, .292, .300))
 m.add(g.use('bone', 20).surface('smooth'), 'chest')
 
 # ---------------------------------------------------------------- shoulders: thick tomes
 
 for s in (1, -1):
-    c1, c2 = ((CRIM0, CRIM1), (INK0, INK2))
+    c1, c2 = ((VIO0, VIO1), (INK0, INK2))
     for w, h, d, cov, at, out_, tilt in ((.44, .52, .150, c2, A(.475, .02, 2.330), .42, 6), (.36, .44, .130, c1, A(.455, .03, 2.475), .30, -7)):
         # The book lies flat: thickness up, spine outwards.
         yv = unit(A(out_, 0, 1))                 # local y = up and a little outwards
@@ -668,7 +670,7 @@ for s in (1, -1):
                 g = g.mirrored()
             m.add(g.use(mat), 'chest')
     # A ribbon hangs out of the upper tome in front.
-    g, tr, _ = panel([A(.47, -.21, 2.47), A(.49, -.29, 2.42), A(.50, -.30, 2.28), A(.51, -.29, 2.12)], (0, -1, .2), [.030, .032, .036, .040], None, (CRIM1, CRIM2), trim=.0075, th=.010, tip=.05)
+    g, tr, _ = panel([A(.47, -.21, 2.47), A(.49, -.29, 2.42), A(.50, -.30, 2.28), A(.51, -.29, 2.12)], (0, -1, .2), [.030, .032, .036, .040], None, (VIO1, VIO2), trim=.0075, th=.010, tip=.05)
     for q in (g, tr):
         q = q if s > 0 else q.mirrored()
         m.add(q, 'chest')
@@ -681,14 +683,14 @@ for p, SH in PAIRS.items():
     g = grid(LB, np.linspace(0, TAU, 20, endpoint=False), np.linspace(0, 1, 22), True, tuple(EL))
     if np.mean(np.sum(g.normals() * (g.v - LB.out(0, g.uv[:, 1])), 1)) < 0:
         g.f = [q[::-1] for q in g.f]
-    c = (INK0, INK2) if p == '' else (CRIM0, CRIM1)
+    c = (INK0, INK2) if p == '' else (VIO0, VIO1)
     shade(g, *c).use('cloth', 180).surface('smooth')
     W = LB.w(g.uv[:, 1])
     side(g, W), side(g.copy(), W, True)
     for v, r in ((.30, .0815), (.42, .073)):
         c_, t = LB.at(v, LB.c), unit(LB.at(v + .02, LB.c) - LB.at(v - .02, LB.c))
         m.add(gold(ring(r, .011, 24, 8)).paint(GOLD1).aim(c_, t), p + 'arm1.L', mirror=True)
-    # Bell sleeve: twelve folded pages outside, crimson inside, gold rim.
+    # Bell sleeve: twelve folded pages outside, violet inside, gold rim.
     f_ = D2
     o = WR - f_ * .27
     pr = lerp1([0, .3, .7, 1], [.056, .076, .125, .185])
@@ -706,7 +708,7 @@ for p, SH in PAIRS.items():
     q.col[:, :3] = mix(PAGE0, PAGE2, smoothstep(q.v[:, 2], 0, .16))
     m.add(q.use('bone', 20).surface('smooth').aim(o, f_), p + 'arm2.L', mirror=True)
     q = Geo(v.reshape(-1, 3) * A(.955, .955, 1) - A(0, 0, .002), [(i * K_ + j, i * K_ + j + 1, ((i + 1) % N) * K_ + j + 1, ((i + 1) % N) * K_ + j) for i in range(N) for j in range(K_ - 1)], sharp=180)
-    m.add(q.grad(CRIM0, CRIM1).use('cloth').surface('smooth').aim(o, f_), p + 'arm2.L', mirror=True)
+    m.add(q.grad(VIO0, VIO1).use('cloth').surface('smooth').aim(o, f_), p + 'arm2.L', mirror=True)
     rimp = np.vstack([v[:, -1], v[:2, -1]])
     m.add(gold(tube(rimp, .0095, sides=6, res=1, cap='none')).paint(GOLD1).aim(o, f_), p + 'arm2.L', mirror=True)
     m.add(gold(ring(.058, .012, 26, 8)).paint(GOLD1).aim(o, f_), p + 'arm2.L', mirror=True)
@@ -737,8 +739,8 @@ for s in (1, -1):
         yv = np.cross(xv, qx)
         return qo + qx * (.16 + .92 * v + .10 * u * (1 - v * .5))[..., None] + xv * (s * u * w)[..., None] + yv * (.10 * v ** 2 + .10 * u * w)[..., None]
     g = sheet(QP, 5, 18, .010)
-    g.col[:, :3] = mix(CRIM1, PAGE2, smoothstep(g.uv[:, 1], .30, .72))
-    g.tint(CRIM0, smoothstep(g.uv[:, 0], .75, 1) * .4 * (g.uv[:, 1] < .5))
+    g.col[:, :3] = mix(VIO1, PAGE2, smoothstep(g.uv[:, 1], .30, .72))
+    g.tint(VIO0, smoothstep(g.uv[:, 0], .75, 1) * .4 * (g.uv[:, 1] < .5))
     m.add(g.use('bone', 50).surface('smooth'), 'hand.R')
 
 # The seal, in his lower right hand: a turned handle with a wax-red face.
@@ -746,7 +748,7 @@ sx = unit(mir(HT))
 so = mir(hq('g', .070, .0, .030))
 hd_ = lathe([(0, .150), (.026, .146), (.036, .122), (.026, .098), (.018, .080), (.024, .05), (.026, .0), (.022, -.04), (.030, -.066), (.062, -.080), (.070, -.092), (.070, -.112), (.060, -.120), (0, -.120)], 28, res=2, sharp=70)
 m.add(gold(hd_).aim(so, sx), 'ghand.R')
-m.add(lathe([(.060, -.118), (.062, -.130), (.052, -.138), (0, -.138)], 28, sharp=60).paint(ACCENT).use(GLOW).aim(so, sx), 'ghand.R')
+m.add(lathe([(.060, -.118), (.062, -.130), (.052, -.138), (0, -.138)], 28, sharp=60).paint(WAX2).use('gem').surface('smooth').aim(so, sx), 'ghand.R')
 
 # The open book floats over his upper left hand; one leaf turns.
 BW, BH = .40, .54
@@ -778,7 +780,7 @@ for s in (1, -1):
         q = lines(tpp, (.24, .34, .44, .54, .64, .74), 0, INK2, x0=.24, x1=.88, h=.026, side=-1)
     m.add(q.use('cloth').surface('smooth'), 'book')
     g = block_box((BW, BH, .018), .006).move(s * BW / 2, 0, .006)
-    m.add(g.paint(CRIM1).use('cloth').surface('smooth').move(*BOOK0), 'book')
+    m.add(g.paint(VIO1).use('cloth').surface('smooth').move(*BOOK0), 'book')
     for sy in (1, -1):
         c = .10
         q = slab_tri(A(s * (BW + .006), sy * (BH / 2 + .006), .005), A(s * (BW - c), sy * (BH / 2 + .006), .005), A(s * (BW + .006), sy * (BH / 2 - c), .005), .034)
@@ -789,7 +791,7 @@ g = sheet(LP, 7, 3, .007)
 m.add(g.paint(PAGE1).tint(PAGE2, g.uv[:, 0]).use('bone', 50).surface('smooth'), 'leaf')
 for sd_ in (1, -1):
     m.add(lines(LP, (.24, .34, .44, .54, .64, .74), .007, INK2, side=sd_, x0=.24, x1=.88, h=.026).use('cloth').surface('smooth'), 'leaf')
-g, tr, _ = panel([BOOK0 + A(.02, -BH / 2 + .02, .03), BOOK0 + A(.03, -BH / 2 - .06, .01), BOOK0 + A(.03, -BH / 2 - .10, -.12), BOOK0 + A(.03, -BH / 2 - .08, -.26)], (0, -1, .3), [.022, .024, .026, .028], None, (CRIM1, CRIM2), trim=.007, th=.009, tip=.04)
+g, tr, _ = panel([BOOK0 + A(.02, -BH / 2 + .02, .03), BOOK0 + A(.03, -BH / 2 - .06, .01), BOOK0 + A(.03, -BH / 2 - .10, -.12), BOOK0 + A(.03, -BH / 2 - .08, -.26)], (0, -1, .3), [.022, .024, .026, .028], None, (VIO1, VIO2), trim=.007, th=.009, tip=.04)
 m.add(g, 'book'), m.add(tr, 'book')
 
 # The scroll hangs from his lower left hand.
@@ -801,7 +803,7 @@ g = sheet(SP, 3, 14, .010)
 m.add(g.paint(PAGE1).tint(PAGE2, smoothstep(g.uv[:, 1], 0, .5)).use('bone', 50).surface('smooth'), 'scroll')
 for sd_ in (1, -1):
     m.add(lines(SP, (.16, .26, .36, .46, .56, .66), .010, INK2, side=sd_, x0=.16, x1=.84, h=.024).use('cloth').surface('smooth'), 'scroll')
-m.add(lathe([(0, .012), (.040, .010), (.046, 0), (.040, -.010), (0, -.012)], 20, sharp=50).rot(90, 0, 0).paint(ACCENT).use(GLOW).move(*(SP(np.float64(.72), np.float64(.80)) + A(0, -.008, 0))), 'scroll')
+m.add(lathe([(0, .012), (.040, .010), (.046, 0), (.040, -.010), (0, -.012)], 20, sharp=50).rot(90, 0, 0).paint(WAX1).use('gem').surface('smooth').move(*(SP(np.float64(.72), np.float64(.80)) + A(0, -.008, 0))), 'scroll')
 for v in (0, 1):
     c = SP(np.float64(.5), np.float64(v))
     m.add(tube([c + A(-SW, 0, 0), c + A(SW, 0, 0)], .034 if v else .028, sides=14, res=1, cap='flat', sharp=50).paint(PAGE1).use('bone').surface('smooth'), 'scroll')
@@ -844,7 +846,7 @@ g = grid(mask_at, np.radians(104) * np.sign(t) * np.abs(t) ** 1.15, np.linspace(
 X, Z = (g.v[:, 0] - HC[0]) / HS, (g.v[:, 2] - HC[2]) / HS
 g.paint(PORC1).tint(PORC0, smoothstep(np.abs(X), .07, .113) * .8)
 g.tint('#f0a59c', np.exp(-((np.abs(X) - .062) / .022) ** 2 - ((Z + .026) / .018) ** 2) * .45)
-g.tint(CRIM1, np.exp(-(X / .021) ** 6) * smoothstep(np.abs(Z + .083), .0165, .0125))
+g.tint('#a8406a', np.exp(-(X / .021) ** 6) * smoothstep(np.abs(Z + .083), .0165, .0125))
 m.add(g.use('bone', 180).surface('smooth', 1, .2), 'head')
 v_of = lambda z: (z + .162) / .285
 ph_of = lambda x, v: np.arcsin(np.clip(np.sign(x) * (np.abs(x) / MW(v)) ** (1 / .92), -1, 1))
@@ -881,7 +883,7 @@ for i in range(9):
     d = unit(A(math.sin(a), -math.cos(a), 0))
     h = .62 - .15 * (1 - math.cos(a)) / 2 - .03 * abs(math.sin(a))
     lean = .17
-    c = [(CRIM0, CRIM2), (PAGE0, PAGE2), (INK0, INK2)][i % 3]
+    c = [(VIO0, VIO2), (PAGE0, PAGE2), (INK0, INK2)][i % 3]
     w = .062
     p = [b + d * .004, b + d * (.03) + A(0, 0, h * .35), b + d * (.065) + A(0, 0, h * .7), b + d * (.05 + lean * .5) + A(0, 0, h)]
     g, tr, PP = panel(p, d, [w * .72, w, w * 1.08, w * .98], None, c, trim=.0095, th=.016, tip=.05)
@@ -891,8 +893,8 @@ for i in range(9):
     for v in (.40, .62):
         q = PP(np.float64(.5), np.float64(v))
         up = unit(PP(np.float64(.5), np.float64(v + .03)) - q)
-        m.add((gold(plate(sq(.020, .032, .032), .010, .010, rings=1)) if i % 3 != 1 else plate(sq(.020, .032, .032), .010, .010, rings=1).paint(CRIM1).use('cloth')).aim(q + d * .010, up, d), 'head')
-m.add(lathe([(0, .10), (.05, .092), (.095, .05), (.110, 0), (.110, -.02)], 28, res=3, sharp=180).grad(CRIM0, CRIM2).use('cloth').surface('smooth').move(*S_(0, .016, .112)), 'head')
+        m.add((gold(plate(sq(.020, .032, .032), .010, .010, rings=1)) if i % 3 != 1 else plate(sq(.020, .032, .032), .010, .010, rings=1).paint(VIO1).use('cloth')).aim(q + d * .010, up, d), 'head')
+m.add(lathe([(0, .10), (.05, .092), (.095, .05), (.110, 0), (.110, -.02)], 28, res=3, sharp=180).grad(VIO0, VIO2).use('cloth').surface('smooth').move(*S_(0, .016, .112)), 'head')
 
 # ---------------------------------------------------------------- wings: rows of paper cranes
 
@@ -911,7 +913,7 @@ for row, (n, t0, t1, drop, size, fan0, fan1, dy) in enumerate(((6, .20, 1.0, .02
         c = b + unit(down) * -drop * (1 - .25 * u) + d * .10 + A(0, dy + .012 * (i % 2), 0)
         s = size * (.84 + .24 * u)
         M = facing(d, wn)
-        parts = crane(12, CRIM1 if row != 1 else None, .011, tail=False)
+        parts = crane(12, VIO1 if row == 1 else PAGE2, .011, False, None if row == 1 else (VIO1, VIO2))
         x = t * 3
         for sd in (1, -1):
             for mat, g in parts.items():
@@ -1084,8 +1086,8 @@ SGS = 1.0
 for i, st in enumerate(SIGN):
     add = fxbone(f's{i}')
     wd = .092 if i < 2 else .080
-    add([ribbon2(st, wd * 2.1, ACCENT, .42, .006), ribbon2(st, wd * 1.25, ACCENT, 1, .0), ribbon2(st, wd * .55, '#fff2d8', 1, -.006)])
-    add([ribbon2(st, wd * .55, '#fff2d8', 1, .012)])
+    add([ribbon2(st, wd * 2.1, ACCENT, .42, .006), ribbon2(st, wd * 1.25, ACCENT, 1, .0), ribbon2(st, wd * .55, '#fff6ff', 1, -.006)])
+    add([ribbon2(st, wd * .55, '#fff6ff', 1, .012)])
 add = fxbone('spark')                       # light at the nib
 for j in range(8):
     a, r = TAU * j / 8, (.17 if j % 2 == 0 else .09)
@@ -1102,11 +1104,9 @@ for j in range(24):
 
 def loose_page(w=.24, h=.32, c=0, k=0):
     P = lambda U, V: np.stack([(np.asarray(U) - .5) * w, .10 * np.sin(np.asarray(V) * np.pi) * (1 if k % 2 else -1) * .8 + .05 * (np.asarray(U) - .5), (np.asarray(V) - .5) * h], -1)
-    g = sheet(P, 3, 5, .012).paint(PAGE1)
-    g.tint(PAGE2, g.uv[:, 1])
-    if c:
-        g.tint(CRIM1, smoothstep(np.abs(g.uv[:, 1] - .5), .36, .40))
-    ls = [lines(P, (.30, .44, .58, .72), .012, INK2, side=s, h=.05) for s in (1, -1)]
+    g = sheet(P, 3, 5, .012).paint(VIO1 if c else PAGE1)
+    g.tint(VIO2 if c else PAGE2, g.uv[:, 1])
+    ls = [lines(P, (.30, .44, .58, .72), .012, '#e9d3ff' if c else INK2, side=s, h=.05) for s in (1, -1)]
     return g.use('bone', 40).surface('smooth'), join(ls).use('cloth').surface('smooth')
 
 
@@ -1121,7 +1121,7 @@ for r in range(3):                          # the river: three helices of pages 
         tang = unit(A(math.cos(a) * .9, -.75, -math.sin(a) * .9))
         M = facing(tang, A(math.sin(a), 0, math.cos(a)))
         s = .75 + .55 * math.sin(np.pi * u)
-        for g in loose_page(.24 * s, .32 * s, (i + r) % 4 == 0, i):
+        for g in loose_page(.24 * s, .32 * s, (i + r) % 3 == 0, i):
             g.v = g.v @ M.T + c
             add(g)
 FL = []
@@ -1136,7 +1136,7 @@ for grp in range(3):                        # flying cranes in three groups, eac
             if i % 3 != grp:
                 continue
             M = facing(A(-.04 * k, -1, .02), A(0, 0, 1))
-            for mat, g in crane(fl, CRIM1 if i % 2 == 0 else None, .014).items():
+            for mat, g in crane(fl, VIO1 if i % 2 else PAGE2, .014, True, None if i % 2 else (VIO1, VIO2)).items():
                 g = g.scale(s)
                 g.v = g.v @ M.T + c
                 add(g.use(mat, 8))
@@ -1153,7 +1153,7 @@ def seal_geo(R, solid=True):
         rows.append(np.stack([np.sin(a) * rad, -np.cos(a) * rad, np.full(n, z * R * 1.3)], 1) if k else np.array([[0, 0, z * R * 1.3]]))
     from forge import _stitch
     g = _stitch(rows, False, 50)
-    g.paint(CRIM1).tint(CRIM2, smoothstep(g.v[:, 2], .07 * R, .108 * R))
+    g.paint(WAX1).tint(WAX2, smoothstep(g.v[:, 2], .07 * R, .108 * R))
     out = [g.use('gem', 50).surface('smooth')]
     z = .078 * R
     met = [gold(ring(R * .70, R * .020, 60, 8)).paint(GOLD1).move(0, 0, z)]
@@ -1187,7 +1187,7 @@ for i in range(16):
     e = .55 if i % 2 else .95
     d = unit(A(math.sin(a), -math.cos(a), e))
     M = facing(d, unit(np.cross(d, A(-math.cos(a), -math.sin(a), .3))))
-    for g in loose_page(.26, .35, i % 4 == 0, i):
+    for g in loose_page(.26, .35, i % 3 == 0, i):
         g.v = g.v @ M.T + d * (.75 if i % 2 else 1.0)
         add(g)
 # Defence: five rows of pages that build a curved wall, and the seal upon it.
@@ -1200,11 +1200,12 @@ for r in range(5):
         d = A(math.sin(a), -math.cos(a), 0)
         M = facing(A(0, 0, 1) - d * .10, d)
         P = lambda U, V: np.stack([(np.asarray(U) - .5) * .46, .035 * np.cos((np.asarray(U) - .5) * np.pi) * -1 - .05 * (1 - np.asarray(V)) ** 2, (np.asarray(V) - .5) * .60], -1)
-        g = sheet(P, 4, 5, .022).paint(PAGE1)
-        g.tint(PAGE2, smoothstep(g.uv[:, 1], .1, .9))
-        if r == 4 or r == 0:
-            g.tint(CRIM1, smoothstep(g.uv[:, 1], .84, .88) if r == 4 else smoothstep(g.uv[:, 1], .16, .12))
-        ls = [lines(P, (.34, .46, .58, .70), .022, INK2, side=s, h=.045) for s in (1, -1)]
+        dark = r % 2 == 0
+        g = sheet(P, 4, 5, .022)
+        g.col[:, :3] = mix(VIO0, VIO1, smoothstep(g.uv[:, 1], -.4, .9)) if dark else mix(PAGE1, PAGE2, g.uv[:, 1])
+        if r == 4:
+            g.tint(GOLD2, smoothstep(g.uv[:, 1], .88, .92))
+        ls = [lines(P, (.34, .46, .58, .70), .022, '#e9d3ff' if dark else INK2, side=s, h=.045) for s in (1, -1)]
         for q, mat in ((g, 'bone'), (join(ls), 'cloth')):
             q.v = q.v @ M.T + d * (WR_ + .03 * (r % 2)) * A(1, 1, 0)
             add(q.use(mat, 40).surface('smooth'))
@@ -1229,12 +1230,13 @@ aimz = lambda d: Vector((0, 0, 1)).rotation_difference(Vector(unit(d)))
 track = lambda tb: (lambda k, f: pchip(tb[k], f))
 def soft(R, f, vel, phase, amp=1.0):
     """The robe and the long bookmark behind trail what the body did a moment ago."""
+    lean = math.degrees(R.q['hips'].to_euler('XYZ').x)      # cloth hangs straight down however he leans
     for i, b in enumerate(robe):
         v = vel(f - 1.6 * (i + 1))
-        R.set(b, Q(np.clip(-v[1] * 60 - v[2] * 8, -9, 9) + amp * 1.5 * math.sin(phase - i * .7), np.clip(v[0] * 60, -8, 8) + amp * 1.3 * math.cos(phase - i * .7), 0))
+        R.set(b, Q((-.7 * lean if i == 0 else 0) + np.clip(-v[1] * 60 - v[2] * 8, -9, 9) + amp * 1.5 * math.sin(phase - i * .7), np.clip(v[0] * 60, -8, 8) + amp * 1.3 * math.cos(phase - i * .7), 0))
     for i, b in enumerate(mark):
         v = vel(f - 1.8 * (i + 1))
-        R.set(b, Q(np.clip(-v[1] * 45 - v[2] * 25, -9, 9) + amp * (3 + i) * math.sin(phase - i * .9 - .5), np.clip(v[0] * 90, -12, 12) + amp * 2 * math.sin(phase - i * .8), 0))
+        R.set(b, Q((-1.3 * lean - 3 if i == 0 else 0) + np.clip(-v[1] * 45 - v[2] * 25, -7, 7) + amp * (1.6 + .8 * i) * math.sin(phase - i * .9 - .5), np.clip(v[0] * 90, -12, 12) + amp * 2 * math.sin(phase - i * .8), 0))
 
 
 def wings(R, spread, lift, curl):
@@ -1486,4 +1488,4 @@ if __name__ == '__main__':
                 print('NAN', k, len(g.v))
         print(sorted(((n, *k) for k, n in tally.items()), reverse=True)[:45])
         sys.exit()
-    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#4a2a30', card=dict(clip='attack', frame=33, yaw=28, pitch=8))
+    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#3a2a55', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12))

@@ -195,14 +195,20 @@ def play(name, L, fn, step=2, extra=(), **kw):
     if not m._stance:
         m.stance({b: norm(k) for b, k in fn(0).items() if not b.startswith('fx')})
     st = {b: norm(k) for b, k in m._stance.items()}
-    keys, used = {}, set()
-    for f in sorted({*range(0, L + 1, step), L, *extra}):
+    frames = sorted({*range(0, L + 1, step), L, *extra})
+    poses = [{b: norm(k) for b, k in fn(f).items()} for f in frames]
+    off_ = lambda i, b: not 0 <= i < len(poses) or b not in poses[i] or (np.ndim(poses[i][b]['scale']) == 0 and poses[i][b]['scale'] <= 2 * HIDDEN)
+    keys = {}
+    for i, (f, p) in enumerate(zip(frames, poses)):
         d = {}
-        for b, k in fn(f).items():
-            k = norm(k)
+        for b in m.bones:                     # an effect that is off waits inside the body, so that it never widens the picture
+            if b.startswith('fx') and off_(i, b):
+                near = [q for q in (i - 1, i + 1) if not off_(q, b)]
+                p[b] = dict(rot=poses[near[0]][b]['rot'], loc=poses[near[0]][b]['loc'], scale=HIDDEN) if near else dict(rot=(0, 0, 0), loc=tuple(A(0, 0, .6) - m.bones[b][0]), scale=HIDDEN)
+        for b, k in p.items():
             s0 = st.get(b, norm({}))
-            if b.startswith('fx'):
-                k['scale'] = k['scale'] if np.ndim(k['scale']) else max(float(k['scale']), HIDDEN)
+            if b.startswith('fx') and not np.ndim(k['scale']):
+                k['scale'] = max(float(k['scale']), HIDDEN)
             e = (quat(k['rot']) @ quat(s0['rot']).inverted()).to_euler('XYZ')
             d[b] = dict(rot=tuple(math.degrees(v) for v in e), loc=tuple(np.subtract(k['loc'], s0['loc'])), scale=k['scale'])
         keys[f] = d
@@ -242,15 +248,15 @@ def trim(fn, prof, c0, c1=None, mt='cloth', sharp=70):
     return g.use(mt)
 
 m = Figure('wraithel', 'Wraithel, Bell Ghost', attribute='DARK', type='Spirit', level=4, atk=1600, defense=1400,
-           accent='#4fe6d2', deck='Undead', role='small', range='ranged',
+           accent='#7fe8c4', deck='Undead', role='small', range='ranged',
            lore='When the drowned village lost its last bell ringer, the bell went on ringing. '
                 'Those who followed the sound to thank him found the rope, the sheet, and nobody inside.')
 
-PEARL, LILAC, DUSK = '#eef6ff', '#bccdf4', '#7a86d6'
-TEAL0, TEAL1, TEAL2 = '#0d5a68', '#1fa7a5', '#7ff0dc'
+PEARL, MIST, DUSK = '#b4e2cf', '#66b69e', '#2f7f6c'
+TEAL0, TEAL1, TEAL2 = '#124a3f', '#2b8069', '#d2f6e6'
 BRZ0, BRZ1, BRZ2 = '#7a4a1c', '#b87a34', '#f0c071'
-NIGHT = '#231a4a'
-GLOW = 'glow:#4fe6d2'
+NIGHT = '#143a34'
+GLOW = 'glow:#5fe6b8'
 
 # ---------------------------------------------------------------- skeleton
 
@@ -324,7 +330,7 @@ def sheet_w(g, u=None):
 
 
 def tone(u, a):
-    c = mix(PEARL, LILAC, smoothstep(u, .45, .80) * np.ones_like(a))
+    c = mix(PEARL, MIST, smoothstep(u, .45, .80) * np.ones_like(a))
     c = c * (1 - .55 * smoothstep(u, .62, .95) * smoothstep(-cos(NS * a), .1, 1))[:, None] + \
         rgb(DUSK) * (.55 * smoothstep(u, .62, .95) * smoothstep(-cos(NS * a), .1, 1))[:, None]
     return c
@@ -353,7 +359,7 @@ m.add(hem([(.966, .004), (.970, .018), (.984, .023), (.999, .018), (1.004, .003)
 metric = lambda a0, u0, off=0.0: (lambda x, z: sheet(a0 + x / .46, u0 - z / 1.35, off))
 for i in range(NS):
     a = 2 * pi * i / NS
-    g = onto(flat(flame(.092, .150, 0, 12), .010, .006, 3), metric(a, .885)).grad(TEAL1, TEAL2, 'z').use('cloth')
+    g = onto(flat(flame(.092, .150, 0, 12), .010, .006, 3), metric(a, .885)).grad('#a8e6cd', TEAL2, 'z').use('cloth')
     m.add(sheet_w(g))
 
 # ---------------------------------------------------------------- shoulder cape: a second tier with small bells
@@ -382,8 +388,8 @@ def cape_w(g):
 
 rows = []
 for t in np.linspace(0, .84, 14):
-    rows.append((cape(ang, t), mix(PEARL, LILAC, smoothstep(t, .2, .95))))
-rows += [(cape(ang, t), rgb(LILAC)) for t in (.90, .97, .99)]
+    rows.append((cape(ang, t), mix(PEARL, MIST, smoothstep(t, .2, .95))))
+rows += [(cape(ang, t), rgb(MIST)) for t in (.90, .97, .99)]
 m.add(cape_w(bands(rows, 70).use('cloth')))
 cp = lambda prof, *c: cape_w(trim(lambda t, o: cape(ang, t, o), prof, *c))
 m.add(cp([(.98, -.014), (.85, -.018), (.6, -.018), (.3, -.018)], TEAL1, TEAL0))
@@ -420,21 +426,21 @@ def globe(x, z, r=.262):
 at_face = lambda lift, dx=0, dz=0: (lambda x, z: globe(x + dx, z + dz, .262 + lift))
 for s, n in ((1, '.L'), (-1, '.R')):
     ex, ez = s * .112, -.005
-    m.add(onto(flat(oval(.082, .108, 40), .006, .004, 5), at_face(-.001, ex, ez)).grad('#120c30', NIGHT, 'z').use('skin'), 'head')
-    m.add(onto(flat(oval(.062, .085, 36), .004, .010, 4), at_face(.008, ex, ez - .003)).grad('#12b7b0', '#8dfbe6', 'z').use(GLOW), 'eye' + n)
-    m.add(onto(flat(oval(.028, .046, 24), .004, .004, 3), at_face(.0195, ex, ez - .004)).paint('#0a2540').use('glow:#0a2540'), 'eye' + n)
+    m.add(onto(flat(oval(.082, .108, 40), .006, .004, 5), at_face(-.001, ex, ez)).grad('#081f1c', NIGHT, 'z').use('skin'), 'head')
+    m.add(onto(flat(oval(.062, .085, 36), .004, .010, 4), at_face(.008, ex, ez - .003)).grad('#2cc79a', '#b0ffe0', 'z').use(GLOW), 'eye' + n)
+    m.add(onto(flat(oval(.028, .046, 24), .004, .004, 3), at_face(.0195, ex, ez - .004)).paint('#0a332b').use('glow:#0a2540'), 'eye' + n)
     m.add(onto(flat(oval(.015, .019, 18), .003, .003, 2), at_face(.0255, ex + .015, ez + .030)).paint('#ffffff').use('glow:#ffffff'), 'eye' + n)
     # calm upper lid
     th = np.linspace(rad(20), rad(160), 19)
     up_ = np.stack([.088 * cos(th), .114 * sin(th)], 1)
     w = np.linspace(-1, 1, 11)[1:-1]
     lid = np.vstack([up_, np.stack([up_[-1, 0] * -w, up_[0, 1] + .012 * (1 - w ** 2)], 1)])
-    m.add(onto(flat(lid, .018, .004, 5), at_face(.002, ex, ez)).grad('#9fb4ec', PEARL, 'z', 1.0, 1.09).use('skin'), 'head')
-    m.add(onto(flat(oval(.030, .017, 24), .004, .004, 2), at_face(0, s * .185, -.125)).paint('#a8e8e4').use('skin'), 'head')
+    m.add(onto(flat(lid, .018, .004, 5), at_face(.002, ex, ez)).grad('#5fae98', PEARL, 'z', 1.0, 1.09).use('skin'), 'head')
+    m.add(onto(flat(oval(.030, .017, 24), .004, .004, 2), at_face(0, s * .185, -.125)).paint('#e6b98a').use('skin'), 'head')
 
 # What the bell hides: a curl of ghost fire.
 tp = [(0, .0, 1.245), (0, .02, 1.31), (0, .07, 1.375), (0, .145, 1.40), (0, .185, 1.36), (0, .165, 1.325)]
-g = tube(tp, [.062, .056, .044, .031, .019, 0], 20, 6, cap='flat').grad(TEAL1, '#c8fff2', 'z', 1.25, 1.42).use(GLOW)
+g = tube(tp, [.062, .056, .044, .031, .019, 0], 20, 6, cap='flat').grad(TEAL1, '#d4ffee', 'z', 1.25, 1.42).use(GLOW)
 m.add(g, bones=['head', *tuft], power=5)
 
 # ---------------------------------------------------------------- arms: wide sleeves, round mittens
@@ -448,9 +454,9 @@ for s, n in ((1, '.L'), (-1, '.R')):
     def loop(x, a, up, dn, slant=0.0):
         zz = np.where(sin(b) > 0, up * sin(b), dn * sin(b))
         return np.stack([s * (x - slant * smoothstep(-sin(b), 0, 1)), a * cos(b), .70 + zz], 1)
-    rows = [(loop(x, a, u_, d_, .05 * q ** 2), mix(PEARL, LILAC, q * .8)) for x, a, u_, d_, q in zip(X[:-3], ry, ru, rd, k)]
+    rows = [(loop(x, a, u_, d_, .05 * q ** 2), mix(PEARL, MIST, q * .8)) for x, a, u_, d_, q in zip(X[:-3], ry, ru, rd, k)]
     e = lambda i, o, dx=0: loop(X[i] + dx, ry[i] + o, ru[i] + o, rd[i] + o, .05 * k[i] ** 2)
-    rows.append((e(-2, 0, 0), rgb(LILAC)))
+    rows.append((e(-2, 0, 0), rgb(MIST)))
     parts_ = [bands(rows, 70).use('cloth')]
     for c, pr in ((TEAL1, [(-3, -.006, -.038), (-3, .009, -.034), (-3, .012, -.016), (-2, .012, -.004), (-2, .003, .004)]),
                   (TEAL2, [(-2, .003, -.004), (-2, .016, -.001), (-1, .020, -.012), (-1, .016, .002), (-1, .002, .006), (-1, -.012, -.004)]),
@@ -482,7 +488,7 @@ body.col[:, :3] = mix(BRZ0, BRZ1, smoothstep(h, 0, .16))
 body.tint(BRZ2, smoothstep(h, .28, .45) * .75)
 m.add(B(body.use('metal')), 'bell')
 inn = turn([(.324, .022), (.312, .060), (.294, .110), (.268, .200), (.250, .290), (.215, .365), (.13, .41), (0, .42)], 56, 2, inside=True)
-m.add(B(inn.grad(TEAL1, '#123a4a', 'z', 0, .22).use('cloth')), 'bell')
+m.add(B(inn.grad(TEAL1, '#123f36', 'z', 0, .22).use('cloth')), 'bell')
 
 
 def hoop(h, r=.011, c=BRZ2, off=.004):
@@ -519,7 +525,7 @@ def strokes(i, size, fn, r, c0, c1, mt, sides=6):
 NR = 12
 for i in (1, 2, 3, 4, 5, 7, 8, 9, 10, 11):
     a = 2 * pi * i / NR
-    m.add(strokes(i, .080, on_bell(a, .214, .008), .0085, '#28c9bd', '#8dfbe6', GLOW), 'bell')
+    m.add(strokes(i, .080, on_bell(a, .214, .008), .0085, '#38cf9f', '#b0ffe0', GLOW), 'bell')
 for i in range(12):                            # domed bosses round the shoulder
     a = 2 * pi * i / 12
     p = on_bell(a, .345)(np.zeros(1), np.zeros(1))[0]
@@ -544,12 +550,12 @@ for a in (0,):
     m.add(ball((.060, .020, .060), 40, 12).aim(p + out * .006, (0, 0, 1), out).paint(TEAL0).use('skin'), 'bell')
     side = unit(np.cross(A(0, 0, 1), out))
     c = [p + out * (.024 - .010 * abs(cos(rad(t)))) + (side * cos(rad(t)) + A(0, 0, 1) * sin(rad(t))) * .036 for t in np.linspace(150, 390, 15)]
-    m.add(tube(c, [.002 + .012 * sin(pi * t) for t in np.linspace(.04, .96, 15)], 12, 2).paint('#a8fff0').use(GLOW), 'bell')
-    m.add(ball(.013, 18, 10).move(*(p + out * .026 + A(0, 0, .012))).paint('#a8fff0').use(GLOW), 'bell')
+    m.add(tube(c, [.002 + .012 * sin(pi * t) for t in np.linspace(.04, .96, 15)], 12, 2).paint('#c4ffe8').use(GLOW), 'bell')
+    m.add(ball(.013, 18, 10).move(*(p + out * .026 + A(0, 0, .012))).paint('#c4ffe8').use(GLOW), 'bell')
 # Clapper: a drop of ghost fire.
 c0 = SEAT + A(0, 0, .36)
 m.add(tube([c0, c0 - A(0, 0, .15), c0 - A(0, 0, .30)], [.012, .012, .014], 12, 3).paint(BRZ1).use('metal'), 'clap')
-m.add(ball((.060, .060, .066), 28, 18).move(*(c0 - A(0, 0, .33))).grad(TEAL1, '#a8fff0', 'z').use(GLOW), 'clap')
+m.add(ball((.060, .060, .066), 28, 18).move(*(c0 - A(0, 0, .33))).grad(TEAL1, '#c4ffe8', 'z').use(GLOW), 'clap')
 
 # The rope he was rung by hangs down his back and ends in a knot and a tassel.
 rp = [GRIP + A(0, .045, -.010), SEAT + A(0, .235, .500), SEAT + A(0, .345, .320), SEAT + A(0, .425, .100), A(0, .455, .98), A(0, .470, .80), A(0, .485, .63)]
@@ -573,7 +579,7 @@ m.add(bands([(tr(.020, -.022), TEAL2), (tr(.042, -.045), TEAL2), (tr(.054, -.09)
 
 # ---------------------------------------------------------------- effects
 HIT = A(0, -6.2, 1.35)
-W0, W1, W2, W3 = '#f2fffb', '#9ffbe8', '#37d8c8', '#1688b8'
+W0, W1, W2, W3 = '#f4fff9', '#adf7d8', '#4ccf9f', '#1f7f66'
 MOUTH = A(0, -1.15, 1.12)
 wav = []
 for i in range(4):                             # rings of sound: a crisp band, a thin echo and eight chimes on it
@@ -736,6 +742,17 @@ def ghost(L, ch, loop=False):
             q_ = par.slerp(want, free)
             p[b] = tuple(math.degrees(x) for x in (par.inverted() @ q_).to_euler('XYZ'))
             par = q_
+            h_, t_, _ = m.bones[b]             # and what reaches the ground lies along it
+            W = world(p, b)
+            a_, d_ = W @ Vector(h_), W @ Vector(t_) - W @ Vector(h_)
+            low = (.075 if i < 5 else .13) * one['bsc'][f] ** .5 - a_.z
+            if d_.z < low:
+                dz = min(low, d_.length * .98)
+                away = Vector((d_.x * .3, abs(d_.y) + .05, 0)).normalized()
+                n_ = away * math.sqrt(max(d_.length ** 2 - dz * dz, 0)) + Vector((0, 0, dz))
+                par = d_.rotation_difference(n_) @ q_
+                base_ = world(p, m.bones[b][2]).to_quaternion()
+                p[b] = tuple(math.degrees(x) for x in (base_.inverted() @ par).to_euler('XYZ'))
         return p
     return fn
 
@@ -833,4 +850,4 @@ def defend(f):
 play('defend', DEF, defend, guard=(D0, D1), ik={'hand.L': {0: 0, DEF: 0}, 'hand.R': {0: 0, DEF: 0}})
 
 if __name__ == '__main__':
-    m.finish(ao=.42, ao_tint='#5a4f9a', ao_dist=.30, card=dict(clip='attack', frame=10, yaw=30, pitch=6, zoom=1.2))
+    m.finish(ao=.42, ao_tint='#2f6a60', ao_dist=.30, card=dict(clip='attack', frame=10, yaw=30, pitch=6, zoom=1.2))

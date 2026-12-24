@@ -10,17 +10,17 @@ import forge
 from forge import *
 
 m = Monster('apix', 'Apix, Hive Courier', deck='Tech', attribute='WIND', type='Machine', level=3,
-            atk=1500, defense=1200, accent='#4dffc3', range='ranged',
+            atk=1700, defense=1400, accent='#4dffc3', range='ranged',
             lore='It has carried nine thousand messages between the towers and has opened none of them. '
                  'Those who tried to read one over its shoulder received three replies, all of them sharp.')
 
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
-HONEY, AMBER = '#ffc422', '#f07c0a'
-GRAPH, GRAPH2 = '#4a5270', '#1c2136'
-FRAME, FRAME2 = '#14182a', '#343c58'
-CREAM, SAND = '#fff8e2', '#f0c98a'
+SATIN, SATIN2 = '#24272e', '#0f1115'  # the Tech deck has no hue: a black machine, colour only in its light
+GRAPH, GRAPH2 = '#5d636e', '#22252b'
+FRAME, FRAME2 = '#0b0c0f', '#2b2f36'
+IVORY, ASH = '#f2f4f7', '#aab0ba'
 MINT, HOT = '#35ffbe', '#e6fff6'
 GLOW = 'glow:#35ffbe'
 
@@ -210,10 +210,11 @@ def tone(g, mat, hi, lo, a=-.25, b=.9, k=.85):
     return g.paint(hi).tint(lo, smoothstep(-n[:, 2], a, b) * k)
 
 
-honey = lambda g: tone(g, 'bone', HONEY, AMBER, -.45, .75, .95)
-cream = lambda g: tone(g, 'bone', CREAM, SAND, -.2, .9, .8)
+satin = lambda g: tone(g, 'bone', SATIN, SATIN2, -.45, .75, 1)
+white = lambda g: tone(g, 'bone', IVORY, ASH, -.2, .9, .8)
+steel = lambda g: tone(g, 'metal', '#a4aab5', '#4d535e', -.5, .8, 1)
 graph = lambda g: tone(g, 'metal', GRAPH, GRAPH2, -.6, .7, 1)
-gloss = lambda g: tone(g, 'gem', '#39415f', '#12162a', -.7, .4, 1)
+gloss = lambda g: tone(g, 'gem', '#1a1c22', '#08090b', -.7, .4, 1)
 rubber = lambda g: tone(g, 'skin', FRAME2, FRAME, -.9, .2, 1)
 lit = lambda g: g.paint(MINT).use(GLOW)
 
@@ -271,7 +272,7 @@ tx = Skin(TY, [(0, y, z) for y, z in zip(TY, (1.13, 1.13, 1.12, 1.11, 1.10, 1.10
           [(.11, .11, .11), (.215, .205, .20), (.285, .265, .245), (.265, .25, .23), (.17, .165, .16), (.07, .07, .07)], pw=2.15)
 one('body', rubber(tx.frame(44, 30)))
 pair('body',
-     honey(shell(tx, [(26, -.19), (30, .00), (27, .19), (70, .20), (112, .16), (118, -.04), (108, -.18), (66, -.215)], .034, .05, centre=(72, -.01), inner=6)),
+     satin(shell(tx, [(26, -.19), (30, .00), (27, .19), (70, .20), (112, .16), (118, -.04), (108, -.18), (66, -.215)], .034, .05, centre=(72, -.01), inner=6)),
      graph(shell(tx, [(180, -.17), (127, -.18), (128, .14), (180, .16)], .022, .03, centre=(154, -.01))))
 # the courier's badge: a hexagon on the back with a lit seal, two chevrons behind it
 one('body', gloss(shell(tx, hexa(tx, 0, -.03, .148, 0), .046, .018, inner=5)),
@@ -281,7 +282,7 @@ one('body', gloss(shell(tx, hexa(tx, 0, -.03, .148, 0), .046, .018, inner=5)),
 for k in (0, 1):
     y = .148 + .052 * k
     one('body', graph(strip(tx, [(-19 + 3 * k, y - .03), (0, y), (19 - 3 * k, y - .03)], .034, .034)))
-# ruff: a collar of round cream petals over a shorter honey row
+# ruff: a collar of round white petals over a shorter steel row
 for row, (N, R, y, out, back, w) in enumerate(((15, .150, -.255, .150, .125, .066), (15, .135, -.285, .110, .060, .058))):
     for i in range(N):
         a = 2 * math.pi * (i + .5 * row) / N
@@ -290,7 +291,7 @@ for row, (N, R, y, out, back, w) in enumerate(((15, .150, -.255, .150, .125, .06
         t = b + r * out + V(0, back, 0)
         p = Skin([0, .5, .85, 1], [b, b + (t - b) * .5 + r * .026, b + (t - b) * .85 + r * .012, t],
                  [(w * .62, .018), (w * 1.02, .020), (w * .72, .016), (w * .16, .006)], up=r + V(0, -.8, 0), side=s)
-        one('body', (cream if row == 0 else honey)(p.frame(16, 14)))
+        one('body', (white if row == 0 else steel)(p.frame(16, 14)))
 
 # ================================================================ head: one great lens
 HY = [-.24, -.34, -.48, -.60, -.70, -.76]
@@ -299,9 +300,11 @@ hd = Skin([0, .1, .24, .36, .46, .52], [(0, y, HC) for y in HY],
           [(.10, .10, .10), (.205, .20, .19), (.272, .262, .25), (.282, .270, .262), (.255, .245, .24), (.225, .218, .215)], pw=2.1)
 one('head', rubber(hd.frame(48, 30)))
 pair('head',
-     honey(shell(hd, [(9, .055), (9, .435), (40, .448), (84, .440), (108, .37), (112, .20), (94, .07), (50, .05)], .032, .04, centre=(58, .25), inner=6)),
+     satin(shell(hd, [(9, .055), (9, .435), (40, .448), (84, .440), (108, .37), (112, .20), (94, .07), (50, .05)], .032, .04, centre=(58, .25), inner=6)),
      graph(shell(hd, [(180, .10), (124, .10), (124, .24), (120, .40), (134, .45), (180, .45)], .024, .03, centre=(152, .27))))
 one('head', gloss(strip(hd, [(0, .05), (0, .44)], .052, .036)))
+pair('head', white(strip(hd, spline([(20, .105), (52, .10), (86, .125), (98, .20)], 5), .017, .046, base=.024, step=.02)))
+pair('body', white(strip(tx, spline([(40, .150), (72, .160), (104, .125)], 5), .017, .048, base=.024, step=.02)))
 for k in range(3):
     one('head', lit(shell(hd, hexa(hd, 0, .15 + .105 * k, .020 + .004 * k), .046, .004, base=.02, inner=2)))
 E0 = V(0, -.755, HC)
@@ -320,17 +323,17 @@ def annulus(S, v0, v1, h=.006, seg=48, n=5):
 one('head', lit(annulus(L1, .40, .50)), lit(ball((.074, .014, .074), 40, 24).move(0, E0[1] - .1105, HC)).tint(HOT, lambda v, n: smoothstep(-np.hypot(v[:, 0], v[:, 2] - HC), -.062, -.015)))
 one('head', ball((.026, .010, .020), 14, 8).move(-.068, E0[1] - .098, HC + .080).paint('#ffffff').use('glow:#ffffff'))
 L2 = dome(.214, .128, -.012)
-one('lid', honey(shell(L2, [(-80, .06), (-84, .30), (-40, .44), (0, .50), (40, .44), (84, .30), (80, .06), (40, .02), (0, .01), (-40, .02)], .016, .03, centre=(0, .24), inner=5, step=.016)))
+one('lid', satin(shell(L2, [(-80, .06), (-84, .30), (-40, .44), (0, .50), (40, .44), (84, .30), (80, .06), (40, .02), (0, .01), (-40, .02)], .016, .03, centre=(0, .24), inner=5, step=.016)))
 one('lid', gloss(strip(L2, [(a_, .515 - .205 * (abs(a_) / 80) ** 1.7) for a_ in range(-80, 81, 5)], .020, .022, step=.010)))
 # mandibles and antennae
 pair('head', graph(tube([(.075, -.70, .915), (.115, -.79, .865), (.090, -.875, .850), (.040, -.915, .862)], [.036, .034, .026, .010], 14, 6)))
 pair('ant1.L', gloss(tube([(.085, -.45, 1.35), (.125, -.50, 1.47), (.20, -.62, 1.58)], [.026, .019, .017], 12, 6)),
      graph(ball(.028, 16, 10).move(.20, -.62, 1.58)))
-pair('ant2.L', honey(blade((.20, -.62, 1.58), (.345, -.93, 1.655), .040, .017, (0, .1, 1), (.01, 0, .035)).frame(18, 16)))
+pair('ant2.L', steel(blade((.20, -.62, 1.58), (.345, -.93, 1.655), .040, .017, (0, .1, 1), (.01, 0, .035)).frame(18, 16)))
 one('ant2.L', lit(ball((.034, .042, .032), 18, 12).move(.343, -.925, 1.660)))
 one('ant2.R', lit(ball((.034, .042, .032), 18, 12).move(-.343, -.925, 1.660)))
 
-# ================================================================ abdomen: overlapping bands, honey and graphite in turn
+# ================================================================ abdomen: overlapping black bands, satin and gloss in turn, each with a pale lip
 ab = Skin([0, .5, 1, 2, 3, 4, 5], [(0, .24, 1.10), (0, .32, 1.10), (0, .42, 1.09), (0, .62, 1.02), (0, .80, .89), (0, .93, .72), (0, .99, .56)],
           [(.07, .07), (.105, .105), (.20, .20), (.262, .258), (.238, .232), (.165, .16), (.085, .085)], up=(0, .25, 1),
           ribs=lambda v: .008 * math.cos(v * 2 * math.pi / .16) * float(v < .7))
@@ -340,7 +343,9 @@ for i in range(7):
     v0, v1 = BD[i], BD[i + 1] + (.10 if i < 6 else 0)
     b = abd[min(3, int((v0 + v1) / 2))]
     dark = i % 2 == 1
-    one(b, (gloss if dark else honey)(band(ab, v0, v1, .010, .040 - .003 * i)))
+    one(b, (gloss if dark else satin)(band(ab, v0, v1, .010, .040 - .003 * i)))
+    if i < 6:
+        one(b, white(band(ab, v1 - .185, v1 - .055, .034 - .003 * i, .050 - .003 * i, n=2, roll=.008)))
     mid = (v0 + v1) / 2 + .02
     R = .062 - .006 * i
     if dark:
@@ -354,13 +359,13 @@ for i in range(7):
 sp = V(*AB[-1]) - SD * .06
 put_ = lambda g: g.aim(sp, SD)
 one('sting', graph(put_(lathe([(0, 0), (.098, 0), (.112, .02), (.112, .06), (.100, .075), (.100, .10), (.106, .11), (.098, .17), (.078, .20), (.05, .205), (0, .205)], 40, sharp=40))),
-    honey(put_(lathe([(.108, .025), (.122, .03), (.122, .052), (.108, .058)], 40))))
+    steel(put_(lathe([(.108, .025), (.122, .03), (.122, .052), (.108, .058)], 40))))
 for k in range(3):
     a = 2 * math.pi * k / 3 + math.pi / 2
     c = V(math.cos(a) * .064, math.sin(a) * .064, 0)
     one('sting', gloss(put_(lathe([(.020, .10), (.036, .10), (.036, .262), (.032, .270), (.024, .270), (.022, .262), (.022, .215), (0, .215)], 20, sharp=45).move(*c))),
         lit(put_(lathe([(0, .222), (.020, .222), (.020, .232), (0, .232)], 16).move(*c))))
-one('sting', cream(put_(tube([(0, 0, .19), (0, 0, .27), (0, 0, .34)], [.034, .028, .018], 16, 4))),
+one('sting', white(put_(tube([(0, 0, .19), (0, 0, .27), (0, 0, .34)], [.034, .028, .018], 16, 4))),
     lit(put_(tube([(0, 0, .335), (0, 0, .37), (0, 0, .47)], [(.018, .018), (.016, .016), (0, 0)], 14, 4))))
 
 # ================================================================ legs, folded under the body
@@ -369,13 +374,13 @@ for i, (a, b, c) in enumerate(LEGS):
     s = 1 - .05 * abs(i - 1)
     fem = Skin([0, .5, 1], [a, (a + b) / 2 + V(0, 0, .03), b], [(.040, .040), (.048 * s, .048), (.032, .032)], up=(.3, 0, 1), side=(0, 1, 0))
     tib = Skin([0, .35, 1], [b, b + (c - b) * .35 + V(.015, 0, 0), c], [(.030, .030), (.038 * s, .040), (.020, .020)], up=(1, 0, .2), side=(0, 1, 0))
-    pair(A, graph(ball(.050, 16, 10).move(*a)), graph(fem.frame(16, 14)), honey(shell(fem, [(-80, .16), (0, .08), (80, .16), (80, .82), (0, .92), (-80, .82)], .014, .02, inner=3)))
-    pair(Bn, graph(ball(.040, 16, 10).move(*b)), graph(tib.frame(16, 14)), honey(shell(tib, [(-86, .14), (0, .08), (86, .14), (80, .60), (0, .72), (-80, .60)], .013, .02, inner=3)),
-         cream(tube([c + V(0, 0, .02), c + V(-.012, -.018, -.045), c + V(-.045, -.045, -.085)], [(.022, .022), (.017, .017), (0, 0)], 12, 4)))
+    pair(A, graph(ball(.050, 16, 10).move(*a)), graph(fem.frame(16, 14)), steel(shell(fem, [(-80, .16), (0, .08), (80, .16), (80, .82), (0, .92), (-80, .82)], .014, .02, inner=3)))
+    pair(Bn, graph(ball(.040, 16, 10).move(*b)), graph(tib.frame(16, 14)), steel(shell(tib, [(-86, .14), (0, .08), (86, .14), (80, .60), (0, .72), (-80, .60)], .013, .02, inner=3)),
+         white(tube([c + V(0, 0, .02), c + V(-.012, -.018, -.045), c + V(-.045, -.045, -.085)], [(.022, .022), (.017, .017), (0, 0)], 12, 4)))
 
 # ================================================================ effects kit
 TILT = unit((0, .87, .50)), (0, -.50, .87)  # flat effects lie back so far that both battle cameras, front and rear, see their face
-YEL, PALE, AMB = MINT, '#eafff8', '#ffb400'
+YEL, PALE, AMB = MINT, '#eafff8', '#a8ffe4'
 
 
 def fxgeo(v, f, col, al):
@@ -450,7 +455,7 @@ def fan(name, n, a0, a1, L0, L1_, w, spar):
     # solid parts
     lead = [q(r_, a0 + b_, .012) for r_, b_ in ((.0, 0), (spar * .4, -5), (spar * .75, -5), (spar, 0))]
     sk = Skin([0, .35, .7, 1], lead, [(.040, .026), (.046, .026), (.032, .020), (.003, .003)], up=up, side=ey)
-    pair(name + '.L', graph(ball(.062, 20, 12).move(*root)), honey(sk.frame(20, 18)),
+    pair(name + '.L', graph(ball(.062, 20, 12).move(*root)), steel(sk.frame(20, 18)),
          gloss(disc(root + up * .035, up, .060, .034)), lit(disc(root + up * .062, up, .026, .012, .004, 20)))
 
 
@@ -552,7 +557,7 @@ for ci, cnt in enumerate((2, 3, 2, 3, 2)):
         m.bone(n, P, P + V(0, 0, .1), 'root')
         nr = unit(wall(x, z, .1) - P + V(0, 0, .16))
         fr = lambda g, P=P, nr=nr: g.aim(P, np.cross(np.cross(nr, (0, 0, 1)), nr), nr)
-        body_ = [honey(lathe([(0, 0), (.075, 0), (.092, .018), (.092, .038), (.075, .058), (0, .062)], 6, sharp=30).rot(90, 0, 0)),
+        body_ = [steel(lathe([(0, 0), (.075, 0), (.092, .018), (.092, .038), (.075, .058), (0, .062)], 6, sharp=30).rot(90, 0, 0)),
                  gloss(lathe([(0, .05), (.058, .052), (.052, .078), (0, .090)], 18).rot(90, 0, 0)), lit(lathe([(0, .084), (.030, .080), (.024, .096), (0, .102)], 14).rot(90, 0, 0))]
         for g in body_:
             m.add(fr(g), n)  # solid parts stay in the body mesh, so they get their share of the texture
@@ -560,8 +565,8 @@ for ci, cnt in enumerate((2, 3, 2, 3, 2)):
         m.bone(c, P, P + V(0, 0, .1), 'root')
         a6 = np.radians(60 * np.arange(6))
         pt = lambda r, h: np.array([wall(x + r * math.cos(q), z + r * math.sin(q), h) for q in a6])
-        m.add(grid([pt(CR * .985, 0), pt(CR * .95, .045), pt(CR * .87, .045), pt(CR * .82, 0)], [AMB, '#fff0b8', '#fff0b8', AMB], [.85, 1, 1, .85], True), c)
-        m.add(grid([pt(CR * .82, .0), pt(CR * .45, .0), pt(.02, .0)], [AMB, '#ffd35a', MINT], [.40, .16, .10], True), c)
+        m.add(grid([pt(CR * .985, 0), pt(CR * .95, .045), pt(CR * .87, .045), pt(CR * .82, 0)], [MINT, PALE, PALE, MINT], [.85, 1, 1, .85], True), c)
+        m.add(grid([pt(CR * .82, .0), pt(CR * .45, .0), pt(.02, .0)], [MINT, '#7dffe0', MINT], [.40, .16, .10], True), c)
         for q in range(0, 6, 2):  # spokes of light from the drone to its walls
             a = math.radians(60 * q + 30)
             e, p_ = V(math.cos(a), 0, math.sin(a)), V(-math.sin(a), 0, math.cos(a)) * .012
@@ -665,4 +670,4 @@ fx.append(dict(bone='fx_wave', start=28, peak=33, hold=33, end=37, scale=1.2))
 clip('defend', 64, keys, lambda f: (0, .15, 1.1), fx=fx, wave=dang, beat=5, guard=(15, 46))
 
 if __name__ == '__main__':
-    m.finish(ao=.28, ao_dist=.3, ao_tint='#5a3a4a', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12, shift=(.0, -.03)))
+    m.finish(ao=.28, ao_dist=.3, ao_tint='#30343c', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12, shift=(.0, -.03)))

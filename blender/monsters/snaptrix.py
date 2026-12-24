@@ -307,7 +307,7 @@ def blade(path, w, up=(0, 0, 1), prof=LEAF, cup=.5, thick=.02, n=14, cols=('#3f9
     if sheet:                                               # one skin only, whose rim dips into what it lies on
         g = Geo(np.vstack(rings), [(i * k + j, i * k + j + 1, i * k + k + j + 1, i * k + k + j) for i in range(len(rings) - 1) for j in range(k - 1)],
                 np.column_stack([np.vstack(cl), np.ones(k * len(rings))]), mat, 180)
-        if g.normals()[len(g.v) // 2] @ slope(cling[0], g.v[len(g.v) // 2][None])[0] < 0:
+        if g.normals()[len(g.v) // 2] @ (slope(cling[0], g.v[len(g.v) // 2][None])[0] if cling else U[len(U) // 2]) < 0:
             g.f = [q[::-1] for q in g.f]
         return tidy(g)
     last = at(C, np.array([1.0]))
@@ -670,7 +670,9 @@ LIME, LIME2, LIME3 = '#5fb52b', '#a8e04a', '#2f8f35'
 PINK, PINK2, PINK3 = '#ff2f8a', '#ff86bd', '#c3105f'
 CREAM, CREAM2 = '#fff6cf', '#f4ffb0'
 WHITE, WHITE2 = '#ffffff', '#dfeaf8'
-BLUE, BLUE2, BLUE3 = '#1c46c4', '#4f86ee', '#10277f'
+PAINT, PAINT2, PAINT3 = '#e6f4d6', '#ffffff', '#cbe6b0'
+GLAZE, GLAZE2, GLAZE3 = '#3f9a38', '#6cc452', '#1f6b2e'      # green glaze, painted in white
+PET, PET2 = ('#c3e37c', '#fffef2'), ('#a4d45c', '#f2fbd2')     # her cream petals
 ROOT, ROOT2 = '#8ccf5a', '#e9f3b0'
 GOLD = '#ffc94a'
 LEAFC = ('#1f8f3c', '#7fd046')
@@ -736,9 +738,9 @@ PR = spline(PROF, 2)
 pot = lathe([tuple(np.maximum(q, 0)) for q in PR], 46, sharp=180)
 r_ = np.hypot(pot.v[:, 0], pot.v[:, 1])
 z_ = pot.v[:, 2]
-pot.paint(WHITE).grad(WHITE2, WHITE, 'z', .40, .75)
-pot.tint(BLUE, lambda v, n: (r_ > .52) * smoothstep(z_, 1.165, 1.18))                    # the lip
-pot.tint(BLUE, lambda v, n: smoothstep(z_, .478, .466) * (r_ > .29))                                       # the foot
+pot.paint(GLAZE).grad(GLAZE3, GLAZE2, 'z', .45, 1.15)
+pot.tint(PAINT, lambda v, n: (r_ > .52) * smoothstep(z_, 1.165, 1.18))                    # the lip
+pot.tint(PAINT, lambda v, n: smoothstep(z_, .478, .466) * (r_ > .29))                                       # the foot
 pot.tint(LEAFC[0], lambda v, n: (r_ < .50) * (z_ > 1.05))
 m.add(tidy(pot.use('gem', 180)), 'pot')
 _out = PR[(PR[:, 1] < 1.18)][:-1]
@@ -778,17 +780,17 @@ def line(pts, r, col):
 
 
 for z, r in ((1.085, .010), (.565, .010)):
-    m.add(tidy(ring(float(wall(z)) + .002, r, 60, 6, sharp=180).move(0, 0, z).paint(BLUE).use('gem', 180)), 'pot')
+    m.add(tidy(ring(float(wall(z)) + .002, r, 60, 6, sharp=180).move(0, 0, z).paint(PAINT).use('gem', 180)), 'pot')
 for i in range(20):                                  # a lotus border at the foot, small arches at the neck
     a = 2 * math.pi * i / 20
-    m.add(stroke([(a, .575), (a, .625), (a, .690)], .125, (BLUE, BLUE2), HEART), 'pot')
+    m.add(stroke([(a, .575), (a, .625), (a, .690)], .125, (PAINT, PAINT2), HEART), 'pot')
 for i in range(24):
     a = 2 * math.pi * (i + .5) / 24
-    m.add(stroke([(a, 1.075), (a, 1.045), (a, 1.010)], .075, (BLUE, BLUE2), HEART, 8), 'pot')
+    m.add(stroke([(a, 1.075), (a, 1.045), (a, 1.010)], .075, (PAINT, PAINT2), HEART, 8), 'pot')
 MED = [2 * math.pi * k / 4 + math.pi / 4 for k in range(4)]
 for a in MED:                                        # four peonies with scrolls between them
     k = float(1 / wall(.84))
-    for j, (R, w, q, cs) in enumerate(((.125, .092, 8, (BLUE3, BLUE)), (.075, .060, 6, (BLUE, '#9dc4ff')))):
+    for j, (R, w, q, cs) in enumerate(((.125, .092, 8, (PAINT3, PAINT2)), (.075, .060, 6, (GLAZE, '#a8e07c')))):
         for i in range(q):
             b = 2 * math.pi * (i + .5 * j) / q
             m.add(stroke([(a + math.cos(b) * R * t * k, .845 + math.sin(b) * R * t) for t in (.18, .6, 1)], w, cs, n=8), 'pot')
@@ -798,16 +800,16 @@ for a in MED:                                        # four peonies with scrolls
         pts = [(a + s * .24, .845), (a + s * .36, .915), (a + s * .54, .925), (c - s * .06, .86)]
         t = np.linspace(0, 1, 9)
         sp = [(c - s * (.06 + .115 * (1 - q) * math.cos(q * 5.2) - .115 * 1) * 1.0, .86 - .070 * math.sin(q * 5.2) * (1 - .55 * q)) for q in t[1:]]
-        m.add(line(pts + sp[1:], .0085, BLUE), 'pot')
-        m.add(stroke([(a + s * .38, .905), (a + s * .43, .865), (a + s * .47, .815)], .060, (BLUE, BLUE2), LEAF, 8), 'pot')
-        m.add(stroke([(a + s * .40, .92), (a + s * .45, .955), (a + s * .53, .975)], .050, (BLUE, BLUE2), LEAF, 8), 'pot')
+        m.add(line(pts + sp[1:], .0085, PAINT), 'pot')
+        m.add(stroke([(a + s * .38, .905), (a + s * .43, .865), (a + s * .47, .815)], .060, (PAINT, PAINT2), LEAF, 8), 'pot')
+        m.add(stroke([(a + s * .40, .92), (a + s * .45, .955), (a + s * .53, .975)], .050, (PAINT, PAINT2), LEAF, 8), 'pot')
 
 # The lid: a shallow painted dish with a bud for a knob. Its face looks along the bone.
 LR = .640
 L_ = [(0, .175), (.10, .170), (.30, .140), (.48, .085), (.60, .030), (.645, .005), (.655, -.020), (.630, -.040), (.55, -.030), (.52, -.055), (.49, -.050), (.44, .030), (.25, .085), (0, .115)]
-lid = lathe([tuple(np.maximum(q, (0, -9))) for q in spline(L_, 2)], 42, sharp=180).paint(WHITE)
+lid = lathe([tuple(np.maximum(q, (0, -9))) for q in spline(L_, 2)], 42, sharp=180).grad(GLAZE2, GLAZE, 'z')
 rr = np.hypot(lid.v[:, 0], lid.v[:, 1])
-lid.tint(BLUE, lambda v, n: smoothstep(rr, .585, .600))
+lid.tint(PAINT, lambda v, n: smoothstep(rr, .585, .600))
 LIDF = lambda r: np.interp(r, [q[0] for q in L_[:6]], [q[1] for q in L_[:6]])
 _lp = spline(L_[:6], 6)
 LIDF = lambda r: np.interp(r, _lp[:, 0], _lp[:, 1])
@@ -829,12 +831,12 @@ def lstroke(pts, w, cols, prof=PETAL, n=9, up=0.0, **kw):
 
 for i in range(16):
     a = 2 * math.pi * i / 16
-    parts.append(lstroke([(.565, a), (.52, a), (.455, a)], .150, (BLUE, BLUE2), HEART, 9))
+    parts.append(lstroke([(.565, a), (.52, a), (.455, a)], .150, (PAINT, PAINT2), HEART, 9))
 for i in range(8):
     a = 2 * math.pi * i / 8
-    parts.append(lstroke([(.15, a), (.27, a), (.39, a)], .195, (BLUE3, BLUE), PETAL))
-    parts.append(lstroke([(.20, a), (.27, a), (.345, a)], .085, (BLUE2, '#b9d5ff'), PETAL, 8, up=.009))
-parts.append(tidy(ring(.425, .009, 60, 8, sharp=180).move(0, 0, float(LIDF(.425)) + .002).paint(BLUE).use('gem', 180)))
+    parts.append(lstroke([(.15, a), (.27, a), (.39, a)], .195, (PAINT3, PAINT2), PETAL))
+    parts.append(lstroke([(.20, a), (.27, a), (.345, a)], .085, (GLAZE, '#a8e07c'), PETAL, 8, up=.009))
+parts.append(tidy(ring(.425, .009, 60, 8, sharp=180).move(0, 0, float(LIDF(.425)) + .002).paint(PAINT).use('gem', 180)))
 parts.append(tidy(lathe([tuple(q) for q in np.maximum(spline([(.115, .16), (.105, .185), (.060, .200), (.055, .225), (.095, .265), (.100, .310), (.060, .360), (0, .385)], 2), 0)], 18, sharp=180).grad('#e79a18', '#ffe08a').use('gem', 180)))
 for g in parts:
     m.add(g.aim(LIDC, (0, 1, .32), (1, 0, 0)), 'lidpot')
@@ -853,7 +855,7 @@ for i, (d, P) in enumerate(LEGP):
     Q = [P[0], (P[0] + P[1]) / 2 + V(0, 0, .055), P[1], (P[1] + P[2]) / 2 + d * .035, P[2], tip, tip + d * .10 + V(0, 0, .035), tip + d * .13 + V(0, 0, .10), tip + d * .085 + V(0, 0, .135)]
     for path, rad in ((Q, [.125, .125, .115, .095, .082, .060, .042, .030, .020]),
                       ([P[2] - d * .02, P[2] + d * .08 + side * .07 - V(0, 0, .010), P[2] + d * .18 + side * .19 - V(0, 0, .008), P[2] + d * .22 + side * .25 + V(0, 0, .05)], [.070, .052, .036, .020])):
-        g = tube(path, rad, sides=11, res=3, sharp=180)
+        g = tube(path, rad, sides=10, res=3, sharp=180)
         g.col[:, :3] = ramp(smoothstep(g.v @ d, .35, 1.12), (0, LIME3), (.45, LIME), (1, ROOT2))
         m.add(tidy(g), bones=[f'legA{i}.L', f'legB{i}.L', f'legC{i}.L'], power=5, mirror=True)
     for t, r in ((.40, .124), (.62, .112)):          # two soft rings round every thigh
@@ -879,8 +881,8 @@ for i in range(12):                                  # ruff of pink petals under
     u = unit(np.cross(NA, (1, 0, 0)))
     w = np.cross(NA, u)
     d = u * math.cos(a) + w * math.sin(a)
-    o = NK + NA * .03
-    m.add(blade([o + d * .08, o + d * .21 + NA * .035, o + d * .33 + NA * .01, o + d * .41 - NA * .06], .215, NA, PETAL, .45, .024, 11, (PINK3, PINK2) if i % 2 else (PINK, '#ffb4d6'), ribh=.25, fine=False), 'jawL')
+    o = NK - NA * .085
+    m.add(blade([o + d * .08, o + d * .21 + NA * .035, o + d * .33 + NA * .01, o + d * .41 - NA * .06], .215, NA, PETAL, .45, .024, 11, PET2 if i % 2 else PET, ribh=.25, fine=False), 'jawL')
 # Dew pearls: two strands, the large ones in front.
 for j, (k, R, drop_, r0, r1) in enumerate(((12, .185, .075, .028, .048), (14, .245, .175, .028, .060))):
     c = NK - NA * (.045 + .02 * j)
@@ -893,7 +895,7 @@ for j, (k, R, drop_, r0, r1) in enumerate(((12, .185, .075, .028, .048), (14, .2
         b = ball(r, 10, 7).grad('#8fdcf2', '#f4ffff').move(*p)
         m.add(tidy(b.use('gem', 180)), 'stem4')
 p = NK - NA * .065 + V(0, -.255, -.275)
-g = lathe([tuple(q) for q in np.maximum(spline([(0, -.095), (.045, -.080), (.066, -.040), (.050, .010), (.022, .050), (0, .085)], 4), (0, -1))], 22, sharp=180).grad('#ff2f8a', '#ffc3de').use('gem', 180)
+g = lathe([tuple(q) for q in np.maximum(spline([(0, -.095), (.045, -.080), (.066, -.040), (.050, .010), (.022, .050), (0, .085)], 4), (0, -1))], 22, sharp=180).grad('#e79a18', '#ffe08a').use('gem', 180)
 m.add(tidy(g.move(*p)), 'stem4')
 
 # ================================================================ the traps
@@ -925,7 +927,7 @@ def lobe(rx, ry, rz, th, seg, eyes=False):
         on = np.nonzero((tg == 0) & (zt > rz * .33))[0]
         w = smoothstep(zt[on], rz * .33, rz * .5)[:, None]
         g.v[on] = g.v[on] * (1 - w) + onto(f, g.v[on], 0, 8) * w
-    g.col[:, :3] = np.where((tg == 0)[:, None], mix(LIME, LIME2, smoothstep(zt, 0, rz)), np.where((tg == 1)[:, None], rgb(PINK2), mix(PINK3, PINK, smoothstep(-zt, -rz * .8, -rz * .2))))
+    g.col[:, :3] = np.where((tg == 0)[:, None], mix(LIME, LIME2, smoothstep(zt, 0, rz)), np.where((tg == 1)[:, None], rgb('#c6ec66'), mix(PINK3, PINK, smoothstep(-zt, -rz * .8, -rz * .2))))
     return tidy(g)
 
 
@@ -941,8 +943,8 @@ def trap(rx, ry, rz, rz2, th, seg, lash, n, at, bU, bL, eyes=False, mirror=False
             p = d + V(0, 0, th * .50)
             r = L * .115
             P = [p, p + o * L * .34 - V(0, 0, L * .02), p + o * L * .62 - V(0, 0, L * .26), p + o * L * .70 - V(0, 0, L * .62), p + o * L * .60 - V(0, 0, L * .92)]
-            parts.append(round_tube(P, [r, r * .95, r * .78, r * .55, r * .30], PINK2, CREAM, 8, 2))
-            parts[-1].col[:, :3] = ramp(np.clip(np.linalg.norm(parts[-1].v - p, axis=1) / (L * .95), 0, 1), (0, PINK2), (.28, CREAM), (1, '#ffffff'))
+            parts.append(round_tube(P, [r, r * .95, r * .78, r * .55, r * .30], LIME2, CREAM, 8, 2))
+            parts[-1].col[:, :3] = ramp(np.clip(np.linalg.norm(parts[-1].v - p, axis=1) / (L * .95), 0, 1), (0, '#c6ec66'), (.28, CREAM), (1, '#ffffff'))
         for p in parts:
             if q < 0:
                 p.scale(1, 1, -1)
@@ -959,7 +961,7 @@ E0 = HD + EYE + EYEN * .012
 eyelid = cap(.150, .176, 54, 28, 6)
 la = unit(V(-.10, .02, 1))
 eyelid = eyelid.aim(E0, la, EYEN)
-eyelid.col[:, :3] = mix(PINK, PINK2, smoothstep((eyelid.v - E0) @ la, .06, .17))
+eyelid.col[:, :3] = mix('#1f7d3c', '#58c24a', smoothstep((eyelid.v - E0) @ la, .06, .17))
 m.add(eyelid, 'lid.L', mirror=True)
 rt = unit(np.cross(la, EYEN))
 fw = np.cross(rt, la)
@@ -969,7 +971,7 @@ for i in range(5):                                   # lashes on the rim of the 
     d = fw * math.cos(a) + rt * math.sin(a)
     p = E0 + (d * math.sin(math.radians(54)) + la * math.cos(math.radians(54))) * .166
     L = .135 + .012 * i
-    m.add(round_tube([p, p + d * L * .5 + la * L * .08, p + d * L * .85 + la * L * .45], [.0135, .0115, .0075], '#3b1446', sides=8, res=3), 'lid.L', mirror=True)
+    m.add(round_tube([p, p + d * L * .5 + la * L * .08, p + d * L * .85 + la * L * .45], [.0135, .0115, .0075], '#123d24', sides=8, res=3), 'lid.L', mirror=True)
 
 # Tongue: a soft pad with a groove, and dew on the lips
 tg = melt(lambda P: smax(smin(ell(P, (0, -.08, 0), (.235, .36, .075)), ell(P, (0, -.30, .015), (.20, .17, .065)), .05), -(np.hypot(P[:, 0], P[:, 2] - .10) - .042), .04), (-.30, -.55, -.12), (.30, .34, .14), .034)
@@ -981,11 +983,11 @@ for j, (k, R, L, op) in enumerate(((5, .055, .25, .02), (6, .085, .24, .07), (7,
     for i in range(k):
         a = 2 * math.pi * (i + .5 * (j % 2)) / k
         d = V(math.cos(a), math.sin(a), 0)
-        bun.append(blade([d * R * .3, d * (R + .045) + V(0, 0, L * .35), d * (R + .03 + op * .4) + V(0, 0, L * .75), d * (R * .5 + op) + V(0, 0, L * 1.05)], .16 + .02 * j, -d, PETAL, 1.0, .018, 7, (PINK3, PINK2) if j % 2 else (PINK, '#ffb4d6'), ribh=0, fine=False, back=(PINK3, PINK)))
+        bun.append(blade([d * R * .3, d * (R + .045) + V(0, 0, L * .35), d * (R + .03 + op * .4) + V(0, 0, L * .75), d * (R * .5 + op) + V(0, 0, L * 1.05)], .16 + .02 * j, -d, PETAL, 1.0, .018, 7, PET2 if j % 2 else PET, ribh=0, fine=False, back=('#9ccb58', '#e6f3bd')))
 for i in range(6):
     a = 2 * math.pi * (i + .25) / 6
     d = V(math.cos(a), math.sin(a), 0)
-    bun.append(blade([d * .03, d * .15 + V(0, 0, .02), d * .29 + V(0, 0, .035), d * .37 - V(0, 0, .02)], .15, (0, 0, 1), LEAF, .5, .020, 11, LEAFC, rib=RIB, fine=False))
+    bun.append(blade([d * .03, d * .15 + V(0, 0, .02), d * .29 + V(0, 0, .035), d * .37 - V(0, 0, .02)], .15, (0, 0, 1), LEAF, .5, .020, 8, LEAFC, rib=RIB, fine=False))
 bun = join(bun)
 m.add(bun.aim(HD + V(0, .20, .395), (0, .45, 1), (0, -1, 0)), 'bun')
 c0 = HD + V(.20, .22, .385)
@@ -994,11 +996,11 @@ U_, W_ = unit(V(.80, .25, .35)), unit(V(-.10, .15, 1))
 ctr = c0 + W_ * .30 + U_ * .13
 P = [c0, c0 + W_ * .13 - U_ * .015] + [ctr + (U_ * -math.cos(q * 8.6) + W_ * math.sin(q * 8.6)) * .150 * (1 - .74 * q) for q in t]
 m.add(round_tube(P, [.050, .047] + list(np.linspace(.044, .026, 14)) + [.030], LIME3, LIME2, 10, 3), 'curl1.L', mirror=True)
-m.add(tidy(ball(.040, 16, 10).paint(PINK).use('gem', 180)).move(*P[-1]), 'curl1.L', mirror=True)
+m.add(tidy(ball(.040, 16, 10).paint(GOLD).use('gem', 180)).move(*P[-1]), 'curl1.L', mirror=True)
 
 # ================================================================ arms
 
-g = round_tube([ARM[0] - V(.12, 0, .02), *ARM[:4], ARM[4] - unit(ARM[4] - ARM[3]) * .15], [.075, .072, .064, .058, .054, .052], LIME3, LIME2, 14, 4)
+g = round_tube([ARM[0] - V(.12, 0, .02), *ARM[:4], ARM[4] - unit(ARM[4] - ARM[3]) * .20], [.075, .072, .064, .058, .054, .052], LIME3, LIME2, 14, 4)
 m.add(g, bones=[f'arm{i}.L' for i in range(1, 5)] + ['hand.L'], power=5, mirror=True)
 ax = unit(ARM[4] - ARM[3])
 u = unit(np.cross(ax, (0, 1, 0)))
@@ -1006,13 +1008,13 @@ w = np.cross(ax, u)
 for i in range(7):                                   # cuffs of petals and a bracelet of dew
     a = 2 * math.pi * i / 7
     d = u * math.cos(a) + w * math.sin(a)
-    o = ARM[4] - ax * .075
-    m.add(blade([o + d * .04, o + d * .105 + ax * .02, o + d * .175 - ax * .025], .115, ax, PETAL, .4, .016, 7, (PINK, '#ffb4d6'), ribh=.2, fine=False), 'hjL.L', mirror=True)
+    o = ARM[4] - ax * .10
+    m.add(blade([o + d * .04, o + d * .105 + ax * .02, o + d * .175 - ax * .025], .115, ax, PETAL, .4, .016, 7, PET, ribh=.2, fine=False), 'hjL.L', mirror=True)
 for i in range(8):
     a = 2 * math.pi * i / 8
     d = u * math.cos(a) + w * math.sin(a)
     m.add(tidy(ball(.023, 10, 6).grad('#8fdcf2', '#f4ffff').use('gem', 180)).move(*(ARM[4] - ax * .125 + d * .066)), 'arm4.L', mirror=True)
-for j, (i, s) in enumerate(((1, 1), (2, -1))):
+for j, (i, s) in enumerate(((1, 1),)):
     a, b = ARM[i], ARM[i + 1]
     d = unit(V(0, s * .5, 1))
     c = a * .4 + b * .6
@@ -1020,7 +1022,7 @@ for j, (i, s) in enumerate(((1, 1), (2, -1))):
 # ================================================================ effects
 
 HOT, WARM, COOL = '#ffe3f0', '#ff63ab', '#e3127a'
-SKY, SKY2 = '#e6f1ff', '#4d8bff'
+SKY, SKY2 = '#f1ffe0', '#4fb83f'
 
 
 def fx_(g, bone, solid=False):
@@ -1034,12 +1036,12 @@ for k in range(3):
     b.col[:, :3] = ramp(smoothstep(b.v @ unit(V(-.3, -.4, 1)), -.16, .16), (0, COOL), (.5, '#ff5a9e'), (1, '#ffd36b'))
     fx_(b.use('gem', 180), f'fx_ball{k}')
     fx_(ball(.055, 14, 8).scale(1, 1, .5).aim((-.05, -.06, .145), (-.35, -.4, 1)).paint('#ffffff').use('fx'), f'fx_ball{k}')
-    fx_(orb(.235, WARM, .28, seg=28), f'fx_ball{k}')
+    fx_(orb(.235, WARM, .28, seg=24), f'fx_ball{k}')
     for i in range(2):
         a = 2 * math.pi * (i + .25) / 2
         d = V(math.cos(a), 0, math.sin(a))
         fx_(blade([d * .15 + V(0, .02, 0), d * .24 + V(0, .14, 0), d * .17 + V(0, .34, 0)], .15, d, PETAL, -.7, .014, 10, (PINK, '#ffb4d6'), ribh=0, fine=False), f'fx_ball{k}')
-    t = tube([(0, q, 0) for q in np.linspace(0, 1, 7)], [.15, .15, .125, .10, .07, .035, 0], sides=12, res=2, cap='none', sharp=180).use('fx')
+    t = tube([(0, q, 0) for q in np.linspace(0, 1, 7)], [.15, .15, .125, .10, .07, .035, 0], sides=10, res=2, cap='none', sharp=180).use('fx')
     t.col[:, :3] = ramp(t.v[:, 1], (0, WARM), (1, COOL))
     t.col[:, 3] = .55 * (1 - t.v[:, 1]) ** 1.2
     fx_(t, f'fx_trail{k}')
@@ -1088,7 +1090,7 @@ for j, (n, R, h_, w, al) in enumerate(((8, 1.18, 1.35, .92, .50), (8, 1.30, .85,
         a = 2 * math.pi * (i + .5 * j) / n
         d = V(math.cos(a), math.sin(a), 0)
         P = [d * (R - .28) + V(0, 0, -.82), d * R + V(0, 0, -.62), d * (R + .10) + V(0, 0, -.82 + h_ * .6), d * (R + .02 + .14 * j) + V(0, 0, -.82 + h_)]
-        g = blade(P, w, -d, PETAL, .55, .010, 8, (SKY2, '#a9c9ff'), fine=False, edge='#ffffff', ribh=0, back=(SKY2, '#a9c9ff')).use('fx', 180)
+        g = blade(P, w, -d, PETAL, .55, .010, 8, (SKY2, '#c2f29a'), fine=False, edge='#ffffff', ribh=0, back=(SKY2, '#c2f29a')).use('fx', 180)
         e = smoothstep(g.col[:, 0], .75, .95)
         g.col[:, 3] = al * (.50 + .5 * e) + (1 - al) * e * .8
         fx_(g, 'fx_shield')
@@ -1099,7 +1101,7 @@ fx_(halo(1.10, .018, SKY2, .85, 56, 5), 'fx_clash')
 for i in range(6):                                   # leaves thrown up when the pot sits down
     a = 2 * math.pi * i / 6
     d = V(math.cos(a), math.sin(a), 0)
-    fx_(blade([d * .55, d * .74 + V(0, 0, .12), d * .95 + V(0, 0, .08)], .17, (0, 0, 1), LEAF, .5, .018, 9, LEAFC, rib=RIB, fine=False), 'fx_dust')
+    fx_(blade([d * .55, d * .74 + V(0, 0, .12), d * .95 + V(0, 0, .08)], .17, (0, 0, 1), LEAF, .5, .018, 7, LEAFC, rib=RIB, fine=False), 'fx_dust')
 
 # ================================================================ the moves
 

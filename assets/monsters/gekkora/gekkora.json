@@ -1,0 +1,53 @@
+{
+  "slug": "gekkora",
+  "name": "Gekkora, Thousand Kunai",
+  "deck": "Shadow",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Reptile",
+  "level": 6,
+  "atk": 2300,
+  "defense": 1900,
+  "accent": "#5cf0c8",
+  "range": "ranged",
+  "lore": "No pupil of his has ever failed the final test, which is to find the master. None has ever passed it either, and the scroll on his back grows longer by one name each spring.",
+  "model": "gekkora.glb",
+  "art": "gekkora_art.png",
+  "tris": 119620,
+  "bones": 99,
+  "size": [
+    1.89,
+    2.6,
+    2.5
+  ],
+  "min": [
+    -1.13,
+    -0.99,
+    0.0
+  ],
+  "max": [
+    0.76,
+    1.61,
+    2.5
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}

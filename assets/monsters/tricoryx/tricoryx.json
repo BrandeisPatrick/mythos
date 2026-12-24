@@ -1,0 +1,53 @@
+{
+  "slug": "tricoryx",
+  "name": "Tricoryx, Mire Hydra",
+  "deck": "Dragon",
+  "role": "ace",
+  "attribute": "DARK",
+  "type": "Dragon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "accent": "#c8ff2e",
+  "range": "ranged",
+  "lore": "One head remembers, one head listens, and the third has never agreed with either. The old road ends at the edge of its marsh, and so does every map that was drawn by a truthful hand.",
+  "model": "tricoryx.glb",
+  "art": "tricoryx_art.png",
+  "tris": 119102,
+  "bones": 103,
+  "size": [
+    4.86,
+    6.03,
+    3.75
+  ],
+  "min": [
+    -1.97,
+    -2.96,
+    0.01
+  ],
+  "max": [
+    2.89,
+    3.06,
+    3.75
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    }
+  },
+  "_warn": []
+}

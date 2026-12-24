@@ -1,4 +1,4 @@
-"""Mammorth, Bone Titan: a giant skeleton mammoth with a cathedral of ribs round a cold blue fire.
+"""Mammorth, Bone Titan: a giant skeleton mammoth with a cathedral of ribs round a pale jade fire.
 
 On top of the kit this script adds:
   mantle()  a smooth cape of hair over the hump; every lock is a tapered tube laid along it, in even overlapping rows
@@ -248,15 +248,15 @@ def trim(fn, prof, c0, c1=None, mt='cloth', sharp=70):
     return g.use(mt)
 
 m = Figure('mammorth', 'Mammorth, Bone Titan', attribute='WATER', type='Beast', level=7, atk=2800, defense=2100,
-           accent='#6fc8ff', deck='Undead', role='ace', range='melee', reach=4.4,
+           accent='#8ff0d0', deck='Undead', role='ace', range='melee', reach=4.4,
            lore='The last winter buried him standing, and the ice was the first to give way. '
                 'Where his heart had been the cold itself took up lodging, and it has kept the fire burning ever since.')
 
 BONE0, BONE1, BONE2 = '#cdb78e', '#f3e4c4', '#fffaf0'
-FROST0, FROST1, FROST2, FROST3 = '#2444a4', '#3f7ede', '#8accf8', '#ecf9ff'
+FROST0, FROST1, FROST2, FROST3 = '#1f6353', '#4a9f88', '#93dac1', '#eafbf3'
 GOLD0, GOLD1, GOLD2 = '#9a5a18', '#d99a34', '#ffd471'
-NIGHT = '#101638'
-FIRE = 'glow:#58b8ff'
+NIGHT = '#0c2c26'
+FIRE = 'glow:#5fe0b4'
 
 # The pictures subdivide every surface once more, so the model itself can be lean.
 _tube, _ball, _lathe, _ring = tube, ball, lathe, ring
@@ -368,7 +368,7 @@ FC = A(0, .30, 1.94)
 core = ball((.40, .56, .36), 40, 26).move(*FC)
 core.warp(lambda v: v + np.stack([0 * v[:, 0], 0 * v[:, 0], .10 * smoothstep(v[:, 2], FC[2], FC[2] + .3) * cos(v[:, 1] * 9)], 1))
 t = smoothstep(core.v[:, 2], FC[2] - .30, FC[2] + .34)
-core.col[:, :3] = mix('#f2fdff', '#48a4f6', t)
+core.col[:, :3] = mix('#f0fff8', '#4fd0a2', t)
 m.add(core.use(FIRE), 'fire')
 flm = []
 for i in range(7):
@@ -379,7 +379,7 @@ for i in range(7):
         x = q * .21
         p = [(x, y, FC[2] - .05), (x * 1.15, y + .02, FC[2] + h * .40), (x * .90, y + .09, FC[2] + h * .85), (x * 1.0, y + .19, FC[2] + h * 1.25)]
         g = tube(p, [.14, .155, .10, 0], 18, 6, cap='flat')
-        g.col[:, :3] = mix('#9fe0ff', '#1d57d8', smoothstep(g.v[:, 2], FC[2], FC[2] + h * 1.15))
+        g.col[:, :3] = mix('#a6f3d5', '#1f8a6c', smoothstep(g.v[:, 2], FC[2], FC[2] + h * 1.15))
         m.add(g.use(FIRE), n)
         flm.append(n)
 
@@ -394,7 +394,7 @@ for n, S, K, E, k in (('f', SHF, KNF, ANF, 1.0), ('h', SHH, KNH, ANH, .94)):
     m.add(ball(.158 * k, 30, 20).move(*K).paint(BONE2).use('bone').surface('smooth'), b2, mirror=True)
     cap_ = plate(closed([(0, -.13), (.085, -.07), (.10, .04), (.055, .13), (-.055, .13), (-.10, .04), (-.085, -.07)], 4), .04, .035, 4)
     m.add(gold(cap_.aim(K + A(0, -.150 * k, .0), (0, -.05, 1), (0, -1, 0))), b2, mirror=True)
-    m.add(ball((.036, .022, .046), 20, 12).move(*(K + A(0, -.218 * k, .01))).grad(FROST1, '#bfeaff', 'z').use(FIRE), b2, mirror=True)
+    m.add(ball((.036, .022, .046), 20, 12).move(*(K + A(0, -.218 * k, .01))).grad(FROST1, '#c4f7e2', 'z').use(FIRE), b2, mirror=True)
     m.add(tube([K, K + d2 * .14, K + d2 * L2 * .5, E - d2 * .06, E + d2 * .06], np.array([.150, .128, .108, .135, .16]) * k, 26, 6).grad(FROST3, BONE2, 'z').use('bone').surface('smooth'), b2, mirror=True)
     F = E * [1, 1, 0]
     ft = lathe([(0, 0), (.20, .004), (.262, .030), (.270, .085), (.248, .165), (.205, .255), (.165, .330), (.12, .36), (0, .37)], 44, 3)
@@ -501,7 +501,7 @@ sx, sy = X, np.cross(TN, X)
 for i in range(6):                             # a snow star of six smooth arms
     a = 2 * pi * i / 6 + pi / 6
     d = sx * cos(a) + sy * sin(a)
-    m.add(plate(closed([(-.012, .03), (.012, .03), (.030, .095), (0, .165), (-.030, .095)], 3), .016, .012, 2).aim(TOPC + TN * .088 - TN * .0, d - TN * .16, TN).grad('#bfeaff', '#ffffff', 'z').use(FIRE), 'chest')
+    m.add(plate(closed([(-.012, .03), (.012, .03), (.030, .095), (0, .165), (-.030, .095)], 3), .016, .012, 2).aim(TOPC + TN * .088 - TN * .0, d - TN * .16, TN).grad('#c4f7e2', '#ffffff', 'z').use(FIRE), 'chest')
 m.add(ball((.046, .046, .026), 28, 14).aim(TOPC + TN * .104, TN).paint('#ffffff').use(FIRE), 'chest')
 for g in m.parts[_n:]:                         # the clasp sits where all the locks meet
     g.v = TOPC + (g.v - TOPC) * 1.30
@@ -523,7 +523,7 @@ parts = [ball((.44, .46, .44), 44, 30).move(0, -1.28, 2.74),
 for q in (1, -1):
     parts.append(ball((.30, .36, .34), 36, 24).move(q * .155, -1.27, 2.92))                               # twin domes
     parts.append(tube([(q * .20, -1.40, 2.50), (q * .27, -1.66, 2.20), (q * .30, -1.84, 1.96)], [.25, .215, .195], 28, 6))   # tusk sockets
-    parts.append(tube([(q * .34, -1.52, 2.62), (q * .46, -1.42, 2.44), (q * .45, -1.18, 2.34), (q * .34, -1.00, 2.42)], [.085, .078, .075, .07], 18, 6))
+    parts.append(tube([(q * .34, -1.52, 2.62), (q * .455, -1.42, 2.47), (q * .42, -1.24, 2.50), (q * .28, -1.12, 2.66)], [.085, .078, .075, .07], 18, 6))
     parts.append(tube([(q * .16, -1.68, 2.80), (q * .33, -1.62, 2.82), (q * .47, -1.44, 2.76)], [.085, .105, .075], 18, 6))    # brows
 parts.append(tube([(0, -1.50, 2.62), (0, -1.74, 2.36), (0, -1.88, 2.16)], [.30, .235, .20], 28, 6))
 sk = fuse(parts, voxel=.021, smooth=7, tris=10500)
@@ -548,7 +548,7 @@ en = unit(en + ed)
 up = unit(Z - en * en[2])
 m.add(ball((.165, .055, .145), 40, 20).aim(ep - en * .012, up, en).paint(NIGHT).use('skin'), 'skull', mirror=True)
 m.add(ring(.160, .036, 48, 14).scale(1.04, .90, 1).rot(90, 0, 0).aim(ep + en * .012, up, en).paint(BONE2).use('bone').surface('smooth'), 'skull', mirror=True)
-m.add(ball((.098, .040, .088), 34, 18).aim(ep + en * .034 - up * .012, up, en).grad('#2f86ea', '#e9fbff', 'z').use(FIRE), 'skull', mirror=True)
+m.add(ball((.098, .040, .088), 34, 18).aim(ep + en * .034 - up * .012, up, en).grad('#2fb58c', '#eafff6', 'z').use(FIRE), 'skull', mirror=True)
 lid = tube([ep + en * .050 + np.cross(up, en) * x + up * z for x, z in ((-.165, .030), (-.08, .092), (.02, .108), (.12, .092), (.190, .040))], [.020, .034, .038, .034, .018], 16, 6)
 m.add(lid.paint(BONE2).use('bone').surface('smooth'), 'skull', mirror=True)
 # Diadem: a gold band over the brow, three plates, one great ice stone.
@@ -567,7 +567,7 @@ for k, s in ((13, 1.0), (8, .62), (18, .62), (3, .5), (23, .5)):
     u = unit(Z - n * n[2])
     pl = plate(closed([(0, -.21 * s), (.10 * s, -.02 * s), (.085 * s, .12 * s), (0, .24 * s), (-.085 * s, .12 * s), (-.10 * s, -.02 * s)], 4), .05, .032, 4)
     m.add(gold(pl.aim(p + n * .026, u, n)), 'skull')
-    st = ball((.052 * s + .008, .034, .082 * s + .008), 24, 14).aim(p + n * .074, u, n).grad('#2f86ea', '#dff6ff', 'z').use(FIRE)
+    st = ball((.052 * s + .008, .034, .082 * s + .008), 24, 14).aim(p + n * .074, u, n).grad('#2fb58c', '#eafff6', 'z').use(FIRE)
     m.add(st, 'skull')
 # Forelock: five even locks between the domes.
 for i in range(7):
@@ -587,18 +587,20 @@ td = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(tk, axis=0), axis=1))
 tat = lambda s: np.array([np.interp(s, td, tk[:, k]) for k in range(3)])
 TLN = td[-1]
 Tr = lambda u: .205 - .125 * u ** .8
-m.add(tube(tk[::4], [Tr(u) * .70 for u in np.linspace(0, 1, len(tk[::4]))], 18, 3).paint('#2f86ea').use(FIRE), bones=['skull', *trunk], power=6)
+m.add(tube(tk[::4], [Tr(u) * .70 for u in np.linspace(0, 1, len(tk[::4]))], 18, 3).paint('#2fb58c').use(FIRE), bones=['skull', *trunk], power=6)
 NT = 12
 for i in range(NT):
     s = TLN * (i + .35) / NT
     p, d = tat(s), unit(tat(s + .02) - tat(max(s - .02, 0)))
     r, h = Tr(s / TLN), TLN / NT
     cf = lathe([(.80 * r, -.55 * h), (.93 * r, -.46 * h), (1.0 * r, -.10 * h), (1.10 * r, .28 * h), (1.13 * r, .42 * h), (1.05 * r, .50 * h), (.86 * r, .46 * h)], 32, 3)
-    b = trunk[min(int(np.searchsorted(td[::10], s) - 1), 5)] if s > 0 else trunk[0]
+    q = np.clip(np.interp(s, td[::10], range(7)) - .5, 0, 5)      # a stiff cuff rides between two bones: no kinks
+    k_ = min(int(q), 4)
+    one_ = lambda g: (setattr(g, 'w', ('map', {trunk[k_]: np.full(len(g.v), 1 - (q - k_)), trunk[k_ + 1]: np.full(len(g.v), q - k_)}, 0)), g)[1]
     if i in (2, 6, 10):
-        m.add(gold(cf.aim(p, d)), b)
+        m.add(one_(gold(cf.aim(p, d))))
     else:
-        m.add(cf.aim(p, d).grad(BONE2, FROST3, 'z', 2.2, .5).use('bone').surface('smooth'), b)
+        m.add(one_(cf.aim(p, d).grad(BONE2, FROST3, 'z', 2.2, .5).use('bone').surface('smooth')))
 m.add(ball((.088, .088, .07), 24, 16).aim(tk[-1], unit(tk[-1] - tk[-3])).paint(FROST3).use('bone').surface('smooth'), trunk[-1])
 
 # Tusks: one long smooth curl each, three gold rings.
@@ -616,7 +618,7 @@ for k, w in ((5, 1.0), (17, .92), (29, .84)):
     m.add(ball((.036, .036, .022), 20, 12).aim(p + unit(np.cross(d, np.cross(Z, d))) * (r + .034), unit(np.cross(d, np.cross(Z, d)))).paint(FROST2).use(FIRE), 'tusk.L', mirror=True)
 
 # ---------------------------------------------------------------- effects: ice that grows out of the ground, solid and shining
-I0, I1, I2 = '#1c62d0', '#4db0f8', '#c4ecff'
+I0, I1, I2 = '#1d7a78', '#5cc9b8', '#d2f8ee'
 
 
 def shard(r, h, lean=(0, 0), at=(0, 0, 0), turn_=0.0, tip=.30):
@@ -646,7 +648,7 @@ WALLS = []
 for i in range(7):                             # the frost wall: seven broad slabs, shoulder to shoulder on a gentle arc
     k = i - 3
     a = k * .190
-    c = A(0, 1.15, 0) + A(sin(a), -cos(a), 0) * 4.70
+    c = A(0, 1.15, 0) + A(sin(a), -cos(a), 0) * 5.10
     b = m.bone(f'fx_wall{i}', c, c + Z * .5, 'root')
     o = A(sin(a), -cos(a), 0)
     H = 2.30 - .24 * abs(k)
@@ -657,7 +659,7 @@ for i in range(7):                             # the frost wall: seven broad sla
         cc = c + A(cos(a), sin(a), 0) * q * .46 + o * .24
         m.add(shard(.20, H * .52, (o[0] * .34 + q * cos(a) * .2, o[1] * .34), cc, a), b)
     WALLS.append(b)
-C0, C1, C2, C3 = '#f4fdff', '#a9e4ff', '#4aa8f4', '#1c4fc4'
+C0, C1, C2, C3 = '#f4fffb', '#b2f5df', '#4fcdaa', '#1f7f74'
 SL = A(0, -1.95, .035)
 for n, c, R, w in (('fx_slam1', SL, 1.0, .24), ('fx_slam2', SL + Z * .02, .66, .14), ('fx_end1', END + Z * .035, 1.0, .24), ('fx_end2', END + Z * .055, .66, .14), ('fx_frost', A(0, 0, .035), 1.0, .14)):
     m.bone(n, c, c + Z * .3, 'root')
@@ -684,7 +686,7 @@ for q in (1, -1):
     t = np.linspace(0, 1, 33)
     c = A(q * .95, -1.75, 1.75)
     lay = lambda R: c + np.stack([0 * a, -R * cos(a), R * sin(a)], 1)
-    w = .55 * sin(pi * np.minimum(t * .9 + .06, 1)) ** .8
+    w = .55 * sin(pi * np.minimum(t * .97 + .03, 1)) ** .8
     v = np.concatenate([lay(1.95 - w), lay(1.95 - w * .4), lay(1.95)])
     f = [(j * 33 + i, j * 33 + i + 1, (j + 1) * 33 + i + 1, (j + 1) * 33 + i) for j in range(2) for i in range(32)]
     col = np.concatenate([np.column_stack([np.tile(rgb(c_), (33, 1)), al * np.minimum(1, .1 + 1.5 * t)]) for c_, al in ((C2, 0), (C2, .85), (C0, 1))])
@@ -766,8 +768,8 @@ def beast(L, ch, loop=False):
                 p[f'{b}{i}'] = tuple(out_ * o + A(cl(-w[1] * 120 - r[0] * .8, 24), cl(w[0] * 120, 20), 0) * (.7 + .3 * j))
         for i, b in enumerate(trunk):
             g_ = max(f - 2 * i, 0) if not loop else (f - 2 * i) % L
-            k = .4 + .12 * i
-            p[b] = (T_['trunk'][f][0] * k + T_['curl'][f][0] * max(0, i - 1) / 3 + cl(-vs[g_][0] * 2.2, 18) + 2.4 * sin(ph - .55 * i) * e,
+            k = .55
+            p[b] = (T_['trunk'][f][0] * k + T_['curl'][f][0] * i / 8 + cl(-vs[g_][0] * 2.2, 18) + 2.4 * sin(ph - .55 * i) * e,
                     T_['trunk'][f][1] * k, T_['trunk'][f][2] * k + cl(-vs[g_][2] * 2.2, 18) + 4.0 * sin(ph + .9 - .55 * i) * e)
         for i, b in enumerate(tail):
             g_ = max(f - 2 * i, 0) if not loop else (f - 2 * i) % L
@@ -827,7 +829,7 @@ def attack(f):
 
 lift = lambda y, z: (0, y, z)
 play('attack', ATT, attack, hit=HITF, ik={
-    'f.L': {0: 1, 11: 1, 15: 0, 26: 0, SLAM: 1, ATT: 1}, 'f.R': {0: 1, 10: 1, 14: 0, 26: 0, SLAM: 1, ATT: 1},
+    'f.L': {0: 1, 14: 1, 17: 0, 26: 0, SLAM: 1, ATT: 1}, 'f.R': {0: 1, 13: 1, 16: 0, 26: 0, SLAM: 1, ATT: 1},
     'h.L': {0: lift(0, 0)}, 'h.R': {0: lift(0, 0)}})
 c_ = m.clips['attack']['ik']                   # the front feet land a long step ahead, the hind feet follow, then all walk home
 c_['f.L'].update({24: 0})
@@ -879,4 +881,4 @@ for k, st in STEP.items():
     m.clips['attack']['ik'][k] = d
 
 if __name__ == '__main__':
-    m.finish(ao=.42, ao_tint='#3a4f9a', ao_dist=.40, card=dict(clip='attack', frame=22, yaw=38, pitch=4, zoom=1.12))
+    m.finish(ao=.42, ao_tint='#2f6a60', ao_dist=.40, card=dict(clip='attack', frame=18, yaw=36, pitch=12, zoom=1.22, shift=(-.115, .035)))

@@ -1,6 +1,6 @@
-"""Kaleida, Mirror Harlequin: a tall trickster in black and white, with six gilded mirrors spread behind like a fan.
+"""Kaleida, Mirror Harlequin: a tall trickster in violet and white, with six gilded mirrors spread behind like a fan.
 
-Everything about the figure is counterchanged: what is black on one side is white on the other. The diamonds of the coat
+Everything about the figure is counterchanged: what is dark violet on one side is white on the other. The diamonds of the coat
 are raised tiles on a gold ground (see `harlequin`). All motion is a function of time, keyed on every frame: `Rig` places
 hands and feet in the world, the mirrors fly between slots. Solid effects are modelled small and scaled up by their bone.
 """
@@ -9,12 +9,12 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from forge import *
 
-ACCENT = '#ff4fb4'
+ACCENT = '#ff6fd0'
 GLOW = 'glow:' + ACCENT
 GOLD0, GOLD1, GOLD2 = '#b8741a', '#f2b632', '#ffe48a'
-BLACK0, BLACK1, BLACK2 = '#0e0b16', '#1d1829', '#40385a'
-WHITE0, WHITE1 = '#ddd5ee', '#fffdfa'
-MAG0, MAG1, MAG2 = '#a3126c', '#ee2a9b', '#ff80c8'
+BLACK0, BLACK1, BLACK2 = '#1c0d3a', '#3a1d78', '#5f38ad'
+WHITE0, WHITE1 = '#d9ccf4', '#fffdff'
+MAG0, MAG1, MAG2 = '#4d2196', '#7d44d2', '#aa7cf0'
 WHITE, LIT = '#ffffff', '#ffd9f0'
 BOW = ['#ff3d92', '#ff8a3c', '#ffdc3c', '#3fdf8c', '#33b4ff', '#7d58ff']
 
@@ -409,7 +409,7 @@ for i in range(NB):
         rows.append(p + rot(TILT, (0, dy, 0)) * np.linspace(.2, 1, 6)[:, None])
     v = np.array(rows)
     g = loft([v[0], v[1], v[2]], thick=.012, sharp=30)
-    c = (WHITE1, WHITE0) if i % 2 == 0 else (MAG1, MAG0)
+    c = ('#cdb4f7', '#8f62dc') if i % 2 == 0 else (MAG1, MAG0)
     if i == NB // 2:
         c = (BLACK2, BLACK0)
     g.col[:, :3] = mix(c[1], c[0], smoothstep(np.linalg.norm(g.v - CN, axis=1), .08, .40))
@@ -1360,4 +1360,4 @@ if __name__ == '__main__':
                 print('NAN', k, len(g.v))
         print(sorted(((n, *k) for k, n in tally.items()), reverse=True)[:45])
         sys.exit()
-    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#3a2350', card=dict(clip='idle', frame=0, yaw=24, pitch=7, zoom=1.17, shift=(.045, .0)))
+    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#3a2360', card=dict(clip='idle', frame=0, yaw=24, pitch=7, zoom=1.17, shift=(.045, .0)))

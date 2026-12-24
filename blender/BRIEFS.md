@@ -257,140 +257,194 @@ ace** per genre that sets the look for the rest of the deck. Surfaces stay smoot
 
 ## Racer (hot rods that grew horns)
 
-- **torquebull** "Torquebull, Redline King". WIND, level 8, 3100 / 1900, melee, ace, 3.1 m, long and low. Half bull, half muscle car: smooth
-  lacquered body panels as muscles, an engine with chrome intakes rising from the shoulders, exhaust pipes that sweep back like a mane, horns of
-  chrome, headlight eyes, front legs with hooves, huge rear wheels in place of hind legs, two black racing stripes. Attack: the rear wheels burn
-  smoke, he rears like a dragster and shoots forward in a streak of light. Defend: skids side-on, tyre smoke and a wall of speed lines.
+- **torquebull** "Torquebull, Redline King". WIND, level 8, 3100 / 1900, melee, ace, 3.5 m. A mountain of a man (use `blender/human.py`) in armour of smooth lime
+  muscle-car panels with two black racing stripes: a helmet with chrome bull horns and an open, grinning face, an engine with chrome intakes on the
+  shoulders, exhaust pipes swept back like a mane, wheels as shoulder guards that spin up, a crankshaft as a two-handed hammer. Attack: the wheels burn
+  smoke, he drops into a sprinter's crouch and shoots forward horns first in a streak of light. Defend: skids side-on, tyre smoke and a wall of speed lines.
 
 ## Band (the loudest deck in the world)
 
-- **amplifex** "Amplifex, Lord of the Encore". DARK, level 8, 2900 / 2200, ranged, ace, 3.6 m. A stage that became a giant: a lion-maned
-  singer whose mane is a fan of organ pipes, shoulders of round speaker cones that pump with the beat, a long coat with piano-key hem, boots like flight
-  cases, and a double-necked guitar shaped like a battle axe. Magenta lacquer, black, chrome. Attack: windmill strike on the strings, the
+- **amplifex** "Amplifex, Lord of the Encore". DARK, level 8, 2900 / 2200, ranged, ace, 3.6 m. A giant of a rock singer (use `blender/human.py`): a wild lion's mane of
+  big smooth magenta locks, sharp eye make-up, a long magenta lacquer coat with piano-key hem and high collar, round speaker cones as shoulders that pump
+  with the beat, boots like flight cases, a double-necked guitar shaped like a battle axe. Attack: windmill strike on the strings, the
   speakers swell, three rings of sound in magenta light roll out and the last one breaks like a wave. Defend: speakers stack up into a wall,
   an equaliser of light rises and falls.
 
 ## Western (a frontier at the end of the world)
 
-- **buzzardane** "Buzzardane, Marshal of the Last Mile". WIND, level 8, 2800 / 2300, ranged, ace, 3.5 m. A tall hunched vulture marshal: a
-  very wide hat, a long pale leather coat that opens like wings, a soft round feather collar, a calm hooked beak, a star badge, spurs that
-  ring, a lasso of light on one hip and a long silver revolver with an engraved barrel. Sand and cream leather, turquoise and silver.
-  Attack: a still moment while a tumbleweed rolls by, a draw too quick to see, one shot that becomes a sun with a trail of dust. Defend: the
-  lasso spins round him as a ring of light, the coat closes like a wing.
+- **buzzardane** "Buzzardane, Marshal of the Last Mile". WIND, level 8, 2800 / 2300, ranged, ace, 3.5 m. A tall weathered marshal (use `blender/human.py`): a very wide
+  hat, a grey moustache, one eye in shadow, a long pale leather coat that opens like wings, a soft round vulture-feather collar, a star badge, spurs that ring,
+  a lasso of light on one hip and a long silver revolver with an engraved barrel. Sand and cream leather, turquoise and silver. Attack: a still moment while a
+  tumbleweed rolls by, a draw too quick to see, one shot that becomes a sun with a trail of dust. Defend: the lasso spins round him as a ring of light, the coat closes like a wing.
 
-# Fifth wave: the six new genres grow to six monsters each
+# The human wave
 
-Two small, two medium and two aces in every deck, as in the other ten. The signature ace of the fourth wave sets the material and the
-humour; open its script and its picture first. All rules of the first section (main colour) and of `blender/README.md` hold.
+The project owner's wish: **more human-shaped monsters.** People with real faces, hands and a stance: knights, dancers, captains,
+duellists. Rules for all of them:
+
+- Start from the shared figure in `blender/human.py` (body, face, hands, hair, skeleton) and dress it. Do not invent a new body.
+- Human proportions: small monsters about 5.5 heads tall, medium 6.5, aces 7.5 and broader. All are grown-ups.
+- The face is open and readable from the front and in the battle camera: large eyes, clear brows, one strong expression. No full
+  helmets unless the design says so. Hair is made of a few big smooth locks, never of strands.
+- Fully dressed in practical, characterful costumes; armour that would protect. Strength and elegance, nothing revealing.
+- One big idea per silhouette (a hat, a weapon, a cape), then three or four clean details. Main colour of the deck as always.
+- All designs, names and signs are our own.
+
+## Heroes of the first ten decks (one more monster for each)
+
+### Dragon
+- **dravenna** "Dravenna, Dragonscale Lancer". FIRE, level 6, 2400 / 1700, melee, medium, 2.5 m. A proud woman in crimson scale armour, short horns on
+  her circlet, a long black braid, a cape cut like a dragon's wing, a great lance whose guard is an open dragon jaw. Attack: leaps high, comes down
+  lance first in a spiral of fire. Defend: kneels and folds the wing cape around herself.
+
+### Magician
+- **arcandre** "Arcandre, Apprentice of Twelve Stars". LIGHT, level 4, 1700 / 1400, ranged, small, 1.8 m. A cheeky young man in a violet coat that is too
+  long, tousled silver hair, a scarf with star ends, twelve little star lights circling him, a wand as long as an arm. Attack: draws a star in the
+  air with the wand, all twelve lights shoot through it. Defend: the lights link up to a constellation shield.
+
+### Fish
+- **maridelle** "Maridelle, Tidecaller Captain". WATER, level 6, 2300 / 2000, melee, medium, 2.5 m. A sea captain with wavy white hair, a wide blue hat with
+  a manta-shaped brim, a long ocean-blue coat, boots, a sabre of clear water in a coral guard. Attack: three steps on a wave, one wide cut that
+  breaks as surf. Defend: a wall of water rises, her hand flat against it.
+
+### Tech
+- **kaizuro** "Kaizuro, White Circuit Samurai". LIGHT, level 6, 2500 / 1600, melee, medium, 2.6 m. A calm swordsman in smooth white plates over
+  a black suit, topknot, visor pushed up, one mechanical arm, a sheath as long as he is; thin cyan light lines. Attack: hand on the hilt, stillness, one
+  cut of light, the sword clicks back. Defend: the blade upright, a white hexagon screen.
+
+### Sports
+- **strikara** "Strikara, Ace of the Court". WIND, level 4, 1800 / 1200, ranged, small, 1.9 m. A volleyball captain in an orange kit with white
+  trim and a dark band, high ponytail, knee pads, taped fingers, a big grin. Attack: toss, run-up, jump, a smash that turns the ball into a comet.
+  Defend: a low dig on both forearms, a ring of air.
+
+### Myth
+- **heliandros** "Heliandros, Bearer of the Dawn Spear". LIGHT, level 5, 2100 / 2200, melee, medium, 2.6 m. A bronze-skinned hero with curly dark hair and a
+  laurel of gold leaves, a golden breastplate over a white tunic with honey-gold cloak, a round shield like the sun, a long spear. Attack: shield up, a
+  running thrust with a ray of light. Defend: the shield grows to a sun disc.
+
+### Undead
+- **hollowmere** "Hollowmere, Knight Without a Grave". DARK, level 6, 2400 / 1800, melee, medium, 2.6 m. A pale noble knight with long white hair and calm
+  glowing jade eyes, old jade-green plate with a torn cloak that ends in mist, a broken greatsword whose missing half is jade fire. Attack: drags the
+  sword, one rising cut of cold fire. Defend: turns half to mist behind the planted sword.
+
+### Garden
+- **rosabriar** "Rosabriar, Knight of Thorns". EARTH, level 4, 1900 / 1600, melee, medium, 2.5 m. A woman in leaf-green armour of overlapping smooth leaves,
+  auburn hair in a crown braid with one red rose, a rapier grown from a thorn, a shield that is a closed bud. Attack: a dance step, the rapier
+  draws a whip of briars. Defend: the bud shield opens to a huge rose.
+
+### Dino
+- **tarrok** "Tarrok, Fossil Hunter". EARTH, level 5, 2200 / 1700, melee, medium, 2.6 m. A broad tracker with a red-brown beard and painted cheeks, a dinosaur
+  skull worn as a hood above his face, chestnut leather, a bone axe on a long shaft, a necklace of smooth teeth. Attack: throws the axe in a curve and
+  catches it. Defend: plants the axe, a rib cage of light closes round him.
+
+### Shadow
+- **shizuren** "Shizuren, Blade of the New Moon". DARK, level 5, 2200 / 1500, melee, medium, 2.4 m. A swift shadow warrior in midnight indigo wraps, a pale half-mask pushed to
+  the side of the head, black bob hair, a very long scarf, a pair of crescent blades. Attack: vanishes into the scarf, crosses the target twice, two crescents
+  hang in the air. Defend: the scarf circles, four faint copies.
 
 ## Candy (everything is dessert)
 
-- **jellop** "Jellop, Wobble Cub". WATER, level 3, 1400 / 1700, melee, small, 1.2 m. A bear cub of clear pink jelly: you see a strawberry
-  heart glow inside; round ears, stubby paws, a paper cake cup worn as a skirt, a mint leaf behind one ear. Everything on it wobbles
-  late. Attack: squashes flat, springs up and body-slams, a ring of jelly drops flies out. Defend: melts into a smooth dome, the heart stays lit inside.
-- **pretzelot** "Pretzelot, Knight of the Salted Knot". EARTH, level 4, 1700 / 1300, melee, small, 1.5 m. A thin proud knight whose body
-  is one glossy twisted pretzel knot; pink sugar-glaze armour, a wafer shield, a lance that is a striped candy cane, a cream plume.
-  Attack: three quick lunges in one move, sugar crystals spark. Defend: plants the wafer shield, the knot tightens.
-- **macarella** "Macarella, Duchess of Layers". LIGHT, level 5, 2000 / 2200, ranged, medium, 2.2 m. A dancer in a wide dress of stacked pink
-  macarons with cream between, a tall whipped-cream hairdo with a sugar pearl crown, spun-sugar sleeves, a fan of wafer leaves.
-  Attack: a pirouette sends macarons out as spinning discs. Defend: the layers of the dress close over her like a shell.
-- **gumbolt** "Gumbolt, Candy Machine Golem". THUNDER, level 6, 2400 / 1800, melee, medium, 2.6 m. A broad golem built around a glass globe
-  full of coloured gumballs; pink enamel body, a chrome crank as one arm, a coin slot as mouth, boots of toffee. The balls tumble when it moves.
-  Attack: cranks itself up and pours out a rolling flood of gumballs. Defend: blows one huge pink bubble round itself.
-- **soufflare** "Soufflare, the Rising Dragon". FIRE, level 7, 2800 / 2300, ranged, ace, 3.3 m. A long soft dragon baked from pink souffle: a
-  body of puffed golden-pink rings out of white ribbed dishes, wings of thin caramel glass, icing-sugar snow on its back, a spoon-shaped tail. It
-  swells when it breathes in. Attack: rises to double height and breathes a cone of hot caramel ribbons. Defend: collapses softly into its dish and shuts the lid.
+- **jellop** "Jellop, Wobble Cub". WATER, level 3, 1400 / 1700, melee, small, 1.2 m. The creature of the deck. A bear cub of clear pink jelly: a strawberry
+  heart glows inside; round ears, stubby paws, a paper cake cup as a skirt, a mint leaf behind one ear. Everything on it wobbles
+  late. Attack: squashes flat, springs up, body-slams, a ring of jelly drops. Defend: melts into a smooth dome, the heart stays lit.
+- **pretzelot** "Pretzelot, Knight of the Salted Knot". EARTH, level 4, 1700 / 1300, melee, small, 1.8 m. A thin, very proud young knight with a cream-swirl
+  quiff, pink sugar-glaze armour with pretzel knots as shoulders, a wafer shield, a striped candy-cane lance. Attack: three quick lunges, sugar
+  crystals spark. Defend: plants the wafer shield, a pretzel of light ties round him.
+- **macarella** "Macarella, Duchess of Layers". LIGHT, level 5, 2000 / 2200, ranged, medium, 2.4 m. An elegant lady in a wide dress of stacked pink
+  macarons with cream between, a tall whipped-cream hairdo with a sugar-pearl crown, long gloves, a fan of wafer leaves. Attack: a pirouette sends macarons
+  out as spinning discs. Defend: the layers of the dress close over her like a shell.
+- **gumbolt** "Gumbolt, Bubblegum Brawler". THUNDER, level 6, 2400 / 1800, melee, medium, 2.7 m. A huge friendly strongman with a curled moustache, pink apron
+  over a striped shirt, a glass gumball machine strapped to his back that feeds two giant chewing-gum gloves. Attack: turns the crank, one fist swells to the size
+  of a cart and lands. Defend: blows a huge pink bubble round himself.
+- **soufflara** "Soufflara, the Flame Patissiere". FIRE, level 7, 2800 / 2300, ranged, ace, 3.3 m. The grand master of the kitchen: a tall woman in a
+  long pink chef's coat with gold buttons, a hat that rises like a souffle, a whisk as tall as a staff with caramel fire in it, sugar-glass ribbons behind
+  her. Attack: whisks a storm of hot caramel and throws it. Defend: a silver dome closes over her.
 
 ## Clockwork (steam, springs and polished copper)
 
-- **tickit** "Tickit, Pocket-Watch Mouse". LIGHT, level 3, 1300 / 1700, melee, small, 1.0 m. A round mouse whose body is an open pocket watch:
-  copper case, cream dial on the belly with moving hands, dial-ring ears, a chain as tail with the winding key at the end. Attack: winds its own
-  key, then dashes in a whirl of clock hands. Defend: the watch lid snaps shut over it, engraved with a neat rosette.
-- **sprocket** "Sprocket, Spring-Heeled Hare". WIND, level 4, 1800 / 1200, melee, small, 1.6 m. A lanky copper hare on two great coil springs
-  instead of hind legs, long ears of folded sheet copper, goggles, a little leather waistcoat with brass buttons. Attack: coils right down,
-  leaps out of the picture and lands with both feet, springs ringing. Defend: springs lock, ears fold to a shield.
+- **tickit** "Tickit, Pocket-Watch Mouse". LIGHT, level 3, 1300 / 1700, melee, small, 1.0 m. The creature of the deck. A round mouse whose body is an open
+  pocket watch: copper case, cream dial on the belly with moving hands, a chain as tail with the winding key. Attack: winds its own key, dashes in a whirl
+  of clock hands. Defend: the engraved lid snaps shut over it.
+- **sprocket** "Sprocket, Spring-Heeled Courier". WIND, level 4, 1800 / 1200, melee, small, 1.8 m. A messenger girl of twenty with copper-red curls, goggles, a leather
+  waistcoat, a satchel of brass tubes, and boots on two great coil springs. Attack: coils down, leaps out of the picture, lands with both feet,
+  springs ringing. Defend: springs lock, the satchel unfolds to a shield.
 - **gyrelle** "Gyrelle, Orrery Dancer". DARK, level 5, 2100 / 2100, ranged, medium, 2.4 m. A porcelain-faced automaton dancer inside three
-  turning copper rings with planets on them; skirt of overlapping gear teeth, one glass music box in the chest. Attack: the rings spin up and throw
-  their planets in curves. Defend: the rings lay themselves round her as a turning sphere.
-- **pistonk** "Pistonk, Boiler Gorilla". EARTH, level 6, 2500 / 1700, melee, medium, 2.6 m. A gorilla with huge piston arms, a pressure gauge on
-  the chest whose needle really climbs, a small chimney on each shoulder, rivets in clean rows, leather palms. Attack: the needle goes to red, both
-  arms hammer down, steam rings. Defend: crosses the arms, a round hatch closes before him.
-- **zeppelord** "Zeppelord, Admiral of the Copper Sky". WIND, level 7, 2700 / 2500, ranged, ace, 3.4 m. A whale-shaped airship that is alive:
-  a smooth copper hull with panel seams, a row of lit portholes, silk fins, propellers at the tail, a captain's gondola with a brass telescope
-  underneath, ropes and little flags. It hovers. Attack: turns broadside, the portholes open one by one and fire copper stars. Defend: lets out a bank of
-  steam and wraps the silk fins round itself.
+  turning copper rings with planets; a skirt of overlapping gear teeth, a glass music box in the chest. Attack: the rings spin up and throw
+  their planets in curves. Defend: the rings turn round her as a sphere.
+- **pistonne** "Pistonne, Boilerplate Boxer". EARTH, level 6, 2500 / 1700, melee, medium, 2.5 m. A strong engineer with cropped hair and soot on one cheek, copper
+  breastplate with a pressure gauge whose needle climbs, rolled sleeves, two huge piston gauntlets with little chimneys. Attack: the needle goes to red, a
+  double punch, steam rings. Defend: crosses the gauntlets, a round hatch closes before her.
+- **zeppelord** "Zeppelord, Admiral of the Copper Sky". WIND, level 7, 2700 / 2500, ranged, ace, 3.4 m. A tall admiral with white side-whiskers and a monocle, a
+  long copper-braided coat, a harness that carries a small rigid airship above his shoulders like wings, a brass telescope that is a cannon. He hovers a hand's width.
+  Attack: extends the telescope, copper stars fire. Defend: the airship swings in front, a bank of steam.
 
 ## Arcade (the last boss of a game that never existed)
 
-- **pixipup** "Pixipup, Bonus Puppy". LIGHT, level 3, 1400 / 1600, melee, small, 1.1 m. A puppy of about forty chunky cyan cubes, big square
-  ears, one yellow ear cube, a collar with a coin, a tail that is three loose cubes in a row. Attack: hops, turns into a ball of blocks and bounces
-  three times. Defend: sits down behind a wall it builds of its own cubes.
-- **joystrix** "Joystrix, Control Owl". WIND, level 4, 1700 / 1400, ranged, small, 1.4 m. A round owl whose body is an arcade control panel: a
-  joystick with a red ball as crest, two big round glowing buttons as eyes, wings of layered keys, feet like coin trays. Attack: the
-  buttons flash in a combo and shoot three rounds of light. Defend: the wings shut over the panel like a cabinet door.
-- **glitchara** "Glitchara, Corrupted Heroine". DARK, level 5, 2200 / 1900, melee, medium, 2.3 m. A block-built swordswoman whose left half has
-  slipped: slices of her are shifted sideways, with magenta and yellow edges; a scarf of falling cubes, a sword made of a loading bar. She
-  jumps between poses. Attack: vanishes in slices, appears behind the target, one wide cut. Defend: splits into three flickering copies.
-- **tetrakong** "Tetrakong, Stack Colossus". EARTH, level 6, 2400 / 2000, melee, medium, 2.7 m. A big ape made of large interlocking block
-  pieces in cyan shades, every piece with a bevel and its own simple pattern, fists of four cubes each, a flag on his back. Attack: pulls a block tower
-  out of the ground and throws it. Defend: takes himself apart and stacks up as a solid cube.
-- **vectorion** "Vectorion, Lord of the Light Grid". THUNDER, level 7, 2800 / 2200, ranged, ace, 3.3 m. A manta of flat cyan planes with glowing
-  edges, like an early vector game made solid: clean triangles and hexagons, a cockpit gem, wings that fold along straight lines, four small
-  escort shapes around it. Attack: draws a grid on the floor and fires straight light along its lines. Defend: folds to a closed crystal.
+- **pixipup** "Pixipup, Bonus Puppy". LIGHT, level 3, 1400 / 1600, melee, small, 1.1 m. The creature of the deck. A puppy of about forty chunky cyan cubes, big square
+  ears, one yellow ear cube, a collar with a coin. Attack: turns into a ball of blocks and bounces three times. Defend: sits behind a wall of its own cubes.
+- **joystrix** "Joystrix, Combo Queen". WIND, level 4, 1700 / 1400, ranged, small, 1.8 m. A cheeky fighter with a cyan side-cut, big headphones, a short jacket over a
+  jumpsuit, gauntlets that are arcade control panels with a joystick and round lit buttons. Attack: hammers a combo on her own gauntlet, three rounds of
+  light shoot out. Defend: crosses the gauntlets, a "ready" bar of light fills.
+- **glitchara** "Glitchara, Corrupted Heroine". DARK, level 5, 2200 / 1900, melee, medium, 2.4 m. A swordswoman in cyan armour whose left side has
+  slipped: slices of her are shifted sideways, with magenta and yellow edges; a scarf that ends in falling cubes, a sword made of a loading bar. She
+  jumps between poses. Attack: vanishes in slices, appears behind the target, one wide cut. Defend: three flickering copies.
+- **blockard** "Blockard, Stack Builder". EARTH, level 6, 2400 / 2000, melee, medium, 2.7 m. A cheerful giant of a builder with a square beard, cyan armour made of large bevelled
+  blocks, a hard hat, a hammer whose head is a single huge cube. Attack: hammers the ground, a block tower shoots up under the target. Defend: blocks fall and
+  stack to a wall before him.
+- **vectorion** "Vectorion, Pilot of the Light Grid". THUNDER, level 7, 2800 / 2200, ranged, ace, 3.3 m. A pilot in a sleek cyan suit with glowing seams, a clear visor
+  with a sharp face behind it, two flat triangular wings of light, a disc in each hand. Attack: draws a grid on the floor and sends both discs along its
+  lines. Defend: the wings fold to a closed crystal.
 
-## Racer (hot rods that grew horns)
+## Racer (chrome, lacquer and speed)
 
-- **zipperoo** "Zipperoo, Scooter Kangaroo". WIND, level 3, 1500 / 1400, melee, small, 1.5 m. A small kangaroo grown together with a round scooter:
-  one big front wheel for feet, lime enamel fairing as chest, a headlight in the pouch, handlebar ears, a chequered scarf. Attack: a wheelie, then
-  a spinning tail sweep with a ring of tyre smoke. Defend: turns the fairing forward and ducks.
-- **dragstrike** "Dragstrike, Quarter-Mile Lizard". FIRE, level 4, 1800 / 1200, melee, small, 1.1 m tall and very long. A low, needle-long lizard
+- **dragstrike** "Dragstrike, Quarter-Mile Lizard". FIRE, level 4, 1800 / 1200, melee, small, 1.1 m tall and long. The creature of the deck. A low, needle-long lizard
   built like a dragster: tiny front wheels, two fat rear wheels, an open engine with eight chrome pipes along the spine, a parachute pack at the
-  tail. Attack: flames from all pipes, one straight shot. Defend: the parachute opens before it as a round shield.
-- **turbantula** "Turbantula, Nitro Weaver". DARK, level 5, 2200 / 1800, melee, medium, 2.2 m. A spider whose eight legs end in small slick tyres,
-  body like a rally car shell with roll cage and a row of eight headlights, turbo fans at the sides. Attack: circles the target drifting, leaves a
-  web of tyre marks that lights up. Defend: tucks the legs, spins on the spot behind a wall of smoke.
-- **axelotl** "Axelotl, Pit-Crew Chief". WATER, level 6, 2300 / 2100, melee, medium, 2.4 m. A cheerful broad axolotl mechanic in lime overalls, gills
-  like glowing exhaust flames, a tyre over one shoulder, a wrench as long as itself, tool belt, cap turned back. Attack: rolls the tyre, then swings the
-  wrench after it. Defend: a hydraulic jack lifts a car bonnet up as shield.
-- **aerofalk** "Aerofalk, Slipstream Baron". WIND, level 7, 2900 / 2000, ranged, ace, 3.0 m, wings wide. A falcon that is a single-seat racer: nose
-  cone beak, front wing as claws, rear wing as tail, polished lime body panels as feathers with number plates and thin black pinstripes, turbine
-  shoulders. Attack: climbs, folds its wings, dives with a cone of air that breaks in a ring. Defend: spreads all flaps, the air bends round it.
+  tail. Attack: flames from all pipes, one straight shot. Defend: the parachute opens as a round shield.
+- **zipperine** "Zipperine, Midnight Courier". WIND, level 3, 1500 / 1400, melee, small, 1.8 m. A nimble rider in a lime jacket with black stripes, open-face helmet with
+  cat-eye goggles, a chequered scarf, roller boots with one lit wheel each. Attack: a run-up, a sliding spin kick with a ring of tyre smoke. Defend: crouches behind
+  her turned-up number plate shield.
+- **driftara** "Driftara, Queen of the Hairpin". DARK, level 5, 2200 / 1800, melee, medium, 2.4 m. A cool driver in a lime-and-black racing suit, long dark hair in the
+  wind, shoulder pieces like car wings, a steering wheel that is a bladed ring. Attack: drifts in a half circle round the target, the tyre marks light up, throws the ring.
+  Defend: spins on the spot behind a wall of smoke.
+- **axelle** "Axelle, Pit-Crew Chief". WATER, level 6, 2300 / 2100, melee, medium, 2.5 m. A strong mechanic in lime overalls, cap turned back, freckles, a tyre over one
+  shoulder, a wrench as long as herself. Attack: rolls the tyre, swings the wrench after it. Defend: a jack lifts a car bonnet up as a shield.
+- **aerofalk** "Aerofalk, Slipstream Baron". WIND, level 7, 2900 / 2000, ranged, ace, 3.2 m. A lean aristocrat of speed: swept-back silver hair, a lime flight suit with
+  body-panel armour, wings made of polished front and rear spoilers, turbine shoulders, a falcon crest. Attack: climbs, folds his wings, dives with a cone of air. Defend:
+  spreads all flaps, the air bends round him.
 
 ## Band (the loudest deck in the world)
 
-- **maracub** "Maracub, Shake Twins". EARTH, level 3, 1300 / 1700, melee, small, 1.2 m. Two small round bear cubs back to back, each body a
-  magenta maraca with painted zigzag bands, handles as tails, tiny sombreros without any real emblem. They always move against each other. Attack: a rolling
-  double shake, beads and notes fly. Defend: stand on each other and rattle up a ring of beads.
-- **tamborine** "Tamborine, Jingle Imp". WIND, level 4, 1700 / 1300, melee, small, 1.5 m. A light-footed imp dancing with a tambourine as big
-  as she is; discs of brass along her sleeves, boots and horns, a magenta ruffled dress, ribbon tail. Attack: throws the tambourine, it rings, comes
-  back. Defend: spins it before herself until it looks like a disc of light.
-- **violynx** "Violynx, String Duellist". LIGHT, level 5, 2100 / 2100, melee, medium, 2.2 m. An elegant lynx on two legs whose chest is a violin body
-  in magenta lacquer, strings from throat to belt, tail like a scroll, tailcoat, the bow carried as a rapier. Attack: one long note across the
-  strings, then a lunge with a ribbon of music lines. Defend: draws the bow over itself, a circle of staves.
-- **basshound** "Basshound, Low-End Bruiser". DARK, level 6, 2500 / 1700, melee, medium, 2.5 m. A massive bloodhound with a double bass on his back
-  like a shell, long velvet ears, studded magenta collar, paws like drum heads that light up when he steps. Attack: rears and drops both paws, the floor
-  waves. Defend: lies down behind the double bass, deep rings of sound.
-- **organthem** "Organthem, Cathedral of Thunder". THUNDER, level 7, 2700 / 2600, ranged, ace, 3.5 m. A phantom organist grown into a giant
-  pipe organ on six legs: chrome pipes in two swept fans, three rows of keys as ribs, a magenta velvet curtain as cloak, a small tall-hatted head without face,
-  four white-gloved hands. Attack: all hands strike, the pipes flash in a run and thunder comes down. Defend: the curtain falls and closes.
+- **maracub** "Maracub, Shake Twins". EARTH, level 3, 1300 / 1700, melee, small, 1.2 m. The creature of the deck. Two small round bear cubs back to back, each body a
+  magenta maraca with painted zigzag bands, handles as tails. They always move against each other. Attack: a rolling double shake, beads and notes
+  fly. Defend: they stand on each other and rattle up a ring of beads.
+- **tamborine** "Tamborine, Jingle Dancer". WIND, level 4, 1700 / 1300, melee, small, 1.8 m. A light-footed dancer with a tambourine as big as her arm span, brass
+  discs along sleeves and boots, a magenta ruffled skirt over leggings, dark curls, ribbons. Attack: throws the tambourine, it rings, comes
+  back. Defend: spins it until it looks like a disc of light.
+- **violynx** "Violynx, String Duellist". LIGHT, level 5, 2100 / 2100, melee, medium, 2.4 m. An elegant violinist in a magenta tailcoat, slicked blond hair, a narrow mask with
+  lynx ears, a violin on the arm like a buckler, the bow carried as a rapier. Attack: one long note, then a lunge with a ribbon of music lines. Defend: draws
+  the bow, a circle of staves.
+- **bassimund** "Bassimund, Low-End Bruiser". DARK, level 6, 2500 / 1700, melee, medium, 2.7 m. A massive calm man with a long beard in three braids, a sleeveless magenta coat, a
+  double bass that he swings like a hammer. Attack: plucks one string, lifts the bass, brings it down, the floor waves. Defend: kneels behind the bass, deep rings of sound.
+- **organthem** "Organthem, Phantom of the Pipes". THUNDER, level 7, 2700 / 2600, ranged, ace, 3.5 m. A tall phantom organist with a white half-mask, a magenta velvet cloak like a stage
+  curtain, chrome organ pipes in two swept fans behind the shoulders, keys floating before white-gloved hands. Attack: both hands strike, the pipes flash in a run,
+  thunder comes down. Defend: the curtain falls and closes.
 
 ## Western (a frontier at the end of the world)
 
-- **tumbleo** "Tumbleo, Rolling Rascal". WIND, level 3, 1400 / 1600, melee, small, 1.1 m. A tumbleweed with a bandit in it: a neat ball of smooth
-  woven loops, two bright eyes over a turquoise neckerchief, stick arms, a tiny hat on top. Attack: rolls, bounces, bursts out in all directions.
+- **tumbleo** "Tumbleo, Rolling Rascal". WIND, level 3, 1400 / 1600, melee, small, 1.1 m. The creature of the deck. A tumbleweed bandit: a neat ball of smooth
+  woven loops, two bright eyes over a turquoise neckerchief, stick arms, a tiny hat. Attack: rolls, bounces, bursts out in all directions.
   Defend: pulls itself in to a tight woven ball.
-- **cactolt** "Cactolt, Quickdraw Sprout". EARTH, level 4, 1700 / 1400, ranged, small, 1.5 m. A pale sand-coloured cactus gunslinger with smooth
-  ribs, a pink flower under the hat, a poncho, two holsters with peashooter pistols, thin moustache of thorns. Attack: twirls both pistols and shoots two rows
-  of thorns. Defend: poncho over the shoulder, thorns out.
-- **rattlejack** "Rattlejack, Card-Sharp Serpent". DARK, level 5, 2200 / 1900, ranged, medium, 2.3 m. A cream rattlesnake raised up in a
-  gambler's waistcoat, coils below, sleeve garters on two thin arms, a fan of blank-backed cards with our own signs, dice as the rattle. Attack: cuts the
-  pack and throws five cards in a fan. Defend: the cards stand up as a round wall.
-- **bisoncho** "Bisoncho, Stampede Rancher". EARTH, level 6, 2500 / 1800, melee, medium, 2.7 m. A bison on hind legs with a great soft sand mane, a striped
-  poncho, horns capped in silver, a fence post on his shoulder as club, boots with turquoise stitching. Attack: scrapes, charges, the shapes
-  of a dust herd run with him. Defend: drives the post in, fence rails spring up at both sides.
-- **dustalker** "Dustalker, the Pale Rider". DARK, level 7, 2900 / 2100, melee, ace, 3.4 m. A rider and horse of blowing sand in one body: the horse
-  flows from smooth sand waves, the rider wears a long duster and a hat over a faceless light, a scythe-like branding iron with a plain ring
-  as sign, silver bridle. Attack: becomes a sandstorm, rides through the target, takes shape again behind it. Defend: horse rears, a wall of sand stands up.
+- **cactolt** "Cactolt, Quickdraw of Dry Creek". EARTH, level 4, 1700 / 1400, ranged, small, 1.8 m. A lanky gunslinger with a toothpick grin, a sand-coloured hat, a poncho with
+  smooth cactus ribs and thorn fringe, a pink flower in the hat band, two thorn-shooters. Attack: twirls both and shoots two rows of
+  thorns. Defend: poncho over the shoulder, thorns out.
+- **rattlejack** "Rattlejack, Card-Sharp". DARK, level 5, 2200 / 1900, ranged, medium, 2.4 m. A slim gambler in a cream waistcoat with snakeskin trim, a low flat hat, a thin moustache,
+  sleeve garters, a tame rattlesnake round the shoulders, a fan of cards with our own signs. Attack: cuts the pack, throws five cards in a fan. Defend: the cards stand up as a round wall.
+- **bisonna** "Bisonna, Stampede Rancher". EARTH, level 6, 2500 / 1800, melee, medium, 2.6 m. A broad-shouldered rancher with a long grey-blond plait, a coat with a great bison-fur
+  collar, silver-capped horns on her hat, a fence post on the shoulder. Attack: whistles, a dust herd runs with her as she charges. Defend: drives the
+  post in, fence rails spring up at both sides.
+- **dustalker** "Dustalker, the Pale Rider". DARK, level 7, 2900 / 2100, melee, ace, 3.4 m. A rider on a horse of blowing sand: the horse
+  flows from smooth sand waves, the rider is a gaunt pale man in a long duster, light in his eyes, a branding iron with a plain ring as a lance.
+  Attack: becomes a sandstorm, rides through the target, takes shape again behind it. Defend: the horse rears, a wall of sand stands up.
 
 ## Delivery
 
@@ -400,4 +454,6 @@ humour; open its script and its picture first. All rules of the first section (m
    flags, `node tools/web.mjs <slug>`, then the strips, then look at all of it, then commit. The `.blend` file is ignored on purpose; the
    script makes it again in a minute. Do not add `<slug>_card.webp`, `index.json` or any other file.
 4. `git pull --rebase origin <branch>` before each push. Never force-push. Open no pull request. No model names in commits.
-5. If anything refuses a commit or push, stop there, leave the files in place and report it.
+5. A push that fails with "fetch first", "non-fast-forward" or "cannot lock ref ... expected ..." only met another artist: pull and
+   push again, never forced. If a commit or push is refused for any other reason (permission, policy, secrets, file size), stop there,
+   leave the files in place and report it.
