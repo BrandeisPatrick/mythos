@@ -725,8 +725,12 @@ put('head', AT(pipe([visor(u, 1.0) for u in np.linspace(-1.03, 1.03, 15)], .036,
 put('head', AT(pipe([visor(u, 0.0) + A(0, -.004, 0) for u in np.linspace(-1.05, 1.05, 11)], .028, 'B', 12, 2)))
 # chimney crown
 put('head', AT(turn([(.165, .49), (.165, .535), (.135, .56)], 'I', 32, .012)))
-put('head', AT(turn(list(spline([(.128, .52), (.115, .60), (.122, .68), (.165, .77), (.215, .84), (.225, .865)], 3)) + [(.196, .872)], 'C', 40)))
-put('head', AT(turn([(.0, .70), (.10, .70), (.115, .74), (.150, .80), (.198, .868), (.205, .872)][::-1], 'N', 36, .004)))
+wall = lambda prof, key: paint(forge._stitch([np.column_stack([q * np.cos(np.arange(32) * TAU / 32), q * np.sin(np.arange(32) * TAU / 32), np.full(32, z)]) for q, z in prof], False, 60), key)
+put('head', AT(wall(spline([(.128, .52), (.115, .60), (.122, .68), (.165, .77), (.215, .84), (.225, .865)], 3), 'C')))
+g = wall([(.206, .885), (.196, .860), (.150, .790), (.105, .720), (.095, .690)], 'N')
+if np.sum(g.normals()[:, :2] * g.v[:, :2]) > 0:
+    g.f = [q[::-1] for q in g.f]
+put('head', AT(g))
 n = 8
 a = np.linspace(0, TAU, n * 10, endpoint=False)
 c = np.abs(np.cos(a * n / 2)) ** 1.6
@@ -1079,7 +1083,7 @@ def apply(P, s):
     for e in s['fx']:
         n, pos, R, sc = e(P) if callable(e) else e
         P.world(n, V(*pos), R)
-        P.scale[n] = sc
+        P.scale[n] = sc if np.isscalar(sc) else (sc[0], sc[2], sc[1])  # given as (x, y, z); the bone itself points up
 
 # ---------------------------------------------------------------- effects: flat shapes face -Y or lie on the ground, the clips place them
 
@@ -1165,7 +1169,7 @@ def cloud(parts, seg=14, rings=7):
     for p, r in parts:
         g = ball(r, seg, rings)
         t = smoothstep(g.normals() @ unit((-.35, -.25, .9)), -.75, .55)
-        g.col[:, :3] = mix('#8a7698', '#eee3da', t)
+        g.col[:, :3] = mix('#76688f', '#dcd2d0', t)
         g.col[:, 3] = 1
         g.mat, g.surf = 'fx', None
         o.append(g.move(*p))
@@ -1175,14 +1179,24 @@ def cloud(parts, seg=14, rings=7):
 for q in range(NST):
     e = fxb(f'fx_steam{q + 1}')
     e += cloud([((.02, .0, .10), .10), ((-.10 + .04 * (q % 2), .05, .27), .145), ((.10, -.05, .42), .185)])
-e = fxb('fx_cloud')  # a ring of steam that rolls out over the ground
-for i in range(16):
-    t = i * TAU / 16
-    r = .21 + .05 * (i % 2)
-    g = cloud([((math.cos(t), math.sin(t), .05), r)], 12, 6)[0]
-    g.v[:, 2] = np.maximum(g.v[:, 2], .012)
-    g.f = [q for q in g.f if max(g.v[i_, 2] for i_ in q) > .013]
-    e.append(g)
+e = fxb('fx_cloud')  # a rolling ring of steam in one piece, with even round lobes
+nu, nv, lobes = 108, 9, 18
+v, f = [], []
+for i in range(nu):
+    t = i * TAU / nu
+    b_ = abs(math.cos(t * lobes / 2)) ** .6
+    r = .175 + .045 * b_ + .035 * math.sin(t * 5 + .6)
+    for j in range(nv):
+        u = math.radians(-12 + 204 * j / (nv - 1))
+        q = 1 + r * math.cos(u) * 1.3
+        v.append((q * math.cos(t), q * math.sin(t), max(.012, r * 1.15 * math.sin(u))))
+f = [(i * nv + j, ((i + 1) % nu) * nv + j, ((i + 1) % nu) * nv + j + 1, i * nv + j + 1) for i in range(nu) for j in range(nv - 1)]
+g = Geo(v, f, sharp=180)
+if np.sum(g.normals()[:, 2]) < 0:
+    g.f = [q[::-1] for q in g.f]
+k = smoothstep(g.v[:, 2], .0, .25) * .6 + .4 * smoothstep(g.normals() @ unit((-.35, -.25, .9)), -.2, .8)
+g.col[:, :3] = mix('#62547e', '#dcd2d0', k)
+e.append(g)
 # rails of light, laid sleeper by sleeper
 RY, RS, NR = -1.15, 1.1, 4
 
@@ -1279,7 +1293,7 @@ def steam(s, n, at, f, t0, t1, size=1.0, lean=(0, 0, 0), rise=.6):
         w = float(smoothstep(t, 0, .35) * (1 - smoothstep(t, .5, 1))) * size * 1.25
         l_ = w * (1.15 - .25 * t)
         R = rot3(*lean)
-        s['fx'].append(lambda P: (f'fx_steam{n}', P.pt(*at) + R @ V(0, 0, rise * t ** .8 * size), R @ rot3(0, 0, 50 * t), (max(w, .02), max(l_, .02), max(w, .02))))
+        s['fx'].append(lambda P: (f'fx_steam{n}', P.pt(*at) + R @ V(0, 0, rise * t ** .8 * size), R @ rot3(0, 0, 50 * t), (max(w, .02), max(w, .02), max(l_, .02))))
 
 
 CHIM = ('head', (hx, hy, hz + .98))
