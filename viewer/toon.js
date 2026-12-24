@@ -6,8 +6,12 @@ const steps = new THREE.DataTexture(new Uint8Array([70, 70, 150, 255]), 4, 1, TH
 steps.minFilter = steps.magFilter = THREE.NearestFilter;
 steps.needsUpdate = true;
 
-function cel(kind, accent) {
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: steps, side: THREE.DoubleSide });
+// src is the material from the file: textured (finished models) or vertex coloured (drafts).
+function cel(kind, accent, src, geo) {
+  const m = new THREE.MeshToonMaterial({ vertexColors: !!geo.attributes.color, map: src.map, normalMap: src.normalMap,
+    gradientMap: steps, side: THREE.DoubleSide });
+  if (src.normalMap) m.normalScale.setScalar(0.8);
+  if (src.map) src.map.anisotropy = 8;
   const shine = { metal: 0.75, gem: 0.8, bone: 0.18, skin: 0.07 }[kind] ?? 0;
   m.onBeforeCompile = (s) => {
     s.uniforms.uShine = { value: shine };
@@ -16,15 +20,16 @@ function cel(kind, accent) {
       .replace('void main() {', 'uniform float uShine; uniform vec3 uRim;\nvoid main() {')
       .replace('#include <opaque_fragment>', `
         vec3 vd = normalize(vViewPosition);
-        float edge = 1.0 - clamp(dot(vd, normal), 0.0, 1.0);
+        vec3 gn = nonPerturbedNormal; // rim and metal bands follow the form, not the fine relief
+        float edge = 1.0 - clamp(dot(vd, gn), 0.0, 1.0);
         #if NUM_DIR_LIGHTS > 0
           vec3 ld = directionalLights[0].direction;
           float sp = dot(normalize(ld + vd), normal);
           // Painted metal: a dark horizon line and a bright sky band, as in inked card art.
-          float sky = reflect(-vd, normal).y;
+          float sky = reflect(-vd, normalize(mix(gn, normal, 0.35))).y;
           outgoingLight *= mix(1.0, 0.62 + 0.75 * smoothstep(0.18, 0.24, sky) - 0.3 * smoothstep(0.62, 0.66, sky) + 0.25 * smoothstep(-0.32, -0.38, sky), step(0.7, uShine));
           outgoingLight += uShine * (smoothstep(0.955, 0.965, sp) + 0.35 * smoothstep(0.86, 0.87, sp)) * mix(vec3(1.0), diffuseColor.rgb, 0.45);
-          outgoingLight += uRim * 0.38 * smoothstep(0.66, 0.7, edge) * smoothstep(-0.1, 0.35, normal.y + 0.3 * normal.x);
+          outgoingLight += uRim * 0.38 * smoothstep(0.66, 0.7, edge) * smoothstep(-0.1, 0.35, gn.y + 0.3 * gn.x);
         #endif
         #include <opaque_fragment>`);
   };
@@ -86,12 +91,12 @@ export async function loadMonster(url, info) {
       continue;
     }
     if (kind === 'glow') {
-      o.material = new THREE.MeshBasicMaterial({ vertexColors: true });
+      o.material = new THREE.MeshBasicMaterial({ vertexColors: !!o.geometry.attributes.color, map: o.material.map });
       o.material.color.setScalar(1.25);
-    } else o.material = cel(kind, accent);
+    } else o.material = cel(kind, accent, o.material, o.geometry);
     o.castShadow = o.receiveShadow = kind !== 'glow';
     softNormals(o.geometry);
-    const line = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, ink(size * 0.0042)) : new THREE.Mesh(o.geometry, ink(size * 0.0042));
+    const line = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, ink(size * 0.0026)) : new THREE.Mesh(o.geometry, ink(size * 0.0026));
     if (o.isSkinnedMesh) line.bind(o.skeleton, o.bindMatrix);
     line.frustumCulled = false;
     line.userData.line = true;
