@@ -23,9 +23,9 @@ for (const s of todo) {
     (d) => {
       const all = d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), kind = (p) => (p.getMaterial()?.getName() ?? '').split(':')[0], n = (l) => l.reduce((s, p) => s + p.getIndices().getCount() / 3, 0);
       const rest = all.filter((p) => !['cloth', 'fx'].includes(kind(p))), cloth = all.filter((p) => kind(p) === 'cloth'), much = n(cloth); // more than any cloak has: whole suits, which bear a little
-      if (much > 38000) for (const p of cloth) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 38000 / much, error: 0.0008 });
-      const ratio = Math.min(1, Math.max(56000 - n(all) + n(rest), 28000) / n(rest));
-      for (const p of rest) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: 0.0035 });
+      if (much > 46000) for (const p of cloth) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: 46000 / much, error: 0.0008 });
+      const ratio = Math.min(1, Math.max(74000 - n(all) + n(rest), 38000) / n(rest));
+      for (const p of rest) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error: 0.002 });
     },
     prune({ keepAttributes: true, keepLeaves: true }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality: 84, resize: [1536, 1536] }),

@@ -106,8 +106,11 @@ export function createVfx(scene, { small = false } = {}) {
   function strip(o) { const x = L.find((l) => l.life <= 0) ?? L.reduce((a, b) => (a.life < b.life ? a : b)); Object.assign(x, { wait: 0, ends: 1, ...o, life: o.time, next: 0 }); return x; }
   function bolt(from, to, c, w = 0.16, time = 0.22, wild = 0.13, wait = 0) { strip({ kind: 0, c, w, time, wait, draw(l, k) {
     if (clock.value < l.next) return; l.next = clock.value + 0.045;
-    const a = typeof from === 'function' ? from() : from, b = typeof to === 'function' ? to() : to, n = a.distanceTo(b) * wild; let x = 0, y = 0, z = 0;
-    for (let i = 0; i < S; i++) { const e = i / (S - 1), f = Math.sin(e * Math.PI) ** 0.5; x = x * 0.55 + rnd(-n, n); y = y * 0.55 + rnd(-n, n); z = z * 0.55 + rnd(-n, n); l.p[i].lerpVectors(a, b, e).add(V(x * f, y * f * 0.6, z * f)); }
+    const a = typeof from === 'function' ? from() : from, b = typeof to === 'function' ? to() : to, n = a.distanceTo(b) * wild, some = () => [rnd(-n, n), rnd(-n, n) * 0.6, rnd(-n, n)], z = [0, 0, 0], K = [z, some(), some(), some(), some(), z];
+    for (let i = 0; i < S; i++) { // a wandering line with fine teeth on it
+      const e = i / (S - 1), u = Math.min(4.999, e * 5), k = Math.floor(u), f = u - k, j = n * 0.3 * Math.min(1, e * 6, (1 - e) * 6), o = [0, 1, 2].map((q) => K[k][q] * (1 - f) + K[k + 1][q] * f + rnd(-j, j));
+      l.p[i].lerpVectors(a, b, e); l.p[i].x += o[0]; l.p[i].y = Math.max(0.05, l.p[i].y + o[1]); l.p[i].z += o[2];
+    }
     l.a = rnd(0.55, 1); } }); }
   function gust(o, c, { r, h, y = 0, turns = 1.2, w = 0.22, time = 0.9, wait = 0, a = 0.8, out = 0 }) { const s = rnd(TAU); strip({ kind: 1, c, w, time, wait, draw(l, k) {
     const mid = o(), head = k * 1.5; l.a = a * Math.sin(Math.min(1, k * 1.05) * Math.PI);
@@ -150,13 +153,13 @@ export function createVfx(scene, { small = false } = {}) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m), o = m.root.position.clone(), r = m.wide * 0.42, h = m.tall;
       const ring = (time, rate, f = 1.15, wait = 0) => each(time, rate * some, () => breath[k](around(o, r * rnd(0.75, 1.15)), c, s, f), wait);
       if (k === 'fire' || k === 'soul') { ring(0.9, 85); each(0.8, 30 * some, () => breath[k](body(m), c, s, 0.7), 0.5); }
-      if (k === 'bolt') { for (let i = 0; i < 5; i++) { const p = around(o, r * rnd(0.1, 1)); bolt(p.clone().add(V(rnd(-2, 2), 8.5, rnd(-2, 2))), p, c, 0.34 * s, 0.2, 0.07, i * 0.13); each(0.06, 160, () => breath.bolt(p, c, s, 1.1), i * 0.13); } each(1.1, 16, () => bolt(body(m), body(m), c, 0.1 * s, 0.14, 0.2), 0.25); each(0.9, 6, () => bolt(body(m), around(o, r * 1.5), c, 0.12 * s, 0.16, 0.16), 0.3); }
+      if (k === 'bolt') { for (let i = 0; i < 5; i++) { const p = around(o, r * rnd(0.1, 1)); bolt(p.clone().add(V(rnd(-2, 2), 8.5, rnd(-2, 2))), p, c, 0.3 * s, 0.2, 0.05, i * 0.13); each(0.06, 160, () => breath.bolt(p, c, s, 1.1), i * 0.13); } each(1.1, 14, () => bolt(body(m), body(m), c, 0.09 * s, 0.13, 0.16), 0.35); each(0.7, 5, () => { const p = body(m); bolt(p, V(p.x + rnd(-0.5, 0.5), 0.05, p.z + rnd(-0.5, 0.5)), c, 0.1 * s, 0.14, 0.12); }, 0.4); }
       if (k === 'water') { ring(0.35, 170, 1.25); ring(0.6, 40, 0.8, 0.35); for (let i = 0; i < 3; i++) gust(root(m), c, { r: r * 1.05, h: h * 0.95, w: 0.32 * s, time: 1.1, wait: i * 0.16, a: 1.1 }); }
       if (k === 'wind') { for (let i = 0; i < 6; i++) gust(root(m), c, { r: r * rnd(0.85, 1.25), h: h * rnd(0.6, 1), y: rnd(0.3), turns: 1.5, w: 0.2 * s, time: rnd(0.8, 1.2), wait: i * 0.13, a: 0.8 }); ring(1, 45, 0.9); }
       if (k === 'light') { for (let i = 0; i < 7; i++) ray(around(o, r * rnd(0.1, 1)), c, { h: h * 1.8, w: 0.3 * s, time: rnd(0.7, 1.2), wait: i * 0.09 }); ring(1.1, 45, 1); each(0.9, 28 * some, () => breath.light(body(m), c, s, 0.5), 0.4); }
       if (k === 'dark') { each(0.9, 38 * some, () => { const p = around(o, r * rnd(1, 1.7)); smoke(p, SOOT, s, V(o.x - p.x, 0.7, o.z - p.z).multiplyScalar(1.4)); }); ring(1, 40, 0.95, 0.2); each(0.7, 18 * some, () => ember(body(m), c, s, 0.7), 0.5); }
       if (k === 'earth') { each(0.12, 330 * some, () => { const p = around(o, r); breath.earth(p, c, s, 1.1); }); each(0.3, 60 * some, () => { const p = around(o, r); smoke(p, DUST, s, V(p.x - o.x, 0.35, p.z - o.z).multiplyScalar(1.8), 1.2); }); }
-      return { fire: 26, bolt: 34, light: 20 }[k] ?? 12;
+      return { fire: 24, bolt: 15, light: 16 }[k] ?? 12;
     },
     // Before the blow: the element gathers on the body.
     charge(m, time) {
@@ -175,7 +178,7 @@ export function createVfx(scene, { small = false } = {}) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m) * (0.85 + force * 0.2), n = Math.round(26 * force * some), low = V(p.x, 0.05, p.z);
       for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s, 1.15);
       if (k === 'fire' || k === 'soul') each(0.5 * force, 60 * some, () => breath[k](around(low, rnd(0.2, 1.1) * s), c, s, 1));
-      if (k === 'bolt') { for (let i = 0; i < 2 + force * 2; i++) bolt(p.clone(), around(low, rnd(0.8, 2)), c, 0.18 * s, 0.24, 0.14, i * 0.04); if (force > 1) bolt(p.clone().add(V(0, 8, 0)), low, c, 0.42 * s, 0.26, 0.06); }
+      if (k === 'bolt') { for (let i = 0; i < 2 + force * 2; i++) bolt(p.clone(), around(low, rnd(0.8, 2)), c, 0.18 * s, 0.24, 0.14, i * 0.04); if (force > 1) bolt(p.clone().add(V(0, 8, 0)), low, c, 0.27 * s, 0.24, 0.05); }
       if (k === 'water' || k === 'wind') for (let i = 0; i < 3; i++) gust(() => low, c, { r: 0.8 * s, h: 1.6 * s, w: 0.26 * s, time: 0.6, wait: i * 0.07, out: 0.8, a: 1 });
       if (k === 'light') for (let i = 0; i < 6; i++) ray(p, c, { h: rnd(1.6, 3) * s, w: 0.24 * s, time: 0.45, lean: 1.2, wait: i * 0.02, a: 0.8 });
       if (k === 'earth' || k === 'dark') for (let i = 0; i < 9 * some; i++) { const q = around(low, 0.4); smoke(q, k === 'dark' ? SOOT : DUST, s, V(q.x - low.x, 0.25, q.z - low.z).multiplyScalar(6), 1.1); }
