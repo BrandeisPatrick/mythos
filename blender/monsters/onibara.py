@@ -1276,4 +1276,4 @@ if __name__ == '__main__':
     if '--count' in sys.argv:
         for ln, n in sorted(COUNT.items(), key=lambda q: -q[1])[:46]:
             print(f'  line {ln}: {n} triangles')
-    m.finish(ao=.26, ao_dist=.22, ao_tint='#3a3a7a', card=dict(clip='attack', frame=14, yaw=18, pitch=8, zoom=1.17, shift=(-.05, .0)))
+    m.finish(ao=.26, ao_dist=.22, ao_tint='#3a3a7a', card=dict(clip='attack', frame=14, yaw=18, pitch=8, zoom=1.13, shift=(-.022, .0)))
