@@ -1,0 +1,54 @@
+{
+  "slug": "mantissa",
+  "name": "Mantissa, Orchid Duelist",
+  "attribute": "WIND",
+  "type": "Insect",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "accent": "#ff5fa8",
+  "deck": "Garden",
+  "role": "medium",
+  "range": "melee",
+  "reach": 3.9,
+  "lore": "She bows to every opponent, and it is the only slow thing she has ever done. The petals fall first, and the news of the duel comes after them.",
+  "model": "mantissa.glb",
+  "art": "mantissa_art.png",
+  "tris": 90764,
+  "bones": 80,
+  "size": [
+    1.83,
+    2.5,
+    2.81
+  ],
+  "min": [
+    -0.76,
+    -1.62,
+    0.01
+  ],
+  "max": [
+    1.07,
+    0.88,
+    2.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    }
+  },
+  "_warn": []
+}

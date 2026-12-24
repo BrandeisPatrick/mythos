@@ -1,0 +1,53 @@
+{
+  "slug": "torteron",
+  "name": "Torteron, the Seven-Tier Castle",
+  "deck": "Candy",
+  "role": "ace",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 8,
+  "atk": 2700,
+  "defense": 3000,
+  "accent": "#ff8fc0",
+  "range": "ranged",
+  "lore": "It was baked for the wedding of two kingdoms that went to war before the cake was cut. It has carried the feast ever since, and no guest who raised a fork against it has been seen again.",
+  "model": "torteron.glb",
+  "art": "torteron_art.png",
+  "tris": 119880,
+  "bones": 73,
+  "size": [
+    3.05,
+    4.8,
+    3.66
+  ],
+  "min": [
+    -1.52,
+    -2.58,
+    -0.0
+  ],
+  "max": [
+    1.52,
+    2.23,
+    3.66
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.8
+      ]
+    }
+  },
+  "_warn": []
+}
