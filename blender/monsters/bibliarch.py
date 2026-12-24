@@ -1229,12 +1229,13 @@ aimz = lambda d: Vector((0, 0, 1)).rotation_difference(Vector(unit(d)))
 track = lambda tb: (lambda k, f: pchip(tb[k], f))
 def soft(R, f, vel, phase, amp=1.0):
     """The robe and the long bookmark behind trail what the body did a moment ago."""
+    lean = math.degrees(R.q['hips'].to_euler('XYZ').x)      # cloth hangs straight down however he leans
     for i, b in enumerate(robe):
         v = vel(f - 1.6 * (i + 1))
-        R.set(b, Q(np.clip(-v[1] * 60 - v[2] * 8, -9, 9) + amp * 1.5 * math.sin(phase - i * .7), np.clip(v[0] * 60, -8, 8) + amp * 1.3 * math.cos(phase - i * .7), 0))
+        R.set(b, Q((-.7 * lean if i == 0 else 0) + np.clip(-v[1] * 60 - v[2] * 8, -9, 9) + amp * 1.5 * math.sin(phase - i * .7), np.clip(v[0] * 60, -8, 8) + amp * 1.3 * math.cos(phase - i * .7), 0))
     for i, b in enumerate(mark):
         v = vel(f - 1.8 * (i + 1))
-        R.set(b, Q(np.clip(-v[1] * 45 - v[2] * 25, -9, 9) + amp * (3 + i) * math.sin(phase - i * .9 - .5), np.clip(v[0] * 90, -12, 12) + amp * 2 * math.sin(phase - i * .8), 0))
+        R.set(b, Q((-1.3 * lean - 3 if i == 0 else 0) + np.clip(-v[1] * 45 - v[2] * 25, -7, 7) + amp * (1.6 + .8 * i) * math.sin(phase - i * .9 - .5), np.clip(v[0] * 90, -12, 12) + amp * 2 * math.sin(phase - i * .8), 0))
 
 
 def wings(R, spread, lift, curl):
@@ -1486,4 +1487,4 @@ if __name__ == '__main__':
                 print('NAN', k, len(g.v))
         print(sorted(((n, *k) for k, n in tally.items()), reverse=True)[:45])
         sys.exit()
-    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#4a2a30', card=dict(clip='attack', frame=33, yaw=28, pitch=8))
+    m.finish(ao=0 if os.environ.get('FAST') else .4, ao_dist=.3, ao_tint='#4a2a30', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12))
