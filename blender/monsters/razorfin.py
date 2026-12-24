@@ -494,7 +494,7 @@ def eye():
     R = .048
     b = ball(R, 22, 13)
     a = np.degrees(np.arccos(np.clip(b.v[:, 2] / R, -1, 1)))
-    b.paint('#f58a00').tint('#ffb81c', smoothstep(a, 34, 58)).tint('#0a1330', smoothstep(a, 27, 23))
+    b.paint('#d86400').tint('#f29a12', smoothstep(a, 34, 58)).tint('#0a1330', smoothstep(a, 27, 23))
     b.tint('#0a1330', smoothstep(a, 66, 72))
     b.use('glow:#ffb020').aim(EYE0, look)
     m.add(b, 'head', mirror=True)
@@ -916,10 +916,10 @@ class Body:
 
 # g: where the right hand holds the lance; s: where the lance points; tr, tl: how far along the shaft the hands are
 STANCE = dict(
-    hips=(0, .06, -.115, 6, 0, -38), waist=(5, 0, -4), chest=(6, 0, 2), head=(-10, 0, 0), jaw=(0,),
+    hips=(0, .03, -.125, 6, 0, -26), waist=(5, 0, -4), chest=(6, 0, 2), head=(-10, 0, 0), jaw=(0,),
     g=(-.25, -.06, .95), s=(.30, -1, .20), tr=(-.20,), tl=(.20,), hold=(1,), gl=(.5, -.3, 1.1), fd=(.3, -.8, .2), pn=(0, -1, -.3), pr=(-.8, .7, -.1), pl=(1, .1, -.7),
     opl=(0,), opr=(0,), spin=(0,), off=(0,), rf=(0, .12, 1), rfw=(0,), axis=(0, -.88, .47),
-    fl=(.17, -.30, 0, 6, 0, 0), fr=(-.20, .26, 0, -52, 0, 0), kl=(.35, -1, 0), kr=(-.9, -.75, 0))
+    fl=(.28, .03, 0, 20, 0, 0), fr=(-.28, .03, 0, -46, 0, 0), kl=(.35, -1, 0), kr=(-.9, -.75, 0))
 
 
 def grip(B, q, W0, s, pole, want=None, much=0.0):
@@ -1182,9 +1182,9 @@ def ripple(R, w, n=48, a=.95, z=0.0):
 ATT, HIT = 64, 26
 A = {
     9: dict(hips=(.02, .20, -.25, 14, 0, -56), waist=(5, 0, -6), chest=(4, 0, -8), head=(-6, 0, -4), g=(-.27, .30, .84), s=(.16, -1, .10), jaw=(0,),
-            fl=(.17, -.30, 0, 6, 0, 0), fr=(-.20, .26, 0, -52, 0, 0), pr=(-.8, .8, .2)),
+            fl=(.28, .03, 0, 20, 0, 0), fr=(-.28, .03, 0, -46, 0, 0), pr=(-.8, .8, .2)),
     15: dict(hips=(.02, .27, -.32, 18, 0, -60), waist=(6, 0, -7), chest=(5, 0, -10), head=(-4, 0, -2), g=(-.27, .42, .79), s=(.13, -1, .10), hold=(1,), jaw=(2,),
-             fl=(.17, -.30, 0, 6, 0, 0), fr=(-.20, .26, 0, -52, 0, 0), pr=(-.8, .8, .3), kr=(-.9, -.75, 0), gl=(.30, -.25, 1.0)),
+             fl=(.28, .03, 0, 20, 0, 0), fr=(-.28, .03, 0, -46, 0, 0), pr=(-.8, .8, .3), kr=(-.9, -.75, 0), gl=(.30, -.25, 1.0)),
     20: dict(hips=(0, -.36, -.27, 27, 0, -22), waist=(6, 0, 0), chest=(6, 0, 0), head=(-14, 0, 0), g=(-.24, -.38, .88), s=(.08, -1, .10), hold=(0,), jaw=(14,),
              fl=(.17, -.72, .20, 4, -8, 0), fr=(-.21, .12, .15, -46, 22, 0), gl=(.42, -.80, 1.0), fd=(.6, -.6, .3), opl=(25,), tr=(-.20,), kr=(-.6, -.9, 0)),
     26: dict(hips=(0, -1.06, -.29, 32, 0, 22), waist=(7, 0, 8), chest=(8, 0, 14), head=(-16, 0, 2), g=(-.10, -2.05, 1.03), s=(.03, -1, .10), hold=(0,), jaw=(24,),
@@ -1195,7 +1195,7 @@ A = {
              fl=(.17, -1.42, 0, 6, 0, 0), fr=(-.20, -.44, 0, -45, 0, 0), gl=(.46, -1.28, 1.02), fd=(.1, -.9, .1), opl=(30,), tr=(-.20,), kr=(-.8, -.8, 0)),
     49: dict(hips=(0, -.46, -.06, 6, 0, -30), waist=(4, 0, -3), g=(-.25, -.60, 1.02), s=(.28, -1, .22), hold=(.8,), opl=(10,), gl=(.2, -.8, 1.05),
              fl=(.17, -.86, .13, 6, -8, 0), fr=(-.20, .02, .10, -52, 12, 0)),
-    56: dict(hips=(0, .08, -.16, 8, 0, -39), g=(-.25, -.05, .91), s=(.30, -1, .18), hold=(1,), opl=(0,), fl=(.17, -.30, 0, 6, 0, 0), fr=(-.20, .26, 0, -52, 0, 0)),
+    56: dict(hips=(0, .08, -.16, 8, 0, -39), g=(-.25, -.05, .91), s=(.30, -1, .18), hold=(1,), opl=(0,), fl=(.28, .03, 0, 20, 0, 0), fr=(-.28, .03, 0, -46, 0, 0)),
 }
 
 
@@ -1268,8 +1268,8 @@ def attack_fx(bodies):
         m.add(g, b)
         off = .12 if nm == 'curl' else .02
         ks = []
-        grow = {15: 0, 17: (.6, .5, .5), 19: (.9, .85, .9), 21: (1, 1, 1.05), 24: 1, 27: 1, 32: (1.02, .92, 1.02), 36: (1.08, .55, 1.05), 40: (1.12, .22, 1.10), 43: 0} if nm == 'curl' else \
-               {14: 0, 17: (.8, .6, .5), 20: 1, 24: 1, 28: 1, 34: (1, .7, 1), 39: (1.05, .3, 1.05), 43: 0}
+        grow = {16: 0, 17: (.75, .6, .3), 19: (.9, .85, .9), 21: (1, 1, 1.05), 24: 1, 27: 1, 32: (1.02, .92, 1.02), 36: (1.08, .55, 1.05), 40: (1.12, .22, 1.10), 43: 0} if nm == 'curl' else \
+               {16: 0, 17: (.8, .6, .5), 20: 1, 24: 1, 28: 1, 34: (1, .7, 1), 39: (1.05, .3, 1.05), 43: 0}
         for f, sc in grow.items():
             ks.append((f, sc, (0, 0, 0), (0, hy(f) + off, 0)))
         play(K, b, *ks)
@@ -1313,7 +1313,7 @@ def attack_fx(bodies):
         out.append(tongue(pts, [.030, .062 if i % 2 == 0 else .046, .040, 0], FOAM, AQUA, .98, .85, res=4, flat=.5))
         out.append(bead(TP + d * (L + .10) + V(0, .24, 0), .030 if i % 2 == 0 else .022, FOAM if i % 4 else AQUA))
     m.add(merge(out), b)
-    play(K, b, (HIT - 1, 0), (HIT + 1, .75, (0, 0, 0)), (HIT + 3, 1.10, (0, 8, 0)), (HIT + 7, 1.25, (0, 16, 0), (0, -.04, -.05)), (HIT + 11, 0, (0, 22, 0), (0, -.06, -.2)))
+    play(K, b, (HIT - 1, 0), (HIT + 1, .75, (0, 0, 0)), (HIT + 3, 1.10, (0, 8, 0)), (HIT + 7, 1.25, (0, 16, 0), (0, -.04, -.05)), (HIT + 10, 0, (0, 22, 0), (0, -.06, -.2)))
     b = fxb('flash', TP)
     out = []
     for i in range(8):
@@ -1343,7 +1343,7 @@ X_ = unit(V(1, 0, 0) - AX * AX[0])
 Z_ = np.cross(X_, AX)
 Z_ = Z_ if Z_[2] > 0 else -Z_
 UP = dict(axis=tuple(AX), g=tuple(GC), s=tuple(X_), rf=(0, .76, .64), rfw=(1,), opr=(38,), off=(.030,), tr=(.27,), hold=(0,), head=(-2, 0, 0), chest=(2, 0, 6), waist=(2, 0, 4),
-          gl=(.27, -.34, 1.14), fd=(-.25, .35, 1), pn=(.1, -1, .6), opl=(60,), pr=(-1, .1, -.8), pl=(.8, .1, -.9), fl=(.20, -.30, 0, 10, 0, 0), fr=(-.24, .30, 0, -45, 0, 0))
+          gl=(.27, -.34, 1.14), fd=(-.25, .35, 1), pn=(.1, -1, .6), opl=(60,), pr=(-1, .1, -.8), pl=(.8, .1, -.9), fl=(.30, .03, 0, 20, 0, 0), fr=(-.30, .03, 0, -40, 0, 0))
 D = {
     4: dict(hips=(0, .08, -.15, 4, 0, -20), g=(-.18, -.34, 1.08), s=(.75, -.70, .28), tr=(.0,), rfw=(.4,), hold=(0,), gl=(.28, -.46, 1.02), fd=(-.2, -.4, .8), opl=(40,), pr=(-1, .3, -.6)),
     9: dict(UP, hips=(0, .10, -.24, 6, 0, 6)),
@@ -1406,7 +1406,7 @@ def defend_fx(bodies):
             Al.append(np.array([0, .45, .75, .95, .1]) * smoothstep(u, 0, .15))
         out.append(strip(P, (ABYSS, SEA, AQUA, FOAM, FOAM), np.array(Al)))
     m.add(merge(out), b)
-    ward(b, 9, 1)
+    ward(b, 9)
     # the rim: a rolling ring with ten small breakers on it
     b = fxb('rim', WC)
     t = np.linspace(0, 2 * np.pi, 72, endpoint=False)
@@ -1427,7 +1427,7 @@ def defend_fx(bodies):
         k_ = i % 3
         out.append(bead(on((1.22, 1.32, 1.18)[k_], a, .02), (.034, .022, .018)[k_], (AQUA, FOAM, AQUA)[k_]))
     m.add(merge(out), b)
-    ward(b, 11, 1)
+    ward(b, 11)
     # trails behind both ends of the lance; they turn with it
     b = fxb('trail', WC)
     out = []
@@ -1473,4 +1473,4 @@ TRAIL = 1.0
 bodies_d = make('defend', DEF, D, spinning, fx=defend_fx, turns=1.5, guard=(11, 45))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=24, yaw=-34, pitch=13, zoom=1.32, shift=(0, .02)), ao=.42, ao_tint='#8a9fc4', ao_dist=.35)
+    m.finish(card=dict(clip='attack', frame=24, yaw=-34, pitch=13, zoom=1.32, shift=(0, .02)), ao=.42, ao_tint='#a4adbd', ao_dist=.35)
