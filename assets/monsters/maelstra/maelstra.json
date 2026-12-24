@@ -12,22 +12,22 @@
   "lore": "The tide does not turn by the moon, sailors say, but by the slow breathing of Maelstra. She opens her crown of fins only twice for any ship: first as a sunrise, then as a grave.",
   "model": "maelstra.glb",
   "art": "maelstra_art.png",
-  "tris": 118635,
+  "tris": 118404,
   "bones": 128,
   "size": [
-    2.69,
+    3.09,
     2.45,
-    3.49
+    3.32
   ],
   "min": [
-    -1.16,
+    -1.56,
     -1.27,
     -0.04
   ],
   "max": [
     1.53,
     1.18,
-    3.45
+    3.28
   ],
   "clips": {
     "idle": {

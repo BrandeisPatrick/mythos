@@ -265,7 +265,7 @@ def rounded(pts, r, step=.02):
     return full[np.linalg.norm(full - np.roll(full, 1, 0), axis=1) > 1e-6]
 
 
-def shell(S, outline, t=.024, r=.035, base=-.012, crown=0.0, centre=None, inner=4, step=.030, edge=.012):
+def shell(S, outline, t=.024, r=.035, base=-.012, crown=0.0, centre=None, inner=3, step=.030, edge=.012):
     """A smooth panel with a rolled edge, laid on a Skin. outline: [(u, v), ...], star-shaped about its centre."""
     k = np.array([S.ku, S.kv])
     o = rounded(np.asarray(outline, float) * k, r, step)
@@ -463,7 +463,7 @@ class Rig:
     def split(pose):
         out = {}
         for c, v in pose.items():
-            tail = c[-1] if c[-1] in '@*>~' else ''
+            tail = c[-1] if c[-1] in '@*>~!' else ''
             n = c[:-1] if tail else c
             if n.endswith('+'):
                 n = n[:-1]
@@ -511,6 +511,9 @@ class Rig:
         A = Pd[:3, :3] @ h0 + Pd[:3, 3]
         fr = F[:3, :3] / np.linalg.norm(F[:3, 0])
         Re = fr @ rotm(get(e, (0, 0, 0))) @ rotm(s.st.get(e, (0, 0, 0)))
+        q = get(e + '!', s.st.get(e + '!'))
+        if q is not None:  # what was up points along q[:3], what was in front along q[3:]
+            Re = fr @ basis(q[:3], q[3:]) @ basis((0, 0, 1), (0, -1, 0)).T
         la, lb = np.linalg.norm(h1 - h0) * sc, np.linalg.norm(h2 - h1) * sc
         d = T - A
         L = np.linalg.norm(d)
@@ -551,7 +554,7 @@ class Rig:
                 for c2, v2 in s.split({c: v}).items():
                     T.setdefault(c2, {})[f] = v2
         for c, t in T.items():
-            zero = 1.0 if c[-1] == '~' else s.st.get(c, 1.0) if c[-1] == '*' else (0, 0, 0)
+            zero = s.st.get(c) if c[-1] == '!' else 1.0 if c[-1] == '~' else s.st.get(c, 1.0) if c[-1] == '*' else (0, 0, 0)
             if c[-1] == '*' and c[:-1] in s.park:
                 zero = OFF
             t.setdefault(0, zero)
@@ -670,15 +673,16 @@ def show(t0, t1, t2, t3, big=1.0):
 
 # ================================================================ kit end
 
-BONE, SHADE = '#fff6df', '#dfb98a'
-TEAL, PALE, INKY = '#12d2b8', '#d6fff2', '#1d1836'
+# the deck's colour is jade: fire, cloth, trim, ears and paws; bone stays bone
+BONE, SHADE = '#fff6df', '#c9c39c'
+JADE, JADE2, JADE3 = '#5fae98', '#2f6f60', '#8fd6bd'
+TEAL, PALE, INKY = '#2fcf9c', '#dcffec', '#12302c'
 BRONZE, BRONZE2 = '#d08a35', '#7a3f1c'
-VIO, VIO2 = '#7b4bc4', '#43277c'
-SOIL, SOIL2 = '#7a5f86', '#46335a'
-GLOW = 'glow:#22e0c4'
+SOIL, SOIL2 = '#5d8f80', '#2f564c'
+GLOW = 'glow:#3fdca8'
 
 m = Figure('skullip', 'Skullip, Lantern Pup', deck='Undead', attribute='DARK', type='Zombie', level=3, role='small',
-            atk=1300, defense=1100, accent='#2ee6c8', range='melee',
+            atk=1300, defense=1100, accent='#4fe0b0', range='melee', reach=4.1,
             lore='It was buried with a lit lantern so that it would not fear the dark, and it has carried the flame ever since. '
                  'The key at its collar opens a house that fell down four hundred years ago; it still waits at the door.')
 
@@ -697,10 +701,17 @@ def bronze(g):
     return g.paint(BRONZE).tint(BRONZE2, smoothstep(-n[:, 2], -.4, .9) * .8)
 
 
-def violet(g):
+def cloth(g):
     g.use('cloth').surface('smooth', 1, .15)
     n = g.normals()
-    return g.paint(VIO).tint(VIO2, smoothstep(-n[:, 2], -.4, .9) * .8)
+    return g.paint('#3f8f7b').tint('#1f5247', smoothstep(-n[:, 2], -.4, .9) * .8)
+
+
+def patina(g):
+    """Old bronze, turned an even green."""
+    g.use('metal').surface('smooth', 1, .15)
+    n = g.normals()
+    return g.paint('#6fc0a8').tint(JADE2, smoothstep(-n[:, 2], -.4, .9) * .8)
 
 
 def soil(g):
@@ -770,7 +781,7 @@ def skull(p):
 
 g = bone_(cast(skull, (-.38, -1.02, .62), (.38, .02, 1.32), .0146))
 spot = lambda p: ell(p, (-.165, -.60, .985), (.185, .22, .215), (0, 18, -10))
-g = crisp(g, lambda p: -spot(p), lambda v: mix('#c9a0d0', '#9a78c4', smoothstep(v[:, 2], .85, 1.15)))
+g = crisp(g, lambda p: -spot(p), lambda v: mix(JADE3, JADE, smoothstep(v[:, 2], .85, 1.12)))
 g = crisp(g, lambda p: .017 - sock(p), INKY)
 g = crisp(g, lambda p: .007 - hole(p), INKY)
 one('head', g)
@@ -801,7 +812,7 @@ one('jaw', flame(tongue.body(24, 20), 'y', -.75, -.90))
 # ears: broad, soft, hanging; the tips turn to ghost light
 ear = Skin([0, .22, .5, .74, .92, 1], [(.15, -.295, 1.115), (.295, -.315, 1.168), (.388, -.345, 1.02), (.408, -.370, .85), (.390, -.385, .69), (.384, -.388, .645)],
            [(.060, .040), (.104, .040), (.142, .038), (.140, .035), (.088, .028), (.010, .009)], up=(.6, 0, .8), side=(0, 1, 0), pw=2.0)
-g = bone_(ear.body(28, 32)).tint('#58e6cf', lambda v, n: smoothstep(-v[:, 2], -.86, -.66) * .9)
+g = bone_(ear.body(28, 32)).tint(JADE, lambda v, n: smoothstep(-v[:, 2], -1.10, -.80)).tint('#7fe3c0', lambda v, n: smoothstep(-v[:, 2], -.80, -.65) * .8)
 m.add(g, bones=['ear1.L', 'ear2.L', 'ear3.L', 'ear4.L'], power=4, mirror=True)
 for a, b in ((.585, .635), (.675, .72)):       # two bronze rings on one ear only
     one('ear3.L', bronze(ear.body(28, 7, a, b, lambda v, a=a, b=b: .011 * math.sin(math.pi * np.clip((v - a) / (b - a), .12, .88)) + .001)))
@@ -832,8 +843,8 @@ st = Skin([0, .5, 1], [(0, -.17, CZ - .150), (0, .06, CZ - .188), (0, .27, CZ - 
 m.add(bone_(st.body(20, 16)), bones=['chest', 'hips'])
 # bronze lantern caps
 cap = [(0, .040), (.030, .040), (.042, .026), (.088, .024), (.096, .036), (.128, .036), (.140, .022), (.140, -.012), (0, -.012)]
-one('chest', bronze(turned(cap, 40).aim((0, -.205, CZ), (0, -1, .10))))
-one('hips', bronze(turned(cap, 40).scale(.92).aim((0, .300, CZ), (0, 1, .10))))
+one('chest', patina(turned(cap, 40).aim((0, -.205, CZ), (0, -1, .10))))
+one('hips', patina(turned(cap, 40).scale(.92).aim((0, .300, CZ), (0, 1, .10))))
 for i in range(8):
     a = 2 * np.pi * i / 8 + np.pi / 8
     one('hips', flame(ball((.013, .008, .013), 14, 8).move(.057 * math.sin(a), .327 + .006 * math.cos(a), CZ + .057 * math.cos(a)), 'z', 5, 6))
@@ -859,7 +870,7 @@ a = np.linspace(0, 2 * np.pi, 44, endpoint=False)
 sd = np.cross(nd, (1, 0, 0))
 cc = V(0, -.235, CZ + .165)
 ring_ = lambda r: cc + r * (np.sin(a)[:, None] * V(1, 0, 0) + np.cos(a)[:, None] * sd)
-one('neck', violet(loop(ring_(.118), oval(.062, .030, 3.2), nd)))
+one('neck', cloth(loop(ring_(.118), oval(.062, .030, 3.2), nd)))
 for s in (-1, 1):
     one('neck', bronze(loop(ring_(.120) + nd * .034 * s, oval(.014, .040, 2.2, 10), nd)))
 for i in range(10):
@@ -889,7 +900,7 @@ def paw(bone, x, y, s=1.0):
     """A big round puppy paw: three plump toes."""
     f = lambda p: smax(smin(union([ell(p, (x, y - .050 * s, .058), (.070 * s, .085 * s, .056)), ell(p, (x, y + .01, .085), (.050 * s, .055 * s, .050))], .05),
                             np.min([ell(p, (x + d * .050 * s, y - (.120 - .012 * abs(d)) * s, .045), (.033 * s, .052 * s, .044)) for d in (-1, 0, 1)], axis=0), .012), .004 - p[:, 2], .02)
-    pair(bone, bone_(cast(f, (x - .12, y - .22, -.03), (x + .12, y + .10, .18), .0160, 8)))
+    pair(bone, bone_(cast(f, (x - .12, y - .22, -.03), (x + .12, y + .10, .18), .0160, 8)).tint(JADE, lambda v, n: smoothstep(-v[:, 2], -.135, -.07)))
 
 
 pair('arm1.L', longbone((.165, -.165, CZ + .0), (.185, -.085, .30), .034))
@@ -933,7 +944,7 @@ def burrow(n):
     one(n, mound(.42, .098).move(*at[n]))
     d = lathe([(0, .020), (.12, .020), (.22, .020), (.29, .022), (.36, .024), (.36, 0), (0, 0)], 48, sharp=180)
     r = np.hypot(d.v[:, 0], d.v[:, 1])
-    d.col[:, :3] = mix('#073a44', TEAL, smoothstep(r, .12, .34))
+    d.col[:, :3] = mix('#0d3b32', TEAL, smoothstep(r, .12, .34))
     one(n, d.use(GLOW).move(*at[n]))
 
 
@@ -964,7 +975,7 @@ def slab(p, w, h, t, r):
 def stone_(g):
     g.use('stone', 180).surface('smooth', 1, .15)
     n = g.normals()
-    return g.grad('#6f7fa6', '#b9c6e4', 'z').tint('#eef3ff', smoothstep(n[:, 2], .3, 1) * .6)
+    return g.grad('#5a8a7d', '#a9cfc0', 'z').tint('#e6f6ee', smoothstep(n[:, 2], .3, 1) * .6)
 
 
 one('grave', stone_(cast(lambda p: smax(slab(p, .285, .42, .095, .035), .02 - p[:, 2], .02), (-.36, -.16, -.02), (.36, .16, .78), .036)).move(*gx))
@@ -1000,11 +1011,11 @@ K = 2.3
 g = cast(lambda p: skull(p / K) * K, V(-.38, -1.02, .60) * K, V(.38, .02, 1.32) * K, .054, 8)
 g.v = (g.v / K - JP) * K
 n = g.normals()
-g.col[:, :3] = mix('#04807c', '#5ff2da', smoothstep(n[:, 2] - .25 * n[:, 1], -.35, 1.05))
+g.col[:, :3] = mix('#0f7f63', '#7df0c4', smoothstep(n[:, 2] - .25 * n[:, 1], -.35, 1.05))
 y = g.v[:, 1] + .10 * np.cos(np.arctan2(g.v[:, 0], g.v[:, 2] - .35) * 7)     # the back of the skull dissolves in soft tongues
 g.col[:, 3] = .84 * smoothstep(-y, -.12, .30)
-g = crisp(g, lambda p: (.012 - sock(p / K + JP)) * K, '#032f3a', .016)
-g = crisp(g, lambda p: (.008 - hole(p / K + JP)) * K, '#032f3a', .016)
+g = crisp(g, lambda p: (.012 - sock(p / K + JP)) * K, '#0b332b', .016)
+g = crisp(g, lambda p: (.008 - hole(p / K + JP)) * K, '#0b332b', .016)
 keep = [q for q in g.f if g.col[list(q), 3].max() > .02]
 g.f = keep
 fx('fx_skull', (0, 0, 0), park=away)
@@ -1012,14 +1023,14 @@ m.add(g.use('fx'), 'fx_skull')
 for s in (-1, 1):
     e = ball((.20, .11, .22), 24, 16).rot(0, 0, 20 * s).move(*((V(.152 * s, -.690, .962) - JP) * K))
     q = np.linalg.norm((e.v - e.v.mean(0)) / (.20, .30, .22), axis=1)
-    e.col[:, :3] = mix('#1fe0c4', '#f2fffb', smoothstep(q, .95, .45))
+    e.col[:, :3] = mix('#38d9a6', '#f4fff9', smoothstep(q, .95, .45))
     m.add(e.use('fx'), 'fx_skull')
     for x, y, r, l in ((.024, -.900, .024, .050), (.074, -.886, .027, .060), (.118, -.845, .034, .105), (.138, -.775, .027, .060), (.146, -.705, .026, .055)):
         t = tube([(V(x * s, y, .745) - JP) * K, (V(x * s, y, .745 - l) - JP) * K], [r * K, r * K * .45], 14, 3, sharp=180)
         m.add(t.paint('#f2fffb', .96).use('fx'), 'fx_skull')
 g = cast(lambda p: jaw(p / K) * K, V(-.24, -.92, .57) * K, V(.24, -.36, .87) * K, .055, 8)
 g.v = (g.v / K - JP) * K
-g.col[:, :3] = mix('#04807c', '#5ff2da', smoothstep(g.normals()[:, 2], -.35, 1.05))
+g.col[:, :3] = mix('#0f7f63', '#7df0c4', smoothstep(g.normals()[:, 2], -.35, 1.05))
 g.col[:, 3] = .84 * smoothstep(-g.v[:, 1], -.02, .30)
 fx('fx_jaw', (0, 0, 0), park=away)
 m.add(g.use('fx'), 'fx_jaw')
@@ -1242,4 +1253,4 @@ if __name__ == '__main__':
         for g in m.parts:
             t[g.w[1][0]] = t.get(g.w[1][0], 0) + sum(len(q) - 2 for q in g.f)
         print(sorted(t.items(), key=lambda q: -q[1])[:40])
-    m.finish(ao=.34, ao_dist=.28, ao_tint='#6a4a8c', card=dict(clip='card', frame=5, yaw=34, pitch=12, zoom=1.12))
+    m.finish(ao=.34, ao_dist=.28, ao_tint='#3f7a6a', card=dict(clip='card', frame=5, yaw=34, pitch=12, zoom=1.12))

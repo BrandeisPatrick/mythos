@@ -59,7 +59,7 @@ h2{font:800 clamp(34px,6vw,56px)/1 "Grenze Gotisch",Grenze,serif;margin:0;text-a
 #start,#over{position:fixed;inset:0;z-index:6;background:var(--teal);display:grid;align-content:center;gap:22px;padding:18px;overflow:auto}
 #start{display:none}.choosing #start{display:grid}
 #over{background:#1b0f14d9}#over[hidden]{display:none}#over div{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-#decks{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1240px;margin:auto;width:100%}
+#decks{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:12px;max-width:1240px;margin:auto;width:100%}
 #decks button{background:var(--f);color:var(--ft);display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;height:min(41vh,360px);min-height:230px;text-align:left;border-radius:6px;overflow:hidden;box-shadow:0 0 0 3px var(--ink);transition:transform .15s}
 #decks button:hover{transform:translateY(-5px)}
 #decks i{background:radial-gradient(circle at 50% 45%,var(--g1),var(--g2) 75%);display:grid;place-items:center;overflow:hidden}
