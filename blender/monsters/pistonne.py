@@ -628,6 +628,29 @@ show(K, 'fx_wheel', (13, .2, (0, 0, 0), (0, 0, 0)), (18, 1.08, (0, 0, 0), (0, 90
 show(K, 'fx_clash', (BL - 1, .2, (0, 0, 0), (0, 0, 0)), (BL + 1, 1.1, (0, .06, 0), (0, 10, 0)), (BL + 4, 1.0, (0, .12, 0), (0, 20, 0)), (BL + 10, 0, (0, .1, 0), (0, 35, 0)))
 m.play('defend', DEF, {10: GUARD, BL - 1: GUARD, BL + 3: SHOCK, BL + 13: GUARD, GB: GUARD}, K, dfn, guard=(GA, GB))
 
+# the entrance: down on one fist while the pressure climbs, then she stands and strikes her gauntlets together
+KNEEL = box(m.fight(1, 2.02, .60, 20, 34, (0, .10)), (.44, -.62, .70), (-.20, -.66, .37), lp=(1, .3, .1), rp=(-1, .5, .3))
+PRESS = box(m.fight(1, 2.08, .60, 20, 38, (0, .10)), (.44, -.61, .67), (-.20, -.66, .36), lp=(1, .3, .1), rp=(-1, .5, .3))
+OPEN = box(m.fight(1, .30, 1.02, 12, -4), (.86, -.26, 1.52), (-.86, -.20, 1.52), lp=(.5, .6, -.8), rp=(-.5, .6, -.8))
+MEET = box(m.fight(1, .42, 1.02, 8, 12), (.42, -.58, 1.50), (-.42, -.58, 1.50), lp=(1, .5, .1), rp=(-1, .5, .1))
+OFF_ = box(m.fight(1, .24, .98, 24, 2), (.60, -.60, 1.50), (-.64, -.40, 1.38))
+K = m.blink({}, 6, shut=.15)
+CL = tuple(A(0, -.62, 1.56) - END)
+SM = 35
+show(K, 'fx_star', (SM - 1, .15, CL, (0, 0, 0)), (SM + 1, .72, CL, (0, 12, 0)), (SM + 4, .55, CL, (0, 24, 0)), (SM + 8, 0, CL, (0, 40, 0)))
+show(K, 'fx_ring0', (SM, .15, CL), (SM + 4, .62, CL), (SM + 8, .95, CL), (SM + 11, 0, CL))
+show(K, 'fx_dust', (13, .2, tuple(A(0, 0, 0) - FT)), (20, .85, tuple(A(0, 0, 0) - FT), (0, 0, 12)), (26, 1.05, tuple(A(0, 0, 0) - FT)), (32, 0, tuple(A(0, 0, -.05) - FT)))
+
+
+def wake(a, f):
+    works(a, f, {0: -.10, 26: -.12, SM: .10, SM + 5: -.06, SM + 12: 0, 60: 0}, {0: .16, 14: .16, 23: -.12, SM: .10, SM + 5: -.06, SM + 12: 0, 60: 0},
+          {0: 0, 3: 0, 16: -120, 30: -176, SM + 2: -150, SM + 14: 12, 60: 0}, {0: 0, 3: 0, 18: 300, SM: 600, SM + 14: 720, 60: 720})
+    for k, (src, t0, d_, s_) in enumerate(((4, 9, 20, 1.2), (5, 12, 20, 1.2), (0, 20, 16, .8), (2, 21, 16, .8), (1, SM, 18, 1.0), (3, SM + 1, 18, 1.0), (4, SM + 1, 23, 1.4), (5, SM + 3, 20, 1.3))):
+        steam(a, f, k, src, t0, d_, s_)
+
+
+m.play('summon', 60, {0: KNEEL, 8: PRESS, 14: PRESS, 28: OPEN, SM: MEET, SM + 3: MEET, 47: OFF_, 60: READY}, K, wake)
+
 if __name__ == '__main__':
     args = [x for x in sys.argv[1:] if not x.startswith('--')]
     if 'end' in args:

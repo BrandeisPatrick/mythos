@@ -2,22 +2,26 @@
   "slug": "rosabriar",
   "name": "Rosabriar, Knight of Thorns",
   "attribute": "EARTH",
+  "type": "Plant Knight",
+  "deck": "Garden",
+  "lore": "She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.",
   "level": 4,
+  "atk": 1900,
   "defense": 1600,
   "range": "melee",
   "reach": 3.2,
   "model": "rosabriar.glb",
   "art": "rosabriar_art.png",
-  "tris": 176400,
-  "bones": 105,
+  "tris": 169004,
+  "bones": 111,
   "size": [
     1.45,
-    1.64,
+    1.65,
     2.64
   ],
   "min": [
     -0.72,
-    -1.08,
+    -1.09,
     0.0
   ],
   "max": [
@@ -42,14 +46,11 @@
         0.5,
         1.533
       ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
     }
   },
-  "_warn": [
-    "176400 triangles is over the 170000 budget"
-  ],
-  "atk": 1900,
-  "type": "Plant Knight",
-  "deck": "Garden",
-  "lore": "She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.",
-  "accent": "#e2ff8a"
+  "_warn": []
 }

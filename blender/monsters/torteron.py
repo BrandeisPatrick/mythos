@@ -369,7 +369,7 @@ head.grad(SK0, SK1, 'z', .75, 1.5)
 head.tint(SK2, lambda v, n: smoothstep(-n[:, 1] - .3 * n[:, 2], .15, .85) * smoothstep(v[:, 2], 1.62, 1.35) * smoothstep(abs(v[:, 0]), .24, .10))
 head.tint(SK2, lambda v, n: smoothstep(np.linalg.norm((v - (HC + (0, -.38, -.10))) / (.30, .3, .20), axis=1), 1.0, .55))
 for s in (1, -1):
-    head.tint('#ff6f9f', lambda v, n: .75 * smoothstep(np.linalg.norm(v - (HC + (s * .36, -.24, -.15)), axis=1), .135, .04))
+    head.tint('#ff6f9f', lambda v, n: .22 * smoothstep(np.linalg.norm(v - (HC + (s * .36, -.24, -.15)), axis=1), .135, .04))
 m.add(head.use('skin', 180), bones=['neck1', 'neck2', 'neck3', 'head'], power=5)
 hv = BVHTree.FromPolygons([tuple(p) for p in head.v], head.f)
 
@@ -377,7 +377,7 @@ hv = BVHTree.FromPolygons([tuple(p) for p in head.v], head.f)
 MC = HC + (0, -.16, -.14)
 q = []
 for t in np.linspace(-1, 1, 21):
-    a, e = 66 * t, -13 + 19 * abs(t) ** 2.2
+    a, e = 62 * t, -9 + 3 * abs(t) ** 2 - 5 * abs(t) ** 6
     p, n = cast(hv, MC, (math.sin(math.radians(a)) * math.cos(math.radians(e)), -math.cos(math.radians(a)) * math.cos(math.radians(e)), math.sin(math.radians(e))), 1.5)
     q.append(p + n * .001)
 m.add(tube(q, [.006] + [.013] * 19 + [.006], 8, 2).paint('#b5336a').use('bone', 180), 'head')
@@ -407,15 +407,15 @@ def lidcup(R, lip, reach=92, n=24):
 m.add(eyeball(ER).aim(EYE, EYD, (0, 0, -1)), 'head', mirror=True)
 side = unit(np.cross(EYD, (0, 0, 1)))
 upv = np.cross(side, EYD)
-for x, y, r in ((-.036, .058, .032), (.042, -.042, .016)):
+for x, y, r in ((-.040, .036, .022), (.040, -.046, .011)):
     p = EYD * math.sqrt(ER ** 2 - x * x - y * y) + side * x + upv * y
     m.add(ball(r, 12, 8).scale(1, 1, .5).aim(EYE + p, p).paint('#ffffff').use('glow:#ffffff'), 'head')
     f = A(-1, 1, 1)
     p2 = EYD * f * math.sqrt(ER ** 2 - x * x - y * y) + side * f * -x + upv * y
     m.add(ball(r, 12, 8).scale(1, 1, .5).aim(EYE * f + p2, p2).paint('#ffffff').use('glow:#ffffff'), 'head')
-lid = lidcup(ER * 1.10, .020).aim(EYE, unit(upv * .72 - EYD * .80 + side * .16), side)
+lid = lidcup(ER * 1.10, .020).aim(EYE, unit(upv * .80 - EYD * .34 + side * .42), side)
 m.add(lid.paint(SK1).tint(PINK, lambda v, n: smoothstep((v - EYE) @ EYD, .02, .12) * .5).use('skin', 180), 'lid.L', mirror=True)
-m.add(lidcup(ER * 1.07, .016).aim(EYE, unit(-upv * .66 - EYD * .90), side).paint(SK1).use('skin', 180), 'head', mirror=True)
+m.add(lidcup(ER * 1.07, .016).aim(EYE, unit(-upv * .76 - EYD * .66), side).paint(SK1).use('skin', 180), 'head', mirror=True)
 
 # Frosting on the head: it follows the skull and runs down in drops.
 def drape(tree, c, hem, rows, th):
@@ -450,7 +450,7 @@ for i in range(7):                                                         # a s
     m.add(kiss(.056, .105, 6, 2).aim(p + n * .026, n + A(0, 0, .5)), 'head')
 m.add(ball((.075, .075, .07), 18, 12).move(*top + (0, 0, .04)).grad(MINT0, MINT1).use('gem', 180), 'head')
 # Piped eyebrows and a little beard: an old gentleman.
-q = [EYE + side * x * .20 + upv * (.205 + .055 * math.cos(x * 1.5)) + EYD * (.045 - .045 * x * x) for x in np.linspace(-1, .95, 12)]
+q = [EYE + side * x * .20 + upv * (.165 + .055 * math.cos(x * 1.5) - .060 * x) + EYD * (.045 - .045 * x * x) for x in np.linspace(-1, .95, 12)]
 m.add(rope(q, .036 * np.array([.35, .7, .95, 1.05, 1.1, 1.1, 1.05, 1, .9, .72, .5, .2]), 4, 1.6), 'brow.L', mirror=True)
 for x, r, h in ((0, .070, .20), (.082, .052, .135), (-.082, .052, .135)):
     p, n = cast(hv, MC, (x * 4, -.62, -1), 1.5)
@@ -963,7 +963,7 @@ def assemble(f, c, W=None):
     P['head'] = dict(rot=tuple(c['head']))
     for s in ('.L', '.R'):
         k = 1 if s == '.L' else -1
-        P['lid' + s] = dict(rot=deg(Quaternion(LIDAX[s], math.radians(-c['lid'] * 72))))
+        P['lid' + s] = dict(rot=deg(Quaternion(LIDAX[s], math.radians(-c['lid'] * 48))))
         P['brow' + s] = dict(rot=(0, k * c['brow'] * -8, 0), loc=(0, 0, .035 * c['brow']))
     for i in range(3):
         P[f'tail{i + 1}'] = dict(rot=(c['tail'][1] * 1.0, 0, c['tail'][0] * (1 - .1 * i) if i == 0 else c['tail'][0 if i == 1 else 2] * 1.1))
@@ -1192,6 +1192,45 @@ m.stance({b: {k: v for k, v in q.items() if k == 'scale'} for b, q in P0.items()
 m.clip('idle', IL, every(idle, IL), loop=True)
 m.clip('attack', AL, every(attack, AL), hit=HIT)
 m.clip('defend', DL, every(defend, DL), guard=(G0, G1))
+
+# ---- summon: the castle has folded into the shell; tier after tier rises, the towers shoot up, the head comes out, the cherry falls into place
+SL = 64
+ST = dict(loc={0: (0, 0, -.26), 8: (0, 0, -.28), 30: (0, 0, -.06), 38: (0, 0, .035), 48: (0, 0, 0), 50: (0, 0, -.05), 56: (0, 0, .01), SL: (0, 0, 0)},
+          rot={0: (3, 0, 0), 26: (2, 0, 0), 36: (-4, 0, 0), 48: (0, 0, 0), SL: (0, 0, 0)},
+          pull={0: (0, .46, -.42), 16: (0, .46, -.42), 32: (0, -.03, .02), 40: (0, 0, 0), SL: (0, 0, 0)},
+          neck={0: (12, 0, 0), 16: (12, 0, 0), 32: (-7, 0, 0), 44: (-3, 0, 0), SL: (0, 0, 0)},
+          head={0: (14, 0, 0), 18: (14, 0, 0), 33: (-14, 0, 0), 46: (-12, 0, 0), 52: (3, 0, 0), SL: (0, 0, 0)},
+          lid={0: 1, 27: 1, 34: -.25, 46: 0, 50: .5, 54: 0, SL: 0}, brow={0: -.6, 26: -.6, 35: 1, 50: -.4, SL: 0},
+          tail={0: (0, -8, 0), 30: (0, 12, 0), 42: (9, 4, 8), 53: (-7, 6, -6), SL: (0, 0, 0)})
+SINK = [0, .36, .36, .32, .30, .26, .22]
+
+
+def summon(f):
+    c = track(ST, f)
+    c['sq'] = []
+    for i, d in enumerate(SINK):
+        a = 5 + 4.2 * i
+        c['sq'].append(d * pchip({0: 1, a: 1, a + 6: -.16, a + 10: .05, a + 14: 0, SL + 1: 0}, f) + .012 * math.exp(-max(f - 49, 0) / 4) * math.cos((f - 49) * .9 - .5 * i) * (f >= 49) * (1 - ss_(f, 58, SL)))
+    if f < 37:
+        c['cherry'] = (0, 0, 2.4, 0, 0)
+    else:                                                                  # it drops, bounces once and sits
+        z = 2.4 * (1 - ((f - 37) / 11) ** 2) if f <= 48 else .30 * 4 * ((f - 48) / 8) * (1 - (f - 48) / 8) if f < 56 else 0
+        c['cherry'] = (0, 0, z, min(1, .3 + (f - 37) / 5), 360 * min((f - 37) / 11, 1))
+    P = assemble(f, c)
+    for n, a in (('f', 12), ('b', 19)):
+        for s in ('.L', '.R'):
+            u = pchip({0: 0, a: 0, a + 8: 1.12, a + 12: .96, a + 16: 1, SL + 1: 1}, f)
+            P[f'tower_{n}{s}'] = dict(loc=(0, 0, -1.02 * (1 - u)), scale=(.45 + .55 * min(u, 1), max(.10, u), .45 + .55 * min(u, 1)))
+    if 34 <= f <= 48:                                                      # a ring of light on the ground when he stands
+        u = (f - 34) / 14
+        fxkey(P, 'ripple', (1.6 + 1.5 * u) * min(1, (1 - u) * 3), (0, 0, .05))
+    if 49 <= f <= 56:                                                      # and a wreath of cream where the cherry lands
+        u = (f - 49) / 7
+        fxkey(P, 'crest', (.5 + .8 * math.sin(math.pi * min(u, 1))) * (1 - u) ** .4 if u < 1 else 0, (0, 0, CH[2] - .05))
+    return P
+
+
+m.clip('summon', SL, {**every(summon, SL - 1), SL: idle(0)})
 
 if __name__ == '__main__':
     if os.environ.get('TRIS'):
