@@ -597,18 +597,29 @@ def park(keys, L, homes):
 
 
 # ================================================================ colours
-FUR0, FUR1 = '#7f88c6', '#f3f4ff'
-CLO0, CLO1 = '#201a52', '#5a4bb4'
-PLA0, PLA1 = '#1d2560', '#6076d6'
+FUR0, FUR1 = '#23235c', '#6f76c4'
+PAL0, PAL1 = '#8f90cc', '#f6f5ff'
+CLO0, CLO1 = '#15143a', '#36367e'
+PLA0, PLA1 = '#1a1b4a', '#474ca0'
 SIL0, SIL1 = '#97a4d8', '#fdfeff'
 RED0, RED1 = '#a3162a', '#ff4a42'
-fur = paint('skin', FUR0, FUR1, a=-.75, b=.55)
+fur = paint('skin', FUR0, FUR1, a=-.8, b=.9)
+pale = paint('skin', PAL0, PAL1, a=-.75, b=.55)
+
+
+def patch(g, mask):
+    """Pale fur where mask(v) is 1."""
+    k = np.clip(mask(g.v), 0, 1)[:, None]
+    g.col[:, :3] = g.col[:, :3] * (1 - k) + mix(PAL0, PAL1, smoothstep(g.normals()[:, 2], -.75, .55)) * k
+    return g
+
+
 cloth = paint('skin', CLO0, CLO1)
 plate_c = paint('bone', PLA0, PLA1)
 silver = paint('bone', SIL0, SIL1, a=-.6, b=.5)
 steel = paint('metal', SIL0, SIL1)
 red = paint('skin', RED0, RED1)
-wrap_c = paint('skin', '#6a5cc4', '#a79cf0')
+wrap_c = paint('skin', '#8a86c8', '#dcd8fa')
 black = paint('bone', '#0d0e2a', '#262a5c')
 MOON, HALO, DEEP = '#fbfdff', '#8fd0ff', '#6a5cff'
 pr = ((0, .12), (.25, .9), (.55, 1), (1, .10))
@@ -674,7 +685,9 @@ paw.append(ball((.078, .125, .062), 24, 14).move(.165, -.055, .062))
 for d in (-1.5, -.5, .5, 1.5):
     paw.append(ball((.027, .055, .040), 14, 10).move(.165 + d * .038, -.165 + abs(d) * .012, .040))
 paw = fuse(paw, voxel=.0215, smooth=4, tris=99999)
-put(None, fur(paw), bones=['leg2.L', 'foot.L'], power=8, mirror=True)
+fur(paw)
+patch(paw, lambda v: smoothstep(-v[:, 2] - .30 * v[:, 1], -.150, -.120))
+put(None, paw, bones=['leg2.L', 'foot.L'], power=8, mirror=True)
 for d in (-1.5, -.5, .5, 1.5):
     x, y = .165 + d * .038, -.205 + abs(d) * .012
     put('foot.L', black(rope([(x, y, .040), (x * 1.0 + d * .002, y - .035, .030), (x + d * .003, y - .062, .008)], [.014, .012, .004], 8, .015)), mirror=True)
@@ -686,7 +699,7 @@ for i in range(4):
     r = .0205 if i in (1, 2) else .0185
     hand.append(rope([(1.075, y, SHZ + .010), (1.118, y, SHZ - .008), (1.128, y, SHZ - .046), (1.098, y, SHZ - .080), (1.062, y, SHZ - .072)], r, 8, .022))
 hand.append(rope([(1.015, -.030, SHZ - .012), (1.040, -.060, SHZ - .040), (1.085, -.062, SHZ - .072), (1.108, -.040, SHZ - .084)], .021, 10, .02))
-put('hand.L', fur(hand), mirror=True)
+put('hand.L', pale(hand), mirror=True)
 
 
 # ================================================================ head
@@ -700,9 +713,10 @@ for s in (1, -1):
     hp += [oval(s * .085, -.055, 1.985, .072, .080, .070), oval(s * .060, -.150, 2.075, .042, .040, .026, 18)]
 head = fuse(hp, voxel=.0165, smooth=5, tris=99999)
 fur(head)
+patch(head, lambda v: smoothstep(-v[:, 2] - .16 * np.minimum(v[:, 1] + .14, 0) + .22 * np.maximum(np.abs(v[:, 0]) - .06, 0), -1.985, -1.965))
 put('head', head)
 JW = Skin(None, [(0, -.09, 1.945), (0, -.19, 1.925), (0, -.30, 1.912), (0, -.375, 1.910)], [(.075, .035), (.054, .026), (.040, .022), (.026, .016)])
-put('jaw', fur(JW.body(24, 18)))
+put('jaw', pale(JW.body(24, 18)))
 put('head', black(oval(0, -.432, 1.968, .026, .020, .019, 18)))
 for s in (1, -1):
     put('head', silver(rope([(s * .036, -.360, 1.925), (s * .037, -.364, 1.900), (s * .035, -.362, 1.872)], [.0095, .008, .002], 8, .01)))
@@ -714,16 +728,16 @@ e1 = shell(EY, [(-.060, -.020), (-.020, -.022), (.030, .004), (.075, .044), (.03
 e2 = shell(EY, [(-.040, -.008), (-.012, -.009), (.024, .010), (.046, .028), (.012, .022), (-.022, .007)], t=.012, base=.0, flow=True, step=.007, inner=3, edge=.004)
 put('head', black(e1), e2.grad('#58b8ff', '#e8fbff', 'z').use('glow:#8fd8ff'), mirror=True)
 # brow stripes and a dark cheek stroke
-put('head', plate_c(line_on(EY, [(-.052, .034), (-.010, .040), (.040, .064)], .020, .006, base=-.004, step=.010, prof=pr)), mirror=True)
+put('head', pale(line_on(EY, [(-.052, .034), (-.010, .040), (.040, .064)], .020, .006, base=-.004, step=.010, prof=pr)), mirror=True)
 
 # ears
 EAR = Skin(None, [(.082, -.005, 2.115), (.108, .003, 2.205), (.130, .014, 2.300), (.142, .026, 2.385)], [(.062, .032), (.058, .030), (.036, .020), (.004, .004)], up=(.25, -1, .1))
-put('ear.L', fur(EAR.body(24, 24, dome=(1, 0))), plate_c(shell(EAR, [(-46, .16), (-40, .5), (0, .86), (40, .5), (46, .16), (0, .06)], .007, base=-.004, flow=True, centre=(0, .4), step=.013, edge=.004)), mirror=True)
+put('ear.L', fur(EAR.body(24, 24, dome=(1, 0))), pale(shell(EAR, [(-46, .16), (-40, .5), (0, .86), (40, .5), (46, .16), (0, .06)], .007, base=-.004, flow=True, centre=(0, .4), step=.013, edge=.004)), mirror=True)
 # cheek ruff and mane: broad curved locks in rows
 for i, (z, L, w) in enumerate(((2.01, .23, .066), (1.935, .19, .058))):
     b = V(.095 - .010 * i, -.025 + .012 * i, z)
     t = b + V(L * .62, L * .72, L * (.20 - .50 * i))
-    put('head', fur(blade(b, t, w, .028, (.65, -.75, .1), bend=(.024, .0, -.028), side=(0, 0, 1)).body(16, 14)), mirror=True)
+    put('head', (pale if i else fur)(blade(b, t, w, .028, (.65, -.75, .1), bend=(.024, .0, -.028), side=(0, 0, 1)).body(16, 14)), mirror=True)
 for i, (x, z, L, w) in enumerate(((0, 2.135, .30, .085), (.070, 2.065, .25, .068))):
     b = V(x, .045, z)
     g = fur(blade(b, b + V(x * 1.1, L, .04 - .09 * i), w, .034, (0, .3, 1), bend=(0, 0, .055), side=(1, 0, 0)).body(20, 16))
@@ -873,7 +887,7 @@ tq = np.clip((g.v[:, 1] - .16) / 1.04, 0, 1)
 put(None, g, bones=['hips'] + tail, power=6)
 ua = np.linspace(0, 360, 44, endpoint=False)
 rings = [TL.at(ua, (lo := 3.55 + .22 * np.sin(np.radians(4 * ua))) + (5 - lo) * t, -.006 if t == 0 else .008 * min(1, t * 8) * (1 - t ** 3)) for t in np.linspace(0, 1, 20)]
-put(None, plate_c(close(rings)), bones=tail, power=6)
+put(None, pale(close(rings)), bones=tail, power=6)
 
 # ================================================================ sickles: a crescent moon on a wrapped grip, along -Y from the fist
 def kama():

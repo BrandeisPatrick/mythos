@@ -597,7 +597,7 @@ def park(keys, L, homes):
 
 
 # ================================================================ colours
-INK0, INK1, INK2 = '#1a1c50', '#3a449c', '#8b9cf4'
+INK0, INK1, INK2 = '#15153e', '#333680', '#8088e4'
 PAPER0, PAPER1 = '#cfc6dc', '#fffdf6'
 RED0, RED1 = '#a81c14', '#ff5436'
 GOLD0, GOLD1 = '#b36a10', '#ffdf7a'
@@ -606,7 +606,7 @@ paper = paint('bone', PAPER0, PAPER1, a=-.6, b=.5)
 red = paint('bone', RED0, RED1)
 gold = paint('metal', GOLD0, GOLD1)
 pale = paint('bone', LILAC0, LILAC1)
-black = paint('bone', '#0d1030', '#232a5e')
+black = paint('bone', '#0e0c2a', '#262258')
 
 
 def ink(q):
@@ -866,7 +866,7 @@ m.stance({b: dict(rot=deg(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.s.get(b, 1)) fo
 def ink_gem(q):
     out = [g.use('gem') for g in ink(q)]
     for g in out:
-        g.col[:, :3] = mix(INK0, '#333d8e', smoothstep(g.normals()[:, 2], -.6, 1.0))
+        g.col[:, :3] = mix(INK0, '#2e3180', smoothstep(g.normals()[:, 2], -.6, 1.0))
     return out
 
 
@@ -965,7 +965,7 @@ SY, SH_, CW, WW = -.62, 1.62, .54, .60
 fxb('fx_scr', (0, SY, 0), up=(0, 0, .3))
 m.bone('scr.L', (CW, SY, .1), (CW, SY, .6), 'fx_scr')
 m.bone('scr.R', (-CW, SY, .1), (-CW, SY, .6), 'fx_scr')
-lacq = paint('bone', '#181a45', '#4a56b4')
+lacq = paint('bone', '#15153e', '#42479c')
 
 
 def leaf_of(x0, x1, top):
