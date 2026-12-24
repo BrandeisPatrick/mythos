@@ -12,10 +12,10 @@
   "lore": "He won his lance from the old king of the northern ice, and has not once been seen to walk since. Sailors who hear laughter ahead of the wave are advised to count their hulls.",
   "model": "razorfin.glb",
   "art": "razorfin_art.png",
-  "tris": 117892,
+  "tris": 119990,
   "bones": 65,
   "size": [
-    1.13,
+    1.12,
     2.73,
     1.84
   ],
