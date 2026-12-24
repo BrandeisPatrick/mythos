@@ -15,12 +15,12 @@ from mathutils.geometry import delaunay_2d_cdt
 from forge import *
 
 ICE, GLOW = '#4fd8ff', 'glow:#4fd8ff'
-NAVY, NAVY2, NAVY3 = '#1f3f9e', '#2c57c8', '#14256a'
-ORANGE, ORANGE3 = '#ff7f1f', '#d9560a'
-WHITE, WHITE2, CREAM = '#f1f5f8', '#b9cfe4', '#fbe9c4'
+KIT, KIT2 = '#f47b20', '#e2660f'          # the Sports deck plays in orange
+TRIM, TRIM2 = '#22273a', '#141726'        # one dark trim
+WHITE, WHITE2, CREAM = '#f3f5f8', '#ccd5df', '#fbe9c4'
 SKIN, SKIN2 = '#3f8fd2', '#86c8f0'
 GOLD, STEEL = '#ffbe3d', '#dfe9f2'
-FUR = [('#3a86cc', '#9fd3f3', '#eef9ff'), ('#4795d8', '#b9e1f7', '#f6fcff'), ('#5aa8e2', '#cfebfa', '#ffffff'), ('#2c69a8', '#6fb0dc', '#b9dff3')]
+FUR = [('#a9bccd', '#dfe8f0', '#ffffff'), ('#b7c8d6', '#e9f0f5', '#ffffff'), ('#c4d3df', '#f1f5f9', '#ffffff'), ('#8a9fb3', '#bccbd9', '#e4ecf3')]
 V = lambda *a: np.array(a, float)
 
 
@@ -377,7 +377,7 @@ def worn(g):
     return m.add(g)
 
 
-worn(grid(P, UV, band, (NAVY2, ORANGE, WHITE), closed=True).surface('weave', 1.6))
+worn(grid(P, UV, band, (KIT, TRIM, WHITE), closed=True).surface('weave', 1.6))
 _r = np.vstack([P[0], P[0][:1]])
 worn(hoop(_r[:-1], .013, 5).paint(WHITE).use('cloth').surface('smooth'))
 
@@ -399,12 +399,12 @@ cx = [-.20, -.13, -.06, .0, .06, .12, .18, .235, .26, .30, .34, .365, .40, .425]
 rr = [(.20, .22), (.235, .25), (.256, .268), (.265, .275), (.262, .272), (.253, .264), (.243, .256), (.240, .254), (.240, .254), (.244, .258), (.250, .264), (.255, .269), (.262, .276), (.266, .280)]
 P, UV = tubegrid(cx, rr, 36, .035)
 band = np.repeat(np.array([0, 0, 0, 0, 0, 0, 0, 3, 1, 1, 3, 0, 3])[:, None], 36, 1)
-sl = grid(P, UV, band, (NAVY2, ORANGE, ORANGE, WHITE), closed=True).surface('weave', 1.6)
+sl = grid(P, UV, band, (KIT, TRIM, TRIM, WHITE), closed=True).surface('weave', 1.6)
 sl.f = [q[::-1] for q in sl.f]
 m.add(arm(sl), bones=['chest', 'clav.L', 'arm1.L'], power=3, mirror=True)
 m.add(arm(hoop(P[-1], .013, 6).paint(WHITE).use('cloth').surface('smooth')), 'arm1.L', mirror=True)
-up = tube([(-.05, 0, 0), (.25, 0, -.01), (.50, 0, 0)], [(.17, .17), (.17, .18), (.15, .15)], sides=12, res=3).paint('#8ccaf0')
-lo = tube([(.46, 0, 0), (.62, 0, -.01), (.80, 0, 0), (.89, 0, 0)], [(.15, .15), (.17, .18), (.14, .145), (.095, .095)], sides=12, res=3).paint('#8ccaf0')
+up = tube([(-.05, 0, 0), (.25, 0, -.01), (.50, 0, 0)], [(.17, .17), (.17, .18), (.15, .15)], sides=12, res=3).paint('#cfdbe5')
+lo = tube([(.46, 0, 0), (.62, 0, -.01), (.80, 0, 0), (.89, 0, 0)], [(.15, .15), (.17, .18), (.14, .145), (.095, .095)], sides=12, res=3).paint('#cfdbe5')
 m.add(arm(up).surface('smooth'), 'arm1.L', mirror=True)
 m.add(arm(lo).surface('smooth'), 'arm2.L', mirror=True)
 
@@ -415,7 +415,7 @@ sh = tube([(.34, -.02, .70), (.35, .03, .46), (.36, .03, .22)], [.145, .15, .11]
 m.add(th.surface('smooth'), 'leg1.L', mirror=True)
 m.add(sh.surface('smooth'), 'leg2.L', mirror=True)
 seat = fuse([ball((.40, .34, .24), 20, 10).move(0, .03, 1.10), tube([(.2, .03, 1.1), (.30, .0, .86)], [.25, .26], sides=16),
-             tube([(-.2, .03, 1.1), (-.30, .0, .86)], [.25, .26], sides=16)], voxel=.045, smooth=5, tris=700).paint(NAVY3).use('cloth')
+             tube([(-.2, .03, 1.1), (-.30, .0, .86)], [.25, .26], sides=16)], voxel=.045, smooth=5, tris=700).paint(TRIM).use('cloth')
 m.add(seat, bones=['hips', 'leg1.L', 'leg1.R'], power=4)
 
 
@@ -438,7 +438,7 @@ cell[:, np.abs(am - 1.35) < .34] = 2
 cell[:, np.abs(am - 1.35) < .22] = 1
 cell[7:, :] = 1
 cell[6, :] = 2
-m.add(grid(P, UV, cell, (NAVY, ORANGE, WHITE), closed=True).surface('weave', 1.4), bones=['hips', 'leg1.L'], power=3, mirror=True)
+m.add(grid(P, UV, cell, (KIT2, TRIM, WHITE), closed=True).surface('weave', 1.4), bones=['hips', 'leg1.L'], power=3, mirror=True)
 
 # the hand, stick and glove meet here
 GRIP = V(1.13, .075, 0)      # where the shaft crosses the hand, in the arm's own axes
@@ -477,31 +477,31 @@ def pad():
         c, s = np.cos(a), np.sin(a)
         P[i] = np.stack([PC + np.sign(c) * np.abs(c) ** .5 * w * (.92 if k < 1 else 1), y + DEP + np.sign(s) * np.abs(s) ** .5 * DEP * k, np.full(na, z)], 1)
         UV[i] = np.stack([a * .1, np.full(na, z)], 1)
-    b = grid(P, UV, None, (NAVY2,), closed=True)
+    b = grid(P, UV, None, (KIT,), closed=True)
     n = len(b.v)
     p0 = b.p0
     b = Geo(np.vstack([b.v, P[0].mean(0), P[-1].mean(0)]), b.f + [((j + 1) % na, j, n) for j in range(na)] + [(n - na + j, n - na + (j + 1) % na, n + 1) for j in range(na)], mat=G, sharp=60)
     b.p0[:n] = p0
-    A(b.paint(NAVY2).surface('smooth'))
+    A(b.paint(KIT).surface('smooth'))
     # Knee and thigh rolls: fat glossy bars across the pad, growing towards the knee.
-    for z, r, c in ((.528, .044, WHITE), (.612, .047, ORANGE), (.702, .050, WHITE), (.795, .047, ORANGE), (.878, .043, WHITE)):
+    for z, r, c in ((.528, .044, WHITE), (.612, .047, TRIM), (.702, .050, WHITE), (.795, .047, TRIM), (.878, .043, WHITE)):
         w = np.interp(z, FZ, FW)
         u = np.array([-1, -.95, -.62, 0, .62, .95, 1.0]) * w
         p = PF(np.stack([u, np.full(len(u), z)], 1), .014)
         p[[0, -1], 1] += .045
         rr = np.array([.62, .92, 1.02, 1.05, 1.02, .92, .62]) * r
         g = tube(p, np.stack([rr * .92, rr], 1), sides=10, res=2, sharp=180).paint(c).use(G).surface('smooth')
-        A(g.tint({WHITE: WHITE2, ORANGE: ORANGE3}[c], lambda v, n: smoothstep(-n[:, 2], .35, .95) * .6))
+        A(g.tint({WHITE: WHITE2, TRIM: TRIM2}[c], lambda v, n: smoothstep(-n[:, 2], .35, .95) * .6))
     # Shin: a glacier under an orange sun, painted in clean shapes.
     ed = lambda z: np.interp(z, FZ, FW) * .86
-    A(patch([(-ed(.215), .215), (ed(.215), .215), (ed(.30), .30), (0, .315), (-ed(.30), .30)], PF, .004, .045, 0, col=ORANGE, mat=G).surface('smooth'))
+    A(patch([(-ed(.215), .215), (ed(.215), .215), (ed(.30), .30), (0, .315), (-ed(.30), .30)], PF, .004, .045, 0, col=TRIM, mat=G).surface('smooth'))
     A(patch([(-ed(.31), .312), (0, .327), (ed(.31), .312), (ed(.36), .36), (.118, .425), (.080, .375), (.012, .468), (-.050, .375), (-.095, .430), (-ed(.36), .355)], PF, .004, .045, 0, col=WHITE, mat=G).surface('smooth'))
     for x, z, k in ((.118, .425, .8), (.012, .468, 1.2), (-.095, .430, .8)):
         A(patch([(x, z), (x + .040 * k, z - .062 * k), (x + .012 * k, z - .048 * k), (x - .006 * k, z - .085 * k), (x - .016 * k, z - .046 * k)], PF, .0065, .045, 0, col='#6cc4f2', mat=G).surface('smooth'))
     # Boot cuff and the crest of three icicles on the thigh.
     A(patch(rounded([(-.150, .137), (.150, .137), (.172, .172), (.165, .205), (-.165, .205), (-.172, .172)], 3), PF, .008, .05, .01, .008, WHITE, G, puff=.010).surface('smooth'))
     A(patch(rounded([(-.178, .930), (.178, .930), (.166, .995), (.11, 1.058), (0, 1.082), (-.11, 1.058), (-.166, .995)], 4), PF, .010, .045, .01, .008, WHITE, G, puff=.008).surface('smooth'))
-    A(patch(rounded([(-.140, .945), (.140, .945), (.130, .995), (.082, 1.040), (0, 1.060), (-.082, 1.040), (-.130, .995)], 4), PF, .0215, .045, 0, col=NAVY2, mat=G).surface('smooth'))
+    A(patch(rounded([(-.140, .945), (.140, .945), (.130, .995), (.082, 1.040), (0, 1.060), (-.082, 1.040), (-.130, .995)], 4), PF, .0215, .045, 0, col=KIT, mat=G).surface('smooth'))
     for u, l in ((-.068, .062), (0, .090), (.068, .062)):
         A(patch([(u - .024, 1.030 - abs(u) * .35), (u + .024, 1.030 - abs(u) * .35), (u, 1.030 - abs(u) * .35 - l)], PF, .024, .04, 0, col=ICE, mat=GLOW))
     # Outer roll: seven sausages down the outside edge, largest at the knee.
@@ -509,9 +509,9 @@ def pad():
         w, y = np.interp(z, FZ, FW), np.interp(z, FZ, FY)
         k = (.88, .94, 1.0, 1.08, 1.08, 1.0, .88)[i]
         g = tube([(PC + w + .010, y + .075, z - .054), (PC + w + .022, y + .070, z), (PC + w + .010, y + .075, z + .054)], [.036 * k, .046 * k, .036 * k], sides=8, res=2, sharp=180)
-        A(g.paint((WHITE, NAVY2)[i % 2]).use(G).surface('smooth'))
+        A(g.paint((WHITE, KIT)[i % 2]).use(G).surface('smooth'))
     # Straps round the calf with buckles on the outside.
-    for z, by, c in ((.29, .20, ORANGE), (.53, .215, NAVY3), (.92, .18, ORANGE)):
+    for z, by, c in ((.29, .20, TRIM), (.53, .215, TRIM), (.92, .18, TRIM)):
         w, y = np.interp(z, FZ, FW), np.interp(z, FZ, FY) + DEP
         pth = [(PC + w - .01, y - .01, z), (PC + w + .012, y + .09, z), (PC + w * .8, by, z + .012), (PC, by + .055, z + .02), (PC - w * .8, by, z + .012),
                (PC - w - .012, y + .09, z), (PC - w + .01, y - .01, z)]
@@ -529,12 +529,12 @@ def skate():
     x = .37
     bt = fuse([tube([(x, .13, .19), (x, -.05, .18), (x, -.26, .165), (x, -.38, .155)], [(.085, .085), (.088, .085), (.092, .07), (.08, .055)], sides=16),
                tube([(x, .055, .18), (x - .003, .05, .30), (x - .006, .065, .40)], [(.085, .10), (.080, .09), (.092, .10)], sides=16)], voxel=.024, smooth=5, tris=640)
-    A(bt.grad(NAVY3, NAVY2, 'z', .10, .36).use('bone').surface('smooth'))
+    A(bt.grad(KIT2, KIT, 'z', .10, .36).use('bone').surface('smooth'))
     cap = ball((.094, .118, .068), 18, 10).move(x, -.375, .16)
     cap.v[:, 2] = np.maximum(cap.v[:, 2], .108)
     A(cap.paint(WHITE).use('bone').surface('smooth'))
-    A(tube([(x - .090, -.29, .115), (x - .077, -.30, .19), (x, -.305, .234), (x + .077, -.30, .19), (x + .090, -.29, .115)], .014, sides=7, res=3).paint(ORANGE).use('bone').surface('smooth'))
-    A(tube([(x, .165, .28), (x, .175, .38), (x, .20, .47)], [(.05, .018), (.055, .020), (.030, .014)], sides=10, res=3).paint(ORANGE).use('bone').surface('smooth'))
+    A(tube([(x - .090, -.29, .115), (x - .077, -.30, .19), (x, -.305, .234), (x + .077, -.30, .19), (x + .090, -.29, .115)], .014, sides=7, res=3).paint(TRIM).use('bone').surface('smooth'))
+    A(tube([(x, .165, .28), (x, .175, .38), (x, .20, .47)], [(.05, .018), (.055, .020), (.030, .014)], sides=10, res=3).paint(TRIM).use('bone').surface('smooth'))
     for i in range(3):
         y, z = -.060 - .072 * i, .304 - .024 * i
         A(cord([(x - .064, y, z - .034), (x, y - .012, z), (x + .064, y, z - .034)], .014, WHITE, 7, 3, 'round'))
@@ -570,8 +570,8 @@ def stick():
     # Butt end and grip: even turns of tape.
     for i, z in enumerate(np.linspace(.60, .86, 7)):
         S(ring(.037 + .012 * (i > 4), .0215, 14, 7).scale(1, .84, 1).move(0, 0, z).paint(WHITE).use('cloth').surface('smooth'))
-    S(ball((.052, .044, .030), 14, 8).move(0, 0, .885).paint(ORANGE).use('bone').surface('smooth'))
-    S(bar(.20, .50, .0365, .0265, NAVY2))
+    S(ball((.052, .044, .030), 14, 8).move(0, 0, .885).paint(TRIM).use('bone').surface('smooth'))
+    S(bar(.20, .50, .0365, .0265, KIT))
     S(bar(.18, .21, .041, .031, WHITE))
     S(bar(.49, .52, .041, .031, WHITE))
     # Paddle: a wide lacquered plank with slanting team stripes.
@@ -581,7 +581,7 @@ def stick():
     for q in (1, -1):
         F = lambda uv, h: np.stack([uv[:, 0], np.full(len(uv), -q * .031) - q * h, uv[:, 1]], 1)
         D = lambda o, c, mt='bone': flex_part(patch(o, F, .003, .09, 0, col=c, mat=mt).surface('smooth') if mt == 'bone' else patch(o, F, .003, .09, 0, col=c, mat=mt), on)
-        for z, h, c in ((-.33, .10, NAVY2), (-.37, .022, ORANGE), (-.80, .13, ORANGE), (-.845, .022, NAVY2)):
+        for z, h, c in ((-.33, .10, KIT), (-.37, .022, TRIM), (-.80, .13, TRIM), (-.845, .022, KIT)):
             D([(-.074, z - .035), (.074, z + .035), (.074, z + .035 + h), (-.074, z - .035 + h)], c)
         for k in range(3):       # three ice claws
             x0 = -.044 + .044 * k
@@ -598,7 +598,7 @@ def stick():
         d = unit(at(t + .02) - at(t - .02))
         w = bw(t) * .985
         g = tube([at(t) - d * .038, at(t) - d * .030, at(t) + d * .030, at(t) + d * .038], [(w, .026), (w + .007, .032), (w + .007, .032), (w, .026)], up=(0, 1, 0), section=sec, cap='flat', res=1, sharp=50)
-        flex_part(g.paint(NAVY2 if i % 2 else NAVY3).use('cloth').surface('smooth'), on, True)
+        flex_part(g.paint(KIT if i % 2 else TRIM).use('cloth').surface('smooth'), on, True)
 
 
 def flex_part(g, on, blade=False):
@@ -626,36 +626,36 @@ def BL(uv, h=0.0):
 def blocker():
     A = lambda g, b='hand.R': RB(arm(g), b)
     o = rounded([(.70, -.17), (.90, -.198), (1.22, -.192), (1.33, -.12), (1.348, 0), (1.33, .12), (1.22, .192), (.90, .198), (.70, .17), (.672, 0)], 4)
-    A(patch(o, BL, .0, .06, .055, .014, NAVY2, 'bone').surface('smooth'))
+    A(patch(o, BL, .0, .06, .055, .014, KIT, 'bone').surface('smooth'))
     c = o.mean(0)
     rim = BL(c + (o - c) * .955, .004)
     A(hoop(rim, .021, 8).paint(WHITE).use('bone').surface('smooth'))
-    A(patch(rounded([(.735, -.120), (.82, -.142), (.905, -.148), (.915, 0), (.905, .148), (.82, .142), (.735, .120), (.725, 0)], 3), BL, .008, .05, .01, .01, ORANGE, 'bone', puff=.016).surface('smooth'))
+    A(patch(rounded([(.735, -.120), (.82, -.142), (.905, -.148), (.915, 0), (.905, .148), (.82, .142), (.735, .120), (.725, 0)], 3), BL, .008, .05, .01, .01, TRIM, 'bone', puff=.016).surface('smooth'))
     A(patch(rounded([(.945, -.150), (1.08, -.152), (1.20, -.146), (1.283, -.09), (1.297, 0), (1.283, .09), (1.20, .146), (1.08, .152), (.945, .150), (.955, 0)], 3), BL, .008, .05, .01, .01, WHITE, 'bone', puff=.016).surface('smooth'))
     # A chevron and a paw.
-    A(patch([(.968, -.118), (1.000, -.118), (1.050, 0), (1.000, .118), (.968, .118), (1.018, 0)], BL, .0275, .045, 0, col=NAVY2, mat='bone').surface('smooth'))
-    A(patch(rounded([(1.112, -.050), (1.160, -.060), (1.178, 0), (1.160, .060), (1.112, .050), (1.095, 0)], 4), BL, .0275, .04, 0, col=ORANGE, mat='bone').surface('smooth'))
+    A(patch([(.968, -.118), (1.000, -.118), (1.050, 0), (1.000, .118), (.968, .118), (1.018, 0)], BL, .0275, .045, 0, col=KIT, mat='bone').surface('smooth'))
+    A(patch(rounded([(1.112, -.050), (1.160, -.060), (1.178, 0), (1.160, .060), (1.112, .050), (1.095, 0)], 4), BL, .0275, .04, 0, col=TRIM, mat='bone').surface('smooth'))
     k = np.linspace(0, 2 * np.pi, 13)[:-1]
     for x, z in ((1.196, -.076), (1.226, -.027), (1.226, .027), (1.196, .076)):
-        A(patch(np.stack([x + np.cos(k) * .024, z + np.sin(k) * .017], 1), BL, .0275, .04, 0, col=ORANGE, mat='bone').surface('smooth'))
+        A(patch(np.stack([x + np.cos(k) * .024, z + np.sin(k) * .017], 1), BL, .0275, .04, 0, col=TRIM, mat='bone').surface('smooth'))
     # Fist round the shaft, thick padded fingers.
-    A(ball((.11, .085, .125), 16, 10).move(1.08, -.03, 0).paint(NAVY).use('bone').surface('smooth'))
+    A(ball((.11, .085, .125), 16, 10).move(1.08, -.03, 0).paint(KIT2).use('bone').surface('smooth'))
     for i, z in enumerate((-.090, -.030, .030, .090)):
         l = (.95, 1.04, 1.04, .98)[3 - i]
         p = [(1.12, -.085, z), (1.215 * l + .04 * (1 - l), -.045, z), (1.235, .05, z), (1.20, .135, z), (1.12, .155, z), (1.075, .115, z)]
-        g = tube(p, [(.031, .034), (.034, .036), (.029, .031), (.034, .036), (.028, .031), (.024, .026)], sides=10, res=3).paint(NAVY2)
-        A(g.tint(ORANGE, lambda v, n: smoothstep(v[:, 1], .10, .115)).use('bone').surface('smooth'))
+        g = tube(p, [(.031, .034), (.034, .036), (.029, .031), (.034, .036), (.028, .031), (.024, .026)], sides=10, res=3).paint(KIT)
+        A(g.tint(TRIM, lambda v, n: smoothstep(v[:, 1], .10, .115)).use('bone').surface('smooth'))
     g = tube([(1.02, -.02, .125), (1.08, .02, .165), (1.16, .10, .150), (1.20, .145, .125)], [(.034, .038), (.036, .038), (.032, .034), (.026, .028)], sides=10, res=3)
-    A(g.paint(NAVY2).tint(ORANGE, lambda v, n: smoothstep(v[:, 1], .09, .105)).use('bone').surface('smooth'))
+    A(g.paint(KIT).tint(TRIM, lambda v, n: smoothstep(v[:, 1], .09, .105)).use('bone').surface('smooth'))
     cuff(A, .15)
 
 
 def cuff(A, r):
     """Flared gauntlet cuff: three swelling bands and a rolled edge."""
-    for x0, x1, r0, r1, c in ((.99, .925, r * .86, r * .95, NAVY2), (.935, .865, r * .99, r * 1.08, WHITE), (.875, .80, r * 1.12, r * 1.24, NAVY2)):
+    for x0, x1, r0, r1, c in ((.99, .925, r * .86, r * .95, KIT), (.935, .865, r * .99, r * 1.08, WHITE), (.875, .80, r * 1.12, r * 1.24, KIT)):
         g = tube([(x0, 0, 0), ((x0 + x1) / 2, 0, 0), (x1, 0, 0)], [(r0, r0), ((r0 + r1) / 2 + .012,) * 2, (r1, r1)], sides=24, res=3, cap='none', sharp=60)
         A(g.paint(c).use('bone').surface('smooth'))
-    A(ring(r * 1.24, .016, 24, 7).rot(0, 90, 0).move(.80, 0, 0).paint(ORANGE).use('bone').surface('smooth'))
+    A(ring(r * 1.24, .016, 24, 7).rot(0, 90, 0).move(.80, 0, 0).paint(TRIM).use('bone').surface('smooth'))
 
 
 blocker()
@@ -707,11 +707,11 @@ def glove():
     cell = np.zeros((nr, NA), int)
     cell[6, :] = 1
     cell[7:, :] = 2
-    glove_w(grid(P, UV, cell, ('#ff9440', WHITE, NAVY2), keep, closed=True, sharp=60, mat=G).surface('smooth'))
+    glove_w(grid(P, UV, cell, ('#ffa75c', WHITE, KIT), keep, closed=True, sharp=60, mat=G).surface('smooth'))
     n = np.stack([P[..., 0] - GC[0], np.full(P.shape[:2], .30), P[..., 2] - GC[1]], -1)
     n /= np.linalg.norm(n, axis=2)[..., None]
     Q = P + n * np.array([.055, .055, .055, .055, .054, .052, .05, .045, .032, .012])[:, None, None]
-    g = grid(Q, UV, None, (NAVY2,), keep, closed=True, sharp=60, mat=G)
+    g = grid(Q, UV, None, (KIT,), keep, closed=True, sharp=60, mat=G)
     g.f = [q[::-1] for q in g.f]
     glove_w(g.surface('smooth'))
     # Rim binding, broken at the web, whipped with thick lace.
@@ -722,19 +722,19 @@ def glove():
     glove_w(tube(p, .025, sides=8, res=1).paint(WHITE).use(G).surface('smooth'))
     for i in range(3, len(p) - 2, 4):
         t = unit(p[i + 1] - p[i - 1])
-        glove_w(tube([p[i] - t * .013, p[i] + t * .013], .031, sides=10, res=1, cap='flat', sharp=50).paint(ORANGE).use(G).surface('smooth'))
+        glove_w(tube([p[i] - t * .013, p[i] + t * .013], .031, sides=10, res=1, cap='flat', sharp=50).paint(TRIM).use(G).surface('smooth'))
     # Web: a T-shaped strap in the middle and an even net either side.
     edge = lambda ang, r: GL((GC + V(math.cos(math.radians(ang)), math.sin(math.radians(ang))) * float(np.interp(math.radians(ang), _tt, _rr)) * r)[None])[0]
     bow = lambda a0, a1, r0, r1, k=6: np.array([edge(a0 + (a1 - a0) * t, r0 + (r1 - r0) * t) for t in np.linspace(0, 1, k)])
     glove_w(strap(bow(60, 60, .62, 1.02, 5), .036, .010, WHITE, 2, up=(1, 0, -.6)))
-    glove_w(tube(bow(20, 100, 1.0, 1.0, 11), .027, sides=8, res=1).paint(ORANGE).use(G).surface('smooth'))
+    glove_w(tube(bow(20, 100, 1.0, 1.0, 11), .027, sides=8, res=1).paint(TRIM).use(G).surface('smooth'))
     for r in (.70, .80, .90):
         glove_w(cord(bow(24, 97, r, r, 9), .012, CREAM, 6, 1))
     for a_ in (33, 46, 74, 87):
         glove_w(cord(bow(a_, a_, .62, 1.0, 4), .012, CREAM, 6, 1))
     # A star of ice in the pocket.
     k = np.linspace(0, 2 * np.pi, 25)[:-1]
-    glove_w(patch(GC + V(-.01, -.01) + np.stack([np.cos(k), np.sin(k)], 1) * .112, GL, .004, .045, 0, col=NAVY2, mat=G).surface('smooth'))
+    glove_w(patch(GC + V(-.01, -.01) + np.stack([np.cos(k), np.sin(k)], 1) * .112, GL, .004, .045, 0, col=KIT, mat=G).surface('smooth'))
     st = [(math.cos(i * np.pi / 6) * (.090 if i % 2 == 0 else .034), math.sin(i * np.pi / 6) * (.090 if i % 2 == 0 else .034)) for i in range(12)]
     glove_w(patch(GC + V(-.01, -.01) + np.array(st), GL, .008, .045, 0, col=ICE, mat=GLOW))
 
@@ -742,7 +742,7 @@ def glove():
     def back(u, v, h):
         p = GL(np.array([(u, v)]))[0]
         return p + unit(V(p[0] - GC[0], .30, p[2] - GC[1])) * (.05 + h)
-    for z0, z1, x1, c in ((.075, .125, 1.475, WHITE), (.005, .010, 1.525, ORANGE), (-.065, -.095, 1.500, WHITE), (-.130, -.180, 1.425, ORANGE)):
+    for z0, z1, x1, c in ((.075, .125, 1.475, WHITE), (.005, .010, 1.525, TRIM), (-.065, -.095, 1.500, WHITE), (-.130, -.180, 1.425, TRIM)):
         u = np.linspace(1.06, x1, 5)
         p = [back(a_, z0 + (z1 - z0) * t, .012) for a_, t in zip(u, np.linspace(0, 1, 5))]
         glove_w(tube(p, [.032, .042, .042, .038, .022], sides=10, res=3).paint(c).use(G).surface('smooth'))
@@ -752,8 +752,8 @@ def glove():
     cuff(A, .165)
     CS = lambda uv, h: np.stack([uv[:, 0], -.175 - h + 1.2 * uv[:, 1] ** 2 - .25 * (1.0 - uv[:, 0]), uv[:, 1]], 1)
     A(patch(rounded([(.76, -.13), (.98, -.15), (1.01, 0), (.98, .17), (.76, .15), (.74, 0)], 4), CS, .0, .05, .035, .010, WHITE, G, puff=.012).surface('smooth'))
-    A(patch([(.795, -.122), (.865, -.130), (.865, .148), (.795, .138)], CS, .0145, .045, 0, col=ORANGE, mat=G).surface('smooth'))
-    A(patch([(.885, -.132), (.955, -.132), (.972, 0), (.955, .150), (.885, .150)], CS, .0145, .045, 0, col=NAVY2, mat=G).surface('smooth'))
+    A(patch([(.795, -.122), (.865, -.130), (.865, .148), (.795, .138)], CS, .0145, .045, 0, col=TRIM, mat=G).surface('smooth'))
+    A(patch([(.885, -.132), (.955, -.132), (.972, 0), (.955, .150), (.885, .150)], CS, .0145, .045, 0, col=KIT, mat=G).surface('smooth'))
 
 
 glove()
@@ -885,14 +885,14 @@ def mask():
     sym = lambda o: np.vstack([o, (np.asarray(o, float) * (-1, 1))[::-1]])
     out = rounded(deg(sym([(8, -66), (24, -64), (40, -57), (54, -46), (66, -28), (76, -6), (80, 25), (80, 70), (74, 110), (56, 132), (30, 142), (8, 145)])), 3)
     win = rounded(deg(sym([(8, -19), (21, -17), (31, -9), (34, 4), (31, 18), (21, 27), (8, 29.5)])), 3)
-    g = patch(out, MS, .0, .042, .020, .006, NAVY2, LACQ, hole=win)
+    g = patch(out, MS, .0, .042, .020, .006, KIT, LACQ, hole=win)
     v2 = g.p0[:, [0, 2]]
-    A(g.tint(NAVY, smoothstep(v2[:, 1], .15, .75) * .6).surface('smooth'))
+    A(g.tint(KIT2, smoothstep(v2[:, 1], .15, .75) * .6).surface('smooth'))
     M = lambda o, c, h=.0035, mt=LACQ: A(patch(deg(o), MS, h, .042, 0, col=c, mat=mt) if mt.startswith('glow') else patch(deg(o), MS, h + .004, .042, .014, .004, col=c, mat=mt).surface('smooth'))
     ln = lambda o, k=4: spline(np.asarray(o, float), k)
     # Painted maw round the window: an orange mouth, white fangs.
     gumo = np.vstack([sym(ln([(4, -58), (18, -57), (33, -50), (46, -36), (52, -14), (51, 8), (45, 27), (30, 40), (14, 44), (4, 45)], 3))])
-    A(patch(deg(gumo), MS, .0035, .042, 0, col=ORANGE, mat=LACQ, hole=win).surface('smooth'))
+    A(patch(deg(gumo), MS, .0035, .042, 0, col=TRIM, mat=LACQ, hole=win).surface('smooth'))
     A(hoop(MS(deg(gumo), .003), .0085, 6).paint(WHITE).use(LACQ).surface('smooth'))
     for q in (1, -1):
         s = lambda o: [(x * q, a) for x, a in o]
@@ -908,9 +908,9 @@ def mask():
         fang((29.5, 37), (20, 40.5), (18, 29.5))
         fang((14, 41.8), (3.5, 42.4), (8, 31))
         # Speed stripes over the cheeks and the crown. No face here: pushed up, this is the back of his head.
-        M(s(np.vstack([ln([(56, -36), (61, -12), (60, 15), (55, 40)]), ln([(57.5, 46), (66, 15), (67, -12), (59, -34)])])), ORANGE)
+        M(s(np.vstack([ln([(56, -36), (61, -12), (60, 15), (55, 40)]), ln([(57.5, 46), (66, 15), (67, -12), (59, -34)])])), TRIM)
         M(s(np.vstack([ln([(15, 52), (17, 80), (22, 104), (26, 134)]), ln([(33, 130), (30, 104), (25, 78), (23, 51)])])), WHITE)
-    M(np.vstack([ln([(-8, 52), (-10, 78), (-13, 104), (-12, 141)]), ln([(12, 141), (13, 104), (10, 78), (8, 52)])]), ORANGE)
+    M(np.vstack([ln([(-8, 52), (-10, 78), (-13, 104), (-12, 141)]), ln([(12, 141), (13, 104), (10, 78), (8, 52)])]), TRIM)
     M([(-3.4, 58), (3.4, 58), (4.6, 90), (5.2, 104), (5.0, 141), (-5.0, 141), (-5.2, 104), (-4.6, 90)], WHITE, .0065)
     # Cage: rim and even bars.
     A(hoop(MS(win, .012), .018, 8).paint(STEEL).use('metal').surface('smooth'))
@@ -921,14 +921,14 @@ def mask():
     for al, l in ((-7, 31.5), (5, 34), (17, 31.5)):
         k = np.linspace(-l, l, 13)
         A(tube(bul(deg(np.stack([k, np.full(13, al)], 1))) + V(0, 0, .004), .0125, sides=8, res=1).paint(STEEL).use('metal').surface('smooth'))
-    A(ball((.285, .325, .30), 20, 12).rot(TILT, 0, 0).move(*(MC + HC)).paint('#14306a').surface('smooth'))
+    A(ball((.285, .325, .30), 20, 12).rot(TILT, 0, 0).move(*(MC + HC)).paint(TRIM).surface('smooth'))
     A(hoop(MS(out, -.006), .017, 7).paint(WHITE).use(LACQ).surface('smooth'))
     # Ear bolts, and the plate behind the head.
     for q in (1, -1):
         c, n = MS(deg([(q * 77, 38)]), .002)[0], V(q, 0, 0)
-        for r, h, c_, mt in ((.060, .014, WHITE, LACQ), (.042, .026, ORANGE, LACQ), (.021, .038, GOLD, 'metal')):
+        for r, h, c_, mt in ((.060, .014, WHITE, LACQ), (.042, .026, TRIM, LACQ), (.021, .038, GOLD, 'metal')):
             A(tube([c - n * .01, c + n * h * .8, c + n * h], [r, r, r * .86], sides=20, res=1, cap='flat', sharp=50).paint(c_).use(mt).surface('smooth'))
-    bp = lambda o, h, c: A(patch(rounded(deg(o), 4), MS, h, .045, .02 if c != NAVY2 else 0, .010, c, LACQ, puff=.012 if c != NAVY2 else 0).surface('smooth'))
+    bp = lambda o, h, c: A(patch(rounded(deg(o), 4), MS, h, .045, .02 if c != KIT else 0, .010, c, LACQ, puff=.012 if c != KIT else 0).surface('smooth'))
     bp(sym([(6, 152), (24, 154), (37, 165), (35, 182), (20, 194), (6, 197)]), .026, WHITE)
     fl = []
     for i in range(12):
@@ -955,7 +955,7 @@ def outfit():
     one = np.array([(-.115, 0), (.115, 0), (.115, .075), (.052, .075), (.052, .36), (-.018, .36), (-.112, .292), (-.112, .212), (-.045, .245), (-.045, .075), (-.115, .075)])
     grow = np.array([(-.143, -.027), (.143, -.027), (.143, .102), (.079, .102), (.079, .387), (-.027, .387), (-.139, .306), (-.139, .170), (-.072, .203), (-.072, .102), (-.143, .102)])
     for u0, z0, k in ((0, 1.385, 1.0), (math.pi * .55, 1.42, 1.25)):
-        T(patch(grow * k + (u0, z0), J, .010, .034, .012, .006, ORANGE).surface('smooth'))
+        T(patch(grow * k + (u0, z0), J, .010, .034, .012, .006, TRIM).surface('smooth'))
         T(patch(one * k + (u0, z0), J, .022, .030, .012, .006, WHITE).surface('smooth'))
     # Laced collar.
     ps = np.linspace(-2.6, 2.6, 37)
@@ -967,20 +967,20 @@ def outfit():
         T(cord(J([(w, z), (0, z - .014), (-w, z - .028)], .030), .014, WHITE, 7, 3, 'round'))
     # Collar plates of the chest protector.
     for q in (1, -1):
-        for k, h, c in ((1.0, 0, WHITE), (.70, .030, ORANGE)):
+        for k, h, c in ((1.0, 0, WHITE), (.70, .030, TRIM)):
             g = plate(np.array([(-.14, -.10), (0, -.125), (.12, -.115), (.165, .02), (.09, .13), (-.10, .115)]) * k, .035, .035 * k, 5, 4, sharp=180).bend_z(.35)
             m.add(g.move(0, -h, 0).aim((q * .30, -.255, 2.045), (q * -.10, .42, .9), (q * .55, -.85, .55)).paint(c).use(LACQ).surface('smooth'), 'chest')
     # Biceps guards.
     B_ = lambda g: m.add(arm(g), 'arm1.L', mirror=True)
     S = lambda uv, h: np.stack([uv[:, 0], -np.cos(uv[:, 1] / .19) * (.215 + h), np.sin(uv[:, 1] / .19) * (.215 + h)], 1)
     B_(patch(rounded([(.36, -.17), (.52, -.19), (.565, .01), (.52, .22), (.36, .20), (.34, .01)], 4), S, .0, .05, .03, .010, WHITE, LACQ, puff=.012).surface('smooth'))
-    B_(patch(rounded([(.40, -.12), (.505, -.13), (.535, .01), (.505, .155), (.40, .145), (.39, .01)], 4), S, .0135, .05, 0, col=ORANGE, mat=LACQ).surface('smooth'))
+    B_(patch(rounded([(.40, -.12), (.505, -.13), (.535, .01), (.505, .155), (.40, .145), (.39, .01)], 4), S, .0135, .05, 0, col=TRIM, mat=LACQ).surface('smooth'))
 
     # Elbow guards: a white cup with an orange boss, on the outer corner of the bent arm.
     E_ = lambda g: m.add(arm(g.aim((.50, 0, 0), (.62, .78, 0), (0, 0, 1)).use(LACQ).surface('smooth')), 'arm1.L', mirror=True)
     E_(ball((.150, .150, .085), 18, 10).move(0, 0, .125).paint(WHITE))
-    E_(ring(.112, .018, 20, 7).move(0, 0, .182).paint(NAVY2))
-    E_(ball((.072, .072, .042), 14, 8).move(0, 0, .196).paint(ORANGE))
+    E_(ring(.112, .018, 20, 7).move(0, 0, .182).paint(KIT))
+    E_(ball((.072, .072, .042), 14, 8).move(0, 0, .196).paint(TRIM))
 
     # Shoulder caps: three overlapping lacquered shells. From above these are the monster.
     def SC(uv, h):
@@ -991,7 +991,7 @@ def outfit():
         g = arm(g)
         g.w = ('custom', ['clav.L', 'arm1.L'], np.full((len(g.v), 2), .5))
         m.add(g, mirror=True)
-    for x0, x1, w0, w1, h, c, e in ((.120, .300, .300, .270, -.004, WHITE, ORANGE), (-.175, .165, .215, .310, .028, NAVY2, WHITE)):
+    for x0, x1, w0, w1, h, c, e in ((.120, .300, .300, .270, -.004, WHITE, TRIM), (-.175, .165, .215, .310, .028, KIT, WHITE)):
         o = np.vstack([[(x0, -w0)], spline([(x0 + (x1 - x0) * .5, -(w0 + w1) / 2 - .010), (x1 - .018, -w1 * .93), (x1 + .008, -w1 * .5), (x1 + .018, 0), (x1 + .008, w1 * .5), (x1 - .018, w1 * .93), (x0 + (x1 - x0) * .5, (w0 + w1) / 2 + .010)], 4), [(x0, w0)], [(x0 - .012, 0)]])
         C(patch(o, SC, h, .05, .03, .012, c, LACQ).surface('smooth'))
         C(tube(SC(o[2:-3], h + .005), .019, sides=8, res=1, cap='round').paint(e).use(LACQ).surface('smooth'))
@@ -999,7 +999,7 @@ def outfit():
     k_ = np.linspace(0, 2 * np.pi, 37)[:-1]
     disc = lambda r: np.stack([np.cos(k_), np.sin(k_)], 1) * r - (.005, 0)
     C(patch(disc(.132), SC, .040, .05, .015, .010, WHITE, LACQ).surface('smooth'))
-    C(patch(disc(.112), SC, .044, .05, 0, col=NAVY3, mat=LACQ).surface('smooth'))
+    C(patch(disc(.112), SC, .044, .05, 0, col=TRIM, mat=LACQ).surface('smooth'))
     for i in range(6):
         a_ = i * np.pi / 3
         R2 = np.array([[math.cos(a_), math.sin(a_)], [-math.sin(a_), math.cos(a_)]])
@@ -1013,29 +1013,29 @@ def outfit():
         g.v[6:12] = np.column_stack([np.cos(t_) * r, np.sin(t_) * r, np.full(6, h * .40)])
         g.v[12:18] = np.column_stack([np.cos(t_) * r * .9, np.sin(t_) * r * .9, np.full(6, h * .66)])
         g.v[18] = (0, 0, h)
-        g.grad('#0f6fd0', '#58d2ff', 'z').tint('#eafcff', lambda v, n: smoothstep(v[:, 2], h * .62, h) * .85)
+        g.grad('#4aa6e0', '#a5e4fb', 'z').tint('#f2fdff', lambda v, n: smoothstep(v[:, 2], h * .62, h) * .85)
         A(g.aim((x, .36 - abs(x) * .30, 2.13), d, (0, -1, 0)).use('gem').surface('smooth'))
 
     # Belt, buckle, pucks.
     T = lambda g: m.add(g, 'hips')
     u = np.linspace(-math.pi, math.pi, 49)[:-1] * .55 + .36          # the ends meet under a puck
     p = J(np.stack([u, 1.236 + 0 * u], 1), .020)
-    T(strap(np.vstack([p, p[:1]]), .042, .012, NAVY3, 1, cap='none'))
+    T(strap(np.vstack([p, p[:1]]), .042, .012, TRIM, 1, cap='none'))
     F = lambda uv, h: np.stack([uv[:, 0], J([(0, 1.236)], .034)[0][1] - h + 1.0 * uv[:, 0] ** 2, 1.236 + uv[:, 1]], 1)
     T(patch(rounded([(-.095, -.055), (.095, -.055), (.112, 0), (.095, .055), (-.095, .055), (-.112, 0)], 4), F, .016, .05, .016, .010, GOLD, 'metal').surface('smooth'))
-    T(patch(rounded([(-.070, -.036), (.070, -.036), (.084, 0), (.070, .036), (-.070, .036), (-.084, 0)], 4), F, .019, .05, 0, col=NAVY2, mat=LACQ).surface('smooth'))
+    T(patch(rounded([(-.070, -.036), (.070, -.036), (.084, 0), (.070, .036), (-.070, .036), (-.084, 0)], 4), F, .019, .05, 0, col=KIT, mat=LACQ).surface('smooth'))
     T(patch([(-.050, -.024), (-.018, .006), (0, -.014), (.018, .006), (.050, -.024), (.022, .028), (0, .010), (-.022, .028)], F, .022, .05, 0, col=ICE, mat=GLOW))
     for u0 in (-.60, -.36, .36, .60, 1.16, -1.16):
         c, n = J([(u0, 1.230)], .062)[0], unit(J([(u0, 1.236)], .05)[0] - J([(u0, 1.236)], 0)[0])
-        g = lathe([(0, -.030), (.060, -.030), (.070, -.020), (.070, .020), (.060, .030), (.046, .030), (.044, .025), (0, .025)], 16, sharp=40).paint('#17224f').use('bone').surface('smooth')
+        g = lathe([(0, -.030), (.060, -.030), (.070, -.020), (.070, .020), (.060, .030), (.046, .030), (.044, .025), (0, .025)], 16, sharp=40).paint('#171a24').use('bone').surface('smooth')
         T(g.tint(WHITE, lambda v, n_: ((np.linalg.norm(v[:, :2], axis=1) < .045) & (v[:, 2] > .02)) * 1.0).aim(c, n + V(0, 0, .10), (0, 0, -1)))
         t = unit(np.cross((0, 0, 1), n))
-        T(strap([c - n * .05 + V(0, 0, .062), c + n * .024 + V(0, 0, .068), c + n * .046 + V(0, 0, .02), c + n * .046 - V(0, 0, .02), c + n * .024 - V(0, 0, .068), c - n * .05 - V(0, 0, .062)], .017, .006, ORANGE, 2, up=tuple(t)))
+        T(strap([c - n * .05 + V(0, 0, .062), c + n * .024 + V(0, 0, .068), c + n * .046 + V(0, 0, .02), c + n * .046 - V(0, 0, .02), c + n * .024 - V(0, 0, .068), c - n * .05 - V(0, 0, .062)], .017, .006, WHITE, 2, up=tuple(t)))
     # Necklace of teeth, and a medal that swings.
     ps = np.linspace(-1.75, 1.75, 21)
     uv = np.stack([ps * .55, 2.065 - .255 * np.cos(ps / 1.75 * np.pi / 2) ** .8], 1)
     p = J(uv, .036)
-    A(tube(p, .015, sides=7, res=2).paint(ORANGE).use('cloth').surface('smooth'))
+    A(tube(p, .015, sides=7, res=2).paint(TRIM).use('cloth').surface('smooth'))
     for i in (4, 6, 8, 10, 12, 14, 16):
         n = unit(J(uv[i:i + 1], .1)[0] - J(uv[i:i + 1], 0)[0])
         l = (.075, .095, .115, .135)[min(i, 20 - i) // 2 - 2]
@@ -1568,7 +1568,7 @@ def goal():
     out = [fr]
     for x, z, up_ in ((-GW, .42, 1), (GW, .42, 1), (-GW, 1.12, 1), (GW, 1.12, 1), (-.72, GH, 0), (.72, GH, 0), (0, GH, 0)):
         d = V(0, 0, .055) if up_ else V(.055, 0, 0)
-        out.append(tube([V(x, 0, z) - d, V(x, 0, z) + d], .084, sides=12, res=1, cap='flat', sharp=40).paint(ORANGE).use('bone').surface('smooth'))
+        out.append(tube([V(x, 0, z) - d, V(x, 0, z) + d], .084, sides=12, res=1, cap='flat', sharp=40).paint(KIT).use('bone').surface('smooth'))
     for q in (1, -1):
         for x, h, r, dx in ((0, .52, .12, 0), (.17, .34, .085, .35), (-.15, .30, .08, -.35)):
             out.append(ice(r, h, 6, (q * (GW + x), -.02, -.04), (q * dx, -.15, 1)))
@@ -1856,4 +1856,4 @@ def defend_fx(bodies):
 make('defend', DL, DEFEND, fx=defend_fx, fine=range(8, 52), hit=CATCH, guard=(13, 47), turns=1)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=31, yaw=-26, pitch=3, zoom=1.3, shift=(-.14, 0)), ao=.36, ao_dist=.28, ao_tint='#8fa4de')
+    m.finish(card=dict(clip='attack', frame=31, yaw=-26, pitch=3, zoom=1.3, shift=(-.14, 0)), ao=.36, ao_dist=.28, ao_tint='#8b8fa6')

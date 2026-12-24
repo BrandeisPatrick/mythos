@@ -58,10 +58,11 @@ lowg = lambda c: 147.6 - .30 * c.ax + .035 * c.ax ** 2                   # lower
 upg = lambda c: 156.6 - .10 * c.ax + .012 * c.ax ** 2
 glass = lambda c: lo(c.z - lowg(c), upg(c) - c.z, (1.28 - c.aa) * 9)
 F.shell(lambda c: lo(hi(c.z - upg(c), (c.aa - 1.28) * 9), c.z - 140.8 - 1.4 * cos(c.az * 2)), .040, three(143, 165), SIL, mat='bone', trim_r=.011)
-F.shell(lambda c: lo(c.z - upg(c) - .2, 159.8 - .35 * np.maximum(5 - c.ax, 0) - c.z, (1.16 - c.aa) * 9), .070, (SIL, '#ffffff'), SIL, mat='bone', trim_r=.009)
+F.shell(lambda c: lo(c.z - upg(c) - .2, 158.0 + .95 * np.maximum(4.2 - c.ax, 0) - c.z, (1.18 - c.aa) * 9), .074, (NAVY, '#31508f'), SIL, mat='bone', trim_r=.009)
 F.shell(glass, .030, lambda c: ramp([(0, '#0d2a55'), (.45, '#07112b'), (1, '#1f6f9c')], (c.z - 146) / 11), None, mat='gem', relax=5)
 F.shell(lambda c: lo(lowg(c) - .3 - c.z, (1.12 - c.aa) * 9 - .30 * np.maximum(147 - c.z, 0), c.z - 139.6 + .22 * c.ax), .062, three(139, 149, NAVY, '#22386e', '#3a5c9a'), SIL, mat='bone', double=True)
-F.seam(lambda c: c.z - upg(c) - 4.6 + .45 * c.ax, lambda c: lo(c.ax - 1.8, 8.6 - c.ax, -c.y + 3), .056, VOLT, .009, GV)
+F.shell(lambda c: lo(c.ax - 1.7, 4.6 - c.ax + .10 * (c.z - 158), c.z - 159.6 + .55 * c.ax * 0, 40 - c.z + 130), .062, (C2, C3), SIL, mat='bone', trim_r=.007)      # two raised rails over the dome
+F.seam(lambda c: c.z - upg(c) - 3.4 - .28 * c.ax, lambda c: lo(c.ax - 5.4, 12 - c.ax, -c.y + 5), .056, VOLT, .009, GV)
 g = rings([m.skull(np.linspace(-pi, pi, 40, endpoint=False), e, .004 * U) for e in np.linspace(-1.35, 1.35, 22)], True)
 m.add(g.paint(INK).use('cloth').surface('smooth', 0, 0), 'head')
 m.eyes(VOLT, x=.185, z=-.045, w=.125, h=.036, slant=.50, lift=.098)
@@ -147,6 +148,13 @@ m.shell(lambda c: lo((c.sh - .05) * 37 + 6 * cos(np.arctan2(c.x * c.q - 8.5, -c.
 for q_, n_ in SIDES:
     o = m.limb('shin' + n_, np.array([.10]), np.array([0.]), np.array([.07 * U]))[0]
     m.add(tone(petal(o - UP * .34 * U, UP, FRONT, .92 * U, .44 * U, -14, bud(13, .7, .60, .42), .036 * U, -.26, 14, 24, .022), [(0, C0), (.6, C1), (1, C2)], NAVY, SIL, .13, VOLT, .06).use('bone'), 'shin' + n_)
+    # thighs: a dark guard over the plate, a drawn seam on each side
+    o = m.limb('thigh' + n_, np.array([.16]), np.array([.15]), np.array([.050 * U]))[0]
+    e = m.limb('thigh' + n_, np.array([.86]), np.array([.05]), np.array([.10 * U]))[0]
+    m.add(tone(petal(o, e - o, FRONT + A(q_ * .15, 0, 0), np.linalg.norm(e - o), .60 * U, 8, bud(14, .75, .40, .70), .036 * U, -.30, 16, 0, .024), [(0, NAVY), (1, '#31508f')], INK, SIL, .11, VOLT, .045).use('bone'), 'thigh' + n_)
+    for a0 in (1.15, -1.15):
+        P = m.limb('thigh' + n_, np.linspace(.30, .74, 5), a0 + np.linspace(0, -.35 * np.sign(a0), 5), np.full(5, .048 * U))
+        m.add(line([P[0], P[2], P[4]], .012 * U), 'thigh' + n_)
     for k in (.42, .60, .78):                                            # three marks of light up the shin
         c = m.limb('shin' + n_, np.array([k, k]), np.array([-.42, .42]), np.array([.066 * U] * 2))
         mid = m.limb('shin' + n_, np.array([k + .05]), np.array([0.]), np.array([.072 * U]))
