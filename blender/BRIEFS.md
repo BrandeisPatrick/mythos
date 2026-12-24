@@ -1,3 +1,21 @@
+# Direction from the project owner (wins over everything below)
+
+1. **Cool, like the monsters on classic Yu-Gi-Oh cards.** The feeling of those cards: menace and pride, a dramatic pose seen a little from below,
+   layered armour with contrasting trim, big shoulders, long coats and capes in motion, ornate weapons, narrow serious eyes, a strong light and
+   an aura. Never cute, never a toy, never a doll. Small monsters are cool too: a sly, wild or dangerous look, no giant baby eyes, no plush.
+   Study the feeling only. Every design, name and sign stays our own: copy no card, no character.
+2. **Humans are real humans, and their faces are covered.** Adult proportions of 7 to 8 heads, real joints, real posture: the weight on one leg, the
+   hips and shoulders tilted against each other, relaxed elbows, feet that carry the body. The face is never open: a closed helmet, a deep hood with
+   darkness inside, or a full mask, always with glowing eyes. No bare skin: a dark undersuit from neck to soles, over it layered plates, coats and robes.
+   This holds for **every** human in this file, also where a design below speaks of a face, a smile, painted cheeks, a beard or loose hair: turn it into
+   a helmet, mask or hood with the same character (a beard becomes a braided plume or a bearded face mask of metal; hair becomes a long tail or crest
+   from the helmet). Use `blender/human.py`; `blender/monsters/rosabriar.py` is the example and the level of detail to reach: three to five layers of
+   armour, rolled gold edges, scrollwork, gems in settings, an ornate weapon, a coat or cape that moves, one strong idea nobody else has.
+3. **Round rather than sharp.** Full, smooth volumes. Horns, spikes, crests, blades and tips end in a small radius; edges are rolled.
+   Danger comes from pose, eyes, size and shape, not from needles.
+4. **Hair and fur are detailed.** Layers of locks, every lock with visible strands, a band of light, tips that split, loose single strands. Use
+   `hair()`, `lock()`, `bundle()`, `braid()`, `beard()` from `blender/human.py`; the same functions make manes, tails and fur collars.
+
 # The main colour of every archetype
 
 The project owner's rule: **each archetype has one distinct main colour, and all its monsters share it.** A player must know the deck
@@ -279,16 +297,20 @@ ace** per genre that sets the look for the rest of the deck. Surfaces stay smoot
 
 # The human wave
 
-The project owner's wish: **more human-shaped monsters.** People with real faces, hands and a stance: knights, dancers, captains,
-duellists. Rules for all of them:
+The project owner's wish: **more human-shaped monsters, with covered faces.** Knights, dancers, captains, duellists in real
+posture, sealed in helmets, hoods and masks with glowing eyes. Rules for all of them:
 
-- Start from the shared figure in `blender/human.py` (body, face, hands, hair, skeleton) and dress it. Do not invent a new body.
-- Human proportions: small monsters about 5.5 heads tall, medium 6.5, aces 7.5 and broader. All are grown-ups.
-- The face is open and readable from the front and in the battle camera: large eyes, clear brows, one strong expression. No full
-  helmets unless the design says so. Hair is made of a few big smooth locks, never of strands.
-- Fully dressed in practical, characterful costumes; armour that would protect. Strength and elegance, nothing revealing.
+- Start from the shared figure: `from human import *` (`blender/human.py`: body, helmets, hoods, masks, clothes, skeleton, postures, moves). Read its
+  first lines, then all of `blender/monsters/rosabriar.py`, and work the same way. Do not invent a new body and do not change `human.py`: many
+  sessions use it at once. Write what is missing in your own monster file.
+- Proportions: 7.2 to 8 heads for everyone; small monsters are simply shorter and lighter, aces taller and broader. All are grown-ups.
+- Posture: begin with `m.stand()` or `m.fight()`, then `m.hold()` a weapon and `m.place()` hands and feet; `m.play()` runs through such poses. Hips lead every blow, shoulders follow, then the arm; the
+  back foot turns with the hips; the head keeps looking at the rival. Before a strike the body coils, after it the weight lands on the front foot.
+- The face is always covered: `m.helm()`, `m.hood()` or `m.mask()`, eyes glowing, the head cover shaped by the idea of the monster (leaves, fins,
+  horns, a beak, gears). It must be the most beautiful part: it fills the card. Build your own shapes on top of the kit's helmet, never leave it plain.
+- Fully dressed in rich costumes: three layers (suit, armour or coat, cape or sash), trim on every edge, one emblem of our own.
+  Armour that would protect. Strength and elegance, nothing revealing.
 - One big idea per silhouette (a hat, a weapon, a cape), then three or four clean details. Main colour of the deck as always.
-- All designs, names and signs are our own.
 
 ## Heroes of the first ten decks (one more monster for each)
 
@@ -298,8 +320,8 @@ duellists. Rules for all of them:
   lance first in a spiral of fire. Defend: kneels and folds the wing cape around herself.
 
 ### Magician
-- **arcandre** "Arcandre, Apprentice of Twelve Stars". LIGHT, level 4, 1700 / 1400, ranged, small, 1.8 m. A cheeky young man in a violet coat that is too
-  long, tousled silver hair, a scarf with star ends, twelve little star lights circling him, a wand as long as an arm. Attack: draws a star in the
+- **arcandre** "Arcandre, Apprentice of Twelve Stars". LIGHT, level 4, 1700 / 1400, ranged, small, 1.8 m. A sharp young duellist in a long violet coat with silver trim
+  and a high collar, tousled silver hair, a scarf with star ends, twelve little star lights circling him, a wand as long as an arm. Attack: draws a star in the
   air with the wand, all twelve lights shoot through it. Defend: the lights link up to a constellation shield.
 
 ### Fish
@@ -314,7 +336,7 @@ duellists. Rules for all of them:
 
 ### Sports
 - **strikara** "Strikara, Ace of the Court". WIND, level 4, 1800 / 1200, ranged, small, 1.9 m. A volleyball captain in an orange kit with white
-  trim and a dark band, high ponytail, knee pads, taped fingers, a big grin. Attack: toss, run-up, jump, a smash that turns the ball into a comet.
+  trim and a dark band, high ponytail, knee pads, taped fingers, a hunter's stare. Attack: toss, run-up, jump, a smash that turns the ball into a comet.
   Defend: a low dig on both forearms, a ring of air.
 
 ### Myth
@@ -344,17 +366,18 @@ duellists. Rules for all of them:
 
 ## Candy (everything is dessert)
 
-- **jellop** "Jellop, Wobble Cub". WATER, level 3, 1400 / 1700, melee, small, 1.2 m. The creature of the deck. A bear cub of clear pink jelly: a strawberry
-  heart glows inside; round ears, stubby paws, a paper cake cup as a skirt, a mint leaf behind one ear. Everything on it wobbles
-  late. Attack: squashes flat, springs up, body-slams, a ring of jelly drops. Defend: melts into a smooth dome, the heart stays lit.
+- **jellop** "Jellop, Syrup Stalker". WATER, level 3, 1400 / 1700, melee, small, 1.3 m at the shoulder. The creature of the deck. A lean panther of
+  clear dark-pink jelly: a cherry-red core burns inside like a coal, drops run off its shoulders, two narrow white eyes, caramel claws, a collar of
+  sugar crystal. Attack: pours itself flat, races as a wave, rises under the target with open jaws. Defend: sets into a hard candy dome, the core
+  glares through.
 - **pretzelot** "Pretzelot, Knight of the Salted Knot". EARTH, level 4, 1700 / 1300, melee, small, 1.8 m. A thin, very proud young knight with a cream-swirl
   quiff, pink sugar-glaze armour with pretzel knots as shoulders, a wafer shield, a striped candy-cane lance. Attack: three quick lunges, sugar
   crystals spark. Defend: plants the wafer shield, a pretzel of light ties round him.
 - **macarella** "Macarella, Duchess of Layers". LIGHT, level 5, 2000 / 2200, ranged, medium, 2.4 m. An elegant lady in a wide dress of stacked pink
   macarons with cream between, a tall whipped-cream hairdo with a sugar-pearl crown, long gloves, a fan of wafer leaves. Attack: a pirouette sends macarons
   out as spinning discs. Defend: the layers of the dress close over her like a shell.
-- **gumbolt** "Gumbolt, Bubblegum Brawler". THUNDER, level 6, 2400 / 1800, melee, medium, 2.7 m. A huge friendly strongman with a curled moustache, pink apron
-  over a striped shirt, a glass gumball machine strapped to his back that feeds two giant chewing-gum gloves. Attack: turns the crank, one fist swells to the size
+- **gumbolt** "Gumbolt, Bubblegum Brawler". THUNDER, level 6, 2400 / 1800, melee, medium, 2.7 m. A huge prize-fighter with a curled moustache and scarred brow, a dark-pink
+  leather apron over a striped shirt, a glass gumball machine strapped to his back that feeds two giant chewing-gum gloves. Attack: turns the crank, one fist swells to the size
   of a cart and lands. Defend: blows a huge pink bubble round himself.
 - **soufflara** "Soufflara, the Flame Patissiere". FIRE, level 7, 2800 / 2300, ranged, ace, 3.3 m. The grand master of the kitchen: a tall woman in a
   long pink chef's coat with gold buttons, a hat that rises like a souffle, a whisk as tall as a staff with caramel fire in it, sugar-glass ribbons behind
@@ -362,10 +385,10 @@ duellists. Rules for all of them:
 
 ## Clockwork (steam, springs and polished copper)
 
-- **tickit** "Tickit, Pocket-Watch Mouse". LIGHT, level 3, 1300 / 1700, melee, small, 1.0 m. The creature of the deck. A round mouse whose body is an open
-  pocket watch: copper case, cream dial on the belly with moving hands, a chain as tail with the winding key. Attack: winds its own key, dashes in a whirl
-  of clock hands. Defend: the engraved lid snaps shut over it.
-- **sprocket** "Sprocket, Spring-Heeled Courier". WIND, level 4, 1800 / 1200, melee, small, 1.8 m. A messenger girl of twenty with copper-red curls, goggles, a leather
+- **tickit** "Tickit, Pocket-Watch Raven". LIGHT, level 3, 1300 / 1700, melee, small, 1.2 m. The creature of the deck. A copper raven with layered
+  rounded feather plates, an open dial in the chest whose hands show the turn, one lens eye, a chain as tail with the winding key. Attack: the hands jump to
+  twelve, it dives in a whirl of clock hands. Defend: closes its wings like the engraved lid of a watch.
+- **sprocket** "Sprocket, Spring-Heeled Courier". WIND, level 4, 1800 / 1200, melee, small, 1.8 m. A daring messenger woman with copper-red curls, goggles, a leather
   waistcoat, a satchel of brass tubes, and boots on two great coil springs. Attack: coils down, leaps out of the picture, lands with both feet,
   springs ringing. Defend: springs lock, the satchel unfolds to a shield.
 - **gyrelle** "Gyrelle, Orrery Dancer". DARK, level 5, 2100 / 2100, ranged, medium, 2.4 m. A porcelain-faced automaton dancer inside three
@@ -380,15 +403,16 @@ duellists. Rules for all of them:
 
 ## Arcade (the last boss of a game that never existed)
 
-- **pixipup** "Pixipup, Bonus Puppy". LIGHT, level 3, 1400 / 1600, melee, small, 1.1 m. The creature of the deck. A puppy of about forty chunky cyan cubes, big square
-  ears, one yellow ear cube, a collar with a coin. Attack: turns into a ball of blocks and bounces three times. Defend: sits behind a wall of its own cubes.
-- **joystrix** "Joystrix, Combo Queen". WIND, level 4, 1700 / 1400, ranged, small, 1.8 m. A cheeky fighter with a cyan side-cut, big headphones, a short jacket over a
+- **pixipup** "Pixipup, Voxel Wolf". LIGHT, level 3, 1500 / 1500, melee, small, 1.4 m. The creature of the deck. A lean young wolf built from cyan
+  cubes with rounded edges, some of them floating loose around his mane like sparks, a slit of yellow light as eyes, a coin on a chain. Attack: breaks up into cubes,
+  streaks over and assembles in mid-bite. Defend: the cubes stack to a wall, only the eyes glow in it.
+- **joystrix** "Joystrix, Combo Queen". WIND, level 4, 1700 / 1400, ranged, small, 1.8 m. A cocky fighter with a cyan side-cut, big headphones, a short jacket over a
   jumpsuit, gauntlets that are arcade control panels with a joystick and round lit buttons. Attack: hammers a combo on her own gauntlet, three rounds of
   light shoot out. Defend: crosses the gauntlets, a "ready" bar of light fills.
 - **glitchara** "Glitchara, Corrupted Heroine". DARK, level 5, 2200 / 1900, melee, medium, 2.4 m. A swordswoman in cyan armour whose left side has
   slipped: slices of her are shifted sideways, with magenta and yellow edges; a scarf that ends in falling cubes, a sword made of a loading bar. She
   jumps between poses. Attack: vanishes in slices, appears behind the target, one wide cut. Defend: three flickering copies.
-- **blockard** "Blockard, Stack Builder". EARTH, level 6, 2400 / 2000, melee, medium, 2.7 m. A cheerful giant of a builder with a square beard, cyan armour made of large bevelled
+- **blockard** "Blockard, Stack Builder". EARTH, level 6, 2400 / 2000, melee, medium, 2.7 m. A grim giant of a builder with a square beard, cyan armour made of large bevelled
   blocks, a hard hat, a hammer whose head is a single huge cube. Attack: hammers the ground, a block tower shoots up under the target. Defend: blocks fall and
   stack to a wall before him.
 - **vectorion** "Vectorion, Pilot of the Light Grid". THUNDER, level 7, 2800 / 2200, ranged, ace, 3.3 m. A pilot in a sleek cyan suit with glowing seams, a clear visor
@@ -414,9 +438,9 @@ duellists. Rules for all of them:
 
 ## Band (the loudest deck in the world)
 
-- **maracub** "Maracub, Shake Twins". EARTH, level 3, 1300 / 1700, melee, small, 1.2 m. The creature of the deck. Two small round bear cubs back to back, each body a
-  magenta maraca with painted zigzag bands, handles as tails. They always move against each other. Attack: a rolling double shake, beads and notes
-  fly. Defend: they stand on each other and rattle up a ring of beads.
+- **maracub** "Maracub, Rattle Hyena". EARTH, level 3, 1300 / 1700, melee, small, 1.3 m. The creature of the deck. A grinning hyena with a magenta mohawk
+  mane in detailed locks, maracas grown into the shoulders and the end of the tail, painted zigzag bands, a torn band jacket. Attack: a rattling sprint, spins, the
+  tail cracks like a drum fill. Defend: stamps, a ring of beads and sound stands up.
 - **tamborine** "Tamborine, Jingle Dancer". WIND, level 4, 1700 / 1300, melee, small, 1.8 m. A light-footed dancer with a tambourine as big as her arm span, brass
   discs along sleeves and boots, a magenta ruffled skirt over leggings, dark curls, ribbons. Attack: throws the tambourine, it rings, comes
   back. Defend: spins it until it looks like a disc of light.
@@ -431,9 +455,9 @@ duellists. Rules for all of them:
 
 ## Western (a frontier at the end of the world)
 
-- **tumbleo** "Tumbleo, Rolling Rascal". WIND, level 3, 1400 / 1600, melee, small, 1.1 m. The creature of the deck. A tumbleweed bandit: a neat ball of smooth
-  woven loops, two bright eyes over a turquoise neckerchief, stick arms, a tiny hat. Attack: rolls, bounces, bursts out in all directions.
-  Defend: pulls itself in to a tight woven ball.
+- **tumbleo** "Tumbleo, Dust Coyote". WIND, level 3, 1500 / 1500, melee, small, 1.3 m. The creature of the deck. A thin coyote whose ruff and tail are woven
+  tumbleweed loops, a turquoise neckerchief over the muzzle like a bandit, a notch in one ear, narrow amber eyes. Attack: rolls up into a burning-dust wheel and
+  bursts out biting. Defend: sinks into the sand up to the eyes, the ruff spins above him.
 - **cactolt** "Cactolt, Quickdraw of Dry Creek". EARTH, level 4, 1700 / 1400, ranged, small, 1.8 m. A lanky gunslinger with a toothpick grin, a sand-coloured hat, a poncho with
   smooth cactus ribs and thorn fringe, a pink flower in the hat band, two thorn-shooters. Attack: twirls both and shoots two rows of
   thorns. Defend: poncho over the shoulder, thorns out.

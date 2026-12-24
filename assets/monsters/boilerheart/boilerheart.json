@@ -1,0 +1,54 @@
+{
+  "slug": "boilerheart",
+  "name": "Boilerheart, the Midnight Express",
+  "deck": "Clockwork",
+  "role": "ace",
+  "attribute": "FIRE",
+  "type": "Machine",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2400,
+  "accent": "#ff8a2a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "It left the last station a hundred years ago and has never once been late. Those who hear the whistle at midnight are already on the timetable.",
+  "model": "boilerheart.glb",
+  "art": "boilerheart_art.png",
+  "tris": 118534,
+  "bones": 74,
+  "size": [
+    4.09,
+    2.98,
+    3.98
+  ],
+  "min": [
+    -2.05,
+    -1.81,
+    0.0
+  ],
+  "max": [
+    2.04,
+    1.17,
+    3.98
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.167,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.667
+      ]
+    }
+  },
+  "_warn": []
+}
