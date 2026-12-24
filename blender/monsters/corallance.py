@@ -735,7 +735,7 @@ g = shell(.60, 66, .085, 9, .018, .024, 15, 6, wide=.86, rim=.020, cols=(PEARL, 
 m.add(g.aim(SO + V(0, 0, -.31), (0, 0, -1), (0, -1, 0)), 'shield')
 g = shell(.235, 62, .045, 5, .012, .016, 11, 6, cols=(TEAL2, TEAL, TEAL3, GOLD)).aim(SO + V(0, -.075, -.30), (0, 0, -1), (0, -1, 0))
 m.add(g, 'shield')
-g = extrude([(-.125, .000), (-.07, -.018), (0, -.022), (.07, -.018), (.125, .000), (.105, .045), (.05, .055), (-.05, .055), (-.105, .045)], .05, .012, res=3).move(*(SO + V(0, -.045, -.325)))
+g = ball((.125, .034, .036), 28, 12).move(*(SO + V(0, -.040, -.318)))
 m.add(g.paint(GOLD).use('metal'), 'shield')
 m.add(ring(.046, .011, 28, 8).aim(SO + V(0, -.138, -.235), (0, -1, 0)).grad(GOLD, GOLD2, 'z').use('metal'), 'shield')
 pearl(.040, SO + V(0, -.138, -.235), 'shield', seg=18)
@@ -1276,7 +1276,7 @@ def defend_fx(bodies):
         C.append([mix(mix('#18a9c9', '#5fe6e0', q), FOAM, ln * .9) for q in rs[:6]] + [rgb(FOAM)] * 3)
         Al.append([.0] + [.30 + .5 * ln + .10 * q for q in rs[1:6]] + [.95] * 3)
     m.add(strip(P, np.array(C), np.array(Al)), b)
-    play(K, b, (10, 0), (13, .6), (16, 1.06), (19, 1), (26, 1), (28, 1.07), (32, 1), (43, 1), (46, .7), (49, 0))
+    play(K, b, (10, 0), (13, .6), (16, 1.06), (19, 1), (26, 1), (28, 1.07), (32, 1), (42, 1), (45, .7), (48, 0))
     # the shield strikes the ground
     b = fxb('slam', (0, -.72, .03))
     m.add(crown(V(0, -.72, .05), (0, 0, 1), 8, .46, .050, .26), b)
