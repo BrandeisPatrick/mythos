@@ -700,7 +700,7 @@ def shadow():
 
 def candy():
     """Sugar Palace, a floor of pink glaze: the little one stands on it, and out of the mirror looks Torteron."""
-    stage('candy', sky=1.3, dark=1.3, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
+    stage('candy', sky=1.4, dark=2.4, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
     camera((.6, -8.4, .85), (.05, 0, -1.45), lens=30, focus=(0, -.6, .6), f=9, roll=4)
     b = hero('torteron', 'idle', .3, at=(-.7, 2.6, -.02), face=24, size=2.0, wear=.5, glow=.3); b['root'].scale.z = -2.0
     m = bpy.data.materials.new('glaze'); nt, N, L = nodes(m)
@@ -714,7 +714,7 @@ def candy():
     mesh([(-60, 9, -30), (60, 9, -30), (60, 9, 0), (-60, 9, 0)], [(0, 1, 2, 3)], solid('#b87898', 1, glow='#b8a0d8', power=.30), False)
     hero('jellop', 'summon', 1.40, at=(.25, 0, 0), face=44, size=1.35, glow=.5)
     lamp('AREA', (-5, -5, -2.0), '#ffe8dc', 7, to=(0, 2, -3), size=3); lamp('AREA', (5, 4, -3), '#c87cff', 9, to=(0, 1.6, -3), size=3)
-    lamp('SPOT', (.4, 6, 6), '#ffe0ec', 24, to=(0, 0, .6), size=.4, angle=46)
+    lamp('SPOT', (.4, 6, 6), '#ffe0ec', 24, to=(0, 0, .6), size=.4, angle=46).visible_glossy = False
     lamp('AREA', (-3.4, -4.4, 2.4), '#fff0e6', 3, to=(0, 0, .6), size=2)
 
 
@@ -725,9 +725,10 @@ def clockwork():
     q = np.random.RandomState(8)
     L = frozen(hero('boilerheart', 'attack', .85, at=(.25, 9.0, .35), face=0, size=2.2))
     plume = [(q.normal(0, .5 + .09 * k), 9.4 + q.normal(0, .4), 1.6 + .22 * k, .8 + .03 * k) for k in range(12)] + [(s * (1.2 + .62 * k) + q.normal(0, .2), 9.6 + q.normal(0, .5), 2.9 - .16 * k + q.normal(0, .35), 1.0 + q.uniform(-.35, .25)) for s in (-1, 1) for k in range(9)]
-    cloud(plus(cut(L, 3.4), plume), vapour('#7e8a92', soft=.3, edge=.4), .045, ((.7, .20), (.30, .13), (.13, .055), (.07, .025)), (3.6, 5.2), 4)
+    cloud(plus(cut(L, 3.4), plume), vapour('#7e8a92', soft=.3, edge=.6), .045, ((.7, .20), (.30, .13), (.13, .055), (.07, .025)), (3.6, 5.2), 4)
     embers(L, '#ff4a14', 2.6, .33, lambda x, y, z: z > 3.6)
-    heart = V3((-.2, 7.0, 5.6)); halo(heart + V3((0, -.8, 0)), 2.6, '#ff4a14', .5, 2.0); lamp('POINT', heart + V3((-.2, -2.4, 0)), '#ff5a20', 6, size=.4)
+    c = L[0][L[1][L[3]]].mean(1); c = c[(np.abs(c[:, 0]) < 1.6) & (c[:, 2] > 4.2) & (c[:, 2] < 6.8)]; heart = V3((c[:, 0].mean(), 7.0, c[:, 2].mean())); f = V3((0, c[:, 1].min() - 7.6, 0))
+    halo(heart + f, .95, '#ffd070', 2.2, 1.6); halo(heart + f, 3.0, '#ff4a14', .5, 2.0); lamp('POINT', heart + V3((-.2, -2.4, 0)), '#ff5a20', 6, size=.4)
     lamp('AREA', (-7, 12, 9), '#ffc890', 120, to=(0, 9, 6), size=4); lamp('AREA', (7, 7, 4), '#5a9ab0', 26, to=(0, 9, 6), size=3)
     e, d = Geo(), Geo()  # the engine below it, dark, seen from the front
     ring = lambda g, r0, r1, y0, y1, z: g.grid([[(r * math.cos(a), y, z + r * math.sin(a)) for a in np.linspace(0, TAU, 48, endpoint=False)] for r, y in ((r0, y0), (r1, y0), (r1, y1), (r0, y1))], (True, True))
