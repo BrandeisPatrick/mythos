@@ -932,12 +932,14 @@ NBODY = sum(len(q) - 2 for g in m.parts for q in g.f)
 
 WHITE, HOT, CRIM, DEEP = '#fff4f0', '#ff7a80', '#ee0022', '#8c0016'
 FO = (0, .1, ZH)  # hidden effects wait here, inside the hull
-FXB = {}
+FXB, UPRIGHT = {}, set()  # the bones of upright effects run along +Z
 
 
 def fxb(name, up=False):
     B(name, FO, tuple(np.add(FO, (0, 0, .3) if up else (0, -.3, 0))), 'root')
     FXB[name] = []
+    if up:
+        UPRIGHT.add(name)
     return FXB[name]
 
 
@@ -1154,7 +1156,7 @@ def apply(P, s):
     for e in s['fx']:
         b, pos, R, sc = e(P) if callable(e) else e
         P.world(b, V(*pos), R)
-        P.scale[b] = sc
+        P.scale[b] = sc if np.isscalar(sc) or b not in UPRIGHT else (sc[0], sc[2], sc[1])  # sc is width, depth, height
 
 
 def add(s, k, *d):
@@ -1330,6 +1332,43 @@ def defend(s, f, L):
         fx(('fx_ripple', c, R, (z, 1, z)))
 
 
+def summon(s, f, L):
+    """It wakes: the ring of legs opens one by one, the hull rises, and light runs up the opening rails."""
+    k = pchip(f, {0: 1, 14: 1, 20: 1.05, 37: -.13, 44: .03, 50: 0, L: 0})
+    kk = pchip(f, {0: 1, 14: 1, 36: 0, L: 0})
+    boot = pchip(f, {0: 0, 34: 0, 40: 1, 47: 1, 56: 0, L: 0})
+    for i, q in enumerate(('a.L', 'a.R', 'b.L', 'b.R', 'c.L', 'c.R')):
+        t0 = 10 + 2.6 * i
+        x, y = RING[q[0] + '.L']
+        home = list(s['foot'][q][:2])
+        s['foot'][q][:2] = [x * sgn(q), y]
+        step(s, q, f, t0, t0 + 8, (home[0] - x * sgn(q), home[1] - y), .34)
+        dust(s, q, f, t0 + 7, t0 + 17, .85)
+    s['hull'] = [0, .10 * kk, -.07 - .46 * k, 3 - 1 * kk - 7 * boot, 0, 5 - 5 * kk]
+    s['neck'] = .24 * pchip(f, {0: 1, 26: 1, 34: -.15, 40: 0, L: 0})
+    s['head'] = [3 - 1 * kk + 5 * boot, 0, 6 - 6 * kk + pchip(f, {0: 0, 30: 0, 37: 18, 46: -16, 55: 0, L: 0})]
+    s['fang'] = -14 * kk + 26 * spike(f, 36, 40, 43) + 18 * spike(f, 43, 46, 50)
+    s['turret'] = -3 + 3 * kk + pchip(f, {0: 0, 28: 0, 36: 16, 44: -4, 52: 0, L: 0})
+    s['gun'] = -2 - 7 * kk - 13 * boot
+    s['slide'] = .34 * pchip(f, {0: 1, 30: 1, 35: -.12, 39: 0, L: 0})
+    s['rail'] = 1.25 * boot
+    s['boom'] = -10 * kk + 34 * pchip(f, {0: 0, 26: 0, 36: 1, 44: 1, 56: 0, L: 0})
+    s['spool'] = -60 * kk + pchip(f, {0: 0, 26: 0, 50: 360, L: 360})
+    fx = s['fx'].append
+    aim = lambda P: P.d('slide').to_3x3()
+    for i in range(3):
+        t0 = 37 + 4 * i
+        if t0 < f < t0 + 8:
+            u = ((f - t0) / 8) ** 1.3
+            z = min(1, 3 * u + .4, (1 - u) * 6 + .3) * 1.1
+            fx(lambda P, i=i, u=u, z=z: (f'fx_run{i + 1}', P.pt('slide', (0, .10 - 2.05 * u, GZ + .20 - .05 * u)), aim(P), (z, z, 1)))
+    if 44 < f < 57:
+        z = pchip(f, {44: .05, 48: 1.0, 51: 1.0, 57: .04}) * (1 + .08 * math.sin(f * 2.4))
+        fx(lambda P: ('fx_orb', P.pt('slide', (0, -2.06, GZ)), aim(P) @ rot3(0, 23 * f, 0), (z, z, z)))
+    steam(s, 1, 'slide', (.17, .30, GZ + .14), f, 34, 54, .8, (-22, 16, 0))
+    steam(s, 2, 'slide', (-.17, .30, GZ + .14), f, 35, 55, .8, (-22, -16, 0))
+
+
 def tib_at(k, z):
     """A rest point on the middle of a shin, z metres above its ankle along the bone."""
     p = (TT(k[0]) @ (0, -.02, z, 1))[:3]
@@ -1338,7 +1377,7 @@ def tib_at(k, z):
 
 def poser(P, clip, f, L):
     s = ready()
-    dict(idle=idle, attack=attack, defend=defend)[clip](s, f, L)
+    dict(idle=idle, attack=attack, defend=defend, summon=summon)[clip](s, f, L)
     apply(P, s)
 
 
@@ -1346,6 +1385,7 @@ m.poser = poser
 m.clip('idle', 90, {}, loop=True)
 m.clip('attack', 74, {}, hit=FIRE)
 m.clip('defend', 66, {}, guard=(14, 50))
+m.clip('summon', 63, {})
 
 if __name__ == '__main__':
     print('body triangles', NBODY, 'effects', {n: sum(len(q) - 2 for g in gs for q in g.f) for n, gs in FXB.items()})
