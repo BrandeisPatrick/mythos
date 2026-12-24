@@ -1,0 +1,58 @@
+{
+  "slug": "shizuren",
+  "name": "Shizuren, Blade of the New Moon",
+  "attribute": "DARK",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1500,
+  "range": "melee",
+  "reach": 3.4,
+  "deck": "Shadow",
+  "role": "medium",
+  "accent": "#a9c8ff",
+  "lore": "On nights without a moon the watchmen count their lanterns twice, for she carries the missing light at her side. Nobody has seen her draw it; they have only seen the sky grow dark, and then the house.",
+  "model": "shizuren.glb",
+  "art": "shizuren_art.png",
+  "tris": 169218,
+  "bones": 96,
+  "size": [
+    3.03,
+    1.13,
+    2.47
+  ],
+  "min": [
+    -1.09,
+    -0.52,
+    0.0
+  ],
+  "max": [
+    1.95,
+    0.61,
+    2.47
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
