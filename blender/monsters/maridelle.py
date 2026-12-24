@@ -20,7 +20,9 @@ EYE, AQ = '#8df2ff', '#7fe6f7'
 FOAM, AQUA, SEA, ABYSS = '#f4feff', '#8fe9fb', '#2f9ce8', '#174fae'
 V = A
 
-m.hands(left=45, right=140)
+m.hands(left=45, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U + _a * .08 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(INK)
 
 

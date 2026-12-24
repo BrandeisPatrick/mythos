@@ -61,7 +61,9 @@ def studs(P, N, r=.020, col=BR):
     return many(o).use('metal')
 
 
-m.hands(left=60, right=140)
+m.hands(left=60, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(INK, lines=False)
 
 # ---------------------------------------------------------------- helmet
