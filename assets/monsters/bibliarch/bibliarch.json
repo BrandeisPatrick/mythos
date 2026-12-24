@@ -34,6 +34,10 @@
       "seconds": 3.0,
       "loop": true
     },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
     "attack": {
       "seconds": 3.2,
       "loop": false,

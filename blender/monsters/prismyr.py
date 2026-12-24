@@ -754,5 +754,26 @@ for f_, p in fxk.items():
     keys[f_] = {**keys.get(f_, {}), **p}
 m.clip('defend', 62, keys, wave=[wag(6, 1)], guard=(14, 44))
 
+# ---- summon: a closed crystal shell on the ground opens blade by blade; he rises, spreads the whole fan and cries out
+low = shell({**crouch, **placed({'hips': dict(loc=(0, .20, -.27), rot=(9, 0, 0)), 'chest': (13, 0, 0), 'neck1': (-31, 0, 0), 'neck2': (-55, 0, 0), 'neck3': (54, 0, 0), 'head': (18, 0, 0),
+                                 **both('wing', 0, 30, -36)})}, .10, 76)
+half = fan(placed({'hips': dict(loc=(0, .10, -.14), rot=(4, 0, 0)), 'chest': (4, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-14, 0, 0), 'neck3': (10, 0, 0), 'head': (6, 0, 0), **both('wing', -4, -8, -8)}),
+           (.62, -.30, .72), (.0, .92, .38), [-26, 0, 27, 54, 80], 14)
+proud = fan(placed({'hips': dict(loc=(0, .06, .01), rot=(-7, 0, 0)), 'chest': (-9, 0, 0), 'neck1': (-10, 0, 0), 'neck2': (4, 0, 0), 'neck3': (6, 0, 0), 'head': (-8, 0, 0), 'jaw': (3, 0, 0), **both('wing', -4, -22, 0)}),
+            (.74, -.04, .74), (.02, .80, .52), [-30, 2, 34, 66, 98])
+cry = fan(placed({'hips': dict(loc=(0, .02, -.02), rot=(-3, 0, 0)), 'chest': (-5, 0, 0), 'neck1': (2, 0, 0), 'neck2': (6, 0, 0), 'neck3': (2, 0, 0), 'head': (-16, 0, 0), 'jaw': (28, 0, 0), **both('wing', 0, -18, 6)}),
+          (.80, .02, .66), (.0, .84, .48), [-30, 2, 34, 66, 98])
+fxk = {}
+show('fx_dome', (1, 1), (9, 1.02), (15, H))
+for i in range(5):
+    for sd_ in ('.L', '.R'):
+        show(f'fx_lit{i}{sd_}', (15 + 2 * i, H), (19 + 2 * i, 1), (38 + i, 1), (46 + i, H))
+show('fx_glint', (8, H), (12, 1.2), (17, H))
+show('fx_charge', (26, H), (31, 1.1), (36, .7), (41, H))
+keys = {0: low, 9: low, 18: half, 27: proud, 32: cry, 40: cry, 47: open_}
+for f_, p in fxk.items():
+    keys[f_] = {**keys.get(f_, {}), **p}
+m.clip('summon', 58, keys, wave=[wag(8, 1)])
+
 if __name__ == '__main__':
     m.finish(ao=.5, ao_tint='#c88c94', ao_dist=.35, card=dict(clip='attack', frame=26, yaw=38, pitch=27, zoom=1.2, shift=(-.092, -.05)))
