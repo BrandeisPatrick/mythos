@@ -8,6 +8,7 @@ import { pieces } from '../viewer/signs.js';
 const DIR = 'assets/cards/', W = 437, H = 636, U = W / 5.9, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; // the units of blender/card.py
 const SIGN = { atk: 'M20.5 3.5l-1 5.2-9 9-4.2-4.2 9-9zM4 13l7 7M7 17l-3.5 3.5', def: 'M12 3l7.5 2.6v5.7c0 4.7-3.2 7.9-7.5 9.7-4.3-1.8-7.5-5-7.5-9.7V5.6z', spell: 'M12 3l2.1 6.900L21 12l-6.900 2.100L12 21l-2.100-6.900L3 12l6.900-2.100z', heart: 'M12 20.500C5 15.500 3 12.200 3 8.900 3 6.200 5.100 4 7.700 4c1.700 0 3.300.9 4.300 2.400C13 4.900 14.600 4 16.300 4 18.900 4 21 6.200 21 8.900c0 3.300-2 6.600-9 11.600z', trap: 'M5 5h14v14H5zM12 7.500l3 4.500-3 4.500-3-4.500z' };
 const mixed = (a, b, k) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
+const letters = Promise.all(['700 42px Eczar', '700 42px Asap'].map((f) => document.fonts?.load?.(f).catch(() => {}))); // the cards are painted again once they are there
 export const THICK = 0.05;
 const GLOW = 0.3; // the picture stays readable in the shade
 
@@ -36,21 +37,21 @@ export function createCards(loader, { small = false } = {}) {
       if (body) { const o = g.createRadialGradient(W / 2, u + h * 0.42, 10, W / 2, u + h * 0.42, h * 0.5); o.addColorStop(0, `${g1}b0`); o.addColorStop(1, `${g1}00`); g.fillStyle = o; g.fillRect(l, u, w, h); }
       if (near) { const q = Math.min(w / near.width, h / near.height) * (x.slug ? (ace ? 1.06 : 1.12) : 0.8); g.drawImage(near, W / 2 - (near.width * q) / 2, u + (h - near.height * q) / 2 - (ace ? h * 0.05 : h * 0.02), near.width * q, near.height * q); }
       const f = g.createLinearGradient(0, Y(-1.0), 0, Y(ace ? -4.1 : -2.74)); f.addColorStop(0, '#0b102400'); f.addColorStop(1, '#0b1024d9'); g.fillStyle = f; g.fillRect(l, Y(-1.0), w, H); g.restore();
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 42px Grenze, Georgia, serif'; g.fillText(short(x), W / 2, Y(ace ? -2.55 : -2.3), w * 0.9);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 42px Eczar, Georgia, serif'; g.fillText(short(x), W / 2, Y(ace ? -2.55 : -2.3), w * 0.9);
       const [cx, cy, r] = [X(-2.0), Y(3.23), 0.6 * U], d = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, 2, cx, cy, r); d.addColorStop(0, '#fff'); d.addColorStop(0.4, g1); d.addColorStop(1, g2); g.fillStyle = d; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
       if (over) g.drawImage(over, 0, 0, W, H);
       const sign = (n, sx, sy, size, color) => { g.save(); g.translate(sx - size / 2, sy - size / 2); g.scale(size / 24, size / 24); g.strokeStyle = color; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(SIGN[n])); g.restore(); };
       if (x.slug) {
-        g.font = '700 54px Grenze, Georgia, serif'; g.lineWidth = 6; g.strokeStyle = '#1b203680'; g.strokeText(x.level, cx, cy + 2); g.fillStyle = '#fff'; g.fillText(x.level, cx, cy + 2);
-        g.fillStyle = '#1b2036'; g.font = '700 50px Grenze, Georgia, serif'; g.fillText(x.atk, X(-1.0), Y(-3.53)); g.fillText(x.defense, X(1.42), Y(-3.53)); sign('atk', X(-2.02), Y(-3.5), 34, '#1b2036'); sign('def', X(0.42), Y(-3.5), 32, '#1b2036');
+        g.font = '700 56px Asap, sans-serif'; g.lineWidth = 6; g.strokeStyle = '#1b203680'; g.strokeText(x.level, cx, cy); g.fillStyle = '#fff'; g.fillText(x.level, cx, cy);
+        g.fillStyle = '#1b2036'; g.font = '700 56px Asap, sans-serif'; g.fillText(x.atk, X(-0.95), Y(-3.5)); g.fillText(x.defense, X(1.47), Y(-3.5)); sign('atk', X(-2.02), Y(-3.5), 34, '#1b2036'); sign('def', X(0.42), Y(-3.5), 32, '#1b2036');
       } else { sign(x.trap ? 'trap' : 'spell', cx, cy, 50, '#1b2036'); 
-        const bits = pieces(x, x.deck).map((q) => ({ ...q, ink: q.them ? '#b3261e' : '#1b2036' })), room = 4.3 * U; let size = 58; // the effect in a word or a number, as on the card in the hand
-        const wide = () => { g.font = `700 ${size}px Grenze, Georgia, serif`; return bits.reduce((n, q) => n + (q.sign ? size * 0.95 : 0) + g.measureText(q.text).width + size * 0.3, -size * 0.3); }; while (wide() > room && size > 24) size -= 2;
-        let at = W / 2 - wide() / 2; g.textAlign = 'left'; for (const q of bits) { if (q.sign) { sign(q.sign, at + size * 0.4, Y(-3.5), size * 0.78, q.ink); at += size * 0.95; } g.fillStyle = q.ink; g.fillText(q.text, at, Y(-3.53)); at += g.measureText(q.text).width + size * 0.3; } g.textAlign = 'center';
+        const bits = pieces(x, x.deck).map((q) => ({ ...q, ink: q.them ? '#b3261e' : '#1b2036' })), room = 4.3 * U; let size = 64; // the effect in a word or a number, as on the card in the hand
+        const wide = () => { g.font = `700 ${size}px Asap, sans-serif`; return bits.reduce((n, q) => n + (q.sign ? size * 0.95 : 0) + g.measureText(q.text).width + size * 0.3, -size * 0.3); }; while (wide() > room && size > 24) size -= 2;
+        let at = W / 2 - wide() / 2; g.textAlign = 'left'; for (const q of bits) { if (q.sign) { sign(q.sign, at + size * 0.4, Y(-3.5), size * 0.78, q.ink); at += size * 0.95; } g.fillStyle = q.ink; g.fillText(q.text, at, Y(-3.5)); at += g.measureText(q.text).width + size * 0.3; } g.textAlign = 'center';
       }
       t.needsUpdate = true;
     };
-    draw(); Promise.all([image(body ? scene(x.deck, ace) : artOf(x.kind, x.deck)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : body && image(emblemOf(x.deck)), image(`${DIR}${ace ? 'ace' : 'front'}.webp`), document.fonts?.load?.('700 38px Grenze').catch(() => {})]).then(([far, near, over]) => draw(far, near, over));
+    draw(); Promise.all([image(body ? scene(x.deck, ace) : artOf(x.kind, x.deck)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : body && image(emblemOf(x.deck)), image(`${DIR}${ace ? 'ace' : 'front'}.webp`), letters]).then(([far, near, over]) => draw(far, near, over));
     return m;
   }
 
