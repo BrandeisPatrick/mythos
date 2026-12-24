@@ -15,8 +15,8 @@ import forge
 from forge import *
 
 HIDDEN = forge.HIDDEN
-SKIN, SKIN2, SKIN3, SKIN4 = '#6f4fae', '#a98be0', '#3f2a78', '#e3d3f7'
-NIGHT, NIGHT2, NIGHT3 = '#2a3f8a', '#4766bd', '#182556'
+SKIN, SKIN2, SKIN3, SKIN4 = '#2c70cc', '#78b2f0', '#173f8f', '#cfe6fb'
+NIGHT, NIGHT2, NIGHT3 = '#1a2c68', '#2b4a9c', '#0f1b46'
 WINE, WINE2, WINE3 = '#a3203f', '#d2465c', '#5c0f2a'
 GOLD, GOLD2, GOLD3 = '#e0a53c', '#ffe08c', '#9a6420'
 BRONZE, BRONZE2 = '#b8732e', '#f0b566'
@@ -346,7 +346,7 @@ p, n = g.v, unit3(grad3(field, g.v))
 g.paint(SKIN).tint(SKIN2, smoothstep(n[:, 2], .1, 1) * .65).tint(SKIN3, smoothstep(-n[:, 2], .0, .9) * .6)
 g.tint(SKIN4, smoothstep(2.60 - p[:, 2] + p[:, 1] * -.12, .0, .12) * smoothstep(-n[:, 1], .1, .6) * .75)
 e = np.linalg.norm(np.abs(p) * V(1, 0, 0) + p * V(0, 1, 1) - EC, axis=1)
-g.tint('#1a0f38', smoothstep(e, ER * 1.34, ER * 1.12))
+g.tint('#0c1c44', smoothstep(e, ER * 1.34, ER * 1.12))
 m.add(g.skin(['neck', 'head', 'dome'], 4).surface('smooth', 1, .4))
 
 for k in range(4):                                       # an even row of pale ovals down each side of the dome
@@ -554,7 +554,7 @@ def cape(u, v, lift=0.0):
     return cloak(u * .97, w, .030 + .012 * v + lift)
 
 
-g = shell_of(cape, np.linspace(-1, 1, 73), np.linspace(0, 1, 6), .020, lambda u, v: mix(WINE, WINE3, smoothstep(v, .1, .8) * .6), WINE3)
+g = shell_of(cape, np.linspace(-1, 1, 73), np.linspace(0, 1, 6), .020, lambda u, v: mix(NIGHT2, '#1f63c4', smoothstep(v, .1, .8)), WINE)
 m.add(g.skin(KB, 4))
 m.add(rope([cape(u, 1.0, .004) for u in np.linspace(-1, 1, 73)], .017, sides=6, res=1).skin(KB, 4))
 # the badge in the middle of the back: a gold ring of rope, an anchor and a glowing stone
@@ -1170,7 +1170,7 @@ def attack_fx(bodies):
         out = []
         for i, (u, r_, a) in enumerate(((.0, .10, 0), (.13, .15, 1.0), (.10, .13, 3.1), (.12, .14, 5.0), (.30, .18, 2.1), (.33, .15, 4.6), (.50, .12, .4))):
             c = o + (x * math.cos(a) + y * math.sin(a)) * (.12 if i else 0) * k + d * (u - .15) * k
-            out.append(ball(r_ * k, 10, 7).paint('#8d7fc4', .95).tint('#e6defa', lambda v, nn: smoothstep(nn[:, 2], -.05, .35)).move(*c).use('fx'))
+            out.append(ball(r_ * k, 10, 7).paint('#7fa3d8', .95).tint('#e8f3fd', lambda v, nn: smoothstep(nn[:, 2], -.05, .35)).move(*c).use('fx'))
         m.add(merge(out), b)
         play(K, b, (f0, 0), (f0 + 2, .8, (0, 0, 0), tuple(d * .15)), (f0 + 6, 1.5, (0, 0, 0), tuple(d * .40 + V(0, 0, .06))), (f0 + 10, 1.9, (0, 0, 0), tuple(d * .55 + V(0, 0, .16))), (f0 + 13, 1.2, (0, 0, 0), tuple(d * .6 + V(0, 0, .25))), (f0 + 15, 0, (0, 0, 0), tuple(d * .6 + V(0, 0, .3))))
         # the shot, with its wake behind it
@@ -1308,4 +1308,4 @@ def defend_fx(bodies):
 bodies_d = make('defend', DEF, D, swayed, fx=defend_fx, turns=1.5, guard=(15, 49))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=18, yaw=30, pitch=8, zoom=1.38), ao=.42, ao_tint='#8f86b8', ao_dist=.4)
+    m.finish(card=dict(clip='attack', frame=18, yaw=30, pitch=8, zoom=1.38), ao=.42, ao_tint='#92a7cb', ao_dist=.4)

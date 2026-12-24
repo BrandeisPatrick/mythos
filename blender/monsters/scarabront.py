@@ -667,9 +667,9 @@ def horn_part(P, r):
 HP = [A(0, -.66, 2.14), A(0, -.95, 2.29), A(0, -1.24, 2.52), A(0, -1.43, 2.82), A(0, -1.49, 3.00)]
 parts = [horn_part(HP, [.165, .130, .112, .112, .112])]
 for q in (1, -1):
-    parts.append(horn_part([A(0, -1.475, 2.93), A(q * .17, -1.54, 3.10), A(q * .37, -1.62, 3.20), A(q * .50, -1.70, 3.38), A(q * .49, -1.74, 3.52)], [.095, .098, .090, .064, .030]))
-    parts.append(horn_part([A(q * .34, -1.60, 3.17), A(q * .50, -1.65, 3.16), A(q * .66, -1.71, 3.22)], [.066, .060, .030]))
-g = fuse(parts, voxel=.034, smooth=5, tris=12000)
+    parts.append(horn_part([A(0, -1.475, 2.93), A(q * .17, -1.54, 3.10), A(q * .37, -1.62, 3.20), A(q * .50, -1.70, 3.38), A(q * .49, -1.74, 3.52)], [.098, .104, .098, .078, .048]))
+    parts.append(horn_part([A(q * .34, -1.60, 3.17), A(q * .50, -1.65, 3.16), A(q * .66, -1.71, 3.22)], [.074, .072, .050]))
+g = fuse(parts, voxel=.031, smooth=22, tris=12000)
 z = g.v[:, 2] + .25 * np.abs(g.v[:, 0])
 g.col[:, :3] = ramp([(2.1, EM0), (2.45, EM1), (2.9, EM2), (3.20, EM3), (3.24, GOLD1), (3.75, '#ffe79a')], z)
 m.add(g.use('bone'), 'head')
@@ -767,7 +767,7 @@ for j in (-1, 0, 1):
     both_(rod(P, [.066, .070, .066, .060, .046], 14, 4).grad(BODY2, BODY1, 'z'), 'fing.L')
     both_(ball((.052, .052, .030), 20, 10).aim(b + hd * .055 - hp * .044, -hp).paint(EM2).use('gem').surface('smooth'), 'fing.L')
 front = hs if hs[1] < 0 else -hs
-P = [pc + front * .09 + hp * .03, pc + front * .165 + hp * .08 + hd * .02, pc + front * .150 + hp * .150 + hd * .10, pc + front * .085 + hp * .185 + hd * .15]
+P = [pc + front * .08 + hp * .02 - hd * .02, pc + front * .130 + hp * .075 + hd * .03, pc + front * .105 + hp * .150 + hd * .085, pc + front * .030 + hp * .190 + hd * .125]
 both_(rod(P, [.060, .064, .058, .042], 14, 4).grad(BODY2, BODY1, 'z'), 'hand.L')
 
 # ---------------------------------------------------------------- legs
