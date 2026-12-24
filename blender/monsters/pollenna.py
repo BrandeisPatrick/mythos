@@ -1,4 +1,4 @@
-"""Pollenna, Dandelion Fairy: a tiny sprite in a dress of green leaves, edged with yellow, who hangs from a dandelion clock.
+"""Pollenna, Dandelion Fairy: a sly forest sprite, masked with leaves, in a dress of green leaves edged with yellow, who hangs from a dandelion clock.
 
 She is modelled in her floating pose, so the stance is almost empty. Every seed of the clock has its own bone: the seeds
 that fly in the attack and the globe that closes round her in the defence are the very seeds she carries.
@@ -398,7 +398,7 @@ m = Fig('pollenna', 'Pollenna, Dandelion Fairy', attribute='WIND', type='Fairy',
         lore='She has never once landed, for the ground keeps whatever it is given. '
              'Make a wish on her clock and it will be heard, though the garden decides whose wish it was.')
 
-SKIN0, SKIN1, BLUSH = '#f3b78f', '#ffdcbf', '#f58a80'
+SKIN0, SKIN1 = '#4f8f4a', '#a9d68a'
 MINT0, MINT1, MINT2, MINT3 = '#1f6b2c', '#4fa83d', '#86cf55', '#d2f58e'
 LEAF0, LEAF1, LEAF2, LEAF3 = '#1f6b3a', '#3f9e45', '#8fd455', '#d6f294'
 GOLD0, GOLD1, GOLD2, GOLD3 = '#f79a14', '#ffc424', '#ffde3c', '#fff291'
@@ -441,16 +441,17 @@ for i, n in enumerate(DIR):
     m.bone(f'seed{i}', C + n * CR, C + n * (CR + .1), 'clock')
 
 # ---------------------------------------------------------------- head
+dew = lambda r, p, b, c0='#8fd8ff', c1='#f2fdff': m.add(ball((r, r, r * 1.12), 20, 12).move(*p).grad(c0, c1, 'z').use('gem').surface('smooth'), b)
 
 
 def skull(az, el, off=0.0):
-    """Point of the head; az 0 = face, + = her left; el up. A round skull with a small chin and soft cheeks."""
+    """Point of the head; az 0 = face, + = her left; el up. A narrow face with high cheekbones and a pointed chin."""
     az, el = np.broadcast_arrays(np.asarray(az, float), np.asarray(el, float))
     x, y, z = sin(az) * cos(el), -cos(az) * cos(el), sin(el)
     low = smoothstep(-z, .15, .95)
     r = .205 + off
     fx = 1 + .03 * smoothstep(np.abs(z + .25), .4, 0)
-    return HC + np.stack([x * r * (1.02 * fx - .20 * low), y * r * (.98 - .10 * low * smoothstep(y, -.3, .6)) - .012 * low, z * r * (.96 + .02 * low)], -1)
+    return HC + np.stack([x * r * (.95 * fx - .40 * low), y * r * (.98 - .10 * low * smoothstep(y, -.3, .6)) - .012 * low, z * r * (1.0 + .10 * low)], -1)
 
 
 face = lambda x, z: skull(np.asarray(x) / .205, np.asarray(z) / .205 - .06)
@@ -458,47 +459,72 @@ on = lambda dx, dz: (lambda x, z: face(x + dx, z + dz))
 azs = np.linspace(0, 2 * pi, 56, endpoint=False)
 els = np.linspace(-pi / 2, pi / 2, 30)
 g = rings([skull(0, -pi / 2)[None]] + [skull(azs, e) for e in els[1:-1]] + [skull(0, pi / 2)[None]])
-g.grad(SKIN0, SKIN1, 'z', .86, 1.0)
-for q in (1, -1):
-    c = face(q * .118, -.058)
-    g.tint(BLUSH, lambda v, n: .62 * smoothstep(np.linalg.norm((v - c) * [1, 1, 1.35], axis=1), .055, .012))
+g.grad(SKIN0, SKIN1, 'z', .84, 1.02)
 m.add(g, 'head')
-m.add(ball((.013, .012, .010), 16, 10).move(*(face(0, -.040) + A(0, .001, 0))).paint('#fbc6a2'), 'head')
+m.add(tube([face(0, z_) + A(0, -d_, 0) for z_, d_ in ((.030, -.004), (.0, .004), (-.030, .011), (-.046, .010), (-.056, -.002))], [.006, .008, .0105, .0115, .006], 12, 4, sharp=180).paint(mix(SKIN0, SKIN1, .75)), 'head')
 
-EX, EZ = .076, .010
+EX, EZ = .080, .012
+
+
+def almond(w, h, tilt=.36, n=30):
+    """Outline of a narrow eye on her left: flat below, arched above, the outer corner raised."""
+    a = np.linspace(0, 2 * pi, n, endpoint=False)
+    x, s = cos(a), sin(a)
+    z = np.where(s > 0, .95, .62) * h * np.sign(s) * np.abs(s) ** 1.35
+    return np.stack([x * w, z + tilt * w * x], 1)
+
+
+side = lambda o, q: o * [q, 1]
 for q, n in ((1, '.L'), (-1, '.R')):
     c = face(q * EX, EZ)
     m.bone('eye' + n, c, c + A(0, 0, .05), 'head')
-    b = face(q * .082, .092)
+    b = face(q * .082, .070)
     m.bone('brow' + n, b, b + A(0, 0, .04), 'head')
     f = on(q * EX, EZ)
-    eye = [(flat(oval(.0365, .0530, 32, egg=.06), .004, .005), .000, lambda v: ramp([(0, '#e6f1ec'), (1, '#ffffff')], smoothstep(v, -.05, .03)), 'bone'),
-           (flat(oval(.0285, .0440, 32, q * -.002, -.003), .004, .005), .0065, lambda v: ramp([(0, '#b8f06a'), (.45, '#2f9a4c'), (1, '#0d3a2a')], smoothstep(v, -.045, .036)), 'bone'),
-           (flat(oval(.0150, .0240, 24, q * -.002, -.001), .003, .003), .0135, lambda v: np.tile(rgb('#08241b'), (len(v), 1)), 'bone')]
-    for d, up, colour, mat in eye:
-        z = d.v[:, 2].copy()
-        d.col[:, :3] = colour(z)
-        m.add(onto(d, f, up).use(mat), 'eye' + n)
-    m.add(onto(flat(oval(.0105, .0135, 18, .010, .019), .003, .002, 2), f, .0165).paint('#ffffff').use('glow:#ffffff'), 'eye' + n)
-    m.add(onto(flat(oval(.0055, .0070, 14, -.012, -.022), .003, .002, 2), f, .0150).paint('#eaffc8').use('glow:#ffffff'), 'eye' + n)
-    th = np.radians(np.linspace(168, 8, 13))                       # upper lash: one clean swinging line, thicker outside
-    lx, lz = .039 * cos(th) * q, .056 * sin(th) - .001
-    lx, lz = np.append(lx, q * .053), np.append(lz, .015)
-    k = np.linspace(0, 1, len(lx))
-    m.add(tube(f(lx, lz) + unit(c - HC) * .007, .003 + .0056 * sin(pi * k ** 1.3 * .86), 10, 2, sharp=180).paint(INK).use('bone'), 'eye' + n)
-    bx = np.linspace(-.030, .030, 7)
-    m.add(tube(on(q * .082, .092)(bx, .010 * (1 - (bx / .03) ** 2)) + unit(b - HC) * .004, [.003, .0055, .0065, .007, .0065, .0055, .003], 10, 3, sharp=180).paint(MINT0).use('bone'), 'brow' + n)
-# Smile, and the round mouth that blows.
-c = face(0, -.082)
+    m.add(onto(flat(side(almond(.056, .030), q), .003, .003), f).paint('#0b2413').use('bone'), 'eye' + n)
+    g = flat(side(almond(.044, .0195), q), .004, .004)
+    r = np.abs(g.v[:, 0]) / .044
+    g.col[:, :3] = ramp([(0, '#fff3a8'), (.45, '#ffd23a'), (1, '#ff8a12')], r)
+    m.add(onto(g, f, .0055).use('glow:#ffc62e'), 'eye' + n)
+    m.add(onto(flat(oval(.0048, .0165, 18, q * -.004, .001), .003, .002, 2), f, .0120).paint('#2a1400').use('glow:#2a1400'), 'eye' + n)
+    u = np.linspace(-1, 1.35, 13)                                  # the lid: one heavy line that runs out into a point
+    lx = u * .054
+    lz = .36 * lx + .027 * np.maximum(1 - np.minimum(np.abs(u), 1) ** 2, 0) ** .8
+    P = f(lx * q, lz)
+    m.add(sweep(P + (P - HC) * .045, P - HC, .0025 + .0075 * sin(pi * np.linspace(.04, .97, 13)) ** .8, .005, 0, 10).paint(LEAF0).use('bone'), 'eye' + n)
+
+
+def lay(pts, W, lift, stops, bone='head', pointed=.95, **kw):
+    """A leaf of the mask, laid on the face along (x, z) points."""
+    t, w = bud(16, pointed, .30, .42)
+    x = np.linspace(0, 1, len(pts))
+    q_ = spline(np.asarray(pts, float), 6)
+    s_ = np.linspace(0, 1, len(q_))
+    X, Z = np.interp(t, s_, q_[:, 0]), np.interp(t, s_, q_[:, 1])
+    P = face(X, Z)
+    N = P - HC
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    P = P + N * (lift + .030 * t[:, None] ** 3)
+    m.add(tone(sweep(P, N, w * W / 2, np.minimum(.008, w * W * .3), -.10, 14, .004), stops, **kw), bone)
+
+
+# Mask: leaves that spring from the bridge of the nose and sweep over brow and cheekbone to the temples.
+for q, n in ((1, '.L'), (-1, '.R')):
+    lay([(q * .030, -.030), (q * .075, -.046), (q * .140, -.028), (q * .235, .040)], .052, .007, [(0, LEAF0), (.5, LEAF1), (1, LEAF2)], rim=GOLD2, rimw=.08)
+    lay([(q * .014, .034), (q * .060, .062), (q * .130, .092), (q * .240, .165)], .068, .012, [(0, LEAF0), (.4, LEAF1), (1, LEAF3)], 'brow' + n, rim=GOLD2, rimw=.08)
+lay([(0, -.040), (0, .030), (0, .090), (0, .170)], .070, .013, [(0, LEAF1), (.5, LEAF2), (1, LEAF3)], rim=GOLD2, rimw=.08)
+dew(.0125, face(0, .072) + A(0, -.028, 0), 'head', '#ff9a1a', '#ffe98a')
+# A thin crooked smile, and the round mouth that blows.
+c = face(0, -.100)
 m.bone('smile', c, c + A(0, 0, .03), 'head')
 m.bone('blow', c, c + A(0, 0, .03), 'head')
-bx = np.linspace(-.030, .030, 9)
-m.add(tube(face(bx, -.092 + .013 * (bx / .03) ** 2) + A(0, -.003, 0), [.0025, .004, .005, .0055, .006, .0055, .005, .004, .0025], 10, 3, sharp=180).paint('#b5443f').use('bone'), 'smile')
-m.add(onto(flat(oval(.019, .021), .006, .004), on(0, -.090), .001).paint('#ec8078'), 'blow')
-m.add(onto(flat(oval(.011, .013), .004, .002), on(0, -.090), .009).paint('#7c2530'), 'blow')
+bx = np.linspace(-.042, .052, 11)
+m.add(sweep(face(bx, -.108 + 5.5 * bx ** 2 + .16 * bx) + A(0, -.003, 0), (0, -1, 0), .0016 + .0052 * sin(pi * np.linspace(.03, .97, 11)), .0035, 0, 8).paint('#0f2a17').use('bone'), 'smile')
+m.add(onto(flat(oval(.015, .017), .006, .004), on(0, -.106), .001).paint('#3f7a3c'), 'blow')
+m.add(onto(flat(oval(.009, .011), .004, .002), on(0, -.106), .009).paint('#12301a'), 'blow')
 for q in (1, -1):                                                # small leaf ears
-    o = skull(q * 1.50, -.10, -.012)
-    m.add(tone(petal(o, (q * .9, .42, .40), (q * .3, -1, .1), .125, .066, 6, bud(12, .85, .75, .35), .020, .30, 16), [(0, SKIN0), (.4, SKIN1), (1, '#ffc7a4')]), 'head')
+    o = skull(q * 1.50, -.06, -.012)
+    m.add(tone(petal(o, (q * .80, .62, .46), (q * .4, -1, .1), .215, .070, 10, bud(14, .95, .7, .30), .022, .30, 16), [(0, SKIN0), (.4, SKIN1), (1, LEAF3)]), 'head')
 
 # Hair: overlapping locks shaped like leaves, laid from the crown, tips flicked up.
 CROWN = unit(A(.0, .38, 1))
@@ -514,7 +540,7 @@ def scalp(a, th, off):
     return skull(np.arctan2(d[:, 0], -d[:, 1]), np.arcsin(np.clip(d[:, 2], -1, 1)), off)
 
 
-edge = lambda a: 1.16 + .72 * smoothstep(np.abs(a), .75, 1.75)    # the hairline
+edge = lambda a: .98 + .90 * smoothstep(np.abs(a), .75, 1.75)    # the hairline
 aa = np.linspace(-pi, pi, 56, endpoint=False)
 g = rings([scalp(aa, edge(aa) * q, .004 + .004 * sin(pi * min(q, 1))) for q in np.linspace(.02, 1, 14)] + [scalp(aa, edge(aa), -.01)], True)
 m.add(g.paint(MINT0), 'head')
@@ -522,18 +548,18 @@ for k in range(3):
     b0 = scalp(np.array([0, -1.05, 1.05][k] + pi), 1.35, .03)[0]
     m.bone(f'hair{k}a', b0, b0 + A(0, .03, -.13), 'head')
     m.bone(f'hair{k}b', b0 + A(0, .03, -.13), b0 + A(0, .10, -.22), f'hair{k}a')
-LOCKS = [(a, L, W, f, 1) for a, L, W, f in ((pi, 2.02, .150, .105), (-2.50, 1.98, .145, .095), (2.50, 1.98, .145, .095), (-1.86, 1.86, .140, .080), (1.86, 1.86, .140, .080))]
-LOCKS += [(-1.26, 1.86, .125, .018, 0), (1.26, 1.86, .125, .018, 0), (-.78, 1.58, .125, .008, 0), (.76, 1.55, .125, .008, 0), (-.27, 1.36, .120, .006, 0), (.25, 1.30, .120, .006, 0)]
+LOCKS = [(a, L, W, f, 1) for a, L, W, f in ((pi, 2.12, .150, .19), (-2.55, 2.10, .140, .17), (2.55, 2.10, .140, .17), (-1.98, 2.00, .135, .16), (1.98, 2.00, .135, .16))]
+LOCKS += [(-1.46, 1.86, .125, .10, 0), (1.46, 1.90, .125, .10, 0), (-1.04, 1.72, .140, .045, 0), (1.04, 1.70, .140, .045, 0), (-.60, 1.46, .150, .022, 0), (.62, 1.50, .150, .022, 0), (-.16, 1.20, .135, .012, 0), (.20, 1.24, .135, .014, 0)]
 for j, (a, L, W, flick, back) in enumerate(LOCKS):
     t = 1 - (1 - np.linspace(0, 1, 20)) ** 1.45
     th = .10 + (L - .10) * t
-    swirl = a + (.22 * t ** 2 if abs(a) < 1.1 else 0) * (1 if a > -.5 else -1)
+    swirl = a + (.42 * t ** 1.6 if abs(a) < 1.1 else 0) * (1 if a > 0 else -1)
     out = .018 + .003 * (j % 2) + .016 * sin(pi * np.minimum(t * 1.15, 1)) + flick * smoothstep(t, .60, 1.05) ** 1.3
     P = scalp(swirl, th, out)
-    P[:, 2] += flick * .35 * smoothstep(t, .80, 1) ** 1.5 - back * .06 * smoothstep(t, .45, .85)
+    P[:, 2] += flick * .35 * smoothstep(t, .80, 1) ** 1.5 - back * .13 * smoothstep(t, .45, .95)
     N = P - HC - A(0, 0, .02)
     N[:, 2] += flick * 2.2 * smoothstep(t, .7, 1)
-    w = W * np.maximum(np.minimum(.30 + 1.0 * sin(np.minimum(th, 1.5)), 1.08) * np.sqrt(np.maximum(1 - (np.maximum(t - .58, 0) / .42) ** 1.9, 0)), .03)
+    w = W * np.maximum(np.minimum(.30 + 1.0 * sin(np.minimum(th, 1.5)), 1.08) * np.maximum(1 - (np.maximum(t - .40, 0) / .60) ** 1.45, 0) ** .95, .035)
     g = sweep(P, N, w, np.minimum(.018, w * .5), -.10, 16, .006)
     tone(g, [(0, MINT0 if j % 2 else '#2c7f34'), (.30, MINT1), (.72, MINT2), (1, MINT3)], under=MINT0)
     if back:
@@ -567,6 +593,15 @@ for a in (2.35, -2.35, 0):
     d = -e1 * cos(a) + e2 * sin(a)
     m.add(tone(petal(b + d * .05 - CROWN * .012, d * .96 + CROWN * .05, CROWN, .165, .085, 30, bud(13, .75, .5, .5), .012, .2, 16), [(0, LEAF1), (1, LEAF2)], under=LEAF0, mid=LEAF3), 'bloom')
 
+# The whole head is grown at one size and set smaller on her neck.
+K0, KH = A(0, -.005, .885), .80
+for g_ in m.parts:
+    g_.v = K0 + (g_.v - K0) * KH
+for b, (h, t_, q_) in list(m.bones.items()):
+    if b[:3] in ('eye', 'bro', 'smi', 'blo', 'hai'):
+        m.bones[b] = (K0 + (h - K0) * KH, K0 + (t_ - K0) * KH, q_)
+HC = K0 + (HC - K0) * KH
+
 # ---------------------------------------------------------------- body
 
 g = tube([(0, 0, .56), (0, 0, .625), (0, 0, .70), (0, 0, .77), (0, 0, .825), (0, 0, .865), (0, 0, .91)],
@@ -585,7 +620,6 @@ for i in range(9):
     r = A(sin(a), -cos(a), 0)
     g = petal(r * .034 + A(0, .002, .872), r + UP * .10, UP * 1 + r * .1, .098, .082, 48, bud(9, .15, .5, .62), .010, -.2, 12)
     m.add(tone(g, [(0, GOLD1), (1, GOLD3)], under=GOLD1), 'chest')
-dew = lambda r, p, b, c0='#8fd8ff', c1='#f2fdff': m.add(ball((r, r, r * 1.12), 20, 12).move(*p).grad(c0, c1, 'z').use('gem').surface('smooth'), b)
 dew(.024, (0, -.098, .815), 'chest')
 
 # Skirt: three tiers of round petals, golden below, lemon above; a calyx of leaves on top.
@@ -927,7 +961,7 @@ def blow(a, f):
     w = curve(f, {0: 0, 10: 1, HITF - 2: 1, HITF + 14: 0})
     shake = 4 * sin(f * 2.4) * curve(f, {0: 0, BLOW: 0, BLOW + 2: 1, BLOW + 12: 0})
     grip(a, w, POS + A(0, curve(f, {0: 0, 13: .05, BLOW + 2: -.10, HITF: -.04}), 0), DR + A(0, 0, .02 * shake), shake)
-    right(a, curve(f, {0: 0, 10: .9, 14: 1, BLOW + 4: 1, BLOW + 14: 0}), a.at('head', HC) + Vector((-.19, -.24, -.10)), (0, 40, -60))
+    right(a, curve(f, {0: 0, 10: .9, 14: 1, BLOW + 4: 1, BLOW + 14: 0}), a.at('head', HC) + Vector((-.15, -.22, -.12)), (0, 40, -60))
     for j, i in enumerate(order):
         t, p, d = flight(j, f)
         b = f'seed{i}'

@@ -15,6 +15,7 @@ C0, C1, C2, C3 = '#4f1d0e', '#a94c25', '#e08650', '#ffc79c'            # copper,
 B0, B1, B2 = '#6d4210', '#d39a35', '#ffe3a0'                            # brass
 IV, IV2 = '#fff4e2', '#cdb693'
 INK, TEAL = '#16232a', '#7dfff0'
+LIN = '#24100c'                                                         # the lining of coat and cape
 COAT = ('#2f120b', '#7d3519')                                           # the cloth: dark burnt copper, so that the plates shine
 ST0, ST1, ST2 = '#8d8a86', '#d9d2c6', '#ffffff'                         # pale steel of the moustache
 
@@ -171,7 +172,7 @@ m.add(gear(.150 * U, 14, .028 * U, .14).aim(b_, FRONT, UP).paint(B1).use('metal'
 m.jewel((b_ + FRONT * .022 * U, FRONT, None), .066, TEAL, bone='hips')
 
 # ================================================================ coat tails, tabard plates, cape
-m.skirt(101, 3.55, .95, gap=1.15, pleats=8, col=COAT, inside=INK, off=.075, deep=.05, nb=12, seg=90,
+m.skirt(101, 3.55, .95, gap=1.15, pleats=8, col=COAT, inside=LIN, off=.075, deep=.05, nb=12, seg=90,
         hem=lambda a: .84 + .16 * float(smoothstep(abs(a), .6, 1.9)), pattern=lambda a, k: float(.0))
 for i, (aa, L, W_) in enumerate(((-.98, .74, .52), (.98, .74, .52), (-1.75, .86, .56), (1.75, .86, .56))):      # hip plates with a rolled rim
     o = m.torso(np.array([aa]), 102, np.array([.135 * U]))[0]
@@ -179,7 +180,7 @@ for i, (aa, L, W_) in enumerate(((-.98, .74, .52), (.98, .74, .52), (-1.75, .86,
     b = f'sk{int(round((aa % (2 * pi)) / (2 * pi) * 12)) % 12}'
     m.add(tone(petal(o, -UP + r_ * .30, r_, L * U, W_ * U, 4, bud(14, .15, .72, .50), .036 * U, -.22, 18, 12, .012), [(0, C0), (.5, C1), (1, C2)], C0, GOLD, .11).use('metal'), b)
     m.add(ball(.034 * U, 14, 8).move(*(o - UP * .13 * U + r_ * .085 * U)).paint(B2).use('metal'), b)
-m.panel(0, 99.5, 2.25, .66, (C0, C1), inside=INK, off=.12, tip=.35)
+m.panel(0, 99.5, 2.25, .66, (C0, C1), inside=LIN, off=.12, tip=.35)
 PN = m._sk[-1][0] + '0'
 o = np.array(m.bones[PN][0]) * .45 + np.array(m.bones[PN][1]) * .55 + FRONT * .035 * U
 m.add(gear(.150 * U, 12, .020 * U, .14).aim(o, FRONT, UP).paint(B1).use('metal'), PN)
@@ -197,7 +198,7 @@ def sign(u, q):
     return float(smoothstep(min(ring_, stock, bar, hook), .055, -.050))
 
 
-m.cape(COAT, 5.15, 1.30, 1.10, 5, GOLD, 131, inside=INK, off=.36, pattern=sign)
+m.cape(COAT, 5.15, 1.30, 1.10, 5, GOLD, 131, inside=LIN, off=.36, pattern=sign)
 
 # ================================================================ limbs
 m.shell(lambda c: lo((c.up - .30) * 29, (.94 - c.up) * 29, c.arm + 1.5), .034, lambda c: ramp([(0, COAT[1]), (1, COAT[0])], c.up), None, mat='cloth')
@@ -579,6 +580,47 @@ def sail(f):
 m.play('defend', DEF, {9: CMD, GA: HOLD_, 26: HOLD_, 30: BRACE, 38: HOLD_, GB: HOLD_, GB + 8: CMD}, K, touch(DEF, 9, sail, lambda f: curve(f, {0: 40, GA: 100, 28: 95, 30: 122, 40: 100, GB: 70, DEF: 40})), step=1, guard=(GA, GB))
 
 
+# ================================================================ summon: head bowed, the ship docked low behind him; the boiler fires, the ship lifts to its place, the telescope salutes the sky
+SUMN, LIFT, SAL = 62, 14, 40
+fist_ = dict(left=HIP + A(.02, -.02, .10) * U, lpole=(1, .55, .05), W=quat((0, -62, -38)))
+BOW = arms(m.stand(-1, 26, 1.15, 30, arms=.75), A(-.46, -.62, 1.16), (-.10, -.45, -.85), out=.0, **fist_)
+BOW['head'] = (24, 0, 0)
+WAKE = arms(m.stand(-1, 14, 1.15, 14, arms=.75), A(-.50, -.60, 1.26), (-.14, -.50, -.80), out=.0, **fist_)
+WAKE['head'] = (-2, 0, 4)
+SWING = arms(m.stand(-1, 2, 1.15, 10, arms=.75), A(-.70, -.62, 1.72), (-.45, -.85, .20), (1, -.2, 0), (-.9, .4, -.5), out=.10, **fist_)
+SALUTE = arms(m.stand(-1, -6, 1.15, 10, arms=.75), A(-.58, -.44, 2.36), (-.16, -.40, .90), (1, -.2, 0), (-.9, .4, -.5), out=1.0, **fist_)
+SALUTE['head'] = (-10, 0, 6)
+SAL2 = arms(m.stand(-1, -4, 1.15, 10, arms=.75), A(-.58, -.42, 2.29), (-.15, -.38, .91), (1, -.2, 0), (-.9, .4, -.5), out=.86, **fist_)
+SAL2['head'] = (-8, 0, 6)
+K = m.blink({}, 16, shut=.4)
+tipm = np.array(m._D(SALUTE, 'muzzle') @ Vector(m.bones['muzzle'][0]))
+show(K, 'fx_flash', (SAL - 1, .3, tuple(tipm - FAR), (18, 0, 0)), (SAL + 1, 1.25, tuple(tipm - FAR), (18, 0, 16)), (SAL + 4, .7, tuple(tipm - FAR), (18, 0, 30)), (SAL + 7, 0, tuple(tipm - FAR), (18, 0, 40)))
+for i in range(6):                                                        # copper stars spring from the muzzle and fall
+    a = 2 * pi * i / 6
+    d = A(cos(a), sin(a), .5)
+    show(K, f'fx_spark{i}', (SAL, .3, tuple(tipm - FAR), (0, 0, 0)), (SAL + 5, 1.3, tuple(tipm + d * .75 - FAR), (0, 180, 60 * i)), (SAL + 11, 1.1, tuple(tipm + d * 1.15 + A(0, 0, -.25) - FAR), (0, 360, 60 * i)), (SAL + 17, 0, tuple(tipm + d * 1.35 + A(0, 0, -1.0) - FAR), (0, 540, 60 * i)))
+for i in range(4):                                                        # the chimneys
+    q = 1 if i % 2 else -1
+    t0 = LIFT - 2 + 5 * (i // 2)
+    p0 = A(q * .14, .35, 2.74)
+    show(K, f'fx_puff{i}', (t0, .15, tuple(p0 - FAR), (0, 0, 0)), (t0 + 7, .80, tuple(p0 + A(q * .28, .12, .30) - FAR), (0, 40 * q, 0)), (t0 + 15, .70, tuple(p0 + A(q * .62, .25, .62) - FAR), (0, 70 * q, 0)), (t0 + 21, 0, tuple(p0 + A(q * .85, .35, .95) - FAR), (0, 90 * q, 0)))
+for i, p_ in enumerate(BANK):                                             # steam rolls out along the ground on both sides
+    a, R_ = 2 * pi * i / 14 + .3, (1.45, 1.20)[i % 2]
+    o, e = A(.45 * sin(a), .45 * cos(a) + .1, .16), A(R_ * sin(a), R_ * cos(a) + .1, .24 + .10 * (i % 3))
+    show(K, f'fx_steam{i}', (LIFT, .1, tuple(o - FAR), (0, 0, 0)), (LIFT + 6, .85, tuple(o * .3 + e * .7 - FAR), (0, 0, 40)), (LIFT + 14, .92, tuple(e - FAR), (0, 0, 70)), (LIFT + 24, 0, tuple(e * [1.15, 1.15, 1.8] - FAR), (0, 0, 90)))
+gr = tuple(A(0, .1, .04) - FAR)
+show(K, 'fx_ring', (LIFT, .4, gr), (LIFT + 5, 1.5, gr), (LIFT + 9, 1.9, gr), (LIFT + 12, 0, gr))
+DOCK = SH + A(0, .55, -1.75)
+
+
+def rise(f):
+    w = curve(f, {0: 0, LIFT: 0, 32: 1.05, 38: .99, 44: 1, SUMN: 1})
+    return (1 - float(smoothstep(f, 34, 50)), tuple(DOCK + (SH - DOCK) * w + A(0, .30 * sin(pi * min(max(w, 0), 1)), 0)), 1, curve(f, {0: 0, LIFT: 0, 22: -7, 34: 2, 42: 0, SUMN: 0}))
+
+
+m.play('summon', SUMN, {0: BOW, LIFT - 3: BOW, 22: WAKE, 31: SWING, SAL - 1: SALUTE, SAL + 3: SAL2, SAL + 8: SAL2, SUMN: READY}, K, touch(SUMN, 10, rise, lambda f: curve(f, {0: -40, LIFT: -40, 26: 100, 32: 80, SAL: 120, 52: 40, SUMN: 40})), step=1)
+
+
 def cull(near=.13, rays=20):
     """Leave out faces that lie close under other parts, whatever the pose: the dome under the hat, the suit under the plates. Cloth that swings,
     the ship and the weapon never count as cover."""
@@ -648,6 +690,11 @@ def dress():
     m._dress()
     for f_ in m._forms:
         f_._dress()
+    for g in m.parts:                                                     # a thick lining: the light web model merges points, and must not push it through the cloth
+        if g.mat == 'cloth' and len(g.v) > 200 and all(b.startswith(('sk', 'pn', 'cape', 'hips', 'chest')) for b in g.w[1]) and any(b.startswith(('sk', 'pn', 'cape')) for b in g.w[1]):
+            lin = np.abs(g.col[:, :3] - np.array(rgb(LIN))).max(1) < .02
+            d = g.normals() * (.040 * lin)[:, None]
+            g.p0 = g._p0() + d; g.v = g.v + d
     cull()
     for g in m.parts:
         b, n = list(g.w[1]), sum(len(f) - 2 for f in g.f)

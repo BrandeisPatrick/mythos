@@ -1,7 +1,7 @@
-"""Skullip, Lantern Pup: a skeleton puppy whose ribcage is a lantern.
+"""Skullip, Lantern Pup: what was once a pup is a gaunt hound of polished bone, long in the leg, its ribcage a lantern of ghost fire.
 
-Bones are smooth implicit shapes melted together (`cast`), everything rides rigidly on its bone except the ears. `Rig` poses the
-skeleton frame by frame: planted paws are solved, ears, tail and key trail on springs, loose things are parked while unused.
+Bones are smooth implicit shapes melted together (`cast`), jade plates and guards are swept forms (`Skin`). `Rig` poses the skeleton
+frame by frame: planted feet are solved, ears, tail and key trail on springs, loose things are parked while unused.
 """
 import math
 import os
@@ -694,7 +694,7 @@ SOIL, SOIL2 = '#5d8f80', '#2f564c'
 GLOW = 'glow:#3fdca8'
 
 m = Figure('skullip', 'Skullip, Lantern Pup', deck='Undead', attribute='DARK', type='Zombie', level=3, role='small',
-            atk=1300, defense=1100, accent='#4fe0b0', range='melee', reach=4.1,
+            atk=1300, defense=1100, accent='#4fe0b0', range='melee', reach=4.4,
             lore='It was buried with a lit lantern so that it would not fear the dark, and it has carried the flame ever since. '
                  'The key at its collar opens a house that fell down four hundred years ago; it still waits at the door.')
 
@@ -745,194 +745,224 @@ def pair(bone, *gs):
         m.add(g, bone, mirror=True)
 
 
-# ================================================================ skeleton
-CZ = .52                                      # height of the ribcage
+# ================================================================ skeleton: a gaunt hound, long in the leg and deep in the chest
 m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, .26, CZ + .08), (0, .06, CZ + .08), 'root')
-m.bone('chest', (0, .06, CZ + .08), (0, -.20, CZ + .10), 'hips')
-m.bone('flame', (0, .04, CZ - .10), (0, .04, CZ + .1), 'chest')
-m.bone('bail', (0, .04, CZ + .04), (0, .25, CZ + .25), 'chest')
-m.bone('neck', (0, -.20, CZ + .12), (0, -.28, CZ + .27), 'chest')
-m.bone('key', (0, -.355, CZ + .115), (0, -.375, CZ - .05), 'neck')
-m.bone('head', (0, -.28, CZ + .27), (0, -.60, CZ + .40), 'neck')
-m.bone('jaw', (0, -.44, .765), (0, -.80, .70), 'head')
-m.bone('eye.L', (.150, -.655, .965), (.150, -.755, .965), 'head')
-EAR = [(.19, -.30, 1.14), (.30, -.315, 1.155), (.385, -.345, 1.02), (.405, -.37, .85), (.385, -.385, .67)]
+m.bone('hips', (0, .42, 1.02), (0, .14, 1.05), 'root')
+m.bone('chest', (0, .14, 1.05), (0, -.34, 1.06), 'hips')
+m.bone('flame', (0, -.10, .68), (0, -.10, .98), 'chest')
+NK = [(0, -.34, 1.06), (0, -.47, 1.19), (0, -.62, 1.36)]
+m.bone('neck', NK[0], NK[1], 'chest')
+m.bone('neck2', NK[1], NK[2], 'neck')
+m.bone('head', NK[2], (0, -1.0, 1.38), 'neck2')
+m.bone('jaw', (0, -.70, 1.335), (0, -1.06, 1.26), 'head')
+m.bone('key', (0, -.505, 1.085), (0, -.52, .87), 'neck')
+m.bone('eye.L', (.080, -.835, 1.415), (.080, -.935, 1.415), 'head')
+EAR = [(.080, -.60, 1.500), (.135, -.51, 1.61), (.185, -.39, 1.70), (.215, -.24, 1.76)]
 m.chain('ear', EAR, 'head', '.L')
-m.chain('arm', [(.155, -.165, CZ + .03), (.185, -.085, .30), (.185, -.155, .10)], 'chest', '.L')
-m.bone('paw.L', (.185, -.155, .10), (.185, -.27, .05), 'arm2.L')
-m.chain('leg', [(.125, .30, CZ + .02), (.180, .20, .31), (.180, .345, .11)], 'hips', '.L')
-m.bone('foot.L', (.180, .345, .11), (.180, .23, .05), 'leg2.L')
+FL = [(.135, -.27, .85), (.165, -.10, .55), (.165, -.20, .165)]
+m.chain('arm', FL, 'chest', '.L')
+m.bone('paw.L', FL[2], (.165, -.32, .05), 'arm2.L')
+HL_ = [(.095, .43, .96), (.150, .20, .63), (.150, .55, .345)]
+m.chain('leg', HL_, 'hips', '.L')
+m.bone('foot.L', HL_[2], (.150, .42, .06), 'leg2.L')
 m.mirror_bones()
-TAIL = [(0, .34, CZ + .09), (0, .43, CZ + .14), (0, .505, CZ + .22), (0, .55, CZ + .32), (0, .565, CZ + .42), (0, .55, CZ + .52)]
+TAIL = [(0, .50, 1.03), (0, .66, 1.01), (0, .82, .94), (0, .98, .88), (0, 1.14, .89), (0, 1.28, .97)]
 tail = m.chain('tail', TAIL, 'hips')
-m.bone('wisp', TAIL[-1], (0, .52, CZ + .72), tail[-1])
-for i, (x, y) in enumerate(((0, -.33), (.075, -.27), (-.075, -.27))):
-    m.bone(f'tuft{i}', (x, y, 1.20), (x * 1.5, y + .08, 1.42), 'head')
+m.bone('wisp', TAIL[-1], (0, 1.42, 1.14), tail[-1])
+for i, (h, t, p) in enumerate((((0, -.58, 1.50), (0, -.40, 1.72), 'head'), ((0, -.46, 1.24), (0, -.28, 1.44), 'neck'), ((0, -.16, 1.13), (0, .02, 1.32), 'chest'))):
+    m.bone(f'tuft{i}', h, t, p)
 AWAY = V(0, 7, 0)                             # loose things are modelled here, clear of the body's shading
 for i, n in enumerate(('grave', 'hole1', 'hole2', 'bump0', 'bump1', 'bump2', 'bump3', 'bump4')):
     m.bone(n, tuple(AWAY + (0, 2 * i, 0)), tuple(AWAY + (0, 2 * i, .3)), 'root')
+ax = lambda p: np.abs(p) * (1, 0, 0) + p * (0, 1, 1)
 
-# ================================================================ skull
-sock = lambda p: ell(np.abs(p) * (1, -1, 1), (.150, -.700, .955), (.122, .13, .130), (0, 0, 22))
-hole = lambda p: ell(np.abs(p) * (1, -1, 1), (.030, -.955, .870), (.026, .055, .040), (0, 24, 0))
+# ================================================================ skull: long, narrow, with a heavy brow
+sock = lambda p: ell(ax(p), (.090, -.835, 1.412), (.052, .070, .037), (0, -22, 20))
+hole = lambda p: ell(ax(p), (.017, -1.185, 1.350), (.013, .040, .019), (0, 20, 0))
 
 
 def skull(p):
-    q = np.abs(p) * (1, -1, 1)
-    q[:, 1] = p[:, 1]
-    d = ell(q, (0, -.37, .965), (.300, .315, .265))
-    d = smin(d, ell(q, (.185, -.56, .865), (.115, .14, .105)), .09)
-    d = smin(d, cone(q, (0, -.62, .845), (0, -.83, .815), .150, .105, ((0, 0, 1), .86)), .11)
-    d = smin(d, ell(q, (.060, -.855, .785), (.082, .080, .068)), .05)
-    d = smin(d, ell(q, (.140, -.60, 1.045), (.100, .085, .065)), .12)      # soft brows
-    d = smax(d, -sock(p), .030)
-    d = smax(d, -hole(p), .016)
-    return smax(d, .738 - p[:, 2] - .10 * np.clip(-.62 - p[:, 1], -1, 0), .05)
+    q = ax(p)
+    d = ell(p, (0, -.655, 1.430), (.122, .185, .112))
+    d = smin(d, ell(q, (.092, -.735, 1.372), (.050, .125, .044)), .07)                                   # cheek bones
+    d = smin(d, cone(p, (0, -.76, 1.385), (0, -1.10, 1.345), .088, .054, ((1, 0, 0), .92)), .08)          # the long muzzle
+    d = smin(d, ell(p, (0, -1.135, 1.345), (.050, .055, .043)), .05)
+    d = smin(d, ell(q, (.070, -.800, 1.462), (.062, .075, .026), (0, -20, 12)), .035)                     # brows that hang over the eyes
+    d = smin(d, ell(p, (0, -.590, 1.535), (.016, .165, .048), (-8, 0, 0)), .05)                           # the ridge along the crown
+    d = smin(d, ell(q, (.034, -.98, 1.392), (.014, .150, .012)), .035)                                    # two ridges along the nose
+    d = smax(d, -sock(p), .020)
+    d = smax(d, -hole(p), .010)
+    return smax(d, 1.300 + .05 * np.clip(-.86 - p[:, 1], -.2, 0) - p[:, 2], .035)
 
 
-g = bone_(cast(skull, (-.38, -1.02, .62), (.38, .02, 1.32), .0146))
-spot = lambda p: ell(p, (-.165, -.60, .985), (.185, .22, .215), (0, 18, -10))
-g = crisp(g, lambda p: -spot(p), lambda v: mix(JADE3, JADE, smoothstep(v[:, 2], .85, 1.12)))
-g = crisp(g, lambda p: .017 - sock(p), INKY)
-g = crisp(g, lambda p: .007 - hole(p), INKY)
+g = bone_(cast(skull, (-.20, -1.26, 1.22), (.20, -.38, 1.64), .0125))
+g.tint(JADE, lambda v, n: smoothstep(v[:, 2] - .12 * (v[:, 1] + .8), 1.47, 1.545) * .95)                  # jade runs along crown and ridge
+g = crisp(g, lambda p: .010 - sock(p), INKY, .003)
+g = crisp(g, lambda p: .004 - hole(p), INKY, .002)
 one('head', g)
-# eyes: round ghost lights, pale in the middle
-eye = ball((.082, .034, .040), 20, 12)
-eye.col[:, :3] = mix(TEAL, PALE, smoothstep(np.linalg.norm(eye.v[:, [0, 2]] / (.082, .040), axis=1), .95, .45))
-pair('eye.L', eye.use(GLOW).rot(0, -24, 0).rot(0, 0, 20).move(.150, -.690, .955))       # burning slits that rise outwards
-# teeth: an even row of rounded pegs, one longer pair
-for x, y, r, l in ((.024, -.900, .021, .020), (.068, -.886, .023, .024), (.108, -.850, .028, .050), (.128, -.792, .023, .022), (.138, -.738, .022, .020)):
-    pair('head', bone_(cast(lambda p: cone(p, (x, y, .745), (x, y, .745 - l), r, r * .62), (x - .04, y - .04, .62), (x + .04, y + .04, .79), .0119, 6)).paint('#fffdf2'))
+eye = ball((.040, .024, .0165), 18, 10)
+eye.col[:, :3] = mix(TEAL, PALE, smoothstep(np.linalg.norm(eye.v[:, [0, 2]] / (.040, .0165), axis=1), .95, .45))
+pair('eye.L', eye.use(GLOW).rot(0, -24, 0).rot(0, 0, 32).move(.086, -.845, 1.412))
+
+
+def fang(bone, a, b_, r, curve=0.0, mirror=True):
+    """A polished tooth with a soft point, slightly curved."""
+    a, b_ = V(*a), V(*b_)
+    mid = (a + b_) / 2 + V(0, -curve, 0)
+    t = Skin([0, .3, .65, .92, 1], [a, a * .7 + mid * .3, mid * .7 + b_ * .3, mid * .16 + b_ * .84, b_], [(r, r), (r * .96, r * 1.05), (r * .66, r * .74), (r * .30, r * .34), (r * .08, r * .08)], up=(0, -1, 0)).body(12, 11)
+    t = bone_(t).paint('#fffdf2')
+    (pair if mirror else one)(bone, t)
+
+
+fang('head', (.040, -1.105, 1.318), (.043, -1.120, 1.185), .0185, .016)
+fang('head', (.014, -1.165, 1.315), (.014, -1.172, 1.268), .0105)
+for y, l, x in ((-1.030, .042, .047), (-.975, .050, .053), (-.918, .062, .061), (-.858, .052, .069), (-.802, .040, .076)):
+    fang('head', (x, y, 1.318), (x + .002, y + .006, 1.318 - l), .0145)
 
 
 def jaw(p):
-    q = p * (1, 1, 1.0)
-    q[:, 0] = np.abs(p[:, 0])
-    d = cone(q, (.165, -.47, .775), (.120, -.62, .690), .044, .042)
-    d = smin(d, cone(q, (.120, -.62, .690), (.050, -.80, .672), .042, .046), .04)
-    d = smin(d, cone(q, (.05, -.80, .672), (0, -.815, .672), .046, .046), .04)
-    return smin(d, ell(q, (0, -.72, .655), (.085, .10, .026)), .05)
+    q = ax(p)
+    d = cone(q, (.098, -.69, 1.352), (.078, -.80, 1.262), .026, .029)
+    d = smin(d, cone(q, (.078, -.80, 1.262), (.032, -1.075, 1.247), .029, .024), .03)
+    return smin(d, ell(p, (0, -1.095, 1.247), (.036, .036, .025)), .03)
 
 
-one('jaw', bone_(cast(jaw, (-.24, -.90, .58), (.24, -.38, .85), .0165)))
-for x, y in ((.022, -.822), (.062, -.805), (.096, -.745)):
-    pair('jaw', bone_(cast(lambda p: cone(p, (x, y, .69), (x, y, .716), .020, .014), (x - .03, y - .03, .66), (x + .03, y + .03, .76), .0106, 6)).paint('#fffdf2'))
+one('jaw', bone_(cast(jaw, (-.15, -1.16, 1.19), (.15, -.63, 1.41), .0125)))
+fang('jaw', (.027, -1.085, 1.262), (.030, -1.100, 1.350), .0150, .010)
+for y, l, x in ((-1.020, .034, .040), (-.965, .038, .047), (-.905, .044, .055), (-.848, .038, .063)):
+    fang('jaw', (x, y, 1.268), (x, y + .004, 1.268 + l), .0125)
+# ears: tall blades laid back, their edges torn in soft notches
+kv = np.array([0, .08, .20, .33, .42, .455, .50, .60, .68, .715, .77, .87, .95, 1])
+wide = np.array([.055, .085, .112, .118, .112, .070, .096, .090, .080, .042, .062, .046, .022, .002])      # front edge to back edge: two deep tears in the back edge
+full = np.interp(kv, [0, .08, .20, .33, .60, .87, 1], [.055, .085, .112, .118, .096, .048, .002])
+ck, wk, fk_ = cubic(np.arange(4.) / 3, EAR), unit((.30, .72, -.62)), np.linspace(0, 1, 34)
+nk = unit(np.cross(wk, V(*EAR[3]) - V(*EAR[0])))
+rows, sc_ = [], np.linspace(0, 2 * np.pi, 16, endpoint=False)
+for v in fk_:                                 # every row runs straight from the smooth front edge to the torn back edge
+    f_, w_ = np.interp(v, kv, full), np.interp(v, kv, wide)
+    w_ = float(np.mean([np.interp(np.clip(v + e, 0, 1), kv, wide) for e in (-.012, 0, .012)]))
+    p = ck(v) - wk * f_ / 2 + nk * (.020 * math.sin(v * np.pi))
+    rows.append(p + np.outer(w_ * (.5 - .5 * np.cos(sc_)), wk) + np.outer((.003 + .13 * w_) * np.sin(sc_) + .22 * w_ * (.5 - .5 * np.cos(sc_)) ** 2, nk))
+g = bone_(close(rows)).tint(JADE, lambda v, n: smoothstep(v[:, 2], 1.56, 1.70)).tint('#7fe3c0', lambda v, n: smoothstep(v[:, 2], 1.69, 1.77) * .8)
+m.add(g, bones=['head', 'ear1.L', 'ear2.L', 'ear3.L'], power=5, mirror=True)
 
-# ears: broad, soft, hanging; the tips turn to ghost light
-ear = Skin([0, .22, .5, .74, .92, 1], [(.15, -.295, 1.115), (.295, -.315, 1.168), (.388, -.345, 1.02), (.408, -.370, .85), (.390, -.385, .69), (.384, -.388, .645)],
-           [(.060, .040), (.104, .040), (.142, .038), (.140, .035), (.088, .028), (.010, .009)], up=(.6, 0, .8), side=(0, 1, 0), pw=2.0)
-g = bone_(ear.body(28, 32)).tint(JADE, lambda v, n: smoothstep(-v[:, 2], -1.10, -.80)).tint('#7fe3c0', lambda v, n: smoothstep(-v[:, 2], -.80, -.65) * .8)
-m.add(g, bones=['ear1.L', 'ear2.L', 'ear3.L', 'ear4.L'], power=4, mirror=True)
-for a, b in ((.585, .635), (.675, .72)):       # two bronze rings on one ear only
-    one('ear3.L', bronze(ear.body(28, 7, a, b, lambda v, a=a, b=b: .011 * math.sin(math.pi * np.clip((v - a) / (b - a), .12, .88)) + .001)))
 
-# tuft of ghost fire
-for i, (x, y, L, w) in enumerate(((0, -.33, .25, .055), (.075, -.27, .17, .042), (-.075, -.27, .17, .042))):
-    s = Skin([0, .25, .6, 1], [(x, y, 1.19), (x * 1.3, y - .02, 1.19 + L * .3), (x * 1.6, y + .05, 1.19 + L * .7), (x * 1.5, y + .10, 1.19 + L)],
-             [(w * .7, w * .8), (w, w * 1.05), (w * .62, w * .7), (.004, .004)], up=(0, -1, 0))
-    one(f'tuft{i}', flame(s.body(22, 22), 'z', 1.19, 1.19 + L * .95))
+def lick(bone, p, d, L, w, back=.35):
+    """One lock of the burning mane."""
+    p, d = V(*p), unit(d)
+    s = Skin([0, .10, .34, .68, 1], [p, p + d * L * .10, p + d * L * .36, p + d * L * .70 + V(0, back * L * .28, .02 * L), p + d * L + V(0, back * L * .85, .10 * L)],
+             [(w * .35, w * .4), (w * .72, w * .9), (w, w * 1.25), (w * .55, w * .8), (.004, .004)], up=(0, -1, .2))
+    z0, z1 = p[2], p[2] + L * 1.0
+    one(bone, s.body(12, 15).grad('#c4ffe6', '#17b07d', 'z', z0, z1).use(GLOW))
 
-# ================================================================ lantern body
-RY = [-.165, -.065, .035, .135, .230]
-RX, RZ = [.165, .200, .212, .200, .168], [.150, .178, .186, .174, .146]
-top = cubic([-.30] + RY + [.38], [CZ + .125] + [CZ + q for q in RZ] + [CZ + .10])
-for y, rx, rz in zip(RY, RX, RZ):
+
+for p, d, L, w in (((0, -.62, 1.515), (0, .30, 1), .33, .050), ((.038, -.55, 1.50), (.26, .55, .9), .30, .045), ((-.038, -.55, 1.50), (-.26, .55, .9), .30, .045), ((0, -.48, 1.475), (0, .85, .8), .31, .048)):
+    lick('tuft0', p, d, L, w)
+for p, d, L, w in (((0, -.545, 1.355), (0, .8, .75), .30, .048), ((.030, -.475, 1.275), (.25, .8, .8), .28, .045), ((-.030, -.475, 1.275), (-.25, .8, .8), .28, .045), ((0, -.40, 1.205), (0, .75, .85), .30, .048)):
+    lick('tuft1', p, d, L, w)
+for y, L in ((-.310, .28), (-.215, .25), (-.120, .22), (-.025, .185), (.07, .15)):
+    lick('tuft2', (0, y, 1.115), (0, .7, 1), L, .042)
+
+# ================================================================ ribcage: seven deep hoops round a body of ghost fire
+RY = [-.330, -.248, -.166, -.084, -.002, .080, .158]
+RX, ZB = [.108, .146, .166, .168, .154, .128, .096], [.735, .625, .580, .590, .645, .725, .810]
+for y, rx, zb in zip(RY, RX, ZB):
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
-    p = np.stack([rx * np.sin(a), y + .045 * (1 - np.cos(a)) * .5 + .0 * a, CZ + rz * np.cos(a)], 1)
-    one('chest' if y < .1 else 'hips', bone_(loop(p, oval(.046, .034, 2.4, 10), (0, 1, 0), (0, y, CZ))))
-# spine: one even row of rounded beads, each with a soft fin
-ys = np.linspace(-.215, .325, 8)
-for i, y in enumerate(ys):
-    z, k = float(top(np.array(y))[0]) + .014, 1 - .12 * abs(i - 3) / 3
-    vert = lambda p: union([ell(p, (0, y, z), (.046 * k, .036, .040 * k)), ell(p, (0, y + .010, z + .036 * k), (.018, .032, .040 * k)),
-                            ell(np.abs(p) * (1, 0, 0) + p * (0, 1, 1), (.045 * k, y, z), (.030, .022, .020))], .028)
-    one('chest' if y < .1 else 'hips', bone_(cast(vert, (-.11, y - .06, z - .07), (.11, y + .07, z + .11), .0178, 6)))
-# breastbone
-st = Skin([0, .5, 1], [(0, -.17, CZ - .150), (0, .06, CZ - .188), (0, .27, CZ - .146)], [(.034, .02), (.040, .022), (.030, .02)])
-m.add(bone_(st.body(20, 16)), bones=['chest', 'hips'])
-# bronze lantern caps
-cap = [(0, .040), (.030, .040), (.042, .026), (.088, .024), (.096, .036), (.128, .036), (.140, .022), (.140, -.012), (0, -.012)]
-one('chest', patina(turned(cap, 40).aim((0, -.205, CZ), (0, -1, .10))))
-one('hips', patina(turned(cap, 40).scale(.92).aim((0, .300, CZ), (0, 1, .10))))
-for i in range(8):
-    a = 2 * np.pi * i / 8 + np.pi / 8
-    one('hips', flame(ball((.013, .008, .013), 14, 8).move(.057 * math.sin(a), .327 + .006 * math.cos(a), CZ + .057 * math.cos(a)), 'z', 5, 6))
-# lantern handle, folded back over the rump
-a = np.linspace(-90, 90, 40)
-hp = np.stack([.232 * np.sin(np.radians(a)), 0 * a, .285 * np.cos(np.radians(a)) ** .9], 1) @ rotm((-34, 0, 0)).T + (0, .04, CZ + .04)
-hn = hp - (0, .04, CZ + .04)
-m.add(bronze(tube(hp, .0125, 14, 1, sharp=180)), 'bail')
-one('bail', bone_(Skin([0, .5, 1], hp[[15, 19, 24]] * (1, 1, 1), [(.022, .022), (.027, .027), (.022, .022)], up=(0, 1, 0), side=(0, 0, 1)).body(20, 14)))
-pair('chest', bronze(turned([(0, .030), (.018, .030), (.026, .020), (.030, 0), (0, 0)], 24).aim((.214, .04, CZ + .04), (1, 0, 0))))
-# the flame inside
-fl = lambda p: union([ell(p, (0, .04, CZ - .045), (.090, .105, .080)), cone(p, (0, .04, CZ - .02), (.015, .05, CZ + .105), .075, .008),
-                      cone(p, (.02, -.05, CZ - .04), (.04, -.075, CZ + .05), .045, .006), cone(p, (-.02, .12, CZ - .04), (-.04, .16, CZ + .055), .048, .006)], .05)
-one('flame', flame(cast(fl, (-.13, -.13, CZ - .16), (.13, .22, CZ + .15), .017), 'z', CZ - .10, CZ + .09))
+    zc, rz = (1.035 + zb) / 2, (1.035 - zb) / 2
+    p = np.stack([rx * np.sin(a) * (1 + .10 * np.cos(a)), y + .085 * (1 - np.cos(a)) * .5, zc + rz * np.cos(a)], 1)
+    one('chest', bone_(loop(p, oval(.034, .027, 2.4, 8), (0, 1, 0), (0, y, zc))))
+st = Skin([0, .5, 1], [(0, -.29, .715), (0, -.09, .572), (0, .14, .690)], [(.024, .018), (.032, .020), (.018, .014)])
+one('chest', bone_(st.body(14, 14)))
+fl = lambda p: union([ell(p, (0, -.10, .78), (.112, .20, .125)), cone(p, (0, -.17, .86), (0, -.12, 1.02), .070, .012), cone(p, (0, -.02, .84), (0, .06, 1.00), .062, .010), cone(p, (0, .08, .82), (0, .24, .97), .050, .008)], .06)
+one('flame', flame(cast(fl, (-.16, -.36, .60), (.16, .30, 1.08), .0205), 'z', .68, .99))
+# spine: one row of beads whose spines grow over the shoulders and shrink again
+for i, y in enumerate(np.linspace(-.325, .400, 10)):
+    z = 1.050 + .012 * math.sin(i / 9 * math.pi)
+    h_ = (.062, .088, .098, .090, .076, .062, .052, .046, .042, .038)[i]
+    vert = lambda p: union([ell(p, (0, y, z), (.034, .034, .032)), cone(p, (0, y + .006, z + .02), (0, y + .012 + h_ * .55, z + h_), .0165, .0100, ((1, 0, 0), .80)), ell(ax(p), (.040, y, z - .004), (.026, .018, .015))], .022)
+    g = bone_(cast(vert, (-.09, y - .05, z - .05), (.09, y + .12, z + .13), .0160, 6))
+    one('chest' if y < .13 else 'hips', g.tint(JADE, lambda v, n: smoothstep(v[:, 2], z + .005, z + h_ * .70)))
+pel = lambda p: union([ell(ax(p), (.085, .43, 1.01), (.032, .105, .070), (24, -16, 0)), ell(ax(p), (.095, .435, .955), (.036, .044, .044)), ell(p, (0, .46, 1.015), (.075, .045, .032))], .04)
+one('hips', bone_(cast(pel, (-.17, .28, .86), (.17, .60, 1.13), .0185)))
 
-# neck and collar
-for i, t in enumerate((.18, .62)):
-    c = V(0, -.20, CZ + .12) * (1 - t) + V(0, -.28, CZ + .27) * t
-    one('neck', bone_(cast(lambda p: union([ell(p, c, (.052, .046, .036)), ell(np.abs(p) * (1, 0, 0) + p * (0, 1, 1), c + (.05, 0, 0), (.030, .024, .020))], .03),
-                           c - .11, c + .11, .0132, 6)))
-nd = unit((0, -.62, .78))
-a = np.linspace(0, 2 * np.pi, 44, endpoint=False)
+# neck beads and a jade collar with the key
+for i, t in enumerate((.12, .40, .68, .94)):
+    c = V(*NK[0]) * (1 - t) ** 2 + 2 * V(*NK[1]) * t * (1 - t) + V(*NK[2]) * t * t
+    f = lambda p: union([ell(p, c, (.050, .050, .044)), ell(ax(p), c + (.050, 0, 0), (.030, .026, .021)), cone(p, c + (0, .02, .02), c + (0, .085, .070), .018, .010)], .025)
+    one('neck' if t < .5 else 'neck2', bone_(cast(f, c - .11, c + .14, .0185, 6)))
+nd = unit((0, -.68, .72))
+a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
 sd = np.cross(nd, (1, 0, 0))
-cc = V(0, -.235, CZ + .165)
+cc = V(0, -.435, 1.150)
 ring_ = lambda r: cc + r * (np.sin(a)[:, None] * V(1, 0, 0) + np.cos(a)[:, None] * sd)
-one('neck', cloth(loop(ring_(.118), oval(.062, .030, 3.2), nd)))
+one('neck', cloth(loop(ring_(.088), oval(.060, .026, 3.2, 10), nd)))
 for s in (-1, 1):
-    one('neck', bronze(loop(ring_(.120) + nd * .034 * s, oval(.014, .040, 2.2, 10), nd)))
-for i in range(10):
-    q = 2 * np.pi * i / 10 + np.pi / 10
+    one('neck', bronze(loop(ring_(.090) + nd * .033 * s, oval(.013, .034, 2.2, 8), nd)))
+for i in range(9):                            # round studs with a soft point
+    q = 2 * np.pi * i / 9 + np.pi / 9
     d = math.sin(q) * V(1, 0, 0) + math.cos(q) * sd
-    one('neck', bronze(ball((.015, .015, .010), 16, 8).aim(cc + d * .132, d)))
-# key, hanging from the front of the collar
-kt = V(0, -.355, CZ + .100)
+    one('neck', bronze(lathe([(0, .040), (.006, .036), (.014, .014), (.018, 0), (0, 0)], 14, 1, 180).aim(cc + d * .098, d)))
+kt = V(0, -.505, 1.090)
 tor = lambda p, c, R, r: np.hypot(np.hypot(p[:, 0] - c[0], p[:, 2] - c[2]) - R, p[:, 1] - c[1]) - r
-key = lambda p: union([tor(p, kt - (0, 0, .040), .024, .0095), tor(np.abs(p) * (1, 0, 0) + p * (0, 1, 1), kt + (.028, 0, -.080), .023, .0095),
-                       cone(p, kt - (0, 0, .10), kt - (0, 0, .225), .0125, .0125), cone(p, kt - (0, 0, .175), kt - (-.045, 0, .175), .0115, .0115),
-                       cone(p, kt - (0, 0, .213), kt - (-.045, 0, .213), .0115, .0115)], .010)
-one('key', bronze(cast(key, kt + (-.08, -.03, -.26), kt + (.08, .03, .02), .0090, 6)))
+key = lambda p: union([tor(p, kt - (0, 0, .034), .020, .0080), tor(ax(p), kt + (.023, 0, -.067), .019, .0080), cone(p, kt - (0, 0, .085), kt - (0, 0, .190), .0105, .0105),
+                       cone(p, kt - (0, 0, .148), kt - (-.038, 0, .148), .0098, .0098), cone(p, kt - (0, 0, .180), kt - (-.038, 0, .180), .0098, .0098)], .009)
+one('key', bronze(cast(key, kt + (-.07, -.03, -.22), kt + (.07, .03, .02), .0085, 6)))
 
 
-# ================================================================ legs: polished bones with round ends
-def longbone(a, b, r, e0=1.45, e1=1.35, ax=(1, 0, 0), h=.0162):
-    """A shaft with two round knuckles at each end, side by side along ax."""
+# ================================================================ legs
+def longbone(a, b, r, e0=1.45, e1=1.35, ax=(1, 0, 0), h=.0165):
+    """A slim shaft with two round knuckles at each end."""
     a, b, ax = V(*a), V(*b), unit(ax)
-    f = lambda p: union([cone(p, a, b, r, r * .92), ell(p, a + ax * r * .62, (r * e0 * .86,) * 3), ell(p, a - ax * r * .62, (r * e0 * .86,) * 3),
+    f = lambda p: union([cone(p, a, b, r, r * .88), ell(p, a + ax * r * .62, (r * e0 * .86,) * 3), ell(p, a - ax * r * .62, (r * e0 * .86,) * 3),
                          ell(p, b + ax * r * .55, (r * e1 * .86,) * 3), ell(p, b - ax * r * .55, (r * e1 * .86,) * 3)], r * .9)
     w = r * 2.6
     return bone_(cast(f, np.minimum(a, b) - w, np.maximum(a, b) + w, h, 8))
 
 
-def paw(bone, x, y, s=1.0):
-    """A big round puppy paw: three plump toes."""
-    f = lambda p: smax(smin(union([ell(p, (x, y - .050 * s, .058), (.070 * s, .085 * s, .056)), ell(p, (x, y + .01, .085), (.050 * s, .055 * s, .050))], .05),
-                            np.min([ell(p, (x + d * .050 * s, y - (.120 - .012 * abs(d)) * s, .045), (.033 * s, .052 * s, .044)) for d in (-1, 0, 1)], axis=0), .012), .004 - p[:, 2], .02)
-    pair(bone, bone_(cast(f, (x - .12, y - .22, -.03), (x + .12, y + .10, .18), .0160, 8)).tint(JADE, lambda v, n: smoothstep(-v[:, 2], -.135, -.07)))
+def guard(bone, a, b, r0, r1, face=(0, -1, 0)):
+    """A jade sleeve with rolled bronze rims."""
+    a, b = V(*a), V(*b)
+    S = Skin([0, .5, 1], [a, (a + b) / 2, b], [(r0, r0), ((r0 + r1) / 2 * 1.04,) * 2, (r1, r1)], up=face)
+    pair(bone, patina(S.body(20, 9)))
+    q = np.linspace(0, 360, 25)[:-1]
+    for v in (.02, .98):
+        pair(bone, bronze(loop(S.at(q, np.full(24, v), .002), oval(.018, .018, 2.2, 8), unit(b - a))))
 
 
-pair('arm1.L', longbone((.165, -.165, CZ + .0), (.185, -.085, .30), .034))
-pair('arm2.L', longbone((.185, -.085, .30), (.185, -.150, .125), .031))
-blade = lambda p: smin(ell(p, (.182, -.120, CZ + .075), (.026, .072, .105), (-22, -16, 0)), ell(p, (.186, -.150, CZ + .02), (.040, .046, .046)), .04)
-pair('arm1.L', bone_(cast(blade, (.10, -.25, CZ - .08), (.27, .02, CZ + .24), .0139)))
-pair('leg1.L', longbone((.140, .295, CZ + .0), (.180, .20, .31), .038))
-pair('leg2.L', longbone((.180, .20, .31), (.180, .335, .135), .031))
-paw('paw.L', .185, -.155, 1.12)
-paw('foot.L', .180, .345, 1.05)
-pel = lambda p: union([ell(np.abs(p) * (1, 0, 0) + p * (0, 1, 1), (.105, .290, CZ + .085), (.042, .090, .075), (20, -18, 0)), ell(np.abs(p) * (1, 0, 0) + p * (0, 1, 1), (.140, .300, CZ + .01), (.042, .050, .050)),
-                      ell(p, (0, .315, CZ + .10), (.09, .045, .035))], .04)
-one('hips', bone_(cast(pel, (-.23, .15, CZ - .09), (.23, .43, CZ + .22), .0152)))
+def foot(bone, a, x, y, s=1.0):
+    """A long bony foot: slim shanks that fan into four toes with round-tipped claws."""
+    a = V(*a)
+    c = V(x, y, .058)
+    f = lambda p: smax(union([cone(p, a, c + (0, .02, .02), .029, .032)] + [union([cone(p, c + (d * .020 * s, .01, .0), c + (d * .036 * s, -.070 * s, .012), .021, .020), cone(p, c + (d * .036 * s, -.070 * s, .012), c + (d * .041 * s, -.118 * s, -.030), .021, .017)], .012) for d in (-1.5, -.5, .5, 1.5)], .018), .004 - p[:, 2], .012)
+    pair(bone, bone_(cast(f, np.minimum(a, c) - (.10, .20, .08), np.maximum(a, c) + (.10, .07, .06), .0155, 8)).tint(JADE, lambda v, n: smoothstep(-v[:, 2], -.13, -.05)))
+    for d in (-1.5, -.5, .5, 1.5):
+        t = c + V(d * .041 * s, -.128 * s, -.026)
+        k = Skin([0, .5, 1], [t, t + (d * .003, -.036, .004), t + (d * .005, -.066, -.022)], [(.0125, .014), (.0095, .011), (.0035, .0035)]).body(10, 7)
+        pair(bone, k.use('bone').surface('smooth', 1, .1).paint('#1f5247').tint('#5fae98', lambda v, n: smoothstep(n[:, 2], 0, 1)))
 
-# tail: beads that shrink evenly, a wisp of fire at the end
+
+pair('arm1.L', longbone(FL[0], FL[1], .032))
+pair('arm2.L', longbone(FL[1], FL[2], .027))
+guard('arm2.L', (.165, -.128, .44), (.165, -.176, .265), .050, .041)
+foot('paw.L', FL[2], .165, -.235, 1.08)
+pair('leg1.L', longbone(HL_[0], HL_[1], .036))
+pair('leg2.L', longbone(HL_[1], HL_[2], .028))
+foot('foot.L', HL_[2], .150, .450, 1.0)
+guard('foot.L', (.150, .528, .285), (.150, .490, .165), .044, .038)
+# shoulder blades: broad jade plates with a bronze rim and a ridge
+SB = Skin([0, .3, .72, 1], [(.125, -.215, 1.105), (.158, -.232, 1.02), (.170, -.258, .90), (.160, -.272, .815)], [(.040, .018), (.104, .026), (.084, .032), (.036, .024)], up=(1, 0, .12), side=(0, 1, 0))
+pair('arm1.L', patina(SB.body(22, 20)), bronze(strip(SB, [(0, .10), (0, .92)], .018, .020, taper=(.4, .4))))
+P = np.array([SB.at(90. if s > 0 else -90., v, .001) for s, vs in ((1, np.linspace(.06, .95, 12)), (-1, np.linspace(.95, .06, 12))) for v in vs])
+pair('arm1.L', bronze(Skin(np.arange(25.), np.vstack([P, P[:1]]), [(.0085, .0085)] * 25, up=(1, 0, 0), side=(0, 0, 1)).body(8, 48)))
+
+# tail: a long whip of beads, fire at its end
 for i, b in enumerate(tail):
     p0, p1 = V(*TAIL[i]), V(*TAIL[i + 1])
-    r = .040 - .0042 * i
+    r = .031 - .0036 * i
     one(b, bone_(cast(lambda p: union([cone(p, p0 * .82 + p1 * .18, p0 * .18 + p1 * .82, r * .72, r * .66), ell(p, p0 * .78 + p1 * .22, (r,) * 3), ell(p, p0 * .22 + p1 * .78, (r * .94,) * 3)], r * .8),
-                      np.minimum(p0, p1) - .06, np.maximum(p0, p1) + .06, .0116, 6)))
-s = Skin([0, .3, .65, 1], [(0, .555, CZ + .50), (0, .560, CZ + .575), (0, .515, CZ + .66), (0, .53, CZ + .76)], [(.028, .028), (.052, .056), (.034, .038), (.004, .004)], up=(0, -1, 0))
-one('wisp', flame(s.body(22, 22), 'z', CZ + .50, CZ + .74))
+                      np.minimum(p0, p1) - .05, np.maximum(p0, p1) + .05, .0135, 6)))
+s = Skin([0, .3, .65, 1], [(0, 1.265, .955), (0, 1.33, 1.02), (0, 1.36, 1.13), (0, 1.47, 1.22)], [(.022, .022), (.044, .046), (.030, .032), (.004, .004)], up=(0, -1, .4))
+one('wisp', flame(s.body(16, 16), 'z', .96, 1.20))
 
 # ================================================================ earth and stone
 at = {n: m.bones[n][0] for n in m.bones}
@@ -1013,40 +1043,40 @@ def fx(n, p, up=(0, 0, .2), park=(0, .1, .5)):
 
 
 FAR = V(0, 0, 0)
-JP = V(0, -.44, .765)                         # the pup's own jaw hinge
+JP = V(0, -.70, 1.335)                         # the pup's own jaw hinge
 # where the body is while it is under the ground, so that nothing unused is seen
-away = lambda f: V(0, .05, .5) if f < 19 or f > 55 else V(0, -2.7, .30)
+away = lambda f: V(0, -.10, .80) if f < 21 or f > 58 else V(0, -3.0, .60)
 # the ghost of its own skull, more than twice as large
-K = 2.3
-g = cast(lambda p: skull(p / K) * K, V(-.38, -1.02, .60) * K, V(.38, .02, 1.32) * K, .054, 8)
+K = 2.45
+g = cast(lambda p: skull(p / K) * K, V(-.20, -1.26, 1.22) * K, V(.20, -.38, 1.64) * K, .042, 8)
 g.v = (g.v / K - JP) * K
 n = g.normals()
 g.col[:, :3] = mix('#0f7f63', '#7df0c4', smoothstep(n[:, 2] - .25 * n[:, 1], -.35, 1.05))
-y = g.v[:, 1] + .10 * np.cos(np.arctan2(g.v[:, 0], g.v[:, 2] - .35) * 7)     # the back of the skull dissolves in soft tongues
-g.col[:, 3] = .84 * smoothstep(-y, -.12, .30)
-g = crisp(g, lambda p: (.012 - sock(p / K + JP)) * K, '#0b332b', .016)
-g = crisp(g, lambda p: (.008 - hole(p / K + JP)) * K, '#0b332b', .016)
+y = g.v[:, 1] + .10 * np.cos(np.arctan2(g.v[:, 0], g.v[:, 2] - .2) * 7)      # the back of the skull dissolves in soft tongues
+g.col[:, 3] = .86 * smoothstep(-y, -.22, .20)
+g = crisp(g, lambda p: (.010 - sock(p / K + JP)) * K, '#0b332b', .012)
+g = crisp(g, lambda p: (.004 - hole(p / K + JP)) * K, '#0b332b', .008)
 keep = [q for q in g.f if g.col[list(q), 3].max() > .02]
 g.f = keep
 fx('fx_skull', (0, 0, 0), park=away)
 m.add(g.use('fx'), 'fx_skull')
 for s in (-1, 1):
-    e = ball((.22, .11, .115), 24, 16).rot(0, -24 * s, 0).rot(0, 0, 20 * s).move(*((V(.152 * s, -.690, .962) - JP) * K))
-    q = np.linalg.norm((e.v - e.v.mean(0)) / (.22, .30, .20), axis=1)
+    e = ball((.105, .06, .044), 20, 12).rot(0, -24 * s, 0).rot(0, 0, 32 * s).move(*((V(.086 * s, -.850, 1.412) - JP) * K))
+    q = np.linalg.norm((e.v - e.v.mean(0)) / (.105, .105, .060), axis=1)
     e.col[:, :3] = mix('#38d9a6', '#f4fff9', smoothstep(q, .95, .45))
     m.add(e.use('fx'), 'fx_skull')
-    for x, y, r, l in ((.024, -.900, .024, .050), (.074, -.886, .027, .060), (.118, -.845, .034, .105), (.138, -.775, .027, .060), (.146, -.705, .026, .055)):
-        t = tube([(V(x * s, y, .745) - JP) * K, (V(x * s, y, .745 - l) - JP) * K], [r * K, r * K * .45], 14, 3, sharp=180)
+    for x, y, r, l in ((.014, -1.165, .012, .052), (.041, -1.108, .021, .150), (.048, -1.030, .016, .052), (.054, -.972, .016, .062), (.062, -.912, .017, .076), (.070, -.850, .016, .062)):
+        t = tube([(V(x * s, y, 1.318) - JP) * K, (V(x * s, y - .008, 1.318 - l * .5) - JP) * K, (V(x * s, y, 1.318 - l) - JP) * K], [r * K, r * K * .72, r * K * .16], 12, 3, sharp=180)
         m.add(t.paint('#f2fffb', .96).use('fx'), 'fx_skull')
-g = cast(lambda p: jaw(p / K) * K, V(-.24, -.92, .57) * K, V(.24, -.36, .87) * K, .055, 8)
+g = cast(lambda p: jaw(p / K) * K, V(-.15, -1.16, 1.19) * K, V(.15, -.63, 1.41) * K, .042, 8)
 g.v = (g.v / K - JP) * K
 g.col[:, :3] = mix('#0f7f63', '#7df0c4', smoothstep(g.normals()[:, 2], -.35, 1.05))
-g.col[:, 3] = .84 * smoothstep(-g.v[:, 1], -.02, .30)
+g.col[:, 3] = .86 * smoothstep(-g.v[:, 1], -.02, .25)
 fx('fx_jaw', (0, 0, 0), park=away)
 m.add(g.use('fx'), 'fx_jaw')
 for s in (-1, 1):
-    for x, y, l in ((.028, -.822, .055), (.074, -.800, .085), (.106, -.735, .055)):
-        t = tube([(V(x * s, y, .69) - JP) * K, (V(x * s, y, .69 + l) - JP) * K], [.026 * K, .011 * K], 14, 3, sharp=180)
+    for x, y, r, l in ((.028, -1.088, .017, .110), (.040, -1.020, .014, .045), (.047, -.962, .014, .050), (.055, -.902, .014, .056)):
+        t = tube([(V(x * s, y, 1.262) - JP) * K, (V(x * s, y, 1.262 + l * .5) - JP) * K, (V(x * s, y, 1.262 + l) - JP) * K], [r * K, r * K * .70, r * K * .16], 12, 3, sharp=180)
         m.add(t.paint('#f2fffb', .96).use('fx'), 'fx_jaw')
 
 
@@ -1090,11 +1120,11 @@ for i in range(7):
     one(n, soil(ball((r, r * .92, r * .8), 14, 10)).move(*(AWAY + (2, 2 * i, 0))))
     CLOD.append(n)
 
-STANCE = {'hips': (4, 0, 0), 'chest': (0, 0, 0), 'neck': (0, 0, 0), 'head': (-6, 7, -8), 'jaw': (4, 0, 0),
-          'paw.L>': (.025, -.06, 0), 'paw.R>': (-.025, .02, 0), 'foot.L>': (.03, -.03, 0), 'foot.R>': (-.03, .05, 0), 'paw.L': (0, 0, 8), 'paw.R': (0, 0, -8), 'foot.L': (0, 0, 10), 'foot.R': (0, 0, -10)}
-LIMBS = {'paw.L': dict(pole=(.12, 1, 0)), 'paw.R': dict(pole=(-.12, 1, 0)), 'foot.L': dict(pole=(.3, -1, 0)), 'foot.R': dict(pole=(-.3, -1, 0))}
-ears = [[f'ear{i}.{s}' for i in (2, 3, 4)] for s in 'LR']
-SPR = [dict(bones=e, k=70, drag=8, grav=0) for e in ears] + [dict(bones=['key'], k=60, drag=5, grav=0), dict(bones=tail[2:] + ['wisp'], k=90, drag=10, grav=0)]
+# he stalks: head low, one foreleg reaching, the back higher than the skull
+STANCE = {'hips': (3, 0, 0), 'hips@': (0, .02, -.10), 'chest': (5, 0, 0), 'neck': (24, 0, -4), 'neck2': (8, 0, -4), 'head': (-22, 5, -6), 'jaw': (9, 0, 0),
+          'paw.L>': (.05, -.20, 0), 'paw.R>': (-.03, .08, 0), 'foot.L>': (.03, .10, 0), 'foot.R>': (-.05, -.14, 0), 'paw.L': (0, 0, 6), 'paw.R': (0, 0, -8), 'foot.L': (0, 0, 8), 'foot.R': (0, 0, -8)}
+LIMBS = {'paw.L': dict(pole=(.18, 1, 0)), 'paw.R': dict(pole=(-.18, 1, 0)), 'foot.L': dict(pole=(.25, -1, 0)), 'foot.R': dict(pole=(-.25, -1, 0))}
+SPR = [dict(bones=[f'ear{i}.{s}' for i in (2, 3)], k=90, drag=9, limit=26) for s in 'LR'] + [dict(bones=['key'], k=60, drag=5, limit=50), dict(bones=tail[1:] + ['wisp'], k=60, drag=8, limit=45)]
 for n in ('grave', 'hole1', 'hole2', 'bump0', 'bump1', 'bump2', 'bump3', 'bump4'):
     PARK[n] = away
 rig = Rig(m, STANCE, LIMBS, SPR, PARK)
@@ -1119,171 +1149,150 @@ def throw(T, n, f0, a, b, up, f1, r=1.0):
     return put(T, n, path, sc)
 
 
-# ================================================================ idle
-flick = {f: (1 + .05 * math.sin(2 * math.pi * f / 16), 1 + .11 * math.sin(2 * math.pi * f / 16 + 1), 1 + .05 * math.sin(2 * math.pi * f / 16)) for f in range(0, 81, 4)}
-T = {'flame*': flick, 'wisp*': {(f + 6) % 80 if f < 80 else 80: v for f, v in flick.items()}}
-T['wisp*'] = {f: flick[(f + 8) % 80] for f in flick}
+def around(T, f0, f1, c, r, z0, up, big=1.2, f2=None, turn=.09):
+    """Six lights that circle a point and climb."""
+    for i, n in enumerate(WISP):
+        pth = {f: V(*c) + (r * math.cos(2 * math.pi * i / 6 + (f - f0) * turn), r * math.sin(2 * math.pi * i / 6 + (f - f0) * turn), z0 + (f - f0) * up) for f in range(f0, f1 + 1, 3)}
+        put(T, n, pth, {f0 + i // 2: OFF, f0 + 6 + i // 2: big, f1 - 5: big * .95, f1: OFF})
+
+
+tuck = {'arm1+': (-58, 0, 0), 'arm2+': (-40, 0, 0), 'paw+': (30, 0, 0), 'leg1+': (30, 0, 0), 'leg2+': (-6, 0, 0), 'foot+': (24, 0, 0)}
+fly = {'arm1+': (-84, 0, -8), 'arm2+': (-14, 0, 0), 'paw+': (-10, 0, 0), 'leg1+': (46, 0, 0), 'leg2+': (-26, 0, 0), 'foot+': (34, 0, 0)}
+flat_ = {'chest': (0, 0, 0), 'neck': (-14, 0, 0), 'neck2': (-6, 0, 0), 'head': (22, 0, 0)}
+
+# ================================================================ idle: breath, a slow look, a growl
+flick = {f: (1 + .06 * math.sin(2 * math.pi * f / 16), 1 + .12 * math.sin(2 * math.pi * f / 16 + 1), 1 + .06 * math.sin(2 * math.pi * f / 16)) for f in range(0, 81, 4)}
+T = {'flame*': flick, 'wisp*': {f: flick[(f + 8) % 80] for f in flick}, 'eye+*': {0: 1., 58: 1., 60: (1, 1, .1), 61: (1, 1, .1), 64: 1., 80: 1.}}
 for i in range(3):
     T[f'tuft{i}*'] = {f: flick[(f + 4 * i + 4) % 80] for f in flick}
-T['eye+*'] = {0: 1., 52: 1., 54: (1, 1, .08), 55: (1, 1, .08), 58: 1., 80: 1.}
 rig.clip('idle', 80, {
-    20: {'head': (0, 0, 0), 'neck': (2, 0, 3)},
-    34: {'head': (2, -16, 14), 'neck': (0, 0, 5), 'ear1+': (0, -4, 0)},
-    50: {'head': (2, -16, 14), 'neck': (0, 0, 5), 'ear1+': (0, 0, 0)},
-    64: {'head': (0, 2, 0), 'neck': (0, 0, 0)},
-    40: {'hips@': (0, 0, -.018), 'chest': (2.5, 0, 0), 'jaw': (5, 0, 0)},
-}, T, wave=[dict(bones=tail[:3], axis='z', amp=17, cycles=4, lag=.07)], loop=True)
+    18: {'neck': (2, 0, 6), 'head': (0, -4, 8)}, 34: {'neck': (4, 0, 8), 'head': (-2, -8, 10), 'jaw': (0, 0, 0), 'ear1+': (0, 0, 0)}, 42: {'jaw': (12, 0, 0), 'ear1+': (-10, 0, 0)}, 50: {'neck': (4, 0, 7), 'head': (-2, -7, 9), 'jaw': (11, 0, 0), 'ear1+': (-10, 0, 0)},
+    58: {'jaw': (0, 0, 0), 'ear1+': (0, 0, 0)}, 40: {'hips@': (0, .01, -.022), 'chest': (2, 0, 0)}, 68: {'neck': (0, 0, 0), 'head': (0, 0, 0)},
+}, T, wave=[dict(bones=tail[:4], axis='z', amp=6, cycles=1, lag=.14)], loop=True)
 
-# ================================================================ attack: dig, run underground, leap out, bite
-H1, H2 = V(0, -.42, 0), V(0, -2.55, 0)
-free = lambda f0, f1, f2, f3: {f0: 1., f1: 0., f2: 0., f3: 1.}
-low = {'hips': (16, 0, 0), 'hips@': (0, .07, -.05), 'chest': (10, 0, 0), 'neck': (14, 0, 0), 'head': (4, 0, 0)}
+# ================================================================ attack: tears the ground open, runs beneath it, bursts out with a jaw of fire
+H1, H2 = V(0, -.95, 0), V(0, -2.70, 0)
+low = {'hips': (10, 0, 0), 'hips@': (0, .10, -.14), 'chest': (12, 0, 0), 'neck': (10, 0, 0), 'neck2': (4, 0, 0), 'head': (-6, 0, 0)}
 K_ = {
-    5: {**low, 'hips@': (0, .10, -.07), 'head': (-14, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, 8, 0)},
-    8: {**low, 'chest': (12, 0, 10), 'head': (6, 0, 8)}, 11: {**low, 'chest': (12, 0, -10), 'head': (6, 0, -8)}, 14: {**low, 'chest': (14, 0, 8), 'head': (8, 0, 6)},
-    17: {'hips': (-14, 0, 0), 'hips@': (0, -.10, .22), 'chest': (10, 0, 0), 'neck': (20, 0, 0), 'head': (22, 0, 0), 'ear1+': (0, -30, 0)},
-    21: {'hips': (78, 0, 0), 'hips@': (0, -.50, .06), 'chest': (0, 0, 0), 'neck': (10, 0, 0), 'head': (10, 0, 0), 'ear1+': (0, -40, 0)},
-    23: {'hips': (84, 0, 0), 'hips@': (0, -.66, -.42)},
-    26: {'hips': (0, 0, 0), 'hips@': (0, -2.81, -.42)},
-    30: {'hips': (-58, 0, 0), 'hips@': (0, -2.81, -.40), 'chest': (0, 0, 0), 'neck': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, 20, 0)},
-    34: {'hips': (-46, 0, 0), 'hips@': (0, -2.78, .34), 'chest': (-8, 0, 0), 'neck': (-10, 0, 0), 'head': (0, 0, 0), 'jaw': (34, 0, 0), 'ear1+': (0, 26, 0),
-         'arm1+': (-50, 0, 0), 'arm2+': (-30, 0, 0), 'leg1+': (30, 0, 0), 'leg2+': (-20, 0, 0), 'foot+': (40, 0, 0)},
-    37: {'hips': (-22, 0, 0), 'hips@': (0, -2.90, .44), 'chest': (-4, 0, 0), 'neck': (-12, 0, 0), 'head': (-14, 0, 0), 'jaw': (40, 0, 0), 'ear1+': (0, -20, 0),
-         'arm1+': (-80, 0, -10), 'arm2+': (-10, 0, 0), 'leg1+': (40, 0, 0), 'leg2+': (-10, 0, 0), 'foot+': (50, 0, 0)},
-    40: {'hips': (12, 0, 0), 'hips@': (0, -3.02, .34), 'chest': (10, 0, 0), 'neck': (14, 0, 0), 'head': (4, 0, 0), 'jaw': (-3, 0, 0), 'ear1+': (0, -46, 0),
-         'arm1+': (-34, 0, 0), 'arm2+': (-30, 0, 0), 'leg1+': (54, 0, 0), 'leg2+': (-20, 0, 0), 'foot+': (50, 0, 0)},
-    46: {'hips': (18, 0, 0), 'hips@': (0, -3.00, .22), 'chest': (8, 0, 0), 'neck': (10, 0, 0), 'head': (0, 0, 0), 'jaw': (-3, 0, 0), 'ear1+': (0, -20, 0),
-         'arm1+': (-20, 0, 0), 'arm2+': (-40, 0, 0), 'leg1+': (40, 0, 0), 'leg2+': (-20, 0, 0), 'foot+': (40, 0, 0)},
-    51: {'hips': (70, 0, 0), 'hips@': (0, -2.86, -.12), 'chest': (0, 0, 0), 'neck': (0, 0, 0), 'head': (0, 0, 0), 'ear1+': (0, -30, 0)},
-    53: {'hips': (80, 0, 0), 'hips@': (0, -2.81, -.42)},
-    56: {'hips': (0, 0, 0), 'hips@': (0, -.10, -.45)},
-    58: {'hips': (-30, 0, 0), 'hips@': (0, -.08, -.40)},
-    63: {'hips': (-12, 0, 0), 'hips@': (0, -.02, .26), 'head': (-8, 0, 0), 'ear1+': (0, 26, 0), 'jaw': (10, 0, 0)},
-    67: {'hips': (6, 0, 0), 'hips@': (0, 0, -.05), 'head': (6, 0, 0), 'ear1+': (0, -18, 0), 'jaw': (0, 0, 0), 'chest': (4, 0, 0)},
-    70: {'head': (0, 14, 0)}, 72: {'head': (0, -14, 0)}, 74: {'head': (0, 8, 0)},
+    5: {**low, 'jaw': (0, 0, 0), 'ear1+': (-14, 0, 0)}, 8: {**low, 'chest': (14, 0, 8), 'head': (0, 0, 8)}, 11: {**low, 'chest': (14, 0, -8), 'head': (0, 0, -8)}, 14: {**low, 'chest': (15, 0, 6), 'head': (0, 0, 4)},
+    18: {'hips': (-14, 0, 0), 'hips@': (0, -.10, .16), 'chest': (-4, 0, 0), 'neck': (-10, 0, 0), 'neck2': (0, 0, 0), 'head': (18, 0, 0), 'jaw': (18, 0, 0), 'ear1+': (-20, 0, 0), **tuck},
+    22: {'hips': (72, 0, 0), 'hips@': (0, -1.16, .26), **flat_, 'jaw': (0, 0, 0), 'ear1+': (-24, 0, 0), **fly},
+    25: {'hips': (84, 0, 0), 'hips@': (0, -1.34, -.78), **flat_}, 28: {'hips': (0, 0, 0), 'hips@': (0, -3.12, -.88)},
+    32: {'hips': (-64, 0, 0), 'hips@': (0, -3.12, -.84), **flat_, 'jaw': (0, 0, 0)},
+    36: {'hips': (-54, 0, 0), 'hips@': (0, -3.06, .06), 'chest': (-8, 0, 0), 'neck': (-6, 0, 0), 'neck2': (0, 0, 0), 'head': (12, 0, 0), 'jaw': (26, 0, 0), 'ear1+': (-10, 0, 0), **tuck},
+    39: {'hips': (-26, 0, 0), 'hips@': (0, -3.06, .30), 'chest': (-10, 0, 0), 'neck': (-14, 0, 0), 'neck2': (-6, 0, 0), 'head': (-2, 0, 0), 'jaw': (36, 0, 0), 'ear1+': (-14, 0, 0), **fly},
+    42: {'hips': (8, 0, 0), 'hips@': (0, -3.22, .16), 'chest': (8, 0, 0), 'neck': (-6, 0, 0), 'neck2': (0, 0, 0), 'head': (12, 0, 0), 'jaw': (-7, 0, 0), 'ear1+': (-26, 0, 0), **fly},
+    48: {'hips': (12, 0, 0), 'hips@': (0, -3.22, .06), 'chest': (8, 0, 0), 'neck': (-4, 0, 0), 'neck2': (0, 0, 0), 'head': (10, 0, 5), 'jaw': (-7, 0, 0), 'ear1+': (-14, 0, 0), **fly},
+    53: {'hips': (72, 0, 0), 'hips@': (0, -2.95, .10), **flat_, **fly}, 56: {'hips': (84, 0, 0), 'hips@': (0, -3.10, -.80), **flat_},
+    59: {'hips': (0, 0, 0), 'hips@': (0, -.30, -.86)}, 61: {'hips': (-40, 0, 0), 'hips@': (0, -.26, -.80), **flat_},
+    66: {'hips': (-16, 0, 0), 'hips@': (0, -.06, .16), 'chest': (0, 0, 0), 'neck': (-10, 0, 0), 'neck2': (0, 0, 0), 'head': (4, 0, 0), 'jaw': (16, 0, 0), 'ear1+': (0, 0, 0), **tuck},
+    71: {'hips': (6, 0, 0), 'hips@': (0, .02, -.12), 'chest': (6, 0, 0), 'neck': (6, 0, 0), 'neck2': (0, 0, 0), 'head': (-4, 0, 0), 'jaw': (0, 0, 0)},
 }
-T = {'hips*': {0: 1., 20: 1., 21: .9, 23: OFF, 30: OFF, 33: 1., 50: 1., 51: .9, 53: OFF, 58: OFF, 61: 1.}}
-for i, e in enumerate(RUN):
-    T[e + '~'] = {0: 1., 15: 1., 17: 0., 64: 0., 66: 1.}
-    fl_ = {8: (0, 0, 0), 11: (0, 0, 0), 14: (0, 0, 0)}
-for e, a in (('paw.L', 0), ('paw.R', 3)):      # scrape, scrape
-    T[e + '>'] = {5: (0, 0, 0), **{q + a: v for q, v in ((6, (0, -.12, .12)), (8, (0, -.02, 0)), (12, (0, -.12, .12)), (14, (0, -.02, 0)))}}
-    T[e] = {5: (0, 0, 0), **{q + a: v for q, v in ((6, (-24, 0, 0)), (8, (30, 0, 0)), (12, (-24, 0, 0)), (14, (30, 0, 0)))}}
-    K_[17].update({'arm1+': (-70, 0, 0), 'arm2+': (-20, 0, 0), 'leg1+': (30, 0, 0), 'leg2+': (-10, 0, 0), 'foot+': (50, 0, 0)})
-    K_[21].update({'arm1+': (-80, 0, 0), 'arm2+': (-10, 0, 0), 'leg1+': (40, 0, 0), 'leg2+': (-20, 0, 0), 'foot+': (60, 0, 0)})
-    K_[63].update({'arm1+': (-50, 0, 0), 'arm2+': (-20, 0, 0), 'leg1+': (30, 0, 0), 'leg2+': (-10, 0, 0), 'foot+': (30, 0, 0)})
-put(T, 'hole1', {0: H1, 26: H1, 27: H1 * 0, 75: H1 * 0}, {9: OFF, 17: .96, 23: 1., 27: OFF, 55: OFF, 59: .95, 64: .9, 69: OFF})
-put(T, 'hole2', {0: H2, 75: H2}, {26: OFF, 30: 1.12, 33: 1., 53: 1., 58: OFF})
+T = {'hips*': {0: 1., 22: 1., 23: .9, 25: OFF, 32: OFF, 35: 1., 53: 1., 54: .9, 56: OFF, 61: OFF, 64: 1.}}
+for e in RUN:
+    T[e + '~'] = {0: 1., 15: 1., 17: 0., 67: 0., 70: 1.}
+for e, a in (('paw.L', 0), ('paw.R', 3)):      # two tearing strokes of each forepaw
+    T[e + '>'] = {5: (0, 0, 0), **{q + a: v for q, v in ((6, (0, -.20, .20)), (8, (0, -.02, 0)), (12, (0, -.20, .20)), (14, (0, -.02, 0)))}}
+    T[e] = {5: (0, 0, 0), **{q + a: v for q, v in ((6, (-26, 0, 0)), (8, (26, 0, 0)), (12, (-26, 0, 0)), (14, (26, 0, 0)))}}
+put(T, 'hole1', {0: H1, 28: H1, 29: H1 * 0 + (0, -.05, 0), 79: H1 * 0 + (0, -.05, 0)}, {9: OFF, 17: 1.1, 25: 1.15, 29: OFF, 57: OFF, 61: 1.15, 66: 1.1, 73: OFF})
+put(T, 'hole2', {0: H2, 79: H2}, {27: OFF, 32: 1.3, 36: 1.15, 56: 1.15, 61: OFF})
 for i in range(5):
-    y = -.86 - .33 * i
-    f0 = 20 + 2 * i
-    put(T, f'bump{i}', {0: (0, y, -.01), 75: (0, y, -.01)}, {f0: OFF, f0 + 3: 1.1, f0 + 5: .95, f0 + 10: OFF})
+    y, f0 = -1.30 - .26 * i, 22 + 2 * i
+    put(T, f'bump{i}', {0: (0, y, -.01), 79: (0, y, -.01)}, {f0: OFF, f0 + 3: 1.15, f0 + 5: 1., f0 + 10: OFF})
 for i, n in enumerate(CLOD):
     s = (-1) ** i
-    throw(T, n, 7 + i, (.10 * s, -.45, .06), (.45 * s + .1 * (i % 3 - 1), .55 + .12 * (i % 3), .05), .55 + .08 * (i % 3), 17 + i)
+    throw(T, n, 7 + i, (.12 * s, -.85, .06), (.55 * s + .1 * (i % 3 - 1), .55 + .14 * (i % 3), .05), .75 + .1 * (i % 3), 18 + i)
     q = 2 * math.pi * i / 7
-    T[n + '@'][28] = T[n + '@'][29] = tuple(H2 + (.2 * math.cos(q), .2 * math.sin(q), .02) - m.bones[n][0])
-    throw(T, n, 30, H2 + (.3 * math.cos(q), .3 * math.sin(q), .05), H2 + (.95 * math.cos(q), .95 * math.sin(q), .05), .62 + .1 * (i % 3), 42)
-SK = V(0, -2.98, .92)
-put(T, 'fx_skull', {32: SK + (0, .30, -.25), 36: SK + (0, 0, .10), 40: SK + (0, -.16, .02), 47: SK + (0, -.16, 0)}, show(34, 37, 45, 50))
-put(T, 'fx_jaw', {32: SK + (0, .30, -.25), 36: SK + (0, 0, .10), 40: SK + (0, -.16, .02), 47: SK + (0, -.16, 0)}, show(34, 37, 45, 50))
-T['fx_skull'] = {32: (-6, 0, 0), 36: (-34, 0, 0), 38: (-36, 0, 0), 40: (9, 0, 0), 42: (4, 0, 0), 47: (6, 0, 0)}
-T['fx_jaw'] = {32: (6, 0, 0), 36: (30, 0, 0), 38: (32, 0, 0), 40: (-2, 0, 0), 42: (3, 0, 0), 47: (0, 0, 0)}
-HIT = V(0, -4.12, .42)
-put(T, 'fx_hit', {38: HIT, 48: HIT}, show(38, 41, 42, 47))
-put(T, 'fx_ring', {38: HIT + (0, 0, .06), 50: HIT + (0, 0, .06)}, {38: OFF, 41: .8, 44: 1.25, 48: OFF})
+    T[n + '@'][29] = T[n + '@'][30] = tuple(H2 + (.2 * math.cos(q), .2 * math.sin(q), .02) - m.bones[n][0])
+    throw(T, n, 32, H2 + (.35 * math.cos(q), .35 * math.sin(q), .05), H2 + (1.15 * math.cos(q), 1.15 * math.sin(q), .05), .85 + .12 * (i % 3), 45)
+SK = V(0, -3.42, 1.22)
+pth = {34: SK + (0, .35, -.35), 38: SK + (0, .05, .12), 42: SK + (0, -.18, -.04), 49: SK + (0, -.18, -.06)}
+put(T, 'fx_skull', pth, show(34, 38, 47, 52))
+put(T, 'fx_jaw', dict(pth), show(34, 38, 47, 52))
+T['fx_skull'] = {34: (-8, 0, 0), 38: (-32, 0, 0), 39: (-34, 0, 0), 42: (10, 0, 0), 44: (5, 0, 0), 49: (7, 0, 0)}
+T['fx_jaw'] = {34: (8, 0, 0), 38: (30, 0, 0), 39: (32, 0, 0), 42: (-3, 0, 0), 44: (2, 0, 0), 49: (0, 0, 0)}
+HIT = V(0, -4.62, .55)
+put(T, 'fx_hit', {40: HIT, 50: HIT}, show(40, 43, 44, 49, 1.15))
+put(T, 'fx_ring', {40: HIT + (0, 0, .05), 52: HIT + (0, 0, .05)}, {40: OFF, 43: .9, 46: 1.4, 50: OFF})
 for i, n in enumerate(WISP):
     q = 2 * math.pi * i / 6 + .5
-    d = V(math.cos(q), .8 * math.sin(q), .25 + .2 * (i % 2))
-    put(T, n, {39: HIT + d * .3, 44: HIT + d * .9, 50: HIT + d * 1.15 + (0, 0, .25)}, show(39, 42, 45, 50, 1.2))
-T['eye+*'] = {0: 1., 5: (1, 1, .55), 14: (1, 1, .55), 17: 1., 75: 1.}
-rig.clip('attack', 75, K_, T, hit=40, wave=[dict(bones=tail[:3], axis='z', amp=10, cycles=5, lag=.07)])
+    d = V(math.cos(q), .8 * math.sin(q), .3 + .2 * (i % 2))
+    put(T, n, {41: HIT + d * .3, 46: HIT + d * 1.0, 52: HIT + d * 1.3 + (0, 0, .25)}, show(41, 44, 47, 52, 1.3))
+T['eye+*'] = {0: 1., 5: (1, 1, .5), 14: (1, 1, .5), 17: (1.15, 1, 1.4), 50: (1.1, 1, 1.3), 79: 1.}
+for i in range(3):
+    T[f'tuft{i}*'] = {0: 1., 16: 1., 34: 1., 38: (1.25, 1.55, 1.25), 48: (1.15, 1.3, 1.15), 79: 1.}
+rig.clip('attack', 79, K_, T, hit=42, wave=[dict(bones=tail[:4], axis='z', amp=8, cycles=3, lag=.10)])
 
-# ================================================================ defend: only a gravestone is left
+# ================================================================ defend: he goes to ground; only the stone is left
 K_ = {
-    3: {'hips@': (0, .02, -.08), 'head': (-10, 0, 0), 'ear1+': (0, 16, 0)},
-    6: {'hips@': (0, -.10, .20), 'hips': (10, 0, 0), 'neck': (16, 0, 0), 'head': (18, 0, 0), 'ear1+': (0, -34, 0), 'arm1+': (-60, 0, 0), 'leg1+': (30, 0, 0), 'foot+': (40, 0, 0)},
-    10: {'hips': (70, 0, 0), 'hips@': (0, -.16, -.02), 'neck': (10, 0, 0), 'head': (10, 0, 0), 'arm1+': (-70, 0, 0), 'leg1+': (40, 0, 0), 'foot+': (50, 0, 0)},
-    12: {'hips': (70, 0, 0), 'hips@': (0, -.26, -.45)}, 48: {'hips': (-20, 0, 0), 'hips@': (0, -.20, -.45)},
-    54: {'hips': (-12, 0, 0), 'hips@': (0, -.04, .22), 'head': (-10, 0, 0), 'ear1+': (0, 30, 0), 'jaw': (12, 0, 0), 'arm1+': (-50, 0, 0), 'arm2+': (-20, 0, 0), 'leg1+': (30, 0, 0), 'foot+': (30, 0, 0)},
-    58: {'hips': (5, 0, 0), 'hips@': (0, 0, -.05), 'head': (6, 0, 0), 'ear1+': (0, -18, 0), 'jaw': (0, 0, 0)},
-    60: {'head': (0, 12, 0)}, 62: {'head': (0, -8, 0)},
+    3: {'hips@': (0, .06, -.10), 'chest': (6, 0, 0), 'neck': (-8, 0, 0), 'head': (4, 0, 0), 'jaw': (20, 0, 0), 'ear1+': (-16, 0, 0)},
+    7: {'hips': (6, 0, 0), 'hips@': (0, .02, .16), 'chest': (0, 0, 0), 'neck': (0, 0, 0), 'head': (18, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (-24, 0, 0), **tuck},
+    11: {'hips': (74, 0, 0), 'hips@': (0, -.28, .16), **flat_, **fly}, 14: {'hips': (84, 0, 0), 'hips@': (0, -.42, -.84), **flat_}, 49: {'hips': (-30, 0, 0), 'hips@': (0, -.34, -.84), **flat_},
+    55: {'hips': (-14, 0, 0), 'hips@': (0, -.06, .14), 'chest': (0, 0, 0), 'neck': (-12, 0, 0), 'neck2': (0, 0, 0), 'head': (2, 0, 0), 'jaw': (22, 0, 0), 'ear1+': (-8, 0, 0), **tuck},
+    60: {'hips': (5, 0, 0), 'hips@': (0, .02, -.11), 'chest': (5, 0, 0), 'neck': (4, 0, 0), 'head': (-4, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, 0, 0)},
 }
-T = {'hips*': {0: 1., 9: 1., 10: .85, 12: OFF, 47: OFF, 50: 1.}}
+T = {'hips*': {0: 1., 11: 1., 12: .9, 14: OFF, 48: OFF, 52: 1.}}
 for e in RUN:
-    T[e + '~'] = {0: 1., 4: 1., 6: 0., 55: 0., 57: 1.}
-G0 = V(0, -.02, 0)
-put(T, 'grave', {0: G0, 65: G0}, {8: OFF, 12: 1.16, 15: .95, 17: 1.03, 19: 1., 26: 1., 28: 1.06, 31: .98, 34: 1., 45: 1., 47: 1.05, 51: OFF})
-T['grave'] = {26: (0, 0, 0), 28: (9, 0, 0), 31: (-6, 0, 0), 34: (3, 0, 0), 37: (0, 0, 0)}
+    T[e + '~'] = {0: 1., 4: 1., 6: 0., 57: 0., 59: 1.}
+G0, gk = V(0, -.02, 0), 1.35
+put(T, 'grave', {0: G0, 67: G0}, {9: OFF, 13: 1.16 * gk, 16: .95 * gk, 18: 1.03 * gk, 20: gk, 27: gk, 29: 1.06 * gk, 32: .98 * gk, 35: gk, 46: gk, 48: 1.05 * gk, 52: OFF})
+T['grave'] = {27: (0, 0, 0), 29: (9, 0, 0), 32: (-6, 0, 0), 35: (3, 0, 0), 38: (0, 0, 0)}
 for i, n in enumerate(CLOD):
     q = 2 * math.pi * i / 7 + .3
     d = V(math.cos(q), math.sin(q), 0)
-    throw(T, n, 9, d * .35 + (0, 0, .05), d * (.88 + .08 * (i % 3)) + (0, 0, .05), .42 + .08 * (i % 3), 20)
-    T[n + '@'][44] = T[n + '@'][46] = tuple(d * .2 - m.bones[n][0])
-    throw(T, n, 47, d * .30 + (0, 0, .05), d * (.80 + .08 * (i % 3)) + (0, 0, .05), .36 + .08 * (i % 3), 57)
-put(T, 'fx_ward', {0: (0, 0, .03), 65: (0, 0, .03)}, {10: OFF, 15: 1.05, 18: 1., 27: 1., 29: 1.12, 33: 1., 42: 1., 47: OFF})
-T['fx_ward'] = {10: (0, 0, -40), 47: (0, 0, 50)}
-put(T, 'fx_pulse', {0: (0, 0, .05), 65: (0, 0, .05)}, {26: OFF, 29: .8, 33: 1.5, 37: OFF})
+    throw(T, n, 10, d * .45 + (0, 0, .05), d * (1.08 + .1 * (i % 3)) + (0, 0, .05), .55 + .1 * (i % 3), 22)
+    T[n + '@'][45] = T[n + '@'][47] = tuple(d * .2 - m.bones[n][0])
+    throw(T, n, 48, d * .35 + (0, 0, .05), d * (1.0 + .1 * (i % 3)) + (0, 0, .05), .5 + .1 * (i % 3), 59)
+put(T, 'fx_ward', {0: (0, 0, .03), 67: (0, 0, .03)}, {11: OFF, 16: 1.32, 19: 1.25, 28: 1.25, 30: 1.40, 34: 1.25, 43: 1.25, 48: OFF})
+T['fx_ward'] = {11: (0, 0, -40), 48: (0, 0, 50)}
+put(T, 'fx_pulse', {0: (0, 0, .05), 67: (0, 0, .05)}, {27: OFF, 30: 1., 34: 1.9, 38: OFF})
 for i, n in enumerate(WISP):
     pth = {}
-    for f in range(11, 49, 3):
-        q = 2 * math.pi * i / 6 + (f - 11) * .075
-        pth[f] = V(.70 * math.cos(q), .70 * math.sin(q), .36 + .07 * math.sin(f * .35 + i * 2))
-    put(T, n, pth, {11 + i // 2: OFF, 16 + i // 2: 1.15, 28: 1.15, 30: 1.4, 34: 1.15, 42: 1.15, 47: OFF})
-away = lambda f: V(0, -.05, .28)
+    for f in range(12, 50, 3):
+        q = 2 * math.pi * i / 6 + (f - 12) * .075
+        pth[f] = V(.90 * math.cos(q), .90 * math.sin(q), .46 + .08 * math.sin(f * .35 + i * 2))
+    put(T, n, pth, {12 + i // 2: OFF, 17 + i // 2: 1.4, 29: 1.4, 31: 1.75, 35: 1.4, 43: 1.4, 48: OFF})
 for n in PARK:
-    PARK[n] = away
-rig.clip('defend', 65, K_, T, guard=(12, 45), wave=[dict(bones=tail[:3], axis='z', amp=10, cycles=4, lag=.07)])
+    PARK[n] = lambda f: V(0, -.05, .36) if 13 < f < 50 else V(0, -.10, .75)
+rig.clip('defend', 67, K_, T, guard=(13, 46), wave=[dict(bones=tail[:4], axis='z', amp=8, cycles=2, lag=.10)])
 
-
-# ================================================================ summon: he stalks up out of the glowing grave and howls
-away = lambda f: V(0, .05, .45)
+# ================================================================ summon: he drags himself out of the grave, stalks, and howls
 for n in PARK:
-    PARK[n] = away
-prowl = {'hips': (18, 0, 0), 'hips@': (0, .16, -.20), 'chest': (10, 0, 0), 'neck': (24, 0, 0), 'head': (26, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, 16, 0)}
-howl = {'hips': (-6, 0, 0), 'hips@': (0, .05, -.015), 'chest': (-8, 0, 0), 'neck': (-26, 0, 0), 'head': (-34, 0, 0), 'jaw': (36, 0, 0), 'ear1+': (0, -20, 0)}
-K_ = {0: prowl, 12: {**prowl, 'head': (22, 0, 7)}, 20: {'hips': (12, 0, 0), 'hips@': (0, .04, -.12), 'chest': (10, 0, 6), 'neck': (12, 0, 0), 'head': (4, 0, -10), 'jaw': (6, 0, 0), 'ear1+': (0, 8, 0)},
-      25: {'hips': (14, 0, 0), 'hips@': (0, .10, -.15), 'chest': (12, 0, 0), 'neck': (18, 0, 0), 'head': (18, 0, 0), 'jaw': (0, 0, 0)}, 31: howl, 41: howl,
-      49: {'hips': (3, 0, 0), 'hips@': (0, 0, -.03), 'chest': (3, 0, 0), 'neck': (2, 0, 0), 'head': (4, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, -8, 0)}}
-T = {'eye+*': {0: (1, 1, .3), 18: (1, 1, .3), 23: 1., 29: (1.15, 1, 1.3), 42: (1.15, 1, 1.3), 56: 1.},
-     'paw.R>': {12: (0, 0, 0), 15: (0, .04, .09), 19: (0, .10, 0), 25: (0, .10, 0), 45: (0, .10, 0), 49: (0, .04, .06), 53: (0, 0, 0)}}
+    PARK[n] = lambda f: V(0, -.05, .55)
+crawl = {'hips': (12, 0, 0), 'hips@': (0, .16, -.42), 'chest': (4, 0, 0), 'neck': (-12, 0, 0), 'neck2': (-4, 0, 0), 'head': (12, 0, 0), 'jaw': (-6, 0, 0), 'ear1+': (-26, 0, 0)}
+howl = {'hips': (-9, 0, 0), 'hips@': (0, .10, -.02), 'chest': (-12, 0, 0), 'neck': (-42, 0, 4), 'neck2': (-22, 0, 4), 'head': (-14, -5, 6), 'jaw': (28, 0, 0), 'ear1+': (-14, 0, 0)}
+K_ = {0: crawl, 9: {**crawl, 'chest': (5, 0, 9), 'head': (10, 0, 10)}, 17: {**crawl, 'hips@': (0, .10, -.30), 'chest': (4, 0, -9), 'head': (8, 0, -10), 'jaw': (0, 0, 0)},
+      25: {'hips': (8, 0, 0), 'hips@': (0, .12, -.20), 'chest': (7, 0, 0), 'neck': (2, 0, 0), 'neck2': (2, 0, 0), 'head': (6, 0, 0), 'jaw': (-6, 0, 0), 'ear1+': (-10, 0, 0)}, 32: howl, 44: {**howl, 'jaw': (32, 0, 0), 'neck': (-44, 0, 4)},
+      53: {'hips': (3, 0, 0), 'hips@': (0, 0, -.03), 'chest': (3, 0, 0), 'neck': (3, 0, 0), 'neck2': (0, 0, 0), 'head': (3, 0, 0), 'jaw': (0, 0, 0), 'ear1+': (0, 0, 0)}}
+T = {'eye+*': {0: (1, 1, .2), 12: (1, 1, .2), 18: 1., 30: (1.2, 1, 1.6), 45: (1.2, 1, 1.5), 60: 1.},
+     'paw.L>': {0: (0, .22, 0), 4: (0, .10, .16), 9: (0, -.04, 0), 60: (0, 0, 0)}, 'paw.R>': {0: (0, -.10, 0), 9: (0, -.10, 0), 13: (0, -.20, .16), 17: (0, -.24, 0), 46: (0, -.24, 0), 50: (0, -.10, .09), 54: (0, 0, 0)}}
 for i in range(3):
-    T[f'tuft{i}*'] = {0: (.6, .5, .6), 24: (.8, .7, .8), 31: (1.35, 1.8, 1.35), 42: (1.25, 1.55, 1.25), 56: 1.}
-T['flame*'] = {0: .6, 24: .8, 31: (1.25, 1.35, 1.25), 42: 1.2, 56: 1.}
-T['wisp*'] = {0: (.6, .5, .6), 31: (1.3, 1.6, 1.3), 42: 1.2, 56: 1.}
-P0 = V(0, -.10, 0)
-put(T, 'hole1', {0: P0, 56: P0}, {0: 1.15, 34: 1.15, 46: OFF})
-put(T, 'fx_ward', {0: (0, -.05, .05), 56: (0, -.05, .05)}, {24: OFF, 31: 1.05, 41: 1.12, 48: OFF})
-put(T, 'fx_pulse', {0: (0, -.05, .06), 56: (0, -.05, .06)}, {28: OFF, 32: .8, 39: 1.7, 43: OFF})
+    T[f'tuft{i}*'] = {0: (.6, .45, .6), 24: (.8, .7, .8), 32: (1.35, 1.75, 1.35), 45: (1.25, 1.5, 1.25), 60: 1.}
+T['flame*'] = {0: .55, 24: .8, 32: (1.12, 1.22, 1.12), 45: 1.1, 60: 1.}
+T['wisp*'] = {0: (.6, .5, .6), 32: (1.4, 1.7, 1.4), 45: 1.25, 60: 1.}
+P0 = V(0, .05, 0)
+put(T, 'hole1', {0: P0, 60: P0}, {0: 1.55, 34: 1.55, 48: OFF})
+put(T, 'fx_ward', {0: (0, 0, .05), 60: (0, 0, .05)}, {25: OFF, 32: 1.35, 44: 1.45, 51: OFF})
+put(T, 'fx_pulse', {0: (0, 0, .06), 60: (0, 0, .06)}, {29: OFF, 33: 1.1, 41: 2.2, 45: OFF})
 for i, n in enumerate(CLOD):
     q = 2 * math.pi * i / 7
-    throw(T, n, 3 + i, P0 + (.35 * math.cos(q), .35 * math.sin(q), .05), P0 + (.85 * math.cos(q), .85 * math.sin(q), .05), .40 + .08 * (i % 3), 16 + i)
-    T[n + '@'][56] = T[n + '@'][16 + i]
-for i, n in enumerate(WISP):
-    pth = {}
-    for f in range(26, 50, 3):
-        q = 2 * math.pi * i / 6 + (f - 26) * .09
-        pth[f] = V(.72 * math.cos(q), -.05 + .72 * math.sin(q), .25 + (f - 26) * .035)
-    pth[56] = pth[47]
-    put(T, n, pth, {25 + i // 2: OFF, 31 + i // 2: 1.2, 41: 1.1, 47: OFF})
-rig.clip('summon', 56, K_, T, wave=[dict(bones=tail[:3], axis='z', amp=8, cycles=2, lag=.07)])
+    throw(T, n, 2 + 2 * i, P0 + (.55 * math.cos(q), .55 * math.sin(q), .05), P0 + (1.15 * math.cos(q), 1.15 * math.sin(q), .05), .50 + .1 * (i % 3), 15 + 2 * i)
+    T[n + '@'][60] = T[n + '@'][15 + 2 * i]
+around(T, 27, 51, (0, 0, 0), .95, .30, .040, 1.45)
+rig.clip('summon', 60, K_, T, wave=[dict(bones=tail[:4], axis='z', amp=6, cycles=1.5, lag=.12)])
 
 
 def card():
-    """Bounding out of the ground, ears flying."""
-    K_ = {4: {'hips': (-24, 6, -16), 'hips@': (0, -.05, .34), 'chest': (-6, 4, -6), 'neck': (4, 0, -6), 'head': (16, 8, 26), 'jaw': (18, 0, 0),
-              'ear1.L': (0, -30, 0), 'ear1.R': (0, 22, 0), 'ear2.L': (0, -24, 0), 'ear2.R': (0, 24, 0), 'key': (-30, 0, 0), 'bail': (-20, 0, 0),
-              'arm1.L': (-88, 0, 10), 'arm2.L': (10, 0, 0), 'paw.L': (10, 0, 0), 'arm1.R': (-48, 0, -10), 'arm2.R': (-56, 0, 0), 'paw.R': (30, 0, 0),
-              'leg1.L': (46, 0, 0), 'leg2.L': (-10, 0, 0), 'foot.L': (30, 0, 0), 'leg1.R': (6, 0, 0), 'leg2.R': (10, 0, 0), 'foot.R': (34, 0, 0)}}
-    T = {e + '~': {0: 1., 2: 0., 8: 0., 10: 1.} for e in RUN}
-    put(T, 'hole1', {0: (0, .06, 0), 10: (0, .06, 0)}, {0: 1.04, 10: 1.04})
-    for i, n in enumerate(CLOD):
-        q = 2 * math.pi * i / 7 + .2
-        put(T, n, {0: (.62 * math.cos(q), .1 + .62 * math.sin(q), .22 + .16 * (i % 3)), 10: (0, 0, .5)}, {0: 1.1, 5: 1.1, 10: OFF})
-        T[n + '@'][5] = T[n + '@'][0]
-    for i, n in enumerate(WISP[:5]):
-        p = [(.62, .10, .62), (-.62, .20, .50), (-.52, .1, 1.02), (.60, .30, 1.18), (.1, .7, .45)][i]
-        put(T, n, {0: p, 10: p}, {0: 1.25, 10: 1.25})
+    """Low, turning on the one who looks at him, the fire up."""
+    K_ = {4: {'hips': (4, 0, 8), 'hips@': (0, .02, -.02), 'chest': (4, 0, 10), 'neck': (-10, 0, 14), 'neck2': (-4, 0, 12), 'head': (6, 8, 16), 'jaw': (17, 0, 0), 'ear1+': (-10, 0, 0), 'tail1': (24, 0, -10), 'tail2': (16, 0, -14), 'tail3': (10, 0, -12), 'key': (-10, 6, 0)}}
+    T = {'paw.R>': {4: (-.03, -.20, .13)}, 'paw.R': {4: (34, 0, 0)}, 'eye+*': {4: 1.}, 'flame*': {4: 1.05}}
+    for i in range(3):
+        T[f'tuft{i}*'] = {4: (1.15, 1.25, 1.15)}
+    T['wisp*'] = {4: (1.2, 1.3, 1.2)}
+    put(T, 'fx_ward', {0: (0, .05, .02), 10: (0, .05, .02)}, {0: 1.15, 10: 1.15})
+    for i, n in enumerate(WISP[:3]):
+        p = [(.62, .75, 1.32), (-.70, .30, .78), (.70, -.10, .55)][i]
+        put(T, n, {0: p, 10: p}, {0: 1.1, 10: 1.1})
     rig.springs = []
     rig.clip('card', 10, K_, T)
 
@@ -1296,4 +1305,4 @@ if __name__ == '__main__':
         for g in m.parts:
             t[g.w[1][0]] = t.get(g.w[1][0], 0) + sum(len(q) - 2 for q in g.f)
         print(sorted(t.items(), key=lambda q: -q[1])[:40])
-    m.finish(ao=.34, ao_dist=.28, ao_tint='#3f7a6a', card=dict(clip='card', frame=5, yaw=34, pitch=12, zoom=1.12))
+    m.finish(ao=.34, ao_dist=.28, ao_tint='#3f7a6a', card=dict(clip='card', frame=4, yaw=40, pitch=2, zoom=1.27, shift=(.01, -.045)))

@@ -1,0 +1,57 @@
+{
+  "slug": "vectorion",
+  "name": "Vectorion, Pilot of the Light Grid",
+  "deck": "Arcade",
+  "role": "ace",
+  "attribute": "THUNDER",
+  "type": "Machine",
+  "level": 7,
+  "atk": 2800,
+  "defense": 2200,
+  "accent": "#35d0f2",
+  "range": "ranged",
+  "lore": "He flies only where a line has been drawn, and he draws every line himself. Those who stood on his grid remember the first corner he took, and nothing of the second.",
+  "model": "vectorion.glb",
+  "art": "vectorion_art.png",
+  "tris": 161092,
+  "bones": 104,
+  "size": [
+    3.02,
+    1.45,
+    3.45
+  ],
+  "min": [
+    -1.65,
+    -0.76,
+    0.0
+  ],
+  "max": [
+    1.37,
+    0.69,
+    3.45
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

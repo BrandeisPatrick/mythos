@@ -1,13 +1,16 @@
-// Every deck plays every other with the rival's own thinking on both sides, to see whether the ten styles are fair.
-//   node tools/balance.mjs [n=60] [plan]     plan: also count monsters that are only written down in blender/BRIEFS.md yet
+// Every deck plays every other with the rival's own thinking on both sides, to see whether the ways of playing are fair.
+//   node tools/balance.mjs [n=60] [plan] [seed=1] [only=Dragon,Fish] [rules=file.js]
+// Without plan: the decks that have at least three finished monsters. plan: all sixteen, also counting the monsters that
+// are only written down in blender/BRIEFS.md yet. Each pair plays n duels with either side starting.
 import fs from 'node:fs';
 import path from 'node:path';
-import { Duel, buildDeck, think, STYLES } from '../game/rules.js';
 
-const root = path.resolve(import.meta.dirname, '..'), arg = process.argv.slice(2), N = +(arg.find((x) => x.startsWith('n='))?.slice(2) ?? 60);
-let cards = [], skip = fs.existsSync(`${root}/assets/monsters/index.json`) ? JSON.parse(fs.readFileSync(`${root}/assets/monsters/index.json`)) : [];
-cards = skip.map(({ slug, deck, level, atk, defense }) => ({ slug, deck, level, atk, defense }));
-if (arg.includes('plan')) {
+const root = path.resolve(import.meta.dirname, '..'), arg = process.argv.slice(2), opt = (k, v) => arg.find((x) => x.startsWith(`${k}=`))?.slice(k.length + 1) ?? v;
+const N = +opt('n', 60), plan = arg.includes('plan'), S = +opt('seed', 1);
+const { Duel, buildDeck, think, STYLES } = await import(path.resolve(root, opt('rules', 'game/rules.js')));
+const pick = ({ slug, deck, level, atk, defense }) => ({ slug, deck, level, atk, defense });
+const cards = JSON.parse(fs.readFileSync(`${root}/assets/monsters/index.json`)).filter((c) => c.web || plan).map(pick);
+if (plan) {
   let deck = '';
   for (const l of fs.readFileSync(`${root}/blender/BRIEFS.md`, 'utf8').split('\n')) {
     const h = l.match(/^###? (\w+)/); if (h) deck = h[1];
@@ -15,24 +18,28 @@ if (arg.includes('plan')) {
     if (m && !cards.some((c) => c.slug === m[1])) cards.push({ slug: m[1], deck, level: +m[2], atk: +m[3], defense: +m[4] });
   }
 }
-const names = Object.keys(STYLES).filter((n) => cards.some((c) => c.deck === n)), of = (n) => cards.filter((c) => c.deck === n);
-const win = Object.fromEntries(names.map((n) => [n, {}])), len = {};
-let first = 0, all = 0, why = {};
-for (const a of names) for (const b of names) {
-  if (a === b) continue;
-  for (let i = 0; i < N; i++) {
-    const d = new Duel(cards, buildDeck(of(a), a), buildDeck(of(b), b), i * 7919 + all + 1, [a, b]);
+const of = (n) => cards.filter((c) => c.deck === n), names = Object.keys(STYLES).filter((n) => of(n).length >= 3), only = opt('only', names.join()).split(',');
+const win = Object.fromEntries(names.map((n) => [n, Object.fromEntries(names.map((m) => [m, 0]))])), len = Object.fromEntries(names.map((n) => [n, []])), why = {}, turns = [];
+let first = 0, all = 0, back = 0;
+for (const [i, a] of names.entries()) for (const [j, b] of names.entries()) {
+  if (a === b || (!only.includes(a) && !only.includes(b))) continue;
+  for (let k = 0; k < N; k++) {
+    const d = new Duel(cards, buildDeck(of(a), a), buildDeck(of(b), b), S * 1e6 + k * 7919 + i * 131 + j * 17, [a, b]), low = [0, 0];
     let last = d.begin(), steps = 0;
-    while (d.winner === null) { const f = think(d); last = f ? f() : d.finish(); if (++steps > 3000) throw new Error(`${a} against ${b} does not end`); }
-    const w = d.winner ? b : a, l = d.winner ? a : b; win[w][l] = (win[w][l] ?? 0) + 1;
-    first += !d.winner; all++; for (const n of [a, b]) (len[n] ??= []).push(d.turn);
-    const y = last.find((e) => e.e === 'win').why; why[y] = (why[y] ?? 0) + 1;
+    while (d.winner === null) {
+      const f = think(d); last = f ? f() : d.finish();
+      const gap = d.side[0].life - d.side[1].life; low[0] = Math.max(low[0], -gap); low[1] = Math.max(low[1], gap);
+      if (++steps > 3000) throw new Error(`${a} against ${b} does not end`);
+    }
+    const w = d.winner ? b : a, l = d.winner ? a : b, y = last.find((e) => e.e === 'win').why;
+    win[w][l]++; first += !d.winner; all++; why[y] = (why[y] ?? 0) + 1; back += low[d.winner] >= 2000; turns.push(d.turn); for (const n of [a, b]) len[n].push(d.turn);
   }
 }
-const pc = (n, m) => Math.round((100 * (win[n][m] ?? 0)) / (2 * N));
+const pc = (n, m) => (100 * win[n][m]) / (2 * N), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 console.log('win % of row against column'.padEnd(30), names.map((n) => n.slice(0, 5).padStart(6)).join(''));
 for (const n of names) {
-  const tot = names.filter((m) => m !== n).map((m) => pc(n, m)), avg = tot.reduce((x, y) => x + y, 0) / tot.length;
-  console.log(`${n.padEnd(9)} ${String(Math.round(avg)).padStart(3)}%  ${(len[n].reduce((x, y) => x + y) / len[n].length).toFixed(1).padStart(5)} turns   `, names.map((m) => (m === n ? '·' : pc(n, m)).toString().padStart(6)).join(''));
+  const other = names.filter((m) => m !== n && (only.includes(n) || only.includes(m)));
+  console.log(`${n.padEnd(9)} ${mean(other.map((m) => pc(n, m))).toFixed(1).padStart(5)}%  ${mean(len[n]).toFixed(1).padStart(5)} turns   `, names.map((m) => (m === n || !other.includes(m) ? '·' : Math.round(pc(n, m))).toString().padStart(6)).join(''));
 }
-console.log(`${cards.length} monsters, ${all} duels, whoever starts wins ${Math.round((100 * first) / all)}%, ends by`, why);
+turns.sort((x, y) => x - y);
+console.log(`${cards.length} monsters, ${all} duels, whoever starts wins ${((100 * first) / all).toFixed(1)}%, middle half of the duels ${turns[all >> 2]}-${turns[(all * 3) >> 2]} turns, won from 2000 or more life behind ${Math.round((100 * back) / all)}%, ends by`, why);

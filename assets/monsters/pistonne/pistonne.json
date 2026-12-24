@@ -1,0 +1,58 @@
+{
+  "slug": "pistonne",
+  "name": "Pistonne, Boilerplate Boxer",
+  "deck": "Clockwork",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#ff5a36",
+  "range": "melee",
+  "reach": 3.1,
+  "lore": "She was hired to test the strength of boilers, and no boiler has passed. When the needle on her breastplate leaves the white, the city moves its walls.",
+  "model": "pistonne.glb",
+  "art": "pistonne_art.png",
+  "tris": 160876,
+  "bones": 75,
+  "size": [
+    1.58,
+    1.39,
+    2.36
+  ],
+  "min": [
+    -0.87,
+    -1.03,
+    -0.0
+  ],
+  "max": [
+    0.71,
+    0.36,
+    2.35
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

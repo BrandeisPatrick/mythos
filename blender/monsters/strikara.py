@@ -445,6 +445,52 @@ show(K, 'fx_hit', (KN - 1, .4, g0), (KN + 2, 1.3, g0), (KN + 8, 0, g0))
 m.play('defend', DEF, {6: SINK, GA: DIG, KN - 1: DIG, KN + 3: LIFT, 36: DIG, GB: DIG}, K, ball_def, guard=(GA, GB))
 
 FY = {16: -1, 20: -2.2, 25: -3, 28: -3.3, 31: -3.5, 34: -3.7, 40: -3.8, 47: -3.8} if 'attack' in sys.argv else {}      # where she is, for the quick pictures
+# ---------------------------------------------------------------- summon: on one knee, eyes closed; the ball circles down on the wind and she rises to take it
+SUML = 58
+
+
+def kneel(head=16, lift=0.0):
+    p = feet(body((0, .06, -1.62 + lift), (20, 0, 8), (14, 0, 0), (12, 0, -4), (4, 0, 0), (head, 0, -4)), (.46, -.78, 0, 16, 0), (-.36, 1.05, .16, -10, 62))
+    return hands_(p, (.62, -1.12, 3.05 + lift), (-.98, -.72, 1.62 + lift), (1, .5, -.2), (-1, .6, .1))
+
+
+KN0, KN1 = kneel(), kneel(-34, .04)
+RISE = hands_(feet(body((.02, -.20, -.62), (12, 0, 4), (6, 0, 0), (2, 0, -6), (-4, 0, 0), (-20, 0, 2)), (.62, -.66, 0, 28, 0), (-.36, .55, .05, -14, 26)), (1.10, -1.25, 4.4), (-1.15, .20, 3.0), (.8, .6, -.8), (-1, .7, .1))
+TAKE = carry(feet(m.place(body((-.10, -.02, .03), (-3, 4, 12), (-6, -3, -2), (-7, -3, -8), (-2, 0, 0), (-14, 2, 0)), 'arm.R', A(-1.25, .15, 3.6) * U, (-1, .8, .15)), (.88, -.50, 0, 40, 0), (-.34, .22, 0, -16, 0)), (1.42, -1.10, 5.55))
+DIP = carry(feet(m.place(body((-.14, 0, -.22), (7, 6, 13), (1, -5, -3), (2, -5, -8), (0, 0, 0), (-9, 3, -2)), 'arm.R', A(-1.05, .05, 3.45) * U, (-1, .8, .15)), (.90, -.48, 0, 42, 0), (-.34, .20, 0, -16, 0)), (1.54, -1.0, 4.25))
+TK = 36
+
+
+def ball_sum(a_, f):
+    h = np.array(palm(a_))
+    if f >= TK:
+        a_.put('ball', h, quat((0, 0, 4 * (f - SUML))))
+        return
+    q = f / TK                                                          # a falling spiral that tightens onto her palm
+    e = q * q * (3 - 2 * q)
+    an = math.radians(-50 - 470 * (1 - q) ** 1.15)
+    r_ = 2.5 * U * (1 - q ** 3.5)
+    e3 = q ** 3
+    p_ = h * e3 + A(0, -.3 * U, 0) * (1 - e3) + A(cos(an) * r_, sin(an) * r_, 0)
+    p_[2] = (6.7 - 3.6 * q) * U * (1 - e) + (h[2] + .10 * U * sin(pi * q)) * e
+    a_.put('ball', p_, quat((0, 0, 14 * (f - TK) - 88)))
+
+
+K = m.blink({}, 5, 48, shut=.10)
+for f in (0, 9, 13):
+    for e_ in ('eye.L', 'eye.R'):
+        K.setdefault(f, {})[e_] = dict(scale=(1, .06 if f < 13 else 1, 1))
+for f in (2, 5):
+    for e_ in ('eye.L', 'eye.R'):
+        K.setdefault(f, {})[e_] = dict(scale=(1, .06, 1))
+o0 = at0((0, -.1 * U, .03))
+show(K, 'fx_leap', (3, .4, o0), (14, 1.25, o0), (24, 1.55, o0), (30, 0, o0))
+show(K, 'fx_floor', (18, .2, o0), (26, .75, o0), (34, 1.0, o0), (38, 0, o0))
+for i in range(3):                                                      # three hoops of wind rise round her as she stands up
+    o1, o2 = at0((0, -.1 * U, (.4 + .9 * i) * U)), at0((0, -.1 * U, (2.4 + 1.6 * i) * U))
+    show(K, f'fx_hoop{i}', (17 + 3 * i, .5, o1, (90, 0, 0)), (24 + 3 * i, 1.15 - .10 * i, o2, (90, 0, 0)), (31 + 3 * i, 0, o2, (90, 0, 0)))
+m.play('summon', SUML, {0: KN0, 9: KN0, 15: KN1, 25: RISE, 33: TAKE, TK + 1: TAKE, 44: DIP, SUML: READY}, K, ball_sum)
+
 CARD = dict(clip='idle', frame=0, yaw=14, pitch=-6, zoom=1.04, shift=(0, -.035))
 
 if __name__ == '__main__':

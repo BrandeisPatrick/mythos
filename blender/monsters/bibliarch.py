@@ -845,8 +845,8 @@ t = np.linspace(-1, 1, 69)
 g = grid(mask_at, np.radians(104) * np.sign(t) * np.abs(t) ** 1.15, np.linspace(0, 1, 68), out=HC)
 X, Z = (g.v[:, 0] - HC[0]) / HS, (g.v[:, 2] - HC[2]) / HS
 g.paint(PORC1).tint(PORC0, smoothstep(np.abs(X), .07, .113) * .8)
-g.tint('#f0a59c', np.exp(-((np.abs(X) - .062) / .022) ** 2 - ((Z + .026) / .018) ** 2) * .45)
-g.tint('#a8406a', np.exp(-(X / .021) ** 6) * smoothstep(np.abs(Z + .083), .0165, .0125))
+el = ((np.abs(X) - .047) / .036) ** 2 + ((Z - .019 - .16 * (np.abs(X) - .047)) / .0145) ** 2
+g.tint(INK0, smoothstep(el, 1.15, .85))
 m.add(g.use('bone', 180).surface('smooth', 1, .2), 'head')
 v_of = lambda z: (z + .162) / .285
 ph_of = lambda x, v: np.arcsin(np.clip(np.sign(x) * (np.abs(x) / MW(v)) ** (1 / .92), -1, 1))
@@ -858,11 +858,17 @@ def on_face(x, z, lift):
 
 
 for q in (1, -1):
-    x = np.linspace(.018, .080, 12)      # closed lids: one calm ink line, brow above
-    zl = .0135 - .0075 * np.sin((x - .018) / .062 * np.pi) + .10 * np.maximum(x - .062, 0)
-    m.add(tube(on_face(q * x, zl, .001), np.interp(x, [.018, .05, .080], [.0045, .0080, .003]), sides=8, res=2, sharp=180).paint(INK0).use('cloth').surface('smooth'), 'head')
+    # Eyes: narrow blades of light in dark sockets.
+    s_, t_ = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(0, 1, 5), indexing='ij')
+    th = .0105 * np.sqrt(np.clip(1 - s_ ** 2, 0, 1)) + .0004
+    P_ = on_face(q * (.047 + s_ * .028), .0185 + .16 * s_ * .028 + (t_ - .5) * th, .006)
+    g = Geo(P_.reshape(-1, 3), [(i * 5 + j, i * 5 + j + 1, i * 5 + 6 + j, i * 5 + 5 + j) for i in range(14) for j in range(4)], sharp=180)
+    m.add(face(g, HC + A(0, .2, 0)).paint(ACCENT).tint('#f4e6ff', (1 - np.abs(t_.ravel() - .5) * 1.7) * (1 - s_.ravel() ** 2)).use(GLOW), 'head')
+    # A gold line runs from the eye down the cheek of the mask.
+    c = spline([(.080, .022), (.088, -.022), (.074, -.068), (.044, -.108)], 5)
+    m.add(gold(tube(on_face(q * c[:, 0], c[:, 1], .0), np.interp(np.linspace(0, 1, len(c)), [0, .3, 1], [.004, .0068, .003]), sides=8, res=1, sharp=180)).paint(GOLD1), 'head')
     x = np.linspace(.016, .092, 11)
-    m.add(tube(on_face(q * x, .062 + .012 * np.sin(np.clip((x + .02) / .12, 0, 1) * np.pi * .9), .000), np.interp(x, [.016, .045, .092], [.0055, .0068, .003]), sides=8, res=2, sharp=180).paint(INK1).use('cloth').surface('smooth'), 'head')
+    m.add(tube(on_face(q * x, .044 + .34 * np.clip(x - .016, 0, .05) - .30 * np.maximum(x - .066, 0), .000), np.interp(x, [.016, .045, .092], [.0055, .0068, .003]), sides=8, res=2, sharp=180).paint(INK1).use('cloth').surface('smooth'), 'head')
 m.add(plate(sq(.024, .036, .036), .012, .012, rings=1).paint(ACCENT).use(GLOW, 20).move(*on_face(0., .094, .012)), 'head')
 # Ink-black hair: a smooth cap that runs down into a rolled knot, held by a gold clasp.
 S_ = lambda x, y, z: HC + A(x, y, z) * HS
@@ -1473,8 +1479,54 @@ def defend(f):
     return P
 
 
+# ---- summon: he opens like a book
+SL_ = 64
+sm_ = track(dict(
+    loc={0: (0, .05, -.02), 20: (0, .05, .02), 32: (0, -.03, .30), 44: (0, 0, .20), 64: BASE['loc']},
+    hips={0: (10, 0, 0), 20: (10, 0, 0), 32: (-5, 0, 0), 64: (0, 0, 0)},
+    chest={0: (20, 0, 0), 20: (20, 0, 0), 32: (-14, 0, 0), 46: (-8, 0, 0), 64: (-4, 0, 0)},
+    neck={0: (12, 0, 0), 20: (12, 0, 0), 32: (0, 0, 0), 64: BASE['neck']},
+    head={0: (22, 0, 0), 21: (22, 0, 0), 35: (-16, 0, 0), 48: (-12, 0, 0), 64: BASE['head']}))
+FOLDB = ((.24, -.50, 2.06), (-.50, -.60, .55), (-.2, .3, .9), (.8, .3, -.5), 24)
+FOLDQ = ((.26, -.40, 2.16), (-.55, -.35, .75), (-.2, -.9, .1), (.8, .4, -.4), (34, 46, 58, 64))
+FOLDS = ((.22, -.42, 1.80), (-.50, -.70, .30), (.1, .2, -.9), (.8, .5, -.4), 50)
+WIDEB = ((.70, -.22, 2.52), (.60, -.45, .66), (-.3, .05, 1), (.6, .5, -.6), 8)
+WIDEQ = ((.72, -.12, 2.66), (.45, -.30, .85), (-.6, -.7, .1), (.7, .6, -.3), (30, 42, 58, 64))
+WIDES = ((.80, -.20, 1.92), (.80, -.50, .20), (.0, -.75, .65), (.5, .8, -.4), 10)
+
+
+def summon(f):
+    if f == SL_:
+        return idle(0)
+    R = stand({k: sm_(k, f) for k in ('loc', 'hips', 'chest', 'neck', 'head')})
+    wings(R, pchip({0: -52, 19: -54, 33: 12, 44: -4, 64: -12}, f), pchip({0: -16, 19: -16, 33: 14, 44: 7, 64: 0}, f), pchip({0: 34, 19: 36, 33: -10, 44: -3, 64: 0}, f))
+    hands(R, f, '', 1, {0: FOLDB, 20: FOLDB, 33: WIDEB, 42: WIDEB, 64: BOOKH})
+    hands(R, f, '', -1, {0: FOLDQ, 20: FOLDQ, 33: WIDEQ, 42: WIDEQ, 64: QUILL})
+    hands(R, f, 'g', 1, {0: FOLDS, 20: FOLDS, 34: WIDES, 42: WIDES, 64: SCRO})
+    hands(R, f, 'g', -1, {0: FOLDS, 20: FOLDS, 34: WIDES, 42: WIDES, 64: SEALH})
+    props(R, leaf=180 * ((f / 5.0) % 1) if f < 45 else 0, swing=pchip({0: 0, 33: 16, 48: -5, 64: 0}, f))
+    soft(R, f, lambda q: sm_('loc', q) - sm_('loc', q - 1), TAU * f / SL_, 1 - ss_(f, 50, 64))
+    P = done(R)
+    for r in range(5):              # rows of pages whirl round him, then fly up and away
+        a, z = 1 + 1.5 * r, 27 + 1.5 * (4 - r)
+        if a <= f <= z + 9:
+            o = max((f - z) / 9, 0)
+            g = min((f - a + 1) / 6, 1) * (1 + .30 * o) * (1 - .985 * smoothstep(o, .55, 1))
+            fxkey(P, f'wall{r}', g, A(0, 0, WZ[r] + 1.1 * o), Q(0, 0, (1 if r % 2 else -1) * (17 * f + 40 * r)))
+    if 27 <= f <= 50:               # the seal of light opens behind his head
+        g = pchip({27: .2, 33: 1.25, 44: 1.15, 50: .02}, f)
+        fxkey(P, 'sun', g, A(0, .62, 2.95 + .2 * (1 - ss_(f, 40, 50))), Q(0, 4 * f, 0))
+    if 28 <= f <= 48:
+        g = pchip({28: .3, 34: 1.1, 41: 1.5, 48: .02}, f)
+        fxkey(P, 'scatter', g, A(0, 0, .5 + 1.3 * ss_(f, 28, 48)), Q(0, 0, 6 * (f - 28)))
+    if 28 <= f <= 38:
+        fxkey(P, 'stampring', pchip({28: .6, 32: 1.25, 38: .02}, f), A(0, 0, .04), Q(0, 0, 4 * f))
+    return P
+
+
 every = lambda fn, L: {f: fn(f) for f in range(0, L + 1)}
 m.clip('idle', IL, every(idle, IL), loop=True)
+m.clip('summon', SL_, every(summon, SL_))
 m.clip('attack', AL, every(attack, AL), hit=HIT)
 m.clip('defend', DL, every(defend, DL), guard=(G0, G1))
 

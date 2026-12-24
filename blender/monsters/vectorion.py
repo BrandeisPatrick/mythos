@@ -488,6 +488,31 @@ show(K, 'fx_cup', (9, (.2, .02, .2)), (GA, (1.04, 1, 1.04)), (GA + 3, 1.0), (30,
 show(K, 'fx_belt', (GA - 1, 1.7, (0, 0, 0), (0, 0, -60)), (GA + 2, 1.0, (0, 0, 0), (0, 0, 0)), (30, 1.0), (33, 1.09), (36, 1.0), (GB, 1.0, (0, 0, 0), (0, 0, 0)), (GB + 5, .02, (0, 0, 0), (0, 0, 60)))
 m.play('defend', DEF, {12: SHUT, GB: SHUT}, K, step=1, guard=(GA, GB))
 
+# the entrance: he crouches inside his folded wings while the triangle is drawn round him; lightning strikes, the wings burst open, he rises
+SUM, ZAP = 62, 24
+LOW = arms(m.fight(1, .98, .95, 6, 24, (0, .05)), A(.34, -.66, 1.02), (.25, -.3, 1), (-1, .3, 0), A(-.34, -.66, 1.02), (-.25, -.3, 1), (1, .3, 0), (1, .2, -.4), (-1, .2, -.4))
+LOW['head'] = (18, 0, 0)
+SPAN = arms(m.fight(1, .34, 1.35, 4, -8, (0, 0)), A(1.04, -.50, 2.16), (0, -.3, 1), (-1, -.2, 0), A(-1.04, -.50, 2.16), (0, -.3, 1), (1, -.2, 0), (.6, .5, -.8), (-.6, .5, -.8))
+SPAN['head'] = (-10, 0, 0)
+K = wings({}, {0: (108, -14, .80), ZAP - 5: (108, -14, .80), ZAP - 1: (116, -16, .74), ZAP + 5: (-16, 14, 1.18), ZAP + 10: (-6, 8, 1.08), ZAP + 20: (-8, 9, 1.10), SUM: (0, 0, 1)})
+for e in ('eye.L', 'eye.R'):
+    for f, k in ((0, .05), (ZAP - 3, .05), (ZAP + 1, 1.25), (ZAP + 8, 1), (SUM, 1)):
+        K.setdefault(f, {})[e] = dict(scale=(1, k, 1))
+hm = tuple(A(0, .30, 0) - AT * [1, 1, 0])                               # effects that wait at the target come home
+show(K, 'fx_floor0', (3, .15, hm, (0, 0, -120)), (14, 1.75, hm, (0, 0, -20)), (ZAP, 1.6, hm, (0, 0, 0)), (ZAP + 6, 2.1, hm, (0, 0, 20)), (ZAP + 14, 0, hm, (0, 0, 40)))
+show(K, 'fx_floor1', (7, .15, hm, (0, 0, 180)), (17, 1.6, hm, (0, 0, 60)), (ZAP, 1.4, hm, (0, 0, 60)), (ZAP + 6, 2.4, hm, (0, 0, 40)), (ZAP + 13, 0, hm, (0, 0, 20)))
+show(K, 'fx_bolt0', (ZAP - 2, (1, .5, 1), hm), (ZAP, (1.1, 1, 1.1), hm), (ZAP + 3, (1.3, 1, 1.3), hm), (ZAP + 5, (.05, 1, .05), hm))
+show(K, 'fx_bolt1', (ZAP + 4, (.7, 1, .7), hm), (ZAP + 6, (1.1, 1, 1.1), hm), (ZAP + 9, (.05, 1, .05), hm))
+bh = tuple(A(0, .75, 2.0) - AT)
+show(K, 'fx_star', (ZAP - 1, .3, bh), (ZAP + 2, 1.5, bh), (ZAP + 9, 0, bh))
+for i in (1, 2):                                                        # drawn triangles open behind him
+    show(K, f'fx_tri{i}', (ZAP + 2 * i, .2, bh, (0, 0, 0)), (ZAP + 6 + 2 * i, .95 + .22 * i, bh, (0, 0, 0)), (ZAP + 13 + 2 * i, 1.05 + .25 * i, bh), (ZAP + 17 + 2 * i, 0, bh))
+for i, (n, d) in enumerate(SHARD):
+    o_ = A(0, .2, 1.5) - AT
+    q = d * (1.2 + .5 * (i % 3))
+    show(K, n, (ZAP + 1, .2, tuple(o_), (0, 0, 0)), (ZAP + 6, 1.1, tuple(o_ + q * .8), (60, 40 * i, 90)), (ZAP + 14, .9, tuple(o_ + q * 1.15 - A(0, 0, .25)), (90, 40 * i, 180)), (ZAP + 22, 0, tuple(o_ + q * 1.3 - A(0, 0, 1.0)), (180, 40 * i, 200)))
+m.play('summon', SUM, {0: LOW, ZAP - 6: LOW, ZAP - 1: LOW, ZAP + 7: SPAN, ZAP + 21: SPAN, SUM: READY}, K, step=1)
+
 if '--check' in sys.argv:
     import forge as _kit
     for g in m.parts:

@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import forge
 from forge import *
+from human import lock as hair, strand as loose      # locks with modelled strands
 
 m = Monster('onibara', 'Onibara, Masked Shogun', deck='Shadow', role='ace', attribute='FIRE', type='Fiend', level=8,
             atk=3000, defense=2300, accent='#ff4a2a', range='melee',
@@ -675,7 +676,7 @@ ARM = Skin([0, .2, .46, .62, .86, 1], [(.44, .03, SZ), (.70, .03, SZ), (1.00, .0
 THI = Skin(None, [(.26, .05, 1.56), (.34, .0, 1.24), (.375, -.06, .98), (.375, -.07, .78), (.37, -.01, .62)], [(.26, .29), (.29, .32), (.27, .29), (.215, .22), (.15, .15)], up=(0, -1, 0))
 SHI = Skin([0, .35, .75, 1], [(.37, -.06, .84), (.37, .0, .62), (.37, .05, .34), (.37, .05, .14)], [(.165, .175), (.165, .175), (.125, .130), (.120, .125)], up=(0, -1, 0))
 g = ball((.16, .16, .15), 20, 12).move(.40, .03, 2.44)
-suit = fuse([TOR.body(36, 30), *[q for t in (THI,) for g_ in [t.body(28, 18)] for q in (g_, g_.mirrored())], g, g.mirrored()], voxel=.065, smooth=4, tris=99999)
+suit = fuse([TOR.body(36, 30), *[q for t in (THI,) for g_ in [t.body(28, 18)] for q in (g_, g_.mirrored())], g, g.mirrored()], voxel=.075, smooth=4, tris=99999)
 put(None, cloth(suit), bones=['hips', 'waist', 'chest', 'clav.L', 'clav.R', 'leg1.L', 'leg1.R', 'leg2.L', 'leg2.R'], power=6)
 put(None, skin_(ARM.body(18, 12)), bones=['clav.L', 'arm1.L', 'arm2.L'], power=8, mirror=True)
 
@@ -772,7 +773,7 @@ for k, (u, _) in TAS.items():
     w = 25 if k[0] != 'S' else 30
     for i, (v0, v1) in enumerate(((.62, 1.02), (.32, .72), (.02, .42))):
         s0, s1 = 1 + .06 * (2 - i), 1 + .06 * (3 - i)
-        g, tr = shell(SK, [(u - w * s0, v0), (u + w * s0, v0), (u + w * s1, v1 - .03), (u, v1 + .015), (u - w * s1, v1 - .03)], t=.030 + .024 * i, base=.006 + .024 * i, r=.05, step=.115, inner=3, edge=.016, crown=.012,
+        g, tr = shell(SK, [(u - w * s0, v0), (u + w * s0, v0), (u + w * s1, v1 - .03), (u, v1 + .015), (u - w * s1, v1 - .03)], t=.030 + .024 * i, base=.006 + .024 * i, r=.05, step=.125, inner=2, edge=.016, crown=.012,
                       trim=.020 + .024 * i, trim_w=.030)
         put('tas' + k, lacquer(g), gold(tr), mirror=True)
         if i:
@@ -868,26 +869,39 @@ ivory(h)
 h.tint('#b9781e', lambda v, n: smoothstep(-np.linalg.norm(v - V(.215, -.26, 3.10), axis=1), -.36, -.08))
 put('head', h, gold(round_(HRN, .10, .050, .028, step=.045)), gold(round_(HRN, .22, .040, .022, step=.045)), red(round_(HRN, .16, .034, .024, step=.045)), mirror=True)
 
-# ================================================================ mane: broad white locks in even rows
-def lock(P, names, w, t, up, mirror=False, seg=13):
-    n = len(P)
-    ws = [(w * .62, t), (w, t * 1.1), (w * .92, t), (w * .62, t * .8), (.006, .006)]
-    g = Skin(None, P, ws if n == 5 else ws[:2] + ws[-2:], up=up, side=(1, 0, 0), pw=2.1).body(seg, 10)
-    white(g)
-    z = g.v[:, 2]
-    put(None, g, bones=names, power=6, mirror=mirror)
+# ================================================================ mane: three layers of long white locks with strands, and loose hairs over them
+HAIR = ('#7f7fba', '#dedcf2', '#ffffff')
+M0, M1 = np.array(MH), np.array(ML)
+ALL = mane0 + maneL + maneR
 
 
-up_ = (0, .55, .8)
-lock([np.array(p) + V(0, .02, .03) for p in MH], mane0, .150, .060, up_)
-lock([np.array(p) + V(.115, -.01 * i, -.02) for i, p in enumerate(MH)], mane0, .130, .055, up_, True)
-lock([np.array(p) + V(0, .0, .0) for p in ML], maneL, .130, .055, (.3, .5, .8), True)
-lock([V(.24, .02, 2.98), V(.48, .24, 2.84), V(.64, .42, 2.62), V(.70, .52, 2.38), V(.76, .58, 2.18)], maneL, .115, .050, (.5, .3, .8), True)
-lock([V(0, .20, 2.94), V(0, .46, 2.76), V(0, .62, 2.46), V(0, .70, 2.12), V(0, .74, 1.86)], mane0, .20, .05, up_)
-# side whiskers that frame the mask
-for i, (z, L) in enumerate(((2.90, .30), (2.76, .26))):
-    b = V(.27 - .03 * i, -.28, z)
-    put('head', white(blade(b, b + V(L * .62, .06, -L * (.55 + .45 * i)), .062, .034, (.4, -.9, .1), bend=(.05, 0, .02), side=(0, 0, 1)).body(12, 9)), mirror=True)
+def fall(a, L=1.0, lift=0.0, wave=0.0, n=9):
+    """The path of one lock: a runs from the right chain (-1) over the middle to the left one (1) and a little past them."""
+    q, k = V(np.sign(a) or 1, 1, 1), abs(a)
+    P = M0 * (1 - k) + M1 * k if k <= 1 else M1 + (M1 - M0) * (k - 1) * .75
+    P = cubic(np.linspace(0, 1, 5), P * q)(np.linspace(0, L, n))
+    t = np.linspace(0, 1, n)
+    out = unit(V(.55 * a, .60, .75))
+    P = P + out * (lift * np.minimum(t * 5, 1))[:, None] + V(1, 0, 0) * (wave * np.sin(t * 5.2 + 3 * a) * t)[:, None]
+    P[0] = P[0] * V(.80, 1, 1) + V(0, -.13, .05)            # the root lies under the helmet
+    return P, np.array([unit(out + V(.25 * a, .75, -.65) * x) for x in t])
+
+
+rows_ = ((9, 1.34, 1.00, -.045, .190, .050), (8, 1.16, .97, .010, .165, .046), (7, .92, .80, .058, .140, .040))
+for l_, (n, reach_, L, lift, W, th) in enumerate(rows_):
+    for i, a in enumerate(np.linspace(-reach_, reach_, n)):
+        e = L * (1 - .10 * ((i * 2 + l_) % 3) / 2)
+        P, N = fall(a, e, lift, .030)
+        put(None, hair(P, N, W, th, HAIR, 4, 7 * i + 31 * l_, .24, .46, .62, -.16), bones=ALL, power=6)
+for i, a in enumerate((-1.05, -.40, .25, .95)):
+    P, N = fall(a, .92, .085, .055)
+    put(None, loose(P, .0095, HAIR, .8), bones=ALL, power=6)
+# side locks that frame the mask
+for i, (z, L, x) in enumerate(((2.93, .34, .275), (2.82, .33, .255), (2.71, .28, .225))):
+    b = V(x, -.27, z)
+    t = np.linspace(0, 1, 8)[:, None]
+    P = b + V(L * .62, .04, 0) * t + V(0, 0, -L * (.55 + .30 * i)) * t ** 1.5 + V(.05, 0, .05) * np.sin(np.pi * t)
+    put('head', hair(P, unit(V(.45, -.85, .25)), .130, .042, HAIR, 4, 50 + i, .26, .40, .60, -.15), mirror=True)
 
 # ================================================================ the club, along -Y from the fist
 G = lambda y: (GR[0], GR[1] + y, GR[2])
@@ -1001,7 +1015,7 @@ m.stance({b: dict(rot=deg(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.s.get(b, 1)) fo
 
 
 # ================================================================ fire: petals of flame that open like his rose
-def flame(P, w, t, up, cols, seg=10, n=8, side=None):
+def flame(P, w, t, up, cols, seg=8, n=8, side=None):
     """One tongue of fire: a smooth pointed body with a clean colour from root to tip. The colours are lit from inside."""
     g = Skin(None, P, [(w * .55, t * .9), (w, t), (w * .80, t * .85), (w * .38, t * .6), (.006, .006)], up=np.cross(side, V(0, 0, 1)) if side is not None else up, side=side if side is not None else np.cross(up, unit(V(*P[-1]) - V(*P[0])))).body(seg, n)
     q = np.clip((g.v - V(*P[0])) @ unit(V(*P[-1]) - V(*P[0])) / np.linalg.norm(V(*P[-1]) - V(*P[0])), 0, 1)
@@ -1104,9 +1118,9 @@ for b, (x0, x1) in LV.items():
     fr_ = rounded([(x0 + .02, .10), (x1 - .02, .10), (x1 - .02, SH_), (x0 + .02, SH_)], .04, .60)
     out += lacquer(rope([(x, SY, z) for x, z in fr_], .042, 6, .30, True))
     for x, z in ((x0 + .02, .10), (x1 - .02, .10), (x1 - .02, SH_), (x0 + .02, SH_)):
-        out += gold(ball((.062, .062, .070), 10, 6).move(x, SY, z))
+        out += gold(ball((.062, .062, .070), 8, 5).move(x, SY, z))
     for x in (x0 + .12, x1 - .12):
-        out += lacquer(tube([(x, SY, .10), (x, SY, .035), (x, SY, .03)], [.038, .048, .052], 8, 2))
+        out += lacquer(tube([(x, SY, .10), (x, SY, .035), (x, SY, .03)], [.038, .048, .052], 7, 1))
     put(b, out)
 
 
@@ -1115,37 +1129,55 @@ def tiger(sg):
     S = Surf(lambda u, v: np.stack(np.broadcast_arrays(-sg * np.asarray(u, float), SY + sg * .020 + 0. * np.asarray(u, float), np.asarray(v, float)), -1), out=lambda P, u, v: np.broadcast_to(V(0, sg, 0), P.shape))
     ell = lambda x, z, a, b, n=12: [(x + a * math.cos(q), z + b * math.sin(q)) for q in np.linspace(0, 2 * np.pi, n, endpoint=False)]
     fur_, belly, stripe = paint('bone', '#d2601a', '#ff9e3c'), paint('bone', '#f0dcc4', '#fffaf0'), black
-    kw = dict(base=-.002, flow=True, step=.12, edge=.010, inner=2)
+    kw = dict(base=-.002, flow=True, step=.12, edge=.010, inner=1)
     sh = lambda o, t, **k: shell(S, o, t=t, **{**kw, **k})
     ln = lambda p, w, h=.016, lift=.0, **k: line_on(S, p, w, h, base=-.002, lift=lift, **{**dict(step=.09, prof=pr, sides=1), **k})
-    p = [red(sh(ell(.10, 1.42, .52, .52, 16), .008))]
-    # body behind, tail, forelegs
-    p += fur_(sh([(-.52, .40), (-.30, .26), (.30, .26), (.58, .40), (.66, .80), (.50, 1.12), (.10, 1.26), (-.34, 1.08), (-.56, .74)], .018))
-    p += fur_(line_on(S, [(.52, .42), (.74, .52), (.76, .84), (.64, 1.10), (.72, 1.36)], .13, .026, base=-.002, step=.07, prof=((0, 1), (.8, .9), (1, .35))))
-    for x, z in ((.755, .66), (.725, .92), (.67, 1.14)):
-        p += stripe(ln([(x - .062, z), (x, z + .02), (x + .062, z)], .045, .010, .022, step=.03, prof=((0, .6), (.5, 1), (1, .6))))
+    both_ = lambda o: o + [(-x, z) for x, z in o[-2:0:-1]]
+    up = lambda o, z0: [(x, z + z0) for x, z in o]
+    ang = dict(flow=False, r=.022, step=.07)            # corners stay corners
+    p = [red(sh(ell(.0, 1.36, .60, .60, 16), .008))]
+    # the body, coiled behind the head; the tail whips up
+    p += fur_(sh([(-.44, .42), (-.20, .24), (.34, .22), (.66, .34), (.74, .70), (.62, 1.04), (.20, 1.16), (-.30, 1.00), (-.50, .72)], .018))
+    p += fur_(line_on(S, [(.56, .36), (.77, .56), (.70, .92), (.76, 1.26), (.66, 1.56)], .115, .026, base=-.002, step=.09, sides=1, prof=((0, 1), (.8, .8), (1, .12))))
+    for x, z in ((.755, .66), (.715, .92), (.745, 1.18)):
+        p += stripe(ln([(x - .055, z - .02), (x, z + .02), (x + .055, z - .02)], .050, .010, .022, step=.04))
+    for a_, b_, c_ in (((.40, .98), (.52, .90), (.60, .74)), ((.44, .76), (.58, .68), (.68, .52)), ((.36, .54), (.50, .46), (.62, .34))):
+        p += stripe(ln([a_, b_, c_], .075, .012, .018))
+    # one paw planted, one raised to strike; claws out
+    for x0, z0, x1, z1 in ((.24, .72, .27, .30), (-.34, .74, -.56, .50)):
+        p += fur_(line_on(S, [(x0, z0), ((x0 + x1) / 2 - .05, (z0 + z1) / 2), (x1, z1)], .25, .040, base=-.002, step=.09, sides=1, prof=((0, .9), (1, .95))))
+        p += fur_(sh([(x1 - .16, z1 + .02), (x1 - .08, z1 + .11), (x1 + .08, z1 + .11), (x1 + .16, z1 + .02), (x1 + .12, z1 - .08), (x1 - .12, z1 - .08)], .062, step=.06))
+        p += stripe(ln([(x1 - .10, z1 + .17), (x1, z1 + .14), (x1 + .10, z1 + .17)], .045, .010, .040, step=.05))
+        for k in (-1.5, -.5, .5, 1.5):
+            cx = x1 + k * .068
+            p += ivory(sh([(cx - .026, z1 - .040), (cx + .026, z1 - .040), (cx - .010, z1 - .165)], .078, base=.02, inner=1, flow=False, r=.008, step=.05, edge=.006))
+    # the head: broad, ears laid back, ruff in points
+    hz = 1.12
     for q in (1, -1):
-        p += fur_(sh([(q * .16 - .13, .30), (q * .16 + .13, .30), (q * .17 + .12, .66), (q * .15 - .10, .66)], .036))
-        p += belly(sh(ell(q * .165, .270, .155, .085, 10), .050, step=.05))
-        for d_ in (-.05, .05):
-            p += stripe(ln([(q * .165 + d_, .235), (q * .165 + d_, .285)], .018, .006, .050, step=.03))
-        p += stripe(ln([(q * .30, .66), (q * .44, .62), (q * .56, .70)], .060, .012, .018), ln([(q * .30, .86), (q * .45, .84), (q * .55, .93)], .060, .012, .018), ln([(q * .32, .48), (q * .42, .43), (q * .52, .48)], .050, .012, .018))
-    # the head: large, round, roaring
-    hz = 1.02
+        p += fur_(sh(up([(q * .16, .28), (q * .30, .47), (q * .42, .40), (q * .36, .18)], hz), .040, r=.03, flow=False, step=.06))
+        p += stripe(sh(up([(q * .24, .30), (q * .31, .41), (q * .37, .37), (q * .34, .25)], hz), .050, r=.02, flow=False, step=.05, inner=1))
+    p += fur_(sh(up(both_([(0, .37), (.18, .34), (.32, .22), (.49, .13), (.40, -.01), (.52, -.13), (.39, -.20), (.44, -.36), (.25, -.36), (0, -.45)]), hz), .052, crown=.02, **ang))
     for q in (1, -1):
-        p += fur_(sh(ell(q * .30, hz + .33, .125, .120, 10), .040, step=.05)), belly(sh(ell(q * .30, hz + .325, .070, .066, 8), .050, step=.04))
-    p += fur_(sh([(0, hz + .38), (.22, hz + .34), (.38, hz + .14), (.42, hz - .06), (.30, hz - .28), (0, hz - .36), (-.30, hz - .28), (-.42, hz - .06), (-.38, hz + .14), (-.22, hz + .34)], .052, crown=.02))
+        p += belly(sh(up([(q * .24, -.03), (q * .38, -.05), (q * .49, -.135), (q * .36, -.195), (q * .41, -.335), (q * .24, -.31), (q * .19, -.17)], hz), .064, base=.03, **ang))
+    p += black(sh(up(both_([(0, -.09), (.17, -.11), (.215, -.22), (.15, -.375), (0, -.415)]), hz), .074, base=.03, step=.06))
+    p += red(sh(up(both_([(0, -.27), (.08, -.285), (.085, -.345), (0, -.385)]), hz), .084, base=.04, step=.05, inner=1))
     for q in (1, -1):
-        p += belly(sh(ell(q * .115, hz - .125, .140, .105, 10), .092, step=.05, base=.03))
-        p += belly(sh(ell(q * .185, hz + .165, .085, .050, 8), .080, step=.05, base=.03))
-        e = sh([(q * .070, hz + .035), (q * .130, hz + .012), (q * .225, hz + .075), (q * .160, hz + .098)], .104, step=.03, base=.04, inner=2)
-        p += black(sh([(q * .045, hz + .032), (q * .130, hz - .012), (q * .265, hz + .085), (q * .160, hz + .122)], .090, step=.04, base=.04, inner=2)), e.paint('#ffd348').use('glow:#ffc21a')
-        for z0, z1 in ((.05, .10), (-.06, -.04), (-.17, -.20)):
-            p += stripe(ln([(q * .24, hz + z0 - .01), (q * .33, hz + (z0 + z1) / 2 - .02), (q * .405, hz + z1)], .052, .012, .056, step=.04))
-        p += stripe(ln([(q * .050, hz + .22), (q * .100, hz + .285), (q * .175, hz + .315)], .046, .012, .066, step=.04))
-        p += belly(sh([(q * .120, hz - .185), (q * .165, hz - .185), (q * .148, hz - .285)], .100, r=.01, flow=False, step=.03, base=.03, inner=2))
-    p += stripe(ln([(0, hz + .345), (0, hz + .17)], .050, .012, .068, step=.04), sh([(-.13, hz - .20), (.13, hz - .20), (.09, hz - .285), (0, hz - .305), (-.09, hz - .285)], .078, step=.04, base=.03, inner=2))
-    p += red(sh([(-.075, hz - .035), (.075, hz - .035), (.030, hz - .095), (-.030, hz - .095)], .125, step=.035, base=.05, inner=2))
+        p += belly(sh(up([(q * .004, -.01), (q * .10, .0), (q * .205, -.065), (q * .215, -.140), (q * .11, -.160), (q * .010, -.125)], hz), .100, base=.04, step=.05))
+        for x, w, z0, z1 in ((.118, .040, -.135, -.300), (.045, .020, -.130, -.185)):
+            p += ivory(sh(up([(q * (x - w), z0), (q * (x + w), z0), (q * (x + w * .2), z1)], hz), .112, base=.05, inner=1, flow=False, r=.007, step=.04, edge=.006))
+        p += ivory(sh(up([(q * .070, -.395), (q * .135, -.375), (q * .112, -.265)], hz), .104, base=.05, inner=1, flow=False, r=.007, step=.04, edge=.006))
+        # narrow eyes under a hard brow
+        p += black(sh(up([(q * .045, .035), (q * .14, .050), (q * .30, .165), (q * .20, .185), (q * .09, .125)], hz), .078, step=.05, base=.03, inner=1))
+        e = sh(up([(q * .080, .062), (q * .15, .078), (q * .235, .148), (q * .15, .138)], hz), .096, step=.03, base=.04, inner=1)
+        p.append(e.paint('#ffd348').use('glow:#ffc21a'))
+        p += stripe(ln(up([(q * .030, .075), (q * .105, .175), (q * .20, .225), (q * .32, .235)], hz), .078, .018, .062, step=.05))
+        p += belly(ln(up([(q * .085, .235), (q * .17, .285), (q * .26, .275)], hz), .045, .012, .062, step=.05))
+        for o in ([(.30, .10), (.38, .085), (.46, .125)], [(.29, .005), (.37, -.005), (.44, .015)], [(.27, -.10), (.36, -.115), (.46, -.135)]):
+            p += stripe(ln(up([(q * x, z) for x, z in o], hz), .052, .012, .064, step=.05))
+        for x0, z0 in ((.035, .035), (.040, -.005)):   # the nose wrinkles in a snarl
+            p += stripe(ln(up([(q * x0, z0), (q * (x0 + .045), z0 + .012), (q * (x0 + .085), z0 - .012)], hz), .020, .008, .100, step=.03))
+    p += stripe(ln(up([(0, .345), (0, .15)], hz), .044, .012, .070, step=.06), ln(up([(-.085, .315), (0, .285), (.085, .315)], hz), .040, .012, .070, step=.05), ln(up([(-.065, .235), (0, .210), (.065, .235)], hz), .036, .012, .070, step=.05))
+    p += red(sh(up(both_([(0, .022), (.080, .018), (.045, -.045), (0, -.062)]), hz), .126, step=.04, base=.05, inner=1))
     put('fx_scr', p)
     stem = paint('bone', '#1f1f58', '#5055b0')
     for b, (x0, x1) in LV.items():
@@ -1156,10 +1188,10 @@ def tiger(sg):
             out += stem(line_on(S, [(c + dx, .18), (c + dx + .02, .95), (c + dx, top)], .070, .016, base=-.002, step=.30, sides=1, prof=((0, 1), (1, .7))))
             for z in (.55, .95, 1.35):
                 out += gold(line_on(S, [(c + dx - .038, z), (c + dx + .062, z)], .030, .012, base=0, lift=.012, step=.05, sides=1))
-        for x, z, a_ in ((-.12, 1.50, 35), (.02, 1.28, 150), (.08, 1.74, 40), (-.04, 1.08, 160)):
+        for x, z, a_ in ((-.12, 1.50, 35), (.02, 1.28, 150), (.08, 1.74, 40), (-.04, 1.08, 160))[:4 if sg < 0 else 2]:
             q = math.radians(a_)
             out += stem(ln([(c + x, z), (c + x + .13 * math.cos(q), z + .13 * math.sin(q) + .02), (c + x + .27 * math.cos(q), z + .22 * math.sin(q))], .080, .016, prof=((0, .2), (.35, 1), (1, .08))))
-        out += red(sh([(c + .16, .22), (c + .27, .22), (c + .27, .33), (c + .16, .33)], .020, flow=False, r=.015, step=.08, inner=2))
+        out += red(sh([(c + .16, .22), (c + .27, .22), (c + .27, .33), (c + .16, .33)], .020, flow=False, r=.015, step=.08, inner=1))
         put(b, out)
 
 
