@@ -256,7 +256,7 @@ def window(w=.15, h=.26, fr=.018):
     return pane, f + sill + bar + cross
 
 
-def roll(r, h, lobes=2, turns=2.2, seg=8, rows=16):
+def roll(r, h, lobes=2, turns=2.2, seg=8, rows=14):
     """A rolled wafer: the sheet's edge winds up the outside; the paint follows the mesh, so the border is crisp."""
     n = lobes * seg
     a = np.arange(n) * TAU / n
@@ -695,10 +695,10 @@ def ribbon(p, side, w, al, c0, c1):
 # The shot: a great cherry, two cords of spun sugar round its path.
 K = 3.0
 add = fxbone('shot', K)
-add(cherry(.46, True, seg=26))
+add(cherry(.46, True, seg=24))
 add = fxbone('trail', K)
 for k in range(3):
-    s = np.linspace(0, 1, 30)
+    s = np.linspace(0, 1, 26)
     a = TAU * k / 3 + s * 1.5 * TAU
     rr = np.interp(s, [0, .12, .5, 1], [.42, .46, .34, .10])
     pth = np.stack([rr * np.sin(a), s * 2.6, rr * np.cos(a)], 1)
@@ -763,13 +763,13 @@ add(ball(.42, 12, 7).paint('#fff8e0', alpha=1).use('fx'))
 for i in range(10):
     a = TAU * i / 10
     d = A(math.sin(a), 0, math.cos(a))
-    add(tube([d * .36, d * (.62 if i % 2 else .78), d * (.86 if i % 2 else 1.18)], [.05, .10, .125 if i % 2 else .15], 8, 3).grad('#fff3c4', '#ffb3d2' if i % 2 else '#ffd27a', d).use('fx'))
+    add(tube([d * .36, d * (.62 if i % 2 else .78), d * (.86 if i % 2 else 1.18)], [.05, .10, .125 if i % 2 else .15], 7, 2).grad('#fff3c4', '#ffb3d2' if i % 2 else '#ffd27a', d).use('fx'))
 add = fxbone('wave')
 add([annulus([.62, .90, .97, 1.0], ['#ff9fc8', '#ffc4dc', '#ffffff', '#ffffff'], [0, .6, .95, 0], 72).rot(90, 0, 0)])
 
 # Defence: frosting poured over the whole castle. Rings of the dome ride on bones that slide down its profile.
 DN = 13
-DRX, DRY, DZ, DP = 1.84, 2.08, 2.86, 2.7
+DRX, DRY, DZ, DP = 1.91, 2.13, 2.86, 2.7
 
 
 def dome(s):
@@ -1005,8 +1005,8 @@ def idle(f):
     t = f / IL
     s, k = math.sin(TAU * t), (1 - math.cos(TAU * t)) / 2
     c = dict(REST)
-    c.update(loc=(0, 0, -.030 * k), rot=(.4 * k, 0, 0), neck=(1.6 * s, 0, 1.8 * s), head=(-2.2 * math.sin(TAU * t - .5) - 2.2 * math.sin(.5), 1.6 * s, 3.0 * s), tail=(7 * math.sin(TAU * 2 * t), 3 * k, 9 * (math.sin(TAU * 2 * t - 1) + math.sin(1)) * k),
-             sq=[.007 * (math.sin(TAU * t - .5 * i) + math.sin(.5 * i)) for i in range(7)], nod=[.35 * (math.sin(TAU * t - .4 * i) + math.sin(.4 * i)) for i in range(7)],
+    c.update(loc=(0, 0, -.030 * k), rot=(.4 * k, 0, 0), neck=(1.8 * s, 0, 2.6 * s), head=(-2.2 * math.sin(TAU * t - .5) - 2.2 * math.sin(.5), 2.2 * s, 4.0 * s), tail=(7 * math.sin(TAU * 2 * t), 3 * k, 9 * (math.sin(TAU * 2 * t - 1) + math.sin(1)) * k),
+             sq=[.010 * (math.sin(TAU * t - .5 * i) + math.sin(.5 * i)) for i in range(7)], nod=[.35 * (math.sin(TAU * t - .4 * i) + math.sin(.4 * i)) for i in range(7)],
              lid=.10 * k + max(math.exp(-((f - 52) / 2.2) ** 2), math.exp(-((f - 60) / 2.0) ** 2) * .9), brow=.4 * k)
     return assemble(f, c)
 
@@ -1105,7 +1105,7 @@ def attack(f):
         fxkey(P, 'gel', r * min(s * 1.2, 1) if u < .99 else 0, GOAL + A(0, 0, .1 + .7 * u - 1.9 * u * u), Q(0, 0, 25 * u))
     if HIT <= f <= HIT + 26:
         u = f - HIT
-        r = pchip({0: .35, 2: .85, 5: 1.05, 12: 1.12, 17: 1.08, 26: .10}, u)
+        r = pchip({0: .35, 2: .85, 5: 1.05, 12: 1.12, 17: 1.08, 26: .03}, u)
         h = pchip({0: .30, 2: 1.15, 5: 1.55, 9: 1.35, 15: .72, 20: .40, 26: .04}, u)
         fxkey(P, 'crown', (r, r, h), CEN)
     if HIT <= f <= HIT + 12:
@@ -1142,7 +1142,7 @@ def defend_c(f):
 
 
 DFW = wobble(defend_c, DL, gain=.7)
-COLLAR = A(0, -2.05, .70)
+COLLAR = A(0, -2.10, .70)
 FLOW = {4: 0, 7: .20, 10: .46, 13: .74, 16: 1.0, 74: 1.0}
 MELT = {0: 0, 54: 0, 58: .30, 62: .66, 66: .93, 68: 1.0, 74: 1}
 
