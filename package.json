@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sheet": "node tools/sheet.mjs"
+    "sheet": "node tools/sheet.mjs",
+    "test": "node --test game/*.test.js"
   },
   "devDependencies": {
     "three": "0.186.1"
