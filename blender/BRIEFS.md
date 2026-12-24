@@ -99,6 +99,107 @@ ATK / DEF are the card values. Heights are what the design should measure in Ble
   glowing heart in one pan and a feather in the other, and two falcon-wing plates behind the shoulders. Attack: lifts the scales, they
   tip, a door of light opens and a column of golden sand with a jackal's head runs to the target. Defend: a pyramid of light rises.
 
+# Third wave: four new decks, 24 monsters
+
+The game now has ten decks, each with its own way of playing. The four new decks start with two small, two medium and two ace
+monsters. The same rules hold: smooth surfaces first, every design our own, silhouettes that differ strongly inside a deck.
+
+## Undead (plays from the graveyard: its monsters come back)
+
+Design language: smooth polished bone, pale ghost fire in teal, tattered but clean cloth in even folds, old bronze. Eerie and charming,
+never gory.
+
+- **skullip** "Skullip, Lantern Pup". DARK, level 3, 1300 / 1100, melee, small, 1.3 m. A skeleton puppy: big round smooth skull, floppy
+  bone ears, and a ribcage that is a little lantern with a teal flame inside; a collar with a key. Attack: digs into the ground, pops up in
+  front of the target and bites with a ghost jaw twice his size. Defend: buries himself so that only a small round gravestone shows.
+- **wraithel** "Wraithel, Bell Ghost". DARK, level 4, 1600 / 1400, ranged, small, 1.7 m. A small ghost in a flowing sheet with an even
+  scalloped hem who wears a heavy bronze bell as a hat; two big calm eyes shine under the rim. Attack: swings the bell, rings of sound
+  grow and strike as a chime of light. Defend: drops the bell over the whole body; it hums with a ring of runes.
+- **gravemir** "Gravemir, Tomb Sentinel". EARTH, level 5, 2100 / 2300, melee, medium, 2.5 m. A broad skeleton knight in rounded moss-
+  green armour whose shield is a tall arched gravestone and whose weapon is a halberd made from a spade. A raven feather plume. Attack: a
+  wide scooping sweep, then the flat of the spade slams down and ghost hands of light burst from the floor. Defend: plants the stone.
+- **mortiva** "Mortiva, Bone Weaver". DARK, level 6, 2300 / 1800, ranged, medium, 2.6 m. A tall lady with a half-moon mask, a wide round
+  skirt like a spinning bobbin wound with shining thread, and four slim arms that hold needles of bone; a great spool floats behind her.
+  Attack: throws four needles, the threads pull tight round the target like a net and flash. Defend: spins a cocoon of thread.
+- **mammorth** "Mammorth, Bone Titan". WATER, level 7, 2800 / 2100, melee, ace, 3.4 m. A giant skeleton mammoth: smooth domed skull, huge
+  curling tusks with gold rings, a cathedral of ribs with cold blue fire inside, a mantle of soft long hair over the shoulders. Attack:
+  rears and slams both feet, tusks sweep up, a ridge of ice runs forward. Defend: lowers the skull, tusks cross, a frost wall.
+- **charonyx** "Charonyx, Ferryman of the Grey River". DARK, level 8, 2700 / 2700, ranged, ace, 3.6 m. A giant hooded ferryman who stands
+  in a slim boat of polished bone that floats on a pool of mist; face a smooth silver mask, a long oar with a lantern at the end, coins on
+  chains. Attack: dips the oar, a river of spirits in one flowing band floods the target. Defend: the boat turns side on, a gate of mist closes.
+
+## Garden (plays with thorns: the rival loses a little life every turn)
+
+Design language: petals, leaves, glossy beetle shells; fresh colours, big soft shapes, dew drops, no brown clutter.
+
+- **bramblit** "Bramblit, Thorn Hare". EARTH, level 3, 1300 / 1300, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
+  long leaf ears, a rosebud tail, and a coat edged with a few big smooth thorns. Leaf green, rose red, cream. Attack: three quick hops, a
+  spinning kick with a whip of rose vine. Defend: curls up, and a rose closes round him.
+- **pollenna** "Pollenna, Dandelion Fairy". WIND, level 4, 1500 / 1500, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
+  petals who hangs from a huge dandelion clock like a parasol, with round leaf wings. Attack: blows, seeds sail out in a spiral and burst
+  as small suns. Defend: the clock folds down round her as a silver globe.
+- **snaptrix** "Snaptrix, Flytrap Matron". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic
+  pot that walks on root legs: one big head with long lashes of soft teeth, two smaller heads as hands, a necklace of dew pearls. Lime,
+  hot pink, blue-and-white pot. Attack: inhales, spits three nectar balls that burst into clinging petals. Defend: sinks into the pot, lid on.
+- **mantissa** "Mantissa, Orchid Duelist". WIND, level 6, 2400 / 1700, melee, medium, 2.6 m. An orchid mantis as a fencer: petal-shaped
+  limbs in white and pink, a skirt of orchid petals, two long curved forearm blades, slender neck and a proud triangular head. Attack: a low
+  bow, then a cross cut so fast that petals hang in the air before the blow shows. Defend: blades cross, petals whirl in a ring.
+- **scarabront** "Scarabront, Jewel Colossus". EARTH, level 7, 2700 / 2700, melee, ace, 3.3 m. A giant horned beetle who walks upright: a
+  shell like cut emerald with gold seams, a great forked horn, thick rounded arms, small clean wings under the shell. Attack: opens the
+  shell, wings blaze, he charges and tosses the target with the horn. Defend: kneels and turns his back, the shell shines like a gem.
+- **sylvagrand** "Sylvagrand, Heart of the Old Forest". EARTH, level 8, 2800 / 2900, ranged, ace, 3.8 m. A walking tree giant: smooth
+  silver-green bark in long flowing lines, a wide round crown of soft leaf clouds with blossoms, a beard of wisteria, one golden heart that
+  glows in the open chest. Attack: plants both fists, roots of light run along the floor and rise as a blooming spear. Defend: roots braid
+  into a living wall.
+
+## Dino (plays with raw force: its attacks trample through defence)
+
+Design language: smooth powerful bodies, bold painted patterns in two or three flat colours, polished horn, simple tribal gear. No tiny scales.
+
+- **pipraptor** "Pipraptor, Egg Runner". WIND, level 4, 1800 / 900, melee, small, 1.5 m. A young raptor who still wears the top half of
+  his spotted egg as a helmet; big eyes, long tail, one large curved claw on each foot, a few broad feathers on the arms. Coral and
+  turquoise. Attack: a zigzag dash with after-images, then a flying double kick. Defend: ducks into the closed egg, which rocks.
+- **domelet** "Domelet, Rock Butter". EARTH, level 4, 1700 / 1400, melee, small, 1.6 m. A stocky dome-headed dinosaur whose skull is a
+  mirror-smooth marble boulder with a painted star, on a round body with small arms and a serious face. Plum and sand. Attack: scrapes the
+  ground, charges, one ringing headbutt with rings of shock. Defend: lowers the dome, blows glance off it with a flash.
+- **ankylord** "Ankylord, Siege Tail". EARTH, level 5, 2000 / 2700, melee, medium, 2.2 m, long and wide. A low fortress of a dinosaur with
+  rows of large rounded shell plates like a tortoise in jade and gold, and a tail that ends in a boulder mace with a gold band. Attack:
+  turns, the tail winds up and comes over the top like a catapult. Defend: digs in, plates lock with lines of light.
+- **pterastorm** "Pterastorm, Cliff Reaver". WIND, level 6, 2400 / 1600, ranged, medium, 2.6 m, wide wings. A pterosaur with a long sail
+  crest in sunset colours, smooth broad wing skins with one bold eye pattern each, and a short fur collar. Attack: climbs, folds, one beat
+  sends two crescent blades of wind that cross on the target. Defend: wraps the wings round itself inside a whirlwind.
+- **tricerion** "Tricerion, Sunfrill King". FIRE, level 7, 2700 / 2500, melee, ace, 3.1 m. A massive three-horned king whose frill is a
+  painted sun disc with rounded rays, gold caps on the horns, a woven saddle cloth, heavy calm eyes. Attack: the sun on the frill lights up
+  ray by ray, he charges as a comet of light, horns up. Defend: plants the frill as a shield, the sun turns before it.
+- **spinarok** "Spinarok, Tide Tyrant". WATER, level 8, 3100 / 1900, melee, ace, 3.7 m. A towering river tyrant with a sail as high as he
+  is, striped like a storm sky in deep blue, white and orange, a long narrow jaw, thick forearms with hooked claws. Attack: the sail glows from
+  front to back, he lunges and bites with two walls of water that crash together. Defend: turns the sail forward, a wave rises behind it.
+
+## Shadow (plays from hiding: its set monsters strike from ambush)
+
+Design language: folk tale tricksters and ninja; night indigo, paper white, vermilion; ink, smoke, paper charms, crescent moons. Clean
+brush-like curves.
+
+- **inkit** "Inkit, Paper Cat". DARK, level 3, 1400 / 1300, melee, small, 1.3 m. A sleek cat of living ink with a white paper mask, a
+  vermilion cord with a bell, and a tail that is a calligraphy brush. Attack: melts into a pool, glides, leaps out and paints one great
+  brush stroke through the target. Defend: folds into a paper screen with a cat painted on it.
+- **tanukage** "Tanukage, Leaf Trickster". EARTH, level 4, 1600 / 1500, ranged, small, 1.5 m. A round raccoon-dog ninja with a leaf on his
+  head, a striped scarf, a big belly drum and a straw hat on the back. Attack: slaps the drum, three round smoke bombs hop and burst into
+  leaves. Defend: turns into a stone lantern with a tail.
+- **kagerune** "Kagerune, Moon Fang". DARK, level 5, 2200 / 1600, melee, medium, 2.4 m. A lean wolf ninja in wrapped indigo cloth with
+  smooth plates, twin crescent sickles joined by a silver chain and a very long scarf that flows like smoke. Attack: vanishes, appears
+  beside the target, two crossing crescents of moonlight. Defend: a full moon rises behind the crossed sickles.
+- **gekkora** "Gekkora, Thousand Kunai". WIND, level 6, 2300 / 1900, ranged, medium, 2.4 m. A chameleon master with big turning eyes, a
+  curled tail, smooth skin whose colour bands wander, a wide sash and a giant scroll on the back. Attack: unrolls the scroll, rows of
+  throwing knives rise from the painted signs and fly as a fan. Defend: turns to glass, only the outline shimmers, a log takes his place.
+- **corvaine** "Corvaine, Raven Regent". DARK, level 7, 2600 / 2300, ranged, ace, 3.2 m. A raven lord in a cloak of broad glossy feathers
+  with violet shine, a high collar, a gold beak mask, and a war fan as wide as he is tall. Attack: one sweep of the fan, a flock of paper
+  ravens becomes a black crescent. Defend: closes the cloak, feathers stand in a round wall of eyes of light.
+- **onibara** "Onibara, Masked Shogun". FIRE, level 8, 3000 / 2300, melee, ace, 3.6 m. An ogre warlord in big rounded lacquer armour, deep
+  vermilion with black cords and gold, a horned full mask with a wide grin, a white mane, a studded iron club wrapped in paper charms.
+  Attack: stamps like a wrestler, the charms burn off, the club falls with a pillar of red fire. Defend: a wall of folding screens snaps
+  open before him, painted with a tiger.
+
 ## Delivery
 
 1. Work on one monster at a time, start to finish, in rounds: silhouette, head, layers, colour, animation, effects, card art.

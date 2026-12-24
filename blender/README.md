@@ -128,6 +128,10 @@ tell the role at a glance: more layers, a bigger crest and grander effects as th
 | Tech | Hard surface, panel lines, neon light lines, holograms | ignis07, nullblade, voltlynx, tyrannode, arachnode, apix |
 | Sports | Beast athletes in bold team kit: padding, laces, numbers, stripes, oversized gear. Heroic and funny | gridrhino, slapshot, kitsune, uppercroc, clobberack, boundra |
 | Myth | Classical legend: stone, gold, feathers | solhart, gorrath, zephrax, anubrax, vipera, gargolet |
+| Undead | Polished bone, teal ghost fire, bronze. Eerie and charming | mammorth, charonyx, gravemir, mortiva, skullip, wraithel |
+| Garden | Petals, leaves, glossy shells, dew | sylvagrand, scarabront, mantissa, snaptrix, pollenna, bramblit |
+| Dino | Smooth powerful bodies, bold painted patterns | spinarok, tricerion, pterastorm, ankylord, pipraptor, domelet |
+| Shadow | Folk tale tricksters and ninja: ink, paper, moon | onibara, corvaine, gekkora, kagerune, tanukage, inkit |
 
 ## What the first monsters taught us
 
