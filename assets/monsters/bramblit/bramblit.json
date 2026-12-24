@@ -14,7 +14,7 @@
   "lore": "The gardener planted one rose to keep the hares away. By midsummer the rose had grown ears, and it has kept the gardener away ever since.",
   "model": "bramblit.glb",
   "art": "bramblit_art.png",
-  "tris": 119500,
+  "tris": 119104,
   "bones": 61,
   "size": [
     0.99,
@@ -40,6 +40,10 @@
       "seconds": 2.533,
       "loop": false,
       "hit": 1.1
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
     },
     "defend": {
       "seconds": 2.067,
