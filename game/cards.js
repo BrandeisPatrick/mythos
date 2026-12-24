@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DECK, ELEMENT, BASE, short, scene, artOf, emblemOf } from '../viewer/look.js';
+import { pieces } from '../viewer/signs.js';
 
 const DIR = 'assets/cards/', W = 437, H = 636, U = W / 5.9, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; // the units of blender/card.py
-const SIGN = { atk: 'M20.5 3.5l-1 5.2-9 9-4.2-4.2 9-9zM4 13l7 7M7 17l-3.5 3.5', def: 'M12 3l7.5 2.6v5.7c0 4.7-3.2 7.9-7.5 9.7-4.3-1.8-7.5-5-7.5-9.7V5.6z', spell: 'M12 3l2.1 6.900L21 12l-6.900 2.100L12 21l-2.100-6.900L3 12l6.900-2.100z', trap: 'M5 5h14v14H5zM12 7.500l3 4.500-3 4.500-3-4.500z' };
+const SIGN = { atk: 'M20.5 3.5l-1 5.2-9 9-4.2-4.2 9-9zM4 13l7 7M7 17l-3.5 3.5', def: 'M12 3l7.5 2.6v5.7c0 4.7-3.2 7.9-7.5 9.7-4.3-1.8-7.5-5-7.5-9.7V5.6z', spell: 'M12 3l2.1 6.900L21 12l-6.900 2.100L12 21l-2.100-6.900L3 12l6.900-2.100z', heart: 'M12 20.500C5 15.500 3 12.200 3 8.900 3 6.200 5.100 4 7.700 4c1.700 0 3.300.9 4.300 2.400C13 4.900 14.600 4 16.300 4 18.900 4 21 6.200 21 8.900c0 3.300-2 6.600-9 11.600z', trap: 'M5 5h14v14H5zM12 7.500l3 4.500-3 4.500-3-4.500z' };
 const mixed = (a, b, k) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
 export const THICK = 0.05;
 const GLOW = 0.3; // the picture stays readable in the shade
@@ -42,7 +43,11 @@ export function createCards(loader, { small = false } = {}) {
       if (x.slug) {
         g.font = '700 54px Grenze, Georgia, serif'; g.lineWidth = 6; g.strokeStyle = '#1b203680'; g.strokeText(x.level, cx, cy + 2); g.fillStyle = '#fff'; g.fillText(x.level, cx, cy + 2);
         g.fillStyle = '#1b2036'; g.font = '700 50px Grenze, Georgia, serif'; g.fillText(x.atk, X(-1.0), Y(-3.53)); g.fillText(x.defense, X(1.42), Y(-3.53)); sign('atk', X(-2.02), Y(-3.5), 34, '#1b2036'); sign('def', X(0.42), Y(-3.5), 32, '#1b2036');
-      } else { sign(x.trap ? 'trap' : 'spell', cx, cy, 50, '#1b2036'); for (const e of [-1.25, 1.25]) sign(x.trap ? 'trap' : 'spell', X(e), Y(-3.5), 38, own); }
+      } else { sign(x.trap ? 'trap' : 'spell', cx, cy, 50, '#1b2036'); 
+        const bits = pieces(x, x.deck).map((q) => ({ ...q, ink: q.them ? '#b3261e' : '#1b2036' })), room = 4.3 * U; let size = 58; // the effect in a word or a number, as on the card in the hand
+        const wide = () => { g.font = `700 ${size}px Grenze, Georgia, serif`; return bits.reduce((n, q) => n + (q.sign ? size * 0.95 : 0) + g.measureText(q.text).width + size * 0.3, -size * 0.3); }; while (wide() > room && size > 24) size -= 2;
+        let at = W / 2 - wide() / 2; g.textAlign = 'left'; for (const q of bits) { if (q.sign) { sign(q.sign, at + size * 0.4, Y(-3.5), size * 0.78, q.ink); at += size * 0.95; } g.fillStyle = q.ink; g.fillText(q.text, at, Y(-3.53)); at += g.measureText(q.text).width + size * 0.3; } g.textAlign = 'center';
+      }
       t.needsUpdate = true;
     };
     draw(); Promise.all([image(body ? scene(x.deck, ace) : artOf(x.kind, x.deck)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : body && image(emblemOf(x.deck)), image(`${DIR}${ace ? 'ace' : 'front'}.webp`), document.fonts?.load?.('700 38px Grenze').catch(() => {})]).then(([far, near, over]) => draw(far, near, over));
