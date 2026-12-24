@@ -14,11 +14,11 @@ A = lambda *a: np.array(a, float)
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 sin, cos, pi = np.sin, np.cos, np.pi
 
-WINE0, WINE1, WINE2 = '#52091f', '#8c1a35', '#b52c45'
+WINE0, WINE1, WINE2 = '#33166e', '#5e34ac', '#8450d6'
 CREAM0, CREAM1 = '#f0cf9c', '#fff3d8'
 EMBER0, EMBER1, EMBER2 = '#e8481a', '#ff8a2a', '#ffd272'
 GOLD0, GOLD1 = '#b86a1e', '#ffcf6b'
-INK = '#4a0a1c'
+INK = '#2c1050'
 GLOW = 'glow:#ff8a2a'
 
 
@@ -196,9 +196,9 @@ def robe_w(g):
     return g
 
 
-Nseg = 100
+Nseg = 80
 ang = np.linspace(0, 2 * pi, Nseg, endpoint=False)
-zs = np.concatenate([np.linspace(.85, .5, 9), np.linspace(.48, .055, 19)])
+zs = np.concatenate([np.linspace(.85, .5, 9), np.linspace(.48, .055, 17)])
 rows = [robe(ang, z) for z in zs] + [robe(ang, .047, -.008), robe(ang, .055, -.018)] + \
        [robe(ang, z, -.02) for z in np.linspace(.09, .40, 7)]
 g = rings(rows)
@@ -367,17 +367,17 @@ for q in (1, -1):
 for q, n in ((1, '.L'), (-1, '.R')):
     p = [(q * .20, -.045, 1.10), (q * .262, -.06, 1.085), (q * .30, -.075, 1.02), (q * .285, -.085, .955), (q * .325, -.095, .905)]
     m.bone('lock' + n, p[0], p[3], 'head')
-    m.add(tube(p, [.03, .04, .036, .024, 0], 12, 5, cap='flat').grad(EMBER2, EMBER0, 'z', .92, 1.1).use(GLOW), 'lock' + n)
+    m.add(tube(p, [.03, .04, .036, .024, 0], 12, 5, cap='flat').grad(EMBER2, EMBER0, 'z', .92, 1.1).use('skin').surface('smooth'), 'lock' + n)
     p = [(q * .20, .03, 1.10), (q * .27, .04, 1.07), (q * .31, .05, 1.00), (q * .345, .055, .97)]
-    m.add(tube(p, [.028, .034, .022, 0], 12, 5, cap='flat').grad(EMBER1, EMBER0, 'z', .97, 1.1).use(GLOW), 'lock' + n)
+    m.add(tube(p, [.028, .034, .022, 0], 12, 5, cap='flat').grad(EMBER1, EMBER0, 'z', .97, 1.1).use('skin').surface('smooth'), 'lock' + n)
 
 # A flame ponytail: what she shows to whoever stands behind her.
 pt = [(0, .185, 1.030), (0, .32, 1.045), (.02, .475, .985), (-.02, .575, .865), (.03, .660, .735), (-.01, .780, .630)]
 pony = m.chain('pony', [pt[0], pt[2], pt[3], pt[5]], 'head')
-m.add(tube(pt, [.045, .085, .108, .090, .050, 0], 14, 5, cap='flat').grad('#ff9226', '#c42408', 'z', 1.0, .66).use(GLOW), bones=pony, power=5)
+m.add(tube(pt, [.045, .085, .108, .090, .050, 0], 14, 5, cap='flat').grad(EMBER2, EMBER0, 'z', .62, 1.06).use('skin').surface('smooth'), bones=pony, power=5)
 for q in (1, -1):
     o = [(q * .02, .24, 1.03), (q * .09, .38, 1.01), (q * .14, .48, .92), (q * .12, .55, .83), (q * .19, .64, .76)]
-    m.add(tube(o, [.035, .058, .055, .032, 0], 10, 4, cap='flat').grad('#f06414', '#c42408', 'z', 1.0, .78).use(GLOW), bones=pony, power=5)
+    m.add(tube(o, [.035, .058, .055, .032, 0], 10, 4, cap='flat').grad(EMBER1, EMBER0, 'z', .72, 1.04).use('skin').surface('smooth'), bones=pony, power=5)
 m.add(ring(.052, .017, 24, 8).aim((0, .222, 1.034), (0, 1, .1)).paint(GOLD1).use('metal'), 'head')
 
 # ---------------------------------------------------------------- hat (modelled upright, then set back on the head)
@@ -594,7 +594,20 @@ def page_w(g, q):
 for q, bn in ((1, 'bookA'), (-1, 'bookB')):
     side = lambda g: (g if q > 0 else g.mirrored()).move(*BC)
     cx = BT + BW / 2
-    cv = extrude(rrect(BT - .01, BT + BW, -BH / 2, BH / 2, .05), .036, .012).grad(WINE0, WINE2, (.4, 0, 1), -.6, 1.2).use('skin').surface('smooth')
+    # The cover is stitched from nested outlines: round edges, no fans of thin triangles at the corners.
+    def ol(d, y):
+        o_ = rrect(BT - .01 + d, BT + BW - d, -BH / 2 + d, BH / 2 - d, .05 - d * .1)
+        p_ = []
+        for k_ in range(24):       # points that spread slowly along the straight sides keep the corners calm when rounded
+            a_, b_ = o_[k_], o_[(k_ + 1) % 24]
+            p_ += [a_ + (b_ - a_) * t for t in ((0, .02, .06, .15, .35, .65, .85, .94, .98) if k_ % 6 == 5 else (0,))]
+        p_ = np.array(p_)
+        return np.stack([p_[:, 0], np.full(len(p_), y), p_[:, 1]], 1)
+    cv = rings([ol(.26, -.018), ol(.10, -.018), ol(.03, -.018), ol(.010, -.018), ol(.0, -.010), ol(.0, .010), ol(.010, .018), ol(.03, .018), ol(.10, .018), ol(.26, .018)], True, 180)
+    c_ = np.array([BT + BW / 2, 0, 0])
+    if ((cv.v - c_) * cv.normals()).sum() < 0:
+        cv.f = [t[::-1] for t in cv.f]
+    cv.grad(WINE0, WINE2, (.4, 0, 1), -.6, 1.2).use('skin').surface('smooth')
     m.add(side(cv), bn)
     m.add(side(path_tube(rrect(BT + .055, BT + BW - .055, -BH / 2 + .055, BH / 2 - .055, .05), .020, .0115).paint(GOLD1).use('metal')), bn)
     m.add(side(path_tube(rrect(BT + .10, BT + BW - .10, -BH / 2 + .10, BH / 2 - .10, .11), .019, .0085).paint(EMBER1).use('skin').surface('smooth')), bn)
@@ -602,9 +615,14 @@ for q, bn in ((1, 'bookA'), (-1, 'bookB')):
         x, z = (BT + BW + .008, BT - .012)[sx == 0], sz * (BH / 2 + .008)
         u = -1 if sx else 1
         L = .17 if sx else .11
-        o = [(0, 0), (L, 0), (L * .86, .045), (L * .55, .062), (.075, .075), (.062, L * .55), (.045, L * .86), (0, L)]
+        o = [(.012, .0), (.05, 0), (L * .6, 0), (L * .93, .0), (L * .98, .02), (L * .90, .05), (L * .52, L * .52), (.05, L * .90), (.02, L * .98), (0, L * .93), (0, L * .6), (0, .05), (0, .012)]
         o = np.array(o) * [u, -sz] + [x, z]
-        m.add(side(extrude(o, .062, .010).paint(GOLD1).use('metal')), bn)
+        c_ = o.mean(0)
+        lay = lambda t, y: np.stack([(c_ + (o - c_) * t)[:, 0], np.full(len(o), y), (c_ + (o - c_) * t)[:, 1]], 1)
+        g = rings([lay(t, y) for t, y in ((.45, -.033), (.80, -.033), (.93, -.031), (1, -.022), (1, .022), (.93, .031), (.80, .033), (.45, .033))], True, 180)
+        if ((g.v - [c_[0], 0, c_[1]]) * g.normals()).sum() < 0:
+            g.f = [t[::-1] for t in g.f]
+        m.add(side(g.paint(GOLD1).use('metal')), bn)
     # Medallion on the outer face: gold ring, dark field, burning flame, eight pearls.
     face_ = lambda g: g.rot(0, 0, 180).move(cx, .019, 0)
     m.add(side(face_(ring(.262, .020, 48, 8).rot(90, 0, 0)).paint(GOLD1).use('metal')), bn)
@@ -645,9 +663,14 @@ for q, bn in ((1, 'bookA'), (-1, 'bookB')):
 
 # Spine: a round back with four gold bands.
 b = np.linspace(0, pi, 15)
-sp = [np.array([(BT * 1.06 * cos(t), .004 + .062 * sin(t), z) for t in b] + [(-BT * .98, -.014, z), (BT * .98, -.014, z)]) for z in
-      (-BH / 2, -BH / 2 + .02, BH / 2 - .02, BH / 2)]
-m.add(rings(sp, True).move(*BC).grad(WINE0, WINE2, 'z').use('skin').surface('smooth'), 'book')
+sec = np.array([(BT * 1.06 * cos(t), .004 + .062 * sin(t)) for t in b] + [(BT * q, -.014) for q in (-.98, -.5, 0, .5, .98)])
+sc = sec.mean(0)
+sp = [np.column_stack([(sc + (sec - sc) * k)[:, 0], (sc + (sec - sc) * k)[:, 1], np.full(len(sec), z)]) for k, z in
+      ((.35, -BH / 2), (.80, -BH / 2), (.96, -BH / 2 + .006), (1, -BH / 2 + .022), (1, -BH / 2 + .05), (1, -BH / 2 + .13), (1, -BH / 2 + .4), (1, BH / 2 - .4), (1, BH / 2 - .13), (1, BH / 2 - .05), (1, BH / 2 - .022), (.96, BH / 2 - .006), (.80, BH / 2), (.35, BH / 2))]
+spine = rings(sp, True, 180)
+if ((spine.v - spine.v.mean(0)) * spine.normals()).sum() < 0:
+    spine.f = [t[::-1] for t in spine.f]
+m.add(spine.move(*BC).grad(WINE0, WINE2, 'z').use('skin').surface('smooth'), 'book')
 for z in (-.62, -.24, .24, .62):
     p = [(BT * 1.08 * cos(t), .008 + .068 * sin(t), z) for t in b]
     m.add(tube(p, [(.012, .022)] * len(p), 6, 1, up=(0, 0, 1)).move(*BC).paint(GOLD1).use('metal'), 'book')
@@ -860,21 +883,20 @@ def fxg(g, c, al=1.0):
 
 def fireball(r, at, bone, tails=6):
     """A clean round flame flying towards -Y: core, two shells and a swirl of tongues behind it."""
-    k = 28 if r > .5 else 23
-    m.add(fxg(ball(r * .62, 12, 8), FX3).move(*at), bone)
-    g = fxg(ball(r * .84, k, k // 2), FX2, .6)
+    m.add(fxg(ball(r * .62, 20, 10), FX3).move(*at), bone)
+    g = fxg(ball(r * .84, 22, 11), FX2, .6)
     m.add(g.move(*at), bone)
-    g = fxg(ball(r, k, k // 2), '#ff7a1e', .38)
+    g = fxg(ball(r, 24, 12), '#ff7a1e', .38)
     m.add(g.move(*at), bone)
-    for i in range(tails):
+    for i in range(tails):         # tongues that grow out of the ball from a point and end in a point
         a = 2 * pi * i / tails
         s = lambda b, q, y: A(r * q * cos(b), r * y, r * q * sin(b))
         L = 3.3 if i % 2 else 2.5
-        p = [s(a, .66, .10), s(a + .25, .74, .60), s(a + .7, .62, L * .45), s(a + 1.15, .36, L * .75), s(a + 1.6, .14, L)]
-        g = tube(p, [r * .16, r * .36, r * .29, r * .16, 0], 7, 4, cap='flat').use('fx')
+        p = [s(a - .15, .82, -.25), s(a + .20, .82, .45), s(a + .7, .62, L * .45), s(a + 1.15, .36, L * .75), s(a + 1.6, .14, L)]
+        g = tube(p, [0, r * .28, r * .27, r * .15, 0], 8, 3, cap='none').use('fx')
         t = smoothstep(g.v[:, 1], r * -.2, r * L)
         g.col[:, :3] = mix(FX1, FX0, t)
-        g.col[:, 3] = 1 - .12 * t
+        g.col[:, 3] = (1 - .12 * t) * smoothstep(g.v[:, 1], r * .05, r * .85)      # the tongue wells up out of the ball
         m.add(g.move(*at), bone)
 
 
@@ -888,18 +910,18 @@ for i in range(3):
     for j in range(2):
         e = m.bone(f'fx_ember{i}{j}', ORG, ORG + A(0, -.1, 0), 'root')
         r = (.105, .070)[j]
-        m.add(fxg(ball(r, 8, 5), FX2).move(*ORG), e)
-        m.add(fxg(ball(r * 1.6, 10, 5), FX0, .45).move(*ORG), e)
+        m.add(fxg(ball(r, 12, 6), FX2).move(*ORG), e)
+        m.add(fxg(ball(r * 1.6, 12, 7), FX0, .45).move(*ORG), e)
 m.bone('fx_big', MEET, MEET + A(0, -.3, 0), 'root')
 fireball(.74, MEET, 'fx_big', 8)
 m.bone('fx_join', MEET, MEET + A(0, 0, .3), 'root')
-m.add(ring(1.02, .042, 56, 6).rot(90, 0, 0).move(*MEET).paint(FX3, .9).use('fx'), 'fx_join')
-m.add(ring(1.24, .022, 56, 6).rot(90, 0, 0).move(*MEET).paint(FX1, .8).use('fx'), 'fx_join')
+m.add(ring(1.02, .042, 48, 6).rot(90, 0, 0).move(*MEET).paint(FX3, .9).use('fx'), 'fx_join')
+m.add(ring(1.24, .022, 48, 6).rot(90, 0, 0).move(*MEET).paint(FX1, .8).use('fx'), 'fx_join')
 
 # Burst: a white heart, two crowns of flame petals and a ring.
 m.bone('fx_heart', HIT, HIT + A(0, 0, .3), 'root')
-m.add(fxg(ball(.72, 22, 11), FX3).move(*HIT), 'fx_heart')
-m.add(fxg(ball(.95, 24, 12), FX2, .55).move(*HIT), 'fx_heart')
+m.add(fxg(ball(.72, 32, 16), FX3).move(*HIT), 'fx_heart')
+m.add(fxg(ball(.95, 32, 16), FX2, .55).move(*HIT), 'fx_heart')
 m.bone('fx_petals', HIT, HIT + A(0, 0, .3), 'root')
 m.bone('fx_petals2', HIT, HIT + A(0, 0, .3), 'root')
 crown_ = [(2 * pi * i / 8, .10, i % 2) for i in range(8)] + [(2 * pi * (i + .5) / 6, .85, 0) for i in range(6)] \
@@ -908,19 +930,19 @@ for i, (a, el, i_) in enumerate(crown_):
     d = A(cos(el) * cos(a), cos(el) * sin(a), sin(el))
     s = unit(np.cross(d, A(.2, .3, 1)))
     L = (1.25 if i_ else 1.05) if el < .5 else .85
-    g = tube([d * .25, d * .55 + s * .05, d * .9 + s * .16, d * L + s * .36], [.14, .21, .12, 0], 8, 3, cap='flat').use('fx')
+    g = tube([d * .25, d * .55 + s * .05, d * .9 + s * .16, d * L + s * .36], [.14, .21, .12, 0], 9, 3, cap='flat').use('fx')
     t = smoothstep(np.linalg.norm(g.v, axis=1), .35, L)
     g.col[:, :3] = mix(FX2, FX0, t)
     g.col[:, 3] = 1 - .1 * t
     m.add(g.move(*HIT), 'fx_petals' if i_ else 'fx_petals2')
 m.bone('fx_shock', HIT, HIT + A(0, 0, .3), 'root')
-m.add(ring(1.25, .045, 64, 6).scale(1, 1, .6).move(*HIT).paint(FX2, .85).use('fx'), 'fx_shock')
-m.add(ring(1.42, .020, 64, 6).move(*HIT).paint(FX0, .7).use('fx'), 'fx_shock')
+m.add(ring(1.25, .045, 48, 6).scale(1, 1, .6).move(*HIT).paint(FX2, .85).use('fx'), 'fx_shock')
+m.add(ring(1.42, .020, 48, 6).move(*HIT).paint(FX0, .7).use('fx'), 'fx_shock')
 sparks = []
 for i in range(8):
     b = m.bone(f'fx_spark{i}', HIT, HIT + A(0, 0, .1), 'root')
-    m.add(fxg(ball(.075, 8, 5), FX2).move(*HIT), b)
-    m.add(fxg(ball(.115, 10, 6), FX0, .45).move(*HIT), b)
+    m.add(fxg(ball(.075, 12, 6), FX2).move(*HIT), b)
+    m.add(fxg(ball(.115, 12, 7), FX0, .45).move(*HIT), b)
     sparks.append(b)
 
 # Stamp: a low crown of flames and a ring on the floor.
@@ -930,12 +952,12 @@ m.bone('fx_floor', SP, SP + A(0, 0, .2), 'root')
 for i in range(14):
     a = 2 * pi * i / 14
     d, h = A(cos(a), sin(a), 0), .40 if i % 2 else .26
-    g = tube([SP + d * .60 - A(0, 0, .02), SP + d * .63 + A(0, 0, .03), SP + d * .70 + A(0, 0, h * .45), SP + d * .74 + A(0, 0, h)], [.02, .062, .062, 0], 7, 2, cap='flat').use('fx')
+    g = tube([SP + d * .60 - A(0, 0, .02), SP + d * .63 + A(0, 0, .03), SP + d * .70 + A(0, 0, h * .45), SP + d * .74 + A(0, 0, h)], [.02, .062, .062, 0], 9, 3, cap='flat').use('fx')
     g.col[:, :3] = mix(FX2, FX0, smoothstep(g.v[:, 2], .02, h))
     g.col[:, 3] = .9
     m.add(g, 'fx_stamp')
-m.add(ring(.62, .026, 56, 6).scale(1, 1, .5).move(*SP).paint(FX2, .9).use('fx'), 'fx_floor')
-m.add(ring(.84, .016, 56, 6).scale(1, 1, .5).move(*SP).paint(FX1, .7).use('fx'), 'fx_floor')
+m.add(ring(.62, .026, 48, 6).scale(1, 1, .5).move(*SP).paint(FX2, .9).use('fx'), 'fx_floor')
+m.add(ring(.84, .016, 48, 6).scale(1, 1, .5).move(*SP).paint(FX1, .7).use('fx'), 'fx_floor')
 
 # Seals. One rises from the open pages, one burns on the closed cover.
 
@@ -943,7 +965,7 @@ m.add(ring(.84, .016, 56, 6).scale(1, 1, .5).move(*SP).paint(FX1, .7).use('fx'),
 def seal(R, at, bone, back=False, petals=12, c0=FX3, c1=FX2, c2=FX1):
     """A clean circular seal in the XZ plane: rings, a crown of flames, three fires in the middle."""
     put = lambda g: (g.rot(0, 0, 180) if back else g).move(*at)
-    sl = lambda q, w, c, al: m.add(put(ring(R * q, 0, 72, section=[(-w, -.006), (w, -.006), (w, .006), (-w, .006)]).rot(90, 0, 0)).paint(c, al).use('fx'), bone)
+    sl = lambda q, w, c, al: m.add(put(ring(R * q, 0, 60, section=[(-w, -.006), (w, -.006), (w, .006), (-w, .006)]).rot(90, 0, 0)).paint(c, al).use('fx'), bone)
     sl(1.0, .020, c0, .95)
     sl(.70, .014, c1, .95)
     sl(.36, .012, c1, .95)
@@ -959,7 +981,7 @@ PS = BC + A(0, -.42, 0)
 m.bone('fx_pageseal', PS, PS + A(0, 0, .2), 'book')
 seal(.62, PS, 'fx_pageseal', c0=FX0, c1='#ff7a1e', c2='#d92f10')
 m.bone('fx_pageglow', BC + A(0, -.1, 0), BC + A(0, -.1, .2), 'book')
-m.add(ring(.40, .02, 56, 6).rot(90, 0, 0).move(*(BC + A(0, -.2, 0))).paint(FX1, .9).use('fx'), 'fx_pageglow')
+m.add(ring(.40, .02, 48, 6).rot(90, 0, 0).move(*(BC + A(0, -.2, 0))).paint(FX1, .9).use('fx'), 'fx_pageglow')
 CS = BC + A(-(BT + BW / 2), .075, 0)
 m.bone('fx_seal', CS, CS + A(0, 0, .2), 'bookB')
 seal(.43, CS, 'fx_seal', True)
@@ -967,7 +989,7 @@ CO = CS + A(0, .07, 0)
 m.bone('fx_halo', CO, CO + A(0, 0, .2), 'bookB')
 R = .86
 for q, w, c, al in ((1.0, .020, FX2, .95), (.90, .010, FX1, .85)):
-    m.add(ring(R * q, 0, 88, section=[(-w, -.008), (w, -.008), (w, .008), (-w, .008)]).rot(90, 0, 0).move(*CO).paint(c, al).use('fx'), 'fx_halo')
+    m.add(ring(R * q, 0, 72, section=[(-w, -.008), (w, -.008), (w, .008), (-w, .008)]).rot(90, 0, 0).move(*CO).paint(c, al).use('fx'), 'fx_halo')
 for i in range(16):
     g = flat(flame(.12, .19 if i % 2 else .13, 0), .012, .006, 2).move(0, 0, R * 1.04).rot(0, 360 * i / 16, 0).rot(0, 0, 180).move(*CO)
     m.add(g.grad(FX2, FX1, 'x').use('fx'), 'fx_halo')
@@ -1127,5 +1149,5 @@ for f, r, s in ((9, 60, HIDDEN), (G0 + 2, 20, 1.08), (G0 + 5, 10, 1), (22, 0, 1.
 m.clip('defend', DEF, drag(DEF, keys), guard=(G0, G1))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=23, yaw=-24, pitch=14, zoom=1.0, shift=(.03, -.03)), ao_tint='#5a1a2a',
+    m.finish(card=dict(clip='attack', frame=23, yaw=-24, pitch=14, zoom=1.0, shift=(.03, -.03)), ao_tint='#3a1a5e',
              ao=0 if '--draft' in sys.argv else .55)

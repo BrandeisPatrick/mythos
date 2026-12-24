@@ -479,6 +479,11 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     if loop:
         ST = bodies[0]
         m.stance({b: dict(rot=euler(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'})
+    if not loop:                                                          # begin and end exactly where the idle clip begins
+        for f, B in enumerate(bodies):
+            w = float(smoothstep(L - f, 0, 12)) * (1 if 0 in keys else float(smoothstep(f, 0, 5)))
+            for b in B.q:
+                B.q[b], B.l[b] = ST.q[b].slerp(B.q[b], w), ST.l[b].lerp(B.l[b], w)
     step = 2 if loop else 1
     out = {f: {b: dict(rot=euler(bodies[f].q[b] @ ST.q[b].inverted()), loc=tuple(bodies[f].l[b] - ST.l[b]), scale=bodies[f].s[b]) for b in ST.q if b != 'root'}
            for f in sorted(set(range(0, L + 1, step)) | {L})}
@@ -496,8 +501,21 @@ def fxb(name, head, parent='root'):
     return 'fx_' + name
 
 
+PLAYS = {}
+
+
+def replay(keys, start, shift, off=(0, 0, 0), size=1.0):
+    """Show effects of an earlier clip again: every bone whose name begins with `start`, shifted in time and place."""
+    for b in [b for b in PLAYS if b.startswith('fx_' + start)]:
+        old = PLAYS[b]
+        play(keys, b, *[(f + shift, sc * size if np.isscalar(sc) else tuple(size * q for q in sc), r[0] if r else (0, 0, 0),
+                         tuple(np.array(r[1] if len(r) > 1 else (0, 0, 0)) * size + np.asarray(off, float))) for f, sc, *r in old])
+        PLAYS[b] = old
+
+
 def play(keys, bone, *k):
     """k: (frame, scale[, rot[, loc]]). The effect is hidden outside its first and last key."""
+    PLAYS[bone] = k
     for f, sc, *rest in k:
         d = keys.setdefault(int(f), {}).setdefault(bone, {})
         d['scale'] = tuple(max(x, HIDDEN) for x in sc) if not np.isscalar(sc) else max(sc, HIDDEN)
@@ -564,14 +582,14 @@ def shock(keys, name, at, axis, f0, f1, r0, r1, w0, w1, cols, al, h=.0, n=52):
 
 # ================================================================ Domelet
 
-PLUM_D, PLUM, PLUM_L, SAND, SAND_L, SAND_D = '#4b1d57', '#8a3f94', '#b867b8', '#f3d49a', '#fff0cc', '#d9a866'
-MARBLE, VEIN, STAR, STAR_L, STAR_D = '#fbf3e6', '#d9bfc6', '#ffae1f', '#ffd75e', '#d9620f'
+PLUM_D, PLUM, PLUM_L, SAND, SAND_L, SAND_D = '#46210f', '#8d4f2a', '#b8733e', '#f0d09a', '#ffefcd', '#d6a566'   # chestnut hide, sand below
+MARBLE, VEIN, STAR, STAR_L, STAR_D = '#fbf3e6', '#d8bfa6', '#ffae1f', '#ffd75e', '#d9620f'
 TEAL, TEAL_L, TEAL_D, HORN, HORN_L, HORN_D = '#1fa7a0', '#7fe3d2', '#0f6470', '#e6cfa4', '#fff6e0', '#b88a5c'
 
 m = Painted('domelet', 'Domelet, Rock Butter', deck='Dino', role='small', attribute='EARTH', type='Dinosaur', level=4, atk=1700, defense=1400,
             accent='#ffc04a', range='melee', reach=3.6,
-            lore='The masons polished his skull for a year and painted a star on it, so that he would know which end was the front. '
-                 'He has since opened every gate in the kingdom, and most of the walls beside them.')
+            lore='The masons of the old kingdom polished his skull for a year and set a star upon it, so that the gates would know who came. '
+                 'Not one of them was ever closed again.')
 
 HIP, KNEE, ANK = V(.185, .06, .47), V(.225, -.045, .285), V(.225, .045, .105)
 SH, ELB, WR = V(.215, -.075, .80), V(.335, -.075, .705), V(.415, -.165, .635)
@@ -694,8 +712,8 @@ def skin(p, n):
     e = np.linalg.norm(np.stack([x, y, z], 1) - EYE, axis=1)
     c = over(c, PLUM_D, edge(.093 - e, .003))
     mo = edge(.0085 - np.abs(z - zmouth(y)), .002) * edge(-.225 - y, .004) * (z > .9) * (z < 1)
-    c = over(c, '#4a1430', mo)
-    c = over(c, '#4a1430', edge(.021 - np.linalg.norm((np.stack([x, y, z], 1) - V(.062, -.500, 1.030)) / V(1, 1.4, .85), axis=1), .003))
+    c = over(c, '#35130c', mo)
+    c = over(c, '#35130c', edge(.021 - np.linalg.norm((np.stack([x, y, z], 1) - V(.062, -.500, 1.030)) / V(1, 1.4, .85), axis=1), .003))
     return c
 
 
@@ -796,8 +814,8 @@ def iris(p, n):
     a = np.degrees(np.arccos(np.clip(unit(q) @ unit(LOOK * .8 + V(-.05, -.35, .0)), -1, 1)))
     c = ramp(a, (0, '#ffd23f'), (22, '#ffc02a'), (40, '#ef7f12'))
     c = over(np.tile(rgb('#fff8ea'), (len(p), 1)), c, edge(43 - a, 1.2))
-    c = over(c, '#3a0f2c', edge(3.2 - np.abs(a - 43), 1.2))
-    return over(c, '#260a24', edge(21 - a, 1.2))
+    c = over(c, '#2c120c', edge(3.2 - np.abs(a - 43), 1.2))
+    return over(c, '#1c0b0a', edge(21 - a, 1.2))
 
 
 m.add(painted(ball(R, 32, 20).move(*EYE).use('gem', 180), iris), 'head', mirror=True)
@@ -844,11 +862,11 @@ m.add(g.paint(PLUM).surface('smooth'), 'head', mirror=True)
 
 for x, y in TOES:
     a, d = FT + V(x, y, .044), unit(V(x * .55, y, -.03))
-    g = tube([a + d * .012, a + d * .040, a + d * .066 + V(0, 0, -.006), a + d * .084 + V(0, 0, -.016)], [(.034, .030), (.031, .026), (.021, .017), (.006, .005)], 16, 4, sharp=180)
+    g = tube([a + d * .012, a + d * .040, a + d * .066 + V(0, 0, -.006), a + d * .084 + V(0, 0, -.016)], [(.034, .030), (.031, .026), (.021, .017), (.012, .010)], 16, 4, sharp=180)
     m.add(g.grad(HORN_D, HORN_L, d).use('bone').surface('smooth'), 'foot.L', mirror=True)
 for q in FINGER:
     a, d = WR + q, unit(q + V(0, 0, -.02))
-    g = tube([a + d * .004, a + d * .024, a + d * .044 + V(0, 0, -.005), a + d * .058 + V(0, 0, -.013)], [.0215, .019, .012, .004], 14, 4, sharp=180)
+    g = tube([a + d * .004, a + d * .024, a + d * .044 + V(0, 0, -.005), a + d * .058 + V(0, 0, -.013)], [.0215, .019, .013, .0075], 14, 4, sharp=180)
     m.add(g.grad(HORN_D, HORN_L, d).use('bone').surface('smooth'), 'hand.L', mirror=True)
 
 # ================================================================ gear: a collar of big beads, wrist bands
@@ -909,7 +927,7 @@ LIDAX = unit(V(1, 0, 0) - LOOK * LOOK[0])
 def solve(c):
     B = Body()
     B.set('root')
-    B.set('hips', quat(c['hips'][3:]), c['hips'][:3])
+    B.set('hips', quat(c['hips'][3:]), (c['hips'][0], c['hips'][1], max(c['hips'][2], -.14)))     # the belly stays off the ground
     B.set('chest', quat(c['chest']))
     H = quat(c['head'])
     B.aim('neck', B.R['chest'].slerp(H, .5))
@@ -925,7 +943,7 @@ def solve(c):
         F = quat((pitch, roll, yaw))
         t = V(x, y, z + ANK[2])
         if pitch:                                                          # roll over the toes, or over the heel
-            piv = V(0, -.15 if pitch > 0 else .06, -ANK[2])
+            piv = V(0, -.24 if pitch > 0 else .06, -ANK[2])
             t = t + np.array(quat((0, 0, yaw)) @ Vector(piv)) - np.array(F @ Vector(piv))
         kd = quat((0, 0, yaw)) @ Vector((sg * .25, -1, 0))
         B.two('leg1' + q, 'leg2' + q, 'foot' + q, t, np.array(kd), V(0, 1, 0))
@@ -1153,6 +1171,30 @@ def defend_fx(B):
 
 
 make('defend', DEF, D, fx=defend_fx, turns=1, guard=(10, 46))
+
+# ================================================================ summon: a boulder that turns out to be alive
+
+SUM, STOMP = 60, 35
+STILL = dict(hips=(0, .06, -.19, 26, 0, 0), chest=(12, 0, 0), head=(56, 0, 0), al=(46, 8, 24), ar=(46, 8, 24), bl=(-70, 0, 0), br=(-70, 0, 0), lid=(70,), tail=(0, 0),
+             fl=(.27, -.04, 0, 18, 0, 0), fr=(-.27, .06, 0, -20, 0, 0))
+S = {
+    0: STILL, 11: STILL,
+    17: dict(STILL, hips=(0, .06, -.16, 22, 0, 0), head=(38, 0, 0), lid=(6,)),
+    26: dict(hips=(.03, .05, .0, -7, 0, 0), chest=(-8, 0, 0), head=(-24, 0, 6), al=(-20, -34, 0), ar=(-20, -34, 0), bl=(-20, 0, 0), br=(-20, 0, 0), fr=(-.25, -.12, .20, -16, 16, 0), lid=(0,)),
+    STOMP: dict(hips=(0, -.02, -.16, 16, 0, 0), chest=(10, 0, 0), head=(16, 0, 0), al=(34, -30, 10), ar=(34, -30, 10), fr=(-.25, -.08, 0, -16, 0, 0), lid=(14,)),
+    42: dict(hips=(0, -.02, -.15, 15, 0, 0), chest=(10, 0, 0), head=(10, 0, -4), al=(34, -28, 10), ar=(34, -28, 10), fr=(-.25, -.08, 0, -16, 0, 0), lid=(16,)),
+    52: dict(hips=(0, .01, -.05, 6, 0, 0), chest=(1, 0, 0), head=(-14, 0, 2), fr=(-.24, -.03, .03, -14, 0, 0), lid=(4,)),
+}
+
+
+def summon_fx(B):
+    K = {}
+    replay(K, 'ground', STOMP - HIT - 1, (0, 3.05, 0), .8)
+    replay(K, 'cloud', STOMP - HIT, (0, 3.0, 0), .9)
+    return K
+
+
+make('summon', SUM, S, fx=summon_fx, turns=1)
 
 if __name__ == '__main__':
     m.finish(ao=.22, card=dict(clip='attack', frame=12, yaw=33, pitch=17, zoom=1.22, shift=(-.065, -.045)))
