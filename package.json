@@ -1,0 +1,11 @@
+{
+  "name": "mythos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sheet": "node tools/sheet.mjs"
+  },
+  "devDependencies": {
+    "three": "0.186.1"
+  }
+}
