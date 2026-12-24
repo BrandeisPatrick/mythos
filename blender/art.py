@@ -40,7 +40,7 @@ def stage(deck=None, sky=1.0, turn=0, at=(0, 0, 0), dark=1.0, keep=('floor', 'la
     """An empty scene, or the battleground of a deck. sky: how bright; dark: multiplies the ground's own colours."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     GRADE.clear()
-    GRADE.update(bloom=.38, glow=1.1, vignette=.45, contrast=1.14, sat=1.12, tint=None, lift=0.0)
+    GRADE.update(bloom=.38, glow=1.1, vignette=.45, contrast=1.06, sat=1.0, tint=None, lift=0.0, finish=1.0, shadow='#16204a', light='#ffe2b0')
     sc = bpy.context.scene
     sc.world = w = bpy.data.worlds.new('w')
     nt, N, L = nodes(w)
@@ -95,9 +95,10 @@ def backdrop(low, high, mid=None):
 
 
 # ------------------------------------------------------------------ actors
-def hero(slug, clip='idle', t=0.0, at=(0, 0, 0), face=0, size=1.0, fx=False, tilt=(0, 0), ghost=None, dark=1.0):
+def hero(slug, clip='idle', t=0.0, at=(0, 0, 0), face=0, size=1.0, fx=False, tilt=(0, 0), ghost=None, dark=1.0, glow=.8, wear=1.0):
     """A monster from the game's own file, held at second t of a clip. face: 0 looks at the viewer (towards -y), 90 to the right.
-    ghost: a colour, for a spirit that is seen through. dark: multiplies its colours (for a silhouette in front)."""
+    ghost: a colour, for a spirit that is seen through. dark: multiplies its colours (for a silhouette in front).
+    glow: strength of its shining parts (the spell is the light, not they). wear: how much its surfaces have lived, 0 = factory new."""
     seen_o, seen_a, seen_m = set(bpy.data.objects), set(bpy.data.actions), set(bpy.data.materials)
     bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'assets', 'monsters', slug, slug + '.glb'))
     new = [o for o in bpy.data.objects if o not in seen_o]
@@ -126,7 +127,7 @@ def hero(slug, clip='idle', t=0.0, at=(0, 0, 0), face=0, size=1.0, fx=False, til
             if not fx:
                 o.hide_render = True
     for m in set(bpy.data.materials) - seen_m:
-        dress(m, ghost, dark)
+        dress(m, ghost, dark, glow, wear * size)
     bpy.context.view_layer.update()
     return {'root': root, 'rig': rig, 'body': body, 'fx': [o for o in new if o.type == 'MESH' and '_fx' in o.name]}
 
@@ -134,7 +135,7 @@ def hero(slug, clip='idle', t=0.0, at=(0, 0, 0), face=0, size=1.0, fx=False, til
 KIND = {'metal': (.95, .22, 0), 'gem': (.1, .06, 1), 'bone': (0, .36, .3), 'skin': (0, .42, .25), 'cloth': (0, .72, 0), 'hair': (0, .38, .1), 'face': (0, .5, 0)}
 
 
-def dress(m, ghost=None, dark=1.0):
+def dress(m, ghost=None, dark=1.0, glow=.8, wear=1.0):
     nt, N, L = nodes(m)
     p = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
     if not p:
@@ -146,18 +147,55 @@ def dress(m, ghost=None, dark=1.0):
                 nt.links.remove(l)
             p.inputs[i].default_value = v
     if k == 'glow':
-        p.inputs['Emission Strength'].default_value = 5
+        p.inputs['Emission Strength'].default_value = glow
         if not p.inputs['Emission Color'].is_linked and p.inputs['Base Color'].is_linked:
             L(p.inputs['Base Color'].links[0].from_socket, p.inputs['Emission Color'])
     tint(m, dark)
+    if wear and k not in ('glow', 'gem', 'fx', 'hair'):
+        age(m, p, wear, k)
     m.cycles.emission_sampling = 'NONE'
     if ghost and k != 'fx':
         out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
         lw, e, t, x, r = N('ShaderNodeLayerWeight'), N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeMath')
         lw.inputs[0].default_value = .35
-        r.operation = 'MULTIPLY_ADD'; r.inputs[1].default_value, r.inputs[2].default_value = .85, .03
-        e.inputs[0].default_value, e.inputs[1].default_value = rgb(ghost), 1.0
+        r.operation = 'POWER'; r.inputs[1].default_value = 3
+        e.inputs[0].default_value, e.inputs[1].default_value = rgb(ghost), 1.4
         L(lw.outputs['Facing'], r.inputs[0]); L(r.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(e.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs['Surface'])
+
+
+def age(m, p, k=1.0, kind=''):
+    """A surface that has lived: fine bumps, uneven colour and gloss, worn light edges, dark hollows; no lacquer."""
+    nt, N, L = nodes(m)
+    tc, big, fine = N('ShaderNodeTexCoord'), N('ShaderNodeTexNoise'), N('ShaderNodeTexNoise')
+    for n, sc, d in ((big, 2.6, 5), (fine, 26 if kind != 'metal' else 38, 6)):
+        n.inputs['Scale'].default_value, n.inputs['Detail'].default_value, n.inputs['Roughness'].default_value = sc, d, .62
+        L(tc.outputs['Object'], n.inputs['Vector'])
+    geo, edge = N('ShaderNodeNewGeometry'), N('ShaderNodeMapRange')
+    edge.inputs['From Min'].default_value, edge.inputs['From Max'].default_value = .44, .56
+    edge.inputs['To Min'].default_value, edge.inputs['To Max'].default_value = 1 - .38 * k, 1 + .42 * k
+    L(geo.outputs['Pointiness'], edge.inputs['Value'])
+    spot = N('ShaderNodeMapRange'); spot.inputs['From Min'].default_value, spot.inputs['From Max'].default_value = .3, .7
+    spot.inputs['To Min'].default_value, spot.inputs['To Max'].default_value = 1 - .2 * k, 1 + .14 * k
+    L(big.outputs[0], spot.inputs['Value'])
+    both = N('ShaderNodeMath'); both.operation = 'MULTIPLY'; L(edge.outputs[0], both.inputs[0]); L(spot.outputs[0], both.inputs[1])
+    c = p.inputs['Base Color']; mul = N('ShaderNodeVectorMath'); mul.operation = 'SCALE'
+    if c.is_linked:
+        L(c.links[0].from_socket, mul.inputs[0])
+    else:
+        mul.inputs[0].default_value = tuple(c.default_value)[:3]
+    L(both.outputs[0], mul.inputs['Scale']); L(mul.outputs[0], c)
+    r = p.inputs['Roughness']
+    if not r.is_linked:
+        g = N('ShaderNodeMapRange'); v = r.default_value
+        g.inputs['From Min'].default_value, g.inputs['From Max'].default_value = .3, .7
+        g.inputs['To Min'].default_value, g.inputs['To Max'].default_value = max(v - .1 * k, .05), min(v + .2 * k, 1)
+        L(fine.outputs[0], g.inputs['Value']); L(g.outputs[0], r)
+    b = N('ShaderNodeBump'); b.inputs['Strength'].default_value, b.inputs['Distance'].default_value = min(.32 * k, 1) * (.45 if kind == 'metal' else 1), .02
+    L(fine.outputs[0], b.inputs['Height'])
+    if p.inputs['Normal'].is_linked:
+        L(p.inputs['Normal'].links[0].from_socket, b.inputs['Normal'])
+    L(b.outputs[0], p.inputs['Normal'])
+    p.inputs['Coat Weight'].default_value = 0
 
 
 def spot_of(h, name):
@@ -388,6 +426,56 @@ def medal(deck, at, size=1.0, face=0, tilt=0, glow=0.0):
     return o
 
 
+def sweep(path, width, color, power=6.0, core=None, seed=1, streak=1.0, alpha=1.0, turn=0.0, n=96):
+    """A broad band of light along a few points: soft at its sides, streaked along its length, thin at both ends. The big gesture of a
+    spell; two to four are enough. It faces the camera (call camera() first), turn twists it. width: a number or one for each point."""
+    P = [Vector(p) for p in path]; Q = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    W = [width] * len(P) if np.isscalar(width) else list(width)
+    eye = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((0, -6, 2))
+    pts, wid = [], []
+    for i in range(n + 1):
+        u = i / n * (len(P) - 1); j = min(int(u), len(P) - 2); t = u - j; a, b, c, d = Q[j:j + 4]
+        pts.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)); wid.append(W[j] * (1 - t) + W[j + 1] * t)
+    V, F, UV = [], [], []
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, n)] - pts[max(i - 1, 0)]).normalized(); a = d.cross(eye - p).normalized()
+        a = Matrix.Rotation(math.radians(turn), 3, d) @ a
+        for k in range(9):
+            q = k / 8 * 2 - 1; V.append(p + a * q * wid[i] / 2 + d.cross(a) * (1 - q * q) * wid[i] * .12); UV.append((i / n, k / 8))
+    for i in range(n):
+        F += [(i * 9 + k, i * 9 + k + 1, i * 9 + k + 10, i * 9 + k + 9) for k in range(8)]
+    m = shine(color, power, .5, 'sweep'); nt, N, L = nodes(m)
+    e = next(x for x in nt.nodes if x.type == 'EMISSION'); mix = next(x for x in nt.nodes if x.type == 'MIX_SHADER')
+    o = mesh(V, F, m, name='sweep'); o.visible_shadow = False
+    lay = o.data.uv_layers.new(name='uv')
+    for l in o.data.loops:
+        lay.data[l.index].uv = UV[l.vertex_index]
+    uv, sp, st, ns = N('ShaderNodeUVMap'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeMapping'), N('ShaderNodeTexNoise')
+    uv.uv_map = 'uv'; L(uv.outputs[0], sp.inputs[0]); L(uv.outputs[0], st.inputs[0])
+    st.inputs['Location'].default_value, st.inputs['Scale'].default_value = (seed * 3.7, seed * 1.3, 0), (1.6, 9 * streak, 1)
+    ns.inputs['Scale'].default_value, ns.inputs['Detail'].default_value = 1, 4; L(st.outputs[0], ns.inputs['Vector'])
+
+    def ramp(src, *pts):
+        r = N('ShaderNodeValToRGB'); c = r.color_ramp; c.interpolation = 'EASE'
+        for i, (x, v) in enumerate(pts):
+            q = c.elements[i] if i < 2 else c.elements.new(x); q.position, q.color = x, (v, v, v, 1)
+        L(src, r.inputs[0]); return r.outputs[0]
+
+    def times(a, b):
+        r = N('ShaderNodeMath'); r.operation = 'MULTIPLY'; L(a, r.inputs[0])
+        if isinstance(b, float):
+            r.inputs[1].default_value = b
+        else:
+            L(b, r.inputs[1])
+        return r.outputs[0]
+    side = ramp(sp.outputs[1], (0, 0), (1, 0), (.5, 1)); ends = ramp(sp.outputs[0], (0, 0), (1, 0), (.22, 1), (.7, 1)); grain = ramp(ns.outputs[0], (.34, .12), (.66, 1))
+    L(times(times(times(side, ends), grain), float(alpha)), mix.inputs[0])
+    if core:
+        c = N('ShaderNodeMix'); c.data_type = 'RGBA'; c.inputs[6].default_value, c.inputs[7].default_value = rgb(color), rgb(core)
+        L(times(ramp(sp.outputs[1], (.3, 0), (.7, 0), (.5, 1)), grain), c.inputs[0]); L(c.outputs[2], e.inputs[0])
+    return o
+
+
 def ringwave(at, r, color, width=.12, power=8, wobble=.0, seed=1, n=160, alpha=.9):
     g = np.random.RandomState(seed)
     ph = g.uniform(0, TAU, 4)
@@ -457,6 +545,18 @@ def develop(path, w):
     g = a.mean(2, keepdims=True)
     a = g + (a - g) * GRADE['sat']
     a = .5 + (a - .5) * GRADE['contrast'] + GRADE['lift']
+    # The finish: clear light and dark at two sizes, calm shadows that are a little cool, lights a little warm, fine grain.
+    k, lum3 = GRADE['finish'], np.array((.2126, .7152, .0722))
+    if k:
+        L = a @ lum3; u = W / 700
+        d = .45 * (L - blur(L, 22 * u)) + .5 * (L - blur(L, 1.3 * u))
+        a = a * (1 + k * np.clip(d / (L + .12), -.5, .7))[..., None]
+        L = np.clip(a @ lum3, 0, 1)[..., None]
+        a = L + (a - L) * (1 - k * (.12 - .22 * L))
+        for c, q in ((GRADE['shadow'], .45 * (1 - L) ** 4), (GRADE['light'], .35 * L ** 1.5)):
+            c = np.array([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]); a = a + k * (c - c @ lum3) * q
+        x = np.clip(a, 0, 1); a = x + k * .32 * (x * x * (3 - 2 * x) - x)
+        a = a + (k * .02 * blur(np.random.RandomState(1).normal(0, 1, (H, W)), .7) * (1 - np.abs(2 * L[..., 0] - 1)))[..., None]
     y, x = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]
     a *= (1 - GRADE['vignette'] * np.clip((x * x + y * y) / 2, 0, 1) ** 1.3)[..., None]
     return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
@@ -490,24 +590,21 @@ def make(name):
 # ------------------------------------------------------------------ the pictures
 @art
 def smite():
-    """Star of Ruin: a burning star comes down on the strongest one, who lifts its hammer against it."""
-    stage('arena', sky=.22, dark=.7)
-    hero('gorrath', 'attack', .62, at=(-.35, .6, 0), face=196, size=1.05)
-    star = Vector((1.35, 7.2, 5.9))
-    camera((-1.5, -5.0, .55), (.15, 1.8, 2.75), lens=33, focus=(-.3, .6, 2), f=2.6, roll=-8)
-    orb(star, .8, '#ff8a2a', 9, '#fff1c4')
-    halo(star, 5.0, '#ff6a1e', 1.1, 2.6); halo(star, 1.9, '#ffc27a', 1.6, 2)
-    away = Vector((.62, .55, .72)).normalized()
-    for k in range(34):
-        g = rnd.normal(0, .5, 3); p = star + Vector(g) * .75
-        L = rnd.uniform(3, 12)
-        tube([p, p + away * L * .4 + Vector(g) * .5, p + away * L + Vector(g) * 1.3], [rnd.uniform(.06, .34), rnd.uniform(.05, .16), .008], shine('#ff5a18' if k % 3 else '#ffc866', rnd.uniform(1, 4), .3), 10)
-    lamp('POINT', star - away * 1.6, '#ff9a4a', 42, size=.7)
-    lamp('AREA', (-5.5, -3.5, 4.5), '#6f86ff', 5.5, to=(-.3, .6, 1.8), size=3)
-    lamp('AREA', (4, -4, 1.2), '#ff9a5a', 1.6, to=(-.3, .6, 1.6), size=3)
-    rocks(60, (0, 2.4, 0), 5.0, .16, 1.1, solid('#5a4a4e', .8), 3)
-    sparks(170, (-5, -1, 0), (5, 9, 7), '#ff8a30', .011, 9, 5, -away, .25, 4)
-    mist(.012, '#ffb590', hi=(30, 40, 14))
+    """Star of Ruin: a burning star comes down on the strongest one, who lifts its hammer against it. (The example for sweep(), glow and a figure cut by the frame.)"""
+    stage('arena', sky=.10, dark=.5)
+    hero('gorrath', 'attack', .72, at=(-.62, .3, 0), face=30, size=1.0, glow=.5)
+    camera((-.4, -3.3, .5), (.2, .3, 2.25), lens=30, focus=(-.4, -.2, 2.1), f=5, roll=-6)
+    star = Vector((.98, -.15, 2.95)); away = Vector((.50, .30, .80)).normalized()
+    orb(star, .42, '#ff9a3a', 7, '#fff3cf'); halo(star, 1.3, '#ff7a24', 1.0, 2.6)
+    side = Vector((.8, 0, -.5))
+    for k, (q, w, c, h) in enumerate(((0, .95, '#ff7a22', '#fff0c0'), (.4, .55, '#ff4a14', '#ffb45a'), (-.42, .6, '#ff5a18', '#ffc070'), (.12, .36, '#ffd27a', '#ffffff'))):
+        sweep([star - away * .5 + side * q * .5, star + away * 1.5 + side * q * 1.0, star + away * 4.4 + side * q * 2.4 + Vector((0, 0, .25 * (k % 2)))], [w * .8, w * 1.1, w * .8], c, 5, h, seed=k + 1)
+    lamp('POINT', star - away * .9 + Vector((-.1, -.5, 0)), '#ff9a48', 5, size=.35)
+    lamp('AREA', (-4, -2.5, 2.4), '#5a74ff', 1.5, to=(-.5, .3, 2), size=2.5)
+    lamp('AREA', (-3, 3.4, 4.4), '#8f7dff', 7, to=(-.5, .3, 2), size=1.5)
+    rocks(8, (.9, -1.5, -.2), .9, .22, .5, solid('#1a1522', .9), 5)
+    sparks(34, (-2, -1, 1), (3, 3, 4), '#ff9a40', .010, 9, 6, -away, .15, 4, near=2)
+    mist(.008, '#8a86b8', hi=(30, 40, 14))
 
 
 @art
