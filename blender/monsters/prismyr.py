@@ -1,8 +1,8 @@
 """Prismyr, Shard Drake: a quick crystal drake the size of a big dog, with wings of glass blades.
 
 How it is built
-* One smooth pearl body (`fuse`), and everything hard on it is made by one function, `glass`: a flat crystal with two
-  facets, a ridge and a coloured rim. Wing blades, back plates, crown and tail fan all share it.
+* One smooth pearl body (`fuse`), and everything hard on it is made by one function, `glass`: a flat polished crystal,
+  softly domed, light on one half and deep on the other, with a coloured rim. Wing blades, back plates, crown and tail fan all share it.
 * Each wing is a short arm, a hub, and five blades that open like a fan. In `defend` the two hubs become the poles of
   a shell and the blades its meridians: they close in front of the drake into a dome.
 * `fk` works out where a pose puts a bone, so blades and effects can be aimed in the monster's own space.
@@ -82,11 +82,17 @@ def outline(tip=.6, root=.3, sharp=.85):
 
 
 def glass(l, w, thick=.03, rim=.012, shape=None, curve=0.0, sweep=0.0, n=20, lit='#b9e2fb', dark='#4aa2e6',
-          root=None, edge=IRIS, back=1.0):
-    """A flat crystal growing along +Z, front -Y: a light facet, a deep facet, a ridge between and a coloured rim.
+          root=None, edge=IRIS, back=1.0, closed=False):
+    """A flat crystal growing along +Z, front -Y: one smooth dome that runs from light to deep, with a coloured rim.
+    closed rounds off the root as well, for plates whose root shows.
     curve bends the tip towards +Y (the back), sweep bends it towards +X, both in metres."""
     t = 1 - (1 - np.linspace(0, 1, n + 1)) ** 1.25
     hw = np.maximum((shape or outline())(t) * w / 2, 4e-4)
+    if closed:
+        t = np.linspace(0, 1, n + 1) ** 1.5 * .5
+        t = np.concatenate([t, 1 - t[-2::-1]])
+        n = len(t) - 1
+        hw = np.maximum((shape or outline())(t) * w / 2 * np.sqrt(np.clip(1 - (1 - np.minimum(t / .22, 1)) ** 2, 0, 1)), 4e-4)
     r = np.minimum(rim, hw * .42)
     h = np.minimum(thick / 2, hw * .55)
     c = np.stack([sweep * t ** 2, curve * t ** 2, t * l], 1)
@@ -96,18 +102,23 @@ def glass(l, w, thick=.03, rim=.012, shape=None, curve=0.0, sweep=0.0, n=20, lit
     B, Br = mix(root, dark, smoothstep(t, 0, .6)), mix(root, lit, smoothstep(t, 0, .8) * .75)
     v, col, f = [], [], []
     for sgn, hh in ((-1, h), (1, h * back)):
-        for x0, y0, c0, x1, y1, c1 in ((-hw, 0, e, -hw + r, .6, e), (-hw + r, .6, A, -hw * .08, 1, Ar),
-                                       (-hw * .08, 1, Br, hw - r, .6, B), (hw - r, .6, e, hw, 0, e)):
+        inn = hw - r
+        dome = []
+        for q in ((-1, -.55, 0, .55, 1) if sgn < 0 else (-1, 0, 1)):
+            z, top = float(smoothstep(q, -.7, .7)), .55 * (1 - abs(q)) ** 2
+            dome.append((q * inn, .62 + .38 * math.cos(q * math.pi / 2), (A + (B - A) * z) * (1 - top) + (Ar + (Br - Ar) * z) * top))
+        for row in ([(-hw, 0, e), (-inn, .62, e)], dome, [(inn, .62, e), (hw, 0, e)]):
             k = len(v) * (n + 1)
-            for x, y, q in ((x0, y0, c0), (x1, y1, c1)):
+            for x, y, q in row:
                 v.append(c + np.stack([x * np.ones(n + 1), sgn * hh * y, 0 * t], 1))
                 col.append(q)
-            a, b = np.arange(n) + k, np.arange(n) + k + n + 1
-            for i, j in zip(a, b):
-                q = (i, j, j + 1, i + 1)
-                f.append(q if sgn < 0 else q[::-1])
+            for m_ in range(len(row) - 1):
+                a = np.arange(n) + k + m_ * (n + 1)
+                for i, j in zip(a, a + n + 1):
+                    q = (i, j, j + 1, i + 1)
+                    f.append(q if sgn < 0 else q[::-1])
     v, col = np.vstack(v), np.vstack(col)
-    g = Geo(v, f, np.column_stack([col, np.ones(len(v))]), 'gem', 25)
+    g = Geo(v, f, np.column_stack([col, np.ones(len(v))]), 'gem', 50)
     return g.surface('smooth')
 
 
@@ -140,9 +151,10 @@ CURVE = [.16, .16, .15, .13, .11]
 for i in range(5):
     d, k, l = FAN[i], CURVE[i], BL[i]
     r0 = HUB + d * .02
-    mid, end = r0 + d * l * .45 - NRM[i] * k * .2, r0 + d * l - NRM[i] * k
-    m.bone(f'bl{i}a.L', r0, mid, 'wing.L')
-    m.bone(f'bl{i}b.L', mid, end, f'bl{i}a.L')
+    end = r0 + d * l - NRM[i] * k
+    at_ = lambda q: r0 + (end - r0) * q + NRM[i] * k * (q - q * q)
+    for j, (q0, q1) in enumerate(zip((0, .26, .47, .68), (.26, .47, .68, 1))):
+        m.bone(f'bl{i}{"abcd"[j]}.L', at_(q0), at_(q1), f'bl{i}{"abcd"[j - 1]}.L' if j else 'wing.L')
     m.bone(f'fx_lit{i}.L', r0, r0 + d * .3, f'bl{i}a.L')
 m.mirror_bones()
 
@@ -231,13 +243,13 @@ def dorsal(s, ang, l, w, lift, mat='gem', **kw):
     n = unit(n - d * n.dot(d) * .6)
     fl = unit(d - n * n.dot(d))
     b = math.radians(lift)
-    g = glass(l, w, **{'shape': plate_shape, **kw}).use(mat)
+    g = glass(l, w, **{'shape': plate_shape, 'n': 14, **kw}).use(mat)
     g.aim(q - n * .012 - fl * l * .12, fl * math.cos(b) + n * math.sin(b), n * math.cos(b) - fl * math.sin(b))
     return ride(g, q)
 
 
 L = DIST[-1]
-s, k = .07, 0
+s, k = .035, 0
 HEART = float(DIST[np.argmin(np.abs(LINE[:, 1] + .13))])
 COLLAR = DIST[np.argmin(np.abs(LINE[:, 1] + .395) + (LINE[:, 2] < .8))]
 while s < L - .10:
@@ -247,12 +259,6 @@ while s < L - .10:
         dorsal(s, 0, size * 1.12, size * .86, np.interp(u, [0, .3, .6, 1], [30, 24, 20, 16]), thick=.034, rim=.011, lit='#c8e9fd', dark='#62b2ec')
     s += size * .62
     k += 1
-s = .10                                                    # a small row on each side of the neck, down to the collar
-while s < COLLAR - .075:
-    size = np.interp(s, [.10, COLLAR], [.062, .085])
-    for sg in (1, -1):
-        dorsal(s, sg * 58, size * 1.15, size * .8, 14, thick=.024, rim=.009, lit='#c4e8ff', dark='#62b2ec')
-    s += size * .74
 s = .085                                                   # pearl scutes down the throat and the chest
 while s < HEART - .11:
     size = np.interp(s, [.08, COLLAR, HEART], [.088, .150, .175])
@@ -262,11 +268,11 @@ while s < HEART - .11:
     s += size * .62
 s = HEART + .17
 while s < 1.36:
-    size = np.interp(s, [HEART + .17, HEART + .32, .95, 1.36], [.080, .115, .11, .055])
+    size = np.interp(s, [HEART + .17, HEART + .32, .95, 1.36], [.105, .145, .135, .075])
     for sg in (1, -1):
         dorsal(s, sg * np.interp(s, [HEART, .75, 1.36], [54, 47, 50]), size * 1.1, size * .8, 14, thick=.026, rim=.009,
                lit='#c4e8ff', dark='#58ade8')
-    s += size * .72
+    s += size * .74
 
 # Tail fan: three clean blades, the same family as the wings.
 end, dr = V(*TAIL[-1]), unit(V(*TAIL[-1]) - V(*TAIL[-2]))
@@ -290,13 +296,13 @@ m.add(metal(tube(loop, .0165, sides=12, res=4, cap='none')), bones=['chest', *ne
 q, n = seat(c0, -cu)
 face = -cd
 ride(metal(lathe([(0, -.02), (.040, -.018), (.048, 0), (.044, .016), (.034, .012), (0, .010)], 30, res=3).scale(.9, 1.15, 1)).aim(q + n * .010, n, face), q)
-g = lathe([(.036, 0), (.031, .018), (.016, .030), (0, .032)], 8, sharp=8).scale(.9, 1.15, 1).grad('#5cc0ff', '#f4fbff').use('gem').surface('smooth')
+g = lathe([(.036, 0), (.031, .018), (.016, .030), (0, .032)], 28, res=4, sharp=180).scale(.9, 1.15, 1).grad('#5cc0ff', '#f4fbff').use('gem').surface('smooth')
 ride(g.aim(q + n * .022, n, face), q)
 
 wd = unit(HUB - V(.10, -.12, .88))
 cup = lathe([(.0, -.03), (.044, -.028), (.058, -.008), (.060, .012), (.050, .024), (.040, .020), (0, .018)], 28, res=3)
 m.add(metal(cup).aim(HUB + UP * .012, UP, wd), 'wing.L', mirror=True)
-gem = lathe([(.040, 0), (.034, .016), (.018, .026), (0, .028)], 8, sharp=10).grad('#ff8fb4', '#ffe9f0').use('gem').surface('smooth')
+gem = lathe([(.040, 0), (.034, .016), (.018, .026), (0, .028)], 28, res=4, sharp=180).grad('#ff8fb4', '#ffe9f0').use('gem').surface('smooth')
 m.add(gem.aim(HUB + UP * .028, UP, wd), 'wing.L', mirror=True)
 
 for sg in (1, -1):
@@ -312,7 +318,7 @@ q, n = seat(at(HEART), V(0, .05, 1))                         # the heart prism, 
 fwd = V(0, -1, 0)
 g = lathe([(0, -.02), (.062, -.018), (.074, -.004), (.076, .010), (.066, .022), (.054, .018), (0, .016)], 36, res=3).scale(.92, 1.2, 1)
 ride(metal(g).aim(q + n * .004, n, fwd), q)
-g = lathe([(.056, 0), (.050, .022), (.030, .038), (0, .040)], 10, sharp=8).scale(.92, 1.2, 1)
+g = lathe([(.056, 0), (.050, .022), (.030, .038), (0, .040)], 32, res=4, sharp=180).scale(.92, 1.2, 1)
 g.col[:, :3] = ramp([(0, '#ff6f9c'), (.55, '#ff9db4'), (1, '#fff0f2')], g.v[:, 2] / .040)
 ride(g.use('gem').surface('smooth').aim(q + n * .022, n, fwd), q)
 
@@ -429,13 +435,12 @@ for dx in (-.046, 0, .046):
     for x, y, b in ((.15, -.345, 'ffoot.L'), (.155, .20, 'htoe.L')):
         cl = tube([(x + dx * 1.15, y - far + .008, .030), (x + dx * 1.2, y - far - .028, .027), (x + dx * 1.25, y - far - .055, .006)], [.017, .013, 0], sides=12)
         m.add(cl.grad('#8fd0ff', DEEP, (0, -1, 0)).use('gem').surface('smooth'), b, mirror=True)
-# Layered crystal guards with a thin gold edge on each shoulder and hip.
-for y, z, a, l, w, b, dr in ((-.235, .665, 90, .17, .115, 'fl1.L', V(0, .30, -.9)), (-.245, .735, 84, .17, .135, 'fl1.L', V(0, .25, -.9)),
-                             (.285, .640, 92, .19, .125, 'hl1.L', V(.1, -.35, -.9)), (.305, .715, 82, .20, .150, 'hl1.L', V(.1, -.30, -.9))):
+# One smooth crystal guard with a thin gold edge on each shoulder and hip.
+for y, z, a, l, w, b, dr in ((-.240, .715, 86, .245, .150, 'fl1.L', V(0, .28, -.9)), (.300, .695, 86, .265, .165, 'hl1.L', V(.1, -.32, -.9))):
     q, n = seat(V(0, y, z), V(math.sin(math.radians(a)), 0, math.cos(math.radians(a))))
     d = unit(dr - n * n.dot(dr))
-    up_ = .014 if z > .70 else .004
-    m.add(glass(l, w, thick=.032, rim=.010, shape=outline(.4, .6), edge=EDGE, lit='#c8e9fd', dark='#62b2ec').aim(q + n * up_ - d * l * .30, unit(d + n * .14), n), b, mirror=True)
+    up_ = .010
+    m.add(glass(l, w, thick=.032, rim=.010, shape=outline(.4, .6), closed=True, curve=.012, n=14, edge=EDGE, lit='#c8e9fd', dark='#62b2ec').aim(q + n * up_ - d * l * .34, unit(d + n * .10), n), b, mirror=True)
 
 # ---------------------------------------------------------------- wing blades
 BW = [.172, .182, .176, .164, .146]
@@ -445,9 +450,9 @@ for i in range(5):
     kw = dict(thick=.030, shape=blade_shape, curve=CURVE[i], sweep=.10 * l, n=28)
     g = glass(l, BW[i], rim=.013, root='#8ccff8', **kw)
     lift = UP * (.020 - .010 * i)
-    w = smoothstep(g.v[:, 2] / l, .16, .78)
+    w = [smoothstep(g.v[:, 2] / l, q - .13, q + .13) for q in (.26, .47, .68)]
     g.aim(HUB + FAN[i] * .02 + lift, FAN[i], NRM[i])
-    g.w = ('custom', [f'bl{i}a.L', f'bl{i}b.L'], np.stack([1 - w, w], 1))
+    g.w = ('custom', [f'bl{i}{q}.L' for q in 'abcd'], np.stack([1 - w[0], w[0] - w[1], w[1] - w[2], w[2]], 1))
     m.add(g, mirror=True)
     e = glass(l * 1.03, BW[i] + .03, rim=.02, **{**kw, 'thick': .05})
     e.col[:, :3] = mix('#ffffff', LIT[i], np.tile(smoothstep(np.linspace(0, 1, 29), 0, .5) * .85, 16))
@@ -555,9 +560,10 @@ def blades(pose, dirs, nrms, bend=0.0):
     for i in range(5):
         turn(pose, f'bl{i}a.L', frame(dirs[i], nrms[i]) @ frame(FAN[i], NRM[i]).T)
         ax = np.cross(FAN[i], -NRM[i])                       # bend the outer half towards the lower side
-        e = Matrix.Rotation(math.radians(bend), 3, Vector(ax)).to_euler('XYZ')
-        pose[f'bl{i}b.L'] = tuple(math.degrees(a) for a in e)
-        for b in (f'bl{i}a', f'bl{i}b'):
+        e = Matrix.Rotation(math.radians(bend / 3), 3, Vector(ax)).to_euler('XYZ')
+        for q in 'bcd':
+            pose[f'bl{i}{q}.L'] = tuple(math.degrees(a) for a in e)
+        for b in [f'bl{i}{q}' for q in 'abcd']:
             x, y, z = pose[b + '.L']
             pose[b + '.R'] = (x, -y, -z)
     return pose
@@ -634,7 +640,7 @@ def star(r, c0, c1, a=1.0, pts=4, thin=.16):
 TOCAM = unit(V(0, -.35, .94))
 m.add(bar(TIP, LENS, .034, .044, '#ffffff', 1, 1), 'fx_beam')
 m.add(bar(TIP, LENS, .075, .090, '#bfe6ff', .35, .35), 'fx_beam')
-lens = lathe([(0, -.20), (.13, 0), (0, .20)], 6, sharp=5)
+lens = lathe([(0, -.20), (.075, -.12), (.13, 0), (.075, .12), (0, .20)], 28, res=5, sharp=180)
 lens.col[:, :3] = ramp(IRIS, (np.arctan2(lens.v[:, 1], lens.v[:, 0]) / np.pi + 1) / 2)
 lens.col[:, 3] = .85
 m.add(lens.aim(LENS, bd).use('fx'), 'fx_lens')
