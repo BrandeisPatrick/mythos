@@ -666,8 +666,8 @@ def join(parts):
     return out
 
 
-BARK, BARK2, BARK3 = '#8fc39a', '#dcf2cb', '#3f8a72'      # silver-green: main, light, deep
-STR, STR2 = '#a3d3a6', '#e2f5cd'
+BARK, BARK2, BARK3 = '#79bd66', '#c9eda2', '#2c7a40'      # leaf green: main, light, deep
+STR, STR2 = '#97d27c', '#dcf6b6'
 CR, CR2, CR3 = '#3fae45', '#b4e65a', '#157a4a'            # the crown
 WIS, WIS2, WIS3 = '#8b52ee', '#d9c2ff', '#5a2bc2'         # wisteria
 BL, BL2 = '#ff9fc6', '#fff0f6'
@@ -715,7 +715,7 @@ m.bone('apron', (0, -.28, 1.12), (0, -.38, .60), 'hips')
 m.bone('apronB', (0, .38, 1.14), (0, .48, .62), 'hips')
 m.bone('puffT', (0, .12, 2.90), (0, .14, 3.40), 'neck')
 m.bone('puffB', (0, .45, 2.75), (0, .85, 3.0), 'neck')
-HRT = V(0, -.345, 1.705)
+HRT = V(0, -.365, 1.765)
 m.bone('heart', HRT, HRT + (0, 0, .2), 'chest')
 FXH = V(0, 0, 1.75)
 fxb(m, *[f'fx_run{i}' for i in range(6)], *[f'fx_bud{i}' for i in range(5)], 'fx_spear', 'fx_bloom', 'fx_bloom2', 'fx_ring', 'fx_ring2', 'fx_star', 'fx_motes', 'fx_glow', 'fx_slam', 'fx_dust',
@@ -757,7 +757,7 @@ def flesh(P):
 
 def hollow(P):                                        # an almond in the chest, its edge a thick rolled lip
     A = mir(P)
-    w = .235 * np.sqrt(np.maximum(1 - np.square((A[:, 2] - 1.745) / .40), 0)) ** 1.25
+    w = .255 * np.sqrt(np.maximum(1 - np.square((A[:, 2] - 1.745) / .40), 0)) ** 1.25
     q = np.hypot(np.maximum(A[:, 0] - w, 0), np.maximum(np.abs(A[:, 2] - 1.745) - .40, 0))
     inn = np.where(A[:, 0] < w, -np.minimum(w - A[:, 0], .2) * .7, q)
     return np.where(A[:, 1] < .1, inn, .5)
@@ -850,7 +850,7 @@ for pts, r in (
 P = []
 for t in np.linspace(0, 2 * math.pi, 19):
     s_, c_ = math.sin(t), math.cos(t)
-    P.append((.265 * math.copysign(abs(s_) ** 1.15, s_), -.62, 1.745 + .435 * c_))
+    P.append((.285 * math.copysign(abs(s_) ** 1.15, s_), -.62, 1.745 + .435 * c_))
 P = onto(flesh, P, .012, 8)
 P[-1] = P[0]
 g = tube(P, np.linspace(.058, .058, 19), sides=8, res=2, cap='none', sharp=180)
