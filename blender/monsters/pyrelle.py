@@ -1018,6 +1018,7 @@ keys = {
 for f, z in ((20, -4), (40, -9), (60, -4)):
     keys[f].update({'page3': (0, 0, z), 'page3b': (0, 0, -z * .8), 'page2': (0, 0, z * .6)})
 m.clip('idle', IDLE, drag(IDLE, keys, loop=True), loop=True)
+IDLE0 = dict(keys[0])                                    # where every bone stands when the idle begins
 
 # ---------------------------------------------------------------- attack: shut, stamp, open, three fires, one fire
 
@@ -1110,6 +1111,36 @@ m.clip('attack', ATT, drag(ATT, keys), fx=[
     dict(bone='fx_petals2', start=BANG - 1, peak=BANG + 4, hold=BANG + 6, end=BANG + 13, scale=1.55),
     dict(bone='fx_shock', start=BANG - 1, peak=BANG + 6, hold=BANG + 7, end=BANG + 13, scale=1.65),
 ], hit=BANG)
+
+# ---------------------------------------------------------------- summon: head bowed over the shut book; it rises, she throws it open, the page burns
+
+SUM, WAKE = 56, 22
+wait_ = {**book((1.30, -.10, .74), (-14, 2, 24), 0), 'hips': dict(loc=(0, .02, -.10), rot=(7, 0, -6)), 'chest': (13, 0, -8), 'head': (20, 2, -8), **arms((-34, 26, 26, 24), (-44, 26, 40, 26)), **blink(.5)}
+keys = {
+    0: {**hems(0, 0), **wait_}, 9: {**wait_, **hems(0, 0)},
+    16: {**book((1.38, -.02, 1.22), (-20, 2, 14), .04), 'hips': dict(loc=(0, .04, -.12), rot=(3, 0, -10)), 'chest': (2, 0, -12), 'head': (6, 0, -6), **arms((-10, 34, 30, 20), (-6, 30, 50, 24)), **glare},
+    WAKE: {**book((1.52, -.12, 1.24), (-44, 3, -9), 1.10, (-50, -60, -50)), 'hips': dict(loc=(-.01, -.06, .035), rot=(-6, 0, 6)), 'chest': (-12, 0, 8), 'head': (-8, 2, -2),
+           **arms((44, 0, 30, 0), (46, -6, 26, 0)), **glare},
+    30: {**book((1.52, -.10, 1.20), (-46, 3, -9), 1.04, over(-112, -80, -50))},
+    38: {**book((1.52, -.10, 1.18), (-45, 3, -9), 1.0, over(-100, -70, -40)), 'hips': dict(loc=(-.01, -.05, .03), rot=(-5, 0, 6)), 'chest': (-11, 0, 9), 'head': (-9, 3, -3), **arms((40, 4, 30, 0), (44, -2, 28, 0)), **glare},
+    48: {**book((1.48, -.02, 1.07), (-40, 6, -10), 1.0, (-40, -18, -6)), 'hips': dict(loc=(0, .01, -.03), rot=(2, 0, 0)), 'chest': (3, 0, 0), 'head': (2, 0, 0), **blink(.9)},
+    SUM: {**blink(1), 'brow.L': dict(loc=(0, 0, 0)), 'brow.R': dict(loc=(0, 0, 0))},
+}
+drag(SUM, keys)
+for f in range(SUM - 14, SUM + 1, 2):                    # land exactly in the first pose of the idle
+    k = float(smoothstep(f, SUM - 14, SUM))
+    for b, v in IDLE0.items():
+        if isinstance(v, dict) and 'scale' in v:
+            continue
+        now, end = ({'rot': q} if not isinstance(q, dict) else q for q in (keys[f].get(b, (0, 0, 0)), v))
+        if b in keys[f]:
+            keys[f][b] = {**{n: x for n, x in now.items() if n != 'add'}, **{n: tuple(np.asarray(now.get(n, (0, 0, 0)), float) * (1 - k) + np.asarray(end.get(n, (0, 0, 0)), float) * k) for n in ('rot', 'loc')}}
+m.clip('summon', SUM, keys, fx=[
+    dict(bone='fx_stamp', start=WAKE - 3, peak=WAKE + 2, hold=WAKE + 5, end=WAKE + 12),
+    dict(bone='fx_floor', start=WAKE - 3, peak=WAKE + 5, hold=WAKE + 7, end=WAKE + 14, scale=1.35),
+    dict(bone='fx_pageseal', start=WAKE - 2, peak=WAKE + 5, hold=SUM - 18, end=SUM - 10),
+    dict(bone='fx_pageglow', start=WAKE - 2, peak=WAKE + 5, hold=WAKE + 6, end=WAKE + 11, scale=1.9),
+])
 
 # ---------------------------------------------------------------- defend: the book slams shut in front of her
 
