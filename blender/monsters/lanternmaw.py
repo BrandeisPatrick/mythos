@@ -108,7 +108,6 @@ def smin(a, b, k):
     return b * (1 - h) + a * h - k * h * (1 - h)
 
 
-
 smax = lambda a, b, k: -smin(-a, -b, k)
 
 
@@ -178,7 +177,7 @@ def F(p, fine=True):
     near = np.abs(h) < .25
     for rr, w in ((.285, .030), (.355, .024)):
         keep = smoothstep(ang, -2.9, -2.2) * smoothstep(-ang, .1, .8)
-        d = np.where(near & (keep > .02), smin(d, np.hypot(r - rr, np.minimum(np.abs(d), .2)) - w * keep, .045), d)
+        d = np.where(near & (keep > .02), smin(d, np.hypot(r - rr, np.minimum(np.abs(d), .2)) - w * keep, .045 * np.maximum(keep, .02)), d)
     d = smax(d, -(np.linalg.norm(e - EYE_N * .06, axis=1) - .175), .04)
     # Gills: three slits with smooth raised rims
     for g in GILL:
@@ -1113,7 +1112,7 @@ def rays_(c, n, r0, r1, w, bone, seed, cols=(CORE, GOLD), up=0.0):
 
 def orb(c, shells, bone, a=GOLD, b=CORE):
     for r, al, t in shells:
-        g = ball(r, 12, 7)
+        g = ball(r, 14, 8)
         fx(g.v + c, g.f, mix(b, a, t), al, bone)
 
 
@@ -1137,7 +1136,8 @@ def fx_attack():
         d = e1 * math.cos(a) + e2 * math.sin(a)
         ribbon([c + d * 1.10, c + d * (1.26 if i % 2 else 1.62)], [.035, .004], e1 * -math.sin(a) + e2 * math.cos(a), CORE, [1, .5], 'halo')
     # Fire gathers in the throat
-    orb(FXB['mouth'], ((.26, .9, 0), (.42, .45, .5), (.62, .2, 1)), 'mouth')
+    n = unit(A(0, -.85, .53))
+    disc(FXB['mouth'], n, (.0005, .18, .30, .42, .56), (1, .95, .60, .25, 0), ('#ffffff', CORE, '#ffd66a', GOLD, '#ff8a1e'), 'mouth', 32)
     # The breath in: three nested funnels of spiral streaks, and bubbles drawn along
     for k, (n, r0, turn, col) in enumerate(((4, 1.95, .80, GOLD), (4, 1.40, .80, '#a8f4ff'), (3, .85, .80, CORE))):
         for i in range(n):
@@ -1453,6 +1453,10 @@ def mirror_(table):
 
 def common(a):
     """What hangs and trails, in every clip."""
+    out = np.array([q - 1 for q in a.sc['puff']])[:, None]          # armour rides outward when the body swells
+    for b, d in (('plate1', (.45, 0, .25)), ('plate2', (1.0, 0, .25)), ('hose', (.55, 0, .15))):
+        for sd, sg in (('L', 1), ('R', -1)):
+            a.loc[f'{b}.{sd}'] = a.loc.get(f'{b}.{sd}', np.zeros((a.L + 1, 3))) + out * A(d[0] * sg, d[1], d[2])
     a.hang('lantern', HANG, LURES[::-1] + ['skull', 'body'], hz=1.05, damp=.15, gain=.45, lim=70)
     a.drag(['dors1', 'dors2', 'dors3', 'dors4'], 0, 1, 4, 1, 18)
     a.drag(['soft', 'anal'], 0, 1, 3, 2, 14)
@@ -1656,4 +1660,4 @@ attack()
 defend()
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=33, yaw=38, pitch=12))
+    m.finish(ao=.42, ao_tint='#80587c', ao_dist=.4, card=dict(clip='attack', frame=34, yaw=30, pitch=14, zoom=1.27, shift=(-.04, -.05)))

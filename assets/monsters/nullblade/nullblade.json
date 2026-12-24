@@ -9,6 +9,7 @@
   "defense": 1700,
   "accent": "#ff2fa8",
   "range": "melee",
+  "reach": 3.3,
   "lore": "The city deleted its name, its face and the order that sent it. The blade still remembers all three, and by the time an alarm sounds it is already standing behind you.",
   "model": "nullblade.glb",
   "art": "nullblade_art.png",

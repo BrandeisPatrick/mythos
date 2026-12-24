@@ -73,7 +73,7 @@ export function createStage(canvas) {
     one(i, out);
     if (m.clip === 'idle' && !calm) one((i + 1) % n, out * (f - i)); // idle is slow: melt from picture to picture
     const lit = Math.max(m.flash, m.gone ? smooth(clock - m.gone, 0, 0.12) : 0);
-    if (lit > 0) { one(i, lit * out, 'lighter'); one(i, lit * out, 'lighter'); }
+    if (lit > 0) { one(i, lit * out, 'lighter'); one(i, lit * out * 0.35, 'lighter'); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   function draw() {
@@ -124,7 +124,7 @@ export function createStage(canvas) {
     if (fall.length) end = Math.max(end, hit + 1.5);
     // A small monster's beam is shorter: it steps up so that the beam still reaches.
     A.d = melee ? home : home - Math.max(gap - REACH * A.k, 0) / Math.SQRT2;
-    A.lunge = melee ? { from: clock + hit - 0.34, hit: clock + hit, hold: clock + hit + 0.25, end: clock + end - 0.1, far: Math.max(gap - CLOSE * A.k, 0) / Math.SQRT2 } : null;
+    A.lunge = melee ? { from: clock + hit - 0.34, hit: clock + hit, hold: clock + hit + 0.25, end: clock + end - 0.1, far: Math.max(gap - (A.info.reach ?? CLOSE) * A.k, 0) / Math.SQRT2 } : null;
     at(a0, () => play(A, 'attack'));
     if (D) at(d0, () => play(T, 'defend'));
     if (!calm) {

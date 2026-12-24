@@ -15,7 +15,7 @@ from forge import *
 import bmesh
 
 m = Monster('nullblade', 'Nullblade, Ghost Protocol', deck='Tech', attribute='DARK', type='Cyborg', level=6,
-            atk=2500, defense=1700, accent='#ff2fa8', range='melee',
+            atk=2500, defense=1700, accent='#ff2fa8', range='melee', reach=3.3,
             lore='The city deleted its name, its face and the order that sent it. The blade still remembers all three, '
                  'and by the time an alarm sounds it is already standing behind you.')
 
