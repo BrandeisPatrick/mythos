@@ -13,8 +13,8 @@
   "lore": "The city deleted its name, its face and the order that sent it. The blade still remembers all three, and by the time an alarm sounds it is already standing behind you.",
   "model": "nullblade.glb",
   "art": "nullblade_art.png",
-  "tris": 119726,
-  "bones": 138,
+  "tris": 119978,
+  "bones": 139,
   "size": [
     2.88,
     1.78,
@@ -47,6 +47,10 @@
         0.467,
         1.433
       ]
+    },
+    "summon": {
+      "seconds": 1.9,
+      "loop": false
     }
   },
   "_warn": []

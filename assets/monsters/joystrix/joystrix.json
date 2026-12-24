@@ -1,0 +1,58 @@
+{
+  "slug": "joystrix",
+  "name": "Joystrix, Combo Queen",
+  "deck": "Arcade",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "accent": "#35d0f2",
+  "range": "ranged",
+  "reach": 4.6,
+  "lore": "Every machine in the hall still shows her three letters at the top. Challengers hear the first two hits of the combo. Nobody has ever described the third.",
+  "model": "joystrix.glb",
+  "art": "joystrix_art.png",
+  "tris": 138800,
+  "bones": 101,
+  "size": [
+    0.79,
+    0.85,
+    1.84
+  ],
+  "min": [
+    -0.43,
+    -0.45,
+    0.0
+  ],
+  "max": [
+    0.36,
+    0.4,
+    1.84
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
