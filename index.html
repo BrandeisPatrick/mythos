@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mythos</title>
-<meta name="claude:search" content="A 3D monster card duel. Choose a themed deck (dragon, magician, fish, tech, sports, myth, undead, garden, dino, shadow), each with its own way of playing and its own battleground, summon monsters that rise from their cards, attack, defend, and bring the rival from 8000 life to zero. Play against the computer. Classic simple rules, like early trading card duel games.">
+<meta name="claude:search" content="A 3D monster card duel. Choose a themed deck (dragon, magician, fish, tech, sports, myth, undead, garden, dino, shadow, candy, clockwork, arcade), each with its own way of playing and its own battleground, summon monsters that rise from their cards, attack, defend, and bring the rival from 8000 life to zero. Play against the computer. Classic simple rules, like early trading card duel games.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e0b11"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e6ebf5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Grenze+Gotisch:wght@600;800&display=swap">
 <link rel="stylesheet" href="viewer/cards.css"><link rel="stylesheet" href="game/table.css">
@@ -22,7 +22,11 @@
   <div class="vs" id="vs0"></div><div class="vs" id="vs1"></div><div id="harm"></div><button id="skip" class="btn">Skip</button>
 </main>
 <div id="banner" aria-live="polite"></div>
-<section id="start"><img id="logo" src="assets/ui/logo.webp" alt="Mythos" width="940" height="380"><h2 id="ask">Choose your deck</h2><div id="mode"><button id="solo" class="btn" aria-pressed="true">Against the computer</button><button id="friend" class="btn" aria-pressed="false">Against a friend</button></div><div id="decks"></div></section>
+<section id="start"><img id="logo" src="assets/ui/logo.webp" alt="Mythos" width="940" height="380">
+  <div id="hero"><h2 id="ask">Choose your deck</h2><em id="way"></em><p id="plan"></p></div>
+  <div id="decks" role="group" aria-label="Decks"></div>
+  <div id="launch"><div id="mode" role="group" aria-label="Opponent"><button id="solo" aria-pressed="true">Computer</button><button id="friend" aria-pressed="false">Friend</button></div><button id="play" class="btn">Duel</button></div>
+</section>
 <section id="room" hidden><div class="slab"><h2 id="roomsay">Play a friend</h2><p id="code"></p><div class="line" id="hosting"><button id="copy" class="btn">Copy invitation</button></div>
   <form id="joining"><label for="typed">Have a code?</label><input id="typed" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Join</button></form><button id="leave">Back</button></div></section>
 <section id="over" hidden><i id="crest"></i><h2></h2><p id="why"></p><div><button id="again" class="btn">Rematch</button><button id="other" class="btn">Change deck</button></div></section>

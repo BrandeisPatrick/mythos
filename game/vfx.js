@@ -14,7 +14,7 @@ export function element(c) {
   return { FIRE: 'fire', WATER: 'water', WIND: 'wind', LIGHT: 'light', DARK: 'dark', EARTH: 'earth', THUNDER: 'bolt' }[c.attribute] ?? 'light';
 }
 const HUE = { fire: '#ff4d0c', bolt: '#5aa8ff', water: '#2f9dff', light: '#ffb52e', dark: '#7a2bff', earth: '#b98a5a', wind: '#bfeee0', soul: '#25d6a4' }; // the element's own colour
-export const tint = (kind, glow) => { const c = new THREE.Color(HUE[kind]); if (kind === 'bolt' || kind === 'soul' || kind === 'wind') c.lerp(glow, 0.7); else if (kind !== 'fire' && kind !== 'earth') c.lerp(glow, 0.25); return c; };
+export const tint = (kind, glow) => { const c = new THREE.Color(HUE[kind]); if (kind === 'bolt' || kind === 'wind') c.lerp(glow, 0.7); else if (kind !== 'fire' && kind !== 'earth') c.lerp(glow, 0.25); return c; };
 
 // What runs over the body, by element. In: vBody (metres), uTime, uPower, uHue, rim, n3() (noise 0..1); changes outgoingLight.
 const ember = `{ vec3 b = vBody; float f = n3(b * 2.6 - vec3(0., uTime * 1.5, 0.)) * .62 + n3(b * 6.5 - vec3(0., uTime * 2.7, 0.)) * .38 + rim * .22;
@@ -22,7 +22,7 @@ const ember = `{ vec3 b = vBody; float f = n3(b * 2.6 - vec3(0., uTime * 1.5, 0.
 export const SURFACE = {
   fire: ember, soul: ember,
   bolt: `{ vec3 b = vBody; float k = floor(uTime * 13.), g = floor(uTime * 5.); float gate = smoothstep(.52, .66, n3(b * 1.3 + g * 3.7));
-    float w = abs(n3(b * 3. + k * 1.9) + (n3(b * 9. + k) - .5) * .22 - .5); float halo = smoothstep(.13, 0., w) * gate * min(uPower, 1.), core = smoothstep(.022, .004, w) * gate; outgoingLight = mix(outgoingLight, uHue * .75, halo * .75) + (uHue + .4) * core * 1.9 * uPower; }`,
+    float w = abs(n3(b * 3. + k * 1.9) + (n3(b * 9. + k) - .5) * .22 - .5); float halo = smoothstep(.13, 0., w) * gate * min(uPower, 1.), core = smoothstep(.022, .004, w) * gate; outgoingLight = mix(outgoingLight, uHue * .6, halo * .7) + (uHue + .25) * core * 1.15 * uPower; }`,
   water: `{ vec3 b = vBody; float w = abs(n3(b * 2.4 + vec3(uTime * .25, -uTime * .5, 0.)) - n3(b * 3.4 - vec3(0., uTime * .4, uTime * .2))); outgoingLight += uHue * smoothstep(.09, 0., w) * .55 * uPower; }`,
   wind: `{ vec3 b = vBody; float w = n3(vec3(b.x * .9 + uTime * .9, b.y * 6. + sin(b.x * 2. + uTime) * .8, b.z * .9)); outgoingLight += uHue * smoothstep(.66, .86, w) * .5 * uPower; }`,
   light: `{ vec3 b = vBody; float y = fract(b.y * .32 - uTime * .28 + n3(b * 1.6) * .12); float w = smoothstep(.0, .1, y) * smoothstep(.2, .1, y); outgoingLight += uHue * (w * .55 + pow(n3(b * 11. + floor(uTime * 3.)), 14.) * 9.) * uPower; }`,
@@ -33,7 +33,8 @@ export const SURFACE = {
 const picture = `
   uniform sampler2D noise; uniform float t; varying vec2 q; varying vec4 look, tone; // look: shape, age, seed, 0
   float n(vec2 p){ return texture2D(noise, p).r; }
-  vec3 hot(vec3 c, float h){ return pow(max(c, vec3(.004)), vec3(mix(1., .22, h))) * mix(.9, 1.9, h); } // a colour as it heats up to white
+  vec3 hot(vec3 c, float h){ if (c.g > c.r * 1.6 && c.g > c.b) return c * mix(.3, 1.15, h) + .22 * h * h; // soul fire burns cold: it never hides who stands in it
+    return pow(max(c, vec3(.004)), vec3(mix(1., .22, h))) * mix(.9, 1.9, h); } // a colour as it heats up to white
   void main(){
     float shape = floor(look.x + .5), age = look.y, seed = look.z, a = 0., add = tone.a, r = length(q); vec3 c = tone.rgb;
     if (shape < .5) { // a tongue of fire
@@ -152,7 +153,7 @@ export function createVfx(scene, { small = false } = {}) {
     arrive(m) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m), o = m.root.position.clone(), r = m.wide * 0.42, h = m.tall;
       const ring = (time, rate, f = 1.15, wait = 0) => each(time, rate * some, () => breath[k](around(o, r * rnd(0.75, 1.15)), c, s, f), wait);
-      if (k === 'fire' || k === 'soul') { ring(0.9, 85); each(0.8, 30 * some, () => breath[k](body(m), c, s, 0.7), 0.5); }
+      if (k === 'fire' || k === 'soul') { ring(0.9, 85); each(0.8, (k === 'soul' ? 16 : 26) * some, () => breath[k](body(m), c, s, 0.7), 0.5); }
       if (k === 'bolt') { for (let i = 0; i < 5; i++) { const p = around(o, r * rnd(0.1, 1)); bolt(p.clone().add(V(rnd(-2, 2), 8.5, rnd(-2, 2))), p, c, 0.3 * s, 0.2, 0.05, i * 0.13); each(0.06, 160, () => breath.bolt(p, c, s, 1.1), i * 0.13); } each(1.1, 14, () => bolt(body(m), body(m), c, 0.09 * s, 0.13, 0.16), 0.35); each(0.7, 5, () => { const p = body(m); bolt(p, V(p.x + rnd(-0.5, 0.5), 0.05, p.z + rnd(-0.5, 0.5)), c, 0.1 * s, 0.14, 0.12); }, 0.4); }
       if (k === 'water') { ring(0.35, 170, 1.25); ring(0.6, 40, 0.8, 0.35); for (let i = 0; i < 3; i++) gust(root(m), c, { r: r * 1.05, h: h * 0.95, w: 0.32 * s, time: 1.1, wait: i * 0.16, a: 1.1 }); }
       if (k === 'wind') { for (let i = 0; i < 6; i++) gust(root(m), c, { r: r * rnd(0.85, 1.25), h: h * rnd(0.6, 1), y: rnd(0.3), turns: 1.5, w: 0.2 * s, time: rnd(0.8, 1.2), wait: i * 0.13, a: 0.8 }); ring(1, 45, 0.9); }
@@ -177,7 +178,7 @@ export function createVfx(scene, { small = false } = {}) {
     strike(m, p, dir, force = 1) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m) * (0.85 + force * 0.2), n = Math.round(26 * force * some), low = V(p.x, 0.05, p.z);
       for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s, 1.15);
-      if (k === 'fire' || k === 'soul') each(0.5 * force, 60 * some, () => breath[k](around(low, rnd(0.2, 1.1) * s), c, s, 1));
+      if (k === 'fire' || k === 'soul') each(0.5 * force, (k === 'soul' ? 30 : 50) * some, () => breath[k](around(low, rnd(0.2, 1.1) * s), c, s, 1));
       if (k === 'bolt') { for (let i = 0; i < 2 + force * 2; i++) bolt(p.clone(), around(low, rnd(0.8, 2)), c, 0.18 * s, 0.24, 0.14, i * 0.04); if (force > 1) bolt(p.clone().add(V(0, 8, 0)), low, c, 0.27 * s, 0.24, 0.05); }
       if (k === 'water' || k === 'wind') for (let i = 0; i < 3; i++) gust(() => low, c, { r: 0.8 * s, h: 1.6 * s, w: 0.26 * s, time: 0.6, wait: i * 0.07, out: 0.8, a: 1 });
       if (k === 'light') for (let i = 0; i < 6; i++) ray(p, c, { h: rnd(1.6, 3) * s, w: 0.24 * s, time: 0.45, lean: 1.2, wait: i * 0.02, a: 0.8 });
@@ -187,7 +188,7 @@ export function createVfx(scene, { small = false } = {}) {
     // power: about 0.45 for a small one at rest, 0.85 for a boss, 1.35 while it strikes.
     aura(m, dt, power) {
       const k = element(m.card), c = m.tone ??= tint(k, m.glow), s = size(m) * 0.62, pts = anchors(m), one = () => { const b = pts[Math.floor(Math.random() * pts.length)]; return V().setFromMatrixPosition(b.matrixWorld).add(V(rnd(-0.06, 0.06), rnd(-0.04, 0.08), rnd(-0.06, 0.06))); };
-      m.due = (m.due ?? 0) + dt * power ** 1.5 * pts.length * some * ({ fire: 9, soul: 8, bolt: 3.2, water: 3.5, wind: 3, light: 3.5, dark: 5, earth: 2 }[k]);
+      m.due = (m.due ?? 0) + dt * power ** 1.5 * pts.length * some * ({ fire: 8, soul: 4.5, bolt: 3.2, water: 3.5, wind: 3, light: 3.5, dark: 5, earth: 2 }[k]);
       for (; m.due > 1; m.due--) {
         if (k === 'fire' || k === 'soul') { const p = one(); tongue(p, c, s * rnd(0.7, 1.15), V(rnd(-0.15, 0.15), rnd(0.8, 1.7), rnd(-0.15, 0.15))); if (rnd() < 0.16) ember(p, c, 1, 0.6); }
         else if (k === 'bolt') { const a = one(), b = one(); if (a.distanceTo(b) > 0.15) bolt(a, b, c, 0.085 * s, 0.13, 0.22); if (rnd() < 0.3) breath.bolt(a, c, 0.8, 0.5); }

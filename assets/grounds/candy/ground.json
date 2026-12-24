@@ -1,0 +1,37 @@
+{
+ "bright": 1.25,
+ "exposure": 1.0,
+ "sky": 1.0,
+ "env": 0.9,
+ "turn": 0,
+ "fill": [
+  "#e8c4d4",
+  "#5a2840",
+  0.72
+ ],
+ "shadow": 0.55,
+ "shade": "#14040c",
+ "fog": [
+  "#643a5a",
+  52,
+  140
+ ],
+ "specks": {
+  "n": 130,
+  "color": "#ffc8d8",
+  "light": 0.9,
+  "speed": 0.2,
+  "size": 0.07,
+  "sway": 1.0
+ },
+ "sun": {
+  "from": [
+   -5,
+   17,
+   11
+  ],
+  "color": "#ffeae8",
+  "power": 3.04
+ },
+ "tris": 58944
+}
