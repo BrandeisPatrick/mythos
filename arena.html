@@ -3,22 +3,21 @@
 <title>Mythos arena</title>
 <meta name="claude:search" content="A 3D gallery of card game monsters. Pick a deck and two monsters, then make them attack or defend on a stone ring at dusk. Cel-shaded animated creatures with their cards along the bottom.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Grenze+Gotisch:wght@600;800&display=swap">
+<link rel="preload" href="assets/fonts/asap-700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/asap-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/eczar-750.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="viewer/cards.css">
 <style>
 :root{--ink:#1b0f14;--bone:#f7ead2;--clay:#d9674a;--teal:#14444d}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;overflow:hidden;background:var(--teal);color:var(--bone);font:500 17px/1.2 Grenze,Georgia,serif}
+body{margin:0;overflow:hidden;background:var(--teal);color:var(--bone);font:500 17px/1.2 var(--text)}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .plate{position:fixed;top:14px;width:min(44vw,330px);min-height:60px;padding:9px 16px 10px;background:var(--ink);text-align:left}
 #you{left:0;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);padding-right:30px}
 #foe{right:0;clip-path:polygon(0 0,100% 0,100% 100%,20px 100%);text-align:right;padding-left:30px}
-.plate b{display:block;font:800 clamp(20px,3.4vw,30px)/1 "Grenze Gotisch",Grenze,serif}.plate span{font-size:15px;opacity:.85}
+.plate b{display:block;font:700 clamp(20px,3.4vw,30px)/1 var(--big)}.plate span{font-size:15px;opacity:.85}
 .plate[aria-pressed=true]{background:var(--c);color:var(--t)}
 #dock{position:fixed;inset:auto 0 0;display:grid;justify-items:center;gap:8px;pointer-events:none;padding-bottom:10px}#dock>*{pointer-events:auto}
-#acts{display:flex;gap:10px}#acts button{min-width:122px;min-height:48px;padding:2px 20px 6px;font:800 27px/1 "Grenze Gotisch",Grenze,serif;background:var(--bone);color:var(--ink);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#acts{display:flex;gap:10px}#acts button{min-width:122px;min-height:48px;padding:0 20px;font:700 26px/1 var(--big);background:var(--bone);color:var(--ink);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 #atk{background:var(--clay)!important;color:#fff!important}#acts button:disabled{filter:brightness(.62) saturate(.6);cursor:default}
 #hand{display:flex;gap:8px;padding:14px 14px 2px}#hand .card{--w:clamp(84px,10vw,118px);transition:transform .15s}
 #hand button:hover .card{transform:translateY(-5px)}#hand [aria-pressed=true] .card{transform:translateY(-10px);box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--bone)}

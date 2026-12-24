@@ -1,26 +1,31 @@
 // What a card or a deck does, said as short as it can be said. Only three signs, each with a number: sword (atk), shield (def), heart (life).
 // Everything else is a keyword in quotes. # is the card's own number; "!" at the end: it happens to the rival (red).
 // Before the bar stands the short form for small cards. The full sentence stays beside the enlarged card.
+import { effectSign, effectText } from '../game/effects.js';
 const SAY = {
-  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"!', mend: 'heart+#', burn: 'heart-#!',
-  draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"On attack" | "On attack: destroy"', pit: '"On summon" | "On summon: destroy"',
+  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"! heart-#', mend: 'heart+#', burn: 'heart-#!',
+  draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"On attack" | "On attack: destroy"', pit: '"On summon" | "On summon: destroy" atk#+!',
 };
 const SIGN = {
-  Dragon: '"+1 summon"', Magician: 'heart-#! | heart-#! "per rune"!', Fish: '"Return"! | "Return the strongest"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Promote" | "Promote one monster"', Myth: '"# seals win"',
-  Undead: '"Revive" | "Revive from any grave"', Garden: 'heart+# | heart+# "per monster"', Dino: '"2 attacks" | "One attacks twice"', Shadow: '"Set 1" | "Set one from deck"', Candy: 'atk-#! | atk-#! def-#!', Clockwork: '"No summon"! | "Rival cannot summon"!',
+  Dragon: '"+1 summon"', Magician: 'heart-#! | heart-#! "per rune"!', Fish: '"Return"! | "Return the strongest"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Upgrade" | "Upgrade one monster"', Myth: '"# seals win"',
+  Undead: '"Revive any" | "Revive from any grave"', Garden: 'heart+# | heart+# "per monster"', Dino: '"2 attacks" | "One attacks twice"', Shadow: '"Set 1" | "Set one from deck"', Candy: 'atk-#! | atk-#! def-#!', Clockwork: '"No summon"! | "Rival cannot summon"!',
   Arcade: '"Extra life" | "Extra life" atk+#', Racer: '"Slip past" | "Attack directly"', Band: 'atk+# | atk+# "per monster"', Western: '"Coin toss"',
 };
 const WAY = {
-  Dragon: '"1 tribute" | "Bosses cost 1 tribute"', Magician: 'atk+# | atk+# "per spell"', Fish: '"Replace" | "Fallen are replaced"', Tech: 'atk+# | atk+# def+# "each turn"', Sports: '"Swap" | "Swap after attacks"', Myth: 'def+# | def+# "in defence"',
-  Undead: '"Revive" | "Small ones revive"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: 'atk-#! | atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
+  Dragon: '"1 tribute" | "Bosses cost 1 tribute"', Magician: 'atk+# | atk+# "per spell"', Fish: '"Refill" | "Fallen are replaced"', Tech: 'atk+# | atk+# def+# "each turn"', Sports: '"Swap" | "Swap after attacks"', Myth: 'def+# | def+# "in defence"',
+  Undead: '"Rise again" | "Small ones rise again"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: 'atk-#! | atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
   Arcade: '"2 lives" | "Monsters: 2 lives"', Racer: 'atk+# | atk+# "when summoned"', Band: 'atk+# | atk+# "per victory"', Western: '"Coin toss" | "Heads:" atk+#',
 };
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
+// The same as plain pieces, for painting them on the cards of the 3D table: [{ word | sign, text, them }].
+export const pieces = (s, deck) => [...lineOf(s, deck).split('|')[0].matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', s.n).replace('-', '−'), them: !!mark }));
+const TOKEN = /(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g, lineOf = (s, deck) => s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : SAY[s.kind];
+
 // A row of them. say: the sentence it stands for.
 export function signs(line, n = '', say = '') {
   const row = node('span', 'fx');
-  for (const [, words, name, tail, mark] of line.matchAll(/(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g)) {
+  for (const [, words, name, tail, mark] of line.matchAll(TOKEN)) {
     const e = node('span', words ? 'w' : `s ${name}`, (words ?? tail).replace('#', n).replace('-', '−'));
     if (name) e.style.setProperty('--m', `var(--i-${name})`);
     if (mark) e.classList.add('them');
@@ -31,7 +36,12 @@ export function signs(line, n = '', say = '') {
 }
 // s: a spell as in rules.js (or the deck's own signature card); brief: for a small card.
 export function spellSigns(s, deck, brief) {
-  const [a, b] = (s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : SAY[s.kind]).split('|');
+  const [a, b] = lineOf(s, deck).split('|');
   return signs(brief ? a : b ?? a, s.n, brief ? '' : s.text);
+}
+// What a single monster can do: { full } with its moment in front, { brief } without. null: it simply fights.
+export function monsterSigns(slug, brief) {
+  const f = effectSign(slug); if (!f) return null;
+  const row = signs(f.line, f.n, brief ? '' : effectText(slug)); if (!brief && f.moment) row.prepend(node('span', 'when', f.moment)); return row;
 }
 export const waySigns = (deck, style) => signs(WAY[deck].split('|').at(-1), style.n, style.text);
