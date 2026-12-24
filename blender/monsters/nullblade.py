@@ -1634,6 +1634,52 @@ fxkeys(dk, 'fx_hit', {BLOW - 1: HIDDEN, BLOW: .25, BLOW + 3: 1.0, BLOW + 6: (1.4
 fxkeys(dk, 'fx_px', {BLOW - 1: HIDDEN, BLOW: (.45, O3), BLOW + 1: (.8, tuple(SH.ex * .05)), BLOW + 2: (.9, tuple(SH.ex * -.05)), BLOW + 4: (1.15, tuple(SN * .12)), BLOW + 7: (1.4, tuple(SN * .22)), BLOW + 9: ([1.6, 1, .04], tuple(SN * .25)), BLOW + 10: HIDDEN})
 m.clip('defend', DEF, dk, guard=(14, 43))
 
+# ================================================================ summon: it kneels out of the static, draws one arc of light and stands
+
+SUM = 57
+_knee = dict(hips=(.02, .16, -.60, 26, 0, -14), waist=(14, 0, -2), chest=(15, 0, -2), head=(24, 0, -4), hr=(-.44, -.34, 1.50), pr=(-.8, .4, .2), sd=(-.20, -.82, -.52), se=(-.10, -.50, .86),
+             hl=(.36, -.42, 1.30), pl=(.8, .1, -.3), fd=(-.2, -1, -.2), pn=(-.2, -.3, -1), curl=(24, 46, 6), fr=(-.30, .50, 0, 40, -20), kr=(-.4, -1, .1), dr=(-1.05, -.16, 1.62, -30, 0, 16), ear=(16,), spin=(-720, 720))
+S_KEYS = {
+    0: _knee, 11: {**_knee, 'head': (16, 0, -4), 'spin': (-560, 560)},
+    20: dict(hips=(.02, .08, -.44, 14, 0, -30), waist=(6, 0, -8), chest=(6, 0, -12), head=(-4, 0, 0), hr=(-.70, .10, 1.42), pr=(-.6, .6, .2), sd=(-.80, .52, .14), se=(-.50, -.80, .10), hl=(.34, -.66, 1.40), ear=(4,)),
+    25: dict(hips=(.02, .04, -.40, 12, 0, -6), chest=(6, 0, 0), hr=(-.30, -.66, 1.52), sd=(-.42, -.88, .16), se=(.80, -.40, .20)),
+    30: dict(hips=(.02, .04, -.36, 8, 0, 18), waist=(4, 0, 6), chest=(2, 0, 12), head=(-12, 0, 2), hr=(.18, -.56, 1.66), pr=(-.8, .1, -.4), sd=(.84, -.40, .34), se=(.40, .85, .10), hl=(.58, -.10, 1.42), curl=(6, 16, 16)),
+    36: dict(hips=(.02, .06, -.33, 8, 0, 16), chest=(0, 0, 10), head=(-14, 0, 2), hr=(.16, -.54, 1.68), sd=(.86, -.34, .38), se=(.40, .85, .10), hl=(.58, -.08, 1.44)),
+    42: dict(hips=(.02, .10, -.36, 14, 0, -8), hr=(-.34, -.50, 1.56), sd=(-.30, -.60, .74), se=(-.70, -.60, -.30), pr=(-.6, .5, .2), hl=(.34, -.64, 1.52), curl=(12, 40, 10)),
+    47: dict(hr=(-.66, -.16, 1.42), sd=(-.86, .08, .30), se=(-.36, -.92, .05), fr=(-.32, .42, 0, 10, -36), kr=(-.85, -.65, .1)),
+}
+_first = breathe(0, {k: V(*v) for k, v in STANCE.items()})
+
+
+def arrive(f, c):
+    w = float(smoothstep(f, SUM - 15, SUM))            # the last pose is the first of idle
+    return {k: v + (_first[k] - V(*STANCE[k])) * w for k, v in c.items()}
+
+
+sfn = controls(S_KEYS, SUM, arrive)
+smn = bake(sfn, SUM, gust=lambda t: V(0, 10 * math.exp(-((t - 28) / 4.0) ** 2), 4 * math.exp(-((t - 14) / 5.0) ** 2)))
+sk = keys_of(smn, range(0, SUM + 1))
+sk[SUM] = {b: dict(rot=(0, 0, 0), loc=(0, 0, 0), scale=idle[0].s.get(b, 1)) for b in sk[SUM]}
+afn_, afn = afn, sfn
+main, _, tip = sweep(20.5, 29.5, 22, .50)
+afn = afn_
+c = tip[len(tip) // 2]
+fxput('fx_sm', c, unit(tip[-1] - tip[0]), main[0])
+out = unit(c - (tip[0] + tip[-1]) / 2)
+fxkeys(sk, 'fx_sm', {23: HIDDEN, 24: (.93, tuple(-out * .10)), 27: (1.0, O3), 33: (1.03, tuple(out * .06)), 36: ([.10, 1.12, .10], tuple(out * .06)), 37: HIDDEN})
+here = (-MC[0], -MC[1] - .10, 0)
+fxkeys(sk, 'fx_imp', {1: HIDDEN, 2: (.15, here), 8: (1.15, here, Zq(20)), 13: (1.45, here, Zq(26)), 16: ([1.55, .1, 1.55], tuple(np.add(here, (0, 0, -.012))), Zq(28)), 17: HIDDEN})
+fxkeys(sk, 'fx_gl', {1: HIDDEN, 2: (1.0, (.05, 0, -.20)), 4: (1.1, (-.07, 0, -.10)), 6: (.8, (.03, 0, -.25)), 8: (1.0, (-.04, 0, -.05)), 10: HIDDEN})
+for b, a, turn in (('fx_sig1', 24, -90), ('fx_sig2', 27, 150)):          # the sight on the ground opens and turns into place
+    fxkeys(sk, b, {0: HIDDEN, a: HIDDEN, a + 1: (.05, O3, Zq(turn)), a + 9: (1.06, O3, Zq(turn * .3)), a + 14: (1.0, O3, Zq(turn * .1)), SUM: (1.0, O3, Zq(0))})
+_w = 0.0                                               # as ambient() starts
+for b, a, loc in (('fx_hol1', 36, (0, .015, 0)), ('fx_hol2', 39, (.02, 0, .025))):
+    fxkeys(sk, b, {0: HIDDEN, a: HIDDEN, a + 1: ([.05, 1, 1], loc), a + 5: (1.06, loc), a + 8: (1.0, loc), SUM: (1.0, loc, Zq(0))})
+for f in range(0, SUM + 1, 2):
+    fxkeys(sk, 'fx_hum', {f: [1 + .28 * math.sin(f * 1.1) * (f < SUM - 6), 1, 1]})
+fxkeys(sk, 'fx_hum', {SUM: [1, 1, 1]})
+m.clip('summon', SUM, sk)
+
 if WIP:
     print(sorted(LINES.items(), key=lambda q: -q[1])[:44], 'fx', sum(q for k, q in LINES.items() if isinstance(k, str)))
     m.finish(ao=0 if '--ao' not in sys.argv else .5)
