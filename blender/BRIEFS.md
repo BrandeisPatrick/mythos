@@ -497,6 +497,92 @@ posture, sealed in helmets, hoods and masks with glowing eyes. Rules for all of 
   flows from smooth sand waves, the rider is a gaunt pale man in a long duster, light in his eyes, a branding iron with a plain ring as a lance.
   Attack: becomes a sandstorm, rides through the target, takes shape again behind it. Defend: the horse rears, a wall of sand stands up.
 
+# Fifth wave: small monsters, so that no deck repeats itself
+
+Testers held seven copies of the same card. Every deck gets new small monsters (level 3 and 4), until each has four different ones.
+Small means low level, not small in presence: these are the cards a player sees most often, so they must be as good as the aces.
+The bar to reach: `rosabriar`, `shizuren`, `hollowmere`, `heliandros`, `kaizuro` for humans, `voltlynx`, `skullip`, `pipraptor` for beasts.
+Look at the `_art.png` of the whole deck first: the new silhouette must differ from every monster in it. Every human is an adult of 7 to 8 heads
+in full armour or coat with a covered face and glowing eyes, standing like a real person. All designs, names and texts stay our own.
+
+What the monster does in the game (last words of each line) is already decided; let it show in the picture and in the attack.
+
+## Dragon, crimson red
+- **embrath** "Embrath, Ash-Wing Squire". FIRE, level 4, 1800 / 1200, melee, small, 1.9 m. A dragon knight's squire in a long coat of overlapping red scales, a closed helmet shaped
+  like a young dragon's head, embers behind the visor; the blade of the glaive is a folded dragon wing that opens when it strikes. Defend: the wing blade unfolds as a shield. (burns the rival when it wins a battle)
+- **scorvane** "Scorvane, Cliff Drake". EARTH, level 3, 1200 / 1900, melee, small, 1.3 m at the shoulder. A low, broad, wingless drake with one huge crest over head and neck like a tower shield of
+  layered red horn, amber cracks in it, a heavy tail. Attack: charges and rams with the crest. Defend: drops behind the crest, only the eyes glow. (when turned over: burns the rival)
+
+## Magician, violet
+- **sigrune** "Sigrune, Rune Fencer". LIGHT, level 4, 1900 / 1000, melee, small, 1.85 m. A duellist mage: long split coat in violet, short cape on one shoulder, a smooth mask with one drawn eye, hood;
+  the rapier's blade is a line of light with runes running along it. Attack: three thrusts write a rune in the air, it bursts. Defend: draws a circle with the point. (draws a card when it hurts the rival)
+- **astrowl** "Astrowl, Orrery Familiar". WIND, level 3, 1000 / 2000, ranged, small, 1.2 m. A large owl of violet enamel and brass, wings of curved shells with star maps engraved, rings with
+  small planets turning round its head, one eye a lens. Attack: the planets shoot out along their rings. Defend: the rings close into a sphere. (when turned over: the rival's strongest cannot attack)
+
+## Fish, ocean blue
+- **nerivane** "Nerivane, Lancer of the Deep Court". WATER, level 4, 1900 / 900, melee, small, 1.95 m. A slim knight in blue plate that flows like a ray: the helmet a closed manta with a glowing slit, the
+  cape a pair of manta wings, a long lance twisted like a narwhal's horn. Attack: glides forward on a wave and pierces. Defend: the cape sweeps round. (draws a card when it wins)
+- **abyssel** "Abyssel, Coil of the Trench". WATER, level 3, 1200 / 1900, ranged, small, 1.6 m coiled. A deep-sea eel in thick, calm coils, rows of lights along the flank, a small crown of soft fins, a
+  long narrow jaw; not a dragon, no legs. Attack: the lights run to the head and leave it as a pulse. Defend: coils close, the lights go out. (when turned over: returns the rival's strongest to the hand)
+
+## Tech, black or white with light lines
+- **ronix** "Ronix, Blade Courier". WIND, level 4, 1900 / 800, melee, small, 1.8 m. A white android runner on curved blade feet, long smooth shells on the limbs, a closed visor, a short jacket-like
+  collar, two fold-out arm blades, lines of ice blue. Attack: skates in an arc, two cuts. Defend: crossed blades, a hexagon of light. (the rival's strongest cannot attack next turn)
+- **bulwarq** "Bulwarq, Gate Sentry". EARTH, level 3, 900 / 2100, ranged, small, 1.5 m. A black four-legged guard machine, low and wide, two big curved shield shells that hinge like a beetle's, one
+  large round amber eye between them. Attack: opens, the eye fires. Defend: closes to a smooth dome. (when turned over: burns the rival)
+
+## Sports, orange
+- **volleira** "Volleira, Spike Ace". WIND, level 4, 1800 / 1200, ranged, small, 2.0 m. A tall volleyball captain in an orange and white full-body kit with knee guards, long sleeves, a crane-shaped mask
+  with a crest of layered feathers, number 1. Not strikara: slim, airborne, light. Attack: run-up, high jump, the smash comes down like a comet. Defend: a two-armed dig on one knee. (burns the rival when it wins a battle)
+
+## Myth, gold
+- **hoplyon** "Hoplyon, Lion Guard". LIGHT, level 4, 1700 / 1700, melee, small, 1.9 m. A hoplite of the temple guard: lion-faced helmet with a mane of gold locks, round shield with a sun, short spear, white and
+  gold cloak over one shoulder. Not heliandros: heavier, calmer, the lion everywhere. Attack: shield strike, then the spear. Defend: kneels behind the shield, a lion of light roars. (your others get stronger)
+- **sphyrra** "Sphyrra, Keeper of the Riddle". EARTH, level 3, 1000 / 2000, ranged, small, 1.4 m. A lying sphinx of honey marble and gold with a smooth mask, folded wings, a striped head cloth, a floating
+  tablet of three signs. Attack: the signs burn and fly. Defend: folds the wings over herself, becomes a statue. (when turned over: draws a card)
+
+## Undead, jade
+- **knellis** "Knellis, Bell Mourner". DARK, level 4, 1800 / 1100, melee, small, 1.9 m. A tall veiled mourner in layered jade cloth, only two lights behind the veil, a bronze grave bell on a long chain swung
+  like a flail. Attack: the bell circles, strikes, rings a wave. Defend: holds the bell in front, a ring of sound. (when it falls: all rival monsters get weaker)
+- **ossuard** "Ossuard, Wall of the Fallen". EARTH, level 3, 800 / 2100, melee, small, 1.7 m. A kneeling knight of bone and corroded jade plate behind a tower shield made of a tomb door with reliefs, a broken
+  sword, a tattered banner on the back. Attack: thrusts the door forward. Defend: the door grows a second one of light. (when it falls: a small fallen monster comes back)
+
+## Garden, leaf green
+- **thornwick** "Thornwick, Hedge Duellist". EARTH, level 4, 1800 / 1300, melee, small, 1.85 m. A slender man in a coat of overlapping green leaves, the head a closed flower bud with a slit of light, a round
+  collar of petals, a long thorn as a rapier, a buckler of woven branches. Not rosabriar: no rose, no cape, lighter, bowing. Attack: a bow, then a long lunge; blossoms fly. Defend: a hedge grows. (you gain life when it wins)
+
+## Dino, chestnut brown
+- **karnoth** "Karnoth, Bone-Mask Hunter". EARTH, level 4, 1900 / 1000, melee, small, 1.95 m. A human hunter of the red hills: layered brown leather and hide armour from neck to feet, a raptor skull as a closed mask
+  with light in it, feather collar, a curved claw as long as an arm on a spear. Not tarrok: lean, crouching, fast. Attack: runs low, leaps, strikes down. Defend: crossed spear and forearm shell. (burns the rival when it hurts)
+- **stegorin** "Stegorin, Ridge Warden". EARTH, level 3, 1200 / 2000, melee, small, 1.5 m. A young stegosaur with two rows of tall round plates, painted with turquoise and cream signs, spiked tail with rounded ends,
+  woven saddle cloth. Attack: turns, the tail sweeps. Defend: lowers itself, the plates light up in a row. (when turned over: all rival monsters get weaker)
+
+## Shadow, midnight indigo
+- **hayabane** "Hayabane, Falcon Courier". WIND, level 4, 1900 / 900, melee, small, 1.8 m. A ninja in smooth indigo armour cloth, a falcon mask, a very long scarf that splits into two feather-shaped wings, two short
+  curved blades, vermilion cords. Attack: vanishes, dives from above, both blades. Defend: the scarf wraps round, feathers scatter. (its attack goes through defenders)
+- **chochinra** "Chochinra, Lantern Wraith". FIRE, level 3, 1100 / 1900, ranged, small, 1.5 m. An old paper lantern that woke: tall ribbed indigo paper body with a torn mouth of warm light, one narrow painted eye, long
+  smoke-like cloth below, small lanterns circling. Serious and uncanny, not funny. Attack: opens the mouth, a tongue of fire. Defend: folds flat, the light goes out. (when turned over: the rival loses a card)
+
+## Candy, pastel pink
+- **sorbelle** "Sorbelle, Frost Duellist". WATER, level 4, 1800 / 1100, melee, small, 1.8 m. A fencer in a pink coat that falls in swirls like soft ice, a closed visor of clear frozen sugar, two long waffle-cone daggers
+  with cream-white blades, a cold mist at her feet. Attack: spins, both blades, snow. Defend: a shell of ice sugar. (the rival's strongest cannot attack next turn)
+- **nougarde** "Nougarde, Vault Sentinel". EARTH, level 3, 1000 / 2000, melee, small, 1.7 m. A broad guard in smooth plates of pink-glazed chocolate with white nougat between, a full helmet, a tower shield like a wrapped caramel in
+  gold foil, a mace of sugar crystal. Attack: shield bash, mace. Defend: the gold foil unfolds round him. (survives one lost battle each turn)
+
+## Clockwork, polished copper
+- **fusilex** "Fusilex, Tin Musketeer". FIRE, level 4, 1800 / 1200, ranged, small, 1.85 m. A wind-up soldier in a long copper coat of few big plates, a tall shako with a plume of wire, a smooth face mask with a moustache engraved, a long
+  rifle with a coiled spring, a key slowly turning in the back. Attack: winds, aims, fires a glowing cog. Defend: the coat plates close. (burns the rival when summoned)
+- **pendulux** "Pendulux, Keeper of the Hour". LIGHT, level 3, 900 / 2100, melee, small, 1.7 m. A guardian shaped like a grandfather clock that stands up: a tall narrow helmet, a pendulum swinging behind glass in the chest, a round clock face as
+  shield, the hands are its short swords. Attack: both hands strike twelve. Defend: the clock face grows, the hands stop. (when turned over: the rival's strongest cannot attack)
+
+## Arcade, bright cyan
+- **parryx** "Parryx, Versus Champion". LIGHT, level 4, 1900 / 900, melee, small, 1.85 m. A hero of a fighting game made real: open long jacket over armour, wrapped forearms, a headband with long tails, a closed visor with a bar of light,
+  soft block edges only at hem and hands. Attack: a three-hit combo, the last one flashes. Defend: a parry, a ring of blue squares. (draws a card when it wins)
+- **galaxira** "Galaxira, Scroll-Shooter Pilot". WIND, level 4, 1700 / 1300, ranged, small, 1.8 m. A pilot in a cyan and white flight suit, a full helmet with a gold visor, a pack with two short wings and round engines, two arm cannons.
+  Hovers a little above the card. Attack: a volley of bright shots in a pattern. Defend: a ring of four small satellites. (clears a card behind the rival's monsters)
+- **cabinox** "Cabinox, Coin-Op Guardian". THUNDER, level 3, 1000 / 2000, melee, small, 1.7 m. An arcade cabinet that became a knight: the cabinet's curve is its chest and shoulders, the screen its face with two eyes of light, joystick mace, a coin as
+  large as a shield. Few big rounded forms. Attack: coin throw, then the mace. Defend: rolls down a shutter with lights. (when turned over: burns the rival)
+
 ## Delivery
 
 1. Work on one monster at a time, start to finish, in rounds: silhouette, head, layers, colour, animation, effects, card art.
