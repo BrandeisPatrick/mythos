@@ -409,7 +409,7 @@ for sy in (-1, 1):                             # orange piping down both sides
     for q in (1, -1):
         P = [J.hit((q * SIDE(z), 0, z), (0, -sy, 0)) for z in np.linspace(1.085, .755, 9)]
         kit.append(bead([p + n * .002 for p, n in P], .0085, ORANGE))
-kit += number(back, (0, 1.045), .185, rim=.011)
+kit += number(back, (0, 1.045), .164, rim=.010)
 kit += number(front, (0, 1.045), .105, rim=.007, st=.022)
 kit.append(patch(rounded([(-.125, 1.150), (0, 1.140), (.125, 1.150), (.100, 1.200), (0, 1.190), (-.100, 1.200)], 3), back, .004, .025, col=ORANGE))
 P = [(math.sin(a) * .194, .010 + math.cos(a) * .180, .742) for a in np.linspace(0, 2 * np.pi, 30, endpoint=False)]
@@ -639,10 +639,10 @@ m.add(hoop(hb, .046, .009, WHITE), 'head')
 m.add(hoop(hb, .016, .012, ORANGE), 'head')
 m.add(tidy(ball((.030, .022, .026), 14, 10).move(*hp(0, .165, .085)).paint(ORANGE).use('cloth')), 'head')
 for q, L in ((1, 0), (-1, .02)):
-    a = [V(q * .010, .100, 1.530), V(q * .045, .165, 1.512), V(q * .078, .212, 1.478), V(q * .096, .250, 1.440 - L), V(q * .110, .288, 1.400 - L)]
+    a = [V(q * .010, .100, 1.530), V(q * .045, .165, 1.512), V(q * .082, .200, 1.492), V(q * .112, .228, 1.468 - L), V(q * .138, .250, 1.442 - L)]
     g = tube(a, [(.012, .0055), (.022, .0055), (.027, .0055), (.031, .0055), (.034, .005)], section=[(-1, -.6), (-.8, -1), (.8, -1), (1, -.6), (1, .6), (.8, 1), (-.8, 1), (-1, .6)], res=4, cap='flat', up=(0, .4, 1))
     s = 'L' if q > 0 else 'R'
-    g.grad(WHITE, WHITE, 'y').tint(ORANGE, lambda v, n: smoothstep(v[:, 1], .252, .256))
+    g.grad(WHITE, WHITE, 'y').tint(ORANGE, lambda v, n: smoothstep(v[:, 1], .226, .230))
     m.add(tidy(g.use('cloth')), bones=[f'band1.{s}', f'band2.{s}'], power=4)
 # A quiff of three broad locks over the band.
 for x, y, L, w, li, si in ((0, -.085, .20, .105, -.70, .10), (.052, -.050, .165, .085, -.62, 0), (-.052, -.050, .165, .085, -.62, 0)):
@@ -721,7 +721,7 @@ shell.v += P0
 fxadd(shell, 'fx_fire')
 for i in range(8):
     a, L = 2 * math.pi * i / 8, (.52 if i % 2 else .36)
-    fxadd(tongue([pol(.130, a, -.08), pol(.176, a + .04, .01), pol(.158, a + .12, .14), pol(.095, a + .22, .14 + L * .45), pol(.02, a + .3, .14 + L)], .060, (.8, .92, .3), sides=8, prof=(0, .6, 1, .6, 0)), 'fx_fire')
+    fxadd(tongue([pol(.130, a, -.08), pol(.176, a + .04, .01), pol(.158, a + .12, .14), pol(.095, a + .22, .14 + L * .45), pol(.02, a + .3, .14 + L)], .060, (.8, .92, .3), sides=14, res=5, prof=(0, .6, 1, .6, 0)), 'fx_fire')
 
 # The hoop of light: a solid rim, a crisp net of eight crossing strings, a bracket of rays. It lies flat, open upwards.
 RIM = .34
@@ -1184,7 +1184,7 @@ def attack_fx(B):
 
     def fire(f, t):
         d = pos(min(f + 1, HIT)) - pos(min(f + 1, HIT) - 1)
-        return pos(f), Vector((0, -1, 0)).rotation_difference(Vector(unit(d))) @ Quaternion(Vector((0, 1, 0)), math.radians(f * 41)), (.6 + .5 * ez(f, 20, 26)) * ez(f, 18, 22)
+        return pos(f), Vector((0, -1, 0)).rotation_difference(Vector(unit(d))) @ Quaternion(Vector((0, 1, 0)), math.radians(f * 41)), (.6 + .32 * ez(f, 20, 26)) * ez(f, 18, 22)
     out.append(('fx_fire', 19, HIT, fire))
     size = lambda f: ez(f, 16, 21) * (1 - ez(f, 45, 49)) * (1 + .14 * math.exp(-((f - DUNK - 1) / 1.6) ** 2))
     dip = lambda f: V(0, 0, -.05 * math.exp(-((f - DUNK - 1) / 1.5) ** 2) - .025 * ez(f, 37, 39) * (1 - ez(f, 44, 46)))
@@ -1196,12 +1196,12 @@ def attack_fx(B):
     out.append(('fx_crown', HIT, HIT + 13, lambda f, t: (V(0, -3.5, .02), (0, 0, 34 * t), float(np.interp(f - HIT, (0, 2, 5, 9, 13), (.35, .95, 1.08, .8, .03))) * V(1, 1, 1))))
     out.append(('fx_shock', HIT, HIT + 9, lambda f, t: (V(0, -3.5, .03), (0, 0, 0), (.4 + .95 * t ** .6) * (1 - ez(t, .65, 1)))))
     out.append(('fx_spark', HIT + 1, HIT + 14, lambda f, t: (HP + (0, 0, .25 * t - .6 * t * t), (0, 22 * t, 0), (.6 + 1.1 * t ** .6) * (1 - ez(t, .75, 1)))))
-    out.append(('fx_gust', 22, 31, lambda f, t: (V(0, .02, .02), (0, 0, 60 * t), (.5 + .75 * t ** .5) * (1 - ez(t, .6, 1)))))
-    out.append(('fx_gust2', 49, 57, lambda f, t: (V(0, -2.56, .02), (0, 0, -60 * t), (.5 + .7 * t ** .5) * (1 - ez(t, .6, 1)))))
+    out.append(('fx_gust', 22, 31, lambda f, t: (V(0, .02, .02), (0, 0, 60 * t), (.5 + .75 * t ** .5) * (1 - ez(t, .6, .98)) * (t < .92))))
+    out.append(('fx_gust2', 49, 57, lambda f, t: (V(0, -2.56, .02), (0, 0, -60 * t), (.5 + .7 * t ** .5) * (1 - ez(t, .6, .98)) * (t < .92))))
     for n, a, y in (('fx_tap', 8, -.29),):
         out.append((n, a, a + 4, lambda f, t: (V(-.38, -.29, .02), (0, 0, 0), (.5 + .8 * t) * (1 - ez(t, .6, 1.0)))))
     for i, (a, b, bn, mid) in enumerate(ARCS):
-        out.append((bn, b, b + 7, lambda f, t, mid=mid: (mid, (0, 0, 0), 1 - ez(t, .30, 1.0))))
+        out.append((bn, b, b + 7, lambda f, t, mid=mid: (mid, (0, 0, 0), (1 - ez(t, .25, .85)) * (t < .7))))
     return out
 
 
@@ -1214,7 +1214,7 @@ def lay_arcs(B):
         mid = np.mean(q, 0)
         q = np.array(q)[::-1] - mid            # hot end at the ball
         for sx, w, z in ((0, .085, 0), (.13, .032, .06), (-.13, .032, -.05)):
-            fxadd(tongue([p_ + (sx, 0, z) for p_ in q], w, (.92, .9, .0), (HOT, WARM, SKYF) if sx == 0 else (ICE, SKYF, DEEP), 8, 4, prof=(.2, .9, 1, .6, 0)), f'fx_arc{i}')
+            fxadd(tongue([p_ + (sx, 0, z) for p_ in q], w, (.92, .9, .0), (HOT, WARM, SKYF) if sx == 0 else (ICE, SKYF, DEEP), 10, 5, prof=(.2, .9, 1, .6, 0)), f'fx_arc{i}')
         ARCS.append((a, b, f'fx_arc{i}', mid))
 
 
@@ -1270,13 +1270,13 @@ def defend_fx(B):
             ('fx_star', 24, 28, lambda f, t: (BRD + (0, -.10, .05), (0, 0, 0), (.7, 1.3, 1.15, .8, .3)[f - 24])),
             ('fx_wave', 24, 33, lambda f, t: (BRD + back(f) + (0, -.05, .05), (0, 0, 0), (.35 + .85 * t) * (1 - ez(t, .7, 1)))),
             ('fx_spark', 25, 35, lambda f, t: (BRD + (0, -.15, .05 - .3 * t * t), (0, 20 * t, 0), (.4 + .55 * t ** .6) * (1 - ez(t, .7, 1)))),
-            ('fx_gust', 5, 13, lambda f, t: (V(0, .06, .02), (0, 0, 60 * t), (.45 + .6 * t ** .5) * (1 - ez(t, .6, 1)))),
-            ('fx_gust2', 16, 23, lambda f, t: (V(0, .06, .02), (0, 0, -60 * t), (.45 + .55 * t ** .5) * (1 - ez(t, .6, 1))))]
+            ('fx_gust', 5, 13, lambda f, t: (V(0, .06, .02), (0, 0, 60 * t), (.45 + .6 * t ** .5) * (1 - ez(t, .6, .98)) * (t < .92))),
+            ('fx_gust2', 16, 23, lambda f, t: (V(0, .06, .02), (0, 0, -60 * t), (.45 + .55 * t ** .5) * (1 - ez(t, .6, .98)) * (t < .92)))]
 
 
 make('defend', 62, DEF, ball_defend, fx=defend_fx, guard=(12, 42))
 
-CARD = dict(clip='attack', frame=32, yaw=-28, pitch=-14, zoom=1.06, shift=(.03, .02))
+CARD = dict(clip='attack', frame=32, yaw=-28, pitch=-14, zoom=.86, shift=(.125, .0))
 
 if __name__ == '__main__':
     m.finish(card=CARD)
