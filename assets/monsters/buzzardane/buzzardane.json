@@ -1,0 +1,56 @@
+{
+  "slug": "buzzardane",
+  "name": "Buzzardane, Marshal of the Last Mile",
+  "attribute": "WIND",
+  "type": "Gunslinger",
+  "deck": "Western",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2300,
+  "range": "ranged",
+  "accent": "#46e6e0",
+  "lore": "The last mile of every road belongs to him. He has drawn his revolver only once, and the evening sun has hung there ever since.",
+  "model": "buzzardane.glb",
+  "art": "buzzardane_art.png",
+  "tris": 168783,
+  "bones": 83,
+  "size": [
+    1.94,
+    1.57,
+    3.42
+  ],
+  "min": [
+    -0.84,
+    -0.82,
+    0.0
+  ],
+  "max": [
+    1.1,
+    0.76,
+    3.43
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.3,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
