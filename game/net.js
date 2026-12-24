@@ -7,7 +7,7 @@
 // With ?net=local two tabs of one browser talk without the internet, for tests.
 import { STYLES } from './rules.js';
 
-export const VERSION = 6; // raise it whenever old and new pages could no longer play together
+export const VERSION = 8; // raise it whenever old and new pages could no longer play together
 export const ACTIONS = new Set(['summon', 'play', 'attack', 'turn', 'finish', 'resign']); // those of Duel.do, and giving up
 const LETTERS = 'ACDEFGHJKMNPQRTUWXY34679', PREFIX = 'mythos-duel-'; // nothing that looks like something else
 const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'];
