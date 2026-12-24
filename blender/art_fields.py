@@ -300,7 +300,7 @@ def billow(p, cell, seed=0):
     return np.sqrt(np.clip(1 - best / 1.1, 0, 1))
 
 
-def cloud(lump, mat, voxel=.06, puff=((.9, .30), (.4, .15), (.17, .06)), lean=None, seed=0):
+def cloud(lump, mat, voxel=.06, puff=((.9, .30), (.4, .15), (.17, .06)), much=None, seed=0):
     """A body of smoke, steam or mist in the form of a lump: melted together, then swollen into round billows (size, height)."""
     o = mesh(lump[0], lump[1].tolist(), mat, True, 'cloud')
     md = o.modifiers.new('r', 'REMESH'); md.mode, md.voxel_size, md.use_smooth_shade = 'VOXEL', voxel, True
@@ -308,9 +308,8 @@ def cloud(lump, mat, voxel=.06, puff=((.9, .30), (.4, .15), (.17, .06)), lean=No
     n = len(me.vertices); v, w = np.empty(n * 3), np.empty(n * 3); me.vertices.foreach_get('co', v); me.vertex_normals.foreach_get('vector', w)
     v, w = v.reshape(-1, 3), w.reshape(-1, 3)
     for k, (c, a) in enumerate(puff):
-        v = v + w * (a * (billow(v, c, seed + k) - .35))[:, None]
-    if lean:
-        v = lean(v)
+        z = np.clip((v[:, 2] - much[0]) / (much[1] - much[0]), 0, 1) if much and c > .25 else 0  # the high parts keep their form
+        v = v + w * (a * (1 - .8 * z) * (billow(v, c, seed + k) - .35))[:, None]
     me.vertices.foreach_set('co', v.ravel()); me.update(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
     return o
 
@@ -336,14 +335,12 @@ def dragon():
     stage(None); backdrop('#240c0a', '#07060c', '#180a0e'); world(.35)
     camera((-.9, -5.2, .5), (.1, 0, 2.15), lens=30, focus=(0, -.4, .8), f=7, roll=-3)
     q = np.random.RandomState(4)
-    L = frozen(hero('tricoryx', 'summon', 1.49, at=(.1, 9.0, .2), face=0, size=2.45))
+    L = frozen(hero('tricoryx', 'idle', .3, at=(.1, 9.0, .1), face=0, size=2.45))
     plume = [(q.normal(0, 1.3 + .10 * k), 10 + q.normal(0, .6), -1.2 + .32 * k, 1.3 + .02 * k) for k in range(18)]
-    cloud(plus(cut(L, 2.6), plume), vapour('#4c4346', soft=.15), .05, ((1.0, .20), (.42, .15), (.19, .08), (.09, .035)))
-    embers(L, '#ffc03a', 9, .55, lambda x, y, z: z > 5.2)
+    cloud(plus(cut(L, 2.6), plume), vapour('#4c4346', soft=.15), .042, ((1.0, .26), (.42, .17), (.2, .07), (.1, .04)), (3.5, 6.5))
+    embers(L, '#ffc03a', 7, .45, lambda x, y, z: z > 5.0)
     lamp('AREA', (0, 5.4, -.6), '#ff5414', 120, to=(0, 9.4, 5), size=8)
     lamp('AREA', (-9, 12, 6), '#ff4a1c', 50, to=(0, 9, 7), size=5); lamp('AREA', (8, 6, 13), '#8a94c8', 45, to=(0, 9, 7), size=5)
-    for x in (-.55, .38):  # the eyes of the middle head
-        p = V3((x, 5.6, 7.75)); bare(orb(p, .11, '#ffb02a', 8)); halo(p, .5, '#ff8a1c', .8, 2)
     halo((0, 15, 3), 13, '#e8380c', .75, 1.5)
     terrain(lambda X, Y: -1.4 + 0 * X, molten('lava', '#ffb040', '#e0380a', '#170c0b', .5, 6, .55), (-20, 20), (-5, 25), 4)
     terrain(lambda X, Y: np.maximum(.02 + .12 * bumps(X, Y, 1.4, 3) - np.clip(np.hypot(X * .8, Y * .75 + 1.5) - 2.4, 0, 9) * 1.6, -3), stone('ledge', '#1b1518', '#2f2326', .75, 2, .8), (-5, 5), (-6, 5))
@@ -414,6 +411,11 @@ def fish():
     hero('corallance', 'summon', 1.26, at=(-.2, 0, -.03), face=26, size=1.1, glow=.5)
     lamp('SPOT', (.6, 4, 9), '#c4faff', 70, to=(0, 0, 1), size=.4, angle=30)
     lamp('AREA', (-3.0, -3.6, 1.4), '#bff0ff', 3.0, to=(0, 0, 1.0), size=2)
+    g, q = Geo(), np.random.RandomState(12)  # a swarm, tiny beside him
+    for _ in range(46):
+        a = q.uniform(0, TAU); p = np.array((4.6 * math.cos(a) + q.normal(0, .5) + .2, 8 + q.normal(0, .8), 7.6 + 2.0 * math.sin(a) + q.normal(0, .35))); z = q.uniform(.10, .17); t = V3((-math.sin(a), .2, math.cos(a) * .5)).normalized()
+        g.tube([p + np.array(t) * z * k for k in (1.3, .8, .1, -.7, -1.0, -1.6)], [z * .05, z * .34, z * .42, z * .14, z * .10, z * .45], 8, .45)
+    geo(g, solid('#04202c', .6))
     corals(((-2.3, .9, 1.5, '#7a2430', 1), (2.2, .6, 1.2, '#7a2430', 2), (-1.7, -2.5, .8, '#04141c', 3), (2.0, -2.4, .8, '#04141c', 4)))
 
 
@@ -483,7 +485,7 @@ def sports():
     """Floodlit Stadium, from the roof: the shadows of the floodlights run together behind the little one, and there stands Uppercroc."""
     stage(None); backdrop('#0a0c14', '#05060c'); world(.4)
     camera((.7, -5.2, 6.3), (.05, 2.6, .2), lens=30, focus=(0, 0, 1), f=9, roll=6)
-    pitch = terrain(lambda X, Y: 0 * X, turf(), (-20, 20), (-10, 40), 4)
+    pitch = terrain(lambda X, Y: 0 * X, turf(), (-60, 60), (-10, 160), 4)
     w = solid('#e8f0e0', .9); L = [band_ring((0, 1.0), 4.6, .14, w), band_ring((0, 1.0), .16, .3, w)]
     L += [mesh([(-20, .93, .006), (20, .93, .006), (20, 1.07, .006), (-20, 1.07, .006)], [(0, 1, 2, 3)], w, False)]
     h = hero('kitsune', 'attack', .30, at=(-.75, -1.35, 0), face=18, size=1.5, glow=.35)
@@ -588,7 +590,7 @@ def garden():
     leaves(L, 110000, .20, None)
     E = [V3((x, 4.6, 6.5)) for x in (-.72, .56)]
     embers(L, '#ffe27a', 5, .3, lambda x, y, z: z > 6.4 and abs(x) < 1.6)
-    lamp('SUN', (0, 0, 9), '#fff0b0', 6, to=V3((0, 0, 9)) + V3((-.7, -.45, -.8)), size=.3)
+    lamp('SUN', (0, 0, 9), '#ffedb0', 9, to=V3((0, 0, 9)) + V3((.45, -1, -.75)), size=.3)
     for e in E:
         halo(e + V3((0, 0, .75)), 1.3, '#ffe070', .55, 2.4); shaft(e, (e.x * .3, -.2, .2), .10, .75, '#fff0a8', .35)
     d = Geo()  # the ribs of the glass house
@@ -600,7 +602,7 @@ def garden():
     hero('bramblit', 'idle', .3, at=(0, 0, 0), face=12, size=1.15)
     terrain(lambda X, Y: .06 * bumps(X, Y, .8, 2) - .03, stone('soil', '#24361a', '#3a5224', .95, 2, .5, cracks=0), (-12, 12), (-6, 16))
     blades(9000, (0, 3.0, 0), 7, .34, vapour('#4a7a30', soft=.5), 2, .012); blades(40, (-1.3, -2.9, -.3), .5, 1.0, solid('#0e2a10', .6), 3, .05); blades(40, (1.7, -2.7, -.3), .5, .9, solid('#0e2a10', .6), 4, .05)
-    lamp('AREA', (-3, -3.4, 2.4), '#fff4d4', 3.4, to=(0, 0, 1), size=2); lamp('AREA', (-4, -1, 7), '#e8ffd0', 20, to=(0, 8, 6), size=5)
+    lamp('AREA', (-3, -3.4, 2.4), '#fff4d4', 3.4, to=(0, 0, 1), size=2); lamp('AREA', (-6, 0, 8), '#d8f0ff', 9, to=(0, 8, 6), size=5)
 
 
 def dino():
@@ -656,8 +658,8 @@ def fossil(depth, at, k):
         if i < 7:
             leg([(x, 3.25 - i * .06), (x + .03, 3.5 - i * .06)], (.045, .008))
     geo(g, stone('fossil', '#e8d4ac', '#c8a878', .7, 2.0, .4, cracks=.5))
-    e = P(3.12, 4.28, .26 * k); d = Geo(); d.blob(e, (.17 * k, .10 * k, .15 * k), 1, .05, 12); d.blob(P(3.62, 4.24, .20 * k), (.12 * k, .06 * k, .07 * k), 2, .05, 10); d.blob(P(4.45, 3.97, .13 * k), (.07 * k, .04 * k, .04 * k), 3, .05, 10)
-    geo(d, solid('#140804', .9)); e = P(3.12, 4.28, .37 * k); bare(orb(e, .08 * k, '#ff6a14', 4, '#ff9a3c')); halo(e, .9 * k, '#ff5a14', .7, 2.2)
+    e = P(3.12, 4.24, .40 * k); d = Geo(); d.blob(e, (.17 * k, .10 * k, .15 * k), 1, .05, 12); d.blob(P(3.62, 4.18, .33 * k), (.12 * k, .06 * k, .07 * k), 2, .05, 10); d.blob(P(4.45, 3.97, .20 * k), (.07 * k, .04 * k, .04 * k), 3, .05, 10)
+    geo(d, solid('#140804', .9)); e = P(3.12, 4.24, .54 * k); bare(orb(e, .08 * k, '#ff6a14', 4, '#ff9a3c')); halo(e, .9 * k, '#ff5a14', .7, 2.2)
 
 
 def shadow():
