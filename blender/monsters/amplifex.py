@@ -671,6 +671,42 @@ for i, n in enumerate(BARS):
 show(K, 'fx_line', (9, .4), (15, 1.0), (30, 1.12), (35, 1.0), (GB, 1.0), (GB + 6, 0))
 m.play('defend', DEF, {7: UPF, 13: DWN, 26: DWN, 30: JOLT, 36: DWN, GB: DWN, 59: play_(m.stand(-1, 4, 1.75, 0), 1.25)}, K, guard=(GA, GB))
 
+# ---- summon: he kneels between two towers of speakers, head down; they pump, he rises, throws his arm round once and strikes the first chord
+SUM, CH_ = 62, 40
+
+
+def low_(lean, hd, deep=.92, at=(0, .10)):
+    p = m.fight(1, deep, 1.02, 18, lean, at)
+    p['head'] = (hd, 0, -4)
+    return p
+
+
+KNEEL = strum(play_(low_(20, 30), 1.30), .02)
+KNEEL2 = strum(play_(low_(16, 22, .86), 1.30), .02)
+RISE = mill(play_(rock(-4, 18, .30, (6, 0, 0), (0, .10)), 1.36), 60, .95)
+HIGH = mill(play_(rock(-15, 14, .08, (-14, 0, 0), (0, .14)), 1.40), 2)
+CHORD = strum(play_(rock(11, 24, .36, (-2, 0, 0), (0, -.06), 1.35), 1.10), -.22)
+RING = strum(play_(rock(-6, 18, .22, (-10, 0, 0), (0, .02), 1.30), 1.15), .24, -.34)
+K = beat(m.blink({}, 52), (12, 20, CH_), 1.5)
+for f, s_ in ((0, .10), (17, .10), (22, 1.25), (28, 1)):                 # his eyes light up on the second beat
+    for e in ('eye.L', 'eye.R'):
+        K.setdefault(f, {})[e] = dict(scale=(1, s_, 1))
+TOWER = {0: (1, 0), 4: (1, 1), 7: (1, 2), 3: (-1, 0), 6: (-1, 1), 8: (-1, 2)}
+for i, (side_, up_) in TOWER.items():
+    n = CABS[i][0]
+    d = A(side_ * 1.72, .75, .43 + .84 * up_) - np.asarray(m.bones[n][0])
+    dn, yw = d - A(0, 0, .55), (0, 0, -side_ * 14)
+    s0 = 2 + 3 * up_
+    show(K, n, (s0, .3, tuple(dn), yw), (s0 + 5, 1.0, tuple(d + A(0, 0, .12)), yw), (s0 + 8, 1.0, tuple(d), yw), (12 + 8 * (up_ > 0), 1.0, tuple(d), yw), (14 + 8 * (up_ > 0), 1.05, tuple(d), yw), (18 + 8 * (up_ > 0), 1.0, tuple(d), yw),
+         (CH_, 1.0, tuple(d), yw), (CH_ + 2, 1.08, tuple(d), yw), (CH_ + 6, 1.0, tuple(d), yw), (48 + 2 * (2 - up_), 1.0, tuple(d), yw), (55 + 2 * (2 - up_), 0, tuple(dn), yw))
+for f0 in (12, 20, CH_):
+    for q in '01':
+        show(K, 'fx_beat' + q, (f0 - 1, .3), (f0 + 2, 1.15), (f0 + 5, 0))
+show(K, 'fx_strum', (CH_ - 1, .3), (CH_ + 1, 1.4), (CH_ + 5, 0))
+G0 = tuple(-FL + A(0, 0, .04))
+show(K, 'fx_floor', (CH_, .2, G0, (0, 0, 0)), (CH_ + 6, 1.0, G0, (0, 0, 15)), (CH_ + 12, 1.10, G0, (0, 0, 30)), (CH_ + 17, 0, G0, (0, 0, 40)))
+m.play('summon', SUM, {0: KNEEL, 10: KNEEL, 17: KNEEL2, 27: RISE, 34: HIGH, CH_: CHORD, 47: RING, SUM: READY}, K)
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = sys.argv[2:] or ['']
