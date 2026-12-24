@@ -198,10 +198,10 @@ def leaf_row(z0, w, h, n, lift, c0, c1, phase=0.0, skip=0.0, wt=robe_w, surf=rob
             edge = smoothstep(np.abs(g.p0[:, 1]), .011, .002)
             g.tint(MOSS2, edge * .55)
             m.add(wt(cloth(g)))
-            v = [(0, -h * .10), (0, -h * .5), (0, -h * .86)]
+            v = [(0, -h * q_) for q_ in (.12, .34, .57, .78)]
             p = np.array([fn(np.array([x]), np.array([z]))[0] for x, z in v])
             nrm = A(sin(a), -cos(a), .15)
-            m.add(wt(cloth(tube(p + nrm * .021, [.0085, .0075, .003], 5, 2, cap='flat').paint(MOSS2))))
+            m.add(wt(cloth(tube(p + nrm * .0155, [.0085, .0095, .0085, .0045], 5, 1).paint(MOSS2))))
 
 
 leaf_row(.250, .270, .212, 10, .006, '#2f6b26', '#5fa034', .5)
@@ -872,4 +872,4 @@ for i, (b, at) in enumerate(motes):
 m.clip('defend', DEF, drag(DEF, keys), fx=[dict(bone='fx_guard', start=8, peak=16, hold=G1, end=G1 + 7)], guard=(G0_, G1))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=26, yaw=20, pitch=16, zoom=1.0, shift=(0, .0)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='attack', frame=26, yaw=20, pitch=16, zoom=.97, shift=(0, .0)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .55)
