@@ -13,11 +13,11 @@ from forge import *
 ACCENT = '#2fe6d6'
 GLOW = 'glow:' + ACCENT
 GOLD0, GOLD1, GOLD2 = '#b8741a', '#f2b632', '#ffe48a'
-TEAL0, TEAL1, TEAL2 = '#0b6c80', '#19b3ac', '#7aeed6'
-ENAM0, ENAM1 = '#0b7f93', '#2fd3cb'
+TEAL0, TEAL1, TEAL2 = '#33197a', '#6f3fc0', '#b48cf0'      # his skin and enamel: the violet of the Magician deck
+ENAM0, ENAM1 = '#4c2496', '#8d55de'
 IVORY0, IVORY1 = '#f0cd92', '#fff6e0'
 SAND0, SAND1, SAND2 = '#c8701e', '#ffcb62', '#fff6c8'
-DEEP, LIT, WHITE = '#073a4a', '#8ffff0', '#ffffff'
+DEEP, LIT, WHITE = '#1d0e48', '#8ffff0', '#ffffff'
 
 A = lambda *a: np.array(a, float)
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
@@ -669,7 +669,7 @@ for i in range(3):
     m.add(place(g.grad('#d9a263', '#ffe6b4').use('stone', 35).surface('smooth')), f'tab{i}')
     for s in (-1, 1):
         g = board(TW - .085, TH - .085, -.007, .007, .035, .004).move(0, s * TT / 2, -.004)
-        m.add(place(g.grad('#062c3a', '#0e5566').use('gem', 35)), f'tab{i}')
+        m.add(place(g.grad('#150a36', '#34207a').use('gem', 35)), f'tab{i}')
         # gold frame round the dark field
         loop = slab(TW - .072, TH - .072, 0, .01, .035, 0)[0]
         fr_ = tube(np.array([(x, s * (TT / 2 + .002), z - .004) for x, z in np.vstack([loop, loop[:2]])]), .0085, sides=6, res=1, sharp=180, cap='none')
@@ -777,7 +777,7 @@ for i in range(3):
     add([annulus([.30, .36, .40, .52], [ACCENT, LIT, LIT, ACCENT], [0, 1, 1, 0], 40)])
 # The gate's dial.
 add = fxbone('gate')
-add([annulus([.0, .28, .45], [DEEP, '#0f8f94', ACCENT], [.15, .35, .75], 48), annulus([.425, .455], [LIT, WHITE], [1, 1], 48, y=-.004), annulus([.30, .318], [LIT, LIT], [.9, .9], 48, y=-.004)])
+add([annulus([.0, .28, .45], ['#073a4a', '#0f8f94', ACCENT], [.15, .35, .75], 48), annulus([.425, .455], [LIT, WHITE], [1, 1], 48, y=-.004), annulus([.30, .318], [LIT, LIT], [.9, .9], 48, y=-.004)])
 for i in range(12):
     a = TAU * i / 12
     d, l = A(math.sin(a), math.cos(a)), (.075 if i % 3 == 0 else .045)
@@ -1181,6 +1181,57 @@ every = lambda fn, L, step=1: {f: fn(f) for f in range(0, L + 1, step)}
 m.clip('idle', IL, every(idle, IL), loop=True)
 m.clip('attack', AL, every(attack, AL), hit=HIT)
 m.clip('defend', DL, every(defend, DL), guard=(G0, G1))
+
+# ---- summon: three tablets stand shut round a stopped glass; they open, the glass turns over and the sand begins to run
+NL_ = 64
+sm_ = track(dict(
+    loc={0: (0, .02, -.02), 9: (0, .02, -.02), 24: (0, .02, .46), 34: (0, 0, .40), 47: (0, 0, -.025), 54: (0, 0, 0), 64: (0, 0, 0)},
+    hips={0: (6, 0, 0), 10: (6, 0, 0), 26: (-6, 0, 0), 36: (-5, 0, 0), 48: (4, 0, 0), 64: (0, 0, 0)},
+    spine={0: (8, 0, 0), 10: (8, 0, 0), 26: (-6, 0, 0), 36: (-5, 0, 0), 50: (2, 0, 0), 64: (0, 0, 0)},
+    chest={0: (12, 0, 0), 10: (13, 0, 0), 26: (-13, 0, 0), 37: (-12, 0, 0), 50: (-3, 0, 0), 64: zero['chest']},
+    neck={0: (8, 0, 0), 10: (8, 0, 0), 22: zero['neck'], 64: zero['neck']},
+    head={0: (26, 0, 0), 11: (26, 0, 0), 20: (-16, 0, 0), 37: (-14, 0, 0), 64: zero['head']},
+    frame={0: (0, 0, .0), 9: (0, 0, .0), 22: (0, 0, .30), 34: (0, 0, .27), 47: (0, 0, .0), 64: zero['frame']}))
+FOLDED = ((.10, -.36, 1.60), (-.62, -.30, .72), (-.1, .9, .2), (.8, .1, -.7), 14)
+LIFTED = ((.80, -.16, 1.96), (.55, -.25, .80), (-.35, -.55, .75), (.5, .5, -.7), 6)
+
+
+def summon(f):
+    c = {k: sm_(k, f) for k in ('loc', 'hips', 'spine', 'chest', 'neck', 'head', 'frame')}
+    c['flip'] = -180 * (1 - ss_(f, 17, 33))
+    c['pool'] = pchip({0: .3, 16: .3, 33: .3, 47: .85, 60: 1, 64: 1}, f)
+    b = ss_(f, 50, 64)
+    arms = [hands({0: FOLDED, 11: FOLDED, 24: LIFTED, 37: LIFTED, 60: k, 64: k}, f, s, BR[j] * b) for j, (k, s) in enumerate(((REST_L, 1), (REST_R, -1)))]
+    T, glow = [], []
+    for i in range(3):
+        w = pchip({0: 0, 12 + i: 0, 28 + i: 1, 64: 1}, f)
+        far = math.sin(math.pi * min(max((f - 12 - i) / 34, 0), 1))
+        az = (1 - w) * math.radians((62, 180, 298)[i]) + w * math.radians(60 + 120 * i - 200 * (1 - ss_(f, 14, 62)))
+        r = (1 - w) * .62 + w * RAD + .28 * far
+        z = (1 - w) * 1.42 + w * (TZ + .035 * math.sin(TAU * i / 3)) + .30 * far
+        p = A(math.sin(az) * r, -math.cos(az) * r, z)
+        T.append((p, tabq(math.degrees(az), -18 * w), 1 + .25 * (1 - w)))
+        glow.append(min(max(f, 0) / 5, 1) * (1 - ss_(f, 26, 40)))
+    P = assemble(f, c, T, -(360 / LOBES) * 6 * ss_(f, 14, 64), arms, lambda q: (sm_('loc', q) - sm_('loc', q - 1))[1:], TAU * f / NL_)
+    for i in range(3):
+        if glow[i] > .02:
+            fxkey(P, f't{i}', T[i][2] * glow[i], *T[i][:2])
+    fc = A(*c['frame']) + A(0, 0, ZC)
+    if 17 < f < 38:
+        fxkey(P, 'turn', min((f - 17) / 4, 1) * (1 - ss_(f, 31, 38)), fc, Q(-180 * (1 - ss_(f, 17, 33)) + 4 * max(f - 33, 0)))
+    for a, z in ((11, 30), (45, 63)):
+        if a < f < z:
+            u = (f - a) / (z - a)
+            r = .5 + 1.15 * (1 - (1 - u) ** 2)
+            r *= 1 if u < .8 else 1 - (u - .8) * 4.9
+            fxkey(P, 'dust', (r, 1, r), (0, 0, .03), Q(0, 0, -80 * u))
+    if 13 <= f <= 48:                        # hour marks open round him and fade
+        fxkey(P, 'hours', (.45 + .6 * ss_(f, 13, 26)) * min(1, (f - 12) / 4) * min(1, (49 - f) / 7), A(0, 0, 1.0), Q(0, 0, 5 * f))
+    return P
+
+
+
+m.clip('summon', NL_, every(summon, NL_))
 
 if __name__ == '__main__':
     if os.environ.get('TRIS'):
