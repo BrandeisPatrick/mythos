@@ -316,7 +316,7 @@ export function createWorld(canvas) {
   let star = null, room = safe, view = null;
   const SIZE = { small: [2.4, 2.6], medium: [3, 3.6], ace: [4, 4.6] };
   function aim(now) {
-    const s = field[1][2], [w, h] = s?.m ? [s.m.wide, s.m.tall] : SIZE[role(star)], r = Math.max(w * 0.42, 1), at = spot(1, 2);
+    const s = field[1][2], [w, h] = s?.m ? [s.m.wide, s.m.tall] : SIZE[role(star)], r = Math.max(w * 0.5, 1), at = spot(1, 2);
     view = frame([V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z + r), V(at.x, h * 1.06, at.z)], 0, 0.13, room); sway(); want.quick = 3; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); }
   }
   function sway() { const at = spot(1, 2), a = 0.32 + (calm ? 0 : Math.sin(clock * 0.22) * 0.3); for (const k of ['pos', 'look']) want[k].copy(view[k]).sub(at).applyAxisAngle(V(0, 1, 0), a).add(at); }
