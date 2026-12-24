@@ -1,4 +1,4 @@
-"""Pollenna, Dandelion Fairy: a tiny sprite in a dress of yellow petals who hangs from a dandelion clock.
+"""Pollenna, Dandelion Fairy: a tiny sprite in a dress of green leaves, edged with yellow, who hangs from a dandelion clock.
 
 She is modelled in her floating pose, so the stance is almost empty. Every seed of the clock has its own bone: the seeds
 that fly in the attack and the globe that closes round her in the defence are the very seeds she carries.
@@ -393,13 +393,13 @@ def disc_ring(R, w, seg=64, c0='#ffffff', c1='#ffffff', a0=1.0, a1=0.0, h=0.0):
     return Geo(np.vstack(v), f, np.vstack(c), 'fx', 180)
 # ==== end of helpers
 
-m = Fig('pollenna', 'Pollenna, Dandelion Fairy', attribute='WIND', type='Fairy', level=4, atk=1500, defense=1500,
+m = Fig('pollenna', 'Pollenna, Dandelion Fairy', attribute='WIND', type='Fairy', level=4, atk=1600, defense=1800,
         accent='#ffd84a', deck='Garden', role='small', range='ranged',
         lore='She has never once landed, for the ground keeps whatever it is given. '
              'Make a wish on her clock and it will be heard, though the garden decides whose wish it was.')
 
 SKIN0, SKIN1, BLUSH = '#f3b78f', '#ffdcbf', '#f58a80'
-MINT0, MINT1, MINT2, MINT3 = '#1f8f80', '#45bda6', '#86e2c8', '#d3fbea'
+MINT0, MINT1, MINT2, MINT3 = '#1f6b2c', '#4fa83d', '#86cf55', '#d2f58e'
 LEAF0, LEAF1, LEAF2, LEAF3 = '#1f6b3a', '#3f9e45', '#8fd455', '#d6f294'
 GOLD0, GOLD1, GOLD2, GOLD3 = '#f79a14', '#ffc424', '#ffde3c', '#fff291'
 SILK, PEARL, SKY = '#ffffff', '#f4f7ff', '#b9cdf0'
@@ -535,7 +535,7 @@ for j, (a, L, W, flick, back) in enumerate(LOCKS):
     N[:, 2] += flick * 2.2 * smoothstep(t, .7, 1)
     w = W * np.maximum(np.minimum(.30 + 1.0 * sin(np.minimum(th, 1.5)), 1.08) * np.sqrt(np.maximum(1 - (np.maximum(t - .58, 0) / .42) ** 1.9, 0)), .03)
     g = sweep(P, N, w, np.minimum(.018, w * .5), -.10, 16, .006)
-    tone(g, [(0, MINT0 if j % 2 else '#27a08e'), (.30, MINT1), (.72, MINT2), (1, MINT3)], under=MINT0)
+    tone(g, [(0, MINT0 if j % 2 else '#2c7f34'), (.30, MINT1), (.72, MINT2), (1, MINT3)], under=MINT0)
     if back:
         k = 0 if abs(a) > 3 else 1 if a < 0 else 2
         s1, s2 = smoothstep(g.t, .45, .72), smoothstep(g.t, .74, .95)
@@ -602,16 +602,16 @@ def skirt_w(g, a, soft=1.0):
     return weigh(g, **w)
 
 
-TIERS = [(10, .0, .385, .235, .070, .640, .46, 30, [(0, GOLD0), (.55, GOLD1), (1, '#ffc42a')], GOLD0),
-         (10, .5, .310, .205, .078, .655, .62, 34, [(0, GOLD1), (.6, GOLD2), (1, '#ffe04a')], GOLD0),
-         (8, .25, .215, .180, .076, .668, .86, 40, [(0, GOLD2), (.7, '#ffe65c'), (1, GOLD3)], GOLD1)]
+TIERS = [(10, .0, .385, .235, .070, .640, .46, 30, [(0, '#1d5f2c'), (.6, '#2f8336'), (1, '#3f9a3c')], '#1d5f2c'),
+         (10, .5, .310, .205, .078, .655, .62, 34, [(0, '#2f8336'), (.6, '#4fa83d'), (1, '#63ba45')], '#2f8336'),
+         (8, .25, .215, .180, .076, .668, .86, 40, [(0, '#4fa83d'), (.6, '#7cc94f'), (1, '#9bdc62')], '#4fa83d')]
 for n, off, L, W, r0, z0, sl, bend, cols, un in TIERS:
     for i in range(n):
         a = 2 * pi * (i + off) / n
         r = A(sin(a), -cos(a), 0)
         g = petal(r * r0 + A(0, 0, z0), r * sl * 1.5 - UP * .72, r + UP * .8, L, W, bend, bud(12, .10, .40, .68), .014, -.22, 14, 34)
-        tone(g, cols, under=un)
-        g.tint('#fff4b0', smoothstep(np.abs(g.u), .16, .02) * smoothstep(g.t, .9, .5) * g.top * .35)
+        tone(g, cols, under=un, rim=GOLD2, rimw=.09)
+        g.tint(LEAF3, smoothstep(np.abs(g.u), .16, .02) * smoothstep(g.t, .85, .4) * g.top * .40)
         m.add(skirt_w(g, a))
 for i in range(10):
     a = 2 * pi * (i + .5) / 10
@@ -678,7 +678,7 @@ for s_, e_, n in ((SH, EL, '.L'), (SR, ER, '.R')):                      # petal 
         a = 2 * pi * (i + .5) / 6
         r = x * cos(a) + y * sin(a)
         g = petal(s_ - d * .022 + r * .030, d * .80 + r * .75, r, .112, .090, 50, bud(12, .12, .6, .6), .010, -.25, 14)
-        m.add(tone(g, [(0, GOLD1), (.6, GOLD2), (1, GOLD3)], under=GOLD1), 'arm1' + n)
+        m.add(tone(g, [(0, LEAF1), (.6, '#6fc24a'), (1, LEAF2)], under=LEAF1, rim=GOLD2, rimw=.10), 'arm1' + n)
 for e_, w_, n in ((EL, WR, '.L'), (ER, WQ, '.R')):
     d = unit(w_ - e_)
     p = w_ - d * .022
