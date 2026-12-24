@@ -584,7 +584,7 @@ def arc(r0, r1, a0, a1, seg=24, taper=True):
 
 MATS = {  # name: (metallic, roughness)
     'skin': (0.0, 0.75), 'cloth': (0.0, 0.95), 'stone': (0.0, 0.9), 'bone': (0.0, 0.55),
-    'metal': (0.9, 0.3), 'gem': (0.1, 0.1),
+    'metal': (0.9, 0.3), 'gem': (0.1, 0.1), 'face': (0.0, 0.8), 'hair': (0.0, 0.5),
 }
 
 
@@ -799,6 +799,11 @@ def _gem(p):
     return r * .4, .82 + r * .3, .004
 
 
+def _hair(p):
+    s = p.noise(1, 2, (150, 1, 1.4)) * .65 + p.noise(1, 1, (420, 1, 2.5)) * .35     # fine strands along the lock
+    return s, .74 + s * .52, .004
+
+
 def _smooth(p):
     n = p.noise(3, 1)
     return n * .1, .94 + n * .12, .001
@@ -806,11 +811,11 @@ def _smooth(p):
 
 SURFACES = dict(scales=_scales, hide=_hide, feather=_feather, growth=_growth, rock=_rock, cracked=_cracked,
                 metal=_metal, engraved=_engraved, weave=_weave, leather=_leather, membrane=_membrane, gem=_gem,
-                smooth=_smooth)
-DEFAULT_SURFACE = {'skin': 'hide', 'cloth': 'weave', 'stone': 'rock', 'bone': 'growth', 'metal': 'metal', 'gem': 'gem'}
+                hair=_hair, smooth=_smooth)
+DEFAULT_SURFACE = {'skin': 'hide', 'cloth': 'weave', 'stone': 'rock', 'bone': 'growth', 'metal': 'metal', 'gem': 'gem', 'face': 'smooth', 'hair': 'hair'}
 
 
-CALM = dict(scales=(.45, .5), engraved=(.7, .6), feather=(.3, .35), membrane=(.5, .45), growth=(.3, .35), cracked=(.5, .4))
+CALM = dict(scales=(.45, .5), engraved=(.7, .6), feather=(.3, .35), membrane=(.5, .45), growth=(.3, .35), cracked=(.5, .4), hair=(.8, .6))
 
 
 def _bake_material(mat, surf, tint, relief):
@@ -1329,8 +1334,8 @@ class Monster:
         if lo[2] < -0.06:
             warn.append(f'stance goes {-lo[2]:.2f} m below the ground')
         n = tri(body) + tri(fx)
-        if n > 120000:
-            warn.append(f'{n} triangles is over the 120000 budget')
+        if n > getattr(s, 'budget', 120000):
+            warn.append(f'{n} triangles is over the {getattr(s, "budget", 120000)} budget')
         if len(s.bones) > 140:
             warn.append(f'{len(s.bones)} bones is over the 140 budget')
         for g in s.parts:

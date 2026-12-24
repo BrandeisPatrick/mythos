@@ -69,7 +69,7 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
 - **Range.** Pass `range='melee'` or `range='ranged'` to `Monster`. In a duel the rival stands 7.4 m in front. The game carries
   a melee monster forward, so its blow should land 2.5 to 4 m in front of its own origin at the `hit` frame. A ranged effect
   should reach 5.5 to 7 m in front (-Y), at about 1.5 m height, at the `hit` frame.
-- Budget: 120,000 triangles, 140 bones. Spend it on smooth curves first, then on designed detail.
+- Budget: 120,000 triangles (170,000 for humans made with `human.py`), 140 bones. Spend it on smooth curves first, then on designed detail.
 
 ## Look
 
@@ -101,6 +101,14 @@ collector's figure: large flowing surfaces, crisp edges, and detail that is desi
 - **Clean colour.** Even areas with a smooth gradient, clear borders between colours, bright and saturated. No `mottle`.
 
 The head still gets about a fifth of all triangles: smooth skull, clean eyes with lids, defined mouth, sharp crest.
+
+## Humans
+
+`blender/human.py` is the shared kit for every human-shaped monster; `blender/monsters/rosabriar.py` is the complete example and the quality to reach.
+A sculpted adult body in real posture carries an undersuit, layered plates or robes with rolled gold edges, and a covered face: `helm()`, `hood()`
+or `mask()` with glowing eyes. Garments are cut from the body surface by fields (`shell`), hide what lies under them, and move with it exactly.
+Skirts, panels and capes give way to the legs. Moves run through whole poses (`play`), planted feet stay planted.
+The bodies in `human_base.npz` come from the Human Base Meshes 1.4.1 of Blender Studio and the Blender community (CC0, public domain).
 
 ## Seen from above
 

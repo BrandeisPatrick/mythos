@@ -57,6 +57,23 @@ def lit(m):
         at.attribute_name = 'Color'
         L(at.outputs['Alpha'], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(e.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs['Surface'])
         return
+    if kind in ('face', 'hair'):  # drawn like an animation: soft even light with one clean step into the shade
+        d, e, x = N('ShaderNodeBsdfToon' if kind == 'face' else 'ShaderNodeBsdfPrincipled'), N('ShaderNodeEmission'), N('ShaderNodeAddShader')
+        half = N('ShaderNodeVectorMath'); half.operation = 'MULTIPLY'
+        k = (.62, .60, .60) if kind == 'face' else (.80, .80, .80)
+        L(ca.outputs['Color'], half.inputs[0]); half.inputs[1].default_value = k
+        L(half.outputs[0], d.inputs['Color' if kind == 'face' else 'Base Color'])
+        if kind == 'face':
+            d.inputs['Size'].default_value, d.inputs['Smooth'].default_value = .78, .22
+        else:
+            d.inputs['Roughness'].default_value = .36
+            if nm:
+                L(nm.outputs[0], d.inputs['Normal'])
+        L(ca.outputs['Color'], e.inputs['Color'])
+        e.inputs['Strength'].default_value = .40 if kind == 'face' else .14
+        m.cycles.emission_sampling = 'NONE'
+        L(d.outputs[0], x.inputs[0]); L(e.outputs[0], x.inputs[1]); L(x.outputs[0], out.inputs['Surface'])
+        return
     p = N('ShaderNodeBsdfPrincipled')
     metal, rough, coat, soft = {'metal': (0.9, 0.24, 0, 0), 'gem': (0.1, 0.06, 1, 0), 'bone': (0, 0.36, 0.3, 0.05), 'skin': (0, 0.42, 0.25, 0.08),
                                 'cloth': (0, 0.7, 0, 0.04)}.get(kind, (0, 0.5, 0.1, 0))
