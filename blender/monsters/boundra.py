@@ -1009,6 +1009,9 @@ def aim(B, b, x):
     B.set(b, (base @ (TAIL[b] - HEAD[b])).rotation_difference(x) @ base, B.l[b])
 
 
+FLOOR = {b: .85 * float(TR[k + 1]) + .01 for k, b in enumerate(TAIL_B)}
+
+
 def simulate(bodies, L, loop):
     """Tails, ears, hair and fluff follow on springs. A bone's own pose is where its spring pulls to."""
     st = {}
@@ -1034,9 +1037,16 @@ def simulate(bodies, L, loop):
             if d.dot(u_) < lim:                # never swings further than its limit
                 side = (d - u_ * d.dot(u_)).normalized()
                 d = u_ * lim + side * math.sqrt(1 - lim * lim)
+            if not loop and e < 1:
+                d = (d * e + u_ * (1 - e)).normalized()
+            if b[:4] == 'tail' and h.z + d.z * ln < FLOOR[b]:      # the ground is solid: the tail slides along it
+                up = min((FLOOR[b] - h.z) / ln, .95)
+                flat = Vector((d.x, d.y, 0)).normalized() * math.sqrt(1 - up * up)
+                d = Vector((flat.x, flat.y, up))
+                v = Vector((v.x, v.y, max(v.z, 0)))
             x = h + d * ln
             st[b] = (x, v)
-            aim(B, b, (d * e + u_ * (1 - e)).normalized() if not loop and e < 1 else d)
+            aim(B, b, d)
     if loop:
         bodies[L] = bodies[0]
     return bodies
