@@ -790,6 +790,23 @@ keys = {
     60: {'hips': dict(loc=(-.012, 0, -.010), rot=(0, -2, 0)), 'chest': (1, -1, -2), neck[0]: (2, 0, -8), neck[1]: (0, 0, -4), 'puff': dict(scale=1.05)},
 }
 m.clip('idle', IDLE, drag(IDLE, keys, loop=True), loop=True)
+FIRST = keys[0]
+
+
+def land(L, keys, first, n=18):
+    """Bring everything that trails behind the body into the first pose of idle, so that the entrance joins without a jump."""
+    for f, d in keys.items():
+        a = float(smoothstep(f, L - n, L))
+        for b, v in first.items():
+            if b not in d or b.startswith('fx') or a <= 0:
+                continue
+            p, q = [dict(w) if isinstance(w, dict) else {'rot': w} for w in (d[b], v)]
+            for k in ('rot', 'loc'):
+                if k in p or k in q:
+                    p[k] = tuple(A(*p.get(k, (0, 0, 0))) * (1 - a) + A(*q.get(k, (0, 0, 0))) * a)
+            d[b] = p
+    return keys
+
 
 # ---------------------------------------------------------------- attack: stamp, fairy ring, three drifting spores, soft bursts
 
@@ -873,6 +890,36 @@ for i, (b, at) in enumerate(motes):
         c = A(1.02 * sin(a), -.80 - 1.02 * cos(a), .25 + h)
         keys.setdefault(f, {})[b] = dict(loc=tuple(c - at), scale=s)
 m.clip('defend', DEF, drag(DEF, keys), fx=[dict(bone='fx_guard', start=8, peak=16, hold=G1, end=G1 + 7)], guard=(G0_, G1))
+
+# ---------------------------------------------------------------- summon: an old mushroom stands up, and the ring answers his staff
+
+SUM, BLOW = 58, 34
+low = {'hips': dict(loc=(0, .02, -.15), rot=(7, 0, 0)), 'chest': (15, 0, 0), 'head': (24, 0, 0), **staff((.05, .10, 0), (-6, 4, 0)), **left(-50, 50, 20, 40)}
+shut = {'snail': dict(loc=(-.06, .14, 0)), neck[0]: dict(rot=(6, 0, 0), scale=.5), neck[1]: dict(rot=(24, 0, 0), scale=.75), 'shell': dict(loc=(0, 0, -.035))}
+keys = {
+    0: {**low, **shut, **blink(.06)},
+    12: {**low, 'hips': dict(loc=(0, .02, -.165), rot=(8, 0, 0)), **shut, **blink(.06)},
+    21: {'hips': dict(loc=(0, .02, -.06), rot=(2, 0, -4)), 'chest': (6, 0, -6), 'head': (12, 0, 0), **staff((.03, .02, .02), (-4, 2, 0)), **left(-10, 30, 24, 20), **shut, **blink(.5)},
+    29: {'hips': dict(loc=(-.01, .04, .035), rot=(-7, -2, -8)), 'chest': (-10, -3, -10), 'head': (-10, 3, 8), **staff((.03, -.02, .24), (-9, 4, 0)), **left(34, 4, 24, 0), **glare,
+         'snail': dict(loc=(-.02, .04, 0)), neck[0]: dict(rot=(0, 0, 0), scale=.85), neck[1]: dict(rot=(6, 0, 0), scale=.95), 'shell': dict(loc=(0, 0, -.01))},
+    BLOW: {'hips': dict(loc=(0, -.05, -.095), rot=(9, 2, 6)), 'chest': (12, 2, 8), 'head': (-14, 0, -4), **staff((.02, -.05, 0), (6, 0, 0)), **left(18, 4, 16, 0), **glare,
+           'snail': dict(loc=(0, 0, .06)), neck[0]: dict(rot=(-14, 0, 0), scale=1.05), neck[1]: dict(rot=(-10, 0, 0), scale=1), 'shell': dict(loc=(0, 0, 0))},
+    43: {'hips': dict(loc=(0, -.02, -.02), rot=(-2, 0, 2)), 'chest': (-4, 0, 3), 'head': (-10, 0, 0), **staff((.01, -.02, 0), (1, 0, 0)), **left(26, 8, 22, 4), **glare,
+         'snail': dict(loc=(0, 0, 0)), neck[0]: dict(rot=(-4, 0, 0), scale=1), neck[1]: dict(rot=(-4, 0, 0), scale=1)},
+    SUM: {neck[0]: dict(scale=1), neck[1]: dict(scale=1), **blink(1)},
+}
+fx = [dict(bone='fx_grass', start=BLOW - 1, peak=BLOW + 6, hold=48, end=54), dict(bone='fx_flash', start=BLOW, peak=BLOW + 5, hold=BLOW + 6, end=BLOW + 11, scale=1.5)]
+for k, (b, a) in enumerate(fairy):
+    j = k if k < 6 else 11 - k
+    fx.append(dict(bone=b, start=BLOW + 1 + j, peak=BLOW + 4 + j, hold=46 + j // 2, end=51 + j // 2, scale=1.15))
+keys = drag(SUM, keys)
+for f, d in keys.items():                # the moustache folds on the ground while he is down
+    k = 1 - float(smoothstep(f, 12, 22))
+    for n in ('.L', '.R'):
+        for b, x in zip(MU[n], (-14, -22, -30, -20)):
+            if b in d:
+                d[b] = (d[b][0] + x * k, d[b][1], d[b][2])
+m.clip('summon', SUM, land(SUM, keys, FIRST), fx=fx)
 
 if __name__ == '__main__':
     m.finish(card=dict(clip='attack', frame=26, yaw=20, pitch=16, zoom=.97, shift=(0, .0)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .55)
