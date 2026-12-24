@@ -260,6 +260,37 @@ test('no hidden help: whoever is far behind draws one card like anybody else', (
   const d = duel(); d.foe.life = 1000; d.finish(); assert.equal(d.me.hand.length, 1);
 });
 
+test('Arcade: the life from the signature card counts without the deck’s own spell', () => {
+  const { d, play } = sign('Arcade', (x) => { x.me.field[0] = mon('small'); }); play(0); d.side[0].back[4] = null; d.foe.field[0] = mon('boss'); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('boss'); d.finish();
+  const atk = d.atk(0, d.foe.field[0]), ev = d.attack(0, 0); assert.ok(d.foe.field[0], 'the bought life is used'); assert.equal(ev.find((e) => e.e === 'style').kind, 'sign'); assert.equal(d.atk(0, d.foe.field[0]), atk);
+  d.attack(1, 0); assert.equal(d.foe.field[0], null, 'the life of the deck’s own spell is not there');
+  const e = styled(null, 'Arcade'); e.foe.field[0] = mon('small', { lives: 2 }); e.me.field = [0, 1, 2, 3, 4].map(() => mon('boss')); e.attack(0, 0); e.foe.back[4] = null; e.attack(1, 0); assert.ok(e.foe.field[0]); e.attack(2, 0); assert.equal(e.foe.field[0], null);
+});
+test('Fish against Fish: when both fall, both get a new one', () => {
+  const d = styled('Fish', 'Fish'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('small'); const ev = d.attack(0, 0); assert.deepEqual(ev.filter((e) => e.e === 'rise').map((e) => e.p).sort(), [0, 1]);
+});
+test('Garden: no harvest from an empty field', () => {
+  const { d, c } = sign('Garden'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); assert.equal(d.canPlay(c), true);
+});
+test('nothing happens after the end', () => {
+  for (const two of [[null, 'Candy'], ['Candy', null]]) { const d = styled(...two); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { plus: 1100 }); d.me.field[0].plus = 100; d.foe.life = 100; assert.equal(d.attack(0, 0).at(-1).e, 'win'); }
+});
+test('a face-down monster that goes back is marked as unknown', () => {
+  const { d, play } = sign('Fish'); d.foe.field[0] = mon('boss', { hidden: true, pos: 'def' }); assert.equal(play().at(-1).hidden, true); assert.equal(d.foe.hand.length, 1);
+  const e = sign('Sports'); e.d.me.field[0] = mon('small', { hidden: true, pos: 'def' }); assert.equal(e.play(0).find((x) => x.e === 'destroy').hidden, true);
+});
+test('the rival takes a win that lies on the table', () => {
+  const run = (d) => { for (let f = think(d); f && d.winner === null; f = think(d)) f(); return d.winner; };
+  let d = duel(); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.me.hand = [inHand('boss')]; d.foe.life = 3500; assert.equal(run(d), 0, 'does not give up both attackers for a bigger one');
+  d = duel(); d.me.field[0] = mon('mid'); d.foe.field[0] = mon('wall'); d.foe.field[1] = mon('small'); d.foe.life = 1500; assert.equal(run(d), 0, 'strikes the weak one when that ends the duel');
+});
+test('the rival wastes nothing plain to see', () => {
+  let d = styled('Magician'); d.me.back[4] = null; d.me.ground = spell('field'); d.me.hand = [spell('field')]; assert.equal(think(d), null, 'no second field without runes');
+  d = duel(); d.me.field[0] = mon('mid', { pos: 'def' }); d.me.hushed = true; assert.equal(think(d), null, 'stays in defence while it cannot attack');
+  const low = [...cards, { slug: 'thin', level: 4, atk: 1800, defense: 900 }]; d = new Duel(low, buildDeck(cards), buildDeck(cards), 1); d.begin(); d.turn = 3; d.me.hand = [inHand('thin')]; d.foe.field[0] = mon('mid'); think(d)(); assert.equal(d.me.field.find(Boolean).hidden, true, 'sets a weak one instead of offering it');
+  d = styled('Arcade'); d.me.field[0] = mon('small', { lives: 2, plus: 300 }); d.me.hand = [inHand('mid')]; const f = think(d); f?.(); assert.ok(d.me.field[0], 'keeps the one with more lives');
+});
+
 // ---- one duel on two screens
 const moves = (d) => { // a legal move of any kind, as plain data
   const z = d.me.field.map((m, i) => i), of = (a) => a[Math.floor(dice() * a.length)], all = [];

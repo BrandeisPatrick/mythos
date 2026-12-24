@@ -25,14 +25,14 @@ export function createLog(ctx) {
         else if (e.e === 'set') { const c = ctx.d.side[e.p].back[e.z]; row({ t: 'set', p: e.p, a: mine && c ? { kind: c.kind } : null }); }
         else if (e.e === 'spell' || e.e === 'snare') row({ t: e.e, p: e.p, a: { kind: e.kind } });
         else if (e.e === 'battle') row({ t: 'battle', p: e.p, a: { slug: e.slug }, b: e.direct ? null : { slug: e.foe }, direct: !!e.direct, atk: e.atk, against: e.against, pos: e.pos });
-        else if (e.e === 'style') row({ t: 'style', p: e.p, a: { kind: 'way' } });
+        else if (e.e === 'style') row({ t: 'style', p: e.p, a: { kind: e.kind ?? 'way' } });
         else row({ t: 'win', p: e.p, why: e.why });
         continue;
       }
       if (!open && !rows.length) row({ t: 'turn', p: ctx.d.player, n: ctx.d.turn });
       const last = rows.at(-1).out;
       if (e.e === 'life') last.push({ k: 'life', p: e.p, n: e.by });
-      else if (e.e === 'destroy') last.push({ k: e.why === 'return' ? 'swap' : 'skull', p: e.p, c: { slug: e.slug } });
+      else if (e.e === 'destroy') last.push({ k: e.why === 'return' ? 'swap' : 'skull', p: e.p, c: secret ? null : { slug: e.slug } }); // a face-down monster that goes back to the hand or the deck was never seen
       else if (e.e === 'boost') last.push({ k: 'atk', p: e.p, n: e.by });
       else if (e.e === 'count') last.push({ k: ctx.names[e.p] === 'Myth' ? 'seal' : 'rune', p: e.p, n: e.now, of: ctx.names[e.p] === 'Myth' ? 5 : 0 });
       else if (e.e === 'coin') last.push({ k: 'coin', p: e.p, say: e.heads ? 'Heads' : 'Tails' });
@@ -80,7 +80,7 @@ export function createLog(ctx) {
 
   return {
     note, sentence,
-    start() { rows = []; }, get rows() { return rows; }, set rows(x) { rows = Array.isArray(x) ? x : []; },
+    start() { rows = []; }, get rows() { return rows; }, set rows(x) { const known = (c) => !c?.slug || ctx.d.cards[c.slug]; rows = (Array.isArray(x) ? x : []).filter((r) => r?.t && Array.isArray(r.out) && [r.a, r.b, ...r.out.map((o) => o?.c)].every(known)); },
     lines: () => rows.map(line),
     text: () => rows.map((r) => (r.t === 'turn' ? `\n${sentence(r)}` : `  ${sentence(r)}`)).join('\n').trim(),
   };
