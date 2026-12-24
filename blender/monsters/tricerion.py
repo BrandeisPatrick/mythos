@@ -1174,7 +1174,7 @@ for n in ('fx_star', 'fx_ring1', 'fx_ring2', 'fx_burst', 'fx_ground'):
     ROOT(n, (0, -4.3, 1.6))
 for i in range(6):
     ROOT(f'fx_step{i}', (0, 0, .03))
-SC, SN = V(0, -1.95, 1.86), unit(V(0, -.84, .54))            # the turning sun of light, and the way it faces
+SC, SN = V(0, -2.05, 2.05), unit(V(0, -.50, .86))            # the turning sun of light; it leans so that both sides of the ring see it
 for n in ('fx_sun', 'fx_sun2', 'fx_sunrim'):
     ROOT(n, SC)
 for n in ('fx_block', 'fx_blockring', 'fx_plant'):
@@ -1319,7 +1319,7 @@ for ring_, (n0, R, Ln, w, al) in enumerate(((8, 1.62, 5.2, .40, .80), (6, 1.98, 
 for j, (R, y, al) in enumerate(((.55, -3.50, .95), (1.0, -3.05, .7))):   # bow waves before the horns
     m.add(hoop(R, .20, FIRE, LIGHT, al, 56).rot(90, 0, 0).move(0, y, 1.5), 'fx_comet')
 
-tilt = lambda g: g.aim((0, 0, 0), (0, .53, .85), (0, -.85, .53))
+tilt = lambda g: g.aim((0, 0, 0), (0, .95, .32), (0, -.32, .95))
 m.add(tilt(star(1.75, .30, 4, 45, '#ffffff', FIRE)).move(*HIT), 'fx_star')
 m.add(tilt(star(1.25, .32, 4, 0, '#ffffff', HOT)).move(*(HIT + V(0, -.02, .02))), 'fx_star')
 for n, R, w, c in (('fx_ring1', 1.15, .26, FIRE), ('fx_ring2', 1.85, .15, HOT)):
