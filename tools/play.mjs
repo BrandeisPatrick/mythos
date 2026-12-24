@@ -1,6 +1,7 @@
 // Plays the game in a headless browser by clicking what a player would click.
 //   node tools/play.mjs duel [w=1280 h=720]     whole duels on the table, without battle scenes, checking the page against the rules
 //   node tools/play.mjs battle [w= h= guard=1]  one battle scene, with pictures; guard: against a monster in defence
+//   node tools/play.mjs every [only=a,b]        every monster strikes from both sides; pictures at the moment of the hit
 // index=<file> swaps in another monster list for testing.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -63,6 +64,26 @@ try {
       console.log('duel', n + 1, JSON.stringify({ ...r, ...did }));
     }
     await shot('over');
+  } else if (mode === 'every') {
+    // Straight to the stage: each monster attacks the next one along, first from your side and then from the rival's.
+    const all = await p.evaluate(async () => {
+      const { createStage } = await import('/viewer/topdown.js');
+      window.cards = (await (await fetch('assets/monsters/index.json')).json()).filter((c) => c.battle);
+      document.getElementById('start').hidden = true; document.body.classList.remove('choosing'); document.body.classList.add('fight');
+      window.stage = createStage(document.getElementById('view')); stage.run();
+      return cards.map((c) => c.slug);
+    });
+    const list = o.only ? o.only.split(',') : all;
+    for (const slug of list) for (const who of ['you', 'foe']) {
+      await p.evaluate(async ([slug, who, guard]) => {
+        const i = cards.findIndex((c) => c.slug === slug), a = cards[i], t = cards[(i + 4) % cards.length], T = who === 'you' ? 'foe' : 'you';
+        await stage.place(who === 'you' ? a : t, who === 'you' ? t : a, who);
+        stage.run();
+        await new Promise((ok) => { stage.fight({ who, guard, fall: guard ? [] : [T], onHit: () => setTimeout(() => { stage.stop(); ok(); }, 90) }); });
+      }, [slug, who, !!o.guard]);
+      await shot(`every_${slug}_${who}`);
+      await p.evaluate(() => { stage.run(); stage.skip(); });
+    }
   } else {
     // A set position: a strong monster of yours, a defender and a weak one opposite.
     await p.evaluate(([a, b]) => {
