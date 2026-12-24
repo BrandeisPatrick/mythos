@@ -20,14 +20,6 @@ def bare(o):
     return o
 
 
-def turned(deg):
-    """Turns the whole battleground about the middle, so that another side of it lies behind the hero."""
-    R = Matrix.Rotation(math.radians(deg), 4, 'Z')
-    for o in bpy.data.objects:
-        if o.parent is None and o.type in ('MESH', 'EMPTY'):
-            o.matrix_world = R @ o.matrix_world
-
-
 def trim(*keep):
     """Keeps only those faces of the battleground's props for which all of keep(x, y, z) hold."""
     import bmesh
