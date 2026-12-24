@@ -19,7 +19,7 @@ unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
 SATIN, SATIN2 = '#24272e', '#0f1115'  # the Tech deck has no hue: a black machine, colour only in its light
 GRAPH, GRAPH2 = '#5d636e', '#22252b'
-FRAME, FRAME2 = '#0b0c0f', '#2b2f36'
+FRAME, FRAME2 = '#23262d', '#474d58'
 IVORY, ASH = '#f2f4f7', '#aab0ba'
 MINT, HOT = '#35ffbe', '#e6fff6'
 GLOW = 'glow:#35ffbe'
@@ -145,6 +145,15 @@ def rounded(pts, r, step=.02):
     return full[np.linalg.norm(full - np.roll(full, 1, 0), axis=1) > 1e-6]
 
 
+def round_hex(turn=0, r=.28, n=36):
+    """A hexagon of radius 1 with round corners, as n points (cos, sin)."""
+    a = np.radians(60 * np.arange(6) + turn)
+    p = rounded(np.stack([np.cos(a), np.sin(a)], 1), r, .05)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([p, p[:1]]), axis=0), axis=1))])
+    q = np.linspace(0, d[-1], n, endpoint=False)
+    return np.stack([np.interp(q, d, np.append(p[:, j], p[0, j])) for j in (0, 1)], 1)
+
+
 def shell(S, outline, t=.024, r=.035, base=-.012, crown=0.0, centre=None, inner=4, step=.030, edge=.012):
     """A smooth panel with a rolled edge. outline: [(u, v), ...], star-shaped about its centre."""
     k = np.array([S.ku, S.kv])
@@ -203,6 +212,80 @@ def band(S, v0, v1, t0, t1, seg=48, n=8, roll=.014):
     return _close([S.at(a, np.full(seg, v), np.full(seg, h)) for v, h in rows], caps=False)
 
 
+def plate(S, ctl, t=.045, edge=.05, inner=8, centre=None, bulge=0.0, step=.055, base=-.02):
+    """A big shell with a flowing outline (closed curve through ctl) and a full quarter-round rim."""
+    k = np.array([S.ku, S.kv])
+    q = np.asarray(ctl, float) * k
+    n = len(q)
+    o = []
+    for i in range(n):
+        a, b, c, d = q[i - 1], q[i], q[(i + 1) % n], q[(i + 2) % n]
+        for w in np.linspace(0, 1, 12, endpoint=False):
+            o.append(.5 * (2 * b + (c - a) * w + (2 * a - 5 * b + 4 * c - d) * w * w + (3 * b - a - 3 * c + d) * w ** 3))
+    o = np.array(o)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.vstack([o, o[:1]]), axis=0), axis=1))])
+    n = max(24, int(L[-1] / step))
+    x = np.linspace(0, L[-1], n, endpoint=False)
+    o = np.stack([np.interp(x, L, np.append(o[:, j], o[0, j])) for j in (0, 1)], 1)
+    c = o.mean(0) if centre is None else np.asarray(centre, float) * k
+    d = np.linalg.norm(o - c, axis=1, keepdims=True)
+    rows = [(0, base)] + [(edge * (1 - math.cos(a)), t * (.12 + .88 * math.sin(a))) for a in np.radians((0, 22, 45, 68, 90))]
+    P = []
+    for ins, h in rows:
+        z = c + (o - c) * np.maximum(1 - ins / d, .1)
+        P.append(S.at(z[:, 0] / k[0], z[:, 1] / k[1], np.full(n, h)))
+    for w in np.linspace(1, 0, inner + 1)[1:-1]:
+        z = c + (o - c) * np.maximum(1 - edge / d, .1) * w
+        P.append(S.at(z[:, 0] / k[0], z[:, 1] / k[1], np.full(n, t + bulge * (1 - w * w))))
+    mid = S.at(c[0] / k[0], c[1] / k[1], t + bulge)
+    v = np.vstack(P + [mid[None]])
+    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(P) - 1) for j in range(n)]
+    f += [((len(P) - 1) * n + j, (len(P) - 1) * n + (j + 1) % n, len(v) - 1) for j in range(n)]
+    g = Geo(v, f, sharp=180)
+    if np.cross(v[f[-1][1]] - v[f[-1][0]], mid - v[f[-1][0]]) @ (mid - S.at(c[0] / k[0], c[1] / k[1], -.05)) < 0:
+        g.f = [z[::-1] for z in g.f]
+    th = np.unwrap(np.arctan2(*(o - c).T[::-1]))
+    th, rd = (th, d[:, 0]) if th[-1] > th[0] else (th[::-1], d[::-1, 0])
+    th, rd = np.concatenate([th - 2 * math.pi, th, th + 2 * math.pi]), np.tile(rd, 3)
+
+    def top(u, v):
+        """How high the plate stands over its skin at (u, v)."""
+        z = np.stack(np.broadcast_arrays(np.asarray(u, float) * k[0], np.asarray(v, float) * k[1]), -1) - c
+        w = np.linalg.norm(z, axis=-1) / (np.interp(np.arctan2(z[..., 1], z[..., 0]), th, rd) - edge)
+        return t + bulge * (1 - np.minimum(w, 1) ** 2)
+    TOP[id(S)] = top
+    return g
+
+
+TOP = {}                                                               # the last plate laid on each skin
+
+
+def line(S, path, w=.014, h=.0022, col='#9aa1ac'):
+    """A fine seam along [(u, v), ...] on the plate last laid on this skin: engraved grey, or with h a raised line."""
+    p = spline(path, 8)
+    k = np.array([S.ku, S.kv]); q = p * k
+    T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); N = np.stack([-T[:, 1], T[:, 0]], 1)
+    n = len(q); ww = w * np.minimum(1, .15 + 6 * np.minimum(np.linspace(0, 1, n), np.linspace(1, 0, n)))[:, None]
+    rows = []
+    for a, hh in ((-.5, -.005), (-.36, h * .75), (0, h), (.36, h * .75), (.5, -.005)):
+        z = q + N * ww * a
+        u, v = z[:, 0] / k[0], z[:, 1] / k[1]
+        rows.append(S.at(u, v, TOP[id(S)](u, v) + hh))
+    f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(4) for j in range(n - 1)]
+    g = Geo(np.vstack(rows), f, sharp=180)
+    a, b, c = g.v[n], g.v[n + 1], g.v[2 * n]
+    if np.cross(b - a, c - a) @ (S.at(p[0][0], p[0][1], .1) - S.at(p[0][0], p[0][1])) < 0:
+        g.f = [z[::-1] for z in g.f]
+    return g.use('skin').paint(col)
+
+
+def bolt(S, u, v, R=.020):
+    """A small round bolt that sits in a plate."""
+    t = float(TOP[id(S)](u, v))
+    a, b = S.at(u, v, t - .006), S.at(u, v, t + .05)
+    return lathe([(0, .012), (R * .55, .0115), (R * .88, .008), (R, 0)], 18, 2, 180).aim(a, unit(b - a)).use('metal').paint('#a9b0ba')
+
+
 # ---- finishes
 def tone(g, mat, hi, lo, a=-.25, b=.9, k=.85):
     g.use(mat).surface('smooth', 1, .15)
@@ -210,8 +293,8 @@ def tone(g, mat, hi, lo, a=-.25, b=.9, k=.85):
     return g.paint(hi).tint(lo, smoothstep(-n[:, 2], a, b) * k)
 
 
-satin = lambda g: tone(g, 'bone', SATIN, SATIN2, -.45, .75, 1)
-white = lambda g: tone(g, 'bone', IVORY, ASH, -.2, .9, .8)
+satin = lambda g: tone(g, 'gem', SATIN, SATIN2, -.45, .75, 1)
+white = lambda g: tone(g, 'gem', IVORY, ASH, -.2, .9, .8)
 steel = lambda g: tone(g, 'metal', '#a4aab5', '#4d535e', -.5, .8, 1)
 graph = lambda g: tone(g, 'metal', GRAPH, GRAPH2, -.6, .7, 1)
 gloss = lambda g: tone(g, 'gem', '#1a1c22', '#08090b', -.7, .4, 1)
@@ -220,8 +303,9 @@ lit = lambda g: g.paint(MINT).use(GLOW)
 
 
 def disc(c, axis, R, d, bev=.012, seg=32):
-    g = lathe([(0, 0), (R, 0), (R, d - bev), (R - bev * .4, d - bev * .3), (R - bev, d), (R * .62, d), (R * .56, d - .008),
-               (R * .5, d - .008), (R * .44, d), (0, d + .004)], seg, sharp=50)
+    b = min(d * .55, R * .28)
+    rim = [(R - b + b * math.cos(a), d - b + b * math.sin(a)) for a in np.radians((0, 22, 45, 68, 90))]
+    g = lathe([(0, 0), (R, 0)] + rim + [(R * .62, d - .003), (R * .54, d - .010), (0, d - .011)], seg, sharp=180)
     return g.aim(c, axis)
 
 
@@ -238,7 +322,7 @@ def one(bone, *gs):
 def blade(base, tip, w, thick, face, bend=(0, 0, 0), side=(1, 0, 0), top=.35, root=.72):
     p, q, k = V(*base), V(*tip), V(*bend)
     return Skin([0, top, .68, 1], [p, p + (q - p) * top + k * .8, p + (q - p) * .68 + k, q],
-                [(w * root, thick), (w, thick), (w * .74, thick * .8), (.004, .004)], up=face, side=side)
+                [(w * root, thick), (w, thick), (w * .74, thick * .8), (w * .16, thick * .3)], up=face, side=side)
 
 
 hexa = lambda S, u, v, R, sq=0: [(u + R * math.cos(math.radians(60 * i + sq)) / S.ku, v + R * math.sin(math.radians(60 * i + sq)) / S.kv) for i in range(6)]
@@ -271,27 +355,31 @@ TY = [-.30, -.20, -.06, .10, .22, .30]
 tx = Skin(TY, [(0, y, z) for y, z in zip(TY, (1.13, 1.13, 1.12, 1.11, 1.10, 1.10))],
           [(.11, .11, .11), (.215, .205, .20), (.285, .265, .245), (.265, .25, .23), (.17, .165, .16), (.07, .07, .07)], pw=2.15)
 one('body', rubber(tx.frame(44, 30)))
-pair('body',
-     satin(shell(tx, [(26, -.19), (30, .00), (27, .19), (70, .20), (112, .16), (118, -.04), (108, -.18), (66, -.215)], .034, .05, centre=(72, -.01), inner=6)),
-     graph(shell(tx, [(180, -.17), (127, -.18), (128, .14), (180, .16)], .022, .03, centre=(154, -.01))))
-# the courier's badge: a hexagon on the back with a lit seal, two chevrons behind it
-one('body', gloss(shell(tx, hexa(tx, 0, -.03, .148, 0), .046, .018, inner=5)),
-    lit(shell(tx, hexa(tx, 0, -.03, .108, 0), .052, .012, base=.03, inner=3)),
-    gloss(shell(tx, hexa(tx, 0, -.03, .084, 0), .058, .010, base=.03, inner=3)),
-    lit(shell(tx, hexa(tx, 0, -.03, .046, 0), .064, .006, base=.03, inner=3)))
-for k in (0, 1):
-    y = .148 + .052 * k
-    one('body', graph(strip(tx, [(-19 + 3 * k, y - .03), (0, y), (19 - 3 * k, y - .03)], .034, .034)))
-# ruff: a collar of round white petals over a shorter steel row
-for row, (N, R, y, out, back, w) in enumerate(((15, .150, -.255, .150, .125, .066), (15, .135, -.285, .110, .060, .058))):
-    for i in range(N):
-        a = 2 * math.pi * (i + .5 * row) / N
-        r, s = V(math.sin(a), 0, math.cos(a)), V(math.cos(a), 0, -math.sin(a))
-        b = V(0, y, 1.13) + r * R
-        t = b + r * out + V(0, back, 0)
-        p = Skin([0, .5, .85, 1], [b, b + (t - b) * .5 + r * .026, b + (t - b) * .85 + r * .012, t],
-                 [(w * .62, .018), (w * 1.02, .020), (w * .72, .016), (w * .16, .006)], up=r + V(0, -.8, 0), side=s)
-        one('body', (white if row == 0 else steel)(p.frame(16, 14)))
+one('body', graph(plate(tx, [(180, -.18), (136, -.16), (128, -.02), (138, .12), (180, .15), (222, .12), (232, -.02), (224, -.16)], .024, .025, 5, (180, -.01), step=.028)))
+one('body', satin(plate(tx, [(0, -.215), (60, -.21), (106, -.15), (118, -.02), (108, .12), (62, .19), (0, .215), (-62, .19), (-108, .12), (-118, -.02), (-106, -.15), (-60, -.21)], .036, .035, 10, (0, 0), .014, step=.030)))
+for q in (1, -1):                                                      # one fine white border, one engraved line, a pair of bolts
+    one('body', white(line(tx, [(q * 30, .172), (q * 62, .158), (q * 98, .098)], .012, .007)),
+        line(tx, [(q * 44, -.17), (q * 56, -.03), (q * 48, .11)], .008, col='#4a505b'), bolt(tx, q * 84, -.05, .010), bolt(tx, q * 84, .0, .010))
+
+
+def lens(S, u, v, R):
+    """A round light set deep in a brushed ring, on the plate last laid on this skin."""
+    t = float(TOP[id(S)](u, v))
+    a, d = S.at(u, v, t), unit(S.at(u, v, t + .1) - S.at(u, v, t))
+    return (steel(lathe([(R * .72, -.012), (R * .74, .004), (R * .82, .012), (R * .92, .012), (R, .005), (R * 1.03, -.012)], 40, 1, 180).aim(a, d)),
+            gloss(lathe([(0, .004), (R * .40, .002), (R * .72, .001)], 36, 1, 180).aim(a, d)), lit(lathe([(R * .46, -.001), (R * .53, .008), (R * .60, -.001)], 36, 1, 180).aim(a, d)),
+            lit(lathe([(0, .012), (R * .14, .010), (R * .24, -.001)], 20, 1, 180).aim(a, d)))
+
+
+one('body', *lens(tx, 0, -.02, .115))
+# the collar: one full, softly scalloped ring of white
+a, b = np.linspace(0, 2 * np.pi, 96, endpoint=False), np.linspace(0, 2 * np.pi, 18, endpoint=False)
+rows = []
+for q in b:
+    R = .205 + (.062 + .012 * np.abs(np.cos(a * 5.5 + np.pi / 2)) ** .7) * math.cos(q)
+    rows.append(np.stack([np.sin(a) * R, np.full(96, -.245 + .070 * math.sin(q) + .22 * (.062 * math.cos(q))), 1.13 + np.cos(a) * R], 1))
+f = [(i * 96 + j, i * 96 + (j + 1) % 96, ((i + 1) % 18) * 96 + (j + 1) % 96, ((i + 1) % 18) * 96 + j) for i in range(18) for j in range(96)]
+one('body', white(outward(Geo(np.vstack(rows), f, sharp=180))))
 
 # ================================================================ head: one great lens
 HY = [-.24, -.34, -.48, -.60, -.70, -.76]
@@ -299,14 +387,11 @@ HC = 1.15
 hd = Skin([0, .1, .24, .36, .46, .52], [(0, y, HC) for y in HY],
           [(.10, .10, .10), (.205, .20, .19), (.272, .262, .25), (.282, .270, .262), (.255, .245, .24), (.225, .218, .215)], pw=2.1)
 one('head', rubber(hd.frame(48, 30)))
-pair('head',
-     satin(shell(hd, [(9, .055), (9, .435), (40, .448), (84, .440), (108, .37), (112, .20), (94, .07), (50, .05)], .032, .04, centre=(58, .25), inner=6)),
-     graph(shell(hd, [(180, .10), (124, .10), (124, .24), (120, .40), (134, .45), (180, .45)], .024, .03, centre=(152, .27))))
-one('head', gloss(strip(hd, [(0, .05), (0, .44)], .052, .036)))
-pair('head', white(strip(hd, spline([(20, .105), (52, .10), (86, .125), (98, .20)], 5), .017, .046, base=.024, step=.02)))
-pair('body', white(strip(tx, spline([(40, .150), (72, .160), (104, .125)], 5), .017, .048, base=.024, step=.02)))
-for k in range(3):
-    one('head', lit(shell(hd, hexa(hd, 0, .15 + .105 * k, .020 + .004 * k), .046, .004, base=.02, inner=2)))
+one('head', graph(plate(hd, [(180, .09), (138, .10), (122, .24), (124, .39), (140, .46), (180, .46), (220, .46), (236, .39), (238, .24), (222, .10)], .026, .025, 6, (180, .27), step=.030)))
+one('head', satin(plate(hd, [(0, .035), (54, .045), (98, .10), (116, .24), (112, .37), (84, .44), (42, .452), (0, .452), (-42, .452), (-84, .44), (-112, .37), (-116, .24), (-98, .10), (-54, .045)], .034, .032, 11, (0, .25), .014, step=.030)))
+one('head', lit(line(hd, [(0, .10), (0, .2), (0, .3), (0, .40)], .024, .005)))
+for q in (1, -1):
+    one('head', white(line(hd, [(q * 26, .108), (q * 56, .112), (q * 94, .170)], .012, .007)), line(hd, [(q * 22, .40), (q * 60, .39), (q * 98, .33)], .008, col='#4a505b'))
 E0 = V(0, -.755, HC)
 one('head', graph(ring(.232, .034, 64, 16).rot(90, 0, 0).move(*E0)), gloss(ring(.196, .020, 64, 12).rot(90, 0, 0).move(*(E0 - V(0, .024, 0)))))
 dome = lambda R, d, y=0: Skin([0, .35, .62, .82, .95, 1], [E0 + V(0, y - d * math.sin(q), 0) for q in np.radians([0, 32, 54, 71, 84, 90])],
@@ -338,22 +423,19 @@ ab = Skin([0, .5, 1, 2, 3, 4, 5], [(0, .24, 1.10), (0, .32, 1.10), (0, .42, 1.09
           [(.07, .07), (.105, .105), (.20, .20), (.262, .258), (.238, .232), (.165, .16), (.085, .085)], up=(0, .25, 1),
           ribs=lambda v: .008 * math.cos(v * 2 * math.pi / .16) * float(v < .7))
 m.add(rubber(ab.frame(36, 60)), bones=['body'] + abd, power=5)
-BD = [.72, 1.34, 1.96, 2.58, 3.20, 3.82, 4.44, 4.95]
-for i in range(7):
-    v0, v1 = BD[i], BD[i + 1] + (.10 if i < 6 else 0)
-    b = abd[min(3, int((v0 + v1) / 2))]
-    dark = i % 2 == 1
-    one(b, (gloss if dark else satin)(band(ab, v0, v1, .010, .040 - .003 * i)))
-    if i < 6:
-        one(b, white(band(ab, v1 - .185, v1 - .055, .034 - .003 * i, .050 - .003 * i, n=2, roll=.008)))
-    mid = (v0 + v1) / 2 + .02
-    R = .062 - .006 * i
-    if dark:
-        one(b, graph(shell(ab, hexa(ab, 0, mid, R * 1.05, 30), .056, .010, base=.02, inner=2)), lit(shell(ab, hexa(ab, 0, mid, R * .74, 30), .064, .008, base=.03, inner=2)))
-    else:
-        one(b, gloss(shell(ab, hexa(ab, 0, mid, R, 30), .062, .010, base=.02, inner=3)))
-    if not dark and i < 5:  # side vents, in line
-        pair(b, gloss(strip(ab, [(58, v0 + .20), (58, v1 - .22)], .024, .044, base=.02)), gloss(strip(ab, [(72, v0 + .22), (72, v1 - .24)], .024, .044, base=.02)))
+BD = [.72, 1.80, 2.86, 3.90, 4.95]
+AB_ = dict(bones=['body'] + abd, power=5)
+for i in range(4):                                                     # four long bands that bend with the body, each with one white border
+    v0, v1 = BD[i], BD[i + 1] + (.12 if i < 3 else 0)
+    m.add(satin(band(ab, v0, v1, .010, .042 - .004 * i, n=9)), **AB_)
+    if i < 3:
+        m.add(white(band(ab, v1 - .20, v1 - .10, .040 - .004 * i, .050 - .004 * i, n=2, roll=.008)), **AB_)
+    c_ = (v0 + v1) / 2 - .04
+    h_ = .040 - .003 * i
+    a_, d_ = ab.at(0, c_, h_), unit(ab.at(0, c_, .2) - ab.at(0, c_, .1))
+    R = .056 - .008 * i
+    one(abd[min(3, int(c_))], steel(lathe([(R * .70, -.01), (R * .74, .008), (R * .84, .016), (R * .98, .008), (R * 1.04, -.012)], 32, 1, 180).aim(a_, d_)),
+        lit(lathe([(0, .012), (R * .40, .009), (R * .72, .0)], 28, 1, 180).aim(a_, d_)))
 
 # stinger: a launcher with three barrels round a spike of light
 sp = V(*AB[-1]) - SD * .06
@@ -374,9 +456,9 @@ for i, (a, b, c) in enumerate(LEGS):
     s = 1 - .05 * abs(i - 1)
     fem = Skin([0, .5, 1], [a, (a + b) / 2 + V(0, 0, .03), b], [(.040, .040), (.048 * s, .048), (.032, .032)], up=(.3, 0, 1), side=(0, 1, 0))
     tib = Skin([0, .35, 1], [b, b + (c - b) * .35 + V(.015, 0, 0), c], [(.030, .030), (.038 * s, .040), (.020, .020)], up=(1, 0, .2), side=(0, 1, 0))
-    pair(A, graph(ball(.050, 16, 10).move(*a)), graph(fem.frame(16, 14)), steel(shell(fem, [(-80, .16), (0, .08), (80, .16), (80, .82), (0, .92), (-80, .82)], .014, .02, inner=3)))
-    pair(Bn, graph(ball(.040, 16, 10).move(*b)), graph(tib.frame(16, 14)), steel(shell(tib, [(-86, .14), (0, .08), (86, .14), (80, .60), (0, .72), (-80, .60)], .013, .02, inner=3)),
-         white(tube([c + V(0, 0, .02), c + V(-.012, -.018, -.045), c + V(-.045, -.045, -.085)], [(.022, .022), (.017, .017), (0, 0)], 12, 4)))
+    pair(A, graph(ball(.052, 18, 12).move(*a)), satin(fem.frame(20, 14)))
+    pair(Bn, graph(ball(.040, 18, 12).move(*b)), satin(tib.frame(20, 14)),
+         white(tube([c + V(0, 0, .02), c + V(-.012, -.018, -.045), c + V(-.045, -.045, -.085)], [(.022, .022), (.018, .018), (.006, .006)], 14, 4, sharp=180)))
 
 # ================================================================ effects kit
 TILT = unit((0, .87, .50)), (0, -.50, .87)  # flat effects lie back so far that both battle cameras, front and rear, see their face
@@ -411,8 +493,8 @@ def star(R, r, n=4, turn=0, col=MINT):
 
 def hexframe(R, w, al=1.0, fill=0.0, col=MINT, turn=30):
     """A hexagon in the XZ plane that faces -Y: crisp bright rim, clear pane."""
-    a = np.radians(60 * np.arange(6) + turn)
-    d = np.stack([np.cos(a), 0 * a, np.sin(a)], 1)
+    c = round_hex(turn)
+    d = np.stack([c[:, 0], 0 * c[:, 0], c[:, 1]], 1)
     rows, cols, als = [d * R, d * (R - w * .35), d * (R - w)], [col, PALE, col], [al * .9, al, al * .9]
     if fill:
         rows += [d * (R - w), d * 1e-4]
@@ -563,8 +645,8 @@ for ci, cnt in enumerate((2, 3, 2, 3, 2)):
             m.add(fr(g), n)  # solid parts stay in the body mesh, so they get their share of the texture
         c = f'fx_comb{k}'
         m.bone(c, P, P + V(0, 0, .1), 'root')
-        a6 = np.radians(60 * np.arange(6))
-        pt = lambda r, h: np.array([wall(x + r * math.cos(q), z + r * math.sin(q), h) for q in a6])
+        hx = round_hex(0, .24, 24)
+        pt = lambda r, h: np.array([wall(x + r * p_[0], z + r * p_[1], h) for p_ in hx])
         m.add(grid([pt(CR * .985, 0), pt(CR * .95, .045), pt(CR * .87, .045), pt(CR * .82, 0)], [MINT, PALE, PALE, MINT], [.85, 1, 1, .85], True), c)
         m.add(grid([pt(CR * .82, .0), pt(CR * .45, .0), pt(.02, .0)], [MINT, '#7dffe0', MINT], [.40, .16, .10], True), c)
         for q in range(0, 6, 2):  # spokes of light from the drone to its walls
@@ -602,7 +684,7 @@ def clip(name, length, keys, inside, fx=(), beat=3, amp=13, **kw):
 
 
 legs = [f'leg{i}{q}' for i in (1, 2, 3) for q in 'ab']
-m.stance({'body': (-10, 0, 0), 'head': (4, 0, 0), 'abd1': (2, 0, 0), 'abd2': (2, 0, 0), **both('wing1', 0, 0, 0)})
+m.stance({'body': (-10, 0, 0), 'head': (4, 0, 0), 'abd1': (2, 0, 0), 'abd2': (2, 0, 0), 'lid': (10, 0, 0), **both('wing1', 0, 0, 0)})
 dang = [dict(bones=['ant1.L', 'ant2.L'], axis='x', amp=5, cycles=2, lag=.1), dict(bones=['ant1.R', 'ant2.R'], axis='x', amp=5, cycles=2, lag=.1, phase=.1),
         dict(bones=abd, axis='x', amp=2.2, cycles=1, lag=.1)]
 for i in (1, 2, 3):
@@ -715,4 +797,4 @@ for n, d in cells:
 clip('summon', SUM, keys, lambda f: (0, .15, 1.1), fx=carry(keys, fx), wave=dang, beat=5)
 
 if __name__ == '__main__':
-    m.finish(ao=.28, ao_dist=.3, ao_tint='#30343c', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12, shift=(.0, -.03)))
+    m.finish(soft=1, ao=.28, ao_dist=.3, ao_tint='#30343c', card=dict(clip='attack', frame=33, yaw=38, pitch=8, zoom=1.12, shift=(.0, -.03)))

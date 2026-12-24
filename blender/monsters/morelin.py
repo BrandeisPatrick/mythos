@@ -1,7 +1,9 @@
-"""Morelin, Spore Conjurer: a stout little hedge mage under a mushroom cap, with a puffball staff and a lantern snail.
+"""Morelin, Spore Conjurer: a stout old hedge mage under a mushroom cap, his face a carved mask of bark and bronze with a braided
+beard, with a puffball staff and a lantern snail. Built from few large curved shells: two robe tiers, one mantle, one mask, one cap.
 
 On top of the kit this script adds:
-  onto()   lays leaves, spots and lines on curved surfaces
+  tier()   one closed cloth shell with a hem cut like broad leaves
+  onto()   lays spots and lines on curved surfaces
   Morelin  exact weights for robe and cap, and softer baked shade
   drag()   springs for cap, moustache, hem and eyestalks
 Staff, snail and the great shelter cap are modelled apart from him (so that baked shade does not stain) and brought in by the stance.
@@ -19,13 +21,15 @@ sin, cos, pi = np.sin, np.cos, np.pi
 
 CAP0, CAP1, CAP2 = '#3a1a78', '#6a35bd', '#a274ea'      # the Magician deck is violet
 CREAM0, CREAM1 = '#ecd0a0', '#fff4dc'
-MOSS0, MOSS1, MOSS2 = '#24521f', '#4c8a2c', '#9ccb4a'
+MOSS1, MOSS2 = '#4c8a2c', '#9ccb4a'
 ROBE0, ROBE1 = '#35206e', '#7d55c8'
 CORAL0, CORAL1, CORAL2 = '#e8431f', '#ff7a45', '#ffc08a'
 BARK0, BARK1 = '#4a2a1c', '#8f5a34'
 GOLD0, GOLD1 = '#a8691f', '#f7c766'
-SKIN0, SKIN1 = '#d9986a', '#f6cfa0'
-INK = '#2c1a26'
+BRONZE0, BRONZE1 = '#8a5422', '#eab35c'
+GLOVE0, GLOVE1 = '#4a3068', '#7a58a4'
+HIDE0, HIDE1 = '#5d4a86', '#a994cf'
+INK = '#3a2440'
 GLOW = 'glow:#ff7a45'
 
 
@@ -36,6 +40,8 @@ class Morelin(Monster):
             geo.col[:, :3] *= .72
         if geo.surf is None:
             geo.surface('smooth')
+        if geo.mat.split(':')[0] in ('metal', 'skin', 'glow') and geo.sharp == 60:
+            geo.sharp = 180                  # swept tubes and turned parts are round already
         return super().add(geo, *a, **kw)
 
     def _weights(s, g):
@@ -125,6 +131,21 @@ def circle(r, n=24):
     return np.stack([r * cos(a), r * sin(a)], 1)
 
 
+def leaf_shape(w, h, n=9):
+    """A round-shouldered leaf hanging from z = 0 to -h, with a blunt tip."""
+    t = np.linspace(0, 1, n) ** .9
+    half = w / 2 * np.interp(t, [0, .10, .35, .55, .80, .94, 1], [.60, .84, 1.0, .95, .62, .30, .10])
+    r = np.stack([half, -t * h], 1)
+    return np.vstack([r, (r * [-1, 1])[::-1]])
+
+
+def spiral(R, turns, r, n=30):
+    """A flat spiral line in the XZ plane."""
+    t = np.linspace(.06, 1, n)
+    a = 2 * pi * turns * t
+    return tube(np.stack([R * t * cos(a), 0 * t, R * t * sin(a)], 1), [r * (.55 + .45 * k) for k in t], 10, 1, up=(0, 1, 0), sharp=180)
+
+
 def cloth(g):
     return g.use('cloth').surface('smooth')
 
@@ -163,82 +184,53 @@ def robe_w(g, z0=None):
     return g
 
 
-ang = np.linspace(0, 2 * pi, 64, endpoint=False)
-zs = np.linspace(.73, .035, 18)
-rows = [robe(ang, z) for z in zs] + [robe(ang, .028, -.01)] + [robe(ang, z, -.02) for z in (.05, .14, .26)]
-m.add(robe_w(cloth(rings(rows).grad('#1f1244', ROBE0, 'z', .0, .6))))
+ang = np.linspace(0, 2 * pi, 48, endpoint=False)
+zs = np.linspace(.73, .035, 8)
+rows = [robe(ang, z) for z in zs] + [robe(ang, .028, -.01)] + [robe(ang, z, -.02) for z in (.06, .20)]
+m.add(robe_w(cloth(rings(rows, sharp=180).grad('#4a3288', '#6d4ab8', 'z', .0, .6))))
 
 
-def leaf_shape(w, h, n=9):
-    """A clean leaf hanging from z = 0 to -h: broad shoulders, one soft step on each side, a drawn point."""
-    t = np.linspace(0, 1, n) ** .9
-    half = w / 2 * np.interp(t, [0, .10, .35, .55, .62, .80, 1], [.80, .94, 1.0, .93, .88, .60, 0])
-    r = np.stack([half, -t * h], 1)
-    return np.vstack([r, (r * [-1, 1])[-2::-1]])
+def tier(z0, z1, n, amp, off, flare, cols, surf=robe, wt=robe_w, turn=0.0, puff=.014, seg=12, trim=None):
+    """One closed shell of cloth whose hem is cut into n broad round-tipped leaves. Each leaf swells a little and carries one shallow
+    engraved rib; between leaves the cloth sinks in a soft pleat. trim: a fine rolled border along the hem."""
+    a = np.linspace(0, 2 * pi, n * seg, endpoint=False)
+    c = .5 + .5 * cos(n * (a - turn))
+    drop = amp * c                                                         # round leaves, round notches
+    d = ((n * (a - turn) + pi) % (2 * pi) - pi) / pi                       # -1..1 across a leaf, 0 on the rib
+
+    def at(t, o=0.0):
+        z = z0 + (z1 - drop - z0) * t
+        k = np.clip(t, 0, 1)
+        rib = np.exp(-(d / .11) ** 2) * smoothstep(k, .15, .45) * (1 - smoothstep(k, .80, .97))
+        return surf(a, z, off + o + flare * k ** 2 + puff * k ** 1.3 * (2 * c ** .8 - 1) - .0055 * rib), rib
+    T = np.concatenate([[0, .02], np.linspace(.12, .97, 8), [1.0]])
+    rows, col = [], []
+    for t, o in [(0, -.012)] + [(t, 0) for t in T] + [(1.012, -.006), (1.0, -.014), (.93, -.018), (.7, -.018), (.45, -.016)]:
+        q, rib = at(t, o)
+        rows.append(q)
+        k = np.clip(t, 0, 1)
+        base = mix(cols[0], cols[1], np.full(len(a), smoothstep(k, .05, 1.0)))
+        base = base * (1 - (.30 * (1 - c) ** 2 * smoothstep(k, .2, .9))[:, None]) + rgb(cols[0]) * (.30 * (1 - c) ** 2 * smoothstep(k, .2, .9))[:, None]
+        w = .55 * rib + .45 * smoothstep(k, .86, .97)                      # a lighter second tone: the rib and the rim
+        col.append(base * (1 - w[:, None]) + rgb(cols[2]) * w[:, None])
+    g = rings(rows, sharp=180)
+    g.col[:, :3] = np.vstack(col)
+    m.add(wt(cloth(g)))
+    if trim:
+        e, _ = at(1.0, -.004)
+        nx = np.roll(e, -1, 0) - np.roll(e, 1, 0)
+        o1 = e * [1, 1, 0]
+        o1 = o1 / np.linalg.norm(o1, axis=1, keepdims=True)
+        o2 = np.cross(nx, o1)
+        o2 /= np.linalg.norm(o2, axis=1, keepdims=True)
+        q = [e + trim * (cos(x) * o1 + sin(x) * o2) for x in np.linspace(0, 2 * pi, 6, endpoint=False)]
+        m.add(wt(rings(q + [q[0]], sharp=180).paint(BRONZE1).use('metal')))
 
 
-def leaf_row(z0, w, h, n, lift, c0, c1, phase=0.0, skip=0.0, wt=robe_w, surf=robe, flare=.03):
-    """One ordered row of overlapping leaves; every second one lies a little lower."""
-    for low in (0, 1):
-        for i in range(n):
-            if i % 2 != low:
-                continue
-            a = 2 * pi * (i + phase) / n
-            d = (a + pi) % (2 * pi) - pi
-            if abs(d) < skip:
-                continue
-            off = lift + .010 * (1 - low)
+tier(.36, .150, 9, .095, .010, .030, ('#4b2c96', '#7549c4', '#b794ee'))
+tier(.56, .300, 8, .095, .026, .036, ('#5a37a8', '#8558d2', '#c6a8f4'), turn=pi / 8)
 
-            def fn(x, z, a=a, off=off):
-                zz = z0 + z
-                r = np.maximum(prof(np.clip(zz, .035, .73)), .12)
-                return surf(a + x / r, zz, off + flare * np.clip(-z / h, 0, 1.2) ** 2)
-            g = onto(flat(leaf_shape(w, h), .010, .012, 2), fn)
-            t = -g.p0[:, 2] / h
-            g.col[:, :3] = mix(c0, c1, smoothstep(t, 0, 1))
-            edge = smoothstep(np.abs(g.p0[:, 1]), .011, .002)
-            g.tint('#c3a4f2', edge * .45)
-            m.add(wt(cloth(g)))
-            if wt is not robe_w:         # the mantle stays calm
-                continue
-            v = [(0, -h * q_) for q_ in (.12, .34, .57, .78)]
-            p = np.array([fn(np.array([x]), np.array([z]))[0] for x, z in v])
-            nrm = A(sin(a), -cos(a), .15)
-            m.add(wt(cloth(tube(p + nrm * .018, [.0085, .0095, .0085, .0045], 5, 1).paint(MOSS2))))
-
-
-leaf_row(.250, .270, .212, 10, .006, '#43278a', '#7a4fc6', .5)
-leaf_row(.385, .245, .190, 10, .014, '#5535a0', '#9570dc', 0, .25)
-leaf_row(.520, .225, .185, 9, .022, '#43278a', '#7a4fc6', .5, .25)
-
-# Cream tunic front with three coral toadstool buttons.
-gap = lambda z: .055 + .055 * smoothstep(z, .60, .10)
-z = np.linspace(.62, .06, 15)
-cols = [robe(gap(z) / prof(z) * s, z, .016 - .010 * s * s) for s in np.linspace(-1, 1, 9)]
-g = loft([np.array(c) for c in cols], sharp=180)
-if (g.normals()[:, 1].mean()) > 0:
-    g.f = [q[::-1] for q in g.f]
-m.add(robe_w(cloth(g.grad(CREAM0, CREAM1, 'z', .05, .6))))
-for q in (1, -1):
-    m.add(robe_w(tube(robe(q * gap(z) / prof(z), z, .010), .0095, 8, 2).grad(GOLD0, GOLD1, 'z', .0, .6).use('metal')))
-for z in (.17, .275, .38):
-    m.add(robe_w(ball((.024, .015, .021), 16, 8).move(*robe(0, z, .024)).paint(CORAL0).use('skin')))
-
-# Belt of rope with a gold snail clasp, low on the round belly.
-bz = .425
-m.add(robe_w(cloth(rings([robe(ang, bz + dz, o) for dz, o in ((.026, .030), (.018, .044), (0, .049), (-.018, .046), (-.026, .034))]).grad(BARK0, BARK1, 'z'))))
-
-
-def spiral(R, turns, r, n=30):
-    """A flat spiral line in the XZ plane."""
-    t = np.linspace(.06, 1, n)
-    a = 2 * pi * turns * t
-    return tube(np.stack([R * t * cos(a), 0 * t, R * t * sin(a)], 1), [r * (.55 + .45 * k) for k in t], 8, 1, up=(0, 1, 0))
-
-
-m.add(robe_w(spiral(.044, 2.1, .0105).move(*robe(0, bz, .058)).paint(GOLD1).use('metal')))
-
-# Mantle: broad leaves over the shoulders, longer behind.
+# Mantle: one leaf-cut shell over the shoulders.
 
 
 def mantle(a, z, off=0.0):
@@ -254,12 +246,13 @@ def mantle_w(g):
     return g
 
 
-leaf_row(.71, .245, .260, 8, .020, '#5a2f9e', '#a67fe6', .5, .22, mantle_w, mantle, .040)
-leaf_row(.745, .185, .150, 7, .036, '#4c9440', '#a4d65a', .5, .16, mantle_w, mantle, .03)
-m.add(rings([np.stack([r * sin(ang[::2]), -r * cos(ang[::2]), np.full(32, z)], 1) for r, z in
-             ((.115, .690), (.142, .700), (.150, .718), (.138, .734), (.10, .738))]).paint(GOLD1).use('metal'), 'chest')
+tier(.725, .535, 7, .120, .024, .030, ('#6a43bc', '#9a70e2', '#d6c0fa'), mantle, mantle_w, turn=pi / 7, puff=.012, trim=.0085, seg=14)
+# A moss-green collar, the one leaf-coloured note.
+tier(.742, .672, 7, .040, .040, .022, ('#4c8a34', '#86b94a', '#c8e58a'), mantle, mantle_w, puff=.006, seg=12)
+m.add(rings([np.stack([r * sin(ang[::2]), -r * cos(ang[::2]), np.full(24, z)], 1) for r, z in
+             ((.115, .712), (.146, .718), (.156, .734), (.146, .750), (.11, .754))], sharp=180).paint(BRONZE1).use('metal'), 'chest')
 
-# ---------------------------------------------------------------- head: a round stem with a big nose, sleepy eyes and a moustache
+# ---------------------------------------------------------------- head: a carved mask of bark and bronze, narrow burning eyes, a braided beard
 
 HC, HR = A(0, 0, .845), A(.205, .195, .185)
 
@@ -267,40 +260,122 @@ HC, HR = A(0, 0, .845), A(.205, .195, .185)
 def globe(x, z, lift=0.0):
     az, el = np.asarray(x, float) / .2, np.asarray(z, float) / .19
     n = np.stack([sin(az) * cos(el), -cos(az) * cos(el), sin(el)], -1)
-    return HC + n * (HR + lift)
+    return HC + n * (HR + np.asarray(lift, float)[..., None])
 
 
-face = lambda lift, dx=0, dz=0: (lambda x, z: globe(x + dx, z + dz, lift))
-g = ball(tuple(HR), 40, 24).grad(SKIN0, SKIN1, 'z', -.15, .10)
-for q in (1, -1):
-    g.tint(CORAL1, lambda v, n: .55 * smoothstep(np.linalg.norm(v - A(q * .125, -.135, -.03), axis=1), .075, .02))
-m.add(g.move(*HC).use('skin'), 'head')
+gs = lambda x, w: np.exp(-(x / w) ** 2)
+
+
+def relief(x, z):
+    """The carving: heavy brow, deep eye channels, a long blade of a nose, cheekbones and a mouthless upper lip."""
+    x, z = np.asarray(x, float), np.asarray(z, float)
+    q = np.abs(x)
+    line = .030 + .30 * (q - .07)                                   # the slant of the eyes
+    h = .022 + .022 * gs(z - line - .036, .017) * smoothstep(q, .175, .13)
+    h = h - .022 * gs(z - line, .020) * smoothstep(q, .012, .035) * smoothstep(q, .150, .115)
+    nose = np.interp(z, [-.085, -.060, -.038, .0, .045, .085], [0, .034, .062, .044, .022, 0])
+    h = h + nose * gs(x, .021 + .012 * smoothstep(z, .02, -.05)) + .010 * gs(x, .05) * gs(z + .055, .035)
+    h = h + .020 * gs(q - .100, .038) * gs(z + .032, .026)
+    # three shallow grooves that run with the cheek: the grain of the wood
+    for c in (.0, .022, .044):
+        h = h - .0060 * gs(z + .070 + c - .40 * (q - .12), .0062) * smoothstep(q, .110, .135) * smoothstep(q, .225, .195)
+    return h
+
+
+sculpt = lambda lift=0.0, dx=0.0, dz=0.0: (lambda x, z: globe(x + dx, z + dz, relief(x + dx, z + dz) + lift))
+g = ball(tuple(HR), 28, 16, sharp=180).grad('#4d3480', '#6b4aa8', 'z')          # the cowl behind the mask
+m.add(cloth(g.move(*HC)), 'head')
+m.add(cloth(ball((.196, .190, .150), 24, 10, sharp=180).move(0, .010, .925).grad('#5a3c96', '#6b4aa8', 'z')), 'head')
+nu, nv = 48, 36
+U, V = np.linspace(-1, 1, nu), np.linspace(0, 1, nv)
+_hf = spline(np.array([(0, .40), (.10, .66), (.30, .92), (.60, 1.0), (.85, .97), (1, .86)]), 8)
+half = lambda v: .272 * np.interp(v, _hf[:, 0], _hf[:, 1])
+X = np.array([U * half(v) for v in V])
+Z = np.array([np.full(nu, -.150 + .270 * v) - .020 * (1 - v) * U ** 2 for v in V])
+P_ = globe(X, Z, relief(X, Z) * (1 - np.abs(U) ** 10)[None])
+g = Geo(P_.reshape(-1, 3), [(i * nu + j, i * nu + j + 1, i * nu + nu + j + 1, i * nu + nu + j) for i in range(nv - 1) for j in range(nu - 1)], sharp=180)
+if g.normals()[:, 1].mean() > 0:
+    g.f = [q[::-1] for q in g.f]
+x, z = X.ravel(), Z.ravel()
+hgt = relief(x, z)
+g.col[:, :3] = mix('#6a4026', '#a9703f', smoothstep(z, -.14, .06))
+g.tint('#d9a262', smoothstep(hgt, .036, .066) * .75)
+g.tint('#4a2a1a', smoothstep(hgt, .019, .004) * .85)
+gr = np.zeros_like(x)
+for c in (.0, .022, .044):
+    gr += gs(z + .070 + c - .40 * (np.abs(x) - .12), .0065) * smoothstep(np.abs(x), .110, .135) * smoothstep(np.abs(x), .225, .195)
+g.tint('#4a2a1a', np.clip(gr, 0, 1) * .75)
+g.tint('#c08048', .55 * gs(np.abs(x) - .105, .045) * gs(z + .025, .030))
+m.add(g.use('skin'), 'head')
+edge = np.vstack([P_[0], P_[1:, -1], P_[-1, -2::-1], P_[-2:0, 0]])
+nr = unit(A(0, -1, 0))
+o1 = (edge - HC) / np.linalg.norm(edge - HC, axis=1, keepdims=True)
+o2 = np.cross(np.roll(edge, -1, 0) - np.roll(edge, 1, 0), o1)
+o2 /= np.linalg.norm(o2, axis=1, keepdims=True) + 1e-9
+q = [edge + .0095 * (cos(a) * o1 + sin(a) * o2) for a in np.linspace(0, 2 * pi, 6, endpoint=False)]
+m.add(rings(q + [q[0]], sharp=180).paint(BRONZE1).use('metal'), 'head')          # the one border of the mask
 for q, n in ((1, '.L'), (-1, '.R')):
-    ex, ez = q * .076, .018
-    m.add(onto(flat(circle(1, 26) * [.040, .046], .004, .010, 3), face(.0, ex, ez)).paint(CREAM1).use('skin'), 'eye' + n)
-    m.add(onto(flat(circle(1, 24) * [.0285, .035], .004, .006, 3), face(.0125, ex - q * .003, ez - .003)).paint(INK).use('glow:#2c1a26'), 'eye' + n)
-    m.add(onto(flat(circle(1, 14) * [.0095, .0115], .003, .003, 2), face(.0215, ex + .007, ez + .012)).paint('#ffffff').use('glow:#ffffff'), 'eye' + n)
-    m.add(onto(flat(circle(1, 12) * [.0055, .0065], .003, .002, 1), face(.0215, ex - .008, ez - .013)).paint(CORAL1).use(GLOW), 'eye' + n)
-    # half lid
-    lid = np.vstack([np.stack([.045 * cos(t), .050 * sin(t)]) for t in np.radians(np.linspace(18, 162, 12))])
-    m.add(onto(flat(lid, .017, .010, 2), face(.004, ex, ez)).paint(SKIN0).use('skin'), 'eye' + n)
-    # ears like small shelf mushrooms
-    e = lathe([(.012, -.02), (.030, -.012), (.048, .012), (.044, .026), (.020, .034), (0, .036)], 20, 2)
-    m.add(e.rot(0, q * 90, 0).scale(1, .8, 1.15).move(q * .19, .01, .845).grad(SKIN1, CORAL1, 'x', q * .19, q * .23).use('skin'), 'head')
-    # brow: a soft cream tuft that sweeps up
-    p = [globe(q * .020, .092, .014), globe(q * .068, .112, .032), globe(q * .122, .088, .044), globe(q * .165, .036, .064)]
-    m.add(cloth(tube(p, [(.015, .013), (.026, .020), (.022, .017), 0] if False else [.014, .024, .021, 0], 12, 5).grad(CREAM0, CREAM1, 'z')), 'brow' + n)
-m.add(ball((.056, .058, .050), 24, 14).move(0, -.232, .832).grad(CORAL1, '#ffb489', 'z').use('skin'), 'head')
+    # a long narrow eye in its channel: an ember with a hot line in the middle
+    e = np.array([(-.050, -.016), (-.022, -.013), (.014, -.006), (.046, .010), (.060, .026), (.034, .021), (.0, .015), (-.030, .002)]) * [q, 1]
+    m.add(onto(flat(e, .004, .007, 3, 4), sculpt(.007, q * .080, .032)).paint('#ff6a1e').use('glow:#ff7a2a'), 'eye' + n)
+    m.add(onto(flat(e * [.62, .42] + [q * .002, .003], .002, .004, 2, 4), sculpt(.0165, q * .080, .032)).paint('#ffd98a').use('glow:#ffc070'), 'eye' + n)
+    # brow: one bronze shell that sweeps up past the edge of the mask like a horn, blunt at the end
+    p = [sculpt(.006)(q * .018, .050), sculpt(.008)(q * .062, .066), sculpt(.010)(q * .118, .087), globe(q * .180, .112, .050), globe(q * .222, .150, .074)]
+    m.add(tube(p, [(.010, .008), (.019, .012), (.021, .014), (.017, .013), (.009, .009)], 14, 5, sharp=180).grad(BRONZE0, BRONZE1, 'z', .88, .97).use('metal'), 'brow' + n)
+    # an inlaid line that rises from the root of the nose and follows the brow over the forehead
+    fx_, fz_ = np.linspace(.004, .150, 16), None
+    fz_ = .070 + .034 * sin(pi * np.linspace(0, 1, 16) * .55)
+    m.add(tube(sculpt(.0010)(q * fx_, fz_ + .006), [.0022 + .0022 * sin(pi * k) for k in np.linspace(0, 1, 16)], 7, 1, sharp=180).paint(BRONZE1).use('metal'), 'head')
+    # a carved spiral on the cheekbone, laid in bronze
+    t = np.linspace(.12, 1, 18)
+    a = 2 * pi * 1.45 * t + (0 if q > 0 else 0)
+    sx, sz = .024 * t * cos(a) * q, .024 * t * sin(a)
+    m.add(tube(sculpt(.0015, q * .112, -.038)(sx, sz), [.0028 + .0022 * k for k in t], 7, 1, sharp=180).paint(BRONZE1).use('metal'), 'head')
+
+
+def plait(P, R, turns, cols, bones, end=.62):
+    """A carved plait: two strands of bark and one of bronze, wound round the path; each strand is one smooth round rope."""
+    P = spline(np.asarray(P, float), 14)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    f = np.linspace(0, 1, int(turns * 13) + 1)
+    C = np.stack([np.interp(f * L[-1], L, P[:, c]) for c in range(3)], 1)
+    T = np.gradient(C, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    S = np.cross(T, A(0, -1, 0))
+    S /= np.linalg.norm(S, axis=1, keepdims=True)
+    N = np.cross(S, T)
+    rr = R * np.interp(f, [0, .08, .3, 1], [.80, 1, 1, end])
+    for i, (c0, c1, mat) in enumerate(cols):
+        a = 2 * pi * (turns * f + i / 3)
+        Q = C + S * (rr * .62 * sin(a))[:, None] + N * (rr * .36 * sin(2 * a))[:, None]
+        g = tube(Q, np.stack([rr * .56, rr * .47], 1), 9, 1, sharp=180)
+        d = np.abs(g.p0[:, 1]) / (R * .5)
+        g.col[:, :3] = mix(c1, c0, smoothstep(d, .1, 1.0))
+        m.add(g.use(mat), bones=bones, power=5)
+    return C[-1], T[-1], rr[-1]
+
+
+def finial(c, d, r, bone):
+    """The end of a plait: a bronze band, a bead of glowing amber, a blunt tip."""
+    c, d = A(*c), unit(d)
+    g = lathe([(r * .55, -r * 1.0), (r * 1.10, -r * .8), (r * 1.20, -r * .2), (r * 1.05, r * .4), (r * .75, r * .8), (r * .50, r * 1.6), (r * .30, r * 2.1), (0, r * 2.25)], 18, 2, sharp=180)
+    m.add(g.grad(BRONZE1, BRONZE0, 'z').aim(c, d).use('metal'), bone)
+
+
+WOOD, METAL = [('#5a3420', '#a06a3c', 'skin'), ('#6a4026', '#b67c48', 'skin')], ('#8a5422', '#f0be6a', 'metal')
 MU = {}
 for q, n in ((1, '.L'), (-1, '.R')):
-    # Two overlapping waves of hair on each side, with a curl at the tip.
-    p = [(q * .012, -.222, .785), (q * .090, -.268, .785), (q * .185, -.285, .700), (q * .215, -.300, .560), (q * .180, -.325, .420), (q * .215, -.350, .315),
-         (q * .285, -.350, .320), (q * .290, -.345, .370)]
-    MU[n] = m.chain('mous' + n[1], [p[0], p[2], p[3], p[4], p[6]], 'head')
-    m.add(cloth(tube(p, [.026, .054, .058, .050, .037, .026, .016, 0], 16, 6).grad('#e9cfa4', CREAM1, 'z', .3, .72)), bones=MU[n], power=5)
-    p = [(q * .010, -.240, .775), (q * .075, -.302, .762), (q * .125, -.328, .665), (q * .110, -.340, .560), (q * .135, -.350, .480)]
-    m.add(cloth(tube(p, [.022, .042, .042, .028, 0], 14, 6).grad(CREAM0, '#ffffff', 'z', .48, .76)), bones=MU[n], power=5)
-    m.add(ring(.0445, .0095, 24, 8).aim((q * .187, -.322, .445), (-q * .22, -.16, -1)).paint(GOLD1).use('metal'), MU[n][2])
+    p = [(q * .024, -.232, .778), (q * .098, -.268, .772), (q * .180, -.285, .690), (q * .206, -.312, .565), (q * .186, -.345, .440), (q * .214, -.368, .330)]
+    MU[n] = m.chain('mous' + n[1], [p[0], p[2], p[3], p[4], p[5]], 'head')
+    c, d, e = plait(p, .042, 3.4, WOOD + [METAL], MU[n])
+    finial(c, d, e, MU[n][-1])
+p = [(0, -.232, .745), (0, -.300, .680), (0, -.345, .585), (0, -.378, .470), (0, -.392, .350)]
+BEARD = m.chain('beard', [p[0], p[2], p[3], p[4]], 'head')
+c, d, e = plait(p, .062, 2.8, WOOD + [METAL], BEARD, .60)
+finial(c, d, e * 1.05, BEARD[-1])
+# Where the plaits spring from the mask: one bronze clasp under the nose.
+m.add(ball((.050, .034, .034), 24, 12, sharp=180).move(0, -.268, .762).grad(BRONZE0, BRONZE1, 'z').use('metal'), 'head')
+m.add(ball((.024, .014, .019), 18, 10, sharp=180).move(0, -.294, .763).paint('#ff7a2a').use(GLOW), 'head')
 
 # ---------------------------------------------------------------- the cap
 
@@ -352,11 +427,11 @@ def plane(fn, ca, ct, L):
     return f
 
 
-def mushroom_cap(fn, put, wt, L, gills=26, seg=88, spots=(), rim=.0135, glow=True):
+def mushroom_cap(fn, put, wt, L, gills=16, seg=80, spots=(), rim=.0135, glow=True):
     """Dome, rolled rim, gills below, raised spots and a glowing line above the rim."""
     an = np.linspace(0, 2 * pi, seg, endpoint=False)
-    ts = np.linspace(.015, 1, 16)
-    g = rings([[put(fn(0, 0))]] + [put(fn(an, t)) for t in ts])
+    ts = np.linspace(.015, 1, 12)
+    g = rings([[put(fn(0, 0))]] + [put(fn(an, t)) for t in ts], sharp=180)
     t = np.concatenate([[0], np.repeat(ts, seg)])
     g.col[:, :3] = mix(CAP2, CAP1, smoothstep(t, .0, .65))
     g.tint(CAP0, smoothstep(t, .62, 1.0) * .9)
@@ -366,45 +441,46 @@ def mushroom_cap(fn, put, wt, L, gills=26, seg=88, spots=(), rim=.0135, glow=Tru
     m.add(wt(g.use('skin')))
     edge = fn(an, 1.0)
     under = []
-    for k, dz, w in ((1.0, 0, 0), (.985, -.030, 0), (.94, -.034, 0), (.90, -.012, .3), (.74, .035, 1), (.52, .075, 1), (.34, .095, .6), (.22, .085, 0), (.03, .075, 0)):
+    for k, dz, w in ((1.0, 0, 0), (.985, -.030, 0), (.94, -.034, 0), (.90, -.012, .3), (.74, .035, 1), (.52, .075, 1), (.34, .095, .6), (.03, .078, 0)):
         p = edge * [k, k, 1] + [0, 0, dz * L / .66]
         p[:, 2] += w * .015 * L / .66 * cos(gills * an)
         under.append(put(p))
-    g = rings(under)
-    k = np.repeat(np.arange(9), seg)
-    rid = np.tile(cos(gills * an), 9)
+    g = rings(under, sharp=180)
+    k = np.repeat(np.arange(8), seg)
+    rid = np.tile(cos(gills * an), 8)
     g.col[:, :3] = mix(CREAM0, CREAM1, smoothstep(k, 0, 3))
-    g.tint(CORAL1, smoothstep(k, 2, 7) * .75 * smoothstep(rid, -.6, .8))
+    g.tint('#b79ad6', smoothstep(k, 2, 7) * .8 * smoothstep(rid, .8, -.8))
     if (g.normals()[seg * 4:] @ axis).mean() > 0:
         g.f = [q[::-1] for q in g.f]
     m.add(wt(cloth(g)))
     if glow:
         q = [put(fn(an, .925 + .016 * cos(s)) + A(0, 0, 1) * 0 + (fn(an, .925) - fn(an, .925) * [.97, .97, 1]) * (.35 + .75 * sin(s))) for s in np.linspace(0, 2 * pi, 6, endpoint=False)]
-        m.add(wt(rings(q + [q[0]]).paint(CORAL1).use(GLOW)))
+        m.add(wt(rings(q + [q[0]], sharp=180).paint(CORAL1).use(GLOW)))
     for a, t, r in spots:
-        o = circle(1, 22 if r > .05 * L / .66 else 16) * r
+        o = circle(1, 20 if r > .05 * L / .66 else 16) * r
         g = onto(flat(o, .010 * L / .66, .022 * r / .08 * L / .66, 2), lambda x, z, f=plane(fn, a, t, L): put(f(x, z)))
         d = np.hypot(g.p0[:, 0], g.p0[:, 2]) / r
         g.col[:, :3] = mix(CREAM1, CREAM0, smoothstep(d, .5, 1))
-        m.add(wt(g.use('skin')))
+        g.sharp = 180
+        m.add(wt(g.use('cloth')))          # matt warts; the web model keeps cloth whole, so they stay round
 
 
-SPOTS = [(0, 0, .088)] + [(2 * pi * (i + .5) / 6, .43, .062 if i % 2 else .050) for i in range(6)] + \
-        [(2 * pi * i / 12 + .0, .745, .036 if i % 2 else .046) for i in range(12) if i not in (5, 6, 7)]
-SPOTS = [q for q in SPOTS if not (q[1] == .43 and abs(q[0] - pi) < .6)]
+SPOTS = [(0, 0, .092)] + [(2 * pi * (i + .5) / 5, .44, .064 if i % 2 else .052) for i in range(5)] + \
+        [(2 * pi * i / 8, .765, .040 if i % 2 else .050) for i in range(8) if i not in (3, 4, 5)]
+SPOTS = [q for q in SPOTS if not (q[1] == .44 and abs(q[0] - pi) < .5)]
 mushroom_cap(dome, hat, cap_w, DL, spots=SPOTS)
 # His sign, on the back of the cap where everyone behind him can see it: a glowing spiral in a gold ring.
 sign = lambda g, lift=0.0: cap_w(onto(g, lambda x, z, f=plane(dome, pi, .60, DL): hat(f(x, z))))
 m.add(sign(flat(circle(.118, 40), .010, .006, 3)).paint(CAP0).use('skin'))
-g = ring(.118, .0135, 44, 8).rot(90, 0, 0)
-m.add(sign(g.move(0, -.006, 0)).paint(GOLD1).use('metal'))
+g = ring(.118, .0140, 40, 8, sharp=180).rot(90, 0, 0)
+m.add(sign(g.move(0, -.010, 0)).paint(GOLD1).use('metal'))
 m.add(sign(spiral(.084, 2.0, .0125, 40).move(0, -.018, 0)).paint(CORAL1).use(GLOW))
 for i in range(8):
     a = 2 * pi * (i + .5) / 8
     m.add(sign(flat(circle(.0135, 10), .008, .008, 1).move(.146 * cos(a), 0, .146 * sin(a))).paint(GOLD1).use('metal'))
-# Where the cap sits on his head.
-m.add(cap_w(cloth(rings([hat(np.stack([r * sin(ang), -r * cos(ang), np.full(64, z)], 1)) for r, z in
-                         ((.150, .062), (.192, .040), (.205, .010), (.200, -.018), (.180, -.026))]).grad(CREAM0, CREAM1, 'z'))))
+# Where the cap sits on his head: one bronze band.
+m.add(cap_w(rings([hat(np.stack([r * sin(ang), -r * cos(ang), np.full(48, z)], 1)) for r, z in
+                   ((.170, .060), (.206, .040), (.216, .012), (.208, -.016), (.180, -.024))], sharp=180).grad(BRONZE0, BRONZE1, 'z').use('metal')))
 
 
 def small_mushroom(base, up_, h, R, bone, lean=0.0):
@@ -413,15 +489,15 @@ def small_mushroom(base, up_, h, R, bone, lean=0.0):
     side = unit(np.cross(up_, A(0, 1, .2)))
     p = [base - up_ * .02, base + up_ * h * .5 + side * lean * .5, base + up_ * h + side * lean]
     m.add(cloth(tube(p, [R * .36, R * .27, R * .30], 14, 5).grad(CREAM0, CREAM1, 'z')), bone)
-    c = lathe([(0, R * .72), (R * .4, R * .66), (R * .80, R * .36), (R, -.02 * R), (R * .93, -R * .16), (R * .6, -R * .04), (R * .2, R * .02)], 24, 3)
-    c.col[:, :3] = mix(CORAL0, CORAL1, smoothstep(c.v[:, 2], 0, R * .7))
+    c = lathe([(0, R * .72), (R * .4, R * .66), (R * .80, R * .36), (R, -.02 * R), (R * .93, -R * .16), (R * .6, -R * .04), (R * .2, R * .02)], 24, 3, sharp=180)
+    c.col[:, :3] = mix(CAP1, '#c39cf2', smoothstep(c.v[:, 2], 0, R * .7))
     c.tint(CREAM0, smoothstep(c.v[:, 2], .02 * R, -.06 * R))
     d = unit(p[2] - p[1])
     m.add(c.aim(p[2], d).use('skin'), bone)
-    for a, e, r in ((0, 90, .2), (0, 42, .15), (72, 42, .12), (144, 42, .15), (216, 42, .12), (288, 42, .15)):
+    for a, e, r in ((0, 90, .24), (30, 38, .17), (150, 38, .17), (270, 38, .17)):
         a, e = math.radians(a), math.radians(e)
         n = A(cos(e) * cos(a), cos(e) * sin(a), sin(e))
-        s = ball((R * r, R * r, R * .06), 14, 6).aim(A(0, 0, 0), unit(n * [1, 1, 1.25])).move(*(n * [R * .93, R * .93, R * .735]))
+        s = ball((R * r, R * r, R * .06), 12, 5).aim(A(0, 0, 0), unit(n * [1, 1, 1.25])).move(*(n * [R * .93, R * .93, R * .735]))
         m.add(s.aim(p[2], d).paint(CREAM1).use('skin'), bone)
 
 
@@ -434,18 +510,18 @@ small_mushroom(q, (.60, .40, 1), .072, .058, 'sprout', .01)
 # ---------------------------------------------------------------- sleeves, hands, clogs
 
 for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
-    N, X = 36, np.linspace(.10, .43, 13)
+    N, X = 40, np.linspace(.10, .43, 8)
     k = (X - .10) / .33
     b = np.linspace(0, 2 * pi, N, endpoint=False)
     ry, rz, cz = .062 + .042 * k ** 1.5, .064 + .066 * k ** 1.5, .602 - .035 * k ** 1.7
     # The cuff is cut into five leaf points.
-    pts = lambda x, a, c, z, w: np.stack([x + w * .030 * np.abs(cos(2.5 * b)) ** 1.3, a * cos(b), z + c * sin(b)], 1) * q
+    pts = lambda x, a, c, z, w: np.stack([x + w * .034 * (.5 + .5 * cos(5 * b)), a * cos(b), z + c * sin(b)], 1) * q
     rows = [pts(x, a, c, z, k_ ** 3) for x, a, c, z, k_ in zip(X, ry, rz, cz, k)]
     kk = len(rows)
     rows += [pts(X[-1] + .001, ry[-1] - .009, rz[-1] - .009, cz[-1], 1)] + [pts(x, a - .013, c - .013, z, k_ ** 3) for x, a, c, z, k_ in list(zip(X, ry, rz, cz, k))[::-1][:6]]
     g = rings(rows)
     out = np.arange(len(g.v)) < N * kk
-    g.col[:, :3] = np.where(out[:, None], mix(ROBE0, ROBE1, smoothstep(np.abs(g.v[:, 0]), .12, .44)), rgb('#c85a30'))
+    g.col[:, :3] = np.where(out[:, None], mix(ROBE0, ROBE1, smoothstep(np.abs(g.v[:, 0]), .12, .44)), rgb('#7d55b8'))
 
     def sleeve_w(g, n=n):
         x, z = np.abs(g.v[:, 0]), g.v[:, 2]
@@ -454,7 +530,7 @@ for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
         return g
     m.add(sleeve_w(cloth(g)))
     e = [pts(X[-1] + .001 + .007 * cos(s), ry[-1] - .004 + .009 * sin(s), rz[-1] - .004 + .009 * sin(s), cz[-1], 1) for s in np.linspace(0, 2 * pi, 7, endpoint=False)]
-    m.add(sleeve_w(rings(e + [e[0]]).paint(MOSS2).use('cloth')))
+    m.add(sleeve_w(rings(e + [e[0]]).paint(BRONZE1).use('metal')))
     # Round hand: the right one is a fist round the staff, the left one is open.
     W0 = WR
     parts = [tube([W0 + A(-.10, 0, 0), W0], [.032, .032], 14, 3), ball((.052, .050, .042), 18, 12).move(*(W0 + A(.045, 0, 0)))]
@@ -466,12 +542,16 @@ for q, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
         for z_ in (-.036, 0, .036):
             parts.append(tube([W0 + A(.070, .034, z_), W0 + A(.112, .010, z_), W0 + A(.110, -.040, z_), W0 + A(.066, -.054, z_)], [.0225, .0225, .0215, .019], 12, 4))
         parts.append(tube([W0 + A(.03, -.030, .035), W0 + A(.060, -.062, .042), W0 + A(.092, -.066, .030)], [.022, .021, .018], 12, 4))
-    hnd = fuse([p if q[0] > 0 else p.mirrored() for p in parts], voxel=.0075, smooth=8, tris=1500).grad(SKIN1, SKIN0, 'x', q[0] * .44, q[0] * .62).use('skin')
+    hnd = fuse([p if q[0] > 0 else p.mirrored() for p in parts], voxel=.0065, smooth=9, tris=1700).grad(GLOVE0, GLOVE1, 'x', q[0] * .44, q[0] * .62).use('cloth')
     m.add(hnd, bones=['arm2' + n, 'hand' + n], power=8)
+    g = lathe([(.034, -.022), (.046, -.018), (.050, 0), (.046, .018), (.034, .022)], 28, 3, sharp=180).rot(0, 90, 0).move(*((W0 + A(-.008, 0, 0)) * q))
+    m.add(g.grad(BRONZE0, BRONZE1, 'z').use('metal'), 'hand' + n)
+    if n == '.L':                        # a bronze shell on the back of the hand
+        m.add(ball((.036, .034, .013), 22, 10, sharp=180).move(*(W0 + A(.050, 0, .036)) * q).grad(BRONZE0, BRONZE1, 'x').use('metal'), 'hand' + n)
     # Clogs
-    f = [(.12, .02, .16), (.12, .00, .09), (.125, -.10, .058), (.135, -.24, .060), (.140, -.335, .075), (.142, -.375, .110)]
-    m.add(tube([A(*p) * q for p in f], [(.05, .05), (.06, .055), (.078, .056), (.086, .058), (.060, .046), (.018, .018)], 20, 5).grad(BARK0, BARK1, 'y', .0, -.34).use('skin'), 'foot' + n)
-    m.add(tube([A(.123, -.02, .013) * q, A(.133, -.20, .013) * q, A(.140, -.33, .015) * q], [(.062, .013), (.084, .013), (.058, .013)], 16, 4).paint('#e9b271').use('skin'), 'foot' + n)
+    f = [(.12, .02, .16), (.12, .00, .09), (.125, -.10, .058), (.135, -.24, .060), (.141, -.325, .062)]
+    m.add(tube([A(*p) * q for p in f], [(.05, .05), (.06, .055), (.078, .056), (.086, .058), (.066, .050)], 20, 4, sharp=180).grad(BARK0, BARK1, 'y', .0, -.34).use('skin'), 'foot' + n)
+    m.add(tube([A(.123, -.02, .013) * q, A(.133, -.20, .013) * q, A(.140, -.33, .015) * q], [(.062, .013), (.084, .013), (.058, .013)], 20, 4, sharp=180).paint(BRONZE0).use('metal'), 'foot' + n)
 
 # ---------------------------------------------------------------- staff
 
@@ -480,7 +560,7 @@ m.bone('staff', S(0, 0, 0), S(0, 0, .62), 'root')
 m.bone('puff', S(0, 0, 1.22), S(0, 0, 1.36), 'staff')
 wood = lambda g: g.grad(BARK0, '#a9713f', 'z', 0, 1.2).use('skin')
 p = [S(0, 0, .0), S(.012, .0, .12), S(-.014, .006, .30), S(.0, 0, .48), S(.0, 0, .66), S(.018, -.004, .82), S(-.010, 0, .97), S(0, 0, 1.08)]
-m.add(wood(tube(p, [.026, .027, .031, .027, .027, .034, .030, .044], 14, 6)), 'staff')
+m.add(wood(tube(p, [.026, .027, .031, .027, .027, .034, .030, .044], 18, 5, sharp=180)), 'staff')
 for z_, r in ((.30, .043), (.82, .046)):       # two smooth knots
     c = S(-.012 if z_ < .5 else .017, 0, z_)
     m.add(wood(ball((r, r, r * .72), 18, 10).move(*c)), 'staff')
@@ -488,7 +568,7 @@ for a in (20, 140, 260):       # three curling arms hold the puffball
     a = math.radians(a)
     d = A(cos(a), sin(a), 0)
     p = [S(0, 0, 1.05), S(0, 0, 1.09) + d * .06, S(0, 0, 1.17) + d * .125, S(0, 0, 1.28) + d * .138, S(0, 0, 1.345) + d * .098, S(0, 0, 1.325) + d * .062]
-    m.add(wood(tube(p, [.028, .028, .024, .018, .013, .009], 10, 5)), 'staff')
+    m.add(wood(tube(p, [.028, .029, .026, .021, .017, .015], 12, 4, sharp=180)), 'staff')
 m.add(ring(.040, .013, 24, 8).move(*S(0, 0, 1.055)).paint(GOLD1).use('metal'), 'staff')
 m.add(ring(.034, .011, 24, 8).move(*S(0, 0, .03)).paint(GOLD1).use('metal'), 'staff')
 PF = S(0, 0, 1.225)
@@ -499,7 +579,7 @@ for k, (n_, e) in enumerate(((1, 90), (6, 45), (8, 2), (6, -38))):     # even ro
     for i in range(n_):
         a, e_ = 2 * pi * (i + .5 * (k % 2)) / n_, math.radians(e)
         d = A(cos(e_) * cos(a), cos(e_) * sin(a), sin(e_))
-        m.add(ball(.0165, 8, 5).move(*(PF + d * [.105, .105, .100])).paint('#ffe9c4').use('glow:#ffd9a8'), 'puff')
+        m.add(ball(.0165, 8, 4).move(*(PF + d * [.105, .105, .100])).paint('#ffe9c4').use('glow:#ffd9a8'), 'puff')
 for a, z_ in ((200, .96), (330, .90)):     # two leaves
     a = math.radians(a)
     d = A(cos(a), sin(a), .35)
@@ -519,21 +599,18 @@ for q, n in ((1, '.L'), (-1, '.R')):
     m.bone('stalk' + n, N_(q * .03, -.325, .285), N_(q * .062, -.355, .42), neck[-1])
 p = [N_(0, .36, .012), N_(0, .24, .030), N_(0, .06, .050), N_(0, -.12, .055), N_(0, -.245, .095), N_(0, -.290, .190), N_(0, -.325, .262)]
 g = tube(p, [(0, 0), (.060, .024), (.098, .048), (.092, .052), (.066, .058), (.054, .054), (.060, .056)], 24, 6, up=(0, 0, 1))
-g.grad('#f0a878', '#ffe3bd', 'z', SNAIL[2], .30)
-g.tint(CORAL1, lambda v, n: .6 * smoothstep(v[:, 2], .045, .0))
+g.grad(HIDE0, HIDE1, 'z', SNAIL[2], .30)
+g.tint('#4a3670', lambda v, n: .7 * smoothstep(v[:, 2], .045, .0))
 m.add(g.use('skin'), bones=['snail'] + neck, power=5)
 for q, n in ((1, '.L'), (-1, '.R')):
     p = [N_(q * .026, -.325, .270), N_(q * .046, -.340, .345), N_(q * .066, -.360, .415)]
-    m.add(tube(p, [.022, .016, .017], 12, 5).grad('#ffd9ae', CORAL1, 'z').use('skin'), 'stalk' + n)
+    m.add(tube(p, [.022, .016, .017], 12, 5).grad(HIDE1, HIDE0, 'z').use('skin'), 'stalk' + n)
     c = N_(q * .068, -.362, .436)
-    m.add(ball(.040, 20, 12).move(*c).paint(CREAM1).use('skin'), 'stalk' + n)
-    m.add(ball((.024, .012, .027), 16, 8).move(c[0] + q * .004, c[1] - .034, c[2] + .004).paint(INK).use('glow:#2c1a26'), 'stalk' + n)
-    m.add(ball((.0085, .005, .0095), 10, 6).move(c[0] + .010, c[1] - .046, c[2] + .014).paint('#ffffff').use('glow:#ffffff'), 'stalk' + n)
+    m.add(ball(.029, 22, 14, sharp=180).move(*c).paint('#ff8a2e').use(GLOW), 'stalk' + n)
+    m.add(ball((.0065, .010, .020), 14, 8, sharp=180).move(c[0] + q * .002, c[1] - .024, c[2] + .002).paint(INK).use('glow:#3a2440'), 'stalk' + n)
+    m.add(ring(.021, .0075, 20, 8, sharp=180).aim(c - A(0, -.004, .026), (q * .15, -.2, 1)).paint(BRONZE1).use('metal'), 'stalk' + n)
     p = [N_(q * .030, -.360, .235), N_(q * .050, -.405, .215), N_(q * .060, -.430, .225)]
-    m.add(tube(p, [.012, .010, .013], 10, 4).paint(CORAL1).use('skin'), neck[-1])
-    m.add(ball((.018, .010, .013), 12, 6).move(*N_(q * .044, -.358, .262)).paint(CORAL1).use('skin'), neck[-1])
-s = np.linspace(-1, 1, 9)
-m.add(tube([N_(.028 * k, -.378 + .008 * k * k, .240 + .010 * k * k) for k in s], [.0045 + .003 * (1 - abs(k)) for k in s], 8, 1).paint(INK).use('glow:#2c1a26'), neck[-1])
+    m.add(tube(p, [.012, .011, .014], 14, 4, sharp=180).paint(HIDE1).use('skin'), neck[-1])
 # Shell: one spiral tube of glowing glass between bronze ribs.
 SC, TURN = N_(0, .085, .245), 2.35
 shell_ = len(m.parts)
@@ -543,15 +620,22 @@ Rr = KS * (.006 + .128 * t ** 1.35)
 tr = KS * (.018 + .070 * t ** 1.5)
 wx = KS * (.030 + .066 * t)
 path = np.stack([SC[0] + KS * .085 * (1 - t) ** 1.2, SC[1] - Rr * cos(phi), SC[2] + Rr * sin(phi)], 1)
-g = tube(path, np.stack([wx, tr], 1), 18, 1, up=(0, 0, 1))
+g = tube(path, np.stack([wx, tr], 1), 20, 1, up=(0, 0, 1), sharp=180)
 d = np.linalg.norm(g.v - SC, axis=1) / (KS * .22)
 g.col[:, :3] = mix('#ffae48', '#d8360f', smoothstep(d, .1, .95))
 m.add(g.use(GLOW), 'shell')
-for i in range(24, 74, 6):
+for i in range(30, 74, 11):
     j = min(max(i, 1), 72)
-    m.add(tube(path[j - 1:j + 2], np.stack([wx, tr], 1)[j - 1:j + 2] + .008, 18, 1, up=(0, 0, 1), cap='flat', sharp=40).grad(GOLD0, GOLD1, 'z').use('metal'), 'shell')
+    c, w = path[j], unit(path[j + 1 if j < 73 else 73] - path[j - 1])
+    x, y = A(1, 0, 0), np.cross(w, A(1, 0, 0))
+    b = np.linspace(0, 2 * pi, 28, endpoint=False)
+    q = [c + np.outer(cos(b) * (wx[j] + .001 + .011 * cos(e)), x) + np.outer(sin(b) * (tr[j] + .001 + .011 * cos(e)), y) + w * .017 * sin(e) for e in np.linspace(0, 2 * pi, 8, endpoint=False)]
+    m.add(rings(q + [q[0]], sharp=180).grad(BRONZE0, BRONZE1, 'z').use('metal'), 'shell')
 j = 73
-m.add(tube([path[70], path[73] + (path[73] - path[70]) * .3], [(wx[70] + .014, tr[70] + .014), (wx[73] + .018, tr[73] + .018)], 24, 1, up=(0, 0, 1), cap='flat').paint(GOLD1).use('metal'), 'shell')
+c, w = path[73], unit(path[73] - path[71])       # the rolled lip
+y, b = np.cross(w, A(1, 0, 0)), np.linspace(0, 2 * pi, 28, endpoint=False)
+q = [c + np.outer(cos(b) * (wx[73] + .016 * cos(e)), A(1, 0, 0)) + np.outer(sin(b) * (tr[73] + .016 * cos(e)), y) + w * .020 * sin(e) for e in np.linspace(0, 2 * pi, 8, endpoint=False)]
+m.add(rings(q + [q[0]], sharp=180).grad(BRONZE0, BRONZE1, 'z').use('metal'), 'shell')
 for q in (1,):       # a boss in the eye of the spiral
     m.add(ball((.026, .030, .030), 18, 10).move(SC[0] + KS * .110, SC[1], SC[2]).paint(GOLD1).use('metal'), 'shell')
 lean = np.array(Euler((0, math.radians(-40), 0)).to_matrix())
@@ -579,11 +663,11 @@ def bdome(a, t):
 
 
 big_w = lambda g: g.rigid('fx_big')
-mushroom_cap(bdome, bput, big_w, DL, gills=30, seg=96, rim=.02,
+mushroom_cap(bdome, bput, big_w, DL, gills=16, seg=80, rim=.02,
              spots=[(0, 0, .085)] + [(2 * pi * (i + .5) / 7, .42, .060 if i % 2 else .048) for i in range(7)] + [(2 * pi * i / 14, .74, .040 if i % 2 else .050) for i in range(14)])
-g = tube([BIG + A(0, 0, -.02), BIG + A(0, .02, .10), BIG + A(0, .02, .45), BIG + A(0, -.03, .85), BIG + A(0, -.06, 1.0)], [.26, .20, .15, .15, .19], 32, 6)
+g = tube([BIG + A(0, 0, -.02), BIG + A(0, .02, .10), BIG + A(0, .02, .45), BIG + A(0, -.03, .85), BIG + A(0, -.06, 1.0)], [.26, .20, .15, .15, .19], 28, 4, sharp=180)
 m.add(big_w(cloth(g.grad(CREAM0, CREAM1, 'z', 0, .8))))
-m.add(big_w(cloth(rings([np.stack([BIG[0] + r * (1 + .05 * cos(12 * ang)) * sin(ang), BIG[1] - .005 - r * (1 + .05 * cos(12 * ang)) * cos(ang), np.full(64, z_)], 1)
+m.add(big_w(cloth(rings([np.stack([BIG[0] + r * (1 + .05 * cos(12 * ang)) * sin(ang), BIG[1] - .005 - r * (1 + .05 * cos(12 * ang)) * cos(ang), np.full(48, z_)], 1)
                          for r, z_ in ((.14, .66), (.21, .62), (.285, .545), (.275, .535), (.17, .59))]).grad(CREAM0, CREAM1, 'z'))))
 
 # ---------------------------------------------------------------- stance
@@ -668,6 +752,10 @@ def drag(L, keys, loop=False, breeze=1.0):
                 wx, wy, wz = vt[max(f - 2 * i, 0)] * e
                 k = (.3, .8, 1, 1)[i]
                 d[b] = (cl(-wy * 260 - wz * 60, 16) * k + fl * 2.0 * k * math.sin(ph - .8 * i), cl(wx * 260 - s * wz * 160, 18) * k + s * fl * 2.6 * k * math.sin(ph + .5 - .8 * i), 0)
+            if n == '.L':
+                for i, b in enumerate(BEARD):
+                    wx, wy, wz = vt[max(f - 2 * i, 0)] * e
+                    d[b] = (cl(-wy * 220 - wz * 60 - dr[f][0] * .22, 15) + fl * 1.8 * math.sin(ph - .8 * i), cl(wx * 240, 16) + fl * 2.0 * math.sin(ph + .9 - .8 * i), 0)
             d['sleeve' + n] = (cl(-ty * 260, 20) + fl * 2.5 * math.sin(ph + s), cl(tx * 260, 20) + fl * 2.5 * math.sin(ph + .5), 0)
             sx, sy, sz = vs[f] * e
             d['stalk' + n] = (cl(sy * 500 - sz * 300, 30) + fl * 6 * math.sin(2 * ph + .8 * s), cl(-sx * 500, 30) + s * (4 + fl * 5 * math.sin(ph + s)) * (1 if loop else fl), 0)
@@ -696,14 +784,14 @@ for i in range(12):
     b = m.bone(f'fx_fairy{i}', at, at + A(0, 0, .1), 'root')
     fairy.append((b, a))
     k = 1.25 if i % 2 else .9
-    m.add(fxg(tube([at, at + A(0, 0, .09 * k), at + A(0, 0, .17 * k)], [.032 * k, .022 * k, .024 * k], 10, 2), FX3), b)
-    c = lathe([(0, .085), (.045, .078), (.090, .042), (.108, -.004), (.095, -.018), (.02, .0)], 18, 2).scale(k).move(*(at + A(0, 0, .165 * k)))
+    m.add(fxg(tube([at, at + A(0, 0, .09 * k), at + A(0, 0, .17 * k)], [.032 * k, .022 * k, .024 * k], 9, 2, cap='flat'), FX3), b)
+    c = lathe([(0, .085), (.045, .078), (.090, .042), (.108, -.004), (.095, -.018), (.02, .0)], 16, 2).scale(k).move(*(at + A(0, 0, .165 * k)))
     c.col[:, :3] = mix(FX0, FX1, smoothstep(c.v[:, 2], .15 * k, .25 * k))
     m.add(c.use('fx'), b)
     m.add(fxg(ball((.030 * k, .030 * k, .012 * k), 10, 5).move(*(at + A(0, 0, .250 * k))), FX3), b)
 m.bone('fx_grass', (0, 0, .02), (0, 0, .2), 'root')
 m.add(fxg(ring(FR, 0, 80, section=[(-.020, -.004), (.020, -.004), (.020, .004), (-.020, .004)]).move(0, 0, .02), FX2, .95), 'fx_grass')
-m.add(fxg(ring(FR * .82, 0, 72, section=[(-.009, -.004), (.009, -.004), (.009, .004), (-.009, .004)]).move(0, 0, .02), FT1, .9), 'fx_grass')
+m.add(fxg(ring(FR * .82, 0, 60, section=[(-.009, -.004), (.009, -.004), (.009, .004), (-.009, .004)]).move(0, 0, .02), FT1, .9), 'fx_grass')
 for i in range(12):
     a = 2 * pi * i / 12
     g = flat(leaf_shape(.10, .20), .006, .003, 1).rot(-90, 0, 0)
@@ -718,10 +806,10 @@ for i in range(3):
     b = m.bone(f'fx_spore{i}', TIP, TIP + A(0, 0, .2), 'root')
     spore.append(b)
     m.add(fxg(ball(.155, 18, 9).move(*TIP), FX3), b)
-    m.add(fxg(ball(.215, 22, 11).move(*TIP), FX2, .65), b)
-    m.add(fxg(ball(.270, 24, 12).move(*TIP), FX1, .42), b)
-    for k in range(9):
-        a = 2 * pi * k / 9
+    m.add(fxg(ball(.215, 18, 9).move(*TIP), FX2, .65), b)
+    m.add(fxg(ball(.270, 20, 10).move(*TIP), FX1, .42), b)
+    for k in range(7):
+        a = 2 * pi * k / 7
         d = A(cos(a), sin(a), 0)
         p = [TIP + A(0, 0, .16), TIP + d * .17 + A(0, 0, .33), TIP + d * .33 + A(0, 0, .40)]
         m.add(fxg(tube(p, [.016, .013, .013], 6, 3, cap='flat'), FX3), b)
@@ -740,25 +828,25 @@ for i, at in enumerate(T_END):
         for j in range(n_):
             a = 2 * pi * (j + .5 * (lv % 2)) / n_
             d = A(cos(e) * cos(a), cos(e) * sin(a), sin(e))
-            g = ball(r * k, 11, 6)
+            g = ball(r * k, 10, 5)
             g.col[:, :3] = mix((FX0, FX0, FX1)[lv], (FX1, FX2, FX3)[lv], smoothstep(g.v[:, 2], -r * k * .9, r * k * .7))
             m.add(g.move(*(at + d * R * k)).use('fx'), b)
     b = m.bone(f'fx_ringa{i}', at, at + A(0, 0, .3), 'root')
-    m.add(fxg(torus(1.02 * k, .052 * k, at, 52), FX3, .95), b)
+    m.add(fxg(torus(1.02 * k, .052 * k, at, 38), FX3, .95), b)
     b = m.bone(f'fx_ringb{i}', g0, g0 + A(0, 0, .3), 'root')
-    m.add(fxg(torus(1.30 * k, .034 * k, g0, 52), FT1, .95), b)
-    m.add(fxg(torus(1.12 * k, .018 * k, g0, 52), FT0, .9), b)
+    m.add(fxg(torus(1.30 * k, .034 * k, g0, 38), FT1, .95), b)
+    m.add(fxg(torus(1.12 * k, .018 * k, g0, 38), FT0, .9), b)
 G0 = A(0, -7.4, .0)
 m.bone('fx_bloom', G0, G0 + A(0, 0, .5), 'root')
 m.add(fxg(tube([G0, G0 + A(0, 0, .5), G0 + A(0, 0, 1.25)], [.34, .20, .24], 20, 5), FX3), 'fx_bloom')
-c = lathe([(0, .62), (.36, .56), (.74, .32), (.95, -.02), (.86, -.14), (.5, .0), (.1, .06)], 44, 4).move(*(G0 + A(0, 0, 1.22)))
+c = lathe([(0, .62), (.36, .56), (.74, .32), (.95, -.02), (.86, -.14), (.5, .0), (.1, .06)], 36, 3).move(*(G0 + A(0, 0, 1.22)))
 c.col[:, :3] = mix(FX0, FX1, smoothstep(c.v[:, 2], 1.2, 1.8))
 c.tint(FX2, smoothstep(c.v[:, 2], 1.24, 1.12))
 m.add(c.use('fx'), 'fx_bloom')
 for a, e, r in [(0, 90, .17)] + [(72 * i, 42, .12) for i in range(5)] + [(72 * i + 36, 14, .085) for i in range(5)]:
     a, e = math.radians(a), math.radians(e)
     d = A(cos(e) * cos(a), cos(e) * sin(a), sin(e))
-    m.add(fxg(ball((r, r, .035), 16, 6).aim(A(0, 0, 0), unit(d * [1, 1, 1.3])).move(*(G0 + A(0, 0, 1.22) + d * [.93, .93, .63])), FX3), 'fx_bloom')
+    m.add(fxg(ball((r, r, .035), 12, 4).aim(A(0, 0, 0), unit(d * [1, 1, 1.3])).move(*(G0 + A(0, 0, 1.22) + d * [.93, .93, .63])), FX3), 'fx_bloom')
 m.bone('fx_flash', PF, PF + A(0, 0, .2), 'puff')
 m.add(fxg(ring(.23, .018, 40, 6).move(*PF), FX3, .95), 'fx_flash')
 m.add(fxg(ring(.32, .010, 40, 6).move(*PF), FX1, .9), 'fx_flash')
@@ -818,7 +906,7 @@ keys = {
     10: {'hips': dict(loc=(-.02, .04, .035), rot=(-7, -3, -8)), 'chest': (-10, -4, -10), 'head': (-6, 4, 10), **staff((.03, -.02, .24), (-10, 4, 0)), **left(36, 0, 24, 0), **glare,
          neck[0]: (-14, 0, 0), neck[1]: (-10, 0, 0)},
     STAMP: {'hips': dict(loc=(0, -.05, -.095), rot=(9, 2, 6)), 'chest': (13, 2, 8), 'head': (-12, 0, -4), **staff((.02, -.05, 0), (7, 0, 0)), **left(-6, 10, 8, 0),
-            'snail': dict(loc=(0, 0, .10)), neck[0]: (10, 0, 0), neck[1]: (14, 0, 0), **blink(.35)},
+            'snail': dict(loc=(0, 0, .10)), neck[0]: (10, 0, 0), neck[1]: (14, 0, 0), **glare},
     19: {'hips': dict(loc=(0, -.04, -.06), rot=(5, 1, 3)), 'chest': (6, 0, 4), 'head': (-10, 0, 0), **staff((.02, -.04, 0), (4, 0, 0)), **left(24, 4, 20, 0), 'snail': dict(loc=(0, 0, 0)), **glare},
     28: {'hips': dict(loc=(0, .02, -.01), rot=(-4, 0, -3)), 'chest': (-7, 0, -4), 'head': (-4, 0, 4), **staff((.02, -.02, 0), (-2, 0, 0)), **left(26, 2, 22, 0), 'hand.L': (0, -20, 0)},
     38: {'hips': dict(loc=(0, .00, -.03), rot=(0, 0, 0)), 'chest': (-2, 0, 0), 'head': (-6, 0, 0), **staff((.02, -.03, 0), (2, 0, 0)), **left(24, 30, 18, 4), 'hand.L': (0, -10, 0)},
@@ -919,7 +1007,10 @@ for f, d in keys.items():                # the moustache folds on the ground whi
         for b, x in zip(MU[n], (-14, -22, -30, -20)):
             if b in d:
                 d[b] = (d[b][0] + x * k, d[b][1], d[b][2])
+    for b, x in zip(BEARD, (-20, -30, -24)):
+        if b in d:
+            d[b] = (d[b][0] + x * k, d[b][1], d[b][2])
 m.clip('summon', SUM, land(SUM, keys, FIRST), fx=fx)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=26, yaw=20, pitch=16, zoom=.97, shift=(0, .0)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .55)
+    m.finish(card=dict(clip='attack', frame=14, yaw=24, pitch=3, zoom=1.12, shift=(0, .01)), ao_tint='#23303a', ao=0 if '--draft' in sys.argv else .40, soft=1)

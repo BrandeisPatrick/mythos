@@ -1,6 +1,7 @@
 // Plays the game in a headless browser by clicking what a player would click.
 //   node tools/play.mjs duel [w=1280 h=720]     whole duels on the table, without battle scenes, checking the page against the rules
 //   node tools/play.mjs battle [w= h= guard=1]  one battle scene, with pictures; guard: against a monster in defence
+//   node tools/play.mjs vfx [only=a,b]          the elements: six moments of an entrance and a blow
 //   node tools/play.mjs every [only=a,b]        every monster strikes from both sides; pictures at the moment of the hit
 // index=<file> swaps in another monster list for testing.
 import fs from 'node:fs';
@@ -64,6 +65,25 @@ try {
       console.log('duel', n + 1, JSON.stringify({ ...r, ...did }));
     }
     await shot('over');
+  } else if (mode === 'vfx') {
+    // The elements: six moments of an entrance and a blow for each monster (only=a,b), build/sheets/game_<w>_vfx_<slug>_<0-5>.png
+    const all = await p.evaluate(() => Object.values(game.d.cards).map((c) => c.slug)), list = o.only ? o.only.split(',') : all;
+    await p.evaluate(() => { game.pace = 0.01; game.world.stop(); });
+    for (const slug of list) {
+      await p.evaluate(async ([a, b, g]) => {
+        const w = game.world, c = game.d.cards, m = (slug) => ({ id: Math.random(), slug, pos: 'atk', hidden: false }), none = () => [null, null, null, null, null], f = [none(), none()], set = () => w.sync({ side: f.map((x) => ({ field: x, back: none() })), cards: c });
+        document.body.classList.remove('choosing'); await w.setGround(g); set(); await w.go(1.2, 0.1); f[1][1] = m(b); set(); await w.field[1][1].body; await w.go(2, 0.1);
+        await w.preload([c[a]]); f[0][2] = m(a); set(); await w.field[0][2].body; window.go = w.present(0, 2, true); w.camera; await w.go(0.35, 0.03); w.draw();
+      }, [slug, all[(all.indexOf(slug) + 5) % all.length], o.ground ?? 'arena']);
+      await shot(`vfx_${slug}_0`);
+      for (const [i, t] of [[1, 0.4], [2, 0.5]]) { await p.evaluate(async (t) => { await game.world.go(t, 0.03); game.world.draw(); }, t); await shot(`vfx_${slug}_${i}`); }
+      await p.evaluate(async () => { const w = game.world; await w.go(3, 0.05); window.hit = false; window.f = w.fight([0, 2], [1, 1], { fall: ['b'], close: true, onHit: () => { window.hit = true; } }); const h = w.field[0][2].m.card.clips.attack.hit; for (let i = 0; i < 300 && w.field[0][2].m.now !== w.field[0][2].m.clips.attack; i++) await w.go(0.03, 0.03); await w.go(h - 0.12, 0.03); w.draw(); });
+      await shot(`vfx_${slug}_3`);
+      await p.evaluate(async () => { const w = game.world; for (let i = 0; i < 300 && !window.hit; i++) await w.go(0.03, 0.03); await w.go(0.09, 0.03); w.draw(); });
+      await shot(`vfx_${slug}_4`);
+      await p.evaluate(async () => { await game.world.go(0.35, 0.03); game.world.draw(); }); await shot(`vfx_${slug}_5`);
+      await p.evaluate(async () => { await game.world.go(4, 0.1); });
+    }
   } else if (mode === 'every') {
     // Each monster arrives and strikes the next one along; pictures of the entrance and of the hit.
     const all = await p.evaluate(() => Object.values(game.d.cards).map((c) => c.slug)), list = o.only ? o.only.split(',') : all;

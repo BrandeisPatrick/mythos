@@ -243,11 +243,22 @@ function open() {
   document.body.classList.remove('choosing'); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   ground(arena); if (!fast) world.home(true); draw(); save(); if (!fast) world.run(); fit();
   if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
-  if (d.player !== ME) rival();
+  const g = game, first = () => { if (g === game && d.player !== ME) rival(); };
+  if (phone.matches && !upright) { $('tilt').hidden = false; $('wide').hidden = !(screen.orientation?.lock && document.documentElement.requestFullscreen); level = first; } else first(); // the duel waits
 }
+// Phones: the table is widest sideways, so ask once a visit; upright works as well.
+const phone = matchMedia('(orientation:portrait) and (pointer:coarse) and (max-width:600px)'); let upright = false, level = null;
+const settled = () => { $('tilt').hidden = true; const f = level; level = null; f?.(); };
+phone.addEventListener('change', () => { if (!phone.matches && level) settled(); });
+$('upright').onclick = () => { upright = true; settled(); };
+$('wide').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { $('wide').hidden = true; } };
+$('quit').onclick = () => { $('sure').querySelector('p').textContent = link ? 'The duel ends for your friend as well.' : 'You go back to the decks.'; $('sure').hidden = false; $('stay').focus({ preventScroll: true }); };
+$('stay').onclick = () => { $('sure').hidden = true; };
+$('go').onclick = () => { try { localStorage.removeItem('mythos-duel-3'); } catch {} choose(); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
 let friend = false;
 function choose() {
-  game++; link?.close(); link = null; document.body.classList.remove('away'); world.stop();
+  game++; level = null; $('tilt').hidden = $('sure').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away'); world.stop();
   document.body.classList.add('choosing'); $('table').inert = true; $('over').hidden = $('room').hidden = true;
   const n = Object.keys(decks).length; $('decks').style.setProperty('--n', [5, 4, 3].find((k) => n % k === 0) ?? 5); // full rows
   $('decks').replaceChildren(...Object.entries(decks).map(([name, list]) => {

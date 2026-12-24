@@ -1151,7 +1151,7 @@ idle_keys = {
 }
 for f, a in ((7, 0), (10, 74), (11, 74), (14, 0), (46, 0), (50, 40), (55, 74), (59, 0)):
     idle_keys.setdefault(f, {}).update(lids(a))
-mo.clip('idle', 90, idle_keys, live=idle, loop=True)
+IDLE = mo.clip('idle', 90, idle_keys, live=idle, loop=True)
 
 # ================================================================ attack: three cuts from side to side, then both feet
 kp = {}
@@ -1393,6 +1393,51 @@ fx = [dict(bone='fx_shut', start=12, peak=16, hold=17, end=22, loc=(0, 0, CZ - .
       dict(bone='fx_wind1', start=12, peak=18, hold=42, end=49, loc=(0, 0, CZ - .5), rot=spin(12)), dict(bone='fx_wind2', start=14, peak=20, hold=42, end=48, loc=(0, 0, CZ - .5), rot=spin(-9)),
       dict(bone='fx_flash', start=25, peak=27, hold=29, end=34, scale=1.1), dict(bone='fx_dust', start=OPEN, peak=52, hold=52, end=58, loc=(0, 0, -.47), scale=.9)]
 mo.clip('defend', 68, kp, fx=fx, after=inside, guard=(SHUT, OPEN - 2))
+
+# ================================================================ summon: the egg stands there and shakes; it flies open and he is out, low and dangerous
+def joined(W0, L, n=16, more=None):
+    """An entrance ends in the first pose of idle: what trails on springs is led there over the last n frames."""
+    def fn(f, W):
+        out, a = dict(more(f, W) or {}) if more else {}, float(smoothstep(f, L - n, L))
+        if a > 0:
+            for b in tail:
+                p = m.bones[b][2]
+                q0, q1 = (Matrix((w[p][0].T @ w[b][0]).tolist()).to_quaternion() for w in (W, W0))
+                out[b] = (np.array(q0.slerp(q1, a).to_matrix()), np.zeros(3), 1.0)
+        return out
+    return fn
+
+
+kp = {}
+BO = 18                                                                 # the frame in which the egg opens
+SL = 62
+low = dict(chest=(20, 0, 0), neck1=(30, 0, 0), neck2=(30, 0, 0), head=(20, 0, 0), jaw=(0, 0, 0))
+for f in (0, BO + 1):
+    hips(f, 0, .02, -.27)
+    kp[f]['hips']['scale'] = SM
+    at(f, **low); arms(f, 10, 0, 0, -10); tails(f, 0, 30, 45, 50, 50, 50)
+    kp[f].update(fold); kp[f].update(lids(70))
+# out with a leap, wide open; he lands deep, and screams from below
+hips(26, 0, -.10, .42, -10); hips(33, 0, -.16, -.20, 14); hips(37, 0, -.16, -.25, 16); hips(43, 0, -.12, -.12, 2); hips(50, 0, -.12, -.10, 0); hips(56, 0, 0, -.03, 1)
+kp[26]['hips']['scale'] = 1.0
+at(26, chest=(-6, 0, 0), neck1=(-6, 0, 0), neck2=(-4, 0, 0), head=(-4, 0, 0), jaw=(8, 0, 0)); arms(26, -44, 0, -26, -6); tails(26, -8, -6, -2, 2, 4, 6)
+at(35, chest=(12, 0, 0), neck1=(14, 0, 0), neck2=(4, 0, 0), head=(-16, 0, 0), jaw=(0, 0, 0)); arms(35, 30, 0, 0, 10); tails(35, 14, 10, 6, 2, 0, 0)
+at(42, chest=(2, 0, 0), neck1=(10, 0, 0), neck2=(8, 0, 0), head=(-12, 0, 0), jaw=(30, 0, 0)); arms(42, -34, 0, -34, -14); tails(42, 10, 8, 4, 0, -2, -4)
+at(47, head=(-10, 6, 8)); at(50, chest=(3, 0, 0), neck1=(9, 0, 0), neck2=(6, 0, 0), head=(-10, -4, -6), jaw=(26, 0, 0)); arms(50, -30, 0, -30, -12)
+at(56, head=(-2, 0, 0), jaw=(0, 0, 0)); arms(57, 2)
+for q, x, d in (('L', .10, 0), ('R', -.10, 0)):
+    for f, k in ((0, 1), (BO + 3, 1), (BO + 7, 0)):
+        at(f, **{'foot' + q + '.free': dict(loc=(k, 0, 0))})
+    foot(BO + 2, q, 0, 0, .12, 20); foot(26, q, x * .6, -.04, .40, 34, 0, 20); foot(31, q, x, -.10 if q == 'L' else .08, 0); foot(51 + 3 * (q == 'R'), q, x, -.10 if q == 'L' else .08, 0)
+    foot(54 + 3 * (q == 'R'), q, x * .5, 0, .07, 14); foot(57 + 3 * (q == 'R'), q, 0, 0, 0)
+kp.setdefault(27, {}).update({b: (0, 0, 0) for b in fold})
+for f, a in ((BO + 5, 14), (52, 16), (58, 0)):
+    kp.setdefault(f, {}).update(lids(a))
+hatch = lambda f, W: inside(f + OPEN - BO, W)
+fx = [dict(bone='fx_wind1', start=1, peak=6, hold=BO - 2, end=BO + 7, loc=(0, 0, CZ - .5), rot=spin(12)), dict(bone='fx_wind2', start=3, peak=9, hold=BO, end=BO + 9, loc=(0, 0, CZ - .5), rot=spin(-9), scale=1.1),
+      dict(bone='fx_shut', start=BO - 2, peak=BO + 4, hold=BO + 5, end=BO + 11, loc=(0, 0, CZ - .5), scale=1.3),
+      dict(bone='fx_dust', start=30, peak=36, hold=37, end=44, loc=(0, -.1, -.47), scale=1.25), dict(bone='fx_puff0', start=30, peak=36, hold=36, end=42, loc=(0, -.1, 0), scale=1.5)]
+mo.clip('summon', SL, kp, fx=fx, after=joined(IDLE[0], SL, 14, hatch))
 
 if __name__ == '__main__':
     m.finish(ao=.35, ao_dist=.3, ao_tint='#6a3a40', card=dict(clip='attack', frame=36, yaw=50, pitch=9, zoom=1.1, shift=(-.075, .055)))
