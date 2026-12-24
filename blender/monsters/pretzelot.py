@@ -79,7 +79,9 @@ def drops(a, n, seed=0):
 ang = lambda c: np.arctan2(c.x, -c.y)
 
 # ---------------------------------------------------------------- the man
-m.hands(left=135, right=140)
+m.hands(left=135, right=232)
+_g, _a, _p = m.grip[-1]
+m.grip[-1] = (_g + np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)       # the shaft lies where the closed fingers really meet
 m.suit(INK)
 F = m.helm((P0, P1, P2), eye=AMB, slant=.50, brow_=(IV2, IV), crest=False, gem=None, keel=.075, muzzle=.075)
 m.HAIRC = (IV, IV, IV)
