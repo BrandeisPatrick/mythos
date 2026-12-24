@@ -597,7 +597,7 @@ for q in (1, -1):
     E = F.plane(HC + V(q * .118, 0, .022), (q, 0, 0), (0, 0, 1), (-q * .30, 1, 0))
     o = rounded([(-.062, .020), (-.030, .062), (.020, .070), (.066, .046), (.104, -.012), (.112, -.062), (.072, -.084), (.010, -.074), (-.046, -.040)], 5)
     m.add(patch(o, E, .0045, .020, .004, col=DUSK, mat='skin'), 'head')          # the dusky patch, drooping to the cheek
-    o = rounded([(-.088, .086), (-.060, .118), (-.010, .132), (.044, .122), (.060, .102), (.010, .098), (-.050, .078)], 5)
+    o = rounded([(-.086, .064), (-.062, .092), (-.012, .122), (.050, .134), (.072, .118), (.018, .096), (-.044, .066)], 5)
     m.add(patch(o, E, .0045, .020, .004, col=CREAM, mat='skin'), 'head')         # a pale brow
     m.add(patch(circle(.0500, (0, 0), 30, .054), E, .008, .014, .002, col=PAPER, mat='bone', dome=.010), 'head')
     m.add(patch(circle(.0370, (-.004, -.002), 28, .0410), E, .015, .013, .0015, col='#b85a00', mat='bone', dome=.005), 'head')
@@ -607,6 +607,8 @@ for q in (1, -1):
     # A sly upper lid.
     a = np.radians(np.linspace(155, 22, 9))
     o = np.vstack([np.stack([np.cos(a) * .054, np.sin(a) * .059], 1), [(.046, .030), (.02, .040), (-.02, .038), (-.046, .029)]])
+    t = math.radians(17)                       # the lid slants down to the nose: a stern look
+    o = np.stack([o[:, 0] * math.cos(t) - (o[:, 1] - .012) * math.sin(t), o[:, 0] * math.sin(t) + (o[:, 1] - .012) * math.cos(t)], 1) + (0, .008)
     m.add(patch(o, E, .026, .013, .003, col=DUSK, mat='skin'), 'head')
 G = F.plane(HC, (1, 0, 0), (0, 0, 1), (0, 1, .0))
 mo = np.vstack([spline([(-.082, -.074), (-.045, -.092), (0, -.086), (.045, -.092), (.095, -.064)], 6),
@@ -1049,10 +1051,12 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
         m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b])) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - np.array(HEAD[b]))) for b in FXB})
     else:                                      # hand over to the idle clip without a jump
         for f in range(L + 1):
-            w = max(1 - f / 4, 1 - (L - f) / 6, 0)
-            if w > 0:
-                for b in SPR:
-                    bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], float(smoothstep(w)))
+            w = max(0 if name == 'summon' else 1 - f / 4, 1 - (L - f) / 6, 0)
+            if w > 0:                          # every bone starts and ends in the first pose of idle; an entrance only ends there
+                w = float(smoothstep(w))
+                for b in ST.q:
+                    bodies[f].q[b] = bodies[f].q[b].slerp(ST.q[b], w)
+                    bodies[f].l[b] = bodies[f].l[b].lerp(ST.l[b], w)
     keep = range(0, L + 1, 2 if loop else 1)
     out = {f: {b: dict(rot=_e(bodies[f].q[b] @ ST.q[b].inverted()), loc=tuple(bodies[f].l[b] - ST.l[b])) for b in ST.q if b != 'root'} for f in keep}
     for f in keep:
@@ -1273,6 +1277,32 @@ def defend_fx(B):
 
 
 make('defend', 60, DEF, fx=defend_fx, guard=(13, 44))
+
+# ================================================================ summon: a kneeling ninja's sign, a whirl of leaves, one great beat
+
+wide = dict(fl=(.225, .0, .10, 20, 0, 0), fr=(-.225, -.03, .10, -20, 0, 0))
+SUM = {
+    0: dict(hp=(0, .02, .270), hr=(10, 0, 0), cr=(24, 0, 0), er=(22, 0, 0), ta=(10, 0, 5), **both_sign, **wide),
+    12: dict(hp=(0, .02, .268), hr=(10, 0, 0), cr=(25, 0, 0), er=(24, 0, 0), ta=(10, 0, 5), **both_sign, **wide),
+    18: dict(hp=(0, .06, .350), hr=(-6, 0, 0), cr=(-14, 0, 0), er=(-10, 0, 0), **up(-1, .05), **up(1, .05), ta=(-10, 0, 2), lf=(-10,), **wide),
+    22: dict(hp=(0, -.05, .295), hr=(10, 0, 0), cr=(15, 0, 0), er=(-10, 0, 0), **slap(1), **slap(-1), ta=(10, 0, -4), lf=(18,), **wide),
+    27: dict(hp=(0, -.04, .305), hr=(8, 0, 0), cr=(12, 0, 0), er=(-14, 0, 0), **slap(1, .235), **slap(-1, .235), **wide),
+    34: dict(hp=(0, .01, .345), cr=(-5, 0, -6), er=(-15, 0, 6), **rest_(1), **up(-1, -.02), **wide),
+    42: dict(hp=(0, .0, .338), cr=(3, 0, 2), er=(-12, 0, -2)),
+}
+
+
+def summon_fx(B):
+    dr = lambda f: B[f].at('drum', DC + DA * .04)
+    hq = Vector((0, -1, 0)).rotation_difference(Vector(DA))
+    return [('fx_leafC', 2, 34, lambda f, t: (V(0, 0, .30 + .75 * t), (0, 0, 330 * t), RAMP(t, (0, .1), (.25, .85), (.6, .95), (.75, 1.45), (1, .02)))),
+            ('fx_leafD', 5, 34, lambda f, t: (V(0, 0, .75 + .45 * t), (0, 0, -300 * t), RAMP(t, (0, .1), (.25, .65), (.6, .75), (.75, 1.25), (1, .02)))),
+            ('fx_beat', 22, 30, lambda f, t: (dr(f) - V(0, .2 * t, 0), B[f].R['belly'] @ hq, .6 + 1.7 * t ** .6 if t < 1 else 0)),
+            ('fx_beat2', 23, 31, lambda f, t: (dr(f) - V(0, .05 * t, 0), B[f].R['belly'] @ hq @ quat((0, 15, 0)), .4 + 1.2 * t ** .6 if t < 1 else 0)),
+            ('fx_shock', 22, 31, lambda f, t: ((0, 0, .04), (0, 0, 0), .5 + 1.0 * t ** .55 if t < 1 else 0))]
+
+
+make('summon', 54, SUM, fx=summon_fx)
 
 CARD = dict(clip='attack', frame=12, yaw=-25, pitch=13, zoom=1.14, shift=(.01, -.012))
 
