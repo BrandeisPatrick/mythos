@@ -1314,6 +1314,30 @@ for i, (x, y, h) in enumerate(((.5, -.9, .5), (-.6, -1.0, .6), (1.0, -.6, .35), 
          (48, 1, (x, y, fall[-1][1]), (400, 240, 0)), (54, 0, (x, y, fall[-1][1]), (400, 240, 0)))
 m.clip('defend', 64, k, guard=(14, 48))
 
+# Summon: he kneels over the maul on a glowing labyrinth, the runes wake, he rises, roars, and stamps the maze shut.
+m.tracks['summon'] = {
+    'maul': {0: grip((-.16, -1.12, .98), (.06, -.86, -.46), (1, .4, .1)), 14: grip((-.16, -1.12, 1.0), (.06, -.86, -.44), (1, .4, .1)),
+             21: grip((-.42, -1.02, 1.7), (-.5, -.6, .5), (1, .4, -.2)), 28: grip((-.52, -.78, 2.34), (-.62, .06, .78), (1, .3, -.3)), 38: grip((-.52, -.80, 2.32), (-.64, .04, .76), (1, .3, -.3)),
+             45: grip((-.74, -.94, 1.14), (-.92, -.14, .30)), 52: grip((-.77, -.89, 1.27), (-.92, -.08, .40)), 62: MAUL0},
+    'foot.L': {0: (.66, -.30, 0, 0, 16), 28: (.66, -.30, 0, 0, 16), 38: (.66, -.30, 0, 0, 16), 42: (.63, -.24, .20, 6, 14), 45: FL, 62: FL},
+    'foot.R': {0: (-.66, .46, .0, 24, -20), 20: (-.66, .46, 0, 20, -20), 26: (-.64, .32, .16, 8, -20), 30: FR, 62: FR}}
+bow = {'hips': dict(loc=(0, .06, -.44), rot=(24, 0, 0)), 'spine': (14, 0, 0), 'chest': (16, 0, 4), 'neck': (4, 0, -2), 'head': (12, 0, -4), **both('shoulder', 0, 8, -16), 'jaw': (0, 0, 0), **both('ear', 0, 0, 14)}
+roar = {'hips': dict(loc=(0, .04, .03), rot=(-7, 0, 2)), 'spine': (-8, 0, 2), 'chest': (-14, 0, 6), 'neck': (-3, 0, -3), 'head': (12, 0, -6), **both('shoulder', 0, -22, -8), 'jaw': (30, 0, 0), **both('ear', 0, 0, -22)}
+k = {0: bow, 10: bow,
+     15: {**bow, 'hips': dict(loc=(0, .06, -.42), rot=(23, 0, 0)), 'head': (-26, 0, -4), **both('ear', 0, 0, -10)},
+     28: roar, 31: {**roar, 'head': (8, 3, -6)}, 34: {**roar, 'head': (13, -3, -6)}, 38: {**roar, 'jaw': (26, 0, 0)},
+     45: {'hips': dict(loc=(0, .02, -.17), rot=(8, 0, 0)), 'spine': (5, 0, 0), 'chest': (7, 0, 0), 'neck': (-2, 0, 0), 'head': (-10, 0, 0), **both('shoulder', 0, 6, -4), 'jaw': (4, 0, 0), **both('ear', 0, 0, 8)},
+     53: {'hips': dict(loc=(0, 0, .015), rot=(-1, 0, 0)), 'spine': (-1, 0, 0), 'chest': (-2, 0, 0), 'neck': (0, 0, 0), 'head': (1, 0, 0), **both('shoulder', 0, -2, 1), 'jaw': (0, 0, 0), **both('ear', 0, 0, 0)}}
+HERE = -IMP[1]                                                          # effects that belong to the blow come to his own feet
+show(k, 'rune', (4, 0), (15, 1), (40, 1), (52, 0))
+show(k, 'crack', (0, .30, (0, HERE - .55, 0)), (9, .52, (0, HERE - .55, 0)), (30, .55, (0, HERE - .55, 0)), (44, .50, (0, HERE - .55, 0)), (47, 0, (0, HERE - .55, 0)))
+for i in range(4):
+    show(k, f'mote{i}', (3 + 3 * i, 0), (10 + 3 * i, 1.2, (0, -.3, -.5)), (22 + 3 * i, 1, (0, -.1, .2), (0, 0, 90)), (30 + 3 * i, 0, (0, 0, .5), (0, 0, 180)))
+show(k, 'ring0', (44, 0), (45, (.3, .6, .3), (0, HERE, 0)), (49, (.8, .7, .8), (0, HERE, 0)), (55, (1.25, .2, 1.25), (0, HERE, 0)), (59, (1.35, .01, 1.35), (0, HERE, 0)), (60, 0, (0, HERE, 0)))
+for i, (x, y) in enumerate(DUST):
+    show(k, f'dust{i}', (44, 0, (0, HERE, 0)), (47, .55, (x * .3, HERE + y * .3, -.05)), (52, .7, (x * .75, HERE + y * .75, .02)), (60, 0, (x * 1.0, HERE + y * 1.0, .15)))
+m.clip('summon', 62, k)
+
 # The picture on the card: planted wide, maul drawn back over the shoulder, roaring at the viewer, the ground breaking.
 m.tracks['card'] = {'maul': {0: MAUL0, 10: grip((-.74, -.92, 1.72), (-.62, -.02, .78), (1, .4, -.5)), 20: MAUL0},
                     'foot.L': {0: FL, 10: (.78, -.5, 0, 0, 16), 20: FL}, 'foot.R': {0: FR, 10: (-.74, .3, 0, 0, -24), 20: FR}}

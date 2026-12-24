@@ -720,12 +720,15 @@ def curve(f, t):
     return float(pchip(x, [t[k] for k in x], float(f)))
 
 
+WRAP = None                                                              # how far the wing is closed, by frame
+
+
 def wrap(a, f):
     """The wing folds round her: every rib swings forward and down until the seven stand like the staves of a barrel."""
-    w = curve(f, {0: 0, 5: 0, GA + 1: 1, GB: 1, GB + 13: 0, DEF: 0})
+    w = curve(f, WRAP)
     if w < 1e-3:
         return
-    sq = 1 + .10 * curve(f, {0: 0, 24: 0, 27: -1, 31: .4, 36: 0, DEF: 0})
+    sq = 1 + .10 * curve(f, SQUEEZE)
     c = a.at('chest', Vector(m.bones['chest'][0])); c = A(c.x, c.y - .16, 0)
     for i, u in enumerate(ur):
         s_ = 1 if u >= 0 else -1
@@ -744,6 +747,7 @@ def wrap(a, f):
             a.turn(b, a.d(b).to_quaternion().slerp((M1 @ M0.transposed()).to_quaternion(), float(lag)))
 
 
+WRAP, SQUEEZE = {0: 0, 5: 0, GA + 1: 1, GB: 1, GB + 13: 0, DEF: 0}, {0: 0, 24: 0, 27: -1, 31: .4, 36: 0, DEF: 0}
 KN, KN2 = kneel(), kneel(-.03, 14, 18, .07)
 K = m.blink({}, 27, 56, shut=.35)
 show(K, 'fx_ground', (GA - 4, .3), (GA + 4, 1.12), (26, 1.05), (31, 1.35), (GB, 1.1), (GB + 8, 0))
@@ -753,6 +757,25 @@ for i, (d, o) in enumerate(FL):
     j = i % 3
     show(K, f'fx_flame{i}', (GA - 4 + j, .1), (GA + 4 + j, (1, 1.15, 1), tuple(d * .08)), (22 + j, (1, .85, 1), tuple(d * .05)), (29, (1.2, 1.7, 1.2), tuple(d * .22)), (37 + j, (1, .9, 1), tuple(d * .06)), (GB, (1, 1.1, 1), tuple(d * .08)), (GB + 8 + j, 0, tuple(d * .2)))
 m.play('defend', DEF, {12: KN, 24: KN, 28: KN2, 34: KN, GB: KN}, K, wrap, guard=(GA, GB))
+
+# summon: she kneels inside the closed wing in a ring of fire; the wing bursts open, she rises and thrusts the lance at the sky
+SUM = 60
+WRAP, SQUEEZE = {0: 1, 15: 1, 26: 0, SUM: 0}, {0: 0, 10: 0, 15: -1, 20: 1, SUM: 0}
+RISE = wings(lance_(m.fight(-1, .30, .85, 24, 4), (-.10, -.12, .98), (-.36, -.42, 1.62), (.6, -.8, 0), (.62, -.12, 1.30), (1, .4, -.3), (-1, .2, -.2)), 30, 40, 8)
+HAIL = proud(.05, -9)
+HAIL['head'] = (-6, -4, 2)
+HAIL = wings(lance_(HAIL, (-.20, -.10, .97), (-.40, -.30, 2.18), (.5, -.85, 0), (.72, -.10, 1.40), (1, .4, -.3), (-1, .3, .1)), 26, 46, 6)
+HAIL2 = proud(.055, -10)
+HAIL2['head'] = (-8, -4, 0)
+HAIL2 = wings(lance_(HAIL2, (-.22, -.12, .97), (-.40, -.30, 2.20), (.5, -.85, 0), (.73, -.08, 1.42), (1, .4, -.3), (-1, .3, .1)), 18, 38, 4)
+K = m.blink({}, 6)
+show(K, 'fx_ground', (4, .3), (12, 1.05), (17, .95), (24, 1.7), (30, 2.1), (33, 0))
+SKY = tuple(A(-.40, -.30, 2.18) + unit(A(-.20, -.10, .97)) * 5.37 * U - TIP)
+show(K, 'fx_star', (29, .2, SKY), (33, .85, SKY), (39, 0, SKY))
+for i, (d, o) in enumerate(FL):
+    j = i % 3
+    show(K, f'fx_flame{i}', (4 + j, .1), (11 + j, (1, 1.05, 1), tuple(d * .06)), (16, (1, .8, 1), tuple(d * -.05)), (22 + j, (1.35, 1.9, 1.35), tuple(d * .55)), (28 + j, (1.0, 1.2, 1.0), tuple(d * .95)), (34 + j, (.4, .1, .4), tuple(d * 1.2)))
+m.play('summon', SUM, {0: KN, 15: kneel(-.03, 12, 16), 24: RISE, 31: HAIL, 41: HAIL2, SUM: READY}, K, wrap)
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):

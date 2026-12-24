@@ -7,6 +7,7 @@ Solid sand effects are modelled small, far from the body, and scaled up by their
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import forge
 from forge import *
 
 ACCENT = '#2fe6d6'
@@ -154,9 +155,9 @@ if HT[1] > 0:
     HT = -HT
 hp = lambda a, t, n=0: WR + HD * a + HT * t + HN * n
 m.bone('hand.L', WR, hp(.09, 0), 'arm2.L')
-FING = [(.094, .036, .040, .034, .0135), (.100, .012, .046, .038, .014), (.096, -.013, .042, .036, .0135), (.086, -.036, .033, .029, .012)]
+FING = [(.094, .042, .040, .034, .0132), (.100, .0142, .046, .038, .0136), (.096, -.0142, .042, .036, .0132), (.086, -.042, .033, .029, .0122)]
 for i, (a, t, l1, l2, r) in enumerate(FING):
-    p0, p1, p2 = hp(a, t), hp(a + l1, t * 1.12, .004), hp(a + l1 + l2, t * 1.16, .012)
+    p0, p1, p2 = hp(a, t), hp(a + l1, t * 1.2, .004), hp(a + l1 + l2, t * 1.32, .012)
     m.bone(f'f{i}a.L', p0, p1, 'hand.L')
     m.bone(f'f{i}b.L', p1, p2, f'f{i}a.L')
 m.bone('tha.L', hp(.028, .036, .006), hp(.062, .068, .016), 'hand.L')
@@ -192,7 +193,7 @@ for q in (1, -1):
     parts.append(ball((.112, .112, .108), 28, 16).move(*(SH + A(.005, 0, -.005)) * f))
     parts.append(tube([SH * f, (SH * .55 + EL * .45) * f, EL * f, (EL * .7 + WR * .3) * f, (EL * .25 + WR * .75) * f, (WR + HD * .02) * f],
                       [.100, .094, .064, .074, .052, .040], sides=24, res=6))
-body = fuse(parts, voxel=.013, smooth=9, tris=7800)
+body = fuse(parts, voxel=.0265, smooth=4, tris=99999)
 z, x = body.v[:, 2], np.abs(body.v[:, 0])
 body.col[:, :3] = mix(TEAL0, TEAL1, smoothstep(z, 1.22, 1.62))
 n = body.normals()
@@ -253,9 +254,9 @@ put(g, arm_w(g.v))
 hand = [ball((.050, .044, .021), 20, 12).aim(hp(.05, 0), HN, HT),
         tube([hp(-.03, 0), hp(.01, 0), hp(.05, .002), hp(.092, 0)], [(.030, .026), (.034, .023), (.046, .020), (.046, .015)], sides=18, up=HN)]
 for i, (a, t, l1, l2, r) in enumerate(FING):
-    hand.append(tube([hp(a - .02, t * .95), hp(a, t), hp(a + l1, t * 1.12, .004), hp(a + l1 + l2, t * 1.16, .012)], [r, r * 1.04, r * .96, r * .72], sides=12))
+    hand.append(tube([hp(a - .02, t * .95), hp(a, t), hp(a + l1, t * 1.2, .004), hp(a + l1 + l2, t * 1.32, .012)], [r, r * 1.04, r * .96, r * .72], sides=12))
 hand.append(tube([hp(.012, .018, .004), hp(.028, .036, .006), hp(.062, .068, .016), hp(.098, .080, .024)], [.018, .019, .0155, .011], sides=12))
-hand = fuse(hand, voxel=.0052, smooth=4, tris=2200).use('skin').surface('smooth')
+hand = fuse(hand, voxel=.007, smooth=2, tris=99999).use('skin').surface('smooth')
 hand.paint(TEAL1).tint(TEAL2, smoothstep((hand.v - WR) @ HD, .05, .19) * .8)
 m.add(hand, bones=['hand.L', 'tha.L', 'thb.L'] + [f'f{i}{k}.L' for i in range(4) for k in 'ab'], power=7, mirror=True)
 
@@ -297,7 +298,7 @@ def col_at(ph, t):
 CO = (0, 0, 1.55)
 hgt = lambda t: .012 * ((t < .17) | (t > .885) | ((t > .50) & (t < .575)))
 rows = [0, .02, .15, .169, .171, .33, .499, .501, .515, .56, .574, .576, .72, .884, .886, .90, .95, 1.0]
-ph = np.linspace(0, TAU, 72, endpoint=False)
+ph = np.linspace(0, TAU, 64, endpoint=False)
 top = grid(lambda U, V: col_at(U, V) + nrm(col_at, U, np.clip(V, .01, .99), CO) * hgt(V)[..., None], ph, rows, True, CO)
 under = grid(lambda U, V: col_at(U, V) - A(0, 0, 1) * (.020 + 0 * V)[..., None], ph, [1.0, .6, .2, 0], True, (0, 0, 3))
 under.f = [q[::-1] for q in under.f] if False else under.f
@@ -323,9 +324,9 @@ for i in range(1, 12):       # none in front: the pendant hangs there
     a = TAU * i / 12
     p, o = col_at(a, .985), unit(A(math.sin(a) * .75, -math.cos(a), 0))
     ln = .150 if i % 3 == 0 else .105
-    pl = plate([(-.046, .012), (0, .016), (.046, .012), (.040, -.028), (.017, -.60 * ln), (0, -ln), (-.017, -.60 * ln), (-.040, -.028)], .016, .016, rings=2, res=1)
+    pl = plate([(-.040, .012), (0, .018), (.040, .012), (.043, -.024), (.024, -.68 * ln), (0, -ln), (-.024, -.68 * ln), (-.043, -.024)], .020, .014, rings=2, res=2, sharp=180)
     drops.append(gold(pl).aim(p + A(0, 0, .002), unit(A(0, 0, 1) - o * (.62 if i % 6 else .42)), o))
-m.add(join(drops).use('metal', 55), 'chest')
+m.add(join(drops).use('metal', 180), 'chest')
 m.add(gold(ring(.100, .017, 36, 8).scale(1, 1, 1.2).move(0, .006, 1.955)), 'chest')
 m.add(gold(ring(.092, .013, 32, 8).move(0, .006, 1.985)), 'neck')
 
@@ -353,7 +354,7 @@ for ln, wd, c, off, r0, k in ((.150, .074, 'e', .5, .008, 12), (.105, .066, 'g',
     for i in range(k):
         a = TAU * (i + off) / k
         p, o = belt_at(a, .03), unit(A(math.sin(a), -math.cos(a) * 1.1, 0))
-        pl = plate([(-.42 * wd, .01), (.42 * wd, .01), (.56 * wd, -.45 * ln), (.36 * wd, -.78 * ln), (0, -ln), (-.36 * wd, -.78 * ln), (-.56 * wd, -.45 * ln)], .013, .010, rings=1, res=2)
+        pl = plate([(-.42 * wd, .01), (.42 * wd, .01), (.56 * wd, -.45 * ln), (.40 * wd, -.80 * ln), (0, -ln), (-.40 * wd, -.80 * ln), (-.56 * wd, -.45 * ln)], .013, .010, rings=2, res=2, sharp=180)
         pl = gold(pl) if c == 'g' else pl.grad(ENAM1, ENAM0).use('gem', 55)
         ds.append(pl.aim(p + o * r0, unit(A(0, 0, 1) - o * .78), o))
     m.add(join(ds), 'hips')
@@ -396,8 +397,8 @@ def mask_at(ph, v, k=1.0):
     return np.stack([X, -y - k * relief(X, Z) * np.maximum(c, 0) ** .5 + .012 * (1 - v) * 0, Z + HZ], -1)
 
 
-ang = np.radians(100) * np.sign(np.linspace(-1, 1, 67)) * np.abs(np.linspace(-1, 1, 67)) ** 1.15
-g = grid(mask_at, ang, np.linspace(0, 1, 70), out=(0, 0, HZ))
+ang = np.radians(100) * np.sign(np.linspace(-1, 1, 53)) * np.abs(np.linspace(-1, 1, 53)) ** 1.15
+g = grid(mask_at, ang, np.linspace(0, 1, 56), out=(0, 0, HZ))
 X, Z = g.v[:, 0], g.v[:, 2] - HZ
 g.paint(GOLD1).tint(GOLD2, smoothstep(Z, -.12, .10) * .55)
 g.tint(GOLD0, smoothstep(np.abs(X), .085, .118) * .6)
@@ -444,7 +445,7 @@ def dress_at(ph, s):
 
 DO = (0, .05, HZ + .3)
 ss = np.concatenate([np.linspace(0, .8, 14), .8 + .2 * np.sin(np.linspace(.15, 1, 7) * np.pi / 2)])
-g = grid(dress_at, np.linspace(0, TAU, 56, endpoint=False), ss, True, DO)
+g = grid(dress_at, np.linspace(0, TAU, 44, endpoint=False), ss, True, DO)
 g.col[:, :3] = mix(IVORY0, IVORY1, smoothstep(g.uv[:, 1], 0, .55))
 m.add(g.use('bone', 180).surface('smooth'), 'head')
 ribs = [inlay(dress_at, [(TAU * (i + .5) / 6, s) for s in np.linspace(.05, .78, 14)], np.linspace(.016, .011, 14), DO, 8) for i in range(6)]
@@ -463,7 +464,7 @@ band = grid(lambda U, V: dress_at(U, V) + nrm(dress_at, U, V, DO) * (.020 * np.s
 m.add(gold(band).use('metal', 60), 'head')
 m.add(gold(join([hoop(s, .011) for s in (.215, .345, .74)])), 'head')
 m.add(join([tile(dress_at, TAU * (i + .06) / 20, TAU * (i + .94) / 20, .235, .325, .007, DO, 2, 2, .02, .012) for i in range(20)]).grad(ENAM0, ENAM1).use('gem', 40), 'head')
-cap = grid(lambda U, V: dress_at(U, V) + nrm(dress_at, U, np.minimum(V, .995), DO) * .009, np.linspace(0, TAU, 48, endpoint=False), np.concatenate([np.linspace(.745, .8, 3), .8 + .2 * np.sin(np.linspace(.1, 1, 10) * np.pi / 2)]), True, DO)
+cap = grid(lambda U, V: dress_at(U, V) + nrm(dress_at, U, np.minimum(V, .995), DO) * .009, np.linspace(0, TAU, 40, endpoint=False), np.concatenate([np.linspace(.745, .8, 3), .8 + .2 * np.sin(np.linspace(.1, 1, 10) * np.pi / 2)]), True, DO)
 m.add(gold(cap).use('metal', 180), 'head')
 # Six enamel petals on the cap, and a short round finial.
 m.add(join([tile(dress_at, TAU * (i + .10) / 6, TAU * (i + .90) / 6, .79, .935, .015, DO, 5, 3, .05, .012, sink=-.006) for i in range(6)]).grad(ENAM0, ENAM1).use('gem', 40), 'head')
@@ -540,21 +541,21 @@ def see(g, col, al):
 
 glass_at = lambda U, V: np.stack([GR(np.abs(V)) * np.sin(U), -GR(np.abs(V)) * np.cos(U), ZC + .47 * V], -1)
 kk = np.linspace(-1, 1, 25)
-g = grid(glass_at, np.linspace(0, TAU, 36, endpoint=False), kk, True, (0, 0, ZC))
+g = grid(glass_at, np.linspace(0, TAU, 32, endpoint=False), kk, True, (0, 0, ZC))
 m.add(see(g, '#6fdcd6', .018 + .09 * smoothstep(np.abs(g.uv[:, 1]), .8, 1)), 'fx_glass')
-for a, w, al in ((-62, .13, .62), (-45, .045, .5), (28, .09, .45), (118, .13, .62), (135, .045, .5), (208, .09, .45)):
+for a, w, al in ((-55, .17, .5), (65, .17, .5), (185, .17, .5)):       # three soft gleams on each half
     for q in (1, -1):
         c = np.radians(a)
-        g = grid(lambda U, V: glass_at(c + U * w * np.sin(np.clip((V - .30) / .58, 0, 1) * np.pi) ** .7, q * V) * A(1.012, 1.012, 1), np.linspace(-1, 1, 5), np.linspace(.30, .88, 9))
-        m.add(see(g, '#e8fffb', .55 * al * (1 - np.abs(g.uv[:, 0]) ** 2)), 'fx_glass')
+        g = grid(lambda U, V: glass_at(c + U * w * np.sin(np.clip((V - .30) / .58, 0, 1) * np.pi) ** .5, q * V) * A(1.012, 1.012, 1), np.linspace(-1, 1, 7), np.linspace(.30, .88, 12))
+        m.add(see(g, '#e8fffb', .55 * al * (1 - g.uv[:, 0] ** 2) ** 1.5 * np.sin(np.clip((g.uv[:, 1] - .30) / .58, 0, 1) * np.pi)), 'fx_glass')
 
 # ---------------------------------------------------------------- sand body
 
 LOBES = 7
-crest = lambda x: 1 - np.abs(np.sin(x / 2)) ** .85      # clear ridge, soft valley
+crest = lambda x: 1 - np.abs(np.sin(x / 2)) ** 1.5       # round ridge, soft valley
 
 
-def dune(R, tw, zz, amp, seg=84, k=LOBES):
+def dune(R, tw, zz, amp, seg=63, k=LOBES):
     """A sand swirl: a round body with k wind-blown ridges wound round it."""
     zz = np.asarray(zz, float)
     rad = lambda U, V: R(V) * (1 + amp(V) * (crest(k * U) - .45))      # U runs along the ridges
@@ -623,9 +624,21 @@ TW, TH, TT = .40, .64, .075
 def slab(w, h, y0, y1, r, bev, k=7):
     """Upright slab with a soft arched top."""
     x, z = w / 2, h / 2
-    top = [(x * math.cos(q), z - .07 + .07 * math.sin(q)) for q in np.linspace(.12, np.pi - .12, 17)]
-    o = [(-x, z - .06), (-x, -z + r), (-x + r * .3, -z + r * .3), (-x + r, -z), (x - r, -z), (x - r * .3, -z + r * .3), (x, -z + r), (x, z - .06)] + top[::1]
-    return extrude(o, y1 - y0, bev, sharp=35)
+    top = [(x * math.cos(q), z - .075 + .075 * math.sin(q)) for q in np.linspace(0, np.pi, 19)]
+    o = [(-x, z * .3), (-x, -z * .35), (-x, -z + r), (-x + r * .3, -z + r * .3), (-x + r, -z), (0, -z), (x - r, -z), (x - r * .3, -z + r * .3),
+         (x, -z + r), (x, -z * .35), (x, z * .3)] + top
+    return np.array(o), y0, y1, bev
+
+
+def board(w, h, y0, y1, r, bev, dome=.003):
+    """The slab as even rings from its middle to its edge: no long triangles, so the polish shows no folds."""
+    o, *_ = slab(w, h, y0, y1, r, bev)
+    ins = lambda d: o * (1 - 2 * d / np.array([w, h]))
+    at = lambda q, y: np.stack([q[:, 0], np.full(len(q), y), q[:, 1]], 1)
+    c = np.zeros((1, 3))
+    rings = [c + (0, y0 - dome, 0)] + [at(o * k, y0 - dome * (1 - k * k)) for k in (.3, .62, .86)] + [at(ins(bev), y0), at(o, y0 + bev), at(o, y1 - bev), at(ins(bev), y1)]
+    rings += [at(o * k, y1 + dome * (1 - k * k)) for k in (.86, .62, .3)] + [c + (0, y1 + dome, 0)]
+    return face(forge._stitch(rings, True, 180), (0, (y0 + y1) / 2, 0))
 
 
 def stroke(pts, w, y, d, close=False, res=1):
@@ -636,7 +649,7 @@ def stroke(pts, w, y, d, close=False, res=1):
 
 
 def glyphs(y, d=.45, w=.024):
-    k = np.linspace(0, 1, 28)
+    k = np.linspace(0, 1, 24)
     sp = np.stack([(.012 + .052 * k) * np.cos(k * 1.75 * TAU + 1.2), .175 + (.012 + .052 * k) * np.sin(k * 1.75 * TAU + 1.2)], 1)
     out = [stroke(sp, w * .8, y, d)]
     out += [stroke([(-.085, .068), (.085, .068)], w, y, d), stroke([(-.085, -.092), (.085, -.092)], w, y, d)]
@@ -652,15 +665,13 @@ for i in range(3):
     def place(g):
         g.v = g.v @ M.T + c
         return g
-    g = slab(TW, TH, -TT / 2, TT / 2, .05, .012)
+    g = board(TW, TH, -TT / 2, TT / 2, .05, .014)
     m.add(place(g.grad('#d9a263', '#ffe6b4').use('stone', 35).surface('smooth')), f'tab{i}')
     for s in (-1, 1):
-        g = slab(TW - .085, TH - .085, 0, .014, .035, .004).move(0, s * TT / 2, -.004)
+        g = board(TW - .085, TH - .085, -.007, .007, .035, .004).move(0, s * TT / 2, -.004)
         m.add(place(g.grad('#062c3a', '#0e5566').use('gem', 35)), f'tab{i}')
         # gold frame round the dark field
-        o = slab(TW - .072, TH - .072, 0, .01, .035, 0)
-        k = len(o.v) // 2
-        loop = o.v[:k][:, [0, 2]]
+        loop = slab(TW - .072, TH - .072, 0, .01, .035, 0)[0]
         fr_ = tube(np.array([(x, s * (TT / 2 + .002), z - .004) for x, z in np.vstack([loop, loop[:2]])]), .0085, sides=6, res=1, sharp=180, cap='none')
         m.add(place(gold(fr_)), f'tab{i}')
         g = glyphs(0).move(0, s * (TT / 2 + .009), .012)
@@ -751,12 +762,12 @@ K = 4.0
 LEN = 5.0
 # The lance: a drill of sand along -Y, two ropes wound round it, and light inside its tail.
 add = fxbone('lance', K)
-y = np.concatenate([np.linspace(0, .84, 46), np.linspace(.86, 1, 9)])
+y = np.concatenate([np.linspace(0, .84, 43), np.linspace(.86, 1, 9)])
 r = np.interp(y, [0, .08, .30, .62, .80, .84, 1.0], [.05, .15, .185, .20, .20, .26, .004])
-add(swirl(np.stack([0 * y, -y * LEN, 0 * y], 1), r, 3, 2.4, .60, 24))
+add(swirl(np.stack([0 * y, -y * LEN, 0 * y], 1), r, 3, 2.4, .60, 21))
 add = fxbone('coil', K)
 for k in range(3):
-    s = np.linspace(0, 1, 60)
+    s = np.linspace(0, 1, 84)
     a = TAU * k / 3 + s * 2.2 * TAU
     rr_ = np.interp(s, [0, .15, .85, 1], [.14, .34, .40, .20])
     add(stream_(np.stack([rr_ * np.sin(a), -s * LEN * .9, rr_ * np.cos(a)], 1), np.stack([.35 * np.sin(a), 0 * a + 1, .35 * np.cos(a)], 1), .10 * np.sin(np.pi * np.clip(s, .004, .996)) ** .6, np.sin(np.pi * s) ** .5))
@@ -786,9 +797,9 @@ for i in range(14):
     a = TAU * i / 14
     d = A(math.sin(a), 0, math.cos(a))
     ln = .62 + .30 * (i % 2)
-    s = np.linspace(0, 1, 12)
+    s = np.linspace(0, 1, 11)
     p = np.outer(.10 + .95 * s * ln, d) + np.outer((.75 if i % 2 else .42) * s ** 1.7, (0, 1, 0)) + np.outer(.22 * np.sin(s * 2.4), np.cross(d, (0, 1, 0)))
-    add(swirl(p, .155 * np.interp(s, [0, .35, .8, 1], [.8, 1, .5, .01]), 3, .5, .4, 9))
+    add(swirl(p, .155 * np.interp(s, [0, .12, .35, .8, 1], [.05, .8, 1, .5, .01]), 3, .5, .4, 9))
 add(ball((.30, .22, .30), 18, 10).paint(SAND2).use('skin').surface('smooth'))
 add = fxbone('wave')
 add([annulus([.55, .86, .98, 1.0], [SAND1, SAND2, WHITE, WHITE], [0, .55, .95, 0], 56), annulus([.46, .50], [LIT, LIT], [1, 1], 48)])
@@ -809,9 +820,8 @@ for i in range(9):
 for i in range(3):
     add = fxbone(f't{i}')
     for w, h, al in ((TW + .035, TH + .035, .75),):
-        o = slab(w, h, 0, .01, .05, 0)
-        k = len(o.v) // 2
-        o = o.v[:k][:, [0, 2]]
+        o = slab(w, h, 0, .01, .05, 0)[0]
+        k = len(o)
         cen = o.mean(0)
         ot = cen + (o - cen) * (1 + .075 / np.linalg.norm(o - cen, axis=1, keepdims=True))
         inn = cen + (o - cen) * (1 - .02 / np.linalg.norm(o - cen, axis=1, keepdims=True))

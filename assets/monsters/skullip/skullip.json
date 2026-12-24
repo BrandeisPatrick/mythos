@@ -14,7 +14,7 @@
   "lore": "It was buried with a lit lantern so that it would not fear the dark, and it has carried the flame ever since. The key at its collar opens a house that fell down four hundred years ago; it still waits at the door.",
   "model": "skullip.glb",
   "art": "skullip_art.png",
-  "tris": 119574,
+  "tris": 118614,
   "bones": 67,
   "size": [
     0.92,
@@ -48,6 +48,10 @@
         0.4,
         1.5
       ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
     }
   },
   "_warn": []

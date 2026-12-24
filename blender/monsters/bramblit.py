@@ -219,7 +219,7 @@ HEART = [(0, .26), (.12, .60), (.28, .92), (.42, 1), (.58, .90), (.75, .62), (.9
 
 
 def blade(path, w, up=(0, 0, 1), prof=LEAF, cup=.5, thick=.02, n=14, cols=('#3f9a35', '#9bd84f'), rib=None, edge=None, vein=None,
-          veins=4, slant=.55, back=None, backrib=None, fine=True, cling=None, wave=0, wavy=0, ribh=.5, mat='skin', tip=1.5, flatten=0.0):
+          veins=4, slant=.55, back=None, backrib=None, fine=True, cling=None, wave=0, wavy=0, ribh=.5, mat='skin', tip=1.5, flatten=0.0, sheet=False):
     """A leaf or petal along `path`, half as wide as w, its upper side towards `up`. cup (radians) bends the sides up.
     cols: root and tip; rib, edge, vein: colours of the lines on it (all follow the mesh, so they are crisp).
     cling=(field, fn(u, v) -> height) lays it on a body. back: colours (root, tip) of the under side."""
@@ -256,6 +256,8 @@ def blade(path, w, up=(0, 0, 1), prof=LEAF, cup=.5, thick=.02, n=14, cols=('#3f9
         vs = [0, .26, .52, .78, .93, 1] if fine else [0, .40, .78, 1]
     if edge:
         vs = (vs[:-2] if fine else vs[:-1]) + ([.80, .88, 1] if fine else [.80, .88, 1])
+    if sheet:
+        vs = [0, .60, 1]
     vs = np.array([-q for q in vs[:0:-1]] + vs)
     m_ = len(vs)
     rings, cl, uv = [], [], []
@@ -285,7 +287,7 @@ def blade(path, w, up=(0, 0, 1), prof=LEAF, cup=.5, thick=.02, n=14, cols=('#3f9
             top = top + thick * ribh * np.exp(-(vs / .12) ** 2) * np.minimum(ww / (w * .2 + 1e-9), 1)
         P1 = p + nn * top[:, None]
         P0 = p - nn * (th * e + (thick * ribh * np.exp(-(vs / .12) ** 2) * np.minimum(ww / (w * .2 + 1e-9), 1) if rib else 0))[:, None]
-        rings.append(np.vstack([P1, P0[-2:0:-1]]))
+        rings.append(P1 if sheet else np.vstack([P1, P0[-2:0:-1]]))
         base = ramp(u, (0, cols[0]), (1, cols[1]))
         if vein:
             base = base * (1 - ri) + rgb(vein) * ri
@@ -299,9 +301,15 @@ def blade(path, w, up=(0, 0, 1), prof=LEAF, cup=.5, thick=.02, n=14, cols=('#3f9
         if rib:
             k = smoothstep(a, .105, .052)[:, None] * smoothstep(-u, -.97, -.8)[:, None] * .8
             bk = bk * (1 - k) + rgb(backrib or rib) * k
-        cl.append(np.vstack([base, bk[-2:0:-1]]))
-        uv.append(np.concatenate([u, u[-2:0:-1]]))
+        cl.append(base if sheet else np.vstack([base, bk[-2:0:-1]]))
+        uv.append(u if sheet else np.concatenate([u, u[-2:0:-1]]))
     k = len(rings[0])
+    if sheet:                                               # one skin only, whose rim dips into what it lies on
+        g = Geo(np.vstack(rings), [(i * k + j, i * k + j + 1, i * k + k + j + 1, i * k + k + j) for i in range(len(rings) - 1) for j in range(k - 1)],
+                np.column_stack([np.vstack(cl), np.ones(k * len(rings))]), mat, 180)
+        if g.normals()[len(g.v) // 2] @ (slope(cling[0], g.v[len(g.v) // 2][None])[0] if cling else U[len(U) // 2]) < 0:
+            g.f = [q[::-1] for q in g.f]
+        return tidy(g)
     last = at(C, np.array([1.0]))
     if cling:
         last = onto(cling[0], last, cling[1](np.array([1.0]), np.array([0.0])))
@@ -381,12 +389,12 @@ def drop(r, col='#d8fbff', deep='#7fd8f0', mat='gem'):
     return tidy(g.use(mat, 180))
 
 
-def eyeball(r, iris, pupil='#1c1022', white='#fffdf6', size=1.0, rim=None, seg=32, flat=.72, oval=1.0, slit=1.0, shine=True):
+def eyeball(r, iris, pupil='#1c1022', white='#fffdf6', size=1.0, rim=None, seg=32, flat=.72, oval=1.0, slit=1.0, shine=True, half=False):
     """A clean round eye that looks along -Y: white, iris with a light lower half, pupil and two highlights."""
     a_i, a_p = .98 * size, .50 * size
     A = [0, .22 * size, a_p - .03, a_p + .03, a_i * .72, a_i - .07, a_i - .02, a_i + .04, 1.2 * max(size, 1), 1.55, 2.1, 2.7]
-    A = sorted({round(min(q, 3.0), 3) for q in A}) + [math.pi]
-    prof = [(math.sin(q) if 0 < q < math.pi else 0, math.cos(q)) for q in A]
+    A = sorted({round(min(q, 3.0), 3) for q in A if not half or q < 1.8}) + [math.pi]
+    prof = [(math.sin(q) if 0 < q < math.pi else 0, math.cos(q) if q < math.pi or not half else math.cos(A[-2]) - .02) for q in A]
     g = lathe(prof, seg, sharp=180)
     ang = np.arccos(np.clip(g.v[:, 2] / (np.linalg.norm(g.v, axis=1) + 1e-9), -1, 1))
     lo = smoothstep(-np.where(True, g.v[:, 1], 0), -.5, .6)          # after the turn below, y becomes height
@@ -532,6 +540,8 @@ class Stage:
             c = {n: pchip_(a, b, float(f)) for n, (a, b) in tr.items()}
             if extra:
                 extra(f, c)
+            if s.st is None and f == 0:                # every later clip starts and ends in the first pose of idle
+                first = c
             s.over = 0
             bodies.append(s.solve(c))
             worst = max(worst, (s.over, f))
@@ -539,7 +549,7 @@ class Stage:
             print(f'  {name}: a limb is {worst[0]:.2f} m too short at frame {worst[1]}')
         s.swing(bodies, L, loop)
         if s.st is None:
-            s.st = bodies[0]
+            s.st, s.base = bodies[0], first
             s.m.stance({b: dict(rot=_e(s.st['q'][b]), loc=tuple(s.st['l'][b]), scale=s.st['s'].get(b, 1)) for b in s.main})
         S = s.st
         if not loop:                               # hand over to the idle clip without a jump
@@ -554,7 +564,7 @@ class Stage:
             out[f] = {b: dict(rot=_e(B['q'][b] @ S['q'][b].inverted()), loc=tuple(B['l'][b] - S['l'][b]), scale=B['s'].get(b, 1)) for b in s.main}
         for b, a0, a1, g in (fx(bodies) if fx else ()):
             H = np.array(s.H[b])
-            for f in range(max(a0, 1), min(a1, L - 1) + 1):
+            for f in range(max(a0, 0 if name == 'summon' else 1), min(a1, L - 1) + 1):          # an entrance may open on an effect
                 if loop and f % 2:
                     continue
                 p, r, z = g(f, (f - a0) / max(a1 - a0, 1))
@@ -640,8 +650,8 @@ def halo(R, r, col, alpha=.95, seg=48, sides=7, flat=1.0):
     return ring(R, r, seg, sides, sharp=180).scale(1, 1, flat).paint(col, alpha=alpha).use('fx')
 
 
-def orb(r, col, alpha=.9, hot=None):
-    g = ball(r, 24, 16).paint(col, alpha=alpha).use('fx', 180)
+def orb(r, col, alpha=.9, hot=None, seg=18):
+    g = ball(r, seg, seg * 3 // 5).paint(col, alpha=alpha).use('fx', 180)
     if hot:
         g.tint(hot, lambda v, n: smoothstep(n[:, 2] - n[:, 1] * .6, .2, 1.0))
     return g
@@ -1107,6 +1117,41 @@ def defend_fx(B):
     return out
 
 
+# The entrance: a closed rose bursts open, he leaps out of it, the whip cracks once round him, and he lands on guard.
+SUM = {
+    0: {**ball_}, 13: {**ball_},
+    16: {**ball_, 'go#': (.76,), 'hips@': (0, .10, -.165)},
+    20: {'go#': (.94,), 'go@': (0, .02, .22), 'go': (0, 0, -60), **fly, **back, 'chest': (-8, 0, 0), 'lid.L': (0, 0, 0), 'lid.R': (0, 0, 0), 'tail': (0, 0, 0)},
+    26: {'go#': (1.0,), 'go@': (0, 0, .62), 'go': (0, 0, -210), **tuck, 'hips': (-6, 0, 0), 'chest': (-10, 0, 0), 'head': (-14, 0, 0), **lr('arm1', 0, -34, -20), **lr('arm2', 0, -14, 0), **lr('ear1', 4, 14, 0), **lr('ear2', 0, 0, 0), **lr('ear3', 0, 0, 0)},
+    33: {'go@': (0, 0, 0), 'go': (0, 0, -360), **crouch, 'hips@': (0, .02, -.095)},
+    37: {'go@': (0, 0, 0), 'go': (0, 0, -360), **crouch, 'head': (-34, 0, 6)},
+    45: {'go': (0, 0, -360), 'hips@': (0, .02, .01), 'hips': (2, 0, -12), 'chest': (-2, 0, -8), 'head': (-26, 0, 18), '>leg.L': (.165, -.03, .065, 8, 0, 0), '>leg.R': (-.175, .13, .065, -26, 0, 0), 'arm1.L': (0, 4, -56), 'arm2.L': (-20, -52, -38), 'arm1.R': (0, 6, 44), 'arm2.R': (-30, 50, 40), **lr('ear1', -4, 12, 0)},
+    56: {'go': (0, 0, -360)},
+}
+
+
+def summon_fx(B):
+    out = []
+    for i in range(11):
+        inn = i < 5
+        a = 360 * (i / 5 if inn else (i - 5 + .5) / 6) + (0 if inn else 6)
+        e0 = 14 + (0 if inn else -2) + (i % 3) * .5
+
+        def g(f, t, a=a, e0=e0, inn=inn):
+            op = 76 * float(smoothstep(f, e0, e0 + 6)) + (0 if inn else 4) - 4 * math.exp(-((f - 11) / 1.8) ** 2)
+            return (0, .03, .03), Quaternion((0, 0, 1), math.radians(a)) @ Quaternion((1, 0, 0), math.radians(op)), 1 - float(smoothstep(f, 26, 36))
+        out.append((f'fx_rose{i}', 0, 36, g))
+    size = lambda f: lerp(f, (22, 25, 29, 33, 37, 41), (.05, .55, .95, 1.0, .9, .04))
+    yaw = lambda f: lerp(f, (22, 26, 33, 37, 41), (-300, -190, 0, 30, 42))
+    C = lambda f: np.array(B[f]['X']['go']) + (0, 0, .30)
+    return out + [('fx_ward', 0, 37, lambda f, t: ((0, .02, 0), (0, 0, 0), 1 - float(smoothstep(f, 27, 37)))),
+                  ('fx_whip', 22, 41, lambda f, t: (C(f), (6 * math.sin(f), 0, yaw(f)), size(f))),
+                  ('fx_whip2', 25, 37, lambda f, t: (C(f), (0, 0, yaw(f) - 4), size(f) * (1 if f < 35 else (38 - f) / 3.2))),
+                  ('fx_glow', 33, 43, lambda f, t: ((0, 0, .06), (0, 0, 0), (.7 + .8 * t ** .6) * (1 - float(smoothstep(t, .65, 1))))),
+                  ('fx_puff0', 33, 45, lambda f, t: ((0, 0, .05 + .3 * t - .2 * t * t), (0, 0, 120 * t), (.7 + 1.2 * t ** .5) * (1 - float(smoothstep(t, .6, 1)))))]
+
+
+S.clip('summon', 56, SUM, fx=summon_fx)
 S.clip('defend', 62, DEF, fx=defend_fx, guard=(13, 43))
 
 if __name__ == '__main__':
