@@ -1,0 +1,53 @@
+{
+  "slug": "corallance",
+  "name": "Corallance, Seahorse Squire",
+  "deck": "Fish",
+  "attribute": "WATER",
+  "type": "Fish",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1500,
+  "accent": "#5fe6e0",
+  "range": "melee",
+  "reach": 3.7,
+  "lore": "He has asked every king of the seven currents for a knighthood, and been told each time to grow. He has not grown, and there are now five kings.",
+  "model": "corallance.glb",
+  "art": "corallance_art.png",
+  "tris": 116846,
+  "bones": 80,
+  "size": [
+    1.19,
+    1.81,
+    1.8
+  ],
+  "min": [
+    -0.46,
+    -1.38,
+    -0.02
+  ],
+  "max": [
+    0.73,
+    0.43,
+    1.78
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.467
+      ]
+    }
+  },
+  "_warn": []
+}
