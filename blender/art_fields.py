@@ -453,9 +453,9 @@ def fish():
     for k, (a, w) in enumerate(((-1.0, .8), (-.55, .5), (.5, .6), (.95, .9))):
         d = V3((math.sin(a), -.45, -math.cos(a))); shaft(top + d * 4 + V3((0, -3, 0)), top + d * 15 + V3((0, -3, 0)), w * .4, w * 2.0, '#a8f4ff', .16)
     terrain(lambda X, Y: .10 * bumps(X, Y, .8, 2) + .03 * np.sin(X * 6 + 3 * bumps(X, Y, .5, 7)), stone('sand', '#4f7f84', '#7fa8a0', .9, 1.2, .3, cracks=0), (-14, 14), (-6, 22), 200)
-    hero('corallance', 'summon', 1.26, at=(-.2, 0, -.03), face=26, size=1.1, glow=.5)
+    nod(stand(hero('corallance', 'summon', 1.26, face=30, size=1.42, glow=.5), -.55, -.1, -.04), 24)
     lamp('SPOT', (.6, 4, 9), '#c4faff', 70, to=(0, 0, 1), size=.4, angle=30)
-    lamp('AREA', (-3.0, -3.6, 1.4), '#bff0ff', 3.0, to=(0, 0, 1.0), size=2)
+    lamp('AREA', (-3.0, -3.6, 1.4), '#bff0ff', 2.4, to=(-.5, 0, 1.2), size=2)
     g, q = Geo(), np.random.RandomState(12)  # a swarm, tiny beside him
     for _ in range(46):
         a = q.uniform(0, TAU); p = np.array((4.6 * math.cos(a) + q.normal(0, .5) + .2, 8 + q.normal(0, .8), 7.6 + 2.0 * math.sin(a) + q.normal(0, .35))); z = q.uniform(.15, .27); t = V3((-math.sin(a), .2, math.cos(a) * .5)).normalized()
