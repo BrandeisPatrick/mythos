@@ -956,12 +956,14 @@ NBODY = sum(len(q) - 2 for g in m.parts for q in g.f)
 
 WHITE, HOT, SUN, AMB = '#fffdf2', '#ffe88a', '#ffc21a', '#ff9410'
 FO = (AX, AY, .8)  # hidden effects wait here, inside the shell
-FXB = {}
+FXB, UPRIGHT = {}, set()  # the bones of upright effects run along +Z
 
 
 def fxb(name, up=False):
     B(name, FO, tuple(np.add(FO, (0, 0, .3) if up else (0, -.3, 0))), 'root')
     FXB[name] = []
+    if up:
+        UPRIGHT.add(name)
     return FXB[name]
 
 
@@ -1129,7 +1131,7 @@ def apply(P, s):
     for e in s['fx']:
         b, pos, R, sc = e(P) if callable(e) else e
         P.world(b, V(*pos), R)
-        P.scale[b] = sc
+        P.scale[b] = sc if np.isscalar(sc) or b not in UPRIGHT else (sc[0], sc[2], sc[1])  # sc is width, depth, height
 
 
 def add(s, k, *d):
@@ -1303,9 +1305,53 @@ def defend(s, f, L):
         fx(('fx_ripple', c + V(0, -.05, .05), rot3(-40), (z, 1, z)))
 
 
+def summon(s, f, L):
+    """The door opens: the anvil claw swings aside and comes down, the crab climbs out under its tower, the lamp wakes."""
+    k = pchip(f, {0: 1, 13: 1, 18: 1.05, 36: -.16, 44: .04, 50: 0, L: 0})
+    kk = pchip(f, {0: 1, 13: 1, 36: 0, L: 0})
+    proud = pchip(f, {0: 0, 34: 0, 42: 1, 48: 1, 60: 0, L: 0})
+    for i, q in enumerate(('a.L', 'a.R', 'b.L', 'b.R')):
+        t0 = 14 + 3 * i
+        home = list(s['foot'][q][:2])
+        s['foot'][q][:2] = TUCK[q]
+        step(s, q, f, t0, t0 + 8, (home[0] - TUCK[q][0], home[1] - TUCK[q][1]), .30)
+        dust(s, q, s['foot'][q], f, t0 + 7, t0 + 17, .8)
+    s['shell'] = [0, .02 - .05 * kk + .05 * proud, .10 - .16 * k, -3 + 1 * kk - 6 * proud, 0, 3 - 3 * kk]
+    s['tower'] = [3 * jolt(f, 36, 6, 9) * (1 - ramp(f, 50, L)), 0, 0]
+    s['body'] = [.05 * kk, .36 * kk - .05 * proud, .03 - .20 * k + .04 * proud, -3 - 2 * kk - 8 * proud, 0, 5 - 5 * kk]
+    s['lid'] = pchip(f, {0: 52, 22: 52, 27: 6, 40: 14, 52: 0, L: 0})
+    s['eye'] = [pchip(f, {0: 0, 26: 0, 32: -18, 40: 14, 50: 0, L: 0}), 8 * kk]
+    s['stalk'] = [4 - 30 * kk + 8 * proud, -8 * kk]
+    s['jaw'] = 18 * proud
+    s['feel'] = [-34 * kk + pchip(f, {0: 0, 32: 0, 39: 16, 46: -10, 54: 0, L: 0}), 22 * kk, 0]
+    e = pchip(f, {0: 1, 12: 1, 27: 0, L: 0})
+    up = pchip(f, {0: 0, 12: 0, 25: 1, 28: .95, 33: 0, L: 0})
+    s['wrist']['.L'] = [.78 - .16 * e, -1.10 - .10 * e, .80 + .02 * e + .34 * up]
+    s['claw']['.L'] = (rot3(6 - 34 * up, 0, -8), rot3(74) @ rot3(0, 0, -90), e)
+    s['pinch']['.L'] = 7 - 7 * e + 28 * up
+    if f > 32:
+        dust(s, 'claw', (.86, -1.75), f, 32.5, 46, 1.9)
+    e2 = pchip(f, {0: 1, 16: 1, 30: 0, L: 0})
+    s['wrist']['.R'] = [-.72 + .26 * e2, -1.18 + .28 * e2, .92 - .46 * e2 + .16 * proud]
+    s['claw']['.R'] = (rot3(4 - 16 * proud, -10, 14), rot3(0, 0, 58), e2)
+    s['pinch']['.R'] = 6 - 5 * e2 + 20 * proud
+    s['lamp'] = 20 + pchip(f, {0: 0, 24: 0, 34: 150, 50: 640, 58: 720, L: 720})
+    fx = s['fx'].append
+    LP = lambda P: P.d('lamp') @ V(*LAMP)
+    if 27 < f < 59:
+        z = pchip(f, {27: .05, 36: 1.0, 41: 1.35, 50: 1.2, 59: .04})
+        fx(lambda P: ('fx_ray', LP(P), rot3(0, 0, s['lamp']), (.75 + .3 * z, z, .75 + .3 * z)))
+        g = min(1.3, z) * (1.06 if f % 2 else .95)
+        fx(lambda P: ('fx_glint', LP(P), rot3(0, 13 * f, 20 * f), (g, g, g)))
+    if f < 30:  # sea fog lies round the shell and draws away
+        z = pchip(f, {0: .80, 12: .84, 30: 1.15})
+        h = pchip(f, {0: .85, 14: .85, 30: .03})
+        fx(('fx_fog', V(-.05, -.12, 0), rot3(0, 0, 2 * f), (z, z, h)))
+
+
 def poser(P, clip, f, L):
     s = ready()
-    dict(idle=idle, attack=attack, defend=defend)[clip](s, f, L)
+    dict(idle=idle, attack=attack, defend=defend, summon=summon)[clip](s, f, L)
     apply(P, s)
 
 
@@ -1313,6 +1359,7 @@ m.poser = poser
 m.clip('idle', 90, {}, loop=True)
 m.clip('attack', 76, {}, hit=HIT)
 m.clip('defend', 68, {}, guard=(14, 51))
+m.clip('summon', 63, {})
 
 if __name__ == '__main__':
     print('body triangles', NBODY, 'effects', {n: sum(len(q) - 2 for g in gs for q in g.f) for n, gs in FXB.items()})
