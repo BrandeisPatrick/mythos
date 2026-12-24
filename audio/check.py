@@ -53,11 +53,11 @@ def effects(out, pool):
 def piece(n, file):
     x = read(DIR / 'music' / f'{n}.mp3'); p = int(PAD * SR); L = loop_length(n); y = x[:, p:p + L]; s = shares(y); st = windows(np.concatenate([y, y[:, :3 * SR]], 1), 3, .5)[:-6]; q = sharp(y)
     turn = np.concatenate([y[:, -2 * SR:], y[:, :2 * SR]], 1); m = 2 * SR; d = np.abs(np.diff(turn, axis=1)).max(0); step = d[m - 3:m + 3].max() / np.percentile(d, 99.9)  # 1: as big as the biggest normal step
-    look = lambda z: np.log10(np.abs(np.fft.rfft(z * np.hanning(4096)))[4:400] + 1e-3); jump = lambda i: 20 * np.abs(look(turn[0, i - 4096:i]) - look(turn[0, i:i + 4096])).mean()
+    look = lambda z: np.log10(np.abs(np.fft.rfft(z * np.hanning(4096)))[4:400] + 1e-3); w = np.concatenate([y[0], y[0, :8192]]); jump = lambda i: 20 * np.abs(look(np.roll(y[0], 4096)[i:i + 4096]) - look(w[i:i + 4096])).mean(); bars = [jump(int(L * k / 8)) for k in range(1, 8)]
     fig, ax = plt.subplots(3, 1, figsize=(17, 8), height_ratios=[1, 2.2, 1.2]); t = np.arange(L) / SR; ax[0].plot(t[::20], y[0, ::20], lw=.3); ax[0].set_ylim(-1, 1); b = ax[0].twinx(); b.plot(np.arange(st.size) * .5 + 1.5, st, 'r', lw=1); b.set_ylim(-40, -10); ax[0].set_title(n); spec(ax[1], y)
     ax[2].plot((np.arange(turn.shape[1]) - m) / SR, turn[0], lw=.3); ax[2].axvline(0, color='r', lw=.5); ax[2].set_title('across the seam', fontsize=7); i = ax[2].inset_axes([.78, .55, .2, .42]); i.plot(turn[0, m - 300:m + 300], lw=.7); i.axvline(300, color='r', lw=.5); i.set_xticks([]); i.set_yticks([])
     fig.tight_layout(); fig.savefig(file, dpi=65); plt.close(fig)
-    return L / SR, f'{n:10} {L / SR:7.3f} {lufs(y):6.1f}  {np.percentile(st, 5):5.1f} .. {np.percentile(st, 95):5.1f}  {peak(x):6.1f}  {abs(y.mean()):.5f}   ' + ' '.join(f'{v:4.0f}' for v in s) + f'  {lufs(band(y, 350)) - lufs(y):5.1f}   {step:4.2f}  {jump(m):4.1f} dB (elsewhere {np.median([jump(i) for i in range(8000, 4 * SR - 8000, 7001)]):4.1f})' + (f'   {q[0]:5.0f} {q[1]:4.0f} {q[2]:5.0f}' if q[0] else '')
+    return L / SR, f'{n:10} {L / SR:7.3f} {lufs(y):6.1f}  {np.percentile(st, 5):5.1f} .. {np.percentile(st, 95):5.1f}  {peak(x):6.1f}  {abs(y.mean()):.5f}   ' + ' '.join(f'{v:4.0f}' for v in s) + f'  {lufs(band(y, 350)) - lufs(y):5.1f}   {step:4.2f}  {jump(0):4.1f} dB (other phrase beginnings {min(bars):4.1f} .. {max(bars):4.1f})' + (f'   {q[0]:5.0f} {q[1]:4.0f} {q[2]:5.0f}' if q[0] else '')
 
 
 def pieces(out, pool):
