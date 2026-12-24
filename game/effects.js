@@ -3,31 +3,31 @@
 //       | fall (it falls in battle) | turn (your turn begins) | stand (as long as it lies open on the field)
 export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
-  quarrix: 'fall call 1400', frostvane: 'come tire', dravenna: 'stand pierce', shenlao: 'turn burn 300', cindermaw: 'come row 1', tricoryx: 'stand hard',
+  quarrix: 'fall call 1400', frostvane: 'come tire', dravenna: 'stand pierce', shenlao: 'turn burn 300', cindermaw: 'come row 1', tricoryx: 'stand hard', embrath: 'win burn 400', scorvane: 'flip burn 800',
   // Magician
-  morelin: 'fall avenge', pyrelle: 'come burn 300', ozymar: 'come kill 1800', kaleida: 'stand hard', vesper: 'come draw 1', bibliarch: 'turn draw 1',
+  morelin: 'fall avenge', pyrelle: 'come burn 300', ozymar: 'come kill 1800', kaleida: 'stand hard', vesper: 'come draw 1', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire',
   // Fish
-  razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'turn raise',
+  razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'turn raise', nerivane: 'win draw 1', abyssel: 'flip return',
   // Tech
-  voltlynx: 'come burn 500', apix: 'come draw 1', arachnode: 'come row 1', kaizuro: 'stand pierce', nullblade: 'hurt drop', ignis07: 'win burn 500', tyrannode: 'stand dread 200',
+  voltlynx: 'come burn 500', apix: 'come draw 1', arachnode: 'come row 1', kaizuro: 'stand pierce', nullblade: 'hurt drop', ignis07: 'win burn 500', tyrannode: 'stand dread 200', ronix: 'come tire', bulwarq: 'flip burn 800',
   // Sports
-  kitsune: 'come draw 1', boundra: 'stand pierce', strikara: 'hurt burn 500', slapshot: 'stand hard', clobberack: 'come kill 1800', gridrhino: 'win grow 500', uppercroc: 'come burn 800',
+  kitsune: 'come draw 1', boundra: 'stand pierce', strikara: 'hurt burn 500', slapshot: 'stand hard', clobberack: 'come kill 1800', gridrhino: 'win grow 500', uppercroc: 'come burn 800', volleira: 'win burn 500',
   // Myth
-  gargolet: 'fall call 1800', heliandros: 'come heal 500', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'come kill 1800',
+  gargolet: 'fall call 1800', heliandros: 'come heal 500', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'come kill 1800', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1',
   // Undead
-  skullip: 'fall draw 1', wraithel: 'come drop', gravemir: 'flip raise', mortiva: 'come raise', hollowmere: 'win grow 300', mammorth: 'stand pierce', charonyx: 'win raise',
+  skullip: 'fall draw 1', wraithel: 'come drop', gravemir: 'flip raise', mortiva: 'come raise', hollowmere: 'win grow 300', mammorth: 'stand pierce', charonyx: 'win raise', knellis: 'fall weaken 400', ossuard: 'fall raise',
   // Garden
-  mantissa: 'stand pierce', bramblit: 'fall burn 500', pollenna: 'flip draw 1', rosabriar: 'hurt heal 500', snaptrix: 'flip kill 2200', scarabront: 'stand hard', sylvagrand: 'turn heal 500',
+  mantissa: 'stand pierce', bramblit: 'fall burn 500', pollenna: 'flip draw 1', rosabriar: 'hurt heal 500', snaptrix: 'flip kill 2200', scarabront: 'stand hard', sylvagrand: 'turn heal 500', thornwick: 'win heal 500',
   // Dino
-  pipraptor: 'fall call 1800', ankylord: 'stand hard', tarrok: 'come raise', pterastorm: 'come row 1', tricerion: 'stand aura 200', spinarok: 'win grow 300',
+  pipraptor: 'fall call 1800', ankylord: 'stand hard', tarrok: 'come raise', pterastorm: 'come row 1', tricerion: 'stand aura 200', spinarok: 'win grow 300', karnoth: 'hurt burn 300', stegorin: 'flip weaken 400',
   // Shadow
-  inkit: 'flip draw 1', tanukage: 'fall call 1600', shizuren: 'hurt drop', gekkora: 'come burn 300', corvaine: 'stand dread 100', onibara: 'come kill 1800',
+  inkit: 'flip draw 1', tanukage: 'fall call 1600', shizuren: 'hurt drop', gekkora: 'come burn 300', corvaine: 'stand dread 100', onibara: 'come kill 1800', hayabane: 'stand pierce', chochinra: 'flip drop',
   // Candy
-  jellop: 'flip weaken 400', pretzelot: 'come heal 500', macarella: 'flip return', soufflara: 'come burn 800', torteron: 'stand dread 200',
+  jellop: 'flip weaken 400', pretzelot: 'come heal 500', macarella: 'flip return', soufflara: 'come burn 800', torteron: 'stand dread 200', sorbelle: 'come tire', nougarde: 'stand hard',
   // Clockwork
-  tickit: 'fall draw 1', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'come row 1', boilerheart: 'win burn 300',
+  tickit: 'fall draw 1', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'come row 1', boilerheart: 'win burn 300', fusilex: 'come burn 400', pendulux: 'flip tire',
   // Arcade
-  joystrix: 'come draw 1', glitchara: 'come drop', blockard: 'fall call 1700', vectorion: 'come burn 800', hiscorion: 'come kill 2400',
+  joystrix: 'come draw 1', glitchara: 'come drop', blockard: 'fall call 1700', vectorion: 'come burn 800', hiscorion: 'come kill 2400', parryx: 'win draw 1', galaxira: 'come row 1', cabinox: 'flip burn 800',
 }).map(([slug, line]) => { const [when, deed, n] = line.split(' '); return [slug, { when, deed, n: +n || 0 }]; }));
 
 const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins' };
