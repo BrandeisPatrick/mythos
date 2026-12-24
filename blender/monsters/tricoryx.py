@@ -337,7 +337,7 @@ for q in (1, -1):
              tube([s(A1), s((1.29, -.44, .60)), s(A2)], [.19, .175, .135], 24),
              tube([s((.45, 1.10, 1.0)), s(L0), s((1.0, .98, 1.02)), s(L1)], [.40, .40, .30, .21], 24),
              tube([s(L1), s((1.31, 1.05, .62)), s(L2)], [.21, .19, .145], 24)]
-soft.append(tube(TAIL[:4], [.32, .245, .20, .175], 24))
+soft.append(tube(TAIL[:4], [.32, .243, .165, .10], 24))
 body = fuse(soft, voxel=.036, smooth=8, tris=8000)
 BB = ['hips', 'spine', 'chest', 'tail1', 'tail2', 'tail3', 'cn1', 'ln1', 'rn1'] + [f'{b}.{q}' for b in ('arm1', 'arm2', 'leg1', 'leg2') for q in 'LR']
 m.add(hide(body), bones=BB, power=6)
@@ -406,7 +406,7 @@ for k in 'clr':
         t = i / (N - 1)
         g.use('skin').surface('smooth', 1, .1).paint(mix(LIME, CREAM, 1 - t))
         g.tint(ACID, smoothstep(t, .35, 1) * .9 * np.ones(len(g.v)))
-        one(b[min(int(v), 4)], g)
+        m.add(g, bones=['chest'] + b + [k + 'head'], power=6)
     M_ = 8
     for i in range(M_):
         v = 4.55 - (4.55 - .75) * i / (M_ - 1)
@@ -696,7 +696,7 @@ def pose(hips=(0, 0, 0), rot=(0, 0, 0), chest=(0, 0, 0), **heads):
 
 
 # ================================================================ effects
-TIP = dict(c=('#e2f21a', '#fbff9a'), l=('#35c81e', '#a8ff5a'), r=('#b41fb8', '#ff86ee'))
+TIP = dict(c=('#c8d80c', '#f2f77c'), l=('#3f9c24', '#a6e45c'), r=('#9c1c9c', '#ea7ad6'))
 
 
 def fxgeo(v, f, col, al):
@@ -717,7 +717,7 @@ def shine(g, a, b, dark, al=.96):
     return g
 
 
-DARK = dict(c='#7f9a00', l='#0c6a2c', r='#4c0a62')
+DARK = dict(c='#7f9a00', l='#0d5230', r='#4c0a62')
 FIRE = dict(c=(V(0, -.62, -.42), None, 40), l=(V(-.62, -.52, -.28), None, 42), r=(V(.40, -.30, -.12), None, 38))
 KNOT, GOAL = V(0, -4.15, 1.80), V(0, -6.55, 1.25)
 aim_ = {k: unit(KNOT - (HOME[k][0] + FIRE[k][0])) for k in 'clr'}
