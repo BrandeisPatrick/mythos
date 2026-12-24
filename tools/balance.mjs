@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..'), arg = process.argv.slice(2), opt = (k, v) => arg.find((x) => x.startsWith(`${k}=`))?.slice(k.length + 1) ?? v;
 const N = +opt('n', 60), plan = arg.includes('plan'), S = +opt('seed', 1);
-const { Duel, buildDeck, think, STYLES } = await import(path.resolve(root, opt('rules', 'game/rules.js')));
+const { Duel, buildDeck, think, reply, STYLES } = await import(path.resolve(root, opt('rules', 'game/rules.js')));
 const pick = ({ slug, deck, level, atk, defense }) => ({ slug, deck, level, atk, defense });
 const cards = JSON.parse(fs.readFileSync(`${root}/assets/monsters/index.json`)).filter((c) => c.web || plan).map(pick);
 if (plan) {
@@ -24,7 +24,7 @@ let first = 0, all = 0, back = 0;
 for (const [i, a] of names.entries()) for (const [j, b] of names.entries()) {
   if (a === b || (!only.includes(a) && !only.includes(b))) continue;
   for (let k = 0; k < N; k++) {
-    const d = new Duel(cards, buildDeck(of(a), a), buildDeck(of(b), b), S * 1e6 + k * 7919 + i * 131 + j * 17, [a, b]), low = [0, 0];
+    const d = new Duel(cards, buildDeck(of(a), a), buildDeck(of(b), b), S * 1e6 + k * 7919 + i * 131 + j * 17, [a, b]), low = [0, 0]; if (reply) d.minds = [reply, reply];
     let last = d.begin(), steps = 0;
     while (d.winner === null) {
       const f = think(d); last = f ? f() : d.finish();
