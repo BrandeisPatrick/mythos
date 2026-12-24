@@ -534,7 +534,7 @@ def fxart(rows, p, d, tones):
             on = lambda y, x: 0 <= y < n and 0 <= x < w and rows[y][x] == 'X'
             if ch == 'X':
                 vis = (not on(i, j - 1), not on(i, j + 1), not on(i - 1, j), not on(i + 1, j), True, True)
-                out.append(fxblock((p, p, d), (*tones[:3], tones[0]), p * .12, vis=vis, at=((j - (w - 1) / 2) * p, (i - (n - 1) / 2) * p, 0)))
+                out.append(fxblock((p, p, d), (*tones[:3], tones[0]), .002, vis=vis, at=((j - (w - 1) / 2) * p, (i - (n - 1) / 2) * p, 0)))
     g = out[0]
     for q in out[1:]:
         g = g + q
@@ -562,14 +562,14 @@ for i in range(NB):
         r = .42 if big else .36
         parts.append(fxblock(.15 if big else .11, (ROSE if a % 2 else SKY), .02, (r * math.cos(t), 0, r * math.sin(t))))
     fxbone(f'fx_beam{i + 1}', *parts)
-STAR = ['...X...', '...X...', 'XXXXXXX', '.XXXXX.', '..XXX..', '.XX.XX.', '.X...X.']
+STAR = ['....X....', '...XXX...', '...XXX...', 'XXXXXXXXX', '.XXXXXXX.', '..XXXXX..', '.XXXXXXX.', '.XXX.XXX.', '.X.....X.']
 fxbone('fx_muzzle', *[fxblock(q, SUN, .03) for q in ((1.3, .16, .16), (.16, .16, 1.3))], fxblock((.62, .2, .62), ICE, .05))
 fxbone('fx_flash', *[fxblock(q, SUN, .05) for q in ((2.6, .3, .3), (.3, 2.6, .3), (.3, .3, 2.2))], fxblock((1.5, .8, .8), SUN, .08), fxblock((.8, 1.5, .8), SUN, .08), fxblock(1.0, ICE, .09))
 NC, NS = 16, 8
 for i in range(NC):
     fxbone(f'fx_cube{i + 1}', fxblock((.34, .26, .20, .30)[i % 4], (SKY, SUN, ROSE, SKY)[i % 4], .035))
 for i in range(NS):
-    fxbone(f'fx_star{i + 1}', fxart(STAR, (.12, .09)[i % 2], .14, SUN if i % 4 < 2 else ROSE if i % 4 == 2 else SKY))
+    fxbone(f'fx_star{i + 1}', fxart(STAR, (.095, .072)[i % 2], .14, SUN if i % 4 < 2 else ROSE if i % 4 == 2 else SKY))
 for n, tones, w in (('fx_ground1', SUN, 24), ('fx_ground2', SKY, 16)):
     parts = []
     for i in range(w):  # a square ring of blocks on the floor
@@ -771,7 +771,7 @@ def attack(P, s, f, L):
         for i in range(NS):
             a = 2 * math.pi * i / NS + .39
             r = (1.0 + .45 * (i % 2)) * e
-            P.world(f'fx_star{i + 1}', TARGET + V((math.cos(a) * r, math.sin(a) * r, .25 + (.95 + .4 * (i % 2)) * e - .5 * t * t)), rot3(0, 0, 45 * round(4 * e) + 45 * i))
+            P.world(f'fx_star{i + 1}', TARGET + V((math.cos(a) * r, math.sin(a) * r, .25 + (.95 + .4 * (i % 2)) * e - .5 * t * t)), rot3(0, 0, 225 + 90 * round(3 * (1 - e))))  # they come to rest upright
             P.scale[f'fx_star{i + 1}'] = min(1, t * 6) * (1 - float(smoothstep(t, .85, 1.2)))
         for n, r, t0 in (('fx_ground1', 1.75, 0), ('fx_ground2', 1.25, .15)):
             q = (t - t0) / .8
