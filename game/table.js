@@ -6,6 +6,7 @@ import { monsterSigns, signs, spellSigns, waySigns } from '../viewer/signs.js';
 import { EFFECTS, effectText } from './effects.js';
 import { createWorld, role } from './world.js';
 import { createLog } from './log.js';
+import { sound } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((ok) => setTimeout(ok, (ms * pace) / set.speed));
@@ -17,11 +18,15 @@ const s = (p) => (p === ME ? 0 : 1), world = createWorld($('view'));
 const ROWS = {
   cam: ['Camera', 'film', [['smart', 'Auto', 'Close for key moments'], ['film', 'Close', 'Always close'], ['board', 'Board', 'Board only']]],
   speed: ['Speed', 'speed', [[1, '1×'], [1.5, '1.5×'], [2, '2×']]],
+  fx: ['Sound', 'sound', [[0, 'Off'], [0.45, 'Soft'], [0.8, 'Full']]],
+  music: ['Music', 'music', [[0, 'Off'], [0.25, 'Soft'], [0.5, 'Full']]],
   gfx: ['Graphics', 'gfx', [['low', 'Light'], ['auto', 'Auto'], ['high', 'Best']]],
 };
-const set = { cam: 'smart', speed: 1, gfx: 'auto' };
+const set = { cam: 'smart', speed: 1, gfx: 'auto', fx: 0.8, music: 0.25 };
 for (const [k, [, , l]] of Object.entries(ROWS)) { let v; try { v = localStorage[`mythos-${k}`]; } catch {} const f = l.find((x) => String(x[0]) === v); if (f) set[k] = f[0]; }
-const applied = () => { world.speed = set.speed; world.quality(set.gfx); }; applied();
+const applied = () => { world.speed = set.speed; world.quality(set.gfx); sound.level = { fx: set.fx, music: set.music }; }; applied();
+for (const k of ['pointerdown', 'pointerup', 'keydown']) addEventListener(k, () => sound.wake(), { capture: true, passive: true }); // browsers start sound only inside a touch
+addEventListener('click', (e) => { const b = e.target.closest?.('button'); if (b && !b.disabled && !b.dataset.z) sound.play(b.closest('#hand') ? 'pick' : 'tap'); }, true);
 function rows() {
   $('rows').replaceChildren(...Object.entries(ROWS).map(([k, [name, i, l]]) => {
     const r = el('div', 'row'), box = el('div', 'seg'), t = el('span', 'ic'); t.style.setProperty('--m', `var(--i-${i})`); box.setAttribute('role', 'group'); box.setAttribute('aria-label', name);
@@ -84,7 +89,7 @@ const row = (p) => { $('f' + s(p)).replaceChildren(...[0, 1, 2, 3, 4].map((z) =>
 function settle() {
   if (!d || document.body.classList.contains('choosing')) return;
   for (const p of [0, 1]) for (const b of $('b' + p).children) if (b.dataset.back) { const [x, y, w, h] = world.rect(p, +b.dataset.back, true); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
-  const fight = world.mode !== 'board'; document.body.classList.toggle('fight', fight);
+  const fight = world.mode !== 'board'; document.body.classList.toggle('fight', fight); document.body.classList.toggle('between', world.waiting);
   for (const b of document.querySelectorAll('.yard')) { const [x, y, w, h] = world.rect(+b.dataset.p, 'grave'); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
   if (fight) return;
   for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; });
@@ -285,10 +290,15 @@ const ground = (deck) => { arena = deck; const n = deck.toLowerCase(); if (!fast
 const LEFT = Symbol('left'); // thrown when the duel is left or begun anew in the middle of a scene: nothing of the old one is drawn any more
 async function show(events) { try { await play(events); } catch (x) { if (x !== LEFT) throw x; } }
 async function play(events) {
-  const g = game, on = async (x) => { const y = await x; if (g !== game) throw LEFT; return y; }, wait = (ms) => on(pause(ms)), banner = (e, ms) => on(card(e, ms));
+  const g = game, on = async (x) => { const y = await x; if (g !== game) throw LEFT; return y; }, wait = (ms) => on(pause(ms)), banner = (e, ms) => on(card(e, ms)); let by = ''; // by: the spell or effect at work
   log.note(events); if (!$('log').hidden) lines();
   for (let i = 0; i < events.length; i++) {
     const e = events[i], rest = ahead = events.slice(i + 1);
+    if (world.mode === 'close' && !fast && !['battle', 'life', 'destroy', 'effect', 'win'].includes(e.e)) world.home(); // it was still waiting for another blow
+    if (['spell', 'snare'].includes(e.e)) by = e.kind; else if (e.e === 'effect') by = EFFECTS[e.slug].deed; else if (e.e === 'battle' || e.e === 'turn' || e.e === 'style') by = '';
+    const act = fast ? null : e.e === 'destroy' && !['battle', 'tribute', 'return'].includes(e.why) ? { smite: 'star', kill: 'star', mirror: 'mirror', pit: 'maw', avenge: 'maw' }[by] ?? (e.why === 'ambush' ? 'mirror' : null) : e.e === 'life' && e.by < 0 && by === 'burn' ? 'cinders' : e.e === 'life' && e.by > 0 && ['mend', 'heal'].includes(by) ? 'bloom' : e.e === 'gale' ? 'storm' : e.e === 'hush' || e.e === 'tire' ? 'hush' : null;
+    if (act) { sound.play({ star: 'fire', cinders: 'fire', mirror: 'light', maw: 'dark', bloom: 'light', storm: 'wind', hush: 'dark' }[act], { gain: 0.8 }); await on(world.cast(act, s(e.p), ['star', 'mirror', 'maw'].includes(act) || e.e === 'tire' ? e.z : undefined)); if (act === 'star') sound.play('hit_heavy'); }
+    heard(e, rest);
     if (e.e === 'turn') { draw(); await banner(turnSign(e.p), 800); }
     if (e.e === 'summon' || e.e === 'rise') {
       if (!d.side[e.p].field[e.z]) was[e.p][e.z] = { id: `${e.slug} ${d.turn}`, slug: e.slug, pos: e.hidden ? 'def' : 'atk', hidden: !!e.hidden }; // a trap takes it in the same move: it still arrives first
@@ -299,8 +309,8 @@ async function play(events) {
     if (e.e === 'position' || e.e === 'set') { draw(); await wait(300); }
     if (e.e === 'spell' || e.e === 'snare') {
       if (e.e === 'snare') draw(); else if (e.p === ME) hand(); // the card is out of the hand now
-      await banner(spellFace(e.kind, e.p), e.e === 'spell' ? 950 : 1100);
-      if (e.kind === 'field') { ground(names[e.p]); await wait(900); }
+      await banner(spellFace(e.kind, e.p), e.e === 'spell' ? (['smite', 'burn', 'gale', 'mend', 'hush'].includes(e.kind) ? 720 : 950) : 850);
+      if (e.kind === 'field') { ground(names[e.p]); sound.music(names[e.p]); await wait(900); }
       if (spell(e.kind, e.p).stay) { draw(); await wait(700); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
     }
     if (e.e === 'style') await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800);
@@ -317,13 +327,43 @@ async function play(events) {
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
     if (e.e === 'destroy') { draw(); await wait({ battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : 600)); }
     if (e.e === 'life') {
-      life(e.p, e.now); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
+      life(e.p, e.now); if (e.by < 0) struck(e.p, -e.by); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
       const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${Math.abs(e.by)}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
       await wait(380);
     }
-    if (e.e === 'win') { draw(); if (e.why === 'seals' && !fast) await on(seal('win', e.p, 0)); await wait(700); over(e.p, e.why); }
+    if (e.e === 'win') {
+      draw(); if (e.why === 'seals' && !fast) await on(seal('win', e.p, 0));
+      const f = d.side[e.p].field, z = f.reduce((b, m, i) => (m && !m.hidden && (b < 0 || d.cards[m.slug].atk > d.cards[f[b].slug].atk) ? i : b), -1);
+      plate(0, null); plate(1, null); $('harm').textContent = ''; if (fast || z < 0 || !(await on(world.triumph(s(e.p), z)))) await wait(700); over(e.p, e.why);
+    }
   }
   draw();
+}
+// What is heard. Your side sounds a little from the left, the rival's from the right.
+const voice = (p, name, o = {}) => sound.play(name, { pan: p === ME ? -0.12 : 0.12, ...o });
+function heard(e, rest) {
+  const deck = names[e.p];
+  if (e.e === 'turn') voice(e.p, e.p === ME ? 'turn_you' : 'turn_foe');
+  if (e.e === 'draw' && !e.buried) voice(e.p, 'draw');
+  if (e.e === 'summon' || e.e === 'rise') voice(e.p, e.hidden ? 'set' : e.from === 'grave' ? 'soul' : 'lay');
+  if (e.e === 'position') voice(e.p, 'turn');
+  if (e.e === 'set') voice(e.p, 'set');
+  if (e.e === 'spell') voice(e.p, { equip: 'equip', field: 'field', sign: deck === 'Myth' ? 'seal_1' : 'power', way: 'power' }[e.kind] ?? 'spell');
+  if (e.e === 'snare') voice(e.p, 'trap');
+  if (e.e === 'style') voice(e.p, 'power');
+  if (e.e === 'effect') voice(e.p, 'power', { gain: 0.8, rate: 1.12 });
+  if (e.e === 'boost') voice(e.p, e.by < 0 ? 'dark' : 'equip', { gain: 0.6 });
+  if (e.e === 'gale') voice(e.p, 'wind');
+  if (e.e === 'hush' || e.e === 'tire' || e.e === 'drop') voice(e.p, 'dark', { gain: 0.8 });
+  if (e.e === 'coin') voice(e.p, 'pick');
+  if (e.e === 'count' && deck === 'Myth') { if (e.out) voice(e.p, 'seal_1', { rate: 0.7, gain: 0.7 }); else if (e.now) voice(e.p, `seal_${Math.min(5, e.now)}`); }
+  if (e.e === 'destroy' && e.why !== 'return') voice(e.p, 'fall', { gain: e.why === 'tribute' ? 0.6 : 1 });
+  if (e.e === 'life') voice(e.p, e.by < 0 ? 'life' : 'heal');
+  if (e.e === 'win') { sound.music(null); sound.play(e.p === ME ? 'win' : 'lose', { delay: e.why === 'seals' ? 1.5 : 0.4 }); }
+}
+// A hit on a player: the plate jolts, and on your own side the edge of the picture lights up, both by how much it was.
+function struck(p, n) {
+  const k = Math.min(1, n / 2800), e = $('plate' + s(p)) ?? $('life' + s(p)).closest('.plate'), o = p === ME && $('ouch'); for (const x of [e, o]) if (x) { x.style.setProperty('--k', k.toFixed(2)); x.classList.remove('struck'); void x.offsetWidth; x.classList.add('struck'); }
 }
 // Whose turn it is: the face of that deck sweeps in from its own side. What a deck's rule does: its emblem and the signs.
 function turnSign(p) { const e = el('div', p === ME ? 'who us' : 'who'), f = $('face' + s(p)).cloneNode(true); f.removeAttribute('id'); e.style.setProperty('--f', DECK[names[p]][0]); e.append(f, el('span', 'off', p === ME ? 'Your turn' : pal ? 'Your friend’s turn' : 'The rival’s turn')); return e; }
@@ -340,7 +380,7 @@ const seal = (what, p, now) => { plate(0, null); plate(1, null); $('harm').textC
 const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.append(short(c), n === undefined ? lv : el('strong', '', n)); };
 async function arrive(e, close) {
   if (fast) return;
-  const c = d.cards[e.slug]; if (close) { plate(e.p, c); plate(1 - e.p, null); $('harm').textContent = ''; }
+  const c = d.cards[e.slug]; if (e.e) voice(e.p, `summon_${role(c)}`); if (close) { plate(e.p, c); plate(1 - e.p, null); $('harm').textContent = ''; }
   await world.present(s(e.p), e.z, close); if (!close) await pause(150);
 }
 async function battle(e, rest) {
@@ -349,7 +389,10 @@ async function battle(e, rest) {
   const close = worth(e, rest), fall = rest.filter((x) => x.e === 'destroy' && x.why === 'battle').map((x) => (x.p === e.p ? 'a' : 'b')), loss = rest.find((x) => x.e === 'life');
   const hidden = t && world.field[s(1 - e.p)][e.target]?.hidden; if (hidden) await reveal(e);
   plate(e.p, a, e.atk); plate(1 - e.p, t, e.against); $('harm').textContent = '';
-  await world.fight([s(e.p), e.z], t ? [s(1 - e.p), e.target] : null, { fall, close, onHit: () => { if (loss) { $('harm').textContent = loss.by; setTimeout(() => { $('harm').textContent = ''; }, 1100); } } });
+  const end = fall.includes('b'), big = end || !t || a.level >= 7, own = { Tech: 'bolt', Arcade: 'bolt', Undead: 'soul', Garden: 'wind' }[names[e.p]] ?? { FIRE: 'fire', WATER: 'water', WIND: 'wind', EARTH: 'earth', LIGHT: 'light', DARK: 'dark', THUNDER: 'bolt' }[a.attribute];
+  const onAct = (hit) => { voice(e.p, 'swing', { delay: Math.max(0, hit - 0.15) / set.speed, rate: 0.95 + Math.random() * 0.1 }); if (own) voice(e.p, own, { delay: Math.max(0, hit - 0.1) / set.speed, gain: a.range === 'melee' ? 0.6 : 1 }); };
+  const blow = () => { voice(1 - e.p, big ? 'hit_heavy' : 'hit_light'); if (t && !end) voice(1 - e.p, 'guard'); else if (t && e.pos === 'def' && loss) voice(1 - e.p, 'pierce'); };
+  await world.fight([s(e.p), e.z], t ? [s(1 - e.p), e.target] : null, { fall, close, onAct, harm: loss ? -loss.by : 0, linger: e.p !== ME && !rest.some((x) => x.e === 'win'), onHit: () => { blow(); if (loss) { $('harm').textContent = loss.by; setTimeout(() => { $('harm').textContent = ''; }, 1100); } } });
 }
 // A face-down monster turns over before the blow lands.
 async function reveal(e) {
@@ -379,7 +422,7 @@ function meet(go) {
     if (s.sign.stay) t.append(row('sign', `${s.sign.n} seals lit: ${p === ME ? 'you win. Keep your defenders alive.' : `${pal ? 'your friend' : 'the rival'} wins. Destroy its defenders to put them out.`}`, 'alert')); return [im, t];
   };
   for (const [c, p] of [['.you', ME], ['.foe', 1 - ME]]) { const e = $('meet').querySelector(c); e.style.setProperty('--f', DECK[names[p]][0]); e.replaceChildren(...side(p)); }
-  $('meet').hidden = false; $('ready').focus({ preventScroll: true }); $('ready').onclick = () => { $('meet').hidden = true; go(); };
+  sound.play('vs'); $('meet').hidden = false; $('ready').focus({ preventScroll: true }); $('ready').onclick = () => { $('meet').hidden = true; go(); };
 }
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {
@@ -397,7 +440,7 @@ function tiles() {
   $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div', pic.length > 5 ? 'tight' : ''); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does.'));
 }
 function open(greet) {
-  held.clear(); look = null; $('pile').hidden = $('log').hidden = true; document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
+  held.clear(); look = null; $('pile').hidden = $('log').hidden = true; sound.load(); sound.music(names[ME]); document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
   if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
   const g = game, start = () => { if (g === game && d.player !== ME) rival(); }, first = () => { if (g !== game) return; if (greet) meet(start); else start(); };
@@ -416,7 +459,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden
 let friend = false;
 function choose() {
   game++; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
-  document.body.classList.add('choosing'); $('table').inert = true; $('over').hidden = $('room').hidden = true;
+  sound.music('home'); document.body.classList.add('choosing'); $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.entries(decks).map(([name, list]) => {
     const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name];
     b.style.cssText = `--f:${f};--ft:${ft}`; b.style.setProperty('--e', emblem(name)); b.dataset.deck = name;
