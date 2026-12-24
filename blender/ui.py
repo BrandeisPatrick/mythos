@@ -71,7 +71,7 @@ def material(name):
         x = node('Mix'); x.data_type = 'RGBA'; L(ramp(ao.outputs['AO'], (lo, 0.), (hi, 1.)), x.inputs[0]); x.inputs[6].default_value = lin(dark)
         L(c, x.inputs[7]) if hasattr(c, 'links') else setattr(x.inputs[7], 'default_value', c); L(x.outputs[2], b.inputs['Base Color'])
     if kind in ('bronze', 'gold', 'steel', 'iron'):
-        a, c, d = dict(bronze=('#8a5a2c', '#d9a45a', '#1c120c'), gold=('#d08a20', '#ffd880', '#3a1c08'), steel=('#9aa0aa', '#eef1f5', '#23252b'), iron=('#3c3a42', '#7d7a84', '#0c0b0e'))[kind]
+        a, c, d = dict(bronze=('#a26c34', '#cf9c56', '#1c120c'), gold=('#d08a20', '#ffd880', '#3a1c08'), steel=('#aab0ba', '#dfe3e8', '#23252b'), iron=('#4a4852', '#78757f', '#0c0b0e'))[kind]
         grime(ramp(noise(5), (.36, a), (.66, c)), d); b.inputs['Metallic'].default_value = 1
         L(ramp(noise(9), (.3, .24), (.7, .46)), b.inputs['Roughness']); bump(noise(7, 3), .22, .05)
     elif kind == 'stone':
@@ -184,9 +184,8 @@ def button(col, w=2.4, h=1.2):
 
 def nameplate():
     W, H = 6.8, 2.0; x = -W / 2 + H / 2
-    body = [(x, .72), (W / 2 - .3, .72), (W / 2 - .06, .45), (W / 2 - .06, -.45), (W / 2 - .3, -.72), (x, -.72)]; inner = [(x, .6), (W / 2 - .36, .6), (W / 2 - .19, .4), (W / 2 - .19, -.4), (W / 2 - .36, -.6), (x, -.6)]
-    hole = circle(.7, x, 0, 96)
-    relief([body, hole], .1, 0, 'stone', .02); relief([body, [*inner]], .18, 0, 'bronze', .03); relief([[(p, q * .93) for p, q in inner[1:]] + [], [(p - .035, q * .87) for p, q in inner[1:]]], .12, 0, 'gold', .006) if 0 else None
+    arc = lambda y: [(x + .9 * math.cos(a), .9 * math.sin(a)) for a in np.linspace(-math.asin(y / .9), math.asin(y / .9), 24)]; body = arc(.72) + [(W / 2 - .3, .72), (W / 2 - .06, .45), (W / 2 - .06, -.45), (W / 2 - .3, -.72)]; inner = [(p + .1, q) for p, q in arc(.6)] + [(W / 2 - .36, .6), (W / 2 - .19, .4), (W / 2 - .19, -.4), (W / 2 - .36, -.6)]
+    relief(body, .1, 0, 'stone', .02); relief([body, inner], .18, 0, 'bronze', .03)
     lathe([(.69, 0), (.69, .16), (.73, .26), (.8, .26), (.84, .2), (.88, .3), (.95, .3), (.98, .2), (.98, 0)], 'bronze', x)
     for i in range(8): a = i * TAU / 8; (gem(.09, 'gem:#c03026', x + .9 * math.cos(a), .9 * math.sin(a), .26) if i % 2 == 0 else dome(.05, .05, 'gold', x + .9 * math.cos(a), .9 * math.sin(a), .28))
 
@@ -203,7 +202,7 @@ def endturn(on):
     m, g = ('bronze', 'gold') if on else ('iron', 'iron')
     for i in range(16): a = i * TAU / 16; relief(turn([(1.06, -.13), (1.32 if i % 2 else 1.24, 0), (1.06, .13)], a), .1, 0, m, .02)
     lathe([(.86, 0), (.88, .2), (.94, .26), (1., .2), (1.03, .3), (1.12, .3), (1.17, .18), (1.17, 0)], m); hoop(.86, .05, .2, g, z=.05)
-    dome(.86, .2, 'enamel:#b3241c' if on else 'stone', z=.03)
+    dome(.86, .2, 'enamel:#98120e' if on else 'stone', z=.03)
     for i in range(8): gem(.075, 'gem:#ffcf5a' if on else 'gem:#4a5a78', 1.07 * math.cos(i * TAU / 8), 1.07 * math.sin(i * TAU / 8), .27)
 
 def flourish():
@@ -241,7 +240,7 @@ def card(kind):
     W, H = 5.9, 8.6; m = dict(monster='bronze', ace='gold', spell='steel', trap='iron')[kind]
     relief([rect(W, H, .3), rect(W - .34, H - .34, .16)], .22, 0, m, .05)
     relief(rect(W - .56, .86, .1, 0, 3.66), .1, 0, 'stone', .02); relief([rect(W - .5, .92, .12, 0, 3.66), rect(W - .64, .78, .08, 0, 3.66)], .16, 0, m, .025)
-    top, bot = (2.62, -1.5) if kind in ('monster', 'ace') else (3.06, -2.55); h = top - bot; y = (top + bot) / 2
+    top, bot = (2.62, -1.5) if kind in ('monster', 'ace') else (3.06, -1.75); h = top - bot; y = (top + bot) / 2
     relief([rect(W - .5, h, .1, 0, y), rect(W - .8, h - .3, .05, 0, y)], .2, 0, m, .04)
     y, h = -3.72, .78; relief(rect(W - .56, h, .1, 0, y), .1, 0, 'stone', .02); relief([rect(W - .5, h + .06, .12, 0, y), rect(W - .64, h - .08, .08, 0, y)], .16, 0, m, .025)
     for sx in (-1, 1):
@@ -249,6 +248,16 @@ def card(kind):
             x, y = sx * (W / 2 - .2), sy * (H / 2 - .2)
             if kind in ('ace', 'trap'): relief([(x + sx * .2 - sx * p, y + sy * .2 - sy * q) for p, q in ((0, 0), (1.0, 0), (.62, .3), (.3, .62), (0, 1.0))], .28, 0, m, .04)
             gem(.15 if kind == 'ace' else .1, dict(monster='gem:#d08a30', ace='gem:#ff4030', spell='gem:#40e0d0', trap='gem:#e040a0')[kind], x, y, .22, 4)
+
+def small(kind):
+    """The same card for the hand, where it is as wide as a thumb: big name bar, big picture, big values."""
+    W, H = 5.9, 8.6; m = dict(monster='bronze', ace='gold', spell='steel', trap='iron')[kind]; bar = lambda y, h: (relief(rect(W - .5, h, .16, 0, y), .1, 0, 'stone', .02), relief([rect(W - .4, h + .08, .2, 0, y), rect(W - .74, h - .26, .1, 0, y)], .2, 0, m, .05))
+    relief([rect(W, H, .4), rect(W - .44, H - .44, .2)], .24, 0, m, .07); bar(3.42, 1.36); bar(-3.42, 1.36); relief([rect(W - .44, 5.4, .1), rect(W - .8, 5.1, .1)], .2, 0, m, .05)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (W / 2 - .24), sy * (H / 2 - .24)
+            if kind in ('ace', 'trap'): relief([(x + sx * .24 - sx * p, y + sy * .24 - sy * q) for p, q in ((0, 0), (1.3, 0), (.8, .4), (.4, .8), (0, 1.3))], .3, 0, m, .05)
+            gem(.24 if kind == 'ace' else .16, dict(monster='gem:#d08a30', ace='gem:#ff4030', spell='gem:#40e0d0', trap='gem:#e040a0')[kind], x, y, .24, 4)
 
 def back():
     W, H = 5.9, 8.6; relief(rect(W, H, .3), .06, 0, 'stone', .02); relief([rect(W, H, .3), rect(W - .4, H - .4, .16)], .22, 0, 'bronze', .05); relief([rect(W - .8, H - .8, .1), rect(W - .9, H - .9, .08)], .12, 0, 'gold', .015)
@@ -260,11 +269,10 @@ def back():
         gem(.28, 'gem:#c83228', 0, sy * 3.05, .08, 4)
 
 
-PIECES = dict(emblems=(9.6, 9.6, 80, emblems), icons=(8.8, 6.6, 60, icons), panel=(2.4, 2.4, 100, panel), frame=(2.4, 2.4, 100, frame), btn_red=(2.4, 1.2, 80, lambda: button('#a3241d')), btn_dark=(2.4, 1.2, 80, lambda: button('')), btn_gold=(2.4, 1.2, 80, lambda: button('#c98a22')),
+PIECES = dict(emblems=(9.6, 9.6, 80, emblems), icons=(8.8, 6.6, 60, icons), panel=(2.4, 2.4, 100, panel), frame=(2.4, 2.4, 100, frame), btn_red=(2.4, 1.2, 80, lambda: button('#8a130f')), btn_dark=(2.4, 1.2, 80, lambda: button('')), btn_gold=(2.4, 1.2, 80, lambda: button('#a8680e')),
               plate=(6.8, 2.0, 100, nameplate), gauge=(6.0, .6, 100, gauge), socket=(2.1, 2.1, 72, socket), end_on=(2.7, 2.7, 96, lambda: endturn(1)), end_off=(2.7, 2.7, 96, lambda: endturn(0)), flourish=(7.6, .8, 100, flourish),
-              victory=(4.2, 4.0, 110, victory), defeat=(4.2, 4.0, 110, defeat), logo=(9.4, 3.8, 100, logo), card=(5.9, 8.6, 80, lambda: card('monster')), card_ace=(5.9, 8.6, 80, lambda: card('ace')), card_spell=(5.9, 8.6, 80, lambda: card('spell')), card_trap=(5.9, 8.6, 80, lambda: card('trap')), back=(5.9, 8.6, 60, back))
+              victory=(4.2, 4.0, 110, victory), defeat=(4.2, 4.0, 110, defeat), logo=(9.4, 3.8, 100, logo), card=(5.9, 8.6, 80, lambda: card('monster')), card_ace=(5.9, 8.6, 80, lambda: card('ace')), card_spell=(5.9, 8.6, 80, lambda: card('spell')), card_trap=(5.9, 8.6, 80, lambda: card('trap')), back=(5.9, 8.6, 50, back), **{f'mini{k}': (5.9, 8.6, 42, lambda n=n: small(n)) for k, n in (('', 'monster'), ('_ace', 'ace'), ('_spell', 'spell'), ('_trap', 'trap'))})
 CELLS = dict(emblems=(4, 4, [f'emblem_{n}' for n in DECKS]), icons=(4, 3, ['atk', 'def', 'deck', 'grave', 'hand', 'star', 'cam_smart', 'cam_film', 'cam_board', 'wait', 'jewel', 'close']))
-FLAT = ('card', 'card_ace', 'card_spell', 'card_trap') # shadows fall on the coloured field behind
 
 
 def render(name, spp):
