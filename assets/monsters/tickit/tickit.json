@@ -1,0 +1,57 @@
+{
+  "slug": "tickit",
+  "name": "Tickit, Pocket-Watch Raven",
+  "deck": "Clockwork",
+  "attribute": "LIGHT",
+  "type": "Machine Bird",
+  "level": 3,
+  "atk": 1300,
+  "defense": 1700,
+  "accent": "#ffe9a0",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It steals only hours. Those who meet it at midnight are found at dawn, unharmed, and a great deal older.",
+  "model": "tickit.glb",
+  "art": "tickit_art.png",
+  "tris": 109588,
+  "bones": 70,
+  "size": [
+    2.18,
+    1.39,
+    1.43
+  ],
+  "min": [
+    -1.09,
+    -0.64,
+    0.0
+  ],
+  "max": [
+    1.09,
+    0.75,
+    1.43
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
