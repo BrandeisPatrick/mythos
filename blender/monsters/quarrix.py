@@ -405,11 +405,11 @@ for q in (1,):
     n_ = cap(V(q * .060, -.972, .806), .034, V(q * .62, -.78, .12), 30, NIGHT, NIGHT, 'skin')
     m.add(n_, 'head', mirror=True)
 
-EO, ER = V(.128, -.778, .824), .110                         # eyes: one sphere, everything on it
+EO, ER = V(.131, -.782, .832), .126                         # eyes: one sphere, everything on it
 gaze = unit(V(.50, -.82, .30))
 lift = unit(V(-.10, .10, 1))
 m.add(ball(ER, 30, 20).move(*EO).paint('#241c52').use('skin').surface('smooth'), 'head', mirror=True)
-m.add(cap(EO, ER * 1.012, gaze, 43, '#ff7a2e', '#ffd95e', 'glow:#ffb937', lift), 'head', mirror=True)
+m.add(cap(EO, ER * 1.012, gaze, 46, '#ff7a2e', '#ffd95e', 'glow:#ffb937', lift), 'head', mirror=True)
 m.add(cap(EO, ER * 1.024, gaze, 27, '#241c52', '#4a2a86', 'skin', lift, sx=.62), 'head', mirror=True)
 m.add(cap(EO, ER * 1.036, gaze + lift * .06 + V(-.20, 0, 0), 9, '#ffffff', '#ffffff', 'glow:#ffffff', lift), 'head', mirror=True)
 lid = unit(V(.10, .50, 1))
