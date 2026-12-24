@@ -1,6 +1,6 @@
 // Plays the game in a headless browser by clicking what a player would click.
 //   node tools/play.mjs duel [w=1280 h=720]     whole duels on the table, without battle scenes, checking the page against the rules
-//   node tools/play.mjs battle [w= h=]          one battle scene, with pictures
+//   node tools/play.mjs battle [w= h= guard=1]  one battle scene, with pictures; guard: against a monster in defence
 // index=<file> swaps in another monster list for testing.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,9 +72,10 @@ try {
       d.side[0].field[2] = m(A[1]); d.side[0].field[1] = m(A[0]); d.side[0].field[3] = m(A[0], { pos: 'def' }); d.side[1].field[2] = m(B[0]); d.side[1].field[1] = m(B[2], { pos: 'def', hidden: true }); game.draw();
     }, [names[0], names.at(-1)]);
     await p.click('#f0 button[data-z="2"]'); await shot('aim');
-    await p.click('#f1 button[data-z="2"]');
+    await p.click(`#f1 button[data-z="${o.guard ? 1 : 2}"]`);
     await p.waitForFunction(() => document.body.classList.contains('fight'), null, { timeout: 30000, polling: 30 });
-    await p.waitForFunction(() => document.getElementById('harm').textContent, null, { timeout: 40000, polling: 30 });
+    if (o.guard) { await p.waitForFunction(() => game.stage.side.foe?.clip === 'defend', null, { timeout: 40000, polling: 30 }); await p.waitForTimeout(+o.guard); }
+    else await p.waitForFunction(() => document.getElementById('harm').textContent, null, { timeout: 40000, polling: 30 });
     await shot('battle');
     await p.click('#skip'); await idle(); await shot('after');
   }

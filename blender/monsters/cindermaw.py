@@ -494,7 +494,7 @@ for z, a, ln in ((.15, -50, 1), (.0, -90, 1.12), (-.15, -130, 1)):   # three pai
     g = tube([(0, .02, .07 * ln), (0, -.070, .05 * ln), (0, -.110, -.02), (0, -.098, -.085 * ln)], [(.036, .032), (.032, .028), (.021, .018), 0], sides=8, res=4, up=(1, 0, 0), sharp=180, cap='none')
     g.grad(IVORY, ROOT, 'z').use('bone').surface(*SLEEK).rot(0, -a, 0).move(q[0] + x, q[1] + .01, q[2] + z)
     m.add(g, 'breast', mirror=True)
-seam([((0, .02, 1.60), (.80, -.62, 0)), ((0, .06, 1.48), (.90, -.44, 0)), ((0, .12, 1.36), (.97, -.22, 0)), ((.05, .16, 1.31), (1, .05, .05))], .014)
+seam([((0, .02, 1.60), (.80, -.62, 0)), ((0, .06, 1.48), (.90, -.44, 0)), ((0, .12, 1.36), (.97, -.22, 0))], .014)
 
 # ---------------------------------------------------------------- shoulders, arms, legs: a few large plates in graded rows
 arm_up = unit(SH - EL)
@@ -509,7 +509,7 @@ spike(EL + (0, .04, 0), unit(EL - WR + A([.1, 0, .1])), .30, .052, .046, (.1, .2
 thigh_up = unit(HIP - KNEE + A([0, 0, .3]))
 for k, (c, w, h) in enumerate([((.51, -.17, .95), .27, .28), ((.43, -.04, 1.07), .35, .34), ((.34, .08, 1.20), .41, .37)]):
     armour(c, (.9, -.45, .15), thigh_up, w, h, thick=.045, bulge=.050, tilt=.055, rim=.013 if k == 2 else 0, mirror=True, n=18)
-seam([(HIP + (0, .02, .10), (.75, .66, .3)), (HIP * .7 + KNEE * .3, (.80, .60, .1)), (HIP * .35 + KNEE * .65 + (0, .06, 0), (.86, .50, 0)), (HIP * .15 + KNEE * .85 + (0, .07, 0), (.92, .40, 0))], .014)
+seam([(HIP * .85 + KNEE * .15 + (0, .02, .02), (.78, .62, .15)), (HIP * .65 + KNEE * .35, (.80, .60, .1)), (HIP * .35 + KNEE * .65 + (0, .06, 0), (.86, .50, 0)), (HIP * .15 + KNEE * .85 + (0, .07, 0), (.92, .40, 0))], .014)
 armour(KNEE, (.25, -1, .25), (0, -.2, 1), .25, .28, thick=.045, bulge=.060, tilt=.03, mirror=True, n=18)
 spike(out_from(KNEE, (.2, -1, .35))[0] + (0, -.05, 0), (.15, -1, .4), .20, .046, .042, (0, .1, 1), mirror=True, at=KNEE, collar=True)
 for tt, w in ((.74, .15), (.50, .18), (.26, .21)):
@@ -1342,7 +1342,7 @@ if '--tally' in sys.argv:
     sys.exit()
 
 if __name__ == '__main__':
-    m.finish(ao=.48, card=dict(clip='attack', frame=34, yaw=-32, pitch=6, zoom=1.22, shift=(-.05, 0)))
+    m.finish(ao=.30, ao_dist=.20, card=dict(clip='attack', frame=34, yaw=-32, pitch=6, zoom=1.22, shift=(-.09, 0)))
     if '--check' in sys.argv:                               # lowest point and foot drift through every clip
         ob = bpy.data.objects['cindermaw_body']
         for c_ in m.clips:

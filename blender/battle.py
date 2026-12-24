@@ -310,11 +310,11 @@ def board():
     # The band between the sides.
     m = GRID['mid'] / 2
     for i in range(12):
-        x = -half - 0.3 + i * (2 * half + 0.6) / 12
-        inner.prism(box(x + 0.01, -m + 0.05, x + (2 * half + 0.6) / 12 - 0.01, m - 0.05), -0.4, -0.01, chamfer=0.012)
-        glyph(runes, x + (2 * half + 0.6) / 24, 0, math.pi / 2, 0.13, rnd, 0.0)
+        x = -half - 0.05 + i * (2 * half + 0.1) / 12
+        inner.prism(box(x + 0.01, -m + 0.05, x + (2 * half + 0.1) / 12 - 0.01, m - 0.05), -0.4, -0.01, chamfer=0.012)
+        glyph(runes, x + (2 * half + 0.1) / 24, 0, math.pi / 2, 0.13, rnd, 0.0)
     for s in (-1, 1):
-        ring.prism(box(-half - 0.3, s * m - 0.03, half + 0.3, s * m + 0.03), -0.3, 0.03, chamfer=0.015)
+        ring.prism(box(-half - 0.05, s * m - 0.03, half + 0.05, s * m + 0.03), -0.3, 0.03, chamfer=0.015)
     # Slabs between and around the slots: thin strips inside the grid, big flags outside.
     floor.prism(box(-half - 0.02, m + 0.03, half + 0.02, top + 0.02), -0.6, -0.12); floor.prism(box(-half - 0.02, -top - 0.02, half + 0.02, -m - 0.03), -0.6, -0.12)
     for s in (-1, 1):  # a gold frame round each side

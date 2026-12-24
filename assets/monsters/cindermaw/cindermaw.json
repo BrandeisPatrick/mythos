@@ -1,0 +1,52 @@
+{
+  "slug": "cindermaw",
+  "name": "Cindermaw, Caldera Wyrm",
+  "attribute": "FIRE",
+  "type": "Dragon",
+  "deck": "Dragon",
+  "range": "ranged",
+  "level": 8,
+  "atk": 2900,
+  "defense": 2300,
+  "accent": "#ff6a1f",
+  "lore": "It slept in the throat of a dead volcano until its heartbeat woke the mountain. Every breath it holds is an eruption waiting for a name.",
+  "model": "cindermaw.glb",
+  "art": "cindermaw_art.png",
+  "tris": 117629,
+  "bones": 96,
+  "size": [
+    5.58,
+    3.85,
+    3.74
+  ],
+  "min": [
+    -2.72,
+    -1.07,
+    -0.0
+  ],
+  "max": [
+    2.87,
+    2.77,
+    3.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    }
+  },
+  "_warn": []
+}
