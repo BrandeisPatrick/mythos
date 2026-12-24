@@ -66,8 +66,10 @@ test('defenders cannot attack, new arrivals cannot switch', () => {
   d.turnTo(0); assert.equal(d.canAttack(0), true); assert.equal(d.canTurn(0), false);
   const a = inHand('small'); d.me.hand = [a]; d.summon(a.id, { hidden: true }); assert.equal(d.canTurn(2), false);
 });
-test('no summoning once the battle has begun', () => {
-  const d = duel(), a = inHand('small'); d.me.hand = [a]; d.me.field[0] = mon('small'); d.attack(0); assert.equal(d.canSummon(a), false);
+test('after the first attack cards can still be played, but whoever arrives then waits a turn', () => {
+  const d = duel(), a = inHand('small'), b = spell('mirror'), c = spell('burn'); d.me.hand = [a, b, c]; d.me.field[0] = mon('small'); d.me.field[1] = mon('small');
+  d.attack(0); d.play(b.id); d.play(c.id); d.summon(a.id, { zone: 4 }); assert.equal(d.canAttack(4), false); assert.equal(d.canAttack(1), true); assert.equal(d.canTurn(0), false);
+  d.attack(1); const life = d.foe.life; d.finish(); d.finish(); assert.equal(d.canAttack(4), true); assert.ok(d.foe.life <= life);
 });
 test('every opening hand holds the own rule and a monster that can be summoned; a saved duel starts from empty decks', () => {
   assert.doesNotThrow(() => new Duel(cards, [], [], 1, ['Dragon', 'Fish']));
