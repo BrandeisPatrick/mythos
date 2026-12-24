@@ -951,16 +951,16 @@ def unwrap(**kw):
         for f, k in zip(bm.faces, region == r):
             f.select_set(bool(k))
         bmesh.update_edit_mesh(bpy.context.edit_object.data)
-        bpy.ops.uv.smart_project(**kw)
+        bpy.ops.uv.smart_project(**{**kw, 'angle_limit': math.radians(35)})  # wider angles fold the leaves at their notch
         bm = bmesh.from_edit_mesh(bpy.context.edit_object.data)
         bm.faces.ensure_lookup_table()
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=1 / 2048)
+    bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=2.5 / 2048)
 
 
 forge.bpy = _Via(bpy, ops=_Via(bpy.ops, uv=_Via(bpy.ops.uv, smart_project=unwrap)))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=31, yaw=38, pitch=12))
+    m.finish(card=dict(clip='idle', frame=20, yaw=22, pitch=8, zoom=1.17, shift=(-.095, -.045)))

@@ -3,10 +3,12 @@ export const ELEMENT = { // the two background colours behind the art
   FIRE: ['#ffb35c', '#7a1a1c'], DARK: ['#c9a4f5', '#2c1a4f'], LIGHT: ['#fff6d0', '#c98f2a'],
   EARTH: ['#e9cf9a', '#5c3a1e'], WATER: ['#a8e8ef', '#123f6b'], WIND: ['#d8f5a8', '#1b5a45'],
 };
-export const DECK = { // frame colour, text on it, the deck's home ground
-  Dragon: ['#b8392e', '#fff', 'Caldera Nest'], Magician: ['#6d4bb0', '#fff', 'Tower of Hours'], Fish: ['#2378a8', '#fff', 'Drowned Reef'],
-  Tech: ['#31434b', '#fff', 'Orbital Dock'], Sports: ['#e07b1f', '#1b0f14', 'Floodlit Stadium'], Myth: ['#c9a04a', '#1b0f14', 'Temple Steps'],
-  Undead: ['#4c7a74', '#fff', 'Lantern Graveyard'], Garden: ['#5b9a3c', '#1b0f14', 'Glass Garden'], Dino: ['#a8562c', '#fff', 'Fossil Canyon'], Shadow: ['#3b3a63', '#fff', 'Moonlit Rooftops'],
+export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.md), text on it, its home ground
+  Dragon: ['#c8302c', '#fff', 'Caldera Nest'], Magician: ['#7a45c8', '#fff', 'Tower of Hours'], Fish: ['#1f63c4', '#fff', 'Drowned Reef'],
+  Tech: ['#15171c', '#fff', 'Orbital Dock'], Sports: ['#f47b20', '#1b0f14', 'Floodlit Stadium'], Myth: ['#e0a92e', '#1b0f14', 'Temple Steps'],
+  Undead: ['#5fae98', '#1b0f14', 'Lantern Graveyard'], Garden: ['#4fa83d', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
+  Candy: ['#ff9fc8', '#1b0f14', 'Sugar Palace'], Clockwork: ['#c8744e', '#1b0f14', 'Steam Terminus'], Arcade: ['#35d0f2', '#1b0f14', 'Last Level'],
+  Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
 export const FACE = { cindermaw: 78, gridrhino: 14 }; // where the head is, in % across, for tall crops of wide pictures
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
@@ -28,7 +30,8 @@ export function spellCard(s, name = s.name, deck = 'Dragon') { // the home groun
   const e = el('div', 'card spell');
   e.style.cssText = s.trap ? '--f:#a33a73;--ft:#fff;--g1:#f3b8d8;--g2:#5a1a40' : '--f:#1f7f78;--ft:#fff;--g1:#b5ede2;--g2:#0f4f4e';
   const art = el('i'), im = new Image(); im.alt = ''; im.src = `${SPELLART}${s.kind === 'field' ? `field_${deck.toLowerCase()}` : s.kind}.webp`; art.append(im);
-  e.append(el('b', '', name), art, el('span', 'nums', s.trap ? 'Trap' : 'Spell'));
+  const b = el('b', '', name); if (name.length > 13) b.style.fontSize = `calc(var(--w)*${(1.68 / name.length).toFixed(3)})`; // long names stay on the card
+  e.append(b, art, el('span', 'nums', s.trap ? 'Trap' : 'Spell'));
   return e;
 }
 export const cardBack = () => { const e = el('div', 'card back'); e.innerHTML = '<svg viewBox="0 0 59 86" aria-hidden="true"><path d="M29.5 13l6.5 18.5L52 43 36 54.5 29.5 73 23 54.5 7 43l16-11.5z"/><circle cx="29.5" cy="43" r="7.5"/></svg>'; return e; };
