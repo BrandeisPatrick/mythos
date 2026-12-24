@@ -18,9 +18,9 @@ const step = () => {
   return 'click';
 };
 try {
-  const A = await open(); await A.click('#friend'); await A.click('#decks button'); await A.waitForFunction(() => document.getElementById('code').textContent.length === 5, null, { timeout: 8000 });
+  const A = await open(); await A.click('#friend'); await A.click('#decks button'); await A.click('#play'); await A.waitForFunction(() => document.getElementById('code').textContent.length === 5, null, { timeout: 8000 });
   const code = await A.textContent('#code'); await A.screenshot({ path: path.join(root, 'build/sheets/pair_room.png') });
-  const B = await open(`#room-${code}`); await B.click('#decks button:nth-child(3)');
+  const B = await open(`#room-${code}`); await B.click('#decks button:nth-child(3)'); await B.click('#play');
   for (const p of [A, B]) await p.waitForFunction(() => game.d && !document.body.classList.contains('choosing'), null, { timeout: 8000 });
   need(await A.evaluate(() => game.me) === 0 && await B.evaluate(() => game.me) === 1, `both are in the duel, room ${code}`);
   let n = 0; for (; n < 900; n++) { const r = [await A.evaluate(step), await B.evaluate(step)]; if (r.every((x) => x === 'done')) break; if (r.every((x) => x === 'wait' || x === 'done')) await new Promise((ok) => setTimeout(ok, 25)); }

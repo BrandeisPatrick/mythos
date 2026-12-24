@@ -22,7 +22,11 @@
   <div class="vs" id="vs0"></div><div class="vs" id="vs1"></div><div id="harm"></div><button id="skip" class="btn">Skip</button>
 </main>
 <div id="banner" aria-live="polite"></div>
-<section id="start"><img id="logo" src="assets/ui/logo.webp" alt="Mythos" width="940" height="380"><h2 id="ask">Choose your deck</h2><div id="mode"><button id="solo" class="btn" aria-pressed="true">Against the computer</button><button id="friend" class="btn" aria-pressed="false">Against a friend</button></div><div id="decks"></div></section>
+<section id="start"><img id="logo" src="assets/ui/logo.webp" alt="Mythos" width="940" height="380">
+  <div id="hero"><h2 id="ask">Choose your deck</h2><em id="way"></em><p id="plan"></p></div>
+  <div id="decks" role="group" aria-label="Decks"></div>
+  <div id="launch"><div id="mode" role="group" aria-label="Opponent"><button id="solo" aria-pressed="true">Computer</button><button id="friend" aria-pressed="false">Friend</button></div><button id="play" class="btn">Duel</button></div>
+</section>
 <section id="room" hidden><div class="slab"><h2 id="roomsay">Play a friend</h2><p id="code"></p><div class="line" id="hosting"><button id="copy" class="btn">Copy invitation</button></div>
   <form id="joining"><label for="typed">Have a code?</label><input id="typed" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Join</button></form><button id="leave">Back</button></div></section>
 <section id="over" hidden><i id="crest"></i><h2></h2><p id="why"></p><div><button id="again" class="btn">Rematch</button><button id="other" class="btn">Change deck</button></div></section>
