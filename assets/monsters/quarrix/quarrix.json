@@ -1,0 +1,53 @@
+{
+  "slug": "quarrix",
+  "name": "Quarrix, Geode Hatchling",
+  "deck": "Dragon",
+  "attribute": "EARTH",
+  "type": "Dragon",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1900,
+  "accent": "#b46cff",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "The miners took it for a stone and carried it home, where it slept through two kings and a flood. It has since woken once, and the hill it disliked is now a valley.",
+  "model": "quarrix.glb",
+  "art": "quarrix_art.png",
+  "tris": 85881,
+  "bones": 79,
+  "size": [
+    1.35,
+    2.2,
+    1.44
+  ],
+  "min": [
+    -0.68,
+    -1.02,
+    -0.03
+  ],
+  "max": [
+    0.68,
+    1.18,
+    1.41
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    }
+  },
+  "_warn": []
+}
