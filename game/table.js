@@ -306,7 +306,7 @@ async function play(events) {
     if (e.e === 'spell' || e.e === 'snare') {
       if (e.e === 'snare') draw(); else if (e.p === ME) hand(); // the card is out of the hand now
       await banner(spellFace(e.kind, e.p), e.e === 'spell' ? 950 : 1100);
-      if (e.kind === 'field') { ground(names[e.p]); await wait(900); }
+      if (e.kind === 'field') { ground(names[e.p]); sound.music(names[e.p]); await wait(900); }
       if (spell(e.kind, e.p).stay) { draw(); await wait(700); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
     }
     if (e.e === 'style') await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800);
@@ -337,7 +337,7 @@ function heard(e, rest) {
   const deck = names[e.p];
   if (e.e === 'turn') voice(e.p, e.p === ME ? 'turn_you' : 'turn_foe');
   if (e.e === 'draw' && !e.buried) voice(e.p, 'draw');
-  if (e.e === 'summon' || e.e === 'rise') voice(e.p, e.hidden ? 'set' : 'lay');
+  if (e.e === 'summon' || e.e === 'rise') voice(e.p, e.hidden ? 'set' : e.from === 'grave' ? 'soul' : 'lay');
   if (e.e === 'position') voice(e.p, 'turn');
   if (e.e === 'set') voice(e.p, 'set');
   if (e.e === 'spell') voice(e.p, { equip: 'equip', field: 'field', sign: deck === 'Myth' ? 'seal_1' : 'power', way: 'power' }[e.kind] ?? 'spell');
@@ -348,10 +348,10 @@ function heard(e, rest) {
   if (e.e === 'gale') voice(e.p, 'wind');
   if (e.e === 'hush' || e.e === 'tire' || e.e === 'drop') voice(e.p, 'dark', { gain: 0.8 });
   if (e.e === 'coin') voice(e.p, 'pick');
-  if (e.e === 'count' && deck === 'Myth') { if (e.out) voice(e.p, 'fall'); else if (e.now) voice(e.p, `seal_${Math.min(5, e.now)}`); }
+  if (e.e === 'count' && deck === 'Myth') { if (e.out) voice(e.p, 'seal_1', { rate: 0.7, gain: 0.7 }); else if (e.now) voice(e.p, `seal_${Math.min(5, e.now)}`); }
   if (e.e === 'destroy' && e.why !== 'return') voice(e.p, 'fall', { gain: e.why === 'tribute' ? 0.6 : 1 });
   if (e.e === 'life') voice(e.p, e.by < 0 ? 'life' : 'heal');
-  if (e.e === 'win') { sound.music(null); sound.play(e.p === ME ? 'win' : 'lose', { delay: 0.5 }); }
+  if (e.e === 'win') { sound.music(null); sound.play(e.p === ME ? 'win' : 'lose', { delay: e.why === 'seals' ? 1.5 : 0.4 }); }
 }
 // Whose turn it is: the face of that deck sweeps in from its own side. What a deck's rule does: its emblem and the signs.
 function turnSign(p) { const e = el('div', p === ME ? 'who us' : 'who'), f = $('face' + s(p)).cloneNode(true); f.removeAttribute('id'); e.style.setProperty('--f', DECK[names[p]][0]); e.append(f, el('span', 'off', p === ME ? 'Your turn' : pal ? 'Your friend’s turn' : 'The rival’s turn')); return e; }
@@ -377,8 +377,8 @@ async function battle(e, rest) {
   const close = worth(e, rest), fall = rest.filter((x) => x.e === 'destroy' && x.why === 'battle').map((x) => (x.p === e.p ? 'a' : 'b')), loss = rest.find((x) => x.e === 'life');
   const hidden = t && world.field[s(1 - e.p)][e.target]?.hidden; if (hidden) await reveal(e);
   plate(e.p, a, e.atk); plate(1 - e.p, t, e.against); $('harm').textContent = '';
-  const end = fall.includes('b'), big = end || !t || a.level >= 7, own = { FIRE: 'fire', WATER: 'water', WIND: 'wind', EARTH: 'earth', LIGHT: 'light', DARK: names[e.p] === 'Undead' ? 'soul' : 'dark', THUNDER: 'bolt' }[a.attribute];
-  const onAct = (hit) => { voice(e.p, 'swing', { delay: Math.max(0, hit - 0.35) }); if (own) voice(e.p, names[e.p] === 'Tech' ? 'bolt' : own, { delay: Math.max(0, hit - 0.25), gain: a.range === 'melee' ? 0.6 : 1 }); };
+  const end = fall.includes('b'), big = end || !t || a.level >= 7, own = { Tech: 'bolt', Arcade: 'bolt', Undead: 'soul', Garden: 'wind' }[names[e.p]] ?? { FIRE: 'fire', WATER: 'water', WIND: 'wind', EARTH: 'earth', LIGHT: 'light', DARK: 'dark', THUNDER: 'bolt' }[a.attribute];
+  const onAct = (hit) => { voice(e.p, 'swing', { delay: Math.max(0, hit - 0.15) / set.speed, rate: 0.95 + Math.random() * 0.1 }); if (own) voice(e.p, own, { delay: Math.max(0, hit - 0.1) / set.speed, gain: a.range === 'melee' ? 0.6 : 1 }); };
   const blow = () => { voice(1 - e.p, big ? 'hit_heavy' : 'hit_light'); if (t && !end) voice(1 - e.p, 'guard'); else if (t && e.pos === 'def' && loss) voice(1 - e.p, 'pierce'); };
   await world.fight([s(e.p), e.z], t ? [s(1 - e.p), e.target] : null, { fall, close, onAct, onHit: () => { blow(); if (loss) { $('harm').textContent = loss.by; setTimeout(() => { $('harm').textContent = ''; }, 1100); } } });
 }

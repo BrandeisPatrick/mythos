@@ -399,7 +399,8 @@ export function createWorld(canvas) {
     aim(first); setTimeout(() => { if (mode === 'show') for (const k of files.keys()) if (k !== star.slug) forget(k); }, 1500);
   }
   function reset() { table++; seals.clear(); home(true); }
-  function home(now) { mode = 'board'; rite = -1; lit = null; star = null; go(seat, 2.6); for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); } }
+  function home(now) { mode = 'board'; rite = -1; lit = null; star = null; go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
+  const back = () => { for (const s of field.flat()) if (s?.m) s.m.root.visible = !!s.ready; }; // whoever stood in the way turns up again when the camera is out of his reach
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
