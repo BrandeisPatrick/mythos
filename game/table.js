@@ -1,22 +1,42 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
 import { Duel, buildDeck, think, spellOf, STYLES, RULES } from './rules.js';
-import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, monsterCard, spellCard, cardBack } from '../viewer/look.js';
+import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
+import { signs, spellSigns, waySigns } from '../viewer/signs.js';
 import { createWorld, role } from './world.js';
 
 const $ = (id) => document.getElementById(id);
-const wait = (ms) => new Promise((ok) => setTimeout(ok, ms * pace));
+const wait = (ms) => new Promise((ok) => setTimeout(ok, (ms * pace) / set.speed));
 let ME = 0, pace = 1, cards = [], decks = {}, d = null, names = [], pick = null, busy = false, fast = false, seen = new Set(), arena = '', link = null, inbox = [], game = 0;
 const s = (p) => (p === ME ? 0 : 1), world = createWorld($('view'));
 
 // ------------------------------------------------------------ how much of the show you want
-const CAMS = { smart: 'Camera: key moments', film: 'Camera: always close', board: 'Camera: board only' };
-let cam = 'smart'; try { cam = CAMS[localStorage['mythos-cam']] ? localStorage['mythos-cam'] : 'smart'; } catch {}
-const camera = () => { $('cam').dataset.cam = cam; $('cam').replaceChildren(el('span', '', CAMS[cam])); };
-$('cam').onclick = () => { const k = Object.keys(CAMS); cam = k[(k.indexOf(cam) + 1) % 3]; try { localStorage['mythos-cam'] = cam; } catch {} camera(); const l = $('cam').firstChild; l.className = 'told'; setTimeout(() => { l.className = ''; }, 1800); }; camera();
+// Settings, kept on this device. A row: name, icon, choices as [value, word or icon, what a screen reader says].
+const ROWS = {
+  cam: ['Camera', 'smart', [['smart', '--i-smart', 'Close for key moments'], ['film', '--i-film', 'Always close'], ['board', '--i-board', 'Board only']]],
+  speed: ['Speed', 'speed', [[1, '1×'], [1.5, '1.5×'], [2, '2×']]],
+  gfx: ['Graphics', 'gfx', [['low', 'Light'], ['auto', 'Auto'], ['high', 'Best']]],
+};
+const set = { cam: 'smart', speed: 1, gfx: 'auto' };
+for (const [k, [, , l]] of Object.entries(ROWS)) { let v; try { v = localStorage[`mythos-${k}`]; } catch {} const f = l.find((x) => String(x[0]) === v); if (f) set[k] = f[0]; }
+const applied = () => { world.speed = set.speed; world.quality(set.gfx); }; applied();
+function rows() {
+  $('rows').replaceChildren(...Object.entries(ROWS).map(([k, [name, i, l]]) => {
+    const r = el('div', 'row'), box = el('div', 'seg'), t = el('span', 'ic'); t.style.setProperty('--m', `var(--i-${i})`); box.setAttribute('role', 'group'); box.setAttribute('aria-label', name);
+    box.append(...l.map(([v, face, say]) => { const b = el('button', '', face.startsWith('--') ? undefined : face); if (face.startsWith('--')) { const q = el('span', 'ic'); q.style.setProperty('--m', `var(${face})`); b.append(q); } if (say) { b.title = say; b.setAttribute('aria-label', say); } b.setAttribute('aria-pressed', set[k] === v); b.onclick = () => { set[k] = v; try { localStorage[`mythos-${k}`] = v; } catch {} applied(); rows(); }; return b; }));
+    r.append(t, el('b', '', name), box); return r;
+  }));
+  const full = document.documentElement.requestFullscreen; if (!full) return;
+  const r = el('div', 'row'), t = el('span', 'ic'), b = el('button', 'switch'); t.style.setProperty('--m', 'var(--i-full)'); b.setAttribute('role', 'switch'); b.setAttribute('aria-label', 'Full screen'); b.setAttribute('aria-checked', !!document.fullscreenElement);
+  b.onclick = async () => { try { await (document.fullscreenElement ? document.exitFullscreen() : full.call(document.documentElement)); } catch {} rows(); }; r.append(t, el('b', '', 'Full screen'), b); $('rows').append(r);
+}
+const opened = (id) => { $(id).hidden = false; $(id).querySelector('.shut').focus({ preventScroll: true }); };
+for (const b of document.querySelectorAll('.gear')) b.onclick = () => { rows(); $('quit').hidden = document.body.classList.contains('choosing'); opened('setup'); };
+for (const id of ['setup', 'help']) { $(id).onclick = (e) => { if (e.target === $(id) || e.target.closest('.shut')) $(id).hidden = true; }; addEventListener('keydown', (e) => { if (e.key === 'Escape') $(id).hidden = true; }); }
+$('how').onclick = () => { $('setup').hidden = true; tiles(); opened('help'); };
 // The camera comes down for what matters: bosses, a monster's first blow, and blows that end a monster or the duel.
 function worth(e, rest) {
-  if (cam !== 'smart') return cam === 'film';
+  if (set.cam !== 'smart') return set.cam === 'film';
   const key = `${e.slug}${e.p}`, first = !seen.has(key); seen.add(key);
   return first || d.cards[e.slug].level >= 7 || (e.foe && d.cards[e.foe].level >= 7) || rest.some((x) => x.e === 'win');
 }
@@ -33,32 +53,31 @@ function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = decks[names[p]]?.at(-1), deck = names[p];
   if (f.dataset.deck !== deck) { f.dataset.deck = deck; f.parentNode.style.setProperty('--f', DECK[deck][0]); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
-  $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck'], ['grave', q.grave.length, 'cards in the graveyard'], COUNT[deck] && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say]) => { const e = el('span', k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
+  $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck'], ['grave', q.grave.length, 'cards in the graveyard'], COUNT[deck] && (deck !== 'Myth' || d.seals(p)) && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.sign.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say]) => { const e = el('span', k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
 }
 function draw() {
   life(0); life(1);
   $('who1').textContent = names[1 - ME]; $('who0').textContent = names[ME]; $('top').setAttribute('aria-label', link ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
-  sign(0); sign(1); $('turn').textContent = `Turn ${d.turn}`; for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
-  for (const p of [0, 1]) {
-    $('f' + s(p)).replaceChildren(...[0, 1, 2, 3, 4].map((z) => zone(p, z)));
-    $('b' + s(p)).replaceChildren();
-  }
-  if (!fast) world.sync({ side: ME ? [d.side[1], d.side[0]] : d.side, cards: d.cards });
-  $('hand').style.setProperty('--n', Math.max(d.side[ME].hand.length, 4)); $('hand').replaceChildren(...d.side[ME].hand.map(handCard));
+  sign(0); sign(1); $('turn').textContent = d.turn; $('turn').setAttribute('aria-label', `Turn ${d.turn}`); for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
+  row(0); row(1); hand();
+  if (!fast) world.sync({ side: ME ? [d.side[1], d.side[0]] : d.side, cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
   $('end').disabled = !mine(); document.body.classList.toggle('yours', d.player === ME);
   tell(); settle();
 }
+const row = (p) => { $('f' + s(p)).replaceChildren(...[0, 1, 2, 3, 4].map((z) => zone(p, z))); $('b' + s(p)).replaceChildren(...backs(p)); if (p !== ME) target(); };
 // Buttons and numbers lie exactly over the zones of the 3D table, wherever the camera is.
 function settle() {
   if (!d || document.body.classList.contains('choosing')) return;
+  for (const p of [0, 1]) for (const b of $('b' + p).children) if (b.dataset.back) { const [x, y, w, h] = world.rect(p, +b.dataset.back, true); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
   const fight = world.mode !== 'board'; document.body.classList.toggle('fight', fight);
   if (fight) return;
   for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; });
+  place();
 }
 world.onframe = settle;
 function zone(p, z) {
   const m = d.side[p].field[z];
-  if (!m) return el('div');
+  if (!m) return p === ME ? landing(z) : el('div');
   const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden;
   b.dataset.z = z;
   if (known) { const n = el('span', `nums ${m.pos}`), a = d.atk(p, m), f = d.def(p, m); n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', a), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', f)); b.append(n); if (m.hidden) b.classList.add('veiled'); }
@@ -74,70 +93,121 @@ function zone(p, z) {
   b.onclick = () => (p === ME ? tapMine(z) : tapRival(z));
   return b;
 }
-function handCard(c) {
-  const b = el('button'), ok = mine() && (c.type === 'spell' ? d.canPlay(c) : d.canSummon(c));
-  b.append(face(c, ME)); b.dataset.id = c.id;
-  if (mine() && !ok) b.classList.add('no');
-  b.setAttribute('aria-pressed', pick?.id === c.id);
-  b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, ME) : d.cards[c.slug].name);
-  b.onclick = () => { if (busy) return; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
+// A free zone takes the chosen monster.
+function landing(z) {
+  const c = pick?.card;
+  if (!mine() || pick?.mode || c?.type !== 'monster' || !d.canSummon(c) || d.cost(c)) return el('div');
+  const b = el('button', 'land'); b.dataset.land = z; b.setAttribute('aria-label', `Summon to zone ${z + 1}`); b.onclick = () => summon(c, false, z);
   return b;
 }
-// The words and buttons for whatever is selected.
+// With nobody in the way, the rival's own plate is the target.
+const open_ = () => mine() && pick?.z !== undefined && d.canAttack(pick.z) && d.direct(pick.z);
+const target = () => $('top').classList.toggle('aim', open_());
+$('top').onclick = (e) => { if (!d) return; if (open_()) attack(pick.z, null); else if (!e.target.closest('.counts')) see({ p: 1 - ME, deck: true }); };
+// The cards in the hand keep their elements, so that a finger that holds one never loses it.
+const held = new Map();
+function hand() {
+  const l = d.side[ME].hand, h = $('hand'); for (const id of held.keys()) if (!l.some((c) => c.id === id)) held.delete(id);
+  const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4));
+  if (now.length !== h.children.length || now.some((b, i) => b !== h.children[i])) h.replaceChildren(...now);
+  h.classList.toggle('long', h.scrollWidth > h.clientWidth + 2); // only a hand that is too wide scrolls sideways
+}
+const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : d.canSummon(c));
+function handCard(c) {
+  let b = held.get(c.id); const ok = playable(c), cost = c.type === 'monster' ? d.cost(c, ME) : 0;
+  if (!b) {
+    b = el('button'); held.set(c.id, b); b.append(face(c, ME)); b.dataset.id = c.id;
+    b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, ME) : `${d.cards[c.slug].name}${cost ? `, needs ${cost} of your monsters` : ''}`);
+    b.onclick = () => { if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
+  }
+  b.classList.toggle('no', mine() && !ok); b.setAttribute('aria-pressed', pick?.id === c.id);
+  return b;
+}
+// One flame for each monster that has to be given up; lit: already chosen (or there at all).
+const flames = (n, lit = 0) => { const e = el('span', 'flames'); for (let i = 0; i < n; i++) e.append(el('i', i < lit ? 'lit' : '')); return e; };
+
+// Whatever is selected: its card, round buttons right beside it, and the sentence for screen readers and the small "i".
 function tell() {
-  const acts = [], add = (t, f) => { const b = el('button', '', t); b.onclick = f; acts.push(b); };
-  let text = '', big = null, head = '';
+  const acts = [], add = (name, sign, f, main = !acts.length) => { const b = el('button', main ? 'act main' : 'act'); b.dataset.act = name; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--m', `var(--i-${sign})`); b.onclick = f; acts.push(b); }, back = () => { add('Back', 'x', () => { pick = null; draw(); }); acts.at(-1).className = 'act small'; };
+  let text = '', big = null, fx = null, head = '', hint = '';
   if (pick?.card) {
     const c = pick.card;
     big = face(c, ME);
     if (c.type === 'spell') {
-      text = spell(c.kind, ME).text;
-      if (mine() && d.canPlay(c)) { if (pick.mode === 'aim') text = 'Choose one of your monsters.'; else add(spell(c.kind, ME).trap ? 'Set' : 'Play', () => playSpell(c)); }
+      const x = spell(c.kind, ME); text = x.text; fx = spellSigns(x, names[ME]);
+      if (pick.mode === 'aim') { hint = 'Choose one of your monsters.'; back(); } else if (playable(c)) add(x.trap ? 'Set' : 'Play', x.trap ? 'trap' : 'spark', () => playSpell(c));
     } else {
       const cost = d.cost(c, ME);
-      text = d.cards[c.slug].lore ?? '';
-      if (pick.mode === 'tribute') text = `Choose ${cost - pick.give.length} of your monsters to give up.`;
-      else if (mine() && d.canSummon(c)) { add('Summon', () => summon(c, false)); add('Set', () => summon(c, true)); }
-      else if (mine() && d.phase === 'main' && (!d.me.summoned || d.me.more) && cost) text = `Needs ${cost} of your monsters as tribute.`;
+      [fx, text] = rule(ME);
+      if (pick.mode === 'tribute') { hint = `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length)); back(); }
+      else if (playable(c)) { add('Summon', 'atk', () => summon(c, false)); add('Set', 'veil', () => summon(c, true)); }
+      else if (mine() && d.phase === 'main' && (!d.me.summoned || d.me.more) && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
     }
-  } else if (pick?.z !== undefined || pick?.rival !== undefined) {
-    const p = pick.rival !== undefined ? 1 - ME : ME, z = pick.rival ?? pick.z, m = d.side[p].field[z];
+  } else if (pick?.z !== undefined) {
+    const z = pick.z, m = d.side[ME].field[z];
     if (m) {
-      const c = d.cards[m.slug], known = p === ME || !m.hidden;
-      big = known ? monsterCard(c, d.atk(p, m), d.def(p, m)) : cardBack(); text = known ? c.lore ?? '' : '';
-      if (p === ME && mine()) {
-        if (d.canAttack(z)) { if (d.foe.field.some(Boolean)) text = 'Choose a target.'; if (d.direct(z)) add('Attack', () => attack(z, null)); }
-        if (d.canTurn(z)) add(m.pos === 'atk' ? 'Defend' : 'To attack', () => act({ a: 'turn', z }));
+      [big, fx, text] = body(ME, m);
+      if (mine()) {
+        if (d.canAttack(z) && d.direct(z)) add('Attack', 'atk', () => attack(z, null));
+        if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
       }
     }
+  } else if (look) {
+    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); fx = spellSigns(x, names[look.p]); text = x.text; } else [fx, text] = rule(look.p); }
+    else if (look.deck) { big = spellFace('way', look.p); [fx, text] = rule(look.p, true); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; }
+    else if (d.side[look.p].field[look.z]) [big, fx, text] = body(look.p, d.side[look.p].field[look.z]);
+    else look = null;
   }
-  if (big) head = big.querySelector('b')?.textContent ?? 'Face-down';
-  else if (link && d.player !== ME) text = 'Your friend is thinking.';
-  else { head = STYLES[names[ME]].name; text = STYLES[names[ME]].text; }
-  $('big').replaceChildren(...(big ? [big] : [])); $('title').textContent = head; $('lore').textContent = text; $('acts').replaceChildren(...acts.map((b, i) => { b.className = i ? 'btn dark' : 'btn'; return b; })); $('info').classList.toggle('open', !!pick);
+  const on = !!(pick || look); if (!on) { [fx, text] = rule(ME, true); head = STYLES[names[ME]].name; }
+  $('big').replaceChildren(...(big ? [big] : [])); $('fx').replaceChildren(...(fx ? [fx] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('hint').textContent = hint; $('acts').replaceChildren(...acts);
+  $('info').classList.toggle('open', on); document.body.classList.toggle('picked', !!pick?.card);
+}
+// What a deck's own rule does, and a monster on the field with the values it has just now.
+const rule = (p, all) => (all || d.on(p) ? [waySigns(names[p], STYLES[names[p]]), STYLES[names[p]].text] : [null, '']); // with a monster only while the deck's own spell is at work
+const body = (p, m) => (p === ME || !m.hidden ? [monsterCard(d.cards[m.slug], d.atk(p, m), d.def(p, m)), ...rule(p)] : [cardBack(), null, '']);
+
+// ------------------------------------------------------------ looking: any card, at any time, also while the other one plays
+// { p, z } a monster, { p, card } a card from the hand, a set card of yours or one from a graveyard, { p, deck: true } a deck's rule.
+let look = null;
+function see(x) {
+  const same = look && ['p', 'z', 'card', 'deck'].every((k) => look[k] === x?.[k]); look = same ? null : x;
+  if (pick) { pick = null; draw(); } else tell();
+}
+// A graveyard lies open to both.
+function pile(p) {
+  const l = d.side[p].grave; if (!l.length) return;
+  $('cards').replaceChildren(...[...l].reverse().map((c) => { const b = el('button'); b.append(face(c, p)); b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, p) : d.cards[c.slug].name); b.onclick = () => see({ p, card: c }); return b; }));
+  $('pile').style.setProperty('--f', DECK[names[p]][0]); $('pile').hidden = false; $('shut').focus({ preventScroll: true });
+}
+const shut = () => { $('pile').hidden = true; if (look) see(null); };
+$('shut').onclick = shut; $('pile').onclick = (e) => { if (e.target === $('pile') || e.target === $('cards')) shut(); };
+$('low').onclick = (e) => { if (d && !e.target.closest('.counts')) see({ p: ME, deck: true }); };
+for (const [id, p] of [['count0', 0], ['backs', 1]]) $(id).onclick = () => { if (d) pile(p ? 1 - ME : ME); };
+function backs(p) { // set cards: yours can be looked at, the rival's only when they lie open
+  return d.side[p].back.map((c, z) => { if (!c || (p !== ME && !c.up)) return el('div'); const b = el('button', 'set'); b.dataset.back = z; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} card, ${spellName(c.kind, p)}`); b.onclick = () => see({ p, card: c }); return b; });
 }
 
 // ------------------------------------------------------------ the player's moves
 function tapMine(z) {
-  if (busy) return;
+  if (!mine()) return see({ p: ME, z });
+  look = null;
   if (pick?.mode === 'tribute') {
     const g = pick.give, i = g.indexOf(z);
     if (i >= 0) g.splice(i, 1); else g.push(z);
     const c = pick.card;
-    if (g.length === d.cost(c)) return act({ a: 'summon', id: c.id, hidden: pick.hidden, tributes: g });
+    if (g.length === d.cost(c)) return act({ a: 'summon', id: c.id, hidden: pick.hidden, tributes: g, to: pick.to ?? g[0] });
     return draw();
   }
   if (pick?.mode === 'aim') { if (!d.aims(pick.card).includes(z)) return; return act({ a: 'play', id: pick.card.id, z }); }
   pick = pick?.z === z ? null : { z }; draw();
 }
 function tapRival(z) {
-  if (busy) return;
   if (mine() && pick?.z !== undefined && d.canAttack(pick.z)) return attack(pick.z, z);
-  pick = pick?.rival === z ? null : { rival: z }; draw();
+  see({ p: 1 - ME, z });
 }
-function summon(c, hidden) {
+function summon(c, hidden, to) {
   if (d.cost(c)) { pick = { id: c.id, card: c, mode: 'tribute', give: [], hidden }; return draw(); }
-  act({ a: 'summon', id: c.id, hidden, tributes: [] });
+  act({ a: 'summon', id: c.id, hidden, tributes: [], to });
 }
 function playSpell(c) {
   if (d.aims(c)) { pick = { id: c.id, card: c, mode: 'aim' }; return draw(); }
@@ -157,7 +227,11 @@ async function act(move) {
   if (d.player !== ME) rival();
 }
 // While something is shown, nothing looks as if it could be tapped.
-function still() { $('info').classList.remove('open'); $('acts').replaceChildren(); for (const b of document.querySelectorAll('#mat button')) { b.classList.remove('aim', 'can'); b.removeAttribute('aria-pressed'); } $('end').disabled = true; }
+function still() {
+  look = null; tell();
+  for (const b of document.querySelectorAll('#mat button,#top')) { b.classList.remove('aim', 'can', 'over'); b.removeAttribute('aria-pressed'); if (b.dataset.land) b.replaceWith(el('div')); }
+  for (const b of held.values()) b.setAttribute('aria-pressed', false); $('end').disabled = true; place();
+}
 async function rival() {
   const g = game;
   busy = true; draw();
@@ -167,7 +241,7 @@ async function rival() {
       while (!inbox.length) { await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; }
       const [move, hash] = inbox.shift();
       try { ev = d.do({ ...move, p: 1 - ME }); if (hash !== d.check()) throw new Error('differs'); } catch { return lost('The two duels no longer match.'); }
-    } else { await wait(550); if (g !== game) return; const next = think(d); ev = next ? next() : d.finish(); }
+    } else { await wait(550); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d); ev = next ? next() : d.finish(); }
     await show(ev); if (g !== game) return;
   }
   busy = false; draw(); save();
@@ -181,31 +255,46 @@ async function show(events) {
   for (let i = 0; i < events.length; i++) {
     if (g !== game) return;
     const e = events[i], rest = events.slice(i + 1);
-    if (e.e === 'turn') { draw(); await banner(el('span', '', e.p === ME ? 'Your turn' : link ? 'Friend’s turn' : 'Rival’s turn'), 700); }
+    if (e.e === 'turn') { draw(); await banner(turnSign(e.p), 800); }
     if (e.e === 'summon' || e.e === 'rise') {
       draw();
       if (e.hidden) await wait(420);
-      else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await arrive(e, cam === 'film' || (cam === 'smart' && first && d.cards[e.slug].level >= 5)); }
+      else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= 5)); }
     }
     if (e.e === 'position' || e.e === 'set') { draw(); await wait(300); }
     if (e.e === 'spell' || e.e === 'snare') {
       await banner(spellFace(e.kind, e.p), e.e === 'spell' ? 950 : 1100);
       if (e.kind === 'field') { ground(names[e.p]); await wait(900); }
+      if (spell(e.kind, e.p).stay) { draw(); await wait(700); if (e.kind === 'sign' && !fast) await world.seal('rise', s(e.p), 0, true); }
     }
-    if (e.e === 'style') await banner(el('span', 'style', STYLES[names[e.p]].name), 650);
+    if (e.e === 'style') await banner(styleSign(e.p), 800);
     if (e.e === 'coin') await banner(el('span', 'style', e.heads ? 'Heads' : 'Tails'), 700);
     if (e.e === 'boost') { draw(); for (const b of $('f' + s(e.p)).children) if (b.dataset.z && (e.z === undefined || +b.dataset.z === e.z)) b.classList.add(e.by < 0 ? 'shrink' : 'grow'); await wait(420); }
-    if (e.e === 'count') { sign(e.p); $(e.p === ME ? 'count0' : 'backs').querySelector('.runes')?.classList.add('grow'); await wait(300); }
+    if (e.e === 'count' && names[e.p] === 'Myth') {
+      draw(); if (e.now || e.out) { $('banner').replaceChildren(sealSign(e.p, e.now, e.out)); if (fast) await wait(1500); else { if (events[i - 1]?.e !== 'gale') await world.seal(e.out ? 'out' : 'light', s(e.p), e.now, true); await wait(700); } $('banner').replaceChildren(); }
+    }
+    else if (e.e === 'count') { sign(e.p); $(e.p === ME ? 'count0' : 'backs').querySelector('.runes')?.classList.add('grow'); await wait(300); }
     if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }
     if (e.e === 'battle') await battle(e, rest);
     if (e.e === 'destroy') { draw(); await wait(e.why === 'battle' ? 120 : 600); }
     if (e.e === 'life') {
       life(e.p, e.now); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
+      const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${Math.abs(e.by)}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
       await wait(380);
     }
-    if (e.e === 'win') { draw(); await wait(700); over(e.p, e.why); }
+    if (e.e === 'win') { draw(); if (e.why === 'seals' && !fast) await world.seal('win', s(e.p), 0, true); await wait(700); over(e.p, e.why); }
   }
   draw();
+}
+// Whose turn it is: the face of that deck sweeps in from its own side. What a deck's rule does: its emblem and the signs.
+function turnSign(p) { const e = el('div', p === ME ? 'who us' : 'who'), f = $('face' + s(p)).cloneNode(true); f.removeAttribute('id'); e.style.setProperty('--f', DECK[names[p]][0]); e.append(f, el('span', 'off', p === ME ? 'Your turn' : link ? 'Your friend’s turn' : 'The rival’s turn')); return e; }
+function styleSign(p) { const e = el('span', 'style'), i = el('i'); i.style.backgroundImage = emblem(names[p]); e.append(i, waySigns(names[p], STYLES[names[p]])); return e; }
+// The seals, large in the middle: how many burn, and what that means.
+function sealSign(p, now, out) {
+  const n = STYLES.Myth.sign.n, left = n - now, e = el('div', p !== ME && left < 3 ? 'seals near' : 'seals'), r = el('div');
+  for (let i = 0; i < n; i++) r.append(el('i', i < now ? (i === now - 1 && !out ? 'on new' : 'on') : i === now && out ? 'gone' : ''));
+  if (!fast) r.hidden = true; // the seals themselves float over the table
+  e.append(r, el('b', '', out && !now ? 'The seals are out' : !left ? 'All seals lit' : `${p === ME ? 'You win' : link ? 'Your friend wins' : 'The rival wins'} with ${left} more`)); return e;
 }
 async function banner(node, ms) { $('banner').replaceChildren(node); await wait(ms); $('banner').replaceChildren(); }
 const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.append(short(c), n === undefined ? lv : el('strong', '', n)); };
@@ -232,20 +321,47 @@ $('skip').onclick = () => world.skip();
 // ------------------------------------------------------------ start and end
 function over(winner, why) {
   $('over').hidden = false; $('over').className = winner === ME ? 'won' : 'lost'; $('over').querySelector('h2').textContent = winner === ME ? 'Victory' : 'Defeat';
-  $('why').textContent = { deck: 'No cards were left to draw.', seals: 'All eight seals are lit.' }[why] ?? ''; $('again').hidden = !!link;
-  try { localStorage.removeItem('mythos-duel-4'); } catch {}
+  const won = winner === ME, foe = link ? 'your friend' : 'the rival', n = STYLES.Myth.sign.n;
+  $('why').textContent = { life: won ? `${foe[0].toUpperCase()}${foe.slice(1)} has no life left.` : 'You have no life left.', deck: won ? `${foe[0].toUpperCase()}${foe.slice(1)} had no card left to draw.` : 'You had no card left to draw.',
+    seals: won ? `All ${n} seals of your spell are lit.` : `All ${n} seals of ${STYLES.Myth.sign.name} were lit. Next time, destroy its defenders: each one puts a seal out.` }[why] ?? ''; $('again').hidden = !!link;
+  try { localStorage.removeItem('mythos-duel-5'); } catch {}
   (link ? $('other') : $('again')).focus();
 }
-function begin(mine, theirs, seed, me = 0) {
+function begin(mine, theirs, seed, me = 0, greet = false) {
   game++; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = [];
   d = new Duel(cards, buildDeck(decks[names[0]], names[0]), buildDeck(decks[names[1]], names[1]), seed ?? Math.floor(Math.random() * 2 ** 31), names);
-  d.begin(); arena = names[1]; open();
+  d.begin(); arena = names[ME]; open(greet); // you play on the home ground of your own deck
 }
-function open() {
-  document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
+// Before the first card: both decks and what each of them can do. The duel waits for you.
+function meet(go) {
+  const side = (p) => {
+    const n = names[p], s = STYLES[n], boss = decks[n].at(-1), im = new Image(), t = el('div'); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const row = (kind, say, cls = '') => { const r = el('div', `power ${cls}`); r.append(spellFace(kind, p), el('p', '', say)); return r; };
+    t.append(el('small', '', p === ME ? 'You' : link ? 'Friend' : 'Rival'), el('b', '', n), row('way', s.text));
+    if (s.sign.stay) t.append(row('sign', `${s.sign.n} seals lit: ${p === ME ? 'you win. Keep your defenders alive.' : `${link ? 'your friend' : 'the rival'} wins. Destroy its defenders to put them out.`}`, 'alert')); return [im, t];
+  };
+  for (const [c, p] of [['.you', ME], ['.foe', 1 - ME]]) { const e = $('meet').querySelector(c); e.style.setProperty('--f', DECK[names[p]][0]); e.replaceChildren(...side(p)); }
+  $('meet').hidden = false; $('ready').focus({ preventScroll: true }); $('ready').onclick = () => { $('meet').hidden = true; go(); };
+}
+// How to play: small pictures made of real cards, a sentence each.
+function tiles() {
+  const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0];
+  const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
+  const T = [
+    [[c(small), ic('to'), ic('beast')], 'Summon one monster each turn.'],
+    [[c(mid), sg('= 1'), ic('flame'), c(big), sg('= 2'), ic('flame')], 'Level 5 and 6 cost one of your monsters, level 7 and up cost two.'],
+    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−400', 'red')], 'Higher ATK wins. The difference is lost as life.'],
+    [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender, DEF counts. No life is lost.'],
+    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−1900', 'red')], 'No monster in the way? Attack the rival directly.'],
+    [[spellCard(spellOf('burn')), ic('spark'), cardBack(), ic('trap')], 'Spells work at once. Traps are set and wait for the rival.'],
+    [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck), ic('to'), ic('spark')], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
+  ];
+  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does.'));
+}
+function open(greet) {
+  held.clear(); look = null; $('pile').hidden = true; document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   ground(arena); if (!fast) world.home(true); draw(); save(); if (!fast) world.run(); fit();
   if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
-  const g = game, first = () => { if (g === game && d.player !== ME) rival(); };
+  const g = game, start = () => { if (g === game && d.player !== ME) rival(); }, first = () => { if (g !== game) return; if (greet) meet(start); else start(); };
   if (phone.matches && !upright) { $('tilt').hidden = false; $('wide').hidden = !(screen.orientation?.lock && document.documentElement.requestFullscreen); level = first; } else first(); // the duel waits
 }
 // Phones: the table is widest sideways, so ask once a visit; upright works as well.
@@ -254,19 +370,19 @@ const settled = () => { $('tilt').hidden = true; const f = level; level = null; 
 phone.addEventListener('change', () => { if (!phone.matches && level) settled(); });
 $('upright').onclick = () => { upright = true; settled(); };
 $('wide').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { $('wide').hidden = true; } };
-$('quit').onclick = () => { $('sure').querySelector('p').textContent = link ? 'The duel ends for your friend as well.' : 'You go back to the decks.'; $('sure').hidden = false; $('stay').focus({ preventScroll: true }); };
+$('quit').onclick = () => { $('setup').hidden = true; $('sure').querySelector('p').textContent = link ? 'The duel ends for your friend as well.' : 'You go back to the decks.'; $('sure').hidden = false; $('stay').focus({ preventScroll: true }); };
 $('stay').onclick = () => { $('sure').hidden = true; };
-$('go').onclick = () => { try { localStorage.removeItem('mythos-duel-4'); } catch {} choose(); };
+$('go').onclick = () => { try { localStorage.removeItem('mythos-duel-5'); } catch {} choose(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
 let friend = false;
 function choose() {
-  game++; level = null; $('tilt').hidden = $('sure').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
+  game++; level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
   document.body.classList.add('choosing'); $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.entries(decks).map(([name, list]) => {
     const b = el('button'), boss = list.at(-1), i = el('i'), [f, ft] = DECK[name];
     b.style.cssText = `--f:${f};--ft:${ft}`; b.style.setProperty('--e', emblem(name)); b.dataset.deck = name;
     if (boss.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; im.style.objectPosition = (FACE[boss.slug] ?? [50, 12]).map((x) => `${x}%`).join(' '); i.append(im); }
-    b.append(i, el('b', '', name)); b.onclick = () => take(name);
+    b.append(i, el('b', 'off', name)); b.title = name; b.onclick = () => take(name);
     return b;
   }));
   take(decks[chosen] ? chosen : Object.keys(decks)[0], true); if (!fast) world.run();
@@ -277,9 +393,18 @@ function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
   const l = $('decks'); for (const b of l.children) b.setAttribute('aria-pressed', b.dataset.deck === name);
   $('start').style.setProperty('--f', DECK[name][0]); document.body.style.setProperty('--f', DECK[name][0]);
-  $('ask').textContent = name; $('way').textContent = STYLES[name].way; $('plan').textContent = STYLES[name].win; label();
+  $('ask').textContent = name; $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); label();
   const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
   ground(name); pose();
+}
+// How a deck compares with the others: force, walls and tricks, one to five.
+let scale = null;
+function meters(name) {
+  scale ??= (() => {
+    const v = Object.fromEntries(Object.keys(decks).map((n) => { const l = buildDeck(decks[n], n), m = l.filter((c) => c.type === 'monster').map((c) => cards.find((q) => q.slug === c.slug)), mean = (k) => m.reduce((a, c) => a + c[k], 0) / m.length; return [n, [mean('atk'), mean('defense'), l.length - m.length]]; }));
+    return Object.fromEntries(Object.entries(v).map(([n, x]) => [n, x.map((y, i) => { const all = Object.values(v).map((q) => q[i]), a = Math.min(...all), b = Math.max(...all); return 1 + Math.round(4 * (y - a) / (b - a || 1)); })]));
+  })();
+  return scale[name].map((n, i) => { const e = el('span', 'meter'); e.style.setProperty('--m', `var(--i-${['atk', 'def', 'spark'][i]})`); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${['Attack', 'Defence', 'Spells'][i]} ${n} of 5`); for (let q = 0; q < 5; q++) e.append(el('i', q < n ? 'on' : '')); return e; });
 }
 const label = () => { $('play').textContent = !friend ? 'Duel' : asked ? `Join ${asked}` : 'Invite'; $('solo').setAttribute('aria-pressed', !friend); $('friend').setAttribute('aria-pressed', friend); };
 // The monster stands in the room that the words and the decks leave free.
@@ -288,35 +413,92 @@ function pose() {
   const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), row = at('decks'), W = innerWidth, H = innerHeight;
   world.show(decks[chosen].at(-1), W > H ? [H * 0.06, W * 0.03, Math.min(H * 0.5, Math.max(H * 0.05, H - row.top + 8)), Math.min(W * 0.5, hero.right + 12)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.05, Math.min(H * 0.62, H - Math.min(hero.top, row.top) + 10), W * 0.05]);
 }
-$('play').onclick = () => { if (friend) return meet(chosen); const others = Object.keys(decks).filter((x) => x !== chosen); begin(chosen, others[Math.floor(Math.random() * others.length)] ?? chosen); };
+$('play').onclick = () => { if (friend) return room(chosen); const others = Object.keys(decks).filter((x) => x !== chosen); begin(chosen, others[Math.floor(Math.random() * others.length)] ?? chosen, undefined, 0, true); };
 for (const [id, on] of [['solo', false], ['friend', true]]) $(id).onclick = () => { friend = on; label(); };
 
 // ------------------------------------------------------------ a duel between two people: both run the same rules and pass each other the moves
 let net = null, asked = '';
 const hooks = (name) => ({
-  onCode: (code) => { $('code').textContent = code; $('hosting').hidden = false; $('roomsay').textContent = 'Give your friend this code'; },
-  onStart: ({ me, decks: two, seed }) => { if (!two.every((x) => decks[x])) return lost('Your friend has a deck that is missing here. Reload the page.'); begin(two[me], two[1 - me], seed, me); },
+  onCode: (code) => { $('code').textContent = code; $('hosting').hidden = false; $('roomsay').textContent = 'Share this code'; },
+  onStart: ({ me, decks: two, seed }) => { if (!two.every((x) => decks[x])) return lost('Your friend has a deck that is missing here. Reload the page.'); begin(two[me], two[1 - me], seed, me, true); },
   onAction: (move, hash) => inbox.push([move, hash]),
   onState: (x) => { document.body.classList.toggle('away', x === 'waiting'); },
   onLost: (why) => lost(why ?? 'The connection was lost.'),
 });
-async function meet(name, code = asked) {
+async function room(name, code = asked) {
   $('room').hidden = false; $('code').textContent = ''; $('hosting').hidden = true; $('joining').hidden = !!code; $('roomsay').textContent = code ? `Joining ${code}` : 'Opening a room';
   try { net ??= await import('./net.js'); link?.close(); link = await (code ? net.join(code, name, hooks(name)) : net.host(name, hooks(name))); } catch { lost('Playing online does not work here. Open the public page in your browser.'); }
-  $('joining').onsubmit = (e) => { e.preventDefault(); const c = $('typed').value.trim().toUpperCase(); if (c.length === 5) meet(name, c); };
+  $('joining').onsubmit = (e) => { e.preventDefault(); const c = $('typed').value.trim().toUpperCase(); if (c.length === 5) room(name, c); };
 }
 function lost(why) {
   game++; busy = false; link?.close(); link = null; document.body.classList.remove('away'); asked = ''; $('banner').replaceChildren();
   if (document.body.classList.contains('choosing')) { $('room').hidden = false; $('roomsay').textContent = why; $('code').textContent = ''; $('hosting').hidden = true; $('joining').hidden = false; return; }
   $('over').hidden = false; $('over').className = 'lost'; $('over').querySelector('h2').textContent = 'Duel ended'; $('why').textContent = why; $('again').hidden = true; $('other').focus();
 }
-$('copy').onclick = async () => { const b = $('copy'); try { await navigator.clipboard.writeText(net.inviteLink($('code').textContent)); b.textContent = 'Copied'; } catch { b.textContent = net.inviteLink($('code').textContent); } setTimeout(() => { b.textContent = 'Copy invitation'; }, 2500); };
+$('copy').onclick = async () => { const b = $('copy'); try { await navigator.clipboard.writeText(net.inviteLink($('code').textContent)); b.textContent = 'Copied'; } catch { b.textContent = net.inviteLink($('code').textContent); } setTimeout(() => { b.textContent = 'Copy link'; }, 2500); };
 $('leave').onclick = () => { asked = ''; link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; label(); };
 
+tilting($('big'));
 $('end').onclick = () => act({ a: 'finish' });
 $('again').onclick = () => begin(names[ME], names[1 - ME]);
 $('other').onclick = choose;
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) world.skip(); else if (pick && !busy) { pick = null; draw(); } } });
+
+// ------------------------------------------------------------ buttons beside what you chose, and an arrow while you drag an attack
+const mid = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r]; };
+const anchor = () => (pick?.card ? held.get(pick.id) : pick?.z !== undefined ? $('f0').children[pick.z] : null);
+// One plain arrow, bent upwards, from a to b (points on the screen).
+function arrow(a, b) {
+  const [line, head] = $('arrows').children, far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - far * 0.16], t = Math.atan2(b[1] - m[1], b[0] - m[0]), w = (o, l) => `${(b[0] + Math.cos(t + o) * l).toFixed(1)} ${(b[1] + Math.sin(t + o) * l).toFixed(1)}`;
+  line.setAttribute('d', `M${a.map((x) => x.toFixed(1))}Q${m.map((x) => x.toFixed(1))} ${w(Math.PI, 12)}`); head.setAttribute('d', `M${w(0, 4)}L${w(2.5, 20)}L${w(Math.PI, 11)}L${w(-2.5, 20)}Z`);
+}
+function place() {
+  const e = $('acts'), a = anchor(), pull = drag?.on && !drag.card;
+  $('arrows').classList.toggle('on', !!pull);
+  if (!a || !mine() || document.body.classList.contains('fight')) return;
+  const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? r.top - 10 - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
+  if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
+}
+// Cards and attackers can be dragged: a card onto the table, an attacker onto its target.
+let drag = null, dragged = false;
+addEventListener('pointerdown', (e) => {
+  if (drag || e.button || !d || !mine()) return;
+  const b = e.target.closest?.('#hand button,#f0 button[data-z]'); if (!b) return;
+  drag = { x: e.clientX, y: e.clientY, finger: e.pointerId, b, card: b.dataset.id && d.me.hand.find((c) => c.id === +b.dataset.id), z: +b.dataset.z };
+});
+function lift() {
+  const c = drag.card; if (!mine() || (c ? !playable(c) : pick?.mode || !d.canAttack(drag.z))) return false;
+  drag.on = true;
+  if (c) { pick = { id: c.id, card: c }; if (c.type === 'monster' ? d.cost(c) : d.aims(c)) Object.assign(pick, c.type === 'monster' ? { mode: 'tribute', give: [], hidden: false } : { mode: 'aim' }); $('ghost').replaceChildren(face(c, ME)); $('ghost').hidden = false; draw(); }
+  else { pick = { z: drag.z }; row(1 - ME); tell(); for (const b of $('f0').children) if (b.dataset.z) b.setAttribute('aria-pressed', b === drag.b); settle(); } // the row the finger is on stays as it is
+  drag.b.classList.add('held'); document.body.classList.add('drag'); return true;
+}
+addEventListener('pointermove', (e) => {
+  if (e.pointerId !== drag?.finger) return;
+  const x = e.clientX - drag.x, y = e.clientY - drag.y; drag.at = [e.clientX, e.clientY];
+  if (!drag.on) { if (drag.card ? -y < 14 || -y < Math.abs(x) * 0.7 : Math.hypot(x, y) < 16) return; if (!lift()) { drag = null; return; } }
+  $('ghost').style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+  const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(drag.card ? '#f0 .land,#f0 .aim' : '#f1 .aim,#top.aim') ?? null;
+  if (to !== drag.hit) { drag.hit?.classList.remove('over'); to?.classList.add('over'); drag.hit = to; }
+  place();
+});
+function drop(e, ok) {
+  if (e.pointerId !== drag?.finger) return;
+  const g = drag; drag = null; if (!g.on) return;
+  dragged = true; setTimeout(() => { dragged = false; }, 40); $('ghost').hidden = true; g.b.classList.remove('held'); document.body.classList.remove('drag'); g.hit?.classList.remove('over');
+  const y = e.clientY, c = g.card;
+  if (!ok || !mine()) { pick = null; return d && draw(); }
+  if (!c) { if (g.hit) return attack(g.z, g.hit.id === 'top' ? null : +g.hit.dataset.z); if (d.direct(g.z) && y < innerHeight * 0.4) return attack(g.z, null); return draw(); }
+  if (y > $('hand').getBoundingClientRect().top + 24) { pick = null; return draw(); }
+  if (pick?.mode) return g.hit ? tapMine(+g.hit.dataset.z) : draw();
+  if (c.type === 'spell') return playSpell(c);
+  summon(c, false, g.hit ? +g.hit.dataset.land : undefined);
+}
+addEventListener('pointerup', (e) => drop(e, true)); addEventListener('pointercancel', (e) => drop(e, false));
+addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+$('mat').onclick = (e) => { if (e.target !== $('mat')) return; if (pick && mine()) { pick = null; draw(); } else if (look) see(null); }; // the empty table lets go
+
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body.classList.contains('fight')) world.skip(); else if (!$('pile').hidden) shut(); else if (look) see(null); else if (pick && !busy) { pick = null; draw(); } } });
 // Keep the table clear of the hand and the plates.
 function fit() {
   const top = $('top').offsetTop + $('top').offsetHeight, hand = $('hand').offsetHeight, wide = innerWidth > innerHeight, flat = wide && innerHeight < 560; // offsets, because the hand may be moved out of sight just now
@@ -327,10 +509,10 @@ addEventListener('resize', () => { if (document.body.classList.contains('choosin
 
 // An unfinished duel against the computer survives a reload.
 const KEEP = ['side', 'turn', 'player', 'phase', 'winner', 'ids', 'called', 'studied', 'rolls'];
-function save() { if (d.winner !== null || link) return; try { localStorage['mythos-duel-4'] = JSON.stringify({ names, arena, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); } catch {} }
+function save() { if (d.winner !== null || link) return; try { localStorage['mythos-duel-5'] = JSON.stringify({ names, arena, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); } catch {} }
 function restore() {
   try {
-    const o = JSON.parse(localStorage['mythos-duel-4']);
+    const o = JSON.parse(localStorage['mythos-duel-5']);
     if (!o.names.every((n) => decks[n]) || !o.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug)))) return false;
     names = o.names; arena = o.arena; d = new Duel(cards, [], [], Date.now(), names); for (const k of KEEP) d[k] = o[k];
     open(); return true;
@@ -343,4 +525,4 @@ for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n)
 asked = location.hash.match(/^#room-([A-Za-z0-9]{5})$/)?.[1].toUpperCase() ?? '';
 if (asked) { friend = true; choose(); } else if (!restore()) choose();
 // For automated checks.
-window.game = { get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
+window.game = { get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
