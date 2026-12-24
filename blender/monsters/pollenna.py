@@ -345,12 +345,15 @@ class Act:
 
     def done(s):
         """-> dense keys for Monster.clip"""
-        out, prev = {}, {}
+        out = {}
         moved = {b for P in s.poses for b in P}
         frames = sorted(set(range(0, s.L + 1, s.step)) | {s.L})
-        for f in frames:
-            for b in moved:
+        hid = lambda b, i: max(s.poses[frames[min(max(i, 0), len(frames) - 1)]].get(b, (0, 0, (0, 0, 0)))[2]) < 1e-5
+        for i, f in enumerate(frames):
+            for b in moved | {b for b in s.order if b.startswith('fx')}:
                 q, lo, sc = s.poses[f].get(b, (Quaternion(), Vector((0, 0, 0)), (HIDDEN,) * 3 if b.startswith('fx') else (1, 1, 1)))
+                if b.startswith('fx') and all(hid(b, i + k) for k in (-1, 0, 1)):
+                    q, lo = Quaternion(), Vector((0, 0, 1)) - s.h[b]     # what is hidden waits inside the body, so pictures stay small
                 out.setdefault(f, {})[b] = dict(rot=deg(q), loc=tuple(lo), scale=tuple(max(v, HIDDEN) for v in sc))
         return out
 

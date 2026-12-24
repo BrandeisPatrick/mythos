@@ -71,10 +71,10 @@ m = Serpent('maelstra', 'Maelstra, Abyssal Leviathan', attribute='WATER', type='
             lore='The tide does not turn by the moon, sailors say, but by the slow breathing of Maelstra. '
                  'She opens her crown of fins only twice for any ship: first as a sunrise, then as a grave.')
 
-NAVY, DEEP, TEAL, AQUA, PALE = '#12295e', '#0a1536', '#138a9c', '#3fd0c4', '#d9f7ec'
-ROYAL, SKY = '#1b4fa8', '#46a0f0'       # scales on the back, root and tip
-CORAL, PINK, VIOLET, PLUM = '#ff5f7c', '#ff9fb0', '#6b34c4', '#33145f'
-NACRE_D, IVORY, GOLD, FLESH = '#a78fcb', '#fff4dc', '#ffcf6b', '#b3264f'
+NAVY, DEEP, TEAL, AQUA, PALE = '#12295e', '#0a1536', '#1f70cc', '#58b4f4', '#dcf0fc'
+ROYAL, SKY = '#174aa6', '#3f94ee'       # scales on the back, root and tip
+CORAL, PINK, VIOLET, PLUM = '#ff5f7c', '#ff9fb0', '#2a4fc0', '#0e2466'
+NACRE_D, IVORY, GOLD, FLESH = '#8fa8d8', '#fff4dc', '#ffcf6b', '#b3264f'
 GLOW, CORE = '#22e9f2', '#c4ffff'
 col3 = lambda c: rgb(c) if isinstance(c, str) else np.asarray(c, float)
 
@@ -469,7 +469,7 @@ def sheet(P, thick=.012):
     return Geo(np.vstack([g.v + nn, g.v - nn]), f, sharp=180)
 
 
-def shell(outline, thick=.02, bulge=.04, rings=6, res=2, hot='#ffffff', cold='#b9a6e0', trim=True, lacquer=False):
+def shell(outline, thick=.02, bulge=.04, rings=6, res=2, hot='#ffffff', cold='#a9c0e8', trim=True, lacquer=False):
     """Polished armour plate: a slim gilded edge round a smooth pearly dome. Outline as for plate(). trim=False: one plain dome.
     lacquer: deep blue at the root, aqua at the tip, instead of pearl."""
     o = np.asarray(outline, float)
@@ -503,7 +503,7 @@ def shell(outline, thick=.02, bulge=.04, rings=6, res=2, hot='#ffffff', cold='#b
         z = np.array([q[2] for q in g.v])
         z = (z - z.min()) / (z.max() - z.min())
         first = 5 * k if trim else 0
-        g.col[first:, :3] = mix('#2348b8', '#5fe0ea', z[first:] ** 1.4 * .9)
+        g.col[first:, :3] = mix('#2348b8', '#6cc4fa', z[first:] ** 1.4 * .9)
     return g.use('bone').surface('smooth')
 
 
@@ -648,7 +648,7 @@ class Fan:
 def ray(path, r, weight, sides=7, n=12, c0=PLUM, c1=IVORY):
     """A fin ray: one clean taper, dark at the root, coral in the middle, a pale hook at the end."""
     g, u = horn(path, [r, r * .90, r * .80, r * .70, r * .56, 0], n, sides)
-    g.col[:, :3] = mix(mix(c0, CORAL, smoothstep(u, 0, .5)), c1, smoothstep(u, .82, .95))
+    g.col[:, :3] = mix(mix(mix(c0, '#2f7ad8', smoothstep(u, 0, .4)), CORAL, smoothstep(u, .70, .88)), c1, smoothstep(u, .90, .98))
     names = sorted({b for x in np.linspace(0, 1, 9) for b in weight(x)})
     g.w = ('custom', names, np.array([[weight(x).get(k, 0) for k in names] for x in u]))
     return g.surface('smooth', 1.01)
@@ -688,7 +688,7 @@ def scales():
                 continue
             q, nr = C.skin(s, a)
             dark = float(smoothstep(back, -.15, .85))
-            base, tip = mix('#149aa6', ROYAL, dark), mix('#58e0d0', SKY, dark)
+            base, tip = mix('#1f63c4', ROYAL, dark), mix('#6cc0f8', SKY, dark)
             step = wi * 1.42 * long
             d = C.skin(max(s - step, 0), a)[0] - q              # to the next row on the real hide: shorter inside a bend, longer outside
             l = step * min(max(np.linalg.norm(d) / step, .35), 1.3)
@@ -719,7 +719,7 @@ def scutes():
             rows.append((p, st, sh))
         n = len(A)
         f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
-        c = [mix(mix('#3aa3ae', PALE, np.full(n, sh)), '#4fc0c0', smoothstep(x, .70, 1.0) * .8) for _, _, sh in rows]
+        c = [mix(mix('#4a9ee0', PALE, np.full(n, sh)), '#4f9fe4', smoothstep(x, .70, 1.0) * .8) for _, _, sh in rows]
         out.append((np.vstack([q[0] for q in rows]), f, np.vstack(c)))
         sv.append(np.concatenate([q[1] for q in rows]))
         s += ln * .98
@@ -833,9 +833,10 @@ def sail():
     print('sail spines', len(st))
 
 
-def fin_colour(u, root=VIOLET):
-    """The one gradient shared by every fin: violet root, coral body, pale rosy edge."""
-    return mix(mix(root, CORAL, smoothstep(u, .08, .72)), '#ffc4b4', smoothstep(u, .74, 1) * .85)
+def fin_colour(u, root=NAVY):
+    """The one gradient shared by every fin: navy root, ocean blue body, a coral hem."""
+    c = mix(mix(root, '#1f63c4', smoothstep(u, .05, .45)), '#4aa4f0', smoothstep(u, .40, .80))
+    return mix(c, CORAL, smoothstep(u, .84, .97))
 
 
 EYESPOT = [(1.0, PLUM), (.82, '#ffd27a'), (.62, '#22bccd'), (.38, '#12295e')]
@@ -910,7 +911,6 @@ def frill():
     fan = Fan(paths, ws, lambda i, x: .905 * (1 - .13 * math.sin(math.pi * x)))
     g, u, t = fan.grid(7, 7)
     g.col[:, :3] = fin_colour(u, PLUM)
-    g.tint(VIOLET, bell(u, .30, .16) * .6)
     m.add(g)
     # One even ring of eye spots, set on the short rays
     m.add(fan.discs([(i, 0, .76, spot(.064)) for i in range(1, len(paths) - 1, 2)], .020))
@@ -936,7 +936,7 @@ def pearly(g, k0=.45):
     w = .5 + .5 * np.sin(g.v @ np.array([5, 7, 6]))
     g.col[:, :3] = mix(mix('#cfe9f2', '#f7d5e4', w), '#ffffff', k0)
     lo, hi = g.v[:, 1].min(), g.v[:, 1].max()
-    g.tint('#b9a6e0', smoothstep(g.v[:, 1], lo + (hi - lo) * .45, hi) * .7)
+    g.tint('#a9c0e8', smoothstep(g.v[:, 1], lo + (hi - lo) * .45, hi) * .7)
     return g.use('bone').surface('smooth')
 
 
@@ -947,7 +947,7 @@ def skins():
     c = mix(NAVY, TEAL, smoothstep(u, 2.0, 4.2) * .9)
     c = mix(c, '#2b62b4', bell(u, 0, 1.3) * .5)
     c = mix(c, AQUA, bell(u, 4.05, .5) * band(y, -.36, .08, .1) * .45)
-    c = mix(c, '#0d6f86', bell(u, 5.0, .35) * .8)
+    c = mix(c, '#1a5cb0', bell(u, 5.0, .35) * .8)
     c = c * (1 + np.clip(r * 14, -.45, .22))[:, None]
     e = np.hypot((y - EYE[0]) / .080, (u - EYE[1]) / .60)
     c = mix(c, '#040a1c', np.exp(-(e / 1.05) ** 4) * .9)
@@ -964,7 +964,7 @@ def skins():
     ys = np.concatenate([np.linspace(.12, -.10, 5)[:-1], np.linspace(-.10, -.93, 24)])
     g, y, u = JW.mesh(ys, np.concatenate([np.linspace(0, 1, 3)[:-1], np.linspace(1, 3, 12)[:-1], np.linspace(3, 5, 6)]))
     r = JW.relief(y, u)
-    c = mix(mix('#0d6f86', TEAL, smoothstep(u, 2, 2.8)), PALE, smoothstep(u, 3.6, 4.8) * .9) * (1 + np.clip(r * 14, -.4, .2))[:, None]
+    c = mix(mix('#1a5cb0', TEAL, smoothstep(u, 2, 2.8)), PALE, smoothstep(u, 3.6, 4.8) * .9) * (1 + np.clip(r * 14, -.4, .2))[:, None]
     inner = 1 - smoothstep(u, 1.62, 1.80)
     gum = mix(FLESH, '#e8788c', smoothstep(u, .8, 1.4))
     c = mix(mix(c, gum, inner), '#4a0c34', inner * smoothstep(y, -.18, .02))
@@ -1066,13 +1066,13 @@ def head_scales():
             for sd in (1, -1):
                 p, nr = SK.at(np.array(y), np.array(u * sd))
                 dark = float(1 - smoothstep(u, 1.6, 3.9))
-                out.append(scale(p, (0, 1, -.10), nr, w, w * 2.7, mix('#149aa6', ROYAL, dark), mix('#58e0d0', SKY, dark), .10, .22))
+                out.append(scale(p, (0, 1, -.10), nr, w, w * 2.7, mix('#1f63c4', ROYAL, dark), mix('#6cc0f8', SKY, dark), .10, .22))
     m.add(hs(merge(out, 'skin', 55).surface('smooth')), 'head')
     # Pale plates under the jaw
     out = []
     for y in np.linspace(-.78, .02, 9):
         p, n = JW.at(np.array(y), np.array(5.0))
-        out.append(scale(p, (0, 1, 0), n, .058, .15, '#7fd6cf', PALE, .08))
+        out.append(scale(p, (0, 1, 0), n, .058, .15, '#86c4f2', PALE, .08))
     m.add(hs(jaw_g(merge(out, 'skin', 55).surface('smooth'))), 'jaw')
 
 
@@ -1097,7 +1097,7 @@ def armour():
     ys = [-.80, -.70, -.58, -.46, -.36, -.30]
     q, nr = SK.at(np.array(ys), np.zeros(6))
     m.add(hs(pearly(tube(q + nr * .004, [(.016, .010), (.034, .022), (.040, .026), (.044, .028), (.034, .020), (.012, .008)], sides=14, res=5))), 'head')
-    h, _ = horn([(0, -.745, .09), (0, -.725, .150), (0, -.665, .205), (0, -.580, .235)], [.036, .030, .020, 0], 14, 12, '#c9b6ea', IVORY)
+    h, _ = horn([(0, -.745, .09), (0, -.725, .150), (0, -.665, .205), (0, -.580, .235)], [.036, .030, .020, 0], 14, 12, '#b9cdf0', IVORY)
     m.add(hs(h.warp(lambda v: v * (.70, 1, 1))), 'head')
     # Pearl on the brow in a gold setting
     p, nr = SK.at(np.array(-.235), np.array(0.0))
@@ -1122,11 +1122,11 @@ def horns():
     E_ = unit(E_ - D * D.dot(E_))
     F = A + D * .50
     up = np.array((-.03, .06, .06))
-    parts = [([A, A + D * .20 + (-.005, .01, .02), F - D * .16, F], [.070, .058, .047, .043], 24, '#5a46a0', '#d9cbe8'),
-             ([F - D * .06, F + D * .22, F + D * .44 + up * .5, F + D * .64 + up * 1.4], [.043, .038, .027, 0], 22, '#d9cbe8', '#ffffff')]
+    parts = [([A, A + D * .20 + (-.005, .01, .02), F - D * .16, F], [.070, .058, .047, .043], 24, '#24408f', '#d4def2'),
+             ([F - D * .06, F + D * .22, F + D * .44 + up * .5, F + D * .64 + up * 1.4], [.043, .038, .027, 0], 22, '#d4def2', '#ffffff')]
     for sg in (1, -1):
         e = E_ * sg
-        parts.append(([F - D * .05, F + e * .10 + D * .01, F + e * .160 + D * .13, F + e * .155 + D * .29 + up * .4, F + e * .125 + D * .46 + up], [.036, .036, .033, .024, 0], 24, '#d9cbe8', '#ffffff'))
+        parts.append(([F - D * .05, F + e * .10 + D * .01, F + e * .160 + D * .13, F + e * .155 + D * .29 + up * .4, F + e * .125 + D * .46 + up], [.036, .036, .033, .024, 0], 24, '#d4def2', '#ffffff'))
     for pts, r, n, c0, c1 in parts:
         m.add(hs(horn(pts, r, n, 12, c0, c1)[0]), 'head', mirror=True)
     for o, d, r, n, w in ((F - D * .085, D, .055, 5, .030),):
@@ -1139,7 +1139,7 @@ def whips():
     for path, r0, r1, bones, base in ((BARB, .0125, .0065, [f'barb{i}.L' for i in range(1, 5)], 'head'), (BARB2, .0100, .0055, ['whisk1.L', 'whisk2.L'], 'jaw')):
         g, u = horn([(path[0] * (.30, .93, 1)), *path], [r0 * (1 - x) ** 1.3 + r1 for x in np.linspace(0, 1, 8)], 34 if base == 'head' else 20, 8)
         g.v = hp(g.v)
-        g.col[:, :3] = mix(mix(VIOLET, CORAL, smoothstep(u, .05, .5)), PINK, smoothstep(u, .6, 1))
+        g.col[:, :3] = mix(mix(NAVY, '#2f7ad8', smoothstep(u, .05, .5)), CORAL, smoothstep(u, .6, 1))
         m.add(g.use('skin'), bones=[base, *bones], power=5, mirror=True)
         k = 1.0 if base == 'head' else .66
         m.add(ball(np.array((.022, .030, .022)) * HS * k, 14, 9).move(*hp(path[-1])).paint(GLOW).tint(CORE, lambda v, n: smoothstep(n[:, 2], .3, .9)).use('glow:' + GLOW), bones[-1], mirror=True)
@@ -1163,7 +1163,7 @@ def nape():
         h = .25 - .018 * k
         c = o + nr * .035
         if k not in (2, 3):                                     # these would stick out from under the skull plates
-            put(horn([c - nr * .04, c + nr * h * .45 + d * h * .25, c + nr * h * .62 + d * h * .85], [.048, .036, 0], 13, 12, '#8a74d6', IVORY)[0])
+            put(horn([c - nr * .04, c + nr * h * .45 + d * h * .25, c + nr * h * .62 + d * h * .85], [.048, .036, 0], 13, 12, '#4f78d0', IVORY)[0])
     for u, w, l in ((1.5, .16, .24), (2.7, .17, .25), (3.9, .16, .23)):
         for sd in (1, -1):
             p, nr = SK.at(np.array(.235), np.array(u * sd))
@@ -1209,7 +1209,7 @@ def forefin():
                 continue
             nn = o * math.cos(an) + x * math.sin(an)
             dk = float(smoothstep(math.cos(an), -.1, .9))
-            out['arm1.L' if s < sb else 'arm2.L'].append(scale(q + nn * rr * .97, t, nn, wd, wd * 2.35, mix('#149aa6', ROYAL, dk), mix('#58e0d0', SKY, dk), .10, rr))
+            out['arm1.L' if s < sb else 'arm2.L'].append(scale(q + nn * rr * .97, t, nn, wd, wd * 2.35, mix('#1f63c4', ROYAL, dk), mix('#6cc0f8', SKY, dk), .10, rr))
         s += wd * 1.42
         row += 1
     for bn, o in out.items():
@@ -1220,7 +1220,7 @@ def forefin():
         g = shell([(-wd * .5, 0), (-wd * .46, l * .30), (-wd * .22, l * .70), (0, l), (wd * .22, l * .70), (wd * .46, l * .30), (wd * .5, 0), (0, -l * .22)], .024, .070, res=3, lacquer=True)
         m.add(g.aim(o, d, nn), 'arm1.L', mirror=True)
         c = np.array(o) + unit(d) * l * .40 + unit(nn) * .062
-        m.add(horn([c - unit(nn) * .02, c + unit(nn) * .08 + unit(d) * .03, c + unit(nn) * .13 + unit(d) * .13], [.050 - .008 * i, .036, 0], 12, 12, '#8a74d6', IVORY)[0], 'arm1.L', mirror=True)
+        m.add(horn([c - unit(nn) * .02, c + unit(nn) * .08 + unit(d) * .03, c + unit(nn) * .13 + unit(d) * .13], [.050 - .008 * i, .036, 0], 12, 12, '#4f78d0', IVORY)[0], 'arm1.L', mirror=True)
     # Forearm: a gold armlet, vambrace plates, an elbow fin
     t = unit(w - b)
     for g in goldband(b * .84 + w * .16, t, .114, 6, w=.030):
@@ -1229,7 +1229,7 @@ def forefin():
     for i in range(2):
         o = b + (w - b) * (.32 + .25 * i) + nn * (.105 - .015 * i)
         m.add(shell(oval(.25 - .03 * i, .19 - .03 * i, .4), .018, .040, rings=7, res=1, trim=False, lacquer=True).bend_z(.13).aim(o, t + nn * .10, nn), 'arm2.L', mirror=True)
-    m.add(horn([b - t * .02 + (0, .03, 0), b + (.03, .14, -.02), b + (.10, .30, -.10)], [.062, .040, 0], 14, 10, '#8a74d6', IVORY)[0], 'arm2.L', mirror=True)
+    m.add(horn([b - t * .02 + (0, .03, 0), b + (.03, .14, -.02), b + (.10, .30, -.10)], [.062, .040, 0], 14, 10, '#4f78d0', IVORY)[0], 'arm2.L', mirror=True)
 
     # Hand: a scaled palm, five knuckled rays with claws, the web between them, two hooked thumbs
     paths = [finger(q) for q in FING]
@@ -1265,7 +1265,7 @@ def forefin():
             x = unit(np.cross(ax, (0, 0, 1)))
             nn = x * math.cos(an) + np.cross(ax, x) * math.sin(an)
             up_ = float(smoothstep(nn[1] + nn[2] * .6, -.8, .8))
-            out.append(scale(W + ax * (-.050 + .055 * i) + nn * (.066 - .008 * i), ax, nn, .036, .10, mix('#149aa6', ROYAL, up_), mix('#58e0d0', SKY, up_), .10, .07))
+            out.append(scale(W + ax * (-.050 + .055 * i) + nn * (.066 - .008 * i), ax, nn, .036, .10, mix('#1f63c4', ROYAL, up_), mix('#6cc0f8', SKY, up_), .10, .07))
     m.add(merge(out, 'skin', 55).surface('smooth'), 'hand.L', mirror=True)
     for d, l in (((-.35, -1, .12), .23), ((.02, -1, -.45), .20)):
         d = unit(d)

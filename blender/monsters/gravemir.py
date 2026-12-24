@@ -661,7 +661,12 @@ class Rig:
             Rp = P
             for i, b in enumerate(bones):
                 R0 = Rp @ loc[b][0]
-                q = swing(R0 @ (r[i + 1] - r[i]), p[i + 1] - p[i]) @ R0
+                u, w = unit(R0 @ (r[i + 1] - r[i])), unit(p[i + 1] - p[i])
+                ang, top = math.acos(np.clip(u @ w, -1, 1)), math.radians(c.get('limit', 60))
+                if ang > 1e-4:  # the swing eases off towards its limit
+                    k_ = top * math.tanh(ang / top) / ang
+                    w = unit(u * math.sin((1 - k_) * ang) + w * math.sin(k_ * ang)) if ang < 3.1 else u
+                q = swing(u, w) @ R0
                 loc[b] = (Rp.T @ q, loc[b][1], loc[b][2])
                 Rp = q
 
@@ -774,7 +779,7 @@ m.bone('shield', tuple(HL), tuple(HL + (0, 0, .5)), 'hand.L')
 # ================================================================ trunk: spine, ribs and fire under a short cuirass
 for i, z in enumerate((1.17, 1.245, 1.32, 1.395)):
     f = lambda p: union([ell(p, (0, .10, z), (.062, .055, .036)), ell(ax(p), (.07, .11, z), (.036, .026, .022)), ell(p, (0, .165, z), (.018, .036, .026))], .03)
-    one('hips' if i == 0 else 'waist' if i < 3 else 'chest', bone_(cast(f, (-.15, 0, z - .07), (.15, .24, z + .07), .021, 6)))
+    one('hips' if i == 0 else 'waist' if i < 3 else 'chest', bone_(cast(f, (-.15, 0, z - .07), (.15, .24, z + .07), .0245, 6)))
 t = np.linspace(0, 2 * np.pi, 36, endpoint=False)
 for z, rx, ry in ((1.40, .235, .185), (1.315, .205, .165), (1.235, .165, .14)):
     one('waist', bone_(loop(np.stack([rx * np.sin(t), .0 - ry * np.cos(t), z + .035 * np.cos(t)], 1), oval(.046, .034, 2.4, 10))))
@@ -830,7 +835,7 @@ one('chest', face_to(sg, bz + bd * .018, bd))
 
 # ================================================================ belt, tassets, cloth
 hp = lambda p: union([ell(p, (0, .03, 1.03), (.21, .15, .10)), ell(ax(p), (.17, .03, 1.02), (.10, .11, .10))], .07)
-one('hips', bone_(cast(hp, (-.32, -.17, .88), (.32, .22, 1.18), .032, 6)))
+one('hips', bone_(cast(hp, (-.32, -.17, .88), (.32, .22, 1.18), .040, 6)))
 oval_at = lambda z, rx, ry, n=40, cy=.02: np.stack([rx * np.sin(np.linspace(0, 2 * np.pi, n, endpoint=False)), cy - ry * np.cos(np.linspace(0, 2 * np.pi, n, endpoint=False)), np.full(n, z)], 1)
 one('hips', deep(loop(oval_at(HY + .005, .265, .215), oval(.105, .05, 3, 10))))
 for dz in (-.052, .062):
@@ -961,7 +966,7 @@ def skull(p):
     return smax(d, -nose(p), .010)
 
 
-g = bone_(cast(skull, (-.20, -.26, 1.94), (.20, .22, 2.36), .0174))
+g = bone_(cast(skull, (-.20, -.26, 1.94), (.20, .22, 2.36), .0180))
 g = crisp(g, lambda p: .009 - sock(p), INKY)
 g = crisp(g, lambda p: .005 - nose(p), INKY)
 one('head', g)
@@ -969,7 +974,7 @@ e = ball((.036, .022, .038), 18, 12)
 e.col[:, :3] = mix(TEAL, PALE, smoothstep(np.linalg.norm(e.v[:, [0, 2]] / (.036, .038), axis=1), .95, .4))
 pair('eye.L', e.use(GLOW).move(.072, -.158, 2.126))
 f = lambda p: smin(cone(ax(p), (.115, -.035, 2.055), (.070, -.135, 1.965), .028, .032), cone(ax(p), (.070, -.135, 1.965), (0, -.172, 1.955), .032, .036), .03)
-one('jaw', bone_(cast(f, (-.17, -.24, 1.90), (.17, .02, 2.11), .0190)))
+one('jaw', bone_(cast(f, (-.17, -.24, 1.90), (.17, .02, 2.11), .0220)))
 for i in range(6):   # an even row of teeth above and below
     q = math.radians((i - 2.5) * 17)
     x, y = .072 * math.sin(q), -.125 - .072 * math.cos(q)
@@ -979,7 +984,7 @@ for i in range(6):   # an even row of teeth above and below
 opening = lambda p: smax(ell(p, (0, -.27, 2.04), (.150, .26, .205)), -(p[:, 2] - 1.80), .02)
 hel = lambda p: smax(smin(ell(p, (0, .010, 2.165), (.232, .262, .235)), ell(p, (0, .12, 2.02), (.215, .180, .13)), .08), -opening(p), .024)
 hel2 = lambda p: smax(hel(p), (1.925 - .25 * np.clip(p[:, 1], -.3, .3)) - p[:, 2], .014)
-one('head', crisp(jade(cast(hel2, (-.30, -.30, 1.84), (.30, .36, 2.44), .0232)), lambda p: .034 - opening(p), lambda v: mix('#c07c30', '#f0b45a', smoothstep(v[:, 2], 1.95, 2.3))))
+one('head', crisp(jade(cast(hel2, (-.30, -.30, 1.84), (.30, .36, 2.44), .0240)), lambda p: .034 - opening(p), lambda v: mix('#c07c30', '#f0b45a', smoothstep(v[:, 2], 1.95, 2.3))))
 hs = Skin([0, .3, .6, 1], [(0, -.235, 2.24), (0, -.10, 2.375), (0, .10, 2.385), (0, .262, 2.19)], [(.034, .022), (.040, .030), (.040, .030), (.032, .020)], up=(0, 0, 1))
 one('head', bronze(hs.body(14, 18)))
 pair('head', bronze(turned([(0, .022), (.026, .022), (.036, .034), (.050, .028), (.056, -.01), (0, -.01)], 28).aim((.226, .01, 2.13), (1, 0, .05))))
@@ -1006,16 +1011,16 @@ for i in range(6):
         g = fe.body(10, 13)
         w = np.append(np.linspace(0, 1, 13).repeat(10), [0, 1])
         g.use('bone').surface('smooth', 1, .15).paint(RAV).tint(RAV2, smoothstep(w, .35, .9)).tint('#8fe0c2', smoothstep(w, .82, 1) * .9)
-        m.add(g, bones=plume, power=3)
+        m.add(g, bones=plume, power=4)
 
 # ================================================================ halberd: spade blade at the tip, crescent below, spade grip at the butt
 hx = lambda g: g.move(*HR)
 sh = tube([(0, 0, -.72), (0, 0, .2), (0, 0, 1.02)], [.026, .029, .031], 14, 3, sharp=180)
 one('halberd', hx(sh.use('bone').surface('smooth', 1, .15).paint('#24463f').tint('#3f7a6a', lambda v, n: smoothstep(-n[:, 1], -.2, 1) * .6)))
 for z, w in ((-.36, .05), (.40, .05), (.62, .05), (.98, .12)):
-    one('halberd', hx(bronze(turned([(0, -w / 2), (.038, -w / 2), (.046, -w * .2), (.046, w * .2), (.038, w / 2), (0, w / 2)], 24, .008).move(0, 0, z))))
+    one('halberd', hx(bronze(turned([(0, -w / 2), (.038, -w / 2), (.046, -w * .2), (.046, w * .2), (.038, w / 2), (0, w / 2)], 18, .008).move(0, 0, z))))
 gp = [(0, 0, -.70), (.075, 0, -.77), (.095, 0, -.86), (.080, 0, -.925), (-.080, 0, -.925), (-.095, 0, -.86), (-.075, 0, -.77)]
-gp = np.array(spline(np.vstack([gp, gp[:1]]), 5))[:-1]
+gp = np.array(spline(np.vstack([gp, gp[:1]]), 4))[:-1]
 one('halberd', hx(bronze(loop(gp, oval(.034, .034, 2, 10), (0, 1, 0), (0, 0, -.84)))))
 one('halberd', hx(bone_(Skin([0, .5, 1], [(-.062, 0, -.925), (0, 0, -.925), (.062, 0, -.925)], [(.024, .024), (.031, .031), (.024, .024)], side=(0, 1, 0)).body(18, 10))))
 
@@ -1065,18 +1070,22 @@ def slab(p, w, h, t, r):
 ZB = -.62                                     # its foot, from the middle
 arch = lambda w, z0, zc, n=17: [(w, z0), (w, (z0 + zc) / 2)] + [(w * math.cos(q), zc + w * math.sin(q)) for q in np.linspace(0, np.pi, n)] + [(-w, (z0 + zc) / 2), (-w, z0)]
 o = np.array(arch(.43, ZB, .26, 29))
-o = rounded(np.vstack([o]), .02, .075)
-c = V(0, -.12)
+o = rounded(o, .05, .02)
+o = np.vstack([o, o[:1]])
+d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(o, axis=0), axis=1))])
+o = np.stack([np.interp(np.linspace(0, d[-1], 57)[:-1], d, o[:, j]) for j in (0, 1)], 1)     # even steps: no thin faces
+c = V(0, .22)                                 # hidden behind the window in front and the sign at the back
 rows = []
 for s in (1, -1):
     r = []
-    for ins, y in ((0, .030), (.006, .050), (.020, .065), (.040, .070), (.22, .070), (.42, .070)):
+    for ins, k, y in ((0, 1, .030), (.006, 1, .050), (.020, 1, .065), (.040, 1, .070), (.040, .86, .070), (.040, .68, .070), (.040, .50, .070), (.040, .32, .070), (.040, .14, .070)):
         q = o - c
-        q = c + q * np.maximum(1 - ins / np.linalg.norm(q, axis=1, keepdims=True), .02)
+        q = c + q * np.maximum(1 - ins / np.linalg.norm(q, axis=1, keepdims=True), .02) * k
         r.append(np.stack([q[:, 0], np.full(len(q), s * y), q[:, 1]], 1))
     rows += r[::-1] if s > 0 else r
 one('shield', stone_(close(rows)).move(*SC))
-one('shield', stone_(block((1.0, .23, .18), bevel=.045, seg=4, sharp=180).move(0, 0, ZB + .07)).move(*SC))
+ft_ = lambda p: np.linalg.norm(np.maximum(np.abs(p - V(0, 0, ZB + .07)) - V(.47, .085, .060), 0), axis=1) - .030
+one('shield', stone_(cast(ft_, (-.56, -.17, ZB - .06), (.56, .17, ZB + .20), .050, 6)).move(*SC))
 for s in (-1, 1):
     P = spline([(x, s * .070, z) for x, z in arch(.365, -.42, .26, 21)], 1)
     one('shield', bronze(ribbon(P, np.tile((0., s, 0), (len(P), 1)), .046, .022)).move(*SC))
@@ -1209,7 +1218,7 @@ for i in range(8):                            # soft lumps of earth
     m.bone(nn, tuple(q), tuple(q + (0, 0, .2)), 'root')
     PARK[nn] = lambda f: V(0, 0, 1.2)
     r = .085 + .012 * (i % 3)
-    one(nn, soil(ball((r, r * .92, r * .8), 12, 8)).move(*q))
+    one(nn, soil(ball((r, r * .92, r * .8), 10, 7)).move(*q))
     CLOD.append(nn)
 
 # ================================================================ stance
@@ -1222,7 +1231,7 @@ STANCE = {'hips': (3, 0, -10), 'hips@': (0, .02, -.085), 'waist': (4, 0, 2), 'ch
           'hand.R>': tuple(SP0 - A('hand.R')), 'hand.L>': tuple(SL0 - A('hand.L')),
           'hand.R!': aim_((-.10, -.10, 1), (-.45, -1, 0)), 'hand.L!': aim_((0, .10, 1), (.28, -1, 0))}
 LIMBS = {'foot.L': dict(pole=(.35, -1, 0)), 'foot.R': dict(pole=(-.45, -1, 0)), 'hand.L': dict(pole=(.8, .7, -.6)), 'hand.R': dict(pole=(-.8, .7, -.6))}
-SPR = [dict(bones=plume, k=70, drag=9), dict(bones=['back1', 'back2', 'back3'], k=45, drag=8), dict(bones=['front1', 'front2'], k=55, drag=8),
+SPR = [dict(bones=plume[1:], k=90, drag=11, limit=24), dict(bones=['back1', 'back2', 'back3'], k=45, drag=8), dict(bones=['front1', 'front2'], k=55, drag=8),
        dict(bones=['side1.L', 'side2.L'], k=90, drag=12), dict(bones=['side1.R', 'side2.R'], k=90, drag=12)]
 rig = Rig(m, STANCE, LIMBS, SPR, PARK)
 RH = lambda *p: tuple(V(*p) - SP0)
