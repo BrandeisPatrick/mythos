@@ -892,7 +892,7 @@ cl = lambda p: smax(union([ell(p, c, (r * 1.12, r * 1.12, r * .92)) for c, r in 
 g = cast(cl, (-1.50, -2.55, -.06), (1.50, 2.55, .52), .072, 8)
 g.use('skin').surface('smooth', 1, .1)
 n = g.normals()
-g.paint('#a9d9c6').tint('#5fae98', smoothstep(-n[:, 2], -.75, .3)).tint('#e6fff4', smoothstep(n[:, 2], .55, 1) * .8)
+g.paint('#7cc4ab').tint('#3f8f7a', smoothstep(-n[:, 2], -.70, .35)).tint('#b4e8d3', smoothstep(n[:, 2], .60, 1) * .8)
 one('mist', g)
 w = lathe([(0, .030), (.25, .030), (.5, .031), (.72, .030), (.90, .031), (1.0, .028), (1.0, 0), (0, 0)], 48, sharp=180)
 r = np.hypot(w.v[:, 0], w.v[:, 1])
