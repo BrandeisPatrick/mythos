@@ -31,6 +31,7 @@ export function createSeals(loader, { scene, tween, after, sparks, ring, shine, 
       late[p] = 0;
       if (!live) { s.lit = lit; s.list.forEach((x) => { x.fire = x.i < lit ? 1 : 0; paint(x); }); }
     },
+    clear() { away(0); away(1); }, // the duel is left: nothing of them stays, whatever they are doing
     get spots() { return [...Array(N).keys()].flatMap((i) => [home(0, i), home(1, i)]); }, home,
     async rise(p, from) {
       if (sets[p]) away(p); const s = await show(p, 0, from.clone().setY(0.2)); if (!s) return; s.busy = true; pillar(from, new THREE.Color('#ffd98a'), 1.1, 6);
@@ -55,16 +56,16 @@ export function createSeals(loader, { scene, tween, after, sparks, ring, shine, 
     },
     async shatter(p) { // their card is gone
       const s = sets[p]; if (!s) return; s.busy = true;
-      await Promise.all(s.list.map((x) => after(x.i * 0.07, () => { x.free = true; sparks(x.at, 0.4, x.fire ? '#ffcf70' : '#8a93b8', 16, 0.8); return tween(calm ? 0.01 : 0.7, (t) => { x.fire = Math.max(0, x.fire - 0.08); paint(x); x.h.position.set(x.at.x, x.at.y - 1.6 * t * t, x.at.z); x.spin = t * 5; x.size = 1 - smooth(t, 0.4, 1); }); }))); s.busy = false; away(p);
+      await Promise.all(s.list.map((x) => after(x.i * 0.07, () => { x.free = true; sparks(x.at, 0.4, x.fire ? '#ffcf70' : '#8a93b8', 16, 0.8); return tween(calm ? 0.01 : 0.7, (t) => { x.fire = Math.max(0, x.fire - 0.08); paint(x); x.h.position.set(x.at.x, x.at.y - 1.6 * t * t, x.at.z); x.spin = t * 5; x.size = 1 - smooth(t, 0.4, 1); }); }))); s.busy = false; if (sets[p] === s) away(p);
     },
     async win(p) { // round and round, faster, into one sun
       const s = sets[p]; if (!s?.list.length) return; s.busy = true; const mid = V(0, 2.6, 0);
       await tween(calm ? 0.01 : 2.3, (t) => { for (const x of s.list) { x.free = true; const a = (x.i / N) * Math.PI * 2 + 16 * t * t, r = lerp(1.9, 0.15, smooth(t, 0.45, 1)), k = smooth(t, 0, 0.3); x.h.position.lerpVectors(x.at, V(Math.cos(a) * r, mid.y + Math.sin(a) * r * 0.9, 0), k); x.spin = t * 9; x.fire = 1 + 1.6 * t; paint(x); } });
       sparks(mid, 0.6, '#ffe2a0', 110, 1.7); shine(mid, '#ffd98a', 40, 1.2); pillar(V(), new THREE.Color('#ffe2a0'), 2.6, 12); for (const r of [3, 5, 8]) ring(V(), new THREE.Color('#ffd070'), r);
       const sun = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color: '#fff0c8', transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }))); sun.position.copy(mid); for (const x of s.list) x.h.visible = false;
-      await tween(calm ? 0.01 : 1.1, (t) => { sun.scale.setScalar(2 + 15 * (1 - (1 - t) ** 2)); sun.material.opacity = 0.8 * (1 - smooth(t, 0.2, 1)); }); scene.remove(sun); sun.material.dispose(); s.busy = false; away(p);
+      await tween(calm ? 0.01 : 1.1, (t) => { sun.scale.setScalar(2 + 15 * (1 - (1 - t) ** 2)); sun.material.opacity = 0.8 * (1 - smooth(t, 0.2, 1)); }); scene.remove(sun); sun.material.dispose(); s.busy = false; if (sets[p] === s) away(p);
     },
-    // hide: during a fight nothing stands in the way. to: the camera, which they always look at.
-    step(now, hide, to, dt) { clock = now; up = clamp(up + (hide && sets.some((s) => s?.busy) ? dt : -dt) * 2.4, 0, 1); for (const s of sets) for (const x of s?.list ?? []) { x.h.visible = !hide || !!s.busy; const p = sets.indexOf(s), k = mild(up); if (x.h.gold) x.h.gold.castShadow = k > 0.5; if (!x.free) { const a = rest(p, x.i); x.h.position.lerpVectors(a, x.at, k).y += Math.sin(clock * 1.4 + x.i * 0.9) * lerp(0.03, 0.07, k); } x.h.rotation.set(lerp(-1.15, -0.2, k), Math.atan2(to.x - x.h.position.x, to.z - x.h.position.z) * 0.6 * k + x.spin + Math.sin(clock * 0.8 + x.i) * 0.12 * k, 0); x.h.scale.setScalar(Math.max(x.size * lerp(0.62, 1, k), 0.01)); if (x.fire >= 1) x.glow.material.opacity = 0.6 + 0.14 * Math.sin(clock * 5 + x.i * 2); } },
+    // hide: during a fight nothing stands in the way. rite: whose seals the camera is watching, or -1. to: the camera, which they always look at.
+    step(now, hide, to, dt, rite = -1) { clock = now; up = clamp(up + (hide && sets.some((s, p) => s?.busy || (s && p === rite)) ? dt : -dt) * 2.4, 0, 1); for (const s of sets) for (const x of s?.list ?? []) { const p = sets.indexOf(s), k = mild(up); x.h.visible = !hide || !!s.busy || p === rite; if (x.h.gold) x.h.gold.castShadow = k > 0.5; if (!x.free) { const a = rest(p, x.i); x.h.position.lerpVectors(a, x.at, k).y += Math.sin(clock * 1.4 + x.i * 0.9) * lerp(0.03, 0.07, k); } x.h.rotation.set(lerp(-1.15, -0.2, k), Math.atan2(to.x - x.h.position.x, to.z - x.h.position.z) * 0.6 * k + x.spin + Math.sin(clock * 0.8 + x.i) * 0.12 * k, 0); x.h.scale.setScalar(Math.max(x.size * lerp(0.62, 1, k), 0.01)); if (x.fire >= 1) x.glow.material.opacity = 0.6 + 0.14 * Math.sin(clock * 5 + x.i * 2); } },
   };
 }
