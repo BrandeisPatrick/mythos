@@ -61,6 +61,17 @@ def nod(h, up=25, turn=0, bone='head'):
     return h
 
 
+def without(h, bone):
+    """Takes away the part of a body that hangs on one bone (a puddle, a prop)."""
+    import bmesh
+    for o in h['body']:
+        k = o.vertex_groups.find(bone)
+        if k >= 0:
+            b = bmesh.new(); b.from_mesh(o.data); lay = b.verts.layers.deform.active
+            bmesh.ops.delete(b, geom=[v for v in b.verts if v[lay].get(k, 0) > .5], context='VERTS'); b.to_mesh(o.data); b.free()
+    return h
+
+
 def geo(g, mat, smooth=True, sharp=None):
     o = mesh(g.v, g.f, mat, smooth)
     if sharp:
@@ -501,39 +512,34 @@ def tech():
     """Orbital Dock, lights out: the hangar lamps go on row by row, and Tyrannode looks down from the dock gate."""
     stage(None); backdrop('#05070c', '#020308'); world(.5)
     camera((.9, -5.2, .75), (0, 0, 1.85), lens=30, focus=(-.4, -.3, 1.4), f=8, roll=4)
-    hit, dep, col, s = seen(frozen(hero('tyrannode', 'attack', .50, face=72)), 11.0, 160); n = hit.shape[1]; q = np.random.RandomState(2)
+    POSE = ('attack', .45, (0, 0, 0), 80); h1 = hero('tyrannode', *POSE); p = spot_of(h1, 'head'); EYE = (p.x + .06, p.z - .02)
+    hit, dep, col, s = seen(frozen(h1), 11.0, 160); n = hit.shape[1]; q = np.random.RandomState(2)
     X0, Z0 = -1.55, 1.7; put = lambda i, j, y=8.0: (X0 + (i - n / 2) * s, y, Z0 + j * s)
     g = Geo()
     for i in range(-14, 15):  # the hull: tall plates
         for j in range(0, 9):
             g.box((i * 1.05, 8.4 + .06 * ((i * 7 + j * 3) % 3), -1.5 + j * 1.55), (1.0, .5, 1.5), r=.05)
     geo(g, solid('#39424c', .42, .8), True, 30)
-    round_, bulbs, tubes, off = Geo(), Geo(), Geo(), Geo()
-    for P in outline(hit, .5)[:3]:  # round lamps of very different size along its edge
+    h2 = hero('tyrannode', *POSE); lo, hi = box_of(h2); k = 11.0 / (hi.x - lo.x); hold = link(bpy.data.objects.new('hold', None))  # its body: one flat, dim, even light
+    h2['root'].parent = hold; hold.scale = (k, .03, k); hold.location = (X0 - k * (lo.x + hi.x) / 2, 8.16, Z0 - k * lo.z); shape(h2, '#125a7c', '#54d4fa', None, 6, None, 1.5)
+    eye = V3((X0 - k * (lo.x + hi.x) / 2 + k * EYE[0], 7.9, Z0 - k * lo.z + k * EYE[1])); bare(orb(eye, .13, '#ff9a30', 2.5, '#ffb050')); halo(eye, .55, '#ff7a1c', .4, 2)
+    fins = Geo()
+    for u in np.linspace(.14, .66, 11):  # the fins on its back
+        i = int(u * n); j = int(np.argwhere(hit[:, i]).max()); a, b = put(i - 4, j - 5, 8.02), put(i + 4, j - 3, 8.02); t = put(i - 5, j + 5 + 9 * math.sin(math.pi * (u - .08) / .66), 8.02); fins.v += [a, b, t]; fins.f.append(tuple(range(len(fins.v) - 3, len(fins.v))))
+    geo(fins, shine('#54d4fa', 1.2), False)
+    round_, bulbs, off = Geo(), Geo(), Geo()
+    for P in outline(hit, 1.2)[:1]:  # round lamps of different size along its edge
         P = np.vstack([P, P[:1]]); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = 0
         while t < d[-1]:
-            k = q.choice([.8, 1.0, 1.4, 2.2], p=[.4, .3, .2, .1]); x, z = np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1]); p = put(x, z)
-            (bulbs if k > 1.3 else round_).lathe([(.055 * k, 0), (.050 * k, .05), (.02 * k, .07)], (0, 0, 0), 14)
-            G_ = bulbs if k > 1.3 else round_; m = len(G_.v) - 42; G_.v[m:] = [(p[0] + a, p[1] - c, p[2] + b) for a, b, c in G_.v[m:]]
-            t += 2.0 + 1.7 * k
-    for j in range(3, hit.shape[0], 7):  # long tubes, row by row, brighter where its body turns to us
-        i = 0
-        while i < n:
-            if hit[j, i]:
-                e = i
-                while e < n and hit[j, e] and e - i < 26 and abs(dep[j, e] - dep[j, i]) < .16:
-                    e += 1
-                if e - i > 4:
-                    a, b = put(i + 1.2, j, 8.02), put(e - 1.2, j, 8.02); tubes.tube([a, b], .035, 8)
-                i = e + 1
-            else:
-                i += 1
+            z_ = q.choice([1.0, 1.5, 2.3], p=[.5, .35, .15]); x, z = np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1]); G_ = bulbs if z_ > 1.2 else round_; p = put(x, z, 7.95); m = len(G_.v)
+            G_.lathe([(.062 * z_, 0), (.056 * z_, .05), (.02 * z_, .08)], (0, 0, 0), 14); G_.v[m:] = [(p[0] + a, p[1] - c, p[2] + b) for a, b, c in G_.v[m:]]
+            t += 5.0 + 3.6 * z_
     for j in range(-2, 26):  # the lamps that are still dark
         for i in range(-9, 10):
             x, z = i * 1.05 + .5, .1 + j * .52; u, v = (x - X0) / s + n / 2, (z - Z0) / s
             if not (0 <= u < n and 0 <= v < hit.shape[0] and hit[int(v), int(u)]):
                 off.tube([(x - .28, 8.05, z), (x + .28, 8.05, z)], .03, 6)
-    geo(round_, shine('#c4f0ff', 4)); geo(bulbs, shine('#f4fdff', 7)); geo(tubes, shine('#38c0ee', 2.9)); geo(off, shine('#24405a', .35))
+    geo(round_, shine('#c4f0ff', 4)); geo(bulbs, shine('#f4fdff', 7)); geo(off, shine('#24405a', .35))
     gate = Geo()  # the dock gate, dark, before the hull
     for x in (-6.3, 4.75):
         gate.box((x, 6.4, -.2), (1.3, 1.2, 12), r=.08)
@@ -800,7 +806,7 @@ def shadow():
     r.tube([(3.3, 12, 4.4), (5, 12, 4.05), (11, 12, 4.0)], .26, 10, smooth=5); r.tube([(3.3, 9.1, 1.5), (3.22, 10.5, 2.75), (3.3, 12, 4.5), (3.15, 12.1, 5.0)], .20, 10, smooth=5)
     geo(r, solid('#1c2450', .42)); r = Geo(); r.box((7.5, 10.5, -3), (6, 1.5, 4.4), r=.02); geo(r, solid('#0c1026', .8), True, 30)
     m = V3((13.0, 26, 17.2)); disc(m, 2.1, '#eef2ff', 2.2, '#b4c2ee'); halo(m + V3((0, .5, 0)), 6.5, '#5a78e0', .7, 1.8)
-    h = stand(hero('inkit', 'attack', .30, face=22, size=1.85, glow=.8), .02, -.3)
+    h = stand(without(hero('inkit', 'attack', .30, face=22, size=1.85, glow=.8), 'fx_pool'), .02, -.3)
     b = caster(hero('onibara', 'idle', .3, at=(-.1, .1, 0), face=0, size=2.05))
     s = lamp('SPOT', (3.4, -22, 2.3), '#b4c6ff', 430, to=(-1.4, 6, 4.6), size=.12, angle=40, blend=.9); only(s, [paper, frame, boards], b['body'])
     lamp('SPOT', (3.8, 5.5, 5.5), '#d4deff', 34, to=(0, 0, .7), size=.3, angle=40)
@@ -811,7 +817,7 @@ def candy():
     """Sugar Palace, a lake of dark berry glaze: the little one touches it, and out of the mirror looks Torteron."""
     stage('candy', sky=1.0, dark=1.5, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
     camera((.6, -8.4, .95), (.05, 0, -.95), lens=30, focus=(0, -.6, .6), f=9, roll=3)
-    b = hero('torteron', 'idle', .3, at=(-1.25, 2.4, -.02), face=62, size=1.95, wear=.5, glow=1.6); b['root'].scale.z = -1.95
+    b = hero('torteron', 'idle', .3, at=(-1.25, 2.4, -.42), face=62, size=1.95, wear=.5, glow=1.6); b['root'].scale.z = -1.95
     m = bpy.data.materials.new('glaze'); nt, N, L = nodes(m)
     for q in list(nt.nodes):
         nt.nodes.remove(q)
@@ -827,7 +833,7 @@ def candy():
     L(f.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(gl.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs[0])
     o = mesh([(-30, -12, 0), (30, -12, 0), (30, 15, 0), (-30, 15, 0)], [(0, 1, 2, 3)], m, False); o.visible_shadow = o.visible_diffuse = False
     mesh([(-60, 9, -40), (60, 9, -40), (60, 9, 0), (-60, 9, 0)], [(0, 1, 2, 3)], solid('#3a0c24', 1, glow='#5a1636', power=.55), False)
-    stand(hero('jellop', 'attack', .30, face=52, size=1.6, glow=.4), .15, 0)
+    stand(hero('jellop', 'attack', .30, face=52, size=1.6, glow=.3, dark=.30), .15, 0)
     lamp('AREA', (-5, -5, -2.5), '#fff0e0', 11, to=(-.5, 2, -3), size=2.5); lamp('AREA', (5, 4, -2), '#ff9ac8', 14, to=(-.5, 1.6, -3), size=2)
     lamp('SPOT', (.8, 6, 6), '#ffe0ec', 34, to=(0, 0, .6), size=.4, angle=46)
     lamp('AREA', (-3.4, -4.4, 2.4), '#fff0e6', 4.5, to=(0, 0, .6), size=2)
