@@ -14,22 +14,22 @@
   "lore": "He plants them in October, feet first, and covers them against the frost. By spring most of them have come up again.",
   "model": "loamund.glb",
   "art": "loamund_art.png",
-  "tris": 23939,
-  "bones": 66,
+  "tris": 23236,
+  "bones": 62,
   "size": [
-    1.82,
-    1.73,
-    2.94
+    1.7,
+    1.37,
+    2.71
   ],
   "min": [
-    -0.8,
-    -0.62,
-    -0.04
+    -0.89,
+    -0.51,
+    -0.03
   ],
   "max": [
-    1.02,
-    1.11,
-    2.9
+    0.8,
+    0.87,
+    2.69
   ],
   "clips": {
     "idle": {
