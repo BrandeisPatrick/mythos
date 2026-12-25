@@ -20,7 +20,7 @@ zL = lambda a: ZM + .035 * np.abs(a / AM) ** 2 - .115 * lens(a) + .070 * tooth(a
 m.bone('core', (0, 0, ZM - .2), (0, 0, ZM), 'root')
 m.bone('up', (0, .34, ZM), (0, .34, ZM + .3), 'core')
 m.bone('cap', (0, 0, Z0 + H), (0, 0, Z0 + H + .2), 'up')
-EY = A(0, -.405, 1.30)
+EY = A(0, -.385, 1.37)
 m.bone('eye', EY, EY + A(0, 0, .12), 'up'); m.bone('lid', EY + A(0, .03, 0), EY + A(.12, .03, 0), 'up')
 TP = spline(np.array([(0, -.05, .86), (0, -.36, .90), (.01, -.56, .80), (.03, -.66, .58), (.02, -.72, .36), (-.02, -.88, .27)]), 6)
 tong = m.chain('tong', [TP[i] for i in (3, 11, 17, 23, 30)], 'core')
@@ -40,11 +40,12 @@ def skin(t):
     out = 1 - inner(t)
     wash(t, q, [(0, N0), (.45, N1), (.8, N2), (1, '#3b3880')], INK, .5)
     rib = np.abs(((q * NR) % 1 + .5) % 1 - .5) / NR * H                       # the hoops of bamboo, seen through the paper
-    t.shade(.5, smoothstep(rib, .020, 0), INK).light(.10, smoothstep(np.abs(rib - .045), .02, 0) * out, N3)
+    t.paint('#8a5a9a', smoothstep(np.abs(z - ZM), .50, .08) * smoothstep(np.abs(a), 2.6, .8) * out * .35)      # the lamp shines through the paper
+    t.shade(.6, smoothstep(rib, .022, 0), INK).light(.10, smoothstep(np.abs(rib - .045), .02, 0) * out, N3)
     drift(t, u, z, .62, .115, 3, mask=out * t.soft(z - 1.12) * smoothstep(np.abs(a), .75, 1.0) * smoothstep(np.abs(a), 2.45, 2.35), share=.9, fill=P1)
     surf(t, u, z, .80 + .13 * smoothstep(np.abs(a), 1.3, 2.2), .105, .46, 1, mask=out, step=.045, lines=4)
     mouth = np.maximum(zL(a) - z, z - zU(a)) * lens(a) + (1 - lens(a)) * .5   # the fire shines through the paper round the mouth
-    g = smoothstep(np.where(z > ZM, z - zU(a), zL(a) - z), .11, .0) * (np.abs(a) < AM * .97) * out
+    g = smoothstep(np.where(z > ZM, z - zU(a), zL(a) - z), .20, .0) * (np.abs(a) < AM * .97) * out
     t.paint(t.ramp(g, [(0, V1), (.6, V2), (1, G2)]), g * .92)
     t.paint(INK, t.soft(.013 - np.where(z > ZM, z - zU(a), zL(a) - z)) * (np.abs(a) < AM) * out * .85)
     d = np.hypot(u / .185, (z - EY[2]) / .165)                                # the socket: vermilion, with a stroke of ink for a brow
@@ -67,7 +68,7 @@ def lacquer(c0, c1, edge=G1):
 
 # ---------------------------------------------------------------- the body: two halves of paper
 def half(zlo, zhi, top, n):
-    a = np.linspace(-pi, pi, 84, endpoint=False); a = a - .25 * sin(a) * 0
+    a = np.linspace(-pi, pi, 68, endpoint=False)
     q = np.linspace(0, 1, n)[:, None]
     z = zlo(a) * (1 - q) + zhi(a) * q
     P = lambda o: np.stack([(R_(z) - o) * sin(a), -(R_(z) - o) * cos(a), z], -1)
@@ -79,8 +80,8 @@ def half(zlo, zhi, top, n):
     return g.brush(skin)
 
 
-m.add(half(lambda a: 0 * a + Z0, zL, False, 22))
-m.add(half(zU, lambda a: 0 * a + Z0 + H, True, 30))
+m.add(half(lambda a: 0 * a + Z0, zL, False, 17))
+m.add(half(zU, lambda a: 0 * a + Z0 + H, True, 25))
 a = np.linspace(1.40, 2 * pi - 1.40, 34); q = np.linspace(.04, .96, 14)[:, None]       # the light inside
 rr = R_(Z0 + H * q) * .90
 P = np.stack([rr * sin(a), -rr * cos(a), (Z0 + H * q) + 0 * a], -1)
@@ -93,10 +94,7 @@ for z, r, b, c in ((Z0, .225, 'core', (N0, N1)), (Z0 + H, .235, 'cap', (N0, N1))
 h = np.linspace(0, pi, 15)
 m.add(tube(np.stack([.155 * cos(h), 0 * h, Z0 + H + .07 + .16 * sin(h)], 1), .024, 12, 2, sharp=180).use('bone').brush(lambda t: wash(t, t.n[:, 2], [(-1, V0), (0, V1), (1, V2)])), 'cap')
 m.add(eye(.125).move(*EY), 'eye')
-lid = ball((.143, .122, .143), 26, 14)                                       # the upper lid: half a shell that turns over the eye
-keep = {i for i, v in enumerate(lid.v) if v[2] > -.004}
-lid = Geo(lid.v, [f for f in lid.f if all(i in keep for i in f)], lid.col, 'cloth', 180).solidify(.010)
-lid.p0 = lid.v.copy()
+lid = lid_shell((.143, .122, .143))
 
 
 def lidp(t):
@@ -144,8 +142,8 @@ def tailp(t):
         t.paint((P1, N0, P1)[i], t.band(t.x, w * (s + .22 * np.sin(v * 7 + i * 2)), .020 * (1 - v)) * (v > .10) * .8)
 
 
-for i, P in enumerate(TL):
-    k = np.linspace(0, 1, len(P)); f = (1, .78, .74)[i]
+for i, P in enumerate(TL[:1]):
+    k = np.linspace(0, 1, len(P)); f = 1.30
     g = sweep(P, A(0, -.6, 1) if i == 0 else A((0, .5, -.5)[i], -.7, .5), f * .185 * np.interp(k, [0, .25, .6, .9, 1], [.55, 1, .80, .30, .02]), f * .065 * np.interp(k, [0, .3, 1], [1, 1, .1]), .2, 14).use('cloth')
     m.add(chain_w(m, g, tl[i], np.interp(g.t, [0, .1, 1], [0, 0, 3])).brush(tailp))
 
@@ -171,8 +169,8 @@ fx_moon(m, 'fx_moon', A(0, -.95, 1.15), A(0, -1, .25), .72, .80)
 SOFT = [dict(bones=c, w=.40, gain=1.0, amp=5, phase=i * 1.3, most=50) for i, c in enumerate(tl)] + [dict(bones=[b + s for b in ('slv1', 'slv2', 'slv3')], w=.42, gain=.9, amp=3.5, phase=p, most=45) for s, p in (('.L', 0), ('.R', .9))] + [
     dict(bones=tong, w=.5, gain=.8, amp=4, phase=.4, most=40)]
 SOFT = [dict(d, bones=[b if '.' not in b else b.replace('1.L', '1.L') for b in d['bones']]) for d in SOFT]
-m.stance({'core': dict(rot=(0, 0, 0)), 'up': (-5, 0, 0)})
-arms = lambda x=0, y=0, z=0, b=0: {**{k: v['rot'] for k, v in both('slv1', x, y, z).items()}, **{k: v['rot'] for k, v in both('slv2', x * .6 + b, y * .5, z * .5).items()}}
+m.stance({'core': dict(rot=(-17, 0, 0)), 'up': (-6, 0, 0), 'tail0_1': (17, 0, 0), **both('slv1', 0, -46, -14), **both('slv2', 0, -16, 0)})
+arms = lambda x=0, y=0, z=0, b=0: (lambda y: {**{k: v['rot'] for k, v in both('slv1', x, y, z).items()}, **{k: v['rot'] for k, v in both('slv2', x * .6 + b, y * .5, z * .5).items()}})(y * (.35 if y < 0 else 1.5))
 m.move('idle', 90, merge({0: {}, 45: {'core': dict(loc=(0, 0, .055), rot=(2, 0, 0)), 'up': (-4, 0, 0), **arms(0, -5, -4)}, 90: {}}, {f: {'lid': k} for f, k in ((60, (0, 0, 0)), (64, (40, 0, 0)), (69, (0, 0, 0)))}), soft=SOFT, loop=True, step=3)
 K = {0: {}, 10: {'core': dict(loc=(0, .22, -.10), rot=(12, 0, -8), scale=(1.05, .90, 1.05)), 'up': (5, 0, 0), 'lid': (30, 0, 0), **arms(20, -20, 40)},
      24: {'core': dict(loc=(0, .42, .10), rot=(-22, 0, 6), scale=(.97, 1.06, .97)), 'up': (2, 0, 0), 'lid': (30, 0, 0), **arms(-10, -55, 35), 'tong1': (-40, 0, 0), 'tong2': (-60, 0, 0)},
@@ -202,4 +200,4 @@ show(K, 'fx_fog', (2, .3), (14, 1.0, (0, 0, 0), (0, 0, 50)), (28, 1.15, (0, 0, 0
 m.move('summon', 62, K, soft=SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=37, yaw=28, pitch=2, zoom=1.12), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=3, zoom=1.0), ao_tint='#2a2850', soft=1)

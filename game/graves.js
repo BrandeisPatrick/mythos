@@ -3,6 +3,7 @@
 // of the fallen, a wisp for every one of them, a mouth that shuts on what falls in, and the picture of the last one, glimmering in the depth.
 import * as THREE from 'three';
 import { W as WIDE, H as TALL, facts, place } from '../viewer/print.js';
+import { fileOf } from '../viewer/look.js';
 
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mild = (t) => t * t * (3 - 2 * t);
 export const FULL = 15; // so many lie there when it shines brightest
@@ -31,7 +32,16 @@ const MOUTH = {
   Clockwork: ['#ffa24a', '#1c0a04', '#c2501a', '#ffe0a8', `float f = fb(deep(.7) * 2. + vec2(t * .1, -t * .2)); c = mix(mid * .7, hot, smoothstep(.35, .8, f)); vec2 q = deep(.3) - vec2(-.32, .22); float g = gear(turn(q, t * .35), .62, 11.); vec2 s = deep(.45) - vec2(.44, -.34); g = max(g, gear(turn(s, -t * .5), .44, 8.)); c = mix(c, low * .8, g * .93);`],
   Arcade: ['#ff5ad0', '#0a0420', '#3a1a8c', '#aefaff', `vec2 q = floor(deep(.04) * 15.) / 15. + .033; float col = floor(q.x * 15.), z = h1(vec2(col, 3.)), y = fract(q.y * .5 + .5 - t * (.10 + .16 * z) + z * 7.), on = step(.42, h1(vec2(col, 9.))); vec3 kind = mix(vec3(1., .25, .75), vec3(.25, .95, 1.), step(.5, h1(vec2(col, 5.))));
     c = low + mid * .35 * (1. - abs(q.y)); c += kind * on * smoothstep(.45, 1., y) * .8; c += hot * step(.94, y) * on; c *= .78 + .22 * sin(vAt.y * uHalf.y * 95.); vec2 g = abs(fract(deep(.04) * 15.) - .5); c *= 1. - .35 * smoothstep(.40, .5, max(g.x, g.y));`],
+  Starship: ['#6cc8ff', '#041230', '#1f7fe0', '#eafaff', `vec2 q = deep(.30); float d = length(q), f = fb(normalize(q + .001) * 1.7 + d * 2.6 - t * .55); c = mix(low, mid, smoothstep(1.2, .3, d + .5 * (f - .5))); c = mix(c, hot, smoothstep(.62, .02, d + .4 * (f - .5)) * .9); c += mid * .6 * smoothstep(.09, .0, abs(d - .80));`],
+  Topology: ['#b79cff', '#1a0f3c', '#7a5ce0', '#f3ecff', `vec2 q = deep(.35); float d = length(q), a = atan(q.y, q.x), w = abs(sin(a * 1.5 + d * 3.6 - t * .30)); c = mix(low, mid, smoothstep(1.15, .1, d)); c = mix(c, hot, smoothstep(.22, .04, w) * smoothstep(.08, .45, d) * .7); c += mid * .5 * smoothstep(.75, .1, w) * d + hot * .5 * exp(-d * 5.);`],
+  Bird: ['#8ad8ff', '#0c3a6a', '#4aa8e4', '#f4fcff', `vec2 q = deep(.6) * 1.3; float f = fb(q * 1.5 + vec2(t * .07, t * .02)), g = fb(deep(.25) * 2.2 + vec2(t * .11, 4.)); c = mix(low, mid, smoothstep(1.1, .1, length(q))); c = mix(c, hot, smoothstep(.5, .74, f) * .5); c = mix(c, hot, smoothstep(.62, .85, g) * .25);`],
+  Egypt: ['#ffc24a', '#2a1404', '#c9781c', '#fff0b8', `vec2 q = deep(.3), w = turn(q, 1.6 * log(length(q) + .15) - t * .12); float s = fb(w * 4.2), d = length(deep(.8)); c = mix(low, mid, smoothstep(.28, .75, s)); c += hot * .8 * smoothstep(.46, .36, d) + mid * .6 * exp(-d * 2.4);`],
+  Norse: ['#7fe4ff', '#03141f', '#1c6c94', '#e4fbff', `vec2 q = deep(.4); float f = fb(vec2(q.x * 1.6 + t * .05, q.y * .5)), b = smoothstep(.34, .0, abs(q.y * .6 + .5 * sin(q.x * 1.8 + f * 3. + t * .18))); c = mix(low, mid, .35 + .5 * fb(deep(.7) * 2. - t * .04)); c += mix(mid, vec3(.35, 1., .75), .5) * b * .6; c += hot * .5 * smoothstep(.72, .9, fb(vAt * 3.2 + vec2(t * .03, 0.)));`],
+  Puppy: ['#ffc870', '#3a1c0a', '#c47a30', '#fff0c4', `vec2 q = deep(.4); float d = length(q), f = fb(q * 2. + t * .05); c = mix(mid, low, smoothstep(.1, 1.05, d + .4 * (f - .5))); c += hot * .5 * exp(-d * 3.4); c += hot * .7 * stars(deep(.2) * 2.4 + vec2(0., t * .08), t);`],
+  Trooper: ['#ffb35c', '#120d06', '#6a4a1c', '#ffd9a0', `vec2 q = deep(.4); c = low + mid * (.3 + .9 * fb(q * 1.8 + vec2(t * .06, -t * .10))) + hot * .6 * exp(-length(q) * 3.2);`],
+  Racer: ['#c6e61e', '#080b04', '#46580f', '#f2ffd0', `vec2 q = deep(.3); float d = length(q), a = atan(q.y, q.x), r = fract(d * 2.2 - t * .25); c = low + mid * (.4 + .5 * smoothstep(.2, 1., r)) + hot * .55 * smoothstep(.86, .98, r) * smoothstep(1.2, .3, d);`]
 };
+MOUTH.Pixel = MOUTH.Arcade;
 const COMMON = `varying vec2 vAt; varying vec3 vEye; uniform float t, uLit, uFlash, uFace, uHint, uBox; uniform vec3 low, mid, hot; uniform vec2 uHalf; uniform sampler2D tFace; uniform vec4 uWin;
   float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
   float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -56,7 +66,7 @@ const light = (deck) => (MOUTH[deck] ?? MOUTH.Undead)[0];
 
 export function createGraves(loader, { scene, tween, after, add, drop, glowing, small = false, calm = false, cards = null }) {
   const yards = [null, null], quad = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
-  const model = (deck) => { const name = (MOUTH[deck] ? deck : 'Undead').toLowerCase(); if (!files.has(name)) { const p = loader.loadAsync(`assets/graves/${name}.glb`); files.set(name, p); p.catch(() => files.delete(name)); } return files.get(name); };
+  const model = (deck) => { const name = fileOf(MOUTH[deck] ? deck : 'Undead'); if (!files.has(name)) { const p = loader.loadAsync(`assets/graves/${name}.glb`); files.set(name, p); p.catch(() => files.delete(name)); } return files.get(name); };
 
   // Light that lies over the mouth and round the foot: soft sheets without hard edges.
   const veil = (o, frag, w, d) => { const m = new THREE.Mesh(quad, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: o, vertexShader: 'varying vec2 p; uniform vec2 uSize; void main(){ p = position.xz * uSize; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 p; ${frag}` })); o.uSize = { value: new THREE.Vector2(w, d) }; m.scale.set(w, 1, d); return m; };
@@ -136,7 +146,7 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
       const old = yards[p]; if (old && old.deck === deck) { old.pos.copy(at); old.yaw = turn * Math.PI / 180; old.size = size; seat(old); return old.ready; }
       away(old); const [glow, low, mid, hot] = (MOUTH[deck] ?? MOUTH.Undead).slice(0, 4).map((c) => new THREE.Color(c)), F = (value) => ({ value });
       const y = yards[p] = { deck, pos: at.clone(), yaw: turn * Math.PI / 180, size, seen: true, n: old?.n ?? 0, shown: old?.shown ?? 0, top: old?.top ?? null, flying: 0, last: -9, hit: -9, full: true, up: -9, flash: 0, lit: 0, run: 0, now: old?.now ?? 0, gape: 0, hinted: false, key: '', show: 0,
-        u: { t: F(0), uLit: F(0), uFlash: F(0), uFace: F(0), uHint: F(0), uBox: F(/Undead|Arcade/.test(deck) ? 1 : 0), uGleam: F(0.1), uHalf: F(new THREE.Vector2(0.7, 0.7)), tFace: F(blank), uWin: F(new THREE.Vector4(0.5, 0.4, 2, 2)), uN: F(0), uPuff: F(9), uBlow: F(0), uDots: dots, uScale: F(size), uGlow: F(glow), low: F(low), mid: F(mid), hot: F(hot) } };
+        u: { t: F(0), uLit: F(0), uFlash: F(0), uFace: F(0), uHint: F(0), uBox: F(/Undead|Arcade|Pixel/.test(deck) ? 1 : 0), uGleam: F(0.1), uHalf: F(new THREE.Vector2(0.7, 0.7)), tFace: F(blank), uWin: F(new THREE.Vector4(0.5, 0.4, 2, 2)), uN: F(0), uPuff: F(9), uBlow: F(0), uDots: dots, uScale: F(size), uGlow: F(glow), low: F(low), mid: F(mid), hot: F(hot) } };
       y.lit = bright(y.shown); y.key = '-'; face(y, y.top); y.ready = model(deck).then((g) => { if (!y.gone) build(y, g); }).catch(() => {}); return y.ready;
     },
     // How many lie there, and who lies on top. fly: the duel is being shown, so whoever is still in the air is counted when he lands. Call it after take().
@@ -176,7 +186,7 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
       }
     },
     // A new duel: the graveyards of other decks give their memory back.
-    keep(decks) { const stay = new Set([...decks, ...yards.map((y) => y?.deck)].map((d) => (MOUTH[d] ? d : 'Undead').toLowerCase())); for (const [k, p] of files) if (!stay.has(k)) { files.delete(k); p.then(clean).catch(() => {}); } },
+    keep(decks) { const stay = new Set([...decks, ...yards.map((y) => y?.deck)].map((d) => fileOf(MOUTH[d] ? d : 'Undead'))); for (const [k, p] of files) if (!stay.has(k)) { files.delete(k); p.then(clean).catch(() => {}); } },
     dispose() { yards.forEach(away); yards.fill(null); quad.dispose(); blank.dispose(); for (const f of files.values()) f.then(clean).catch(() => {}); files.clear(); },
   };
   const bright = (n) => (n ? 0.36 + 0.64 * Math.min(1, n / FULL) ** 0.75 : 0.06);

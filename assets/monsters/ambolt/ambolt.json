@@ -14,17 +14,17 @@
   "lore": "He carries the anvil himself. An anvil, he says, that you have to come back to is a chair. Half the swords of the North were straightened over his shoulder, during the battle, while their owners waited.",
   "model": "ambolt.glb",
   "art": "ambolt_art.png",
-  "tris": 43784,
+  "tris": 32982,
   "bones": 66,
   "size": [
     2.08,
     1.48,
-    1.59
+    1.58
   ],
   "min": [
     -1.34,
     -0.95,
-    -0.01
+    0.0
   ],
   "max": [
     0.74,

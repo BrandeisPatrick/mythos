@@ -1,0 +1,57 @@
+{
+  "slug": "skvaldur",
+  "name": "Skvaldur, Gossip of the World Tree",
+  "deck": "Norse",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 3,
+  "role": "small",
+  "atk": 1200,
+  "defense": 1900,
+  "accent": "#8fdcff",
+  "range": "ranged",
+  "lore": "It runs up the tree with an insult and down the tree with the answer. Both ends of the world would have made peace long ago, if they had ever met without it.",
+  "model": "skvaldur.glb",
+  "art": "skvaldur_art.png",
+  "tris": 26990,
+  "bones": 50,
+  "size": [
+    0.73,
+    1.73,
+    2.23
+  ],
+  "min": [
+    -0.38,
+    -0.47,
+    0.01
+  ],
+  "max": [
+    0.35,
+    1.26,
+    2.24
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

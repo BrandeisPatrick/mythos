@@ -11,18 +11,18 @@ m.armour(bulk=1.04)
 m.pack(w=.50, h=.86, d=.22, z=.10, y=.66)
 
 # ---- the shield: one bent slab, all the rest is paint
-W, LO, UP_ = 1.02 * U, -4.02 * U, .72 * U
+W, LO, UP_ = 1.42 * U, -4.02 * U, .72 * U
 
 
 def bent(v):
     x = v[:, 0] / U
-    v[:, 1] += .30 * U * x ** 2 - .30 * U
+    v[:, 1] += .17 * U * x ** 2 - .30 * U
     v[:, 1] += .16 * U * smoothstep(v[:, 2], LO + 1.2 * U, LO)
     return v
 
 
 D = .085 * U
-g = pod([(LO, .60 * U, D), (LO + .16 * U, .84 * U, D), (LO + .55 * U, W, D), (LO + 1.6 * U, W, D), (UP_ - .7 * U, W, D), (UP_ - .22 * U, .92 * U, D), (UP_, .74 * U, D)], 44, 5, 6, .04 * U, bent, (0, 0))
+g = pod([(LO, .94 * U, D), (LO + .16 * U, 1.22 * U, D), (LO + .55 * U, W, D), (LO + 1.6 * U, W, D), (UP_ - .7 * U, W, D), (UP_ - .22 * U, 1.30 * U, D), (UP_, 1.06 * U, D)], 44, 5, 6, .04 * U, bent, (0, 0))
 
 
 def shield(t):
@@ -35,20 +35,20 @@ def shield(t):
     edge = W / U - np.abs(x)                                              # worn sides
     n1 = t.noise(.13, 21, 2)
     t.paint(OLIVE_W, t.soft((.050 + .035 * n1 - edge) * U) * .85); t.paint(BARE, t.soft((.022 + .026 * n1 - edge) * U))
-    rim = np.clip(S.box(0, 0, 1.78, 4.12, .30) - S.box(0, 0, 1.73, 4.07, .28), 0, 1) * F
+    rim = np.clip(S.box(0, 0, 2.56, 4.12, .34) - S.box(0, 0, 2.50, 4.06, .32), 0, 1) * F
     groove(t, rim, .008)
     groove(t, (t.band(t.x, 0, .014) * (np.abs(z + .62) > .40) * (z < .95)) * F, .006)
     k = Stencil(t, (0, .01, (LO + UP_) / 2 + .68 * U), size=.78 * U)       # number to the left, sign to the right of the keel
-    t.paint(BONE, Stencil(t, (-.44 * U, .01, (LO + UP_) / 2 + .55 * U), size=.62 * U).text(m.num) * F)
-    t.paint(BONE, Stencil(t, (.46 * U, .01, (LO + UP_) / 2 + .55 * U), size=.62 * U).sign() * F)
-    v = visor(x * .55, (z - 1.50) * .55, .40, .075, .24, 0.) / .55             # the window has the shape of the visor
+    t.paint(BONE, Stencil(t, (-.62 * U, .01, (LO + UP_) / 2 + .50 * U), size=.84 * U).text(m.num) * F)
+    t.paint(BONE, Stencil(t, (.64 * U, .01, (LO + UP_) / 2 + .50 * U), size=.84 * U).sign() * F)
+    v = visor(x * .42, (z - 1.46) * .42, .40, .062, .24, 0.) / .42             # the window has the shape of the visor
     r = t.soft((v + .075) * U) * F
     t.paint(INK, r).raise_(-.010, r)
     w = t.soft(v * U) * F
     t.paint(t.ramp(v, [(0, '#c9760f'), (.14, '#ffcf5a')]), w).raise_(.006, w)
-    h, d = Stencil(t, (0, .01, LO + .70 * U), size=U).hazard(1.60, .22, .24)
+    h, d = Stencil(t, (0, .01, LO + .70 * U), size=U).hazard(2.2, .22, .24)
     t.paint(YELLOW, h * F); t.paint(INK, d * F)
-    rivets(t, S, [(q * a, b) for q in (1, -1) for a in (.80,) for b in (1.62, 1.50, .10, -.02, -1.72, -1.60)], .030)
+    rivets(t, S, [(q * a, b) for q in (1, -1) for a in (1.12,) for b in (1.62, 1.50, .10, -.02, -1.72, -1.60)], .030)
     t.paint(INK, Stencil(t, (.46 * U, .01, (LO + UP_) / 2 - .47 * U), (1, 0, 0), size=.17 * U).letters('2501') * F)
     t.paint(DUST, .8 * (1 - smoothstep((t.z - LO) / U + .16 * t.noise(.3, 4, 2), .05, .62)))
     B = t.y > .006
@@ -62,7 +62,7 @@ m.gun(g.use('bone'), shield, 1)
 m.gun(pod([(-.50 * U, .30 * U, .14 * U), (.42 * U, .30 * U, .14 * U)], 20, 3.5, 2, .05 * U, None, (0, 0)).move(0, SY + .10 * U, 0).use('metal'), lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_D), (1, STEEL_L)])), inside(t)), 1)
 m.gun(tube([(0, 0, -.30 * U), (0, 0, .30 * U)], .055 * U, 12, 1).paint(DARK).use('metal'), None, 1)
 
-# ---- a short ram bar in the right hand
+# ---- a heavy ram bar in the right hand
 bar = pod([(-.42 * U, .070 * U, .070 * U), (.20 * U, .070 * U, .070 * U), (.30 * U, .13 * U, .13 * U), (.42 * U, .145 * U, .145 * U), (1.18 * U, .155 * U, .155 * U), (1.28 * U, .12 * U, .12 * U)], 24, 2.3, 1, .03 * U, None, (0, 0))
 
 
@@ -75,7 +75,9 @@ def barp(t):
     inside(t)
 
 
+bar.v[:, :2] *= 1 + .75 * smoothstep(bar.v[:, 2], .20 * U, .34 * U)[:, None]                 # thick where it strikes
 m.gun(bar.use('metal'), barp)
+m.gun(pod([(1.24 * U, .15 * U, .15 * U), (1.40 * U, .15 * U, .15 * U), (1.50 * U, .07 * U, .07 * U)], 22, 2.1, 2, .02 * U, None, (0, 0)).use('glow:' + LIT), lambda t: t.paint(t.ramp(t.z / U, [(1.2, '#e07a10'), (1.45, '#ffcf5a')])))
 m.dust(8, r=.15)
 m.shockring('ring', 1.0, .20)
 
@@ -92,8 +94,8 @@ def pose(p, s_at, s_fwd, b_at, b_up, tilt=0., b_fwd=(0, -1, 0)):
 
 
 def ready(b=0.):
-    p = m.fight(1, .10 + .02 * b, .82, 24, 5 + 1.5 * b)
-    return pose(p, (.42, -1.55 - .02 * b, GH), (.12, -1, 0), (-1.02, -.55, SH - 2.15 + .03 * b), (-.30, -.75, .55))
+    p = m.fight(1, .16 + .02 * b, .95, 12, 5 + 1.5 * b)
+    return pose(p, (1.42, -.80 - .02 * b, GH * .93 + .05), (.42, -1, .0), (-1.12, -.70, SH - 2.05 + .03 * b), (-.30, -.75, .55), .40)
 
 
 READY = ready(); m.stance(READY)

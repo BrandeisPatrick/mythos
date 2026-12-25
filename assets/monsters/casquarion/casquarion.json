@@ -13,22 +13,22 @@
   "lore": "It gave up flying long ago, having found nobody up there worth kicking. The forest keeps a path open for it, and keeps it empty.",
   "model": "casquarion.glb",
   "art": "casquarion_art.png",
-  "tris": 35756,
+  "tris": 31308,
   "bones": 28,
   "size": [
-    1.38,
-    2.21,
-    2.82
+    2.56,
+    2.64,
+    2.09
   ],
   "min": [
-    -0.69,
-    -1.15,
+    -1.28,
+    -1.54,
     -0.01
   ],
   "max": [
-    0.69,
-    1.06,
-    2.82
+    1.28,
+    1.1,
+    2.08
   ],
   "clips": {
     "idle": {

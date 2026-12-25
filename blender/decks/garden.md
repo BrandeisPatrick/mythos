@@ -15,17 +15,19 @@ Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, ba
 | Guard | flowers shut, leaves break out of the ground round the feet |
 | Size | small 1.6 to 2 m, one flower, stout; medium 2.4 to 2.8 m, big flower or many limbs; boss 3.2 m and more, a fruit or a crown as heavy as the body |
 
-## The eight
+## The ten
 
 | Slug | Species, and its three telling features | Role | Level, ATK / DEF | Flower colour | Replaces |
 | --- | --- | --- | --- | --- | --- |
 | **saguardian** | Saguaro (*Carnegiea gigantea*): ribs, thorn cushions in rows, waxy white crown flowers and red fruit | small, melee | 3, 1400 / 2000 | white, red fruit | bramblit |
 | **nymphaedra** | White water lily (*Nymphaea alba*): slit pad with violet underside, spiral of petals, yellow stamens | small, melee | 3, 1000 / 2100 | rose white | herself, new body |
 | **amanitor** | Death cap (*Amanita phalloides*): silky olive green cap, hanging ring, torn sac at the foot | small, melee | 4, 1800 / 1300 | ivory | thornwick |
-| **girasolde** | Sunflower (*Helianthus annuus*): florets in two families of spirals, double ring of rays, heart-shaped leaves | medium, ranged | 5, 2200 / 1700 | gold | pollenna (was level 4) |
+| **nepelikar** | Tropical pitcher plant (*Nepenthes*) as a pelican: jug with a ribbed glossy lip, lid, leaves that run on as tendrils | small, ranged | 4, 1600 / 1800 | wine red and amber | pollenna |
+| **taraxleon** | Dandelion (*Taraxacum officinale*, the lion's tooth) as a lion: clock of seeds that flies away, leaves with teeth that point back, yellow flower on a hollow stalk | medium, melee | 5, 2200 / 1600 | seed white and yellow | extra, or for verdantis |
+| **girasolde** | Sunflower (*Helianthus annuus*): florets in two families of spirals, double ring of rays, heart-shaped leaves | medium, ranged | 5, 2200 / 1700 | gold | extra |
 | **snaptrix** | Venus flytrap (*Dionaea muscipula*): trap with interlocking teeth, red lobes with trigger hairs, winged leaf stalks | medium, ranged | 5, 2000 / 2300 | crimson | herself, new body |
 | **bambusar** | Moso bamboo (*Phyllostachys edulis*): jointed culm with double node, white bloom under each node, fans of narrow leaves | medium, melee | 6, 2400 / 1700 | cream and violet sheaths | mantissa |
 | **cucurbaron** | Giant pumpkin (*Cucurbita maxima*): deep ribs, flared stalk, lobed leaves with silver patches, yellow bell flower | boss, melee | 7, 2700 / 2700 | orange | scarabront |
 | **sylvagrand** | Horse chestnut (*Aesculus hippocastanum*): plated bark, leaves of seven fingers, upright flower candles, the shiny nut | boss, ranged | 8, 2800 / 2900 | pink white, golden nut | himself, new body |
 
-Unchanged members: **rosabriar** (the rose) and **verdantis**. For the game's fine structure (`OF` in game/surface.js) the coordinating session may add `amanitor: { bone: 'skin' }`; nothing else is needed.
+Unchanged members: **rosabriar** (the rose, ninth species) and **verdantis** (the review would drop it). For the fine structure of the game (`OF` in game/surface.js) nothing has to change.

@@ -15,8 +15,8 @@ def deck(t):
     vents(t, t.y - .36, t.x - .20, .09, 4, .036, on=(t.x > 0) * 1.)
 
 
-m.put(h, art=livery(win=(-.34, .42, .105, .030, .064), frames=(-.26, .02, .28, .50), rails=(.19,), belt=.042, mark=(-.03, .24), extra=deck, coatfn=chevron(.62, 1.5, (.07,), .035)))
-m.eye((0, -.70, 1.07), .215, pitch=22, lid=20, low=24, mood=17, hood=.50)
+m.put(h, art=livery(win=(-.34, .42, .105, .030, .064), frames=(.28,), belt=.042, mark=(-.02, .235), extra=deck, coatfn=chevron(.62, 1.5, (.07,), .035)))
+m.eye((0, -.70, 1.07), .215, pitch=22, lid=24, low=26, mood=10, hood=.50)
 
 # the sickles: root at the stern, tip far in front
 m.bone('wing.L', (.18, .36, 1.10), (.75, .30, 1.12), 'ship')
@@ -30,19 +30,19 @@ def sickle(t):
     lo = np.interp(t.x, (0, .36, .85, 1.5, 2.1), (.24, .24, .30, .20, .05))
     x, y, see = flat(t, 'top')
     ax = np.abs(t.wx)
-    coat(t, t.soft(-.42 - t.wy))                                          # the tip
-    coat(t, t.soft(.020 - np.abs(t.wy + .33)))
+    roof(t, t.soft(-.42 - t.wy))                                          # the tips in blue, his own field
+    coat(t, t.soft(.030 - np.abs(t.wy + .335)))
+    coat(t, t.soft(-1.10 - t.wy))
     d = way(ax, t.wy, [(.30, .10), (.52, .06), (.69, -.16), (.735, -.42)])
     seam(t, t.soft(.006 - np.abs(d)) * t.soft(t.wy + .30), .5)
     d = way(ax, t.wy, [(.30, .38), (.62, .36), (.93, .10), (1.05, -.30)])
     seam(t, t.soft(.006 - np.abs(d)) * t.soft(t.wy + .30), .5)
-    for q in (.52,):
-        seam(t, t.band(ax, q, .012) * t.soft(t.wy - .02))
     number(t, x - .68 * np.sign(x), y + .13, .155, '02', BLUE, on=see * t.soft(.21 - np.abs(np.abs(x) - .68)))
     hatch(t, ax - .42 + .0, t.wy - .28, .11, .09, on=(t.z > 0) * 1.)
 
 
 m.put(w, 'wing.L', mirror=True, art=sickle)
+m.gun((.20, -.30, .93), .72, mirror=True)
 m.engine((.135, .68, 1.17), .125, .46, mirror=True)
 fin = wing([(0, .40, 1.24), (0, .56, 1.42), (0, .82, 1.60)], [(.20, .16), (.13, .11), (.05, .05)], [.06, .05, .03], up=(1, 0, 0), tip=.2, N=22, K=10)
 m.put(fin, art=bladework(.6, tipcoat=.42, seams=(.13,)))

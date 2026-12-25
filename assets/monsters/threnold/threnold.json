@@ -1,0 +1,57 @@
+{
+  "slug": "threnold",
+  "name": "Threnold, Cellist of the Quiet Ground",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "He plays one note each evening. The front row has been dead for a century and still rises for it, out of politeness.",
+  "model": "threnold.glb",
+  "art": "threnold_art.png",
+  "tris": 24233,
+  "bones": 44,
+  "size": [
+    1.24,
+    1.28,
+    1.73
+  ],
+  "min": [
+    -0.61,
+    -0.86,
+    -0.02
+  ],
+  "max": [
+    0.63,
+    0.43,
+    1.71
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

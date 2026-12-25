@@ -15,7 +15,7 @@ export function serve() {
     const s = http.createServer((q, a) => {
       const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname));
       if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { a.writeHead(404); return a.end(); }
-      a.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' });
+      a.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream', 'content-length': fs.statSync(f).size });
       fs.createReadStream(f).pipe(a);
     }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}`, close: () => s.close() }));
   });

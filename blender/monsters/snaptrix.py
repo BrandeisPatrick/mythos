@@ -239,4 +239,4 @@ bud = {'*root': .44, 'root': (0, 0, -90), 'chest': (10, 0, 0), 'neck1': (34, 0, 
 A.play('summon', 68, {0: bud, 8: bud | {'*root': .5}, 26: bud | {'*root': 1.03, 'root': (0, 0, 4)}, 38: {'*root': 1., 'chest': (-8, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-8, 0, 0), 'head': (4, 0, 0), 'hand.L': (1.02, -.16, 1.80), 'hand.R': (-1.02, -.12, 1.76)} | opn(-12, -10) | jaws(-10),
                       44: {'*root': 1., 'chest': (-8, 0, 0), 'neck1': (-10, 0, 0), 'neck2': (-6, 0, 0), 'head': (2, 0, 0), 'hand.L': (1.02, -.18, 1.80), 'hand.R': (-1.02, -.14, 1.76)} | opn(22, 26) | jaws(18), 53: {'*root': 1., 'neck1': (0, 0, 0), 'hand.L': (.94, -.28, 1.72), 'hand.R': (-.96, -.22, 1.64)} | opn(14, 18) | jaws(8), 60: {'*root': 1.} | opn(-7), 68: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=21, yaw=32, pitch=2, zoom=1.4), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='attack', frame=21, yaw=32, pitch=4, zoom=1.75), ao_tint='#1d4a2a', ao=.45)
