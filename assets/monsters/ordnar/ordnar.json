@@ -1,55 +1,55 @@
 {
   "slug": "ordnar",
   "name": "Ordnar, Drum of the Long Barrage",
-  "lore": "He carries nine hundred rounds on his back and counts them aloud. Nobody has ever heard him arrive at the last number.",
-  "range": "ranged",
+  "lore": "It carries twelve rockets and its crew counts them aloud. Nobody has ever heard them arrive at the last number.",
   "attribute": "EARTH",
-  "type": "Trooper",
+  "type": "War Machine",
   "deck": "Trooper",
+  "accent": "#ffb52e",
   "role": "medium",
-  "accent": "#ffc62e",
   "level": 5,
   "atk": 2300,
   "defense": 1700,
+  "range": "ranged",
   "model": "ordnar.glb",
   "art": "ordnar_art.png",
-  "tris": 37883,
-  "bones": 32,
+  "tris": 37656,
+  "bones": 44,
   "size": [
-    1.28,
-    1.63,
-    2.28
+    2.72,
+    4.88,
+    3.99
   ],
   "min": [
-    -0.69,
-    -0.93,
-    0.0
+    -1.28,
+    -2.42,
+    -0.0
   ],
   "max": [
-    0.59,
-    0.7,
-    2.28
+    1.44,
+    2.46,
+    3.99
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 0.833
+      "hit": 1.0
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.4,
-        1.5
+        0.5,
+        1.6
       ]
     },
     "summon": {
-      "seconds": 1.933,
+      "seconds": 2.2,
       "loop": false
     }
   },
