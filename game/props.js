@@ -1,0 +1,52 @@
+// Spells with a body (blender/decks/_SPELLS.md): the relic that stands on a deck's power card for as long as the power works,
+// and the one big object that a spell calls onto the field for a moment. Files: assets/props/relic_<deck>.glb and deed_<spell>.glb, with their movements in them.
+import * as THREE from 'three';
+import * as Skeletons from 'three/addons/utils/SkeletonUtils.js';
+import { fileOf } from '../viewer/look.js';
+
+export const RELICS = ['Magician', 'Undead'], DEEDS = ['mirror', 'hush']; // decks and spells whose model is there; all others do without
+const LARGE = 1.4; // relics are built 1.25 high and stand a little larger
+export const STRIKE = 0.55, OVER = 1.3; // seconds: when a spell's object strikes, and when it is gone at the latest
+
+export function createProps(loader, { scene, small = false, calm = false }) {
+  const files = new Map(), relics = [null, null], busy = new Set(), V = new THREE.Vector3();
+  const model = (name) => { if (!files.has(name)) { const f = loader.loadAsync(`assets/props/${name}.glb`); files.set(name, f); f.catch(() => files.delete(name)); } return files.get(name); };
+  // A body of its own for each place: movement, materials and pictures stay shared.
+  function make(gltf) {
+    const root = new THREE.Group(), own = Skeletons.clone(gltf.scene), mixer = new THREE.AnimationMixer(own), clips = {}; root.add(own);
+    for (const c of gltf.animations) clips[c.name] = mixer.clipAction(c);
+    own.traverse((o) => { if (!o.isMesh) return; const see = o.material.transparent; o.castShadow = !see; o.receiveShadow = !see; o.frustumCulled = false; for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) if (o.material[k]) o.material[k].anisotropy = small ? 2 : 4; });
+    return { root, own, mixer, clips, now: null };
+  }
+  function play(x, name, fade = 0.2, { loop = false, back = false } = {}) {
+    const a = x.clips[name]; if (!a) return 0; if (x.now && x.now !== a) x.now.fadeOut(fade);
+    a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.timeScale = back ? -1 : 1; if (back) a.time = a.getClip().duration; if (x.now && x.now !== a) a.fadeIn(fade); a.play(); x.now = a; x.left = loop ? Infinity : a.getClip().duration; return a.getClip().duration;
+  }
+  const off = (x) => { x.mixer.stopAllAction(); x.mixer.uncacheRoot(x.own); scene.remove(x.root); busy.delete(x); };
+  return {
+    // The relic of side p: deck (or null when no power card lies open), at, and whether it is seen to come and go. It waits until its card has landed; stands: the card may dissolve under it.
+    sync(p, deck, at, fly, landed, stands) {
+      const old = relics[p], want = deck && RELICS.includes(deck) ? deck : null; if ((old?.deck ?? null) === want && (!want || old.at.equals(at))) return;
+      if (old) { relics[p] = null; old.gone = true; if (old.body) { if (fly && !calm && old.body.clips.rise) { play(old.body, 'rise', 0.1, { back: true }); old.body.then = () => off(old.body); } else off(old.body); } }
+      if (!want) return; const r = relics[p] = { deck: want, at: at.clone(), body: null };
+      Promise.all([model(`relic_${fileOf(want)}`), landed]).then(([g]) => { if (r.gone) return; stands?.(); const b = r.body = make(g); b.root.position.copy(r.at); b.root.rotation.y = p ? Math.PI : 0; b.root.scale.setScalar(LARGE); scene.add(b.root); busy.add(b);
+        const rest = () => { play(b, 'idle', 0.25, { loop: true }); b.then = null; }; if (fly && !calm && play(b, 'rise', 0)) b.then = rest; else rest(); b.rest = rest; }, () => {});
+    },
+    // The power does something: its relic makes its gesture. True if there is one to see.
+    work(p) { const b = relics[p]?.body; if (!b || calm || !play(b, 'work', 0.12)) return false; b.then = b.rest; return true; },
+    has: (spell) => !calm && DEEDS.includes(spell),
+    ready: (spell) => { if (!calm && DEEDS.includes(spell)) model(`deed_${spell}`).catch(() => {}); },
+    // A spell's object appears at a place; settles at the moment it strikes. When its file is not there in time the spell goes on without it.
+    async deed(spell, at, turn = 0, size = 1, pause) {
+      if (calm || !DEEDS.includes(spell)) return false; const g = await Promise.race([model(`deed_${spell}`).catch(() => null), pause(0.6).then(() => null)]); if (!g) return false;
+      const b = make(g); b.root.position.copy(at); b.root.rotation.y = turn; b.root.scale.setScalar(size); scene.add(b.root); busy.add(b); b.then = () => off(b); play(b, 'work', 0); b.left = Math.min(b.left, OVER); await pause(STRIKE); return true;
+    },
+    get lively() { return [...busy].some((b) => b.left < Infinity); }, // something comes, goes or strikes: every picture counts
+    step(dt) { for (const b of [...busy]) { b.mixer.update(dt); if (b.left < Infinity && (b.left -= dt) <= 0) { b.left = Infinity; b.then?.(); } } },
+    // Where the relic of side p ends at the top, for whoever draws beside it.
+    top: (p) => (relics[p]?.body ? V.copy(relics[p].at).setY(1.25 * LARGE) : null),
+    get state() { return relics.map((r) => r && { deck: r.deck, there: !!r.body, at: r.at.toArray(), doing: r.body?.now?.getClip().name ?? '' }); }, // for automated checks
+    clear() { for (const p of [0, 1]) { const r = relics[p]; relics[p] = null; if (r) { r.gone = true; if (r.body) off(r.body); } } for (const b of [...busy]) off(b); },
+    dispose() { this.clear(); for (const f of files.values()) f.then((g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) o.material[k]?.dispose(); o.material.dispose(); } })).catch(() => {}); files.clear(); },
+  };
+}
