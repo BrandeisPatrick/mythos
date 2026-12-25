@@ -536,8 +536,8 @@ export function createWorld(canvas) {
     nearer();
   }
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
-  const rest = (s) => { const x = s.at.x; if (s.p) return mode === 'show' ? 0 : -clamp(x * 0.045, -0.3, 0.3); const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = 0.9; while (L && a > 0.36 && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 3.9) a -= 0.05; return Math.PI + (x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours
-  const wary = (s, fade = 0.4) => { const m = s.m; if (!m) return; m.wary = s.pos === 'def'; if (m.now === m.clips.idle || m.now === m.clips.stance) play(m, 'idle', fade); };
+  const rest = (s) => { const x = s.at.x; const on = s.pos === 'def', L_ = s.info.look; if (s.p) return mode === 'show' ? 0 : on && (!L_ || L_.deep * scaleOf(s.info) < 4.2) ? (x > 0.1 ? -1.05 : 1.05) : -clamp(x * 0.045, -0.3, 0.3); const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = on ? 1.4 : 0.9; while (L && a > 0.36 && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 3.9) a -= 0.05; return Math.PI + (x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours. On guard they stand sideways, as the card of a defender lies sideways
+  const wary = (s, fade = 0.4) => { const m = s.m; if (!m) return; m.wary = s.pos === 'def'; m.face = rest(s); if (mode === 'board') m.turn = m.face; if (m.now === m.clips.idle || m.now === m.clips.stance) play(m, 'idle', fade); };
   // Everything the graphics card needs for a monster is made while it is still on its way: programs beside the running picture, its shapes and
   // pictures one by one between two pictures. now: it is being played, nothing is spread out any more. A finished one waits in `made` for its entrance.
   const made = new Map(), chores = [], corner = new THREE.WebGLRenderTarget(1, 1), stagehand = new THREE.Scene(), dummy = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial()); dummy.frustumCulled = false; stagehand.add(dummy);

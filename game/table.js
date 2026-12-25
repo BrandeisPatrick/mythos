@@ -90,7 +90,7 @@ function draw() {
   tell(); settle(); repile(); refetch(); beckon();
 }
 // Is there anything left to do this turn? If not, the button for the end of it lights up.
-const moves = () => d.me.hand.some(playable) || fusions().length > 0 || d.me.field.some((m, z) => d.canStart(z)) || d.me.field.some((m, z) => m && d.canAttack(z) && (d.direct(z) || d.foe.field.some((f) => f)));
+const moves = () => d.me.hand.some(playable) || d.me.field.some((m, z) => m?.pos === 'def' && d.canBattle() && d.canTurn(z) && (d.direct(z) || (m.hidden ? 0 : d.atk(ME, m)) > Math.min(...d.foe.field.map((f) => (!f ? 1e9 : f.hidden ? 1e9 : f.pos === 'atk' ? d.atk(1 - ME, f) : d.def(1 - ME, f)))))) || fusions().length > 0 || d.me.field.some((m, z) => d.canStart(z)) || d.me.field.some((m, z) => m && d.canAttack(z) && (d.direct(z) || d.foe.field.some((f) => f)));
 const row = (p) => { $('f' + s(p)).replaceChildren(...[0, 1, 2, 3, 4].map((z) => zone(p, z))); $('b' + s(p)).replaceChildren(...backs(p)); if (p !== ME) target(); };
 // Buttons and numbers lie exactly over the zones of the 3D table, wherever the camera is.
 function settle() {
@@ -170,7 +170,7 @@ function shelf() {
   const l = made(names[ME]), only = pick?.card?.type === 'spell' && d.brings(pick.card.kind) ? d.makes(pick.card.kind).map((c) => c.id) : null; document.body.classList.toggle('shelved', l.length > 0);
   $('shelf').replaceChildren(...l.map((c) => {
     const x = d.side[ME].extra.find((y) => y.slug === c.slug), b = el('button'), ready = !!x && !!tool(x), on = d.side[ME].field.some((m) => m?.slug === c.slug); b.append(round_(c)); b.dataset.slug = c.slug; b.title = short(c);
-    b.classList.toggle('lit', ready && (!only || only.includes(x.id))); b.classList.toggle('call', !!only && only.includes(x?.id)); b.classList.toggle('gone', !x && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', !!x && pick?.id === x.id);
+    b.classList.toggle('lit', ready && (!only || only.includes(x.id))); b.classList.toggle('swap', !ready && !!x && spare(x).length > 0); b.classList.toggle('call', !!only && only.includes(x?.id)); b.classList.toggle('gone', !x && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', !!x && pick?.id === x.id);
     b.setAttribute('aria-label', `${short(c)}${ready ? ', ready' : on ? ', on the field' : !x ? ', fallen' : ''}${c.needs ? `. Needs ${c.needs.map((n) => short(d.cards[n])).join(', ')}` : ''}`);
     b.onclick = () => { if (!mine() || !x) return see({ p: ME, card: { type: 'monster', slug: c.slug, id: x?.id } }); look = null; if (pick?.id === x.id) { if (tool(x)) return serve(x); pick = null; } else pick = { id: x.id, card: x, mode: 'make', ...(only?.includes(x.id) ? { with: pick.card } : {}) }; draw(); };
     return b;
@@ -398,7 +398,7 @@ function still() {
 }
 // A card that was set may answer a blow or an arrival. Its owner decides and the duel waits. False: the duel was left meanwhile.
 let chance = null; // { when, z, t, may, i: the card looked at, ok(zone or null) }
-const decide = () => new Promise((ok) => { chance = { ...d.ask, i: d.ask.may[0], pay: false, ok: (z, id) => { chance = null; $('banner').replaceChildren(); ok([z, id]); } }; if (chance.kind) $('banner').replaceChildren(spellFace(chance.kind, 1 - ME)); draw(); }); // the card in question stays in sight
+const decide = () => new Promise((ok) => { chance = { ...d.ask, i: d.ask.may[0], pay: false, ok: (z, id) => { chance = null; $('banner').replaceChildren(); ok([z, id]); } }; if (chance.kind) { const f = spellFace(chance.kind, 1 - ME), c = { p: 1 - ME, card: { type: 'spell', kind: chance.kind } }; f.onclick = () => see(c); $('banner').replaceChildren(f); } draw(); }); // the card in question stays in sight
 // Several could come from the deck or the graveyard: one touch chooses who. This question cannot be put away.
 const choosing = () => $('pile').classList.contains('elect');
 const elect = (ids) => new Promise((ok) => {
@@ -464,7 +464,7 @@ async function play(events) {
     }
     if (e.why === 'fuse') { // both rise as light and meet where the new one will stand
       const two = events.filter((x) => x.why === 'fuse'), to = events.find((x) => x.fuse); if (two[0] !== e || fast) { draw(); continue; }
-      if (e.p !== ME) await banner(monsterCard(d.cards[to.slug]), 850); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(e.p), two.map((x) => x.z), to.z, () => { ahead = ahead.filter((x) => x.why !== 'fuse'); draw(); }, set.cam !== 'board')); continue;
+      if (e.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(e.p), two.map((x) => x.z), to.z, () => { ahead = ahead.filter((x) => x.why !== 'fuse'); draw(); }, set.cam !== 'board')); continue;
     }
     if (e.e === 'summon' || e.e === 'rise') {
       if (!d.side[e.p].field[e.z]) was[e.p][e.z] = { id: `${e.slug} ${d.turn}`, slug: e.slug, pos: e.hidden ? 'def' : 'atk', hidden: !!e.hidden }; // a trap takes it in the same move: it still arrives first
@@ -477,14 +477,14 @@ async function play(events) {
     if (e.e === 'spell' || e.e === 'snare') {
       if (e.e === 'snare' || e.from !== undefined) draw(); else if (e.p === ME) hand(); // the card is out of the hand now
       const large = e.e === 'snare' || (e.p !== ME && !told(e.kind, e.p)); // a trap is always worth a look
-      await banner(large ? spellFace(e.kind, e.p) : slim(e.p, spellName(e.kind, e.p)), large ? 850 : e.p === ME ? 300 : 550);
+      await banner(large ? spellFace(e.kind, e.p) : slim(e.p, spellName(e.kind, e.p)), large ? 1200 : e.p === ME ? 300 : 550);
     }
     if (e.e === 'land') { // nobody has stopped it
       draw(); if (e.kind === 'field') { sound.music(names[e.p]); await on(there(names[e.p])); } else { await wait(450); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
     }
     if (e.e === 'stopped') { draw(); const f = el('div', 'cut'); f.append(spellFace(e.kind, e.p)); await banner(f, 1000); }
     if (e.e === 'style') { const again = told('style', e.p); if (again) { card(slim(e.p, '', waySigns(names[e.p], STYLES[names[e.p]])), 600); await wait(200); } else await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800); }
-    if (e.e === 'effect') { draw(); if (!fast) world.power(s(e.p), e.z); const large = e.p !== ME && !told(e.slug, e.p); await banner(large ? monsterCard(d.cards[e.slug]) : slim(e.p, d.cards[e.slug].name), large ? 850 : e.p === ME ? 300 : 500); }
+    if (e.e === 'effect') { draw(); if (!fast) world.power(s(e.p), e.z); const large = e.p !== ME && !told(e.slug, e.p); await banner(large ? monsterCard(d.cards[e.slug]) : slim(e.p, d.cards[e.slug].name), large ? 1200 : e.p === ME ? 300 : 500); }
     if (e.e === 'tire') { draw(); for (const b of $('f' + s(e.p)).children) if (+b.dataset.z === e.z) b.classList.add('shrink'); await wait(420); }
     if (e.e === 'drop') { draw(); if (e.own || fast) await wait(220); else await banner(face(e.card, e.p), 600); } // what somebody puts away itself just goes to the graveyard: held up it looked as if it were played
     if (e.e === 'draw' && e.help && !fast) { card(slim(e.p, 'No monster', el('span', '', '+1 card')), 900); await wait(300); } // whoever begins a turn on an empty table
