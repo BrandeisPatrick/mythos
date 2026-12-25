@@ -739,6 +739,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   function blaze_(m, k, time) { const a = m.u.uEdge.value; tween(time, (x) => { m.u.uEdge.value = lerp(a, k, x); }); }
 
   // Whoever stands before the scene fades away: all who are nearer to the camera than it and in the picture, and all who cover a part of it. scene: the points of each one who plays in it, way: where somebody comes from.
+  const snap = () => { for (const s of field.flat()) if (s?.m) s.m.u.uFade.value = s.away ? 1 : 0; }; // after a cut nobody is still fading
   function clear(keep, c, scene, way = []) {
     const show = [...scene, ...way].map((q) => span(c, q)), near = Math.min(...show.slice(0, scene.length).map((o) => o[4])) - 0.4;
     for (const s of field.flat()) if (s?.m) {
@@ -876,8 +877,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       } else { // the next one steps out of the half circle, and whoever it means
         lit = [V(-6, 0, -1.5), V(6, 0, -1.5)]; mode = 'close'; m.root.rotation.y = face; walk(m, m.root.position.clone(), begin, over); if (t && t.root.position.distanceTo(end) > 0.3) { t.root.rotation.y = face + Math.PI; walk(t, t.root.position.clone(), end, over); } go(shots.clash, 4); await pause(0.45); if (left()) return;
       }
-      const show = (c, sharp = Math.abs(turn) > 0.5) => { (sharp ? cut : (x) => go(x, 4.5))(c); clear([A, B], c, two); };
-      shots.show = show; if (shots.rise) { cut(shots.rise); clear([A], shots.rise, [block(m, begin)]); go({ pos: shots.rise.pos.clone().lerp(shots.rise.look, 0.08), look: shots.rise.look, roll: shots.rise.roll }, 0.7); blaze_(m, 0.6, 0.4); await pause(0.3); if (left()) return; after(Math.max(0.1, info.hit + wait_ - 0.52), () => { if (!over()) show(shots.clash, true); }); } else show(shots.clash);
+      const show = (c, sharp = Math.abs(turn) > 0.5) => { (sharp ? cut : (x) => go(x, 4.5))(c); clear([A, B], c, two); if (sharp) snap(); };
+      shots.show = show; if (shots.rise) { cut(shots.rise); clear([A], shots.rise, [block(m, begin)]); snap(); go({ pos: shots.rise.pos.clone().lerp(shots.rise.look, 0.08), look: shots.rise.look, roll: shots.rise.roll }, 0.7); blaze_(m, 0.6, 0.4); await pause(0.3); if (left()) return; after(Math.max(0.1, info.hit + wait_ - 0.52), () => { if (!over()) show(shots.clash, true); }); } else show(shots.clash);
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
     { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
