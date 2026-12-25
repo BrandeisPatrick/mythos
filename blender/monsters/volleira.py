@@ -1,4 +1,4 @@
-"""Volleira, Spike Ace: the tennis player of the team, a masked bird-woman in white and navy. A beak for a visor, a crest of long feathers that sweeps
+"""Volleira, Queen of the Long Rally: the tennis player of the team, a masked bird-woman in white and navy. A beak for a visor, a crest of long feathers that sweeps
 back, a pleated tunic with a wide sash, a quiver of glowing balls, and a great racket whose frame is a pair of gilded wings. A volley is a stroke, too.
 """
 import os
@@ -7,10 +7,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 from forge import _stitch
 
-m = Human('volleira', 'Volleira, Spike Ace', H=1.84, build=dict(BUILD['f'], heads=7.6, legs=1.12, wide=.97, arm=.95), deck='Sports', role='small', attribute='WIND', type='Winged Warrior', level=4,
+m = Human('volleira', 'Volleira, Queen of the Long Rally', H=1.84, build=dict(BUILD['f'], heads=7.6, legs=1.12, wide=.97, arm=.95), deck='Sports', role='small', attribute='WIND', type='Winged Warrior', level=4,
           atk=1800, defense=1200, accent='#ffb14a', range='ranged',
-          lore='She leaves the floor before the ball is thrown, and those who watch forget to count how long she stays. '
-               'What falls out of the light above her has scorched the ground of every court she ever led a team across.')
+          lore='Her longest rally began in spring and outlasted two opponents and the umpire. '
+               'Somewhere in autumn the ball caught fire, and she found that it flew better.')
 m.budget = 120000
 THIN = .62
 U = m.U

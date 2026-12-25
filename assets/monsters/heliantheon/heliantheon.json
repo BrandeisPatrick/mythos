@@ -14,22 +14,22 @@
   "lore": "The maze had one way in and the dawn had one way out, and the day they met he was standing in it. He has opened the gate for the sun every morning since, and closed it behind whoever came to stop him.",
   "model": "heliantheon.glb",
   "art": "heliantheon_art.png",
-  "tris": 118839,
-  "bones": 90,
+  "tris": 113067,
+  "bones": 91,
   "size": [
-    4.2,
-    1.56,
-    3.93
+    2.54,
+    1.91,
+    4.58
   ],
   "min": [
-    -1.34,
-    -0.81,
-    -0.01
+    -1.35,
+    -0.85,
+    0.0
   ],
   "max": [
-    2.86,
-    0.75,
-    3.92
+    1.19,
+    1.07,
+    4.58
   ],
   "clips": {
     "idle": {
