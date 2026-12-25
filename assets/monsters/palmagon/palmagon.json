@@ -1,58 +1,59 @@
 {
   "slug": "palmagon",
-  "name": "Palmagon, the Open Hand",
+  "name": "Palmagon, the Opening Mine",
   "deck": "Tech",
   "attribute": "EARTH",
-  "type": "Machine",
+  "type": "Magnetic Engine",
   "accent": "#5fe4ff",
   "level": 4,
   "atk": 1900,
   "defense": 1000,
-  "range": "ranged",
-  "lore": "It waves the ships in and waves them out again. Pilots wave back, and only later wonder which of the two had been the order.",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "It was laid across the harbour mouth to keep one ship out. The ship never came, so it went to look for it.",
   "model": "palmagon.glb",
   "art": "palmagon_art.png",
-  "tris": 31128,
-  "bones": 24,
+  "tris": 15920,
+  "bones": 36,
   "size": [
-    3.07,
-    3.67,
-    2.47
+    3.05,
+    3.55,
+    2.95
   ],
   "min": [
-    -1.54,
-    -2.18,
-    0.35
+    -1.44,
+    -1.79,
+    0.1
   ],
   "max": [
-    1.54,
-    1.49,
-    2.82
+    1.61,
+    1.76,
+    3.04
   ],
   "clips": {
     "idle": {
-      "seconds": 3.667,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
       "seconds": 2.6,
       "loop": false,
-      "hit": 1.1
+      "hit": 1.167
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
         0.3,
-        1.433
+        1.467
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.4,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.533,
+      "seconds": 1.733,
       "loop": false
     }
   },
