@@ -4,7 +4,7 @@
 //       | main (its owner starts it, once a turn, for a price: card (one from the hand) | life n | give (another monster of his) | rest (it does not attack) | rune n)
 export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
-  quarrix: 'fall call 1400', frostvane: 'come tire', dravenna: 'stand pierce', shenlao: 'main row 1 life 500', cindermaw: 'main kill 2400 rest', prismyr: 'stand double', tricoryx: 'stand hard', embrath: 'win burn 400', scorvane: 'flip burn 800', oriflam: 'come draw 1', ashkarion: 'come kill 2400',
+  quarrix: 'fall call 1400', scorvane: 'flip burn 800', rimelda: 'hurt drop', kaivorn: 'stand double', geodrun: 'win grow 300', frostvane: 'come tire', dravenna: 'stand pierce', shenlao: 'main row 1 life 500', cindermaw: 'main kill 2400 rest', tricoryx: 'stand hard', ashkarion: 'come kill 2400', glacendra: 'come weaken 500', kaishenar: 'come row 1',
   // Magician
   morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', kaleida: 'main return 0 rune 2', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1', arcanthe: 'come draw 2',
   // Fish
@@ -53,7 +53,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
-  mantissa: 'main kill 2000 life 1000', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', carillette: 'stand double', skjalda: 'fall heal 700', hrimgard: 'come tire', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
+  mantissa: 'main kill 2000 life 1000', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', carillette: 'stand double', prismyr: 'stand double', embrath: 'win burn 400', oriflam: 'come draw 1', skjalda: 'fall heal 700', hrimgard: 'come tire', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
   inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
