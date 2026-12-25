@@ -14,12 +14,14 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 | Slug | Form | Level | ATK / DEF | Second colour | Outline | Attack | role |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | masquerin | the hero | 4 | 1600 / 1400 | white | long scarf, half cape | flying kick | small |
-| galerin | swift | 5 | 2300 / 1500 | lime `#b4de2e` | crest, forearm and heel blades swept back | drawn cut | form |
+| galerin | swift | 5 | 2300 / 1500 | lime `#b4de2e` | crest, long forearm and heel blades, scarf stretched level | drawn cut | form |
 | murarin | bastion | 6 | 1900 / 2900 | cobalt `#2f5fe0` | two halves of a gate at the shoulders | shield push | form |
-| lancerin | lance | 6 | 2500 / 1800 | violet `#7f55ee` | long lance, one heavy arm | lance thrust | form |
+| lancerin | lance | 6 | 2500 / 1800 | violet `#7f55ee` | huge lance out to the side, one heavy arm | lance thrust | form |
 | alarin | wing | 6 | 2400 / 1900 | turquoise `#1fc3d0` | four hard wings in a V | dive | form |
-| cinderin | ember, ranged | 5 | 2200 / 1700 | orange `#f2701c` | great bow of two flames | arrow of embers | form |
+| cinderin | ember, ranged | 5 | 2200 / 1700 | orange `#f2701c` | great bow, a fan of four fire plates behind | arrow of embers | form |
 | aurorin | final | 8 | 3000 / 2500 | gold `#eab13c` | ring of clasps, diadem, shoulder blades, long cape | blow that travels on as rings | form |
+
+**Legs.** Two dark plates with a white rim on each thigh and painted folds at groin and knee: they give the long black legs a build.
 
 **Clips.** `idle`, `attack`, `defend`, `summon` and one more in every model: **`defeat`** (about 2 s, does not loop, ends in the kneeling pose): a push, the shells let go, sink and lie round him, he kneels with the clasp still lit. It is meant to be played instead of the ashes when a form is beaten;
 its last frame shows the bare hero, so the base hero (`masquerin`) can take his place there. `summon` starts with the bare hero as well: a change on the spot needs no cut. Until the game knows `defeat`, it does no harm.

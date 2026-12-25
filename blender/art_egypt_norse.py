@@ -76,24 +76,33 @@ def ice(color='#8fd4f0', deep='#1d5f94', rough=.12, glow=.12):
     g.inputs['Scale'].default_value, g.inputs['Detail'].default_value = 2.2, 4; b.inputs['Strength'].default_value, b.inputs['Distance'].default_value = .5, .12; L(g.outputs[0], b.inputs['Height']); L(b.outputs[0], p.inputs['Normal']); return m
 
 
+def plain_(h):
+    """Takes away what a clip conjures up out of the body's own mesh (ice, sand): every corner that hangs on a bone fx_..."""
+    for o in h['body']:
+        bad = {g.index for g in o.vertex_groups if g.name.startswith('fx_')}; b = bmesh.new(); b.from_mesh(o.data); l = b.verts.layers.deform.active
+        if l and bad: bmesh.ops.delete(b, geom=[v for v in b.verts if any(k in bad and w > .5 for k, w in v[l].items())], context='VERTS'); b.to_mesh(o.data)
+        b.free()
+    bpy.context.view_layer.update(); return h
+
+
 # ------------------------------------------------------------------ Egypt
 @art
 def field_egypt():
-    """House of Two Suns: a small temple cat steps into the beam of the first sun, and the judge painted on the wall behind her opens his eyes."""
+    """House of Two Suns: a small scarab rolls his ball into the beam of the first sun; on the wall behind him stands what he will become, the scarab king."""
     under('egypt', .34)
     camera((-1.5, -5.4, .75), (.15, 0, 2.05), lens=29, focus=(0, -.4, 1.0), f=9, roll=3)
     E = place_of('egypt'); c = Z.Canvas(16, 12, '#ecc88e', 60); x, y = c.x - 8, c.y
-    c.lay('#d8643a', Z.disc(x, y, 3.05, .5, 6.6)); c.lay('#f4b83a', Z.disc(x, y, 2.7, .5, 6.6)); c.lay('#ffd97a', Z.disc(x, y, 2.2, .5, 6.6))
+    c.lay('#d8643a', Z.disc(x, y, 3.05, .1, 6.9)); c.lay('#f4b83a', Z.disc(x, y, 2.7, .1, 6.9)); c.lay('#ffd97a', Z.disc(x, y, 2.2, .1, 6.9))
     for i in range(6):
         for sg in (-1, 1): c.lay(('#c8502c', '#2a3cae')[i % 2], Z.sign(i + 3 * (sg > 0), (x - .4 - sg * 4.6) / .74, (y - 1.8 - i * 1.7) / .74))
     for u in (-5.6, -3.6, 4.4, 6.4): c.lay('#2a3cae', np.abs(x - u) - .05)
     E.leaves(c, 0, 1.0, 16, (E.LAPIS, E.TURQ)); k = Z.Skin(); k.wall((-8, 5), (8, 5), -.05, 12); k.add(Put(), c.material('wall', .85), smooth=False)
-    b = flat(hero('anubrax', 'attack', .75, face=38, size=2.35, glow=6, wear=.5), 4.95, .13); lo, hi = box_of(b); b['root'].location.x += .55 - (lo.x + hi.x) / 2
+    b = flat(hero('khepharon', 'idle', .4, face=0, size=2.0, glow=3, wear=.5), 4.95, .13); lo, hi = box_of(b); b['root'].location.x += .1 - (lo.x + hi.x) / 2
     k = Z.Skin(); prof = [(1.32, 0), (1.36, .5), (1.2, .72), (1.12, 1.2), (1.24, 2.4), (1.22, 4.5), (1.14, 7.2), (1.0, 9.0), (.98, 9.7), (1.06, 10.3), (1.34, 11.4), (1.85, 12.5), (1.98, 12.75), (1.92, 13)]
     for x_, y_, t in ((-4.1, 2.6, .3), (4.5, 1.7, 2.6)): k.turned([(r * .72, h * .72) for r, h in prof], (x_, y_, 0), 48, turn=t)
     k.add(Put(), E.columns(), sharp=60)
     F.terrain(lambda X, Y: .02 + .10 * F.bumps(X, Y, .5, 3) + .012 * np.sin((X * .8 + Y * 1.6 + F.bumps(X, Y, .7, 5) * 2.4) * 9) + .5 * np.exp(-((X + 5) / 2) ** 2) + .35 * np.exp(-((X - 5) / 1.6) ** 2), stone('sand', '#c89a62', '#a87848', .95, .5, .12, cracks=0), (-14, 14), (-6, 6), 220)
-    F.nod(F.stand(hero('bastelle', 'attack', 1.6, face=-32, size=1.5, glow=.8), .72, -.75, .02), 6)
+    F.stand(hero('khepsol', 'idle', .5, face=50, size=1.22, glow=.8), .28, -.8, .02)
     lamp('SUN', (-6, -5, 9), '#ffe2b0', 1.9, to=(0, 2, 1.5), size=.12)
     lamp('SPOT', (-2.2, -1.0, 8.5), '#ffdf9a', 17, to=(.7, -.7, .4), size=.3, angle=19, blend=.7)
     S.key((3.6, -3.8, 2.2), '#86a4ff', 3.0, (.4, -.4, .9), 2); S.key((.5, 2.2, .8), '#ffb85a', 2.5, (.6, 5, 5.2), 1.5)
@@ -104,13 +113,14 @@ def field_egypt():
 
 @art
 def way_egypt():
-    """Sleeper's Curse: his hammer has cracked the seal of the tomb, and what slept behind it climbs up the shaft and turns him to sand."""
+    """Sleeper's Curse: she has broken the seal of the tomb; the mantis that slept behind it rises over her, and she turns to sand from the feet up."""
     under('egypt', .30); E = place_of('egypt')
     camera((-.5, -5.6, 1.15), (.18, 0, 1.55), lens=40, focus=(-.2, -.5, 1.5), f=5, roll=-5); W.frame(.05)
     k = Z.Skin(); k.wall((-7, 3.6), (7, 3.6), -.1, 10); c = Z.Canvas(14, 10, '#7c6484', 50); [c.lay('#4a3f78', Z.sign(i * 3 + j, (c.x - 1 - 2 * i) / .8, (c.y - 1.2 - 2 * j) / .8), .8) for i in range(7) for j in range(5)]; k.add(Put(), c.material('wall', .9), smooth=False)
     m = W.coin('egypt', (-.78, -.55, 1.55), .92, face=26, tilt=-3, spin=-6, glow=.1, colour='#5affe0'); W.breakage(m, (.72, .28), 200, 1.35, .10, 3, 3); W.breakage(m, (.70, .30), 120, .7, .06, 8, 1)
-    h = F.stand(hero('ambolt', 'attack', .50, face=20, size=1.5, glow=.6), 1.02, .15, -.50)
-    P.turned(P.mats_of(h), '#c9a57c', (1.0, 0, 1.02), n=(-.15, 0, -1), soft=.10, rough=.42, edge='#4dffe0', power=2.4, light=1.1, line=.09)
+    h = F.stand(hero('dravenna', 'attack', .62, face=-30, size=1.02, glow=.3), .95, -.1, -.12)
+    P.turned(P.mats_of(h), '#c9a57c', (.95, 0, 1.22), n=(-.15, 0, -1), soft=.10, rough=.42, edge='#4dffe0', power=2.4, light=1.1, line=.09)
+    g = F.stand(hero('mantepher', 'idle', .4, face=14, size=1.22, glow=1), .25, 1.7, .35); F.shape(g, '#0f5a60', '#66ffe0', eyes='#ffffff', eye_power=5, p=1.7, power=.9, fade=(.3, 1.8))
     r = lambda x, y, z: W.on(m, x, y, z)
     sweep([r(.7, .3, .2), (.30, -1.0, 1.35), (1.1, -1.2, .85), (2.0, -.2, 1.0), (1.7, 1.0, 1.7)], [.10, .24, .30, .3, .1], '#1fd8c0', 1.9, '#c8fff2', seed=2)
     sweep([r(.6, -.1, .2), (.2, -1.2, .75), (1.1, -1.2, .30), (2.0, -.4, .50), (1.8, .8, .9)], [.10, .28, .34, .3, .1], '#1fd8c0', 1.7, '#a8ffec', seed=5)
@@ -124,15 +134,15 @@ def way_egypt():
 
 @art
 def sign_egypt():
-    """The Weighing: the judge lets go of the scale. In each bowl the strongest of one side, and both bowls fall."""
+    """The Weighing: the scarab king lets go of the scale. In each bowl the strongest of one side, and both bowls fall."""
     under('egypt', .34); E = place_of('egypt')
     camera((.2, -7.4, 1.5), (.05, 0, 2.55), lens=35, focus=(0, -.6, 2.4), f=6, roll=-3); W.frame(.05)
     F.disc((0, 6.5, 5.6), 3.75, '#e0682c', .75); F.disc((0, 6.4, 5.55), 3.3, '#ffb244', .85)
     k = Z.Skin(); prof = [(1.24, 0), (1.22, 4.5), (1.14, 7.2), (1.0, 9.0), (.98, 9.7), (1.06, 10.3), (1.34, 11.4), (1.85, 12.5), (1.92, 13)]
     for x, t in ((-5.0, .5), (5.0, 2.2)): k.turned([(r * .8, h * .8 - 1) for r, h in prof], (x, 4.2, 0), 40, turn=t, v=[h / 13 for _, h in prof])
     k.add(Put(), E.columns(), sharp=60)
-    b = F.stand(hero('anubrax', 'defend', .9, face=0, size=1.62, glow=2.2), 0, 1.5, -.9)
-    gold = solid('#e8a838', .26, 1.0); dark = solid('#2a3cae', .3); g, q = Geo(), Geo(); A, B = np.array((-2.15, -.7, 3.50)), np.array((2.05, -.7, 3.86)); M = np.array((0, -.7, 4.02))
+    b = F.stand(hero('khepharon', 'idle', .4, face=0, size=1.2, glow=1.6), 0, 1.7, -.85)
+    gold = solid('#e8a838', .26, 1.0); dark = solid('#2a3cae', .3); g, q = Geo(), Geo(); A, B = np.array((-2.15, -.7, 3.86)), np.array((2.05, -.7, 4.22)); M = np.array((0, -.7, 4.42))
     g.tube([A + (-.12, 0, .16), A + (0, 0, .02), A * .55 + M * .45 + (0, 0, .12), M, B * .55 + M * .45 + (0, 0, .12), B + (0, 0, .02), B + (.12, 0, .16)], [.03, .07, .085, .12, .085, .07, .03], 14, 1, 6); q.blob(M, (.17, .17, .17), 1, 0, 12); g.tube([M, M + (0, 0, .5)], [.05, .03], 10)
     bowls = []
     for p, z, tilt in ((A, 1.42, 16), (B, 1.12, -14)):
@@ -141,7 +151,7 @@ def sign_egypt():
         for a in (.4, 2.5, 4.6): e = at((r * math.cos(a), r * math.sin(a), .08)); n = (e + p) / 2 + (.10 * math.sin(a * 3), 0, .05); g.tube([p, n, e], .022, 8, 1, 6)
         bowls.append((c, tilt))
     F.geo(g, gold, True, 50); F.geo(q, dark)
-    l = F.stand(hero('verdorm', 'attack', .6, face=24, size=.50, glow=.6), bowls[0][0][0] + .1, bowls[0][0][1], bowls[0][0][2] - .12); r_ = F.stand(hero('cindermaw', 'attack', .5, face=-24, size=.46, glow=.5), bowls[1][0][0], bowls[1][0][1], bowls[1][0][2] - .12)
+    l = F.stand(hero('hollowmere', 'attack', .8, face=24, size=.52, glow=.3), bowls[0][0][0], bowls[0][0][1], bowls[0][0][2] - .12); r_ = F.stand(hero('cindermaw', 'attack', .5, face=-24, size=.46, glow=.5), bowls[1][0][0], bowls[1][0][1], bowls[1][0][2] - .12)
     for h, (c, t) in ((l, bowls[0]), (r_, bowls[1])): P.turned(P.mats_of(h), '#f0b850', (c[0], c[1], c[2] + .42), n=(0, 0, -1), soft=.10, rough=.4, scale=3, edge='#ffd060', power=5, light=1.5, line=.10)
     for (c, t), s_ in ((bowls[0], 1), (bowls[1], 4)):  # what they were runs out of the bowls as sand
         sweep([c + (0, -.55, .15), c + (.1, -.85, -.35), c + (.0, -.9, -1.5), c + (-.05, -.8, -3)], [.30, .34, .22, .14], '#ffb640', 2.6, '#fff0b8', seed=s_, alpha=.8)
@@ -153,15 +163,15 @@ def sign_egypt():
 # ------------------------------------------------------------------ Norse
 @art
 def field_norse():
-    """The Last Hall at night: a small smith on the ice lifts his hammer, and the northern lights over the fjord are the serpent round the world."""
+    """The Last Hall at night: a small smith on the ice lifts his hammer, and the northern lights over the fjord are the longship dragon, wings spread."""
     stage(None, sky=.8); backdrop('#5f86bc', '#0b1c4a', '#24508e'); N_ = place_of('norse')
     camera((1.3, -5.6, .8), (-.1, 0, 2.15), lens=29, focus=(-.1, -.3, 1.2), f=9, roll=-3)
-    s = F.stand(hero('verdorm', 'attack', 1.25, face=-58, size=4.6, glow=1), 2.1, 18, .6); F.shape(s, '#125c74', '#8cffd0', eyes='#ffffff', eye_power=6, p=1.7, power=1.0, fade=(3.0, 8.0))
+    s = F.stand(plain_(hero('drakhavn', 'attack', 2.45, face=-48, size=4.0, glow=1)), 3.9, 18, 1.2); F.shape(s, '#125c74', '#8cffd0', eyes='#a8ffe0', eye_power=1.3, p=1.7, power=1.0, fade=(3.0, 8.0))
     for x, w, c, q in ((-8, 5.0, '#3fe0a8', 1), (-2.5, 4.0, '#5ab8ff', 4), (9, 5.0, '#9a7cff', 7)): sweep([(x, 24, 2), (x + 1.6, 24, 8), (x - .6, 24, 15), (x + 2.4, 24, 24)], [w * .7, w, w * .9, w * .5], c, .55, seed=q, alpha=.8)
     ridge(13, 4.4, 1.2, '#3c5a94', '#9cb8e0', 4)
     F.terrain(lambda X, Y: .03 + .12 * F.bumps(X, Y, .45, 3) + .9 * np.exp(-((X - 5) / 2) ** 2 - ((Y - 2) / 3) ** 2), stone('snow', '#8ea8cc', '#6c88b4', .9, .4, .12, cracks=0), (-22, 22), (-6, 13), 220)
     k = Z.Skin(); tim = N_.timber()  # the rib of an old ship
-    for x, y, q in ((-2.9, 1.6, 1),): Z.beam(k, [(x, y, -.6), (x - .45 * q, y, 1.4), (x - .35 * q, y, 3.2), (x + .5 * q, y, 5.0), (x + 1.9 * q, y, 6.4)], [.30, .30, .28, .24, .16], [.34, .34, .32, .26, .16], (0, q, 0), 8, 16, (0, .6))
+    for x, y, q in ((-3.75, 1.6, 1),): Z.beam(k, [(x, y, -.6), (x - .45 * q, y, 1.4), (x - .35 * q, y, 3.2), (x + .5 * q, y, 5.0), (x + 1.9 * q, y, 6.4)], [.30, .30, .28, .24, .16], [.34, .34, .32, .26, .16], (0, q, 0), 8, 16, (0, .6))
     k.add(Put(), tim, sharp=60)
     F.nod(F.stand(hero('ambolt', 'attack', .56, face=14, size=1.62, glow=1.2), -.5, -.45, -.16), 24)
     lamp('AREA', (0, 7, 9), '#7dffcc', 26, to=(0, 0, .5), size=6); S.key((-3.6, -4.0, 3.0), '#ffe0b4', 8, (-.5, -.4, 1.5), 1.6); S.key((4, -3, 3), '#90b8ff', 4, (0, 0, 1.1), 2)
@@ -171,17 +181,17 @@ def field_norse():
 
 @art
 def way_norse():
-    """Blood of Winter: the seal is split and the wolf that wears it is hurt; his breath turns red, and he strikes all the harder."""
+    """Blood of Winter: the seal is split and the longship dragon is hurt; the red light runs back to him, and he strikes all the harder."""
     stage(None, sky=.7); backdrop('#a84a62', '#1a2450', '#4a3f78')
     camera((-1.0, -5.4, .85), (.05, 0, 1.5), lens=38, focus=(.1, -.8, 1.5), f=6, roll=5); W.frame(.05)
     F.disc((1.5, 13, 4.1), 2.6, '#ff5a4a', 1.5); ridge(11, 4.6, 1.2, '#33406e', '#b8a8c8', 6)
-    h = F.stand(hero('vargrim', 'attack', 1.02, face=-24, size=1.55, glow=2.0), .72, .9, .0)
+    h = F.stand(plain_(hero('drakhavn', 'attack', 2.0, face=-20, size=1.03, glow=1.4)), 1.0, 1.0, .0)
     m = W.coin('norse', (-.82, -.95, 1.12), .84, face=20, tilt=-6, spin=8, glow=.05, colour='#ff6a5a'); W.breakage(m, (-.15, .82), 262, 1.5, .10, 5, 3, mat=(shine('#ff3a34', 3.2), solid('#e8d0c8', .6)))
     q = np.random.RandomState(3); g = Geo()
     for i in range(17): a = -2.7 + i * .145 + q.uniform(-.05, .05); L_ = q.uniform(.25, .75); p, e = W.on(m, .95 * math.cos(a), .95 * math.sin(a), .0), W.on(m, (1 + L_) * math.cos(a), (1 + L_) * math.sin(a), q.uniform(-.1, .4)); g.tube([p, (p + e) / 2, e], [.13, .09, .004], 6)
     F.geo(g, ice(), True, 40)
     r = lambda x, y, z: W.on(m, x, y, z)
-    sweep([(-2.1, -1.5, 1.2), (-.6, -1.6, 2.15), (.7, -1.0, 2.75), (2.2, .3, 3.5)], [.10, .30, .42, .2], '#ff3038', 1.9, '#ffb8a0', seed=2)
+    sweep([(-2.1, -1.5, 1.2), (-.6, -1.6, 2.35), (.7, -.8, 3.15), (2.2, .5, 3.9)], [.10, .30, .42, .2], '#ff3038', 1.9, '#ffb8a0', seed=2)
     sweep([(-1.7, -1.9, .1), (-.2, -1.9, .55), (1.1, -1.5, 1.05), (2.6, -.4, 2.0)], [.10, .24, .34, .16], '#ff3038', 1.7, '#ffb8a0', seed=6)
     F.terrain(lambda X, Y: .02 + .12 * F.bumps(X, Y, .5, 3), stone('snow', '#7c88b0', '#5c6494', .9, .4, .15, cracks=0), (-22, 22), (-6, 11), 200)
     S.key((-3.6, -4.2, 3.4), '#dfeaff', 6, (.4, .3, 1.8), 1.6); lamp('SPOT', (3.0, 4.6, 4.4), '#ff6a54', 60, to=(.6, .4, 1.5), size=.4, angle=52); lamp('POINT', r(0, .2, .8), '#ff5a4a', 1.4, size=.3).visible_glossy = False; S.key((3.4, -3.6, 1.2), '#7890ff', 4, (.6, .2, 1.2), 1.6)
@@ -190,16 +200,16 @@ def way_norse():
 
 @art
 def sign_norse():
-    """The Long Winter: the wave of frost breaks over the table; the fire in the dragon's throat goes out, whoever stood behind him is ice already."""
+    """The Long Winter: the wave of frost breaks over the table; the fire in the dragon's throat goes out, the bear with the rune stones is ice already: it spares neither side."""
     stage(None, sky=1.0); backdrop('#7fa8d8', '#16306c', '#3f70b0')
     camera((1.0, -6.6, .9), (.1, 0, 2.1), lens=33, focus=(.6, -.3, 1.9), f=7, roll=5); W.frame(.05)
     ridge(17, 6.5, 2.0, '#6a8cbc', '#e4f0ff', 4)
     curl((-.9, 3.6, -.2), 5.4, 5.6, 3.0, ice(glow=.05), 3)
     h = F.stand(hero('cindermaw', 'attack', 1.9, face=-48, size=1.38, glow=1.0), .72, .2, -.14); P.turned(P.mats_of(h), '#6fb4dc', (.72, 0, 1.55), n=(-.45, 0, -1), soft=.12, rough=.6, edge='#c8f2ff', power=1.5, light=1.15, line=.12)
-    o = F.stand(hero('hollowmere', 'attack', .8, face=24, size=.92, glow=.05), -1.45, .9, -.1); P.turned(P.mats_of(o), '#5f9ccc', (0, 0, -50), n=(0, 0, 1), soft=.1, rough=.1, light=1.5)
+    o = F.stand(hero('steinbjorn', 'idle', .5, face=30, size=.95, glow=.05), -1.25, .5, -.1); P.turned(P.mats_of(o), '#5f9ccc', (0, 0, -50), n=(0, 0, 1), soft=.1, rough=.1, light=1.5)
     F.terrain(lambda X, Y: .0 + .12 * F.bumps(X, Y, .5, 3), stone('snow', '#88a4cc', '#6484b4', .9, .4, .15, cracks=0), (-22, 22), (-6, 17), 200)
     q = np.random.RandomState(5); g = Geo()
-    for i in range(26): x = q.uniform(-2.2, 1.0); y = q.uniform(-1.6, .9); k = q.uniform(.25, .75) * (1.1 - .35 * max(0, x)); g.tube([(x, y, -.1), (x + k * .35, y, k * .6), (x + k * .7, y, k * 1.1)], [.11, .075, .004], 6)
+    for i in range(20): x = q.uniform(-2.6, 1.0); y = q.uniform(-1.2, .9); k = q.uniform(.2, .5) * (1.1 - .35 * max(0, x)); g.tube([(x, y, -.1), (x + k * .35, y, k * .6), (x + k * .7, y, k * 1.1)], [.11, .075, .004], 6)
     F.geo(g, ice(glow=.05), True, 40)
     sweep([(-2.6, -1.4, 3.6), (-.9, -1.9, 2.9), (.6, -1.6, 1.2), (2.2, -1.0, .5)], [.3, .5, .45, .2], '#a8e4ff', .9, '#ffffff', seed=2, alpha=.6)
     S.key((-3.4, -4.6, 4.2), '#e8f6ff', 6, (0, .5, 1.8), 2); S.key((4.2, -3.6, 3.0), '#ffd0a8', 8, (1.2, 0, 1.8), 1.4); lamp('SPOT', (-.6, 7, 6), '#bfe8ff', 45, to=(0, 1.0, 2.2), size=.6, angle=56)

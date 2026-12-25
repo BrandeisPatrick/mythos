@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('quartermane', 'Quartermane, Lion of the Boulevard', yf=-1.20, yr=1.12, track=(1.18, 1.22), R=(.40, .56), wide=(.30, .30), pitch=19, rise=.27, number='68', fly=True, info_h=(.42, .46),
+c = Car('quartermane', 'Quartermane, Lion of the Boulevard', yf=-1.20, yr=1.12, track=(1.18, 1.22), R=(.40, .56), wide=(.30, .30), pitch=22, rise=.27, number='68', fly=True, info_h=(.42, .46),
         head=-1.0, hip=((.78, -1.05, .62), (.80, .92, .66)), attribute='FIRE', level=5, atk=2300, defense=1500, reach=3.6, type='Machine',
         lore='He lies along the boulevard and lets the lights change twice. On the third green he gets up, and the street remembers '
              'the length of a quarter mile by the width of his shadow.')
@@ -169,4 +169,4 @@ c.gust(K, 38, JET, 1.6, 6)
 c.drive('summon', 62, {0: dict(y=3.6, x=-.8, z=1.5, yaw=34, r=-24, p=-22, lid=1), 14: dict(y=1.0, x=-.4, z=.5, yaw=44, r=-26, p=-18, lid=.9), 25: dict(y=-.05, x=0, z=-.16, yaw=6, r=8, p=-14, lid=1), 34: dict(yaw=0, r=0, z=.16, p=8, hp=6, jaw=.7, lid=0), 41: dict(z=.18, p=10, hp=9, jaw=1, hr=5), 52: dict(z=-.05, p=-3, hp=-3, jaw=.2, hr=0)}, K, wave=wag(0, 8, 3))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=41, yaw=34, pitch=17, zoom=1.16), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='summon', frame=41, yaw=20, pitch=20, zoom=1.42, shift=(-.02, 0)), ao_tint='#1c2a20')

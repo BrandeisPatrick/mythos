@@ -13,7 +13,7 @@
   "range": "melee",
   "model": "coppermane.glb",
   "art": "coppermane_art.png",
-  "tris": 37584,
+  "tris": 36548,
   "bones": 56,
   "size": [
     2.44,

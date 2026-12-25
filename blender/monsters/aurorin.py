@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero import *
 
-m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.05, level=8, atk=3000, defense=2500, reach=3.8,
+m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.66, level=8, atk=3000, defense=2500, reach=4.5,
          lore='Six times he fell, and six times he stood up as someone else. The seventh time he stood up as all of them.')
 m.budget = 90000
 U = m.U
@@ -15,7 +15,7 @@ GG = FORM['final']
 wl = lambda **k: lacquer(m, WG, trim=GOLD_, **dict(dict(tw=.10), **k))
 
 # ---- the ring of six clasps: it leans back, so that the table looks into it
-RC, RR = A(0, 1.12, SH[2] + .55) * U, 1.72 * U
+RC, RR = A(0, 1.12, SH[2] + .55) * U, 1.98 * U
 RN = unit(A(0, -.46, .89))                                           # what its face looks at
 RX, RY = A(1, 0, 0), np.cross(RN, A(1, 0, 0))
 pt = lambda a, r=RR: RC + r * (sin(a) * RX + cos(a) * RY)
@@ -32,7 +32,7 @@ def hoop_art(t):
 m.shell_('ar_ring', 'chest', hoop.use('metal'), hoop_art, at=RC, frm=A(0, 1.2, 1.1) * m.H, away=RN)
 m.bones['ar_ring'] = (RC, RC + RN * .3 * U, 'chest')
 for i, k in enumerate(('swift', 'bastion', 'lance', 'wing', 'ember', 'base')):
-    a = np.radians(-125 + 50 * i); p = pt(a); c = FORM[k] if k != 'base' else (MAG_D, MAG, LIT); R = .40 * U
+    a = np.radians(-125 + 50 * i); p = pt(a); c = FORM[k] if k != 'base' else (MAG_D, MAG, LIT); R = .45 * U
     rim = lathe([(0, -.09 * U), (1.0 * R, -.09 * U), (1.25 * R, 0), (1.0 * R, .09 * U), (0, .09 * U)], 28, 1, 40)
     m.shell_('ar_ring', 'chest', rim.aim(p, RN, RY).use('metal'), lambda t: t.paint(tone3(t, GG)).paint(BLACK, t.soft(1.07 * R - np.hypot(t.x, t.y))))
     for sg in (1, -1):                                              # lit on both sides: his player sees the back
@@ -62,13 +62,13 @@ def dia_art(t, S):
         t.paint(MAG, t.soft((w * (1 - S.v * .9) - np.abs(x - c)) * 1.2 * U) * t.soft(S.d - .10 * U) * (S.v > .16))
 
 
-g = slate(outward(diadem, FRONT), 32, 10, .05 * U, lacquer(m, GG, trim=WHITE, line=False, tw=.065, art=dia_art), bevel=.045, us=np.linspace(-1, 1, 41))
+g = slate(outward(diadem, FRONT), 32, 10, .05 * U, lacquer(m, GG, trim=WHITE, line=False, tw=.065, art=dia_art, both=True), bevel=.045, us=np.linspace(-1, 1, 41))
 m.shell_('ar_crest', 'head', g)
 
 # ---- shoulders: two great blades each, swept up and out
 for q, n in ((1, '.L'), (-1, '.R')):
     c = m.P['shoulder'] * [q, 1, 1] / U
-    for j, (L, w, up, out) in enumerate(((1.85, .60, .95, 1.50), (1.45, .50, .10, 1.42))):
+    for j, (L, w, up, out) in enumerate(((1.85, .72, .95, 1.80), (1.45, .58, .10, 1.72))):
         P = c + np.array([(-.42 * q, .02, .36 - .20 * j), (q * .22, -.02, .56 - .40 * j), (q * out * .72, .06, .56 + .40 * up - .46 * j), (q * out * 1.10, .30, .62 + up * 1.02 - .46 * j)])
         g = blade(P * U, (q * -.25, -.25, 1), [(0, .30 * U), (.35, w * 1.0 * U), (.7, w * .62 * U), (1, .02 * U)], th=.06 * U, cup=.42, ridge=.07 * U, nu=10, nv=16,
                   art=wl(tip=None, line=j == 0) if j == 0 else lacquer(m, GG, trim=WHITE, line=False, tw=.08))
@@ -110,18 +110,18 @@ for q, n in ((1, '.L'), (-1, '.R')):
 
 # ---- the long cape: white, lined with magenta, spread wide so that the table sees all of it
 def cape(u, v):
-    w = (.50 + 1.75 * v ** .85)
-    L = 5.35 - .95 * u * u
+    w = (.55 + 2.35 * v ** .80)
+    L = 5.45 - 1.05 * u * u
     y = .52 + .30 * v ** .5 + 1.55 * v ** 1.35 - .42 * np.abs(u) ** 2.4 * (1 - .8 * v) + .15 * v ** .6 * np.cos(u * 3.0 * pi)
     z = SH[2] + .30 - .12 * u * u * (1 - v) - (L - .95) * v ** 1.06
     return np.stack([u * w, y, np.maximum(z, .10)], -1) * U
 
 
 m.cloth_('cape', cape, [-.8, 0, .8], 4, 'chest', m.cape_paint(at=.56, size=1.05), 28, 22, .020 * U, dict(w=.30, gain=.8, amp=2.2, most=32))
-m.lines_(); m.ward_(2.3); m.hit_ring(R=1.0, c=('#fff0c4', '#eab13c'))
+m.lines_(); m.ward_(2.65); m.hit_ring(R=1.0, c=('#fff0c4', '#eab13c'))
 
 HANDS = ((1.15, -.45, -.95), (-1.05, -1.00, -.10))
-READY = m.guardpose(0, .10, 1.18, 34, 0, hands=HANDS); m.stance(READY)
+READY = m.guardpose(0, .22, 1.30, 34, 0, hands=HANDS); m.stance(READY)
 
 
 def spin(turns, k=None):
@@ -131,7 +131,7 @@ def spin(turns, k=None):
     return live
 
 
-m.play('idle', 108, {0: READY, 54: m.guardpose(1, .10, 1.18, 34, 0, hands=HANDS)}, loop=True, step=3)
+m.play('idle', 108, {0: READY, 54: m.guardpose(1, .22, 1.30, 34, 0, hands=HANDS)}, loop=True, step=3)
 
 # ---- attack: he draws back, the ring turns and gathers in his fist; one blow, and it goes on as a wave of rings
 K, HIT = {}, 34

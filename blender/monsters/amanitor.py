@@ -8,22 +8,25 @@ from garden import *
 m = Monster('amanitor', 'Amanitor, Duellist of the Fairy Ring', deck='Garden', role='small', attribute='EARTH', type='Plant', level=4, atk=1800, defense=1300, accent='#dff08a',
             range='melee', reach=3.6, lore='The ring in the grass is the mark he paced out for his duels. He bows before each one. Nobody has yet been polite enough to bow twice.')
 IV0, IV1, IV2 = '#8aa05c', '#d5dba4', '#f1f0cd'
-A = rig(m, hip=.62, waist=.74, chest=1.02, neck=1.20, head=1.32, top=1.72, sh=.19, armz=1.12, elbow=(.42, .03, .90), hand=(.60, -.06, .70), fist=(.67, -.09, .60), leg=.115, knee=.35, ankle=.10, foot=.18)
+A = rig(m, hip=.62, waist=.74, chest=1.02, neck=1.20, head=1.32, top=1.72, sh=.19, armz=1.12, elbow=(.42, .03, .90), hand=(.60, -.06, .70), fist=(.67, -.09, .60), leg=.155, knee=.35, ankle=.10, foot=.18)
+for b in [b for b in m.bones if b.startswith(('arm', 'hand'))]:                # he has none: stalk, sac and two short roots
+    del m.bones[b]
+A.arms = ()
+CORE = [b for b in CORE if b in m.bones]
 m.bone('cap', (0, 0, 1.56), (0, 0, 1.95), 'head')
 
 # ---- the body: a pale stem with the greenish zigzag of the real one
-parts = [tube([(0, 0, .56), (0, 0, .68), (0, 0, .84), (0, -.01, 1.02), (0, 0, 1.14), (0, 0, 1.26), (0, -.01, 1.40), (0, -.01, 1.54), (0, 0, 1.66)], [(.15, .135), (.17, .15), (.135, .12), (.185, .145), (.15, .13), .105, (.155, .150), (.150, .145), .11], 20, 5)]
+parts = [tube([(0, 0, .56), (0, 0, .68), (0, 0, .84), (0, -.01, 1.02), (0, 0, 1.14), (0, 0, 1.26), (0, -.01, 1.40), (0, -.01, 1.54), (0, 0, 1.66)], [.215, .250, .215, .190, .168, .150, (.172, .165), (.165, .160), .12], 20, 5)]
 for q in (1, -1):
-    parts += [tube([(q * .10, 0, 1.11), (q * .20, 0, 1.13), (q * .31, .02, 1.02), (q * .42, .03, .90), (q * .52, -.02, .79), (q * .60, -.06, .70)], [.075, .092, .068, .056, .070, .048], 14, 4)]
-    parts += [tube([(q * .09, 0, .66), (q * .12, -.01, .50), (q * .115, -.02, .35), (q * .12, .01, .22), (q * .115, 0, .10)], [.115, .100, .068, .078, .050], 14, 4)]
-    parts += rootfoot(q, .115, 0, .10, .22, .055, toes=(-20, 14, 50))
-EX, EZ, EW, EH = .066, 1.475, .098, .040
+    parts += [tube([(q * .10, 0, .66), (q * .15, -.01, .50), (q * .155, -.02, .35), (q * .16, .01, .22), (q * .155, 0, .10)], [.150, .135, .105, .100, .068], 14, 4)]
+    parts += rootfoot(q, .155, 0, .10, .23, .062, toes=(-8, 26, 60), heel=.45)
+EX, EZ, EW, EH = .078, 1.465, .118, .050
 
 
 def bodyart(t):
     a = np.arctan2(t.wx, -t.wy)
     ax = np.abs(t.wx)
-    limb = smoothstep(np.maximum(ax - .20, 0) + smoothstep(-t.wz, -.60, -.50), .0, .10)
+    limb = smoothstep(-t.wz, -.58, -.48)
     pale = t.ramp(t.wz, [(.55, IV0), (.85, IV1), (1.3, IV2)])
     green = t.ramp(t.wz, [(.1, G0), (.6, G1), (1.1, G2)])
     t.paint(green).paint(pale, 1 - limb)
@@ -42,7 +45,6 @@ def bodyart(t):
 
 body = fuse(parts, voxel=.016, smooth=5, tris=9000).paint('#ffffff').surface('smooth')
 m.add(body.brush(bodyart), bones=[b for b in CORE], power=5)
-hands(m, (.60, -.06, .70), (.5, -.2, -.85), .072, back=(.9, .2, .5))
 eyes(m, Skin(body), EX, EZ, EW, EH, slant=16, lift=.006)
 
 # ---- the cap
@@ -111,13 +113,13 @@ def sacart(t):
     t.paint(G2, t.band(q, .10, .05, .01) * .8)
 
 
-m.add(veil(.105, .43, 1.275, 1.00, 6, .22, sw=.62).brush(ringart), bones=['chest', 'neck'], power=3)
+m.add(veil(.140, .44, 1.275, 1.00, 6, .22, sw=.62).brush(ringart), bones=['chest', 'neck'], power=3)
 SK = []
 for i, a_ in enumerate((0, 72, 144, 216, 288)):
     r_ = A_(sin(math.radians(a_)), -cos(math.radians(a_)), 0)
-    SK.append(m.bone(f'sac{i}', r_ * .17 + UP * .74, r_ * .29 + UP * .42, 'hips'))
+    SK.append(m.bone(f'sac{i}', r_ * .24 + UP * .74, r_ * .38 + UP * .40, 'hips'))
     A.follow([SK[-1]], .5, 2.5, 2.5, 'x', phase=i)
-m.add(veil(.135, .30, .81, .39, 5, .34, steps=8).rot(0, 0, 0).brush(sacart), bones=['hips'] + SK, power=4)
+m.add(veil(.215, .40, .84, .36, 5, .34, steps=8).rot(0, 0, 0).brush(sacart), bones=['hips'] + SK, power=4)
 
 # ---- effects: spores that drift off, the fairy ring itself, the line his cap cuts
 HITP = A_(0, -2.6, .95)
@@ -141,22 +143,22 @@ for i in range(7):                                                          # th
     SMALL.append(b)
 
 # ---- moves
-A.ready = {'@hips': (0, .02, -.055), 'hips': (2, 0, 22), 'chest': (3, 0, 12), 'neck': (0, 0, -14), 'head': (4, 0, -14), 'cap': (-9, -7, 0), 'hand.L': (.34, -.48, .98), 'hand.R': (-.44, .14, .80), 'pole.L': (.9, .3, -.6), 'pole.R': (-.8, .8, .1),
+A.ready = {'@hips': (0, .02, -.055), 'hips': (2, 0, 22), 'chest': (3, 0, 12), 'neck': (0, 0, -14), 'head': (4, 0, -14), 'cap': (-9, -7, 0),
            'foot.L': (.13, -.26, .10), 'foot.R': (-.18, .20, .10), 'sole.L': (0, 0, 6), 'sole.R': (0, 0, -52), 'knee.L': (.2, -1, 0), 'knee.R': (-.8, -.8, 0)}
-A.play('idle', 84, {42: {'@hips': (0, .01, -.075), 'chest': (0, 0, 10), 'cap': (-11, -5, 0), 'hand.L': (.31, -.50, 1.05), 'hand.R': (-.43, .12, .85)}}, loop=True, blink=(24, 64), step=4)
+A.play('idle', 84, {42: {'@hips': (0, .01, -.075), 'chest': (0, 0, 10), 'cap': (-11, -5, 0), }}, loop=True, blink=(24, 64), step=4)
 HIT = 30
-bow = {'@hips': (0, .10, -.12), 'hips': (10, 0, 10), 'chest': (26, 0, 4), 'neck': (8, 0, 0), 'head': (12, 0, 0), 'cap': (6, 0, 0), 'hand.L': (.56, .10, .92), 'hand.R': (-.12, -.36, .92)}
-coil = {'@hips': (0, .06, -.16), 'hips': (4, 0, 60), 'chest': (4, 0, 40), 'neck': (0, 0, -36), 'head': (0, 0, -40), 'hand.L': (.10, .42, 1.0), 'hand.R': (-.24, -.36, 1.0), 'foot.L': (.13, -.26, .10)}
-spin = lambda a, y, z, t=30: {'@root': (0, y, z), 'root': (0, 0, a), '@hips': (0, 0, -.02), 'hips': (t, 0, 0), 'chest': (10, 0, 0), 'neck': (4, 0, 0), 'head': (4, 0, 0), 'cap': (8, 0, 0), 'hand.L': (.74, -.1, 1.02), 'hand.R': (-.74, -.1, 1.02), 'pole.L': (0, .3, -1), 'pole.R': (0, .3, -1),
+bow = {'@hips': (0, .10, -.12), 'hips': (10, 0, 10), 'chest': (26, 0, 4), 'neck': (8, 0, 0), 'head': (12, 0, 0), 'cap': (6, 0, 0), }
+coil = {'@hips': (0, .06, -.16), 'hips': (4, 0, 60), 'chest': (4, 0, 40), 'neck': (0, 0, -36), 'head': (0, 0, -40), 'foot.L': (.13, -.26, .10)}
+spin = lambda a, y, z, t=30: {'@root': (0, y, z), 'root': (0, 0, a), '@hips': (0, 0, -.02), 'hips': (t, 0, 0), 'chest': (10, 0, 0), 'neck': (4, 0, 0), 'head': (4, 0, 0), 'cap': (8, 0, 0),
                               'foot.L': (.12, .12, .16), 'foot.R': (-.12, .22, .20), 'sole.L': (30, 0, 0), 'sole.R': (34, 0, 0), 'knee.L': (.2, -1, 0), 'knee.R': (-.2, -1, 0)}
-land = {'@root': (0, -1.55, 0), 'root': (0, 0, -720), '@hips': (0, -.10, -.17), 'hips': (14, 0, -26), 'chest': (16, 0, -24), 'neck': (0, 0, 14), 'head': (4, 0, 16), 'cap': (16, 0, 0), 'hand.L': (.55, -.42, .95), 'hand.R': (-.50, .30, 1.15), 'foot.L': (.20, -.38, .10), 'foot.R': (-.22, .26, .10)}
+land = {'@root': (0, -1.55, 0), 'root': (0, 0, -720), '@hips': (0, -.10, -.17), 'hips': (14, 0, -26), 'chest': (16, 0, -24), 'neck': (0, 0, 14), 'head': (4, 0, 16), 'cap': (16, 0, 0), 'foot.L': (.20, -.38, .10), 'foot.R': (-.22, .26, .10)}
 K = {}
 show(K, 'fx_cut', (HIT - 2, .4), (HIT + 4, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 11, 1.25), (HIT + 15, .02))
 for i, (b, d) in enumerate(SP):
     show(K, b, (HIT, .2, d * .15), (HIT + 8, 1.2, d * .65), (HIT + 20, .9, d * .85 + UP * .15), (HIT + 30, .02, d * 1.0 + UP * .35))
 A.play('attack', 72, {8: bow, 12: bow, 17: coil, 21: spin(-180, -.5, .18, 14), 25: spin(-380, -1.15, .30), HIT: spin(-620, -1.55, .16, 34), 34: land, 42: land,
                       56: {'@root': (0, -.55, .10), 'root': (0, 0, -720), 'foot.L': (.13, -.26, .14)}, 66: {'@root': (0, 0, 0), 'root': (0, 0, -720), '@hips': (0, .02, -.09)}, 72: {'@root': (0, 0, 0), 'root': (0, 0, -720)}}, hit=HIT, fxkeys=K)
-g_ = {'@hips': (0, .08, -.24), 'hips': (16, 0, 0), 'chest': (20, 0, 0), 'neck': (8, 0, 0), 'head': (14, 0, 0), 'cap': (30, 0, 0), '@cap': (0, -.10, -.10), 'hand.L': (.22, -.36, .92), 'hand.R': (-.22, -.34, .90), 'pole.L': (1, 0, -.4), 'pole.R': (-1, 0, -.4)}
+g_ = {'@hips': (0, .08, -.24), 'hips': (16, 0, 0), 'chest': (20, 0, 0), 'neck': (8, 0, 0), 'head': (14, 0, 0), 'cap': (30, 0, 0), '@cap': (0, -.10, -.10), }
 K = {}
 show(K, 'fx_ring', (8, .3), (15, 1.0), (26, .94), (42, 1.0), (50, .02))
 for i, b in enumerate(SMALL):
@@ -166,9 +168,9 @@ K = {}
 show(K, 'fx_ring', (2, .3), (12, 1.0), (34, 1.0), (42, 1.2), (46, .02))
 for i, b in enumerate(SMALL):
     show(K, b, (0 + i, .05), (9 + i, 1.25), (13 + i, 1.1), (42 + i % 3, 1.1), (52 + i % 3, .02))
-bud = {'*root': .42, 'root': (0, 0, -140), '@hips': (0, 0, -.30), 'hips': (0, 0, 0), 'chest': (12, 0, 0), 'neck': (0, 0, 0), 'head': (4, 0, 0), 'cap': (0, 0, 0), '*cap': (.62, 1.05, .62), '@cap': (0, 0, -.12), 'hand.L': (.13, -.28, .92), 'hand.R': (-.13, -.28, .90), 'pole.L': (1, 0, -.4), 'pole.R': (-1, 0, -.4)}
+bud = {'*root': .42, 'root': (0, 0, -140), '@hips': (0, 0, -.30), 'hips': (0, 0, 0), 'chest': (12, 0, 0), 'neck': (0, 0, 0), 'head': (4, 0, 0), 'cap': (0, 0, 0), '*cap': (.62, 1.05, .62), '@cap': (0, 0, -.12), }
 A.ready |= {'*cap': (1, 1, 1), '@cap': (0, 0, 0)}
-A.play('summon', 62, {0: bud, 8: bud | {'*root': .5}, 24: bud | {'*root': 1.04, 'root': (0, 0, -10), '@hips': (0, 0, -.04), '*cap': (.66, 1.05, .66)}, 34: {'*root': 1.0, 'root': (0, 0, 0), '@hips': (0, 0, .0), 'chest': (-8, 0, 0), 'head': (-8, 0, 0), 'cap': (-6, 0, 0), '*cap': (1.10, .92, 1.10), 'hand.L': (.62, -.14, 1.20), 'hand.R': (-.62, -.14, 1.20)},
+A.play('summon', 62, {0: bud, 8: bud | {'*root': .5}, 24: bud | {'*root': 1.04, 'root': (0, 0, -10), '@hips': (0, 0, -.04), '*cap': (.66, 1.05, .66)}, 34: {'*root': 1.0, 'root': (0, 0, 0), '@hips': (0, 0, .0), 'chest': (-8, 0, 0), 'head': (-8, 0, 0), 'cap': (-6, 0, 0), '*cap': (1.10, .92, 1.10), },
                       44: bow | {'*root': 1., '*cap': (1, 1, 1)}, 50: bow | {'*root': 1., '*cap': (1, 1, 1)}, 62: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
     m.finish(soft=0, card=dict(clip='summon', frame=36, yaw=26, pitch=0, zoom=1.35), ao_tint='#2a4a2a', ao=.45)

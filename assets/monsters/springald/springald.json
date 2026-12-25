@@ -1,0 +1,65 @@
+{
+  "slug": "springald",
+  "name": "Springald, the Lid Never Holds",
+  "deck": "Puppet",
+  "attribute": "WIND",
+  "type": "Trickster",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "range": "melee",
+  "reach": 3.3,
+  "accent": "#ffd98a",
+  "lore": "Count to three, and it comes out at two. The box was locked, nailed and tied with a cord; it signed the knot.",
+  "model": "springald.glb",
+  "art": "springald_art.png",
+  "tris": 20230,
+  "bones": 31,
+  "size": [
+    1.32,
+    0.99,
+    2.2
+  ],
+  "min": [
+    -0.67,
+    -0.39,
+    -0.01
+  ],
+  "max": [
+    0.65,
+    0.61,
+    2.19
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

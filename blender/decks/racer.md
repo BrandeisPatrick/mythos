@@ -1,30 +1,35 @@
-# Racer: one racing team, every car alive
+# Racer: the team NOXARO, flying race cars of the future, every one alive
 
-**Building rule.** A car is a creature: headlights are eyes under a heavy lid, the radiator is a throat, the bumper is a jaw, the wheels are feet on visible
-legs (a steel upper arm, a damper with a red spring). Every car is modelled flat on the road and then set on its haunches, nose up. Bodies are one to three
-large lofted shells; stripes, gaps, vents, windows, weave and signs are painted. All shared parts are in `racer.py`.
+**State on 25 December:** the flying fleet below is the standard. Its wheeled forerunners are in commit `070a173c`. Two steampunk sisters, coppermane and brassara,
+stay beside it as a second choice of the owner (`racer_choice.webp`, `racer_compare.webp`).
 
-**Materials.** Lacquer (`bone`) for bodies, rubber and carbon (`skin`), steel and chrome (`metal`). Lit: eyes, brake discs, embers in the throat.
+**Building rule.** A car is an animal that flies low: lamps are eyes under a heavy lid, the radiator is a throat with embers, the bumper is a jaw. No wheels: lift
+rings with a turbine of light carry it. It crouches near the ground, nose up, jets behind. Bodies are one to three poured shells; stripes, gaps, vents, glass, weave
+and signs are painted. Shared parts are in `racer.py`: `Car(..., fly=True)`, `rings()`, `plasma()`, `flame()`, `eye()`, `teeth()`, `drive()` (which also keeps flyers above the ground).
 
-**Colours.** Acid lime `#c6e61e` 60 %, black `#15161a` 25 % (faces, manes, words), white `#f3f5ec` 15 % (roundels, teeth, pin lines). Red `#d8231f` only
-small: springs, wheel nuts, tail lamps. Embers `#ff5a1e` in throat and brake discs. White never stands on lime without black beside it: the two are equally light.
+**Not the Starship deck:** those are white, clean and far away; these are lime, wide and low, with faces, teeth and temper.
 
-**Sign of the family.** A white roundel with a dark rim, the start number in our own numerals and a few chequers under it, on the roof or bonnet and on both
-flanks; a chequered band across the back. Team word REDLINE; invented suppliers GUMMOR (tyres), BRAKKO, TORVANE, ZUNDRA.
+**Materials.** Satin lacquer, dark metal, glass. Lit: eyes and embers warm, rings and jets cyan-white.
 
-**Eyes.** A lit amber lens, dark pupil, red lid sloping inwards. They blink, narrow before a blow and open for the roar.
+**Colours.** Acid lime `#c6e61e` 60 %, black `#15161a` 25 %, white `#f3f5ec` 15 %; light `#a8f6ff`. Red `#d8231f` only small: springs, lamps at the back.
+White never stands on lime without black beside it: the two are equally light.
 
-**Small, medium, boss.** Small cars are light and hop, medium ones prowl, bosses rise over the table and carry horns of chrome.
+**Sign of the family.** A white roundel with a dark rim and the start number in our own numerals, a few chequers under it. On roof or bonnet it reads from
+behind, because that is where the own player stands. A chequered band across the back. Invented names: NOXARO (the team), GUMMOR, BRAKKO, TORVANE, ZUNDRA.
 
-| No. | Slug | Class | Level | ATK / DEF | Its outline | Its job |
+**Eyes.** Amber lens, dark pupil, lid sloping inwards and standing over the bonnet line. They blink, narrow before a blow, open for the roar. The tail lamps are a second pair, red with a slit.
+
+**Small, medium, boss.** Small ones have one weapon you see at once, medium ones a big flying form, bosses horns of chrome and one great light of their own.
+
+| No. | Slug | Class | Level | ATK / DEF | Read from above | Its job |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3 | kartouche (new) | kart | 3 | 1400 / 1500 | stands up like a boxer, front wheels as fists | cheap body, punches |
-| 14 | gravelope (new) | rally car | 4 | 1700 / 1400 | high legs, swept ringed horns, big wing | leaps |
-| 7 | monopard (new) | formula car | 4 | 1900 / 800 | long needle nose, open wheels, low prowl | fast glass cannon |
-| 5 | driftara (reworked) | drift coupe | 5 | 2200 / 1800 | low wedge, pop-up lamps, broad riveted fenders, high wing | whips with the tail |
-| 68 | quartermane (new) | muscle car | 5 | 2300 / 1500 | long bonnet, fastback, mane of flames | bites |
-| 24 | endurion (new) | endurance prototype | 6 | 2300 / 2100 | flat, wide, fin and full wing | ranged: beams of light |
-| 90 | behemotor (new) | racing truck | 7 | 2600 / 2900 | cab like a cliff, stacks as horns, tusks | wall and hammer |
-| 8 | torquebull (reworked) | hot rod | 8 | 3100 / 1900 | tall grille, bare engine as a hump, huge hind wheels | charges horns first |
+| 3 | kartouche | hover kart | 3 | 1400 / 1500 | two turbines held up as fists | boxes |
+| 14 | gravelope | rally leaper | 4 | 1700 / 1400 | ringed horns, deep chest, slim waist, four long legs with hooves of light | leaps |
+| 7 | monopard | formula glider | 4 | 1900 / 800 | needle, two paws with claws of light, rosettes | slashes |
+| 5 | driftara | drift glider | 5 | 2200 / 1800 | two great rings that lean into the bend | whips with the tail |
+| 68 | quartermane | muscle flyer | 5 | 2300 / 1500 | mane of seven flame fins, one jet | bites |
+| 24 | endurion | endurance manta | 6 | 2300 / 2100 | broad beating wings, long tail | ranged: beams of light |
+| 90 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
+| 8 | torquebull | hot rod | 8 | 3100 / 1900 | horns, V8 hump, turbine haunches, wings of light | charges |
 
-driftara and torquebull keep slug, name and card and are now living cars; the old human figures are replaced by the new models of the same slugs.
+driftara and torquebull keep slug, name and card and replace the old human figures.

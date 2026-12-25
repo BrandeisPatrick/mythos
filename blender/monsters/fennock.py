@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from puppy import *
 
 d = Dog('fennock', 'Fennock, Shepherd of Storms',
-        dict(H=1.50, a=.60, D=.54, W=.215, tuck=.82, leg=.068, fx=.150, hx=.140, paw=.088, neck=(.27, .15), neckr=.185, neckb=1.1, s=.225, ml=.72, mw=.31, mh=.25, blunt=.82, cheek=.42, ex=.42, ez=.11, er=.155, thigh=.90, fang=.35,
+        dict(H=1.46, a=.58, D=.58, W=.255, tuck=.95, leg=.088, fx=.180, hx=.170, paw=.118, neck=(.20, .20), neckr=.225, neckb=1.1, s=.305, ml=.52, mw=.32, mh=.25, mz=-.18, blunt=.84, cheek=.46, ex=.43, ez=.08, er=.185, thigh=.95, fang=.3, brow=.8,
              fluff=lambda d: ruff(d, ((.80, .30, .19, .09), (.64, .26, .16, .14)), wide=(0, .12, .20)) + breeches(d, 1.15) + [d.spike((q * .15, 3, z), (0, .5, -1), .13, .085, off=.35, frm=(0, -1, 0)) for q in (1, -1) for z in (.40, .30)],
              cheeks=lambda d: cheekfur(d, .95)),
         role='medium', attribute='WIND', type='Beast', level=5, atk=2200, defense=1800, accent='#ffd9a0', reach=3.0,
@@ -29,14 +29,14 @@ def head(t, c):
     t.paint(t.ramp(c.z, [(-.5, CHESTNUT), (.3, BROWN), (1, DEEP)]))
     blaze = .085 + .24 * smoothstep(-c.y, .80, 1.05) + .05 * smoothstep(c.z, .6, .9) - c.ax + r * .5
     muz = np.maximum(-c.y - 1.12 + r, -.40 - c.z + .3 * (c.y > -.4) * -1 + r)
-    t.paint(MILK, smoothstep(np.maximum(blaze * (c.y < .6), muz), -.03, .05))
+    t.paint(MILK, smoothstep(np.maximum(np.where(c.y < .95, blaze - .34 * smoothstep(c.y, -.1, .9), -1), muz), -.03, .05))
     ticks, k = t.spots(.045, .006, 7, vary=.6)
     t.paint(CHESTNUT, ticks * smoothstep(-c.y, 1.0, 1.1) * .6)
     t.paint(FOX, smoothstep(.09 - np.hypot(c.ax - .33, (c.z - .43) * 1.4) + r * .4, -.02, .03) * (c.y < 0) * .9)
 
 
 d.coat(body, head)
-d.eyes(iris='#c0803a', lid=BROWN, slant=.38, open_=.34)
+d.eyes(iris='#c0803a', lid=BROWN, slant=.26, open_=.50)
 
 
 def ear(q, u, v, inner):
@@ -46,30 +46,58 @@ def ear(q, u, v, inner):
 
 d.ear([(.44, .08, .64), (.62, .10, .98), (.78, .02, 1.24), (.90, -.22, 1.26), (.96, -.40, 1.06)], (.34, .38, .32, .26, .14),
       [A(.35, -1, .1), A(.35, -1, .1), A(.35, -.8, -.4), A(.2, -.3, -1), A(.2, .2, -1)], ear, cup=.20, t=.055)
-d.collar(k=.60, width=.105, tag=.10)
+d.collar(k=.50, width=.105, tag=.105)
 d.tail([(0, .40, .76), (0, .60, .80), (0, .78, .66), (0, .92, .50), (0, 1.08, .42), (0, 1.26, .46)], (.055, .080, .110, .125, .100, .02),
        lambda t, v, c: t.paint(t.ramp(v, [(0, DEEP), (.6, BROWN)])).paint(MILK, smoothstep(v + c.rag * .07, .66, .76)), n=5, soft=dict(w=.36, z=.28, gain=1.0, amp=8, axis=(0, 0, 1), cycles=2, lag=.55, most=42))
 
 
-def cloth(t, u, v):
+H = d.H
+TOP = lambda x, y: d.hit((x * H, y * H, 3), (0, 0, -1), 'body')[0]
+
+
+def quilt(t, u, v):
+    """A patchwork blanket: large patches in the pack's colours, each a little puffed, with a red border."""
     w, L = d.mantle_
-    t.paint(t.ramp(v, [(0, RED_D), (.4, RED), (1, RED)]))
-    hem = (1 - np.abs(u)) * w * .55
-    e = np.minimum((1 - v) * L * .75, 9)
-    t.paint(MILK, t.band(e, .045, .022, .004)).raise_(.005, t.band(e, .045, .022, .01))
-    m, k = t.spots(.115, .015, 3, vary=.05, jitter=.25)
-    t.paint(MILK, m * smoothstep(e, .08, .10))
-    t.light(.15, np.exp(-((v - .35) / .15) ** 2), '#ffb09a')
+    e = np.minimum(np.minimum((1 - np.abs(u)) * w, (1 - v) * L), v * L)
+    a_, b_ = t.x / (w * .40) + .5, t.z / (L / 4)
+    i_, j_ = np.floor(a_), np.floor(b_)
+    fa, fb = a_ - i_ - .5, b_ - j_ - .5
+    n = ((i_ * 2 + j_ * 3) % 5).astype(int)
+    C = np.array([rgb(q) for q in (CREAM, RED, FOX, MILK, CHESTNUT)], np.float32)
+    t.paint(C[n])
+    k = n == 3
+    t.paint(RED, np.where(k, 1 - smoothstep(np.hypot(fa, fb), .20, .24), 0))                    # a round one here and there
+    t.paint(CREAM, np.where(n == 1, 1 - smoothstep(np.abs(np.abs(fa) + np.abs(fb) - .26), .035, .06), 0))
+    seam = np.maximum(np.abs(fa), np.abs(fb))
+    t.shade(.42, smoothstep(seam, .43, .5), HOLLOW).raise_(.016, 1 - smoothstep(seam, .25, .5)).light(.12, 1 - smoothstep(seam, .0, .35))
+    t.paint(RED, t.soft(.075 - e, .005)).raise_(.010, t.soft(.075 - e, .02))
+    st = t.band(e, .040, .014, .004) * (np.abs((np.where(np.abs(u) * w > w - .076, t.z, t.x) / .085) % 1 - .5) < .28)
+    t.paint(MILK, st)
 
 
-# the kerchief: a triangle that points down his back
-d.mantle(-.70, -.46, 74, cloth, lift=.020, flare=.02, hem=lambda u: .62 * (1 - abs(u)) ** .9)
+d.mantle(-.56, .62, 92, quilt, lift=.024, flare=.035, thick=.014, n=(20, 34))
+P = TOP(0, .02) + A(0, 0, .02) * H                                            # the toy lamb, sitting upright and wide awake
+puffs = [ball((.125, .165, .115), 16, 12).move(0, .02, .11)] + [ball(.062, 10, 8).move(*q) for q in ((.09, -.07, .13), (-.09, -.07, .13), (.10, .06, .12), (-.10, .06, .12), (0, .15, .15), (.06, .13, .17), (-.06, .13, .17), (.05, 0, .20), (-.05, 0, .20), (0, -.09, .24), (0, .07, .21))]
+g = fuse(puffs, voxel=.017, smooth=2, tris=1700).scale(H)
+g.p0 = g.v.copy()
+d.ride(g.rot(0, 0, 14).move(*P).paint(MILK).use('hair').surface('smooth').brush(lambda t: t.paint(MILK).shade(.45, t.hollow, HOLLOW)).tile(FUR, plain=True), at=P)
+g = fuse([ball((.062, .070, .066), 16, 12).move(0, -.165, .225), ball((.042, .045, .036), 12, 8).move(0, -.215, .205), tube([(.05, -.150, .245), (.115, -.140, .235), (.150, -.135, .205)], [.022, .028, .012], 8, 3), tube([(-.05, -.150, .245), (-.115, -.140, .235), (-.150, -.135, .205)], [.022, .028, .012], 8, 3)], voxel=.010, smooth=2, tris=1000).scale(H)
+g.p0 = g.v.copy()
+
+
+def lamb(t):
+    t.paint(UMBER)
+    e = np.hypot(np.abs(t.x) / H - .036, t.z / H - .238) * (t.n[:, 1] < 0) + (t.n[:, 1] >= 0)
+    t.paint(MILK, 1 - smoothstep(e, .014, .018)).paint(NOSE, 1 - smoothstep(e, .007, .011))
+
+
+d.ride(g.rot(0, 0, 14).move(*P).paint(UMBER).use('hair').surface('smooth').brush(lamb).tile(FUR, plain=True), at=P)
 
 d.rings(3)
 d.ground()
 for i in range(2):
     claw(d, f'fx_c{i + 1}', .72 - .14 * i, (0, -2.30 - .06 * i, .62), tilt=(-30, 150)[i], a=(10, 175), cols=('#fffaf0', '#ffe0ae', '#c98a4a'), al=.65)
-d.ready({'body': dict(loc=(0, .02, -.075), rot=(4, 0, 0)), 'neck': (0, 0, 6), 'head': (-2, 0, 12), 'chest': (0, 0, 3), 'pelvis': (-3, 0, 0)}, {'fl': (.03, -.16, 0), 'fr': (-.02, .06, 0), 'hl': (.02, .08, 0), 'hr': (-.02, -.12, 0)})
+d.ready({'body': dict(loc=(0, .05, -.11), rot=(10, 0, 0)), 'neck': (-8, 0, 6), 'head': (-4, 8, 12), 'chest': (4, 0, 3), 'pelvis': (-6, 0, 0)}, {'fl': (.04, -.24, 0), 'fr': (-.04, -.12, 0), 'hl': (.02, .06, 0), 'hr': (-.02, -.06, 0)})
 d.idle(90, look=14, wag=2, amp=8, nod=3)
 d.shake(63, amp=16)
 d.entrance(63, high=.62, start=.70)
@@ -101,4 +129,4 @@ d.play('attack', 69, K, F, burst=[(12, .2, -.2, .7), (31, 0, -1.75, 1.0)], hit=3
        extra={f: {'fx_c1': dict(scale=a_), 'fx_c2': dict(scale=b_)} for f, a_, b_ in ((26, HIDDEN, HIDDEN), (27, .25, HIDDEN), (29, .8, .25), (31, 1.0, .9), (36, 1.08, 1.06), (40, HIDDEN, 1.08), (42, HIDDEN, HIDDEN))})
 
 if __name__ == '__main__':
-    d.finish(card=dict(clip='attack', frame=30, yaw=50, pitch=7, zoom=1.1))
+    d.finish(card=dict(clip='attack', frame=30, yaw=50, pitch=11, zoom=1.09, shift=(-0.030, -0.030)))

@@ -56,6 +56,8 @@ function worth(e, rest) {
 // ------------------------------------------------------------ drawing
 const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (kind === 'field' ? DECK[names[p]][2] : spell(kind, p).name);
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
+// Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
+const made = (n) => fused[n]?.filter((c) => c.role === 'form' || c.role === 'recipe') ?? [], boss_ = (n) => made(n).at(-1) ?? decks[n]?.at(-1);
 const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather something, shown beside the name plate
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
@@ -64,7 +66,7 @@ function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textCont
 const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--ft', DECK[deck][1]); }; // a deck's colour, and the letters on it
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
-  const q = d.side[p], f = $('face' + s(p)), boss = decks[names[p]]?.at(-1), deck = names[p];
+  const q = d.side[p], f = $('face' + s(p)), boss = boss_(names[p]), deck = names[p];
   if (f.dataset.deck !== deck) { f.dataset.deck = deck; dye(f.parentNode, deck); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
   $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck'], ['grave', fallen(p).length, 'cards in the graveyard'], COUNT[deck] && (deck !== 'Myth' || d.seals(p)) && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.sign.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say]) => { const e = el('span', k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
 }
@@ -72,15 +74,15 @@ function sign(p) {
 let ahead = [], was = [[], []];
 function stands(p, z) {
   const e = ahead.find((x) => x.p === p && x.z === z && ['destroy', 'rise', 'summon'].includes(x.e));
-  return was[p][z] = !e ? d.side[p].field[z] : e.e === 'destroy' ? was[p][z] ?? null : null;
+  return was[p][z] = !e ? d.side[p].field[z] : e.e === 'destroy' || e.form ? was[p][z] ?? null : null;
 }
-const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? 1 : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
-const seenSide = (p) => ({ ...d.side[p], ready: p === ME && fusions().length > 0, ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((m, z) => stands(p, z)), back: d.side[p].back.map((c, z) => c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null)) });
+const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? (x.under && x.why !== 'battle' ? 2 : 1) : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
+const seenSide = (p) => ({ ...d.side[p], ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((m, z) => stands(p, z)), back: d.side[p].back.map((c, z) => c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null)) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
   sign(0); sign(1); $('turn').textContent = d.turn; $('turn').setAttribute('aria-label', `Turn ${d.turn}`); for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
-  row(0); row(1); hand();
+  row(0); row(1); hand(); shelf();
   for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
   for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
   if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
@@ -115,6 +117,7 @@ function zone(p, z) {
   if (mine()) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
+      else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
       else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? z !== pick.z : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
       if (m.attacked || m.stuck) b.classList.add('rest');
@@ -156,6 +159,23 @@ function hand() {
   if (now.length !== h.children.length || now.some((b, i) => b !== h.children[i])) h.replaceChildren(...now);
   h.classList.toggle('long', now.length > 1 && now.at(-1).offsetLeft + now.at(-1).offsetWidth - now[0].offsetLeft > h.clientWidth); // only a hand that is too wide scrolls sideways
 }
+// ---- the row of what waits beside the deck and is brought by a spell: a hero's forms, a kitchen's sandwiches. What can be made now is lit. One touch lights up what it is made of, one more makes it.
+const spells = () => [pick?.with, pick?.card, ...d.side[ME].hand, ...d.side[ME].back].filter((c) => c?.type === 'spell' && !c.up && d.brings(c.kind)).sort((a, b) => (a.kind === 'sign') - (b.kind === 'sign')); // the signature last
+const tool = (x) => (mine() && !!made(names[ME]).length ? (pick?.with ? [pick.with] : spells()).find((c) => d.makes(c.kind).some((y) => y.id === x.id)) : undefined); // the card that brings it
+const spare = (x) => (mine() ? d.spare(x).filter((c) => !d.brings(c.kind)) : []); // what may go for an ingredient that is missing
+const part = (z) => (d.info(pick.card).role === 'form' ? !!tool(pick.card) && d.canMake(pick.card, 'make', z) : d.parts(pick.card).some((q) => q?.z === z));
+const serve = (x, z) => act({ a: 'play', id: tool(x).id, as: x.id, ...(z === undefined ? {} : { z }) });
+const round_ = (c, cls = '') => { const i = el('i', cls), im = new Image(), [x, y, k] = HEAD[c.slug] ?? [50, 24, 1.7]; im.alt = ''; im.src = `${BASE}${c.slug}/${c.card}`; if (c.deck === 'Kitchen') im.className = 'whole'; else im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; i.append(im); return i; }; // food is known by its whole shape, a hero by his head
+function shelf() {
+  const l = made(names[ME]), only = pick?.card?.type === 'spell' && d.brings(pick.card.kind) ? d.makes(pick.card.kind).map((c) => c.id) : null; document.body.classList.toggle('shelved', l.length > 0);
+  $('shelf').replaceChildren(...l.map((c) => {
+    const x = d.side[ME].extra.find((y) => y.slug === c.slug), b = el('button'), ready = !!x && !!tool(x), on = d.side[ME].field.some((m) => m?.slug === c.slug); b.append(round_(c)); b.dataset.slug = c.slug; b.title = short(c);
+    b.classList.toggle('lit', ready && (!only || only.includes(x.id))); b.classList.toggle('call', !!only && only.includes(x?.id)); b.classList.toggle('gone', !x && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', !!x && pick?.id === x.id);
+    b.setAttribute('aria-label', `${short(c)}${ready ? ', ready' : on ? ', on the field' : !x ? ', fallen' : ''}${c.needs ? `. Needs ${c.needs.map((n) => short(d.cards[n])).join(', ')}` : ''}`);
+    b.onclick = () => { if (!mine() || !x) return see({ p: ME, card: { type: 'monster', slug: c.slug, id: x?.id } }); look = null; if (pick?.id === x.id) { if (tool(x)) return serve(x); pick = null; } else pick = { id: x.id, card: x, mode: 'make', ...(only?.includes(x.id) ? { with: pick.card } : {}) }; draw(); };
+    return b;
+  }));
+}
 // A fused monster joins the hand, in gold, as long as two of yours fit together.
 let gold = []; // it stays in the hand while something else is being shown
 const fusions = () => (gold = mine() ? d.me.extra.filter((c) => d.canFuse(c)) : d.player !== ME || d.winner !== null ? [] : gold.filter((c) => d.me.extra.some((x) => x.id === c.id))), extra = (c) => !!d.cards[c.slug]?.extra, needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
@@ -169,7 +189,8 @@ function handCard(c) {
     b.onclick = () => { if (gives(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
   }
   const giving = ['pay', 'away'].includes(pick?.mode) || !!chance?.pay, give = giving && !(c.slug && extra(c)); // a card of the hand is given for something, or put away
-  b.classList.toggle('no', giving ? !give : mine() && !ok); b.classList.toggle('give', give); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
+  const own_ = pick?.mode === 'make' && mine() && (d.parts(pick.card).some((q) => q?.id === c.id) || tool(pick.card) === c), swap = pick?.mode === 'make' && spare(pick.card).includes(c); // what a sandwich is made of, and what may go for the ingredient it lacks
+  b.classList.toggle('part', own_); b.classList.toggle('no', pick?.mode === 'make' ? !own_ && !swap : giving ? !give : mine() && !ok); b.classList.toggle('give', give || swap); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
   return b;
 }
 // How many monsters have to be given up; lit: already chosen (or there at all).
@@ -186,6 +207,11 @@ function tell() {
     else { add('Use', 'spark', () => { if (c.kind === 'deny' && d.side[ME].hand.length > 1) { chance.pay = true; draw(); } else chance.ok(chance.i); }); add('Pass', 'next', () => chance.ok(null), false); }
   }
   if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
+  else if (pick?.mode === 'make') {
+    const x = pick.card, { needs, role } = d.info(x), l = d.parts(x), can = !!tool(x), swap = spare(x).length > 0; big = face(x, ME); [fx, text] = own(x.slug);
+    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); acts.push(r); }
+    hint = swap ? 'Choose the card you give for what is missing.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add(role === 'form' ? 'Change' : 'Stack', 'fuse', () => serve(x), true); } if (swap) acts.push(flames(1, 0, 'Swap')); back();
+  }
   else if (pick?.card) {
     const c = pick.card;
     big = face(c, ME);
@@ -234,7 +260,7 @@ function room4() {
 }
 // What a deck's own rule does, and a monster on the field with the values it has just now.
 const rule = (p) => [waySigns(names[p], STYLES[names[p]]), STYLES[names[p]].text];
-const own = (slug) => (EFFECTS[slug] ? [monsterSigns(slug), effectText(slug)] : [null, d.cards[slug].lore.match(/^.*?[.!?](?= |$)/)[0]]); // what this monster does; for a plain one how its story begins
+const own = (slug) => (EFFECTS[slug] ? [monsterSigns(slug), effectText(slug, d.cards[slug].role)] : [null, d.cards[slug].lore.match(/^.*?[.!?](?= |$)/)[0]]); // what this monster does; for a plain one how its story begins
 const body = (p, m) => (p === ME || !m.hidden ? [monsterCard(d.cards[m.slug], d.atk(p, m), d.def(p, m)), ...own(m.slug)] : [cardBack(), null, '']);
 
 // ------------------------------------------------------------ looking: any card, at any time, also while the other one plays
@@ -273,8 +299,9 @@ $('shut').onclick = shut; $('pile').onclick = (e) => { if (e.target === $('pile'
 // It lights up under the mouse, and while the card in your hand would call somebody back from it.
 const beckon = () => { for (const b of document.querySelectorAll('.yard')) world.yard(+b.dataset.p, b.matches(':focus-visible') || (matchMedia('(hover:hover)').matches && b.matches(':hover')) || (b.dataset.p === '0' && pick?.card?.kind === 'revive')); };
 for (const b of document.querySelectorAll('.yard')) { b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); }; for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(e, beckon); }
+const turned = [-1, -1]; // which of several is looked at: every tap shows the next
 for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the fused monster that waits, and the spell of the ground: open to both
-  if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; if (!c) return; if (b.classList.contains('aim')) return aimed(5);
+  if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[(turned[p] = (turned[p] + 1) % (d.side[p].extra.length || 1))] : d.side[p].ground; if (!c) return; if (b.classList.contains('aim')) return aimed(5);
   if (p === ME && c.slug && fusions().some((x) => x.id === c.id) && mine()) { look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); } else see({ p, card: c });
 };
 $('low').onclick = (e) => { if (d && !e.target.closest('.counts')) see({ p: ME, deck: true }); };
@@ -299,6 +326,7 @@ function tapMine(z) {
     const pay = d.pays(c, g) ? g : d.pays(c, [z]) ? [z] : null; if (pay) return act({ a: 'summon', id: c.id, hidden: pick.hidden, tributes: pay, to: pick.to ?? pay[0] }); // some count as two
     return draw();
   }
+  if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, d.info(pick.card).role === 'form' ? z : undefined); pick = null; return draw(); }
   if (pick?.mode === 'give') { if (z === pick.z) return; pick.paid.tributes = [z]; return power(pick.z, true); }
   if (pick?.mode) { if (!goals().own.includes(z)) return; return pick.card && d.aims(pick.card) ? act({ a: 'play', id: pick.card.id, z }) : aimed(z + 5); }
   pick = pick?.z === z ? null : { z }; draw();
@@ -316,6 +344,7 @@ function power(z, paid) {
 function gives(c) {
   if (c.slug && extra(c)) return false;
   if (chance?.pay) { chance.ok(chance.i, c.id); return true; }
+  if (mine() && pick?.mode === 'make') { const x = pick.card; if (spare(x).includes(c)) act({ a: 'trade', id: c.id, as: x.id }); else if (tool(x) && (tool(x) === c || d.parts(x).some((q) => q?.id === c.id))) serve(x); else return false; return true; }
   if (!mine() || !['pay', 'away'].includes(pick?.mode)) return false;
   if (pick.mode === 'pay') { pick.paid.id = c.id; power(pick.z, true); return true; }
   const i = pick.ids.indexOf(c.id); if (i >= 0) pick.ids.splice(i, 1); else pick.ids.push(c.id);
@@ -337,6 +366,7 @@ function summon(c, hidden, to) {
   act({ a: 'summon', id: c.id, hidden, tributes: [], to });
 }
 function playSpell(c) {
+  if (d.brings(c.kind)) { const l = d.makes(c.kind); pick = l.length === 1 ? { id: l[0].id, card: l[0], mode: 'make', with: c } : { id: c.id, card: c }; return draw(); } // which one is chosen in the row
   const l = d.marks(c); if (d.aims(c) || l?.length > 1) { pick = { id: c.id, card: c, mode: 'aim' }; return draw(); }
   act({ a: 'play', id: c.id, ...(l ? { at: l[0] } : {}) });
 }
@@ -414,6 +444,9 @@ async function play(events) {
     if (act) { sound.play({ star: 'fire', cinders: 'fire', mirror: 'light', maw: 'dark', bloom: 'light', storm: 'wind', needle: 'bolt', hush: 'dark', arm: 'light', sap: 'dark' }[act], { gain: act === 'arm' ? 0.5 : 0.8 }); await on(world.cast(act, s(e.p), ['star', 'mirror', 'maw'].includes(act) || ['tire', 'position', 'boost'].includes(e.e) ? e.z : act === 'needle' ? e.at[0] : undefined)); if (act === 'star') sound.play('hit_heavy'); }
     heard(e, rest);
     if (e.e === 'turn') { draw(); if (fast) await banner(turnSign(e.p), 800); else { card(turnSign(e.p), 750); await wait(280); } } // goes by at the edge while the first card is already drawn
+    if (e.form) { // the hero himself rises as light and comes down in his other form
+      const key = `${e.slug}${e.p}!`; if (!fast) { if (e.p !== ME) await banner(monsterCard(d.cards[e.slug]), told(e.slug, e.p) ? 450 : 850); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse', { gain: 0.7 }); const f = e.form; await on(world.fuse(s(e.p), [e.z], e.z, () => { delete e.form; ahead = [e, ...rest]; was[e.p][e.z] = null; draw(); ahead = rest; e.form = f; }, set.cam === 'film' || (set.cam === 'smart' && !seen.has(key)))); }
+    }
     if (e.why === 'fuse') { // both rise as light and meet where the new one will stand
       const two = events.filter((x) => x.why === 'fuse'), to = events.find((x) => x.fuse); if (two[0] !== e || fast) { draw(); continue; }
       if (e.p !== ME) await banner(monsterCard(d.cards[to.slug]), 850); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(e.p), two.map((x) => x.z), to.z, () => { ahead = ahead.filter((x) => x.why !== 'fuse'); draw(); }, set.cam !== 'board')); continue;
@@ -423,7 +456,7 @@ async function play(events) {
       draw();
       if (e.hidden) await wait(420);
       else if (e.token && rest[0]?.token && rest[0].e === 'summon') await wait(200); // several servants rise together
-      else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await on(arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= 5) || (!!e.fuse && set.cam !== 'board'))); }
+      else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await on(arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= (e.form ? 7 : 5)) || (!!e.fuse && set.cam !== 'board'))); }
     }
     if (e.e === 'position' || e.e === 'set') { draw(); await wait(300); }
     if (e.e === 'spell' || e.e === 'snare') {
@@ -570,7 +603,7 @@ function offer() {
   const b = $('again'); if (pal && gone) $('why').textContent = gone; b.disabled = pal && !!link && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = !link ? 'New link' : wish[0] ? 'Waiting' : 'Rematch';
   if (pal && link && d.winner !== null && wish[0] && wish[1]) { const seed = (Math.imul(d.seed, 48271) + 11) >>> 1; link.fresh(seed); begin(names[ME], names[1 - ME], seed, ME); }
 }
-const star = (n) => fused[n][0] ?? decks[n].at(-1); // the monster a deck shows itself with
+const star = (n) => fused[n].at(-1) ?? decks[n].at(-1); // the monster a deck shows itself with
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
 function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
@@ -611,7 +644,8 @@ function tiles() {
     [[pic(small, 'mini'), sg('0'), ic('to'), ic('hand'), sg('+2')], 'You start a turn with no monster and the rival has one: draw two cards instead of one.'],
     [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
   ];
-  const both = fused[l[0].deck]?.[0]; if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
+  const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) { const x = more.find((c) => c.needs?.length > 1) ?? more[0]; T.splice(2, 0, [[...(x.needs ? x.needs.slice(0, 2).map((n) => pic(l.find((c) => c.slug === n) ?? small, 'mini')) : [pic(small, 'mini')]), ic('to'), c(x)], x.needs ? 'A recipe stacks the right ingredients into a sandwich. What you can make now is lit in the row beside the table.' : 'A spell gives your hero another form. The ones he can take now are lit in the row beside the table.']); }
+  if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
   $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.
@@ -622,7 +656,7 @@ function coming() {
   else { for (const p of by) add(d.side[p].hand.filter(low)); for (const p of by) add(d.side[p].deck.slice(0, 2).filter(low)); }
   for (const p of pal ? [ME] : by) {
     const n = on(p).length; add(d.side[p].hand.filter((c) => M(c) && !low(c) && n >= (names[p] === 'Dragon' ? 1 : RULES.tributes(of(c).level))));
-    for (const x of d.side[p].extra) if (n > 1) { const l = [...on(p), ...d.side[p].hand.filter(M)].map((c) => of(c).level).sort((a, b) => b - a); if (l.length > 1 && l[0] + l[1] >= of(x).level) add([x]); }
+    for (const x of d.side[p].extra) if (made(names[p]).length) { if (d.player === p && [...d.side[p].hand, ...d.side[p].back].some((c) => c && d.brings(c.kind) && d.makes(c.kind).some((y) => y.id === x.id))) add([x]); } else if (n > 1) { const l = [...on(p), ...d.side[p].hand.filter(M)].map((c) => of(c).level).sort((a, b) => b - a); if (l.length > 1 && l[0] + l[1] >= of(x).level) add([x]); }
   }
   for (const p of pal ? [ME] : by) if (d.servants && names[p] === 'Undead') add(d.servants(p)); // whom it calls from nowhere
   return [...new Set(out)];
@@ -670,7 +704,7 @@ function choose() {
 }
 // A deck's boss looks out of a small frame; e carries the deck's colours.
 function face_(name, e) {
-  const boss = decks[name].at(-1), i = el('i'), [f, ft] = DECK[name]; e.style.cssText = `--f:${f};--ft:${ft}`; e.style.setProperty('--e', emblem(name));
+  const boss = boss_(name), i = el('i'), [f, ft] = DECK[name]; e.style.cssText = `--f:${f};--ft:${ft}`; e.style.setProperty('--e', emblem(name));
   if (boss.card) { const im = new Image(), full = `${BASE}${boss.slug}/${boss.card}`; im.alt = ''; im.onerror = () => { im.onerror = null; im.src = full; }; im.src = `assets/ui/face_${name.toLowerCase()}.webp`; im.style.objectPosition = (FACE[boss.slug] ?? [50, 12]).map((x) => `${x}%`).join(' '); i.append(im); }
   return i;
 }
@@ -859,7 +893,7 @@ function place() {
   if (blow) arrow(mid(blow).slice(0, 2), mid(chance.t === null ? $('face0') : $('f0').children[chance.t]));
   document.body.classList.toggle('asked', !!chance); // the answer lies under the thumb, where the turn is ended otherwise
   if (chance) { const r = $('end').getBoundingClientRect(); e.style.transform = `translate(${Math.round(r.right - e.offsetWidth / 2)}px,${Math.round(r.top + (r.height - e.offsetHeight) / 2)}px)`; return; }
-  if (pick?.mode === 'away' && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? document.querySelector('#low .counts') : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
+  if (['away', 'make'].includes(pick?.mode) && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? (pick.mode === 'make' ? $('shelf') : document.querySelector('#low .counts')) : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || !mine() || document.body.classList.contains('fight')) return;
   const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
   if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? Math.min(r.top - 26, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
