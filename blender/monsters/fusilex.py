@@ -18,7 +18,7 @@ m = Human('fusilex', 'Fusilex, Tin Musketeer', H=1.78, build=dict(mix=1.04, wide
           defense=1200, accent='#ff9a3c', range='ranged',
           lore='The war he was wound for ended before the key was taken out. He still stands his watch, and he has never once missed the hour of fire.')
 U, S = m.U, m.S
-C0, C1, C2, C3 = '#b0623c', '#e39a74', '#ffc7a6', '#ffe4d2'             # polished copper, dark to light
+C0, C1, C2, C3 = '#a4502b', '#d47c50', '#f2a077', '#ffd6bb'             # polished copper, dark to light
 BR0, BR, BR1 = '#b87a2c', '#edbb58', '#ffe6a6'                          # brass
 IV0, IV, IV1 = '#cdb797', '#f3e6cc', '#fffaf0'                          # ivory enamel: belts, collar, cuffs, gaiters
 W0, W1, W2 = '#4a261a', '#7c4129', '#b0693f'                            # walnut and leather
@@ -236,7 +236,7 @@ pd = unit(UP * 1 + SF * .22)
 m.add(turned([(.05 * U, -.10 * U), (.085 * U, -.10 * U), (.075 * U, .02 * U), (.105 * U, .12 * U), (.115 * U, .15 * U), (.09 * U, .16 * U), (.05 * U, .12 * U)], 22, BR).aim(pb, pd, SF), 'head')
 PL = [pb + pd * .06 * U, pb + (pd * .40 + A(0, .04, 0)) * U, pb + A(0, .26, .78) * U, pb + A(.03, .72, 1.00) * U, pb + A(.07, 1.26, .92) * U, pb + A(.13, 1.78, .55) * U]
 WIRE = ('#8e3f1e', '#e0804e', '#ffd0a0')
-m._tail('plume', PL, .25 * U, WIRE, 5, 8)
+m._tail('plume', PL, .25 * U, WIRE, 5, 7)
 
 # ---------------------------------------------------------------- the coat: body, high collar, sleeves, ivory cuffs
 m.gorget((IV0, IV1), 1, BR, high=141.0, wide=1.0, mat='bone', point=.4)
@@ -250,7 +250,7 @@ def collar(x, y):                                                        # a tal
     return NK + np.stack([sin(a) * r * 1.16, -cos(a) * r * .98 + .03, .52 * k + .07 * cos(a - pi) * k - .16 * smoothstep(-cos(a - pi), .2, 1) * (1 - k)], -1) * U
 
 
-COL = dish(collar, 1.10, .26, 'chest', .045, lambda y: CU(.70 - .35 * y), .060, .16, 72, 0, out=lambda P: (P - NK) * [1, 1, 0], under=IV, rimr=.016)
+COL = dish(collar, 1.10, .26, 'chest', .062, lambda y: CU(.62 - .35 * y), .060, .16, 84, 0, out=lambda P: (P - NK) * [1, 1, 0], under=IV, rimr=.016, mat='bone', inner=5)
 neckl = lambda c: 134.0 - c.z - .08 * np.maximum(c.ax - 7, 0) ** 1.4
 m.shell(lambda c: lo(c.z - 96.5, neckl(c), c.trunk + 1.5), .062, lambda c: CU((c.z - 100) / 34), None, mat='metal', relax=16, lift=lambda c: .030 * np.exp(-((c.z - 121) / 9) ** 2))
 # double breasted front: one broad shield-shaped plate
@@ -320,13 +320,13 @@ Z0 = m.M(A(0, 0, 1.015))[2]
 CY_ = m.P['hips'][1]
 LEN = 3.45
 PLATES = []
-for i, (deg_, half, lay_) in enumerate(((60, 33, .0), (106, 35, .07), (156, 32, .02), (-156, 32, .02), (-106, 35, .07), (-60, 33, .0))):
+for i, (deg_, half, lay_) in enumerate(((60, 33, .05), (106, 35, .12), (156, 32, .04), (-156, 32, .04), (-106, 35, .12), (-60, 33, .05))):
     a0 = math.radians(deg_)
     hw, hh = .66, LEN / 2
 
     def fn(x, y, a0=a0, half=half, lay_=lay_):
         k = np.clip((y + hh) / LEN, -.05, 1.05)
-        bell = 1 - np.maximum(1 - k, 0) ** 1.35
+        bell = 1 - np.maximum(1 - k, 0) ** 1.8
         a = a0 + math.radians(half) * x / hw * (1 - .26 * k)                  # slits open towards the hem
         bk = smoothstep(-cos(a), -.5, .9)
         rx, ry = .68 + (.34 + .20 * bk) * bell + lay_, .56 + (.34 + .72 * bk) * bell + lay_
@@ -344,7 +344,7 @@ for i, (deg_, half, lay_) in enumerate(((60, 33, .0), (106, 35, .07), (156, 32, 
     pl = dish(fn, hw, hh, None, .055, lambda y: CU(.86 - .42 * y), .085, .17, 60, .020, out=lambda P: (P - A(0, CY_, 0)) * [1, 1, 0], weights=weights, inner=4)
     pl.draw([(x, .80) for x in np.linspace(-.72, .72, 9)], .012, BR, 'metal', .004, .7, 3)
     PLATES.append(pl)
-m._sk = [('pl', [math.radians(q % 360) for q in (60, 106, 156, -156, -106, -60)], 6)]
+m._sk = [('pl', [math.radians(q % 360) for q in (60, 106, 156, -156, -106, -60)], -3)]
 # belt with a cog buckle
 m.belt(101.0, .15, .080, W0, trim=BR, tilt=0, thick=.045, mat='bone')
 f_ = m.torso(np.zeros(1), 101.0, np.array([.175 * U]))[0]
@@ -352,7 +352,7 @@ m.add(gearring(.150 * U, .085 * U, 12, .032 * U, .050 * U, k=4).paint(BR).use('m
 ember(f_ + FRONT * .012 * U, FRONT, .070, 'hips')
 
 # ---- legs: ivory gaiters with brass buttons, dark shoes
-m.shell(lambda c: lo((c.th - .12) * 40, (.86 - c.th) * 40, c.leg + 3), .028, lambda c: ramp([(0, W2), (1, W1)], c.th), None, mat='skin', relax=6)
+m.shell(lambda c: lo(100.5 - c.z, (.86 - c.th) * 40, 26 - c.ax), .022, lambda c: ramp([(0, W1), (1, W1)], c.th), None, mat='skin', relax=6)
 m.shell(lambda c: lo(hi((c.th - .80) * 40, c.z - 20) * 0 + (c.z - 8.8), 49.5 - c.z + 2.5 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), c.leg), .046, lambda c: ramp([(0, IV0), (.5, IV), (1, IV1)], (c.z - 6) / 40), BR, mat='bone', relax=8, trim_r=.012)
 _n0 = len(m.parts)
 m.shoes(W0, '#2a1711', trim=BR)
@@ -364,9 +364,9 @@ for q_, sfx in SIDES:
         c_ = (m.P['knee'] + (m.P['ankle'] - m.P['knee']) * t) * [q_, 1, 1]
         knob(p, unit((p - c_) * [1, 1, 0]), .034, 'shin' + sfx, seg=12)
     o = m.limb('shin' + sfx, np.array([.02]), np.array([0.]), np.array([.055 * U]))[0]
-    m.add(lathe([(.17 * U, -.08 * U), (.195 * U, -.03 * U), (.165 * U, .045 * U), (.09 * U, .085 * U), (0, .095 * U)], 28, 2, 180).scale(1, 1.18, 1).grad(C1, C2, 'z').use('metal').aim(o, FRONT, UP), 'shin' + sfx)
+    m.add(lathe([(.17 * U, -.08 * U), (.195 * U, -.03 * U), (.165 * U, .045 * U), (.09 * U, .085 * U), (0, .095 * U)], 28, 2, 180).scale(1, 1.18, .75).grad(C1, C2, 'z').use('metal').aim(o, FRONT, UP), 'shin' + sfx)
     t = np.linspace(0, 2 * pi, 32, endpoint=False)
-    m.add(cord(np.stack([.196 * U * cos(t), .231 * U * sin(t), 0 * t - .032 * U], 1), np.stack([cos(t), sin(t), 0 * t], 1), .014 * U, 1, True, None, BR).aim(o, FRONT, UP), 'shin' + sfx)
+    m.add(cord(np.stack([.196 * U * cos(t), .231 * U * sin(t), 0 * t - .024 * U], 1), np.stack([cos(t), sin(t), 0 * t], 1), .014 * U, 1, True, None, BR).aim(o, FRONT, UP), 'shin' + sfx)
 
 # ---------------------------------------------------------------- the key in his back
 p, n, w = m.spot(0, 118.5, back=True)
@@ -503,7 +503,7 @@ def tongue(L, W, cols=(L0, L1, L2), al=.95, sway=.12, n=9):
 
 def puff(r, seed=0, top='#fff4ea', low='#c9a894', al=.50):
     """One round ball of steam with soft lobes."""
-    g = ball(r, 16, 9)
+    g = ball(r, 24, 14)
     d = unitr(g.v)
     q = np.zeros(len(d))
     for i, k in enumerate(fib(9, seed)):
@@ -556,7 +556,7 @@ for i in range(9):                                                       # small
     m.add(g.use('glow:' + EM).move(*END), f'fx_bit{i}')
 for k in range(6):                                                       # steam: 0-2 at the muzzle and lock, 3-5 round his boots or back
     fxb(f'fx_puff{k}', (0, 0, 1))
-    m.add(many([puff(.13, k), puff(.10, k + 3).move(.13, .02, .03), puff(.09, k + 5).move(-.10, .05, .07)]).move(0, 0, 1), f'fx_puff{k}')
+    m.add(many([puff(.13, k), puff(.095, k + 3).move(.12, .02, .04)]).move(0, 0, 1), f'fx_puff{k}')
 GC = A(.0, -.72, 1.02)                                                   # the heart of the guard
 fxb('fx_guard', GC)
 m.add(many([cogline(.86, .060, 20, .11), cogline(.74, .022)]).aim(GC, FRONT, UP), 'fx_guard')
@@ -642,7 +642,7 @@ LOWER = aim(m.fight(1, .12, .80, 25, 3), (-.34, -.28, 1.16), (-.05, -.75, .62), 
 K = m.blink({}, FIRE_ + 1, shut=.45)
 for k in range(2):
     show(K, f'fx_ring{k}', (25 + 2 * k, 2.6, (0, -.10, 0), (0, 0, 0)), (31 + k, 1.0, (0, 0, 0), (0, 120 * (-1) ** k, 0)), (FIRE_ - 1, .75, (0, 0, 0), (0, 200 * (-1) ** k, 0)), (FIRE_, 0, (0, 0, 0), (0, 210 * (-1) ** k, 0)))
-show(K, 'fx_core', (26, .1), (32, .8), (FIRE_ - 1, 1.25), (FIRE_, 0))
+show(K, 'fx_core', (26, .1), (32, .5), (FIRE_ - 1, .72), (FIRE_, 0))
 show(K, 'fx_flash', (FIRE_ - 1, .2), (FIRE_, 1.15), (FIRE_ + 2, .95), (FIRE_ + 6, (.3, .5, .3)), (FIRE_ + 7, 0))
 show(K, 'fx_star', (FIRE_ - 1, .2), (FIRE_, 1.15), (FIRE_ + 3, 1.0, (0, -.1, 0), (0, 20, 0)), (FIRE_ + 6, 0, (0, -.2, 0), (0, 30, 0)))
 D_ = END - MUZ
@@ -722,19 +722,16 @@ show(K, 'fx_floor', (1, .2, (0, 0, 0), (0, 0, 0)), (6, .9, (0, 0, 0), (0, 0, 20)
 for i in range(10):
     t = i % 5
     show(K, f'fx_fire{i}', (21, (.5, .1, .5)), (26 + t % 2, (1.1, 1.45, 1.1)), (31, (.9, .95, .9)), (36 + t % 3, (1.0, 1.15, 1.0)), (45 + t % 3, (.3, .15, .3)), (47 + t % 3, 0))
-for k, (x, y) in enumerate(((.12, .42), (-.30, .36), (.32, .30))):
-    t = 6 + 6 * k
-    show(K, f'fx_puff{3 + k}', (t, .2, P_((x * .5, .30, 1.42))), (t + 4, .8, P_((x, y, 1.6)), (0, 0, 40)), (t + 12, 1.0, P_((x * 1.5, y * 1.2, 1.9)), (0, 0, 70)), (t + 18, 0, P_((x * 1.7, y * 1.3, 2.1)), (0, 0, 90)))
 S0 = slump(1)
-m.play('summon', SUM, {0: S0, 5: S0, 8: slump(.72), 11: slump(.76), 14: slump(.42), 17: slump(.46), 20: slump(.12), 22: slump(.16), 27: UPR, 40: UPR}, K,
+m.play('summon', SUM, {0: S0, 5: S0, 8: slump(.72), 11: slump(.76), 14: slump(.42), 17: slump(.46), 20: slump(.12), 22: slump(.16), 27: UPR, 40: UPR, SUM: READY}, K,
        lambda a, f: works(a, f, {0: 0, 5: 0, 8: 60, 11: 60, 14: 120, 17: 120, 20: 180, 22: 180, 30: 540, 46: 720, SUM: 720}, {0: .16, 21: .16, 24: -.02, 27: .01, 30: 0, SUM: 0}))
 
-def thin(ratio=.50, least=900):
+def thin(ratio=.41, least=900):
     """Dense tailored parts give up triangles; colours stay, weights are read from the nearest old point."""
     m._dress(); [f._dress() for f in m._forms]
     for g in m.parts:
         n = sum(len(q) - 2 for q in g.f)
-        if g.fx or g.mat in ('hair', 'cloth') or n < least:
+        if g.fx or g.mat in ('hair', 'cloth') or n < least or (g.mat == 'bone' and g.w[1] == ['chest']):
             continue
         v0, w0 = g.v.copy(), g.w
         g.decimate(int(n * ratio))
@@ -760,4 +757,4 @@ if __name__ == '__main__':
         m.preview(args[0], [('body', 40, 14)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=520 if fr else 640)
     else:
         thin()
-        m.finish(card=dict(clip='attack', frame=FIRE_ + 1, yaw=38, pitch=2, zoom=1.2, shift=(0, 0)), ao=0 if '--draft' in sys.argv else .35, ao_tint='#7a3a26', soft=1)
+        m.finish(card=eval(os.environ['CARD']) if 'CARD' in os.environ else dict(clip='summon', frame=30, yaw=24, pitch=-3, zoom=1.06, shift=(-.05, .03)), ao=0 if '--draft' in sys.argv else .35, ao_tint='#7a3a26', soft=1)
