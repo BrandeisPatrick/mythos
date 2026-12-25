@@ -91,7 +91,7 @@ def way_fish():
     """Endless Tide: the hammerhead sinks away, and the next wave already carries the sawshark in."""
     place('fish', sky=.5, dark=.7, at=(4, 8, -1)); water('#052642', '#8adcf4', '#1470a8'); GRADE.update(vignette=.4, bloom=.3)
     coin('fish', (.0, .3, 1.72), .84, face=-4, tilt=6)
-    hero('malleor', 'idle', .5, at=(-1.0, -.3, .98), face=-50, size=.62, glow=.3, tilt=(30, 150), dark=.85)
+    hero('malleor', 'idle', .5, at=(-.30, -.1, .98), face=-50, size=.60, glow=.3, tilt=(30, 150), dark=.85)
     hero('serrath', 'attack', .7, at=(1.25, .5, 2.62), face=-42, size=.92, glow=.7, tilt=(24, -8))
     camera((0, -5.3, 1.2), (0, 0, 1.75), lens=37, focus=(0, -.1, 1.9), f=6, roll=-6); frame(.03)
     sweep([(3.8, 3, 3.9), (2.4, 1.8, 3.6), (.6, 1.2, 3.1), (-1.2, 1.4, 2.6), (-2.8, 2, 1.6)], [.9, 1.5, 1.8, 1.4, .5], '#3fb4e8', 1.5, '#f0fcff', seed=2); sweep([(3.4, 1, 1.0), (1.6, .8, .7), (-.4, .8, .45), (-2.6, 1.2, .5)], [.4, .9, 1.0, .4], '#2a94d0', 1.2, '#e8faff', seed=6)
