@@ -158,8 +158,8 @@ def inset(d, dens=62, u0=None):
 for q, n in SIDES:
     pt = lambda u, v, r, q=q: D(q, u, v, r)
     g = slab(OUT, -.050, .0, .016, pt); shade(g, -.3, 2.1); into(g, q)
-    into(cord(D(q, OUT[:, 0] + .0, OUT[:, 1], -.004), out_(q, OUT[:, 0]), .013, 1, True, None, STEEL, 6, 'metal'), q)
-    g = slab(inset(.085, 62, .165), -.002, .030, .016, pt, back=False); shade(g, -.2, 1.9); into(g, q)
+    into(cord(D(q, OUT[:, 0] + .0, OUT[:, 1], -.004), out_(q, OUT[:, 0]), .013, 1, True, None, STEEL, 5, 'metal'), q)
+    g = slab(inset(.085, 52, .165), -.002, .030, .016, pt, back=False); shade(g, -.2, 1.9); into(g, q)
     # the line of light in the groove round the raised plate
     k = np.linspace(.17, pi / 2, 16); L = np.vstack([arch_(k, .062), [(HW - .062, z) for z in np.linspace(1.0, .44, 6)]])
     dline(q, L, .0085, AM, GO, .008)
@@ -187,7 +187,7 @@ for q, n in SIDES:
     a = np.linspace(-pi / 2 * .93, pi / 2 * .93, 14); W_ = np.stack([.006 + .098 * cos(a), PZ + .146 * sin(a)], 1)
     into(sweep(D(q, W_[:, 0], W_[:, 1], .022), out_(q, W_[:, 0]), np.full(14, .022), .030, 0, 12, 0, True, .7).grad(G1, SIL, 'z').use('metal'), q)
     # the inside: a grey lining, ribs, the grip on two arms, two rails of light
-    lin = inset(.055, 44, .125)
+    lin = inset(.055, 38, .125)
     g = slab(lin, .050, .064, .010, lambda u, v, r, q=q: D(q, u, v, -r), back=False); g.grad(B2, G0, 'z'); into(g, q)
     for z in (.42, 1.02, 1.36):
         x = np.linspace(.13, HW - .10, 10)
@@ -526,8 +526,8 @@ for g in m.parts:
     c_ = sum(len(q) - 2 for q in g.f)
     if g.mat == 'skin' and g.w[0] == 'map':
         lighten(g, .22)
-    elif g.w[0] != 'map' and g.mat in ('bone', 'metal') and c_ > 380:
-        g.decimate(int(c_ * (.80 if g.w[1] in (['hand.L'], ['hand.R']) else .84 if g.w[1][0].split('.')[0] in ('upper', 'fore', 'thigh', 'shin') else .62 if c_ > 900 else .75)))
+    elif g.w[0] != 'map' and g.w[1] not in (['hand.L'], ['hand.R']) and g.mat in ('bone', 'metal') and c_ > 300:      # the doors stay as they are: thinning scratches them
+        g.decimate(int(c_ * (.80 if g.w[1][0].split('.')[0] in ('upper', 'fore', 'thigh', 'shin') else .62 if c_ > 900 else .75)))
 
 # ---------------------------------------------------------------- effects: flat light of 'fx', chips of steel
 def fxb(n, p, d=UP, L=.3):
@@ -708,7 +708,7 @@ runs(K, (0, -.6), (40, -.6), (46, 1), (56, .8), (66, 0))
 m.play('summon', SUM, {0: fall(2.9), 5: fall(1.75), 10: fall(0.0, .16), 12: THUD, 19: LOCKED, 36: LOCKED, 44: WIDE, 52: WIDE, SUM: READY}, K,
        live(lambda f: 2 * pi * step_(f, (18, 1.2), (31, 0)), lambda f: step_(f, (28, 1), (34, 0)), lambda f: 2 * pi * step_(f, (0, 0), (36, 0), (50, 2.5), (SUM, 4))), step=1)
 
-CARD = dict(clip='idle', frame=0, yaw=-20, pitch=-7, zoom=1.38, shift=(.035, -.040))
+CARD = dict(clip='idle', frame=0, yaw=18, pitch=-5, zoom=1.32, shift=(0, .005))
 if '--count' in sys.argv:
     t_ = sorted(((sum(len(f_) - 2 for f_ in g.f), g.mat, list(g.w[1])[:2]) for g in m.parts), key=lambda x: -x[0])
     print(sum(x[0] for x in t_), t_[:45]); sys.exit()
@@ -722,4 +722,4 @@ if __name__ == '__main__':
         v = (('body', -16, 4), ('body', 165, 8), ('head', 12, 3), ('chest', 10, 4))
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 700)
     else:
-        m.finish(card=CARD, ao_tint='#1a2a5a', ao=0 if '--draft' in sys.argv else .38, soft=1)
+        m.finish(card=CARD, ao_tint='#141c30', ao=0 if '--draft' in sys.argv else .38, soft=1)
