@@ -1054,15 +1054,15 @@ def deny():
 def dusk():
     """Curtain of Dusk: the evening falls over him like a heavy cloth; its last seam of gold is about to reach the ground, and only his outline is left."""
     stage(None); backdrop('#ffb868', '#141a44', '#c8607a')
-    h = hold(hero('gorrath', 'defend', .8, face=8, size=1.25, glow=.2)); plant(h, -.35, .4, 0)
-    drape(h, '#2a3890', '#ffb040')
-    camera((-.3, -5.6, 1.0), (.05, .2, 2.0), lens=33, focus=(-.3, -.8, 2.0), f=6, roll=-4)
+    h = hold(hero('onibara', 'attack', .7, face=4, size=1.0, glow=.2)); plant(h, -.3, .4, 0)
+    drape(h, '#2a3890', '#ffb040', frames=52)
+    camera((-.3, -6.2, 1.0), (.0, .2, 2.05), lens=36, focus=(-.3, -.8, 2.0), f=6, roll=-4)
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0)); bpy.context.object.data.materials.append(stone_('#2a2430', .9))
     halo((-1.2, 9, 1.8), 7, '#ffd08a', .9, 1.5)
     lamp('SPOT', (-4.5, 5, 3.2), '#ffb45a', 60, to=(-.3, .3, 1.6), size=.5, angle=50)
     lamp('SPOT', (4.5, 4, 5.5), '#8fa0ff', 34, to=(0, .3, 2.6), size=.5, angle=50)
-    lamp('AREA', (-2.6, -5, 4.2), '#d8dcff', 7, to=(-.3, 0, 2.2), size=1.6)
-    lamp('AREA', (2.8, -4, 1.2), '#ffcf98', 3, to=(-.3, 0, .8), size=1.4)
+    lamp('AREA', (-2.6, -5, 4.2), '#d8dcff', 6, to=(-.3, 0, 2.2), size=1.6)
+    lamp('AREA', (2.8, -4, 1.2), '#ffcf98', 1.6, to=(-.3, 0, .8), size=1.4)
 
 
 @art
