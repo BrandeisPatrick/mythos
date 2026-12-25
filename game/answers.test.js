@@ -7,13 +7,13 @@ let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), mon
 function duel(styles = []) { const d = new Duel(cards, buildDeck(cards), buildDeck(cards), 7, styles); d.begin(); d.turn = 3; d.me.hand = []; d.foe.hand = []; d.minds = ['ask', 'ask']; return d; }
 const kinds = (ev) => ev.map((e) => e.e);
 
-test('any spell can be set, is played from there, and needs no second place', () => {
-  const d = duel(), c = spell('mend'); d.me.hand = [c]; d.me.back = [null, spell('pit'), spell('pit'), spell('pit'), spell('pit')];
+test('a card that can answer is set, is played from there, and needs no second place', () => {
+  const d = duel(), c = spell('hush'); d.me.hand = [c]; d.me.back = [null, spell('pit'), spell('pit'), spell('pit'), spell('pit')];
   assert.deepEqual(d.do({ a: 'set', id: c.id }), [{ e: 'set', p: 0, z: 0 }]); assert.equal(d.me.back[0], c); assert.equal(d.me.hand.length, 0);
-  const ev = d.do({ a: 'play', id: c.id }); assert.equal(ev[0].from, 0); assert.equal(d.me.life, RULES.life + SPELLS.mend.n); assert.equal(d.me.back[0], null); assert.equal(d.me.grave.at(-1), c);
+  const ev = d.do({ a: 'play', id: c.id }); assert.equal(ev[0].from, 0); assert.equal(d.foe.hushed, true); assert.equal(d.me.back[0], null); assert.equal(d.me.grave.at(-1), c);
   const w = duel(['Fish', 'Fish']), y = spell('way'); w.me.back = [y, spell('pit'), spell('pit'), spell('pit'), spell('pit')]; assert.ok(w.canPlay(y)); w.do({ a: 'play', id: y.id }); assert.ok(w.on(0)); // the deck's own power opens where it lies
   const t = duel(), m = spell('mirror'); t.me.back[0] = m; assert.equal(t.canPlay(m), false); assert.throws(() => t.do({ a: 'play', id: m.id }));
-  const f = duel(), x = spell('mend'); f.me.hand = [x]; f.me.back = f.me.back.map(() => spell('pit')); assert.equal(f.canSet(x), false); assert.throws(() => f.do({ a: 'set', id: x.id }));
+  const f = duel(), x = spell('pit'); f.me.hand = [x]; f.me.back = f.me.back.map(() => spell('pit')); assert.equal(f.canSet(x), false); assert.throws(() => f.do({ a: 'set', id: x.id }));
   assert.equal(f.canSet({ type: 'monster', slug: 'low', id: 1 }), false);
 });
 test('the duel waits for the one who is asked', () => {

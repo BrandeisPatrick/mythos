@@ -136,7 +136,7 @@ export const STYLES = {
   Hero: { way: 'Many faces', name: 'Never the Same Mask', text: 'While you have a hero and hold no Quick Change, you draw one from your graveyard or deck instead of the top card.',
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
-    sign: { n: 300, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 300 more ATK for each of your fallen forms.' },
+    sign: { n: 300, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 300 more ATK for each of your fallen forms. If it was set, you may open it when your hero is destroyed.' },
     mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 1, equip: 1, draw: 1, mend: 3, deny: 1, hush: 1, bolt: 2, mirror: 1, dusk: 2, gale: 1, pit: 1, burn: 1, revive: 1 } },
   Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may swap a card from your hand for what a sandwich of yours still lacks: an ingredient, or the recipe.',
     win: 'Gather the ingredients and serve bigger and bigger sandwiches.', weak: 'The first turns: every ingredient alone is small.',
@@ -208,10 +208,7 @@ const SIGN = {
     return [...d.raze(two.filter(([, t]) => t >= 0)), ...(bare ? d.hurt(bare[0], n) : [])];
   } },
   Puppet: { mark: (d, m) => open(m) && d.ranks(1 - d.player).length > 1, answer: (d) => d.ranks(d.player).length > 1, run: (d, z, m, n, at) => d.feud(1 - d.player, at) },
-  Hero: { ok: (d) => d.free(d.player) !== undefined && !!d.rookie(), run: (d, z, m, n) => {
-    const l = d.rookie(), [c] = l.splice(l.findIndex((x) => d.novice(x)), 1), by = n * d.me.grave.filter((x) => x.type === 'monster' && d.info(x).role === 'form').length, e = d.rise(d.player, c, 'atk', l === d.me.grave ? 'grave' : l === d.me.deck ? 'deck' : 'hand'), h = d.me.field[e.z]; delete h.late; grown(h, by);
-    return [e, ...(by ? [{ e: 'boost', p: d.player, by, z: e.z }] : [])];
-  } },
+  Hero: { ok: (d) => d.free(d.player) !== undefined && !!d.rookie(d.player), answer: () => false, run: (d) => d.rally(d.player) }, // set, it answers the fall of the hero, see after()
   Kitchen: { lack: 1 }, // it brings a card from beside the deck, see makes(): so many parts may be missing
   Norse: { ok: (d) => d.side.some((s) => s.field.some(Boolean)), run: (d) => d.raze([1 - d.player, d.player].flatMap((p) => [0, 1, 2, 3, 4].filter((q) => d.side[p].field[q]).map((q) => [p, q]))) },
 };
@@ -231,7 +228,7 @@ export class Duel {
     this.side = [deckA, deckB].map((d, i) => ({
       style: LIKE[styles[i]] ?? styles[i] ?? null, life: RULES.life, deck: this.shuffle(d.filter((c) => !c.extra).map((c) => ({ ...c, id: ++this.ids }))), hand: [],
       extra: d.filter((c) => c.extra).map((c) => ({ ...c, id: ++this.ids })), // fused monsters: open to their owner, never drawn
-      field: Array(RULES.zones).fill(null), back: Array(RULES.zones).fill(null), ground: null, grave: [], summoned: false, more: 0, count: 0, hushed: false, barred: false, shield: false, pulled: false,
+      field: Array(RULES.zones).fill(null), back: Array(RULES.zones).fill(null), ground: null, grave: [], summoned: false, more: 0, count: 0, hushed: false, barred: false, shield: false, pulled: false, lost: false,
     }));
     this.turn = 0; this.player = 0; this.phase = 'main'; this.winner = null;
     this.chain = this.ask = null; this.minds = [null, null]; // see moment()
@@ -280,7 +277,7 @@ export class Duel {
   // ---- turn
   begin() {
     const p = this.me;
-    this.turn++; this.phase = 'main'; p.summoned = p.shield = p.pulled = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = false;
+    this.turn++; this.phase = 'main'; p.summoned = p.shield = p.pulled = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = s.lost = false;
     for (const m of p.field) if (m) { m.attacked = m.again = m.fought = m.used = m.calm = false; m.turned = false; }
     if (this.turn === 1) return this.upkeep(); // whoever starts does not draw: that makes up for the first move
     if (!p.deck.length) return this.end(1 - this.player, 'deck');
@@ -469,7 +466,18 @@ export class Duel {
     const slug = this.wanted(card), [got] = p.deck.splice(p.deck.findIndex((c) => (c.slug ?? c.kind) === slug), 1); p.pulled = true; const gone = this.pay(n, id); p.hand.push(got); return [{ e: 'style', p: n }, gone, { e: 'draw', p: n, card: got }];
   }
   novice(c) { return c.type === 'monster' && !this.info(c).extra; } // the plain hero
-  rookie() { const { grave, deck, hand } = this.me; return [grave, ...(deck.length > 1 ? [deck] : []), hand].find((l) => l.some((c) => this.novice(c))); } // where the next one waits
+  // Last Stand: he comes to p's side, ready to strike in his own turn, on guard in the rival's.
+  rally(p) {
+    const s = this.side[p], l = this.rookie(p), [c] = l.splice(l.findIndex((x) => this.novice(x)), 1), by = STYLES.Hero.sign.n * s.grave.filter((x) => x.type === 'monster' && this.info(x).role === 'form').length, e = this.rise(p, c, p === this.player ? 'atk' : 'def', l === s.grave ? 'grave' : l === s.deck ? 'deck' : 'hand'), h = s.field[e.z];
+    delete h.late; grown(h, by); return [e, ...(by ? [{ e: 'boost', p, by, z: e.z }] : [])];
+  }
+  // A hero was destroyed and everything else is done: a set Last Stand may bring him back.
+  after() {
+    if (this.winner !== null || this.ask || this.chain) return [];
+    for (const p of [1 - this.player, this.player]) { const s = this.side[p]; if (!s.lost) continue; s.lost = false; if (this.free(p) !== undefined && this.rookie(p) && s.back.some((b) => b && !b.up && b.kind === 'sign')) { this.chain = { when: 'fall', p, links: [] }; return this.next(p); } }
+    return [];
+  }
+  rookie(p) { const { grave, deck, hand } = this.side[p]; return [grave, ...(deck.length > 1 ? [deck] : []), hand].find((l) => l.some((c) => this.novice(c))); } // where the next one waits
   canSummon(card) {
     if (card.type !== 'monster' || (this.me.summoned && !this.me.more) || this.me.barred || this.winner !== null) return false;
     const cost = this.cost(card), have = this.me.field.filter(Boolean);
@@ -496,7 +504,7 @@ export class Duel {
   // Which of p's set cards fit now.
   replies(p) {
     const { when, z, t, card, links } = this.chain, s = this.side[p], m = this.me.field[z], x = when === 'attack' && t !== null ? s.field[t] : null, deny = s.hand.length > 0;
-    const fit = links.length ? { deny } : when === 'spell' ? { deny, bolt: card.kind === 'field' || !!spellOf(card.kind, this.me.style).stay } : when === 'set' ? { bolt: true }
+    const fit = links.length ? { deny } : when === 'fall' ? { sign: true } : when === 'spell' ? { deny, bolt: card.kind === 'field' || !!spellOf(card.kind, this.me.style).stay } : when === 'set' ? { bolt: true }
       : when === 'summon' ? { dusk: true, pit: this.atk(this.player, m) >= SPELLS.pit.n } : { dusk: true, mirror: true, hush: true, equip: !!x && !x.hidden && x.pos === 'atk', sign: !!SIGN[s.style]?.answer?.(this) };
     return s.back.map((b, i) => i).filter((i) => s.back[i] && !s.back[i].up && fit[s.back[i].kind]);
   }
@@ -521,12 +529,14 @@ export class Duel {
     return [...out, ...this.next(1 - p)];
   }
   // Nobody answers any more. Every second card from the end is stopped; if the first one is not, it does its work, and what was going on goes on if that lets it.
-  settle() {
-    const { when, z, t, card, at, as, links } = this.chain, a = this.player, p = 1 - a, s = this.side[p], out = []; this.chain = null;
+  settle() { return [...this.settled(), ...this.after()]; }
+  settled() {
+    const { when, z, t, card, at, as, links } = this.chain, a = this.player, p = when === 'fall' ? this.chain.p : 1 - a, s = this.side[p], out = []; this.chain = null;
     for (let i = links.length - 2; i >= 0; i -= 2) out.push({ e: 'stopped', p: links[i].p, kind: links[i].kind });
     const kind = links.length % 2 ? links[0].kind : null;
     if (kind && this.is(p, 'Magician') && !SPELLS[kind].trap) { out.push({ e: 'count', p, now: ++s.count }); if (s.field.some(Boolean)) out.push({ e: 'boost', p, by: this.n(p) }); }
     if (when === 'spell') { if (!kind) return [...out, ...this.cast(card, z, at, as)]; this.me.grave.push(card); return [...out, { e: 'stopped', p: a, kind: card.kind, card: true }]; }
+    if (when === 'fall') return kind ? [...out, ...this.rally(p)] : out;
     if (when === 'set') return kind ? [...out, ...this.blow(a, [z])] : out;
     if (kind === 'mirror' || kind === 'pit') { out.push(this.destroy(a, z, 'trap')); if (!this.me.field[z]) return out; }
     if (kind === 'dusk') return [...out, this.veil(a, z)]; if (kind === 'sign') return [...out, ...this.feud(a, z)];
@@ -573,7 +583,7 @@ export class Duel {
     m.used = true;
     if (f.cost === 'card') out.push(this.pay(n, id)); if (f.cost === 'life') out.push(...this.hurt(n, f.pay)); if (f.cost === 'give') out.push(this.destroy(n, give, 'tribute'));
     if (f.cost === 'rest') m.calm = true; if (f.cost === 'rune') { p.count -= f.pay; out.push({ e: 'count', p: n, now: p.count, out: true }); }
-    return [...out, ...DO[f.deed](this, n, f.n, m, z, undefined, at)];
+    out.push(...DO[f.deed](this, n, f.n, m, z, undefined, at)); return [...out, ...this.after()];
   }
   // Switch between attack and defence once a turn, not on the turn it arrived and not after attacking.
   canTurn(z) { const m = this.me.field[z]; return !!m && !m.turned && !m.attacked && !m.fought && this.winner === null; }
@@ -602,8 +612,9 @@ export class Duel {
     const fall = [...(A > B || (up && A === B) ? [[p, target]] : []), ...(up && A <= B ? [[p, z]] : [])], loss = up ? Math.abs(A - B) : Math.max(0, B - A);
     return [{ e: 'feud', p, z, target, slug: m.slug, foe: t.slug, pos: t.pos, atk: A, against: B }, ...this.raze(fall), ...(loss ? this.hurt(p, loss) : [])];
   }
-  // Any spell can lie face-down first, to be played from there later or only to be feared.
-  canSet(card) { return card?.type === 'spell' && this.winner === null && this.me.hand.includes(card) && this.me.back.some((b) => !b); }
+  // Only what can answer something may lie face-down: ANSWERS, and a signature that says so.
+  answers(card) { return ANSWERS.includes(card.kind) || (card.kind === 'sign' && !!SIGN[this.me.style]?.answer); }
+  canSet(card) { return card?.type === 'spell' && this.answers(card) && this.winner === null && this.me.hand.includes(card) && this.me.back.some((b) => !b); }
   set(id) {
     const p = this.me, i = p.hand.findIndex((c) => c.id === id), z = p.back.indexOf(null);
     this.need(this.canSet(p.hand[i]), 'You cannot set that now.');
@@ -732,6 +743,7 @@ export class Duel {
   toll(p) { return this.side[p].field.flatMap((m, z) => (this.winner === null && this.has(m, 'toll') ? [{ e: 'effect', p, z, slug: m.slug }, ...this.hurt(1 - p, EFFECTS[m.slug].n)] : [])); }
   destroy(p, z, why) {
     const s = this.side[p], m = s.field[z]; if (s.shield && !['tribute', 'fuse', 'return'].includes(why)) return { e: 'style', p, kind: 'sign' }; // the shields hold
+    if (s.style === 'Hero' && !['tribute', 'fuse', 'return'].includes(why) && !(m.under && why === 'battle')) s.lost = true; // see after()
     s.field[z] = null; if (!m.token) s.grave.push(...(m.under ? [m.under] : []), { type: 'monster', slug: m.slug, id: m.id });
     return { e: 'destroy', p, z, slug: m.slug, why, ...(m.token ? { token: true } : {}), ...(m.under ? { under: m.under.id } : {}) }; // token: a servant goes to no graveyard; under: the hero in this form
   }
@@ -782,7 +794,7 @@ const WHEN = {
   Puppet: (d, s) => { const z = top(d.marks({ kind: 'sign' }) ?? [], (x) => quarrel(d, s.q, x)); return z !== null && quarrel(d, s.q, z) >= 1.5 ? z : null; },
   Norse: (d, s) => { const [a, b] = [s.p, s.q].map((x) => d.side[x].field.reduce((n, m) => n + (m ? dear(d, x, m) : 0), 0)); return !d.foe.shield && b - a > 2.2; },
 };
-WHEN.Hero = (d, s) => s.own.length < 2;
+WHEN.Hero = (d, s) => !s.own.length;
 const CLEARS = ['Trooper', 'Egypt', 'Norse', 'Puppet']; // these are played before somebody new comes
 // ---- looking for the win. A copy of the duel to try things out on: nobody answers in it, and the rival's set cards are blank, because the thinker does not know them.
 function twin(d) {
@@ -900,9 +912,10 @@ function harm(d, a, kind) {
 }
 export function reply(d, { p, when, z, t, may, kind }) {
   const s = d.side[p], a = 1 - p, at = (k) => may.find((i) => s.back[i].kind === k) ?? null, mine = p === d.player, m = d.me.field[z], paid = s.hand.length > 3 ? 1.5 : s.hand.length > 1 ? 2 : 2.4;
-  if (when === 'set') return at('bolt'); if (when === 'spell' && at('bolt') !== null) return at('bolt');
+  if (when === 'fall') return at('sign'); if (when === 'set') return at('bolt'); if (when === 'spell' && at('bolt') !== null) return at('bolt');
   if (when === 'spell') return harm(d, a, kind) >= paid ? at('deny') : null;
   if (when === 'open') { // a card of the other side that has just been opened, against a monster of yours or against your own answer
+    if (d.chain.when === 'fall') return 1.8 >= paid ? at('deny') : null; // for or against a hero who gets up
     const c = d.chain, x = c.when === 'attack' ? d.strike(d.player, m) - (c.t === null ? 0 : d.power(1 - d.player, d.foe.field[c.t])) : 0, wins = mine && c.when === 'attack' && x >= d.foe.life && (c.t === null || d.foe.field[c.t].pos === 'atk');
     const loss = c.when === 'spell' ? (mine ? harm(d, p, c.card.kind) : 0) : c.when === 'set' ? 1 : mine ? (kind === 'hush' ? 1.2 : dear(d, p, m)) : dear(d, a, m) - 0.3;
     return wins || loss >= paid ? at('deny') : null;
@@ -978,6 +991,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     if (has('bolt')) { const at = rear(d.marks(has('bolt'))); if (behind(at) > 2 || (behind(at) > 1.5 && ready.length) || (at === 5 && open.length > 1)) return () => d.play(has('bolt').id, undefined, at); }
     if (has('dusk')) { const at = blind(d.marks(has('dusk'))); if (at !== null) return () => d.play(has('dusk').id, undefined, at); }
     for (const k of ['bolt', 'dusk']) if (hold(k)) return hold(k);
+    if (way === 'Hero' && own.length && hold('sign')) return hold('sign');
     if (hold('hush')) return hold('hush');
     if (has('hush') && !lies.includes(has('hush')) && !foe.hushed && seen.some((m) => !m.hidden) && (me.life < 5000 || wall > best || way === 'Clockwork')) return () => d.play(has('hush').id);
     if (has('mend') && (me.life < 7000 || way === 'Garden')) return () => d.play(has('mend').id);
@@ -1032,8 +1046,8 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     }
     const late = sign();
     if (late) return late;
-    // With nothing set, a card that is of no use just now is laid down: the rival cannot know.
-    const bluff = knows('set') && !lies.length && slots > 2 && me.hand.find((c) => c.type === 'spell' && !['way', 'sign', 'make'].includes(c.kind) && !d.canPlay(c));
+    // With nothing set, an answer that is of no use just now is laid down: the rival cannot know.
+    const bluff = knows('set') && !lies.length && slots > 2 && me.hand.find((c) => c.type === 'spell' && c.kind !== 'sign' && d.canSet(c) && !d.canPlay(c));
     if (bluff) return () => d.set(bluff.id);
   };
   const first = d.phase === 'main' && plan(); if (first) return first;

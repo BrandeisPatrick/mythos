@@ -48,10 +48,11 @@ def upper(t):
     heel = t.soft(y - .60 + .16 * k, .004)
     t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.3, INK), (1, STEEL)]), heel)
     t.paint(INK, t.soft(.045 - z, .004))
-    # our own two chevrons on the flank
-    for q in (-.34, -.17):
-        c = t.line([(q + .15, .46), (q - .02, .27), (q + .15, .09)], .062, 'side', on=(x, y, z), res=1) * (1 - cap)
-        t.paint(CHALK, c).raise_(.007, c)
+    # a saddle: one broad dark panel across the instep, sewn on
+    e_ = np.maximum(np.abs(y + .27 + .16 * k) - .155, .045 - z)
+    sd = t.soft(-e_, .004) * (1 - cap)
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.3, INK), (1, STEEL)]), sd).raise_(.007, sd)
+    t.paint(CHALK, t.band(e_, -.026, .013, .003) * t.stripes(y + z, .06, .58, soft=.004) * (1 - cap))
     # throat with the tongue, eyelets
     th = t.soft(.135 - np.abs(x), .004) * t.soft(y + .72, .01) * t.soft(.13 - y, .01) * t.soft(k - .5, .05)
     t.paint(t.ramp(y, [(-.7, '#0c1122'), (.1, STEEL)]), th)

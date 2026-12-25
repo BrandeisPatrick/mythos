@@ -1,4 +1,4 @@
-"""Jabberclaw: two boxing gloves that grew a crab. The trunk is a punch ball, the thumbs of the gloves are the pincers."""
+"""Jabberclaw: a punch ball that grew legs. One claw is a boxing glove, far too big; the other is the punch pad that goes with it."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -133,6 +133,25 @@ for p_ in m.parts:                                                           # g
     if p_.w[1][0][:4] in ('hand', 'thum'):
         c_ = WR * (1 if p_.w[1][0][-1] == 'L' else -1, 1, 1)
         p_.v = c_ + (p_.v - c_) * (1.05 if p_.w[1][0][-1] == 'L' else 1.8)            # one hand for the jab, one for the knock-out
+
+# the left claw is a punch pad: a thick curved cushion on a strap
+m.parts = [p_ for p_ in m.parts if not (p_.w[1][0] in ('hand.L', 'thumb.L') and p_.w[1][0] == 'thumb.L') and not (p_.w[1][0] == 'hand.L' and p_.art is glove)]
+aa = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+o_ = np.stack([.29 * np.sign(np.cos(aa)) * np.abs(np.cos(aa)) ** .75, .36 * np.sign(np.sin(aa)) * np.abs(np.sin(aa)) ** .75], 1)
+pd_ = plate(o_, .15, .05, 5).bend_x(.75).move(*(WR + (0, -.24, .06)))
+
+
+def pad_(t):
+    x, z, y = t.wx - WR[0], t.wz - WR[2] - .06, t.wy
+    front = smoothstep(-t.n[:, 1], .45, .7)
+    tone(t, '#0c1122', INK, STEEL, '#070a14')
+    e = np.maximum(np.abs(x) - .215, np.abs(z) - .285)
+    t.paint(CHALK, t.band(e, .0, .030, .004) * front)
+    kickoff(t, (0, .0), .175, 'front', on=(x, y, z))
+    t.paint(ORANGE, t.soft(.05 - np.abs(z), .004) * (1 - front) * smoothstep(t.n[:, 1], .2, .5))
+
+
+m.add(hide(pd_, pad_), 'hand.L')
 
 burst(m, 'fx_burst', (0, -3.3, 1.0), 16, .95, .07, CONFETTI)
 rings(m, 'fx_ring', (0, -3.3, 1.0))

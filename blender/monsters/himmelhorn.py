@@ -14,7 +14,8 @@ bb = m.bone
 tr = lambda P, r, s=22: tube(P, r, s, 5, sharp=180)
 bb('root', (0, 0, 0), (0, 0, .3)); bb('body', (0, .15, 1.36), (0, -.15, 1.36), 'root'); bb('chest', (0, -.10, 1.36), (0, -.52, 1.38), 'body'); bb('loin', (0, .15, 1.36), (0, .66, 1.36), 'body')
 bb('neck1', (0, -.54, 1.48), (0, -.76, 1.80), 'chest'); bb('neck2', (0, -.76, 1.80), (0, -.90, 2.10), 'neck1'); bb('head', (0, -.90, 2.12), (0, -1.36, 1.92), 'neck2'); bb('jaw', (0, -.96, 1.98), (0, -1.28, 1.86), 'head')
-LEG = {'f': (A(.165, -.46, 1.16), A(.178, -.49, .70), A(.176, -.45, .22), A(.176, -.50, 0)), 'h': (A(.170, .58, 1.24), A(.205, .38, .96), A(.185, .74, .60), A(.185, .67, 0))}
+G = .24                                                                  # the rest pose stands this high over the ground: short strong legs, the stance sets him down
+LEG = {'f': (A(.215, -.46, 1.16), A(.232, -.50, .80), A(.230, -.45, .22 + G), A(.230, -.50, G)), 'h': (A(.220, .58, 1.24), A(.260, .40, .98), A(.240, .74, .54 + G * .8), A(.240, .67, G))}
 for q, n in SIDES:
     s = A(q, 1, 1)
     for f, (a, b, c, p) in LEG.items():
@@ -22,9 +23,9 @@ for q, n in SIDES:
         m.leg(f + n, (f + 'a' + n, f + 'b' + n, f + 'c' + n), p * s, c * s, (q * .04, -1, .05))
     bb('ear' + n, (q * .11, -.88, 2.18), (q * .30, -.82, 2.22), 'head')
 TRUNK = ['chest', 'loin', 'body', 'neck1', 'neck2']
-trunk = fuse([ball((.270, .36, .37), 26, 18).move(0, -.38, 1.32), tr([(0, -.40, 1.38), (0, 0, 1.33), (0, .34, 1.35), (0, .66, 1.38)], [(.235, .315), (.262, .295), (.240, .270), (.200, .24)]), ball((.255, .32, .30), 24, 16).move(0, .54, 1.37),
-              tr([(0, -.40, 1.50), (0, -.60, 1.62), (0, -.76, 1.86), (0, -.88, 2.10), (0, -.92, 2.20)], [(.19, .30), (.185, .28), (.150, .205), (.120, .150), (.105, .12)]), tr([(0, .78, 1.46), (0, .90, 1.40), (0, .95, 1.27)], [(.07, .06), (.075, .06), (.03, .03)])]
-             + [tr([a * A(q * .8, 1, 1) + A(0, 0, .22), a * A(q, 1, 1), (a * .5 + b * .5) * A(q, 1, 1)], [(.12, .16), (.115, .145), (.085, .10)] if f == 'f' else [(.13, .20), (.135, .19), (.105, .135)], 16) for q in (1, -1) for f, (a, b, c, p) in LEG.items()], .030, 7, 5200)
+trunk = fuse([ball((.345, .40, .40), 26, 18).move(0, -.38, 1.32), tr([(0, -.40, 1.38), (0, 0, 1.33), (0, .34, 1.35), (0, .66, 1.38)], [(.305, .335), (.335, .325), (.310, .305), (.260, .27)]), ball((.330, .36, .33), 24, 16).move(0, .54, 1.37),
+              tr([(0, -.40, 1.50), (0, -.60, 1.62), (0, -.76, 1.86), (0, -.88, 2.10), (0, -.92, 2.20)], [(.245, .32), (.230, .30), (.185, .225), (.140, .165), (.110, .125)]), tr([(0, .78, 1.46), (0, .90, 1.40), (0, .95, 1.27)], [(.07, .06), (.075, .06), (.03, .03)])]
+             + [tr([a * A(q * .85, 1, 1) + A(0, 0, .22), a * A(q, 1, 1), (a * .5 + b * .5) * A(q, 1, 1)], [(.15, .19), (.142, .172), (.108, .122)] if f == 'f' else [(.165, .235), (.168, .225), (.130, .160)], 16) for q in (1, -1) for f, (a, b, c, p) in LEG.items()], .030, 7, 5200)
 
 
 def deer(t):
@@ -47,22 +48,22 @@ S = Skin(trunk, far=1.2)
 
 
 def leg_(t):
-    z = t.wz
+    z = t.wz - G
     deer(t)
     t.paint(t.ramp(z, [(0, IR1), (.5, ICE0), (.95, ICE1)]), smoothstep(z, 1.02, .80))
     h = smoothstep(z, .115, .108)
     t.paint(t.ramp(z, [(0, IR0), (.09, IR2), (.11, PALE1)]), h).raise_(-.006, t.band(z, .112, .012))
-    cl = t.soft(.006 - np.abs(np.abs(t.wx) - np.where(np.abs(t.wy + .5) < .4, .176, .185))) * h * (t.n[:, 1] < -.2)
+    cl = t.soft(.006 - np.abs(np.abs(t.wx) - np.where(np.abs(t.wy + .5) < .4, .230, .240))) * h * (t.n[:, 1] < -.2)
     t.shade(.8, cl, IR0).raise_(-.008, cl)
 
 
 for f, (a, b, c, p) in LEG.items():
     if f == 'f':
-        P_l, R_l = [a, a * .5 + b * .5, b + A(0, 0, .04), b + A(0, -.004, -.04), b * .5 + c * .5, c, p + A(0, .0, .10)], [(.085, .110), (.066, .084), (.054, .062), (.050, .058), (.037, .043), (.046, .050), (.050, .056)]
+        P_l, R_l = [a, a * .5 + b * .5, b + A(0, 0, .04), b + A(0, -.004, -.04), b * .5 + c * .5, c, p + A(0, .0, .10)], [(.108, .132), (.086, .104), (.070, .080), (.064, .074), (.050, .058), (.057, .063), (.062, .070)]
     else:
-        P_l, R_l = [a + A(0, 0, -.04), a * .5 + b * .5, b, b * .5 + c * .5 + A(0, .015, 0), c + A(0, .008, .02), c * .5 + p * .5 + A(0, .03, .05), p + A(0, .03, .20), p + A(0, 0, .10)], [(.12, .16), (.108, .145), (.088, .108), (.056, .074), (.046, .062), (.037, .044), (.046, .050), (.050, .056)]
-    g = fuse([tr(P_l, R_l, 18), lathe([(0, 0), (.082, 0), (.078, .02), (.058, .112), (0, .118)], 20, 2, 180).scale(.92, 1.12, 1).move(*p)], .0165, 3, 1400)
-    g.v[:, 2] = np.maximum(g.v[:, 2], 0)
+        P_l, R_l = [a + A(0, 0, -.04), a * .5 + b * .5, b, b * .5 + c * .5 + A(0, .015, 0), c + A(0, .008, .02), c * .5 + p * .5 + A(0, .03, .05), p + A(0, .03, .20), p + A(0, 0, .10)], [(.15, .19), (.136, .172), (.110, .130), (.072, .092), (.060, .078), (.050, .059), (.057, .063), (.062, .070)]
+    g = fuse([tr(P_l, R_l, 18), lathe([(0, 0), (.102, 0), (.097, .02), (.072, .112), (0, .118)], 20, 2, 180).scale(.92, 1.12, 1).move(*p)], .0165, 3, 1400)
+    g.v[:, 2] = np.maximum(g.v[:, 2], G)
     m.add(dens(g.paint('#ffffff').use('hair').tile('fur').brush(leg_), .85), bones=[f + 'a.L', f + 'b.L', f + 'c.L'], power=7, mirror=True)
 
 # ================================================================ head
@@ -123,7 +124,7 @@ def antler(t):
 m.add(dens(ant.paint('#ffffff').use('bone').tile('bark', plain=True).brush(antler), 1.2), 'crown', mirror=True)
 for q, n in SIDES:
     bb('sky' + n, (q * .50, -.62, 2.76), (q * .58, -.20, 2.76), 'crown')
-C1 = spline(np.array([(.16, -.80, 2.38), (.34, -.69, 2.60), (.58, -.645, 2.90), (.70, -.68, 3.18), (.70, -.76, 3.44), (.62, -.82, 3.60)]), 8)      # upper hem: along the beam
+C1 = spline(np.array([(.16, -.80, 2.38), (.34, -.69, 2.60), (.58, -.645, 2.90), (.70, -.68, 3.18), (.71, -.72, 3.34)]), 8)      # upper hem: along the beam
 nq = 9
 V, P0 = [], []
 kk = np.linspace(0, 1, len(C1))
@@ -132,6 +133,7 @@ for i, k in enumerate(kk):
     for j in range(nq):
         v = j / (nq - 1)
         L_ = .66 + .42 * math.sin(pi * min(1, k * 1.05)) + .10 * math.sin(k * 21)
+        L_ *= 1 - .72 * float(smoothstep(k, .70, 1.))                    # it runs out along the beam: no loose rag at the tip
         V.append(C1[i] + A(.10 + fl * v * 1.2, .92, -.42 + .30 * k) * v * L_ + A(fl * v, 0, .07 * math.sin(v * 3 + k * 9) * v))
         P0.append((k, 0, v))
 ix = np.arange(len(kk) * nq).reshape(len(kk), nq)
@@ -149,7 +151,8 @@ def sky_(t):
     t.light(.7, smoothstep(v, .88, .98), '#d8ffee')
 
 
-sky.w = ('map', {'crown': 1 - smoothstep(v_, .15, .60), 'sky.L': smoothstep(v_, .15, .60)}, 0)
+k_ = sky.p0[:, 0]; hang = smoothstep(v_, .15, .60) * (1 - .8 * smoothstep(k_, .55, .95))
+sky.w = ('map', {'crown': 1 - hang, 'sky.L': hang}, 0)
 m.add(sky.paint('#ffffff').brush(sky_), mirror=True)
 m.soft = [dict(bones=['sky' + n], w=.34, gain=.9, amp=5, axis=(1, 0, .4), most=34, phase=i * 1.1) for i, (_, n) in enumerate(SIDES)]
 
@@ -176,15 +179,17 @@ for i in range(3):                                                       # three
 
 
 def ps(body=(0, 0, 0), at=(0, 0, 0), chest=(0, 0, 0), loin=(0, 0, 0), neck=(0, 0, 0), neck2=None, head=(0, 0, 0), ear=0, sky=0):
-    k = {'body': dict(rot=body, loc=at), 'chest': chest, 'loin': loin, 'neck1': neck, 'neck2': neck2 or tuple(.7 * x for x in neck), 'head': head, 'crown': (-46, 0, 0)}
+    neck2 = neck2 or tuple(.7 * x for x in neck)
+    w = 1 - min(max(neck[0] / 26, 0), 1)                                  # at rest the neck reaches forward and the antlers lie back; thrown down, they come forward
+    k = {'body': dict(rot=body, loc=(at[0], at[1], at[2] - G)), 'chest': chest, 'loin': loin, 'neck1': (neck[0] + 25 * w, *neck[1:]), 'neck2': (neck2[0] + 15 * w, *neck2[1:]), 'head': (head[0] - 32 * w, *head[1:]), 'crown': (-46 - 37 * w, 0, 0)}
     for q, n in SIDES:
         k['ear' + n] = (0, q * ear, q * ear)
-        k['sky' + n] = (34 + sky, 0, 0)
+        k['sky' + n] = (34 + 10 * w + sky, 0, 0)
     return k
 
 
 m.stance({})
-m.base = {'f.L': A(0, -.14, 0), 'f.R': A(0, .07, 0), 'h.L': A(0, .10, 0), 'h.R': A(0, -.12, 0)}
+m.base = {'f.L': A(0, -.14, -G), 'f.R': A(0, .07, -G), 'h.L': A(0, .10, -G), 'h.R': A(0, -.12, -G)}
 STILL = ps(at=(0, 0, -.03))
 if '--look' in sys.argv:
     for n, e in (('idle', dict(loop=True)), ('attack', dict(hit=5)), ('defend', dict(guard=(1, 9)))):

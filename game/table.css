@@ -47,7 +47,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .choosing :is(#mat,.plate,#phase,#info,#side,#hand,#acts,#arrows,#shelf){visibility:hidden}
 #mat{position:absolute;inset:0;overflow:hidden;transition:opacity var(--quick)}
 #mat button,#mat div div{position:absolute;left:0;top:0;touch-action:none}#mat>div{position:static}
-#mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;align-items:center;gap:.5em;white-space:nowrap;padding:1px 8px 2px 6px;border-radius:var(--r);background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(15px,1.3vw,19px);line-height:1.25;font-variant-numeric:lining-nums tabular-nums}
+#mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translate(-50%,calc(-1*var(--up,0px)));display:flex;align-items:center;gap:.5em;white-space:nowrap;padding:1px 8px 2px 6px;border-radius:var(--r);background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(15px,1.3vw,19px);line-height:1.25;font-variant-numeric:lining-nums tabular-nums}
 #mat em{font-style:normal;opacity:.72;font-size:.8em;display:flex;align-items:center;gap:.2em}
 #mat .atk em:first-child,#mat .def em:last-child{opacity:1;font-size:1em}#mat .def em:last-child{order:-1}
 #mat .atk em:first-child::before,#mat .def em:last-child::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}#mat .def em:last-child::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
@@ -332,5 +332,5 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
 @keyframes pop{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1;transform:translate(-50%,-50%)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
 @keyframes above{0%{transform:translateY(-24px);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}@keyframes below{0%{transform:translateY(24px);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}
 @keyframes jolt{20%{translate:calc(var(--k)*-10px) 0}45%{translate:calc(var(--k)*8px) 0}70%{translate:calc(var(--k)*-4px) 0}}@keyframes ouch{25%{opacity:calc(.2 + var(--k)*.6)}}
-@keyframes up{30%{scale:1.12}}.grow .nums,.shrink .nums{animation:up .4s}
+@keyframes up{30%{scale:1.12}}.grow .nums,.shrink .nums{animation:up .4s}@keyframes nope{25%,75%{margin-left:-7px}50%{margin-left:7px}}.nope .nums{animation:nope .22s 2}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.who{animation:none!important}#phone{animation:none;transform:rotate(-90deg)}}
