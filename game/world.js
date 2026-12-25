@@ -113,6 +113,7 @@ const TAME = '#include <color_fragment>\ndiffuseColor = clamp(diffuseColor, vec4
 // All elements in one program, chosen by a number: no monster needs a program of its own that would have to be made in the middle of a duel.
 const ELEMENTS = Object.keys(SURFACE), ALIVE = `if (uPower > .004) { ${ELEMENTS.map((k, i) => `if (uEl == ${i}.) ${SURFACE[k]}`).join('\n else ')} }`;
 const time = { value: 0 }; // the scene's clock, for the energy that runs over the bodies
+const SHEET = { himmelhorn: 0.72 }; // whoever shines over a wide area shines less, or nothing of him could be seen
 function dress(o, u, el, dark, slug) {
   const src = o.material, [kind] = src.name.split(':'), colors = !!o.geometry.attributes.color;
   if (kind === 'fx') {
@@ -127,7 +128,7 @@ function dress(o, u, el, dark, slug) {
     o.material.customProgramCacheKey = () => 'fx';
     o.renderOrder = 5; return;
   }
-  if (kind === 'glow') { o.material = new THREE.MeshBasicMaterial({ vertexColors: colors, map: src.map }); o.material.color.setScalar(1.7); }
+  if (kind === 'glow') { o.material = new THREE.MeshBasicMaterial({ vertexColors: colors, map: src.map }); o.material.color.setScalar(SHEET[slug] ?? 1.7); }
   else {
     o.material = surface(kind, src, o.geometry, { sides: T.sides, plain: !T.tiles });
     if (src.map) src.map.anisotropy = T.sharpen;
@@ -508,6 +509,7 @@ export function createWorld(canvas) {
   const open = (d, p, c) => c && (c.slug ? d.cards[c.slug] : d.face?.(c.kind, p) ?? null); // what is painted on the front
   const sky = (p) => V(p ? -1.5 : 1, 3.4, p ? -BACK - 5 : BACK + 4.5); // cards come from the hand of their owner
   function sync(d) {
+    if (d.crests && d.colors) { crest_ = d.crests; d.crests.forEach((x, p) => x && crest(x, d.colors[p])); }
     const fly = mode === 'board' && clock > 0.5 && !d.still; d.colors?.forEach((c, p) => stain(p, c, !!d.side[p].ground));
     for (const p of [0, 1]) if (d.side[p].deck) {
       if (d.side[p].back) seals.sync(p, d.side[p].back.some((b) => b?.up && b.kind === 'sign'), d.side[p].count ?? 0, fly);
@@ -592,15 +594,15 @@ export function createWorld(canvas) {
     glass.instanceColor.needsUpdate = true;
   }
   // The crest of a player: it rises where the blow will fall when no monster stands in the way, and breaks.
-  const crests = new Map();
+  const crests = new Map(); let crest_ = []; // crest_: the two players' signs, asked for early so that no blank disc is ever shown
   function crest(src, color) {
     if (crests.has(src)) return crests.get(src); const c = document.createElement('canvas'), g = c.getContext('2d'), t = new THREE.CanvasTexture(c), i = new Image(); c.width = c.height = 256; t.colorSpace = THREE.SRGBColorSpace; crests.set(src, t);
     const disc = (r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); }; disc(127, '#fff'); disc(116, color); disc(102, '#0003'); disc(98, color);
     i.onload = () => { const k = 176 / Math.max(i.width, i.height); g.drawImage(i, 128 - i.width * k / 2, 128 - i.height * k / 2, i.width * k, i.height * k); t.needsUpdate = true; }; i.src = src; return t;
   }
-  function guard(at, dir, color, time, src) {
+  function guard(at, dir, color, time, src, k_ = 1) {
     const o = add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({ map: src ? crest(src, color) : null, color: src ? '#fff' : color, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }))); o.position.copy(at); o.rotation.y = Math.atan2(-dir.x, -dir.z);
-    tween(time, (t) => { const k = Math.min(1, t * 2.2), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; o.scale.setScalar(Math.max(0.01, e)); o.position.y = 0.4 + 1.25 * e; o.material.opacity = Math.min(1, k * 1.6); }).then(() => drop(o));
+    tween(time, (t) => { const k = Math.min(1, t * 2.2), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; o.scale.setScalar(Math.max(0.01, e * k_)); o.position.y = 0.4 + 1.25 * e * k_; o.material.opacity = Math.min(1, k * 1.6); }).then(() => drop(o));
   }
   // The blow runs on across the table to whoever it was meant for.
   function wave(at, dir, color, k) {
@@ -884,7 +886,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     const s = z === undefined ? null : field[p][z], at = s?.at ?? spot(p, z ?? 2), m = s?.m, h = m ? Math.min(m.tall * 0.5, 1.6) : 0.4, goal = at.clone().setY(h), left = watch(), side = p ? -1 : 1;
     if (what === 'star') { vfx.comet(V(at.x + 5.5, 10.5, at.z - 4), goal, 0.6, 1.25); await pause(0.58); if (left()) return; vfx.burst('fire', goal, 1.3, 1.5); sparks(goal, 1, '#ffb05a', 40, 1.3); ring(at, '#ff8a3c', 3); shine(goal, '#ff7a2a', 44, 0.6); cam.shake = 0.3; slow = 0.06; await pause(0.12); }
     if (what === 'cinders') { // a rain of fire upon the player: it breaks on the pane before his seat
-      const end = V(0, 0, side * (BACK + 0.4)), dir = V(0, 0, side), hot = '#ff8a3c'; guard(end, dir, hot, 0.95);
+      const end = V(0, 0, side * (BACK + 0.4)), dir = V(0, 0, side), hot = '#ff8a3c'; guard(end, dir, tint_[p] ?? hot, 0.95, crest_[p], 0.8);
       for (let i = 0; i < 6; i++) { const e = V((i * 2.2 % 6 - 2.5) * 0.62, 0.7 + (i * 1.7 % 3) * 0.5, end.z), t = 0.46, w = i * 0.085; vfx.comet(e.clone().add(V(2.5, 8, -side * 3)), e, t, 0.95, 'fire', w); after(t + w, () => { if (!left()) { vfx.burst('fire', e, 0.8, 0.5); ring(e.clone().setY(0), hot, 1.5); cam.shake = Math.max(cam.shake, 0.08); } }); }
       await pause(0.9); if (left()) return; shatter(end, dir, hot, 26, 0.8); shine(end.clone().setY(1.5), hot, 40, 0.6); cam.shake = 0.22;
     }
@@ -949,7 +951,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   async function duel_(...a) { for (let i = 0; on && veil > 0.03 && !bare && i < 30; i++) await pause(0.1); brawl++; try { return await fight(...a); } finally { brawl--; } } // nobody strikes in the dark
   let hold = 0, flank = 0, waiting = false, cheer = 0; // cheer: how excited the stands are
   const FILM = false; // the film-like scenes with cuts, streaks and flashes: off, they gave a player a headache
-  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, crest: crest_, onAct, onHit, onFall } = {}) {
+  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, crest: mark_, onAct, onHit, onFall } = {}) {
     hold++; waiting = false; const weight = Math.min(1, harm / 2800);
     const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
@@ -1033,7 +1035,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (!calm) { const h = info.hit / speed, go = Math.min(h * 0.45, 0.4); vfx.charge(m, h * 0.8); if (!melee) after(h - go, () => vfx.fly(m, m.root.position.clone().addScaledVector(dir, m.wide * 0.35).setY(m.tall * 0.55), goal, go)); }
     const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), turn_ = stand.clone().addScaledVector(dir, -Math.min(2.6, from.distanceTo(stand) * 0.5)), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : 0.35;
     const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : x * x * (3 - 2 * x), at = m.root.position; if (staged || !melee) at.lerpVectors(from, stand, e); else { const g = 1 - e; at.copy(from).multiplyScalar(g * g).addScaledVector(turn_, 2 * g * e).addScaledVector(stand, e * e); const px = g * (turn_.x - from.x) + e * (stand.x - turn_.x), pz = g * (turn_.z - from.z) + e * (stand.z - turn_.z); if (px * px + pz * pz > 0.01) m.turn = x > 0.7 ? face : Math.atan2(px, pz); } at.setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
-    if (!t && !calm) after(Math.max(0, hit - 0.55), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, Math.min(hit, 0.55), crest_); });
+    if (!t && !calm) after(Math.max(0, hit - 0.55), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, Math.min(hit, 0.55), mark_); });
     if (staged && t && hit > 1.1) after(hit - 0.46 - 0.4, () => { if (over()) return; const c = shots.wary; beyond.enter(t, [t], { way: 1, sg: -sg, night: final ? 0.6 : 0 }); cut(c); go({ ...c, pos: c.pos.clone().lerp(c.look, 0.14) }, 3); }); // a long wind-up: a look at the one it is meant for
     if (staged) { // the blow comes at the picture until it fills it, then the one who takes it, alone
       after(Math.max(0, hit - 0.46), () => { if (over()) return; const c = shots.rush, near = { ...c, pos: c.pos.clone().lerp(m.heart(), melee ? 0.04 : 0.1) }; beyond.enter(m, [m], { way: 0, at: () => m.heart(), sg, night: final ? 0.6 : 0 }); cut(c); go(near, 5); if (final) linger_(0.45, 0.5); });
