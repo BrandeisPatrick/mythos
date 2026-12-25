@@ -1,46 +1,52 @@
 {
   "slug": "clubossus",
-  "name": "Clubossus, the Whole Feast",
-  "deck": "Kitchen",
-  "role": "recipe",
+  "name": "Clubossus",
+  "role": "fusion",
   "needs": [
-    "loafric",
-    "emmentail",
-    "tomatoad",
-    "porkullis"
+    "bun",
+    "cheddar",
+    "patty",
+    "fillet",
+    "lettuce",
+    "tomato"
   ],
-  "attribute": "LIGHT",
-  "type": "Beast",
+  "attribute": "FIRE",
+  "type": "Food",
   "level": 8,
-  "atk": 3100,
+  "atk": 3000,
   "defense": 2700,
-  "accent": "#ff8a1e",
+  "accent": "#ffa53a",
   "range": "melee",
-  "reach": 4.2,
-  "lore": "Four called for him and all four were in him. While the cleaver stands he cannot fall apart; so nobody asked what happens when it is drawn.",
+  "reach": 3.6,
+  "lore": "Everything this kitchen has, stacked as high as the lamp allows, and it is for whoever made it all the way here.",
+  "deck": "Kitchen",
   "model": "clubossus.glb",
   "art": "clubossus_art.png",
-  "tris": 47982,
-  "bones": 18,
+  "tris": 57488,
+  "bones": 35,
   "size": [
-    3.33,
-    3.02,
-    3.93
+    3.82,
+    3.25,
+    3.52
   ],
   "min": [
-    -1.49,
-    -1.59,
-    0.29
+    -1.62,
+    -1.6,
+    -0.03
   ],
   "max": [
-    1.84,
-    1.43,
-    4.22
+    2.21,
+    1.65,
+    3.49
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 3.2,
       "loop": true
+    },
+    "summon": {
+      "seconds": 3.233,
+      "loop": false
     },
     "attack": {
       "seconds": 2.333,
@@ -48,19 +54,19 @@
       "hit": 0.967
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 1.933,
       "loop": false,
       "guard": [
         0.3,
-        1.533
+        1.467
       ]
     },
-    "summon": {
-      "seconds": 3.3,
+    "defeat": {
+      "seconds": 2.0,
       "loop": false
     },
-    "defeat": {
-      "seconds": 2.067,
+    "apart": {
+      "seconds": 2.6,
       "loop": false
     }
   },
