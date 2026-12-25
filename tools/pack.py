@@ -9,6 +9,24 @@ root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
          'Candy', 'Clockwork', 'Arcade', 'Racer', 'Band', 'Western']
 cards = []
+
+
+def near(im, slug):
+    """How a wide picture is brought closer on the card: [how much larger, which part across is in the middle], so that the figure fills the window."""
+    a = im.width / im.height
+    z = min(1.6, a / 0.78)
+    if z < 1.06:
+        return None
+    s = im.getchannel('A').point(lambda v: 255 if v > 215 else 0).resize((200, 40), Image.BOX)  # the solid body counts, not the light round it
+    col = [sum(s.getpixel((x, y)) for y in range(40)) for x in range(200)]
+    w = round(200 / z)
+    best = max(range(0, 201 - w), key=lambda i: (sum(col[i:i + w]), -abs(i + w / 2 - 100)))
+    mid = (best + w / 2) / 200
+    z, mid = NEAR.get(slug, (z, mid))
+    return [round(z, 2), round(min(1 - 0.5 / z, max(0.5 / z, mid)), 3)]
+
+
+NEAR = dict(halcyra=(1.3, .64), gridrhino=(1.35, .42), pterastorm=(1.4, .47), hiscorion=(1.3, .45), inkit=(1.25, .55), pistonne=(1.18, .6), boilerheart=(1.45, .56), shenlao=(1.4, .6), cindermaw=(1.6, .57), scorvane=(1.4, .4))  # where the reckoning misses the head
 for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('_')):
     f = d / f'{d.name}.json'
     if not f.exists():
@@ -21,6 +39,7 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         im.thumbnail((640, 640), Image.LANCZOS)
         im.save(d / f'{d.name}_card.webp', quality=88)
         c['card'] = f'{d.name}_card.webp'
+        if near(im, d.name): c['near'] = near(im, d.name)
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
     book = d / 'battle' / 'strips.json'

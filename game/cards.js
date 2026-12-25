@@ -28,14 +28,14 @@ export function createCards(loader, { small = false } = {}) {
   // The front of a monster or a spell. x: { slug, name, level, atk, defense, deck, attribute, card } or { kind, name, deck, trap }
   function front(x) {
     const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
-    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7 || x.kind === 'sign' || x.kind === 'way', body = x.slug || !drawn(x.kind, x.deck); faces.set(key, m); // body: something that stands before a place
-    const own = body ? (DECK[x.deck] ?? ['#666'])[0] : x.trap ? '#9c2f6e' : '#1f8a80', [g1, g2] = x.slug ? ELEMENT[x.attribute] ?? ELEMENT.LIGHT : x.trap ? ['#f3b8d8', '#7a2458'] : ['#b5ede2', '#0f5f5c'];
+    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7, body = x.slug || !drawn(x.kind, x.deck); faces.set(key, m); // body: something that stands before a place
+    const own = x.extra ? '#d89a22' : body || x.kind === 'way' ? (DECK[x.deck] ?? ['#666'])[0] : x.trap ? '#9c2f6e' : '#1f8a80', [g1, g2] = x.slug ? ELEMENT[x.attribute] ?? ELEMENT.LIGHT : x.trap ? ['#f3b8d8', '#7a2458'] : ['#b5ede2', '#0f5f5c'];
     const draw = (far, near, over) => {
       const [l, u, w, h] = ace ? [X(-2.72), Y(4.07), 5.44 * U, 8.14 * U] : [X(-2.44), Y(3.78), 4.88 * U, 6.52 * U], b = g.createLinearGradient(0, 0, W, H); b.addColorStop(0, mixed(own, '#fff', 0.38)); b.addColorStop(0.45, own); b.addColorStop(1, mixed(own, '#000', 0.22)); g.fillStyle = b; g.fillRect(0, 0, W, H);
       g.save(); g.beginPath(); g.roundRect(l, u, w, h, 14); g.clip(); g.fillStyle = g2; g.fillRect(l, u, w, h);
       if (far) { const q = Math.max(w / far.width, h / far.height); g.drawImage(far, W / 2 - (far.width * q) / 2, u + (h - far.height * q) / 2, far.width * q, far.height * q); }
       if (body) { const o = g.createRadialGradient(W / 2, u + h * 0.42, 10, W / 2, u + h * 0.42, h * 0.5); o.addColorStop(0, `${g1}b0`); o.addColorStop(1, `${g1}00`); g.fillStyle = o; g.fillRect(l, u, w, h); }
-      if (near) { const q = Math.min(w / near.width, h / near.height) * (x.slug ? (ace ? 1.06 : 1.12) : 0.8); g.drawImage(near, W / 2 - (near.width * q) / 2, u + (h - near.height * q) / 2 - (ace ? h * 0.05 : h * 0.02), near.width * q, near.height * q); }
+      if (near) { const [z, at] = x.near ?? [1, 0.5], q = Math.min(w / near.width, h / near.height) * (x.slug ? (ace ? 1.06 : 1.12) * z : 0.8); g.drawImage(near, W / 2 - near.width * q * at, u + (h - near.height * q) / 2 - (ace ? h * 0.05 : h * 0.02), near.width * q, near.height * q); }
       const f = g.createLinearGradient(0, Y(-1.0), 0, Y(ace ? -4.1 : -2.74)); f.addColorStop(0, '#0b102400'); f.addColorStop(1, '#0b1024d9'); g.fillStyle = f; g.fillRect(l, Y(-1.0), w, H); g.restore();
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 42px Eczar, Georgia, serif'; g.fillText(short(x), W / 2, Y(ace ? -2.55 : -2.3), w * 0.9);
       const [cx, cy, r] = [X(-2.0), Y(3.23), 0.6 * U], d = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, 2, cx, cy, r); d.addColorStop(0, '#fff'); d.addColorStop(0.4, g1); d.addColorStop(1, g2); g.fillStyle = d; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
