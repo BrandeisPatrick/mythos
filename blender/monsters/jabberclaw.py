@@ -1,182 +1,142 @@
-"""Jabberclaw: a punch ball that grew legs. One claw is a boxing glove, far too big; the other is the punch pad that goes with it."""
+"""Jabberclaw, Bell of the First Round: a boxing ring that has closed round its own bell. Canvas, four padded posts, twelve ropes, and over the canvas a bell of bronze under two
+crossed arches. Its boast: whoever hears the first stroke is already between the ropes."""
 import os
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
-from sports import *
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
+from sports_things import *
 
-m = Monster('jabberclaw', 'Jabberclaw, Bell of the First Round', deck='Sports', role='small', attribute='EARTH', type='Beast', level=3,
-            atk=1300, defense=1900, accent=ORANGE, range='melee', reach=3.5,
-            lore='The gym closed, the lights went out, and the lost gloves in the corner began to spar. By morning they had found legs, a temper and the key.')
-m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, 0, .70), (0, 0, 1.05), 'root')
-LEGS, KN = [('a', -30, .98), ('b', 12, 1.06), ('c', 54, .98)], {}
-for k, an, far in LEGS:
-    c, s = math.cos(math.radians(an)), math.sin(math.radians(an))
-    KN[k] = [(.38 * c, .34 * s, .62), (.76 * c, .74 * s, .86), (far * c, far * s, .26)]
-quad(m, KN)
-SH, EL, WR = np.array((.42, -.30, .72)), np.array((.74, -.50, .70)), np.array((.78, -.86, .92))
-m.chain('arm', [SH, EL, WR], 'hips', '.L')
-m.bone('hand.L', WR, WR + (0, -.3, 0), 'arm2.L')
-m.bone('thumb.L', WR + (-.10, -.20, -.10), WR + (-.22, -.44, -.08), 'hand.L')
-m.mirror_bones()
-m.bone('fx_burst', (0, -3.3, 1.0), (0, -3.3, 1.4), 'root')
-m.bone('fx_ring', (0, -3.3, 1.0), (0, -3.3, 1.4), 'root')
-m.bone('fx_ward', (0, -2.0, 1.0), (0, -2.0, 1.4), 'root')
-
-# ---- the punch ball
-B, C = (.56, .50, .43), np.array((0, .06, .93))
+c = Thing('jabberclaw', 'Jabberclaw, Bell of the First Round', H=2.9, role='small', attribute='EARTH', level=3, atk=1300, defense=1900, accent='#ffd27a', range='melee', reach=3.5,
+          lore='The gym was sold, the lights went out, and nobody took the ring down. It still rings for the first round every night, and it has never had to ring for the second.')
+c.bone('body', (0, 0, .30), (0, 0, .7), 'root')
+B, PX, TOP = 1.20, 1.02, .46                                                 # half the platform, where the posts stand, height of the canvas
 
 
-def ball_(t):
-    x, y, z = t.wx - C[0], t.wy - C[1], t.wz - C[2]
-    tone(t)
-    a, r = np.arctan2(x / B[0], -y / B[1]), np.hypot(x, y)
-    e = 2 * np.pi / 8
-    d = ((a / e + .5) % 1 - .5) * e * np.maximum(r, .03)
-    p = np.floor(a / e + .5) % 2
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.1, INK), (1, STEEL)]), t.soft(np.where(p > .5, .5 * e * r - np.abs(d), -1.), .004) * t.soft(r - .20, .006))      # every other panel ink
-    t.paint(CHALK, t.soft(.20 - r, .004) * t.soft(z, .02)).paint(INK, t.band(r, .20, .018, .003) * t.soft(z, .02))
-    t.paint(INK, np.maximum(t.shape([(-.40, .885), (-.2, .80), (0, .775), (.2, .80), (.40, .885), (.30, .97), (0, .92), (-.30, .97)], 'front'), 0))
-    seam(t, (np.abs(d) - .5 * e * r), z * 1.3 + r, t.soft(r - .22, .02))
-    seam(t, (z + .10) * 1.0, a * .5, 1., None)
-    t.light(.25, t.band(z, .20, .10, .06), '#fff0d0')
-    number(t, '1', (0, .88), .30, 'back')
+def skirt(t):
+    navy(t)
+    x = np.abs(t.n[:, 0]) > np.abs(t.n[:, 1])
+    u = np.where(x, t.wy, t.wx)
+    side = np.maximum(np.abs(t.n[:, 0]), np.abs(t.n[:, 1])) > .7
+    k = np.cos(u / .15 * 2 * np.pi)
+    t.shade(.35, smoothstep(k, .2, -.9) * side, NV_LO).raise_(.010, k * side)
+    e = t.soft(.058 - np.abs(((u / .30) % 1) - .5) * .30 * 1.0 - np.abs(t.wz - .21) * .55) * side
+    ivory(t, e)
+    gold(t, np.maximum(t.band(t.wz, .055, .035), t.band(t.wz, .365, .025)) * side)
+    shine(t, .8)
 
 
-bd = ball(B, 48, 26).move(*C)
-m.add(hide(bd, ball_), 'hips')
-# laces over the crown, a mouth guard in front, two punch balls on stalks for eyes
-ls = [tube([(x * .15, C[1] + .02 + i * .115, C[2] + B[2] * math.sqrt(1 - ((.02 + i * .115) / B[1]) ** 2 - (x * .15 / B[0]) ** 2) + .012) for x in (-1, -.5, 0, .5, 1)], [.018, .029, .031, .029, .018], 8, 2) for i in range(-2, 3)]
-m.add(cloth_(join(ls), lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (.1, CHALK), (1, '#ffffff')]))), 'hips')
-q = np.linspace(math.radians(-44), math.radians(44), 9)
-gd = tube([(B[0] * .97 * math.sin(a), C[1] - B[1] * .97 * math.cos(a), .835 + .10 * abs(math.sin(a)) ** 1.5) for a in q], [(.02, .03)] + [(.045, .075)] * 7 + [(.02, .03)], 12, 2)
+def canvas(t):
+    x, y = t.wx, t.wy
+    r = np.hypot(x, y)
+    n = t.noise(.07, 4, 2)
+    t.paint(t.ramp(n * .2 + .5, [(0, '#c5b69e'), (1, IV_HI)])).raise_(.003, np.sin(x * 260) * np.sin(y * 260))
+    navy(t, t.soft(.60 - r))
+    gold(t, np.maximum(t.soft(.014 - np.abs(r - .60)), t.soft(.008 - np.abs(r - .645))))
+    a = np.arctan2(x, -y)
+    s = np.abs((a / (2 * np.pi) * 8) % 1 - .5) * 2
+    gold(t, t.soft(.16 + .32 * np.clip(s - .5, 0, .5) * 2 - r))
+    e = np.minimum(1.06 - np.abs(x), 1.06 - np.abs(y))
+    orange(t, t.soft(.030 - np.abs(e - .02)))
+    t.shade(.35, smoothstep(.16 - e, 0, .16), '#5a3a4a').shade(.4, t.hollow, '#3a2038')
 
 
-def guard_(t):
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (0, CHALK), (1, '#ffffff')]))
-    k = t.stripes(t.wx, .105, .10, soft=.006)
-    t.shade(.55, np.maximum(k, t.band(t.wz - .10 * np.abs(t.wx / B[0]) ** 1.5, .835, .016, .005)), INK)
+put(c, firm(block((2 * B, 2 * B, .40), 1.03, .045, 2), 3).move(0, 0, .20), skirt, 'body', 'cloth')
+put(c, firm(block((2 * B + .10, 2 * B + .10, .09), 1., .03, 2), 3).move(0, 0, .415), solid(gold), 'body', 'metal')
+put(c, firm(block((2.26, 2.26, .05), 1., .014, 1), 3).move(0, 0, TOP + .003), canvas, 'body', 'cloth')
+
+# ---------------------------------------------------------------- posts and pads
+for i, (x, y) in enumerate(((1, -1), (1, 1), (-1, 1), (-1, -1))):
+    col = orange if i % 2 == 0 else navy
+    at_ = A(x * PX, y * PX, 0)
+    put(c, lathe([(0, TOP), (.115, TOP), (.12, TOP + .05), (.072, TOP + .10), (.066, 1.62), (.10, 1.66), (.105, 1.74), (.06, 1.80), (.0, 1.81)], 20, 1, 50).move(*at_), solid(gold), 'body', 'metal')
+    q = -unit(A(x, y, 0))
+
+    def pad(t, col=col):
+        hide(t, *(((OR_LO, OR, OR_HI),) if col is orange else ((NV_LO, NV, NV_HI),)))
+        k = np.abs(((t.wz - .60) / .30) % 1 - .5) * .30
+        t.shade(.6, t.soft(.008 - k), '#1a0810').raise_(.014, smoothstep(k, 0, .06))
+        ivory(t, np.maximum(t.band(t.wz, .66, .035), t.band(t.wz, 1.49, .035)))
+        light(t, .8, '#2a1030', .7, .10)
+    g = tube([(0, 0, .58), (0, 0, .62), (0, 0, 1.08), (0, 0, 1.53), (0, 0, 1.57)], [(.13, .085), (.165, .115), (.165, .115), (.165, .115), (.13, .085)], 20, 3, cap='flat', up=tuple(q), sharp=60)
+    put(c, g.move(*(at_ + q * .10)), pad, 'body', 'skin')
+
+# ---------------------------------------------------------------- the ropes: three on every side, each side swings about its middle
+SIDE = [((0, -1, 0), 'f'), ((1, 0, 0), 'l'), ((0, 1, 0), 'b'), ((-1, 0, 0), 'r')]
 
 
-m.add(cloth_(gd, guard_), 'hips')
-E_ = np.array((.21, -.40, 1.50))
-m.add(hide(tube([(.15, -.20, 1.18), (.18, -.32, 1.32), tuple(E_)], [.075, .055, .05], 12, 4), bandage(1.1, 1.5)), 'hips', mirror=True)
+def rope(t):
+    k = np.round((t.wz - .84) / .25)
+    ivory(t)
+    navy(t, (k == 1) * 1.)
+    a = np.arctan2(t.wz - .84 - k * .25, np.where(np.abs(t.n[:, 0]) > np.abs(t.n[:, 1]), t.n[:, 0], t.n[:, 1]))
+    u = np.where(np.abs(t.wx) > .99, t.wy, t.wx)
+    w = np.abs((u / .075 + a / (2 * np.pi)) % 1 - .5) * 2
+    t.shade(.5, smoothstep(w, .72, 1), '#4a2a38').raise_(.006, 1 - w)
+    gold(t, t.soft(np.abs(u) - .80) * t.soft(.86 - np.abs(u)))
+    light(t, .85, '#2a1038', .5, .08)
 
 
-def eyeball(t):
-    tone(t)
-    z = t.wz - E_[2]
-    t.paint(INK, t.soft(.062 - np.abs(z - .01), .004) * t.soft(E_[1] + .05 - t.wy, .004)).paint(CHALK, t.band(z, .085, .022, .004))
+for n, s in SIDE:
+    n = A(*n)
+    e = np.cross((0, 0, 1), n)
+    m0 = n * PX + A(0, 0, 1.09)
+    c.bone('rope' + s, m0, m0 + n * .3, 'body')
+    R_ = [tube([n * PX + e * u + A(0, 0, z) for u in np.linspace(-PX, PX, 19)], .036, 7, 1, sharp=180) for z in (.84, 1.09, 1.34)]
+    g = fresh(join(R_))
+    w = np.clip(1 - np.abs(g.v @ e) / (PX - .06), 0, 1) ** .9
+    c.bend(g.use('cloth').surface('smooth').brush(rope), **{'rope' + s: w, 'body': 1 - w})
+
+# ---------------------------------------------------------------- two crossed arches, the bell between them
+for x, y in ((1, 1), (1, -1)):
+    P = [A(x * PX, y * PX, 1.74), A(x * PX * 1.02, y * PX * 1.02, 2.10), A(x * .80, y * .80, 2.52), A(x * .40, y * .40, 2.76), A(0, 0, 2.83)]
+    P = P + [p * A(-1, -1, 1) for p in P[-2::-1]]
+    put(c, tube(P, [(.055, .070)] * 9, 8, 4, up=(x, -y, 0), sharp=60), lambda t: (navy(t), gold(t, t.soft(.030 - np.abs((t.z % .55) - .27))), shine(t, .9)), 'body', 'metal')
+put(c, lathe([(0, 2.72), (.13, 2.73), (.17, 2.80), (.13, 2.90), (.05, 2.95), (.035, 3.06), (.075, 3.13), (.05, 3.21), (0, 3.24)], 28, 3, 180), solid(gold), 'body', 'metal')
+HB = A(0, 0, 2.74)
+c.bone('bell', HB, HB - A(0, 0, .5), 'body')
 
 
-eb = ball(.165, 22, 14).move(*E_)
-m.add(hide(eb, eyeball), 'hips', mirror=True)
-fc = (.26, -1, .10)
-ep, en = land(eb, E_ + (.02, -.1, .01), fc)
-eyes(m, 'hips', ep + en * .003, tuple(en), .115, -20, socket=1.02, wide=.55)
-lid_ = tube([(E_[0] - .15, E_[1] - .09, E_[2] + .075), (E_[0], E_[1] - .14, E_[2] + .125), (E_[0] + .16, E_[1] - .05, E_[2] + .155)], [.024, .044, .024], 10, 4)
-m.add(cloth_(lid_, lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (.1, CHALK), (1, '#ffffff')]))), 'hips', mirror=True)
-
-# ---- legs of bandage
-for k, an, far in LEGS:
-    p = KN[k]
-    m.add(hide(rope([p[0], p[1], np.array(p[1]) * .45 + np.array(p[2]) * .55, p[2]], [.08, .105, .085, .07], 6, 0, 0), bandage(.25, .95)), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
-    c, s = math.cos(math.radians(an)), math.sin(math.radians(an))
-    tip = tube([np.add(p[2], np.subtract(p[1], p[2]) * .10), p[2], (far * c * 1.05, far * s * 1.05, .12), (far * c * 1.07, far * s * 1.07, 0)], [.062, .088, .07, .012], 14, 4)
-    m.add(cloth_(tip, rubber()), f'{k}3.L', mirror=True)
-
-# ---- the gloves
-ar = rope([SH - (.12, -.12, 0), SH, EL, WR + (0, .06, 0)], [.08, .125, .115, .10], 6, 0, 0)
-m.add(hide(ar, bandage(.5, 1.0)), bones=['arm1.L', 'arm2.L'], power=8, mirror=True)
+def bell(t):
+    copper(t, lit=False)
+    t.paint(t.ramp(t.n[:, 2] * .7 - t.n[:, 1] * .2, [(-.9, '#6a3a16'), (0, '#c98a3a'), (.9, '#ffdf9a')]))
+    a, r = np.arctan2(t.wx, -t.wy), np.hypot(t.wx, t.wy)
+    for z, w in ((1.70, .025), (1.76, .012), (2.18, .020), (2.23, .010)):
+        t.paint(BRASS_HI, t.band(t.wz, z, w)).raise_(.008, t.band(t.wz, z, w))
+    navy(t, t.band(t.wz, 1.90, .15))
+    u = ((a / (2 * np.pi) * 12) % 1 - .5) * 2 * np.pi / 12 * r
+    gold(t, t.soft(.055 - np.abs(u) * .9 - np.abs(t.wz - 1.90)))
+    gold(t, np.maximum(t.band(t.wz, 1.815, .014), t.band(t.wz, 1.985, .014)))
+    t.shade(.6, (t.n[:, 2] < -.2) * t.soft(.50 - r), '#2a0e08')
+    light(t, .9, '#5a1a18', .7, .10)
 
 
-def glove(t):
-    side_ = np.where(t.wx > 0, 1, -1)
-    k_ = np.where(t.wx > 0, 1.05, 1.8)                                       # the two gloves differ in size
-    x, y, z = (t.wx - side_ * WR[0]) / k_, (t.wy - WR[1]) / k_, (t.wz - WR[2]) / k_
-    tone(t)
-    seam(t, z - .02 - .10 * np.sin((y + .1) * 4), y, smoothstep(np.abs(t.n[:, 0]), .2, .5))
-    f = t.soft(.24 + y, .004)                                               # fold over the knuckles
-    t.shade(.35, t.band(y, -.40, .03, .02) * smoothstep(t.n[:, 2], .1, .6), DUSK)
-    t.light(.22, smoothstep(t.n[:, 2] - t.n[:, 1] * .4, .8, 1.1), '#fff0d0')
-    kickoff(t, (0, 0), .10, 'top', on=(-x, -(y + .26), t.wz))
-    t.paint(CHALK, t.band(y, -.02, .05, .004)).paint(INK, t.band(y, -.055, .018, .003))
+put(c, lathe([(0, 2.42), (.40, 2.0), (.46, 1.70), (.50, 1.58), (.555, 1.54), (.60, 1.555), (.60, 1.60), (.53, 1.70), (.485, 1.88), (.455, 2.10), (.41, 2.28), (.30, 2.42), (.14, 2.49), (.09, 2.52), (.085, 2.62), (0, 2.66)], 52, 3, 60), bell, 'bell', 'metal')
+c.bone('clapper', (0, 0, 2.30), (0, 0, 1.8), 'bell')
+put(c, lathe([(0, 1.36), (.07, 1.37), (.115, 1.44), (.115, 1.51), (.06, 1.60), (.030, 1.70), (.028, 2.30), (0, 2.31)], 20, 2, 180), lambda t: t.paint(t.ramp(t.wz, [(1.36, '#fff6d8'), (1.6, '#ffce6a'), (1.9, '#c0701c')])), 'clapper', 'glow:#ffdc90')
 
-
-mt = fuse([ball((.225, .27, .235), 22, 14).move(.02, -.32, .06), ball((.19, .20, .20), 18, 12).move(.02, -.12, .02), ball((.20, .17, .19), 18, 12).move(.03, -.47, .0),
-           tube([(0, .02, 0), (0, -.1, 0)], [.13, .17], 16, 3)], .03, 6, 2600).move(*WR)
-m.add(hide(mt, glove), 'hand.L', mirror=True)
-th = fuse([tube([(-.06, -.14, -.10), (-.19, -.26, -.13), (-.24, -.42, -.10), (-.18, -.56, -.05)], [.10, .118, .11, .075], 16, 4)], .026, 4, 900).move(*WR)
-
-
-def thumb(t):
-    tone(t)
-    seam(t, (t.wz - WR[2]) / np.where(t.wx > 0, 1.05, 1.8) + .115, t.wy, smoothstep(np.abs(t.n[:, 0]), .2, .5))
-
-
-m.add(hide(th, thumb), 'thumb.L', mirror=True)
-cf = lathe([(.115, 0), (.155, .0), (.168, .02), (.162, .14), (.172, .23), (.16, .25), (.11, .25)], 32, 2)
-
-
-def cuff(t):
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (0, CHALK), (1, '#ffffff')]))
-    a = np.arctan2(t.x, -t.y)
-    for z in (.045, .205):
-        t.paint(INK, t.band(t.z, z, .026, .003))
-    laces(t, a * .16, t.z - .125, 2, .075, .10, .036, smoothstep(np.abs(a), 1.2, .8))
-    t.shade(.4, t.hollow, INK)
-
-
-m.add(cloth_(cf, cuff).aim(WR + (0, .19, -.03), (0, -1, .10), (0, 0, 1)), 'hand.L', mirror=True)
-
-for p_ in m.parts:                                                           # gloves are always too big for the one who wears them
-    if p_.w[1][0][:4] in ('hand', 'thum'):
-        c_ = WR * (1 if p_.w[1][0][-1] == 'L' else -1, 1, 1)
-        p_.v = c_ + (p_.v - c_) * (1.05 if p_.w[1][0][-1] == 'L' else 1.8)            # one hand for the jab, one for the knock-out
-
-# the left claw is a punch pad: a thick curved cushion on a strap
-m.parts = [p_ for p_ in m.parts if not (p_.w[1][0] in ('hand.L', 'thumb.L') and p_.w[1][0] == 'thumb.L') and not (p_.w[1][0] == 'hand.L' and p_.art is glove)]
-aa = np.linspace(0, 2 * np.pi, 40, endpoint=False)
-o_ = np.stack([.29 * np.sign(np.cos(aa)) * np.abs(np.cos(aa)) ** .75, .36 * np.sign(np.sin(aa)) * np.abs(np.sin(aa)) ** .75], 1)
-pd_ = plate(o_, .15, .05, 5).bend_x(.75).move(*(WR + (0, -.24, .06)))
-
-
-def pad_(t):
-    x, z, y = t.wx - WR[0], t.wz - WR[2] - .06, t.wy
-    front = smoothstep(-t.n[:, 1], .45, .7)
-    tone(t, '#0c1122', INK, STEEL, '#070a14')
-    e = np.maximum(np.abs(x) - .215, np.abs(z) - .285)
-    t.paint(CHALK, t.band(e, .0, .030, .004) * front)
-    kickoff(t, (0, .0), .175, 'front', on=(x, y, z))
-    t.paint(ORANGE, t.soft(.05 - np.abs(z), .004) * (1 - front) * smoothstep(t.n[:, 1], .2, .5))
-
-
-m.add(hide(pd_, pad_), 'hand.L')
-
-burst(m, 'fx_burst', (0, -3.3, 1.0), 16, .95, .07, CONFETTI)
-rings(m, 'fx_ring', (0, -3.3, 1.0))
-net(m, 'fx_ward', (0, -2.0, 1.0), 2.0, 1.5)
-
-# ---- moves
-H = lambda s, up=.1, inn=.2: ((0, up, 1), (-s * inn, -1, up))
-B_ = dict(out=(1, .5, -.4), hold=0)
-FEET = {k: ((far * math.cos(math.radians(an)), far * math.sin(math.radians(an)), .26), (-far * math.cos(math.radians(an)), far * math.sin(math.radians(an)), .26)) for k, an, far in LEGS}
-st = plant(m, {'hips': dict(rot=(-7, 0, -6), loc=(0, 0, .02))}, FEET, (.5, 0, 1), 0)
-m.stance(P(m, st, L=(1.00, -.80, 1.04), R=(-1.02, -.70, .86), hand_L=H(1, .15), hand_R=H(-1, .1), **B_))
-pin(m, KN)
-bob = lambda dz, l, r: P(m, {'hips': dict(loc=(0, 0, dz))}, L=l, R=r, hand_L=H(1, .15), hand_R=H(-1, .1), **B_)
-m.clip('idle', 60, {15: bob(.035, (1.00, -.82, 1.08), (-1.02, -.67, .89)), 30: bob(-.025, (.98, -.78, .99), (-1.04, -.72, .83)), 45: bob(.035, (1.02, -.78, 1.07), (-1.00, -.72, .91))}, loop=True)
-open_ = lambda a: {'thumb.L': (0, 0, -a), 'thumb.R': (0, 0, a)}
-hop = {f'{k}{s}': {9: (0, 0, 0), 13 + i: (0, -.6, .20), 16 + i: (0, -1.05, 0), 34: (0, -1.05, 0), 40 + i: (0, -.5, .12), 46 + i: (0, 0, 0)} for i, k in enumerate(KN) for s in 'LR'}
-S = lambda y, z, turn, l, r, a=0: {**P(m, {'hips': dict(loc=(0, y, z), rot=(4, 0, turn))}, L=l, R=r, hand_L=H(1, 0, .1), hand_R=H(-1, 0, .1), **B_), **open_(a)}
-m.clip('attack', 58, {9: S(.22, -.08, -14, (.62, -.70, 1.02), (-1.05, .10, .90), 10), 15: S(-.85, .03, -22, (.10, -2.05, 1.05), (-1.10, -.55, .90)), 18: S(-1.0, -.02, 0, (.55, -1.75, 1.0), (-.70, -1.35, .95)),
-                      21: S(-1.08, -.05, 24, (.90, -1.45, 1.0), (-.08, -2.12, 1.02)), 30: S(-1.10, -.05, 25, (.90, -1.45, 1.0), (-.08, -2.14, 1.01)), 42: S(-.4, .02, 4, (.78, -1.35, 1.08), (-.95, -1.05, .92))},
-       fx=[dict(bone='fx_burst', start=20, peak=28, hold=29, end=37), dict(bone='fx_ring', start=20, peak=26, hold=27, end=33)], hit=21, ik=hop)
-up = lambda y: P(m, {'hips': dict(loc=(0, y, -.16), rot=(8, 0, 6))}, L=(.62, -.80 + y, .98), R=(-.36, -.80 + y, .90), hand_L=((-.15, -.3, 1), (-.1, -1, -.3)), hand_R=((.15, -.3, 1), (.1, -1, -.3)), **B_)
-m.clip('defend', 54, {8: up(0), 20: up(.12), 38: up(.02)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=38, end=46)], guard=(8, 40))
-low = P(m, {'hips': dict(loc=(0, 0, -.30), rot=(6, 0, 6))}, L=(.48, -.88, .45), R=(-.75, -.62, .62), hand_L=H(1, 0), hand_R=H(-1, 0), **B_)
-beat = lambda x: P(m, {'hips': dict(loc=(0, .03, .08), rot=(-12, 0, 4))}, L=(x, -.80, 1.42), R=(-x - .18, -.66, 1.36), hand_L=((-.3, .2, 1), (-.8, -1, 0)), hand_R=((.3, .2, 1), (.8, -1, 0)), **B_)
-m.clip('summon', 60, {0: low, 13: low, 25: beat(1.0), 30: beat(.62), 36: beat(.92), 41: beat(.62), 47: beat(.70)})
-
+# ---------------------------------------------------------------- light of the moves
+HIT = A(0, -3.5, 1.0)
+c.fx_ring('fx_hit', HIT, (0, -1, 0), 1.2, .24, marks=0)
+c.fx_sparks('fx_spark', HIT, 1.4, 12, .14)
+for i in range(2):
+    c.fx_ring(f'fx_toll{i}', (0, 0, 1.75), (0, 0, 1), 1.0, .16, up=(0, -1, 0), marks=0)
+c.fx_ring('fx_wall', (0, -1.75, 1.2), (0, -1, 0), 1.45, .2, marks=0)
+c.fx_ring('fx_floor', (0, 0, .05), (0, 0, 1), 1.7, .2, up=(0, -1, 0), marks=0)
+c.ready()
+b = lambda y=0, z=0, x=0, r=0: {'body': dict(rot=(x, r, 0), loc=(0, y, z))}
+swing = lambda k, q=1.9: merge({f: {'bell': (v, 0, 0)} for f, v in k.items()}, {f + 3: {'clapper': (-v * q * .5, 0, 0)} for f, v in k.items() if f < max(k)}, {0: {'clapper': (0, 0, 0)}, max(k): {'clapper': (0, 0, 0)}})
+OUT = dict(f=A(0, -1, 0), l=A(1, 0, 0), b=A(0, 1, 0), r=A(-1, 0, 0))
+ropes = lambda k, who='flbr': merge(*[{f: {'rope' + s: dict(loc=tuple(OUT[s] * v))} for f, v in k.items()} for s in who])
+c.play('idle', 96, swing({0: 0, 12: 5, 36: -5, 60: 5, 84: -5, 96: 0}), ropes({0: 0, 24: .03, 48: 0, 72: .03, 96: 0}), {0: b(), 96: b()}, loop=True)
+H, L = 32, 90
+c.play('attack', L, {0: b(), 10: b(.10, -.02, -4), 15: b(.12, -.02, -5), 23: b(-1.1, 1.15, 14), 29: b(-1.78, .62, 38), H: b(-1.80, .05, 9), H + 4: b(-1.80, .16, 4), H + 8: b(-1.80, 0, 0), 60: b(-1.80), 70: b(-.9, .7, -8), 80: b(0, 0, 0), 84: b(0, .04), L: b()},
+       ropes({0: 0, 12: -.32, 16: -.36, 26: .45, H: 1.25, H + 5: -.30, H + 11: .18, H + 17: -.08, 60: 0, L: 0}, 'f'), ropes({0: 0, 14: -.12, H: .25, H + 6: -.12, H + 12: .06, 60: 0, L: 0}, 'lbr'),
+       swing({0: 0, 15: 30, 26: -34, H + 1: 38, H + 10: -34, H + 19: 26, H + 28: -16, 72: 9, L: 0}),
+       c.show('fx_toll0', (H, .4, A(0, -1.8, 0)), (H + 14, 2.0, A(0, -1.8, 0)), (H + 18, (2.2, 2.2, .01), A(0, -1.8, 0))), c.show('fx_hit', (H, .3), (H + 7, 1.25), (H + 13, 1.6), (H + 18, .01)), c.show('fx_spark', (H, .3), (H + 8, 1.25), (H + 17, .5)), hit=H)
+# the ropes take the blow and give it back
+c.play('defend', 64, {0: b(), 9: b(.05, -.03, -6), 44: b(.05, -.03, -6), 58: b(-.03), 64: b()}, ropes({0: 0, 9: .42, 13: .36, 24: .36, 27: -.10, 32: .44, 37: .34, 44: .36, 52: -.08, 58: .04, 64: 0}, 'f'), ropes({0: 0, 10: .14, 44: .14, 64: 0}, 'lbr'),
+       swing({0: 0, 9: 14, 27: 14, 33: -12, 44: 8, 64: 0}), c.show('fx_wall', (9, .2), (15, 1.1), (18, 1.), (44, 1.), (50, .1)), guard=(12, 44))
+L = 84
+c.play('summon', L, {0: b(0, 5.6), 17: b(0, 0), 21: b(0, .16), 26: b(0, 0), L: b()}, ropes({0: .2, 17: .30, 23: -.22, 30: .14, 38: -.07, 48: 0, L: 0}), swing({0: 0, 17: 0, 25: 32, 35: -30, 45: 24, 55: -16, 66: 8, L: 0}),
+       c.show('fx_floor', (17, .3), (28, 1.25), (36, 1.6), (41, .02)), c.show('fx_toll0', (28, .4), (42, 1.7), (47, (1.9, 1.9, .01))), c.show('fx_toll1', (38, .4), (52, 1.7), (57, (1.9, 1.9, .01))))
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=14, zoom=.95))
+    c.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=10, zoom=1.07, shift=(-.029, -.072)))
