@@ -603,7 +603,7 @@ function offer() {
   const b = $('again'); if (pal && gone) $('why').textContent = gone; b.disabled = pal && !!link && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = !link ? 'New link' : wish[0] ? 'Waiting' : 'Rematch';
   if (pal && link && d.winner !== null && wish[0] && wish[1]) { const seed = (Math.imul(d.seed, 48271) + 11) >>> 1; link.fresh(seed); begin(names[ME], names[1 - ME], seed, ME); }
 }
-const star = (n) => fused[n].at(-1) ?? decks[n].at(-1); // the monster a deck shows itself with
+const star = (n) => fused[n].findLast((c) => HEAD[c.slug]) ?? decks[n].at(-1); // the monster a deck shows itself with: its largest, or a fused one whose portrait is set (HEAD)
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
 function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
