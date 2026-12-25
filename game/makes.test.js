@@ -87,6 +87,9 @@ test('once a turn a card goes for the ingredient that is missing', () => {
   const { d, c } = cook(['loafric', 'loafric'], []), as = id(d, 'mantamelt'), n = count(d), need = d.me.hand[1]; assert.deepEqual(d.spare(d.me.extra.find((y) => y.id === as)).map((y) => y.id), [c.id, d.me.hand[2].id]); refused(d, { a: 'trade', id: need.id, as }); refused(d, { a: 'trade', id: 1, as }); refused(d, { a: 'trade', id: c.id });
   const ev = d.do({ a: 'trade', id: d.me.hand[2].id, as }); assert.deepEqual(kinds(ev), ['style', 'drop', 'draw']); assert.equal(ev[2].card.slug, 'emmentail'); assert.deepEqual(can(d), ['mantamelt']); assert.equal(count(d), n); refused(d, { a: 'trade', id: c.id, as: id(d, 'clubossus') }); d.finish(); d.finish(); assert.ok(d.spare(d.me.extra.find((y) => y.slug === 'clubossus')).length); d.me.back[4] = null; assert.equal(d.spare(d.me.extra.find((y) => y.slug === 'clubossus')).length, 0, 'only with the spell on the table');
 });
+test('with everything there but the recipe, the swap brings the recipe', () => {
+  const { d } = cook(['loafric', 'emmentail', 'emmentail'], []); d.me.hand.shift(); const c = d.me.extra.find((x) => x.slug === 'mantamelt'); assert.equal(d.wanted(c), 'make'); const ev = d.do({ a: 'trade', id: d.me.hand[2].id, as: c.id }); assert.equal(ev[2].card.kind, 'make'); assert.deepEqual(can(d), ['mantamelt']);
+});
 test('the cook swaps what it has twice, and serves', () => {
   const { d } = cook(['loafric', 'loafric'], []); d.minds = [reply, reply]; d.me.summoned = true; for (let i = 0; i < 6 && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } assert.ok(d.side[0].field.some((m) => m && d.info(m).role === 'recipe'));
 });
