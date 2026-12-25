@@ -103,7 +103,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #side{position:absolute;right:calc(var(--gap) + var(--sr));bottom:calc(var(--gap) + var(--sb));z-index:3;transition:opacity var(--quick),visibility var(--quick)}
 #end{position:relative;display:grid;place-items:center;min-width:124px;height:52px;padding:0 24px;border-radius:99px;font-weight:700;font-size:var(--body);line-height:1;white-space:nowrap;color:var(--dim);background:#ffffff8f;transition:scale var(--quick),background .2s ease-out,color .2s ease-out,box-shadow .2s ease-out}
 #end::before{content:"";grid-area:1/1;width:24px;height:24px;background:currentColor;-webkit-mask:var(--i-wait) center/contain no-repeat;mask:var(--i-wait) center/contain no-repeat}#end span{grid-area:1/1;visibility:hidden}
-.yours #end{color:var(--ink);background:#fff;box-shadow:0 0 0 3px var(--f),var(--lift)}.yours #end::before{display:none}.yours #end span{visibility:visible}.yours.done #end{color:var(--ft);background:var(--f)}/* nothing left to do: it is filled */
+.yours #end{color:var(--ink);background:#fff;box-shadow:0 0 0 3px var(--f),var(--lift)}.yours #end::before{display:none}.yours #end span{visibility:inherit}.yours.done #end{color:var(--ft);background:var(--f)}/* nothing left to do: it is filled */
 #end:disabled{cursor:default;pointer-events:none}#end.soon{color:var(--ft)!important;background:var(--f)!important}
 
 /* ------------------------------------------------------------ hand: held like cards, a little fanned, one over the other. --room: how much there is of the screen; --t: how far a card is from the middle */
