@@ -30,7 +30,7 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | solenake | **new** serpent of the winding | 3, 1400 / 1300 | one unbroken snake wound as an electric coil round a core of light | light runs up the winding, then it strikes |
 | repulsar | **draft winner** Forge of the First Star | 6, 2600 / 2000, melee | UPRIGHT JAWS: two crowns of steel teeth, a star between | opens over the enemy and slams shut |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
-| polarion | **new** dragon of two poles, on the card Axivorn | 8, 3000 / 2600 | one long curve of plated steel, head and tail tip as poles, an arc of light closes the ring | the arc breaks into a beam; the ace |
+| polarion | **draft winner** Axivorn, Dragon of Sixteen Swords | 8, 3000 / 2600, ranged | WINGED DRAGON: every feather is a sword | the swords fly as one volley, stand as a wall, rain down at the summon and fall at the defeat; the ace |
 | omnistar | **draft winner** Monadron, the Swallowed Star | 7, 3000 / 2500, ranged | RINGS: three blade rings round a black sun | the rings stand in one line and it gives back all light as one ray |
 
 Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, tyrannode. Nothing is removed by this deck.
