@@ -1,5 +1,5 @@
-"""Blottle, Imp of the Last Drop: an inkwell on a closed book, and the ink has come out to look. One smooth body of violet ink with horns, a cork for a hat, two long
-arms and a quill that it uses as a spear (decks/magician.py)."""
+"""Blottle, Imp of the Last Drop: an inkwell on a closed book, and the ink has come out to look. One smooth body of violet ink, a pen
+nib for a beak, two quills laid back like the ears of an owl, a cork for a hat, two long arms and a quill that it uses as a spear (decks/magician.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -69,19 +69,19 @@ def inkp(t):
     t.paint(D3, s * smoothstep(t.n[:, 2], -.1, .4) * .8)
     x, zz = np.abs(t.wx), z - HD[2]
     f = smoothstep(-t.n[:, 1], .05, .3) * (z > 1.32)
-    yc = -.115 + .55 * x ** 2; h = .050 * np.sqrt(np.clip(1 - (x / .185) ** 2, 0, 1))
-    mth = t.soft(h - np.abs(zz - yc)) * f
-    t.paint(INKV, t.soft(h + .016 - np.abs(zz - yc)) * f * (x < .20)).paint(C2, mth)
-    t.paint(INKV, mth * np.maximum(t.soft(.0065 - (.5 - np.abs(((x + .026) / .052) % 1 - .5)) * .052), t.soft(.005 - np.abs(zz - yc))))
+    t.paint(INKV, t.soft(.125 - np.hypot(x, (zz + .062) * 1.15)) * f)       # the ink is darkest where the nib comes out of it
+    for i in range(3):                                                       # and runs from the corners of the eyes
+        t.paint(D0, t.soft(.011 - np.abs(x - .150 - .026 * i)) * t.soft(zz + .10 + .035 * i) * (zz < .0) * f)
     star_sign(t, t.wx, z - 1.06, .10, (t.wy < 0) * 1.0)
 
 
-parts = [tube([(0, .02, .66), (0, .03, .82), (0, .01, 1.04), (0, -.03, 1.28), (0, -.05, 1.42)], [(.165, .165), (.170, .165), (.205, .180), (.135, .130), (.12, .12)], 24, 5), ball((.255, .225, .215), 26, 16).move(*HD)]
+parts = [tube([(0, .02, .66), (0, .03, .82), (0, .01, 1.04), (0, -.03, 1.28), (0, -.05, 1.42)], [(.165, .165), (.170, .165), (.205, .180), (.135, .130), (.12, .12)], 24, 5), ball((.225, .225, .205), 26, 16).move(*HD),
+         tube([HD + A(0, .04, .04), HD + A(0, .22, .10), HD + A(0, .38, .07), HD + A(0, .50, -.05)], [.185, .135, .065, .010], 18, 5)]
 for q in (1, -1):
     f = A(q, 1, 1)
     parts += [tube([AR[0] * f + A(-q * .06, 0, .02), (AR[0] + AR[1]) / 2 * f, AR[1] * f, (AR[1] + AR[2]) / 2 * f, AR[2] * f], [.075, .056, .055, .058, .050], 14, 5),
               ball((.075, .085, .065), 14, 9).move(*(AR[2] * f + A(q * .01, -.07, 0))),
-              tube([HD + A(q * .13, 0, .13), HD + A(q * .22, .02, .26), HD + A(q * .25, -.02, .40), HD + A(q * .20, -.07, .48)], [.075, .055, .032, .008], 12, 5)]
+              ]
     for i, x in enumerate((-.045, .0, .045)):
         parts.append(tube([AR[2] * f + A(q * .01 + x, -.10, .02), AR[2] * f + A(q * .01 + x * 1.2, -.19, .015), AR[2] * f + A(q * .01 + x * 1.2, -.20, -.055)], .023, 8, 3))
 g = fuse(parts, .017, 4, 9000); g.p0 = g.v.copy()
@@ -95,6 +95,30 @@ m.add(g.brush(inkp), None)
 for q in (1, -1):
     m.add(eye(.078, .22, iris=.80).rot(0, 0, q * 22).move(*(HD + A(q * .100, -.180, .035))), 'head')
     m.add(lid_shell((.092, .080, .092)).rot(-26, 0, 0).rot(0, -q * 22, 0).rot(0, 0, q * 22).move(*(HD + A(q * .100, -.175, .035))).brush(lambda t: (t.paint(t.ramp(t.z, [(0, D1), (.09, D2)])), gilt(t, t.soft(.016 - t.z)))), 'head')
+# ---- the beak: a gilt nib with its slit and its hole, and the last drop hanging from it
+P = spline(np.array([HD + A(0, -.13, -.045), HD + A(0, -.27, -.055), HD + A(0, -.42, -.095), HD + A(0, -.56, -.175), HD + A(0, -.63, -.265)]), 6); k = np.linspace(0, 1, len(P))
+g = sweep(P, A(0, -.35, -1), np.interp(k, [0, .30, .48, .80, 1], [.080, .105, .100, .040, .004]), np.interp(k, [0, .5, 1], [.030, .020, .008]), .55, 16).use('metal'); g.sharp = 180
+NL_ = float(g.p0[:, 2].max())
+
+
+def beak(t):
+    v = t.z / NL_
+    gilt(t, 1 + 0 * t.x, 0); t.shade(.35, smoothstep(v, .15, 0), INKV)
+    t.paint(INKV, np.maximum(t.soft(.0065 - np.abs(t.x)) * (v > .46), t.soft(.022 - np.hypot(t.x, t.z - .45 * NL_))))
+    t.paint(D2, t.band(v, .24, .05)); t.paint(INKV, t.soft((v - .90) * NL_))
+
+
+m.add(g.brush(beak), 'head')
+dp = turned([(0, -.050), (.026, -.036), (.032, -.014), (.020, .016), (.006, .046), (0, .060)], 14, 2, 'gem')
+m.add(dp.move(*(P[-1] + A(0, 0, -.035))).brush(lambda t: t.paint(t.ramp(t.z, [(-.05, D2), (.05, INKV)]))), 'head')
+for q in (1, -1):                                                           # two quills laid back
+    P = spline(np.array([HD + A(q * .12, .06, .14), HD + A(q * .19, .20, .27), HD + A(q * .27, .40, .36), HD + A(q * .36, .62, .36)]), 6); k = np.linspace(0, 1, len(P))
+    g = sweep(P, A(q * .9, -.3, .8), .085 * np.interp(k, [0, .12, .5, .85, 1], [.22, .62, 1, .66, .03]) * (1 - .12 * (np.arange(len(P)) % 6 == 3)), .010, .2, 12).use('cloth')
+
+    def ear(t, L=float(g.p0[:, 2].max())):
+        v = t.z / L
+        t.paint(t.ramp(v, [(0, D1), (.40, D2), (.62, C1), (1, C2)])); t.shade(.30, smoothstep(np.abs((((t.z - np.abs(t.x) * .9) / .060) % 1) - .5) * 2, .70, .95), D0); gilt(t, t.band(t.x, 0, .014))
+    m.add(g.brush(ear), 'head')
 ck = turned([(0, 0), (.085, 0), (.105, .10), (.10, .115), (0, .115)], 20, 1, 'cloth').rot(-8, 12, 0).move(*(HD + A(.02, .03, .20)))
 m.add(ck.brush(lambda t: (leaf_(t, .4 + 0 * t.x), t.paint('#b07a4a', .75), gilt(t, t.band(t.z, .035, .018)))), 'head')
 # ---- the quill: a feather of paper with a nib of gilt, held like a spear

@@ -25,7 +25,7 @@ if (args[0] === 'start') {
     mine: async (ms = 60000) => { const t = Date.now(); while (Date.now() - t < +ms) { if (await p.evaluate(() => { const g = window.game; return !!g?.d && !g.busy && (g.d.player === g.me || g.d.winner !== null || !!document.querySelector('#acts [data-act="Use"]')); })) return `after ${Date.now() - t} ms`; await p.waitForTimeout(250); } return 'still not your turn'; },
     deck: async (mine, foe) => { await p.waitForFunction(() => window.game && document.querySelector('#load')?.hidden !== false, null, { timeout: 60000 }); await p.evaluate(([a, b]) => { game.begin(a, b); }, [mine, foe]); },
     score: () => p.evaluate(() => { const d = game.d; return d ? JSON.stringify({ turn: d.turn, yours: d.player === game.me, life: d.side.map((x) => x.life), cards: d.side.map((x) => x.deck.length), winner: d.winner }) : 'no duel'; }),
-    errs: () => errs.splice(0).join('\n') || 'no errors', size: (w, h) => p.setViewportSize({ width: +w, height: +h }), bye: async () => { setTimeout(async () => { await b.close(); process.exit(0); }, 100); return 'bye'; },
+    js: (...l) => p.evaluate(l.join(',')).then((r) => (r === undefined ? undefined : JSON.stringify(r))), errs: () => errs.splice(0).join('\n') || 'no errors', size: (w, h) => p.setViewportSize({ width: +w, height: +h }), bye: async () => { setTimeout(async () => { await b.close(); process.exit(0); }, 100); return 'bye'; },
   };
   try { fs.unlinkSync(sock(no)); } catch {}
   let queue = Promise.resolve();
