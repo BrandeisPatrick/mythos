@@ -1,0 +1,56 @@
+{
+  "slug": "kondorath",
+  "name": "Kondorath, Lord of the Thermals",
+  "deck": "Bird",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "range": "ranged",
+  "accent": "#c8424a",
+  "lore": "It has not moved its wings since the last mountain rose. When it does, the valley below writes down the date.",
+  "model": "kondorath.glb",
+  "art": "kondorath_art.png",
+  "tris": 51764,
+  "bones": 29,
+  "size": [
+    5.75,
+    3.24,
+    3.12
+  ],
+  "min": [
+    -2.88,
+    -1.48,
+    -0.01
+  ],
+  "max": [
+    2.88,
+    1.76,
+    3.11
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
