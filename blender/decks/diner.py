@@ -132,7 +132,7 @@ def cheese_(turn=45):
 
 def fish_():
     """A whole fillet, breaded and fried crisp; at the thick end it is broken open, and the white flakes show."""
-    n, m_ = 112, 9; a = circ(n); c, s = np.cos(a), np.sin(a); L, B = 1.62, 1.02; p = 2.5; x = L * np.sign(c) * np.abs(c) ** (2 / p); wide = B * (1 - .20 * (x / L) - .10 * (x / L) ** 2); y = wide * np.sign(s) * np.abs(s) ** (2 / p) + .07 * np.sin(x * 1.6)
+    n, m_ = 112, 9; a = circ(n); c, s = np.cos(a), np.sin(a); L, B = 1.46, .98; p = 2.5; x = L * np.sign(c) * np.abs(c) ** (2 / p); wide = B * (1 - .30 * (x / L) - .24 * np.clip(x / L, 0, 1) ** 2); y = wide * np.sign(s) * np.abs(s) ** (2 / p) + .07 * np.sin(x * 1.6)
     rings = []; prof = [(0, .56), (.45, .56), (.72, .53), (.88, .465), (.965, .375), (1.0, .27), (.985, .155), (.92, .06), (.78, .012), (.45, 0), (0, 0)]; H = 1 - .22 * np.clip((x / L + .1), 0, 1) ** 2
     cut = -1.18
     for k, z in prof:
@@ -145,11 +145,41 @@ def fish_():
         d, rim, k = t.cells(.078, 4, jitter=1.); d2, r2, k2 = t.cells(.034, 8, jitter=1.); b = t.noise(.45, 3, 3)
         t.paint(t.pick(k, ['#d9912f', '#e6a746', '#cc7f24', '#eeb95c', '#d98a28'])); t.paint(t.pick(k2, ['#f3c874', '#c87820', '#e2a03c', '#b8641a']), .45); t.paint('#a85416', smoothstep(b, .15, .8) * .45)
         t.shade(.34, smoothstep(rim, .20, 0), '#8a3c0e').raise_(.024, smoothstep(d, .85, .1) * (.25 + k * 1.1)); t.shade(.3, smoothstep(r2, .28, 0), '#8a4010').raise_(.012, smoothstep(d2, .75, .15)); t.light(.4, smoothstep(d, .30, .05) * smoothstep(k, .4, .8), '#fff0bc')
-        o = smoothstep(np.hypot(t.n[:, 0], t.n[:, 1]), .5, .75) * t.soft(-1.00 - t.x, .02)                                                   # the broken end
+        o = smoothstep(np.hypot(t.n[:, 0], t.n[:, 1]), .5, .75) * t.soft(-1.00 - t.x + t.noise(.16, 31, 3) * .09, .02)                                                   # the broken end
         w = np.minimum(t.z - .02, .52 - t.z); inn = o * t.soft(w - .035 + .012 * np.sin(t.y * 19), .010); h0 = t.h.copy(); t.paint('#fbf4e8', inn); u = t.y * 1.0 + .20 * np.sin(t.z * 7) + t.noise(.2, 5, 2) * .03; e = np.abs((u / .15) % 1 - .5) * .15
         t.h = t.h * (1 - inn); t.shade(.38, t.soft(.016 - e, .010) * inn, '#c89a86').raise_(.016, inn * smoothstep(e, 0, .06)); t.light(.3, inn * smoothstep(e, .04, .07), '#ffffff'); t.shade(.4, t.hollow, '#6a2c0c')
+    # the tail: it says from any side what this is
+    V, O, F = [], [], []; nx, ny = 15, 21
+    for side in (1, -1):
+        for i in range(nx):
+            u = i / (nx - 1)
+            for j in range(ny):
+                w = j / (ny - 1) * 2 - 1; half = float(np.interp(u, [0, .22, .5, .8, 1], [.36, .33, .46, .66, .74])); X = 1.12 + 1.02 * u * (1 - .30 * (1 - abs(w)) ** 1.3 * u) + .03 * math.sin(w * 13) * u; th = float(np.interp(u, [0, .25, .7, 1], [.21, .16, .095, .045])) * (1 - abs(w) ** 4 * .75) * (1 + .16 * math.cos(w * 20) * u)
+                V.append((X - .16 * u ** 2, half * w * 1.12 + .07 * math.sin(X * 1.6), .235 + .42 * u ** 1.5 + .62 * u * half * w + side * th + .04 * u * math.sin(w * 4)))      # fried crisp, it has curled up; O.append((X, half * w, .3))
+    N = nx * ny; q_ = lambda s_, i, j: (0 if s_ > 0 else N) + i * ny + j
+    for i in range(nx - 1):
+        for j in range(ny - 1):
+            F += [(q_(1, i, j), q_(1, i + 1, j), q_(1, i + 1, j + 1), q_(1, i, j + 1)), (q_(-1, i, j), q_(-1, i, j + 1), q_(-1, i + 1, j + 1), q_(-1, i + 1, j))]
+        F += [(q_(1, i, 0), q_(-1, i, 0), q_(-1, i + 1, 0), q_(1, i + 1, 0)), (q_(1, i, ny - 1), q_(1, i + 1, ny - 1), q_(-1, i + 1, ny - 1), q_(-1, i, ny - 1))]
+    F += [(q_(1, nx - 1, j), q_(-1, nx - 1, j), q_(-1, nx - 1, j + 1), q_(1, nx - 1, j + 1)) for j in range(ny - 1)]; tl = Geo(np.array(V), F, sharp=180)
+    if tl.normals()[q_(1, 6, 10)][2] < 0:
+        tl.f = [f_[::-1] for f_ in tl.f]
+    keep(tl)
+
+    def fin(t):
+        fn(t); u = np.clip((t.x - 1.25) / .85, 0, 1); a = t.y / (.36 + .40 * u); e = np.abs((a * 3.2 + 10) % 1 - .5) * 2; t.shade(.38, smoothstep(e, .30, .0) * smoothstep(u, .1, .4), '#7a340c').raise_(-.020, smoothstep(e, .35, .0) * smoothstep(u, .1, .4)); t.paint('#9a4e16', smoothstep(u, .78, 1.) * .55)
     ends = lambda v: [smoothstep(v[:, 0], .35, 1.5), smoothstep(-v[:, 0], .35, 1.4)]
-    return dict(name='fish', h=.50, soft=.08, geo=[(matt(g, fn), ends)], flaps=[(0., .5, .2), (math.pi, .5, .2)], limp=.35)
+    return dict(name='fish', h=.50, soft=.08, geo=[(matt(g, fn), ends), (matt(tl, fin), ends)], flaps=[(0., .5, .2), (math.pi, .5, .2)], limp=.35)
+
+
+def lemon_(R_=.56):
+    """A slice of lemon."""
+    g = turned([(0, .11), (R_ * .5, .11), (R_ * .93, .11), (R_ * .99, .085), (R_, .055), (R_ * .99, .025), (R_ * .93, 0), (R_ * .5, 0), (0, 0)], 56, 1, .008, 3)
+
+    def fn(t):
+        q, a = np.hypot(t.x, t.y) / R_, np.arctan2(t.y, t.x); f = smoothstep(np.abs(t.n[:, 2]), .55, .85); t.paint('#f2c21a'); p, _ = t.spots(.05, .006, 3, vary=.6, jitter=.9); t.shade(.25, p * (1 - f), '#b07a08'); t.paint(t.ramp(q, [(0, '#fdf6d8'), (.86, '#fbf3cc'), (.95, '#f4cf3a'), (1, '#edb914')]), f)
+        e = np.abs((a / 6.2832 * 9) % 1 - .5) * 2; s_ = t.soft((1 - e) * q * R_ * math.pi / 9 - .016, .008) * t.soft(.84 - q, .012) * t.soft(q - .07, .02) * f; t.paint(t.ramp(q, [(0, '#f8dc58'), (.8, '#f3c93a')]), s_).raise_(-.010, s_); h = np.abs(t.noise(.07, 6, 2, on=(a * 1.3, q * .12, q * 0))); t.light(.45, t.soft(.05 - h, .04) * s_, '#fff6c0'); t.shade(.4, t.hollow, '#8a5a08')
+    return dict(name='lemon', h=.10, soft=.1, geo=[(wet(g, fn), None)])
 
 
 def salad_(leaves=5, seed=4):
@@ -287,7 +317,7 @@ class Stack(Monster):
         p, v, r, w = np.zeros((n, 3)), np.zeros((n, 3)), np.zeros((n, 3)), np.zeros((n, 3)); q, qv = np.zeros(n), np.zeros(n); fl = [np.zeros((len(l['flaps']), 2)) for l in s.L]; keys = {}; T = L * cycles; G = 30.
         for i, (h, _) in drop.items():
             p[i, 2] = h
-        want = set(range(0, L + 1, step)) | {L} | set(sharp_)
+        calm = min(1., 3.6 / n); want = set(range(0, L + 1, step)) | {L} | set(sharp_)
         for k in range(T * SUB + 1):
             f = k / SUB; ff = f % L if loop else f
             if k % SUB == 0 and f >= T - L and int(f - (T - L)) in want:
@@ -311,23 +341,29 @@ class Stack(Monster):
                     down = i > 0 and not (i - 1 in drop and f < drop[i - 1][1]); b_, bv = (p[i - 1], v[i - 1]) if i else (np.zeros(3), np.zeros(3)); gap = p[i, 2] - b_[2]; on = gap <= .01; kl, cl = (520, 40) if i == 0 else (150, 13.5); lat = kl * (b_[:2] - p[i, :2]) + cl * (bv[:2] - v[i, :2])
                     if i == 0 or on or gap < .25:
                         F[i, :2] += lat
-                    F[i, :2] -= A[:2] * (.10 if i == 0 else .42); F[i, 2] -= A[2] * (.10 if i == 0 else .40)
+                    F[i, :2] -= A[:2] * (.10 if i == 0 else .42 * calm); F[i, 2] -= A[2] * (.10 if i == 0 else .40)
                     if gap > 0:
                         F[i, 2] -= G + (0 if i in drop and f < drop[i][1] + 22 else 520 * max(0., gap - .16) + 9 * max(0., v[i, 2] - bv[2]))      # it may lift, it does not lose touch
                     else:
                         c = max(0., 2600 * -gap + 88 * (bv[2] - v[i, 2])); F[i, 2] += c
                         if i:
                             F[i - 1, 2] -= c * .45
-                    kt = 190 if i else 420; w[i] += dt * (kt * ((r[i - 1] if i else 0) - r[i]) - 15 * (w[i] - (w[i - 1] if i else 0)) + np.array((F[i, 1], -F[i, 0], 0)) * -.16)
+                    kt = 190 if i else 420; w[i] += dt * (kt * ((r[i - 1] if i else 0) - r[i]) - 15 * (w[i] - (w[i - 1] if i else 0)) + np.array((F[i, 1], -F[i, 0], 0)) * -.16 * calm - (70 + 14 * i) * r[i])
                     if i == n - 1:
                         F[i, 2] -= press(ff)
             for i in range(n):
                 if i in drop and f < drop[i][1]:
                     continue
-                v[i] += dt * F[i]; p[i] += dt * v[i]; r[i] += dt * w[i]; az = np.clip(F[i, 2] + A[2], -260, 260)
+                v[i] += dt * F[i]; p[i] += dt * v[i]; r[i] += dt * w[i]
+                if i and not (free and free(i, ff) is not None):
+                    lo_ = r[i - 1] - .13; hi_ = r[i - 1] + .13; w[i] = np.where((r[i] < lo_) | (r[i] > hi_), w[i] * .5, w[i]); r[i] = np.clip(r[i], lo_, hi_)      # no layer tips further than the one below lets it
+                az = np.clip(F[i, 2] + A[2], -260, 260)
                 qv[i] += dt * (-420 * q[i] - 17 * qv[i] - az * s.L[i]['soft'] * 1.1); q[i] += dt * qv[i]
                 for j, (b, d) in enumerate(s.L[i]['flaps']):
-                    lm = s.L[i]['limp']; ask = math.radians(bend(i, j, ff)) if bend else 0.; out = (F[i, 0] + A[0]) * d[0] + (F[i, 1] + A[1]) * d[1]; x, xv = fl[i][j]; xv += dt * (-150 * (x - ask) - 8.5 * xv - az * .85 * lm + 0 * out); x += dt * xv; fl[i][j] = (x, xv)
+                    lm = s.L[i]['limp']; ask = math.radians(bend(i, j, ff)) if bend else 0.; out = (F[i, 0] + A[0]) * d[0] + (F[i, 1] + A[1]) * d[1]; x, xv = fl[i][j]; xv += dt * (-150 * (x - ask) - 8.5 * xv - az * .85 * lm + 0 * out); x += dt * xv
+                    if i and x < ask - .09 and abs(p[i, 2] - p[i - 1, 2]) < .3 and not (free and free(i, ff) is not None):
+                        x, xv = ask - .09, max(xv, 0.)                             # an edge cannot sink into what it lies on
+                    fl[i][j] = (x, xv)
         if stay:
             s.clip(clip, L, {f: k for f, k in keys.items()}, fx=list(fx), loop=loop, ik={}, **ev)
         else:
@@ -341,6 +377,7 @@ class Stack(Monster):
         return [dict(bone=f'fx_st{i + 1}', start=f, peak=f + 20, hold=f + 24, end=f + 42) for i, f in t]
 
     def done(s, **card):
+        want = {'idle', 'attack', 'defend', 'summon', 'defeat'} | ({'apart'} if s.info.get('role') == 'recipe' else set()); assert want <= set(s.clips), f'{s.slug}: missing {want - set(s.clips)}'
         import battle
         battle.soften = lambda *a, **k: None
         s.finish(card=dict(clip='idle', frame=0, **card), ao=.62, ao_tint='#3a1408', ao_dist=.55)
@@ -367,6 +404,7 @@ def dish_moves(m, D=2.3, order=None):
         if f < 12 or not i:
             return None
         a = 12 + (n - 1 - i) * 1.2; k = u_(f, a, 17); hop = .25 * math.sin(math.pi * min(max((f - a) / 17, 0), 1)); return (side(i) * .10 * k, at_y[i] * k, (R * sn + .02 - m.L[i]['z']) * k ** 1.5 + hop, th * k, side(i) * 3 * k, side(i) * 14 * k)
+    m.act('defeat', 60, curve_((0, ZERO), (7, (0, .12, 0, -6, 4, 0)), (12, (0, -.05, 0, 4, -3, 0)), (18, ZERO), (60, ZERO)), free=fall, stay=True, sharp_=range(10, 36))
     ring_ = max(2.6, (n - 1) * 2.6 / (2 * math.pi)); spot = [(0, 0)] + [(ring_ * math.cos(a), ring_ * math.sin(a)) for a in [math.radians(180 + 360 * k / (n - 1)) if n > 2 else -math.pi / 2 for k in range(n - 1)]]
 
     def apart(i, f):

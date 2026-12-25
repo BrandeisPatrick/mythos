@@ -1,0 +1,71 @@
+{
+  "slug": "fish_sandwich",
+  "name": "Fish Sandwich",
+  "role": "recipe",
+  "needs": [
+    "bun",
+    "fillet",
+    "lettuce"
+  ],
+  "attribute": "WATER",
+  "type": "Food",
+  "level": 5,
+  "atk": 2100,
+  "defense": 1900,
+  "accent": "#ffa53a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The harbour is a day away, but one bite of this and you hear the gulls.",
+  "deck": "Kitchen",
+  "model": "fish_sandwich.glb",
+  "art": "fish_sandwich_art.png",
+  "tris": 24928,
+  "bones": 16,
+  "size": [
+    3.81,
+    3.14,
+    2.1
+  ],
+  "min": [
+    -1.63,
+    -1.48,
+    -0.03
+  ],
+  "max": [
+    2.19,
+    1.66,
+    2.07
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.433,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "apart": {
+      "seconds": 1.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
