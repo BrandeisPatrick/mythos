@@ -5,8 +5,8 @@ export const all = JSON.parse(read('assets/monsters/index.json'));
 const WAIT = { // who waits for the rest of a deck that is still being built, with its role and what a recipe needs; they play in the tests and in tools/balance.mjs with their numbers from tools/values.txt
   masquerin: 'Hero small', galerin: 'Hero form', murarin: 'Hero form', lancerin: 'Hero form', alarin: 'Hero form', cinderin: 'Hero form', aurorin: 'Hero form',
   lodegar: 'Tech small', medusync: 'Tech small', coilopter: 'Tech small', palmagon: 'Tech small', solenake: 'Tech small', repulsar: 'Tech medium', fluxara: 'Tech medium', polarion: 'Tech ace',
-  quartowl: 'Magician small', leafgnaw: 'Magician small', blottle: 'Magician small', markadder: 'Magician small', chaptelain: 'Magician small', snaptome: 'Magician medium', foldenburg: 'Magician medium', folianix: 'Magician ace',
-  jabberclaw: 'Sports small', fairquill: 'Sports small', volanta: 'Sports small', laceron: 'Sports small', bullmitt: 'Sports small', blitzhorn: 'Sports medium', courtoise: 'Sports medium', stadiodon: 'Sports ace',
+  quartowl: 'Magician small', vellumyr: 'Magician small', blottle: 'Magician small', markadder: 'Magician small', chaptelain: 'Magician small', snaptome: 'Magician medium', foldenburg: 'Magician medium', folianix: 'Magician ace',
+  jabberclaw: 'Sports small', fairquill: 'Sports small', volanta: 'Sports small', laceron: 'Sports small', helikar: 'Sports small', blitzhorn: 'Sports medium', courtoise: 'Sports medium', stadiodon: 'Sports ace',
   aurippos: 'Myth small', tholodon: 'Myth small', strixaspis: 'Myth small', trileon: 'Myth small', amphorax: 'Myth small', asterax: 'Myth medium', cerbaros: 'Myth medium', stylodrax: 'Myth ace',
   loafric: 'Kitchen normal', tomatoad: 'Kitchen normal', emmentail: 'Kitchen normal', porkullis: 'Kitchen normal', mantamelt: 'Kitchen recipe loafric emmentail', bunkertoise: 'Kitchen recipe loafric porkullis',
   submoray: 'Kitchen recipe loafric tomatoad porkullis', sandwyrm: 'Kitchen recipe loafric emmentail tomatoad', clubossus: 'Kitchen recipe loafric emmentail tomatoad porkullis',
