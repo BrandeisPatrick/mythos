@@ -13,22 +13,22 @@
   "lore": "The city built the tower higher every century so that everyone could see the hour. On the last night of the last one it looked down, struck thirteen, and left.",
   "model": "campanorex.glb",
   "art": "campanorex_art.png",
-  "tris": 44992,
-  "bones": 48,
+  "tris": 59562,
+  "bones": 49,
   "size": [
-    5.83,
-    4.36,
-    4.55
+    6.78,
+    4.97,
+    5.89
   ],
   "min": [
-    -2.91,
-    -2.29,
-    0.01
+    -3.15,
+    -2.49,
+    0.05
   ],
   "max": [
-    2.91,
-    2.07,
-    4.55
+    3.64,
+    2.48,
+    5.94
   ],
   "clips": {
     "idle": {
