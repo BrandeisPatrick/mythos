@@ -44,7 +44,7 @@ function rows() {
 const faults = []; for (const k of ['error', 'unhandledrejection']) addEventListener(k, (e) => { const x = e.reason ?? e.error ?? e.message; faults.push(String(x?.stack ?? x).slice(0, 400)); faults.splice(0, faults.length - 10); });
 const opened = (id) => { $(id).hidden = false; $(id).querySelector('.shut').focus({ preventScroll: true }); };
 for (const b of document.querySelectorAll('.gear')) b.onclick = () => { rows(); $('quit').hidden = document.body.classList.contains('choosing'); opened('setup'); };
-for (const id of ['setup', 'help', 'tour']) { $(id).onclick = (e) => { if (e.target === $(id) || e.target.closest('.shut')) $(id).hidden = true; }; addEventListener('keydown', (e) => { if (e.key === 'Escape') $(id).hidden = true; }); }
+for (const id of ['setup', 'help', 'tour', 'choice']) { $(id).onclick = (e) => { if (e.target === $(id) || e.target.closest('.shut')) $(id).hidden = true; }; addEventListener('keydown', (e) => { if (e.key === 'Escape') $(id).hidden = true; }); }
 $('how').onclick = () => { $('setup').hidden = true; tiles(); opened('help'); };
 // The camera comes down for what matters: bosses, a monster's first blow, and blows that end a monster or the duel.
 function worth(e, rest) {
@@ -101,7 +101,7 @@ function settle() {
   for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; });
   place();
 }
-world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden])'); // a page lies over the table
+world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden]),#choice:not([hidden])'); // a page lies over the table
 // The circle on the ground under a zone says what a finger can do there.
 const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed') === 'true'; return c.contains('over') || c.contains('call') ? 'over' : b.dataset.land ? 'place' : on ? (c.contains('aim') ? 'give' : 'on') : c.contains('aim') ? 'aim' : ''; };
 function zone(p, z) {
@@ -583,7 +583,7 @@ function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // mov
 // Before the first card: both decks, their leaders as shadows that fill as the table is laid. It goes on by itself, after two seconds and as soon as the first monster is there; a tap does not wait.
 function meet(go) {
   const side = (p) => {
-    const n = names[p], s = STYLES[n], boss = star(n), t = el('div'), pic = el('div', 'boss'); for (const c of ['shade', 'full']) { const im = new Image(); im.alt = ''; im.className = c; im.src = `${BASE}${boss.slug}/${boss.card}`; pic.append(im); }
+    const n = names[p], s = STYLES[n], boss = star(n), t = el('div'), pic = el('div', CUT.has(boss.slug) ? 'boss cut' : 'boss'); for (const c of ['shade', 'full']) { const im = new Image(); im.alt = ''; im.className = c; im.src = `${BASE}${boss.slug}/${boss.card}`; pic.append(im); }
     t.append(el('small', '', p === ME ? 'You' : pal ? 'Friend' : 'Rival'), el('b', '', titleOf(n)), waySigns(n, s)); if (s.sign.stay) t.append(spellSigns(spell('sign', p), n)); return [pic, t];
   };
   for (const [c, p] of [['.you', ME], ['.foe', 1 - ME]]) { const e = $('meet').querySelector(c); dye(e, names[p]); e.replaceChildren(...side(p)); }
@@ -661,7 +661,7 @@ $('go').onclick = () => { if (!pal) forget(); choose(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
 function choose() {
   game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
-  sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; $('tour').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
+  sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; $('tour').hidden = $('choice').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.keys(decks).map((name) => {
     const b = el('button'); b.dataset.deck = name; b.append(face_(name, b), el('b', 'off', titleOf(name))); b.title = titleOf(name); b.onclick = () => take(name);
     return b;
@@ -694,6 +694,11 @@ function tour() {
   $('ring').replaceChildren(...Object.keys(decks).map((n) => { const b = medal(n); b.setAttribute('aria-pressed', n === rivalry); b.onclick = () => { rivalry = n; saved = null; $('tour').hidden = true; label(); $('play').focus({ preventScroll: true }); }; return b; }));
   opened('tour'); ($('ring').querySelector('[aria-pressed=true]') ?? $('ring').firstChild).focus({ preventScroll: true });
 }
+// Every deck at a glance, with its name: the row at the bottom runs on past the edge, this does not.
+$('all').onclick = () => {
+  $('every').replaceChildren(...Object.keys(decks).map((n) => { const b = el('button', 'pick'); b.dataset.deck = n; b.append(face_(n, b), el('b', '', titleOf(n))); b.setAttribute('aria-pressed', n === chosen); b.onclick = () => { $('choice').hidden = true; take(n); $('play').focus({ preventScroll: true }); }; return b; }));
+  opened('choice'); $('every').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+};
 $('rival').onclick = () => { if (!asked) tour(); };
 // The start page: the chosen deck's boss stands live on its home ground, its plan beside it.
 let chosen = ''; try { chosen = localStorage['mythos-deck'] ?? ''; } catch {} const newcomer = !chosen;
@@ -731,13 +736,15 @@ function pose() {
   const room = W > H ? [H * 0.06, W * 0.03, Math.min(H * 0.5, Math.max(H * 0.05, H - row.top + 8)), Math.min(W * 0.5, hero.right + 12)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.05, Math.min(H * 0.62, H - Math.min(hero.top, row.top) + 10), W * 0.05];
   standIn(star(chosen), room, world.show(star(chosen), room));
 }
+const CUT = new Set(['ashkarion']); // pictures whose left side ends in a straight cut: they stand flush at an edge, where that is no fault
 // On a slow connection the boss's picture stands where he will stand, until he does.
 let stand = null;
 const unstand = () => { const e = stand; stand = null; if (e) { e.style.opacity = 0; setTimeout(() => e.remove(), 400); } };
 function standIn(c, [t, r, b, l], there) {
+  const flush = CUT.has(c.slug); if (flush) l = innerWidth > innerHeight ? $('launch').getBoundingClientRect().right : 0;
   const place = (e) => { e.style.inset = `${t + (innerHeight - t - b) * 0.12}px ${r}px ${b}px ${l}px`; e.style.width = `${innerWidth - l - r}px`; e.style.height = `${(innerHeight - t - b) * 0.88}px`; };
   if (stand?.slug === c.slug) return place(stand); unstand(); if (!c.card || world.stands(c.slug)) return;
-  const e = stand = new Image(); e.slug = c.slug; e.alt = ''; e.style.cssText = 'position:absolute;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .35s;pointer-events:none'; place(e); $('view').after(e);
+  const e = stand = new Image(); e.slug = c.slug; e.alt = ''; e.style.cssText = `position:absolute;object-fit:contain;object-position:${flush ? 0 : 50}% 100%;opacity:0;transition:opacity .35s;pointer-events:none`; place(e); $('view').after(e);
   setTimeout(() => { if (stand !== e) return; e.onload = () => { if (stand === e) e.style.opacity = 1; }; e.src = `${BASE}${c.slug}/${c.card}`; }, 300);
   there.then(() => { if (stand === e) unstand(); });
 }
