@@ -98,4 +98,4 @@ show(K, 'fx_ring', (33, .4, off((0, .1, .03))), (43, 1.9, off((0, .1, .03))), (4
 mv('summon', SUM, K, free)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=46, yaw=36, pitch=10, zoom=1.15), ao_tint='#3a1030')
+    m.finish(card=dict(clip='summon', frame=52, yaw=36, pitch=10, zoom=1.15), ao_tint='#3a1030')
