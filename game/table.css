@@ -57,6 +57,10 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 /* a wound spring: three parts of a dial, golden as they fill, bright when it is full */
 #mat .dial{flex:none;width:1.12em;height:1.12em;--on:#ffcf7a;--off:#ffffff47;background:conic-gradient(var(--on) calc(var(--k)*120deg),var(--off) 0);-webkit-mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg),radial-gradient(#0000 27%,#000 31%);-webkit-mask-composite:source-in;mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg) intersect,radial-gradient(#0000 27%,#000 31%);border-radius:50%}
 #mat .nums.def .dial{--on:#b8640c;--off:#0003}#mat .dial.full{--on:#fff1c4}#mat .rest .nums.def .dial{--on:#ffcf7a;--off:#ffffff47}#mat .nums.def .dial.full{--on:#d9480f}#mat .rest .nums.def .dial.full{--on:#fff1c4}#mat .nums:has(>.dial.full){box-shadow:0 0 0 2px #ffcf7a}
+/* the gear of a racer: three slanting notches, lit one after the other */
+#mat .gears{flex:none;width:1.15em;height:.82em;--on:#ffb347;--off:#ffffff3d;background:linear-gradient(90deg,var(--on) calc(var(--k)*33.34%),var(--off) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 24%,#0000 25% 33.33%);mask:repeating-linear-gradient(90deg,#000 0 24%,#0000 25% 33.33%);transform:skewX(-16deg)}#mat .nums.def .gears{--on:#b8640c;--off:#0003}#mat .rest .nums.def .gears{--on:#ffb347;--off:#ffffff3d}
+@media (orientation:portrait){#mat .nums .gears{position:absolute;left:50%;bottom:-.2em;width:2em;height:.36em;margin-left:-1em;--off:#0b1020}#mat .nums.def .gears{--off:#c9ccd8}}
+#mat .tick .gears{animation:shift .3s ease-out}@keyframes shift{from{scale:1.6 1.9;translate:.3em 0}}
 #mat .tick .dial{animation:tick .36s var(--ease,ease-out)}@keyframes tick{from{rotate:-120deg;scale:1.7}}
 #mat .bound .atk em:first-of-type::before{background:#ffb1a8;-webkit-mask-image:var(--i-lock);mask-image:var(--i-lock)}/* no attack this turn: a lock in the place of the sword */
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
