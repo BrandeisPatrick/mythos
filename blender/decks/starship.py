@@ -293,13 +293,7 @@ def livery(win=None, coatfn=None, frames=(), rails=(), mark=None, num=None, extr
         on = up.astype(np.float32)
         pearl(t)
         if belly:
-            lo = 1 - on                                                    # the belly in plates like a beast's: broad bands, each lit at its front edge, an orange keel
-            q = max(.34, .20 * LINE[0])
-            k = (y / q + np.abs(v) * .55) % 1
-            t.paint(t.ramp(v, [(-.8, BLUE_LO), (-.25, BLUE), (0, BLUE_HI)]), lo)
-            t.light(.20, (1 - k) ** 2 * lo * t.soft(-v - .09, .02), '#8fb4f0').shade(.55, t.soft(.016 * LINE[0] - k * q) * lo * t.soft(-v - .09, .02), '#0a1230')
-            t.raise_(.010, (1 - k) * lo)
-            t.paint(ORANGE, t.soft(.035 * LINE[0] - t.z) * lo).paint(PEARL, t.band(v, -.055 * LINE[0], .05 * LINE[0]) * lo)
+            t.paint(t.ramp(v, [(-.6, BLUE_LO), (-.12, BLUE), (0, BLUE_HI)]), 1 - on)
         if coatfn:
             c = coatfn(t) * on
             coat(t, c)
@@ -374,134 +368,115 @@ class Ship(Monster):
         s.c = A(*centre)
         s.bone('root', (0, 0, 0), (0, 0, .25))
         s.bone('ship', s.c, s.c + A(0, 0, .3), 'root')
-        s.jets, s.eyes, s.lit = [], [], []
+        s.jets, s.eyes, s.wide, s.open = [], [], {}, {}
 
     def put(s, g, bone='ship', mirror=False, art=None):
         if art:
             g.brush(art)
         return s.add(g, bone, mirror=mirror)
 
-    def helm(s, at, L, W, H, slope=26, line=6, gap=13, droop=.16, keen=1.42, parent='ship', name='', hood=None, horns=(), crest=None, grille=True, roofed=True):
-        """The prow is a beast's helm, no eye: a hard brow that comes to a point and hangs over a black hollow, in the hollow one slit of light, below it a jaw with a grille.
-        at: its middle; L, W, H: how far it reaches forward, to the side and up; slope: how steeply the brow falls towards the nose; line, gap: height of the slit over the middle and its
-        opening, in degrees; droop: how far the beak bends down; keen: 1 round, 2 a wedge. horns: lists of points for its left side, from the brow backwards, with (half width) and thickness;
-        crest: the same on the middle line."""
-        at = A(*at)
-        s.bone('eye' + name, at, at + A(0, -L * .5, 0), parent)
-        s.bone('lid' + name, at + A(0, L * .1, 0), at + A(0, -L * .8, H * .3), parent)
+    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, stern=False, wide=1.):
+        """The bridge. A globe of dark blue glass that can turn, the ring of lit panes in it is the bridge deck all round. pitch: how far it looks up;
+        lid, low: opening above and below the middle in degrees; wide: above 1 the whole bridge is drawn out sideways to a visor (it then only looks up and down). stern: a narrower ring and a flat slit of light in a dark pupil. mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
+        hood: length of the smooth back that carries it into the hull."""
+        at, a = A(*at), np.radians(pitch)
+        f, u, x = A(0, -np.cos(a), np.sin(a)), A(0, np.sin(a), np.cos(a)), A(1, 0, 0)
+        s.bone('eye' + name, at, at + f * R, parent)
+        s.bone('lid' + name, at, at + f * R * 1.2, parent)
         s.eyes.append(name)
+        s.wide[name], s.open[name], first = wide, lid + low, len(s.parts)
 
-        def P(ph, e, k):
-            c, q, ce, se = np.cos(ph), np.sin(ph), np.cos(e), np.sin(e)
-            sg = lambda v, a: np.sign(v) * np.abs(v) ** a
-            fwd = max(c, 0) ** keen * abs(ce) ** 1.15
-            chin = 1 - .34 * max(-se, 0) ** .8
-            return at + A(W * k * chin * sg(q, keen) * abs(ce) ** 1.15, -L * k * (sg(c, keen) if c > 0 else c * .55) * abs(ce) ** 1.15, H * k * sg(se, 1.12) - droop * L * fwd ** 2)
-        mid = lambda ph: np.radians(line + slope * np.abs(np.sin(ph)) ** 1.1)
-        half = lambda ph: np.radians(gap / 2) * (.10 + 1.15 * np.clip(np.sin(np.clip((abs(ph) - .05) / 1.45, 0, 1) * np.pi), 0, 1) ** .75)      # shut over the nose, open at the cheeks: two eyes, no mouth
+        def glass(t):
+            q = np.degrees(np.arccos(np.clip(t.z / R, -1, 1)))
+            w = np.degrees(np.arctan2(t.x, -t.y))
+            t.paint(t.ramp(q, [(0, '#0a1230'), (13, '#16306c'), (30, '#0e1c44'), (52, '#29559c'), (80, '#3f7cc8')]))
+            r = lambda m, b: t.soft(np.radians(b / 2 - np.abs(q - m)) * R)
+            t.paint('#0a1026', r(25, 18))
+            i = np.abs((w / 22.5) % 1 - .5) * 22.5
+            t.paint('#6fa8ea', r(44, 2.6) * .8).paint('#6fa8ea', r(57, 1.6) * .5)
+            t.paint('#eaf6ff', t.soft(R * .085 - np.hypot(t.x + R * .36, t.y - R * .40)) * (t.z > 0) * .95)      # one calm highlight
+            t.paint('#cfe8ff', t.soft(R * .04 - np.hypot(t.x + R * .20, t.y - R * .52)) * (t.z > 0) * .8)
+        g = ball(R, 28, 16).use('gem').surface('smooth').paint(BLUE)
+        g.p0 = g.v.copy()
+        s.add(g.aim(at, f, -u).brush(glass), 'eye' + name)
 
-        def shell(edge, end, k0, flare, th, nb=30, ne=9):
-            """edge(ph) -> where it begins, end: +-90; flare: how far its rim stands out."""
-            out, inn, own = [], [], []
+        def ring_(a0, a1, r, seg=32, k=2):
+            v, fc, p0 = [], [], []
+            for i in range(seg):
+                for j in range(k + 1):
+                    b, e = 2 * np.pi * i / seg, np.radians(a0 + (a1 - a0) * j / k)
+                    v.append(A(np.sin(e) * np.cos(b), np.sin(e) * np.sin(b), np.cos(e)) * r)
+                    p0.append(A(i / seg, j / k, 0))
+            for i in range(seg):
+                for j in range(k):
+                    p, q = i * (k + 1) + j, ((i + 1) % seg) * (k + 1) + j
+                    fc.append((p, p + 1, q + 1, q))
+            return Geo(v, fc, sharp=180)
+
+        def panes(t):
+            w, q = np.degrees(np.arctan2(t.x, -t.y)), np.degrees(np.arccos(np.clip(t.z / (R * 1.012), -1, 1)))
+            i = (w / 24 + .5) % 1 - .5
+            t.paint(t.ramp(q, [(17, '#ff8a24'), (24, '#ffb24e'), (32, '#ffe2a0')]))
+            t.paint('#7a2c10', t.soft((np.abs(i) - .44) * 24 * np.radians(1) * R * .42))
+        s.add(ring_(*((19, 30) if stern else (17.5, 32)), R * 1.012).use(GLOW).paint('#ffb450').aim(at, f, -u).brush(panes), 'eye' + name)
+        dot = ball((R * .22, R * .035, R * .03) if stern else (R * .10, R * .10, R * .03), 14, 6).move(0, 0, R * .995).use(GLOW).paint('#ffd694')
+        s.add(dot.aim(at, f, -u), 'eye' + name)
+
+        def lid_(e0, e1, r, sgn, k, th=.055):
+            """A shell over the globe between two angles above (or below) the way it looks, hinged at its corners."""
+            nb, ne = 24, 7
+            inner, outer, p = [], [], []
             for i in range(nb + 1):
-                ph = np.radians(-104 + 208 * i / nb)
-                e0 = edge(ph)
-                run = 0.
-                last = None
+                b = np.pi * (.012 + .976 * i / nb)
+                edge = e0 + k * (np.sin(b) ** 2 - .55) * -1
                 for j in range(ne + 1):
-                    f = (j / ne) ** 1.25
-                    e = e0 + (np.radians(end) - e0) * f
-                    k = k0 + flare * np.exp(-(j / ne * 3.2) ** 2)
-                    o = P(ph, e, k + (th * (1 if j else .6)))
-                    run += 0 if last is None else np.linalg.norm(o - last)
-                    last = o
-                    out.append(o); inn.append(P(ph, e, k)); own.append(A(ph * W, run, 0))
-            n, Wd = len(out), ne + 1
-            f = []
+                    e = np.radians(sgn * (edge + (e1 - edge) * j / ne))
+                    d = np.cos(b) * x + np.sin(b) * (np.cos(e) * f + np.sin(e) * u)
+                    outer.append(at + d * r * (1 + th * (1 if j else .55))); inner.append(at + d * r)
+                    p.append(A((b - np.pi / 2) * r, np.radians((e1 - edge) * j / ne) * r * np.sin(b), 0))
+            n, W = len(outer), ne + 1
+            fc = []
             for i in range(nb):
                 for j in range(ne):
-                    a, b = i * Wd + j, (i + 1) * Wd + j
-                    f += [(a, a + 1, b + 1, b), (n + a, n + b, n + b + 1, n + a + 1)]
-                f += [(i * Wd, (i + 1) * Wd, n + (i + 1) * Wd, n + i * Wd)]
-            g = Geo(np.array(out + inn), f, sharp=48)
-            q = g.f[2 * (ne * (nb // 2) + ne // 2) + nb // 2]
-            if np.cross(g.v[q[1]] - g.v[q[0]], g.v[q[2]] - g.v[q[0]]) @ (g.v[q[0]] - at) < 0:
+                    a_, b_ = i * W + j, (i + 1) * W + j
+                    fc += [(a_, a_ + 1, b_ + 1, b_), (n + a_, n + b_, n + b_ + 1, n + a_ + 1)]
+                fc += [(i * W, (i + 1) * W, n + (i + 1) * W, n + i * W), (i * W + ne, n + i * W + ne, n + (i + 1) * W + ne, (i + 1) * W + ne)]
+            for j in range(ne):
+                fc += [(j, n + j, n + j + 1, j + 1), (nb * W + j, nb * W + j + 1, n + nb * W + j + 1, n + nb * W + j)]
+            g = Geo(np.array(outer + inner), fc, sharp=60)
+            c = np.array(p + p)
+            if (np.cross(g.v[fc[0][1]] - g.v[fc[0][0]], g.v[fc[0][2]] - g.v[fc[0][0]]) @ (g.v[fc[0][0]] - at)) < 0:
                 g.f = [q[::-1] for q in g.f]
-            g.p0 = np.array(own + own)
+            g.p0 = c
             return g.use('bone').surface('smooth').paint(PEARL)
 
-        g = Geo(*(lambda o: (o.v, o.f))(ball(1., 24, 14)), sharp=180)
-        g.v = np.array([P(np.arctan2(v[0], -v[1]), np.arcsin(np.clip(v[2], -1, 1)), .79) for v in g.v])
-        s.add(g.use('gem').surface('smooth').paint('#060912').brush(lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#04060c'), (.4, '#0a1226'), (1, '#16264a')]))), parent)
-        v, col, f = [], [], []
-        for side in (1, -1):                                                # the light: a slanted slit on each side of the nose, pointed at both ends
-            o, n = len(v), 14
-            for i in range(n + 1):
-                u = i / n
-                ph = side * (.20 + .86 * u)
-                w = np.radians(gap * .40) * np.sin(np.pi * u ** .8) ** .8
-                for q in (-1, 0, 1):
-                    v.append(P(ph, mid(ph) + q * w, .893 + (.010 if q == 0 else 0)))
-                    col.append((*mix('#fff2cc' if q == 0 else '#ffb040', '#ff8420', u ** 1.8), 1))
-            f += [(o + i * 3 + j, o + i * 3 + 3 + j, o + i * 3 + 4 + j, o + i * 3 + 1 + j)[::side] for i in range(n) for j in range(2)]
-        s.add(Geo(np.array(v), f, np.array(col), mat=GLOW, sharp=180), 'eye' + name)
-
-        def brow(t):
+        def lidart(t):
             pearl(t)
-            if roofed:
-                roof(t, t.soft(W * .30 - np.abs(t.wx - at[0])) * t.soft(t.y - H * .30))
-            coat(t, t.soft(H * .20 - t.y))
-            t.light(.5, t.band(t.y, H * .11, H * .07, .006))
-            seam(t, t.band(t.y, H * .20, .012 * LINE[0]), .6)
-        s.add(shell(lambda ph: mid(ph) + half(ph), 89, .93, .13, .055).brush(brow), 'lid' + name)
-
-        def jaw(t):
-            pearl(t)
-            t.paint(t.ramp(t.y, [(H * .35, PEARL), (H * .9, BLUE_HI), (H * 1.5, BLUE)]), t.soft(t.y - H * .42))
-            t.paint(BLUE_LO, t.soft(H * .13 - t.y)).light(.25, t.band(t.y, H * .13, .010 * LINE[0]))
-            if grille:
-                c = max(W * .24, .040 * LINE[0])
-                q = np.abs((t.x / c + .5) % 1 - .5) * c
-                m = t.soft(c * .30 - q) * t.soft(W * .84 - np.abs(t.x)) * t.soft(t.y - H * .20) * t.soft(H * .82 - t.y - np.abs(t.x) * .42)
-                t.paint('#070b16', m).raise_(-.012, m)
-        s.add(shell(lambda ph: mid(ph) - half(ph), -89, .90, .05, .055).brush(jaw), parent)
-        gem = crystal(.5, 1, 4, .5).copy()                                  # one brow gem, cut the same way on every ship
-        q = [A(0, 0, 1.), A(.62, 0, 0), A(0, 0, -1.25), A(-.62, 0, 0), A(0, -.42, 0)]
-        c = P(0., mid(0.) + np.radians(58), 1.03)
-        nrm = unit(P(0., mid(0.) + np.radians(58), 1.1) - at) + A(0, 0, .25)
-        gem = Geo(np.array(q) * H * .14, [(0, 3, 4), (3, 2, 4), (2, 1, 4), (1, 0, 4)], sharp=20).use(GLOW)
-        gem.col[:, :3] = [rgb(k) for k in ('#ffd890', '#ff9030', '#e8601c', '#ff9030', '#fff0c8')]
-        s.add(gem.aim(c, unit(np.cross(A(1, 0, 0), nrm)) * -1 if np.cross(A(1, 0, 0), nrm)[2] < 0 else unit(np.cross(A(1, 0, 0), nrm)), nrm), 'lid' + name)
-
-        def blade(t):
-            pearl(t, .1)
-            e = t.x.max()
-            coat(t, t.soft(t.x - e * .62 + t.y * .5)); coat(t, t.soft(.013 * LINE[0] - np.abs(t.x - e * .52 + t.y * .5)))
-        for pts, wd, th in horns:
-            pts = [at + A(*q) * A(W, L, H) for q in pts]
-            m_ = len(pts)
-            pr = np.array([1.05, 1., .64, .04])[:m_] if m_ == 4 else np.interp(np.linspace(0, 1, m_), (0, .3, .65, 1), (1.05, 1, .64, .04))
-            d = unit(pts[-1] - pts[0])
-            g = wing(pts, [(wd * k, wd * k) for k in pr], [th * (.35 + .65 * k) for k in pr], along=unit(np.cross(d, A(1, 0, 0)) + 1e-6), up=(1, 0, .001), tip=.05, N=20, K=8)
-            for q in (1, -1) if at[0] == 0 else (1, -1):
-                h_ = g.copy()
-                if q < 0:
-                    h_.v[:, 0] = 2 * at[0] - h_.v[:, 0]
-                    h_.f = [c[::-1] for c in h_.f]
-                s.put(h_, 'lid' + name, art=blade)
-        if crest:
-            pts, wd, th = crest
-            pts = [at + A(*q) * A(W, L, H) for q in pts]
-            pr = np.interp(np.linspace(0, 1, len(pts)), (0, .3, .65, 1), (1.05, 1, .64, .04))
-            s.put(wing(pts, [(wd * k, wd * k) for k in pr], [th * (.35 + .65 * k) for k in pr], up=(1, 0, 0), tip=.05, N=20, K=8), 'lid' + name, art=blade)
+            coat(t, t.soft(R * .20 - t.y))
+            top = (t.wz > at[2]) * t.soft(t.y - R * .27)
+            roof(t, t.soft(R * .40 - np.abs(t.wx)) * top)
+            if not hood:                                                  # without a back the lid carries its two thin lines and a seam itself
+                coat(t, t.soft(R * .05 - np.abs(np.abs(t.wx) - R * .56)) * top)
+                seam(t, t.band(t.y, R * .95, .012) * (t.wz > at[2]))
+            t.light(.45, t.band(t.y, R * .10, R * .07, .006))
+            seam(t, t.band(t.y, R * .20, .010), .5)
+        s.add(lid_(lid, 118, R * 1.035, 1, -mood).brush(lidart), 'lid' + name)
+        s.add(lid_(low, 118, R * 1.035, -1, 0).brush(lidart), parent)
         if hood:
             def back(t):
                 pearl(t)
                 k = t.wy - at[1]
-                roof(t, t.soft(W * .30 - np.abs(t.wx - at[0])) * (t.n[:, 2] > 0))
-                seam(t, t.band(k, hood * .24, .013 * LINE[0]))
-            q = [at + A(0, L * .16, 0), at + A(0, hood * .4, H * .02), at + A(0, hood * .72, -H * .12), at + A(0, hood, -H * .35)]
-            s.put(tube(q, [(W * .97, H * .97), (W * .92, H * .90), (W * .66, H * .56), (W * .16, H * .12)], 26, 5, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
+                roof(t, t.soft(R * .40 * (1 - k / L * .5) - np.abs(t.wx)) * (t.n[:, 2] > 0))         # the flash behind the brow, two thin lines beside it
+                coat(t, t.soft(R * .05 - np.abs(np.abs(t.wx) - R * .56 * (1 - k / L * .5))) * (t.n[:, 2] > 0) * t.soft(L * .62 - k))
+                seam(t, t.band(k, L * .24, .013 * LINE[0]))
+            L, d = hood, A(0, 1, 0)
+            q = [at + d * R * .12 - f * R * .05, at + d * L * .35 + A(0, 0, -.02 * L), at + d * L * .7 + A(0, 0, -.08 * L), at + d * L + A(0, 0, -.16 * L)]
+            s.put(tube(q, [(R * 1.12, R * 1.12), (R * 1.02, R * .95), (R * .7, R * .55), (R * .16, R * .1)], 28, 5, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
+        s._widen(first, at[0], wide)
+
+    def _widen(s, first, x, k):
+        for g in s.parts[first:]:
+            g.v[:, 0] = x + (g.v[:, 0] - x) * k
 
     def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, seg=28, nose=False):
         """The yard's one engine: a smooth barrel with an orange collar, a bell of heat-tinted metal, a warm bowl of light. at: the middle of the barrel."""
@@ -636,13 +611,12 @@ class Ship(Monster):
         for b in s.jets:
             for f, v in j.items():
                 put(f, b, dict(scale=(1, v, 1) if np.isscalar(v) else v))
-        for b in s.lit:                                                     # lights that always burn
-            for f in (0, length):
-                put(f, b, dict(scale=1.))
-        for n in s.eyes:                                                    # the brow only frowns; from 30 degrees on the light draws back into the dark
+        for n in s.eyes:
+            for f, (a, b) in (look or {}).items():
+                put(f, 'eye' + n, dict(rot=(a, 0, b if s.wide[n] == 1 else 0)))
             for f, a in (lid or {}).items():
-                put(f, 'lid' + n, dict(rot=(min(max(a, -6), 20) * .14, 0, 0)))
-                put(f, 'eye' + n, dict(scale=.86 if a >= 30 else 1.))
+                a *= min(1, s.open[n] / 55) if 0 < a < 30 else 1                 # a narrow eye squints less; from 30 on it is a blink and closes
+                put(f, 'lid' + n, dict(rot=(a, 0, 0)))
         for e, t in (fxk or {}).items():
             fr = sorted(t)
             for f in fr:
