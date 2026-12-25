@@ -1,194 +1,169 @@
-"""Tomatoad: a ribbed beefsteak tomato with the legs, the mouth and the leap of a tomato frog. The green star of its stalk sits on its back."""
+"""Tomatoad: a cauldron of tomatoes at the moment it boils over, and nothing else. Black iron on a chain between three spears, coals below, the brew itself the light."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from kitchen import *
 
-m = Monster('tomatoad', 'Tomatoad, Leaper of the Vine', deck='Kitchen', role='normal', attribute='WATER', type='Beast', level=2,
-            atk=1000, defense=1100, accent='#ff6a4d', range='melee', reach=2.8,
-            lore='Ripe since the first of July and in a temper ever since. It jumps before it thinks, and it has not had to think yet.')
-Zc = .62
-m.bone('root', (0, 0, 0), (0, 0, .2))
-m.bone('hips', (0, .05, .40), (0, .05, .62), 'root')
-m.bone('body', (0, .05, .62), (0, .05, 1.0), 'hips')
-m.bone('jaw', (0, -.10, .52), (0, -.55, .46), 'body')
-EY = np.array((.275, -.40, 1.02))
-m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'body')
-m.bone('leaf', (0, .16, 1.04), (0, .16, 1.3), 'body')
-HIP, KN, AN = (.42, .30, .42), (.80, -.02, .46), (.72, .36, .13)                 # hind leg folded: knee forward and up
-m.chain('leg', [HIP, KN, AN], 'hips', '.L')
-m.bone('foot.L', AN, (AN[0] + .05, AN[1] - .3, .04), 'leg2.L')
-SH, EL, WR = (.40, -.34, .46), (.60, -.44, .30), (.50, -.60, .12)
-m.chain('arm', [SH, EL, WR], 'hips', '.L')
-m.bone('hand.L', WR, (WR[0], WR[1] - .2, .04), 'arm2.L')
-m.mirror_bones()
-m.bone('fx_burst', (0, -2.4, .35), (0, -2.4, .7), 'root')
-m.bone('fx_ring', (0, -2.4, .02), (0, -2.4, .3), 'root')
-m.bone('fx_ward', (0, -1.15, .8), (0, -1.15, 1.1), 'root')
+m = Monster('tomatoad', 'Tomatoad, the Boiling Over', deck='Kitchen', role='normal', attribute='WATER', type='Beast', level=2,
+            atk=1000, defense=1100, accent='#ff8a1e', range='melee', reach=3.0,
+            lore='Ripe since the first of July and on the fire ever since. Nobody stirs it any more. It has begun to stir by itself.')
+ZP, ZT, RB = .98, 2.12, .56                                                      # middle of the pot, the crossing of the spears, radius of the belly
+m.bone('root', (0, 0, 0), (0, 0, .3))
+m.bone('hips', (0, 0, ZT), (0, 0, ZT + .3), 'root')
+m.bone('pot', (0, 0, ZT - .10), (0, 0, ZT - .5), 'hips')                          # it swings from the crossing
+m.bone('brew', (0, 0, ZP + .30), (0, 0, ZP + .6), 'pot')
+m.bone('fire', (0, 0, .10), (0, 0, .4), 'root')
+STP = [(-.2, -.1, 1.5), (.2, .1, 1.45)]
+for i, p in enumerate(STP):
+    m.bone(f'fx_st{i + 1}', p, np.array(p) + (0, 0, .4), 'root')
+for i in range(3):
+    m.bone(f'fx_glob{i + 1}', (0, -.75, 1.35), (0, -.75, 1.65), 'root')
+m.bone('fx_burst', (0, -2.9, .5), (0, -2.9, .9), 'root')
+m.bone('fx_shock', (0, -2.9, .02), (0, -2.9, .3), 'root')
+m.bone('fx_ward', (0, 0, .02), (0, 0, .4), 'root')
 
-N = 7                                                                            # ribs
-pr = spline([(0, -.36), (.26, -.40), (.50, -.33), (.655, -.13), (.67, .08), (.56, .29), (.36, .405), (.17, .40), (.05, .345), (0, .335)], 4)
-b = lathe(pr, 70, sharp=180)
-a = np.arctan2(b.v[:, 1], b.v[:, 0])
-r = np.hypot(b.v[:, 0], b.v[:, 1])
-rib = np.abs(np.cos((a + np.pi / 2) * N / 2)) ** .55
-b.v[:, :2] *= (1 - .15 * (1 - rib) * smoothstep(r, .05, .45))[:, None]
-b.v[:, 1] *= .95
-b.p0 = b.v.copy()
-JZ = lambda x: -.045 - .16 * np.clip(np.abs(x) / .55, 0, 1) ** 2 + .05 * np.cos(np.abs(x) * 9) * np.exp(-(x / .30) ** 2)   # the line of the mouth
+pt = lathe([(0, -.46), (.22, -.45), (.42, -.36), (.545, -.14), (.56, .04), (.50, .20), (.445, .27), (.455, .315), (.525, .345), (.535, .375), (.49, .385), (.435, .355), (.42, .28), (.40, .22), (0, .20)], 46, 2)
 
 
-def tomato(t):
-    a = np.arctan2(t.y / .95, t.x)
-    v = 1 - np.abs(np.cos((a + np.pi / 2) * N / 2)) ** .55
+def pot_p(t):
+    forged(t)
+    q, a = np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
+    for z, w in ((-.02, .030), (.16, .022)):
+        b = t.band(t.z, z, w, .006) * t.soft(q - .4, .02)
+        t.raise_(.012, b).light(.25, t.band(t.z, z + w * .4, .010, .004) * t.soft(q - .4, .02), '#d8d0dc')
+    n = 14                                                                        # a cast frieze: flames, our own
+    k = (a / 6.2832 * n) % 1 - .5
+    f = t.soft(.038 * (1 - np.clip((t.z - .02) / .115, 0, 1)) ** .7 - np.abs(k * 6.2832 / n * .55 + .012 * np.sin((t.z - .02) * 40)), .004) * t.soft(t.z - .022, .004) * t.soft(.135 - t.z, .004) * t.soft(q - .4, .02)
+    t.paint('#8a4a20', f * .8).raise_(.010, f)
+    h = smoothstep(-t.z, .10, .45)                                                # the bottom glows with heat
+    t.paint('#8a1c06', h * .8).paint('#ff5a10', smoothstep(-t.z + t.noise(.2, 3, 2) * .06, .34, .50) * .85)
+
+
+m.add(iron(pt, pot_p).move(0, 0, ZP), 'pot')
+# the brew: a boiling dome that runs over the lip in long tongues
+br = drape([(0, .06), (.18, .055), (.34, .03), (.45, .02), (.515, .0), (.555, -.045), (.545, -.10), (.50, -.17), (.53, -.27), (.575, -.38), (.575, -.52), (.50, -.70)], lambda a: .44 + drips(9, 0, (.05, .62), .16, 6)(a), 84, 13, .036)
+br.v[:, 2] += (np.hypot(br.v[:, 0], br.v[:, 1]) < .42) * (.030 * np.sin(br.v[:, 0] * 17 + 1) * np.sin(br.v[:, 1] * 15))
+
+
+def brew_p(t):
     q = np.hypot(t.x, t.y)
-    t.paint(t.ramp(t.z, [(-.40, '#a8131a'), (-.15, '#d9231a'), (.15, '#ee3420'), (.40, '#ff5a34')]))
-    t.shade(.42, smoothstep(v, .45, 1) * smoothstep(q, .08, .3), RED_D)                        # the deep valleys between the ribs
-    s = t.stripes(a, .16, .5, .05, .2, 3, .05) * smoothstep(t.z, .02, .40)
-    t.paint('#ff7d45', s * .30)                                                               # fine streaks that run from the stalk
-    t.paint('#ffb45c', smoothstep(.30 - q, 0, .16) * (t.z > 0) * .8)                             # pale shoulders round the stalk
-    p, _ = t.spots(.11, .009, 4, vary=.5, jitter=.95)
-    t.light(.45, p * smoothstep(t.n[:, 2], .0, .5), '#ffd49a')
-    f = smoothstep(-t.y, .18, .30)
-    d = t.z - JZ(t.x)
-    chin = t.soft(-d - .01, .008) * f * smoothstep(.60 - np.abs(t.x), 0, .12)
-    t.paint(t.ramp(t.z, [(-.40, '#f0b98c'), (-.1, CREAM)]), chin * .95)
-    for i in range(3):                                                                       # folds of the throat
-        t.shade(.25, t.band(d, -.10 - .075 * i, .018, .010) * chin, '#c8503a').raise_(-.006, t.band(d, -.10 - .075 * i, .03, .015) * chin)
-    l = t.band(d, 0, .034 * 1, .005) * f * t.soft(.56 - np.abs(t.x), .03)
-    t.paint('#5a0c14', l).raise_(-.014, l)
-    t.light(.35, t.band(d, .040, .030, .014) * f * t.soft(.54 - np.abs(t.x), .05), '#ffb08a')
-    for s_ in (-1, 1):
-        n = t.soft(.020 - np.hypot(t.x - s_ * .055, (t.z - .10) * 1.5), .004) * f
-        t.paint('#5a0c14', n).raise_(-.008, n)
-    t.shade(.35, t.hollow, RED_D)
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#3c0608'), (0, '#8a1410'), (.6, '#b8261a'), (1, '#d23a1e')]))
+    s = np.arctan2(t.y, t.x) + q * 7
+    w = t.noise(.13, 4, 2, on=(np.cos(s) * q, np.sin(s) * q, q * 0))
+    top = t.soft(.42 - q, .04)
+    t.paint('#ff6a14', smoothstep(w, .15, .75) * top).paint('#ffc24a', smoothstep(w, .55, 1.) * top)      # fire seen through the swirl
+    t.light(.35, t.band(t.z, .05, .024, .016), '#ffb08a')
+    m_, k = t.spots(.11, .018, 5, vary=.7, jitter=.95)
+    t.light(.35, t.band(m_, .5, .5, .1) * top, '#ffd9a0').raise_(.012, m_ * top)
+    t.shade(.4, t.hollow, '#2a0406')
 
 
-T = lambda g: g.rot(8, 0, 0).move(0, .05, Zc)
-m.add(T(wet(b, tomato)), 'body')
-# bumps under the eyes, of the same skin
-bump = lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, '#b81a1a'), (0, '#e22c1e'), (1, '#ff5a34')])), t.shade(.3, t.hollow, RED_D))
-m.add(wet(ball((.175, .19, .16), 20, 12).move(EY[0] - .005, EY[1] + .065, EY[2] - .055), bump), 'body', mirror=True)
-eye(m, 'body', 'lids', EY, .150, (.30, -1, .0), 16, lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, '#b81a1a'), (0, '#e22c1e'), (1, '#ff6a40')])), t.shade(.3, t.hollow, RED_D)), open_=36)
+m.add(wet(br, brew_p).move(0, 0, ZP + .385), 'brew')
+hf = []
+for x, y, r, tx, ty in ((-.20, -.16, .165, -24, -20), (.20, -.10, .15, -10, 26), (.02, .20, .155, 26, 4), (-.27, .13, .10, 10, -30)):      # halves of tomato, cut side out
+    pr = [(0, .0), (r * .6, .0), (r * .97, -.004), (r, -.03), (r * .92, -.09), (r * .6, -.15), (0, -.17)]
+    g = lathe(pr, 26, 2)
+    q = g.v / (r, r, 1)
+    g.rot(tx, ty, 0).move(x, y, ZP + .47)
+    g.p0 = q
+    hf.append(g)
 
 
-# the star of the stalk: five leaves in one piece that follow the tomato, and the stalk
-def star_():
-    n, k, up, dn, own = 70, 6, [], [], []
-    A = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    L = .17 + .40 * np.abs(np.cos(A * 2.5)) ** 2.6 * (1 + .12 * np.sin(A * 2 + 1))
-    prz = pr[::-1]
-    top = prz[prz[:, 1] > .0]
-    for u in np.linspace(0, 1, k):
-        q = L * u
-        z = np.interp(q, top[:, 0], np.maximum.accumulate(top[::-1, 1])[::-1] * 0 + top[:, 1])
-        lift = .022 + .05 * np.clip(q - .34, 0, 1) ** 1.2 * 3 * (.6 + .4 * np.sin(A * 5 / 2 + .5) ** 2)
-        c = np.stack([q * np.cos(A), q * np.sin(A) * .95, z + lift], 1)
-        w = np.stack([A, np.full(n, u), q], 1)
-        up.append(c), own.append(w)
-        dn.append(c - (0, 0, .034 * (1 - .7 * u ** 3)))
-    v = np.vstack(up + dn[::-1])
-    f = []
-    R = len(up) * 2
-    for i in range(R - 1):
-        f += [(i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n) for j in range(n)]
-    g = Geo(v, f, sharp=180)
-    g.p0 = np.vstack(own + own[::-1])
-    return g
+def half_p(t):
+    q = np.hypot(t.x, t.y)
+    t.paint(t.ramp(t.z, [(-.17, '#4a0a0a'), (0, '#a81c14')]))
+    tomato_cut(t, t.x * .16, t.y * .16, .16, t.soft(t.z + .012, .006) * t.soft(.97 - q, .02), 6)
+    t.shade(.25, 1., '#5a0a10')
+    for i in range(5):
+        pass
+    t.paint('#2a0806', t.band(q, .93, .10, .03) * t.soft(t.z + .012, .006) * .5)
 
 
-def green(t):
-    t.paint(t.ramp(t.y, [(0, '#2f7d2a'), (.5, '#4fae34'), (1, '#8ed04a')]))
-    k = np.abs(((t.x * 5 / 6.2832) + .5) % 1 - .5) * 2
-    t.light(.5, t.soft(.10 - k, .03) * smoothstep(t.y, .1, .4), '#d9f08a').raise_(.006, t.soft(.10 - k, .06))
-    t.shade(.3, t.stripes(k + t.y * .5, .24, .4, soft=.03) * smoothstep(t.y, .2, .5), '#1f5a34')
-    t.shade(.35, t.hollow, '#1f5a34')
+m.add(wet(join(hf), half_p), 'brew')
+bb = [ball(r, 14, 8).move(x, y, ZP + .43 + z) for x, y, z, r in ((.05, -.27, .02, .075), (-.06, .02, .05, .095), (.30, .14, .0, .065), (-.36, -.02, .0, .055), (.13, .05, .06, .05))]
+b0 = bb[0]
+for x in bb[1:]:
+    b0 = b0 + x
+m.add(b0.paint('#ff5a12').tint('#ffd070', smoothstep(b0.normals()[:, 2], .1, 1)).use('glow:#ff7a1e'), 'brew')
+# the bail and the chain
+bl = tube([(.52, 0, ZP + .33), (.50, 0, ZP + .55), (.30, 0, ZP + .80), (0, 0, ZP + .90), (-.30, 0, ZP + .80), (-.50, 0, ZP + .55), (-.52, 0, ZP + .33)], .024, 8, 5, sharp=180)
+ln = []
+zz = ZP + .885
+for i in range(4):
+    k = ring(.046, .015, 14, 6).scale(1, 1.5, 1).rot(90, 0, 0).rot(0, 0, 90 * (i % 2)).move(0, 0, zz + .055 + i * .083)
+    ln.append(k)
+m.add(iron(join([bl] + ln + [ball(.045, 10, 6).move(s * .52, 0, ZP + .33) for s in (1, -1)])), 'pot')
+# a ladle, left where the last cook stood
+ld = tube([(.16, .16, ZP + .42), (.30, .27, ZP + .72), (.42, .36, ZP + 1.0), (.47, .38, ZP + 1.09), (.44, .35, ZP + 1.12)], [.020, .017, .019, .017, .012], 8, 4, sharp=180)
+m.add(iron(ld), 'pot')
+
+# ---- three spears, crossed, their heads up
+rgs = []
+for i, a in enumerate(np.radians((-90, 30, 150))):
+    f = np.array((.88 * math.cos(a), .88 * math.sin(a), 0))
+    t_ = np.array((0, 0, ZT))
+    b = a + math.radians(14)
+    d = (t_ - f) / np.linalg.norm(t_ - f)
+    off = np.array((-math.sin(a), math.cos(a), 0)) * .055
+    m.add(iron(tube([f + off, (f + t_) / 2 + off, t_ + off, t_ + off + d * .30], [.036, .034, .032, .030], 8, 2, sharp=180), forged), 'hips')
+    hdp = np.array([(0, .46), (.055, .28), (.085, .12), (.06, .02), (.105, -.05), (.028, -.03), (0, -.03)])
+    hdp = np.vstack([hdp, (hdp * (-1, 1))[::-1][1:-1]])
+    h = extrude(hdp, .040, 0, 1)
+    h.v[:, 1] *= np.interp(np.abs(h.v[:, 0]), [0, .05, .1], [1.5, .7, .3])
+    h.p0 = h.v.copy()
+
+    def tip_p(t, o=hdp):
+        d_, _ = t._way(t.x, t.z, o, True, 1)
+        t.light(.75, t.soft(.018 - d_, .006), '#fff0e0')
+    m.add(iron(h, tip_p).aim(t_ + off + d * .30, d, (math.cos(a + 1.2), math.sin(a + 1.2), 0)), 'hips')
+    m.add(iron(claw(.035, .16, .2, 3)).aim(f + off + (0, 0, .03), f / np.linalg.norm(f) + (0, 0, .25), (0, 0, -1)), 'hips')
+rp = [ring(.098, .024, 20, 7).scale(1, 1, 1.3).move(0, 0, ZT + z) for z in (-.045, .0, .045)]
+m.add(iron(join(rp)), 'hips')
+rg = [ring(.60, .030, 44, 7).move(0, 0, .40)]
+m.add(iron(join(rg), forged), 'hips')
+
+fire_bed(m, 'fire', (0, 0, .055), (.44, .44), 9, 17, (.28, .48), 6)
+rs = np.random.RandomState(2)                                                    # a ring of black hearth stones round the coals
+st = [ball((rs.uniform(.085, .12), rs.uniform(.075, .10), rs.uniform(.065, .095)), 10, 6).rot(0, 0, i * 27.7).move(.50 * math.cos(i * .4833), .50 * math.sin(i * .4833), .05) for i in range(13)]
 
 
-stalk = tube([(0, 0, .33), (0, 0, .44), (.02, .02, .54), (.07, .05, .62)], [.075, .05, .046, .058], 12, 4, cap='flat', sharp=180)
-m.add(T(satin(star_(), green)), 'leaf')
-m.add(T(satin(stalk, lambda t: t.paint(t.ramp(t.z, [(0, '#3d8a2c'), (.24, '#86c044'), (.27, '#d6e59a')])))), 'leaf')
-
-leg_ = skin_(0, .9, belly=lambda t: smoothstep(-t.n[:, 2], .35, .8) * .8)
+def stone(t):
+    t.paint(t.ramp(t.n[:, 2] + t.noise(.1, 3, 2) * .3, [(-.8, '#141014'), (.2, '#332c30'), (1, '#5c5250')]))
+    t.paint('#ff6a14', smoothstep(.47 - np.hypot(t.wx, t.wy), -.03, .05) * .75)
 
 
-def leg_p(t):
-    leg_(t)
-    s = t.stripes(t.z, .17, .42, .02, .2, 4, .008, taper=smoothstep(t.n[:, 2], .0, .6))
-    t.shade(.38, s, WINE)
+m.add(matt(join(st), stone), 'root')
 
+for i, p in enumerate(STP):
+    steam(m, f'fx_st{i + 1}', p, 1.1, .08, 5 + i)
+for i, (r, h) in enumerate(((.22, .7), (.17, .55), (.13, .4))):
+    g = tube([(0, h * .75, .05), (0, h * .3, .02), (0, -.10, 0), (0, -.22, 0)], [0, r * .55, r, 0], 14, 5, sharp=180).move(0, -.75, 1.35)
+    g.paint('#b8261a', 1.).tint('#ff9a2e', smoothstep(g.v[:, 2], 1.35, 1.35 + r))
+    m.add(g.use('fx'), f'fx_glob{i + 1}', fx=True)
+crumbs(m, 'fx_burst', (0, -2.9, .5), 14, 1.05, .085, ('#b8261a', '#ff6a14', '#ffc24a'), .8)
+shock(m, 'fx_shock', (0, -2.9, .02), .85, .07, '#d23a1e')
+cloche(m, 'fx_ward', (0, 0, .02), 1.4)
 
-m.add(satin(tube([(.30, .26, .44), HIP, (.64, .16, .50), KN, (.86, .12, .32), (.80, .30, .17), AN], [.17, .20, .19, .125, .10, .085, .075], 16, 4, sharp=180), leg_p), bones=['leg1.L', 'leg2.L'], power=6, mirror=True)
-m.add(satin(tube([(.30, -.28, .48), SH, EL, WR], [.13, .135, .10, .075], 14, 4, sharp=180), leg_), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
-
-
-def toes(at, n, ln, spread, turn, s=.055):
-    """A frog's foot: long toes that end in round pads, one piece."""
-    p = [ball((.085, .10, .06), 12, 8).move(at[0], at[1], .065)]
-    for i in range(n):
-        q = math.radians((i - (n - 1) / 2) * spread + turn)
-        d = np.array((math.sin(q), -math.cos(q), 0))
-        l = ln * (1 - .12 * abs(i - (n - 1) / 2))
-        o = np.array((at[0], at[1], 0))
-        p += [tube([o + (0, 0, .07), o + d * l * .55 + (0, 0, .055), o + d * l + (0, 0, .042)], [.055, .036, .034], 10, 3), ball((s, s, s * .72), 12, 8).move(*(o + d * l + (0, 0, .042)))]
-    g = fuse(p, .024, 4, 640)
-    g.v[:, 2] = np.maximum(g.v[:, 2], 0)
-
-    def fn(t):
-        leg_(t)
-        for i in range(n):
-            q = math.radians((i - (n - 1) / 2) * spread + turn)
-            l = ln * (1 - .12 * abs(i - (n - 1) / 2))
-            c = t.soft(s * 1.15 - np.hypot(np.abs(t.wx) - at[0] - math.sin(q) * l, t.wy - at[1] + math.cos(q) * l), .008)
-            t.paint(CREAM, c * smoothstep(t.n[:, 2], -.4, .1))
-    return satin(g, fn)
-
-
-m.add(toes(AN, 4, .40, 27, 14), 'foot.L', mirror=True)
-m.add(toes(WR, 3, .22, 38, 12, .05), 'hand.L', mirror=True)
-# the cloth: a collar under the chin, tied at the back
-col = tube([(math.sin(q) * .60, -math.cos(q) * .56 + .06, .345 + .055 * math.cos(q)) for q in np.linspace(0, 2 * np.pi, 25)], [(.030, .085)] * 25, 10, 2, cap='none', sharp=180)
-m.add(matt(col, lambda t: (gingham(t, t.z, t.wz + .03, .075), t.shade(.4, t.hollow, WINE))), 'hips')
-m.add(knot(.12).rot(0, 0, 150).move(.34, .56, .36), 'hips')
-
-crumbs(m, 'fx_burst', (0, -2.4, .35), 12, .95, .075, (RED, '#ff7d45', '#ffe6a0'), .8)
-shock(m, 'fx_ring', (0, -2.4, .02), .85, .06, '#ff6a4d')
-napkin(m, 'fx_ward', (0, -1.15, .8), .85)
-
-# ---- moves: it leaps
-m.stance({'hips': dict(loc=(0, 0, 0), rot=(-6, 0, -8))})
-IK = {'foot.L': ('leg1.L', 'leg2.L', 'foot.L'), 'foot.R': ('leg1.R', 'leg2.R', 'foot.R'), 'hand.L': ('arm1.L', 'arm2.L', 'hand.L'), 'hand.R': ('arm1.R', 'arm2.R', 'hand.R')}
-for k, v in IK.items():
-    m.ik(k, v)
-SQ = lambda x, z: {'body': dict(scale=(x, z, x))}
-m.clip('idle', 60, {0: {}, 14: {'hips': dict(loc=(0, 0, .015)), **SQ(1.025, 1.0)}, 28: {'hips': dict(loc=(0, 0, -.015)), **SQ(.99, 1.0), 'lids': shut(0)}, 31: {'lids': shut(1)}, 34: {'lids': shut(0)}, 44: {**SQ(1.025, 1.0), 'leaf': (4, 0, 0)}, 60: {}}, loop=True)
-
-
-def leap(d, h, f0, f1, f2, back):
-    """All four feet leave the ground at f0, are highest at f1 and land at f2; they return in a second hop."""
-    b0, b1 = back
-    mid = (b0 + b1) // 2
-    out = {}
-    for k in IK:
-        q = .10 if k.startswith('foot') else 0
-        out[k] = {f0: (0, 0, 0), f1: (0, -d * .5 + q * 2.5, h + q), f2: (0, -d, 0), b0: (0, -d, 0), mid: (0, -d * .5, h * .42), b1: (0, 0, 0)}
-    return out
-
-
-L_ = 1.55
-m.clip('attack', 60, {
-    9: {'hips': dict(loc=(0, .10, -.12), rot=(-10, 0, 0)), **SQ(1.09, .86), 'lids': (16, 0, 0)}, 12: {'hips': dict(loc=(0, .10, -.13), rot=(-12, 0, 0)), **SQ(1.10, .84)},
-    18: {'hips': dict(loc=(0, -.85, .92), rot=(16, 0, 0)), **SQ(.94, 1.12), 'leaf': (-18, 0, 0)}, 23: {'hips': dict(loc=(0, -L_, -.14), rot=(10, 0, 0)), **SQ(1.17, .72), 'leaf': (14, 0, 0)},
-    27: {'hips': dict(loc=(0, -L_, .05), rot=(2, 0, 0)), **SQ(.96, 1.06)}, 31: {'hips': dict(loc=(0, -L_, -.02)), **SQ(1.01, 1.0), 'lids': (0, 0, 0)}, 36: {'hips': dict(loc=(0, -L_, -.09)), **SQ(1.06, .90)},
-    43: {'hips': dict(loc=(0, -L_ / 2, .38), rot=(-6, 0, 0)), **SQ(.97, 1.05)}, 50: {'hips': dict(loc=(0, 0, -.08)), **SQ(1.07, .90)}, 55: {'hips': dict(loc=(0, 0, .02)), **SQ(.99, 1.0)}},
-       fx=[dict(bone='fx_burst', start=22, peak=32, hold=34, end=42), dict(bone='fx_ring', start=22, peak=31, hold=32, end=40, scale=1.3)], hit=23, ik=leap(L_, .85, 13, 18, 23, (37, 49)))
-puff = lambda y: {'hips': dict(loc=(0, y, -.03), rot=(-4, 0, 6)), **SQ(1.20, 1.10), 'lids': (30, 0, 0), 'leaf': (10, 0, 0)}
-m.clip('defend', 52, {8: puff(0), 20: puff(.08), 37: puff(.02)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=37, end=45)], guard=(8, 39))
-m.clip('summon', 54, {0: {'hips': dict(loc=(0, 0, 3.4), rot=(0, 0, -160)), **SQ(.95, 1.08), 'lids': shut(1)}, 10: {'hips': dict(loc=(0, 0, .0), rot=(0, 0, -20)), **SQ(1.0, 1.0)}, 12: {'hips': dict(loc=(0, 0, -.14), rot=(0, 0, 0)), **SQ(1.18, .70), 'lids': shut(1)},
-                      18: {'hips': dict(loc=(0, 0, .30)), **SQ(.95, 1.12)}, 24: {'hips': dict(loc=(0, 0, -.08)), **SQ(1.08, .88), 'lids': shut(1)}, 29: {'hips': dict(loc=(0, 0, .02)), **SQ(.99, 1.02)}, 33: {**SQ(1.0, 1.0), 'lids': (-6, 0, 0)}, 40: {'lids': (0, 0, 0)}},
-       ik={k: {0: (0, 0, 3.4), 10: (0, 0, .05), 12: (0, 0, 0), 14: (0, 0, 0), 18: (0, 0, .30), 23: (0, 0, 0)} for k in IK})
-sp = {'hips': dict(loc=(0, .15, .10), rot=(-172, 0, 24)), **SQ(1.08, .92), 'lids': shut(1), **both('leg1', 12, 0, -24), **both('leg2', -40, 0, 0), **both('arm1', -30, 20, 0), 'leaf': dict(loc=(.55, -.5, -.02), rot=(-10, 30, 40))}
-loose(m, 'defeat', 46, {6: {'hips': dict(loc=(0, .05, .10), rot=(-20, 0, 0)), 'leaf': dict(loc=(0, 0, .15))}, 13: {'hips': dict(loc=(0, .12, .75), rot=(-100, 0, 12)), 'leaf': dict(loc=(.1, 0, .7), rot=(0, 20, 10))}, 20: merge(sp, SQ(1.18, .75)), 25: merge(sp, SQ(1.02, 1.0)), 30: sp, 46: sp})
+# ---- moves
+m.stance({'pot': (6, 3, 0), 'root': dict(loc=(0, 0, .055), rot=(0, 0, -24))})
+F_ = lambda h, b=1.: {'fire': dict(scale=(1, h, 1)), 'brew': dict(scale=(1, b, 1))}
+puff = lambda *t: [dict(bone=f'fx_st{i + 1}', start=s, peak=s + 20, hold=s + 24, end=s + 42) for i, s in t]
+m.clip('idle', 96, {0: {}, 12: F_(1.15, 1.10), 24: merge({'pot': (-6, -3, 0)}, F_(.92, .94)), 36: F_(1.12, 1.14), 48: merge({'pot': (-12, 0, 0)}, F_(.95, .96)), 60: F_(1.18, 1.10), 72: merge({'pot': (-6, 3, 0)}, F_(.9, .92)), 84: F_(1.1, 1.12), 96: {}}, loop=True, fx=puff((0, 4), (1, 48)))
+K = {10: merge({'pot': (38, 0, 0)}, F_(1.5, 1.3)), 14: merge({'pot': (42, 0, 0)}, F_(1.6, 1.5)), 21: merge({'pot': (-74, 0, 0)}, F_(1.2, 1.6)), 25: merge({'pot': (-70, 0, 0)}, F_(1.1, .9)), 36: merge({'pot': (22, 0, 0)}, F_(1, 1)), 47: {'pot': (-16, 0, 0)}, 57: {'pot': (5, 0, 0)}}
+FXG = []
+for i, st in enumerate((18, 20, 22)):
+    fr = (st, st + 2, st + 7, st + 9)
+    fly(K, f'fx_glob{i + 1}', fr, (0, -.15, .10), (.28 * (i - 1), -2.1, -.95), .75)
+    FXG.append(dict(bone=f'fx_glob{i + 1}', start=fr[0], peak=fr[1], hold=fr[2], end=fr[3]))
+m.clip('attack', 66, K, fx=FXG + [dict(bone='fx_burst', start=24, peak=34, hold=36, end=45), dict(bone='fx_shock', start=24, peak=34, hold=35, end=44, scale=1.3)], hit=25)
+bl_ = lambda h: merge({'pot': (-6, -3, 0)}, F_(h, 1.35))
+m.clip('defend', 54, {8: bl_(2.1), 20: bl_(2.4), 30: bl_(2.1), 38: bl_(2.3)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=38, end=46)], guard=(8, 40))
+K = {0: {'hips': dict(loc=(0, 0, 3.2)), 'pot': dict(loc=(0, 0, 1.4), rot=(0, 0, 0)), 'fire': dict(scale=(1, .1, 1)), 'brew': dict(scale=(1, .3, 1))}, 9: {'hips': dict(loc=(0, 0, 0))}, 11: {'hips': dict(loc=(0, 0, .06)), 'pot': dict(loc=(0, 0, 1.4))}, 13: {'hips': dict(loc=(0, 0, 0))},
+     18: {'pot': dict(loc=(0, 0, 0), rot=(0, 0, 0))}, 22: {'pot': dict(loc=(0, 0, .04), rot=(16, 0, 0)), 'fire': dict(scale=(1, .1, 1))}, 27: {'fire': dict(scale=(1, 2.2, 1)), 'pot': (-22, 0, 0), 'brew': dict(scale=(1, .3, 1))}, 33: {'brew': dict(scale=(1, 1.7, 1)), 'fire': dict(scale=(1, 1.2, 1)), 'pot': (8, 0, 0)}, 39: {'brew': dict(scale=(1, .9, 1))}, 45: {'brew': dict(scale=(1, 1.1, 1))}}
+m.clip('summon', 58, K, fx=puff((0, 14), (1, 15)))
+fl = {'hips': dict(loc=(0, .25, -1.05), rot=(0, 24, 0)), 'pot': dict(loc=(-.25, -.45, -.12), rot=(-66, -20, 0)), 'fire': dict(scale=(1, .12, 1)), 'brew': dict(scale=(1, .5, 1))}
+fl = {'hips': dict(loc=(0, 0, 0), rot=(0, 0, 0)), 'pot': dict(loc=(.32, -.40, -1.32), rot=(-64, 0, 20)), 'fire': dict(scale=(1, .10, 1)), 'brew': dict(scale=(1.05, .45, 1.05))}
+m.clip('defeat', 52, {8: merge({'pot': (24, 0, 0)}, F_(1.5, 1.4)), 14: {'pot': (-30, 0, 0)}, 21: fl, 24: merge(fl, {'pot': dict(loc=(.32, -.42, -1.26), rot=(-58, 0, 22))}), 29: fl, 52: fl})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=12, zoom=1.2))
+    m.finish(card=dict(clip='idle', frame=0, yaw=20, pitch=2, zoom=1.08, fov=38))

@@ -14,22 +14,22 @@
   "lore": "The baker rolled it up to end an argument. It has been unrolling the hills behind the village ever since, and nobody has reached the end of it.",
   "model": "rouladon.glb",
   "art": "rouladon_art.png",
-  "tris": 24682,
+  "tris": 27064,
   "bones": 20,
   "size": [
-    1.49,
+    1.5,
     3.0,
-    1.74
+    1.77
   ],
   "min": [
-    -0.78,
+    -0.79,
     -1.55,
     0.0
   ],
   "max": [
     0.71,
     1.46,
-    1.74
+    1.77
   ],
   "clips": {
     "idle": {

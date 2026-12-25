@@ -822,7 +822,7 @@ class Hero(Human):
         s.guard_('fore' + n, 'fore' + n, lambda a: -.04 + .26 * a ** 1.2, lambda a: .97 + 0 * a, 2.6, .028, art, turn=2.0, nv=10, th=.035)
 
     # -- the long coat: a closed outline, calm big faces, the pattern painted on the cloth
-    def coat_(s, body, skirt, sleeve, length=4.0, flare=.95, gap=.0, z0=99, off=.10, prefix='sk', pleats=9, hem=None, cuff=.30, upper=True, deep=.045):
+    def coat_(s, body, skirt, sleeve, length=4.0, flare=.95, gap=.0, z0=99, off=.10, prefix='sk', pleats=9, hem=None, cuff=.30, upper=True, deep=.045, cap=.10):
         """A coat from the neck to the ankles. body, skirt, sleeve: painters that see the monster at rest (t.wx t.wy t.wz) or the sleeve's own Sheet."""
         U = s.U
         if upper:
@@ -834,7 +834,7 @@ class Hero(Human):
             weigh(g, chest=a, hips=b * (1 - a), spine=(1 - a) * (1 - b))
             s.add(g.brush(body))
             for q, n in ((1, '.L'), (-1, '.R')):
-                up = lambda u, v, n=n: s.limb_('upper' + n, u * 3.13, -.10 + 1.18 * v, (.055 + .02 * sin(pi * v)) * U)
+                up = lambda u, v, n=n: s.limb_('upper' + n, u * 3.13, -cap + (1.08 + cap) * v, (.055 + .02 * sin(pi * v)) * U)
                 fo = lambda u, v, n=n: s.limb_('fore' + n, u * 3.13 + 2., -.10 + 1.10 * v, (.085 + cuff * v ** 2.2) * U)
                 for nm, fn in (('upper', up), ('fore', fo)):
                     aw = fn(np.array([[0.]]), np.array([[.5]]))[0, 0] - (s.P[s.LIMB[nm][0]] + s.P[s.LIMB[nm][1]]) / 2 * [q, 1, 1]
