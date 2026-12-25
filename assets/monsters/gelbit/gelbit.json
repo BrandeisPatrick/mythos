@@ -13,22 +13,22 @@
   "lore": "It swallowed the last saved game of a world that was about to end, and has guarded it ever since. Whoever cuts it to pieces only makes it load again.",
   "model": "gelbit.glb",
   "art": "gelbit_art.png",
-  "tris": 8576,
-  "bones": 57,
+  "tris": 10546,
+  "bones": 43,
   "size": [
-    2.95,
-    1.56,
-    1.44
+    2.7,
+    1.5,
+    1.6
   ],
   "min": [
-    -1.5,
-    -0.78,
+    -1.35,
+    -0.75,
     0.0
   ],
   "max": [
-    1.45,
-    0.78,
-    1.44
+    1.35,
+    0.75,
+    1.6
   ],
   "clips": {
     "idle": {

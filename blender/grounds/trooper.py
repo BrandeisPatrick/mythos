@@ -49,16 +49,15 @@ def walker(M, x, y, z, k, turn):
 
 
 def standard(M, cloth, mark, bone, x, y, z, a, h, w):
-    """A tall banner with the sign of the landing: a wedge that falls between two wings, three bars above it."""
+    """A tall banner with the sign of the family, the Low Star."""
     fx, fy, sx, sy = math.cos(a), math.sin(a), -math.sin(a), math.cos(a); H = h * 0.74
     def sheet(g, P, lift):  # P: rows of (across -1..1, down 0..1); both faces are made
         P = np.asarray(P, float); u, v = P[..., 0], P[..., 1]; d = 0.3 + 0.14 * np.sin(u * 3.4 + v * 3.2 + x) * v; zz = z + h - 0.35 - v * H
         for o in (-lift, 0.05 + lift): Q = np.stack([x + sx * u * w / 2 + fx * (d + o), y + sy * u * w / 2 + fy * (d + o), zz], -1); f = -1 if o > 0 else 1; g.grid(Q[:, ::f], t=np.stack([u, v ** 1.5], -1)[:, ::f])
     u, v = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(0, 1, 9)); v = v * (1 - 0.1 * (1 - np.abs(u))) ; sheet(cloth, np.stack([u, v], -1), 0.0)
     for v0, v1 in ((0.03, 0.07), (0.8, 0.84)): sheet(bone, [[(q, t - 0.1 * t * (1 - abs(q))) for q in np.linspace(-1, 1, 7)] for t in (v0, v1)], 0.02)
-    A = w / H / 2; [sheet(mark, [[(l, c_ - A * 0.09), (r, c_ - A * 0.09)], [(l, c_ + A * 0.09), (r, c_ + A * 0.09)]], 0.03) for c_, l, r in ((0.2, -0.3, 0.3), (0.255, -0.3, 0.3))]
-    sheet(mark, [[(-0.3, 0.32), (0, 0.32), (0.3, 0.32)], [(-0.3, 0.44), (0, 0.44), (0.3, 0.44)], [(-0.02, 0.44 + A * 0.75), (0, 0.44 + A * 0.75), (0.02, 0.44 + A * 0.75)]], 0.03)
-    for q in (-1, 1): sheet(mark, [[(q * 0.4, 0.38), (q * 0.86, 0.32)][::q], [(q * 0.4, 0.44), (q * 0.7, 0.4)][::q]], 0.03); sheet(mark, [[(q * 0.4, 0.46), (q * 0.7, 0.42)][::q], [(q * 0.28, 0.44 + A * 0.36), (q * 0.42, 0.44 + A * 0.36)][::q]], 0.03)
+    A = w / H / 2; c_ = 0.27; t = np.linspace(0, T, 15); sheet(mark, [[(0.3 * q * math.cos(k), c_ + 0.3 * A * q * math.sin(k)) for k in t] for q in (1.0, 0.02)], 0.03)  # the Low Star: a disc over an open chevron
+    sheet(mark, [[(q, 0.36 + e + A * 0.62 * (1 - abs(q) / 0.8)) for q in (-0.8, 0, 0.8)] for e in (0.0, 0.42 * A)], 0.03)
     M['iron'].tube([(x, y, z - 1.5), (x, y, z + h)], 0.11, 7); M['iron'].tube([(x + sx * q * w * 0.56 + fx * 0.3, y + sy * q * w * 0.56 + fy * 0.3, z + h - 0.3) for q in (-1, 1)], 0.09, 6); M['yellow'].lathe([(0.02, 0), (0.24, 0.24), (0.02, 0.62)], (x, y, z + h), 6)
 
 
