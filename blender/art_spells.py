@@ -600,22 +600,22 @@ def equip():
 @art
 def smite():
     """Star of Ruin: it comes down on the strongest one. He has caught it on the shaft of his hammer, and he breaks: stone, and fire in all his cracks."""
-    stage('arena', sky=.16, dark=.4)
+    stage('arena', sky=.34, dark=.6)
     h = hold(hero('gorrath', 'defend', .8, face=20, size=1.06, glow=.0, tilt=(-6, -8))); plant(h, -.62, .45, 0)
-    star = V3((.92, -.30, 3.02)); away = V3((.52, .30, .80)).normalized()
+    star = V3((1.02, -.22, 3.10)); away = V3((.52, .30, .80)).normalized()
     wash(mats_of(h), '#a4b6dc', 1.5, 0)                             # he is all cold stone, so that the fire is the only warm thing
     cracks(mats_of(h), '#ff5a10', 1.05, .045, 5, star - away * .2, -away, 2.0, '#2a1010')
     camera((-.05, -4.7, 1.0), (.08, .1, 2.28), lens=32, focus=(-.3, -.5, 2.4), f=5, roll=-5)
     boulder(star, .56, magma('#fff0c0', '#ff8a2a', '#5a1a08', scale=1.7, power=5, share=.62), 3)
-    rays(star + V3((0, -.62, 0)), 1.7, '#ffb050')
-    halo(star + V3((0, .5, 0)), 2.0, '#ff7a28', .9, 2.2); halo(star + V3((0, -.6, 0)), .85, '#fff0c8', 1.6, 2.2)
+    rays(star + V3((0, -.62, 0)), 1.45, '#ffb050')
+    halo(star + V3((0, .5, 0)), 2.0, '#ff7a28', .9, 2.2); halo(star + V3((0, -.6, 0)), .62, '#fff0c8', .7, 2.2)
     side = V3((.80, 0, -.60))
     for k, (q, w, c, e) in enumerate(((0, 1.2, '#ff8a2c', '#fff0c0'), (.5, .7, '#ff4a14', '#ffb060'), (-.5, .7, '#ff4a14', '#ffb060'))):
-        sweep([star - away * .1 + side * q * .7, star + away * 1.6 + side * q * .95, star + away * 4.6 + side * q * 1.6], [w * .85, w, w * .5], c, 4.5, e, seed=k + 1)
-    lamp('POINT', star + V3((-.45, -.85, -.35)), '#ff9a48', 3, size=.3)
-    lamp('AREA', (-4, -3.0, 3.4), '#a8c0ff', 3.6, to=(-.6, 0, 2.2), size=2.2)
-    lamp('SPOT', (-2.8, 4.0, 5.0), '#a4b8ff', 30, to=(-.6, .3, 2.2), size=.4, angle=50)
-    halo((-1.4, 6, 3.0), 4.6, '#5a72b0', .5, 1.4)
+        sweep([star - away * .1 + side * q * .7, star + away * 1.6 + side * q * .95, star + away * 4.6 + side * q * 1.6], [w * .85, w, w * .5], c, 3.2, e, seed=k + 1)
+    lamp('POINT', star + V3((-.45, -.85, -.35)), '#ff9a48', 1.3, size=.3)
+    lamp('AREA', (-4, -3.0, 3.4), '#a8c0ff', 6.5, to=(-.6, 0, 2.2), size=2.2)
+    lamp('SPOT', (-2.8, 4.0, 5.0), '#a4b8ff', 44, to=(-.6, .3, 2.2), size=.4, angle=50)
+    halo((-1.2, 6, 2.6), 5.6, '#6a84c8', 1.0, 1.2)
     st = stone_('#6a7694', .9, 1.4); g = np.random.RandomState(3)
     for k in range(22):                                             # what the star has already broken out of him
         q = star - away * g.uniform(.45, .9) + V3((g.uniform(-.2, .9), -.5 + g.normal(0, .2), g.uniform(-1.3, .3))); boulder(q, g.uniform(.05, .17), st, k + 1, .55, (1, .75, 1.2))
@@ -650,8 +650,8 @@ def mend():
         beads.append((V3((.42 * math.cos(a), .1 + .3 * math.sin(a), .47)), g.uniform(.06, .13)))
     for c, r in beads:
         bpy.ops.mesh.primitive_ico_sphere_add(radius=r, subdivisions=2, location=c); bpy.context.object.data.materials.append(flow); bpy.ops.object.shade_smooth()
-    h = hold(hero('quarrix', 'idle', .5, face=-28, size=1.12, glow=.5)); plant(h, .02, 1.15, .62)
-    bend(h, 'head', x=-20)
+    h = hold(hero('quarrix', 'summon', 1.3, face=-24, size=1.2, glow=.5)); plant(h, .02, 1.15, .74)
+    bend(h, 'head', x=-14)
     bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=1.0, depth=.5, location=(.02, 1.15, .38)); bpy.context.object.data.materials.append(stone_('#5a6a6c', .8))
     halo((0, 2.4, 2.35), 1.9, '#ffb0c4', .95, 1.3); halo((0, 5, 2.6), 5.0, '#3aa8a4', .6, 1.4)
     for k in range(9):                                              # the last drops leave him as rose light
@@ -919,7 +919,7 @@ def pit():
     rocks(26, (0, .4, .3), 2.6, .13, 1.4, st[0], 3)
 
 
-def drape(h, color, seam, size=(6.0, 4.4), lift=(.15, 2.0), over=(0, 0), frames=26, n=120, hem=.10):
+def drape(h, color, seam, size=(6.4, 6.2), lift=(.15, 1.6), over=(0, 0), frames=26, n=120, hem=.10):
     """A heavy cloth that falls over a hero: held up along its right edge, as if the evening itself let it down. seam: the light of its hem.
     lift: how high over the top of the hero its middle and its right edge begin."""
     dg = bpy.context.evaluated_depsgraph_get(); lo, hi = box_of(h); V, F = [], []
@@ -1054,15 +1054,15 @@ def deny():
 def dusk():
     """Curtain of Dusk: the evening falls over him like a heavy cloth; its last seam of gold is about to reach the ground, and only his outline is left."""
     stage(None); backdrop('#ffb868', '#141a44', '#c8607a')
-    h = hold(hero('gorrath', 'defend', .8, face=8, size=1.25, glow=.2)); plant(h, -.35, .4, 0)
-    drape(h, '#2a3890', '#ffb040')
-    camera((-.3, -5.6, 1.0), (.05, .2, 2.0), lens=33, focus=(-.3, -.8, 2.0), f=6, roll=-4)
+    h = hold(hero('onibara', 'attack', .7, face=4, size=1.0, glow=.2)); plant(h, -.3, .4, 0)
+    drape(h, '#2a3890', '#ffb040', frames=52)
+    camera((-.3, -6.2, 1.0), (.0, .2, 2.05), lens=36, focus=(-.3, -.8, 2.0), f=6, roll=-4)
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0)); bpy.context.object.data.materials.append(stone_('#2a2430', .9))
     halo((-1.2, 9, 1.8), 7, '#ffd08a', .9, 1.5)
     lamp('SPOT', (-4.5, 5, 3.2), '#ffb45a', 60, to=(-.3, .3, 1.6), size=.5, angle=50)
     lamp('SPOT', (4.5, 4, 5.5), '#8fa0ff', 34, to=(0, .3, 2.6), size=.5, angle=50)
-    lamp('AREA', (-2.6, -5, 4.2), '#d8dcff', 7, to=(-.3, 0, 2.2), size=1.6)
-    lamp('AREA', (2.8, -4, 1.2), '#ffcf98', 3, to=(-.3, 0, .8), size=1.4)
+    lamp('AREA', (-2.6, -5, 4.2), '#d8dcff', 6, to=(-.3, 0, 2.2), size=1.6)
+    lamp('AREA', (2.8, -4, 1.2), '#ffcf98', 1.6, to=(-.3, 0, .8), size=1.4)
 
 
 @art

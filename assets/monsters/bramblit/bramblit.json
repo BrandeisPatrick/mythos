@@ -1,6 +1,6 @@
 {
   "slug": "bramblit",
-  "name": "Briarlop, Thorn Hare",
+  "name": "Briarlop, Bramble Scout",
   "deck": "Garden",
   "role": "small",
   "attribute": "EARTH",
@@ -11,39 +11,35 @@
   "accent": "#ff5f86",
   "range": "melee",
   "reach": 3.6,
-  "lore": "The gardener planted one rose to keep the hares away. By midsummer the rose had grown ears, and it has kept the gardener away ever since.",
+  "lore": "When hunters came to the edge of the garden, it grew a pair of ears and sent them ahead to listen. The hunters were found at dusk, bound in bramble, and quite unable to describe him.",
   "model": "bramblit.glb",
   "art": "bramblit_art.png",
-  "tris": 119104,
-  "bones": 61,
+  "tris": 118856,
+  "bones": 77,
   "size": [
-    0.99,
+    0.93,
     0.87,
-    1.46
+    1.66
   ],
   "min": [
-    -0.56,
-    -0.43,
-    -0.01
+    -0.47,
+    -0.44,
+    0.01
   ],
   "max": [
-    0.43,
-    0.44,
-    1.45
+    0.46,
+    0.42,
+    1.67
   ],
   "clips": {
     "idle": {
-      "seconds": 2.667,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {
       "seconds": 2.533,
       "loop": false,
       "hit": 1.1
-    },
-    "summon": {
-      "seconds": 1.867,
-      "loop": false
     },
     "defend": {
       "seconds": 2.067,
@@ -52,6 +48,10 @@
         0.433,
         1.433
       ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
     }
   },
   "_warn": []

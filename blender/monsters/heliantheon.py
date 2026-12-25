@@ -1,6 +1,6 @@
 """Heliantheon, Gate of the Sun: Heliandros and Gorrath in one body. A temple guardian of honey marble and gold with the horns of the bull on his
-shoulders and the crown of rays on a calm mask. His shield is a gate as tall as he is, his mace is its key. The broken ring of light lies in two
-halves on the doors and in two halves behind his head.
+shoulders and the crown of rays on a calm mask. Behind him stands a tall slim gate, two worked pillars, an arch and doors of golden bars with the sun
+in them; his mace is its key. The broken ring of light lies in two halves on the doors and in two halves behind his head.
 """
 import os
 import sys
@@ -18,9 +18,10 @@ THIN = .36
 U = m.U
 A0, A1, A2, A3 = '#8e5f18', '#dca632', '#f8cc58', '#fff0b8'               # gold
 M0, M1, M2, M3 = '#a87f42', '#dcb877', '#f3dcae', '#fff8e6'               # honey marble
-B0, B1 = '#5b3a18', '#8f6428'                                             # bronze
+B0, B1 = '#43260f', '#7a4d1e'                                             # bronze
 EDGE = '#ffdd80'
-SUIT = '#5c4326'
+SUIT = '#4a2f1a'
+R0, R1 = '#5e1114', '#a3271f'                                            # deep red
 GL, GL1, GL2 = '#ffd977', '#ffab32', '#fff6d0'                            # the light of the gate
 gs = lambda q, s: np.exp(-(q / s) ** 2)
 _cord0 = cord
@@ -63,7 +64,7 @@ def stone_(g, k=1.0):
     return g.use('bone')
 
 
-m.hands(left=215, right=232)
+m.hands(left=75, right=232)
 for q_ in (1, -1):
     _g, _a, _p = m.grip[q_]
     m.grip[q_] = (_g - q_ * np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)
@@ -156,7 +157,7 @@ for i in range(7):                                                         # sev
     g = petal(o, d, r_, L, (.36 if big else .30) * U, -6, RAY, .085 * U, 0, 12, 0, .035 * U)
     m.add(tone(g, [(0, A2), (.5, '#ffdf86'), (1, '#fff6d2')], None, EDGE, .13).use('metal'), 'head')
 p = CB(0, .0, .075)
-m.jewel((p, FRONT, None), .070, '#ff9a14', A3, 0, 1.25, 'head')
+m.jewel((p, FRONT, None), .070, '#c4231c', A3, 0, 1.25, 'head')
 
 # ---- the broken ring of light behind the head: two halves in golden channels
 HO, HN_ = m.HC + A(0, .62, .18) * U, unit(A(0, -1, .16))
@@ -222,7 +223,7 @@ rays_on(p + nn * .165 * U, nn, up0, .21 * U, .50 * U, 12, .115 * U, put)
 put(lathe([(0, .02 * U), (.40 * U, .015 * U), (.44 * U, -.01 * U), (.42 * U, -.10 * U)], 36, 2, 180).aim(p + nn * .135 * U, nn, UP).paint(B0).use('metal'))
 put(ring(.435 * U, .024 * U, 40, 6, sharp=180).aim(p + nn * .140 * U, nn, UP).paint(A3).use('metal'))
 put(lathe([(0, .055 * U), (.12 * U, .050 * U), (.20 * U, .015 * U), (.215 * U, -.02 * U), (.19 * U, -.07 * U)], 36, 3, 180).aim(p + nn * .165 * U, nn, UP).grad(A1, A3, tuple(nn)).use('metal'))
-m.jewel((p + nn * .205 * U, nn, w), .098, '#ff9a14', A3)
+m.jewel((p + nn * .205 * U, nn, w), .098, '#c4231c', A3)
 
 # ---------------------------------------------------------------- shoulders: great domes of marble with the horns of the bull
 def meander(n, w, h, r, fn, col=A2, mat='metal', sides=6, border=True):
@@ -260,6 +261,7 @@ for q, nm in ((1, '.L'), (-1, '.R')):
     bb = np.linspace(0, 2 * pi, 60, endpoint=False)
     for th, r in ((1.30, .034), (.96, .014), (.36, .020)):
         m.add(cord(np.array([sp(th, b, .008 * U) for b in bb]), np.array([nr(th, b) for b in bb]), r * U, 1, True, None, A2 if r > .03 else EDGE, 8), PB)
+    g = rings([np.array([sp(t, b, .004 * U) for b in np.linspace(0, 2 * pi, 48, endpoint=False)]) for t in np.linspace(.985, 1.275, 5)]); m.add(g.paint(B0).use('metal'), PB)
     n_ = 13
     for g in meander(n_, 2 * pi / n_, .24, .0125 * U, lambda u, v: (sp(1.01 + v, u, .010 * U), nr(1.01 + v, u)), border=False):
         m.add(g, PB)
@@ -304,7 +306,7 @@ for q, nm in ((1, '.L'), (-1, '.R')):
     m.add(lathe([(0, .10 * U), (.11 * U, .085 * U), (.19 * U, .035 * U), (.215 * U, 0), (.18 * U, -.06 * U)], 32, 3, 180).aim(o, FRONT, UP).grad(A1, A3, 'z').use('metal'), 'shin' + nm)
 
 # ---------------------------------------------------------------- the robe: fluted like a temple, a golden band of keys above the hem
-m.skirt(100.5, 3.30, .62, gap=.95, pleats=12, col=('#cdb48a', '#fffaf0'), inside='#a9782e', trim=A2, off=.060, deep=.055, nb=12, seg=80, hem=lambda a: 1.0 + .04 * abs(a) / pi, thick=.022)
+m.skirt(100.5, 3.30, .62, gap=.95, pleats=12, col=('#cdb48a', '#fffaf0'), inside=R1, trim=A2, off=.060, deep=.055, nb=12, seg=80, hem=lambda a: 1.0 + .04 * abs(a) / pi, thick=.022)
 m.panel(0, 99.5, 3.05, .74, (A0, A2), trim=EDGE, off=.16, flare=.40, tip=.55, inside=B1, thick=.030, mat='metal')
 for i in range(10):                                                        # broad golden plates round the hips
     a = 2 * pi * (i + .5) / 10; a = a if a <= pi else a - 2 * pi
@@ -319,7 +321,7 @@ m.add(lathe([(0, .07 * U), (.18 * U, .06 * U), (.27 * U, .015 * U), (.25 * U, -.
 for q in (1, -1):                                                          # the bull's sign: two small horns round the stone of the belt
     P = f_ + np.array([(q * .10, -.075, .02), (q * .21, -.07, .06), (q * .25, -.06, .17), (q * .19, -.06, .27)]) * U
     m.add(tube(P, np.array([.040, .040, .028, .008]) * U, 12, 5, sharp=180).paint(M3).use('bone'), 'hips')
-m.jewel((f_ + FRONT * .060 * U, FRONT, None), .085, '#ff9a14', A3, bone='hips')
+m.jewel((f_ + FRONT * .060 * U, FRONT, None), .085, '#c4231c', A3, bone='hips')
 
 
 # ---------------------------------------------------------------- the mantle, with the broken ring drawn large on it
@@ -330,8 +332,8 @@ def mantle(length=5.35, folds=5, bones=4):
 
     def pt(uu, qq, o):
         uu, qq = np.broadcast_arrays(np.asarray(uu, float), np.asarray(qq, float))
-        w = (.86 + 1.10 * qq ** .85) * U
-        y = yb + (.12 * qq ** .5 + .72 * qq ** 1.5) * U - .30 * U * np.abs(uu) ** 2.6 * (1 - .5 * qq)
+        w = (.86 + .92 * qq ** .85) * U
+        y = yb + (.12 * qq ** .5 + .40 * qq ** 1.5) * U - .30 * U * np.abs(uu) ** 2.6 * (1 - .5 * qq)
         am = .085 * U * qq ** .5 * (.35 + .65 * smoothstep(np.abs(np.hypot(uu * 1.25, (qq - .50) * 2.5)), .5, 1.0))      # flat where the emblem lies
         return np.stack([uu * w, y + am * cos(uu * folds * pi) + o, z1 - qq * length * U - .12 * U * np.abs(uu) ** 1.6 * (1 - qq)], -1)
     rows = [np.vstack([pt(u, a, th), pt(1.008, a, 0)[None], pt(u, a, -th)[::-1], pt(-1.008, a, 0)[None]]) for a in q]
@@ -339,8 +341,8 @@ def mantle(length=5.35, folds=5, bones=4):
     k, n = len(rows[0]), len(u)
     uu = np.concatenate([np.tile(np.concatenate([u, [1], u[::-1], [-1]]), len(q)), [0, 0]]); qq = np.concatenate([np.repeat(q, k), [0, 1]])
     out = np.concatenate([np.tile(np.concatenate([np.ones(n + 1, bool), np.zeros(k - n - 1, bool)]), len(q)), [True, True]])
-    g.col[:, :3] = ramp([(0, '#cbb084'), (.5, '#f2e4c6'), (1, '#fffaf0')], np.clip(.62 + .38 * cos(uu * folds * pi) * qq ** .3, 0, 1))
-    g.col[~out, :3] = ramp([(0, A0), (1, A1)], np.clip(.4 + .4 * cos(uu[~out] * folds * pi), 0, 1))
+    g.col[:, :3] = ramp([(0, R0), (1, R1)], np.clip(.62 + .38 * cos(uu * folds * pi) * qq ** .3, 0, 1))
+    g.col[~out, :3] = ramp([(0, B0), (1, B1)], np.clip(.4 + .4 * cos(uu[~out] * folds * pi), 0, 1))
     ch = {}
     for nm, x in (('capeL', .75), ('capeM', 0), ('capeR', -.75)):
         ch[nm] = m.chain(nm, [pt(x, v, 0) for v in np.linspace(.04, 1, bones + 1)], 'chest')
@@ -380,27 +382,6 @@ def mantle(length=5.35, folds=5, bones=4):
         pts = [(.10, 0), (.10, 1), (.82, 1), (.82, .30), (.44, .30), (.44, .66)]
         uv = np.array([(a + (c - a) * t, b + (d - b) * t) for (a, b), (c, d) in zip(pts[:-1], pts[1:]) for t in (0, .5)] + [pts[-1]])
         line((u0 + uv[:, 0] * du) * .97, .915 - .055 * uv[:, 1], .0085 * U, A1, 1.9, False, 5)
-    # the broken ring and its sun: circles in true metres on the cloth
-    ctr = .50; Lm, wm = length, lambda qv: .86 + 1.10 * qv ** .85
-    cir = lambda R, a: ((R * sin(a)) / wm(ctr - R * cos(a) / Lm), ctr - R * cos(a) / Lm)
-    for s in (1, -1):
-        a = np.radians(np.linspace(11, 169, 34)) * s
-        for R, r, c, mt in ((.86, .052, GL, 'glow:' + GL), (.95, .024, A2, 'metal'), (.77, .024, A2, 'metal')):
-            uu, qq = zip(*[cir(R, x) for x in a]); line(np.array(uu), np.array(qq), r * U, c, 2.6, False, 5, .7, mt)
-    for i in range(12):
-        a = 2 * pi * i / 12; big = i % 2 == 0
-        R0, R1 = .25, .64 if big else .50
-        t = np.linspace(0, 1, 9); W = (.095 if big else .075) * np.interp(t, *zip(*zip(RAY[0], RAY[1])))
-        P, S = [], []
-        uu, qq = zip(*[cir(R0 + (R1 - R0) * x, a) for x in t])
-        c = pt(np.array(uu), np.array(qq), th * 2.2)
-        g = sweep(c, A(0, 1, .12), W * U, .016 * U, 0, 10, .010 * U)
-        tone(g, [(0, A1), (1, A3)], None, EDGE, .13)
-        uq = np.concatenate([np.repeat(uu, 10), [uu[0], uu[-1]]]); qv = np.concatenate([np.repeat(qq, 10), [qq[0], qq[-1]]])
-        g.w = ('map', weights(uq, qv), 0); m.add(g.use('metal'))
-    c = pt(0., ctr, th * 2.0)
-    g = lathe([(0, .055 * U), (.13 * U, .045 * U), (.20 * U, .012 * U), (.21 * U, -.02 * U)], 32, 3, 180).aim(c, A(0, 1, .12), UP).grad(A1, A3, 'y'); g.w = ('map', {b: np.full(len(g.v), float(v)) for b, v in weights(np.array(0.), np.array(ctr)).items()}, 0)
-    m.add(g.use('metal'))
     return pt
 
 
@@ -426,7 +407,7 @@ a_ = np.linspace(0, 2 * pi, 48, endpoint=False)
 P = c + (np.outer(cos(a_), side) + np.outer(sin(a_), ax)) * .36 * U
 K_(cord(P, np.tile(pn, (48, 1)), .070 * U, .85, True, None, A2, 10))
 rays_on(c, pn, ax, .11 * U, .30 * U, 10, .070 * U, K_)
-K_(ball((.115 * U, .115 * U, .085 * U), 18, 12).move(*c).paint('#ff9a14').use('gem'))
+K_(ball((.115 * U, .115 * U, .085 * U), 18, 12).move(*c).paint('#c4231c').use('gem'))
 # the bit: two broad plates with rounded steps, a maze between them
 bit = np.array([(.05, 1.95), (.62, 1.95), (.62, 2.28), (.40, 2.28), (.40, 2.46), (.78, 2.46), (.78, 2.98), (.40, 2.98), (.40, 3.14), (.62, 3.14), (.62, 3.42), (.05, 3.42)])
 
@@ -467,9 +448,9 @@ for fz in (1, -1):
 # ---------------------------------------------------------------- the gate: columns, arch and two doors, as tall as he is
 G0_ = A(0, -4.5, 0)                                                        # where it waits at rest, far from the body; the poses bring it to his side
 m.bone('gate', G0_, G0_ + UP * .5, 'root')
-GW, ZS, RA = .84, 2.18, .74                                               # half distance of the columns, spring of the arch, its inner radius
+GW, ZS, RA = .70, 3.26, .585                                               # half distance of the columns, spring of the arch, its inner radius
 Z0 = .20                                                                   # the sill
-RZ = 1.86                                                                  # middle of the ring
+RZ = 3.30                                                                  # middle of the ring
 for q, nm in ((1, '.L'), (-1, '.R')):
     hx = G0_ + A(q * RA, 0, Z0)
     m.bone('door' + nm, hx, hx + UP * .5, 'gate')
@@ -478,16 +459,20 @@ GP_ = lambda g, b='gate': m.add(seat(g, G0_, FRONT, UP), b)                 # fr
 for q in (1, -1):                                                          # columns with flutes, base and capital
     a = np.linspace(0, 2 * pi, 40, endpoint=False)
     fl = 1 - .10 * np.abs(sin(a * 5)) ** .7 * 0 - .085 * (.5 + .5 * cos(a * 10))
-    zz = [.30, .34, 1.2, 2.06, 2.10]; rr = [.118, .125, .120, .112, .108]
+    zz = [.28, .33, 1.5, 3.00, 3.18]; rr = [.090, .098, .092, .084, .080]
     rows = [np.column_stack([q * GW + r * fl * cos(a), np.full(40, z), r * fl * sin(a)]) for z, r in zip(zz, rr)]
-    g = _stitch(rows, True, 180); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - .3) / 1.8, 0, 1) * .5 + .5 * np.tile(np.append(0, 0), len(g.v))[:len(g.v)])
+    g = _stitch(rows, True, 180); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - .3) / 2.9, 0, 1) * .5 + .5 * np.tile(np.append(0, 0), len(g.v))[:len(g.v)])
     GP_(stone_(g, 1.2))
     LT = lambda pf: (lambda g: (setattr(g, 'v', g.v[:, [0, 2, 1]] * [1, 1, -1] + [q * GW, 0, 0]), g)[1])(lathe(pf, 36, 2, 180))
-    GP_(LT([(.170, .165), (.180, .19), (.176, .225), (.145, .25), (.152, .29), (.125, .32)]).paint(A1).use('metal'))
-    GP_(LT([(.110, 2.06), (.140, 2.09), (.130, 2.13), (.150, 2.17), (.195, 2.24), (.215, 2.29), (.21, 2.34), (.17, 2.36)]).paint(A2).use('metal'))
+    GP_(LT([(.142, .165), (.150, .19), (.146, .225), (.116, .25), (.122, .29), (.098, .32)]).paint(A1).use('metal'))
+    GP_(LT([(.082, 3.12), (.108, 3.15), (.100, 3.19), (.116, 3.24), (.150, 3.31), (.166, 3.36), (.160, 3.40), (.13, 3.42)]).paint(A2).use('metal'))
+    for z_ in (1.02, 1.92):                                                 # dark bronze bands with a golden line above and below
+        GP_(LT([(.090, z_ - .10), (.108, z_ - .085), (.110, z_), (.108, z_ + .085), (.090, z_ + .10)]).paint(B0).use('metal'))
+        for d_ in (-.085, .085):
+            GP_(LT([(.10, z_ + d_ - .014), (.121, z_ + d_), (.10, z_ + d_ + .014)]).paint(A2).use('metal'))
     for s in (1, -1):                                                      # volutes like small horns
-        a2 = np.linspace(0, 2 * pi * 1.25, 26); R = .072 - .052 * a2 / a2[-1]
-        P = np.column_stack([q * GW + s * (.150 + R * cos(a2 + pi * .5) * -1), 2.225 + R * sin(a2 + pi * .5), np.full(26, .155)])
+        a2 = np.linspace(0, 2 * pi * 1.25, 26); R = .058 - .042 * a2 / a2[-1]
+        P = np.column_stack([q * GW + s * (.112 + R * cos(a2 + pi * .5) * -1), 3.30 + R * sin(a2 + pi * .5), np.full(26, .125)])
         GP_(cord(P, np.tile(A(0, 0, 1), (26, 1)), .020, 1, False, None, A3, 7))
 # sill and steps
 def bar(w, h, d, y, mat, col, b=.022):
@@ -498,102 +483,91 @@ def bar(w, h, d, y, mat, col, b=.022):
     return g
 
 
-bar(2.16, .13, .46, 0, 'bone', M2); bar(2.02, .05, .38, .125, 'metal', A1, .015)
+bar(1.74, .13, .33, 0, 'bone', M2); bar(1.62, .05, .27, .125, 'metal', A1, .015)
 # the arch
 a_ = np.linspace(-pi / 2, pi / 2, 41)
 ar = lambda R, z=0.0, dy=0.0: np.column_stack([R * sin(a_), ZS + .12 + dy + R * cos(a_), np.full(41, z)])
 nrm_ = np.column_stack([sin(a_), cos(a_), 0 * a_])
-g = sweep(ar(.86), A(0, 0, 1), .105, .125, 0, 20, 0, True, .55); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - ZS) / 1.0, 0, 1)); GP_(stone_(g, 1.2))
-for R, r, z in ((.962, .032, .06), (.758, .028, .06), (.962, .032, -.06), (.758, .028, -.06)):
+g = sweep(ar(RA + .11), A(0, 0, 1), .092, .098, 0, 20, 0, True, .55); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - ZS) / 1.0, 0, 1)); GP_(stone_(g, 1.2))
+for R, r, z in ((RA + .200, .024, .05), (RA + .018, .022, .05), (RA + .200, .024, -.05), (RA + .018, .022, -.05)):
     GP_(cord(ar(R, z), nrm_, r, 1, False, None, A2, 8))
-for z, s in ((.132, 1), (-.132, -1)):                                      # keys round the arch, front and back
+for z, s in ((.104, 1), (-.104, -1)):                                      # keys round the arch, front and back
     n_ = 11
-    for g in meander(n_, pi / n_, .130, .0105, lambda u, v, z=z, s=s: (A((.795 + v) * sin(u - pi / 2), ZS + .12 + (.795 + v) * cos(u - pi / 2), z), A(0, 0, s)), border=False):
+    for g in meander(n_, pi / n_, .112, .0095, lambda u, v, z=z, s=s: (A((RA + .054 + v) * sin(u - pi / 2), ZS + .12 + (RA + .054 + v) * cos(u - pi / 2), z), A(0, 0, s)), border=False):
         GP_(g)
 for i in range(9):                                                         # a crown of rays on the arch: the gate wears what he wears
-    a = math.radians(-72 + 18 * i); big = i % 2 == 0
+    a = math.radians(-56 + 14 * i); big = i % 2 == 0
     d2 = A(sin(a), cos(a), 0)
-    g = petal(A(0, ZS + .12, 0) + d2 * .955, d2, (0, 0, 1), (.40 if big else .25) * (1 - .22 * abs(a)), .155 if big else .115, 0, RAY, .060, 0, 12, 0, .026)
+    g = petal(A(0, ZS + .12, 0) + d2 * (RA + .195), d2, (0, 0, 1), (.42 if big else .26) * (1 - .30 * abs(a)), .135 if big else .100, 0, RAY, .060, 0, 12, 0, .026)
     GP_(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal'))
 
-# the doors: each a leaf of marble with one half of the ring and one half of the sun
+# the doors: golden bars, so that he and his mantle are seen through them; above, one half of the ring and one half of the sun each
 for q, nm in ((1, '.L'), (-1, '.R')):
     b = 'door' + nm
-    a = np.linspace(0, pi / 2, 14)
-    o = [(q * .012, Z0 + .015), (q * (RA - .012), Z0 + .015)] + [(q * (RA - .012) * cos(x), ZS + .12 + (RA - .012) * sin(x)) for x in a[:-1]] + [(q * .012, ZS + .12 + RA - .014)]
-    o = np.array(o); o = o if q > 0 else o[::-1]
-    c = np.array([q * .30, 1.55]); n_ = len(o)
-    fine = []
-    for a0, a1 in zip(o, np.roll(o, -1, 0)):
-        kk = max(1, int(np.linalg.norm(a1 - a0) / .10)); fine += [a0 + (a1 - a0) * t for t in np.linspace(0, 1, kk, endpoint=False)]
-    o = np.array(fine); n_ = len(o)
-    L_ = lambda s, z: np.column_stack([c + (o - c) * s, np.full(n_, z)])
-    g = _stitch([np.array([[*c, -.040]])] + [L_(s, z) for s, z in ((.35, -.040), (.7, -.040), (.93, -.040), (.985, -.030), (1, -.010), (1, .010), (.985, .030), (.93, .040), (.7, .040), (.35, .040))] + [np.array([[*c, .040]])], False, 180)
-    g.col[:, :3] = ramp([(0, M1), (.45, M2), (1, M3)], np.clip((g.v[:, 1] - .2) / 2.7, 0, 1))
-    GP_(stone_(g, 1.35), b)
-    for z in (.040, -.040):
-        P = np.column_stack([c + (o - c) * .955, np.full(n_, z)])
-        GP_(cord(P, np.tile(A(0, 0, np.sign(z)), (n_, 1)), .020, 1, True, None, A2, 7), b)
-    a = np.linspace(0, pi, 24)                                              # a field of dark enamel behind the ring of light
-    for s in (1, -1):
-        hs_ = [np.column_stack([q * r_ * sin(a) + q * .012, RZ + r_ * cos(a), np.full(24, s * z_)]) for r_, z_ in ((.001, .052), (.30, .052), (.55, .050), (.62, .047), (.635, .038))]
-        g = loft(hs_, sharp=180); g.mat = 'metal'
-        g.f = [f[::-1] for f in g.f] if (g.normals()[:, 2].sum() * s < 0) else g.f
-        r0 = np.hypot(g.v[:, 0], g.v[:, 1] - RZ)
-        g.col[:, :3] = ramp([(0, '#7a4f1c'), (.7, '#5a3812'), (.9, A1), (1, A2)], r0 / .635)
-        GP_(g, b).keep = True
-    for s in (1, -1):                                                      # front and back
-        face = lambda g, s=s: (g if s > 0 else Geo(g.v * [1, 1, -1], [f[::-1] for f in g.f], g.col, g.mat, g.sharp))
-        for g in half_ring(q, .52, .062, 6, 174, 34):
-            g.v = g.v + [0, RZ, .055]; GP_(face(g), b)
-        a = np.linspace(0, pi, 18)                                         # half a sun
-        hs_ = [np.column_stack([q * r * sin(a) + q * .008, RZ + r * cos(a), np.full(18, z)]) for r, z in ((.001, .118), (.06, .114), (.115, .096), (.150, .066), (.158, .040))]
-        g = loft(hs_, sharp=180); g = Geo(g.v, g.f if q < 0 else [f[::-1] for f in g.f], None, 'metal', 180); g.v[:, 2] += 0
-        GP_(face(g.paint(A2)), b)
-        for i in range(6):
-            t = math.radians(15 + 30 * i); big = i % 2 == 0
-            d2 = A(q * sin(t), cos(t), 0)
-            g = petal(A(0, RZ, .052) + d2 * .165, d2, (0, 0, 1), .265 if big else .18, .092 if big else .070, 0, RAY, .040, 0, 10, 0, .016)
-            GP_(face(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal')), b)
-        # lower field: a frame of keys and a round boss
-        for z_ in (1,):                                                     # a dark field in the lower panel too
-            g = block((.48, .024, .27), 1, .010, 2, sharp=40); g = Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [q * .37, .74, .040], g.f, None, 'metal', 40); GP_(face(g.paint('#6b4517')), b)
-        fr = np.array([(q * .10, .36), (q * .64, .36), (q * .64, 1.12), (q * .10, 1.12)])
-        q2 = np.concatenate([np.linspace(a0, a1, 6, endpoint=False) for a0, a1 in zip(fr, np.roll(fr, -1, 0))])
-        g = cord(np.column_stack([q2, np.full(len(q2), .042)]), np.tile(A(0, 0, 1), (len(q2), 1)), .016, 1, True, None, A2, 7); GP_(face(g), b)
-        if s > 0:
-            for g in meander(3, .18, .16, .0105, lambda u, v: (A(q * (.10 + u), .92 + v, .044), A(0, 0, 1)), border=False):
-                GP_(g, b)
-            for g in meander(3, .18, .16, .0105, lambda u, v: (A(q * (.10 + u), .40 + v, .044), A(0, 0, 1)), border=False):
-                GP_(g, b)
-        P = np.array([(q * .37, .74, .040)])
-        g = lathe([(0, .055), (.05, .050), (.10, .020), (.115, 0)], 26, 3, 180).move(q * .37, .74, .040).paint(A1).use('metal'); GP_(face(g), b)
-g = tube(np.array([(-GW + .02, 1.52, -.12), (-GW + .02, 1.60, -.27), (-GW + .02, 1.94, -.27), (-GW + .02, 2.02, -.12)]), .034, 14, 6, sharp=180); GP_(g.paint(B1).use('metal'))      # the bar he holds
-GRIP = G0_ + A(-GW + .02, .27, 1.77)
+    x0, x1, ztop = .014, RA - .018, ZS + .12
+    a = np.linspace(0, pi / 2, 12)
+    o = [(q * x0, y_) for y_ in np.linspace(ztop + RA - .03, Z0 + .03, 14)] + [(q * x1, y_) for y_ in np.linspace(Z0 + .03, ztop, 14)] + [(q * x1 * cos(t), ztop + (RA - .018) * sin(t)) for t in a[1:-1]]
+    o = np.array(o); n_ = len(o); c = o.mean(0)
+    GP_(cord(np.column_stack([o, 0 * o[:, 0]]), np.column_stack([o - c, 0 * o[:, 0]]), .026, 1, True, None, A2, 7), b)
+    # below, a solid panel of dark bronze round a field of red enamel, a boss in it
+    xm, wd = q * (x0 + x1) / 2, x1 - x0
+    for w_, h_, d_, cc in ((wd, .70, .036, B0), (wd * .74, .52, .052, R1)):
+        g = block((w_, d_, h_), 1, .012, 2, sharp=40); GP_(Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [xm, .60, 0], g.f, None, 'metal', 40).paint(cc), b)
+    for z_ in (.030, -.030):
+        fr = np.array([(xm - wd * .37, .34), (xm + wd * .37, .34), (xm + wd * .37, .86), (xm - wd * .37, .86)])
+        q2 = np.concatenate([np.linspace(a0, a1, 5, endpoint=False) for a0, a1 in zip(fr, np.roll(fr, -1, 0))])
+        GP_(cord(np.column_stack([q2, np.full(len(q2), z_)]), np.tile(A(0, 0, np.sign(z_)), (len(q2), 1)), .013, 1, True, None, A2, 6), b)
+        for i in range(8):
+            t = 2 * pi * i / 8; d2 = A(sin(t), cos(t), 0)
+            GP_(tone(petal(A(xm, .60, z_) + d2 * .05, d2, (0, 0, np.sign(z_)), .10, .040, 0, RAY, .020, 0, 8), [(0, A1), (1, A3)]).use('metal'), b)
+        GP_(ball((.055, .055, .035), 16, 10).move(xm, .60, z_).paint(A2).use('metal'), b)
+    # bars that rise to the ring, bound twice
+    for x_ in (.20, .385):
+        zt = RZ - math.sqrt(max(.455 ** 2 - x_ ** 2, 0)) - .02
+        GP_(rod([A(q * x_, .95, 0), A(q * x_, 1.7, 0), A(q * x_, zt, 0)], .0185, 9, 1).paint(A1).use('metal'), b)
+        for z_ in (1.86, 2.02):
+            GP_(ball((.034, .034, .034), 12, 8).move(q * x_, z_, 0).paint(A3).use('metal'), b)
+    for z_ in (1.86, 2.02):
+        GP_(rod([A(q * x0, z_, 0), A(q * x1, z_, 0)], .016, 8, 1).paint(B1).use('metal'), b)
+    # the half ring: a thin line of light in a golden channel, and the half sun that hangs in it
+    for g in half_ring(q, .455, .040, 5, 175, 34):
+        GP_(g.move(0, RZ, 0), b)
+    g = ball((.125, .125, .075), 22, 14).paint(A2).use('metal'); g.v[:, 0] = np.maximum(g.v[:, 0] * q, .005) * q
+    GP_(g.move(0, RZ, 0), b)
+    for i in range(6):
+        t = math.radians(15 + 30 * i); big = i % 2 == 0
+        d2 = A(q * sin(t), cos(t), 0)
+        g = petal(A(0, RZ, 0) + d2 * .125, d2, (0, 0, 1), .255 if big else .17, .086 if big else .066, 0, RAY, .040, 0, 10, 0, .016)
+        GP_(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal'), b)
 
 
 # ---------------------------------------------------------------- posture and moves
-def gate(p, x, y, yaw=0.0, lean=0.0, z=0.0):
-    """Stand the gate at (x, y), turned by yaw, leaning back by lean; his left hand holds its bar."""
-    p['gate'] = dict(rot=(-lean, 0, yaw), loc=tuple(A(x, y, z) - G0_))
+GY = .90                                                                   # it stands directly behind him
+
+
+def gate(p, z=0.0):
+    p['gate'] = dict(rot=(0, 0, 0), loc=tuple(A(0, GY, z) - G0_))
     return p
 
 
-def hold_gate(p, pole=(.6, .8, -.5)):
-    D = m._D(p, 'gate'); at = np.array(D @ Vector(GRIP)); M_ = D.to_3x3()
-    m.hold(p, 1, at, np.array(M_ @ Vector((0, 0, 1))), np.array(M_ @ Vector((.55, -1, 0))), pole)
-    return p
-
-
-def arms(p, key, along, palm=(1, -.3, 0), pole=(-.8, .5, -.7)):
+def arms(p, key, along, palm=(1, -.3, 0), pole=(-.8, .5, -.7), left=None):
+    """The key in the right hand, its middle at `key`; left = (place, pole, turn) of the free hand."""
     m.hold(p, -1, key, along, palm, pole)
-    return hold_gate(p)
+    if left:
+        m.place(p, 'arm.L', left[0], left[1], quat(left[2]))
+    return gate(p)
 
 
-READY = arms(gate(m.stand(-1, 8, 1.35, -6), 1.78, -.10, 20, 3), A(-1.10, -.50, 1.55), (-.16, -.10, 1), (1, -.35, 0))
+def ready(t=0.0):
+    p = m.stand(-1, 8 + t, 1.25, -6 + 6 * t, .50, at=(0, -.10))
+    arms(p, A(-.93, -.50, 1.53 + .015 * t), (-.07, -.08, 1), (1, -.35, 0), left=(A(.90, -.34, 1.52 + .012 * t), (1, .7, 0), (-8, 10, 14)))
+    if t:
+        p['chest'] = (p['chest'][0] - 2.4 * t, *p['chest'][1:]); p['head'] = (-4, 2, 3)
+    return p
+
+
+READY, BREATH = ready(), ready(1)
 m.stance(READY)
-BREATH = arms(gate(m.stand(-1, 9, 1.35, 0), 1.78, -.10, 20, 3), A(-1.105, -.50, 1.565), (-.16, -.10, 1), (1, -.35, 0))
-BREATH['hips']['loc'] = (-.11 * U, 0, -.014 * U); BREATH['chest'] = (-1.4, -5, -6); BREATH['head'] = (-4, 2, 3)
 
 
 def shoulders(a, f):
@@ -603,16 +577,24 @@ def shoulders(a, f):
         a.turn('pauld' + nm, c.slerp(u, .22 if c.dot(u) >= 0 else .0))
 
 
-def grip(a, f, k=1.0):
-    """The left hand stays on the bar of the gate, however the gate moves."""
-    if k > 0:
-        W = a.d('hand.L').to_quaternion(); w0 = Vector(m.bones['hand.L'][0])
-        t = a.at('gate', GRIP) - W @ (Vector(m.grip[1][0]) - w0)
-        a.reach('upper.L', 'fore.L', 'hand.L', a.at('hand.L', w0).lerp(t, k), m.track['ik']['arm.L'][1][f], W)
+def grip(a, f):
     shoulders(a, f)
 
 
 # ---------------------------------------------------------------- effects
+_madd = m.add
+
+
+def _add(g, bone=None, *a, **kw):
+    """Whatever hangs on an effect bone is see-through stuff, so that it hides when the effect is off."""
+    if isinstance(bone, str) and bone.startswith('fx_') and g.mat != 'fx':
+        g = g.copy(); g.col[:, 3] = .90; g.use('fx')
+    return _madd(g, bone, *a, **kw)
+
+
+m.add = _add
+
+
 def fxb(n, p, d=UP, L=.3):
     p = np.asarray(p, float)
     return m.bone(n, p, p + unit(d) * L, 'root')
@@ -621,7 +603,7 @@ def fxb(n, p, d=UP, L=.3):
 BIG = 3.0                                                                  # what grows large waits small, high above him
 FAR = A(0, 0, 6.5)
 LOOK = unit(A(0, .18, 1)); LUP = unit(FRONT - LOOK * (FRONT @ LOOK))
-YF, END, RC = -1.25, A(0, -4.3, 1.55), A(0, -1.25, RZ)                      # the gate before him, where the sun strikes, the middle of the ring
+YF, END, OVER = -1.30, A(0, -4.3, 1.60), A(0, -.10, 4.95)                      # the gate before him, where the sun strikes, the middle of the ring
 SK = 1 / BIG
 L0, L1, L2, L3 = '#d9791a', '#ffb02e', '#ffd977', '#fff8dc'
 
@@ -632,6 +614,14 @@ def showA(K, bone, home, *keys):
 
 
 SUNP = FAR
+
+
+def strip_(P, N, w):
+    T, S_, N = frame_along(np.asarray(P, float), N); k = len(P)
+    v = np.stack([P - S_ * w[:, None], P, P + S_ * w[:, None]], 1).reshape(-1, 3)
+    return Geo(v, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(k - 1) for j in range(2)], sharp=180)
+
+
 fxb('fx_sun', SUNP, LOOK)                                                  # the sun that comes through: a heart, two crowns of flames, a ring
 g = ball((.44 * SK, .44 * SK, .44 * SK), 26, 16); g.col[:, :3] = ramp([(0, L2), (.6, L3), (1, '#ffffff')], smoothstep(np.abs(g.v[:, 2]), 0, .44 * SK))
 m.add(seat(g, SUNP, LOOK, LUP).use('glow:' + GL), 'fx_sun')
@@ -640,22 +630,26 @@ for j, (n, r0, L, W, cc, z) in enumerate(((12, .40, .92, .34, [(0, L3), (.5, L2)
         a = 2 * pi * (i + .5 * j) / n
         d2 = A(sin(a), cos(a), 0); t2 = A(cos(a), -sin(a), 0)
         q = np.linspace(0, 1, 8)
-        P = (d2 * r0 + np.outer(q * L, d2) + np.outer(.13 * L * sin(q * pi * 1.3), t2)) * SK + [0, 0, z * SK]
+        P = (d2 * r0 + np.outer(q * L, d2) + np.outer(.13 * L * sin(q * pi * 1.3), t2)) * SK + [0, 0, z * SK] + np.outer((.34 if j == 0 else -.30) * L * q ** 1.5 * SK, A(0, 0, 1))      # two crowns, one rising, one falling: round from every side
         g = sweep(P, A(0, 0, 1), W / 2 * SK * np.interp(q, *RAY), .07 * SK, 0, 8)
         m.add(seat(tone(g, cc, None, L3, .15), SUNP, LOOK, LUP).use('glow:' + GL), 'fx_sun')
-fxb('fx_beam', A(0, -1.35, RZ), FRONT)                                      # the light through the open doors
-t = np.linspace(0, 1, 12)
-for R, al, c0, c1 in ((.24, None, '#ffffff', L2), (.56, (.50, .34, .0), L2, L1)):
-    g = sweep(np.array([A(0, -1.35 - 3.1 * q, RZ - .3 * q) for q in t]), UP, R * (.75 + .5 * t), R * (.95 + .4 * t), 0, 16); g.col[:, :3] = ramp([(0, c0), (1, c1)], g.t)
-    if al:
-        g.col[:, 3] = np.interp(g.t, (0, .6, 1), al); m.add(g.use('fx'), 'fx_beam')
-    else:
-        g = sweep(np.array([A(0, -1.35 - 2.9 * q, RZ - .3 * q) for q in t]), UP, R * np.interp(t, (0, .2, .8, 1), (.8, 1, .7, .05)), R * np.interp(t, (0, .2, .8, 1), (1, 1, .7, .05)), 0, 14); g.col[:, :3] = ramp([(0, c0), (1, c1)], g.t); m.add(g.use('glow:' + GL), 'fx_beam')
-fxb('fx_floor', A(0, -1.4, .02), FRONT)                                     # and what it paints on the ground
+DV = END - OVER
+fxb('fx_beam', OVER, DV)                                                   # the way it takes: five thin ribbons of light
 for i in range(5):
-    b0 = (i - 2) * .26; w0, w1 = .10, .22
-    v = np.array([(b0 - w0, -1.45, .02), (b0 + w0, -1.45, .02), (b0 * 2.4 + w1, -4.6, .02), (b0 * 2.4 - w1, -4.6, .02)])
-    m.add(Geo(v, [(0, 1, 2, 3)], np.array([[*rgb(L2), .85]] * 2 + [[*rgb(L1), 0]] * 2), mat='fx', sharp=180), 'fx_floor')
+    t = np.linspace(0, 1, 14); an = 2 * pi * i / 5
+    e1 = unit(np.cross(DV, A(1, 0, 0))); off = np.outer(cos(an + 1.6 * t), A(1, 0, 0)) + np.outer(sin(an + 1.6 * t), e1)
+    P = OVER + np.outer(t, DV) + off * (.62 - .25 * t)[:, None]
+    g = strip_(P, off, .075 * sin(pi * np.clip(t * .94 + .03, 0, 1)))
+    g.col[:, :3] = ramp([(0, L1), (1, L3)], np.repeat(t, 3)); g.col[:, 3] = np.repeat(.75 * t ** .7, 3); m.add(g.use('fx'), 'fx_beam')
+fxb('fx_floor', A(0, GY - .1, .02), FRONT)                                  # what the open gate paints on the ground, and in the air behind him
+for i in range(5):
+    b0 = (i - 2) * .20; w0, w1 = .07, .20
+    v = np.array([(b0 - w0, GY - .15, .02), (b0 + w0, GY - .15, .02), (b0 * 3.2 + w1, GY - 3.2, .02), (b0 * 3.2 - w1, GY - 3.2, .02)])
+    m.add(Geo(v, [(0, 1, 2, 3)], np.array([[*rgb(L2), .75]] * 2 + [[*rgb(L1), 0]] * 2), mat='fx', sharp=180), 'fx_floor')
+fxb('fx_door', A(0, GY, Z0 + .1), UP)                                       # a thin sheet of light that fills the doorway
+v = [(x_ * (RA - .03), GY + .02, z_) for z_ in (Z0 + .1, 1.6, 2.6, ZS + .1, ZS + RA * .8) for x_ in ((-1, 0, 1) if z_ < ZS + .2 else (-.45, 0, .45))]
+m.add(Geo(np.array(v), [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3) for i in range(4) for j in range(2)],
+          np.array([[*rgb(L3 if k % 3 == 1 else L2), (.05, .20, .42, .55, .45)[k // 3] * (1 if k % 3 == 1 else .45)] for k in range(15)]), mat='fx', sharp=180), 'fx_door')
 fxb('fx_star', END, LOOK)
 m.add(star(2.6, 12, .12, '#ffffff', L2).aim(END + LOOK * .3, LOOK, LUP), 'fx_star')
 for j in range(2):
@@ -696,44 +690,48 @@ m.play('idle', 90, {0: READY, 45: BREATH}, K, grip, loop=True, step=3)
 
 # ---------------------------------------------------------------- attack: the gate comes down before him, the key turns, the sun comes through
 ATT, HIT = 84, 44
-COIL = arms(gate(m.fight(1, .30, 1.10, 22, 2, (0, .35)), 1.25, -.75, 10, 10, .42), A(-1.10, .28, 2.40), (-.28, .45, 1), (1, .2, .1), (-1, .5, -.3))
-SLAM = arms(gate(m.fight(1, .55, 1.20, 12, 12, (0, .55)), 0, YF, 0, 0), A(-1.02, .05, 2.05), (-.10, -.45, 1), (1, -.1, .1), (-1, .5, -.3))
-LOCK = arms(gate(m.fight(1, .62, 1.20, 20, 14, (-.25, 1.0)), 0, YF, 0, 0), A(-.13, .27, 1.80), (.085, -1, .035), (1, .1, 0), (-1, .6, -.1))
-TURN = arms(gate(m.fight(1, .66, 1.20, 26, 14, (-.25, 1.0)), 0, YF, 0, 0), A(-.13, .27, 1.80), (.085, -1, .035), (.05, 0, 1), (-1, .5, .3))
-OPEN = arms(gate(m.fight(1, .42, 1.25, 8, -4, (-.10, .75)), 0, YF, 0, 0), A(-1.28, .10, 2.30), (-.42, .12, 1), (1, -.2, .3), (-1, .5, -.3))
-OPEN['head'] = (-12, 0, 0)
-BACK = arms(gate(m.fight(1, .20, .95, 12, 2, (0, .25)), 1.20, -.62, 12, 6, .28), A(-1.10, -.25, 1.85), (-.18, -.05, 1), (1, -.35, 0))
+COIL = arms(m.fight(1, .34, 1.05, 20, 12, (0, -.35)), A(-.98, -.42, 1.62), (-.16, .10, 1), (1, -.2, .1), left=(A(.62, -.62, 1.50), (1, .4, -.4), (-10, 20, -20)))
+COIL['head'] = (12, 0, 0)
+RAISE = arms(m.fight(1, .10, 1.05, 8, -5, (0, -.45)), A(-.86, -.42, 3.02), (-.22, .10, 1), (1, -.2, .2), (-1, .2, -.4), left=(A(.98, -.44, 3.00), (1, .3, -.6), (0, -105, -10)))
+RAISE['head'] = (-16, 0, 0); RAISE['chest'] = (-10, 0, RAISE['chest'][2])
+STRIKE = arms(m.fight(1, .72, 1.20, -14, 18, (0, -1.35)), A(-.30, -1.62, 1.86), (.10, -1, .02), (1, .1, 0), (-1, .5, .1), left=(A(1.12, -.30, 1.72), (1, .6, -.4), (0, 20, 30)))
+FOLLOW = arms(m.fight(1, .66, 1.20, -12, 15, (0, -1.30)), A(-.32, -1.56, 1.84), (.08, -1, .06), (1, .1, 0), (-1, .5, .1), left=(A(1.10, -.32, 1.74), (1, .6, -.4), (0, 20, 30)))
+BACK = arms(m.fight(1, .16, .90, 10, 2, (0, -.35)), A(-.98, -.62, 1.66), (-.10, -.20, 1), (1, -.35, 0), left=(A(.92, -.44, 1.56), (1, .6, -.3), (-8, 10, 10)))
 K = m.blink({}, 76)
-D = lambda f, k, t=0: K.setdefault(f, {}).update({'door.L': dict(rot=(0, 0, k)), 'door.R': dict(rot=(0, 0, -k))})
-for f, k in ((34, 0), (37, 10), (42, 112), (45, 100), (48, 105), (60, 104), (67, 0)):
+D = lambda f, k, t=0: K.setdefault(f, {}).update({'door.L': dict(rot=(0, 0, -k)), 'door.R': dict(rot=(0, 0, k))})      # they swing away behind it
+for f, k in ((19, 0), (22, 10), (29, 118), (32, 106), (36, 110), (58, 108), (69, 0)):
     D(f, k)
-fires(K, {30: (0, 1), 37: (.05, 1.0), HIT: (.17, 1.10), 58: (.12, 1.04), 70: (0, 1)})
-showA(K, 'fx_sun', SUNP, (35, .10 * BIG, A(0, YF - .05, RZ), (72, 0, 0)), (39, .42 * BIG, A(0, YF - .12, RZ), (72, 0, 30)), (HIT, 1.02 * BIG, END, (0, 0, 80)), (HIT + 4, 1.38 * BIG, END, (0, 0, 105)), (HIT + 9, 1.24 * BIG, END + A(0, 0, .04), (0, 0, 130)), (HIT + 17, 1.30 * BIG, END + A(0, 0, .1), (0, 0, 165)), (HIT + 23, 0, END + A(0, 0, .2), (0, 0, 220)))
-show(K, 'fx_beam', (38, (.3, .15, .3)), (42, (1, 1, 1)), (52, (1.06, 1, 1.06)), (59, (.75, 1, .75)), (64, (.02, 1, .02)))
-show(K, 'fx_floor', (38, (.6, .15, 1)), (43, (1, 1, 1)), (57, (1.05, 1, 1)), (64, (.05, 1, 1)))
+fires(K, {16: (0, 1), 26: (.10, 1.04), 34: (.20, 1.10), HIT: (.15, 1.06), 58: (.08, 1.02), 70: (0, 1)})
+show(K, 'fx_door', (20, (.05, 1, 1)), (28, (1, 1, 1)), (36, (1, 1, 1)), (56, (.9, 1, .9)), (66, (.02, 1, 1)))
+showA(K, 'fx_sun', SUNP, (21, .06 * BIG, A(0, GY, 1.9), (72, 0, 0)), (28, .30 * BIG, A(0, GY, 2.9), (72, 0, 0)), (34, .72 * BIG, OVER, (30, 0, 0)), (38, .80 * BIG, OVER + A(0, .10, .06), (22, 0, 0)), (HIT, 1.02 * BIG, END, (6, 0, 0)), (HIT + 4, 1.30 * BIG, END, (0, 0, 14)), (HIT + 9, 1.18 * BIG, END + A(0, 0, .04), (0, 0, 28)), (HIT + 17, 1.22 * BIG, END + A(0, 0, .1), (0, 0, 48)), (HIT + 23, 0, END + A(0, 0, .2), (0, 0, 75)))
+show(K, 'fx_beam', (39, (.5, .10, .5)), (HIT, (1, 1, 1)), (50, (1.1, 1, 1.1)), (57, (.03, 1, .03)))
+show(K, 'fx_floor', (22, (.5, .10, 1)), (29, (1, 1, 1)), (56, (1.05, 1, 1)), (65, (.05, 1, 1)))
 show(K, 'fx_star', (HIT - 1, .2), (HIT + 3, 1.1), (HIT + 9, 0))
 for j in range(2):
     show(K, f'fx_ring{j}', (HIT + 3 * j, .3), (HIT + 7 + 3 * j, 1.25), (HIT + 12 + 3 * j, 1.6), (HIT + 15 + 3 * j, 0))
 for i, d in enumerate(SH):
     s_ = 1.6 + .5 * (i % 3)
     show(K, f'fx_mote{i}', (HIT + 1, .5, (0, 0, 0)), (HIT + 8, 1.3, tuple(d * s_)), (HIT + 17, 1.0, tuple(d * 1.4 * s_)), (HIT + 24, 0, tuple(d * 1.6 * s_)))
-show(K, 'fx_dust', (19, .2), (24, 1.1), (29, 1.35), (33, 0))
-m.play('attack', ATT, {10: COIL, 13: COIL, 20: SLAM, 22: SLAM, 28: LOCK, 30: LOCK, 34: TURN, 36: TURN, 42: OPEN, 60: OPEN, 71: BACK}, K, grip, hit=HIT)
+m.play('attack', ATT, {10: COIL, 13: COIL, 25: RAISE, 38: RAISE, HIT - 1: STRIKE, 56: FOLLOW, 71: BACK}, K, grip, hit=HIT)
 
 # ---------------------------------------------------------------- defend: the gate stands, and round it closes the ring
 DEF, GA, GB = 70, 14, 50
-LIFT = arms(gate(m.fight(1, .30, 1.10, 18, 2, (0, .35)), .95, -.95, 6, 8, .40), A(-1.15, .10, 1.95), (-.20, .10, 1), (1, -.2, .1), (-1, .5, -.3))
-WALL = arms(gate(m.fight(1, .80, 1.20, 16, 14, (0, .60)), 0, YF, 0, 0), A(-1.12, -.10, 1.50), (-.10, -.12, 1), (1, -.3, .1), (-1, .5, -.3))
-PUSH = arms(gate(m.fight(1, .95, 1.22, 18, 18, (0, .75)), 0, YF + .10, 0, 3), A(-1.12, -.02, 1.42), (-.10, -.12, 1), (1, -.3, .1), (-1, .5, -.3))
+LEFT = lambda y: (A(.34, y, 1.92), (1, .3, -.5), (-70, 0, 10))
+WARD = arms(m.fight(1, .55, 1.05, 14, 8, (0, .05)), A(-1.02, -.20, 1.62), (-.16, .06, 1), (1, -.2, .1), left=(A(.80, -.70, 2.02), (1, .3, -.5), (-60, 0, 0)))
+WALL = arms(m.fight(1, .72, 1.05, 14, 12, (0, .10)), A(-1.02, -.16, 1.52), (-.12, -.06, 1), (1, -.3, .1), left=LEFT(YF + .46))
+PUSH = arms(m.fight(1, .86, 1.08, 16, 16, (0, .25)), A(-1.02, -.08, 1.46), (-.12, -.06, 1), (1, -.3, .1), left=LEFT(YF + .56))
 K = m.blink({}, 28, 60, shut=.4)
 fires(K, {8: (0, 1), 16: (.10, 1.06), 29: (.05, 1.0), 33: (.16, 1.12), GB: (.08, 1.03), 62: (0, 1)})
-RP = A(0, YF - .42, 1.88)
+off = lambda f, x, y, z=0.0, yaw=0.0: K.setdefault(f, {}).update(gate=dict(loc=(x, y - GY, z), rot=(0, 0, yaw)))      # the gate glides round him to the front, and home again
+for q_ in ((0, 0, GY, 0, 0), (4, 1.35, GY - .02, .25, 18), (8, 2.05, -.35, .32, 62), (11, 1.35, YF - .15, .25, 34), (GA, 0, YF, 0, 0), (27, 0, YF), (31, 0, YF + .10), (38, 0, YF), (GB, 0, YF), (GB + 5, 1.35, YF - .12, .22, 34), (GB + 10, 2.05, -.30, .30, 62), (GB + 14, 1.30, GY - .02, .18, 18), (GB + 19, 0, GY)):
+    off(*q_)
+RP = A(0, YF - .42, 2.02)
 for i, q in enumerate((1, -1)):
     showA(K, f'fx_half{i}', HP, (GA - 6, .45 * BIG, RP + A(q * 1.7, .3, -.2), (0, 0, q * 40)), (GA + 1, 1.04 * BIG, RP + A(-q * .02, 0, 0), (0, 0, 0)), (GA + 4, 1.0 * BIG, RP, (0, 0, 0)), (26, 1.0 * BIG, RP), (31, 1.10 * BIG, RP + A(q * .07, .10, 0), (0, 0, 0)), (37, 1.0 * BIG, RP),
           (GB, 1.0 * BIG, RP), (GB + 7, .35 * BIG, RP + A(q * 1.5, .3, 0), (0, 0, q * 40)), (GB + 9, 0, RP + A(q * 1.7, .3, 0), (0, 0, q * 50)))
 show(K, 'fx_wave', (30, .4), (37, 1.3), (42, 1.6), (45, 0))
 show(K, 'fx_dust', (GA - 2, .2), (GA + 4, 1.1), (30, 1.0), (GB, 1.0), (GB + 6, 0))
-m.play('defend', DEF, {8: LIFT, GA: WALL, 27: WALL, 31: PUSH, 39: WALL, GB: WALL, GB + 9: BACK}, K, grip, guard=(GA, GB))
+m.play('defend', DEF, {8: WARD, GA + 1: WALL, 27: WALL, 31: PUSH, 39: WALL, GB: WALL, GB + 9: WARD}, K, grip, guard=(GA, GB))
 
 # ---------------------------------------------------------------- summon: curled round the ring of light; it parts, rises behind his head, and the gate comes up beside him
 SUM = 63
@@ -741,7 +739,7 @@ RING0 = A(0, -.62, 1.22)
 
 
 def curl(head, lean, sink=2.30):
-    p = gate(m.fight(1, sink, .46, 6, lean, (0, .10)), 1.78, -.10, 20, 3, -3.7)
+    p = gate(m.fight(1, sink, .46, 6, lean, (0, -.10)), -4.95)
     m.place(p, 'leg.R', A(-.26, .66, m.P['ankle'][2] + .11), (-.25, -.6, -1), quat((40, 0, -10)))
     m.hold(p, -1, A(-.98, -.46, 1.50), (-.03, .02, 1), (1, -.35, 0), (-1, .4, -.2))
     m.place(p, 'arm.L', A(.42, -.72, .92), (1, .1, -.3), quat((0, 40, -70)))
@@ -750,11 +748,10 @@ def curl(head, lean, sink=2.30):
 
 
 CURL, WAKE = curl((30, 0, 0), 26), curl((-6, 0, 0), 8, 2.20)
-RISE = gate(m.stand(-1, 2, 1.35, 0), 1.78, -.10, 20, 3, -.9)
-m.hold(RISE, -1, A(-1.14, -.42, 1.95), (-.14, -.05, 1), (1, -.35, 0), (-1, .5, -.4)); m.place(RISE, 'arm.L', A(1.12, -.62, 1.95), (1, .3, -.4), quat((0, -10, -60)))
+RISE = gate(m.stand(-1, 2, 1.25, 0, at=(0, -.10)), -1.5)
+m.hold(RISE, -1, A(-1.14, -.42, 1.95), (-.14, -.05, 1), (1, -.35, 0), (-1, .5, -.4)); m.place(RISE, 'arm.L', A(1.12, -.62, 1.95), (1, .3, -.4), quat((0, -95, -10)))
 RISE['head'] = (-12, 0, 0); RISE['chest'] = (-8, -5, -5)
-SET = arms(gate(m.stand(-1, 8, 1.35, -6), 1.78, -.10, 20, 3), A(-1.10, -.50, 1.47), (-.16, -.10, 1), (1, -.35, 0))
-SET['hips']['loc'] = (-.11 * U, 0, -.13 * U)
+SET = ready(); SET['hips']['loc'] = tuple(np.array(SET['hips']['loc']) - A(0, 0, .10 * U))
 K = {}
 for f_, v in ((1, .05), (15, .05), (20, 1.4), (34, 1.0), (SUM, 1)):
     K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
@@ -762,12 +759,14 @@ fires(K, {0: (.2, .001), 34: (.2, .001), 38: (.13, 1.12), 44: (0, .98), 50: (0, 
 HB = HO + A(0, .10, 0)
 for i, q in enumerate((1, -1)):
     showA(K, f'fx_half{i}', HP, (1, .42 * BIG, RING0, (0, 0, 0)), (14, .45 * BIG, RING0, (0, 0, 0)), (19, .50 * BIG, RING0 + A(q * .16, -.05, .08), (0, 0, 0)), (28, .52 * BIG, A(q * 1.05, -.35, 2.45), (0, 0, q * 35)), (36, .36 * BIG, HB + A(q * .10, 0, 0), (0, 0, 0)), (39, 0, HB, (0, 0, 0)))
-show(K, 'fx_dust', (44, .2, (1.6, 1.15, 0)), (50, 1.0, (1.6, 1.15, 0)), (56, 1.25, (1.6, 1.15, 0)), (60, 0, (1.6, 1.15, 0)))
+GO = (0, GY - YF, 0)
+show(K, 'fx_dust', (34, .2, GO), (41, .75, GO), (52, .95, GO), (57, 0, GO))
+D(38, 0); D(46, 78); D(50, 78); D(60, 0)                                   # it opens once, for him
+show(K, 'fx_door', (40, (.05, 1, 1)), (46, (1, 1, 1)), (51, (1, 1, 1)), (59, (.02, 1, 1)))
 for i, d in enumerate(SH):
     b_ = HB - END
     show(K, f'fx_mote{i}', (36, .4, tuple(b_)), (43, 1.0, tuple(b_ + d * [1, .5, 1] * 1.0)), (54, 0, tuple(b_ + d * [1, .5, 1] * 1.5)))
-gate_on = lambda a, f: grip(a, f, float(smoothstep(f, 36, 44)))
-m.play('summon', SUM, {0: CURL, 14: CURL, 22: WAKE, 25: WAKE, 36: RISE, 40: RISE, 46: SET, SUM: READY}, K, gate_on)
+m.play('summon', SUM, {0: CURL, 14: CURL, 22: WAKE, 25: WAKE, 36: RISE, 40: RISE, 46: SET, SUM: READY}, K, grip)
 
 
 # ---------------------------------------------------------------- leave out what can never be seen
@@ -869,4 +868,4 @@ if __name__ == '__main__':
         v = (('body', 28, 4), ('body', 190, 8), ((A(.05, -.1, 3.05), 1.7), 18, 2), ((A(.2, 0, 2.4), 2.6), -135, 50), ((A(1.4, -.4, 1.7), 3.7), 16, 3))
         m.preview(sys.argv[1], [((A(0, -.3, 2), 5.4), 28, 4)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 640)
     else:
-        m.finish(card=dict(clip='idle', frame=0, yaw=4, pitch=-5, zoom=1.2), ao_tint='#5a3a2a', ao=0 if '--draft' in sys.argv else .5, soft=1)
+        m.finish(card=dict(clip='idle', frame=0, yaw=8, pitch=-3, zoom=1.10), ao_tint='#5a3a2a', ao=0 if '--draft' in sys.argv else .5, soft=1)

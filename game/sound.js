@@ -27,7 +27,7 @@ export function createSound({ base = 'assets/sound/' } = {}) {
   const asked = (() => { try { return new URLSearchParams(location.search).has('sound'); } catch { return false; } })();
   const Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext, mute = !Audio || (!!globalThis.navigator?.webdriver && !asked);
   const level = { fx: 0.8, music: 0.5 }, files = new Map(), voices = new Set();
-  let ctx = null, fxBus, songBus, duck, low = 1, until = 0, want = null, song = null, turn = 0, coming = null, tense = null, tight = false, fetching = false, awake = false, woke = 0, called = 0;
+  let ctx = null, fxBus, songBus, duck, low = 1, until = 0, want = null, song = null, turn = 0, coming = null, tense = null, tight = false, fetching = false, fetch_ = null, awake = false, woke = 0, called = 0;
 
   const quiet = (f) => { try { return f(); } catch { return undefined; } };
   const hidden = () => globalThis.document?.visibilityState === 'hidden';
@@ -43,7 +43,7 @@ export function createSound({ base = 'assets/sound/' } = {}) {
     end.threshold.value = -5; end.knee.value = 4; end.ratio.value = 12; end.attack.value = 0.002; end.release.value = 0.16;
     fxBus = ctx.createGain(); songBus = ctx.createGain(); duck = ctx.createGain(); fxBus.gain.value = loud(level.fx); songBus.gain.value = loud(level.music);
     fxBus.connect(end); duck.connect(songBus); songBus.connect(end); end.connect(ctx.destination);
-    ctx.onstatechange = () => quiet(() => { if (awake && ctx.state === 'running') start(); });
+    ctx.onstatechange = () => quiet(() => { if (awake && ctx.state === 'running' && performance.now() - woke > 700) start(); });
     return ctx;
   }
   // Sleeps while the page is hidden, comes back with it. iOS may also stop the audio itself (a call): the next touch brings it back.
@@ -53,7 +53,7 @@ export function createSound({ base = 'assets/sound/' } = {}) {
   }
   // Old Safari knows only the form with callbacks.
   const decode = (on, data) => new Promise((ok, no) => { const p = on.decodeAudioData(data, ok, no); p?.then?.(ok, no); });
-  const fetched = async (path) => { const r = await fetch(url(path)); if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); };
+  const fetched = async (path, signal) => { const r = await fetch(url(path), { signal }); if (!r.ok) throw new Error(`${r.status}`); return r.arrayBuffer(); };
 
   // ---- effects
   function load(name) { // a sound that is missing is asked for once and then left alone; a lost connection may be tried again
@@ -81,8 +81,8 @@ export function createSound({ base = 'assets/sound/' } = {}) {
   }
 
   // ---- music: decoded whole at 32 kHz (two thirds of the memory, nothing audible lost) and looped to the sample
-  async function tune(name) {
-    const data = await fetched(`music/${name}.mp3`); let b;
+  async function tune(name, signal) {
+    const data = await fetched(`music/${name}.mp3`, signal); let b;
     try { const Off = globalThis.OfflineAudioContext ?? globalThis.webkitOfflineAudioContext; b = await decode(new Off(2, 1, 32000), data.slice(0)); } catch { b = await decode(ctx, data); }
     return b;
   }
@@ -102,12 +102,12 @@ export function createSound({ base = 'assets/sound/' } = {}) {
   async function start() {
     if (!ctx || !awake) return;
     strain();
-    if ((song?.name ?? null) === want) { turn++; coming = null; return; } // it plays already; whatever was on its way is not wanted any more
+    if ((song?.name ?? null) === want) { turn++; coming = null; fetch_?.abort(); return; } // it plays already; whatever was on its way is not wanted any more
     if (want !== null && coming === want) return;
-    const name = want, mine = ++turn; coming = name;
+    const name = want, mine = ++turn; coming = name; fetch_?.abort(); fetch_ = new AbortController(); // a piece that nobody wants any more stops loading
     if (name === null || level.music === 0) { coming = null; leave(song); song = null; return; } // nothing is loaded while the music is off
     try {
-      const buffer = await tune(name); if (mine !== turn) return;
+      const buffer = await tune(name, fetch_.signal); if (mine !== turn) return;
       coming = null; leave(song); song = null;
       song = loop(name, buffer);
     } catch (e) { if (mine !== turn) return; coming = null; if (!(e instanceof TypeError)) { leave(song); song = null; } } // no such piece: silence; no connection: the old one goes on
@@ -127,7 +127,7 @@ export function createSound({ base = 'assets/sound/' } = {}) {
         if (mute || (awake && ctx?.state === 'running')) return;
         const first = !awake; open(); awake = true; rouse(); if (first) woke = performance.now();
         if (first) { const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0); for (const n of ['tap', 'pick', 'draw', 'lay', 'turn']) load(n); } // the silent sample opens iOS
-        start();
+        if (first) setTimeout(() => quiet(start), 700); else start(); // the first touch may be the one that begins a duel: then the music of the start page is not fetched
       });
     },
     play(name, how) {
