@@ -81,9 +81,9 @@ function draw() {
   row(0); row(1); hand();
   for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
   for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
-  if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
+  if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
   $('end').disabled = !mine(); document.body.classList.toggle('yours', d.player === ME); document.body.classList.toggle('done', mine() && !moves());
-  tell(); settle(); repile(); refetch();
+  tell(); settle(); repile(); refetch(); beckon();
 }
 // Is there anything left to do this turn? If not, the button for the end of it lights up.
 const moves = () => d.me.hand.some(playable) || fusions().length > 0 || d.me.field.some((m, z) => d.canStart(z)) || d.me.field.some((m, z) => m && d.canAttack(z) && (d.direct(z) || d.foe.field.some((f) => f)));
@@ -99,7 +99,7 @@ function settle() {
   for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; });
   place();
 }
-world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden])'); // a page lies over the table
+world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden])'); // a page lies over the table
 // The circle on the ground under a zone says what a finger can do there.
 const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed') === 'true'; return c.contains('over') || c.contains('call') ? 'over' : b.dataset.land ? 'place' : on ? (c.contains('aim') ? 'give' : 'on') : c.contains('aim') ? 'aim' : ''; };
 function zone(p, z) {
@@ -266,7 +266,9 @@ function pile(p, quiet) {
 const repile = () => { if ($('pile').hidden || d.side.every((q, i) => q.grave.length === piled[i + 1])) return; const at = $('cards').scrollTop; pile(piled[0], true); $('cards').scrollTop = at; };
 const shut = () => { $('pile').hidden = true; if (look) see(null); };
 $('shut').onclick = shut; $('pile').onclick = (e) => { if (e.target === $('pile') || e.target === $('cards')) shut(); };
-for (const b of document.querySelectorAll('.yard')) b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); };
+// It lights up under the mouse, and while the card in your hand would call somebody back from it.
+const beckon = () => { for (const b of document.querySelectorAll('.yard')) world.yard(+b.dataset.p, b.matches(':focus-visible') || (matchMedia('(hover:hover)').matches && b.matches(':hover')) || (b.dataset.p === '0' && pick?.card?.kind === 'revive')); };
+for (const b of document.querySelectorAll('.yard')) { b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); }; for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(e, beckon); }
 for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the fused monster that waits, and the spell of the ground: open to both
   if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; if (!c) return; if (b.classList.contains('aim')) return aimed(5);
   if (p === ME && c.slug && fusions().some((x) => x.id === c.id) && mine()) { look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); } else see({ p, card: c });
