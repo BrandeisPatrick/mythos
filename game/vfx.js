@@ -20,7 +20,9 @@ export const tint = (kind, glow) => { const c = new THREE.Color(HUE[kind]); if (
 const ember = `{ vec3 b = vBody; float f = n3(b * 2.6 - vec3(0., uTime * 1.5, 0.)) * .62 + n3(b * 6.5 - vec3(0., uTime * 2.7, 0.)) * .38 + rim * .22;
   float lick = smoothstep(.56, .82, f); float a = lick * min(uPower, 1.); outgoingLight = mix(outgoingLight, pow(max(uHue, vec3(.004)), vec3(mix(1.1, .42, lick * lick))) * 1.35, a * .85); }`;
 export const SURFACE = {
-  fire: ember, soul: ember,
+  fire: ember,
+  soul: `{ vec3 b = vBody; float f = n3(b * 2.2 - vec3(0., uTime * .9, 0.)) * .65 + n3(b * 5.5 - vec3(0., uTime * 1.7, 0.)) * .35; float edge = smoothstep(.05, 0., abs(f - .6)), pale = smoothstep(.6, .8, f); // cold fire: thin licking lines and a breath of light, the face stays to be seen
+    outgoingLight = mix(outgoingLight, uHue * .8, pale * .22 * min(uPower, 1.)) + uHue * edge * .6 * uPower; }`,
   bolt: `{ vec3 b = vBody; float k = floor(uTime * 13.), g = floor(uTime * 5.); float gate = smoothstep(.52, .66, n3(b * 1.3 + g * 3.7));
     float w = abs(n3(b * 3. + k * 1.9) + (n3(b * 9. + k) - .5) * .22 - .5); float halo = smoothstep(.13, 0., w) * gate * min(uPower, 1.), core = smoothstep(.022, .004, w) * gate; outgoingLight = mix(outgoingLight, uHue * .6, halo * .7) + (uHue + .25) * core * 1.15 * uPower; }`,
   water: `{ vec3 b = vBody; float w = abs(n3(b * 2.4 + vec3(uTime * .25, -uTime * .5, 0.)) - n3(b * 3.4 - vec3(0., uTime * .4, uTime * .2))); outgoingLight += uHue * smoothstep(.09, 0., w) * .55 * uPower; }`,

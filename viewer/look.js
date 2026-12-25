@@ -7,7 +7,7 @@ export const ELEMENT = { // the two background colours behind the art
 export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.md), text on it, its home ground
   Dragon: ['#c8302c', '#fff', 'Caldera Nest'], Magician: ['#7a45c8', '#fff', 'Tower of Hours'], Fish: ['#1f63c4', '#fff', 'Drowned Reef'],
   Tech: ['#15171c', '#fff', 'Orbital Dock'], Sports: ['#f47b20', '#1b0f14', 'Floodlit Stadium'], Myth: ['#e0a92e', '#1b0f14', 'Temple Steps'],
-  Undead: ['#5fae98', '#1b0f14', 'Lantern Graveyard'], Garden: ['#4fa83d', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
+  Undead: ['#3f9ea6', '#1b0f14', 'Lantern Graveyard'], Garden: ['#5aa62e', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
   Candy: ['#ff9fc8', '#1b0f14', 'Sugar Palace'], Clockwork: ['#c8744e', '#1b0f14', 'Steam Terminus'], Arcade: ['#35d0f2', '#1b0f14', 'Last Level'],
   Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
@@ -24,7 +24,7 @@ const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garde
 export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
 const style = (e, f, ft, g1, g2, deck) => { e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`; e.style.setProperty('--e', emblem(deck)); };
-const title = (e, name) => { const b = el('b', '', name); e.style.setProperty('--fit', Math.min(0.1, 1.76 / name.length).toFixed(3)); return b; }; // long names stay on the card
+const title = (e, name) => { const b = el('b', '', name); e.style.setProperty('--fit', Math.min(0.1, 1.66 / name.length).toFixed(3)); return b; }; // long names stay on the card
 const picture = (src) => { const i = el('i'); if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { im.remove(); i.className = 'bare'; }; im.src = src; i.append(im); } return i; };
 
 export function monsterCard(c, atk = c.atk, def = c.defense) {
