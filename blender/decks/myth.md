@@ -1,37 +1,35 @@
-# Myth, turned Greek
+# Myth, turned Greek: living marble beasts
 
-**One idea:** gods, heroes and beasts of Greece as living statues. Each was cut from one block of warm honey marble, broke long ago, and was joined again with gold.
+**One idea:** beasts carved from white marble and pieces of Greek building, broken long ago, joined again with gold, and alive. Creature first, Greek element second: columns, gables, a round temple, a painted jar, a shield.
+No retelling of the known heroes and no people.
 
 | | |
 | --- | --- |
-| Building rule | One sculpted body without seams (`Stone` in `myth.py`, or a body from `human.py`), then at most a few pieces of bronze on it. Everything else is painted: veins, joints, friezes, feathers, scales, hair |
-| Materials | polished **marble** (`bone`), old **bronze** (`metal`), **leather** straps (`skin`). Eyes glow |
-| Colours | honey marble `#f0cf8c` (60 %), dark bronze `#5a3016` (30 %), gold `#e0a92e` (10 %); now and then one olive green thing `#73853a` (a ribbon, two serpents, the leaves on a helm) |
-| Sign of the family | a wreath of laurel round one line that winds into a square, gold on dark glaze, on the left and right shoulder (`sign`) |
-| Frieze | one painted band at the neck, waist or hem: key pattern, running wave or laurel (`frieze`) |
-| Marble | dark and rich below, light above; a few brown veins with a soft cloud on one side; two to five gold joints, 7 mm proud, that run out and never make a net; amber in the hollows, never grey |
-| Eyes | inlaid as on old bronzes: amber that glows, a dark slit, a rim of bronze |
-| Effects | rings of gold laurel, soft gold arcs, chips of marble with gold. No white, no flash |
-| Small | one clear pose, one frieze. **Medium:** a weapon or a second animal. **Boss:** twice the mass, several heads or a giant's height |
+| Building rule | One sculpted body without seams (`Stone` in `myth.py`) and one piece of Greek building or craft that has become part of the animal. All detail is painted |
+| Materials | matt **white marble** (`stone`), old **olive bronze** and glaze (`metal`, once `gem`), **gold** |
+| Colours | warm white `#f4eee8`, in the shade violet `#bfb0cc`, never brown (60 %); olive `#47522a` (30 %); gold `#e0a92e` (10 %): joints, trims, claws |
+| Broken and mended | two or three broad joints of gold right through a large form (`joint`), and one piece that was made again in gold (`chip`: an ear, a corner, a roof tile) |
+| Sign of the family | a laurel wreath round one line that winds into a square, gold on olive. On the shoulders; where there are no shoulders the winding line stands on shield, jar or wing |
+| Frieze | one painted band, key pattern, running wave, laurel or tongues (`frieze`), at neck, waist, wrist or cornice |
+| Eyes | inlaid amber that glows, a dark slit, a rim of bronze |
+| Effects | rings of gold laurel, soft gold arcs, chips of marble. No white, no flash |
+| Rank | small: animal and one object. Medium: a second animal, several heads or a weapon. Boss: a whole temple |
 
 ## The eight
 
-| Slug | Who | Level, ATK / DEF | Outline and job | Replaces |
+| Slug | Creature and element | Level, ATK / DEF | Outline and job | Could replace |
 | --- | --- | --- | --- | --- |
-| hoplyon | Shield of the Temple, repainted | 4, 1700 / 1700 | a wall behind a tower shield | himself |
-| petasyr | Runner of the Four Winds, repainted | 4, 1700 / 1200 | a runner on one foot with a ribbon | himself |
-| aurippos | Foal of the Spring (Pegasus), new | 4, 1800 / 1200 | a rearing horse, wide wings; quick attacker | zephrax |
-| chimaerix | Quarrel of the Mountain (Chimera), new | 5, 2100 / 1900 | lion, goat and serpent in one | sphyrra or gargolet |
-| euryssa | Whose Mirror Is Kind (Medusa), new | 5, 2200 / 1700 | woman on a serpent's coil, shield as a mirror; ranged | vipera |
-| asterax | Keeper of the Winding House (Minotaur), new | 6, 2500 / 1900 | bull's head, double axe | gorrath |
-| brontor | Smith under the Mountain (Cyclops), new | 7, 2700 / 2500 | a giant with a column for a club | solhart |
-| cerbaros | Three at the Gate (Cerberus), new | 8, 2900 / 2600 | three heads, serpent tail | the place of anubrax |
-
-**anubrax moves to the Egyptian deck**, made by another session; his files are not touched here. sphyrra wears an Egyptian headcloth and may go with him; gargolet is Gothic and has no place in this deck.
-heliandros and the fused boss heliantheon are Greek and stay as they are. The review of all monsters (`_REVIEW.md`) would keep gorrath: he and asterax are the same creature, so the deck needs only one of the two. If gorrath leaves, heliantheon can be fused from asterax and heliandros: the maze and the dawn of its story.
+| tholodon | tortoise that carries a round temple; draws everything in when it defends | 3, 1000 / 2100 | a wall | sphyrra |
+| strixaspis | owl whose face is a shield, on an Ionic capital | 4, 1600 / 1500 | a disc with a crest; swoops | gargolet |
+| aurippos | winged horse, rearing | 4, 1800 / 1200 | wide wings; quick attacker | zephrax |
+| amphorax | octopus in a painted amphora, turned over; the potter's eyes are its eyes | 5, 2100 / 2200 | a jar on eight arms | vipera |
+| trileon | lion of three broken statues: marble, column drum, olive bronze | 5, 2200 / 2000 | a mane and a drum; leaps | hoplyon |
+| asterax | bull with a double axe | 6, 2500 / 1900 | wide horns, wide axe | gorrath |
+| cerbaros | three-headed hound, each head another mood, a serpent for a tail | 6, 2400 / 2100 | three heads | petasyr |
+| stylodrax | **boss**: dragon with fluted columns for neck and tail, a capital under the head, wings like temple gables, a laurel crown | 8, 3000 / 2600 | two gables; ranged | solhart |
 
 ## Notes for the coordinating session
 
-- hoplyon keeps skeleton, moves and shield of light; his mane is one sculpted piece instead of 190 locks, the relief of the shield is painted, his skin is marble. petasyr keeps all his moves; body, hat, wings, staff and cloak are new. The old light blue of his wind is now gold.
-- The big `hoplyon.glb` and `petasyr.glb` in git are still the old models (the scripts make the new ones in a minute); the `_web.glb` files are new.
-- `myth.py` can sculpt for other decks too: `Stone` (soft forms that melt into one skin, written with openvdb, which comes with Blender), `hairline`, `serpent`, `small_wing`, `Beast` (paws that stay planted), `Statue` (garments of `human.py` that take a brush).
+- "Could replace" only proposes; nothing was removed or changed: hoplyon, petasyr and all other old ones are as they were. **anubrax moves to the Egyptian deck**; his files were not touched. sphyrra wears an Egyptian headcloth and may go with him.
+- heliantheon is fused from gorrath and heliandros in its story; asterax can take the place of gorrath there.
+- `myth.py` can serve other decks: `Stone` (soft forms melt into one skin; written with openvdb, which comes with Blender), `wing_sheet` and `quills`, `column` and `flutes`, `hairline`, `serpent`, `Beast` (paws that stay planted), `Statue` (garments of `human.py` that take a brush).

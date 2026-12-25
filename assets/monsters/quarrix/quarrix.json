@@ -14,7 +14,7 @@
   "lore": "The miners took it for a stone and carried it home, where it slept through two kings and a flood. It has since woken once, and the hill it disliked is now a valley.",
   "model": "quarrix.glb",
   "art": "quarrix_art.png",
-  "tris": 28764,
+  "tris": 26020,
   "bones": 31,
   "size": [
     1.6,
