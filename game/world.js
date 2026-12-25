@@ -71,7 +71,7 @@ function ink(o, u) {
   line.material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uPixel: pixel });
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt; uniform vec2 uPixel;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
-      vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * min(gl_Position.w, 16.) * min(length(transformedNormal) * 40., 1.);`);
+      vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1. + .07 / length(mvPosition.xyz)), 1.); /* a little behind the surface: a single sheet seen from its back keeps its colour */ vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * min(gl_Position.w, 16.) * min(length(transformedNormal) * 40., 1.);`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
       if (uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`);
   };
