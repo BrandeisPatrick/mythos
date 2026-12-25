@@ -309,6 +309,7 @@ export function createWorld(canvas) {
     fragmentShader: '#include <common>\nuniform sampler2D map; uniform float power; uniform mat3 turn; varying vec3 vWay; void main(){ gl_FragColor = vec4(texture2D(map, equirectUv(normalize(turn * vWay))).rgb * power, 1.); }' }));
   dome.frustumCulled = false; dome.renderOrder = -1000; dome.visible = false; scene.add(dome);
   // Lamps and the like at the front corners would stand before the cards there, for the camera sits low: at the near edge they are only low lights in the floor.
+  const FLAT = new Set(['topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse']); // these were built low in front from the start
   function clearFront(o) {
     const at = o.geometry.attributes.position, v = V(), back = o.matrixWorld.clone().invert();
     for (let i = 0; i < at.count; i++) { v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); if (v.z > 8.3 && v.z < 13.2 && Math.abs(v.x) < 10 && v.y > 0.1) { v.y = 0.1 + (v.y - 0.1) * 0.12; v.applyMatrix4(back); at.setXYZ(i, v.x, v.y, v.z); } }
@@ -323,7 +324,7 @@ export function createWorld(canvas) {
       o.material = new THREE.MeshBasicMaterial({ map, color: map ? '#fff' : s.color, transparent: s.transparent || s.alphaTest > 0, alphaTest: s.alphaTest, side: s.side });
       o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
     });
-    gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh) clearFront(o); });
+    if (!info.low && !FLAT.has(name)) { gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh) clearFront(o); }); }
     root.add(gltf.scene); const live = quicken(gltf.scene, info);
     // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
