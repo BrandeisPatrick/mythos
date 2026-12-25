@@ -465,6 +465,16 @@ export function createWorld(canvas) {
     if (what === 'hush') { for (const f of field[p]) if (f?.m) { ring(f.at, '#8f7cff', 1.6); vfx.burst('dark', f.at.clone().setY(0.3), 0.8, 0.4); } await pause(0.35); }
   }
 
+  // Two of a side become one: each goes up in light, the lights circle each other and fall together where the new one will stand.
+  async function fuse(p, two, z, gone) {
+    if (calm) return gone(); const left = watch(), on_ = spot(p, z), top = on_.clone().setY(5.2); cam.shake = 0.05;
+    for (const q of two) { const s = field[p][q], at = (s?.at ?? spot(p, q)).clone().setY(s?.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.6); vfx.burst('light', at, 1.1, 1.1); ring(at.clone().setY(0), '#ffd36b', 2); shine(at, '#ffd36b', 26, 0.6); after(0.18, () => { if (!left()) vfx.comet(at, top.clone().add(V((q - z || 0.6) * 0.5, 0, 0)), 0.55, 0.9, 'light'); }); }
+    await pause(0.2); if (left()) return gone(); gone();
+    await pause(0.55); if (left()) return; vfx.burst('light', top, 1.5, 1.6); shine(top, '#ffe9b0', 60, 0.7);
+    vfx.comet(top, on_.clone().setY(0.2), 0.32, 1.4, 'light'); await pause(0.34); if (left()) return;
+    vfx.burst('light', on_.clone().setY(0.5), 1.6, 2); for (const [t, w] of [[0, 3.4], [0.1, 2.2], [0.2, 1.2]]) after(t, () => ring(on_, '#ffd36b', w)); vfx.bloom(on_.clone().add(V(-1.2, 0, 0)), on_.clone().add(V(1.2, 0, 0)), 0.7); cam.shake = 0.32; slow = 0.06; await pause(0.25);
+  }
+
   // Show one monster as it arrives. Returns when the camera may go back.
   async function present(p, z, long = true) {
     const s = field[p][z], left = watch(); if (!s) return; hold++;
@@ -572,7 +582,7 @@ export function createWorld(canvas) {
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, setGround, fight, present, triumph, cast, seal, power, resize, home, reset, show, step,
+    sync, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
     preload: (cards) => cards.reduce((q, c) => q.then(() => file(c)).catch(() => {}), Promise.resolve()),
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) { const s = z === 'grave' ? home0(p, 'grave') : spot(p, z, behindRow), w = CARD[0] / 2 + 0.25, h = CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; },
