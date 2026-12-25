@@ -1,12 +1,12 @@
-"""Endurion, Watchman of the Long Night: an endurance prototype. A manta: broad wings that beat slowly, four high shoulders, a drop of dark glass for a cockpit,
-a fin down the spine and a long tail with a point of light. It fights from afar with its headlights: two beams that meet on the target.
+"""Endurion, Watchman of the Long Night: an endurance prototype. Flat as a ray, wheels under four high shoulders, a drop of dark glass for a cockpit, a fin
+down the spine and a wing over the whole width. It fights from afar with its headlights: two beams that meet on the target.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('endurion', 'Endurion, Watchman of the Long Night', yf=-1.30, yr=.70, track=(1.0, 1.30), R=(.30, .40), wide=(.2, .2), pitch=14, rise=.30, fly=True, info_h=(.4, .50), number='24',
+c = Car('endurion', 'Endurion, Watchman of the Long Night', yf=-1.30, yr=1.26, track=(.86, .86), R=(.41, .45), wide=(.32, .40), pitch=6, rise=.05, number='24',
         head=-1.05, hip=((.52, -.72, .46), (.50, .70, .46)), knee=(.17, .15), attribute='LIGHT', level=6, atk=2300, defense=2100, range='ranged',
         lore='While the others sleep it is still driving. It has seen every hour of the night twice, and what it looks at has no hour left to hide in.')
 ww = cv((-2.16, .90), (-1.9, 1.00), (-1.30, 1.08), (-.6, 1.02), (.3, 1.00), (1.26, 1.10), (2.05, 1.04))
@@ -46,7 +46,7 @@ def livery(t):
     # cream blade: starts as the whole nose, narrows to a stripe that runs to the tail
     half = np.interp(t.y, [-2.2, -1.75, -1.0, 2.1], [.95, .52, .30, .30])
     t.paint(WHITE, t.soft(half + .03 - a) * smoothstep(t.n[:, 2] - t.n[:, 1], .0, .2)); black(t, t.soft(half - a) * smoothstep(t.n[:, 2] - t.n[:, 1], .0, .2))
-    roundel(t, view(t, 'deck', -1.30), (0, .02), .25, c.number)
+    roundel(t, hood, (0, -.02), .25, c.number)
     # fender vents: rows of louvres over each wheel
     for y0 in (c.yf + .05, c.yr):
         for q in (1, -1):
@@ -86,50 +86,26 @@ c.put(G, bones=['hips', 'chest'], paint=bubble)
 def fin(t):
     lacquer(t, .7, 1.4)
     s = view(t, 'side')
-    black(t, s.text(TEAM, (1.38, 1.06), .115, .085))
+    black(t, s.text('REDLINE', (1.38, 1.06), .115, .085))
     black(t, s.ink([[(.70, 1.13), (1.30, 1.27), (2.02, 1.36)]], .035))
 
 
 c.put(extrude([(.62, 1.06), (1.30, 1.27), (2.02, 1.37), (2.08, .80), (1.5, .80), (.9, .92)], .035, .010).rot(z=90).warp(lambda v: v * [-1, 1, 1]).use('bone'), 'hips', paint=fin)
 
 
-# ---- broad wings like a ray's, and a tail that swings
-def ray(q):
-    """One wing: from the flank out to a point swept back, thick at the root, its rim curling up."""
-    rows = []
-    for k in np.linspace(0, 1, 13):
-        x = .80 + 1.42 * k
-        y0 = -1.15 + 1.75 * k ** 1.7; y1 = 1.40 - .52 * k + .55 * k ** 3
-        z = .52 + .05 * k + .34 * k ** 2.4; h = .155 * (1 - k) ** .8 + .012
-        p = []
-        for a in np.linspace(0, 2 * np.pi, 21)[:-1]:
-            u = .5 - .5 * math.cos(a); p.append((q * x, y0 + (y1 - y0) * u, z + h * math.sin(a) * (1 - u * .55) + .10 * k * u))
-        rows.append(np.array(p))
-    g = loft([np.vstack([r, r[:1]]) for r in rows], sharp=180)
-    return g if q > 0 else Geo(g.v, [f[::-1] for f in g.f], sharp=180)
+def wing(t):
+    lacquer(t, .9, 1.4)
+    V = view(t, 'deck', 2.02)
+    black(t, V.text('REDLINE', (-.50, 0), .13, .09)); black(t, V.text('GUMMOR', (.50, 0), .13, .09))
+    black(t, t.soft(t.y - 2.13) * (np.abs(t.x) < .98))
+    s = smoothstep(np.abs(t.n[:, 0]), .6, .8)
+    chequers(t, view(t, 'side', 0), 1.12, .06, 2, s)
 
 
-def skin(t):
-    lacquer(t, .3, 1.0)
-    k = (np.abs(t.x) - .80) / 1.42
-    y0 = -1.15 + 1.75 * np.clip(k, 0, 1) ** 1.7; d = t.y - y0
-    V = view(t, 'deck', .2)
-    black(t, t.soft(.13 - d) * t.soft(k - .02)); t.paint(CYAN, t.band(d, .15, .030) * t.soft(k - .02))
-    black(t, smoothstep(-t.n[:, 2], .1, .4)); black(t, t.soft(k - .82, .02)); t.paint(CYAN, t.band(k, .81, .02))
-    for i in range(3):                                                         # three dark strokes that follow the sweep
-        black(t, t.band(d, .62 + .17 * i, .06) * t.soft(k - .38 - .06 * i) * t.soft(.74 - k) * smoothstep(t.n[:, 2], .2, .5))
-
-
-for q, n in ((1, 'L'), (-1, 'R')):
-    g = ray(q)
-    if ((g.v - g.v.mean(0)) * [0, 0, 1] * g.normals()).sum() < 0:
-        g.f = [f[::-1] for f in g.f]
-    c.bone(f'wing.{n}', c.at(q * .85, .2, .55), c.at(q * 1.5, .4, .60), 'chest')
-    c.bone(f'tip.{n}', c.at(q * 1.5, .4, .60), c.at(q * 2.2, 1.0, .9), f'wing.{n}')
-    c.put(g, bones=['chest', f'wing.{n}', f'tip.{n}'], paint=skin, mat='bone', power=3)
-TP = [(0, 1.70, .72), (0, 2.25, .74), (0, 2.80, .80), (0, 3.35, .92), (0, 3.85, 1.12)]
-TB = c.chain('tail', [c.at(*p) for p in TP], 'hips')
-c.put(tube(TP, [(.20, .13), (.12, .085), (.085, .06), (.055, .04), (.004, .004)], 12, 5, sharp=180), bones=['hips'] + TB, paint=lambda t: (lacquer(t, .6, 1.1), black(t, t.stripes(t.y, .28, .34) * t.soft(3.2 - t.y)), t.paint(t.ramp((t.y - 3.2) / .6, [(0, '#4fd8ee'), (1, '#ffffff')]), t.soft(t.y - 3.2, .03))), mat='bone', power=4)
+w = block((1.98, .34, .045), bevel=.018).rot(x=9).move(0, 2.02, 1.27)
+for q in (1, -1):
+    w = w + block((.035, .52, .50), bevel=.014).move(q * 1.0, 1.98, 1.12)
+c.put(w.use('bone'), 'hips', paint=wing)
 c.lamp(B, [(.66, .66), (.98, .66), (.98, .74), (.66, .74)], bars=4)
 # ---- splitter jaw
 jw = cv((-2.32, .84), (-2.05, .98), (-1.80, 1.02))
@@ -149,8 +125,7 @@ c.maw(.82, -1.96, .22, .50, slat=.05)
 c.teeth([(-.80, -1.92, .425), (-.62, -2.06, .425), (0, -2.12, .425), (.62, -2.06, .425), (.80, -1.92, .425)], 13, .075, .11, big=lambda k: .8 + .5 * math.exp(-((k - .7) / .15) ** 2))
 c.tub(.62, -1.80, 1.95, .20, .50)
 c.tub(.92, -.74, .66, .20, .50, ['hips', 'chest'])
-c.rings(blades=8, H=(.2, .22), which=(1,), arms=False)
-JET = [c.plasma('a', (.56, 1.98, .56), (0, 1, 0), .7, .11), c.plasma('b', (-.56, 1.98, .56), (0, 1, 0), .7, .11)]
+c.wheels('GUMMOR', ('slick', 'slick'), leg=.058, seg=44, spokes=7)
 END = A(0, -6.2, 1.3)
 c.effects(-6.2, R=.32, arc=1.5, high=1.3)
 BEAM = []
@@ -176,8 +151,7 @@ for n, R0, R1, c0, c1, al in (('halo', .55, .95, AMBER, '#ffe9b8', .75), ('halo2
     c.add(Geo(v, f, np.array(col), mat='fx', sharp=180).rot(x=-28).move(*END), 'fx_' + n)
 
 c.stance({})
-FLAP = lambda a, n: [dict(bones=['wing.L', 'tip.L'], axis='y', amp=a, cycles=n, lag=.10), dict(bones=['wing.R', 'tip.R'], axis='y', amp=-a, cycles=n, lag=.10), dict(bones=TB, axis='z', amp=a * 1.4, cycles=n, lag=.12)]
-c.drive('idle', 96, {0: {}, 26: dict(hy=9, by=3, h=-.015, steer=6), 40: dict(hy=9, by=3, jaw=.25, hp=2), 48: dict(lid=0), 52: dict(lid=1), 56: dict(lid=0), 72: dict(hy=-9, by=-3, h=.012, steer=-6, jaw=.05, hp=0)}, loop=True, wave=FLAP(6, 2))
+c.drive('idle', 96, {0: {}, 26: dict(hy=9, by=3, h=-.015, steer=6), 40: dict(hy=9, by=3, jaw=.25, hp=2), 48: dict(lid=0), 52: dict(lid=1), 56: dict(lid=0), 72: dict(hy=-9, by=-3, h=.012, steer=-6, jaw=.05, hp=0)}, loop=True, shake=.003)
 H = 40
 K = {}
 c.burn(K, 6, 4, 14, 1.4, .8, .4)
@@ -188,14 +162,14 @@ show(K, 'fx_halo', (H - 1, .3, (0, 0, 0)), (H + 5, 1.1, (0, 0, 0)), (H + 14, 0, 
 show(K, 'fx_halo2', (H + 2, .3, (0, 0, 0)), (H + 8, 1.1, (0, 0, 0)), (H + 17, 0, (0, 0, 0)))
 smoke_out(K, c.f_dust, H, lambda i: ((i - 2.5) * .3, -.3, .1), 16, .5, .9)
 spark_out(K, c.f_sp, H)
-c.drive('attack', 74, {8: dict(h=.02, hy=0), 18: dict(y=.30, h=-.08, p=-4, hp=-6, lid=1, jaw=0), 27: dict(y=.34, h=-.09, p=-4, hp=-6, lid=1), 31: dict(y=.0, h=.04, p=9, hp=5, bp=3, lid=0, jaw=.7, ff=.3), 36: dict(y=-.20, p=10, hp=6, jaw=1), H: dict(y=-.12, p=11, hp=6, h=.05, bp=3, ff=.3), H + 9: dict(y=.0, p=8, hp=4, jaw=.8), H + 18: dict(y=.06, p=-2, h=-.05, hp=-2, bp=0, ff=0, jaw=.1), 66: dict(y=0, p=1, h=.01)}, K, hit=H, wave=FLAP(7, 2))
+c.drive('attack', 74, {8: dict(h=.02, hy=0), 18: dict(y=.30, h=-.08, p=-4, hp=-6, lid=1, jaw=0), 27: dict(y=.34, h=-.09, p=-4, hp=-6, lid=1), 31: dict(y=.0, h=.04, p=9, hp=5, bp=3, lid=0, jaw=.7, ff=.3), 36: dict(y=-.20, p=10, hp=6, jaw=1), H: dict(y=-.12, p=11, hp=6, h=.05, bp=3, ff=.3), H + 9: dict(y=.0, p=8, hp=4, jaw=.8), H + 18: dict(y=.06, p=-2, h=-.05, hp=-2, bp=0, ff=0, jaw=.1), 66: dict(y=0, p=1, h=.01)}, K, hit=H)
 K = {}
 c.screen(K, 12, 26, 1.)
-c.drive('defend', 64, {7: dict(h=.03, p=2), 16: dict(h=-.13, p=-6, y=.15, lid=.85, jaw=0, hp=-2, FLx=.10, FRx=-.10, RLx=.08, RRx=-.08), 24: dict(h=-.14, y=.17, lid=.7, spinR=1), 36: dict(h=-.12, r=1.5, lid=.8, spinR=2), 45: dict(h=-.13, p=-6, y=.15, r=0, lid=.8, hp=-2, FLx=.10, FRx=-.10, RLx=.08, RRx=-.08, spinR=3), 56: dict(h=.03, p=2, y=0, lid=0, hp=1, FLx=0, FRx=0, RLx=0, RRx=0)}, K, guard=(15, 47), wave=FLAP(5, 2))
+c.drive('defend', 64, {7: dict(h=.03, p=2), 16: dict(h=-.13, p=-6, y=.15, lid=.85, jaw=0, hp=-2, FLx=.10, FRx=-.10, RLx=.08, RRx=-.08), 24: dict(h=-.14, y=.17, lid=.7, spinR=1), 36: dict(h=-.12, r=1.5, lid=.8, spinR=2), 45: dict(h=-.13, p=-6, y=.15, r=0, lid=.8, hp=-2, FLx=.10, FRx=-.10, RLx=.08, RRx=-.08, spinR=3), 56: dict(h=.03, p=2, y=0, lid=0, hp=1, FLx=0, FRx=0, RLx=0, RRx=0)}, K, guard=(15, 47))
 K = {}
 for b in BEAM:
     K.setdefault(29, {})[b] = dict(scale=HIDDEN); K.setdefault(34, {})[b] = dict(scale=(.7, .30, .7)); K.setdefault(42, {})[b] = dict(scale=(.7, .30, .7)); K.setdefault(48, {})[b] = dict(scale=(.02, .3, .02)); K.setdefault(49, {})[b] = dict(scale=HIDDEN)
-c.drive('summon', 62, {0: dict(y=3.4, lid=1, h=-.09, p=-5), 24: dict(y=.02, lid=1, h=-.10, p=-6), 29: dict(y=0, lid=1, h=-.10), 33: dict(lid=0, p=5, h=.03, hp=4, jaw=.4), 42: dict(p=7, hp=6, jaw=.9, h=.04, hy=5), 52: dict(p=-1, h=-.02, hp=0, jaw=.05, hy=0)}, K, wave=FLAP(9, 3))
+c.drive('summon', 62, {0: dict(y=3.4, lid=1, h=-.09, p=-5), 24: dict(y=.02, lid=1, h=-.10, p=-6), 29: dict(y=0, lid=1, h=-.10), 33: dict(lid=0, p=5, h=.03, hp=4, jaw=.4), 42: dict(p=7, hp=6, jaw=.9, h=.04, hy=5), 52: dict(p=-1, h=-.02, hp=0, jaw=.05, hy=0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=41, yaw=16, pitch=30, zoom=1.42), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='summon', frame=41, yaw=36, pitch=20, zoom=1.1, shift=(-.04, 0)), ao_tint='#1c2a20')

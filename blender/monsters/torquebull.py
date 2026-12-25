@@ -1,13 +1,13 @@
 """Torquebull, Redline King: a hot rod grown into a bull. A tall grille for a muzzle with a ring through it, lamps for eyes, chrome horns, a bare blown V8 as
-the hump and two giant turbines as haunches. It lowers the horns, wings of light open from its shoulders, and it charges.
+the hump and two giant slicks as haunches. It scrapes the ground with a front wheel, lowers the horns and charges.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('torquebull', 'Torquebull, Redline King', yf=-1.55, yr=1.28, track=(1.02, 1.28), R=(.44, .86), wide=(.34, .40), pitch=15, rise=.36, fly=True, info_h=(.40, .86), number='8',
-        head=-1.30, hip=((.36, -1.30, .72), (.60, 1.10, .92)), knee=(.20, .20), attribute='WIND', level=8, atk=3100, defense=1900, reach=4.2,
+c = Car('torquebull', 'Torquebull, Redline King', yf=-1.55, yr=1.28, track=(.98, 1.05), R=(.50, .80), wide=(.34, .74), pitch=5, rise=.14, number='8',
+        head=-1.30, hip=((.34, -1.02, .74), (.52, .60, .86)), knee=(.20, .20), attribute='WIND', level=8, atk=3100, defense=1900, reach=4.2,
         lore='He won the crown of the long road in a single race and has never lifted his foot since. '
              'Those who hear eight cylinders in the dark step aside; the others are remembered as a mark on the asphalt.')
 # ---- the head: grille shell, broad at the brow, narrow at the muzzle
@@ -37,7 +37,7 @@ def headpaint(t):
     for s in (1, -1):
         n = f.ink([[(s * .075, .945), (s * .15, .975)]], .050)
         t.paint('#1a0408', n).raise_(-.014, n)
-    roundel(t, view(t, 'deck', -1.92), (0, -.04), .21, c.number)
+    roundel(t, hood, (0, .04), .21, c.number)
     chequers(t, View(t, t.x, t.z, smoothstep(np.abs(t.n[:, 0]), .4, .6)), 1.34, .05, 2, t.soft(t.y + 2.05))
 
 
@@ -157,7 +157,7 @@ def tubpaint(t):
     chequers(t, deck, .10, .075, 2, smoothstep(t.n[:, 2], .3, .6))
     panel(t, side.ink([[(.08, 1.42), (.06, .66)]], .013))
     panel(t, deck.ink([[(-.42, .24), (.42, .24), (.36, -.22), (-.36, -.22), (-.42, .24)]], .013))
-    black(t, view(t, 'back').text(TEAM, (0, .86), .11, .09))
+    black(t, view(t, 'back').text('REDLINE', (0, .86), .11, .09))
 
 
 c.put(T, 'hips', paint=tubpaint)
@@ -178,21 +178,7 @@ def roof(t):
 
 c.put(R_, 'hips', paint=roof)
 c.lamp(T, [(.20, .98), (.34, .96), (.36, 1.06), (.22, 1.10)], bars=1, lift=.02)
-c.rings(arm=.13, blades=9, H=(.24, .46), tilt=((0, 0, 0), (0, 74, 0)))
-JET = [c.plasma('a', (.24, 2.0, .80), (0, 1, 0), .9, .14), c.plasma('b', (-.24, 2.0, .80), (0, 1, 0), .9, .14)]
-# ---- the wings of light: folded away, they open when he charges
-WG = []
-for q, n in ((1, 'L'), (-1, 'R')):
-    p0 = A(q * .55, .35, 1.45)
-    b = c.fx(f'wing{n}', c.at(p0), c.Rot @ A(q, .3, .5), .5, 'hips'); WG.append((b, q))
-    for i in range(5):
-        k = i / 4
-        e = p0 + A(q * (2.1 - .75 * k), .55 + 1.15 * k, 1.55 - 1.25 * k)
-        d = e - p0
-        g = flame([p0 + d * .06, p0 + d * .35 + A(0, -.10, .16), p0 + d * .72 + A(0, -.06, .12), e], [.10, .22, .16, .004], .012, 3)
-        g.v = c.at(g.v); s_ = np.clip(np.linalg.norm(g.v - c.at(p0), axis=1) / np.linalg.norm(d), 0, 1)
-        g.col[:, :3] = np.stack([np.interp(s_, [0, .5, 1], [rgb(LIME)[j], rgb(CYAN)[j], 1.]) for j in range(3)], 1); g.col[:, 3] = .15 + .55 * smoothstep(s_, 0, .3) * (1 - .8 * smoothstep(s_, .7, 1))
-        c.add(g.use('fx'), b)
+c.wheels('GUMMOR', ('vee', 'slick'), leg=.095, seg=48)
 c.effects(-4.7, R=.50, dust=7, back=5, wall=8, arc=2.2, wallat=2.7)
 
 c.stance({})
@@ -201,9 +187,6 @@ H = 46
 K = {}
 c.burn(K, 16, None, 20, 1.3, 1.1, 1.2)
 c.blow(K, H, 1.1)
-c.gust(K, 27, JET, 1.9, 16)
-for b, q in WG:
-    show(K, b, (28, .05, (0, 0, 0), -q * 40), (28+6, 1.05, (0, 0, 0), 0), (56, 1, (0, 0, 0), q * 8), (56+9, .02, (0, 0, 0), -q * 40))
 c.drive('attack', 84, {6: dict(hp=-6, lid=.5, FRy=-.20, FRz=.12), 11: dict(FRy=.20, FRz=0, hp=-10), 16: dict(FRy=-.20, FRz=.12, y=.12), 21: dict(FRy=.20, FRz=0, y=.25, hp=-14, bp=-3), 27: dict(FRy=0, y=.55, sy=.15, h=-.14, p=-4, hp=-16, bp=-5, lid=.8, jaw=0, spinR=2.5),
                        38: dict(y=-.70, sy=-.05, h=-.08, p=-4, hp=-16, bp=-4, spinR=6), 43: dict(y=-1.55, h=-.10, p=-3, hp=-15, ff=0), H: dict(y=-1.95, p=14, hp=12, bp=5, h=.05, ff=.6, jaw=1, lid=0, hr=0), H + 5: dict(y=-2.0, p=22, hp=20, bp=8, hr=10, ff=.95, FLz=.05, FRz=.15), H + 14: dict(y=-1.85, p=-4, h=-.10, hp=-4, bp=-2, hr=0, ff=0, jaw=.4, FLz=0, FRz=0),
                        72: dict(y=-.2, p=1, h=.0, hp=0, bp=0, jaw=.05, spinR=9), 78: dict(y=.05)}, K, hit=H)
@@ -212,9 +195,7 @@ c.screen(K, 13, 30, 1.1)
 c.burn(K, 12, None, 20, 1.4, 1.1, .8)
 c.drive('defend', 68, {8: dict(h=.04, p=3), 17: dict(y=.22, h=-.15, p=-4, hp=-17, bp=-5, lid=.75, jaw=0, FLx=.10, FRx=-.10, spinR=1), 28: dict(y=.18, hr=-5, spinR=3.5), 38: dict(y=.24, hr=5, spinR=5.5, h=-.14), 49: dict(y=.2, h=-.15, p=-4, hp=-16, bp=-5, hr=0, lid=.7, FLx=.10, FRx=-.10, spinR=7), 60: dict(y=0, h=.03, p=2, hp=2, bp=0, lid=0, FLx=0, FRx=0)}, K, guard=(16, 51))
 K = {}
-c.gust(K, 2, JET, 1.8, 14)
-for b, q in WG:
-    show(K, b, (24, .05, (0, 0, 0), -q * 40), (24+6, 1.05, (0, 0, 0), 0), (46, 1, (0, 0, 0), q * 8), (46+9, .02, (0, 0, 0), -q * 40))
+c.burn(K, 6, None, 22, 1.5, 1.1, .5)
 c.drive('summon', 64, {0: dict(y=3.2, yaw=-20, hp=-12, lid=.7), 14: dict(y=.6, yaw=-34, r=6, steer=18, hp=-14, lid=.8), 23: dict(y=0, yaw=6, r=-4, h=-.12, p=-4, hp=-14, bp=-4, steer=0, lid=.8), 32: dict(yaw=0, r=0, p=15, ff=.8, hp=10, bp=5, h=.05, jaw=.7, lid=0, spinR=1), 41: dict(p=18, ff=.95, hp=16, jaw=1, hr=7, FLz=.05, FRz=.14), 52: dict(p=-3, h=-.09, ff=0, hp=-3, bp=0, hr=0, jaw=.2, FLz=0, FRz=0), 58: dict(h=.01, p=1, jaw=0)}, K)
 
 if __name__ == '__main__':

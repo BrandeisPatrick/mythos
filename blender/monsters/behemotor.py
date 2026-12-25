@@ -1,13 +1,13 @@
-"""Behemotor, the Rolling Bastion: a flying fortress of a racing truck. A cab like a cliff, a bumper that is a jaw with two tusks, chrome stacks spread
-like horns, four ring engines and a bare reactor under ribs on its back. It rears and comes down with all its weight.
+"""Behemotor, the Rolling Bastion: a racing truck. A cab like a cliff with a visor for a brow, a bumper that is a jaw, two chrome stacks swept back like horns
+and a low tail with the chequered band. It stands up on its hind axle and comes down with all its weight.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.22, yr=1.42, track=(1.72, 1.86), R=(.62, .74), wide=(.3, .3), pitch=14, rise=.34, fly=True, info_h=(.86, .92), number='90',
-        head=-1.1, hip=((1.0, -.95, .92), (1.1, 1.20, .92)), knee=(.20, .18), attribute='EARTH', level=7, atk=2600, defense=2900, reach=4.0,
+c = Car('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.22, yr=1.42, track=(1.03, .98), R=(.58, .62), wide=(.40, .62), pitch=7, rise=.06, number='90',
+        head=-1.1, hip=((.66, -.62, .72), (.50, .82, .74)), knee=(.20, .18), attribute='EARTH', level=7, atk=2600, defense=2900, reach=4.0,
         lore='Five tons that brake with water and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.')
 
 # ---- the cab
@@ -23,10 +23,10 @@ def cab(y):
 
 
 B = c.shell(cab, -2.10, -.40, 46, nose=(.22, 6., 1.04), tail=(.14, 5., 1.4), res=4, dense=((c.yf, .7),),
-            rake=lambda y, z: .70 * np.clip(z - 1.70, 0, 2) ** 1.05 * smoothstep(-y, .7, 1.95))
-EYE = [(.24, 1.46), (.60, 1.40), (.97, 1.49), (.985, 1.74), (.66, 1.77), (.28, 1.62)]
-LID = [(.17, 1.53), (.58, 1.63), (1.0, 1.74), (1.0, 1.90), (.64, 1.87), (.20, 1.72)]
-c.eye(B, EYE, pupil=(.58, 1.535), r=.080, lid=LID, dome=.06, lift=.05)
+            rake=lambda y, z: .52 * np.clip(z - 1.58, 0, 2) ** 1.05 * smoothstep(-y, .7, 1.95))
+EYE = [(.36, 1.235), (.68, 1.195), (.98, 1.26), (1.00, 1.45), (.72, 1.46), (.40, 1.34)]
+LID = [(.30, 1.27), (.66, 1.36), (1.02, 1.44), (1.02, 1.545), (.70, 1.53), (.34, 1.42)]
+c.eye(B, EYE, pupil=(.655, 1.285), r=.062, lid=LID, dome=.04)
 
 
 def cabpaint(t):
@@ -34,29 +34,29 @@ def cabpaint(t):
     f, side, hood, deck = view(t, 'face'), view(t, 'side'), view(t, 'hood', -1.05), view(t, 'deck', -.86)
     # windscreen in two panes, side windows
     front = -t.n[:, 1]
-    lean = t.soft(t.z - 1.97 - .02 * np.abs(t.x), .008) * t.soft(2.30 - .05 * np.abs(t.x) - t.z, .008) * t.soft(.94 - np.abs(t.x) - (t.z - 1.6) * .06, .008) * smoothstep(front, .25, .4)
-    q = side.poly([(-1.42, 1.80), (-.82, 1.80), (-.82, 2.30), (-1.06, 2.30)])
+    lean = t.soft(t.z - 1.62 - .02 * np.abs(t.x), .008) * t.soft(2.24 - .05 * np.abs(t.x) - t.z, .008) * t.soft(.94 - np.abs(t.x) - (t.z - 1.6) * .06, .008) * smoothstep(front, .25, .4)
+    q = side.poly([(-1.50, 1.64), (-.82, 1.64), (-.82, 2.26), (-1.18, 2.26)])
     glass(t, np.clip(lean * (np.abs(t.x) > .02) + q, 0, 1), 1.6, 2.3)
-    rim = side.poly([(-1.42, 1.80), (-.82, 1.80), (-.82, 2.30), (-1.06, 2.30)], .03) - q
+    rim = side.poly([(-1.50, 1.64), (-.82, 1.64), (-.82, 2.26), (-1.18, 2.26)], .03) - q
     black(t, rim.clip(0, 1), .004)
     # the cream band that runs round the cab under the glass, wider to the back, and the word on it
     s = np.where(np.abs(t.n[:, 0]) > .55, (t.y + 2.1) / 1.7, 0)
     # the face is cream, swept back over the cheeks to the arches, with a dark line round it
     a = np.where(np.abs(t.x) > 1.0, np.clip(t.y + 1.98, 0, 9), 0)
-    e = 1.86 - np.maximum(a - .10, 0) * .62
+    e = 1.515 - np.maximum(a - .10, 0) * .62
     face_ = t.soft(e - t.z)
     t.paint(WHITE, t.soft(e + .026 - t.z)); black(t, face_)
-    black(t, f.poly([(-.92, .9), (.92, .9), (.84, 1.30), (-.84, 1.30)]))
+    black(t, f.poly([(-.92, .9), (.92, .9), (.84, 1.155), (-.84, 1.155)]))
     # door
-    panel(t, side.ink([[(-.66, 2.34), (-.66, .9)], [(-1.24, 2.34), (-.66, 2.34)]], .016))
+    panel(t, side.ink([[(-1.62, 1.36), (-1.56, 1.60)], [(-.66, 2.34), (-.66, .9)], [(-1.24, 2.34), (-.66, 2.34)]], .016))
     t.paint(WHITE, side.ink([[(-.80, 1.40), (-.70, 1.40)]], .035))
-    black(t, side.text('TORVANE', (-.92, 1.60), .095, .075))
+    black(t, side.text('TORVANE', (-.92, 1.45), .095, .075))
     b = view(t, 'back')
     vents(t, b, (0, 2.05), 5, .9, .045, .10)
-    black(t, b.text(TEAM, (0, 1.62), .16, .15))
+    black(t, b.text('REDLINE', (0, 1.62), .16, .15))
     # roof: number and chequers, seen from above
     chequers(t, deck, -.26, .11, 2, smoothstep(t.n[:, 2], .5, .7))
-    roundel(t, view(t, 'deck', -1.05), (0, -.10), .36, c.number)
+    roundel(t, hood, (0, .10), .40, c.number)
     for x in (.62, -.62):
         black(t, t.band(t.x, x, .10) * smoothstep(t.n[:, 2], .5, .7) * t.soft(-.72 - t.y))
     c.socket(t, .03)
@@ -71,7 +71,7 @@ vis = c.shell(lambda y: [(.98, 2.20), (1.0, 2.26), (.92, 2.33), (.5, 2.37), (0, 
 def visor(t):
     lacquer(t, 2.0, 2.4)
     V = view(t, 'hood', -1.80)
-    black(t, V.text(TEAM, (0, .02), .15, .15))
+    black(t, V.text('REDLINE', (0, .02), .15, .15))
     black(t, smoothstep(-t.n[:, 2], .1, .3))
 
 
@@ -102,9 +102,9 @@ def bump(t):
 
 
 c.put(J, 'jaw', paint=bump)
-c.maw(.86, -1.90, .60, 1.30, slat=.075, bars=7)
+c.maw(.86, -1.90, .60, 1.18, slat=.075, bars=9)
 for q in (1, -1):                                                              # two tusks that rise from the bumper
-    g = tube([(q * .80, -2.12, .74), (q * .88, -2.28, .96), (q * .94, -2.34, 1.20), (q * .90, -2.30, 1.50)], [.145, .135, .090, .004], 14, 6, sharp=180)
+    g = tube([(q * .80, -2.12, .74), (q * .84, -2.24, .92), (q * .86, -2.27, 1.10), (q * .83, -2.24, 1.30)], [.10, .092, .062, .004], 14, 6, sharp=180)
     c.put(g, 'jaw', paint=lambda t: (t.paint(t.ramp((t.z - .78) / .5, [(0, '#8a6844'), (.3, '#ead9b6'), (1, '#fffdf4')])), t.paint(RED, t.band(t.z, .90, .035)).raise_(.006, t.band(t.z, .90, .035))), mat='bone')
 
 # ---- chassis and the tail fairing over the hind wheels
@@ -134,6 +134,8 @@ def tailpaint(t):
     top = smoothstep(t.n[:, 2], .5, .7)
     pl = t.soft(.62 - np.abs(t.x)) * t.soft(t.y - .10) * t.soft(1.78 - t.y) * top
     carbon(t, pl, .07)
+    white(t, deck.text('REDLINE', (0, .30), .26, .13))
+    white(t, deck.ink([[(-.50, .03), (.50, .03)], [(-.50, .57), (.50, .57)]], .03))
     chequers(t, deck, -.62, .115, 2, top * t.soft(1.05 - np.abs(t.x)))
     panel(t, deck.ink([[(-.66, 1.3), (-.66, -.5)], [(.66, 1.3), (.66, -.5)]], .016))
     vents(t, side, (.62, 1.18), 2, .20, .034, .07)
@@ -154,28 +156,8 @@ def tank(t):
 
 c.put(tube([(1.06, -.36, .60), (1.06, .42, .60)], .17, 20, 4).use('metal'), 'hips', paint=tank, mirror=True)
 # ---- the horns: two stacks
-c.pipe([(.78, -.24, 1.1), (.84, -.20, 1.9), (1.02, -.14, 2.6), (1.40, .04, 3.15), (1.98, .40, 3.55)], [.14, .15, .16, .155, .14], 'chest', sides=20)
-c.rings(arm=.17, blades=9, H=(.34, .40))
-JET = [c.plasma('a', (.56, 2.34, .84), (0, 1, 0), 1.0, .17), c.plasma('b', (-.56, 2.34, .84), (0, 1, 0), 1.0, .17)]
-
-
-# ---- the hump: a bare reactor on the bed, ribs over embers
-def core(t):
-    r = np.clip(1 - np.abs(t.x) / .55, 0, 1)
-    t.paint(t.ramp(np.clip(r * .6 + smoothstep(t.n[:, 2], 0, 1) * .4, 0, 1), [(0, '#4a0f06'), (.5, '#e0480e'), (.85, '#ffa040'), (1, '#ffe0a0')]))
-
-
-def ribs(t):
-    t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#14161a'), (.6, '#343942'), (1, '#8a939e')])); t.paint(LIME, t.band(np.abs(t.x), .30, .07) * smoothstep(t.n[:, 2], .3, .6))
-
-
-c.put(ball((.50, .80, .52), 26, 16, 180).move(0, .92, 1.24), 'hips', paint=core, mat='glow:' + EMBER)
-rb = None
-for y, w in ((.28, .74), (.60, .95), (.94, 1.0), (1.28, .95), (1.58, .74)):
-    a = np.linspace(0, math.pi, 9)
-    g = tube([(.56 * w * math.cos(k), y + .10 * math.sin(k), 1.14 + .66 * w * math.sin(k)) for k in a], [(.085, .06)] * 9, 10, 2, sharp=180)
-    rb = g if rb is None else rb + g
-c.put(rb.use('metal'), 'hips', paint=ribs)
+c.pipe([(.78, -.24, 1.1), (.82, -.20, 1.9), (.90, -.14, 2.55), (1.08, .02, 3.0), (1.38, .34, 3.30)], [.115, .12, .125, .12, .105], 'chest', sides=20)
+c.wheels('GUMMOR', ('block', 'block'), leg=.10, seg=44, spokes=6)
 c.effects(-4.4, R=.46, dust=8, wall=8, arc=2.3)
 
 c.stance({})

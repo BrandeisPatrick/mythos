@@ -1,7 +1,7 @@
 {
   "slug": "kartouche",
   "name": "Kartouche, Imp of the Apex",
-  "lore": "Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it finds two hot turbines on the bonnet.",
+  "lore": "Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it finds two hot tyres on the bonnet.",
   "attribute": "WIND",
   "level": 3,
   "atk": 1400,
@@ -13,22 +13,22 @@
   "range": "melee",
   "model": "kartouche.glb",
   "art": "kartouche_art.png",
-  "tris": 37036,
-  "bones": 54,
+  "tris": 40188,
+  "bones": 52,
   "size": [
-    2.44,
-    2.45,
-    1.9
+    1.91,
+    2.11,
+    1.53
   ],
   "min": [
-    -1.22,
-    -1.12,
-    0.07
+    -0.96,
+    -1.05,
+    0.0
   ],
   "max": [
-    1.22,
-    1.33,
-    1.97
+    0.96,
+    1.05,
+    1.53
   ],
   "clips": {
     "idle": {
