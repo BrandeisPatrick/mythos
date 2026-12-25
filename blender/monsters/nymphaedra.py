@@ -228,4 +228,4 @@ A.ready |= {'*hips': (1, 1, 1)}
 bud = {'*root': 1.0, '@root': (0, 0, -.02), '*hips': .34, 'root': (0, 0, -120), 'hips': (0, 0, 0), 'chest': (0, 0, 0), 'head': (4, 0, 0), 'hand.L': (.16, -.34, .95), '%pa': (1.12, 0, 0), '%pb': (1.1, 0, 0), '%skb': (1.6, 0, 0), '%ska': (1.6, 0, 0), '%sh': (1, 0, 0)} | spear((-.18, -.30, .95), (0, -.02, 1))
 A.play('summon', 64, {0: bud, 8: bud | {'*hips': .42, 'root': (0, 0, -100)}, 26: bud | {'*hips': 1.05, 'root': (0, 0, 0), '@root': (0, 0, .07)}, 38: {'*root': 1., '@root': (0, 0, .09), 'hips': (-4, 0, 0), 'chest': (-8, 0, 0), 'head': (-10, 0, 0), 'hand.L': (.56, -.22, 1.12), '%pa': (-.12, 0, 0), '%pb': (-.1, 0, 0), '%skb': (-.15, 0, 0)} | spear((-.44, -.24, 1.12), (-.02, -.06, 1)), 50: {'*root': 1., 'chest': (-4, 0, 0), 'head': (-4, 0, 0)}, 64: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=30, pitch=8, zoom=1.35), ao_tint='#3a4a4a', ao=.4)
+    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=26, pitch=8, zoom=1.15), ao_tint='#3a4a4a', ao=.4)

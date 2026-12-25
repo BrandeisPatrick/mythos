@@ -125,7 +125,7 @@ SP = []
 rn = np.random.default_rng(4)
 for i in range(10):
     b = fxbone(m, f'fx_spore{i}', HITP)
-    m.add(ball(.05 + .02 * (i % 3), 10, 6).move(*HITP).paint('#e9f7a0').use('glow:#dff08a'), b)
+    m.add(ball(.026 + .012 * (i % 3), 10, 6).move(*HITP).paint('#e9f7a0').use('glow:#dff08a'), b)
     a = 2 * pi * i / 10
     SP.append((b, A_(cos(a), .3 * sin(a * 2), .55 * sin(a) + .35)))
 fxbone(m, 'fx_cut', HITP); g = fxring(.95, .20, '#fbffd8', '#b9dc5a', .85).rot(12, 0, 0).move(*HITP); m.add(g, 'fx_cut')
@@ -171,4 +171,4 @@ A.ready |= {'*cap': (1, 1, 1), '@cap': (0, 0, 0)}
 A.play('summon', 62, {0: bud, 8: bud | {'*root': .5}, 24: bud | {'*root': 1.04, 'root': (0, 0, -10), '@hips': (0, 0, -.04), '*cap': (.66, 1.05, .66)}, 34: {'*root': 1.0, 'root': (0, 0, 0), '@hips': (0, 0, .0), 'chest': (-8, 0, 0), 'head': (-8, 0, 0), 'cap': (-6, 0, 0), '*cap': (1.10, .92, 1.10), 'hand.L': (.62, -.14, 1.20), 'hand.R': (-.62, -.14, 1.20)},
                       44: bow | {'*root': 1., '*cap': (1, 1, 1)}, 50: bow | {'*root': 1., '*cap': (1, 1, 1)}, 62: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=38, yaw=30, pitch=-4, zoom=1.55), ao_tint='#2a4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='summon', frame=36, yaw=26, pitch=0, zoom=1.35), ao_tint='#2a4a2a', ao=.45)

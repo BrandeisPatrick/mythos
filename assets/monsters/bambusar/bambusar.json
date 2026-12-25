@@ -1,0 +1,58 @@
+{
+  "slug": "bambusar",
+  "name": "Bambusar, Lance of the Whispering Grove",
+  "deck": "Garden",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Plant",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "accent": "#d9e87a",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "He grew a hand every night and listened to the wind every day. When the storm had broken all the old trees of the valley he was still bowing, and then he stood up.",
+  "model": "bambusar.glb",
+  "art": "bambusar_art.png",
+  "tris": 38806,
+  "bones": 68,
+  "size": [
+    1.67,
+    1.56,
+    3.0
+  ],
+  "min": [
+    -0.9,
+    -1.04,
+    -0.0
+  ],
+  "max": [
+    0.77,
+    0.53,
+    3.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
