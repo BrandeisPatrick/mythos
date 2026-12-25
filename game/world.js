@@ -454,31 +454,9 @@ export function createWorld(canvas) {
     const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
   // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
   // blow fell. Healing closes the youngest. They are drawn before the shadows (dark, 0.012, order 1), which would hide them otherwise.
-  const base_ = [0.34, 0.34], share = [1, 1], count_ = [0, 0]; let wound = null;
+  const base_ = [0.34, 0.34], share = [1, 1];
   function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
-  const rifts = [0, 1].map((p) => {
-    const s = Array.from({ length: 7 }, () => new THREE.Vector4()), o = new THREE.Mesh(new THREE.PlaneGeometry(22, 10).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: { value: s }, c: { value: new THREE.Color('#fff') } },
-      vertexShader: 'varying vec2 at; void main(){ vec4 w = modelMatrix * vec4(position, 1.); at = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `precision highp float; uniform vec4 s[7]; uniform vec3 c; varying vec2 at; vec2 h(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 4375.85453); }
-        void main(){ float m = 0., hot = 0.; for (int i = 0; i < 7; i++) { vec4 q = s[i]; if (q.z <= 0.) continue; vec2 d = at - q.xy; float a = atan(d.y, d.x), r = q.z * (.62 + .22 * sin(a * 3. + q.x * 7.) + .16 * sin(a * 7. + q.y * 5.)), k = clamp(1. - length(d) / r, 0., 1.); if (k > 0.) { m = max(m, k); hot = max(hot, q.w * smoothstep(0., .25, k)); } }
-          if (m <= 0.) discard; vec2 x = at * .95 + .22 * sin(at.yx * 2.1), n = floor(x), f = fract(x), best = vec2(0.); float md = 9.;
-          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f; float d = dot(r, r); if (d < md) { md = d; best = r; } } md = 9.;
-          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f, e = r - best; if (dot(e, e) > .00001) md = min(md, dot(.5 * (best + r), normalize(e))); }
-          float w = .012 + .032 * m, line = 1. - smoothstep(w * .45, w, md), halo = (1. - smoothstep(0., .16, md)) * hot * .45; gl_FragColor = vec4(mix(c * .8, c * 2.6 + .4, hot), clamp(line * (.42 + .3 * m + .5 * hot) + halo, 0., 1.) * smoothstep(0., .12, m));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 0.5; o.visible = false; scene.add(o); return o;
-  });
-  function toll(p, life, full, still = false) {
-    share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); const o = rifts[p], l = o.material.uniforms.s.value, n = clamp(Math.ceil((full - life) / 1000 - 0.001), 0, 7), odd = (i) => { const x = Math.sin(i * 12.9898 + p * 78.233 + 1) * 43758.5453; return x - Math.floor(x); }, w = wound; wound = null;
-    o.material.uniforms.c.value.set(tint_[1 - p] ?? '#fff').lerp(new THREE.Color('#fff'), 0.25);
-    for (let i = count_[p]; i < n; i++) { // a new one, from the place of the blow; without one somewhere on his half
-      const q = l[i], near = w && i === count_[p], x = w ? w.x + (near ? 0 : (odd(i) - 0.5) * 5) : (odd(i) - 0.5) * 13, z = w ? w.z + (near ? 0 : (odd(i + 9) - 0.5) * 2.4) : (p ? -1 : 1) * (2 + odd(i + 9) * 5.4), r = 2.3 + odd(i + 20) * 1.3; o.visible = true; q.set(clamp(x, -9.5, 9.5), z, 0.001, 1);
-      if (calm || still) { q.z = r; q.w = 0; } else after((i - count_[p]) * 0.07, () => { tween(0.35, (t) => { q.z = r * (1 - (1 - t) ** 2); }); tween(1.5, (t) => { q.w = 1 - t * t; }); });
-    }
-    for (let i = n; i < count_[p]; i++) { const q = l[i], r = q.z; if (calm || still) q.z = 0; else tween(0.6, (t) => { q.z = r * (1 - t); q.w = Math.sin(t * Math.PI); }); }
-    count_[p] = n; if (!n) after(0.7, () => { if (!count_[p]) o.visible = false; });
-  }
+  function toll(p, life, full) { share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); }
 
   // The deck lies beside the zones, as high as it has cards, and below it stands the graveyard.
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
@@ -555,7 +533,7 @@ export function createWorld(canvas) {
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     { const keep_ = new Set(); for (const p of [0, 1]) for (const a of d.side[p].aims ?? []) { const k = target(p, a); if (k) keep_.add(k); } for (const [k, o] of sights) o.over = !keep_.has(k); }
-    for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
+    tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) { const o = behind[p][z], n = d.side[p].back?.[z]?.seed; if (o && n !== undefined) grow(o, n, !fly); }
     for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
@@ -743,6 +721,16 @@ export function createWorld(canvas) {
   async function shoot(p, z, q, t) {
     const s = z === null ? null : field[p][z], x = field[q][t], left = watch(); if (!x?.m || calm) return; const a = s?.m ? s.m.root.position.clone().setY(Math.min(s.m.tall * 0.6, 1.8)) : x.at.clone().add(V(1.5, 11, p ? -5 : 5)), b = x.m.root.position.clone().setY(Math.min(x.m.tall * 0.5, 1.5));
     vfx.comet(a, b, 0.34, 0.34, 'light'); await pause(0.34); if (left()) return; ring(x.at, RED, 1.5); sparks(b, 0.4, RED, 16, 0.7); shine(b, RED, 8, 0.4); await pause(0.12);
+  }
+  // The knots of Topology: a braid of three strands on the ground from the one who bars to the one across, who cannot attack. It ties itself, and opens again.
+  const braid = [0, 1, 2].map((i) => { const l = []; for (let q = 0; q <= 26; q++) { const t = q / 26, w = t * Math.PI * 5 + i * 2.0944; l.push(V(Math.sin(w) * 0.36 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)), 0.09 + 0.055 * Math.cos(w), t)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 52, 0.065, 5); }), ties = new Map(), loop_ = new THREE.TorusGeometry(1.12, 0.075, 6, 40).rotateX(Math.PI / 2), MINT = ['#c4e6dc', '#3fbf9f', '#7fd6bf'];
+  function tie(sides) {
+    const want = new Map(); for (const p of [0, 1]) for (const z of sides[p].knots ?? []) want.set(`${p} ${z}`, [p, z]);
+    for (const [k, o] of ties) if (!want.has(k)) o.over = true;
+    for (const [k, [p, z]] of want) { const o = ties.get(k); if (o) { o.over = false; continue; } const g = new THREE.Group(), all = new THREE.Group(); g.position.copy(spot(p, z)).setY(0); g.rotation.y = p ? 0 : Math.PI; for (const [i, geo] of braid.entries()) { const x = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: MINT[i], emissive: MINT[i], emissiveIntensity: 0.06, transparent: true })); g.add(x); } const o_ = new THREE.Mesh(loop_, g.children[1].material); o_.position.copy(spot(1 - p, 4 - z)).setY(0.1); all.add(g, o_); scene.add(all); ties.set(k, { g, all, loop: o_, k: calm ? 1 : 0 }); }
+  }
+  function tying(dt) {
+    for (const [k, o] of ties) { o.k = clamp(o.k + (o.over ? -dt * 2.5 : dt * 1.6), 0, 1); if (o.over && !o.k) { scene.remove(o.all); for (const x of o.g.children) x.material.dispose(); ties.delete(k); continue; } const e = 1 - (1 - o.k) ** 3; o.all.visible = mode === 'board' && !stage_; o.g.scale.set(1, 1, Math.max(0.01, e * (ROW * 2 - 1.1))); o.loop.scale.setScalar(1.5 - 0.5 * smooth(o.k, 0.55, 1)); o.loop.visible = o.k > 0.5; for (const x of o.g.children) x.material.opacity = Math.min(1, o.k * 2) * 0.92; }
   }
   // The tide: a small fish leaps, dives into the board as into water, and comes up as a card that flies to its owner's hand.
   async function dive(p, z, card, wait = 0) {
@@ -1183,7 +1171,6 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       if (t) after(Math.max(0.05, hit - 0.16), () => { if (over()) return; const c = shots.taken; beyond.enter(m, [m, t], { way: 0, at: goal, sg, hot: melee ? 0 : 0.5, night: final ? 0.75 : 0 }); if (!melee) beyond.warm(0, 0.09); cut(c); go({ ...c, pos: c.pos.clone().lerp(c.look, 0.1) }, 3); if (final) linger_(0.4, 0.4); });
     }
     await pause(hit); await lunge; if (left()) return;
-    wound = t ? B.at.clone() : V(A.at.x * 0.5, 0, a[0] ? BACK - 1.6 : 1.6 - BACK);
     const at = goal, lost = fall.includes('b');
     sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (9 + weight * 9), 0.45);
     if (!t && !calm) { shatter(end, dir, tint_[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
@@ -1244,13 +1231,13 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     glass.visible = splinters.some((c) => c.life > -0.2); if (glass.visible) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
     if (dust) dust.material.uniforms.t.value = clock;
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
-    time.value = clock; shadows_(dt); aiming(dt);
+    time.value = clock; shadows_(dt); aiming(dt); tying(dt);
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
       const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.power ??= 0; m.power += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.power) * (1 - Math.exp(-6 * dt)); m.u.uPower.value = small && mode === 'board' ? Math.max(0, m.power - 0.085) : m.power; // at rest and from afar nobody sees it on a phone
       if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.power);
     }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.top.shine(0.35 * x.o.halo.opacity); }
-    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; for (const [i, o] of rifts.entries()) o.visible = mode !== 'show' && (count_[i] > 0 || o.visible); if (mode === 'show' && view) sway();
+    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; if (mode === 'show' && view) sway();
     if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
     const f = calm ? 1 : 1 - Math.exp(-want.quick * wall); if (want.follow) want.look.copy(want.follow()); { const g = calm ? 1 : 1 - Math.exp(-2 * want.quick * wall); ease_.pos.lerp(want.pos, g); ease_.look.lerp(want.look, g); cam.pos.lerp(ease_.pos, g); cam.look.lerp(want.follow ? want.look : ease_.look, want.follow ? 1 - Math.exp(-14 * dt) : g); } cam.roll += (want.roll - cam.roll) * f; cam.fov += (want.fov - cam.fov) * f; if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } cam.shake *= Math.exp(-7 * wall); cam.kick.multiplyScalar(Math.exp(-9 * wall));
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;

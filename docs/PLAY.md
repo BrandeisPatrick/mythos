@@ -15,6 +15,10 @@ The owner: "Get inspired from all yugioh deck and unique deck playstyle and star
 
 Tried and taken out: "falls instead of your giant" (happened in 1 of 100 duels), "eats a monster that is stuck" (a stuck one is weakened, so a plain attack does the same), "from the bench: the rival's strongest loses 600" and "last life: 600 more ATK" (hardly ever met). Not built: the sugar lump (needs a figure of its own, and shields the rival), "must attack next turn" and "Quick Change answers an attack" (both act in the rival's turn).
 
+**Step 3 as built.** Garden: a small plant from the deck lies behind as a seed, grows each turn and rises by itself when there is room. Tech: a small machine from the hand docks onto one that stands. Bird: it takes off for free, is out of reach until your next turn and lands again. Starship: a ship rests and takes aim; if the target still stands open when your next turn begins, it is destroyed. The aim stays with the target, not with the ship: when both had to stand, only 36 of 196 aims led to a shot, now 97 of 203. Topology: whoever faces Strophane or Trefyrn cannot attack, which bars a monster in about one rival turn of ten; a braid runs to it, a ring lies round its feet, and its number shows the lock. Its deck has a Hush in place of the drawing spell.
+
+Tried and taken out: Topology's slide to a free place (used in 7 of 100 duels, even on three copies: dull).
+
 ## Must hold
 - At most 20 words per rule, and the sign on the card must say it without the text. No new windows, badges or arrows ("too much guidance").
 - A turn stays short; nothing happens in the rival's turn that needs a tap.

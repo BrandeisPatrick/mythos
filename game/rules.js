@@ -105,7 +105,7 @@ export const STYLES = {
   Topology: { way: 'Side by side', n: 100, name: 'Unbroken Line', text: 'Your monsters have 100 more ATK for each neighbour. While you have only one, you may set one more small monster beside it.',
     win: 'Fill the row without a gap and push as one.', weak: 'Gaps. Whoever takes out the middle breaks the line.',
     sign: { name: 'Inside Out', text: 'All face-up rival monsters swap ATK and DEF until this turn ends. Draw a card.' },
-    mix: [15, 3, 2], spells: { sign: 3, field: 1, dusk: 1, equip: 1, draw: 1, mirror: 1, pit: 1, gale: 1 } },
+    mix: [15, 3, 2], spells: { sign: 3, field: 1, dusk: 1, equip: 1, hush: 1, mirror: 1, pit: 1, gale: 1 } },
   Trooper: { way: 'Reserves', name: 'Never Alone', text: 'When one of yours falls in battle, your deck’s strongest small monster drops in, in attack. Once a turn.',
     win: 'Trade one for one. The next one is already on the way.', weak: 'Spells and traps: nobody follows those they take.',
     sign: { name: 'Fire from Orbit', text: 'Give up one of your monsters. Your rival’s two strongest face-up monsters are destroyed.' },
@@ -728,7 +728,9 @@ export class Duel {
 
   // ---- battle
   able(m) { return this.canBattle() && !this.me.hushed && !m.attacked && !m.calm && !m.stuck && m.late !== this.turn && this.winner === null; } // calm: it has done something else instead
-  canAttack(z) { const m = this.me.field[z]; return !!m && m.pos === 'atk' && this.able(m); }
+  canAttack(z) { const m = this.me.field[z]; return !!m && m.pos === 'atk' && this.able(m) && !this.faced(this.player, z); }
+  // The knots of Topology: whoever stands right across from one of them cannot attack. Zones count from each player's left.
+  faced(p, z) { const x = this.side[1 - p].field[RULES.zones - 1 - z]; return this.has(x, 'face'); }
   pierces(p, m) { return this.is(p, 'Dino') || this.has(m, 'pierce'); }
   // May this monster strike the rival directly? Always when no monster is in the way.
   direct(z) { return !this.foe.field.some(Boolean) || !!this.me.field[z]?.past || this.slips(z) || this.flies(z); }
@@ -1055,8 +1057,13 @@ const LURE = { come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, s
 function lure(d, c, wall) {
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, plant: () => 1000, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
-    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, glue: () => 500 * Math.min(f.n, open.length), wind: () => 800, crank: () => 600, seal: () => (d.seals(p) ? 1500 : 300), muster: () => 800, snip: () => 1000, strings: () => 1000, chime: () => 1200, pass: () => 500, gear: () => 2 * d.n(p), slip: () => 1500, embalm: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
+    drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, glue: () => 500 * Math.min(f.n, open.length), wind: () => 800, crank: () => 600, seal: () => (d.seals(p) ? 1500 : 300), muster: () => 800, snip: () => 1000, strings: () => 1000, face: () => (open.length ? 1000 : 300), chime: () => 1200, pass: () => 500, gear: () => 2 * d.n(p), slip: () => 1500, embalm: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
   return v * LURE[f.when];
+}
+// Where one that bars its opposite should stand: across from the strongest that can be barred, best beside its own.
+function across(d, c) {
+  const p = d.player, g = gifts(d, c) ?? [], l = [0, 1, 2, 3, 4].filter((z) => (g.length ? g.includes(z) || !d.me.field[z] : d.fits(c, z))), v = (z) => { const x = d.foe.field[4 - z]; return (x && !x.hidden ? dear(d, 1 - p, x) : 0) + 0.1 * d.beside(p, z); };
+  return l.length ? top(l, v) : undefined;
 }
 // Which small machine goes onto which: the best of the hand that is not needed for the next summon, onto the strongest that can still strike, or onto the one that then gets over the wall.
 function docking(d, wall) {
@@ -1140,8 +1147,8 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       const airy = !n && d.on(p) && f?.when !== 'flip' && ((way === 'Bird' && d.canBattle() && !me.hushed) || way === 'Puppy' || (way === 'Hero' && knows('make') && [...me.hand, ...lies].some((x) => x.kind === 'make'))); // open it flies at once, or calls a friend, or changes
       const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : (way === 'Shadow' && !n) || EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || arrives < threat);
       // set only where that leaves it better off than standing open and striking what it can
-      if (hide && d.openly(c) && !holds && f?.when !== 'flip' && !['Shadow', 'Kitchen'].includes(way)) { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g }); }
-      return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c) });
+      if (hide && d.openly(c) && !holds && f?.when !== 'flip' && !['Shadow', 'Kitchen'].includes(way)) { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g, zone: f?.deed === 'face' ? across(d, c) : undefined }); }
+      const to = !hide && f?.deed === 'face' ? across(d, c) : undefined; return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c), zone: to });
     }
     const snap = knows('power') && docking(d, wall); if (snap) return snap;
     const early = sign(); if (early) return early;
