@@ -332,5 +332,5 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
 @keyframes pop{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1;transform:translate(-50%,-50%)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
 @keyframes above{0%{transform:translateY(-24px);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}@keyframes below{0%{transform:translateY(24px);opacity:0}25%,75%{transform:none;opacity:1}100%{opacity:0}}
 @keyframes jolt{20%{translate:calc(var(--k)*-10px) 0}45%{translate:calc(var(--k)*8px) 0}70%{translate:calc(var(--k)*-4px) 0}}@keyframes ouch{25%{opacity:calc(.2 + var(--k)*.6)}}
-@keyframes up{30%{scale:1.12}}.grow .nums,.shrink .nums{animation:up .4s}
+@keyframes up{30%{scale:1.12}}.grow .nums,.shrink .nums{animation:up .4s}@keyframes nope{25%,75%{margin-left:-7px}50%{margin-left:7px}}.nope .nums{animation:nope .22s 2}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.who{animation:none!important}#phone{animation:none;transform:rotate(-90deg)}}

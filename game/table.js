@@ -50,7 +50,7 @@ $('how').onclick = () => { $('setup').hidden = true; tiles(); opened('help'); };
 function worth(e, rest) {
   if (set.cam !== 'smart') return set.cam === 'film';
   const key = `${e.slug}${e.p}`, first = !seen.has(key); seen.add(key);
-  return first || d.cards[e.slug].level >= 7 || (e.foe && d.cards[e.foe].level >= 7) || rest.some((x) => x.e === 'win');
+  return first || d.cards[e.slug].level >= 7 || (e.foe && d.cards[e.foe].level >= 7) || rest.some((x) => x.e === 'win' || (x.e === 'destroy' && x.why === 'battle')); // nobody falls far away
 }
 
 // ------------------------------------------------------------ drawing
@@ -120,7 +120,7 @@ function zone(p, z) {
       else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
       else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? z !== pick.z : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
-      if (m.attacked || m.stuck) b.classList.add('rest');
+      if (m.attacked || m.stuck || m.late === d.turn) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
   }
   b.onclick = () => (p === ME ? tapMine(z) : tapRival(z));
@@ -202,7 +202,7 @@ function tell() {
   let text = '', big = null, fx = null, head = '', hint = '';
   if (chance) {
     const c = d.side[ME].back[chance.i], x = spell(c.kind, ME); if (!look) { big = face(c, ME); text = x.text; fx = spellSigns(x, names[ME]); }
-    hint = `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
+    hint = `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.', fall: 'Your hero is destroyed.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
     if (chance.pay) { acts.push(flames(1, 0, 'Give')); add('Back', 'x', () => { chance.pay = false; draw(); }); acts.at(-1).className = 'act small'; }
     else { add('Use', 'spark', () => { if (c.kind === 'deny' && d.side[ME].hand.length > 1) { chance.pay = true; draw(); } else chance.ok(chance.i); }); add('Pass', 'next', () => chance.ok(null), false); }
   }
@@ -372,6 +372,11 @@ function playSpell(c) {
 }
 const attack = (z, t) => act({ a: 'attack', z, t });
 
+// Whoever was touched while the last move was still being shown is the one you want to go on with: he is chosen as soon as you are free to act.
+function meant() {
+  if (!mine() || look?.p !== ME) return; const { z, card } = look;
+  if (card ? d.me.hand.includes(card) : z !== undefined && Object.keys(look).length === 2 && d.me.field[z]) { look = null; pick = card ? { id: card.id, card } : { z }; }
+}
 async function act(move) {
   if (busy || d.winner !== null || d.player !== ME) return;
   if (gone) return lost(gone);
@@ -382,7 +387,7 @@ async function act(move) {
   pick = null; still();
   const shown = show(ev); save(); await shown; if (g !== game) return; // saved at once: a reload takes no move back
   if (!(await replies(g))) return;
-  busy = false; draw();
+  busy = false; meant(); draw();
   if (d.player !== ME) rival();
 }
 // While something is shown, nothing looks as if it could be tapped.
@@ -428,6 +433,7 @@ async function rival() {
 const spot = (p, z) => $('f' + s(p)).children[z];
 const place_ = (deck) => { const n = fileOf(deck); return GROUNDS.includes(n) ? n : 'arena'; }; let lies = ['', null]; // the ground asked for last, and when it lies there
 const ground = (deck) => { arena = deck; const n = place_(deck); if (fast) return; if (lies[0] !== n) lies = [n, world.setGround(n)]; return lies[1]; };
+const there = (deck) => Promise.all([Promise.race([ground(deck), pause(5000)]), pause(600)]); // nobody strikes while the arena is still dark
 const LEFT = Symbol('left'); // thrown when the duel is left or begun anew in the middle of a scene: nothing of the old one is drawn any more
 async function show(events) { try { await play(events); } catch (x) { if (x !== LEFT) throw x; } }
 // News of the duel. The first time a rival shows a card it is held up large; after that, and for your own, a slim line is enough.
@@ -465,10 +471,10 @@ async function play(events) {
       await banner(large ? spellFace(e.kind, e.p) : slim(e.p, spellName(e.kind, e.p)), large ? 850 : e.p === ME ? 300 : 550);
     }
     if (e.e === 'land') { // nobody has stopped it
-      draw(); if (e.kind === 'field') { ground(names[e.p]); sound.music(names[e.p]); await wait(900); } else { await wait(450); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
+      draw(); if (e.kind === 'field') { sound.music(names[e.p]); await on(there(names[e.p])); } else { await wait(450); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
     }
     if (e.e === 'stopped') { draw(); const f = el('div', 'cut'); f.append(spellFace(e.kind, e.p)); await banner(f, 1000); }
-    if (e.e === 'style') { const again = told('style', e.p); await banner(e.kind && !again ? spellFace(e.kind, e.p) : styleSign(e.p), again ? 420 : 800); }
+    if (e.e === 'style') { const again = told('style', e.p); if (again) { card(slim(e.p, '', waySigns(names[e.p], STYLES[names[e.p]])), 600); await wait(200); } else await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800); }
     if (e.e === 'effect') { draw(); if (!fast) world.power(s(e.p), e.z); const large = e.p !== ME && !told(e.slug, e.p); await banner(large ? monsterCard(d.cards[e.slug]) : slim(e.p, d.cards[e.slug].name), large ? 850 : e.p === ME ? 300 : 500); }
     if (e.e === 'tire') { draw(); for (const b of $('f' + s(e.p)).children) if (+b.dataset.z === e.z) b.classList.add('shrink'); await wait(420); }
     if (e.e === 'drop') { draw(); if (e.own || fast) await wait(220); else await banner(face(e.card, e.p), 600); } // what somebody puts away itself just goes to the graveyard: held up it looked as if it were played
@@ -480,7 +486,7 @@ async function play(events) {
     }
     else if (e.e === 'count') { sign(e.p); $(e.p === ME ? 'count0' : 'backs').querySelector('.runes')?.classList.add('grow'); await wait(300); }
     if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }
-    if (e.ground) { const q = names[d.side[1 - e.p].ground ? 1 - e.p : ME]; if (arena !== q) { ground(q); sound.music(q); await wait(600); } } // the duel moves to the ground that is left
+    if (e.ground) { const q = names[d.side[1 - e.p].ground ? 1 - e.p : ME]; if (arena !== q) { sound.music(q); await on(there(q)); } } // the duel moves to the ground that is left
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
     if (e.e === 'destroy') { draw(); await wait({ battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : rest[0]?.e === 'destroy' ? 160 : 600)); } // several in a row fall together
     if (e.e === 'life') {
@@ -907,10 +913,11 @@ addEventListener('pointerdown', (e) => {
   drag = { x: e.clientX, y: e.clientY, finger: e.pointerId, b, card: b.dataset.id && [...d.me.hand, ...d.me.extra].find((c) => c.id === +b.dataset.id), z: +b.dataset.z };
 });
 function lift() {
-  const c = drag.card; if (!mine() || (c ? !playable(c) && !settable(c) : pick?.mode || !d.canAttack(drag.z))) return false;
+  const c = drag.card; if (!mine() || (c && !playable(c) && !settable(c))) return false;
+  if (!c && !d.canAttack(drag.z)) { const b = drag.b; if (d.me.field[drag.z]?.pos === 'atk') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); } return false; } // it shakes its head
   drag.on = true;
   if (c) { pick = { id: c.id, card: c }; if (c.type === 'monster' ? needs(c) : playable(c) && (d.aims(c) || d.marks(c)?.length > 1)) Object.assign(pick, c.type === 'monster' ? { mode: 'tribute', give: [], hidden: false } : { mode: 'aim' }); $('ghost').replaceChildren(face(c, ME)); $('ghost').hidden = false; draw(); }
-  else { pick = { z: drag.z }; row(1 - ME); tell(); for (const b of $('f0').children) if (b.dataset.z) b.setAttribute('aria-pressed', b === drag.b); settle(); } // the row the finger is on stays as it is
+  else { const left = !!pick?.mode; pick = { z: drag.z }; if (left) { hand(); for (const b of $('mat').querySelectorAll('#f0 .aim,#b0 .aim,#b1 .aim')) b.classList.remove('aim'); } row(1 - ME); tell(); for (const b of $('f0').children) if (b.dataset.z) b.setAttribute('aria-pressed', b === drag.b); settle(); } // the row the finger is on stays as it is
   drag.b.classList.add('held'); document.body.classList.add('drag'); return true;
 }
 addEventListener('pointermove', (e) => {
@@ -918,10 +925,18 @@ addEventListener('pointermove', (e) => {
   const x = e.clientX - drag.x, y = e.clientY - drag.y; drag.at = [e.clientX, e.clientY];
   if (!drag.on) { if (drag.card ? -y < 14 || (-y < Math.abs(x) * 0.7 && e.clientY > drag.b.getBoundingClientRect().top) : Math.hypot(x, y) < 16) return; /* steeply, or once the finger has left the card upwards */ if (!lift()) { drag = null; return; } }
   $('ghost').style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
-  const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(drag.card ? '#f0 .land,#mat .aim,#top.aim' : '#f1 .aim,#top.aim') ?? null;
+  const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(drag.card ? '#f0 .land,#mat .aim,#top.aim' : '#f1 .aim,#top.aim') ?? near(e.clientX, e.clientY);
   if (to !== drag.hit) { drag.hit?.classList.remove('over'); to?.classList.add('over'); drag.hit = to; }
   place();
 });
+// The body counts like the ground it stands on, and a little beside it as well.
+function near(x, y) {
+  let least = 30, hit = null;
+  if (pick) for (const [p, b] of [0, 1].flatMap((p) => [...$('f' + p).children].map((b) => [p, b]))) if (b.classList.contains('aim') && (drag.card || p === 1)) {
+    const r = b.getBoundingClientRect(), top = Math.min(r.top, world.head(p, +b.dataset.z)?.[1] ?? r.top), w = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(top - y, 0, y - r.bottom)); if (w < least) { least = w; hit = b; }
+  }
+  return hit;
+}
 function drop(e, ok) {
   if (e.pointerId !== drag?.finger) return;
   const g = drag; drag = null; if (!g.on) return;
