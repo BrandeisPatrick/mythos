@@ -1,6 +1,6 @@
 {
   "slug": "pollenna",
-  "name": "Pollenna, Dandelion Fairy",
+  "name": "Pollenna, Lady of the Seed Clock",
   "attribute": "WIND",
   "type": "Fairy",
   "level": 4,
@@ -10,7 +10,7 @@
   "deck": "Garden",
   "role": "small",
   "accent": "#ffd84a",
-  "lore": "She has never once landed, for the ground keeps whatever it is given. Make a wish on her clock and it will be heard, though the garden decides whose wish it was.",
+  "lore": "She danced for the wind once, and it has followed her from meadow to meadow ever since. With every turn a seed leaves her crown, and where it lands the next dancer is already counting the beat.",
   "model": "pollenna.glb",
   "art": "pollenna_art.png",
   "tris": 111139,

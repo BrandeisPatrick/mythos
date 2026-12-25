@@ -1,4 +1,4 @@
-"""Pollenna, Dandelion Fairy: a wind dancer of the glass garden who floats a hand above the ground. A closed mask of ivory porcelain with gold lines and two
+"""Pollenna, Lady of the Seed Clock: a wind dancer of the glass garden who floats a hand above the ground. A closed mask of ivory porcelain with gold lines and two
 narrow lights, under a headdress like a great dandelion clock; a moss green robe whose hem opens like dandelion leaves over a cream gown, wide sleeves, a long
 sash; in her hand a staff-parasol, folded a lance, open a second clock.
 """
@@ -24,10 +24,10 @@ class Dancer(Human):
         super().pose(clip, frame)
 
 
-m = Dancer('pollenna', 'Pollenna, Dandelion Fairy', H=1.84, heads=7.8, build='f', attribute='WIND', type='Fairy', level=4, atk=1600, defense=1800,
+m = Dancer('pollenna', 'Pollenna, Lady of the Seed Clock', H=1.84, heads=7.8, build='f', attribute='WIND', type='Fairy', level=4, atk=1600, defense=1800,
            range='ranged', deck='Garden', role='small', accent='#ffd84a',
-           lore='She has never once landed, for the ground keeps whatever it is given. Make a wish on her clock and it will be heard, '
-                'though the garden decides whose wish it was.')
+           lore='She danced for the wind once, and it has followed her from meadow to meadow ever since. '
+                'With every turn a seed leaves her crown, and where it lands the next dancer is already counting the beat.')
 m.budget = 120000
 U, P_ = m.U, m.P
 M0, M1, M2, M3 = '#16261a', '#2b4527', '#4c6532', '#8f9c50'              # moss, dark to light

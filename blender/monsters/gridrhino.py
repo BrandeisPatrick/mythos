@@ -1530,10 +1530,27 @@ def dart(a, b, w, col, al=1.0, tail=0.0, n=(0, 0, 1)):
     return flat([a, k + s, b, k - s], [(0, 1, 2, 3)], col, [tail, al, al, al])
 
 
-def cloud(blobs, tris, lo='#c79f74', hi='#fff4dc', voxel=None):
-    """Cartoon cloud in one smooth skin."""
-    g = fuse([ball(r, 16, 10).scale(1, 1, .9).move(*c) for *c, r in blobs], voxel=voxel or min(b[-1] for b in blobs) / 5, smooth=3, tris=tris)
-    return g.grad(lo, hi, 'z').use('cloth').surface('smooth')
+def torn(n, R, h, a0=0.0, a1=360.0, seed=0, c0='#b98a58', c1='#f7e6c4', al=.62, lean=.5, fill=.8, seg=9):
+    """Dust as thin torn sheets: n low curved veils on a circle, ragged above, melting away at both ends and upwards."""
+    rs = np.random.RandomState(seed)
+    out = []
+    for i in range(n):
+        wide = math.radians((a1 - a0) / n) * fill * rs.uniform(.85, 1.25)
+        mid = math.radians(a0 + (a1 - a0) * (i + .5) / n) + rs.uniform(-.1, .1)
+        r, hh, ph = R * rs.uniform(.80, 1.12), h * rs.uniform(.65, 1.15), rs.uniform(0, 6)
+        v, col, al_ = [], [], []
+        for k in range(seg):
+            t = k / (seg - 1)
+            a = mid + wide * (t - .5)
+            side = math.sin(math.pi * t) ** .7
+            top = hh * (.35 + .65 * side) * (1 + .28 * math.sin(k * 2.3 + ph) + .16 * math.sin(k * 4.1 + ph))
+            for q, e, c in ((0, .55, c0), (.30, 1, c0), (.66, .62, c1), (1, 0, c1)):
+                rr = r + lean * hh * q ** 1.6 + .10 * R * math.sin(3 * t + ph)
+                v.append((rr * math.cos(a), rr * math.sin(a), top * q))
+                col.append(c)
+                al_.append(al * e * side)
+        out.append(flat(v, [(k * 4 + j, k * 4 + 4 + j, k * 4 + 5 + j, k * 4 + 1 + j) for k in range(seg - 1) for j in range(3)], col, al_))
+    return out
 
 
 def clod(k):
@@ -1568,13 +1585,13 @@ DIG = {'0': [([(.14, 0), (.46, 0), (.6, .16), (.6, .84), (.46, 1), (.14, 1), (0,
        '3': [([(0, .84), (.14, 1), (.46, 1), (.6, .86), (.6, .64), (.46, .52), (.22, .52)], False), ([(.46, .52), (.6, .4), (.6, .15), (.46, 0), (.14, 0), (0, .16)], False)]}
 
 
-def figures(txt, cu, v0, h, place, col=WHITE, edge=RED):
+def figures(txt, cu, v0, h, place, col=WHITE, edge=RED, wide=(.3, .17), haze=1):
     """Two-figure yard number, centred on cu, with a coloured edge."""
     gs, wd = [], .92 * h
-    for w, c, l in ((.3 * h, edge, .0), (.17 * h, col, .012)):
+    for w, c, l, al in ((wide[0] * h, edge, .0, haze), (wide[1] * h, col, .012, 1)):
         for i, ch in enumerate(txt):
             for ln, cl in DIG[ch]:
-                gs.append(ribbon([(cu + (i * .86 - .73 + x) * h * .85, v0 + z * h) for x, z in ln], w, c, 1, place, cl, l))
+                gs.append(ribbon([(cu + (i * .86 - .73 + x) * h * .85, v0 + z * h) for x, z in ln], w, c, al, place, cl, l))
     return gs
 
 
@@ -1623,12 +1640,11 @@ def lump(name, g):
 
 
 CL = [lump(f'clod{i}', clod(i)) for i in range(12)]
-ring_pts = lambda n, R, r, k=0: [(R * math.cos(2 * math.pi * i / n + k), R * math.sin(2 * math.pi * i / n + k), r * .7, r * (1 + .22 * math.sin(i * 2.6 + k))) for i in range(n)]
-lump('dust', cloud(ring_pts(11, .62, .2), 1000))
-lump('dust2', cloud(ring_pts(9, .5, .2, 1.3), 700, '#d8b68c', '#ffffff'))
-heap = [(0, 0, .14, .19), (.2, .1, .1, .14), (-.18, .13, .11, .15), (.03, .29, .09, .13), (-.1, -.12, .08, .1)]
-lump('puffL', cloud(heap, 420))
-lump('puffR', cloud([(-x, *r) for x, *r in heap], 420))
+DUSTY, PALE = '#b98a58', '#f7e6c4'
+fx('dust', (0, 0, 0), torn(7, .62, .34, seed=3) + torn(5, .42, .26, seed=5, al=.45) + [halo((.30, .56, .80, 1.02), (DUSTY, DUSTY, PALE, PALE), (0, .34, .42, 0), 36).move(0, 0, .02)])
+fx('dust2', (0, 0, 0), torn(6, .60, .42, seed=8, c0='#cda676', c1='#fff6e2', al=.5, lean=.8))
+for q in SIDES:                                                           # kicked up behind a foot
+    fx('puff' + SD[q], (0, 0, 0), torn(3, .16, .30, 20, 160, 11 + q, lean=1.1) + torn(2, .30, .20, 40, 140, 14 + q, al=.45, lean=.9) + [halo((.06, .20, .32, .42), (DUSTY, DUSTY, PALE, PALE), (0, .30, .36, 0), 24).move(0, .06, .02)])
 fx('ground', (0, 0, .03), [halo((.7, .8, .97, 1.0), (GOLD, GOLD, CREAM, WHITE), (0, .9, 1, 0)), halo((.5, .52, .6, .62), (RED, RED, AMBER, AMBER), (0, .95, .95, 0))])
 
 # --- attack
@@ -1647,9 +1663,17 @@ for i in (1, 2):
     fx(f'roar{i}', (0, -1.15, 2.42), halo((.84, .88, .97, 1.0), (AMBER, GOLD, CREAM, WHITE), (0, .9, 1, 0), 40).aim((0, -1.15, 2.42), (0, -1, .35), (0, 0, 1)), (0, -1, .35))
 for q in SIDES:  # snort
     d = A(q * .35, -1, -.42)
-    c = cloud([(*(A(q * .13, -1.2, 2.33) + d * k + (0, 0, z)), r) for k, z, r in ((.06, 0, .04), (.14, .01, .06), (.25, .02, .085), (.34, -.02, .1), (.36, .09, .08), (.46, .04, .07))], 600, '#b9c6ea', '#ffffff')
-    fx('steam' + SD[q], (q * .13, -1.2, 2.33), flat(c.v, c.f, WHITE, .95).paint(WHITE), d, 'head')
-    m.parts[-1].col[:, :3] = c.col[:, :3]
+    veil = []
+    for k, (turn_, len_, wide_) in enumerate(((0, .52, .15), (70, .42, .12), (130, .34, .10))):     # breath: three thin veils that open like a feather
+        v, al_ = [], []
+        for t in np.linspace(0, 1, 7):
+            y = wide_ * t ** .8 * (1 + .25 * math.sin(5 * t + k))
+            c_ = .06 * math.sin(4 * t + k) * t
+            for x_, e in ((-1, 0), (-.35, 1), (.35, 1), (1, 0)):
+                v.append((x_ * y, c_ + .05 * t * abs(x_), len_ * t))
+                al_.append(e * .75 * min(1, 6 * t) * (1 - t) ** .8)
+        veil.append(flat(v, [(a * 4 + j_, a * 4 + 4 + j_, a * 4 + 5 + j_, a * 4 + 1 + j_) for a in range(6) for j_ in range(3)], '#e6ecff', al_).rot(0, 0, turn_))
+    fx('steam' + SD[q], (q * .13, -1.2, 2.33), [g.aim(A(q * .13, -1.2, 2.33), d / np.linalg.norm(d), (1, 0, 0)) for g in veil], d, 'head')
 
 # --- defend: a field stood on end
 wall = lambda x, z, up=0.0: (x, WY + .13 * x * x - up, z)
@@ -1663,32 +1687,42 @@ def pane(z0, z1, c0, c1, a0, a1):
 
 
 line = lambda x0, z0, x1, z1, w, c, al=1.0, up=.0, n=2: ribbon([(x0 + (x1 - x0) * k / (n - 1), z0 + (z1 - z0) * k / (n - 1)) for k in range(n)], w, c, al, wall, lift=up)
-r1 = [pane(0, .98, '#ffb12a', '#ffd34f', .72, .52)] + [line(x, 0, x, .98, .055, WHITE, .95, .01) for x in (-1.8, -1.2, -.6, 0, .6, 1.2, 1.8)]
-r1 += [line(x - .07, z, x + .07, z, .04, WHITE, .95, .01) for x in (-1.5, -.9, -.3, .3, .9, 1.5) for z in (.3, .64)] + [line(-WX, .04, WX, .04, .09, WHITE, 1, .012, 15)]
-r2 = [pane(1.0, 1.84, '#ffb12a', '#ffd34f', .66, .46), line(-WX, .99, WX, .99, .05, RED, 1, .01, 15)]
+GLOWY, ROW = '#ffe27a', (0, .60, 1.28)                                    # yard lines of light on a pane as thin as breath, no higher than his shoulder
+WTOP = 1.74
+
+
+def lit(x0, z0, x1, z1, w, n=2, al=1.0):
+    """A thin white line in a soft golden glow."""
+    return [line(x0, z0, x1, z1, w * 3.6, GOLD, .22 * al, .004, n), line(x0, z0, x1, z1, w, '#fff8dc', al, .010, n)]
+
+
+r1 = [pane(0, .20, GOLD, GOLD, .85, .34), pane(.20, .60, GOLD, GOLD, .20, .08)] + lit(-WX, .03, WX, .03, .055, 15) + lit(-WX, .20, WX, .20, .022, 15, .9)
+for x in np.linspace(-1.8, 1.8, 7):
+    r1 += lit(x, .20, x, .60, .022)
+r1 += [line(x - .05, z, x + .05, z, .022, '#fff8dc', .8, .01) for x in np.linspace(-1.5, 1.5, 6) for z in (.33, .47)]
+r2 = [pane(.60, 1.28, GOLD, GOLD, .08, .08)] + lit(-WX, .60, WX, .60, .022, 15)
 for t, x in (('10', -1.25), ('20', 0), ('30', 1.25)):
-    r2 += figures(t, x, 1.17, .5, lambda u, v, up=0: wall(u, v, .015 + up))
-r2 += [flat([wall(x - .09 * q, 1.34, .02), wall(x + .09 * q, 1.42, .02), wall(x - .09 * q, 1.5, .02)], [(0, 1, 2)], WHITE, 1) for x, q in ((-.63, 1), (.63, -1), (-1.9, -1), (1.9, 1))]
-r3 = [pane(1.86, 2.5, '#ffb12a', '#ffd34f', .58, .36), line(-WX, 1.85, WX, 1.85, .05, RED, 1, .01, 15), line(-WX, 2.5, WX, 2.5, .08, WHITE, 1, .012, 15)]
+    r2 += figures(t, x, .73, .42, lambda u, v, up=0: wall(u, v, .012 + up), '#fffbe8', GLOWY, (.17, .085), .38)
+r2 += [flat([wall(x - .06 * q, .88, .02), wall(x + .06 * q, .94, .02), wall(x - .06 * q, 1.0, .02)], [(0, 1, 2)], '#fff8dc', .9) for x, q in ((-.63, 1), (.63, -1), (-1.88, -1), (1.88, 1))]
+r3 = [pane(1.28, WTOP, GOLD, GOLD, .08, .16)] + lit(-WX, 1.28, WX, 1.28, .022, 15) + lit(-WX, WTOP, WX, WTOP, .034, 15)
 for x in np.linspace(-1.68, 1.68, 7):
-    for dz, c in ((0, GOLD), (.16, CREAM)):
-        r3.append(ribbon([(x - .2, 1.98 + dz), (x, 2.13 + dz), (x + .2, 1.98 + dz)], .085, c, 1, wall, lift=.012))
-for i, (r, z) in enumerate(((r1, 0), (r2, .99), (r3, 1.85))):
+    r3.append(ribbon([(x - .15, 1.42), (x, 1.55), (x + .15, 1.42)], .032, GLOWY, .85, wall, lift=.012))
+for i, (r, z) in enumerate(zip((r1, r2, r3), ROW)):
     fx(f'row{i + 1}', (0, WY, z), r)
 posts = []
 for q in SIDES:
     x, y, _ = wall(q * (WX + .07), 0)
-    c = tube([(x, y, 0), (x, y, 2.75)], .055, sides=10, res=6, cap='flat')
+    c = tube([(x, y, 0), (x, y, WTOP + .10)], .036, sides=10, res=6, cap='flat')
     g = flat(c.v, c.f, WHITE, 1)
-    g.col[:, :3] = np.where((np.floor(c.v[:, 2] / .345).astype(int) % 2 == 0)[:, None], rgb(RED)[:3], rgb(GOLD)[:3])
-    b_ = ball(.1, 12, 8).move(x, y, 2.8)
+    g.col[:, :3] = np.where((np.floor(c.v[:, 2] / .245).astype(int) % 2 == 0)[:, None], rgb(RED)[:3], rgb(GOLD)[:3])
+    b_ = ball(.065, 12, 8).move(x, y, WTOP + .13)
     posts += [g, flat(b_.v, b_.f, CREAM, 1)]
 fx('posts', (0, WY, 0), posts)
-fl = [ribbon([(u, 0) for u in np.linspace(-2.2, 2.2, 15)], .1, WHITE, 1, turf), ribbon([(u, 1.05) for u in np.linspace(-2.3, 2.3, 15)], .07, GOLD, 1, turf)]
-fl.insert(0, flat([turf(u, v, -.01) for u in np.linspace(-2.25, 2.25, 15) for v in (0, 1.05)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(14)], ['#ffb12a', '#ffd34f'] * 15, [.75, .4] * 15))
+fl = [ribbon([(u, 0) for u in np.linspace(-2.2, 2.2, 15)], .06, WHITE, 1, turf), ribbon([(u, 1.05) for u in np.linspace(-2.3, 2.3, 15)], .03, GOLD, .9, turf)]
+fl.insert(0, flat([turf(u, v, -.01) for u in np.linspace(-2.25, 2.25, 15) for v in (0, 1.05)], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(14)], [GOLD, GOLD] * 15, [.42, .06] * 15))
 for t, u in (('30', 1.3), ('20', 0), ('10', -1.3)):
-    fl += figures(t, -u, .26, .5, turf)
-fl += [ribbon([(u, .06 + k), (u, .26 + k)], .05, WHITE, 1, turf, lift=.004) for u in (-2.0, -.65, .65, 2.0) for k in (0, .72)]
+    fl += figures(t, -u, .28, .44, turf, '#fffbe8', GLOWY, (.17, .085), .38)
+fl += [ribbon([(u, .06 + k), (u, .26 + k)], .03, WHITE, 1, turf, lift=.004) for u in (-2.0, -.65, .65, 2.0) for k in (0, .72)]
 fx('field', (0, WY - .12, .03), fl, (0, -1, 0))
 fx('star', (0, 0, 0), [burst(10, 1.55, .62, AMBER, '#ff5a1c', .95, off=-.02), burst(10, 1.2, .5, GOLD, GOLD, 1).rot(0, 0, 9), burst(8, .72, .32, WHITE, CREAM, 1, off=.02),
                        burst(8, 1.3, .5, AMBER, '#ff5a1c', .95, off=-.02).rot(90, 0, 11), burst(8, 1.0, .42, GOLD, GOLD, 1).rot(90, 0, 0), burst(6, .6, .28, WHITE, CREAM, 1, off=.02).rot(90, 0, 0)])
@@ -1738,12 +1772,12 @@ SHV = [(JOLT, 0), (30, .24), (40, .24), (43, .34), (45, -.1), (48, -1.0), (50, -
 DEF_FX = {}
 for i, f in enumerate((9, 11, 13)):  # row on row, then a bend under the blow, then he shoves it away
     DEF_FX[f'fx_row{i + 1}'] = pop((f, (1, .05, 1)), (f + 2, (1, 1.12, 1)), (f + 4, 1), *[(q, (1, 1, 1) if q not in (30, 45) else (1.05, .95 if q == 30 else 1.04, 1), (0, d, 0)) for q, d in SHV[:-2]],
-                                   (47 + i % 2, (1.12, .8, 1), (0, -.7, -.0)), (50, (1.2, .04, 1), (0, -1.35, -(0, .99, 1.85)[i] * .98)))
+                                   (47 + i % 2, (1.12, .8, 1), (0, -.7, -.0)), (50, (1.2, .04, 1), (0, -1.35, -ROW[i] * .98)))
 DEF_FX.update({
     'fx_posts': pop((8, (1, .05, 1)), (12, (1, 1.08, 1)), (14, 1), *[(q, 1, (0, d, 0)) for q, d in SHV[:-2]], (47, (1.12, .8, 1), (0, -.7, 0)), (50, (1.2, .04, 1), (0, -1.35, 0))),
     'fx_field': pop((9, (.6, .06, 1)), (13, (1, 1.05, 1)), (15, 1), *[(q, 1, (0, d, 0)) for q, d in SHV[:-2]], (48, (1.12, 1, 1), (0, -.9, 0)), (50, (1.18, .05, 1), (0, -1.35, 0))),
-    'fx_ripple': {**pop((JOLT, .3, (0, WY - .1, 1.55)), (29, .95, (0, WY + .1, 1.55)), (32, 1.45, (0, WY + .1, 1.55)), (34, (1.6, 1, .1), (0, WY + .1, 1.55))), **pop((45, .4, (0, WY - .3, 1.6)), (47, 1.1, (0, WY - 1.0, 1.6)), (50, 1.5, (0, WY - 1.6, 1.6)))},
-    'fx_star': pop((JOLT - 1, .2, (0, WY - .15, 1.55)), (JOLT, .7, (0, WY - .15, 1.55)), (29, .85, (0, WY - .05, 1.55), (0, 0, 8)), (32, .6, (0, WY + .02, 1.55), (0, 0, 16)), (34, .2, (0, WY + .02, 1.55), (0, 0, 20))),
+    'fx_ripple': {**pop((JOLT, .3, (0, WY - .1, 1.2)), (29, .95, (0, WY + .1, 1.2)), (32, 1.45, (0, WY + .1, 1.2)), (34, (1.6, 1, .1), (0, WY + .1, 1.2))), **pop((45, .4, (0, WY - .3, 1.25)), (47, 1.1, (0, WY - 1.0, 1.25)), (50, 1.5, (0, WY - 1.6, 1.25)))},
+    'fx_star': pop((JOLT - 1, .15, (0, WY - .15, 1.2)), (JOLT, .42, (0, WY - .15, 1.2)), (29, .50, (0, WY - .05, 1.2), (0, 0, 8)), (31, .34, (0, WY + .02, 1.2), (0, 0, 16)), (33, .10, (0, WY + .02, 1.2), (0, 0, 20))),
     'fx_ground': {**pop((11, .3, (-.8, .0, 0)), (14, .8, (-.8, .0, 0)), (17, .95, (-.8, .0, 0))), **pop((28, .7, (0, WY + .1, 0)), (31, 1.7, (0, WY + .2, 0)), (35, 2.2, (0, WY + .2, 0)))},
     'fx_dust': pop((12, .3, (-.8, 0, 0)), (15, .75, (-.8, 0, 0), (0, 0, 14)), (19, .6, (-.8, 0, .03), (0, 0, 32)), (23, .12, (-.8, 0, .08), (0, 0, 60))),
     'fx_puffL': pop((28, .4, (.78, .0, 0)), (32, 1.25, (.8, .2, 0)), (37, 1.0, (.82, .42, .06)), (40, .4, (.82, .5, .14))),

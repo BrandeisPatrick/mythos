@@ -339,7 +339,7 @@ for q in (1, -1):
              tube([s((.45, 1.10, 1.0)), s(L0), s((1.0, .98, 1.02)), s(L1)], [.40, .40, .30, .21], 24),
              tube([s(L1), s((1.31, 1.05, .62)), s(L2)], [.21, .19, .145], 24)]
 soft.append(tube(TAIL[:4], [.32, .243, .165, .10], 24))
-body = fuse(soft, voxel=.036, smooth=8, tris=8000)
+body = fuse(soft, voxel=.036, smooth=8, tris=6000)
 BB = ['hips', 'spine', 'chest', 'tail1', 'tail2', 'tail3', 'cn1', 'ln1', 'rn1'] + [f'{b}.{q}' for b in ('arm1', 'arm2', 'leg1', 'leg2') for q in 'LR']
 m.add(hide(body), bones=BB, power=6)
 
@@ -443,8 +443,10 @@ one('paddle', hide(g).tint(PLUM, smoothstep(r_, .20, .46)).tint(ROSE, smoothstep
 for u in (-1, 1):
     for i in range(4):
         v0 = .22 + .155 * i
+        one('paddle', plum(strip(pad, [(180 - 8 * u, v0), (180 - 50 * u, v0 + .08), (180 - 76 * u, v0 + .15)], .026, .012, taper=(1, .3)), FLAME, RED))      # ribs on both faces: he shows it standing
         one('paddle', plum(strip(pad, [(8 * u, v0), (50 * u, v0 + .08), (76 * u, v0 + .15)], .026, .012, taper=(1, .3)), FLAME, RED))
-one('paddle', plum(strip(pad, [(0, .05), (0, .95)], .05, .022, taper=(1, .3)), FLAME, RED))
+for u in (0, 180):
+    one('paddle', plum(strip(pad, [(u, .05), (u, .95)], .05, .022, taper=(1, .3)), FLAME, RED))
 
 # ================================================================ heads
 BIG = 1.28          # heads a size larger than life, to carry from above
@@ -660,28 +662,50 @@ def gaze(yaw, pitch):
     return V(math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), -math.sin(b))
 
 
-LOW = {'hips': dict(loc=(0, 0, -.17), rot=(0, 0, 0))}
-HOME = dict(c=(V(0, -1.42, 2.88), gaze(0, 14), 10), l=(V(1.72, -1.42, 2.36), gaze(16, 10), 14), r=(V(-1.55, -1.95, 2.02), gaze(-20, 10), 12))
+# At rest he stands on one card: chest up, feet drawn in, the necks steep and close, three heads on three floors, the tail arched over the back.
+LOW = {'hips': dict(loc=(0, 0, -.13), rot=(-10, 0, 0))}
+HOME = dict(c=(V(.02, -.40, 3.36), gaze(0, 16), 10), l=(V(.74, -.28, 2.14), gaze(17, 8), 14), r=(V(-.78, -.24, 2.70), gaze(-19, 22), 12))
+WIDE = dict(c=V(0, -1.42, 2.88), l=V(1.72, -1.42, 2.36), r=V(-1.55, -1.95, 2.02))      # where the heads work from in a fight: the clips below are measured from here
+D_ = {k: WIDE[k] - HOME[k][0] for k in 'clr'}
+far = lambda d: {k: (v[0] + D_[k], *v[1:]) for k, v in d.items()}
 st = dict(LOW)
 
 
 def plant(st, up, lo, end):
-    """Fold a leg so that its foot stays where it was modelled while the hips sink."""
+    """Fold a leg so that its foot stands flat, a little nearer to the middle than it was modelled."""
     P0, K0, E0_ = (m.bones[b][0] for b in (up, lo, end))
-    P = P0 + V(*LOW['hips']['loc'])
-    a, b, d = np.linalg.norm(K0 - P0), np.linalg.norm(E0_ - K0), E0_ - P
+    G_ = E0_ * V(.88, 1, 1) + V(0, .26 if up.startswith('arm') else -.20, 0)
+    A, t = world(st, m.bones[up][2])
+    P = A @ P0 + t
+    a, b, d = np.linalg.norm(K0 - P0), np.linalg.norm(E0_ - K0), G_ - P
     D = min(np.linalg.norm(d), (a + b) * .999)
     u = d / np.linalg.norm(d)
     pole = (K0 - P0) - u * ((K0 - P0) @ u)
     x = (a * a + D * D - b * b) / (2 * D)
     K_ = P + u * x + unit(pole) * math.sqrt(max(a * a - x * x, 0))
     turn = lambda p, q: np.array(Vector(p).rotation_difference(Vector(q)).to_matrix())
-    R0, R1 = turn(K0 - P0, K_ - P), turn(E0_ - K0, E0_ - K_)
-    st[up], st[lo], st[end] = dict(rot=eul(R0)), dict(rot=eul(R0.T @ R1)), dict(rot=eul(R1.T))
+    R0, R1 = turn(K0 - P0, K_ - P), turn(E0_ - K0, P + u * D - K_)
+    st[up], st[lo], st[end] = dict(rot=eul(A.T @ R0)), dict(rot=eul(R0.T @ R1)), dict(rot=eul(R1.T))
+
+
+def arch(st):
+    """The tail rises behind him and comes over the back, the leaf stands up behind his heads like a banner; it turns about itself on the way, so that its scales stay outside."""
+    par = world(st, 'hips')[0]
+    for b, d, tw in zip(tail + ['paddle'], ((-.10, .12, .98), (-.24, .08, .96), (-.42, -.52, .74), (-.42, -.76, .50), (-.28, -.55, .79), (-.14, -.12, .98)), (50, 105, 150, 180, 180, 180)):
+        h, t, _ = m.bones[b]
+        fr = lambda x, n: np.stack([unit(x), unit(n - unit(x) * (n @ unit(x))), np.cross(unit(x), unit(n - unit(x) * (n @ unit(x))))], 1)
+        d = unit(V(*d))
+        n = np.cross(d, unit(np.cross(V(0, 1, .05), V(0, 0, 1.))))                       # towards the head, where the scales would point by themselves
+        n = n if n @ V(0, -1, .6) > 0 else -n
+        n = np.array(Quaternion(Vector(d), math.radians(tw)).to_matrix()) @ unit(n - d * (n @ d))
+        W = fr(d, n) @ fr(t - h, V(0, 0, 1.)).T
+        st[b] = dict(rot=eul(par.T @ W))
+        par = W
 
 
 for b in LEGS.values():
     plant(st, *b)
+arch(st)
 for k in 'clr':
     st = reach(st, k, *HOME[k])
 m.stance(st)
@@ -801,7 +825,7 @@ def tongue(o, d, out, ln, w, cols, a0, a1, bend=.35):
 
 
 COL = dict(c=('#12281a', '#4d7022'), l=('#f4ff9a', '#7cc018'), r=('#d9a8ff', '#5b22d6'))
-FIRE = dict(c=(V(0, -.62, -.42), None, 40), l=(V(-.62, -.52, -.28), None, 42), r=(V(.40, -.30, -.12), None, 38))
+FIRE = far(dict(c=(V(0, -.62, -.42), None, 40), l=(V(-.62, -.52, -.28), None, 42), r=(V(.40, -.30, -.12), None, 38)))
 KNOT, GOAL = V(0, -4.15, 1.80), V(0, -6.55, 1.25)
 aim_ = {k: unit(KNOT - (HOME[k][0] + FIRE[k][0])) for k in 'clr'}
 shot = pose((0, -.10, -.05), (3, 0, 0), (3, 0, 0), **{k: (FIRE[k][0], aim_[k], FIRE[k][2]) for k in 'clr'})
@@ -967,7 +991,7 @@ for f in range(10, 90, 10):
 clip('idle', 90, keys, lambda f: (0, .3, 1.0), wave=HB_, loop=True)
 
 # ================================================================ attack: rear, rear, rear, and three streams become one
-UP = dict(c=(V(0, .72, .40), gaze(0, -34), 4), l=(V(.0, .62, .62), gaze(10, -32), 4), r=(V(.05, .85, .80), gaze(-12, -34), 4))
+UP = far(dict(c=(V(0, .72, .40), gaze(0, -34), 4), l=(V(.0, .62, .62), gaze(10, -32), 4), r=(V(.05, .85, .80), gaze(-12, -34), 4)))
 AT = {k: (FIRE[k][0], aim_[k], FIRE[k][2]) for k in 'clr'}
 NOW = {k: (V(0, 0, 0), HOME[k][1], HOME[k][2]) for k in 'clr'}
 half = lambda a, b, t=.5: (a[0] * (1 - t) + b[0] * t, unit(a[1] * (1 - t) + b[1] * t), a[2] * (1 - t) + b[2] * t)
@@ -1005,8 +1029,8 @@ clip('attack', 78, K, lambda f: (0, .3, 1.0), fx=fx, hit=37, wave=[dict(bones=ta
          'hand.R': {12: (0, 0, 0), 16: (-.03, .0, .12), 21: (-.06, -.12, 0), 64: (-.06, -.12, 0), 69: (-.03, -.06, .10), 74: (0, 0, 0)}})
 
 # ================================================================ defend: the necks cross, the lotus rises
-WALL = dict(c=(V(0, .62, .10), gaze(0, 24), 6), l=(V(-2.62, .02, .16), gaze(-22, 16), 30), r=(V(2.62, .55, .20), gaze(24, 12), 24))
-MID = dict(c=half(NOW['c'], WALL['c'], .8), l=(V(-1.15, -.25, .45), gaze(4, 8), 8), r=(V(1.15, .55, .05), gaze(-4, 8), 8))
+WALL = far(dict(c=(V(0, .62, .10), gaze(0, 24), 6), l=(V(-2.62, .02, .16), gaze(-22, 16), 30), r=(V(2.62, .55, .20), gaze(24, 12), 24)))
+MID = dict(c=half(NOW['c'], WALL['c'], .8), l=(V(-1.15, -.25, .45) + D_['l'], gaze(4, 8), 8), r=(V(1.15, .55, .05) + D_['r'], gaze(-4, 8), 8))
 HITP = {k: (v[0] + V(0, .14, -.05), v[1], v[2] + 6) for k, v in WALL.items()}
 keys = {6: pose((0, .08, -.05), (-1, 0, 0), **MID), 13: pose((0, .14, -.07), (-2, 0, 0), **WALL), 26: pose((0, .14, -.07), (-2, 0, 0), **WALL),
         30: pose((0, .24, -.09), (-3, 0, 0), **HITP), 38: pose((0, .14, -.07), (-2, 0, 0), **WALL), 50: pose((0, .14, -.07), (-2, 0, 0), **WALL),
@@ -1025,9 +1049,9 @@ clip('defend', 68, keys, lambda f: (0, .3, 1.0), fx=fx, guard=(13, 50), wave=HB_
 
 # ================================================================ summon: three heads asleep on the water wake one after the other
 SUM = 63
-SLEEP = dict(c=(V(0, .10, -1.30), gaze(0, 14), 2), l=(V(.25, .25, -.75), gaze(18, 14), 2), r=(V(-.20, .20, -.95), gaze(-18, 14), 2))
-TALL = dict(c=(V(0, .30, .42), gaze(0, -26), 46), l=(V(.10, .10, .72), gaze(20, -24), 48), r=(V(-.05, .30, .78), gaze(-20, -24), 42))
-WAKE = {k: (V(0, .30, .30), gaze(dict(c=0, l=16, r=-16)[k], 6), 6) for k in 'clr'}
+SLEEP = far(dict(c=(V(0, .10, -1.30), gaze(0, 14), 2), l=(V(.25, .25, -.75), gaze(18, 14), 2), r=(V(-.20, .20, -.95), gaze(-18, 14), 2)))
+TALL = far(dict(c=(V(0, .30, .42), gaze(0, -26), 46), l=(V(.10, .10, .72), gaze(20, -24), 48), r=(V(-.05, .30, .78), gaze(-20, -24), 42)))
+WAKE = {k: (V(0, .30, .30) + D_[k], gaze(dict(c=0, l=16, r=-16)[k], 6), 6) for k in 'clr'}
 DOWN = -.40
 more = lambda d, a: {k: (v[0] + V(*a), v[1], v[2] + d) for k, v in TALL.items()}
 keys = {0: pose((0, 0, DOWN), **SLEEP), 9: pose((0, 0, DOWN), **SLEEP),
