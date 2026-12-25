@@ -1,187 +1,99 @@
-"""Nymphaedra, Lotus Warden: the lotus itself (Nelumbo nucifera). One huge pale flower, half open, a warm light in its heart, floating on its one great leaf. The leaf is its
-shield, the petals are its blades. No figure, no face; it only opens and closes."""
+"""Nymphaedra, Crown of the Black Pond: a black water lily that opens like a crown of jaws. Two rows of ivory fangs stand round one cold light, and the long claws of something
+that lives inside feel for the rim. It opens to strike and shuts like a trap."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from garden import *
 
-m = Monster('nymphaedra', 'Nymphaedra, Lotus Warden', deck='Garden', role='small', attribute='WATER', type='Plant', level=3, atk=1000, defense=2100, accent='#8fe9ff',
-            range='melee', reach=3.2, lore='The pond has had no owner since the monastery drowned, yet every evening one flower closes and every morning it is a little nearer to the gate. Those who come to pick it hear the water close behind them.')
-VIO, VIO2 = '#2a1030', '#6a2f5c'
-G0, G1, G2, G3 = '#04160f', '#0b3322', '#1b5a36', '#4a8a4c'
-PALE2 = '#b9d49a'
+m = Monster('nymphaedra', 'Nymphaedra, Crown of the Black Pond', deck='Garden', role='small', attribute='WATER', type='Plant', level=3, atk=1000, defense=2100, accent='#38e8c0',
+            range='melee', reach=3.2, lore='Every morning the light in the pond is a little nearer to the gate.')
 m.bone('root', (0, 0, 0), (0, 0, .15))
-ZP = .24                                                                       # it floats a hand above the floor
-m.bone('pad', (0, 0, ZP), (0, 0, ZP + .3), 'root')
-FC = A_(0, 0, ZP + .20)
+m.bone('pad', (0, 0, .12), (0, 0, .30), 'root')
+FC = A_(0, 0, .24)
 m.bone('flower', FC, FC + UP * .4, 'root')
 A = Actor(m, arms=(), legs=())
+GLOW = '#2fe0b8'
 
 
-# ---- pads
-def pad_outline(R, slit=.10):
-    def f(a):
-        b = pi - np.abs(a)                                                  # 0 in the slit, which lies behind the stalk
-        w = smoothstep(b, slit * .35, slit * 2.2)
-        return R * (.10 + .90 * w) * (1 + .015 * np.sin(np.abs(a) * 9))
-    return f
+def padp(t):
+    r, a = np.hypot(t.x, t.z), np.arctan2(t.x, t.z); u = np.abs((a * 19 / (2 * pi) + .5) % 1 - .5) * r; up = t.soft(t.y, .05)
+    t.paint(t.ramp(r, [(0, '#1f6a5a'), (.7, '#0c3230'), (1.5, '#071a20')])).shade(.3, smoothstep(t.noise(.12, 4, 2), .1, .7), '#04100f')
+    t.paint('#4fb8a0', t.soft(.012 - u * .33, .004) * .7).raise_(.006, t.soft(.016 - u * .33, .008)).paint('#8a2a5a', t.soft(r - 1.42, .02) * .9)
+    t.paint(t.ramp(r, [(0, '#8a3a6a'), (1.5, '#2a0c26')]), 1 - up).raise_(.012, (1 - up) * t.soft(.03 - u * .33, .01))
 
 
-def padart(R, n=19):
-    """Upper side waxed green with pale forking veins and a bronze rim, under side violet with thick ribs."""
-    def fn(t):
-        r, a = np.hypot(t.x, t.z), np.arctan2(t.x, t.z)
-        q = r / R
-        up = t.soft(t.y, .05)
-        t.paint(t.ramp(q, [(0, G3), (.12, G2), (.45, G1), (.80, '#2a7a32'), (1, '#4d8f38')]))
-        u = a * n / (2 * pi)
-        d1 = np.abs(((u + .5) % 1) - .5) * 2 * pi / n * r
-        fork = smoothstep(q, .42, .92) * .25                                # every vein forks half way out
-        d2 = np.abs(np.abs(((u + .5) % 1) - .5) - fork) * 2 * pi / n * r
-        w = .010 * np.clip(1.25 - q, .25, 1) * (R / .5) ** .5
-        v = np.maximum(t.soft(w - d1, .002) * (q < .45), t.soft(w * .8 - d2, .002) * (q >= .42))
-        d = np.minimum(np.where(q < .45, d1, 9), np.where(q >= .42, d2, 9))
-        t.shade(.38, np.exp(-(d / (.030 * R / .5)) ** 2) * up, G0).light(.14, smoothstep(d, .02, .06) * up * smoothstep(q, .1, .4), '#dff59a')
-        t.paint(PALE2, v * up * .85).raise_(.004, v)
-        t.paint(t.ramp(q, [(0, '#c86a94'), (.5, VIO2), (1, VIO)]), (1 - up))
-        t.paint('#e59abb', (1 - up) * np.maximum(v, t.soft(w * 1.5 - d, .003))).raise_(.012, (1 - up) * t.soft(w * 1.6 - d, .008))
-        t.paint('#8c4a5c', t.soft(q - .955, .012) * .9)
-        s, k = t.spots(.13, .012, 8, on=(t.x, t.z, t.z * 0), vary=.8)
-        drop = s * up * (q > .2) * (q < .9) * (k > .45)
-        t.paint('#dffaff', drop * .75).raise_(.006, drop)                   # drops of water stand on the wax
-    return fn
+pad_ = lambda a: 1.48 * (.12 + .88 * smoothstep(pi - np.abs(a), .05, .24)) * (1 + .02 * np.sin(np.abs(a) * 9))
+m.add(disc(pad_, Lay([(0, 0, .12), (.5, 1.45, .12)], UP, .10, (.05, 1.1), 0, 3.0), UP, 7, 76, .08).use('cloth').brush(padp), 'pad')
 
-
-def pad(R, at, nrm, tip, bone, cup=.35, seg=64, thick=.03, wave=None):
-    """A round pad about `at`; tip: the way its midrib points."""
-    n, d = unit(nrm), unit(tip)
-    o = pad_outline(R)
-    ly = Lay([A_(*at), A_(*at) + d * R], n, cup=cup, wave=wave, W=R * 2)
-    g = disc(o, ly, n, 7, seg, thick)
-    m.add(g.brush(padart(R)), bone)
-    return g
-
-
-pad(1.42, (0, 0, ZP), UP, (0, -1, 0), 'pad', cup=.16, seg=84, thick=.07, wave=(.035, 1.1))
-
-# ---- the flower: four rings of petals, ivory with a breath of rose, the inner ones still shut round the light
-LOT = lambda t: (.34 + .66 * np.sin(pi / 2 * np.clip(t / .52, 0, 1)) ** 1.2) * np.maximum(1 - (np.maximum(t - .52, 0) / .48) ** 2.3, 0) ** .72
-
-
-def lotusart(L, W, rose=0.):
-    zz = np.linspace(0, 1, 80); ww = np.maximum(LOT(zz), .02) * W / 2
-
-    def fn(t):
-        q, ax = t.z / L, np.abs(t.x)
-        inn = t.soft(t.y, .05)                                                 # the hollow side looks to the light
-        w = np.interp(q, zz, ww); sl = np.interp(q, zz, np.gradient(ww, zz * L)); e = (w - ax) / np.sqrt(1 + sl ** 2)
-        t.paint(t.ramp(q + .05 * (ax / W), [(0, '#8fae72'), (.10, '#efe6cc'), (.50, '#fbf3ea'), (.80, '#f3cfd6'), (1.02, '#c8608a')]))
-        t.paint(t.ramp(q, [(0, '#ffc45a'), (.28, '#ffe6b0'), (.62, '#fff6ea'), (.9, '#f6d6dc'), (1.02, '#d27a9c')]), inn)     # lit from below by the heart
-        u = t.x / (w + .03) * 5.5
-        k = np.abs((u + .5) % 1 - .5)
-        ln = (1 - smoothstep(k, .03, .11)) * smoothstep(-q, -.96, -.7)
-        t.shade(.34, ln, '#b0708a').raise_(.006, smoothstep(k, 0, .3))
-        t.shade(.20, smoothstep(ax / (w + .01), .55, 1.) * (1 - inn), '#9a6a90').shade(.35, (1 - inn) * smoothstep(-q, -.35, 0), '#6a7a5a')
-        t.paint('#c04a7c', t.soft(.013 - e, .006) * smoothstep(q, .30, .6) * .85)
-        t.shade(.55, smoothstep(t.hollow, .3, .95), '#6a3a5a')
-    return fn
-
-
-def petal(b, o, d, L, W, tl, curl, cup, th=.026, n=14, k=9):
-    """tl: how far the petal stands up, 0 flat .. 90 upright."""
-    a = math.radians(tl)
-    w0 = unit(d * cos(a) + UP * sin(a))
-    nn = unit(UP * cos(a) - d * sin(a))                                        # the hollow side
-    P = [o, o + w0 * L * .34 - nn * L * .07, o + w0 * L * .70 - nn * L * .04, o + w0 * L + nn * L * curl]
-    lay = Lay(P, nn, cup, None, 0, W)
-    m.add(strip(lay, nn, W, LOT, thick=th, n=n, k=k).use('cloth').brush(lotusart(lay.L, W)), b)
-
-
-for ring_, (n_, L, W, tl, r0, shut, curl, cup) in enumerate(((9, 1.22, .62, 17, .20, 66, .05, 1.15), (8, 1.20, .60, 39, .17, 44, .08, 1.35), (7, 1.02, .52, 57, .13, 27, .09, 1.7), (5, .62, .38, 66, .12, 18, .08, 2.3))):
+# ---- black petals with a rose rim, two rings
+LOT = lambda t: (.40 + .60 * np.sin(pi / 2 * np.clip(t / .50, 0, 1)) ** 1.2) * np.maximum(1 - (np.maximum(t - .50, 0) / .50) ** 2.1, 0) ** .75
+for k, (n_, L, W, tl, z, shut) in enumerate(((10, 1.30, .74, 14, .26, 68), (9, 1.12, .70, 27, .32, 54))):
     for i in range(n_):
-        a = 2 * pi * (i + .5 * (ring_ % 2)) / n_ + .1 * ring_
-        d = A_(sin(a), -cos(a), 0)
-        o = FC + d * r0 + UP * (.02 + .035 * ring_)
-        b = m.bone(f'pt{ring_}_{i}', o, o + d * .2, 'flower')
-        A.hinge[b] = (tuple(np.cross(d, UP)), shut, f'r{ring_}', 7)
-        petal(b, o, d, L * (1 + .04 * (i % 2)), W, tl, curl, cup)
-
-m.add(tube([FC + A_(0, -.02, -.34), FC - UP * .16, FC + UP * .10], [.13, .16, .24], 16, 4).paint('#ffffff').use('cloth').surface('smooth').brush(lambda t: t.paint(t.ramp(t.wz, [(ZP - .1, VIO), (ZP + .1, G2), (ZP + .3, '#8fae72')])).shade(.4, smoothstep(np.abs(((np.arctan2(t.y, t.x) * 9 / pi) % 1) - .5), .3, .5), G0)), 'flower')
-
-# ---- the heart: the seed pod with its rings of holes, gold stamens round it, and the light
-HC = FC + UP * .34
-pod = lathe([(0, -.16), (.09, -.14), (.15, .0), (.215, .13), (.21, .165), (.12, .175), (0, .175)], 28, 3, 180).move(*HC)
+        a = 2 * pi * (i + .5 * k) / n_; d = A_(sin(a), -cos(a), 0); q = math.radians(tl)
+        w0 = unit(d * cos(q) + UP * sin(q)); nn = unit(UP * cos(q) - d * sin(q)); o = d * .30 + UP * z
+        P = [o, o + w0 * L * .4 - nn * .06, o + w0 * L * .75 + nn * .02, o + w0 * L + nn * .20]
+        b = m.bone(f'pt{k}_{i}', o, P[1], 'flower'); A.hinge[b] = (tuple(np.cross(d, UP)), shut, 'petal', 8)
+        m.add(strip(Lay(P, nn, 1.1, None, 0, W), nn, W, LOT, thick=.035, n=13, k=9).use('cloth').brush(armourart(L * 1.02, W, LOT, cols=('#06030c', '#1c0d2c', '#46204e', '#a84a7c'), trim='#f0a8c8', wide=.014, ribs=9, inner=.03)), b)
 
 
-def podart(t):
-    r = np.hypot(t.wx, t.wy); a = np.arctan2(t.wy, t.wx)
-    t.paint(t.ramp(t.wz - HC[2], [(-.15, '#6a7a1e'), (.05, '#d8a82a'), (.17, '#ffe07a')]))
-    for R_, k in ((.150, 9), (.075, 5)):
-        c = np.abs((a * k / (2 * pi)) % 1 - .5) * 2 * pi / k * R_
-        d = np.hypot(r - R_, c)
-        t.paint('#8a4a0a', (1 - smoothstep(d, .016, .022)) * (t.n[:, 2] > .5))
-    t.shade(.4, smoothstep(t.hollow, .3, .95), '#6a3a08')
+# ---- the crown of jaws
+def fang(b):
+    base = bladeart(b, ('#5a0c26', '#c8a890', '#f0e6cc', '#fffaf0'), None)
+
+    def fn(t):
+        base(t); f = t.noise(.03, 5, 2, stretch=(1, 1, 9)); t.shade(.25, smoothstep(f, .1, .8), '#9a7a5a').shade(.35, smoothstep(np.abs(((t.z / .11) % 1) - .5), .40, .5) * smoothstep(-t.z, -.9, -.2), '#8a4a44')
+    return fn
 
 
-m.add(pod.paint('#ffffff').use('cloth').surface('smooth').brush(podart), 'flower')
-LC = HC + UP * .42
-m.bone('light', LC, LC + UP * .1, 'flower')
-g = ball(.15, 22, 14).move(*LC); g.col[:, :3] = mix('#fff6d0', '#ffb83a', smoothstep(np.linalg.norm(g.v - LC - A_(-.03, -.06, .04), axis=1), .02, .17))
-m.add(g.use('glow:#ffc85a'), 'light')
-S = None
-for i in range(26):
-    a = 2 * pi * i / 26; d = A_(sin(a), -cos(a), 0); h = .30 + .05 * (i % 3)
-    q = tube([HC + d * .10 - UP * .10, HC + d * .24 + UP * h * .25, HC + d * .30 + UP * h * .85], [.008, .008, .020], 5, 3)
-    q.col[:, :3] = mix('#c98a1e', '#ffe28a', smoothstep(q.v[:, 2], HC[2], HC[2] + .22)); S = q if S is None else S + q
-m.add(S.use('bone').surface('smooth'), 'flower')
+for k, (n_, r0, h, out, w, ph, shut) in enumerate(((9, .47, 1.72, .60, .150, 0., 24), (9, .37, 1.24, .33, .110, .5, 13))):
+    for i in range(n_):
+        a = 2 * pi * (i + ph) / n_; d = A_(sin(a), -cos(a), 0); o = d * r0 + UP * .30
+        P = [o, o + d * out * .72 + UP * h * .32, o + d * out + UP * h * .62, o + d * out * .55 + UP * h * .90, o - d * .02 + UP * h * 1.06]
+        b = m.bone(f'fang{k}_{i}', o, P[1], 'flower'); A.hinge[b] = (tuple(np.cross(d, UP)), shut, 'jaw', 3)
+        m.add(blade(P, w, w * .62, up=tuple(d), art=fang, prof=(1.05, 1., .82, .48, 0)).use('cloth'), b)
 
-# ---- effects: rings of water, petals like blades, small pads that come up round it
-HITP = A_(0, -3.1, 0)
-fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.2, .20, '#f2fdff', '#8fe9ff', .8).move(*(HITP + UP * .04)), 'fx_ring')
-fxbone(m, 'fx_w1', (0, 0, .03)); m.add(fxring(1.65, .13, '#f2fdff', '#8fe9ff', .7).move(0, 0, .03), 'fx_w1')
-fxbone(m, 'fx_w2', (0, 0, .035)); m.add(fxring(2.0, .10, '#f2fdff', '#8fe9ff', .55).move(0, 0, .035), 'fx_w2')
-BL = []
-for i in range(9):                                                             # nine petals that cut through the air
-    a = 2 * pi * i / 9; d = A_(sin(a), -.2, cos(a))
-    b = fxbone(m, f'fx_blade{i}', FC + UP * .5, (0, -1, 0))
-    c = FC + UP * .5
-    g = strip([c + A_(0, .30, 0), c + A_(0, 0, .03), c - A_(0, .36, 0)], UP, .24, LOT, cup=2.2, thick=.016, n=8, k=5).use('cloth')
-    m.add(g.brush(lotusart(.66, .24)), b); BL.append((b, unit(d) * [1, 1, .75]))
-PADS = []
-for i in range(5):
-    a = 2 * pi * (i + .5) / 5
-    p = A_(sin(a) * 1.95, -cos(a) * 1.95, .06)
-    fxbone(m, f'fx_pad{i}', p); pad(.34, p, UP, (sin(a), -cos(a), 0), f'fx_pad{i}', cup=.6, seg=30, thick=.02); PADS.append(f'fx_pad{i}')
-PET = petals_fx(m, 'pet', FC + UP * .9, 7, .24, .10, petalart(.24, .10, ('#efe6cc', '#fbf3ea', '#d27a9c'), lines=4), 'lotus')
+# ---- the light, and what waits in it
+LC = A_(0, 0, .92)
+m.bone('light', LC, LC + UP * .2, 'flower')
+m.add(alight(ball((.40, .40, .40), 28, 18).move(*LC), '#e8fff6', GLOW, (0, -.2, 1.2), .62), 'light')
+CLAWS = []
+for j, (a, L, k) in enumerate(((-.5, 1.0, 1), (.35, 1.15, -1), (1.3, .95, 1), (2.6, 1.05, -1), (-1.7, 1.0, 1))):
+    d = A_(sin(a), -cos(a), 0); s = A_(cos(a), sin(a), 0) * k
+    P = [d * .16 + UP * 1.08, d * .32 + UP * 1.40 + s * .05, d * .62 + UP * 1.52 + s * .10, d * 1.00 + UP * 1.36 + s * .05, d * 1.14 + UP * 1.04]
+    c = [m.bone(f'claw{j}a', P[0], P[1], 'light'), m.bone(f'claw{j}b', P[1], P[2], f'claw{j}a'), m.bone(f'claw{j}c', P[2], P[4], f'claw{j}b')]
+    for b, an in zip(c, (30, 44, 40)):
+        A.hinge[b] = (tuple(np.cross(d, UP)), an, 'claw', 6)
+    m.add(matt(tube(P, [.080, .064, .068, .048, .004], 9, 5, sharp=180)).brush(fibre(('#020405', '#0c1418', '#2c4048'), .04)), bones=c, power=5)
 
-# ---- moves: it floats and turns slowly; it opens to strike and closes to guard
-op = lambda a, b=None, c=None, d=None: {'%r0': (a, 0, 0), '%r1': (a if b is None else b, 0, 0), '%r2': (a if c is None else c, 0, 0), '%r3': (a if d is None else d, 0, 0)}
-A.ready = {'@root': (0, 0, 0), 'root': (0, 0, 0), 'pad': (0, 0, 0), '@pad': (0, 0, 0), 'flower': (20, 0, 0), '@flower': (0, .10, .16), '*light': (1, 1, 1), '@light': (0, 0, 0)} | op(0)
-A.play('idle', 120, {30: {'@root': (0, 0, .035), 'flower': (19, 2, 5), 'pad': (1.2, 1.2, -3), '*light': (1.1, 1.1, 1.1)} | op(-.05, -.04), 60: {'@root': (0, 0, .0), 'flower': (21, 0, 9), 'pad': (0, 0, -5), '@light': (0, 0, .03)} | op(.06, .10, .10, .12), 90: {'@root': (0, 0, .035), 'flower': (19, -2, 5), 'pad': (-1.2, -1.2, -3), '*light': (1.1, 1.1, 1.1)} | op(-.05, -.04)}, loop=True, step=4)
-HIT = 27
+# ---- effects
+HITP = A_(0, -2.7, 0)
+RG = ('#e8fff8', GLOW)
+fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.2, .22, *RG, .8).move(*(HITP + UP * .04)), 'fx_ring')
+fxbone(m, 'fx_w1', (0, 0, .03)); m.add(fxring(1.75, .15, *RG, .7).move(0, 0, .03), 'fx_w1')
+fxbone(m, 'fx_w2', (0, 0, .035)); m.add(fxring(2.05, .11, *RG, .5).move(0, 0, .035), 'fx_w2')
+PET = petals_fx(m, 'pet', HITP + UP * 1.0, 8, .34, .17, petalart(.34, .17, ('#1c0d2c', '#6a2a5a', '#f0a8c8'), lines=4), 'lotus')
+
+# ---- moves: patient; the claws feel, the crown opens, and then it shuts
+g = lambda petal=0., jaw=0., claw=0.: {'%petal': (petal, 0, 0), '%jaw': (jaw, 0, 0), '%claw': (claw, 0, 0)}
+A.ready = {'@root': (0, 0, 0), 'root': (0, 0, 0), 'pad': (0, 0, 0), 'flower': (4, 0, 0), '@flower': (0, 0, 0), '*light': (1, 1, 1), '@light': (0, 0, 0)} | g()
+A.play('idle', 120, {30: {'@root': (0, 0, .02), 'flower': (4, 2, 4), '*light': (1.06, 1.06, 1.06), 'pad': (1, 1, -2)} | g(.04, -.35, -.22), 60: {'flower': (6, 0, 7), 'pad': (0, 0, -4)} | g(-.02, .30, .28), 90: {'@root': (0, 0, .02), 'flower': (4, -2, 4), '*light': (1.06, 1.06, 1.06), 'pad': (-1, -1, -2)} | g(.04, -.30, -.10)}, loop=True, step=4)
+HIT = 30
+wide = {'@root': (0, .25, .0), 'flower': (-20, 0, 0), '@flower': (0, 0, .10), '*light': (1.25, 1.25, 1.25)} | g(-.10, -2.1, -.9)
+over = {'@root': (0, -.95, .55), 'flower': (66, 0, 0), '@flower': (0, -.10, .25), '*light': (1.35, 1.35, 1.35), 'pad': (14, 0, 0)} | g(-.16, -2.5, -1.1)
+bite = {'@root': (0, -1.10, .45), 'flower': (80, 0, 0), '@flower': (0, -.15, .25), '*light': (.7, .7, .7), 'pad': (16, 0, 0)} | g(.10, 1.05, .9)
 K = {}
-for i, (b, d) in enumerate(BL):
-    f0 = 20 + i % 3
-    to = HITP + UP * .7 - (FC + UP * .5)
-    show(K, b, (f0, .3, tuple(d * .30)), (f0 + 3, 1.0, tuple(d * .62 + to * .30), (0, 50 * i, 0)), (f0 + 7, 1.05, tuple(d * .30 + to), (0, 50 * i + 60, 0)), (f0 + 13, .8, tuple(d * .55 + to * 1.18 - UP * .25), (20, 50 * i + 110, 0)), (f0 + 18, .05, tuple(d * .8 + to * 1.25 - UP * .6), (40, 50 * i + 140, 0)))
-show(K, 'fx_ring', (HIT - 1, .2), (HIT + 6, 1.0), (HIT + 14, 1.35), (HIT + 19, .02))
-show(K, 'fx_w1', (6, .5), (15, 1.0), (22, 1.2), (27, .02))
-coil = {'@root': (0, .28, .05), 'flower': (-14, 0, -110), 'pad': (-6, 0, 30), '*light': (.7, .7, .7)} | op(.85)
-burst = {'@root': (0, -.75, .62), 'flower': (50, 0, 20), 'pad': (16, 0, -20), '*light': (1.35, 1.35, 1.35)} | op(-.25, -.42, -.7, -1.3)
-A.play('attack', 74, {12: coil, 16: coil, 23: burst, 36: burst | {'flower': (48, 0, 44)}, 56: {'@root': (0, -.10, .06), 'flower': (20, 0, 8)} | op(.10)}, hit=HIT, fxkeys=K)
+show(K, 'fx_ring', (HIT - 1, .25), (HIT + 6, 1.0), (HIT + 14, 1.3), (HIT + 19, .02))
+show(K, 'fx_w1', (4, .4), (14, 1.0), (22, 1.2), (27, .02))
+fly(K, PET, HIT, HIT + 28, far=1.3, fall=.8)
+A.play('attack', 80, {12: wide, 17: wide, 25: over, HIT: bite, 36: bite | {'flower': (76, 0, 5)}, 46: bite | {'flower': (78, 0, -4)}, 62: {'@root': (0, -.15, .05)} | g(.05, -.3)}, hit=HIT, fxkeys=K)
 K = {}
-for i, b in enumerate(PADS):
-    show(K, b, (6 + i, .1), (14 + i, 1.0), (50, 1.0), (58 + i, .05))
-show(K, 'fx_w1', (8, .4), (17, 1.0), (31, .95), (50, 1.0), (58, .02)); show(K, 'fx_w2', (11, .4), (21, 1.0), (36, .95), (50, 1.05), (59, .02))
-g_ = {'@pad': (0, -1.02, 1.12), 'pad': (74, 0, 0), '@flower': (0, .16, -.02), 'flower': (0, 0, 40), '*light': (.6, .6, .6), '@light': (0, 0, -.10)} | op(1.)            # the leaf stands up as a shield, the flower shuts behind it
-A.play('defend', 70, {13: g_, 22: g_ | {'@pad': (0, -.96, 1.12), 'pad': (71, 0, 6)}, 51: g_}, guard=(13, 52), fxkeys=K)
+show(K, 'fx_w1', (7, .4), (16, 1.0), (32, .95), (52, 1.0), (60, .02)); show(K, 'fx_w2', (10, .4), (20, 1.0), (36, .95), (52, 1.05), (61, .02))
+g_ = {'flower': (0, 0, 50), '*light': (.62, .62, .62), '@light': (0, 0, -.12)} | g(1., 1.05, 1.15)
+A.play('defend', 72, {12: g_, 22: g_ | {'flower': (3, 0, 58)}, 52: g_ | {'flower': (0, 0, 84)}, 72: {}}, guard=(12, 53), fxkeys=K)
 K = {}
-for i, b in enumerate(PADS):
-    show(K, b, (2 + 2 * i, .1), (12 + 2 * i, 1.0), (38, 1.0), (46 + i, .05))
-show(K, 'fx_w1', (0, .3), (14, 1.0), (24, 1.2), (30, .02)); show(K, 'fx_w2', (30, .4), (42, 1.0), (50, 1.15), (56, .02))
-fly(K, PET, 46, 72, far=1.2, fall=.8)
-bud = op(1.) | {'*light': (.4, .4, .4)}
-A.play('summon', 74, {0: bud | {'@root': (0, 0, -.18), '*pad': (.10, .10, .10), '*flower': (.05, .05, .05), 'flower': (0, 0, -160)}, 14: bud | {'@root': (0, 0, -.10), '*pad': (.95, .95, .95), '*flower': (.12, .12, .12), 'flower': (0, 0, -140)}, 32: bud | {'*pad': (1, 1, 1), '*flower': (1.02, 1.02, 1.06), 'flower': (0, 0, -60)}, 38: bud | {'*pad': (1, 1, 1), '*flower': (1, 1, 1), 'flower': (0, 0, -40)},
-                      52: op(-.10, -.10, -.15, -.35) | {'*pad': (1, 1, 1), '*flower': (1, 1, 1), 'flower': (17, 0, 6), '*light': (1.3, 1.3, 1.3)}, 74: {'*pad': (1, 1, 1), '*flower': (1, 1, 1)}}, fxkeys=K)
+show(K, 'fx_w1', (0, .3), (14, 1.0), (24, 1.15), (30, .02)); show(K, 'fx_w2', (34, .4), (46, 1.0), (54, 1.12), (60, .02))
+bud = g(1.04, 1.05, 1.3) | {'*light': (.4, .4, .4), '@light': (0, 0, -.15)}
+A.play('summon', 78, {0: bud | {'*pad': (.08, .08, .08), '*flower': (.05, .05, .05), 'flower': (0, 0, -170)}, 14: bud | {'*pad': (1, 1, 1), '*flower': (.12, .12, .12), 'flower': (0, 0, -140)}, 34: bud | {'*pad': (1, 1, 1), '*flower': (1.02, 1.02, 1.06), 'flower': (0, 0, -50)}, 41: bud | {'*pad': (1, 1, 1), '*flower': (1, 1, 1), 'flower': (0, 0, -30)},
+                      54: g(-.10, -1.6, -1.0) | {'*pad': (1, 1, 1), '*flower': (1, 1, 1), '*light': (1.3, 1.3, 1.3)}, 78: {'*pad': (1, 1, 1), '*flower': (1, 1, 1)}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=24, pitch=16, zoom=1.24, fov=40), ao_tint='#1c0f24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=24, pitch=20, zoom=1.18, fov=36), ao_tint='#0a1210', ao=.5)
