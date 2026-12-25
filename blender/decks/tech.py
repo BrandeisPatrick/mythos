@@ -426,3 +426,134 @@ def strand(m, name, a, b, on_a, on_b, r=.06, c=CYAN, core='#effcff', waist=.45, 
     for i in range(wind):
         u = 2 * np.pi * i / wind
         one(lambda k: (e * np.cos(k * 11 + u) + f * np.sin(k * 11 + u)) * r * 1.25 * (waist + (1 - waist) * abs(2 * k - 1)), r * .15, '#9fefff', 1., 6)
+
+
+# ================================================================ the winners of the draft round: black glass and dark steel round one light
+BLACKGLASS = [(-1, '#04060b'), (-.3, '#0a0f18'), (.25, '#131c2a'), (.7, '#24344b'), (1, '#4a6684')]
+COPPER = '#8a4f26'
+
+
+def dark(t, ramp=BLACKGLASS):
+    steel(t, ramp, .9)
+
+
+def edge_(t, d, ramp=IVORY):
+    """Ivory where d > 0, with a line of light before it."""
+    t.paint(t.ramp(t.n[:, 2] * .55 + .35, ramp), t.soft(d)); t.paint('#050912', t.soft(.020 - np.abs(d + .012))); t.paint(CYAN, t.soft(.010 - np.abs(d + .016)))
+
+
+def coils(t, z, zs, on=1.):
+    """Copper windings at the places zs along z."""
+    for q in zs:
+        t.paint('#0a0a10', t.soft(.044 - np.abs(z - q)) * on); t.paint(COPPER, t.soft(.034 - np.abs(z - q)) * on); t.light(.55, t.soft(.014 - np.abs(z - q)) * on * smoothstep(t.n[:, 2], -.2, .6), '#ffc890')
+
+
+class Winner(Whole):
+    """Built in the measures of its draft, k times as large in the game: k scales every point, every bone and every way in the clips; the painters keep the draft's metres."""
+
+    def __init__(s, slug, name, k=1., type_='Magnetic Engine', **kw):
+        s.k = k
+        super().__init__(slug, name, **kw)
+        s.info['type'] = type_
+
+    def bone(s, name, head, tail, parent=None):
+        return super().bone(name, A(*head) * s.k, A(*tail) * s.k, parent)
+
+    def add(s, geo, *a, **kw):
+        g = geo.copy(); g._p0(); g.v = np.asarray(g.v, float) * s.k
+        return super().add(g, *a, **kw)
+
+    def clip(s, name, length, keys, ik=None, **kw):
+        w = lambda v: tuple(q * s.k for q in v)
+        K = {f: {b: ({**p, 'loc': w(p['loc'])} if isinstance(p, dict) and 'loc' in p else p) for b, p in pose.items()} for f, pose in keys.items()}
+        super().clip(name, length, K, ik={n: {f: (v if np.isscalar(v) else w(v)) for f, v in t.items()} for n, t in (ik or {}).items()}, **kw)
+
+    def tight(s, name, geo, parent, at):
+        """A line of light set into steel: it burns or it is out, but it never swells away from the metal."""
+        s.bone('fx_' + name, at, A(*at) + A(0, 0, .3), parent); s.links['fx_' + name] = None
+        s.pinned = getattr(s, 'pinned', []) + ['fx_' + name]
+        return s.add(geo.use(LIGHT).paint('#9ff0ff'), 'fx_' + name)
+
+    def play(s, name, length, keys, light=None, **kw):
+        pin = getattr(s, 'pinned', [])
+        off = [f for f, v in (light or {}).items() if not v]
+        for b in pin:                                                        # it goes out within two frames
+            for f in sorted({0, length, *(light or {})}):
+                on = (light or {}).get(f, 1.)
+                keys = {**keys, f: {**keys.get(f, {}), b: dict(scale=1. if on else HID)}}
+            for f in off:
+                if f - 2 > 0 and (f - 2) not in (light or {}) and max([q for q in (light or {}) if q < f] or [0], key=lambda q: q) not in off:
+                    keys = {**keys, f - 2: {**keys.get(f - 2, {}), b: dict(scale=1.)}}
+        hold = {b: s.links.pop(b) for b in pin if b in s.links}
+        super().play(name, length, keys, light=light, **kw)
+        s.links.update(hold)
+
+    def put(s, g, bone, mirror=False, art=None):
+        if art and s.k != 1:                                                 # a painter that asks where in the world it is gets the draft's metres
+            old = art
+
+            def art(t):
+                w = t.wx, t.wy, t.wz
+                t.wx, t.wy, t.wz = (q / s.k for q in w)
+                try:
+                    old(t)
+                finally:
+                    t.wx, t.wy, t.wz = w
+        return super().put(g, bone, mirror, art)
+
+    def sun(s, name, c, r, parent='rig', glow=((1.35, .34), (1.9, .13))):
+        """One ball of light in two soft shells; it goes out with the light of the machine."""
+        b = 'fx_' + name; s.bone(b, c, A(*c) + A(0, 0, .3), parent); s.links[b] = None
+        Monster.add(s, s._k(egg(r, c, 26, 15).use(LIGHT).paint('#f2fdff')), b)
+        for q, a in glow:
+            g = egg(r * q, c, 22, 12).use('fx').paint(CYAN); g.col[:, 3] = a; Monster.add(s, s._k(g), b)
+
+    def _k(s, g):
+        g._p0(); g.v = np.asarray(g.v, float) * s.k
+        return g
+
+    def spark(s, name, a, b, on_a, on_b, r=.02, seed=1, rough=.16, n=8, forks=1, c=CYAN):
+        """Lightning between two bones; it stretches with both and goes out with the light."""
+        g_ = np.random.RandomState(seed); a, b = A(*a), A(*b); L = np.linalg.norm(b - a)
+        for i, (p, q) in enumerate(((a, on_a), (b, on_b))):
+            s.bone(f'fx_{name}{i}', p, p + A(0, 0, .2), q); s.links[f'fx_{name}{i}'] = None
+        lines = [[a + (b - a) * k / n + (g_.normal(0, rough * L / n * 2, 3) if 0 < k < n else 0) for k in range(n + 1)]]
+        for _ in range(forks):
+            i = g_.randint(2, n - 1); d = (b - a) / L + g_.normal(0, .8, 3); e = lines[0][i]; q = L * g_.uniform(.18, .32)
+            lines.append([e + d * q * k / 4 + (g_.normal(0, .12 * q, 3) if 0 < k < 4 else 0) for k in range(5)])
+        for j, P in enumerate(lines):
+            for w, col, al, m in ((1., '#f2fdff', 1., 5), (2.6, c, .28, 7)):
+                g = tube(P, [r * w * (.6 if j else 1)] * len(P), sides=m, res=1).use('fx').paint(col); g.col[:, 3] = al
+                k = np.clip((g.v - a) @ (b - a) / (L * L), 0, 1); s.mix(g, **{f'fx_{name}0': 1 - k, f'fx_{name}1': k}).fx = True
+
+
+def shell(c, r0, r1, az, el, n=8):
+    """A piece of a thick ball: az, el = (from, to) in degrees. Painter: t.x azimuth, t.y elevation (0..1), t.z 1 outside, 0 inside. g.d0: the way out of its middle."""
+    a0, a1, e0, e1 = np.radians([*az, *el]); v, own = [], []
+    for k, r in ((1, r1), (0, r0)):
+        for i in range(n + 1):
+            for j in range(n + 1):
+                a, e = a0 + (a1 - a0) * i / n, e0 + (e1 - e0) * j / n
+                v.append(A(np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)) * r + A(*c)); own.append((i / n, j / n, k))
+    N = n + 1; I = lambda k, i, j: k * N * N + i * N + j
+    f = [(I(1 - k, i, j), I(1 - k, i + 1, j), I(1 - k, i + 1, j + 1), I(1 - k, i, j + 1))[::1 if k else -1] for k in (0, 1) for i in range(n) for j in range(n)]
+    for i in range(n):
+        f += [(I(0, i, 0), I(0, i + 1, 0), I(1, i + 1, 0), I(1, i, 0)), (I(0, i + 1, n), I(0, i, n), I(1, i, n), I(1, i + 1, n)), (I(0, 0, i + 1), I(0, 0, i), I(1, 0, i), I(1, 0, i + 1)), (I(0, n, i), I(0, n, i + 1), I(1, n, i + 1), I(1, n, i))]
+    g = outward(Geo(np.array(v), f, sharp=40)); g.p0 = np.array(own, float); e, a = (e0 + e1) / 2, (a0 + a1) / 2
+    g.d0 = A(np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e))
+    return g
+
+
+def undo(rot, k=1., then=(0, 0, 0)):
+    """The turn that takes a stance (angles) back by the share k; `then` is turned on top of it."""
+    q = Euler([np.radians(a) for a in rot]).to_quaternion().inverted()
+    q = Euler([np.radians(a) for a in then]).to_quaternion() @ Quaternion().slerp(q, k)
+    return tuple(np.degrees(q.to_euler('XYZ')))
+
+
+def towards(d, e, roll=0.):
+    """The turn that brings direction d to direction e, as the angles a pose wants."""
+    q = Vector(unit(d)).rotation_difference(Vector(unit(e)))
+    if roll:
+        q = Quaternion(Vector(unit(e)), np.radians(roll)) @ q
+    return tuple(np.degrees(q.to_euler('XYZ')))

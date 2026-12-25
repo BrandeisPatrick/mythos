@@ -1,6 +1,6 @@
 {
   "slug": "nepelikar",
-  "name": "Nepelikar, Keeper of the Sweet Well",
+  "name": "Nepelikar, Maiden of the Sweet Well",
   "deck": "Garden",
   "role": "small",
   "attribute": "WATER",
@@ -8,49 +8,49 @@
   "level": 4,
   "atk": 1600,
   "defense": 1800,
-  "accent": "#ffb03a",
+  "accent": "#b8ff2a",
   "range": "ranged",
   "reach": 5.9,
-  "lore": "The well in his beak has never run dry, and travellers praise its sweetness. He listens politely until they lean over the edge to praise it once more.",
+  "lore": "It smells of honey, it stands open day and night, and it has never let a guest go.",
   "model": "nepelikar.glb",
   "art": "nepelikar_art.png",
-  "tris": 30706,
-  "bones": 45,
+  "tris": 26597,
+  "bones": 15,
   "size": [
-    3.79,
-    3.93,
-    2.72
+    1.89,
+    1.99,
+    3.42
   ],
   "min": [
-    -1.81,
-    -1.43,
-    -0.0
+    -0.94,
+    -1.03,
+    0.0
   ],
   "max": [
-    1.97,
-    2.5,
-    2.72
+    0.94,
+    0.95,
+    3.42
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.733,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.867,
       "loop": false,
       "hit": 1.267
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
         0.4,
-        1.433
+        1.7
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.6,
       "loop": false
     }
   },
