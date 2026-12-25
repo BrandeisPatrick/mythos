@@ -37,13 +37,13 @@ def arms(p, left, right):
 
 
 def stand(b=0.):
-    p = arms(m.fight(-1, .75 + .03 * b, 1.45, 14, 12 + b), (2.05, -.35, 1.55 + .05 * b), (-1.15, -2.0, -.10 + .04 * b)); p['head'] = (-6, 0, -4); return p
+    p = arms(m.fight(-1, .42 + .03 * b, 1.30, 14, 9 + b), (1.75, -.35, 1.45 + .05 * b), (-1.15, -2.0, -.10 + .04 * b)); p['head'] = (-6, 0, -4); return p
 
 
 READY = stand(); m.stance(READY)
 Dc = m._D(READY, 'chest'); BK_ = np.array(Dc.inverted()); home = lambda x: np.asarray(x, float) @ BK_[:3, :3].T + BK_[:3, 3]
 c0 = np.array(Dc @ Vector(P_['chest'])) / U; nk = np.array(Dc @ Vector(P_['neck'])) / U
-LEN = lambda w: np.interp(w, [0, .12, .3, .5, .72, .9, 1], [6.9, 7.3, 6.4, 5.5, 5.3, 4.2, 2.6])
+LEN = lambda w: np.interp(w, [0, .12, .3, .5, .72, .9, 1], [3.5, 3.75, 3.6, 3.5, 4.9, 3.6, 2.3])
 A0, A1, TIPS = 96, -168, 8
 
 
@@ -62,7 +62,7 @@ def cloak_art(t, S):
     a, r, k = polar(S.u, S.v); f = np.cos(k * 2 * pi); o = S.out; L = ('#4a0630', '#b0145c', '#ff5aa0')
     t.paint(t.ramp(S.v, [(0, L[2]), (.30, L[1]), (.75, L[0]), (1, '#12040c')])); t.shade(.55, sstep(f, .0, 1.) * sstep(S.v, .05, .4), '#16020e'); t.light(.25, sstep(-f, .75, 1.) * (1 - S.v), L[2])
     t.paint(t.ramp(S.v, [(0, '#14131d'), (1, '#0b0b14')]), 1 - o); t.light(.24, (1 - o) * sstep(f, .5, 1), '#5a5872')
-    W = (np.stack([t.wx, t.wy, t.wz], 1) - BK_[:3, 3]) @ BK_[:3, :3] / U - nk; x, z = (W[:, 0] - 1.95) * U, (W[:, 2] - 1.15) * U; R = 1.7 * U; q = np.hypot(x, z)                                 # on its back, seen by the rival's side of the table: his two half moons
+    W = (np.stack([t.wx, t.wy, t.wz], 1) - BK_[:3, 3]) @ BK_[:3, :3] / U - nk; x, z = (W[:, 0] - 1.45) * U, (W[:, 2] - .55) * U; R = 1.2 * U; q = np.hypot(x, z)                                 # on its back, seen by the rival's side of the table: his two half moons
     t.paint(MAG, (1 - o) * np.maximum(t.soft(emblem('base', x / R, z / R) * R), t.soft(.035 * R - np.abs(q - R)))); t.paint(MAG_D, (1 - o) * t.soft(.045 * U - np.abs(S.d - .26 * U)))
     t.paint(DK[1], t.soft(.10 * U - S.d))
 
@@ -71,7 +71,7 @@ m.cloth_('cloak', cloak, [-.92, -.5, -.05, .42, .88], 3, 'chest', cloak_art, 84,
 m._grow = [f'cloak{c}1' for c in 'abcde']
 
 
-# ---- the masks: seven, large, each with a temper of its own; long, with a chin like a blade
+# ---- the masks: six, large, each with a temper of its own; long, with a chin like a blade
 def frame_to(n, roll):
     n = unit(n); x = unit(np.cross(A(0, 0, 1), n)); y = np.cross(n, x); r = np.radians(roll); return np.array([x * cos(r) + y * sin(r), y * cos(r) - x * sin(r), n])
 
@@ -98,9 +98,9 @@ def mask(name, c, n, s, roll, col, mood):
 MK, ROT = [], []
 GR, SM, SA, FU = (.75, 0), (.45, 1.6), (-.35, -1.4), (.95, 1.8)
 for i, (x, y, z, s, n, roll, col, mood) in enumerate((
-        (2.25, -.35, 3.35, .68, (.5, -1.2, .1), 14, GD, SM), (.05, -.75, 3.40, .82, (.4, -1.2, .2), -20, IV, FU), (-1.85, -1.0, 2.95, .96, (.5, -1.2, -.1), 24, BK, GR),
-        (-3.35, -1.4, 1.35, 1.18, (.6, -1.2, .1), -16, IV, SM), (-5.05, -1.7, -.15, 1.24, (.7, -1.1, .2), 30, RS, GR),
-        (-4.60, -2.3, -2.55, 1.42, (.7, -1.2, .25), 16, IV, FU), (-2.45, -2.9, -2.70, 1.30, (.4, -1.2, .4), -24, GD, SA))):
+        (1.15, -.9, 2.60, .86, (.5, -1.2, .1), 12, GD, SM), (-1.10, -.9, 2.45, 1.00, (.4, -1.2, .1), -14, IV, FU),
+        (-2.55, -1.3, 1.45, 1.16, (.6, -1.2, .1), 20, RS, GR), (-3.10, -1.8, -.70, 1.32, (.7, -1.1, .15), -14, IV, SM),
+        (-2.75, -2.4, -2.85, 1.46, (.7, -1.2, .25), 16, BK, FU), (-.95, -3.0, -3.30, 1.22, (.4, -1.2, .4), -20, GD, SA))):
     q = c0 + A(x, y, z); q[2] = max(q[2], 1.02 * s + .25); mask(f'mask{i}', q, n, s, roll, col, mood)
 N = len(MK); heart = (c0 + A(1.3, .1, 1.4)) * U
 m.lines_(); m.ward_(1.9); m.hit_ring(R=1.0)
@@ -150,11 +150,11 @@ def guard(b=0.):
     p = arms(m.fight(-1, .85 + .03 * b, 1.35, 10, 10 + b, (0, .1 * b)), (1.0, -1.75, .75), (-1.0, -1.85, .75)); p['head'] = (-2, 0, 0); return p
 
 
-SPOT = [(.80, 7.1), (-.75, 7.2), (-1.55, 5.2), (0., 5.3), (1.50, 5.2), (.75, 3.4), (-.85, 3.4)]
+SPOT = [(.85, 7.2), (-.85, 7.2), (-1.0, 5.2), (.85, 5.3), (-.85, 3.2), (.85, 3.2)]
 
 
 def wall(i, f):
-    n, c, s, _ = MK[i]; c = np.asarray(c); x, z = SPOT[i]; e = A(x * 1.05, -3.1 - .12 * (i % 2), z) * U; k = 1.25 / s; j = .6 * i; hop = A(0, .35 * math.exp(-((f - 30) / 2.5) ** 2), 0) * U
+    n, c, s, _ = MK[i]; c = np.asarray(c); x, z = SPOT[i]; e = A(x * 1.05, -3.1 - .12 * (i % 2), z) * U; k = 1.42 / s; j = .6 * i; hop = A(0, .35 * math.exp(-((f - 30) / 2.5) ** 2), 0) * U
     p, w, q = track(f, (0, c, I_, 1.), (GA - 4 + j * .8, e, W_[i], k), (GB - 2, e, W_[i], k), (60 + j, c, I_, 1.)); return p + hop, w, q
 
 
