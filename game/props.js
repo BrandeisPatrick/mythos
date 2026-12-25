@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import * as Skeletons from 'three/addons/utils/SkeletonUtils.js';
 import { fileOf } from '../viewer/look.js';
 
-export const RELICS = ['Magician', 'Undead'], DEEDS = ['mirror', 'hush']; // decks and spells whose model is there; all others do without
+export const RELICS = ['Fish', 'Magician', 'Undead'], DEEDS = ['hush', 'mirror', 'pit']; // decks and spells whose model is there; all others do without
 const LARGE = 1.4; // relics are built 1.25 high and stand a little larger
 export const STRIKE = 0.55, OVER = 1.3; // seconds: when a spell's object strikes, and when it is gone at the latest
 

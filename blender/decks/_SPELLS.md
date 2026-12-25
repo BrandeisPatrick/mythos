@@ -15,14 +15,23 @@ The owner: **"Some spells can have models on the field too."** A card that stays
 - The show belongs to the object, not to the camera: no shaking parts, no strobe.
 
 ## How to build
-- Script `blender/props/<name>.py`, everything our own, texture painted (see `_MODEL.md`), few big smooth forms, soft edges, no crumbs. What won in the owner's taste rounds: a shell that opens round a light; one bold outline; weapons and objects with a will of their own.
+- Script `blender/props/<name>.py`, everything our own, texture painted (see `_LOOK.md`), few big smooth forms, soft edges, no crumbs. What won in the owner's taste rounds: a shell that opens round a light; one bold outline; weapons and objects with a will of their own.
 - Pack: write `build/props/<name>.glb`, then `node tools/props.mjs <name>` makes the small file in `assets/props/` and prints size, triangles and clip lengths.
 - Export: glTF binary with node animation or a small rig (at most 12 bones); clips named exactly as above; the glow as emissive texture. Look at how `blender/grave.py` writes its files and materials.
 - Show it: one sheet `blender/props/<name>_sheet.webp` with four steps of the clip(s), seen from the board camera (45 degrees above) in front and from behind, plus once at real size (90 pixels for a relic, 260 for a deed).
 
-## First six (a trial; the rest follows when these look good on the real board)
-| Session | Deed | Relic |
-|---|---|---|
-| Magician | `deed_mirror`, Vengeful Mirror: a tall dark mirror rises before the attacker, takes in the blow, throws it back as light and shuts like two wings | `relic_magician` |
-| Shark | `deed_pit`, Maw of the Deep: a ring of ivory fangs breaks out of the floor round the monster (inner width 3), snaps shut over it and sinks | `relic_fish` |
-| Undead | `deed_hush`, Bell of Silence: a great cracked bell hangs in the air over the middle of the table, swings once, and the tone runs out as a ring | `relic_undead` |
+## What the first six taught us (they are all on the board and look great)
+- The card dissolves under its relic, as under a summoned monster. The relic stands alone on its dark zone and is shown **1.4 times** as large as it is built (build it to the sizes above).
+- Best of all are relics that ARE something: a ghost pupil climbing out of its grave, a shark leaping out of its wave. A small scene in one outline, no tool lying about.
+- From the steep camera a flat thing vanishes. Give it height and one clear light against a dark floor.
+- Parts below y = 0 are hidden by the floor, use that: rising and sinking look wonderful.
+- A deed may be big and brave: the ring of fangs 5.5 wide, the bell with its rings of tone, the mirror that opens like wings.
+
+## Round two
+Every deck builds its own relic (`relic_<deck>`, file name as in `assets/graves/`), from what docs/PLAY.md says its power will be. Four more deeds:
+| Session | Deed |
+|---|---|
+| Norse | `deed_equip`, Oathbound Blade: a great rune sword falls beside the monster (place 0/0/0 is the monster, the sword lands 1.6 in front of it), bites into the floor, its light runs to the monster, it melts into light |
+| Greek | `deed_revive`, Dawn of the Fallen: a round gate of stone rises, its two leaves open, morning light falls out, it closes and sinks; the monster appears in the doorway at 0.55 s (opening 3 wide, 3.4 high) |
+| Puppet | `deed_dusk`, Curtain of Dusk: a heavy night-blue curtain with a golden hem drops from above round the monster (inner width 3.2), closes, whirls once, is gone; behind it the monster is a card |
+| Tech | `deed_draw`, Vault of Ages: a round vault door in the floor turns, springs open, two blank glowing cards shoot up out of the light, it shuts |
