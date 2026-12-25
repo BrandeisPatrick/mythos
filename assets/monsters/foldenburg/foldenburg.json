@@ -1,0 +1,58 @@
+{
+  "slug": "foldenburg",
+  "name": "Foldenburg, Castle on Page Nine",
+  "deck": "Magician",
+  "attribute": "EARTH",
+  "type": "Rock",
+  "level": 5,
+  "atk": 1900,
+  "defense": 2600,
+  "range": "ranged",
+  "reach": 6.3,
+  "role": "medium",
+  "accent": "#ffd27a",
+  "lore": "The garrison is made of paper, the walls are made of paper, and so is the king. It has never been taken, because nobody who marched against it could bear to be the one who tore it.",
+  "model": "foldenburg.glb",
+  "art": "foldenburg_art.png",
+  "tris": 11524,
+  "bones": 35,
+  "size": [
+    2.47,
+    1.8,
+    2.93
+  ],
+  "min": [
+    -1.23,
+    -0.85,
+    -0.0
+  ],
+  "max": [
+    1.23,
+    0.95,
+    2.93
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

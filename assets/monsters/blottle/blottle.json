@@ -1,0 +1,58 @@
+{
+  "slug": "blottle",
+  "name": "Blottle, Imp of the Last Drop",
+  "deck": "Magician",
+  "attribute": "WATER",
+  "type": "Fiend",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1400,
+  "range": "ranged",
+  "reach": 6.2,
+  "role": "small",
+  "accent": "#c39cff",
+  "lore": "Every contract signed with its ink has a second page. It never lies about this, but it does wait, very politely, until it has been asked.",
+  "model": "blottle.glb",
+  "art": "blottle_art.png",
+  "tris": 20310,
+  "bones": 25,
+  "size": [
+    1.6,
+    1.14,
+    2.33
+  ],
+  "min": [
+    -0.85,
+    -0.54,
+    0.0
+  ],
+  "max": [
+    0.76,
+    0.6,
+    2.33
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
