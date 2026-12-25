@@ -1,41 +1,41 @@
 {
   "slug": "maestrigon",
-  "name": "Maestrigon, Hand behind the Curtain",
+  "name": "Maestrigon, House without a Master",
   "deck": "Puppet",
   "attribute": "DARK",
-  "type": "Spellcaster",
+  "type": "Machine",
   "level": 8,
   "atk": 3000,
   "defense": 2500,
   "range": "ranged",
-  "accent": "#ffd98a",
-  "lore": "The last master of the travelling stage left his gloves, his mask and his mantle on a nail. In the morning they had gone, and the theatre with them.",
+  "accent": "#c86aff",
+  "lore": "It kneels so that the audience can see. Every night the curtain in its chest goes up, three figures dance, and nobody has ever found out who pulls the strings of the one that pulls theirs.",
   "model": "maestrigon.glb",
   "art": "maestrigon_art.png",
-  "tris": 46578,
-  "bones": 36,
+  "tris": 55820,
+  "bones": 37,
   "size": [
-    4.59,
-    3.24,
-    3.69
+    3.35,
+    4.16,
+    4.48
   ],
   "min": [
-    -2.3,
-    -2.11,
-    0.04
+    -1.59,
+    -1.93,
+    -0.05
   ],
   "max": [
-    2.3,
-    1.12,
-    3.72
+    1.76,
+    2.24,
+    4.42
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 4.267,
       "loop": true
     },
     "attack": {
-      "seconds": 2.533,
+      "seconds": 2.667,
       "loop": false,
       "hit": 1.333
     },
@@ -48,7 +48,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.8,
       "loop": false
     },
     "hit": {
@@ -56,7 +56,7 @@
       "loop": false
     },
     "defeat": {
-      "seconds": 3.067,
+      "seconds": 3.2,
       "loop": false
     }
   },
