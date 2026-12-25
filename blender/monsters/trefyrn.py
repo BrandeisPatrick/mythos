@@ -34,7 +34,7 @@ m.spine(way, 46, 0, L - .02)
 g = sweep(way, rad, -.06, L, 320, 24, tail=.05)
 m.along(g.brush(skin(rad, L, turns=3, phase=PI, half=1.5, every=0.32, around=6)))
 P, F = way.at(0.)
-m.put_head(P, F, 'body', K, horns=1.05, pale=True)
+m.put_head(P, F, 'body', K, horns=1.05, pale=True, crest='three')
 
 
 def fins(at, ang, size, name, back=.55):

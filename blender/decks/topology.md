@@ -19,6 +19,9 @@ lines (22 mm small, 40 mm boss), full near the head and faint elsewhere. Lit nod
 **Ranks.** Small: short snout, large eyes, buds of horns; a body of 2 m, about 25,000 triangles. Medium: fan ears, mostly a white crown; 3 m, 30,000 to 35,000. Boss: broad head, a second, wide pair of horns, one big thing of its own
 (nodurath the ball of light in its heart, ampulvora the lit throat); about 40,000. All of them under 20 loose pieces.
 
+**The head follows the body:** torulon horns closed to a ring; catenyx two linked rings; sellaphyr flat like a manta, no horns, a saddle for a collar; bitorvane a crest with two holes; strophane one ribbon with half a twist; trefyrn three horns;
+ampulvora horns that go back into the head they come from; nodurath the crown of four.
+
 **On the table.** Both players look down at 58 degrees, so the rings and knots lie back and only neck and head rise from them.
 
 **Movement.** The body glides through itself along its own curve: gently in `idle`, by its whole length in `attack`. Effects are rings and drawn curves of light that open and fade; no flash.
