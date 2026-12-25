@@ -287,13 +287,19 @@ export class Duel {
     const p = this.me;
     this.turn++; this.phase = 'main'; p.summoned = p.shield = p.pulled = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = s.lost = false;
     for (const m of p.field) if (m) { m.attacked = m.tired = m.again = m.fought = m.used = m.calm = false; m.turned = false; }
-    if (!p.deck.length) return this.end(1 - this.player, 'deck');
+    const back = this.alight(); if (!p.deck.length) return [...back, ...this.end(1 - this.player, 'deck')];
     const mask = this.is(this.player, 'Hero') && p.field.some(Boolean) && !p.hand.some((c) => c.kind === 'make') ? [p.grave, p.deck].find((l) => l.some((c) => c.kind === 'make')) : null; // the hero draws a change instead
     const [card] = mask ? mask.splice(mask.findIndex((c) => c.kind === 'make'), 1) : p.deck.splice(0, 1);
     p.hand.push(card);
-    const out = [...(mask ? [{ e: 'style', p: this.player }] : []), { e: 'draw', p: this.player, card }];
+    const out = [...back, ...(mask ? [{ e: 'style', p: this.player }] : []), { e: 'draw', p: this.player, card }];
     if (this.turn > 2 && p.deck.length >= RULES.spare && p.life <= this.foe.life && !p.ebb && !p.field.some(Boolean) && this.foe.field.some(Boolean)) { const more = p.deck.shift(); p.hand.push(more); out.push({ e: 'draw', p: this.player, card: more, help: true }); } // help for whoever has lost the table, but not for the leader, not when the deck runs short, and not for a table the tide has emptied
     p.ebb = false; return [...out, ...this.upkeep()];
+  }
+  // Birds that took off come back at the start of their owner's turn: to their own zone, or to another; who finds none stays up.
+  alight() {
+    const p = this.me, n = this.player, up = p.sky ?? [], out = []; if (!up.length) return out; p.sky = [];
+    for (const x of up) { const z = p.field[x.z] ? this.free(n) : x.z; if (z === undefined) { p.sky.push(x); continue; } const m = { ...x.m, attacked: false, fought: false, used: false, calm: false, turned: false, again: false, tired: false, stuck: 0 }; delete m.late; p.field[z] = m; out.push({ e: 'alight', p: n, z, slug: m.slug, id: m.id }); if (this.fx(m)?.deed === 'soar' && EFFECTS[m.slug].n) out.push(...DO.row(this, n, 1)); }
+    return out;
   }
   // What the deck's own rule does at the start of the turn.
   upkeep() { const out = this.power1(); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return out; }
@@ -607,7 +613,7 @@ export class Duel {
   gives(z) { const l = this.me.field, only = this.fx(l[z])?.pay; return [0, 1, 2, 3, 4].filter((q) => q !== z && l[q] && (!only || l[q].token)); } // whom it may give up for its power
   canStart(z) {
     const p = this.me, m = p.field[z], f = m && !m.hidden ? this.fx(m) : null; if (f?.when !== 'main' || m.used || this.winner !== null) return false;
-    if (!{ card: p.hand.length > 0, life: p.life > f.pay, give: this.gives(z).length > 0, rune: p.count >= f.pay, seal: this.seals(this.player) && p.count >= f.pay, seed: this.seeds(this.player).length >= f.pay, part: (m.parts?.length ?? 0) >= f.pay, rest: this.able(m) && !m.fought }[f.cost]) return false;
+    if (!{ card: p.hand.length > 0, life: p.life > f.pay, give: this.gives(z).length > 0, rune: p.count >= f.pay, seal: this.seals(this.player) && p.count >= f.pay, seed: this.seeds(this.player).length >= f.pay, part: (m.parts?.length ?? 0) >= f.pay, free: true, rest: this.able(m) && !m.fought }[f.cost]) return false;
     if (f.deed === 'twice') return this.canAttack(z) && !m.twice;
     if (f.deed === 'raise') return this.free(this.player) !== undefined && p.grave.some((c) => c.type === 'monster' && !this.tier(c));
     if (f.deed === 'recall') return !p.pulled && p.grave.some((c) => c.type === 'spell');
@@ -1024,11 +1030,12 @@ function powers(d, s) {
     const f = EFFECTS[m.slug], l = d.marks(m), A = d.strike(p, m), others = f.cost === 'give' ? s.own.filter((x) => d.gives(z).includes(x.z)) : [], give = others[0]; let at;
     // What the monster would do instead: strike freely, or beat something.
     const blow = !d.canAttack(z) ? 0 : d.direct(z) ? A / 900 : Math.max(0, ...foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).map((x) => 0.4 + dear(d, 1 - p, x)));
-    const cost = { card: me.hand.length > 3 ? 0.7 : me.hand.length > 1 ? 1.1 : 1.5, life: me.life - f.pay < 1500 ? 9 : f.pay / (me.life > 5000 ? 1500 : 1000) - (d.is(p, 'Norse') ? 0.2 * s.own.length * Math.floor(f.pay / 700) : 0), give: give ? dear(d, p, give.m) : 9, rest: blow, seal: me.count >= d.goal - 1 ? 9 : 0.7, seed: 0.5, part: 0.8, rune: f.pay * (0.15 + 0.1 * s.own.length) }[f.cost];
+    const cost = { card: me.hand.length > 3 ? 0.7 : me.hand.length > 1 ? 1.1 : 1.5, life: me.life - f.pay < 1500 ? 9 : f.pay / (me.life > 5000 ? 1500 : 1000) - (d.is(p, 'Norse') ? 0.2 * s.own.length * Math.floor(f.pay / 700) : 0), give: give ? dear(d, p, give.m) : 9, rest: blow, seal: me.count >= d.goal - 1 ? 9 : 0.7, seed: 0.5, part: 0.8, free: blow, rune: f.pay * (0.15 + 0.1 * s.own.length) }[f.cost];
     const gain = {
       kill: () => { if (foe.shield) return 0; at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return d.power(1 - p, x) < s.strike ? 0.6 * v : v + 0.3; }, return: () => { at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return plain(x) && d.power(1 - p, x) < s.strike ? 0.5 * v : 0.9 * v; },
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },
       burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (me.life < 3000 ? 900 : 1600), draw: () => f.n, recall: () => ({ sign: me.count - f.pay > 2 ? 1.4 : 0.6, draw: 1.8, burn: 0.9, way: d.on(p) ? 0 : 2, field: me.ground ? 0.2 : 1 }[me.grave.findLast((c) => c.type === 'spell').kind] ?? 1), drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
+      soar: () => { const T = Math.max(0, ...s.open.map((x) => d.atk(1 - p, x))), hit = s.open.reduce((q, x) => q + d.atk(1 - p, x), 0), last = s.own.length === 1; return T < A && !f.n ? 0 : (T >= A ? 0.55 * dear(d, p, m) : 0) + (f.n && d.behind(1 - p).length ? 1 : 0) - (last ? hit / (me.life > hit * 2 ? 2600 : 700) : 0); },
       gift: () => { at = top(l, (z) => dear(d, p, me.field[z - 5])); return 0.35 * dear(d, p, me.field[at - 5]); },
       grow: () => (A < s.wall && A + f.n > s.wall ? 1.9 : 0.9) * (f.n / 800), twice: () => (!foe.field.some(Boolean) ? A / 900 : foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).length > (d.has(m, 'hard') ? 0 : 1) ? 1.8 : foe.field.filter(Boolean).length === 1 && s.open.some((x) => d.power(1 - p, x) < A) ? A / 1000 : 0),
     }[f.deed]?.() ?? 0.8, g = at ?? undefined; // 0.8: a deed that nobody has valued yet

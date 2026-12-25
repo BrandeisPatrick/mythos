@@ -251,7 +251,7 @@ test('every style: 30 cards and two of the deck\u2019s own spell, known spells, 
       const d = new Duel(cards, buildDeck(cards.slice(0, 3), k), buildDeck(cards.slice(0, 3), o), seed, [k, o]); d.begin();
       for (let i = 0; d.winner === null; i++) {
         assert.ok(i < 3000); const f = think(d); if (f) f(); else d.finish();
-        assert.equal(d.side.flatMap((p) => [...p.deck, ...p.hand, ...p.grave, ...p.field.filter((m) => !m?.token), ...p.field.flatMap((m) => m?.parts ?? []), ...p.back, p.ground]).filter(Boolean).length, 64, `${k} against ${o}: cards lost or doubled`); // the dead may change sides
+        assert.equal(d.side.flatMap((p) => [...p.deck, ...p.hand, ...p.grave, ...p.field.filter((m) => !m?.token), ...p.field.flatMap((m) => m?.parts ?? []), ...(p.sky ?? []).map((q) => q.m), ...p.back, p.ground]).filter(Boolean).length, 64, `${k} against ${o}: cards lost or doubled`); // the dead may change sides
       }
     }
   }
