@@ -272,3 +272,72 @@ def dark_drapes(m, *a, **kw):
 
 def violet_arc(r0, r1, a0, a1, alpha=.85, c='#d06aff'):
     return sweep_arc(r0, r1, a0, a1, c, alpha)
+
+
+# ---------------------------------------------------------------- limbs that reach for a place
+def bend(A, T, pole, l1, l2):
+    """Where the elbow lies between A and T."""
+    d = np.asarray(T, float) - A
+    n = float(np.linalg.norm(d))
+    u, n = d / n, min(n, (l1 + l2) * .995)
+    a = (l1 ** 2 - l2 ** 2 + n * n) / (2 * n)
+    p = pole - u * (pole @ u)
+    return A + u * a + unit(p) * math.sqrt(max(l1 ** 2 - a * a, 0))
+
+
+def reach(m, name, own, A, end, T, pole, l1, l2):
+    """Two bones, <name>1 and <name>2, from a point A of the bone `own` to a point T of the bone `end`; they follow both in every clip. -> the elbow."""
+    A, T, pole = np.asarray(A, float), np.asarray(T, float), np.asarray(pole, float)
+    E = bend(A, T, pole, l1, l2)
+    m.bone(name + '1', A, E, 'root')
+    m.bone(name + '2', E, T, 'root')
+
+    def follow(W):
+        a, t = np.array(spot(W, own, A)), np.array(spot(W, end, T))
+        e = bend(a, t, np.array(W[own][0] @ Vector(pole)), l1, l2)
+        out = {}
+        for n_, p0, p1, q0, q1 in ((name + '1', A, E, a, e), (name + '2', E, T, e, t)):
+            d0, d = Vector(p1 - p0), Vector(q1 - q0)
+            out[n_] = dict(rot=deg(d0.rotation_difference(d)), loc=tuple(q0 - p0), scale=(1, d.length / d0.length, 1))
+        return out
+    m.hooks.append(follow)
+    return E
+
+
+def fangs(pts, up, high, n, thick=.02, base=.05, power=1.):
+    """A band of steel along a line, its upper edge cut into n teeth: one half of a trap. up: which way the teeth look; high: their length (a number, or fn(share of the way))."""
+    p = spline(np.asarray(pts, float), 8)
+    s_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    s_ /= s_[-1]
+    q = np.linspace(0, 1, n * 4 + 1)
+    c = np.stack([np.interp(q, s_, p[:, k]) for k in range(3)], 1)
+    up = np.asarray(up, float)
+    h = np.array([1 - abs(((x * n) % 1) * 2 - 1) if i < len(q) - 1 else 0 for i, x in enumerate(q)]) ** power
+    hi = np.array([high(x) if callable(high) else high for x in q])
+    t = np.gradient(c, axis=0)
+    out = np.cross(t, up)
+    out /= np.linalg.norm(out, axis=1)[:, None]
+    lay = [(-base, thick), (0, thick), (None, thick * .10)]
+    v, f = [], []
+    for z, w in lay:
+        for sg in (1, -1):
+            e = (hi * h + .004)[:, None] if z is None else z
+            v.append(c + up * e + out * sg * w * (1 if z is not None else .1 + .9 * (1 - h)[:, None]))
+    N = len(q)
+    v = np.concatenate(v)
+    R = lambda k, i: k * N + i                              # rows: 0/1 low out/in, 2/3 middle, 4/5 tips
+    for i in range(N - 1):
+        for a, b in ((0, 2), (2, 4), (4, 5), (5, 3), (3, 1), (1, 0)):
+            f.append((R(a, i), R(a, i + 1), R(b, i + 1), R(b, i)))
+    for i in (0, N - 1):
+        g_ = [R(k, i) for k in (0, 2, 4, 5, 3, 1)]
+        f.append(tuple(g_ if i else g_[::-1]))
+    g = Geo(v, f, sharp=25)
+    g.p0 = np.stack([np.tile(q, 6), np.concatenate([np.full(N, 0.), np.full(N, 0.), np.full(N, 1.), np.full(N, 1.), 1 + h, 1 + h]), np.zeros(6 * N)], 1)
+
+    def fn(t_):
+        iron(t_, 0, 3)
+        k = S(t_.y, 1.05, 1.9)
+        t_.paint(STEEL, k).paint('#e6ebf6', S(t_.y, 1.5, 2.) * .7)
+        t_.shade(.6, t_.soft(.03 - np.abs(t_.y - 1.), .02), VOID)
+    return g.use('metal').brush(fn)
