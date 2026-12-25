@@ -1,4 +1,4 @@
-"""Thornwick, Hedge Duellist: a slender fencer in a coat of overlapping green leaves. His head is the closed bud of a pale flower with a slit of
+"""Thornwick, Fencer of the Hedgerow: a slender fencer in a coat of overlapping green leaves. His head is the closed bud of a pale flower with a slit of
 light, a ruff of petals round the neck makes him a whole blossom from above. A long thorn is his rapier, woven branches are his buckler.
 """
 import os
@@ -7,10 +7,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 from forge import _stitch
 
-m = Human('thornwick', 'Thornwick, Hedge Duellist', H=1.80, build=dict(BUILD['m'], wide=.89, mix=.86, heads=7.7, legs=1.12, arm=.95), deck='Garden', role='small', attribute='EARTH', type='Plant', level=4,
+m = Human('thornwick', 'Thornwick, Fencer of the Hedgerow', H=1.80, build=dict(BUILD['m'], wide=.89, mix=.86, heads=7.7, legs=1.12, arm=.95), deck='Garden', role='small', attribute='EARTH', type='Plant', level=4,
           atk=1800, defense=1300, accent='#fff0a0', range='melee', reach=3.3,
-          lore='He bows before every duel and has never been seen to bow after one. '
-               'Gardeners who trim the old hedge leave one thorn uncut, and count their fingers in the morning.')
+          lore='Two neighbours planted him to mark where one garden ended and the next began. '
+               'He has moved the line a step further every spring, and by now both of them ask him before they come in.')
 m.budget = 120000
 THIN = .62
 U = m.U

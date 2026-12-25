@@ -187,7 +187,7 @@ never gory.
 - **wraithel** "Wraithel, Bell Ghost". DARK, level 4, 1600 / 1400, ranged, small, 1.7 m. A small ghost in a flowing sheet with an even
   scalloped hem who wears a heavy bronze bell as a hat; two big calm eyes shine under the rim. Attack: swings the bell, rings of sound
   grow and strike as a chime of light. Defend: drops the bell over the whole body; it hums with a ring of runes.
-- **gravemir** "Gravemir, Tomb Sentinel". EARTH, level 5, 2100 / 2300, melee, medium, 2.5 m. A broad skeleton knight in rounded moss-
+- **gravemir** "Gravemir, the Last Gravedigger". EARTH, level 5, 2100 / 2300, melee, medium, 2.5 m. A broad skeleton knight in rounded moss-
   green armour whose shield is a tall arched gravestone and whose weapon is a halberd made from a spade. A raven feather plume. Attack: a
   wide scooping sweep, then the flat of the spade slams down and ghost hands of light burst from the floor. Defend: plants the stone.
 - **mortiva** "Mortiva, Bone Weaver". DARK, level 6, 2300 / 1800, ranged, medium, 2.6 m. A tall lady with a half-moon mask, a wide round
@@ -204,13 +204,13 @@ never gory.
 
 Design language: petals, leaves, glossy beetle shells; fresh colours, big soft shapes, dew drops, no brown clutter.
 
-- **bramblit** "Briarlop, Thorn Hare". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
+- **bramblit** "Briarlop, Bramble Scout". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
   long leaf ears, a rosebud tail, and a coat edged with a few big smooth thorns. Leaf green, rose red, cream. Attack: three quick hops, a
   spinning kick with a whip of rose vine. Defend: curls up, and a rose closes round him.
-- **pollenna** "Pollenna, Dandelion Fairy". WIND, level 4, 1600 / 1800, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
+- **pollenna** "Pollenna, Lady of the Seed Clock". WIND, level 4, 1600 / 1800, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
   petals who hangs from a huge dandelion clock like a parasol, with round leaf wings. Attack: blows, seeds sail out in a spiral and burst
   as small suns. Defend: the clock folds down round her as a silver globe.
-- **snaptrix** "Snaptrix, Flytrap Matron". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic
+- **snaptrix** "Snaptrix, Countess of the Flytraps". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic
   pot that walks on root legs: one big head with long lashes of soft teeth, two smaller heads as hands, a necklace of dew pearls. Lime,
   hot pink, blue-and-white pot. Attack: inhales, spits three nectar balls that burst into clinging petals. Defend: sinks into the pot, lid on.
 - **mantissa** "Mantissa, Orchid Duellist". WIND, level 6, 2400 / 1700, melee, medium, 2.6 m. An orchid mantis as a fencer: petal-shaped
@@ -532,11 +532,11 @@ What the monster does in the game (last words of each line) is already decided; 
   large round amber eye between them. Attack: opens, the eye fires. Defend: closes to a smooth dome. (when turned over: burns the rival)
 
 ## Sports, orange
-- **volleira** "Volleira, Spike Ace". WIND, level 4, 1800 / 1200, ranged, small, 2.0 m. A tall volleyball captain in an orange and white full-body kit with knee guards, long sleeves, a crane-shaped mask
+- **volleira** "Volleira, Queen of the Long Rally". WIND, level 4, 1800 / 1200, ranged, small, 2.0 m. A tall volleyball captain in an orange and white full-body kit with knee guards, long sleeves, a crane-shaped mask
   with a crest of layered feathers, number 1. Not strikara: slim, airborne, light. Attack: run-up, high jump, the smash comes down like a comet. Defend: a two-armed dig on one knee. (burns the rival when it wins a battle)
 
 ## Myth, gold
-- **hoplyon** "Hoplyon, Lion Guard". LIGHT, level 4, 1700 / 1700, melee, small, 1.9 m. A hoplite of the temple guard: lion-faced helmet with a mane of gold locks, round shield with a sun, short spear, white and
+- **hoplyon** "Hoplyon, Shield of the Temple". LIGHT, level 4, 1700 / 1700, melee, small, 1.9 m. A hoplite of the temple guard: lion-faced helmet with a mane of gold locks, round shield with a sun, short spear, white and
   gold cloak over one shoulder. Not heliandros: heavier, calmer, the lion everywhere. Attack: shield strike, then the spear. Defend: kneels behind the shield, a lion of light roars. (your others get stronger)
 - **sphyrra** "Sphyrra, Keeper of the Riddle". EARTH, level 3, 1000 / 2000, ranged, small, 1.4 m. A lying sphinx of honey marble and gold with a smooth mask, folded wings, a striped head cloth, a floating
   tablet of three signs. Attack: the signs burn and fly. Defend: folds the wings over herself, becomes a statue. (when turned over: draws a card)
@@ -548,7 +548,7 @@ What the monster does in the game (last words of each line) is already decided; 
   sword, a tattered banner on the back. Attack: thrusts the door forward. Defend: the door grows a second one of light. (when it falls: a small fallen monster comes back)
 
 ## Garden, leaf green
-- **thornwick** "Thornwick, Hedge Duellist". EARTH, level 4, 1800 / 1300, melee, small, 1.85 m. A slender man in a coat of overlapping green leaves, the head a closed flower bud with a slit of light, a round
+- **thornwick** "Thornwick, Fencer of the Hedgerow". EARTH, level 4, 1800 / 1300, melee, small, 1.85 m. A slender man in a coat of overlapping green leaves, the head a closed flower bud with a slit of light, a round
   collar of petals, a long thorn as a rapier, a buckler of woven branches. Not rosabriar: no rose, no cape, lighter, bowing. Attack: a bow, then a long lunge; blossoms fly. Defend: a hedge grows. (you gain life when it wins)
 
 ## Dino, chestnut brown

@@ -1,4 +1,4 @@
-"""Gravemir, Tomb Sentinel: a broad skeleton knight with a gravestone for a shield and a spade for a halberd.
+"""Gravemir, the Last Gravedigger: a broad skeleton knight with a gravestone for a shield and a spade for a halberd.
 
 Armour is laid on smooth swept forms (`Skin`), bones and helmet are melted implicit shapes (`cast`). `Rig` poses the skeleton
 frame by frame: feet and both hands are solved from targets, so weapon and shield go exactly where a clip puts them.
@@ -694,10 +694,10 @@ BRONZE, BRONZE2 = '#d08a35', '#7a3f1c'
 SOIL, SOIL2 = '#5d8f80', '#2f564c'
 GLOW = 'glow:#3fdca8'
 
-m = Figure('gravemir', 'Gravemir, Tomb Sentinel', deck='Undead', attribute='EARTH', type='Zombie', level=5, role='medium',
+m = Figure('gravemir', 'Gravemir, the Last Gravedigger', deck='Undead', attribute='EARTH', type='Zombie', level=5, role='medium',
            atk=2100, defense=2300, accent='#4fe0b0', range='melee', reach=3.9,
-           lore='He dug the graves of nine kings and guards them with the stone that was meant for his own. '
-                'Those who come to rob the dead are not turned away; there is always room for one more.')
+           lore='He buried the whole village, one after another, and did it well. '
+                'When the work ran out he began again at the first grave, with the same spade, in the other direction.')
 
 
 # ================================================================ finishes

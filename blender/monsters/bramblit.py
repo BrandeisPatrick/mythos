@@ -1,4 +1,4 @@
-"""Briarlop, Thorn Hare: a wild scout of the hedge, half man, half hare in his bearing. He crouches on tiptoe on long hind legs, in a hood and a short coat
+"""Briarlop, Bramble Scout: a wild scout of the hedge, half man, half hare in his bearing. He crouches on tiptoe on long hind legs, in a hood and a short coat
 of layered leaves over woven bramble. His face is a closed mask of carved dark wood with two narrow amber lights; long torn ears sweep back like blades.
 In his hand hangs a coiled whip of bramble with white flowers and thorns; blackberries hang at the belt.
 
@@ -816,8 +816,9 @@ def feather(path, w, t, face, tip=.30, root=.35, sides=18, rows=12):
 
 
 # ================================================================ the monster
-m = Figure('bramblit', 'Briarlop, Thorn Hare', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3, atk=1400, defense=2000, accent='#ff5f86', range='melee', reach=3.6,
-           lore='The gardener planted one rose to keep the hares away. By midsummer the rose had grown ears, and it has kept the gardener away ever since.')
+m = Figure('bramblit', 'Briarlop, Bramble Scout', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3, atk=1400, defense=2000, accent='#ff5f86', range='melee', reach=3.6,
+           lore='When hunters came to the edge of the garden, it grew a pair of ears and sent them ahead to listen. '
+                'The hunters were found at dusk, bound in bramble, and quite unable to describe him.')
 _BONES = m.bones
 G0_, G1, G2, G3, G4 = '#1f4a22', '#2b662a', '#3d8a33', '#5fae42', '#b9dd74'
 WOOD, WOOD2, WOOD3 = '#3a2318', '#6b4327', '#96673c'
@@ -848,7 +849,11 @@ GR = V(*WRI) * (-1, 1, 1) + HG * (-1, 1, 1)                                 # hi
 m.mirror_bones()
 m.bone('coil', tuple(GR + V(0, 0, -.03)), tuple(GR + V(0, 0, -.3)), 'hand.R')
 NW, WL = 18, 3.3                                                            # the whip in use: its own chain in the world, away while it is coiled
-WH = [m.bone(f'whip{j}', (0, 0, .5 + WL * j / NW), (0, 0, .5 + WL * (j + 1) / NW), 'root') for j in range(NW)]
+WTURN, WRISE = 2 * math.pi * 1.8, 1.3                                       # at rest it is a wide coil: a straight one would lose the triangles it needs to bend in the light model
+WRAD = math.sqrt(WL ** 2 - WRISE ** 2) / WTURN
+wline = lambda k: np.stack([WRAD * np.cos(WTURN * np.asarray(k, float)), WRAD * np.sin(WTURN * np.asarray(k, float)), .3 + WRISE * np.asarray(k, float)], -1)
+WJ = wline(np.linspace(0, 1, NW + 1))
+WH = [m.bone(f'whip{j}', tuple(WJ[j]), tuple(WJ[j + 1]), 'root') for j in range(NW)]
 
 # ---------------------------------------------------------------- body: lean, in a suit of moss and dark bast
 UPB = (0, 1, .15)
@@ -1265,19 +1270,27 @@ for j, s_ in ((19, 1), (47, -1)):
 
 
 def whip_w(v):
-    x = np.clip((v[:, 2] - .5) / WL * NW - .5, 0, NW - 1 - 1e-6)
+    kk = np.linspace(0, 1, 721); x = np.clip(kk[np.argmin(((v[:, None] - wline(kk)[None]) ** 2).sum(2), 1)] * NW - .5, 0, NW - 1 - 1e-6)
     i = x.astype(int); u = smoothstep(x - i, 0, 1); W = np.zeros((len(v), NW)); r_ = np.arange(len(v))
     W[r_, i] = 1 - u; W[r_, np.minimum(i + 1, NW - 1)] += u
     return ('fixed', WH, W)
 
 
-strand([V(0, 0, .5 + WL * k) for k in np.linspace(0, 1, 46)], np.interp(np.linspace(0, 1, 46), [0, .8, 1], [.024, .017, .007]).tolist(), w=whip_w, sides=7, res=1)
+strand(wline(np.linspace(0, 1, 46)), np.interp(np.linspace(0, 1, 46), [0, .8, 1], [.024, .017, .007]).tolist(), w=whip_w, sides=7, res=1)
+
+
+def around(k, a):
+    """A direction off the resting whip at place k, and the way it runs there."""
+    T = unit(wline(k + .004) - wline(k - .004)); S = unit(np.cross(T, V(0, 0, 1)))
+    return S * math.cos(a) + np.cross(S, T) * math.sin(a), T
+
+
 for j in range(26):
-    k = (j + .6) / 26.5; a = j * 2.4; d = V(math.cos(a), math.sin(a), 0)
-    thorn(V(0, 0, .5 + WL * k) + d * .010, d, V(0, 0, 1), .060 * (1.1 - .45 * k), w=whip_w)
+    k = (j + .6) / 26.5; d, T = around(k, j * 2.4)
+    thorn(wline(k) + d * .010, d, T, .060 * (1.1 - .45 * k), w=whip_w)
 for j, k in enumerate((.16, .33, .47, .62, .78, .90)):
-    a = j * 1.9 + .8; d = V(math.cos(a), math.sin(a), .15)
-    bloom(V(0, 0, .5 + WL * k) + d * .022, d, .050, w=whip_w)
+    d, _ = around(k, j * 1.9 + .8)
+    bloom(wline(k) + d * .022, d, .050, w=whip_w)
 
 # ================================================================ motion
 LEGS = [('foot' + q, (f'leg1.{q}', f'leg2.{q}', f'foot.{q}', f'toe.{q}')) for q in 'LR'] + [('hand' + q, (f'arm1.{q}', f'arm2.{q}', f'hand.{q}')) for q in 'LR']
@@ -1395,14 +1408,19 @@ def anchor(name, p):
 ss = np.linspace(0, 1, NW + 1)
 
 
+def frames(J):
+    """One rotation for each piece of a line; each turns as little as it can against the one before."""
+    out, R = [], np.eye(3)
+    for a, b in zip(J[:-1], J[1:]):
+        R = swing(R @ V(0, 0, 1), b - a) @ R
+        out.append(R)
+    return out
+
+
 def lash(J, k=1.0):
     """Bone poses that lay the whip along the points J."""
-    out, R = {}, np.eye(3)
-    for j, b in enumerate(WH):
-        d = unit(J[j + 1] - J[j])
-        R = swing(R @ V(0, 0, 1), d) @ R                                    # each piece turns as little as it can against the one before
-        out[b] = (R, J[j] - m.bones[b][0], k)
-    return out
+    A_, B_ = frames(WJ), frames(J)
+    return {b: (B_[j] @ A_[j].T, J[j] - m.bones[b][0], k) for j, b in enumerate(WH)}
 
 
 def flung(H, az, lag, length, drop):
