@@ -39,4 +39,4 @@ c.gust(K, 1, c.jets, 2.4, 14)
 c.drive('summon', 62, {0: dict(y=3.0, z=2.4, p=-14, r=-10), 12: dict(y=1.3, z=1.5, p=-18), 22: dict(y=0, z=-.05, p=0, r=0), 32: dict(z=.50, p=10), 42: dict(z=.02, p=0), 52: dict(z=.12, p=2)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='idle', frame=46, yaw=34, pitch=-6, zoom=1.2, fov=46), ao_tint='#0a1422')
+    c.finish(card=dict(clip='idle', frame=46, yaw=34, pitch=-6, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))

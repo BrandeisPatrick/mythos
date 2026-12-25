@@ -1,163 +1,247 @@
-"""Bunkertoise: a hamburger that carries itself. The bun is the shell, the layers are its rim, and under the bottom bun walks a tortoise."""
+"""Bunkertoise: the oven, and nothing else. A dome of black brick on four iron wheels, bound with iron, its doors open on the fire."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from kitchen import *
 
-m = Monster('bunkertoise', 'Bunkertoise, the Walking Counter', deck='Kitchen', role='recipe', needs=['loafric', 'porkullis'], attribute='EARTH', type='Beast', level=5,
-            atk=1900, defense=2800, accent='#ff6a4d', range='melee', reach=3.0,
-            lore='Armies have broken their teeth on him and gone home fed. He closes the bun, waits until it is quiet, and walks on.')
-# from below: bottom bun, lettuce, patty, cheese, tomato, sauce, top bun
-Z = dict(low=.56, leaf=.86, patty=.90, cheese=1.16, tom=1.20, top=1.32)
-m.bone('root', (0, 0, 0), (0, 0, .2))
-m.bone('hips', (0, .1, .56), (0, .1, .8), 'root')
-LAY = []
-for i, (n, z) in enumerate((('lay1', .84), ('lay2', .92), ('lay3', 1.16), ('lay4', 1.22), ('lay5', 1.34))):
-    m.bone(n, (0, .1, z), (0, .1, z + .15), LAY[-1] if LAY else 'hips')
-    LAY.append(n)
-m.chain('neck', [(0, -.72, .66), (0, -1.10, .80), (0, -1.38, .98)], 'hips')
-m.bone('head', (0, -1.38, .98), (0, -1.75, .98), 'neck2')
-m.bone('jaw', (0, -1.42, .90), (0, -1.75, .84), 'head')
-EY = np.array((.205, -1.60, 1.12))
-m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'head')
-m.chain('tail', [(0, 1.02, .62), (0, 1.42, .60), (0, 1.80, .86)], 'hips')
-FX, FY, BX, BY = .86, -.66, .84, .86
-for p, x, y, k in (('f', FX, FY, .06), ('b', BX, BY, -.08)):
-    m.chain(p + 'leg', [(x * .70, y * .78, .64), (x, y + k, .44), (x * 1.04, y, .20)], 'hips', '.L')
-    m.bone(p + 'foot.L', (x * 1.04, y, .20), (x * 1.04, y - .25, .08), p + 'leg2.L')
+m = Monster('bunkertoise', 'Bunkertoise, the Keep of Embers', deck='Kitchen', role='recipe', needs=['loafric', 'porkullis'], attribute='EARTH', type='Beast', level=5,
+            atk=1900, defense=2800, accent='#ff8a1e', range='melee', reach=4.2,
+            lore='Three armies laid siege to it, and all three went home fed. It closes its doors, waits until it is quiet, and rolls on.')
+ZH, R, HT = .78, 1.12, 1.18                                                      # height of the hearth, radius and height of the dome
+AW, AS = .43, .40                                                                # the arch: half its width, height of its straight sides
+WH = [(.98, -.72, .44), (.98, .74, .44)]                                          # the wheels
+m.bone('root', (0, 0, 0), (0, 0, .3))
+m.bone('hips', (0, 0, ZH - .1), (0, 0, ZH + .3), 'root')
+YF = -R * .93
+m.bone('door.L', (AW + .05, YF - .06, ZH + .3), (AW + .05, YF - .06, ZH + .7), 'hips')
+m.bone('wheelF.L', (WH[0][0], WH[0][1], WH[0][2]), (WH[0][0] + .2, WH[0][1], WH[0][2]), 'root')
+m.bone('wheelB.L', (WH[1][0], WH[1][1], WH[1][2]), (WH[1][0] + .2, WH[1][1], WH[1][2]), 'root')
 m.mirror_bones()
-m.bone('fx_shock', (0, -2.4, .02), (0, -2.4, .4), 'root')
-m.bone('fx_burst', (0, -2.5, .5), (0, -2.5, .9), 'root')
-m.bone('fx_ward', (0, -2.0, 1.1), (0, -2.0, 1.6), 'root')
-C = (0, .1)
-at = lambda g, z: g.move(C[0], C[1], z)
-base = circle(1.0, 84) * (1, 1.06)
+m.bone('fire', (0, -.28, ZH + .06), (0, -.28, ZH + .5), 'hips')
+CH_ = np.array((0, .42, ZH + HT * .80))
+STP = [CH_ + (0, .02, .95), CH_ + (.03, .05, 1.05), CH_ + (-.04, 0, 1.0)]
+for i, p in enumerate(STP):
+    m.bone(f'fx_st{i + 1}', p, p + (0, 0, .4), 'root')
+m.bone('fx_jet', (0, YF - .05, ZH + .34), (0, YF - .6, ZH + .34), 'root')
+m.bone('fx_burst', (0, -4.0, .9), (0, -4.0, 1.4), 'root')
+m.bone('fx_ward', (0, 0, .02), (0, 0, .4), 'root')
 
-# ---- the layers
-lo = bun_low(base * .97, .30)
-
-
-def bottom(t):
-    in_ = smoothstep(t.n[:, 2], .6, .85)
-    crust(t, 1 - in_, 1.1)
-    crumb(t, in_)
-
-
-m.add(at(satin(lo, bottom), Z['low']), 'hips')
-m.add(at(lettuce(base * 1.0, inner=.55, out=.20, waves=11, amp=.075, droop=.10, seed=4, seg=150, rows=8), Z['leaf'] + .03), 'lay1')
-m.add(at(matt(cutlet(base * .985, .25, .46, wave=lambda s, k: ((.022 * np.sin(s * 6.283 * 7 + 1) + .014 * np.sin(s * 6.283 * 16)) * (k > .7), 0)), meat), Z['patty']), 'lay2')
-q = square(1.93, turn=22)
-ch = melt(base * .985, [(0, .25), (.6, .25), (.90, .25), (.97, .20), (1.0, .10), (1.0, 0), (.985, -.10), (.95, -.26)],
-          lambda a: q(a) + drips(9, 0, (.02, .17), .10, 5)(a) * .9, .040, rows=13)
-m.add(at(ch, Z['patty'] + .012), 'lay3')
-tm = [(.575 * math.cos(a), .62 * math.sin(a), .485, 3 * math.sin(a), -3 * math.cos(a)) for a in np.radians((-30, 60, 150, 240))]
-m.add(at(tomatoes(tm, .10), Z['tom']), 'lay4')
-sc = drape([(0, .1), (.6, .1), (.93, .1), (.975, .06), (.985, 0), (.985, -.14)], lambda a: .80 + drips(6, .02, (.12, .40), .13, 9)(a), 100, 10, .034)
-sc.v[:, 1] *= 1.05
-m.add(at(wet(sc, sauce()), Z['tom'] + .022), 'lay4')
-top = bun_top(base * 1.02, .80, lip=.10)
+# ---- the dome
+pr = [(0, HT), (.28, HT * .985), (.56, HT * .90), (.80, HT * .73), (.98, HT * .50), (1.08, HT * .26), (1.12, .06), (1.12, 0), (0, 0)]
+dm = lathe(spline(np.array(pr[:-2]), 4).tolist() + [(1.12, -.02), (0, -.02)], 64)
+an = np.linspace(0, math.pi, 15)
+arch = lambda w, h, k=0.: np.array([(w, -.2)] + [(w * math.cos(a), h + (w + k) * math.sin(a) * .92) for a in an] + [(-w, -.2)])
+cv = extrude(arch(AW, AS), 1.75, 0, 1).move(0, -.55, 0)
+cv = cutout(dm, cv, .030, 9500, 2)
 
 
-def dome(t):
-    q = np.hypot(t.x, t.y / 1.06)
-    under = t.soft(-t.n[:, 2] - .75, .1) * t.soft(.99 - q, .02)
-    crust(t, bake=1.1, dust=0)
-    t.paint(t.ramp(t.z, [(.0, '#ffe3a6'), (.13, '#f0bd6c')]), t.soft(.115 + .02 * t.noise(.3, 2, 2) - t.z, .03) * .85)      # the pale tear line of a bun
-    t.light(.22, smoothstep(t.n[:, 2], .55, 1), '#ffe2a0')
-    crumb(t, under)
-    # the cloth, tied over the shell like a saddle strap
-    a = np.arctan2(t.x, t.z + .0)
-    band = 1 - smoothstep(np.abs(t.y - .30), .19, .20)
-    sesame(t, .185, .044, 3, smoothstep(t.n[:, 2], .38, .6) * (1 - t.soft(.235 - np.abs(t.y - .30), .01)))
-    sash(t, a * 1.0, t.y, .30, .40, .10, 1 - under)
+def brick(t):
+    q = np.hypot(t.x, t.y)
+    el = np.arctan2(t.z / HT, q / R)
+    az = np.arctan2(t.x, -t.y)
+    out_ = smoothstep(np.hypot(q / R, t.z / HT), .90, .955)
+    n = 9
+    row = el / (math.pi / 2) * n
+    rk = np.floor(row)
+    cnt = np.maximum(np.round(26 * np.cos((rk + .5) / n * math.pi / 2)), 3)
+    col = az / (2 * math.pi) * cnt + (rk % 2) * .5 + _hash_(rk) * .37
+    ck = np.floor(col)
+    du = (.5 - np.abs(col - ck - .5)) * 2 * math.pi / cnt * np.maximum(q, .12)
+    dv = (.5 - np.abs(row - rk - .5)) * (R + HT) / 2 * math.pi / 2 / n
+    d = np.minimum(du, dv) + t.noise(.09, 3, 2) * .008
+    k = _B._hash(rk.astype(np.int32), ck.astype(np.int32) % 97, (rk * 0).astype(np.int32), 3)
+    t.paint(t.pick(k, ['#4a2416', '#5c2c1a', '#3a1c14', '#5e301c', '#2a1814', '#4a2418']))
+    t.shade(.22, smoothstep(t.noise(.18, 5, 3), 0, .8), '#160a08').light(.14, smoothstep(d, .03, .07) * smoothstep(t.n[:, 2], .1, .9), '#e8a070')
+    jt = t.soft(.017 - d, .008) * out_
+    t.paint('#120a0a', jt).raise_(.020, smoothstep(d, .008, .040) * out_)
+    fr = smoothstep(.95 - np.hypot(t.x * .9, (t.y + R) * 1.0), 0, .55) * smoothstep(t.noise(.35, 8, 2), -.35, .25)      # round the mouth the joints glow
+    t.paint('#ff6a12', t.soft(.012 - d, .007) * out_ * fr).paint('#ffc24a', t.soft(.005 - d, .004) * out_ * fr)
+    st = smoothstep(.62 - np.hypot(t.x, (t.y + R * .55) * .75), 0, .35) * out_ * smoothstep(t.z, .55, .9)
+    t.shade(.6, st, '#080506')                                                    # soot above the mouth
+    i = 1 - out_
+    t.paint(t.ramp(t.z / HT, [(0, '#ff9a2e'), (.18, '#d9500e'), (.45, '#6a1c0a'), (.8, '#200a08')]), i)
+    c, r, _ = t.cells(.17, 4, jitter=.5)
+    t.shade(.4, t.soft(.10 - r, .05) * i, '#1c0806')
+    t.shade(.4, t.hollow * out_, '#0e0506')
 
 
-m.add(at(satin(top, dome), Z['top']), 'lay5')
-m.add(knot(.20).rot(-14, 0, 0).rot(0, 0, 90).move(1.055, .1 + .30, Z['top'] + .30), 'lay5')
+_hash_ = lambda r: _B._hash(r.astype(np.int32), (r * 0).astype(np.int32), (r * 0).astype(np.int32), 7)
+from kitchen import _B
+m.add(matt(cv, brick).move(0, 0, ZH), 'hips')
 
-# ---- the tortoise
-bl = lambda t: smoothstep(-t.n[:, 2], .1, .5)
-sk = skin_(0, 1.15, belly=bl)
-neck = tube([(0, -.55, .66), (0, -.85, .69), (0, -1.12, .80), (0, -1.36, .96)], [(.34, .20), (.32, .21), (.27, .22), (.26, .22)], 28, 7, sharp=180)
-
-
-def wrinkled(t):
-    sk(t)
-    f = smoothstep(.62 - np.abs(t.n[:, 2] + .1), 0, .5)
-    for y in (-.80, -.92, -1.04):
-        d = t.wy - y - .05 * np.abs(t.wx) / .3
-        t.shade(.35, t.band(d, 0, .022, .008), WINE).raise_(-.008, t.band(d, 0, .03, .016))
+# ---- the hearth: a slab of stone on an iron chassis
+hs = cutlet(pill(1.24, 1.30, 76, 5), .15, .28, 3)
 
 
-m.add(satin(neck, wrinkled), bones=['neck1', 'neck2', 'head'], power=5)
-skull = fuse([ball((.285, .34, .235), 28, 18).move(0, -1.50, 1.01), ball((.235, .26, .165), 24, 16).move(0, -1.76, .965), ball((.13, .15, .13), 16, 12).move(.18, -1.55, 1.09), ball((.13, .15, .13), 16, 12).move(-.18, -1.55, 1.09),
-              tube([(0, -1.84, 1.05), (0, -1.985, .97), (0, -2.00, .87)], [.13, .09, .03], 14, 4)], .035, 7, 3600)
+def stone_p(t):
+    v = t.noise(.25, 3, 3)
+    t.paint(t.ramp(v + t.n[:, 2] * .3, [(-.7, '#1c1719'), (0, '#3c3334'), (.6, '#5c4f4a')]))
+    g = smoothstep(.85 - np.hypot(t.x, (t.y + 1.05) * 1.3), 0, .7) * smoothstep(t.n[:, 2], .2, .7)
+    t.paint('#ff7a1e', g * .55)
+    t.shade(.4, t.hollow, '#0e0808')
 
 
-def face(t):
-    skin_(.7, 1.3, belly=lambda t: t.soft(.875 - t.wz, .02) * 0)(t)
-    beak = t.soft(-t.wy - 1.885 - 1.6 * t.wx ** 2 + .55 * (1.0 - t.wz), .012)
-    t.paint(t.ramp(t.wz, [(.84, '#e6b184'), (1.05, CREAM)]), beak)
-    t.shade(.4, t.band(-t.wy - 1.885 - 1.6 * t.wx ** 2 + .55 * (1.0 - t.wz), 0, .022, .008), WINE)
+m.add(matt(hs, stone_p).move(0, 0, ZH - .15), 'hips')
+fr = [slab(pill(1.10, 1.24, 56, 6), [(0, 0, .16), (.95, 0, .16), (1, 0, .14), (1, 0, .02), (.95, 0, 0), (0, 0, 0)]).move(0, 0, ZH - .30)]
+for y, z in ((WH[0][1], WH[0][2]), (WH[1][1], WH[1][2])):
+    fr.append(tube([(-1.02, y, z), (1.02, y, z)], .060, 10, 1))
     for s in (-1, 1):
-        n = t.shape([(-.022, 0), (0, .014), (.022, 0), (0, -.014)], 'front', at=(s * .06, 1.03), res=4)
-        t.paint(WINE, n).raise_(-.01, n)
-    t.light(.25, smoothstep(t.n[:, 2], .5, 1), '#ffd2b8')
+        fr.append(plate([(-.20, .16), (.20, .16), (.08, -.14), (-.08, -.14)], .10, .0, 2, 1, 40).rot(0, 0, 90).move(s * .74, y, z + .03))
+for s in (-1, 1):                                                                  # a ram of three spikes before the axle
+    fr.append(claw(.060, .42, .0, 3).aim((s * .62, -1.24, ZH - .22), (s * .10, -1, -.05), (0, 0, -1)))
+fr.append(claw(.080, .58, .0, 3).aim((0, -1.24, ZH - .22), (0, -1, -.05), (0, 0, -1)))
 
 
-m.add(satin(skull, face), 'head')
-jaw = fuse([tube([(0, -1.36, .87), (0, -1.60, .835), (0, -1.86, .845)], [(.235, .085), (.215, .075), (.10, .05)], 22, 6), ball((.08, .06, .05), 12, 8).move(0, -1.89, .855)], .03, 5, 900)
-m.add(satin(jaw, skin_(.5, 1.0, belly=lambda t: np.ones(len(t.x), np.float32) * .9)), 'jaw')
-eye(m, 'head', 'lids', EY, .135, (.50, -1, -.02), 20, skin_(.8, 1.3), open_=30)
-for p, x, y, k in (('f', FX, FY, .06), ('b', BX, BY, -.08)):
-    leg(m, [p + 'leg1.L', p + 'leg2.L'], [(x * .55, y * .70, .60), (x * .74, y * .80, .58), (x, y + k, .43), (x * 1.04, y, .22)], [.18, .215, .215, .185], (x * 1.04, y, .215), .235, p + 'foot.L', toes=3, turn=12 if p == 'f' else 22, long=1.45)
-m.add(satin(tube([(0, .92, .66), (0, 1.14, .62), (0, 1.42, .60), (0, 1.66, .70), (0, 1.80, .86)], [.22, .19, .14, .105, .09], 16, 4, sharp=180), sk), bones=['tail1', 'tail2'])
+def rivets(t):
+    forged(t)
+    a = np.arctan2(t.wy, t.wx)
+    k = np.abs((a / 6.2832 * 40) % 1 - .5) / 40 * 6.2832 * 1.15
+    r = t.soft(.026 - np.hypot(k - .0785 * 0, t.wz - ZH + .22), .005) * smoothstep(np.abs(t.n[:, 2]), .6, .3) * (np.hypot(t.wx, t.wy) > .95)
+    t.paint('#b87a3a', r).raise_(.012, r)
 
 
-def gherkin(t):
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#3f6d1e'), (0, '#6f9f2c'), (1, '#a5c948')]))
-    d, _ = t.spots(.085, .015, 4, vary=.5, jitter=.9)
-    t.light(.4, d, '#e4f09a').raise_(.010, d)
-    t.shade(.3, t.hollow, '#1f5a34')
+m.add(iron(join(fr), rivets), 'hips')
+
+# ---- iron: the arch, three straps over the dome that end in points, the chimney
+ar = arch(AW + .015, AS)[1:-1]
+v = []
+for (x, z) in ar:
+    n_ = np.array((x, max(z - AS, 0) * 1.0))
+    n_ = n_ / (np.linalg.norm(n_) + 1e-9)
+    for o, y in ((0, YF - .16), (.135, YF - .16), (.15, YF - .13), (.15, YF + .22), (0, YF + .22)):
+        v.append((x + n_[0] * o, y, ZH + z + n_[1] * o))
+ax_ = Geo(v, [(i * 5 + j, (i + 1) * 5 + j, (i + 1) * 5 + (j + 1) % 5, i * 5 + (j + 1) % 5) for i in range(len(ar) - 1) for j in range(5)] + [(0, 1, 2, 3, 4), tuple((len(ar) - 1) * 5 + j for j in (4, 3, 2, 1, 0))], sharp=40)
+if sum(np.dot(ax_.v[q[0]] - (0, YF, ZH + AS), np.cross(ax_.v[q[1]] - ax_.v[q[0]], ax_.v[q[2]] - ax_.v[q[0]])) for q in ax_.f) < 0:
+    ax_.f = [q[::-1] for q in ax_.f]
+ps = [block((.17, .38, .46), bevel=.02, seg=1).move(s * (AW + .085), YF + .03, ZH + .20) for s in (-1, 1)]
+ky = crystal(.115, .52, 4, .80, .9, 0).rot(0, 0, 45).move(0, YF + .02, ZH + AS + AW + .08)
 
 
-m.add(wet(tube([(0, 1.74, .80), (0, 1.86, .93), (0, 1.92, 1.12), (0, 1.88, 1.30), (0, 1.82, 1.38)], [.09, .135, .15, .11, .04], 18, 4, sharp=180), gherkin), 'tail2')
+def arch_p(t):
+    forged(t)
+    a = np.arctan2(t.wz - ZH - AS, t.wx)
+    q = np.hypot(t.wx, t.wz - ZH - AS)
+    k = np.abs((a / math.pi * 9) % 1 - .5) / 9 * math.pi * .52
+    r = t.soft(.026 - np.hypot(.055 - k + .0, q - .525) * (np.abs(t.n[:, 1]) > .6) - (np.abs(t.n[:, 1]) <= .6) * 9, .005) * (t.wz > ZH + AS)
+    t.paint('#b87a3a', r).raise_(.010, r)
+    h = t.soft(.475 - q, .02) * (t.wz > ZH + AS)
+    t.paint('#ff6a14', h * .6)
 
-shock(m, 'fx_shock', (0, -2.4, .02), 1.25, .10)
-crumbs(m, 'fx_burst', (0, -2.5, .5), 16, 1.1, .10, ('#f4bd68', LEAF, RED, CREAM))
-napkin(m, 'fx_ward', (0, -2.0, 1.1), 1.25)
+
+m.add(iron(join([ax_] + ps + [ky]), arch_p), 'hips')
+st = []
+prof = spline(np.array(pr[:-2]), 6)
+for b in (math.radians(38), math.radians(142), math.radians(90), math.radians(-90 + 0) if False else math.radians(205), math.radians(-25)):
+    c, s = math.cos(b), math.sin(b)
+    v, N_ = [], len(prof)
+    tg = np.gradient(prof, axis=0)
+    nr = np.stack([-tg[:, 1], tg[:, 0]], 1)
+    nr /= np.linalg.norm(nr, axis=1, keepdims=True)
+    if nr[N_ // 2, 0] < 0:
+        nr = -nr
+    for i, ((r, z), (nx, nz)) in enumerate(zip(prof, nr)):
+        for w, o in ((-.065, -.03), (-.065, .030), (-.045, .045), (.045, .045), (.065, .030), (.065, -.03)):
+            w2 = w * min(1, r / .16 + .25)
+            v.append(((r + nx * o) * c - w2 * s, (r + nx * o) * s + w2 * c, z + nz * o))
+    g = Geo(v, [(i * 6 + j, (i + 1) * 6 + j, (i + 1) * 6 + (j + 1) % 6, i * 6 + (j + 1) % 6) for i in range(N_ - 1) for j in range(6)], sharp=40)
+    i = (N_ // 2) * 6 + 2
+    if g.normals()[i] @ np.array((c, s, .3)) < 0:
+        g.f = [q[::-1] for q in g.f]
+    st.append(g)
+
+
+def strap_p(t):
+    forged(t)
+    q = np.hypot(t.x, t.y)
+    k = np.abs((np.arctan2(t.z, q) / .175) % 1 - .5) * .175 * 1.15
+    for b in (38, 142, 90, 205, -25):
+        b = math.radians(b)
+        off = np.abs(-t.x * math.sin(b) + t.y * math.cos(b))
+        on = (t.x * math.cos(b) + t.y * math.sin(b)) > .2
+        r = t.soft(.024 - np.hypot(k, off), .004) * on
+        t.paint('#b87a3a', r).raise_(.010, r)
+
+
+m.add(iron(join(st), strap_p).move(0, 0, ZH), 'hips')
+ch = lathe([(0, -.15), (.215, -.15), (.215, .06), (.185, .10), (.165, .52), (.21, .56), (.225, .62), (.19, .64), (.15, .63), (.14, .50), (0, .48)], 26, 1)
+m.add(iron(ch, lambda t: (forged(t), t.paint('#ff7a14', smoothstep(.13 - np.hypot(t.x, t.y), 0, .06) * (t.z > .4)))).move(*CH_), 'hips')
+cp = []
+for i in range(4):
+    a = (i + .5) * math.pi / 2
+    cp.append(claw(.030, .34, -.5, 3).rot(0, 0, 0).aim(CH_ + (.20 * math.cos(a), .20 * math.sin(a), .60), (.45 * math.cos(a), .45 * math.sin(a), 1), (math.cos(a), math.sin(a), 0)))
+m.add(iron(join(cp)), 'hips')
+
+# ---- the doors: two leaves of iron plate, each half the arch
+half = np.array([(0, 0)] + [(0, AS + AW * .92 + .02)] + [(-(AW + .02) + (AW + .02) * math.cos(a) * 1.0, AS + (AW + .02) * math.sin(a) * .92) for a in np.linspace(math.pi / 2, 0, 9)] + [(0 + .0, 0)])
+hl = np.array([(-(AW + .02), .0), (0, .0), (0, AS)] + [(-(AW + .02) + (AW + .02) * math.cos(a), AS + (AW + .02) * math.sin(a) * .92) for a in np.linspace(.17, math.pi / 2, 8)])
+dl = extrude(hl, .070, .010, 1)
+
+
+def door_p(t):
+    forged(t)
+    x, z = -t.x, t.z
+    for z0 in (.13, .44):
+        b = t.band(z, z0, .085, .006) * t.soft(.40 - x, .01)
+        t.raise_(.014, b).light(.15, b, '#a8a0b0')
+        for x0 in (.07, .20, .33):
+            r = t.soft(.020 - np.hypot(x - x0, z - z0), .004)
+            t.paint('#b87a3a', r).raise_(.008, r)
+    for i in range(3):                                                             # three slits, the fire behind
+        s = t.soft(.018 - np.abs(z - .60 + .0 * x + i * .0 - (i - 1) * .055), .004) * t.soft(.11 - np.abs(x - .20), .006)
+        t.paint('#ff7a14', s).paint('#ffd070', s * t.soft(.008 - np.abs(z - .60 - (i - 1) * .055), .004)).raise_(-.014, s)
+    t.paint('#ff6a14', smoothstep(t.n[:, 1], .5, .9) * .30)
+
+
+dl.move(AW + .05, YF - .10, ZH)
+dl.p0 = dl.p0 - dl.p0[0] * 0
+m.add(iron(dl, door_p), 'door.L', mirror=True)
+
+# ---- wheels: solid iron with eight spokes, spikes on the hub
+for (x, y, z), b in zip(WH, ('wheelF.L', 'wheelB.L')):
+    w = [ring(z - .055, .055, 36, 8, section=[(-.05, -.105), (.040, -.105), (.060, -.05), (.060, .05), (.040, .105), (-.05, .105)])]
+    w += [tube([(0, 0, 0), ((z - .08) * math.cos(a), (z - .08) * math.sin(a), 0)], [.048, .034], 8, 1) for a in np.linspace(0, 2 * np.pi, 6, endpoint=False)]
+    w += [lathe([(0, .27), (.030, .17), (.055, .115), (.115, .095), (.13, .03), (.13, -.08), (0, -.08)], 18, 1)]
+    m.add(iron(join(w), forged).rot(0, 90, 0).move(x + .11, y, z), b, mirror=True)
+
+# ---- the fire
+fire_bed(m, 'fire', (0, -.30, ZH + .06), (.40, .66), 7, 9, (.30, .62), 9)
+bk = ball((.60, .30, .52), 22, 12).move(0, .36, ZH + .40)                          # the glow of the back wall
+m.add(bk.paint('#4a1004').tint('#b83a08', smoothstep(bk.v[:, 2], ZH + .75, ZH + .05)).use('glow:#7a2006'), 'hips')
+
+# ---- effects
+for i, p in enumerate(STP):
+    steam(m, f'fx_st{i + 1}', p, 1.3, .12, 15 + i)
+jt = None
+for r, L, c0, c1, a in ((.44, 3.0, '#ff5a10', '#ff9a2e', .80), (.30, 2.7, '#ff9a2e', '#ffd070', .85), (.16, 2.2, '#ffe090', '#fff4c8', .9)):
+    for k in range(3 if r > .4 else 1):
+        w = (k - 1) * .16 if r > .4 else 0
+        q = tube([(w * .4, YF, ZH + .34), (w, YF - L * .25, ZH + .36), (w * 1.8, YF - L * .55, ZH + .33 + abs(w) * .3), (w * 2.6, YF - L * .82, ZH + .38), (w * 3.0, YF - L, ZH + .46)], [r * .6, r * .8, r, r * .62, 0], 14, 4, sharp=180)
+        e = smoothstep(q.v[:, 1], YF, YF - L)
+        q.paint(c1).tint(c0, e)
+        q.col[:, 3] = a * (1 - .35 * e)
+        q.use('fx')
+        jt = q if jt is None else jt + q
+m.add(jt, 'fx_jet', fx=True)
+crumbs(m, 'fx_burst', (0, -4.0, .9), 16, 1.2, .10, ('#ff8a1e', '#ffc24a', '#ff5a10', '#2c2930'), .9)
+cloche(m, 'fx_ward', (0, 0, .02), 1.95)
 
 # ---- moves
-NK = lambda a, b, h, z=0: {'neck1': (a, 0, z * .5), 'neck2': (b, 0, z * .5), 'head': (h, 0, z)}
-lean = lambda x, y=0.: {b: (x / 5, y / 5, 0) for b in LAY}
-m.stance({'hips': dict(loc=(0, 0, .02), rot=(-3, 0, -4)), **NK(-10, -6, 14, 5), 'jaw': (4, 0, 0), 'tail1': (0, 0, 10), 'tail2': (0, 0, 12)})
-for p in ('fleg', 'bleg'):
-    for s in ('.L', '.R'):
-        m.ik(p + s, (p + '1' + s, p + '2' + s, p[0] + 'foot' + s))
-m.clip('idle', 84, {0: {}, 21: {**lean(0, 2.5)}, 42: {'hips': dict(loc=(0, 0, -.035)), **NK(-3, 3, 2, -4), **lean(0, 0), 'lids': shut(0)}, 46: {'lids': shut(1)}, 50: {'lids': shut(0)}, 63: {**lean(0, -2.5)}, 84: {}}, loop=True,
-       wave=[dict(bones=['tail1', 'tail2'], axis='z', amp=9)])
-rear = {'hips': dict(loc=(0, .30, .34), rot=(-26, 0, 0)), **NK(-14, -10, 30), 'jaw': (14, 0, 0), **lean(10)}
-slam = {'hips': dict(loc=(0, -.62, -.12), rot=(9, 0, 0)), **NK(16, 4, -16), 'jaw': (22, 0, 0), **lean(-13), 'tail1': (24, 0, 0)}
-up_ = {f: (0, .12, .72) for f in (15, 19)}
-m.clip('attack', 66, {7: {'hips': dict(loc=(0, .10, -.10), rot=(4, 0, 0)), **NK(8, 4, -8), **lean(-4)}, 16: rear, 20: merge(rear, {'hips': dict(loc=(0, .28, .37), rot=(-28, 0, 0))}), 26: slam, 29: merge(slam, {'hips': dict(loc=(0, -.60, -.06), rot=(6, 0, 0)), **lean(5)}),
-                      33: merge(slam, lean(-3)), 48: {'hips': dict(loc=(0, -.2, .03)), **lean(1)}},
-       fx=[dict(bone='fx_shock', start=25, peak=36, hold=37, end=46, scale=1.25), dict(bone='fx_burst', start=25, peak=35, hold=37, end=46)], hit=26,
-       ik={**{'fleg' + s: {7: (0, 0, 0), 15: (0, .10, .74), 20: (0, -.10, .80), 26: (0, -.66, 0), 37: (0, -.66, 0), 44: (0, -.3, .16), 50: (0, 0, 0)} for s in ('.L', '.R')},
-           'bleg.L': {28: (0, 0, 0), 33: (0, -.2, .08), 38: (0, -.35, 0), 48: (0, -.35, 0), 53: (0, -.15, .08), 58: (0, 0, 0)}, 'bleg.R': {38: (0, 0, 0), 48: (0, 0, 0)}})
-tuck = lambda q: {'hips': dict(loc=(0, .05, -.27 + q)), 'neck1': dict(loc=(0, .52, -.02), rot=(10, 0, 0)), 'neck2': dict(rot=(-14, 0, 0), loc=(0, .10, 0)), 'head': (6, 0, 0), 'lids': (16, 0, 0), 'tail1': dict(loc=(0, -.3, .1)), **{b: dict(loc=(0, 0, -.012)) for b in LAY}}
-m.clip('defend', 60, {9: tuck(0), 20: tuck(.02), 42: tuck(0)}, fx=[dict(bone='fx_ward', start=6, peak=12, hold=43, end=52)], guard=(9, 44))
-K = {}
-hid = {**tuck(0), 'lids': shut(1)}
-hid = {b: k for b, k in hid.items() if b not in LAY}
-last = stack_in(K, LAY, 3, 5, 6, 1.5)
-K[0], K[last + 4] = merge(K.get(0, {}), hid), merge(K.get(last + 4, {}), hid)
-K[last + 14] = merge(K.get(last + 14, {}), {'hips': dict(loc=(0, 0, .06)), **NK(4, 0, -6), 'lids': shut(1)})
-K[last + 18] = merge(K.get(last + 18, {}), {'lids': shut(1)})
-K[last + 22] = merge(K.get(last + 22, {}), {'hips': dict(loc=(0, 0, -.02)), **NK(-8, -6, 8), 'jaw': (10, 0, 0), 'lids': (-8, 0, 0)})
-m.clip('summon', last + 34, K)
-off = lambda q: {'lay5': dict(loc=(-.55 * q, .25 * q, .10 * q), rot=(-6 * q, -34 * q, 10 * q)), 'lay4': dict(loc=(.30 * q, -.15 * q, 0), rot=(0, 9 * q, 0)), 'lay3': dict(loc=(-.10 * q, 0, 0), rot=(0, -4 * q, 0)), 'lay2': dict(loc=(.16 * q, .10 * q, 0), rot=(0, 6 * q, 0))}
-flat = {'hips': dict(loc=(0, 0, -.46)), **NK(22, 10, -20, 14), 'lids': shut(1), 'jaw': (4, 0, 0), **both('fleg1', 0, -38, -20), **both('bleg1', 0, -38, 20)}
-loose(m, 'defeat', 56, {8: {'hips': dict(loc=(0, 0, .06)), **NK(-12, -6, 6), 'lids': (10, 0, 0), **off(0)}, 20: merge(flat, off(.55)), 23: merge(flat, {'hips': dict(loc=(0, 0, -.42))}, off(.7)), 30: merge(flat, off(1)), 56: merge(flat, off(1))})
+OPEN = 118
+drs = lambda a: {'door.L': (0, 0, a), 'door.R': (0, 0, -a)}
+roll = lambda y: {f'wheel{p}{s}': (math.degrees(-y / .44), 0, 0) for p in 'FB' for s in ('.L', '.R')}
+F_ = lambda h: {'fire': dict(scale=(1, h, 1))}
+m.stance(merge(drs(OPEN), {'root': dict(rot=(0, 0, -24))}))
+puff = lambda *t: [dict(bone=f'fx_st{i + 1}', start=s, peak=s + 22, hold=s + 28, end=s + 48) for i, s in t]
+m.clip('idle', 108, {0: {}, 13: F_(1.18), 27: merge(F_(.92), drs(-5)), 41: F_(1.15), 54: merge(F_(.95), drs(2)), 68: F_(1.2), 81: merge(F_(.9), drs(-3)), 95: F_(1.12), 108: {}}, loop=True, fx=puff((0, 2), (1, 30), (2, 58)))
+at_ = lambda y, z=0., r=0.: merge({'hips': dict(loc=(0, y, z), rot=(r, 0, 0))}, roll(y), {f'wheel{p}{s}': dict(loc=(0, y, 0), rot=(math.degrees(-y / .44), 0, 0)) for p in 'FB' for s in ('.L', '.R')})
+K = {7: merge(drs(-OPEN), at_(.10, 0, -1), F_(.5)), 14: merge(drs(-OPEN), at_(.30, -.02, -3), F_(1.6)), 18: merge(drs(-OPEN + 3), at_(.32, -.02, -3), F_(1.9)), 21: merge(drs(14), at_(-.25, .03, 3), F_(1.5)), 25: merge(drs(8), at_(-.05, .02, -2)), 36: merge(drs(6), at_(.12, 0, -1), F_(1.4)), 44: merge(drs(0), at_(.05), F_(1)), 58: at_(0)}
+m.clip('attack', 66, K, fx=[dict(bone='fx_jet', start=20, peak=25, hold=33, end=39), dict(bone='fx_burst', start=24, peak=35, hold=37, end=47)] + puff((0, 18)), hit=25)
+cl = lambda y: merge(drs(-OPEN), at_(y, -.05, 0), F_(.7))
+m.clip('defend', 62, {8: cl(0), 11: cl(.03), 24: cl(.10), 45: cl(.02)}, fx=[dict(bone='fx_ward', start=6, peak=13, hold=45, end=54)] + puff((0, 6)), guard=(8, 47))
+K = {0: merge(at_(3.4), drs(-OPEN), F_(.1)), 6: merge(at_(2.9), drs(-OPEN)), 14: at_(1.5, .02, 1), 22: at_(.35, 0, 2), 27: merge(at_(-.10, -.02, 4), drs(-OPEN)), 32: merge(at_(.03, 0, -1), F_(.1)), 36: merge(at_(0), drs(-OPEN)), 40: merge(drs(16), F_(2.0)), 45: merge(drs(-6), F_(1.5)), 52: merge(drs(0), F_(1))}
+m.clip('summon', 64, K, fx=puff((0, 12), (1, 13)))
+dn = {'hips': dict(loc=(0, 0, -.40), rot=(5, 9, 0)), 'fire': dict(scale=(1, .10, 1)), 'door.L': (0, 0, -20), 'door.R': dict(loc=(-.25, -.45, -.70), rot=(76, 0, -40)), 'wheelF.L': dict(loc=(.42, -.1, -.33), rot=(0, 72, 0)), 'wheelF.R': dict(loc=(-.30, 0, -.22), rot=(0, -52, 0)), 'wheelB.L': dict(loc=(.22, 0, -.16), rot=(0, 42, 0)), 'wheelB.R': dict(loc=(-.40, .15, -.33), rot=(0, -74, 0))}
+m.clip('defeat', 58, {9: merge({'hips': dict(loc=(0, 0, .04), rot=(-3, 0, 0))}, F_(1.6)), 22: dn, 25: merge(dn, {'hips': dict(loc=(0, 0, -.36), rot=(5, 8, 0))}), 31: dn, 58: dn})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=10, zoom=1.4))
+    m.finish(card=dict(clip='idle', frame=0, yaw=2, pitch=7, zoom=1.22, fov=42))

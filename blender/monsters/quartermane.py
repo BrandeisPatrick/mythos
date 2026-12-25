@@ -1,5 +1,5 @@
-"""Quartermane, Lion of the Boulevard: the muscle car of the fleet. A bonnet without end, a low roof far back, and behind it a fan of fins that opens like a hand:
-the faster he goes, the wider he shows it.
+"""Quartermane, Lion of the Boulevard: the muscle car of the fleet. A bonnet without end, a low roof far back, and behind it an air brake of five broad blades that
+stands open like a fan.
 """
 import os
 import sys
@@ -36,21 +36,22 @@ c.blade([(.55, .0, .68), (.75, .40, .68), (.94, .75, .66)], [(.55, 1.70, .72), (
 # ---- the scoop: light in the bonnet
 c.put(tube([(0, -1.15, 1.02), (0, -.95, 1.07), (0, -.55, 1.06), (0, -.25, 1.01)], [(.20, .085), (.20, .10), (.17, .07), (.08, .01)], 14, 4, cap='flat', sharp=50).use('bone'), 'chest', paint=lambda t: (coat(t, NAVY), t.paint(ICE, t.soft(-1.145 - t.y, .004)), t.paint('#02050a', t.soft(-1.145 - t.y, .004) * t.stripes(t.x, .08, .35))))
 # ---- the boast: nine fins from one root, open like a hand
-N = 7
+N, WIDE = 5, [(0, .10), (.12, .11), (.30, .17), (.88, .30), (1.0, .27)]         # half width along a blade: broad and flat, cut off straight at the end
 for i in range(N):
-    a = math.radians(12 + 156 * i / (N - 1)); k = math.sin(a) ** .7
-    u, L = A(math.cos(a), 0, math.sin(a)), 1.10 + .95 * k
-    v = A(-math.sin(a), 0, math.cos(a)); o = A(0, 1.42, .92); f_ = .05 * (i % 2)
-    P = lambda r, y, side: tuple(o + u * r * L + A(0, y + f_, 0) + v * side)
-    le = [P(.10, .02, -.06), P(.36, .12, -.20), P(.70, .30, -.13), P(1.0, .56, .0)]
-    te = [P(.10, .04, .06), P(.36, .16, .20), P(.70, .34, .13), P(1.0, .58, .01)]
+    a = math.radians(14 + 152 * i / (N - 1)); k = math.sin(a) ** .7
+    u, L = A(math.cos(a), 0, math.sin(a)), 1.02 + .72 * k
+    v = A(-math.sin(a), 0, math.cos(a)); o = A(0, 1.42, .92)
+    P = lambda r, side: tuple(o + u * r * L + A(0, .06 + .52 * r ** 1.6, 0) + v * side)
+    le, te = [P(r, -w_) for r, w_ in WIDE], [P(r + (.0 if r < 1 else .05), w_) for r, w_ in WIDE]
 
-    def fin(t, L=L, o=o, u=u, v=v):
-        d3 = np.stack([t.x, t.y, t.z], 1) - o; r = (d3 @ u) / L; s_ = np.abs(d3 @ v); half = np.interp(r, [0, .10, .22, .36, .50, .70, .85, 1], [.05, .06, .13, .20, .19, .13, .066, .0])
-        coat(t, NAVY); coat(t, GUN, t.soft((half - .10 - s_)) * t.soft(r - .22) * t.soft(.80 - r)); d = half - s_
-        seam(t, t.band(d, .10, .012) * t.soft(r - .22) * t.soft(.80 - r)); seam(t, t.band(s_, 0, .010) * t.soft(r - .22))
-        t.paint('#02050a', t.soft(.070 - d)); t.paint(ICE, t.band(d, .040, .030)); t.paint(ICE1, t.band(d, .040, .011))
-    c.put(sheet(le, te, [.05, .05, .04, .006], 14), 'hips', paint=fin)
+    def brake(t, L=L, o=o, u=u, v=v):
+        d3 = np.stack([t.x, t.y, t.z], 1) - o; r, s_ = (d3 @ u) / L, d3 @ v; half = np.interp(r, *zip(*WIDE)); d = np.minimum(half - np.abs(s_), (1.0 + .025 - r) * L)
+        coat(t, NAVY); coat(t, GUN, t.soft(d - .09) * t.soft(r - .30)); seam(t, t.band(d, .09, .012) * t.soft(r - .30)); seam(t, t.band(r, .62, .014) * t.soft(d - .09)); seam(t, t.band(r, .30, .012))
+        for y_ in (.38, .70):                                                  # two rows of holes, as an air brake has them
+            for q in (-.45, 0, .45):
+                seam(t, t.soft(.030 - np.hypot(s_ - q * (half - .09), (r - y_ - .06) * L)), -.012)
+        t.paint('#02050a', t.soft(.064 - d) * t.soft(r - .20)); t.paint(ICE, t.band(d, .038, .030) * t.soft(r - .20)); t.paint(ICE1, t.band(d, .038, .011) * t.soft(r - .20))
+    c.put(sheet(le, te, [.07, .07, .065, .055, .04], 16), 'hips', paint=brake)
 c.put(lathe([(0, -.10), (.34, -.10), (.40, .0), (.34, .14), (0, .14)], 28, 1, 40).rot(x=-90).move(0, 1.52, .92).use('metal'), 'hips', paint=lambda t: (coat(t, IRON), t.paint(ICE, t.band(np.hypot(t.x, t.z - .92), .30, .022))))
 c.bell('m', (.26, 1.88, .76), .26, L=.46, flame=1.3, both=True)
 c.fx_set(-3.9, R=.30, dust=6)
@@ -69,4 +70,4 @@ c.gust(K, 1, c.jets, 2.4, 20)
 c.drive('summon', 62, {0: dict(y=4.6, p=2, z=.2), 20: dict(y=.3, p=0, z=.05), 27: dict(y=-.25, p=-6, z=.0), 38: dict(y=0, p=10, z=.15), 50: dict(p=-1, z=.0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='idle', frame=68, yaw=32, pitch=-2, zoom=1.2, fov=46), ao_tint='#0a1422')
+    c.finish(card=dict(clip='idle', frame=68, yaw=32, pitch=-2, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))

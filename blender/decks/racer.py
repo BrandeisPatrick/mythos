@@ -459,8 +459,27 @@ def chrome(t):
 BRASS = [(0, '#3a200c'), (.30, '#8a5a20'), (.58, '#cf9a3c'), (.80, '#f4d27a'), (1, '#fff3c4')]
 COPPER = [(0, '#3a140c'), (.32, '#8a3c1e'), (.60, '#cc7040'), (.82, '#f0a878'), (1, '#ffe0c0')]
 IRON = [(0, '#0b0c0f'), (.42, '#1b1e24'), (.72, '#363c46'), (1, '#767f8c')]
-GUN = [(0, '#080b10'), (.42, '#151b25'), (.72, '#2a3546'), (1, '#66768c')]
-NAVY = [(0, '#04060c'), (.40, '#0a1020'), (.72, '#1a2742'), (1, '#4a6288')]
+# The whole flying fleet hangs on two values. Change them here (or try one with RACER_LIGHT=... RACER_HULL=...) and build all eight again.
+LIGHT = os.environ.get('RACER_LIGHT', '#7fdcff')                                 # the one light: turbines, canopy, edges, flames
+HULL = os.environ.get('RACER_HULL', '#1a2742')                                   # the lacquer, in its middle tone
+
+
+def _shift(col, new, ref):
+    """A shade that was mixed for the tone `ref`, moved over to the tone `new`: hue turned, saturation and lightness kept in proportion."""
+    if new.lower() == ref:
+        return col
+    import colorsys
+    rd = lambda h: colorsys.rgb_to_hls(*[int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    (h, l, q), (hn, ln, qn), (hr, lr, qr) = rd(col), rd(new), rd(ref)
+    g = math.log(ln) / math.log(lr)                                             # white stays white, black stays black
+    c = colorsys.hls_to_rgb((h + hn - hr) % 1, l ** g if l > 0 else 0, min(1, q * qn / max(qr, 1e-3)))
+    return '#' + ''.join(f'{round(255 * v):02x}' for v in c)
+
+
+lit = lambda col: _shift(col, LIGHT, '#7fdcff')
+hull = lambda col: _shift(col, HULL, '#1a2742')
+GUN = [(0, hull('#080b10')), (.42, hull('#151b25')), (.72, hull('#2a3546')), (1, hull('#66768c'))]
+NAVY = [(0, hull('#04060c')), (.40, hull('#0a1020')), (.72, hull('#1a2742')), (1, hull('#4a6288'))]
 OX = [(0, '#1e0406'), (.40, '#4c0c10'), (.74, '#8a1c1c'), (1, '#d25a48')]
 
 
@@ -903,6 +922,8 @@ class Car(Monster):
         b = s.bone('jet_' + tag, a, a + r * L, bone or 'hips')
         L *= 1.35                                                             # three veils one in the other: a pale core, soft at the rim, clear at the end
         for r1, l1, c0, c1, al in ((1.25, 1., '#4fd8ee', CYAN0, .22), (.92, .80, CYAN, '#4fd8ee', .34), (.55, .58, '#ffffff', CYAN, .75)):
+            if getattr(s, 'tint', False):                                       # the fleet's flames follow its light
+                c0, c1 = lit(c0), lit(c1)
             g = lathe([(w * r1 * r, L * l1 * z) for r, z in ((.86, 0), (1, .10), (.98, .28), (.80, .55), (.45, .82), (.0, 1.))], 16, 2, 180)
             k = np.clip(g.v[:, 2] / (L * l1), 0, 1)
             g.col[:, :3] = mix(c0, c1, k)
@@ -1124,14 +1145,14 @@ def spark_out(K, sp, f0, far=.9, life=11, drop=.5):
 
 
 # ================================================================ the fleet: flying racers of navy and gunmetal, one light (first of them: monopard)
-ICE, ICE1, DEEP = '#7fdcff', '#e6fbff', '#0c5c92'
+ICE, ICE1, DEEP = lit('#7fdcff'), lit('#e6fbff'), lit('#0c5c92')
 
 
 def fan_light(t, r0, blades, a=0, b=1, u=2, core=.27, twist=.60):
     """Turbine blades of light about an axis: dark near the hub, bright at the rim. a, b: the axes of its plane."""
     P = (t.x, t.y, t.z); r, w_ = np.hypot(P[a], P[b]) / r0, np.arctan2(P[b], P[a])
     w = np.abs(((w_ / (2 * math.pi) * blades + r * twist) % 1) - .5) * 2
-    t.paint(t.ramp(np.clip(1.0 - w, 0, 1) * smoothstep(r, core * .6, .95), [(0, '#04121e'), (.35, DEEP), (.70, ICE), (1, ICE1)]))
+    t.paint(t.ramp(np.clip(1.0 - w, 0, 1) * smoothstep(r, core * .6, .95), [(0, lit('#04121e')), (.35, DEEP), (.70, ICE), (1, ICE1)]))
     t.paint('#03070d', smoothstep(w, .70, .82) * smoothstep(r, core * .9, core * 1.1)); t.paint('#ffffff', t.band(r, .97, .05))
     t.paint('#0a0e14', t.soft(core - r, .01)); t.paint(ICE, t.band(r, core * .74, .035))
 
@@ -1151,7 +1172,7 @@ class Flyer(Car):
         super().__init__(slug, name, fly=True, **k)
         s.tilt = [tuple(q) for q in lean]
         s.high = k.get('info_h') or s.R
-        s.cloud, s.cardfx = ('#7f98b4', '#e8f6ff'), True
+        s.cloud, s.cardfx, s.tint = (lit('#7f98b4'), lit('#e8f6ff')), True, True
         s.jets = []
 
     def fuselage(s, w, top, bot, chine, y0, y1, seams=(), steel=None, line=None, num=None, team=None, marks=(), nose=None, tail=(.05, 4., .86), ny=76, bones=('hips', 'chest', 'head'), sec=None, dorsal=0., paint=None):
@@ -1173,7 +1194,7 @@ class Flyer(Car):
                 seam(t, side.ink([list(q) for q in marks], .012))
             dots(t, y, z - (m - .055), .16, .009, smoothstep(np.abs(t.n[:, 0]), .3, .5) * t.soft(y - line[0]), '#9fb4c8')
             q = np.maximum(fl, 0)
-            t.paint('#02050a', t.band(z, m + .020, .046) * q * t.soft(y - line[0] + .05)); t.paint(t.ramp((y - line[0]) / (line[1] - line[0]), [(0, ICE1), (.5, ICE), (1, '#38a8e0')]), t.band(z, m + .020, .022) * q * t.soft(y - line[0]) * t.soft(line[1] - y))
+            t.paint('#02050a', t.band(z, m + .020, .046) * q * t.soft(y - line[0] + .05)); t.paint(t.ramp((y - line[0]) / (line[1] - line[0]), [(0, ICE1), (.5, ICE), (1, lit('#38a8e0'))]), t.band(z, m + .020, .022) * q * t.soft(y - line[0]) * t.soft(line[1] - y))
             if num:
                 t.paint(ICE1, side.text(s.number, num[:2], num[2], num[2] * .62, .17))
             if team:
@@ -1191,7 +1212,7 @@ class Flyer(Car):
 
         def fn(t):
             k = (t.z - b_(t.y)) / np.maximum(z(t.y) - b_(t.y), .02); u = t.y - y0
-            t.paint(t.ramp(k, [(-.1, '#ffffff'), (.04, ICE1), (.22, ICE), (.55, '#1c86c4'), (1, '#08223e')]))
+            t.paint(t.ramp(k, [(-.1, '#ffffff'), (.04, ICE1), (.22, ICE), (.55, lit('#1c86c4')), (1, lit('#08223e'))]))
             t.light(.5, t.band(u + t.z * .8, .9 * (y1 - y0) * .55 + .95, .07) + t.band(u + t.z * .8, .9 * (y1 - y0) * .55 + 1.09, .025), '#ffffff')
             for q in bows:
                 t.paint('#04070c', t.band(t.y, q, .030))
@@ -1274,4 +1295,4 @@ class Flyer(Car):
 
     def fx_set(s, end, **k):
         k.setdefault('R', .26); k.setdefault('back', 2); k.setdefault('dust', 5); k.setdefault('wall', 6); k.setdefault('arc', 1.7)
-        s.effects(end, cols=('#1c86c4', ICE, ICE1, '#ffffff'), **k)
+        s.effects(end, cols=(lit('#1c86c4'), ICE, ICE1, '#ffffff'), **k)
