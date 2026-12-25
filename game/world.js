@@ -51,13 +51,16 @@ float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 // Drawn like an animated film: light falls in a clear step, not in a slow grey fade; shadows keep their colour; a bright edge towards the light; a fine line of ink outside.
 const LIGHTS = THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = mix(smoothstep(.04, .3, dotNL) * (.74 + .26 * dotNL), dotNL, uSoft) * directLight.color;');
 const tone = { uKey: { value: new THREE.Color('#fff') }, uShade: { value: new THREE.Color('#556') } }; // light and shadow of the ground, set in setGround
-const FILM = (metal) => `{ vec3 n = normalize(normal), eye = normalize(vViewPosition), paint = diffuseColor.rgb; paint *= mix(1., .74, smoothstep(.45, .95, dot(paint, vec3(.3, .59, .11)))); // white cloth keeps its folds
+const RICH = { Tech: [1.75, 0.2], Myth: [1.12, 0.75] }; // colour strength of pale parts, and how deep metal is: steel keeps its blue, gold its depth
+const FILM = (metal) => `{ vec3 n = normalize(normal), eye = normalize(vViewPosition), paint = diffuseColor.rgb; ${metal ? 'vec3 deep = mix(vec3(1.), paint / max(max(paint.r, max(paint.g, paint.b)), .05), uRich.y); paint *= deep; outgoingLight *= deep;' : ''} paint *= mix(1., .74, smoothstep(.45, .95, dot(paint, vec3(.3, .59, .11)))); // white cloth keeps its folds
        float side = 1. - clamp(dot(eye, n), 0., 1.), high = smoothstep(-.1, .55, vAt.y / uTall);
       float d = dot(n, normalize(vec3(-.5, .62, .6))), step1 = smoothstep(.02, .2, d), step2 = smoothstep(.55, .95, d);
       vec3 shade = uShade * mix(vec3(1.), paint / max(max(paint.r, max(paint.g, paint.b)), .05), .35), film = paint * mix(shade, uKey, step1 * (.86 + .14 * step2)) * (.72 + .28 * high);
       vec3 shine = min(reflectedLight.directSpecular * .5 + reflectedLight.indirectSpecular * .55, vec3(.8));
       outgoingLight = ${metal ? 'mix(outgoingLight * (.55 + .5 * step1), paint * mix(shade, uKey * 1.25, step1), .45)' : 'film + shine + totalEmissiveRadiance'};
-      float rim = smoothstep(.66, .8, side) * smoothstep(-.1, .5, n.y * .7 + n.x * .5); outgoingLight += (paint * .8 + .12) * uKey * rim * .55; }`;
+      float rim = smoothstep(.66, .8, side) * smoothstep(-.1, .5, n.y * .7 + n.x * .5); outgoingLight += (paint * .8 + .12) * uKey * rim * .55;
+      float most = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), pale = 1. - smoothstep(.1, .7, 1. - min(outgoingLight.r, min(outgoingLight.g, outgoingLight.b)) / max(most, .001));
+      outgoingLight = max(vec3(0.), mix(vec3(dot(outgoingLight, vec3(.3, .59, .11))), outgoingLight, mix(1., uRich.x, pale))); }`;
 const pixel = { value: new THREE.Vector2() }; // the width of the ink line, in clip space
 function ink(o, u) {
   const src = o.material, line = new THREE.SkinnedMesh(o.geometry, new THREE.MeshBasicMaterial({ map: src.map, vertexColors: src.vertexColors, color: new THREE.Color('#3a2c40').multiplyScalar(0.55), side: THREE.BackSide }));
@@ -112,7 +115,7 @@ function dress(o, u, el, dark) {
   const live = !calm && kind !== 'glow' && kind !== 'face', q = o.skeleton?.boneInverses[0]?.elements, fit = { value: (q ? Math.hypot(q[0], q[1], q[2]) : 1) * u.uSize.value };
   o.material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uFit: fit, uTime: time, ...tone, uSoft: { value: 0.6 } });
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `uniform float uSoft; uniform vec3 uKey, uShade;\n${LIGHTS}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `uniform float uSoft; uniform vec2 uRich; uniform vec3 uKey, uShade;\n${LIGHTS}`);
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uFit;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBody = position * uFit; vAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade; uniform vec3 uGlow, uHue;\n${NOISE}\nvoid main() { ${THIN}
       float ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3);
@@ -126,11 +129,11 @@ function dress(o, u, el, dark) {
       if (uGone > 0.) outgoingLight += uGlow * 5. * smoothstep(-.09, 0., ash);
       #include <opaque_fragment>`);
   };
-  o.material.customProgramCacheKey = () => `m${kind === 'glow'}${live ? el : ''}`;
+  o.material.customProgramCacheKey = () => `m${kind === 'glow' ? kind : kind === 'metal' || kind === 'gem'}${live ? el : ''}`; // metal has a program of its own: with the same name the first one built would serve for both
 }
 async function raise(card) {
   const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = SPAN[role(card)] / Math.max(card.size[0], card.size[1] * 0.8, card.size[2] * 0.85);
-  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k } }, el = element(card);
+  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uRich: { value: new THREE.Vector2(...(RICH[card.deck] ?? [1, 0])) } }, el = element(card);
   const parts = [], lines = []; body.traverse((o) => { if (o.isMesh) parts.push(o); });
   const dark = shade(u); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) lines.push(ink(o, u)); }
   body.scale.setScalar(k); root.add(body);
