@@ -11,12 +11,12 @@ m = Wyrm('frostvane', 'Frostvane, Glacier Wyvern', deck='Dragon', attribute='WAT
 
 # ---------------------------------------------------------------- skeleton
 SP = np.array([(0, 3.05, .62), (0, 2.45, .50), (0, 1.85, .62), (0, 1.30, .92), (0, .80, 1.22), (0, .35, 1.42), (0, -.10, 1.56), (0, -.52, 1.74), (0, -.86, 2.02), (0, -1.02, 2.38), (0, -1.10, 2.72), (0, -1.30, 2.98)])
-SR = np.array([(.025, .025), (.07, .065), (.105, .10), (.15, .145), (.21, .215), (.30, .30), (.33, .35), (.36, .40), (.255, .27), (.180, .19), (.155, .165), (.150, .16)])
+SR = np.array([(.025, .025), (.07, .065), (.105, .10), (.15, .145), (.21, .215), (.31, .32), (.36, .40), (.42, .50), (.33, .36), (.25, .26), (.21, .22), (.20, .21)])
 m.bone('root', (0, 0, 0), (0, 0, .3))
 m.bone('hips', SP[5], SP[6], 'root'); m.bone('chest', SP[6], SP[7], 'hips')
 NECK = m.chain('neck', SP[7:12], 'chest')
 TAIL = m.chain('tail', SP[5::-1], 'hips')
-HO = A(0, -1.36, 3.05); fr = Frame(HO, .92, -12)
+HO = A(0, -1.36, 3.05); fr = Frame(HO, 1.24, -12)
 m.bone('head', SP[11], fr(0, .5, .1), NECK[-1]); m.bone('jaw', fr(0, -.12, -.06), fr(0, .7, -.10), 'head')
 HIP, KNEE, HOCK, TOE = A(.27, .36, 1.32), A(.44, -.10, .86), A(.44, .28, .40), A(.45, .06, .09)
 m.bone('thigh.L', HIP, KNEE, 'hips'); m.bone('shin.L', KNEE, HOCK, 'thigh.L'); m.bone('foot.L', HOCK, TOE, 'shin.L')
@@ -34,7 +34,9 @@ SK = Skin(spine_, leg_)
 def frost(t, c):
     """Silver keel down the back, and the sign on the shoulders."""
     y = (c.v * .5) % 1
-    w = (.155 - .10 * y) * 2.4 * sm(c.s, .02, .12)
+    w = (.92 - .34 * y) * sm(c.s, .0, .08)                                                    # a broad field of ice down the whole back
+    tip = sm(c.s + .03 * cos(c.aa * 5), .22, .14) * (c.k == 0)
+    t.paint(t.ramp(c.s, [(0, E['k3']), (.2, E['k1'])]), tip)
     k = (c.k == 0)
     e = (w - c.aa) * c.r
     t.shade(.8, t.band(e, .0, .028, .006) * k, '#2a0430')
@@ -96,8 +98,8 @@ wing(m, W, wing_skin((C1, C2, '#e8606a'), hem=E['k3'], over=ferns(E), veins=6), 
 head(m, fr, el=E, mask=E, snout=.92, high=1.0, cols=(C0, C1, C2, C3))
 IH = horn((C0, E['k0'], E['k1'], E['k2'], E['k3'], E['k3']), 7)
 for q in (1, -1):
-    for p, r in (([(.10, -.18, .21), (.14, -.42, .40), (.17, -.74, .58), (.20, -1.12, .68)], .062), ([(.19, -.20, .12), (.32, -.42, .20), (.42, -.68, .28), (.49, -.98, .30)], .050),
-                 ([(.22, -.18, -.02), (.36, -.34, -.04), (.45, -.54, -.06), (.52, -.76, -.10)], .040)):
+    for p, r in (([(.10, -.12, .22), (.15, -.40, .40), (.20, -.84, .44), (.26, -1.36, .30)], .070), ([(.19, -.18, .14), (.33, -.42, .24), (.44, -.76, .24), (.50, -1.10, .10)], .056),
+                 ([(.22, -.16, -.02), (.36, -.34, .02), (.46, -.58, .0), (.52, -.82, -.12)], .046)):
         m.add(curve_horn([fr(x * q, f, z) for x, f, z in p], r * fr.k, 12, 6).brush(IH), 'head')
 # the vane: a fan of three ice blades at the end of the tail
 for a, L in ((-34, .50), (0, .68), (34, .50)):
@@ -111,7 +113,7 @@ for a, L in ((-34, .50), (0, .68), (34, .50)):
 # ---------------------------------------------------------------- stance and movement
 FL, FR = ('thigh.L', 'shin.L', 'foot.L'), ('thigh.R', 'shin.R', 'foot.R')
 st = merge({0: {'hips': dict(rot=(2, 0, 0), loc=(0, .02, -.04)), 'neck1': (-4, 0, 6), 'neck2': (4, 0, 8), 'neck3': (8, 0, 6), 'neck4': (6, 0, 4), 'head': (4, 0, 2)}},
-           {0: {b: (0, 0, -7) for b in TAIL}}, {0: both('warm', 0, -4, 6)})[0]
+           {0: {b: (0, 0, -7) for b in TAIL}}, {0: {'jaw': (9, 0, 0), **both('warm', 0, -30, -3), **both('whand', 0, -8, 0)}})[0]
 st = {b: v['rot'] if set(v) == {'rot'} else v for b, v in st.items()}
 m.stance(st)
 
@@ -135,17 +137,17 @@ mv = lambda name, L, K, feet=FT, **k: move(m, name, L, K, feet, SOFT, **k)
 mv('idle', 90, merge({0: {}, 45: {'hips': dict(loc=(0, 0, -.045)), 'chest': (-2, 0, 0), 'jaw': (4, 0, 0), **neck(-2.2, 0, 5), **wings(-7, 4, 5)}, 90: {}}, wag(TAIL, {0: 0, 24: 1, 66: -1, 90: 0}, 4, 2, 0)), loop=True, step=3)
 
 ATT, HIT = 72, 38
-K = merge({0: {}, 16: {'hips': dict(loc=(0, .22, -.16), rot=(-9, 0, 0)), 'chest': (-10, 0, 0), **neck(-13, 0, 12), **wings(-24, -6, -8, 14), 'jaw': (0, 0, 0)},
-           25: {'hips': dict(loc=(0, .26, -.18), rot=(-11, 0, 0)), 'chest': (-12, 0, 0), **neck(-15, 0, 16), **wings(-30, -8, -10, 18), 'jaw': (6, 0, 0)},
-           31: {'hips': dict(loc=(0, -.34, -.20), rot=(6, 0, 0)), 'chest': (4, 0, 0), **neck(5, 0, -30), **wings(16, 6, 8, -12), 'jaw': (34, 0, 0)},
-           47: {'hips': dict(loc=(0, -.30, -.22), rot=(5, 0, 0)), 'chest': (4, 0, 0), **neck(4, 0, -28), **wings(8, 4, 5, -8), 'jaw': (32, 0, 0)}, 58: {'jaw': (4, 0, 0), **neck(-3, 0, 2)}, ATT: {}})
+K = merge({0: {}, 16: {'hips': dict(loc=(0, .22, -.16), rot=(-9, 0, 0)), 'chest': (-10, 0, 0), **neck(-13, 0, 12), **wings(-6, -4, -4, 10), 'jaw': (-6, 0, 0)},
+           25: {'hips': dict(loc=(0, .26, -.18), rot=(-11, 0, 0)), 'chest': (-12, 0, 0), **neck(-15, 0, 16), **wings(-9, -5, -5, 14), 'jaw': (6, 0, 0)},
+           31: {'hips': dict(loc=(0, -.34, -.20), rot=(6, 0, 0)), 'chest': (4, 0, 0), **neck(5, 0, -30), **wings(34, 8, 10, -20), 'jaw': (34, 0, 0)},
+           47: {'hips': dict(loc=(0, -.30, -.22), rot=(5, 0, 0)), 'chest': (4, 0, 0), **neck(4, 0, -28), **wings(26, 6, 8, -16), 'jaw': (32, 0, 0)}, 58: {'jaw': (4, 0, 0), **neck(-3, 0, 2)}, ATT: {}})
 fly(K, SH, 30, at_pose(m, K[31], 'head', fr(0, .95, -.08)), (0, -6.1, .75), 8, 1.3, .15, 1.15, .34)
 show(K, 'fx_ice', (HIT - 1, (.7, .1, .7), off((0, -6.1, 0))), (HIT + 4, 1.08, off((0, -6.1, 0))), (HIT + 7, 1, off((0, -6.1, 0))), (HIT + 20, 1, off((0, -6.1, 0))), (HIT + 27, (1, .02, 1), off((0, -6.1, 0))))
 show(K, 'fx_ring', (HIT, .4, off((0, -6.1, .03))), (HIT + 9, 1.9, off((0, -6.1, .03))), (HIT + 14, (2.1, 1, 2.1), off((0, -6.1, -.05))))
 mv('attack', ATT, K, hit=HIT)
 
 DEF = 66
-K = merge({0: {}, 13: {'hips': dict(loc=(0, .10, -.34), rot=(5, 0, 0)), 'chest': (6, 0, 0), **neck(5, 0, 8), **wings(26, 12, 14, -26)}, 46: {'hips': dict(loc=(0, .10, -.36), rot=(5, 0, 0)), 'chest': (6, 0, 0), **neck(5, 0, 8), **wings(26, 12, 14, -28)}, DEF: {}})
+K = merge({0: {}, 13: {'hips': dict(loc=(0, .10, -.34), rot=(5, 0, 0)), 'chest': (6, 0, 0), **neck(5, 0, 8), **wings(54, 14, 18, -36)}, 46: {'hips': dict(loc=(0, .10, -.36), rot=(5, 0, 0)), 'chest': (6, 0, 0), **neck(5, 0, 8), **wings(54, 14, 18, -38)}, DEF: {}})
 for i in range(5):
     a = math.radians((i - 2) * 24); p = (2.75 * sin(a), .55 - 2.75 * cos(a), 0); q = 9 + 2 * abs(i - 2)
     show(K, f'fx_wall{i}', (q, (.6, .05, .6), off(p)), (q + 5, 1.06, off(p)), (q + 8, 1, off(p)), (46, 1, off(p)), (53, (1, .02, 1), off(p)))
@@ -153,9 +155,9 @@ mv('defend', DEF, K, guard=(15, 46))
 
 SUM = 66
 air = {k: {0: None, 20: None, 25: (0, 0, 0)} for k in (FL, FR)}
-K = merge({0: {'root': dict(loc=(0, 1.6, 4.2)), **wings(-34, -8, -8), 'thigh.L': (18, 0, 0), 'thigh.R': (18, 0, 0), **neck(4)}, 9: {'root': dict(loc=(0, .8, 2.3)), **wings(26, 8, 10), 'thigh.L': (20, 0, 0), 'thigh.R': (20, 0, 0)},
-           17: {'root': dict(loc=(0, .3, .95)), **wings(-26, -8, -8), 'thigh.L': (-10, 0, 0), 'thigh.R': (-10, 0, 0), **neck(-4)}, 24: {'root': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, 0, -.06)), **wings(14, 6, 6)}, 29: {'root': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, .03, -.36), rot=(6, 0, 0)), **wings(20, 8, 8), **neck(8, 0, 4)},
-           42: {'hips': dict(loc=(0, .06, .02), rot=(-6, 0, 0)), 'chest': (-8, 0, 0), **neck(-7, 0, -16), 'jaw': (30, 0, 0), **wings(-26, -10, -10, 8)}, 52: {'hips': dict(loc=(0, .06, 0), rot=(-6, 0, 0)), 'chest': (-7, 0, 0), **neck(-7, 0, -14), 'jaw': (26, 0, 0), **wings(-24, -9, -9, 8)}, SUM: {}})
+K = merge({0: {'root': dict(loc=(0, 1.6, 4.2)), **wings(-8, -6, -6), 'thigh.L': (18, 0, 0), 'thigh.R': (18, 0, 0), **neck(4)}, 9: {'root': dict(loc=(0, .8, 2.3)), **wings(54, 8, 10), 'thigh.L': (20, 0, 0), 'thigh.R': (20, 0, 0)},
+           17: {'root': dict(loc=(0, .3, .95)), **wings(0, -6, -6), 'thigh.L': (-10, 0, 0), 'thigh.R': (-10, 0, 0), **neck(-4)}, 24: {'root': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, 0, -.06)), **wings(42, 6, 6)}, 29: {'root': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, .03, -.36), rot=(6, 0, 0)), **wings(46, 8, 8), **neck(8, 0, 4)},
+           42: {'hips': dict(loc=(0, .06, .02), rot=(-6, 0, 0)), 'chest': (-8, 0, 0), **neck(-7, 0, -16), 'jaw': (30, 0, 0), **wings(-6, -6, -6, 8)}, 52: {'hips': dict(loc=(0, .06, 0), rot=(-6, 0, 0)), 'chest': (-7, 0, 0), **neck(-7, 0, -14), 'jaw': (26, 0, 0), **wings(-4, -5, -5, 8)}, SUM: {}})
 show(K, 'fx_ring', (24, .5, off((0, .1, .03))), (34, 2.2, off((0, .1, .03))), (40, (2.5, 1, 2.5), off((0, .1, -.05))))
 for i, n in enumerate(('fx_ice', 'fx_ice2', 'fx_wall0', 'fx_wall4')):
     p = [(1.5, .9, 0), (-1.5, .8, 0), (1.3, -1.2, 0), (-1.4, -1.1, 0)][i]

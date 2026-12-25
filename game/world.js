@@ -309,7 +309,7 @@ export function createWorld(canvas) {
     fragmentShader: '#include <common>\nuniform sampler2D map; uniform float power; uniform mat3 turn; varying vec3 vWay; void main(){ gl_FragColor = vec4(texture2D(map, equirectUv(normalize(turn * vWay))).rgb * power, 1.); }' }));
   dome.frustumCulled = false; dome.renderOrder = -1000; dome.visible = false; scene.add(dome);
   // Lamps and the like at the front corners would stand before the cards there, for the camera sits low: at the near edge they are only low lights in the floor.
-  const FLAT = new Set(['topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse']); // these were built low in front from the start
+  const FLAT = new Set(['topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse', 'puppet', 'hero', 'kitchen']); // these were built low in front from the start
   function clearFront(o) {
     const at = o.geometry.attributes.position, v = V(), back = o.matrixWorld.clone().invert();
     for (let i = 0; i < at.count; i++) { v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); if (v.z > 8.3 && v.z < 13.2 && Math.abs(v.x) < 10 && v.y > 0.1) { v.y = 0.1 + (v.y - 0.1) * 0.12; v.applyMatrix4(back); at.setXYZ(i, v.x, v.y, v.z); } }

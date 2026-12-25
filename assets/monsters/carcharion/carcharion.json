@@ -13,22 +13,22 @@
   "lore": "It circles a ship three times before it judges. No crew has ever asked what the fourth circle is for.",
   "model": "carcharion.glb",
   "art": "carcharion_art.png",
-  "tris": 28990,
+  "tris": 28758,
   "bones": 25,
   "size": [
     2.35,
-    4.05,
-    1.8
+    3.67,
+    1.74
   ],
   "min": [
     -1.2,
-    -1.75,
-    0.5
+    -1.32,
+    0.82
   ],
   "max": [
-    1.15,
-    2.3,
-    2.3
+    1.14,
+    2.35,
+    2.56
   ],
   "clips": {
     "idle": {

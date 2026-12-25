@@ -42,7 +42,9 @@ def rock(sk):
         base(t)
         c = sk.where(t)
         up = t.soft((c.belly * pi - c.aa) * c.r - .012, .008)
-        strata(t, None, np.where(c.belly < 1, up, 1.))
+        # on the trunk the layers run lengthwise: from the flank up to one broad field along the back; the legs stay calm
+        lie = np.interp(c.aa, [0, .42, .80, 1.25, 1.7, 2.3], [1.70, 1.60, 1.40, 1.05, .62, .20]) + .10 * cos(c.s * 9) * sm(c.aa, .2, .6)
+        strata(t, np.where(c.k == 0, lie, .50 + .10 * sm(t.wz, 0, 1)), np.where(c.belly < 1, up, 1.))
         r, rim, n = tiles(t, c.aa * c.N / (2 * pi), c.v, 3)
         k = t.soft((1 - c.aa / pi) - .45 + (n - .5) * .3, .02) * c.edge
         t.shade(.38, rim * k, '#3a0424').light(.12, sm(r, .55, .95) * k, '#ffd2a0').raise_(.009, r * k)
@@ -56,7 +58,7 @@ ft = dict(r=.092, L=.17, claw_l=.15, spread=30, back=False, cl=(E['deep'], '#7a4
 beast(m, SP, SR, [TAIL[2], TAIL[1], TAIL[0], 'hips', 'chest', 'neck', 'neck'],
       [dict(name='h', pts=HL, r=[(.21, .25), (.20, .25), (.145, .16), (.125, .14), (.105, .105), (.105, .105)], foot=ft, n=(1, -.2, .3), scales=9),
        dict(name='f', pts=FL_, r=[(.21, .24), (.20, .23), (.150, .155), (.130, .135), (.110, .11), (.11, .11)], foot=ft, n=(1, -.2, .3), scales=9)],
-      rock, scales=14, belly=.74, tris=10500, voxel=.030, extra=[ball((.17, .22, .22), 14, 10).move(q * .28, -.24, 1.24) for q in (1, -1)])
+      rock, scales=14, belly=.74, tris=9000, voxel=.030, extra=[ball((.17, .22, .22), 14, 10).move(q * .28, -.24, 1.24) for q in (1, -1)])
 
 
 def face(t, x, f, z):
@@ -66,10 +68,10 @@ def face(t, x, f, z):
     t.paint(INK, sm(d, .125, .095))
 
 
-head(m, fr, el=E, wide=1.16, high=1.0, snout=1.22, over=face, brow=1.5, tris=4000, throat=(E['k0'], E['k1'], E['k2']))
+head(m, fr, el=E, wide=1.16, high=1.0, snout=1.22, over=face, brow=1.5, tris=3400, throat=(E['k0'], E['k1'], E['k2']))
 
 # ---------------------------------------------------------------- the cliff: one slab behind the brow, its horns, a boulder on the tail
-o = fr(0, -.16, .06); up_ = unit(fr.dir(0, -.86, .72)); fw = unit(fr.dir(0, .72, .86))
+o = fr(0, -.10, .16); up_ = unit(fr.dir(0, -1.0, .28)); fw = unit(fr.dir(0, .28, 1.0))
 OUT = [(-.26, -.10), (-.52, .02), (-.70, .22), (-.72, .42), (-.60, .55), (-.44, .57), (-.38, .74), (-.24, .84), (.0, .86), (.24, .84), (.38, .74), (.44, .57), (.60, .55), (.72, .42), (.70, .22), (.52, .02), (.26, -.10)]
 g = plate(OUT, .15, .09, 6, 4, sharp=180)
 g.v[:, 1] += .62 * np.abs(g.v[:, 0]) ** 2.1 - .16 * sm(g.v[:, 2], .35, .9)                     # it folds back at the sides and curls up at the rim
