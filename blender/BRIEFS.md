@@ -619,6 +619,71 @@ Clips as always; `summon` (1.8 to 2.2 s) begins curled round that ring of light 
 - **ultimax** "Ultimax, Final Stage". Arcade, THUNDER, level 8, 3000 / 2300, ranged, 3.7 m. Glitchara and Hiscorion: the last boss as a hero: long coat of cyan light panels over dark armour, a visor with two eyes of pixels, six floating cubes that form wings, then a cannon, then a blade.
   Attack: the cubes form a cannon, one wide beam. (burns the rival when it comes)
 
+# Seventh wave: one more for every deck, so that no card is held more than three times
+
+As in 2009 a deck may hold three copies of a card. With one more monster (Fish, Sports and Candy: two) every deck keeps to that. Everything said for the fifth wave holds
+here too: these are the cards a player sees most often, they must be as good as the aces. Look at the `_art.png` of the whole deck and at the fused ones first: the bar
+has risen. The new silhouette must differ from every monster of the deck. Adults of 7 to 8 heads, faces closed by mask or helmet, a real person's posture; smooth, calm, round big
+forms, fine detail on them; no large plain area, nothing raw. All designs, names and texts stay our own. The effect (last words) should show in the picture and in the attack.
+
+## Dragon, crimson red
+- **oriflam** "Oriflam, Banner Wyvern". FIRE, level 4, 1600 / 1400, melee, small, 1.8 m. A slender young wyvern standing upright on two legs, proud like a herald; its wing skins are red and gold banners with long
+  swallow tails that stream even without wind, a crest like a plume, a gold collar with a seal. Attack: one beat unrolls the banners, it dives in a red spiral. Defend: wraps itself in the banners. (draws a card when summoned)
+
+## Magician, violet
+- **candelorn** "Candelorn, Keeper of the Last Candle". FIRE, level 4, 1700 / 1500, ranged, small, 1.95 m. A tall mage in a heavy violet coat with a cape of poured wax that runs over the shoulders in smooth drops and folds; in the high
+  collar no face, only a calm candle flame; a staff that is a candelabrum of five arms. Attack: the five flames leave the staff one after the other. Defend: the wax rises and closes like a bell. (draws a card when it falls)
+
+## Fish, ocean blue
+- **pagurix** "Pagurix, Wreck Hermit". WATER, level 3, 900 / 2100, melee, small, 1.5 m. A hermit crab whose house is the carved stern of an old ship: lit windows, a lantern, a little balcony, shells and rope; one great smooth
+  claw as a door, one small one. Attack: runs sideways, the great claw comes down like a hammer. Defend: draws back, the claw shuts, the windows go dark one by one. (when turned over: draws a card)
+- **cyanelle** "Cyanelle, Veil of the Current". WATER, level 4, 1600 / 1500, ranged, small, 1.9 m. A dancer of the deep: a glassy bell of a jellyfish as hat and mask in one, with lights inside, blue plate on the body, a coat of long
+  veils and tentacles in layers that float as if under water. Attack: turns, the veils whip and leave a ring of light. Defend: the bell widens to a dome. (you gain life when summoned)
+
+## Tech, black or white with light lines
+- **falkrin** "Falkrin, Drone Falconer". WIND, level 4, 1700 / 1300, ranged, small, 1.9 m. A black android in a long smooth split coat, white collar shell, a closed helmet with one line of light; on the raised forearm sits a white falcon
+  machine of few curved shells. Attack: throws the arm, the falcon goes out, strikes and returns. Defend: the falcon spreads its wings into a wall of light. (burns the rival when it hurts)
+
+## Sports, orange
+- **halcyra** "Halcyra, Rink Duellist". WATER, level 4, 1700 / 1300, melee, small, 1.85 m. A figure skater in orange and white full-body armour cloth with crystals along the seams, a half skirt of layered blades like ice, a kingfisher mask with
+  a long smooth crest, skates of clear ice. Attack: glides in a curve, a triple turn, the blade draws a line of ice. Defend: a spin, ice rises round her. (draws a card when it wins)
+- **grappolin** "Grappolin, Masked Baron of the Ring". EARTH, level 3, 1200 / 2000, melee, small, 1.9 m. A mighty wrestler, all covered: laced full mask with a badger's stripes, padded armour in orange, white and black, a short heavy cape with fur collar, a
+  champion's belt as large as a shield, taped forearms. Attack: charge, both arms, throws himself. Defend: arms crossed behind the belt, ropes of light spring up. (when turned over: the rival's strongest cannot attack)
+
+## Myth, gold
+- **petasyr** "Petasyr, Runner of the Four Winds". WIND, level 4, 1700 / 1200, melee, small, 1.85 m. A messenger of the temples: broad round traveller's helmet with two small wings, smooth closed mask, short cloak that lifts in the wind, white and gold armour
+  light enough to run in, winged greaves, a staff with a ribbon that never touches the ground. Attack: runs on the air, three steps, strikes in passing. Defend: whirls the staff to a disc of wind. (draws a card when summoned)
+
+## Undead, jade
+- **cairnhound** "Cairnhound, Warden of the Barrow". DARK, level 4, 1800 / 1000, melee, small, 1.5 m at the shoulder. A great lean hound under old jade armour plates grown over with moss, a helmet with a closed snout, a jade fire behind the ribs, a chain with a
+  grave lamp at the neck, a mane like smoke cloth. Not skullip: tall, noble, armoured. Attack: a long leap, the fire pours out of the helmet. Defend: digs in, standing stones rise. (when it falls: the rival loses a card)
+
+## Garden, leaf green
+- **nymphaedra** "Nymphaedra, Lotus Warden". WATER, level 3, 1000 / 2100, melee, small, 1.9 m. A guard of the ponds in smooth green plate like leaves, a helmet of a closed lotus bud with a gold slit, a skirt of white-green petals, a lily pad as large as herself as
+  shield, a spear with a bud of light; stands on a floating pad. Attack: the bud opens, the spear thrusts. Defend: the pad turns up, drops of water run off. (when turned over: you gain 1000 life)
+
+## Dino, chestnut brown
+- **cornuphon** "Cornuphon, Horn of the Herd". WIND, level 4, 1700 / 1400, ranged, small, 2.0 m. An upright crested dinosaur whose long hollow crest is a war horn bound with turquoise and gold, a woven mantle, painted signs on a smooth hide, big calm
+  body, small clever hands with a drum. Attack: breathes in, the horn sounds, rings of dust and sound roll out. Defend: the sound stands round it like a wall. (your others get stronger)
+
+## Shadow, midnight indigo
+- **kasaguro** "Kasaguro, Blade in the Rain". WATER, level 4, 1800 / 1000, melee, small, 1.9 m. A wandering swordsman under a wide lacquered straw hat that hides everything but two eyes of light, a cape of indigo reeds in layers, an oiled-paper umbrella in one hand, a
+  long blade hidden in its handle, vermilion cord. Rain falls only around him. Attack: closes the umbrella, one draw, one cut, the rain stops for a moment. Defend: opens the umbrella. (when turned over: burns the rival)
+
+## Candy, pastel pink
+- **licorath** "Licorath, Ribbon Rake". DARK, level 4, 1700 / 1300, melee, small, 1.85 m. A lean duellist wound in smooth black and pink liquorice ribbons that form coat, sash and high boots, a wide hat of a coiled ribbon, closed mask, a whip-blade of
+  twisted liquorice. Attack: the ribbon lashes in a figure of eight. Defend: the ribbons wind to a cocoon. (gains ATK when it wins)
+- **bonbaron** "Bonbaron, Lord of the Gilded Box". EARTH, level 6, 2300 / 1900, melee, medium, 2.8 m. A stately baron in armour of dark glazed chocolate with pink icing ornaments, a cape of pleated gold foil and pink paper, a crown-like hat shaped as a praline, a
+  closed mask with a curled moustache, a cane with a ruby drop. Attack: the cane draws a box of light round the enemy, he snaps his fingers, it bursts. Defend: the foil folds round him. (destroys a rival monster with 1600 ATK or less when summoned)
+
+## Clockwork, polished copper
+- **carillette** "Carillette, Music-Box Dancer". LIGHT, level 4, 1700 / 1300, melee, small, 1.85 m. A clockwork dancer on a round music-box plate: a skirt of overlapping copper leaves cut like cogs, slim jointed limbs in polished copper and ivory enamel, a smooth porcelain
+  mask, a comb of steel tongues as a fan in each hand, a key turning in the back. Attack: a pirouette, the fans cut, notes of light fly. Defend: the lid of the box closes round her. (your others get stronger)
+
+## Arcade, bright cyan
+- **tiltaron** "Tiltaron, Silver-Ball Knight". THUNDER, level 4, 1800 / 1100, melee, small, 1.9 m. A knight from a pinball table: cyan and white armour with round bumpers that light up as shoulders and knees, a helmet with a score window as visor, two flippers as short blades, a
+  great chrome ball that rolls round him. Attack: flips the ball up and strikes it with both blades, it bounces twice. Defend: bumpers light up in a ring. (burns the rival when it wins a battle)
+
 ## Delivery
 
 1. Work on one monster at a time, start to finish, in rounds: silhouette, head, layers, colour, animation, effects, card art.
