@@ -1,0 +1,62 @@
+{
+  "slug": "alarin",
+  "name": "Alarin, Wing Form",
+  "lore": "The tower was burning and the stairs were gone. Those who jumped remember only a shadow with four edges, and that the ground came slowly.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "form",
+  "accent": "#ff3d98",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1900,
+  "reach": 3.2,
+  "model": "alarin.glb",
+  "art": "alarin_art.png",
+  "tris": 48664,
+  "bones": 53,
+  "size": [
+    1.7,
+    1.45,
+    2.26
+  ],
+  "min": [
+    -0.92,
+    -0.56,
+    0.0
+  ],
+  "max": [
+    0.78,
+    0.89,
+    2.27
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.567,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

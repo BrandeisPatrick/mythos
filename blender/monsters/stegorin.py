@@ -7,7 +7,7 @@ import dino
 from dino import *
 
 m = Dino('stegorin', 'Stegorin, Ridge Warden', role='small', attribute='EARTH', level=3, atk=1200, defense=2000, accent='#e0801e', range='melee', reach=3.0,
-         lore='Every plate on his back keeps the colour of one evening. Armies have read them from below, and gone home by the longer road.')
+         lore='His plates are older than the ridge: in each of them a fern still stands as on the morning when the resin closed over it. Armies have read them from below, and gone home by the longer road.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -37,7 +37,7 @@ gape = Limb([(0, -1.10, .752), (0, -1.30, .718), (0, -1.52, .672)], [(.055, .012
 trunk = [shape, upper]
 body = Body(shape, upper, *two(*hind.prims, *fore.prims, cheek, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -.90, .80) - p) @ unit(V(0, 1, .1))
-parts = skin(body, .046, [(.0145, (-.3, -1.7, .5), (.3, -.70, 1.1), cut), (.024, (0, .0, -.05), (.6, .60, .17)), (.024, (0, -.7, -.05), (.6, -.25, .15))], tau=.035,
+parts = skin(body, .054, [(.0165, (-.3, -1.7, .5), (.3, -.70, 1.1), cut), (.028, (0, .0, -.05), (.6, .60, .17)), (.028, (0, -.7, -.05), (.6, -.25, .15))], tau=.035,
              rigid=[('head', lambda p: smoothstep(cut(p), -.03, .10))])
 jaw = Limb([(0, -1.04, .768), (0, -1.18, .738), (0, -1.32, .702), (0, -1.45, .668)], [(.066, .024, .042), (.056, .018, .032), (.038, .015, .024), (.018, .012, .013)], k=.02, bones=['jaw'], up=(0, -.2, 1))
 jparts = skin(Body(jaw, Limb([(0, -1.10, .775), (0, -1.40, .694)], [(.036, .014, .012), (.016, .008, .01)], k=.012, bones=['jaw'], cut=True)), .0135, tau=.03)
@@ -87,20 +87,17 @@ fore.add()
 KITE = np.array([(0, 1), (.13, .84), (.27, .58), (.345, .34), (.31, .12), (.19, -.05), (-.15, -.05), (-.27, .12), (-.335, .34), (-.29, .58), (-.17, .84)], float)
 
 
-def sun(H):
+def pane(H, seed):
+    """A plate of amber: bright in its heart, dark at rim and root, and in the great ones a frond of fern."""
     def fn(t):
         x, z = t.x / H, t.y / H
         o = np.interp(z, [-.05, .12, .34, .58, .84, 1.0], [.19, .30, .34, .28, .15, .0])
-        rim = (o - np.abs(x)) * H                                              # metres from the edge, about
-        d = np.hypot(x * 1.25, z - .10)
-        t.paint(t.ramp(d, [(.0, CREAM), (.16, OCHRE), (.36, '#c8541f'), (.60, BRICK), (.95, '#6d2013')]))
-        a = np.arctan2(x, z + .25)
-        ray = np.cos(a * 21)
-        t.shade(.30, smoothstep(ray, .1, 1) * smoothstep(d, .18, .4), '#4a100a').raise_(.003, smoothstep(-ray, -.5, .8))
-        t.paint(CREAM, t.band(d, .47, .030, .006) * .9)
-        t.paint(UMBER, 1 - smoothstep(rim, .010, .026))
-        t.paint(UMBER, 1 - smoothstep(z, -.02, .10))
-        t.light(.18, np.exp(-((rim - .035) / .012) ** 2), '#ffd9a0')
+        rim = np.clip((o - np.abs(x)) / .15, 0, 1) * np.clip((1 - z) / .22, 0, 1)
+        heart = smoothstep(rim, 0, 1) * (.50 + .50 * smoothstep(z, .02, .55))
+        big = H > .30
+        amber(t, heart, t.x, t.y, H * .8, seed, cut_in(fern(t.x + .05 * H * (z ** 2), t.y - .06 * H, H * .84, H * .20), H * .035) if big else None, .8 if big else 0)
+        t.paint(UMBER, 1 - smoothstep((o - np.abs(x)) * H, .008, .020)).paint(UMBER, 1 - smoothstep(z, -.02, .07))
+        t.raise_(.006, smoothstep(rim, 0, .5))
     return fn
 
 
@@ -120,7 +117,7 @@ for i in range(N):
     g.v = g.v @ F.T + c + U * (up - .030) + V(sg * (.035 + .05 * H), 0, 0)
     g.dense = 1.5
     b = min(('neck', 'chest', 'hips', *tail), key=lambda b: np.linalg.norm((m.bones[b][0] + m.bones[b][1]) / 2 - c) if b != 'neck' or s < .5 else 9)
-    m.add(g.brush(sun(H)), b)
+    m.add(g.use('gem').brush(pane(H, i)), b)
 BONEY = ('#4a3426', '#b08a5c', '#fff3d6')
 for p, q, b in (((.04, 1.93, .82), (.30, 2.10, .98), 'tail5'), ((.03, 2.17, .84), (.25, 2.45, 1.00), 'tail5')):
     p, q = V(*p), V(*q)

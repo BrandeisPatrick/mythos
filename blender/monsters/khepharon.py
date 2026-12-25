@@ -86,13 +86,13 @@ for i in range(2):
 wings = lambda up=0, back=0: {**both('wing1', 0, -up, back), **both('wing2', 0, -up * .4, back * .4)}
 cases = lambda o, r=0: {**both('case1', r, 0, o), **both('case2', 0, 0, o * .3)}
 arms = lambda up, el, w=0: {**both('ua', -up, 0, w), **both('la', -el, 0, 0)}
-m.stance({'head': (6, 0, 6), 'chest': (0, 0, 3), **wings(26, 10), **cases(10)})
+m.stance({'head': (6, 0, 6), 'chest': (0, 0, 3), **wings(46, -20), **cases(10)})
 m.clip('idle', 110, {0: {}, 55: {'body': dict(loc=(0, 0, .03)), 'chest': (-2, 0, -2), 'head': (2, 0, -9), **wings(5, 3), **cases(4), **arms(5, 4)}, 110: {}}, loop=True)
 ATT, HIT = 88, 48
 CALL = {'body': dict(loc=(0, .10, .10), rot=(-7, 0, 0)), 'chest': (-8, 0, 0), 'head': (4, 0, -6), **wings(10, 6), **cases(20, 8), **arms(34, 18, 16)}
-JUDGE = {'body': dict(loc=(0, -.22, -.10), rot=(9, 0, 0)), 'chest': (10, 0, 0), 'head': (-8, 0, -6), **wings(-34, -30), **cases(2, -4), **arms(6, -26, -10)}
+JUDGE = {'body': dict(loc=(0, -.22, -.10), rot=(9, 0, 0)), 'chest': (10, 0, 0), 'head': (-8, 0, -6), **wings(-50, 0), **cases(2, -4), **arms(6, -26, -10)}
 fx = {}
-T_ = A(0, -6.2, 0)
+T_ = A(0, -5.2, 0)
 for i in range(3):
     f0 = 34 + 2 * i
     show(fx, f'fx_swirl{i}', (f0, (1.2, 1.2, .1), to(T_)), (f0 + 9, (1, 1, 1), to(T_), (0, 0, 80)), (HIT + 10, (1.05, 1.05, .85), to(T_), (0, 0, 150)), (HIT + 19, (1.6, 1.6, .05), to(T_), (0, 0, 210)))
@@ -103,7 +103,7 @@ for i in range(2):
     show(fx, f'fx_grain{i}', (HIT, .3, to(T_ + A(0, 0, 1))), (HIT + 9, 1.5, to(T_ + A(0, 0, 1.7))), (HIT + 20, 1.9, to(T_ + A(0, 0, 1))), (HIT + 25, .05, to(T_)))
 m.clip('attack', ATT, merged({15: CALL, 30: CALL, 42: JUDGE, 62: JUDGE}, fx), hit=HIT)
 DEF, GA, GB = 68, 14, 51
-COVER = {'body': dict(loc=(0, .14, -.18), rot=(2, 0, 0)), 'chest': (4, 0, 0), 'head': (-4, 0, -4), **both('wing1', 0, 58, -92), **both('wing2', 0, 10, -40), **cases(6), **arms(6, 10, -14)}
+COVER = {'body': dict(loc=(0, .14, -.18), rot=(2, 0, 0)), 'chest': (4, 0, 0), 'head': (-4, 0, -4), **both('wing1', 0, 78, -62), **both('wing2', 0, 10, -40), **cases(6), **arms(6, 10, -14)}
 COV2 = {**COVER, 'body': dict(loc=(0, .30, -.26), rot=(2, 0, 0))}
 fx = {}
 SPT = A(0, -2.45, 1.95)
@@ -111,7 +111,7 @@ show(fx, 'fx_sun', (GA - 1, .3, to(SPT), (0, 0, 0)), (GA + 6, 1.05, to(SPT), (0,
 show(fx, 'fx_wave2', (8, .5, to((0, 0, .02))), (15, 1.4, to((0, 0, .02))), (25, (1.8, 1.8, .5), to((0, 0, .02))), (29, (2, 2, .03), to((0, 0, .02))))
 m.clip('defend', DEF, merged({GA: COVER, 29: COVER, 32: COV2, 40: COVER, GB: COVER}, fx), guard=(GA, GB))
 SUM = 66
-TOMB = {'body': dict(loc=(0, .10, -.55), rot=(8, 0, 0)), 'chest': (16, 0, 0), 'head': (14, 0, -6), **both('wing1', 0, 66, 50), **both('wing2', 0, 10, 40), **cases(-14, -6), **arms(-24, 34, -26)}
+TOMB = {'body': dict(loc=(0, .10, -.55), rot=(8, 0, 0)), 'chest': (16, 0, 0), 'head': (14, 0, -6), **both('wing1', 0, 86, 80), **both('wing2', 0, 10, 40), **cases(-14, -6), **arms(-24, 34, -26)}
 RISEN = {'body': dict(loc=(0, .0, .12), rot=(-6, 0, 0)), 'chest': (-7, 0, 0), 'head': (3, 0, -6), **wings(8, -4), **cases(22, 8), **arms(26, 6, 26)}
 fx = {}
 for i in range(3):
@@ -119,5 +119,7 @@ for i in range(3):
 show(fx, 'fx_wave3', (26, .6, to((0, 0, .02))), (34, 1.4, to((0, 0, .02))), (45, (1.9, 1.9, .5), to((0, 0, .02))), (50, (2.1, 2.1, .03), to((0, 0, .02))))
 m.clip('summon', SUM, merged({0: TOMB, 15: TOMB, 36: RISEN, 49: RISEN}, fx))
 
+grow(m, 1.2)
+
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=12, yaw=24, pitch=3, zoom=1.06), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='attack', frame=12, yaw=18, pitch=3, zoom=1.0), ao=0 if '--draft' in sys.argv else .5)

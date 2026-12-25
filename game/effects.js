@@ -38,7 +38,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Egypt
   khepsol: 'stand hard', selkarth: 'flip kill 1800', akridos: 'come drop', mantepher: 'stand double', libelunet: 'flip draw 1', vespharia: 'hurt burn 300', papyrath: 'come draw 1', khepharon: 'main grow 500 life 500',
   // Norse
-  skvaldur: 'flip draw 1', hrafnor: 'hurt drop', ambolt: 'stand hard', skjalda: 'fall heal 700', attefax: 'stand double', vargrim: 'win grow 300', hrimgard: 'come tire', verdorm: 'main weaken 500 rest',
+  skaldvegg: 'stand hard', skvaldur: 'flip draw 1', hrafnor: 'hurt drop', ambolt: 'fall heal 700', attefax: 'stand double', vargrim: 'win grow 300', steinbjorn: 'come tire', himmelhorn: 'come heal 800', verdorm: 'come weaken 500', drakhavn: 'main weaken 500 rest',
   // Puppy
   barrowick: 'stand hard', fennock: 'come draw 1', delvern: 'flip return', kinaro: 'stand double', hallmar: 'fall heal 600', tocsin: 'stand aura 200', brunstock: 'come tire', aldermast: 'main grow 600 rest',
   // Trooper
@@ -51,7 +51,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
-  mantissa: 'main kill 2000 life 1000', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
+  mantissa: 'main kill 2000 life 1000', skjalda: 'fall heal 700', hrimgard: 'come tire', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
   inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));

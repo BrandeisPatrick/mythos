@@ -802,6 +802,25 @@ def dye(t, on):
     return M()
 
 
+def grow(m, k):
+    """Makes a finished monster k times larger, painting, bones and movement together. Call it after the last clip."""
+    m.bones = {n: (h * k, t * k, p) for n, (h, t, p) in m.bones.items()}
+    for g in m.parts:
+        g.v = g.v * k; g.p0 = g._p0() * k
+        if g.art:
+            g.art = scaled(g.art, (0, 0, 0), k)
+    big = lambda v: tuple(np.asarray(v, float) * k)
+    for pose in [m._stance] + [p for c in m.clips.values() for p in c['keys'].values()]:
+        for q in pose.values():
+            if 'loc' in q:
+                q['loc'] = big(q['loc'])
+    for c in m.clips.values():
+        c['ik'] = {n: {f: v if np.isscalar(v) else big(v) for f, v in t.items()} for n, t in c['ik'].items()}
+    for n, (b, follow, at) in m._ik.items():
+        m._ik[n] = (b, follow, at if at is None else big(at))
+    return m
+
+
 def merged(keys, extra):
     """Two key tables in one."""
     out = {f: dict(p) for f, p in keys.items()}
@@ -900,26 +919,35 @@ class Insect(Quad):
             s.add(h.brush(fn))
         return s
 
-    def visage(s, C, k, bone='head', brow=True, feel=1.0, eye=EYE, back=0.0):
-        """The face of the family's insects: a smooth shield of lapis with a golden mask, long kohl eyes, a sun on the brow, two feelers. Height about .9 k."""
+    def visage(s, C, k, bone='head', brow=True, feel=1.0, eye=EYE, w=1.0, jw=1.0, jl=1.0, eb=1.0, es=1.0, dome=False, jaws=False):
+        """The face of the family's insects: a smooth shield of lapis with a golden mask, long kohl eyes, a sun on the brow, two feelers. Height about .9 k.
+        w: width of the skull; jw, jl: width and length of the lower face; eb: size of the eye bulges; es: of the eyes; dome: eyes as round inlaid domes; jaws: two pincers."""
         C = A(*C)
         q = lambda x, y, z: C + A(x, y, z) * k
-        P_ = [ball((.40 * k, .34 * k, .36 * k), 30, 20).move(*C), ball((.20 * k, .22 * k, .30 * k), 20, 14).move(*q(0, -.14, -.24))]
+        P_ = [ball((.40 * k * w, .34 * k, .36 * k), 30, 20).move(*C), ball((.20 * k * jw, .22 * k, .30 * k * jl), 20, 14).move(*q(0, -.14, -.24 * jl))]
         for sx in (1, -1):
-            P_.append(ball((.20 * k, .23 * k, .25 * k), 18, 12).move(*q(sx * .31, -.08, .07)))
+            P_.append(ball((.20 * k * eb, .23 * k * eb, .25 * k * eb), 18, 12).move(*q(sx * .31 * w, -.08, .07)))
 
         def face(t):
             x, y, z = np.abs(t.wx - C[0]) / k, (t.wy - C[1]) / k, (t.wz - C[2]) / k
             lapis(t, np.clip(.62 + z * .7, 0, 1))
-            F = (x, y, z); FF = ((t.wx - C[0]) / k, y, z)
+            x0_, z0_ = x, z
+            sc = w + (jw - w) * smoothstep(-z, .05, .30)                   # the drawing follows the shape of the head
+            x, z = x / sc, np.where(z < 0, z / jl, z)
+            F = (x, y, z); FF = ((t.wx - C[0]) / k / sc, y, z)
             px = t.px; t.px = px / k
             m_ = t.shape([(0, .21), (.10, .14), (.20, .05), (.29, -.10), (.20, -.34), (.09, -.54), (0, -.58), (-.12, -.40), (-.12, .0)], 'front', on=F, soft=.012)
             gold(t, m_, v=np.clip(.62 + .5 * z, 0, 1)); t.raise_(.006, m_)
-            for w, c in ((.090, None), (.052, KOHL)):
-                a = t.line([(.075, -.030), (.17, .085), (.29, .130), (.42, .085), (.56, .10)], w, 'front', on=F, soft=.008, taper=.5) + t.line([(.075, -.030), (.18, -.035), (.30, .000), (.42, .085)], w, 'front', on=F, soft=.008, taper=.5)
+            for lw, c in () if dome else ((.090, None), (.052, KOHL)):
+                a = t.line([(.075, -.030), (.17, .085), (.29, .130), (.42, .085), (.56, .10)], lw, 'front', on=F, soft=.008, taper=.5) + t.line([(.075, -.030), (.18, -.035), (.30, .000), (.42, .085)], lw, 'front', on=F, soft=.008, taper=.5)
                 a = np.clip(a, 0, 1); t.paint(c, a) if c else gold(t, a)
             for zz in (-.40, -.47):
                 l = t.line([(0, zz - .03), (.07, zz), (.12, zz + .05)], .022, 'front', on=F, soft=.006); t.shade(.75, l, '#5a1a08')
+            if dome:                                                       # round eyes like two bowls of turquoise in a gold ring
+                cx = np.array([.31 * w, -.08, .07]); v_ = np.stack([x0_, y, z0_], 1) - cx; r_ = np.linalg.norm(v_ / np.array([.20, .23, .25]), axis=1) / eb
+                e_ = np.arccos(np.clip((v_ @ unit(A(.55, -.80, .10))) / np.maximum(np.linalg.norm(v_, axis=1), 1e-3), -1, 1)) * .22 * eb * k
+                on = t.soft((1.12 - np.abs(r_ - 1)) * .02) * t.soft(.30 * eb * k - e_) * (r_ > .90)
+                inlay(t, .285 * eb * k - e_, GREENS, on, .040 * k); ridge(t, e_ - .20 * eb * k, .030 * k, .006, on)
             # gold lines run from the brow over the skull to the neck: the own player sees the back
             top = 1 - m_
             for x0 in (.0, .20):
@@ -931,7 +959,10 @@ class Insect(Quad):
             t.shade(.35, t.hollow, '#1a0a40')
         s.add(beast(P_, .042 * k, 5, 3600).brush(face), bone)
         for sx in (1, -1):
-            almond(s, q(sx * .285, -.265, .055), (sx * .52, -.85, .08), (-sx * .22, 0, 1), bone, .30 * k, eye)
+            almond(s, q(sx * (.285 * w + .10 * (eb - 1)), -.08 - (.222 if dome else .185) * eb, .055 + .02 * (eb - 1)), (sx * (.22 if dome else .52), -.95 if dome else -.85, .08), (-sx * .22, 0, 1), bone, .30 * k * es, eye)
+            if jaws:
+                j = tube([q(sx * .13 * jw, -.26, -.30 * jl), q(sx * .30, -.36, -.42 * jl), q(sx * .30, -.44, -.62 * jl), q(sx * .10, -.48, -.76 * jl)], [.075 * k, .080 * k, .058 * k, .008 * k], 12, 5, sharp=180)
+                s.add(j.use('bone').surface('smooth').brush(lambda t: (gold(t), t.paint(LAP, t.soft(.14 * k - t.z)), ridge(t, t.z - .15 * k, .030 * k, .008))), bone)
             if feel:
                 g = tube([q(sx * .13, -.12, .30), q(sx * .22, -.30, .62), q(sx * .40, -.38, .92), q(sx * .66, -.28, 1.08 * feel), q(sx * .84, -.12, 1.02 * feel)], [.040 * k, .034 * k, .030 * k, .030 * k, .050 * k], 10, 5, sharp=180)
                 Lg = g.p0[:, 2].max()

@@ -96,7 +96,7 @@ def lidpaint(t):
     metal(t, COPPER); k = t.soft(1.28 - t.z + (np.abs(t.x) - .36) * .5, .02); t.shade(.5, k, '#3a1008')
 
 
-c.eye(C2, o, pupil=(.35, 1.25), r=.055, lid=[(.12, 1.21), (.36, 1.30), (.60, 1.40), (.585, 1.50), (.36, 1.545), (.14, 1.44)], lidbody=(lambda b: b + b.mirrored())(ball((.25, .16, .25), 24, 16).move(.36, -2.02, 1.27)), dome=.02, dial=True, lidpaint=lidpaint, lift=.015)
+c.eye(C2, o, pupil=(.35, 1.25), r=.055, lid=[(.12, 1.17), (.36, 1.29), (.60, 1.43), (.585, 1.51), (.36, 1.55), (.14, 1.45)], lidbody=(lambda b: b + b.mirrored())(ball((.25, .16, .25), 24, 16).move(.36, -2.02, 1.27)), dome=.02, dial=True, lidpaint=lidpaint, lift=.015)
 
 
 def casep(t):
@@ -235,7 +235,7 @@ c.screen(K, 11); steam(K, 16, 1.2, 24)
 c.drive('defend', 64, {7: dict(yaw=-6, h=.03), 16: dict(yaw=62, h=-.12, r=-6, p=-6, steer=-32, lid=.8, jaw=0, hy=-14, by=-6), 21: dict(yaw=72, h=-.14, r=-4, spinR=1), 32: dict(yaw=72, h=-.12, hy=-18, jaw=.25, p=-7), 42: dict(yaw=70, h=-.13, r=-4, lid=.8, jaw=0, hy=-14, by=-6, steer=-30), 54: dict(yaw=6, h=.03, r=3, steer=8, p=0), 59: dict(yaw=-1, h=-.02, lid=0)}, K, guard=(15, 44))
 K = {}
 steam(K, 34, 1.2, 20); c.burn(K, 14, None, 16, 1.0, 1., .4)
-c.drive('summon', 62, {0: dict(y=3.4, x=-.5, yaw=30, lid=1, p=-3, steer=-20), 14: dict(y=.9, x=-.3, yaw=48, r=-8, steer=-35, lid=.9), 24: dict(y=-.05, x=0, yaw=8, r=5, steer=-6, h=-.10, p=-8, lid=1), 32: dict(yaw=0, r=0, p=12, ff=.9, hp=6, jaw=.6, lid=0, steer=0), 41: dict(p=14, hp=9, jaw=1, ff=1, hr=5, FLz=.05, FRz=.12), 50: dict(p=-4, h=-.07, hp=-5, ff=0, jaw=.3, FLz=0, FRz=0, hr=0), 56: dict(p=1, jaw=.1)}, K)
+c.drive('summon', 62, {0: dict(y=3.4, x=-.5, yaw=30, lid=1, p=-3, steer=-20), 14: dict(y=.9, x=-.3, yaw=48, r=-8, steer=-35, lid=.9), 24: dict(y=-.05, x=0, yaw=8, r=5, steer=-6, h=.0, p=-3, lid=1), 32: dict(yaw=0, r=0, p=12, ff=.9, hp=6, jaw=.6, lid=0, steer=0), 41: dict(p=14, hp=9, jaw=1, ff=1, hr=5, FLz=.05, FRz=.12), 50: dict(p=-4, h=-.07, hp=-5, ff=0, jaw=.3, FLz=0, FRz=0, hr=0), 56: dict(p=1, jaw=.1)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=41, yaw=34, pitch=17, zoom=1.16), ao_tint='#3a1a10')
+    c.finish(card=dict(clip='summon', frame=41, yaw=20, pitch=20, zoom=1.16), ao_tint='#3a1a10')
