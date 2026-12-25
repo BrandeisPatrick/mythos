@@ -8,6 +8,7 @@ import { EFFECTS, effectText } from './effects.js';
 import { createWorld, role } from './world.js';
 import { createLog } from './log.js';
 import { sound } from './sound.js';
+import { qrImage } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((ok) => setTimeout(ok, (ms * pace) / set.speed));
@@ -557,12 +558,12 @@ function over(winner, why) {
   { const g = game; setTimeout(() => { if (g === game && !$('over').hidden) sound.music('home'); }, 5600); } // no dead silence after the theme
   $('again').textContent = won && !pal ? 'Next rival' : 'Rematch'; $('again').dataset.next = won && !pal ? nextRival(names[ME]) : '';
   $('row').replaceChildren(...(won && !pal ? Object.keys(decks).map((n) => { const m = medal(n, 'span'); if (n === foe_ && fresh) m.classList.add('fresh'); return m; }) : []));
-  offer(); (pal && !link ? $('other') : $('again')).focus();
+  offer(); $('again').focus();
 }
 // Friends: the next duel begins as soon as both have asked for it. Its seed follows from the last one, so both devices know it.
 let wish = [false, false]; // mine, the friend's
 function offer() {
-  const b = $('again'); if (pal && gone) $('why').textContent = gone; b.hidden = pal && !link; b.disabled = pal && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = wish[0] ? 'Waiting' : 'Rematch';
+  const b = $('again'); if (pal && gone) $('why').textContent = gone; b.disabled = pal && !!link && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = !link ? 'New link' : wish[0] ? 'Waiting' : 'Rematch';
   if (pal && link && d.winner !== null && wish[0] && wish[1]) { const seed = (Math.imul(d.seed, 48271) + 11) >>> 1; link.fresh(seed); begin(names[ME], names[1 - ME], seed, ME); }
 }
 const star = (n) => fused[n][0] ?? decks[n].at(-1); // the monster a deck shows itself with
@@ -588,7 +589,7 @@ function meet(go) {
     if (g !== game || $('meet').hidden) return; const t = performance.now() - from, part = (laid + need.filter((x) => world.stands(x)).length) / (1 + need.length); $('meet').style.setProperty('--p', Math.min(part, t / 1400).toFixed(3));
     if ((t > 2000 && part >= 1) || t > 12000) on(); else setTimeout(step, 80);
   };
-  sound.play('vs'); $('meet').style.setProperty('--p', 0); $('meet').hidden = false; $('ready').onclick = on; step();
+  $('meet').classList.toggle('same', names[0] === names[1]); sound.play('vs'); $('meet').style.setProperty('--p', 0); $('meet').hidden = false; $('ready').onclick = on; step();
 }
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {
@@ -653,7 +654,6 @@ addEventListener('popstate', () => {
 });
 $('go').onclick = () => { if (!pal) forget(); choose(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
-let friend = false;
 function choose() {
   game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
   sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; $('tour').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
@@ -661,7 +661,7 @@ function choose() {
     const b = el('button'); b.dataset.deck = name; b.append(face_(name, b), el('b', 'off', name)); b.title = name; b.onclick = () => take(name);
     return b;
   }));
-  take(decks[chosen] ? chosen : Object.keys(decks)[0], true); if (!fast) world.run();
+  take(decks[chosen] ? chosen : Object.keys(decks)[0], true); knock(); if (!fast) world.run();
 }
 // A deck's boss looks out of a small frame; e carries the deck's colours.
 function face_(name, e) {
@@ -682,16 +682,16 @@ function medal(name, tag = 'button') {
   const b = el(tag, `medal${record[name] > 0 ? ' gold' : ''}`); b.append(face_(name, b), el('b', 'off', `${name}${record[name] > 0 ? ', beaten' : ''}`)); b.dataset.deck = name; b.title = name; return b;
 }
 function versus() {
-  if (!decks[rivalry]) rivalry = nextRival(); const b = $('rival'); b.replaceChildren(face_(rivalry, b)); b.style.setProperty('--n', beaten().length / Object.keys(decks).length); b.hidden = friend;
-  b.setAttribute('aria-label', `Rival: ${rivalry}. ${beaten().length} of ${Object.keys(decks).length} beaten`); b.title = rivalry;
+  if (!decks[rivalry]) rivalry = nextRival(); const b = $('rival'), n = asked ? caller?.deck : rivalry; b.hidden = !decks[n]; if (b.hidden) return; b.replaceChildren(face_(n, b)); b.style.setProperty('--n', asked ? 0 : beaten().length / Object.keys(decks).length);
+  b.setAttribute('aria-label', asked ? `Your friend plays ${n}` : `Rival: ${n}. ${beaten().length} of ${Object.keys(decks).length} beaten`); b.title = n;
 }
 function tour() {
   $('ring').replaceChildren(...Object.keys(decks).map((n) => { const b = medal(n); b.setAttribute('aria-pressed', n === rivalry); b.onclick = () => { rivalry = n; saved = null; $('tour').hidden = true; label(); $('play').focus({ preventScroll: true }); }; return b; }));
   opened('tour'); ($('ring').querySelector('[aria-pressed=true]') ?? $('ring').firstChild).focus({ preventScroll: true });
 }
-$('rival').onclick = tour;
+$('rival').onclick = () => { if (!asked) tour(); };
 // The start page: the chosen deck's boss stands live on its home ground, its plan beside it.
-let chosen = ''; try { chosen = localStorage['mythos-deck'] ?? ''; } catch {}
+let chosen = ''; try { chosen = localStorage['mythos-deck'] ?? ''; } catch {} const newcomer = !chosen;
 function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
   const l = $('decks'); for (const b of l.children) b.setAttribute('aria-pressed', b.dataset.deck === name);
@@ -714,7 +714,11 @@ function meters(name) {
   })();
   return scale[name].map((n, i) => { const e = el('span', 'meter'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${['Attack', 'Defence', 'Spells'][i]} ${n} of 5`); e.append(el('b', '', ['Attack', 'Defence', 'Spells'][i])); for (let q = 0; q < 5; q++) e.append(el('i', q < n ? 'on' : '')); return e; });
 }
-const label = () => { $('play').textContent = !friend ? (saved ? 'Continue' : 'Duel') : asked ? `Join ${asked}` : 'Invite'; $('solo').setAttribute('aria-pressed', !friend); $('friend').setAttribute('aria-pressed', friend); versus(); };
+// The two buttons of the start page. With an invitation: who invites, whether he is there, and one tap to be in the duel.
+function label() {
+  $('play').textContent = stale ? 'New link' : !asked && saved ? 'Continue' : 'Duel'; $('friend').textContent = asked ? 'Not now' : 'Play a friend'; document.body.classList.toggle('invited', !!asked);
+  const e = $('guest'), say = stale || (caller ? 'Your friend is waiting for you' : caller === null ? 'Your friend is not here yet' : 'A friend invites you'); e.hidden = !asked; e.classList.toggle('here', !!caller && !stale); if (e.textContent !== say) e.textContent = say; versus();
+}
 // The monster stands in the room that the words and the decks leave free.
 function pose() {
   if (fast || !chosen) return;
@@ -732,53 +736,73 @@ function standIn(c, [t, r, b, l], there) {
   setTimeout(() => { if (stand !== e) return; e.onload = () => { if (stand === e) e.style.opacity = 1; }; e.src = `${BASE}${c.slug}/${c.card}`; }, 300);
   there.then(() => { if (stand === e) unstand(); });
 }
-$('play').onclick = () => { if (friend) return room(chosen); if (saved && restore()) return; begin(chosen, rivalry ?? nextRival(), undefined, 0, true); };
-for (const [id, on] of [['solo', false], ['friend', true]]) $(id).onclick = () => { friend = on; label(); };
+$('play').onclick = () => { if (stale) return invite(); if (asked) return room(chosen); if (saved && restore()) return; begin(chosen, rivalry ?? nextRival(), undefined, 0, true); };
+$('friend').onclick = () => { if (!asked) return invite(); asked = ''; used(); knock(); };
 
 // ------------------------------------------------------------ a duel between two people: both run the same rules and pass each other the moves
-let net = null, asked = '', door = 0; // asked: the code of an invitation; door: counts the rooms, so that one that was left while it was still opening stays shut
+let net = null, asked = '', caller, stale = '', seen_ = null, door = 0; // caller: who invites, null while he is not there; stale: why the invitation is no longer good; seen_: our look in at his door; asked: the code of an invitation; door: counts the rooms, so that one that was left while it was still opening stays shut
 const hooks = () => ({
-  onCode: (code) => { if (document.body.classList.contains('choosing')) stage('host', 'Share this code', code); }, // not when it is only opened again for a friend who is already there
+  onCode: (code) => { if (document.body.classList.contains('choosing')) stage('host', 'Play a friend', code); }, // not when it is only opened again for a friend who is already there
   onStart: ({ me, decks: two, seed }) => { if (!two.every((x) => decks[x])) return lost('Your friend has a deck that is missing here. Reload the page.'); begin(two[me], two[1 - me], seed, me, true); },
   onAction: (move, hash) => { if (move.a !== 'again') return inbox.push([move, hash]); wish[1] = true; if (!$('over').hidden) offer(); },
+  onVisit: (n) => { if (at_ !== 'host') return; clearTimeout(gone_); if (n) presence('Your friend is choosing a deck', true); else gone_ = setTimeout(() => presence('Your friend has left'), 1800); }, // whoever sits down leaves the door first
   onState: (x) => { document.body.classList.toggle('away', x === 'waiting'); if (x === 'absent') $('waits').textContent = 'Your friend’s game has to be open on their screen'; },
   onLost: (why = 'The connection was lost.') => { // a duel that is decided stays decided, and moves that have arrived are shown first
     if (d && pal && !document.body.classList.contains('choosing') && (d.winner !== null || inbox.length)) { link = null; gone = why; document.body.classList.remove('away'); if (!$('over').hidden) offer(); } else lost(why);
   },
 });
 const online = async () => { if (!net) { const n = await import('./net.js'); n.mark(cards.map((c) => [c.slug, c.deck, c.level, c.atk, c.defense, !!c.extra]), EFFECTS, STYLES, SPELLS); net = n; } return net; };
-// The sheet for finding each other. at: 'open' (a room or a place in one is on its way), 'host' (the code is there), 'type' (a code is wanted).
-const shares = !!navigator.share && matchMedia('(pointer:coarse)').matches; // phones have a good sheet for it; at a computer a copied link is the shorter way
+// The sheet for finding each other. at: 'open' (a place in a room is on its way), 'host' (ours is there), 'type' (a code is wanted), 'lost' (it came to nothing: a new link).
+const shares = !!navigator.share && matchMedia('(pointer:coarse)').matches; // phones have a good sheet for it; at a computer the link is copied
+let at_ = '', gone_ = 0; const presence = (say, here = false) => { $('waits').textContent = say; $('waits').classList.toggle('here', here); };
 function stage(at, say, code = '') {
-  $('room').hidden = false; $('roomsay').textContent = say; $('code').textContent = code; $('hosting').hidden = $('typein').hidden = at !== 'host'; $('joining').hidden = at !== 'type'; $('waits').hidden = at === 'type'; $('waits').textContent = at === 'host' ? 'Waiting for your friend' : '';
-  $('copy').hidden = false; $('address').hidden = true; $('copy').textContent = shares ? 'Share link' : 'Copy link';
+  if (at !== 'host' || $('code').textContent !== code) { $('copy').hidden = false; $('address').hidden = true; $('copy').textContent = shares ? 'Share' : 'Copy link'; }
+  at_ = at; clearTimeout(gone_); $('room').hidden = false; $('roomsay').textContent = say; $('code').textContent = code; $('qr').hidden = $('hosting').hidden = at !== 'host'; $('typein').hidden = !['host', 'lost'].includes(at); $('joining').hidden = at !== 'type'; $('anew').hidden = at !== 'lost'; $('waits').hidden = !['open', 'host'].includes(at);
+  presence(at === 'host' ? 'Waiting for your friend' : 'One moment'); if (at === 'host') $('qr').replaceChildren(qrImage(net.inviteLink(code)));
 }
 const OFFLINE = 'Playing online does not work here. Open the public page in your browser.';
-async function enter(code, make) {
-  const mine = ++door; link?.close(); link = null; used(); stage('open', code ? `Joining ${code}` : 'Opening a room');
+async function enter(say, make) {
+  const mine = ++door; link?.close(); link = null; used(); stage('open', say);
   try { await online(); if (mine === door) link = make(); } catch { if (mine === door) lost(OFFLINE); }
 }
-const room = (name, code = asked) => { $('typed').value = code; return enter(code, () => (code ? net.join(code, name, hooks()) : net.host(name, hooks()))); }; // the code stays in the field for a second try
+const room = (name, code = asked) => { $('typed').value = code; return enter('Joining', () => { const by = seen_; seen_ = null; return net.join(code, name, hooks(), by); }); }; // the code stays in the field for a second try
+// One tap: the room is there, the link is on its way. The code is made here, so that the phone's own sheet can open inside the touch.
+async function invite() {
+  asked = ''; stale = ''; caller = undefined; const mine = ++door; link?.close(); link = null; used(); if (!net) { stage('open', 'Play a friend'); try { await online(); } catch { return lost(OFFLINE); } if (mine !== door) return; }
+  const code = net.newCode(); stage('host', 'Play a friend', code); label(); link = net.host(chosen, hooks(), code); send(false);
+}
+// The link, by the phone's sheet or the clipboard. asked_: the button was pressed, so it always does something one can see.
+async function send(asked_ = true) {
+  const b = $('copy'), url = net.inviteLink($('code').textContent), said = b.textContent; if (shares) { try { return await navigator.share({ title: 'Mythos', text: 'Duel me in Mythos!', url }); } catch (e) { if (e.name === 'AbortError' || !asked_) return; } }
+  if (await copy(url)) { b.textContent = 'Link copied'; setTimeout(() => { if (b.textContent === 'Link copied') b.textContent = said; }, 2500); } else if (asked_) { b.hidden = true; const a = $('address'); a.hidden = false; a.value = url; a.focus(); a.select(); } // where a page may not copy, a finger can
+}
+// An invitation was opened: look who is there, while the deck is being chosen. Whoever is new and would play the same deck gets another good one.
+async function knock() {
+  seen_?.close(); seen_ = null; caller = undefined; stale = ''; label(); const c = asked; if (!c) return; try { await online(); } catch { stale = OFFLINE; return label(); } if (c !== asked || !document.body.classList.contains('choosing') || !$('room').hidden) return;
+  seen_ = net.visit(c, { onHost: (x) => { if (c !== asked) return; caller = x; if (x?.full) stale = 'This game already has two players.'; if (newcomer && x && x.deck === chosen) take(['Dragon', 'Dino', 'Fish'].find((n) => decks[n] && n !== x.deck)); label(); }, onLost: (why) => { if (c !== asked) return; seen_ = null; stale = why; label(); } });
+}
 // After a reload: the same room again, and the duel up to where it was. The friend saw "Waiting for your friend" meanwhile.
 async function resume() {
   let r = null; try { r = JSON.parse(sessionStorage['mythos-room']); } catch {} if (!r) return false; const other = invitation() !== r.code && invitation();
   if (r.seed === null && other) { try { sessionStorage.removeItem('mythos-room'); } catch {} return false; } // a newer invitation counts more than a room nobody has come to
-  friend = true; chosen = decks[r.deck] ? r.deck : chosen; choose(); await enter(r.side ? r.code : '', () => net.rejoin(hooks())); const p = link?.past;
-  if (p) begin(p.decks[p.me], p.decks[1 - p.me], p.seed, p.me, false, p.moves), other && leaveFor(other); else if (!link && $('joining').hidden) { $('leave').onclick(); return friend = false; } return true; // what was kept makes no sense
+  chosen = decks[r.deck] ? r.deck : chosen; choose(); await enter(r.side ? 'Joining' : 'Play a friend', () => net.rejoin(hooks())); const p = link?.past;
+  if (p) begin(p.decks[p.me], p.decks[1 - p.me], p.seed, p.me, false, p.moves), other && leaveFor(other); else if (!link && at_ === 'open') { $('leave').onclick(); return false; } return true; // what was kept makes no sense
 }
 function lost(why) {
   game++; door++; chance = null; ahead = []; busy = false; link?.close(); link = null; document.body.classList.remove('away'); asked = ''; $('banner').replaceChildren(); $('meet').hidden = $('sure').hidden = true;
-  if (document.body.classList.contains('choosing')) { stage('type', why); label(); return; }
-  $('pile').hidden = true; $('over').hidden = false; $('over').className = 'lost'; $('over').querySelector('h2').textContent = 'Duel ended'; $('why').textContent = why; $('again').hidden = true; $('row').replaceChildren(); $('other').focus();
+  if (document.body.classList.contains('choosing')) { stage('lost', why); label(); return; }
+  $('pile').hidden = true; $('over').hidden = false; $('over').className = 'lost'; $('over').querySelector('h2').textContent = 'Duel ended'; $('why').textContent = why; $('crest').replaceChildren(); $('row').replaceChildren(); $('again').disabled = false; $('again').textContent = 'New link'; $('again').focus();
 }
-$('copy').onclick = async () => {
-  const b = $('copy'), t = net.inviteLink($('code').textContent), said = b.textContent; if (shares) { try { return await navigator.share({ title: 'Mythos', url: t }); } catch (e) { if (e.name === 'AbortError') return; } }
-  if (await copy(t)) { b.textContent = 'Copied'; setTimeout(() => { if (b.textContent === 'Copied') b.textContent = said; }, 2500); } else { b.hidden = true; const a = $('address'); a.hidden = false; a.value = t; a.focus(); a.select(); } // where a page may not copy, a finger can
+$('copy').onclick = () => send(); $('anew').onclick = invite;
+// The result, for anyone: what beat what, and where to play.
+$('tell').onclick = async () => {
+  const b = $('tell'), url = location.origin + location.pathname, text = $('over').classList.contains('won') ? `My ${names[ME]} deck beat ${names[1 - ME]} in Mythos. Can yours?` : 'Duel me in Mythos!'; if (shares) { try { return await navigator.share({ title: 'Mythos', text, url }); } catch (e) { if (e.name === 'AbortError') return; } }
+  if (await copy(`${text} ${url}`)) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Share'; }, 2500); }
 };
-$('typein').onclick = () => { stage('type', 'Enter the code'); $('typed').value = ''; $('typed').focus(); };
+$('typein').onclick = () => { door++; link?.close(); link = null; stage('type', 'Enter the code'); $('typed').value = ''; $('typed').focus(); };
 $('typed').oninput = () => { const e = $('typed'), v = e.value.trim(); if (v.length > 5) e.value = net?.readCode(v).code ?? v.replace(/[^a-z0-9]/gi, '').slice(0, 5); }; // a pasted link shrinks to its code
 $('joining').onsubmit = async (e) => { e.preventDefault(); const n = await online().catch(() => null); if (!n) return lost(OFFLINE); const c = n.readCode($('typed').value); if (c.code) room(chosen, c.code); else $('roomsay').textContent = c.why; };
-$('leave').onclick = () => { door++; asked = ''; used(); link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; label(); };
+$('leave').onclick = () => { door++; asked = ''; used(); link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; at_ = ''; knock(); };
 // An invitation is a code in the address. It stays there until it is used, so that a reload does not lose it, and then goes: the duel after it is another one.
 const invitation = () => /^#room-([a-z0-9]{5})$/i.exec(location.hash)?.[1].toUpperCase() ?? '';
 const used = () => { if (invitation()) history.replaceState(history.state, '', location.pathname + location.search); };
@@ -787,7 +811,7 @@ function invited() { // the link was opened in a page that is already here
   const c = invitation(); if (!c || !Object.keys(decks).length) return false; const home = document.body.classList.contains('choosing');
   if (link && c === link.code) { used(); return true; } // one is in there already
   if (!home && pal && link && $('over').hidden) { used(); guard(); leaveFor(c); return true; }
-  asked = c; friend = true; if (home) { if (!$('room').hidden) { $('leave').onclick(); asked = c; } label(); } else choose(); return true;
+  asked = c; if (home) { if (!$('room').hidden) { $('leave').onclick(); asked = c; } knock(); } else choose(); return true;
 }
 addEventListener('hashchange', invited);
 
@@ -805,7 +829,7 @@ tilting($('big'), 0.3);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { close(); e.stopImmediatePropagation(); } }, true);
 }
 $('end').onclick = endTurn;
-$('again').onclick = () => { if (pal) { if (!link) return; wish[0] = true; link.send({ a: 'again' }); return offer(); } const n = $('again').dataset.next; begin(names[ME], decks[n] ? n : names[1 - ME], undefined, 0, !!n); };
+$('again').onclick = () => { if (pal) { if (!link) { choose(); return invite(); } wish[0] = true; link.send({ a: 'again' }); return offer(); } const n = $('again').dataset.next; begin(names[ME], decks[n] ? n : names[1 - ME], undefined, 0, !!n); };
 $('other').onclick = choose;
 
 // ------------------------------------------------------------ buttons beside what you chose, and an arrow while you drag an attack
@@ -899,7 +923,8 @@ const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No l
 cards = (await res.json()).filter((c) => c.web); number(cards); world.known(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra); fused[n] = l.filter((c) => c.extra); } }
 window.load?.watch(() => world.progress);
-if (!(await resume())) { asked = invitation(); if (asked) { friend = true; choose(); } else if (!restore()) choose(); }
+if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (!restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
 if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
-begun = true; export const { ready } = world, missing = () => world.missing; // when the first whole picture is drawn
+begun = true; online().catch(() => {}); // here already when somebody taps: a phone opens its sharing sheet only within the touch
+export const { ready } = world, missing = () => world.missing; // when the first whole picture is drawn

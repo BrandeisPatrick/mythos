@@ -1,10 +1,12 @@
 // Two players, two devices, no server of our own: the browsers find each other by a room code and then talk directly.
 // The meeting point is PeerJS and its free public broker, loaded only when someone plays online. Nothing personal is sent:
 // only the deck's name, random numbers and the moves. The other side is a stranger, so everything that arrives is checked.
-//   const room = host('Dragon', { onCode, onStart, onAction, onLost, onState });
-//   const room = join('K7QXM', 'Undead', { onStart, onAction, onLost, onState });
+//   const room = host('Dragon', { onCode, onStart, onAction, onLost, onState, onVisit }, code); a code of one's own (newCode) can be shared before the room is open
+//   const seen = visit('K7QXM', { onHost, onLost }); whoever has opened an invitation and still chooses a deck: both sides see that the other is there
+//   const room = join('K7QXM', 'Undead', { onStart, onAction, onLost, onState }, seen);
 //   room.send({ a: 'attack', z: 2, t: 0 }, hash); room.fresh(seed) for a rematch; room.close(); room.code
 //   const room = rejoin({ ... });  after a reload of this tab: the same room, and in room.past the duel up to now, or null
+// onVisit: how many look in at the door. onHost: the host's { deck, full }, or null while he is not there.
 // onState: 'waiting' for the friend, 'absent' (still nobody there), 'connected', 'lost'.
 // With ?net=local two tabs of one browser talk without the internet, for tests.
 import { STYLES } from './rules.js';
@@ -19,7 +21,7 @@ const query = new URLSearchParams(globalThis.location?.search ?? ''), local = qu
 // give: how long a silent friend is waited for (a phone in a pocket, a call). grace: at least this long after a reload or a sleep of our own. seek: how long a guest looks for a room whose owner is still in the messenger.
 const T = Object.fromEntries(Object.entries({ beat: 3000, dead: 11000, again: 2500, give: 300000, grace: 30000, seek: 150000, hint: 5000, reach: 15000, hello: 10000 }).map(([k, v]) => [k, v / pace])); // milliseconds
 const SAY = {
-  unknown: 'No open game has this code.',
+  unknown: 'This invitation is over.',
   code: 'A code has five letters and digits.',
   full: 'This game already has two players.',
   version: 'The other player has a different version of the game. Reload the page on both devices.',
@@ -33,7 +35,7 @@ const fail = (why) => Object.assign(new Error(SAY[why]), { why }), sleep = (ms) 
 
 // ------------------------------------------------------------ small helpers
 const draw = (n, max) => { const out = [], top = 256 - (256 % max); while (out.length < n) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < top && out.length < n) out.push(b % max); return out; }; // every value equally likely
-const newCode = () => draw(5, LETTERS.length).map((i) => LETTERS[i]).join('');
+export const newCode = () => draw(5, LETTERS.length).map((i) => LETTERS[i]).join('');
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
 export const cleanCode = (s) => { const c = String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 5 && [...c].every((x) => LETTERS.includes(x)) ? c : null; };
 // What someone typed or pasted: a whole link, a message with a code in it, or the code. O and 0 are in no code, so they were a Q. Gives { code } or { why }, a sentence.
@@ -188,19 +190,24 @@ function talk(side, deck, on, way, key, past) {
 
   // ---- host: opens the room and answers whoever calls
   let waiting = 0;
+  const guests = new Set(), door = (l, on_) => { if (on_ ? guests.has(l) : !guests.delete(l)) return; if (on_) guests.add(l); if (!started()) on.onVisit?.(guests.size); }; // they look in, but have not sat down yet
   function answer(l) {
     if (waiting > 7) return l.close();
     waiting++;
-    const late = setTimeout(() => turn(), T.hello), turn = (why) => { clearTimeout(late); waiting--; l.onmessage = l.onclose = null; if (why) { post(l, { k: 'no', why }); setTimeout(() => l.close(), 400); } else if (l !== link) l.close(); };
+    let late = setTimeout(() => turn(), T.hello), out = false; const turn = (why) => { clearTimeout(late); if (!out) waiting--; out = true; door(l, false); l.onmessage = l.onclose = null; if (why) { post(l, { k: 'no', why }); setTimeout(() => l.close(), 400); } else if (l !== link) l.close(); };
     l.onclose = () => turn();
     l.onmessage = (text) => {
       const m = read(text), g = me.guest;
+      if (m?.k === 'peek') { // seen again every few seconds, as long as he is there
+        clearTimeout(late); late = setTimeout(() => turn(), T.dead); if (m.v !== me.v) return turn('version'); if (over || (guests.size > 7 && !guests.has(l))) return turn(over || 'full'); if (!out) { out = true; waiting--; }
+        door(l, true); return post(l, { k: 'here', deck, full: !!g });
+      }
       if (m?.k !== 'hi') return;
       if (m.v !== me.v) return turn('version');
       if (!isKey(m.key) || !isSeal(m.seal) || !isDeck(m.deck) || !whole(m.got, 1e6)) return;
       if (g ? g.key !== m.key : over) return turn('full');
       if (over) return turn(over);
-      clearTimeout(late); waiting--;
+      clearTimeout(late); if (!out) waiting--; out = true; guests.delete(l);
       me.guest ??= { key: m.key, deck: m.deck, seal: m.seal }; // the seat is taken from here on: with a second try the guest could look for a better seed
       take(l); heardUpTo(m.got); keep(); post(l, { k: 'go', v: me.v, decks: [deck, me.guest.deck], dice: me.dice, got: me.got });
       if (started()) { say('connected'); resend(); }
@@ -254,14 +261,33 @@ function talk(side, deck, on, way, key, past) {
   return { room, me, open, call, end, say };
 }
 
-function begin(side, deck, on, code, past = null) {
+function begin(side, deck, on, code, past = null, way = null) {
   if (!isDeck(deck)) throw new Error(`No such deck: ${deck}`);
-  const key = past?.key ?? newKey(), s = talk(side, deck, on, local ? channel() : peers(side ? newKey() : key), key, past ?? { code: cleanCode(code) }); // the host's key also opens his place at the broker again
+  const key = past?.key ?? newKey(), s = talk(side, deck, on, way ?? (local ? channel() : peers(side ? newKey() : key)), key, past ?? { code: cleanCode(code) }); // the host's key also opens his place at the broker again
   queueMicrotask(() => { s.say('waiting'); if (!side) s.open(); else if (s.me.code) s.call(); else s.end('code'); }); // the caller has the handle before anything happens
   return s.room;
 }
-export const host = (deck, on = {}) => begin(0, deck, on);
-export const join = (code, deck, on = {}) => begin(1, deck, on, code);
+export const host = (deck, on = {}, code) => begin(0, deck, on, code);
+export const join = (code, deck, on = {}, seen = null) => begin(1, deck, on, code, null, seen?.code === cleanCode(code) ? seen.hand() : (seen?.close(), null));
+// Looks in at a room without sitting down: who invites, and whether he is still there. It goes on looking until it is closed, or for as long as an invitation is good.
+export function visit(text, on = {}) {
+  const code = cleanCode(text), way = local ? channel() : peers(newKey()), until = Date.now() + T.seek; let link = null, off = !code, heard = 0, there; // there: what was said last
+  const say = (x) => { const k = JSON.stringify(x); if (off || k === there) return; there = k; on.onHost?.(x); }, end = (why) => { if (off) return; off = true; clearInterval(beat); link?.close(); setTimeout(() => way.close(), 200); on.onLost?.(SAY[why] ?? SAY.gone, why); };
+  const peek = () => { try { link?.send(JSON.stringify({ k: 'peek', v: VERSION })); } catch { /* the line is dead: the next look finds out */ } };
+  const beat = setInterval(() => { if (!link) return; if (Date.now() - heard > T.dead) { const l = link; link = null; l.close(); say(null); return look(); } peek(); }, T.beat);
+  async function look() {
+    for (let i = 0; !off && !link; i++) {
+      try {
+        const l = await way.connect(code); if (off) return l.close(); link = l; heard = Date.now();
+        l.onmessage = (t) => { const m = read(t); if (!m || l !== link) return; heard = Date.now(); if (m.k === 'no') return end(['version', 'left', 'gone'].includes(m.why) ? m.why : 'full'); if (m.k === 'here' && isDeck(m.deck)) say({ deck: m.deck, full: m.full === true }); };
+        l.onclose = () => { if (l !== link) return; link = null; say(null); look(); }; peek(); return;
+      } catch { if (!off && i) say(null); if (Date.now() > until) return end('unknown'); await sleep(T.again); }
+    }
+  }
+  if (off) queueMicrotask(() => on.onLost?.(SAY.code, 'code')); else look();
+  const stop = () => { off = true; clearInterval(beat); if (link) { link.onclose = link.onmessage = null; } };
+  return { code, close() { if (off) return; const l = link; stop(); l?.close(); setTimeout(() => way.close(), 200); }, hand() { const l = link; stop(); setTimeout(() => l?.close(), 3000); return way; } }; // hand: whoever sits down keeps the place at the broker, and the line is made anew
+}
 export function rejoin(on = {}) {
   const past = kept(); if (!past) return null;
   const room = begin(past.side, past.deck, on, past.code, past); if (past.v === VERSION) return room;
