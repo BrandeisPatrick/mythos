@@ -322,7 +322,7 @@ async function rival() {
     if (!(await replies(g))) return;
     if (d.player === ME || d.winner !== null) break;
     let ev;
-    if (pal) { ev = await theirs(g); if (!ev) return; } else { await pause(550); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d); ev = next ? next() : d.finish(); }
+    if (pal) { ev = await theirs(g); if (!ev) return; } else { await pause(550); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d, 2 + Math.round(1.3 * beaten().length)); ev = next ? next() : d.finish(); /* each rival of the tour knows one more trick than the last */ }
     const shown = show(ev); save(); await shown; if (g !== game) return;
   }
   if (gone && d.winner === null) return lost(gone);
@@ -353,7 +353,7 @@ async function play(events) {
       if (!d.side[e.p].field[e.z]) was[e.p][e.z] = { id: `${e.slug} ${d.turn}`, slug: e.slug, pos: e.hidden ? 'def' : 'atk', hidden: !!e.hidden }; // a trap takes it in the same move: it still arrives first
       draw();
       if (e.hidden) await wait(420);
-      else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await on(arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= 5) || (e.fuse && set.cam !== 'board'))); }
+      else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await on(arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= 5) || (!!e.fuse && set.cam !== 'board'))); }
     }
     if (e.e === 'position' || e.e === 'set') { draw(); await wait(300); }
     if (e.e === 'spell' || e.e === 'snare') {
