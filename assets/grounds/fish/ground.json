@@ -33,5 +33,16 @@
   "color": "#fffaf0",
   "power": 3.04
  },
- "tris": 63582
+ "flow": {
+  "do": "water",
+  "speed": 0.09,
+  "far": 0.02,
+  "glint": "#e8fbff",
+  "shine": 0.55
+ },
+ "haze": [
+  "#6a9cb4",
+  0.6
+ ],
+ "tris": 61084
 }

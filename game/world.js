@@ -404,7 +404,34 @@ export function createWorld(canvas) {
   });
   const tint_ = []; // the colour of each player, for the glass that guards him
   function stain(p, color, lit = false) { // lit: the spell of the ground is at work, the whole side shines
-    const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); const a = u.a.value, b = lit ? 0.75 : 0.34; tween(calm ? 0.01 : 0.8, (t) => { u.a.value = lerp(a, b, t); }); }
+    const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
+  // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
+  // blow fell. Healing closes the youngest. They are drawn before the shadows (dark, 0.012, order 1), which would hide them otherwise.
+  const base_ = [0.34, 0.34], share = [1, 1], count_ = [0, 0]; let wound = null;
+  function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
+  const rifts = [0, 1].map((p) => {
+    const s = Array.from({ length: 7 }, () => new THREE.Vector4()), o = new THREE.Mesh(new THREE.PlaneGeometry(22, 10).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: { value: s }, c: { value: new THREE.Color('#fff') } },
+      vertexShader: 'varying vec2 at; void main(){ vec4 w = modelMatrix * vec4(position, 1.); at = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `precision highp float; uniform vec4 s[7]; uniform vec3 c; varying vec2 at; vec2 h(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 4375.85453); }
+        void main(){ float m = 0., hot = 0.; for (int i = 0; i < 7; i++) { vec4 q = s[i]; if (q.z <= 0.) continue; vec2 d = at - q.xy; float a = atan(d.y, d.x), r = q.z * (.62 + .22 * sin(a * 3. + q.x * 7.) + .16 * sin(a * 7. + q.y * 5.)), k = clamp(1. - length(d) / r, 0., 1.); if (k > 0.) { m = max(m, k); hot = max(hot, q.w * smoothstep(0., .25, k)); } }
+          if (m <= 0.) discard; vec2 x = at * .95 + .22 * sin(at.yx * 2.1), n = floor(x), f = fract(x), best = vec2(0.); float md = 9.;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f; float d = dot(r, r); if (d < md) { md = d; best = r; } } md = 9.;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f, e = r - best; if (dot(e, e) > .00001) md = min(md, dot(.5 * (best + r), normalize(e))); }
+          float w = .012 + .032 * m, line = 1. - smoothstep(w * .45, w, md), halo = (1. - smoothstep(0., .16, md)) * hot * .45; gl_FragColor = vec4(mix(c * .8, c * 2.6 + .4, hot), clamp(line * (.42 + .3 * m + .5 * hot) + halo, 0., 1.) * smoothstep(0., .12, m));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 0.5; o.visible = false; scene.add(o); return o;
+  });
+  function toll(p, life, full, still = false) {
+    share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); const o = rifts[p], l = o.material.uniforms.s.value, n = clamp(Math.ceil((full - life) / 1000 - 0.001), 0, 7), odd = (i) => { const x = Math.sin(i * 12.9898 + p * 78.233 + 1) * 43758.5453; return x - Math.floor(x); }, w = wound; wound = null;
+    o.material.uniforms.c.value.set(tint_[1 - p] ?? '#fff').lerp(new THREE.Color('#fff'), 0.25);
+    for (let i = count_[p]; i < n; i++) { // a new one, from the place of the blow; without one somewhere on his half
+      const q = l[i], near = w && i === count_[p], x = w ? w.x + (near ? 0 : (odd(i) - 0.5) * 5) : (odd(i) - 0.5) * 13, z = w ? w.z + (near ? 0 : (odd(i + 9) - 0.5) * 2.4) : (p ? -1 : 1) * (2 + odd(i + 9) * 5.4), r = 2.3 + odd(i + 20) * 1.3; o.visible = true; q.set(clamp(x, -9.5, 9.5), z, 0.001, 1);
+      if (calm || still) { q.z = r; q.w = 0; } else after((i - count_[p]) * 0.07, () => { tween(0.35, (t) => { q.z = r * (1 - (1 - t) ** 2); }); tween(1.5, (t) => { q.w = 1 - t * t; }); });
+    }
+    for (let i = n; i < count_[p]; i++) { const q = l[i], r = q.z; if (calm || still) q.z = 0; else tween(0.6, (t) => { q.z = r * (1 - t); q.w = Math.sin(t * Math.PI); }); }
+    count_[p] = n; if (!n) after(0.7, () => { if (!count_[p]) o.visible = false; });
+  }
 
   // The deck lies beside the zones, as high as it has cards, and below it stands the graveyard.
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
@@ -420,7 +447,7 @@ export function createWorld(canvas) {
     const o = new THREE.Group(), pack = kind === 'deck' ? cards.stack(n, true) : n > 1 ? cards.stack(n - 1, false) : null; if (pack) o.add(pack); o.high = pack?.high ?? 0;
     let last = null; if (kind !== 'deck') { last = cards.make(top); last.position.y = o.high + THICK / 2; last.rotation.y = 0.06; o.add(last); }
     o.position.copy(home0(p, kind)).setY(0.01); o.rotation.y = p ? Math.PI : 0; o.visible = W > H; scene.add(o); if (kind === 'extra' || kind === 'ground') last.rotation.y = 0;
-    if (kind === 'extra') { const e = new THREE.Mesh(edgeRing, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffcf5a').multiplyScalar(1.5), transparent: true, opacity: 0.9, depthWrite: false })); e.position.y = o.high + THICK + 0.012; e.scale.setScalar(1.03); o.add(e); o.gold = e.material; const g = new THREE.Mesh(halo.geometry, halo.material.clone()); g.position.y = 0.02; o.add(g); o.halo = g.material; }
+    if (kind === 'extra') { const g = new THREE.Mesh(halo.geometry, halo.material.clone()); g.position.y = 0.02; o.add(g); o.halo = g.material; }
     piles[p][kind] = { o, n, key, top: last, face: top };
     if (fly && W > H && !calm && (kind === 'ground' || (kind === 'extra' && old !== undefined))) { const a = sky(p).setY(kind === 'extra' ? 5 : 3.4), b = o.position.clone(), y = o.rotation.y; tween(0.6, (t) => { const e = 1 - (1 - t) ** 2.4; o.position.lerpVectors(a, b, e); o.position.y = lerp(a.y, b.y, t * t) + 1.6 * Math.sin(Math.PI * t) * (1 - t * 0.5); o.rotation.y = y + (1 - e) * 1.4; }).then(() => { if (o.parent) { puff(b); cam.shake = Math.max(cam.shake, 0.05); } }); }
   }
@@ -576,14 +603,15 @@ export function createWorld(canvas) {
   }
 
   // ---- time: everything below runs on the scene's own clock, so that tests can step it
-  let clock = 0, slow = 0; const jobs = [];
+  let clock = 0, slow = 0, drag = 0, thick = 1, real = 0; const jobs = []; // slow: seconds in which the bodies stand still at a blow; drag: seconds of slow motion (thick) after it
+  const linger_ = (k, time) => { thick = k; drag = time; };
   const tween = (time, f) => new Promise((ok) => jobs.push({ from: clock, time, f, ok }));
   const after = (time, f) => tween(time, () => {}).then(f);
   const pause = (time) => tween(time, () => {});
 
   // ---- camera: the whole table from your seat, or close to what is happening
   let W = 1, H = 1, safe = [0, 0, 0, 0];
-  const cam = { pos: V(0, 20, 20), look: V(), shake: 0, roll: 0 }, want = { pos: V(0, 20, 20), look: V(), quick: 3.2, roll: 0 }, seat = { pos: V(), look: V() };
+  const cam = { pos: V(0, 20, 20), look: V(), shake: 0, roll: 0, kick: V() }, want = { pos: V(0, 20, 20), look: V(), quick: 3.2, roll: 0 }, seat = { pos: V(), look: V() };
   // The nearest place from which all points fit between the margins (top, right, bottom, left, in pixels).
   function frame(points, yaw, pitch, m) {
     const dir = V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)), c = new THREE.PerspectiveCamera(camera.fov, W / H, 0.1, 500), mid = new THREE.Box3().setFromPoints(points).getCenter(V());
@@ -651,7 +679,9 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
   async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c, true).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
   let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
-  function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
+  let playing = null;
+  function keep(slugs, decks) { if (decks) { playing = decks; setTimeout(() => cards.keep(playing), 1500); } kept = new Set(slugs); // the last cards of the duel before are still burning
+    const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
   function reset() { table++; seals.clear(); home(true); }
   function home(now) { const back_ = dismiss(); mode = 'board'; waiting = false; rite = -1; lit = null; star = null; if (back_ && !now) { cut({ pos: seat.pos.clone().lerp(seat.look, 0.1), look: seat.look }); back(); } go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
@@ -684,8 +714,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       for (const [i, s] of l.entries()) { // of those who look on the tallest stands in the gap between the two, the next outside of them, then in turn; the two themselves leave a place free behind them
         const w = clamp((s.info.look?.wide ?? 2) * s.m.k, 1.7, 4.4), arc = (w + 0.3) / 8.4; let turn;
         if (i % 2 === 0) { turn = near_ + arc / 2; near_ += arc; } else { turn = far_; far_ = turn + arc * 0.8; if (far_ > 1.5) far_ = 0.7; }
-        const at = tall ? (p ? V(side * (0.3 + i * 1.9 * (i % 2 ? -0.6 : 0.6)), 0, -6.4 - i * 0.5) : V(1.9 + (i % 2) * 1.5, 0, 3.4 + i * 1.5)) : V(side * Math.sin(Math.min(turn, 1.45)) * 8.4, 0, 0.6 - Math.cos(Math.min(turn, 1.45)) * 7.6 - chance_(s) * 0.7);
-        s.post = at; const m = s.m; m.root.position.copy(at); m.eyes = Math.atan2(-at.x * 0.8, 0.8 - at.z); m.root.rotation.y = m.turn = m.eyes; m.spin = 0; s.away = false; m.u.uFade.value = 0;
+        const at = tall ? (p ? V(side * (0.3 + i * 1.9 * (i % 2 ? -0.6 : 0.6)), 0, -6.4 - i * 0.5) : V(i % 2 ? -3.6 : 3.1, 0, 0.9 - i * 1.4)) : V(side * Math.sin(Math.min(turn, 1.45)) * 8.4, 0, 0.6 - Math.cos(Math.min(turn, 1.45)) * 7.6 - chance_(s) * 0.7);
+        s.post = at; const m = s.m; m.root.position.copy(at); m.eyes = Math.atan2(-at.x * 0.8, 0.8 - at.z); m.root.rotation.y = m.turn = m.eyes; m.spin = 0; s.away = false; m.u.uFade.value = 0; m.mixer.timeScale = 0.6;
       }
     }
   }
@@ -696,29 +726,39 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (const m of going) m.root.visible = false; return true;
   }
   // Streaks of speed: behind the fighters (deep: how far away, in metres) for the moment of the blow, or over the whole picture for a cut.
+  const AMBER = new THREE.Color('#ff9a3c'); // instead of a pure red over the whole picture
   const rays = (() => {
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color() }, a: { value: 0 }, z: { value: 0 }, at: { value: new THREE.Vector2() }, w: { value: 1.7 }, t: { value: 0 }, way: { value: 0 }, low: { value: -9 } },
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color() }, a: { value: 0 }, z: { value: 0 }, at: { value: new THREE.Vector2() }, w: { value: 1.7 }, t: { value: 0 }, way: { value: 0 }, low: { value: -9 }, night: { value: 0 } },
       vertexShader: 'uniform float z; varying vec2 q; void main(){ q = position.xy; gl_Position = vec4(position.xy, z, 1.); }',
-      fragmentShader: `uniform vec3 c; uniform vec2 at; uniform float a, w, t, way, low; varying vec2 q; float h(float n){ return fract(sin(n * 91.345) * 47453.5); } float v(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h(i), h(i + 1.), f); }
+      fragmentShader: `uniform vec3 c; uniform vec2 at; uniform float a, w, t, way, low, night; varying vec2 q; float h(float n){ return fract(sin(n * 91.345) * 47453.5); } float v(float x){ float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h(i), h(i + 1.), f); }
         void main(){ vec2 d = (q - at) * vec2(w, 1.); float r = length(d), u = way > .5 ? q.y * 9. : atan(d.y, d.x) * 9., s = way > .5 ? q.x * w : log(r + .08) * 1.6;
-          float n = v(u * 2.3 + 40.) * .5 + v(u * 7.1 + 11.) * .32 + v(u * 19. + floor(t * 18.) * 7.) * .18, l = smoothstep(.42, .8, n + .16 * sin(s * 3. - t * 26. + n * 20.)), hole = way > .5 ? 1. : smoothstep(.1, .75, r);
-          vec3 o = mix(c * .16, c * 1.15, l) + vec3(1.) * smoothstep(.74, .92, n) * .8; gl_FragColor = vec4(mix(c * 1.7 + .5, o, hole), a * smoothstep(low, low + .5, q.y)); // it rises from the ground without an edge
+          float n = v(u * 2.3 + 40.) * .5 + v(u * 7.1 + 11.) * .32 + v(u * 19. + t * 5.) * .18, l = smoothstep(.42, .8, n + .16 * sin(s * 3. - t * 26. + n * 20.)), hole = way > .5 ? 1. : smoothstep(.1, .75, r);
+          vec3 o = mix(c * .16, c * 1.15, l) + vec3(1.) * smoothstep(.74, .92, n) * .8; gl_FragColor = vec4(mix(mix(c * 1.7 + .5, o, hole), c * .06, night), a * smoothstep(low, low + .5, q.y)); // it rises from the ground without an edge
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }` }));
     o.frustumCulled = false; o.visible = false; scene.add(o); let mine = 0; const U = o.material.uniforms;
-    return (color, { deep = 0, at = null, way = 0, rise = 0.08, stay = 0.2, fall = 0.15, k = 0.85 } = {}) => {
-      if (calm) return; const n = ++mine; o.visible = true; o.renderOrder = deep ? 3 : 99; o.material.depthTest = !!deep; U.c.value.set(color); U.w.value = W / H; U.way.value = way;
+    return (color, { deep = 0, at = null, way = 0, rise = 0.08, stay = 0.2, fall = 0.15, k = 0.85, dark = 0 } = {}) => {
+      if (calm) return; const n = ++mine; o.visible = true; o.renderOrder = deep ? 3 : 99; o.material.depthTest = !!deep; U.c.value.set(color); { const c = U.c.value, share = c.r / (c.r + c.g + c.b + 0.001); if (share > 0.72) c.lerp(AMBER, 0.65); } U.w.value = W / H; U.way.value = way;
       tween(rise + stay + fall, (x) => {
-        if (n !== mine) return; const s = x * (rise + stay + fall); U.a.value = k * Math.min(1, rise ? s / rise : 1) * (1 - smooth(s, rise + stay, rise + stay + fall)); U.t.value = clock;
+        if (n !== mine) return; const s = x * (rise + stay + fall); U.night.value = s < dark ? 1 : 0; U.a.value = k * Math.min(1, rise ? s / rise : 1) * (1 - smooth(s, rise + stay, rise + stay + fall)); U.t.value = clock;
         if (at) { const v = at.clone().project(camera); U.at.value.set(v.x, v.y); } else U.at.value.set(0, 0); if (deep) { U.z.value = clamp(V(0, 0, -deep).applyMatrix4(camera.projectionMatrix).z, -1, 0.9999); const f = V(0, 0, -1).applyQuaternion(camera.quaternion), g = f.clone().setY(0).normalize(), n = (deep + camera.position.y * f.y) / Math.max(0.2, g.dot(f)); U.low.value = V(camera.position.x + g.x * n, 0, camera.position.z + g.z * n).project(camera).y - 0.02; } else U.low.value = -9;
       }).then(() => { if (n === mine) o.visible = false; });
     };
   })();
+  // Who looks on feels the blow: they lean back a moment later the farther away they stand, and the winners' side hops.
+  function feel(at, won, strong) {
+    if (calm) return; const mine = stage_;
+    for (const s of field.flat()) if (s?.m && s.post && !pair_.includes(s)) { const m = s.m, y = s.post.y; after(0.04 + m.root.position.distanceTo(at) / 25, () => tween(0.55, (x) => { if (mine === stage_) m.root.rotation.x = -0.14 * strong * Math.sin(Math.min(1, x * 1.4) * Math.PI) * (1 - x * 0.5); })); if (won === field.findIndex((l) => l.includes(s))) after(0.6 + Math.abs(chance_(s)) * 0.3, () => tween(0.5, (x) => { if (mine === stage_ && !pair_.includes(s)) m.root.position.y = y + Math.abs(Math.sin(x * Math.PI * 2)) * 0.22 * (1 - x * 0.4); })); }
+  }
+  let angle = -1; // the last place of the camera, never twice the same
+  // Behind the fighters: farther than their last tail.
+  const past = (at, ...l) => { const f = V(0, 0, -1).applyQuaternion(camera.quaternion); return Math.max(camera.position.distanceTo(at) + 2.6, ...l.filter(Boolean).flatMap((m) => block(m).map((q) => q.sub(camera.position).dot(f) * 1.02 + m.wide * 0.2))); };
   // The outline of a fighter lights up in its own colour while it gathers strength.
   function blaze_(m, k, time) { const a = m.u.uEdge.value; tween(time, (x) => { m.u.uEdge.value = lerp(a, k, x); }); }
 
   // Whoever stands before the scene fades away: all who are nearer to the camera than it and in the picture, and all who cover a part of it. scene: the points of each one who plays in it, way: where somebody comes from.
+  const snap = () => { for (const s of field.flat()) if (s?.m) s.m.u.uFade.value = s.away ? 1 : 0; }; // after a cut nobody is still fading
   function clear(keep, c, scene, way = []) {
     const show = [...scene, ...way].map((q) => span(c, q)), near = Math.min(...show.slice(0, scene.length).map((o) => o[4])) - 0.4;
     for (const s of field.flat()) if (s?.m) {
@@ -730,7 +770,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
   async function triumph(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
-    const m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; go(c, 2.6); await pause(0.45); if (left()) return true;
+    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; if (sharp) cut(c); go(c, 2.6); await pause(0.45); if (left()) return true;
     play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
     const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
     await pause(1.5); return true;
@@ -819,7 +859,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // One attack. a, b: [player, zone] or b = null for a blow at the rival. fall: who is destroyed. close: bring the camera down.
   // harm: how much life it costs; it decides how heavy the blow looks. linger: more blows of this side may follow, the camera waits for them.
   let hold = 0, flank = 0, waiting = false, cheer = 0; // cheer: how excited the stands are
-  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, onAct, onHit, onFall } = {}) {
+  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, onAct, onHit, onFall } = {}) {
     hold++; waiting = false; const weight = Math.min(1, harm / 2800);
     const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
@@ -827,27 +867,37 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (B?.up) { await Promise.race([B.up.then(() => B.risen), pause(1.3)]); if (left()) return; } // just turned over: first it stands there whole
     const m = A.m, t = B?.m, info = m.card.clips.attack, melee = m.card.range === 'melee', k = m.k, speed = close ? 1 : 1.35;
     const staged = close && !calm, tall = W < H, first = staged && !stage_; pair_ = [A, B]; if (first) muster(); const battle = stage_, over = () => stage_ !== battle || left();
-    let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.45, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
+    let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.7, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
     // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
     const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = staged ? (tall ? 5.2 : 7) : end.distanceTo(A.at);
     const blowAt = (melee ? m.card.reach ?? 3.2 : 6) * k, inside = L && melee ? (L.body + L.deep * 0.3) * k : 0, reach = Math.min(Math.max(blowAt + shield * 0.5, inside + shield * 0.8), far); if (staged) end = V(0, 0, 0.6).addScaledVector(dir, reach / 2);
     const stand = end.clone().addScaledVector(dir, -reach), begin = staged ? stand.clone().addScaledVector(dir, melee ? (tall ? -1.3 : -2.4) : 0) : A.at.clone(), post = B && (staged ? end.clone() : B.at), face = Math.atan2(dir.x, dir.z);
-    const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0;
-    let shots = null;
+    const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0, wait_ = wait;
+    const ends = !t ? 'direct' : fall.includes('b') && fall.length < 2 ? 'kill' : fall.includes('a') && fall.length < 2 ? 'back' : 'hold', great = staged && m.rank === 'ace' && !A.grand; let shots = null, turn = 0; if (great) A.grand = true;
     if (staged) {
       for (const s of field.flat()) if (s) s.away = false;
-      const two = [block(m, stand), t ? block(t, end) : [end, end.clone().setY(2.2)]], turn = tall ? 0.12 : (flank ||= Math.random() < 0.5 ? 1 : -1) * 0.34, m2 = [H * 0.16, W * 0.07, H * 0.13, W * 0.07];
-      const low = (points, yaw, pitch, mar = m2, roll = 0) => Object.assign(sight(points, [yaw, yaw * 0.5, -yaw * 0.5, -yaw, 0], pitch, mar, { see: two.flat() }), { roll });
-      shots = { clash: low([...box(m, stand), ...(t ? box(t, end) : two[1]), ...box(m, tall ? begin : begin.clone().lerp(stand, 0.6))], turn, tall ? [0.42, 0.55] : [0.09, 0.16, 0.26]) };
+      const two = [block(m, stand), t ? block(t, end) : [end, end.clone().setY(2.2)]], sg = dir.x > 0 ? 1 : -1, m2 = [H * 0.16, W * 0.07, H * 0.12, W * 0.07], wait = tall ? [0.42, 0.55] : [0.09, 0.16, 0.26];
+      const shot = (points, yaws, pitch = wait, mar = m2, roll = 0, pair) => Object.assign(sight(points, yaws, pitch, mar, { see: two.flat(), pair }), { roll: calm ? 0 : roll }), both = [...box(m, stand), ...(t ? box(t, end) : two[1])];
+      { let n; do n = Math.floor(Math.random() * 4); while (n === angle); angle = n; } const y0 = [-0.4, -0.17, 0.17, 0.4][angle], side = V(-dir.z, 0, dir.x);
+      const yaw = tall ? [0.12, -0.2, -0.45, 0.4, -0.7] : ends === 'hold' ? [0.72, 0.5, 0.3].map((x) => x * sg) : ends === 'direct' ? [1.1, 0.9, 0.7, 0.4].map((x) => x * sg) : ends === 'back' ? [0.14 * sg, 0.3 * sg, 0] : [y0, y0 * 0.5, -y0 * 0.5, -y0, 0];
+      turn = yaw[0]; shots = { clash: shot([...both, ...(ends === 'direct' ? [end.clone().addScaledVector(side, 1.6), end.clone().addScaledVector(side, -1.6), end.clone().setY(3)] : []), ...box(m, tall ? begin : begin.clone().lerp(stand, 0.6))], yaw, tall ? [0.42, 0.56, 0.7] : wait, m2, tall ? 0 : ends === 'direct' ? 0.05 * sg : 0, tall ? two : undefined) };
+      if (great) shots.rise = shot(box(m, begin), (tall ? (a[0] ? [0.5, 0.3, -0.3] : [1.75, 1.5, 1.25]) : [0.95, 0.7, 0.45, 0.25].map((x) => x * sg)), tall ? [0.12, 0.3] : [-0.12, 0.02, 0.14], [H * 0.13, W * (tall ? 0.04 : 0.2), H * 0.08, W * (tall ? 0.04 : 0.2)], 0.06 * sg); // the boss gathers himself: from below, whole
+      if (!tall && (ends === 'back' || (ends === 'kill' && (m.rank === 'ace' || Math.random() < 0.4)))) { // over the shoulder of the one who struck, from where he covers the other least
+        const goal = end.clone().addScaledVector(dir, ends === 'kill' ? 2 : 0), him = block(m, stand), it = block(t, goal); let least = 9;
+        for (const x of [-0.75, -0.55, -0.95, -0.4]) { const c = shot([...him, ...box(t, goal)], [x * sg], [0.08], [H * 0.14, W * 0.08, H * 0.08, W * 0.08], ends === 'back' ? -0.07 * sg : 0), p = span(c, him), q = span(c, it), cover = Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) / (q[2] - q[0]) + c.bad * 0.2; if (cover < least - 0.12) { least = cover; shots.after = c; } }
+        if (least > 0.75) delete shots.after;
+      }
+      for (const k of ['rise', 'after']) if (shots[k]?.bad > 6) delete shots[k];
       m.turn = undefined; if (t) t.turn = undefined; m.spin = 0; if (t) t.spin = 0;
       if (first) { // everybody is there: the two sides, and the two who step forward
         m.root.position.copy(begin); m.root.rotation.y = face; if (t) { t.root.position.copy(end); t.root.rotation.y = face + Math.PI; }
         const all = field.flat().filter((s) => s?.m && !s.lies).flatMap((s) => box(s.m)); mode = 'close'; lit = [V(-6, 0, -1.5), V(6, 0, -1.5)];
-        const wide = low([...all, ...two.flat()], turn * 0.6, tall ? [0.5, 0.6] : [0.2, 0.28], [H * 0.12, W * 0.03, H * 0.1, W * 0.03]); cut(wide); rays(m.glow, { way: 1, rise: 0, stay: 0.05, fall: 0.2, k: 1 }); go({ pos: wide.pos.clone().lerp(shots.clash.pos, 0.3), look: wide.look.clone().lerp(shots.clash.look, 0.3) }, 1.6); await pause(0.62); if (left()) return;
+        const wide = shot([...all, ...two.flat()], [turn, turn * 0.5, 0, -turn * 0.5].map((x) => clamp(x, -0.3, 0.3)), tall ? [0.5, 0.6] : [0.2, 0.28], [H * 0.12, W * 0.03, H * 0.1, W * 0.03]); cut(wide); rays(m.glow, { way: 1, rise: 0, stay: 0.05, fall: 0.2, k: 1 }); go({ pos: wide.pos.clone().lerp(shots.clash.pos, 0.3), look: wide.look.clone().lerp(shots.clash.look, 0.3) }, 1.6); await pause(0.62); if (left()) return;
       } else { // the next one steps out of the half circle, and whoever it means
         lit = [V(-6, 0, -1.5), V(6, 0, -1.5)]; mode = 'close'; m.root.rotation.y = face; walk(m, m.root.position.clone(), begin, over); if (t && t.root.position.distanceTo(end) > 0.3) { t.root.rotation.y = face + Math.PI; walk(t, t.root.position.clone(), end, over); } go(shots.clash, 4); await pause(0.45); if (left()) return;
       }
-      go(shots.clash, 4.5); if (tall) clear([A, B], shots.clash, two);
+      const show = (c, sharp = Math.abs(turn) > 0.5) => { (sharp ? cut : (x) => go(x, 4.5))(c); clear([A, B], c, two); if (sharp) snap(); };
+      shots.show = show; if (shots.rise) { cut(shots.rise); clear([A], shots.rise, [block(m, begin)]); snap(); go({ pos: shots.rise.pos.clone().lerp(shots.rise.look, 0.08), look: shots.rise.look, roll: shots.rise.roll }, 0.7); blaze_(m, 0.6, 0.4); await pause(0.3); if (left()) return; after(Math.max(0.1, info.hit + wait_ - 0.52), () => { if (!over()) show(shots.clash, true); }); } else show(shots.clash);
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
     { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
@@ -857,23 +907,31 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     await pause(wait / speed); if (left()) return;
     play(m, 'attack', 0.12); m.turn = face; if (staged) blaze_(m, 1, 0.3); onAct?.(info.hit / speed);
     if (!calm) { const h = info.hit / speed, go = Math.min(h * 0.45, 0.4); vfx.charge(m, h * 0.8); if (!melee) after(h - go, () => vfx.fly(m, m.root.position.clone().addScaledVector(dir, m.wide * 0.35).setY(m.tall * 0.55), goal, go)); }
-    const hit = info.hit / speed, from = begin.clone(), run = Math.min(hit * 0.62, 0.5);
-    const lunge = after(melee ? hit - run : 0, () => tween(melee ? run * 0.92 : Math.min(hit * 0.7, 0.6), (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * 0.35 : 0); }));
+    const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : 0.35;
+    const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
     if (!t && !calm) after(Math.max(0, hit - 0.35), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, 0.36); });
+    if (final && staged) after(Math.max(0, hit - 0.36), () => { if (over()) return; linger_(0.45, 0.8); rays(m.glow, { deep: past(goal, m, t), at: goal, rise: 0.3, stay: 0.5, fall: 0.05, dark: 9, k: 0.72 }); }); // the last blow: the world goes dark and slow
     await pause(hit); await lunge; if (left()) return;
+    wound = t ? B.at.clone() : V(A.at.x * 0.5, 0, a[0] ? BACK - 1.6 : 1.6 - BACK);
     const at = goal, lost = fall.includes('b');
-    sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? 0.6 : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (26 + weight * 26) * (staged ? 0.4 : 1), 0.45);
+    sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (26 + weight * 26) * (staged ? 0.4 : 1), 0.45);
     if (!t && !calm) { shatter(end, dir, tint_[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
-    cheer = lost || !t ? 1 : 0.6; if (staged) { if (lost || !t || m.rank === 'ace') rays(m.glow, { deep: camera.position.distanceTo(at) + 2.6, at, stay: 0.2 + weight * 0.14 }); after(0.25, () => { blaze_(m, 0, 0.4); if (t) blaze_(t, 0, 0.4); }); }
-    if (!calm) { cam.shake = Math.max(lost || !t ? 0.16 : 0.1, 0.1 + weight * 0.38); slow = 0.04 + weight * 0.11 + (m.rank === 'ace' ? 0.04 : 0); }
+    cheer = lost || !t ? 1 : 0.6; if (staged) { if (lost || !t || m.rank === 'ace') rays(m.glow, { deep: past(at, m, t), at, rise: 0.02, stay: 0.24 + weight * 0.14, dark: m.rank === 'ace' || weight > 0.6 ? 0.07 : 0 }); after(0.25, () => { blaze_(m, 0, 0.4); if (t) blaze_(t, 0, 0.4); }); }
+    if (staged) { // the heavier the blow, the longer the bodies stand still and the more the camera feels it
+      const boss = m.rank === 'ace', firm = /LIGHT|THUNDER|WIND/.test(m.card.attribute) ? 1.25 : 1; slow = (ends === 'back' ? 0.08 : ends === 'hold' ? (boss ? 0.16 : 0.11) : ends === 'direct' ? 0.13 + weight * 0.1 : boss ? 0.23 : 0.12) * firm; m.jolt = 0.03; if (t) t.jolt = boss ? 0.08 : 0.05;
+      cam.shake = (ends === 'direct' ? 0.1 + weight * 0.12 : ends === 'kill' ? (boss ? 0.18 : 0.08) : ends === 'hold' ? 0.08 : 0.03) * (small ? 0.65 : 1); cam.kick.copy(dir).multiplyScalar(ends === 'direct' ? 0.5 : boss ? 0.3 : 0.13); feel(at, ends === 'kill' || ends === 'direct' ? a[0] : ends === 'back' ? 1 - a[0] : -1, boss || weight > 0.6 ? 1 : 0.6);
+      if (ends === 'hold') after(0.02, () => linger_(0.3, 0.22)); if (ends === 'direct') { want.roll = -want.roll; after(0.02, () => linger_(0.4, 0.14)); }
+      if (ends === 'kill' && shots.after) after(0.22, () => { if (!over()) { shots.show(shots.after, true); linger_(0.55, 0.35); } });
+      if (ends === 'back') after(0.03, () => { linger_(0.3, 0.3); blaze_(t, 1, 0.1); blaze_(m, 0, 0.1); });
+    } else if (!calm) { cam.shake = Math.max(lost || !t ? 0.16 : 0.1, 0.1 + weight * 0.38); slow = 0.04 + weight * 0.11 + (m.rank === 'ace' ? 0.04 : 0); }
     // Three endings: the shield holds, the shield breaks and its owner is thrown back, or the blow comes back and throws the attacker home.
     const beaten = fall.includes('a');
     if (t) { t.u.uFlash.value = 0.1; tween(0.1, (x) => { t.u.uFlash.value = 0.1 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
     if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, 1.9); }
-    if (t && beaten) after(0.12, () => { if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, 0.9); wave(at, back, t.glow, 0.5); cam.shake = 0.2; slow = 0.05; } hurl(m, back, 2.2); }); });
-    onHit?.();
-    await pause(beaten && t ? 0.42 : 0.24); if (left()) return;
+    if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (staged && !over() && shots.after) shots.show(shots.after, true); if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.2; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: past(m.heart(), m, t), at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
+    if (final && staged) { slow = 0.34; drag = 0; } onHit?.(project(at));
+    await pause(beaten && t ? (staged ? 0.62 : 0.42) : 0.24); if (left()) return;
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
     if (beaten) { field[a[0]][a[1]] = null; leave(A); onFall?.('a'); }
     else {
@@ -881,7 +939,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     }
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? (G.guard[0] + G.guard[1]) / 2 : 0)) / speed - 0.3, 0.2), () => { if (B.gone || (staged && over())) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); if (staged) return; t.turn = t.face; t.root.position.copy(B.at); });
     await pause(close ? (lost ? 0.85 : 0.6) : 0.25); if (left()) return;
-    if (close && linger) { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
+    if (final && staged) { await pause(0.55); return; } // the winner takes over from here
+    if (close && linger && mode === 'close') { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
     await pause(linger ? 0.1 : close ? 0.45 : 0.2);
   }
 
@@ -889,11 +948,11 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const FAR = 330; // dots of the picture that a monster is high
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = V(), E = new THREE.Euler();
   function step(dt) {
-    if (slow > 0) { slow -= dt; dt *= 0.12; }
+    const wall = dt; real += wall; if (slow > 0) { slow -= wall; dt *= 0.05; } else if (drag > 0) { drag -= wall; dt *= thick; }
     clock += dt;
     for (let i = 0; i < jobs.length; i++) { const j = jobs[i], t = j.time <= 0 ? 1 : Math.min((clock - j.from) / j.time, 1); j.f(t); if (t >= 1) { jobs.splice(i--, 1); j.ok(); } }
     for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) {
-      m.mixer.update(dt);
+      m.mixer.update(dt); if (m.jolt) { m.root.children[0].position.x = slow > 0 ? Math.sin(real * 95) * m.jolt : 0; if (slow <= 0) m.jolt = 0; } // a blow makes both tremble
       if (m.turn !== undefined) { // turning starts and ends softly
         let x = (m.root.rotation.y - m.turn) % (2 * Math.PI); if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; const w = 17, v = (m.spin ?? 0) + w * x, e = Math.exp(-w * dt), to = (x + v * dt) * e; m.spin = ((m.spin ?? 0) - w * v * dt) * e; m.root.rotation.y += to - x;
       }
@@ -911,12 +970,12 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.12, medium: 0.16, ace: 0.28 }[m.rank] * (fine ? 0.5 : 1); m.u.uPower.value += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
       if (m.root.visible && !s.away) vfx.aura(m, dt, m.u.uPower.value);
     }
-    for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.o.gold.opacity = 0.75 + 0.25 * a; x.top.shine(0.35 * x.o.halo.opacity); }
-    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; if (mode === 'show' && view) sway();
+    for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.top.shine(0.35 * x.o.halo.opacity); }
+    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; for (const [i, o] of rifts.entries()) o.visible = mode !== 'show' && (count_[i] > 0 || o.visible); if (mode === 'show' && view) sway();
     if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
-    const f = calm ? 1 : 1 - Math.exp(-want.quick * dt); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.roll += (want.roll - cam.roll) * f; cam.shake *= Math.exp(-7 * dt);
+    const f = calm ? 1 : 1 - Math.exp(-want.quick * wall); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.roll += (want.roll - cam.roll) * f; cam.shake *= Math.exp(-7 * wall); cam.kick.multiplyScalar(Math.exp(-9 * wall));
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
-    camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
+    camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 71) * cam.shake, Math.cos(real * 93) * cam.shake, 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
     const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
     vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, mode !== 'show'); graves.step(clock, dt, dots); aimSun();
@@ -952,7 +1011,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
     preload,
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {

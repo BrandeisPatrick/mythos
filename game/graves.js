@@ -108,10 +108,9 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
   const mouth = (y) => (y.root ? y.at.clone().multiplyScalar(y.size).applyAxisAngle(V(0, 1, 0), y.yaw).add(y.pos) : y.pos.clone().setY(0.6));
 
   // Whoever lies on top shows through the surface: his card's own picture.
-  let sheets = new Map();
   function face(y, card) {
     const key = card ? card.slug ?? `${card.kind} ${card.deck}` : ''; if (y.key === key) return; y.key = key; y.show = 0; y.next = null; if (!card || !cards) return;
-    if (!sheets.has(key)) { const o = cards.make(card); sheets.set(key, o.body.material[0].map); o.dispose(); } y.next = sheets.get(key);
+    const o = cards.make(card); y.next = o.body.material[0].map; o.dispose();
   }
   const settle = (y) => { y.shown = y.n; face(y, y.top); };
 

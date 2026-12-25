@@ -1,19 +1,20 @@
-// Cards on the table: thrown, turned over, stacked. They are kept cheap, so that the monsters get the power of the device:
-// a thin slab (blender/card.py) with one picture. The metal frame is a photograph of the Blender model, light included.
+// Cards on the table: thrown, turned over, stacked. The same print as in the hand (viewer/print.js), painted once on the blank card
+// of blender/press.py. One small picture per kind of card holds its relief, so that gold, varnish and foil answer to the light and to the turn of the card.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DECK, ELEMENT, BASE, short, scene, artOf, emblemOf, drawn } from '../viewer/look.js';
-import { pieces } from '../viewer/signs.js';
+import { DECK, BASE, scene, artOf, emblemOf, drawn } from '../viewer/look.js';
+import { W as WIDE, H as TALL, INK, PLATE, cell, facts, figure, file, nameSize, place, rich, split, stage, stones } from '../viewer/print.js';
+import { pieces, monsterPieces } from '../viewer/signs.js';
 
-const DIR = 'assets/cards/', W = 437, H = 636, U = W / 5.9, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U; // the units of blender/card.py
-const SIGN = { atk: 'M20.5 3.5l-1 5.2-9 9-4.2-4.2 9-9zM4 13l7 7M7 17l-3.5 3.5', def: 'M12 3l7.5 2.6v5.7c0 4.7-3.2 7.9-7.5 9.7-4.3-1.8-7.5-5-7.5-9.7V5.6z', spell: 'M12 3l2.1 6.900L21 12l-6.900 2.100L12 21l-2.100-6.900L3 12l6.900-2.100z', heart: 'M12 20.500C5 15.500 3 12.200 3 8.900 3 6.200 5.100 4 7.700 4c1.700 0 3.300.9 4.300 2.400C13 4.900 14.600 4 16.300 4 18.900 4 21 6.200 21 8.900c0 3.300-2 6.600-9 11.600z', trap: 'M5 5h14v14H5zM12 7.500l3 4.500-3 4.500-3-4.500z' };
-const mixed = (a, b, k) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
-const letters = Promise.all(['700 42px Eczar', '700 42px Asap'].map((f) => document.fonts?.load?.(f).catch(() => {}))); // the cards are painted again once they are there
+const DIR = 'assets/cards/', W = 440, H = 641, U = W / WIDE, X = (x) => W / 2 + x * U, Y = (y) => H / 2 - y * U;
+const SIGN = { atk: 'M20.5 3.5l-1 5.2-9 9-4.2-4.2 9-9zM4 13l7 7M7 17l-3.5 3.5', def: 'M12 3l7.5 2.6v5.7c0 4.7-3.2 7.9-7.5 9.7-4.3-1.8-7.5-5-7.500-9.700V5.600z', heart: 'M12 20.500C5 15.500 3 12.200 3 8.900 3 6.200 5.100 4 7.700 4c1.700 0 3.300.9 4.300 2.400C13 4.900 14.600 4 16.300 4 18.900 4 21 6.200 21 8.900c0 3.300-2 6.600-9 11.600z' };
+const letters = Promise.all(['700 42px Eczar', '700 42px Asap', '500 42px Asap'].map((f) => document.fonts?.load?.(f).catch(() => {})));
 export const THICK = 0.05;
 const GLOW = 0.3; // the picture stays readable in the shade
+const FOIL = 0.6; // how opaque the painted picture is where foil lies under the ink
 
 export function createCards(loader, { small = false } = {}) {
-  const images = new Map(), faces = new Map(), k = small ? 0.6 : 1;
+  const images = new Map(), faces = new Map(), reliefs = new Map(), k = small ? 0.6 : 1;
   const image = (src) => { if (!images.has(src)) images.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; })); return images.get(src); };
   // Two materials: the front, and the back with the edge. Until the slab has arrived a plain box stands in for it.
   const slab = new THREE.BoxGeometry(1.866, THICK, 2.72); slab.clearGroups(); slab.addGroup(12, 6, 0); slab.addGroup(0, 12, 1); slab.addGroup(18, 18, 1);
@@ -21,46 +22,82 @@ export function createCards(loader, { small = false } = {}) {
     const part = {}; g.scene.traverse((o) => { if (o.isMesh) part[o.material.name] = o.geometry; });
     slab.copy(mergeGeometries([part.front, part.back], true));
   }).catch(() => {});
-  const plain = (map) => new THREE.MeshLambertMaterial({ map, color: '#c4c9d6', emissive: '#fff', emissiveMap: map, emissiveIntensity: GLOW });
+  // The relief of a kind: slope in red and green, metal in blue. A flat grey point until it is there.
+  const flat = () => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 0, 255]), 1, 1); t.needsUpdate = true; return t; };
+  function relief(kind) {
+    if (!reliefs.has(kind)) { const u = { value: flat() }; reliefs.set(kind, u); image(`${DIR}${kind}_r.webp`).then((i) => { if (!i) return; const t = new THREE.Texture(i); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; u.value.dispose(); u.value = t; }); }
+    return reliefs.get(kind);
+  }
+  function plain(map, tRelief) {
+    const m = new THREE.MeshLambertMaterial({ map, color: '#c4c9d6', emissive: '#fff', emissiveMap: map, emissiveIntensity: GLOW });
+    m.again = () => { const c = m.clone(); return printed(c, tRelief); }; return printed(m, tRelief);
+  }
+  function printed(m, tRelief) {
+    m.customProgramCacheKey = () => 'print';
+    m.onBeforeCompile = (s) => {
+      s.uniforms.tRelief = tRelief;
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tRelief; float foil, gold;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          foil = clamp((1. - sampledDiffuseColor.a) / ${(1 - FOIL).toFixed(2)}, 0., 1.); diffuseColor.a = opacity;`)
+        .replace('#include <normal_fragment_maps>', `vec3 rel = texture2D(tRelief, vMapUv).rgb; gold = smoothstep(.6, .95, rel.b); {
+          vec2 sl = (rel.rg - .502) * 1.7, s0 = dFdx(vMapUv), s1 = dFdy(vMapUv); vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); float way = sign(s0.x * s1.y - s1.x * s0.y);
+          vec3 T = (q0 * s1.y - q1 * s0.y) * way, D = (q1 * s0.x - q0 * s1.x) * way; float a = dot(T, T), b = dot(D, D); if (a > 1e-20 && b > 1e-20) normal = normalize(normal * sqrt(max(.2, 1. - dot(sl, sl))) + T * sl.x / sqrt(a) - D * sl.y / sqrt(b)); }`)
+        .replace('#include <opaque_fragment>', `{
+          vec3 V = normalize(vViewPosition), R = (vec4(reflect(-V, normal), 0.) * viewMatrix).xyz; float shine = 0.;
+          #if NUM_DIR_LIGHTS > 0
+            shine = pow(max(dot(normal, normalize(directionalLights[0].direction + V)), 0.), 48.);
+          #endif
+          float band = pow(.5 + .5 * sin(R.x * 6. + R.z * 4. + vMapUv.y * 3.), 3.);
+          outgoingLight += diffuseColor.rgb * gold * (.4 * band + 1.1 * shine) + vec3(1., .97, .9) * shine * .14;
+          vec2 c = (vMapUv - vec2(.5, .44)) * vec2(1., 1.46); float a = atan(c.y, c.x + 1e-5) / 6.2832, ray = smoothstep(.12, .4, abs(fract(a * 64.) - .5)), hue = a * 3. + dot(R.xz, vec2(1.6, 1.2)) + length(c) * .5;
+          vec3 rain = .5 + .5 * cos(6.2832 * (hue + vec3(0., .33, .67))); outgoingLight = mix(outgoingLight, outgoingLight * (.62 + .72 * rain) + rain * (.02 + .16 * band + .4 * shine), foil * (.25 + .5 * ray)); }
+          #include <opaque_fragment>`);
+    };
+    return m;
+  }
   const sheet = () => { const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c), g = c.getContext('2d'); c.width = Math.round(W * k); c.height = Math.round(H * k); g.scale(k, k); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return [g, t]; };
-  const [gb, tb] = sheet(), back = plain(tb); gb.fillStyle = '#1b2570'; gb.fillRect(0, 0, W, H); image(DIR + 'back.webp').then((i) => { if (i) { gb.drawImage(i, 0, 0, W, H); tb.needsUpdate = true; } });
+  const [gb, tb] = sheet(), back = plain(tb, relief('back')); gb.fillStyle = '#f3eee2'; gb.fillRect(0, 0, W, H); gb.fillStyle = '#1b2570'; gb.fillRect(16, 16, W - 32, H - 32); image(DIR + 'back.webp').then((i) => { if (i) { gb.drawImage(i, 0, 0, W, H); tb.needsUpdate = true; } });
 
   // The front of a monster or a spell. x: { slug, name, level, atk, defense, deck, attribute, card } or { kind, name, deck, trap }
   function front(x) {
     const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
-    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7, body = x.slug || !drawn(x.kind, x.deck); faces.set(key, m); // body: something that stands before a place
-    const own = x.extra ? '#d89a22' : body || x.kind === 'way' ? (DECK[x.deck] ?? ['#666'])[0] : x.trap ? '#9c2f6e' : '#1f8a80', [g1, g2] = x.slug ? ELEMENT[x.attribute] ?? ELEMENT.LIGHT : x.trap ? ['#f3b8d8', '#7a2458'] : ['#b5ede2', '#0f5f5c'];
-    const draw = (far, near, over) => {
-      const [l, u, w, h] = ace ? [X(-2.72), Y(4.07), 5.44 * U, 8.14 * U] : [X(-2.44), Y(3.78), 4.88 * U, 6.52 * U], b = g.createLinearGradient(0, 0, W, H); b.addColorStop(0, mixed(own, '#fff', 0.38)); b.addColorStop(0.45, own); b.addColorStop(1, mixed(own, '#000', 0.22)); g.fillStyle = b; g.fillRect(0, 0, W, H);
-      g.save(); g.beginPath(); g.roundRect(l, u, w, h, 14); g.clip(); g.fillStyle = g2; g.fillRect(l, u, w, h);
-      if (far) { const q = Math.max(w / far.width, h / far.height); g.drawImage(far, W / 2 - (far.width * q) / 2, u + (h - far.height * q) / 2, far.width * q, far.height * q); }
-      if (body) { const o = g.createRadialGradient(W / 2, u + h * 0.42, 10, W / 2, u + h * 0.42, h * 0.5); o.addColorStop(0, `${g1}b0`); o.addColorStop(1, `${g1}00`); g.fillStyle = o; g.fillRect(l, u, w, h); }
-      if (near) { const [z, at] = x.near ?? [1, 0.5], q = Math.min(w / near.width, h / near.height) * (x.slug ? (ace ? 1.06 : 1.12) * z : 0.8); g.drawImage(near, W / 2 - near.width * q * at, u + (h - near.height * q) / 2 - (ace ? h * 0.05 : h * 0.02), near.width * q, near.height * q); }
-      const f = g.createLinearGradient(0, Y(-1.0), 0, Y(ace ? -4.1 : -2.74)); f.addColorStop(0, '#0b102400'); f.addColorStop(1, '#0b1024d9'); g.fillStyle = f; g.fillRect(l, Y(-1.0), w, H); g.restore();
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = '700 42px Eczar, Georgia, serif'; g.fillText(short(x), W / 2, Y(ace ? -2.55 : -2.3), w * 0.9);
-      const [cx, cy, r] = [X(-2.0), Y(3.23), 0.6 * U], d = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, 2, cx, cy, r); d.addColorStop(0, '#fff'); d.addColorStop(0.4, g1); d.addColorStop(1, g2); g.fillStyle = d; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
-      if (over) g.drawImage(over, 0, 0, W, H);
-      const sign = (n, sx, sy, size, color) => { g.save(); g.translate(sx - size / 2, sy - size / 2); g.scale(size / 24, size / 24); g.strokeStyle = color; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(SIGN[n])); g.restore(); };
-      if (x.slug) {
-        g.font = '700 56px Asap, sans-serif'; g.lineWidth = 6; g.strokeStyle = '#1b203680'; g.strokeText(x.level, cx, cy); g.fillStyle = '#fff'; g.fillText(x.level, cx, cy);
-        g.fillStyle = '#1b2036'; g.font = '700 56px Asap, sans-serif'; g.fillText(x.atk, X(-0.95), Y(-3.5)); g.fillText(x.defense, X(1.47), Y(-3.5)); sign('atk', X(-2.02), Y(-3.5), 34, '#1b2036'); sign('def', X(0.42), Y(-3.5), 32, '#1b2036');
-      } else { sign(x.trap ? 'trap' : 'spell', cx, cy, 50, '#1b2036'); 
-        const bits = pieces(x, x.deck).map((q) => ({ ...q, ink: q.them ? '#b3261e' : '#1b2036' })), room = 4.3 * U; let size = 64; // the effect in a word or a number, as on the card in the hand
-        const wide = () => { g.font = `700 ${size}px Asap, sans-serif`; return bits.reduce((n, q) => n + (q.sign ? size * 0.95 : 0) + g.measureText(q.text).width + size * 0.3, -size * 0.3); }; while (wide() > room && size > 24) size -= 2;
-        let at = W / 2 - wide() / 2; g.textAlign = 'left'; for (const q of bits) { if (q.sign) { sign(q.sign, at + size * 0.4, Y(-3.5), size * 0.78, q.ink); at += size * 0.95; } g.fillStyle = q.ink; g.fillText(q.text, at, Y(-3.5)); at += g.measureText(q.text).width + size * 0.3; } g.textAlign = 'center';
-      }
+    const q = facts(x), b = place(q.kind, true), [g, t] = sheet(), m = plain(t, relief(q.kind)), own = x.slug || drawn(x.kind, x.deck); faces.set(key, m); m.userData.deck = x.deck;
+    const box = ([l, lo, r, hi], d = 0) => [X(l - d), Y(hi + d), (r - l + 2 * d) * U, (hi - lo + 2 * d) * U], [f] = DECK[q.deck] ?? [PLATE[q.kind]];
+    const stroke = (n, sx, sy, size, color) => { g.save(); g.translate(sx - size / 2, sy - size / 2); g.scale(size / 24, size / 24); g.strokeStyle = color; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(SIGN[n])); g.restore(); };
+    const draw = (far, near, frame, signs) => {
+      g.fillStyle = '#f3eee2'; g.fillRect(0, 0, W, H); g.fillStyle = PLATE[q.kind]; g.fillRect(...box([-2.7, -4.05, 2.7, 4.05])); g.textBaseline = 'middle';
+      const [l, u, w, h] = box(b.win, 0.06), cover = (i, py, z = 1) => { const s = Math.max(w / i.width, h / i.height) * z; g.drawImage(i, l + (w - i.width * s) / 2, u + (h - i.height * s) * py, i.width * s, i.height * s); };
+      const stand = () => g.drawImage(near, ...box(figure(x.near, near.width, near.height, q.kind, true)));
+      g.save(); g.beginPath(); g.rect(l, u, w, h); g.clip(); g.fillStyle = '#20243a'; g.fillRect(l, u, w, h); if (far) cover(far, 0.62); else if (near && !x.slug) cover(near, 0.36, 1.06);
+      if (rich(q.kind)) { g.globalCompositeOperation = 'destination-out'; g.fillStyle = `rgb(0 0 0/${(x.slug ? 1 : 0.35) * (1 - FOIL)})`; g.fillRect(l, u, w, h); g.globalCompositeOperation = 'source-over'; }
+      if (near && far && !x.slug) { const s = Math.min(w / near.width, h / near.height) * 0.72; g.drawImage(near, l + (w - near.width * s) / 2, u + (h - near.height * s) / 2, near.width * s, near.height * s); }
+      if (near && x.slug && !rich(q.kind)) stand(); g.restore();
+      g.fillStyle = f; g.fillRect(...box(b.band)); if (frame) g.drawImage(frame, 0, 0, W, H);
+      if (near && x.slug && rich(q.kind)) { const [l, u, w, h] = box(stage(q.kind, true)); g.save(); g.beginPath(); g.rect(l, u, w, h); g.clip(); stand(); g.restore(); }
+      const sprite = (n, sx, sy, r) => { if (!signs) return; const [i, j] = cell(n), c = signs.width / 5; g.drawImage(signs, i * c, j * c, c, c, X(sx - r), Y(sy + r), 2 * r * U, 2 * r * U); };
+      sprite(q.sign, ...b.sign); if (x.slug) for (const [sx, sy, r, gold] of stones(x.level, q.kind, true)) sprite(gold ? 'gold' : 'stone', sx, sy, r);
+      const [nl, nu, , nh] = box(b.name), size = nameSize(q.name, q.kind, true) * U, rows = split(q.name); g.textAlign = 'left'; g.fillStyle = q.kind === 'effect' && q.gilt ? '#ffd98a' : INK[q.kind]; g.font = `700 ${size}px Eczar, Georgia, serif`; rows.forEach((r, i) => g.fillText(r, nl, nu + nh / 2 + (i - (rows.length - 1) / 2) * size + size * 0.04));
+      // the effect in a word or a number
+      const bits = (x.slug ? monsterPieces(x.slug) : pieces(x, x.deck)).map((p) => ({ ...p, ink: p.them ? '#a81f18' : '#1d2030' })), [tl, tu, tw, th] = box(b.text); let s = (x.slug ? 0.78 : 1.05) * U;
+      const wide = () => { g.font = `700 ${s}px Asap, sans-serif`; return bits.reduce((n, p) => n + (p.sign ? s * 1.02 : 0) + g.measureText(p.text).width + s * 0.24, -s * 0.24); }; while (wide() > tw * 0.93 && s > 20) s -= 1;
+      let at = tl + tw / 2 - wide() / 2; const mid = tu + th / 2; for (const p of bits) { if (p.sign) { stroke(p.sign, at + s * 0.46, mid, s * 0.86, p.ink); at += s * 1.02; } g.fillStyle = p.ink; g.fillText(p.text, at, mid + s * 0.04); at += g.measureText(p.text).width + s * 0.24; }
+      if (x.slug) { const [vl, vu, vw, vh] = box(b.nums); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `700 ${0.98 * U}px Asap, sans-serif`; g.fillText(x.atk, vl + vw * 0.25, vu + vh / 2 + 3); g.fillStyle = '#dfe4f2'; g.font = `500 ${0.98 * U}px Asap, sans-serif`; g.fillText(x.defense, vl + vw * 0.75, vu + vh / 2 + 3); g.fillStyle = '#ffffff3d'; g.fillRect(W / 2 - 1, vu + vh * 0.2, 2, vh * 0.6); }
       t.needsUpdate = true;
     };
-    draw(); Promise.all([image(body ? scene(x.deck, ace) : artOf(x.kind, x.deck)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : body && image(emblemOf(x.deck)), image(`${DIR}${ace ? 'ace' : 'front'}.webp`), letters]).then(([far, near, over]) => draw(far, near, over));
+    draw(); Promise.all([(x.slug || !own) && image(scene(x.deck, x.slug ? x.level >= 7 : true)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : image(own ? artOf(x.kind, x.deck) : emblemOf(x.deck)), image(file(q.kind, true)), image(DIR + 'signs.webp'), letters]).then((l) => draw(...l));
     return m;
   }
 
+  // The soft dark under a card. It stays on the ground when the card flies, and grows paler.
+  const shade = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 64; c.height = 88; g.filter = 'blur(5px)'; g.fillStyle = '#000'; g.beginPath(); g.roundRect(10, 10, 44, 68, 5); g.fill(); return { geometry: new THREE.PlaneGeometry(2.66, 3.5).rotateX(-Math.PI / 2), material: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#0a0c18', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }) }; })();
+  const at = new THREE.Vector3(), axis = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   // One card. face: what is on its front, or nothing for a card whose front nobody may know. Own materials, so that it can fade by itself.
   function make(face) {
-    const o = new THREE.Group(), m = [(face ? front(face) : back).clone(), back.clone()], body = new THREE.Mesh(slab, m); body.receiveShadow = true; o.add(body); o.body = body;
-    o.shine = (x) => { for (const q of m) q.emissiveIntensity = GLOW + x; };
-    o.clear = (x) => { body.visible = x > 0.01; for (const q of m) { q.transparent = x < 1; q.opacity = x; q.depthWrite = x > 0.5; } };
-    o.dispose = () => m.forEach((q) => q.dispose());
+    const o = new THREE.Group(), m = [(face ? front(face) : back).again(), back.again()], body = new THREE.Mesh(slab, m), dark = new THREE.Mesh(shade.geometry, shade.material.clone()); let left = 1; body.receiveShadow = true; o.add(body, dark); o.body = body; dark.renderOrder = 0;
+    dark.updateMatrixWorld = () => { const e = o.matrixWorld.elements, high = Math.max(0, e[13] - THICK); at.set(e[12] + 0.03 + high * 0.12, 0.014, e[14] + 0.05); axis.set(e[8], e[9], e[10]); turn.setFromAxisAngle(UP, Math.atan2(axis.x, axis.z)); dark.matrixWorld.compose(at, turn, size.setScalar(1 + high * 0.08)); dark.material.opacity = 0.55 * left / (1 + high * high * 1.5); dark.visible = high < 3 && left > 0.02; };
+    o.shine = (x) => { for (const q of m) q.emissiveIntensity = GLOW + x * 0.45; };
+    o.clear = (x) => { left = x; body.visible = x > 0.01; for (const q of m) { q.transparent = x < 1; q.opacity = x; q.depthWrite = x > 0.5; } };
+    o.dispose = () => { m.forEach((q) => q.dispose()); dark.material.dispose(); };
     return o;
   }
   // A stack of n cards, each one there, none quite straight. down: backs up.
@@ -69,5 +106,7 @@ export function createCards(loader, { small = false } = {}) {
     for (let i = 0; i < n; i++) { const r = Math.sin(i * 127.1 + n) * 43758.5, a = r - Math.floor(r), b = (a * 7.3) % 1; q.position.set((a - 0.5) * 0.05, (i + 0.5) * step, (b - 0.5) * 0.05); q.rotation.set(0, (b - 0.5) * 0.035, down ? Math.PI : 0); q.scale.set(1, 0.62, 1); q.updateMatrix(); o.setMatrixAt(i, q.matrix); }
     o.high = n * step; return o;
   }
-  return { make, stack };
+  // A new duel: the painted faces of other decks go, with the pictures they were made of.
+  function keep(decks) { for (const [key, m] of faces) if (!decks.includes(m.userData.deck)) { m.map.dispose(); m.dispose(); faces.delete(key); } images.clear(); }
+  return { make, stack, keep };
 }

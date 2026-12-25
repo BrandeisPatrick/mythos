@@ -33,5 +33,16 @@
   "color": "#ecfff6",
   "power": 2.85
  },
- "tris": 53536
+ "flow": {
+  "do": "fog",
+  "speed": 0.03,
+  "far": 0.01,
+  "glint": "#5a9a86",
+  "shine": 0.62
+ },
+ "haze": [
+  "#4a8472",
+  0.62
+ ],
+ "tris": 52158
 }

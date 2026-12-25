@@ -680,7 +680,7 @@ def burn():
         p = V3(cam.location) + cam.rotation_euler.to_matrix() @ V3((u * .594, v * .679, -1)) * q
         comet(p, r, away, r * 12, '#ffb050', '#ff2a08', 4, 8, k + 4, magma('#ffe0a0', '#ff6a1a', '#0a0504', scale=1.9 / r, power=9 if q < 6.7 else 14, share=.2 if q < 6.7 else .4), bare=q < 6.7)
     for e in ('eye.L', 'eye.R'):
-        q = h['rig'].matrix_world @ h['rig'].pose.bones[e].head; print('EYE', q, spot_of(h, e), spot_of(h, 'head')); q += (V3(cam.location) - q)  .normalized() * .24
+        q = h['rig'].matrix_world @ h['rig'].pose.bones[e].head; q += (V3(cam.location) - q)  .normalized() * .24
         orb(q, .04, '#ff7a1a', 9, '#ffe0a0'); halo(q, .16, '#ff6a10', 1.2, 2.4)
     halo((-.4, 4.5, 4.6), 6.5, '#8f66ff', .75, 1.5)
     lamp('POINT', (.5, -1.0, 2.2), '#ff7a2a', .35, size=.4)
@@ -1052,10 +1052,10 @@ def deny():
 
 @art
 def dusk():
-    """Curtain of Dusk: the evening falls over him like a heavy cloth; its last seam of gold is about to reach the ground, and only his outline is left."""
+    """Curtain of Dusk: the evening falls over the king like a heavy cloth; only his feet and his sword are left of him."""
     stage(None); backdrop('#ffb868', '#141a44', '#c8607a')
-    h = hold(hero('onibara', 'attack', .7, face=4, size=1.0, glow=.2)); plant(h, -.3, .4, 0)
-    drape(h, '#2a3890', '#ffb040', frames=52)
+    h = hold(hero('hollowmere', 'idle', .5, face=0, size=1.4, glow=.2)); plant(h, -.3, .4, 0)
+    drape(h, '#2a3890', '#ffb040', frames=56)
     camera((-.3, -6.2, 1.0), (.0, .2, 2.05), lens=36, focus=(-.3, -.8, 2.0), f=6, roll=-4)
     bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0)); bpy.context.object.data.materials.append(stone_('#2a2430', .9))
     halo((-1.2, 9, 1.8), 7, '#ffd08a', .9, 1.5)
