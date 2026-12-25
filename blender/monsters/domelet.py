@@ -5,6 +5,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#96703a', '#c09858', '#dcbb82', '#ead4a6')
+
 m = Dino('domelet', 'Domelet, Gate Breaker', role='small', attribute='EARTH', level=4, atk=1700, defense=1400, accent='#ffc04a', range='melee', reach=3.6,
          lore='A sea shell lies in the amber of his brow, and nobody has told him that the sea is gone. He knocks at every gate to ask. Not one of them was ever closed again.')
 
@@ -64,7 +66,7 @@ def hide(t):
     at = smoothstep(-t.wy, .50, .62) * (t.wz > 1.2)
     b = 1 - at
     h.pebbles(.036, b * (1 - smoothstep(h.b, .55, .75)) * .8, .002)
-    h.dapples(.21, .056, SAND, 5, 6, 66, b * (h.s > .45), ring=UMBER, vary=.55)
+    h.dapples(.21, .056, '#6e4220', 5, 6, 66, b * (h.s > .45), vary=.55)
     h.bosses([(0, .125, .030), (17, .125, .024)], TAWNY, 2, .010, b * (h.s > .3) * (h.s < 2.3))
     h.belly(.085, 142, b)
     h.rings(leg.thigh, .10, .42, UMBER, .52, .98)

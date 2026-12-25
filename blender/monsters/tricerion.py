@@ -5,6 +5,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#4a130a', '#7c2812', '#a34422', '#cc8458')
+
 m = Dino('tricerion', 'Tricerion, Sunfrill King', role='ace', attribute='FIRE', level=7, atk=2700, defense=2500, accent='#ffb238', range='melee', reach=4.3,
          lore='The herds set their calendar by the light that falls through his frill. On the one morning he slept late, the sun waited.')
 
@@ -75,7 +77,7 @@ def frill_paint(t):
     pn = np.abs((w / 180 * n) % 1 - .5) * 2
     lead = smoothstep(pn, .86, .97) * smoothstep(u, .28, .40)
     heart = np.sin(np.pi * np.clip((u - .20) / .80, 0, 1)) ** .8 * (1 - .55 * pn ** 3)
-    amber(t, heart, t.x, t.y, .75, 4, None, .8)
+    amber(t, heart, t.x, t.y, .75, 4, None, .8, PALE)
     t.paint(UMBER, lead * .92).raise_(.007, 1 - lead)
     for ring_ in (.60,):
         t.paint(UMBER, t.band(u + .02 * np.cos(np.radians(w) * n), ring_, .018, .006) * .85)
@@ -99,7 +101,7 @@ def hide(t):
     at = smoothstep(cut(t.w.astype(float)), -.05, .10) * (t.wz > .8)
     b = 1 - at
     h.pebbles(.075, b * (1 - smoothstep(h.b, .6, .8)) * .85, .004)
-    h.bosses([(0, .30, .070), (20, .36, .085), (44, .40, .085), (70, .52, .060)], '#b06d38', 2, .020, b * (h.s > .5) * (1 - smoothstep(h.s, 3.9, 4.6)), .7)
+    h.bosses([(0, .30, .070), (20, .36, .085), (44, .40, .085), (70, .52, .060)], TAWNY, 2, .020, b * (h.s > .5) * (1 - smoothstep(h.s, 3.9, 4.6)), .7)
     h.belly(.15, 142, b)
     h.rings(spine, .24, .5, UMBER, .80, 1.0)
     h.light(.12)

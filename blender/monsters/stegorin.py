@@ -6,6 +6,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#171d22', '#2c363c', '#505d5f', '#96957f')
+
 m = Dino('stegorin', 'Stegorin, Ridge Warden', role='small', attribute='EARTH', level=3, atk=1200, defense=2000, accent='#e0801e', range='melee', reach=3.0,
          lore='His plates are older than the ridge: in each of them a fern still stands as on the morning when the resin closed over it. Armies have read them from below, and gone home by the longer road.')
 
@@ -50,7 +52,7 @@ def hide(t):
     at = smoothstep(cut(t.w.astype(float)), -.03, .06)
     b = 1 - at
     h.pebbles(.042, b * (1 - smoothstep(h.b, .6, .8)) * .9, .0025)
-    h.bosses([(38, .19, .038), (62, .16, .032), (84, .19, .026)], '#b87440', 3, .010, b * (h.s > .25) * (1 - smoothstep(h.s, 2.3, 2.6)), .6)
+    h.bosses([(38, .19, .038), (62, .16, .032), (84, .19, .026)], TAWNY, 3, .010, b * (h.s > .25) * (1 - smoothstep(h.s, 2.3, 2.6)), .6)
     h.belly(.09, 140, b)
     # throat: a fine paving of ossicles, as the fossil shows it
     d, k = t.cells(.034, 9, 'w', .4)[1:]
