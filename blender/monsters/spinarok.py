@@ -7,7 +7,7 @@ import dino
 from dino import *
 
 m = Dino('spinarok', 'Spinarok, Tide Tyrant', role='ace', attribute='WATER', level=8, atk=3100, defense=1900, accent='#ff9a3a', range='melee', reach=5.1,
-         lore='When his sail stands above the flood, the river halts to learn which way it is to run. Seven kingdoms were built upon his banks, and he remembers each of them by its taste.')
+         lore='The shoal in his sail set out before there were kings. When it stands above the flood, the river halts to learn which way it is to run.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .4))
@@ -43,8 +43,8 @@ fingers = [Limb([(.54, -.88, .86), (V(*p) + V(.54, -.88, .86)) / 2 + V(0, -.03, 
 trunk = [shape, upper, cheek]
 body = Body(shape, upper, comb, *two(*leg.prims, arm, *fingers, cheek, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.58, 2.38) - p) @ unit(V(0, 1, -.15))
-parts = skin(body, .078, [(.029, (-.6, -3.5, 1.9), (.6, -1.2, 3.0), cut), (.040, (0, -.35, -.05), (1.1, .95, .30)), (.034, (.25, -1.4, .5), (.9, -.60, 1.0))], tau=.065,
-             rigid=[('head', lambda p: smoothstep(cut(p), -.07, .13) * (p[:, 2] > 1.95))])
+parts = skin(body, .084, [(.031, (-.6, -3.5, 1.9), (.6, -1.2, 3.0), cut), (.040, (0, -.35, -.05), (1.1, .95, .76)), (.038, (.36, -1.4, .5), (.95, -.25, 1.26))], tau=.065,
+             rigid=[('head', lambda p: smoothstep(cut(p), -.07, .13) * smoothstep(p[:, 2], 1.70, 2.08))])
 jaw = Limb([(0, -1.72, 2.300), (0, -2.02, 2.215), (0, -2.36, 2.165), (0, -2.72, 2.125), (0, -2.98, 2.100), (0, -3.10, 2.095)], [(.165, .090, .13), (.130, .050, .115), (.088, .042, .080), (.072, .038, .066), (.096, .036, .062), (.070, .030, .045)], k=.05, bones=['jaw'], up=(0, -.12, .99))
 jbody = Body(jaw, Limb([(0, -1.98, 2.285), (0, -2.40, 2.220), (0, -3.04, 2.150)], [(.086, .045, .044), (.054, .035, .036), (.046, .030, .026)], k=.026, bones=['jaw'], cut=True))
 jparts = skin(jbody, .028, tau=.05)
@@ -59,7 +59,7 @@ def hide(t):
     x = np.stack([h.x, t.wy, t.wz], 1)
     h.pebbles(.070, b * (1 - smoothstep(h.b, .6, .8)) * .9, .004)
     # the crocodile's bars: broad, broken, low on the flank and tail
-    m1 = h.stripes(.42, 124, .46, UMBER, 9, .10, .06, b * smoothstep(h.s, .35, .6) * (h.s < 4.7), .5, start=26, amount=.88, limbs=smoothstep(t.wz, 1.15, 1.40) * (t.wy > -.1))
+    m1 = h.stripes(.52, 122, .46, '#1c0c06', 9, .10, .06, b * smoothstep(h.s, .35, .6) * (h.s < 4.7), .5, start=26, amount=.88, limbs=smoothstep(t.wz, 1.15, 1.40) * (t.wy > -.1))
     h.bosses([(30, .26, .058), (62, .30, .050)], '#b06d38', 5, .016, b * (h.s > .5) * (1 - smoothstep(h.s, 4.4, 4.9)) * (1 - m1 * .7), .6)
     h.belly(.15, 138, b)
     h.rings(leg.thigh, .20, .44, UMBER, .42, .80)
@@ -117,20 +117,26 @@ sail.w = ('fixed', ['chest', 'hips'], np.column_stack([1 - k, k]))
 
 
 def sail_paint(t):
+    """Between the spines the skin is amber, and in it swims a shoal that has been on its way for a hundred million years."""
     L, k = t.x, t.y
-    rib = np.cos(L / .15 * 2 * np.pi)
-    env = np.interp(L / 2.35, [0, .15, .35, .55, .8, 1], [.35, .8, 1, 1, .75, .3])
-    t.paint(t.ramp(k, [(0, BARK), (.14, '#7d3417'), (.45, BRICK), (.72, '#d2571f'), (.90, OCHRE), (1, CREAM)]))
-    bow = k + .045 * np.sin(L * 5.2) + t.noise(.30, 3, 1, 'w') * .03 + .10 * (1 - env)
-    for at_, w in ((.36, .105), (.60, .085), (.80, .060)):                      # three dark bands that burn out towards the edge
-        t.paint('#6a1a10', t.band(bow, at_, w + .035, .012) * .75).paint(UMBER, t.band(bow, at_, w, .008) * .95)
-        t.paint(OCHRE, t.band(bow, at_ + w * .5 + .028, .020, .006) * .9)
-    t.shade(.26, smoothstep(-rib, .0, .9) * smoothstep(k, .05, .2), '#4a0f0a').light(.16, smoothstep(rib, .35, 1) * smoothstep(k, .05, .2) * (1 - k * .5), '#ffd9a0')
-    t.raise_(.010, smoothstep(rib, -.2, .8) * (1 - .6 * k))
-    t.paint(CREAM, t.edge(k, .962, .008) * .9)
+    LL = float(L.max())
+    H = np.interp(L / LL, np.linspace(0, 1, len(SAIL)), [q[2] for q in SAIL]) + .06
+    y = k * H
+    shoal = np.full(len(L), -.05, np.float32)
+    for cx, cy, size, a in ((.62, .42, .50, .25), (1.18, .80, .66, .16), (1.72, .46, .44, -.05), (1.12, .30, .36, .10), (1.62, .92, .34, .02), (.98, 1.16, .28, .14)):
+        u, v = L - cx, y - cy
+        c, s = math.cos(a), math.sin(a)
+        shoal = np.maximum(shoal, fish(u * c - v * s, u * s + v * c, size))
+    heart = smoothstep(k, .03, .42) * (1 - .75 * smoothstep(k, .72, .98)) * smoothstep(np.minimum(L, LL - L), .05, .45)
+    amber(t, heart, L, y, 1.0, 12, cut_in(shoal, .035), .7)
+    rib = np.abs((L / .30 + .12 * np.sin(k * 3)) % 1 - .5) * 2
+    spine_ = smoothstep(rib, .84, .97) * (1 - cut_in(shoal, .02) * .8)
+    t.shade(.60, spine_ * (1 - .5 * k), '#4a1206').raise_(.010, smoothstep(rib, .6, 1))
+    t.paint(BRICK, t.edge(bow_ := k + .03 * np.cos(L / .30 * 2 * np.pi), .885, .012) * .92).paint(UMBER, t.band(bow_, .875, .022, .006)).paint(CREAM, t.edge(k, .968, .008) * .9)
+    t.paint(UMBER, 1 - smoothstep(k - .03 * np.sin(L * 9), .02, .13))
 
 
-m.add(sail.brush(sail_paint))
+m.add(sail.use('gem').brush(sail_paint))
 FIN = [(1.36, .02), (1.62, .20), (1.95, .33), (2.35, .38), (2.75, .34), (3.10, .26), (3.38, .16), (3.56, .04)]
 top_fin = sheet(body, [(0, y, back(y) - .035) for y, _ in FIN], [(0, y + .10 + .10 * H, back(y) + H) for y, H in FIN], .060, 7, .10, .13)
 low_fin = sheet(body, [(0, y, under_(y) + .035) for y, _ in FIN[1:]], [(0, y + .08 + .10 * H, under_(y) - H * .62) for y, H in FIN[1:]], .055, 6, .10, .13)
@@ -138,14 +144,14 @@ low_fin = sheet(body, [(0, y, under_(y) + .035) for y, _ in FIN[1:]], [(0, y + .
 
 def fin_paint(t):
     L, k = t.x, t.y
-    t.paint(t.ramp(k, [(0, CHESTNUT), (.4, '#b5532a'), (.8, '#d2701f'), (1, OCHRE)]))
-    rib = np.cos(L / .13 * 2 * np.pi)
-    t.shade(.28, smoothstep(-rib, .0, .9), '#4a0f0a').raise_(.006, smoothstep(rib, -.2, .8))
-    t.paint(UMBER, t.band(k + t.noise(.2, 3, 1, 'w') * .04, .56, .17, .02) * .92).paint(CREAM, t.edge(k, .93, .02) * .85)
+    amber(t, smoothstep(k, .05, .5) * (1 - .7 * smoothstep(k, .75, 1)), L, k * .3, .6, 14, None, .8)
+    rib = np.abs((L / .22) % 1 - .5) * 2
+    t.shade(.55, smoothstep(rib, .80, .97), '#4a1206').raise_(.007, smoothstep(rib, .6, 1))
+    t.paint(BRICK, t.edge(k, .80, .03) * .9).paint(CREAM, t.edge(k, .94, .02) * .85).paint(UMBER, 1 - smoothstep(k, .03, .16))
 
 
 for g in (top_fin, low_fin):
-    m.add(g.brush(fin_paint))
+    m.add(g.use('gem').brush(fin_paint))
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']

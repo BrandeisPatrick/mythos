@@ -17,7 +17,7 @@ OUT = os.path.join(ROOT, 'assets', 'ui')
 TAU = 2 * math.pi
 DECKS = dict(dragon='#c8302c', magician='#7a45c8', fish='#1f63c4', tech='#23272f', sports='#f0761c', myth='#d99a1c', undead='#3f9880', garden='#3f9a2f',
              dino='#8d4f2a', shadow='#34318a', candy='#f884b4', clockwork='#c0643c', arcade='#1fb4dc', racer='#a8c814', band='#dc1c78', western='#d8bc84')
-NEW = dict(trooper='#6b7230', bird='#4ca4dc', puppy='#dc9c48', kitchen='#e8604a')  # decks that came later: each emblem is a piece of its own, emblem_<deck>, so that the old ones stay as they are
+NEW = dict(trooper='#6b7230', bird='#4ca4dc', puppy='#dc9c48', kitchen='#e8604a', hero='#d81b75')  # decks that came later: each emblem is a piece of its own, emblem_<deck>, so that the old ones stay as they are
 DECKS2 = dict(egypt='#2a3cae', norse='#6f8798')  # the river and the winter: drawn by `emblems2`, the old sheet stays as it is
 lin = lambda h: [((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 3294.6 for i in (1, 3, 5)] + [1]
 
@@ -135,6 +135,7 @@ def symbol(n):
         clockwork=lambda: [[gear(10, .78, .62), circle(.44)]] + one(rect(.09, .4, .03, 0, .16), turn(rect(.09, .32, .03, 0, .12), -2.1), circle(.1)),
         arcade=lambda: one(*[move(c, -50 * s, -50 * s, s) for c in heart()]),
         racer=lambda: [[circle(.56, .2), circle(.42, .2)]] + one([(.88, 0), (.3, .13), (.0, .3), (-.06, .1), (-.2, 0), (-.06, -.1), (.0, -.3), (.3, -.13)][::-1], *[[(-.86 + d, y - .055), (-.44, y - .055), (-.44, y + .055), (-.86 + d, y + .055)] for y, d in ((.27, .14), (0, 0), (-.27, .14))]),  # a flying racer shoots through a hover ring
+        hero=lambda: [[[(q * math.cos(t), q * math.sin(t)) for q, l in ((.8, np.linspace(a - .40, a + .40, 9)), (.66, np.linspace(a + .38, a - .38, 9))) for t in l]] for a in [i * TAU / 6 + TAU / 12 for i in range(6)]] + [[[(-.40, .30), (0, .46), (.40, .30), (.36, -.14), (0, -.52), (-.36, -.14)][::-1], [(-.29, .13), (-.06, -.03), (-.09, -.10), (-.27, -.02)], [(.29, .13), (.27, -.02), (.09, -.10), (.06, -.03)]]],  # a mask with two cuts for eyes, in the clasp with its six notches
         trooper=lambda: one(circle(.24, 0, .34), [(-.72, .12), (-.72, -.22), (0, -.68), (.72, -.22), (.72, .12), (0, -.32)][::-1]),
         band=lambda: [P('M34 20 L82 8 L82 70 L73 70 L73 29 L43 36 L43 80 L34 80 Z')] + one(turn([(x * 1.35 - .42, y - .48) for x, y in circle(.15)], .3, -.42, -.48), turn([(x * 1.35 + .22, y - .32) for x, y in circle(.15)], .3, .22, -.32)),
         bird=lambda: [*one(*M('M39 45 C27 41 13 26 8 5 C25 9 38 21 41 35 Z')), *one(*M('M40 56 C27 55 11 44 5 27 C20 30 33 38 39.5 47 Z')), *one(*M('M41 67 C29 69 15 62 7 49 C20 47 33 51 40 58 Z')), P('M49 16 C56 15 60 20 59 27 L70 33 L58 35 C61 48 60 62 55 73 L64 94 L50 86 L36 94 L45 73 C40 62 39 48 42 35 C39 25 42 17 49 16 Z') + [circle(.034, .07, .43)]],
