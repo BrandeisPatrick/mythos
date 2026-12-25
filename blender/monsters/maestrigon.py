@@ -411,6 +411,14 @@ mini('dragon', (3, '.L'), .42, b_dragon, .2)
 for n, (j, sd) in MIN.items():
     m.thread(n, 'p_' + n, m.bones['p_' + n][1], 'hand' + sd, TIPS[(j, sd)] - (0, 0, .03), r=.013, bead=.026, tip=f'f{j}b{sd}')
 
+# ---- and above him hangs a cross as well; nobody has seen who holds it
+C0 = np.array([0, .02, 4.36])
+ends = cross_piece(m, C0, 1.25, .040)
+m.bodies['cross'].up = 'body'
+for q, sg, a, b in (('.L', 1, 0, 2), ('.R', -1, 1, 3)):
+    m.thread('wrist' + q, 'hand' + q, HAND * (sg, 1, 1) + np.array([sg * -.02, .24, .20]), 'cross', ends[a], r=.019, bead=.045)
+    m.thread('crown' + q, 'head', (sg * .40, .02, 3.66), 'cross', ends[b], r=.019, bead=.04)
+
 # ---- effects: five strings of light go out to the rival, lift, and are struck down; a ring on the ground; the great curtain
 AIM = np.array([0, -6.2, 1.5])
 for j in range(5):
@@ -521,7 +529,7 @@ def fall(f):
     return out
 m.act('defeat', 92, move={'body': dict(loc={0: (0, 0, 0), 10: (0, .05, .10), 34: (0, .05, .06), 52: (0, .05, -.24), 92: (0, .05, -.26)}, rot={0: (0, 0, 0), 10: (-4, 0, 0), 34: (0, 0, 0), 60: (0, 0, 10)}), 'head': dict(rot={0: (0, 0, 0), 12: (-10, 0, 0), 28: (16, 10, 0)}),
       'hand.L': dict(loc={0: (0, 0, 0), 12: (.05, 0, .16), 22: (.05, 0, .10)}), 'hand.R': dict(loc={0: (0, 0, 0), 12: (-.05, 0, .16), 26: (-.05, 0, .10)})},
-      cut={'knight': 8, 'jester': 12, 'doll': 10, 'dragon': 14}, free={'hand.L': 22, 'hand.R': 27, 'head': 38}, size={'body': {0: (1, 1, 1), 36: (1, 1, 1), 54: (1.12, .22, 1.12), 60: (1.14, .16, 1.14), 92: (1.14, .15, 1.14)}}, push={'head': {0: (0, 0, 0), 38: (0, 0, 0), 39: (0, -9, 0), 46: (0, 0, 0)}}, bones=fall, end=False)
+      cut={'knight': 8, 'jester': 12, 'doll': 10, 'dragon': 14, 'wrist.L': 21, 'wrist.R': 26, 'crown.L': 33, 'crown.R': 37}, free={'cross': 46, 'hand.L': 22, 'hand.R': 27, 'head': 38}, size={'body': {0: (1, 1, 1), 36: (1, 1, 1), 54: (1.12, .22, 1.12), 60: (1.14, .16, 1.14), 92: (1.14, .15, 1.14)}}, push={'head': {0: (0, 0, 0), 38: (0, 0, 0), 39: (0, -9, 0), 46: (0, 0, 0)}}, bones=fall, end=False)
 
 if __name__ == '__main__':
     m.finish(ao=.35, ao_tint=DEEP, card=dict(clip='idle', frame=30, yaw=22, pitch=2, zoom=1.0), soft=0)
