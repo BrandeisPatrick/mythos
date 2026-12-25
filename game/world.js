@@ -428,9 +428,9 @@ export function createWorld(canvas) {
   })();
   // Whose side it is: a breath of the deck's colour over its half of the ground; the spell of the ground makes it shine.
   const sides = [0, 1].map((p) => {
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(25, 11).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color('#fff') }, a: { value: 0 } },
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(25, 11).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color('#fff') }, a: { value: 0 }, s: { value: p ? 1 : -1 } }, // it shines at the edge of the table; where the monsters stand, which wear the same colour, the floor stays its own
       vertexShader: 'varying vec2 at; void main(){ at = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform vec3 c; uniform float a; varying vec2 at; void main(){ float d = length(at * vec2(1., 1.02)); gl_FragColor = vec4(c, a * pow(max(0., 1. - d), 1.35)); }' }));
+      fragmentShader: 'uniform vec3 c; uniform float a, s; varying vec2 at; void main(){ float d = length(at * vec2(1., 1.02)), z = 5.2 + s * at.y * 5.5; gl_FragColor = vec4(c, a * mix(.22, 1., smoothstep(3.4, 6., z)) * pow(max(0., 1. - d), 1.35)); }' }));
     o.position.set(0, 0.006, (p ? -1 : 1) * 5.2); o.renderOrder = 0; scene.add(o); return o;
   });
   const tint_ = []; // the colour of each player, for the glass that guards him
@@ -590,10 +590,16 @@ export function createWorld(canvas) {
     for (let i = 0; i < n; i++) { const c = splinters[chip = (chip + 1) % G], u = Math.random() * 2 - 1, h = Math.random() * 2.4; c.p.copy(at).addScaledVector(across, u * 1.5).setY(0.1 + h); c.v.copy(dir).multiplyScalar(2 + Math.random() * 6 * force).addScaledVector(across, u * 4 * force).setY(1 + Math.random() * 4 * force); c.r.set(Math.random() * 6, Math.random() * 6, 0); c.w.set(Math.random() * 9 - 4.5, Math.random() * 9 - 4.5, Math.random() * 5); c.life = 0.7 + Math.random() * 0.5; c.s = 0.6 + Math.random() * 1.1; glass.setColorAt(chip, new THREE.Color(color).lerp(new THREE.Color('#fff'), 0.35 + Math.random() * 0.4)); }
     glass.instanceColor.needsUpdate = true;
   }
-  // The pane of light in front of a player: it shows itself just before the blow and holds nothing.
-  function guard(at, dir, color, time) {
-    const o = add(new THREE.Mesh(new THREE.CircleGeometry(1.7, 6), glowing(color, 0.55))), e = add(new THREE.Mesh(new THREE.RingGeometry(1.62, 1.7, 6), glowing(color, 2))); for (const x of [o, e]) { x.position.copy(at).setY(1.5); x.rotation.y = Math.atan2(dir.x, dir.z); }
-    tween(time, (t) => { const k = smooth(t, 0, 0.4); for (const x of [o, e]) x.scale.setScalar(0.7 + 0.3 * k); o.material.opacity = 0.5 * k; e.material.opacity = k; }).then(() => { drop(o); drop(e); });
+  // The crest of a player: it rises where the blow will fall when no monster stands in the way, and breaks.
+  const crests = new Map();
+  function crest(src, color) {
+    if (crests.has(src)) return crests.get(src); const c = document.createElement('canvas'), g = c.getContext('2d'), t = new THREE.CanvasTexture(c), i = new Image(); c.width = c.height = 256; t.colorSpace = THREE.SRGBColorSpace; crests.set(src, t);
+    const disc = (r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(128, 128, r, 0, 7); g.fill(); }; disc(127, '#fff'); disc(116, color); disc(102, '#0003'); disc(98, color);
+    i.onload = () => { const k = 176 / Math.max(i.width, i.height); g.drawImage(i, 128 - i.width * k / 2, 128 - i.height * k / 2, i.width * k, i.height * k); t.needsUpdate = true; }; i.src = src; return t;
+  }
+  function guard(at, dir, color, time, src) {
+    const o = add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({ map: src ? crest(src, color) : null, color: src ? '#fff' : color, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }))); o.position.copy(at); o.rotation.y = Math.atan2(-dir.x, -dir.z);
+    tween(time, (t) => { const k = Math.min(1, t * 2.2), e = 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2; o.scale.setScalar(Math.max(0.01, e)); o.position.y = 0.4 + 1.25 * e; o.material.opacity = Math.min(1, k * 1.6); }).then(() => drop(o));
   }
   // The blow runs on across the table to whoever it was meant for.
   function wave(at, dir, color, k) {
@@ -839,7 +845,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
   async function triumph(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
-    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.3, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m) o.away = o !== s; // also the winner itself comes back if it had made way for the seals
+    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.3, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3], W > H && H <= 560 ? [H * 0.06, W * 0.04, H * 0.08, Math.max(W * 0.48, 336) + W * 0.04] : [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m) o.away = o !== s; // also the winner itself comes back if it had made way for the seals
      if (sharp) cut(c); go(c, 2.6); await pause(0.45); if (left()) return true;
     play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
     const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
@@ -930,7 +936,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // harm: how much life it costs; it decides how heavy the blow looks. linger: more blows of this side may follow, the camera waits for them.
   let hold = 0, flank = 0, waiting = false, cheer = 0; // cheer: how excited the stands are
   const FILM = false; // the film-like scenes with cuts, streaks and flashes: off, they gave a player a headache
-  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, onAct, onHit, onFall } = {}) {
+  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, crest: crest_, onAct, onHit, onFall } = {}) {
     hold++; waiting = false; const weight = Math.min(1, harm / 2800);
     const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
@@ -1012,7 +1018,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (!calm) { const h = info.hit / speed, go = Math.min(h * 0.45, 0.4); vfx.charge(m, h * 0.8); if (!melee) after(h - go, () => vfx.fly(m, m.root.position.clone().addScaledVector(dir, m.wide * 0.35).setY(m.tall * 0.55), goal, go)); }
     const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : 0.35;
     const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
-    if (!t && !calm) after(Math.max(0, hit - 0.35), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, 0.36); });
+    if (!t && !calm) after(Math.max(0, hit - 0.55), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, Math.min(hit, 0.55), crest_); });
     if (staged && t && hit > 1.1) after(hit - 0.46 - 0.4, () => { if (over()) return; const c = shots.wary; beyond.enter(t, [t], { way: 1, sg: -sg, night: final ? 0.6 : 0 }); cut(c); go({ ...c, pos: c.pos.clone().lerp(c.look, 0.14) }, 3); }); // a long wind-up: a look at the one it is meant for
     if (staged) { // the blow comes at the picture until it fills it, then the one who takes it, alone
       after(Math.max(0, hit - 0.46), () => { if (over()) return; const c = shots.rush, near = { ...c, pos: c.pos.clone().lerp(m.heart(), melee ? 0.04 : 0.1) }; beyond.enter(m, [m], { way: 0, at: () => m.heart(), sg, night: final ? 0.6 : 0 }); cut(c); go(near, 5); if (final) linger_(0.45, 0.5); });
