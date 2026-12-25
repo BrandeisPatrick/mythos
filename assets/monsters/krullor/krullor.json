@@ -14,17 +14,17 @@
   "lore": "They fried him twice and he asked for a third time. The hole in the middle is where his fear used to be.",
   "model": "krullor.glb",
   "art": "krullor_art.png",
-  "tris": 32894,
+  "tris": 33470,
   "bones": 19,
   "size": [
     2.15,
-    1.99,
-    2.74
+    2.0,
+    2.72
   ],
   "min": [
     -0.96,
-    -1.3,
-    0.04
+    -1.31,
+    0.06
   ],
   "max": [
     1.19,

@@ -10,7 +10,7 @@ m = Monster('sylvagrand', 'Sylvagrand, Heart of the Old Forest', deck='Garden', 
             range='ranged', lore='The old forest had one heart, and in the year of the axes it stood up and walked. Where it slept there are villages now, and none of them owns a saw.')
 A = rig(m, hip=1.42, waist=1.62, chest=2.40, neck=2.86, head=3.02, top=3.6, sh=.70, armz=2.62, elbow=(1.24, .06, 2.06), hand=(1.52, -.16, 1.42), fist=(1.60, -.22, 1.18), leg=.40, knee=.82, ankle=.24, foot=.45)
 m.bone('crown', (0, 0, 3.52), (0, 0, 4.3), 'head')
-B0, B1, B2, B3 = '#2c211c', '#5d4a36', '#8d7a58', '#b9a981'
+B0, B1, B2, B3 = '#150f0c', '#3a2b22', '#665140', '#9a8562'
 LIT = '#ffc83a'
 
 # ---- the trunk
@@ -20,7 +20,7 @@ for q in (1, -1):
     parts += [tube([(q * .28, 0, 1.52), (q * .39, -.02, 1.16), (q * .40, -.03, .80), (q * .42, .02, .50), (q * .40, 0, .24)], [.37, .345, .250, .275, .200], 18, 5)]
     parts += rootfoot(q, .40, 0, .24, .60, .165, toes=(-12, 24, 60))
     parts += [tube([(q * .02, -.44, 3.355), (q * .15, -.46, 3.42), (q * .30, -.36, 3.52), (q * .40, -.20, 3.58)], [.05, .085, .08, .03], 12, 4)]       # the brow, a grown ridge
-EX, EZ, EW, EH = .150, 3.285, .185, .072
+EX, EZ, EW, EH = .162, 3.235, .240, .092
 HEART, HN = A_(0, .34, 4.30), unit(A_(0, -.42, 1))                          # the nut lies in a nest on the crown, where everybody looks
 HU_, HV_ = A_(1, 0, 0), np.cross(HN, (1, 0, 0))
 
@@ -33,7 +33,7 @@ def barkart(t):
     u = t.wx * 1.0 + arm * np.sign(t.wx) * .75 * (t.wz - 2.0)
     on = (u + t.noise(.35, 5, 1) * .035, t.wy + 0 * u, along)
     f1, rim, k = t.cells(.17, 3, on=on, jitter=.85, stretch=(1, 1, 3.4))
-    t.paint(t.ramp(t.wz, [(0, B1), (.9, '#74624a'), (2.4, B2), (3.5, B3)]))
+    t.paint(t.ramp(t.wz, [(0, B1), (.9, '#4d3b2e'), (2.4, B2), (3.5, B3)]))
     t.paint(mix(B2, '#7f9a58', .5), (k > .55) * .35)
     crack = 1 - smoothstep(rim, .03, .20)
     t.shade(.80, crack, B0).light(.24, smoothstep(rim, .20, .55), '#f0e6bd').raise_(.016, smoothstep(rim, .02, .30))
@@ -44,26 +44,36 @@ def barkart(t):
     e = t.soft((mo - .34) * .12, .006)
     t.shade(.5, t.soft((mo - .28) * .12, .012) * (1 - e), B0)
     sp, kk = t.spots(.05, .017, 4, vary=.5)
-    t.paint(t.ramp(mo, [(.3, G0), (.7, G1), (1.2, G2)]), e).light(.30, sp * e, G3).raise_(.010, e)
+    t.paint(t.ramp(mo, [(.3, K0), (.7, K1), (1.2, K2)]), e).light(.26, sp * e, K3).raise_(.010, e)
     t.paint(BARK0, smoothstep(-t.wz, -.16, .02) * .6)
-    s_ = 2.93 - t.wz
-    sign(t, np.arctan2(t.wx, -t.wy), s_, .46, ((np.abs(t.wx) < .62) & (t.wz > 2.2) & (t.wz < 2.95)) * 1.)
+    d = np.sqrt((t.wx / .55) ** 2 + ((t.wz - 2.28) / .70) ** 2) + 9 * (t.wy > 0)      # light from the core runs out along the cracks
+    lit = crack * smoothstep(-d, -1, -.25)
+    t.paint(t.ramp(d, [(0, '#ffd45a'), (.45, '#ff9a1c'), (1, '#a83c08')]), lit)
     eyeseat(t, EX, EZ, EW, EH, 15, col='#140d0a', grow=1.75, on=smoothstep(-t.wy, .2, .3))
 
 
-body = fuse(parts, voxel=.040, smooth=5, tris=11500).paint('#ffffff').use('bone').surface('smooth')
+body = fuse(parts, voxel=.040, smooth=5, tris=9500).paint('#ffffff').use('cloth').surface('smooth')
 m.add(body.brush(barkart), bones=CORE, power=5)
-eyes(m, Skin(body), EX, EZ, EW, EH, slant=15, lift=.012, col='#ffd060')
+eyes(m, Skin(body), EX, EZ, EW, EH, slant=22, lift=.012, col=AMB1)
 
 
 def fistart(t):
     fib = t.noise(.05, 6, 2, on=(t.wx, t.wy, t.wz), stretch=(1, 1, 7))
     t.paint(t.ramp(t.wz, [(.95, B1), (1.5, B2)])).shade(.65, smoothstep(t.hollow, .25, .9), B0).shade(.35, smoothstep(fib, .1, .7), B0).light(.18, smoothstep(-fib, .2, .7), '#f0e6bd')
     mo = t.n[:, 2] + t.noise(.14, 8, 2) * .4
-    t.paint(t.ramp(mo, [(.4, G0), (.9, G1)]), t.soft((mo - .55) * .12, .006))
+    t.paint(t.ramp(mo, [(.4, K0), (.9, K1)]), t.soft((mo - .55) * .12, .006))
 
 
-m.add(fuse(fist(1, (1.52, -.16, 1.42), (.32, -.24, -.92), .290, back=(.9, .1, .3)), voxel=.029, smooth=1, tris=1500).paint('#ffffff').use('bone').surface('smooth').brush(fistart), 'hand.L', mirror=True)
+talon(m, (1.52, -.16, 1.42), (.32, -.24, -.92), (-.9, -.25, -.3), .255, cols=(B0, B1, B2), curl=.8)
+BK = (B0, B1, B2, B3)
+for q, n in ((1, '.L'), (-1, '.R')):                                        # bark as plate: shoulder, forearm, thigh
+    s_ = lambda *p: A_(*p) * [q, 1, 1]
+    m.add(armour([s_(.34, -.10, 2.98), s_(.80, -.10, 3.04), s_(1.18, -.04, 2.70), s_(1.44, .04, 2.22)], s_(.5, -.25, .8), 1.05, cup=-1.5, thick=.06, cols=BK, wide=.026, inner=.05), 'arm1' + n)
+    m.add(armour([s_(1.14, .16, 2.30), s_(1.46, .06, 2.04), s_(1.68, -.14, 1.70), s_(1.80, -.30, 1.30)], s_(.8, .1, .5), .58, cup=-3, thick=.045, cols=BK, wide=.02, inner=.04), 'arm2' + n)
+    m.add(armour([s_(.22, -.40, 1.62), s_(.42, -.50, 1.40), s_(.54, -.48, 1.08), s_(.56, -.36, .72)], s_(.5, -.9, .3), .56, cup=-2.6, thick=.045, cols=BK, wide=.02, inner=.04), 'leg1' + n)
+    m.add(blade([s_(.02, -.49, 3.375), s_(.20, -.50, 3.475), s_(.44, -.36, 3.62), s_(.74, -.20, 3.86), s_(.92, -.06, 4.30)], .105, .085, up=(0, -1, .4), art=RIND, prof=(.6, 1., 1., .75, 0)), 'head')
+CP, CN = Skin(body).hit((0, -5, 2.28), (0, 1, 0))
+gem(m, CP + CN * .03, CN, .165, 'chest')
 
 # ---- the heart: a green husk with soft thorns, sprung open in three, the nut in it
 m.bone('heart', HEART, HEART + HN * .15, 'crown')
@@ -159,18 +169,22 @@ def crownart(t):
     on, tone, vein, al, sh = foliage(t)
     t.paint(t.ramp(q, [(0, '#0c3019'), (1, '#1a5426')]))
     k = np.clip(.12 + q * .55 + (tone - .5) * .75 + .35 * (al - .4), 0, 1)
-    t.paint(t.ramp(k, [(0, G0), (.35, G1), (.70, G2), (1, '#8ecb4c')]), on * 1.)
+    t.paint(t.ramp(k, [(0, K0), (.35, K1), (.72, K2), (1, K3)]), on * 1.)
     t.shade(.80, sh, '#08301c').light(.20, vein * on, PALE).raise_(.009, on * (.5 + .5 * al) - sh * .5)
     t.shade(.5, smoothstep(t.hollow, .35, 1), '#08301c').light(.14, smoothstep(t.n[:, 2], .5, .95), '#f4ffb0')
 
 
-crown = fuse(blobs, voxel=.045, smooth=5, tris=3800).paint('#ffffff').use('cloth').surface('smooth')
+crown = fuse(blobs, voxel=.045, smooth=5, tris=3400).paint('#ffffff').use('cloth').surface('smooth')
 m.add(crown.brush(crownart), 'crown')
 csk = Skin(crown)
-wood = tube([(0, -.06, 3.40), (0, .04, 3.62), (0, .24, 3.86)], [.31, .35, .46], 18, 3).paint('#ffffff').use('bone').surface('smooth')
+for q in (1, -1):                                                           # old branches break out of the leaves and sweep back like antlers
+    s_ = lambda *p: A_(*p) * [q, 1, 1]
+    for P_, w in (([(.50, .30, 3.86), (.86, .28, 4.22), (1.30, .42, 4.46), (1.62, .70, 4.92)], .105), ([(.96, .30, 4.27), (1.02, .16, 4.56), (.92, .14, 4.92)], .068), ([(.24, .74, 4.10), (.40, .92, 4.52), (.66, 1.20, 4.86), (.78, 1.56, 5.26)], .090)):
+        m.add(blade([s_(*p) for p in P_], w, w * .9, up=(0, -1, .3), art=lambda b: bladeart(b, (B1, B2, IVO0, IVO1), None), prof=(1, .95, .7, 0)), 'crown')
+wood = tube([(0, -.06, 3.40), (0, .04, 3.62), (0, .24, 3.86)], [.31, .35, .46], 18, 3).paint('#ffffff').use('cloth').surface('smooth')
 
 
-def candle(H, R, seg=20, tiers=6):
+def candle(H, R, seg=14, tiers=6):
     """An upright spray: florets in tiers that grow smaller, each tier a soft swelling with lobes."""
     z = np.linspace(0, 1, tiers * 5 + 1)
     e = np.minimum(1, z / .10) ** .6 * (1 - z) ** .72 * R * (.90 + .26 * np.abs(np.sin(pi * z * tiers)) ** .8)
@@ -187,14 +201,14 @@ def candleart(H):
         q = t.z / H
         a = np.arctan2(t.y, t.x)
         k = np.floor(q * 6)
-        t.paint(t.ramp(q, [(0, '#ffd3da'), (.4, '#fff1ec'), (1, '#fffdf2')])).paint(G2, 1 - smoothstep(q, .02, .07))
+        t.paint(t.ramp(q, [(0, '#c98a2a'), (.4, '#f3dc9a'), (1, '#fff6d8')])).paint(G2, 1 - smoothstep(q, .02, .07))
         v = np.abs((q * 6) % 1 - .02)
-        t.shade(.55, 1 - smoothstep(np.minimum(v, 1 - v), .0, .16), '#c23a5c')
+        t.shade(.55, 1 - smoothstep(np.minimum(v, 1 - v), .0, .16), '#7a3a0c')
         c = np.angle(np.exp(1j * (a * 5 + k * pi))) / 5                      # one floret on every lobe: a yellow and red eye, petals round it
         x, z = c * np.hypot(t.x, t.y), ((q * 6) % 1 - .48) * H / 6
         r_, b_ = np.hypot(x, z) / (H / 6), np.arctan2(x, z)
-        t.shade(.38, smoothstep(np.abs(((b_ * 5 / (2 * pi)) % 1) - .5), .36, .5) * (r_ > .16) * (r_ < .48), '#e0607c')
-        t.paint('#e8406a', 1 - smoothstep(r_, .17, .22)).paint('#ffcf3a', 1 - smoothstep(r_, .09, .13)).raise_(.012, 1 - smoothstep(r_, .1, .5))
+        t.shade(.38, smoothstep(np.abs(((b_ * 5 / (2 * pi)) % 1) - .5), .36, .5) * (r_ > .16) * (r_ < .48), '#a85a1a')
+        t.paint('#b0480c', 1 - smoothstep(r_, .17, .22)).paint('#ffcf3a', 1 - smoothstep(r_, .09, .13)).raise_(.012, 1 - smoothstep(r_, .1, .5))
     return fn
 
 
@@ -235,12 +249,12 @@ def fingerart(L, pk):
         da = dd.min(0)
         al, ac = r * np.cos(da) / L, r * np.sin(da)
         up = t.soft(t.y, .05)
-        t.paint(t.ramp(al, [(0, G0), (.35, G1), (.75, G2), (1.05, G3)]))
+        t.paint(t.ramp(al, [(0, K0), (.35, K1), (.75, K2), (1.05, K3)]))
         ph = np.abs(((al * 11 - ac / L * 13) % 1) - .5)
         t.shade(.42, smoothstep(ph, .30, .5), G0).light(.14, smoothstep(-ph, -.18, 0) * up, '#efffb0').raise_(.007, 1 - smoothstep(ph, .2, .5))
         v = np.maximum(t.soft(.012 * np.clip(1.3 - al, .3, 1) - ac, .003), smoothstep(ph, .46, .5) * .55)
         t.paint(PALE2, v * .9)
-        t.paint(PALE2, (1 - up) * .5)
+        t.paint(TRIM, (1 - up) * .8)
         w = np.sin(pi * np.clip(al, 0.001, 1) ** 1.5) ** .8 * .150 * L
         t.shade(.4, t.soft(.018 - (w - ac), .008) * (al > .2) * (al < .96), G0)
     return fn
@@ -288,11 +302,11 @@ for i in range(6):
     o = A_(s * .14, y, 0)
     b = fxbone(m, f'fx_root{i}', o)
     g = tube([o + A_(-s * .30, .52, -.12), o + A_(-s * .12, .25, .26), o + A_(s * .10, -.10, .34 + .05 * i), o + A_(s * .22, -.45, .02), o + A_(s * .25, -.60, -.15)], [.05, .11, .125, .09, .04], 12, 5)
-    m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(rootfx), b)
+    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(rootfx), b)
     ROOT.append(b)
 fxbone(m, 'fx_spear', HITP)
 H = 2.5
-g = candle(H, .52, 30)
+g = candle(H, .52, 20)
 m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(lambda t: (candleart(H)(t), t.paint(t.ramp(t.z, [(0, G1), (.4, G2)]), t.soft(.16 - t.z, .03)))).move(*HITP), 'fx_spear')
 for i in range(5):
     a = 2 * pi * i / 5
@@ -303,7 +317,7 @@ for i in range(5):
     m.add(disc(o, [p, p + d * .4 + UP * .30, p + d * .92 + UP * .22], UP - d * .3, 2, 70, .02, cup=.4).use('cloth').brush(fingerart(.95, pk)), b)
 fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.5, .28, '#fff3c4', LIT, .8).move(*(HITP + UP * .04)), 'fx_ring')
 fxbone(m, 'fx_wall', (0, 0, .04)); m.add(fxring(1.9, .22, '#fff3c4', LIT, .75).move(0, 0, .04), 'fx_wall')
-PET = petals_fx(m, 'pet', HITP + UP * 1.6, 12, .26, .14, petalart(.26, .14, ('#e8406a', '#ffc4d0', '#fffaf4'), lines=5), 'petal')
+PET = petals_fx(m, 'pet', HITP + UP * 1.6, 12, .26, .14, petalart(.26, .14, ('#c8781a', '#ffe09a', '#fff6d8'), lines=5), 'petal')
 WALL = []
 for i in range(7):                                                          # the living wall: roots that rise and bend inwards
     a = 2 * pi * (i + .5) / 7
@@ -313,7 +327,7 @@ for i in range(7):                                                          # th
     t_ = A_(cos(a), sin(a), 0)
     h = 1.9 + .3 * (i % 2)
     g = tube([o - UP * .1, o + d * .16 + UP * h * .35, o + d * .06 + t_ * .12 + UP * h * .70, o - d * .32 + t_ * .20 + UP * h], [.17, .14, .10, .01], 12, 5)
-    m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(rootfx), b)
+    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(rootfx), b)
     p = o + d * .16 + UP * h * .45
     f_, pk = fingers(.52)
     m.add(disc(f_, [p, p + d * .22 + UP * .14, p + d * .50], UP - d * .2, 1, 56, .018, cup=.4).use('cloth').brush(fingerart(.52, pk)), b)
@@ -355,4 +369,4 @@ A.play('summon', 78, {0: bud, 9: bud | {'*root': .52}, 30: bud | {'*root': 1.02,
                       57: {'*root': 1., 'chest': (-8, 0, 0), 'head': (-8, 0, 0), 'hand.L': (1.56, -.20, 2.46), 'hand.R': (-1.56, -.16, 2.46), 'pole.L': (.4, .5, -1), 'pole.R': (-.4, .5, -1), '%husk': (-.3, 0, 0), '*heart': (1.15, 1.15, 1.15)} | CO(1.12), 78: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
     m.budget = 70000
-    m.finish(soft=0, card=dict(clip='idle', frame=54, yaw=26, pitch=12, zoom=1.06), ao_tint='#2a3a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='idle', frame=54, yaw=28, pitch=-8, zoom=1.06, fov=42), ao_tint='#0c1a16', ao=.5)

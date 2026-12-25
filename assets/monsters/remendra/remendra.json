@@ -4,7 +4,7 @@
   "deck": "Starship",
   "attribute": "EARTH",
   "type": "Machine",
-  "accent": "#ffb468",
+  "accent": "#9fd0ff",
   "level": 5,
   "atk": 2000,
   "defense": 2400,
@@ -12,32 +12,32 @@
   "range": "ranged",
   "model": "remendra.glb",
   "art": "remendra_art.png",
-  "tris": 35324,
-  "bones": 20,
+  "tris": 24520,
+  "bones": 14,
   "size": [
-    2.89,
-    3.29,
-    0.91
+    2.34,
+    4.58,
+    1.33
   ],
   "min": [
-    -1.46,
-    -1.96,
-    0.62
+    -1.16,
+    -2.51,
+    0.93
   ],
   "max": [
-    1.42,
-    1.33,
-    1.52
+    1.18,
+    2.07,
+    2.26
   ],
   "clips": {
     "idle": {
-      "seconds": 3.6,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.533,
+      "seconds": 2.6,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.333
     },
     "defend": {
       "seconds": 2.067,

@@ -6,33 +6,9 @@ from egypt import *
 
 m = Insect('khepharon', 'Khepharon, Pharaoh Beneath the Sand', deck='Egypt', role='boss', attribute='LIGHT', type='Rock', level=8, atk=3000, defense=2500, accent='#ffb347', range='ranged',
            lore='They buried a king and sealed the door. A thousand years later the tomb stood up without him. It had kept the gold, and the sun.')
-OBS0, OBS, OBS2 = '#030409', '#0b0e1a', '#1c2338'
 W, Z0, H = 1.95, 2.05, 4.1                                                  # half the base, its height above ground, height of the whole pyramid
 CUT = .72                                                                   # up to here reach the four faces, above floats the capstone
 SL = math.hypot(W, H)                                                       # length of a face, base to tip
-
-
-def obsidian(t, v, course=0., z=None):
-    """Black polished stone, blue where it takes the light; course: height of the block layers, metres."""
-    t.paint(t.ramp(np.clip(v + .14 * t.noise(.9, 4, 2) - .07, 0, 1), [(0, OBS0), (.5, OBS), (1, OBS2)]))
-    vein = smoothstep(np.abs(t.noise(1.1, 7, 3) - .5), .020, .0); t.paint('#6a4a1e', vein * .55)
-    if course:
-        f = z / course; r = np.floor(f); d = np.minimum(f - r, 1 - (f - r)) * course
-        j = t.soft(.010 - d); t.shade(.9, j, '#000000'); t.raise_(-.012, j)
-    return t.shade(.4, t.hollow, '#000000')
-
-
-def box(z0, z1, w0, w1, y=0.):
-    """A square step: half width w0 below, w1 above."""
-    c = [(1, -1), (1, 1), (-1, 1), (-1, -1)]
-    v = [(a * w0, b * w0, z0) for a, b in c] + [(a * w1, b * w1, z1) for a, b in c]
-    return Geo(v, [(3, 2, 1, 0), (4, 5, 6, 7)] + [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)], mat='bone', sharp=30).surface('smooth')
-
-
-def side(t):
-    """(way along the side, height, is it a side) for a step with square plan."""
-    n = np.abs(t.n[:, 0]) > np.abs(t.n[:, 1])
-    return np.where(n, t.wy, t.wx), t.wz, (np.abs(t.n[:, 2]) < .85)
 
 
 m.bone('root', (0, 0, 0), (0, 0, .5)); m.bone('body', (0, 0, Z0), (0, 0, Z0 + .8), 'root')

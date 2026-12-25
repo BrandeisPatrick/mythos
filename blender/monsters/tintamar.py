@@ -1,181 +1,214 @@
-"""Tintamar, Boar of the First Bell: a twin-bell alarm clock that charges. The dial is the face, the hands turn round the snout, a toothed wheel is the bristling back."""
+"""Tintamar, the First Bell: an alarm that rang so hard that it cracked. A great bronze bell over a dial that lies on the ground, fire behind the cracks, two war hammers on its shoulders. To strike, the bell bursts and closes again."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from clockwork import *
 
-c = Clock('tintamar', 'Tintamar, Boar of the First Bell', H=2.4, role='medium', attribute='FIRE', type='Machine Beast', level=6, atk=2500, defense=1700, accent='#ffb43c', range='melee', reach=3.8,
-          lore='He was set for the morning of a battle that was called off. Nobody told him. He has rung in that morning every day since, and every day somebody loses.')
-N_ = unit((0, -.955, .295))
-UP = unit(A(0, 0, 1) - N_ * N_[2])
-C0 = A(0, .02, 1.16)
-at = lambda x, z, y=0.: C0 + A(x, 0, 0) + UP * z + N_ * y                  # a point of the drum: right, up, forward
-c.bone('body', (0, .10, 1.0), (0, .10, 1.4), 'root')
-R = .80
+c = Clock('tintamar', 'Tintamar, the First Bell', H=3.0, role='medium', attribute='FIRE', type='Machine', level=6, atk=2500, defense=1700, accent='#ffb43c', range='melee', reach=3.8,
+          lore='It was set for the morning of a battle that was called off. Nobody told it. It has rung in that morning every day since, and every day somebody loses.')
+UP = A(0, 0, 1)
+c.bone('body', (0, 0, .2), (0, 0, .8), 'root')
+Z0 = .62                                                                  # the mouth of the bell
+c.bone('bell', (0, 0, 2.55), (0, 0, 2.0), 'body')
+c.bone('top', (0, 0, 2.5), (0, 0, 2.9), 'body')
 
-# ---------------------------------------------------------------- the drum
-PROF = [(0, -.66), (.30, -.64), (.55, -.56), (.70, -.42), (.80, -.18), (.835, .05), (.825, .30), (.80, .50), (.74, .53), (0, .53)]
-
-
-def drum(t):
-    night(t)
-    r, y, a = np.hypot(t.x, t.z), -t.y, np.arctan2(t.x, t.z)
-    side = t.soft(r - .60, .03) * t.soft(.46 - y)
-    basket(t, a * R, y - .10, .105, t.band(y, .10, .30, .006) * side, .20)
-    for q, w in ((-.075, .035), (.275, .035)):
-        b = t.band(y, q, w) * side
-        t.paint(BRASS, b).raise_(.007, b).light(.35, t.band(y, q + .006, .012) * b)
-    b = t.soft(y - .40) * t.soft(r - .7)
-    t.paint(t.ramp(t.n[:, 2], [(-1, COPPER_LO), (0, COPPER), (1, COPPER_HI)]), b)
-    k = t.soft(-.30 - y, .01)                                              # behind: rays that run in towards the key
-    slot = lambda g_: t.soft(rbox(t.x, y + .32, .20, 1.02, .09) + g_) * (t.z > .2)      # the slot in which the great wheel runs
-    guilloche(t, t.x, t.z, k, 16, .11, .7, 2.0, .005)
-    t.paint(BRASS, t.band(r, .665, .035) * k).raise_(.006, t.band(r, .665, .035) * k)
-    t.paint(BRASS, slot(.045)).raise_(.012, slot(.045)).paint('#120a30', slot(0)).raise_(-.03, slot(0))
+# ---------------------------------------------------------------- the dial on the ground, in a toothed rim that turns
+c.gear('rim', (0, 0, .20), UP, 1.58, 36, 'body', up=(0, -1, 0), thick=.20, bare=True, rim=1.9)
 
 
-g = fresh(board(disc(PROF, 56, 2, 60), (0, 0, 0), (0, -1, 0)))
-c.add(board(g, C0, N_).use('bone').surface('smooth').brush(drum), 'body')
-c.dial('d', at(0, 0, .53), N_, .735, up=(0, 0, 1), time=(10.9, 1.1), hub=.215, hands=(.66, .90), kinds=('hour', 'minute'), wide=1.7, rim=.13, deep=.055, num=.155, place=.72, crest=False, centre=False, thick=.035, metal=copper, beads=40)
-
-# ---------------------------------------------------------------- snout, tusks, eyes
-c.bone('snout', at(0, 0, .55), at(0, 0, .95), 'body')
-
-
-def nose(t):
-    copper(t)
-    r, y = np.hypot(t.x, t.z), -t.y
-    f = t.soft(y - .375, .008)
-    t.paint(t.ramp(t.z, [(-.2, '#8e4534'), (.2, '#e59873')]), f)
-    for q in (-1, 1):
-        d = np.hypot((t.x - q * .072) * 1.25, (t.z - .01 - q * t.x * .3) * .8)
-        t.paint('#3a1226', t.soft(.045 - d) * f).raise_(-.012, t.soft(.045 - d, .01) * f)
-    for q in (.13, .21, .29):
-        t.shade(.5, t.band(y, q, .022), '#6a1a2a').raise_(-.008, t.band(y, q, .03, .01))
+def floor_(t):
+    r, a = np.hypot(t.x, t.z), np.arctan2(t.x, t.z)
+    t.paint(t.ramp(r, [(.5, '#c9a25c'), (.9, ENAMEL), (1.4, '#fffaf0')]))
+    t.paint(t.ramp(r, [(.0, '#fff0b0'), (.55, '#ffb04a'), (.95, ENAMEL)]), t.soft(.95 - r, .05))      # the fire of the bell lies on it
+    for q in (1.02, 1.36):
+        t.paint(BRASS, t.band(r, q, .03)).raise_(.008, t.band(r, q, .03))
+    k = np.round(a / (np.pi / 30))
+    t.paint(INK, t.soft(np.where(k % 5 == 0, .020, .009) - np.abs(a - k * np.pi / 30) * r) * t.band(r, 1.315, .05))
+    h = np.round(a / (np.pi / 6)).astype(int) % 12
+    da = a - np.round(a / (np.pi / 6)) * np.pi / 6
+    u, v = r * np.sin(da), r * np.cos(da) - 1.17
+    m = np.where(h % 3 == 0, t.soft((1 - np.abs(u) / .07 - np.abs(v) / .11) * .06), np.where(h % 3 == 1, t.soft(.018 - np.abs(u)), t.soft(.018 - np.abs(np.abs(u) - .045))) * t.soft(.085 - np.abs(v)))
+    t.paint(INK, m).raise_(.004, m)
 
 
-g = disc([(0, -.05), (.195, -.05), (.195, .10), (.172, .20), (.170, .31), (.205, .355), (.200, .395), (.17, .41), (0, .405)], 36, 2, 60)
-c.add(board(g, at(0, 0, .53), N_).use('metal').surface('smooth').brush(nose), 'snout')
+c.add(board(disc([(0, .03), (1.43, .03), (1.45, .0), (1.45, -.05), (0, -.05)], 72), (0, 0, .20), UP, (0, -1, 0)).use('bone').surface('smooth').brush(floor_), 'body')
+for bn, kind, L_, h, w in (('hh', 'blade', 1.10, 10, 1.0), ('mm', 'blade', 1.46, 2, .85)):
+    p = A(0, 0, .26 if bn == 'hh' else .31)
+    c.bone(bn, p, p + UP * .15, 'body')
+    c.axes[bn] = -UP
+    c.add(board(hand(L_, kind, .04, w, eye=False).rot(y=30 * h), p, UP, (0, -1, 0)), bn)
+
+# ---------------------------------------------------------------- the fire
+c.bone('fire', (0, 0, 1.25), (0, 0, 1.6), 'body')
 
 
-def ivory(t):
-    v = t.z / .85
-    t.paint(t.ramp(v, [(0, COPPER_LO), (.16, COPPER), (.20, '#e8cfae'), (.45, ENAMEL), (1, '#fffdf6')]))
-    t.paint(BRASS, t.band(v, .19, .05)).raise_(.006, t.band(v, .19, .05))
-    light(t, .8)
+def ember(t):
+    n = t.noise(.35, 3, 2, None, (1, 1, 1.8))
+    t.paint(t.ramp(n + (1.6 - t.wz) * .5, [(-.9, '#e04a10'), (-.1, '#ff9a2a'), (.6, '#ffd060'), (1.1, '#fff4c8')]))
 
 
-tk = tube([at(.13, -.12, .56), at(.27, -.20, .74), at(.42, -.13, .92), at(.50, .06, 1.03), at(.50, .26, 1.04)], [.075, .078, .066, .045, .003], 16, 6)
-c.add(tk.use('bone').surface('smooth').brush(ivory), 'snout', mirror=True)
-en = unit(N_ + A(.20, 0, .02))
-c.eye(at(.395, .155, .585), en, .115, 'body', pupil=.35)
-brow = tube([at(.22, .185, .66), at(.38, .275, .675), at(.56, .295, .61)], [(.035, .045), (.040, .052), (.012, .016)], 12, 5)
-c.add(brow.use('metal').surface('smooth').brush(steel), 'body', mirror=True)
+c.add(lathe([(0, .70), (.30, .72), (.62, .86), (.66, 1.10), (.56, 1.60), (.50, 1.95), (.30, 2.20), (0, 2.26)], 36, 3).use('glow:#ff9a30').surface('smooth').brush(ember), 'fire')
 
-# ---------------------------------------------------------------- two bells and the hammer
-bn = unit((.42, -.12, .90))
-bp = at(.47, .80, .12)
-c.bone('bell.L', bp, bp + bn * .3, 'body')
-
-
-def bell(t):
-    r, y = np.hypot(t.x, t.z), -t.y
-    t.paint(t.ramp(y, [(.0, '#9a5238'), (.12, COPPER), (.34, '#df8f68'), (.43, COPPER_HI)]))
-    for q in (.33, .19):                                                   # broad rings from the lathe
-        t.light(.20, t.band(r, q, .065, .006) * t.soft(y - .20)).raise_(.005, t.band(r, q, .065, .012) * t.soft(y - .20))
-    b = t.band(y, .155, .05)
-    t.paint(BRASS, b).raise_(.007, b)
-    a = np.arctan2(t.x, t.z)
-    t.paint('#4a1a2c', t.soft(.035 - y) * t.soft(.40 - r))
+# ---------------------------------------------------------------- the bell in seven shards: every crack runs the same way on both of its sides
+PO = [(1.16, 0.), (1.19, .04), (1.13, .12), (1.00, .28), (.90, .50), (.83, .80), (.78, 1.12), (.72, 1.36), (.58, 1.56), (.36, 1.68), (.12, 1.72)]
+PI_ = [(1.06, 0.), (1.05, .04), (1.02, .12), (.90, .28), (.80, .50), (.73, .80), (.68, 1.12), (.62, 1.30), (.48, 1.46), (.28, 1.56), (.08, 1.60)]
+prof_o, prof_i = spline(PO, 3), spline(PI_, 3)
+NS = 7
+rs = np.random.RandomState(11)
+base = np.cumsum(rs.uniform(.75, 1.25, NS)); base = base / base[-1] * 2 * np.pi
+zig = rs.uniform(-.21, .21, (NS, 9))
+zig[:, -1] = 0
 
 
-g = disc([(0, .03), (.36, .03), (.415, .0), (.44, .03), (.418, .085), (.405, .17), (.36, .26), (.26, .335), (.13, .37), (.115, .375), (.115, .415), (.09, .43), (0, .43)], 44, 1, 50)
-c.add(board(g, bp + bn * .04, bn, (0, -1, 0)).use('metal').surface('smooth').brush(bell), 'bell.L', mirror=True)
-c.add(tube([bp - bn * .16, bp + bn * .10], .055, 14, 1).use('metal').surface('smooth').brush(brass), 'body', mirror=True)
-hp = at(0, .80, .20)
-c.bone('hammer', hp, hp + UP * .4, 'body')
-g = tube([hp, hp + UP * .42], .026, 10, 1) + tube([hp + UP * .44 - A(.125, 0, 0), hp + UP * .44 + A(.125, 0, 0)], .085, 18, 1, 'round')
-c.add(fresh(g).use('metal').surface('smooth').brush(steel), 'hammer')
-
-# ---------------------------------------------------------------- wheels: the bristles of the back, one on each flank; the key; a spring for a tail
-c.gear('ridge', at(0, .70, -.32), (1, 0, 0), .46, 16, up=UP, thick=.13, spokes=4, inlay=STEEL)
-for q, s in ((1, 'l'), (-1, 'r')):
-    n = unit(A(q * .80, 0, 0) + UP * .60)
-    c.gear(s, C0 + n * .90 + N_ * .10 * 1, n, .30, 14, up=-N_, thick=.09, spokes=7 if False else 2 if False else 7, metal=brass, inlay=ENAMEL)
-c.key('key', at(0, .10, -.66), -N_, .52, long=.8)
-sp = []
-for k in np.linspace(0, 1, 40):
-    a, r = 2 * np.pi * 2.1 * k, .05 + .19 * k
-    sp.append((0, -r * math.cos(a), r * math.sin(a)))
-sp = np.array(sp)[::-1]
-base = at(0, -.34, -.60)
-sp = sp - sp[0] + base + A(0, .02, 0)
-c.bone('tail', base, base + A(0, .4, .1), 'body')
-g = tube([base + N_ * .12] + list(sp), [(.045, .02)] * 41, 10, 1, up=(1, 0, 0))
-c.add(fresh(g).use('metal').surface('smooth').brush(steel), 'tail')
-
-# ---------------------------------------------------------------- legs
-def trotter(t):
-    walnut(t, 'z', figure=(t.wx - np.sign(t.wx) * .5, t.wz, 0, .55), lit=False)
-    b = t.band(t.wz, .30, .055)
-    t.paint(BRASS, b).raise_(.008, b)
-    light(t, .72)
+def crack(i, v):
+    """Where crack i runs at the height v (0..1): a jagged line."""
+    return base[i % NS] + 2 * np.pi * (i // NS) + np.interp(v, np.linspace(0, 1, 9), zig[i % NS])
 
 
-def hoof(t):
+def bronze(t):
+    r, z, a = np.hypot(t.x, t.y), t.z - Z0, np.arctan2(t.x, -t.y)
+    outside = smoothstep(t.n[:, 0] * t.x + t.n[:, 1] * t.y, .0, .1)
+    v = t.noise(.6, 5, 2)
+    t.paint(t.ramp(t.n[:, 2] * .8 + z * .25 + v * .15, [(-.8, '#24101a'), (.0, '#5a2a26'), (.7, '#965036'), (1.3, '#d98a60')]))
+    for q, w in ((.10, .07), (.36, .035), (.44, .035), (1.22, .035), (1.30, .035)):
+        k = t.band(z, q, w) * outside
+        t.paint(BRASS, k).raise_(.012, k).light(.3, t.band(z, q + w * .2, w * .25) * outside)
+    n = np.round(a / (np.pi / 12))                                        # the hours run round it in one row
+    u = (a - n * np.pi / 12) * .80
+    m = np.where(n % 2 == 0, t.soft((1 - np.abs(u) / .055 - np.abs(z - .84) / .125) * .05), t.soft(.012 - np.abs(u)) * t.soft(.075 - np.abs(z - .84))) * outside
+    t.paint(BRASS_HI, m).raise_(.012, m)
+    best = np.full(len(z), 9.)
+    for i in range(NS):
+        d = np.abs((a - crack(i, np.clip(z / 1.72, 0, 1)) + np.pi) % (2 * np.pi) - np.pi) * r
+        best = np.minimum(best, d)
+    t.paint(t.ramp(best, [(.0, '#ffe488'), (.030, '#ff9a24'), (.075, '#d8480e'), (.13, '#6a1c14')]), t.soft(.085 - best, .045))      # hot along the cracks
+    t.paint('#ff9a30', (1 - outside) * .75)                               # inside it glows
+    light(t, .86, '#5a1430', band=.04)
+
+
+SH = []
+M, A0 = len(prof_o), 9
+for i in range(NS):
+    grid = []
+    for prof in (prof_o, prof_i):
+        rows = []
+        for (r, z) in prof:
+            v = z / 1.72
+            q0, q1 = crack(i, v) + .030 * (1 - .6 * v), crack(i + 1, v) - .030 * (1 - .6 * v)
+            q = np.linspace(q0, q1, A0)
+            rows.append(np.stack([r * np.sin(q), -r * np.cos(q), np.full(A0, z + Z0)], 1))
+        grid.append(np.array(rows))
+    v = np.concatenate([g.reshape(-1, 3) for g in grid])
+    ix = lambda s, m, k: s * M * A0 + m * A0 + k
+    f = []
+    for m in range(M - 1):
+        for k in range(A0 - 1):
+            f.append((ix(0, m, k), ix(0, m, k + 1), ix(0, m + 1, k + 1), ix(0, m + 1, k)))
+            f.append((ix(1, m, k + 1), ix(1, m, k), ix(1, m + 1, k), ix(1, m + 1, k + 1)))
+        f.append((ix(0, m, 0), ix(0, m + 1, 0), ix(1, m + 1, 0), ix(1, m, 0)))
+        f.append((ix(0, m + 1, A0 - 1), ix(0, m, A0 - 1), ix(1, m, A0 - 1), ix(1, m + 1, A0 - 1)))
+    for k in range(A0 - 1):
+        f.append((ix(0, 0, k + 1), ix(0, 0, k), ix(1, 0, k), ix(1, 0, k + 1)))
+        f.append((ix(0, M - 1, k), ix(0, M - 1, k + 1), ix(1, M - 1, k + 1), ix(1, M - 1, k)))
+    g = Geo(v, f, sharp=40)
+    n = g.normals()
+    mid = A0 // 2 + (M // 2) * A0
+    if n[mid] @ (v[mid] * [1, 1, 0]) < 0:
+        g.f = [q[::-1] for q in g.f]
+    qm = (crack(i, .4) + crack(i + 1, .4)) / 2
+    d = A(math.sin(qm), -math.cos(qm), 0)
+    bn = f'shard{i}'
+    ctr = d * .85 + A(0, 0, Z0 + .75)
+    c.bone(bn, ctr, ctr + d * .3, 'bell')
+    SH.append((bn, d, qm))
+    c.add(fresh(g).use('metal').surface('smooth').brush(bronze), bn)
+
+# ---------------------------------------------------------------- the crown, and two war hammers on long arms
+c.add(fresh(lathe([(0, 2.24), (.20, 2.26), (.26, 2.32), (.24, 2.40), (.13, 2.46), (.11, 2.58), (.17, 2.62), (.17, 2.68), (.08, 2.74), (0, 2.76)], 28, 1, 45)).use('metal').surface('smooth').brush(brass), 'top')
+c.add(hand(1.15, 'blade', .08, 1.0, eye=False).move(0, 0, 2.72), 'top')
+
+
+def bow(t):
     brass(t)
-    d = t.soft(.020 - np.abs(t.x), .006) * smoothstep(-t.n[:, 1], -.1, .3)
-    t.shade(.85, d, '#4a1a2c').raise_(-.012, d)
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#0b0e28'), (0, '#182046'), (1, '#3a5090')]), t.soft(.80 - np.abs(t.x) * 0 - t.z * 0) * t.soft(np.abs(t.n[:, 1]) - .35, .1))
 
 
-hf = lambda x, y: fresh(tube([(0, .0, .27), (0, -.01, .16), (0, -.04, .05), (0, -.05, .0)], [.095, .125, .155, .150], 20, 3, 'flat'))
-c.leg('fore', (.43, -.24, .92), (.58, -.24, .56), (.56, -.42, .24), [.20, .20, .135, .105, .10], paint=trotter)
-c.leg('hind', (.42, .38, .92), (.60, .30, .58), (.56, .52, .24), [.22, .215, .14, .105, .10], paint=trotter)
-c.add(hf(0, 0).move(.56, -.42, 0).use('metal').surface('smooth').brush(hoof), 'fore3.L', mirror=True)
-c.add(hf(0, 0).move(.56, .52, 0).use('metal').surface('smooth').brush(hoof), 'hind3.L', mirror=True)
+HX = 1.52
+c.add(tube([(0, 0, 2.52), (.50, 0, 2.66), (1.02, 0, 2.62), (HX, 0, 2.30), (HX + .34, 0, 1.92 + .5), (HX + .62, 0, 2.86)], [(.10, .12), (.095, .11), (.09, .105), (.085, .10), (.06, .07), (.003, .003)], 12, 7).use('metal').surface('smooth').brush(bow), 'top', mirror=True)      # the yoke runs out into two points
+c.bone('ham.L', (HX, 0, 2.30), (HX, 0, 1.6), 'top')
+c.add(tube([(HX, 0, 2.34), (HX, 0, 1.8), (HX, 0, 1.18)], [(.055, .065), (.05, .06), (.085, .10)], 10, 4).use('metal').surface('smooth').brush(brass), 'ham.L', mirror=True)
 
-c.fx_ring('fx_ring', (0, 0, .04), (0, 0, 1), 1.2, .14, up=(0, -1, 0))
-for i in (1, 2):
-    c.fx_ring(f'fx_ring{i}', (0, 0, 2.0), (0, 0, 1), .8, .10, up=(0, -1, 0), marks=0)
-c.fx_ring('fx_wall', (0, -1.55, 1.2), (0, -1, 0), 1.2, .15)
-c.fx_ring('fx_hit', (0, -3.4, 1.4), (0, -1, 0), .8, .14)
-c.fx_sparks('fx_spark', (0, -3.4, 1.4), 1.05, 9, .11)
+
+def head(t):
+    steel(t)
+    t.paint(t.ramp(t.x, [(-.5, STEEL_LO), (.0, STEEL), (.6, STEEL_HI)]))
+    for q in (-.26, .10):
+        b = t.band(t.x, q, .06)
+        t.paint(BRASS, b).raise_(.010, b)
+    q = np.abs(t.x + .08) / .07 + np.abs(t.z) / .10
+    m = t.soft((1 - q) * .05) * smoothstep(np.abs(t.n[:, 1]), .6, .9)
+    t.paint(BRASS_HI, m).raise_(.008, m)
+
+
+sec = [(1, .45), (.45, 1), (-.45, 1), (-1, .45), (-1, -.45), (-.45, -1), (.45, -1), (1, -.45)]
+g = fresh(tube([(-.40, 0, 0), (-.38, 0, 0), (-.28, 0, 0), (.12, 0, 0), (.22, 0, 0), (.72, 0, 0)], [(.17, .17), (.20, .20), (.20, .20), (.17, .17), (.15, .15), (.004, .004)], res=1, section=sec, cap='flat', sharp=35))      # a blunt face for the bell, a spike for the enemy
+c.add(g.scale(1.22, 1.6, 1.6).move(HX + .06, 0, 1.12).use('metal').surface('smooth').brush(head), 'ham.L', mirror=True)
+
+c.fx_ring('fx_ring', (0, 0, .05), (0, 0, 1), 1.9, .18, up=(0, -1, 0))
+c.fx_ring('fx_boom', (0, 0, 1.3), (0, 0, 1), 1.6, .20, up=(0, -1, 0), marks=0)
+c.fx_ring('fx_wall', (0, -2.0, 1.4), (0, -1, 0), 1.35, .16)
+c.fx_ring('fx_hit', (0, -3.5, 1.3), (0, -1, 0), .9, .15)
+c.fx_sparks('fx_spark', (0, -3.5, 1.3), 1.2, 11, .13)
 c.ready()
 
 # ================================================================ movement
-G = ['ridge']
-W = c.loop_teeth(['ridge', 'l', 'r'])
-wheels = lambda k, e=3: merge(c.train(['ridge'], k, e), c.train(['l'], k, e), c.train(['r'], {f: -v for f, v in k.items()}, e))
+G = lambda k, e=3: c.train(['rim'], k, e)
+b = lambda y=0, z=0, x=0: {'body': dict(loc=(0, y, z), rot=(x, 0, 0))}
+hm = lambda l, r=None: {'ham.L': (0, l, 0), 'ham.R': (0, -(l if r is None else r), 0)}      # + : in towards the bell
+sw = lambda x=0, y=0: {'bell': (x, y, 0)}
 
 
-def ringing(f0, n, gap=4, a=24):
-    """The hammer strikes the bells n times in turn, and each bell shivers."""
-    k = {f0: {'hammer': (0, 0, 0), 'bell.L': (0, 0, 0), 'bell.R': (0, 0, 0)}}
-    for i in range(n):
-        f, q = f0 + gap * (i + 1), 1 if i % 2 else -1
-        k[f] = {'hammer': (0, q * a, 0), ('bell.L' if q > 0 else 'bell.R'): (0, q * 7, 0), ('bell.R' if q > 0 else 'bell.L'): (0, 0, 0)}
-    k[f0 + gap * (n + 1)] = {'hammer': (0, 0, 0), 'bell.L': (0, 0, 0), 'bell.R': (0, 0, 0)}
-    return k
+def shards(d, up=0., turn=0., ahead=0.):
+    """The bell opens: every shard flies d metres outwards, turns, and those in front fly further."""
+    out = {}
+    for i, (bn, q, a) in enumerate(SH):
+        k = d * (.85 + .3 * ((i * 7) % 5) / 4)
+        out[bn] = dict(loc=tuple(q * k + A(0, -ahead * max(-q[1] + .35, 0), up * (.6 + .8 * ((i * 3) % 4) / 3))), rot=about(np.cross(UP, q), turn * (1 if i % 2 else .6)))
+    return out
 
 
-b = lambda y=0, z=0, x=0, ry=0, rz=0, h=0: {'body': dict(loc=(0, y, z), rot=(x, ry, rz)), 'snout': (h, 0, 0)}
-c.play('idle', 120, c.ticks('d_m', 120, 6, 60, back=5), wheels({0: 0, 120: W}, 5), ringing(76, 2, 5, 14),
-       {0: b(), 30: b(0, -.03, 1.5, 1, 3), 60: b(0, 0, 0), 90: b(0, -.03, 1.5, -1, -3), 120: b()}, {0: {}, 30: {'tail': (8, 0, 6)}, 60: {'tail': (0, 0, -6)}, 90: {'tail': (8, 0, 6)}, 120: {}}, loop=True)
+CLOSED = shards(.05)
+L = 120
+c.play('idle', L, c.ticks('mm', L, 6, 60), G({0: 0, L: 3}, 6), {0: {'hh': (0, 0, 0)}, L: {'hh': (0, 0, 0)}}, {f: {**sw(0, 3.0 * math.sin(2 * math.pi * 2 * f / L)), **hm(-4 - 4 * math.sin(2 * math.pi * 2 * f / L), -4 + 4 * math.sin(2 * math.pi * 2 * f / L))} for f in range(0, L + 1, 6)},
+       {0: {**b(), **CLOSED, 'fire': dict(scale=1)}, 30: {'fire': dict(scale=1.03)}, 60: {**b(0, .03), 'fire': dict(scale=1)}, 90: {'fire': dict(scale=1.03)}, L: {**b(), **CLOSED, 'fire': dict(scale=1)}}, loop=True)
 
-H, L = 42, 84
-f_ = lambda s, ph: {0: (0, 0, 0), 22 + ph: (0, 0, 0), 26 + ph: (0, -.45, .26), 30 + ph: (0, -.95, 0), 32 + ph: (0, -.95, 0), 36 + ph: (0, -1.5, .24), 40 + ph: (0, -2.0, 0), 58 + ph: (0, -2.0, 0), 63 + ph: (0, -1.2, .2), 67 + ph: (0, -.7, 0), 72 + ph: (0, -.3, .12), 76 + ph: (0, 0, 0), L: (0, 0, 0)}
-c.play('attack', L, c.run('d_m', {0: 0, 10: 90, 40: 1800, 56: 1800, L: 1800}, 2), c.run('d_h', {0: 0, 10: 8, 40: 150, 56: 150, L: 0}), wheels({0: 0, 20: -3, 40: 26, 60: 32, L: 32}, 2), ringing(4, 4, 4),
-       {0: b(), 14: b(.12, -.10, 6, h=-4), 22: b(.24, -.20, 10, h=-6), 27: b(-.45, .10, -5), 31: b(-1.0, -.06, 7), 37: b(-1.6, .06, 9, h=4), H: b(-2.15, .02, -17, 0, 0, -9), H + 5: b(-2.18, .05, -20, 0, 0, -10), 58: b(-2.0, -.05, 2), 66: b(-1.0, .05, -3), 77: b(-.05, -.06, 3), L: b()},
-       c.show('fx_hit', (H - 1, .3), (H + 6, 1.25), (H + 12, 1.5), (H + 17, .01)), c.show('fx_spark', (H, .3), (H + 7, 1.2), (H + 14, .5)),
-       ik={'fore.L': f_(1, 0), 'fore.R': f_(-1, 1), 'hind.L': f_(1, 1), 'hind.R': f_(-1, 2)}, hit=H)
+# left, right, and both at once: then it bursts
+H, L = 48, 100
+c.play('attack', L, c.run('mm', {0: 0, 44: 1080, 60: 1080, L: 1080}, 2), c.run('hh', {0: 0, 44: 90, 60: 90, L: 0}), G({0: 0, 20: -2, 48: 20, 64: 26, L: 30}, 2),
+       {0: hm(-4), 8: hm(-34, -10), 13: hm(20, -30), 17: hm(-14, -38), 22: hm(-26, 20), 26: hm(-42, -16), 34: hm(-70, -70), 40: hm(-72, -72), 45: hm(24, 24), 50: hm(-18, -18), 62: hm(4), 74: hm(-10), 86: hm(-1), L: hm(-4)},
+       {0: sw(), 13: sw(), 15: sw(0, 7), 19: sw(0, -3), 22: sw(0, 0), 24: sw(0, -7), 29: sw(0, 3), 34: sw(), L: sw()},
+       {0: b(), 12: b(.05, .02), 26: b(-.25, .10), 38: b(-.55, .22, -6), 45: b(-1.15, .02, 5), H: b(-1.35, .02, 4), 62: b(-1.30, .03, 1), 80: b(-.40, .10, -2), 92: b(0, .01), L: b()},
+       {0: CLOSED, 34: CLOSED, 42: shards(0), 45: CLOSED, H: shards(.55, .10, 22, 1.2), 53: shards(.95, .22, 46, 1.9), 62: shards(1.0, .20, 58, 1.8), 78: shards(.12, .02, 6), 82: shards(0), L: CLOSED},
+       {0: {'fire': dict(scale=1)}, 40: {'fire': dict(scale=.86)}, H: {'fire': dict(scale=1.30)}, 56: {'fire': dict(scale=1.18)}, 82: {'fire': dict(scale=.98)}, L: {'fire': dict(scale=1)}},
+       c.show('fx_boom', (H - 2, .4, (0, -1.3, 0)), (H + 6, 1.5, (0, -1.6, 0)), (H + 13, 1.9, (0, -1.7, 0)), (H + 18, .02, (0, -1.7, 0))),
+       c.show('fx_hit', (H + 1, .3), (H + 7, 1.2), (H + 13, 1.5), (H + 18, .01)), c.show('fx_spark', (H, .3), (H + 7, 1.2), (H + 14, .5)), hit=H)
 
-c.play('defend', 66, c.run('d_m', {0: 0, 12: -30, 48: -30, 66: 0}), c.run('d_h', {0: 0, 12: 30, 48: 30, 66: 0}), wheels({0: 0, 12: 1, 48: 1, 66: 0}, 4), ringing(8, 2, 5),
-       {0: b(), 11: b(.14, -.24, 13, h=5), 16: b(.12, -.21, 11, h=4), 46: b(.12, -.22, 11, h=4), 56: b(-.04, .03, -3), 66: b()},
-       c.show('fx_wall', (10, .2), (15, 1.1), (18, 1.), (46, 1.), (52, .1)), guard=(15, 46))
+# it sets itself down over the fire, the hammers cross before it
+c.play('defend', 66, c.run('mm', {0: 0, 12: -60, 48: -60, 66: 0}), {0: {'hh': (0, 0, 0)}, 66: {'hh': (0, 0, 0)}}, G({0: 0, 14: 3, 48: 12, 66: 15}, 3), {0: CLOSED, 66: CLOSED},
+       {0: hm(-4), 13: {'ham.L': (-34, 8, -46), 'ham.R': (-34, -8, 46)}, 48: {'ham.L': (-34, 8, -46), 'ham.R': (-34, -8, 46)}, 66: hm(-4)},
+       {f: dict(bell=dict(loc=(0, 0, z)), top=dict(loc=(0, 0, z)), fire=dict(scale=q)) for f, z, q in ((0, 0, 1), (12, -.33, .85), (48, -.33, .85), (58, .04, .97), (66, 0, 1))}, {0: b(), 66: b()},
+       c.show('fx_wall', (11, .2), (16, 1.08), (19, 1.), (47, 1.), (53, .1)), guard=(15, 47))
 
-c.play('summon', 84, c.run('key', {0: 0, 5: 0, 13: 180, 16: 180, 24: 360, 27: 360, 35: 540, 84: 540}), c.run('d_m', {0: -400, 36: -400, 48: 0, 84: 0}, 2), c.run('d_h', {0: -60, 36: -60, 48: 0, 84: 0}), wheels({0: -20, 27: -20, 60: 0, 84: 0}, 3), ringing(47, 5, 4, 26),
-       {0: b(.05, -.36, 6, h=6), 5: b(.05, -.36, 6, h=6), 13: b(.05, -.33, 6, 3, h=6), 16: b(.05, -.36, 6, h=6), 24: b(.05, -.32, 6, -3, h=6), 27: b(.05, -.36, 6, h=6), 35: b(.05, -.31, 6, 3, h=6), 40: b(.05, -.36, 7, h=6), 49: b(0, .06, -9, h=-8), 54: b(0, .02, -7, 2, h=-8), 60: b(0, .05, -8, -2, h=-8), 67: b(0, .01, -5, 0, h=-5), 75: b(0, -.05, 2), 84: b()},
-       c.show('fx_ring', (50, .4), (62, 1.6), (70, 2.0), (75, .02)), c.show('fx_ring1', (51, .5), (62, 1.7), (68, 2.0), (72, .02)), c.show('fx_ring2', (59, .5), (70, 1.7), (76, 2.0), (80, .02)))
+# out of the dial on the ground the shards rise and close to a bell, and it rings
+L = 96
+far = {}
+for i, (bn, q, a_) in enumerate(SH):
+    f = 20 + 4 * i
+    far = merge(far, {0: {bn: dict(loc=tuple(q * 1.5 + A(0, 0, -2.6)), rot=about(np.cross(UP, q), 150), scale=.002)}, f: {bn: dict(loc=tuple(q * 1.5 + A(0, 0, -2.6)), rot=about(np.cross(UP, q), 150), scale=.002)}, f + 10: {bn: dict(loc=tuple(q * .7 + A(0, 0, .35)), rot=about(np.cross(UP, q), 60), scale=1)}, f + 17: {bn: dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=1)}, L: {bn: dict(loc=(0, 0, 0), scale=1)}})
+c.play('summon', L, c.run('mm', {0: -720, 60: 0, L: 0}, 2), {0: {'hh': (0, 0, 0)}, L: {'hh': (0, 0, 0)}}, G({0: -18, 62: 0, L: 0}, 2), far,
+       {0: {**b(0, 3.0), 'fire': dict(scale=.05)}, 13: b(0, 0), 16: b(0, .05), 20: {**b(0, 0), 'fire': dict(scale=.05)}, 42: {'fire': dict(scale=.85)}, 66: {'fire': dict(scale=1.12)}, L: {**b(), 'fire': dict(scale=1)}},
+       {0: hm(-4), 52: hm(-4), 61: hm(-62), 67: hm(22), 74: hm(-26), 84: hm(2), L: hm(-4)}, {0: sw(), 67: sw(), 70: sw(0, 5), 76: sw(0, -4), 84: sw(0, 2), L: sw()},
+       c.show('fx_ring', (12, .3), (24, 1.1), (32, 1.4), (37, .02)), c.show('fx_boom', (67, .4), (77, 1.4), (84, 1.7), (89, .02)))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='attack', frame=40, yaw=38, pitch=9, zoom=1.05))
+    c.finish(card=dict(clip='attack', frame=48, yaw=28, pitch=8, zoom=1.1))
