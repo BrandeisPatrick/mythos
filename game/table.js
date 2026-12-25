@@ -76,8 +76,10 @@ function stands(p, z) {
   const e = ahead.find((x) => x.p === p && x.z === z && ['destroy', 'rise', 'summon'].includes(x.e));
   return was[p][z] = !e ? d.side[p].field[z] : e.e === 'destroy' || e.form ? was[p][z] ?? null : null;
 }
+// The gear a racer is seen in: what is still to be shown does not count yet.
+const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
 const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? (x.under && x.why !== 'battle' ? 2 : 1) : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
-const seenSide = (p) => ({ ...d.side[p], ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((m, z) => stands(p, z)), back: d.side[p].back.map((c, z) => c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null)) });
+const seenSide = (p) => ({ ...d.side[p], ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c, z) => c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null)) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
@@ -109,18 +111,19 @@ const circle = (b) => { const c = b.classList, on = b.getAttribute('aria-pressed
 function zone(p, z) {
   const m = stands(p, z);
   if (!m) return p === ME ? landing(z) : el('div');
-  const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : 0), 0), late = ahead.filter((x) => x.e === 'wind' && x.p === p && x.z === z).length, wound = Math.max(0, (m.notch ?? 0) - late); // what is still to be shown does not count yet
+  const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : x.e === 'gear' && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), late = ahead.filter((x) => x.e === 'wind' && x.p === p && x.z === z).length, wound = Math.max(0, (m.notch ?? 0) - late); // what is still to be shown does not count yet
   b.dataset.z = z;
   if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet - (late && late * d.n(p))), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', a), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', f)); b.append(n); if (m.hidden) b.classList.add('veiled'); }
+  if (gear && known) { const i = el('i', 'gears'); i.style.setProperty('--k', gear); b.lastChild.append(i); } // three notches: the gear it drives in
   if (wound) { const i = el('i', wound > 2 ? 'dial full' : 'dial'); i.style.setProperty('--k', wound); if (known) b.lastChild.append(i); else { const n = el('span', 'nums'); n.append(i); b.append(n); } } // a spring that is being wound: three parts, then it is full
-  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}`);
+  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}${gear ? `, gear ${gear} of 3` : ''}`);
   if (chance && touched(p, z)) b.classList.add('aim'); // who strikes, and whom
   if (d.side[p].hushed && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
   if (mine()) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
       else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
-      else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? z !== pick.z : goals().own.includes(z)) b.classList.add('aim'); }
+      else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? d.gives(pick.z).includes(z) : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
       if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
@@ -156,7 +159,7 @@ $('top').onclick = (e) => { if (!d || e.target.closest('.counts')) return; if (o
 // The cards in the hand keep their elements, so that a finger that holds one never loses it.
 const held = new Map();
 function hand() {
-  const l = [...fusions(), ...d.side[ME].hand.filter((c) => !ahead.some((x) => x.e === 'draw' && x.card?.id === c.id))], h = $('hand'); for (const id of held.keys()) if (!l.some((c) => c.id === id)) held.delete(id);
+  const l = [...fusions(), ...d.side[ME].hand.filter((c) => !ahead.some((x) => (x.e === 'draw' && x.card?.id === c.id) || (x.tide && x.id === c.id)))], h = $('hand'); for (const id of held.keys()) if (!l.some((c) => c.id === id)) held.delete(id);
   const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4)); now.forEach((b, i) => b.style.setProperty('--t', i - (l.length - 1) / 2));
   if (now.length !== h.children.length || now.some((b, i) => b !== h.children[i])) h.replaceChildren(...now);
   h.classList.toggle('long', now.length > 1 && now.at(-1).offsetLeft + now.at(-1).offsetWidth - now[0].offsetLeft > h.clientWidth); // only a hand that is too wide scrolls sideways
@@ -333,7 +336,7 @@ function tapMine(z) {
     return draw();
   }
   if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, d.info(pick.card).role === 'form' ? z : undefined); pick = null; return draw(); }
-  if (pick?.mode === 'give') { if (z === pick.z) return; pick.paid.tributes = [z]; return power(pick.z, true); }
+  if (pick?.mode === 'give') { if (!d.gives(pick.z).includes(z)) return; pick.paid.tributes = [z]; return power(pick.z, true); }
   if (pick?.mode) { if (!goals().own.includes(z)) return; return pick.card && d.aims(pick.card) ? act({ a: 'play', id: pick.card.id, z }) : aimed(z + 5); }
   pick = pick?.z === z ? null : { z }; draw();
 }
@@ -509,7 +512,9 @@ async function play(events) {
     if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }
     if (e.ground) { const q = names[d.side[1 - e.p].ground ? 1 - e.p : ME]; if (arena !== q) { sound.music(q); await on(there(q)); } } // the duel moves to the ground that is left
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
-    if (e.e === 'destroy') { draw(); await wait({ battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : rest[0]?.e === 'destroy' ? 160 : 600)); } // several in a row fall together
+    if (e.tide && !fast && !e.swum) { const l = events.filter((x) => x.tide); for (const x of l) x.swum = true; await on(Promise.all(l.map((x, i) => world.dive(s(x.p), x.z, d.cards[x.slug], i * 0.22)))); }
+    if (e.e === 'gear') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(rest[0]?.e === 'gear' ? 60 : 300); }
+    if (e.e === 'destroy') { draw(); await wait(e.tide ? 40 : { battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : rest[0]?.e === 'destroy' ? 160 : 600)); } // several in a row fall together
     if (e.e === 'life') {
       const why = !e.told && e.src && (e.src.slug ?? e.src.kind); if (why && why !== cause && !fast) { cause = why; const { p, slug, kind } = e.src; if (told(`life ${why}`, p)) { card(slim(p, slug ? d.cards[slug].name : spellName(kind, p)), 900); await wait(200); } else await banner(slug ? monsterCard(d.cards[slug]) : spellFace(kind, p), 850); } // which card costs or brings it
       if (!e.told) { bump(e); await wait(380); } // told: with the blow itself
@@ -548,7 +553,7 @@ function heard(e, rest) {
   if (e.e === 'style') voice(e.p, 'power');
   if (e.e === 'effect') voice(e.p, 'power', { gain: 0.8, rate: 1.12 });
   if (e.e === 'boost') voice(e.p, e.by < 0 ? 'dark' : 'equip', { gain: 0.6 });
-  if (e.e === 'wind') voice(e.p, 'tap', { gain: 0.9, rate: 0.8 + 0.2 * (stands(e.p, e.z)?.notch ?? 1) }); if (e.e === 'unwind') voice(e.p, 'equip', { gain: 0.7, rate: 1.4 });
+  if (e.e === 'wind') voice(e.p, 'tap', { gain: 0.9, rate: 0.8 + 0.2 * (stands(e.p, e.z)?.notch ?? 1) }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 }); if (e.e === 'unwind') voice(e.p, 'equip', { gain: 0.7, rate: 1.4 });
   if (e.e === 'gale') voice(e.p, 'wind');
   if (e.e === 'hush' || e.e === 'tire' || e.e === 'drop') voice(e.p, 'dark', { gain: 0.8 });
   if (e.e === 'coin') voice(e.p, 'pick');
@@ -662,7 +667,7 @@ function meet(go) {
 }
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {
-  const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0], started = l.find((x) => EFFECTS[x.slug]?.when === 'main') ?? mid;
+  const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0], started = [...l, ...Object.values(decks).flat()].find((x) => EFFECTS[x.slug]?.when === 'main') ?? mid;
   const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, pic = (x, cls = '') => { const i = new Image(); i.alt = ''; i.className = `pic ${cls}`; i.src = `${BASE}${x.slug}/${x.card}`; return i; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
   const T = [
     [[c(small), ic('to'), pic(small)], 'You may summon one monster each turn.'],
@@ -789,8 +794,8 @@ function take(name, first) {
   ground(name); pose(); hue(name);
 }
 // The name as large as the sheet allows: how wide it is, in its own letter size.
-const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `750 100px Eczar`; $('ask').style.setProperty('--long', (ruler.measureText(titleOf(word)).width / 100 + 0.04).toFixed(3)); };
-document.fonts?.load('750 100px Eczar').then(() => { if (chosen) fill(chosen); }, () => {});
+const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `800 100px "Alegreya SC"`; $('ask').style.setProperty('--long', (ruler.measureText(titleOf(word)).width / 100 + 0.04).toFixed(3)); };
+document.fonts?.load('800 100px "Alegreya SC"').then(() => { if (chosen) fill(chosen); }, () => {});
 let begun = false; // begun: the page has opened, with whatever it opened
 const hue = (name) => { try { localStorage['mythos-hue'] = DECK[name].slice(0, 2).join(' '); } catch {} }; // the next visit begins in this colour, before any script
 // How a deck compares with the others: force, walls and tricks, one to five.

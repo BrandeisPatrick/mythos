@@ -111,6 +111,12 @@ function shade(u) {
 const THIN = 'if (uFade > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uFade) discard;';
 // At the edge of a paper-thin triangle the smoothed picture reads its colour from far outside it: one such point, a hundred times too bright, tinted the whole picture.
 const TAME = '#include <color_fragment>\ndiffuseColor = clamp(diffuseColor, vec4(0.), vec4(vec3(1.8), 1.));';
+// A mummy: linen wound round the whole body in two crossing layers, darker where a band ends, and a faint amber glow in the gaps. uWrap: 0 or 1.
+const LINEN = `vec4 wound(vec3 q, float tall) { // rgb the linen, a the gap between two bands
+  float k = 3.2 / clamp(tall, .9, 2.1), a = (q.y + .34 * sin(q.x * 1.9 + q.z * 1.3)) * k * 2., b = (q.y - .4 * sin(q.x * 1.3 - q.z * 2.1 + 1.)) * k * 2. + .37, upper = step(.42, h3(vec3(floor(a), 3., 7.))), t = mix(b, a, upper), f = fract(t);
+  float gap = 1. - smoothstep(.12, .32, f) * smoothstep(1., .9, f), fold = .62 + .38 * smoothstep(.15, .85, f), old = h3(vec3(floor(t), upper, 1.));
+  return vec4(mix(vec3(.36, .27, .16), vec3(.62, .52, .35), old * .65 + .35 * n3(q * 7.)) * fold * (.97 + .03 * sin(t * 60.)), gap); }`;
+const BOUND = `if (uWrap > 0.) { vec4 linen = wound(vBody, uTall); diffuseColor.rgb = mix(diffuseColor.rgb, mix(linen.rgb, vec3(.05, .024, .01), linen.a * .92), uWrap * .94); }`;
 // All elements in one program, chosen by a number: no monster needs a program of its own that would have to be made in the middle of a duel.
 const ELEMENTS = Object.keys(SURFACE), ALIVE = `if (uPower > .004) { ${ELEMENTS.map((k, i) => `if (uEl == ${i}.) ${SURFACE[k]}`).join('\n else ')} }`;
 const time = { value: 0 }; // the scene's clock, for the energy that runs over the bodies
@@ -128,8 +134,8 @@ vSide = transformedNormal;
 #else
 vSide = mvPosition.xyz;
 #endif`);
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vSide, vEye; uniform float uFell, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
-      if (uFell > 0. && uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`).replace('#include <color_fragment>', TAME + '\ndiffuseColor.a *= smoothstep(.04, .88, abs(dot(normalize(vSide), normalize(vEye)))); // clouds and light run out softly at their rim');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vSide, vEye; uniform float uFell, uTall, uFade, uWrap;\n${NOISE}\nvoid main() { ${THIN}
+      if (uFell > 0. && uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`).replace('#include <color_fragment>', TAME + '\nif (uWrap > 0.) { float g = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); diffuseColor.rgb = vec3(1., .62, .24) * g * .8; diffuseColor.a *= .55; } diffuseColor.a *= smoothstep(.04, .88, abs(dot(normalize(vSide), normalize(vEye)))); // clouds and light run out softly at their rim');
     };
     o.material.customProgramCacheKey = () => 'fx';
     o.renderOrder = 5; return;
@@ -145,12 +151,13 @@ vSide = mvPosition.xyz;
   o.material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uFit: fit, uTime: time }); if (kind !== 'glow') work(s, o.material, tone);
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uFit;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBody = position * uFit; vAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade, uDim, uInk, uEl; uniform vec3 uGlow, uHue;\n${NOISE}\nvoid main() { ${THIN}
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade, uDim, uInk, uEl, uWrap; uniform vec3 uGlow, uHue;\n${NOISE}\n${LINEN}\nvoid main() { ${THIN}
       float ash = -1.; if (uGone > 0.) { ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3); if (ash > 0.) discard; }`)
-      .replace('#include <color_fragment>', TAME).replace('#include <opaque_fragment>', `
+      .replace('#include <color_fragment>', TAME + (kind === 'glow' || kind === 'face' ? '\nif (uWrap > 0.) diffuseColor.rgb = vec3(1., .55, .16) * max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));' : `\n${BOUND}`)).replace('#include <opaque_fragment>', `
       ${kind === 'glow' ? '' : 'float rim = pow(1. - clamp(dot(normalize(vViewPosition), nonPerturbedNormal), 0., 1.), 3.); outgoingLight += uGlow * rim * .16;'}
       ${kind === 'glow' ? '' : `float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (lit > .6) outgoingLight *= (.6 + ${gleams(kind) ? '.75' : '.32'} * (1. - exp(-(lit - .6) * 1.5))) / lit; // pale bodies keep their shape`}
-      ${live ? ALIVE : ''}
+      ${kind === 'glow' ? '' : `if (uWrap > 0.) { ${kind === 'face' ? '' : 'float bare = wound(vBody, uTall).a; outgoingLight *= 1. - .72 * bare; outgoingLight += vec3(1., .42, .08) * smoothstep(.8, 1., bare) * (.07 + .05 * sin(uTime * 1.7 + vBody.y * 2.));'} outgoingLight += vec3(1., .5, .14) * rim * .3; }`}
+      ${live ? ALIVE.replace('uPower > .004', 'uPower > .004 && uWrap < .5') : ''}
       outgoingLight = mix(outgoingLight, vec3(1.6), uFlash); if (uDim > 0.) { float grey = dot(outgoingLight, vec3(.3, .59, .11)); outgoingLight = mix(outgoingLight, mix(vec3(grey), outgoingLight, .7) * .5, uDim); } // who only looks on stands in the half-dark
       ${kind === 'glow' ? '' : 'outgoingLight = mix(outgoingLight, uGlow * .015 + .004, uInk); // the moment of the blow: a dark shape before the light'}
       if (uGone > 0.) outgoingLight += uGlow * 2. * smoothstep(-.09, 0., ash);
@@ -161,7 +168,7 @@ vSide = mvPosition.xyz;
 }
 async function raise(card) {
   const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = scaleOf(card);
-  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uEdge: { value: 0 }, uDim: { value: 0 }, uInk: { value: 0 }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uEl: { value: ELEMENTS.indexOf(element(card)) } }, el = element(card);
+  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uEdge: { value: 0 }, uDim: { value: 0 }, uInk: { value: 0 }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uEl: { value: ELEMENTS.indexOf(element(card)) }, uWrap: { value: 0 } }, el = element(card);
   const parts = [], lines = [], bones_ = new Map(), own = []; body.traverse((o) => { if (o.isMesh) parts.push(o); }); gltf.scene.traverse((o) => { if (o.isMesh) own.push(o); });
   parts.forEach((o, i) => { const s = own[i].skeleton; if (!s) return; if (bones_.has(s)) o.bind(bones_.get(s), o.bindMatrix); else bones_.set(s, o.skeleton); }); // the copy gives every part bones of its own: once is enough
   const dark = shade(u); const which = { far: false }, worn = gltf.worn; for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark, card.slug); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = (which.far || gltf.lean) && !worn; })(l.onBeforeRender); lines.push(l); } }
@@ -528,14 +535,14 @@ export function createWorld(canvas) {
       const grave = m && !s && fly ? dead.findIndex((l, q) => l.has(m.id) && !d.side[q].grave?.some((c) => c.id === m.id)) : -1; if (grave >= 0) graves.give(grave); // called back
       if (m && !s) { s = field[p][z] = { id: m.id, p, z, at: spot(p, z), hidden: null, pos: null, turn: 0, gone: false }; }
       if (s) {
-        const card = d.cards[m.slug]; s.lies = m.hidden; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
+        const card = d.cards[m.slug]; s.lies = m.hidden; s.wrap = m.mummy; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           const face = m.hidden && p ? null : card, side = m.pos === 'def';
           if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : grave >= 0 ? graves.mouth(grave).add(V(0, 1.1, 0)) : card.extra && W > H ? home0(p, 'extra').setY(1) : sky(p) });
           else { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
           s.hidden = m.hidden; s.pos = m.pos; wary(s);
         }
-        if (!m.hidden && !s.body) enter(s);
+        if (!m.hidden && !s.body) enter(s); s.gear = m.hidden ? 0 : m.drive ?? 0; drive(s);
       }
       const b = d.side[p].back[z];
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
@@ -572,7 +579,7 @@ export function createWorld(canvas) {
   function enter(s) {
     s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null;
-      s.m = m; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
+      s.m = m; drive(s); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
   }
@@ -584,6 +591,7 @@ export function createWorld(canvas) {
     return long;
   }
   function leave(s) {
+    if (s.dived) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); s.m.mixer.stopAllAction(); undress(s.m); return; } // the sea has it already
     s.gone = true; gone(s.id, s.p, s.at.clone().setY(s.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.4), s.m?.glow, s.m ? 0.3 : 0.1); if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
@@ -627,6 +635,35 @@ export function createWorld(canvas) {
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvThick = abs(dot(normalize(normalMatrix * normal), normalize(-mvPosition.xyz)));');
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vThick;\nvoid main() {').replace('#include <opaque_fragment>', 'diffuseColor.a *= vThick * vThick;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'soft'; return m; };
+  // What a racer drives in: flames at its back, small and blue in first gear, longer and yellow in second, white-hot in third. They hang on the body and go with it.
+  const plume = new THREE.ConeGeometry(1, 1, 14, 6, true).translate(0, -0.5, 0).rotateX(Math.PI / 2), FIRE = [null, [0.16, 0.45, '#2f7dff', '#a9d4ff'], [0.24, 1.15, '#ff6a12', '#ffd36b'], [0.33, 2.1, '#ff3d8a', '#fff2d8']];
+  function drive(s) {
+    const m = s.m, g = s.gear ?? 0; if (!m || (m.gear ?? 0) === g) return; const up = g > (m.gear ?? 0) && m.gear; m.gear = g;
+    if (!m.jets) {
+      m.jets = [-1, 1].map((x) => {
+        const o = new THREE.Mesh(plume, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: time, uFade: m.u.uFade, uGone: m.u.uGone, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, k: { value: 0 } },
+          vertexShader: 'varying vec3 at; varying float thick; uniform float uTime; void main() { at = position; float t = -position.z; vec3 q = position; q.xy *= 1. + .25 * sin(t * 9. + uTime * 31.) * t; q.z *= 1. + .13 * sin(uTime * 43.) + .08 * sin(uTime * 71.); vec4 v = modelViewMatrix * vec4(q, 1.); thick = abs(dot(normalize(normalMatrix * normal), normalize(v.xyz))); gl_Position = projectionMatrix * v; }',
+          fragmentShader: 'varying vec3 at; varying float thick; uniform vec3 a, b; uniform float k, uFade, uGone; void main() { float t = clamp(1. + at.z, 0., 1.); /* 1 at the far end */ t = 1. - t; float w = (1. - t); gl_FragColor = vec4(mix(a, b, w * w) * (1.2 + 1.6 * w * w), k * w * thick * (1. - uFade) * (1. - smoothstep(0., .5, uGone))); }' }));
+        const [wide, deep, tall] = m.card.size; o.position.set(x * wide * m.k * 0.13, tall * m.k * 0.3, -deep * m.k * 0.43); o.renderOrder = 6; o.frustumCulled = false; m.root.add(o); return o;
+      });
+    }
+    const f = FIRE[g], from = m.jets[0].scale.z, k0 = m.jets[0].material.uniforms.k.value;
+    if (f) for (const o of m.jets) { o.material.uniforms.a.value.set(f[2]); o.material.uniforms.b.value.set(f[3]); }
+    tween(calm ? 0.01 : 0.35, (t) => { for (const o of m.jets) { const over = up && !calm ? 1 + 0.9 * Math.sin(Math.PI * t) : 1; o.scale.set(f?.[0] ?? 0.1, f?.[0] ?? 0.1, lerp(from, f?.[1] ?? 0.05, t) * over); o.material.uniforms.k.value = lerp(k0, f ? 1 : 0, t); } });
+    if (up && !calm) { const b = m.root.children[0], h = m.tall; tween(0.42, (t) => { const j = Math.sin(Math.PI * t) * (1 - t); b.position.z = 0.55 * j; b.rotation.x = -0.16 * j; }); sparks(m.root.position.clone().setY(h * 0.3), 0.3, f[3], 14, 0.7); shine(m.root.position.clone().setY(h * 0.5), f[2], 16, 0.4); }
+  }
+  // The tide: a small fish leaps, dives into the board as into water, and comes up as a card that flies to its owner's hand.
+  async function dive(p, z, card, wait = 0) {
+    const s = field[p][z], left = watch(); if (!s?.m || calm) return; if (wait) await pause(wait); if (left() || s.gone) return;
+    const m = s.m, at = s.at.clone(), a = m.root.rotation.y, go_ = V(Math.sin(a), 0, Math.cos(a)), end = at.clone().addScaledVector(go_, 0.7), c = '#4fc3ff'; m.turn = undefined;
+    const wet = (o, r) => { ring(o, '#bfeaff', r); after(0.12, () => ring(o, c, r * 0.72)); vfx.burst('water', o.clone().setY(0.25), clamp(m.wide * 0.36, 0.7, 1.3), 1.5); };
+    after(0.34, () => { if (!left()) { wet(end, Math.max(1.1, m.wide * 0.5)); shine(end.clone().setY(1), c, 26, 0.5); } });
+    await tween(0.72, (t) => { const e = t * t; m.root.position.copy(at).addScaledVector(go_, 0.7 * t).setY(1.5 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - (m.tall + 2.6) * smooth(t, 0.3, 1)); m.root.rotation.x = lerp(-0.35, 1.45, smooth(t, 0.05, 0.62)); m.root.scale.setScalar(1 - 0.12 * e); });
+    s.ready = false; s.dived = true; m.root.visible = false; if (left()) return;
+    const o = cards.make(card), goal = sky(p); o.rotation.order = 'YXZ'; scene.add(o); ring(end, c, 0.9); vfx.burst('water', end.clone().setY(0.1), 0.6, 0.6);
+    await tween(0.62, (t) => { const e = t * t * (3 - 2 * t), up = smooth(t, 0, 0.45); o.position.lerpVectors(end, goal, smooth(t, 0.25, 1)); o.position.y = lerp(-1, 1.7, up) + (goal.y - 1.7) * smooth(t, 0.45, 1); o.rotation.set((p ? -1 : 1) * lerp(1.35, 0.9, e), (p ? Math.PI : 0) + 0.5 * (1 - e), 0); });
+    scene.remove(o); o.dispose();
+  }
   // A monster uses what it can do: two rings of its own colour run out from under it.
   function power(p, z) { const f = field[p][z]; if (!f?.m) return; const c = new THREE.Color(f.info.accent ?? '#ffffff'); ring(f.at, c, 1.1); pause(0.16).then(() => ring(f.at, c, 1.7)); }
   function ring(at, color, r) {
@@ -1170,14 +1207,14 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, fuse, seal, power, resize, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
       const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, [yard, { size: k }] = z === 'grave' ? plot(p) : [null, {}], s = yard ?? (PILES.includes(z) ? home0(p, z) : behindRow ? spot(p, z, true) : spot(p, z)), w = yard ? 1.25 * k : stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : CARD[0] / 2 + 0.25, h = yard ? 1.4 * k : stands ? 1.25 : CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (yard) y.push(project(V(s.x, 1.1 * k, s.z - 0.9 * k))[1]); if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
     // The white circle under a zone: 'place', 'over', 'can', 'aim', 'on', 'give' or nothing.
     mark(p, z, how) { const s = field[p][z], at = spot(p, z); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
-    faint: (p, z) => { const s = field[p][z]; return !!s?.m && s.ready && s.m.u.uFade.value > 0.3; }, get veil() { return ground ? veil : 0; }, // he made room for a fight and is not back yet; how dark the table is
+    faint: (p, z) => { const s = field[p][z]; return !!s?.dived || !!s?.m && s.ready && s.m.u.uFade.value > 0.3; }, get veil() { return ground ? veil : 0; }, // he made room for a fight and is not back yet; how dark the table is
     get relics() { return props.state; }, body: (spell) => props.has(spell), // does this spell have an object of its own?
     relic: (p) => props.work(p), // the deck's power does something: what stands on its card makes its gesture
     yard: (p, on) => graves.hint(p, on), // a graveyard that may be opened or is meant lights up
