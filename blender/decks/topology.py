@@ -315,8 +315,8 @@ SKULL = np.array([
     (-.26, .245, .212, .188, .225, .035, .186, -.070, -.070), (-.42, .205, .180, .155, .178, .030, .166, -.062, -.062), (-.60, .160, .125, .122, .142, .022, .138, -.060, -.060),
     (-.80, .122, .085, .092, .112, .010, .112, -.066, -.062), (-.98, .100, .062, .070, .088, -.005, .088, -.080, -.066), (-1.10, .060, .042, .035, .060, -.030, .058, -.112, -.080), (-1.17, .000, .014, -.020, .022, -.060, .020, -.135, -.110)])
 JAW = np.array([  # y, half width, top, half width low, bottom
-    (.16, .060, -.110, .030, -.150), (.08, .150, -.112, .080, -.225), (-.06, .176, -.100, .092, -.245), (-.26, .170, -.082, .080, -.205), (-.46, .148, -.074, .066, -.172),
-    (-.68, .118, -.074, .052, -.155), (-.88, .092, -.080, .042, -.165), (-1.00, .066, -.092, .030, -.195), (-1.06, .024, -.104, .012, -.180)])
+    (.16, .050, -.112, .020, -.150), (.08, .146, -.112, .050, -.215), (-.06, .172, -.100, .058, -.232), (-.26, .166, -.082, .052, -.196), (-.46, .146, -.074, .046, -.172),
+    (-.68, .118, -.074, .040, -.162), (-.88, .092, -.080, .036, -.180), (-1.00, .067, -.092, .028, -.232), (-1.06, .024, -.104, .012, -.222)])
 at_y = lambda t, c: (lambda y: np.interp(-np.asarray(y), -t[:, 0], t[:, c]))
 
 
@@ -349,10 +349,10 @@ def blade_paint(k, long, wide0, pale=True):
 ROOT = [(.080, -.66, .100), (.140, -.52, .142), (.196, -.38, .182), (.226, -.20, .212)]
 HORNS = dict(                                                                  # how the horns go on behind the brow: each says what the body is
     swept=[(.262, .06, .275), (.300, .42, .355), (.300, .84, .420), (.250, 1.26, .420)],
-    ring=[(.280, .04, .280), (.350, .30, .370), (.310, .58, .470), (.160, .76, .540), (0, .82, .560)],                     # closed to a ring
-    link=[(.250, .06, .300), (.180, .32, .440), (-.040, .56, .500), (-.240, .84, .470), (-.300, 1.14, .380)],               # crossed, each over the other
-    wide=[(.330, -.02, .215), (.540, .14, .230), (.780, .38, .330), (.960, .68, .520)],                                    # out and up, like the wings
-    loop=[(.290, .08, .330), (.400, .34, .450), (.560, .46, .360), (.600, .30, .170), (.500, .06, .110), (.440, -.22, .150)],  # two holes, one on each side
+    ring=[(.300, .06, .285), (.420, .36, .360), (.450, .74, .450), (.330, 1.10, .540), (.110, 1.32, .610)],                     # two sickles that all but close to a ring
+    link=[(.250, .06, .300), (.190, .34, .450), (-.020, .64, .520), (-.250, .98, .500), (-.380, 1.36, .420)],               # crossed, each over the other
+    wide=[(.310, .02, .240), (.440, .28, .320), (.580, .64, .470), (.620, 1.06, .720)],                                    # out and up, like the wings
+    loop=[(.310, .06, .300), (.450, .32, .420), (.620, .64, .510), (.700, 1.00, .490), (.600, 1.34, .380)],                     # two wide sickles, the lying eight cut open
     back=[(.290, .10, .360), (.380, .42, .470), (.400, .74, .360), (.310, .90, .120), (.150, .80, -.020)])                  # back into the neck it comes from
 WEARS = dict(swept='swept', three='swept', crown='swept', ribbon='swept', ring='ring', link='link', saddle='wide', eight='loop', back='back')
 
@@ -361,10 +361,8 @@ def horn_parts(k, kind, thin=1.):
     way_ = np.array(ROOT + HORNS[WEARS[kind]])
     n = len(way_)
     r = np.interp(np.linspace(0, 1, n), (0, .15, .32, .45, .72, 1), (.012, .036, .050, .056, .042, .0))
-    if kind in ('ring', 'back'):
+    if kind == 'back':
         r[-3:] = (.048, .040, .034)
-    if kind == 'eight':
-        r[-1] = 0
     rr = np.stack([r * 1.25, r * .85], 1) * thin                               # broad and flat, with an edge
     if kind == 'ribbon':
         rr = np.stack([r * 1.9, r * .45], 1)
@@ -408,6 +406,9 @@ def head_parts(k=1., rank='medium', pale=False, wears='swept'):
         low = (z - lipz(y) - .018) * k
         t.paint('#1fae8c', t.soft(line * .5 - np.abs(low), .003) * (ax > .02) * smoothstep(-y, .0, .15))     # the closed mouth, a quiet line
         t.paint('#07040f', t.soft((lipz(y) + .004 - z) * k, .003) * (np.abs(t.n[:, 2]) > .5))
+        e = np.hypot((y + .375) / .20, (z - .108 - (y + .375) * .33) / .060)       # black round the eye, and its light on the rim of the socket
+        t.paint('#040208', t.soft((1 - e) * .05 * k, .012 * k) * (ax > .08) * (1 - helm_))
+        t.paint('#1fae8c', np.exp(-((e - 1.02) / .16) ** 2) * (ax > .08) * (1 - helm_) * .55)
         n = np.hypot((y + 1.035) / .042, (z - .022 + (y + 1.035) * .5) / .012)  # nostrils: slits
         t.paint(DEEP, t.soft((1 - n) * .012 * k, .003) * (ax > .03))
         cheek = t.soft((.020 - np.abs(z - .004 - .20 * (y + .05))) * k, .003) * smoothstep(-y, -.12, -.04) * smoothstep(-y, .30, .14) * (ax > .1)
@@ -426,7 +427,7 @@ def head_parts(k=1., rank='medium', pale=False, wears='swept'):
         y, z = t.y / k, t.z / k
         t.paint(t.ramp(smoothstep(-y, -.15, 1.05), [(0, VIOLET), (.45, '#4b3a92'), (1, '#8d7ade')] if pale else [(0, '#8d7ade'), (.4, '#e4dcff'), (1, WHITE)]))
         t.shade(.5, smoothstep(z, -.17, -.10), '#1a0a3a').shade(.5, t.hollow, '#1a0a3a')
-        t.paint('#1c0618', t.soft((t.n[:, 2] - .6) * .05, .01))
+        t.paint('#2a0716', t.soft((t.n[:, 2] - .6) * .05, .01))
     jaw.brush(chin)
     teeth = None
     for y, h in ((-1.045, .100), (-.955, .050), (-.865, .082), (-.775, .056), (-.690, .044), (-.605, .034)):     # one row, three sizes, hooked back
@@ -434,11 +435,14 @@ def head_parts(k=1., rank='medium', pale=False, wears='swept'):
         c = tube([(x0, y, z0), (x0 + .006, y - .004, z0 - h * .55), (x0 - .004, y + .022, z0 - h)], [h * .24 + .004, h * .17, 0], 6, 2)
         teeth = c if teeth is None else teeth + c
     low = tube([(.066, -.985, -.10), (.078, -.992, -.045), (.074, -.972, .012)], [.018, .013, 0], 6, 2)
+    for y, h in ((-.86, .060), (-.76, .042), (-.66, .034)):
+        x0 = float(at_y(JAW, 1)(y)) * .84
+        low = low + tube([(x0, y, -.095), (x0 + .004, y - .004, -.075 + h * .5), (x0, y + .014, -.075 + h)], [h * .24 + .004, h * .17, 0], 6, 2)
     ivory = lambda t: t.paint(t.ramp(t.z / max(t.z.max(), 1e-6), [(0, LILAC), (.5, WHITE), (1, WHITE)]))
     teeth.use('bone').surface('smooth').tile('plain').paint(WHITE)
     low.use('bone').surface('smooth').tile('plain').paint(WHITE)
-    eye = tube([(.212, -.290, .134), (.196, -.350, .112), (.178, -.415, .092), (.152, -.480, .070)], [(0, 0), (.012, .020), (.012, .017), (0, 0)], 10, 5, up=(0, 0, 1))
-    eye.use('glow:#7dffd6', 180).paint('#c8fff0')
+    eye = tube([(.222, -.255, .146), (.202, -.335, .118), (.182, -.420, .092), (.148, -.505, .064)], [(0, 0), (.015, .025), (.015, .021), (0, 0)], 10, 5, up=(0, 0, 1))
+    eye.use('glow:#2dffb8', 180).paint('#5dffc9')
     v = np.array([(.050, 0, 0), (-.050, 0, 0), (0, .095, 0), (0, -.120, 0), (0, 0, .040), (0, 0, -.03)])
     gem = Geo(v, [(4, 0, 2), (4, 2, 1), (4, 1, 3), (4, 3, 0), (5, 2, 0), (5, 1, 2), (5, 3, 1), (5, 0, 3)], mat='glow:' + MINT, sharp=5).paint(MINT)
     gem.tint('#d8fff2', lambda p, n: (p[:, 2] > .02) * 1.).rot(-14).move(0, -.27, .240)
@@ -469,7 +473,7 @@ def head_parts(k=1., rank='medium', pale=False, wears='swept'):
     full = []
     for g, b in out:
         y = g.v[:, 1]                                                          # the young have a shorter snout
-        g.v[:, 1] = np.where(y < -.45, -.45 + (y + .45) * (.62 if rank == 'small' else .82), y)
+        g.v[:, 1] = np.where(y < -.45, -.45 + (y + .45) * (.54 if rank == 'small' else .82), y)
         if rank == 'boss':
             g.v = g.v * (1.12, 1, 1.05)
         if wears == 'saddle':

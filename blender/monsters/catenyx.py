@@ -18,7 +18,7 @@ two = lambda q: B + R * (np.multiply.outer(np.cos(q), D) + np.multiply.outer(np.
 tan = lambda k, q: unit(k(q + .01) - k(q - .01))
 
 q0 = 2.15                                                       # where the neck joins the first ring
-H, HD = A + np.array((.06, -.60, .98)), unit((.02, 1, -.30))
+H, HD = A + np.array((.04, -.74, 1.26)), unit((.02, 1, -.30))
 ahead = np.stack([H - HD * q + np.array((0, 0, -.32)) * q for q in np.linspace(2.4, 0, 50)])
 w1 = Way(ahead, np.vstack([hermite(H, HD * 1.5, one(q0), tan(one, q0) * 1.9), one(np.linspace(q0, q0 + TAU, 500))[1:]]), smooth=60, bends=[one(q0)])
 L1 = w1.L
@@ -80,7 +80,7 @@ def attack(f, L=66):
     k = pose(x, float(kf(f, (0, 0), (15, -.28), (26, .85), (34, .9), (60, 0))))
     k['link'] = dict(rot=spin(NB, float(kf(f, (0, 0), (15, -45), (33, 375), (44, 360), (66, 360)))))      # the second ring races round, its tail like a whip
     k['body'] = dict(loc=(0, float(kf(f, (0, 0), (15, .4), (26, -1.35), (36, -1.3), (62, 0))), 0), rot=(float(kf(f, (0, 0), (15, -10), (27, 9), (38, 5), (62, 0))), 0, float(kf(f, (0, 0), (15, -16), (28, 14), (40, 6), (62, 0)))))
-    k['jaw'] = (float(kf(f, (0, 0), (15, 6), (22, 28), (26, 24), (28, -4), (38, -4), (54, 0))), 0, 0)
+    k['jaw'] = (float(kf(f, (0, 0), (15, 6), (22, 42), (26, 36), (28, -4), (38, -4), (54, 0))), 0, 0)
     return k | both('fin', 0, 0, float(kf(f, (0, 0), (15, -14), (27, 36), (40, 20), (60, 0)))) | both('ear', 0, 0, float(kf(f, (0, 0), (18, 20), (36, 20), (60, 0))))
 
 
@@ -111,4 +111,4 @@ m.bake('defend', defend, 60, 3, guard=(12, 42), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 68, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=14, pitch=20, zoom=1.2))
+    m.finish(ao=.30, card=dict(clip='attack', frame=23, yaw=20, pitch=8, zoom=1.2, fov=38))

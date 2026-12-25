@@ -13,22 +13,22 @@
   "lore": "Two rings that have never touched and never been apart. One of them bites; the other one makes sure of it.",
   "model": "catenyx.glb",
   "art": "catenyx_art.png",
-  "tris": 33736,
+  "tris": 34272,
   "bones": 61,
   "size": [
-    3.08,
-    2.14,
-    2.12
+    3.09,
+    2.25,
+    2.4
   ],
   "min": [
     -1.21,
-    -1.15,
+    -1.26,
     0.47
   ],
   "max": [
     1.88,
     0.99,
-    2.59
+    2.87
   ],
   "clips": {
     "idle": {

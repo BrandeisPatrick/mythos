@@ -107,7 +107,7 @@ def attack(f, L=68):
     k = pose(x, .10, float(kf(f, (0, 0), (15, -.22), (28, .80), (36, .75), (62, 0))))
     roll = float(kf(f, (0, 0), (14, -30), (31, 372), (42, 360), (68, 360)))
     k['body'] = dict(rot=(0, roll, 0), loc=(0, float(kf(f, (0, 0), (14, .5), (28, -1.5), (38, -1.4), (64, 0))), float(kf(f, (0, 0), (14, .20), (28, .10), (64, 0)))))
-    k['jaw'] = (float(kf(f, (0, 0), (15, 6), (24, 30), (28, 24), (30, -5), (40, -5), (56, 0))), 0, 0)
+    k['jaw'] = (float(kf(f, (0, 0), (15, 6), (24, 42), (28, 40), (31, -5), (40, -5), (56, 0))), 0, 0)
     return k | both('fin', 0, 0, float(kf(f, (0, 0), (14, -14), (24, 42), (40, 26), (62, 0)))) | both('ear', 0, 0, float(kf(f, (0, 0), (18, 22), (36, 20), (62, 0))))
 
 
@@ -142,9 +142,9 @@ for i in range(2):
 m.light('fx_guard', strip(1.05, .20), C + (0, -1.0, .05))
 
 m.bake('idle', idle, 100, 4, loop=True)
-m.bake('attack', attack, 68, 1, hit=29, fx=[dict(bone=f'fx_ring{i}', start=27 + 3 * i, peak=34 + 4 * i, end=47 + 4 * i, hold=39 + 4 * i, scale=1.2 - .3 * i) for i in range(2)])
+m.bake('attack', attack, 68, 1, hit=29, fx=[dict(bone=f'fx_ring{i}', start=29 + 3 * i, peak=35 + 4 * i, end=47 + 4 * i, hold=39 + 4 * i, scale=1.2 - .3 * i) for i in range(2)])
 m.bake('defend', defend, 60, 3, guard=(12, 42), fx=[dict(bone='fx_guard', start=6, peak=14, end=52, hold=40)])
 m.bake('summon', summon, 70, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='idle', frame=30, yaw=30, pitch=16, zoom=1.22, shift=(.03, 0)))
+    m.finish(ao=.30, card=dict(clip='attack', frame=28, yaw=32, pitch=6, zoom=1.2, fov=38))

@@ -7,7 +7,7 @@ from topology import *
 m = Topo('sellaphyr', 'Sellaphyr, Saddle Wing', attribute='WIND', level=4, atk=1800, defense=1200, range='melee', reach=3.2,
          lore='A sheet of skin pulled as tight as it will go, and no smaller sheet has that rim. The wind has nothing to hold on to.')
 
-K, S, TIP = .60, 1.42, turn(-14)
+K, S, TIP = .80, 1.42, turn(-14)
 C = np.array((0, .22, 1.22))
 r = .135
 
@@ -20,7 +20,7 @@ def enneper(u, v):
 line = lambda v: enneper(0 * v, v) + TIP @ np.array((0, 0, .055))      # the spine lies on the line u = 0
 v0, v1 = -.33, .56
 tan = lambda v: unit(line(np.array(v + .01)) - line(np.array(v - .01)))
-H = line(np.array(v0)) + np.array((0, -.50, .40))
+H = line(np.array(v0)) + np.array((0, -.58, .60))
 HD = unit((0, 1, -.42))
 tip = line(np.array(v1)) + np.array((0, .95, .10))
 ahead = np.stack([H - HD * q + np.array((0, 0, -.35)) * q for q in np.linspace(1.6, 0, 40)])
@@ -41,24 +41,25 @@ blade(m, way, L - .08, .72)
 for sx, e in ((1, '.L'), (-1, '.R')):
     W = enneper(sx * np.array([.08, .28, .50, .70, .86]), np.zeros(5))
     m.chain('wing', W, 'body', e)
-rho, th = np.linspace(0.0, 1, 20), np.linspace(0, TAU, 128, endpoint=False)
+rho, th = np.linspace(0.0, 1, 20), np.linspace(0, TAU, 120, endpoint=False)
 def lobes(a):
     """How much of the endless surface it wears: far out to the sides, a little to the front, more to the back."""
     back = smoothstep(np.sin(a), -.5, .5)
-    return (np.abs(np.cos(a) / .98) ** 1.75 + np.abs(np.sin(a) / (.44 + .24 * back)) ** 1.75) ** (-1 / 1.75)
+    points = 1 - .17 * np.abs(np.sin(6 * a)) ** .7 * np.abs(np.cos(a)) ** 1.2      # between the ribs the edge draws in, every rib ends in a point
+    return points * (np.abs(np.cos(a) / 1.06) ** 1.75 + np.abs(np.sin(a) / (.44 + .24 * back)) ** 1.75) ** (-1 / 1.75)
 
 
 
 g = sheet(lambda q, a: enneper(np.maximum(q, .02) * lobes(a) * np.cos(a), np.maximum(q, .02) * lobes(a) * np.sin(a)), rho, th, wrap=True,
           thick=0)
-th_ = .040 * np.sqrt(np.clip(1 - np.repeat(rho, 128) ** 6, 0, 1)) + .006          # two skins, rounded together at the rim
+th_ = .040 * np.sqrt(np.clip(1 - np.repeat(rho, 120) ** 6, 0, 1)) + .006          # two skins, rounded together at the rim
 nn = g.normals()
-U = (np.maximum(np.repeat(rho, 128), .02) * lobes(np.tile(th, 20)))[:, None] * np.stack([np.cos(np.tile(th, 20)), np.sin(np.tile(th, 20))], 1)
+U = (np.maximum(np.repeat(rho, 120), .02) * lobes(np.tile(th, 20)))[:, None] * np.stack([np.cos(np.tile(th, 20)), np.sin(np.tile(th, 20))], 1)
 a, b = g.copy(), g.copy()
 a.v, b.v = g.v + nn * th_[:, None] / 2, g.v - nn * th_[:, None] / 2
 b.f = [q[::-1] for q in b.f]
 n0 = len(a.v)
-rim = [(19 * 128 + j, 19 * 128 + (j + 1) % 128, n0 + 19 * 128 + (j + 1) % 128, n0 + 19 * 128 + j) for j in range(128)]
+rim = [(19 * 120 + j, 19 * 120 + (j + 1) % 120, n0 + 19 * 120 + (j + 1) % 120, n0 + 19 * 120 + j) for j in range(120)]
 two = Geo(np.vstack([a.v, b.v]), a.f + [tuple(i + n0 for i in q) for q in b.f] + rim, mat='bone', sharp=180).surface('smooth')
 two.p0 = np.vstack([np.column_stack([U, U[:, 0] * 0]), np.column_stack([U, U[:, 0] * 0])])
 
@@ -74,6 +75,9 @@ def sail(t):
     lines, i, j, far = net(t, u, v, .2, .2, None, S * big, S * big)
     node_, halo = beads(t, v, .2, S * big, border, .030 + 0 * q, .08, out > .06)
     lay(t, white, lines * smoothstep(out, .02, .05), node_, border, tone=.25 + .55 * np.clip(q, 0, 1), halo=halo, focus=1 - smoothstep(q, .25, .5))
+    rib = q * np.abs(a / (PI / 6) - np.round(a / (PI / 6))) * (PI / 6) * big * S        # the ribs of the wing
+    bone_ = t.soft(.030 * (1.15 - np.clip(q, 0, 1)) - rib, .004) * smoothstep(q, .20, .32) * (np.abs(np.cos(a)) > .4)
+    t.paint(t.ramp(q, [(.2, NIGHT), (.6, VIOLET), (1, '#5a47ad')]), bone_).raise_(.012, t.soft(.045 * (1.15 - np.clip(q, 0, 1)) - rib, .02) * smoothstep(q, .20, .32) * (np.abs(np.cos(a)) > .4))
     t.paint(MINT, t.soft(.017 - out, .004))
     t.shade(.5, np.exp(-(u / .10) ** 2), '#1a0a3a')
 
@@ -123,7 +127,7 @@ def attack(f, L_=62):
     k = pose(x, float(kf(f, (0, 0), (14, -.12), (25, .55), (32, .5), (56, 0))), .035)
     k['body'] = dict(loc=(0, float(kf(f, (0, 0), (14, .7), (26, -1.9), (34, -1.8), (58, 0))), float(kf(f, (0, 0), (14, .65), (26, -.10), (36, .05), (58, 0)))),
                      rot=(float(kf(f, (0, 0), (14, -22), (22, 24), (28, 6), (36, -6), (58, 0))), 0, 0))
-    k['jaw'] = (float(kf(f, (0, 0), (18, 8), (24, 28), (27, -4), (38, -4), (52, 0))), 0, 0)
+    k['jaw'] = (float(kf(f, (0, 0), (6, 0), (13, 40), (24, 42), (27, 36), (30, -4), (38, -4), (52, 0))), 0, 0)
     k |= flap(float(kf(f, (0, 0), (13, -32), (21, 58), (30, 20), (42, -14), (56, 0))))
     return k | both('ear', 0, 0, float(kf(f, (0, 0), (18, 20), (34, 18), (56, 0))))
 
@@ -155,4 +159,4 @@ m.bake('defend', defend, 58, 3, guard=(11, 41), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 64, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='idle', frame=40, yaw=32, pitch=18, zoom=1.42))
+    m.finish(ao=.30, card=dict(clip='attack', frame=16, yaw=36, pitch=4, zoom=1.35, fov=38))

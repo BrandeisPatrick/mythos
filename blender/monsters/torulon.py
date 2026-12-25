@@ -32,7 +32,7 @@ def hide(t):
 
 m.along(g.brush(hide))
 
-TILT = 5
+TILT = -4
 F0 = np.stack([(1, 0, 0), (0, 1, 0), (0, 0, 1)], 1).astype(float)
 P, F = way.at(0.)
 HF = turn(TILT)                                                # columns: left, to the tail, up
@@ -103,4 +103,4 @@ m.bake('defend', defend, 60, 2, guard=(12, 42), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 66, 1)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=24, pitch=38, zoom=1.06))
+    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=52, pitch=30, zoom=1.0))
