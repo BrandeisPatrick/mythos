@@ -1,7 +1,7 @@
 {
   "slug": "pavisard",
-  "name": "Pavisard, Wall of the Third Line",
-  "lore": "It was given a shield as tall as a door and told to hold the doorway. When the house around it fell, it saw no reason to change its orders.",
+  "name": "Pavisard, Three Walls of One Fire",
+  "lore": "Three shields were sent to guard one fire, and now nobody can say which of them keeps the other alive.",
   "attribute": "EARTH",
   "type": "Trooper",
   "deck": "Trooper",
@@ -14,43 +14,43 @@
   "reach": 2.6,
   "model": "pavisard.glb",
   "art": "pavisard_art.png",
-  "tris": 19832,
-  "bones": 30,
+  "tris": 16592,
+  "bones": 25,
   "size": [
-    3.95,
-    3.44,
-    2.79
+    3.66,
+    3.47,
+    5.08
   ],
   "min": [
-    -1.98,
-    -1.76,
-    -0.02
+    -1.89,
+    -1.61,
+    0.28
   ],
   "max": [
-    1.98,
-    1.68,
-    2.77
+    1.77,
+    1.86,
+    5.36
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.8,
       "loop": true
     },
     "attack": {
       "seconds": 2.4,
       "loop": false,
-      "hit": 1.0
+      "hit": 0.933
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.267,
       "loop": false,
       "guard": [
         0.467,
-        1.6
+        1.667
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false
     }
   },
