@@ -11,42 +11,42 @@
   "accent": "#8fdcff",
   "range": "melee",
   "reach": 4.2,
-  "lore": "Eight winds blow over the ice, and each of them has tried to overtake him. Seven have given up. The eighth is still behind him; people in the valley call it winter.",
+  "lore": "Eight winds were sent out to catch him. He has kept them, and runs on them now.",
   "model": "attefax.glb",
   "art": "attefax_art.png",
-  "tris": 30738,
-  "bones": 52,
+  "tris": 38080,
+  "bones": 83,
   "size": [
-    1.12,
-    4.03,
-    2.81
+    1.58,
+    5.26,
+    3.79
   ],
   "min": [
-    -0.63,
-    -1.76,
-    -0.0
+    -0.85,
+    -1.89,
+    0.06
   ],
   "max": [
-    0.49,
-    2.27,
-    2.81
+    0.73,
+    3.37,
+    3.85
   ],
   "clips": {
     "idle": {
-      "seconds": 3.333,
+      "seconds": 2.4,
       "loop": true
     },
     "attack": {
-      "seconds": 2.8,
+      "seconds": 2.867,
       "loop": false,
-      "hit": 1.367
+      "hit": 1.4
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
         0.533,
-        1.6
+        1.667
       ]
     },
     "summon": {

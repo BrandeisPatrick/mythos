@@ -33,11 +33,11 @@ Heavy, slow power: every blow takes its time and lands with its whole weight.
 | boss | **Drakhavn**, the Ship that Woke | 8 | 3100 / 2500 | a dragon that is a longship | the hull full of northern light, two striped sails | the clear boss |
 | boss | **Verdorm**, Ring around the World | 8 | 2900 / 2700 | a serpent | one endless glowing interlace, two coils long | breath from afar |
 
-In reserve, finished in the same style: Skvaldur (squirrel, 3), Skjalda (shield maiden, 5), Attefax (a midnight horse with a silver mane that streams in its own wind, four legs, 6), Hrimgard (frost giant, 8). None of them replaces an older monster.
+In reserve, finished in the same style: Skvaldur (squirrel, 3), Skjalda (shield maiden, 5), Attefax (a storm horse: eight legs that dissolve into wind and northern light, a mane like a banner, 6), Hrimgard (frost giant, 8). None of them replaces an older monster.
 
 ## Notes
 
-- **The owner's rule (25 December): be one thing, completely.** Bear and horse were rebuilt as whole animals without iron, stones, saddle or extra legs; the other eight are liked as they are and stay. Fur of the bear: `pelt()` in his script (pointed tufts in two sizes and fine hair, on matt ground).
+- **The owner's rule (25 December): be one thing, completely.** The second half of the rule came later: one danger of its own as well. So Attefax is now a storm with eight legs (`gait()` and `run()` in his script turn them like a wheel, `RUN` sets pace, flare and tilt for each clip); Steinbjorn waits for the owner's choice between new drafts (`draft3/`). The other eight are liked as they are and stay. Fur of the bear: `pelt()` in his script (pointed tufts in two sizes and fine hair, on matt ground).
 
 - Fur rows are one piece each: `locks()` melts neighbours together and leaves the tips free. Bodies carry `tile('fur')`, locks `tile('hair')`, oak `bark`; painted iron stays plain.
 - `dens(part, k)` gives a part k times as many texture pixels a metre. The kit has no such step, so `norse.py` writes it into a copy of `Monster._textures`; if forge.py changes there, all parts simply get the same share again.
