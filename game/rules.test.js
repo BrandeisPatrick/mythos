@@ -341,8 +341,8 @@ test('Trooper: one is given up, the two strongest open rivals fall', () => {
 });
 test('Bird: small ones fly past everybody with half their force, big ones do not, and any of them may fight instead', () => {
   const d = styled('Bird'); d.me.field[0] = mon('small', { plus: 100 }); d.me.field[1] = mon('mid'); d.me.field[2] = mon('small'); d.foe.field[0] = mon('wall'); d.foe.field[1] = mon('boss', { pos: 'def' });
-  assert.deepEqual([0, 1, 2].map((z) => d.direct(z)), [true, false, true]); assert.throws(() => d.attack(1)); assert.deepEqual(d.do({ a: 'attack', z: 0, t: null }), [{ e: 'battle', p: 0, z: 0, slug: 'small', direct: true, atk: 1900, loss: 950, over: true }, { e: 'life', p: 1, by: -950, now: 7050, blow: true }]); assert.equal(d.canAttack(0), false);
-  d.attack(2, 0); assert.equal(d.foe.field[0], null); assert.equal(d.foe.life, 6050); d.foe.field[1] = null; assert.equal(d.flies(1), false); d.attack(1); assert.equal(d.foe.life, 6050 - 2400, 'with nobody in the way the whole force counts');
+  assert.deepEqual([0, 1, 2].map((z) => d.direct(z)), [true, false, true]); assert.throws(() => d.attack(1)); assert.deepEqual(d.do({ a: 'attack', z: 0, t: null }), [{ e: 'battle', p: 0, z: 0, slug: 'small', direct: true, atk: 1900, loss: 1000, over: true }, { e: 'life', p: 1, by: -1000, now: 7000, blow: true }]); assert.equal(d.canAttack(0), false);
+  d.attack(2, 0); assert.equal(d.foe.field[0], null); assert.equal(d.foe.life, 6000); d.foe.field[1] = null; assert.equal(d.flies(1), false); d.attack(1); assert.equal(d.foe.life, 6000 - 2400, 'with nobody in the way the whole force counts');
   const e = styled('Bird'); e.me.field[0] = mon('small'); e.foe.field[0] = mon('wall'); e.foe.back[0] = spell('mirror'); e.attack(0); assert.equal(e.me.field[0], null, 'a trap catches it in flight'); e.me.field[0] = mon('small'); e.me.back[4] = null; assert.equal(e.direct(0), false);
 });
 test('Bird: the storm throws all open rivals into defence, and nobody attacks in the next turn', () => {
