@@ -285,14 +285,15 @@ class Hero(Human):
         s.ar, s.lines = {}, []
 
     # -- the body: the same in every form
-    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False, hand=1.22, out=.085, thigh=True, slim=.86):
+    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False, hand=1.22, out=.085, thigh=True, slim=.86, yoke=True):
         s.hands(*hands)
         s.big_hands(hand); s.slim_(slim); s.clasp_out = out
         s.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.0 - c.sh) * 37), .010, lambda c: np.where((c.hand > -2)[:, None], rgb('#ffffff'), rgb(BLACK)), None, mat='cloth', relax=2)
         s._wear[-1]['art'] = s._suit_art()
         s.head_()
         s.clasp_(clasp)
-        s.yoke_()
+        if yoke:
+            s.yoke_()
         if scarf:
             s.scarf_(scarf, stretch)
         for q in (1, -1):
@@ -425,6 +426,7 @@ class Hero(Human):
                 r = np.hypot(x, y) * (.30 * U); on = trunk * (nx[:, 1] > .1)
                 t.paint(BLACK_D, on * t.soft(.40 * U - r)); t.paint(MAG, on * t.band(r, .37 * U, .06 * U)); t.paint(WHITE, on * t.soft(emblem(s.form, x, y) * .30 * U))
         return fn
+    star = 1.
     hollow_ = HOLLOW                                                 # the colour of his shade: warm forms fall to wine red, green ones to pine
     back_mark, shoe, trim_ = True, (WHITE_D, WHITE, WHITE_L), WHITE
 
@@ -551,7 +553,7 @@ class Hero(Human):
         tr = s.trim_ if s.form != 'base' else BLACK                  # four points grow out of the ring: a star that holds the heart, no round badge
         for a_, L in ((0, .62), (pi / 2, .50), (pi, .80), (-pi / 2, .50)):
             e = UP * cos(a_) + A(1, 0, 0) * sin(a_); e = unit(e - n * (e @ n))
-            P = [p + e * 1.12 * R - n * .02 * U, p + e * (1.30 * R + L * .35 * U) + n * .02 * U, p + e * (1.25 * R + L * U) - n * .06 * U]
+            P = [p + e * 1.12 * R - n * .02 * U, p + e * (1.30 * R + L * .35 * s.star * U) + n * .02 * U, p + e * (1.25 * R + L * s.star * U) - n * .06 * U]
             s.add(blade(P, n, [(0, .17 * U), (.35, .13 * U), (1, .008 * U)], th=.04 * U, ridge=.05 * U, nu=4, nv=5, art=s.plate(s.c2 if s.form != 'base' else (WHITE_D, WHITE, WHITE_L), trim=tr, tw=.03)), 'chest')
 
     def clasp_disc(s, p, n, R, form, bone, up=UP, glow=None):
@@ -818,6 +820,61 @@ class Hero(Human):
             m_ = t.band(S.v, .74, .13); t.paint(BLACK, m_); t.paint(MAG, t.soft(.030 * U - np.abs(S.x)) * t.soft(S.d - .10 * U))
             fall(t, s.H, .1); t.paint(BLACK_D, 1 - S.out)
         s.guard_('fore' + n, 'fore' + n, lambda a: -.04 + .26 * a ** 1.2, lambda a: .97 + 0 * a, 2.6, .028, art, turn=2.0, nv=10, th=.035)
+
+    # -- the long coat: a closed outline, calm big faces, the pattern painted on the cloth
+    def coat_(s, body, skirt, sleeve, length=4.0, flare=.95, gap=.0, z0=99, off=.10, prefix='sk', pleats=9, hem=None, cuff=.30, upper=True, deep=.045):
+        """A coat from the neck to the ankles. body, skirt, sleeve: painters that see the monster at rest (t.wx t.wy t.wz) or the sleeve's own Sheet."""
+        U = s.U
+        if upper:
+            def trunk(u, v):
+                z = 135.5 - 38.5 * v
+                return s._chest(u * pi * .995 + 1e-4, z, (.105 + .035 * np.exp(-((v - .28) / .25) ** 2) + .02 * v) * U)
+            g = slate(outward(trunk, FRONT), 40, 13, .035 * U, None, bevel=.02, sharp=180, mat='cloth')
+            zc = g.v[:, 2]; a = sstep(zc, s.P['waist'][2] - .1 * U, s.P['chest'][2] + .3 * U); b = 1 - sstep(zc, s.P['hips'][2], s.P['waist'][2] + .2 * U)
+            weigh(g, chest=a, hips=b * (1 - a), spine=(1 - a) * (1 - b))
+            s.add(g.brush(body))
+            for q, n in ((1, '.L'), (-1, '.R')):
+                up = lambda u, v, n=n: s.limb_('upper' + n, u * 3.13, -.10 + 1.18 * v, (.055 + .02 * sin(pi * v)) * U)
+                fo = lambda u, v, n=n: s.limb_('fore' + n, u * 3.13 + 2., -.10 + 1.10 * v, (.085 + cuff * v ** 2.2) * U)
+                for nm, fn in (('upper', up), ('fore', fo)):
+                    aw = fn(np.array([[0.]]), np.array([[.5]]))[0, 0] - (s.P[s.LIMB[nm][0]] + s.P[s.LIMB[nm][1]]) / 2 * [q, 1, 1]
+                    h = slate(outward(fn, aw), 18, 8, .03 * U, (lambda t, S, nm=nm, q=q: sleeve(t, S, nm, q)), bevel=.03, sharp=180, mat='cloth')
+                    s.add(h, nm + n)
+        if skirt:
+            s.skirt(z0, length, flare, hem=hem, gap=gap, pleats=pleats, deep=deep, off=off, col='#ffffff', trim=None, inside='#000000', prefix=prefix, nb=12, thick=.03, seg=72)
+            s.parts[-1].brush(skirt); s._grow = getattr(s, '_grow', []) + [f'{prefix}{i}' for i in range(12)]
+
+    def mantle_(s, art, rx=1.40, drop=1.0, name='ar_mantle', open_=2.52, tail=0., frm=(0, 1.2, 1.4), lift=0.):
+        """A short cape that lies on both shoulders and falls over the arms, open in front so that the heart is seen."""
+        U = s.U; o = s.P['neck'] / U; sh = s.P['shoulder'][2] / U; w = s.P['shoulder'][0] / U
+        rr = [.36, .62, w + .12, w + .40, rx * .97, rx]; zz = [.52, .42, .34, .10, -.40 * drop, -drop]; vv = [0, .16, .40, .60, .82, 1.]
+
+        def fn(u, v):
+            a = pi + u * open_; r, z = pchip(vv, rr, np.ravel(v)).reshape(np.shape(v)), pchip(vv, zz, np.ravel(v)).reshape(np.shape(v))
+            e = lambda x, p: np.sign(x) * np.abs(x) ** p
+            f = np.maximum(-cos(a), 0)                                   # towards the breast it lies flatter
+            y = -cos(a) * (.36 + (r - .36) * np.where(cos(a) > 0, .62, .62 + .30 * f))
+            z = z - tail * f ** 3 * v ** 2 - .55 * np.maximum(cos(a), 0) * np.minimum(v * 1.6, 1) - .28 * np.maximum(-cos(a), 0) * np.minimum(v * 2, 1) * (v < 2)
+            return np.stack([e(sin(a), .88) * r, y + o[1] + .06, z + sh + lift + .045 * np.cos(a * 7) * v ** 2], -1) * U
+        g = slate(outward(fn, (0, 1, 0)), 36, 11, .045 * U, art, bevel=.03, sharp=180, mat='cloth')
+        s.shell_(name, 'chest', g, frm=A(*frm) * s.H, away=(0, 0, 1))
+        return s.parts[-1]
+
+    def unfold(s, K, f0, f1, out=False, extra=()):
+        """The cloth of a form grows out of the waist and the shoulders while the armour comes, and sinks back when he is beaten."""
+        a, b = (1., .01) if out else (.01, 1.)
+        for n in [*getattr(s, '_grow', ()), *extra]:
+            for f, v in ((0, a), (f0, a), (f1, b)):
+                K.setdefault(f, {}).setdefault(n, {})['scale'] = v
+            if out:
+                K.setdefault(200, {})
+        K.pop(200, None)
+        return K
+
+    @staticmethod
+    def turned(t, cy=0.):
+        """-> angle round the body (0 front, + his left)"""
+        return np.arctan2(t.wx, -(t.wy - cy))
 
     # -- the armour kit: plates that follow the muscles, one trim line, gems of one cut
     def plate(s, c=None, trim=None, tw=.055, art=None, both=True, engrave=0., gleam=-.30, tip=None, deep=.55):
@@ -1212,6 +1269,8 @@ class Hero(Human):
                 k = min(1, (f - f0) / T); h = k ** 1.9                # it lets go slowly and falls
                 x = p + (e - p) * [sstep(k, 0, 1), sstep(k, 0, 1), h] + UP * .16 * U * sin(pi * min(1, k * 2.2)) * (k < .4545)
                 a.put(n, x, q0.slerp(q1, float(sstep(k, .1, 1))))
+        if getattr(s, '_grow', None):
+            s.unfold(K, 12, 30, True, getattr(s, '_grow2', ())); [K.setdefault(L, {}).setdefault(n, {}).update(scale=.01) for n in (*s._grow, *getattr(s, '_grow2', ()))]
         s.play('defeat', L, {9: BACK, 30: KN, 44: BR, L: KN}, K, live=go, step=2)
 
     # -- build

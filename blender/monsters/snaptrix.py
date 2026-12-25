@@ -61,18 +61,18 @@ def lobe(hinge, fwd, nrm, W, L, n, cup, curl, spike, thick, bone, eye=None, seg_
         rr = np.sqrt((t.x / (W / 2)) ** 2 + (t.z / (L * .5)) ** 2)
         tooth = smoothstep(rr, 1.0, 1.12)
         q = t.z / L + .5
-        t.paint(t.ramp(rr, [(0, G1), (.6, G2), (.95, G3), (1.1, '#d7ee8a')]))
+        t.paint(t.ramp(rr, [(0, K0), (.5, K1), (.9, K2), (1.1, K3)]))
         u = t.x / (.35 + .65 * np.sqrt(np.maximum(1 - (t.z / (L * .52)) ** 2, .05)))
         d = np.abs((u / W * 13) % 1 - .5) * 2
-        t.shade(.40, smoothstep(d, .6, 1) * out * (1 - tooth), G0).raise_(.006, (1 - smoothstep(d, .5, 1)) * (1 - tooth))
+        t.shade(.55, smoothstep(d, .6, 1) * out * (1 - tooth), K0).raise_(.006, (1 - smoothstep(d, .5, 1)) * (1 - tooth))
         t.paint(R1, smoothstep(rr, .82, 1.0) * (1 - tooth) * out * .55)
         # the inside
         inn = (1 - out)
-        t.paint(t.ramp(rr, [(0, R0), (.45, R1), (.80, R2), (.93, R3), (1.0, '#ffe08a')]), inn * (1 - tooth))
+        t.paint(t.ramp(rr, [(0, '#1c0208'), (.40, R0), (.78, R1), (.93, R2), (1.0, '#ffb84a')]), inn * (1 - tooth))
         gl, _ = t.spots(.045 * (W / .9) ** .5, .010 * (W / .9) ** .5, 5, on=(t.x, t.z, t.z * 0), vary=.5)
         t.paint('#ffb3b0', gl * inn * (rr < .86) * .75).raise_(.006, gl * inn * (rr < .86))
         t.shade(.30, smoothstep(d, .5, 1) * inn * (1 - tooth), R0)
-        t.paint(t.ramp(rr, [(1.0, '#c9e67a'), (1.25, '#f2f7c0'), (1.6, '#ffb0a0')]), tooth)
+        t.paint(t.ramp(rr, [(1.0, IVO0), (1.18, IVO1), (1.6, IVO2)]), tooth)
         t.light(.18, np.exp(-((rr - .62) / .12) ** 2) * out)
         if eye:
             eye(t, out)
@@ -89,7 +89,7 @@ def lobe(hinge, fwd, nrm, W, L, n, cup, curl, spike, thick, bone, eye=None, seg_
 
 
 # ---- the great trap: half open, looking out over the table
-EX, EW, EH = .155, .205, .080
+EX, EW, EH = .165, .215, .056
 UF, UN = unit(A_(0, -1, .34)), unit(A_(0, .30, 1))
 
 
@@ -147,20 +147,24 @@ for q in (1, -1):
 
 
 def bodyart(t):
-    stemart((G1, G1, G2), .3, 2.0, .06)(t)
     a = np.arctan2(t.wx, -(t.wy - .05))
+    t.paint(t.ramp(t.wz, [(.3, K0), (1.0, K1), (1.7, K2)])).shade(.55, smoothstep(t.hollow, .3, .95), VOID)
+    r, rim, n, rib = leafscales(t, a * 15 / (2 * pi), t.wz / .150)
+    on = smoothstep(np.abs(a), .75, 1.0) * smoothstep(t.wz, .84, .95) * smoothstep(-np.abs(t.wx), -.40, -.30)
+    t.shade(.75, rim * on, VOID).light(.26, smoothstep(r, .55, .95) * on, '#d8f08a').raise_(.010, r * on)
+    y = (t.wz / .13) % 1
+    fr_ = smoothstep(-np.abs(a), -.62, -.55) * smoothstep(t.wz, .86, .94) * smoothstep(-np.abs(t.wx), -.24, -.20)
+    t.shade(.8, smoothstep(-np.abs(np.abs(a) - .62), -.09, -.04) * smoothstep(t.wz, .86, .94) * smoothstep(-np.abs(t.wx), -.26, -.22), VOID).paint(t.ramp(y, [(0, TRIM0), (.18, '#cfd89a'), (1, '#eef2c8')]), fr_).shade(.5, smoothstep(y, .93, 1) * fr_, '#3a4a1e').raise_(.012, y * fr_)
     low = smoothstep(-t.wz, -.86, -.60)                                     # the bulb: white scales with a blush, like an onion
     r, rim, k = t.scales(a * .28, t.wz, .20, 1.3)
-    t.paint(t.ramp(t.wz, [(.15, '#d98a90'), (.40, '#f1e6c4'), (.80, G3)]), low)
+    t.paint(t.ramp(t.wz, [(.15, '#7a1c34'), (.42, '#d8cf9e'), (.80, K3)]), low)
     t.shade(.55, rim * low, R1).raise_(.010, r * low)
     t.paint(t.ramp(np.abs(t.wx), [(.45, G2), (.62, '#d9c25a'), (.85, R1)]), smoothstep(np.abs(t.wx), .42, .66))
-    chestleaf(t, 1.20, .84, .30, k=.6)
-    sign(t, np.arctan2(t.wx, -(t.wy - .04)), 1.42 - t.wz, .30, ((np.abs(t.wx) < .30) & (t.wz > 1.0)) * 1.)
-    s, _ = t.spots(.07, .010, 3)
-    t.paint(R2, s * smoothstep(t.wz, 1.45, 1.7) * .8)
+    s, _ = t.spots(.12, .022, 3, vary=.9)
+    t.paint(R1, s * smoothstep(t.wz, 1.45, 1.7) * .8)
 
 
-m.add(fuse(parts, voxel=.020, smooth=5, tris=9000).paint('#ffffff').surface('smooth').brush(bodyart), bones=['hips', 'chest', 'neck1', 'neck2', 'head', 'arm1.L', 'arm2.L', 'arm1.R', 'arm2.R'], power=4)
+m.add(fuse(parts, voxel=.020, smooth=5, tris=8000).paint('#ffffff').use('cloth').surface('smooth').brush(bodyart), bones=['hips', 'chest', 'neck1', 'neck2', 'head', 'arm1.L', 'arm2.L', 'arm1.R', 'arm2.R'], power=4)
 
 # ---- small traps as hands
 for q, n in ((1, '.L'), (-1, '.R')):
@@ -172,7 +176,30 @@ for q, n in ((1, '.L'), (-1, '.R')):
         b = m.bone(nm + n, h, h + f * .2, 'hand' + n)
         lobe(h + u * .012 * k, unit(f + u * .42 * k), unit(u * k - f * .35), .42, .34, 9, 2.6, .20, .13, .026, b)
 
+# ---- brow, crest and horns of thorn; plates over the shoulders
+xd = A_(1, 0, 0)
+fd = unit(np.cross(VV, xd)); fd = fd if fd[1] < 0 else -fd                   # out of the brow, towards the enemy
+E_ = lambda x, v, o: EC + xd * x + VV * v + fd * o
+
+
+def onlobe(x, v, lift):
+    p, _ = sk.hit(E_(x, v, 1.), -fd)
+    return p + fd * lift
+
+
+for q in (1, -1):
+    m.add(blade([onlobe(q * .03, -.045, .015), onlobe(q * .16, .050, .050), onlobe(q * .32, .115, .050), E_(q * .50, .30, -.16), E_(q * .62, .62, -.40)], .070, .052, up=tuple(fd * .6 + VV), art=RIND, prof=(.5, .9, 1.05, .85, 0)), 'upper')
+    m.add(blade([onlobe(q * .22, .26, -.02), E_(q * .28, .42, .0), E_(q * .32, .70, -.18), E_(q * .30, .98, -.46)], .075, .055, up=tuple(fd + VV), art=RIND, prof=(.9, 1., .8, 0)), 'upper')
+m.add(blade([onlobe(0, .02, .02), onlobe(0, .20, .05), E_(0, .52, .02), E_(0, .88, -.18), E_(0, 1.18, -.52)], .085, .060, up=tuple(fd + VV), art=RIND, prof=(.6, .9, 1.05, .8, 0)), 'upper')
+gem(m, onlobe(0, .115, .075), fd * .9 + VV * .3, .075, 'upper', up=tuple(VV))
+gem(m, (0, -.225, 1.20), (0, -1, .1), .085, 'chest')
+for q, n in ((1, '.L'), (-1, '.R')):
+    s_ = lambda *p: A_(*p) * [q, 1, 1]
+    m.add(armour([s_(.06, .0, 1.46), s_(.28, .02, 1.46), s_(.50, .08, 1.32), s_(.66, .14, 1.04)], s_(.4, -.2, 1), .52, cup=-2.), 'chest')
+    m.add(armour([s_(.62, .08, 1.10), s_(.76, .0, 1.20), s_(.90, -.08, 1.36), s_(1.02, -.12, 1.62)], s_(.7, -.4, -.4), .26, cup=-4, thick=.026), 'arm2' + n)
+
 # ---- winged leaf stalks: the rosette she walks on, the collar, a train behind
+WING2 = lambda t: np.clip(.30 + .70 * smoothstep(t, .10, .55), 0, 1) * np.maximum(1 - (np.maximum(t - .58, 0) / .42) ** 1.5, 0) ** .9
 WING = lambda t: np.clip(.26 + .74 * smoothstep(t, .12, .70), 0, 1) * np.sqrt(np.maximum(1 - (np.maximum(t - .74, 0) / .26) ** 2.2, 0))
 
 
@@ -181,7 +208,9 @@ def winged(p, r_, L, W, lift, drop, bone, name, sway=.8, up=UP):
     P = [p, p + r_ * L * .33 + UP * lift, p + r_ * L * .70 + UP * (lift * .9 - drop * .35), p + r_ * L + UP * (lift * .4 - drop)]
     c = m.chain(name, [P[0], (P[1] + P[2]) / 2, P[3]], bone)
     A.follow(c, .35, 3, 1.8, 'x', phase=sway)
-    m.add(strip(P, UP + r_ * .2, W, WING, cup=1.1, thick=.024, n=15, k=9, wave=(.012, .3)).brush(leafart(L * 1.05, W, 'pinnate', pairs=8, slope=1.3, vw=.010, mid=.040, rim=None, speck=.4)), bones=c, power=3)
+    lay = Lay(P, UP + r_ * .2, .9, (.012, .3), 0, W)
+    g = strip(lay, UP, W, WING2, thick=.028, n=13, k=9).use('cloth')
+    m.add(g.brush(armourart(lay.L, W, WING2, ribs=6, wide=.015, inner=.032)), bones=c, power=3)
 
 
 for i in range(8):
@@ -189,9 +218,6 @@ for i in range(8):
     r_ = A_(sin(a), -cos(a), 0)
     L = .92 + .10 * (i % 2)
     winged(A_(0, .05, .30) + r_ * .20, r_, L * .86, .38, .16, .25, 'hips', f'ros{i}_', i)
-for i, (a, L) in enumerate(((68, .66), (-68, .66), (128, .78), (-128, .78), (180, .84))):
-    r_ = A_(sin(math.radians(a)), -cos(math.radians(a)), 0)
-    winged(A_(0, .05, 1.36) + r_ * .09, unit(r_ + UP * .25), L, .33, .10, .34, 'chest', f'col{i}_', i * 1.3)
 
 # ---- effects: three drops of nectar that burst into red petals
 HITP = A_(0, -5.9, 1.4)
@@ -239,4 +265,4 @@ bud = {'*root': .44, 'root': (0, 0, -90), 'chest': (10, 0, 0), 'neck1': (34, 0, 
 A.play('summon', 68, {0: bud, 8: bud | {'*root': .5}, 26: bud | {'*root': 1.03, 'root': (0, 0, 4)}, 38: {'*root': 1., 'chest': (-8, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-8, 0, 0), 'head': (4, 0, 0), 'hand.L': (1.02, -.16, 1.80), 'hand.R': (-1.02, -.12, 1.76)} | opn(-12, -10) | jaws(-10),
                       44: {'*root': 1., 'chest': (-8, 0, 0), 'neck1': (-10, 0, 0), 'neck2': (-6, 0, 0), 'head': (2, 0, 0), 'hand.L': (1.02, -.18, 1.80), 'hand.R': (-1.02, -.14, 1.76)} | opn(22, 26) | jaws(18), 53: {'*root': 1., 'neck1': (0, 0, 0), 'hand.L': (.94, -.28, 1.72), 'hand.R': (-.96, -.22, 1.64)} | opn(14, 18) | jaws(8), 60: {'*root': 1.} | opn(-7), 68: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=21, yaw=32, pitch=4, zoom=1.75), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=24, pitch=-8, zoom=1.15, fov=40), ao_tint='#0c2a24', ao=.5)

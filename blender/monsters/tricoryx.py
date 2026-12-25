@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from decks.dragon import *
 from decks.dragon import _FL, _HN
 
+duel()
+
 E = MIRE
 m = Wyrm('tricoryx', 'Tricoryx, Mire Hydra', deck='Dragon', role='ace', attribute='DARK', type='Dragon', level=8, atk=3000, defense=2500, accent='#ffd23c', range='ranged',
          lore='One head remembers, one head listens, and the third has never agreed with either. The old road ends at the edge of its marsh, and so does every map that was drawn by a truthful hand.')

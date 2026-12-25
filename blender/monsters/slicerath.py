@@ -1,4 +1,4 @@
-"""Slicerath: a slice of strawberry cheesecake that hunts. The wedge is the whole head: the cake opens along its own layers."""
+"""Slicerath: a slice of strawberry cheesecake that hunts. The wedge is the whole head: the cake opens along its own layers, under two horns of chocolate, on the legs of a raptor scaled with wafer."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -54,7 +54,7 @@ def flesh(t, up):
 
 def cheese(t):
     z = t.z
-    t.paint(t.ramp(z, [(-.1, '#ff8db8'), (.12, '#ffb6d0'), (.42, '#ffe0e8')]))
+    t.paint(t.ramp(z, [(-.1, '#d8407c'), (.12, '#ff86b4'), (.42, '#ffc6de')]))
     back = smoothstep(t.n[:, 1], .35, .6)
     side = 1 - np.clip(np.abs(t.n[:, 2]) * 1.2, 0, 1)
     cut = side * (1 - back)                                                                                # seen from the side: cheese, berry, white cream, glaze
@@ -62,8 +62,6 @@ def cheese(t):
     j = t.band(z, .075, .06, .004) * cut
     t.paint('#d8213f', j).raise_(-.008, j).light(.3, t.band(z, .115, .016, .005) * cut, '#ffffff')
     pores(t, .085, .012, '#c2386c', .5, 6, side)
-    b = t.edge(z + .13 * (t.y + .4), .13, .012, .03, .2) * t.band(t.y, -.42, .74, .05) * side                                   # chocolate band for the eyes, below the brow of glaze
-    t.paint(CHOC, b)
     t.paint(t.ramp(z, [(-.1, '#a4561f'), (.2, '#dc9a4c'), (.5, '#f0bf74')]), back)                          # baked rim at the back only
     q = t.stripes(t.x, .16, .16, 0) * back
     t.shade(.45, q, '#7a3420').raise_(-.012, q)
@@ -104,53 +102,49 @@ run = [(0, TIP, .36, .10)] + [(q * e_(y), y, l, w) for y, l, w in ((-.80, .22, .
 run += [(q * x, .5, l, w) for x, l, w in ((.46, .30, .07), (.29, .20, .05)) for q in (1, -1)]
 run = [(x, y, .56 + l, w) for x, y, l, w in run]
 gl = drape([(0, .455), (.4, .455), (.56, .45), (.60, .415), (.605, .34), (.605, .0)], runs(O, run, .66, .02), rows=16, thick=.034, outline=O)
-m.add(gl.move(*OFF).paint('#ffffff').brush(glaze(more=coulis)), 'skull')
+m.add(gl.move(*OFF).paint('#ffffff').brush(glaze('#5c2228', '#230a12', '#a4584a', more=coulis)), 'skull')
 
-# eyes on both cut faces, under the glaze
-n_ = (math.cos(HALF), -math.sin(HALF), 0)
-ey = -.40
-ex = (ey - TIP) * math.tan(HALF)
-eyes(m, 'skull', (ex + .008, ey, Z + .225), n_, .165, 14, wide=.6, socket=1.3)
+# ---- eyes on both cut faces, under brows that run back into horns
+n_ = np.array((math.cos(HALF), -math.sin(HALF), 0))
+side_ = lambda y, z, out=0.: np.array((((y - TIP) * math.tan(HALF)), y, Z + z)) + n_ * out
+wedge = slab(-.10, .44, 0, .03, 7).move(*OFF)
+slits(m, 'skull', wedge, side_(-.46, .205), n_, .145, -15, .38, socket=1.35)
+m.add(horn([side_(-.84, .26, .0), side_(-.56, .315, .05), side_(-.22, .36, .085), side_(.16, .44, .13), side_(.52, .66, .16), side_(.72, 1.02, .12)], [(.02, .02), (.050, .050), (.080, .075), (.095, .085), (.060, .055), (0, 0)], (.52,), low='#4a1a22'), 'skull', mirror=True)
 
-# almonds for teeth
-for y, h in ((-.98, .20), (-.70, .13), (-.44, .11)):
-    x = (y - TIP) * math.tan(HALF) - .055
-    m.add(almond(h, h * .6).rot(180).move(x, y, Z - .08), 'skull', mirror=True)
-    m.add(almond(h * .8, h * .55).move(x * .94, y + .12, Z - .13), 'jaw', mirror=True)
+# ---- one row of teeth along each jaw, from cheek to cheek round the tip
+row = lambda z, k: [tuple(side_(y, z, -k)) for y in (.14, -.15, -.45, -.75, -1.0)] + [(0, TIP + .10 + k, Z + z)] + [tuple(side_(y, z, -k) * (-1, 1, 1)) for y in (-1.0, -.75, -.45, -.15, .14)]
+bite = lambda k: .085 + .13 * math.exp(-((abs(k - .5) - .10) / .05) ** 2) + .05 * math.exp(-((abs(k - .5) - .27) / .04) ** 2)
+m.add(fangs(row(-.085, .045), 21, bite, .075, True), 'skull')
+m.add(fangs(row(-.125, .060), 19, lambda k: bite(k) * .75, .070, False), 'jaw')
 
-# cream and the strawberry on the wide end
-ro, core = swirl(.31, .26, 1.7, .11, n=6, res=3)
-for q in (ro, core):
-    m.add(q.move(0, .24, Z + .455).paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cream(Z + .4, Z + .75, 6, '#ff9cc2', '#fffaf4', .6, '#f0659c')), 'skull')
-st = lathe([(0, -.26), (.07, -.22), (.16, -.06), (.185, .06), (.14, .145), (.05, .16), (0, .15)], 28, 4)
-at = np.array((0, .24, Z + .86))
-m.add(st.rot(18).move(*at).paint(FRUIT).use('bone').surface('smooth').brush(berry(FRUIT, WET, LITE, '#ffd98a', .062)), 'skull')
-cal = None
-for i in range(6):
-    l = leaf(.17, .085, .014, .008, .5, .35, 5).rot(-78).move(0, .01, 0).rot(0, 0, i * 60)
-    cal = l if cal is None else cal + l
-m.add(cal.move(0, 0, .155).rot(18).move(*at).grad('#4f7d22', '#9ccb4a', 'z').use('bone').surface('smooth'), 'skull')
+# ---- the crest: blades of strawberry glass
+for y, h, w, a_ in ((-.30, .34, .10, 30), (.02, .50, .13, 34), (.34, .62, .15, 40)):
+    b_ = tube([(0, 0, -.10), (0, 0, h * .25), (0, .05, h * .62), (0, .16, h)], [(w * .60, w * 1.1), (w * .70, w * 1.25), (w * .45, w * .85), (0, 0)], 4, 4, section=[(1, 0), (0, 1), (-1, 0), (0, -1)], sharp=20, up=(0, 1, 0))
 
-# hips, tail, legs: piped cream, dipped feet
-cr = cream(.5, 1.7, 6)
-pel = rope([(0, .06, 1.12), (0, .22, 1.10), (0, .44, 1.14), (0, .66, 1.32)], [(.20, .10), (.33, .17), (.33, .20), (.19, .17)], 8, .06, 20)
-m.add(dough(pel, sponge(1.0, 1.7, '#c9772f', '#efb765', '#ffd894')), 'hips')
-tl = rope([(0, .5, 1.42), (0, .85, 1.38), (0, 1.2, 1.45), (0, 1.5, 1.66), (0, 1.66, 1.90)], [.19, .155, .12, .095, .075], 6, .2, 160, 8)
-m.add(tl.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=tail, power=5)
-tp = tube([(0, 1.60, 1.80), (0, 1.68, 1.93), (0, 1.74, 2.08), (0, 1.80, 2.32)], [.085, .125, .11, 0], 18, 5)
-m.add(whip(tp, marzipan()), 'tail4')
-l = rope([(HIP[0] - .12, HIP[1] + .06, HIP[2] - .24), (HIP[0] + .02, HIP[1] - .02, HIP[2] - .25), KNEE, ANK], [.16, .225, .165, .115], 6, .05, 20)
-m.add(dough(l, sponge(.3, 1.4, '#c9772f', '#efb765', '#ffd894')), bones=['leg1.L', 'leg2.L'], power=7, mirror=True)
-f = [tube([(0, 0, .10), (0, 0, 0), (0, -.10, -.16), (0, -.16, -.24)], [.115, .12, .125, .13], 14, 3), ball((.15, .15, .10)).move(0, -.18, -.24)]
-for a in (-30, 0, 30):
-    d = (math.sin(math.radians(a)), -math.cos(math.radians(a)))
-    f.append(tube([(d[0] * .05, -.16 + d[1] * .05, -.25), (d[0] * .26, -.16 + d[1] * .26, -.25), (d[0] * .44, -.16 + d[1] * .44, -.29)], [.085, .08, .035], 10, 3))
-f.append(tube([(0, -.08, -.24), (0, .16, -.29)], [.075, .035], 10, 3))
-ft = fuse(f, voxel=.026, smooth=4, tris=2200)
-ft.v[:, 2] = np.maximum(ft.v[:, 2], -.335)
-m.add(dough(ft.move(*ANK), cookie()), 'foot.L', mirror=True)
-m.add(border(.10, .06, 9).use('skin').tile('skin', plain=True).brush(bordered(9)).move(ANK[0], ANK[1] + .0, ANK[2] + .09), 'leg2.L', mirror=True)
+    def half(t, h=h, w=w):                                                      # a strawberry cut lengthwise: red rim, pale heart
+        q = np.abs(t.y - .16 * np.clip(t.z / h, 0, 1) ** 2) / (w * 1.25 * np.sqrt(np.clip(1 - (t.z / h) ** 2, .02, 1)))
+        t.paint(t.ramp(q + .35 * np.clip(t.z / h, 0, 1), [(.05, '#ffd9cf'), (.35, '#ff7a80'), (.62, '#ee2f48'), (1, '#9c0a28')])).shade(.4, t.hollow, WET)
+    b_.p0 = b_.v.copy()
+    m.add(icing(b_, half).rot(-a_).move(0, y, Z + .46), 'skull')
 
+# ---- a raptor's body in wafer scales
+HIDE = dict(low='#4a1f10', mid='#a05a26', top='#d99a4c')
+bod = fuse([tube([(0, -.02, 1.12), (0, .16, 1.12), (0, .44, 1.20), (0, .78, 1.36), (0, 1.15, 1.44), (0, 1.55, 1.62), (0, 1.95, 1.92)], [(.18, .10), (.30, .20), (.32, .26), (.23, .22), (.15, .15), (.095, .095), (.04, .04)], 18, 4),
+            tube([(-.34, .26, 1.16), (0, .30, 1.16), (.34, .26, 1.16)], [.20, .22, .20], 14, 3)], .042, 4, 2600)
+m.add(dough(bod, noir(.1, 1.7, scale=.12, **HIDE)), bones=['hips', *tail], power=5)
+m.add(horn([(0, 1.80, 1.78), (0, 1.98, 1.96), (0, 2.12, 2.22), (0, 2.10, 2.56)], [.075, .10, .07, 0], (.22,)), 'tail4')
+for i_, (y, z, w, h, p) in enumerate(((.62, 1.60, .25, .24, -88), (.90, 1.565, .20, .21, -78), (1.17, 1.60, .155, .18, -72))):
+    o = np.array([(-w, .3 * h), (-w * .5, h), (0, h * 1.25), (w * .5, h), (w, .3 * h), (w * .7, -h * .5), (0, -h), (-w * .7, -h * .5)])
+    m.add(shell(o, .04, .09, .022, rings=3, res=2).rot(0, 0, 180).rot(-p - 180).move(0, y, z - .02), ('hips', 'tail1', 'tail2')[i_])
+lg = fuse([tube([(HIP[0] - .06, HIP[1] + .04, HIP[2] - .10), (HIP[0] + .06, HIP[1] - .06, HIP[2] - .22), KNEE], [.25, .28, .155], 16, 3), tube([KNEE, np.add(np.multiply(KNEE, .6), np.multiply(ANK, .4)), ANK, np.add(ANK, (0, -.03, -.06))], [.155, .15, .10, .11], 14, 3)], .04, 4, 1300)
+m.add(dough(lg, noir(-.1, 1.6, scale=.11, **HIDE)), bones=['leg1.L', 'leg2.L'], power=8, mirror=True)
+to = np.array([(-.20, -.14), (-.23, .10), (-.13, .26), (0, .31), (.14, .25), (.22, .08), (.17, -.16), (0, -.36)])
+m.add(shell(to, .05, .11, .024).aim((HIP[0] + .25, HIP[1] + .02, HIP[2] - .21), (.05, .30, 1), (.97, -.12, .16)), 'leg1.L', mirror=True)
+so = np.array([(-.11, -.12), (-.13, .06), (0, .30), (.13, .06), (.11, -.12), (0, -.32)])
+m.add(shell(so, .04, .08, .022).aim((KNEE[0] + .015, KNEE[1] - .075, KNEE[2] - .10), (0, -.42, .85), (.20, -.92, -.20)), 'leg2.L', mirror=True)
+ft, tl_ = paw(.285, 1200, toes=(-30, 0, 30), long=.95)
+for q in (dough(ft, noir(-.7, 1.6, scale=.10, **HIDE)), tl_):
+    m.add(q.move(*ANK), 'foot.L', mirror=True)
 
 # ---- effects
 burst(m, 'fx_burst', (0, -3.0, 1.3), 18, 1.0, .08, (FRUIT, CREAM, PINK))
@@ -160,7 +154,7 @@ for i, r in enumerate((.35, .6)):
 
 # ---- moves
 base_ = stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(2, 0, -8)), 'skull': (-9, 0, 14), 'jaw': (25, 0, 0), 'tail1': (6, 0, 6), 'tail2': (4, 0, 8)},
-              (.50, -.06, .34), (-.46, .42, .34), (10, -10), (.25, -1, 0))
+              (.54, -.16, .34), (-.50, .50, .34), (14, -18), (.25, -1, 0))
 m.stance(base_)
 m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
 m.ik('foot.R', ('leg1.R', 'leg2.R', 'foot.R'))
@@ -184,4 +178,4 @@ roar = lambda k: {'hips': dict(loc=(0, .06, .06), rot=(-10, 0, 0)), 'skull': (-2
 m.clip('summon', 64, {0: flat, 14: flat, 27: roar(0), 33: roar(5), 39: roar(0), 45: roar(4)}, fx=[dict(bone='fx_roar', start=26, peak=36, hold=38, end=46)], wave=wag)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=18, yaw=48, pitch=5, zoom=1.1))
+    m.finish(card=dict(clip='attack', frame=18, yaw=48, pitch=-6, zoom=1.12, fov=42))

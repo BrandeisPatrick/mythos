@@ -64,61 +64,46 @@ for q, n in LEG:
 
 # ---- neck and head
 put([(0, -.38, 1.56), (0, -.54, 1.80), (0, -.64, 2.02), (0, -.70, 2.20)], [.150, .125, .110, .115], (.20, .50, .80), ['chest', 'neck'], sides=20, cap='round')
-MZ = A_(0, -1.26, 1.90)
-HP = [A_(0, -.58, 2.26), A_(0, -.78, 2.20), A_(0, -1.02, 2.06), A_(0, -1.34, 1.86)]
-g, nd = culm(HP, [.105, .150, .125, .100], (.22, .62), sides=30)
-hd_ = unit(HP[-1] - HP[-2])
-CN = unit(A_(0, -.55, 1.))                                                  # the slanting cut looks up and forward: the bridge of his nose
+fr = D.Frame(A_(0, -.90, 2.20), .88, -20)
+m.bones['head'] = (A_(0, -.66, 2.16), fr(0, .4, .1), 'neck')
+m.bone('jaw', fr(0, -.16, -.08), fr(0, .6, -.14), 'head')
+SK = [(-.46, .13, (.11, .11), (.17, .00), (.13, -.12), (.08, -.16), -.17), (-.20, .235, (.15, .21), (.245, .05), (.21, -.13), (.13, -.16), -.14), (.04, .245, (.15, .23), (.250, .08), (.215, -.10), (.15, -.12), -.09),
+      (.26, .185, (.115, .175), (.185, .07), (.180, -.075), (.12, -.08), -.05), (.50, .150, (.095, .140), (.150, .05), (.150, -.065), (.10, -.07), -.04), (.74, .140, (.095, .130), (.145, .03), (.140, -.08), (.095, -.08), -.05),
+      (.90, .125, (.090, .115), (.135, .02), (.125, -.10), (.08, -.105), -.085), (.93, .10, (.07, .09), (.11, .01), (.10, -.09), (.06, -.095), -.08)]
+JW = [(-.30, -.05, (.11, -.06), (.150, -.12), (.115, -.20), (.06, -.225), -.23), (-.02, -.09, (.14, -.09), (.185, -.13), (.14, -.22), (.07, -.245), -.25), (.26, -.075, (.11, -.07), (.150, -.105), (.115, -.175), (.06, -.195), -.20),
+      (.55, -.065, (.09, -.06), (.130, -.09), (.10, -.155), (.055, -.17), -.175), (.80, -.075, (.08, -.07), (.115, -.095), (.085, -.150), (.05, -.16), -.165), (.87, -.085, (.04, -.085), (.06, -.10), (.04, -.13), (.02, -.135), -.138)]
 
 
-def cutnose(v):
-    """The muzzle ends in the slanting cut of a cane."""
-    c0 = A_(0, -1.20, 2.015)
-    d = (v - c0) @ CN
-    return np.where(((d > 0) & (v[:, 1] < -.98))[:, None], v - CN * d[:, None], v)
+def helm(t, x, f, z):
+    """A mask of husk, violet at its root, with two nodes across the bridge like a cane."""
+    ax, up = np.abs(x), smoothstep(t.n @ fr.z + .25 * (t.n @ fr.f), -.25, .10)
+    w = np.interp(f, [-.14, .05, .30, .60, .84, .95], [.0, .155, .125, .125, .14, .13])
+    e = np.minimum(w - ax, (z + .03) * .9)
+    on = up * (f > -.13)
+    t.shade(.85, t.soft(e + .020, .006) * on, VOID)
+    mk = t.soft(e, .005) * on
+    t.paint(t.ramp(f, [(-.12, H0), (.06, H1), (.40, H2), (.92, H3)]), mk).raise_(.012, mk).paint(TRIM0, t.band(e, .014, .009, .003) * on)
+    fr_ = np.abs(((x / .022) % 1) - .5)
+    t.shade(.22, smoothstep(fr_, .35, .5) * mk * smoothstep(-e, -.03, -.02), H0)
+    for q in (.36, .62):
+        t.shade(.7, t.band(f, q, .014, .003) * mk, H0).raise_(.010, t.band(f, q + .018, .03, .01) * mk)
+    d = np.hypot((ax - .058) / .026, (f - .90) / .040)
+    t.paint(VOID, smoothstep(-d, -1.1, -.8))
 
 
-g.warp(cutnose)
-EX, EZ, EW, EH = .086, 2.215, .100, .044
-
-
-def headart(t):
-    culmart(nd)(t)
-    p = np.stack([t.wx, t.wy, t.wz], 1)
-    lid = smoothstep(-np.abs((p - A_(0, -1.20, 2.015)) @ CN), -.012, -.004) * smoothstep(t.n @ CN, .8, .93) * (t.wy < -.98)
-    x_, z_ = t.wx / .098, (t.wy + 1.215) / .185
-    r = np.hypot(x_, z_)
-    t.paint(t.ramp(r, [(0, '#3a3320'), (.56, '#6a5a30'), (.62, '#f3ecc4'), (1, '#fff9e0')]), lid)
-    # the husk as a mask over cheek and brow
-    mk = smoothstep(-t.wy, .70, .73) * smoothstep(t.wy, -1.07, -1.04) * smoothstep(np.abs(t.n[:, 0]), .30, .42)
-    fr = smoothstep(np.abs(((np.arctan2(t.y, t.x) * 14 / (2 * pi)) % 1) - .5) * 2, .5, 1)
-    t.paint(t.ramp(t.wz, [(1.95, H1), (2.1, H2), (2.3, H3)]), mk).shade(.30, mk * fr, H0).raise_(.008, mk)
-    d = np.hypot((t.wy + .845) / .105, (t.wz - 2.195 - .32 * (t.wy + .845)) / .046)
-    t.paint(DEEP, smoothstep(-d, -1.12, -1.0) * smoothstep(np.abs(t.n[:, 0]), .15, .35))
-
-
-SKH = Skin(g)
-m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(headart), 'head')
-from forge import _stitch
-for q, nn in ((1, '.L'), (-1, '.R')):
-    o = spline(np.array([(-.5, -.10), (-.15, .42), (.22, .46), (.5, .20), (.18, -.34), (-.22, -.40), (-.5, -.10)]) * [.150, .056], 4)[:-1]
-    RR = []
-    for k in np.linspace(1, 0, 5):
-        pp = []
-        for u, v in (o * k if k else np.zeros((1, 2))):
-            h, _ = SKH.hit((q, -.845 + u, 2.195 + v + .32 * u), (-q, 0, 0))
-            pp.append(h + A_(q, -.1, .1) * (.004 + .010 * math.sqrt(1 - k * k)))
-        RR.append(np.array(pp))
-    e = _stitch(RR, False, 180)
-    if e.normals()[-1][0] * q < 0:
-        e.f = [f[::-1] for f in e.f]
-    c = RR[-1][0]
-    m.bone('eye' + nn, c - A_(q * .03, 0, 0), c - A_(q * .03, 0, -.1), 'head')
-    e.col[:, :3] = mix('#fffbe0', EYE, smoothstep(np.linalg.norm(e.v - c, axis=1), .01, .06))
-    m.add(e.use('glow:' + EYE), 'eye' + nn)
-    # ears: two small leaves
-    p = A_(q * .10, -.66, 2.30)
-    m.add(strip([p, p + A_(q * .14, .05, .05), p + A_(q * .28, .12, .02)], UP + A_(0, -.8, 0), .13, 'leaf', cup=5, thick=.014, n=8, k=7).brush(leafart(.30, .13, 'parallel', (G1, G2, G3), pairs=2, vw=.008, rim=None, mid=.012)), 'head')
+helmhead(m, fr, SK, JW, over=helm, eye=(.215, .105, .115), eyel=.180, eyeh=.068, fall=22, tris=4000)
+HP = lambda *p: fr(*p)
+HUSK = lambda b: bladeart(b, (H0, H1, H2, H3), TRIM)
+for q in (1, -1):
+    m.add(blade([HP(q * .055, .34, .165), HP(q * .165, .20, .205), HP(q * .270, .04, .245), HP(q * .37, -.18, .26), HP(q * .50, -.44, .20)], .055 * fr.k, .042 * fr.k, up=tuple(fr.dir(q * .55, .25, 1)), art=HUSK, prof=(.45, .85, 1.0, .85, 0)), 'head')
+    m.add(blade([HP(q * .15, .34, -.10), HP(q * .235, .10, -.125), HP(q * .32, -.14, -.16), HP(q * .44, -.46, -.24)], .080 * fr.k, .032 * fr.k, up=tuple(fr.dir(q, .15, .1))), 'head')
+gem(m, HP(0, .08, .275), fr.dir(0, .55, 1), .062, 'head', up=tuple(fr.dir(0, -1, .3)))
+# the light in the cage of canes
+HB = A_(0, .10, 1.42)
+m.bone('heart', HB, HB + UP * .2, 'chest')
+hb = tube([HB - A_(0, .34, 0), HB - A_(0, .18, 0), HB, HB + A_(0, .18, 0), HB + A_(0, .34, 0)], [.02, .12, .150, .12, .02], 16, 4)
+hb.col[:, :3] = mix('#fff2b8', '#ff9e1c', smoothstep(np.abs(hb.v[:, 1] - HB[1]), .02, .30))
+m.add(hb.use('glow:#ffae2a'), 'heart')
 
 # ---- the antlers: canes that branch at their nodes, every end cut on the slant
 def tip(g, d, L):
@@ -156,21 +141,26 @@ def blanket(t):
     """Few veins, a wide quiet gradient, a pale rim."""
     x, z, ax = t.x, t.z, np.abs(t.x)
     up = t.soft(t.y, .05)
-    t.paint(t.ramp(z / 1.78 + .20 * ax, [(-.1, G0), (.25, G1), (.62, G2), (1.1, G3)]))
+    t.paint(t.ramp(z / 1.78 + .20 * ax, [(-.1, K0), (.25, K1), (.70, K2), (1.1, K3)]))
     sp = .30
     d = np.abs(((z - .62 * ax - .25 * ax * ax + .10) / sp) % 1 - .5)
     d = (.5 - d) * sp / 1.18
     v = np.maximum(t.soft(.016 * np.clip(1.1 - ax / .8, .2, 1) - d, .003), t.soft(.030 * np.clip(1.15 - z / 1.78, .25, 1) - ax, .003))
     t.shade(.22, np.exp(-(d / .045) ** 2) * up, G0).paint(PALE2, v * .9).raise_(.007, v)
     e = OL(np.arctan2(x, z)) - np.hypot(x, z)
-    t.paint(PALE2, t.soft(.020 - e, .003) * .9).paint(PALE2, (1 - up) * .5)
+    t.shade(.6, t.soft(.045 - e, .006), K0).paint(TRIM, t.soft(.022 - e, .003)).raise_(.008, t.soft(.022 - e, .008)).paint(PALE2, (1 - up) * .5)
     t.light(.14, np.exp(-((ax - .34) / .12) ** 2) * up)
 
 
-m.add(disc(OL, BP, UP, 8, 64, .026, cup=-1.75).brush(blanket), bones=['hips', 'chest'], power=5)
-for q, n in LEG:                                                            # a husk on each shoulder, below the leaf
-    p, p2 = A_(q * .20, -.44, 1.72), A_(q * .37, -.42, 1.50)
-    m.add(strip([p, p * .4 + p2 * .6 + A_(q * .03, 0, .04), p2, p2 + A_(q * .03, .02, -.44)], UP + A_(q * .8, 0, 0), .46, HS, cup=-2.4, thick=.020, n=11, k=9).brush(husk(.72, .46)), 'leg1.f' + n)
+m.add(disc(OL, BP, UP, 6, 56, .026, cup=-1.75).use('cloth').brush(blanket), bones=['hips', 'chest'], power=5)
+HC4 = (H0, H1, H2, H3)
+for q, n in LEG:                                                            # husks as plate: shoulder, forearm, hip, shin
+    s_ = lambda *p: A_(*p) * [q, 1, 1]
+    m.add(armour([s_(.10, -.50, 1.88), s_(.34, -.46, 1.84), s_(.50, -.32, 1.56), s_(.56, -.04, 1.20)], s_(.75, -.1, .65), .60, cup=-1.8, thick=.035, cols=HC4), 'leg1.f' + n)
+    m.add(armour([s_(.28, -.46, .62), s_(.35, -.38, .82), s_(.36, -.26, 1.02), s_(.34, -.08, 1.24)], s_(1, -.6, 0), .24, cup=-4, thick=.026, cols=HC4), 'leg2.f' + n)
+    m.add(armour([s_(.10, .62, 1.78), s_(.30, .72, 1.70), s_(.42, .86, 1.42), s_(.42, 1.06, 1.08)], s_(.75, .1, .65), .52, cup=-2, thick=.03, cols=HC4), 'leg1.' + n)
+m.add(armour([(0, -.70, 1.92), (0, -.78, 1.72), (0, -.74, 1.46), (0, -.58, 1.22)], (0, -1, .1), .50, cup=-2.2, thick=.035, cols=HC4), 'chest')
+gem(m, (0, -.805, 1.68), (0, -1, .1), .080, 'chest')
 
 # ---- the tail
 
@@ -206,8 +196,8 @@ for i in range(8):
 
 # ---- moves
 KN = {'knee.L': (.2, -1, 0), 'knee.R': (-.2, -1, 0), 'knee.fL': (.2, 1, 0), 'knee.fR': (-.2, 1, 0)}
-A.ready = {'@hips': (0, 0, -.03), 'hips': (0, 0, 5), 'chest': (-2, 0, -5), 'neck': (-4, 0, -6), 'head': (6, 0, -6), 'foot.L': (.27, .84, .20), 'foot.R': (-.27, .60, .20), 'foot.fL': (.26, -.50, .20), 'foot.fR': (-.28, -.28, .20)} | KN
-A.play('idle', 104, {26: {'neck': (-2, 0, 2), 'head': (8, 0, 4)}, 52: {'@hips': (0, 0, -.05), 'chest': (0, 0, -4), 'neck': (-6, 0, 6), 'head': (4, 2, 8)}, 78: {'neck': (-3, 0, 0), 'head': (7, 0, 0)}}, loop=True, blink=(34, 82), step=4)
+A.ready = {'@hips': (0, 0, -.03), 'hips': (0, 0, 5), 'chest': (2, 0, -7), 'neck': (22, 0, -10), 'head': (-14, 0, -10), 'jaw': (0, 0, 0), 'foot.L': (.27, .84, .20), 'foot.R': (-.27, .60, .20), 'foot.fL': (.30, -.66, .20), 'foot.fR': (-.34, -.18, .20), '*heart': (1, 1, 1)} | KN
+A.play('idle', 104, {26: {'neck': (20, 0, -6), 'head': (-13, 0, -4), '*heart': (1.1, 1.1, 1.1)}, 52: {'@hips': (0, 0, -.05), 'chest': (0, 0, -4), 'neck': (18, 0, 2), 'head': (-14, 2, 6)}, 78: {'neck': (21, 0, -4), 'head': (-13, 0, -4), '*heart': (1.1, 1.1, 1.1)}}, loop=True, blink=(34, 82), step=4)
 HIT = 27
 low = {'@hips': (0, .26, -.18), 'hips': (6, 0, 0), 'chest': (8, 0, 0), 'neck': (38, 0, 0), 'head': (34, 0, 0), 'foot.L': (.28, .84, .20), 'foot.R': (-.28, .66, .20), 'foot.fR': (-.28, -.44, .62)}
 run = {'@hips': (0, -.62, .22), 'hips': (-6, 0, 0), 'chest': (0, 0, 0), 'neck': (42, 0, 0), 'head': (36, 0, 0), 'foot.L': (.27, .62, .52), 'foot.R': (-.27, .46, .44), 'foot.fL': (.27, -1.42, .74), 'foot.fR': (-.27, -1.24, .60)}
@@ -231,4 +221,4 @@ fly(K, LEAVES, 32, 62, at=A_(0, -.3, 2.4) - HITP, far=1.1, fall=1.1)
 bud = {'*root': .46, 'root': (0, 0, -60), '@hips': (0, 0, -.62), 'hips': (0, 0, 0), 'chest': (10, 0, 0), 'neck': (52, 0, 0), 'head': (30, 0, 0), 'foot.L': (.28, .62, .20), 'foot.R': (-.28, .62, .20), 'foot.fL': (.26, -.46, .20), 'foot.fR': (-.26, -.46, .20)}
 A.play('summon', 68, {0: bud, 8: bud | {'*root': .52}, 26: bud | {'*root': 1.02, 'root': (0, 0, 0), '@hips': (0, 0, -.44)}, 40: {'*root': 1., '@hips': (0, .10, .06), 'hips': (-12, 0, 0), 'chest': (-14, 0, 0), 'neck': (-14, 0, 0), 'head': (4, 0, 0), 'foot.fL': (.27, -.86, .86), 'foot.fR': (-.27, -.74, .66)}, 47: {'*root': 1., '@hips': (0, .06, .03), 'hips': (-8, 0, 0), 'chest': (-10, 0, 0), 'neck': (-14, 0, 0), 'head': (0, 0, 0), 'foot.fL': (.27, -.80, .60), 'foot.fR': (-.27, -.60, .44)}, 56: {'*root': 1.}, 68: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=52, yaw=40, pitch=6, zoom=1.2), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=38, pitch=-7, zoom=1.2, fov=40), ao_tint='#0c2a24', ao=.5)

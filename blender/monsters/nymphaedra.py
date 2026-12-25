@@ -7,7 +7,7 @@ from garden import *
 
 m = Monster('nymphaedra', 'Nymphaedra, Lotus Warden', deck='Garden', role='small', attribute='WATER', type='Plant', level=3, atk=1000, defense=2100, accent='#8fe9ff',
             range='melee', reach=3.2, lore='The pond has had no owner since the monastery drowned, yet every spring its lilies are counted. Those who come to take one hear the water close behind them.')
-P0, P1, P2 = '#e0609a', '#ffd9e6', '#ffffff'
+P0, P1, P2 = '#a81e5c', '#f7a6c6', '#fff4f8'
 VIO, VIO2 = '#5a2450', '#a8487a'
 m.bone('root', (0, 0, 0), (0, 0, .15))
 m.bone('pad', (0, 0, .12), (0, 0, .30), 'root')
@@ -75,61 +75,77 @@ for q in (1, -1):
 
 
 def bodyart(t):
-    stemart((G0, G1, G2), .1, 1.2, .05)(t)
-    chestleaf(t, 1.02, .66, .24, k=.6)
-    sign(t, np.arctan2(t.wx, -t.wy), 1.20 - t.wz, .25, ((np.abs(t.wx) < .27) & (t.wz > .9)) * 1.)
-    t.paint(VIO2, smoothstep(-t.wz, -.34, -.14) * .8)
-    s, _ = t.spots(.055, .008, 3)
-    t.paint(VIO2, s * smoothstep(-t.wz, -.60, -.3) * .7)
+    a = np.arctan2(t.wx, -t.wy)
+    t.paint(t.ramp(t.wz, [(.1, VIO), (.45, K0), (.9, K1), (1.3, K2)])).shade(.6, smoothstep(t.hollow, .3, .95), VOID)
+    r, rim, n, rib = leafscales(t, a * 14 / (2 * pi), t.wz / .115)
+    on = smoothstep(-np.abs(t.wx), -.26, -.20) * smoothstep(t.wz, .30, .42)
+    t.shade(.7, rim * on, VOID).light(.22, smoothstep(r, .55, .95) * on, '#d8f08a').raise_(.007, r * on)
 
 
-m.add(fuse(parts, voxel=.016, smooth=5, tris=7000).paint('#ffffff').surface('smooth').brush(bodyart), bones=['pad', 'hips', 'chest', 'neck', 'head', 'arm1.L', 'arm2.L', 'hand.L', 'arm1.R', 'arm2.R', 'hand.R'], power=5)
+m.add(fuse(parts, voxel=.018, smooth=5, tris=5000).paint('#ffffff').use('cloth').surface('smooth').brush(bodyart), bones=['pad', 'hips', 'chest', 'neck', 'head', 'arm1.L', 'arm2.L', 'hand.L', 'arm1.R', 'arm2.R', 'hand.R'], power=5)
 HS = .070
-hands(m, (.60, -.06, .70), (.95, -.3, 0), HS, back=(.3, .95, 0))
+hands(m, (.60, -.06, .70), (.95, -.3, 0), HS, back=(.3, .95, 0), cols=(K0, K1, K2), cuff=TRIM)
 OFF = {n: (unit((q * .95, -.3, 0)) * 1.32 - unit((q * .3, .95, 0)) * .42) * HS for q, n in ((1, 'L'), (-1, 'R'))}
 
 LILY = petalart(.5, .2, (P0, P1, P2, P2), streak='#f3a5c4', lines=7, amount=.45, base=.12, under='#ffeaf1')
 SEP = leafart(.5, .25, 'parallel', (G0, G1, G2), under='#ffe3ec', pairs=4, vw=.007, rim=None, mid=.012)
-bloom(m, A, (0, 0, .70), (0, 0, 1), 7, -58, .46, .27, petalart(.46, .27, (P2, P2, P1, P0), streak='#f3a5c4', lines=7, amount=.4, base=.0, under='#ffd3e2'), 'skb', 'hips', 'lotus', cup=2.4, bend=26, r0=.10, shut=-30, lag=8, dn=9, dk=7)
-bloom(m, A, (0, 0, .735), (0, 0, 1), 5, -50, .36, .24, SEP, 'ska', 'hips', 'lotus', cup=2.4, bend=20, r0=.095, shut=-34, lag=8, dn=9, dk=7, phase=.5, thick=.018)
+PCOL = ('#7a1444', '#d84a86', '#f7a6c6', '#fff4f8')
+# the skirt: long keen petals with a gold line, over them five of green
+for ring_, (n_, W_, L_, r1, cols) in enumerate(((8, .37, .66, .50, PCOL), (6, .33, .46, .40, (K0, K1, K2, K3)))):
+    for i in range(n_):
+        a_ = 2 * pi * (i + .5 * ring_) / n_
+        r_ = A_(math.sin(a_), -math.cos(a_), 0)
+        o = r_ * .11 + UP * (.76 + .04 * ring_)
+        b_ = m.bone(f'sk{ring_}_{i}', o, o + r_ * .2 - UP * .1, 'hips')
+        A.hinge[b_] = (tuple(np.cross(r_, UP)), -38, 'sk', 6)
+        m.add(armour([o, o + r_ * .13 - UP * .02, o + r_ * (r1 - .22) - UP * L_ * .50, o + r_ * (r1 - .10) - UP * L_], r_ + UP * .4, W_, cup=-2.2, thick=.020, cols=cols, wide=.012, ribs=3, n=10, k=9), b_)
+# breast, shoulders and forearms: petals as plate
+m.add(armour([(0, -.10, 1.18), (0, -.185, 1.08), (0, -.185, .92), (0, -.135, .74)], (0, -1, .1), .36, cup=-3., thick=.03, cols=PCOL, wide=.014), 'chest')
+gem(m, (0, -.225, 1.05), (0, -1, .15), .052, 'chest')
+for q, n in ((1, '.L'), (-1, '.R')):
+    s_ = lambda *p: A_(*p) * [q, 1, 1]
+    for k, (dz, L, W_, cols) in enumerate(((0, 1., .40, PCOL), (.055, .80, .32, PCOL))):
+        m.add(armour([s_(.08, .02, 1.15 + dz), s_(.24, .02, 1.24 + dz), s_(.24 + .20 * L, .03, 1.19 + dz), s_(.24 + .40 * L, .05, 1.10 + dz * 2)], s_(.35, 0, 1), W_, cup=-2.6, thick=.022, cols=cols, wide=.013, n=11, k=9), 'arm1' + n)
+    m.add(armour([s_(.60, -.10, .74), s_(.53, -.08, .84), s_(.46, .00, .95), s_(.40, .10, 1.08)], s_(.5, -.6, .4), .19, cup=-5, thick=.018, wide=.010, n=9, k=7), 'arm2' + n)
 
-# ---- the head: a green-white bud as a face, the flower open behind it, stamens on top
-HC = A_(0, -.02, 1.46)
-FX = unit(A_(0, .30, 1))                                                    # the flower looks up and lies back a little, so that it frames the face
-face_ = lathe([(0, -.19), (.075, -.165), (.125, -.09), (.142, .0), (.125, .10), (.085, .18), (0, .215)], 28, 4, 180).move(*HC)
-EX, EZ, EW, EH = .060, 1.455, .092, .036
+# ---- the head: a closed helm of petals, a slit of light, the open lily behind it like a crown
+HC = A_(0, -.03, 1.46)
+FX = unit(A_(0, -.55, 1))
+face_ = lathe([(0, -.20), (.07, -.175), (.118, -.10), (.134, .0), (.122, .10), (.080, .19), (0, .235)], 28, 4, 180).scale(1, 1.12, 1).move(*HC)
+EX, EZ, EW, EH = .056, 1.462, .092, .030
 
 
 def faceart(t):
-    q = (t.wz - 1.27) / .40
-    t.paint(t.ramp(q, [(0, G1), (.25, G2), (.5, '#e4efc0'), (1, '#fff6ee')]))
-    a = np.arctan2(t.wx, -t.wy)
-    # three petals closed over one another: the seams run from the crown to the brow
-    s = np.abs(np.abs(a) - .10 - .9 * (1.67 - t.wz)) * .14
-    t.shade(.5, t.soft(.006 - s, .003) * (t.wz > 1.49), P0)
-    t.paint(P0, smoothstep(t.wz, 1.58, 1.68) * .5)
-    m_ = t.shape([(-.13, 1.40), (0, 1.375), (.13, 1.40), (.09, 1.30), (0, 1.25), (-.09, 1.30)], soft=.004, res=4)
-    t.paint(t.ramp(t.wz, [(1.26, G0), (1.40, G1)]), m_).raise_(.008, m_)
-    t.paint(PALE2, t.line([(-.13, 1.40), (0, 1.375), (.13, 1.40)], .010))
-    eyeseat(t, EX, EZ, EW, EH, 15)
+    f = smoothstep(-(t.wy - HC[1]), -.02, .05)
+    t.paint(t.ramp(t.wz, [(1.26, PCOL[1]), (1.46, PCOL[2]), (1.66, PCOL[3])]))
+    s = np.abs(t.wx) - .012 - .30 * np.maximum(t.wz - 1.50, 0)               # two petals meet over the brow
+    t.shade(.6, t.soft(.010 - np.abs(s), .004) * f * (t.wz > 1.49), PCOL[0])
+    V = [(-.125, 1.515), (-.05, 1.480), (0, 1.462), (.05, 1.480), (.125, 1.515), (.125, 1.450), (.05, 1.428), (0, 1.408), (-.05, 1.428), (-.125, 1.450)]
+    r_, v = t.shape(V, soft=.003, res=3, grow=.011) * f, t.shape(V, soft=.003, res=3) * f
+    t.paint(TRIM, r_).raise_(.007, r_).paint(VOID, v).raise_(-.012, v)
+    lo_ = t.shape([(-.11, 1.41), (0, 1.375), (.11, 1.41), (.075, 1.30), (0, 1.24), (-.075, 1.30)], soft=.004, res=3) * f
+    t.paint(t.ramp(t.wz, [(1.25, K0), (1.40, K2)]), lo_).raise_(.008, lo_)
+    t.shade(.5, smoothstep(t.hollow, .35, 1), PCOL[0])
 
 
-m.add(face_.paint('#ffffff').use('bone').surface('smooth').brush(faceart), 'head')
-eyes(m, Skin(face_), EX, EZ, EW, EH, slant=15, lift=.006)
-B_ = HC + A_(0, .055, -.03)
-bloom(m, A, B_, FX, 9, 6, .47, .20, LILY, 'pa', 'head', 'lotus', cup=2.6, bend=26, r0=.075, shut=66, lag=12, dn=10, dk=7, phase=.0)
-bloom(m, A, B_ + FX * .02, FX, 9, 30, .40, .165, LILY, 'pb', 'head', 'lotus', cup=3, bend=26, r0=.07, shut=42, lag=10, dn=9, dk=7, phase=.5, skip=(4, 5))
-g = None
-for i in range(16):                                                         # the stamens: flat yellow ribbons in two rows behind the brow
-    a = 2 * pi * i / 16
-    r_ = .105 + .030 * (i % 2)
-    x_ = unit(np.cross(FX, (1, 0, 0)))
-    o = A_(1, 0, 0) * sin(a) * r_ + x_ * cos(a) * r_
-    if o[1] < -.02:
-        continue
-    s_ = tube([B_ + o * .7 + FX * .08, B_ + o + FX * .19, B_ + o * .85 + FX * (.29 + .02 * (i % 2))], [.012, .017, .010], 8, 4)
-    g = s_ if g is None else g + s_
-m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(lambda t: t.paint(t.ramp((t.wz - 1.52) / .20, [(0, '#e8890c'), (.6, '#ffc22a'), (1, '#fff09a')]))), 'head')
+m.add(face_.paint('#ffffff').use('cloth').surface('smooth').brush(faceart), 'head')
+eyes(m, Skin(face_), EX, EZ, EW, EH, slant=16, lift=.006, col='#8fe9ff')
+m.add(blade([HC + A_(0, -.135, .10), HC + A_(0, -.10, .24), HC + A_(0, .04, .40), HC + A_(0, .26, .56)], .050, .030, up=(0, -1, .6), art=RIND, prof=(.7, 1., .8, 0)), 'head')
+LB = lambda b: bladeart(b, PCOL, TRIM, wide=.010)
+SCN = HC + A_(0, .09, .02)
+NX = unit(A_(0, -1, .40)); ex, ey = A_(1, 0, 0), np.cross(NX, (1, 0, 0)); ey = ey if ey[2] > 0 else -ey
+for ring_, (n_, L_, W_, tl) in enumerate(((11, .52, .090, -.10), (10, .37, .076, .14))):
+    for i in range(n_):
+        a_ = 2 * pi * (i + .5 * ring_) / n_
+        d = ex * sin(a_) + ey * cos(a_)
+        if d[2] < -.45:
+            continue
+        l_ = L_ * (1 + .22 * cos(a_))
+        o = SCN + d * .10
+        P = [o, o + d * l_ * .35 + NX * tl * .2, o + d * l_ * .75 + NX * tl * .55, o + d * l_ + NX * tl * .8]
+        b_ = m.bone(f'pet{ring_}_{i}', o, P[1], 'head')
+        A.hinge[b_] = (tuple(np.cross(d, NX)), 62 if ring_ else 74, 'pet', 6)
+        m.add(blade(P, W_, .022, up=tuple(NX), art=LB, prof=(.55, 1., .82, 0), res=4, sides=8), b_)
 
 # ---- shield on the left forearm, spear in the right hand
 fw, fe = A_(.60, -.06, .70), A_(.42, .03, .90)
@@ -199,11 +215,11 @@ def spear(R, tip, palm=(-1, 0, -.1)):
 
 
 A.grip = {'R': ((0, 0, 1), tuple(unit((-.3, .95, 0)))), 'L': ((0, 0, 1), tuple(unit((.3, .95, 0))))}
-A.ready = {'@root': (0, 0, .05), '@hips': (0, 0, 0), 'hips': (3, 0, -10), 'chest': (0, 0, -8), 'neck': (0, 0, 8), 'head': (2, 0, 10), 'hand.L': (.46, -.44, .92), 'pole.L': (1, .3, -.5), 'pole.R': (-.9, .6, -.3)} | spear((-.46, -.22, .84), (-.10, -.16, 1))
-A.play('idle', 96, {24: {'@root': (0, 0, .075), 'root': (1.5, 1, 0)}, 48: {'@root': (0, 0, .06), 'hips': (1, 0, -8), 'chest': (-2, 0, -6), 'head': (-2, 2, 6), 'hand.L': (.47, -.44, .95), '%pa': (-.06, 0, 0), '%skb': (-.10, 0, 0)}, 72: {'@root': (0, 0, .035), 'root': (-1.5, -1, 0)}}, loop=True, blink=(30, 76), step=4)
+A.ready = {'@root': (0, 0, .05), '@hips': (0, 0, 0), 'hips': (6, 0, -16), 'chest': (4, 0, -12), 'neck': (0, 0, 10), 'head': (-4, 0, 14), 'hand.L': (.46, -.44, .92), 'pole.L': (1, .3, -.5), 'pole.R': (-.9, .6, -.3)} | spear((-.46, -.22, .84), (-.10, -.16, 1))
+A.play('idle', 96, {24: {'@root': (0, 0, .075), 'root': (1.5, 1, 0)}, 48: {'@root': (0, 0, .06), 'hips': (1, 0, -8), 'chest': (-2, 0, -6), 'head': (-2, 2, 6), 'hand.L': (.47, -.44, .95), '%pet': (-.06, 0, 0)}, 72: {'@root': (0, 0, .035), 'root': (-1.5, -1, 0)}}, loop=True, blink=(30, 76), step=4)
 HIT = 26
-back = {'@root': (0, .30, .10), 'root': (-9, 0, 0), 'hips': (-6, 0, -36), 'chest': (-8, 0, -26), 'neck': (0, 0, 24), 'head': (6, 0, 34), 'hand.L': (.44, -.46, 1.04), '%pa': (.55, 0, 0), '%pb': (.5, 0, 0)} | spear((-.40, .28, 1.02), (.12, -1, .06), (-1, -.1, 0))
-stab = {'@root': (0, -1.15, .10), 'root': (10, 0, 0), 'hips': (14, 0, 28), 'chest': (14, 0, 26), 'neck': (0, 0, -22), 'head': (-14, 0, -30), 'hand.L': (.58, .10, .86), '%pa': (-.10, 0, 0), '%pb': (-.1, 0, 0), '%ska': (.5, 0, 0), '%skb': (.5, 0, 0)} | spear((-.12, -.66, .98), (.04, -1, -.03), (-1, 0, 0))
+back = {'@root': (0, .30, .10), 'root': (-9, 0, 0), 'hips': (-6, 0, -36), 'chest': (-8, 0, -26), 'neck': (0, 0, 24), 'head': (6, 0, 34), 'hand.L': (.44, -.46, 1.04), '%pet': (.55, 0, 0)} | spear((-.40, .28, 1.02), (.12, -1, .06), (-1, -.1, 0))
+stab = {'@root': (0, -1.15, .10), 'root': (10, 0, 0), 'hips': (14, 0, 28), 'chest': (14, 0, 26), 'neck': (0, 0, -22), 'head': (-14, 0, -30), 'hand.L': (.58, .10, .86), '%pet': (-.10, 0, 0)} | spear((-.12, -.66, .98), (.04, -1, -.03), (-1, 0, 0))
 K = {}
 show(K, 'fx_w0', (10, .3, (0, .3, 0)), (17, 1.0, (0, .1, 0)), (24, 1.1, (0, -.7, 0)), (30, .02, (0, -1.1, 0)))
 show(K, 'fx_hit', (HIT, .2), (HIT + 6, 1.0), (HIT + 13, 1.35), (HIT + 17, .02))
@@ -211,7 +227,7 @@ for i, (b, d) in enumerate(DROP):
     show(K, b, (HIT, .3), (HIT + 6, 1.1, d * .55), (HIT + 13, 1.0, d * .85 - UP * .1), (HIT + 21, .02, d * 1.0 - UP * .75))
 fly(K, PET, HIT + 1, HIT + 26, far=.9, fall=.7)
 A.play('attack', 62, {11: back, 16: back, HIT - 1: stab, 36: stab, 50: {'@root': (0, -.25, .03), 'root': (-4, 0, 0)}}, hit=HIT, fxkeys=K)
-g_ = {'@root': (0, .08, .02), 'hips': (6, 0, 0), 'chest': (10, 0, 10), 'head': (12, 0, -8), 'hand.L': (.02, -.50, .92), 'pole.L': (1, -.3, -.2), '%pa': (1, 0, 0), '%pb': (1, 0, 0), '%skb': (-.4, 0, 0), '%ska': (-.4, 0, 0), '%sh': (-.2, 0, 0)} | spear((-.42, -.16, .86), (.10, -.10, 1))
+g_ = {'@root': (0, .08, .02), 'hips': (6, 0, 0), 'chest': (10, 0, 10), 'head': (12, 0, -8), 'hand.L': (.02, -.50, .92), 'pole.L': (1, -.3, -.2), '%pet': (1, 0, 0), '%sh': (-.2, 0, 0)} | spear((-.42, -.16, .86), (.10, -.10, 1))
 K = {}
 show(K, 'fx_w0', (8, .4), (16, 1.0), (28, 1.12), (42, 1.0), (50, .02))
 show(K, 'fx_w1', (12, .5), (24, 1.0), (36, .9), (46, 1.05), (54, .02))
@@ -225,7 +241,7 @@ for i, b in enumerate(PADS):
     show(K, b, (i % 3, .1), (11 + i % 3, 1.1), (36 + i % 3, 1.0), (46 + i % 3, .02))
 fly(K, PET, 34, 62, at=A_(0, 0, 1.75) - HITP, far=.75, fall=.9)
 A.ready |= {'*hips': (1, 1, 1)}
-bud = {'*root': 1.0, '@root': (0, 0, -.02), '*hips': .34, 'root': (0, 0, -120), 'hips': (0, 0, 0), 'chest': (0, 0, 0), 'head': (4, 0, 0), 'hand.L': (.16, -.34, .95), '%pa': (1.12, 0, 0), '%pb': (1.1, 0, 0), '%skb': (1.6, 0, 0), '%ska': (1.6, 0, 0), '%sh': (1, 0, 0)} | spear((-.18, -.30, .95), (0, -.02, 1))
-A.play('summon', 64, {0: bud, 8: bud | {'*hips': .42, 'root': (0, 0, -100)}, 26: bud | {'*hips': 1.05, 'root': (0, 0, 0), '@root': (0, 0, .07)}, 38: {'*root': 1., '@root': (0, 0, .09), 'hips': (-4, 0, 0), 'chest': (-8, 0, 0), 'head': (-10, 0, 0), 'hand.L': (.56, -.22, 1.12), '%pa': (-.12, 0, 0), '%pb': (-.1, 0, 0), '%skb': (-.15, 0, 0)} | spear((-.44, -.24, 1.12), (-.02, -.06, 1)), 50: {'*root': 1., 'chest': (-4, 0, 0), 'head': (-4, 0, 0)}, 64: {'*root': 1.}}, fxkeys=K)
+bud = {'*root': 1.0, '@root': (0, 0, -.02), '*hips': .34, 'root': (0, 0, -120), 'hips': (0, 0, 0), 'chest': (0, 0, 0), 'head': (4, 0, 0), 'hand.L': (.16, -.34, .95), '%pet': (1.12, 0, 0), '%sh': (1, 0, 0)} | spear((-.18, -.30, .95), (0, -.02, 1))
+A.play('summon', 64, {0: bud, 8: bud | {'*hips': .42, 'root': (0, 0, -100)}, 26: bud | {'*hips': 1.05, 'root': (0, 0, 0), '@root': (0, 0, .07)}, 38: {'*root': 1., '@root': (0, 0, .09), 'hips': (-4, 0, 0), 'chest': (-8, 0, 0), 'head': (-10, 0, 0), 'hand.L': (.56, -.22, 1.12), '%pet': (-.12, 0, 0)} | spear((-.44, -.24, 1.12), (-.02, -.06, 1)), 50: {'*root': 1., 'chest': (-4, 0, 0), 'head': (-4, 0, 0)}, 64: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=26, pitch=8, zoom=1.15), ao_tint='#3a4a4a', ao=.4)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=28, pitch=-8, zoom=1.22, fov=38), ao_tint='#0c2a24', ao=.5)

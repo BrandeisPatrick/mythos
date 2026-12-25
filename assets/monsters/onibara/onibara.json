@@ -10,30 +10,30 @@
   "range": "melee",
   "reach": 4.4,
   "role": "ace",
-  "accent": "#ff4a2a",
-  "lore": "Nine provinces sent him their best swordsmen, and he sent back nine boxes of folded armour. It is said that he smiles beneath the mask as well, but nobody has been asked to confirm it.",
+  "accent": "#ff8a3a",
+  "lore": "Nine provinces sent their best swordsmen, and nine boxes of folded armour came back. The tenth box was his own. They tied it shut with a temple rope, but by then the fire had learned how to stand.",
   "model": "onibara.glb",
   "art": "onibara_art.png",
-  "tris": 47484,
-  "bones": 78,
+  "tris": 24006,
+  "bones": 36,
   "size": [
-    2.43,
-    1.45,
-    4.13
+    3.23,
+    1.83,
+    4.31
   ],
   "min": [
-    -1.52,
+    -1.87,
     -0.8,
-    0.0
+    0.01
   ],
   "max": [
-    0.91,
-    0.65,
-    4.13
+    1.36,
+    1.03,
+    4.32
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.6,
       "loop": true
     },
     "attack": {
@@ -45,12 +45,12 @@
       "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.433,
+        0.467,
         1.633
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.533,
       "loop": false
     }
   },

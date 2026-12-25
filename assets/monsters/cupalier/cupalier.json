@@ -14,22 +14,22 @@
   "lore": "He was set out for a prince who never came down to breakfast. He has kept the plate ever since, and no fly, fork or king has crossed its rim.",
   "model": "cupalier.glb",
   "art": "cupalier_art.png",
-  "tris": 35988,
+  "tris": 26892,
   "bones": 22,
   "size": [
-    2.14,
-    1.86,
-    2.18
+    2.09,
+    1.48,
+    2.77
   ],
   "min": [
-    -1.01,
-    -0.84,
+    -0.97,
+    -0.79,
     -0.0
   ],
   "max": [
     1.13,
-    1.02,
-    2.18
+    0.69,
+    2.77
   ],
   "clips": {
     "idle": {

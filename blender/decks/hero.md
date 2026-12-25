@@ -14,18 +14,18 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 - **Rank.** Base: body, scarf, cape. Form: full armour and one boast. Final: the sun behind him has six blades, each in the shape and colour of one armour; long cape, crown, greatsword.
 - **Stance.** Seven forms, seven stances (table). Right foot before, left foot behind and out where he stands: so both table cameras see two legs, the breast and the back.
 
-| Slug | Form | Level | ATK / DEF | Colour | The boast | How he waits | Attack |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| masquerin | the hero | 4 | 1600 / 1400 | white, black | cape like a bird of prey | crouched, one hand on the ground | flying kick |
-| galerin | swift | 5 | 2300 / 1500 | lime on pine green | two arm blades | the runner before the start, one line from heel to brow | drawn cut |
-| murarin | bastion | 6 | 1900 / 2900 | cobalt | the two halves of the gate | square and low, one half already ahead | shield push |
-| lancerin (cover) | lance | 6 | 2500 / 1800 | storm violet, steel | the great arm and a cone lance longer than he is tall | leaning into the storm, left fist ahead | lance thrust |
-| alarin | wing | 6 | 2400 / 1900 | turquoise on night blue | four wings | hangs in the air, one knee drawn up | dive |
-| cinderin | ember, ranged | 5 | 2200 / 1700 | ember on burnt wine red | the great bow, drawn | archer on one knee | arrow of embers |
-| aurorin (cover) | final | 8 | 3000 / 2500 | white, gold | the sun of six blades | upright, breast lifted, greatsword low | one cut out of the sun |
+| Slug | Form | Level | ATK / DEF | Colours | State |
+| --- | --- | --- | --- | --- | --- |
+| lancerin | lance | 6 | 2500 / 1800 | violet, black | **the owner calls it cool: keep** (built with `hero.py`) |
+| murarin | bastion | 6 | 1900 / 2900 | cobalt, black | **the owner calls it cool: keep** (built with `hero.py`) |
+| aurorin (cover) | final | 8 | 3000 / 2500 | ivory, night blue | new: tall and calm in a long closed coat, a blade longer than he is; dawn in rings of light painted on the cape |
+| cinderin (cover) | ember, ranged | 5 | 2200 / 1700 | wine red, old gold | new: a hooded archer in a long coat, a bow taller than he is; embers painted on the hem |
+| masquerin | the hero | 4 | 1600 / 1400 | white, black | first version, waits for the owner's word on the covers |
+| galerin | swift | 5 | 2300 / 1500 | lime, black | first version, waits |
+| alarin | wing | 6 | 2400 / 1900 | turquoise, black | first version, waits |
 
-**The armour kit (`hero.py`, second round).** Plates that follow the muscles and leave dark joints: `cuirass()`, `belt_()`, `pauldron_()`, `vambrace_()`, `leg_()`, `collar_()`, `helm_()`, `sword()`, `gem_()`. One painter, `plate()`: a narrow bright band a third of the way in, a dark core, one trim line, shade in the form's own dark (`hollow_`).
-`ANG` cuts the outlines straight from corner to corner, `LOD` thins the corners for all but the boss. Small head (8 to 8.7 heads tall), shoulders at least 3.5 heads wide, fists nearly a head long. Gems are all of one cut and one light. The bare hero (`masquerin`) wears no armour: he is what remains.
+**What the owner's answers mean for this deck** (`_JUDGE.md`). One bold idea for each hero, a closed outline, a long coat or cape, one huge weapon, a calm stance, two colours. More plates and blades alone did not help: the armoured round of 25 December (commit 98b621d) was "meh".
+**Two workshops.** `hero.py` is the first kit and stays as it was. `hero_armour.py` is the second: long coats (`coat_`, `mantle_`), one-piece weapons (`sword`, `hand_`), cloth that unfolds when he changes (`unfold`), and the armour of that round.
 
 **Clips.** `idle`, `attack`, `defend`, `summon` and one more in every model: **`defeat`** (about 2 s, does not loop, ends in the kneeling pose): a push, the shells let go, sink and lie round him, he kneels with the clasp still lit. It is meant to be played instead of the ashes when a form is beaten;
 its last frame shows the bare hero, so the base hero (`masquerin`) can take his place there. `summon` starts with the bare hero as well: a change on the spot needs no cut. Until the game knows `defeat`, it does no harm.

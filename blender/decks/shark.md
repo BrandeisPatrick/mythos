@@ -30,7 +30,7 @@ Every member also has five gill slits lined with coral; those of the whale shark
 | `shagrune` | a coral reef in flower, five colours, heads of very different size |
 | `gobrilith` | the deep sea with a few lights of its own; its snout is the lantern |
 | `malleor` | sunlight on sand; its head is a ship's anchor with gilded flukes, shank and stock, the sign is the ring |
-| `threscia` | nothing: a plain deep blue thresher, silver at the flank; her boast is the tail, as long as the body, carried round in one clean curve |
+| `threscia` | nothing: a plain deep blue thresher, silver at the flank; her boast is the tail, as long as the body: a tall flat scythe that stands over the back and thins in one clean arc |
 | `carcharion` | breaking surf that runs up the flank; three harpoon scars healed with gold |
 | `rhincora` | the night sky, with constellations over the true pattern of bars and spots |
 | `megalorn` | four fading bars, the marks of other teeth on the snout, a bite missing from the fin; his boast is the head, broad as a door, and the open jaws |
@@ -51,4 +51,4 @@ Every member also has five gill slits lined with coral; those of the whale shark
 - *Replace:* razorfin, pagurix, harborclaw, thalgrim, abyssel, maelstra. *Replace, or move to a deck of people:* cyanelle, nerivane, maridelle, tidewrath.
 
 **The owner's taste** (`_JUDGE.md`): whole real animals, one long clean curve, nothing stuck on. Tried and dropped: a wreck as wings, a sail of water as tail, armour on the skull, a wave round the body.
-`shark.py`: every default is the look the owner called cool; `teeth(sizes=)`, `style['bank']` and `style['face']` are options that only `megalorn` and `threscia` use.
+`shark.py`: every default is the look the owner called cool; `teeth(sizes=)`, `style['bank']`, `style['face']` and `fin(even=)` are options that only `megalorn` and `threscia` use.

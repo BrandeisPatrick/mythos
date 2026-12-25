@@ -332,13 +332,15 @@ def bordered(n, colour=CREAM, tint='#dd7f98'):
     return fn
 
 
-def fist(s=.13):
+def fist(s=.13, shut=False):
     """A closed gauntlet: arm along +Z, the shaft it holds along Y through (.3, 0, .62) * s, palm towards +X."""
     p = [ball((.52, .66, .58), 16, 10).move(-.05, 0, .32)]
     for i, y in enumerate((-.42, 0, .42)):
         p.append(tube([(-.2, y, .5), (.0, y * 1.05, 1.05), (.55, y * 1.05, 1.08), (.78, y * 1.05, .66), (.5, y, .36)], [.27, .29, .28, .26, .22], 10, 3))
     p.append(tube([(.05, -.42, .30), (.55, -.60, .42), (.90, -.30, .62), (.98, .05, .72)], [.26, .25, .23, .18], 10, 3))
     p.append(tube([(0, 0, -.45), (0, 0, .2)], [.42, .5], 14, 3))
+    if shut:
+        p.append(ball((.42, .62, .40), 14, 8).move(.30, 0, .68))
     g = fuse(p, voxel=.075, smooth=4, tris=1500)
     return g.scale(s)
 
@@ -902,12 +904,12 @@ def claw(s=.2, curl=1., tris=1500):
     p, tl = [tube([(0, 0, -.5), (0, 0, .1), (-.02, 0, .75)], [(.40, .40), (.52, .36), (.62, .34)], 14, 3, up=(1, 0, 0))], []
     for y in (-.62, 0, .62):
         q = [(0, y * .7, .6), (-.10, y * 1.05, 1.15), (.12 * curl, y * 1.3, 1.62), (.42 * curl, y * 1.4, 1.85)]
-        p.append(tube(q, [.27, .25, .22, .17], 10, 3))
+        p.append(tube(q, [.34, .32, .28, .21], 10, 3))
         tl.append([(.36 * curl, y * 1.38, 1.80), (.75 * curl, y * 1.46, 2.12), (1.25 * curl, y * 1.45, 2.18)])
-    p.append(tube([(.1, -.5, .1), (.45, -.85, .45), (.72, -.75, .85)], [.26, .24, .17], 10, 3))
+    p.append(tube([(.1, -.5, .1), (.45, -.85, .45), (.72, -.75, .85)], [.32, .30, .21], 10, 3))
     tl.append([(.68, -.78, .80), (.95, -.62, 1.10), (1.25, -.35, 1.15)])
     g = fuse(p, voxel=.09, smooth=4, tris=tris).scale(s)
-    return g, talons([[tuple(np.array(a) * s) for a in q] for q in tl], .19 * s)
+    return g, talons([[tuple(np.array(a) * s) for a in q] for q in tl], .23 * s)
 
 
 def paw(s=.25, tris=1300, toes=(-34, 0, 34), heel=True, long=1.):
@@ -928,13 +930,22 @@ def paw(s=.25, tris=1300, toes=(-34, 0, 34), heel=True, long=1.):
     return g, talons([[tuple(np.array(a) * s) for a in q] for q in tl], .24 * s)
 
 
-def slits(m, bone, sk, at, face, size=.1, slant=-20, wide=.34, up=(0, 0, 1), deep=.012, colour='#ffb52e', core='#fff1c0', socket=1.35):
+def slits(m, bone, sk, at, face, size=.1, slant=-20, wide=.34, up=(0, 0, 1), deep=.012, colour='#ffb52e', core='#fff1c0', socket=1.35, out=.010):
     """Narrow lit slits, cut into the skull `sk` (as it is placed) under a brow. size = half the length of one eye."""
     p, n = land(sk, at, face)
     n = n * .85 + np.array(face) / np.linalg.norm(face) * .15
     o = np.array([(-1, .10), (-.4, .42), (.35, .60), (1.08, .62), (.62, -.18), (0, -.52), (-.6, -.34)]) * (1, wide)
     s = plate(o * size * socket, .02, .008, rings=2, res=2).rot(0, slant, 0).aim(p - n * deep * .3, up, n)
     e = plate(o * size, .02, size * .10, rings=3, res=2).rot(0, slant, 0).aim(p + n * .012, up, n)
+    bvh = BVHTree.FromPolygons([tuple(q) for q in sk.v], [tuple(q) for q in sk.f])
+    for g, up_ in ((s, -.002), (e, out)):                                      # both lie on the skull like inlay, however it curves
+        h = (g.v - p) @ n
+        flat = g.v - np.outer(h, n)
+        for i, q in enumerate(flat):
+            hit = bvh.ray_cast(Vector(q + n * .5), Vector(-n))[0]
+            if hit is not None and abs((np.array(hit) - q) @ n) < size:
+                flat[i] = np.array(hit)
+        g.v = flat + np.outer(np.maximum(h, 0) * .35 + up_, n)
     m.add(s.paint('#16040a').use('skin').surface('smooth').brush(lambda t: t.paint('#16040a')), bone, mirror=True)
     e.paint(colour).tint(core, smoothstep(-np.linalg.norm(e.p0[:, [0, 2]] / (size, size * .4), axis=1), -.8, -.1))
     m.add(e.use('glow:#ffb84a'), bone, mirror=True)
@@ -1082,3 +1093,129 @@ def gemstone(r=.1, h=None, main=BERRY, deep=BLOOD, light='#ff9ab4', glow='#ff2a5
     ge = ge.paint(main).tint(deep, smoothstep(q, .6, 1.)).tint(light, smoothstep(ge.v[:, 2] / h - ge.v[:, 0] / r * .5, .1, .7) * .7)
     st = icing(st, lambda t: (t.paint(t.ramp(t.n[:, 2] - t.n[:, 1] * .3, [(-1, '#8a4a1c'), (.2, TRIM), (1, '#ffe6b0')])), t.shade(.4, t.hollow, '#5a1420')))
     return st, ge.use('glow:' + glow).move(0, -.045, 0)
+
+
+def sleeve(a, b, r, trim=.022, tone=None, sides=18, face=None, gold=TRIM, mid=None):
+    """Armour round a limb from a to b: a tube of plate with the trim line at both ends. r: radii along it. mid: colour of a ridge down its front."""
+    a, b, n = np.asarray(a, float), np.asarray(b, float), len(r)
+    d = (b - a) / np.linalg.norm(b - a)
+    g = tube([(0, 0, q) for q in np.linspace(0, np.linalg.norm(b - a), n)], r, sides, 4, cap='flat', sharp=50)
+    L = np.linalg.norm(b - a)
+    g.p0 = g.v.copy()
+
+    def fn(t):
+        (tone or temper)(t)
+        if mid:
+            w = np.arctan2(np.abs(t.x), -t.y) * float(np.max(r))
+            k = t.soft(trim * 1.4 - w * .8, .005)
+            t.shade(.5, t.soft(trim * 2 - w * .8, .01), '#1c0410').paint(mid, k).raise_(.008, k)
+        for z in (trim * .5, L - trim * .5):
+            t.shade(.5, t.band(t.z, z, trim * 1.9, .008), '#1c0410')
+            k = t.band(t.z, z, trim * 1.1, .004)
+            t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, gold), (1, '#ffe2a0')]), k).raise_(.008, k)
+        for z, q in ((0, r[0]), (L, r[-1])):                                       # one looks into it: dark
+            t.paint('#1c050c', t.soft(q * .80 - np.hypot(t.x, t.y), .004) * t.soft(.012 - np.abs(t.z - z), .004))
+    return icing(g, fn).aim(a, d, face if face is not None else ((0, -1, 0) if abs(d[1]) < .9 else (0, 0, 1)))
+
+
+def sabaton(s=.16, tone=None, gold=TRIM):
+    """An armoured shoe that ends in a point: ankle at the origin, sole at z = -s, toes towards -Y."""
+    g = skull([(.42, .30, .15, -.45, -1, 2, 4), (.15, .48, .55, -.45, -1, 2, 5), (-.25, .52, .35, -.5, -1, 2, 5), (-.85, .50, -.18, -.6, -1, 2, 5), (-1.45, .32, -.50, -.72, -1, 2, 5), (-1.95, .07, -.80, -.86, -1, 2, 3)], 20, 3)
+
+    def fn(t):
+        (tone or temper)(t)
+        for y in (-.45, -1.05):
+            e = t.band(t.y + .25 * np.abs(t.x), y, .10, .02) * t.soft(t.z + .92, .03)
+            t.shade(.55, e, '#1c0410').raise_(-.006, e)
+        k = t.soft(-.86 - t.z, .02)
+        t.paint(gold, k)
+    q = icing(g, fn)
+    return q.scale(s)
+
+
+def helm(tone=None, slot=(.035, .062), gold=TRIM, keel=None, beak=0., low=-.19):
+    """A closed helmet, a wedge with a dark slot: own size about .36 wide, .42 high; the middle of the head is the origin. Scale and place it, then slits()."""
+    g = skull([(.185, .075, .10, .0, -.12, 2, 2), (.13, .150, .185, .02, low + .02, 2, 2.6), (.0, .178, .225, .02, low, 2, 3), (-.11, .150, .195, .01, low - .01, 2, 3), (-.20, .092, .125, .0, low - .02 - beak * .3, 2, 2.4), (-.262 - beak, .022, .03, -.03, low * 1.08 - beak * .4, 2, 2)], 32, 4)
+    zz = g.v[:, 2] - .22 * np.abs(g.v[:, 0])
+    k_ = .075 * np.exp(-((zz - slot[0] - slot[1] / 2 - .022) / .024) ** 2) * smoothstep(-g.v[:, 1], -.06, .06)       # the brow stands out over the slot
+    g.v[:, :2] *= (1 + k_)[:, None]
+
+    def fn(t):
+        (tone or temper)(t)
+        z = t.z + .10 * np.abs(t.x) * 0 - .22 * np.abs(t.x)                        # the slot rises outwards
+        s = t.band(z, slot[0], slot[1], .004) * t.soft(.02 - t.y, .01)
+        rim = np.clip(t.band(z, slot[0], slot[1] + .034, .004) * t.soft(.036 - t.y, .01) - s, 0, 1)
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, gold), (1, '#ffe2a0')]), rim).raise_(.010, rim)
+        t.paint('#12030a', s).raise_(-.014, s)
+        k = t.soft(.013 + .02 * smoothstep(t.y, -.2, .1) - np.abs(t.x), .004) * (1 - s) * t.soft(t.n[:, 2] + .9, .1)
+        t.shade(.5, t.soft(.028 + .02 * smoothstep(t.y, -.2, .1) - np.abs(t.x), .008) * (1 - s), '#1c0410').paint(keel or gold, k).raise_(.010, k)
+        for i in range(3):                                                         # breaths: three slanted cuts on each cheek
+            b = t.soft(.0075 - np.abs((np.abs(t.x) - .045 - .030 * i) + (t.z + .10) * .35), .003) * t.band(t.z, -.095, .075 - .012 * i, .004) * t.soft(-.06 - t.y, .01)
+            t.paint('#12030a', b).raise_(-.008, b)
+        t.paint(gold, t.soft(low + .020 - t.z, .004))
+    return icing(g, fn)
+
+
+def knight(m, HIP, FOOT, SH, EL, WR, hand=.13, shoe=.15, wide=1., bulk=1., trunk=True, legs=True, tone=None, suit=None, gold=TRIM, mid=None, knee=-.05, cuff=1.25, shut=False, root=.4):
+    """An armoured body on the bones of biped(): dark matt chocolate below, tempered plates over upper arm, forearm, thigh, shin and foot, gauntlets.
+    What belongs to the subject (breastplate, shoulders, helmet, skirt) every monster brings itself."""
+    lo, hi = FOOT[1] - shoe, SH[1] + .15
+    suit = suit or noir(lo - .3, hi + .2)
+    q = lambda p, y=0.: np.array((p[0], y, p[1]), float)
+    if trunk:
+        zc, zh, w = SH[1], HIP[1], SH[0] * wide
+        t_ = fuse([tube([(0, .01, zh - .10), (0, .0, zh + .04), (0, .0, zh + (zc - zh) * .38), (0, .0, zc - .10), (0, .02, zc + .06)], [(w * .50, w * .38), (w * .56, w * .42), (w * .40, w * .34), (w * .74, w * .50), (w * .42, w * .34)], 20, 4, up=(0, 1, 0)),
+                   tube([(-SH[0] * .95, 0, zc), (0, .01, zc + .02), (SH[0] * .95, 0, zc)], [w * .24, w * .34, w * .24], 14, 3), tube([(0, .02, zc), (0, .0, zc + .26 * bulk)], [w * .30, w * .24], 12, 2)], voxel=.035 * bulk, smooth=4, tris=1500)
+        m.add(dough(t_, suit), bones=['hips', 'body'], power=5)
+    e, w_, s_ = q(EL, .03), q(WR), q(SH)
+    d = (w_ - e) / np.linalg.norm(w_ - e)
+    r = hand * bulk
+    m.add(dough(tube([s_ - (r * root, 0, 0), s_, e, w_ + d * r * .1], [r * .62, r * .70, r * .58, r * .50], 14, 4), suit), bones=['arm1.L', 'arm2.L'], power=8, mirror=True)
+    m.add(sleeve(s_ + (e - s_) * .30, s_ + (e - s_) * .84, [r * .84, r * .90, r * .80], r * .16, tone, face=(0, 0, 1), gold=gold), 'arm1.L', mirror=True)
+    m.add(sleeve(e + d * r * .15, w_ - d * r * .12, [r * .74, r * .86, r * .80, r * cuff], r * .18, tone, face=(0, 0, 1), gold=gold, mid=mid), 'arm2.L', mirror=True)
+    el = ball((r * .62, r * .74, r * .62), 14, 8)
+    m.add(icing(el, tone or temper).move(*(e + (0, r * .22, 0))), 'arm2.L', mirror=True)
+    m.add(icing(fist(hand, shut).decimate(850), tone or temper).aim(w_, d, (0, 0, 1)), 'hand.L', mirror=True)
+    if not legs:
+        return
+    h, f = q(HIP), q(FOOT)
+    k = np.array(((HIP[0] + FOOT[0]) / 2, knee, (HIP[1] + FOOT[1]) / 2))
+    l = shoe * bulk
+    m.add(dough(tube([h + (0, 0, l * .4), h, k, f], [l * .55, l * .72, l * .52, l * .42], 14, 4), suit), bones=['leg1.L', 'leg2.L'], power=8, mirror=True)
+    m.add(sleeve(h + (k - h) * .22, h + (k - h) * .82, [l * .92, l * .96, l * .72], l * .13, tone, gold=gold), 'leg1.L', mirror=True)
+    m.add(sleeve(k + (f - k) * .10, f + (0, 0, l * .10), [l * .66, l * .80, l * .62, l * .70], l * .13, tone, gold=gold, mid=mid), 'leg2.L', mirror=True)
+    kn = np.array([(0, .62), (.40, .22), (.34, -.20), (0, -.62), (-.34, -.20), (-.40, .22)]) * l
+    m.add(shell(kn, l * .2, l * .34, l * .12, tone=tone, rings=3, res=2, gold=gold).move(*(k + (0, -l * .55, 0))), 'leg2.L', mirror=True)
+    m.add(sabaton(shoe, tone, gold).move(*f), 'foot.L', mirror=True)
+
+
+def glass_fan(R=.8, a0=10, a1=170, n=6, rows=3, colours=None, dip=.12, seed=3, thick=.03, glow='#c8ff5a', lead='#2c0814', cup=.10, inner=.12, rib=.022):
+    """A round fan or a rose window of boiled sugar in lead, in the XZ plane about the origin. -> (glass, leads). a0..a1 = 0, 360 closes it."""
+    a0, a1, per, res = math.radians(a0), math.radians(a1), 5, 6
+    rnd, C = np.random.RandomState(seed), colours or [('#3f6a12', '#c8f04a')]
+    A_ = np.linspace(a0, a1, n * per + 1)
+    f = np.abs(((A_ - a0) / (a1 - a0) * n) % 1 - .5) * 2
+    edge = R * (1 - dip * (1 - f) ** .7)
+    pts, own = [], []
+    for u in np.linspace(inner, 1, res + 1):
+        pts.append(np.column_stack([edge * u * np.cos(A_), cup * R * u * u - .03 * (1 - f) * u, edge * u * np.sin(A_)]))
+        own.append(pts[-1][:, [0, 2]])
+    g = loft(pts, thick=thick, sharp=180)
+    g.p0 = g.v.copy()
+    ro = np.linspace(inner, 1, rows + 1)
+
+    def fn(t):
+        q, a = np.hypot(t.x, t.z), (np.arctan2(t.z, t.x) - a0) % (2 * np.pi) + a0
+        k = (a - a0) / (a1 - a0) * n
+        i = np.clip(np.floor(k), 0, n - 1).astype(int)
+        w = np.abs(k % 1 - .5) * 2
+        s = q / (R * (1 - dip * (1 - w) ** .7))
+        j = np.clip(np.searchsorted(ro, s) - 1, 0, rows - 1)
+        d = np.minimum((1 - w) * q * (a1 - a0) / n / 2, np.minimum(s - ro[j], ro[j + 1] - s) * R)
+        c = (i * 2 + j * 3 + (i * j) % 2) % len(C)
+        dark, bright = np.array([rgb(x[0]) for x in C])[c], np.array([rgb(x[1]) for x in C])[c]
+        v = smoothstep(d, 0, R / rows * .32)[:, None]
+        t.paint(lead).paint((dark * (1 - v) + bright * v).astype(np.float32), t.soft(d - .012, .004))
+    rb = join([tube([(R * inner * .3 * math.cos(a), -.0, R * inner * .3 * math.sin(a)), (R * .55 * math.cos(a), cup * R * .30, R * .55 * math.sin(a)), (R * .985 * math.cos(a), cup * R * .98, R * .985 * math.sin(a))], [rib * 1.3, rib, 0], 7, 3, sharp=180)
+               for a in np.linspace(a0, a1, n + 1)[:n if a1 - a0 > 6.2 else n + 1]])
+    return g.paint('#ffffff').use('glow:' + glow).surface('smooth').brush(fn), icing(rb, lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#2c0c14'), (.2, '#5c2228'), (.8, '#a4584a')])))

@@ -19,12 +19,12 @@ a sheet of paper), a face that is a mask or painted like one, and nothing else i
 | --- | --- | --- | --- | --- |
 | chochinra | small, 3 | paper lantern with a torn mouth | ranged, wall | itself, new body |
 | kasaguro | small, 4 | umbrella ronin: cone hat, two lights, one long blade, a war umbrella as shield | melee, quick | itself, new body |
-| sarakappa | small, 4 | river warrior: beak helm with the dish, shell armour, forked spear | melee, tough | tanukage |
+| sarakappa | small, 4 | the river itself: one great wave curled like a hood, claws of foam, the dish on its crest, a forked spear beside it | melee, tough | tanukage |
 | shizuren | medium, 5 | masked lady in a long painted robe, one blade | melee | itself, new body |
 | kurohane | medium, 5 | crow monk with cloak wings and ringed staff | melee, leaps | hayabane |
 | origamune | medium, 6 | dragon folded from one long sheet of paper | ranged | gekkora |
 | kohakura | boss, 7 | fox with nine tails, an evening sea on each | ranged | corvaine |
-| onibara | boss, 8 | horned warlord, closed helm, white mane, coat to the ground, one colossal blade on his shoulder | melee | itself, new body |
+| onibara | boss, 8 | empty war armour round one tall flame, horns wider than the shoulders, a colossal blade nobody holds | melee | itself, new body |
 | shikigon | fusion, 8 | veiled giant: wide hat with the new moon, nobody behind the veil, one moon glaive | melee | itself, new body |
 
 Still without a follower, better out of the deck or repainted later: inkit, kagerune.
