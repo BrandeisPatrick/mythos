@@ -429,12 +429,16 @@ function still() {
 let chance = null; // { when, z, t, may, i: the card looked at, ok(zone or null) }
 const decide = () => new Promise((ok) => { ready_(false); chance = { ...d.ask, i: d.ask.may[0], pay: false, ok: (z, id) => { chance = null; $('banner').replaceChildren(); ok([z, id]); } }; if (chance.kind) { const f = spellFace(chance.kind, 1 - ME), c = { p: 1 - ME, card: { type: 'spell', kind: chance.kind } }; f.onclick = () => see(c); $('banner').replaceChildren(f); } else if (chance.when === 'fall' && felled) { const f = face(felled, 1 - ME), c = { p: 1 - ME, card: felled }; f.onclick = () => see(c); $('banner').replaceChildren(f); } draw(); }); // the card in question, or whoever felled your hero, stays in sight
 let felled = null;
-// Several could come from the deck or the graveyard: one touch chooses who. This question cannot be put away.
+// Several could come from the deck or the graveyard: one touch shows, the next chooses. This question cannot be put away.
 const choosing = () => $('pile').classList.contains('elect');
 const elect = (ids, say) => new Promise((ok) => { ready_(false);
   const q = d.side[ME], l = ids.map((id) => [...q.deck, ...q.grave].find((c) => c.id === id)).filter((c, i, a) => c && a.findIndex((x) => x.slug === c.slug) === i);
   if (look) see(null); $('log').hidden = true; $('whose').replaceChildren(el('b', '', say)); $('cards').classList.remove('none'); $('pile').style.setProperty('--f', DECK[names[ME]][0]);
-  $('cards').replaceChildren(...l.map((c) => { const b = el('button'); b.append(face(c, ME)); b.setAttribute('aria-label', d.cards[c.slug].name); b.onclick = () => { $('pile').classList.remove('elect'); $('pile').hidden = true; ok([null, c.id]); }; return b; }));
+  $('cards').replaceChildren(...l.map((c) => { const b = el('button'); b.append(face(c, ME)); b.setAttribute('aria-label', d.cards[c.slug].name); b.append(el('i', 'go', say === 'Draft one' ? 'Draft' : 'Call'));
+    b.onclick = () => { // the first touch shows what this one does, the second takes it
+      if (b.getAttribute('aria-pressed') !== 'true') { for (const x of $('cards').children) x.setAttribute('aria-pressed', x === b); $('does').textContent = EFFECTS[c.slug] ? own(c.slug) : 'No effect.'; return; }
+      $('pile').classList.remove('elect'); $('pile').hidden = true; ok([null, c.id]); };
+    return b; })); $('does').textContent = '';
   $('pile').classList.add('elect'); $('pile').hidden = false; $('cards').tabIndex = -1; $('cards').focus({ preventScroll: true });
 });
 async function replies(g) {
@@ -723,20 +727,20 @@ function tiles() {
   const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0], started = [...l, ...Object.values(decks).flat()].find((x) => EFFECTS[x.slug]?.when === 'main') ?? mid;
   const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, pic = (x, cls = '') => { const i = new Image(); i.alt = ''; i.className = `pic ${cls}`; i.src = `${BASE}${x.slug}/${x.card}`; return i; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
   const T = [
-    [[c(small), ic('to'), pic(small)], 'You may summon one monster each turn.'],
-    [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'Levels 1 to 4 are small and free. Levels 5 and 6 cost one of your monsters, 7 and up cost two.'],
-    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−4', 'red')], 'Higher ATK wins. The difference is lost as life.'],
-    [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender, DEF counts. Only an attack that fails costs life.'],
-    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−19', 'red')], 'No monster in the way? Attack the rival directly.'],
-    [[sg('Turn 1'), ic('atk'), ic('x'), el('span', 'gap'), cardBack(), sg('0', 'red')], 'No battle in the very first turn. Whoever cannot draw a card loses.'],
-    [[spellCard(spellOf('burn')), el('span', 'gap'), cardBack(), ic('to'), spellCard(spellOf('mirror'))], 'Play a spell, or set it. When the rival attacks, summons or plays a spell, you may open a set card.'],
-    [[c(started), ic('to'), ic('spark')], 'Some monsters have a power you start yourself, once a turn. It has a price.'],
-    [[pic(small, 'mini'), sg('0'), ic('to'), ic('hand'), sg('+2')], 'You start a turn with no monster and the rival has one: draw two cards instead of one.'],
-    [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
+    [[c(small), ic('to'), pic(small)], 'One new monster each turn.'],
+    [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'The coin is the price: that many of your monsters.'],
+    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−400', 'red')], 'The higher attack wins. The difference is lost as life.'],
+    [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender the shield counts.'],
+    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−1900', 'red')], 'Nobody in the way? Hit the rival.'],
+    [[sg('Turn 1'), ic('atk'), ic('x'), el('span', 'gap'), cardBack(), sg('0', 'red')], 'No attack in the first turn. No card left to draw: lost.'],
+    [[spellCard(spellOf('burn')), el('span', 'gap'), cardBack(), ic('to'), spellCard(spellOf('mirror'))], 'Play a spell, or set it and open it when the rival acts.'],
+    [[c(started), ic('to'), ic('spark')], 'Some have a power: once a turn, for a price.'],
+    [[pic(small, 'mini'), sg('0'), ic('to'), ic('hand'), sg('+2')], 'No monster of yours against one of theirs: draw two.'],
+    [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own spell works while it lies on the table.'],
   ];
-  const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) T.splice(2, 0, [[pic(small, 'mini'), ic('to'), c(more[0])], 'A spell gives your hero another form. The ones he can take now are lit in the row beside the table.']);
-  if (both?.needs) { const [r_, g_] = both.needs.map((n) => l.find((c) => c.slug === n) ?? small); T.splice(2, 0, [[pic(r_, 'mini'), sg('+'), pic(g_, 'mini'), ic('to'), c(both)], 'These two become one. When both are there they glow, and the golden card is ready: one tap does it.']); } else if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
-  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 80 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
+  const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) T.splice(2, 0, [[pic(small, 'mini'), ic('to'), c(more[0])], 'A spell gives your hero another form.']);
+  if (both?.needs) { const [r_, g_] = both.needs.map((n) => l.find((c) => c.slug === n) ?? small); T.splice(2, 0, [[pic(r_, 'mini'), sg('+'), pic(g_, 'mini'), ic('to'), c(both)], 'These two become one: tap the golden card.']); } else if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], 'Two of yours become one: tap the golden card.']); }
+  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 to 0. Tap any card to read it.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.
 // Small ones in both hands and in the next two draws; bigger ones once their tributes stand there; the fused one once two stand there that could become it. Against a friend only what you may know: your hand, and which small ones the decks hold.

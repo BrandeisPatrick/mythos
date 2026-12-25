@@ -182,15 +182,13 @@ Most monsters have a new look (`blender/decks/_JUDGE.md`). Every deck renews its
 - The owner's taste: one clear thing, few parts, dark and calm, one light in the colour of the deck, no toy figures, no crowd.
 - Judge drafts at 58 x 66 px next to the old picture. At most three drafts per picture, then the finished one at 700 x 800.
 
-## The printed card
+## The card and the interface
 
-`blender/press.py` photographs the frames, `viewer/print.js` says what stands where, `viewer/cards.css` and `game/cards.js` print it (in the hand and on the table). What a card carries, from top to bottom:
+There are two kinds of card, monster and spell, and nothing on them has to be decoded. `viewer/print.js` says what stands where, `viewer/cards.css` and `game/cards.js` print it (in the hand and on the table).
 
-- the seal of its element or kind, and its name in small capitals (Alegreya SC);
-- the stones of its level along the bow of the window. With a great monster they slide away from its head (`side` in `tools/pack.py`);
-- the picture: nearly the whole monster, only the tips of wings and tails may leave the window;
-- the line of its type in the colour of the deck ("Dragon · Effect"), and the crest of the deck in metal;
-- an engraved box over a faint crest: in the hand one word in large letters, below it the full sentence in small print; where the card is read, the sentence with its moment in dark red and its numbers bold. A monster that simply fights tells a line of its tale in italics;
-- its values with sword and shield; its number, the stamp of its rarity, and a small seal of foil.
+- The picture fills the card: a painting by `blender/paint.py` (`<slug>_pic.webp`). The whole body is in it. What is known by its shape (a dish, a knot) stands upright, seen a little from above; corrections for single monsters stand in `blender/paint.json`.
+- A flat frame, gold for a monster, green for a spell. The name, only where the card is large.
+- A red label with the attack, a blue one with the defence, in full hundreds (2900). A coin with the number of monsters it costs.
+- What it does stands beside the card in one plain sentence when it is touched.
 
-Do not add more ornaments: a critic called the density right. Text never touches the engraved line.
+The interface (`game/skin.css`) is clear glass that bends the light at its rim, with flat signs of one colour (`tools/icons.mjs` draws them into `viewer/icons.css`). On the table they are white; a sheet that is read is frosted white with dark ink. The only other colour is the deck's own, on the one thing you would do now. A weak phone gets darker glass without blur (`data-tier`).

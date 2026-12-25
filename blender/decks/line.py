@@ -237,7 +237,7 @@ class Line(Topo):
             q = dict(rot=tuple(math.degrees(a) for a in e), loc=tuple(P[k] - P0[k]))
             if thick is not None:
                 z = float(np.asarray(thick).flat[k] if np.ndim(thick) else thick)
-                q['scale'] = (z, 1., z)
+                q['scale'] = (z, min(1., z / .1), z)                       # an end that runs out is shorter as well, or a sliver of the bent tube stays
             out[f'{nm}{k}'] = q
         return out
 

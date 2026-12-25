@@ -1,6 +1,6 @@
-"""Card pictures of the deck Topology with its present dragons (Renewal in ART.md), and the shared Vault of Ages.
+"""Card pictures of the deck Topology with the dragons of the ladder (decks/line.py), and the shared Vault of Ages.
   /opt/blender-venv/bin/python blender/art.py field_topology [...] [draft=1 out=build/art]
-Dark and calm: one dragon, one light in mint, the white hall only as a pale violet place behind."""
+Dark and calm: seen from above like the table, so that every loop can be counted; one light in mint, one idea in each."""
 import math
 
 import art_next  # noqa: F401  (loaded first, so that the pictures below win)
@@ -16,46 +16,38 @@ V3 = Vector
 CALM = dict(finish=.8, vignette=.42, contrast=1.06, bloom=.34)
 
 
+def lit(at, k=1.0):
+    """One soft key, a violet edge from behind, a breath of mint: the same light for all three, so that the loops stand out by their own shadow."""
+    x, y, z = at
+    lamp('AREA', (x - 3.2 * k, y - 4.2 * k, z + 5.2 * k), '#fff4ee', 4.6 * k * k, to=at, size=1.5 * k)
+    for s, c, p in ((1, '#a78cff', 26), (-1, '#8f7cff', 18)): lamp('SPOT', (x + s * 4.2 * k, y + 4.4 * k, z + 3.8 * k), c, p * k * k, to=at, size=.5, angle=60)
+
+
 @art
 def field_topology():
-    """Hallowed Ground: small Catenyx coils up in the hall; behind it, as large as the sky, the hall's own light is knotted into Nodurath."""
-    scene('topology', sky=.34, dark=.42); GRADE.update(CALM)
-    camera((-.4, -8.6, 1.0), (.35, 0, 3.9), lens=27, focus=(-1.0, -4.2, 1.6), f=9)
-    h = cast('catenyx', 'idle', .6, face=26, size=.84, glow=1.4); stand(h, .35, -4.3, .30)
-    b = cast('nodurath', 'attack', .80, face=-14, size=4.4, tilt=(48, 0)); shape(b, '#5a3fd0', '#f1ebff', eyes='#7dffd8', eye_power=5, p=1.5, power=.95, alpha=.9); stand(b, 1.7, 16, 3.5)
-    halo((2.5, 24, 8.5), 13, '#8f78f0', .5, 1.8)
-    lamp('AREA', (-4.5, -7.5, 4.6), '#fff4ee', 5.5, to=(.3, -4.2, 1.8), size=1.8); lamp('AREA', (2.2, -2.2, 3.8), '#7dffd8', 5, to=(-.6, -4.2, 1.8), size=1); lamp('SPOT', (-3.5, 1, 6), '#c8b4ff', 26, to=(-.8, -4.2, 1.8), size=.4, angle=45)
-    frame(.05)
+    """Hallowed Ground: the hall itself, and in its middle Nodurath rests, the greatest knot, round the light that belongs to the place."""
+    scene('topology', sky=.40, dark=.50); GRADE.update(CALM); camera((0, -10.6, 7.0), (0, 0, 1.75), lens=36, focus=(0, -.6, 1.6), f=9)
+    h = cast('nodurath', 'idle', 0, face=0, size=1.0, glow=1.3); stand(h, 0, 0, 0)
+    halo((0, 3.4, 2.2), 5.2, '#8f78f0', .45, 1.8); lit((0, 0, 1.4), 1.35); lamp('POINT', (0, -.2, 1.3), '#5dffd0', 1.6, size=.4)
+    frame(.03, zoom=1.16)
 
 
 @art
 def way_topology():
-    """Unbroken Line: two of them side by side, and one line of light is threaded through both knots and through the crest between them."""
-    scene('topology', sky=.26, dark=.34, at=(4, 6, -1.4)); GRADE.update(CALM); camera((-.5, -6.2, 1.55), (.1, 0, 2.0), lens=36, focus=(0, -.4, 1.9), f=6)
-    badge('topology', (.10, -1.0, 1.30), .80, face=-6, tilt=-4, spin=0, glow=.14)
-    for s, x, y, z, t, f, k in (('trefyrn', -1.22, .75, 1.72, .10, 30, .66), ('trefyrn', 1.42, 1.15, 1.80, .45, 22, .70)):
-        stand(cast(s, 'idle', t, face=f, size=k, glow=1.2), x, y, z)
-    p = curve([(-4.6, 1.6, 2.2), (-1.9, .95, 2.75), (-1.05, .35, 2.45), (-.45, -.75, 1.55), (.1, -1.16, 1.30), (.70, -.6, 1.60), (1.25, .60, 2.55), (2.1, 1.35, 3.0), (4.8, 2.4, 2.7)], 90)
-    for r, cc, pw, al in ((.045, '#eafffa', 5, 1), (.11, '#3dffc0', 3, .7), (.24, '#24d0a8', 1.5, .28)): bare(tube(p, r, shine(cc, pw, al), 14))
-    lamp('AREA', (-3.6, -5, 4.8), '#fff4ee', 4.2, to=(0, 0, 2.2), size=1.8); lamp('SPOT', (3.6, 5, 6.5), '#b8a0ff', 40, to=(.2, .6, 2.2), size=.4, angle=50); lamp('SPOT', (-4, 4.6, 6), '#b8a0ff', 30, to=(-.8, .4, 2.2), size=.4, angle=50)
-    [lamp('POINT', q, '#5dffd0', .7, size=.3) for q in ((-1.6, -1.2, 1.5), (1.7, -.6, 1.7))]
-    frame(.10)
-
-
-VICTIM = ('ashkarion', 'attack', .5, 28)
+    """Unbroken Line: one is untied. The two rings of Catenyx slide out of each other, the line opens, and where they were joined there is light."""
+    scene('topology', sky=.24, dark=.30); GRADE.update(CALM); camera((0, -6.6, 5.6), (0, 0, .95), lens=36, focus=(0, -.3, 1.0), f=8)
+    h = cast('catenyx', 'untie', 1.04, face=0, size=1.25, glow=1.4); stand(h, 0, 0, 0)
+    halo((.05, .9, 1.0), 1.1, '#3dffc0', .7, 2.2); lit((0, 0, 1.0)); lamp('POINT', (0, -.3, 1.2), '#5dffd0', .8, size=.25)
+    frame(.06, zoom=1.32)
 
 
 @art
 def sign_topology():
-    """Inside Out: the one-sided band sinks over the rival's crimson dragon knight; what it has passed is turned inside out, light is dark. Trefyrn looks on from above."""
-    # The two halves are never exactly alike in size: rays would skip the one behind the other.
-    scene('topology', sky=.26, dark=.32, at=(-3, 8, -1.2)); GRADE.update(CALM); camera((.5, -5.2, 1.10), (.12, 0, 1.95), lens=36, focus=(0, -.2, 1.9), f=6, roll=4)
-    s, c, t, f = VICTIM; at, n = V3((-.40, 0, 1.45)), Euler((math.radians(18), 0, math.radians(-42))).to_matrix() @ V3((0, 0, 1))
-    a, b = (cast(s, c, t, face=f, size=k, glow=.5, dark=1.0) for k in (.84, .849)); own(a); own(b); [stand(q, -.45, .0, -.45) for q in (a, b)]; halve(a, at, -n, '#7dffd8', 1.6); turned_out(b); halve(b, at, n, '#d8fff2', .6)
-    loop(at, 1.45, .17, .05, face=-42, tilt=18, mat=netted('#7dffd8', '#eafffa', .5, glow='#3dffc0', power=1.5)); lamp('POINT', at + V3((0, -1.2, .1)), '#7dffd8', .35, size=.4)
-    h = cast('trefyrn', 'idle', .1, face=-24, size=.80, glow=1.4); stand(h, 1.80, 3.4, 2.95)
-    lamp('AREA', (-3.5, -4.5, 4.0), '#fff0e4', 3.2, to=(-.1, 0, 1.0), size=1.6); lamp('SPOT', (3.2, 5.2, 6.5), '#b8a0ff', 40, to=(.6, 1, 2.6), size=.4, angle=55); lamp('SPOT', (-3.8, 4.4, 6), '#b8a0ff', 9, to=(-.3, 0, 2), size=.4, angle=50); lamp('AREA', (3.4, -2.6, 4.2), '#e8dcff', 4, to=(1.6, 2.4, 3.4), size=1.4)
-    frame(.08)
+    """Loose Ends: two dragons with one loop each, side by side, close enough to be tied."""
+    scene('topology', sky=.24, dark=.30); GRADE.update(CALM); camera((0, -6.6, 5.6), (0, 0, .95), lens=36, focus=(0, -.3, 1.0), f=8)
+    for s, x, y in (('torulon', -1.16, .25), ('strophane', 1.16, -.15)): stand(cast(s, 'idle', 0, face=0, size=.92, tilt=(12, 0), glow=1.4), x, y, .25)
+    lit((0, 0, 1.2))
+    frame(.10, zoom=1.36)
 
 
 @art

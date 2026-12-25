@@ -1277,6 +1277,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The steps are in tier.js. composer.readBuffer is the one buffer that the scene is drawn into.
   function thrift(n) {
     const q = STEPS[n], b = composer.readBuffer, k = q.smooth ? T.samples : T.samples > 2 ? 2 : 0; spare = n; bloom.enabled = T.glow && !!q.glow; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = q.specks > 0;
+    document.documentElement.dataset.tier = T.tier === 'weak' || n > 1 ? 'weak' : T.tier; // the glass of the keys blurs what lies behind only where that is cheap (skin.css)
     shots = q.shots; if (q.sharp !== sharp) { sharp = q.sharp; scale(); }
   }
   // Another tier while the game runs, chosen in the settings: the picture changes at once, bodies and pictures from the next monster on.

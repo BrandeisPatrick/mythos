@@ -8,12 +8,11 @@ const root = path.resolve(import.meta.dirname, '..'), o = { out: 'build/ui', siz
 const s = await serve(), b = await browser(), errs = [], only = o.only ? o.only.split(',') : null; fs.mkdirSync(path.join(root, o.out), { recursive: true });
 for (const size of o.sizes.split(',')) {
   const [w, h] = size.split('x').map(Number), phone = Math.min(w, h) < 600;
-  const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone }), p = await c.newPage(); p.setDefaultTimeout(60000);
+  const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +(o.scale ?? 1), hasTouch: phone, isMobile: phone }), p = await c.newPage(); p.setDefaultTimeout(60000);
   p.on('pageerror', (e) => errs.push(`${size} ${e.message}`));
   await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
   await p.addInitScript(() => { localStorage['mythos-cam'] ??= 'board'; localStorage['mythos-gfx'] ??= 'low'; });
-  if (o.skin) await p.addInitScript((k) => addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.skin = k; }), o.skin);
-  const want = (n) => !only || only.includes(n), shot = async (n, ms = 350) => { if (!want(n)) return; await p.waitForTimeout(ms); await p.screenshot({ path: path.join(root, o.out, `${size}_${n}.jpg`), type: 'jpeg', quality: 82 }); console.log(size, n); };
+  const want = (n) => !only || only.includes(n), shot = async (n, ms = 350) => { if (!want(n) && !want(n.replace(/2$/, ''))) return; if (o.glass) await p.evaluate(() => { document.documentElement.dataset.tier = 'strong'; }); await p.waitForTimeout(ms); await p.screenshot({ path: path.join(root, o.out, `${size}_${n}.jpg`), type: 'jpeg', quality: 82 }); console.log(size, n); };
   const load = async (q = '') => { if (/index/.test(p.url())) await p.evaluate(() => { location.hash = ''; }); await p.goto(`${s.url}/index.html${q}`); await p.reload(); await p.waitForFunction(() => window.game && window.load?.over !== false); };
   const show = (id, yes) => p.evaluate(([id, yes]) => { document.getElementById(id).hidden = !yes; }, [id, yes]);
   try {
@@ -36,6 +35,8 @@ for (const size of o.sizes.split(',')) {
       d.side[0].back[3] = { type: 'spell', kind: 'mirror', id: 803 }; for (const x of d.side) { x.back[4] = { type: 'spell', kind: 'way', id: 704, up: true }; x.grave.push({ type: 'monster', slug: mine[2].slug, id: 801 }, { type: 'spell', kind: 'burn', id: 802 }, { type: 'monster', slug: foe[3].slug, id: 804 }); } d.side[0].hand.splice(0, 9, { type: 'monster', slug: mine[0].slug, id: 700 }, { type: 'monster', slug: mine.at(-2).slug, id: 701 }, { type: 'spell', kind: 'mend', id: 702 }, { type: 'spell', kind: 'smite', id: 703 }, { type: 'monster', slug: mine[3].slug, id: 705 }); game.draw();
     }, [o.deck, o.foe]);
     if (['duel', 'hand', 'pick', 'look'].some(want)) { await p.waitForFunction(() => game.world.field.flat().filter(Boolean).every((x) => x.m || x.hidden)).catch(() => {}); await p.waitForTimeout(3000); }
+    if (want('draft') && await p.isVisible('#pile.elect')) { await shot('draft', 600); await p.click('#cards button:nth-child(2)'); await shot('draft2', 500); }
+    if (await p.isVisible('#pile.elect')) { for (let i = 0; i < 2; i++) if (await p.isVisible('#pile.elect')) await p.click('#cards button'); await p.waitForTimeout(900); }
     await shot('duel');
     if (want('hand')) { await p.click('#hand [data-id="700"]'); await shot('hand', 700); }
     if (want('large')) { await p.evaluate(() => { const b = document.querySelector('#hand [data-id="701"]'); b.click(); }); await p.waitForTimeout(300); await p.click('#big .card'); await shot('large', 700); await p.click('#large'); }
