@@ -13,7 +13,7 @@ import { BASE, GROUNDS, DECK } from '../viewer/look.js';
 import { createCards, THICK } from './cards.js';
 import { createSeals } from './seals.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
-import { quicken } from './life.js';
+import { quicken, parting } from './life.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
@@ -58,7 +58,7 @@ float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 // Drawn like an animated film: light falls in a clear step, not in a slow grey fade; shadows keep their colour; a bright edge towards the light; a fine line of ink outside.
 const LIGHTS = THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = mix(smoothstep(.04, .3, dotNL) * (.74 + .26 * dotNL), dotNL, uSoft) * directLight.color;');
 const tone = { uKey: { value: new THREE.Color('#fff') }, uShade: { value: new THREE.Color('#556') } }; // light and shadow of the ground, set in setGround
-const RICH = { Tech: [1.75, 0.2], Myth: [1.12, 0.75] }; // colour strength of pale parts, and how deep metal is: steel keeps its blue, gold its depth
+const RICH = { Tech: [1.75, 0.2, 0.045], Myth: [1.12, 0.75, 0] }; // colour strength of pale parts; how deep metal is; cool light on black armour: steel keeps its blue, gold its depth, black its shape
 const FILM = (metal) => `{ vec3 n = normalize(normal), eye = normalize(vViewPosition), paint = diffuseColor.rgb; ${metal ? 'vec3 deep = mix(vec3(1.), paint / max(max(paint.r, max(paint.g, paint.b)), .05), uRich.y); paint *= deep; outgoingLight *= deep;' : ''} paint *= mix(1., .74, smoothstep(.45, .95, dot(paint, vec3(.3, .59, .11)))); // white cloth keeps its folds
        float side = 1. - clamp(dot(eye, n), 0., 1.), high = smoothstep(-.1, .55, vAt.y / uTall);
       float d = dot(n, normalize(vec3(-.5, .62, .6))), step1 = smoothstep(.02, .2, d), step2 = smoothstep(.55, .95, d);
@@ -66,6 +66,7 @@ const FILM = (metal) => `{ vec3 n = normalize(normal), eye = normalize(vViewPosi
       vec3 shine = min(reflectedLight.directSpecular * .5 + reflectedLight.indirectSpecular * .55, vec3(.8));
       outgoingLight = ${metal ? 'mix(outgoingLight * (.55 + .5 * step1), paint * mix(shade, uKey * 1.25, step1), .45)' : 'film + shine + totalEmissiveRadiance'};
       float rim = smoothstep(.66, .8, side) * smoothstep(-.1, .5, n.y * .7 + n.x * .5); outgoingLight += (paint * .8 + .12) * uKey * rim * .55;
+      outgoingLight += uRich.z * vec3(.62, .92, 1.35) * (.25 + .75 * step1 + .6 * step2) * (1. - smoothstep(0., .3, max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b))));
       float most = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), pale = 1. - smoothstep(.1, .7, 1. - min(outgoingLight.r, min(outgoingLight.g, outgoingLight.b)) / max(most, .001));
       outgoingLight = max(vec3(0.), mix(vec3(dot(outgoingLight, vec3(.3, .59, .11))), outgoingLight, mix(1., uRich.x, pale))); }`;
 const pixel = { value: new THREE.Vector2() }; // the width of the ink line, in clip space
@@ -122,7 +123,7 @@ function dress(o, u, el, dark) {
   const live = !calm && kind !== 'glow' && kind !== 'face', q = o.skeleton?.boneInverses[0]?.elements, fit = { value: (q ? Math.hypot(q[0], q[1], q[2]) : 1) * u.uSize.value };
   o.material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uFit: fit, uTime: time, ...tone, uSoft: { value: 0.6 } });
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `uniform float uSoft; uniform vec2 uRich; uniform vec3 uKey, uShade;\n${LIGHTS}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `uniform float uSoft; uniform vec3 uRich; uniform vec3 uKey, uShade;\n${LIGHTS}`);
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uFit;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBody = position * uFit; vAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade; uniform vec3 uGlow, uHue;\n${NOISE}\nvoid main() { ${THIN}
       float ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3);
@@ -140,7 +141,7 @@ function dress(o, u, el, dark) {
 }
 async function raise(card) {
   const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = scaleOf(card);
-  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uRich: { value: new THREE.Vector2(...(RICH[card.deck] ?? [1, 0])) } }, el = element(card);
+  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uRich: { value: new THREE.Vector3(...(RICH[card.deck] ?? [1, 0, 0])) } }, el = element(card);
   const parts = [], lines = []; body.traverse((o) => { if (o.isMesh) parts.push(o); });
   const dark = shade(u); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) lines.push(ink(o, u)); }
   body.scale.setScalar(k); root.add(body);
@@ -230,6 +231,23 @@ export function createWorld(canvas) {
     }
     return best;
   }
+  // What no better place could avoid, and what slides past on the way there: scenery that stands before those who play the scene parts, and closes again behind them.
+  const hole = { value: [new THREE.Vector4(), new THREE.Vector4()] }, ajar = { value: 0 };
+  let actors = [];
+  function part(dt) {
+    let shut = false; const from = camera.position;
+    if (mode === 'close' && ground) {
+      const x = V().crossVectors(V().subVectors(cam.look, from).setY(0), V(0, 1, 0)).normalize();
+      for (const [i, h] of hole.value.entries()) {
+        const s = actors[i], m = s?.m; if (!m || !s.ready) { if (!s) h.w = 0; continue; }
+        const at = m.heart().setY(m.root.position.y), p = (u, v) => at.clone().addScaledVector(x, u * m.wide * 0.35).setY(at.y + v * m.tall); if (!shut) shut = hidden(from, [p(0, 0.5), p(0, 0.95), p(-1, 0.5), p(1, 0.5), p(0, 0.2)]) > 0;
+        const c = p(0, 0.5).applyMatrix4(camera.matrixWorldInverse); h.set(c.x, c.y, c.z, Math.max(m.tall, m.wide) * 0.7);
+      }
+      if (!shut) for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) for (const w of [-1, 0, 1]) if (from.y + v > 0.5 && ground.block.has(cell(from.x + u, from.y + v, from.z + w))) shut = true; // the camera itself is in something
+    }
+    ajar.value = clamp(ajar.value + (shut ? dt / 0.25 : -dt / 0.5), 0, 1); const open = ajar.value > 0;
+    if (ground && ground.open !== open) { ground.open = open; for (const o of ground.walls) o.material = o.userData.dress[+open]; }
+  }
   // The part of the picture (left, bottom, right, top, -1 to 1) that these points take up from there, and how far away the nearest is.
   const eye = new THREE.PerspectiveCamera();
   function span(c, points) {
@@ -251,11 +269,12 @@ export function createWorld(canvas) {
       o.material = new THREE.MeshBasicMaterial({ map, color: map ? '#fff' : s.color, transparent: s.transparent || s.alphaTest > 0, alphaTest: s.alphaTest, side: s.side });
       o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
     });
-    root.add(gltf.scene); const live = quicken(gltf.scene, info);
+    root.add(gltf.scene); const live = quicken(gltf.scene, info), walls = []; // walls: what can stand before the camera
+    gltf.scene.traverse((o) => { if (!o.isMesh || o.material.transparent || o.material.isShaderMaterial) return; o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).max.y > 0.5) { o.userData.dress = [o.material, parting(o.material, hole, ajar)]; walls.push(o); } });
     // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
     const q = g.getImageData(0, 0, 32, 10).data; let light = 0; for (let i = 0; i < q.length; i += 4) light += (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 255 / (q.length / 4);
-    return { name, info, root, sky, light, env: pmrem.fromEquirectangular(sky).texture, block: solid(root), live };
+    return { name, info, root, sky, light, env: pmrem.fromEquirectangular(sky).texture, block: solid(root), live, walls };
   }
   async function setGround(name) {
     if (asked === name) return; asked = name;
@@ -266,7 +285,7 @@ export function createWorld(canvas) {
     if (asked !== name) { ground = null; return; } // chosen anew while the old one faded
     ground = g; const i = g.info;
     for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, -2)) { // phones have little memory: keep three
-      grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); o.sky.dispose(); o.env.dispose(); }).catch(() => {}); grounds.delete(k);
+      grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); for (const q of x.userData.dress ?? [x.material]) q.dispose(); } }); o.sky.dispose(); o.env.dispose(); }).catch(() => {}); grounds.delete(k);
     }
     scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
     scene.backgroundRotation.y = scene.environmentRotation.y = i.turn ?? 0;
@@ -551,6 +570,7 @@ export function createWorld(canvas) {
 
   // Whoever stands before the scene fades away: all who are nearer to the camera than it and in the picture, and all who cover a part of it. scene: the points of each one who plays in it, way: where somebody comes from.
   function clear(keep, c, scene, way = []) {
+    actors = keep.filter((s) => s?.m);
     const show = [...scene, ...way].map((q) => span(c, q)), near = Math.min(...show.slice(0, scene.length).map((o) => o[4])) - 0.4;
     for (const s of field.flat()) if (s?.m) {
       const o = span(c, block(s.m)), seen = o[4] > 0.1 && o[0] < 1 && o[2] > -1 && o[1] < 1 && o[3] > -1, over = show.some((a) => o[4] < a[4] && Math.min(a[2], o[2]) - Math.max(a[0], o[0]) > 0.02 && Math.min(a[3], o[3]) - Math.max(a[1], o[1]) > 0.02);
@@ -561,7 +581,7 @@ export function createWorld(canvas) {
   // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
   async function triumph(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
-    const m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; go(c, 2.6); await pause(0.45); if (left()) return true;
+    const m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; actors = [s]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; go(c, 2.6); await pause(0.45); if (left()) return true;
     play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
     const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
     await pause(1.5); return true;
@@ -712,7 +732,7 @@ export function createWorld(canvas) {
     const f = calm ? 1 : 1 - Math.exp(-want.quick * dt); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.shake *= Math.exp(-7 * dt);
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
     camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
-    vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
+    part(dt); vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
     canvas.style.opacity = 1 - veil;
   }
   let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
@@ -742,7 +762,7 @@ export function createWorld(canvas) {
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) { const s = PILES.includes(z) ? home0(p, z) : spot(p, z, behindRow), w = CARD[0] / 2 + 0.25, h = CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
-    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; },
+    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, get parted() { return { hole: hole.value, ajar: ajar.value }; }, set onframe(f) { tick = f; },
     run() { if (on) return; on = true; requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; },
     draw() { composer.render(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
