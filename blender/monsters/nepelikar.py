@@ -65,9 +65,24 @@ for q, b in ((1, 'doorL'), (-1, 'doorR')):                                     #
     for i, z in enumerate((.50, .88, 1.26, 1.64, 2.02, 2.40)):
         for a in ((.18, .55) if i % 2 else (.36,)):
             r = RZ(z * KZ) - .08; p = (A_(q * math.sin(a) * r, -math.cos(a) * r, z * KZ) - Hq(q)) @ M_.T + Hq(q); thorn(m, p, M_ @ A_(-q * math.sin(a), math.cos(a), 0), .40, .055, b, **TH)
-for i, z in enumerate((.72, 1.18, 1.64, 2.10, 2.5)):
-    for a in np.radians((180, 132, 228) if i % 2 else (156, 204)):
+for i, z in enumerate((.95, 1.65, 2.35)):
+    for a in np.radians((168, 192)):
         r = RZ(z * KZ) - .08; thorn(m, (math.sin(a) * r, -math.cos(a) * r, z * KZ), (-math.sin(a), math.cos(a), 0), .48, .058, 'body', **TH)
+
+# ---- the back, which its own player sees: two tall splits in the rind, the acid shines out, thorns stand along the seams
+on = lambda b, z, h=0.: A_(math.sin(b) * (RZ(z * KZ) + h), -math.cos(b) * (RZ(z * KZ) + h), z * KZ)
+for s_, q in ((135, 1), (225, -1)):
+    b0 = math.radians(s_); Zs = np.linspace(.42, 2.40, 19); wd = lambda z: .155 * max(math.sin(pi * (z - .42) / 1.98), 0) ** .75 / RZ(z * KZ); bow = lambda z: b0 + q * .10 * math.sin(pi * (z - .42) / 1.98 * 2)
+    G_ = np.array([[on(bow(z) + wd(z) * u, z, .012 + .02 * (1 - u * u)) for u in np.linspace(-1, 1, 7)] for z in Zs])
+    f = [(j * 7 + i, j * 7 + i + 1, j * 7 + i + 8, j * 7 + i + 7) for j in range(18) for i in range(6)]
+    g = Geo(G_.reshape(-1, 3), f, sharp=180)
+    if g.normals()[9 * 7 + 3] @ A_(math.sin(b0), -math.cos(b0), 0) < 0: g.f = [k[::-1] for k in g.f]
+    g.col[:, :3] = mix('#f8ffd0', '#8fdc1e', smoothstep(np.tile(np.abs(np.linspace(-1, 1, 7)), 19), .1, 1.)); m.add(g.use('glow:' + ACID), 'body')
+    E = [on(bow(z) + (wd(z) + .035), z, .02) for z in Zs] + [on(bow(z) - (wd(z) + .035), z, .02) for z in Zs[::-1]]; E.append(E[0])
+    m.add(matt(tube(E, .052, 9, 1, sharp=180)).brush(lambda t: (t.paint('#7a1428').light(.4, smoothstep(t.n[:, 2], -.2, .9), '#f08a4a').shade(.6, smoothstep(np.abs((t.z / .06) % 1 - .5), .3, .5), '#1c0208'))), 'body')
+    for z in (.78, 1.38, 1.98):
+        for u in (1, -1):
+            b = bow(z) + u * (wd(z) + .06); d = A_(math.sin(b), -math.cos(b), 0); thorn(m, on(b, z, .02), unit(d + A_(math.cos(b), math.sin(b), 0) * u * -.55 + UP * .25), .40, .058, 'body', **TH)
 
 # ---- the acid
 m.bone('acid', (0, .05, .22), (0, .05, .5), 'body'); m.bone('glow', (0, .50, 1.2), (0, .50, 1.5), 'body')

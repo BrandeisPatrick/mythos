@@ -34,8 +34,8 @@ m.cap_(cap, m.plate(DK, trim=LINE, tw=.05), nu=20, nv=14)
 # ---- how he kneels; the wings are built round this pose and carried back to where the chest is at rest
 def down(b=0.):
     p = m.kneel(20 + 1.0 * b, 24, 1., 4 - 1.5 * b)
-    x, y, z = p['hips']['loc']; p['hips']['loc'] = (x, y, z + .42 * U)
-    m.place(p, 'leg.R', A(-.42, -1.10, P_['ankle'][2] / U) * U, (-.4, -1, .3), -8); m.place(p, 'leg.L', A(.50, 1.62, .98) * U, (.25, -1, -.55), quat((52, 0, 10)))
+    x, y, z = p['hips']['loc']; p['hips']['loc'] = (x, y, z + .75 * U)
+    m.place(p, 'leg.R', A(-.42, -1.10, P_['ankle'][2] / U) * U, (-.4, -1, .3), -8); m.place(p, 'leg.L', A(.50, 1.62, 1.0) * U, (.25, -1, -.55), quat((52, 0, 10)))
     m.place(p, 'arm.R', m._D(p, 'chest') @ Vector(P_['chest']) + Vector((-1.25, -.95, -.55 + .03 * b)) * U, (-1, .4, -.4))
     p['ar_wingR'] = dict(rot=(0, 0, 0)); p['ar_wingL'] = dict(rot=(0, 0, 0)); return p
 
@@ -71,17 +71,17 @@ def sword_(w, i, n, P, nr, wr, wl):
 ANG[0] = True
 arm_art = m.plate(DK, trim=LINE, tw=.07)
 # the wing that is still up: nine swords like a crest
-root = bk; C = spline(np.array([(-.25, 0, 0), (-1.0, .25, 1.0), (-.95, .4, 2.1), (-.2, .5, 2.7)]), 12); nr = A(.15, -1, .15)
+root = bk; C = spline(np.array([(-.25, 0, 0), (-.85, .25, .75), (-.80, .4, 1.40), (-.15, .5, 1.75)]), 12); nr = A(.15, -1, .15)
 m.shell_('ar_wingR', 'chest', back(blade((C[::3] + root) * U, nr, [(0, .22 * U), (.5, .30 * U), (1, .10 * U)], th=.13 * U, ridge=.12 * U, nu=8, nv=18, art=arm_art)), at=home((root + C[0]) * U), frm=A(-1.6, 1.0, 1.4) * m.H, away=turn_(nr))
 for i in range(9):
-    k = i / 8; d = unit(A(-.95 + .13 * i, .32, .30 + .16 * i)); l = 3.6 + 2.0 * k; q = C[int(round(k * (len(C) - 1)))] + root + unit(nr) * (-.10 - .05 * (i % 2)); w = .36
+    k = i / 8; d = unit(A(-.95 + .13 * i, .32, .42 + .17 * i)); l = 2.7 + 1.0 * k; q = C[int(round(k * (len(C) - 1)))] + root + unit(nr) * (-.10 - .05 * (i % 2)); w = .36
     sword_('ar_wingR', i, 9, [q - d * .15, q + d * l * .5 + unit(nr) * .10, q + d * l], nr, [(0, w * .55 * U), (.08, w * U), (.72, w * .82 * U), (1, .01 * U)], [(0, w * .55 * U), (.08, w * U), (.86, w * .70 * U), (1, .01 * U)])
 # the wing bent forward round him: eight swords that stand with their points in the ground
-J = [bk + A(.25, 0, 0), bk + A(1.5, .1, 1.1), A(2.75, -.45, 5.3), A(2.3, -2.0, 4.0), A(1.2, -2.8, 3.0)]
+J = [bk + A(.25, 0, 0), bk + A(1.25, .1, .85), A(2.25, -.45, 5.4), A(1.95, -1.8, 4.15), A(1.05, -2.45, 3.1)]
 m.shell_('ar_wingL', 'chest', back(blade(np.array(J) * U, A(.7, -.5, .5), [(0, .20 * U), (.45, .32 * U), (1, .06 * U)], th=.14 * U, ridge=.12 * U, nu=8, nv=26, art=arm_art)), at=home(J[0] * U), frm=A(1.8, .8, 1.2) * m.H, away=turn_(A(.7, -.7, .2)))
 D_ = spline(np.array(J[1:]), 12)
 for i in range(8):
-    k = i / 7; a = np.radians(128 - 158 * k); q = A(sin(a) * 3.5 + .1, -cos(a) * 3.3 - .2, .02); nr = unit(A(sin(a), -cos(a), .25)); h = D_[int(k * (len(D_) - 1))] + nr * .06 * (i % 2)
+    k = i / 7; a = np.radians(128 - 158 * k); q = A(sin(a) * 2.75 + .1, -cos(a) * 2.8 - .2, .02); nr = unit(A(sin(a), -cos(a), .25)); h = D_[int(k * (len(D_) - 1))] + nr * .06 * (i % 2)
     sword_('ar_wingL', i, 8, [h, (h + q) / 2 + nr * .28, q], nr, [(0, .20 * U), (.10, .36 * U), (.70, .32 * U), (1, .01 * U)], [(0, .20 * U), (.10, .36 * U), (.84, .27 * U), (1, .01 * U)])
 ANG[0] = False
 m.lines_(); m.ward_(2.0)
