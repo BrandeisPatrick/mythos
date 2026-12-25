@@ -178,13 +178,13 @@ class Quills:
         vs = np.concatenate([[0, .012, .035, .08], np.linspace(.15, 1, s.rows)])
         return s._sheet(qs, ends, vs)
 
-    def finger(s, i, wide=.1, start=.3, lift=0., tip=1., cols=6, rows=12, slim=.62):
+    def finger(s, i, wide=.1, start=.3, lift=0., cols=6, rows=12, slim=.62, prof=None):
         """Quill number i as a blade of its own: broad at first, then suddenly slimmer, with a round tip."""
         fs, vs = np.linspace(0, 1, cols + 1), np.concatenate([[0, .02, .06], np.linspace(.14, .9, rows), [.95, .985, 1]])
         q0 = i + .5
         a = math.radians(float(s.angle(q0)))
         side = np.array([math.cos(a), -math.sin(a), 0])
-        prof = curve([(0, .5), (.12, .95), (.4, 1), (.62, slim * 1.1), (.85, slim), (1, slim * .8)])
+        prof = curve(prof) if prof else curve([(0, .5), (.12, .95), (.4, 1), (.62, slim * 1.1), (.85, slim), (1, slim * .8)])
         L = float(s.len(q0))
 
         def wide_(f, v):
@@ -333,7 +333,7 @@ def coat(spine, back, belly, line, size=.09, show=None, after=None, depth=1., lo
     return fn
 
 
-def eye_paint(iris, axis, pupil=.42, ring=SKY, wide=.78, rim=INK):
+def eye_paint(iris, axis, pupil=.42, ring=SKY, wide=.78, rim=INK, lid=None):
     """Pupil, iris with fine rays, a dark rim, the family's sky-blue ring of bare skin, and a painted spark of light."""
     ax = np.asarray(axis, float) / np.linalg.norm(axis)
 
@@ -355,6 +355,10 @@ def eye_paint(iris, axis, pupil=.42, ring=SKY, wide=.78, rim=INK):
         t.paint('#ffffff', e((.15 - d) * 1.4))
         d = np.hypot(p @ front + .26, p @ up + .26)
         t.paint('#cfe8ff', e((.07 - d) * 1.4) * .8)
+        if lid:                                                                # (colour, height, slope): a lid that falls towards the beak: a stern look
+            inner = -np.sign(ax[0] or 1) * np.array([1., 0, 0])
+            k = p @ up - lid[1] + lid[2] * (p @ inner)
+            t.paint(lid[0], e(k)).paint(rim, e(.05 - np.abs(k)))
     return fn
 
 

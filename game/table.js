@@ -705,7 +705,7 @@ function meters(name) {
 const label = () => { $('play').textContent = !friend ? (saved ? 'Continue' : 'Duel') : asked ? `Join ${asked}` : 'Invite'; $('solo').setAttribute('aria-pressed', !friend); $('friend').setAttribute('aria-pressed', friend); versus(); };
 // The monster stands in the room that the words and the decks leave free.
 function pose() {
-  if (fast || !chosen) return;
+  if (fast || !decks[chosen]) return; // the page may change its size before the decks are there
   const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), row = at('decks'), W = innerWidth, H = innerHeight;
   const room = W > H ? [H * 0.06, W * 0.03, Math.min(H * 0.5, Math.max(H * 0.05, H - row.top + 8)), Math.min(W * 0.5, hero.right + 12)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.05, Math.min(H * 0.62, H - Math.min(hero.top, row.top) + 10), W * 0.05];
   standIn(star(chosen), room, world.show(star(chosen), room));

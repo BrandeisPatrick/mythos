@@ -41,27 +41,24 @@ def cabpaint(t):
     black(t, rim.clip(0, 1), .004)
     # the cream band that runs round the cab under the glass, wider to the back, and the word on it
     s = np.where(np.abs(t.n[:, 0]) > .55, (t.y + 2.1) / 1.7, 0)
-    k = t.band(t.z, 1.575, .03)
-    cream(t, k)
     # the face is cream, swept back over the cheeks to the arches, with a dark line round it
     a = np.where(np.abs(t.x) > 1.0, np.clip(t.y + 1.98, 0, 9), 0)
     e = 1.515 - np.maximum(a - .10, 0) * .62
     face_ = t.soft(e - t.z)
-    t.paint('#3a060c', t.soft(e + .022 - t.z)); cream(t, face_)
-    t.shade(.5, face_ * smoothstep(t.hollow, .2, .8), '#8a4a3a')
+    t.paint(WHITE, t.soft(e + .026 - t.z)); black(t, face_)
     black(t, f.poly([(-.92, .9), (.92, .9), (.84, 1.155), (-.84, 1.155)]))
     # door
     panel(t, side.ink([[(-1.62, 1.36), (-1.56, 1.60)], [(-.66, 2.34), (-.66, .9)], [(-1.24, 2.34), (-.66, 2.34)]], .016))
-    t.paint(CREAM, side.ink([[(-.80, 1.40), (-.70, 1.40)]], .035))
-    cream(t, side.text('TORVANE', (-.92, 1.45), .095, .075))
+    t.paint(WHITE, side.ink([[(-.80, 1.40), (-.70, 1.40)]], .035))
+    black(t, side.text('TORVANE', (-.92, 1.45), .095, .075))
     b = view(t, 'back')
     vents(t, b, (0, 2.05), 5, .9, .045, .10)
-    cream(t, b.text('REDLINE', (0, 1.62), .16, .15))
+    black(t, b.text('REDLINE', (0, 1.62), .16, .15))
     # roof: number and chequers, seen from above
     chequers(t, deck, -.26, .11, 2, smoothstep(t.n[:, 2], .5, .7))
     roundel(t, hood, (0, .10), .40, c.number)
     for x in (.62, -.62):
-        cream(t, t.band(t.x, x, .10) * smoothstep(t.n[:, 2], .5, .7) * t.soft(-.72 - t.y))
+        black(t, t.band(t.x, x, .10) * smoothstep(t.n[:, 2], .5, .7) * t.soft(-.72 - t.y))
     c.socket(t, .03)
 
 
@@ -74,7 +71,7 @@ vis = c.shell(lambda y: [(.98, 2.20), (1.0, 2.26), (.92, 2.33), (.5, 2.37), (0, 
 def visor(t):
     lacquer(t, 2.0, 2.4)
     V = view(t, 'hood', -1.80)
-    cream(t, V.text('REDLINE', (0, .02), .15, .15))
+    black(t, V.text('REDLINE', (0, .02), .15, .15))
     black(t, smoothstep(-t.n[:, 2], .1, .3))
 
 
@@ -96,7 +93,7 @@ c.jaw(-1.55, .92, 24)
 def bump(t):
     lacquer(t, .3, .9)
     f = view(t, 'face')
-    black(t, t.soft(.46 - t.z)); cream(t, t.band(t.z, .475, .028) * (t.n[:, 1] < .3))
+    black(t, t.soft(.46 - t.z)); white(t, t.band(t.z, .475, .028) * (t.n[:, 1] < .3))
     t.paint('#1c0508', t.soft(t.n[:, 2] - .5, .05) * t.soft(.92 - np.abs(t.x)) * t.soft(t.y + 2.22) + smoothstep(t.n[:, 1], .1, .3) * (t.z > .5))
     chequers(t, f, .64, .085, 2, t.soft(.40 - np.abs(t.x)))
     for q in (1, -1):                                                         # fog lamps, painted
@@ -130,19 +127,19 @@ def tailpaint(t):
     lacquer(t, .5, 1.5)
     side, deck = view(t, 'side'), view(t, 'deck', 1.36)
     b = t.soft(.68 - t.z) * smoothstep(np.abs(t.n[:, 0]), .2, .4)
-    black(t, b); cream(t, t.band(t.z, .70, .026) * smoothstep(np.abs(t.n[:, 0]), .3, .5))
+    black(t, b); white(t, t.band(t.z, .70, .026) * smoothstep(np.abs(t.n[:, 0]), .3, .5))
     roundel(t, side, (.20, .925), .20, c.number)
     k = side.poly([(-.44, .72), (-.24, .72), (.06, 1.16), (-.14, 1.16)]) + side.poly([(-.17, .72), (-.09, .72), (.21, 1.16), (.13, 1.16)])
     # deck: black plate in the hollow with the word, chequers across the end
     top = smoothstep(t.n[:, 2], .5, .7)
     pl = t.soft(.62 - np.abs(t.x)) * t.soft(t.y - .10) * t.soft(1.78 - t.y) * top
     carbon(t, pl, .07)
-    cream(t, deck.text('REDLINE', (0, .30), .26, .13))
-    cream(t, deck.ink([[(-.50, .03), (.50, .03)], [(-.50, .57), (.50, .57)]], .03))
+    white(t, deck.text('REDLINE', (0, .30), .26, .13))
+    white(t, deck.ink([[(-.50, .03), (.50, .03)], [(-.50, .57), (.50, .57)]], .03))
     chequers(t, deck, -.62, .115, 2, top * t.soft(1.05 - np.abs(t.x)))
     panel(t, deck.ink([[(-.66, 1.3), (-.66, -.5)], [(.66, 1.3), (.66, -.5)]], .016))
     vents(t, side, (.62, 1.18), 2, .20, .034, .07)
-    cream(t, view(t, 'back').text('BRAKKO', (0, 1.0), .16, .14))
+    black(t, view(t, 'back').text('BRAKKO', (0, 1.0), .16, .14))
 
 
 c.put(T, 'hips', paint=tailpaint)
@@ -183,4 +180,4 @@ c.burn(K, 26, None, 18, .8, 1.1, .3)
 c.drive('summon', 66, {0: dict(y=3.6, p=2, lid=.2, h=0, jaw=0), 22: dict(y=.35, p=0, lid=.2), 30: dict(y=-.12, p=-9, h=-.16, hp=-3, lid=.9), 38: dict(y=0, p=13, ff=.8, h=.05, jaw=.6, lid=0), 44: dict(p=16, ff=.95, jaw=1, hp=6, FLz=.06, FRz=.14), 53: dict(p=-4, h=-.13, ff=0, jaw=.3, hp=-2, FLz=0, FRz=0), 60: dict(p=1, h=.02, jaw=.05)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=44, yaw=34, pitch=15, zoom=1.22), ao_tint='#3a1020')
+    c.finish(card=dict(clip='summon', frame=44, yaw=34, pitch=15, zoom=1.22), ao_tint='#1c2a20')

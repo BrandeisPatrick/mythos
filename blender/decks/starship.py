@@ -200,8 +200,9 @@ def hull(rows, nose=.3, tail=.12, n=2.3, m=1.7, lip=.055, N=60, K=30, B=18, shar
     return g
 
 
-def wing(P, chord, thick, up=(0, 0, 1), along=(0, 1, 0), tip=.25, root=0., N=30, K=22, sharp=180, power=1.15):
-    """A blade grown along the points P. chord: (front, back) metres for every point, along `along`; thick: its thickness there; tip: share of the length that is rounded off."""
+def wing(P, chord, thick, up=(0, 0, 1), along=(0, 1, 0), tip=.25, root=0., N=30, K=22, sharp=180, power=1.15, curl=False):
+    """A blade grown along the points P. chord: (front, back) metres for every point, along `along`; thick: its thickness there; tip: share of the length that is rounded off.
+    curl: the chord turns with the path and stays square to it, for sickles; `along` then only says which side is the back edge at the root."""
     P, c, h = np.asarray(P, float), np.asarray(chord, float), np.asarray(thick, float)
     if h.ndim == 0:
         h = np.full(len(P), float(h))
@@ -221,14 +222,19 @@ def wing(P, chord, thick, up=(0, 0, 1), along=(0, 1, 0), tip=.25, root=0., N=30,
         f *= np.sqrt(np.clip(1 - (1 - np.minimum(s / root, 1)) ** 2, 0, 1))
     T = np.gradient(D, axis=0)
     al = unit(along)
+    flip = 1 if np.cross(up, T[0]) @ al > 0 else -1
     th = np.linspace(0, 2 * np.pi, 2 * K, endpoint=False)
     co, si = np.cos(th), np.sin(th)
     rings, own = [], []
     for i in range(N):
         if f[i] < 1e-4:
+            if curl:
+                al = unit(np.cross(up, T[i]) * flip)
             q = D[i] + al * (C[i, 1] - C[i, 0]) / 2
             rings.append(q[None]); own.append(A(s[i] * Lh, (C[i, 1] - C[i, 0]) / 2, 0)[None])
             continue
+        if curl:
+            al = unit(np.cross(up, T[i]) * flip)
         n = np.cross(T[i], al)
         n = unit(n if n @ np.asarray(up, float) > 0 else -n)
         mid, half = (C[i, 1] - C[i, 0]) / 2, (C[i, 1] + C[i, 0]) / 2 * f[i]
@@ -452,7 +458,7 @@ class Ship(Monster):
             q = [at + d * R * .12 - f * R * .05, at + d * L * .35 + A(0, 0, -.02 * L), at + d * L * .7 + A(0, 0, -.08 * L), at + d * L + A(0, 0, -.16 * L)]
             s.put(tube(q, [(R * 1.12, R * 1.12), (R * 1.02, R * .95), (R * .7, R * .55), (R * .16, R * .1)], 36, 8, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
 
-    def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, fxparent=None):
+    def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, seg=32):
         """The yard's one engine: a smooth barrel with an orange collar, a bell of heat-tinted metal, a warm bowl of light. at: the middle of the barrel."""
         L = L or r * 3.2
         at, d = A(*at), unit(d)
@@ -466,7 +472,7 @@ class Ship(Monster):
             w = t.around()
             c = 2 * np.pi * r
             vents(t, (w / c * 4 % 1 - .5) * c / 4, t.z - L * .66, L * .16, 4, max(r * .15, .028))
-        g = lathe([(0, 0), (r * .34, .008 * L), (r * .62, .05 * L), (r * .86, .16 * L), (r, .36 * L), (r * .99, .6 * L), (r * .9, .84 * L), (r * .82, .93 * L), (r * .6, .95 * L)], 32, 3, 180)
+        g = lathe([(0, 0), (r * .34, .008 * L), (r * .62, .05 * L), (r * .86, .16 * L), (r, .36 * L), (r * .99, .6 * L), (r * .9, .84 * L), (r * .82, .93 * L), (r * .6, .95 * L)], seg, 3 if seg > 20 else 2, 180)
         s.put(g.use('bone').surface('smooth').paint(PEARL).aim(o, d, (0, 0, 1)), bone, mirror, cowl)
 
         def bell(t):
@@ -474,11 +480,10 @@ class Ship(Monster):
             t.paint(t.ramp(k, [(0, '#5a6078'), (.25, '#a9acbc'), (.5, '#e6c078'), (.68, '#d8783a'), (.84, '#8a4a94'), (1, '#3a62b0')]))
             for q in (.2, .42):
                 seam(t, t.band(k, q, .035), .5)
-            inn = t.n @ -d.astype(np.float32) if False else 0
         z0, z1 = L * .88, L * 1.18
-        g = lathe([(r * .70, z0), (r * .74, z0 + .3 * (z1 - z0)), (r * .86, z0 + .7 * (z1 - z0)), (r * .95, z1 - .01), (r * .93, z1), (r * .86, z1 - .012), (r * .70, z0 + .45 * (z1 - z0)), (r * .60, z0 + .25 * (z1 - z0))], 32, 2, 70)
+        g = lathe([(r * .70, z0), (r * .74, z0 + .3 * (z1 - z0)), (r * .86, z0 + .7 * (z1 - z0)), (r * .95, z1 - .01), (r * .93, z1), (r * .86, z1 - .012), (r * .70, z0 + .45 * (z1 - z0)), (r * .60, z0 + .25 * (z1 - z0))], seg, 2 if seg > 20 else 1, 70)
         s.put(g.use('metal').surface('smooth').paint(STEEL).aim(o, d, (0, 0, 1)), bone, mirror, bell)
-        g = lathe([(r * .72, z0 + .46 * (z1 - z0)), (r * .5, z0 + .40 * (z1 - z0)), (r * .25, z0 + .38 * (z1 - z0)), (0, z0 + .37 * (z1 - z0))], 28, 3, 180)
+        g = lathe([(r * .72, z0 + .46 * (z1 - z0)), (r * .5, z0 + .40 * (z1 - z0)), (r * .25, z0 + .38 * (z1 - z0)), (0, z0 + .37 * (z1 - z0))], min(seg, 28), 3 if seg > 20 else 1, 180)
         q = np.hypot(g.v[:, 0], g.v[:, 1]) / (r * .72)
         g.col[:, :3] = np.stack([np.interp(q, (0, .45, .8, 1), [rgb(c)[i] for c in ('#fff0c4', '#ffc566', '#ff8a2c', '#c8461a')]) for i in range(3)], 1)
         s.add(g.use(GLOW).aim(o, d, (0, 0, 1)), bone, mirror=mirror)
@@ -490,11 +495,35 @@ class Ship(Monster):
                 s.bone(b, e * q, (e + d * .3) * q, bone if side > 0 else _other(bone))
                 for w, ln, c0, c1, a0 in ((.62, 3.4, '#ff8a2c', '#ff5a1a', .42), (.40, 2.3, '#ffe0a0', '#ffa040', .8)):
                     z = np.linspace(0, 1, 9)
-                    h = lathe([(r * w * (.9 + .35 * np.sin(k * np.pi * .8)) * (1 - k) ** .55, r * ln * plume * k) for k in z[:-1]] + [(0, r * ln * plume)], 20, 1, 180)
+                    h = lathe([(r * w * (.9 + .35 * np.sin(k * np.pi * .8)) * (1 - k) ** .55, r * ln * plume * k) for k in z[:-1]] + [(0, r * ln * plume)], min(seg, 20), 1, 180)
                     k = np.clip(h.v[:, 2] / (r * ln * plume), 0, 1)
                     h.col[:, :3], h.col[:, 3] = mix(c0, c1, k), a0 * (1 - k) ** 1.3
                     s.add(h.use('fx').aim(e * q, d * q, (0, 0, 1)), b)
                 s.jets.append(b)
+
+    def turret(s, name, at, k=1., parent='ship', pitch=1.5):
+        """A low dome with a twin gun; its bone turns it. -> the two muzzles."""
+        at = A(*at)
+        s.bone(name, at, at + A(0, -.4 * k, 0), parent)
+
+        def dome(t):
+            pearl(t)
+            coat(t, t.soft(t.z - .105 * k))
+            for q in (.035, .105):
+                seam(t, t.band(t.z, q * k, .012))
+
+        def barrel(t):
+            t.paint(t.ramp(t.z / k, [(0, '#5a6078'), (.30, '#a9acbc'), (.44, '#e6c078'), (.50, '#d8783a'), (.56, '#6a4a9c')]))
+            for q in (.16, .22, .28):
+                seam(t, t.band(t.z, q * k, .014))
+        q = [(.20, -.05), (.205, .02), (.18, .09), (.10, .145), (0, .16)]
+        s.put(lathe([(a * k, b * k) for a, b in q], 32, 3, 180).use('bone').surface('smooth').paint(PEARL).move(*at), name, art=dome)
+        q, out = [(.030, 0), (.048, .02), (.048, .12), (.036, .16), (.034, .46), (.050, .50), (.050, .58), (.030, .585), (.026, .50)], []
+        for x in (1, -1):
+            o, d = at + A(x * .085, -.10, .065) * k, A(0, -np.cos(np.radians(pitch)), np.sin(np.radians(pitch)))
+            s.put(lathe([(a * k, b * k) for a, b in q], 18, 1, 50).use('metal').surface('smooth').paint(STEEL).aim(o, d, (0, 0, 1)), name, art=barrel)
+            out.append(o + d * .60 * k)
+        return out
 
     # ---- effects, all of them soft
     def beam(s, name, at, to, r, parent='ship', c=('#fff4d8', '#ffc070', '#ff8a2c')):

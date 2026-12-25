@@ -1,6 +1,6 @@
 // Counts what a duel asks of a phone: draw calls, triangles, passes, dots, memory, programs, and what is loaded before the first tap and the first monster.
 // It counts the calls to WebGL itself, so any two versions of the game can be compared. It says nothing about speed: there is no graphics card here.
-//   node tools/cost.mjs [w=844 h=390 dpr=3] [tier=weak|middle|strong] [n=0,4,10] [load=1] [cpu=4] [shot=name] [root=<another checkout>] [ground=arena]
+//   node tools/cost.mjs [w=844 h=390 dpr=3] [tier=weak|middle|strong] [n=0,4,10, nothing: only load] [load=1] [cpu=4] [shot=name] [root=<another checkout>] [ground=arena]
 // tier: opens the page with ?tier=..., nothing: whatever the game chooses. load: over a throttled line (1.6 Mbit/s, 150 ms), with the processor slowed down cpu times.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,10 +43,12 @@ async function open(load) {
 try {
   if (o.load) {
     const p = await open(true); await p.waitForFunction(() => window.game && !document.getElementById('play').disabled, null, { timeout: 180000 }); const tap = { ...p.sums, seconds: (Date.now() - p.start) / 1000 };
-    await p.evaluate(() => game.world.stop()); await p.waitForFunction(() => game.world.stands(game.world.field[1][2]?.info?.slug), null, { timeout: 90000 }); const first = { ...p.sums, seconds: (Date.now() - p.start) / 1000 }, say = (x) => `${mb(x.bytes)} MB in ${x.n} files, ${x.seconds.toFixed(1)} s`;
-    console.log(`before the first tap: ${say(tap)}\nbefore the first monster: ${say(first)}`); if (o.load === 'list') for (const [u, n] of p.seen) console.log('  ', (n / 1000).toFixed(0).padStart(6), 'kB', u);
+    await p.evaluate(() => game.world.stop()); await p.waitForFunction(() => game.world.stands(game.world.field[1][2]?.info?.slug), null, { timeout: 90000 }); for (let i = 0; i < 600 && !p.seen.some(([u]) => u.endsWith('ground.glb')); i++) await p.waitForTimeout(100);
+    const first = { ...p.sums, seconds: (Date.now() - p.start) / 1000 }, say = (x) => `${mb(x.bytes)} MB in ${x.n} files, ${x.seconds.toFixed(1)} s`;
+    console.log(`before the first tap: ${say(tap)}\nbefore the first monster on its ground: ${say(first)}`); if (o.load === 'list') for (const [u, n] of p.seen) console.log('  ', (n / 1000).toFixed(0).padStart(6), 'kB', u);
     await p.context().close();
   }
+  if (o.n === '') throw null;
   const p = await open(false); await p.waitForFunction(() => window.game, null, { timeout: 60000 }); if (o.show) { await p.waitForFunction(() => game.world.field.flat().some((s) => s?.ready), null, { timeout: 60000 }); }
   for (const n of o.n.split(',').map(Number)) {
     const r = await p.evaluate(async ([n, g]) => {
@@ -61,4 +63,4 @@ try {
     if (o.shot) { const f = path.join(own, 'build/look', `${o.shot}_${n}.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); }
   }
   if (errs.length) { console.log('ERRORS', [...new Set(errs)].join('\n')); process.exitCode = 1; }
-} catch (e) { console.log('FAILED', e.message, errs.join('\n')); process.exitCode = 1; } finally { await b.close(); s.close(); }
+} catch (e) { if (e) console.log('FAILED', e.message, errs.join('\n')); if (e) process.exitCode = 1; } finally { await b.close(); s.close(); }
