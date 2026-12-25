@@ -59,7 +59,7 @@ function worth(e, rest) {
 const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (kind === 'field' ? DECK[names[p]][2] : spell(kind, p).name);
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
 // Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
-const made = (n) => fused[n]?.filter((c) => c.role === 'form' || c.role === 'recipe') ?? [], boss_ = (n) => made(n).at(-1) ?? decks[n]?.at(-1);
+const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => made(n).at(-1) ?? decks[n]?.at(-1);
 const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather something, shown beside the name plate
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
@@ -84,13 +84,13 @@ const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.fin
 const aimed_ = (p) => [...(d.side[p].aims ?? []).filter((a) => !ahead.some((x) => x.e === 'aim' && x.id === a.id)), ...ahead.filter((x) => x.e === 'shot' && x.p === p).map((x) => ({ id: x.id, by: x.by }))];
 // Who is up in the air, and over which zone: only a shadow is seen of him.
 const flying = (p) => [...(d.side[p].sky ?? []).filter((x) => !ahead.some((e) => e.e === 'soar' && e.id === x.m.id)).map((x) => ({ id: x.m.id, z: x.z })), ...ahead.filter((e) => e.e === 'alight' && e.p === p).map((e) => ({ id: e.id, z: e.z }))];
-const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? (x.under && x.why !== 'battle' ? 2 : 1) : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
+const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || (x.e === 'drop' && !x.kept) || (x.e === 'destroy' && x.why !== 'return' && !x.kept) || x.card === true ? (x.under && x.why !== 'battle' ? 2 : 1) : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
 // A place behind the monsters where a seed is about to lie, has just turned a day older or has just grown back: it looks as it did until that is shown.
 function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), extra: waiting(p), pairs: p === ME && !pick ? couples() : [], ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), extra: waiting(p), pairs: p === ME ? couples().zones : [], ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
@@ -178,28 +178,29 @@ function hand() {
   h.classList.toggle('long', now.length > 1 && now.at(-1).offsetLeft + now.at(-1).offsetWidth - now[0].offsetLeft > h.clientWidth); // only a hand that is too wide scrolls sideways
 }
 // ---- the row of what waits beside the deck and is brought by a spell: a hero's forms, a kitchen's sandwiches. What can be made now is lit. One touch lights up what it is made of, one more makes it.
-const spells = () => [pick?.with, pick?.card, ...d.side[ME].hand, ...d.side[ME].back].filter((c) => c?.type === 'spell' && !c.up && d.brings(c.kind)).sort((a, b) => (a.kind === 'sign') - (b.kind === 'sign')); // the signature last
+const spells = () => [pick?.with, pick?.card, ...d.side[ME].hand, ...d.side[ME].back].filter((c) => c?.type === 'spell' && !c.up && d.brings(c.kind));
 const tool = (x) => (mine() && !!made(names[ME]).length ? (pick?.with ? [pick.with] : spells()).find((c) => d.makes(c.kind).some((y) => y.id === x.id)) : undefined); // the card that brings it
-const spare = (x) => (mine() ? d.spare(x).filter((c) => !d.brings(c.kind)) : []); // what may go for an ingredient that is missing
-const part = (z) => (d.info(pick.card).role === 'form' ? !!tool(pick.card) && d.canMake(pick.card, 'make', z) : d.parts(pick.card).some((q) => q?.z === z));
+const part = (z) => !!tool(pick.card) && d.canMake(pick.card, 'make', z);
 const serve = (x, z) => act({ a: 'play', id: tool(x).id, as: x.id, ...(z === undefined ? {} : { z }) });
 const round_ = (c, cls = '') => { const i = el('i', cls), im = new Image(), [x, y, k] = HEAD[c.slug] ?? [50, 24, 1.7]; im.alt = ''; im.src = `${BASE}${c.slug}/${c.card}`; if (c.deck === 'Kitchen') im.className = 'whole'; else im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; i.append(im); return i; }; // food is known by its whole shape, a hero by his head
 function shelf() {
   const l = made(names[ME]), only = pick?.card?.type === 'spell' && d.brings(pick.card.kind) ? d.makes(pick.card.kind).map((c) => c.id) : null; document.body.classList.toggle('shelved', l.length > 0);
   $('shelf').replaceChildren(...l.map((c) => {
     const x = d.side[ME].extra.find((y) => y.slug === c.slug), b = el('button'), ready = !!x && !!tool(x), on = d.side[ME].field.some((m) => m?.slug === c.slug); b.append(round_(c)); b.dataset.slug = c.slug; b.title = short(c);
-    b.classList.toggle('lit', ready && (!only || only.includes(x.id))); b.classList.toggle('swap', !ready && !!x && spare(x).length > 0); b.classList.toggle('call', !!only && only.includes(x?.id)); b.classList.toggle('gone', !x && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', !!x && pick?.id === x.id);
-    b.setAttribute('aria-label', `${short(c)}${ready ? ', ready' : on ? ', on the field' : !x ? ', fallen' : ''}${c.needs ? `. Needs ${c.needs.map((n) => short(d.cards[n])).join(', ')}` : ''}`);
+    b.classList.toggle('lit', ready && (!only || only.includes(x.id))); b.classList.toggle('call', !!only && only.includes(x?.id)); b.classList.toggle('gone', !x && !on); b.classList.toggle('on', on); b.setAttribute('aria-pressed', !!x && pick?.id === x.id);
+    b.setAttribute('aria-label', `${short(c)}${ready ? ', ready' : on ? ', on the field' : !x ? ', fallen' : ''}`);
     b.onclick = () => { if (!mine() || !x) return see({ p: ME, card: { type: 'monster', slug: c.slug, id: x?.id } }); look = null; if (pick?.id === x.id) { if (tool(x)) return serve(x); pick = null; } else pick = { id: x.id, card: x, mode: 'make', ...(only?.includes(x.id) ? { with: pick.card } : {}) }; draw(); };
     return b;
   }));
 }
 // A fused monster joins the hand, in gold, as long as two of yours fit together.
 let gold = []; // it stays in the hand while something else is being shown
-const fusions = () => (gold = mine() ? d.me.extra.filter((c) => d.canFuse(c)) : d.player !== ME || d.winner !== null ? [] : gold.filter((c) => d.me.extra.some((x) => x.id === c.id))), extra = (c) => !!d.cards[c.slug]?.extra, needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
+const greatest = (l) => l.filter((c) => !l.some((x) => x !== c && d.dish(x) && d.info(x).needs.length > d.info(c).needs?.length && d.info(c).needs.every((n) => d.info(x).needs.includes(n)))); // the burger is in the cheeseburger already
+const fusions = () => (gold = d.player !== ME || d.winner !== null ? [] : mine() ? greatest(d.me.extra.filter((c) => d.canFuse(c))).sort((a, b) => d.info(b).atk - d.info(a).atk) : gold.filter((c) => d.canFuse(c))), extra = (c) => !!d.cards[c.slug]?.extra, needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
 // What is made of certain two: they glow together, it lies on top beside the deck and in the hand, and one tap does it.
-const waiting = (p) => { const l = d.side[p].extra; if (p !== ME || l.length < 2) return l; const up = new Set(fusions().map((c) => c.id)); return [...l].sort((a, b) => up.has(b.id) - up.has(a.id)); };
-const couples = () => (mine() ? [...new Set(fusions().flatMap((c) => d.couple(c) ?? []))] : []), join = (c) => { const l = mine() && c.slug && extra(c) && d.canFuse(c) ? d.couple(c) : null; if (l) { look = pick = null; act({ a: 'fuse', id: c.id, tributes: l, to: l[0] }); } return !!l; };
+const waiting = (p) => { const l = d.side[p].extra; if (p !== ME || l.length < 2) return l; const up = fusions(); return [...up, ...l.filter((c) => !up.includes(c))]; };
+const couples = () => { const c = mine() && !pick && fusions()[0], l = c ? (d.dish(c) ? d.stock(c) : d.couple(c)?.map((z) => ({ z }))) ?? [] : []; return { zones: l.flatMap((x) => x.z ?? []), ids: l.flatMap((x) => x.id ?? []) }; };
+const join = (c) => { if (!mine() || !c.slug || !extra(c) || !d.canFuse(c)) return false; const l = d.dish(c) ? [] : d.couple(c); if (l) { look = pick = null; act({ a: 'fuse', id: c.id, ...(l.length ? { tributes: l, to: l[0] } : {}) }); } return !!l; };
 const settable = (c) => mine() && d.canSet(c);
 const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : extra(c) ? d.canFuse(c) : d.canSummon(c) || d.canDock(c));
 function handCard(c) {
@@ -210,8 +211,9 @@ function handCard(c) {
     b.onclick = () => { if (gives(c) || join(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
   }
   const giving = ['pay', 'away'].includes(pick?.mode) || !!chance?.pay, give = giving && !(c.slug && extra(c)); // a card of the hand is given for something, or put away
-  const own_ = pick?.mode === 'make' && mine() && (d.parts(pick.card).some((q) => q?.id === c.id) || tool(pick.card) === c), swap = pick?.mode === 'make' && spare(pick.card).includes(c); // what a sandwich is made of, and what may go for the ingredient it lacks
-  b.classList.toggle('part', own_); b.classList.toggle('no', pick?.mode === 'make' ? !own_ && !swap : giving ? !give : mine() && !ok); b.classList.toggle('give', give || swap); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
+  const own_ = pick?.mode === 'make' && mine() && tool(pick.card) === c; // the spell that changes the hero
+  b.classList.toggle('kin', couples().ids.includes(c.id)); // it goes into the dish that is ready
+  b.classList.toggle('part', own_); b.classList.toggle('no', pick?.mode === 'make' ? !own_ : giving ? !give : mine() && !ok); b.classList.toggle('give', give); b.setAttribute('aria-pressed', pick?.id === c.id || (pick?.mode === 'away' && pick.ids.includes(c.id)));
   return b;
 }
 // How many monsters have to be given up; lit: already chosen (or there at all).
@@ -233,9 +235,9 @@ function tell() {
   if (pick?.mode === 'pull') { [fx, text] = rule(ME); hint = 'Choose the monster you turn.'; back(); }
   else if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (pick?.mode === 'make') {
-    const x = pick.card, { needs, role } = d.info(x), l = d.parts(x), can = !!tool(x), swap = spare(x).length > 0; big = face(x, ME); [fx, text] = own(x.slug);
+    const x = pick.card, can = !!tool(x); big = face(x, ME); [fx, text] = own(x.slug);
     if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); if (l.every(Boolean) && !can) r.append(el('i', 'recipe')); acts.push(r); } // everything but the recipe itself
-    hint = swap ? 'Choose the card you give for what is missing.' : can && role === 'form' && d.me.field.some((m) => m?.attacked && ['novice', 'form'].includes(d.info(m).role) || m?.attacked && d.info(m).deck === 'Hero') ? 'Your hero has already attacked this turn.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add(role === 'form' ? 'Change' : 'Stack', 'fuse', () => serve(x), true, priceOf(x.slug)); } if (swap) acts.push(flames(1, 0, 'Swap')); back();
+    hint = can && d.me.field.some((m) => m?.attacked && ['novice', 'form'].includes(d.info(m).role) || m?.attacked && d.info(m).deck === 'Hero') ? 'Your hero has already attacked this turn.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add('Change', 'fuse', () => serve(x), true, priceOf(x.slug)); } back();
   }
   else if (pick?.card) {
     const c = pick.card;
@@ -264,6 +266,7 @@ function tell() {
         const prey = d.canAttack(z) ? d.foe.field.map((f, i) => (f ? i : -1)).filter((i) => i >= 0) : []; // one in the way: straight at it; several: they light up, and one is chosen
         if (d.canAttack(z) && d.direct(z) && !d.flies(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
         if (d.canAttack(z) && d.flies(z)) add('Fly past', 'rise', () => attack(z, null), false);
+        if (d.canSplit(z)) add('Take apart', 'gale', () => act({ a: 'split', z }), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
         if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length, priceOf(m.slug)); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
       }
@@ -328,7 +331,7 @@ const beckon = () => { for (const b of document.querySelectorAll('.yard')) world
 for (const b of document.querySelectorAll('.yard')) { b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); }; for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(e, beckon); }
 const turned = [-1, -1]; // which of several is looked at: every tap shows the next
 for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the fused monster that waits, and the spell of the ground: open to both
-  if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? waiting(p)[couples().length && p === ME ? 0 : (turned[p] = (turned[p] + 1) % (d.side[p].extra.length || 1))] : d.side[p].ground; if (!c || (p === ME && join(c))) return; if (b.classList.contains('aim')) return aimed(5);
+  if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? waiting(p)[fusions().length && p === ME ? 0 : (turned[p] = (turned[p] + 1) % (d.side[p].extra.length || 1))] : d.side[p].ground; if (!c || (p === ME && join(c))) return; if (b.classList.contains('aim')) return aimed(5);
   if (p === ME && c.slug && fusions().some((x) => x.id === c.id) && mine()) { look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); } else see({ p, card: c });
 };
 $('low').onclick = (e) => { if (d && !e.target.closest('.counts')) see({ p: ME, deck: true }); };
@@ -353,7 +356,7 @@ function tapMine(z) {
     const pay = d.pays(c, g) ? g : d.pays(c, [z]) ? [z] : null; if (pay) return act({ a: 'summon', id: c.id, hidden: pick.hidden, tributes: pay, to: pick.to ?? pay[0] }); // some count as two
     return draw();
   }
-  if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, d.info(pick.card).role === 'form' ? z : undefined); pick = null; return draw(); }
+  if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, z); pick = null; return draw(); }
   if (pick?.mode === 'give') { if (!d.gives(pick.z).includes(z)) return; pick.paid.tributes = [z]; return power(pick.z, true); }
   if (pick?.mode === 'dock') return goals().own.includes(z) ? act({ a: 'dock', id: pick.id, z }) : undefined;
   if (pick?.mode) { if (!goals().own.includes(z)) return; return pick.card && d.aims(pick.card) ? act({ a: 'play', id: pick.card.id, z }) : aimed(z + 5); }
@@ -372,7 +375,7 @@ function power(z, paid) {
 function gives(c) {
   if (c.slug && extra(c)) return false;
   if (chance?.pay) { chance.ok(chance.i, c.id); return true; }
-  if (mine() && pick?.mode === 'make') { const x = pick.card; if (spare(x).includes(c)) act({ a: 'trade', id: c.id, as: x.id }); else if (tool(x) && (tool(x) === c || d.parts(x).some((q) => q?.id === c.id))) serve(x); else return false; return true; }
+  if (mine() && pick?.mode === 'make') { const x = pick.card; if (tool(x) && tool(x) === c) serve(x); else return false; return true; }
   if (!mine() || !['pay', 'away'].includes(pick?.mode)) return false;
   if (pick.mode === 'pay') { pick.paid.id = c.id; power(pick.z, true); return true; }
   const i = pick.ids.indexOf(c.id); if (i >= 0) pick.ids.splice(i, 1); else pick.ids.push(c.id);
@@ -501,6 +504,7 @@ async function play(events) {
       if (!d.side[e.p].field[e.z]) was[e.p][e.z] = { id: `${e.slug} ${d.turn}`, slug: e.slug, pos: e.hidden ? 'def' : 'atk', hidden: !!e.hidden }; // a trap takes it in the same move: it still arrives first
       draw();
       if (e.hidden) await wait(420);
+      else if (e.from === 'split' && rest[0]?.from === 'split') await wait(160); // layer by layer
       else if (e.token && rest[0]?.token && rest[0].e === 'summon') await wait(200); // several servants rise together
       else { const key = e.slug + e.p + '!', first = !seen.has(key); seen.add(key); await on(arrive(e, set.cam === 'film' || (set.cam === 'smart' && first && d.cards[e.slug].level >= (e.form ? 7 : 5)) || (!!e.fuse && set.cam !== 'board'))); if (world.mode === 'close') world.home(); }
     }
@@ -729,8 +733,8 @@ function tiles() {
     [[pic(small, 'mini'), sg('0'), ic('to'), ic('hand'), sg('+2')], 'You start a turn with no monster and the rival has one: draw two cards instead of one.'],
     [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
   ];
-  const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) { const x = more.find((c) => c.needs?.length > 1) ?? more[0]; T.splice(2, 0, [[...(x.needs ? x.needs.slice(0, 2).map((n) => pic(l.find((c) => c.slug === n) ?? small, 'mini')) : [pic(small, 'mini')]), ic('to'), c(x)], x.needs ? 'A recipe stacks the right ingredients into a sandwich. What you can make now is lit in the row beside the table.' : 'A spell gives your hero another form. The ones he can take now are lit in the row beside the table.']); }
-  if (both?.needs) { const [r_, g_] = both.needs.map((n) => l.find((c) => c.slug === n) ?? small); T.splice(2, 0, [[pic(r_, 'mini'), sg('+'), pic(g_, 'mini'), ic('to'), c(both)], 'A rider and his own dragon become one: tap the golden card when the two glow.']); } else if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
+  const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) T.splice(2, 0, [[pic(small, 'mini'), ic('to'), c(more[0])], 'A spell gives your hero another form. The ones he can take now are lit in the row beside the table.']);
+  if (both?.needs) { const [r_, g_] = both.needs.map((n) => l.find((c) => c.slug === n) ?? small); T.splice(2, 0, [[pic(r_, 'mini'), sg('+'), pic(g_, 'mini'), ic('to'), c(both)], 'These two become one. When both are there they glow, and the golden card is ready: one tap does it.']); } else if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
   $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 80 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.

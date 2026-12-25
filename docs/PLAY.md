@@ -21,6 +21,8 @@ Tried and taken out: Topology's slide to a free place (used in 7 of 100 duels, e
 
 **The stories as built** (docs/STORIES.md). Dragon: Rimelda and Frostvane become Glacendra, Kaivorn and Shenlao Kaishenar, Dravenna and Cindermaw Ashkarion (`NEEDS` in game/rules.js). The two glow under their feet, the golden card lies ready, one tap joins them. Beside his rider a dragon needs no tribute; the signature card calls him from the deck. Whatever brings a dragon rider down, not only a battle, the rider lands on his feet: kept to battles it was seen once in ten duels.
 
+Kitchen: six ingredients, six dishes. When everything is there, on the table or in the hand, the dish lights up; one tap cooks it, without a card for it and beside the summon. Only the greatest of its kind is shown: whoever has bun, patty and cheddar sees the cheeseburger, not the burger. A dish holds its ingredients until it falls. A smaller dish on the table goes into a greater one whole, so cheddar makes a burger a cheeseburger. The power card: once a turn a dish may be taken apart, and all its ingredients are back on the table (who finds no place goes to the hand). The signature card brings two ingredients that are still lacking. A computer cooks 2.3 dishes a duel, the first one mostly in its first turn, the great Clubossus in one duel of six; it takes one apart in one duel of five. Gone: the stacking spell, the swapping of a card, the effects of single ingredients.
+
 ## Must hold
 - At most 20 words per rule, and the sign on the card must say it without the text. No new windows, badges or arrows ("too much guidance").
 - A turn stays short; nothing happens in the rival's turn that needs a tap.

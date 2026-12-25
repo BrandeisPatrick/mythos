@@ -493,8 +493,8 @@ test('a duel that is lost stays lost, a ban lasts through the next turn, and who
 });
 
 test('no deck of the game holds a card more than three times', async () => {
-  const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync(new URL('../assets/monsters/index.json', import.meta.url)));
-  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= 3 || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero, four ingredients: a deck built round so few holds more of them */ }
+  const { soon: all } = await import('./cast.js');
+  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= 3 || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero: a deck built round so few holds more of them */ }
 });
 
 test('Clockwork: three notches at most, and all of them go into one blow', () => {

@@ -11,10 +11,10 @@
 // With ?net=local two tabs of one browser talk without the internet, for tests.
 import { STYLES } from './rules.js';
 
-export let VERSION = 31; // raise it whenever old and new pages could no longer play together
+export let VERSION = 32; // raise it whenever old and new pages could no longer play together
 // Cards, effects and decks belong to it by themselves: two pages with different ones would soon see two different duels.
 export function mark(...data) { let h = 7; for (const c of JSON.stringify(data)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; VERSION = `${parseInt(VERSION, 10)}-${(h >>> 0).toString(36)}`; return VERSION; }
-export const ACTIONS = new Set(['summon', 'play', 'attack', 'turn', 'set', 'fuse', 'power', 'pull', 'dock', 'trade', 'answer', 'finish', 'resign', 'again']); // those of Duel.do, giving up, and the wish for a rematch
+export const ACTIONS = new Set(['summon', 'play', 'attack', 'turn', 'set', 'fuse', 'power', 'pull', 'dock', 'split', 'answer', 'finish', 'resign', 'again']); // those of Duel.do, giving up, and the wish for a rematch
 const LETTERS = 'ACDEFGHJKMNPQRTUWXY34679', PREFIX = 'mythos-duel-'; // nothing that looks like something else
 const PEERJS = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'];
 const query = new URLSearchParams(globalThis.location?.search ?? ''), local = query.get('net') === 'local', pace = local ? Number(query.get('pace')) || 1 : 1;
