@@ -323,9 +323,9 @@ export class Duel {
       const i = m?.attacked && !this.info(m).extra ? this.bench(m) : -1; // the fused captain stays
       if (i >= 0) { if (!out.length) out.push({ e: 'style', p }); out.push(...this.swap(z, i, 'def')); grown(this.me.field[z], this.n(p), this.n(p)); }
     }
-    if (this.is(p, 'Racer')) for (const [z, m] of this.me.field.entries()) if (m?.gear > 1 && !m.attacked) { const by = this.gear(m); delete m.gear; out.push({ e: 'boost', p, z, by: this.n(p) * (this.gear(m) - by) }); } // who rests is back in first gear
+    if (this.is(p, 'Racer')) for (const [z, m] of this.me.field.entries()) if (m?.gear > 1 && !m.attacked) { const by = this.gear(m); delete m.gear; if (this.gear(m) !== by) out.push({ e: 'gear', p, z, n: this.gear(m), was: by }); } // who rests is back in first gear
     if (this.is(p, 'Fish')) for (const [z, m] of this.me.field.entries()) if (m?.attacked && !m.token && !this.tier(m)) { // the tide
-      if (!this.me.ebb) out.push({ e: 'style', p }); this.me.ebb = true; out.push(this.bounce(p, z), ...this.fire('back', p, m, z));
+      this.me.ebb = true; out.push({ ...this.bounce(p, z), tide: true, id: m.id }, ...this.fire('back', p, m, z));
     }
     for (const m of own) { m.dash = 0; m.twice = m.past = false; if (m.stuck) m.stuck--; }
     for (const m of this.side.flatMap((s) => s.field)) if (m?.inside) delete m.inside;
@@ -768,7 +768,7 @@ export class Duel {
       if (this.is(a, 'Band') && left[0] && !left[1] && !m.again && this.winner === null) { m.again = true; if (pos === 'atk') m.attacked = false; m.plus = (m.plus ?? 0) + this.n(a); out.push({ e: 'style', p: a }); }
       for (const x of out.slice(from).filter((q) => q.e === 'destroy' && q.why === 'battle')) if (this.winner === null) out.push(...this.mourn(x), ...(x.token ? this.toll(x.p) : []));
     }
-    if (this.is(a, 'Racer') && this.me.field[z] === m && this.winner === null) { const by = this.gear(m); m.gear = Math.min(STYLES.Racer.most, (m.gear ?? 1) + 1); if (this.gear(m) > by) out.push({ e: 'style', p: a }, { e: 'boost', p: a, z, by: this.n(a) }); } // one gear up
+    if (this.is(a, 'Racer') && this.me.field[z] === m && this.winner === null) { const by = this.gear(m); m.gear = Math.min(STYLES.Racer.most, (m.gear ?? 1) + 1); if (this.gear(m) > by) out.push({ e: 'gear', p: a, z, n: this.gear(m), was: by }); } // one gear up
     if (m.notch && this.me.field[z] === m) { delete m.notch; out.push({ e: 'unwind', p: a, z }); } // the whole spring went into this blow
     if (m.twice && this.me.field[z] === m && this.winner === null) m.twice = m.attacked = false;
     return out;
