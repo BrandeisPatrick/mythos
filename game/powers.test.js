@@ -96,3 +96,8 @@ test('the computer sees a win made of burning, a summon or a power, and leaves t
 test('it keeps those open that do something when they come, and gives up one that counts as two', () => {
   const d = duel(['Fish', 'Fish'], [reply, reply]), m = hand('maelstra'); d.me.hand = [m]; d.me.field[0] = mon('cyanelle'); d.me.field[1] = mon('razorfin'); d.foe.field[0] = mon('big', { plus: 500 }); const ev = think(d)(); assert.equal(ev.find((e) => e.e === 'summon')?.hidden, false); assert.equal(d.foe.field[0], null); assert.ok(d.me.field[1], 'one was enough');
 });
+test('against the Seals it uses what it has: a needle, a gale, a blow at the wall', () => {
+  const at = (c) => { const d = duel(['Fish', 'Myth'], [reply, reply]); d.foe.back[2] = up('sign'); d.foe.back[0] = up('way'); d.foe.back[4] = spell('pit'); d.foe.field[1] = mon('low', { pos: 'def' }); d.foe.field[3] = mon('low'); d.me.hand = c ? [c] : []; return d; };
+  let d = at(spell('bolt')); think(d)(); assert.equal(d.seals(1), false); d = at(spell('gale')); think(d)(); assert.equal(d.seals(1), false);
+  d = at(null); d.me.field[0] = mon('big', { atk: 0, turned: true }); d.minds = [null, null]; d.foe.back[4] = null; const ev = think(d)(); assert.equal(ev.find((e) => e.e === 'battle')?.z, 0); assert.equal(d.foe.field[1], null, 'the defender that keeps them alight, not the other one'); assert.ok(d.foe.field[3]);
+});

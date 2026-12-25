@@ -1,6 +1,7 @@
 // The log of a duel: what happened, turn by turn. One line for each move, what came of it as small signs behind it.
 // Nothing the other one has to keep secret gets in: hidden cards stay hidden, their draws are not listed.
 import { DECK, BASE, short, artOf, emblemOf, drawn } from '../viewer/look.js';
+import { SPELLS } from './rules.js';
 
 const MOST = 400, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const STEPS = ['turn', 'summon', 'rise', 'position', 'set', 'spell', 'snare', 'battle', 'style', 'effect', 'win']; // each begins a line; all else is what came of it
@@ -77,7 +78,7 @@ export function createLog(ctx) {
     const say = el('span', 'off', sentence(r)), chips = el('div', 'chips'); chips.append(...r.out.map(chip));
     if (r.t === 'turn') { e.append(el('b', '', r.n), el('span', 'whose', who(r.p)), chips, say); return e; }
     if (r.t === 'win') { e.classList.add('win'); e.append(el('b', '', r.p === ctx.me ? 'Victory' : 'Defeat'), say); return e; }
-    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.t === 'snare' && ['hush', 'equip'].includes(r.a.kind) ? 'Answer' : VERB[r.t];
+    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
     const who1 = text(r.p, r.a); if (!r.a) who1.textContent = 'Hidden card'; head.append(...(verb ? [el('i', 'verb', verb), who1] : [who1, icon('atk')])); if (r.t === 'battle') { head.children[0].append(el('em', '', r.atk)); if (r.b) { const f = text(1 - r.p, r.b), v = el('em', '', r.against); f.append(v); if (r.pos === 'def') f.append(icon('def', 'tiny')); head.append(f); } else head.append(icon('heart', 'red')); }
     const mid = el('div', 'mid'); mid.append(head); if (r.out.length) mid.append(chips);
     e.append(thumb(r.p, r.a), mid); if (r.b) e.append(thumb(1 - r.p, r.b)); e.append(say); return e;
