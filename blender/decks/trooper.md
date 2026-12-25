@@ -1,0 +1,25 @@
+# Trooper: the sheet of the deck
+
+Armoured infantry of a far future. They come through the dust, they do not hurry, and they do not go back. Grim, heroic, wholly our own.
+
+- **Building rule.** Real adults (`human.py`) in few, large, round shells: helmet, breast, belt, two shoulders, forearms, thighs, shins, boots, one pack, one tool. Every shell is one `pod()`: rounded rings along
+  an axis with rolled ends. Everything else is paint (`trooper.py`): panel cuts, rivets in pairs, numbers, stencils, hazard bars, vents, pockets, worn rims, dust.
+- **Three materials.** `bone` = lacquered armour, `cloth` = undersuit, straps, capes (padded rings, woven, stitched hems), `metal` = weapons.
+- **Three colours.** Olive `#686a40` (the `#5d6b3f` of the brief, warmed because the game's light turns it green), bone white `#dcd3b8`, signal yellow `#f2b81f`. Undersuit in a middle tone `#8a846c`.
+  Worn rims in two clean tones: light olive `#adae77`, then bare metal `#cfc4a0`. Dust `#b0966a` climbs to the shins.
+- **Sign of the family.** The Low Star: a disc over an open chevron. Dark on the left breast and the belt buckle, bone white on the left shoulder of every member. The right shoulder is bone white and carries the number.
+- **Eyes.** One visor: a single low chevron, lit amber. No other shape is ever lit as an eye. Shield, window and cockpit repeat it.
+- **Writing.** Numbers are stencilled (own figures, cut through the middle); letters are six signs of nobody's alphabet.
+- **Rank.** Small: 1.8 to 2 m, one tool. Medium: 2.2 to 2.4 m, one big burden that makes the outline. Boss: 3 m and more, two burdens; the champion wears a comb and a cloth with the sign, the fortress is a house with the visor for a window.
+- **Light.** Muzzle light in three soft amber buds for six frames, one ring on the ground, dust that rolls out. No white, no flicker.
+
+| Slug | No. | Level | Job in play | Outline | Replaces |
+| --- | --- | --- | --- | --- | --- |
+| skirrow | 03 | 3, small, ranged | scout | long rifle, mast on the pack, half cape | new |
+| pavisard | 27 | 4, small, melee | shield bearer | a wall as tall as a door | new |
+| salvard | 11 | 4, small, ranged | field engineer and medic | tall mender's arm over the shoulder, case in the hand | new |
+| ordnar | 40 | 5, medium, ranged | heavy gunner | drum across the back, cannon at the hip | new |
+| arcwright | 58 | 5, medium, ranged | arc trooper | two tanks on the back, forked lance | new |
+| vexillor | 09 | 6, medium, melee | officer | cape, sabre, comb, banner pole | new |
+| meteorn | 01 | 7, boss, melee | champion, falls in a capsule | giant shoulders, hammer, two drop engines | new |
+| bastigon | 88 | 8, boss, ranged | walking fortress | a round keep on two legs, one long gun | new |
