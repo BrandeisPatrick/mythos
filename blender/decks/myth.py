@@ -1,0 +1,724 @@
+"""The shared workshop of the Greek deck (deck='Myth'): see myth.md for the rules. Every monster of the deck imports this file.
+
+    from myth import *
+    S = Stone()                                         # sculpt one body out of soft forms: S.limb(path, radii), S.egg(centre, radii), cut=True digs
+    m.add(S.mesh(.018, 24000, paint), bones=[...])      # one skin without seams; paint(t) is a brush (see ../brush.py)
+    marble(t, 0, 2); cracks(t, .6); frieze(t, u, v, .9, .14, 'key'); sign(t, p, n, .12)     # the family's paint
+    m = Beast(...); m.leg(...); m.move('attack', 60, keys, feet)                             # paws and hooves stay where they stand
+"""
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import bpy
+bpy.utils.expose_bundled_modules()
+import openvdb
+from human import *
+import forge as _kit
+from brush import Tex
+
+# ---------------------------------------------------------------- the three colours of the family and their steps
+M0, M1, M2, M3 = '#a5671f', '#dba650', '#f0cf8c', '#fff0cc'      # honey marble, deep to light
+B0, B1, B2, B3 = '#2b150c', '#5a3016', '#94582a', '#d9995a'      # bronze and the dark glaze of the friezes
+O0, O1, O2, O3 = '#7a4408', '#c8861a', '#e0a92e', '#ffe59a'      # gold
+L0, L1, L2 = '#3a4a1c', '#73853a', '#b4bd6a'                      # olive and laurel, the accent
+EYE = 'glow:#ffb52e'
+SIDES = ((1, '.L'), (-1, '.R'))
+sst = smoothstep
+
+
+# ---------------------------------------------------------------- sculpting: soft forms melt into one skin
+def smin(a, b, k):
+    h = np.maximum(k - np.abs(a - b), 0) / k
+    return np.minimum(a, b) - h * h * h * k / 6
+
+
+class Stone:
+    def __init__(s):
+        s.ops, s.locks = [], []
+
+    def _add(s, fn, lo_, hi_, k, cut, tag, mirror):
+        s.ops.append((fn, np.asarray(lo_, float), np.asarray(hi_, float), k, cut, tag))
+        if mirror:
+            f = np.array([-1, 1, 1])
+            a, b = np.asarray(lo_, float) * f, np.asarray(hi_, float) * f
+            s.ops.append((lambda P, fn=fn: fn(P * f), np.minimum(a, b), np.maximum(a, b), k, cut, tag))
+        return s
+
+    def limb(s, path, r, k=.05, cut=False, tag='', mirror=False, squash=None, res=5):
+        """A tapering form along a curve. squash=(axis, f): f < 1 flattens it along that axis."""
+        p = spline(np.asarray(path, float), res)
+        rr = np.asarray(r, float)
+        rr = np.full(len(path), float(rr)) if rr.ndim == 0 else rr
+        rr = np.maximum(spline(np.stack([rr, rr], 1), res)[:, 0], .002)
+        ax, f = (unit(squash[0]), squash[1]) if squash else (None, 1)
+
+        def fn(P):
+            d = np.full(len(P), 9.)
+            for a, b, ra, rb in zip(p[:-1], p[1:], rr[:-1], rr[1:]):
+                e = b - a
+                t = np.clip(((P - a) @ e) / max(e @ e, 1e-12), 0, 1)
+                o = P - a - np.outer(t, e)
+                if ax is not None:
+                    o = o + np.outer(o @ ax, ax) * (1 / f - 1)
+                d = np.minimum(d, (np.linalg.norm(o, axis=1) - (ra + (rb - ra) * t)) * (.5 + .5 * f if f < 1 else 1))
+            return d
+        m_ = rr.max() * max(1, f)
+        s._add(fn, p.min(0) - m_, p.max(0) + m_, k, cut, tag, mirror)
+        if tag.startswith('lock'):
+            s.locks += [p] + ([p * [-1, 1, 1]] if mirror else [])
+        return s
+
+    def egg(s, c, r, rot=(0, 0, 0), k=.05, cut=False, tag='', mirror=False):
+        """An ellipsoid; rot in degrees, X then Y then Z."""
+        c, r = np.asarray(c, float), np.asarray((r,) * 3 if np.isscalar(r) else r, float)
+        R = np.array(Euler([math.radians(a) for a in rot], 'XYZ').to_matrix())
+
+        def fn(P):
+            q = (P - c) @ R
+            k0, k1 = np.linalg.norm(q / r, axis=1), np.linalg.norm(q / r ** 2, axis=1)
+            return np.where(k0 < 1e-6, -r.min(), k0 * (k0 - 1) / np.maximum(k1, 1e-9))
+        e = np.sqrt(((R * r) ** 2).sum(1))
+        return s._add(fn, c - e, c + e, k, cut, tag, mirror)
+
+    def dist(s, P, tag=None):
+        """Signed distance of points to the body (or to the forms with this tag)."""
+        P = np.asarray(P, float)
+        d = np.full(len(P), .30)
+        for fn, a, b, k, cut, g in s.ops:
+            if tag is not None and (g != tag or cut):
+                continue
+            w = k + .06 if tag is None else .30
+            i = np.nonzero(((P > a - w) & (P < b + w)).all(1))[0]
+            if len(i):
+                q = fn(P[i])
+                d[i] = -smin(-d[i], q, k) if cut else smin(d[i], q, k)
+        return d
+
+    def mesh(s, voxel=.02, tris=20000, paint=None, mat='bone', col=M2, ground=None):
+        lo_ = np.min([a for _, a, _, _, c, _ in s.ops if not c], 0) - .08
+        hi_ = np.max([b for _, _, b, _, c, _ in s.ops if not c], 0) + .08
+        n = np.ceil((hi_ - lo_) / voxel).astype(int) + 1
+        ax = [lo_[i] + voxel * np.arange(n[i]) for i in range(3)]
+        D = np.full(n, .30, np.float32)
+        for fn, a, b, k, cut, g in s.ops:
+            i0 = [max(int((a[i] - k - .06 - lo_[i]) / voxel), 0) for i in range(3)]
+            i1 = [min(int((b[i] + k + .06 - lo_[i]) / voxel) + 2, n[i]) for i in range(3)]
+            sl = tuple(slice(x, y) for x, y in zip(i0, i1))
+            G = np.stack(np.meshgrid(*[ax[i][sl[i]] for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+            q, d = fn(G), D[sl].ravel()
+            D[sl] = (-smin(-d, q, k) if cut else smin(d, q, k)).reshape(D[sl].shape)
+        if ground is not None:                                       # cut flat where it stands
+            D = np.maximum(D, (ground - ax[2])[None, None, :]).astype(np.float32)
+        g = openvdb.FloatGrid(.30)
+        g.copyFromArray(D)
+        p, q = g.convertToQuads(0.0)
+        p = p * voxel + lo_
+        out = Geo(p, q[:, ::-1], mat=mat, sharp=180)
+        v = out.v[out.f[0][0]]
+        nn = out.normals()
+        i = int(np.argmax(out.v[:, 2]))
+        if nn[i, 2] < 0:
+            out.f = [x[::-1] for x in out.f]
+        _kit._modify(out, 'SMOOTH', factor=.4, iterations=2)
+        out.decimate(tris)
+        out.p0 = out.v.copy()
+        out.paint(col)
+        return out.surface('smooth').brush(paint) if paint else out.surface('smooth')
+
+    def snap(s, pts, out=0.0):
+        """Bring points onto the skin."""
+        P = np.asarray(pts, float).reshape(-1, 3).copy()
+        for _ in range(12):
+            P -= s.normal(P) * (s.dist(P) - out)[:, None] * .8
+        return P
+
+    def normal(s, P):
+        P, e = np.asarray(P, float).reshape(-1, 3), 2e-3
+        n = np.stack([s.dist(P + e * np.eye(3)[i]) - s.dist(P - e * np.eye(3)[i]) for i in range(3)], 1)
+        return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+
+    def relief(s, t, most=.012):
+        """Gives back to the light mesh what thinning took from the sculpted form."""
+        t.raise_(1, np.clip(-s.dist(t.w), -most, most) * (np.abs(s.dist(t.w)) < .03))
+        return t
+
+    def strands(s, t, tag, n=5, depth=.006, dark=.5):
+        """Sculpted hair: grooves that run along every lock."""
+        d, side, along = np.full(len(t.w), 9., np.float32), np.zeros(len(t.w), np.float32), np.zeros(len(t.w), np.float32)
+        on = s.dist(t.w, tag) < .02
+        i_ = np.nonzero(on)[0]
+        P = t.w[i_].astype(float)
+        dd, ss, aa = np.full(len(P), 9.), np.zeros(len(P)), np.zeros(len(P))
+        for p in s.locks:
+            near_ = ((P > p.min(0) - .12) & (P < p.max(0) + .12)).all(1)
+            j_ = np.nonzero(near_)[0]
+            if not len(j_):
+                continue
+            Q = P[j_]
+            for i, (a, b) in enumerate(zip(p[:-1], p[1:])):
+                e = b - a
+                k = np.clip(((Q - a) @ e) / max(e @ e, 1e-12), 0, 1)
+                o = Q - a - np.outer(k, e)
+                q = np.linalg.norm(o, axis=1)
+                u = np.cross(unit(e), A(.31, .77, .55)); u /= np.linalg.norm(u)
+                w = np.cross(unit(e), u)
+                hit = q < dd[j_]
+                jj = j_[hit]
+                dd[jj], ss[jj], aa[jj] = q[hit], np.arctan2(o[hit] @ u, o[hit] @ w), (i + k[hit]) / (len(p) - 1)
+        g = .5 + .5 * cos(ss * n + aa * 1.5)
+        m_ = np.zeros(len(t.w), np.float32)
+        m_[i_] = sst(g, .55, .98) * sst(aa, 0, .15)
+        side[i_] = aa
+        t.shade(dark, m_, '#8a4312').raise_(-depth, m_)
+        return on.astype(np.float32), side
+
+
+# ---------------------------------------------------------------- painting
+def ways(t, paths, reach=.2):
+    """Distance of every pixel to the nearest of several curves in space, and how far along it lies (0..1)."""
+    d, k = np.full(len(t.w), 9., np.float32), np.zeros(len(t.w), np.float32)
+    for p in paths:
+        p = np.asarray(p, float)
+        i_ = np.nonzero(((t.w > p.min(0) - reach) & (t.w < p.max(0) + reach)).all(1))[0]
+        if not len(i_):
+            continue
+        Q = t.w[i_]
+        for i, (a, b) in enumerate(zip(p[:-1], p[1:])):
+            e = b - a
+            q = np.clip(((Q - a) @ e) / max(e @ e, 1e-12), 0, 1)
+            f = np.linalg.norm(Q - a - np.outer(q, e), axis=1)
+            hit = f < d[i_]
+            d[i_[hit]], k[i_[hit]] = f[hit], ((i + q) / (len(p) - 1))[hit]
+    return d, k
+
+
+def draw3(t, paths, width=.014, taper=.7, soft=None, on=None):
+    """Lines in space, laid on the skin. on: the Stone whose skin they are pressed to first."""
+    P = [spline(np.asarray(p, float), 5) for p in paths]
+    d, k = ways(t, [on.snap(p) for p in P] if on else P)
+    return t.soft(width / 2 * (1 - taper * np.abs(k * 2 - 1) ** 2) - d, soft)
+
+
+def gold(t, m, relief=.006, dark=.55):
+    """Lays gold on: light where it looks up, amber where it looks down, a dark seat round it."""
+    n = t.n[:, 2] * .55 + t.n[:, 0] * .2 - t.n[:, 1] * .15 + .10 * t.noise(.12, 91, 1)
+    t.paint(t.ramp(n, [(-.6, O0), (-.05, O1), (.25, O2), (.62, O3)]), m)
+    t.raise_(relief, m)
+    return t
+
+
+def marble(t, lo_=0., hi_=2., seed=1, vein=1., deep=M0, mid=M1, light=M2, top=M3):
+    """Honey marble: deep and warm below, light above; hollows glow like amber; soft veins drawn with the brush."""
+    z = (t.wz - lo_) / (hi_ - lo_) + .10 * t.noise(.55, seed, 2, 'w')
+    t.paint(t.ramp(z, [(-.05, deep), (.28, mid), (.66, light), (1.05, top)]))
+    bed = lambda P: P @ unit(A(.55, .35, 1.)) + .30 * t.noise(.75, seed + 5, 2, (P[:, 0], P[:, 1], P[:, 2]))
+    q = bed(t.w)
+    s1 = np.cross(t.n, A(.31, .87, .39)); s1 /= np.linalg.norm(s1, axis=1, keepdims=True) + 1e-6
+    steep = np.hypot(bed(t.w + s1 * .01) - q, bed(t.w + np.cross(t.n, s1) * .01) - q) / .01     # where a bed runs flat under the skin it must not spread to a blot
+    q = q + .05 * t.noise(.16, seed + 6, 2, 'w')
+    a = np.abs((q / .36 + seed * .37) % 1 - .5) * .36 / np.clip(steep, .12, 1.2)                          # metres to the next vein: they run across the block, never dense
+    b, c = t.noise(.55, seed + 3, 1, 'w'), t.noise(.8, seed + 9, 1, 'w')
+    k = sst(b, -.9, .1)
+    v1 = 1 - sst(a / (.005 + .011 * k), .3, 1.6)                               # the sharp vein
+    v2 = (1 - sst(a, .0, .085)) * k                                            # its cloud
+    q2 = t.w @ unit(A(-.7, .5, .6)) + .26 * t.noise(.5, seed + 15, 2, 'w')
+    a2 = np.abs((q2 / .38 + seed * .21) % 1 - .5) * .38
+    v3 = (1 - sst(a2, .003, .011)) * sst(c, -.1, .4)                           # thin ones across
+    t.paint('#b87a34', v2 * .30 * vein).paint('#7d4a1c', v1 * .85 * vein).paint('#94602a', v3 * .7 * vein)
+    t.paint('#fff6de', np.exp(-((a - .05) / .018) ** 2) * k * .34 * vein)
+    t.shade(.50, sst(-t.n[:, 2], .15, .95), '#c27a24')
+    t.shade(.75, sst(t.hollow, .18, .75), '#b8701c')
+    t.light(.30, sst(t.n[:, 2], .45, .95) * (1 - t.hollow), '#fff8e6')
+    return t
+
+
+def cracks(t, size=.5, seed=3, width=.016, much=.45, where=1., relief=.007):
+    """Broken once and joined with gold: long joints that run out, never a net. much: the share of the joints that shows."""
+    from brush import _hash
+    q = (t.w + np.stack([t.noise(.34, seed + 20 + i, 2, 'w') for i in range(3)], 1) * .085) / size
+    c = np.floor(q).astype(np.int32)
+    f1, f2, i1, i2 = (np.full(len(q), v, np.float32) for v in (9, 9, 0, 0))
+    p1, p2 = np.zeros((len(q), 3), np.float32), np.zeros((len(q), 3), np.float32)
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            for d in (-1, 0, 1):
+                i, j, k = c[:, 0] + a, c[:, 1] + b, c[:, 2] + d
+                o = np.stack([_hash(i, j, k, seed + e) for e in (1, 2, 3)], 1)
+                C = np.stack([i, j, k], 1) + .5 + (o - .5) * .95
+                D, n = np.linalg.norm(C - q, axis=1), _hash(i, j, k, seed + 9)
+                near, mid = D < f1, (D >= f1) & (D < f2)
+                f2, i2 = np.where(near, f1, np.where(mid, D, f2)), np.where(near, i1, np.where(mid, n, i2))
+                p2 = np.where(near[:, None], p1, np.where(mid[:, None], C, p2)); p1 = np.where(near[:, None], C, p1)
+                f1, i1 = np.where(near, D, f1), np.where(near, n, i1)
+    e = p2 - p1; el = np.linalg.norm(e, axis=1) + 1e-6
+    slant = np.abs((e * t.n).sum(1)) / el                                      # where the joint runs flat under the skin it would spread to a blot
+    d = (f2 ** 2 - f1 ** 2) / (2 * el) * size / np.sqrt(np.maximum(1 - slant ** 2, .02))
+    shown = ((i1 + i2) * 37.7) % 1 < much
+    k = shown * (.45 + .55 * sst(t.noise(size * .8, seed + 40, 1, 'w'), -.5, .4)) * where * sst(slant, .97, .85)
+    t.shade(.12, i1 > .5, '#c27a24')                                           # each piece has its own tone
+    m = t.soft(width / 2 * k - d) * (k > .05)
+    t.shade(.65, t.soft(width / 2 * k + .007 - d, .006) * (k > .05) * (1 - m), '#7a3208')
+    gold(t, m, relief)
+    return m
+
+
+def about(t, a, b, up=(0, 0, 1)):
+    """Coordinates round an axis from a to b: turn 0..1 (0 = where `up` points), metres along from a, distance from the axis."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    e = unit(b - a); up = np.asarray(up, float)
+    u = unit(up - e * (up @ e)); s = np.cross(e, u)
+    q = t.w - a
+    x, y = q @ u, q @ s
+    return (np.arctan2(y, x) / (2 * pi)) % 1, q @ e, np.hypot(x, y)
+
+
+KEY = np.array([(0, 0), (0, 1), (.80, 1), (.80, .30), (.36, .30), (.36, .64), (.50, .64)])
+WAVE = np.array([(-.12, .02), (.12, .10), (.30, .36), (.44, .72), (.66, .97), (.90, .88), (.98, .62), (.86, .40), (.68, .44), (.66, .60), (.76, .64)])
+
+
+def frieze(t, u, v, at, h, kind='key', around=None, where=1., ground=(B0, B1), ink=None, seed=0, rim=True, relief=.005):
+    """A painted band of height h (metres) with its middle at v = at. u: metres along it; or around=(turn 0..1, girth in metres), then the
+    pattern closes on itself. kind: key, wave, laurel, tongue, plain."""
+    e = h * .5
+    on = t.soft(e - np.abs(v - at)) * where
+    if np.max(on) <= 0:
+        return on
+    t.paint(t.ramp((v - at) / h + .5, [(0, ground[0]), (1, ground[1])]), on)
+    t.shade(.4, sst(t.hollow, .2, .7) * on, '#2a0c04')
+    ih = h * (.56 if rim else .74)                                              # the pattern stands between two lines
+    per = ih * dict(key=1.18, wave=1.30, laurel=.95, tongue=.62, plain=1).get(kind, 1)
+    if around is not None:
+        g = around[1]
+        n = max(round(g / per), 3)
+        per, u = g / n, around[0] * g
+    x, y = (u % per), v - at + ih / 2
+    m = np.zeros(len(t.w), np.float32)
+    i = np.nonzero(on > 0)[0]
+    sub = Tex.__new__(Tex)
+    sub.px = t.px
+    X, Y = x[i], y[i]
+    sc = np.array([per, ih])
+    if kind == 'key':
+        d = np.minimum(sub._way(X, Y, KEY * sc, False, 1)[0], np.minimum(sub._way(X - per, Y, KEY * sc, False, 1)[0], np.abs(Y)))
+        r = t.soft(ih * .075 - d)
+    elif kind == 'wave':
+        d = np.full(len(i), 9.)
+        for o in (-1, 0, 1):
+            q, k = sub._way(X - o * per, Y, WAVE * sc, False, 5)
+            d = np.minimum(d, q - ih * (.12 - .07 * k))
+        r = np.maximum(t.soft(-d), t.soft(ih * .06 - np.abs(Y)))
+    elif kind == 'laurel':
+        r = t.soft(ih * .045 - np.abs(Y - ih / 2))
+        for o in (-1, 0, 1):
+            for q in (1, -1):
+                cx, cy = X - (o + .52 + .10 * q) * per, Y - ih / 2 - q * ih * .25
+                a = math.radians(33 * q); a_, b_ = cx * cos(a) + cy * sin(a), -cx * sin(a) + cy * cos(a)
+                r = np.maximum(r, t.soft(ih * .20 * (1 - np.minimum(np.abs(a_) / (ih * .42), 1) ** 2) - np.abs(b_)) * (np.abs(a_) < ih * .42))
+    elif kind == 'tongue':
+        cx = (X / per - .5) * per
+        top_ = np.where(Y > ih * .45, 0, 1) * 9
+        d = np.where(Y > ih * .38, np.abs(cx) - per * .34, np.hypot(cx, (Y - ih * .38) * .9) - per * .34)
+        r = t.soft(-d) * (Y < ih)
+    else:
+        r = np.zeros(len(i))
+    m[i] = r
+    m *= on
+    if rim:
+        m = np.maximum(m, on * t.soft(h * .045 - np.abs(np.abs(v - at) - e + h * .075)))
+    if ink:
+        t.paint(ink, m).raise_(relief, m)
+    else:
+        gold(t, m, relief)
+    return on
+
+
+def meander_square(x, y, r, px):
+    """The heart of the family's sign: one line that winds into a square."""
+    P = np.array([(-.62, -.62), (.62, -.62), (.62, .62), (-.38, .62), (-.38, -.36), (.36, -.36), (.36, .36), (-.12, .36), (-.12, -.10), (.12, -.10)]) * r
+    s = Tex.__new__(Tex)
+    s.px = px
+    return s._way(x, y, P, False, 1)[0]
+
+
+def sign(t, c, n, r=.13, up=UP, depth=.30):
+    """The sign of the family: a wreath of laurel round one winding line, gold on dark glaze. On the left and right shoulder of every member."""
+    n = unit(n); up = np.asarray(up, float); up = unit(up - n * (up @ n)); s = np.cross(up, n)
+    q = t.w - np.asarray(c, float)
+    x, y = q @ s, q @ up
+    R = np.hypot(x, y)
+    on = t.soft(r - R) * sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth)
+    if np.max(on) <= 0:
+        return on
+    t.paint(t.ramp(R / r, [(0, B1), (.9, B0)]), on)
+    m = np.maximum(t.soft(r * .055 - np.abs(R - r * .93)), t.soft(r * .062 - meander_square(x, y, r * .50, t.px)))
+    a = (np.arctan2(x, -y) / (2 * pi)) * 1.0
+    k = 7                                                                       # leaves up both sides, open at the top
+    th = np.abs(a) * 2
+    j = th * k; c_ = np.floor(j) + .5
+    al, ac = (j - c_) / k * pi * r * .70, R - r * .70
+    a_ = al * cos(.45) + ac * sin(.45); b_ = -al * sin(.45) + ac * cos(.45)
+    leaf_ = t.soft(r * .085 * (1 - np.minimum(np.abs(a_) / (r * .17), 1) ** 2) - np.abs(b_)) * (np.abs(a_) < r * .17) * (th < .93)
+    gold(t, np.maximum(m, leaf_) * on, .006)
+    t.shade(.7, t.soft(r * 1.08 - R, .012) * (1 - on) * sst(t.n @ n, .05, .3) * (np.abs(q @ n) < depth), '#7a3208')
+    return on
+
+
+def bronze(t, lo_, hi_, seed=0):
+    """Old bronze: dark brown below, honey above, a clean band of light on the shoulder."""
+    z = (t.wz - lo_) / (hi_ - lo_) + .06 * t.noise(.2, seed, 1, 'w')
+    t.paint(t.ramp(z, [(0, B1), (.5, B2), (1, B3)]))
+    t.shade(.8, sst(t.hollow, .15, .7), '#5a1c08')
+    t.light(.35, sst(t.n[:, 2], .5, .95) * (1 - t.hollow), '#ffd9a0')
+    return t
+
+
+def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
+    """An inlaid eye as on old bronzes: amber that glows, a dark pupil, set in a rim of bronze."""
+    n = unit(n)
+
+    def iris(t):
+        q = t.w - p
+        up_ = unit(np.asarray(up) - n * (np.asarray(up) @ n)); s = np.cross(up_, n)
+        x, y = (q @ s) / r, (q @ up_) / r
+        d = np.hypot(x, y)
+        t.paint(t.ramp(d, [(0, '#ffe9a0'), (.55, '#ffb52e'), (1, '#d86a08')]))
+        t.paint('#1c0a04', t.soft((.16 - np.hypot(x, y * .45)) * r))
+    g = ball((r, r * tall, r * .55), 16, 10).aim(p, n, up)
+    # ball's z looks along n: give it the width across
+    g = Geo(ball((r, r * tall, r * .55), 16, 10).v, ball((r, r * tall, r * .55), 16, 10).f, mat=EYE, sharp=180).aim(p, n, -np.asarray(up)).paint('#ffb52e')
+    m.add(g.use(EYE).brush(iris), bone)
+    if ring_:
+        a = np.linspace(0, 2 * pi, 20, endpoint=False)
+        k = Geo(ring(1, .16, 20, 6).v * [r * 1.05, r * tall * 1.1, r], ring(1, .16, 20, 6).f, sharp=180).aim(p, n, -np.asarray(up)).paint(B0)
+        m.add(k.use('metal'), bone)
+
+
+
+def torus(c, axis, rx, ry, w, h, up=UP, seg=44):
+    """A band round a limb or neck: w = its breadth along the axis, h = its thickness; rx along `up` x axis, ry along up."""
+    sec = [(0, -.5), (.55, -.52), (1, -.36), (1.0, 0), (1, .36), (.55, .52), (0, .5)]
+    a = np.linspace(0, 2 * pi, seg, endpoint=False)
+    R = [np.stack([(rx + q * h) * cos(a), (ry + q * h) * sin(a), np.full(seg, z * w)], 1) for q, z in sec]
+    g = _kit._stitch(R, False, 180)
+    return g.aim(c, axis, -np.asarray(up, float)).use('metal')
+
+
+# ---------------------------------------------------------------- beasts: four legs that stay planted
+def track(t):
+    x = sorted(t)
+    y = np.array([np.asarray(t[k], float) for k in x])
+    return lambda f: np.array([float(pchip(x, y[:, i], float(f))) for i in range(y.shape[1])])
+
+
+class Beast(Monster):
+    def __init__(s, slug, name, **info):
+        super().__init__(slug, name, deck='Myth', **info)
+        s.legs, s.plant, s.soft = {}, {}, []
+
+    def leg(s, name, up, low, end, pole):
+        """Three bones in a row; the head of `end` (hock, wrist or ankle) stays in place. pole: where the joint between up and low points."""
+        s.legs[name] = (up, low, end, tuple(pole))
+
+    def move(s, name, L, keys, feet=None, loop=False, step=2, soft=None, more=None, **ev):
+        """feet: {leg: {frame: (dx, dy, dz, pitch)}} on top of m.plant, metres and degrees; pitch lifts the toes."""
+        feet = {k: track(v) for k, v in (feet or {}).items()}
+        rest = {}
+
+        def live(a, f):
+            for n, (up, low, end, pole) in s.legs.items():
+                o = np.zeros(4) + s.plant.get(n, (0, 0, 0, 0))
+                if n in feet:
+                    o = o + feet[n](f)
+                T = np.array(s.bones[end][0]) + o[:3]
+                a.reach(up, low, end, T, pole, quat((-o[3], 0, 0)))
+            if more:
+                more(a, f)
+        s.clip(name, L, Act(s, L, keys, live, s.soft if soft is None else soft, loop, step).done(), loop=loop, **ev)
+
+
+def merge(*ks):
+    out = {}
+    for K in ks:
+        for f, p in K.items():
+            for b, k in p.items():
+                k = k if isinstance(k, dict) else dict(rot=k)
+                out.setdefault(f, {}).setdefault(b, {}).update(k)
+    return out
+
+
+# ---------------------------------------------------------------- the family's effects: gold laurel, gold crumbs, soft arcs. Calm, never white.
+GF = ('#ffe9b0', '#f2b63c', '#b8701a')
+
+
+def fxb(m, n, p, d=UP, L=.4):
+    p = np.asarray(p, float)
+    return m.bone(n, p, p + unit(d) * L, 'root')
+
+
+def wreath(R=1., n=22, size=.26, al=.85, h=0.):
+    """A ring of laurel in the XY plane, for the ground or as a shield of light."""
+    g = disc_ring(R, .030 * R, 64, GF[1], GF[1], al, al * .5, h)
+    for i in range(n):
+        a = 2 * pi * (i + .5) / n
+        for q in (1, -1):
+            t_, w_ = np.linspace(0, 1, 7), np.array([.02, .55, .9, 1, .8, .45, .02])
+            d = A(cos(a), sin(a), 0) * q * .62 + A(-sin(a), cos(a), 0) * .78
+            s = np.cross(UP, d)
+            o = A(cos(a), sin(a), 0) * (R - .015 * R)
+            v = np.vstack([o + np.outer(t_ * size * R, d) + np.outer(k * w_ * size * R * .19, s) for k in (-1, 0, 1)]) + UP * h
+            f = [(r * 7 + j, r * 7 + j + 1, (r + 1) * 7 + j + 1, (r + 1) * 7 + j) for r in range(2) for j in range(6)]
+            c = np.zeros((21, 4)); c[:, :3] = mix(GF[2], GF[0], np.tile(t_, 3)); c[7:14, :3] = rgb(GF[0]); c[:, 3] = al
+            g = g + Geo(v, f, c, mat='fx', sharp=180)
+    return g
+
+
+def sweep_arc(R=1.6, a0=-80, a1=80, w=.5, al=.8):
+    return crescent(R, a0, a1, w, GF, 48, al)
+
+
+def crumb(r=.06, seed=0, col=M2):
+    """A chip of marble with a gold edge."""
+    g = crystal(r, r * 1.8, 5, .4, .8, seed).move(0, 0, -r * .9)
+    n = g.normals()
+    g.col[:, :3] = mix(M1, M3, np.clip(n[:, 2] * .5 + .5, 0, 1))
+    g.col[:, 3] = 1
+    return g.use('fx')
+
+
+class Dust:
+    """A handful of chips that fly from a point and fall."""
+
+    def __init__(s, m, name, n=10, r=.05, seed=0, gold_=.4):
+        s.m, s.n, s.names = m, n, []
+        rs = np.random.default_rng(seed)
+        s.v = [A(cos(a) * k, sin(a) * k, u) for a, k, u in zip(np.arange(n) * 2.4 + seed, rs.uniform(.45, 1, n), rs.uniform(.6, 1.2, n))]
+        for i in range(n):
+            b = fxb(m, f'fx_{name}{i}', (0, 0, .05), UP, .2)
+            g = crumb(r * rs.uniform(.7, 1.3), i + seed)
+            if rs.uniform() < gold_:
+                g.col[:, :3] = mix(O1, O3, np.clip(g.normals()[:, 2] * .5 + .5, 0, 1))
+            m.add(g, b)
+            s.names.append(b)
+
+    def go(s, K, f0, at, L=16, spread=1., high=.9):
+        for i, b in enumerate(s.names):
+            o = np.asarray(at, float) - A(0, 0, .05)
+            v = s.v[i]
+            P = lambda k: tuple(o + A(v[0] * spread * k, v[1] * spread * k, v[2] * high * 4 * k * (1 - k) * .55 - o[2] * k ** 2))
+            r = (200 * v[1], 140 * v[0], 90)
+            R = lambda k: tuple(x * k for x in r)
+            show(K, b, (f0, .5, P(0), R(0)), (f0 + 2, 1, P(.18), R(.18)), (f0 + L // 2, 1, P(.55), R(.55)), (f0 + L - 3, .8, P(.9), R(.9)), (f0 + L, .05, P(1), R(1)))
+
+
+def rings_fx(m, names, R=1., kind='wreath', h=.03, al=.85):
+    for i, n in enumerate(names):
+        fxb(m, n, (0, 0, .02))
+        m.add((wreath(R, 22, .24, al) if kind == 'wreath' else disc_ring(R, .20 * R, 64, GF[1], GF[2], al * .8, 0)).move(0, 0, h + .012 * i), n)
+
+
+# ---------------------------------------------------------------- people: a body from human.py, cut in marble, with painted garments
+class Statue(Human):
+    """Human whose garments take a brush: m.shell(..., brush=fn). slim: how many triangles the whole figure may have."""
+
+    def __init__(s, slug, name, tris=44000, **kw):
+        super().__init__(slug, name, deck='Myth', **kw)
+        s.tris = tris
+
+    def shell(s, *a, brush=None, keep=1., **kw):
+        super().shell(*a, **kw)
+        s._wear[-1].update(brush=brush, keep=keep)
+        return s
+
+    def _shell(s, *a, brush=None, keep=1., **kw):
+        n = len(s.parts)
+        g = super()._shell(*a, **kw)
+        for p in s.parts[n:n + 1]:
+            p.keep = keep
+            if brush:
+                p.brush(brush)
+        return g
+
+    def painted(s, n, fn, keep=1.):
+        """Give the parts added since number n a brush."""
+        for p in s.parts[n:]:
+            p.keep = keep
+            if fn:
+                p.brush(fn)
+
+    def slim(s):
+        cnt = lambda p: sum(len(f) - 2 for f in p.f)
+        body = [p for p in s.parts if not p.fx]
+        small = [p for p in body if cnt(p) < 200 or getattr(p, 'keep', 1) == 0]
+        big = [p for p in body if not any(p is x for x in small)]
+        have, room = sum(cnt(p) * getattr(p, 'keep', 1) for p in big), s.tris - sum(map(cnt, small))
+        k = room / max(have, 1)
+        print(f'  slim {sum(map(cnt, body))} -> {s.tris}, share {k:.2f}')
+        if k < 1:
+            for p in big:
+                thin(p, int(cnt(p) * k * getattr(p, 'keep', 1)))
+
+    def finish(s, **kw):
+        s._dress()
+        for f in s._forms:
+            f._dress()
+        s.slim()
+        return super().finish(**kw)
+
+
+def thin(g, n):
+    v0, w0 = g.v.copy(), g.w
+    p0 = g._p0().copy()
+    g.decimate(n)
+    if len(g.v) == len(v0):
+        return
+    kd = KDTree(len(v0))
+    for i, v in enumerate(v0):
+        kd.insert(v, i)
+    kd.balance()
+    ix = np.array([kd.find(v)[1] for v in g.v])
+    if w0[0] == 'map':
+        g.w = ('map', {b: np.broadcast_to(np.asarray(x, float), len(v0))[ix] for b, x in w0[1].items()}, 0)
+
+
+def straps(t, turn, v, girth, n=18, top=0., long=.4):
+    """Leather strips of a warrior's kilt: turn 0..1 round the body, v metres down from the belt."""
+    w = girth / n
+    x = ((turn * n) % 1 - .5) * w
+    t.paint(t.ramp(v / long, [(0, B0), (.5, B1), (1, B2)]))
+    gap = t.soft(.007 - (w / 2 - np.abs(x)), .004)
+    t.light(.18, sst(np.abs(x) / w, .30, .05), '#ffcf90')
+    t.shade(.85, gap, '#1c0a04').raise_(-.012, t.soft(.014 - (w / 2 - np.abs(x)), .010))
+    m = np.maximum(t.soft(.022 - np.hypot(x, v - long * .30)), t.soft(.005 - np.abs(np.abs(x) - w * .36)) * (v < long * .82))
+    gold(t, m, .005)
+
+
+def hairline(t, S, tags, cols, every=.030, depth=.008, dark=.6):
+    """Sculpted hair: every lock gets its strands, drawn along it. -> where the hair is."""
+    dl = np.min([S.dist(t.w, g) for g in tags], 0)
+    hair = t.soft(.004 - dl, .005)
+    i_ = np.nonzero(hair > 0)[0]
+    P_, N_ = t.w[i_].astype(float), t.n[i_].astype(float)
+    b_, x_, kk, no = np.full(len(P_), 9.), np.zeros(len(P_)), np.zeros(len(P_)), np.zeros(len(P_))
+    for j, p in enumerate(S.locks):
+        for i, (u, v) in enumerate(zip(p[:-1], p[1:])):
+            e = v - u
+            q = np.clip(((P_ - u) @ e) / max(e @ e, 1e-12), 0, 1)
+            o = P_ - u - np.outer(q, e); r = np.linalg.norm(o, axis=1)
+            w = r < b_
+            sd = np.cross(e / np.linalg.norm(e), N_[w]); sd /= np.linalg.norm(sd, axis=1, keepdims=True) + 1e-9
+            b_[w], x_[w], kk[w], no[w] = r[w], (o[w] * sd).sum(1), (i + q[w]) / (len(p) - 1), j
+    g, k, z = (np.zeros(len(t.w), np.float32) for _ in range(3))
+    g[i_] = sst(.5 + .5 * cos(2 * pi * (x_ / every * (1 + .7 * kk) + .5)), .60, 1.) * sst(kk, .0, .12) * sst(1 - kk, .03, .15)      # the grooves run together at the tip
+    k[i_], z[i_] = kk, (no * .618) % 1
+    t.paint(t.ramp(k * .86 + .14 * z, [(i / (len(cols) - 1), c) for i, c in enumerate(cols)]), hair)
+    t.light(.25, hair * sst(t.n[:, 2], .3, .9), '#ffe2a0')
+    t.shade(dark, g * hair, cols[0]).raise_(-depth, g * hair)
+    t.shade(.55, sst(t.hollow, .2, .7) * hair, cols[0])
+    return hair
+
+
+def muscle(t, paths, width=.030, amount=.42, depth=.008):
+    """Where one muscle meets the next: a soft dark seam with relief and a light beside it."""
+    d, k = ways(t, paths)
+    e = 1 - np.abs(k * 2 - 1) ** 3
+    t.shade(amount, t.soft(width * .5 - d, width * .55) * e, '#ad5f14').raise_(-depth, t.soft(width * .3 - d, width * .45) * e)
+    t.light(.16, np.exp(-((d - width * 1.05) / (width * .4)) ** 2) * e, '#fff4d8')
+
+
+# ---------------------------------------------------------------- paws and collars for the beasts
+def paw(S, p, r, k=.02, mirror=True, tag='paw'):
+    """A great paw that stands at p (on the ground), toes to the front; r = half its width."""
+    p = np.asarray(p, float)
+    S.egg(p + A(0, r * .15, r * .62), (r * .90, r * 1.0, r * .60), k=r * .5, mirror=mirror, tag=tag)
+    for i, x in enumerate((-.66, -.23, .23, .66)):
+        S.egg(p + A(x * r, -r * (1.02 if abs(x) < .5 else .78), r * .40), (r * .27, r * .52, r * .42), (0, 0, -x * 18), k=k, mirror=mirror, tag=tag)
+
+
+def claws(t, p, r, where=1.):
+    """Bronze claws, painted on the toes of a paw."""
+    m = np.zeros(len(t.w), np.float32)
+    for q in (1, -1):
+        for x in (-.66, -.23, .23, .66):
+            c = np.asarray(p, float) * [q, 1, 1] + A(q * x * r * 1.06, -r * (1.50 if abs(x) < .5 else 1.24), r * .34)
+            m = np.maximum(m, t.soft(1 - np.linalg.norm((t.w - c) / [r * .15, r * .30, r * .26], axis=1), .12))
+    t.paint(t.ramp(t.n[:, 2], [(-.8, B0), (.2, B1), (.9, B3)]), m * where)
+    t.raise_(.006, m * where)
+
+
+def collar(m, a, b, r, bone, w=.16, h=.03, kind='key', up=(0, 0, 1), girth=None, at=.5):
+    """A bronze collar round the axis a-b; r = (sideways, along up). Its pattern is painted."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    e = unit(b - a)
+    c = a + (b - a) * at
+    r = (r, r) if np.isscalar(r) else r
+    g = torus(c, e, r[0], r[1], w, h, up)
+
+    def fn(t):
+        bronze(t, t.wz.min(), t.wz.max())
+        turn, v, q = about(t, c, c + e, up)
+        out = q > min(r)
+        frieze(t, 0, v, 0, w * .80, kind, (turn, 2 * pi * (r[0] + r[1]) / 2), out * 1.)
+        gold(t, t.soft(np.abs(v) - w * .43) * out, .004)
+    m.add(g.paint(B2).surface('smooth').brush(fn), bone)
+
+
+# ---------------------------------------------------------------- serpents, heads with a frame of their own, fire
+def serpent(t, path, r, on, cols=(B1, B2, '#c98a45'), size=.082, belly=(1, 0, 0), wide=2.35, seed=3):
+    """Scales in rows along a body that follows `path` (a dense curve) with a mean radius r; gold plates on the belly.
+    belly: an axis across the body, square to the plane it bends in."""
+    P = np.asarray(path, float)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9
+    ax = np.broadcast_to(np.asarray(belly, float), P.shape)
+    B = np.cross(T, ax); B /= np.linalg.norm(B, axis=1, keepdims=True) + 1e-9
+    C = np.cross(B, T)
+    n, i_ = len(t.w), np.nonzero(on > 0)[0]
+    Q = t.w[i_].astype(float)
+    best, at = np.full(len(Q), 9.), np.zeros(len(Q))
+    for i, (a, b) in enumerate(zip(P[:-1], P[1:])):
+        e = b - a
+        k = np.clip(((Q - a) @ e) / max(e @ e, 1e-12), 0, 1)
+        d = np.linalg.norm(Q - a - np.outer(k, e), axis=1)
+        h = d < best
+        best[h], at[h] = d[h], i + k[h]
+    j = np.clip(at.astype(int), 0, len(P) - 2); f = (at - j)[:, None]
+    lerp = lambda M: M[j] * (1 - f) + M[j + 1] * f
+    o = Q - lerp(P)
+    an_, v_ = np.zeros(n, np.float32), np.zeros(n, np.float32)
+    an_[i_] = np.arctan2((o * lerp(C)).sum(1), (o * lerp(B)).sum(1)); v_[i_] = np.interp(at, np.arange(len(P)), L)
+    rr = np.interp(at, np.linspace(0, len(P) - 1, len(np.atleast_1d(r))), np.atleast_1d(r)) if np.ndim(r) else np.full(len(Q), r)
+    u = np.zeros(n, np.float32); u[i_] = an_[i_] * np.median(rr)
+    nn = max(round(2 * pi * np.median(rr) / size), 4)
+    u = (an_ / (2 * pi)) * nn * size
+    s, shade_, z = t.scales(u, -v_, size, 1.15, seed)
+    t.paint(t.ramp(v_ / L[-1] * .7 + .3 * z, [(i / (len(cols) - 1), c) for i, c in enumerate(cols)]), on)
+    t.shade(.8, shade_ * on, cols[0]).light(.25, sst(s, .6, .95) * on, '#ffe2b0').raise_(.009, s * on)
+    be = on * sst(np.abs(an_), wide, wide + .15)
+    t.paint(t.ramp((v_ / (size * .95)) % 1, [(0, O0), (.25, O1), (1, O3)]), be)
+    t.shade(.5, sst(t.hollow, .2, .7) * on, B0)
+    return an_, v_
+
+
+def looker(o, yaw, pitch, k, roll=0):
+    """A frame for a head: h(a, b, x) = a forward, b up, x to its left, in units of k; and f, u, s."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    f = A(sin(y) * cos(p), -cos(y) * cos(p), sin(p)); s = A(cos(y), sin(y), 0)
+    u = np.cross(s, f); u = u if u[2] > 0 else -u
+    r = math.radians(roll); s, u = s * cos(r) + u * sin(r), u * cos(r) - s * sin(r)
+    o = np.asarray(o, float)
+    return (lambda a, b, x=0.: o + (f * a + u * b + s * x) * k), f, u, s
+
+
+def flame(L=1., W=.3, seed=0):
+    """A tongue of soft amber fire that points along -Y, its root at the origin."""
+    q = np.linspace(0, 1, 14)
+    g = None
+    for j, (k, c0, c1, al) in enumerate(((1., O1, '#d8661a', .55), (.66, '#ffd36a', O2, .75), (.34, '#fff0c0', '#ffd98a', .9))):
+        P = np.stack([.07 * L * sin(q * 6 + seed + j) * q, -q * L * (.6 + .4 * k), .05 * L * sin(q * 5 + seed * 2) * q], 1)
+        w = W * k * (sin(pi * np.clip(q, .02, 1) ** .62) ** .9 + .02)
+        x = sweep(P, (0, 0, 1), w, w * .8, 0, 12)
+        x.col[:, :3] = ramp([(0, c0), (1, c1)], x.t)
+        x.col[:, 3] = al * (1 - .8 * sst(x.t, .55, 1.0)) * sst(x.t, -.02, .15)
+        x = x.use('fx')
+        g = x if g is None else g + x
+    return g

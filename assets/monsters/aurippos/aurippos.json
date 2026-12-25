@@ -1,0 +1,58 @@
+{
+  "slug": "aurippos",
+  "name": "Aurippos, Foal of the Spring",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ffd76a",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "The sculptor left it on one last peg of stone and went to eat. When he came back the peg was broken, the roof was open, and there was a spring in the yard where a hoof had struck.",
+  "model": "aurippos.glb",
+  "art": "aurippos_art.png",
+  "tris": 37268,
+  "bones": 51,
+  "size": [
+    3.06,
+    1.97,
+    2.01
+  ],
+  "min": [
+    -1.53,
+    -1.02,
+    0.0
+  ],
+  "max": [
+    1.53,
+    0.94,
+    2.02
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.267
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
