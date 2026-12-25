@@ -949,3 +949,23 @@ def eyes_(K, *v):
     for f, k in v:
         K.setdefault(f, {}).update({'eye.L': dict(scale=(1, k, 1)), 'eye.R': dict(scale=(1, k, 1))})
     return K
+
+
+def coffin(ol, thick, r=.02):
+    """A coffin from its outline [(-foot, 0), (foot, 0), (shoulder, z), (head, top), ...] (as in extrude), but of even quads, so that nothing painted on it bends in the card picture."""
+    (w0, w1, w2), (z1, z2) = (ol[1][0], ol[2][0], ol[3][0]), (ol[2][1], ol[3][1])
+    W = lambda z: np.interp(z, [0, z1, z2], [w0, w1, w2])
+    zs = sorted({r, r * 2.5, *np.linspace(.12, .88, 5) * z1, z1 - r * 1.2, z1 + r * 1.2, (z1 + z2) / 2, z2 - r * 2.5, z2 - r})
+    h = thick / 2
+
+    def sec(z, inset=0.):
+        w, d = W(z) - inset, h - inset
+        x = np.array([-w + r, -w * .5, 0, w * .5, w - r])
+        y = np.array([-d + r, 0, d - r])
+        P = [(a, -d) for a in x] + [(w, b) for b in y] + [(a, d) for a in x[::-1]] + [(-w, b) for b in y[::-1]]
+        return np.column_stack([np.array(P), np.full(len(P), z)])
+    lo_ = lambda z, k, e: np.column_stack([sec(z, e)[:, :2] * [k, k], np.full(16, z)])
+    R = [lo_(0, .5, r * .6), lo_(0, 1, r * .6)] + [sec(z) for z in zs] + [lo_(z2, 1, r * .6), lo_(z2, .5, r * .6)]
+    g = _stitch(R, True, 180)
+    g.p0 = g.v.copy()
+    return g.paint('#ffffff')

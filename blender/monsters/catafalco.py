@@ -126,11 +126,11 @@ def inside(t):
     t.paint(t.ramp(t.p[:, 2] / CH, [(0, TEAL3), (.5, TEAL2), (1, TEAL)]))
 
 
-bx = extrude(OL, .24, .022, 1).use('bone', 180)
+bx = coffin(OL, .24, .022).use('bone', 180)
 m.add(dens(bx.brush(trunk(False)), .9), 'trunk')
 gl = extrude([(x * .84, .06 + z * .94) for x, z in OL], .02, 0, 1).use('glow:' + TEAL)
 m.add(dens(gl.brush(inside), .4).move(0, .122, 0), 'trunk')
-ld = extrude(OL, .055, .018, 1).use('bone', 180)
+ld = coffin(OL, .055, .016).use('bone', 180)
 m.add(dens(ld.brush(trunk(True)), 1.3).move(0, .158, 0), 'lid')
 hd = [tube([(q * .405, y, .98), (q * .465, y, 1.02), (q * .465, y, 1.18), (q * .405, y, 1.22)], .020, 7, 2, sharp=180) for q in (1, -1) for y in (0,)]
 hd.append(tube([(-.10, 0, CH - .01), (-.09, 0, CH + .075), (.09, 0, CH + .075), (.10, 0, CH - .01)], .022, 7, 3, sharp=180))
