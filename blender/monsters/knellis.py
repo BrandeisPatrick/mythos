@@ -67,7 +67,7 @@ def cloth(fn, nu, nv, th, wrap=False):
     if not wrap:
         rim += [(i[r, 0], i[r + 1, 0]) for r in range(nv - 1)] + [(i[r + 1, -1], i[r, -1]) for r in range(nv - 1)]
     F += [(b, a, a + nv * k, b + nv * k) for a, b in rim]
-    F = [f[::-1] for f in F] if s_ > 0 else F
+    F = [f[::-1] for f in F] if s_ < 0 else F
     g = Geo(np.vstack([A_.reshape(-1, 3), B_.reshape(-1, 3)]), F, mat='cloth', sharp=180)
     g.u, g.q, g.out = np.tile(G.ravel(), 2), np.tile(Q.ravel(), 2), np.arange(2 * nv * k) < nv * k
     return g
