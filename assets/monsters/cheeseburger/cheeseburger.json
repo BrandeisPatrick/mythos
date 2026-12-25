@@ -1,7 +1,7 @@
 {
   "slug": "cheeseburger",
   "name": "Cheeseburger",
-  "role": "recipe",
+  "role": "fusion",
   "needs": [
     "bun",
     "patty",
@@ -9,9 +9,9 @@
   ],
   "attribute": "FIRE",
   "type": "Food",
-  "level": 6,
-  "atk": 2500,
-  "defense": 2000,
+  "level": 7,
+  "atk": 2800,
+  "defense": 2300,
   "accent": "#ffa53a",
   "range": "melee",
   "reach": 3.6,

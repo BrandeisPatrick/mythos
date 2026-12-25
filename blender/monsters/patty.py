@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from diner import *
 
-m = Stack('patty', 'Flame Patty', [meat_()], pivot=.2, role='normal', attribute='FIRE', type='Food', level=3, atk=1500, defense=700, accent='#ff7a2e', range='melee', reach=3.0,
+m = Stack('patty', 'Flame Patty', [meat_()], pivot=.2, role='small', attribute='FIRE', type='Food', level=4, atk=1800, defense=1100, accent='#ff7a2e', range='melee', reach=3.0,
           lore='Over the open fire it sings, and the whole road knows that the kitchen is open.')
 m.steams([(-.45, -.25, .35), (.5, .2, .35), (.0, .5, .35)], 1.5)
 W = 2 * math.pi / 96

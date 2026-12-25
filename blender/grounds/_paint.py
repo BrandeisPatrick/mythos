@@ -116,6 +116,7 @@ def tiles(name, light, mid, deep, size=(1.0, 0.8)):
 
 def carve(G, mat, shapes, z=0.1, r=1.16):
     """The sign in the middle of the field: outlines on a plain disc that covers the star of the kit."""
+    if G.finish_: G.finish_['star'] = 0  # the relief gets this sign instead
     d = Mesh(); d.prism(circle(r, 64), 0.0, 0.07, chamfer=0.01); m = Mesh()
     for P in shapes: m.prism([tuple(p) for p in P], 0.05, z, chamfer=0.012)
     return d, m

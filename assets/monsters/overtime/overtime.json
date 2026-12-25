@@ -1,0 +1,61 @@
+{
+  "slug": "overtime",
+  "name": "Overtime, the Captain",
+  "deck": "Sports",
+  "type": "Warrior",
+  "role": "ace",
+  "attribute": "LIGHT",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "range": "ranged",
+  "lore": "The clock says it is over. The captain looks at the clock, lifts the cup, and the clock thinks again.",
+  "accent": "#f47b20",
+  "model": "overtime.glb",
+  "art": "overtime_art.png",
+  "tris": 46758,
+  "bones": 57,
+  "size": [
+    2.15,
+    1.36,
+    3.25
+  ],
+  "min": [
+    -1.02,
+    -0.73,
+    0.01
+  ],
+  "max": [
+    1.13,
+    0.62,
+    3.26
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 4.133,
+      "loop": false,
+      "hit": 1.9
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "fall": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "summon": {
+      "seconds": 3.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

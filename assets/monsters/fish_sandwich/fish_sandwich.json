@@ -1,7 +1,7 @@
 {
   "slug": "fish_sandwich",
   "name": "Fish Sandwich",
-  "role": "recipe",
+  "role": "fusion",
   "needs": [
     "bun",
     "fillet",
@@ -9,9 +9,9 @@
   ],
   "attribute": "WATER",
   "type": "Food",
-  "level": 5,
-  "atk": 2100,
-  "defense": 1900,
+  "level": 6,
+  "atk": 2600,
+  "defense": 2000,
   "accent": "#ffa53a",
   "range": "melee",
   "reach": 3.6,

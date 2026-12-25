@@ -1,7 +1,7 @@
 {
   "slug": "garden_club",
   "name": "Garden Club",
-  "role": "recipe",
+  "role": "fusion",
   "needs": [
     "bun",
     "tomato",
@@ -9,9 +9,9 @@
   ],
   "attribute": "EARTH",
   "type": "Food",
-  "level": 5,
-  "atk": 1800,
-  "defense": 2300,
+  "level": 6,
+  "atk": 2500,
+  "defense": 2400,
   "accent": "#ffa53a",
   "range": "melee",
   "reach": 3.6,

@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from diner import *
 
-m = Stack('fillet', 'Crispy Fillet', [(fish_(), dict(turn=22)), (lemon_(), dict(at=(-.20, -.14), up=.055, tilt=(3, -2)))], pivot=.25, role='normal', attribute='WATER', type='Food', level=3, atk=1300, defense=900, accent='#ffc86a', range='melee', reach=3.0,
+m = Stack('fillet', 'Crispy Fillet', [(fish_(), dict(turn=22)), (lemon_(), dict(at=(-.20, -.14), up=.055, tilt=(3, -2)))], pivot=.25, role='small', attribute='WATER', type='Food', level=3, atk=1600, defense=900, accent='#ffc86a', range='melee', reach=3.0,
           lore='It came up with the morning boat, and by noon you hear it crackle.')
 m.steams([(-.8, -.3, .4), (.6, .2, .4)], 1.3)
 W = 2 * math.pi / 96
