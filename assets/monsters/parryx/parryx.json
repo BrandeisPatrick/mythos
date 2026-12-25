@@ -1,0 +1,58 @@
+{
+  "slug": "parryx",
+  "name": "Parryx, Versus Champion",
+  "deck": "Arcade",
+  "role": "small",
+  "attribute": "LIGHT",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1900,
+  "defense": 900,
+  "accent": "#35d0f2",
+  "range": "melee",
+  "reach": 1.9,
+  "lore": "He has won every round that was ever begun against him, and he bows before each one. The third blow is said to be the brightest; those who could describe it were looking the other way.",
+  "model": "parryx.glb",
+  "art": "parryx_art.png",
+  "tris": 119345,
+  "bones": 85,
+  "size": [
+    0.89,
+    1.49,
+    1.94
+  ],
+  "min": [
+    -0.43,
+    -0.63,
+    0.0
+  ],
+  "max": [
+    0.46,
+    0.86,
+    1.94
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

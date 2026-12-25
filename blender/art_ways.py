@@ -324,7 +324,7 @@ def bramble(path, r, bark, thorn, vein=None, seed=1, every=5, grow=1.0):
         L = R[i] * g.uniform(2.2, 3.4)
         tube([P[i] + o * R[i] * .7 + (o * L + d * L * .5 * t) * t for t in (0, .25, .5, .75, 1)], [R[i] * f for f in (.62, .40, .23, .1, .004)], thorn, 10)
     if vein:
-        tube([p + (eye - p).normalized() * q * .99 for p, q in zip(P, R)], [q * .11 for q in R], vein, 8)
+        tube([p + (eye - p).normalized() * q * 1.10 for p, q in zip(P, R)], [q * .12 for q in R], vein, 8)
 
 
 def smooth(points, n=60):
@@ -523,7 +523,10 @@ def way_undead():
     """Restless Dead: the emblem is a leaning gravestone, and out of the broken earth before it somebody bursts, back again."""
     stage('undead', sky=.14, dark=.3, at=(7, 0, 0))
     coin('undead', (.52, 1.0, 1.55), 1.25, face=-10, tilt=-4, spin=-15)
-    hero('skullip', 'summon', 1.0, at=(-.42, -.75, -.72), face=-38, size=1.3, glow=.5)
+    for m in bpy.data.materials:                                   # the sign stays behind the pale bones
+        if m.name.startswith('ivory'):
+            dye(m, '#8f9a80')
+    hero('skullip', 'summon', 1.0, at=(-.26, -.8, -1.05), face=-44, size=1.62, glow=.5)
     camera((-.3, -4.9, 2.0), (.05, 0, 1.25), lens=40, focus=(-.2, -.9, 1.2), f=5, roll=-5)
     frame(.10)
     soil = solid('#2c2420', .95)
@@ -604,7 +607,7 @@ def way_magician():
     at = V3((-.02, -.2, 1.58))
     c = coin('magician', at, .80, face=-6, tilt=-4, spin=10)
     q = V3((.86, -.9, 2.62))
-    bend(h, 'head', (1, 0, 0), 14)
+    bend(h, 'head', (1, 0, 0), 16); bend(h, 'head', (0, 0, 1), 20)
     reach(h, 'arm2.R', on(c, -.50, 1.02, .25))
     camera((-.2, -5.2, 2.9), (.02, 0, 2.02), lens=40, focus=(.1, -.2, 1.9), f=5, roll=-5)
     frame(.08)
@@ -631,16 +634,16 @@ def way_magician():
 @art
 def way_candy():
     """Honeyed Chains: the bat sticks to the emblem, and the honey pulls threads."""
-    stage('candy', sky=.7, dark=.6, at=(7, 0, 0))
+    stage('candy', sky=.22, dark=.25, at=(7, 0, 0))
     h = hero('clobberack', 'attack', 1.5, at=(2.0, -.1, -.62), face=-14, size=1.16)
     rig = h['rig']; e = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones['bat']
     lo, hi = rig.matrix_world @ e.head, rig.matrix_world @ e.tail
     shift = V3((.16, -.15, 2.62)) - hi                               # the end of the bat goes exactly here
     h['root'].location += shift; lo += shift; hi += shift
     bpy.context.view_layer.update()
-    c = coin('candy', hi + V3((-1.36, .5, .02)), .95, face=16, tilt=-2, spin=-10)
+    c = coin('candy', hi + V3((-1.20, .40, .02)), .92, face=16, tilt=-2, spin=-10)
     camera((-.1, -5.2, 1.0), (-.06, 0, 2.18), lens=35, focus=(-.3, .3, 2.3), f=5, roll=26)
-    frame(.10, .02, .92)
+    frame(.13, -.05, .90)
     honey = amber()
     g = np.random.RandomState(4)
     # a crust on the right half of the emblem, running down over the rim
@@ -657,7 +660,7 @@ def way_candy():
         thread(on(c, r * math.cos(a), r * math.sin(a), .14), lo + (hi - lo) * t + V3(g.normal(0, .06, 3)), g.uniform(.04, .45), g.uniform(.035, .10), honey)
     lamp('AREA', (-3.5, -4.5, 4), '#fff0e0', 4.5, to=(-.4, 0, 2.0), size=1.8)
     lamp('AREA', (4, -3, 2.5), '#ffb0d0', 5, to=(.8, 0, 1.8), size=2)
-    lamp('SPOT', (.5, 5, 5.5), '#ffd48a', 50, to=(-.3, .3, 2.2), size=.4, angle=50)
+    lamp('SPOT', (.5, 5, 5.5), '#ffd48a', 22, to=(-.3, .3, 2.2), size=.4, angle=50)
     mist(.004, '#ffc8dc', hi=(20, 25, 9))
 
 
@@ -844,7 +847,7 @@ def way_fish():
     hero('razorfin', 'defend', .9, at=(-1.35, -1.45, .2), face=-60, size=.95, tilt=(0, 48), dark=.9)
     calm(2)
     camera((-.2, -5.6, .9), (.05, 0, 2.1), lens=40, focus=(0, -.3, 1.9), f=5, roll=7)
-    frame(.05, .03, .88)
+    frame(.05, .06, .87)
     drops = [(V3((g.uniform(-2.5, 2.5), g.uniform(-2.2, .4), g.uniform(.3, 3.8))), .012 + .05 * g.uniform() ** 3) for _ in range(150)]
     balls(drops, solid('#cfefff', .08))
     lamp('SPOT', (1.5, 5.5, 6), '#aef4ff', 60, to=(0, .5, 2), size=.4, angle=55)
