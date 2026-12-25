@@ -145,14 +145,14 @@ def ground(t):
 
 m.add(whole(B_).brush(ground), 'base')
 # the heart: a shaft of light in the innermost room
-hb = lathe([(0, 0), (.22, 0), (.235, .10), (.19, .50), (.105, 1.0), (.002, 1.55)], 4, 3, 20)
-
-
-def heart(t):
-    t.paint(t.ramp((t.wz - FL) / 1.2, [(0, '#fffbe0'), (.4, '#ffe08a'), (.8, '#ffb02e'), (1, '#f08a18')]))
-
-
-m.add(hb.rot(0, 0, 45).move(0, 0, FL).use(EYE).paint('#ffc850').brush(heart), 'heart')
+pit = lathe([(0, .045), (.10, .045), (.20, .03), (.27, 0)], 28, 1, 180)
+m.add(pit.move(0, 0, FL).use(EYE).paint('#ffe9a0').brush(lambda t: t.paint(t.ramp(np.hypot(t.wx, t.wy) / .27, [(0, '#fffbe0'), (.6, '#ffe08a'), (1, '#ffb83a')]))), 'heart')
+from forge import _stitch as stitch
+for r0, r1, h_, al in ((.12, .15, 1.45, 1.0), (.20, .27, 2.10, .80), (.27, .40, 2.60, .45)):          # a soft shaft without an edge: three veils of light, one in the other
+    q = np.linspace(0, 1, 9); an = np.linspace(0, 2 * pi, 24, endpoint=False)
+    g = stitch([np.stack([(r0 + (r1 - r0) * v) * cos(an), (r0 + (r1 - r0) * v) * sin(an), np.full(24, FL + .03 + h_ * v)], 1) for v in q], False, 180).use('fx')
+    g.col[:, :3] = mix(rgb('#fff2c0'), rgb('#ffb648'), np.repeat(q, 24)); g.col[:, 3] = np.repeat(al * (1 - q) ** 1.15, 24)
+    m.add(g, 'heart')
 # the light that wanders
 b('wisp', (0, 0, FL + .30), (0, 0, FL + .5), 'base')
 m.add(ball((.085, .085, .115), 14, 10).move(0, 0, FL + .30).use(EYE).paint('#fff2b8'), 'wisp')
