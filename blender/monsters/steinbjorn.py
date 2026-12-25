@@ -100,9 +100,6 @@ for j, (y, zc, l, w, n_) in enumerate(((-.60, 1.10, .60, .54, 8), (-.84, 1.18, .
 m.add(dens(locks(L).brush(fur(ICE1, ICE3, ICE4)), .7), bones=TRUNK, power=5)
 p, nn = S.ray((0, -.60, 1.02), (0, -1, -.12)); R = .19
 m.add(dens(brooch(R).brush(sign(R)).aim(p + nn * .06, unit(nn + A(0, 0, .2)), UP), 1.5), 'chest')
-aa = np.linspace(-1.25, 1.25, 11)
-br = strap(S, [A(0, -.55, 1.10 + .10 * abs(a_)) for a_ in aa], [A(sin(a_), -cos(a_), .06) for a_ in aa], .15, .045, .036, False, 3)
-m.add(dens(br.use('metal').brush(lambda t: (iron(t, np.full(len(t.p), .5)), belt(t, t.z - br.long / 2, t.x, .073, 3, line=.015, deep=.012))), 1.2), bones=['chest'], power=4)
 
 # ================================================================ the ring of stones
 GR0, GR1, GR2 = '#2e3c49', '#566b7d', '#8fa6b6'

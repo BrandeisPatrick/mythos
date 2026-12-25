@@ -11,20 +11,20 @@ m.body(hands=(140, 150))
 SH = m.P['shoulder'] / U
 
 # ---- the lance: a long cone with a cup for the hand
-L0, L1 = -1.25, 5.3
-cone = pod([(.62 * U, .33 * U, .33 * U), (.95 * U, .27 * U, .27 * U), (2.4 * U, .19 * U, .19 * U), (4.2 * U, .10 * U, .10 * U), (L1 * U, .018 * U, .018 * U)], 22, 2.0, 5, .02 * U)
+L0, L1 = -1.55, 6.3
+cone = pod([(.62 * U, .43 * U, .43 * U), (1.0 * U, .37 * U, .37 * U), (2.8 * U, .27 * U, .27 * U), (4.9 * U, .15 * U, .15 * U), (L1 * U, .018 * U, .018 * U)], 22, 2.0, 5, .02 * U)
 
 
 def cone_art(t):
     z = t.z / U; a = np.arctan2(t.x, -t.y)
-    t.paint(tone3(t, m.c2)); t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), sstep(z, 2.4, 4.6))
+    t.paint(tone3(t, m.c2)); t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), sstep(z, 3.0, 5.6))
     w = np.abs(((z * .62 - .05 * z * z + a / (2 * pi)) % 1) - .5)                    # one white band that winds up to the point, a line of light in it
     t.paint(WHITE, t.soft((w - .36) * 1.2 * U)).raise_(.005, t.soft((w - .36) * 1.2 * U)); t.paint(MAG, t.soft((w - .445) * 1.2 * U))
     t.paint(BLACK, t.band(z, .74, .07))
 
 
 m.hand_('ar_lance', cone, cone_art, frm=A(-1.4, -1.0, 1.4) * m.H, away=m.frame(-1)[1][0])
-cup = pod([(.10 * U, .17 * U, .17 * U), (.30 * U, .50 * U, .50 * U), (.44 * U, .56 * U, .56 * U), (.66 * U, .36 * U, .36 * U)], 26, 2.0, 4, .03 * U)
+cup = pod([(.10 * U, .17 * U, .17 * U), (.30 * U, .60 * U, .60 * U), (.44 * U, .70 * U, .70 * U), (.68 * U, .46 * U, .46 * U)], 26, 2.0, 4, .03 * U)
 
 
 def cup_art(t):
@@ -105,7 +105,7 @@ m.lines_(); m.hit_ring(R=.9, c=('#efe6ff', '#8f63ff')); m.hit_ring('fx_hit1', .9
 # ---- light of the thrust: a slim cone of storm light round the lance, longer than it
 o, R_ = m.frame(-1)
 m.bone('fx_storm', o, o + R_[2] * U, 'hand.R')
-for r, l, al, col in ((.50, 6.6, .20, '#7f55ee'), (.32, 6.9, .42, '#b79bff'), (.15, 7.2, .80, '#f0eaff')):
+for r, l, al, col in ((.62, 7.6, .20, '#7f55ee'), (.42, 7.9, .42, '#b79bff'), (.20, 8.2, .80, '#f0eaff')):
     g = tube([(0, 0, .8 * U), (0, 0, 1.6 * U), (0, 0, 4.2 * U), (0, 0, l * U)], [.3 * r * U, r * U, r * .66 * U, 0], 22, 6, sharp=180).paint(col).use('fx')
     g.col[:, 3] = al * sstep(g.v[:, 2] / U, .8, 2.6); g.v = g.v @ R_ + o
     m.add(g, 'fx_storm', fx=True)
@@ -117,7 +117,7 @@ def pose(p, at, along, left, face=(0, 0, 1), pole=(-1, .6, -.3)):
     m.place(p, 'arm.L', c + Vector(left) * U, (1, .5, -.4)); return p
 
 
-ready = lambda b=0.: pose(m.fight(-1, .36 + .02 * b, 1.32, 34, 6 + b), (-1.12, -.62, 3.80 + .04 * b), (-.42, -.66, .62), (1.10, -.45, -.60))
+ready = lambda b=0.: pose(m.fight(-1, .36 + .02 * b, 1.32, 34, 6 + b), (-1.12, -.62, 3.80 + .04 * b), (-.72, -.58, .36), (1.10, -.45, -.60))
 READY = ready(); m.stance(READY)
 m.play('idle', 96, {0: READY, 48: ready(1)}, loop=True, step=3)
 
@@ -130,7 +130,7 @@ HOLD = pose(m.fight(-1, .82, 1.55, 48, 21, (0, -3.9)), (-.15, -6.12, 4.10), (.03
 BACK = pose(m.fight(-1, .24, 1.0, 34, 6, (0, -1.7)), (-1.05, -2.3, 3.95), (-.25, -.85, .42), (1.1, -.4, -.5))
 tp = lambda y: tuple(A(0, y, 4.25) * U)
 show(K, 'fx_storm', (HIT - 5, (.3, .5, .3)), (HIT, (1, 1, 1)), (HIT + 8, (.9, 1.02, .9)), (HIT + 14, (.05, 1.02, .05)))
-show(K, 'fx_hit', (HIT, .3, tp(-11.2)), (HIT + 5, .8, tp(-11.4)), (HIT + 11, 1.05, tp(-11.6)), (HIT + 14, .7, tp(-11.6)))
+show(K, 'fx_hit', (HIT, .3, tp(-12.2)), (HIT + 5, .8, tp(-12.4)), (HIT + 11, 1.05, tp(-12.6)), (HIT + 14, .7, tp(-12.6)))
 show(K, 'fx_hit1', (HIT + 3, .3, tp(-9.6)), (HIT + 8, .55, tp(-9.7)), (HIT + 13, .7, tp(-9.8)), (HIT + 16, .45, tp(-9.8)))
 m.play('attack', 68, {12: AIM, 21: RUN, HIT: THRUST, 40: HOLD, 54: BACK}, K, step=1, hit=HIT)
 

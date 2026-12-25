@@ -128,3 +128,16 @@ horleon 5 2300 1900
 tintamar 6 2600 1700
 campanorex 8 3000 2500
 chronomarch 7 3000 2600
+quarrix 3 1400 1900
+scorvane 3 1200 1900
+rimelda 4 1800 1300
+kaivorn 4 1900 1100
+geodrun 4 1500 1900
+dravenna 6 2400 1700
+frostvane 6 2300 1900
+shenlao 6 2400 2000
+cindermaw 8 2900 2300
+tricoryx 8 3000 2500
+ashkarion 8 3100 2400
+glacendra 8 3000 2600
+kaishenar 8 3100 2500
