@@ -9,7 +9,7 @@ from norse import _stitch
 
 m = Beast('drakhavn', 'Drakhavn, the Ship that Woke', deck='Norse', attribute='WIND', type='Dragon', level=8, role='ace', atk=3100, defense=2500, accent='#5fe3e8', range='ranged',
           lore='They buried the king in his ship, with his shields, under a hill, so that he would have something to sail in. Nobody had asked the ship. One winter night, when the sky was green, it got up and left. The king was not on board.')
-m.budget, m.aim = 70000, 50000
+m.budget, m.aim, m.size = 70000, 50000, 1.25
 SIDES = ((1, '.L'), (-1, '.R'))
 bb = m.bone
 tr = lambda P, r, s=24, **kw: tube(P, r, s, 5, sharp=180, **kw)
@@ -237,7 +237,7 @@ for f in 'fh':
     m.add(dens(paw_leg(*LEG[f], RR[f], .165, 4, .11, .024, 1900).paint('#ffffff').use('stone').surface('smooth').brush(leg_), .85), bones=[f + 'a.L', f + 'b.L', f + 'c.L'], power=7, mirror=True)
 
 # ================================================================ shields along the gunwale, overlapping like tiles
-RS = .235
+RS = .280
 TINT = (ICE1, None, ICE3, None, ICE1)
 for q, n in SIDES:
     for i, y in enumerate((-.86, -.42, .02, .46, .90, 1.32)):
@@ -308,18 +308,19 @@ m.add(yard.paint('#ffffff').use('stone').surface('smooth').brush(yard_), bones=[
 
 # ================================================================ stance and moves
 MO = O + A(0, -.80, -.04)
-X = effects(m, hit=(0, -6.1, 1.0), ward=(0, -2.9, 1.9), R=1.75, big=1.5, ice=7, flakes=6)
-lights(m, (0, -6.1, .0), 3, 3.0, 1.9)
+X = effects(m, hit=(0, -5.1, .9), ward=(0, -2.9, 1.9), R=1.75, big=1.5, ice=7, flakes=6)
+lights(m, (0, -5.1, .0), 3, 3.0, 1.9)
 for i in range(2):                                                       # breath: two twisting ribbons of the light
     fx_bone(m, f'fx_polar{i}', MO, FRONT)
-    g = breath(3.4, .42, 3, i * 2 + 1, .9, 26)
-    k = np.clip(g.v[:, 2] / 3.4, 0, 1)
+    g = breath(2.7, .40, 3, i * 2 + 1, .9, 26)
+    k = np.clip(g.v[:, 2] / 2.7, 0, 1)
     g.col[:, :3] = ramp(AUR, np.clip(.05 + .85 * k, 0, 1)) * .8 + .2
     m.add(g.aim(MO, unit(A(0, -1, -.42)), UP), f'fx_polar{i}')
 
 
 def ps(body=(0, 0, 0), at=(0, 0, 0), neck=(0, 0, 0), bow=0, head=(0, 0, 0), jaw=0, tail=0, up=0, sweep=0, fold=0):
     """neck: turn of every neck bone; bow > 0 curls the neck back into an S; up / sweep / fold: the sails."""
+    up += 18 if fold == 0 else 0                                         # at rest both sails stand in a V
     k = {'body': dict(rot=body, loc=at), 'head': head, 'jaw': (jaw, 0, 0)}
     for i, b in enumerate(NB):
         k[b] = (neck[0] + bow * (1, .6, -.2, -.9, -.8)[i], neck[1], neck[2])
@@ -374,7 +375,7 @@ else:
     show(m, K, 'fx_ring', (42, .3), (50, 1.7), (57, 2.1), (60, .02))
     for i in range(3):
         t = 52 + 3 * i
-        d = tuple(A(0, 6.1 + .2, 1.55)); r = (0, 0, (90, 74, 106)[i])
+        d = tuple(A(0, 5.1 + .2, 1.55)); r = (0, 0, (90, 74, 106)[i])
         show(m, K, f'fx_light{i}', (t, (.5, .4, .08), d, r), (t + 7, (.95, .8, 1.0), d, r), (t + 16, (1.0, .9, 1.05), d, r), (t + 25, (1.1, .9, .05), d, r))
     m.move('summon', SUM, K, UPS)
 
