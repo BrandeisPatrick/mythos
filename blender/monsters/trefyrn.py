@@ -34,7 +34,9 @@ m.spine(way, 46, 0, L - .02)
 g = sweep(way, rad, -.06, L, 320, 24, tail=.05)
 m.along(g.brush(skin(rad, L, turns=3, phase=PI, half=1.5, every=0.32, around=6)))
 P, F = way.at(0.)
-m.put_head(P, F, 'body', K, horns=1.05, pale=True, crest='three')
+m.put_head(P, F, 'body', K, pale=True, wears='three')
+lames(m, way, rad, .16, 3, .36)
+seam(m, way, rad, L, 3, PI, 1.5, 1.0)
 
 
 def fins(at, ang, size, name, back=.55):
@@ -50,12 +52,12 @@ def fins(at, ang, size, name, back=.55):
         m.add(fin([q(0, 0, 0), q(.22, .05, .10), q(.46, .17, .17), q(.68, .36, .17), q(.80, .58, .08)], [.10 * size, .16 * size, .16 * size, .10 * size, 0], .024, up=u), name + e)
 
 
-fins(.62, 0, 1.0, 'fin')
+fins(.80, 0, 1.4, 'fin')
 p1, f1 = way.at(L - .10)                                        # the tail ends in a blade
 m.bone('blade', p1, p1 + f1[:, 1] * .3, m.near('s', L - .1))
 m.add(fin([p1 + f1[:, 1] * q + f1[:, 2] * h for q, h in ((-.12, 0), (.10, .04), (.32, .07), (.56, .02), (.78, -.10))], [.03, .17, .19, .10, 0], .022, up=f1[:, 0]), 'blade')
 
-m.stance({'jaw': (9, 0, 0)})
+m.stance({'jaw': (0, 0, 0)})
 AT = m.spines['s'][1]
 F0 = np.array(F)
 
@@ -83,7 +85,7 @@ def idle(f, L=100):
     x = f / L
     k = pose(.16 * math.sin(TAU * x), x)
     k['body'] = dict(loc=(0, 0, .05 * math.sin(TAU * x - .8)))
-    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
     add(k, 'head', (-3 * math.sin(TAU * x), 0, 4 * math.sin(TAU * x)))
     return k | both('fin', 0, 10 * math.sin(TAU * x - .6), 0) | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 14 * math.sin(TAU * x - 1.5))}
 
@@ -127,4 +129,4 @@ if '--check' in sys.argv:
     c = np.sum(way.N[1:] * way.N[:-1], 1)
     print('frame jump', c.min(), way.s[c.argmin()], L)
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=22, yaw=32, pitch=16, zoom=1.42))
+    m.finish(ao=.30, card=dict(clip='attack', frame=22, yaw=30, pitch=4, zoom=1.45, fov=38))
