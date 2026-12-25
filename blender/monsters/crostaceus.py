@@ -57,18 +57,6 @@ def orchard(t):
     t.paint(t.ramp(q, [(0, '#fff0b0'), (.6, '#ffdc78'), (.95, '#eeb04a')]))
     sw = t.stripes(np.arctan2(y, x) + q * 3.0, 2 * np.pi / 14, .45, soft=.03)
     t.light(.22, sw, '#fff0f8')
-    n = 11
-    for i in range(n):
-        b = 2 * math.pi * i / n - math.pi / 2
-        kiwi(t, x - .70 * math.cos(b), y - .70 * math.sin(b), .205)
-    n = 8
-    for i in range(n):
-        b = 2 * math.pi * (i + .5) / n - math.pi / 2
-        u, v = x * math.cos(b) + y * math.sin(b) - .395, -x * math.sin(b) + y * math.cos(b)
-        d = np.hypot(u * .82, v * (1.12 - 1.9 * u)) - .112                     # half a strawberry, its point to the middle
-        on = t.soft(-d, .004)
-        t.shade(.45, t.soft(.02 - d, .015), WINE).paint(t.ramp(-d, [(0, '#e02440'), (.03, '#f2485c'), (.06, '#ff9aa4'), (.10, '#ffe6e2')]), on)
-        t.raise_(.014, on * np.sqrt(np.clip(-d / .1, 0, 1)))
     seal(t, (0, 0), .235, 'top', FRUIT, on=(t.x, -t.y, t.z), turn=180)
     t.shade(.45, t.soft(q - .885, .03), WINE)
     t.light(.25, t.band(q, .52, .05, .03) * smoothstep(np.sin(np.arctan2(y, x) * 2), .2, 1), '#ffffff')
@@ -77,6 +65,35 @@ def orchard(t):
 top = lathe([(0, .405), (.3, .40), (.6, .385), (.85, .355), (.96, .335)], 72, 3)
 top.p0 = top.v.copy()
 m.add(icing(top, orchard).move(0, 0, Z), 'hips')
+kw, sb = [], []
+for i in range(11):                                                          # the fruit lies in relief: slices of kiwi like shingles, halves of strawberry inside them
+    b = 360 * i / 11 - 90
+    q = lathe([(0, 0), (.200, 0), (.212, .015), (.208, .040), (.185, .052), (0, .056)], 20)
+    q.p0 = q.v.copy()
+    kw.append(q.rot(0, -11, 0).rot(12, 0, 0).rot(0, 0, b).move(.70 * math.cos(math.radians(b)), .70 * math.sin(math.radians(b)), Z + .372))
+for i in range(8):
+    b = 45 * (i + .5) - 90
+    q = ball((.135, .092, .075), 12, 8)
+    q.v[:, 1] *= 1 + .9 * q.v[:, 0]
+    q.p0 = q.v.copy()
+    sb.append(q.rot(0, 0, b).move(.40 * math.cos(math.radians(b)), .40 * math.sin(math.radians(b)), Z + .405))
+
+
+def slice_k(t):
+    r_ = np.hypot(t.x, t.y)
+    kiwi(t, t.x, t.y, .205)
+    t.paint(t.ramp(t.z, [(0, '#5a3c1c'), (.045, '#8a6a34')]), t.soft(r_ - .196, .004)).shade(.45, t.hollow, WINE)
+
+
+def half_s(t):
+    k = np.hypot(t.x / .135, t.y / .092)
+    t.paint(t.ramp(t.z, [(-.02, '#8a0a26'), (.03, '#e02440'), (.075, '#ff6a72')]))
+    m_, _ = t.spots(.045, .0065, 2, vary=.2, jitter=.4)
+    t.paint('#ffd98a', m_).raise_(-.004, m_).light(.6, smoothstep(t.n[:, 2] - .3 * t.n[:, 0], 1.05, 1.18), '#ffffff')
+
+
+m.add(icing(join(kw), slice_k), 'hips')
+m.add(icing(join(sb), half_s), 'hips')
 
 # ---- the body under the shell: matt chocolate, before it a face plate with a keel
 bod = lathe([(0, .56), (.42, .58), (.66, .68), (.76, .84), (.74, .98), (0, 1.02)], 44, 3).scale(1, .96, 1)
@@ -91,11 +108,11 @@ def keel_(t, d):
 fo = np.array([(0, .20), (.24, .25), (.50, .23), (.62, .10), (.44, -.08), (.22, -.24), (0, -.34), (-.22, -.24), (-.44, -.08), (-.62, .10), (-.50, .23), (-.24, .25)])
 fp = plate(fo, .06, .16, 5, 3)
 fp.v[:, 1] += .55 * fp.v[:, 0] ** 2
-put = lambda g: g.rot(-16).move(0, -.80, .84)
+put = lambda g: g.rot(-30).move(0, -.80, .86)
 fq = shell(fo, .06, .16, .030, keel_)
 fq.v[:, 1] += .55 * fq.v[:, 0] ** 2
 m.add(put(fq), 'hips')
-slits(m, 'hips', put(fp), (.24, -.95, .885), (.30, -1, .12), .135, -17, .36, socket=1.25)
+slits(m, 'hips', put(fp), (.24, -.95, .905), (.30, -1, .34), .135, -17, .36, socket=1.25)
 for x, z_, l_ in ((.10, -.27, .20), (.24, -.19, .16)):                         # two pairs of mandibles, shut
     m.add(horn([(x, -.80, .84 + z_ + .04), (x * .95, -.90, .84 + z_ - .04), (x * .55, -.93, .84 + z_ - l_)], [.055, .045, 0]), 'hips', mirror=True)
 
@@ -109,7 +126,7 @@ for an, l_, r_ in ((-46, .30, .085), (-14, .38, .10), (20, .42, .10), (54, .34, 
 for k, an, far, _ in LEGS:
     p = [np.array(q) for q in KN[k]]
     c, s_ = math.cos(math.radians(an)), math.sin(math.radians(an))
-    m.add(dough(tube([p[0], p[1], p[2]], [.14, .125, .085], 12, 4), noir(-.1, 1.5)), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
+    m.add(dough(tube([p[0], p[1], p[2]], [.13, .11, .07], 12, 4), noir(-.1, 1.5)), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
     m.add(sleeve(p[0] + (p[1] - p[0]) * .22, p[0] + (p[1] - p[0]) * .98, [.165, .185, .165], .026, sides=14, face=(0, 0, 1)), f'{k}1.L', mirror=True)
     m.add(sleeve(p[1] + (p[2] - p[1]) * .10, p[1] + (p[2] - p[1]) * .96, [.150, .165, .120, .125], .026, sides=14, face=(c, s_, 0)), f'{k}2.L', mirror=True)
     m.add(horn([p[2] + (p[1] - p[2]) * .10, p[2] + (c * .03, s_ * .03, -.08), (far * c * 1.05, far * s_ * 1.05, .20), (far * c * 1.02, far * s_ * 1.02, .0)], [.085, .105, .070, .004], (.10,)), f'{k}3.L', mirror=True)
@@ -142,7 +159,7 @@ doily(m, 'fx_ward', (0, -1.75, 1.15), 1.35, n=18)
 # ---- moves
 B = dict(out=(1, .5, -.2), hold=0)
 AIM = lambda s, up=.35, inn=.25: ((s * -inn * .3, .55, 1), (s * -inn, -1, up))
-st = {'hips': dict(rot=(-15, 0, -6), loc=(0, 0, .04))}
+st = {'hips': dict(rot=(9, 0, -6), loc=(0, .02, .10))}
 for k, an, far, _ in LEGS:
     c, s = far * math.cos(math.radians(an)), far * math.sin(math.radians(an))
     st = P(m, st, L=(c, s, .46), R=(-c, s, .46), out=(.5, 0, 1), chain=(f'{k}1', f'{k}2', f'{k}3'), hold=0,
@@ -166,4 +183,4 @@ show = lambda a, z: {**P(m, {'hips': dict(loc=(0, .05, .10), rot=(-9, 0, 4))}, L
 m.clip('summon', 64, {0: plate_, 15: plate_, 28: show(34, 1.80), 34: show(-6, 1.82), 40: show(26, 1.80), 46: show(-6, 1.78)})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=24, zoom=1.2, fov=42))
+    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=30, zoom=1.2, fov=42))

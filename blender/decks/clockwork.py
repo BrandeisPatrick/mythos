@@ -347,6 +347,28 @@ def sector(R, N, a0, a1, thick=.08, rim=2.4, metal=None):
     return fresh(g).use('metal').surface('smooth').brush(wheel_paint(R, N, metal, None))
 
 
+def ribbon(outer, inner, profile, closed=False, sharp=35):
+    """A flat thing on the board between two lines with the same number of points, in clean strips instead of one big face (so the card's renderer
+    keeps it whole). profile: [(way from the outer line 0..1, thickness), ...]. closed: the lines run round, as in a wheel."""
+    o, i = np.asarray(outer, float), np.asarray(inner, float)
+    us = [(u, -h / 2) for u, h in profile] + [(u, h / 2) for u, h in profile[::-1]]
+    rows = [np.stack([(o + (i - o) * u)[:, 0], np.full(len(o), y), (o + (i - o) * u)[:, 1]], 1) for u, y in us]
+    n, k = len(o), len(us)
+    v = np.stack(rows, 1).reshape(-1, 3)
+    f = [(a * k + b, a * k + (b + 1) % k, ((a + 1) % n) * k + (b + 1) % k, ((a + 1) % n) * k + b) for a in range(n if closed else n - 1) for b in range(k)]
+    if not closed:
+        h = k // 2
+        for a, rev in ((0, False), (n - 1, True)):
+            for b in range(h - 1):
+                q = (a * k + b, a * k + k - 1 - b, a * k + k - 2 - b, a * k + b + 1)
+                f.append(q if rev else q[::-1])
+    g = Geo(v, f, sharp=sharp)
+    vol = sum(np.dot(g.v[q[0]], np.cross(g.v[q[1]], g.v[q[2]]) + np.cross(g.v[q[2]], g.v[q[3]])) for q in f)
+    if vol < 0:
+        g.f = [q[::-1] for q in f]
+    return fresh(g)
+
+
 def key_geo(s, metal=None, long=1.):
     """A winding key that stands out towards the viewer: stem along -y, two rings as its wings. s = its width."""
     g = fresh(tube([(0, .1 * s, 0), (0, -.45 * s * long, 0), (0, -.62 * s * long, 0)], [.085 * s, .085 * s, .11 * s], 14, 2, 'round'))

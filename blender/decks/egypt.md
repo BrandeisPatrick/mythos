@@ -1,6 +1,6 @@
 # Egypt: the insects of the tomb
 
-**New direction (`_JUDGE.md`):** be one thing, completely. `khepsol` (a whole, believable scarab) and `khepharon` (a pyramid that is only a pyramid) are the two covers of it; neither uses the helms, slit eyes or plates described below. The other six still show the look before and wait for the owner's word. Colours of the covers: shell of ink, sea blue and a breath of violet; black stone with gold; amber light only in the sun.
+**New direction (`_JUDGE.md`):** be one thing, completely. `khepsol` (a whole, believable scarab) and `khepharon` (a pyramid that is only a pyramid) are the two covers of it, `vespharia` (an obelisk) and `libelunet` (a sun barge) follow them; none of the four uses the helms, slit eyes or plates described below. The other four (`selkarth`, `akridos`, `mantepher`, `papyrath`; sketches in `egypt_ideas.webp`) still show the look before and wait for the owner's word. Black stone, box and step: `obsidian`, `box`, `side` in `egypt.py`. No eye among the picture signs. Colours: shell of ink, sea blue and a breath of violet; black stone with gold; amber light only in the sun.
 
 **One idea:** insects that grew up among the grave goods and wear them: wing cases of inlaid lapis, joints of gold, linen wound round the breast, wings of papyrus or glass, a golden war helm for a face, blades of gold where nature gave them claws, the sun in their keeping. Noble, sharp, clean: no hair, no slime, nothing human.
 
@@ -28,8 +28,8 @@ Each species carries its horns its own way (`tips`): the mantis upright, the loc
 | selkarth | 4 | scorpion, seal of the tomb | wide, one claw raised, high arched tail | stab from above |
 | akridos | 4 | locust, herald | long, high knees with spurs | leaping kick |
 | mantepher | 5 | mantis priest, fore-arms are golden sickles | upright, two sickles and robe | sends the sun from afar |
-| libelunet | 5 | dragonfly of the Nile | diving cross, scissor tail | a lamp of green light from afar |
-| vespharia | 6 | wasp of the royal guard | hanging spear, swept wings | diving stab |
+| libelunet | 5 | the barge of the sun: one black crescent hull, the sun its cargo | wide crescent, ball of light | throws the sun from afar; turns its hull to the blow |
+| vespharia | 6 | an obelisk that is a lance, cut slantwise, light in the cuts | tall leaning needle, golden point | levels itself and drives home, turning like a drill |
 | papyrath | 7 | moth, a book of papyrus | wide open wings | writes three signs, a storm of sand |
 | khepharon | 8 | a floating pyramid of black stone and gold, no face, no limbs | pyramid with floating capstone, hanging steps below | closes, tips over like a gun, opens and fires the captive sun |
 
