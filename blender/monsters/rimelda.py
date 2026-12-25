@@ -15,7 +15,7 @@ SK = m.axes(17)
 FRONT_ = (E['k0'], E['k2'], E['k3'])
 
 # ---------------------------------------------------------------- mail, breastplate, limbs
-m.shell(lambda c: lo(c.headless, 140.6 - c.z, (1.04 - c.sh) * 37), .010, C2, None, mat='skin', relax=1, art=mail(SK, E, front=FRONT_))
+m.shell(lambda c: lo(c.headless, 140.6 - c.z, (1.04 - c.sh) * 37), .010, C2, None, mat='skin', relax=1, art=mail(SK, E, front=FRONT_, low=m.M(A(0, 0, .985))[2]))
 
 
 def breast(t, k):
@@ -57,16 +57,9 @@ dragon_helm(m, E, [([(.20, -.06, .44), (.26, .20, .74), (.31, .58, 1.02), (.38, 
 
 
 # ---------------------------------------------------------------- the wing as a cape, scale tassets
-def ferns(t, a, u, P_, mm):
-    x = np.abs(a - .5)
-    st = sm(x, .024, .012) * sm(u, .34, .40) * sm(u, .95, .90)
-    y = (u * 9 + x * 4.5) % 1
-    br = sm(np.abs(y - .5), .13, .06) * sm(x, .02 + .36 * sm(u, .36, .62), .0) * sm(u, .38, .44)
-    t.paint(E['k3'], np.maximum(st, br) * .92).raise_(.004, np.maximum(st, br))
-    t.paint(E['k2'], sm(u, .84, .99) * .75 * (1 - np.maximum(st, br)))
 
 
-wing_cape(m, E, length=3.75, width=.92, flare=.95, panels=4, over=ferns)
+wing_cape(m, E, length=3.75, width=.92, flare=.95, panels=4, over=ferns(E))
 
 
 def tasset(t):

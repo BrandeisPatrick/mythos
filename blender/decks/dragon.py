@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from human import *
 import human
+import forge as _kit
 from forge import _stitch
 
 # ---------------------------------------------------------------- colour: 60 % crimson, 30 % the partner colour, 10 % gold
@@ -22,7 +23,7 @@ GOLD1 = '#ffc04a'
 INK = '#2a0a1a'
 ICE = dict(k0='#1f3f6e', k1='#5f9fd0', k2='#b4e2f4', k3='#f2fcff', eye='#8ff0ff', deep='#16315c')
 STORM = dict(k0='#0f4a4c', k1='#1f9a86', k2='#7fe0b4', k3='#eafff0', eye='#fff07a', deep='#0c3a44')
-STONE = dict(k0='#3a1a6a', k1='#7a44cc', k2='#b98cff', k3='#f0e2ff', eye='#ffd24a', deep='#2a1450')
+STONE = dict(k0='#7a2a10', k1='#e2761e', k2='#ffb53e', k3='#ffecb4', eye='#ffd24a', deep='#3a1220')
 EMBER = dict(k0='#7a1e08', k1='#e06a1c', k2='#ffb23c', k3='#ffe9b0', eye='#ffd23c', deep='#4a1008')
 
 
@@ -170,6 +171,18 @@ def wing_skin(cols=(C1, C2, C4), vein=C0, hem=GOLD1, n=5, over=None, veins=7):
     return fn
 
 
+def ferns(el, at=.52):
+    """Frost that grows in from the rim of a wing: one fern to a panel, only on its outer half."""
+    def fn(t, a, u, P, mm):
+        x = np.abs(a - .5)
+        st = sm(x, .020, .010) * sm(u, at, at + .05) * sm(u, .97, .93)
+        y = (u * 9 + x * 5.5) % 1
+        br = sm(np.abs(y - .5), .14, .07) * sm(x, .03 + .36 * sm(u, at, .74), .0) * sm(u, at + .03, at + .08) * (x < .32)
+        t.paint(el['k3'], np.maximum(st, br) * .9).raise_(.005, np.maximum(st, br))
+        t.paint(el['k2'], sm(u, .84, .99) * .75 * (1 - np.maximum(st, br)))
+    return fn
+
+
 def horn(cols, rings=9, tip=None, ring=None):
     """Horn: dark root to light tip, growth rings that fade towards the point. Own z runs along it."""
     def fn(t):
@@ -220,6 +233,50 @@ def sign(t, at, nrm, up=(0, 0, 1), size=.3, col=GOLD1, edge='#4a0a1c', mirror=Tr
         t.paint(edge, w * .9).paint(col, g).raise_(.006, g)
     return t
 
+
+# ---------------------------------------------------------------- the texture: packed tightly, more of it for heads
+class _Via:
+    """Stands in for a module and replaces a few of its names."""
+
+    def __init__(s, real, **own):
+        s.__dict__.update(own, _real=real)
+
+    def __getattr__(s, n):
+        return getattr(s._real, n)
+
+
+_M = [None]
+
+
+def _unwrap(**kw):
+    import bmesh
+    kw['angle_limit'] = math.radians(72)
+    bpy.ops.uv.smart_project(**kw)
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.average_islands_scale()
+    ob = bpy.context.edit_object
+    bm = bmesh.from_edit_mesh(ob.data)
+    pid, uv = bm.verts.layers.float.get('PID'), bm.loops.layers.uv.active
+    share = {i + 1: 1.5 if g.w[0] == 'rigid' and g.w[1][0] in ('head', 'jaw') else .7 if g.mat.startswith('glow') else 1. for i, g in enumerate(p for p in _M[0].parts if not p.fx)}
+    if pid:
+        for f in bm.faces:
+            k = share.get(int(round(f.verts[0][pid])), .8)
+            for l in f.loops:
+                l[uv].uv *= k
+    bmesh.update_edit_mesh(ob.data)
+    bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=1.6 / 2048, shape_method='CONCAVE')
+
+
+_kit.bpy = _Via(bpy, ops=_Via(bpy.ops, uv=_Via(bpy.ops.uv, smart_project=_unwrap)))
+_fin0 = Monster.finish
+
+
+def _finish(s, *a, **kw):
+    _M[0] = s
+    return _fin0(s, *a, **kw)
+
+
+Monster.finish = _finish
 
 # ---------------------------------------------------------------- the monster
 _mir0 = Geo.mirrored
@@ -278,7 +335,7 @@ def curve_horn(pts, r, sides=14, res=7, section=None):
     """A smooth horn through points; r at the root, runs out to a point."""
     n = len(pts); k = np.linspace(0, 1, n)
     rr = [r * (1 - q ** 1.5) + .004 for q in k] if np.isscalar(r) else r
-    return tube(pts, rr, sides, res, sharp=180, section=section).use('bone').surface('smooth')
+    return tube(pts, rr, sides, res, sharp=180, section=section).use('bone').surface('smooth').tile('bone', plain=True)
 
 
 def claw(o, d, down, L, r, cols=None):
@@ -455,7 +512,7 @@ def rib_(W, i, n=17):
     return a + (b - a) * k + bow * (4 * k * (1 - k)) * (1 - .35 * k)
 
 
-def wing(m, W, paint, el=EMBER, mirror=True, r=.05, scallop=.17, res=12, cross=8, sag=.10, thick=.012, arm=None, bone_paint=None, claw_=True, root_w=None):
+def wing(m, W, paint, el=EMBER, mirror=True, r=.05, scallop=.17, res=12, cross=8, sag=.10, thick=.0, arm=None, bone_paint=None, claw_=True, root_w=None):
     """One wing: arm, fingers, and one skin over everything between them and the flank (W['flank'] = where the last panel ends on the body;
     W['trail'] = end of the panel edge that leaves the elbow)."""
     P = {k: np.asarray(W[k], float) for k in ('shoulder', 'elbow', 'wrist', 'flank', 'trail')}
@@ -500,6 +557,8 @@ def wing(m, W, paint, el=EMBER, mirror=True, r=.05, scallop=.17, res=12, cross=8
     N = len(V); rim = sm(PP[:, 2], 1.0, .97)[:, None]
     G = Geo(np.vstack([V + nr * thick / 2 * np.maximum(rim, .15), V - nr * thick / 2 * np.maximum(rim, .15)]), F + [tuple(i + N for i in q[::-1]) for q in F], mat='skin', sharp=180)
     G.p0 = np.vstack([PP, PP]); G.w = ('map', {b: np.concatenate([x, x]) for b, x in w.items()}, 0)
+    if not thick:                                                                        # one sheet, seen from both sides: twice the paint for each metre
+        G = Geo(V, F, mat='skin', sharp=180); G.p0 = PP; G.w = ('map', w, 0)
     m.add(G.paint(C2).surface('smooth').brush(paint), mirror=mirror)
     bp = bone_paint or horn((C1, C2, C3), 0.001)
     for i in range(n):
@@ -815,6 +874,8 @@ class Knight(Human):
         g = super()._shell(*a, **kw)
         if g is not None and art is not None:
             g.brush(art)
+            if g.mat == 'bone':
+                g.tile('lacquer', plain=True)
         return g
 
     def axes(s, n=17):
@@ -826,7 +887,7 @@ class Knight(Human):
         return Skin(T, arm, leg)
 
 
-def mail(skin, el, cols=('#3c0a1c', '#7a1226', '#a81e2c', '#cf3a34'), front=None, scale=1.0):
+def mail(skin, el, cols=('#3c0a1c', '#7a1226', '#a81e2c', '#cf3a34'), front=None, scale=1.0, low=None):
     """Scale mail: small dark scales with light tips, rows as on the dragon. front: (dark, light) of the smooth plates down the belly (trunk only)."""
     def fn(t):
         c = skin.where(t)
@@ -836,9 +897,9 @@ def mail(skin, el, cols=('#3c0a1c', '#7a1226', '#a81e2c', '#cf3a34'), front=None
         r, rim, n = tiles(t, c.aa * c.N / (2 * pi), c.v / scale, 3)
         t.shade(.62, rim * c.edge, '#2a0424').light(.24, sm(r, .6, .95) * c.edge, '#ff9c84').shade(.2, (n > .75) * c.edge, '#3a0430').raise_(.007, r * c.edge)
         if front:
-            m_ = t.soft((c.aa - .74 * pi) * c.r, .005) * (c.k == 0)
+            m_ = t.soft((c.aa - .74 * pi) * c.r, .005) * (c.k == 0) * (1 if low is None else t.wz > low)
             y = (c.v * .5 - .12 * cos((c.aa - pi) * 2)) % 1
-            t.shade(.8, t.band((c.aa - .74 * pi) * c.r, -.004, .026, .005) * (c.k == 0), INK)
+            t.shade(.8, t.band((c.aa - .74 * pi) * c.r, -.004, .026, .005) * (c.k == 0) * (1 if low is None else t.wz > low), INK)
             t.paint(t.ramp(y, [(0, front[0]), (.2, front[1]), (1, front[2])]), m_).raise_(.008, y * m_)
     return fn
 
@@ -938,7 +999,7 @@ def dragon_helm(m, el, horns, eye=None, hornpaint=None, over=None, cols=(C0, C1,
             t.paint(INK, sm(no, .040, .026))
         if over:
             over(t, x, f, z)
-    m.add(g.use('bone').brush(paint), 'head')
+    m.add(g.use('bone').tile('lacquer', plain=True).brush(paint), 'head')
     hp = hornpaint or horn((el['k0'], el['k1'], el['k2'], el['k3'], el['k3']), 7)
     for P, r in horns:
         m.add(curve_horn([hc + A(*p) * U for p in P], r * U, 12, 6).brush(hp), 'head', mirror=True)
@@ -1032,4 +1093,107 @@ def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, sharp_=.0):
             t.light(.2, t.band(h, .82, .10, .05), '#ffb8a0')
             if over:
                 over(t, h)
-        m.add(g.use('bone').surface('smooth').brush(paint), 'upper' + n)
+        m.add(g.use('bone').surface('smooth').tile('lacquer', plain=True).brush(paint), 'upper' + n)
+
+
+# ---- the same armour for every warrior, in the colours of the pair
+def breast_art(m, el, col=GOLD1, keel=1.0, back=.95):
+    """Belly plates of the dragon as a keel down the breastplate; the sign of the family on the back."""
+    U, zc = m.U, m.P['chest'][2]
+
+    def fn(t, k):
+        x, y, z = t.wx, t.wy, t.wz
+        v = (z - zc) / U; fr = (t.n[:, 1] < .1)
+        w = (.10 + .26 * sm(v, -.6, .9)) * U * keel
+        pm = t.soft(w - np.abs(x), .005) * fr
+        t.shade(.8, t.band(w - np.abs(x), -.004, .026, .005) * fr, INK)
+        q = (v * 2.2 + np.abs(x) / U * 1.5) % 1
+        t.paint(t.ramp(q, [(0, el['k1']), (.2, el['k2']), (1, el['k3'])]), pm).raise_(.010, pm * q)
+        sign(t, (0, y.max(), zc + .42 * U), (0, 1, .1), size=back * U, col=col, edge=el['deep'], mirror=False)
+    return fn
+
+
+def greave_art(m, el):
+    P, U = m.P, m.U
+
+    def fn(t, k):
+        v = (P['knee'][2] - t.wz) / U
+        x = np.abs(np.abs(t.wx) - np.interp(t.wz, [P['ankle'][2], P['knee'][2]], [P['ankle'][0], P['knee'][0]]))
+        w = .16 * U * sm(v, 1.5, .1); f = (t.n[:, 1] < 0)
+        pm = t.soft(w - x, .005) * f
+        q = (v * 2.4 - x / U * 2) % 1
+        t.shade(.8, t.band(w - x, -.004, .022, .005) * f, INK)
+        t.paint(t.ramp(q, [(0, el['k0']), (.2, el['k1']), (1, el['k2'])]), pm).raise_(.008, pm * q)
+        t.shade(.35, sm(v, .6, 1.7), C0)
+    return fn
+
+
+def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0, shoulders=.48, layers=2):
+    """Scale mail from neck to sole, breastplate, vambraces, greaves, gloves, dragon shoes, gorget, shoulder scales: ten pieces, all painted."""
+    P, trim = m.P, trim or el['k2']
+    SK = m.axes(mail_n)
+    m.shell((lambda c: lo(c.headless, 140.6 - c.z, (1.04 - c.sh) * 37)) if legs else (lambda c: lo(c.headless, 140.6 - c.z, c.z - 88)), .010, C2, None, mat='skin', relax=1, art=mail(SK, el, front=(el['k0'], el['k1'], el['k2']), low=m.M(A(0, 0, .985))[2]))
+    bust = lambda c: 131.5 - c.z - .15 * np.maximum(c.ax - 8.0, 0) ** 1.35
+    m.shell(lambda c: lo(c.z - 109.5 + .5 * np.maximum(9 - c.ax, 0) * (c.y < 0), bust(c), c.trunk + 1), .040 + off_, C2, trim, mat='bone', relax=14, trim_r=.012, art=lacquer(el, over=breast_art(m, el, col, keel)))
+    m.shell(lambda c: lo((c.fo - .16) * 24, (1.02 - c.fo) * 24, c.arm), .034 + off_, C2, trim, mat='bone', lift=lambda c: .06 * smoothstep(c.fo, .55, .16), art=lacquer(el, lo_=P['wrist'][2], hi_=P['elbow'][2]))
+    m.gaunt = lacquer(el, cols=(el['deep'], C0, C1, C2))
+    m.shell(lambda c: lo(c.hand + 1.5, 60), .018, C0, None, mat='skin', relax=1, art=m.gaunt)
+    if legs:
+        m.shell(lambda c: lo((c.sh + .06) * 37 + 3 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.97 - c.sh) * 37, c.leg), .044 + off_, C2, trim, mat='bone', art=lacquer(el, over=greave_art(m, el)))
+        dragon_shoe(m, el)
+    m.gorget((C0, C2), 1, trim, point=2.6)
+    for q in (1, -1):
+        dome(m, q, el, shoulders, layers)
+
+
+def scale_kilt(m, el, z0=99.5, length=1.35, flare=.42, gap=1.0, hem=None, rows=.20, n=18, over=None, trim=None, **kw):
+    """A coat of great painted scales from the belt down."""
+    P, U = m.P, m.U
+    top = m.M(A(0, 0, z0 / 100))[2]
+
+    def fn(t):
+        v = (top - t.wz) / U
+        r, rim, k = tiles(t, np.arctan2(t.wx, -(t.wy - P['hips'][1])) / (2 * pi) * n, -v / rows, 7)
+        q = sm(v, 0, length)
+        t.paint(t.ramp(q, [(0, C2), (.6, C2), (1, C3)])).shade(.6, rim, '#3a0424').light(.28, sm(r, .55, .95), '#ff9c84').raise_(.009, r)
+        if over:
+            over(t, v, q)
+    m.skirt(z0, length, flare, gap=gap, pleats=kw.pop('pleats', 6), deep=.03, col=(C1, C2), trim=trim or el['k2'], inside=C0, line=False, off=kw.pop('off', .06), nb=8, seg=kw.pop('seg', 64), hem=hem, **kw)
+    g = [g for g in m.parts if g.mat == 'cloth'][-1].use('skin').surface('smooth').brush(fn)
+    return g
+
+
+# ---------------------------------------------------------------- stone: agate rings, amber veins, crystals
+def agate(t, d, el, w=.030, mask=1.):
+    """Rings of a cut geode where d (metres from the edge of the hollow, positive inside) runs inwards: bark, cream, amber, dark heart."""
+    q = d + t.noise(.18, 6, 2) * .010
+    i = np.clip(q / w, 0, 5.999)
+    cols = np.array([rgb(c) for c in (el['deep'], '#f6d9a0', el['k1'], '#fff0cc', el['k2'], el['deep'])], np.float32)
+    m = t.soft(q, .004) * mask
+    t.paint(cols[i.astype(int)], m).raise_(-.010, sm(q, 0, w * 5) * mask).raise_(.012, t.band(q, w * .4, w, .006) * mask)
+    return m
+
+
+def veins(t, c, el, size=.44, seed=4, width=.030, mask=1., wob=.05):
+    """Broad glowing cracks between a few great plates."""
+    q = np.stack([t.wx, t.wy, t.wz], 1) + np.stack([t.noise(.22, seed + e, 2) for e in (1, 2, 3)], 1) * wob
+    _, rim, k = t.cells(size, seed, on=(np.abs(q[:, 0]), q[:, 1], q[:, 2]), jitter=.75)
+    d = rim * size * .5
+    m = np.asarray(mask, np.float32)
+    t.shade(.55, sm(d, width * 2.4, width * .6) * m, '#3a0418')
+    v = sm(d, width * .62, width * .30) * m
+    t.paint(t.ramp(d, [(0, el['k3']), (width * .35, el['k2']), (width * .7, el['k1'])]), v).raise_(-.010, sm(d, width * 1.2, 0) * m)
+    return v
+
+
+def gem_(o, d, h, r, el, seed=0, sides=6):
+    """One great crystal: painted from a dark foot to a light tip, a bright edge on each facet."""
+    g = crystal(r, h, sides, .36, .78, seed)
+    a0 = np.linspace(0, 2 * pi, sides, endpoint=False)
+
+    def fn(t):
+        k = np.clip(t.z / h, 0, 1); a = np.arctan2(t.y, t.x) % (2 * pi / sides) / (2 * pi / sides)
+        t.paint(t.ramp(k + .10 * a, [(0, el['k0']), (.35, el['k1']), (.75, el['k2']), (1.05, el['k3'])])).light(.55, sm(np.abs(a - .5), .40, .48) * sm(k, .05, .4), '#fffbe8')
+        t.light(.30, sm(np.abs((k * 1.3 + a * .5) % 1 - .5), .10, .02) * .7, '#fff4d0')
+    g = g.aim(o - unit(d) * h * .10, d, FRONT).use('gem').surface('smooth').brush(fn).tile('crystal', plain=True)
+    return g

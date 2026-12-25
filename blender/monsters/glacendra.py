@@ -47,16 +47,7 @@ beast(m, SP, SR, [*TAIL[::-1], 'croup', 'croup', 'withers', 'hips'],
       lambda sk: hide(sk, E, glove=(E['deep'], .50), over=frost), tris=15000, extra=[ball((.20, .30, .22), 16, 10).move(q * .28, .66, 1.60) for q in (1, -1)])
 
 
-def ferns(t, a, u, P_, mm):
-    x = np.abs(a - .5)
-    st = sm(x, .016, .009) * sm(u, .30, .36) * sm(u, .97, .93)
-    y = (u * 9 + x * 5.5) % 1
-    br = sm(np.abs(y - .5), .13, .07) * sm(x, .02 + .34 * sm(u, .34, .62), .0) * sm(u, .36, .42) * (x < .30)
-    t.paint(E['k3'], np.maximum(st, br) * .92).raise_(.005, np.maximum(st, br))
-    t.paint(E['k2'], sm(u, .84, .99) * .75 * (1 - np.maximum(st, br)))
-
-
-wing(m, W, wing_skin((C1, C2, '#e8606a'), hem=E['k3'], over=ferns, veins=6), E, r=.064, bone_paint=horn((E['k1'], E['k2'], E['k3']), .001), scallop=.19)
+wing(m, W, wing_skin((C1, C2, '#e8606a'), hem=E['k3'], over=ferns(E), veins=6), E, r=.064, bone_paint=horn((E['k1'], E['k2'], E['k3']), .001), scallop=.19)
 for a, L in ((-34, .62), (0, .86), (34, .62)):
     d = unit(A(sin(math.radians(a)), cos(math.radians(a)), .10))
     g = petal(SP[0] - d * .10, d, UP, L, .32, -14, bud(12, .85, .25, .5), .05, .15, 12, 0, .015)

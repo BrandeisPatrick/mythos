@@ -6,7 +6,7 @@
 No plates modelled on plates. A dragon has 40 to 50 thousand triangles, a warrior under 50, a fused boss under 70.
 
 **Colour.** 60 % crimson `#c62a2e` (dark `#4a0a1e`, `#8e1428`, light `#e2483c`), 30 % the colour of the pair, 10 % ivory `#f0cf9e` (belly, teeth) or gold `#ffc04a`.
-Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone violet `#7a44cc` / `#b98cff`, ember `#e06a1c` / `#ffb23c`.
+Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761e` / `#ffb53e`, ember `#e06a1c` / `#ffb23c`.
 
 **Materials.** `skin` for hide and wings, `bone` for horns, claws and lacquered armour, `metal` only for thin trim.
 
@@ -19,12 +19,13 @@ Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone violet `#7a44
 | Element | Dragon | Warrior | Fused |
 | --- | --- | --- | --- |
 | Fire | Cindermaw (8) | Dravenna (6) | Ashkarion (8) |
-| Fire, banner | Oriflam (4), repainted | Embrath (4) | |
+| Fire, banner | Oriflam (4) | Embrath (4) | |
 | Ice | **Frostvane** (6), repainted: wyvern, frost ferns in the wings | **Rimelda** (5), new: wing cape, bow of ice horns | **Glacendra** (8), new: a dragon with the warrior where its neck was, glaive |
 | Storm | **Shenlao** (6), repainted: long coil, cloud mane | **Kaivorn** (5), new: antlers, spear with the pearl | **Kaishenar** (8), new: warrior above, coil of the dragon below |
 | Stone | **Quarrix** (3), repainted: broad hatchling with a geode on its back | **Geodrun** (5), new: great hammer, geode shell | |
-| Stone, cliff | **Scorvane** (3), repainted | | |
-| Light, mire | Prismyr (4), Tricoryx (8), as they are | | |
+| Stone, cliff | **Scorvane** (3), rebuilt: the cliff is its brow, no gatehouse | | |
+| Mire | **Tricoryx** (8), rebuilt: three necks of one body, no plants | | |
+| Light | Prismyr (4), as it is | | |
 
 Nothing is replaced: repainted monsters keep slug, name, level, ATK and DEF. New ones: Rimelda, Glacendra, Kaivorn, Kaishenar, Geodrun.
 
