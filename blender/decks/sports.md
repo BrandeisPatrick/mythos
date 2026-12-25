@@ -1,0 +1,37 @@
+# Sports: animals made of sports gear
+
+**One idea:** a glove, a ball, a shoe, a helmet woke up, and it is an animal. No athletes, nobody wears anything: the gear *is* the body, whole, large and correctly made.
+
+## Building rule
+1. **One piece of gear is the trunk or the head**, recognisable from above. Every other part comes from the same sport (tees as spikes, rackets as wings).
+2. **Legs are socks and bandages**, matt, with two stripes; **feet are cleats**, navy with a white sole.
+3. Painted, never built: grain panels, seams with stitches, dimples, stripes, tread, seats, numbers. Built only: laces, bars, horns, whatever breaks the outline.
+4. Low, tense, ready for the whistle. Every one stands as if the next second counts.
+
+## Materials
+matt leather and knit (`hide()`) | satin rubber and cloth (`cloth_()`) | one shiny shell or lamp each (`shell_()`)
+
+## Colours
+Orange `#f47b20` 60 % (deep `#a8400c`, light `#ffb163`), chalk `#f6efe2` 30 %, ink navy `#1b2440` 10 %. A single foreign colour only where the sport demands it (grass on the pitch, the boss).
+
+## Sign and number
+The **Kick-off**: a chalk disc with an ink ring, in it two chevrons that rise from a ball. High on the back or on top. Beside it the **number**: cut corners, chalk with an ink outline, one number each, 1 to 8.
+
+## Eyes
+Two slanted floodlight slits in an ink band, always under a rim, a brow pad or a seam.
+
+## Sizes
+Small 1.4 to 1.8 m, one piece of gear. Medium 2.2 m, two pieces that belong together. Boss 3.8 m, a whole stadium.
+
+## The eight
+
+| | No. | Monster | Gear, and how the real one is made | Animal | Job | Meant to replace |
+| --- | --- | --- | --- | --- | --- | --- |
+| small 3 | 1 | **jabberclaw** Jabberclaw, Bell of the First Round | Boxing glove: one padded mitt, sewn thumb, laced cuff; a punch ball of eight panels | crab | guard | grappolin |
+| small 3 | 2 | **fairquill** Fairquill, Terror of the Back Nine | Golf ball: dimples, moulding seam; tees | hedgehog | thorns | halcyra |
+| small 4 | 3 | **volanta** Volanta, Queen of the Long Rally | Shuttlecock: cork with a band, sixteen feathers tied twice; rackets | bird | flyer | volleira |
+| small 4 | 4 | **laceron** Laceron, Hound of the Last Lap | Running shoe: sole with tread, toe cap, tongue, laces, heel tab | hound | hunter | kitsune, strikara |
+| small 4 | 5 | **bullmitt** Bullmitt, Croak behind the Plate | Baseball mitt: fingers laced together, web, pocket; ball with two curved seams | frog | catcher | boundra |
+| medium 5 | 6 | **courtoise** Courtoise, Keeper of the Paint | Basketball: eight panels, black channels, pebbled leather; ring and net | tortoise | wall | slapshot |
+| medium 6 | 7 | **blitzhorn** Blitzhorn, Breaker of Lines | Football of four panels with laces; helmet with crown stripe and bars | rhino | charge | clobberack, gridrhino |
+| boss 8 | 8 | **stadiodon** Stadiodon, the Home Ground | Stadium: outer arches, rising stands in blocks, roof ring, pitch, floodlights | elephant | fortress | uppercroc, grandslam |

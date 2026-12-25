@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('driftara', 'Driftara, Queen of the Hairpin', yf=-1.24, yr=.52, track=(1.0, 1.42), R=(.30, .80), wide=(.2, .3), pitch=17, rise=.40, fly=True, info_h=(.4, .62), number='5',
+c = Car('driftara', 'Driftara, Queen of the Hairpin', yf=-1.24, yr=.52, track=(1.0, 1.42), R=(.30, .80), wide=(.2, .3), pitch=22, rise=.40, fly=True, info_h=(.4, .62), number='5',
         head=-.95, hip=((.52, -.70, .50), (.70, .40, .60)), knee=(.1, .1), attribute='DARK', level=5, atk=2200, defense=1800, reach=3.4,
         lore='No road has ever led her straight to anyone, and no one she circled has seen the end of the bend. '
              'What you see coming is her side; what you feel is her tail.')

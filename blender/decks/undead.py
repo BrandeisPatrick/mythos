@@ -542,6 +542,8 @@ class Folk(Brushed, Dense, Human):
         g.w = ('map', w, 0)
 
         def art(t):
+            cy = np.interp(-t.wz, -q[:, 0], q[:, 3])
+            t.x = (np.arctan2(t.wx, cy - t.wy) * Rm).astype(np.float32)      # not from the mesh: there the last column would run back round the whole hem
             fn(t)
             t.paint(inside, t.y > .5)
         s._gown = c
@@ -638,7 +640,7 @@ def longbone(p, q, r=.03, end=1.9, sides=10, res=3):
     g = tube([p, p + d * L * .12, p + d * L * .5, q - d * L * .12, q], [(r * end, r * 1.3), (r * 1.25, r * 1.15), (r * .85, r * .85), (r * 1.25, r * 1.15), (r * end, r * 1.3)], sides, res, up=tuple(np.cross(s, d)), sharp=180)
     for c in (p, q):
         for k in (1, -1):
-            g = g + ball((r * 1.18,) * 3, 10, 6).move(*(c + s * r * .95 * k))
+            g = g + ball((r * 1.18,) * 3, 8, 5).move(*(c + s * r * .95 * k))
     return g.paint('#ffffff').use('bone')
 
 
@@ -842,9 +844,10 @@ def effects(m, hit=(0, -4, .9), ward=(0, -1.3, 0), W=1.1, H=1.7, big=1., ribs=5,
     fx_bone(m, 'fx_pit', (0, 0, 0)); fx_bone(m, 'fx_beam', (0, 0, 0))
     m.add(a, 'fx_pit'); m.add(b, 'fx_beam')
     hx, hy = hit[0], hit[1]
-    fx_bone(m, 'fx_hole', (hx, hy, 0)); fx_bone(m, 'fx_shaft', (hx, hy, 0))
-    a, b = grave_(1.0 * big, .8 * big, 1.5 * big)
-    m.add(a.move(hx, hy, 0), 'fx_hole'); m.add(b.move(hx, hy, 0), 'fx_shaft')
+    if ribs:
+        fx_bone(m, 'fx_hole', (hx, hy, 0)); fx_bone(m, 'fx_shaft', (hx, hy, 0))
+        a, b = grave_(1.0 * big, .8 * big, 1.5 * big)
+        m.add(a.move(hx, hy, 0), 'fx_hole'); m.add(b.move(hx, hy, 0), 'fx_shaft')
     for i in range(ribs):
         t = 2 * pi * (i + .5) / ribs
         d = A(sin(t), -cos(t), 0)
@@ -916,4 +919,25 @@ def whisper(m, K, f0, at=(0, 0, 0), size=1., long=26):
     for i, n in enumerate(m.fxs.wisps):
         t = f0 + 4 * i
         show(m, K, n, (t, (.4, .1, .4), at, (0, 0, 0)), (t + long * .4, (size, size, size), at, (0, 0, 70)), (t + long * .75, (size * 1.1, size * 1.05, size * 1.1), tuple(np.add(at, (0, 0, .25 * size))), (0, 0, 130)), (t + long, (.2, .3, .2), tuple(np.add(at, (0, 0, .9 * size))), (0, 0, 170)))
+    return K
+
+
+# ---------------------------------------------------------------- long things in a hand
+def carried(m, name, q=-1, spin=None):
+    """live(): bone `name` (modelled upright, its head in the grip) stands in hand q (1 left, -1 right) and points along the thumb. spin(f): degrees round itself."""
+    g, ax, pn = m.grip[q]
+    h = 'hand.L' if q > 0 else 'hand.R'
+
+    def live(a, f):
+        R = a.d(h).to_quaternion()
+        z = (R @ Vector(unit(ax))).normalized()
+        W = Vector((0, 0, 1)).rotation_difference(z)
+        a.put(name, a.at(h, g), W @ quat((0, 0, spin(f) if spin else 0)))
+    return live
+
+
+def eyes_(K, *v):
+    """(frame, how far the eyes are open) ..."""
+    for f, k in v:
+        K.setdefault(f, {}).update({'eye.L': dict(scale=(1, k, 1)), 'eye.R': dict(scale=(1, k, 1))})
     return K
