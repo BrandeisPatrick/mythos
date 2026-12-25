@@ -20,7 +20,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
   tholodon: 'stand hard', strixaspis: 'flip tire', aurippos: 'stand double', amphorax: 'flip draw 1', trileon: 'fall call 1800', asterax: 'stand pierce', cerbaros: 'stand dread 200', stylodrax: 'main tire 0 rest',
   // Undead
-  skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'stand toll 400', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give', necrolance: 'turn token 1',
+  skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'stand toll 400', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'stand double', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
   // Puppet
   gantodile: 'win weaken 300', springald: 'flip burn 500', paladrel: 'stand double', matronyx: 'fall call 1400', hobbarion: 'stand pierce', umbrelace: 'come tire', kernelith: 'stand hard', maestrigon: 'main weaken 600 rest',
   // Garden
@@ -54,7 +54,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Bird
   tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
   // Kitchen: the ingredients, then the sandwiches
-  tomatoad: 'fall draw 1', emmentail: 'hurt draw 1', porkullis: 'stand pierce', mantamelt: 'come draw 1', bunkertoise: 'stand hard', subodile: 'come kill 2000', sandwyrm: 'stand pierce', clubossus: 'come row 5',
+  tomatoad: 'fall draw 1', emmentail: 'hurt draw 1', porkullis: 'stand pierce', mantamelt: 'come draw 1', bunkertoise: 'stand hard', submoray: 'come kill 2000', sandwyrm: 'stand pierce', clubossus: 'come row 5',
   // Hero: the forms
   galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
