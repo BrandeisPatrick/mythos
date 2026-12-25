@@ -7,7 +7,7 @@ from topology import *
 m = Topo('bitorvane', 'Bitorvane, Twice Pierced', attribute='EARTH', level=5, atk=2000, defense=2500, range='ranged',
          lore='You may strike it anywhere. Two blows in three go through, and it has never been where they went.')
 
-K, a, Q, LEAN = .78, 1.02, 1.42, 40                            # Q: the lemniscate is drawn taller by this
+K, a, Q, LEAN = .82, 1.02, 1.42, 62                            # Q: the lemniscate is drawn taller by this
 C = np.array((0, .18, 1.32))
 c, s_ = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
 M = np.stack([(1., 0, 0), (0, s_, c), (0, -c, s_)], 1)         # flat (x across, y up, z out) -> the leaning plane
@@ -118,9 +118,10 @@ def hide(t):
     d = wrap(ph + PI / 2 - th * np.sign(t.x) + PI)              # the white stream: on the back at the crossing, over the rim to the front at the far end
     border = (1.0 - np.abs(d)) * r / np.sqrt(1 + (r / long) ** 2) - mid * .9
     white = t.soft(border, .004)
-    lines, i, j, far = net(t, th, ph, TAU / 22, TAU / 8, None, long, r)
-    node, halo = nodes(i, j, far, .029, np.minimum(TAU / 22 * long, TAU / 8 * r) * .48, mid < .25)
-    lay(t, white, lines * (1 - smoothstep(mid, .25, .7)), node, border, tone=np.clip(z / r, -1, 1) * .5 + .5, halo=halo)
+    lines, i, j, far = net(t, th, ph, TAU / 14, TAU / 6, None, long, r)
+    near = np.exp(-(t.x ** 2 + t.y ** 2) / .9)
+    node, halo = beads(t, th, TAU / 14, long, border, .018 + .030 * near, .07, (mid < .25) * (np.abs(D) < r) * (z > -.1))
+    lay(t, white, lines * (1 - smoothstep(mid, .25, .7)), node, border, tone=np.clip(z / r, -1, 1) * .5 + .5, halo=halo, focus=near)
 
 
 g.brush(hide)
@@ -129,11 +130,11 @@ W = m._weights(g.copy().skin(bones, 5))
 g.w = ('given', list(W), np.stack([W[n] for n in W], 1))
 g.fx = False
 m.add(g)
-m.along(sweep(neck, rn, -.05, neck.L, 44, 24, tail=.12).brush(skin(rn, neck.L, turns=0, phase=PI, half=1.05, every=.19, around=8)), 'n')
-m.along(sweep(tail, rt, 0, tail.L, 70, 20, nose=.10, tail=.04).brush(skin(rt, tail.L, turns=0, phase=PI, half=1.05, every=.19, around=8)), 't')
+m.along(sweep(neck, rn, -.05, neck.L, 44, 24, tail=.12).brush(skin(rn, neck.L, turns=0, phase=PI, half=1.05, every=0.3, around=6)), 'n')
+m.along(sweep(tail, rt, 0, tail.L, 70, 20, nose=.10, tail=.04).brush(skin(rt, tail.L, turns=0, phase=PI, half=1.05, every=0.3, around=6)), 't')
 P, FH = neck.at(0.)
 F0 = np.array(FH)
-m.put_head(P, FH, 'body', K, horns=1.05)
+m.put_head(P, FH, 'body', K, horns=1.05, pale=True)
 blade(m, tail, tail.L - .08, 1.05, 't', flat=2)
 
 m.stance({'jaw': (9, 0, 0)})

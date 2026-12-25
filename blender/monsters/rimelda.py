@@ -65,7 +65,7 @@ wing_cape(m, E, length=3.75, width=.92, flare=.95, panels=4, over=ferns(E))
 def tasset(t):
     r, rim, n = tiles(t, t.wx * 0 + np.arctan2(t.wx, -t.wy) / (2 * pi) * 18, (P['hips'][2] - t.wz) / (-.20 * U), 7)
     k = sm((P['hips'][2] + .3 * U - t.wz) / U, 0, 1.6)
-    t.paint(t.ramp(k, [(0, C1), (.5, C2), (1, C3)])).shade(.6, rim, '#3a0424').light(.3, sm(r, .55, .95), '#ff9c84').raise_(.009, r)
+    t.paint(t.ramp(k, [(0, C1), (.5, C2), (1, C2)])).shade(.6, rim, '#3a0424').light(.24, sm(r, .6, .95), '#ff7a58').raise_(.009, r)
     h = sm(k, .93, .97)
     t.paint(E['k2'], h * 0)
 

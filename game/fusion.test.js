@@ -30,7 +30,7 @@ test('the computer fuses when nothing else gets through; two devices agree', () 
       for (const k of ['summon', 'play', 'attack', 'turnTo', 'set', 'fuse', 'start']) { real[k] = a[k]; a[k] = (...x) => { m = k === 'start' ? { a: 'power', z: x[0], ...(x[1]?.at === undefined ? {} : { at: x[1].at }), ...(x[1]?.give === undefined ? {} : { tributes: [x[1].give] }) } : k === 'summon' ? { a: k, id: x[0], hidden: !!x[1]?.hidden, tributes: x[1]?.tributes ?? [] } : k === 'play' ? { a: k, id: x[0], ...(x[1] === undefined ? {} : { z: x[1] }), ...(x[2] === undefined ? {} : { at: x[2] }) } : k === 'attack' ? { a: k, z: x[0], t: x[1] ?? null } : k === 'set' ? { a: k, id: x[0] } : k === 'fuse' ? { a: k, id: x[0], tributes: x[1] } : { a: 'turn', z: x[0] }; }; }
       think(a)?.(); for (const k of Object.keys(real)) delete a[k]; m ??= { a: 'finish' }; assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(m), m); fused += m.a === 'fuse';
       a.do(m); b.do(cleanAction(m)); assert.equal(a.check(), b.check());
-      const all = a.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field, ...s.back, ...s.grave, ...s.extra, s.ground]).filter(Boolean).map((c) => c.id); assert.equal(new Set(all).size, all.length); assert.equal(all.length, n);
+      const all = a.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field, ...s.back, ...s.grave, ...s.extra, s.ground]).filter((c) => c && !c.token).map((c) => c.id); assert.equal(new Set(all).size, all.length); assert.equal(all.length, n);
     } sum += 1;
   }
   assert.ok(fused > sum / 2, `${fused} fusions in ${sum} duels`);

@@ -7,8 +7,8 @@ from topology import *
 m = Topo('nodurath', 'Nodurath, the Great Knot', attribute='DARK', level=8, atk=3100, defense=2400, range='melee', reach=4.4,
          lore='Every rope in the world ends somewhere, so every knot can be undone. Nodurath ate the end.')
 
-K, A, r, LEAN = 1.16, .645, .255, 50
-C = np.array((0, .55, 1.72))
+K, A, r, LEAN = 1.62, .74, .30, 62
+C = np.array((0, .75, 1.95))
 c, s_ = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
 E1, E2, E3 = np.array((1., 0, 0)), np.array((0, s_, c)), np.array((0, -c, s_))
 TURN = PI / 2
@@ -24,24 +24,49 @@ def knot(t):
 
 cut0, cut1 = .20, TAU - .05                                     # the knot opens at its highest point, for neck and tail
 tan = lambda t: unit(knot(t + .01) - knot(t - .01))
-H, HD = np.array((.36, -.72, 3.62)), unit((.05, 1, -.06))
-tip = knot(TAU) + np.array((-2.0, 1.15, .95))
+H, HD = np.array((.36, -.95, 4.00)), unit((.05, 1, -.06))
+tip = knot(TAU) + np.array((-1.7, .55, .60))
 ahead = np.stack([H - HD * q + np.array((0, 0, -.055)) * q * q for q in np.linspace(3.8, 0, 60)])
 neck = hermite(H, HD * 3.4, knot(cut0), tan(cut0) * 3.0)
-tail = hermite(knot(cut1), tan(cut1) * 2.2, tip, unit((-.6, .35, .75)) * 1.7)
-way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 1100))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .6, 9), unit((-.6, .35, .75))), smooth=60, bends=[knot(cut0), knot(cut1)], reach=.6)
+tail = hermite(knot(cut1), tan(cut1) * 2.2, tip, unit((-.6, .1, .75)) * 1.4)
+way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 1100))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .6, 9), unit((-.6, .1, .75))), smooth=60, bends=[knot(cut0), knot(cut1)], reach=.6)
 L = way.L
-rad = lambda s: r * (.86 + .14 * smoothstep(s, .1, 1.0)) * (1 - .86 * smoothstep(s, L - 3.0, L) ** 1.1)
+rad = lambda s: r * (1.12 + .14 * np.exp(-((s - 1.6) / 1.2) ** 2)) * (1 - .16 * smoothstep(s, 3, 10.)) * (1 - .86 * smoothstep(s, L - 3.0, L) ** 1.1)
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 66, 0, L - .02)
 g = sweep(way, rad, -.08, L, 440, 26, tail=.06)
-m.along(g.brush(skin(rad, L, turns=4, phase=PI, half=1.2, every=.24, around=8)))
+base = skin(rad, L, turns=4, phase=PI, half=.85, every=0.42, around=6)
+
+
+def hide(t):
+    base(t)
+    d = np.linalg.norm(t.w - C, axis=1)                         # the loops are lit from the heart
+    toward = np.clip(np.sum((C - t.w) * t.n, 1) / np.maximum(d, .1), 0, 1)
+    t.light(.55, toward ** 1.5 * (1 - smoothstep(d, .5, 1.5)), '#4fe8c0')
+
+
+m.along(g.brush(hide))
 P, F = way.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=1.15, crown=True)
+m.put_head(P, F, 'body', K, horns=1.1, pale=True)
 pair_fins(m, way, 1.00, 1.55, r, thick=.034)
 blade(m, way, L - .12, 1.45)
+
+# the point at rest: a ball of light in the heart of the knot, which every loop goes round
+HEART, Rb = C + E3 * .02, .37
+m.bone('heart', HEART, HEART + (0, 0, .3), 'body')
+
+
+def ember(t):
+    lon, lat = np.arctan2(t.y, t.x), np.arcsin(np.clip(t.z / Rb, -1, 1))
+    lines, *_ = net(t, lon, lat, TAU / 8, PI / 4, .034, Rb * np.cos(lat), Rb)
+    t.paint(t.ramp(t.z, [(-Rb, '#0fae86'), (0, MINT), (Rb, '#d2fff0')])).paint('#0b6f66', lines)
+
+
+ball_ = ball(Rb, 28, 18).use('glow:' + MINT, 180).brush(ember)
+ball_.p0 = ball_.v.copy()
+m.add(ball_.move(*HEART), 'heart')
 
 m.stance({'jaw': (9, 0, 0)})
 AT = m.spines['s'][1]
@@ -54,6 +79,7 @@ def pose(glide=0., pulse=0., amp=.06):
     off[:, 2] = amp * np.sin(TAU * (pulse - AT / 3.4)) * smoothstep(AT, 0, 1.2)
     k = m.lay_spine('s', sg, off, scale=1 + .05 * np.sin(TAU * (pulse - AT / 2.1)))
     p, f = way.at(sg[0])
+    k['heart'] = dict(rot=(0, 0, 90 * pulse))                  # an eighth is the same as none, so every clip joins
     return k | m.rigid_key('head', p + off[0], f, F0)
 
 

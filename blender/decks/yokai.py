@@ -42,6 +42,10 @@ class Yokai(Monster):
     def _weights(s, g):
         return g.w[1] if g.w[0] == 'map' else super()._weights(g)
 
+    def finish(s, **kw):
+        count(s)
+        super().finish(**kw)
+
     def move(s, name, length, keys, live=None, soft=(), loop=False, step=2, **events):
         s.clip(name, length, Act(s, length, keys, live, soft, loop, step).done(), loop=loop, **events)
 
@@ -109,7 +113,7 @@ def chain_w(m, g, names, k, soft=.5):
 
 def eye(r=.1, slit=.22, white=P2, deep=.80, iris=.60):
     """The eye of the family: a pale ball, a gold iris that glows, a slit of ink. Looks along -Y."""
-    g = ball((r, r * deep, r), 28, 16).use('glow:#ffc76a')
+    g = ball((r, r * deep, r), 22, 12).use('glow:#ffc76a')
 
     def fn(t):
         d = np.hypot(t.x, t.z) / r
@@ -120,6 +124,16 @@ def eye(r=.1, slit=.22, white=P2, deep=.80, iris=.60):
         t.paint(INK, t.soft(slit * r * np.sqrt(np.clip(1 - (t.z / (.87 * iris * r)) ** 2, 0, 1)) - np.abs(t.x)) * (np.abs(t.z) < .87 * iris * r) * front_)
         t.paint(P2, t.soft(.10 * r - np.hypot(t.x + .22 * r, t.z - .26 * r)) * front_)
     return g.brush(fn)
+
+
+def lid_shell(r, seg=22, rings=12):
+    """The upper half of a hollow ball: a lid that turns over an eye. r = (x, y, z)."""
+    g = ball(r, seg, rings)
+    f = [q for q in g.f if min(g.v[list(q)][:, 2]) > -.004]
+    use = sorted({i for q in f for i in q}); new = {i: k for k, i in enumerate(use)}
+    g = Geo(g.v[use], [tuple(new[i] for i in q) for q in f], None, 'cloth', 180).solidify(.010)
+    g.p0 = g.v.copy()
+    return g
 
 
 # ---------------------------------------------------------------- brushes
@@ -142,7 +156,10 @@ def where(t, view, on='w'):
 
 def wash(t, v, stops, tint='#1a1040', deep=.55):
     """Step one and two of every surface: a gradient along v, hollows richer, never grey."""
-    return t.paint(t.ramp(v, stops)).shade(deep, t.hollow, tint)
+    t.paint(t.ramp(v, stops))
+    dark = smoothstep(t.col.mean(1), .16, .05)                              # what looks up at the table's camera is a lighter indigo
+    t.paint('#6f6bc4', dark * smoothstep(t.n[:, 2], .15, .95) * .42)
+    return t.shade(deep, t.hollow, tint)
 
 
 def seigaiha(t, u, v, R=.09):
@@ -335,13 +352,13 @@ def fx_mist(m, n, at, size=.8, k=6, seed=1, cols=(N1, N2, N3), al=.55, flat_=.35
     fx_bone(m, n, at)
     rn = np.random.default_rng(seed)
     for i in range(k):
-        t = np.linspace(0, 1, 19)
+        t = np.linspace(0, 1, 13)
         v = rn.uniform(0, 1, 4)
         b = 2 * pi * (i / k + (.25 + .20 * v[0]) * t)
         rr = size * (.35 + (.35 + .35 * v[1]) * sin(pi * (.1 + .8 * t)))
         P = np.stack([rr * cos(b), rr * sin(b), size * flat_ * (v[2] * 1.6 + .5 * (t - .5))], 1) + np.asarray(at, float)
-        g = sweep(P, np.stack([cos(b) * .5, sin(b) * .5, 0 * t + 1], 1), size * (.10 + .14 * v[3]) * sin(pi * t) ** 1.8 + .003, .05 * size * sin(pi * t) ** 1.5 + .002, .1, 10)
-        g.col = np.concatenate([ramp([(0, cols[0]), (.5, cols[1]), (1, cols[2])], g.t), (al * smoothstep(np.minimum(g.t, 1 - g.t), 0, .42))[:, None]], 1)
+        g = sweep(P, np.stack([cos(b) * .5, sin(b) * .5, 0 * t + 1], 1), size * (.10 + .14 * v[3]) * sin(pi * t) ** 1.8 + .003, .05 * size * sin(pi * t) ** 1.5 + .002, .1, 6)
+        g.col = np.concatenate([ramp([(0, cols[0]), (.5, cols[1]), (1, cols[2])], g.t), (al * .55 * smoothstep(np.minimum(g.t, 1 - g.t), 0, .5))[:, None]], 1)
         m.add(g.use('fx'), n)
     return n
 
@@ -437,6 +454,27 @@ class Person(Human):
             n = sum(len(f) - 2 for f in g.f)
             if n > 900 and g.w[0] == 'map':
                 _slim(g, max(.30, 700 / n))
+
+    def finish(s, **kw):
+        s._dress()
+        for f in s._forms:
+            n0 = len(s.parts)
+            f._dress()
+            for g in s.parts[n0:]:
+                n = sum(len(q) - 2 for q in g.f)
+                if n > 2600:
+                    _slim(g, 2600 / n)
+        count(s)
+        super().finish(**kw)
+
+    def shoes(s, *a, **kw):
+        n0 = len(s.parts)
+        super().shoes(*a, **kw)
+        for g in s.parts[n0:]:
+            n = sum(len(q) - 2 for q in g.f)
+            if n > 1100:
+                w = Monster._weights(s, g); g.w = ('map', w, 0)
+                _slim(g, 1100 / n)
 
     def sleeve(s, fn, drop=1.15, wide=.30, t0=.30, thick=.012, lining=V0):
         """The wide sleeve of a robe on both arms: a tube round the arm that opens at the wrist, and a bag of cloth below it that hangs down whatever the arm
@@ -537,7 +575,7 @@ class Wing:
         for b in [x for c in s.bones for x in c]:
             h, t, p = m.bones[b]; f = np.array([-1, 1, 1])
             m.bones[b[:-2] + '.R'] = (h * f, t * f, p[:-2] + '.R' if p.endswith('.L') else p)
-        U = np.linspace(0, 1, n * 8 + 1); V = np.linspace(.05, 1, 15)
+        U = np.linspace(0, 1, n * 8 + 1); V = np.linspace(.05, 1, 12)
         uu, vv = np.meshgrid(U, V)
         x = uu * (len(ang) - 1); th = np.interp(x, range(len(ang)), s.ang); ln = _smooth_interp(x, L)
         tip = np.abs(((uu * n) % 1) - .5) * 2
@@ -545,7 +583,7 @@ class Wing:
         P = ray(th, r); P[..., 1] += .022 * np.cos(uu * n * 2 * pi) * smoothstep(vv, .3, .9)
         d1, d2 = np.gradient(P, axis=0), np.gradient(P, axis=1)
         N = np.cross(d1, d2); N /= np.linalg.norm(N, axis=2, keepdims=True) + 1e-12
-        N *= np.sign(N[7, len(U) // 2, 1])
+        N *= np.sign(N[6, len(U) // 2, 1])
         t_ = thick * (1.4 - .8 * vv)[..., None]
         g = sheet(P + N * t_ / 2, P - N * t_ / 2, False, np.stack([uu * 1.0, vv * 1.0], -1), mat=mat)
         w, uv, xx = {}, np.tile(vv.ravel(), 2), np.tile(x.ravel(), 2)
@@ -670,3 +708,44 @@ def poly(points, faces, mat='cloth', mirror=True):
             p = p[::-1]
         out.append(tuple(range(len(V_), len(V_) + len(p)))); V_ += list(p)
     return Geo(np.array(V_), out, mat=mat, sharp=180)
+
+
+def count(m, top=14):
+    """Where the triangles are: call with --parts."""
+    if '--parts' not in sys.argv:
+        return
+    T = {}
+    for g in m.parts:
+        k = ('fx ' if g.fx else '') + g.mat[:6] + ' ' + (g.art.__name__ if g.art else '-') + ' ' + list(g.w[1])[0].split('.')[0].rstrip('0123456789')
+        a = T.setdefault(k, [0, 0]); a[0] += sum(len(f) - 2 for f in g.f); a[1] += 1
+    print('PARTS total', sum(v[0] for v in T.values()), 'effects', sum(v[0] for k, v in T.items() if k[:2] == 'fx'))
+    for k, v in sorted(T.items(), key=lambda q: -q[1][0])[:top]:
+        print('PARTS', v[0], v[1], k)
+
+
+# ---------------------------------------------------------------- armour of lacquer and silk cord
+def lames(t, u, v, h=.20, lace=.16, mask=1., c=(INK, N0, N1), cord=V1):
+    """Rows of lacquered scales tied with silk: every row h high, dark above, with a row of broad cords that hang over the next. v runs up."""
+    k = np.floor(v / h); f = v / h - k
+    t.paint(t.ramp(f, [(0, c[0]), (.18, c[1]), (.9, c[2]), (1, N2)]), mask)
+    t.raise_(.012, smoothstep(f, 0, .14) * mask)
+    a = np.abs(((u / lace + .5 * (k % 2)) % 1) - .5) * lace
+    w = t.soft(lace * .20 - a) * t.soft((.62 - f) * h) * t.soft((f - .10) * h) * mask
+    t.paint(cord, w).shade(.45, w * smoothstep(f, .35, .10), V0).raise_(.010, w)
+    gold(t, t.band(f * h, .95 * h, .014) * mask)
+    return t
+
+
+def shide(w, h):
+    """A strip of paper folded into lightning, one piece with painted creases. Hangs from the origin, front towards -Y."""
+    o = [(-.5, 0), (.5, 0), (.5, -.30), (1.0, -.36), (1.0, -.66), (1.5, -.72), (1.5, -1.0), (.5, -.98), (.5, -.70), (0, -.64), (0, -.34), (-.5, -.30)]
+    g = extrude([(x * w, z * h) for x, z in o], .012, .003).use('cloth')
+    g.v[:, 1] += .035 * np.sin(g.v[:, 2] / h * 2 * pi * 1.5)
+    g.p0 = g.v.copy()
+
+    def fn(t):
+        wash(t, t.z, [(-h, P0), (-.2 * h, P2)], V0)
+        for z in (-.33, -.67):
+            fold(t, t.z - z * h + (t.x / w - .3) * .02, .045, .5)
+        t.paint(V1, t.band(t.z, -.955 * h, .05 * h))
+    return g.brush(fn)

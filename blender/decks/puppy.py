@@ -19,6 +19,7 @@ CREAM, MILK, SAND = '#f0d9b0', '#fdf1da', '#dcb27a'
 CHESTNUT, RUST, FOX, UMBER = '#93492a', '#b8602c', '#d98a45', '#54281a'
 RED, RED_L, RED_D = '#d8322c', '#f0604a', '#8e1720'
 BRASS, BRASS_L, BRASS_D = '#d9a038', '#ffe08c', '#8a5a1c'
+FUR = 'fur'
 NOSE = '#2b1a18'
 HOLLOW = '#7a3626'
 FEET = ('fl', 'fr', 'hl', 'hr')
@@ -49,6 +50,8 @@ class Dog(Monster):
         H = s.H = b['H']
         a, D, W, G = b['a'], b['D'], b['W'], 1 - b['D']
         s.a, s.G = a, G
+        lv = info.get('level', 4)
+        s.lod = .52 if lv < 5 else .76 if lv < 7 else 1.0                      # small ones carry half the triangles of a boss
         h = lambda x, y, z: A(x, y, z) * H
         s.h = h
         s.s = b['s'] * H
@@ -94,7 +97,7 @@ class Dog(Monster):
         cz[-1], dep[-1] = cz[-2] + .01, .46                                   # the croup rounds off without a step
         parts = [tube([h(0, y * a, z) for y, z in zip(ys, cz)], [(W * w * H, D * d / 2 * H) for w, d in zip(wid, dep)], 28, 6)]
         nr = b['neckr'] * H
-        parts.append(tube([h(0, -a * .42, .80), s.N0 + h(0, 0, .0), s.N0 * .45 + s.N1 * .55, s.N1 + (s.HC - s.N1) * .22], [nr * 1.25 * b['neckb'], nr * 1.22 * b['neckb'], nr * (.5 + .52 * b['neckb']) if b['neckb'] > 1 else nr * 1.02, min(nr * .80, .50 * s.s)], 24, 6))
+        parts.append(tube([h(0, -a * .42, .80), s.N0 + h(0, 0, .0), s.N0 * .45 + s.N1 * .55, s.N1 + (s.HC - s.N1) * .22], [nr * 1.25 * b['neckb'], nr * 1.22 * b['neckb'], nr * (.5 + .52 * b['neckb']) if b['neckb'] > 1 else nr * 1.02, min(nr * .80, .34 * s.s)], 24, 6))
         L, bl = b['leg'] * H, b['bone']
         for q in (1, -1):
             f = A(q, 1, 1)
@@ -106,10 +109,10 @@ class Dog(Monster):
                               [(k * .085, k * .13), (k * .105, k * .165), (k * .085, k * .11), (L * .95, L * 1.05), (L * .72, L * .80)], 20, 6, up=(0, -1, 0)))
             parts.append(tube([s.HK * f + h(0, .01, .01), s.HK * f * A(1, 1, .5) + h(0, -.01, 0), s.HK * f * A(1, 1, 0) + h(0, -.02, .05)], [L * .74, L * .72 * bl, L * .86 * bl], 16, 6))
             parts += s._paw(s.HK * [q, 1, 0] + h(0, -.075, 0), .92, q)
-        s.body = fuse(parts, voxel=.021 * H, smooth=11, tris=13500)
+        s.body = fuse(parts, voxel=.021 * H, smooth=11, tris=int(13500 * s.lod))
         s.tree = {'body': s._bvh(s.body)}
         if b['fluff']:                                                        # sculpted locks, melted into the coat
-            s.body = fuse([s.body] + b['fluff'](s), voxel=.0165 * H, smooth=3, tris=14300)
+            s.body = fuse([s.body] + b['fluff'](s), voxel=.0165 * H, smooth=3, tris=int(14300 * s.lod))
             s.tree['body'] = s._bvh(s.body)
         z = s.body.v[:, 2] / H                                                # flat soles
         s.body.v[:, 2] = H * np.where(z < .02, .02 * np.exp(np.minimum(z - .02, 0) / .02), z)
@@ -151,14 +154,14 @@ class Dog(Monster):
                 f = b['flew']
                 P.append(tube([at(q * mw * .35, -.86 - ml, mz - .04), at(q * mw * .95, -.76 - ml * .75, mz - .16 * f), at(q * mw * 1.12, -.72, mz - .26 * f), at(q * mw * 1.0, -.40, mz - .12)],
                               [(.14 * S, .17 * S), (.17 * S, .24 * f * S), (.17 * S, .26 * f * S), (.12 * S, .14 * S)], 14, 6))
-        s.skull = fuse(P, voxel=.052 * S, smooth=5, tris=8500)
+        s.skull = fuse(P, voxel=.052 * S, smooth=5, tris=int(8500 * s.lod))
         s.tree['head'] = s._bvh(s.skull)
         if b['cheeks']:
-            s.skull = fuse([s.skull] + b['cheeks'](s), voxel=.046 * S, smooth=2, tris=9200)
+            s.skull = fuse([s.skull] + b['cheeks'](s), voxel=.046 * S, smooth=2, tris=int(9200 * s.lod))
             s.tree['head'] = s._bvh(s.skull)
         jl = -.78 - ml + .10 * (1 - b['chin'])
         s.jaw = fuse([tube([at(0, -.20, -.44), at(0, -.62, mz - mh + .045), at(0, jl * .5 - .4, mz - mh + .045), at(0, jl, mz - mh + .07)],
-                           [(mw * .95 * S, .13 * S * b['jaw']), (mw * .82 * b['jw'] * S, .15 * S * b['jaw']), (mw * .74 * b['jw'] * S, .14 * S * b['jaw']), (mw * .62 * b['jw'] * S, .11 * S * b['jaw'])], 20, 6)], voxel=.045 * S, smooth=3, tris=1500)
+                           [(mw * .95 * S, .13 * S * b['jaw']), (mw * .82 * b['jw'] * S, .15 * S * b['jaw']), (mw * .74 * b['jw'] * S, .14 * S * b['jaw']), (mw * .62 * b['jw'] * S, .11 * S * b['jaw'])], 20, 6)], voxel=.045 * S, smooth=3, tris=900)
 
     def hit(s, o, d, which='head'):
         """Where a ray from o along d meets the skin -> (place, normal)."""
@@ -291,9 +294,9 @@ class Dog(Monster):
             t.paint('#6b1f26', inside)
             t.paint(lip, np.exp(-((t.n[:, 2] - .66) / .16) ** 2) * smoothstep(-c.y, .4, .6))
         s.legs()
-        s.add(s.body.paint(base).use('hair').surface('smooth').brush(fb))
-        s.add(s.skull.paint(base).use('hair').surface('smooth').brush(fh), 'head')
-        s.add(s.jaw.paint(base).use('hair').surface('smooth').brush(fj), 'jaw')
+        s.add(s.body.paint(base).use('hair').surface('smooth').tile(FUR, plain=True).brush(fb))
+        s.add(s.skull.paint(base).use('hair').surface('smooth').tile(FUR, plain=True).brush(fh), 'head')
+        s.add(s.jaw.paint(base).use('hair').surface('smooth').tile(FUR, plain=True).brush(fj), 'jaw')
         s._mouth()
 
     def legs(s, names=None):
@@ -396,10 +399,10 @@ class Dog(Monster):
             t.paint('#120706', 1 - smoothstep(d, .40, .46))
             t.paint('#ffffff', 1 - smoothstep(np.hypot(x + .20, z - .26), .11, .17))
             t.paint(ring, back * 1.)
-        eye = ball(r, 22, 14).brush(paint).aim(O, (0, 0, 1), f).use('bone')
+        eye = ball(r, 18, 12).brush(paint).aim(O, (0, 0, 1), f).use('bone')
         s.add(eye, 'head', mirror=True)
         for low, op in ((False, open_), (True, .62)):
-            g = ball(r * 1.10, 22, 14)
+            g = ball(r * 1.10, 18, 11)
             tilt = slant if not low else -slant * .35
             up = unit(A(-tilt, .10, 1.0)) if not low else unit(A(-tilt, .10, -1))
             side = g.v / (r * 1.10)
@@ -413,7 +416,7 @@ class Dog(Monster):
             g.sharp = 180
             edge = np.clip(1 - (g.v / np.linalg.norm(g.v, axis=1, keepdims=True) @ up - op) / .16, 0, 1)
             g.paint(lid).tint(NOSE, edge ** .7).aim(O, (0, 0, 1), f)
-            s.add(g.use('hair').surface('smooth'), 'head', mirror=True)
+            s.add(g.use('hair').surface('smooth').tile(FUR, plain=True), 'head', mirror=True)
 
     # ------------------------------------------------------------ ears, locks, tail
     def ear(s, pts, w, nrm, paint, t=.055, cup=.25, bend=None, power=5, soft=None, crest=0.0, sides=16):
@@ -443,7 +446,7 @@ class Dog(Monster):
         for n, (a_, b_, par) in {'ear1.L': (P[0], P[i], 'head'), 'ear2.L': (P[i], P[-1], 'ear1.L')}.items():
             s.bone(n, a_, b_, par)
             s.bone(_flip(n), a_ * [-1, 1, 1], b_ * [-1, 1, 1], _flip(par) if par != 'head' else par)
-        g.use('hair').surface('smooth').brush(fn)
+        g.use('hair').surface('smooth').tile(FUR, plain=True).brush(fn)
         s.add(g, bones=['ear1.L', 'ear2.L'], power=4, mirror=True)
         so = soft or dict(w=.55, z=.28, gain=1.1, amp=1.2, axis=(1, 0, 0), most=38)
         s.soft += [dict(bones=['ear1' + q, 'ear2' + q], **so) for q in ('.L', '.R')]
@@ -486,7 +489,7 @@ class Dog(Monster):
             t.shade(.2 * s.b['shag'], smoothstep(-c.rag, .1, .8), HOLLOW).raise_(.004 * s.b['shag'], c.rag)
             warm(t, .30 * s.b['shag'], smoothstep(c.rag, .2, .9))
             t.shade(.5, t.hollow, HOLLOW)
-        s.add(g.use('hair').surface('smooth').brush(fn), bones=s.tails, power=5)
+        s.add(g.use('hair').surface('smooth').tile(FUR, plain=True).brush(fn), bones=s.tails, power=5)
         s.soft.append(dict(bones=s.tails, **(soft or dict(w=.42, z=.30, gain=1.0, amp=9, axis=(0, 0, 1), cycles=2, lag=.55, most=42))))
         return C
 
@@ -676,11 +679,11 @@ class Dog(Monster):
         for i in range(n):
             bn = f'fx_{name}{i + 1}'
             s.bone(bn, P, P + A(0, 0, .3), 'root')
-            g = disc_ring(R * s.H, w * s.H, 64, cols[0], cols[1], .0, 0)
+            g = disc_ring(R * s.H, w * s.H, 40, cols[0], cols[1], .0, 0)
             m = len(g.v) // 3
             g.col[:, 3] = np.repeat([.0, .62 - .10 * i, .0], m)
             s.add(g.rot(90, 0, 0).move(*P), bn)
-            g = tube([(cos(q) * R * .92 * s.H, 0, sin(q) * R * .92 * s.H) for q in np.linspace(0, 2 * pi, 49)], .014 * s.H, 6, 1, cap='none').paint(cols[0], alpha=.55 - .12 * i).use('fx')
+            g = tube([(cos(q) * R * .92 * s.H, 0, sin(q) * R * .92 * s.H) for q in np.linspace(0, 2 * pi, 41)], .014 * s.H, 4, 1, cap='none').paint(cols[0], alpha=.55 - .12 * i).use('fx')
             s.add(g.move(*P), bn)
         s.barkP = P
         return P

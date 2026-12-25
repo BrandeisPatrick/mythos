@@ -14,7 +14,7 @@
   "range": "melee",
   "model": "brunstock.glb",
   "art": "brunstock_art.png",
-  "tris": 42296,
+  "tris": 34408,
   "bones": 31,
   "size": [
     1.63,
@@ -22,7 +22,7 @@
     2.09
   ],
   "min": [
-    -0.8,
+    -0.79,
     -1.83,
     0.0
   ],
