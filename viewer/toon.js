@@ -7,7 +7,7 @@ import { surface, surfaceKey, work, loadDetail } from '../game/surface.js';
 // The same surfaces as in the game (game/surface.js), in even light.
 const light = { uKey: { value: new THREE.Color(1, 0.98, 0.95) }, uShade: { value: new THREE.Color(0.4, 0.4, 0.54) } };
 function cel(kind, src, o, slug, tall) {
-  const m = surface(kind, src, o.geometry, { slug }), q = o.skeleton?.boneInverses[0]?.elements;
+  const m = surface(kind, src, o.geometry), q = o.skeleton?.boneInverses[0]?.elements;
   if (src.map) src.map.anisotropy = 8;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uFit: { value: q ? Math.hypot(q[0], q[1], q[2]) : 1 }, uTall: { value: tall } });

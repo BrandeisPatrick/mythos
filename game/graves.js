@@ -104,6 +104,7 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { uHint: u.uHint }); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uHint;\nvoid main() {').replace('#include <opaque_fragment>', 'float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.2); outgoingLight = outgoingLight * .7 + diffuseColor.rgb * (.10 + rim * .9); diffuseColor.a = clamp(.015 + rim * .7 + uHint * .1 + dot(reflectedLight.directSpecular, vec3(.5)), 0., 1.);\n#include <opaque_fragment>'); };
     m.customProgramCacheKey = () => 'pane'; return m;
   }
+  const clean = (g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) o.material[k]?.dispose(); o.material.dispose(); } });
   const seat = (y) => { if (!y.root) return; y.root.position.copy(y.pos); y.root.rotation.y = y.yaw; y.root.scale.setScalar(y.size); y.u.uScale.value = y.size; y.root.visible = y.seen; };
   function away(y) { if (!y) return; y.gone = true; if (!y.root) return; scene.remove(y.root); for (const m of y.skins.values()) m.dispose(); for (const o of [y.pool, y.specks, y.mist, y.halo]) o.material.dispose(); y.specks.geometry.dispose(); y.u.uFace.value = 0; }
   const mouth = (y) => (y.root ? y.at.clone().multiplyScalar(y.size).applyAxisAngle(V(0, 1, 0), y.yaw).add(y.pos) : y.pos.clone().setY(0.6));
@@ -174,7 +175,9 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
         for (const q of y.parts) pose(q, y, clock, since, rise);
       }
     },
-    dispose() { yards.forEach(away); yards.fill(null); quad.dispose(); blank.dispose(); for (const f of files.values()) f.then((g) => g.scene.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const k of ['map', 'normalMap', 'emissiveMap', 'roughnessMap']) o.material[k]?.dispose(); o.material.dispose(); } })).catch(() => {}); files.clear(); },
+    // A new duel: the graveyards of other decks give their memory back.
+    keep(decks) { const stay = new Set([...decks, ...yards.map((y) => y?.deck)].map((d) => (MOUTH[d] ? d : 'Undead').toLowerCase())); for (const [k, p] of files) if (!stay.has(k)) { files.delete(k); p.then(clean).catch(() => {}); } },
+    dispose() { yards.forEach(away); yards.fill(null); quad.dispose(); blank.dispose(); for (const f of files.values()) f.then(clean).catch(() => {}); files.clear(); },
   };
   const bright = (n) => (n ? 0.36 + 0.64 * Math.min(1, n / FULL) ** 0.75 : 0.06);
   // How far the mouth is shut, t seconds after something fell in: it snaps, holds, and opens again. One of many only makes it swallow.
