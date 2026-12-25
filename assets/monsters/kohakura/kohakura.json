@@ -14,22 +14,22 @@
   "lore": "Every hundred years the evening gave her one more tail, and she thanked it by keeping the night waiting a little longer. The ninth was a farewell present; since then nobody has seen the sun hurry.",
   "model": "kohakura.glb",
   "art": "kohakura_art.png",
-  "tris": 41334,
+  "tris": 41982,
   "bones": 80,
   "size": [
-    4.92,
-    4.22,
-    4.12
+    4.61,
+    4.4,
+    4.85
   ],
   "min": [
-    -2.46,
-    -1.9,
+    -2.35,
+    -2.01,
     0.0
   ],
   "max": [
-    2.46,
-    2.32,
-    4.13
+    2.26,
+    2.39,
+    4.85
   ],
   "clips": {
     "idle": {
