@@ -32,9 +32,11 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Pixel
   gelbit: 'flip draw 1', pinxel: 'hurt burn 300', rotorix: 'come tire', lupixel: 'stand double', tesserax: 'main drop 0 life 800', voxalier: 'stand hard', cubolossus: 'stand pierce', draxelor: 'main row 1 rest',
   // Topology
-  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'main return 0 card', nodurath: 'main grow 600 life 600',
+  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 life 600',
   // Starship
   vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
+  // Egypt
+  khepsol: 'stand hard', selkarth: 'flip kill 1800', akridos: 'come drop', mantepher: 'stand double', libelunet: 'flip draw 1', vespharia: 'hurt burn 300', papyrath: 'come draw 1', khepharon: 'main grow 500 life 500',
   // Norse
   skvaldur: 'flip draw 1', hrafnor: 'hurt drop', ambolt: 'stand hard', skjalda: 'fall heal 700', attefax: 'stand double', vargrim: 'win grow 300', hrimgard: 'come tire', verdorm: 'main weaken 500 rest',
   // Puppy
