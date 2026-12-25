@@ -36,7 +36,7 @@ g = lathe([(0, YA), (RC * .82, YA), (RC, YA + .12), (RC, YB - .12), (RC * .82, Y
 
 def core(t):
     a = np.arctan2(t.z - ZC, t.x); n = t.noise(.28, 3, 4, stretch=(1, .5, 1)); k = np.clip(np.abs(((t.y - YA) / (YB - YA)) * 5 % 1 - .5) * 2, 0, 1)
-    t.paint(t.ramp(1 - k * .75 + n * .35, [(0, DEEP), (.35, '#2f9ad6'), (.65, ICE), (1, '#ffffff')]))
+    t.paint(t.ramp(1 - k * .75 + n * .35, [(0, DEEP), (.35, lit('#2f9ad6')), (.65, ICE), (1, '#ffffff')]))
 
 
 c.put(g.use('glow:' + ICE), 'hips', paint=core)
@@ -66,4 +66,4 @@ c.gust(K, 1, c.jets, 2.0, 24)
 c.drive('summon', 68, {0: dict(y=4.6, z=1.6, p=-5), 24: dict(y=.4, z=.60, p=-3), 34: dict(y=-.10, z=-.05, p=2), 42: dict(y=0, z=.18, p=8), 56: dict(z=-.01, p=0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='idle', frame=25, yaw=33, pitch=2, zoom=1.2, fov=46), ao_tint='#0a1422')
+    c.finish(card=dict(clip='idle', frame=25, yaw=33, pitch=2, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))

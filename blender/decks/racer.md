@@ -10,7 +10,9 @@ The steam car (torquebull) was a "meh" and lives in commit `192b5c8c` only. copp
 
 **Colours.** Navy lacquer and gunmetal, thin seams, few rivets. One light: ice blue `#7fdcff`, nearly white in the middle, as a thin line along leading edges and the chine. Steel only at the points.
 
-**Kit.** In `racer.py`: class `Flyer` with `fuselage()`, `canopy()`, `blade()`, `lance()`, `hoop()`, `bell()`, `gunpipe()`, `drive()`. monopard was made first and holds its own copies: do not change it.
+**Kit.** In `racer.py`: class `Flyer` with `fuselage()`, `canopy()`, `blade()`, `lance()`, `hoop()`, `bell()`, `gunpipe()`, `drive()`. monopard was made first and holds its own copies of the parts.
+
+**Two values for the whole fleet.** `LIGHT` and `HULL` in `racer.py` colour all eight (`RACER_LIGHT='#ff5a3c'` before the command tries one). Four lights side by side: `racer_lights.webp`.
 
 | No. | Slug | Level | ATK / DEF | The one boast | Its blow |
 | --- | --- | --- | --- | --- | --- |
@@ -18,7 +20,7 @@ The steam car (torquebull) was a "meh" and lives in commit `192b5c8c` only. copp
 | 12 | gravelope | 4 | 1700 / 1400 | four rings on arms that rise like an X | leaps and comes down nose first |
 | 7 | monopard | 4 | 1900 / 800 | the longest needle, two rings, one blade of a fin | corkscrew |
 | 5 | driftara | 5 | 2200 / 1800 | a crescent moon round a slim hull | spins and cuts with the rim |
-| 68 | quartermane | 5 | 2300 / 1500 | a fan of seven blades behind a long bonnet | rears up and rams |
+| 68 | quartermane | 5 | 2300 / 1500 | an air brake of five broad blades behind a long bonnet | rears up and rams |
 | 24 | endurion | 6 | 2300 / 2100 | one flying wing with a bar of light along its front | ranged: two beams |
 | 96 | behemotor | 7 | 2600 / 2900 | an open reactor between four heavy rings | climbs and drops with all its weight |
 | 1 | torquebull | 8 | 3100 / 1900 | a spear through one giant turbine | straight ram |

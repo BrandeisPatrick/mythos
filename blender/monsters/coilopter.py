@@ -1,120 +1,184 @@
-"""Coilopter, Beetle of the Turning Coil: a round beetle whose two white wing cases stand away from the back, with a coil of light spinning between; six short feet, a forked horn."""
+"""Coilopter: a gunship that flies on two great coils. A narrow armoured hull, two ducted fans, two long coil guns, a tall tail. A machine and nothing else: no face, no legs."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from tech import *
 
-m = Magnet('coilopter', 'Coilopter, Beetle of the Turning Coil', centre=(0, .10, .72), level=4, atk=1600, defense=1700, attribute='WIND', range='melee', reach=3.5,
-           lore='The loaders use it to lift what no crane can grip. It has never dropped a crate, though it has declined to put some of them down.')
+Z = 1.55
+m = Whole('coilopter', 'Coilopter, Beetle of the Turning Coil', centre=(0, .1, Z), level=4, atk=1600, defense=1700, attribute='WIND', range='melee', reach=4.0,
+          lore='The loaders use it to lift what no crane can grip. It has never dropped a crate, though it has declined to put some of them down.')
+DX, DY, DZ, DR = 1.22, .12, Z + .20, .72                                    # the fans
+m.bone('hull', (0, .1, Z), (0, .1, Z + .4), 'rig')
+m.bone('tail', (0, 1.0, Z + .06), (0, 1.9, Z + .15), 'hull')
+for q, s_ in ((1, '.L'), (-1, '.R')):
+    m.bone('duct' + s_, (q * .40, DY, DZ - .02), (q * DX, DY, DZ), 'hull')
+    m.bone('fan' + s_, (q * DX, DY, DZ), (q * DX, DY, DZ + .3), 'duct' + s_)
+    m.bone('gun' + s_, (q * .30, -.35, Z - .27), (q * .30, -1.2, Z - .29), 'hull')
 
-m.part('trunk', (0, .10, .60), (0, .16, .56))
-g = egg((.40, .56, .22), (0, .16, .56), 36, 18, 2.3)
-m.put(g, 'trunk', art=glass(extra=lambda t: (t.paint(CYAN, t.soft(.010 - np.abs(np.hypot(t.x / .40, t.y / .56) - .62) * .45) * t.soft(t.z)), t.paint(CYAN, t.soft(.008 - np.abs(t.z + .02))))))
-
-# the coil: the core and two rings that turn under the open cases
-m.bone('fx_core', (0, .20, .83), (0, .20, 1.0), 'rig'); m.links['fx_core'] = None
-m.add(egg((.13, .13, .085), (0, .20, .83), 22, 12).use(LIGHT).paint('#dffbff'), 'fx_core')
-for i, (R, z) in enumerate(((.24, .845), (.345, .815))):
-    m.bone(f'fx_coil{i}', (0, .20, z), (0, .20, z + .2), 'rig'); m.links[f'fx_coil{i}'] = None
-    m.add(ring(R, .017, 40, 6, sharp=180).use(LIGHT).paint('#8cecff').move(0, .20, z), f'fx_coil{i}')
-    for k in range(3):
-        a = 2 * np.pi * k / 3 + i
-        m.add(egg(.040, (np.cos(a) * R, .20 + np.sin(a) * R, z), 12, 7).use(LIGHT).paint('#e6fcff'), f'fx_coil{i}')
-
-# the wing cases: two halves of a dome, open like a book
-def case(t):
-    t.paint(t.ramp(t.n[:, 2], WHITE)); t.shade(.4, t.hollow, '#6a7cc0')
-    inner = t.soft(-t.z)
-    t.paint(INK, inner).paint(CYAN_LO, inner * .55)
-    o = 1 - inner
-    e = t.x                                                                # from the seam outwards
-    t.paint(INK, t.soft(.075 - e) * o).paint(CYAN, t.soft(.010 - np.abs(e - .085)) * o)
-    _, rim, _ = t.cells(.17, 5, jitter=.9)
-    t.paint('#8ea4c4', t.soft((.045 - rim) * .17, .004) * smoothstep(t.wy, .35, .62) * o * t.soft(e - .10) * .75)
-    warn(t, t.wy - .02, .30 - e, .13, o)
-    t.paint(INK, t.soft(t.wy - .69 + e * .25) * o).paint(CYAN, t.soft(.009 - np.abs(t.wy - .67 + e * .25)) * o * t.soft(e - .09))
+# ================================================================ hull: a long wedge, dark glass set flush in the nose, an ivory spine
+rows = [(-1.66, .05, Z - .10, .05, .05), (-1.40, .15, Z - .08, .13, .09), (-.95, .27, Z - .04, .25, .17), (-.35, .37, Z, .33, .25), (.25, .36, Z + .02, .32, .26), (.80, .25, Z + .07, .24, .19), (1.30, .13, Z + .12, .15, .11), (1.95, .075, Z + .17, .09, .07)]
+g = hull(rows, nose=.10, tail=.06, n=3.0, m=1.5, lip=.05, N=64, K=30, B=16)
 
 
-N_, K_ = 26, 13
-v, p0 = [], []
-for lay in (1, 0):
-    for i in range(N_ + 1):
-        for j in range(K_ + 1):
-            y = -np.cos(np.pi * (.03 + .94 * i / N_))                       # along the body
-            a = (.02 + .98 * j / K_) * np.pi * .46                          # from the seam down the side
-            w = np.sqrt(max(1 - np.abs(y) ** 2.4, 0))
-            th = .030 * lay * min(1, 6 * min(j / K_ + .04, 1 - j / K_ + .04, i / N_ + .02, 1 - i / N_ + .02))
-            r = .47 * w + th
-            v.append(A(np.sin(a) * r, .22 + y * (.62 + th), .60 + np.cos(a) * (r * .86)))
-            p0.append(A(a * .47 * w, y * .62, 1 if lay else -1))
-n, W, f = len(v) // 2, K_ + 1, []
-for i in range(N_):
-    for j in range(K_):
-        a, b = i * W + j, (i + 1) * W + j
-        f += [(a, a + 1, b + 1, b), (n + a, n + b, n + b + 1, n + a + 1)]
-    f += [(i * W, (i + 1) * W, n + (i + 1) * W, n + i * W), (i * W + K_, n + i * W + K_, n + (i + 1) * W + K_, (i + 1) * W + K_)]
-for j in range(K_):
-    f += [(j, n + j, n + j + 1, j + 1), (N_ * W + j, N_ * W + j + 1, n + N_ * W + j + 1, n + N_ * W + j)]
-g = Geo(np.array(v), f, sharp=180)
-c = g.f[len(g.f) // 4 * 2 // 2 * 0 + 2 * 60]
-if np.cross(g.v[c[1]] - g.v[c[0]], g.v[c[2]] - g.v[c[0]]) @ (g.v[c[0]] - A(0, .22, .6)) < 0:
-    g.f = [q[::-1] for q in g.f]
-g.p0 = np.array(p0)
-# opened: turned round the hinge at the shoulders
-hinge = A(.12, -.30, .92)
-R_ = Euler([np.radians(q) for q in (16, 24, -27)], 'XYZ').to_matrix()
-g.v = (g.v - hinge) @ np.array(R_).T + hinge + A(.035, .02, .09)
-m.part('case', tuple(hinge), tuple(g.v.mean(0)), 'rig', .9, mirror=True)
-m.put(g.use('bone').surface('smooth').paint('#f2f4f7'), 'case.L', True, case)
-m.link('case', (.17, -.26, .905), (.5, -.3, 1), .075, 'rig', 'case.L', gap=.04, mirror=True, r=.012)
+def skin(t):
+    y, x, z = t.wy, t.wx, t.wz - Z
+    ax = np.abs(x)
+    steel(t)
+    up_ = smoothstep(t.n[:, 2], .1, .3)
+    side = smoothstep(np.abs(t.n[:, 0]), .35, .6)
+    # the spine in ivory, from behind the glass to the tail
+    w = np.interp(y, [-.62, -.40, .30, .95, 1.6], [0, .17, .19, .11, .04])
+    d = np.minimum(w - ax, y + .62)
+    t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(d) * up_)
+    groove(t, d, .010, on=up_ * t.soft(1.55 - y))
+    for y0 in (-.10, .48):
+        groove(t, y - y0, .010, on=up_ * t.soft(w - ax))
+    # dark glass, one faceted pane with a thin rim of light at its foot
+    gw = np.interp(y, [-1.50, -1.30, -.95, -.72], [0, .11, .20, .16])
+    dg = np.minimum(np.minimum(gw - ax, -.70 - y), y + 1.50)
+    on = t.soft(dg) * smoothstep(t.n[:, 2], .0, .2)
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#02050c'), (.4, '#081633'), (.8, '#174a80'), (1, '#3d8fc4')]), on).raise_(-.005, on)
+    groove(t, dg, .009, on=smoothstep(t.n[:, 2], .0, .2) * t.soft(y + 1.53))
+    t.paint(CYAN, t.soft(.007 - np.abs(np.minimum(gw - ax, y + 1.50) + .024)) * smoothstep(t.n[:, 2], -.1, .1) * t.soft(-.74 - y) * t.soft(y + 1.52))
+    for y0 in (-.55, .10, .72):
+        groove(t, y - y0, .011, on=1 - t.soft(d) * up_)
+        for dz in (-.10, .06):
+            bolts(t, y - y0 - .06, z - dz, .016, side)
+    for k in range(4):                                                       # air slits over the core
+        s_ = t.soft(rbox(y - .22 - k * .095, z - .10, .050, .15, .015)) * side
+        t.paint('#04070e', s_).raise_(-.010, s_); t.paint(CYAN, t.soft(rbox(y - .22 - k * .095, z - .10, .016, .10, .006)) * side)
+    warn(t, y + .28, z - .03, .14, side)
 
-# neck shield, head, the forked horn
-m.part('shield', (0, -.40, .68), (0, -.52, .72), 'rig', .8)
-g = egg((.33, .185, .17), (0, -.50, .70), 32, 16, 2.4)
-m.put(g, 'shield', art=glass(extra=lambda t: (mark(t, t.wx, -(t.wy + .49), .24, smoothstep(t.n[:, 2], .3, .6)), t.paint(CYAN, t.soft(.009 - np.abs(t.y - .10)) * t.soft(t.z + .02)))))
-m.part('head', (0, -.71, .64), (0, -.86, .62), 'shield', .8)
-g = pebble([(0, -.76, .64), (0, -.88, .64), (0, -1.00, .60)], [(.16, .105), (.185, .12), (.11, .07)], 2.7, 26, 6)
-m.put(g, 'head', art=glass(g.L, (0,), .12))
-m.eyes((.128, -.975, .655), (.75, -1, .30), .058, 18)
-m.link('head', (0, -.705, .655), (0, -1, -.1), .125, 'shield', 'head', gap=.05)
-m.part('horn', (0, -.98, .78), (0, -1.12, 1.02), 'head', .7)
-g = pebble([(0, -1.00, .80), (0, -1.10, .92), (0, -1.15, 1.07)], [(.060, .055), (.050, .046), (.058, .046)], 2.2, 16, 5)
-m.put(g, 'horn', art=ceramic(g.L, (0,), .05))
-for q in (1, -1):
-    b = wing([(q * .02, -1.15, 1.06), (q * .13, -1.19, 1.17), (q * .17, -1.27, 1.31)], [(.045, .045), (.045, .045), (.012, .012)], [.055, .05, .02], along=(q * .5, .1, -.6), tip=.15, root=.1, N=14, K=8)
-    m.put(b, 'horn', art=ceramic(extra=lambda t: (t.paint(INK, t.soft(t.x - .19)), t.paint(CYAN, t.soft(.008 - np.abs(t.x - .18))))))
 
-# six feet: a black bead under the body, a white hoof that stands
-for i, (x, y) in enumerate(((.40, -.36), (.50, .12), (.42, .56))):
-    m.part(f'leg{i}', (x * .82, y, .50), (x, y, .42), 'trunk', .6, mirror=True)
-    m.put(egg((.085, .085, .095), (x, y, .415), 18, 11), f'leg{i}.L', True, glass())
-    m.part(f'hoof{i}', (x * 1.12, y, .265), (x * 1.18, y, .12), 'rig', .7, mirror=True)
-    g = pebble([(x * 1.13, y, .205), (x * 1.18, y - .01, .11), (x * 1.20, y - .04, .055)], [.052, .070, .078], 2.3, 16, 4)
-    m.put(g, f'hoof{i}.L', True, ceramic(extra=lambda t: (t.paint(INK, t.soft(.030 - t.wz)), t.paint(CYAN, t.soft(.007 - np.abs(t.wz - .038))))))
-    m.link(f'leg{i}', (x * 1.09, y, .278), (.18, 0, -1), .068, 'rig', None, gap=.035, mirror=True, veil=0, r=.012)
+m.put(plain_(g), 'hull', art=skin)
 
-m.halo('lift', (0, .1, .06), .75, d=(0, 0, 1), c=CYAN, w=.07, disc=.18)
-m.halo('hit', (0, -3.45, .95), .62, c=CYAN, disc=.28)
-m.halo('hit2', (0, -3.35, .95), .95, c=CYAN, w=.05, a=.6)
-m.bubble((1.05, 1.35, .92), (0, -.02, .72))
 
-m.stance({'rig': dict(loc=(0, 0, 0))})
-turn_ = lambda k: {'fx_coil0': (0, 0, 120 * k), 'fx_coil1': (0, 0, -120 * k)}
-open_ = lambda a, l=0.: both('case', a * .4, a, 0, loc=(l, 0, l * .7))
-feet = lambda y, z: {f'hoof{i}{s}': dict(loc=(0, y, z)) for i in range(3) for s in ('.L', '.R')}
-m.play('idle', 90, {30: add_pose(turn_(1), open_(-7, .02), {'head': (0, 0, 8), 'trunk': dict(loc=(0, 0, .015))}), 60: add_pose(turn_(2), open_(4, -.01), {'head': (4, 0, -8), 'shield': dict(loc=(0, 0, .01))}), 90: turn_(3)},
-       loop=True, light={30: 1.06, 60: .96})
-m.play('attack', 66, {
-    10: add_pose({'rig': dict(loc=(0, .22, -.04), rot=(-8, 0, 0))}, open_(-18, .06), turn_(1.2), {'head': (14, 0, 0)}),
-    18: add_pose({'rig': dict(loc=(0, .15, .38), rot=(-12, 0, 0))}, open_(-24, .10), turn_(2.4), feet(.05, .22), {'head': (16, 0, 0)}, m.burst(.03, ('leg', 'hoof'))),
-    25: add_pose({'rig': dict(loc=(0, -1.55, .30), rot=(12, 0, 0))}, open_(10), turn_(3.6), feet(.16, .10), {'head': (10, 0, 0)}, m.burst(-.02, ('leg',))),
-    28: add_pose({'rig': dict(loc=(0, -2.05, .16), rot=(8, 0, 0))}, open_(14, -.02), turn_(4.2), feet(.06, .02), {'shield': dict(loc=(0, -.10, 0)), 'head': dict(loc=(0, -.14, .02), rot=(-10, 0, 0)), 'horn': (-26, 0, 0)}),
-    34: add_pose({'rig': dict(loc=(0, -1.85, .22), rot=(-10, 0, 0))}, open_(-6, .03), turn_(5.2), feet(0, .12), {'horn': (10, 0, 0)}),
-    48: add_pose({'rig': dict(loc=(0, -.5, .26), rot=(-3, 0, 0))}, open_(-12, .05), turn_(6.6), feet(0, .14)),
-    58: add_pose({'rig': dict(loc=(0, 0, .02))}, open_(5, -.02), turn_(7.8)), 66: turn_(9),
-}, fxk={'lift': {8: 0, 17: 1, 24: .6, 29: 0}, 'hit': {26: 0, 31: 1, 38: 1.2, 45: 0}, 'hit2': {28: 0, 36: 1, 45: 1.15, 51: 0}}, light={18: 1.2, 34: .95}, hit=28)
-m.guard(58, extra=add_pose(both('case', -8, 26, -16, loc=(-.05, 0, -.10)), {'head': dict(loc=(0, .10, 0), rot=(12, 0, 0)), 'horn': (8, 0, 0)}))
-m.rise(57, 4)
+def blade_(t):
+    steel(t)
+    t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(t.x - .46)); t.paint(CYAN, t.soft(.009 - np.abs(t.x - .445)))
+    groove(t, t.y - .10, .009, on=t.soft(.42 - t.x) * t.soft(t.x - .05))
+
+
+for q in (1, -1):                                                           # two tail planes in a V, a short keel below
+    g = wing([(q * .03, 1.62, Z + .20), (q * .22, 1.86, Z + .46), (q * .44, 2.12, Z + .76)], [(.24, .24), (.18, .17), (.10, .08)], [.050, .036, .02], up=(1, 0, 0), along=(0, 1, 0), tip=.14, root=.04, N=22, K=10)
+    m.put(plain_(g), 'tail', art=blade_)
+g = wing([(0, 1.50, Z + .08), (0, 1.72, Z - .12), (0, 1.92, Z - .30)], [(.18, .18), (.12, .12), (.07, .06)], [.042, .032, .02], up=(1, 0, 0), along=(0, 1, 0), tip=.16, root=.04, N=18, K=10)
+m.put(plain_(g), 'tail', art=blade_)
+
+# ================================================================ the fans: a coil wound in copper-dark steel, a hub, seven blades
+def coil(t):
+    w, r = np.arctan2(t.y, t.x), np.hypot(t.x, t.y)
+    steel(t, GUNMETAL)
+    k = np.abs((w / (2 * np.pi) * 24) % 1 - .5) / 24 * 2 * np.pi * r
+    out_ = t.soft(r - DR - .02)
+    top_ = smoothstep(t.n[:, 2], .55, .8)
+    groove(t, k, .010, on=out_)
+    seg_ = np.floor(w / (2 * np.pi) * 8 + .5) % 2
+    lane = t.soft(.016 - np.abs(r - DR - .03)) * top_
+    t.paint('#050912', t.soft(.034 - np.abs(r - DR - .03)) * top_).paint(CYAN, lane * (k > .02))
+    t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(.075 - np.abs(t.z)) * out_ * (np.abs(w - np.pi / 2 * 0) < .55))
+    inner = t.soft(DR - .012 - r)
+    t.paint(t.ramp(t.z, [(-.14, '#0b2a4c'), (.0, '#2f9cc9'), (.14, '#0b2a4c')]), inner)
+    for z0 in (-.055, 0, .055):
+        t.paint(CYAN_HI, inner * t.soft(.008 - np.abs(t.z - z0)))
+
+
+sec = [(-.035, -.13), (.01, -.155), (.075, -.13), (.115, -.05), (.115, .05), (.075, .12), (.01, .145), (-.035, .12)]
+g = ring(DR, 0, 88, section=sec, sharp=32)
+g.p0 = g.v.copy()
+m.put(plain_(g.move(DX, DY, DZ)), 'duct.L', True, coil)
+g = pebble([(.26, DY, DZ - .06), (.46, DY, DZ - .02), (.60, DY, DZ)], [(.26, .085), (.19, .065), (.20, .075)], 3.2, 22, 6)
+
+
+def arm(t):
+    steel(t); groove(t, t.wx * 0 + np.abs(t.wx) - .42, .010)
+    t.paint(CYAN, t.soft(.010 - np.abs(np.abs(t.wx) - .50)))
+
+
+m.put(plain_(g), 'duct.L', True, arm)
+for a in (0, 90):                                                           # the cross that carries the hub
+    d = A(np.cos(np.radians(a + 45)), np.sin(np.radians(a + 45)), 0)
+    c = A(DX, DY, DZ - .075)
+    g = tube([c - d * DR, c - d * .3, c + d * .3, c + d * DR], [(.022, .034), (.028, .040), (.028, .040), (.022, .034)], sides=10, res=3, sharp=180)
+    m.put(plain_(g), 'duct.L', True, lambda t: steel(t, GUNMETAL))
+
+
+def hub(t):
+    steel(t, GUNMETAL)
+    r = np.hypot(t.x, t.y)
+    t.paint(CYAN, t.soft(.010 - np.abs(r - .085)) * t.soft(t.z - .06)); t.paint(CYAN_HI, t.soft(.030 - r) * t.soft(t.z - .06))
+
+
+g = turned_on([(-.15, 0), (-.15, .05), (-.10, .10), (.03, .125), (.07, .115), (.12, .06), (.14, 0)], (DX, DY, DZ), (0, 0, 1), 32)
+m.put(plain_(g), 'fan.L', True, hub)
+for i in range(7):
+    a = 2 * np.pi * i / 7
+    d, n_ = A(np.cos(a), np.sin(a), 0), A(-np.sin(a), np.cos(a), 0)
+    c = A(DX, DY, DZ)
+    g = wing([c + d * .10, c + d * .38, c + d * .675], [(.055, .075), (.085, .10), (.07, .09)], [.024, .018, .010], up=tuple(A(0, 0, 1) * .88 + n_ * .47), along=tuple(n_ * .88 - A(0, 0, 1) * .47), tip=.10, root=.05, N=14, K=8)
+    m.put(plain_(g), 'fan.L', True, lambda t: (steel(t, GUNMETAL), t.paint(CYAN, t.soft(t.x - .535)), t.paint('#070c18', t.soft(.012 - np.abs(t.x - .525)))))
+    # the coil lights the whole disc a little
+g = ring(DR * .52, 0, 40, section=[(-DR * .40, 0), (0, .004), (DR * .43, 0), (0, -.004)], sharp=180)
+r_ = np.hypot(g.v[:, 0], g.v[:, 1])
+g.paint(CYAN); g.col[:, 3] = .05 + .20 * smoothstep(r_, .2, .68)
+for q, s_ in ((1, '.L'), (-1, '.R')):
+    b = 'fx_disc' + s_
+    m.bone(b, (q * DX, DY, DZ + .02), (q * DX, DY, DZ + .3), 'duct' + s_); m.links[b] = None
+    m.add(g.copy().move(q * DX, DY, DZ + .02).use('fx'), b)
+
+# ================================================================ the coil guns: two long barrels wound with light
+def barrel(t):
+    steel(t, GUNMETAL)
+    for k in range(7):
+        z0 = .52 + k * .135
+        t.paint('#04070e', t.soft(.036 - np.abs(t.z - z0))).raise_(-.006, t.soft(.036 - np.abs(t.z - z0)))
+        t.paint(CYAN, t.soft(.013 - np.abs(t.z - z0)))
+    t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(t.z - 1.52)); t.paint(CYAN, t.soft(.009 - np.abs(t.z - 1.505)))
+    t.paint(CYAN_HI, t.soft(.030 - np.hypot(t.x, t.y)) * t.soft(t.z - 1.60))
+
+
+g = turned_on([(-.10, 0), (-.10, .07), (-.04, .105), (.30, .110), (.40, .085), (.44, .066), (1.46, .054), (1.50, .072), (1.68, .066), (1.70, .050), (1.62, .034), (1.62, 0)], (.30, -.10, Z - .27), (0, -1, -.02), 28)
+m.put(plain_(g), 'gun.L', True, barrel)
+g = pebble([(.24, .02, Z - .14), (.30, .02, Z - .22)], [(.14, .055), (.12, .05)], 3, 16, 4, up=(0, 1, 0))
+m.put(plain_(g), 'hull', True, lambda t: steel(t, GUNMETAL))
+
+# ================================================================ the shot
+for q, s_ in ((1, '.L'), (-1, '.R')):
+    m.beam('shot' + s_, (q * .30, -1.85, Z - .31), (q * .10, -3.9, 1.0), .085, parent='rig', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
+    m.halo('muzzle' + s_, (q * .30, -1.90, Z - .30), .20, parent='rig', c=CYAN, w=.12, disc=.3)
+m.halo('hit0', (.12, -4.1, 1.0), .55, c=CYAN, disc=.30)
+m.halo('hit1', (-.12, -4.1, 1.0), .75, c=CYAN, w=.06, a=.7)
+m.bubble((2.15, 2.0, 1.15), (0, .1, Z + .05))
+
+m.stance({'rig': dict(rot=(7, 0, 0))})                                       # nose down, ready to dive
+rev = lambda a: {'fan.L': (0, 0, a), 'fan.R': (0, 0, -a)}
+tilt = lambda a: {'duct.L': (a, 0, 0), 'duct.R': (a, 0, 0)}
+
+
+def spin(L, turns, a0=0):                                                    # a key at every hundred degrees or so, so that the fans never turn back
+    n = max(1, int(turns * 3.6))
+    return {round(L * k / n): rev(a0 + 360 * turns * k / n) for k in range(1, n + 1)}
+
+
+def merged(*maps):
+    out = {}
+    for K in maps:
+        for f, p in K.items():
+            out[f] = add_pose(out.get(f, {}), p)
+    return out
+
+
+R_ = lambda y=0, z=0, rx=0, ry=0, rz=0: {'rig': dict(loc=(0, y, z), rot=(rx, ry, rz))}
+m.play('idle', 100, merged({25: add_pose(R_(0, .07, -1, 3), tilt(-3)), 50: add_pose(R_(0, .01, 0, 0), tilt(0)), 75: add_pose(R_(0, .06, 1, -3), tilt(3))}, spin(100, 5)), loop=True)
+kick = lambda y: {'gun.L': dict(loc=(0, y, 0)), 'gun.R': dict(loc=(0, y, 0))}
+m.play('attack', 72, merged({12: add_pose(R_(.40, .42, -20, 0), tilt(-18)), 20: add_pose(R_(.10, .55, 4, 14), tilt(8)), 28: add_pose(R_(-.75, .05, 16, 8), tilt(22), kick(0)), 30: kick(.16), 33: kick(.02), 34: kick(.16), 37: kick(.02), 38: kick(.16),
+                             39: add_pose(R_(-.85, .02, 10, -4), tilt(14)), 43: kick(0), 52: add_pose(R_(-.35, .32, -14, -10), tilt(-16)), 63: add_pose(R_(0, .06, -2, 0), tilt(-2))}, spin(72, 5)),
+       fxk={**{f'shot{s_}': {28: 0, 30: (1, 1, 1), 32: (.3, 1, .3), 34: (1, 1, 1), 36: (.3, 1, .3), 38: (1, 1, 1), 42: (.02, 1, .02), 43: 0} for s_ in ('.L', '.R')},
+            **{f'muzzle{s_}': {27: 0, 30: 1.2, 38: 1.1, 43: 0} for s_ in ('.L', '.R')}, 'hit0': {29: 0, 33: 1, 41: 1.1, 48: 0}, 'hit1': {31: 0, 38: 1, 47: 1.2, 54: 0}}, hit=31)
+m.play('defend', 60, merged({10: add_pose(R_(.25, -.05, -16, 0), tilt(-34)), 43: add_pose(R_(.25, -.05, -16, 0), tilt(-34))}, spin(60, 4)), fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43))
+m.play('summon', 62, merged({0: add_pose(R_(3.6, 2.4, 22, 26, 20), tilt(26)), 24: add_pose(R_(.8, .7, 6, -16, 6), tilt(10)), 38: add_pose(R_(-.05, -.12, -16, 4, 0), tilt(-22)), 50: add_pose(R_(0, .08, -3, 0, 0), tilt(-4))}, spin(62, 4)))
+down = add_pose(R_(.1, -1.02, -5, 10, 14), {'duct.L': (0, 16, 0), 'duct.R': (0, -10, 0)})
+m.play('defeat', 46, merged({8: R_(0, .12, -4, -6), 17: R_(.05, -.15, 6, 14, 10), 28: down, 32: add_pose(down, R_(0, .05)), 36: down, 46: down}, {10: rev(140), 24: rev(260), 40: rev(300), 46: rev(300)}), light={10: .8, 22: 0, 46: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='idle', frame=0, yaw=36, pitch=24, zoom=1.15))
+    m.finish(ao=.3, card=dict(clip='attack', frame=24, yaw=36, pitch=10, zoom=1.12, fov=38))
