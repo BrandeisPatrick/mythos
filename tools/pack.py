@@ -2,6 +2,7 @@
 Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py   (pack.py faces: only the small pictures of the start page;
 pack.py <slug> ...: new pictures only for these and for those without one, which takes seconds)"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -11,7 +12,7 @@ root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
          'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Band', 'Western']
 REST = set((Path(__file__).parent / 'rest.txt').read_text().split())  # monsters that no longer play: a better one has taken their place (the files stay)
-FULL = 6  # a deck joins the game with this many monsters, small, medium and boss among them
+FULL = int(os.environ.get('FULL', 6))  # a deck joins the game with this many monsters, small, medium and boss among them
 
 
 def faces(cards):
@@ -54,6 +55,7 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
     if not f.exists():
         continue
     c = json.loads(f.read_text())
+    c['deck'] = {'Shark': 'Fish', 'Cake': 'Candy', 'Plant': 'Garden', 'Greek': 'Myth', 'Yokai': 'Shadow'}.get(c.get('deck'), c.get('deck'))  # the new name of the idea, the old key of the deck
     if d.name in REST:
         continue
     art = d / c['art']
