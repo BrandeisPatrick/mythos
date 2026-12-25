@@ -12,8 +12,8 @@
   "range": "ranged",
   "model": "remendra.glb",
   "art": "remendra_art.png",
-  "tris": 44200,
-  "bones": 18,
+  "tris": 35324,
+  "bones": 20,
   "size": [
     2.89,
     3.29,

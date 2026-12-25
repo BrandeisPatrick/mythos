@@ -12,11 +12,11 @@
   "range": "ranged",
   "model": "bombarque.glb",
   "art": "bombarque_art.png",
-  "tris": 43824,
+  "tris": 33208,
   "bones": 17,
   "size": [
     2.72,
-    2.16,
+    2.15,
     1.14
   ],
   "min": [

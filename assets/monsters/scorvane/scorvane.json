@@ -14,22 +14,22 @@
   "lore": "The masons counted it as part of the cliff and built the gatehouse against its brow. It let them finish the roof before it stood up.",
   "model": "scorvane.glb",
   "art": "scorvane_art.png",
-  "tris": 110356,
-  "bones": 73,
+  "tris": 29280,
+  "bones": 29,
   "size": [
-    1.3,
-    3.15,
-    2.49
+    1.59,
+    4.04,
+    2.48
   ],
   "min": [
-    -0.61,
-    -1.25,
-    -0.01
+    -0.76,
+    -1.68,
+    0.02
   ],
   "max": [
-    0.7,
-    1.89,
-    2.49
+    0.83,
+    2.36,
+    2.5
   ],
   "clips": {
     "idle": {
@@ -37,15 +37,15 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.167
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.433,
+        0.5,
         1.533
       ]
     },

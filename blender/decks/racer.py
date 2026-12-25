@@ -458,7 +458,8 @@ class Car(Monster):
         f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
         for end, i in ((nose, 0), (tail, m - 1)):
             if end:                                                           # a point in the middle closes the last ring
-                rows.append(rows[i].mean(0)[None])
+                r = rows[i]
+                rows.append((r.mean(0) if np.linalg.norm(r[0] - r[-1]) < 1e-3 else (r[0] + r[-1]) / 2)[None])
                 e = sum(len(r) for r in rows) - 1
                 f += [(e, i * n + j + 1, i * n + j) if i == 0 else (e, i * n + j, i * n + j + 1) for j in range(n - 1)]
         g = Geo(np.vstack(rows), f, sharp=sharp)
