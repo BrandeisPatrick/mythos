@@ -20,7 +20,7 @@ def deck(t):
 
 
 m.put(h, art=livery(win=(-.22, .44, .135, .036, .074), frames=(.52,), spine=(-.4, .56, .19, .19), mark=(-.02, .34), extra=deck, coatfn=chevron(.98, 1.2, (.09,), .04)))
-m.eye((0, -.50, 1.14), .29, pitch=22, lid=17, low=22, mood=14, stern=True, hood=.58)
+m.eye((0, -.50, 1.14), .29, pitch=2, lid=17, low=24, mood=14, stern=True, hood=.58)
 
 # the boomerang
 w = wing([(.22, -.06, 1.14), (.58, .10, 1.17), (.96, .38, 1.21), (1.22, .74, 1.33), (1.32, 1.02, 1.56), (1.35, 1.26, 1.82)],

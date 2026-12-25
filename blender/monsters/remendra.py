@@ -30,19 +30,21 @@ h.f = h.f if sum(np.dot(h.v[q[0]], np.cross(h.v[q[1]], h.v[q[2]])) for q in h.f)
 
 def shoe(t):
     up = (t.x > 0) * 1.
+    inner = np.hypot(t.wx, np.minimum(t.wy + .28, 0)) - RX                # metres out from the middle line of the bent hull
+    roof(t, t.soft(np.minimum(np.minimum(.13 - inner, inner + .235), 2.06 - np.abs(t.y))) * up)
     x, y, see = flat(t, 'top')
     a = np.abs(t.y)
     for q in (1.32,):
         vents(t, a - 1.22, t.x - .205, .08, 4, .046, up)
-    coat(t, t.soft(.035 - np.abs(np.abs(a - .84) - .07)) * t.soft(.17 - t.z) * up)
+    coat(t, t.soft(.035 - np.abs(np.abs(a - .84) - .07)) * t.soft(np.minimum(.13 - inner, inner + .235)) * up)
     d = a - 2.42 + t.x * .8
     coat(t, np.maximum(t.soft(d), t.soft(.028 - np.abs(d + .09))) * up)
     for q in (1, -1):
-        sign(t, x + q * .80, y + .22, .34, on=see * t.soft(.3 - np.abs(x + q * .80)) * (q > 0))
-    number(t, x - .80, y + .22, .22, '04', PEARL_HI, on=see)
+        sign(t, x + q * .75, y + .22, .30, on=see * t.soft(.3 - np.abs(x + q * .80)) * (q > 0))
+    number(t, x - .75, y + .22, .19, '04', PEARL_HI, on=see)
 
 
-m.put(h, art=livery(win=(-1.90, 1.90, .130, .036, .078), frames=(-1.46, -.56, .56, 1.46), spine=(-2.02, 2.02, .17, .17), extra=shoe))
+m.put(h, art=livery(win=(-1.90, 1.90, .130, .036, .078), frames=(-1.46, -.56, .56, 1.46), extra=shoe))
 m.eye((0, -1.20, 1.22), .30, pitch=22, lid=21, low=23, mood=8, hood=.52)
 for q in (1, -1):
     m.engine((q * RX, LEG - .10, 1.37), .185, .56)
@@ -108,7 +110,7 @@ m.halo('ring', (0, -2.25, 1.25), .42, w=.09)
 m.halo('hit', (0, -6.7, 1.5), .8, c='#ffcf90', disc=.35)
 m.bubble((1.62, 1.95, 1.08), (0, -.20, 1.26))
 
-m.stance({'ship': dict(rot=(-2, 0, 0)), **both('arm1', 0, 0, 0), **both('hand', 0, 0, 0)})
+m.stance({'ship': dict(rot=(-2, 0, 0), loc=(0, 0, -.28)), **both('arm1', 0, 0, 0), **both('hand', 0, 0, 0)})
 pose = lambda a1, a2, hd: {**both('arm1', *a1), **both('arm2', *a2), **both('hand', *hd)}
 m.idle(108, 4, .05, {0: {'lamp': (0, 0, 0)}, 27: {'lamp': (0, 0, 60), **pose((0, -6, 4), (6, 0, 6), (14, 0, 10))}, 54: {'lamp': (0, 0, 120), **pose((0, 4, -3), (-6, 0, -6), (-10, 0, -14))},
                      81: {'lamp': (0, 0, 180 - 60), **pose((0, -3, 3), (4, 0, 3), (6, 0, 8))}, 108: {'lamp': (0, 0, 0)}})
