@@ -61,7 +61,7 @@ class PageWing(Wing):
         leaf_(t, 1 - .55 * smoothstep(v, .15, .55))
         f = (u * n) % 1 - .5; w = rad / n * 2.0 + 1e-3
         c = np.floor(u * n)
-        script(t, f * w, -rad + c * .37, (~out) * t.soft(.36 * w - np.abs(f) * w) * (v > .34) * (v < .84), .105, .75, 5)
+        script(t, f * w, -rad + c * .37, (~out) * t.soft(.36 * w - np.abs(f) * w) * (v > .34) * (v < .58), .105, .75, 5)
         t.paint(INKV, t.soft(.010 - (.5 - np.abs(f)) * w) * (v > .30) * .55 * (~out))
         t.paint(t.ramp(v, [(0, D1), (.5, D2), (.8, D1), (1, D0)]), out * 1.0)
         chart(t, X - .80, Z + .12, .74, out * t.soft(.78 - np.hypot(X - .80, Z + .12)), A1, 6, 15, 1.0)
@@ -71,6 +71,11 @@ class PageWing(Wing):
         tip = smoothstep(v, .74, .80) * out                                  # the ends of the feathers are page on both sides
         t.paint(t.ramp(v, [(.74, C0), (.9, C2)]), tip); t.paint(INKV, t.band(v * 1.8, .77 * 1.8, .020) * out * .8)
         gilt(t, t.soft((v - .955 + .04 * (np.abs(f) * 2) ** 2) * 1.8)); gilt(t, t.soft((.045 - u) * 1.4) * (v > .1) * 0 + t.soft((u - .965) * 1.5))
+        inn = (~out) * smoothstep(v, .60, .78)                                # inside, too, the night begins towards the tips
+        t.paint(t.ramp(v, [(.6, D2), (.9, D1)]), inn)
+        for k_ in range(n):
+            star_sign(t, (u * n - k_ - .5) * w, rad - .815 * L, .085 + .035 * (k_ % 2), (~out) * (np.abs(u * n - k_ - .5) < .5) * 1.0)
+        gilt(t, (~out) * t.band(v * 1.8, .60 * 1.8, .022) * (v > .5)); gilt(t, t.soft((v - .955 + .04 * (np.abs(f) * 2) ** 2) * 1.8))
         t.paint(t.ramp(v, [(0, R1), (.32, '#7a1a34')]), (~out) * t.soft((.30 - v) * 1.8)); gilt(t, (~out) * t.band(v * 1.8, .30 * 1.8, .030))
 
 

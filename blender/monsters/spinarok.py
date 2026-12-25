@@ -225,5 +225,20 @@ for f, a in ((0, .7), (10, .7), (16, 0), (42, .4), (53, .4), (60, 0)):
 W = mo.clip('summon', SL, K)
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust0', start=37, peak=43, hold=44, end=54, loc=foot(W, 'toe.L', 39)), dict(bone='fx_dust1', start=42, peak=48, hold=49, end=59, loc=foot(W, 'toe.R', 44))])
 
+# defeat: he sinks as he came, until only the sail stands, and then the eyes close
+K, DL = K0(), 46
+K.body(7, 0, .08, .04, -5); K.body(18, 0, 0, -.40, 5, 2); K.body(29, 0, 0, -.80, 3, 5); K.body(35, 0, 0, -.77, 2, 4); K.body(DL, 0, 0, -.82, 2, 6)
+for l, y in (('L', -.26), ('R', .20)):
+    a = 6 if l == 'L' else 11
+    K.plant(a, l); K.plant(a + 5, l, y * .6, .10, .08, 10, 10); K.plant(a + 10, l, y, 0, .16); K.plant(DL, l, y, 0, .16)
+K.at(7, neck=(-10, 0, 0), neck2=(-6, 0, 0), head=(-6, 0, 0), jaw=(24, 0, 0)); K.at(18, neck=(6, 0, 4), neck2=(10, 0, 4), head=(-4, 0, 4), jaw=(18, 0, 0)); K.at(31, neck=(16, 0, 6), neck2=(22, 0, 6), head=(-28, 5, 6), jaw=(5, 0, 0)); K.at(DL, neck=(15, 0, 6), neck2=(21, 0, 6), head=(-26, 6, 6), jaw=(2, 0, 0))
+K.chain(14, tail, (6, 5, 3, 0, 0, 0)); K.chain(31, tail, (-12, -8, -2, 4, 6, 5), (4, 6, 8, 8, 6, 3)); K.chain(DL, tail, (-13, -8, -1, 5, 7, 6), (5, 7, 9, 9, 6, 3))
+K.put(18, {**both('arm1', 10, -10), **both('arm2', -14)}); K.put(DL, {**both('arm1', 34, -26), **both('arm2', -46)})
+for f, a in ((10, 0), (26, .5), (38, 1), (DL, 1)):
+    K.put(f, eye.shut(a))
+W = mo.clip('defeat', DL, K)
+print('defeat: lowest of the jaw', round(float((W[DL]['jaw'][0] @ (V(0, -3.0, 2.05) - m.bones['jaw'][0]) + W[DL]['jaw'][1])[2]), 2))
+mo.clip('defeat', DL, K, fx=[dict(bone='fx_dust0', start=27, peak=33, hold=35, end=45, loc=(0, 0, 0), scale=1.4)])
+
 if __name__ == '__main__':
     dino.finish(m, clip='summon', frame=46, yaw=48, pitch=4, zoom=1.2)

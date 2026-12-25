@@ -323,7 +323,7 @@ def sp(up=(), tail=(), pose=None):
 
 
 Q = lambda x, y=0, z=0: [(x * k, y * k, z * k) for k in (.35, .55, 1, 1.2, 1.2)]
-m.stance({'hips': dict(rot=(0, 0, -4)), 'head': (6, 0, 6), 'jaw': (3, 0, 0)})
+m.stance({'hips': dict(loc=(0, 0, .08), rot=(0, 0, -4)), 'head': (6, 0, 6), 'jaw': (3, 0, 0)})
 WV = [dict(bones=[a[i] for i in range(1, 5)], axis='y', amp=2.2, lag=.10) for a in (S, CS)] + [dict(bones=['tip1', 'tip2', 'tip3'], axis='z', amp=12, lag=.12)]
 m.clip('idle', 90, {0: {}, 45: {'head': (3, 0, -5), 'jaw': (6, 0, 0), **both('fan', 0, 6, 0), **both('arm1', 5, 4, 0), 'lids': shut(0)}, 50: {'lids': shut(1)}, 55: {'lids': shut(0)}, 90: {}}, loop=True, wave=WV)
 back = sp(Q(-13), (), {'head': (30, 0, 0), 'jaw': (0, 0, 0), **both('fan', 0, -16, 10), **both('arm1', 0, -14, 14), 'lids': (14, 0, 0)})

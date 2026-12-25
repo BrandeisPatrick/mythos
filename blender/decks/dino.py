@@ -1228,6 +1228,45 @@ def fish(x, y, L):
     return np.where(eye > 0, -.02, d) * L
 
 
+def bones_in(x, y, segs):
+    """Bones drawn as tapering strokes: segs [(x0, y0, r0, x1, y1, r1)] -> distance inside, in metres."""
+    d = np.full(len(x), -9., np.float32)
+    for x0, y0, r0, x1, y1, r1 in segs:
+        ex, ey = x1 - x0, y1 - y0
+        k = np.clip(((x - x0) * ex + (y - y0) * ey) / max(ex * ex + ey * ey, 1e-9), 0, 1)
+        knob = 1.35 * (r0 + (r1 - r0) * k) * (.72 + .45 * np.abs(2 * k - 1) ** 3)
+        d = np.maximum(d, knob - np.hypot(x - x0 - ex * k, y - y0 - ey * k))
+    return d
+
+
+def skeleton(x, y, L):
+    """A whole small dinosaur, as it lay down: skull at x = 0, tail towards +x, L long, its back up. -> distance inside, in metres."""
+    X, Y = x / L, y / L
+    u = np.linspace(.13, .97, 34)
+    back_ = np.interp(u, [.13, .24, .40, .55, .75, .97], [.150, .118, .150, .140, .105, .085])
+    segs = []
+    for i in range(len(u) - 1):                                                # vertebrae, each a small knuckle
+        r = float(np.interp(u[i], [.13, .4, .55, .97], [.0085, .0135, .0135, .0035]))
+        segs.append((u[i] + .003, back_[i], r, u[i + 1] - .003, back_[i + 1], r))
+        if .22 < u[i] < .72:
+            h = .026 * math.sin(math.pi * (u[i] - .20) / .54) + .006
+            segs.append((u[i] + .010, back_[i] + .008, .0042, u[i] + .020, back_[i] + .012 + h, .0030))
+    for i in range(9):                                                         # ribs
+        s = .270 + i * .026
+        t = .105 * math.sin(math.pi * (i + 2.2) / 12)
+        b = float(np.interp(s, u, back_))
+        segs += [(s, b - .006, .0050, s + .016, b - t * .55, .0045), (s + .016, b - t * .55, .0045, s + .004, b - t, .0030)]
+    hip, sh = (.535, .128), (.285, .100)
+    segs += [(hip[0] - .035, hip[1] + .012, .014, hip[0] + .035, hip[1] + .010, .012), (hip[0], hip[1], .012, .490, .070, .010), (.490, .070, .010, .545, .036, .0075), (.545, .036, .0075, .505, .012, .0065), (.505, .012, .0065, .465, .010, .0045),
+             (hip[0], hip[1], .012, .585, .075, .010), (.585, .075, .010, .625, .040, .0075), (.625, .040, .0075, .600, .014, .0065), (.600, .014, .0065, .562, .010, .0045),
+             (sh[0], sh[1], .009, .262, .062, .0070), (.262, .062, .0070, .222, .040, .0055), (.222, .040, .0055, .196, .034, .0040), (.300, .098, .008, .305, .055, .0065), (.305, .055, .0065, .270, .030, .0050)]
+    d = bones_in(X, Y, segs)
+    skull = np.maximum(1 - np.hypot((X - .098) / .040, (Y - .158) / .030), np.where((X > .012) & (X < .10), .9 - np.abs(Y - .150 - (X - .055) * .05) / (.008 + .20 * (X - .005)), -1)) * .024
+    jaw_ = np.where((X > .022) & (X < .105), .0062 - np.abs(Y - .112 - (X - .02) * .22), -.02)
+    holes = np.maximum(.0105 - np.hypot(X - .092, Y - .163), .0068 - np.hypot((X - .062) * .8, Y - .155))
+    return np.maximum(np.maximum(d, np.where(holes > 0, -.004, skull)), jaw_) * L
+
+
 def eyespot(t, x, y, at, R, seed=0):
     """The great false eye: dark rim, cream, brick, dark middle with a crescent of light. x, y, at in metres."""
     d = np.hypot(x - at[0], y - at[1]) / R + t.noise(.2, seed, 1, 'w') * .02
