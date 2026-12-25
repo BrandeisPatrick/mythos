@@ -102,22 +102,24 @@ def leafp(i, q):
         night = (q * t.n[:, 0] - t.n[:, 2]) > 0
         w = 1.0 * ~night
         leaf_(t, .55 + .45 * v)
-        script(t, u, -t.z, w * t.soft(.80 - np.abs(u)) * t.soft((v - .26) * L) * t.soft((.80 - v) * L), .135, .72, 11 + i)
-        if i % 2 == 0:
-            initial(t, u, t.z, -.64, .80 * L - .17, .34, w, (R1, D2)[i // 2 % 2])
+        script(t, u, -t.z, w * t.soft(.80 - np.abs(u)) * t.soft((v - .24) * L) * t.soft((.82 - v) * L) * t.soft(np.hypot(u, t.z - .54 * L) - .46), .088, .70, 11 + i)
+        chart(t, u, t.z - .54 * L, .40, w, D2, 30 + i, 10, .95); star_sign(t, u, t.z - .54 * L, .24, w)       # one great wheel on every leaf
         t.paint(t.ramp(v, [(0, V3_), (.45, V2_), (1, V0_)]), 1.0 * night)
         chart(t, u, t.z - .56 * L, .44, 1.0 * night, A1, 20 + i, 11, 1.0)
         star_sign(t, u, t.z - .56 * L, .20, 1.0 * night)
         gilt(t, t.band(np.abs(u), .95, .030) * (v > .06)); gilt(t, t.band((1 - v) * L, .15, .030) * (np.abs(u) < .96))
         t.paint(t.ramp(v, [(.90, '#f3b85a'), (1, A2)]), smoothstep(v, .91, .97) * .9)
-        t.paint(t.ramp(v, [(0, '#fff3c0'), (.12, '#ffd070'), (.30, '#d08a3a')]), smoothstep(v, .30, .02) * .95)
+        t.paint(t.ramp(v, [(0, '#fff3c0'), (.20, '#ffd980'), (.46, '#f0b050')]), smoothstep(v, .46, .06) * .95)
     return fn
 
 
 def goldp(t):
     k = np.clip(t.z / max(np.percentile(t.z, 99), 1e-3), 0, 1)
-    t.paint(t.ramp(k, [(0, '#a85a1c'), (.35, '#f0a238'), (1, '#ffd58a')])).shade(.5, t.hollow, '#6a3014')
-    t.paint(A0, t.band(k * 1.0, .16, .05)); t.light(.35, smoothstep(np.abs(t.x), .03, .0) * smoothstep(k, .1, .4))
+    t.paint(t.ramp(k, [(0, '#94521a'), (.35, '#d28c30'), (.70, '#f0b04a'), (1, '#ffe6a4')])).shade(.6, t.hollow, '#4a1c14')
+    a = np.arctan2(t.y, t.x); y = (k * 5 + .5 * np.abs(((a / (pi / 3)) % 1) - .5) * 2) % 1      # old gold, cut with chevrons that fade towards the point
+    f = smoothstep(k, .72, .40) * smoothstep(k, .03, .10)
+    t.paint('#4a2410', smoothstep(np.abs(y - .5), .09, .03) * f * .8).raise_(-.010, smoothstep(np.abs(y - .5), .09, .03) * f)
+    t.paint('#ffd98a', smoothstep(np.abs(y - .36), .05, .01) * f * .5)
 
 
 # ---------------------------------------------------------------- covers, pages, back
@@ -135,7 +137,7 @@ def half(q):
     for f in (1, -1):                                                        # the corners: gilt shoes that run out into talons, the front pair like claws, the back pair like horns
         c = A(q * (HX + W), f * H, Z0 - .03)
         P = np.array([c + A(-q * .50, 0, 0), c + A(-q * .20, f * .05, -.01), c + A(q * .10, f * .13, .0), c + A(q * .30, f * .42 - .04, .06), c + A(q * .34 if f < 0 else q * .52, f * .86, .20)])
-        g = tube(P, [(.045, .080), (.085, .098), (.125, .100), (.085, .065), (.004, .004)], 18, 7, sharp=180)
+        g = tube(P, [(.040, .080), (.080, .098), (.110, .092), (.062, .050), (.003, .003)], 18, 7, sharp=180)
         m.add(g.use('metal').brush(goldp), b)
         P = np.array([c + A(0, -f * .50, 0), c + A(q * .03, -f * .20, -.01), c + A(q * .02, f * .02, 0)])
         m.add(tube(P, [(.045, .080), (.08, .095), (.09, .09)], 16, 6, sharp=180).use('metal').brush(goldp), b)
@@ -157,8 +159,8 @@ for f, L in ((-1, 1.05), (1, 1.0)):                                          # t
     m.add(tube(P, [(.33, .20), (.27, .175), (.12, .10), (.004, .004)], 24, 8, sharp=180).use('metal').brush(goldp), 'fly')
 g = block((.40, 2 * H - .10, .05), bevel=.02, seg=2).move(0, 0, Z0 - .02).use('glow:#ffd27a')      # the light in the chasm
 m.add(g.brush(lambda t: t.paint(t.ramp(np.abs(t.wx) + .10 * np.abs(t.wy), [(0, '#fff6d0'), (.10, '#ffdf90'), (.26, '#f0a040')]))), 'fly')
-RAY = np.array([(0, -.10, Z0 - .02), (0, -.04, Z0 + .28), (0, .08, Z0 + .62), (0, .34, Z0 + 1.02)])                  # one flame of light, as long as the chasm
-m.add(tube(RAY, [(1.00, .075), (.80, .085), (.40, .06), (.004, .004)], 20, 8, up=(1, 0, 0), sharp=180).use('glow:#fff0b8').brush(lambda t: t.paint(t.ramp(t.z, [(0, '#fff6d0'), (.5, '#ffd97a'), (1.05, '#f08a2c')]))), 'fly')
+RAY = np.array([(0, -.10, Z0 - .02), (0, -.04, Z0 + .28), (0, .10, Z0 + .78), (0, .46, Z0 + 1.42)])                  # one flame of light, as long as the chasm
+m.add(tube(RAY, [(1.08, .10), (.90, .115), (.46, .075), (.004, .004)], 20, 8, up=(1, 0, 0), sharp=180).use('glow:#fff0b8').brush(lambda t: t.paint(t.ramp(t.z, [(0, '#fffbe6'), (.7, '#ffe79a'), (1.45, '#ffb84a')]))), 'fly')
 
 # ---------------------------------------------------------------- the loose leaves
 for i in range(N):
@@ -240,7 +242,7 @@ def rel(**k):
 
 
 SOFT = [dict(bones=c, w=.30, gain=.45, amp=2.4, phase=i * .55, most=9) for i, c in enumerate(LB)] + [dict(bones=rb, w=.34, gain=.8, amp=5, phase=.4, most=40)]
-m.move('idle', 96, {0: rel(), 24: rel(bank=2.2, z=.05, open_=OPEN + 3), 48: rel(z=.10, open_=OPEN - 5, tilt=TILT - 2, fan=5), 72: rel(bank=-2.2, z=.05, open_=OPEN - 1), 96: rel()}, None, SOFT, loop=True, step=3)
+m.move('idle', 96, {0: rel(), 24: rel(bank=4, z=.07, open_=OPEN + 7, fan=-3, wild=5), 48: rel(z=.14, open_=OPEN - 8, tilt=TILT - 3, fan=11, wild=-3), 72: rel(bank=-4, z=.07, open_=OPEN + 1, fan=3, wild=-6), 96: rel()}, None, SOFT, loop=True, step=3)
 K = {0: rel(), 14: rel(open_=66, tilt=20, y=.25, z=.12, fan=-8), 25: rel(open_=70, tilt=12, y=.34, z=.22, fan=-8), 30: rel(open_=4, tilt=58, y=-.18, z=.30, fan=26, wild=-6), 38: rel(open_=10, tilt=62, y=-.34, z=.26, fan=22, wild=-16),
      52: rel(open_=14, tilt=56, y=-.26, z=.20, fan=16, wild=-10), 64: rel(open_=OPEN + 4, tilt=TILT + 4, z=.06), 78: rel()}
 show(K, 'fx_sky0', (31, .3, (0, .3, -.1)), (35, 1.0), (37, 1.05), (41, 0))

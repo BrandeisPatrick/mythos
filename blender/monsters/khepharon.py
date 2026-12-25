@@ -6,7 +6,7 @@ from egypt import *
 
 m = Insect('khepharon', 'Khepharon, Pharaoh Beneath the Sand', deck='Egypt', role='boss', attribute='LIGHT', type='Rock', level=8, atk=3000, defense=2500, accent='#ffb347', range='ranged',
            lore='They buried a king and sealed the door. A thousand years later the tomb stood up without him. It had kept the gold, and the sun.')
-OBS0, OBS, OBS2 = '#04050c', '#10142a', '#2b3560'
+OBS0, OBS, OBS2 = '#030409', '#0b0e1a', '#1c2338'
 W, Z0, H = 1.95, 2.05, 4.1                                                  # half the base, its height above ground, height of the whole pyramid
 CUT = .72                                                                   # up to here reach the four faces, above floats the capstone
 SL = math.hypot(W, H)                                                       # length of a face, base to tip
@@ -48,9 +48,8 @@ def frieze(t):
     u, z, s_ = side(t)
     obsidian(t, .35 + .4 * t.n[:, 2])
     k = z - (B0 + B1) / 2
-    on = s_ * t.soft(.120 - np.abs(k)); g, sf = signs(t, u, k + .11 + 2.2, .22, 1); gold(t, g * on, v=.75 + 0 * u); t.raise_(.014, sf * on)
-    for e in (-.155, .155):
-        ridge(t, k - e, .034, .016, s_ * 1.)
+    on = s_ * t.soft(.120 - np.abs(k)); g, sf = signs(t, u, k + .11 + 2.2, .22, 1); gold(t, g * on, v=.45 + 0 * u); t.raise_(.014, sf * on)
+    ridge(t, k - .175, .024, .012, s_ * 1.)
     d = np.maximum(np.abs(t.wx), np.abs(t.wy)); ridge(t, d - W + .10, .050, .014, 1. - s_)
 
 
@@ -70,17 +69,16 @@ def face(t):
     obsidian(t, .30 + .55 * z / LEN, .44, z)
     r_ = np.floor(z / .44); f = (x + .45 * (r_ % 2)) / .90; f = np.abs(f - np.floor(f) - .5); j = t.soft(f * 0 + .009 - (.5 - f) * .90); t.shade(.9, j * out, '#000000'); t.raise_(-.010, j * out)
     # frame
-    ridge(t, e - .085, .050, .020); ridge(t, e - .165, .018, .010)
+    ridge(t, e - .060, .030, .014)
     # a rising sun with long rays, cut into the stone and filled with gold
-    cy = .92; r = np.hypot(x, z - cy); a = np.arctan2(x, z - cy)
+    cy = .07; r = np.hypot(x, z - cy); a = np.arctan2(x, z - cy)
     q = t.soft(e - .20)
-    f = a / (2 * pi) * 24; f = np.abs(f - np.floor(f + .5)); wy = np.interp(r, [.50, 2.4], [.034, .006])
-    long_ = np.where(np.floor(a / (2 * pi) * 24 + .5) % 2 == 0, 2.45, 1.35) * np.interp(np.abs(a), [0, 1.2, pi], [1, .42, .30])
-    ray = t.soft(wy - f * 2 * pi / 24 * r) * t.soft(r - .52) * t.soft(long_ - r) * q; gold(t, ray, v=np.interp(r, [.5, 2.2], [1, .25])); t.raise_(.014, ray)
-    gold(t, t.soft(.44 - r)); t.raise_(.030, t.soft(.44 - r, .03)); inlay(t, .33 - r, (CARN0, '#ff8a2a', '#ffd070'), t.soft(.35 - r), .030)
-    ridge(t, r - .38, .020, .012)
-    # two columns of signs down the slopes
-    col = np.abs(ax - half + .36); g, sf = signs(t, np.sign(x) * (ax - half + .36) + .11, z, .22, 3); k = t.soft(.095 - col) * q * t.soft(LEN - .75 - z) * (r > .56); gold(t, g * k, v=.6 + 0 * x); t.raise_(.012, sf * k)
+    f = a / (2 * pi) * 24; f = np.abs(f - np.floor(f + .5)); wy = np.interp(r, [.95, 2.8], [.026, .004])
+    long_ = np.where(np.floor(a / (2 * pi) * 24 + .5) % 2 == 0, 2.75, 1.75) * np.interp(np.abs(a), [0, 1.2, pi], [1, .56, .4]) * (np.abs(a) < 1.45)
+    ray = t.soft(wy - f * 2 * pi / 24 * r) * t.soft(r - .98) * t.soft(long_ - r) * q; gold(t, ray, v=np.interp(r, [.5, 2.2], [1, .25])); t.raise_(.014, ray)
+    up = t.soft(z - .07) * out
+    for q_, w_ in ((.86, .040), (.70, .016)):
+        ridge(t, r - q_, w_, .016, up)
     # the inner side is gold, lit by what it guards
     inn = (~out) * 1.
     t.paint(t.ramp(np.clip(z / LEN, 0, 1), [(0, '#ffcf70'), (.45, '#e08a24'), (1, '#7a3a10')]), inn)
@@ -111,7 +109,7 @@ for sx in (1, -1):
             d = np.minimum(np.abs(t.z - .55), np.abs(t.z - L + .35))
             t.paint(OBS0, t.soft(.05 - d)); ridge(t, d - .09, .024, .010)
         m.add(g.paint('#ffffff').use('metal').surface('smooth').brush(edge), 'body')
-        m.add(box(Z0 - .52, Z0 + .06, .17, .17).move(sx * W, sy * W, 0).paint('#ffffff').use('metal').brush(lambda t: (gold(t), ridge(t, t.wz - Z0 + .21, .05, .012))), 'body')
+        m.add(box(Z0 - .52, Z0 + .06, .17, .17).move(sx * W, sy * W, 0).paint('#ffffff').brush(lambda t: (obsidian(t, .40 + .3 * t.n[:, 2]), ridge(t, t.wz - Z0 + .035, .024, .010))), 'body')
 
 # ---- inside: steps of gold and black, and the captive sun in two rings
 for i, w in enumerate((1.45, 1.05, .66)):
@@ -129,11 +127,10 @@ C0 = Z0 + H * CUT + .44; cw = W * (1 - CUT) + .06; ch = H * (1 - CUT) + .10
 
 def capped(t):
     u, z, s_ = side(t); z = z - C0; half = cw * (1 - z / ch)
-    gold(t, v=np.clip(.32 + .5 * z / ch + .22 * t.n[:, 2], 0, 1))
+    gold(t, v=np.clip(.22 + .45 * z / ch + .22 * t.n[:, 2], 0, 1))
     e = np.minimum(half - np.abs(u), z)
-    for q in (.16, .30, .62):
+    for q in (.62,):
         ln = s_ * t.soft(.016 - np.abs(z / ch - q) * ch); t.paint(OBS0, ln); t.raise_(-.010, ln)
-    ln = s_ * t.soft(.105 - np.abs(z / ch - .23) * ch * 1.9) * t.soft(e - .03); t.paint(OBS, ln)
     t.paint('#ffdf90', (t.n[:, 2] < -.9) * 1.)
 
 
@@ -144,14 +141,12 @@ z = B0 - .10
 for i, (w0, w1, h) in enumerate(((1.62, 1.36, .30), (1.18, .92, .28))):
     def step(t, zt=z, h=h, w0=w0):
         u, zz, s_ = side(t); obsidian(t, .30 + .4 * t.n[:, 2]); k = zz - zt + h / 2
-        for e in (-.10, .10):
-            ridge(t, k - e, .030, .012, s_ * 1.)
-        f = u / .26; f = np.abs(f - np.floor(f) - .5); d = np.minimum((.5 - f) * .26, .075 - np.abs(k)); inlay(t, d - .02, [('#7a3a10', '#ffae3a', '#ffe9a0')], s_ * t.soft(d - .012), .014)
+        ridge(t, k - h / 2 + .035, .022, .010, s_ * 1.)
     m.add(box(z - h, z, w1, w0).brush(step), f'low{i + 1}')
     m.add(box(z - .03, z + .13, w0 * .74, w0 * .74).paint('#ffc860').use('glow:#ffb347'), 'body')
     z -= h + .10
 m.add(box(z - .03, z + .13, .52, .52).paint('#ffc860').use('glow:#ffb347'), 'body')
-m.add(box(z - .92, z, .012, .72).paint('#ffffff').use('metal').brush(lambda t, zt=z: (gold(t, v=np.clip(.85 + .7 * (t.wz - zt), .1, 1)), t.paint(OBS0, t.soft(.05 - np.abs(t.wz - zt + .20))), t.paint(OBS0, t.soft(.03 - np.abs(t.wz - zt + .36))))), 'low3')
+m.add(box(z - .92, z, .012, .72).paint('#ffffff').use('metal').brush(lambda t, zt=z: (obsidian(t, .45), gold(t, t.soft(zt - .52 - t.wz), v=.6 + 0 * t.wz), ridge(t, t.wz - zt + .035, .022, .010))), 'low3')
 
 # ---------------------------------------------------------------- effects
 for i in range(4):
