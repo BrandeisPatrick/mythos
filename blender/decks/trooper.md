@@ -18,11 +18,11 @@ The next points describe the soldiers' look, which only meteorn still wears; the
 | Slug | No. | Level | Job in play | The one boast | Replaces |
 | --- | --- | --- | --- | --- | --- |
 | skirrow | 03 | 3, small, ranged | scout skimmer | a needle: gun longer than the craft, one engine as big as the hull | the kneeling scout |
-| pavisard | 27 | 4, small, melee | mobile shield wall | three plates higher than the crawler that pushes them, light in the hinges | the shield bearer |
+| pavisard | 27 | 4, small, melee | floating shield | three wide open shields that circle one upright burning spike | the shield wall on tracks |
 | salvard | 11 | 4, small, ranged | dropship | two fans as wide as a room, one box between them | the medic |
-| ordnar | 40 | 5, medium, ranged | rocket battery on eight wheels | a box of twelve rockets as large as the truck | the heavy gunner |
+| ordnar | 40 | 5, medium, ranged | siege gun | one barrel twice as long as everything under it, between two steel sickles that turn into its shield | the rocket battery |
 | arcwright | 47 | 5, medium, ranged | coil tower on tracks | a copper coil under a great ring | the arc trooper |
-| vexillor | 09 | 6, medium, melee | command crawler on four tracks | one mast twice as high as the crawler, a plough as wide as the road | the officer |
+| vexillor | 09 | 6, medium, ranged | drop pod, planted in a crater | a beam into the sky out of four narrow claws; in attack it comes down on the enemy | the command crawler |
 | meteorn | 01 | 7, boss, melee | champion, falls in a capsule | giant shoulders, hammer, two drop engines | stays, the only soldier |
 | bastigon | 70 | 8, boss, ranged | siege tank on tracks | rail gun as long as the hull, light between its rails | the walking keep |
 
@@ -33,6 +33,8 @@ The next points describe the soldiers' look, which only meteorn still wears; the
 - **Workshop.** `trooper_machines.py`: `slab()` bodies, `panel()` flat plates, `hoop()` open rings, `tracks()`, `wheel_()`, `armour()` for the paint, and `move(way={frame: metres})`, which drives the machine and turns its wheels.
 - **For the card picture**: it rounds every mesh once more. Large flat sides need `slab(fine=1 or 2)` and plates need `panel()`, never `extrude()`, or numbers bend and corners tear.
 - **Moves.** Attack: it fires or rams. Defend: it closes, sinks, or turns its shield side. Summon: it drives in, or comes down.
+- **Pavisard and Vexillor must not be mistaken for each other**: he floats, is wide open and circles; the pod stands in the earth, is narrow, and its beam is the main thing.
+- **Bent plates.** `sheet()` makes shields and claws from one formula, `lies()` lays a turned part forward, `dense()` adds rings so that the card picture does not tear the paint, `cv()` is a curve through keys. The losing drafts stand in `trooper_draft3.py`.
 - **Size of the work.** 13,000 to 35,000 triangles, 24 to 73 loose pieces, web files 0.25 to 0.6 MB.
 
 ## The old soldiers' workshop (`trooper.py`, now only for meteorn)

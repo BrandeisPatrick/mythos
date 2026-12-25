@@ -1,177 +1,134 @@
-"""Nepelikar, Keeper of the Sweet Well: a pitcher plant (Nepenthes) as a pelican dragon. Two-legged, winged with great leaves whose midribs run on as claws; under the long beak of rind
-hangs the pitcher as his throat, wine red with amber flecks, a ribbed lip, and the sweet light inside."""
+"""Nepelikar, Maiden of the Sweet Well: one pitcher as tall as a gate that opens like an iron maiden. Two doors of its own rind, thorns on their inner side, thorns behind them,
+and between them the light of the acid. A lid like an upper jaw stands over the ribbed lip."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from garden import *
 
-m = Monster('nepelikar', 'Nepelikar, Keeper of the Sweet Well', deck='Garden', role='small', attribute='WATER', type='Plant', level=4, atk=1600, defense=1800, accent='#ffb03a',
-            range='ranged', reach=5.9, lore='The well in his beak has never run dry, and travellers praise its sweetness. He listens politely until they lean over the edge to praise it once more.')
-W0, W1, W2 = '#4a0818', '#94162e', '#d83a4e'
-SP = np.array([(0, 1.75, .74), (0, 1.36, .72), (0, .96, .86), (0, .54, 1.02), (0, .10, 1.10), (0, -.26, 1.26), (0, -.40, 1.54), (0, -.30, 1.84), (0, -.36, 2.08)])
-SR = np.array([(.03, .03), (.075, .075), (.15, .14), (.27, .27), (.32, .36), (.26, .30), (.165, .185), (.135, .15), (.145, .15)])
-HL = (A_(.22, .34, .98), A_(.34, .02, .66), A_(.32, .40, .32), A_(.33, .20, .09))
+m = Monster('nepelikar', 'Nepelikar, Maiden of the Sweet Well', deck='Garden', role='small', attribute='WATER', type='Plant', level=4, atk=1600, defense=1800, accent='#b8ff2a',
+            range='ranged', reach=5.9, lore='It smells of honey, it stands open day and night, and it has never let a guest go.')
+WINE = ('#0c0206', '#2c0614', '#5c0e24', '#8c2434')
+ACID = '#b8ff2a'
+KZ = .80                                                                      # the draft was a head taller
+zz = np.array([0, .12, .45, .95, 1.5, 2.0, 2.45, 2.75, 2.95]) * KZ; rr = np.array([.42, .62, .84, .95, .92, .80, .68, .66, .74]) * .86
+TOP = 2.95 * KZ
+_s = spline(np.stack([zz, rr], 1), 14)
+RZ = lambda z: np.interp(z, _s[:, 0], _s[:, 1])
+OP = .80
+Hq = lambda q: A_(q * math.sin(OP) * .69, -math.cos(OP) * .69, 0)
+HL_ = A_(0, .69, TOP + .03)
 m.bone('root', (0, 0, 0), (0, 0, .2))
-m.bone('hips', SP[3], SP[4], 'root'); TAIL = m.chain('tail', SP[3::-1], 'hips')
-m.bone('chest', SP[4], SP[5], 'hips')
-NK = [m.bone(f'neck{k + 1}', SP[5 + k], SP[6 + k], 'chest' if not k else f'neck{k}') for k in range(3)]
-for k, b in enumerate(('thigh', 'shin', 'foot')):
-    m.bone(f'h{b}.L', HL[k], HL[k + 1], f"h{('thigh', 'shin')[k - 1]}.L" if k else 'hips')
-fr = D.Frame(A_(0, -.52, 2.16), .86, -10)
-m.bone('head', SP[8], fr(0, .5, .1), 'neck3'); m.bone('jaw', fr(0, -.10, -.08), fr(0, .6, -.14), 'head')
-m.mirror_bones()
-A = Actor(m, arms=(), legs=('hL', 'hR'))
-for q in 'LR':
-    A.trip['h' + q] = (f'hthigh.{q}', f'hshin.{q}', f'hfoot.{q}')
-    A.ready[f'knee.h{q}'] = (.35 if q == 'L' else -.35, -1, 0)
-ft = dict(r=.085, L=.20, claw_l=.17, spread=30, back=True, cl=('#1d2a16', IVO0, IVO2))
-D.beast(m, SP, SR, [*TAIL[::-1], 'hips', 'chest', *NK], [dict(name='h', pts=HL, r=[(.18, .24), (.17, .22), (.105, .12), (.085, .092), (.062, .066), (.08, .08)], foot=ft, n=(1, -.2, .3), scales=10)],
-        lambda sk: leafhide(sk, glove=(K0, .60), keep=.66), scales=14, belly=.70, voxel=.028, tris=8500)
-m.parts[-1].mat = 'cloth'
-
-# ---- the head: a long beak of rind that ends in a hook, the pitcher for a throat
-SK = [(-.40, .12, (.11, .10), (.165, -.01), (.13, -.11), (.07, -.13), -.14), (-.18, .215, (.145, .195), (.245, .05), (.21, -.10), (.13, -.12), -.10), (.04, .215, (.140, .200), (.235, .07), (.215, -.065), (.15, -.06), -.03),
-      (.24, .150, (.115, .140), (.200, .05), (.205, -.045), (.14, -.03), -.01), (.55, .105, (.090, .098), (.185, .03), (.200, -.035), (.13, -.02), .0), (.90, .080, (.075, .074), (.170, .015), (.180, -.035), (.11, -.02), -.005),
-      (1.18, .060, (.060, .054), (.115, .0), (.115, -.045), (.07, -.035), -.025), (1.32, .01, (.03, .005), (.05, -.03), (.045, -.085), (.03, -.085), -.08), (1.36, -.07, (.01, -.075), (.015, -.10), (.012, -.135), (.008, -.135), -.13)]
+m.bone('body', (0, 0, .05), (0, 0, .8), 'root')
+m.bone('doorL', Hq(1) + UP * .2, Hq(1) + UP * 1.2, 'body'); m.bone('doorR', Hq(-1) + UP * .2, Hq(-1) + UP * 1.2, 'body')
+m.bone('lid', HL_, HL_ + A_(0, -.1, .4), 'body')
+A = Actor(m, arms=(), legs=())
 
 
-def beak(t, x, f, z):
-    """Rind from the brow to the hook; a ridge with gold, dark towards the lip."""
-    ax = np.abs(x)
-    on = t.soft(f - .10 - .55 * np.maximum(ax - .06, 0) + .3 * np.minimum(z - .03, 0), .008)
-    t.shade(.7, t.soft(f - .07 - .55 * np.maximum(ax - .06, 0) + .3 * np.minimum(z - .03, 0), .008) * (1 - on), VOID)
-    t.paint(t.ramp(f, [(.1, IVO1), (.45, IVO2), (1.0, IVO1), (1.3, '#8a5a1e')]), on * (z > -.032)).raise_(.008, on)
-    t.paint(TRIM0, t.soft(.012 - np.abs(ax - .050), .003) * on * smoothstep(-f, -1.15, -.9))
-    t.shade(.35, smoothstep(ax, .10, .18) * on, TRIM0)
-    d = np.hypot((ax - .085) / .016, (f - .42) / .07)
-    t.paint(VOID, smoothstep(-d, -1.1, -.8) * on)
+def wall(hot):
+    def fn(t):
+        a, inn, z = t.x, smoothstep(-t.y, -.2, .2), t.z / KZ
+        k = np.abs((a * 8 / pi) % 1 - .5) * 2; n = t.noise(.30, 5, 2, on=(a * .8, a * 0, z), stretch=(1, 1, 1.6)); v = 1 - smoothstep(np.abs(n), .02, .10)
+        t.paint(t.ramp(z, [(0, WINE[1]), (1.0, WINE[2]), (2.2, WINE[1]), (2.95, WINE[3])])).shade(.75, smoothstep(k, .72, 1), WINE[0]).shade(.6, v, WINE[0]).light(.20, smoothstep(-k, -.25, 0), '#f08a5a').raise_(.012, 1 - v)
+        s, _ = t.spots(.16, .03, 4, on=(a * .8, a * 0, z), vary=.8); t.paint('#a83a3a', s * .5 * (1 - inn))
+        for q in (.32, 1.45, 2.55):
+            t.paint('#c8883a', t.band(z, q, .075, .008) * (1 - inn)).raise_(.02, t.band(z, q, .1, .02))
+        t.paint(t.ramp(z, [(0, '#d8ff5a'), (1.0, '#86cc1e'), (2.6, '#2a5210')]) if hot else t.ramp(z, [(0, '#5a7a1a'), (.7, '#2c2010'), (2.8, '#1c0810')]), inn).shade(.5, inn * smoothstep(k, .6, 1), '#0a1404').shade(.6, smoothstep(t.hollow, .3, .95) * (1 - inn), WINE[0])
+    return fn
 
 
-helmhead(m, fr, SK, None, over=beak, eye=(.225, .055, .085), eyel=.17, eyeh=.070, fall=20, tris=4000, mouth='#5a0f1e')
-HP = lambda *p: fr(*p)
-for q in (1, -1):
-    m.add(blade([HP(q * .06, .24, .150), HP(q * .160, .13, .185), HP(q * .250, -.02, .220), HP(q * .32, -.30, .34), HP(q * .36, -.78, .66)], .062 * fr.k, .042 * fr.k, up=tuple(fr.dir(q * .55, .25, 1)), art=RIND, prof=(.45, .9, 1.0, .85, 0)), 'head')
-    m.add(blade([HP(q * .20, .04, -.02), HP(q * .28, -.14, -.03), HP(q * .36, -.36, .02), HP(q * .46, -.68, .20)], .075 * fr.k, .032 * fr.k, up=tuple(fr.dir(q, .15, .1))), 'head')
-m.add(blade([HP(0, .10, .19), HP(0, -.10, .29), HP(0, -.40, .48), HP(0, -.86, .62)], .085 * fr.k, .042 * fr.k, up=tuple(fr.dir(0, .2, 1)), art=lambda b: bladeart(b, (W0, W1, W2, '#ff9a5a'), TRIM)), 'head')
-gem(m, HP(0, .02, .235), fr.dir(0, .5, 1), .055, 'head', up=tuple(fr.dir(0, -1, .3)))
-# rings of the pitcher: a long mouth under the beak, a deep belly, a tail that curls forward
-NR_ = 30
-DP = [(0., .57, .60, .190, 0.), (.06, .56, .59, .185, 0), (.20, .50, .52, .200, 0), (.42, .43, .44, .240, 0), (.66, .37, .36, .250, 0), (.88, .33, .26, .200, 0), (1.05, .34, .15, .120, 0), (1.16, .40, .05, .04, 0)]
-sm_ = spline(np.array([(z, c, a, b) for z, c, a, b, _ in DP]), 3)
+def shell(a0, a1, n=22, nz=22, lo=0., hi=TOP, hot=1, th=.10):
+    """A piece of the wall between two angles, thick, with closed edges. 0 looks at the enemy."""
+    A2, Z = np.linspace(a0, a1, n), np.linspace(lo, hi, nz); W_, F0, f = [], [], []
+    for sd, off in ((1, 0.), (-1, -th)):
+        for z in Z:
+            r = RZ(z) + off; W_.append(np.stack([r * np.sin(A2), -r * np.cos(A2), np.full(n, z)], 1)); F0.append(np.stack([A2, np.full(n, float(sd)), np.full(n, z)], 1))
+    N1 = n * nz
+    for j in range(nz - 1):
+        for i in range(n - 1):
+            a = j * n + i; f += [(a, a + 1, a + n + 1, a + n), (N1 + a, N1 + a + n, N1 + a + n + 1, N1 + a + 1)]
+        for i, fl in ((0, 1), (n - 1, -1)):
+            a = j * n + i; f.append((a, a + n, N1 + a + n, N1 + a)[::fl])
+    for j, fl in ((0, -1), (nz - 1, 1)):
+        for i in range(n - 1):
+            a = j * n + i; f.append((a, a + 1, N1 + a + 1, N1 + a)[::fl])
+    g = Geo(np.vstack(W_), f, sharp=50); g.p0 = np.vstack(F0); k = (nz // 2) * n + n // 2
+    if g.normals()[k] @ (g.v[k] * [1, 1, 0]) < 0: g.f = [q[::-1] for q in g.f]
+    return matt(g).brush(wall(hot))
 
 
-def ringof(z, c, a, b, off=0.):
-    w = np.linspace(0, 2 * pi, NR_, endpoint=False)
-    f, x = c + (a + off) * cos(w), (b + off) * sin(w)
-    x = x * (1 - .55 * smoothstep(f, c + a * .4, c + a) * (1 - min(z / .5, 1)))                                    # narrows towards the hook
-    return fr(x, f, np.full(NR_, -.075 - z))
+TH = dict(cols=('#3a2408', '#e8c070', '#fffbe0'))
+OPEN = 104
+m.add(shell(OP, 2 * pi - OP, n=52), 'body')
+turnz = lambda b: np.array(Matrix.Rotation(math.radians(b), 3, 'Z'))
+for q, b in ((1, 'doorL'), (-1, 'doorR')):                                     # the doors, modelled open
+    g = shell(*sorted((0., q * OP)), n=13, lo=.10 * KZ, hi=2.82 * KZ, hot=0); M_ = turnz(q * OPEN); g.v = (g.v - Hq(q)) @ M_.T + Hq(q); m.add(g, b)
+    for i, z in enumerate((.50, .88, 1.26, 1.64, 2.02, 2.40)):
+        for a in ((.18, .55) if i % 2 else (.36,)):
+            r = RZ(z * KZ) - .08; p = (A_(q * math.sin(a) * r, -math.cos(a) * r, z * KZ) - Hq(q)) @ M_.T + Hq(q); thorn(m, p, M_ @ A_(-q * math.sin(a), math.cos(a), 0), .40, .055, b, **TH)
+for i, z in enumerate((.72, 1.18, 1.64, 2.10, 2.5)):
+    for a in np.radians((180, 132, 228) if i % 2 else (156, 204)):
+        r = RZ(z * KZ) - .08; thorn(m, (math.sin(a) * r, -math.cos(a) * r, z * KZ), (-math.sin(a), math.cos(a), 0), .48, .058, 'body', **TH)
+
+# ---- the acid
+m.bone('acid', (0, .05, .22), (0, .05, .5), 'body'); m.bone('glow', (0, .50, 1.2), (0, .50, 1.5), 'body')
+m.add(alight(ball((.54, .50, .22), 26, 14).move(0, .05, .27), '#fbffd8', ACID, (0, -.2, .45), .75), 'acid')
+m.add(alight(ball((.39, .14, .86), 26, 20).move(0, .50, 1.10), '#fbffe0', '#9ade2a', (0, .45, 1.1), .90), 'glow')
 
 
-outer = [ringof(*r) for r in sm_]
-inside = [ringof(z, c, a, b, -.022) for z, c, a, b in sm_[:7]]
-from forge import _stitch
-FL_ = [np.stack([np.arange(NR_) / NR_, np.full(NR_, -1.), np.full(NR_, r[0])], 1) for r in sm_[:7]][::-1] + [np.stack([np.arange(NR_) / NR_, np.full(NR_, 1.), np.full(NR_, r[0])], 1) for r in sm_]
-jug = _stitch(inside[::-1] + outer, False, 180, FL_).use('cloth').surface('smooth').paint('#ffffff')
-
-
-def jugart(t):
-    out, q = t.soft(t.y, .05), t.z
-    t.paint(t.ramp(q, [(0, W2), (.25, W1), (.75, W0), (1.0, K0), (1.16, K1)]))
-    s, k = t.spots(.13, .034, 4, vary=.95, jitter=.9)
-    t.shade(.5, t.spots(.13, .046, 4, vary=.95, jitter=.9)[0] * out * (1 - s), W0)
-    t.paint(t.pick(k, ['#ffb03a', '#ffcf6a', '#ff8a2a']), s * out * smoothstep(-q, -.92, -.6)).raise_(.004, s * out)
-    x, f, z = fr.loc(t.w)
-    wing = np.abs(np.abs(x) - .10)
-    fw = t.soft(.012 - wing, .003) * smoothstep(t.n @ fr.f, .1, .4) * out * (q > .06) * (q < 1.0)
-    t.shade(.6, t.soft(.034 - wing, .010) * smoothstep(t.n @ fr.f, .1, .4) * out * (q > .06) * (q < 1.0), W0).paint(TRIM, fw).raise_(.012, fw)
-    t.shade(.45, smoothstep(t.hollow, .3, .95), W0)
-    t.paint(t.ramp(q, [(0, '#ffb84a'), (.3, '#c8460a'), (.6, W0)]), 1 - out)
-
-
-m.add(jug.brush(jugart), 'jaw')
-w = np.linspace(0, 2 * pi, 44, endpoint=False)
-LP = spline(np.vstack([ringof(0., .57, .60, .190, .012)] * 1 + [ringof(0., .57, .60, .190, .012)[:1]]), 2)[:-1]
-sec = np.linspace(0, 2 * pi, 8, endpoint=False)
-cen = fr(0, .57, -.075)
-V_, FF = [], []
-for i_, p in enumerate(LP):
-    o = unit(p - cen); up_ = fr.z
-    V_ += [p + o * cos(a) * .040 + up_ * sin(a) * .030 for a in sec]
-n_ = len(LP)
-FF = [(i_ * 8 + j, ((i_ + 1) % n_) * 8 + j, ((i_ + 1) % n_) * 8 + (j + 1) % 8, i_ * 8 + (j + 1) % 8) for i_ in range(n_) for j in range(8)]
-lip = Geo(np.array(V_), FF, sharp=180)
-if lip.normals()[0] @ (lip.v[0] - lip.v[:8].mean(0)) < 0:
-    lip.f = [f[::-1] for f in lip.f]
-
-
+# ---- lip and lid
 def lipart(t):
-    x, f, z = fr.loc(t.w)
-    a = np.arctan2(x / .19, (f - .57) / .60)
-    k = np.abs(((a * 22 / (2 * pi)) % 1) - .5) * 2
-    t.paint(t.ramp(z, [(-.12, '#a85a10'), (-.07, '#ffa52e'), (-.03, '#ffd884')])).paint(W1, (1 - smoothstep(k, .25, .5)) * .8).raise_(.006, 1 - smoothstep(k, .3, .9))
+    k = np.abs((t.z / .055) % 1 - .5) * 2
+    t.paint('#7a1428').light(.45, smoothstep(-k, -.4, 0), '#f08a4a').shade(.7, smoothstep(k, .55, 1), '#1c0208').raise_(.012, 1 - k)
 
 
-m.add(lip.paint('#ffffff').use('bone').surface('smooth').brush(lipart).tile('lacquer', plain=True), 'jaw')
-wt = Geo(np.vstack([ringof(.10, .56, .57, .17), fr(0, .56, -.17)]), [(i_, (i_ + 1) % NR_, NR_) for i_ in range(NR_)], sharp=180)
-if wt.normals()[-1] @ fr.z < 0:
-    wt.f = [f[::-1] for f in wt.f]
-wt.col[:, :3] = mix('#fff0b0', '#f08a1e', np.append(np.ones(NR_), 0.))
-m.add(wt.use('glow:#ffb03a'), 'jaw')
+m.add(matt(tube([A_(math.sin(b) * .67, -math.cos(b) * .67, TOP + .03) for b in np.linspace(OP, 2 * pi - OP, 36)], .125, 12, 1, sharp=180)).brush(lipart), 'body')
+for i in range(12):
+    b = OP + (2 * pi - 2 * OP) * (i + .5) / 12
+    if abs(b - pi) < .5: continue
+    d = A_(math.sin(b), -math.cos(b), 0); thorn(m, d * .71 + UP * (TOP + .09), unit(d * .6 + UP), .44, .055, 'body', bend=tuple(-d * .14))
+LD = [A_(0, .71, TOP + .03), A_(0, .68, TOP + .64), A_(0, .16, TOP + 1.0), A_(0, -.66, TOP + .97)]; LS = lambda t: np.sin(pi * np.clip(t * .92 + .08, 0, 1) ** .9) ** .55
+lay = Lay(LD, (0, .3, 1), -.44, (.03, .8), 0, 1.62)
+m.add(strip(lay, (0, .3, 1), 1.62, LS, thick=.09, n=16, k=13).use('cloth').brush(armourart(lay.L, 1.62, LS, cols=WINE, trim='#c8883a', wide=.035, ribs=6, inner=.07)), 'lid')
+for x, y in ((0, -.34), (.34, -.12), (-.34, -.12), (.18, .18), (-.18, .18)):
+    thorn(m, (x, y, TOP + .90 - .12 * abs(x)), (0, -.05, -1), .42, .058, 'lid', **TH)
+roots(m, (0, 0, 0), 'root', 7, 1.12, .17, .45, ('#080504', '#241a16', '#6a5240'))
 
-# ---- wings: two great leaves on an arm of rind, the midrib ends in a claw; plates on shoulder and breast; a fan of blades as the tail
-WS = lambda t: (.34 + .66 * smoothstep(t, 0, .30)) * np.maximum(1 - (np.maximum(t - .36, 0) / .64) ** 1.6, 0) ** .8
-for q, nn in ((1, 'L'), (-1, 'R')):
-    s_ = lambda *p: A_(*p) * [q, 1, 1]
-    c = capeleaf(m, A, [s_(.20, .02, 1.40), s_(.72, .02, 1.84), s_(1.42, .34, 1.72), s_(1.94, .86, 1.06)], s_(-.35, -.10, .9), 1.10, 'chest', f'wing{nn}#', cup=-.45, phase=q, shape=WS, ribs=7)
-    m.add(blade([s_(.20, -.06, 1.38), s_(.50, -.16, 1.70), s_(.86, -.20, 1.86), s_(1.10, -.32, 2.16)], .080, .055, up=(0, -.4, 1), art=RIND, prof=(.9, 1., .8, 0)), c[0])
-    plate(m, q, [(.10, -.40, 1.40), (.30, -.32, 1.40), (.43, -.14, 1.18), (.46, .12, .92)], (.75, -.3, .6), .44, 'chest', cup=-2.2)
-    plate(m, q, [(.14, .30, 1.30), (.30, .28, 1.20), (.40, .22, .96), (.40, .10, .70)], (1, -.1, .5), .36, 'hthigh', cup=-2.6)
-for x, L in ((0, .74), (.24, .56), (-.24, .56)):
-    o = SP[0]
-    m.add(blade([o - A_(0, .20, 0), o + A_(x * .5, .14, .03), o + A_(x, .40, .10), o + A_(x * 1.4, L, .30)], .11, .03, up=(0, -.2, 1), art=lambda b: bladeart(b, (W0, W1, W2, '#ff9a5a'), TRIM)), TAIL[-1])
-A.follow(TAIL, .4, 2, 4, 'z')
-
-# ---- effects: a globe of nectar, drops, rings
-HITP = A_(0, -5.9, 1.2)
-MO = fr(0, .62, .10)
-fxbone(m, 'fx_globe', MO)
-g = ball(.24, 24, 16).move(*MO)
-g.col[:, :3] = mix('#fff0b4', '#f2901e', smoothstep(np.linalg.norm(g.v - MO - A_(-.08, -.09, .11), axis=1), .08, .36))
-m.add(g.use('glow:#ffb03a'), 'fx_globe')
+# ---- effects: a gulp of acid; where it lands two walls of thorn stand up and shut
+MO = A_(0, -.55, 1.35); HITP = A_(0, -5.9, 0)
 DR = []
-for i in range(11):
-    b = fxbone(m, f'fx_drop{i}', HITP)
-    m.add(ball(.040 + .020 * (i % 3), 10, 7).move(*HITP).paint('#ffcf66').use('glow:#ffb03a'), b)
-    w = 2 * pi * i / 11
-    DR.append((b, A_(cos(w), .3 * sin(2 * w), .55 * abs(sin(w)) + .45)))
-fxbone(m, 'fx_hit', HITP * [1, 1, 0] + UP * .04); m.add(fxring(1.2, .26, '#fff0b4', '#ffa030', .75).move(*(HITP * [1, 1, 0] + UP * .04)), 'fx_hit')
-fxbone(m, 'fx_wall', (0, 0, .03)); m.add(fxring(1.05, .14, '#fff0b4', '#ffa030', .7).move(0, 0, .03), 'fx_wall')
-RING = leafring_fx(m, 6, .85, .46, .21)
+for i in range(4):
+    b = fxbone(m, f'fx_drop{i}', MO); r = (.24, .15, .12, .09)[i]
+    m.add(alight(ball((r, r * 1.25, r), 16, 10).move(*MO), '#fbffd8', ACID, MO + A_(0, -.06, .04), r * 1.4), b); DR.append(b)
+for q, b in ((1, 'fx_a'), (-1, 'fx_b')):
+    p = HITP + A_(q * .95, 0, 0); fxbone(m, b, p)
+    g = shell(-.75, .75, n=13, nz=11, hot=0); k = .62; g.v = ((g.v * k) @ turnz(q * 90).T) + HITP + A_(q * .30, 0, 0); m.add(g, b)
+    for i, z in enumerate((.45, .95, 1.4)):
+        for a in ((-.35, .35) if i % 2 else (0.,)):
+            r = RZ(z * KZ / k * .62) * k - .04; v = turnz(q * 90) @ A_(math.sin(a), -math.cos(a), 0); thorn(m, HITP + A_(q * .30, 0, 0) + v * r + UP * z, -v, .36, .05, b, **TH)
+fxbone(m, 'fx_ring', HITP + UP * .04); m.add(fxring(1.35, .26, '#fbffd8', ACID, .85).move(*(HITP + UP * .04)), 'fx_ring')
+fxbone(m, 'fx_guard', (0, 0, .04)); m.add(fxring(1.75, .20, '#fbffd8', ACID, .7).move(0, 0, .04), 'fx_guard')
 
-# ---- moves: he leans forward on his claws, wings half open, the well swinging under the beak
-HH = .32
-F = lambda l, r: {'foot.hL': l, 'foot.hR': r}
-wing = lambda a, b=0., c=0.: {'wingL1': (0, -a, -b), 'wingR1': (0, a, b), 'wingL2': (0, -c, 0), 'wingR2': (0, c, 0)}
-A.ready |= {'@hips': (0, .06, -.05), 'hips': (4, 0, -8), 'chest': (3, 0, -5), 'neck1': (0, 0, -4), 'neck2': (0, 0, -6), 'neck3': (0, 0, -6), 'head': (-4, 0, -8), 'jaw': (6, 0, 0), 'sole.hR': (0, 0, -18), 'sole.hL': (0, 0, 6)} | F((.38, .20, HH), (-.38, .62, HH)) | wing(0)
-A.play('idle', 96, {24: {'jaw': (9, 0, 0)} | wing(4), 48: {'@hips': (0, .07, -.075), 'neck1': (3, 0, 0), 'neck3': (-2, 0, 0), 'head': (-5, 0, 4), 'jaw': (5, 0, 0)} | wing(9, 3), 72: {'jaw': (9, 0, 0)} | wing(3)}, loop=True, blink=(30, 72), step=4)
+# ---- moves: it stands open and waits; everything it does is a door
+doors = lambda k: {'doorL': (0, 0, -OPEN * k), 'doorR': (0, 0, OPEN * k)}       # 0 open, 1 shut, below 0 flung wide
+A.ready = doors(0) | {'root': (0, 0, 0), '@root': (0, 0, 0), 'body': (0, 0, 0), '*body': (1, 1, 1), 'lid': (0, 0, 0), '*acid': (1, 1, 1), '*glow': (1, 1, 1)}
+A.play('idle', 112, {28: doors(.10) | {'lid': (7, 0, 0), '*glow': (1.10, 1.03, 1.10), 'body': (0, 1, 0)}, 56: doors(-.05) | {'lid': (-4, 0, 0), '*glow': (.92, .98, .92), 'body': (1, 0, 0)}, 84: doors(.12) | {'lid': (8, 0, 0), '*glow': (1.10, 1.03, 1.10), 'body': (0, -1, 0)}}, loop=True, step=4)
 HIT = 38
-lift = {'@hips': (0, .18, -.02), 'hips': (-14, 0, 0), 'chest': (-14, 0, 0), 'neck1': (-6, 0, 0), 'neck2': (-6, 0, 0), 'neck3': (-4, 0, 0), 'head': (-14, 0, 0), 'jaw': (30, 0, 0)} | wing(34, 4, 10)
-fling = {'@hips': (0, -.22, -.10), 'hips': (18, 0, 0), 'chest': (14, 0, 0), 'neck1': (12, 0, 0), 'neck2': (12, 0, 0), 'neck3': (4, 0, 0), 'head': (-28, 0, 0), 'jaw': (40, 0, 0)} | wing(-14, -12, -10)
+shut = doors(.99) | {'lid': (40, 0, 0), '*glow': (.7, .7, .7), 'body': (-7, 0, 0), '*body': (1.04, .97, 1.04)}
+burst = doors(-.22) | {'lid': (-22, 0, 0), '*glow': (1.35, 1.1, 1.2), '*acid': (1.1, 1.1, 1.1), 'body': (13, 0, 0), '*body': (.97, 1.04, .97), '@root': (0, -.18, 0)}
 K = {}
-d = HITP - MO
-show(K, 'fx_globe', (9, .1, (0, .10, -.10)), (18, .85, (0, .30, .10)), (22, .9, (0, .30, .12)), (26, 1.0, d * .10 + UP * .18), (32, 1.05, d * .55 + UP * .75), (HIT, 1.05, d + UP * .02), (HIT + 2, .02, d - UP * .2))
-for i, (b, w) in enumerate(DR):
-    show(K, b, (HIT, .3), (HIT + 6, 1.1, w * .6), (HIT + 13, 1.0, w * .95 - UP * .1), (HIT + 21, .02, w * 1.2 - UP * .95))
-show(K, 'fx_hit', (HIT, .2), (HIT + 7, 1.0), (HIT + 15, 1.3), (HIT + 20, .02))
-A.play('attack', 74, {13: lift, 20: lift, 26: fling, 40: fling | {'jaw': (30, 0, 0)}, 56: wing(8)}, hit=HIT, fxkeys=K)
-g_ = {'@hips': (0, .14, -.20), 'hips': (6, 0, 0), 'chest': (8, 0, 0), 'neck1': (14, 0, 0), 'neck2': (14, 0, 0), 'neck3': (10, 0, 0), 'head': (8, 0, 0), 'jaw': (0, 0, 0)} | wing(16, -76, -14)
+for i, b in enumerate(DR):
+    f0 = 21 + i; to = HITP + UP * .35 + A_(.2 * math.sin(i * 2.2), .15 * math.cos(i * 2.2), 0) - MO
+    show(K, b, (f0, .3), (f0 + 2, 1.0, tuple(to * .12 + UP * .25)), (f0 + 7, 1.1, tuple(to * .55 + UP * .95)), (f0 + 11, 1.0, tuple(to)), (f0 + 13, .02, tuple(to)))
+for q, b in ((1, 'fx_a'), (-1, 'fx_b')):
+    show(K, b, (HIT - 9, (.6, .05, .6), (q * .55, 0, -.1), (0, q * 50, 0)), (HIT - 4, 1.0, (q * .40, 0, 0), (0, q * 42, 0)), (HIT, 1.04, (-q * .06, 0, 0), (0, -q * 2, 0)), (HIT + 4, 1.0, (0, 0, 0), (0, q * 2, 0)), (HIT + 24, 1.0), (HIT + 34, (.6, .05, .6), (0, 0, -.2)))
+show(K, 'fx_ring', (HIT - 1, .2), (HIT + 7, 1.0), (HIT + 16, 1.35), (HIT + 21, .02))
+A.play('attack', 86, {11: shut, 17: shut | {'body': (-9, 0, 0)}, 22: burst, 32: burst | {'body': (10, 0, 0)}, HIT: burst | {'lid': (6, 0, 0)}, 58: doors(.08) | {'lid': (6, 0, 0)}}, hit=HIT, fxkeys=K)
+g_ = doors(1.) | {'lid': (44, 0, 0), '*glow': (.6, .6, .6), '*body': (1.03, .98, 1.03)}
 K = {}
-show(K, 'fx_wall', (8, .4), (16, 1.0), (28, .94), (42, 1.0), (50, .02))
-ring_up(K, RING, 5, 14, 51, 1.15)
-A.play('defend', 60, {12: g_, 20: g_ | {'@hips': (0, .22, -.22)}, 42: g_}, guard=(12, 43), fxkeys=K)
+show(K, 'fx_guard', (8, .4), (17, 1.0), (32, .94), (50, 1.0), (58, .02))
+A.play('defend', 70, {11: g_, 14: g_ | {'body': (-3, 0, 0)}, 22: g_, 50: g_, 60: doors(-.08) | {'lid': (-6, 0, 0)}}, guard=(12, 51), fxkeys=K)
 K = {}
-ring_up(K, RING, 0, 10, 42, 1.2, 40)
-bud = {'*root': .46, 'root': (0, 0, -90), '@hips': (0, 0, -.34), 'hips': (0, 0, 0), 'chest': (12, 0, 0), 'neck1': (26, 0, 0), 'neck2': (26, 0, 0), 'neck3': (16, 0, 0), 'head': (10, 0, 0), 'jaw': (0, 0, 0)} | wing(18, -84, -14)
-A.play('summon', 64, {0: bud, 8: bud | {'*root': .52}, 25: bud | {'*root': 1.03, 'root': (0, 0, 4), '@hips': (0, 0, -.22)}, 37: lift | {'*root': 1., 'root': (0, 0, 0)}, 48: lift | {'*root': 1., 'root': (0, 0, 0), 'jaw': (22, 0, 0)} | wing(26, 2, 6), 64: {'*root': 1.}}, fxkeys=K)
+show(K, 'fx_guard', (0, .3), (14, 1.0), (28, .9), (42, 1.2), (48, .02))
+A.play('summon', 78, {0: g_ | {'*root': .04, 'root': (0, 0, -150)}, 12: g_ | {'*root': .55, 'root': (0, 0, -80), '*body': (1.15, .8, 1.15)}, 28: g_ | {'*root': 1., 'root': (0, 0, 0), '*body': (.95, 1.06, .95)}, 38: g_ | {'*root': 1.}, 48: burst | {'*root': 1., 'body': (-4, 0, 0), '@root': (0, 0, 0)}, 58: doors(-.12) | {'*root': 1., 'lid': (-12, 0, 0), '*glow': (1.2, 1.05, 1.15)}, 78: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=40, pitch=-6, zoom=1.22, fov=40), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=16, pitch=4, zoom=.95, fov=36), ao_tint='#0a0608', ao=.5)
