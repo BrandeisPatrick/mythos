@@ -1,5 +1,5 @@
-"""Sphyrra, Keeper of the Riddle: a sphinx of honey marble at rest. A pale smooth mask under a striped head cloth, folded golden wings, and a
-floating tablet with three signs: four rays, two rays, three rays. A spiral, the sign of the riddle, sits on her brow and haunches.
+"""Sphyrra, Keeper of the Riddle: a sphinx of honey marble at rest. A closed mask of pale honey marble with a gold rim under a striped head cloth,
+folded golden wings, and a floating tablet with three signs: four rays, two rays, three rays. To strike she sits up on her forelegs. A spiral, the sign of the riddle, sits on her brow and haunches.
 """
 import os
 import sys
@@ -14,7 +14,7 @@ m = Monster('sphyrra', 'Sphyrra, Keeper of the Riddle', deck='Myth', role='small
 H0, H1, H2, H3 = '#8f6a30', '#cfa55a', '#ecd094', '#fff3d2'               # honey marble
 A0, A1, A2, A3 = '#94651a', '#dfaa34', '#f8cf5c', '#fff0b8'               # gold
 EDGE = '#ffdd80'
-I0, I1 = '#d8a848', '#fff0c0'                                             # the mask
+I0, I1 = '#e3c68c', '#fffaf0'                                             # the mask
 T0, T1 = '#16454e', '#2b7480'                                             # the dark stripe
 GL, GL1, GL2 = '#8ff5dc', '#4fd6c0', '#d8fff2'
 gs = lambda q, s: np.exp(-(q / s) ** 2)
@@ -23,7 +23,9 @@ KEEP = []
 
 def add(g, bone=None, **kw):
     g = g.copy()
-    if g.mat.startswith('glow'):
+    if bone and bone.startswith('fx_') and g.mat.startswith('glow'):       # effects are see-through, so that they hide when they are off
+        g.col[:, 3] = .93; g.use('fx')
+    elif g.mat.startswith('glow'):
         g.col[:, :3] *= .72
     elif g.surf is None and not g.mat.startswith('fx'):
         g.surface('smooth')
@@ -44,7 +46,8 @@ m.bone('chest', (0, .25, .46), (0, -.26, .62), 'hips')
 m.bone('neck', (0, -.30, .70), (0, -.37, .90), 'chest')
 m.bone('head', (0, -.37, .90), (0, -.40, 1.30), 'neck')
 m.bone('arm.L', (.19, -.22, .46), (.20, -.20, .12), 'root')
-m.bone('paw.L', (.20, -.20, .12), (.20, -.95, .07), 'root')
+m.bone('paw.L', (.20, -.20, .12), (.198, -.80, .085), 'root')
+m.bone('foot.L', (.198, -.80, .085), (.196, -.96, .06), 'root')
 m.bone('thigh.L', (.24, .62, .40), (.30, .40, .16), 'root')
 m.bone('wing.L', (.20, .02, .72), (.31, -.12, 1.08), 'chest')
 for i, (a, b) in enumerate((((.31, -.10, 1.06), (.30, .60, .95)), ((.28, -.04, .94), (.28, .50, .72)), ((.24, .02, .80), (.27, .45, .50)))):
@@ -83,7 +86,7 @@ def on(o, d):
     return (np.array(h), np.array(n)) if h is not None else (None, None)
 
 
-BB = ['hips', 'chest', 'neck', 'head', 'arm.L', 'arm.R', 'paw.L', 'paw.R', 'thigh.L', 'thigh.R']
+BB = ['hips', 'chest', 'neck', 'head', 'arm.L', 'arm.R', 'paw.L', 'paw.R', 'foot.L', 'foot.R', 'thigh.L', 'thigh.R']
 
 
 def body_w(g):
@@ -93,10 +96,12 @@ def body_w(g):
         a, e, _ = m.bones[b]; ab = e - a
         t = np.clip(((v - a) @ ab) / (ab @ ab), 0, 1)
         return np.linalg.norm(v - (a + t[:, None] * ab), axis=1)
-    r = dict(hips=.24, chest=.24, neck=.12, head=.12, arm=.10, paw=.08, thigh=.17)
+    r = dict(hips=.24, chest=.24, neck=.12, head=.12, arm=.10, paw=.08, foot=.09, thigh=.17)
     d = {b: np.maximum(seg(b) / r[b.split('.')[0]], .05) for b in BB}
     w = {b: q ** -4.0 for b, q in d.items()}
     w['head'] = w['head'] * smoothstep(v[:, 2], .82, .96)
+    for b in ('hips', 'chest'):                                           # the feet stay on the ground when she sits up
+        w[b] = w[b] * (.0005 + smoothstep(v[:, 2], .10, .22))
     t = sum(w.values())
     top = np.sort(np.array(list(w.values())), 0)[-4]
     w = {b: np.where(q >= top, q, 0) for b, q in w.items()}; t = sum(w.values())
@@ -112,7 +117,7 @@ for q in (1, -1):                                                         # claw
     for i in range(4):
         x = (i - 1.5) * .053
         for cx, cy in ((q * .195 + x, -.985 + .018 * abs(i - 1.5)), (q * .33 + x * .9, .190 + .016 * abs(i - 1.5))):
-            add(ball((.013, .026, .015), 10, 7).move(cx, cy, .030).paint(A2).use('metal'), ('paw' if cy < 0 else 'thigh') + ('.L' if q > 0 else '.R'))
+            add(ball((.013, .026, .015), 10, 7).move(cx, cy, .030).paint(A2).use('metal'), ('foot' if cy < 0 else 'thigh') + ('.L' if q > 0 else '.R'))
 
 
 def line_on(pts, dirs, r=.010, col=EDGE, lift=.4, mat='metal'):
@@ -138,7 +143,7 @@ for q in (1, -1):                                                         # the 
     P += [e + A(0, -.05 * k, -.012 * k * k) for k in range(1, 7)]
     line_on(P, [A(-q, 0, 0)] * len(P), .011)
     # gold bands: wrist and upper foreleg
-    for y0, w_ in ((-.70, .030), (-.62, .012)):
+    for y0, w_ in ((-.70, .030), (-.62, .019)):
         t = np.linspace(0, 2 * pi, 30, endpoint=False)
         P, N = [], []
         for b in t:
@@ -214,15 +219,14 @@ FO, FN = A(0, -.415, 1.075), A(0, -1, 0)
 
 
 def face_d(x, y):
+    """A closed mask: one calm vault, a straight ridge from the brow to the chin, two shallow hollows for the eyes. No lips, no skin."""
     ax = np.abs(x)
     d = .98 * np.sqrt(np.maximum(1 - (x / 1.05) ** 2 - ((y + .02) / 1.50) ** 2, .003)) ** .85
-    nose = gs(ax, .10 + .07 * smoothstep(y, .05, -.28)) * (.09 + .24 * smoothstep(y, .42, -.27)) * smoothstep(y, -.44, -.32) * smoothstep(y, .75, .35)
-    sock = -.10 * gs(ax - .42, .25) * gs(y - .22, .15) + .055 * gs(ax - .43, .20) * gs(y - .185, .085)
-    brow = .05 * gs(y - (.47 - .22 * (ax - .42) ** 2), .075) * smoothstep(ax, .95, .75) * smoothstep(ax, .05, .2)
-    lips = .055 * gs(ax, .25) * (gs(y + .635, .058) * (1 - .25 * gs(ax, .05)) + 1.1 * gs(y + .765, .062))
-    chin = .10 * gs(ax, .27) * gs(y + 1.12, .17)
-    cheek = .045 * gs(ax - .60, .22) * gs(y + .18, .22)
-    return d + nose + sock + brow + lips + chin + cheek
+    ridge = (.05 + .13 * smoothstep(y, .45, -.20)) * gs(ax, .085 + .05 * smoothstep(y, .1, -.3)) * smoothstep(y, -.62, -.24) * smoothstep(y, .85, .35)
+    sock = -.115 * gs(ax - .42, .27) * gs(y - .20, .13)
+    brow = .075 * gs(y - (.40 + .10 * (ax - .42)), .070) * smoothstep(ax, 1.0, .72) * smoothstep(ax, .03, .16)
+    chin = .07 * gs(ax, .30) * gs(y + 1.10, .20)
+    return d + ridge + sock + brow + chin
 
 
 n = 57; k = 73
@@ -233,10 +237,9 @@ x = x * (1 - .20 * smoothstep(-y, .25, 1.4))
 d = face_d(x, y)
 i = np.arange(n * k).reshape(k, n)
 F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-g = Geo(np.stack([x, y, d], -1).reshape(-1, 3), F, mat='metal', sharp=180)
+g = Geo(np.stack([x, y, d], -1).reshape(-1, 3), F, mat='bone', sharp=180)
 c = np.clip(.62 + .22 * y / 1.4 + 1.1 * (d - .98 * np.sqrt(np.maximum(1 - (x / 1.05) ** 2 - ((y + .02) / 1.5) ** 2, .003)) ** .85 - .03), 0, 1)
 g.col[:, :3] = ramp([(0, I0), (1, I1)], c.ravel())
-g.tint(A0, (np.exp(-((y + .70) / .022) ** 2) * smoothstep(np.abs(x), .30, .22)).ravel() * .8)
 add(place(g, FO, FN, UP, FS), 'head')
 rim_ = np.concatenate([i[0], i[1:, -1], i[-1, -2::-1], i[-2:0:-1, 0]])       # the mask ends in a rolled edge that stands free of the head
 P = np.stack([x, y, d], -1).reshape(-1, 3)[rim_][::2]
@@ -253,19 +256,23 @@ def fline(pts, r, col, lift=.01, mat='metal', bone='head', flat=.8):
 
 
 for q, nm in ((1, '.L'), (-1, '.R')):
-    ex, ey = .43, .19
+    ex, ey = .42, .185
     c = fp(q * ex, ey)
     m.bone('eye' + nm, c, c + A(0, 0, .05), 'head')
     t = np.linspace(0, 2 * pi, 28, endpoint=False)
-    ox = cos(t) * .225; oy = np.where(sin(t) > 0, .55, .80) * sin(t) * .105 + .10 * ox
+    ox = cos(t) * .265; oy = np.where(sin(t) > 0, .55, .90) * sin(t) * .072 * (1 - .35 * cos(t)) + .20 * ox                       # narrow, and rising outwards
     P0 = np.array([fp(q * (ex + a), ey + b) for a, b in zip(ox, oy)]); c0 = P0.mean(0)
-    for kk, cc, l in ((1.0, T0, .012), (.80, GL, .040), (.42, '#ffffff', .062)):
-        P = np.vstack([c0 + (P0 - c0) * kk, c0 + FN * .03 * FS]) + FN * l * FS
+    for kk, cc, l in ((1.12, '#2a1c0c', .012), (.88, GL, .034), (.45, '#ffffff', .050)):
+        P = np.vstack([c0 + (P0 - c0) * kk, c0 + FN * .02 * FS]) + FN * l * FS
         f = [(i, (i + 1) % 28, 28)[::q] for i in range(28)]
-        add(Geo(P, f, sharp=180).paint(cc).use('bone' if kk == 1 else 'glow:' + (GL if kk > .5 else '#ffffff')), 'eye' + nm)
-    fline([(q * .20, .12), (q * .30, .27), (q * .44, .315), (q * .60, .27), (q * .74, .19), (q * .92, .20)], .030, T0, .02, 'bone')      # the drawn line of the eye
-    fline([(q * .13, .37), (q * .30, .50), (q * .52, .52), (q * .76, .42), (q * .90, .33)], .034, A1, .015)                           # brow
-    fline([(q * .30, .02), (q * .46, -.12), (q * .56, -.42), (q * .47, -.78)], .022, T0, .012, 'bone')
+        add(Geo(P, f, sharp=180).paint(cc).use('bone' if kk > 1 else 'glow:' + (GL if kk > .5 else '#ffffff')), 'eye' + nm if kk < 1 else 'head')
+    # lines cut into the marble and filled with gold: the brow, the lid, two long tears, the arc of the jaw
+    fline([(q * .07, .30), (q * .26, .39), (q * .52, .45), (q * .80, .45), (q * .95, .38)], .026, A1, .006)
+    fline([(q * .22, -.02), (q * .42, .01), (q * .62, .10), (q * .84, .24)], .013, A1, .004)
+    fline([(q * .40, -.02), (q * .47, -.28), (q * .40, -.62), (q * .20, -.98)], .016, A1, .004)
+    fline([(q * .66, .06), (q * .70, -.28), (q * .60, -.66), (q * .36, -1.05)], .012, A1, .004)
+fline([(0, .78), (0, .50), (0, .20)], .018, A1, .006)
+fline([(0, -.50), (0, -.80), (0, -1.12)], .018, A1, .006)
 
 
 # ---------------------------------------------------------------- the striped head cloth
@@ -432,6 +439,10 @@ for i, (n, c) in enumerate(SG):
     m.bone(f'sign{i}', P + TN * .03, P + TN * .03 + TU * .05, 'tablet')
     add(place(sign(n, .98), P + TN * .036, TN, TU), f'sign{i}')
     add(place(ring(.075, .009, 32, 6, sharp=180), P - TN * .032, -TN, TU).paint(A1).use('metal'), 'tablet')
+    P = P - TU * .092                                                      # the line under every sign: gold at rest, light when it is read
+    add(rod([P - TX * .125 + TN * .031, P + TX * .125 + TN * .031], .0055, 6, 2).paint(A1).use('metal'), 'tablet')
+    m.bone(f'line{i}', P - TX * .125 + TN * .036, P + TX * .125 + TN * .036, 'tablet')
+    add(rod([P - TX * .125 + TN * .036, P + TX * .125 + TN * .036], .0085, 8, 3).paint(GL2).use('glow:' + GL), f'line{i}')
 
 # ---------------------------------------------------------------- effects
 def fxb(n, p, d=UP, L=.3):
@@ -439,10 +450,10 @@ def fxb(n, p, d=UP, L=.3):
     return m.bone(n, p, p + unit(d) * L, 'root')
 
 
-END, LOOK = A(0, -6.2, 1.35), unit(A(0, .25, 1))
-LUP = unit(FRONT - LOOK * (FRONT @ LOOK))
+END, LOOK = A(0, -6.0, 1.30), unit(A(0, 1, .62))
+LUP = unit(UP - LOOK * (UP @ LOOK))
 MIX = (('#ffffff', GL), ('#ffffff', GL), ('#ffffff', GL))
-for i, (n, _) in enumerate(SG):                                           # the signs, burning, that fly
+for i, (n, _) in list(enumerate(SG))[2:]:                                  # the last sign, burning, that flies
     fxb(f'fx_sig{i}', END, LOOK)
     add(place(sign(n, 4.4, col=MIX[i]), END, LOOK, LUP), f'fx_sig{i}')
 fxb('fx_seal', END, LOOK)                                                 # where they meet: all nine rays round one spiral
@@ -467,6 +478,13 @@ for i in range(9):                                                        # spli
     d = unit(A(cos(a_), sin(a_) * .8, .5 + .4 * (i % 3))); SH.append(d)
     n = fxb(f'fx_mote{i}', END)
     add(lathe([(0, -.10), (.034, 0), (0, .10)], 10, 1, 180).aim(END, d, UP).paint(GL).use('glow:' + GL), n)
+for k in range(2):                                                          # two threads of light that wind behind the flying sign, one metre long
+    b = fxb(f'fx_trail{k}', A(0, 0, 1), FRONT, 1.0)
+    q_ = np.linspace(0, 1, 40); an = 2 * pi * 2 * q_ + pi * k
+    P = A(0, 0, 1) + np.outer(q_, FRONT) + (.04 + .15 * q_)[:, None] * np.stack([cos(an), 0 * an, sin(an)], 1)
+    g = tube(P, .022 * q_ ** .8 + .001, 7, 1, sharp=180)
+    g.col[:, :3] = rgb('#ffffff' if k else GL); g.col[:, 3] = .8
+    m.add(g.use('fx'), b)
 FC = A(0, -.05, .015)
 fxb('fx_floor', FC)                                                       # the circle she keeps
 m.add(disc_ring(1.42, .10, 80, GL2, GL1, 1, .85).move(*FC), 'fx_floor')
@@ -482,10 +500,15 @@ for i, (n, _) in enumerate(SG):                                           # thre
     add(place(sign(n, 4.0, col=('#ffffff', GL)), GC, unit(A(0, -1, .35)), UP), b)
 
 # ---------------------------------------------------------------- moves
-m.stance(both('wing', 3, 13, -15))
+m.stance({**both('wing', 3, 13, -15), TB[2]: (0, 0, 12), TB[3]: (0, 0, 10)})
 
 
 def clip(name, L, K, **kw):
+    if name != 'idle':                                                     # begin and end with the tail exactly where the swing of idle has it
+        for f in (0, L):
+            for i, b in enumerate(TB):
+                x_ = TAIL2['amp'] * sin(-2 * pi * TAIL2['lag'] * (i - 2)) if i >= 2 else 0
+                K.setdefault(f, {})[b] = (x_, 0, TAIL['amp'] * sin(-2 * pi * TAIL['lag'] * i))
     """m.clip(), but what is hidden waits inside the body, so that pictures and sizes stay true."""
     for b, (h, _, _) in m.bones.items():
         if b.startswith('fx'):
@@ -512,28 +535,87 @@ def key(*d):
     return k
 
 
-TAIL = dict(bones=TB, axis='z', amp=5, cycles=1, lag=.10)
-clip('idle', 90, {0: {}, 23: {'tablet': dict(loc=(0, 0, .035), rot=(0, 0, 4))}, 27: shut(1), 30: shut(.08), 34: shut(1),
-                    45: key({'chest': (-1.4, 0, 0), 'neck': (1.0, 0, 0), 'head': (1.6, 0, -5)}, wings(3, 1.5, 0, (1.2, .6, 0)), {'tablet': dict(loc=(0, 0, 0), rot=(0, 0, 0))}),
-                    68: {'tablet': dict(loc=(0, 0, -.035), rot=(0, 0, -4))}, 90: {}}, wave=[TAIL], loop=True)
+TAIL = dict(bones=TB, axis='z', amp=11, cycles=1, lag=.13)
+TAIL2 = dict(bones=TB[2:], axis='x', amp=7, cycles=2, lag=.12)
+
+
+def curve(f, t):
+    q = sorted(t)
+    return float(pchip(q, [t[k] for k in q], float(f)))
+
+
+def turned(p, c, an):
+    """A point (y, z) turned about c, degrees about X."""
+    a = math.radians(an); y, z_ = p[0] - c[0], p[1] - c[1]
+    return np.array([c[0] + y * cos(a) - z_ * sin(a), c[1] + y * sin(a) + z_ * cos(a)])
+
+
+SHO, ELB, WRI = np.array([-.22, .46]), np.array([-.20, .12]), np.array([-.80, .085])
+HIP, CHE = np.array([.62, .36]), np.array([.25, .46])
+LA, LB = np.linalg.norm(ELB - SHO), np.linalg.norm(WRI - ELB)
+ang = lambda v: math.degrees(math.atan2(v[1], v[0]))
+
+
+def sit_up(K, L, h, step=None, back=.40):
+    """h(f): 0 = lying, 1 = sitting up. The rump stays down, the back rises, both forelegs are set under her one after the other and carry her."""
+    ch = {f: k['chest'][0] for f, k in K.items() if 'chest' in k}
+    ch.setdefault(0, 0); ch.setdefault(L, 0)
+    for k in K.values():
+        k.pop('chest', None)
+    for f in sorted(set(range(0, L + 1, 2)) | {L}):
+        a = h(f); c_ = curve(f, ch) - 9 * a
+        p1 = -27 * a
+        s0 = turned(turned(SHO, CHE, c_), HIP, p1)                         # where the shoulder is now
+        d = K.setdefault(f, {})
+        d['hips'] = (p1, 0, 0); d['chest'] = (c_, 0, 0)
+        for n, lag in (('.L', 0), ('.R', 3)):
+            w = h(min(max(f - lag, 0), L)) if step is None else step(f, lag)
+            t = WRI + np.array([back * w, .20 * sin(pi * min(max(w, 0), 1)) * (1 if .02 < w < .98 else 0)])
+            v = t - s0; D = min(np.linalg.norm(v), (LA + LB) * .995); u_ = v / np.linalg.norm(v)
+            x_ = (LA * LA + D * D - LB * LB) / (2 * D)
+            pole = np.array([-u_[1], u_[0]]); pole = pole if pole[0] * 1.0 - pole[1] * .6 > 0 else -pole         # the elbow points back and down
+            e = s0 + u_ * x_ + pole * math.sqrt(max(LA * LA - x_ * x_, 0))
+            e2 = s0 + u_ * D
+            wrap_ = lambda q: (q + 180) % 360 - 180
+            d['arm' + n] = dict(rot=(wrap_(ang(e - s0) - ang(ELB - SHO)), 0, 0), loc=(0, *(s0 - SHO)))
+            d['paw' + n] = dict(rot=(wrap_(ang(e2 - e) - ang(WRI - ELB)), 0, 0), loc=(0, *(e - ELB)))
+            d['foot' + n] = dict(rot=(0, 0, 0), loc=(0, *(e2 - WRI)))
+    return K
+
+
+DARK = {f'line{i}': dict(scale=.002) for i in range(3)}                    # no line is lit until she reads it
+clip('idle', 90, {0: dict(DARK), 23: {'tablet': dict(loc=(0, 0, .035), rot=(0, 0, 4))}, 27: shut(1), 30: shut(.08), 34: shut(1), 90: dict(DARK),
+                    16: key({'chest': (-2.6, 0, 0), 'neck': (1.4, 0, 0), 'head': (1.0, 0, 6)}, wings(13, 9, 0, (9, 4, -1))),
+                    30: key(shut(.08), wings(9, 6, 0, (6, 3, 0))), 40: wings(-2, -2, 0, (-2, -1, 0)), 48: wings(2, 1, 0, (1, 0, 0)),
+                    52: {'chest': (1.4, 0, 0), 'neck': (0, 0, 0), 'head': (2.5, 0, -7), 'tablet': dict(loc=(0, 0, 0), rot=(0, 0, 0))},
+                    68: {'tablet': dict(loc=(0, 0, -.035), rot=(0, 0, -4))}}, wave=[TAIL, TAIL2], loop=True)
 
 ATT, HIT = 68, 38
-K = {8: key({'chest': (5, 0, 0), 'neck': (6, 0, 0), 'head': (14, 0, 0), 'tablet': dict(loc=(-.10, .05, -.05))}, wings(-6, -6, 0, (-3, -2, 0)), shut(.5)),
-     18: key({'chest': (-9, 0, 0), 'neck': (-3, 0, 0), 'head': (3, 0, 0), 'tablet': dict(loc=(-.86, -.62, .10), rot=(0, 0, -6), scale=1.35)}, wings(58, 24, 0, (16, 4, -8)), shut(1.25)),
-     28: key({'chest': (-10, 0, 0), 'neck': (-3, 0, 0), 'head': (4, 0, 0), 'tablet': dict(loc=(-.86, -.58, .14), rot=(-6, 0, -6), scale=1.42)}, wings(66, 28, 0, (20, 5, -10)), shut(1.35)),
-     32: key({'chest': (7, 0, 0), 'neck': (4, 0, 0), 'head': (4, 0, 0), 'tablet': dict(loc=(-.86, -.84, .08), rot=(10, 0, -6), scale=1.36)}, wings(84, 10, 0, (10, 2, -6)), shut(1.35)),
-     44: key({'chest': (5, 0, 0), 'neck': (3, 0, 0), 'head': (3, 0, 0), 'tablet': dict(loc=(-.86, -.76, .10), rot=(4, 0, -6), scale=1.35)}, wings(76, 14, 0, (12, 3, -6)), shut(1.2)),
-     58: key({'chest': (1, 0, 0), 'neck': (0, 0, 0), 'head': (1, 0, 0), 'tablet': dict(loc=(-.12, -.10, .05), rot=(0, 0, 0), scale=1)}, wings(12, 5, 0, (3, 1, 0)), shut(1))}
-TA = TC + A(-.86, -.80, .12)
-for i, (n, c) in enumerate(SG):
-    on_ = 17 + 3 * i
-    K.setdefault(on_ - 2, {})[f'sign{i}'] = dict(scale=1); K.setdefault(on_, {})[f'sign{i}'] = dict(scale=1.6)
-    K.setdefault(30, {})[f'sign{i}'] = dict(scale=1.35); K.setdefault(32, {})[f'sign{i}'] = dict(scale=.35)
-    K.setdefault(46, {})[f'sign{i}'] = dict(scale=.35); K.setdefault(54, {})[f'sign{i}'] = dict(scale=1)
-    a_ = 2 * pi * i / 3 + pi / 2
-    s0 = TA + A(0, -.10, c[1] * 1.35) - END
-    mid = A(1.15 * cos(a_), 3.0, .10 + .75 * sin(a_))
-    show(K, f'fx_sig{i}', (29 + i // 2, .22, tuple(s0), (70, 0, 0)), (34, 1.0, tuple(mid), (30, 0, 120)), (HIT, 1.25, (.42 * cos(a_), .30 * sin(a_), .05), (0, 0, 240)), (HIT + 3, .2, (0, 0, 0), (0, 0, 300)))
+K = {0: dict(DARK), ATT: dict(DARK),
+     7: key({'chest': (5, 0, 0), 'neck': (6, 0, 0), 'head': (12, 0, 0), 'tablet': dict(loc=(.02, .06, -.05))}, wings(-6, -6, 0, (-3, -2, 0)), shut(.5)),
+     17: key({'chest': (0, 0, 0), 'neck': (13, 0, 0), 'head': (18, 0, 0), 'tablet': dict(loc=(.12, .26, .40), rot=(0, 0, -2), scale=1.30)}, wings(62, 26, 0, (18, 5, -8)), shut(1.2)),
+     29: key({'chest': (-6, 0, 0), 'neck': (14, 0, 0), 'head': (20, 0, 0), 'tablet': dict(loc=(.12, .32, .48), rot=(-7, 0, -2), scale=1.38)}, wings(74, 32, 0, (24, 7, -10)), shut(1.4)),
+     33: key({'chest': (13, 0, 0), 'neck': (9, 0, 0), 'head': (12, 0, 0), 'tablet': dict(loc=(.10, .04, .40), rot=(12, 0, -2), scale=1.34)}, wings(92, 6, 0, (8, 2, -6)), shut(1.4)),
+     45: key({'chest': (9, 0, 0), 'neck': (10, 0, 0), 'head': (14, 0, 0), 'tablet': dict(loc=(.10, .14, .40), rot=(5, 0, -2), scale=1.30)}, wings(80, 14, 0, (12, 3, -6)), shut(1.2)),
+     60: key({'chest': (0, 0, 0), 'neck': (1, 0, 0), 'head': (2, 0, 0), 'tablet': dict(loc=(.02, .04, .05), rot=(0, 0, 0), scale=1)}, wings(12, 5, 0, (3, 1, 0)), shut(1))}
+sit_up(K, ATT, lambda f: curve(f, {0: 0, 6: -.04, 18: 1.0, 30: 1.06, 34: .90, 47: .92, 63: 0, ATT: 0}), lambda f, lag: curve(f, {0: 0, 7 + lag: 0, 14 + lag: 1, 50 + lag: 1, 59 + lag: 0, ATT: 0}))
+for i, (n, c) in enumerate(SG):                                           # line by line the tablet lights up
+    on_ = 15 + 5 * i
+    K.setdefault(on_ - 2, {}).update({f'line{i}': dict(scale=(1, .002, 1)), f'sign{i}': dict(scale=1)})
+    K.setdefault(on_ + 2, {}).update({f'line{i}': dict(scale=1), f'sign{i}': dict(scale=1.75)}); K.setdefault(on_ + 6, {})[f'sign{i}'] = dict(scale=1.25)
+    K.setdefault(50, {}).update({f'line{i}': dict(scale=1)}); K.setdefault(56, {}).update({f'line{i}': dict(scale=.002)})
+    if i < 2:
+        K.setdefault(48, {})[f'sign{i}'] = dict(scale=1.25)
+    else:                                                                  # the last sign leaves the stone
+        K.setdefault(31, {})[f'sign{i}'] = dict(scale=1.9); K.setdefault(33, {})[f'sign{i}'] = dict(scale=.02); K.setdefault(50, {})[f'sign{i}'] = dict(scale=.02)
+    K.setdefault(58, {})[f'sign{i}'] = dict(scale=1)
+S0 = TC + A(.10, -.12, .40) + TU * SG[2][1][1] * 1.3
+at_ = lambda t: tuple(S0 + (END - S0) * t + A(0, 0, .42 * sin(pi * t)) - END)
+show(K, 'fx_sig2', (32, .24, at_(0), (0, 0, 0)), (34, .70, at_(.30), (0, 0, 0)), (36, .95, at_(.68), (0, 0, 0)), (HIT, 1.15, at_(1), (0, 0, 0)), (HIT + 3, .2, at_(1), (0, 0, 0)))
+dv = END - S0; yaw_ = math.degrees(math.atan2(dv[0], -dv[1])); LN = np.linalg.norm(dv)
+for k in range(2):
+    o_ = tuple(S0 - A(0, 0, 1))
+    show(K, f'fx_trail{k}', (32, (1, .03, 1), o_, (0, 0, yaw_)), (34, (1, LN * .30, 1), o_, (0, 0, yaw_)), (HIT, (1, LN * .98, 1), o_, (0, 0, yaw_)), (HIT + 7, (.05, LN * .98, .05), o_, (0, 0, yaw_)))
 show(K, 'fx_seal', (HIT - 1, .15, (0, 0, 0), (0, 0, 0)), (HIT + 3, 1.18, (0, 0, 0), (0, 0, 30)), (HIT + 6, 1.05, (0, 0, 0), (0, 0, 45)), (HIT + 13, 1.0, (0, 0, .03), (0, 0, 75)), (HIT + 19, 0, (0, 0, .1), (0, 0, 130)))
 show(K, 'fx_star', (HIT - 1, .2), (HIT + 2, 1.15), (HIT + 8, 0))
 for i in range(2):
@@ -555,20 +637,23 @@ for i in range(3):
     P_ = lambda t: (.92 * cos(2 * pi * i / 3 + t), 0, .62 * sin(2 * pi * i / 3 + t))
     show(K, f'fx_guard{i}', (GA - 5 + i, .2, P_(-1.2)), (GA + 2 + i, 1.1, P_(0)), (22, 1.0, P_(.35)), (30, 1.25, P_(.9)), (36, 1.0, P_(1.25)), (GB, 1.0, P_(1.9)), (GB + 6, 0, P_(2.6)))
 show(K, 'fx_floor', (GA - 5, .2, (0, 0, 0), (0, 0, 0)), (GA + 2, 1.05, (0, 0, 0), (0, 0, 20)), (30, 1.10, (0, 0, 0), (0, 0, 50)), (GB, 1.0, (0, 0, 0), (0, 0, 90)), (GB + 7, 0, (0, 0, 0), (0, 0, 120)))
+K.setdefault(0, {}).update(DARK); K.setdefault(DEF, {}).update(DARK)
 clip('defend', DEF, K, guard=(GA, GB))
 
 SUM = 60
 K = {0: key(WRAP, BOW, shut(.05), {'tablet': dict(loc=(-.10, -.40, -1.75), rot=(0, 0, 8), scale=1)}), 12: key(WRAP, BOW, shut(.05)),
      8: {'tablet': dict(loc=(-.10, -.40, -1.75), rot=(0, 0, 8))}, 16: shut(.05), 20: shut(1.4), 30: shut(1.2),
      21: key(wings(150, 18, 0, (6, 6, 6)), {'chest': (0, 0, 0), 'neck': (4, 0, 0), 'head': (8, 0, 0)}),
-     27: key(wings(92, 30, 0, (22, 6, -10)), {'chest': (-11, 0, 0), 'neck': (-4, 0, 0), 'head': (-6, 0, 0), 'tablet': dict(loc=(-.10, -.40, .22), rot=(0, 0, 8), scale=1.1)}),
-     38: key(wings(80, 34, 0, (24, 7, -10)), {'chest': (-10, 0, 0), 'neck': (-4, 0, 0), 'head': (-5, 0, 0), 'tablet': dict(loc=(-.10, -.38, .24), rot=(0, 0, 8), scale=1.1)}),
+     27: key(wings(92, 30, 0, (22, 6, -10)), {'chest': (-2, 0, 0), 'neck': (12, 0, 0), 'head': (16, 0, 0), 'tablet': dict(loc=(-.10, -.40, .22), rot=(0, 0, 8), scale=1.1)}),
+     38: key(wings(80, 34, 0, (24, 7, -10)), {'chest': (-2, 0, 0), 'neck': (12, 0, 0), 'head': (17, 0, 0), 'tablet': dict(loc=(-.10, -.38, .24), rot=(0, 0, 8), scale=1.1)}),
      50: key(wings(14, 4, 0, (3, 1, 0)), {'chest': (1, 0, 0), 'neck': (1, 0, 0), 'head': (2, 0, 0), 'tablet': dict(loc=(-.10, -.06, .06), rot=(0, 0, 0), scale=1)})}
 for i in range(3):
     f_ = 28 + 4 * i
     K.setdefault(0, {})[f'sign{i}'] = dict(scale=.02); K.setdefault(f_ - 1, {})[f'sign{i}'] = dict(scale=.02)
     K.setdefault(f_ + 2, {})[f'sign{i}'] = dict(scale=1.7); K.setdefault(f_ + 7, {})[f'sign{i}'] = dict(scale=1)
 show(K, 'fx_floor', (10, .15, (0, 0, 0), (0, 0, 0)), (24, 1.0, (0, 0, 0), (0, 0, 40)), (40, 1.08, (0, 0, 0), (0, 0, 80)), (50, 0, (0, 0, 0), (0, 0, 110)))
+K.setdefault(0, {}).update(DARK); K.setdefault(SUM, {}).update(DARK)
+sit_up(K, SUM, lambda f: curve(f, {0: 0, 19: 0, 30: 1.04, 42: .95, 57: 0, SUM: 0}), lambda f, lag: curve(f, {0: 0, 20 + lag: 0, 26 + lag: 1, 45 + lag: 1, 53 + lag: 0, SUM: 0}))
 clip('summon', SUM, K, wave=[TAIL])
 
 if __name__ == '__main__':

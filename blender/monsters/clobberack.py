@@ -416,9 +416,12 @@ LETTER = dict(C=[[(.55, .82), (.42, 1), (.13, 1), (0, .84), (0, .16), (.13, 0), 
 
 def word(txt, S, c, H, w, step, col, h=.004, arch=0.0):
     """Raised block letters, drawn as flat strokes."""
-    out, n = [], len(txt)
+    wide = [max(a for ln in LETTER[ch] for a, _ in ln) for ch in txt]         # every letter takes its own width, and the open side of an L less air
+    air = step / (H * .92) - .54
+    left = np.cumsum([0] + [q + air - (.17 if ch == 'L' else 0) for q, ch in zip(wide, txt)])
+    mid, out = (left[-2] + wide[-1]) / 2, []
     for i, ch in enumerate(txt):
-        x0 = (i - (n - 1) / 2) * step
+        x0 = (left[i] - mid + .28) * H * .92
         for ln in LETTER[ch]:
             p = V(*[(x0 + (a - .28) * H * .92, (b - .5) * H) for a, b in ln])
             q = [p[0]]
@@ -535,25 +538,31 @@ for q in (1, -1):
     caps.append(tube([V(q * .20, .02, 1.70), s * SH + V(0, 0, .01), s * ap(.14), s * ap(.25)], [.23, .245, .235, .225], sides=36, res=6, cap='flat'))
     caps.append(ball((.25, .15, .19), 28, 18).move(q * .20, -.20, 1.55))        # chest
 hump = ball((.40, .24, .30), 36, 22).move(0, .13, 1.62)
-jersey = fuse([torso, *caps, hump], voxel=.033, smooth=8, tris=8000)
+jersey = fuse([torso, *caps, hump], voxel=.033, smooth=8, tris=7400)
 jersey.grad(ORANGE3, ORANGE, 'z', .95, 1.35).use('cloth').surface('smooth')
 J = Cast(jersey)
 kit = []
 WAIST = .985
-# Pinstripes: each runs down the body at its own bearing, and stops short of the collar and the hem.
+# Pinstripes: each runs down the body at its own bearing, and stops short of the collar and the hem. Those that would run into
+# a number, the badge or the name end below it, so that these stand on a clean field.
+FIELD = ((1, .37, 1.150), (-1, .385, 1.365))                                # behind and before: half width, lower edge
 for i in range(26):
     a = 2 * math.pi * (i + .5) / 26
     d = V(math.sin(a), -math.cos(a), 0)
     top = 1.80 if abs(math.sin(a)) < .72 else 1.46
+    for sy, hw, z0 in FIELD:
+        p = J.hit(V(0, .02, z0 + .06), -d, 2.0)[0]
+        if d[1] * sy > 0 and abs(p[0]) < hw and (sy > 0 or abs(p[0]) > .06):
+            top = z0
     P, N = zip(*[J.hit(V(0, .02, z), -d, 2.0) for z in np.linspace(1.02, top, 12)])
     kit.append(strap(P, N, .017, .004, CHALK, taper=np.r_[np.ones(11), .8]))
 front, back = J.plane((0, 0, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0)), J.plane((0, 0, 0), (-1, 0, 0), (0, 0, 1), (0, -1, 0))
-kit += number44(back, (0, 1.36), .43, h=.012)
+kit += number44(back, (0, 1.385), .385, h=.012)
 pl = V((-.35, -.082), (.35, -.082), (.37, 0), (.35, .082), (-.35, .082), (-.37, 0))
 pback = J.plane((0, 0, 1.70), (-1, 0, 0), (0, .10, 1), (0, -1, -.45))
 kit.append(patch(grow(pl, .017), pback, .012, .05, .004, col=CHALK))
-kit.append(patch(pl, pback, .020, .05, .004, col=TRIM))
-kit += word('CLOBBER', pback, (0, 0), .105, .026, .088, CHALK, h=.024)
+kit.append(patch(pl, pback, .020, .035, .004, col=TRIM))
+kit += word('CLOBBER', pback, (0, 0), .108, .024, .092, CHALK, h=.030)
 # Front: placket with three gold buttons, a small 44 and the badge over the heart.
 P, N = zip(*[J.hit((0, 0, z), (0, 1, 0)) for z in np.linspace(1.80, 1.0, 16)])
 kit.append(strap(P, N, .070, .013, ORANGE))
@@ -564,7 +573,21 @@ for z in (1.60, 1.40, 1.20):
     p, n = J.hit((0, 0, z), (0, 1, 0))
     kit.append(tidy(ball((.026, .012, .026), 14, 8).aim(p + n * .016, (0, 0, 1), n).paint(GOLD).use('metal')))
 kit += mark(front, (.245, 1.52), .088, h=.010)
-kit += number44(front, (-.245, 1.50), .17, rim=.012, st=.03, h=.010)
+uv = np.stack(np.meshgrid(np.linspace(-.38, -.10, 15), np.linspace(1.38, 1.62, 13)), -1).reshape(-1, 2)     # the 44 lies on a calm curve over the folds of the chest
+bowl = lambda q: np.stack([np.ones(len(q)), q[:, 0], q[:, 1], q[:, 0] ** 2, q[:, 0] * q[:, 1], q[:, 1] ** 2], 1)
+deep = front(uv)[:, 1]
+fit = np.linalg.lstsq(bowl(uv), deep, rcond=None)[0]
+off = np.percentile(bowl(uv) @ fit - deep, 97)
+
+
+def calm(q, h=0.0):
+    q = np.atleast_2d(q)
+    h = np.broadcast_to(h, len(q))
+    y = bowl(q) @ fit - off - h
+    return np.stack([q[:, 0], np.where(h < 0, np.maximum(front(q)[:, 1] + .004, y), y), q[:, 1]], 1)
+
+
+kit += number44(calm, (-.245, 1.50), .18, rim=.012, st=.03, h=.004, gap=.17)
 for q in (1, -1):                              # shoulder caps: badge on top, two bands at the sleeve's end
     s = V(q, 1, 1)
     top = J.plane(s * ap(.02), (0, q, 0), tuple(-AD * s), tuple(-AN * s))
