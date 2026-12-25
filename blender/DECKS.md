@@ -1,6 +1,8 @@
 # The deck book: one deck, one design idea
 
-Newest word of the project owner (25 December). It stands above BRIEFS.md wherever the two differ.
+**Newer than this file: `decks/_COOL.md` (cool, not creepy; two cover monsters for every deck) and `decks/_DUEL.md` (what makes a duel monster). They win where they differ.**
+
+Word of the project owner (25 December). It stands above BRIEFS.md wherever the two differ.
 
 > Each deck should focus on one genre or one common design element. We can have many more decks, but the units of a deck need to look consistent.
 > I feel like our assets have too many shapes but lack texture and details.
