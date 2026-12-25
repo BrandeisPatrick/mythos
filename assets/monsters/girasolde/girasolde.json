@@ -14,26 +14,26 @@
   "lore": "She has stood at the edge of the field since the first morning and never once looked away from the sun. In the evening she turns round and looks for whoever put it out.",
   "model": "girasolde.glb",
   "art": "girasolde_art.png",
-  "tris": 31092,
-  "bones": 90,
+  "tris": 25570,
+  "bones": 80,
   "size": [
-    1.37,
-    1.14,
-    2.44
+    2.08,
+    1.67,
+    2.5
   ],
   "min": [
-    -0.69,
-    -0.56,
+    -1.04,
+    -0.66,
     -0.0
   ],
   "max": [
-    0.67,
-    0.58,
-    2.44
+    1.04,
+    1.01,
+    2.5
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.467,
       "loop": true
     },
     "attack": {
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false
     }
   },
