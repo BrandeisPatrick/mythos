@@ -10,20 +10,24 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Tech: ['#15171c', '#fff', 'Orbital Dock'], Sports: ['#f47b20', '#1b0f14', 'Floodlit Stadium'], Myth: ['#e0a92e', '#1b0f14', 'Temple Steps'],
   Undead: ['#3f9ea6', '#1b0f14', 'Lantern Graveyard'], Garden: ['#5aa62e', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
   Candy: ['#ff9fc8', '#1b0f14', 'Sugar Palace'], Clockwork: ['#c8744e', '#1b0f14', 'Steam Terminus'], Arcade: ['#35d0f2', '#1b0f14', 'Last Level'],
-  Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
+  Pixel: ['#35d0f2', '#1b0f14', 'Last Level'], Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Topology: ['#b7a4f7', '#1b0f14', 'The Endless Loop'], Trooper: ['#6b7230', '#fff', 'Landing Zone Nine'], // from here on: blender/decks/_WORLD.md
+  Starship: ['#dfe6ee', '#1b0f14', 'Nebula Roads'], Bird: ['#a9dcf7', '#1b0f14', 'The Cloud Eyrie'], Puppy: ['#f3d3a0', '#1b0f14', 'Backyard Kingdom'], Egypt: ['#2a3cae', '#fff', 'House of Two Suns'], Norse: ['#6f8798', '#fff', 'The Last Hall'],
+  Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
+const SHARED = { Pixel: 'arcade' }; // a deck whose place, crest and card pictures are those of another one
+export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
 export const FACE = { cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
 export const HEAD = { tricoryx: [42, 27, 3], bibliarch: [42, 30, 2.6], thalgrim: [52, 22, 2.6], tyrannode: [36, 16, 2.6], uppercroc: [65, 23, 2.4], anubrax: [50, 28, 3], charonyx: [48, 19, 3], sylvagrand: [46, 32, 2.2], spinarok: [33, 45, 2.4], onibara: [73, 29, 2.6] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
 export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship', 'bird', 'trooper', 'racer']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
-export const scene = (deck, ace) => { const n = deck.toLowerCase(); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
+export const scene = (deck, ace) => { const n = fileOf(deck); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export const short = (c) => c.name.split(',')[0];
 
-export const emblemOf = (deck) => `assets/ui/emblem_${deck.toLowerCase()}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork'];
+export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel'];
 export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
-export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
+export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
 // The printed card (print.js says what stands where, cards.css how it is inked): picture, frame, name, element, stones, line of the deck, text, values.

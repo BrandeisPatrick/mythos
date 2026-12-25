@@ -1,0 +1,32 @@
+# Dragon: dragons, and the warriors who wear them
+
+**One idea.** Every warrior carries one dragon of the deck: its scales as mail, its skull as a casque, its horns, its wing or mane, its element. The boss is that pair grown into one body.
+
+**Building rule.** One skin melted from a few tubes (`beast`), one skull (`head`), one pair of wings (`wing`); scales, belly plates, veins, face plate, keel and sign are painted (`dragon.py`).
+No plates modelled on plates. A dragon has 40 to 50 thousand triangles, a warrior under 50, a fused boss under 70.
+
+**Colour.** 60 % crimson `#c62a2e` (dark `#4a0a1e`, `#8e1428`, light `#e2483c`), 30 % the colour of the pair, 10 % ivory `#f0cf9e` (belly, teeth) or gold `#ffc04a`.
+Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761e` / `#ffb53e`, ember `#e06a1c` / `#ffb23c`.
+
+**Materials.** `skin` for hide and wings, `bone` for horns, claws and lacquered armour, `metal` only for thin trim.
+
+**Sign of the family.** A flame between two horns, painted on both shoulders in the light colour of the pair (`sign`), and once more on the back of every warrior.
+
+**Eyes.** Lit from inside, a dark slit, a dark socket. Warriors: two slanted lights in the dark under the beak of the casque, and the painted eye of the dragon above.
+
+**From above.** The game looks down on the backs: so every dragon has a keel of its own along the spine, and every warrior something that lies on the back (wing, mane, shell).
+
+| Element | Dragon | Warrior | Fused |
+| --- | --- | --- | --- |
+| Fire | Cindermaw (8) | Dravenna (6) | Ashkarion (8) |
+| Fire, banner | Oriflam (4) | Embrath (4) | |
+| Ice | **Frostvane** (6), repainted: wyvern, frost ferns in the wings | **Rimelda** (5), new: wing cape, bow of ice horns | **Glacendra** (8), new: a dragon with the warrior where its neck was, glaive |
+| Storm | **Shenlao** (6), repainted: long coil, cloud mane | **Kaivorn** (5), new: antlers, spear with the pearl | **Kaishenar** (8), new: warrior above, coil of the dragon below |
+| Stone | **Quarrix** (3), repainted: broad hatchling with a geode on its back | **Geodrun** (5), new: great hammer, geode shell | |
+| Stone, cliff | **Scorvane** (3), rebuilt: the cliff is its brow, no gatehouse | | |
+| Mire | **Tricoryx** (8), rebuilt: three necks of one body, no plants | | |
+| Light | Prismyr (4), as it is | | |
+
+Nothing is replaced: repainted monsters keep slug, name, level, ATK and DEF. New ones: Rimelda, Glacendra, Kaivorn, Kaishenar, Geodrun.
+
+**Fusions for the game:** Frostvane + Rimelda = Glacendra; Shenlao + Kaivorn = Kaishenar.
