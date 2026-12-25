@@ -1,91 +1,73 @@
-"""Papyrath, a great moth: a linen-wrapped body between four wings of painted papyrus; the whole monster is one open book."""
+"""Papyrath, a real night moth, whole and dark; on its great wings lies the ceiling of a tomb: rows of golden stars on midnight blue, dawn along the hem."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks')]
 from egypt import *
 
-m = Insect('papyrath', 'Papyrath, Book of the Going Down', deck='Egypt', role='boss', attribute='DARK', type='Insect', level=7, atk=2600, defense=2600, accent='#ffc63a', range='ranged',
+m = Insect('papyrath', 'Papyrath, Book of the Going Down', deck='Egypt', role='boss', attribute='DARK', type='Insect', level=7, atk=2600, defense=2600, accent='#ffb347', range='ranged',
            lore='The priests wrote every way out of the underworld on it and hung it up to dry. In the morning it had read itself and left by the shortest one.')
 m.bone('root', (0, 0, 0), (0, 0, .3)); m.bone('body', (0, .10, 1.70), (0, -.20, 2.20), 'root'); m.bone('head', (0, -.26, 2.36), (0, -.40, 2.80), 'body')
 AP = [(0, -.26, 2.42), (0, -.16, 2.14), (0, .0, 1.80), (0, .18, 1.40), (0, .34, 1.02), (0, .42, .72), (0, .42, .50)]
 ab = m.chain('ab', [(0, .0, 1.80), (0, .26, 1.22), (0, .42, .50)], 'body')
 
 
-def wrapped(t):                                                             # crossed linen bands, a lapis breast with the collar, a gold foot
-    u = np.arctan2(t.y, t.x)
-    w = t.soft(t.s - .62) * t.soft(t.L - .34 - t.s)
-    lapis(t, .75 - .3 * t.q)
-    a = (t.s + .11 * np.sin(u + 1.2)) / .175; f = a - np.floor(a)
-    t.paint(t.ramp(f, [(0, '#c49a66'), (.18, LINEN), (1, '#fff8e8')]), w); t.raise_(.014, f * w)
-    for q in (.62, t.L - .34):
-        ridge(t, t.s - q, .050, .014)
-    v = t.s - .10; t.r = np.hypot(t.x, t.y)
-    collar(t, u, np.clip(v, .001, .449), .45, t.soft(np.minimum(v, .45 - v)), n=30)
-    g = t.soft(t.s - t.L + .30); gold(t, g)
+def fur(t):                                                                 # velvet: dark, soft, a lighter edge on every ring
+    f = t.q * 9; f = f - np.floor(f); a = np.arctan2(t.x, t.y)
+    t.paint(t.ramp(np.clip(.25 + .45 * f + .25 * t.noise(.12, 3, 2), 0, 1), [(0, INK), (.55, '#15213f'), (1, '#3a3f74')]))
+    ab_ = t.soft(t.s - .78, .05); t.shade(.7, ab_ * smoothstep(np.abs(f - .5), .38, .5), INK); t.raise_(.022, ab_ * f)
+    ln = ab_ * t.soft(.012 - np.abs(f - .86) * t.L / 9); gold(t, ln, v=.40 + 0 * f)
+    t.light(.30, (1 - ab_) * smoothstep(t.noise(.05, 6, 2), .55, .8), '#6d78b8')
 
 
-m.ringed(AP, [(.20, .20), (.37, .35), (.40, .38), (.36, .35), (.27, .26), (.16, .16), (.02, .02)], wrapped, ['body'] + ab, 32, 8, up=(1, 0, 0))
-m.helm((0, -.52, 2.62), .86, 'head', w=.86, ml=.86, drop=.42, horn=1.35, rise=.85, jaws=.75, crest=0, feel=0)
-linen_ = lambda t, v: t.paint(t.ramp(v, [(0, '#d9b47c'), (.6, LINEN), (1, '#fff8e8')]))
-for i, (a_, L_) in enumerate(((.62, .78), (1.20, .92), (1.80, .98), (2.42, .92))):          # a high collar of stiff linen leaves, dark behind the helm
-    d_ = A(sin(a_) * .95, -cos(a_) * .75, .72 - .10 * i)
-    plate_(m, A(sin(a_) * .20, -.24 - cos(a_) * .16, 2.36), d_, unit(A(sin(a_), -cos(a_), -.7)), L_, .50, 'body', bend=-26, curl=-14, field=lambda t, v: (linen_(t, v), lapis(dye(t, t.soft(t.y - .05)), .5 + 0 * t.y)), stone_=GREENS if i % 2 else REDS, mirror=True, thick=.030)
-# ---- feelers like two feathers of truth
+m.ringed(AP, [(.22, .22), (.40, .37), (.42, .39), (.34, .33), (.25, .24), (.15, .15), (.01, .01)], fur, ['body'] + ab, 32, 8, up=(1, 0, 0))
+# ---- the head: small, two dark bead eyes, a curled tongue, feelers like combs laid out sideways
+HC = A(0, -.46, 2.56)
+m.add(ball((.215, .20, .19), 26, 16).move(*HC).use('bone').surface('smooth').brush(lambda t: (t.paint(t.ramp(np.clip(.4 + .4 * t.n[:, 2] + .3 * (t.noise(.05, 3, 2) - .5), 0, 1), [(0, INK), (.5, '#15213f'), (1, '#3a3f74')])))), 'head')
 for sx in (1, -1):
-    f = petal((sx * .14, -.46, 2.88), unit(A(sx * .55, -.12, 1)), unit(A(sx * .15, -1, .1)), 1.05, .30, 16, bud(18, .30, .25, .62), .030, .10, 14, curl=26)
+    m.add(ball((.085, .100, .100), 18, 12).move(sx * .165, -.545, 2.55).paint('#0b0a14').use('gem'), 'head')
+    FP = np.array([(sx * .09, -.56, 2.70), (sx * .34, -.74, 2.96), (sx * .70, -.80, 3.10), (sx * 1.06, -.70, 3.06)])
+    m.add(tube(FP, [.026, .022, .016, .003], 8, 6, sharp=180).paint('#3a2c1c').use('bone').surface('smooth'), 'head')
+    c_ = spline(FP, 8); v = np.linspace(-1, 1, 7); w_ = .105 * sin(np.linspace(.12, pi, len(c_))) ** .7
+    d_ = unit(A(sx * .25, .35, 1)); FN = np.stack([c_ + d_ * (w_ * q)[:, None] + A(0, .05, 0) * abs(q) for q in v], 1)
+    s_ = np.linspace(0, 1.15, len(c_))
 
-    def plume(t):
-        k = t.z / 1.05
-        t.paint(t.ramp(k, [(0, LAP), (.35, LAP2), (.75, TURQ), (1, TURQ2)]))
-        f_ = ((t.z - np.abs(t.x) * 1.2) / .13) % 1; t.shade(.35, smoothstep(np.abs(f_ - .5), .30, .5), '#0a2a50')
-        g = t.soft(.020 - np.abs(t.x)); gold(t, g); t.raise_(.008, g)
-    f.v = (f.v - A(sx * .14, -.46, 2.88)) @ np.array(Euler((-.75, 0, 0)).to_matrix()).T + A(sx * .12, -.34, 2.86)      # laid back like a crest
-    m.add(f.paint('#ffffff').use('bone').surface('smooth').brush(plume), 'head')
-for k, q in (('a', [(.26, -.42, 2.06), (.56, -.76, 1.92), (.52, -.98, 1.56), (.44, -1.08, 1.32)]), ('b', [(.32, -.26, 1.74), (.66, -.58, 1.52), (.62, -.76, 1.10), (.52, -.84, .84)])):
-    m.leg(k, q, (.085, .072, .056, .020), plant=False, sides=12, bandat=.4)
-
-
-# ---- the pages
-def paper(t, v):
-    t.paint(t.ramp(v, [(0, '#fff2cf'), (.55, '#f3dcaa'), (1, '#d9b47c')]))
-    return t.shade(.10, t.stripes(t.v, .12, .4, soft=.02), '#b07830')
+    def comb(t):
+        f = ((t.x + np.abs(t.z) * .6) / .042) % 1; t.paint(t.ramp(f, [(0, '#1c1420'), (.5, '#8a6030'), (1, '#1c1420')])); t.raise_(.006, sin(f * pi))
+    m.add(sheet(FN, np.stack([np.stack([s_, w_ * q], 1) for q in v], 1), .014).brush(comb), 'head')
+m.add(tube([(0, -.62, 2.46), (0, -.76, 2.36), (0, -.76, 2.24), (0, -.66, 2.24), (0, -.67, 2.31)], [.022, .019, .016, .012, .003], 8, 5, sharp=180).paint('#3a2c1c').use('bone').surface('smooth'), 'head')
+for k, q in (('a', [(.22, -.42, 2.10), (.52, -.86, 1.98), (.46, -1.10, 1.52), (.38, -1.20, 1.28)]), ('b', [(.28, -.28, 1.80), (.64, -.72, 1.56), (.58, -.94, 1.06), (.48, -1.02, .82)])):
+    shank(m, k, q, .070, plant=False, teeth=(.7,), long=.7)
 
 
-def upper(t):
-    """A great painted eye that looks at nobody: a sun in an almond, rays, two lines of signs, a hem of feathers."""
+# ---- the wings: the painted ceiling of a tomb
+def star(x, y, R):
+    """Five points, positive inside, metres."""
+    a = np.abs((np.arctan2(x, y) / (2 * pi) * 5 + .5) % 1 - .5) * 2 * pi / 5; r = np.hypot(x, y)
+    px, py = r * sin(a), r * cos(a); c0, s0 = cos(math.radians(12)), sin(math.radians(12))
+    return -((px * c0 + (py - R) * s0))
+
+
+def heaven(t, size, dawn):
+    f = np.clip(t.v / np.maximum(t.end, .1), 0, 1)
     e = np.minimum(np.minimum(t.v, t.end - t.v), np.minimum(t.u, t.WL - t.u))
-    paper(t, t.v / np.maximum(t.end, .1))
-    x, y = t.u - t.WL * .56, t.v - t.end * .47
-    r = np.hypot(x, y)
-    R = .25
-    s1 = t.soft(R * 1.62 - r); lapis(dye(t, s1), .5 + .3 * (y > 0))
-    a = np.arctan2(y, x) / (2 * pi) * 14
-    inlay(t, np.minimum((.5 - np.abs(a - np.floor(a) - .5)) * 2 * pi * r / 14, np.minimum(r - R * 1.12, R * 1.55 - r)), [GREENS, BLUES], s1 * t.soft(r - R * 1.05), .018, ((np.floor(a) % 2) + .5) / 2)
-    s2 = t.soft(R - r); gold(t, s2); inlay(t, R * .86 - r, REDS, t.soft(R * .88 - r), .022); t.light(.35, smoothstep(r, R * .6, 0) * s2, '#ffd089')
-    ridge(t, r - R * 1.62, .040, .012)
-    h = t.soft(t.v - t.end + .36); quills(t, t.u, t.v, t.WL / 9, t.end - .36, t.end, h, BLUES, REDS); ridge(t, t.v - t.end + .36, .040, .013)
-    s_, sf = signs(t, t.u, -t.v + .395, .235, 3); m_ = t.soft(.62 * t.WL * .5 - .10 - np.abs(x + .0) * 0) * t.soft(r - R * 1.95) * t.soft(.40 - t.v) * t.soft(t.v - .16) * t.soft(e - .08)
-    t.paint(LAP, s_ * m_); t.raise_(-.006, sf * m_)
-    n = t.soft(.10 - t.v); lapis(dye(t, n), .7 + 0 * t.v); ridge(t, t.v - .10, .034, .012)
-    g = t.soft(.045 - e); gold(t, g); t.raise_(.012, g)
+    t.paint(t.ramp(np.clip(f + .07 * (t.noise(.5, 3, 2) - .5), 0, 1), [(0, '#060b20'), (.35, '#0f2357'), (.74, '#1a3f86'), (.90, '#43307a'), (1, '#8a3f5c')]))
+    t.paint('#ff9a3a', dawn * smoothstep(t.end - t.v, .26, .03) * .85)
+    r_ = np.floor(t.v / size); x = t.u / size + .5 * (r_ % 2); c = np.floor(x); sx_, sy_ = (x - c - .5) * size, (t.v / size - r_ - .5) * size
+    R = size * .46 * (.80 + .20 * np.sin(c * 2.4 + r_ * 1.7)); on = t.soft(e - .10, .03) * t.soft(t.end - .30 - t.v, .05)
+    d = star(sx_, -sy_, R); g = t.soft(d) * on
+    t.paint('#ffb84a', .30 * on * smoothstep(np.hypot(sx_, sy_) / R, 1.3, .3)); gold(t, g, v=.80 + 0 * f); t.raise_(.014, g)
+    ve = 0 * f                                                              # fine dark veins, fanned from the shoulder
+    for q in (.16, .32, .48, .64, .80):
+        ve = np.maximum(ve, t.soft(.007 - np.abs(t.k - q - .06 * f) * t.WL))
+    t.shade(.55, ve * (1 - g), INK); t.raise_(.007, ve)
+    h = t.soft(.028 - e); gold(t, h, v=.45 + 0 * f); t.raise_(.010, h)
+    t.shade(.45, t.back, '#0a0820')
 
 
-def lower(t):
-    """The boat of the night: waves, and a hem in the three colours."""
-    e = np.minimum(np.minimum(t.v, t.end - t.v), np.minimum(t.u, t.WL - t.u))
-    paper(t, t.v / np.maximum(t.end, .1))
-    f = t.v / np.maximum(t.end, .1)
-    lapis(dye(t, t.soft((f - .40 - .03 * np.sin(t.u * 16)) * t.end)), 1 - f)
-    for q in (.40, .53, .66):
-        d = .016 - np.abs(f - q - .03 * np.sin(t.u * 16)) * t.end; g = t.soft(d); gold(t, g); t.raise_(.009, g)
-    r = np.hypot(t.u - t.WL * .52, t.v - t.end * .21); s_ = t.soft(.145 - r); gold(t, s_); inlay(t, .122 - r, ('#8fb0dc', '#f2f6ff', '#ffffff'), t.soft(.125 - r), .018)
-    h = t.soft(t.v - t.end + .22); d, c, _, _ = cells(t.u, t.v, .20, 9)
-    inlay(t, np.minimum(d, np.minimum(t.v - t.end + .20, t.end - t.v - .02)), THREE, h, .018, ((c % 3) + .5) / 3)
-    g = t.soft(.040 - e); gold(t, g); t.raise_(.011, g)
-
-
+upper = lambda t: heaven(t, .300, 1.)
+lower = lambda t: heaven(t, .255, 1.)
 m.wing('wa', [(.24, .02, 2.36), (.88, .14, 3.02), (1.55, .30, 3.46), (2.15, .50, 3.62)], (0, 4, 9, 14, 20), (1.30, 2.00, 2.55, 2.40, .85), 0, upper, down=(0, .74, -.67), thick=.040, curve=.12, nv=13, split=.45, wide=.80)
-m.wing('wb', [(.22, .16, 1.98), (.70, .34, 2.00), (1.18, .54, 1.94), (1.55, .74, 1.80)], (0, 3, 7, 12, 18), (1.55, 2.10, 2.25, 1.80, .65), 0, lower, down=(0, .82, -.57), thick=.036, curve=.10, nv=12, split=.45, wide=.86)
+m.wing('wb', [(.22, .16, 1.98), (.70, .34, 2.00), (1.18, .54, 1.94), (1.55, .74, 1.80)], (0, 3, 7, 12, 18), (1.55, 2.05, 2.75, 1.70, .60), 0, lower, down=(0, .82, -.57), thick=.036, curve=.10, nv=12, split=.45, wide=.86)
 
 for i in range(4):
     fxbone(m, f'fx_wave{i}'); m.add(sandring(.85 + .28 * i, .65, .40, 48, i).move(0, 0, .5), f'fx_wave{i}')
@@ -94,7 +76,7 @@ for i in range(3):
 fxbone(m, 'fx_sun'); m.add(sunring(1.30, .24).move(0, 0, .5), 'fx_sun'); m.add(sunring(.92, .07, al=.75).move(0, 0, .5), 'fx_sun')
 SG_ = [[[(.30 * cos(b), .30 * sin(b)) for b in np.linspace(0, 2 * pi, 24)], [(.09 * cos(b), .09 * sin(b)) for b in np.linspace(0, 2 * pi, 14)]],
        [[(.40 * (2 * k - 1), q + .07 * (abs((k * 4) % 1 - .5) * 4 - 1)) for k in np.linspace(0, 1, 17)] for q in (.18, 0, -.18)],
-       [[(.40 * (2 * k - 1), .20 * sin(pi * k)) for k in np.linspace(0, 1, 20)], [(.40 * (2 * k - 1), -.17 * sin(pi * k)) for k in np.linspace(0, 1, 20)], [(.10 * cos(b), .02 + .10 * sin(b)) for b in np.linspace(0, 2 * pi, 14)]]]
+       [[(sin(b) * r, cos(b) * r) for b, r in zip(np.linspace(0, 2 * pi, 11), [.36, .15] * 5 + [.36])]]]
 for i, ss in enumerate(SG_):
     fxbone(m, f'fx_sign{i}')
     for q in ss:
@@ -136,4 +118,4 @@ for i in range(3):
 m.clip('summon', SUM, merged({0: SHUT, 14: SHUT, 36: READ, 49: READ}, fx), wave=[tail])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=34, pitch=-4, zoom=1.28), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=108, pitch=33, zoom=1.12), ao=0 if '--draft' in sys.argv else .5)

@@ -21,7 +21,7 @@ Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761
 | Fire | **Cindermaw** (8), rebuilt: obsidian over embers, wings that burn at the rim | **Dravenna** (6), rebuilt: burning cape, folded wing as shield, horn lance | Ashkarion (8), 119,563 -> 69,469 triangles, same look |
 | Fire, banner | Oriflam (4) | Embrath (4) | |
 | Ice | **Frostvane** (6), repainted: wyvern, frost ferns in the wings | **Rimelda** (5), new: wing cape, bow of ice horns | **Glacendra** (8), new: a dragon with the warrior where its neck was, glaive |
-| Storm | **Shenlao** (6), repainted: long coil, cloud mane | **Kaivorn** (5), new: antlers, spear with the pearl | **Kaishenar** (8), new: warrior above, coil of the dragon below |
+| Storm | **Shenlao** (6), repainted: long coil, cloud mane | **Kaivorn** (5), new: hooded, a long coat of rain, a spear that is a living rain dragon with the blade in its jaws; night blue and white, only a crimson sash | **Kaishenar** (8), new: warrior above, coil of the dragon below |
 | Stone | **Quarrix** (3), new: a low, broad winged dragon; the wings open like a cut geode, agate bands and amber | **Geodrun** (5), new: great hammer, crystal shoulders | |
 | Stone, cliff | **Scorvane** (3), new: stands upright like a cliff, wings straight up, rock layers in arcs through the skin | | |
 | Mire | **Tricoryx** (8), new: three heads, three gestures, all horns swept back, a crest of plates | | |
@@ -31,4 +31,4 @@ Nothing is replaced: repainted monsters keep slug, name, level, ATK and DEF. New
 
 **Fusions for the game:** Cindermaw + Dravenna = Ashkarion; Frostvane + Rimelda = Glacendra; Shenlao + Kaivorn = Kaishenar.
 
-**Two looks in one kit.** The first look is the default; the monsters the owner called cool keep it. `duel()` right after the import asks for the second: wedge heads with a hard brow and small slit eyes, swept plates (`scute`), armour for warriors (`regalia`). Used by Tricoryx, Glacendra, Geodrun, Quarrix, Scorvane. `drake()` builds a whole winged dragon in one call.
+**Two looks in one kit.** The first look is the default; the monsters the owner called cool keep it. `duel()` right after the import asks for the second: wedge heads with a hard brow and small slit eyes, swept plates (`scute`), armour for warriors (`regalia`). Used by Tricoryx, Glacendra, Geodrun, Quarrix, Scorvane, Kaivorn. `drake()` builds a whole winged dragon in one call.

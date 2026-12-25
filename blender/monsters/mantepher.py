@@ -1,73 +1,82 @@
-"""Mantepher, a mantis priest: tall linen-white wing cases like a robe, and two raptor arms striped like the crook of a king, each with a golden sickle."""
+"""Mantepher, a real mantis of dark enamel; its two arms end in huge sickles of black obsidian with a burning edge."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks')]
 from egypt import *
 
-m = Insect('mantepher', 'Mantepher, Priest of the Two Crooks', deck='Egypt', role='medium', attribute='WIND', type='Insect', level=5, atk=2100, defense=2000, accent='#ffc63a', range='ranged',
+m = Insect('mantepher', 'Mantepher, Priest of the Two Crooks', deck='Egypt', role='medium', attribute='WIND', type='Insect', level=5, atk=2100, defense=2000, accent='#ffb347', range='ranged',
            lore='It has been praying since the third dynasty. Nobody knows what for, but the reeds bow when it is about to finish.')
 m.bone('root', (0, 0, 0), (0, 0, .3)); m.bone('body', (0, .35, 1.10), (0, .0, 1.16), 'root')
 m.bone('chest', (0, .0, 1.16), (0, -.36, 1.92), 'body'); m.bone('head', (0, -.36, 1.92), (0, -.50, 2.30), 'chest')
 ab = m.chain('ab', [(0, .35, 1.10), (0, .80, .98), (0, 1.30, .78)], 'body')
 
 
-def belly(t):                                                               # below, sandstone plates; above, hidden by the robe, lapis
-    lapis(t, .55 + .3 * t.n[:, 2])
-    b = t.soft(-t.n[:, 2] + .05); f = (t.s / .155) % 1
-    t.paint(t.ramp(f, [(0, SAND0), (.25, SAND1), (1, SAND2)]), b); t.raise_(.010, f * b)
-    gold(t, t.soft((t.q - .93) * t.L))
+def belly(t):
+    f = t.q * 8; f = f - np.floor(f); enamel(t, .20 + .34 * np.clip(t.n[:, 2], 0, 1) + .22 * f); t.raise_(.018, f)
+    t.shade(.8, t.soft(.014 - np.minimum(f, 1 - f) * t.L / 8), INK); gold(t, t.soft(.006 - np.abs(1 - f - .12) * t.L / 8), v=.35 + 0 * f)
 
 
-m.ringed([(0, -.02, 1.14), (0, .22, 1.13), (0, .55, 1.06), (0, .95, .92), (0, 1.28, .76), (0, 1.44, .66)], [(.14, .15), (.225, .225), (.285, .265), (.245, .225), (.125, .115), (.01, .01)], belly, ['body'] + ab, 30, 6)
+m.ringed([(0, -.02, 1.14), (0, .22, 1.13), (0, .55, 1.06), (0, .95, .92), (0, 1.32, .76), (0, 1.56, .64)], [(.13, .14), (.20, .20), (.25, .23), (.22, .20), (.13, .12), (.01, .01)], belly, ['body'] + ab, 30, 7)
 
 
-def stem(t):                                                                # the long breast: calm lapis, linen bands wound round its foot, the collar on top
-    lapis(t, .35 + .6 * t.q)
-    w = t.soft((.46 - t.q) * t.L); u = (t.s + .05 * np.sin(np.arctan2(t.x, t.y))) / .115; f = u - np.floor(u)
-    t.paint(t.ramp(f, [(0, '#caa676'), (.2, LINEN), (1, '#fff8e8')]), w); t.raise_(.009, f * w)
-    ridge(t, (t.q - .47) * t.L, .034, .010)
-    v = (.985 - t.q) * t.L; t.r = np.hypot(t.x, t.y)
-    collar(t, np.arctan2(t.x, t.y), np.clip(v, .001, .379), .38, t.soft(np.minimum(v, .38 - v)), n=26)
+def stem(t):                                                                # the long neck shield, keeled, wider where the arms begin
+    a = np.arctan2(t.x, t.y); enamel(t, .30 + .30 * t.q + .22 * np.cos(a))
+    k = t.soft(.012 - np.abs(t.x)) * (t.y > 0); t.light(.5, k, '#7fd0d2'); t.raise_(.012, k)
 
 
-m.ringed([(0, .10, 1.06), (0, -.08, 1.28), (0, -.20, 1.55), (0, -.32, 1.82), (0, -.42, 2.04), (0, -.46, 2.14)], [(.19, .18), (.165, .155), (.135, .125), (.175, .155), (.165, .150), (.09, .09)], stem, ['body', 'chest'], 28, 7, up=(0, 1, 0))
-m.helm((0, -.50, 2.28), .80, 'head', w=1.10, ml=.88, drop=.50, horn=1.1, rise=.75, tips=[(.52, .20, .78), (.40, .26, 1.42)], jaws=.30, spread_=.45, crest=.24, feel=1.0)
-for k, q in (('b', [(.14, .02, 1.10), (.66, -.30, 1.46), (.92, -.52, .62), (1.02, -.66, .0)]), ('c', [(.16, .28, 1.08), (.66, .46, .96), (.98, .90, .46), (1.12, 1.10, .0)])):
-    m.leg(k, q, (.080, .068, .050, .018), sides=14, bandat=.42)
+m.ringed([(0, .10, 1.06), (0, -.08, 1.28), (0, -.20, 1.55), (0, -.32, 1.82), (0, -.42, 2.04), (0, -.46, 2.14)], [(.17, .16), (.135, .125), (.115, .105), (.165, .140), (.130, .120), (.06, .06)], stem, ['body', 'chest'], 26, 7, up=(0, 1, 0))
+# ---- the head: a small triangle, two great dark eyes at its corners, thin feelers
+HC = A(0, -.52, 2.24)
+hd = beast([ball((.25, .12, .115), 26, 16).move(*(HC + A(0, 0, .04))), ball((.095, .10, .20), 18, 12).rot(-24, 0, 0).move(*(HC + A(0, -.07, -.12)))], .018, 5, 1800)
+m.add(hd.brush(lambda t: (enamel(t, .46 + .34 * t.n[:, 2]), t.shade(.7, t.soft(.007 - np.abs(t.wz - HC[2] + .17)), INK))).tile('lacquer', plain=True), 'head')
+for sx in (1, -1):
+    eb = ball((.095, .115, .135), 20, 14).rot(0, sx * 24, 0).move(*(HC + A(sx * .225, -.03, .075)))
+    m.add(eb.use('gem').grad('#0a1020', '#2a6a78', lo=HC[2] - .08, hi=HC[2] + .22), 'head')
+    m.add(tube([HC + A(sx * .05, -.09, .12), HC + A(sx * .16, -.34, .44), HC + A(sx * .38, -.44, .72), HC + A(sx * .74, -.36, .84)], [.015, .012, .009, .002], 7, 6, sharp=180).paint('#8a6030').use('bone').surface('smooth'), 'head')
+for k, q in (('b', [(.12, .02, 1.10), (.62, -.32, 1.52), (.94, -.56, .34), (1.06, -.76, .0)]), ('c', [(.14, .28, 1.08), (.64, .50, 1.40), (1.02, .98, .34), (1.18, 1.24, .0)])):
+    shank(m, k, q, .072, teeth=(.5, .8), long=.7)
 
-# ---- the arms: coxa, a thick banded fore-arm, and the sickle that folds against it like a raptor's claw
-Q = [A(.15, -.30, 1.88), A(.62, -.52, 1.46), A(.66, -1.02, 2.06)]
+# ---- the arms: a slim upper arm, a thorned fore-arm, and the sickle: the largest thing on it
+Q = [A(.13, -.30, 1.88), A(.62, -.52, 1.46), A(.66, -1.02, 2.06)]
 for sx, d in ((1, '.L'), (-1, '.R')):
     f = A(sx, 1, 1); m.bone('uarm' + d, Q[0] * f, Q[1] * f, 'chest'); m.bone('crook' + d, Q[1] * f, Q[2] * f, 'uarm' + d); m.bone('edge' + d, Q[2] * f, (Q[2] + A(0, -.3, .5)) * f, 'crook' + d)
-ck = tube([Q[0], Q[0] * .5 + Q[1] * .5, Q[1], Q[1] * .72 + Q[2] * .28, Q[1] * .35 + Q[2] * .65, Q[2]], [.085, .11, .088, .150, .135, .085], 20, 6, sharp=180); CL = ck.p0[:, 2].max()
+chit = lambda t: enamel(t, .42 + .36 * t.n[:, 2])
+m.add(tube([Q[0], Q[0] * .5 + Q[1] * .5, Q[1]], [.085, .125, .080], 14, 5, sharp=180).paint('#ffffff').use('bone').surface('smooth').brush(chit), 'uarm.L', mirror=True)
+m.add(tube([Q[1], Q[1] * .65 + Q[2] * .35, Q[2]], [.080, .150, .085], 16, 6, sharp=180).paint('#ffffff').use('bone').surface('smooth').brush(chit), 'crook.L', mirror=True)
+for u in (.25, .45, .65, .85):
+    b = Q[1] * (1 - u) + Q[2] * u; m.add(tube([b, b + A(0, -.10, .13), b + A(0, -.13, .24)], [.050, .032, .002], 7, 2, sharp=180).paint(NIGHT).use('bone').surface('smooth'), 'crook.L', mirror=True)
+BP = spline(np.array([(.66, -.94, 1.94), (.72, -.96, 2.52), (.75, -1.20, 3.06), (.74, -1.72, 3.32), (.68, -2.30, 3.14), (.62, -2.66, 2.56)]), 8)
+BW = np.interp(np.linspace(0, 1, len(BP)), np.linspace(0, 1, 6), [.10, .20, .25, .22, .13, .004])
+BT, BS, BN = frame_along(BP, (1, 0, .05))
+if np.sum(BS * np.gradient(BT, axis=0)) < 0:
+    BS = -BS
+bs = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(BP, axis=0), axis=1))]); BLN = bs[-1]
+ks = np.array([-1, -.6, -.1, .5, 1.])
+bl = sheet(np.stack([BP + BS * (BW * k)[:, None] for k in ks], 1), np.stack([np.stack([BW * k, bs], 1) for k in ks], 1), np.outer(np.clip(BW / BW.max() * 1.5, .03, 1), np.array([.4, .95, 1, .6, .10]) * .085), 'bone')
 
 
-def forearm(t):                                                             # stripes at one place only: the thick fore-arm, blue and gold like a king's crook
-    s = t.z; lapis(t, .5 + .3 * s / CL); e = .66
-    st = t.soft(s - e - .10) * t.soft(CL - .14 - s); f = np.abs(((s - e) / .165) % 1 - .5); g = t.soft((f - .27) * .165) * st; gold(t, g); t.raise_(.010, g)
-    c = t.soft(.065 - np.abs(s - e)); gold(t, c); t.raise_(.012, c); gold(t, t.soft(s - CL + .10))
+def blade(t):                                                               # knapped black glass, brighter towards the edge, one line of gold on its back
+    w = np.interp(t.z, bs, BW); obsidian(t, .34 + .30 * t.x / np.maximum(w, .02))
+    ridge(t, t.x + w * .72, .020, .008, t.soft(BLN * .86 - t.z))
+    t.paint('#ff9a2e', smoothstep(t.x / np.maximum(w, .02), .40, .95) * .85)
 
 
-m.add(ck.paint('#ffffff').use('bone').surface('smooth').brush(forearm), bones=['uarm.L', 'crook.L'], power=9, mirror=True)
-sickle(m, [(.66, -.98, 2.02), (.72, -1.02, 2.46), (.74, -1.24, 2.86), (.72, -1.66, 3.02), (.66, -2.10, 2.86), (.60, -2.36, 2.48)], [.11, .17, .19, .16, .10, .004], (1, 0, .05), 'edge.L', mirror=True, thick=.075)
-for o_, d_, n_, L_, W_, b_ in (((.10, -.26, 1.98), (.95, .45, .35), (0, -.2, 1), .88, .62, 34), ((.14, -.24, 1.80), (1, .45, -.10), (.4, -.2, .9), .72, .52, 32)):
-    plate_(m, o_, d_, n_, L_, W_, 'chest', bend=b_, curl=24, mirror=True, thick=.040, stone_=REDS if L_ > .8 else None)
+m.add(bl.brush(blade).tile('lacquer', plain=True), 'edge.L', mirror=True)
+ep = BP + BS * (BW * 1.0)[:, None]
+eg = tube(ep[3:], np.interp(np.linspace(0, 1, len(ep) - 3), [0, .12, .8, 1], [.004, .026, .020, .003]), 8, 1, sharp=180); eg.col[:, :3] = rgb('#ffd98a')
+m.add(eg.use('glow:#ffb347'), 'edge.L', mirror=True)
 
 
-# ---- the robe: two long wing cases of linen white with one column of signs each, wide enough to be a mantle
+# ---- the wing cases: two long dark leaves along the back
 def robe(t):
-    e = np.minimum(np.minimum(t.v, t.end - t.v), np.minimum(t.u, t.WL - t.u))
-    t.paint(t.ramp(t.v / 1.6, [(0, '#fff8e8'), (.6, LINEN), (1, '#e0c08c')]))
-    pleats(t, t.u, .115, t.soft(t.v - .30) * t.soft(t.end - .34 - t.v), .008)
-    plumage(t, t.u, -t.v, .135, 1.3, t.soft(.30 - t.v), rows=[BLUES, GREENS, BLUES])
-    ridge(t, t.v - .30, .030, .010)
-    c = t.u - t.WL * .50; column(t, c, -t.v, .205, t.soft(t.v - .30) * t.soft(t.end - .34 - t.v), '#ffe9b8', LAP, 6, .175)
-    h = t.soft(t.v - t.end + .33); quills(t, t.u, t.v, t.WL / 5, t.end - .33, t.end, h, BLUES, REDS)
-    ridge(t, t.v - t.end + .33, .030, .010)
-    g = t.soft(.032 - e); gold(t, g); t.raise_(.008, g); t.shade(.45, t.back, '#6a2a3a')
+    e = np.minimum(np.minimum(t.v, t.end - t.v), np.minimum(t.u, t.WL - t.u)); f = t.v / np.maximum(t.end, .1)
+    enamel(t, .78 - .50 * f + .10 * t.noise(.4, 3, 2), .8)
+    mid = t.soft(.010 - np.abs(t.u - t.WL * .46)); d = (t.v - np.abs(t.u - t.WL * .46) * 1.3) / .125; d = np.abs(d - np.floor(d) - .5)
+    ve = np.maximum(mid, t.soft(.006 - (.5 - d) * .125)); t.shade(.6, ve, INK); t.raise_(.007, ve)
+    g = t.soft(.014 - e); gold(t, g, v=.45 + 0 * f); t.raise_(.006, g); t.paint('#7a4a22', t.back * .8)
 
 
-m.wing('case', [(.03, .02, 1.40), (.24, .04, 1.43), (.46, .12, 1.30), (.58, .24, 1.10)], (0, 6, 12, 20), (1.62, 1.78, 1.66, 1.30), 0, robe, down=(0, .93, -.30), split=.6, curve=.17, nv=12, thick=.026)
+m.wing('case', [(.03, .02, 1.40), (.20, .04, 1.42), (.36, .12, 1.33), (.46, .24, 1.18)], (0, 3, 6, 10), (1.62, 1.86, 1.74, 1.30), 0, robe, down=(0, .93, -.30), split=.6, curve=.15, nv=12, thick=.026)
 
 # ---------------------------------------------------------------- effects
 for i in range(3):
@@ -115,4 +124,4 @@ for i in range(2):
 m.clip('summon', SUM, merged({0: BOWED, 15: BOWED, 35: OPEN, 48: OPEN}, fx), wave=[sway])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=48, yaw=46, pitch=-9, zoom=1.24), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='summon', frame=48, yaw=46, pitch=-6, zoom=1.10), ao=0 if '--draft' in sys.argv else .5)

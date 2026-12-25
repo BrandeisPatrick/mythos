@@ -1,55 +1,55 @@
 {
   "slug": "kernelith",
-  "name": "Kernelith, the Wall That Bites",
+  "name": "Kernelith, the Head in the Press",
   "deck": "Puppet",
   "attribute": "EARTH",
   "type": "Machine",
-  "level": 7,
-  "atk": 2500,
-  "defense": 3000,
+  "level": 6,
+  "atk": 2200,
+  "defense": 2700,
   "range": "melee",
-  "reach": 3.6,
-  "accent": "#ffc870",
-  "lore": "It was built to guard a toy town and to crack one nut on each feast day. The town is long lost. It has not been told that everything else is not a nut.",
+  "reach": 3.5,
+  "accent": "#c86aff",
+  "lore": "It was built to crack nuts for a king who had no teeth. When the nuts were gone, it asked for something else, very politely, by turning the wheel a little.",
   "model": "kernelith.glb",
   "art": "kernelith_art.png",
-  "tris": 28500,
-  "bones": 27,
+  "tris": 38602,
+  "bones": 30,
   "size": [
-    3.55,
-    2.46,
-    4.45
+    2.44,
+    1.58,
+    5.15
   ],
   "min": [
-    -1.76,
-    -0.88,
-    0.01
+    -1.38,
+    -0.73,
+    -0.0
   ],
   "max": [
-    1.78,
-    1.58,
-    4.46
+    1.05,
+    0.85,
+    5.15
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 4.267,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.667,
       "loop": false,
-      "hit": 0.967
+      "hit": 0.933
     },
     "defend": {
-      "seconds": 2.4,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.567,
+        0.533,
         1.533
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.933,
       "loop": false
     },
     "hit": {
