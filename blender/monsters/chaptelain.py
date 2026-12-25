@@ -1,197 +1,272 @@
-"""Chaptelain, Knight of the Opening Page: a figure folded from one sheet, still fastened to the page it stands on. Pleated tabard, a sharp folded helm, for a shield
-the cover of another book, for a lance a rolled leaf with a nib of gilt (decks/magician.py)."""
+"""Chaptelain, Knight of the Opening Page: a suit of armour folded from paper, and nobody in it. It kneels on one great leaf, holds a lance three times as long as itself
+is wide, and light falls out of the only slit in its helm. A mantle of pages lies behind it on the floor (decks/magician.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
-m = Book('chaptelain', 'Chaptelain, Knight of the Opening Page', attribute='LIGHT', type='Warrior', level=4, atk=1600, defense=1700, range='melee', reach=3.6, role='small', accent='#ffe08e',
-         lore='He dies in the third chapter, and he has read ahead. Every reader is therefore asked, with great courtesy and a lowered lance, to stay a little longer with the second.')
-BW, BD, BH, OY = .66, .50, .13, .08
-m.bone('book', (0, OY, 0), (0, OY, .3), 'root')
-m.bone('hip', (0, OY, .20), (0, OY, .80), 'book')
-m.bone('chest', (0, OY, .82), (0, OY, 1.24), 'hip')
-m.bone('head', (0, OY - .02, 1.30), (0, OY - .02, 1.65), 'chest')
-SH, EL, WR = A(.27, OY, 1.20), A(.46, OY + .02, .98), A(.50, OY - .24, .92)
-m.bone('upper.L', SH, EL, 'chest'); m.bone('fore.L', EL, WR, 'upper.L'); m.bone('hand.L', WR, WR + A(0, -.14, 0), 'fore.L')
-m.mirror_bones()
-m.bone('plume1', (0, OY + .10, 1.74), (0, OY + .34, 1.92), 'head'); m.bone('plume2', (0, OY + .34, 1.92), (0, OY + .62, 1.78), 'plume1')
+m = Book('chaptelain', 'Chaptelain, Knight of the Opening Page', attribute='LIGHT', type='Warrior', level=4, atk=1600, defense=1700, range='melee', reach=3.8, role='small', accent='#ffe08e',
+         lore='There was never anyone inside. The page was folded once, then forty times more, and when the last crease was pressed flat the armour went down on one knee, as armour does when it has finally been given an order.')
+m.budget = 45000
+V0_, V1_, V2_, V3_, V4_ = '#120a26', '#27144f', '#452788', '#7549bd', '#a884e6'
+LY = .05                                                                    # the leaf it kneels on
+HIP, CH, NK, HB = A(0, .10, .84), A(0, .02, 1.22), A(0, -.05, 1.60), A(0, -.10, 1.80)
+LEG = {'.L': (A(.17, .08, .84), A(.26, -.50, .94), A(.27, -.42, .20), A(.28, -.74, .10)), '.R': (A(-.17, .12, .82), A(-.26, -.10, .24), A(-.27, .54, .20), A(-.28, .74, .10))}
+ARM = {'.L': (A(.37, .0, 1.50), A(.56, -.14, 1.20), A(.33, -.50, 1.14)), '.R': (A(-.37, .0, 1.50), A(-.66, .22, 1.26), A(-.56, -.16, 1.12))}
+LD = unit(A(0, -.66, .75)); LG = ARM['.R'][2] + A(-.02, -.07, -.02)                  # the lance: direction, and where the hand holds it
+m.bone('leaf', (0, 0, 0), (0, 0, .2), 'root')
+m.bone('suit', (0, 0, LY), (0, 0, LY + .3), 'root')
+m.bone('hips', HIP, CH, 'suit'); m.bone('chest', CH, NK, 'hips'); m.bone('head', NK, HB + UP * .2, 'chest')
+for s in ('.L', '.R'):
+    a, b, c, d = LEG[s]
+    m.bone('thigh' + s, a, b, 'hips'); m.bone('shin' + s, b, c, 'thigh' + s); m.bone('foot' + s, c, d, 'shin' + s)
+    a, b, c = ARM[s]
+    m.bone('upper' + s, a, b, 'chest'); m.bone('fore' + s, b, c, 'upper' + s); m.bone('hand' + s, c, c + unit(c - b) * .15, 'fore' + s)
+m.bone('lance', LG, LG + LD * .5, 'suit')
 
 
-def spread_(t):
-    u, v = t.x, -t.y; side = np.abs(t.n[:, 2]) < .5; f = (~side) * 1.0
-    leaf_(t, 1 - .6 * smoothstep(np.abs(u), .20, 0))
-    script(t, u, v, f * t.soft(.23 - np.abs(np.abs(u) - .36)) * t.soft(BD - .07 - np.abs(v)) * (1 - (u < 0) * (v > .12) * 1.0), .085, .72, 9)
-    initial(t, u, v, -.46, .27, .25, f); edges(t, t.z, side * 1.0, .036)
+# ---------------------------------------------------------------- paper that has been folded: plain faces, each a tone of its own, a gilt edge at the end of every plate
+def plate_(c=(V1_, V2_, V3_), ends=(1, 1), n=6, mark=False):
+    def fn(t):
+        L = t.z.max(); v = t.z / L; a = np.arctan2(t.x, t.y); f = np.floor((a / (2 * pi) * n)) % 2
+        t.paint(t.ramp(v, [(0, c[0]), (.5, c[1]), (1, c[2])])).shade(.42, t.hollow, V0_).shade(.20, f, V0_).light(.10, 1 - f, '#d8c0ff')
+        if ends[0]:
+            gilt(t, t.soft(.030 - t.z))
+        if ends[1]:
+            gilt(t, t.soft(t.z - L + .030))
+        x = (a / (2 * pi) * n) % 1; r = np.hypot(t.x, t.y)
+        t.paint(V4_, t.soft(.008 - np.minimum(x, 1 - x) * 2 * pi / n * r) * .7)     # the creases, worn pale
+    return fn
 
 
-def boards_(t):
-    board(t, t.x, -t.y, BW + .06, BD + .06, None, 1.0); gilt(t, t.soft(np.abs(t.x) + np.abs(t.y) - BW - BD + .05), .008)
+def fold_tube(P, R, bone_, art, n=6, up=(0, 1, 0), sharp=14):
+    g = tube(P, R, n, 1, cap='flat', up=up, sharp=sharp).use('cloth')
+    m.add(g.brush(art), bone_)
+    return g
 
 
-g = block((2 * BW + .12, 2 * BD + .12, .055), bevel=.018, seg=2).use('bone'); g.p0, g.sharp = g.v.copy(), 180
-m.add(g.move(0, OY, .030).brush(boards_), 'book')
-m.add(pages(BW, BD, BH, .42, 16).move(0, OY, .057).brush(spread_), 'book')
-# ---- the tabard: one pleated cone, glued to the page
-NP = 14
-a = np.linspace(0, 2 * pi, NP * 2, endpoint=False); zz = np.where(np.arange(NP * 2) % 2, 1.0, .80)
+def kite(o, d, nrm, L, W, bone_, c=(V1_, V2_, V3_), ridge=.09, wide=.42, back=.02, leafy=False):
+    """One folded plate: a long kite with a ridge down its middle. o root, d where it points, nrm its outer side."""
+    d = unit(d); nrm = unit(np.asarray(nrm, float) - d * (d @ np.asarray(nrm, float))); s = np.cross(d, nrm)
+    pt = lambda x, y, z: np.asarray(o, float) + s * x * W + nrm * y * L + d * z * L
+    top = [pt(0, ridge * .5, 0), pt(-.24, 0, 0), pt(-.5, 0, wide), pt(0, -ridge * .4, 1), pt(.5, 0, wide), pt(.24, 0, 0), pt(0, ridge, wide)]
+    bot = [p - nrm * (back + .01 * (i == 6)) for i, p in enumerate(top)]
+    F = [(0, 1, 6), (1, 2, 6), (2, 3, 6), (3, 4, 6), (4, 5, 6), (5, 0, 6)]
+    fl = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 0)]
+    V_ = np.array(top + bot)
+    g = Geo(V_, F + [tuple(i + 7 for i in f[::-1]) for f in F] + [(a, a + 7, b + 7, b) for a, b in fl], mat='cloth', sharp=14)
+    if g.normals()[6] @ nrm < 0:
+        g.f = [f[::-1] for f in g.f]
+    q = [(0, 0), (-.24, 0), (-.5, wide), (0, 1), (.5, wide), (.24, 0), (0, wide)]
+    g.p0 = np.array([(x * W, i, z * L) for i in (0, 1) for x, z in q])
+
+    def fn(t):
+        z = t.z / L; w = np.interp(z, [0, wide, 1], [.24, .5, 0]) * W; e = w - np.abs(t.x); out = t.y < .5
+        if leafy:
+            leaf_(t, .4 + .6 * z); script(t, t.x, -t.z, out * t.soft(e - .06) * (z > .12) * (z < .8), .085, .7, 3)
+        else:
+            t.paint(t.ramp(z, [(0, c[0]), (.5, c[1]), (1, c[2])]))
+        t.shade(.24, (t.x > 0) * out, V0_).shade(.35, t.hollow, V0_); t.paint(V1_ if not leafy else C1, 1.0 * ~out)
+        gilt(t, t.soft(.020 + .012 * W - e * .8) * out); t.paint(V4_, t.soft(.007 - np.abs(t.x)) * out * .8)
+    m.add(g.brush(fn), bone_)
 
 
-def tab(o):
-    R = []
-    for q in np.linspace(0, 1, 7):
-        r = np.interp(q, [0, .35, 1], [.42, .30, .185]); zg = 1 + (zz - 1) * np.interp(q, [0, 1], [1, .35])
-        R.append(np.stack([(r * zg - o) * sin(a) * 1.08, OY - (r * zg - o) * cos(a) * .88, 0 * a + .195 + .68 * q], 1))
-    return np.array(R)
+# legs and feet
+for s, q in (('.L', 1), ('.R', -1)):
+    h, k, a, t_ = LEG[s]
+    fold_tube([h, h + (k - h) * .30, k - (k - h) * .10], [.135, .170, .118], 'thigh' + s, plate_(), up=(1, 0, 0))
+    fold_tube([k + (a - k) * .04, k + (a - k) * .34, a + (a - k) * .02], [.118, .150, .088], 'shin' + s, plate_((V3_, V2_, V1_)), up=(1, 0, 0))
+    kd = unit(unit(k - h) + unit(k - a)); m_ = unit(np.cross(k - h, a - k))
+    kite(k + kd * .06 - unit(a - k) * .16, unit(a - k) + kd * .16, kd, .46, .30, 'shin' + s, (V2_, V3_, V4_), .10, .36)
+    f = unit((t_ - a) * [1, 1, 0])
+    fold_tube([a - f * .07 + UP * .02, a + f * .10 - UP * .03, a + f * .26 - UP * (.075 if s == '.L' else .06), a + f * .44 - UP * (.115 if s == '.L' else .08)], [(.095, .10), (.105, .09), (.085, .055), (.010, .010)], 'foot' + s, plate_((V1_, V2_, V3_), (1, 0)), up=(0, 0, 1))
+# trunk
+fold_tube([A(0, .11, .76), A(0, .10, .90), A(0, .07, 1.02)], [(.225, .185), (.215, .17), (.165, .135)], 'hips', plate_((V1_, V1_, V2_), (0, 0), 8), 8, (0, -1, 0))
+SEC = [(sin(a), cos(a)) for a in np.arange(8) * pi / 4 + pi / 8]
 
 
-def tabard(t):
-    a_ = np.arctan2(t.wx, -(t.wy - OY)); z = t.wz; q = (z - .195) / .68
-    pl = np.floor((a_ / (2 * pi) * NP * 2 + .0)) % 2
-    k = np.floor(a_ / (2 * pi) * NP + .5) % 2
-    t.paint(t.ramp(q, [(0, D0), (.4, D1), (1, D2)])); leaf_k = k * 1.0
-    t.paint(t.ramp(q, [(0, C0), (.4, C1), (1, C2)]), leaf_k)
-    t.shade(.30, pl, '#5a2a5a'); script(t, a_ * .35, z, leaf_k * (q > .16) * (q < .80), .080, .6, 5)
-    gilt(t, t.band(q, .07, .050) * .9); gilt(t, t.band(q, .96, .05))
-    star_sign(t, t.wx, z - .56, .10, (t.wy < OY) * 1.0)
-    t.paint(R1, inner(t, (0, OY)) * 1.0)
+def cuirass(t):
+    plate_((V1_, V2_, V3_), (1, 1), 8)(t)
+    star_sign(t, t.wx, t.wz - 1.33, .135, (t.n[:, 1] < -.2) * 1.0)
 
 
-m.add(sheet(tab(0), tab(.012), True).brush(tabard), 'hip')
-
-
-# ---- cuirass, shoulders and helm: a few folds each
-def armour(t):
-    z = t.z
-    t.paint(t.ramp(z, [(-.26, D1), (.0, D2), (.22, '#9a66e0')])).shade(.45, t.hollow, INKV)
-    t.shade(.12, (t.n[:, 0] > 0) * 1.0, INKV)
-    gilt(t, t.band(z, -.215, .030)); star_sign(t, t.x, z - .02, .125, (t.y < 0) * 1.0); star_sign(t, t.x, z - .04, .15, (t.y > 0) * 1.0)
-    gilt(t, t.band(np.abs(t.x) - .62 * (.30 - z) * 0 - .215, 0, .018) * (z < .16))
-
-
-PT = dict(neck=(.075, -.03, .24), nb=(.075, .10, .25), sh=(.285, .01, .20), pit=(.225, .02, -.02), wf=(.13, -.075, -.24), wb=(.13, .11, -.24), keel=(0, -.20, .03), kt=(0, -.09, .22), kw=(0, -.11, -.24), bk=(0, .17, .06), bw=(0, .12, -.24), bt=(0, .11, .25))
-FC = ['kt keel sh', 'kt sh neck', 'keel pit sh', 'keel wf pit', 'keel kw wf', 'pit wf wb', 'pit wb bk', 'pit bk sh', 'sh bk nb', 'nb bk bt', 'bk wb bw', "neck sh nb", "kt neck nb", "kt nb bt", "kw bw wf", "wf bw wb"]
-g = poly(PT, FC); g.p0 = g.v.copy()
-m.add(g.move(0, OY, 1.06).use('cloth').brush(armour), 'chest')
-HB = A(0, OY - .02, 1.50)
-HP = dict(tip=(0, -.29, -.045), brow=(0, -.17, .075), top=(0, -.03, .215), back=(0, .17, .10), nape=(0, .13, -.14), eye_=(.115, -.10, .055), ear=(.150, .02, .02), jaw=(.085, -.10, -.135), chin=(0, -.21, -.115), crownb=(.075, .10, .15), low=(.095, .07, -.145), sl=(.125, -.085, -.005), nose=(0, -.225, .012))
-HF = ['brow top eye_', 'top crownb eye_', 'eye_ crownb ear', 'top back crownb', 'crownb back ear', 'ear back low', 'back nape low', 'brow eye_ sl', 'brow sl nose', 'sl ear jaw', 'eye_ ear sl', 'nose sl jaw', 'nose jaw tip', 'tip jaw chin', 'ear low jaw', "chin jaw low", "chin low nape"]
-g = poly(HP, HF); g.p0 = g.v.copy()
+g = tube([A(0, .06, 1.00), A(0, .02, 1.16), A(0, -.03, 1.38), A(0, -.03, 1.52), A(0, -.05, 1.62)], [(.175, .145), (.225, .180), (.345, .225), (.315, .185), (.125, .115)], 8, 1, cap='flat', up=(0, -1, 0), sharp=14).use('cloth')
+m.add(g.brush(cuirass), 'chest')
+for i, a in enumerate((0, 58, -58, 122, -122)):                              # the skirt: folded leaves, print turned outwards on every second one
+    r = math.radians(a); n = A(sin(r), -cos(r), 0)
+    kite(A(0, .10, .92) + n * [.19, .155, 1], n * (.62 if abs(a) < 90 else .50) + A(0, 0, -1), n + UP * .4, .56 if a else .62, .36, 'hips', (V1_, V2_, V3_), .07, .45, leafy=(a != 0 and abs(a) < 90))
+# shoulders: two wings of paper on each side, sweeping up and back
+for s, q in (('.L', 1), ('.R', -1)):
+    S0 = ARM[s][0]
+    kite(S0 + A(-q * .13, .0, .06), A(q * 1, .30, .52), A(-q * .35, -.55, .9), .78, .50, 'chest', (V2_, V3_, V4_), .10, .40)
+    kite(S0 + A(-q * .04, .0, -.05), A(q * .80, .12, -.62), A(q * .5, -.55, .55), .46, .32, 'upper' + s, (V1_, V1_, V2_), .10, .42)
+    a, b, c = ARM[s]
+    fold_tube([a + (b - a) * .10, a + (b - a) * .55, b - (b - a) * .02], [.085, .100, .072], 'upper' + s, plate_((V1_, V2_, V2_)))
+    fold_tube([b + (c - b) * .02, b + (c - b) * .40, c - (c - b) * .06], [.074, .112, .078], 'fore' + s, plate_((V3_, V2_, V1_)))
+    e = unit(unit(b - a) + unit(b - c)); kite(b + e * .04 + unit(c - b) * .12, -unit(c - b) + e * .35, e, .34, .20, 'fore' + s, (V2_, V3_, V4_), .10, .36)
+    d = unit(c - b) if s == '.R' else unit(A(-.05, -.7, -.62))
+    fold_tube([c - d * .07, c + d * .04, c + d * .15, c + d * (.17 if s == '.R' else .27)], [(.068, .062), (.090, .075), (.082, .070), (.040, .040)], 'hand' + s, plate_((V1_, V2_, V3_), (1, 0)))
+# ---------------------------------------------------------------- the helm: two sheets that do not quite meet, light in between
+HP = dict(f1=(.020, -.215, -.19), f2=(.024, -.255, .06), f3=(.020, -.150, .30), ap=(0, .03, .47), tm=(.180, -.02, .08), ck=(.150, -.02, -.19), bt=(0, .20, .14), bk=(.085, .16, -.18), nt=(0, .19, -.19), hi=(.095, .03, .30))
+HF = ['f1 f2 ck', 'f2 tm ck', 'f2 f3 hi', 'f2 hi tm', 'f3 ap hi', 'hi ap bt', 'hi bt tm', 'tm bt bk', 'tm bk ck', "bt nt bk"]
+Rh = np.array(Euler((math.radians(13), 0, 0)).to_matrix())
+g = poly(HP, HF); g.p0 = g.v.copy(); g.sharp = 14
 
 
 def helm(t):
     x, y, z = np.abs(t.x), t.y, t.z
-    t.paint(t.ramp(z, [(-.15, C0), (.0, C1), (.2, C2)])).shade(.45, t.hollow, D0).shade(.10, (t.x > 0) * 1.0, D1)
-    sd = smoothstep(np.abs(t.n[:, 0]), .05, .2)
-    sl = z - .028 + .10 * (y + .10)
-    t.paint(INKV, t.soft(.030 - np.abs(sl)) * t.soft(-y - .03) * (z > -.05))
-    gilt(t, t.band(sl, .044, .018) * t.soft(-y + .02)); gilt(t, t.band(sl, -.044, .018) * t.soft(-y + .02))
-    for i in range(3):
-        t.paint(INKV, stroke(t, [(-.20 + .035 * i, -.045), (-.185 + .035 * i, -.095)], .016, (y, z, sd), dry=0, taper=.8))
-    t.paint(D2, t.soft(y - .04 + .3 * np.abs(z - .05))); gilt(t, t.band(y - .04 + .3 * np.abs(z - .05), 0, .020)); gilt(t, t.soft(.014 - x) * (t.n[:, 2] > .1))
+    t.paint(t.ramp(z, [(-.19, V2_), (.08, V3_), (.45, '#c2a4f2')])).shade(.38, t.hollow, V0_).shade(.16, (t.x > 0) * 1.0, V0_)
+    fr_ = t.soft(-y - .06)
+    gilt(t, t.soft(.050 - x) * fr_ * (z < .32)); gilt(t, t.soft(-.155 - z)); gilt(t, t.band(z - .06 + .5 * (y + .25), .0, .022) * smoothstep(np.abs(t.n[:, 0]), .1, .3) * (y < -.02))
+    for i in range(4):                                                       # breaths, cut with a knife
+        t.paint(V0_, t.soft(.009 - np.abs(z + .035 + .035 * i + .35 * (x - .10))) * t.soft(.030 - np.abs(x - .095)) * fr_)
 
 
-m.add(g.move(*HB).use('cloth').brush(helm), 'head')
-for q in (1, -1):
-    m.add(eye(.040, .20, iris=.92).rot(0, 0, q * 46).move(*(HB + A(q * .082, -.128, .036))), 'head')
-P = spline(np.array([HB + A(0, .06, .18), HB + A(0, .20, .40), HB + A(0, .46, .44), HB + A(0, .72, .22), HB + A(0, .82, .02)]), 6); k = np.linspace(0, 1, len(P))
-g = sweep(P, A(0, .3, 1), .105 * np.interp(k, [0, .2, .7, 1], [.25, .9, 1, .05]), .010, .25, 12).use('cloth')
+g.v = g.v @ Rh.T
+m.add(g.move(*HB).brush(helm), 'head')
+g = block((.10, .05, .46), bevel=.01, seg=1).move(0, -.170, .04).use('glow:#ffe08a'); g.v = g.v @ Rh.T
+m.add(g.move(*HB).brush(lambda t: t.paint(t.ramp(t.wz, [(1.62, '#ffb84a'), (1.84, '#fff6cc'), (2.0, '#ffc85a')]))), 'head')
+fold_tube([HB + A(0, .02, -.30), HB + A(0, .0, -.12)], [.10, .115], 'head', plate_((V0_, V0_, V1_), (0, 0)), 8)
+for i, (a, L) in enumerate(((26, 1.05),)):                                     # the crest: one long page that sweeps back from the peak
+    r = math.radians(a)
+    kite(HB + Rh @ A(0, .04 + .05 * i, .40 - .10 * i), A(0, cos(r), sin(r)), A(0, -sin(r), cos(r)), L, .24, 'head', (V2_, V3_, V4_), .05, .42, .018)
+
+# ---------------------------------------------------------------- the lance
+g = tube([LG - LD * 1.32, LG - LD * .30, LG + LD * .30, LG + LD * 2.05], [.030, .040, .040, .026], 8, 3, sharp=40).use('cloth')
 
 
-def plume(t):
-    v = t.z / t.z.max()
-    t.paint(t.ramp(v, [(0, '#7a1a34'), (.4, R1), (1, '#f07a90')])); gilt(t, t.band(t.x, 0, .018))
-    t.shade(.35, smoothstep(np.abs((((t.z - np.abs(t.x) * .9) / .070) % 1) - .5) * 2, .70, .95), D0)
+def shaft(t):
+    a = np.arctan2(t.x, t.y) / (2 * pi); y = (t.z / .42 + a) % 1
+    t.paint(t.ramp(t.z / 3.9, [(0, V1_), (1, V3_)])); t.paint(C1, t.soft((.5 - np.abs(y - .5) - .24) * .42)); gilt(t, t.band(np.abs(y - .5) * .42, .26 * .42, .020))
 
 
-m.add(chain_w(m, g, ['head', 'plume1', 'plume2'], np.interp(g.t, [0, .15, 1], [0, 1, 3])).brush(plume))
-dia = [(1, 0), (.35, .8), (-.35, .8), (-1, 0), (-.35, -.8), (.35, -.8)]
+m.add(g.brush(shaft), 'lance')
+g = tube([LG + LD * .16, LG + LD * .22, LG + LD * .66], [.17, .185, .036], 8, 1, cap='flat', sharp=14).use('cloth'); m.add(g.brush(plate_((V1_, V2_, V3_), (1, 1), 8)), 'lance')
+g = tube([LG + LD * 1.92, LG + LD * 2.10, LG + LD * 2.92], [(.030, .030), (.105, .045), (.003, .003)], 4, 1, sharp=20).use('metal')
+m.add(g.brush(lambda t: (gilt(t, 1 + 0 * t.x, 0), t.light(.5, smoothstep(t.z, .5, 1.0)))), 'lance')
+RP = spline(np.array([LG + LD * 1.86, LG + LD * 1.80 + A(-.04, .18, -.10), LG + LD * 1.70 + A(-.16, .42, -.12), LG + LD * 1.62 + A(-.06, .68, -.26), LG + LD * 1.5 + A(-.18, .92, -.30)]), 6)
+rb = m.chain('rib', [RP[k] for k in (0, 6, 12, 18, 24)], 'lance')
+g = sweep(RP, A(1, .2, .4), .075 * np.interp(np.linspace(0, 1, len(RP)), [0, .1, .9, 1], [.35, 1, 1, .05]), .008, 0, 8).use('cloth')
+m.add(chain_w(m, g, rb, g.t * 4).brush(lambda t: (t.paint(t.ramp(t.z / t.z.max(), [(0, '#7a1a34'), (.3, R1), (1, '#e0485a')])), gilt(t, t.band(np.abs(t.x), .060, .012)))))
+
+# ---------------------------------------------------------------- the mantle: one pleated sheet, night outside, print inside
+CL = spline(np.array([(.12, 1.54), (.30, 1.36), (.50, .98), (.74, .52), (1.04, .17), (1.40, .10), (1.72, .085)]), 5); cv = np.linspace(0, 1, len(CL))
+cp = m.chain('cape', [A(0, np.interp(v, cv, CL[:, 0]), np.interp(v, cv, CL[:, 1])) for v in (0, .25, .5, .75, 1.0)], 'chest')
+NPL = 9
 
 
-def sleeve_(t):
-    v = t.z / t.z.max()
-    leaf_(t, .3 + .7 * v); t.shade(.16, (t.x > 0) * 1.0, D1); gilt(t, t.band(v, .06, .05)); gilt(t, t.band(v, .95, .05)); t.paint(D2, t.band(v, .5, .10)); gilt(t, t.band(v, .43, .015) + t.band(v, .57, .015))
+def mantle(u, v):
+    x = (u + 1) / 2 * NPL; zig = np.abs(x % 1 - .5) * 2 - .5
+    end = 1 - .17 * np.abs((x % 1) - .5) * 2
+    k = v * end
+    y, z = np.interp(k, cv, CL[:, 0]), np.interp(k, cv, CL[:, 1])
+    w = np.interp(k, [0, .12, .45, 1], [.32, .50, .92, 1.62])
+    amp = np.interp(k, [0, .3, .6, 1], [.02, .07, .10, .045])
+    ty, tz = np.interp(k, cv, np.gradient(CL[:, 0], cv)), np.interp(k, cv, np.gradient(CL[:, 1], cv)); n = np.hypot(ty, tz)
+    return np.stack([u * w, y - tz / n * zig * amp - .30 * u ** 2 * np.interp(k, [0, .5, 1], [.3, 1, .7]), np.maximum(z + ty / n * zig * amp + .02, .075)], -1)
 
 
-m.add(facet(chain_w(m, tube([SH + A(-.03, 0, 0), (SH + EL) / 2, EL], [.075, .080, .062], section=dia, res=1, sharp=180), ['upper.L'], 0).use('cloth')).brush(sleeve_), mirror=True)
-m.add(facet(chain_w(m, tube([EL, (EL + WR) / 2, WR + A(0, -.02, 0)], [.062, .082, .058], section=dia, res=1, sharp=180), ['fore.L'], 0).use('cloth')).brush(sleeve_), mirror=True)
-PD = poly(dict(t=(-.10, 0, .10), f=(.03, -.15, .045), b=(.03, .15, .045), o=(.17, -.05, -.10), o2=(.17, .05, -.10), u=(-.10, -.11, -.02), u2=(-.10, .11, -.02)), ['t f b', 'f o o2', 'f o2 b', 't u f', 't b u2', 'u o f', 'u2 b o2'], mirror=False); PD.p0 = PD.v.copy()
-m.add(PD.move(*(SH + A(.05, 0, .06))).use('cloth').brush(lambda t: (t.paint(t.ramp(t.z, [(-.1, D1), (.1, '#9a66e0')])), gilt(t, t.soft(t.x - .125)))), 'upper.L', mirror=True)
-m.add(ball((.062, .075, .062), 12, 8).move(*(WR + A(0, -.07, 0))).use('metal').brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'hand.L', mirror=True)
-# ---- shield: a cover torn from its book, some leaves still on it
-SC = WR + A(.02, -.15, .02)
-g = slab(.56, .74, .045, .016)
+uu, vv = np.linspace(-1, 1, NPL * 4 + 1), 26
+g = cloth(mantle, NPL * 4 + 1, vv, .014, (1.9, 2.2)); g.sharp = 16
 
 
-def shield(t):
-    board(t, t.x, t.z, .28, .37, .185, (t.y < 0) * 1.0); leaf_mask = (t.y > .0) * 1.0
-    t.paint(D1, leaf_mask)
+def mant(t):
+    v = t.z / 2.2; x = (t.x / 1.9 + .5) * NPL; f = x % 1; c = np.floor(x)
+    out = (t.y > .5) if OUT else (t.y < .5)
+    t.paint(t.ramp(v, [(0, V1_), (.5, V2_), (1, V3_)])).shade(.40, t.hollow, V0_).shade(.22, f > .5, V0_)
+    chart(t, t.x * 1.15, t.z - 1.05, .56, 1.0 * out, A1, 9, 13, 1.0); star_sign(t, t.x * 1.15, t.z - 1.05, .26, 1.0 * out)
+    inn = 1.0 * ~out
+    t.paint(t.ramp(v, [(0, C0), (1, C2)]), inn); script(t, t.x, -t.z, inn * (v > .1) * (v < .8), .10, .6, 8)
+    e = (1 - v) * 2.2
+    pg = smoothstep(v, .80, .82) * out; t.paint(C1, pg * .0); gilt(t, t.band(e, .035, .045)); gilt(t, t.band(e, .16, .014) * out)
+    t.paint(V4_, t.soft(.006 - np.abs(((f + .25) % .5) - .25) * 1.9 / NPL) * .55 * out)
 
 
-m.add(g.rot(0, 0, 14).move(*SC).brush(shield), 'hand.L')
-g = slab(.50, .67, .05, .006, 'cloth'); m.add(g.rot(0, 0, 14).move(*(SC + A(-.008, .046, 0))).brush(lambda t: (leaf_(t), edges(t, t.y, (np.abs(t.n[:, 1]) < .5) * 1.0, .018), script(t, t.x, t.z, (t.y > .01) * t.soft(.20 - np.abs(t.x)) * t.soft(.28 - np.abs(t.z)), .080, .6, 6))), 'hand.L')
-# ---- lance: a leaf rolled to a point
-G0_ = WR * [-1, 1, 1] + A(0, -.07, 0); LD = unit(A(.03, -.86, .50))
-lp = lambda s: G0_ + LD * s
-g = tube([lp(-.50), lp(-.44), lp(-.10), lp(.16), lp(.22), lp(.60), lp(1.30)], [.030, .040, .036, .040, .090, .072, .030], 16, 4, sharp=180).use('cloth')
+nn = g.normals(); OUT = bool(nn[len(nn) * 3 // 4 - 8][1] + nn[len(nn) * 3 // 4 - 8][2] > 0)
+m.add(chain_w(m, g, ['chest', *cp], np.interp(g.V, [0, .06, 1], [.4, 1, 5])).brush(mant))
+# ---------------------------------------------------------------- the leaf on the floor
+LW, LH = 1.12, 1.20
 
 
-def lance(t):
-    v = t.z; a_ = np.arctan2(t.y, t.x) / (2 * pi)
-    leaf_(t, .8 + 0 * v); w = ((v * 2.2 + a_) % 1)
-    t.shade(.55, t.soft(.035 - np.abs(w - .5) * .45), D1); t.paint(D2, (w < .30) * (v > .72) * 1.0); gilt(t, t.soft(.020 - np.abs(w - .30) * .45) * (v > .72)); gilt(t, t.soft(.05 - v)); gilt(t, t.band(v, .74, .045))
-    t.paint(R1, t.soft(v - .40) * t.soft(.63 - v))
+def leaf_floor(u, v):
+    w = v * 2 - 1; c = np.clip(np.abs(u) + np.abs(w) - 1.42, 0, 1)
+    return np.stack([u * LW - np.sign(u) * c * .30, -w * LH + .05 + np.sign(w) * c * .30, .020 + 0.52 * c ** 1.4 * (1 + .35 * u * w) + .008 * sin(5 * u + 3 * w)], -1)
 
 
-m.add(g.brush(lance), 'hand.R')
-nb = tube([lp(1.27), lp(1.33), lp(1.44), lp(1.62)], [.034, .052, .036, .002], 12, 4, sharp=180).use('metal')
-m.add(nb.brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'hand.R')
-
-# ---------------------------------------------------------------- effects and moves
-END = A(0, -3.3, 1.05)
-LV = [fx_leaf(m, f'fx_leaf{i}', END, .23, .3) for i in range(5)]
-fx_star(m, 'fx_star', END, FRONT + UP * .3, .85, .9)
-fx_mist(m, 'fx_burst', END, .8, 7, 5, (D0, D2, D3), .8, .5)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.05, .18, (A2, D2), .75)
-fx_ring(m, 'fx_thrust', A(0, -2.2, 1.05), FRONT, .55, .12, (A2, D3), .8)
-fx_star(m, 'fx_ward', A(0, -1.0, 1.0), A(0, -1, .2), .85, .8)
-fx_ring(m, 'fx_pool', (0, OY, .03), UP, 1.05, .16, (A2, D2), .7)
+g = cloth(leaf_floor, 41, 41, .018, (2 * LW, 2 * LH))
 
 
-def P_(hip=(0, 0, 0), ch=(0, 0, 0), hd=(0, 0, 0), L=None, R=None, bk=None, sc=1.0):
-    P = {'hip': dict(rot=hip, scale=(1, sc, 1)), 'chest': ch, 'head': hd, 'book': bk or dict(loc=(0, 0, 0), rot=(0, 0, 0))}
-    for s, v in (('.L', L), ('.R', R)):
-        for b, r in zip(('upper', 'fore', 'hand'), v or ((0, 0, 0),) * 3):
-            P[b + s] = r
-    return P
+def floorp(t):
+    x, z = t.x, LH - t.z; r = np.hypot(x, z)
+    leaf_(t, .75 + .25 * np.cos(r))
+    e = np.minimum(LW - np.abs(x), LH - np.abs(z))
+    script(t, x, z, t.soft(r - 1.02) * t.soft(e - .16), .105, .75, 6)
+    for a, w in ((.96, .034), (.88, .012), (.60, .016)):
+        t.paint(D1, t.band(r, a, w))
+    chart(t, x, z, .86, t.soft(.88 - r), D1, 12, 15, .75)
+    gilt(t, t.band(e, .075, .026)); gilt(t, t.band(e, .035, .010))
+    initial(t, x, z, -.93, 1.0, .26)
+    t.paint(t.ramp(r, [(0, '#ffe9a8'), (.7, C1)]), smoothstep(r, .75, .1) * .7)
 
 
-J = lambda y, z, r=0, yaw=0: dict(loc=(0, y, z), rot=(r, 0, yaw))
-m.stance({'chest': (2, 0, 0), 'upper.L': (0, 0, -10), 'upper.R': (6, -4, 6)})
-SOFT = [dict(bones=['plume1', 'plume2'], w=.42, gain=1.0, amp=4, phase=.4, most=45)]
-m.move('idle', 84, {0: P_(), 42: P_((-1, 0, 3), (-3, 0, 4), (2, 0, 8), ((3, -3, 0), (0, 0, 0), (0, 0, 0)), ((-3, 3, 0), (0, 0, 0), (0, 0, 0)), sc=1.02), 84: P_()}, None, SOFT, loop=True, step=3)
-HIT = 28
-LV0 = ((0, 0, 0), (0, 0, 0), (-29, 0, 0))                                    # lance levelled at the rival
-K = {0: P_(), 12: P_((-6, 0, -16), (-6, 0, -26), (6, 0, 40), ((0, -6, -24), (0, 0, 0), (0, 0, 0)), ((26, 0, -34), (-26, 0, 0), (29, 0, 0)), J(.16, 0, -4)), 17: P_((-8, 0, -18), (-8, 0, -30), (8, 0, 46), ((0, -6, -24), (0, 0, 0), (0, 0, 0)), ((30, 0, -40), (-30, 0, 0), (32, 0, 0)), J(.18, 0, -5)),
-     23: P_((10, 0, 0), (6, 0, 0), (-10, 0, 0), ((0, -6, 0), (0, 0, 0), (0, 0, 0)), ((10, 0, 0), (-10, 0, 0), (12, 0, 0)), J(-.60, .34, -8)), HIT: P_((14, 0, 10), (10, 0, 18), (-18, 0, -26), ((0, -30, 30), (0, 0, 20), (0, 0, 0)), ((-24, 0, 38), (14, 0, -50), (-10, 0, -10)), J(-1.25, .06, 6)),
-     34: P_((14, 0, 10), (10, 0, 18), (-18, 0, -26), ((0, -30, 30), (0, 0, 20), (0, 0, 0)), ((-24, 0, 38), (14, 0, -50), (-10, 0, -10)), J(-1.32, 0, 0)), 42: P_((12, 0, 9), (9, 0, 16), (-15, 0, -23), ((0, -26, 26), (0, 0, 16), (0, 0, 0)), ((-20, 0, 34), (12, 0, -45), (-9, 0, -9)), J(-1.32, 0, 0)),
-     51: P_((-2, 0, 0), (0, 0, 0), (0, 0, 0), None, None, J(-.65, .22, 6)), 59: P_(bk=J(-.08, 0)), 70: P_()}
-show(K, 'fx_thrust', (HIT - 3, .3, (0, .5, 0)), (HIT + 1, 1.0, (0, -.2, 0)), (HIT + 6, 1.35, (0, -.7, 0)), (HIT + 9, 0, (0, -.9, 0)))
-show(K, 'fx_star', (HIT - 1, .2), (HIT + 5, 1.0), (HIT + 11, 1.1), (HIT + 14, 0))
+m.add(g.brush(floorp), 'leaf')
+
+# ---------------------------------------------------------------- effects
+HIT = 32
+TIP = LG + LD * 2.9
+END = A(0, -3.3, 1.2)
+fx_star(m, 'fx_star', END, A(0, .9, .3), .95, .95); fx_ring(m, 'fx_ring', END, A(0, 1, .1), 1.0, .16, (A2, D2), .8)
+LV = [fx_leaf(m, f'fx_leaf{i}', END, .24, .8) for i in range(6)]
+fx_star(m, 'fx_ward', A(0, -1.15, 1.25), A(0, -1, .12), 1.2, .75); fx_ring(m, 'fx_pool', (0, .05, .07), UP, 1.5, .2, (A2, D2), .7)
+
+# ---------------------------------------------------------------- moves
+legs = {'L': ('thigh.L', 'shin.L', 'foot.L', LEG['.L'][2]), 'R': ('thigh.R', 'shin.R', 'foot.R', LEG['.R'][2])}
+feet = leg_ik(m, legs, {'L': (.10, -1, .55), 'R': (-.10, -1, -.75)})
+WL0, G2 = ARM['.L'][2], LG - LD * .42
+
+
+def live(L, off=None, both_=None):
+    """Planted feet; the right hand is where the lance is; the left one rests on the knee, or takes the lance as well (both_: {frame: 0..1})."""
+    ft = feet(L, off); x = sorted(both_ or {0: 0, L: 0}); B_ = pchip(x, [(both_ or {0: 0, L: 0})[k] for k in x], np.arange(L + 1))
+
+    def go(a, f):
+        ft(a, f)
+        a.reach('upper.R', 'fore.R', 'hand.R', a.at('lance', Vector(LG + (ARM['.R'][2] - LG))), a.d('chest').to_quaternion() @ Vector((-.7, 1, .05)))
+        k = float(B_[f]); p = a.at('shin.L', Vector(WL0)); q = a.at('lance', Vector(G2 + A(.05, .04, .05)))
+        a.reach('upper.L', 'fore.L', 'hand.L', p.lerp(q, k), a.d('chest').to_quaternion() @ Vector((1, .25 + .3 * k, -.45)))
+    return go
+
+
+m.stance({})
+SOFT = [dict(bones=cp[1:3], w=.3, gain=.4, amp=.8, most=10), dict(bones=rb, w=.34, gain=.8, amp=6, phase=.4, most=40)]
+
+
+def P_(y=0, z=0, lean=0, ch=0, hd=0, turn_=0, ly=0, lz=0, lx=0, la=0, lyaw=0):
+    return {'hips': dict(loc=(0, y, z), rot=(lean, 0, turn_)), 'chest': (ch, 0, turn_ * .6), 'head': (hd, 0, -turn_), 'lance': dict(loc=(lx, ly, lz), rot=(la, 0, lyaw)), 'cape1': (-(lean + ch) * .5, 0, 0)}
+
+
+m.move('idle', 96, {0: P_(), 48: P_(0, .025, -2, -3, -5, 2, 0, .012, 0, -1.2), 96: P_()}, live(96), SOFT, loop=True, step=3)
+K = {0: P_(), 13: P_(.20, .10, -8, -8, -8, -14, .42, .02, 0, 16), 20: P_(.24, .12, -9, -9, -8, -18, .56, .04, 0, 34), 27: P_(-.52, .22, 14, 8, -20, 12, -.72, .10, .16, 45), 32: P_(-.60, .22, 16, 9, -22, 14, -.86, .10, .18, 46),
+     42: P_(-.52, .20, 13, 7, -18, 10, -.74, .10, .14, 44), 56: P_(-.10, .08, 2, 0, -4, 0, -.10, .03, 0, 14), 70: P_()}
+ST = {'L': {0: (0, 0, 0, 0), 20: (0, 0, 0, 0), 24: (0, -.36, .10, -8), 28: (0, -.62, 0, 0), 46: (0, -.62, 0, 0), 53: (0, -.30, .09, 0), 60: (0, 0, 0, 0)}, 'R': {0: (0, 0, 0, 0), 22: (0, 0, 0, 0), 28: (0, -.06, .03, 10), 46: (0, -.06, .03, 10), 58: (0, 0, 0, 0)}}
+show(K, 'fx_star', (HIT - 1, .2, (0, 0, 0), (0, 0, 0)), (HIT + 5, 1.0, (0, 0, 0), (0, 20, 0)), (HIT + 11, 1.05, (0, 0, 0), (0, 36, 0)), (HIT + 15, 0, (0, 0, 0), (0, 45, 0))); show(K, 'fx_ring', (HIT, .3), (HIT + 8, 1.05), (HIT + 13, 0))
 for i, n in enumerate(LV):
-    b = 2 * pi * i / 5; o = A(cos(b) * .85, .1, sin(b) * .65)
-    show(K, n, (HIT, .3), (HIT + 7, 1.0, tuple(o), (60 * i, 40 * i, 0)), (HIT + 17, .9, tuple(o * 1.5 - UP * .2), (60 * i + 90, 40 * i + 70, 0)), (HIT + 23, 0, tuple(o * 1.6 - UP * .5), (60 * i + 120, 40 * i + 90, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0), (HIT + 13, 1.1), (HIT + 17, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 8, 1.05), (HIT + 12, 1.2), (HIT + 15, 0))
-m.move('attack', 70, K, None, SOFT, hit=HIT)
-G = lambda r=0, y=0: P_((8 + r, 0, 0), (14 + r, 0, 0), (10, 0, 0), ((-18, 0, -52), (0, 0, -50), (10, 0, 62)), ((20, 0, -10), (0, 0, 0), (-30, 0, 0)), J(y, 0), .84)
-K = {0: P_(), 5: P_((-4, 0, 0), (-4, 0, 0), sc=1.04), 12: G(), 26: G(), 30: G(5, .14), 38: G(), 46: G(), 64: P_()}
-show(K, 'fx_ward', (9, .3, (0, .3, 0)), (15, 1.0), (27, .97), (31, 1.1), (38, 1.0), (46, 1.0), (54, 0)); show(K, 'fx_pool', (9, .3), (16, 1.0), (46, 1.05), (56, 0))
-m.move('defend', 64, K, None, SOFT, guard=(12, 47))
-# Arrival: he lies flat on the page, as a pop-up does, and is raised by it.
-Z = P_((-84, 0, 0), (0, 0, 0), (0, 0, 0), sc=.98)
-K = {0: Z, 16: Z, 28: P_((14, 0, 0), (6, 0, 0), (-10, 0, 0)), 34: P_((-7, 0, 0), (-4, 0, 0), (6, 0, 0)), 40: P_((3, 0, 0), (0, 0, 0), (0, 0, 0)), 48: P_((0, 0, 0), (-6, 0, 0), (-6, 0, 0), ((0, -20, 0), (0, 0, 0), (0, 0, 0)), ((40, 34, 10), (0, 0, 0), (30, 0, 0))), 66: P_()}
-show(K, 'fx_pool', (2, .3), (14, 1.0), (30, 1.25), (36, 0)); show(K, 'fx_ward', (30, .3, (0, 1.6, .2)), (38, 1.1, (0, 1.6, .3)), (48, 1.12, (0, 1.6, .3)), (55, 0, (0, 1.6, .3)))
-m.move('summon', 66, K, None, SOFT)
+    b = 2 * pi * i / 6; o = A(cos(b), -.3, sin(b))
+    show(K, n, (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 6, 1.0, tuple(o * .85), (0, 60 * i, 0)), (HIT + 14, .8, tuple(o * 1.25 - UP * .2), (30, 60 * i + 80, 0)), (HIT + 19, 0, tuple(o * 1.4 - UP * .35), (40, 60 * i + 120, 0)))
+m.move('attack', 70, K, live(70, ST, {0: 0, 12: 0, 20: 1, 46: 1, 58: 0, 70: 0}), SOFT, hit=HIT)
+UPR = math.degrees(math.atan2(.66, .75))
+G_ = lambda r=0: {**P_(-.04 + r * .02, .02, 4, 6, 8, 34, -.36 + r * .02, .10, .40, -UPR + 6), 'cape1': (-4, 0, 30), 'cape2': (0, 0, 22), 'cape3': (0, 0, 14)}            # the lance stands before it like the bar of a gate
+K = {0: P_(), 14: G_(), 28: G_(), 32: G_(4), 40: G_(), 48: G_(), 68: P_()}
+show(K, 'fx_ward', (11, .3, (0, .3, 0)), (17, 1.0), (28, .97), (32, 1.08), (40, 1.0), (48, 1.0), (55, 0)); show(K, 'fx_pool', (9, .3), (17, 1.0), (48, 1.04), (57, 0))
+m.move('defend', 68, K, live(68, None, {0: 0, 14: 1, 48: 1, 62: 0, 68: 0}), SOFT, guard=(14, 48))
+F_ = lambda k, w=1: {'suit': dict(scale=(w, k, w))}                              # a flat sheet, then forty-one folds
+K = {0: {**F_(.02), 'leaf': dict(scale=(.05, 1, .05)), 'lance': dict(loc=(0, 0, 0))}, 14: {**F_(.02), 'leaf': dict(scale=(1.04, 1, 1.04))}, 19: {**F_(.02), 'leaf': dict(scale=(1, 1, 1))}, 26: F_(.10), 32: F_(.62), 38: F_(.55), 46: {**F_(1.08), **P_(0, 0, -3, -4, -8)}, 54: {**F_(.97), **P_(0, 0, 1, 2, 4)}, 62: F_(1.01), 74: F_(1)}
+K[0]['suit'] = dict(scale=(.05, .02, .05)); K[14]['suit'] = dict(scale=(.7, .02, .7)); K[19]['suit'] = dict(scale=(1, .02, 1))
+show(K, 'fx_pool', (16, .3), (28, 1.0), (40, 1.15), (48, 0))
+for i, n in enumerate(LV):
+    b = 2 * pi * i / 6; o = A(1.1 * cos(b), 3.75 + 1.0 * sin(b), -1.0)
+    show(K, n, (22 + i, .3, tuple(o), (0, 0, 0)), (34 + i, 1.0, tuple(o + UP * .8), (70, 60 * i, 0)), (46 + i, .8, tuple(o + UP * 1.5), (80, 60 * i + 120, 0)), (53 + i, 0, tuple(o + UP * 1.8), (80, 60 * i + 180, 0)))
+m.move('summon', 74, K, None, SOFT[1:])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=6, zoom=1.05), ao_tint='#2c1a55', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=44, pitch=4, zoom=1.08), ao_tint='#2c1a55', soft=0)

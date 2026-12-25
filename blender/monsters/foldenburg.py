@@ -1,211 +1,240 @@
-"""Foldenburg, Castle on Page Nine: a pop-up castle that got up and left with its book. Keep, two towers and a wall of printed card stand on the open spread; the
-gate is the mouth, two lit windows the eyes, behind it stands the night as a cut-out with the star of the house (decks/magician.py)."""
+"""Foldenburg, Castle on Page Nine: a pop-up castle and only that. Two halves of an open book, and out of the fold stands a keep of night-violet paper with a stair of
+buttresses on all four sides, cut like lace and edged with gilt, with light in every window. It unfolds storey by storey and folds flat again (decks/magician.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from magician import *
 
 m = Book('foldenburg', 'Foldenburg, Castle on Page Nine', attribute='EARTH', type='Rock', level=5, atk=1900, defense=2600, range='ranged', reach=6.3, role='medium', accent='#ffd27a',
-         lore='The garrison is made of paper, the walls are made of paper, and so is the king. It has never been taken, because nobody who marched against it could bear to be the one who tore it.')
-BW, BD, BH, OY, Z0 = 1.02, .82, .17, .05, .62
-m.bone('body', (0, OY, Z0), (0, OY, Z0 + .3), 'root')
-T0 = Z0 + .24
-m.bone('keep', (0, OY + .16, T0), (0, OY + .16, T0 + .8), 'body'); m.bone('roof', (0, OY + .16, T0 + 1.02), (0, OY + .16, T0 + 1.5), 'keep')
-m.bone('gate', (0, OY - .18, T0 + .03), (0, OY - .18, T0 + .40), 'keep')
-m.bone('tower.L', (.64, OY - .20, T0), (.64, OY - .20, T0 + .8), 'body'); m.bone('cap.L', (.64, OY - .20, T0 + .80), (.64, OY - .20, T0 + 1.2), 'tower.L')
-m.bone('sky', (0, OY + .60, T0), (0, OY + .60, T0 + 1.0), 'body')
-LG = {}
-for n, y in (('f', OY - .56), ('b', OY + .56)):
-    H, K_, F = A(.74, y, Z0 - .02), A(1.04, y + (-.10 if n == 'f' else .10), .42), A(1.00, y - .06, .09)
-    m.bone(n + '1.L', H, K_, 'body'); m.bone(n + '2.L', K_, F, n + '1.L'); m.bone(n + '3.L', F, F + A(.02, -.2, -.03), n + '2.L')
-    for q, s in ((1, '.L'), (-1, '.R')):
-        LG[n + s] = (n + '1' + s, n + '2' + s, n + '3' + s, F * [q, 1, 1])
-m.mirror_bones()
+         lore='The walls are paper, the towers are paper, and there is a light in every window although nobody has ever been seen to light one. It has never been taken. Those who came close enough found that the book was already closing.')
+m.budget = 60000
+V0_, V1_, V2_, V3_ = '#130b28', '#291655', '#48288f', '#7a50c4'
+BW, BD, BH = 1.46, 1.12, .17
+Z0 = .24                                                                    # the page
+m.bone('book', (0, 0, 0), (0, 0, .3), 'root')
+m.bone('half.L', (0, 0, .05), (.6, 0, .05), 'book'); m.bone('half.R', (0, 0, .05), (-.6, 0, .05), 'book')
+m.bone('castle', (0, 0, Z0 - .04), (0, 0, Z0 + .3), 'book')
 
 
-# ---------------------------------------------------------------- paint
-def bricks(t, u, v, mask=1., h=.105, w=.20, amount=.5):
-    """Masonry as a woodcutter does it: a few courses, then a rest."""
-    k = np.floor(v / h); f = v / h - k; x = u / w + .5 * (k % 2); c = np.floor(x); g = x - c
-    on = hsh(c, k, 3) > .42
-    ln = np.maximum(t.soft(.008 - np.minimum(f, 1 - f) * h), t.soft(.008 - np.minimum(g, 1 - g) * w)) * on
-    t.paint(INKV, ln * mask * amount); t.shade(.22, (hsh(c, k, 5) > .82) * mask, D1)
-    return t
-
-
+# ---------------------------------------------------------------- the book
 def spread_(t):
-    u, v = t.x, -t.y; side = np.abs(t.n[:, 2]) < .5; f = (~side) * 1.0
-    leaf_(t, 1 - .6 * smoothstep(np.abs(u), .20, 0))
-    script(t, u, v, f * t.soft(.36 - np.abs(np.abs(u) - .56)) * t.soft(.16 - np.abs(v - .56)), .095, .75, 9)
-    script(t, u, v, f * t.soft(.36 - np.abs(np.abs(u) - .56)) * t.soft(.13 - np.abs(v + .60)), .095, .75, 2)
-    d = np.abs(u - .10 * np.sin(v * 7)); t.paint(R1, t.soft(.13 - d) * (v > .20) * f); gilt(t, t.band(d, .13, .024) * (v > .20) * f)      # a road that runs to the gate
-    edges(t, t.z, side * 1.0, .045)
+    u, v = t.wx, -t.wy; f = smoothstep(t.n[:, 2], .3, .6)
+    leaf_(t, 1 - .5 * smoothstep(np.abs(u), .22, 0))
+    e = np.minimum(BW - .10 - np.abs(u), BD - .10 - np.abs(v))
+    script(t, u, v, f * t.soft(e - .05) * t.soft(.18 - np.abs(np.abs(u) - 1.12)) * (np.abs(v) < .62), .105, .75, 5)
+    gilt(t, (t.band(e, .02, .022) + t.band(e, -.02, .010)) * f)
+    r = np.hypot(u, v * 1.0)                                                 # light falls out of the gate and the windows
+    t.paint(t.ramp(r, [(.3, '#ffe6a0'), (.75, '#f2c884'), (1.05, C1)]), smoothstep(r, 1.05, .45) * f * .85)
+    for a, b in ((-1.16, .80), (1.16, -.80)):
+        initial(t, u, v, a, b, .30, f, R1 if a < 0 else D2)
+    edges(t, t.wz, 1 - f, .038)
 
 
 def boards_(t):
-    board(t, t.x, -t.y, BW + .08, BD + .08, None, 1.0); gilt(t, t.soft(np.abs(t.x) + np.abs(t.y) - BW - BD + .10), .010)
+    board(t, np.abs(t.wx) - BW / 2, -t.wy, BW / 2 + .05, BD + .08, .40, 1.0)
+    gilt(t, t.soft(np.abs(t.wx) + np.abs(t.wy) - BW - BD + .20), .010)
 
 
-def wall(sign=None):
+full = pages(BW, BD, BH, .34, 22, dip=.6)
+for q, b in ((1, 'half.L'), (-1, 'half.R')):
+    g = block((BW + .07, 2 * BD + .18, .07), bevel=.024, seg=2).use('bone'); g.sharp = 180
+    m.add(g.move(q * (BW / 2 + .035), 0, .036).brush(boards_), b)
+    x = np.linspace(0, 1, 24); top = .07 + BH * (1 + .34 * np.sin(pi * np.clip(x, 0, 1) ** .55) ** 1.4 - .75 * np.exp(-(x / .07) ** 2))
+    y = np.linspace(-1, 1, 9)
+    P = np.stack(np.broadcast_arrays((q * x * BW)[None], (y * BD)[:, None], top[None]), -1); Bt = np.stack(np.broadcast_arrays((q * x * BW)[None], (y * BD)[:, None], np.full((1, 24), .068)), -1)
+    m.add(sheet(P, Bt, False, None, 40, 'cloth').brush(spread_), b)
+
+
+# ---------------------------------------------------------------- paper
+def lace(t, u, v, mask, s=.17, seed=0):
+    """Holes of old lace: rows of pointed eyes and small lozenges, with the light behind them."""
+    k = np.floor(v / s); f = v / s - k - .5; x = u / s + .5 * (k % 2); c = x - np.floor(x) - .5
+    eye_ = .30 - np.abs(c) - .55 * np.abs(f) * (1 + .3 * (f > 0))
+    dot = .085 - np.hypot(np.abs(c) - .5, f)
+    h = np.maximum(smoothstep(eye_ * s, -.004, .005), smoothstep(dot * s, -.004, .005)) * mask
+    rim = smoothstep(eye_ * s, -.028, -.018) * (1 - h) * mask
+    t.paint(A1, rim * .9)
+    return t.paint(t.ramp(f, [(-.4, '#fff0b0'), (.4, '#f3a840')]), h).raise_(-.008, h)
+
+
+def wallp(H, R, seed=0, bands=(), lace_=()):
     def fn(t):
-        z = t.z; a = np.where(np.abs(t.n[:, 0]) > .6, t.y, t.x)
-        t.paint(t.ramp(z, [(0, C0), (.4, C1), (1.0, C2)])).shade(.55, t.hollow, D1)
-        bricks(t, a, z, 1.0)
-        t.shade(.24, (t.n[:, 0] > .5) * 1.0, D2)
-        if sign == 'keep':
-            f = (t.n[:, 1] < -.5) * 1.0
-            ar = np.where(z > .27, np.hypot(t.x, z - .27), np.abs(t.x))      # the gate, dark, with its teeth painted behind the bridge
-            t.paint(INKV, t.soft(.215 - ar) * f); gilt(t, t.band(ar, .215, .035) * f)
-            for x in (-.12, 0, .12):
-                t.paint(A1, t.soft(.018 - np.abs(t.x - x)) * t.soft(z - .20 - .06 * np.abs(np.sin(x * 40))) * t.soft(.195 - ar) * f)
-            star_sign(t, t.x, z - .55, .22, (t.n[:, 1] > .5) * 1.0)
-            gilt(t, t.band(z, .955, .040))
+        """Night paper, lighter at the foot where the light of the page reaches it; gilt courses; every second face a shade deeper, as folds are."""
+        z = t.wz - Z0; a = np.arctan2(t.x, -t.y); f = np.floor((a + pi / 8) / (pi / 4))
+        t.paint(t.ramp(z / H, [(0, V3_), (.16, V2_), (.55, V1_), (1, V0_)])).shade(.45, t.hollow, V0_).shade(.22, (f % 2), V0_)
+        for b in bands:
+            gilt(t, t.band(z, b, .034)); t.paint(V0_, t.band(z, b - .045, .020) * .8)
+        if seed:
+            for lo_, hi_ in lace_:
+                lace(t, a * R, z, t.soft(z - lo_) * t.soft(hi_ - z), 2 * pi * R / max(8, round(2 * pi * R / .17 / 8) * 8))
+        w = 2 * R * math.tan(pi / 8); u = ((a + pi / 8) % (pi / 4) - pi / 8) * R
+        gilt(t, t.soft(np.abs(u) - w / 2 + .013) * .9, .003)
     return fn
 
 
-def crown(t):
-    t.paint(t.ramp(t.z, [(-.08, D1), (.09, D2)])); gilt(t, t.band(t.z, -.055, .030)); gilt(t, t.soft(t.z - .075))
+def roofp(L, R, z0):
+    def fn(t):
+        k = (t.wz - z0) / L; a = np.arctan2(t.x, -t.y); f = np.floor((a + pi / 8) / (pi / 4)); r = R * (1 - k)
+        t.paint(t.ramp(k, [(0, '#3a2078'), (.5, V1_), (1, V0_)])).shade(.22, f % 2, V0_)
+        u = ((a + pi / 8) % (pi / 4) - pi / 8)
+        s_, rim, n_ = t.scales(a * R * .8, t.wz, .11, 1.2, 3); t.paint(D3, smoothstep(rim, .3, .9) * .28).raise_(.006, s_)
+        gilt(t, t.soft(np.abs(u) * r - r * math.tan(pi / 8) + .013) * .95, .004); gilt(t, t.soft(.07 - k * L * 1.0)); gilt(t, t.soft(k - .90))
+    return fn
 
 
-def roofp(t):
-    z = t.z; a = np.arctan2(t.y, t.x)
-    t.paint(t.ramp(z, [(0, D1), (.3, D2), (.6, '#9a66e0')])); r = np.hypot(t.x, t.y)
-    b, rim, k = t.scales(a * .22, z, .115, 1.0, 5)
-    t.shade(.55, rim, INKV).raise_(.008, b).paint(D3, smoothstep(b, .62, .95) * .35)
-    gilt(t, t.soft(.035 - z))
+def prism(prof, at_, bone_, art, mat='cloth', n=8):
+    g = lathe(prof, n, 1, 20).rot(0, 0, 180 / n).use(mat); g.p0 = g.v.copy()
+    m.add(g.move(*at_).brush(art), bone_)
 
 
-def night(t):
-    x, z = t.x, t.z; out = np.abs(t.n[:, 1]) > .5
-    t.paint(t.ramp(z, [(0, D2), (.5, D1), (1.2, D0)]))
-    fr = (t.y < 0) * out
-    bk = (t.y > 0) * out
-    chart(t, x, z - .62, .56, bk * 1.0, A1, 7, 15, 1.0); star_sign(t, x, z - .62, .34, bk * 1.0)
-    for i, (a, b, s) in enumerate(((-.72, .62, .09), (-.42, 1.08, .07), (.10, 1.26, .06), (.55, 1.0, .10), (.80, .55, .06))):
-        star_sign(t, x - a, z - b, s, fr * 1.0)
-    mo = t.soft(.17 - np.hypot(x + .02, z - .98)) * t.soft(np.hypot(x - .08, z - 1.02) - .145) * 0
-    t.paint(C1, (~out) * 1.0)
-    e = np.where(z > .30, np.hypot(x / 1.02, (z - .30) / 1.12), np.abs(x) / 1.02)
-    gilt(t, t.band(e, .945, .030) * out)
+WIN = {}
 
 
-def card_leg(t):
-    v = t.z / t.z.max()
-    t.paint(t.ramp(v, [(0, C1), (.5, C2), (1, C0)])); bricks(t, np.where(np.abs(t.y) > np.abs(t.x), t.x, t.y), t.z, 1.0, .10, .16, .5)
-    gilt(t, t.band(v, .08, .05)); t.paint(D2, t.band(v, .92, .12)); gilt(t, t.band(v, .85, .02))
+def window(bone_, p, nrm, w, h):
+    """A pointed window of light, a little proud of the wall. All windows of one tower are one part."""
+    k = np.linspace(0, 1, 7); arch = [(w / 2 * cos(a_) if 0 else w / 2 * (1 - q ** 1.7), h * .55 + h * .45 * q) for q, a_ in zip(k, k)]
+    o = [(-w / 2, 0), (w / 2, 0)] + arch + [(-x, z) for x, z in arch[-2::-1]]
+    nrm = unit(nrm); x = unit(np.cross(UP, nrm)); p = np.asarray(p, float)
+    fr = lambda pts, d, s: np.array([p + nrm * d + x * a_ * s + UP * (h * .5 + (b - h * .5) * (1 + (s - 1) * w / h * 1.6)) for a_, b in pts])
+    k = len(o)
+    V_ = np.vstack([fr(o, .020, 1.0), fr(o, -.02, 1.0)]); F = [tuple(range(k))] + [(i, i + k, (i + 1) % k + k, (i + 1) % k) for i in range(k)]
+    g = Geo(V_, F, sharp=20); c = g.normals()[0]
+    if c @ nrm < 0:
+        g.f = [q[::-1] for q in g.f]
+    uv = np.array([(a_, b) for a_, b in o] * 2)
+    g.p0 = np.stack([uv[:, 0] / w, np.r_[np.zeros(k), np.ones(k)], uv[:, 1] / h], 1)
+    WIN.setdefault(bone_, []).append(g)
 
 
-# ---------------------------------------------------------------- the book and its legs
-g = block((2 * BW + .16, 2 * BD + .16, .07), bevel=.024, seg=2).use('bone'); g.p0, g.sharp = g.v.copy(), 180
-m.add(g.move(0, OY, Z0).brush(boards_), 'body')
-m.add(pages(BW, BD, BH, .30, 18).move(0, OY, Z0 + .035).brush(spread_), 'body')
-dia = [(1, .8), (.8, 1), (-.8, 1), (-1, .8), (-1, -.8), (-.8, -1), (.8, -1), (1, -.8)]
-for n in 'fb':
-    b1, b2, b3 = (m.bones[f'{n}{i}.L'] for i in (1, 2, 3))
-    g = tube(np.array([b1[0] + A(-.05, 0, 0), (b1[0] + b1[1]) / 2, b1[1] + A(.02, 0, .02), (b2[0] + b2[1]) / 2, b2[1] + A(0, 0, .02)]), [.115, .145, .135, .120, .110], section=dia, res=3, sharp=180, up=(0, 1, 0)).use('cloth')
-    m.add(g.brush(card_leg), bones=[f'{n}1.L', f'{n}2.L'], power=6, mirror=True)
-    f = b3[0]; paw = block((.31, .37, .13), taper=(.80, .70), bevel=.03).move(*(f + A(.02, -.05, -.025))).use('bone'); paw.sharp = 180; paw.p0 = paw.v - f
-    m.add(paw.brush(lambda t: (t.paint(t.ramp(t.z, [(-.1, D0), (.05, D1)])), gilt(t, t.soft(-t.y - .06 - .8 * np.abs(((t.x / .10) % 1) - .5) * .10), .010))), f'{n}3.L', mirror=True)
+def glowp(t):
+    x, z = t.x, t.z
+    t.paint(t.ramp(z, [(0, '#ffe9a0'), (.5, '#ffcf6a'), (1, '#ee9a34')]))
+    bar = np.maximum(smoothstep(np.abs(x), .055, .035), np.maximum(smoothstep(np.abs(z - .34), .030, .018), smoothstep(np.abs(z - .62), .030, .018)))
+    top = smoothstep(np.abs(np.hypot(x, (z - .74) * 1.6) - .16), .035, .02)
+    t.paint(V1_, np.maximum(bar * (z < .66), top) * 1.0); e = t.y > .3
+    t.paint(A1, e * 1.0); t.paint('#a8641c', smoothstep(z, .075, .055)); t.paint(A2, smoothstep(np.abs(z - .075), .018, .010))
 
 
-# ---------------------------------------------------------------- the castle
-def ring_wall(rx, ry, h, th, n, square):
-    """Battlements in one piece: a crown of card whose upper edge goes up and down."""
-    a = np.linspace(0, 2 * pi, n * 4, endpoint=False) + pi / 4
-    c, s = cos(a), sin(a)
-    if square:
-        q = 1 / np.maximum(np.abs(c), np.abs(s)); c, s = c * q, s * q
-    up_ = np.where((np.arange(n * 4) // 2) % 2, h, h * .35)
-    lay = lambda o: np.array([np.stack([(rx - o) * c, (ry - o) * s, 0 * a - .09], 1), np.stack([(rx - o) * c, (ry - o) * s, up_], 1)])
-    return sheet(lay(0), lay(th), True, None, 40)
+def tower(name, x, y, R, H, L, bands, wins, spread=1.24, lace_=()):
+    """An eight-sided tower with a battlement and a tall roof; its bone stands at its foot and grows with it."""
+    m.bone(name, (x, y, Z0 - .02), (x, y, Z0 + .3), 'castle')
+    a_ = (x, y, Z0)
+    prism([(R * 1.10, -.05), (R * 1.10, .10), (R, .14), (R * .94, H - .20), (R * 1.16, H - .08), (R * 1.18, H + .03), (R * .9, H + .03)], a_, name, wallp(H, R, 1, bands, lace_))
+    prism([(R * spread, H), (R * spread * .98, H + .05), (R * .62, H + L * .34), (R * .27, H + L * .70), (0, H + L)], a_, name, roofp(L, R * spread, Z0 + H))
+    k = 32; a = np.arange(k) * 2 * pi / k + pi / 8; rr = R * spread * cos(pi / 8) / np.cos((a - pi / 8 + pi / 8) % (pi / 4) - pi / 8) if 0 else R * spread * np.interp((a - pi / 8) % (pi / 4), [0, pi / 8, pi / 4], [1, cos(pi / 8), 1]) * 1.012
+    dp = np.where(np.arange(k) % 2, .20, .05) * (R / .43) ** .55                  # a frill of cut paper hangs from the eaves
+    ring_ = lambda o: np.array([np.stack([x + (rr - o + (-.05 * R / .43 if i else 0)) * sin(a), y - (rr - o + (-.05 * R / .43 if i else 0)) * cos(a), Z0 + H + .035 - i * dp], 1) for i in (0, .5, 1)])
+
+    def frill(t):
+        v = (Z0 + H + .035 - t.wz) / dp.max(); a_ = np.arctan2(t.wx - x, -(t.wy - y)) - pi / 8
+        t.paint(D2); d = np.abs(((a_ / (2 * pi) * k / 2) % 1) - .5) * 2                # 0 at the tip of a tooth
+        gilt(t, smoothstep(np.abs((1 - v) * .80 + .20 - (1 - d) * -0 - d * .80), .5, .0) * 0 + t.soft(.022 - v * dp.max()) + smoothstep(v - (.25 + .75 * (1 - d)), -.26, -.18))
+        t.paint('#ffe08a', smoothstep(np.hypot(d * .55, v - .42), .15, .11))
+    m.add(sheet(ring_(0), ring_(.016), True, sharp=30).brush(frill), name)
+    for k, z, w, h in wins:
+        th = math.radians(k * 45); n = A(sin(th), -cos(th), 0)
+        window(name, A(x, y, Z0 + z) + n * R * (1.0 - .05 * z / H) * cos(pi / 8) * 1.0, n, w, h)
+    g = turned([(0, -.10), (.030, -.06), (.042, 0), (.020, .05), (.010, .16), (0, .26)], 14, 2, 'metal').move(x, y, Z0 + H + L - .02)
+    m.add(g.brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), name)
 
 
-KP = A(0, OY + .16, T0)
-g = block((.74, .62, 1.0), bevel=.012, seg=1).use('cloth'); g.v[:, 2] += .5; g.p0, g.sharp = g.v.copy(), 180
-m.add(g.move(*KP).brush(wall('keep')), 'keep')
-m.add(ring_wall(.435, .375, .10, .035, 9, True).move(*(KP + UP * 1.0)).brush(crown), 'keep')
-g = turned([(.40, 0), (.385, .03), (.20, .34), (.06, .60), (0, .66)], 4, 1, 'cloth'); g.v = g.rot(0, 0, 45).v * [1, .84, 1]; g.p0 = g.v.copy()
-m.add(facet(g).move(*(KP + UP * 1.03)).brush(roofp), 'roof')
-fl = spline(np.array([(0, 0, .60), (.0, 0, .92)]), 1)
-m.add(tube([KP + A(0, 0, 1.64), KP + A(0, 0, 2.06)], .014, 8, 2, sharp=180).use('metal').brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'roof')
-m.bone('flag', KP + A(.01, 0, 1.94), KP + A(.40, .05, 1.92), 'roof')
-g = cloth(lambda u, v: np.stack([.012 + (u * .5 + .5) * .44, .03 * np.sin(u * 4), 2.04 - .21 * v * (1 - .55 * (u * .5 + .5)) - .05 * (u * .5 + .5)], -1), 12, 4, .010, (.44, .21))
-g.w = None
-m.add(chain_w(m, g.move(*KP), ['roof', 'flag'], np.where(g.U > -.8, 2, 0)).brush(lambda t: (t.paint(t.ramp(t.x, [(-.2, '#8a1f38'), (.2, '#e0526c')])), star_sign(t, t.x + .10, t.z - .10, .07, 1.0))))
-for q in (1, -1):                                                           # two lit windows
-    c = KP + A(q * .205, -.318, .70)
-    fr_ = turned([(0, -.02), (.125, -.02), (.135, .01), (.115, .035), (0, .035)], 24, 1, 'metal').rot(90, 0, 0).move(*c)
-    m.add(fr_.brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), 'keep')
-    m.add(eye(.100, .20, iris=.88, deep=.5).move(*(c + A(0, -.030, 0))), 'keep')
-    m.add(lid_shell((.118, .080, .118)).rot(-22, 0, 0).rot(0, -q * 22, 0).move(*(c + A(0, -.024, 0))).brush(lambda t: (t.paint(t.ramp(t.z, [(0, D1), (.11, D2)])), gilt(t, t.soft(.018 - t.z)))), 'keep')
-g = slab(.43, .46, .040, .012); g.v[:, 2] += .23
+# the keep, four towers round it, four gates between: the taller the nearer to the fold
+tower('keep', 0, 0, .43, 2.35, 1.62, (.30, 1.15, 1.95), [(k, 1.32, .20, .50) for k in range(8)] + [(k, .50, .16, .42) for k in (1, 3, 5, 7)], lace_=((.98, 1.12), (1.90, 2.12)))
+for i, (x, y) in enumerate(((.66, -.52), (-.66, -.52), (.66, .52), (-.66, .52))):
+    tower(f'tow{i}', x, y, .225, 1.28, 1.02, (.22, .85), [(k, .44, .115, .36) for k in range(8)], lace_=((.88, 1.05),))
 
 
-def bridge(t):
-    out = t.y < 0
-    t.paint('#7a4a2c').shade(.4, np.abs(((t.x / .105) % 1) - .5) * 2, INKV)
-    gilt(t, t.band(t.z, -.12, .040)); gilt(t, t.band(t.z, .12, .040)); t.paint(R1, t.soft(.10 - np.abs(t.x)) * (~out) * 1.0); gilt(t, t.band(np.abs(t.x), .10, .018) * (~out))
+def buttress(L, H, n=4):
+    """The outline of one lace wall: steps that climb to the keep, each with a pinnacle, and an open arch between it and the page."""
+    P = [(.30, 0), (.30, H)]
+    for i in range(n):
+        x0 = .30 + (L - .30) * i / n; x1 = .30 + (L - .30) * (i + 1) / n; z0 = H * (1 - i / n) ** 1.25 + .10; z1 = H * (1 - (i + 1) / n) ** 1.25 + .16
+        w = (x1 - x0)
+        c = np.linspace(0, 1, 6)
+        P += [(x0 + w * q * .62, z0 - .04 + (z1 - z0) * (1 - (1 - q) ** 2.0)) for q in c[(1 if i == 0 else 0):]]
+        P += [(x0 + w * .68, z1 + .02), (x0 + w * .82, z1 + .40 - .05 * i), (x1 - w * .04, z1 + .02), (x1, z1 - .02)]
+    P += [(L, 0)]
+    k = np.linspace(0, 1, 9)
+    a0, a1 = .50, .30 + (L - .30) * .70
+    P += [(a1 + (a0 - a1) * q, .50 * sin(pi * q) ** .7 if 0 < q < 1 else 0) for q in k]
+    return P
 
 
-m.add(g.move(0, OY - .18, T0 + .03).brush(bridge), 'gate')
-for s_ in (1,):
-    c = A(.64, OY - .20, T0)
-    g = turned([(0, 0), (.215, 0), (.205, .06), (.190, .10), (.190, .74), (.215, .80), (0, .80)], 24, 1, 'cloth').use('cloth'); g.p0 = g.v.copy()
-
-    def tw(t):
-        a = np.arctan2(t.x, -t.y) * .19
-        t.paint(t.ramp(t.z, [(0, C0), (.4, C1), (.8, C2)])).shade(.5, t.hollow, D1); bricks(t, a, t.z, 1.0); gilt(t, t.band(t.z, .765, .035))
-        sl = np.where(t.z > .52, np.hypot(a, t.z - .52), np.abs(a)); t.paint(INKV, t.soft(.045 - sl) * t.soft(t.z - .38)); gilt(t, t.band(sl, .055, .016) * t.soft(t.z - .37))
-    m.add(g.move(*c).brush(tw), 'tower.L', mirror=True)
-    m.add(ring_wall(.245, .245, .09, .030, 7, False).move(*(c + UP * .80)).brush(crown), 'tower.L', mirror=True)
-    g = turned([(.225, 0), (.21, .025), (.115, .30), (.03, .56), (0, .60)], 18, 2, 'cloth'); g.p0 = g.v.copy()
-    m.add(g.move(*(c + UP * .82)).brush(roofp), 'cap.L', mirror=True)
-o = [(-1.02, 0)] + [(1.02 * cos(b), .30 + 1.12 * sin(b)) for b in np.linspace(pi, 0, 31)] + [(1.02, 0)]
-g = extrude(o, .045, .010).use('cloth'); g.p0 = g.v.copy(); g.sharp = 180
-m.add(g.move(0, OY + .62, T0 - .02).brush(night), 'sky')
-
-# ---------------------------------------------------------------- effects and moves
-HIT = 36
-CC = A(0, -.95, 1.75); END = A(0, -6.1, 1.3)
-SR = [fx_star(m, f'fx_shot{i}', CC, FRONT, (.42, .34, .34)[i], .95) for i in range(3)]
-LV = [fx_leaf(m, f'fx_leaf{i}', CC, .30, .9) for i in range(4)]
-fx_star(m, 'fx_star', END, A(0, .8, .5), 1.25, .9)
-fx_mist(m, 'fx_burst', END, 1.0, 8, 4, (D0, D2, D3), .8, .5)
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.35, .24, (A2, D2), .75)
-fx_star(m, 'fx_ward', A(0, -1.5, 1.4), A(0, -1, .15), 1.25, .75)
-fx_ring(m, 'fx_pool', (0, OY, .04), UP, 1.6, .2, (A2, D2), .7)
-feet = leg_ik(m, LG, {k: ((1 if k[-1] == 'L' else -1), -.5 if k[0] == 'f' else .5, .4) for k in LG})
+def lacep(H):
+    def fn(t):
+        x, z = np.abs(t.x), t.z; f = np.abs(t.n @ A(0, 1, 0)) if 0 else 1.0
+        t.paint(t.ramp(z / H, [(0, V3_), (.25, V2_), (.8, V1_), (1, V1_)])).shade(.4, t.hollow, V0_)
+        lace(t, x, z, t.soft(z - .74) * t.soft(1.78 - z) * smoothstep(x, .42, .46), .215)
+        for b in (.70,):
+            gilt(t, t.band(z, b, .026) * (x > .40))
+        edge_ = np.abs(t.y) < .5
+    return fn
 
 
-def P_(y=0, z=0, r=0, yaw=0, roll=0, keep=(0, 0, 0), roof=0, gate=4, tw=(0, 0), cap=0, sky=0, sq=1.0):
-    return {'body': dict(loc=(0, y, z), rot=(r, roll, yaw)), 'keep': dict(rot=keep, scale=(1, sq, 1)), 'roof': dict(loc=(0, 0, roof), rot=(0, 0, 0)), 'gate': (gate, 0, 0), 'sky': (sky, 0, 0),
-            'tower.L': dict(rot=(tw[0], tw[1], 0), scale=(1, sq, 1)), 'tower.R': dict(rot=(tw[0], -tw[1], 0), scale=(1, sq, 1)), 'cap.L': dict(loc=(0, 0, cap)), 'cap.R': dict(loc=(0, 0, cap))}
+for i, (yaw, L, H) in enumerate(((0, 1.30, 1.72), (180, 1.30, 1.72), (90, 1.00, 1.66), (270, 1.00, 1.66))):
+    n = f'arm{i}'
+    r = math.radians(yaw); d = A(cos(r), sin(r), 0)
+    m.bone(n, A(0, 0, Z0 - .02) + d * .3, A(0, 0, Z0 + .3) + d * .3, 'castle')
+    o = buttress(L, H)
+    up_ = np.array(o[1:-10]); k_ = np.linspace(0, 1, 9); a0, a1 = .50, .30 + (L - .30) * .70   # even strips between the upper edge and the arch
+    xs = np.unique(np.round(np.r_[up_[:, 0], np.linspace(a0, a1, 17), L], 4)); xs = xs[np.r_[True, np.diff(xs) > 1e-3]]
+    zt = np.interp(xs, up_[:, 0] + np.arange(len(up_)) * 1e-7, up_[:, 1]); zb = np.where((xs > a0) & (xs < a1), .50 * np.maximum(sin(pi * np.clip((xs - a0) / (a1 - a0), 0, 1)), 0) ** .7, 0)
+    row = lambda y_: np.array([np.stack([xs, 0 * xs + y_, zb + (zt - zb) * f_], 1) for f_ in (0, .33, .67, 1)])
+    g = sheet(row(-.026), row(.026), False, None, 25, 'cloth'); g.p0 = g.v.copy()
+    m.add(g.rot(0, 0, yaw).move(0, 0, Z0 - .01).brush(lacep(H)), n)
+    c = np.array([p for p in o if p[1] > .02 or p[0] > L - .01]); c = c[1:-9] if 0 else c
+    P = np.array(o[1:-10])                                                   # one gilt cord along the whole upper edge
+    P3 = np.stack([P[:, 0], 0 * P[:, 0], P[:, 1]], 1)
+    q = tube(P3, .020, 6, 1, sharp=180).use('metal')
+    m.add(q.rot(0, 0, yaw).move(0, 0, Z0 - .01).brush(lambda t: gilt(t, 1 + 0 * t.x, 0)), n)
+for b, gs in WIN.items():
+    V_, F, P0_, k = [], [], [], 0
+    for g in gs:
+        V_.append(g.v); P0_.append(g.p0); F += [tuple(i + k for i in f) for f in g.f]; k += len(g.v)
+    G = Geo(np.vstack(V_), F, mat='glow:#ffd98a', sharp=20); G.p0 = np.vstack(P0_)
+    m.add(G.brush(glowp), b)
+
+# ---------------------------------------------------------------- effects
+HIT = 40
+END = A(0, -6.2, 1.4)
+LV = [fx_leaf(m, f'fx_leaf{i}', A(0, -.4, 2.6), .32, 1.3) for i in range(8)]
+fx_star(m, 'fx_star', END, A(0, .8, .5), 1.6, .9)
+fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .05, UP, 1.7, .28, (A2, D2), .75)
+fx_mist(m, 'fx_burst', END, 1.2, 9, 4, (D0, D2, D3), .75, .5)
+fx_ring(m, 'fx_halo', (0, -.1, 2.7), A(0, -1, .15), 1.35, .14, (A2, D2), .75)
+fx_star(m, 'fx_ward', A(0, -.75, 1.35), A(0, -1, .12), 1.35, .7)
+fx_ring(m, 'fx_pool', (0, 0, .05), UP, 2.1, .24, (A2, D2), .7)
+
+# ---------------------------------------------------------------- moves: the towers are telescopes of paper
+T = ['keep', 'tow0', 'tow1', 'tow2', 'tow3', 'arm0', 'arm1', 'arm2', 'arm3']
 
 
-m.stance({'gate': (28, 0, 0)})
-SOFT = [dict(bones=['flag'], w=.4, gain=1.0, amp=9, phase=.4, most=45, axis=(0, 0, 1), cycles=2)]
-m.move('idle', 90, {0: P_(), 22: P_(0, -.02, 0, 0, 1.5, (0, -2, 0), .015, 10, (0, 2), .02), 45: P_(0, .015, 1, 0, 0, (1, 0, 0), 0, 0, (1, 0), 0, -1), 68: P_(0, -.02, 0, 0, -1.5, (0, 2, 0), .015, 10, (0, -2), .02), 90: P_()}, feet(90), SOFT, loop=True, step=3)
-K = {0: P_(), 14: P_(.10, -.18, 5, keep=(6, 0, 0), gate=-26, sq=.84, sky=4), 24: P_(.16, .04, -12, keep=(-6, 0, 0), gate=-24, sq=1.10, sky=-3), 29: P_(.18, .05, -13, keep=(-7, 0, 0), gate=-22, sq=1.12, sky=-3),
-     32: P_(-.18, -.05, 10, keep=(5, 0, 0), roof=.40, gate=78, tw=(4, 0), cap=.42, sq=.95, sky=6), 38: P_(-.16, -.05, 8, keep=(4, 0, 0), roof=.22, gate=80, tw=(3, 0), cap=.20, sq=.97, sky=4), 44: P_(-.10, -.04, 5, gate=74, roof=0, cap=0), 56: P_(-.02, 0, 1, gate=30), 70: P_()}
-for i, n in enumerate(SR):
-    x = (0, .64, -.64)[i]; st = 31 + i
-    show(K, n, (st, .3, (x, .3, .0), (0, 0, 0)), (st + 2, 1.2, (x, -.6, .15), (0, 60, 0)), (HIT + i - 1, 1.2, (x * .35, -4.7, -.35), (0, 250, 0)), (HIT + 1 + i, 0, (x * .3, -5.0, -.4), (0, 300, 0)))
-for i, n in enumerate(LV):
-    b = 2 * pi * i / 4 + .6; o = A(.75 * cos(b), 0, .5 * sin(b)); st = 32 + i % 3
-    show(K, n, (st, .3, (0, .2, -.5), (0, 0, 0)), (st + 2, 1.0, tuple(o + A(0, -.8, -.3)), (0, 50 * i, 0)), (HIT + i % 3, 1.0, tuple(o * .5 + A(0, -4.4, -.4)), (10, 50 * i + 180, 0)), (HIT + 2 + i % 3, 0, tuple(A(0, -4.8, -.4)), (10, 50 * i + 220, 0)))
-show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 7, 1.0, (0, 0, 0), (0, 22, 0)), (HIT + 14, 1.08, (0, 0, 0), (0, 45, 0)), (HIT + 18, 0, (0, 0, 0), (0, 60, 0)))
-show(K, 'fx_burst', (HIT, .3), (HIT + 7, 1.0), (HIT + 15, 1.1), (HIT + 20, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 9, 1.05), (HIT + 13, 1.2), (HIT + 16, 0))
-m.move('attack', 70, K, feet(70), SOFT, hit=HIT)
-G = lambda y=.05, z=-.34, s=.80: P_(y, z, 0, gate=-28, sq=s, sky=26, tw=(0, -5))
-K = {0: P_(), 6: P_(0, .03, -2, gate=-10, sq=1.06), 13: G(), 26: G(), 30: G(.22, -.38, .74), 38: G(), 47: G(), 66: P_()}
-show(K, 'fx_ward', (10, .3, (0, .3, 0)), (16, 1.0), (27, .97), (31, 1.08), (38, 1.0), (47, 1.0), (55, 0)); show(K, 'fx_pool', (9, .3), (16, 1.0), (47, 1.05), (57, 0))
-m.move('defend', 66, K, feet(66), SOFT, guard=(13, 48))
-# Arrival: an open book on the floor; sky, keep and towers stand up out of it one after the other, then it gets to its feet.
-Z = lambda: {**P_(0, -.48, 0, gate=-28, sq=.03, sky=-86), 'roof': dict(loc=(0, 0, -.36), scale=.02), 'cap.L': dict(loc=(0, 0, -.2), scale=.02), 'cap.R': dict(loc=(0, 0, -.2), scale=.02), 'flag': dict(scale=.02)}
-one = {'roof': dict(loc=(0, 0, 0), scale=1.0), 'cap.L': dict(loc=(0, 0, 0), scale=1.0), 'cap.R': dict(loc=(0, 0, 0), scale=1.0), 'flag': dict(scale=1.0)}
-K = {0: Z(), 12: Z(), 20: {**Z(), 'sky': (10, 0, 0)}, 23: {**Z(), 'sky': (0, 0, 0)}, 31: {**P_(0, -.48, 0, gate=-28, sq=1.14), **one}, 36: {**P_(0, -.48, 0, gate=-28, sq=.95), **one}, 40: P_(0, -.48, 0, gate=-28), 50: P_(0, .04, -4, gate=40, cap=.10, roof=.08), 58: P_(0, -.03, 1, gate=20), 74: {**P_(), **one}}
-show(K, 'fx_pool', (2, .3), (12, .95), (34, 1.15), (42, 0)); show(K, 'fx_ward', (18, .3, (0, 2.0, 0)), (26, 1.0, (0, 2.0, .1)), (36, 1.1, (0, 2.0, .3)), (44, 0, (0, 2.0, .3)))
-m.move('summon', 74, K, feet(74), SOFT)
+def P_(keep=1., tow=1., arm=1., flat=1., shut=0, yaw=0, z=0, lean=0, sway=0):
+    """How far each part has risen (1 = up); flat < 1 presses the castle into the fold; shut: degrees each half of the book stands up."""
+    P = {'keep': dict(scale=(1, keep, 1), rot=(lean, sway, 0)), 'castle': dict(scale=(flat, 1, 1)), 'book': dict(rot=(0, 0, yaw), loc=(0, 0, z)), 'half.L': dict(rot=(0, -shut, 0), loc=(.30 * smoothstep(shut, 10, 85), 0, 0)), 'half.R': dict(rot=(0, shut, 0), loc=(-.30 * smoothstep(shut, 10, 85), 0, 0))}      # shut, there is a back's width between the halves
+    for i, n in enumerate(T[1:]):
+        k = tow if n[0] == 't' else arm
+        P[n] = dict(scale=(1, k[i % 4] if hasattr(k, '__len__') else k, 1))
+    return P
+
+
+m.stance({})
+m.move('idle', 96, {0: P_(), 24: P_(1.012, (1.02, .99, 1.0, 1.01), 1.0, sway=.5), 48: P_(1.022, (1.0, 1.02, .99, 1.02), 1.01), 72: P_(1.010, (.99, 1.0, 1.02, 1.0), 1.0, sway=-.5), 96: P_()}, None, (), loop=True, step=3)
+K = {0: P_(), 14: P_(.70, .74, .84), 24: P_(.64, .68, .82), 31: P_(1.16, 1.14, 1.05, lean=5), 36: P_(1.10, 1.08, 1.03, lean=4), 46: P_(.97, .98, 1.0, lean=1), 56: P_(1.03, 1.02, 1.0), 76: P_()}
+show(K, 'fx_halo', (22, .3, (0, 0, -.8)), (31, 1.0), (36, 1.06), (41, 0))
+for i, n in enumerate(LV):                                                   # leaves fly out of the windows
+    b = 2 * pi * i / 8; o = A(.95 * cos(b), .1, .85 * sin(b)); st = 29 + i % 4
+    show(K, n, (st, .3, (0, .3, -.6), (0, 0, 0)), (st + 4, 1.05, tuple(o + A(0, -1.0, 0)), (0, 45 * i, 0)), (HIT + i % 4 - 1, 1.15, tuple(o * .5 + A(0, -5.0, -1.0)), (14, 45 * i + 200, 0)), (HIT + 1 + i % 4, 0, tuple(A(0, -5.6, -1.1)), (14, 45 * i + 240, 0)))
+show(K, 'fx_star', (HIT, .2, (0, 0, 0), (0, 0, 0)), (HIT + 7, 1.0, (0, 0, 0), (0, 22, 0)), (HIT + 15, 1.08, (0, 0, 0), (0, 45, 0)), (HIT + 20, 0, (0, 0, 0), (0, 60, 0)))
+show(K, 'fx_burst', (HIT, .3), (HIT + 7, 1.0), (HIT + 15, 1.1), (HIT + 20, 0)); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 9, 1.05), (HIT + 14, 1.2), (HIT + 17, 0))
+m.move('attack', 76, K, None, (), hit=HIT)
+SH = lambda z=.0: P_(.03, .03, .03, .06, 87.5, 90, z)                        # flat, and the book shut over it, its cover to the enemy
+K = {0: P_(), 7: P_(.62, .30, .34, .8, 4, 6), 11: P_(.04, .04, .04, .14, 28, 40), 16: SH(), 29: SH(), 33: SH(.03), 40: SH(), 50: SH(), 58: P_(.04, .04, .04, .2, 22, 30), 66: P_(1.06, .72, .80, 1.0, 0, 2), 72: P_(1.02, 1.05, 1.03), 80: P_()}
+show(K, 'fx_ward', (13, .3, (0, .2, 0)), (19, 1.0), (29, .97), (33, 1.08), (41, 1.0), (50, 1.0), (56, 0)); show(K, 'fx_pool', (10, .3), (18, 1.0), (50, 1.04), (58, 0))
+m.move('defend', 80, K, None, (), guard=(16, 50))
+K = {0: P_(.03, .03, .03, .06, 87.5, 90, 3.4), 11: P_(.03, .03, .03, .06, 87.5, 90, .05), 14: P_(.03, .03, .03, .06, 87.5, 88, 0), 20: P_(.03, .03, .03, .06, 84, 70), 30: P_(.03, .03, .03, .9, 0, 0), 38: P_(.45, .03, .72, 1, 0, 0), 47: P_(1.10, (.70, .4, .2, .1), 1.05), 55: P_(.97, (1.10, .98, .8, .62), .98), 63: P_(1.01, (.98, 1.05, 1.06, 1.08), 1.0), 78: P_()}
+show(K, 'fx_pool', (11, .3), (22, 1.0), (32, 1.12), (40, 0)); show(K, 'fx_halo', (42, .3, (0, .1, .4)), (54, 1.1, (0, .1, .4)), (64, 1.15, (0, .1, .4)), (70, 0, (0, .1, .4)))
+m.move('summon', 78, K, None, ())
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=12, zoom=.92), ao_tint='#2c1a55', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=6, zoom=.88), ao_tint='#2c1a55', soft=0)
