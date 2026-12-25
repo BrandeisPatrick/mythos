@@ -16,17 +16,18 @@ h = hull([(-1.80, .44, 1.22, .26, .42), (-1.15, .78, 1.24, .38, .62), (-.2, .98,
 
 def deck(t):
     on = (t.x > 0) * 1.
-    for q in (-.62, -.22, .18, .58):                                      # the ports of the broadside
-        d = rbox(t.y - q, t.x - .375, .24, .15, .04)
+    for q in (-.52, .30):   # the ports of the broadside
+        d = rbox(t.y - q, t.x - .375, .40, .20, .05)
         roof(t, t.soft(d) * on)
     windows(t, t.y, t.x - .235, .026, .066, seed=9, on=on * t.soft(t.y + 1.0) * t.soft(.90 - t.y))
 
 
 m.put(h, art=livery(win=(-1.20, 1.15, .155, .026, .066), frames=(-.92, .92), belt=.075, extra=deck, spine=(-1.6, 1.1, .20, .46), coatfn=chevron(1.42, .9, (.14,), .05)))
 m.eye((0, -1.62, 1.36), .27, pitch=24, lid=11, low=17, mood=17, hood=.75, stern=True)
-for q in (-.62, -.22, .18, .58):
+for q in (-.52, .30):
     p, n = h.at(q, .86)
-    m.gun(p - A(.06, 0, .0), .95, d=(.94, -.30, .10), mirror=True)
+    d = unit(A(.94, -.30, .10))
+    m.gun(p - d * .40, 1.75, d=d, mirror=True)
 
 # the bow gun: the keel itself runs out into it
 bg = tube([(0, -.70, .86), (0, -1.45, .80), (0, -1.90, .84)], [(.34, .26), (.27, .25), (.17, .17)], 26, 6).use('bone').surface('smooth').paint(PEARL)
@@ -55,7 +56,7 @@ c2 = hull([(-.50, .24, 2.10, .21, .16), (-.10, .39, 2.13, .27, .18), (.50, .39, 
 c3 = hull([(-.14, .14, 2.46, .15, .12), (.14, .23, 2.49, .20, .13), (.52, .22, 2.55, .19, .13), (.80, .12, 2.62, .11, .1)], nose=.32, tail=.2, n=2.2, m=1.7, N=28, K=20, B=8, lip=.04)
 m.put(c1, art=livery(win=(-.62, 1.0, .115, .026, .066), belt=.055, spine=(-.74, 1.1, .24, .34), mark=(-.60, .36)))
 m.put(c2, art=livery(win=(-.30, .84, .100, .026, .066), belt=.05, spine=(-.42, .92, .15, .20)))
-m.put(c3, art=livery(win=(-.02, .70, .085, .024, .066), belt=.045, num=('08', 0, .28, .20)))
+m.put(c3, art=livery(win=(-.02, .70, .085, .024, .066), belt=.045, num=('08', 0, .28, .20, PEARL_HI), spine=(-.02, .60, .20, .20)))
 
 # the sun: a heavy arch out of the shoulders of the hull, five broad rays, an engine at the end of each
 RX, RZ, C, TL = 1.16, 1.02, A(0, .98, 1.62), -24
@@ -76,6 +77,12 @@ def archart(t):
 
 
 m.put(arch, art=archart)
+# the one light of the flagship: the front rim of the sun is lit all along
+rim = hoop((RX + .02, RZ + .02), .075, .10, C + A(0, -.40, .16), tilt=TL, seg=48, K=5, a0=4, a1=176, tip=.06)
+rim.surf = None
+q_ = np.abs(np.arctan2(rim.v[:, 0] - C[0], rim.v[:, 2] - C[2])) / 1.6
+rim.col[:, :3] = mix('#fff0c0', '#ff9a34', np.clip(q_, 0, 1))
+m.add(rim.use(GLOW), 'ship')
 k = radians(TL)
 tilt = lambda p: A(p[0], p[1] * cos(k) - p[2] * sin(k), p[1] * sin(k) + p[2] * cos(k)) + C
 for i, q in enumerate(RAYS):
@@ -117,7 +124,7 @@ m.fly('attack', 88, {
     fxk={'sun': {14: 0, 28: 1, 34: 1.04, 42: 0}, 'g0': {28: 0, 40: 1.15, 58: .9, 66: 0}, 'g1': {32: 0, 44: 1.1, 56: .8, 64: 0},
          'lance': {37: 0, 43: (.75, 1, .75), 50: (1, 1, 1), 57: (.9, 1, .9), 65: (.02, 1, .02), 66: 0}, 'hit': {41: 0, 48: 1, 58: 1.1, 68: 0}, 'hit2': {44: 0, 54: 1, 66: 1.15, 73: 0}}, hit=43)
 m.guard(66)
-m.arrive(66, far=(0, 8.5, 4.2))
+m.arrive(66)
 
 if __name__ == '__main__':
     m.finish(ao=.4, card=dict(clip='idle', frame=0, yaw=30, pitch=18, zoom=1.2))

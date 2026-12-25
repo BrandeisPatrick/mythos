@@ -7,9 +7,12 @@ from topology import *
 m = Topo('torulon', 'Torulon, Ring without End', attribute='DARK', level=3, atk=1200, defense=2000, range='melee', reach=2.6,
          lore='It bit its own tail to see where it ended, and has been going round the answer ever since.')
 
-K, R, r = .66, .74, .235                                       # size of the head; the two radii of the torus
+K, R, r = .76, .86, .235                                       # size of the head; the two radii of the torus
 C = np.array((0, .10, 1.28))
-ring_ = lambda q: C + R * np.stack([0 * q, -np.sin(q), np.cos(q)], -1)     # q: from the top towards the rival
+ROLL = 58                                                       # the ring lies back on its side, so that the table looks through it; the head stays upright
+LIE = turn(0, ROLL, 0)
+C = C - LIE @ np.array((0, 0, .25))
+ring_ = lambda q: C + R * np.stack([0 * q, -np.sin(q), np.cos(q)], -1) @ LIE.T     # q: from the head towards the rival
 way = Way(None, ring_(np.linspace(0, -TAU, 900)), normals=lambda P, T: P - C)
 way.period = TAU * R
 GAP = .44                                                      # radians between the neck and the tip that lies in the mouth
@@ -19,29 +22,31 @@ rad = lambda s: r * (1 - .72 * smoothstep(s, END - 1.25, END - .1)) * (1 - .34 *
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 26, 0, END)
 g = sweep(way, rad, -.05, END, 180, 26, tail=.05)
-m.along(g.brush(skin(rad, way.period, turns=1, phase=PI, half=1.2, every=way.period / 28, around=9)))
+base = skin(rad, way.period, turns=1, phase=PI + math.radians(ROLL), half=2.0, every=way.period / 16, around=6)
+
+
+def hide(t):
+    base(t)
+    t.paint(t.ramp(t.z, [(END - .62, '#1fae8c'), (END - .30, MINT), (END, '#d6fff0')]), smoothstep(t.z, END - .66, END - .50))     # the bitten tip is mint
+
+
+m.along(g.brush(hide))
 
 TILT = 5
 F0 = np.stack([(1, 0, 0), (0, 1, 0), (0, 0, 1)], 1).astype(float)
 P, F = way.at(0.)
-HF = turn(TILT) @ np.array(F)                                  # columns: left, to the tail, up
-HF = np.stack([(1, 0, 0), HF[:, 1], HF[:, 2]], 1)
+HF = turn(TILT)                                                # columns: left, to the tail, up
 m.put_head(P + (0, .02, -.01), HF, 'body', K, horns=.9)
 
-for e, sx in (('.L', 1),):
-    a = way.at(.42)[0]
-    root = a + (sx * r * .72, 0, .02)
-    m.bone('fin' + e, root, root + (.3, .1, .05), m.near('s', .42))
-    f = fin([root, root + (.16, .03, .07), root + (.36, .13, .13), root + (.55, .30, .13), root + (.66, .47, .07)], [.10, .15, .15, .09, 0], .024, up=(0, 0, 1))
-    m.add(f, 'fin' + e)
-m.mirror_bones()
-m.bones['fin.R'] = (m.bones['fin.R'][0], m.bones['fin.R'][1], m.near('s', .42))
-g = m.parts[-1].mirrored()
-g.p0 = m.parts[-1]._p0().copy()
-m.add(g, 'fin.R')
+pair_fins(m, way, .50, .80, r, frame=turn(0, 18, 0), raise_=.2)
 
 m.stance({'jaw': (29, 0, 0)})
 AT = m.spines['s'][1]
+
+
+def spin(deg):
+    """A turn of the wheel about its own axle."""
+    return tuple(math.degrees(a) for a in Matrix(about(LIE @ np.array((1., 0, 0)), deg).tolist()).to_euler('XYZ'))
 
 
 def pose(glide=0., pulse=0., breath=1.):
@@ -62,7 +67,7 @@ def attack(f, L=64):
     k = pose(0, x, 1)
     roll = float(kf(f, (0, 0), (14, -38), (30, 322), (38, 366), (48, 360), (64, 360)))
     y, z = float(kf(f, (0, 0), (14, .5), (27, -1.7), (34, -1.9), (62, 0))), float(kf(f, (0, 0), (14, .10), (22, .55), (29, -.10), (36, -.05), (62, 0)))
-    k['body'] = dict(rot=(roll, 0, 0), loc=(0, y, z))
+    k['body'] = dict(rot=spin(roll), loc=(0, y, z))
     k |= both('fin', 0, 0, float(kf(f, (0, 0), (12, 34), (34, 40), (60, 0)))) | both('ear', 0, 0, float(kf(f, (0, 0), (14, 24), (36, 20), (60, 0))))
     k['jaw'] = (float(kf(f, (0, 0), (12, 8), (40, 8), (60, 0))), 0, 0)
     return k
@@ -72,7 +77,7 @@ def defend(f, L=60):
     x = f / L
     g_ = float(kf(f, (0, 0), (12, 1), (42, 1), (58, 0)))
     k = pose(.0, x)
-    k['body'] = dict(rot=(-12 * g_, 0, 72 * g_), loc=(0, .1 * g_, .05 * g_))
+    k['body'] = dict(rot=(-34 * g_, 0, 30 * g_), loc=(0, .1 * g_, .15 * g_))
     k |= both('fin', 0, -30 * g_, 0) | both('ear', 0, 0, 18 * g_)
     k['head'] = dict(rot=(0, 0, -20 * g_))
     return k
@@ -82,7 +87,7 @@ def summon(f, L=66):
     x = f / L
     g_ = float(kf(f, (0, 1), (46, 0), ease=lambda q: 1 - (1 - q) ** 2.2))
     k = pose(0, x)
-    k['body'] = dict(rot=(-540 * g_, 0, 0), loc=(0, 2.2 * g_, 1.2 * g_ * (1 - g_)), scale=1 - .85 * max(g_ - .4, 0) / .6)
+    k['body'] = dict(rot=spin(-540 * g_), loc=(0, 2.2 * g_, 1.2 * g_ * (1 - g_)), scale=1 - .85 * max(g_ - .4, 0) / .6)
     return k
 
 
@@ -96,4 +101,4 @@ m.bake('defend', defend, 60, 2, guard=(12, 42), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 66, 1)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=38, pitch=14, zoom=1.28))
+    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=24, pitch=38, zoom=1.06))

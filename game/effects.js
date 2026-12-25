@@ -16,9 +16,9 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Myth
   gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
   // Undead
-  skullip: 'stand double', wraithel: 'come drop', gravemir: 'flip raise', mortiva: 'come raise', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', knellis: 'fall weaken 400', ossuard: 'fall raise', cairnhound: 'fall drop', necrolance: 'turn raise',
+  skullip: 'stand double', wraithel: 'come drop', gravemir: 'flip token 2', mortiva: 'come token 2', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', knellis: 'stand toll 400', ossuard: 'fall raise', cairnhound: 'stand lord 300', necrolance: 'turn token 1',
   // Garden
-  rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 rest', verdantis: 'come heal 1000', nymphaedra: 'flip heal 1000', snaptrix: 'flip kill 2200', saguardian: 'stand hard', amanitor: 'win weaken 300', girasolde: 'come heal 600', bambusar: 'stand double', cucurbaron: 'main grow 600 rest',
+  rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 rest', verdantis: 'come heal 1000', nymphaedra: 'flip heal 1000', snaptrix: 'flip kill 2200', saguardian: 'stand hard', amanitor: 'win weaken 300', nepelikar: 'come heal 600', taraxleon: 'stand double', cucurbaron: 'main grow 600 rest',
   // Dino
   pipraptor: 'fall call 1800', ankylord: 'stand hard', tarrok: 'come raise', pterastorm: 'come row 1', tricerion: 'stand aura 200', spinarok: 'main twice 0 card', domelet: 'stand double', karnoth: 'hurt burn 300', stegorin: 'flip weaken 400', cornuphon: 'stand aura 100', karnarok: 'win grow 500',
   // Shadow
@@ -32,16 +32,26 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Pixel
   gelbit: 'flip draw 1', pinxel: 'hurt burn 300', rotorix: 'come tire', lupixel: 'stand double', tesserax: 'main drop 0 life 800', voxalier: 'stand hard', cubolossus: 'stand pierce', draxelor: 'main row 1 rest',
   // Topology
-  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'main return 0 card', nodurath: 'main grow 600 life 600',
+  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 life 600',
   // Starship
   vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
+  // Egypt
+  khepsol: 'stand hard', selkarth: 'flip kill 1800', akridos: 'come drop', mantepher: 'stand double', libelunet: 'flip draw 1', vespharia: 'hurt burn 300', papyrath: 'come draw 1', khepharon: 'main grow 500 life 500',
+  // Norse
+  skvaldur: 'flip draw 1', hrafnor: 'hurt drop', ambolt: 'stand hard', skjalda: 'fall heal 700', attefax: 'stand double', vargrim: 'win grow 300', hrimgard: 'come tire', verdorm: 'main weaken 500 rest',
+  // Puppy
+  barrowick: 'stand hard', fennock: 'come draw 1', delvern: 'flip return', kinaro: 'stand double', hallmar: 'fall heal 600', tocsin: 'stand aura 200', brunstock: 'come tire', aldermast: 'main grow 600 rest',
   // Trooper
   skirrow: 'come draw 1', pavisard: 'stand hard', salvard: 'fall heal 800', ordnar: 'come burn 400', arcwright: 'stand double', vexillor: 'stand aura 200', meteorn: 'come kill 1800', bastigon: 'main burn 700 rest',
   // Bird
   tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
+  // Kitchen: the ingredients, then the sandwiches
+  tomatoad: 'fall draw 1', emmentail: 'hurt draw 1', porkullis: 'stand pierce', mantamelt: 'come draw 1', bunkertoise: 'stand hard', subodile: 'come kill 2000', sandwyrm: 'stand pierce', clubossus: 'come row 5',
+  // Hero: the forms
+  galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
-  mantissa: 'main kill 2000 life 1000', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
+  mantissa: 'main kill 2000 life 1000', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
   inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
@@ -52,22 +62,26 @@ const DEED = {
   kill: (n) => `destroy your rival’s strongest face-up monster with ${n} ATK or less`, return: () => 'your rival’s strongest face-up monster goes back to the hand', call: (n) => `a small monster with ${n} ATK or less comes from your deck`,
   raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest face-up monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
-  aura: (n) => `Your other monsters have ${n} more ATK`, dread: (n) => `Rival monsters have ${n} less ATK`, hard: () => 'Survives one lost battle each turn', pierce: () => 'When it beats a defender, the difference is lost as life', double: () => 'Counts as two when you give it up for a bigger monster',
+  aura: (n) => `Your other monsters have ${n} more ATK`, dread: (n) => `Rival monsters have ${n} less ATK`, hard: () => 'Survives one lost battle each turn', pierce: () => 'When it beats a defender, the difference is lost as life', lord: (n) => `Your servants have ${n} more ATK`, toll: (n) => `When a servant of yours falls in battle, your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} servants rise on your side` : 'a servant rises on your side'),
+  double: () => 'Counts as two when you give it up for a bigger monster', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
 };
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {
   kill: (n) => `destroy a face-up rival monster with ${n} ATK or less`, return: () => 'a rival monster goes back to the hand', tire: () => 'a face-up rival monster cannot attack next turn', row: () => 'destroy a card behind your rival’s monsters, or your rival’s field spell',
   raise: () => 'a small fallen monster comes back', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
 };
+DEED.twice = CHOSEN.twice;
+const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
 const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: () => 'give up another of your monsters', rest: () => 'instead of attacking', rune: (n) => `spend ${n} runes` };
-export const effectText = (slug) => { const f = EFFECTS[slug]; return !f ? '' : f.when === 'stand' ? `${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
+// role: of the monster, as in its file.
+export const effectText = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? `Costs ${f.pay} life. ` : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 // The same as signs (see viewer/signs.js), and the moment in front of them where there is room.
 const MOMENT = { come: 'Summoned', flip: 'Turned over', win: 'Victory', hurt: 'Damage', fall: 'Fallen', turn: 'Each turn' };
 const WORD = {
   draw: '"Draw #"', burn: 'heart-#!', heal: 'heart+#', row: '"Clear one"!', kill: '"Destroy"!', return: '"Return"!', call: '"Reinforce"', raise: '"Revive"', tire: '"No attack"!', weaken: 'atk-#!', drop: '"Discard"!', grow: 'atk+#',
-  avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"2 tributes"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"',
+  avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"2 tributes"', lord: '"Servants" atk+#', toll: '"Per servant" heart-#!', token: '"+# servants"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"', past: '"Slip past"', guard: '"Defends"',
 }, PAID = { card: '"−1 card:"', life: 'heart-#:', give: '"Give one:"', rest: '"Rests:"', rune: 'rune-#:' }; // the price stands where the moment does
-export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: PAID[f.cost], pay: f.pay } : {}) } : null; }
+export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : f.deed === 'token' && f.n === 1 ? '"+1 servant"' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: PAID[f.cost], pay: f.pay } : {}) } : null; }
 
 // The deeds. d: the duel, p: whose monster, m: the monster, z: its zone, x: the zone of the monster it fought, at: what its owner chose
 // (see Duel.marks); without it the strongest face-up monster is hit. Nothing done: an empty list.
@@ -88,5 +102,8 @@ export const DO = {
   avenge: (d, p, n, m, z, x) => (x !== undefined && d.side[1 - p].field[x] ? [d.destroy(1 - p, x, 'effect')] : []),
   veil: (d, p, n, m, z, x, at) => [at > 4 ? d.veil(p, at - 5) : d.veil(1 - p, at)],
   hide: (d, p, n, m, z) => [d.veil(p, z)],
+  token: (d, p, n) => Array.from({ length: n }).flatMap(() => d.servant(p)),
   twice: (d, p, n, m) => { m.twice = true; return []; },
+  past: (d, p, n, m) => { m.past = true; return []; },
+  guard: (d, p, n, m, z) => { if (m.pos === 'def') return []; m.pos = 'def'; m.turned = true; return [{ e: 'position', p, z, pos: 'def', slug: m.slug, forced: true }]; },
 };

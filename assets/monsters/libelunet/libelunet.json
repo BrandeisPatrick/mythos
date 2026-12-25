@@ -1,0 +1,57 @@
+{
+  "slug": "libelunet",
+  "name": "Libelunet, Lamp of the Black River",
+  "deck": "Egypt",
+  "role": "medium",
+  "attribute": "WATER",
+  "type": "Insect",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "accent": "#5fe0cc",
+  "range": "ranged",
+  "lore": "The ferrymen follow it at night. It has never told them that it is only following the ferry.",
+  "model": "libelunet.glb",
+  "art": "libelunet_art.png",
+  "tris": 24740,
+  "bones": 45,
+  "size": [
+    3.47,
+    3.19,
+    1.77
+  ],
+  "min": [
+    -1.72,
+    -1.03,
+    0.42
+  ],
+  "max": [
+    1.75,
+    2.16,
+    2.19
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

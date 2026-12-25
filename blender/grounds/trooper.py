@@ -117,9 +117,10 @@ def build(G):
         if i in (2, 6): continue
         for j in (-1, 1):
             c, s = math.cos(a), math.sin(a); d = j * 3.1; x, y = 14.0 * c - d * s, 14.0 * s + d * c
+            if y < -7 and abs(x) < 12.2: continue  # the near edge stays flat: cards and hands are in front of it
             M['wall'].box((x, y, 0), (0.95, 2.7, 0.34), a, 0.1); M['wall'].box((x, y, 0.3), (0.62, 2.6, 0.62), a, 0.12, 0.8); M['yellow'].box((x, y, 0.52), (0.62, 2.62, 0.16), a, 0.03, 0.97)
     G.add(M['wall'], plain('concrete', '#c4b698', 0, 0.75)); l, q = Geo(), Geo()
-    for i in range(8): x, y, _ = polar(14.75, (i + 0.5) * T / 8); q.lathe([(0.52, 0), (0.5, 0.16), (0.3, 0.3), (0.26, 0.72), (0.4, 0.84), (0.4, 0.94)], (x, y, 0), 10); l.lathe([(0.32, 0.92), (0.36, 1.06), (0.3, 1.3), (0.02, 1.42)], (x, y, 0), 10); q.lathe([(0.02, 1.5), (0.36, 1.42), (0.28, 1.54), (0.02, 1.6)], (x, y, 0), 10); G.lamp((x * 0.95, y * 0.95, 1.5), '#ffc468', 40)
+    for i in (0, 1, 2, 3, 4, 7): x, y, _ = polar(14.75, (i + 0.5) * T / 8); q.lathe([(0.52, 0), (0.5, 0.16), (0.3, 0.3), (0.26, 0.72), (0.4, 0.84), (0.4, 0.94)], (x, y, 0), 10); l.lathe([(0.32, 0.92), (0.36, 1.06), (0.3, 1.3), (0.02, 1.42)], (x, y, 0), 10); q.lathe([(0.02, 1.5), (0.36, 1.42), (0.28, 1.54), (0.02, 1.6)], (x, y, 0), 10); G.lamp((x * 0.95, y * 0.95, 1.5), '#ffc468', 40)
     G.add(q, plain('post', '#4c4a3c', 0.3, 0.5)); G.add(l, plain('lamp', '#ffcf78', glow=1.0), move=dict(do='pulse', amp=0.14, speed=1.0))
     # Banners behind the rival and beside the pad.
     cl, mk, bn = Geo(), Geo(), Geo()
