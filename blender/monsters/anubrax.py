@@ -122,12 +122,13 @@ for n in ('panL', 'panR'):
 HEART0 = APART['heart'] + V(0, 0, 1)
 m.bone('heart', tuple(HEART0), tuple(HEART0 + V(0, 0, .2)), 'root')
 
-FX = ['fx_door', 'fx_leafL', 'fx_leafR', 'fx_glow', 'fx_sun', 'fx_sill', 'fx_beat', 'fx_beat2', 'fx_verdict', 'fx_head', 'fx_jaw', 'fx_col', 'fx_twist', 'fx_twist2',
+FX = ['fx_door', 'fx_leafL', 'fx_leafR', 'fx_glow', 'fx_sun', 'fx_sill', 'fx_beat', 'fx_beat2', 'fx_verdict', 'fx_tip', 'fx_grit', 'fx_col', 'fx_twist', 'fx_twist2',
       'fx_blast', 'fx_blast2', 'fx_ray', 'fx_shock', 'fx_ground', 'fx_grain', 'fx_seal', 'fx_pyr1', 'fx_pyr2', 'fx_pyr3', 'fx_cap', 'fx_base', 'fx_eye', 'fx_puls']
 # Effects are modelled round P0, far behind the body. The stance brings their bones back to HOME, inside the body.
 HOME, P0 = V(0, 0, 1.8), V(0, 16, 1.8)
+REST = {n: P0 for n in FX} | {'fx_door': P0 + (0, 4, 0), 'fx_leafL': P0 + (2, 4, 0), 'fx_leafR': P0 + (-2, 4, 0)}      # the stone gate stands clear, so that nothing shades it
 for n in FX:
-    m.bone(n, tuple(P0), tuple(P0 + (0, -1, 0)), 'root')
+    m.bone(n, tuple(REST[n]), tuple(REST[n] + (0, -1, 0)), 'root')
 
 # ================================================================ modelling helpers
 
@@ -1320,7 +1321,7 @@ def make(name, L, keys, extra=None, gear=None, loop=False, fx=None, **ev):
         print(f'  {name}: {bodies[over[1]].who} is {over[0]:.2f} m too short at frame {over[1]}')
     if loop:
         ST = bodies[0]
-        m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.sc.get(b, 1)) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - P0)) for b in FX})
+        m.stance({b: dict(rot=_e(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.sc.get(b, 1)) for b in ST.q if b != 'root'} | {b: dict(loc=tuple(HOME - REST[b])) for b in FX})
     else:                                      # hand over to the idle clip without a jump
         for f in range(L + 1):
             w = max(1 - f / 4, 1 - (L - f) / 6, 0)
@@ -1451,22 +1452,184 @@ fxadd(halo((.30, .305, .37, .375), (RUBY, RUBY, '#ffd0d0', '#ffd0d0'), (0, .95, 
 fxadd(halo((.30, .305, .36, .365), (RUBY, RUBY, '#ffd0d0', '#ffd0d0'), (0, .95, 1, 0), 40, axis='y'), 'fx_beat2')
 fxadd(sparkle(.55, .14), 'fx_verdict')
 
-# -- the door: two pylons, a flared cornice with a winged sun, two leaves of light. Its foot is the origin.
-DW, DH = .80, 2.75                             # half width and height of the opening
-gate = []
-for q in (1, -1):
-    gate.append(slab((q * (DW + .20), 0, 0), (q * (DW + .13), 0, DH), .40, .14, .84))
-gate.append(slab((-DW - .32, 0, DH + .10), (DW + .32, 0, DH + .10), .30, .22))
-for i, (z, w, dp) in enumerate(((DH + .245, 1.16, .30), (DH + .30, 1.22, .38), (DH + .365, 1.30, .46))):
-    gate.append(slab((-w, 0, z), (w, 0, z), dp, .07))
-gate.append(slab((-DW - .45, 0, .05), (DW + .45, 0, .05), .62, .10))
-fxadd(lit(join(gate), '#b8660f', '#ffbf33', '#fff2b8'), 'fx_door')
-for q in (1, -1):                              # turquoise inlays on both faces of the pylons
-    for y in (-.076, .076):
-        for z in (.22, .72, 1.22, 1.72, 2.22):
-            x, h = q * (DW + .20 - .07 * (z + .1) / DH), .15
-            fxadd(sheet([(x - .085, y, z - h * .6), (x + .085, y, z - h * .6), (x + .08, y, z + h), (x - .08, y, z + h)], [(0, 1, 2, 3) if y < 0 else (3, 2, 1, 0)], [TURQ, TURQ, TURQ2, TURQ2], 1), 'fx_door')
-su = ball((.20, .10, .20), 24, 14).move(0, 0, 0)
+# -- the gate of the west: two worked pylons, a lintel with the winged sun, two leaves, darkness and stars inside.
+# Its foot is the origin and both faces are worked. It is modelled at half size and stands at full size in the clip.
+GK, DW, DH = .5, .44, 1.04                     # modelling scale, half width and height of the opening
+MARB, MARB2, MARB3 = '#e9b04a', '#ffe0a0', '#a8641c'
+
+
+def stand(g, b):
+    g = g.scale(GK)
+    g.v += REST[b]
+    m.add(g.surface('smooth'), b)
+
+
+def rr(x0, x1, y, z, g=0.0, r=.05, n=4):
+    """A level ring: rectangle with round corners, grown by g."""
+    x0, x1, y = x0 - g, x1 + g, y + g
+    o = [(cx + r * math.cos(a + t), cy + r * math.sin(a + t), z) for cx, cy, a in ((x1 - r, y - r, 0), (x0 + r, y - r, math.pi / 2), (x0 + r, r - y, math.pi), (x1 - r, r - y, 1.5 * math.pi)) for t in np.linspace(0, math.pi / 2, n)]
+    q = []
+    for i, a in enumerate(o):                  # the long sides carry points as well, for the veins of the marble
+        b = o[(i + 1) % len(o)]
+        q += [V(*a) + (V(*b) - V(*a)) * k / 2 for k in range(2)] if i % n == n - 1 else [V(*a)]
+    return np.array(q)
+
+
+def shown(g, d):
+    """Without the faces that lie against the wall; d is the way out, one for all or a function of the place."""
+    n = g.normals()
+    c = np.array([g.v[list(q)].mean(0) for q in g.f])
+    fn = np.array([np.cross(g.v[q[1]] - g.v[q[0]], g.v[q[2]] - g.v[q[0]]) for q in g.f])
+    o = np.array([d(p) for p in c]) if callable(d) else np.asarray(d, float)[None]
+    k = (fn * o).sum(1) > -.25 * np.linalg.norm(fn, axis=1)
+    g.f = [q for q, w in zip(g.f, k) if w]
+    return g
+
+
+def marble(g, seed=0):
+    x = g.v @ V(3.1, 2.3, 4.7) + seed
+    w = np.sin(x * 1.7 + 1.3 * np.sin(g.v @ V(6, -4, 3) + seed)) * .5 + .5
+    g.col[:, :3] = mix(MARB, MARB2, .85 * w ** 1.5)
+    k = np.exp(-((w - .28) / .07) ** 2)[:, None]
+    g.col[:, :3] = g.col[:, :3] * (1 - .30 * k) + .30 * k * rgb(MARB3)[:3]
+    return g.use('stone', 45)
+
+
+PO, PI_, PY, PZ = 1.18, .45, .42, 1.24         # pylon: outer foot, inner side, half depth, height below the cornice
+lean = lambda z: .11 * z / PZ
+pyl = lambda z, g=0.0: rr(PI_, PO - lean(z), PY - .8 * lean(z), z, g)
+cav = lambda t: .115 * (1 - math.cos(t * math.pi / 2))                       # the hollow of an Egyptian cornice
+face = lambda x, z, h=0.0: V(x, -(PY - .8 * lean(z)) - h, z)
+
+
+def boss(o, h, col, col2=None, mat='gem', dome=.012):
+    """Smooth relief on the front of a pylon from an outline in x and z."""
+    o, c = np.asarray(o, float), np.mean(o, 0)
+    ring_ = lambda k, d: [face(*(c + (q - c) * k), d) for q in o]
+    g = _stitch([ring_(1, -.006), ring_(1, h * .6), ring_(.93, h), ring_(.45, h + dome), [face(*c, h + dome * 1.15)]], False, 50)
+    if (g.normals()[-1] @ V(0, -1, 0)) < 0:
+        g.f = [q[::-1] for q in g.f]
+    g.paint(col)
+    if col2:
+        k = smoothstep(g.v[:, 2], o[:, 1].min(), o[:, 1].max())[:, None] if np.ndim(g.v) else 0
+        g.col[:, :3] = mix(col, col2, k[:, 0])
+    return g.use(mat, 50)
+
+
+cord_ = lambda pts, r, col=GOLD, sides=6, res=2, closed=False: tube(np.vstack([pts, pts[:1]]) if closed else pts, r, sides=sides, res=res if not closed else 1, cap='none' if closed else 'round', sharp=180).paint(col).use('metal', 180)
+
+
+def flipped(g):
+    g = g.copy()
+    g.v[:, 0] *= -1
+    g.f = [q[::-1] for q in g.f]
+    return g
+
+
+half = []                                      # the pylon on his left; the other is its mirror image
+half.append(marble(_stitch([pyl(0, .07), pyl(.09, .07), pyl(.115, .045), pyl(.13, 0)] + [pyl(z) for z in np.linspace(.42, PZ, 4)] + [pyl(PZ + .04 + .19 * t, cav(t)) for t in (0, .45, .78, 1)], False, 45)))
+half.append(_stitch([pyl(PZ + .23, .10), pyl(PZ + .235, .135), pyl(PZ + .285, .135), pyl(PZ + .30, .12), pyl(PZ + .30, .04), pyl(PZ + .285, .03)], False, 40).paint(GOLD).use('metal', 40))
+half.append(marble(_stitch([pyl(PZ + .285, .03), pyl(PZ + .285, -.10)], True, 40), 5))
+half.append(_stitch([pyl(PZ + .28, -.09), pyl(PZ + .30, -.10), pyl(PZ + .305, -.13)], True, 40).paint(LAPIS).use('gem', 40))
+half.append(shown(cord_(pyl(PZ + .02, .012), .028, closed=True), lambda p: V(p[0] - .8, p[1], 0)))
+half.append(shown(cord_(pyl(.145, .008), .018, closed=True, sides=5), lambda p: V(p[0] - .8, p[1], 0)))
+xm = (PI_ + PO - .07) / 2
+pan_ = lambda g=0.0: np.array([(xm + (w + g) * a, z + g * b) for a, b, w, z in ((-1, -1, .20, .27), (1, -1, .20, .27), (1, 1, .165, 1.09), (-1, 1, .165, 1.09))])
+for back in (0, 1):
+    fr = []
+    o = dense(np.array(pan_()), .45)
+    fr.append(boss(o, .008, LAPIS3, LAPIS, dome=.002))
+    fr.append(shown(cord_(np.array([face(*q, .006) for q in dense(np.array(pan_(.012)), .45)]), .016, closed=True), (0, -1, 0)))
+    # the feather he weighs hearts against, in gold on lapis
+    ts = np.linspace(0, 1, 9)
+    qx = lambda t: xm - .05 + .02 * t + .06 * smoothstep(t, .55, 1)
+    zz = .36 + .64 * ts
+    wl, wr_ = np.interp(ts, (0, .10, .45, .80, 1), (.015, .050, .078, .085, .050)), np.interp(ts, (0, .10, .45, .80, 1), (.015, .060, .098, .080, -.005))
+    drop__ = .07 * smoothstep(ts, .7, 1)
+    fr.append(boss([(qx(t) + w, z - k) for t, w, z, k in zip(ts, wr_, zz, drop__)] + [(qx(t) - w, z) for t, w, z in list(zip(ts, wl, zz))[::-1]], .030, HONEY, HONEY2, 'metal', .004))
+    fr.append(shown(cord_(np.array([face(qx(t) - .008, z, .036) for t, z in zip(np.linspace(-.12, .95, 6), np.linspace(.29, .965, 6))]), np.linspace(.015, .007, 6), LAPIS3, 5), (0, -1, 0)))
+    for i in range(4 if back else 5):          # the vanes, cut slantwise
+        for q in (1, -1):
+            t = .20 + .15 * i
+            z = .36 + .64 * t
+            fr.append(shown(cord_(np.array([face(qx(t) - .008, z, .034), face(qx(t) + q * (.060 if q > 0 else .062), z + .050, .030)]), [.006, .003], LAPIS3, 4, 1), (0, -1, 0)))
+    for i in range(7):                         # reeds in the hollow of the cornice
+        x0 = PI_ + .06 + (PO - lean(PZ) - PI_ - .12) * i / 6
+        e = (i / 6 - .5) * .17
+        fr.append(tube([V(x0 + e * cav(t) / .115, -(PY - .8 * lean(PZ + .19 * t)) - cav(t) - .004, PZ + .04 + .19 * t) for t in (0, .55, 1)], [.014, .020, .028], sides=5, res=1, cap='none', sharp=180).paint(TURQ if i % 2 else LAPIS).use('gem', 180))
+    for g in fr:
+        if back:
+            g.v[:, 1] *= -1
+            g.f = [q[::-1] for q in g.f]
+        half.append(g)
+gate = half + [flipped(g) for g in half]
+LY = .34
+gate.append(marble(_stitch([rr(-.47, .47, LY, z, g, .03) for z, g in ((DH, -.10), (DH, 0), (DH + .10, 0), (DH + .20, 0))] + [rr(-.47, .47, LY + cav(t) * .8, DH + .23 + .13 * t, 0, .03) for t in (0, .5, 1)], False, 45), 2))
+gate.append(_stitch([rr(-.47, .47, LY + g, DH + z, 0, .02) for z, g in ((.36, .08), (.36, .115), (.41, .115), (.42, .10))], True, 40).paint(GOLD).use('metal', 40))
+gate.append(marble(_stitch([rr(-w, w, d, z, 0, .03) for w, d, z in ((.62, .78, 0), (.62, .78, .045), (.60, .76, .055), (.60, .62, .055), (.60, .62, .095), (.58, .60, .105))], True, 45), 4))
+for y in (-1, 1):                              # the winged sun, standing free of the lintel on both faces
+    A = lambda x, h, z: V(x * -y, y * (.455 + h), z)
+    sz = DH + .19
+    su = lathe([(.0001, .085), (.07, .076), (.125, .045), (.150, 0)], 16, 1, 180).paint('#ff8a1e')
+    su.grad('#e8380f', '#ffc23a', 'y', -.15, .15)
+    sn = [su.use('gem', 180), tube(np.array([flo(.160, t) for t in np.linspace(0, TAU, 21)]), .026, sides=6, res=1, cap='none', sharp=180).paint(GOLD).use('metal', 180)]
+    for g in sn:
+        w_ = g.v.copy()
+        g.v = np.array([A(q[0], q[2], sz + q[1]) for q in w_])
+        if np.linalg.det(np.stack([A(1, 0, 0) - A(0, 0, 0), V(0, 0, 1), A(0, 1, 0) - A(0, 0, 0)], 1)) < 0:
+            g.f = [q[::-1] for q in g.f]
+        gate.append(g)
+    for q in (1, -1):
+        gate.append(shown(cord_(np.array([A(q * x, h, sz + z) for x, h, z in ((.13, .02, .03), (.32, .055, .085), (.60, .06, .085), (.90, .035, .02))]), [.036, .044, .034, .008], GOLD, 7, 2), (0, y, 0)))
+        for n, x0, x1, L, col, c2, h in ((8, .20, .80, .27, LAPIS, LAPIS2, .012), (6, .20, .66, .155, TURQ, TURQ2, .036)):
+            for i in range(n):
+                t = i / (n - 1)
+                a = math.radians(-78 + 62 * t ** 1.3)
+                r0, d = V(q * (x0 + (x1 - x0) * t), 0, .075 - .06 * t ** 2), V(q * math.cos(a), 0, math.sin(a))
+                l = L * (.72 + .28 * math.sin(math.pi * min(t * .8 + .2, 1)))
+                g = ball((l / 2, .017, .046 if n == 8 else .044), 7, 4)
+                g.col[:, :3] = mix(col, c2, smoothstep(g.v[:, 0], -l * .4, l * .1))
+                g.col[:, :3] = np.where((g.v[:, 0] > l * .30)[:, None], rgb(HONEY2)[:3], g.col[:, :3])
+                c_ = r0 + d * l * .5
+                s_ = V(-d[2], 0, d[0])
+                g.v = np.array([A((c_ + d * p_[0] + s_ * p_[2])[0], h + p_[1] + .010 * (i % 2), sz + (c_ + d * p_[0] + s_ * p_[2])[2]) for p_ in g.v])
+                k = 0 if (g.normals() * (g.v - g.v.mean(0))).sum() > 0 else 1
+                g.f = [f_[::-1] for f_ in g.f] if k else g.f
+                gate.append(shown(g.use('gem', 180), (0, y, .3)))
+for g in gate:
+    stand(g, 'fx_door')
+for b, q in (('fx_leafL', 1), ('fx_leafR', -1)):          # drawn from the hinge inwards
+    lw = DW - .012
+    box = lambda x0, x1, z0, z1, y, bv: [V(-q * x, y, z) for x, z in ((x0 + bv, z0 + bv), (x1 - bv, z0 + bv), (x1 - bv, z1 - bv), (x0 + bv, z1 - bv))]
+    stand(_stitch([box(.0, lw, .11, DH - .01, y, bv) for y, bv in ((-.026, .012), (-.018, 0), (.018, 0), (.026, .012))], True, 40).paint(HONEY).use('metal', 40), b)
+    for y in (-1, 1):
+        for z0, z1 in ((.17, .53), (.61, .97)):
+            g = _stitch([box(.055, lw - .05, z0, z1, y * h, bv) for h, bv in ((.02, 0), (.030, .006), (.036, .035))], True, 40).paint(LAPIS)
+            stand(g.use('gem', 40), b)
+            stand(cord_(np.array(box(.045, lw - .04, z0 - .01, z1 + .01, y * .028, 0)), .011, closed=True, sides=5), b)
+            g = ball((.045, .018, .045), 10, 5).move(-q * lw / 2, y * .040, (z0 + z1) / 2).paint(TURQ2)
+            if y < 0:
+                stand(g.use('gem', 180), b)
+# -- night inside: a dark mouth with a deep blue heart and stars at several depths
+for y, sg_ in ((-.06, 1), (.06, -1)):
+    n = 20
+    o = [V(q[0], y, q[1]) for q in dense(np.array([(-DW - .02, .08), (DW + .02, .08), (DW + .02, DH + .01), (-DW - .02, DH + .01)]), .22)]
+    c = V(0, y, .60)
+    mid_ = [c + (p_ - c) * .5 for p_ in o]
+    n = len(o)
+    f = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
+    fxadd(sheet(o + mid_ + [c], f if sg_ > 0 else [q[::-1] for q in f], ['#04040d'] * n + ['#120f3c'] * n + ['#3a2c9a'], 1), 'fx_glow')
+    rs = np.random.RandomState(7)
+    for i in range(26):
+        x, z = rs.uniform(-.40, .40), rs.uniform(.13, .98)
+        r = (.012, .012, .020, .012, .036)[i % 5]
+        yy_ = y - sg_ * (.02 + .16 * ((i * .73) % 1))
+        o4 = [V(x + r * k * math.cos(a), yy_, z + r * k * math.sin(a)) for a, k in ((TAU * j / 8, 1 if j % 2 == 0 else .26) for j in range(8))]
+        fxadd(sheet(o4 + [V(x, yy_, z)], [(j, (j + 1) % 8, 8) for j in range(8)], [(HOT, TURQ2, '#ffffff')[i % 3]] * 8 + ['#ffffff'], 1), 'fx_glow')
+fxadd(sheet([(-.42, 0, 0), (.42, 0, 0), (.95, -1.3, 0), (-.95, -1.3, 0)], [(0, 1, 2, 3)], [HOT, HOT, WARM, WARM], [.6, .6, 0, 0]), 'fx_sill')
+
+# -- a flat winged sun, for the moment he arrives
+su = ball((.20, .10, .20), 18, 9)
 fxadd(lit(su, '#ff7a1c', '#ffd23a', '#fffbe0'), 'fx_sun')
 for q in (1, -1):
     for i, (a, L) in enumerate(((74, .86), (88, .78), (102, .66), (117, .50))):
@@ -1478,67 +1641,40 @@ for q in (1, -1):
             o = [p - s * .7, e - d * .06 - s, e, e - d * .06 + s, p + s * .7]
             c1, c2 = ((LAPIS, LAPIS2) if i % 2 else (TURQ, TURQ2))
             fxadd(sheet([x * (1, 0, 1) + (0, y * 1.0, 0) for x in o], [(0, 1, 2, 3, 4)], [c1, c2, HOT, c2, c1], 1), 'fx_sun')
-fxadd(sheet([(-DW - .02, 0, .1), (DW + .02, 0, .1), (DW - .02, 0, DH), (-DW + .02, 0, DH)], [(0, 1, 2, 3)], [WARM, WARM, HOT, HOT], .92), 'fx_glow')
-for i in range(7):                             # rays inside the opening
-    a = math.radians(-54 + 18 * i)
-    r = 1.0 if i % 2 else .8
-    fxadd(sheet([(0, -.02, 1.45), (math.sin(a - .07) * r, -.02, 1.45 + math.cos(a - .07) * r), (math.sin(a + .07) * r, -.02, 1.45 + math.cos(a + .07) * r)], [(0, 1, 2)], [WHITE, HOT, HOT], [1, .9, .9]), 'fx_glow')
-for b, q in (('fx_leafL', 1), ('fx_leafR', -1)):          # drawn from the hinge inwards
-    e = lambda x: -q * x
-    gs = [slab((e(DW / 2), 0, .10), (e(DW / 2 - .01), 0, DH - .02), DW - .03, .03)]
-    fxadd(lit(join(gs), '#b3650e', '#ffb52b', '#ffe89a'), b)
-    for y in (-.018, .018):
-        for z0, z1 in ((.24, .94), (1.06, 1.76), (1.88, 2.58)):
-            fxadd(sheet([(e(.09), y, z0), (e(DW - .12), y, z0), (e(DW - .12), y, z1), (e(.09), y, z1)], [(0, 1, 2, 3) if (y < 0) == (q < 0) else (3, 2, 1, 0)], [LAPIS, LAPIS, TURQ2, TURQ2], 1), b)
-fxadd(sheet([(-.80, 0, 0), (.80, 0, 0), (1.3, -1.0, 0), (-1.3, -1.0, 0)], [(0, 1, 2, 3)], [HOT, HOT, WARM, WARM], [.9, .9, 0, 0]), 'fx_sill')
 
-# -- the jackal of sand: his own head, larger, drawn looking along -Y from the end of the column
-q_ = 2.35
-jp = lambda x, y, z: V(x, y, z) * q_
-sg = [ball((.15 * q_, .19 * q_, .15 * q_), 28, 18).move(*jp(0, .02, .02)),
-      tube([jp(0, -.06, .0), jp(0, -.17, -.020), jp(0, -.30, -.040), jp(0, -.42, -.050), jp(0, -.50, -.050)], np.array([(.115, .100), (.082, .070), (.058, .050), (.046, .038), (.036, .032)]) * q_, sides=26, res=6),
-      ball((.040 * q_, .034 * q_, .030 * q_), 16, 10).move(*jp(0, -.505, -.030))]
-for q in (1, -1):
-    sg += [tube([jp(q * .040, -.185, .058), jp(q * .092, -.13, .088), jp(q * .14, -.02, .080)], np.array([.024, .034, .026]) * q_, sides=14, res=4),
-           tube([jp(q * .080, .04, .10), jp(q * .128, .07, .27), jp(q * .160, .12, .46), jp(q * .165, .20, .68)], np.array([(.070, .036), (.084, .034), (.058, .026), (.005, .005)]) * q_, sides=16, res=5, up=(0, 1, .2))]
-hd = fuse(sg, voxel=.045, smooth=3, tris=2400)
-fxadd(lit(hd), 'fx_head')
-for q in (1, -1):
-    c = jp(q * .088, -.165, .040)
-    o = rounded(V((-.050, -.018), (-.015, -.026), (.025, -.016), (.055, .012), (.015, .024), (-.025, .012)) * q_, 3)
-    u_, w_ = unit((q * .45, .9, .05)), V(0, 0, 1)
-    n_ = unit((q * .88, -.42, .25))
-    v = [c + u_ * a + w_ * b + n_ * .055 for a, b in o] + [c + n_ * .075]
-    for k, col, dn in ((1.35, INK, 0), (1.0, TURQ2, .012)):
-        v2 = [c + n_ * dn + (p - c) * V(1, 1, 1) if False else c + n_ * (.055 + dn) + (u_ * a + w_ * b) * k for a, b in o] + [c + n_ * (.075 + dn)]
-        fxadd(sheet(v2, [(i, (i + 1) % len(o), len(o)) for i in range(len(o))], col, 1), 'fx_head')
-    fxadd(lit(join([tube([jp(q * x, y, -.075), jp(q * x, y - .004, -.075 - h * .55), jp(q * x, y + .004, -.075 - h)], V(.014, .011, 0) * q_, sides=8, res=3) for x, y, h in ((.034, -.45, .070), (.046, -.36, .045), (.052, -.29, .038))]), '#e8c88a', '#fff6dc', '#ffffff'), 'fx_head')
-jw = tube([V(0, .02, 0) * q_, V(0, -.12, -.018) * q_, V(0, -.27, -.020) * q_, V(0, -.41, -.008) * q_], np.array([(.080, .042), (.066, .036), (.046, .028), (.022, .018)]) * q_, sides=20, res=5)
-fxadd(lit(jw), 'fx_jaw')
-for i in range(6):                             # a mane of sand streams back from the skull
-    a = TAU * (i + .5) / 6
-    fxadd(tongue([pol(.26, a, .05), pol(.40, a + .05, .30), pol(.42, a + .15, .70), pol(.30, a + .30, 1.15)], .125, (1, 1, 1), (SAND2, SAND, COOL), 6, 3, prof=(.4, 1, .75, 0)), 'fx_head')
-# -- the column behind it, one metre long; the clip stretches it. Ribs run round it, three ribbons wind about it.
-yy = np.linspace(0, 1, 23)
-rad = .30 + .035 * np.cos(yy * TAU * 6.5) + .05 * np.sin(yy * math.pi)
-col = _stitch([np.stack([np.cos(t_ := np.linspace(0, TAU, 22, endpoint=False)) * r, np.full(22, y), np.sin(t_) * r], 1) for y, r in zip(yy, rad)], False, 180)
-if (col.normals()[22 * 5] @ (col.v[22 * 5] - V(0, yy[5], 0))) < 0:
-    col.f = [x[::-1] for x in col.f]
-fxadd(lit(col, '#e09a30', SAND, SAND2, d=(-.35, 0, .9)), 'fx_col')
-for b, n, R, w, c in (('fx_twist', 3, .44, .070, (SAND2, WARM, SAND)), ('fx_twist2', 2, .56, .050, (TURQ2, TURQ2, TURQ))):
+# -- the beam, one metre long from its tip at the origin back along +Y; the clip stretches it. A thin white core,
+#    two see-through sleeves, ribbons of sand wound about it and grains that ride along.
+BL = 3.4                                       # its length at the blow: what is round must be drawn shorter by this
+for R, c, al, sd in ((.055, '#ffffff', .95, 10), (.125, HOT, .42, 14), (.23, WARM, .20, 18)):
+    yy = np.array([0, .03, .10, .5, .93, 1.0])
+    k = np.array([.15, .7, 1, 1, .9, .7])
+    g = _stitch([np.stack([np.cos(t_ := np.linspace(0, TAU, sd, endpoint=False)) * R * w, np.full(sd, y), np.sin(t_) * R * w], 1) for y, w in zip(yy, k)], False, 180)
+    g.paint(c)
+    g.col[:, 3] = al
+    g.v += P0
+    fxadd(g.use('fx', 180), 'fx_col')
+for b, n, R, w, c in (('fx_twist', 3, .21, .032, (HOT, WARM, SAND)), ('fx_twist2', 2, .30, .015, (TURQ2, TURQ2, TURQ))):
     for i in range(n):
-        fxadd(tongue([pol(R + .05 * math.sin(t * 5), TAU * i / n + t * TAU * 1.5, t) for t in np.linspace(0, 1, 15)], w, (1, 1, 1), c, 5, 2, prof=(0, 1, 1, 1, 1, 1, 0)), b)
+        fxadd(tongue([pol((R + .05 * math.sin(t * 5)) * min(1, .3 + 5 * t), TAU * i / n + t * TAU * 1.5, t) for t in np.linspace(0, 1, 22)], w, (.65, .5, 0), c, 3, 1, prof=(0, 1, 1, 1, .8, .6, 0)), b)
+for i in range(26):
+    t, a = (i + .5) / 26, i * 2.4
+    g = lathe([(.0001, -.05), (.015, 0), (.0001, .05)], 3, 1, 5).rot(90, 0, 0)
+    g.v[:, 1] /= BL
+    g.v += pol(.13 + .30 * ((i * .618) % 1) * (.6 + .4 * t), a, t)
+    fxadd(lit(g, SAND3, WARM, '#fffbe0'), 'fx_grit')
+fxadd(sparkle(.50, .13, sides=4), 'fx_tip')
+fxadd(halo((.16, .17, .20, .30), (HOT, HOT, WARM, WARM), (0, .9, .5, 0), 24, axis='y'), 'fx_tip')
 # -- the blow: sand stands up like a crown, a sun looks up at the camera, rings and grains
-for b, n, R, H_, w, c in (('fx_blast', 11, 1.45, 1.25, .30, ('#fff0bd', SAND2, SAND)), ('fx_blast2', 9, .80, 1.75, .24, (HOT, WARM, SAND))):
+for b, n, R, H_, w, c in (('fx_blast', 9, 1.45, 1.25, .30, ('#fff0bd', SAND2, SAND)), ('fx_blast2', 7, .80, 1.75, .24, (HOT, WARM, SAND))):
     for i in range(n):
         a = TAU * i / n + (.2 if b == 'fx_blast2' else 0)
         k = 1 if i % 2 else .82
-        fxadd(tongue([flo(.10, a, -.2), flo(R * .45, a + .06, H_ * .45 * k), flo(R * .82, a + .14, H_ * .9 * k), flo(R * 1.12, a + .22, H_ * .95 * k), flo(R * 1.32, a + .28, H_ * .62 * k)], w, (1, 1, 1), c, 7, 3, prof=(.5, 1, .85, .5, 0)), b)
+        fxadd(tongue([flo(.10, a, -.2), flo(R * .45, a + .06, H_ * .45 * k), flo(R * .82, a + .14, H_ * .9 * k), flo(R * 1.12, a + .22, H_ * .95 * k), flo(R * 1.32, a + .28, H_ * .62 * k)], w * .62, (.45, .28, .0), c, 6, 1, prof=(.5, 1, .85, .5, 0)), b)
 for i in range(16):
     a = TAU * i / 16
     o = [flo(.62, a - .11), flo(1.42 if i % 2 == 0 else 1.10, a), flo(.62, a + .11)]
-    fxadd(sheet(o, [(0, 1, 2)], [WARM, HOT if i % 2 else TURQ2, WARM], 1), 'fx_ray')
-fxadd(halo((.0, .30, .305, .52, .525, .60), (HOT, HOT, WARM, WARM, TURQ, TURQ2), (1, 1, 1, 1, 1, 1), 40, z=.02), 'fx_ray')
+    fxadd(sheet(o, [(0, 1, 2)], [WARM, HOT if i % 2 else TURQ2, WARM], [.55, .9, .55]), 'fx_ray')
+fxadd(halo((.0, .30, .305, .52, .525, .60), (HOT, HOT, WARM, WARM, TURQ, TURQ2), (.7, .1, .55, .15, .9, .9), 40, z=.02), 'fx_ray')
 fxadd(halo((.90, .905, .985, .99), (TURQ, TURQ, HOT, HOT), (0, .95, 1, 0), 56), 'fx_shock')
 fxadd(halo((.62, .625, .70, .705), (WARM, WARM, HOT, HOT), (0, 1, 1, 0), 56), 'fx_ground')
 fxadd(halo((.90, .905, 1.0, 1.005), (COOL, COOL, WARM, WARM), (0, 1, 1, 0), 56), 'fx_ground')
@@ -1618,7 +1754,7 @@ fxadd(sheet(v, [(i, (i + 1) % 4, (i + 1) % 4 + 4, i + 4) for i in range(4)], [HO
 # ================================================================ attack: weighs the heart, finds it wanting, opens the door
 
 HIT, L_ATT = 48, 88
-DOOR = V(-.06, -2.15, 0)
+DOOR = V(0, -3.0, 0)
 GOAL = V(0, -6.35, 1.45)
 ATT = {
     5: dict(hp=(.0, .03, 1.59), hr=(3, 0, -8), cr=(7, 0, -12), er=(0, 0, 0), sg=(-1.10, -.42, GZ), al=(.66, -.56, 1.98), wf=(-6,)),
@@ -1644,34 +1780,31 @@ def attack_fx(B):
     out = [('fx_beat', 14, 21, lambda f, t: (pan(f), (0, 0, 0), .7 + 1.0 * t if t < 1 else 0)),
            ('fx_beat2', 20, 28, lambda f, t: (pan(f), (0, 0, 0), (.7 + 1.5 * t ** .7) * (1 - smoothstep(t, .6, 1)))),
            ('fx_verdict', 20, 28, lambda f, t: (pan(f), (0, 0, 8 * f), pop(t, .3, .5) * 1.4))]
-    # the gate rises out of the ground, opens, and folds away
-    gz = lambda f: V(1, 1, max(up(f, 19, 27) * (1 - up(f, 61, 68)), .001)) * (1 if f < 68 else 0)
-    ga = lambda f: V(up(f, 18, 23), up(f, 18, 23), 1)
-    turn = lambda f: 104 * up(f, 28, 34) * (1 - up(f, 54, 60))
-    out.append(('fx_door', 19, 68, lambda f, t: (DOOR, (0, 0, 0), gz(f) * ga(f))))
-    out.append(('fx_glow', 26, 62, lambda f, t: (DOOR + (0, .03, 0), (0, 0, 0), V(up(f, 25, 31) * (1 - up(f, 56, 62)), 1, 1) * gz(f))))
+    # the gate rises out of the ground, opens, and sinks back
+    gz = lambda f: V(1, 1, max(up(f, 17, 26) * (1 - up(f, 62, 69)), .001)) * (1 if f < 69 else 0)
+    ga = lambda f: V(up(f, 16, 21), up(f, 16, 21), 1)
+    turn = lambda f: 108 * up(f, 27, 34) * (1 - up(f, 56, 62))
+    LY_ = V(0, -.30, 0)
+    out.append(('fx_door', 17, 69, lambda f, t: (DOOR, (0, 0, 0), gz(f) * ga(f) / GK)))
+    out.append(('fx_glow', 17, 69, lambda f, t: (DOOR, (0, 0, 0), gz(f) * ga(f))))
     for b, q in (('fx_leafL', 1), ('fx_leafR', -1)):
-        out.append((b, 19, 68, lambda f, t, q=q: (DOOR + (q * DW, 0, 0), (0, 0, -q * turn(f)), gz(f) * ga(f))))
-    out.append(('fx_sun', 25, 66, lambda f, t: (DOOR + (0, 0, (DH + .66) * gz(f)[2]), (0, 0, 0), (up(f, 24, 30) + .25 * math.exp(-((f - 34) / 2.0) ** 2)) * (1 - up(f, 61, 66)))))
-    out.append(('fx_sill', 28, 60, lambda f, t: (DOOR + (0, -.32, .015), (0, 0, 0), V(1, 1.25, 1) * up(f, 27, 33) * (1 - up(f, 55, 60)))))
-    # the jackal
-    S0 = DOOR + V(0, .25, 1.45)
-    trk = lambda f: S0 + (GOAL + V(0, .55, .05) - S0) * float(np.interp(f, (33, 35, 38, 44, HIT), (0, .10, .36, .84, 1.0))) + V(.20 * math.sin((f - 33) * .42), 0, .26 * math.sin((f - 33) * .40)) * float(smoothstep(f, 33, 37) * smoothstep(f, HIT, 44))
-    dv = lambda f: Vector((0, -1, 0)).rotation_difference(Vector(unit(trk(min(f + 1, HIT)) - trk(min(f + 1, HIT) - 1))))
-    end = lambda f: 1 - up(f, 50, 53)
-    hs = lambda f: float(np.interp(f, (33, 36, 44, 48), (.30, .80, 1.05, 1.15))) * end(f)
-    out.append(('fx_head', 34, 53, lambda f, t: (trk(min(f, HIT)) - V(0, .25 * max(f - HIT, 0), 0), dv(f), hs(f))))
-    gape = lambda f: float(np.interp(f, (34, 37, 42, 46, 49), (4, 20, 10, 25, 4)))
-    out.append(('fx_jaw', 34, 53, lambda f, t: (trk(min(f, HIT)) - V(0, .25 * max(f - HIT, 0), 0) + np.array(dv(f) @ Vector((0, 0, -.092 * 2.35 * hs(f)))), dv(f) @ quat((gape(f), 0, 0)), hs(f))))
+        out.append((b, 17, 69, lambda f, t, q=q: (DOOR + LY_ + (q * DW, 0, 0) * ga(f), (0, 0, -q * turn(f)), gz(f) * ga(f) / GK)))
+    out.append(('fx_sill', 28, 62, lambda f, t: (DOOR + (0, -.78, .02), (0, 0, 0), V(1, 1, 1) * up(f, 28, 35) * (1 - up(f, 56, 62)))))
+    # the beam
+    S0 = DOOR + V(0, -.10, .60)
+    trk = lambda f: S0 + (GOAL - S0) * float(np.interp(f, (35, 37, 41, 45, HIT), (.02, .08, .36, .76, 1.0)))
+    ahead = Vector((0, -1, 0)).rotation_difference(Vector(unit(GOAL - S0)))
+    out.append(('fx_tip', 35, 58, lambda f, t: (trk(min(f, HIT)), ahead @ quat((0, 24 * f, 0)), float(np.interp(f, (35, 38, 47, 49, 52, 58), (.2, .8, 1.0, 1.9, 1.3, 0))))))
 
-    def column(f, w=1.0, spin=0.0):
-        a, b = trk(min(f, HIT)) + np.array(dv(f) @ Vector((0, .15, 0))), S0 + V(0, 0, 0)
-        b = b + (a - b) * up(f, 52, 61)         # at the end it runs out of the door and after its head
+    def beam(f, w=1.0, spin=0.0):
+        a, b = trk(min(f, HIT)), S0
+        b = b + (a - b) * up(f, 53, 60)        # at the end it runs out of the gate and into the target
         d = b - a
-        return a, Vector((0, 1, 0)).rotation_difference(Vector(unit(d))) @ Quaternion((0, 1, 0), math.radians(spin * f)), V(1, 0, 1) * w * float(np.interp(f, (33, 37, 50, 61), (.6, 1.12, 1.12, .55))) + V(0, max(np.linalg.norm(d), .01), 0)
-    out.append(('fx_col', 35, 60, lambda f, t: column(f, 1, 11)))
-    out.append(('fx_twist', 36, 60, lambda f, t: column(f, 1, 24)))
-    out.append(('fx_twist2', 37, 59, lambda f, t: column(f, 1, -19)))
+        return a, Vector((0, 1, 0)).rotation_difference(Vector(unit(d))) @ Quaternion((0, 1, 0), math.radians(spin * f)), V(1, 0, 1) * w * (1 + .06 * math.sin(f * 2.1)) * float(np.interp(f, (35, 39, 47, 49, 54, 60), (.35, .85, 1.0, 1.3, 1.0, .15))) + V(0, max(np.linalg.norm(d), .01), 0)
+    out.append(('fx_col', 36, 60, lambda f, t: beam(f, 1, 11)))
+    out.append(('fx_twist', 36, 60, lambda f, t: beam(f, 1, 24)))
+    out.append(('fx_twist2', 37, 59, lambda f, t: beam(f, 1, -19)))
+    out.append(('fx_grit', 36, 60, lambda f, t: beam(f, 1.1, 15)))
     # the blow
     G0 = V(GOAL[0], GOAL[1], .9)
     out.append(('fx_blast', HIT, 64, lambda f, t: (G0 - (0, 0, .25 * t), (0, 0, 26 * t), V(1, 1, 1) * float(np.interp(f - HIT, (0, 2, 5, 10, 16), (.45, 1.0, 1.18, 1.05, .04))))))
