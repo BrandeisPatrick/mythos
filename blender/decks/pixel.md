@@ -31,13 +31,15 @@ clean mesh of outer faces and paints it. The rule "round, not sharp" is lifted f
 | --- | --- | --- | --- | --- | --- |
 | **gelbit**, Keeper of the Save Point | small, level 3, WATER, 1100 / 1900 | **new** the save point itself: a great crystal in a stone ring, no face | wall | mint light `#8df5e4` | cabinox |
 | **pinxel**, Low-Tide Raider | small, level 4, EARTH, 1800 / 1200 | low and wide, one huge claw | attacker | orange `#ff9a1f` | tiltaron |
-| **rotorix**, Eye above the Level | small, level 4, WIND, 1700 / 1300 | a hovering cross with four rotors | shooter | green `#58f07c` | galaxira |
+| **rotorix**, Talon above the Level | small, level 4, WIND, 1700 / 1300 | **new** a whole falcon as it brakes: wings open, talons forward, feather tips going up in pixels | diving attacker, melee | green eyes `#58f07c` | galaxira |
 | **lupixel**, Runner of the Side-Scroll | medium, level 5, WIND, 2300 / 1500 | a whole wolf on the prowl, true to life | swift attacker | amber eyes `#ffc23a` | joystrix |
 | **tesserax**, Mage of the Last Tile | medium, level 5, DARK, 2100 / 1800 | tall hat, wide robe, ring of tiles | caster | violet `#b06cff` | glitchara |
-| **voxalier**, Knight of the Last Continue | medium, level 6, LIGHT, 2500 / 1900 | shield, sword, crest, cape | duelist | red `#ff3b52` | blockard, parryx |
+| **voxalier**, Knight of the Last Continue | medium, level 6, LIGHT, 2500 / 1900 | **new** tall and calm, cloak to the ground, greatsword with a core of light planted before him | duelist | red `#ff3b52` | blockard, parryx |
 | **cubolossus**, the Walking Fortress | boss, level 7, EARTH, 2700 / 2700 | a whole war mammoth, tusks as long as its body | bulwark | ivory `#f7efd8` | vectorion |
 | **draxelor**, the First Boss | boss, level 8, FIRE, 3000 / 2300 | wings, long neck, horns | ace, breath from afar | flame `#ff7a2e` | hiscorion |
 
 The old Arcade and Tech monsters stay in the game until the coordinating session decides.
 
 **Whole creatures (25 December, after the owner's word in `_JUDGE.md`).** `sculpt()` in `pixel.py` melts round limbs into one body and cuts it into cubes, so that an animal keeps the true shape of its species. `draxelor`, `pinxel` and `tesserax` are liked and stay as they are.
+`whole()` closes joints that meet only at an edge and drops stray cubes: use it for thin cloth and feathers.
+`settle()` around `burst`/`gather` keeps big pieces from dipping into the floor.

@@ -1,105 +1,193 @@
-"""Solenake, Snake of the Winding: twelve beads, black and white in turn, lie in one coil and rise to a hood of two white plates. In the attack the whole coil runs out straight."""
+"""Solenake, Serpent of the Winding: one unbroken snake of dark steel, wound like the wire of an electric coil round a core of light. Before it strikes, light runs up the winding from the tail to the head."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from tech import *
 
-m = Magnet('solenake', 'Solenake, Snake of the Winding', centre=(0, .1, .6), level=3, atk=1400, defense=1300, attribute='THUNDER', range='melee', reach=3.6,
-           lore='Lift one bead and the others follow. Lift the last bead, and it turns out that you are the one who follows.')
-
-# the way of the beads: one flat turn on the floor, then up in an S to the head
-N = 12
-a = np.linspace(0, 1, 60)
-ground = np.stack([np.cos(np.radians(-150 + 400 * a)) * (.70 - .16 * a), .28 + np.sin(np.radians(-150 + 400 * a)) * (.60 - .14 * a), .125 + .03 * a + .16 * smoothstep(a, .72, 1.)], 1)
-rise_ = np.array([(.10, .06, .56), (0, .06, .80), (0, -.04, 1.02), (0, -.20, 1.22)])
-W_ = spline(np.vstack([ground[::6], ground[-1:], rise_]), 12)
-d_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(W_, axis=0), axis=1))])
-R_ = np.interp(np.linspace(0, 1, N), (0, .25, .6, 1), (.080, .128, .158, .130))      # thin at the tail
-step = np.concatenate([[0], np.cumsum(R_[:-1] + R_[1:])]); step = step / step[-1] * d_[-1]
-P = np.stack([np.interp(step, d_, W_[:, i]) for i in range(3)], 1)
-D = np.gradient(P, axis=0); D /= np.linalg.norm(D, axis=1, keepdims=True)
-
-# the bones run from the head down, so that head and neck lead and the tail follows
-par, NAMES = 'rig', []
-for i in range(N - 1, -1, -1):
-    n = f'bead{i}'
-    j = (P[i] + P[i + 1]) / 2 if i < N - 1 else P[i] + D[i] * R_[i] * .8
-    m.part(n, tuple(j), tuple(P[i]), par, .35)
-    r = R_[i]
-    g = bead(r, r * 1.04, P[i], D[i], 24, 15, 2.2)
-    spine = lambda t: (t.paint(CYAN, t.soft(.009 - np.abs(t.x)) * t.soft(t.y)))
-    m.put(g, n, art=glass(g.L, (0, 1), r * .8, extra=spine) if i % 2 else ceramic(g.L, (), r, extra=lambda t: (t.paint(INK, t.soft(.032 - np.abs(t.x)) * t.soft(t.y)), t.paint(CYAN, t.soft(.009 - np.abs(t.x)) * t.soft(t.y)))))
-    if i < N - 1:
-        m.link(n, tuple(j), P[i + 1] - P[i], min(r, R_[i + 1]) * .92, par, n, gap=.028, r=.012, veil=0)
-    par = n; NAMES.append(n)
-
-# hood: two white plates that stand off from the neck
-H = P[-1]
-m.part('hood', (.12, .02, 1.16), (.27, .04, 1.18), 'bead11', .9, mirror=True)
-g = wing([(.155, .035, .90), (.275, .045, 1.10), (.265, .03, 1.34), (.13, -.01, 1.50)], [(.05, .05), (.125, .115), (.125, .105), (.03, .03)], [.04, .055, .05, .02], along=(1, .12, 0), up=(0, -1, 0), tip=.14, root=.14, N=26, K=11)
-
-
-def hood(t):
-    f = t.n[:, 1] < 0
-    t.paint(INK, t.soft(.30 - np.abs(t.x - .30)) * t.soft(.052 - np.abs(t.y)) * f)
-    t.paint(CYAN, t.soft(.010 - np.abs(np.hypot((t.x - .30) * .75, t.y * 1.0) - .075)) * f).paint(CYAN, t.soft(.030 - np.hypot(t.x - .30, t.y)) * f)
-    warn(t, t.x - .30, t.y, .10, on=(~f) * 1.)
+m = Whole('solenake', 'Solenake, Serpent of the Winding', centre=(0, .1, .9), level=3, atk=1400, defense=1300, attribute='THUNDER', range='melee', reach=3.6,
+          lore='Every coil on the station is wound by hand, except one. That one wound itself, in a single night, round the last lamp that was still burning.')
+m.info['type'] = 'Magnetic Beast'
+R3 = 3.6
+# ================================================================ the way of the body: the tail tip, three and a half even turns, then up through the middle and forward to the head
+RC, PI_, Z0, TURNS = .66, .335, .16, 3.25
+a = np.linspace(0, 2 * np.pi * TURNS, 150)
+C0 = A(0, .25, 0)
+a0 = np.radians(-90) - a[-1]                                                 # the last turn ends at the front left, so that the neck can leave to the back and rise
+coil = np.stack([RC * np.cos(a + a0), RC * np.sin(a + a0), Z0 + PI_ * a / (2 * np.pi)], 1) + C0
+tail_ = [coil[0] + A(*(unit(coil[0] - coil[1])[:2] * k), 0) + A(*((coil[0] - C0)[:2] * o), 0) for k, o in ((.78, .62), (.52, .27), (.26, .07))]
+e_, d_ = coil[-1], unit(coil[-1] - coil[-2])
+neck_ = [e_ + d_ * .30 + A(0, .10, .10), A(.50, .30, e_[2] + .34), A(.24, .62, e_[2] + .62), A(-.06, .50, e_[2] + .92), A(-.08, .12, e_[2] + 1.10), A(0, -.22, e_[2] + 1.10)]
+WAY = np.vstack([tail_, coil[::6], coil[-1:], neck_])
+P = spline(WAY, 14)
+d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+NS = 380
+S_ = np.linspace(0, d[-1], NS)
+P = np.stack([np.interp(S_, d, P[:, j]) for j in range(3)], 1)
+LEN = d[-1]
+sc = np.r_[0, np.cumsum(np.linalg.norm(np.diff(coil, axis=0), axis=1))][-1]
+S0 = float(S_[np.argmin(np.linalg.norm(P - coil[0], axis=1))])               # where the winding begins
+i1 = int(np.argmin(np.linalg.norm(P - coil[-1], axis=1))); S1 = float(S_[i1])   # and where the neck begins
+R = np.interp(S_, [0, S0 * .5, S0, S0 + sc * .3, S0 + sc * .75, S1, S1 + (LEN - S1) * .45, LEN - .25, LEN], [.006, .055, .098, .132, .145, .143, .125, .098, .105])
+T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+U = np.tile(A(0, 0, 1.), (NS, 1))                                            # the back looks up on the winding, and backwards where the neck stands
+stand = smoothstep(S_, S1 + .1, S1 + .7)[:, None]
+U = U * (1 - stand * .6) + stand * A(0, .8, .35)
+U[-60:] = U[-60:] * np.linspace(1, 0, 60)[:, None] + A(0, .15, 1) * np.linspace(0, 1, 60)[:, None]
+for _ in range(40):
+    U[1:-1] = (U[:-2] + U[1:-1] * 2 + U[2:]) / 4
+    U -= (U * T).sum(1, keepdims=True) * T; U /= np.linalg.norm(U, axis=1, keepdims=True)
+V_ = np.cross(T, U)
 
 
-m.put(g, 'hood.L', True, ceramic(extra=hood))
-m.link('hood', (.128, .015, 1.15), (1, .1, .05), .070, 'bead11', 'hood.L', gap=.028, r=.011, mirror=True)
-KC = (P[10] + P[11]) / 2
-m.bone('fx_core', KC, KC + A(0, 0, .1), 'bead11'); m.links['fx_core'] = None
-m.add(egg(.060, KC, 18, 11).use(LIGHT).paint('#dffbff'), 'fx_core')
+def on(s, q=P):
+    x = float(np.interp(s, S_, np.arange(NS))); a = int(min(x, NS - 2))
+    return q[a] * (1 - x + a) + q[a + 1] * (x - a)
 
-# head
-m.part('head', (0, -.31, 1.33), (0, -.46, 1.42), 'bead11', .8)
-g = pebble([(0, -.33, 1.445), (0, -.47, 1.455), (0, -.61, 1.41), (0, -.76, 1.36)], [(.115, .085), (.165, .105), (.125, .078), (.075, .050)], 2.7, 28, 6)
-m.put(g, 'head', art=glass(g.L, (0,), .09, extra=lambda t: mark(t, -t.wx, -(t.wy + .46), .17, smoothstep(t.n[:, 2], .3, .6))))
-m.eyes((.128, -.585, 1.445), (.8, -1, .30), .060, 22)
-m.part('jaw', (0, -.36, 1.31), (0, -.55, 1.29), 'head', .5)
-g = pebble([(0, -.40, 1.325), (0, -.55, 1.295), (0, -.72, 1.275)], [(.115, .036), (.105, .034), (.060, .026)], 2.7, 20, 5)
-m.put(g, 'jaw', art=ceramic())
-m.link('head', (0, -.285, 1.325), (0, -.6, .75), .095, 'bead11', 'head', gap=.035, r=.012)
 
-m.halo('hit', (0, -3.6, 1.05), .60, c=CYAN, disc=.28)
-m.halo('hit2', (0, -3.5, 1.05), .92, c=CYAN, w=.05, a=.6)
-m.bubble((1.0, 1.10, .95), (0, .12, .78))
+# ---- bones: the winding hangs on four floors, the neck is a chain
+FL = 4
+for i in range(FL):
+    z = Z0 + PI_ * TURNS * i / (FL - 1)
+    m.bone(f'c{i}', C0 + A(0, 0, z), C0 + A(0, 0, z + .2), 'rig')
+NN = 8
+kn = [S1 - .05 + (LEN - S1 + .05) * i / NN for i in range(NN + 1)]
+for i in range(NN):
+    m.bone(f'n{i}', on(kn[i]), on(kn[i + 1]), f'n{i - 1}' if i else f'c{FL - 1}')
+NECK = [f'n{i}' for i in range(NN)]
 
+
+def along(s):
+    s = np.asarray(s, float)
+    W = {}
+    f = np.clip((s - S0) / (S1 - S0), 0, 1) * (FL - 1)
+    off = smoothstep(s, S1 - .10, S1 + .12)
+    for i in range(FL):
+        k = np.clip(1 - np.abs(f - i), 0, 1); W[f'c{i}'] = k * k * (3 - 2 * k) * (1 - off)
+    x = (s - kn[0]) / (kn[-1] - kn[0]) * NN - .5
+    for i in range(NN):
+        k = np.clip(1 - np.abs(np.clip(x, 0, NN - 1) - i), 0, 1); W[f'n{i}'] = k * k * (3 - 2 * k) * off
+    return W
+
+
+# ================================================================ the body: overlapping bands of steel, one ivory line along the outside
+M_, PL = 26, .125
+rows, own = [], []
+for i in range(NS):
+    s, q = S_[i], (S_[i] / PL) % 1
+    r = R[i] * (1 + .05 * q ** 1.5 - .015)
+    a = np.linspace(0, 2 * np.pi, M_, endpoint=False)
+    rows.append(P[i] + np.outer(np.sin(a) * r, V_[i]) + np.outer(np.cos(a) * r, U[i]))
+    own.append(np.stack([np.sin(a), np.full(M_, s), np.cos(a)], 1))
+f = [(i * M_ + j, i * M_ + (j + 1) % M_, (i + 1) * M_ + (j + 1) % M_, (i + 1) * M_ + j) for i in range(NS - 1) for j in range(M_)] + [tuple(range(M_)), tuple((NS - 1) * M_ + j for j in range(M_))[::-1]]
+g = outward(Geo(np.vstack(rows), f, sharp=180)); g.p0 = np.vstack(own)
+SIDE = np.sign(((on(S0 + 1.) - C0) * A(1, 1, 0)) @ on(S0 + 1., V_)) or 1     # which flank of the winding looks outwards
+
+
+def hide(t):
+    s, r = t.y, np.interp(t.y, S_, R)
+    w = np.arctan2(t.x * SIDE, t.z)                                          # 0 the back, + outwards, +-pi the belly
+    steel(t, [(-1, '#060a13'), (-.4, '#0d1727'), (.1, '#17263d'), (.55, '#2d4a70'), (1, '#5a80aa')])
+    aw = np.abs(w)
+    belly = t.soft((aw - 2.25) * r)
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#22344f'), (-.2, '#4c6a8d'), (.4, '#93abc5'), (1, '#c9d8e6')]), belly)
+    k = (s / PL + .45 * np.clip(1 - aw / 1.3, 0, 1)) % 1
+    dd = np.minimum(k, 1 - k) * PL
+    tone = np.floor(s / PL + .45 * np.clip(1 - aw / 1.3, 0, 1))
+    t.shade(.5, t.soft(.035 - k * PL, .02) * (1 - belly), '#040a1c'); t.shade(.18, (tone % 2) * (1 - belly))
+    # every fifth band is ivory on the outside: one can count the turns
+    band = (tone % 5 == 0) * t.soft((1.0 - np.abs(w - 1.05)) * r) * (1 - belly) * t.soft(s - .6)
+    t.paint(t.ramp(t.n[:, 2], IVORY), band)
+    t.paint('#050912', t.soft(.0085 - dd)).raise_(-.005, t.soft(.009 - dd))
+    t.light(.2, t.soft(.009 - np.abs((1 - k) * PL - .018)) * (1 - belly), '#a9d8ff')
+    e = (aw - 2.25) * r
+    t.paint('#050912', t.soft(.012 - np.abs(e))); t.paint(CYAN, t.soft(.0048 - np.abs(e)) * t.soft(s - S0))
+
+
+m.mix(plain_(g), hide, **along(np.repeat(S_, M_)))
+
+# ================================================================ the head of a viper: a flat broad wedge, long hard brows, two folding fangs
+HB, HD = P[-1], unit(T[-1] * A(.3, 1, .6))
+m.bone('head', HB, HB + HD * .4, NECK[-1]); m.bone('jaw', HB + A(0, -.03, -.03), HB + A(0, -.4, -.07), 'head')
+Q = HB + A(0, -.02, .02)
+g = melted({'head': [[(Q[0] + x, Q[1] + y, Q[2] + z, a_, b_) for x, y, z, a_, b_ in p] for p in (
+    [(0, .10, -.01, .10, .09), (0, -.06, .015, .165, .095), (0, -.24, .015, .155, .085), (0, -.42, -.005, .115, .062), (0, -.54, -.018, .080, .045)],
+    [(.12, .02, -.01, .085, .070), (.135, -.12, .00, .070, .062)], [(-.12, .02, -.01, .085, .070), (-.135, -.12, .00, .070, .062)],
+    [(.125, -.10, .080, .036, .024), (.110, -.28, .080, .036, .024), (.075, -.42, .050, .025, .018)], [(-.125, -.10, .080, .036, .024), (-.110, -.28, .080, .036, .024), (-.075, -.42, .050, .025, .018)])]}, .0165, 2, 4600)
+
+
+def skull(t):
+    x, y, z = np.abs(t.wx - Q[0]), t.wy - Q[1], t.wz - Q[2]
+    steel(t)
+    up_ = smoothstep(t.n[:, 2], .15, .4)
+    w = np.interp(y, [-.55, -.30, -.05, .12], [.012, .045, .085, .05])
+    t.paint(t.ramp(t.n[:, 2], IVORY), t.soft(w - x) * up_); groove(t, w - x, .007, on=up_)
+    groove(t, y + .02 - x * .9, .007, on=up_ * (1 - t.soft(w - x))); groove(t, y + .33 - x * .7, .006, on=1 - t.soft(w - x))
+    t.paint('#03060d', t.soft(.035 - np.hypot((y + .27) * .55, z - .042)) * smoothstep(np.abs(t.n[:, 0]), .25, .5))
+    t.paint('#03060d', t.soft(.012 - np.hypot(y + .52, z - .012)))
+    under = smoothstep(-t.n[:, 2], .5, .75); t.paint('#0a1a30', under)
+
+
+m.put(plain_(g), 'head', art=skull)
+J = [[(x, -.02, -.075, .060, .030), (x * .95, -.22, -.092, .055, .028), (x * .5, -.42, -.088, .050, .024), (x * .2, -.49, -.084, .045, .020)] for x in (.09, -.09)]
+g = melted({'jaw': [[(Q[0] + q[0], Q[1] + q[1], Q[2] + q[2] - .012, q[3], q[4]) for q in p] for p in J + [[(0, -.05, -.082, .10, .022), (0, -.36, -.095, .07, .020)]]]}, .0165, 2, 1600)
+m.put(plain_(g), 'jaw', art=lambda t: (steel(t, GUNMETAL), t.paint('#0c2036', smoothstep(t.n[:, 2], .5, .7)), t.paint(CYAN, smoothstep(t.n[:, 2], .5, .7) * t.soft(.010 - np.abs(t.wx - Q[0])) * t.soft(-(t.wy - Q[1]) - .1))))
+for q in (1, -1):
+    F_ = Q + A(q * .062, -.455, -.030)
+    m.put(tube([F_, F_ + A(0, -.018, -.065), F_ + A(0, .012, -.135)], [.017, .013, 0], sides=8, res=4, sharp=60).use('bone').surface('smooth').paint('#eef2f4'), 'head', art=lambda t: t.paint(t.ramp(t.n[:, 2] + .3, IVORY)))
+m.bone('fx_eye', Q + A(0, -.25, .04), Q + A(0, -.35, .04), 'head'); m.links['fx_eye'] = None
+for q in (1, -1):
+    m.add(egg((.036, .011, .013), seg=16, rings=8).rot(0, -14 * q, 0).aim(Q + A(q * .148, -.27, .044), (0, .12, 1), (q * .92, -.35, .1)).use(LIGHT).paint('#dffbff'), 'fx_eye')
+
+# ================================================================ the core of the coil: a pillar of light between two steel ends
+m.bone('core', C0, C0 + A(0, 0, .5), 'rig')
+ZT = Z0 + PI_ * TURNS
+g = turned_on([(0, 0), (0, .36), (.05, .40), (.10, .37), (.12, .20), (.12, 0)], C0, (0, 0, 1), 36)
+m.put(plain_(g), 'core', art=lambda t: (steel(t, GUNMETAL), t.paint(CYAN, t.soft(.010 - np.abs(np.hypot(t.x, t.y) - .28)) * smoothstep(t.n[:, 2], .5, .8))))
+g = turned_on([(0, 0), (0, .17), (.05, .235), (.12, .235), (.17, .19), (.19, .08), (.19, 0)], C0 + A(0, 0, ZT - .10), (0, 0, 1), 32)
+m.put(plain_(g), f'c{FL - 1}', art=lambda t: (steel(t, GUNMETAL), t.paint(t.ramp(t.n[:, 2], IVORY), smoothstep(t.n[:, 2], .6, .8) * t.soft(.15 - np.hypot(t.x, t.y))), t.paint(CYAN, t.soft(.008 - np.abs(t.z - .085)))))
+strand(m, 'core', C0 + A(0, 0, .26), C0 + A(0, 0, ZT - .24), 'core', f'c{FL - 1}', r=.155, waist=.85, wind=3, alpha=.30)
+
+# ---- the light that runs up the winding: collars of light, asleep inside the body
+RUN = 11
+for i in range(RUN):
+    s = S0 + .25 + (LEN - .30 - S0 - .25) * i / (RUN - 1)
+    b = max(along([s]).items(), key=lambda q: q[1][0])[0]
+    p, r = on(s), float(np.interp(s, S_, R))
+    m.bone(f'fx_r{i}', p, p + on(s, T) * .1, b)
+    pts = [on(s + k) for k in (-.13, -.05, .05, .13)]
+    for c, k, al in (('#effcff', 1.09, .95), (CYAN, 1.32, .30)):
+        g = tube(pts, [r * k * .82, r * k, r * k, r * k * .82], sides=16, res=2, cap='round', sharp=180).paint(c); g.col[:, 3] = al
+        m.add(g.use('fx'), f'fx_r{i}')
+run = lambda t0, step, wide=5: {f'r{i}': {max(int(t0 + i * step) - 3, 0): 0, int(t0 + i * step): 1.1, int(t0 + i * step) + wide: .9, int(t0 + i * step) + wide + 4: 0} for i in range(RUN)}
+m.halo('hit0', (0, -R3, 1.5), .75, c=CYAN, disc=.35); m.halo('hit1', (0, -R3, 1.5), 1.25, c=CYAN, w=.05, a=.6)
+m.bubble((1.25, 1.35, 1.35), (0, .15, 1.15))
+
+# ================================================================ moves
 m.stance({'rig': dict(loc=(0, 0, 0))})
-# every bead of the coil is moved on its own in world metres: the pose for a line of beads
-IDX = {f'bead{i}': i for i in range(N)}
-
-
-def lay(Q, k=1.):
-    """Q: where each bead 0..11 should be; the bones hang on each other from the head down, so each gets only what its parent has not already done."""
-    out, before = {}, A(0, 0, 0)
-    for i in range(N - 1, -1, -1):
-        w = (A(*Q[i]) - P[i]) * k
-        out[f'bead{i}'] = dict(loc=tuple(w - before))
-        if i < N - 1:
-            out[f'fx_bead{i}'] = dict(loc=tuple((w - before) * .5), scale=1.)
-        before = w
-    return out
-
-
-crawl = lambda ph: [P[i] + A(0, 0, .035 * (np.sin(2 * np.pi * (ph - i * .16)) - np.sin(-2 * np.pi * i * .16)) * (i < 9)) + unit(A(P[i][0], P[i][1] - .28, 0)) * .03 * np.sin(2 * np.pi * ph) * (i < 9) for i in range(N)]
-sway_ = lambda a: {'bead11': (0, 0, 0), 'head': (0, 0, a), 'rig': (0, 0, 0)}
-m.play('idle', 96, {12 * k: add_pose(lay(crawl(k / 8)), {'head': (2 * np.sin(np.pi * k / 4), 0, 12 * np.sin(np.pi * k / 4)), **both('hood', 0, 5 * np.sin(np.pi * k / 4), 0)}) for k in range(1, 8)}, loop=True, light={24: 1.08, 72: .95})
-line = [A(.06 * np.sin(i * 1.1), -2.25 + .29 * (N - 1 - i), .92 - .045 * (N - 1 - i) + .05 * np.sin(i * 1.3)) for i in range(N)]
-arcq = [A(.22 * np.sin(i * .75), -1.05 + .24 * (N - 1 - i), .30 + .95 * np.sin(np.pi * min((i + 1) / 13, 1))) for i in range(N)]
-back_ = [P[i] + A(0, .16, .05) * (i / 11) ** 2 + A(0, .14, -.06) * (i > 8) for i in range(N)]
-m.play('attack', 66, {
-    11: add_pose(lay(back_), {'head': (-14, 0, 0), **both('hood', 0, 14, 0, loc=(.05, 0, 0))}), 16: add_pose(lay(back_), {'head': (-16, 0, 0), **both('hood', 0, 16, 0, loc=(.06, 0, 0))}),
-    22: add_pose(lay(arcq), {'head': (-4, 0, 0), 'jaw': (26, 0, 0), **both('hood', 0, -10, 30)}),
-    27: add_pose(lay(line), {'head': dict(rot=(6, 0, 0), loc=(0, -.32, 0)), 'jaw': (32, 0, 0), **both('hood', 0, -14, 40)}),
-    30: add_pose(lay(line), {'head': dict(rot=(8, 0, 0), loc=(0, -.36, -.02)), 'jaw': (-2, 0, 0), **both('hood', 0, -14, 40)}),
-    36: add_pose(lay(line, .9), {'head': (0, 0, 10), 'jaw': (0, 0, 0), **both('hood', 0, -6, 20)}),
-    48: add_pose(lay(arcq, .55), {'head': (-4, 0, -4)}), 58: lay(back_, .4)},
-    fxk={'hit': {27: 0, 32: 1, 39: 1.2, 46: 0}, 'hit2': {29: 0, 37: 1, 45: 1.15, 52: 0}}, hit=29)
-low = [P[i] + A(0, .10, -.20) * max(0, (i - 7) / 4) for i in range(N)]
-m.guard(58, pull=0, extra=add_pose(lay(low), {'head': dict(rot=(12, 0, 0), loc=(0, .08, -.03)), **both('hood', 0, 0, -34, loc=(-.04, -.10, 0))}))
-m.rise(57, 8)
+N = lambda *v: {b: (x, 0, 0) for b, x in zip(NECK, v)}
+Z = lambda a: {b: (0, 0, a) for b in NECK[2:]}
+lift = lambda k, tw=0: {f'c{i}': dict(loc=(0, 0, k * i), rot=(0, 0, tw * i)) for i in range(FL)}
+H = lambda x=0, jaw=0, z=0: {'head': (x, 0, z), 'jaw': (jaw, 0, 0)}
+wv = lambda a, n=1: [dict(bones=NECK[1:], axis='z', amp=a, cycles=n, lag=.10)]
+m.play('idle', 120, {30: add_pose(lift(.018), H(1, 3)), 60: add_pose(lift(0), H(0, 0)), 90: add_pose(lift(.018), H(-1, 3))}, wave=wv(3.2), loop=True, light={30: 1.1, 60: .9, 90: 1.1}, fxk=run(24, 5.2, 4))
+for f_ in ('attack',):
+    k = add_pose
+    m.play('attack', 80, {
+        10: k(lift(-.030, 3), N(0, -2, -3, -4, -3, 0, 2, 4), H(0, 0)),
+        26: k(lift(-.055, 7), N(0, -5, -7, -8, -6, 0, 6, 10), H(2, 6), {'rig': dict(loc=(0, .12, 0))}),
+        33: k(lift(-.060, 8), N(0, -6, -8, -9, -7, 0, 6, 12), H(0, 28), {'rig': dict(loc=(0, .16, 0))}),
+        38: k(lift(.05, -5), N(4, 10, 16, 18, 14, 4, -14, -22), H(-14, 44), {'rig': dict(loc=(0, -1.55, .0))}),
+        41: k(lift(.05, -5), N(4, 11, 17, 19, 15, 4, -15, -23), H(-6, 6), {'rig': dict(loc=(0, -1.75, 0))}),
+        52: k(lift(.03, -3), N(3, 8, 13, 15, 12, 4, -12, -18), H(-6, 4), {'rig': dict(loc=(0, -1.55, 0))}),
+        67: k(lift(0), N(0, 0, 1, 1, 0, 0, 0, 0), H(0, 0), {'rig': dict(loc=(0, -.2, 0))})},
+        fxk=run(6, 2.7, 6) | {'hit0': {37: 0, 41: 1, 48: 1.15, 56: 0}, 'hit1': {38: 0, 47: 1, 55: 1.15, 61: 0}}, light={10: 1.15, 33: 1.5, 40: .6, 60: 1.}, hit=39)
+G = add_pose(lift(-.045, 5), N(4, 6, -10, -16, -14, 4, 12, 14), H(4, 0))
+m.play('defend', 66, {10: G, 43: G}, fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}} | run(4, 2.2, 5), guard=(9, 43), light={10: 1.4, 43: 1.3})
+low = add_pose({f'c{i}': dict(loc=(0, 0, -.045 * i), rot=(0, 0, -150 + 40 * i)) for i in range(FL)}, N(10, 14, 12, 8, 4, 4, 8, 8), H(4, 0))
+m.play('summon', 76, {0: add_pose(low, {'rig': dict(loc=(0, 0, -.02), scale=.02)}), 6: add_pose(low, {'rig': dict(scale=1.)}), 30: add_pose(lift(-.02, -8), N(6, 8, 6, 4, 2, 2, 4, 6), H(4, 0)), 44: add_pose(lift(.04, 3), N(-2, -3, -3, -3, -2, 0, 0, 0), H(-6, 30)), 58: add_pose(lift(0), H(-2, 16))},
+       light={0: 0, 8: 0, 20: 1., 46: 1.5}, fxk=run(16, 2.6, 5))
+lie = add_pose({f'c{i}': dict(loc=(.05 * i, -.10 * i, -.075 * i), rot=(4 * i, 3 * i, 10 * i)) for i in range(FL)}, N(10, 18, 20, 16, 6, -4, -12, -14), H(-4, 0))
+m.play('defeat', 50, {0: {}, 8: add_pose(lift(.02), N(0, -4, -5, -5, -4, 0, 0, 0), H(-8, 30)), 18: add_pose(lift(-.02), N(3, 6, 8, 6, 2, 0, -3, -4), H(0, 14)), 30: lie, 34: add_pose(lie, {'head': dict(loc=(0, 0, .03))}), 38: lie, 50: lie}, light={7: 1.4, 12: .4, 15: 0, 50: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='idle', frame=0, yaw=32, pitch=20, zoom=1.15))
+    m.finish(ao=.3, card=dict(clip='idle', frame=10, yaw=36, pitch=4, zoom=1.0, fov=38))

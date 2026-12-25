@@ -299,7 +299,7 @@ m.play('defend', 66, {10: add_pose({'hips': dict(loc=(0, .10, -.14))}, neck(-3),
 m.play('summon', 66, {0: add_pose({'rig': dict(loc=(0, 1.6, 3.2), rot=(24, 0, 0))}, neck(4, 2), tail(-3.4, 2), hd(0, 0, 0)), 18: add_pose({'rig': dict(loc=(0, .7, 1.4), rot=(12, 0, 0))}, neck(1, -2), tail(-2.6, -2)),
                       32: add_pose({'rig': dict(loc=(0, 0, 0)), 'hips': dict(loc=(0, 0, -.14))}, neck(-2), tail(-1.6), hd(4, 0, 0)), 45: add_pose({'hips': dict(loc=(0, 0, .04))}, neck(-2.6), tail(.8), hd(-14, 0, 22)), 54: add_pose(neck(-1.6), hd(-8, 0, 16))},
        light={0: 0, 32: 0, 41: .3, 47: 1.8}, ik={k: {0: 0., 24: 0., 31: 1.} for k in feet}, wave=w_(2.))
-lie = add_pose({'hips': dict(loc=(0, .05, -.36))}, X(NECK[1:], 9.5), X(TAIL[:6], -19), {b: (-7.5, 0, 5) for b in TAIL[6:]}, hd(-22, 0, 4))
+lie = add_pose({'hips': dict(loc=(0, .05, -.23))}, X(NECK[1:], 9.5), X(TAIL[:6], -19), {b: (-7.5, 0, 5) for b in TAIL[6:]}, hd(-22, 0, 4))
 m.play('defeat', 50, {0: {}, 9: add_pose(neck(-2.5), hd(-10, 0, 14)), 20: add_pose({'hips': dict(loc=(0, 0, -.18))}, X(NECK[1:], 4), X(TAIL[:6], -7), X(TAIL[6:], -3), hd(0, 6, 6)), 32: lie, 37: add_pose(lie, {'hips': dict(loc=(0, 0, .02))}), 41: lie, 50: lie}, light={7: 1.3, 11: .5, 13: 0, 50: 0})
 
 if __name__ == '__main__':
