@@ -37,6 +37,12 @@ const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.cla
 
 // The painting of a monster (blender/paint.py). Until it has one its figure stands before the place its deck comes from.
 export const paintingOf = (c) => c.pic && `${BASE}${c.slug}/${c.pic}`;
+// Whoever it is, small and round or square: the upper part of the painting; without one the head of the cut-out figure (big: how many times as wide as the frame). Food is known by its whole shape.
+export function portrait(c, big = 1.7) {
+  const i = new Image(), own = paintingOf(c), [x, y, k] = HEAD[c.slug] ?? [50, big > 2 ? 22 : 24, big]; i.alt = ''; i.src = own ?? `${BASE}${c.slug}/${c.card}`;
+  if (own) i.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;object-position:50% ${c.deck === 'Kitchen' ? 55 : 14}%`; else if (c.deck === 'Kitchen' && big < 2) i.className = 'whole'; else i.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`;
+  return i;
+}
 function card(x, src, before, back) {
   const q = facts(x), e = el('div', `card ${q.kind}`), pic = el('i', 'pic'), name = el('b', 'name'), t = title(q.name); e.style.cssText = `--f:${(DECK[x.deck] ?? ['#8a8fa8'])[0]};--name:${t.size.toFixed(2)}`;
   if (back) pic.style.backgroundImage = `url(${new URL(back, document.baseURI)})`; if (src) pic.append(picture(src, before ? 'figure' : '')); t.rows.forEach((r, i) => name.append(el('span', '', r + (i < t.rows.length - 1 ? ' ' : '')))); e.append(pic, name);

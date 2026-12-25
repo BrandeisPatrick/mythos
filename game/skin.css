@@ -3,14 +3,14 @@
 :root{
   --metal:linear-gradient(135deg,#f8e7ba,#a87b35 28%,#f4da98 50%,#7d5822 74%,#ecce8e);
   --key:linear-gradient(180deg,#35427c,#1c2449 52%,#141a38);--key-ink:#f3f5ff;
-  --sheet:linear-gradient(180deg,#232c56,#151b39 42%,#11162f);--sheet-ink:#eef1ff;--sheet-dim:#aab5df;--sheet-tint:#ffffff17;--sheet-line:#8ea6ff38;
+  --sheet:linear-gradient(180deg,#232c56,#151b39 42%,#11162f);--sheet-ink:#eef1ff;--sheet-on:#171e42;--sheet-dim:#aab5df;--sheet-tint:#ffffff17;--sheet-line:#8ea6ff38;
   --strip:#0c1126;--strip-ink:#fff;--rail:#0a0e20;--veil:rgb(8 11 26/.7);
   --float:0 2px 4px rgb(6 8 22/.4),0 8px 22px rgb(6 8 22/.42);
   --i-pals:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%228.500%22 cy=%228%22 r=%223.500%22/%3E%3Cpath d=%22M2.500 19.500a6 6 0 0 1 12 0M15 4.900a3.500 3.500 0 0 1 0 6.200M17.500 14.200a6 6 0 0 1 4 5.300%22/%3E%3C/svg%3E")}
 :root[data-skin=pearl]{
   --metal:linear-gradient(135deg,#ffd3ea,#bccfff 32%,#bff3ec 62%,#fff0bd 84%,#ffd3ea);
   --key:linear-gradient(180deg,#fff,#f4f6fd 55%,#e4e9f7);--key-ink:#1b2142;
-  --sheet:linear-gradient(180deg,#fff,#f3f5fc 40%,#e9edf9);--sheet-ink:#1b2142;--sheet-dim:#56608a;--sheet-tint:#dfe5f5;--sheet-line:#ccd5ee;
+  --sheet:linear-gradient(180deg,#fff,#f3f5fc 40%,#e9edf9);--sheet-ink:#1b2142;--sheet-on:#fff;--sheet-dim:#56608a;--sheet-tint:#dfe5f5;--sheet-line:#ccd5ee;
   --strip:#fbfcff;--strip-ink:#1b2142;--rail:#cfd7ec;--veil:rgb(38 46 84/.5);
   --float:0 2px 4px rgb(40 52 110/.2),0 8px 22px rgb(40 52 110/.26)}
 body,[style*="--f:"]{--fill:linear-gradient(180deg,color-mix(in oklab,var(--f) 74%,#fff),var(--f) 46%,color-mix(in oklab,var(--f) 80%,#000))}
@@ -29,7 +29,9 @@ body,[style*="--f:"]{--fill:linear-gradient(180deg,color-mix(in oklab,var(--f) 7
 .slab,#say{--ink:var(--sheet-ink);--dim:var(--sheet-dim);--tint:var(--sheet-tint);--paper:var(--sheet-ink);border:2px solid #0000;color:var(--sheet-ink);background:var(--sheet) padding-box,var(--metal) border-box;box-shadow:var(--float)}
 .ask .slab>h2,#log header{align-self:start}.slab .btn{box-shadow:inset 0 1px 0 #ffffff40}.quiet{color:var(--sheet-dim)}
 #typed,#address{color:var(--sheet-ink);background:var(--sheet-tint);border-color:var(--sheet-line)}#lines li{border-top-color:var(--sheet-line)}#qr{border-radius:12px;padding:10px;background:#fff}#qr svg{fill:#141a30}#phone{border-color:var(--sheet-ink)}#phone i{background:var(--sheet-ink)}
-.seg,.switch{border-radius:99px;box-shadow:inset 0 0 0 1px var(--sheet-line)}.seg button{border-radius:99px}.seg [aria-pressed=true]{color:var(--ft);background:var(--fill);box-shadow:inset 0 1px 0 #ffffff4d}.switch::before{border-radius:50%;width:32px;background:linear-gradient(#fff,#d8def0)}.switch[aria-checked=true]{background:var(--fill)}
+.seg,.switch{border-radius:99px;box-shadow:inset 0 0 0 1px var(--sheet-line)}.seg button{border-radius:99px}.seg [aria-pressed=true]{color:var(--sheet-on);background:var(--sheet-ink)}.switch::before{border-radius:50%;width:32px;background:linear-gradient(#fff,#d8def0)}.switch[aria-checked=true]{background:var(--sheet-ink)}.switch[aria-checked=true]::before{background:var(--sheet-on)}
+/* one coloured thing on every sheet, the rest is quiet */
+#setup .btn{color:var(--sheet-ink);background:var(--sheet-tint);border-color:var(--sheet-line);box-shadow:none}
 .row .ic{color:var(--sheet-dim)}.tile{box-shadow:inset 0 0 0 1px var(--sheet-line)}#whose button{border-radius:99px}#whose .face{border-radius:50%}#whose button[aria-pressed=true]{background:var(--fill)}
 
 /* who plays: a medallion. The ring round the face is the life that is left; it shines while it is that side's turn */
@@ -81,4 +83,11 @@ body,[style*="--f:"]{--fill:linear-gradient(180deg,color-mix(in oklab,var(--f) 7
   .life{font-size:26px;padding-top:3px;padding-bottom:4px}#end,.yours #end{width:76px;height:76px}#end span{font-size:18px}
   #play{min-height:54px;font-size:26px}#rival{bottom:61px;right:9px}.onward{width:44px;height:44px;margin-top:-22px}.onward::before{inset:9px}
   .ask #decks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.pick{border-radius:9px}.pick b{font-size:15px;padding:14px 7px 5px}
+}
+/* the narrow ones, held sideways */
+@media(max-height:560px) and (max-width:760px) and (orientation:landscape){
+  #hand{--room:calc(100vw - 252px - var(--sl) - var(--sr));--min:52px;--w:clamp(var(--min),calc(var(--room)/(var(--n,5)*1.05)),var(--max));left:calc(130px + var(--sl));right:calc(94px + var(--sr))}
+  #end,.yours #end{width:68px;height:68px}#end span{font-size:16px}.life{font-size:22px;padding-right:14px}#top .life{padding-left:14px}
+  #big .card{--w:calc(min(140px,(100dvh - 130px)*.68) - var(--less,0px))}
+  #setup #rows{column-gap:var(--s4)}.row{grid-template-columns:1fr auto}.row .ic{display:none}.seg button{padding:0 8px;font-size:14px}
 }
