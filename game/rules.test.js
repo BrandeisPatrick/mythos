@@ -79,10 +79,10 @@ test('every opening hand holds the own rule and a monster that can be summoned; 
 test('spells', () => {
   const d = duel(); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('small');
   const hand = ['field', 'equip', 'smite', 'mend', 'burn'].map(spell); d.me.hand = [...hand];
-  d.play(hand[0].id); assert.equal(d.atk(0, d.me.field[0]), 2300); assert.equal(d.atk(1, d.foe.field[1]), 2900);
-  assert.throws(() => d.play(hand[1].id)); d.play(hand[1].id, 0); assert.equal(d.atk(0, d.me.field[0]), 3000);
+  d.play(hand[0].id); assert.equal(d.atk(0, d.me.field[0]), 2100); assert.equal(d.atk(1, d.foe.field[1]), 2900);
+  assert.throws(() => d.play(hand[1].id)); d.play(hand[1].id, 0); assert.equal(d.atk(0, d.me.field[0]), 2800);
   d.play(hand[2].id); assert.equal(d.foe.field[1], null); assert.ok(d.foe.field[2]);
-  d.play(hand[3].id); d.play(hand[4].id); assert.equal(d.me.life, 8000); /* the star took 1000, the spring gave it back */ assert.equal(d.foe.life, 7200); assert.equal(d.me.hand.length, 0);
+  d.play(hand[3].id); d.play(hand[4].id); assert.equal(d.me.life, 8000); /* the star took 1000, the spring gave it back */ assert.equal(d.foe.life, 7200); assert.equal(d.me.hand.length, 1); // the card that came with the spring
   const s = spell('smite'); d.me.hand = [s]; d.me.life = 1000; assert.equal(d.canPlay(s), false); // nobody can die of the price
 });
 test('the snare destroys one attacker', () => {
@@ -142,11 +142,12 @@ test('Dragon: two-tribute monsters cost one', () => {
   const d = styled('Dragon'), boss = inHand('boss'); d.me.hand = [boss]; d.me.field[0] = mon('small'); assert.equal(d.canSummon(boss), true);
   d.summon(boss.id, { tributes: [0] }); assert.equal(d.me.field.filter(Boolean)[0].slug, 'boss');
 });
-test('Magician: spells leave runes, runes strengthen, the first each turn draws; the constellation spends them', () => {
+test('Magician: spells leave runes, runes strengthen, the first each turn draws; the constellation puts half of them out', () => {
   const d = styled('Magician'), s = [spell('burn'), spell('burn'), spell('sign')], n = STYLES.Magician.n; d.me.field[0] = mon('small'); d.me.hand = [...s];
   assert.equal(d.canPlay(s[2]), false);
   d.play(s[0].id); assert.equal(d.me.hand.length, 3); const ev = d.play(s[1].id); assert.deepEqual(ev.find((e) => e.e === 'count'), { e: 'count', p: 0, now: 2 }); assert.equal(d.me.hand.length, 2); assert.equal(d.atk(0, d.me.field[0]), 1800 + 2 * n);
-  const life = d.foe.life; d.play(s[2].id); assert.equal(d.foe.life, life - 2 * STYLES.Magician.sign.n); assert.equal(d.me.count, 0); assert.equal(d.atk(0, d.me.field[0]), 1800);
+  const life = d.foe.life; d.play(s[2].id); assert.equal(d.foe.life, life - 2 * STYLES.Magician.sign.n); assert.equal(d.me.count, 1); assert.equal(d.atk(0, d.me.field[0]), 1800 + n);
+  const t = spell('sign'); d.me.count = 5; d.me.hand = [t]; d.play(t.id); assert.equal(d.me.count, 2);
 });
 test('Fish: a small one comes when one falls, once a turn', () => {
   const d = styled(null, 'Fish'), n = d.foe.deck.length; d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('small');

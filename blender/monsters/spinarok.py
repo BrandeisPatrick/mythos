@@ -49,6 +49,7 @@ edge = lambda d, w=.004: smoothstep(d, -w, w)                 # crisp border at 
 # ================================================================ tools: paint that is as sharp as the texture
 
 PAINT = [None]
+SIZE = 1.0                                                    # `grow` sets it: everything is designed at 1
 
 
 def painted(g, fn, zone=None):
@@ -159,7 +160,7 @@ class Painted(Monster):
                 if len(part):
                     base = px[part, :3].astype(float)                      # the soft shade that the kit baked on white
                     base = np.where(base <= .04045, base / 12.92, ((base + .055) / 1.055) ** 2.4)
-                    c = np.clip(PAINT[i](got[0][part], unit(got[1][part])) * base, 0, 1)
+                    c = np.clip(PAINT[i](got[0][part] / SIZE, unit(got[1][part])) * base, 0, 1)
                     px[part, :3] = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
         tex.pixels.foreach_set(px.ravel())
         tex.update()
@@ -493,11 +494,29 @@ def make(name, L, keys, extra=None, loop=False, turns=2, fx=None, **ev):
     return bodies
 
 
+def grow(k):
+    """The finished monster, bones, clips and effects, k times as large as it was designed."""
+    global SIZE
+    SIZE = k
+    for b, (h, t, p) in list(m.bones.items()):
+        m.bones[b] = (h * k, t * k, p)
+    for g in m.parts:
+        g.v = g.v * k
+    for pose in [m._stance] + [q for c in m.clips.values() for q in c['keys'].values()]:
+        for key in pose.values():
+            if 'loc' in key:
+                key['loc'] = tuple(k * x for x in key['loc'])
+
+
 # ================================================================ tools: effects
+
+UPRIGHT = set()                                               # effect bones that stand upright: their scale is given as (x, y, z)
+
 
 def fxb(name, head, parent='root'):
     head = np.asarray(head, float)
     m.bone('fx_' + name, head, head + V(0, 0, .25), parent)
+    UPRIGHT.add('fx_' + name)
     return 'fx_' + name
 
 
@@ -518,6 +537,8 @@ def play(keys, bone, *k):
     PLAYS[bone] = k
     for f, sc, *rest in k:
         d = keys.setdefault(int(f), {}).setdefault(bone, {})
+        if not np.isscalar(sc) and bone in UPRIGHT:
+            sc = (sc[0], sc[2], sc[1])                            # the kit counts y along the bone
         d['scale'] = tuple(max(x, HIDDEN) for x in sc) if not np.isscalar(sc) else max(sc, HIDDEN)
         d['rot'] = tuple(rest[0]) if rest else (0, 0, 0)
         d['loc'] = tuple(rest[1]) if len(rest) > 1 else (0, 0, 0)
@@ -675,7 +696,7 @@ ORANGE, ORANGE_L, ORANGE_D = '#ff7a1a', '#ffb13d', '#d9480f'
 GOLD_D, GOLD, GOLD_L, HORN_D, HORN, HORN_L = '#a85f14', '#f0a92c', '#ffe08a', '#a8764a', '#ecd6a8', '#fff7e0'
 
 m = Painted('spinarok', 'Spinarok, Tide Tyrant', deck='Dino', role='ace', attribute='WATER', type='Dinosaur', level=8, atk=3100, defense=1900,
-            accent='#ff9a3a', range='melee', reach=4.6,
+            accent='#ff9a3a', range='melee', reach=5.1,
             lore='When his sail stands above the flood, the river halts to learn which way it is to run. '
                  'Seven kingdoms were built upon his banks, and he remembers each of them by its taste.')
 
@@ -1083,7 +1104,7 @@ m.add(g.aim(c + no * .018, no).use('gem', 180).surface('smooth'), bones=['chest'
 
 # ================================================================ motion
 
-STANCE = dict(hips=(0, .02, -.07, -4, 0, 0), chest=(-3, 0, 0), neck=(-6, 0, 0), head=(3, 0, 0), jaw=(9,), lid=(0,), tail=(-2, 0), sail=(0, 0),
+STANCE = dict(hips=(0, .02, -.07, -4, 0, 0), chest=(-5, 0, 0), neck=(-13, 0, 0), head=(1, 0, 0), jaw=(9,), lid=(0,), tail=(-2, 0), sail=(0, 0),
               al=(-6, -8, -8), ar=(-6, -8, -8), bl=(-16, 0, 0), br=(-16, 0, 0), hl=(4, 0, 0), hr=(4, 0, 0),
               fl=(.50, .06, 0, 10, 0, 0), fr=(-.50, .34, 0, -14, 0, 0))
 SWING = [('tail1', .20, .66, 0, 4, 0, 'z', 0, 26), ('tail2', .17, .70, 0, 6, .7, 'z', 2, 30), ('tail3', .15, .72, 0, 8, 1.4, 'z', 4, 32), ('tail4', .14, .74, 0, 10, 2.1, 'z', 6, 34),
@@ -1115,7 +1136,7 @@ def solve(c):
         x, y, z, yaw, pitch, roll = c[f]
         F, Y = quat((pitch, roll, yaw)), quat((0, 0, yaw))
         o = V(0, ANK[1] - FT[1], ANK[2])                                      # the ankle from the middle of the foot
-        piv = V(0, -.34 if pitch > 0 else .12, 0)
+        piv = V(0, -.50 if pitch > 0 else .12, 0)
         t = V(x, y, z) + np.array(Y @ Vector(piv)) + np.array(F @ Vector(o - piv))
         kd = Y @ Vector((sg * .22, -1, 0))
         B.two('leg1' + q, 'leg2' + q, 'foot' + q, t, np.array(kd), V(0, 1, 0))
@@ -1221,13 +1242,67 @@ def jet_(c, d, ln, w, up=.4):
     """One tongue of a splash, with a drop above its point."""
     e = c + d * ln
     return [tongue([c + d * .06, c + d * ln * .42 + V(0, 0, up * ln * .30), c + d * ln * .80 + V(0, 0, up * ln * .22), e], [w * .5, w, w * .62, 0], FOAM, AQUA, 1, .95, flat=.6, sides=6),
-            drop_(e + d * ln * .12, w * .42)]
+            drop_(e + d * ln * .16, w * .42, d)]
 
 
-def drop_(c, r):
-    g = ball(r, 8, 6).paint(AQUA, 1)
-    g.tint(FOAM, lambda v, n: smoothstep(n[:, 2], .35, .6))
-    return g.move(*c).use('fx')
+def drop_(c, r, d=(0, 0, 1)):
+    """A flung drop: round below, drawn out to a point above."""
+    g = lathe([(0, -1), (.62, -.80), (.98, -.15), (.78, .60), (.34, 1.45), (0, 2.3)], 8, 1, sharp=180)
+    g.v *= r * .82
+    g.col[:, :3] = mix(SEA, FOAM, smoothstep(g.v[:, 2], -.7 * r, 1.0 * r))
+    g.col[:, 3] = .96
+    return g.aim(c, d).use('fx')
+
+
+CREST = spline([(.62, .0), (.30, .05), (.12, .18), (.0, .40), (-.03, .62), (.06, .82), (.24, .955), (.46, 1.0), (.66, .955), (.79, .85), (.82, .72)], 2)
+
+
+def surge(H=3.25, R_=3.0, cy=1.0, wide=64, n=112):
+    """The wave that shields him: a curved wall about 2 m before his chest. It breaks towards the enemy: clear water drawn
+    upwards in long streaks, a white crest line, a blue lip that falls over and ends in fingers of foam."""
+    q = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(CREST, axis=0), axis=1))])
+    q /= q[-1]
+    k = len(q)
+    P, C, Al = np.zeros((n, k, 3)), np.zeros((n, k, 3)), np.zeros((n, k))
+    for i, t in enumerate(np.linspace(-1, 1, n)):
+        a = math.radians(wide) * t
+        h = (1 - abs(t) ** 2.3) ** .85
+        f1, f2 = .5 + .5 * math.cos(t * math.pi * 13 + .8 * math.sin(t * 5)), .5 + .5 * math.cos(t * math.pi * 4 + 1.1)
+        finger = .62 * f1 ** 1.6 + .38 * f2
+        fwd = CREST[:, 0] * H * .44 * (.12 + .88 * h ** .8) * (1 + .26 * finger * smoothstep(q, .72, 1))
+        z = CREST[:, 1] * H * (h * (1 + .05 * f2) + .003) - .26 * H * h * finger * smoothstep(q, .80, 1)
+        d = V(math.sin(a), -math.cos(a), 0)
+        P[i] = V(0, cy, .015) + d * (R_ + fwd)[:, None] + np.outer(z, (0, 0, 1))
+        c = ramp(q, (0, '#0a3f97'), (.12, '#0f58b6'), (.34, '#2389d8'), (.52, '#3fb0e8'), (.64, '#8fe0f8'), (.72, '#62c4ef'), (.86, '#2f98e0'), (1, '#8fe0f8'))
+        streak = smoothstep(.5 + .5 * math.cos(t * math.pi * 14 + 1.5 * math.sin(t * 7)), .55, .95)
+        c = over(c, '#8fe6fb', streak * smoothstep(q, .06, .16) * smoothstep(q, .66, .50) * .60)
+        fall = smoothstep(.5 + .5 * math.cos(t * math.pi * 26 + 2.0 * math.sin(t * 9)), .60, .98)              # white threads run down the lip
+        c = over(c, FOAM, fall * smoothstep(q, .66, .74) * .75)
+        edge_ = .945 - .085 * f1
+        foam = smoothstep(q, edge_ - .035, edge_ + .02)
+        crest_ = smoothstep(np.abs(q - (.665 + .018 * f2)), .045 + .02 * f1, .012)
+        foot = smoothstep(q, .060, .030)
+        C[i] = over(c, FOAM, np.maximum(np.maximum(foam, crest_ * .92), foot))
+        Al[i] = np.clip(ramp_(q, (0, .92), (.15, .74), (.45, .52), (.62, .70), (.72, .80), (.90, .90), (1, 1)) + .15 * streak + .2 * np.maximum(crest_, fall * (q > .7)), 0, 1)
+    return strip(P, C, Al)
+
+
+def ramp_(x, *stops):
+    return np.interp(x, [s[0] for s in stops], [s[1] for s in stops])
+
+
+def lace(R_, cy, wide, w0, n=70, al=.95):
+    """Foam that runs out over the ground before the wave: a thin sheet with a scalloped edge and clear eyes in it."""
+    P, C, Al = [], [], []
+    for t in np.linspace(-1, 1, n):
+        a = math.radians(wide) * t
+        s_ = abs(math.cos(t * math.pi * 6.5))
+        w = w0 * (1 - abs(t) ** 3) ** .7 * (.62 + .38 * s_) + .004
+        d = V(math.sin(a), -math.cos(a), 0)
+        P.append([V(0, cy, .02 + .012 * k) + d * (R_ + w * u) for k, u in enumerate((0, .30, .62, .88, 1))])
+        C.append([rgb(AQUA), rgb('#c9f6fd'), rgb(AQUA), rgb(FOAM), rgb(FOAM)])
+        Al.append([.85 * al, .60 * al, (.20 + .30 * (1 - s_)) * al, al, al * .9])
+    return strip(P, np.array(C), np.array(Al))
 
 
 def splash(K, name, at, f0, size=1.0, n=10, end=13):
@@ -1244,7 +1319,8 @@ def splash(K, name, at, f0, size=1.0, n=10, end=13):
     gs = []
     for i in range(7):
         a = 2 * math.pi * (i + .5) / 7
-        gs.append(drop_(at + V(math.cos(a), math.sin(a), .9 + .35 * (i % 3)) * size * .72, size * (.062 - .012 * (i % 3))))
+        q = V(math.cos(a), math.sin(a), .9 + .35 * (i % 3))
+        gs.append(drop_(at + q * size * .72, size * (.062 - .012 * (i % 3)), q))
     m.add(merge(gs), b)
     play(K, b, (f0, 0), (f0 + 2, .7), (f0 + 5, 1.35), (f0 + 9, 1.75, (0, 0, 8), (0, 0, -.15)), (f0 + 13, 1.95, (0, 0, 12), (0, 0, -.75)), (f0 + 15, 0, (0, 0, 14), (0, 0, -1.1)))
 
@@ -1324,42 +1400,44 @@ D = {
 def defend_fx(B):
     K = {}
     ribs(K, 10, 52, lag=.7)
-    # a great wave rises behind him and leans over, without covering him
-    at = V(0, 2.1, 0)
-    b = fxb('wave', at)
-    g = water_wall(5.6, 1.85, .95, 38)
-    g.v = g.v @ np.array([[0, 1, 0], [1, 0, 0], [0, 0, 1]]).T                        # along X, breaking towards the enemy
-    x = g.v[:, 0]
-    g.v[:, 1] -= -.0 + .11 * x ** 2                                                          # its arms reach round
-    m.add(g.move(*at), b)
-    play(K, b, (9, 0), (10, (.75, .8, .05)), (14, (.96, 1, .72)), (18, (1, 1, 1.06)), (22, (1, 1, 1.0)), (25, (1.02, 1, .90)), (29, (1, 1, 1.08)), (35, (1, 1, 1.0)), (41, (1.02, 1, .90)), (45, (1, 1, 1.08)), (50, (1, 1, 1)),
-         (53, (1.05, 1.1, .66), (0, 0, 0), (0, -.12, 0)), (56, (1.1, 1.25, .28), (0, 0, 0), (0, -.25, 0)), (59, (1.12, 1.35, .06), (0, 0, 0), (0, -.3, 0)), (60, 0))
-    b = fxb('spray', at + V(0, 0, .02))
+    # the river stands up between him and the enemy
+    at = V(0, -2.0, 0)
+    b = fxb('surge', at)
+    m.add(surge(), b)
+    size = [(8, 0), (9, (.55, .8, .03)), (12, (.88, .95, .55)), (15, (1, 1, 1.03)), (18, (1, 1, 1.0)), (22, (1, 1, .99)), (25, (1.02, .96, .93)), (28, (1, 1, 1.05)), (32, (1, 1, 1.0)), (38, (1, 1, .99)), (41, (1.02, .96, .92)), (44, (1, 1, 1.05)), (50, (1, 1, 1.0)),
+            (53, (1.03, 1.08, .72)), (56, (1.07, 1.2, .30)), (58, (1.10, 1.3, .05)), (59, 0)]
+    back = {25: .16, 41: .18, 53: -.12, 56: -.38, 58: -.55}
+    play(K, b, *[(f, s, (0, 0, 0), (0, back.get(f, 0), 0)) for f, s in size])
+    b = fxb('lace', V(0, 1.0, .02))
+    m.add(lace(3.75, 1.0, 58, .60), b)
+    play(K, b, (9, 0), (12, (.72, .72, 1)), (16, 1), (22, (1.02, 1.02, 1)), (26, (1.07, 1.07, 1)), (32, 1), (38, (1.02, 1.02, 1)), (42, (1.07, 1.07, 1)), (50, 1), (56, (1.14, 1.14, 1)), (60, (1.24, 1.24, 1)), (63, 0))
+    b = fxb('spray', at + V(0, 0, 3.1))
     gs = []
-    for i in range(11):
-        x = (i - 5) * .42
-        gs.append(drop_(at + V(x, -.11 * x * x - .35, 1.98 + .13 * (i % 3) - .085 * x * x), .062 + .018 * (i % 2)))
+    for i in range(12):
+        a = math.radians(-46 + 92 * i / 11)
+        d = V(math.sin(a), -math.cos(a), 0)
+        up = 3.36 + .26 * (i % 3) - 1.1 * abs(a) ** 2.2
+        gs.append(drop_(V(0, 1.0, up) + d * (4.25 + .16 * (i % 2)), .050 + .020 * (i % 2), unit(d * .6 + V(0, 0, 1))))
     m.add(merge(gs), b)
-    play(K, b, (14, 0), (17, 1, (0, 0, 0), (0, 0, .02)), (21, 1, (0, 0, 0), (0, 0, .14)), (25, .97, (0, 0, 0), (0, 0, 0)), (29, 1, (0, 0, 0), (0, 0, .20)), (35, 1, (0, 0, 0), (0, 0, .08)), (41, .97), (45, 1, (0, 0, 0), (0, 0, .20)), (51, 1, (0, 0, 0), (0, 0, .05)), (54, 0, (0, 0, 0), (0, 0, -.3)))
-    b = fxb('pool', V(0, .1, .02))
-    gs = [hoop(2.05, .20, WCOL, WAL, 60, .05).move(0, .1, .02)]
-    m.add(merge(gs), b)
-    play(K, b, (8, 0), (11, .7), (14, 1), (24, 1.02), (30, 1), (40, 1.02), (48, 1), (53, 1.12), (56, 0))
-    # the blows strike the sail: light runs over it, water leaps up
+    for f0 in (14, 26, 42):
+        play(K, b, (f0, 0, (0, 0, 0), (0, .3, -.45)), (f0 + 3, 1, (0, 0, 0), (0, 0, .05)), (f0 + 6, 1, (0, 0, 0), (0, -.14, .10)), (f0 + 9, .9, (0, 0, 0), (0, -.28, -.25)), (f0 + 11, 0, (0, 0, 0), (0, -.34, -.6)))
+    # two blows break on it: light, a ring through the water, a splash
     for i, (f0, sg) in enumerate(((23, 1), (39, -1))):
-        p = B[f0].at('sail2', sail_at(np.array([.40 if sg > 0 else .62]), np.array([.62]))[0]) + V(0, -.12, 0)
-        src = V(.25 * sg, -1.0, .45)
+        p = V(.55 * sg, -2.05, 1.75)
+        src = V(.22 * sg, -1.0, .25)
         b = fxb(f'blow{i}', p)
         m.add(tongue([p + src * 2.0, p + src * .8, p], [0, .095, 0], ORANGE_L, WHITE, .35, 1, flat=.8), b)
         play(K, b, (f0 - 5, 0, (0, 0, 0), tuple(src * 2.2)), (f0 - 2, 1, (0, 0, 0), tuple(src * .8)), (f0, .9), (f0 + 2, 0))
-        n_ = unit(V(0, -.62, .78))
-        shock(K, f'hit{i}r', p, n_, f0, f0 + 10, .25, 1.30, .22, .07, (SEA, AQUA, FOAM, WHITE, WHITE), (0, .7, 1, 1, 1), .03, 44)
+        n_ = unit(V(.12 * sg, -1, .22))
+        shock(K, f'hit{i}r', p + n_ * .10, n_, f0, f0 + 10, .25, 1.35, .22, .07, (SEA, AQUA, FOAM, WHITE, WHITE), (0, .7, 1, 1, 1), .03, 44)
         b = fxb(f'gleam{i}', p)
-        side, upv = V(1, 0, 0), np.cross(n_, V(1, 0, 0))
-        gs = [tongue([p, p + q * .16, p + q * (.78 if j % 2 == 0 else .50)], [0, .090, 0], WHITE, AQUA, 1, 1, flat=1) for j in range(6) for q in [side * math.cos(j * math.pi / 3 + .4) + upv * math.sin(j * math.pi / 3 + .4)]]
-        m.add(merge(gs + [ball(.15, 18, 12).paint(WHITE, 1).move(*p).use('fx')]), b)
+        c = p + n_ * .14
+        side = unit(np.cross((0, 0, 1), n_))
+        upv = np.cross(n_, side)
+        gs = [tongue([c, c + q * .16, c + q * (.78 if j % 2 == 0 else .50)], [0, .090, 0], WHITE, AQUA, 1, 1, flat=.5, up=n_) for j in range(6) for q in [side * math.cos(j * math.pi / 3 + .4) + upv * math.sin(j * math.pi / 3 + .4)]]
+        m.add(merge(gs), b)
         play(K, b, (f0 - 1, 0), (f0 + 1, 1.1), (f0 + 4, .9, euler(turn(n_, 16))), (f0 + 6, 0, euler(turn(n_, 34))))
-        splash(K, f'up{i}', V(p[0], -1.05, .05), f0 + 1, .80, 8, 12)
+        splash(K, f'up{i}', V(p[0] * 1.2, -2.9, .05), f0 + 1, .80, 8, 12)
     shock(K, 'out', V(0, .1, .04), (0, 0, 1), 53, 66, 1.2, 2.9, .40, .10, WCOL, WAL, .09, 46)
     return K
 
@@ -1392,5 +1470,35 @@ def summon_fx(B):
 
 make('summon', SUM, S, fx=summon_fx, turns=1)
 
+# ================================================================ the card: he roars, the river stands up behind his sail
+
+
+def card(s, body, fx, path, **k):
+    """As the kit's, but the wave of his defence is set behind him, and the light comes from there."""
+    import battle
+    s.pose(k.pop('clip'), k.pop('frame'))
+    s.arm.animation_data.action = None                                      # keep this pose, so that parts of it can be moved
+    for b, (sc, loc, yaw) in CARD.items():
+        pb = s.arm.pose.bones[b]
+        B = pb.bone.matrix_local.to_quaternion()
+        pb.location, pb.scale = B.inverted() @ (Vector(loc) * SIZE), Vector((sc[0], sc[2], sc[1])) if not np.isscalar(sc) else Vector((sc,) * 3)
+        pb.rotation_quaternion = B.inverted() @ quat((0, 0, yaw)) @ B
+    bpy.context.view_layer.update()
+    real = battle.setup
+
+    def lamps(*a, **q):
+        real(*a, **q)
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT':
+                o.data.energy = {'key': 3.0, 'rim': 8.5, 'fill': .8}.get(o.name.split('.')[0], o.data.energy)
+    battle.setup = lamps
+    battle.portrait(body, fx, path, k.get('yaw', 30), k.get('pitch', 8), k.get('zoom', 1), k.get('shift', (0, 0)), k.get('fov', 32), 1100, s.info['accent'])
+
+
+CARD = {'fx_surge': ((1.25, 1.0, 1.30), (-2.6, 4.4, 0), 48), 'fx_spray': ((1.1, 1.0, 1.1), (-2.6, 4.4, .7), 48),
+        **{b: (HIDDEN, (0, 0, 0), 0) for b in m.bones if b.startswith('fx_roar')}}
+forge._card = card
+grow(1.12)
+
 if __name__ == '__main__':
-    m.finish(ao=.22, card=dict(clip='attack', frame=36, yaw=35, pitch=14, zoom=1.36, shift=(-.03, .0)))
+    m.finish(ao=.22, soft=1, card=dict(clip='attack', frame=20, yaw=48, pitch=-5, zoom=1.22, shift=(.01, .015)))

@@ -1,5 +1,5 @@
 """Collect every monster into assets/monsters/index.json, by deck and level, with small card pictures for the web.
-Run after building monsters: node tools/web.mjs && /opt/blender-venv/bin/python tools/pack.py"""
+Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py"""
 import json
 from pathlib import Path
 
@@ -9,6 +9,7 @@ root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
          'Candy', 'Clockwork', 'Arcade', 'Racer', 'Band', 'Western']
 cards = []
+look = json.loads((root / 'measure.json').read_text()) if (root / 'measure.json').exists() else {}
 
 
 def near(im, slug):
@@ -42,6 +43,7 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         if near(im, d.name): c['near'] = near(im, d.name)
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
+    if d.name in look: c['look'] = {k: v for k, v in look[d.name].items() if k != 'id'}  # tools/measure.mjs
     book = d / 'battle' / 'strips.json'
     if book.exists() and len(json.loads(book.read_text())['clips']) == 6:  # all three moves, from both sides
         c['battle'] = True
