@@ -16,7 +16,7 @@ export function createLog(ctx) {
     let given = [], open = false; // results without a move of their own (an effect at the start of a turn) join the line before
     for (const e of events) {
       const mine = e.p === ctx.me, secret = e.hidden && !mine;
-      if (e.e === 'destroy' && ['tribute', 'fuse'].includes(e.why)) { given.push({ k: 'flame', p: e.p, c: { slug: e.slug } }); continue; } // named with the monster it was given up for
+      if (e.e === 'destroy' && ['tribute', 'fuse'].includes(e.why)) { given.push({ k: 'flame', p: e.p, c: { slug: e.slug }, ...(e.why === 'fuse' ? { fuse: true } : {}) }); continue; } // named with the monster it was given up for
       if (STEPS.includes(e.e)) {
         open = true;
         if (e.e === 'turn') row({ t: 'turn', p: e.p, n: ctx.d.turn });
@@ -66,7 +66,7 @@ export function createLog(ctx) {
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
   function chip(o) {
     const good = o.k === 'life' || o.k === 'atk' ? o.n > 0 : false, e = el('span', `chip${o.k === 'life' && o.n < 0 ? ' bad' : good ? ' good' : ''}`); e.style.setProperty('--f', DECK[ctx.names[o.p]][0]);
-    const said = { flame: 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', seal: 'Seals', rune: 'Runes', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
+    const said = { flame: o.fuse ? 'Fused' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', seal: 'Seals', rune: 'Runes', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
     e.append(said ? el('em', '', said) : icon(o.k === 'life' ? 'heart' : 'atk'));
     const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'seal' ? `${o.n}/${o.of}` : o.k === 'rune' ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? ''; if (t !== '') e.append(el('span', '', t)); return e;
   }

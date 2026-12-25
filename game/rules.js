@@ -234,7 +234,7 @@ export class Duel {
     const p = this.player, own = this.me.field.filter(Boolean), out = [], idle = own.filter((m) => !m.attacked && !m.hidden);
     if (this.is(p, 'Clockwork') && idle.length) { for (const m of idle) m.plus = (m.plus ?? 0) + this.n(p); out.push({ e: 'style', p }, { e: 'boost', p, by: this.n(p) }); }
     if (this.is(p, 'Sports')) for (const [z, m] of this.me.field.entries()) { // who attacked makes way for a fresh teammate
-      const i = m?.attacked ? this.bench(m) : -1;
+      const i = m?.attacked && !this.info(m).extra ? this.bench(m) : -1; // the fused captain stays
       if (i >= 0) { if (!out.length) out.push({ e: 'style', p }); out.push(...this.swap(z, i, 'def')); grown(this.me.field[z], this.n(p), this.n(p)); }
     }
     for (const m of own) { m.dash = 0; m.twice = m.past = false; if (m.stuck) m.stuck--; }
@@ -566,7 +566,7 @@ export function reply(d, { p, when, z, t, may }) {
   return dear || loss >= 1500 || loss >= s.life ? at('hush') : null;
 }
 // What a rival may know besides monsters and its deck's power, in the order in which a tour teaches it: every new one knows one more.
-export const TRICKS = ['field', 'burn', 'equip', 'sign', 'mend', 'smite', 'draw', 'mirror', 'gale', 'pit', 'revive', 'hush', 'fuse', 'set'];
+export const TRICKS = ['field', 'burn', 'equip', 'sign', 'fuse', 'mend', 'smite', 'draw', 'mirror', 'gale', 'pit', 'revive', 'hush', 'set'];
 export function think(d, tricks = TRICKS.length) { // tricks: how many of them it knows
   const p = d.player, me = d.me, foe = d.foe, q = 1 - p, way = me.style;
   if (d.winner !== null) return null;
@@ -584,7 +584,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     const worthy = (c) => {
       const n = d.cost(c), give = own.slice(0, n), rest = own.length - n + 1;
       if (own.length < n || (!n && own.length === RULES.zones) || (n && holds && rest < 2)) return false;
-      return !n || worth(c) > Math.max(...give.map((x) => worth(x.m) + (x.m.plus ?? 0) + 500 * Math.max(0, (x.m.lives ?? 1) - 1)));
+      return !n || worth(c) > Math.max(...give.map((x) => worth(x.m) + (d.info(x.m).extra ? 500 : 0) + (x.m.plus ?? 0) + 500 * Math.max(0, (x.m.lives ?? 1) - 1)));
     };
     const s = { p, q, own, best, wall, seen, spells, worthy };
     if (has('sign') && way === 'Magician' && me.count * STYLES.Magician.sign.n >= foe.life) return () => d.play(has('sign').id);
