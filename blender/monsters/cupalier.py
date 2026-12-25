@@ -48,7 +48,7 @@ ang = np.arctan2(case.v[:, 1], case.v[:, 0])
 rad = np.linalg.norm(case.v[:, :2], axis=1)
 case.v[:, :2] *= (1 + .035 * np.cos(N * ang) * smoothstep(rad, .15, .3))[:, None]
 case.v[:, 2] += .012 * np.cos(N * ang) * smoothstep(case.v[:, 2], .9, .99) * smoothstep(rad, .33, .4)
-m.add(case.move(0, 0, .2).paint('#ffffff').use('bone').surface('smooth').brush(paper), 'body')
+m.add(case.move(0, 0, .2).paint('#ffffff').use('bone').surface('smooth').tile('skin', plain=True).brush(paper), 'body')
 
 # sponge with the eyes in it, chocolate band under the brow
 
@@ -60,7 +60,7 @@ def crumb(t):
 
 
 dome = lathe([(0, .9), (.33, .92), (.425, .985), (.455, 1.05), (.44, 1.13), (.38, 1.2), (0, 1.25)], 64, 4)
-m.add(dome.move(0, 0, .2).paint('#ffffff').surface('smooth').brush(crumb), 'head')
+m.add(dome.move(0, 0, .2).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(crumb), 'head')
 eyes(m, 'head', (.165, -.42, 1.305), (.33, -1, .05), .085, -20)
 
 roll, core = swirl(.53, .74, 2.7, .185, lean=(0, .34), n=6, res=3)
@@ -68,7 +68,7 @@ tip = roll.tip + (0, 0, 1.30)
 cr = cream(1.25, 1.75, 6, '#ff8fbb', '#fff1ee', .75, '#f0659c')
 pl = ['head', 'plume1', 'plume2']
 for q in (core, roll):
-    m.add(q.move(0, 0, 1.30).paint('#ffffff').use('bone').surface('smooth').brush(cr), bones=pl, power=5)
+    m.add(q.move(0, 0, 1.30).paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=pl, power=5)
 cherry = lathe([(0, -.075), (.05, -.1), (.1, -.06), (.122, .015), (.1, .085), (.045, .1), (0, .072)], 24, 3).rot(-24)
 m.add(cherry.move(*(tip + (0, .03, .11))).paint(FRUIT).use('bone').surface('smooth').brush(berry(FRUIT, WET, LITE)), 'plume2')
 m.add(tube([tip + (0, .06, .17), tip + (0, .13, .28), tip + (0, .28, .35)], [.013, .012, .018], 8, 4).paint('#6d8a2a').surface('smooth'), 'plume2')
@@ -85,10 +85,10 @@ def wafer(t):
 
 
 shaft = tube([(gx, gy, gz - .42), (gx, gy, gz + .1), (gx, gy, gz + .75), (gx, gy, gz + 1.0)], [.055, .062, .085, .09], 20, 5)
-m.add(shaft.paint('#ffffff').surface('smooth').brush(wafer), 'lance')
+m.add(shaft.paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(wafer), 'lance')
 dip = drape([(0, 1.18), (.05, 1.12), (.085, 1.0), (.098, .85), (.09, .6), (.08, .4)], drips(5, .46, (.02, .16), .3, 4), 60, 16, .016)
 m.add(dip.move(gx, gy, gz).paint('#ffffff').brush(glaze(FRUIT, WET, LITE)), 'lance')
-m.add(border(.088, .05, 9).scale(1, 1, 1).move(gx, gy, gz + .17).brush(bordered(9)), 'lance')
+m.add(border(.088, .05, 9).scale(1, 1, 1).move(gx, gy, gz + .17).use('skin').tile('skin', plain=True).brush(bordered(9)), 'lance')
 
 # shield: a round biscuit with a mirror of glaze and the family's sign
 sh = g + (0, -.12, 0)
@@ -112,8 +112,8 @@ def mirror(t):
 
 a = np.linspace(0, 2 * np.pi, 16 * 5, endpoint=False)
 o = np.stack([np.cos(a), np.sin(a)], 1) * (.40 * (1 + .045 * np.cos(16 * a)))[:, None]
-m.add(plate(o, .06, .06, 5).move(*sh).paint('#ffffff').surface('smooth').brush(biscuit), 'shield')
-m.add(plate(o * .8, .05, .02, 3).rot(0, 0, 180).move(sh[0], sh[1] + .035, sh[2]).paint('#ffffff').surface('smooth').brush(crust(.5, 1.2)), 'shield')
+m.add(plate(o, .06, .06, 5).move(*sh).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(biscuit), 'shield')
+m.add(plate(o * .8, .05, .02, 3).rot(0, 0, 180).move(sh[0], sh[1] + .035, sh[2]).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(crust(.5, 1.2)), 'shield')
 gl = drape([(0, .075), (.12, .07), (.25, .045), (.33, .015)], drips(9, .285, (.0, .045), .2, 3), 80, 10, .022).rot(90)
 m.add(gl.move(sh[0], sh[1] - .025, sh[2]).paint('#ffffff').brush(mirror), 'shield')
 
