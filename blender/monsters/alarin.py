@@ -26,7 +26,7 @@ def wing_art(low):
         k = np.array(LOW if low else UPP)
         for i in range(4):                                           # the feathers lie over each other: from each step a cut runs back towards the root
             on = t.soft((S.v - .10 - .05 * i) * S.L) * t.soft((STEP[i] + .012 - S.v) * S.L) * t.soft(S.d - .02 * U)
-            y = k[i + 1] * (1 - .55 * np.clip((STEP[i] - S.v) / .5, 0, 1))
+            y = 1.22 * k[i + 1] * (1 - .55 * np.clip((STEP[i] - S.v) / .5, 0, 1))
             t.shade(.42, on * t.soft((w - y) * U) * np.exp(-np.maximum(w - y, 0) / .13), HOLLOW)
             cut(t, on * t.soft((.024 - np.abs(w - y)) * U), .008, .7)
         l = t.band(S.d, .165 * U, .065 * U) * (lead > 0); t.paint(MAG, l)
@@ -54,9 +54,9 @@ for q, n in ((1, '.L'), (-1, '.R')):
     for nm, pts, wr, wl_, nr in (
             ('ar_wingA', [(.16, .0, .0), (.80, .10, .92), (1.80, .30, 1.62), (3.05, .72, 2.20)], LEAD, saw(*UPP), (-.60, .46, .62)),
             ('ar_wingB', [(.16, .10, -.30), (.98, .40, -.02), (1.85, .75, .06), (2.75, 1.15, .30)], LEAD, saw(*LOW), (-.34, .52, .76))):
-        P = (BK + np.array(pts) * [q, 1, 1]) * U
+        P = (BK + np.array(pts) * [q, 1, 1] * 1.28) * U
         k = lambda w: [(a, b * U) for a, b in w]
-        r_, l_ = k(wr), k(wl_)
+        r_, l_ = k([(a, b * 1.22) for a, b in wr]), k([(a, b * 1.22) for a, b in wl_])
         g = blade(P, A(nr[0] * q, nr[1], nr[2]), l_ if q > 0 else r_, r_ if q > 0 else l_, th=.055 * U, cup=-.10, ridge=.06 * U, nu=10, nv=34)
         fn_ = wing_art(nm[-1] == 'B')
 

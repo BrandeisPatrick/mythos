@@ -111,7 +111,7 @@ def lipart(t):
     t.light(.35, np.exp(-((r - .245) / .012) ** 2), '#ffe6d0')
 
 
-m.add(lip.paint('#ffffff').use('gem').surface('smooth').brush(lipart), 'jug')
+m.add(lip.paint('#ffffff').use('gem').surface('smooth').brush(lipart).tile('lacquer', plain=True), 'jug')
 wt = Geo(np.vstack([ringpts(RIM + AX * .10, SD, y0, .195)[0], RIM + AX * .095]), [(i, (i + 1) % 30, 30) for i in range(30)], sharp=180)
 if wt.normals()[-1] @ AX > 0:
     wt.f = [f[::-1] for f in wt.f]

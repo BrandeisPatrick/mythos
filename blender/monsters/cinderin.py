@@ -7,7 +7,7 @@ from decks.hero import *
 m = Hero('cinderin', 'Cinderin, Ember Form', 'ember', H=2.2, level=5, atk=2200, defense=1700, range='ranged',
          lore='He never carries arrows. He draws the string, thinks of every hearth that ever went cold, and lets one of them burn again.')
 U = m.U
-m.body(hands=(110, 150))
+m.body(hands=(110, 150), scarf=.86)
 SH = m.P['shoulder'] / U
 TIP = ('#e08a1c', '#ffd25e', '#fff0b8')
 
@@ -63,6 +63,17 @@ for q, n in ((1, '.L'), (-1, '.R')):
         au = np.abs(u); t0 = -.24 + .44 * au ** 1.0; t1 = 1.0 - .24 * au
         return m.limb_('shin' + n, u * 1.7, t0 + (t1 - t0) * v, (.085 + .08 * np.exp(-((v - .04) / .12) ** 2)) * U)
     m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .05 * U, lacquer(m, tw=.08), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
+
+
+# ---- the fan: four plates of fire that stand open behind him, one shell
+BK = A(0, m.P['chest'][1] / U + .60, m.P['shoulder'][2] / U + .02)
+for i, a in enumerate((-74, -28, 28, 74)):
+    r = np.radians(a); L = (2.9, 3.1, 3.1, 2.9)[i]
+    d = unit(A(sin(r), .50, cos(r) * .75 + .26)); nr = unit(A(-sin(r) * .35, .25, .9) - d * (A(-sin(r) * .35, .25, .9) @ d))
+    P = np.array([BK + d * .15, BK + d * L * .40 + nr * .04, BK + d * L * .75 - nr * .02, BK + d * L + nr * .22])
+    w = tongue((0, .10), (.30, .50), (.48, .60), (.54, .34), (.72, .38), (.78, .16), (1, .01))
+    w2 = tongue((0, .10), (.30, .50), (.60, .54), (.66, .28), (.84, .26), (.88, .11), (1, .01))
+    m.shell_('ar_fan', 'chest', blade(P * U, nr, w if i % 2 else w2, w2 if i % 2 else w, th=.05 * U, ridge=.07 * U, nu=8, nv=24, art=lacquer(m, both=True, tip=TIP, tw=.075)), at=BK * U, frm=A(0, 2.0, .8) * m.H, away=(0, 1, .4))
 
 
 def breast(u, v):
@@ -133,6 +144,6 @@ at = tuple(A(-.1, -2.75, 4.35) * U)
 show(K, 'fx_ward', (GA - 3, .3, at, (0, 0, -40)), (GA + 2, 1.0, at), (30, 1.05, at, (0, 0, 0)), (GB, 1.0, at), (GB + 5, .3, at))
 m.play('defend', 60, {GA: shield(), 28: shield(), 31: shield(2.5), 36: shield(), GB: shield()}, K, string(), step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_hip.L', 'ar_hip.R', 'ar_breast', 'ar_sho.L', 'ar_sho.R', 'ar_crest', 'ar_bow'], stag=3, live=lambda a, f: string()(a, f) if f >= 58 else None)
+m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_hip.L', 'ar_hip.R', 'ar_breast', 'ar_sho.L', 'ar_sho.R', 'ar_crest', 'ar_fan', 'ar_bow'], stag=3, live=lambda a, f: string()(a, f) if f >= 61 else None)
 m.defeat(L=60)
 m.make(dict(clip='attack', frame=30, yaw=46, pitch=3, zoom=.98))

@@ -1,10 +1,10 @@
-"""Paladrel, the Knight on Seven Threads - Puppet deck, small. A marionette in the manner of the old knights' theatres: it hangs a hand above the ground."""
+"""Paladrel, the Knight of Four Strings - Puppet deck, small. A marionette in the manner of the old knights' theatres: it hangs a hand above the ground."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from puppet import *
 
-m = Puppet('paladrel', 'Paladrel, Knight of Six Strings', deck='Puppet', attribute='LIGHT', type='Warrior', level=4, atk=1800, defense=1300, range='melee', reach=3.3, accent='#ffd98a',
+m = Puppet('paladrel', 'Paladrel, Knight of Four Strings', deck='Puppet', attribute='LIGHT', type='Warrior', level=4, atk=1800, defense=1300, range='melee', reach=3.3, accent='#ffd98a',
            lore='Every night it wins the same battle on the same small stage. When the hall is empty it goes on, because nobody told it that the play is over.')
 LO, HI = .13, 1.55
 m.bone('root', (0, 0, 0), (0, 0, .25))
