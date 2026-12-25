@@ -403,7 +403,34 @@ export function createWorld(canvas) {
   });
   const tint_ = []; // the colour of each player, for the glass that guards him
   function stain(p, color, lit = false) { // lit: the spell of the ground is at work, the whole side shines
-    const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); const a = u.a.value, b = lit ? 0.75 : 0.34; tween(calm ? 0.01 : 0.8, (t) => { u.a.value = lerp(a, b, t); }); }
+    const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
+  // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
+  // blow fell. Healing closes the youngest.
+  const base_ = [0.34, 0.34], share = [1, 1], count_ = [0, 0]; let wound = null;
+  function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
+  const rifts = [0, 1].map((p) => {
+    const s = Array.from({ length: 7 }, () => new THREE.Vector4()), o = new THREE.Mesh(new THREE.PlaneGeometry(22, 10).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: { value: s }, c: { value: new THREE.Color('#fff') } },
+      vertexShader: 'varying vec2 at; void main(){ vec4 w = modelMatrix * vec4(position, 1.); at = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `precision highp float; uniform vec4 s[7]; uniform vec3 c; varying vec2 at; vec2 h(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 4375.85453); }
+        void main(){ float m = 0., hot = 0.; for (int i = 0; i < 7; i++) { vec4 q = s[i]; if (q.z <= 0.) continue; vec2 d = at - q.xy; float a = atan(d.y, d.x), r = q.z * (.62 + .22 * sin(a * 3. + q.x * 7.) + .16 * sin(a * 7. + q.y * 5.)), k = clamp(1. - length(d) / r, 0., 1.); if (k > 0.) { m = max(m, k); hot = max(hot, q.w * smoothstep(0., .25, k)); } }
+          if (m <= 0.) discard; vec2 x = at * .95 + .22 * sin(at.yx * 2.1), n = floor(x), f = fract(x), best = vec2(0.); float md = 9.;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f; float d = dot(r, r); if (d < md) { md = d; best = r; } } md = 9.;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f, e = r - best; if (dot(e, e) > .00001) md = min(md, dot(.5 * (best + r), normalize(e))); }
+          float w = .012 + .032 * m, line = 1. - smoothstep(w * .45, w, md), halo = (1. - smoothstep(0., .16, md)) * hot * .45; gl_FragColor = vec4(mix(c * .8, c * 2.6 + .4, hot), clamp(line * (.42 + .3 * m + .5 * hot) + halo, 0., 1.) * smoothstep(0., .12, m));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 1; o.visible = false; scene.add(o); return o;
+  });
+  function toll(p, life, full, still = false) {
+    share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); const o = rifts[p], l = o.material.uniforms.s.value, n = clamp(Math.ceil((full - life) / 1000 - 0.001), 0, 7), odd = (i) => { const x = Math.sin(i * 12.9898 + p * 78.233 + 1) * 43758.5453; return x - Math.floor(x); }, w = wound; wound = null;
+    o.material.uniforms.c.value.set(tint_[1 - p] ?? '#fff').lerp(new THREE.Color('#fff'), 0.25);
+    for (let i = count_[p]; i < n; i++) { // a new one, from the place of the blow; without one somewhere on his half
+      const q = l[i], near = w && i === count_[p], x = w ? w.x + (near ? 0 : (odd(i) - 0.5) * 5) : (odd(i) - 0.5) * 13, z = w ? w.z + (near ? 0 : (odd(i + 9) - 0.5) * 2.4) : (p ? -1 : 1) * (2 + odd(i + 9) * 5.4), r = 2.3 + odd(i + 20) * 1.3; o.visible = true; q.set(clamp(x, -9.5, 9.5), z, 0.001, 1);
+      if (calm || still) { q.z = r; q.w = 0; } else after((i - count_[p]) * 0.07, () => { tween(0.35, (t) => { q.z = r * (1 - (1 - t) ** 2); }); tween(1.5, (t) => { q.w = 1 - t * t; }); });
+    }
+    for (let i = n; i < count_[p]; i++) { const q = l[i], r = q.z; if (calm || still) q.z = 0; else tween(0.6, (t) => { q.z = r * (1 - t); q.w = Math.sin(t * Math.PI); }); }
+    count_[p] = n; if (!n) after(0.7, () => { if (!count_[p]) o.visible = false; });
+  }
 
   // The deck and the fallen lie beside the zones, as high as they have cards; the one that fell last lies open on top.
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
@@ -721,7 +748,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
   async function triumph(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
-    const m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; go(c, 2.6); await pause(0.45); if (left()) return true;
+    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; if (sharp) cut(c); go(c, 2.6); await pause(0.45); if (left()) return true;
     play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
     const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
     await pause(1.5); return true;
@@ -810,7 +837,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // One attack. a, b: [player, zone] or b = null for a blow at the rival. fall: who is destroyed. close: bring the camera down.
   // harm: how much life it costs; it decides how heavy the blow looks. linger: more blows of this side may follow, the camera waits for them.
   let hold = 0, flank = 0, waiting = false, cheer = 0; // cheer: how excited the stands are
-  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, onAct, onHit, onFall } = {}) {
+  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, final = false, onAct, onHit, onFall } = {}) {
     hold++; waiting = false; const weight = Math.min(1, harm / 2800);
     const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
@@ -861,7 +888,9 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : 0.35;
     const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
     if (!t && !calm) after(Math.max(0, hit - 0.35), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, 0.36); });
+    if (final && staged) after(Math.max(0, hit - 0.36), () => { if (over()) return; linger_(0.45, 0.8); rays(m.glow, { deep: camera.position.distanceTo(goal) + 2.6, at: goal, rise: 0.3, stay: 0.5, fall: 0.05, dark: 9, k: 0.72 }); }); // the last blow: the world goes dark and slow
     await pause(hit); await lunge; if (left()) return;
+    wound = t ? B.at.clone() : V(A.at.x * 0.5, 0, a[0] ? BACK - 1.6 : 1.6 - BACK);
     const at = goal, lost = fall.includes('b');
     sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (26 + weight * 26) * (staged ? 0.4 : 1), 0.45);
     if (!t && !calm) { shatter(end, dir, tint_[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
@@ -879,7 +908,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
     if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, 1.9); }
     if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (staged && !over() && shots.after) shots.show(shots.after, true); if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.2; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: camera.position.distanceTo(m.heart()) + 2.6, at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
-    onHit?.();
+    if (final && staged) { slow = 0.34; drag = 0; } onHit?.(project(at));
     await pause(beaten && t ? (staged ? 0.62 : 0.42) : 0.24); if (left()) return;
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
     if (beaten) { field[a[0]][a[1]] = null; leave(A); onFall?.('a'); }
@@ -888,6 +917,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     }
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? (G.guard[0] + G.guard[1]) / 2 : 0)) / speed - 0.3, 0.2), () => { if (B.gone || (staged && over())) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); if (staged) return; t.turn = t.face; t.root.position.copy(B.at); });
     await pause(close ? (lost ? 0.85 : 0.6) : 0.25); if (left()) return;
+    if (final && staged) { await pause(0.55); return; } // the winner takes over from here
     if (close && linger) { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
     await pause(linger ? 0.1 : close ? 0.45 : 0.2);
   }
@@ -919,7 +949,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       if (m.root.visible && !s.away) vfx.aura(m, dt, m.u.uPower.value);
     }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.o.gold.opacity = 0.75 + 0.25 * a; x.top.shine(0.35 * x.o.halo.opacity); }
-    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; if (mode === 'show' && view) sway();
+    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; for (const [i, o] of rifts.entries()) o.visible = mode !== 'show' && (count_[i] > 0 || o.visible); if (mode === 'show' && view) sway();
     if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
     const f = calm ? 1 : 1 - Math.exp(-want.quick * wall); cam.pos.lerp(want.pos, f); cam.look.lerp(want.look, f); cam.roll += (want.roll - cam.roll) * f; cam.shake *= Math.exp(-7 * wall); cam.kick.multiplyScalar(Math.exp(-9 * wall));
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
@@ -959,7 +989,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
     preload,
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
