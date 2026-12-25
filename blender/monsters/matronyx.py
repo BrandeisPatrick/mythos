@@ -259,4 +259,4 @@ m.act('defeat', 92, move={'body': dict(loc={0: Z, 10: (0, 0, .06), 22: (0, 0, .0
       cut={'dL': 8, 'dR': 12, 'sL': 18, 'sR': 22, 'head': 26}, grip={'*': {0: 1, 10: .8, 26: .04}}, size={n_: {0: (1, 1, 1), 24: (1, 1, 1), 36: (1.1, .35, 1.1), 58: (1.1, .6, 1.1)} for n_ in HEM}, end=False)
 
 if __name__ == '__main__':
-    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=20, yaw=16, pitch=-7, zoom=1.28, fov=40), soft=0)
+    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=20, yaw=16, pitch=-7, zoom=1.08, fov=40), soft=0)

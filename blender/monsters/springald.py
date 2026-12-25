@@ -259,4 +259,4 @@ m.act('defeat', 88, move={'box': dict(rot={0: (0, 0, 0), 26: (0, 0, 0), 34: (5, 
       grip={'*': {0: 1, 10: .6, 22: .03}, 'torso': {0: 1, 18: .8, 30: 1}}, bones=extra({0: OPEN, 60: OPEN, 66: 90, 70: 40, 74: 62, 80: 58}), end=False)
 
 if __name__ == '__main__':
-    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=30, yaw=20, pitch=-9, zoom=1.3, fov=40), soft=0)
+    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=12, yaw=20, pitch=-6, zoom=1.02, fov=40), soft=0)

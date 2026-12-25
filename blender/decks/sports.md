@@ -66,3 +66,8 @@ The rest of the deck in the same spirit; shared colours and parts are in `sports
 
 - **volanta**, Volanta, Queen of the Long Rally: a shuttlecock as large as a chapel bell with a turbine of light among its sixteen feathers. Boast: it is the shot; it flies at the enemy itself and loops home.
 - **laceron**, Laceron, Hound of the Last Lap: a bobsleigh as a battering ram, a golden spearhead with four wings for a bow, a rocket at the stern. Boast: only the straight line. (The bow must never look like a mouth from ahead.)
+- **jabberclaw**, Jabberclaw, Bell of the First Round: a boxing ring with its own great bell under two crossed arches. Boast: it leaps on the enemy, the ropes lash out, the bell strikes; as a guard the ropes take the blow and give it back.
+- **fairquill**, Fairquill, Terror of the Back Nine: a siege engine whose beam is one gigantic golf club, the counterweight a dimpled ball. Boast: a single stroke. Now ranged.
+- **courtoise**, Courtoise, Keeper of the Paint: a hoop as the gate of a fortress; the glass board is a portcullis that falls as its guard. Boast: nothing passes the paint. Now ranged, the ball flies in a high arc. (One wheel over the board: two looked like eyes.)
+
+For the card picture every shape is rounded: large flat faces need `firm()`, or they are dented beside a narrow bevel.
