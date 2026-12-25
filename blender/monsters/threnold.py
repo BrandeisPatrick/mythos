@@ -50,16 +50,41 @@ shoe(m, .37, .155, .12, BONE2)
 
 
 def face(t, x, z):
-    f = porcelain(t, x, z, wide=.120, high=.085, slant=.10)
-    line = lambda d, w: t.soft(w - d)
-    t.paint(INK1, f * line(np.abs(z + .285 + .10 * x * x) * U, .0045) * (np.abs(x) < .10))
-    t.paint(INK1, f * line(np.abs(z - .135 - .10 * (np.abs(x) - .17)) * U, .007) * (np.abs(np.abs(x) - .18) < .10))
-    t.paint(TEAL1, f * line(np.abs(np.abs(x) - .175) * U, .006) * (z < -.06) * (z > -.17))
-    t.paint(INK1, 1 - t.soft(-.02 - t.n[:, 1] * 0 - (t.wy - m.HC[1]) - .02, .004))
+    t.paint(t.ramp(z, [(-.5, INK0), (.1, INK1)])).light(.2, np.exp(-((z + .36) / .05) ** 2) * (np.abs(x) < .12), INK4)      # black silk under the mask
 
 
-head_(m, face)
-m.eyes(TEAL2, x=.178, z=.012, w=.072, h=.026, slant=.10, lift=.022)
+head_(m, face, dens_=.8)
+# the mask: the upper half of a skull, carved, with sockets that lie deep, a ridge, cheek bones and a row of teeth
+az, el = np.linspace(-1.22, 1.22, 35), np.linspace(-.80, .80, 25)
+G = []
+sock = lambda a, e: np.hypot((np.abs(a) - .46) / .25, (e - .03 - .10 * (np.abs(a) - .46)) / .215)
+for e in el:
+    d = sock(az, e)
+    lift_ = .050 - .085 * (1 - smoothstep(d, .45, 1.10)) + .024 * np.exp(-((d - 1.22) / .20) ** 2)
+    lift_ += .040 * np.exp(-((np.abs(az) - .66) / .24) ** 2 - ((e + .36) / .13) ** 2)                   # cheek bones
+    lift_ += .045 * np.exp(-(az / .10) ** 2 - ((e + .10) / .20) ** 2) - .060 * np.exp(-(az / .10) ** 2 - ((e + .40) / .085) ** 2)
+    lift_ += .022 * np.exp(-((e - .33) / .09) ** 2) * np.exp(-((np.abs(az) - .42) / .30) ** 2)              # brow
+    top_ = 1 - .10 * np.abs(az) ** 2 * (e > 0)
+    G.append(m.skull(az * (1 - .30 * smoothstep(-e, .45, .80)), e * top_, lift_ * U))
+g = loft(G, 1, 1, .012 * U); g.sharp = 180
+
+
+def mask(t):
+    x, z = (t.wx - m.HC[0]) / U, (t.wz - m.HC[2]) / U
+    e = np.arcsin(np.clip(z / .50, -.98, .98)); a = np.arcsin(np.clip(x / (.395 * np.maximum(np.cos(e), .2)), -.98, .98))
+    d = sock(a, e)
+    t.paint(t.ramp(z, [(-.40, BONE1), (-.12, BONE2), (.25, BONE3)]))
+    t.shade(.55, np.exp(-np.maximum(d - .95, 0) ** 2 / .05), PLUM).paint(INK0, t.soft((1.0 - d) * .24 * .4 * U)).paint(TEAL0, np.exp(-(d / .6) ** 2) * .7)
+    t.paint(INK0, t.soft((1 - np.hypot(x / (.034 + .10 * np.clip(-.13 - z, 0, .1)), (z + .195) / .052)) * .034 * U))
+    k = x / .050
+    tm = t.soft((-.300 - z) * U)
+    t.paint(BONE3, tm).paint(INK1, tm * t.soft((.0075 - np.abs(k - np.floor(k) - .5) * .050) * U)).paint(PLUM, t.soft((.007 - np.abs(z + .300)) * U))
+    t.paint(TEAL1, t.soft((.011 - np.abs(np.abs(x) - .185)) * U) * (z < -.12) * (z > -.24))
+    t.shade(.4, t.hollow, PLUM)
+
+
+m.add(dens(g.paint('#ffffff').use('bone').brush(mask), 1.9), 'head')
+m.eyes(TEAL2, x=.178, z=.012, w=.075, h=.040, slant=.06, lift=.020)
 coif(m, lambda a, e: .045 + .17 * np.exp(-((e - .85) / .42) ** 2) * np.exp(-((np.abs(a) - .3) / 1.1) ** 2) + .07 * np.exp(-((e - .2) / .5) ** 2), streak=BONE2,
      line=lambda a: np.interp(a, [0, .55, .85, 1.25, 1.9, 3.2], [.62, .52, .26, .08, -.38, -.48]))
 nk = P['neck']
@@ -96,7 +121,7 @@ CB = A(-.06, -.74, .14)                                                      # w
 CD = unit(A(.27, .30, 1.0))                                                 # which way it leans
 CF = unit(A(-.05, -1, .30))
 m.bone('cello', CB, CB + CD * 1.2, 'root')
-RIBS = [((.045, z + .015), (.10, z + .040), (x, z + .010), (x + .012, z - .050)) for z, x in ((.745, .175), (.605, .165), (.325, .195), (.175, .220))]
+RIBS = [(z, x) for z, x in ((.785, .215), (.690, .255), (.590, .235), (.395, .245), (.290, .310), (.185, .310), (.090, .240))]
 
 
 def cello(t):
@@ -106,9 +131,9 @@ def cello(t):
     q = Pad(t, np.abs(x), z, fr)
     edge = t.soft(.008 - np.abs(_rim(t, x, z) - .026)) * fr
     t.paint(INK2, edge)
-    for r in RIBS:
-        a = q.line(r, .040, taper=.5)
-        t.shade(.5, q.line(r, .066, taper=.4), PLUM).paint(INK0, a).paint(TEAL2, q.line(r, .021, taper=.6)).raise_(-.006, a)
+    h = t.soft(_rim(t, x, z) - .062) * fr
+    t.paint(INK0, h).paint(TEAL1, h * np.exp(-((z - .24) / .20) ** 2) * .9).paint(TEAL, h * np.exp(-(x / .13) ** 2 - ((z - .24) / .13) ** 2) * .9).paint(TEAL1, h * np.exp(-(x / .12) ** 2 - ((z - .66) / .13) ** 2) * .9)
+    t.raise_(-.012, h)
     t.paint(BONE1, (1 - fr) * .5).shade(.5, t.hollow, PLUM)
 
 
@@ -122,9 +147,15 @@ g.v[:, 1] += np.where(g.v[:, 1] > .06, .035 * np.clip(1 - np.hypot(g.v[:, 0] / .
 g.p0 = g.v.copy()
 pl = lambda g, up=0.: g.move(0, 0, up).aim(CB, CD, CF)
 m.add(dens(pl(g.use('bone').brush(cello)), 1.3), 'cello')
-m.add(pl(tube([(0, -.075, .30), (0, -.080, .70), (0, -.050, 1.05), (0, -.030, 1.30)], [(.034, .012), (.030, .014), (.026, .022), (.022, .022)], 10, 3, sharp=180).use('cloth').brush(
+rb = []
+for z, x in RIBS:
+    for q in (1, -1):
+        rb.append(tube([(q * .012, -.118, z + .020), (q * x * .45, -.148, z + .032), (q * x * .82, -.128, z + .002), (q * x, -.070, z - .040)], [.017, .021, .019, .013], 7, 3, sharp=180))
+rb.append(tube([(0, -.120, .83), (0, -.128, .45), (0, -.112, .05)], [.022, .030, .014], 8, 3, sharp=180))
+m.add(dens(pl(many([r.paint('#ffffff').use('bone') for r in rb]).brush(lambda t: (bone(t, t.z * 0 + t.wz, .1, 1.0), t.shade(.35, smoothstep(np.abs(t.x) * 0 + t.hollow, .2, .8), PLUM)))), 1.2), 'cello')
+m.add(pl(tube([(0, -.135, .55), (0, -.120, .78), (0, -.060, 1.05), (0, -.030, 1.30)], [(.034, .012), (.030, .014), (.026, .022), (.022, .022)], 10, 3, sharp=180).use('cloth').brush(
     lambda t: t.paint(INK1).paint(BONE2, t.stripes(t.z, .075, .45) * (t.z > .35)).shade(.3, t.hollow, VIOLET)), 0.), 'cello')                # the finger board is a spine: a white vertebra in every step
-m.add(pl(block((.036, .004, .82), 1, 0).move(0, -.094, .66).rot(1.2, 0, 0).paint(TEAL2).use('glow:' + TEAL2)), 'cello')
+m.add(pl(block((.030, .006, .92), 1, 0).move(0, -.160, .62).rot(-1.5, 0, 0).paint(TEAL2).use('glow:' + TEAL2)), 'cello')
 a = np.linspace(0, 1, 16)
 sp = np.stack([0 * a, -.030 - .085 * a * 0 + -.060 * np.sin(a * 4.4 * pi / 2) * (1 - .55 * a), 1.34 + .02 + .062 - .062 * np.cos(a * 4.4 * pi / 2) * (1 - .55 * a)], 1)
 m.add(pl(tube(sp, [.030 - .012 * k for k in a], 10, 1, sharp=180).use('bone').brush(lambda t: bone(t, t.z, 1.2, 1.5))), 'cello')
