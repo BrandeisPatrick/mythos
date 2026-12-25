@@ -4,7 +4,7 @@
   "deck": "Clockwork",
   "role": "ace",
   "attribute": "FIRE",
-  "type": "Machine Dragon",
+  "type": "Machine",
   "level": 8,
   "atk": 3000,
   "defense": 2500,
@@ -13,22 +13,22 @@
   "lore": "The city built the tower higher every century so that everyone could see the hour. On the last night of the last one it looked down, struck thirteen, and left.",
   "model": "campanorex.glb",
   "art": "campanorex_art.png",
-  "tris": 59562,
-  "bones": 49,
+  "tris": 44556,
+  "bones": 31,
   "size": [
-    6.78,
-    4.97,
-    5.89
+    4.29,
+    4.29,
+    7.66
   ],
   "min": [
-    -3.15,
-    -2.49,
-    0.05
+    -2.15,
+    -2.15,
+    0.0
   ],
   "max": [
-    3.64,
-    2.48,
-    5.94
+    2.15,
+    2.15,
+    7.66
   ],
   "clips": {
     "idle": {
@@ -36,7 +36,7 @@
       "loop": true
     },
     "attack": {
-      "seconds": 3.0,
+      "seconds": 3.067,
       "loop": false,
       "hit": 1.533
     },

@@ -12,22 +12,22 @@
   "lore": "The herring call it weather. One moment the water is clear, the next there is a sound like a sail tearing, and the shoal is smaller.",
   "model": "threscia.glb",
   "art": "threscia_art.png",
-  "tris": 28590,
+  "tris": 28214,
   "bones": 33,
   "size": [
-    3.02,
-    2.64,
-    1.7
+    2.98,
+    2.81,
+    1.33
   ],
   "min": [
-    -1.64,
-    -1.25,
-    1.0
+    -1.87,
+    -1.38,
+    0.96
   ],
   "max": [
-    1.38,
-    1.39,
-    2.7
+    1.11,
+    1.43,
+    2.29
   ],
   "clips": {
     "idle": {
