@@ -19,7 +19,7 @@ try {
       const state = `${document.body.className} ${game.world.mode}${document.getElementById('harm').textContent ? ' harm' : ''}`;
       if (game.d.winner !== null) return ['done', state, vs]; if (game.busy || game.d.player !== game.me) return ['wait', state, vs];
       const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
-      (give ?? btn('Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+      (give ?? btn('Summon') ?? btn('Fuse') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
       return ['click', state, vs];
     });
     log[r[0]] = (log[r[0]] ?? 0) + 1; if (r[0] === 'done') break;
