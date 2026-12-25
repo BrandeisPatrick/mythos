@@ -12,22 +12,22 @@
   "lore": "Before there was a second screen there was only this one, and it was at the end of it. Every hero since has been drawn a little braver because of it.",
   "model": "draxelor.glb",
   "art": "draxelor_art.png",
-  "tris": 26422,
-  "bones": 116,
+  "tris": 27639,
+  "bones": 83,
   "size": [
-    5.47,
-    5.11,
-    4.22
+    5.5,
+    4.53,
+    3.8
   ],
   "min": [
-    -2.74,
-    -2.09,
+    -2.75,
+    -1.95,
     -0.0
   ],
   "max": [
-    2.74,
-    3.02,
-    4.22
+    2.75,
+    2.58,
+    3.8
   ],
   "clips": {
     "idle": {
