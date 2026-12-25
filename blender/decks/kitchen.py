@@ -752,3 +752,86 @@ def banner_cloth(size=.2, L=2., burnt=True):
             t.paint('#4a1a12', e * .75)
         t.shade(.5, t.hollow, WINE)
     return fn
+
+
+# ================================================================ round three: food that is only food. No face, no limbs. Dark bakes, black iron, live coals.
+
+def brioche(t, lo=0., hi=.8, seed=3):
+    """A bun with egg wash: nearly black-brown on the crown, gold where it touched its neighbour, fine wrinkles, glossy by its material."""
+    k = np.clip((t.z - lo) / (hi - lo), 0, 1)
+    v = k * .9 + np.maximum(t.n[:, 2], 0) * .25 + t.noise(.55, seed, 3) * .16
+    t.paint(t.ramp(v, [(0, '#e0a552'), (.22, '#c07a30'), (.5, '#93501d'), (.85, '#6a3112'), (1.15, '#4c1f0c')]))
+    w = np.abs(t.noise(.16, seed + 3, 2, stretch=(1, 1, .45)))
+    t.shade(.28, t.soft(.05 - w, .04) * smoothstep(k, .1, .5), '#3a140a').raise_(-.004, t.soft(.05 - w, .05))
+    m, _ = t.spots(.12, .014, seed + 4, vary=.8, jitter=.95)
+    t.light(.22, m * smoothstep(t.noise(.4, seed + 6, 1), 0, .5), '#ffcf86')
+    t.shade(.5, t.hollow, '#2e100a')
+
+
+def seared(t, R, seed=6, ember=1.):
+    """A patty off a very hot grate: coarse, black where it touched the iron, fat shining in the cracks, live coal light deep inside."""
+    side = 1 - smoothstep(np.abs(t.n[:, 2]), .5, .8)
+    d, rim, k = t.cells(.13, seed, jitter=.95, on='w')
+    t.paint(t.pick(k, ['#4a2012', '#5c2a16', '#3c180e', '#6b3218']))
+    d2, r2, k2 = t.cells(.055, seed + 1, jitter=.95, on='w')
+    t.shade(.45, smoothstep(r2, .25, 0), '#1c0806').light(.16, smoothstep(d2, .35, .1), '#d98a4a').raise_(.006, smoothstep(d2, .7, .2))
+    t.raise_(.022, smoothstep(d, .85, .2))
+    crack = t.soft(.13 - rim, .05)
+    t.paint('#140605', crack * .9)
+    hot = smoothstep(t.noise(.5, seed + 5, 2, on='w'), -.05, .5) * side * ember
+    t.paint('#ff6a12', t.soft(.075 - rim, .03) * hot).paint('#ffc24a', t.soft(.035 - rim, .02) * hot)
+    for q in (t.x + t.y, t.x - t.y):
+        g = t.stripes(q, .36, .20, .02, .4, seed, .02) * (1 - side)
+        t.paint('#120504', g * .85).raise_(-.014, g)
+    t.shade(.45, t.hollow, '#1c0806')
+
+
+def amber(more=None):
+    """Aged cheese at the moment it melts: deep amber, nearly liquid light at the running edge."""
+    def fn(t):
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#a8500c'), (-.1, '#d98412'), (.6, '#f2a81e'), (1, '#ffc44a')]))
+        t.paint('#ffb52a', smoothstep(t.z, .22, .03) * .6).light(.6, t.band(t.z, .06, .03, .02), '#ffe9a0')
+        s = np.abs(t.noise(.22, 5, 2, stretch=(1, 1, 3)))
+        t.shade(.14, t.soft(.10 - s, .08), '#8a3a08')
+        if more:
+            more(t)
+        t.shade(.45, t.hollow, '#6a2408')
+    return fn
+
+
+def cloche(m, bone, at, R=1.6, colour=OVEN):
+    """The ward: a serving dome of oven light, a net of ribs that meet under the knob."""
+    N, M, v, f, col = 40, 12, [], [], []
+    for i in range(M + 1):
+        a = i / M * math.pi / 2
+        for j in range(N):
+            b = 2 * math.pi * j / N
+            v.append((R * math.cos(a) * math.cos(b), R * math.cos(a) * math.sin(b), R * math.sin(a)))
+            rib_ = .5 + .5 * math.cos(b * 10)
+            al = .16 + .22 * rib_ ** 4 + .55 * math.exp(-(i / 1.1) ** 2) + .25 * math.exp(-((i - 7) / .6) ** 2)
+            col.append((*mix(colour, '#fff0c8', min(al, .8)), min(al, .8)))
+    f = [(i * N + j, i * N + (j + 1) % N, (i + 1) * N + (j + 1) % N, (i + 1) * N + j) for i in range(M) for j in range(N)]
+    m.add(Geo(v, f, col, 'fx', 180).move(*at), bone, fx=True)
+
+
+def steam(m, bone, at, h=1.4, r=.10, seed=1):
+    """One soft curl of steam, see-through, thin at both ends. Grows from its foot."""
+    q = np.random.RandomState(seed).uniform(0, 6.28, 2)
+    n = 9
+    p = [(.16 * h * math.sin(i / n * 4.5 + q[0]) * (i / n) ** .7, .12 * h * math.sin(i / n * 3.6 + q[1]) * (i / n) ** .7, h * i / n) for i in range(n + 1)]
+    g = tube(p, [r * (math.sin(math.pi * min(i / n * .93 + .05, 1)) ** .8) if i < n else 0 for i in range(n + 1)], 8, 3, sharp=180)
+    k = g.v[:, 2] / h
+    g.paint('#fff2dc')
+    g.col[:, 3] = .34 * np.sin(np.pi * np.clip(k, 0.02, .98)) ** .8
+    m.add(g.move(*at).use('fx'), bone, fx=True)
+
+
+def cleaver_steel(o):
+    """Forged iron: black scale on the flat, a wide bright bevel along the edge (below), hammer marks."""
+    def fn(t):
+        t.paint(t.ramp(t.z + t.x * .15, [(-.45, '#5a5660'), (-.15, '#38343c'), (.4, '#221f26')]))
+        d, _, k = t.cells(.16, 4, jitter=.9)
+        t.light(.16, smoothstep(d, .5, .1), '#a8a0b0').raise_(-.006, smoothstep(d, .6, .1))
+        t.paint('#cfc8d0', t.soft(-.30 - t.z, .012)).paint('#fff6ea', t.soft(-.43 - t.z, .010))
+        t.shade(.5, t.band(t.z, -.293, .016, .006), '#120c12')
+    return fn
