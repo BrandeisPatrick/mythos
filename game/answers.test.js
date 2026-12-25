@@ -52,3 +52,17 @@ test('whole duels: both sides answer, nothing is lost or doubled, and two device
   }
   for (const k of ['set', 'mirror', 'pit', 'hush', 'equip', 'deny', 'dusk', 'bolt']) assert.ok(used.has(k), `${k} was used`);
 });
+
+test('with a single other card in the hand its owner is still asked about Severed Word, and with none he is not', () => {
+  for (const n of [0, 1]) {
+    const d = duel(['Fish', 'Undead']); d.minds = ['ask', reply]; d.me.hand = Array.from({ length: n }, () => spell('mend')); d.me.field[0] = mon('big'); d.foe.field[0] = mon('big'); d.me.back[1] = spell('deny'); d.foe.back[0] = spell('dusk'); d.do({ a: 'attack', z: 0, t: 0 });
+    if (!n) { assert.equal(d.ask, null); assert.equal(d.me.field[0].hidden, true); continue; }
+    assert.deepEqual([d.ask.p, d.ask.when, d.ask.kind, d.ask.may], [0, 'open', 'dusk', [1]]); d.do({ a: 'answer', z: 1, id: d.me.hand[0].id }); assert.equal(d.me.hand.length, 0); assert.equal(d.foe.field[0], null, 'the curtain is stopped, the blow lands');
+  }
+});
+test('the computer does not hide: behind, a new monster stands open and strikes what it can beat, and who acts when it comes is not set', () => {
+  const small = { slug: 'tiny', level: 3, atk: 1000, defense: 800 }, d = duel(['Fish', 'Fish']); d.cards = { ...d.cards, tiny: small, umbrisse: { slug: 'umbrisse', level: 4, atk: 1100, defense: 1100 } }; d.minds = [reply, reply]; d.me.life = 3000; d.foe.life = 7000;
+  d.me.hand = [{ type: 'monster', slug: 'low', id: ++ids }]; d.foe.field[0] = mon('mid', { pos: 'atk' }); d.foe.field[1] = mon('tiny'); for (let i = 0; i < 6 && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); }
+  assert.equal(d.side[1].field[1], null, 'the small one is beaten, the strong one beside it does not frighten');
+  const u = duel(['Undead', 'Fish']); u.cards = d.cards; u.minds = [reply, reply]; u.me.hand = [{ type: 'monster', slug: 'umbrisse', id: ++ids }]; u.foe.hand = [spell('mend')]; u.foe.field[0] = mon('big'); think(u)(); assert.equal(u.me.field.find(Boolean).hidden, false);
+});

@@ -44,7 +44,7 @@ export const STYLES = {
   Magician: { way: 'Spells', n: 200, name: 'Arcane Rite', text: 'Every spell you play leaves a rune. Each rune gives all your monsters 200 ATK.',
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
     sign: { n: 400, most: 2000, name: 'Falling Constellation', text: 'Your rival loses 400 life for each of your runes, 2000 at most. Then half of them go out.' },
-    mix: [11, 4, 1], spells: { sign: 3, field: 1, burn: 2, draw: 2, mend: 2, gale: 1, mirror: 1, dusk: 1, pit: 1 } },
+    mix: [12, 4, 1], spells: { sign: 2, field: 1, burn: 2, draw: 2, mend: 2, gale: 1, mirror: 1, dusk: 1, pit: 1 } },
   Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of your monsters falls in battle, the weakest small one in your deck takes its place. Once a turn.',
     win: 'Flood the field and wash the big ones away.', weak: 'Small monsters. Attacks through defenders.',
     sign: { name: 'Drowning Current', text: 'One rival monster returns to the hand.' },
@@ -142,7 +142,7 @@ export const STYLES = {
     win: 'Gather the ingredients and serve bigger and bigger sandwiches.', weak: 'The first turns: every ingredient alone is small.',
     make: { name: 'Stack It High', text: 'Stack the right ingredients from your field and hand into a sandwich.' },
     sign: { name: 'Order Up!', text: 'Make a sandwich, even if one ingredient is missing.' },
-    mix: [15, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 2, dusk: 2, pit: 1, bolt: 1, burn: 1, gale: 1 } },
+    mix: [15, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 2, dusk: 2, pit: 1, bolt: 1, mirror: 1, gale: 1 } },
 };
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
@@ -825,6 +825,7 @@ function twin(d) {
 }
 const plain = (m) => !m.hidden || m.known; // both know what it is
 const top = (list, f) => list.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null);
+const trails = (d) => d.me.life + 2000 <= d.foe.life; // clearly behind: then it dares more and saves nothing
 // The next attack of the computer: [zone, target], or null. sure: only against what is known, for trying out.
 function blow(d, sure) {
   const { me, foe, player: p } = d, q = 1 - p; if (!d.canBattle() || me.hushed) return null;
@@ -853,10 +854,10 @@ function spree(d, first) {
 // What side q would lose if its monster in zone z struck a comrade, on the same scale.
 function quarrel(d, q, z) { const c = twin(d), was = c.side[q].life, l = c.side[q].field.map((m) => (m ? dear(c, q, m) : 0)); c.feud(q, z); return l.reduce((n, v, i) => n + (c.side[q].field[i] ? 0 : v), (was - c.side[q].life) / 1000); }
 // What lies beside the deck and helps most, brought by a card of this kind: { c: the spell, x: what it brings, z: the hero for it }, or null. Compared is how both sides stand once the attacks of this turn are done.
-function stand(d, first) {
+function outlook(d, first) {
   const c = twin(d), p = c.player, q = 1 - p; first?.(c); for (let i = 0; i < 10 && c.winner === null; i++) { const b = blow(c, true); if (!b) break; c.attack(...b); } if (c.winner !== null) return c.winner === p ? 99 : -99;
   const T = Math.max(0, ...c.side[q].field.filter((m) => m && !m.hidden).map((m) => c.atk(q, m))), sum = (x) => c.side[x].field.reduce((n, m) => n + (m ? dear(c, x, m) : 0), c.side[x].life / 1000);
-  const risk = c.side[p].field.reduce((n, m) => n + (m && c.power(p, m) < T ? 0.4 * dear(c, p, m) + (m.pos === 'atk' ? (T - c.atk(p, m)) / 1500 : 0) : 0), 0); return sum(p) - sum(q) - risk + 0.6 * c.side[p].hand.length;
+  const care = trails(d) ? 0.2 : 0.4, risk = c.side[p].field.reduce((n, m) => n + (m && c.power(p, m) < T ? care * dear(c, p, m) + (m.pos === 'atk' ? (T - c.atk(p, m)) / 1500 : 0) : 0), 0); return sum(p) - sum(q) - risk + 0.6 * c.side[p].hand.length;
 }
 // The exchange that brings the computer closer to a sandwich, better than what it can serve already: { id, as }, or null.
 function errand(d, spells) {
@@ -865,7 +866,7 @@ function errand(d, spells) {
   return o ? { id: o.i.id, as: o.c.id } : null;
 }
 function bring(d, c, least = 0.2) {
-  const now = stand(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z }))); for (const o of l) o.up = stand(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now;
+  const now = outlook(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z }))); for (const o of l) o.up = outlook(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now;
   const o = top(l, (y) => y.up); return o && o.up > least ? o : null;
 }
 // The rival monster whose turning helps the attacks of this turn most, or null.
@@ -1054,13 +1055,15 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       if (giant && two && have < 2 && !can.some(d.tier, d)) return two; // one that counts as two waits for it
       return top(giant && have === 1 && free.length && best >= wall ? free : can, (c) => worth(c) + lure(d, c, wall) - 120 * me.hand.indexOf(c)); // who has waited longest comes a little sooner
     };
-    const c = pick();
+    const dare = trails(d) ? 0.3 : 0, c = pick(); // behind, it prefers the open field
     if (c) {
       const i = d.info(c), n = d.cost(c), arrives = i.atk + d.bonus(me) + (way === 'Racer' ? d.n(p) : 0) + d.lift(p, null, d.free(p) ?? 0), weak = arrives < wall;
-      const f = EFFECTS[c.slug], shows = f?.when === 'come' && (n ? true : ['tire', 'row', 'kill', 'return', 'weaken', 'token', 'yank', 'past'].includes(f.deed) || (f.deed === 'draw' && me.life > 3000)) // its effect does something: then it stays open
+      const f = EFFECTS[c.slug], shows = f?.when === 'come' && (n || f.deed !== 'draw' || me.life > 3000) // its effect does something: then it stays open
         && { kill: () => d.top(q, f.n) >= 0, row: () => d.behind(q).length > 0, return: () => open.length > 0, tire: () => open.length > 0, weaken: () => open.length > 0, raise: () => me.grave.some((x) => x.type === 'monster' && !d.tier(x)), drop: () => foe.hand.length > 0, token: () => own.length < 4, yank: () => open.some((m) => m.pos === 'def'), past: () => d.canBattle() && !me.hushed && seen.length > 0 }[f.deed]?.() !== false;
       const airy = !n && d.on(p) && f?.when !== 'flip' && ((way === 'Bird' && d.canBattle() && !me.hushed) || way === 'Puppy' || (way === 'Hero' && knows('make') && [...me.hand, ...lies].some((x) => x.kind === 'make'))); // open it flies at once, or calls a friend, or changes
       const hide = !d.openly(c) ? true : airy ? false : shows ? holds && !n : holds ? stand < 2 || weak || !seen.length : (way === 'Shadow' && !n) || EFFECTS[c.slug]?.when === 'flip' ? true : weak && (i.defense >= 1200 || way === 'Garden' || arrives < threat);
+      // set only where that leaves it better off than standing open and striking what it can
+      if (hide && d.openly(c) && !holds && f?.when !== 'flip' && !['Shadow', 'Kitchen'].includes(way)) { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g }); }
       return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c) });
     }
     const early = sign(); if (early) return early;
@@ -1070,6 +1073,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       if (!d.canTurn(z)) continue;
       const strong = d.atk(p, m) >= wall;
       if (!after && m.pos === 'def' && ((strong && !me.hushed && (!holds || stand > 1)) || (m.hidden && !(m.known && d.has({ ...m, hidden: false }, 'hard')) && (strikes || trick(m.slug))))) return () => d.turnTo(z);
+      if (dare && !after && m.pos === 'def' && !strong && !holds && way !== 'Kitchen' && !me.hushed && d.canBattle() && outlook(d, (t) => t.turnTo(z)) > outlook(d) - dare) return () => d.turnTo(z);
       if (m.pos === 'atk' && ((!strong && d.def(p, m) > d.atk(p, m)) || (holds && !stand) || ((after || !d.canBattle()) && holds))) return () => d.turnTo(z);
     }
     if (has('equip')) {
@@ -1089,9 +1093,9 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
   const next = blow(d); if (next) return () => d.attack(...next);
   return (d.phase === 'battle' && plan(true)) || rest(d) || null;
 }
-// Before the turn ends: whoever would throw cards away, has done nothing with a full hand or sees the Seals burn plays what there is, also cards it does not know well.
+// Before the turn ends: whoever would throw cards away, has done nothing with a full hand, trails or sees the Seals burn plays what there is, also cards it does not know well.
 function rest(d) {
-  const { me, foe, player: p } = d, q = 1 - p; if (!(me.hand.length > RULES.most || (me.hand.length > 3 && !me.summoned) || (d.seals(q) && foe.count > 1))) return null;
+  const { me, foe, player: p } = d, q = 1 - p; if (!(me.hand.length > RULES.most || (me.hand.length > 3 && !me.summoned) || (trails(d) && me.hand.length > 2) || (d.seals(q) && foe.count > 1))) return null;
   const own = [0, 1, 2, 3, 4].filter((z) => me.field[z]), wall = Math.max(0, ...foe.field.filter((m) => m && plain(m)).map((m) => d.atk(q, m)));
   const new_ = top(me.hand.filter((c) => c.type === 'monster' && d.canSummon(c)).map((c) => ({ c, g: gifts(d, c) })).filter(({ c, g }) => g && (!g.length || d.info(c).atk > Math.max(...g.map((z) => d.info(me.field[z]).atk)))), (x) => d.info(x.c).atk);
   if (new_) { const { c, g } = new_; return () => d.summon(c.id, { hidden: !d.openly(c) || d.info(c).atk + d.bonus(me) < wall && d.info(c).defense >= d.info(c).atk - 600, tributes: g }); }
@@ -1100,5 +1104,6 @@ function rest(d) {
     if (k === 'equip') { const z = top(own.filter((x) => d.aims(c).includes(x) && me.field[x].pos === 'atk'), (x) => d.atk(p, me.field[x])); if (z !== null) return () => d.play(c.id, z); continue; }
     const l = d.marks(c); return () => d.play(c.id, undefined, l ? top(l, (z) => (k === 'bolt' ? (z === 5 ? 1 : foe.back[z].kind === 'sign' && foe.back[z].up ? 5 : 2) : dear(d, q, foe.field[z]) + (d.seals(q) && foe.field[z].pos === 'def' ? 2 : 0))) : undefined);
   }
+  const mark = trails(d) && ['Garden', 'Magician', 'Puppy', 'Undead'].includes(me.style) && own.length && (me.style !== 'Magician' || me.count > 1) && me.hand.find((c) => c.kind === 'sign' && d.canPlay(c)); if (mark) return () => d.play(mark.id);
   const set = me.hand.find((c) => d.canSet(c)); return set ? () => d.set(set.id) : null;
 }
