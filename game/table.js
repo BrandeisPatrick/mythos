@@ -185,7 +185,7 @@ const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : extra(c) 
 function handCard(c) {
   let b = held.get(c.id); const ok = playable(c), cost = c.type === 'monster' ? needs(c) : 0;
   if (!b) {
-    b = el('button'); held.set(c.id, b); b.append(face(c, ME)); b.dataset.id = c.id; if (c.slug && extra(c)) { b.classList.add('fused'); if (!fast) sound.play('ready'); }
+    b = el('button'); held.set(c.id, b); b.append(face(c, ME)); for (const i of b.querySelectorAll('img')) i.decoding = 'sync'; b.dataset.id = c.id; if (c.slug && extra(c)) { b.classList.add('fused'); if (!fast) sound.play('ready'); }
     b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, ME) : `${d.cards[c.slug].name}${cost ? `, needs ${cost} of your monsters` : ''}`);
     b.onclick = () => { if (gives(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
   }
@@ -636,7 +636,7 @@ const star = (n) => fused[n].findLast((c) => HEAD[c.slug]) ?? decks[n].at(-1); /
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.choice = true; d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
 function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
-  game++; ready_(false); used(); prize = null; chance = null; ahead = []; was = [[], []]; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = []; gone = ''; pal = !!link; if (pal) asked = ''; wish = [false, false]; $('again').disabled = false; $('again').classList.remove('lit');
+  ink.clear(); game++; ready_(false); used(); prize = null; chance = null; ahead = []; was = [[], []]; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = []; gone = ''; pal = !!link; if (pal) asked = ''; wish = [false, false]; $('again').disabled = false; $('again').classList.remove('lit');
   seed ??= Math.floor(Math.random() * 2 ** 31); d = new Duel(cards, whole(names[0]), whole(names[1]), seed, names); d.seed = seed; minds();
   log.start(); const first = d.begin(); log.note([{ e: 'turn', p: d.player }, ...(Array.isArray(first) ? first.filter((e) => e.e !== 'turn') : [])]); arena = names[ME]; let end = null; // you play on the home ground of your own deck
   if (moves && !net.replay(d, moves, (ev) => { log.note(ev); end = ev.find((e) => e.e === 'win') ?? end; })) return lost('The two duels no longer match.');
@@ -691,7 +691,15 @@ function coming() {
   return [...new Set(out)];
 }
 let sought = '';
-function refetch() { if (fast || !sought || d.winner !== null) return; const l = coming(), key = l.join(); if (key !== sought) { sought = key; world.preload(l.map((x) => d.cards[x])); } }
+// The pictures of the cards you draw next are fetched and unpacked before they come into the hand: no card arrives with a dark window.
+const ink = new Map();
+function dry() {
+  for (const c of d.side[ME].deck.slice(0, 3)) {
+    if (ink.has(c.id)) continue; const f = face(c, ME), bg = f.querySelector('.win')?.style.backgroundImage.match(/url\("?([^")]+)"?\)$/)?.[1], l = [...f.querySelectorAll('img')]; if (bg) { const i = new Image(); i.src = bg; l.push(i); }
+    ink.set(c.id, l); for (const i of l) i.decode?.().catch(() => {}); if (ink.size > 8) ink.delete(ink.keys().next().value);
+  }
+}
+function refetch() { if (fast || !sought || d.winner !== null) return; dry(); const l = coming(), key = l.join(); if (key !== sought) { sought = key; world.preload(l.map((x) => d.cards[x])); } }
 async function fetching() {
   const g = game, here = () => g === game; sought = ''; if (!sound.state.music) sound.music(null); sound.load(['tap', 'pick', 'draw', 'lay', 'turn', 'set', 'vs']);
   await new Promise((ok) => setTimeout(ok, 120)); if (!here()) return; // the pictures of the hand have been asked for by now; the models follow them, with less urgency
