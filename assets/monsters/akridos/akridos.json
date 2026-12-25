@@ -1,0 +1,58 @@
+{
+  "slug": "akridos",
+  "name": "Akridos, Herald of the Eighth Plague",
+  "deck": "Egypt",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Insect",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#ffc63a",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "It is only the herald. It comes a day early, eats nothing, and asks politely how many fields there are.",
+  "model": "akridos.glb",
+  "art": "akridos_art.png",
+  "tris": 23220,
+  "bones": 38,
+  "size": [
+    1.63,
+    2.67,
+    1.66
+  ],
+  "min": [
+    -0.82,
+    -1.04,
+    -0.02
+  ],
+  "max": [
+    0.82,
+    1.64,
+    1.64
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

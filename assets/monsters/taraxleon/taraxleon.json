@@ -1,0 +1,58 @@
+{
+  "slug": "taraxleon",
+  "name": "Taraxleon, Breath of the Last Summer",
+  "deck": "Garden",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Plant",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1600,
+  "accent": "#fff6d0",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "Children blow at him and make a wish. He lets them, turns round once, and carries the wishes over the hills where nobody has asked for them yet.",
+  "model": "taraxleon.glb",
+  "art": "taraxleon_art.png",
+  "tris": 27946,
+  "bones": 93,
+  "size": [
+    1.59,
+    3.4,
+    2.26
+  ],
+  "min": [
+    -0.77,
+    -1.4,
+    -0.01
+  ],
+  "max": [
+    0.82,
+    1.99,
+    2.25
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

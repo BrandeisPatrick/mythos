@@ -1,8 +1,11 @@
-"""Malleor, Hammer of the Reef Gate: the scalloped hammerhead. A swept wing of a head with notches in its front edge and an eye at each end, a small mouth under it, a sickle of a fin."""
+"""Malleor, Hammer of the Reef Gate: the scalloped hammerhead. A swept wing of a head with notches in its front edge and an eye at each end, a small mouth under it, a sickle of a fin.
+Its head is the anchor of a lost ship: iron arms with gilded flukes, the shank laid along the neck, the sign on its back as the ring."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
+
+palette('#2a67b6', '#173f80', '#78b0e4')
 
 W = .84
 
@@ -14,7 +17,7 @@ def hammer(P, v, y):
     front = np.exp(-((y + 1.56) / .22) ** 2)
     ends = np.exp(-((x - .95) / .14) ** 2) * front
     z0 = 1.24
-    return P + np.stack([0 * y, .20 * np.minimum(x, 1.05) ** 2 * (y < -.95) + notch * f, (P[..., 2] - z0) * .75 * ends + .055 * x ** 2 * front], -1)
+    return P + np.stack([0 * y, .27 * np.minimum(x, 1.05) ** 2 * (y < -.95) + notch * f, (P[..., 2] - z0) * .75 * ends + .055 * x ** 2 * front], -1)
 
 
 hull = Hull([(-1.76, 1.24, W * .97, .070, .060, 2.8), (-1.60, 1.24, W, .092, .078, 2.8), (-1.47, 1.23, W * .90, .100, .085, 2.5), (-1.36, 1.22, W * .56, .125, .10, 2.2), (-1.24, 1.21, .30, .155, .13, 2.05),
@@ -29,9 +32,19 @@ m.style = dict(yaw=6, tail=12, curve=15, droop=-1.2, lag=.6, gape=11, fins=dict(
 def forge_mark(t, back):
     """The hammer wears a pale hem along its front edge and two strokes behind it; the back carries a row of broad, soft-edged chevrons."""
     y, x = t.wy, np.abs(t.wx)
-    edge = y - (-1.76 + .20 * (x / W) ** 2)
+    edge = y - (-1.76 + .27 * (x / W) ** 2)
     on = (y < -1.12) * (t.x > 0)
-    t.paint('#dff1fd', t.soft(.052 + .012 * np.cos(x * 22) - edge, .006) * on)
+    iron = smoothstep(-t.y, 1.20, 1.36) * smoothstep(t.x, -.12, -.02)
+    t.paint(t.ramp(t.n[:, 2], [(-.2, '#16263f'), (.5, '#27405f'), (1, '#4a6c8f')]), iron)
+    t.shade(.25, smoothstep(t.noise(.13, 71, 2, on='w'), .1, .6) * iron, '#7a3d20')
+    t.paint(GOLD, t.soft(.050 + .010 * np.cos(x * 22) - edge, .006) * on)
+    # the shank along the neck, its stock across, and the ring: the sign itself
+    up = smoothstep(t.n[:, 2], .15, .4)
+    shank = t.soft(.052 - .010 * smoothstep(y, -1.4, -.7) - x) * (y > -1.50) * (y < -.655) * up
+    stock = t.soft(.034 * np.sqrt(np.clip(1.08 - (x / .235) ** 2, 0, 1)) - np.abs(y + .80 - .5 * x ** 2)) * (x < .245) * up
+    m_ = np.maximum(shank, stock)
+    rim = np.maximum(t.soft(.072 - .010 * smoothstep(y, -1.4, -.7) - x) * (y > -1.50) * (y < -.64) * up, t.soft(.054 * np.sqrt(np.clip(1.08 - (x / .255) ** 2, 0, 1)) - np.abs(y + .80 - .5 * x ** 2)) * (x < .262) * up)
+    t.paint('#122442', rim).paint(t.ramp(x, [(0, '#ffdf96'), (.05, GOLD), (.2, '#c98a32')]), m_).raise_(.010, m_)
     t.shade(.55, np.exp(-((edge - .075) / .022) ** 2) * on, '#0a2560')
     q = t.soft(.017 * np.sqrt(np.clip((x - .20) / .15, 0, 1)) - np.abs(edge - .175), .004) * (x > .20) * (x < W * .84) * on
     t.paint(CORAL, q).raise_(.004, q)
@@ -54,11 +67,15 @@ def pores(t, back):
 
 
 skin = coat(line=lambda y: -.16 + .05 * np.sin(y * 4.6) + .13 * smoothstep(y, .2, 1.4), wobble=.07, every=.22, pattern=forge_mark, after=pores, gill=dict(y=-.80, step=.066, low=-.48, high=.32, width=.018),
-            mark=dict(at=(0, -.44), size=.36), seam=(-.35, 1.65, .20))
-m.body(skin, fine=.026, coarse=.066, cols=72, up=.075, down=.05, head=-.85, inset=.030)
+            mark=dict(at=(0, -.44), size=.40, colour='#ffd98a'), water=.30, seam=(-.35, 1.65, .20))
+m.body(skin, fine=.026, coarse=.066, cols=72, up=.075, down=.05, head=-.85, inset=.030, chin=.05)
 m.gums(.014)
 m.teeth((14, 12), (.052, .042), wide=.72)
 P, n = hull.at(-1.55, .12)
+for q in (1, -1):         # the flukes: two gilded barbs that look back from the ends of the arms
+    g = m.fin('palm', [(q * .74, -1.34, 1.275), (q * .90, -1.12, 1.30), (q * .93, -.80, 1.33)], [(q * .44, -1.24, 1.24), (q * .62, -1.09, 1.28), (q * .89, -.77, 1.33)], .085,
+              lambda t: t.paint(t.ramp(t.x, [(0, '#b9782c'), (.35, GOLD), (.6, '#ffe2a0'), (1, '#c98a32')])).shade(.4, t.hollow, '#6a2a14').paint('#27405f', 1 - smoothstep(t.y, .16, .20)), flare=1.3)
+    g.w = ('own', ['head'], np.ones((len(g.v), 1)))
 m.eye(-1.55, .10, .060, sink=.66, lid=66, brow=16, look=(0, -.55, .10))
 
 pec = m.finbones('pec', [(.32, -.38, 1.02), (.66, -.12, .88), (.98, .18, .76)], 'chest')

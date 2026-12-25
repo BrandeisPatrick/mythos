@@ -10,14 +10,14 @@ m = Monster('girasolde', 'Girasolde, Watcher of the Long Day', deck='Garden', ro
 Y0, Y1, Y2 = '#c9620a', '#ffb514', '#ffe25a'
 HZ = 2.08                                                                  # the middle of the flower
 A = rig(m, hip=1.08, waist=1.22, chest=1.50, neck=1.70, head=1.86, top=2.3, sh=.24, armz=1.59, elbow=(.50, .03, 1.31), hand=(.68, -.06, 1.05), fist=(.76, -.09, .92), leg=.15, knee=.60, ankle=.11, foot=.2)
-FD = unit(A_(0, -1, .62))                                                  # the way the flower looks: at the sun, and at the camera
+FD = unit(A_(0, -1, .98))                                                  # the way the flower looks: at the sun, and at the camera
 FC = A_(0, -.12, HZ)
 
 # ---- the body: one strong stem
-parts = [tube([(0, 0, .98), (0, 0, 1.12), (0, -.01, 1.30), (0, -.015, 1.50), (0, .0, 1.64), (0, .02, 1.78), (0, .03, 1.94), (0, -.04, HZ)], [(.15, .13), (.175, .145), (.145, .12), (.245, .17), (.19, .14), .085, .080, .10], 20, 5)]
+parts = [tube([(0, 0, .98), (0, 0, 1.12), (0, -.01, 1.30), (0, -.015, 1.50), (0, .0, 1.64), (0, .02, 1.78), (0, .03, 1.94), (0, -.04, HZ)], [(.13, .12), (.150, .135), (.140, .125), (.205, .165), (.165, .135), .085, .080, .10], 20, 5)]
 for q in (1, -1):
-    parts += [tube([(q * .12, 0, 1.58), (q * .25, 0, 1.60), (q * .38, .02, 1.45), (q * .50, .03, 1.31), (q * .60, -.02, 1.17), (q * .68, -.06, 1.05)], [.09, .115, .082, .066, .082, .056], 14, 4)]
-    parts += [tube([(q * .12, 0, 1.10), (q * .155, -.01, .86), (q * .15, -.02, .61), (q * .16, .012, .38), (q * .15, 0, .12)], [.140, .125, .082, .098, .058], 14, 4)]
+    parts += [tube([(q * .12, 0, 1.58), (q * .25, 0, 1.60), (q * .38, .02, 1.45), (q * .50, .03, 1.31), (q * .60, -.02, 1.17), (q * .68, -.06, 1.05)], [.085, .100, .074, .066, .062, .054], 12, 4)]
+    parts += [tube([(q * .12, 0, 1.10), (q * .155, -.01, .86), (q * .15, -.02, .61), (q * .16, .012, .38), (q * .15, 0, .12)], [.120, .105, .090, .078, .060], 12, 4)]
     parts += rootfoot(q, .15, 0, .11, .25, .062, toes=(-22, 12, 50))
 
 
@@ -26,16 +26,15 @@ def bodyart(t):
     ax = np.abs(t.wx)
     neck = np.hypot(t.wx, t.wy - .01)
     trunk = (ax < .34) & (t.wz > 1.38)
-    chestleaf(t, 1.60, 1.14, .30)
     slope = 1.70 - t.wz                                                    # from the throat down over chest, back and shoulders
-    sign(t, np.arctan2(t.wx, -t.wy), slope, .27, trunk * 1.)
+    sign(t, np.arctan2(t.wx, -t.wy), slope, .25, trunk * 1., wide=.46)
     t.paint('#7a4e2a', smoothstep(-t.wz, -.17, -.03) * .75)                # roots
-    for z in (.61, .24):
-        t.paint(G3, t.band(t.wz, z, .02, .003) * .8).raise_(.008, t.band(t.wz, z, .05, .015))
+    for z in (.86, .61, .24, 1.30):
+        t.shade(.45, t.band(t.wz, z - .022, .024, .008), G0).paint(G3, t.band(t.wz, z, .022, .003) * .8).raise_(.012, t.band(t.wz, z, .05, .015))
 
 
-hands(m, (.68, -.06, 1.05), (.5, -.2, -.85), .082, back=(.9, .2, .5))
-body = fuse(parts, voxel=.018, smooth=5, tris=11000).paint('#ffffff').surface('smooth')
+budhands(m, (.68, -.06, 1.05), (.5, -.2, -.85), .115)
+body = fuse(parts, voxel=.018, smooth=5, tris=8000).paint('#ffffff').surface('smooth')
 m.add(body.brush(bodyart), bones=CORE, power=5)
 
 # ---- the disc
@@ -78,9 +77,9 @@ m.add(g.brush(discart), 'face')
 eyes(m, sk, .105, HZ + .07, .135, .052, bone='face', slant=14)
 
 # ---- the rays: two rings; the bracts behind them
-ray = petalart(.36, .17, (Y0, Y1, Y2), streak='#e07a08', lines=7, amount=.55, eye='#a63c08', base=.16, under='#e8a21a')
-bloom(m, A, FC - FD * .012, FD, 13, 4, .33, .165, ray, 'pa', 'face', 'ray', cup=1.6, bend=-14, r0=R - .035, shut=118, lag=16)
-bloom(m, A, FC - FD * .035, FD, 13, -10, .39, .175, ray, 'pb', 'face', 'ray', cup=1.6, bend=10, r0=R - .045, shut=128, lag=16, phase=.5)
+ray = petalart(.40, .18, (Y0, Y1, Y2), streak='#e07a08', lines=7, amount=.55, eye='#a63c08', base=.16, under='#e8a21a')
+bloom(m, A, FC - FD * .012, FD, 13, 6, .33, .165, ray, 'pa', 'face', 'ray', dn=8, dk=5, cup=1.6, bend=-14, r0=R - .035, shut=118, lag=16)
+bloom(m, A, FC - FD * .035, FD, 11, -26, .46, .205, ray, 'pb', 'face', 'ray', dn=8, dk=5, cup=1.4, bend=-34, r0=R - .045, shut=142, lag=16, phase=.5)
 br = leafart(.30, .16, 'parallel', (G0, G1, G3), pairs=2, rim=None, vw=.01, mid=.014)
 bloom(m, A, FC - FD * .085, FD, 9, -16, .30, .19, br, 'pc', 'face', 'blade', cup=2, bend=-26, r0=.17, shut=112, lag=10, dn=8, phase=.25, thick=.016)
 
@@ -93,18 +92,24 @@ def heartleaf(L, W, path, nrm, bones, cup=.8, wave=(.012, .26), seg=44, rings=6,
 
 
 COAT = []
-for i, (an, L, W) in enumerate(((58, .74, .46), (-58, .74, .46), (118, .84, .54), (-118, .84, .54), (180, 1.02, .60))):
+for i, (an, L, W) in enumerate(((62, .52, .34), (-50, .60, .38), (-118, .56, .36), (128, .46, .30))):
     r_ = A_(sin(math.radians(an)), -cos(math.radians(an)), 0)
     p = A_(0, 0, 1.20) + r_ * .14
     P = [p, p + r_ * .12 + UP * .01, p + r_ * .24 - UP * L * .42, p + r_ * .30 - UP * L * .86]
     c = m.chain(f'coat{i}_', [P[0], (np.array(P[1]) + P[2]) / 2, P[3]], 'hips')
     COAT.append(c)
     heartleaf(L, W, P, UP * .5 + r_, c)
-for q, n in ((1, '.L'), (-1, '.R')):
-    p = A_(q * .17, .01, 1.70)
-    P = [p, p + A_(q * .17, .01, .05), p + A_(q * .36, .03, -.07), p + A_(q * .47, .03, -.33)]
-    c = [m.bone(f'slv{k}{n}', a, b, par) for k, a, b, par in ((1, P[0], P[2], 'arm1' + n), (2, P[2], P[3], f'slv1{n}'))]
-    heartleaf(.66, .50, P, UP + A_(q * .3, 0, 0), c, fold=0, cup=-1.6)
+# the one great leaf: a cape from the left shoulder down the back
+P = [A_(.05, .20, 1.66), A_(.12, .31, 1.42), A_(.18, .41, 1.02), A_(.16, .52, .40)]
+CP = m.chain('cape', [P[0], (P[1] + P[2]) / 2, P[3]], 'chest')
+heartleaf(1.40, 1.05, P, (.18, .95, .2), CP, cup=-.75, wave=(.03, .5), fold=0, seg=52)
+A.follow(CP, .5, 3, 2.5, 'x')
+for q, n, L in ((1, '.L', .40), (-1, '.R', .52)):                           # a leaf wrapped round each forearm, its tip to the elbow
+    p = A_(q * .665, -.065, 1.08)
+    d = unit(A_(.50, .03, 1.31) * [q, 1, 1] - p)
+    o_ = unit(np.cross(d, (0, 1, 0))) * q
+    o_ = o_ if o_[0] * q > 0 else -o_
+    heartleaf(L, .30, [p + o_ * .07, p + d * L * .4 + o_ * .10, p + d * L * .9 + o_ * .15], o_, ['arm2' + n], cup=-4.5, wave=None, fold=0, seg=36, rings=4)
 
 # ---- effects: seeds of light on the spiral, a warm ring, petals
 SEED = []
@@ -133,9 +138,7 @@ R0_ = {'@hips': (0, .02, -.055), 'hips': (2, 0, -10), 'chest': (4, 0, -6), 'neck
        'foot.L': (.25, -.17, .11), 'foot.R': (-.27, .16, .11), 'sole.L': (0, 0, 14), 'sole.R': (0, 0, -30), 'knee.L': (.4, -1, 0), 'knee.R': (-.6, -1, 0)}
 A.ready = R0_
 for i, c in enumerate(COAT):
-    A.follow(c, .45, 2.5, 2.5, 'x' if i != 4 else 'x', phase=i)
-for n in 'LR':
-    A.follow([f'slv1.{n}', f'slv2.{n}'], .35, 2.5, 3, 'y', phase=1)
+    A.follow(c, .45, 2.5, 2.5, 'x', phase=i)
 A.play('idle', 96, {48: {'@hips': (.012, .02, -.072), 'chest': (1, 0, -4), 'head': (-7, 3, 2), 'hand.L': (.52, -.34, 1.20), 'hand.R': (-.58, -.21, 1.13), '%pa': (-.05, 0, 0), '%pb': (.04, 0, 0)}}, loop=True, blink=(30, 74), step=4)
 
 HIT = 34
@@ -165,4 +168,4 @@ A.play('summon', 64, {0: bud, 7: bud | {'*root': .56}, 24: bud | {'*root': 1.0, 
                       46: {'*root': 1.0, 'chest': (-8, 0, 0), 'head': (-12, 0, 0), 'hand.L': (.66, -.06, 1.52), 'hand.R': (-.66, -.06, 1.52)}, 64: {'*root': 1.}}, fxkeys=K)
 
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='summon', frame=40, yaw=26, pitch=4, zoom=1.12), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=24, pitch=14, zoom=1.08), ao_tint='#1d4a2a', ao=.45)

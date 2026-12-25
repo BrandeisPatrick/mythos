@@ -16,17 +16,18 @@ h = hull([(-1.80, .44, 1.22, .26, .42), (-1.15, .78, 1.24, .38, .62), (-.2, .98,
 
 def deck(t):
     on = (t.x > 0) * 1.
-    for q in (-.62, -.22, .18, .58):                                      # the ports of the broadside
-        d = rbox(t.y - q, t.x - .375, .24, .15, .04)
+    for q in (-.52, .30):   # the ports of the broadside
+        d = rbox(t.y - q, t.x - .375, .40, .20, .05)
         roof(t, t.soft(d) * on)
     windows(t, t.y, t.x - .235, .026, .066, seed=9, on=on * t.soft(t.y + 1.0) * t.soft(.90 - t.y))
 
 
 m.put(h, art=livery(win=(-1.20, 1.15, .155, .026, .066), frames=(-.92, .92), belt=.075, extra=deck, spine=(-1.6, 1.1, .20, .46), coatfn=chevron(1.42, .9, (.14,), .05)))
 m.eye((0, -1.62, 1.36), .27, pitch=24, lid=11, low=17, mood=17, hood=.75, stern=True)
-for q in (-.62, -.22, .18, .58):
+for q in (-.52, .30):
     p, n = h.at(q, .86)
-    m.gun(p - A(.06, 0, .0), .95, d=(.94, -.30, .10), mirror=True)
+    d = unit(A(.94, -.30, .10))
+    m.gun(p - d * .40, 1.75, d=d, mirror=True)
 
 # the bow gun: the keel itself runs out into it
 bg = tube([(0, -.70, .86), (0, -1.45, .80), (0, -1.90, .84)], [(.34, .26), (.27, .25), (.17, .17)], 26, 6).use('bone').surface('smooth').paint(PEARL)
