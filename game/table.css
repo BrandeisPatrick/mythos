@@ -276,7 +276,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #shelf .lit i,.parts .on{filter:none;box-shadow:0 0 0 2.5px #fff,0 0 14px 3px color-mix(in oklab,var(--f) 70%,#fff)}#shelf .on i{filter:none;box-shadow:0 0 0 2.5px var(--f)}#shelf .gone{opacity:.35}
 #shelf [aria-pressed=true]{scale:1.14}#shelf [aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 22px 7px #ffffffb3}#shelf .call i{animation:called .5s 2}@keyframes called{50%{box-shadow:0 0 0 4px #fff,0 0 26px 10px #fff}}
 body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0 0 0 1.5px #ffffff59}
-.parts{display:flex;gap:5px;padding:6px;border-radius:26px;background:var(--ink)}.parts i{width:36px;height:36px}
+.parts .recipe::after{content:"";position:absolute;inset:22%;background:#fff;-webkit-mask:var(--i-spark) center/contain no-repeat;mask:var(--i-spark) center/contain no-repeat}.parts{display:flex;gap:5px;padding:6px;border-radius:26px;background:var(--ink)}.parts i{width:36px;height:36px}
 #hand .part .card{--ring:0 0 0 2.5px #fff,0 0 18px 5px color-mix(in oklab,var(--f) 70%,#fff);transform:translateY(-8px)}
 .shelved #info{margin-left:calc(var(--d,52px) + 12px)}
 
