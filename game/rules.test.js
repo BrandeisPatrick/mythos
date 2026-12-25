@@ -156,7 +156,7 @@ test('Fish: a small one comes when one falls, once a turn', () => {
 test('Tech grows, Garden drains', () => {
   let d = styled('Tech'); d.me.field[0] = mon('small'); next(d); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Tech.n); assert.equal(d.def(0, d.me.field[0]), 1300 + STYLES.Tech.n);
   d = styled('Garden'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); next(d); assert.equal(d.foe.life, 8000 - 2 * STYLES.Garden.n); assert.equal(d.me.life, 8000 + 2 * STYLES.Garden.n);
-  const s = [spell('mend'), spell('sign')]; d.me.hand = [...s]; d.foe.field[0] = mon('small'); const was = d.foe.life; d.play(s[0].id); assert.equal(d.foe.life, was - 1000); d.play(s[1].id); assert.equal(d.foe.life, was - 1000 - 3 * STYLES.Garden.sign.n);
+  const s = [spell('mend'), spell('sign')]; d.me.hand = [...s]; d.foe.field[0] = mon('small'); const was = d.foe.life; d.play(s[0].id); assert.equal(d.foe.life, was - 1000); d.play(s[1].id); assert.equal(d.foe.life, was - 1000 - 2 * STYLES.Garden.sign.n, 'only its own monsters count');
 });
 const dust = [['bonelet', 1, 400, 500], ['graveling', 2, 700, 700]].map(([slug, level, atk, defense]) => ({ slug, level, atk, defense, deck: 'Undead', role: 'token' })), servant = (slug) => mon(slug, { token: true, pos: 'def' }); // invented servants
 const night = (a = 'Undead', b, more = []) => { const d = styled(a, b); d.cards = Object.fromEntries([...cards, ...dust, ...more].map((c) => [c.slug, c])); return d; };
@@ -291,7 +291,7 @@ test('Fish against Fish: when both fall, both get a new one', () => {
   const d = styled('Fish', 'Fish'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('small'); const ev = d.attack(0, 0); assert.deepEqual(ev.filter((e) => e.e === 'rise').map((e) => e.p).sort(), [0, 1]);
 });
 test('Garden: no harvest from an empty field', () => {
-  const { d, c } = sign('Garden'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); assert.equal(d.canPlay(c), true);
+  const { d, c } = sign('Garden'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); assert.equal(d.canPlay(c), false, 'the rival’s are no harvest'); d.me.field[0] = mon('small'); assert.equal(d.canPlay(c), true);
 });
 test('nothing happens after the end', () => {
   for (const two of [[null, 'Candy'], ['Candy', null]]) { const d = styled(...two); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { plus: 1100 }); d.me.field[0].plus = 100; d.foe.life = 100; assert.equal(d.attack(0, 0).at(-1).e, 'win'); }
