@@ -22,7 +22,7 @@ const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the boar
 const FILL = [2, 2, 2, 2, 2.6, 4.2, 5.4, 7.6, 9], TALL = [2.3, 2.3, 2.3, 2.35, 2.6, 3.1, 3.4, 4, 4.3], ROOM = { small: [2.6, 3.2], medium: [3.4, 4.6], ace: [4.1, 5.5] };
 function scaleOf(c) {
   const l = c.look, r = role(c), more = c.extra ? 1.06 : 1; if (!l) return SPAN[r] / Math.max(c.size[0], c.size[1] * 0.8, c.size[2] * 0.85);
-  return Math.min(Math.sqrt(FILL[Math.min(c.level, 8)] / l.area) * more, TALL[Math.min(c.level, 8)] * more / l.tall, ROOM[r][0] / l.wide, ROOM[r][1] / l.deep);
+  return Math.min(Math.sqrt(FILL[Math.min(c.level, 8)] / l.area) * more, TALL[Math.min(c.level, 8)] * more / l.tall, (ROOM[r][0] + (c.level === 6 ? 0.45 : 0)) / l.wide, ROOM[r][1] / l.deep);
 }
 export const PITCH = 3, ROW = 3.1, BACK = 6.7, CARD = [1.9, 2.72]; // zone distance, monster row, spell row, card size
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -153,14 +153,18 @@ function limbs(scene) {
   let all = null; scene.traverse((o) => { if (o.isSkinnedMesh) (all ??= []).push(o); }); if (!all) return null;
   const { bones } = all[0].skeleton, boxes = bones.map(() => new THREE.Box3()), v = V();
   for (const o of all) { const at = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; for (let i = 0; i < at.count; i++) { let k = 0; for (let j = 1; j < 4; j++) if (sw.getComponent(i, j) > sw.getComponent(i, k)) k = j; boxes[si.getComponent(i, k)].expandByPoint(v.fromBufferAttribute(at, i)); } }
-  const top = bones.map((b) => { let x = b; while (x.parent?.isBone) x = x.parent; return bones.indexOf(x); }), root = bones.findIndex((b) => b.name === 'root'), body = Math.max(0, bones.findIndex((b) => b.parent === bones[root]));
+  const top = bones.map((b) => { let x = b; while (x.parent?.isBone) x = x.parent; return bones.indexOf(x); }), root = bones.findIndex((b) => b.name === 'root'), many = (b) => { let n = 0; b.traverse(() => n++); return n; };
+  const body = Math.max(0, bones.indexOf(bones.filter((b) => b.parent === bones[root] && !/^fx/.test(b.name)).sort((a, b) => many(b) - many(a))[0])); // the body is what most bones hang on, not the first in the file
   return { heart: body, bones: bones.map((b, i) => ({ kind: /^fx/.test(b.name) ? 1 : top[i] === root ? 0 : 2, by: top[i] === root ? body : top[i] })), boxes };
 }
 function bendable(m, parts, limb) {
   const c = V(), h = V();
   for (const s of new Set(parts.filter((o) => o.isSkinnedMesh).map((o) => o.skeleton))) s.update = function () {
-    THREE.Skeleton.prototype.update.call(this); const b = m.bend; if (!b || !limb) return;
-    const { dir, keep, ratio } = b, less = ratio - 1, o = m.root.position.dot(dir), M = this.boneMatrices, ahead = (q) => q.dot(dir) - o - keep;
+    THREE.Skeleton.prototype.update.call(this); const b = m.bend, q = m.shed ?? 0; if (!limb || !(b || q)) return;
+    if (q) for (let i = 0; i < this.bones.length; i++) if (limb.bones[i].kind === 1 && !limb.boxes[i].isEmpty()) { // a broken shield: every piece of light shrinks into its middle
+      const e = this.boneMatrices, k = i * 16; limb.boxes[i].getCenter(c); for (let r = 0; r < 3; r++) e[k + 12 + r] += q * (e[k + r] * c.x + e[k + 4 + r] * c.y + e[k + 8 + r] * c.z); for (let j = 0; j < 12; j++) e[k + j] *= 1 - q;
+    }
+    if (!b) return; const { dir, keep, ratio } = b, less = ratio - 1, o = m.root.position.dot(dir), M = this.boneMatrices, ahead = (q) => q.dot(dir) - o - keep;
     for (let i = 0; i < this.bones.length; i++) {
       const l = limb.bones[i], k = i * 16;
       if (l.kind === 1) {
@@ -397,7 +401,7 @@ export function createWorld(canvas) {
     }
   }
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
-  const rest = (s) => s.p ? 0 : Math.PI + (s.at.x > 0.1 ? 0.95 : -0.95);
+  const rest = (s) => { if (s.p) return 0; const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = 0.95; while (L && a > 0.36 && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 3.9) a -= 0.05; return Math.PI + (s.at.x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours
   function enter(s) {
     s.body = raise(s.info).then((m) => {
       if (s.gone) return null;
@@ -687,7 +691,7 @@ export function createWorld(canvas) {
     const beaten = fall.includes('a');
     if (t) { t.u.uFlash.value = 0.1; tween(0.1, (x) => { t.u.uFlash.value = 0.1 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(B.at).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
-    if (lost) hurl(t, dir, 1.9);
+    if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, 1.9); }
     if (t && beaten) after(0.12, () => { if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, 0.9); wave(at, back, t.glow, 0.5); cam.shake = 0.2; slow = 0.05; } hurl(m, back, 2.2); }); });
     onHit?.();
     await pause(beaten && t ? 0.42 : 0.24); if (left()) return;
