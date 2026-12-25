@@ -111,7 +111,7 @@ def horn(P, r, cols, sides=12, res=6, rings_=0):
 def scale_(o, d, n, L, W, cols, edge=None, bend=6, thick=.016, sides=8, rows=6, curl=12, crest=.010, cup=-.16, pointed=.35):
     """One round dragon scale, dark at the root, bright towards its free end."""
     g = petal(o, d, n, L, W, bend, bud(rows, pointed, .70, .50), thick * U, cup, sides, curl, crest * U)
-    return tone(g, [(0, cols[0]), (.45, cols[1]), (1, cols[2])], cols[0], edge, .10, None).use('bone')
+    return tone(g, [(0, cols[0]), (.45, cols[1]), (1, cols[2])], cols[0], edge, .10, None).use('skin').surface('smooth')
 
 
 def stud(o, n, r0, bone, col=E1, deep='#9a2400'):
@@ -183,7 +183,7 @@ def crown(u, v):
 
 
 MID = HEADO + A(0, -.25, -.05) * U
-g = pan(crown, 36, 34, .030 * U, MID)
+g = pan(crown, 32, 32, .030 * U, MID)
 s_ = 11 * (1 - (1 - g.uu) ** 1.25); p_ = np.abs(2 * g.vv - 1)
 g.col[:, :3] = ramp([(0, D1), (.45, D2), (1, '#d8392f')], s_ / 11)
 g.tint(D0, .75 * smoothstep(p_, .62, 1.0) * smoothstep(s_, 5.2, 3.4))
@@ -208,7 +208,7 @@ for q in (1, -1):                                                       # upper 
     add(g, 'head')
     P, N = g.edge('v1')
     add(cord(P, N, .013 * U, .9, False, None, TRIM, 7), 'head')
-g = pan(lambda u, v: H(3.3 + 7.7 * (1 - (1 - u) ** 1.2), jaw_(3.3 + 7.7 * (1 - (1 - u) ** 1.2)) * (1 - v) + (360 - jaw_(3.3 + 7.7 * (1 - (1 - u) ** 1.2))) * v, .0, .955), 20, 22, .034 * U, MID)
+g = pan(lambda u, v: H(3.3 + 7.7 * (1 - (1 - u) ** 1.2), jaw_(3.3 + 7.7 * (1 - (1 - u) ** 1.2)) * (1 - v) + (360 - jaw_(3.3 + 7.7 * (1 - (1 - u) ** 1.2))) * v, .0, .955), 18, 20, .034 * U, MID)
 g.col[:, :3] = ramp([(0, D0), (1, D1)], g.uu)
 add(g, 'head')
 for sd_ in ('v0', 'v1'):
@@ -216,7 +216,7 @@ for sd_ in ('v0', 'v1'):
     add(cord(P, N, .012 * U, .9, False, None, TRIM, 7), 'head')
 # what lies inside: a dark skull, the glow of the throat in the seam of the jaws, two eyes
 g = pan(lambda u, v: H(.6 + 10 * u, 360 * v, -.030, .97), 14, 28, .0, MID, .0)
-g.paint('#1c090a').use('cloth').surface('smooth', 0, 0)
+g.grad('#6a121c', '#1c090a', (0, -1, 0), .05, .30).use('cloth').surface('smooth', 0, 0)
 add(g, 'head')
 for q, n in ((1, '.L'), (-1, '.R')):
     g = pan(side_(lambda s: lip_(s) - 1.5, lambda s: jaw_(s) + 1.5, 5.0, 10.7, q, -.016, .975), 24, 2, .004 * U, MID, .0)
@@ -256,7 +256,7 @@ add(horn(P, np.array([.070, .056, .010]) * U, [(0, K0), (.5, K1), (1, S1)], 12, 
 for s0, s1, w0, w1 in ((3.5, 6.5, 27, 21), (6.0, 9.0, 25, 13)):          # two long plates down the bridge of the snout
     def S(u, v, s0=s0, s1=s1, w0=w0, w1=w1):
         w_ = (w0 + (w1 - w0) * u) * np.sqrt(np.maximum(1 - (np.maximum(u - .62, 0) / .40) ** 2, .02))
-        return H(s0 + (s1 - s0) * u, (2 * v - 1) * w_, .040 + .030 * u + .030 * np.exp(-((2 * v - 1) / .35) ** 2) + .02 * (s0 < 4))
+        return H(s0 + (s1 - s0) * u, (2 * v - 1) * w_, .040 + .030 * u + .030 * np.exp(-((2 * v - 1) / .35) ** 2) * (1 - u ** 3) + .02 * (s0 < 4))
     g = pan(S, 14, 10, .022 * U, MID)
     g.col[:, :3] = ramp([(0, D1), (.7, D2), (1, '#e8523c')], g.uu)
     add(g, 'head')
@@ -270,6 +270,7 @@ for k, (r0, r1, z0, z1, bn) in enumerate(((.40, .53, -.16, -.40, 'head'), (.35, 
     g = pan(S, 7, 22, .026 * U, m.HC - UP * .3 * U).grad(D1, D0, 'z')
     add(g, bn)
     P, N = g.edge('u1'); add(cord(P, N, .013 * U, .9, False, None, TRIM, 7), bn)
+stud(hc(0, .515, -.13), A(0, 1, -.25), .080, 'head')
 # ear fins: small folded wings behind the jaw
 HINGE = hc(.475, .02, -.12)
 EAR = []
@@ -314,7 +315,7 @@ def tp(a, z, off):
 
 
 NS = 14
-shade = lambda t: (tuple(mix(D0, '#2c0a10', t * .5)), tuple(mix(D1, '#6a1218', t * .55)), tuple(mix(D2, '#a8242a', t * .5)))
+shade = lambda t: (tuple(mix('#7c1420', '#5c1018', t * .6)), tuple(mix(D1, '#6a1218', t * .55)), tuple(mix(D2, '#a8242a', t * .5)))
 RIM = lambda t: tuple(mix('#e2523e', E1, smoothstep(t, .55, 1)))
 for j in range(5):                                                       # trunk: rows from the belt to the shoulders
     z = 99.5 + 5.3 * j
@@ -359,13 +360,13 @@ def cw(a, k):
 
 ROWS, NC = 7, 14
 for j in range(ROWS)[::-1]:
-    k1 = 1.035 * ((j + 1) / ROWS) ** .92; k0 = max(1.035 * (max(j - .75, 0) / ROWS) ** .92, 0)
+    k1 = 1.035 * ((j + 1) / ROWS) ** .92; k0 = max(1.035 * (max(j - 1.15, 0) / ROWS) ** .92, 0)
     n = NC + j % 2
     span = 2 * pi - GAP - .16
     for i in range(n):
         a = GAP / 2 + .08 + span * (i + (.5 if n == NC else 0)) / NC
         da = span / NC / 2
-        P = cs(np.array([a, a]), np.array([k0, k1]), np.array([.004, .072])); q = cs(np.array([a - da, a + da]), np.array([k1 - .05] * 2))
+        P = cs(np.array([a, a]), np.array([k0, k1]), np.array([-.012, .072])); q = cs(np.array([a - da, a + da]), np.array([k1 - .05] * 2))
         n0 = A(sin(a), -cos(a), 0)
         t = (j + 1) / ROWS
         d = unit(P[1] - P[0])
@@ -436,7 +437,7 @@ for q in (1, -1):
 m.gorget((D0, D1), 2, trim=TRIM, high=139.0, point=2.6)
 A0, A1, A2 = '#4a4045', '#8b7f80', '#c9bfb8'
 nz = m.P['neck'][2]
-for k, (R0, z0, th, tw) in enumerate(((.47, .00, .125, 0), (.42, .17, .095, 2.0))):
+for k, (R0, z0, th, tw) in enumerate(((.47, .00, .125, 0), (.385, .26, .105, 2.0))):
     NA, NT = 40, 26
     a = np.linspace(0, 2 * pi, NA, endpoint=False)
     P = np.stack([R0 * 1.14 * sin(a), m.P['neck'][1] / U - .02 - R0 * 1.02 * cos(a), nz / U + z0 - (.15 + .10 * (1 - k)) * np.maximum(cos(a), -.55) - .05 * sin(a + tw)], 1) * U
@@ -744,7 +745,7 @@ def kneel(lift=0.0, bow=1.0):
 KN = hands_(kneel(), (-.40, -.62, .54), (.90, -.06, .43), (-.43, -.12, .90), (.1, .6, -1), left=(.24, -.48, .86), lpole=(1, .5, -.6), slide=-.1, pole=(-.8, .6, -.4))
 RISE = hands_(m.fight(-1, .30, .85, 20, 2), (-.42, -.66, 1.22), (.10, -.45, .88), (-.86, -.42, -.10), (1, -.2, -.2), left=(.42, -.30, 1.25))
 HAIL = m.stand(1, 6, 1.15, 0, .5)
-HAIL['chest'] = (-9, 5, 2); HAIL['neck'] = (0, 0, 0); HAIL['head'] = (-14, -3, -4)
+HAIL['chest'] = (-7, 5, 2); HAIL['neck'] = (0, 0, 0); HAIL['head'] = (-7, -3, -4)
 HAIL = hands_(HAIL, (-.44, -.26, 1.66), (-.18, -.10, .98), (-.7, -.7, 0), (.9, -.45, 0), left=(.52, -.12, 1.12), lpole=(1, .5, .2), pole=(-1, .3, -.4))
 K = m.blink({}, 6, shut=.1)
 show(K, 'fx_ground', (2, .3), (10, 1.0), (16, .92), (23, 1.6), (28, 1.9), (30, 0))
@@ -784,4 +785,4 @@ if __name__ == '__main__':
         else:
             m.preview(sys.argv[1], [('body', 35, 12)] * len(fr), clip, [int(x) for x in fr], size=560)
     else:
-        m.finish(card=dict(clip='attack', frame=HIT + 2, yaw=30, pitch=6, zoom=1.2), ao_tint='#4a1a14', ao=0 if '--draft' in sys.argv else .5, soft=1)
+        m.finish(card=dict(clip='summon', frame=48, yaw=38, pitch=2, zoom=1.08), ao_tint='#4a1a14', ao=0 if '--draft' in sys.argv else .5, soft=1)
