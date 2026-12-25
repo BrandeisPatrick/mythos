@@ -1,0 +1,58 @@
+{
+  "slug": "cabinox",
+  "name": "Cabinox, Coin-Op Guardian",
+  "deck": "Arcade",
+  "role": "small",
+  "attribute": "THUNDER",
+  "type": "Machine",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2000,
+  "accent": "#35d0f2",
+  "range": "melee",
+  "reach": 1.8,
+  "lore": "When the hall was closed it stayed behind to guard the last coin ever paid. The coin is still good, and whoever asks for it back is given one more game.",
+  "model": "cabinox.glb",
+  "art": "cabinox_art.png",
+  "tris": 119331,
+  "bones": 65,
+  "size": [
+    1.38,
+    1.03,
+    1.88
+  ],
+  "min": [
+    -0.74,
+    -0.72,
+    -0.01
+  ],
+  "max": [
+    0.64,
+    0.31,
+    1.86
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

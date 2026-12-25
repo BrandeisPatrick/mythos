@@ -544,6 +544,7 @@ def block(corners, z0, z1, mat, seed=1, shift=(0, 0, 0), rot=(0, 0, 0)):
     return o
 
 
+CALM = True
 SIGNS = (((0, 0, 0, 1), (0, 1, .5, .6), (0, .3, -.45, .65)), ((-.4, 0, 0, .5), (0, .5, .4, 0), (0, .5, 0, 1)), ((-.4, .2, .4, .2), (0, 0, 0, 1), (-.4, 1, .4, .7)),
          ((-.4, 0, .4, 1), (.4, 0, 0, .5)), ((0, 0, 0, 1), (-.45, .5, 0, .85), (.45, .5, 0, .85)), ((-.35, 0, -.35, .8), (-.35, .8, .35, 1), (.35, 1, .35, .35)))
 
@@ -617,33 +618,39 @@ def smite():
 
 @art
 def mend():
-    """Sacred Spring: broken, it bursts out of the water with a roar, and the cracks in its shell close from the top."""
-    stage(None, sky=.55)
-    backdrop('#0f5458', '#041c26', '#2f8c86')
-    GRADE.update(bloom=.45, sat=1.12)
-    h = hold(hero('quarrix', 'idle', 1.0, at=(-.15, .45, .75), face=0, size=1.9))
-    h['root'].rotation_euler = (Matrix.Rotation(math.radians(9), 3, 'Y') @ Matrix.Rotation(math.radians(44), 3, 'Z') @ Matrix.Rotation(math.radians(-38), 3, 'X')).to_euler()
+    """Sacred Spring: it leaps up out of the crown of water, whole again, and the last drops leave it as rose light."""
+    stage(None, sky=.5)
+    backdrop('#0a3f44', '#020a10', '#0c3a40')
+    h = hold(hero('quarrix', 'idle', 1.0, size=1.62, glow=.4))
+    h['root'].rotation_euler = (Matrix.Rotation(math.radians(16), 3, 'Y') @ Matrix.Rotation(math.radians(38), 3, 'Z') @ Matrix.Rotation(math.radians(-52), 3, 'X')).to_euler()
     bpy.context.view_layer.update()
-    side = Matrix.Rotation(math.radians(44), 3, 'Z') @ V3((1, 0, 0))
+    side = Matrix.Rotation(math.radians(38), 3, 'Z') @ V3((1, 0, 0))
 
     def nod(bone, deg):
-        q = Matrix.Rotation(math.radians(deg), 3, side).to_euler()
-        bend(h, bone, *(math.degrees(a) for a in q))
-    nod('neck', 14); nod('jaw', 26); nod('fl1.L', -52); nod('fl2.L', 26); nod('fl1.R', 22)
-    camera((.9, -4.9, 1.2), (.06, 0, 1.78), lens=43, focus=(.3, -.8, 2.0), f=3.4, roll=-7)
-    cracks(mats_of(h), '#ff4f98', 1.35, .026, 7, (0, 0, .8), (-.35, .1, 1), 1.6)
-    water(.55, '#0a4a50', rings=((0, .1, .11, 1.0, 2.4),))
-    crown((0, .1, .45), 1.4, .95, 24, '#c4f6f0', 5)
-    drops(170, (0, 0, .8), 2.9, .032, 1.35, '#e0fffb', 3, wet('#e0fffb', .9), .6, 1.2)
-    halo((.5, 5, 3.6), 5.2, '#ffc0d4', .42, 1.6)
-    for k in range(7):  # light from above
-        x = -2.6 + .85 * k
-        plume([(x + 1.6, 4, 8.5), (x, 3, .4)], [.25, .7], air('#fff4e6', '#ffc4d8', .3, .35, 1.6, 1.0, .05), 16)
-    lamp('POINT', (.3, -1.9, .9), '#ff6fa8', .35, size=.5)
-    unseen(lamp('SPOT', (-1.5, 5, 7), '#fff0e4', 44, to=(0, 0, 1.6), size=.5, angle=50), .1)
-    lamp('AREA', (4, -4, 3.6), '#fff2e8', 4.5, to=(0, 0, 1.9), size=2.4)
-    lamp('AREA', (-4.4, -3, 2.6), '#7ff0e4', 5, to=(-.3, 0, 1.6), size=2.2)
-    sparks(60, (-3, -1, .6), (3, 4, 4.8), '#ff8fbc', .009, 8, 1.8, (0, 0, 1), .3, 2)
+        bend(h, bone, *(math.degrees(a) for a in Matrix.Rotation(math.radians(deg), 3, side).to_euler()))
+    nod('neck', 10); nod('jaw', 24); nod('fl1.L', -58); nod('fl2.L', 30); nod('fl1.R', -20); nod('fl2.R', 34); nod('hl1.L', 34); nod('hl1.R', 20)
+    lo, hi = box_of(h); h['root'].location += V3((.02, .25, -.12 if CALM else 1.18)) - V3(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    bpy.context.view_layer.update()
+    camera((.75, -4.7, .95), (.04, 0, 1.42 if CALM else 1.95), lens=38 if CALM else 35, focus=(.2, -.6, 1.6), f=5, roll=-5)
+    water(.42, '#073238', height=.02 if CALM else .09, rings=((0, .1, .035 if CALM else .12, .75, 2.6),))
+    if CALM:
+        for q, w, z in ((.95, .028, 3.4), (1.55, .022, 2), (2.3, .016, 1.1)):  # rings on still water, lit from below
+            ringwave((0, .15, .47), q, '#8ff5dc', w, z, .012, 3); ringwave((0, .15, .46), q, '#3fd8b4', w * 3.2, z * .5, .012, 3, alpha=.3)
+        lamp('POINT', (0, -.3, .75), '#6ff0d0', 1.6, size=.4)
+    else:
+        crown((0, .15, .30), 1.05, 1.15, 22, '#b8f4ee', 5, .55)
+        drops(120, (0, 0, .7), 2.7, .034, 1.5, '#d8fff8', 3, wet('#d8fff8', .9), .5, .9)
+        for q, w, z in ((-.62, .5, 2), (.0, .8, 3), (.60, .5, 4)):  # water that is still with it
+            sweep([(q * 1.5, .1, .4), (q * 1.25 + .05, .75, 1.5), (q * 1.1, .9, 2.7), (q * 1.7, 1.0, 4.4)], [w, w * .9, w * .7, w * .3], '#6fe0d2', 2.2, '#f0fffb', seed=z, alpha=.8)
+    halo((.1, 3.4, 2.9), 2.7, '#7fd8cc', .75, 1.7)
+    g = np.random.RandomState(7)
+    for k in range(16):  # the last drops, already light
+        t = g.uniform(0, 1); a = g.uniform(0, TAU); q = V3((math.cos(a) * (1.15 + .35 * t), -.1 + math.sin(a) * .5, (.8 if CALM else 1.3) + 2.1 * t))
+        w = .06 * math.exp(g.normal(-.25, .5)); orb(q, w, '#ff5a92', 5, '#ffd8e4').scale.z = 1.4; halo(q, w * 3.6, '#ff4a86', .9, 2.2)
+    lamp('SPOT', (-1.0, 4.4, 5.6), '#e8fff8', 46, to=(0, .2, 2.0), size=.4, angle=46)
+    lamp('SPOT', (3.0, 3.4, 3.0), '#ff9cbc', 20, to=(0, .2, 2.0), size=.4, angle=40)
+    lamp('AREA', (3.4, -3.6, 3.6), '#fff0e4', 3.0, to=(0, 0, 2.2), size=1.6)
+    unseen(lamp('AREA', (-3.6, -2.6, 1.2), '#5fe0d4', 3, to=(0, 0, 1.6), size=2), .3)
 
 
 @art
@@ -704,7 +711,9 @@ def draw():
         for k in range(9):
             a = math.radians(-80 + 20 * k)
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.12, location=R @ V3((s * 2.6 * math.cos(a), -.05, 2.6 * math.sin(a)))); bpy.context.object.data.materials.append(gold); bpy.ops.object.shade_smooth()
-    mesh([(-.7, y0 + .7, -.8), (.7, y0 + .7, -.8), (.7, y0 + .7, 6), (-.7, y0 + .7, 6)], [(0, 1, 2, 3)], shine('#ffcf7a', 3.0))
+    mesh([(-.7, y0 + .7, -.8), (.7, y0 + .7, -.8), (.7, y0 + .7, 6), (-.7, y0 + .7, 6)], [(0, 1, 2, 3)], shine('#fff6e0', 9))
+    for w, al, q in ((.62, .5, 4), (1.1, .25, 2.5), (1.9, .12, 1.6)):  # its edges run out to gold
+        plume([(0, y0 + .55, z) for z in (-1.2, .5, 2.6, 4.6, 6.4)], [w * .5] * 5, air('#ffc050', '#ff9a20', q, al, 2.2, .3, .02), 24)
     h = hold(hero('tickit', 'attack', 1.5, face=-6, size=1.95, tilt=(34, 0)))
     plant(h, .3, -.3, .5, 'body')
     bend(h, 'head', x=-14, z=-40)
@@ -748,7 +757,8 @@ def revive():
 def hush():
     """Bell of Silence: the great bell has spoken. The ring of sound has reached the elbow of the striker, and what it has passed is grey and stiff."""
     stage('shadow', sky=.08, dark=.16)
-    o = hold(hero('onibara', 'attack', 1.25, face=-66, size=1.12, glow=.3)); plant(o, 1.55, 0, -.1)
+    o = hold(hero('onibara', 'attack', 1.25, face=-40, size=1.12, glow=.3)); plant(o, 1.35, .75, .1)
+    dye(mats_of(o), '#5a564e')
     _, club = blade(o, 'club')
     top = V3((club.x + .55, club.y + .35, club.z - .30))  # under the club, a hand's breadth free
     c = V3((-.75, .9, 2.55)); elbow = spot_of(o, 'arm1.R'); r = (spot_of(o, 'arm2.R') - c).length + .12
@@ -769,7 +779,7 @@ def hush():
         for x0, y0, x1, y1 in SIGNS[q % 6]:
             tube([bell + R @ (e * (.735 + .0 * y0) + V3((0, 0, .27))) * k + (u * x + up * y) * .36 for x, y in ((x0, y0), (x1, y1))], .022, gold, 8)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.20 * k, location=bell + R @ V3((.12, 0, -.62)) * k); bpy.context.object.data.materials.append(gold); bpy.ops.object.shade_smooth()
-    camera((-.05, -4.7, 1.55), (.02, 0, 1.98), lens=31.5, focus=(.6, -.6, 2.4), f=5, roll=4)
+    camera((-.05, -4.7, 1.55), (.02, 0, 1.72), lens=31.5, focus=(.6, -.6, 2.4), f=5, roll=4)
     m = bpy.data.materials.new('shell'); nt, N, L = nodes(m)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=c, segments=128, ring_count=64); s = bpy.context.object; s.data.materials.append(m)
     bpy.ops.object.shade_smooth()
@@ -876,13 +886,18 @@ def pit():
     m = hold(hero('lanternmaw', 'attack', 1.0, size=2.2, dark=.6, glow=.3))
     m['root'].rotation_euler = (math.radians(-36), 0, math.radians(8)); m['root'].location = (.0, -1.2, -3.36)
     v = hold(hero('vectorion', 'attack', 1.15, size=1.0, glow=.35))
-    v['root'].rotation_euler = (Matrix.Rotation(math.radians(30), 3, 'Y') @ Matrix.Rotation(math.radians(-50), 3, 'X') @ Matrix.Rotation(math.radians(4), 3, 'Z')).to_euler()
-    v['root'].location += V3((.15, -.55, 2.55)) - spot_of(v, 'hips')
+    v['root'].rotation_euler = (Matrix.Rotation(math.radians(30), 3, 'Y') @ Matrix.Rotation(math.radians(-62), 3, 'X') @ Matrix.Rotation(math.radians(4), 3, 'Z')).to_euler()
+    v['root'].location += V3((.12, -.3, 2.14)) - spot_of(v, 'hips')
+    bpy.context.view_layer.update()
+    for b_, x_ in (('thigh.L', -16), ('thigh.R', -34), ('shin.R', 24)):
+        if b_ in v['rig'].pose.bones:
+            bend(v, b_, x=x_)
+    print('BONES', [b.name for b in v['rig'].pose.bones if b.name[:2] in ('th', 'sh', 'fo', 'le')])
     bpy.context.view_layer.update()
     camera((-.55, -5.2, 3.9), (.05, .3, 1.72), lens=33, focus=(.1, -.5, 2.0), f=5, roll=-5)
-    ring = V3((.12, -.45, 2.12)); T = Matrix.Rotation(math.radians(-16), 3, 'X') @ Matrix.Rotation(math.radians(8), 3, 'Y')
+    ring = (spot_of(v, 'foot.L') + spot_of(v, 'foot.R')) / 2 + V3((0, .15, -.22)); T = Matrix.Rotation(math.radians(-16), 3, 'X') @ Matrix.Rotation(math.radians(8), 3, 'Y')
     lan = spot_of(m, 'flame'); halo(lan, 1.0, '#ffb04a', 2.2, 2.2); orb(lan, .13, '#ffc060', 9)
-    for q, w, c, z in ((1.30, .028, '#ffd890', 6), (1.16, .010, '#ffb04a', 4), (1.42, .010, '#ffb04a', 3)):
+    for q, w, c, z in ((1.02, .026, '#ffd890', 6), (.90, .010, '#ffb04a', 4), (1.13, .010, '#ffb04a', 3)):
         tube([ring + T @ V3((q * math.cos(a), q * math.sin(a), 0)) for a in np.linspace(0, TAU, 140)], w, shine(c, z), 8)
     lamp('POINT', (.1, -.1, .95), '#ff4a1e', 9, size=.4)
     lamp('POINT', lan + V3((.2, -.5, .0)), '#ffc878', 4, size=.3)
