@@ -43,7 +43,7 @@ trunk = fuse([tube([SP[0], SP[1], (0, .16, 2.35), (0, 0, 2.75), (0, .02, 3.0)], 
               tube([(-.86, .06, 2.78), (0, .02, 2.86), (.86, .06, 2.78)], [.28, .40, .28], 18, 4),
               tube([(.10, -.34, 2.62), (.42, -.30, 2.66), (.70, -.12, 2.70)], [.22, .30, .22], 14, 3), tube([(-.10, -.34, 2.62), (-.42, -.30, 2.66), (-.70, -.12, 2.70)], [.22, .30, .22], 14, 3),
               tube([(0, .02, 2.8), *NK[1:], tuple(HEAD + (0, .1, 0))], [.42, .34, .27, .24, .22], 18, 4),
-              tube([(0, .4, 1.5), *TL[1:]], [.50, .43, .33, .24, .16, .08], 18, 5)], voxel=.045, smooth=5, tris=5200)
+              tube([(0, .4, 1.5), *TL[1:]], [.46, .36, .26, .18, .12, .07], 18, 5)], voxel=.045, smooth=5, tris=4300)
 m.add(dough(trunk, noir(.3, 3.2, scale=.15)), bones=['hips', 'waist', 'chest', *neck, *tail], power=6)
 BP = [(0, .06, 1.22), (0, -.02, 1.62), (0, -.10, 2.05), (0, -.32, 2.50), (0, -.36, 2.92), (0, -.30, 3.28), (0, -.40, 3.58)]
 m.add(cake_belly(BP, [.24, .33, .36, .40, .36, .25, .15], 10, flat=.66), bones=['hips', 'waist', 'chest', *neck], power=6)
@@ -64,11 +64,11 @@ def place(gs, at, axis, bone, mirror=False, face=(0, -1, 0)):
 SA = np.array((.78, .04, .62))
 SA /= np.linalg.norm(SA)
 S0 = np.array((.84, .06, 2.76))
-place(storey(.66, .38, 8, seed=3, deep=(.05, .24), width=.17), S0, SA, 'chest', True)
-place(storey(.44, .28, 6, (BERRY, BLOOD, '#ff7a98'), 5, (.03, .13), .22, 34), S0 + SA * .36, SA, 'chest', True)
-hp = S0 + SA * .61
+place(storey(.58, .36, 8, seed=3, deep=(.05, .24), width=.17), S0, SA, 'chest', True)
+place(storey(.37, .26, 6, (BERRY, BLOOD, '#ff7a98'), 5, (.03, .13), .22, 34), S0 + SA * .34, SA, 'chest', True)
+hp = S0 + SA * .57
 m.add(horn([hp - SA * .05, hp + SA * .22 + (.02, .02, .06), hp + SA * .46 + (.02, .14, .26), hp + SA * .52 + (-.02, .34, .62)], [.20, .165, .10, 0], (.10,), section=star(5, .16, 4), twist=120), 'chest', mirror=True)
-for i, (k, R, h) in enumerate(((0, .60, .28), (1, .49, .26), (2, .38, .24))):
+for i, (k, R, h) in enumerate(((0, .60, .26), (1, .45, .24), (2, .33, .22))):
     a, b = np.array(TL[k]), np.array(TL[k + 1])
     d = (b - a) / np.linalg.norm(b - a)
     place(storey(R, h, 9 - i, (PINK, DEEP, '#ffc6de') if i != 1 else (BERRY, BLOOD, '#ff7a98'), 7 + i, (.03, .12), .16, 44 - 6 * i), a + d * (.40 if k == 0 else .30), -d, tail[k], face=(0, 0, 1))
@@ -82,7 +82,6 @@ for i, (k, w, h) in enumerate(((2, .20, .34), (1, .27, .40), (0, .36, .50))):
 
 # ---- the head: a wedge under a brow like a blade
 H = lambda x, y, z: tuple(HEAD + (x, y, z))
-first = len(m.parts)
 sk = skull([(.30, .17, .16, .02, -.10, 2, 2), (.14, .27, .27, .04, -.10, 2.2, 3), (-.08, .30, .31, .04, -.06, 2.4, 5), (-.34, .235, .235, .02, -.05, 2.6, 6),
             (-.62, .165, .155, .01, -.05, 2.6, 6), (-.88, .135, .125, .01, -.05, 2.4, 6), (-1.04, .085, .07, .0, -.045, 2, 4)])
 
@@ -123,12 +122,6 @@ m.add(horn([H(.085, -.62, .125), H(.185, -.38, .222), H(.275, -.10, .262), H(.40
 m.add(horn([H(.13, .16, .22), H(.24, .42, .50), H(.32, .80, .74), H(.34, 1.12, 1.12), H(.24, 1.24, 1.62)], [.115, .115, .085, .05, 0], (.09, .20), section=star(5, .18, 4), twist=260), 'head', mirror=True)       # the great horns: pulled chocolate
 m.add(horn([H(.23, .04, -.06), H(.36, .28, -.08), H(.46, .56, -.02), H(.50, .84, .14)], [(.075, .05), (.075, .045), (.05, .03), (0, 0)], (.12,)), 'head', mirror=True)
 m.add(horn([H(.12, -.02, -.24), H(.15, .14, -.36), H(.14, .36, -.44)], [.055, .045, 0]), 'jaw', mirror=True)
-
-for p_ in m.parts[first:]:                                                     # a head that reads from the table
-    p_.v = HEAD + (p_.v - HEAD) * 1.16
-# the collar: one more tier, piped with cream, open to the neck
-for g in storey(.47, .20, 9, seed=11, deep=(.02, .10), width=.17, seg=44):
-    m.add(g.aim((0, .05, 2.92), (0, -.10, 1), (0, -1, 0)), 'chest')
 
 # ---- wings of glass
 glass_wing(m, ['wing1.L', 'wing2.L'], ROOT, ELB, TIPS, (.55, .62, 2.05), dips=.17, rows=4, ribs=(.10, .062), claw_=.42)
@@ -184,8 +177,8 @@ for i in range(3):
         q.grad('#8a0a30', '#ff7a9c', 'z', 0, h * k * .9, .95, .85)
         w = q if w is None else w + q
     m.add(w.move(0, -2.5 - 1.5 * i, 0).use('fx'), f'fx_wave{i + 1}')
-burst(m, 'fx_burst', (0, -6.0, 1.2), 14, 1.45, .12, (BERRY, '#ff7a9c', PINK))
-doily(m, 'fx_ward', (0, -2.0, 1.9), 2.0, '#ff9ab8', n=20)
+burst(m, 'fx_burst', (0, -6.0, 1.2), 10, 1.45, .12, (BERRY, '#ff7a9c', PINK))
+doily(m, 'fx_ward', (0, -2.0, 1.9), 2.0, '#ff9ab8', n=16)
 
 # ---- moves
 DZ = f_.sole
@@ -233,5 +226,7 @@ m.clip('summon', 68, {0: cake_, 15: cake_, 33: call(0), 41: call(6), 49: call(0)
 for i, g in enumerate(m.parts) if '--count' in sys.argv else ():
     print('PART', i, g.mat, sum(len(f) - 2 for f in g.f), np.round(g.v.mean(0), 1))
 
+shrink(m, .845)                                                          # at most six metres from wing to wing
+
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.36, fov=40, shift=(.02, -.035)))
+    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.20, fov=40, shift=(.03, -.01)))

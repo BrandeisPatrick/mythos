@@ -392,4 +392,4 @@ dn = merge(sp([(2, 0, 4), (24, 0, 8), (34, 0, 10), (16, 0, 0), (0, 0, 0)]), both
 loose(m, 'defeat', 60, {10: merge(sp(N_(-12)), W_(20, 14), {'head': (16, 0, 0), 'jaw': (34, 0, 0)}), 26: merge(dn, {'cr': dict(loc=(.1, 0, .06))}), 29: merge(dn, {'hips': dict(loc=(0, 0, -.57)), 'cr': dict(loc=(.2, .02, .04), rot=(0, 8, 2))}), 36: dn, 60: dn})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=-30, pitch=-7, zoom=1.42, fov=42))
+    m.finish(card=dict(clip='idle', frame=0, yaw=-30, pitch=-7, zoom=1.32, fov=42, shift=(-.075, 0)))

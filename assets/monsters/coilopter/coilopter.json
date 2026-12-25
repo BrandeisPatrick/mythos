@@ -9,39 +9,39 @@
   "atk": 1600,
   "defense": 1700,
   "range": "melee",
-  "reach": 3.5,
+  "reach": 4.0,
   "lore": "The loaders use it to lift what no crane can grip. It has never dropped a crate, though it has declined to put some of them down.",
   "model": "coilopter.glb",
   "art": "coilopter_art.png",
-  "tris": 22632,
-  "bones": 37,
+  "tris": 28744,
+  "bones": 19,
   "size": [
-    1.66,
-    2.08,
-    1.33
+    4.11,
+    3.82,
+    1.6
   ],
   "min": [
-    -0.83,
-    -1.27,
-    -0.02
+    -2.06,
+    -1.76,
+    0.95
   ],
   "max": [
-    0.83,
-    0.8,
-    1.31
+    2.06,
+    2.06,
+    2.55
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.333,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 0.933
+      "hit": 1.033
     },
     "defend": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
         0.3,
@@ -49,11 +49,11 @@
       ]
     },
     "summon": {
-      "seconds": 1.9,
+      "seconds": 2.067,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.467,
+      "seconds": 1.533,
       "loop": false
     }
   },

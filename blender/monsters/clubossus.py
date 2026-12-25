@@ -7,7 +7,7 @@ from kitchen import *
 
 m = Monster('clubossus', 'Clubossus, the Whole Feast', deck='Kitchen', role='recipe', needs=['loafric', 'emmentail', 'tomatoad', 'porkullis'], attribute='LIGHT', type='Beast', level=8,
             atk=3100, defense=2700, accent='#ff8a1e', range='melee', reach=4.2,
-            lore='Four called for him and all four were in him. While the pick stands he cannot fall apart; so nobody asked what happens when he draws it.')
+            lore='Four called for him and all four were in him. While the cleaver stands he cannot fall apart; so nobody asked what happens when it is drawn.')
 Z = dict(low=.34, leaf=.93, p1=.98, c1=1.30, core=1.38, p2=1.58, c2=1.90, tom=1.95, bac=2.09, leaf2=2.17, top=2.28)
 m.bone('root', (0, 0, 0), (0, 0, .3))
 m.bone('hips', (0, 0, .5), (0, 0, .8), 'root')

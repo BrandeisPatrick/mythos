@@ -333,3 +333,55 @@ def bolts(t, a, b, r=.018, on=1.):
     """One round bolt at a = b = 0 (arrays may repeat)."""
     q = np.hypot(a, b)
     t.paint('#7f9cc0', t.soft(r - q) * on).raise_(.004, t.soft(r - q, .004) * on).paint('#0a1220', t.soft(.004 - np.abs(q - r)) * on)
+
+
+def box_y(ps, bevel=.045, seg=3, step=.12, x=0.):
+    """A straight housing with cut corners along y: ps = [((y, z), (half width, half height)), ...]; it has rows close enough to carry light and shade."""
+    path, size = [], []
+    for (p, q), (p1, q1) in zip(ps[:-1], ps[1:]):
+        n = max(1, int(abs(p1[0] - p[0]) / step))
+        for k in range(n):
+            t = k / n
+            path.append(A(*p) * (1 - t) + A(*p1) * t); size.append(A(*q) * (1 - t) + A(*q1) * t)
+    path.append(A(*ps[-1][0])); size.append(A(*ps[-1][1]))
+    round_ = [(sx, sz, np.radians(a0 + q)) for sx, sz, a0 in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)) for q in np.linspace(0, 90, seg + 1)]
+    rows = []
+    for (y, z), (w, h) in zip(path, size):
+        b = min(bevel, w * .8, h * .8)
+        rows.append(np.array([(x + sx * (w - b) + b * np.cos(a), y, z + sz * (h - b) + b * np.sin(a)) for sx, sz, a in round_]))
+    s0 = np.sign(path[0][0] - path[1][0])
+    lid = lambda r, d: [r.mean(0) + (r - r.mean(0)) * .93 + A(0, d * .5, 0), r.mean(0) + (r - r.mean(0)) * .80 + A(0, d, 0)]
+    a, b = lid(rows[0], s0 * .02), lid(rows[-1], -s0 * .02)
+    rows = [a[1], a[0], *rows, *b]
+    k = len(round_)
+    f = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(len(rows) - 1) for j in range(k)]
+    f += [tuple(range(k))[::-1], tuple((len(rows) - 1) * k + j for j in range(k))]
+    return outward(Geo(np.vstack(rows), f, sharp=50))
+
+
+def outward(g):
+    """Turns the faces of a closed form to the outside."""
+    v = g.v - g.v.mean(0)
+    if sum(np.dot(v[q[0]], np.cross(v[q[j]], v[q[j + 1]])) for q in g.f for j in range(1, len(q) - 1)) < 0:
+        g.f = [q[::-1] for q in g.f]
+    g.p0 = g.v.copy()
+    return g
+
+
+def turned_on(prof, at, d, seg=56, sharp=40, step=.10):
+    """A turned part: prof = [(way along d, radius), ...] from `at`. Painter: t.z along it, t.x t.y across."""
+    P = [prof[0]]
+    for (y0, r0), (y1, r1) in zip(prof[:-1], prof[1:]):
+        n = max(1, int(np.hypot(y1 - y0, r1 - r0) / step))
+        P += [(y0 + (y1 - y0) * i / n, r0 + (r1 - r0) * i / n) for i in range(1, n + 1)]
+    g = outward(lathe([(max(r, 0), y) for y, r in P], seg, 1, sharp))
+    return g.aim(at, d, (0, -1, 0) if abs(unit(d)[1]) < .9 else (0, 0, 1))
+
+
+def about(axis, deg):
+    """A turn round any axis, as the angles a pose wants."""
+    return tuple(np.degrees(Quaternion(Vector(unit(axis)), np.radians(deg)).to_euler('XYZ')))
+
+
+GUNMETAL = [(-1, '#0a0f1a'), (0, '#1a2536'), (.6, '#3b4f6c'), (1, '#8197b4')]
+plain_ = lambda g: g.use('metal').surface('smooth').paint('#1b2b44')

@@ -459,8 +459,27 @@ def chrome(t):
 BRASS = [(0, '#3a200c'), (.30, '#8a5a20'), (.58, '#cf9a3c'), (.80, '#f4d27a'), (1, '#fff3c4')]
 COPPER = [(0, '#3a140c'), (.32, '#8a3c1e'), (.60, '#cc7040'), (.82, '#f0a878'), (1, '#ffe0c0')]
 IRON = [(0, '#0b0c0f'), (.42, '#1b1e24'), (.72, '#363c46'), (1, '#767f8c')]
-GUN = [(0, '#080b10'), (.42, '#151b25'), (.72, '#2a3546'), (1, '#66768c')]
-NAVY = [(0, '#04060c'), (.40, '#0a1020'), (.72, '#1a2742'), (1, '#4a6288')]
+# The whole flying fleet hangs on two values. Change them here (or try one with RACER_LIGHT=... RACER_HULL=...) and build all eight again.
+LIGHT = os.environ.get('RACER_LIGHT', '#7fdcff')                                 # the one light: turbines, canopy, edges, flames
+HULL = os.environ.get('RACER_HULL', '#1a2742')                                   # the lacquer, in its middle tone
+
+
+def _shift(col, new, ref):
+    """A shade that was mixed for the tone `ref`, moved over to the tone `new`: hue turned, saturation and lightness kept in proportion."""
+    if new.lower() == ref:
+        return col
+    import colorsys
+    rd = lambda h: colorsys.rgb_to_hls(*[int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+    (h, l, q), (hn, ln, qn), (hr, lr, qr) = rd(col), rd(new), rd(ref)
+    g = math.log(ln) / math.log(lr)                                             # white stays white, black stays black
+    c = colorsys.hls_to_rgb((h + hn - hr) % 1, l ** g if l > 0 else 0, min(1, q * qn / max(qr, 1e-3)))
+    return '#' + ''.join(f'{round(255 * v):02x}' for v in c)
+
+
+lit = lambda col: _shift(col, LIGHT, '#7fdcff')
+hull = lambda col: _shift(col, HULL, '#1a2742')
+GUN = [(0, hull('#080b10')), (.42, hull('#151b25')), (.72, hull('#2a3546')), (1, hull('#66768c'))]
+NAVY = [(0, hull('#04060c')), (.40, hull('#0a1020')), (.72, hull('#1a2742')), (1, hull('#4a6288'))]
 OX = [(0, '#1e0406'), (.40, '#4c0c10'), (.74, '#8a1c1c'), (1, '#d25a48')]
 
 
@@ -903,6 +922,8 @@ class Car(Monster):
         b = s.bone('jet_' + tag, a, a + r * L, bone or 'hips')
         L *= 1.35                                                             # three veils one in the other: a pale core, soft at the rim, clear at the end
         for r1, l1, c0, c1, al in ((1.25, 1., '#4fd8ee', CYAN0, .22), (.92, .80, CYAN, '#4fd8ee', .34), (.55, .58, '#ffffff', CYAN, .75)):
+            if getattr(s, 'tint', False):                                       # the fleet's flames follow its light
+                c0, c1 = lit(c0), lit(c1)
             g = lathe([(w * r1 * r, L * l1 * z) for r, z in ((.86, 0), (1, .10), (.98, .28), (.80, .55), (.45, .82), (.0, 1.))], 16, 2, 180)
             k = np.clip(g.v[:, 2] / (L * l1), 0, 1)
             g.col[:, :3] = mix(c0, c1, k)
@@ -1121,3 +1142,157 @@ def smoke_out(K, bones, f0, drift, life=16, lag=1.2, size=1.):
 def spark_out(K, sp, f0, far=.9, life=11, drop=.5):
     for i, (b, d) in enumerate(sp):
         show(K, b, (f0, .2, d * 0), (f0 + 3, 1, d * far * .55), (f0 + life * .6, .8, d * far * .9 - A(0, 0, drop * .3)), (f0 + life, 0, d * far - A(0, 0, drop)))
+
+
+# ================================================================ the fleet: flying racers of navy and gunmetal, one light (first of them: monopard)
+ICE, ICE1, DEEP = lit('#7fdcff'), lit('#e6fbff'), lit('#0c5c92')
+
+
+def fan_light(t, r0, blades, a=0, b=1, u=2, core=.27, twist=.60):
+    """Turbine blades of light about an axis: dark near the hub, bright at the rim. a, b: the axes of its plane."""
+    P = (t.x, t.y, t.z); r, w_ = np.hypot(P[a], P[b]) / r0, np.arctan2(P[b], P[a])
+    w = np.abs(((w_ / (2 * math.pi) * blades + r * twist) % 1) - .5) * 2
+    t.paint(t.ramp(np.clip(1.0 - w, 0, 1) * smoothstep(r, core * .6, .95), [(0, lit('#04121e')), (.35, DEEP), (.70, ICE), (1, ICE1)]))
+    t.paint('#03070d', smoothstep(w, .70, .82) * smoothstep(r, core * .9, core * 1.1)); t.paint('#ffffff', t.band(r, .97, .05))
+    t.paint('#0a0e14', t.soft(core - r, .01)); t.paint(ICE, t.band(r, core * .74, .035))
+
+
+def light_edge(t, V, line, w=.022, inn=.035):
+    """A thin line of light just behind a leading edge."""
+    d = _away(V.u, V.v, [line])
+    t.paint('#02050a', t.soft(inn + w * 1.4 - d)); t.paint(ICE, t.band(d, inn, w)); t.paint(ICE1, t.band(d, inn, w * .35))
+    return d
+
+
+class Flyer(Car):
+    """A flying racer. rings sit on the hubs FL FR (yf, track[0], info_h[0]) and RL RR (yr, track[1], info_h[1]); lean: how a pair is turned (left side)."""
+
+    def __init__(s, slug, name, lean=((30, 20, 0), (30, 20, 0)), **k):
+        k.setdefault('pitch', 5); k.setdefault('rise', .42); k.setdefault('wide', (.1, .1)); k.setdefault('knee', (.05, .05)); k.setdefault('accent', ICE)
+        super().__init__(slug, name, fly=True, **k)
+        s.tilt = [tuple(q) for q in lean]
+        s.high = k.get('info_h') or s.R
+        s.cloud, s.cardfx, s.tint = (lit('#7f98b4'), lit('#e8f6ff')), True, True
+        s.jets = []
+
+    def fuselage(s, w, top, bot, chine, y0, y1, seams=(), steel=None, line=None, num=None, team=None, marks=(), nose=None, tail=(.05, 4., .86), ny=76, bones=('hips', 'chest', 'head'), sec=None, dorsal=0., paint=None):
+        """The hull: crisp sections over the curves w, top, bot, chine of y; a line of light along the chine from line[0] to line[1]; num, team: (y, z, height)."""
+        def cut(y):
+            a, z, b, m = w(y), top(y), bot(y), chine(y)
+            return creased([(0, b), (a * .42, b + (m - b) * .04), (a * .90, m - (m - b) * .28), (a * 1.06, m), (a * .92, m + (z - m) * .16), (a * .56, z - (z - m) * .16), (a * .20, z), (0, z)], .022)
+        g = s.shell(sec or cut, y0, y1, ny, nose=nose, tail=tail, res=1, sharp=40)
+        line = line or (y0 + .6, y1 - .15)
+
+        def skin(t):
+            coat(t, NAVY); y, z, x = t.y, t.z, np.abs(t.x); m = chine(y); side = view(t, 'side'); fl = smoothstep(np.abs(t.n[:, 0]), .1, .3)
+            coat(t, GUN, t.soft(m - z, .004)); coat(t, GUN, smoothstep(t.n[:, 2], .15, .4) * t.soft(w(y) * .50 - x) * t.soft(dorsal - y))
+            if steel is not None:
+                coat(t, IRON, t.soft(steel - y, .004)); t.paint('#dfeaf2', t.soft(y0 + .28 - y, .01))
+            for q in seams:
+                seam(t, t.band(y, q, .012))
+            if marks:
+                seam(t, side.ink([list(q) for q in marks], .012))
+            dots(t, y, z - (m - .055), .16, .009, smoothstep(np.abs(t.n[:, 0]), .3, .5) * t.soft(y - line[0]), '#9fb4c8')
+            q = np.maximum(fl, 0)
+            t.paint('#02050a', t.band(z, m + .020, .046) * q * t.soft(y - line[0] + .05)); t.paint(t.ramp((y - line[0]) / (line[1] - line[0]), [(0, ICE1), (.5, ICE), (1, lit('#38a8e0'))]), t.band(z, m + .020, .022) * q * t.soft(y - line[0]) * t.soft(line[1] - y))
+            if num:
+                t.paint(ICE1, side.text(s.number, num[:2], num[2], num[2] * .62, .17))
+            if team:
+                t.paint('#8aa0b8', side.text(TEAM, team[:2], team[2], team[2] * .76, .17))
+            if paint:
+                paint(t)
+        s.put(g, bones=list(bones), paint=skin)
+        s.top = top
+        return g
+
+    def canopy(s, w, z, y0, y1, bows=(), bones=('hips', 'chest'), base=None):
+        """The core of light: a glazed drop on the back of the hull."""
+        b_ = base or s.top
+        g = s.shell(lambda y: [(w(y) * 1.05, b_(y) - .10), (w(y), b_(y) + (z(y) - b_(y)) * .30), (w(y) * .66, b_(y) + (z(y) - b_(y)) * .80), (0, z(y))], y0, y1, 30, nose=(.05, 2., b_(y0)), tail=(.05, 2., b_(y1)), res=4, sharp=180)
+
+        def fn(t):
+            k = (t.z - b_(t.y)) / np.maximum(z(t.y) - b_(t.y), .02); u = t.y - y0
+            t.paint(t.ramp(k, [(-.1, '#ffffff'), (.04, ICE1), (.22, ICE), (.55, lit('#1c86c4')), (1, lit('#08223e'))]))
+            t.light(.5, t.band(u + t.z * .8, .9 * (y1 - y0) * .55 + .95, .07) + t.band(u + t.z * .8, .9 * (y1 - y0) * .55 + 1.09, .025), '#ffffff')
+            for q in bows:
+                t.paint('#04070c', t.band(t.y, q, .030))
+        s.put(g.use('glow:' + ICE), bones=list(bones), paint=fn)
+
+    def blade(s, le, te, th, bone='hips', plane='top', seams=(), gun=None, num=None, w=.022, inn=.035, n=16, both=True):
+        """A wing or fin with a line of light behind its leading edge. Give the left one; both=True makes its mirror image. plane: the sheet it is drawn on (top, side, front)."""
+        ax = dict(top=(0, 1), side=(1, 2), front=(0, 2))[plane]
+
+        def fn(t):
+            P = (np.abs(t.x) if both else t.x, t.y, t.z); V = View(t, P[ax[0]], P[ax[1]], np.ones(len(t.x)))
+            coat(t, NAVY)
+            if gun:
+                coat(t, GUN, V.poly(gun))
+            if seams:
+                seam(t, V.ink([list(q) for q in seams], .012))
+            if num:
+                t.paint(ICE1, view(t, 'side').text(s.number, num[:2], num[2], num[2] * .66, .17))
+            q = spline(np.asarray(le, float), 4)
+            light_edge(t, V, [(p[ax[0]], p[ax[1]]) for p in q], w, inn)
+        for q in ((1, -1) if both else (1,)):
+            f = lambda pts: [(p[0] * q, p[1], p[2]) for p in pts]
+            b = bone if isinstance(bone, str) else bone[0 if q > 0 else 1]
+            s.put(sheet(f(le), f(te), th, n), b, paint=fn)
+
+    def lance(s, pts, r, bone, both=True, lit=(.30, .62), tip=.10, res=6):
+        """A long pointed spar: steel at the point, a line of light on its flank."""
+        sec = creased([(0, 1), (.8, .25), (1, 0), (.8, -.25), (0, -1), (-.8, -.25), (-1, 0), (-.8, .25), (0, 1)], .1)[1:-1]
+        y0, y1 = pts[0][1], pts[-1][1]
+
+        def fn(t):
+            k = (t.y - y0) / (y1 - y0)
+            coat(t, NAVY); coat(t, GUN, t.soft(k - .50) * t.soft(.74 - k)); [seam(t, t.band(t.y, y0 + (y1 - y0) * x, .012)) for x in (.28, .50, .74)]
+            coat(t, IRON, t.soft(.28 - k)); t.paint('#dfeaf2', t.soft(tip - k, .02)); t.paint(ICE, t.band(t.n[:, 2], .0, .30) * t.soft(k - lit[0]) * t.soft(lit[1] - k) * (np.abs(t.n[:, 0]) > .5))
+        for q in ((1, -1) if both else (1,)):
+            b = bone if isinstance(bone, str) else bone[0 if q > 0 else 1]
+            s.put(tube([(p[0] * q, p[1], p[2]) for p in pts], r, section=sec, res=res, up=(0, 0, 1), sharp=40), b, paint=fn, mat='bone')
+
+    def hoop(s, n, H=.30, blades=13, plates=6, core=.27, hubcap=True, inner=.74):
+        """The ring on hub n: gunmetal with navy plates, a turbine of light inside."""
+        q, k = SPOTS[n]; R, r0 = s.R[k], s.R[k] * inner
+        T = s.tilt[k]; M = euler(T[0], q * T[1], q * T[2]); e = (s.hub[n] - s.piv - A(0, 0, s.rise)) @ s.Rot + s.piv
+        prof = [(r0, -H * .40), (R * .84, -H * .56), (R * .97, -H * .30), (R * 1.03, 0), (R * .97, H * .34), (R * .84, H * .56), (r0, H * .40), (r0 * .985, 0)]
+        g = ring(0, 1, 48 if R < 1 else 72, section=creased(prof + prof[:1], .02), sharp=40)
+
+        def shell(t):
+            r = np.hypot(t.x, t.y); a = np.arctan2(t.y, t.x); u = np.abs(((a / (2 * math.pi) * plates) % 1) - .5)
+            coat(t, GUN); coat(t, NAVY, t.soft(u - .16, .004) * t.soft(r - R * .80)); seam(t, t.band(u * r, .16 * r, .012) * t.soft(r - R * .78))
+            dots(t, a * R, t.z - H * .22, .14, .009, t.soft(r - R * .9), '#9fb4c8')
+            t.paint('#02050a', t.band(t.z, 0, .055) * t.soft(r - R * .9)); t.paint(ICE, t.band(t.z, 0, .024) * t.soft(r - R * .9)); t.paint(ICE, t.soft(r0 * 1.03 - r))
+        c_ = r0 * core
+        d = lathe([(0, H * .55), (c_ * .6, H * .30), (c_, H * .12), (r0 * 1.01, H * .02), (r0 * 1.01, -H * .02), (c_, -H * .12), (c_ * .6, -H * .30), (0, -H * .55)] if hubcap else [(0, H * .02), (r0 * 1.01, H * .02), (r0 * 1.01, -H * .02), (0, -H * .02)], 30 if R < 1 else 48, 1, 60)
+        for part, fn, bn, mt in ((g, shell, f'hub{n}', 'bone'), (d, lambda t: fan_light(t, r0, blades, core=core), f'wheel{n}', 'glow:' + ICE)):
+            part.p0 = part.v.copy(); part.v = s.at(part.v @ M.T + e); part.use(mt)
+            if mt == 'bone':
+                part.surface('smooth').tile('leather', plain=True)
+            s.add(part.brush(fn), bn)
+        return e, M
+
+    def gunpipe(s, pts, r, bone='hips', both=True):
+        """A dark intake tube with a ring of light at its mouth."""
+        y0 = pts[0][1]
+        for q in ((1, -1) if both else (1,)):
+            s.put(tube([(p[0] * q, p[1], p[2]) for p in pts], r, sides=16, res=5, cap='flat', sharp=60).use('metal'), bone,
+                  paint=lambda t: (coat(t, IRON), [seam(t, t.band(t.y, y0 + d, .014)) for d in (.32, .97, 1.62)], t.paint('#020305', t.soft(y0 + .02 - t.y, .006)), t.paint(ICE, t.band(t.y, y0 + .08, .016))))
+
+    def bell(s, tag, at, R, L=.62, bone='hips', flame=1.5, both=False):
+        """An engine bell of dark steel, heat colours at its lip, and its flame."""
+        f = R / .43; x0, y0, z0 = at
+        for q in ((1, -1) if both else (1,)):
+            g = lathe([(.30 * f, 0), (.40 * f, L * .08), (.43 * f, L * .35), (.40 * f, L * .74), (.34 * f, L), (.31 * f, L), (.33 * f, L * .65), (.26 * f, L * .20), (0, L * .16)], 32, 2, 50).rot(x=-90).move(x0 * q, y0, z0)
+
+            def fn(t, q=q):
+                x, z = t.x - x0 * q, t.z - z0; r, a, k = np.hypot(x, z), np.arctan2(z, x), (t.y - y0) / L
+                coat(t, IRON); seam(t, t.stripes(a, 2 * math.pi / 18, .12) * t.soft(k - .36))
+                t.paint(t.ramp((k - .40) / .6, [(0, '#2a2f3a'), (.5, '#5a4a68'), (.8, '#7a5a44'), (1, '#b08a64')]), .5 * smoothstep(k, .40, .5)); t.paint(ICE, t.band(k * L, L * .22, .022))
+                t.paint(t.ramp(r / (.33 * f), [(0, '#ffffff'), (.6, ICE), (1, DEEP)]), t.soft(.325 * f - r) * t.soft(k - .06))
+            s.put(g.use('metal'), bone, paint=fn)
+            s.jets.append(s.plasma(tag + ('' if not both else 'LR'[q < 0]), (x0 * q, y0 + L * .87, z0), (0, 1, .02), flame, R * .63, bone=bone))
+
+    def fx_set(s, end, **k):
+        k.setdefault('R', .26); k.setdefault('back', 2); k.setdefault('dust', 5); k.setdefault('wall', 6); k.setdefault('arc', 1.7)
+        s.effects(end, cols=(lit('#1c86c4'), ICE, ICE1, '#ffffff'), **k)

@@ -4,53 +4,52 @@
   "deck": "Sports",
   "role": "medium",
   "attribute": "EARTH",
-  "type": "Beast",
+  "type": "Machine",
   "level": 6,
   "atk": 2500,
   "defense": 1700,
-  "accent": "#f47b20",
-  "range": "melee",
-  "reach": 3.7,
-  "lore": "There was a line here once, painted white from end to end. He was told not to cross it. He has kept a piece of it on his horn.",
+  "accent": "#ffd27a",
+  "range": "ranged",
+  "lore": "There was a line here once, painted white from end to end. The gun was set down behind it and given one ball. Nobody has found the line since, or the ball.",
   "model": "blitzhorn.glb",
   "art": "blitzhorn_art.png",
-  "tris": 33672,
-  "bones": 23,
+  "tris": 26870,
+  "bones": 14,
   "size": [
-    1.84,
-    4.76,
-    2.09
+    1.99,
+    4.69,
+    2.76
   ],
   "min": [
-    -0.97,
-    -2.35,
-    0.0
+    -0.99,
+    -2.18,
+    -0.0
   ],
   "max": [
-    0.86,
-    2.42,
-    2.1
+    0.99,
+    2.51,
+    2.76
   ],
   "clips": {
     "idle": {
-      "seconds": 2.533,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 3.0,
       "loop": false,
-      "hit": 0.8
+      "hit": 1.333
     },
     "defend": {
-      "seconds": 1.867,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.267,
-        1.4
+        0.4,
+        1.467
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 2.8,
       "loop": false
     }
   },

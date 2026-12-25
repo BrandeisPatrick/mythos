@@ -20,8 +20,8 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 | murarin | bastion | 6 | 1900 / 2900 | cobalt, black | **the owner calls it cool: keep** (built with `hero.py`) |
 | aurorin (cover) | final | 8 | 3000 / 2500 | ivory, night blue | new: tall and calm in a long closed coat, a blade longer than he is; dawn in rings of light painted on the cape |
 | cinderin (cover) | ember, ranged | 5 | 2200 / 1700 | wine red, old gold | new: a hooded archer in a long coat, a bow taller than he is; embers painted on the hem |
-| masquerin | the hero | 4 | 1600 / 1400 | white, black | first version, waits for the owner's word on the covers |
-| galerin | swift | 5 | 2300 / 1500 | lime, black | first version, waits |
+| masquerin | the hero | 4 | 1600 / 1400 | ivory, black | new: slim, one cloak over one shoulder, a banner taller than he is |
+| galerin | swift | 5 | 2300 / 1500 | night violet, mint | new: two fans as wide as he is tall, a pleated skirt to the ankles |
 | alarin | wing | 6 | 2400 / 1900 | snow, midnight blue | new: great wings folded like a cloak, they close to a bud in defence and open to fly |
 
 **What the owner's answers mean for this deck** (`_JUDGE.md`). One bold idea for each hero, a closed outline, a long coat or cape, one huge weapon, a calm stance, two colours. More plates and blades alone did not help: the armoured round of 25 December (commit 98b621d) was "meh".
