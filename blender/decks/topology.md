@@ -22,9 +22,9 @@ Helm white (trefyrn, nodurath) or violet (catenyx, ampulvora). Another version o
 **Second layer:** three overlapping white plates over the back of the neck (`lames`), each ending in a point; matt scales on the dark side of the chest. **Light in the lines:** the bank of the stream is a thin inlay that is really lit (`seam`).
 
 **Ranks.** Small: shorter snout; a body of 2 m, about 27,000 to 34,000 triangles. Medium: mostly a white helm; 3 m, 35,000 to 39,000. Boss: broad head, a second, wide pair of horns, one big thing of its own
-(nodurath the ball of light in its heart, open to both players, ampulvora the lit throat); 39,000 to 50,000. All of them under 40 loose pieces.
+(nodurath the ball of light in its heart, open to both players, ampulvora the rings of light where the bottle goes through itself); 39,000 to 50,000. All of them under 40 loose pieces.
 
-**On the head:** new head: only swept horns, nothing on top (trefyrn a third horn, nodurath a crown of four). First head: torulon horns closed to a ring, sellaphyr a saddle for a collar, bitorvane a crest with two holes, strophane a ribbon with half a twist.
+**On the head:** new head: only swept horns, nothing on top (nodurath a crown of four). First head: torulon horns closed to a ring, sellaphyr a saddle for a collar, bitorvane a crest with two holes, strophane a ribbon with half a twist.
 
 **On the table.** Both players look down at 58 degrees, so the rings and knots lie back and only neck and head rise from them.
 
@@ -37,9 +37,11 @@ Helm white (trefyrn, nodurath) or violet (catenyx, ampulvora). Another version o
 | sellaphyr | Enneper's minimal surface as wings | 4 | 1800 / 1200 | fast flyer |
 | bitorvane | Surface of genus two round a lemniscate | 5 | 2000 / 2500 | shield with two holes |
 | strophane | Moebius band: one side, one edge | 5 | 2200 / 1700 | turns things over |
-| trefyrn | Trefoil knot | 6 | 2400 / 1900 | striker |
-| ampulvora | Klein bottle: swallows itself | 7 | 2600 / 2800 | boss, devours |
+| trefyrn | Trefoil knot, slim and upright; its loops are scythes, in the blow it rolls like a saw | 6 | 2400 / 1900 | striker |
+| ampulvora | Klein bottle, huge and clear, the dragon a shadow inside; he strikes out of its foot | 7 | 2600 / 2800 | boss, devours |
 | nodurath | Figure-eight knot, the great knot | 8 | 3100 / 2400 | boss, striker |
+
+**Glass without transparency** (ampulvora): two shells of the kind `glow` whose faces look inwards, so that only the far wall is drawn: the inner one dark violet, the outer one 2.6 cm larger and bright, seen only as a rim. The dragon stands before the far wall and nothing has to be sorted. `tools/sheet.mjs` draws an ink shell round such parts and shows them black; look at them in the game itself (`tools/qa.mjs only=ampulvora`).
 
 Cover monsters: nodurath and trefyrn. All are new; none replaces an older monster.
 
