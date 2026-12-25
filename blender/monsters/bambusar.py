@@ -8,7 +8,6 @@ from garden import *
 
 m = Monster('bambusar', 'Bambusar, Lance of the Whispering Grove', deck='Garden', role='medium', attribute='WIND', type='Plant', level=6, atk=2400, defense=1700, accent='#d9e87a',
             range='melee', reach=4.0, lore='He grew a hand every night and listened to the wind every day. When the storm had broken all the old trees of the valley he was still bowing, and then he stood up.')
-H0, H1, H2, H3 = '#5a3350', '#a8784e', '#e6cd96', '#f7ecc4'                 # the husk: violet root, straw, cream
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('hips', (0, .62, 1.42), (0, .18, 1.46), 'root')
 m.bone('chest', (0, .14, 1.46), (0, -.40, 1.54), 'hips')
@@ -26,48 +25,6 @@ A = Actor(m, arms=(), legs=('L', 'R', 'fL', 'fR'))
 A.pole0 = {'fL': (0, 1, 0), 'fR': (0, 1, 0)}
 
 
-def culm(path, r, nodes, res=9, sides=20, cap='flat', flare=1.13):
-    """Joints of bamboo along a path; nodes: shares of the length where a node sits. Returns the part and its nodes in metres."""
-    P = spline(path, 12)
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-    L = d[-1]
-    z = set(np.linspace(0, L, 14))
-    for n in nodes:
-        z |= {n * L + o for o in (-.034, -.018, -.007, .0, .012, .024, .040) if 0 < n * L + o < L}
-    z = np.array(sorted(z))
-    rr = np.interp(z, np.linspace(0, L, len(np.atleast_1d(r))), r) if not np.isscalar(r) else np.full(len(z), r)
-    k = np.ones(len(z))
-    for n in nodes:
-        e = z - n * L
-        k *= 1 + (flare - 1) * np.exp(-(e / .016) ** 2) + .05 * np.exp(-((e - .024) / .012) ** 2)
-    g = tube(np.stack([np.interp(z, d, P[:, i]) for i in range(3)], 1), rr * k, sides, 1, cap=cap, sharp=50)
-    return g, [n * L for n in nodes]
-
-
-def culmart(nodes, stripe=0., dark=0., cut=None, extra=None):
-    def fn(t):
-        a = np.arctan2(t.y, t.x)
-        t.paint(G2)
-        ns = [-9] + list(nodes) + [99]
-        for lo_, hi_ in zip(ns[:-1], ns[1:]):                                # each joint runs from yellow green above its node to deep green
-            on = (t.z >= lo_) & (t.z < hi_)
-            q = (t.z - max(lo_, 0)) / max(min(hi_, t.z.max()) - max(lo_, 0), .05)
-            t.paint(t.ramp(q, [(0, '#8cc54a'), (.25, G2), (.75, '#388f35'), (1, G1)]), on * 1.)
-        f = np.abs((a * 22 / (2 * pi)) % 1 - .5) * 2
-        t.shade(.14, smoothstep(f, .4, 1), G0)
-        fl = t.noise(.05, 7, 2, on=(np.cos(a) * .3, np.sin(a) * .3, t.z), stretch=(1, 1, 9))
-        t.shade(.24, smoothstep(fl, .3, .9), G0)
-        s = np.abs(np.angle(np.exp(1j * (a - .6))))                          # the pale groove above every branch
-        t.paint('#d9dc6a', t.soft(.17 - s, .03) * .85).shade(.5, t.band(s, .19, .035, .01), G0).raise_(-.006, t.soft(.17 - s, .05))
-        for n in nodes:
-            e = t.z - n
-            t.paint('#eef5df', smoothstep(e, -.085, -.018) * (e < -.004) * .85)          # the white bloom below the node
-            t.paint('#5b3a2a', t.band(e, -.001, .013, .003)).paint('#c9d873', t.band(e, .024, .016, .004) * .8)
-            t.shade(.4, t.band(e, .010, .009, .003), G0)
-        t.shade(.5, smoothstep(t.hollow, .3, .95), G0).light(.18, smoothstep(t.n[:, 2], .5, .95), '#f4ffc0')
-        if extra:
-            extra(t)
-    return fn
 
 
 def put(path, r, nodes, bones, **k):
@@ -190,26 +147,12 @@ for q, n in LEG:
 
 
 # ---- the husks over shoulders and flanks
-def husk(L, W):
-    base = leafart(L, W, 'parallel', (H0, H1, H2), vein=H3, under=H3, pairs=6, vw=.008, rim=None, mid=.0, quilt=.30)
-
-    def fn(t):
-        base(t)
-        q = t.z / L
-        s, _ = t.spots(.055, .012, 5, on=(t.x, t.z, t.z * 0), vary=.8)
-        t.paint(H0, s * smoothstep(-q, -.75, -.1) * (t.y > 0) * .75)
-        t.paint(H0, smoothstep(-q, -.12, 0) * .8).paint(G2, smoothstep(q, .82, .95) * .9)       # the green blade at its tip
-    return fn
-
-
-HS = lambda t: (.72 + .28 * np.sin(pi * np.clip(t, 0, 1) ** .7)) * np.maximum(1 - (np.maximum(t - .52, 0) / .48) ** 1.7, 0) ** .8
 for q, n in LEG:
     for (x, y, z), (x2, y2, z2), L, W, b in (((.06, -.30, 1.86), (.36, -.34, 1.60), .86, .62, 'leg1.f' + n), ((.05, .56, 1.80), (.36, .58, 1.52), .80, .58, 'leg1.' + n)):
         p, p2 = A_(q * x, y, z), A_(q * x2, y2, z2)
         m.add(strip([p, p * .45 + p2 * .55 + A_(q * .03, 0, .09), p2, p2 + A_(q * .05, .05, -.46)], UP + A_(q * .6, 0, 0), W, HS, cup=-2.2, thick=.022, n=13, k=11).brush(husk(L, W)), b)
 
 # ---- mane and tail
-BL = lambda L, W: leafart(L, W, 'parallel', (G0, G1, G3), vein=PALE2, pairs=3, vw=.007, rim=None, mid=.016, stripe=None)
 
 
 def fan(p, z, y, specs, W, bone, prefix, bend=.30, lag=0):

@@ -1,55 +1,56 @@
 {
   "slug": "verdantis",
   "name": "Verdantis, Verdict of the Old Forest",
-  "attribute": "EARTH",
-  "type": "Plant",
   "deck": "Garden",
   "role": "fusion",
+  "attribute": "EARTH",
+  "type": "Plant",
   "level": 7,
   "atk": 2900,
   "defense": 2800,
-  "range": "ranged",
   "accent": "#ffc83a",
-  "lore": "When the last knight of the garden laid her sword against the last tree, neither of them fell. What rose in their place has not yet decided whether the kingdoms may stay.",
+  "range": "ranged",
+  "reach": 6.0,
+  "lore": "The stag would not bow and the serpent would not let go. In the spring there was one stem where there had been two, and it has not yet decided whether the kingdoms may stay.",
   "model": "verdantis.glb",
   "art": "verdantis_art.png",
-  "tris": 118777,
-  "bones": 109,
+  "tris": 54074,
+  "bones": 98,
   "size": [
-    3.35,
-    2.76,
-    3.96
+    3.17,
+    3.36,
+    4.68
   ],
   "min": [
-    -1.73,
-    -0.66,
+    -1.54,
+    -1.18,
     -0.0
   ],
   "max": [
-    1.62,
-    2.1,
-    3.96
+    1.63,
+    2.17,
+    4.68
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.733,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.933,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.4
     },
     "defend": {
       "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.567,
-        1.6
+        0.467,
+        1.767
       ]
     },
     "summon": {
-      "seconds": 2.1,
+      "seconds": 2.6,
       "loop": false
     }
   },

@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('gravelope', 'Gravelope, Leaper of the Loose Stones', yf=-.98, yr=.98, track=(.92, .92), R=(.27, .27), wide=(.20, .20), pitch=22, rise=.86, hoof=True, number='14',
+c = Car('gravelope', 'Gravelope, Leaper of the Loose Stones', yf=-.98, yr=.98, track=(.92, .92), R=(.27, .27), wide=(.20, .20), pitch=22, rise=.86, hoof=True, number='12',
         head=-.75, hip=((.56, -.80, .40), (.42, .98, .60)), knee=(.26, .36), attribute='EARTH', level=4, atk=1700, defense=1400, reach=3.4,
         lore='Between two bends it touches the ground only to be polite. The herd it runs with is a cloud of dust that has not settled for years.')
 ww = cv((-1.62, .62), (-1.35, .76), (-.90, .90), (-.4, .78), (.35, .56), (.95, .70), (1.35, .64), (1.52, .56))
