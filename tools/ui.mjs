@@ -18,7 +18,7 @@ for (const size of o.sizes.split(',')) {
   try {
     if (want('load')) { await c.route('**/*.glb', (r) => setTimeout(() => r.continue().catch(() => {}), 2500)); await p.goto(`${s.url}/index.html`, { waitUntil: 'commit' }); await shot('load', 900); await c.unroute('**/*.glb'); }
     await load(); await p.evaluate(([d]) => game.take(d), [o.deck]);
-    if (want('home')) { await p.waitForFunction(() => game.world.field[1][2]?.m); await shot('home', 1800); }
+    if (want('home')) { await p.waitForFunction(() => document.querySelector('#shot figure:last-child img.on')); await shot('home', 700); }
     if (want('home_tech')) { await p.evaluate(() => game.take('Tech')); await shot('home_tech', 1500); await p.evaluate(([d]) => game.take(d), [o.deck]); }
     if (want('tour')) { await p.evaluate(() => { localStorage['mythos-won'] = '{"Dragon":1,"Fish":2,"Tech":1}'; }); await p.click('#rival'); await shot('tour'); await show('tour', false); }
     if (want('choice')) { await p.click('#all'); await shot('choice'); await show('choice', false); }

@@ -675,7 +675,7 @@ function offer() {
   const b = $('again'); if (pal && gone) $('why').textContent = gone; b.disabled = pal && !!link && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = !link ? 'New link' : wish[0] ? 'Waiting' : 'Rematch';
   if (pal && link && d.winner !== null && wish[0] && wish[1]) { const seed = (Math.imul(d.seed, 48271) + 11) >>> 1; link.fresh(seed); begin(names[ME], names[1 - ME], seed, ME); }
 }
-const star = (n) => fused[n].findLast((c) => HEAD[c.slug]) ?? decks[n].at(-1); // the monster a deck shows itself with: its largest, or a fused one whose portrait is set (HEAD)
+
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.choice = true; d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
 function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
@@ -686,11 +686,12 @@ function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // mov
   open(greet); if (end) { for (const p of [0, 1]) wish[p === ME ? 0 : 1] = moves[p].some(([m]) => m.a === 'again'); over(end.p, end.why); }
 }
 // Everything both decks can bring onto the table, in the order of its need: a duel does not begin before all of it is on this device.
+const soil = (n) => [{ url: `assets/grounds/${n}/ground.glb`, size: 1.2e6 }, { url: `assets/grounds/${n}/ground.json`, plain: true, size: 500 }, { url: `assets/grounds/${n}/sky.webp`, pic: true }];
 function goods() {
   const all = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]), own = all.filter((c) => c.type === 'monster').map((c) => c.slug), l = [], G = [...new Set(names.map(place_))]; for (const p of [0, 1]) if (names[p] === 'Undead') own.push(...d.servants(p).map((c) => c.slug));
   const beasts = [...new Set([...coming(), ...own])].map((x) => d.cards[x]).filter((c) => c?.web), spells = [0, 1].flatMap((p) => [...d.side[p].hand, ...d.side[p].deck].filter((c) => c.type !== 'monster').map((c) => [c.kind, names[p]]));
   for (const c of beasts) l.push({ url: `${BASE}${c.slug}/${c.web}`, mark: c.mark, size: c.bytes ?? 1e6 });
-  for (const n of G) { l.push({ url: `assets/grounds/${n}/ground.glb`, size: 1.2e6 }, { url: `assets/grounds/${n}/ground.json`, plain: true, size: 500 }, { url: `assets/grounds/${n}/sky.webp`, pic: true }); }
+  for (const n of G) l.push(...soil(n));
   for (const c of beasts) l.push({ url: paintingOf(c) || `${BASE}${c.slug}/${c.card}`, pic: true, size: 3e4 }); // one picture for the card, the portrait and the log
   for (const [kind, deck] of spells) l.push({ url: drawn(kind, deck) ? artOf(kind, deck) : emblemOf(deck), pic: true });
   for (const n of new Set(names)) l.push({ url: `assets/props/relic_${fileOf(n)}.glb`, plain: true, size: 15e4 }, { url: `assets/graves/${fileOf(n)}.glb`, plain: true, size: 2e5 });
@@ -700,7 +701,7 @@ function goods() {
 let larder = 0;
 function lay_in() {
   clearTimeout(larder); if (navigator.connection?.saveData) return; const a = chosen, b = (asked ? caller?.deck : rivalry) ?? a, still = () => document.body.classList.contains('choosing') && a === chosen && b === ((asked ? caller?.deck : rivalry) ?? a);
-  larder = setTimeout(() => { if (still()) stock([a, b].filter((n) => decks[n]).flatMap((n) => [...decks[n], ...fused[n]]).map((c) => ({ url: `${BASE}${c.slug}/${c.web}`, mark: c.mark, size: c.bytes ?? 1e6 })), still); }, 2500);
+  larder = setTimeout(() => { if (still()) stock([...soil(place_(a)), ...[a, b].filter((n) => decks[n]).flatMap((n) => [...decks[n], ...fused[n]]).map((c) => ({ url: `${BASE}${c.slug}/${c.web}`, mark: c.mark, size: c.bytes ?? 1e6 }))], still); }, 2500);
 }
 // Before the first card: both decks, each as a painting, a tip, and a line that fills while everything is brought. It goes on by itself when all is here, never before.
 let tipped = Math.floor(Math.random() * 99);
@@ -774,7 +775,7 @@ async function fetching() {
 const back_ = () => { try { localStorage.removeItem(LEFT_); } catch {} };
 function open(greet) {
   try { localStorage.removeItem(LEFT_); } catch {}
-  unstand(); if (begun) window.load?.out();
+  if (begun) window.load?.out();
   $('side').before($('info')); held.clear(); look = null; $('pile').classList.remove('elect'); $('pile').hidden = $('log').hidden = true; tense(); document.body.classList.remove('choosing'); dye(document.body, names[ME]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
   if (fast) { sound.load(); sound.music(names[ME]); } else { const own = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]).filter((c) => c.type === 'monster').map((c) => c.slug); for (const p of [0, 1]) if (names[p] === 'Undead') own.push(...d.servants(p).map((c) => c.slug)); world.keep(own, names); fetching(); }
@@ -802,11 +803,11 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden
 function choose() {
   game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
   $('pile').classList.remove('elect'); sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; if (saved) chosen = saved.names[0]; $('tour').hidden = $('choice').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
-  $('decks').replaceChildren(...Object.keys(decks).map((name) => {
-    const b = el('button', 'pick'); b.dataset.deck = name; face_(name, b); const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.src = `assets/scenes/tile_${name.toLowerCase()}.webp`; b.append(im, el('b', '', titleOf(name))); b.onclick = () => { $('choice').hidden = true; take(name); $('play').focus({ preventScroll: true }); };
+  const back = $('choice').querySelector('.shut'); $('decks').replaceChildren(...Object.keys(decks).map((name) => {
+    const b = el('button', 'pick'); b.dataset.deck = name; face_(name, b); const im = new Image(); im.alt = ''; firstShot.then(() => { im.src = `assets/scenes/tile_${name.toLowerCase()}.webp`; }); b.append(im, el('b', '', titleOf(name))); b.onclick = () => { $('choice').hidden = true; take(name); $('play').focus({ preventScroll: true }); };
     return b;
-  }));
-  take(decks[chosen] ? chosen : Object.keys(decks)[0], true); knock(); if (!fast) world.run();
+  }), back);
+  if (d) world.reset(); world.stop(); take(decks[chosen] ? chosen : Object.keys(decks)[0], true); knock();
 }
 // A deck's boss looks out of a small frame; e carries the deck's colours.
 function face_(name, e) {
@@ -840,14 +841,14 @@ const onward = (by) => { const l = Object.keys(decks); take(l[(l.indexOf(chosen)
 $('prev').onclick = () => onward(-1); $('next').onclick = () => onward(1);
 { let from = null; $('start').addEventListener('pointerdown', (e) => { from = e.target.closest('button') ? null : [e.clientX, e.clientY]; }); $('start').addEventListener('pointerup', (e) => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) > 48 && Math.abs(x) > 1.6 * Math.abs(y)) onward(x < 0 ? 1 : -1); }); }
 $('rival').onclick = () => { if (!asked) tour(); };
-// The start page: the chosen deck's boss stands live on its home ground, its plan beside it.
+// The start page: the chosen deck's painting, its name and its plan.
 let chosen = ''; try { chosen = localStorage['mythos-deck'] ?? ''; } catch {} const newcomer = !chosen;
 function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
-  const l = $('decks'); const left = stored()?.names[0]; for (const b of l.children) { b.setAttribute('aria-pressed', b.dataset.deck === name); const w = b.dataset.deck === left; b.classList.toggle('waits', w); b.setAttribute('aria-label', titleOf(b.dataset.deck) + (w ? ', a duel is waiting' : '')); } // a duel that was left waits at its deck
+  const left = stored()?.names[0]; for (const b of $('decks').querySelectorAll('.pick')) { b.setAttribute('aria-pressed', b.dataset.deck === name); const w = b.dataset.deck === left; b.classList.toggle('waits', w); b.setAttribute('aria-label', titleOf(b.dataset.deck) + (w ? ', a duel is waiting' : '')); } // a duel that was left waits at its deck
   dye($('start'), name); dye(document.body, name); fill(name);
   $('ask').textContent = titleOf(name); $('way').textContent = STYLES[name].way; if (!first) { const o = stored(); saved = o?.names[0] === name ? o : null; rivalry = saved?.names[1] ?? null; } label();
-  ground(name); pose(); hue(name);
+  shoot(name); hue(name);
 }
 // The name as large as the sheet allows: how wide it is, in its own letter size.
 const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `800 100px "Alegreya SC"`; $('ask').style.setProperty('--long', (ruler.measureText(titleOf(word)).width / 100 + 0.04).toFixed(3)); };
@@ -859,24 +860,13 @@ function label() {
   $('play').textContent = stale ? 'New link' : !asked && saved ? 'Continue' : 'Duel'; $('friend').textContent = asked ? 'Not now' : 'Play a friend'; document.body.classList.toggle('invited', !!asked);
   const e = $('guest'), say = stale || (caller ? 'Your friend is waiting for you' : caller === null ? 'Your friend is not here yet' : 'A friend invites you'); e.hidden = !asked; e.classList.toggle('here', !!caller && !stale); if (e.textContent !== say) e.textContent = say; versus();
 }
-// The monster stands in the room that the words and the decks leave free.
-function pose() {
-  if (fast || !decks[chosen]) return; // the page may change its size before the decks are there
-  const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), W = innerWidth, H = innerHeight;
-  const room = W > H ? [H * 0.1, W * 0.1, H * 0.1, Math.min(W * 0.5, Math.max(hero.right, at('launch').right) + 24)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.1, Math.min(H * 0.5, H - hero.top + 14), W * 0.1];
-  standIn(star(chosen), room, world.show(star(chosen), room));
-}
-const CUT = new Set(['ashkarion']); // pictures whose left side ends in a straight cut: they stand flush at an edge, where that is no fault
-// On a slow connection the boss's picture stands where he will stand, until he does.
-let stand = null;
-const unstand = () => { const e = stand; stand = null; if (e) { e.style.opacity = 0; setTimeout(() => e.remove(), 400); } };
-function standIn(c, [t, r, b, l], there) {
-  const flush = CUT.has(c.slug); if (flush) l = innerWidth > innerHeight ? $('launch').getBoundingClientRect().right : 0;
-  const place = (e) => { e.style.inset = `${t + (innerHeight - t - b) * 0.12}px ${r}px ${b}px ${l}px`; e.style.width = `${innerWidth - l - r}px`; e.style.height = `${(innerHeight - t - b) * 0.88}px`; };
-  if (stand?.slug === c.slug) return place(stand); unstand(); if (!c.card || world.stands(c.slug)) return;
-  const e = stand = new Image(); e.slug = c.slug; e.alt = ''; e.style.cssText = `position:absolute;object-fit:contain;object-position:${flush ? 0 : 50}% 100%;opacity:0;transition:opacity .35s;pointer-events:none`; place(e); $('view').after(e);
-  setTimeout(() => { if (stand !== e) return; e.onload = () => { if (stand === e) e.style.opacity = 1; }; e.src = `${BASE}${c.slug}/${c.card}`; }, 300);
-  there.then(() => { if (stand === e) unstand(); });
+// The page of a deck is its painting. The small one of the list stands in until the large one is here; the two next to it are fetched ahead, so that the arrows never wait.
+let painted, seen1 = 0; const firstShot = new Promise((ok) => { painted = ok; }), shotOf = (n) => `assets/scenes/${n.toLowerCase()}.webp`;
+function shoot(name) {
+  const box = $('shot'), f = el('figure'), im = new Image(), here = () => f.dataset.deck === chosen; if (box.lastChild?.dataset.deck === name) return; f.dataset.deck = name; f.style.backgroundImage = `url(assets/scenes/tile_${name.toLowerCase()}.webp)`; im.alt = ''; box.append(f);
+  const on = () => { if (f.classList.contains('on')) return; f.classList.add('on'); for (const x of box.children) if (x !== f && [...box.children].indexOf(x) < [...box.children].indexOf(f)) setTimeout(() => x.remove(), 600); };
+  const done = () => { seen1 = 1; on(); painted(); if (!here() || navigator.connection?.saveData) return; const l = Object.keys(decks), i = l.indexOf(name); for (const by of [1, -1]) new Image().src = shotOf(l[(i + by + l.length) % l.length]); };
+  im.onload = () => { f.append(im); requestAnimationFrame(() => im.classList.add('on')); done(); }; im.onerror = done; im.src = shotOf(name); setTimeout(on, 250);
 }
 $('play').onclick = () => { if (stale) return invite(); if (asked) return room(chosen); if (saved && restore()) return; begin(chosen, rivalry ?? nextRival(), undefined, 0, true); };
 $('friend').onclick = () => { if (!asked) return invite(); asked = ''; used(); knock(); };
@@ -1067,7 +1057,7 @@ function fit() {
   if (innerWidth > 1000 && !flat) world.resize([24, 170, hand - 6, 260]); else if (wide) { const side = Math.round(Math.min(186, innerWidth * 0.2)); world.resize([8, side, hand - 4, side]); } else world.resize([top + 6, 6, hand + $('low').offsetHeight - 4, 6]);
   settle(); room4();
 }
-addEventListener('resize', () => { if (document.body.classList.contains('choosing')) { world.resize(); pose(); } else if (d) fit(); });
+addEventListener('resize', () => { if (d && !document.body.classList.contains('choosing')) fit(); });
 
 // An unfinished duel against the computer survives a reload. Kept twice: in this tab, so that another one cannot take it away, and for the next visit, where the last one to move counts.
 const KEEP = ['ask', 'chain', 'side', 'turn', 'player', 'phase', 'winner', 'ids', 'studied', 'rolls'], SAVE = 'mythos-duel-6', LEFT_ = 'mythos-left', tab = Math.random().toString(36).slice(2), places = [() => sessionStorage, () => localStorage];
@@ -1091,9 +1081,9 @@ function restore() {
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
 cards = (await res.json()).filter((c) => c.web).map(knit); world.known(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra && c.role !== 'token' && c.role !== 'form'); fused[n] = l.filter((c) => c.extra); } }
-window.load?.watch(() => world.progress);
+const home = () => document.body.classList.contains('choosing'); window.load?.watch(() => (home() ? 0.5 + 0.5 * seen1 : world.progress));
 if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (gone_home() || !restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
 if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { get later() { return later; }, log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
 begun = true; online().catch(() => {}); // here already when somebody taps: a phone opens its sharing sheet only within the touch
-export const { ready } = world, missing = () => world.missing; // when the first whole picture is drawn
+export const ready = Promise.race([world.ready, firstShot]), missing = () => !home() && world.missing; // when the first whole picture is there: the painting of a deck, or the table of a duel that goes on
