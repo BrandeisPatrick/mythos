@@ -107,7 +107,8 @@ class Hound(Monster):
 
 TRIS = 106000
 m = Hound('cairnhound', 'Cairnhound, Warden of the Barrow', deck='Undead', attribute='DARK', type='Beast', level=4, role='small', atk=1800, defense=1000, accent='#6dffc6', range='melee', reach=4.0,
-          lore='The king under the hill took his gold with him, and his horses, and one dog. The gold is gone and the horses are dust. The dog has not yet been told to stop.')
+          lore='The king under the hill took his gold with him, and his horses, and one dog. '
+               'Robbers have come for the gold ever since, and have always met the dog first.')
 J0, J1, J2, J3, J4 = '#0f312b', '#2a6a5c', '#5fae98', '#9ad6c3', '#d5f3e8'         # old jade, dark to light
 H0, H1 = '#28594d', '#5a9f8d'                                                        # the hide under it
 M0, M1, M2 = '#3c6632', '#5f9446', '#9cc76a'                                         # moss

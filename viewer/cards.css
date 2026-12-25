@@ -100,6 +100,6 @@
   .card .num{left:3.500%;top:2.600%;width:27%;font-size:calc(var(--w)*.18)}.card.ace .num{left:7%;top:5%;width:23%}
   .card .nums{left:3.5%;right:3.5%;bottom:2.6%;height:16.500%;font-size:calc(var(--w)*.202);letter-spacing:-.01em}.card .nums em::before{display:none}.card .nums em+em{color:#4a5070;font-weight:500}.card .nums em+em.up{color:#0b6b3c}
   .card .brief{display:flex;flex-wrap:nowrap;left:3.5%;right:3.5%;bottom:2.6%;height:16.500%;padding:0;font-size:calc(var(--w)*.19)}.card .brief .w{white-space:nowrap;letter-spacing:-.025em}
-  .card .brief:has(.w+.s){font-size:calc(var(--w)*.172);gap:0 .22em}.card.able .brief{bottom:20.5%;height:13%;left:6%;right:6%;font-size:calc(var(--w)*.166);gap:0 .13em;letter-spacing:-.02em}
+  .card .brief:has(.w+.s){font-size:calc(var(--w)*.164);gap:0 .2em}.card.able .brief{bottom:20.5%;height:13%;left:6%;right:6%;font-size:calc(var(--w)*.166);gap:0 .13em;letter-spacing:-.02em}.card.able .brief:has(.w+.s){font-size:calc(var(--w)*.155);gap:0 .16em}
 }
 @media(prefers-reduced-motion:reduce){.card:is(.ace,.own)::after{animation:none}}

@@ -9,8 +9,8 @@ from human import Form, _helm_shape
 
 m = Human('galaxira', 'Galaxira, Scroll-Shooter Pilot', H=1.95, build='f', deck='Arcade', role='small', attribute='WIND', type='Machine Pilot', level=4,
           atk=1700, defense=1300, accent='#35d0f2', range='ranged',
-          lore='The war she was built for scrolled past long ago, and no one told her that it was won. '
-               'She still flies the last level every night, and nothing behind her has ever remained standing.')
+          lore='She learned to steer by the gaps between the shots, and there are fewer gaps each year. '
+               'What follows her is not a squadron; it is the wreckage, still trying to keep up.')
 m.budget = 120000
 _ring = ring
 ring = lambda R, r, seg=32, sides=6: (lambda g: (setattr(g, 'sharp', 180), g)[1])(_ring(R, r, max(16, int(seg * .8)), 5 if r < .022 * m.U else sides))

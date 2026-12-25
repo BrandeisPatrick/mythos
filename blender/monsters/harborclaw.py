@@ -1,4 +1,4 @@
-"""Harborclaw, Lighthouse Hermit: a deep blue hermit crab whose spiral shell has grown up into a striped lighthouse.
+"""Harbourclaw, Lighthouse Hermit: a deep blue hermit crab whose spiral shell has grown up into a striped lighthouse.
 
 A crab is made of hard pieces, so every piece rides on one bone; only the feelers bend. `Shell` gives the smooth forms of the
 crab, `patch` lays stripes on any surface (the whorls and the tower), and `Mech` writes the clips itself, one key a frame:
@@ -635,7 +635,7 @@ class Mech(Monster):
         return P.d(p).inverted() if p else Matrix.Identity(4)
 
 
-m = Mech('harborclaw', 'Harborclaw, Lighthouse Hermit', deck='Fish', attribute='WATER', type='Aqua', level=6, atk=2000, defense=2800,
+m = Mech('harborclaw', 'Harbourclaw, Lighthouse Hermit', deck='Fish', attribute='WATER', type='Aqua', level=6, atk=2000, defense=2800,
          accent='#ffc93a', range='ranged', lore='Sailors steered by its lamp for a hundred years before one of them noticed that the coast had moved. '
          'It has never lost a ship, though it has kept a few.')
 

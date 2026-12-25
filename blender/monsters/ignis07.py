@@ -1,4 +1,4 @@
-"""Ignis-07, Siege Frame: a reverse-jointed artillery mech in white and light grey over a graphite frame.
+"""Fornax-07, Siege Frame: a reverse-jointed artillery mech in white and light grey over a graphite frame.
 
 Nothing here is soft: every shell, ram, lid, barrel and finger rides on one bone. The armour is made of `Shell`s: few big
 smooth forms through rounded cross-sections, one closed skin each, with engraved lines, soft insets and light strips on them.
@@ -759,7 +759,7 @@ class Mech(Monster):
         return P.d(p).inverted() if p else Matrix.Identity(4)
 
 
-m = Mech('ignis07', 'Ignis-07, Siege Frame', deck='Tech', attribute='FIRE', type='Machine', level=7, atk=2700, defense=2500,
+m = Mech('ignis07', 'Fornax-07, Siege Frame', deck='Tech', attribute='FIRE', type='Machine', level=7, atk=2700, defense=2500,
          accent='#ff7a1a', range='ranged', lore='Six walls fell before it learned to knock. '
          'The seventh city opened its gates at the sound of the turbine alone.')
 
