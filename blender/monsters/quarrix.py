@@ -34,7 +34,7 @@ ft = dict(r=.105, L=.17, claw_l=.15, spread=30, back=False, cl=(E['deep'], E['k0
 beast(m, SP, SR, [TAIL[2], TAIL[1], TAIL[0], 'hips', 'chest', 'neck', 'neck'],
       [dict(name='h', pts=HL, r=[(.24, .28), (.24, .28), (.185, .20), (.155, .17), (.125, .125), (.12, .12)], foot=ft, n=(1, -.2, .3), scales=9),
        dict(name='f', pts=FL_, r=[(.24, .25), (.23, .24), (.180, .18), (.150, .155), (.125, .125), (.12, .12)], foot=ft, n=(1, -.2, .3), scales=9)],
-      lambda sk: hide(sk, E, glove=(E['deep'], .62), over=stone, keep=.40), scales=14, tris=10500, voxel=.030, extra=[ball((.20, .22, .20), 14, 10).move(q * .30, -.26, .84) for q in (1, -1)])
+      lambda sk: hide(sk, E, glove=(E['deep'], .62), over=stone, keep=.40), scales=14, tris=8600, voxel=.030, extra=[ball((.20, .22, .20), 14, 10).move(q * .30, -.26, .84) for q in (1, -1)])
 
 
 def face(t, x, f, z):
@@ -45,7 +45,7 @@ def face(t, x, f, z):
     t.shade(.5, sm(y, .06, .02) * sm(ax, .26, .18) * (t.n @ fr.z > 0), '#3a0418').paint(E['k2'], w).raise_(-.008, w)
 
 
-head(m, fr, el=E, wide=1.34, high=1.06, snout=1.24, over=face, brow=1.35, tris=4200)
+head(m, fr, el=E, wide=1.34, high=1.06, snout=1.24, over=face, brow=1.35, tris=3500)
 BH = horn((E['deep'], '#7a4a30', IV1, IV2), 4)
 for q in (1, -1):
     m.add(curve_horn([fr(q * .25, -.10, .20), fr(q * .42, -.24, .32), fr(q * .52, -.44, .50), fr(q * .50, -.60, .72)], .090 * fr.k, 12, 6).brush(BH), 'head')
@@ -62,7 +62,7 @@ m.stance({'head': (3, 0, 5), 'neck': (0, 0, 5), TAIL[0]: (0, 0, -6), TAIL[1]: (0
 SOFT = [dict(bones=TAIL, w=.42, gain=.6, amp=2.0, axis=(0, 0, 1), most=24)]
 IC = (E['k3'], E['k2'], E['k1'])
 for i in range(4):
-    fx_shards(m, f'fx_s{i}', IC, 6, .42 + .10 * i, .70 + .28 * i, 30 + i)
+    fx_shards(m, f'fx_s{i}', IC, 5, .42 + .10 * i, .70 + .28 * i, 30 + i)
 fx_ring(m, 'fx_ring', IC, 1.0)
 for i in range(5):
     fx_shards(m, f'fx_w{i}', IC, 5, .34, .95 + .22 * (i in (1, 3)) + .40 * (i == 2), 40 + i, lean=.25)
