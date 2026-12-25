@@ -716,6 +716,98 @@ def bloom(m, A, base, axis, n, tilt, L, W, art, group, bone, shape='petal', cup=
     return names
 
 
+# ---------------------------------------------------------------- bamboo and sunflower: shared by the cobra, the stag and their fusion
+H0, H1, H2, H3 = '#5a3350', '#a8784e', '#e6cd96', '#f7ecc4'                 # the husk: violet root, straw, cream
+
+
+def culm(path, r, nodes, res=9, sides=20, cap='flat', flare=1.13):
+    """Joints of bamboo along a path; nodes: shares of the length where a node sits. Returns the part and its nodes in metres."""
+    P = spline(path, 12)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    L = d[-1]
+    z = set(np.linspace(0, L, 14))
+    for n in nodes:
+        z |= {n * L + o for o in (-.034, -.018, -.007, .0, .012, .024, .040) if 0 < n * L + o < L}
+    z = np.array(sorted(z))
+    rr = np.interp(z, np.linspace(0, L, len(np.atleast_1d(r))), r) if not np.isscalar(r) else np.full(len(z), r)
+    k = np.ones(len(z))
+    for n in nodes:
+        e = z - n * L
+        k *= 1 + (flare - 1) * np.exp(-(e / .016) ** 2) + .05 * np.exp(-((e - .024) / .012) ** 2)
+    g = tube(np.stack([np.interp(z, d, P[:, i]) for i in range(3)], 1), rr * k, sides, 1, cap=cap, sharp=50)
+    return g, [n * L for n in nodes]
+
+
+def culmart(nodes, stripe=0., dark=0., cut=None, extra=None):
+    def fn(t):
+        a = np.arctan2(t.y, t.x)
+        t.paint(G2)
+        ns = [-9] + list(nodes) + [99]
+        for lo_, hi_ in zip(ns[:-1], ns[1:]):                                # each joint runs from yellow green above its node to deep green
+            on = (t.z >= lo_) & (t.z < hi_)
+            q = (t.z - max(lo_, 0)) / max(min(hi_, t.z.max()) - max(lo_, 0), .05)
+            t.paint(t.ramp(q, [(0, '#8cc54a'), (.25, G2), (.75, '#388f35'), (1, G1)]), on * 1.)
+        f = np.abs((a * 22 / (2 * pi)) % 1 - .5) * 2
+        t.shade(.14, smoothstep(f, .4, 1), G0)
+        fl = t.noise(.05, 7, 2, on=(np.cos(a) * .3, np.sin(a) * .3, t.z), stretch=(1, 1, 9))
+        t.shade(.24, smoothstep(fl, .3, .9), G0)
+        s = np.abs(np.angle(np.exp(1j * (a - .6))))                          # the pale groove above every branch
+        t.paint('#d9dc6a', t.soft(.17 - s, .03) * .85).shade(.5, t.band(s, .19, .035, .01), G0).raise_(-.006, t.soft(.17 - s, .05))
+        for n in nodes:
+            e = t.z - n
+            t.paint('#eef5df', smoothstep(e, -.085, -.018) * (e < -.004) * .85)          # the white bloom below the node
+            t.paint('#5b3a2a', t.band(e, -.001, .013, .003)).paint('#c9d873', t.band(e, .024, .016, .004) * .8)
+            t.shade(.4, t.band(e, .010, .009, .003), G0)
+        t.shade(.5, smoothstep(t.hollow, .3, .95), G0).light(.18, smoothstep(t.n[:, 2], .5, .95), '#f4ffc0')
+        if extra:
+            extra(t)
+    return fn
+
+
+def husk(L, W):
+    base = leafart(L, W, 'parallel', (H0, H1, H2), vein=H3, under=H3, pairs=6, vw=.008, rim=None, mid=.0, quilt=.30)
+
+    def fn(t):
+        base(t)
+        q = t.z / L
+        s, _ = t.spots(.055, .012, 5, on=(t.x, t.z, t.z * 0), vary=.8)
+        t.paint(H0, s * smoothstep(-q, -.75, -.1) * (t.y > 0) * .75)
+        t.paint(H0, smoothstep(-q, -.12, 0) * .8).paint(G2, smoothstep(q, .82, .95) * .9)       # the green blade at its tip
+    return fn
+
+
+HS = lambda t: (.72 + .28 * np.sin(pi * np.clip(t, 0, 1) ** .7)) * np.maximum(1 - (np.maximum(t - .52, 0) / .48) ** 1.7, 0) ** .8
+BL = lambda L, W: leafart(L, W, 'parallel', (G0, G1, G3), vein=PALE2, pairs=3, vw=.007, rim=None, mid=.016, stripe=None)
+
+
+def florets(R, seat=None):
+    """The disc of a sunflower: florets on Vogel's spiral, green behind. seat(t, front) paints what lies on it."""
+    def discart(t):
+        r, a = np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
+        back = t.soft(-.02 - t.z, .004)
+        # florets on Vogel's spiral: the nearest of the points r = c sqrt(n), a = n * 137.5 degrees
+        c = R / math.sqrt(420)
+        n0 = (r / c) ** 2
+        best, idn, bd = np.full(len(r), 9., np.float32), np.zeros(len(r)), 0
+        base = np.floor(n0)
+        for k in range(-46, 47):
+            n = np.maximum(base + k, 0)
+            pr, pa = c * np.sqrt(n + .5), n * 2.399963
+            d = np.sqrt(np.maximum(r * r + pr * pr - 2 * r * pr * np.cos(a - pa), 0))
+            on = d < best
+            best, idn = np.where(on, d, best), np.where(on, n, idn)
+        q = r / R
+        t.paint(t.ramp(q, [(0, '#5d7a1e'), (.22, '#6b4a14'), (.45, '#3a1c0c'), (.70, '#53270b'), (.84, '#b8650c'), (1, '#ffb921')]))
+        dome_ = 1 - smoothstep(best / c, .35, .95)
+        t.shade(.65, 1 - dome_, '#230d08').light(.42, smoothstep(dome_, .75, 1) * (.35 + .65 * smoothstep(q, .1, .9)), '#ffd978').raise_(.011, dome_ * (1 - back))
+        if seat:
+            seat(t, 1 - back)
+        t.paint(t.ramp(r, [(0, G2), (.16, G1), (.30, G2)]), back)
+        v = np.abs((a / (2 * pi) * 13) % 1 - .5)
+        t.shade(.4, smoothstep(v, .3, .5) * back, G0)
+    return discart
+
+
 CORE = ['hips', 'chest', 'neck', 'head', 'arm1.L', 'arm2.L', 'hand.L', 'arm1.R', 'arm2.R', 'hand.R', 'leg1.L', 'leg2.L', 'foot.L', 'leg1.R', 'leg2.R', 'foot.R']
 
 
