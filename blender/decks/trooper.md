@@ -22,7 +22,7 @@ The next points describe the soldiers' look, which only meteorn still wears; the
 | salvard | 11 | 4, small, ranged | dropship | two fans as wide as a room, one box between them | the medic |
 | ordnar | 40 | 5, medium, ranged | siege gun | one barrel twice as long as everything under it, between two steel sickles that turn into its shield | the rocket battery |
 | arcwright | 47 | 5, medium, ranged | coil tower on tracks | a copper coil under a great ring | the arc trooper |
-| vexillor | 09 | 6, medium, melee | drop pod, planted in a crater | a beam into the sky out of four narrow claws; in attack it comes down on the enemy | the command crawler |
+| vexillor | 09 | 6, medium, ranged | drop pod, planted in a crater | a beam into the sky out of four narrow claws; in attack it comes down on the enemy | the command crawler |
 | meteorn | 01 | 7, boss, melee | champion, falls in a capsule | giant shoulders, hammer, two drop engines | stays, the only soldier |
 | bastigon | 70 | 8, boss, ranged | siege tank on tracks | rail gun as long as the hull, light between its rails | the walking keep |
 
