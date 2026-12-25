@@ -13,22 +13,22 @@
   "lore": "When the duchess entered the seventh gate, the castle rose and curtsied. Since then the table has been laid every night, and no guest has been seen to leave.",
   "model": "confectra.glb",
   "art": "confectra_art.png",
-  "tris": 57074,
+  "tris": 46306,
   "bones": 16,
   "size": [
     3.21,
-    3.21,
-    4.4
+    3.84,
+    4.89
   ],
   "min": [
     -1.6,
-    -1.6,
-    -0.03
+    -2.24,
+    -0.06
   ],
   "max": [
     1.6,
     1.6,
-    4.37
+    4.83
   ],
   "clips": {
     "idle": {

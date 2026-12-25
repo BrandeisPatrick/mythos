@@ -12,22 +12,22 @@
   "lore": "Farmers beat their drums for rain and Shenlao beats back. Whatever the pearl in its claw has counted, one spark for every dry field, falls in a single stroke.",
   "model": "shenlao.glb",
   "art": "shenlao_art.png",
-  "tris": 119688,
-  "bones": 140,
+  "tris": 51976,
+  "bones": 46,
   "size": [
-    4.25,
-    3.87,
-    3.33
+    4.45,
+    4.47,
+    4.31
   ],
   "min": [
-    -2.28,
-    -1.93,
+    -2.09,
+    -1.85,
     0.04
   ],
   "max": [
-    1.97,
-    1.94,
-    3.37
+    2.36,
+    2.62,
+    4.36
   ],
   "clips": {
     "idle": {
@@ -35,20 +35,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.267,
       "loop": false,
-      "hit": 1.0
+      "hit": 1.067
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.4,
+        0.5,
         1.533
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false
     }
   },

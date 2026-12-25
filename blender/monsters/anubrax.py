@@ -7,7 +7,7 @@ from egypt import *
 m = Guardian('anubrax', 'Anubrax, Weigher of Hearts', H=3.05, heads=7.3, build='m', deck='Egypt', role='boss', attribute='DARK', type='Beast-Warrior', level=8, atk=2800, defense=2600,
              accent='#ffc63a', range='ranged',
              lore='Every king who raised a pyramid did so in the hope of being overlooked by him. He has never once touched the scales with his thumb, and he remembers each of those who suggested it.')
-m.total = 56000
+m.total = 44000
 m.hands(left=24, right=150, spread=.5)
 U, P, HC, K_ = m.U, m.P, m.HC, m.k
 

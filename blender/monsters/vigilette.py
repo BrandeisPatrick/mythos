@@ -14,7 +14,7 @@ def deck(t):
     vents(t, t.y - .20, t.x - .285, .085, 4, .034, on=(t.x > 0) * 1.)
 
 
-m.put(h, art=livery(win=(-.16, .46, .125, .034, .070), frames=(.10, .30, .44), rails=(.21, .36), mark=(.24, .25), extra=deck,
+m.put(h, art=livery(win=(-.16, .46, .125, .034, .070), frames=(.30,), spine=(-.2, .44, .15, .13), mark=(.24, .25), extra=deck,
                     coatfn=lambda t: t.soft(t.y - .44)))
 m.eye((0, -.25, 1.06), .30, pitch=20, lid=27, low=30, mood=10)
 m.engine((0, .66, 1.09), .17, .46)
@@ -24,18 +24,15 @@ R = .66
 
 
 def band_(t):
-    pearl(t, .1)
     a = t.x / R
-    top = t.soft((.62 - np.abs(a)) * R)
+    pearl(t, .1)
+    t.shade(.62, smoothstep(np.abs(a), 1.2, 3.0), '#8a6aa8')
+    top = t.soft((.95 - np.abs(a)) * R)
     coat(t, top)
     x, y, see = flat(t, 'top')
     number(t, x, y + .29, .16, '01', PEARL_HI, on=see * (t.z > 0))
     for q in (.24, .30):
         t.paint(PEARL_HI, t.band(np.abs(t.x), q, .028) * (t.z > 0))
-    for q in (-2.35, -1.57, -.78, .78, 1.57, 2.35):
-        seam(t, t.band(t.x, q * R, .010))
-    for q in (-2.0, 2.0):
-        hatch(t, t.x - q * R, t.y, .20, .13, on=(t.z > 0) * 1.)
     windows(t, t.x, t.y + .085, .024, .06, on=(t.z < 0) * t.soft(1.5 - np.abs(a)))
     t.light(.5, t.band(t.y, -.125, .02, .01))
 
@@ -44,9 +41,9 @@ m.put(hoop(R, .30, .085, (0, .20, 1.04), tilt=-8), art=band_)
 arm = wing([(.26, .20, 1.05), (.45, .20, 1.045), (.66, .20, 1.04)], [(.10, .12), (.075, .09), (.09, .10)], [.09, .07, .08], tip=0, N=10, K=12)
 m.put(arm, mirror=True, art=bladework(.4, tipcoat=0))
 m.bone('mast', (0, .34, 1.32), (0, .5, 1.75), 'ship')
-mast = wing([(0, .36, 1.28), (0, .47, 1.60), (0, .66, 2.02)], [(.13, .13), (.07, .08), (.035, .04)], [.07, .05, .04], up=(1, 0, 0), tip=.05, N=24, K=10)
-m.put(mast, 'mast', art=bladework(.8, stripes=((.42, .10),), tipcoat=0))
-m.add(ball(.052, 18, 12).move(0, .66, 2.04).use(GLOW).paint('#ffc060'), 'mast')
+mast = wing([(0, .36, 1.28), (0, .45, 1.55), (0, .60, 1.84)], [(.13, .13), (.07, .08), (.035, .04)], [.07, .05, .04], up=(1, 0, 0), tip=.05, N=24, K=10)
+m.put(mast, 'mast', art=bladework(.8, tipcoat=.24))
+m.gun((.33, .02, 1.02), .62, mirror=True)
 
 m.beam('beam', (0, -.52, 1.16), (0, -6.2, 1.45), .13)
 m.halo('ring', (0, -.75, 1.17), .34, w=.12)
@@ -56,8 +53,8 @@ m.bubble((.98, 1.15, .98), (0, .12, 1.05))
 m.stance({'ship': dict(rot=(-4, 0, 0))})
 m.idle(90, 6, .06, {22: {'mast': (6, 0, 0)}, 45: {'mast': (-4, 0, 3)}, 68: {'mast': (5, 0, 0)}})
 m.fly('attack', 66, {
-    12: {'ship': dict(rot=(-14, 26, -22), loc=(.16, .32, .16)), 'mast': (-12, 0, 0)},
-    22: {'ship': dict(rot=(5, -14, 8), loc=(0, .05, .06)), 'mast': (14, 0, 0)},
+    12: {'ship': dict(rot=(-14, 46, -26), loc=(.16, .32, .16)), 'mast': (-12, 0, 0)},
+    22: {'ship': dict(rot=(5, -26, 10), loc=(0, .05, .06)), 'mast': (14, 0, 0)},
     27: {'ship': dict(rot=(4, 0, 0), loc=(0, .02, .02)), 'mast': (-4, 0, 0)},
     31: {'ship': dict(rot=(-3, 0, 0), loc=(0, .20, .04)), 'mast': (-14, 0, 0)},
     46: {'ship': dict(rot=(-2, 3, 0), loc=(0, .14, .03)), 'mast': (4, 0, 0)},

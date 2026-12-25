@@ -12,8 +12,8 @@
   "range": "ranged",
   "model": "hangarde.glb",
   "art": "hangarde_art.png",
-  "tris": 43312,
-  "bones": 19,
+  "tris": 33268,
+  "bones": 21,
   "size": [
     1.52,
     3.8,

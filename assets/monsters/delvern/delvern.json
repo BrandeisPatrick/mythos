@@ -1,0 +1,58 @@
+{
+  "slug": "delvern",
+  "name": "Delvern, Lamp of the Low Road",
+  "deck": "Puppy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ffc65a",
+  "reach": 2.8,
+  "lore": "The mine closed the year the lamps went out, and one lamp disagreed. Whoever is lost under the hill still sees a small light ahead, walking no faster than they can follow.",
+  "range": "melee",
+  "model": "delvern.glb",
+  "art": "delvern_art.png",
+  "tris": 31420,
+  "bones": 35,
+  "size": [
+    0.7,
+    2.63,
+    1.66
+  ],
+  "min": [
+    -0.27,
+    -1.46,
+    0.0
+  ],
+  "max": [
+    0.43,
+    1.18,
+    1.67
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.1
+    }
+  },
+  "_warn": []
+}

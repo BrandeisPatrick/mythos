@@ -12,7 +12,7 @@
   "range": "ranged",
   "model": "velocyne.glb",
   "art": "velocyne_art.png",
-  "tris": 36532,
+  "tris": 25380,
   "bones": 14,
   "size": [
     2.1,

@@ -16,8 +16,8 @@ def build():
     for a0 in (45, 135, 225, 315):
         for i in range(4): G.add(around(block((.045, .070, .022), 1, .008, 1).rot(x=-52).move(C[0], C[1] + 1.03, .492), a0 - 90 + (i - 1.5) * 5.6).paint('#2a2230'), 'satin')
     # portholes: one row of windows all round, fewer behind the sign
-    for i in range(22):
-        a = 360 / 22 * (i + .5)
+    for i in range(20):
+        a = 360 / 20 * (i + .5)
         if abs((a - 270 + 180) % 360 - 180) < 30: continue
         G.add(around(ball((.034, .014, .034), 8, 4).move(C[0], C[1] + 1.088, .325), a - 90).paint(sun if i % 5 else '#33486e'), 'glow:1.0' if i % 5 else 'gloss')
     # the bell: twelve leaves of tinted metal, straw to violet to blue; they lean in when it shuts
