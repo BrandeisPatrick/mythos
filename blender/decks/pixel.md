@@ -29,7 +29,7 @@ clean mesh of outer faces and paints it. The rule "round, not sharp" is lifted f
 
 | Monster | Role | Outline | Job | Accent | Meant to replace |
 | --- | --- | --- | --- | --- | --- |
-| **gelbit**, Keeper of the Save Point | small, level 3, WATER, 1100 / 1900 | a dome with a crown | wall | pink `#ff4f9a` | cabinox |
+| **gelbit**, Keeper of the Save Point | small, level 3, WATER, 1100 / 1900 | **new** the save point itself: a great crystal in a stone ring, no face | wall | mint light `#8df5e4` | cabinox |
 | **pinxel**, Low-Tide Raider | small, level 4, EARTH, 1800 / 1200 | low and wide, one huge claw | attacker | orange `#ff9a1f` | tiltaron |
 | **rotorix**, Eye above the Level | small, level 4, WIND, 1700 / 1300 | a hovering cross with four rotors | shooter | green `#58f07c` | galaxira |
 | **lupixel**, Runner of the Side-Scroll | medium, level 5, WIND, 2300 / 1500 | a whole wolf on the prowl, true to life | swift attacker | amber eyes `#ffc23a` | joystrix |

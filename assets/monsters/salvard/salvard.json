@@ -1,55 +1,55 @@
 {
   "slug": "salvard",
-  "name": "Salvard, Mender of the Line",
-  "lore": "He repairs whatever is brought to him, men and machines alike, with the same lamp and the same three words. The words are \"stand up, soldier\".",
-  "range": "ranged",
+  "name": "Salvard, Lifter of the Line",
+  "lore": "It has never been asked what is in the box. Wherever the line breaks, the box is set down, and an hour later the line stands again.",
   "attribute": "LIGHT",
   "type": "Trooper",
   "deck": "Trooper",
+  "accent": "#ffb52e",
   "role": "small",
-  "accent": "#ffc62e",
   "level": 4,
   "atk": 1400,
   "defense": 1900,
+  "range": "ranged",
   "model": "salvard.glb",
   "art": "salvard_art.png",
-  "tris": 35454,
-  "bones": 31,
+  "tris": 26232,
+  "bones": 28,
   "size": [
-    1.19,
-    0.83,
-    1.86
+    4.86,
+    4.6,
+    2.24
   ],
   "min": [
-    -0.63,
-    -0.63,
-    0.0
+    -2.45,
+    -2.25,
+    0.57
   ],
   "max": [
-    0.56,
-    0.2,
-    1.86
+    2.41,
+    2.35,
+    2.81
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false,
-      "hit": 0.967
+      "hit": 0.9
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.467,
-        1.533
+        0.5,
+        1.6
       ]
     },
     "summon": {
-      "seconds": 1.933,
+      "seconds": 2.2,
       "loop": false
     }
   },

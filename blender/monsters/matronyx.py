@@ -1,219 +1,262 @@
-"""Matronyx, Keeper of Herself - Puppet deck, medium. A nested doll as a guardian: the strings lift her upper half, and a smaller one looks out."""
+"""Matronyx, the Door behind the Door - Puppet deck. A tall coffin of a cabinet in the shape of a lady, hung on lines of light. Its own two long arms hold its doors open: inside stands a smaller cabinet, open, and in that one a smaller,
+and at the end of them all there is only light. There are blades on the doors."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
-from puppet import *
+from marionette import *
 
-m = Puppet('matronyx', 'Matronyx, Keeper of Herself', deck='Puppet', attribute='EARTH', type='Warrior', level=5, atk=1900, defense=2600, range='melee', reach=3.4, accent='#ffd98a',
-           lore='Whoever breaks her open finds her again, a little smaller and a little more angry. The two that have already climbed out hang on no string.')
-LO, HI = 0, 2.6
-OUT = [(.0, 0), (.40, .0), (.52, .03), (.66, .25), (.735, .58), (.735, .86), (.70, 1.02), (.60, 1.24), (.485, 1.42), (.462, 1.53), (.505, 1.70), (.500, 1.90), (.40, 2.08), (.20, 2.19), (0, 2.22)]
-BELT = 1.02
-PATHP = spline(OUT, 6)
-def half(lo, hi):
-    p = PATHP[(PATHP[:, 1] >= lo - 1e-6) & (PATHP[:, 1] <= hi + 1e-6)]
-    r = lambda z: float(np.interp(z, PATHP[8:, 1], PATHP[8:, 0]))
-    if lo > .1:
-        p = np.vstack([[r(lo), lo], p])
-    if hi < 2.1:
-        p = np.vstack([p, [r(hi), hi]])
-    return p
-
-def doll(main, second, k=1., at=(0, 0, 0), big=False, seam=True):
-    """The painter of every one of them, large and small, in the measures of the largest."""
-    def fn(t):
-        w0 = t.w
-        x, y, z = (t.wx - at[0]) / k, (t.wy - at[1]) / k, (t.wz - at[2]) / k
-        a = np.arctan2(x, -y)                             # 0 in front
-        r = np.interp(z, PATHP[8:, 1], PATHP[8:, 0])
-        inside = t.soft((r - .025 - np.hypot(x, y)) * k, .004) * (z > .03)
-        u = np.sin(a) * r                                 # as seen from the front
-        fr = S(np.cos(a), -.02, .10)
-        px = lambda d, s_=None: t.soft(d * k, s_)
-        t.paint(main)
-        grain(t, 'z', .07 * max(k, .6), NIGHT if main != IVORY else HONEY, .16 if main != IVORY else .4)
-        # skirt: lozenges round the lower half, quiet above
-        n = 7
-        c = a * n / np.pi
-        v = (z - .46) / .30
-        lz = np.abs(((c + .5) % 1) - .5) * 2 + np.abs(v)
-        bd = px(.30 - np.abs(z - .46)) * (1 - inside)
-        apron = px((.285 - np.abs(u)) * 1.) * fr * (z < BELT)
-        t.paint(second, px((.86 - lz) * .13) * bd * (1 - apron)).paint(GOLD, px((.17 - lz) * .13) * bd * (1 - apron))
-        for z0, w_ in ((.075, .06), (.80, .035)):
-            g = px(w_ / 2 - np.abs(z - z0))
-            t.paint(GOLD, g).raise_(.006, g)
-        # the shield before her knees with the sign
-        q = np.maximum(np.abs(u) / .285, 0) ** 2.2 + np.where(z > .55, np.maximum((z - .55) / .30, 0) ** 6, ((.55 - z) / .47) ** 2)
-        sh = px((1 - q) * .13) * fr * (z < BELT - .03)
-        sr = px((1.20 - q) * .13) * fr * (z < BELT - .03) - sh
-        t.paint(second if main != WINE else IVORY, sh).paint(GOLD, sr).raise_(.008, np.clip(sh + sr, 0, 1))
-        signed(t, u, z, k, (0, .52), .34, sh, WINE if (second if main != WINE else IVORY) != '#97264f' else GOLD)
-        # belt with its lock
-        b = px(.052 - np.abs(z - BELT))
-        t.paint(GOLD, b).raise_(.010, b)
-        if seam:
-            t.shade(.8, px(.010 - np.abs(z - BELT)), NIGHT)
-        lock = px(.085 - np.hypot(u, z - BELT)) * fr
-        t.paint(OLD, lock).paint(NIGHT, px(np.maximum(.024 - np.hypot(u, z - BELT - .012), np.minimum(.012 - np.abs(u), .034 - np.abs(z - BELT + .022)))) * fr)
-        # crossed forearms in gauntlets
-        for sg in (1, -1):
-            arm = t._way(u * sg, z, np.array([(.72, 1.30), (.44, 1.17), (.16, 1.20), (-.10, 1.30)]), False, 6)
-            s_ = px(.085 - arm[0]) * fr
-            t.shade(.55, px(.105 - arm[0]) * fr, NIGHT)
-            t.paint(second, s_ * (arm[1] < .52)).paint(IVORY if second != IVORY else '#f7e3bd', s_ * (arm[1] >= .52))
-            t.paint(GOLD, s_ * px((.035 - np.abs(arm[1] - .52)) * .8))
-            fg = np.abs(((np.where(arm[1] > .82, arm[1], 0) * 18) % 1) - .5)
-            t.shade(.5, s_ * (arm[1] > .82) * px((.16 - fg) * .03), UMBER)
-        # hood, face, cheeks, long eyes
-        f0 = np.hypot(u / .315, (z - 1.79) / .245)
-        t.paint(DEEP if main != IVORY else '#a02a52', px((1.62 - f0) * .27) * fr * (z > 1.50))
-        t.paint(GOLD, px((1.24 - f0) * .27) * fr).raise_(.008, px((1.24 - f0) * .27) * fr)
-        fc = px((1.0 - f0) * .27) * fr
-        t.paint(IVORY, fc)
-        for sg in (1, -1):
-            ey = [(sg * .045, 1.810), (sg * .125, 1.862), (sg * .225, 1.838), (sg * .135, 1.785)]
-            e = inside_(t, u, z, ey) * 1.
-            t.paint(NIGHT, px(e + .024) * fc)
-            t.paint('#ffd25e', px(e - .003) * fc)
-            br = t._way(u * sg, z, np.array([(.026, 1.878), (.13, 1.938), (.258, 1.935)]), False, 6)
-            t.paint(NIGHT, px(.021 * (1 - .7 * np.abs(br[1] * 2 - 1) ** 2) - br[0]) * fc)
-            t.paint(ROSE, px(.048 - np.hypot(u - sg * .205, z - 1.725)) * fc * .85)
-        ns = t._way(u, z, np.array([(.012, 1.87), (.020, 1.76), (-.016, 1.735)]), False, 6)
-        t.paint(UMBER, px(.007 - ns[0]) * fc * .8)
-        t.paint('#8c1d3c', px(inside_(t, u, z, [(-.062, 1.672), (-.02, 1.684), (0, 1.678), (.02, 1.684), (.062, 1.672), (0, 1.640)])) * fc)
-        dm = px((.055 - np.abs(u) * .9 - np.abs(z - 2.02) * .75)) * fr
-        t.paint(GOLD, px((.080 - np.abs(u) * .9 - np.abs(z - 2.02) * .75)) * fr).paint('#c03a5c', dm)
-        if big:                                           # a cloak falls down her back: the sign for the player to see
-            back = S(-np.cos(a), -.05, .02)
-            signed(t, -np.sin(a) * r, z, k, (0, 1.36), .50, back * (1 - inside), GOLD, .010)
-            chips(t, .055, .42, 6, .22, 'z', (z < .8) * (np.abs(u) > .40) * (1 - inside))
-        t.paint('#a5305a', inside)
-        ic = np.abs(((a * 8 / np.pi) % 1) - .5) * 2
-        t.paint('#7d1a42', inside * px((ic - .5) * .13))
-        t.shade(.55, inside * S(-z, -1.0, -.1) * (z < BELT), NIGHT)
-        shade_all(t, at[2] + LO, at[2] + HI * max(k, .5), .70, NIGHT if main != IVORY else '#8a3a34', .3)
-        t.w = w0
-    return fn
-def inside_(t, x, y, pts):
-    q = spline(np.vstack([pts, pts[:1]]), 5)
-    d = t._way(x, y, q[:-1], True, 1)[0]
-    c = np.zeros(len(x), bool)
-    for (x0, y0), (x1, y1) in zip(q[:-1], q[1:]):
-        c ^= ((y0 > y) != (y1 > y)) & (x < (x1 - x0) * (y - y0) / ((y1 - y0) or 1e-9) + x0)
-    return np.where(c, d, -d)
-def signed(t, u, z, k, at, size, mask, colour, up_=.006):
-    c0, h0, w0, n0, px0 = t.col.copy(), t.h.copy(), t.w, t.n, t.px
-    t.w = np.stack([u, u * 0, z], 1).astype(np.float32)
-    t.n = np.tile(np.array([0, -1., 0], np.float32), (len(u), 1))
-    t.px = px0 / k
-    sign(t, at, size, colour=colour, raised=up_ * k)
-    t.w, t.n, t.px = w0, n0, px0
-    q = np.asarray(mask, np.float32)
-    t.col = c0 * (1 - q[:, None]) + t.col * q[:, None]
-    t.h = h0 * (1 - q) + t.h * q
-
+m = Puppet('matronyx', 'Matronyx, the Door behind the Door', deck='Puppet', attribute='EARTH', type='Machine', level=4, atk=1300, defense=2000, range='melee', reach=3.2, accent='#c86aff',
+           lore='Whoever opens her finds her again, a little smaller. Seven people have looked for the last door. The cabinet has since grown heavier by seven.')
+LO, HI = 0, 2.9
+O = V3(0, .22, 1.40)
+Rb = turn3(-12, 3, 6)
+at = lambda x, y, z: O + Rb @ V3(x, y, z)
+HEX = [(-.34, -.80), (.34, -.80), (.62, .40), (.36, .76), (-.36, .76), (-.62, .40)]
+LEV = [dict(k=1., f=-.30, b=.32, op=(124, 104)), dict(k=.64, f=-.245, b=.24, op=(101, 97)), dict(k=.385, f=-.19, b=.15, op=(108, 84))]
 m.bone('root', (0, 0, 0), (0, 0, .25))
-Y0 = .18                                                  # the largest stands a little behind the small ones
-m.bone('low', (0, Y0, .02), (0, Y0, .9), 'root')
-m.bone('top', (0, Y0, BELT), (0, Y0, 1.9), 'root')
-def turned_shell(lo, hi, thick):
-    g = lathe_shell(half(lo, hi), thick, 52, 1)
-    return g.move(0, Y0, 0)
-m.add(turned_shell(-1, BELT, .045).brush(doll(WINE, IVORY, 1, (0, Y0, 0), True)), 'low')
-m.add(turned_shell(BELT, 3, .045).brush(doll(WINE, IVORY, 1, (0, Y0, 0), True)), 'top')
-m.add(lathe([(.675, BELT - .05), (.675, BELT + .045), (.655, BELT + .045), (.655, BELT - .05)], 52, 1).move(0, Y0, 0).use('bone').brush(wood()), 'low')      # the lip on which the upper half sits
-m.add(ball(.075, 18, 12).move(0, Y0, 2.27).use('metal').brush(gilt(0, 2.)), 'top')
-# the tall headdress: a half moon of carved wood behind the brow
-A = np.linspace(-14, 194, 41)
-o = [(.80 * math.cos(math.radians(a)) * (1 + .035 * math.cos(math.radians(a * 12 - 12 * 90))), .72 * math.sin(math.radians(a)) * (1 + .035 * math.cos(math.radians(a * 12 - 12 * 90)))) for a in A]
-i_ = [(.44 * math.cos(math.radians(a)), .34 * math.sin(math.radians(a))) for a in np.linspace(194, -14, 21)]
-def moon(t):
-    x, z = t.x, t.z
-    r = np.hypot(x / .80, z / .72)
-    a = np.arctan2(z, x)
-    t.paint('#7a1a42')
-    c = np.abs(((a * 12 / np.pi) % 1) - .5) * 2
-    lz = c + np.abs(r - .76) / .13
-    t.paint(IVORY, t.soft((.92 - lz) * .10)).paint(GOLD, t.soft((.26 - lz) * .10))
-    for q, w in ((.95, .075), (.595, .045)):
-        g = t.soft((w / 2 - np.abs(r - q)) * .76)
-        g = np.maximum(g, t.soft((r - .925) * .76)) if q > .9 else g
-        t.paint(GOLD, g).raise_(.008, g)
-    t.shade(.4, t.hollow, NIGHT)
-mo = extrude(o + i_, .07, .016, sharp=60).use('bone')
-mo.p0 = mo.v.copy()
-m.add(mo.rot(-8).move(0, Y0 + .06, 1.90).brush(moon), 'top')
-for sg in (1, -1):                                         # her eyes are lit
-    e = plate([(sg * a_, b_) for a_, b_ in ((-.088, -.012), (.0, .030), (.092, .010), (.004, -.030))], .012, .008, 3, 4)
-    m.add(e.rot(-2, 0, sg * 17).move(sg * .133, Y0 - .487, 1.826).paint(LAMP).use(STRING), 'top')
-FAM = {'two': (.655, (0, Y0, .10), IVORY, '#97264f'), 'three': (.42, (.80, -.52, .0), WINE, IVORY), 'four': (.29, (-.70, -.66, .0), IVORY, '#97264f')}
-for n, (k, at, c1, c2) in FAM.items():
-    m.bone(n, at, (at[0], at[1], at[2] + k), 'root')
-    g = lathe(PATHP[::2] if k > .5 else PATHP[::3], 40 if k > .5 else 30, 1, sharp=180).scale(k).move(*at).use('bone')
-    m.add(g.brush(doll(c1, c2, k, at, False)), n)
-    m.add(ball(.078 * k, 14, 9).move(at[0], at[1], at[2] + 2.265 * k).use('metal').brush(gilt(-1, 1)), n)
+m.bone('body', O, at(0, 0, .5), 'root')
+NECK = at(0, .0, .74)
+HO = NECK + V3(-.10, -.10, .36)
+Rn = frame3((-.10, -.97, -.12), (-.58, .02, .80))
+m.bone('head', NECK, HO, 'body')
 
-# ---- stage
-C0 = np.array([0, Y0, 2.96])
-LIFT = .60
-ends = cross_piece(m, C0, .95, .030)
-m.solid('low', 8, (1.4, 1.4, 1), (0, Y0, .5), [], 0, fixed=True)
-ring_ = lambda r, z, n=10, c=(0, Y0): [(c[0] + r * math.cos(q), c[1] + r * math.sin(q), z) for q in np.arange(n) * 2 * np.pi / n]
-m.solid('top', 2.4, (1.3, 1.1, 1.3), (0, Y0, 1.62), ring_(.70, BELT, 12) + ring_(.50, 1.75, 8) + [(0, Y0, 2.33), (.74, Y0 + .07, 2.05), (-.74, Y0 + .07, 2.05), (0, Y0 + .10, 2.6)], 0)
-for n, (k, at, _, _) in FAM.items():
-    b = m.solid(n, 3 * k ** 2, (1.2 * k, 1.2 * k, 2.2 * k), (at[0], at[1], at[2] + .85 * k), ring_(.5 * k, at[2], 8, at) + ring_(.735 * k, at[2] + .72 * k, 10, at) + ring_(.5 * k, at[2] + 1.8 * k, 8, at) + [(at[0], at[1], at[2] + 2.3 * k)], 0, fixed=True)
-for q, sg, e in (('.L', 1, 2), ('.R', -1, 3)):
-    m.thread('top' + q, 'top', (sg * .60, Y0 + .04, 2.40), 'cross', ends[e], r=.017, bead=.036)
-m.thread('front', 'top', (0, Y0 - .42, 2.02), 'cross', C0 - (0, .30, 0), show=False)
-# the two that have come out of her hang on no string
+def inner(poly, x, z):
+    """How far inside a convex outline a point lies."""
+    d = np.full(len(x), 9.)
+    for p, q in zip(poly, poly[1:] + poly[:1]):
+        e = np.array(q, float) - np.array(p, float)
+        L = np.linalg.norm(e)
+        d = np.minimum(d, ((x - p[0]) * -e[1] + (z - p[1]) * e[0]) / L)
+    return d
 
-m.bone('fx_ring', (0, -3.1, 0), (0, -3.1, .3), 'root')
-m.bone('fx_ring2', (-.2, -3.6, 0), (-.2, -3.6, .3), 'root')
-m.add(ripple(1.0, .2), 'fx_ring')
-m.add(ripple(.6, .16, GOLD).move(0, -.5, 0), 'fx_ring2')
-m.bone('fx_arc', (0, -1.6, 1.4), (0, -1.6, 1.8), 'root')
-m.add(sweep_arc(1.05, 1.42, 24, 156, LAMP, .6).rot(0, 0, 90).move(0, -1.5, .35), 'fx_arc')
-drapes(m, 2.5, 2.4, -1.25, .05, n=4)
+# ---- three cabinets, one in the other
+for i, l in enumerate(LEV):
+    k, f, b = l['k'], l['f'], l['b']
+    P = np.array(HEX) * k
+    pts = np.concatenate([[p + (q - p) * j / 4 for j in range(4)] for p, q in zip(P, np.roll(P, -1, 0))])
+    w = .050 * (k ** .5)
+    shr = lambda s_: pts * (1 - s_ / (np.linalg.norm(pts, axis=1)[:, None] + 1e-6) * 1.12)
+    rows = [(pts * .0005, b), (shr(.05 * k), b), (pts, b - .05 * k), (pts, f + .02), (shr(.012), f), (shr(w - .008), f), (shr(w), f + .012), (shr(w), b - .06 * k), (pts * .0005, b - .06 * k)]
+    n = len(pts)
+    v = np.concatenate([np.column_stack([q[:, 0], np.full(n, y), q[:, 1]]) for q, y in rows])
+    g = Geo(v, [(a * n + j, (a + 1) * n + j, (a + 1) * n + (j + 1) % n, a * n + (j + 1) % n) for a in range(len(rows) - 1) for j in range(n)], sharp=30)
+    def cab(t, k=k, f=f, b=b, i=i, w=w, P=P):
+        x, y, z = t.wx, t.wy, t.wz
+        d = inner([tuple(q) for q in P], x, z)
+        ins = S(d, w * .80, w * .92) * (y < b - .05 * k)
+        back = (y > b - .02 * k)
+        t.paint(LACQ)
+        a = np.arctan2(x, -y)
+        t.paint(SHEEN, S(np.cos(a - .9), .72, .96) * .45 * (1 - ins)).paint('#5a2a7a', S(np.cos(a + 1.9), .80, 1) * .5 * (1 - ins))
+        fr = S(-t.n[:, 1], .5, .8) * (1 - ins)
+        t.paint(GUN, fr).light(.4, fr * S(z, -.8 * k, .9 * k), STEEL)
+        t.paint(BRASS, fr * t.soft(.006 - np.abs(d - w * .55)))
+        for a_, c_ in ((.10, BRASS), (.13, None)):
+            t.paint(c_ or VOID, back * t.soft(.006 - np.abs(d - a_)))
+        for yy in (f + .07 * k, b - .10 * k):                # iron bands round the box
+            g_ = t.soft(.022 * k - np.abs(y - yy)) * (1 - ins) * (1 - S(np.abs(t.n[:, 1]), .5, .8))
+            t.paint(GUN, g_).light(.35, g_ * S(t.n[:, 2], -.2, .8), STEEL).raise_(.008, g_)
+        t.paint('#0a0410', ins)
+        t.paint('#8a22d0', ins * S(y, f, b) * [.22, .45, .9][i])
+        if i == 0:
+            crack(t, [(-.50, .52), (-.44, .60), (-.47, .66)], .004)
+        dusk(t, -1.2, .9, .8, .15)
+    m.add(place(g.use('bone'), Rb, O, cab), 'body')
+k = LEV[2]['k']
+pl = plate([(x * k * .86, z * k * .90) for x, z in HEX], .02, .012, 4)
+d_ = np.hypot(pl.v[:, 0] / .20, pl.v[:, 2] / .28)
+pl.paint('#9a30e0').tint('#f6dcff', 1 - S(d_, .15, 1.0))
+m.add(place(pl.move(0, LEV[2]['b'] - .08, 0).use(VIO), Rb, O), 'body')
 
-TOP = dict(loc=(0, .10, LIFT), rot=(-15, 0, 0))
-def crossm(loc={}, rot={}):
-    """The cross stands higher and a little further back than in the drawing, so that she is open."""
-    l = {0: (0, 0, 0), **loc}
-    r = {0: (0, 0, 0), **rot}
-    return dict(loc={f: tuple(np.array(v) + (0, .20, LIFT)) for f, v in l.items()}, rot={f: tuple(np.array(v) + (-14, 0, 0)) for f, v in r.items()})
+# ---- the doors; blades on the first four
+DOOR = {}
+for i, l in enumerate(LEV):
+    k, f = l['k'], l['f']
+    for q, sg, op in (('.L', 1, l['op'][0]), ('.R', -1, l['op'][1])):
+        name = f'door{i}{q}'
+        H = V3(sg * .62 * k, f - .022, .0)
+        Ro = turn3(0, 0, sg * op)
+        half = [(.004, -.80 * k), (.34 * k, -.80 * k), (.62 * k, .40 * k), (.36 * k, .76 * k), (.004, .76 * k)]
+        to = lambda p, Ro=Ro, H=H: at(*(H + Ro @ (np.asarray(p, float) - H)))      # from the closed door to the open one, in the room
+        m.bone(name, at(*H), at(*(H + (0, 0, .4 * k))), 'body')
+        th = .040 * max(k, .5)
+        g = extrude([(sg * x, z) for x, z in half], th, .008, res=1)
+        def leaf_(t, half=half, k=k, sg=sg, i=i):
+            x, z = t.wx * sg, t.wz
+            d = inner(half, x, z)
+            out = S(-t.n[:, 1], .4, .8)
+            t.paint(LACQ).paint(SHEEN, S((x + z * .5) / k % .7, .12, .24) * (1 - S((x + z * .5) / k % .7, .24, .32)) * .4)
+            w = .052 * k ** .6
+            e = t.soft(w - d)
+            t.paint(GUN, e).light(.35, e * S(z, -.6 * k, .8 * k), STEEL).raise_(.007, e).shade(.9, t.soft(.004 - np.abs(d - w - .002)), VOID)
+            t.paint(BRASS, t.soft(.005 * k ** .5 - np.abs(d - w * 1.75)))
+            mid = (1 - out) * (1 - e)
+            t.paint('#2a0e38', mid * .8).paint('#7a28b0', mid * S(-x, -.45 * k, 0) * .35)
+            if i == 0:                                       # rivets
+                for zz in (-.72, -.36, 0, .36, .70):
+                    r = np.hypot(x - .026, z - zz)
+                    t.paint(STEEL, t.soft(.012 - r)).raise_(.006, t.soft(.012 - r))
+            dusk(t, -1.1, .9, .85, .2)
+        g = g.move(0, f - .022, 0).use('bone')
+        g.p0 = g.v.copy()
+        g.v = np.array([to(p) for p in g.v])
+        # its painter works on the closed door
+        def wrap(t, fn=leaf_, R=Rb @ Ro):
+            w0, n0 = t.w, t.n
+            t.w, t.n = np.stack([t.x, t.y, t.z], 1).astype(np.float32), (t.n @ R).astype(np.float32)
+            t.wx, t.wy, t.wz = t.w.T
+            fn(t)
+            t.w, t.n = w0, n0
+        m.add(g.brush(wrap), name)
+        zs = {0: (-.52, -.22, .08, .36), 1: (-.24, .02, .24), 2: ()}[i]
+        for j, z in enumerate(zs):
+            z = z if i == 0 else z
+            x = sg * (.13 if i == 0 else .10)
+            L = (.42, .27, 0)[i] * (1, .86, 1.05, .9)[j]
+            A, B_ = to((x, f, z)), to((x, f + L, z + .02))
+            sd = Rb @ V3(0, 0, 1)
+            m.add(lathe([(0, 0), (.040 * k ** .4, 0), (.034 * k ** .4, .022), (.018, .034), (0, .034)], 14, 1).aim(A, B_ - A).use('metal').brush(lambda t: iron(t, 0, 2.4)), name)
+            long_blade(m, name, [A, A * .6 + B_ * .4, B_], [.020 * k ** .5, .030 * k ** .5, 0], Rb @ Ro @ V3(1, 0, 0), 0, 2.6, .2, 4, (.9, .95))
+        DOOR[name] = to
+
+# ---- neck and head: a tall oval; its face, too, is two doors, and they are not quite shut
+def neck(t):
+    iron(t, 1.8, 3)
+    s_ = t.soft(.006 - np.abs((t.z % .040) - .020))
+    t.paint(VOID, s_).raise_(-.010, s_)
+m.add(tube([at(0, 0, .80), NECK + V3(-.01, 0, .10), HO + Rn @ V3(0, .04, -.22)], [.085, .060, .052], 16, 5).use('metal').brush(neck), 'head')
+sh_ = lathe([(0, .765), (.20, .765), (.24, .775), (.20, .80), (.12, .83), (.09, .87), (0, .87)], 32, 3, sharp=60)
+m.add(place(sh_.use('metal'), Rb, O, lambda t: iron(t, .3, .9)), 'body')
+ball_joint(m, 'head', HO + Rn @ V3(0, .03, -.235), .078, (1, 0, 0), 1.8, 3)
+blank_head(m, 'head', Rn, HO, 1.42, [[(0, .20), (0, .10), (0, 0), (0, -.10), (0, -.185)]] * 2, 1.8, 2.9)
+
+# ---- her own two arms hold the doors open
+L1, L2 = .70, .66
+SHO, WRI, ELB = {}, {}, {}
+def ik(A, T, pole):
+    d = T - A
+    n = float(np.linalg.norm(d))
+    u, n = d / n, min(n, (L1 + L2) * .995)
+    a = (L1 ** 2 - L2 ** 2 + n * n) / (2 * n)
+    p = pole - u * (pole @ u)
+    return A + u * a + unit(p) * math.sqrt(max(L1 ** 2 - a * a, 0))
+for q, sg in (('.L', 1), ('.R', -1)):
+    to = DOOR['door0' + q]
+    f = LEV[0]['f']
+    z = .20 if sg > 0 else -.02
+    SHO[q] = at(sg * .66, .12, .46)
+    WRI[q] = to((sg * .235, f - .100, z))
+    pole = V3(sg * 1., .55, -.55)
+    ELB[q] = ik(SHO[q], WRI[q], pole)
+    m.bone('arm1' + q, SHO[q], ELB[q], 'root')
+    m.bone('arm2' + q, ELB[q], WRI[q], 'root')
+    ball_joint(m, 'body', SHO[q], .120, (0, 1, 0), .5, 2.6)
+    bone_(m, 'arm1' + q, SHO[q], ELB[q], .072, .050, 1.15, .4, 2.8, (.105, .072))
+    ball_joint(m, 'arm2' + q, ELB[q], .080, (sg, .2, 0), .4, 2.6)
+    bone_(m, 'arm2' + q, ELB[q], WRI[q], .064, .042, 1.25, .4, 2.8, (.070, .045))
+    ball_joint(m, 'door0' + q, WRI[q], .054, (0, 0, 1), .4, 2.6)
+    e = to((sg * .235 - sg, f - .100, z)) - WRI[q]
+    u = to((sg * .235, f - 1.100, z)) - WRI[q]
+    long_hand(m, 'door0' + q, WRI[q] + unit(e) * .03, unit(e) - unit(u) * .10, u, 1.22, 13, side=sg, lo=.4, hi=2.8, curls=[(14, 46, 50), (10, 40, 54), (12, 48, 48), (18, 44, 44), (20, 24, 20)])
+def arms(W):
+    out = {}
+    for q, sg in (('.L', 1), ('.R', -1)):
+        A, T = np.array(spot(W, 'body', SHO[q])), np.array(spot(W, 'door0' + q, WRI[q]))
+        pole = np.array(W['body'][0] @ Vector((sg * 1., .55, -.55)))
+        E_ = ik(A, T, pole)
+        for n_, a0, e0, a, e in (('arm1' + q, SHO[q], ELB[q], A, E_), ('arm2' + q, ELB[q], WRI[q], E_, T)):
+            d0, d = Vector(e0 - a0), Vector(e - a)
+            out[n_] = dict(rot=deg(d0.rotation_difference(d)), loc=tuple(a - a0), scale=(1, d.length / d0.length, 1))
+    return out
+m.hooks.append(arms)
+
+# ---- the skirt under the cabinet: torn wine-dark cloth, and nothing that stands in it
+HEM = {'hemF': (0, -1), 'hemB': (0, 1), 'hem.L': (1, 0), 'hem.R': (-1, 0)}
+c0 = at(0, 0, -.80)
+for n_, (x, y) in HEM.items():
+    m.bone(n_, c0 + V3(x * .26, y * .24, -.02), c0 + V3(x * .58, y * .56, -.55), 'body')
+SEG, NV = 96, 9
+TH = np.linspace(0, 2 * np.pi, SEG, endpoint=False)
+rs = np.random.RandomState(6)
+T_ = np.where(np.arange(20) % 2, .62 + .2 * rs.rand(20), .90 + .10 * rs.rand(20))
+tr = np.interp(TH, np.linspace(0, 2 * np.pi, 21), np.r_[T_, T_[0]])
+rw = []
+for v_ in np.linspace(0, 1, NV):
+    r = np.interp(v_, [0, .15, .6, 1], [1, 1.12, 1.62, 2.05])
+    f_ = 1 + S(v_, .05, .7) * (.10 * np.cos(TH * 12) + .05 * np.cos(TH * 5 + 1))
+    rw.append(np.stack([c0[0] + .30 * r * f_ * np.cos(TH), c0[1] + .27 * r * f_ * np.sin(TH), c0[2] + .04 - v_ * (.625 * tr)], 1))
+sk = Geo(np.concatenate(rw), [(i * SEG + j, (i + 1) * SEG + j, (i + 1) * SEG + (j + 1) % SEG, i * SEG + (j + 1) % SEG) for i in range(NV - 1) for j in range(SEG)], sharp=180)
+sk.p0 = np.stack([np.tile(np.cos(TH), NV), np.repeat(np.linspace(0, 1, NV), SEG), np.tile(np.sin(TH), NV)], 1)
+sk = velvet(sk.solidify(.014))
+def skirt(t):
+    a, v_ = np.arctan2(t.z, t.x), t.y
+    fd = .5 + .5 * np.cos(a * 12)
+    t.paint('#2c0816').paint('#5c1229', S(fd, .55, 1) * .75).shade(.65, (1 - fd) ** 1.4, '#14030c')
+    b_ = S(v_, .80, .815) * (1 - S(v_, .875, .89))
+    t.paint(BRASS, b_ * .8).shade(.5, b_ * (1 - fd), VOID)
+    t.shade(.5, S(-v_, -.25, 0), VOID)
+    t.paint(VOID, S(-((t.wx - c0[0]) * t.n[:, 0] + (t.wy - c0[1]) * t.n[:, 1]), -.03, .05))
+a_ = np.arctan2(sk.p0[:, 2], sk.p0[:, 0])
+low = S(sk.p0[:, 1], .05, .6)
+m.own(sk.brush(skirt), ['body', 'hemF', 'hemB', 'hem.L', 'hem.R'], np.stack([1 - low] + [np.clip(np.cos(a_ - b), 0, 1) ** 2 * low for b in (-np.pi / 2, np.pi / 2, 0, np.pi)]))
+
+# ---- the stage
+sky(m, (0, 0, 4.6))
+m.solid('body', 8, (1.2, .6, 1.5), O, [], 0, fixed=True)
+for n_ in DOOR:
+    a, b = (np.array(p) for p in m.bones[n_][:2])
+    m.solid(n_, 1, (.5, .1, 1), a, [], 0, fixed=True)
+    m.bodies[n_].up = 'body'
+m.solid('head', .6, (.3, .3, .5), HO, [HO + Rn @ V3(0, 0, .29)], 0)
+m.link('head', 'body', NECK, None, 80, 12)
+for n_ in HEM:
+    a, b = (np.array(p) for p in m.bones[n_][:2])
+    m.solid(n_, .2, (.4, .4, .6), None, [b], 0)
+    m.link(n_, 'body', a, None, 40, 1.4)
+strand(m, 'sL', 'body', at(.52, .05, .56), 1.55, (.04, .1), .010)
+strand(m, 'sR', 'body', at(-.52, .05, .56), 1.55, (-.04, .1), .010)
+strand(m, 'head', 'head', HO + Rn @ V3(0, .04, .29), 1.35, (-.06, .1), .010)
+strand(m, 'dL', 'door0.L', DOOR['door0.L']((.03, LEV[0]['f'] - .02, .77)), 1.6, (.10, .05), .010)
+strand(m, 'dR', 'door0.R', DOOR['door0.R']((-.03, LEV[0]['f'] - .02, .77)), 1.6, (-.10, .05), .010)
+for v_ in m.threads.values():
+    v_['L'] += .9
+m.drag, m.air = 5., 1.8
+
+m.bone('fx_a', (0, -2.8, 1.3), (0, -2.8, 1.7), 'root')
+g = violet_arc(.95, 1.30, 20, 160)
+fxa = g.copy().rot(-90, 0, 0).rot(0, 0, 90) + violet_arc(.95, 1.30, 20, 160).rot(-90, 0, 0).rot(0, 0, -90)
+m.add(fxa.move(0, -2.8, 1.3), 'fx_a')
+m.bone('fx_ring', (0, -2.8, 0), (0, -2.8, .3), 'root')
+m.add(ripple(.80, .16, '#c86aff', .7).move(0, -2.8, 0), 'fx_ring')
+
 m.stance({})
-bob = lambda h, L, n, ph=0: {int(f): (0, 0, h * abs(math.sin(math.pi * n * f / L + ph))) for f in range(0, L + 1, 4)}
-m.hang(200, move={'cross': crossm()})
-L = 108
-m.act('idle', L, move={'cross': crossm({27: (.05, 0, .03), 54: (0, 0, 0), 81: (-.05, 0, .03), L: (0, 0, 0)}, {27: (2, 4, 6), 54: (0, 0, 0), 81: (2, -4, -6), L: (0, 0, 0)}),
-                       'two': dict(loc={0: (0, 0, 0), 30: (0, 0, .07), 50: (0, 0, .07), 70: (0, 0, .0), L: (0, 0, 0)}, rot={0: (0, 0, 0), 30: (0, 0, 26), 46: (0, 0, 26), 66: (0, 0, -26), 88: (0, 0, -26), L: (0, 0, 0)}),
-                       'three': dict(loc={0: (0, 0, 0), 10: (0, 0, 0), 15: (0, 0, .10), 20: (0, 0, 0), L: (0, 0, 0)}, rot={0: (0, 0, 0), 10: (0, 0, 0), 15: (0, 6, -14), 20: (0, 0, -20), 74: (0, 0, -20), 80: (0, -6, -8), 86: (0, 0, 0), L: (0, 0, 0)}),
-                       'four': dict(loc={0: (0, 0, 0), 56: (0, 0, 0), 61: (0, 0, .13), 66: (0, 0, 0), 71: (0, 0, .09), 76: (0, 0, 0), L: (0, 0, 0)}, rot={0: (0, 0, 0), 56: (0, 0, 0), 61: (0, -7, 12), 66: (0, 0, 20), 96: (0, 0, 20), L: (0, 0, 0)})}, loop=True)
-m.act('attack', 78, move={'cross': crossm({9: (0, .14, -.42), 14: (0, .16, -.46), 19: (0, .20, .55), 30: (0, .20, .60), 44: (0, .10, .30), 60: (0, 0, .02), 68: (0, 0, 0)}, {14: (0, 0, 0), 20: (-14, 0, 0), 40: (-6, 0, 0), 60: (0, 0, 0)}),
-      'low': dict(loc={0: (0, 0, 0), 14: (0, .06, 0), 20: (0, .10, 0), 44: (0, 0, 0)}, rot={0: (0, 0, 0), 14: (0, 0, 0), 20: (-6, 0, 0), 30: (2, 0, 0), 38: (0, 0, 0)}),
-      'two': dict(loc={0: (0, 0, 0), 14: (0, 0, -.06), 19: (0, -.55, 1.25), 24: (0, -1.95, 1.10), 28: (0, -2.95, -.10), 40: (0, -2.95, -.10), 47: (0, -1.95, .75), 54: (0, -.75, 1.25), 61: (0, 0, .25), 65: (0, 0, 0)}, rot={0: (0, 0, 0), 14: (0, 0, 0), 20: (22, 0, 0), 25: (30, 0, 0), 28: (10, 0, 0), 32: (0, 0, 0), 47: (-14, 0, 0), 56: (-8, 0, 0), 64: (0, 0, 0)}),
-      'three': dict(loc={0: (0, 0, 0), 15: (0, .04, 0), 20: (-.15, -.70, .85), 26: (-.10, -2.0, .75), 31: (-.05, -2.75, 0), 41: (-.05, -2.75, 0), 47: (-.05, -1.7, .70), 55: (0, 0, 0), 58: (0, 0, .06), 61: (0, 0, 0)}, rot={0: (0, 0, 0), 22: (26, 0, 0), 31: (0, 0, 0), 47: (-16, 0, 0), 55: (0, 0, 0)}),
-      'four': dict(loc={0: (0, 0, 0), 18: (0, .04, 0), 24: (.15, -.90, 1.0), 30: (.12, -2.3, .85), 35: (.10, -3.0, 0), 38: (.10, -3.0, .10), 41: (.10, -3.0, 0), 49: (.05, -1.7, .85), 58: (0, 0, 0), 61: (0, 0, .08), 64: (0, 0, 0)}, rot={0: (0, 0, 0), 26: (28, 0, 0), 35: (0, 0, 0), 49: (-18, 0, 0), 58: (0, 0, 0)})},
-      carry=('cross', {0: .4}), fx=[dict(bone='fx_arc', start=18, peak=26, hold=28, end=40), dict(bone='fx_ring', start=27, peak=35, hold=36, end=47), dict(bone='fx_ring2', start=34, peak=41, hold=42, end=52)], hit=28)
-DN = (0, -.20, -LIFT)
-m.act('defend', 72, move={'cross': crossm({7: (0, .05, .30), 13: (0, .05, .30), 20: DN, 50: DN, 57: (0, 0, .20), 66: (0, 0, 0)}, {7: (-8, 0, 0), 20: (14, 0, 0), 50: (14, 0, 0), 60: (0, 0, 0)}),
-      'two': dict(loc={0: (0, 0, 0), 8: (0, 0, -.06), 50: (0, 0, -.06), 60: (0, 0, 0)}),
-      'low': dict(rot={0: (0, 0, 0), 20: (0, 0, 0), 23: (3, 0, 0), 27: (-1, 0, 0), 31: (0, 0, 0)}),
-      'three': dict(loc={0: (0, 0, 0), 7: (-.35, .15, 1.45), 12: (-.80, .72, .90), 52: (-.80, .72, .90), 57: (-.35, .15, 1.45), 64: (0, 0, 0)}, rot={0: (0, 0, 0), 7: (-20, -20, 0), 14: (0, 0, 0), 57: (10, 10, 0), 64: (0, 0, 0)}),
-      'four': dict(loc={0: (0, 0, 0), 2: (0, 0, 0), 9: (.35, .15, 1.65), 14: (.70, .84, .95), 53: (.70, .84, .95), 58: (.35, .15, 1.65), 66: (0, 0, 0)}, rot={0: (0, 0, 0), 9: (-20, 20, 0), 16: (0, 0, 0), 58: (10, -10, 0), 66: (0, 0, 0)})},
-      size={n: {0: (1, 1, 1), 8: (1, 1, 1), 14: (.25, .25, .25), 50: (.25, .25, .25), 56: (1, 1, 1)} for n in ('three', 'four')}, carry=('cross', {0: .3}), bones=lambda f: draw_drapes(f, (12, 21), (48, 58)), guard=(21, 48))
-UP = 2.5
-m.act('summon', 74, move={'cross': crossm({0: (0, -.20, UP - LIFT), 20: (0, -.20, -LIFT), 30: (0, -.20, -LIFT), 40: (0, .05, .28), 50: (0, 0, -.02), 60: (0, 0, 0)}, {0: (14, 0, 0), 30: (14, 0, 0), 41: (-8, 0, 0), 54: (0, 0, 0)}),
-      'low': dict(loc={0: (0, 0, UP), 20: (0, 0, 0), 24: (0, 0, .05), 28: (0, 0, 0)}, rot={0: (0, 0, 70), 20: (0, 0, 0)}), 'two': dict(loc={0: (0, 0, UP), 20: (0, 0, 0), 34: (0, 0, 0), 42: (0, 0, .24), 52: (0, 0, 0)}, rot={0: (0, 0, 70), 20: (0, 0, 0), 34: (0, 0, -50), 44: (0, 0, 14), 56: (0, 0, 0)}),
-      'three': dict(loc={0: (-.80, .72, UP + .3), 20: (-.80, .72, .5), 36: (-.80, .72, .5), 44: (-.40, .25, 1.55), 52: (0, 0, 0), 55: (0, 0, .08), 58: (0, 0, 0)}, rot={0: (0, 0, 0), 36: (0, 0, 0), 45: (20, 14, 0), 52: (0, 0, 0)}),
-      'four': dict(loc={0: (.70, .84, UP + .3), 20: (.70, .84, .5), 40: (.70, .84, .5), 48: (.35, .30, 1.7), 57: (0, 0, 0), 60: (0, 0, .08), 63: (0, 0, 0)}, rot={0: (0, 0, 0), 40: (0, 0, 0), 49: (20, -14, 0), 57: (0, 0, 0)})},
-      size={n: {0: (.2, .2, .2), 38: (.2, .2, .2), 46: (1, 1, 1)} for n in ('three', 'four')}, carry=('cross', {0: .9, 24: .3}), limp=30)
-m.act('hit', 42, move={'cross': crossm({5: (0, .22, .05), 14: (0, .10, -.14), 28: (0, 0, 0)}, {5: (-10, 8, 10), 14: (6, -6, 0), 28: (0, 0, 0)}), 'low': dict(rot={0: (0, 0, 0), 4: (-9, 0, 0), 10: (5, 0, 0), 16: (-2, 0, 0), 22: (0, 0, 0)}, loc={0: (0, 0, 0), 4: (0, .10, .03), 26: (0, 0, 0)}),
-      'two': dict(rot={0: (0, 0, 0), 5: (-10, 8, 0), 12: (6, -6, 0), 20: (0, 0, 0)}, loc={0: (0, 0, 0), 5: (0, .08, -.05), 24: (0, 0, 0)}), 'three': dict(rot={0: (0, 0, 0), 6: (-20, 10, 0), 13: (13, -6, 0), 20: (-6, 0, 0), 26: (0, 0, 0)}, loc={0: (0, 0, 0), 6: (0, .06, .04), 26: (0, 0, 0)}),
-      'four': dict(rot={0: (0, 0, 0), 7: (-26, -12, 0), 14: (17, 6, 0), 22: (-7, 0, 0), 28: (0, 0, 0)}, loc={0: (0, 0, 0), 7: (0, .06, .05), 26: (0, 0, 0)})}, push={'top': {0: (0, 0, 0), 1: (10, 40, 10), 4: (0, 0, 0)}})
-m.act('defeat', 92, move={'cross': crossm({10: (0, 0, .10), 26: (0, 0, .06)}, {10: (0, 8, 0), 26: (0, -6, 0)}), 'low': dict(rot={0: (0, 0, 0), 26: (0, 0, 0), 30: (4, 4, 0), 36: (-2, -2, 0), 42: (0, 0, 0)}), 'two': dict(loc={0: (0, 0, 0), 20: (0, 0, 0), 26: (0, 0, -.05)})},
-      cut={'top.L': 13, 'top.R': 19, 'front': 16}, free={'three': 7, 'four': 10, 'cross': 32, 'two': 60}, push={'three': {0: (0, 0, 0), 7: (22, -8, 0), 11: (0, 0, 0)}, 'four': {0: (0, 0, 0), 10: (-20, -12, 0), 14: (0, 0, 0)}, 'top': {0: (0, 0, 0), 16: (0, 0, 0), 18: (0, 9, 0), 26: (0, 0, 0)}}, end=False)
+m.hang(120)
+Z = (0, 0, 0)
+HINGE = Vector(Rb @ V3(0, 0, 1))                           # the doors turn about the leaning edge of the cabinet
+def doors(**k):
+    """openness of the doors by frame: 1 as they stand, 0 shut."""
+    out = {}
+    for i, l in enumerate(LEV):
+        for q, sg, op in (('.L', 1, l['op'][0]), ('.R', -1, l['op'][1])):
+            tab = k.get(f'd{i}{q[1]}', k.get(f'd{i}'))
+            if tab:
+                o = track(tab, 1, 1.)
+                out[f'door{i}{q}'] = dict(rot={f: deg(Quaternion(HINGE, math.radians(sg * op * (float(o(f)) - 1)))) for f in range(min(tab), max(tab) + 1)})
+    return out
+L = 128
+m.act('idle', L, move={'body': dict(loc=jerks({0: Z, 50: (0, 0, .04), 100: Z, L: Z}, 6), rot={0: Z, 32: (1.5, 1.5, 0), 64: Z, 96: (-1.5, -1.5, 0), L: Z}),
+                       **doors(d0L=jerks({0: 1, 36: .90, 84: 1, L: 1}, 4), d0R=jerks({0: 1, 58: 1.12, 104: 1, L: 1}, 4), d1=jerks({0: 1, 44: .55, 50: .60, 76: 1, L: 1}, 4), d2=jerks({0: 1, 66: .30, 92: 1, L: 1}, 4))},
+      aim={'head': jerks({0: Z, 24: (0, 42, 0), 30: (0, 36, 0), 72: (6, -8, 14), 110: Z, L: Z}, 4)}, loop=True)
+m.act('attack', 76, move={'body': dict(loc={0: Z, 12: (0, .40, .10), 17: (0, .42, .08), 25: (0, -1.45, -.02), 31: (0, -1.52, .02), 42: (0, -1.2, .14), 60: (0, -.2, .05), 70: Z}, rot={0: Z, 12: (-12, 0, 0), 17: (-13, 0, 0), 25: (14, 0, 0), 32: (8, 0, 0), 44: (-6, 0, 0), 64: Z}),
+                          **doors(d0={0: 1, 12: 1.28, 21: 1.28, 26: .05, 28: .14, 31: .06, 36: .06, 48: 1.1, 58: 1}, d1={0: 1, 12: 1.2, 20: 1.2, 24: .2, 40: .2, 54: 1}, d2={0: 1, 38: 1, 44: .2, 52: 1.3, 60: 1})},
+      aim={'head': {0: Z, 13: (-20, 20, 0), 20: (-20, 20, 0), 26: (30, 0, 0), 36: (24, 0, 0), 60: Z}}, carry=('body', {0: .6}), fx=[dict(bone='fx_a', start=20, peak=26, hold=28, end=38), dict(bone='fx_ring', start=25, peak=32, hold=33, end=44)], hit=26)
+m.act('defend', 70, move={'body': dict(loc={0: Z, 12: (0, .12, -.04), 46: (0, .12, -.04), 60: Z}, rot={0: Z, 12: (6, 0, 0), 46: (6, 0, 0), 60: Z}), **doors(d2={0: 1, 6: 0, 54: 0, 62: 1}, d1={0: 1, 9: .0, 50: 0, 59: 1}, d0={0: 1, 3: 1.05, 13: 0, 15: .05, 17: 0, 46: 0, 56: 1})},
+      aim={'head': {0: Z, 13: (22, 0, 0), 46: (22, 0, 0), 60: Z}}, guard=(14, 46))
+m.act('summon', 88, move={'body': dict(loc={0: (0, 0, 2.7), 16: (0, 0, -.06), 21: (0, 0, .03), 26: Z}, rot={0: (0, 6, 60), 16: (0, -3, -8), 24: (0, 2, 3), 32: Z}), **doors(d0=jerks({0: 0, 38: .14, 46: .10, 54: 1.12, 60: 1}, 4), d1=jerks({0: 0, 63: 1.1, 68: 1}, 4), d2=jerks({0: 0, 71: 1.15, 76: 1}, 4))},
+      aim={'head': jerks({0: (30, 0, 0), 46: (0, 30, 0), 58: Z}, 3)}, carry=('body', {0: .7, 30: .4}), limp=30)
+m.act('hit', 42, move={'body': dict(loc={0: Z, 5: (0, .30, .02), 15: (0, .14, -.02), 30: Z}, rot={0: Z, 5: (-15, 4, 10), 15: (5, 0, 0), 30: Z}), **doors(d0={0: 1, 6: .62, 14: 1.15, 24: .95, 32: 1}, d1={0: 1, 7: .4, 16: 1.1, 28: 1}, d2={0: 1, 8: .2, 18: 1})}, grip={'*': {0: 1, 2: .1, 13: .1, 24: 1}})
+m.act('defeat', 92, move={'body': dict(loc={0: Z, 10: (0, 0, .06), 22: (0, 0, .0), 34: (0, .05, -.60), 37: (0, .05, -.56), 40: (0, .05, -.60), 58: (0, .35, -.98), 62: (0, .35, -.95), 65: (0, .35, -.98)}, rot={0: Z, 10: (0, 4, 0), 34: (-4, -3, 0), 42: (-6, -3, 0), 58: (-80, -3, 0), 62: (-76, -3, 0), 65: (-80, -3, 0)}), **doors(d0={0: 1, 34: .8, 58: 1.2, 66: 1.0, 74: .06, 77: .14, 80: .04}, d1={0: 1, 60: 1, 70: .05}, d2={0: 1, 58: 1, 66: .05})},
+      cut={'dL': 8, 'dR': 12, 'sL': 18, 'sR': 22, 'head': 26}, grip={'*': {0: 1, 10: .8, 26: .04}}, size={n_: {0: (1, 1, 1), 24: (1, 1, 1), 36: (1.1, .35, 1.1), 58: (1.1, .6, 1.1)} for n_ in HEM}, end=False)
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_tint=DEEP, card=dict(clip='idle', frame=36, yaw=20, pitch=6, zoom=1.05), soft=0)
+    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=20, yaw=16, pitch=-7, zoom=1.28, fov=40), soft=0)

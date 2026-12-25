@@ -12,35 +12,35 @@
   "lore": "It waves the ships in and waves them out again. Pilots wave back, and only later wonder which of the two had been the order.",
   "model": "palmagon.glb",
   "art": "palmagon_art.png",
-  "tris": 26616,
-  "bones": 43,
+  "tris": 31128,
+  "bones": 24,
   "size": [
-    1.56,
-    0.69,
-    2.13
+    3.07,
+    3.67,
+    2.47
   ],
   "min": [
-    -0.5,
-    -0.28,
-    -0.0
+    -1.54,
+    -2.18,
+    0.35
   ],
   "max": [
-    1.06,
-    0.41,
-    2.13
+    1.54,
+    1.49,
+    2.82
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.667,
       "loop": true
     },
     "attack": {
       "seconds": 2.6,
       "loop": false,
-      "hit": 1.067
+      "hit": 1.1
     },
     "defend": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
         0.3,
@@ -48,11 +48,11 @@
       ]
     },
     "summon": {
-      "seconds": 1.9,
+      "seconds": 2.133,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.467,
+      "seconds": 1.533,
       "loop": false
     }
   },

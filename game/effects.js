@@ -7,7 +7,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   quarrix: 'fall call 1400', scorvane: 'flip burn 800', rimelda: 'hurt drop', kaivorn: 'stand double', geodrun: 'win grow 300', frostvane: 'come tire', dravenna: 'stand pierce', shenlao: 'main row 1 life 500', cindermaw: 'main kill 2400 rest', tricoryx: 'stand hard', ashkarion: 'come kill 2400', glacendra: 'come weaken 500', kaishenar: 'come row 1',
   // Magician
   morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', kaleida: 'main return 0 rune 2', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1', arcanthe: 'come draw 2',
-  quartowl: 'flip draw 1', leafgnaw: 'main grow 500 card', blottle: 'come weaken 300', markadder: 'hurt draw 1', chaptelain: 'stand double', foldenburg: 'stand hard', snaptome: 'come drop', folianix: 'main burn 800 rune 2',
+  quartowl: 'flip draw 1', vellumyr: 'main grow 500 card', blottle: 'come weaken 300', markadder: 'hurt draw 1', chaptelain: 'stand double', foldenburg: 'stand hard', snaptome: 'come drop', folianix: 'main burn 800 rune 2',
   // Fish
   serrath: 'stand double', shagrune: 'flip tire', gobrilith: 'hurt drop', malleor: 'stand pierce', threscia: 'come return 2000', carcharion: 'win grow 300', rhincora: 'stand aura 200', megalorn: 'main kill 2400 life 800', tidewrath: 'come return',
   // Tech
@@ -15,7 +15,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   lodegar: 'stand pierce', medusync: 'flip tire', coilopter: 'flip return', palmagon: 'come yank', solenake: 'stand double', repulsar: 'come kill 2000', fluxara: 'come weaken 300', polarion: 'main return 0 card',
   // Sports
   kitsune: 'come draw 1', boundra: 'stand pierce', strikara: 'hurt burn 500', slapshot: 'stand hard', clobberack: 'come kill 1800', gridrhino: 'win grow 500', uppercroc: 'main twice 0 life 1000', volleira: 'stand double', halcyra: 'win draw 1', grappolin: 'flip tire', grandslam: 'stand pierce',
-  jabberclaw: 'main twice 0 life 500', fairquill: 'fall burn 600', volanta: 'come past', laceron: 'stand double', bullmitt: 'win draw 1', blitzhorn: 'stand pierce', courtoise: 'stand hard', stadiodon: 'stand aura 200',
+  jabberclaw: 'main twice 0 life 500', fairquill: 'fall burn 600', volanta: 'come past', laceron: 'stand double', helikar: 'win draw 1', blitzhorn: 'stand pierce', courtoise: 'stand hard', stadiodon: 'stand aura 200',
   // Myth
   gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
   tholodon: 'fall draw 1', strixaspis: 'flip tire', aurippos: 'stand double', amphorax: 'flip draw 1', trileon: 'fall call 1800', asterax: 'stand pierce', cerbaros: 'stand dread 200', stylodrax: 'main tire 0 rest',

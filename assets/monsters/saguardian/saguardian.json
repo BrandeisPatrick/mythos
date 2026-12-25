@@ -8,49 +8,49 @@
   "level": 3,
   "atk": 1400,
   "defense": 2000,
-  "accent": "#ff5a4a",
+  "accent": "#ffae2a",
   "range": "melee",
   "reach": 3.4,
-  "lore": "The wall fell a hundred years ago and nobody told him. He drinks once a year, salutes the empty road every evening, and has never let anything through.",
+  "lore": "The wall fell a hundred years ago and nobody told it. It drinks once a year, flowers for one night, and has never let anything through.",
   "model": "saguardian.glb",
   "art": "saguardian_art.png",
-  "tris": 29632,
-  "bones": 52,
+  "tris": 24304,
+  "bones": 80,
   "size": [
-    2.44,
-    1.33,
-    1.98
+    2.75,
+    2.71,
+    1.99
   ],
   "min": [
-    -1.28,
-    -0.9,
-    -0.0
+    -1.42,
+    -1.27,
+    0.05
   ],
   "max": [
-    1.16,
-    0.43,
-    1.98
+    1.33,
+    1.45,
+    2.04
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.0,
+      "seconds": 2.467,
       "loop": false,
-      "hit": 0.833
+      "hit": 0.9
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.367,
-        1.4
+        0.4,
+        1.567
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.2,
       "loop": false
     }
   },
