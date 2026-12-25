@@ -1,0 +1,71 @@
+{
+  "slug": "cheeseburger",
+  "name": "Cheeseburger",
+  "role": "recipe",
+  "needs": [
+    "bun",
+    "patty",
+    "cheddar"
+  ],
+  "attribute": "FIRE",
+  "type": "Food",
+  "level": 6,
+  "atk": 2500,
+  "defense": 2000,
+  "accent": "#ffa53a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "The House Burger was good, and then somebody laid a slice of cheddar on it and the whole room went quiet.",
+  "deck": "Kitchen",
+  "model": "cheeseburger.glb",
+  "art": "cheeseburger_art.png",
+  "tris": 20960,
+  "bones": 13,
+  "size": [
+    2.96,
+    2.94,
+    1.85
+  ],
+  "min": [
+    -1.46,
+    -1.47,
+    -0.03
+  ],
+  "max": [
+    1.5,
+    1.48,
+    1.81
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.433,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "apart": {
+      "seconds": 1.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

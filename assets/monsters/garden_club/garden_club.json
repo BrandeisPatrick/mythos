@@ -1,0 +1,71 @@
+{
+  "slug": "garden_club",
+  "name": "Garden Club",
+  "role": "recipe",
+  "needs": [
+    "bun",
+    "tomato",
+    "lettuce"
+  ],
+  "attribute": "EARTH",
+  "type": "Food",
+  "level": 5,
+  "atk": 1800,
+  "defense": 2300,
+  "accent": "#ffa53a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Everything in it was still growing this morning, ten steps from the stove.",
+  "deck": "Kitchen",
+  "model": "garden_club.glb",
+  "art": "garden_club_art.png",
+  "tris": 25920,
+  "bones": 15,
+  "size": [
+    3.29,
+    3.12,
+    2.03
+  ],
+  "min": [
+    -1.62,
+    -1.47,
+    -0.03
+  ],
+  "max": [
+    1.67,
+    1.66,
+    2.0
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "apart": {
+      "seconds": 1.767,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

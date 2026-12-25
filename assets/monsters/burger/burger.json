@@ -57,6 +57,10 @@
         1.467
       ]
     },
+    "defeat": {
+      "seconds": 2.0,
+      "loop": false
+    },
     "apart": {
       "seconds": 1.433,
       "loop": false
