@@ -746,27 +746,28 @@ def culm(path, r, nodes, res=9, sides=20, cap='flat', flare=1.13):
     return g, [n * L for n in nodes]
 
 
-def culmart(nodes, stripe=0., dark=0., cut=None, extra=None):
+def culmart(nodes, stripe=0., dark=0., cut=None, extra=None, pal=None):
+    C = pal or ('#8cc54a', G2, '#388f35', G1, G0, '#d9dc6a')               # above the node ... below it, the dark, the groove
     def fn(t):
         a = np.arctan2(t.y, t.x)
-        t.paint(G2)
+        t.paint(C[1])
         ns = [-9] + list(nodes) + [99]
         for lo_, hi_ in zip(ns[:-1], ns[1:]):                                # each joint runs from yellow green above its node to deep green
             on = (t.z >= lo_) & (t.z < hi_)
             q = (t.z - max(lo_, 0)) / max(min(hi_, t.z.max()) - max(lo_, 0), .05)
-            t.paint(t.ramp(q, [(0, '#8cc54a'), (.25, G2), (.75, '#388f35'), (1, G1)]), on * 1.)
+            t.paint(t.ramp(q, [(0, C[0]), (.25, C[1]), (.75, C[2]), (1, C[3])]), on * 1.)
         f = np.abs((a * 22 / (2 * pi)) % 1 - .5) * 2
-        t.shade(.14, smoothstep(f, .4, 1), G0)
+        t.shade(.14, smoothstep(f, .4, 1), C[4])
         fl = t.noise(.05, 7, 2, on=(np.cos(a) * .3, np.sin(a) * .3, t.z), stretch=(1, 1, 9))
-        t.shade(.24, smoothstep(fl, .3, .9), G0)
+        t.shade(.24, smoothstep(fl, .3, .9), C[4])
         s = np.abs(np.angle(np.exp(1j * (a - .6))))                          # the pale groove above every branch
-        t.paint('#d9dc6a', t.soft(.17 - s, .03) * .85).shade(.5, t.band(s, .19, .035, .01), G0).raise_(-.006, t.soft(.17 - s, .05))
+        t.paint(C[5], t.soft(.17 - s, .03) * .85).shade(.5, t.band(s, .19, .035, .01), C[4]).raise_(-.006, t.soft(.17 - s, .05))
         for n in nodes:
             e = t.z - n
             t.paint('#eef5df', smoothstep(e, -.085, -.018) * (e < -.004) * .85)          # the white bloom below the node
             t.paint('#5b3a2a', t.band(e, -.001, .013, .003)).paint('#c9d873', t.band(e, .024, .016, .004) * .8)
-            t.shade(.4, t.band(e, .010, .009, .003), G0)
-        t.shade(.5, smoothstep(t.hollow, .3, .95), G0).light(.18, smoothstep(t.n[:, 2], .5, .95), '#f4ffc0')
+            t.shade(.4, t.band(e, .010, .009, .003), C[4])
+        t.shade(.5, smoothstep(t.hollow, .3, .95), C[4]).light(.18, smoothstep(t.n[:, 2], .5, .95), '#f4ffc0')
         if extra:
             extra(t)
     return fn

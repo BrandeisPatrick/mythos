@@ -63,10 +63,10 @@ def helm(t, x, f, z):
     on = up * (f > -.16)
     t.shade(.85, t.soft(e + .020, .006) * on, VOID)
     mk = t.soft(e, .005) * on
-    t.paint(t.ramp(f, [(-.1, IVO1), (.3, IVO2), (.7, IVO1)]), mk).raise_(.012, mk).paint(TRIM0, t.band(e, .014, .009, .003) * on)
+    t.paint(t.ramp(f, [(-.1, '#a8560e'), (.3, '#ffc23a'), (.7, '#e08a18')]), mk).raise_(.012, mk).paint(TRIM0, t.band(e, .014, .009, .003) * on)
     for q in (.02, .14, .26):
         y = np.abs(f - q + ax * .9)
-        t.paint('#d8820e', smoothstep(-y, -.016, -.008) * smoothstep(-ax, -.09, -.055) * mk)
+        t.paint('#5a2408', smoothstep(-y, -.016, -.008) * smoothstep(-ax, -.09, -.055) * mk)
     d = np.hypot((ax - .052) / .024, (f - .645) / .034)
     t.paint(VOID, smoothstep(-d, -1.1, -.8) * smoothstep(z, -.03, .01))
 
