@@ -1,0 +1,58 @@
+{
+  "slug": "chronomarch",
+  "name": "Chronomarch, the Engine That Thinks",
+  "deck": "Clockwork",
+  "role": "fusion",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "level": 7,
+  "atk": 3000,
+  "defense": 2600,
+  "accent": "#ffd766",
+  "range": "melee",
+  "reach": 3.9,
+  "lore": "The dancer knew the hour of every war, and the engine had arrived at all of them too late. Now there is one march, and it begins when he has finished counting.",
+  "model": "chronomarch.glb",
+  "art": "chronomarch_art.png",
+  "tris": 119289,
+  "bones": 68,
+  "size": [
+    2.64,
+    1.96,
+    3.8
+  ],
+  "min": [
+    -1.22,
+    -1.1,
+    0.0
+  ],
+  "max": [
+    1.43,
+    0.85,
+    3.8
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.367
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

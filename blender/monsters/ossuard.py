@@ -31,7 +31,7 @@ class Keeper(Human):
 
 
 m = Keeper('ossuard', 'Ossuard, Wall of the Fallen', H=2.0, build=dict(BUILD['m'], heads=7.5, wide=1.05), deck='Undead', attribute='EARTH', type='Warrior', level=3, role='small',
-           atk=800, defense=2100, accent='#6dffc6', range='melee', reach=3.1,
+           atk=800, defense=2100, accent='#6dffc6', range='melee', reach=2.9,
            lore='When the gate was lost, he took the door of his own tomb and knelt down in its place. The army that broke it is dust; nobody has told him that he may rise.')
 m.budget = 120000
 U = m.U
@@ -78,7 +78,7 @@ def cloth(fn, nu, nv, th, wrap=False):
     if not wrap:
         rim += [(i[r, 0], i[r + 1, 0]) for r in range(nv - 1)] + [(i[r + 1, -1], i[r, -1]) for r in range(nv - 1)]
     F += [(b, a, a + nv * k, b + nv * k) for a, b in rim]
-    F = [f[::-1] for f in F] if s_ > 0 else F
+    F = [f[::-1] for f in F] if s_ < 0 else F
     g = Geo(np.vstack([A_.reshape(-1, 3), B_.reshape(-1, 3)]), F, mat='cloth', sharp=180)
     g.u, g.q, g.out = np.tile(G.ravel(), 2), np.tile(Q.ravel(), 2), np.arange(2 * nv * k) < nv * k
     return g
