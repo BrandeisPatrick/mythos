@@ -576,7 +576,9 @@ export function createWorld(canvas) {
     s.gone = true; gone(s.id, s.p, s.at.clone().setY(s.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.4), s.m?.glow, s.m ? 0.3 : 0.1); if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
-    tween(0.9, (t) => { m.u.uGone.value = m.u.uFell.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
+    // One that has learnt how to fall (clip 'defeat') sinks down first and dissolves on the way: a second and a half in all.
+    const down = calm ? null : m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, 'defeat', 0.12); }
+    tween(0.9 + wait, (t) => { m.u.uGone.value = m.u.uFell.value = Math.max(0, (t * (0.9 + wait) - wait) / 0.9); }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
   }
 
   // ---- glass: what guards a player, and how it breaks

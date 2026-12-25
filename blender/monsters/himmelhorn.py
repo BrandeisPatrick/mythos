@@ -8,7 +8,7 @@ from norse import *
 
 m = Beast('himmelhorn', 'Himmelhorn, Who Carries the Winter Sky', deck='Norse', attribute='LIGHT', type='Beast', level=6, role='medium', atk=2400, defense=1800, accent='#5fe3e8', range='ranged',
           lore='Every autumn he drops his antlers, as stags do, and for some weeks the nights in the North are quite black. Nobody complains. They all remember the year in which somebody took one home.')
-m.aim = 35000
+m.aim, m.size = 35000, 1.32
 SIDES = ((1, '.L'), (-1, '.R'))
 bb = m.bone
 tr = lambda P, r, s=22: tube(P, r, s, 5, sharp=180)
@@ -99,6 +99,7 @@ for q, n in SIDES:
     m.add(g.paint('#ffffff').use('hair').tile('fur').brush(lambda t: (t.paint(t.ramp(t.z / .27, [(0, ICE2), (.6, ICE3), (1, ICE0)])), t.shade(.55, (t.y < .05) * smoothstep(np.abs(t.x), .05, .01), NIGHT))), 'ear' + n)
 
 # ================================================================ antlers: one tree each, melted together, and the light between the tines
+bb('crown', (0, -.885, 2.24), (0, -.885, 2.60), 'head')                    # carries the antlers: laid back over the shoulders in ps()
 MAIN = np.array([(.075, -.885, 2.24), (.20, -.76, 2.44), (.44, -.66, 2.70), (.66, -.64, 3.02), (.72, -.72, 3.36), (.62, -.82, 3.62)])
 TI = [[(.12, -.84, 2.32), (.17, -1.05, 2.38), (.17, -1.22, 2.56)], [(.32, -.70, 2.57), (.42, -.92, 2.72), (.44, -1.02, 2.94)], [(.56, -.65, 2.86), (.80, -.76, 2.96), (.92, -.84, 3.16)], [(.70, -.66, 3.16), (.92, -.62, 3.34), (1.00, -.66, 3.56)], [(.70, -.74, 3.42), (.74, -.60, 3.62), (.80, -.56, 3.80)]]
 ant = fuse([tr(MAIN, [.058, .054, .050, .046, .034, .014], 14)] + [tr(x, [.040, .030, .009], 12) for x in TI], .0155, 2, 3000)
@@ -119,9 +120,9 @@ def antler(t):
     t.shade(.5, t.hollow, NIGHT)
 
 
-m.add(dens(ant.paint('#ffffff').use('bone').tile('bark', plain=True).brush(antler), 1.2), 'head', mirror=True)
+m.add(dens(ant.paint('#ffffff').use('bone').tile('bark', plain=True).brush(antler), 1.2), 'crown', mirror=True)
 for q, n in SIDES:
-    bb('sky' + n, (q * .50, -.62, 2.76), (q * .58, -.20, 2.76), 'head')
+    bb('sky' + n, (q * .50, -.62, 2.76), (q * .58, -.20, 2.76), 'crown')
 C1 = spline(np.array([(.16, -.80, 2.38), (.34, -.69, 2.60), (.58, -.645, 2.90), (.70, -.68, 3.18), (.70, -.76, 3.44), (.62, -.82, 3.60)]), 8)      # upper hem: along the beam
 nq = 9
 V, P0 = [], []
@@ -148,7 +149,7 @@ def sky_(t):
     t.light(.7, smoothstep(v, .88, .98), '#d8ffee')
 
 
-sky.w = ('map', {'head': 1 - smoothstep(v_, .15, .60), 'sky.L': smoothstep(v_, .15, .60)}, 0)
+sky.w = ('map', {'crown': 1 - smoothstep(v_, .15, .60), 'sky.L': smoothstep(v_, .15, .60)}, 0)
 m.add(sky.paint('#ffffff').brush(sky_), mirror=True)
 m.soft = [dict(bones=['sky' + n], w=.34, gain=.9, amp=5, axis=(1, 0, .4), most=34, phase=i * 1.1) for i, (_, n) in enumerate(SIDES)]
 
@@ -167,18 +168,18 @@ p, nn = S.ray((0, -.36, 1.34), (0, -1, .02)); R = .145
 m.add(dens(brooch(R).brush(sign(R)).aim(p + nn * .075, unit(nn + A(0, 0, .1)), UP), 1.6), 'chest')
 
 # ================================================================ moves
-X = effects(m, hit=(0, -6.0, .9), ward=(0, -1.95, 1.45), R=1.3, big=1.05, ice=6, flakes=7)
-lights(m, (0, -6.0, 0), 3, 2.4, 1.7)
+X = effects(m, hit=(0, -4.6, .8), ward=(0, -1.95, 1.45), R=1.3, big=1.05, ice=6, flakes=7)
+lights(m, (0, -4.6, 0), 3, 2.4, 1.7)
 for i in range(3):                                                       # three curtains that run over the ground to the rival
     fx_bone(m, f'fx_run{i}', (0, -2.2, .05))
     m.add(curtain(1.5, .9, 1.4, .16, 28, .85, i * 1.7).move((-.55, 0, .55)[i], -2.2, .05), f'fx_run{i}')
 
 
 def ps(body=(0, 0, 0), at=(0, 0, 0), chest=(0, 0, 0), loin=(0, 0, 0), neck=(0, 0, 0), neck2=None, head=(0, 0, 0), ear=0, sky=0):
-    k = {'body': dict(rot=body, loc=at), 'chest': chest, 'loin': loin, 'neck1': neck, 'neck2': neck2 or tuple(.7 * x for x in neck), 'head': head}
+    k = {'body': dict(rot=body, loc=at), 'chest': chest, 'loin': loin, 'neck1': neck, 'neck2': neck2 or tuple(.7 * x for x in neck), 'head': head, 'crown': (-46, 0, 0)}
     for q, n in SIDES:
         k['ear' + n] = (0, q * ear, q * ear)
-        k['sky' + n] = (sky, 0, 0)
+        k['sky' + n] = (34 + sky, 0, 0)
     return k
 
 
@@ -200,7 +201,7 @@ else:
                70: ps(at=(0, -.05, -.03), neck=(-2, 0, 0), sky=8), ATT: STILL}, eyelids((0, 1), (24, 1.2), (33, .7), (60, 1), (ATT, 1)))
     for i in range(3):
         t = 30 + 2 * i
-        show(m, K, f'fx_run{i}', (t, (.4, .1, .3), (0, .4, 0)), (t + 4, (.9, 1.0, .9), (0, -1.0, 0), (0, 0, 6 * (i - 1))), (t + 9, (1.1, 1, 1.15), (0, -2.9, 0), (0, 0, -6 * (i - 1))), (t + 14, (1.0, 1, .1), (0, -4.0, 0)))
+        show(m, K, f'fx_run{i}', (t, (.4, .1, .3), (0, .4, 0)), (t + 4, (.9, 1.0, .9), (0, -.7, 0), (0, 0, 6 * (i - 1))), (t + 9, (1.1, 1, 1.15), (0, -1.8, 0), (0, 0, -6 * (i - 1))), (t + 14, (1.0, 1, .1), (0, -2.4, 0)))
         r = (0, 0, (0, 62, -58)[i]); t = HIT + 1 + 2 * i
         show(m, K, f'fx_light{i}', (t, (.5, .5, .10), (0, 0, 0), r), (t + 6, (1.0, 1.0, 1.1), (0, 0, 0), r), (t + 16, (1.1, 1, 1.0), (0, 0, .1), tuple(A(*r) + A(0, 0, 14))), (t + 23, (1.2, 1, .06), (0, 0, .2), tuple(A(*r) + A(0, 0, 20))))
     blow(m, K, HIT, stay=14)
@@ -227,7 +228,7 @@ else:
     K = merge({0: ps(body=(8, 0, 0), at=(0, 2.6, 1.68), neck=(4, 0, 0), sky=8)}, {6 + 6 * j: ps(body=(8 - j, 0, 0), at=(0, 2.6 * (1 - (6 + 6 * j) / 48), 1.7 * (1 - (6 + 6 * j) / 48) + .03 * (j % 2)), neck=(3 + 4 * (j % 2), 0, 0), sky=10 * (-1) ** j) for j in range(7)},
               {50: ps(at=(0, 0, -.05), neck=(6, 0, 0)), 58: ps(body=(-5, 0, 0), at=(0, .05, .0), neck=(-14, 0, 0), head=(-10, 0, 0), ear=20, sky=-18), 66: ps(body=(-4, 0, 0), at=(0, .04, .0), neck=(-12, 0, 0), head=(-8, 0, 0), ear=18, sky=-10), SUM: STILL}, eyelids((0, 1), (58, 1.1), (SUM, 1)))
     for i in range(3):
-        d = (0, 6.0 + 1.9 - .8 * i, (.95, .45, .0)[i]); t = 1 + 11 * i
+        d = (0, 4.6 + 1.9 - .8 * i, (.95, .45, .0)[i]); t = 1 + 11 * i
         show(m, K, f'fx_light{i}', (t, (.3, .5, .1), d), (t + 6, (.62, .8, .55), d), (t + 18, (.70, .9, .5), d), (t + 26, (.8, 1, .05), d))
     whirl(m, K, 30, 64, 1.1)
     m.move('summon', SUM, K, UPS)
