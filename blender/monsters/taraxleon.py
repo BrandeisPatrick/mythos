@@ -237,4 +237,4 @@ bud = {'*root': .46, 'root': (0, 0, -80), '@hips': (0, 0, -.42), 'hips': (0, 0, 
 roar = {'*root': 1., 'root': (0, 0, 0), '@hips': (0, 0, .02), 'hips': (-6, 0, 0), 'chest': (-8, 0, 0), 'neck1': (-6, 0, 0), 'neck2': (-6, 0, 0), 'head': (-14, 0, 0), 'jaw': (46, 0, 0), '%col': (-.3, 0, 0)}
 A.play('summon', 66, {0: bud, 8: bud | {'*root': .52}, 26: bud | {'*root': 1.02, 'root': (0, 0, 0), '@hips': (0, 0, -.30)}, 38: roar | {'*mane': (1.08, 1.08, 1.08)} | TF(.7), 49: roar | {'jaw': (40, 0, 0)} | TF(1.05), 66: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=21, yaw=36, pitch=-9, zoom=1.30, fov=40, shift=(-.10, .05)), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='attack', frame=21, yaw=36, pitch=-9, zoom=1.5, fov=40, shift=(-.08, .06)), ao_tint='#0c2a24', ao=.5)

@@ -1117,3 +1117,82 @@ def actor4(m, HL, FL):
     A.pole0 = {'fL': (0, 1, 0), 'fR': (0, 1, 0)}
     A.ready |= {'knee.hL': (.35, -1, 0), 'knee.hR': (-.35, -1, 0), 'knee.fL': (.45, 1, 0), 'knee.fR': (-.45, 1, 0)}
     return A
+
+
+# ---- more grown parts
+RIND = lambda b: bladeart(b, (K0, IVO0, IVO1, IVO2), None)
+GOLDB = lambda b: bladeart(b, ('#7a2c06', '#e07a10', '#ffbe2a', '#ffe88c'), '#fff2b8', wide=.012)
+CAPE = lambda t: (.40 + .60 * smoothstep(t, 0, .42)) * np.maximum(1 - (np.maximum(t - .46, 0) / .54) ** 1.7, 0) ** .85
+
+
+def sunhalo(m, A, SC, NX, bone, R=.60, n=15, L=(.92, .62), W=(.125, .105), low=-.80, k=.16, art=None, group='ray'):
+    """The sunflower as a halo: a dark disc of florets and two rings of golden blades on hinges (group), seen from the front along NX."""
+    SC, NX = A_(*SC), unit(NX)
+    ex, ey = A_(1, 0, 0), np.cross(NX, (1, 0, 0))
+    ey = ey if ey[2] > 0 else -ey
+    for ring_, tl in enumerate((.10, .34)):
+        for i in range(n):
+            a = 2 * pi * (i + .5 * ring_) / n
+            d = ex * sin(a) + ey * cos(a)
+            if d[2] < low:
+                continue
+            l_ = L[ring_] * (1 + k * cos(a))
+            o = SC + d * R * (.87 - .04 * ring_) + NX * .05 * R * ring_
+            P = [o, o + d * l_ * .35 + NX * tl * .3 * R, o + d * l_ * .75 + NX * tl * .6 * R, o + d * l_ - NX * (.10 if not ring_ else -.10) * R]
+            b = m.bone(f'{group}{ring_}_{i}', o, P[1], bone)
+            A.hinge[b] = (tuple(np.cross(d, NX)), 74 if ring_ else 88, group, 6)
+            m.add(blade(P, W[ring_], .030, up=tuple(NX), art=art or GOLDB, prof=(.55, 1., .80, 0), res=4, sides=8), b)
+    q = R / .60
+    dsc = lathe([(r * q, z * q) for r, z in ((0, -.16), (.30, -.15), (.52, -.07), (.585, .0), (.55, .055), (.40, .075), (.16, .085), (0, .085))], 40, 3, 180)
+    m.add(dsc.aim(SC, NX, UP).paint('#ffffff').use('cloth').surface('smooth').brush(florets(R)), bone)
+
+
+def capeleaf(m, A, P, nrm, W, bone, name, cup=-.35, ribs=6, wide=.022, cols=(K0, K1, K2, K3), axis='y', phase=0., shape=None, thick=.026, extra=None, n=17, k=13, wave=(.03, .55)):
+    """One great leaf with a gold line, hung on three bones like a cape or a wing. -> the bones"""
+    P = [A_(*p) for p in P]
+    c = []
+    for i in range(3):
+        c.append(m.bone(name.replace('#', str(i + 1)), P[i], P[i + 1], c[-1] if c else bone))
+    lay = Lay(P, nrm, cup, wave, 0, W)
+    g = strip(lay, nrm, W, shape or CAPE, thick=thick, n=n, k=k)
+    m.add(g.use('cloth').brush(armourart(lay.L, W, shape or CAPE, cols=cols, ribs=ribs, wide=wide, inner=wide * 2, extra=extra)), bones=c, power=3)
+    A.follow(c[1:], .4, 3, 2.5, axis, phase=phase)
+    return c
+
+
+def talon(m, wrist, way, palm, size, bone='hand.L', curl=.35, spread=.34, cols=(K0, K1, K2), mirror=True, thumb=True):
+    """A clawed gauntlet: broad back, three fingers and a thumb, thick at the root and ending in long claws. way: wrist to knuckles, palm: the way the palm looks."""
+    w, z = A_(*wrist), unit(way)
+    y = unit(A_(*palm) - z * (A_(*palm) @ z)); x = np.cross(y, z)
+    P = lambda a, b, c: w + (x * a + y * b + z * c) * size
+    parts = [tube([P(0, 0, -.5), P(0, -.05, .35), P(0, -.02, 1.05)], [(size * .62, size * .52), (size * 1.0, size * .62), (size * 1.05, size * .52)], 14, 4, up=y)]
+    tips = []
+    fingers = [(a, a * spread, 1. - .10 * abs(a)) for a in (-1, 0, 1)]
+    for a, s, l in fingers:
+        p = [P(a * .66, 0, .85), P(a * .72 + s * .5, -.10, 1.55 * l), P(a * .76 + s, curl * .7, 2.15 * l), P(a * .78 + s * 1.15, curl * 1.9, 2.55 * l)]
+        parts.append(tube(p, size * np.array([.44, .42, .34, .24]), 10, 4))
+        tips.append((p[2] * .25 + p[3] * .75, unit(p[3] - p[2]), l))
+    if thumb:
+        p = [P(1.0, .15, .15), P(1.45, .45, .70), P(1.45, .95, 1.15)]
+        parts.append(tube(p, size * np.array([.42, .38, .24]), 10, 4))
+        tips.append((p[1] * .2 + p[2] * .8, unit(p[2] - p[1]), .8))
+    g = fuse(parts, voxel=size * .12, smooth=2, tris=1300).paint('#ffffff').use('cloth').surface('smooth')
+
+    def art(t):
+        q = np.stack([np.abs(t.wx) * np.sign(w[0]) if w[0] else t.wx, t.wy, t.wz], 1) - w
+        s_ = q @ z / size
+        b = -(np.stack([np.abs(t.n[:, 0]) * 1., t.n[:, 1], t.n[:, 2]], 1) @ y)
+        t.paint(t.ramp(s_, [(-.6, cols[1]), (.6, cols[2]), (2.4, cols[0])]))
+        k = np.abs(((s_ * 2.1) % 1) - .5)
+        t.shade(.55, smoothstep(k, .40, .5) * smoothstep(s_, 1.0, 1.2), cols[0]).shade(.6, smoothstep(t.hollow, .3, .95), cols[0])
+        t.shade(.6, t.band(s_, .0, .34, .05), cols[0]).paint(TRIM, t.band(s_, .0, .16, .03)).raise_(.008, t.band(s_, .0, .2, .06))
+    m.add(g.brush(art), bone, mirror=mirror)
+    for o, d, l in tips:
+        dn = unit(y - d * (y @ d))
+        m.add(D.claw(o, d, dn, size * 1.25 * l, size * .23, ('#1d2a16', IVO0, IVO2)), bone, mirror=mirror)
+
+
+def plate(m, q, P, nrm, W, bone, **k):
+    """An armour plate given for the left side; q = -1 puts it on the right."""
+    f = A_(q, 1, 1)
+    m.add(armour([A_(*p) * f for p in P], A_(*nrm) * f, W, **k), bone if bone in m.bones else bone + ('.L' if q > 0 else '.R'))
