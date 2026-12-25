@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Duel, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS, TRICKS } from './rules.js';
+import { EFFECTS, effectText } from './effects.js';
+import { pt } from './points.js';
+import { readFileSync } from 'node:fs';
 
 const cards = [
   { slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'mid', level: 6, atk: 2400, defense: 2000 },
@@ -272,8 +275,15 @@ test('Arcade: one extra life. Racer: a gear for every attack. Band: once more. W
 
 test('the texts name the numbers that the rules use, in two short sentences at most', () => {
   const all = [...Object.entries(STYLES), ...Object.entries(SPELLS), ...Object.entries(STYLES).map(([k, s]) => [`${k} card`, s.sign])];
-  for (const [k, s] of all) { if (s.n > 2) assert.ok(s.text.includes(String(s.n)), `${k}: ${s.text}`); assert.ok(s.text.length <= 160, `${k}: ${s.text.length} letters`); }
+  for (const [k, s] of all) { if (s.n > 2) assert.ok(s.text.includes(String(pt(s.n))), `${k}: ${s.text}`); assert.ok(s.text.length <= 160, `${k}: ${s.text.length} letters`); }
   assert.equal(spellOf('sign', 'Fish').name, STYLES.Fish.sign.name); assert.equal(spellOf('burn', 'Fish'), SPELLS.burn);
+});
+test('the screen counts in full hundreds: 2900 is read as 29, and nothing is ever rounded away', () => {
+  const texts = [...Object.values(STYLES).flatMap((s) => [s.text, s.sign?.text, s.make?.text]), ...Object.values(SPELLS).map((s) => s.text), ...Object.keys(EFFECTS).map((k) => effectText(k))].filter(Boolean);
+  for (const t of texts) assert.ok(!/\d{3}/.test(t), t);
+  assert.deepEqual([2900, 100, -400, 0, 3].map(pt), [29, 1, -4, 0, 3]);
+  const all = JSON.parse(readFileSync(new URL('../assets/monsters/index.json', import.meta.url))); for (const c of all) assert.ok(c.atk % 100 === 0 && c.defense % 100 === 0, c.slug);
+  for (const s of [...Object.values(STYLES), ...Object.values(EFFECTS)]) for (const n of [s.n, s.pay, s.most]) assert.ok(!(n >= 100) || n % 100 === 0, `${s.name ?? s.deed} ${n}`);
 });
 test('no hidden help: whoever is far behind draws one card like anybody else', () => {
   const d = duel(); d.foe.life = 1000; d.finish(); assert.equal(d.me.hand.length, 1);
@@ -375,7 +385,7 @@ test('Egypt: the scale takes the strongest open one of each side, and life from 
 });
 test('Norse: stronger for every 1000 life lost, up to a limit, and never for life won', () => {
   const d = styled('Norse'), { n, most } = STYLES.Norse, plus = (life) => { d.me.life = life; return d.atk(0, d.me.field[0]) - 1800; }; d.me.field[0] = mon('small'); d.foe.field[0] = mon('small');
-  assert.deepEqual([9000, 8000, 7001, 7000, 4500].map(plus), [0, 0, 0, n, 3 * n]); assert.equal(plus(1), Math.min(most, 7 * n)); assert.ok(STYLES.Norse.text.includes(String(most))); d.foe.life = 1; assert.equal(d.atk(1, d.foe.field[0]), 1800);
+  assert.deepEqual([9000, 8000, 7001, 7000, 4500].map(plus), [0, 0, 0, n, 3 * n]); assert.equal(plus(1), Math.min(most, 7 * n)); assert.ok(STYLES.Norse.text.includes(String(pt(most)))); d.foe.life = 1; assert.equal(d.atk(1, d.foe.field[0]), 1800);
 });
 test('Norse: the winter takes everybody, on both sides', () => {
   const { d, c, play } = sign('Norse'); assert.equal(d.canPlay(c), false); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[3] = mon('wall', { hidden: true, pos: 'def' }); const ev = play(); assert.deepEqual(ev.slice(1).map((e) => [e.p, e.z, e.why]), [[1, 1, 'spell'], [1, 3, 'spell'], [0, 0, 'spell']]); assert.ok(d.side.every((s) => s.field.every((m) => !m) && s.grave.some((x) => x.type === 'monster')));
@@ -424,7 +434,7 @@ test('every deck has its signs, its colours and its place, and the log tells wha
   for (const n of Object.keys(STYLES)) { for (const k of ['way', 'sign']) { const l = pieces(spellOf(k, n), n); assert.ok(l.length > 0 && l.every((x) => !/undefined|#/.test(x.text)), `${n} ${k}`); } const [f, ink, place] = DECK[n]; assert.match(f, /^#[0-9a-f]{6}$/); assert.match(ink, /^#/); assert.ok(place); }
   assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), 'assets/spells/sign_pixel.webp'); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
   const say = (way, set, z) => { const { d, play } = sign(way, set); d.cards = Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])); const log = createLog({ d, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(play(z)); return log.text().split('\n').at(-1).trim(); }, two = (x) => { x.me.field[0] = mon('small'); x.foe.field[1] = mon('boss'); };
-  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.match(say('Topology', two), /^You: play Inside Out\. Rival’s monsters swap ATK and DEF\. drew /); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −500 life');
+  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.match(say('Topology', two), /^You: play Inside Out\. Rival’s monsters swap ATK and DEF\. drew /); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −5 life');
   const d = night(), log = createLog({ d, names: ['Undead', 'Fish'], me: 0, spellName: (k) => k, foe: () => 'Rival' }); d.cards = { bonelet: { ...dust[0], name: 'Bonelet, the First' } }; log.note([{ e: 'turn', p: 0 }, ...d.power1()]); assert.equal(log.text().split('\n').at(-1).trim(), `You: way works${'. Bonelet, the First rises'.repeat(STYLES.Undead.n)}`);
 });
 
