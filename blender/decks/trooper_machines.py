@@ -147,7 +147,7 @@ class Machine(Monster):
     dust, puff, shockring, round_, fly = Trooper.dust, Trooper.puff, Trooper.shockring, Trooper.round_, Trooper.fly
 
     def __init__(s, slug, name, num, tall=2.4, lore='', **info):
-        base = dict(attribute='EARTH', type='War Machine', deck='Trooper', accent=AMB); base.update(info)
+        base = dict(attribute='EARTH', type='Trooper', deck='Trooper', accent=AMB); base.update(info)
         super().__init__(slug, name, lore=lore, **base)
         s.num, s.budget, s.U, s.wheels = num, 60000, 1., []
         shop.TALL[0] = tall

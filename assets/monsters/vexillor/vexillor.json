@@ -3,7 +3,7 @@
   "name": "Vexillor, Mast of the Ninth Line",
   "lore": "Eight crawlers carried this mast before it. When the banner moves forward the line moves forward, and the banner has no other gear.",
   "attribute": "EARTH",
-  "type": "War Machine",
+  "type": "Trooper",
   "deck": "Trooper",
   "accent": "#ffb52e",
   "role": "medium",
