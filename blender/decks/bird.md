@@ -9,10 +9,10 @@ on three bones a side (arm, forearm, hand); only the outermost finger feathers a
 
 **Sign of the family.** One white band across the wing coverts with three blue bars in it, on the upper side of both wings, seen with the wing open and folded.
 
-**Its own sky.** Seen from the table, a bird carries its own sky on wings or back: Tytonelle the night with full moon and crescent, Rondivane driven clouds, Balaenor morning mist and a low sun, Casquarion the red evening on its last
+**Its own sky.** Seen from the table, a bird carries its own sky on wings or back: Tytonelle the night with full moon and crescent, Rondivane driven clouds, Balaenor morning mist: a white back between dark quills, Casquarion the red evening on its last
 plumes, Pavorion stars between the eyes on the back of the wheel, Kondorath the thunderstorm. Alcyrix and Sagittane stay plain, as approved.
 
-**Stance.** Nobody stands at attention: weight on one foot, neck and beak towards the rival, one wing higher than the other. Alcyrix and Sagittane keep their folded wings.
+**Stance.** Nobody stands at attention: weight on one foot, neck and beak towards the rival, one wing higher than the other. Sagittane runs, body level and neck stretched. Alcyrix keeps its folded wings.
 
 **Eyes.** Round and wet: large pupil, iris in the species' own colour, dark rim, a thin ring of sky-blue bare skin, one painted spark of light above the pupil in front. Raptors have a brow.
 
