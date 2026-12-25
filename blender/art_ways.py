@@ -469,7 +469,7 @@ def fan_fire(c, n=70, far=4.2, seed=1, colors=('#ff3a0c', '#ff6a18', '#ffc060'),
 @art
 def way_dragon():
     """Wyrmblood: a great one costs one tribute instead of two; on the rim of the emblem one flame burns, the other is only smoke."""
-    stage('dragon', sky=.07, dark=.35, at=(6.5, 0, 0))
+    stage('dragon', sky=.18, dark=.5, at=(6.5, 0, 0))
     GRADE['flip'] = True                                            # the sign is the same from both sides
     h = hero('cindermaw', 'attack', 1.0, at=(1.35, 2.0, -.95), face=-24, size=1.75, glow=.35)
     c = coin('dragon', (-.45, -1.4, 1.62), .80, face=16, tilt=-4, spin=-9)
@@ -488,7 +488,7 @@ def way_dragon():
         tube(P, [w * (.25 + 1.6 * t) * (1 - t) ** .5 + .002 for t in np.linspace(0, 1, 40)], soft('#aeb4c4', .55, .6, 1.1, 5), 14)
     orb(q + V3((0, 0, .02)), .03, '#ff4a1a', 3, '#ffa050')
     lamp('POINT', p + V3((0, -.35, .45)), '#ff8a3a', 1.8, size=.2)
-    halo((.9, 6, 3.8), 3.4, '#a08c80', .55, 1.4)                    # one paler place of smoke behind the head
+    halo((-1.2, 6, 2.9), 5.0, '#8c4c3c', .9, 1.3); halo((.9, 6, 3.8), 3.4, '#a08c80', .55, 1.4)                    # one paler place of smoke behind the head
     lamp('AREA', (-3.5, -4.5, 4.5), '#ffe2d0', 9, to=(.3, -.5, 2.8), size=1.4)
     lamp('SPOT', (3.5, 6, 6), '#ff7a4a', 44, to=(.5, 0, 2.6), size=.4, angle=50)
     sparks(24, (-2, -2, 1), (2, 2, 4.5), '#ff8a30', .009, 8, 4, (0, 0, 1), .25, 4)
@@ -665,7 +665,6 @@ def way_candy():
             u = d.cross(V3((0, -1, .2))).normalized(); w = d.cross(u); u, w = (u, w) if k % 2 else (w, u); m = P[i]
             tube([m + d * math.cos(x) * r * 1.12 + u * math.sin(x) * r * .62 for x in np.linspace(0, TAU, 25)], r * .24, honey, 12)
     hip, back, arm, leg = (spot_of(h, n) for n in ('spine', 'chest', 'fore.L', 'shin.L'))
-    print('CANDY', hip, back, arm, leg, spot_of(h, 'hand.R'), spot_of(h, 'hand.L'))
     chain(on(c, .95, .30, .2), back + V3((-.10, -.10, .05)), .05, .20)
     chain(on(c, .55, -.85, .2), hip + V3((-.12, -.12, -.1)), .06, .20)
     chain(on(c, -.35, -1.02, .2), leg + V3((-.05, -.05, .1)), .08, .18)
@@ -677,8 +676,8 @@ def way_candy():
             tube([m + d * math.cos(x) * .125 + u * math.sin(x) * .075 for x in np.linspace(0, TAU, 21)], .036, honey, 10)
     lamp('AREA', (-3.2, -4.6, 4.6), '#fff2e4', 3.2, to=(0, 0, 2.2), size=1.8)
     lamp('AREA', (4, -3, 2.6), '#ffc0da', 2.8, to=(.6, 0, 1.9), size=2)
-    lamp('SPOT', (1.8, 5, 6), '#ffe2b0', 32, to=(.2, 0, 2.2), size=.4, angle=50)
-    halo((.2, 5, 2.8), 5.6, '#ff9cc4', .55, 1.3)
+    lamp('SPOT', (1.8, 5, 6), '#ffe2b0', 44, to=(.2, 0, 2.2), size=.4, angle=50)
+    halo((.2, 5, 2.8), 5.6, '#ffb4d2', .9, 1.3)
     mist(.004, '#ffc8dc', hi=(20, 25, 9))
 
 
@@ -748,8 +747,8 @@ def way_dino():
     stage('dino', sky=.3, dark=.5, at=(7, 0, 0))
     h = freeze(hero('tricerion', 'attack', .9, at=(0, 1.0, 0), face=6, size=1.45, glow=.6))
     lo, hi = box_of(h); h['root'].location += V3((-(lo.x + hi.x) / 2, 0, -lo.z)); bpy.context.view_layer.update()
-    q = spot_of(h, 'head'); print('HEAD', q)
-    c = coin('dino', (.02, q.y - 1.0, 1.13), .68, face=0, tilt=-6, spin=0)
+    q = spot_of(h, 'head')
+    c = coin('dino', (.02, q.y - 1.5, 1.14), .61, face=0, tilt=-2, spin=0)
     camera((.25, -7.3, 1.25), (.0, 0, 1.45), lens=39, focus=(0, q.y, 2.0), f=5, roll=-6)
     frame(.06, 0, .95)
     steel, blue = solid('#aeb8c8', .35, .8), solid('#2f62b8', .4, .1)
@@ -864,14 +863,14 @@ def way_fish():
     white = solid('#e6f3f8', .7, 0, '#9fdcf0', .10); age(white, next(n for n in white.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), .8)
     syrup(foam, white, .04)
     coin('fish', (-.15, -.1, 1.42), 1.02, face=2, tilt=-6, spin=-14)
-    h = freeze(hero('corallance', 'idle', .5, at=(1.0, .55, 1.95), face=-50, size=1.62, tilt=(10, 0), glow=.6)); print('FISH', box_of(h))
+    h = freeze(hero('corallance', 'idle', .5, at=(.95, .5, 1.62), face=-50, size=2.05, tilt=(10, 0), glow=.6))
     calm(2)
     camera((-.2, -5.6, .9), (.05, 0, 2.1), lens=40, focus=(0, -.3, 1.9), f=5, roll=7)
     frame(.05, .06, .87)
     drops = [(V3((g.uniform(-2.5, 2.5), g.uniform(-2.2, .4), g.uniform(.3, 3.8))), .012 + .05 * g.uniform() ** 3) for _ in range(60)]
     balls(drops, solid('#cfefff', .08))
     lamp('SPOT', (1.5, 5.5, 6), '#dff8ff', 44, to=(0, .5, 2), size=.4, angle=55)
-    lamp('AREA', (-3.5, -4.5, 4), '#fff0dc', 6, to=(.5, 0, 2.8), size=1.6)
+    lamp('AREA', (-3.5, -4.5, 4), '#fff0dc', 9, to=(.4, 0, 2.6), size=1.6)
     lamp('AREA', (4, -3, 2), '#4a9aff', 3, to=(.8, 0, 2), size=2)
     mist(.006, '#a8e4ff', hi=(20, 25, 9))
 
