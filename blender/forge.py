@@ -1339,7 +1339,8 @@ class Monster:
         fo, fh = sorted(off), sorted(hold)
         ease = lambda f, fr, val: np.interp(f, fr, val) if len(fr) < 2 else _ease(f, fr, val)
         sc, poses = bpy.context.scene, {}
-        sc.frame_set(L)  # every clip ends in the stance, but an entrance may begin lying down or in the air
+        # A planted foot stands where the stance puts it. Every clip ends in the stance (an entrance may begin lying down or in the air), only `defeat` begins in it and ends on the floor.
+        sc.frame_set(0 if act.name.startswith('defeat') else L)
         foot0 = pbs[2].matrix.copy()
         for f in sorted(set(range(0, L + 1, 2)) | {L}):
             sc.frame_set(f)

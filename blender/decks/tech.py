@@ -302,28 +302,6 @@ class Whole(Magnet):
             return {n: np.asarray(w, float) for n, w in zip(g.w[1], g.w[2])}
         return super()._weights(g)
 
-    def _solve(s, act, L, names, follow, at, keys):
-        """forge.py plants a foot where the last frame of a clip puts it. `defeat` ends lying down, so for that clip the last frame shows the stance while the legs are solved."""
-        if follow or not act.name.startswith('defeat'):
-            return super()._solve(act, L, names, follow, at, keys)
-        bag = act.layers[0].strips[0].channelbag(s.arm.animation_data.action_slot)
-
-        def put(fc, f, v):
-            for k in fc.keyframe_points:
-                if abs(k.co.x - f) < .01:
-                    d = v - k.co.y
-                    k.co.y += d; k.handle_left.y += d; k.handle_right.y += d
-            fc.update()
-        was = [(fc.data_path, fc.array_index, fc.evaluate(L)) for fc in bag.fcurves]
-        for fc in list(bag.fcurves):
-            v0, v1 = fc.evaluate(0), fc.evaluate(L)
-            fc.keyframe_points.insert(L - 2, v1); put(fc, L - 2, v1); put(fc, L, v0)
-        super()._solve(act, L, names, follow, at, keys)
-        legs = {f'pose.bones["{n}"].rotation_quaternion' for n in names}
-        old = {(p, i): v for p, i, v in was}
-        for fc in bag.fcurves:
-            put(fc, L, fc.evaluate(L - 2) if fc.data_path in legs else old[fc.data_path, fc.array_index])
-
     def mix(s, g, art=None, **w):
         """w: bone (a dot written as __) -> weight of every point; they are made to add up to one."""
         if art:
