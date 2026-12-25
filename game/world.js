@@ -529,16 +529,18 @@ export function createWorld(canvas) {
       pile(p, 'deck', d.side[p].deck.length);
       const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) piles[p].extra.ready = !!d.side[p].ready;
     }
+    const beds = new Map(); for (const p of [0, 1]) for (const [z, o] of behind[p].entries()) if (o?.sprout) { beds.set(o.no, spot(p, z, true).setY(0.3)); if (o.no !== d.side[p].back[z]?.id) { if (d.side[p].field.some((m) => m?.id === o.no)) { sparks(o.at, 0.5, '#8fdc5a', 14, 0.6); scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
       const m = d.side[p].field[z]; let s = field[p][z];
       if (s && (!m || s.id !== m.id)) { leave(s); s = field[p][z] = null; }
       const grave = m && !s && fly ? dead.findIndex((l, q) => l.has(m.id) && !d.side[q].grave?.some((c) => c.id === m.id)) : -1; if (grave >= 0) graves.give(grave); // called back
+      const from_ = m && !s && fly ? beds.get(m.id) : null; // it comes from its seed
       if (m && !s) { s = field[p][z] = { id: m.id, p, z, at: spot(p, z), hidden: null, pos: null, turn: 0, gone: false }; }
       if (s) {
         const card = d.cards[m.slug]; s.lies = m.hidden; s.wrap = m.mummy; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           const face = m.hidden && p ? null : card, side = m.pos === 'def';
-          if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : grave >= 0 ? graves.mouth(grave).add(V(0, 1.1, 0)) : card.extra && W > H ? home0(p, 'extra').setY(1) : sky(p) });
+          if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : grave >= 0 ? graves.mouth(grave).add(V(0, 1.1, 0)) : card.extra && W > H ? home0(p, 'extra').setY(1) : from_ ?? sky(p) });
           else { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
           s.hidden = m.hidden; s.pos = m.pos; wary(s);
         }
@@ -548,10 +550,23 @@ export function createWorld(canvas) {
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
+    for (const p of [0, 1]) for (let z = 0; z < 5; z++) { const o = behind[p][z], n = d.side[p].back?.[z]?.seed; if (o && n !== undefined) grow(o, n, !fly); }
     for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
     nearer();
   }
+  // A seed: its shoot breaks through the card, a curled stem with two leaves; a turn later it stands higher, with four and a bud. n: how many turns it still sleeps.
+  const green = new THREE.MeshLambertMaterial({ color: '#5fae3a', side: THREE.DoubleSide }), rosy = new THREE.MeshLambertMaterial({ color: '#e2476b' });
+  const stem = (() => { const l = [[0, 0, 0], [0.05, 0.3, 0.02], [-0.04, 0.62, -0.02], [0.08, 0.95, 0.03]].map((q) => V(...q)); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 7, 0.035, 5); })();
+  const leaf = (() => { const g = new THREE.BufferGeometry(), p = [0, 0, 0, 0.16, 0.05, 0.11, 0.34, 0.1, 0.09, 0.5, 0.04, 0, 0.34, 0.1, -0.09, 0.16, 0.05, -0.11, 0.3, 0.02, 0]; g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex([0, 1, 6, 1, 2, 6, 2, 3, 6, 3, 4, 6, 4, 5, 6, 5, 0, 6]); g.computeVertexNormals(); return g; })(), bud = new THREE.IcosahedronGeometry(0.1, 0).scale(1, 1.45, 1);
+  function grow(o, n, now) {
+    if (o.sprout?.n === n) return;
+    if (!o.sprout) { const g = new THREE.Group(), add_ = (geo, mat, y, a, k = 1) => { const x = new THREE.Mesh(geo, mat); x.position.y = y; x.rotation.y = a; x.scale.setScalar(k); x.castShadow = !small; g.add(x); return x; }; add_(stem, green, 0, 0); add_(leaf, green, 0.34, 0.4); add_(leaf, green, 0.42, 3.4); g.late = [add_(leaf, green, 0.62, 1.9, 0.85), add_(leaf, green, 0.7, 5, 0.85), add_(bud, rosy, 1.02, 0)]; g.late.at(-1).position.x = 0.08; g.position.copy(o.at).setY(0.02); g.rotation.y = z_(o); g.scale.setScalar(0.001); scene.add(g); o.sprout = { g, n: null }; const end = o.dispose; o.dispose = () => { scene.remove(g); end(); }; }
+    const { g } = o.sprout, from = o.sprout.n === null ? 0.001 : g.scale.x, to = n > 1 ? 0.85 : 1.45, old = o.sprout.n !== null; o.sprout.n = n; for (const x of g.late) x.visible = n < 2;
+    const run = () => { if (o.sprout.n !== n) return; if (!now && !calm) { ring(o.at, '#8fdc5a', 0.6); if (!old) sparks(o.at.clone().setY(0.1), 0.2, '#b98a5a', 10, 0.5); } tween(now || calm ? 0.01 : 0.7, (t) => { const e = 1 - (1 - t) ** 3; g.scale.setScalar(lerp(from, to, e)); g.rotation.z = Math.sin(Math.PI * t) * 0.12; }); };
+    o.landed && !now ? o.landed.then(run) : run();
+  }
+  const z_ = (o) => (o.at.x * 1.7 + o.at.z) % 6;
   const SHOWN = { maestrigon: 1.15, matronyx: 1.15 }; // their front is all they are (a stage in the chest, a shrine that opens), and their strings would count as width
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
   const rest = (s) => { const x = s.at.x; const on = s.pos === 'def', L_ = s.info.look; if (s.p) return mode === 'show' ? 0 : on && (!L_ || L_.deep * scaleOf(s.info) < 4.2) ? (x > 0.1 ? -1.05 : 1.05) : -clamp(x * 0.045, -0.3, 0.3); const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = on ? 1.4 : SHOWN[s.info.slug] ?? 0.9; while (L && a > 0.36 && !SHOWN[s.info.slug] && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 3.9) a -= 0.05; return Math.PI + (x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours. On guard they stand sideways, as the card of a defender lies sideways

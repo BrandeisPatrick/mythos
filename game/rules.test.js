@@ -154,10 +154,8 @@ test('Fish: one more small one a turn; the small ones that attacked swim back, a
   d.me.field[4] = mon('boss'); const [y, z] = [a, b].map((x) => d.me.field.findIndex((m) => m?.id === x.id)); d.attack(y); d.attack(4); const ev = d.finish(); assert.deepEqual(ev.filter((e) => e.e === 'destroy'), [{ e: 'destroy', p: 0, z: y, slug: 'small', why: 'return', tide: true, id: a.id }]); assert.equal(d.foe.field[y], null); assert.ok(d.foe.field[z] && d.foe.field[4], 'who rested and who is big stay'); assert.ok(d.foe.hand.some((x) => x.id === a.id));
   const e = styled('Fish'); e.me.field[0] = mon('small'); e.foe.field[0] = mon('boss'); e.foe.field[1] = mon('small', { pos: 'def' }); e.me.field[0].plus = 900; e.attack(0, 1); e.finish(); const back = e.finish(); assert.equal(back.filter((x) => x.e === 'draw').length, 1, 'the sea took them, not the rival'); e.finish(); assert.equal(e.finish().filter((x) => x.e === 'draw').length, 2, 'the turn after that as usual');
 });
-test('Tech grows, Garden drains', () => {
+test('Tech grows', () => {
   let d = styled('Tech'); d.me.field[0] = mon('small'); next(d); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Tech.n); assert.equal(d.def(0, d.me.field[0]), 1300 + STYLES.Tech.n);
-  d = styled('Garden'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); next(d); assert.equal(d.foe.life, 8000 - 2 * STYLES.Garden.n); assert.equal(d.me.life, 8000 + 2 * STYLES.Garden.n);
-  const s = [spell('mend'), spell('sign')]; d.me.hand = [...s]; d.foe.field[0] = mon('small'); const was = d.foe.life; d.play(s[0].id); assert.equal(d.foe.life, was - 1000); d.play(s[1].id); assert.equal(d.foe.life, was - 1000 - 2 * STYLES.Garden.sign.n, 'only its own monsters count');
 });
 const dust = [['bonelet', 1, 400, 500], ['graveling', 2, 700, 700]].map(([slug, level, atk, defense]) => ({ slug, level, atk, defense, deck: 'Undead', role: 'token' })), servant = (slug) => mon(slug, { token: true, pos: 'def' }); // invented servants
 const night = (a = 'Undead', b, more = []) => { const d = styled(a, b); d.cards = Object.fromEntries([...cards, ...dust, ...more].map((c) => [c.slug, c])); return d; };
@@ -176,9 +174,6 @@ test('servants lie in no deck and no hand; a deck without any calls the weakest 
   const l = [...cards.slice(0, 3).map((c) => ({ ...c, deck: 'Undead' })), ...dust]; assert.ok(buildDeck(l, 'Undead').every((c) => !dust.some((x) => x.slug === c.slug)));
   const d = night('Undead', null, [{ slug: 'pup', deck: 'Undead', level: 3, atk: 1300, defense: 1100 }, { slug: 'dog', deck: 'Undead', level: 4, atk: 1800, defense: 1000 }]); assert.deepEqual(d.servants(0).map((c) => c.slug), dust.map((c) => c.slug)); for (const c of dust) delete d.cards[c.slug];
   assert.deepEqual(d.servants(0).map((c) => c.slug), ['pup']); d.servant(0); const m = d.me.field[2]; assert.deepEqual([m.slug, d.atk(0, m), d.def(0, m)], ['pup', 600, 500]); d.me.field = d.me.field.map(() => mon('small')); assert.deepEqual(d.servant(0), []);
-});
-test('Garden can win at the start of its turn', () => {
-  const d = styled('Garden'); d.me.field[0] = mon('small'); d.foe.life = 200; next(d); assert.equal(d.winner, 0);
 });
 test('Sports: who attacked makes way for a fresh teammate of the same size', () => {
   const d = styled('Sports'), m = mon('small', { plus: 900 }); d.me.field[0] = m; d.me.field[1] = mon('mid'); d.foe.field[0] = mon('wall'); d.attack(0, 0);
@@ -293,8 +288,8 @@ test('Arcade: the life from the signature card counts without the deck’s own s
   d.attack(1, 0); assert.equal(d.foe.field[0], null, 'the life of the deck’s own spell is not there');
   const e = styled(null, 'Arcade'); e.foe.field[0] = mon('small', { lives: 2 }); e.me.field = [0, 1, 2, 3, 4].map(() => mon('boss')); e.attack(0, 0); e.foe.back[4] = null; e.attack(1, 0); assert.ok(e.foe.field[0]); e.attack(2, 0); assert.equal(e.foe.field[0], null);
 });
-test('Garden: no harvest from an empty field', () => {
-  const { d, c } = sign('Garden'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); assert.equal(d.canPlay(c), false, 'the rival’s are no harvest'); d.me.field[0] = mon('small'); assert.equal(d.canPlay(c), true);
+test('Garden: nothing to harvest without a seed', () => {
+  const { d, c } = sign('Garden'); d.me.field[0] = mon('small'); assert.equal(d.canPlay(c), false); d.me.back[1] = { type: 'monster', slug: 'small', id: 77, up: true, seed: 2 }; assert.equal(d.canPlay(c), true); d.me.field = Array.from({ length: 5 }, () => mon('small')); assert.equal(d.canPlay(c), false, 'nor without a place');
 });
 test('nothing happens after the end', () => {
   for (const two of [[null, 'Candy'], ['Candy', null]]) { const d = styled(...two); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { plus: 1100 }); d.me.field[0].plus = 100; d.foe.life = 100; assert.equal(d.attack(0, 0).at(-1).e, 'win'); }
