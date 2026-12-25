@@ -19,7 +19,7 @@ FAMILY = dict(
     undead=dict(tones=('#34443f', '#516560', '#768b84'), grain='basalt', stones='blocks', size=2.8, round=0.3, gloss=0.3, tone=0.09, accent='#7cf0b8'),
     shadow=dict(tones=('#3b3c4c', '#575a6c', '#7c8094'), grain='basalt', stones='blocks', size=3.4, round=0.14, step=0.03, gloss=0.9, tone=0.09, accent='#e8b0c4'),
     magician=dict(tones=('#2f3144', '#4b4e66', '#767a98'), grain='marble', stones='rings', size=3.4, round=0.12, step=0.03, gloss=0.9, tone=0.062, accent='#e8b860'),
-    hero=dict(tones=('#6a5064', '#8d7086', '#b196aa'), grain='sand', stones='grid', size=4.4, round=0.1, step=0.03, gloss=0.25, tone=0.115, accent='#f0405c'),
+    hero=dict(tones=('#5e5662', '#827886', '#a89eab'), grain='sand', stones='grid', size=4.4, round=0.1, step=0.03, gloss=0.25, tone=0.115, accent='#f0405c'),
     racer=dict(tones=('#363839', '#4e5152', '#6c7071'), grain='asphalt', stones='none', gloss=0.3, tone=0.09, accent='#b4e030'),
     # wood
     kitchen=dict(tones=('#a87a50', '#cc9f72', '#e6c49c'), grain='wood', stones='staves', size=2.35, joint=0.02, round=0.05, step=0.012, gloss=0.45, tone=0.14, accent='#d8583c'),
@@ -29,7 +29,7 @@ FAMILY = dict(
     # metal
     tech=dict(tones=('#46596a', '#66798a', '#8d9fae'), grain='metal', stones='hex', size=2.6, joint=0.025, round=0.08, step=0.025, gloss=0.9, tone=0.1, accent='#a8ecff'),
     starship=dict(tones=('#8e949c', '#b2b8be', '#d6dade'), grain='metal', stones='grid', size=4.8, joint=0.025, round=0.08, step=0.02, gloss=0.8, tone=0.21, accent='#ff8a2c'),
-    trooper=dict(tones=('#4c4e34', '#6b6d4a', '#8e9068'), grain='metal', stones='grid', size=3.6, joint=0.03, round=0.1, step=0.03, gloss=0.4, tone=0.1, accent='#e8b830'),
+    trooper=dict(tones=('#57523f', '#7b745c', '#a0987c'), grain='metal', stones='grid', size=3.6, joint=0.03, round=0.1, step=0.03, gloss=0.4, tone=0.1, accent='#e8b830'),
     clockwork=dict(tones=('#4f4334', '#786650', '#a8906c'), grain='metal', stones='rings', size=2.6, joint=0.025, round=0.08, step=0.025, gloss=1.7, tone=0.09, accent='#ffb050'),
     arcade=dict(tones=('#1c3640', '#2f525e', '#50788a'), grain='glass', stones='grid', size=2.0, joint=0.03, round=0.08, step=0.025, gloss=1.0, tone=0.06, accent='#58f0ff'),
     # soft and strange
