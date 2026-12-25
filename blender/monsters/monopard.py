@@ -1,163 +1,177 @@
-"""Monopard, Hunter in the Slipstream: a formula glider. A needle with an open cockpit between four lift rings; the two in front are paws with claws of
-light. It lies low like a hunting cat, with the rosettes of a leopard on its back.
+"""Monopard, Hunter in the Slipstream: a panther that is a glider. He hangs in the air at the top of a leap: a narrow black visor for a face, one long blade of fins
+for a spine, lift rings like cuffs at the wrists, and from the forepaws three claws of light each, as long as his skull.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
+from racer import _away
 
-c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.08, yr=1.22, track=(.92, .86), R=(.30, .38), wide=(.2, .2), pitch=22, rise=.24, fly=True, info_h=(.34, .40), number='7',
-        head=-.80, hip=((.24, -.62, .52), (.30, .62, .50)), knee=(.20, .16), attribute='WIND', level=4, atk=1900, defense=800, reach=3.8,
+VAR = int(os.environ.get('VAR', 0))
+c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.42, yr=1.40, track=(.66, .58), R=(.29, .30), wide=(.10, .10), pitch=(24, 6, 32)[VAR], rise=.62, number='7', fly=True, info_h=((.52, .60, .62)[VAR], .30),
+        head=-1.05, skew=(-.02, -.16, .44), skew2=(.04, .22, .0), hip=((.42, -.80, 1.06), (.32, .86, 1.00)), knee=(.20, .26), attribute='WIND', level=4, atk=1900, defense=800, reach=3.8,
         lore='It hunts where the air has already been broken. The one in front hears nothing, sees a red dot in the mirror, and then the mirror is gone.')
-# ---- one hull from nose to gearbox
-hw = cv((-2.02, .20), (-1.80, .27), (-1.45, .30), (-1.0, .27), (-.60, .29), (-.30, .50), (.10, .60), (.55, .52), (1.0, .32), (1.55, .20))
-ht = cv((-2.02, .50), (-1.75, .60), (-1.40, .66), (-.9, .66), (-.45, .70), (0, .70), (.5, .74), (1.0, .66), (1.55, .52))
-hb = cv((-2.02, .40), (-1.40, .37), (-.7, .30), (-.3, .19), (.9, .19), (1.55, .30))
-sp = cv((-2.02, .8), (-.65, .8), (-.25, .72), (.5, .66), (1.55, .8))
+SPINE = ['hips', 'chest']
+# ---- the trunk: deep chest, a waist drawn up, short strong hips
+tw = cv((-1.12, .28), (-.80, .45), (-.45, .44), (.10, .27), (.45, .23), (.85, .34), (1.15, .27), (1.34, .13))
+tt = cv((-1.12, 1.26), (-.80, 1.46), (-.40, 1.42), (.15, 1.24), (.50, 1.24), (.88, 1.26), (1.15, 1.18), (1.34, 1.08))
+tb = cv((-1.12, .80), (-.80, .56), (-.45, .58), (.10, .86), (.45, .96), (.85, .84), (1.15, .90), (1.34, .98))
 
 
-def hull(y):
-    w, z, b = hw(y), ht(y), hb(y)
-    m = b + (z - b) * .5
-    return [(0, b), (w * .7, b), (w * .95, b + .03), (w + .02, m), (w * .92, b + (z - b) * sp(y)), (w * .60, z - .02), (w * .3, z + .01), (0, z + .015)]
+def trunk(y):
+    w, z, b = tw(y), tt(y), tb(y); h = z - b
+    return creased([(0, b), (w * .50, b + .02), (w * .92, b + h * .34), (w, b + h * .62), (w * .66, b + h * .90), (w * .20, z), (0, z)], .035)
 
 
-B = c.shell(hull, -2.04, 1.55, 44, nose=(.20, 2.8, .45), tail=(.10, 3., .42), res=4)
-# ---- airbox, engine cover and fin
-ew = cv((.02, .17), (.3, .19), (.9, .10), (1.42, .03))
-ez = cv((.02, 1.16), (.25, 1.18), (.7, 1.10), (1.1, 1.02), (1.42, .96))
-E_ = c.shell(lambda y: [(ew(y) + .14 * (1 - (y - .02) / 1.4), .60), (ew(y) + .05, .82), (ew(y), ez(y) - .10), (ew(y) * .7, ez(y) - .02), (0, ez(y))], .02, 1.42, 14, nose=(.05, 5., 1.02), tail=(.05, 2., .8), res=4)
-
-EYE = [(.075, .545), (.17, .525), (.262, .545), (.268, .610), (.18, .630), (.085, .592)]
-LID = [(.055, .565), (.16, .598), (.275, .622), (.262, .668), (.165, .668), (.06, .628)]
-c.eye(B, EYE, pupil=(.165, .565), r=.030, lid=LID, dome=.035)
+T = c.shell(trunk, -1.12, 1.36, 40, nose=(.10, 2.4, 1.05), tail=(.10, 2.4, 1.04), res=1)
 
 
-def rosettes(t, m):
-    """Leopard spots: broken black rings with a darker heart, in rows set off like tiles, of three sizes."""
-    u, v = np.arctan2(t.x, t.z - .25) * .42, t.y
-    e = .215
-    j = np.floor(v / e)
-    su = u / e + (j % 2) * .5
-    i = np.floor(su)
-    h = np.abs(np.sin(i * 12.9 + j * 78.2) * 43758.5) % 1
-    du, dv = (su - i - .5 - (h - .5) * .22) * e, (v / e - j - .5 + (h * 7 % 1 - .5) * .22) * e
-    d, a = np.hypot(du, dv), np.arctan2(dv, du)
-    r = .038 + .034 * (h * 3 % 1)
-    r = r * (1 + .10 * np.cos(2 * a + h * 9))
-    k = t.soft(.0150 - np.abs(d - r)) * t.soft(np.cos(3 * a + h * 20) + .72, .15) * m
-    t.shade(.45, t.soft(r - .01 - d) * m, '#5a7a10')
-    t.paint(BLACK, k).raise_(.003, k)
-
-
-def livery(t):
-    lacquer(t, .2, .85)
-    side, hood, deck = view(t, 'side'), view(t, 'hood', -1.30), view(t, 'deck', .5)
-    top = smoothstep(t.n[:, 2], -.1, .25)
-    rosettes(t, t.soft(t.y + .55, .05) * smoothstep(t.n[:, 2], .0, .3) * t.soft(.42 - t.y, .05))
-    # cream muzzle, drawn back in a point over the cockpit
-    a = np.abs(t.x)
-    k = t.soft(-1.02 - t.y - a * 1.2 + .34 * (1 - np.clip(a / .10, 0, 1)), .006)
-    t.paint(WHITE, t.soft(-.985 - t.y - a * 1.2 + .34 * (1 - np.clip(a / .10, 0, 1)))); black(t, k)
-    n = view(t, 'deck', -1.30).text(c.number, (0, -.02), .24, .16, .2, .1)
-    t.paint(WHITE, n)
-    # cockpit opening
-    q = hood.poly([(-.17, .86), (-.21, 1.05), (-.17, 1.32), (.17, 1.32), (.21, 1.05), (.17, .86)])
-    t.paint('#0a0a0c', q).raise_(-.02, q); black(t, (hood.poly([(-.17, .86), (-.21, 1.05), (-.17, 1.32), (.17, 1.32), (.21, 1.05), (.17, .86)], .03) - q).clip(0, 1), .006)
-    # side pods
-    carbon(t, t.soft(.27 - t.z, .006) * t.soft(t.y + .62), .045); white(t, t.band(t.z, .285, .018) * t.soft(t.y + .62) * smoothstep(np.abs(t.n[:, 0]), .3, .5))
-    roundel(t, side, (.28, .47), .145, c.number)
-    black(t, side.text('BRAKKO', (-.10, .46), .085, .06))
-    f = view(t, 'face')                                                      # the air intakes of the pods
-    v = f.poly([(.34, .30), (.53, .30), (.50, .58), (.34, .60)]) + f.poly([(-.34, .30), (-.53, .30), (-.50, .58), (-.34, .60)])
-    t.paint('#0b0506', v * t.soft(t.y + .62)).raise_(-.014, v * t.soft(t.y + .62))
-    for q in (1, -1):
-        vents(t, View(t, t.x * q, t.y - .55, hood.seen), (.36, 0), 5, .17, .022, .050, .02)
-        w = f.ink([[(q * .025, .485), (q * .06, .50)]], .020)
-        t.paint(LIME, w)
-    c.socket(t, .014)
-
-
-c.put(B, paint=livery)
-
-
-def cover(t):
-    lacquer(t, .6, 1.2)
-    f = view(t, 'face')
-    k = f.poly([(-.11, .93), (.11, .93), (.125, 1.07), (.08, 1.13), (-.08, 1.13), (-.125, 1.07)])
-    t.paint('#0a0506', k).raise_(-.012, k)
-    white(t, (f.poly([(-.11, .93), (.11, .93), (.125, 1.07), (.08, 1.13), (-.08, 1.13), (-.125, 1.07)], .02) - k).clip(0, 1))
+def under(t):
+    graphite(t)
     side = view(t, 'side')
-    roundel(t, side, (.62, .90), .115, c.number)
-    black(t, t.band(ez(np.clip(t.y, .02, 1.42)) - t.z, .035, .03) * t.soft(t.y - .20))
-    s = side.poly([(.95, .60), (1.02, .60), (1.18, 1.1), (1.11, 1.1)]) + side.poly([(1.08, .60), (1.15, .60), (1.31, 1.1), (1.24, 1.1)])
-    black(t, s)
+    for y in (.16, .30, .44):
+        k = side.ink([[(y, 1.00), (y + .05, 1.16)]], .034); t.paint(CYAN0, k).raise_(-.008, k); t.paint(CYAN, side.ink([[(y + .006, 1.02), (y + .045, 1.14)]], .014))
 
 
-c.put(E_, 'hips', paint=cover)
-# ---- halo
-c.put(tube([(0, -.52, .70), (0, -.50, .86), (0, -.44, .94)], [(.03, .03), (.024, .03), (.026, .03)], 10, 4).use('skin'), 'chest', paint=lambda t: black(t, 1.))
-c.put(tube([(-.23, .10, .84), (-.25, -.12, .93), (-.17, -.36, .965), (0, -.45, .965), (.17, -.36, .965), (.25, -.12, .93), (.23, .10, .84)], .034, 12, 5).use('skin'), 'chest',
-      paint=lambda t: (black(t, 1.), t.paint(LIME, t.soft(-.34 - t.y)), white(t, t.band(t.y, -.33, .03))))
+c.put(T, bones=SPINE, paint=under)
 
 
-# ---- a narrow jaw under the needle
-jw = cv((-2.04, .13), (-1.7, .22), (-1.40, .24))
-J = c.shell(lambda y: [(0, .20), (jw(y) * .7, .20), (jw(y), .23), (jw(y) + .01, .28), (jw(y) - .02, .33), (jw(y) - .05, .325), (jw(y) * .5, .28), (0, .28)], -2.04, -1.30, 9, nose=(.14, 2.6, .27), tail=(.08, 2.5, .26), res=3)
-c.jaw(-1.25, .34, 24)
-c.put(J, 'jaw', paint=lambda t: (lacquer(t, .15, .4), black(t, t.soft(.245 - t.z)), t.paint(CYAN, t.band(t.z, .255, .016)), t.paint('#1a0508', t.soft(t.n[:, 2] - .5, .05) * t.soft(.15 - np.abs(t.x)))))
-c.maw(.17, -1.70, .28, .44, slat=.04)
-c.teeth([(-.20, -1.72, .40), (-.15, -1.90, .405), (0, -1.985, .41), (.15, -1.90, .405), (.20, -1.72, .40)], 8, .085, .062, big=lambda k: .75 + .6 * math.exp(-((k - .5) / .2) ** 2))
+def spots(t, m, size=.19):
+    """The leopard in the lacquer: a few broken rings of three sizes, only where m is."""
+    u, v = t.p[:, 1] + t.p[:, 2] * .3, t.p[:, 2] + np.abs(t.p[:, 0]) * .8
+    j = np.floor(v / size); su = u / size + (j % 2) * .5; i = np.floor(su)
+    h = np.abs(np.sin(i * 12.9 + j * 78.2) * 43758.5) % 1
+    d = np.hypot((su - i - .5) * size, v - (j + .5) * size); a = np.arctan2(v - (j + .5) * size, (su - i - .5) * size)
+    r = .030 + .026 * h
+    black(t, t.soft(.0125 - np.abs(d - r)) * t.soft(np.cos(3 * a + h * 20) + .7, .15) * m)
 
 
-# ---- rear wing
-def rwing(t):
-    lacquer(t, .7, 1.2)
-    V = view(t, 'deck', 1.62)
-    black(t, V.text(TEAM, (0, .0), .15, .115)); black(t, t.soft(t.y - 1.74) * (np.abs(t.x) < .7))
-    s = view(t, 'side')
-    roundel(t, s, (1.60, .84), .13, c.number)
+# plates: shoulder blades, ribs, hips
+c.pad(T, [(-1.04, 1.20), (-.90, .84), (-.54, .70), (-.18, .90), (-.10, 1.12), (-.46, 1.32)], (1, 0, 0), lift=.05, dome=.05, bones=SPINE, trim=.017,
+      paint=lambda t, V: roundel(t, View(t, (t.y + .60) * np.where(t.n[:, 0] < 0, -1, 1), t.z, np.ones(len(t.p))), (0, 1.02), .155, c.number))
+c.pad(T, [(.56, 1.16), (.62, .98), (.96, .92), (1.24, 1.02), (1.16, 1.16), (.84, 1.22)], (1, 0, 0), lift=.045, dome=.04, bones=SPINE, trim=.017, paint=lambda t, V: spots(t, t.soft(1.1 - t.y, .05)))
+
+# ---- the skull: a wedge, all front a black visor
+HP, HA, HS = A(0, -1.22, 1.20), (27, 10, -8)[VAR], 1.62
+hw = cv((-.74, .070), (-.56, .105), (-.34, .165), (-.10, .20), (.12, .15))
+ht = cv((-.74, .015), (-.56, .055), (-.34, .125), (-.08, .17), (.12, .15))
+hb = cv((-.74, -.070), (-.56, -.105), (-.30, -.165), (-.06, -.17), (.12, -.13))
 
 
-w = block((1.36, .30, .045), bevel=.018).rot(x=12).move(0, 1.62, 1.10) + block((1.36, .13, .035), bevel=.014).rot(x=32).move(0, 1.80, 1.20)
-for q in (1, -1):
-    w = w + block((.035, .52, .62), bevel=.014, taper=(1, .9)).move(q * .70, 1.62, .95)
-c.put(w.use('bone'), 'hips', paint=rwing)
-c.put(tube([(0, 1.40, .5), (0, 1.52, .8), (0, 1.60, 1.08)], [(.03, .07), (.026, .06), (.026, .06)], 10, 4).use('skin'), 'hips', paint=lambda t: black(t, 1.))
-c.put(block((.16, .03, .20), bevel=.01).move(0, 1.60, .46).paint('#ff4a2a').use('glow:#ff4a2a'), 'hips', paint=lambda t: (t.paint('#ff5a36'), t.paint('#3a0606', t.stripes(t.z, .05, .25))))
-for q in (1, -1):                                                              # mirrors like small ears
-    c.put(block((.15, .05, .075), bevel=.02).move(q * .38, -.42, .80).use('bone'), 'chest', paint=lambda t: lacquer(t, .7, .9))
-    c.put(tube([(q * .22, -.40, .68), (q * .34, -.41, .79)], .014, 8, 2).use('skin'), 'chest', paint=lambda t: black(t, 1.))
+def skull(y):
+    w, z, b = hw(y), ht(y), hb(y)
+    return creased([(0, b), (w * .55, b), (w * .94, b * .40), (w, z * .20), (w * .74, z * .78), (w * .28, z), (0, z)], .02)
 
 
-# ---- the visible suspension: two thin blades to each front wheel besides the leg
-c.rings(arm=.06, blades=5, H=(.16, .20))
-CL = []
-for n, q in (('FL', 1), ('FR', -1)):                                            # three claws of light on each front ring
-    for i, x in enumerate((-.17, .02, .21)):
-        p = A(q * (.92 + x), -1.34 + abs(x) * .12, .33)
-        g = flame([p, p + A(q * x * .3, -.26, .05), p + A(q * x * .2, -.52, -.02), p + A(-q * .03, -.76, -.14)], [.10, .095, .062, .004], .055, 5)
-        def claw(t, y=p[1]):
-            k = np.clip((y - t.y) / .72, 0, 1); t.paint(t.ramp(k, [(0, BLACK), (.16, BLACK), (.24, CYAN0), (.5, '#58dcf0'), (.8, CYAN), (1, '#ffffff')]))
-        c.put(g, f'hub{n}', paint=claw, mat='glow:' + CYAN)
-JET = [c.plasma('main', (0, 1.50, .44), (0, 1, 0), .8, .13)]
-c.effects(-4.1, R=.30, arc=1.5)
+SK = c.shell(skull, -.75, .13, 30, nose=(.06, 3., -.02), tail=(.07, 2.6, 0), res=1)
+EYE = [(.110, .036), (.172, .062), (.176, .088), (.114, .060)]
 
+
+def onhead(g, fn, bone='head', mirror=False, mat=None):
+    g = g.copy(); g.p0 = g.v.copy(); g.v = c.at(g.v @ euler(HA).T * HS + HP)
+    M = c.Rot @ euler(HA)
+
+    def f(t):
+        t.n = (t.n @ M).astype(np.float32); fn(t)
+    if mat:
+        g.use(mat)
+    if g.surf is None and not g.mat.startswith('glow'):
+        g.surface('smooth')
+    if g.mat == 'bone':
+        g.tile('leather', plain=True)
+    return c.add(g.brush(f), bone, mirror=mirror)
+
+
+def visor(t):
+    graphite(t, '#090a0d', '#2a303a')
+    t.light(.30, t.stripes(t.x * 1.2 + t.y * .5 - t.z * .4, .60, .12, soft=.01) * smoothstep(t.n[:, 2], .1, .5), '#9cc4e8')      # a pane of dark glass
+    V = View(t, np.abs(t.x), t.z, smoothstep(-t.n[:, 1] + np.abs(t.n[:, 0]) * .4, .0, .2)); t.paint('#020304', V.poly(EYE, .028) * t.soft(-.12 - t.y))
+    side = view(t, 'side')
+    k = side.ink([[(-.70, -.030), (-.34, -.075), (-.10, -.050)]], .014); t.paint('#020304', k).raise_(-.008, k)      # the closed jaw: one clean joint
+    for i in range(3):
+        k = side.ink([[(-.24 + .06 * i, -.13), (-.20 + .06 * i, -.085)]], .016); t.paint(CYAN, k)
+
+
+onhead(SK, visor, mat='bone')
+L = c.patch(SK, dense(EYE, .03), (0, -1, 0), .008, .008, rings=2, res=1, sink=.02, steep=3)
+onhead(L, lambda t: t.paint(t.ramp(_away(np.abs(t.x), t.z, [np.array(EYE + EYE[:1])]) / .010, [(0, '#ff5a12'), (.5, '#ffb03a'), (1, '#fff3cc')])), mirror=True, mat='glow:#ffb03a')
+
+
+def headpad(outline, frm, lift, dome, trim=.013, paint=None):
+    g = c.patch(SK, dense(outline, .05), frm, lift, dome, rings=3, res=1, sink=.02, steep=3)
+    ax = int(np.argmax(np.abs(frm))); u, v = [k for k in range(3) if k != ax]; o = np.asarray(outline, float)
+
+    def fn(t):
+        V = View(t, t.p[:, u], t.p[:, v], np.ones(len(t.p))); shellcoat(t)
+        if paint:
+            paint(t, V)
+        t.paint(BLACK, 1 - V.poly(o, -trim * 1.9)); t.paint(CYAN, (V.poly(o, -trim * .5) - V.poly(o, -trim * 1.5)).clip(0, 1))
+    onhead(g, fn, mat='bone')
+
+
+headpad([(0, -.60), (.05, -.50), (.075, -.30), (.13, -.05), (.07, .10), (-.07, .10), (-.13, -.05), (-.075, -.30), (-.05, -.50)], (0, 0, 1), .028, .02, paint=lambda t, V: black(t, t.soft(.016 - np.abs(t.x))))
+sweepback = lambda t, y0, y1: (shellcoat(t, np.clip((t.y - y0) / (y1 - y0), 0, 1)), black(t, t.soft(y0 + (y1 - y0) * .16 - t.y, .02)), t.paint(t.ramp((t.y - y0 - (y1 - y0) * .55) / ((y1 - y0) * .45), [(0, LIME), (.5, CYAN), (1, '#ffffff')]), t.soft(t.y - y0 - (y1 - y0) * .56, .05)))
+onhead(flame([A(.075, -.40, .105), A(.140, -.24, .150), A(.205, .02, .205), A(.27, .40, .36)], [.035, .055, .075, .004], .034, 6), lambda t: sweepback(t, -.40, .40), mirror=True, mat='bone')        # brow and ear in one blade
+onhead(flame([A(.150, -.28, -.075), A(.200, -.08, -.10), A(.235, .14, -.10), A(.27, .38, -.03)], [.045, .070, .060, .004], .028, 5), lambda t: sweepback(t, -.28, .38), mirror=True, mat='bone')      # cheek
+c.put(tube([A(0, -1.34, 1.15), A(0, -1.12, 1.13), A(0, -.90, 1.06)], [(.24, .24), (.30, .32), (.38, .42)], 18, 4).use('skin'), bones=['chest', 'head'], paint=lambda t: (graphite(t), t.paint('#050608', t.stripes(t.y, .07, .3)), t.raise_(-.008, t.stripes(t.y, .07, .3))))
+
+# ---- the spine: a comb of blades that melts into one line from the neck to the tail
+B_ = [(-1.06, 1.34, .84, .40), (-.62, 1.44, .98, .50), (-.10, 1.34, .94, .46), (.40, 1.24, .82, .36)]
+for i, (y, z, L_, h) in enumerate(B_):
+    g = flame([A(0, y, z - .10), A(0, y + L_ * .28, z + h * .30), A(0, y + L_ * .66, z + h * .62), A(0, y + L_ * 1.14, z + h * .98)], [h * .40, h * .52, h * .36, .004], .042, 6)
+    c.put(g, 'chest' if y < -.2 else 'hips', paint=lambda t, y=y, L_=L_: sweepback(t, y, y + L_ * 1.14), mat='bone')
+
+# ---- limbs: shells over dark joints, a lift ring as a cuff, a paw
+c.rings(H=(.15, .16), blades=6, arms=False, tilt=((62, 0, 0), (-52, 0, 0)))
+for n, (q, k) in SPOTS.items():
+    a, kn, e = c.legs[n]
+    m = a + (kn - a) * .5
+    up_ = c.Rot @ A(0, 0, 1)
+    if k == 0:
+        c.segment(f'up{n}', [a - (kn - a) * .22, m, kn + (kn - a) * .05], [(.19, .26), (.20, .27), (.115, .13)], up=up_)
+        c.segment(f'lo{n}', [kn, kn + (e - kn) * .45, e], [(.125, .145), (.155, .165), (.105, .105)], up=up_)
+    else:
+        c.segment(f'up{n}', [a - (kn - a) * .22, m, kn + (kn - a) * .05], [(.18, .33), (.19, .30), (.11, .13)], up=up_, paint=lambda t, k: spots(t, t.soft(k - .2) * t.soft(.75 - k)) if False else None)
+        c.segment(f'lo{n}', [kn, kn + (e - kn) * .45, e], [(.115, .13), (.135, .145), (.090, .092)], up=up_)
+    c.add(lathe([(0, -.150), (.11, -.145), (.13, -.09), (.13, .09), (.11, .145), (0, .150)], 16, 1, 60).rot(y=90).move(*kn).use('metal').surface('smooth').brush(chrome), f'lo{n}')
+    d = (e - kn) / np.linalg.norm(e - kn)
+    hub = c.hub[n]
+    # the paw: a wedge of three knuckles
+    pw = hub + d * .10
+    fw = d if k == 0 else (d * .55 + c.Rot @ A(0, .2, -.7)); fw = fw / np.linalg.norm(fw)
+    c.add(tube([pw - d * .06, pw + fw * .10, pw + fw * .22], [(.145, .10), (.19, .105), (.15, .060)], 12, 4, up=up_).use('bone').surface('smooth').tile('leather', plain=True).brush(graphite), f'hub{n}')
+    # claws of light
+    for i, x in enumerate((-.125, .0, .125)):
+        s_ = c.Rot @ A(q, 0, 0); L_ = ((.92, .60, 1.05)[VAR] if k == 0 else .36) * (1 - .10 * abs(i - 1)); dn = -(c.Rot @ A(0, 0, 1))
+        p = pw + fw * .17 + s_ * x
+        P_ = [p, p + fw * L_ * .30 + s_ * x * .5 - dn * L_ * .09, p + fw * L_ * .66 + s_ * x * .9 - dn * L_ * .05, p + fw * L_ + s_ * x * .7 + dn * L_ * .16]
+        g = tube(P_, [(.034, .080), (.038, .110), (.028, .080), (.003, .004)], 10, 5, up=dn, sharp=180)
+        ln = float(np.ptp(g.p0[:, 2])); z0 = float(g.p0[:, 2].min())
+        c.add(g.use('glow:' + CYAN).brush(lambda t, ln=ln, z0=z0: t.paint(t.ramp((t.z - z0) / ln, [(0, '#0a5a78'), (.12, '#25b4d4'), (.4, '#7cecfa'), (.8, '#d8fcff'), (1, '#ffffff')]))), f'hub{n}')
+
+# ---- jets at the hips, a long tail that ends in a blade
+c.pipe([(.17, .98, 1.02), (.20, 1.22, 1.03), (.21, 1.42, 1.06)], [.070, .085, .095], sides=16, res=3)
+JET = [c.plasma('a', (.21, 1.40, 1.06), (0, 1, .05), .62, .078), c.plasma('b', (-.21, 1.40, 1.06), (0, 1, .05), .62, .078)]
+TP = [(0, 1.28, 1.10), (0, 1.62, 1.12), (0, 1.96, 1.24), (0, 2.28, 1.46), (0, 2.54, 1.74)]
+TB = c.chain('tail', [c.at(*p) for p in TP], 'hips')
+c.put(tube(TP, [.10, .070, .058, .048, .040], 12, 5), bones=TB, paint=lambda t: (graphite(t), t.paint('#050608', t.stripes(t.y, .09, .3)), t.raise_(-.006, t.stripes(t.y, .09, .3))), mat='bone', power=4)
+c.put(flame([(0, 2.46, 1.66), (0, 2.62, 1.88), (0, 2.78, 2.10), (0, 2.84, 2.46)], [.05, .15, .125, .003], .028), TB[-1], paint=lambda t: t.paint(t.ramp((t.z - 1.70) / .70, [(0, BLACK), (.18, LIME), (.55, CYAN), (1, '#ffffff')])), mat='bone')
+c.effects(-4.1, R=.28, back=2, dust=4, wall=6, arc=1.6)
 c.stance({})
-c.drive('idle', 90, {0: {}, 20: dict(sy=-.05, h=-.02, hy=6, steer=8, tw=1.5), 40: dict(sy=.03, h=.01, hp=3, hy=2, jaw=.4), 50: dict(lid=0), 54: dict(lid=1), 58: dict(lid=0), 66: dict(sy=-.03, hy=-7, steer=-8, jaw=.08, tw=-1.5, h=-.015, hp=0), 80: dict(sy=.02, hy=-2, steer=-2)}, loop=True, shake=.003)
+TAIL = lambda a, n: [dict(bones=TB, axis='x', amp=a, cycles=n, lag=.13)]
+c.drive('idle', 90, {0: {}, 22: dict(z=.07, p=2, hy=6, FLz=-.03, FRz=.04, RLy=.03), 45: dict(z=-.02, p=-2, hy=3, hp=3, FRz=-.05, FLz=.03), 68: dict(z=.06, p=1, hy=-7, FLz=-.02, FRz=.05, RRy=.04)}, loop=True, wave=TAIL(9, 2))
 H = 36
 K = {}
-c.burn(K, 8, None, 16, 1.1, 1., 1.)
-c.blow(K, H, .9)
-c.drive('attack', 70, {10: dict(y=.10, h=-.02, lid=.6), 18: dict(y=.50, sy=.10, h=-.07, p=-3, hp=-3, lid=.8, spinR=2), 23: dict(y=.30, p=5, spinR=5, hp=4), 30: dict(y=-1.05, x=.30, yaw=-14, p=2, r=-6, steer=16, jaw=.6, lid=.3, sy=-.05, hp=6),
-                       H: dict(y=-1.85, x=0, yaw=20, r=4, steer=-10, p=-1, hy=10, jaw=1, hp=8, lid=0), H + 3: dict(y=-1.95, yaw=26, jaw=0, hy=16, hp=-4), H + 12: dict(y=-1.80, yaw=6, hy=0, r=0, steer=0, jaw=.5, hp=6, p=1), 60: dict(y=-.18, x=0, yaw=0, jaw=0, hp=0, p=-1, spinR=8), 65: dict(y=.04)}, K, hit=H)
+c.blow(K, H, .95); c.gust(K, 20, JET, 2.0, 14)
+c.drive('attack', 70, {9: dict(y=.12, p=-4, hp=-4), 18: dict(y=.62, z=-.06, p=-18, hp=10, bp=-8, FLy=.35, FRy=.30, FLz=-.10, FRz=-.20, RLy=-.35, RRy=-.35), 24: dict(y=.1, z=.35, p=8, bp=6, hp=0, FLy=-.10, FRy=-.10, FRz=.25, RLy=.10, RRy=.05),
+                       31: dict(y=-1.35, z=.70, p=10, yaw=14, r=10, tw=-6, FRz=.35, FRy=.10, FLz=.05, FLy=-.10, hp=-6), H: dict(y=-2.0, z=.10, p=-14, yaw=-12, r=-8, tw=8, bp=-6, FRz=-.45, FRy=-.10, FRx=.35, FLz=.10, FLy=.15, hp=4),
+                       H + 6: dict(y=-2.0, z=.05, p=-10, yaw=-6, r=6, tw=-6, FLz=-.35, FLy=-.12, FLx=-.32, FRz=-.10, FRy=.15, FRx=.2), H + 14: dict(y=-1.75, z=.15, p=4, yaw=0, r=0, tw=0, bp=0, FLx=0, FRx=0, FLy=0, FRy=0, FLz=0, FRz=0, hp=0), 61: dict(y=-.2, z=.05, p=-2), 66: dict(y=.04)}, K, hit=H, wave=TAIL(14, 2))
 K = {}
-c.screen(K, 10, 24, .9)
-c.burn(K, 6, 6, 14, 1.0, .9, .3)
-c.drive('defend', 60, {6: dict(yaw=6, h=.01), 14: dict(yaw=-150, r=-5, h=-.05, steer=24, lid=.6), 20: dict(yaw=-180, r=0, h=-.07, steer=0, hy=0, lid=.7, p=3), 30: dict(yaw=-180, p=5, h=-.06, spinR=2), 40: dict(yaw=-182, h=-.07, lid=.7, p=3, steer=0), 49: dict(yaw=-335, r=5, h=.0, steer=-14, lid=0, p=0), 54: dict(yaw=-362, r=0, steer=0), 60: dict(yaw=-360)}, K, guard=(14, 42))
+c.screen(K, 10, 24, .9); c.gust(K, 6, JET, 1.4, 10)
+c.drive('defend', 60, {6: dict(p=4), 15: dict(y=.28, z=-.10, p=-20, bp=-10, hp=16, FLx=-.40, FRx=-.34, FLy=.18, FRy=.05, FLz=.06, FRz=.0, RLy=-.25, RRy=-.25), 28: dict(y=.30, z=-.06, p=-18), 42: dict(y=.28, z=-.10, p=-20, bp=-10, hp=16, FLx=-.40, FRx=-.34, FLy=.18, FRy=.05, FLz=.06, RLy=-.25, RRy=-.25), 53: dict(y=0, z=.05, p=3, bp=0, hp=-2, FLx=.02, FRx=-.02, FLy=0, FRy=0, RLy=0, RRy=0)}, K, guard=(14, 44), wave=TAIL(10, 2))
 K = {}
-c.burn(K, 16, None, 18, 1.0, 1., .3)
-c.drive('summon', 58, {0: dict(y=4.0, x=.6, yaw=-12, lid=.5, h=-.04), 14: dict(y=.75, x=.30, yaw=-26, r=-6, steer=22, lid=.5), 22: dict(y=-.10, x=.0, yaw=10, r=4, h=-.06, p=-3, steer=-8, lid=.8), 30: dict(y=0, yaw=0, r=0, p=7, hp=9, jaw=.6, steer=0, lid=0), 38: dict(p=9, hp=14, ff=.4, jaw=1, h=.03, hr=6), 48: dict(p=-1, hp=-2, ff=0, jaw=.1, h=-.02, hr=0)}, K)
+c.gust(K, 2, JET, 2.0, 18)
+c.drive('summon', 58, {0: dict(y=3.8, z=1.3, x=.8, yaw=-16, p=-14, r=16, RLy=.15, RRy=.15), 14: dict(y=1.0, z=.7, x=.35, yaw=-24, p=-8, r=20, FLy=-.10, FRy=-.10), 23: dict(y=-.05, x=0, z=-.05, yaw=8, r=-6, p=-16, bp=-8, hp=10, FLy=.25, FRy=.20, RLy=-.25, RRy=-.25), 32: dict(yaw=0, r=0, z=.25, p=14, bp=6, hp=4, FLy=-.08, FRy=-.10, FRz=.25, FLz=.08, RLy=.1, RRy=.1), 40: dict(z=.28, p=14, hp=6, FRz=.32, FLz=.12, hr=5), 50: dict(z=-.03, p=-3, bp=0, hp=-2, FRz=-.02, FLz=0, FLy=0, FRy=0, RLy=0, RRy=0, hr=0)}, K, wave=TAIL(12, 2))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=38, yaw=20, pitch=26, zoom=1.1, shift=(-.06, 0)), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='idle', frame=22, yaw=24, pitch=8, zoom=1.42, shift=(-.04, .02), fov=44), ao_tint='#101c26')
