@@ -157,4 +157,4 @@ S2 = aim(m.fight(1, .42, 1.0, 26, 12), (-.86, -.20, 3.72), (.22, -1, -.22))
 m.puff(K, 14, (.1, .0, 0), .7, 4, 14, first=0); m.puff(K, 28, (0, -.3, 0), .9, 5, 16, first=4)
 m.play('summon', 58, {0: UPR, 14: S1, 20: S1, 30: S2, 36: S2, 58: READY}, K, live, step=2)
 
-m.make(dict(clip='attack', frame=19, yaw=34, pitch=5, zoom=1.0))
+m.make(dict(clip='attack', frame=19, yaw=38, pitch=2, zoom=1.0))

@@ -1,0 +1,58 @@
+{
+  "slug": "barrowick",
+  "name": "Barrowick, Shield of the Doorstep",
+  "deck": "Puppy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1300,
+  "defense": 2000,
+  "accent": "#ffb65a",
+  "reach": 2.6,
+  "lore": "The house it was born to guard is long gone, and it still sleeps across the doorstep. Nobody taller than a chair has ever got past it, and nobody taller has asked twice.",
+  "range": "melee",
+  "model": "barrowick.glb",
+  "art": "barrowick_art.png",
+  "tris": 44052,
+  "bones": 31,
+  "size": [
+    0.85,
+    2.46,
+    1.89
+  ],
+  "min": [
+    -0.37,
+    -1.37,
+    0.0
+  ],
+  "max": [
+    0.47,
+    1.09,
+    1.89
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.9
+    }
+  },
+  "_warn": []
+}
