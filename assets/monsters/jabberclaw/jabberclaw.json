@@ -10,26 +10,26 @@
   "accent": "#f47b20",
   "range": "melee",
   "reach": 3.5,
-  "lore": "The gym was sold, the lights went out, and nobody took the ring down. It still rings for the first round every night, and it has never had to ring for the second.",
+  "lore": "It rings once for every round, and no opponent has yet been there for the second.",
   "type": "Machine",
   "model": "jabberclaw.glb",
   "art": "jabberclaw_art.png",
-  "tris": 33392,
-  "bones": 14,
+  "tris": 34428,
+  "bones": 19,
   "size": [
-    2.5,
-    2.5,
-    3.24
+    2.85,
+    4.77,
+    4.17
   ],
   "min": [
-    -1.25,
-    -1.25,
+    -1.43,
+    -2.49,
     -0.0
   ],
   "max": [
-    1.25,
-    1.25,
-    3.24
+    1.43,
+    2.28,
+    4.17
   ],
   "clips": {
     "idle": {
@@ -37,20 +37,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 3.0,
+      "seconds": 3.733,
       "loop": false,
-      "hit": 1.067
+      "hit": 1.133
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.4,
-        1.467
+        0.433,
+        1.6
       ]
     },
     "summon": {
-      "seconds": 2.8,
+      "seconds": 3.467,
       "loop": false
     }
   },

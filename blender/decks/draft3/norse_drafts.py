@@ -1,5 +1,5 @@
 """Four stills for the owner to choose from; no rig, no clips. Each starts from the finished animal and gives it one danger of its own.
-    /opt/blender-venv/bin/python blender/decks/draft3/norse_drafts.py attefax_a|attefax_b|steinbjorn_a|steinbjorn_b [quick]"""
+    /opt/blender-venv/bin/python blender/decks/draft3/norse_drafts.py attefax_a|attefax_b|steinbjorn_a|..b|..c|..d [quick]"""
 import os
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT_ = os.path.abspath(os.path.join(HERE, '../../..'))
@@ -231,6 +231,109 @@ def steinbjorn_b():
     key = ps(body=(-54, 0, 0), at=(0, .10, .54), chest=(-8, 0, 0), loin=(22, 0, 0), neck=(27, 0, 6), head=(28, 0, 8), jaw=40, ear=22)
     st = {'f.L': (.78, -.50, 1.62, -18), 'f.R': (-.50, -.62, 1.05, -10), 'h.L': (.14, -.10, 0, 0), 'h.R': (-.14, .06, 0, 0)}
     done(d, key, {k: (lambda f, v=v: A(*v)) for k, v in st.items()}, yaw=20, pitch=-6, zoom=1.0)
+
+
+# ================================================================ C and D: no bear any more
+def bare_():
+    m = Beast('steinbjorn', 'Steinbjorn', deck='Norse', attribute='EARTH', type='Rock', level=5, role='medium', atk=2000, defense=2400, accent='#3affc0', range='melee', reach=3.8, lore='.'); m.aim, m.budget = 0, 10 ** 6
+    m.bone('root', (0, 0, 0), (0, 0, .3)); m.stance({})
+    for n, e in (('idle', dict(loop=True)), ('attack', dict(hit=5)), ('defend', dict(guard=(1, 9)))): m.move(n, 10, {0: {}, 10: {}}, soft=[], **e)
+    return dict(m=m)
+
+
+ROCK = [(0, '#0b1118'), (.35, '#1d2834'), (.65, '#3c4c5a'), (.88, '#71838f'), (1, '#a9bac4')]
+
+
+def basalt(core, rad, size=.50, seed=1, fire='#3affc0', hot='#eafff8', snow=9.):
+    """Dark broken rock: every plane its own tone, fine grain, chipped pale edges; the light of `core` shows in the cracks, strongest near it."""
+    def fn(t):
+        n = t.n; h = np.abs(np.sin(np.round(n[:, 0] * 5) * 12.9 + np.round(n[:, 1] * 5) * 78.2 + np.round(n[:, 2] * 5) * 37.7) * 43758.5) % 1; g3 = t.noise(.10, 7, 3)
+        t.paint(t.ramp(np.clip(.34 + .34 * n[:, 2] - .12 * n[:, 0] + .22 * (h - .5) + .10 * g3 + .12 * t.noise(.6, 2), 0, 1), ROCK)).raise_(.010, g3)
+        t.paint('#eef7fc', smoothstep(n[:, 2] + .25 * g3, .62, .85) * smoothstep(t.wz, snow, snow + .3))
+        q = np.linalg.norm(np.stack([t.wx, t.wy, t.wz], 1) - A(*core), axis=1); g = np.exp(-(q / rad) ** 2)
+        d, rim, _ = t.cells(size, seed, on=(t.wx + .10 * t.noise(.25, 4), t.wy, t.wz + .10 * t.noise(.25, 5)), jitter=.95); w = .018 + .035 * g
+        c = rim / w
+        t.shade(.85, smoothstep(c, 2.6, .8), '#04070b').raise_(-.02, smoothstep(c, 2.2, 1.)).paint(fire, smoothstep(c, 1., .35) * smoothstep(g, .06, .30)).paint(hot, smoothstep(c, .45, .1) * smoothstep(g, .2, .6)).light(.30, smoothstep(c, 5., 1.) * g, fire)
+        t.shade(.5, t.hollow, '#04070b')
+    return fn
+
+
+def rocky(g, tris, fn, k=1.):
+    g.decimate(tris); g.sharp = 1
+    return dens(g.paint('#ffffff').use('stone').tile('stone', plain=True).brush(fn), k)
+
+
+def lump(c, s, r, seed):
+    g = ball((1, 1, 1), 20, 14); q = np.random.default_rng(seed); N = q.normal(size=(15, 3)); N /= np.linalg.norm(N, axis=1, keepdims=True); h = q.uniform(.62, .86, 15)
+    for _ in range(2):
+        for n_, a in zip(N, h): x = g.v @ n_ - a; g.v = g.v - np.outer(np.maximum(x, 0), n_)
+    return g.scale(*s).rot(*r).move(*c)
+
+
+def steinbjorn_c():
+    """A stone bear's paw as large as a house strikes up out of the ground and comes down on us; five blades for claws."""
+    d = bare_(); m = d['m']; core = (0, -.05, 2.10); pa = [tr([(0, 1.05, -.45), (0, 1.12, .45), (0, .92, 1.35), (0, .48, 2.05), (0, -.08, 2.42)], [(1.02, .92), (.88, .78), (.80, .68), (.84, .58), (.92, .48)], 24)]
+    pa.append(ball((.98, .52, .46), 24, 16).rot(-30, 0, 0).move(0, -.30, 2.38)); TO = []
+    for i in range(5):                                                   # toes: thick knuckles, spread like a fan
+        x = (i - 2) * .47; y = -.62 + .10 * abs(i - 2) ** 1.4; z = 2.50 - .10 * abs(i - 2)
+        pa += [ball((.27, .40, .30), 18, 12).rot(-18, 0, -(i - 2) * 9).move(x, y, z), ball((.20, .27, .22), 16, 10).rot(20, 0, -(i - 2) * 11).move(x * 1.12, y - .36, z - .10)]
+        TO.append(A(x * 1.15, y - .50, z - .12))
+    paw = fuse(pa, .040, 3, 9000); paw.v[:, 2] = np.maximum(paw.v[:, 2], 0)
+    m.add(rocky(paw, 1500, basalt(core, .95, .52, 3)), 'root')
+    for i, o in enumerate(TO):                                           # the claws: long sickles of black steel with a bright edge
+        w = .20; l = 1.75 - .18 * abs(i - 2); a = (i - 2) * .10; q = np.linspace(0, 1, 15); C = np.stack([o[0] + l * a * q, o[1] + .10 - l * (.62 * np.sin(q * 1.35)), o[2] + .06 + l * (.10 * np.sin(q * 3) - .95 * q ** 1.9)], 1); T, S_, N_ = frame_along(C, np.tile(A(1, 0, 0), (15, 1)))
+        rows = []
+        for j in range(15):
+            r = w * (1 - q[j] ** 2.2) ** .75 + .003; rows.append(np.array([C[j] + A(1, 0, 0) * .32 * r * u + unit(np.cross(T[j], A(1, 0, 0))) * r * v for u, v in ((0, 1.), (.8, .35), (.55, -.55), (0, -1.15), (-.55, -.55), (-.8, .35))]))
+        g = _kit._stitch(rows, True, 25); g.p0 = np.stack([np.concatenate([np.tile([1, .35, -.55, -1.15, -.55, .35], 15), [0, 0]])[:len(g.v)], 0 * g.v[:, 0], np.concatenate([np.repeat(q, 6), [0, 1]])[:len(g.v)]], 1)
+
+        def claw(t):
+            v = t.x; t.paint(t.ramp(np.clip(.30 + .30 * t.n[:, 2] + .35 * t.z - .1 * t.n[:, 0], 0, 1), [(0, '#070c12'), (.5, '#273441'), (1, '#6c8292')]))
+            e = np.maximum(smoothstep(v, -.72, -1.02), smoothstep(v, .86, .98) * .5); t.paint('#e9f6fd', e).light(.5, smoothstep(t.z, .75, 1.), '#ffffff').shade(.4, t.band(v, -.55, .05, .05), '#04070b')
+            t.paint('#3affc0', smoothstep(t.z, .16, .02) * .8)
+        m.add(dens(g.paint('#ffffff').use('metal').tile('brushed', plain=True).brush(claw), 1.3), 'root')
+    G = []                                                               # the ground breaks: slabs stand up all round the arm
+    rnd = np.random.default_rng(5)
+    for i in range(11):
+        a = 2 * pi * i / 11 + .2; r = 1.42 + .25 * rnd.random(); h = rnd.uniform(.50, 1.0) * (1.15 if cos(a) > 0 else .75); G.append(lump((r * sin(a), .95 + r * .92 * cos(a), h * .30), (.40, .24, h), (0, 0, 0), i + 3).move(0, -.95 - r * .92 * cos(a), 0).move(-r * sin(a), 0, 0).rot(24, 0, -math.degrees(a)).move(r * sin(a), .95 + r * .92 * cos(a), 0))
+    G.append(lump((0, .95, -.05), (1.95, 1.85, .30), (0, 0, 0), 40))
+    g = fuse(G, .045, 0, 4000); g.v[:, 2] = np.maximum(g.v[:, 2], 0); m.add(rocky(g, 620, basalt((0, .95, .15), 1.15, .60, 8)), 'root')
+    done(d, {}, None, yaw=27, pitch=3, zoom=1.0)
+
+
+def steinbjorn_d():
+    """The old ring itself: seven standing stones that open like a shell round one cold light."""
+    d = bare_(); m = d['m']; core = A(0, 0, 1.55); n = 7
+    for i in range(n):
+        a = 2 * pi * i / n; f = .5 + .5 * cos(a - pi)               # f 1: the stones towards us, lower and further open
+        H = 3.10 - 1.35 * f + .16 * math.sin(i * 2.7); W0 = .53; lean = 23 + 20 * f; sk = (-1) ** i * .16; q = np.linspace(0, 1, 15); rows = []
+        wd = np.interp(q, [0, .10, .35, .80, .93, 1], [.30, .55, .95, .92, .74, .34]) * W0; th = np.interp(q, [0, .15, .6, 1], [.12, .24, .24, .13]); z = q * H
+        out_ = .30 + np.tan(np.radians(lean)) * z * (1 - .46 * q ** 1.6) ; wob = np.random.default_rng(i).uniform(-.03, .03, (15, 8))
+        for j in range(15):
+            c = [(-1, .10), (-.72, .85), (0, 1.15), (.72, .85), (1, .10), (.72, -.45), (0, -.30), (-.72, -.45)]
+            rows.append(np.array([(u * wd[j] * (1 + wob[j, k]), out_[j] + v * th[j] + wob[j, k] * .5 + .10 * (u * wd[j]) ** 2 * -1, z[j] + wob[j, (k + 3) % 8] * .7 + sk * u * smoothstep(q[j], .72, 1.)) for k, (u, v) in enumerate(c)]))
+        g = _kit._stitch(rows, True, 24); g.subdiv(1, True) if False else None; p0 = g.v.copy(); g.rot(0, 0, -math.degrees(a)); g.move(0, 0, .22); g.p0 = p0
+        ink = basalt(core, .62, .62, i + 2)
+
+        def stone_(t, H=H, i=i, W0=W0):
+            ink(t); x, z_ = t.x, t.z; ax = np.interp(z_, [0, H], [0, 0]); rr = np.hypot(t.wx, t.wy); nin = -(t.n[:, 0] * t.wx + t.n[:, 1] * t.wy) / np.maximum(rr, .01)
+            ins = smoothstep(nin, .05, .45); dd = np.linalg.norm(np.stack([t.wx, t.wy, t.wz], 1) - core, axis=1)
+            t.paint(t.ramp(np.clip(dd / 1.9, 0, 1), [(0, '#eafff8'), (.35, '#5fe9d8'), (.65, '#1d7f98'), (1, '#0f2c44')]), ins * .85)                   # the inner side lies in the light
+            out = 1 - smoothstep(nin, -.35, .05); P_ = Pad(t, x, z_, out)
+            e = P_.line([(-W0 * .50, H * .22), (-W0 * .74, H * .45), (-W0 * .68, H * .70), (0, H * .82), (W0 * .66, H * .72), (W0 * .74, H * .45), (W0 * .50, H * .22)], .034); t.paint(PALE1, e).raise_(-.012, e)
+            shine(t, mark(t, P_, i, 0, H * .52, H * .36, 0, .052), mark(t, P_, i, 0, H * .52, H * .36, 0, .13), '#3affc0', '#eafff8', -.02)
+        m.add(dens(g.paint('#ffffff').use('stone').tile('stone', plain=True).brush(stone_), 1.), 'root')
+    rg = lathe([(.44, .34), (.60, .30), (.66, .42), (.70, .60), (.64, .76), (.52, .80), (.46, .60)], 48, 3, 180)                                  # one iron ring holds them, with the endless line on it
+    g = rg
+
+    def ring_i(t):
+        iron(t, np.full(len(t.p), .5)); a = np.arctan2(t.wx, t.wy); belt(t, (a / (2 * pi) + .5) * 2 * pi * .68, t.wz - .555, .125, 3, line=.022, deep=.018, count=(8, 2 * pi * .68), area=smoothstep(np.hypot(t.wx, t.wy), .60, .63))
+    m.add(dens(g.paint('#ffffff').use('metal').brush(ring_i), 1.5), 'root')
+    m.add(rocky(fuse([lump((0, 0, .20), (.70, .70, .50), (0, 0, 0), 5)], .04, 0, 800), 90, basalt(core, .9, .4, 6)), 'root')
+    m.add(ball((.40, .40, .40), 28, 20).move(*core).paint('#f4fffc').use('glow:#8ffbe8'), 'root')
+    for r, tl in ((.62, (24, 14)), (.78, (-30, -22))):                    # two thin rings of light turn round it
+        t_ = np.linspace(0, 2 * pi, 49); P = np.stack([r * np.cos(t_), r * np.sin(t_), 0 * t_], 1); g = tube(P, [.020] * 49, 8, 1, sharp=180).rot(tl[0], tl[1], 0).move(*core); m.add(g.paint('#8ffbe8').use('glow:#3affc0'), 'root')
+    done(d, {}, None, yaw=0, pitch=13, zoom=1.0)
 
 
 globals()[WHAT]()
