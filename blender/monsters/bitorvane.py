@@ -134,7 +134,7 @@ m.along(sweep(neck, rn, -.05, neck.L, 44, 24, tail=.12).brush(skin(rn, neck.L, t
 m.along(sweep(tail, rt, 0, tail.L, 70, 20, nose=.10, tail=.04).brush(skin(rt, tail.L, turns=0, phase=PI, half=1.05, every=0.3, around=6)), 't')
 P, FH = neck.at(0.)
 F0 = np.array(FH)
-m.put_head(P, FH, 'body', K, horns=1.05, pale=True)
+m.put_head(P, FH, 'body', K, horns=1.05, pale=True, crest='eight')
 blade(m, tail, tail.L - .08, 1.05, 't', flat=2)
 
 m.stance({'jaw': (9, 0, 0)})

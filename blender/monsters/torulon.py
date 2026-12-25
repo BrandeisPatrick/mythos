@@ -36,7 +36,7 @@ TILT = 5
 F0 = np.stack([(1, 0, 0), (0, 1, 0), (0, 0, 1)], 1).astype(float)
 P, F = way.at(0.)
 HF = turn(TILT)                                                # columns: left, to the tail, up
-m.put_head(P + (0, .02, -.01), HF, 'body', K, horns=.9)
+m.put_head(P + (0, .02, -.01), HF, 'body', K, crest='ring')
 
 pair_fins(m, way, .50, .80, r, frame=turn(0, 18, 0), raise_=.2)
 
