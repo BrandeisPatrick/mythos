@@ -148,6 +148,22 @@ def cleat(s=.17, long=1.7, studs=True):
     return cloth_(g, fn)
 
 
+def prism(o, z0, z1, rnd=.03, rows=3):
+    """A slab with rounded edges over any outline [(x, y)...] that sees its own middle; its own coordinates are those it is built in."""
+    from forge import _stitch
+    o = np.asarray(o, float)
+    c = o.mean(0)
+    d = np.maximum(np.hypot(*(o - c).T), .05)[:, None]
+    f = lambda k, z: np.column_stack([c + (o - c) * (1 - k / d), np.full(len(o), z)])
+    h = lambda z: np.column_stack([c + (o - c) * .5, np.full(len(o), z)])
+    r = [np.array([[*c, z0]]), h(z0), f(rnd, z0), f(rnd * .3, z0 + rnd * .3), f(0, z0 + rnd)]
+    r += [f(0, z) for z in np.linspace(z0 + rnd, z1 - rnd, rows)[1:]]
+    r += [f(rnd * .3, z1 - rnd * .3), f(rnd, z1), h(z1), np.array([[*c, z1]])]
+    g = _stitch(r, False, 180)
+    g.p0 = g.v.copy()
+    return g
+
+
 def quad(m, legs, trunk='hips'):
     """Bones and pins for legs: {name: [hip, knee, ankle]} of the left side; three bones each, name1..3."""
     for k, q in legs.items():

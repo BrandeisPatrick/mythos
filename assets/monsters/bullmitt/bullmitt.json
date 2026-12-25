@@ -1,0 +1,57 @@
+{
+  "slug": "bullmitt",
+  "name": "Bullmitt, Croak behind the Plate",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1600,
+  "accent": "#f47b20",
+  "range": "ranged",
+  "lore": "In nineteen seasons he let nothing pass. Nothing came back out either, and the umpires have learned to throw underarm and run.",
+  "model": "bullmitt.glb",
+  "art": "bullmitt_art.png",
+  "tris": 23684,
+  "bones": 21,
+  "size": [
+    2.48,
+    1.74,
+    1.61
+  ],
+  "min": [
+    -1.24,
+    -0.92,
+    0.0
+  ],
+  "max": [
+    1.24,
+    0.82,
+    1.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.533,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
