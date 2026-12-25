@@ -17,7 +17,7 @@ function duel(seed = 1) {
 test('start: 8000 life, five cards; both players draw from their first turn on', () => {
   const d = new Duel(cards, buildDeck(cards), buildDeck(cards), 5);
   assert.equal(d.side[0].life, 8000); assert.equal(d.side[0].hand.length, 5);
-  assert.equal(d.begin()[0].e, 'draw'); assert.equal(d.me.hand.length, 6); d.finish(); assert.equal(d.me.hand.length, 6); assert.equal(d.me.deck.length, 18);
+  assert.equal(d.begin()[0].e, 'draw'); assert.equal(d.me.hand.length, 6); d.finish(); assert.equal(d.me.hand.length, 7, 'whoever goes second starts with one more'); assert.equal(d.me.deck.length, 17);
 });
 test('nobody attacks on the very first turn', () => {
   const d = duel(); d.turn = 1; d.me.field[0] = mon('small');
@@ -74,7 +74,7 @@ test('after the first attack cards can still be played, but whoever arrives then
 test('every opening hand holds the own rule and a monster that can be summoned; a saved duel starts from empty decks', () => {
   assert.doesNotThrow(() => new Duel(cards, [], [], 1, ['Dragon', 'Fish']));
   for (const n of Object.keys(STYLES)) { const own = cards.slice(0, 3);
-    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.equal(s.hand.length, 5); assert.ok(s.hand.some((c) => c.kind === 'way'), n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
+    for (let i = 0; i < 60; i++) for (const s of new Duel(cards, buildDeck(own, n), buildDeck(own, n), i * 77 + 5, [n, n]).side) { assert.ok(s.hand.length === 5 || s.hand.length === 6); assert.ok(s.hand.some((c) => c.kind === 'way'), n); assert.ok(s.hand.some((c) => c.type === 'monster' && cards.find((x) => x.slug === c.slug).level <= 4), n); } }
 });
 test('spells', () => {
   const d = duel(); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('small');
@@ -161,10 +161,10 @@ test('Tech grows, Garden drains', () => {
 const dust = [['bonelet', 1, 400, 500], ['graveling', 2, 700, 700]].map(([slug, level, atk, defense]) => ({ slug, level, atk, defense, deck: 'Undead', role: 'token' })), servant = (slug) => mon(slug, { token: true, pos: 'def' }); // invented servants
 const night = (a = 'Undead', b, more = []) => { const d = styled(a, b); d.cards = Object.fromEntries([...cards, ...dust, ...more].map((c) => [c.slug, c])); return d; };
 test('Undead: servants rise when the turn begins until there are as many monsters as the text says', () => {
-  const d = night(), { n } = STYLES.Undead; d.me.field[0] = mon('small'); d.finish(); const ids = d.ids, ev = d.finish().filter((e) => e.e !== 'draw'); assert.equal(n, 3);
+  const d = night(), { n } = STYLES.Undead; d.finish(); const ids = d.ids, ev = d.finish().filter((e) => e.e !== 'draw'); assert.equal(n, 2);
   assert.deepEqual(ev.map((e) => [e.e, e.p, e.z, e.token]), [['turn', 0, undefined, undefined], ['style', 0, undefined, undefined], ['summon', 0, 2, true], ['summon', 0, 1, true]]); const m = d.me.field[2]; assert.deepEqual([m.pos, m.hidden, m.token, m.id > ids], ['def', false, true, true]); assert.ok(dust.some((c) => c.slug === m.slug)); assert.equal(d.atk(0, m), d.info(m).atk);
   assert.equal(d.canTurn(2), false, 'it has just come'); const at = d.check(); assert.ok(!next(d).some((e) => e.token)); assert.notEqual(d.check(), at); assert.equal(d.canTurn(2), true, 'then it is a monster like the others'); d.turnTo(2); assert.equal(d.canAttack(2), true);
-  d.me.back[4] = null; d.me.field[1] = null; next(d); assert.equal(d.me.field.filter(Boolean).length, 2, 'only with the spell on the table');
+  d.me.back[4] = null; d.me.field[1] = d.me.field[3] = null; next(d); assert.equal(d.me.field.filter(Boolean).length, 1, 'only with the spell on the table');
 });
 test('a servant can be given up, falls for nothing in defence, and leaves no card behind', () => {
   const d = night(), c = inHand('boss'); d.me.hand = [c]; d.me.field[0] = servant('bonelet'); d.me.field[1] = servant('graveling'); assert.deepEqual(d.summon(c.id, { tributes: [0, 1] }).slice(0, 2).map((e) => [e.why, e.token]), [['tribute', true], ['tribute', true]]); assert.equal(d.me.grave.length, 0);
