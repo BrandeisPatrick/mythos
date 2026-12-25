@@ -18,7 +18,7 @@ from art_signs import at_view, paint, facing, math_, uv_of, ribbon, smoke, curve
 from art_ways import coin, frame, freeze
 
 V3 = Vector
-PULL, HIT = {'hand.L': (.35, -.55), 'hand.R': (-.35, -.55), 'head': (0, -.7)}, (.80, .6); TUG, SMALL = .5, None
+PULL, HIT = {'hand.L': (.35, -.55), 'hand.R': (-.35, -.55), 'head': (0, -.7)}, (.80, .6); TUG, SMALL = .5, ('paladrel', 'idle', 1.6, -14, 1.55)
 VICTIM, POSE, TURN = 'hoplyon', .1, 40
 BRIGHT = dict(finish=.55, vignette=.22, contrast=1.04, bloom=.30)
 
@@ -261,6 +261,6 @@ def field_puppet():
     """Hallowed Ground: the curtain of the Midnight Theatre is closed, but the master of the house leans his great face into the velvet; before it a small one stands in the light of the ramp."""
     scene('puppet', sky=1.6, dark=.9); GRADE.update(BRIGHT); trim(lambda x, y, z: y < 22 or abs(x) > 17 or z > 13.5); camera((.6, -9.2, .9), (.3, 0, 3.7), lens=29, focus=(-1.2, -4.2, 1.2), f=9)
     face_cloth((1.6, 14.6, -.05), 38, 19.5); lamp('AREA', (-14, 5, 15), '#ffdcae', 75, to=(1.6, 14, 10), size=2.0); lamp('AREA', (15, 5, 2), '#6a5cff', 26, to=(2.5, 14, 9), size=4); lamp('SPOT', (-3.5, -7.5, 9), '#ffe9c8', 30, to=(-1.3, -4.2, .8), size=.3, angle=26)
-    if SMALL: h = hero(SMALL[0], SMALL[1], SMALL[2], face=SMALL[3], size=SMALL[4], glow=.6); stand(h, -1.35, -4.2, .02)
+    if SMALL: h = hero(SMALL[0], SMALL[1], SMALL[2], face=SMALL[3], size=SMALL[4], glow=.6); stand(h, -.95, -4.3, .12); lamp('AREA', (-3.2, -8.0, 3.2), '#fff0d8', 3.6, to=(-.9, -4.3, 1.5), size=1.2); lamp('AREA', (1.6, -2.4, 3.6), '#ffc890', 5, to=(-.9, -4.3, 1.7), size=1)
     else: marionette((-1.35, -4.2, .02), 1.0)
     frame(.05)

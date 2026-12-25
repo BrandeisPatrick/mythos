@@ -43,6 +43,11 @@ def canopy(t):
     ribs = np.abs(((a / (2 * pi) * NR) % 1) - .5 - 0) * 2 * pi / NR * r
     t.shade(.6, smoothstep(np.abs(ribs), .030, .0), INK).raise_(.006, t.soft(.012 - np.abs(ribs), .006))
     moon(t, 0, 0, .255, (t.wx, t.wy, up * 1.0))
+    top_ = (t.wx, t.wy, up * 1.0)                                          # for his own side: a second eye on the back of the paper, asleep
+    lid_ = stroke(t, [(-.21, .40), (-.10, .475), (.02, .49), (.12, .465), (.21, .40)], .050, top_, seed=4, dry=.1, taper=.5)
+    for x_ in (-.13, 0, .13):
+        lid_ = np.maximum(lid_, stroke(t, [(x_, .475), (x_ * 1.25, .56)], .030, top_, dry=.1))
+    t.paint(P1, lid_).raise_(.006, lid_)
     hem(t, .030, v, .040)
     in_ = (~up) * 1.0                                                       # below: paper, its ribs, the light of a lamp
     t.paint(t.ramp(q, [(0, V0), (.45, V1), (1, '#f0a070')]), in_).paint(INK, t.soft(.011 - np.abs(ribs)) * in_)
@@ -188,7 +193,7 @@ def live_for(L, dg, foot=None, wob=2.0):
     return live
 
 
-m.stance({'body': dict(rot=(4, 0, 0), loc=(0, 0, -.05)), 'arm1.L': (0, -8, 0), 'arm1.R': (0, 8, 0), 'arm2.L': (-25, 0, 0), 'arm2.R': (-25, 0, 0)})
+m.stance({'body': dict(rot=(-19, 0, 0), loc=(0, .04, -.05)), 'arm1.L': (0, -8, 0), 'arm1.R': (0, 8, 0), 'arm2.L': (-25, 0, 0), 'arm2.R': (-25, 0, 0)})
 SOFT = [dict(bones=tong, w=.5, gain=.9, amp=5, phase=.4, most=45)]
 arms = lambda a1=(0, 0, 0), a2=(0, 0, 0): {**{k: v['rot'] for k, v in both('arm1', *a1).items()}, **{k: v['rot'] for k, v in both('arm2', *a2).items()}}
 m.move('idle', 84, merge({0: {}, 21: {'body': dict(loc=(0, 0, -.045), rot=(2, 0, 3))}, 42: {'body': dict(loc=(0, 0, .015), rot=(0, 0, 0)), **arms((0, -6, 0))}, 63: {'body': dict(loc=(0, 0, -.045), rot=(2, 0, -3))}, 84: {}},
@@ -197,8 +202,8 @@ HIT = 27
 K = {0: {}, 9: {'body': dict(loc=(0, .10, -.30), rot=(16, 0, 0)), 'lid': (24, 0, 0), **arms((20, 10, 0), (-20, 0, 0))},
      17: {'body': dict(loc=(0, -.25, .62), rot=(-20, 0, 0)), 'lid': (0, 0, 0), **arms((0, -40, 0), (0, 0, 0)), 'leg1': (-10, 0, 0)},
      22: {'body': dict(loc=(0, -.62, .74), rot=(40, 0, 0)), **arms((60, 0, 0), (0, 0, 0))},
-     HIT: {'body': dict(loc=(0, -1.18, .28), rot=(97, 0, 0)), 'lid': (-10, 0, 0), **arms((75, 10, 0), (20, 0, 0))},
-     33: {'body': dict(loc=(0, -1.26, .24), rot=(98, 0, 0)), 'lid': (-10, 0, 0), **arms((75, 10, 0), (20, 0, 0))},
+     HIT: {'body': dict(loc=(0, -1.18, .28), rot=(118, 0, 0)), 'lid': (-10, 0, 0), **arms((75, 10, 0), (20, 0, 0))},
+     33: {'body': dict(loc=(0, -1.26, .24), rot=(119, 0, 0)), 'lid': (-10, 0, 0), **arms((75, 10, 0), (20, 0, 0))},
      42: {'body': dict(loc=(0, -.80, .10), rot=(30, 0, 0)), **arms((0, -30, 0))}, 52: {'body': dict(loc=(0, -.25, .02), rot=(-6, 0, 0))}, 64: {}}
 K[HIT]['top'] = dict(rot=(0, 0, 0)); K[17]['top'] = dict(rot=(0, 0, 0))
 for f, z in ((17, 0), (22, 140), (HIT, 280), (33, 360)):
@@ -219,8 +224,8 @@ for f_ in (15, 41):
         K.setdefault(f_, {})[b_] = dict(scale=1.0)
 m.move('attack', 64, K, live_for(64, {0: 0, 9: -8, 15: 10, 20: SHUT, 34: SHUT, 42: 16, 50: -4, 64: 0}, {9: (0, 0, 0), 12: (0, 0, 0), 17: (-.28, .48, 40), 22: (-.50, .72, 60), HIT: (-.62, .62, 84), 33: (-.70, .56, 84), 40: (-.55, .02, 10), 44: (-.55, 0, 0), 52: (-.30, .14, 14), 58: (0, 0, 0)}), SOFT, hit=HIT)
 # Guard: it bows and holds the open canopy against the blow, spinning.
-G = lambda z, y=0, r=74: {'body': dict(loc=(0, .16 + y, -.18), rot=(r, 0, 0)), 'top': dict(rot=(0, 0, z)), 'lid': (22, 0, 0), **arms((40, 20, 0), (-30, 0, 0))}
-K = {0: {}, 5: {'body': dict(loc=(0, .06, .04), rot=(-12, 0, 0))}, 12: G(0), 24: G(120), 28: G(170, .14, 80), 36: G(260), 45: G(360), 46: {'top': dict(rot=(0, 0, 360))}, 54: {'body': dict(loc=(0, 0, .03), rot=(-6, 0, 0))}, 64: {'top': dict(rot=(0, 0, 360))}}
+G = lambda z, y=0, r=95: {'body': dict(loc=(0, .16 + y, -.18), rot=(r, 0, 0)), 'top': dict(rot=(0, 0, z)), 'lid': (22, 0, 0), **arms((40, 20, 0), (-30, 0, 0))}
+K = {0: {}, 5: {'body': dict(loc=(0, .06, .04), rot=(-12, 0, 0))}, 12: G(0), 24: G(120), 28: G(170, .14, 101), 36: G(260), 45: G(360), 46: {'top': dict(rot=(0, 0, 360))}, 54: {'body': dict(loc=(0, 0, .03), rot=(-6, 0, 0))}, 64: {'top': dict(rot=(0, 0, 360))}}
 show(K, 'fx_splash', (26, .3), (32, 1.0), (38, 1.12, (0, -.1, -.3)), (42, 0, (0, -.1, -.55)))
 show(K, 'fx_pool', (10, .3), (16, 1.0), (45, 1.1), (54, 0)); show(K, 'fx_fog', (8, .3), (16, 1.0, (0, 0, 0), (0, 0, 40)), (45, 1.05, (0, 0, 0), (0, 0, 120)), (54, 0, (0, 0, 0), (0, 0, 150)))
 m.move('defend', 64, K, live_for(64, {0: 0, 5: -20, 12: 24, 45: 24, 54: -6, 64: 0}), SOFT, guard=(12, 46))
