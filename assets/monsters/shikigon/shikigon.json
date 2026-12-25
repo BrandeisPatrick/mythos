@@ -1,6 +1,7 @@
 {
   "slug": "shikigon",
   "name": "Shikigon, Night of a Hundred Faces",
+  "deck": "Shadow",
   "attribute": "DARK",
   "type": "Fiend",
   "level": 8,
@@ -8,49 +9,48 @@
   "defense": 2200,
   "range": "melee",
   "reach": 3.7,
-  "deck": "Shadow",
   "role": "fusion",
   "accent": "#ffd27a",
-  "lore": "When the shogun bowed to the moonless blade, the hall counted a hundred faces and one shadow. Ninety-nine are asleep; pray that you never learn which one is looking at you.",
+  "lore": "Once a year the festival robe is hung out to air, and once a year it comes back heavier. Ninety-nine of the faces inside are asleep. The hundredth keeps the lady's face before its own, out of politeness.",
   "model": "shikigon.glb",
   "art": "shikigon_art.png",
-  "tris": 119683,
-  "bones": 121,
+  "tris": 44822,
+  "bones": 50,
   "size": [
-    3.66,
-    2.78,
-    4.08
+    3.67,
+    2.5,
+    4.15
   ],
   "min": [
-    -1.71,
-    -1.26,
-    0.0
+    -1.9,
+    -1.39,
+    0.07
   ],
   "max": [
-    1.95,
-    1.53,
-    4.09
+    1.77,
+    1.11,
+    4.22
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.6,
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.067
+      "hit": 1.267
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.433,
-        1.533
+        0.467,
+        1.633
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.6,
       "loop": false
     }
   },

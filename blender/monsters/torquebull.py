@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('torquebull', 'Torquebull, Redline King', yf=-1.55, yr=1.28, track=(1.02, 1.28), R=(.44, .86), wide=(.34, .40), pitch=20, rise=.36, fly=True, info_h=(.40, .86), number='8',
+c = Car('torquebull', 'Torquebull, Redline King', yf=-1.55, yr=1.28, track=(1.02, 1.28), R=(.44, .86), wide=(.34, .40), pitch=20, rise=.36, fly=True, info_h=(.40, .86), number='1',
         head=-1.30, hip=((.36, -1.30, .72), (.60, 1.10, .92)), knee=(.20, .20), attribute='WIND', level=8, atk=3100, defense=1900, reach=4.2,
         lore='He won the crown of the long road in a single race and has never lifted his foot since. '
              'Those who hear eight cylinders in the dark step aside; the others are remembered as a mark on the asphalt.')

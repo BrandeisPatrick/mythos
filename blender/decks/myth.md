@@ -31,5 +31,5 @@ No retelling of the known heroes and no people.
 ## Notes for the coordinating session
 
 - "Could replace" only proposes; nothing was removed or changed: hoplyon, petasyr and all other old ones are as they were. **anubrax moves to the Egyptian deck**; his files were not touched. sphyrra wears an Egyptian headcloth and may go with him.
-- heliantheon is fused from gorrath and heliandros in its story; asterax can take the place of gorrath there.
+- heliantheon is rebuilt in this manner under its old slug, name and values (fusion, level 8, 2600 / 3200): four marble horses grow as one body out of the hub of a sun wheel with ten columns for spokes, over a stone sea. Its kind is now Beast.
 - `myth.py` can serve other decks: `Stone` (soft forms melt into one skin; written with openvdb, which comes with Blender), `wing_sheet` and `quills`, `column` and `flutes`, `hairline`, `serpent`, `Beast` (paws that stay planted), `Statue` (garments of `human.py` that take a brush).

@@ -15,7 +15,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Hero: ['#d81b75', '#fff', 'The Neon Rooftops'], Kitchen: ['#ff6a4d', '#1b0f14', 'The Corner Kitchen'],
   Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
-const SHARED = { Pixel: 'arcade' }; // a deck whose place, crest and card pictures are those of another one
+const SHARED = { Pixel: 'arcade' }; // a deck whose place and crest are those of another one; its cards have pictures of their own
 export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
 export const FACE = { kohakura: [4, 60], megalorn: [4, 8], dawnkeel: [4, 80], bastigon: [50, 40], draxelor: [50, 10], cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
 export const HEAD = { regnath: [27, 26, 1.8], spinarok: [22, 20, 2.4], maestrigon: [52, 28, 2.4], obsequia: [46, 25, 2.8], aurorin: [45, 21, 2.6], clubossus: [50, 52, 1.25], drakhavn: [14, 31, 2.8], aldermast: [35, 46, 2.4], campanorex: [47, 14, 2.6], torquebull: [38, 31, 1.8], bastigon: [63, 38, 2], khepharon: [41, 30, 3], megalorn: [25, 38, 2], dawnkeel: [20, 68, 2.6], torteron: [18, 24, 2.6], nodurath: [15, 54, 2.2], kondorath: [43, 42, 2.6], kohakura: [20, 60, 2.4], draxelor: [20, 20, 2.6], tricoryx: [53, 17, 2.4], sylvagrand: [50, 20, 1.7], onibara: [73, 29, 2.6], polarion: [18, 42, 2.8], stylodrax: [41, 13, 2.6], stadiodon: [35, 35, 2.2] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
@@ -27,7 +27,7 @@ const TITLE = { Myth: 'Greek', Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Sh
 export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
-export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
+export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
 const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse', 'Puppy', 'Puppet', 'Trooper', 'Hero', 'Kitchen'];
 const MADE = ['Hero', 'Kitchen']; // decks whose card for what waits beside the deck (kind 'make') has its picture: assets/spells/make_<deck>.webp
 const BARE = []; // their field and signature cards are still being painted
