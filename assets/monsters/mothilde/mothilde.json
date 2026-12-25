@@ -1,0 +1,57 @@
+{
+  "slug": "mothilde",
+  "name": "Mothilde, Keeper of the Pale Moths",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Spellcaster",
+  "level": 3,
+  "atk": 1200,
+  "defense": 1600,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "Souls come to her light like moths. She pins none of them down. She only asks them to sign the visitors' book.",
+  "model": "mothilde.glb",
+  "art": "mothilde_art.png",
+  "tris": 17409,
+  "bones": 49,
+  "size": [
+    1.98,
+    1.16,
+    2.19
+  ],
+  "min": [
+    -0.99,
+    -0.5,
+    0.02
+  ],
+  "max": [
+    0.99,
+    0.66,
+    2.2
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

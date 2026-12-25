@@ -1,6 +1,6 @@
 # Undead: the necromancers and those they call
 
-**One idea:** a gothic academy whose staff raises the dead, politely. Five necromancers, each with one instrument as large as themselves; four servants who climb out of a hand's breadth of ground.
+**One idea:** a gothic academy whose staff raises the dead, politely. Eight necromancers and one duet, each with one instrument as large as themselves; four servants who climb out of a hand's breadth of ground.
 Deadpan and elegant: high collars, pleats, chalk stripes, lace, iron gates, stained glass. The mood is black and white with one cold colour; every person, mark and thing is our own design.
 
 | | |
@@ -21,9 +21,13 @@ Deadpan and elegant: high collars, pleats, chalk stripes, lace, iron gates, stai
 | --- | --- | --- | --- | --- | --- |
 | threnold | Harpist of the Quiet Ground | 4, 1700 / 1300, ranged | sits on a gravestone; the harp is half a rib cage with strings of light | ribbin | knellis |
 | umbrisse | Lady of the Long Rain | 4, 1800 / 1100, ranged | a huge umbrella with ribs of bone | hushby | wraithel |
+| mothilde | Keeper of the Pale Moths | 3, 1200 / 1600, ranged | a lamp of gauze for a head, the wings of a moth for a cloak | hushby | ossuard |
+| selvedine | Seamstress of the Last Suit | 4, 1800 / 1200, melee | a needle as long as a lance, a shroud of patches, a pincushion for a hat | taperling | cairnhound |
+| catafalco | Porter of the Narrow Trunks | 4, 1300 / 2100, melee | carries a coffin on his back like a trunk, with labels | fetchet | skullip |
 | foliander | Keeper of Overdue Souls | 5, 2100 / 2000, ranged | an open book as large as a door | taperling | mortiva |
 | loamund | Gardener of the Last Row | 6, 2400 / 2000, melee | a lantern spade, a hat like a cart wheel | fetchet | gravemir, hollowmere |
-| obsequia | Headmistress of the Last Bell | 8, 2800 / 2500, ranged | gown with a fence and graves on its hem, rose window, a key as tall as a door | all four | charonyx, mammorth, necrolance |
+| obsequia | Headmistress of the Last Bell | 8, 2800 / 2500, ranged | gown with a fence and graves on its hem, rose window, a key as tall as a door | all four | charonyx, mammorth |
+| threnumbra | Duet for a Coffin Organ (fusion of threnold and umbrisse) | 8, 2900 / 2300, ranged | an organ whose pipes are coffins; he plays, she stands on top under the umbrella | all four | necrolance |
 
 ## Servants (role `token`: summoned by effects, no cards)
 

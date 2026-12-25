@@ -1,0 +1,58 @@
+{
+  "slug": "selvedine",
+  "name": "Selvedine, Seamstress of the Last Suit",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "DARK",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "She takes the measurements once, from a distance. The fitting is short, and there have been no complaints about the length.",
+  "model": "selvedine.glb",
+  "art": "selvedine_art.png",
+  "tris": 22766,
+  "bones": 56,
+  "size": [
+    1.31,
+    1.32,
+    2.41
+  ],
+  "min": [
+    -0.65,
+    -0.5,
+    0.01
+  ],
+  "max": [
+    0.65,
+    0.82,
+    2.42
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
