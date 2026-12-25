@@ -8,26 +8,27 @@
   "defense": 1300,
   "deck": "Myth",
   "range": "melee",
+  "reach": 3.7,
   "accent": "#8dff5a",
   "lore": "It nests in the eye of a storm that has never stopped. Sailors count its wing beats, for on the ninth the sky comes down.",
   "model": "zephrax.glb",
   "art": "zephrax_art.png",
-  "tris": 119033,
-  "bones": 119,
+  "tris": 119917,
+  "bones": 122,
   "size": [
-    4.54,
-    3.5,
-    3.07
+    3.43,
+    2.78,
+    3.59
   ],
   "min": [
-    -2.27,
-    -1.29,
+    -1.71,
+    -1.03,
     -0.0
   ],
   "max": [
-    2.27,
-    2.21,
-    3.07
+    1.71,
+    1.75,
+    3.59
   ],
   "clips": {
     "idle": {
