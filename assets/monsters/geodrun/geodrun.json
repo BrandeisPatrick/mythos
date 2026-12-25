@@ -14,22 +14,22 @@
   "lore": "The hill was hollow, and what had been inside it was gone. He took the last piece of the wall, put a handle to it, and went to ask where it had gone and whether it needed anything.",
   "model": "geodrun.glb",
   "art": "geodrun_art.png",
-  "tris": 38862,
+  "tris": 41088,
   "bones": 46,
   "size": [
-    1.76,
-    1.67,
-    2.72
+    2.04,
+    1.51,
+    2.68
   ],
   "min": [
-    -0.7,
-    -1.13,
+    -1.36,
+    -0.82,
     0.0
   ],
   "max": [
-    1.07,
-    0.55,
-    2.72
+    0.69,
+    0.69,
+    2.68
   ],
   "clips": {
     "idle": {
@@ -54,5 +54,7 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "83 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
 }

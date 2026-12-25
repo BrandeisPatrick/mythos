@@ -13,22 +13,22 @@
   "lore": "One head remembers, one head listens, and the third has never agreed with either. The old road ends at the edge of its marsh, and so does every map that was drawn by a truthful hand.",
   "model": "tricoryx.glb",
   "art": "tricoryx_art.png",
-  "tris": 67960,
+  "tris": 69440,
   "bones": 66,
   "size": [
-    3.65,
-    5.26,
-    4.8
+    5.23,
+    5.86,
+    4.97
   ],
   "min": [
-    -1.89,
-    -2.09,
+    -2.9,
+    -2.69,
     0.02
   ],
   "max": [
-    1.76,
+    2.34,
     3.17,
-    4.82
+    4.99
   ],
   "clips": {
     "idle": {
