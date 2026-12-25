@@ -167,7 +167,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .plate.struck{animation:jolt .4s}#ouch{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 6px var(--danger)}#ouch.struck{animation:ouch .9s ease-in-out}
 
 /* ------------------------------------------------------------ home: the chosen deck's boss stands live, beside it one sheet in the colour of the deck with its name as large as it fits */
-#start,#over,#room{position:fixed;inset:0;z-index:6}
+#start,#over,#room{position:fixed;inset:0;z-index:6;opacity:.999}/* not quite 1: under a wholly opaque layer some browsers cut the scene at the wrong edge */
 #start{--pad:32px;--panel:clamp(320px,30vw,440px);display:none;grid-template:auto minmax(0,1fr) auto auto/var(--panel) minmax(0,1fr);overflow:hidden;color:var(--ft)}.choosing #start{display:grid}
 #start::before,#decks{background:var(--f);transition:background .2s ease-out}
 #start::before{content:"";z-index:-1;pointer-events:none;grid-area:1/1/4/2}
