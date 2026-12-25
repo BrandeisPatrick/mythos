@@ -1,0 +1,65 @@
+{
+  "slug": "hobbarion",
+  "name": "Hobbarion, Beast of Two Halves",
+  "deck": "Puppet",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.2,
+  "accent": "#ffd98a",
+  "lore": "The front half wanted to be a ram, the back half wanted to go home. They have been on tour together for three hundred years.",
+  "model": "hobbarion.glb",
+  "art": "hobbarion_art.png",
+  "tris": 40888,
+  "bones": 31,
+  "size": [
+    1.32,
+    2.81,
+    2.55
+  ],
+  "min": [
+    -0.66,
+    -1.64,
+    0.0
+  ],
+  "max": [
+    0.66,
+    1.18,
+    2.55
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

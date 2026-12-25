@@ -14,7 +14,7 @@
   "lore": "The wyrm still owed her a city, and she still owed it its scales; on the night both debts were paid, only one shadow left the ashes. It keeps the jaws shut when it walks, and those who have seen it say that something inside is smiling.",
   "model": "ashkarion.glb",
   "art": "ashkarion_art.png",
-  "tris": 119563,
+  "tris": 69469,
   "bones": 99,
   "size": [
     4.75,
@@ -54,5 +54,7 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "475 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
 }

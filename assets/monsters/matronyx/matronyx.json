@@ -1,0 +1,65 @@
+{
+  "slug": "matronyx",
+  "name": "Matronyx, Keeper of Herself",
+  "deck": "Puppet",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 5,
+  "atk": 1900,
+  "defense": 2600,
+  "range": "melee",
+  "reach": 3.4,
+  "accent": "#ffd98a",
+  "lore": "Whoever breaks her open finds her again, a little smaller and a little more angry. The two that have already climbed out hang on no string.",
+  "model": "matronyx.glb",
+  "art": "matronyx_art.png",
+  "tris": 29756,
+  "bones": 14,
+  "size": [
+    2.03,
+    1.8,
+    3.69
+  ],
+  "min": [
+    -0.92,
+    -0.87,
+    -0.0
+  ],
+  "max": [
+    1.11,
+    0.92,
+    3.68
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.7,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

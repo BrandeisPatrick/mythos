@@ -1,0 +1,68 @@
+{
+  "slug": "sandwyrm",
+  "name": "Sandwyrm, the Crackling Coil",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "emmentail",
+    "tomatoad"
+  ],
+  "attribute": "FIRE",
+  "type": "Dragon",
+  "level": 7,
+  "atk": 2800,
+  "defense": 2200,
+  "accent": "#ff6a4d",
+  "range": "ranged",
+  "lore": "You hear it before you see it: the crust breaks at every turn. The chilli you only notice when it is too late to be polite.",
+  "model": "sandwyrm.glb",
+  "art": "sandwyrm_art.png",
+  "tris": 50700,
+  "bones": 46,
+  "size": [
+    2.77,
+    3.98,
+    2.99
+  ],
+  "min": [
+    -1.21,
+    -1.78,
+    -0.08
+  ],
+  "max": [
+    1.56,
+    2.2,
+    2.9
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.433,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "stance goes 0.08 m below the ground"
+  ]
+}

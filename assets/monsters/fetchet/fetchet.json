@@ -1,0 +1,58 @@
+{
+  "slug": "fetchet",
+  "name": "Fetchet, Who Buries Himself",
+  "deck": "Undead",
+  "role": "token",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1000,
+  "defense": 600,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "Throw the bone and it brings it back. Do not ask it whose bone it is. It still limps a little when it runs.",
+  "model": "fetchet.glb",
+  "art": "fetchet_art.png",
+  "tris": 14680,
+  "bones": 35,
+  "size": [
+    0.9,
+    1.43,
+    1.21
+  ],
+  "min": [
+    -0.45,
+    -0.86,
+    0.0
+  ],
+  "max": [
+    0.45,
+    0.57,
+    1.21
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
