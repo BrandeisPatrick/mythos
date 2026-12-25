@@ -13,7 +13,7 @@ human.Form.__init__.__defaults__ = (76, 44)
 m.hands(left=60, right=150)
 armour(m, E, trim=GOLD1, shoulders=.58, layers=3, legs=False, off_=.004)
 RED_, JAD = (C0, C2, '#f0603a', '#ffc070'), (E['k0'], E['k1'], E['k2'], E['k3'])
-dragon_helm(m, E, [([(.17, .00, .48), (.30, .16, .90), (.36, .46, 1.34), (.68, .70, 1.78), (.78, 1.06, 2.06)], .085), ([(.35, .34, 1.06), (.50, .20, 1.40), (.52, .28, 1.72)], .054), ([(.50, .58, 1.52), (.86, .66, 1.66), (1.14, .86, 1.66)], .048)],
+dragon_helm(m, E, [([(.17, .00, .48), (.30, .16, .90), (.36, .46, 1.34), (.68, .70, 1.78), (.78, 1.06, 2.06)], .112), ([(.35, .34, 1.06), (.50, .20, 1.40), (.52, .28, 1.72)], .074), ([(.50, .58, 1.52), (.86, .66, 1.66), (1.14, .86, 1.66)], .068)],
             eye='#ffe14d', hornpaint=horn((IV0, IV1, IV2, IV2), 7), long=1.10)
 hc = lambda x, y, z: m.HC + A(x, y, z) * U
 MANE = m.chain('mane', [hc(0, .36, .22), hc(0, .86, -.30), hc(0, 1.02, -1.05), hc(0, 1.06, -1.90), hc(0, 1.12, -2.80)], 'head')
@@ -76,7 +76,7 @@ def sh(t):
     t.paint(t.ramp(y, [(0, E['k0']), (.5, E['k1']), (1, E['k0'])])).paint(GOLD1, t.soft(.07 - y, .01)).raise_(.006, y < .07)
 
 
-m.add(tube([bp(-3.0, 0), bp(-1.0, 0), bp(1.2, 0), bp(3.2, 0)], .060 * U, 12, 5, sharp=180).use('bone').surface('smooth').brush(sh), 'hand.R')
+m.add(tube([bp(-3.0, 0), bp(-1.0, 0), bp(1.2, 0), bp(3.2, 0)], .074 * U, 12, 5, sharp=180).use('bone').surface('smooth').brush(sh), 'hand.R')
 
 
 def blade_(t):
@@ -183,4 +183,4 @@ m.play('summon', SUM, {0: FLY, 20: FLY, 30: LAND, 46: SHOW, 58: SHOW, SUM: READY
 
 slim(m)
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=47, yaw=28, pitch=8, zoom=1.10), ao_tint='#3a1030')
+    m.finish(card=dict(clip='summon', frame=62, yaw=28, pitch=8, zoom=1.25), ao_tint='#3a1030')
