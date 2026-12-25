@@ -433,9 +433,7 @@ async function play(events) {
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
     if (e.e === 'destroy') { draw(); await wait({ battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : 600)); }
     if (e.e === 'life') {
-      life(e.p, e.now); if (e.by < 0) struck(e.p, -e.by); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
-      const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${Math.abs(e.by)}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
-      await wait(380);
+      if (!e.told) { bump(e); await wait(380); } // told: with the blow itself
     }
     if (e.e === 'win') {
       draw(); if (e.why === 'seals' && !fast) await on(seal('win', e.p, 0));
@@ -495,9 +493,15 @@ function sealSign(p, now, out) {
 async function card(node, ms) { $('banner').replaceChildren(node); await pause(ms); if (node.parentNode === $('banner')) $('banner').replaceChildren(); }
 const seal = (what, p, now) => { plate(0, null); plate(1, null); $('harm').textContent = ''; return world.seal(what, s(p), now, true); }; // no names of an earlier fight over it
 const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.classList.toggle('gold', !!c.extra); v.append(short(c), n === undefined ? lv : el('strong', '', n)); };
+// Life changes at the plate of its owner.
+function bump(e) {
+  life(e.p, e.now); if (e.by < 0) struck(e.p, -e.by); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
+  const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${Math.abs(e.by)}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
+}
 // Life lost in a fight runs down beside the name of whoever loses it, in the moment of the blow.
 function tally(e) {
-  const v = $('vs' + s(e.p)), box = el('span', 'loss'), n = el('b', '', e.now - e.by), from = performance.now(); box.append(n, el('i', '', `−${-e.by}`)); v.append(box); life(e.p, e.now);
+  e.told = true; if (world.mode === 'board') return bump(e);
+  const v = $('vs' + s(e.p)), box = el('span', 'loss'), n = el('b', '', e.now - e.by), from = performance.now(); box.append(n, el('i', '', `−${-e.by}`)); v.append(box); life(e.p, e.now); struck(e.p, -e.by);
   const run = () => { const t = Math.min(1, (performance.now() - from) / 650 * set.speed); n.textContent = Math.round(e.now - e.by * (1 - t) ** 2); if (t < 1 && box.isConnected) requestAnimationFrame(run); }; run();
 }
 async function arrive(e, close) {
@@ -796,4 +800,4 @@ for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n)
 asked = location.hash.match(/^#room-([A-Za-z0-9]{5})$/)?.[1].toUpperCase() ?? '';
 if (asked) { friend = true; choose(); } else if (!restore()) choose();
 // For automated checks.
-window.game = { log, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
+window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
