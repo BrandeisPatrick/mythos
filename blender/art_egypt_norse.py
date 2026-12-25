@@ -151,7 +151,7 @@ def sign_egypt():
         for a in (.4, 2.5, 4.6): e = at((r * math.cos(a), r * math.sin(a), .08)); n = (e + p) / 2 + (.10 * math.sin(a * 3), 0, .05); g.tube([p, n, e], .022, 8, 1, 6)
         bowls.append((c, tilt))
     F.geo(g, gold, True, 50); F.geo(q, dark)
-    l = F.stand(hero('hollowmere', 'attack', .8, face=24, size=.52, glow=.3), bowls[0][0][0], bowls[0][0][1], bowls[0][0][2] - .12); r_ = F.stand(hero('cindermaw', 'attack', .5, face=-24, size=.46, glow=.5), bowls[1][0][0], bowls[1][0][1], bowls[1][0][2] - .12)
+    l = F.stand(plain_(hero('drakhavn', 'attack', 2.45, face=40, size=.40, glow=.5)), bowls[0][0][0], bowls[0][0][1], bowls[0][0][2] - .12); r_ = F.stand(hero('cindermaw', 'attack', .5, face=-24, size=.46, glow=.5), bowls[1][0][0], bowls[1][0][1], bowls[1][0][2] - .12)
     for h, (c, t) in ((l, bowls[0]), (r_, bowls[1])): P.turned(P.mats_of(h), '#f0b850', (c[0], c[1], c[2] + .42), n=(0, 0, -1), soft=.10, rough=.4, scale=3, edge='#ffd060', power=5, light=1.5, line=.10)
     for (c, t), s_ in ((bowls[0], 1), (bowls[1], 4)):  # what they were runs out of the bowls as sand
         sweep([c + (0, -.55, .15), c + (.1, -.85, -.35), c + (.0, -.9, -1.5), c + (-.05, -.8, -3)], [.30, .34, .22, .14], '#ffb640', 2.6, '#fff0b8', seed=s_, alpha=.8)

@@ -220,12 +220,12 @@ def field_pixel():
     """Last Level: the runner leaps over the last gap, and behind the hills of blocks the first boss is already waiting before the square sun."""
     stage(None, sky=.55); backdrop('#ffd0a0', '#2038a8', '#50a0e8')
     camera((-1.4, -5.8, .95), (.1, 0, 2.1), lens=30, focus=(-.3, -.6, 1.4), f=9, roll=2)
-    sun = [''.join('X' if math.hypot(i - 9.5, j - 9.5) < 10 else '.' for i in range(20)) for j in range(20)]; picture_(sun, (6.6, 21, 8.0), .52, {'X': shine('#ffd84a', 1.15)})
+    sun = [''.join('X' if math.hypot(i - 9.5, j - 9.5) < 10 else '.' for i in range(20)) for j in range(20)]; picture_(sun, (9.0, 21, 8.0), .52, {'X': shine('#ffd84a', 1.15)})
     for x, y, z, u in ((-6.2, 18, 9.6, .34), (8.6, 19, 11.2, .30), (-2.8, 20, 12.6, .26)): picture_(CLOUD, (x, y, z), u, {'X': solid('#f4fcff', .8, 0, '#d8f4ff', .35)})
-    actor('draxelor', 'idle', .5, 5.3, 13, 1.9, face=-34, size=2.3, glow=1.6)
-    M = [solid(c, .5) for c in ('#38c878', '#2fb46c', '#48d888')]; tiles(lambda X, Y: 0 if Y < 1.2 else min(5, 1 + (Y - 1.2) // 1.6 + (math.sin(X * .9) > .3) + (abs(X - 5) > 4)), M, (-10, 13), (1.5, 14), .5)
+    actor('draxelor', 'idle', .5, 7.4, 13, 1.9, face=-34, size=2.3, glow=1.6)
+    M = [solid(c, .5) for c in ('#38c878', '#2fb46c', '#48d888')]; tiles(lambda X, Y: 0 if Y < 1.2 else min(5, 1 + (Y - 1.2) // 1.6 + (math.sin(X * .9) > .3) + (abs(X - 7) > 4)), M, (-10, 13), (1.5, 14), .5)
     meadow(('#1c3c8c', '#16307a'), -3); tiles(lambda X, Y: 0 if (X < .35 or X > 1.8) else -40, [solid(c, .5) for c in ('#1a9cc8', '#1788b4', '#22acd8')], (-5, 5), (-3.4, 1.2), .3)
-    picture_(('.OOOO.', 'OOYYOO', 'OYYYYO', 'OYYYYO', 'OOYYOO', '.OOOO.'), (1.05, -.2, 2.0), .09, {'O': solid('#ff9a1f', .3, .2, '#ff9a1f', .3), 'Y': solid('#ffe060', .3, .2, '#ffd23a', .6)})
+    picture_(('.OOOO.', 'OOYYOO', 'OYYYYO', 'OYYYYO', 'OOYYOO', '.OOOO.'), (.72, -.2, 1.45), .08, {'O': solid('#ff9a1f', .3, .2, '#ff9a1f', .3), 'Y': solid('#ffe060', .3, .2, '#ffd23a', .6)})
     actor('lupixel', 'idle', .5, -1.25, -.5, .02, face=36, size=.66, glow=1.0)
     lamp('SUN', (-5, -5, 8), '#fff4dc', 1.0, to=(0, 2, 0), size=.08); S.key((-3, -4.6, 2.8), '#e8fbff', 1.6, (0, -.4, 1.0), 1.8); S.key((-3, 6, 8), '#ffe8c0', 5, (2.2, 13, 5), 3)
     GRADE.update(vignette=.26, sat=1.1, bloom=.3)
@@ -233,9 +233,9 @@ def field_pixel():
 
 @art
 def way_pixel():
-    """Twice Risen: the heart that was broken is put together again; one half is grey and dead, the other alight, and the knight behind it already stands."""
+    """Twice Risen: the heart that was broken is put together again; one half is grey and dead, the other alight, and the walking fortress behind it already stands again."""
     stage(None, sky=.36); backdrop('#ff9ac0', '#101850', '#3c4cb0')
-    actor('voxalier', 'idle', .5, .50, .95, -.05, face=-16, size=1.36, glow=1.0); mid = V3((-.42, -.75, 1.22)); base = link(bpy.data.objects.new('base', None)); base.location, base.rotation_euler = mid, Euler((math.radians(90), 0, math.radians(8))); bpy.context.view_layer.update()
+    actor('cubolossus', 'idle', .5, .45, 1.15, -.05, face=-8, size=1.02, glow=1.0); mid = V3((-.42, -.75, 1.22)); base = link(bpy.data.objects.new('base', None)); base.location, base.rotation_euler = mid, Euler((math.radians(90), 0, math.radians(8))); bpy.context.view_layer.update()
     M, g, u = base.matrix_world, np.random.RandomState(5), .096; split = lambda j: (0, 1, 1, 0, -1, -1, 0, 1, 0, -1, 0, 1, 1, 0, -1, 0, 1, 0, 0)[j + 9]; lean = Matrix.Rotation(math.radians(9), 3, 'Z'); sets, seam = {}, []
     for i in range(-9, 10):
         for j in range(-9, 10):
