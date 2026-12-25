@@ -43,7 +43,7 @@ def paper(t):
 
 
 prof = [(0, .46), (.2, .46), (.275, .475), (.30, .56), (.335, .68), (.37, .82), (.405, .93), (.43, .985), (.41, .99), (.36, .96), (0, .95)]
-case = lathe(spline(prof, 2), N * 5)
+case = lathe(spline(prof, 2), N * 4)
 ang = np.arctan2(case.v[:, 1], case.v[:, 0])
 rad = np.linalg.norm(case.v[:, :2], axis=1)
 case.v[:, :2] *= (1 + .035 * np.cos(N * ang) * smoothstep(rad, .15, .3))[:, None]
@@ -55,20 +55,20 @@ m.add(case.move(0, 0, .2).paint('#ffffff').use('bone').surface('smooth').tile('s
 
 def crumb(t):
     sponge(1.1, 1.45, '#c9772f', '#efb765', '#ffd894', seed=6)(t)
-    b = t.edge(t.wz, 1.25, .006, .02, .12) * smoothstep(-t.n[:, 1], .1, .35)
+    b = t.edge(t.wz, 1.215, .006, .02, .12) * smoothstep(-t.n[:, 1], .1, .35)
     t.paint(CHOC, b)
 
 
-dome = lathe([(0, .9), (.33, .92), (.425, .985), (.455, 1.05), (.44, 1.13), (.38, 1.2), (0, 1.25)], 64, 4)
+dome = lathe([(0, .9), (.33, .92), (.425, .985), (.455, 1.05), (.45, 1.15), (.43, 1.24), (.36, 1.30), (0, 1.34)], 64, 4)
 m.add(dome.move(0, 0, .2).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(crumb), 'head')
-eyes(m, 'head', (.165, -.42, 1.305), (.33, -1, .05), .085, -20)
+eyes(m, 'head', (.175, -.425, 1.345), (.36, -1, .08), .118, -20, socket=1.15)
 
-roll, core = swirl(.53, .74, 2.7, .185, lean=(0, .34), n=6, res=3)
-tip = roll.tip + (0, 0, 1.30)
+roll, core = swirl(.47, .74, 2.6, .17, lean=(0, .34), n=6, res=2)
+tip = roll.tip + (0, 0, 1.40)
 cr = cream(1.25, 1.75, 6, '#ff8fbb', '#fff1ee', .75, '#f0659c')
 pl = ['head', 'plume1', 'plume2']
 for q in (core, roll):
-    m.add(q.move(0, 0, 1.30).paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=pl, power=5)
+    m.add(q.move(0, 0, 1.40).paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=pl, power=5)
 cherry = lathe([(0, -.075), (.05, -.1), (.1, -.06), (.122, .015), (.1, .085), (.045, .1), (0, .072)], 24, 3).rot(-24)
 m.add(cherry.move(*(tip + (0, .03, .11))).paint(FRUIT).use('bone').surface('smooth').brush(berry(FRUIT, WET, LITE)), 'plume2')
 m.add(tube([tip + (0, .06, .17), tip + (0, .13, .28), tip + (0, .28, .35)], [.013, .012, .018], 8, 4).paint('#6d8a2a').surface('smooth'), 'plume2')
@@ -98,7 +98,7 @@ def biscuit(t):
     crust(sh[2] - .4, sh[2] + .4)(t)
     r = np.hypot(t.x, t.z)
     a = np.arctan2(t.z, t.x)
-    t.shade(.5, t.band(r, .335, .02, .006), '#7a3420').raise_(-.006, t.band(r, .335, .02, .01))
+    t.shade(.5, t.band(r, .285, .02, .006), '#7a3420').raise_(-.006, t.band(r, .285, .02, .01))
 
 
 def mirror(t):
@@ -106,15 +106,15 @@ def mirror(t):
     x, z = t.x, t.y
     q = np.hypot(x, z)
     on = [x, z * 0, z]
-    seal(t, (sh[0], sh[2]), .2, 'front', FRUIT)
-    pearls(t, np.arctan2(z, x) * .262, q, .262, .262 * 2 * np.pi / 24, .016)
+    seal(t, (sh[0], sh[2]), .165, 'front', FRUIT)
+    pearls(t, np.arctan2(z, x) * .215, q, .215, .215 * 2 * np.pi / 24, .016)
 
 
 a = np.linspace(0, 2 * np.pi, 16 * 5, endpoint=False)
-o = np.stack([np.cos(a), np.sin(a)], 1) * (.40 * (1 + .045 * np.cos(16 * a)))[:, None]
+o = np.stack([np.cos(a), np.sin(a)], 1) * (.33 * (1 + .045 * np.cos(16 * a)))[:, None]
 m.add(plate(o, .06, .06, 5).move(*sh).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(biscuit), 'shield')
 m.add(plate(o * .8, .05, .02, 3).rot(0, 0, 180).move(sh[0], sh[1] + .035, sh[2]).paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(crust(.5, 1.2)), 'shield')
-gl = drape([(0, .075), (.12, .07), (.25, .045), (.33, .015)], drips(9, .285, (.0, .045), .2, 3), 80, 10, .022).rot(90)
+gl = drape([(0, .075), (.10, .07), (.21, .045), (.275, .015)], drips(9, .235, (.0, .035), .2, 3), 80, 10, .022).rot(90)
 m.add(gl.move(sh[0], sh[1] - .025, sh[2]).paint('#ffffff').brush(mirror), 'shield')
 
 # ---- effects
@@ -122,12 +122,12 @@ burst(m, 'fx_burst', (0, -3.0, 1.1), 16, .85, .07, (FRUIT, CREAM, PINK))
 doily(m, 'fx_ward', (0, -.95, 1.1), .95)
 
 # ---- moves
-base = stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(0, 0, -12)), 'body': (4, 0, -4), 'head': (-3, 0, 14)}, (.29, -.16, .18), (-.27, .17, .18))
-m.stance(P(m, base, L=(.52, -.52, .98), R=(-.80, -.30, .98), lance=(-.10, -.16, 1), shield=((.05, .05, 1), (.35, -1, .08))))
+base = stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(0, 0, -12)), 'body': (-7, 0, -4), 'head': (-9, 0, 14)}, (.29, -.16, .18), (-.27, .17, .18))
+m.stance(P(m, base, L=(.70, -.48, 1.00), R=(-.80, -.30, .98), lance=(-.10, -.16, 1), shield=((.05, .05, 1), (.35, -1, .08))))
 m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
 m.ik('foot.R', ('leg1.R', 'leg2.R', 'foot.R'))
 sway = [dict(bones=['plume1', 'plume2'], axis='x', amp=4, cycles=2, lag=.14)]
-m.clip('idle', 72, {36: P(m, {'body': (2, 0, 2), 'hips': dict(loc=(0, 0, -.025))}, L=(.53, -.53, .94), R=(-.81, -.30, .95), lance=(-.08, -.12, 1),
+m.clip('idle', 72, {36: P(m, {'body': (2, 0, 2), 'hips': dict(loc=(0, 0, -.025))}, L=(.71, -.49, .96), R=(-.81, -.30, .95), lance=(-.08, -.12, 1),
                           shield=((.05, .05, 1), (.35, -1, .08)))},
        wave=[dict(bones=['plume1', 'plume2'], axis='x', amp=3, cycles=1, lag=.14)], loop=True)
 hit = lambda d=0.: P(m, {'hips': dict(rot=(14, 0, 34), loc=(0, -.78 - d, -.15)), 'body': (12, 0, 22), 'head': (-20, 0, -44)},
@@ -152,4 +152,4 @@ up = lambda z: P(m, {'hips': dict(loc=(0, 0, .05), rot=(-5, 0, 10)), 'body': (-8
 m.clip('summon', 58, {0: bow, 15: bow, 28: up(1.62), 42: up(1.58)}, wave=sway)
 
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=48, yaw=28, pitch=7, zoom=1.28))
+    m.finish(soft=0, card=dict(clip='attack', frame=48, yaw=28, pitch=7, zoom=1.02))
