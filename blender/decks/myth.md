@@ -19,7 +19,7 @@ No retelling of the known heroes and no people.
 
 | Slug | Creature and element | Level, ATK / DEF | Outline and job | Could replace |
 | --- | --- | --- | --- | --- |
-| tholodon | a round temple and nothing else: steps, twelve columns, a light in a bronze cage, a crown on the roof; twelve gates close when it defends | 3, 1000 / 2100 | a wall | sphyrra |
+| tholodon | a marble column that is a snake: below still a fluted column with light in its seams, above it unwinds and strikes from under its own capital; it shuts to a plain column when it defends | 3, 1000 / 2100 | a wall | sphyrra |
 | strixaspis | owl whose face is a shield, on an Ionic capital | 4, 1600 / 1500 | a disc with a crest; swoops | gargolet |
 | aurippos | a winged horse that breaks out of a raw block of marble: in front it leaps, behind it is still uncut stone, a seam of gold between | 4, 1800 / 1200 | wide wings; quick attacker | zephrax |
 | amphorax | octopus in a painted amphora, turned over; the potter's eyes are its eyes | 5, 2100 / 2200 | a jar on eight arms | vipera |

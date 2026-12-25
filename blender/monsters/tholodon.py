@@ -1,228 +1,210 @@
-"""Tholodon, the Round Temple: a tholos and nothing else. Three round steps, twelve fluted columns, a roof of marble tiles with a crown of gold; and in the middle, behind the columns, a light that burns
-in a cage of bronze. No legs, no face: it threatens with its weight and its light. When it defends, twelve gates of bronze close between the columns."""
+"""Tholodon, the Column That Uncoils: a fluted column of white marble that is a snake. Below it still stands as a column, light in its seams; further up the marble band comes loose, turn by turn, rounds itself
+into a body with scales and carries a head under its own capital, whose two scrolls are the hood. It winds itself shut to defend and strikes like a spring."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from myth import *
 from forge import _stitch as stitch
 
-m = Beast('tholodon', 'Tholodon, the Wandering Temple', role='small', attribute='EARTH', type='Rock', level=3, atk=1000, defense=2100, accent='#ffd76a', range='melee', reach=2.8,
-          lore='Every spring it stands on another hill, and nobody has ever seen it arrive. The steps are always swept, the door is never locked, and the light inside has not gone out once. The pilgrims only wonder who it is burning for.')
-N, RC, FL, CH = 12, .84, .42, 1.42                                              # columns, their ring, height of the floor, height of a column
-TOP = FL + CH
+m = Beast('tholodon', 'Tholodon, the Column That Uncoils', role='small', attribute='EARTH', type='Reptile', level=3, atk=1000, defense=2100, accent='#ffd76a', range='melee', reach=3.4,
+          lore='Every temple rests on one pillar that never moves, and this one has only been pretending.')
+NT, NF, HC = 4.6, 12, 5                                                         # turns of the coil, flutes to a turn, bones of the coil - 1
+P_, Q1 = .335, .70                                                              # height of a turn when shut; share of the band that is coil
+q = np.r_[np.linspace(0, Q1, int(NT * 48), endpoint=False), np.linspace(Q1, 1, 84)]; n = len(q); i0 = int(NT * 48)
+kk = np.clip(q / Q1, 0, 1); ph = kk * NT * 2 * pi
+loose = lambda k: sst(k, .42, 1.)
+z = .42 + np.r_[0, np.cumsum((P_ * (1 + 1.0 * loose(kk)))[:-1] * np.diff(ph) / (2 * pi))]; r = .47 + .30 * loose(kk) ** 1.4 - .03 * kk
+C = np.stack([r * sin(ph), -r * cos(ph), z], 1)
+e = C[i0 - 1]; v = unit(C[i0 - 1] - C[i0 - 3])
+NK = [e, e + v * .42 + UP * .18, A(-.62, -.12, e[2] + .60), A(-.06, .20, e[2] + 1.02), A(.10, .34, e[2] + 1.42), A(.02, -.12, e[2] + 1.78), A(0, -.78, e[2] + 1.58)]
+sp = spline(np.array(NK), 24); s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sp, axis=0), axis=1))]; g_ = np.linspace(0, s_[-1], n - i0 + 1)[1:]
+C[i0:] = np.stack([np.interp(g_, s_, sp[:, j]) for j in range(3)], 1)
+T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+out = np.stack([sin(ph), -cos(ph), 0 * ph], 1)
+N = np.zeros_like(C); N[0] = out[0]
+for i in range(1, n):
+    w = out[i] if i < i0 else N[i - 1]; N[i] = unit(w - T[i] * (w @ T[i]))
+B = np.cross(T, N)
+k2 = sst(q, .52, .82)                                                           # from a flat band to a round body
+hh = (.1655 * (1 - k2) + .175 * k2) * (1 - .35 * sst(q, .86, 1)); tt = .085 * (1 - k2) + .165 * k2 * (1 - .30 * sst(q, .86, 1))
+NS = 20; th = np.linspace(0, 2 * pi, NS, endpoint=False) + pi / NS
+rows = []
+for i in range(n):
+    p = .28 + .72 * k2[i]; a, b_ = np.sign(cos(th)) * np.abs(cos(th)) ** p * hh[i], np.sign(sin(th)) * np.abs(sin(th)) ** p * tt[i]
+    fl = -.040 * (1 - sst(q[i], .46, .66)) * max(sin((ph[i] * NF / (2 * pi) % 1) * pi), 0) ** .8 * (b_ > .3 * tt[i])
+    rows.append(C[i] + np.outer(a, B[i]) + np.outer(b_ + fl, N[i]))
+band = stitch(rows, True, 180); extra = len(band.v) - NS * n
+band.p0 = np.vstack([np.stack([np.full(NS, q[i]), np.sin(th), np.cos(th)], 1) for i in range(n)] + ([np.zeros((extra, 3))] if extra else []))
+
+# ---------------------------------------------------------------- bones: the coil hangs on a spring of six bones on its axis, then five for the neck
 b = m.bone
-b('root', (0, 0, 0), (0, 0, .2)); b('base', (0, 0, 0), (0, 0, .3), 'root'); b('light', (0, 0, FL), (0, 0, FL + .6), 'base'); b('roof', (0, 0, TOP), (0, 0, TOP + .5), 'base')
-AN = [2 * pi * (i + .5) / N for i in range(N)]
-WARM = [(0, '#fff0b4'), (.5, '#ffc550'), (1, '#d9861a')]
+b('root', (0, 0, 0), (0, 0, .2)); b('base', (0, 0, 0), (0, 0, .3), 'root'); b('light', (0, 0, .40), (0, 0, .8), 'base'); b('veil', (0, 0, .40), (0, 0, .8), 'base')
+ZC = np.interp(np.arange(HC + 1) / HC, kk[:i0], z[:i0]); RC = np.interp(np.arange(HC + 1) / HC, kk[:i0], r[:i0])
+for i in range(HC + 1): b(f'coil{i}', (0, 0, ZC[i]), (0, 0, ZC[i] + .3), 'base')
+NBN = 5; J = [C[i0 + int(round((n - 1 - i0) * j / NBN))] for j in range(NBN + 1)]
+for j in range(NBN): b(f'neck{j}', J[j], J[j + 1], f'coil{HC}' if j == 0 else f'neck{j - 1}')
+f0 = unit(A(0, -1, -.16)); O = C[-1] + f0 * .10; k = .92
+h, f, u, s = looker(O, 0, -10, k); rr = lambda *v: [x * k for x in v]
+b('head', h(-.18, 0), h(.4, 0), f'neck{NBN - 1}'); b('jaw', h(-.05, -.10), h(.45, -.40), 'head'); b('hood', h(-.42, .05), h(-.42, .40), f'neck{NBN - 1}')
 
-# ---------------------------------------------------------------- the steps
-base = lathe([(0, 0), (1.27, 0), (1.30, .02), (1.30, .13), (1.285, .145), (1.17, .15), (1.17, .265), (1.155, .28), (1.04, .285), (1.04, .405), (1.025, FL), (0, FL)], 64, 1, 40)
-base.p0 = base.v.copy()
-
-
-def steps(t):
-    r = np.hypot(t.x, t.y); a = (np.arctan2(t.x, -t.y) / (2 * pi)) % 1
-    marble(t, -.25, .55, 63, .8, cut=.10)
-    side = 1 - sst(t.n[:, 2], .4, .7)
-    frieze(t, 0, t.z, .345, .080, 'key', (a, 2 * pi * 1.04), side * (r > 1.0))
-    lay = (t.z > .147) * .5 + (t.z > .282) * .25
-    w = 2 * pi * r / 20
-    ln = t.soft(.007 - np.abs(((a * 20 + lay + .5) % 1) - .5) * w) * (r > 1.0) * (1 - side * (t.z > .285))
-    t.shade(.75, ln, '#5d5478').raise_(-.010, ln)
-    for z in (.138, .273):                                                        # worn edges, lighter
-        t.light(.35, t.soft(.016 - np.abs(t.z - z)) * side, '#ffffff')
-    up = sst(t.n[:, 2], .4, .7)
-    t.shade(.55, up * t.soft(.05 - np.abs(r - 1.05), .04) * (t.z < .3), '#6f5f94'); t.shade(.55, up * t.soft(.05 - np.abs(r - 1.18), .04) * (t.z < .2), '#6f5f94')
-    # the light falls out over the floor between the columns
-    ray = sst(cos(a * 2 * pi * N), -.35, .55)
-    fl = up * (t.z > .40)
-    t.paint(t.ramp((r - .5) / .5, WARM), fl * np.clip(1 - (r - .50) / .52, 0, 1) * (.45 + .55 * ray) * .9)
-    st = up * (t.z < .40) * ray * np.clip(1 - (r - 1.02) / .30, 0, 1)
-    t.paint('#ffd27a', st * .45)
-    joint(t, A(.75, -.80, .2), (.75, .55, .35), .62, .060, 2, 1 - fl); joint(t, A(-1.0, .55, .2), (.5, .9, -.3), .55, .055, 5, 1 - fl)
+NM = [f'coil{i}' for i in range(HC + 1)] + [f'neck{j}' for j in range(NBN)]
+pos = np.where(q < Q1, kk * HC, HC + .5 + (q - Q1) / (1 - Q1) * NBN)             # where on that row of bones every ring of the band hangs
+Wm = np.stack([np.maximum(0, 1 - np.abs(pos - (i if i <= HC else i))) for i in range(len(NM))], 0)
+Wm[:, pos > len(NM) - 1] = 0; Wm[-1, pos > len(NM) - 1] = 1; Wm /= Wm.sum(0)
+Wv = {nm: np.r_[np.repeat(Wm[i], NS), np.full(extra, Wm[i, 0 if extra and i == 0 else -1])] for i, nm in enumerate(NM)}
+if extra:                                                                        # the two caps, if the kit made any
+    for i, nm in enumerate(NM): Wv[nm][-extra:] = np.where(np.linalg.norm(band.v[-extra:] - C[0], axis=1) < .5, Wm[i, 0], Wm[i, -1])
+_old = m._weights
+m._weights = lambda g: Wv if g.w[0] == 'map' else _old(g)
 
 
-m.add(base.use('stone').paint(M2).surface('smooth').brush(steps), 'base')
-
-# ---------------------------------------------------------------- the light in its cage of bronze
-core = lathe([(0, 0), *[(.50, CH * j / 6) for j in range(7)], (0, CH)], 48, 1, 40)
-core.p0 = core.v.copy()
-
-
-def fire(t):
-    a = (np.arctan2(t.x, -t.y) / (2 * pi)) % 1; z = t.z / CH
-    f = .10 * sin(a * 2 * pi * 9 + 3 * sin(z * 5)) + .07 * sin(a * 2 * pi * 21 + 8 * z)
-    t.paint(t.ramp(z + f, [(0, '#fff6cf'), (.30, '#ffdf86'), (.62, '#ffb02e'), (.95, '#d86a08')]))
-
-
-m.add(core.move(0, 0, FL).use(EYE).paint('#ffb52e').brush(fire), 'light')
-cage = None
-for i in range(N):                                                                # twelve pointed bars, each stands behind a column
-    s_ = A(cos(AN[i]), sin(AN[i]), 0); o = A(sin(AN[i]), -cos(AN[i]), 0) * .515
-    g = tube([o + UP * (FL - .01), o + UP * (FL + CH * .55), o + UP * (TOP + .01)], [(.030, .022)] * 3, 6, 1, up=s_, cap='flat', sharp=30)
-    cage = g if cage is None else cage + g
-for z, w in ((.045, .05), (1.36, .07)):
-    cage = cage + lathe([(.505, z - w), (.548, z - w), (.548, z + w), (.505, z + w)], 48, 1, 30).move(0, 0, FL)
-m.add(cage.use('metal').paint(B0).surface('smooth').brush(lambda t: t.paint(t.ramp((t.wz - FL) / CH, [(0, '#5a4a18'), (.3, B0), (1, '#1c2414')]))), 'light')
-
-# ---------------------------------------------------------------- the columns
-for i, a in enumerate(AN):
-    d = A(sin(a), -cos(a), 0); c = d * RC
-    bn = f'col{i}'; b(bn, c + UP * FL, c + UP * (FL + .5), 'base')
-
-    def lit(t, d=d):
-        """The side that looks to the middle stands in the light."""
-        k = sst(-(t.n @ d), -.25, .75)
-        t.paint(t.ramp((t.wz - FL) / CH, [(0, '#ffe7a4'), (.5, '#ffca62'), (1, '#e79a2c')]), k * .88)
-
-    def shaft(t, i=i, lit=lit):
-        column(t, 12, .37, .07, .020 if i in (2, 7) else .0001, i)
-        z = (t.wz - FL) / CH
-        t.shade(.30, sst(z, .30, .0), '#8f7fb0')
-        lit(t)
-        gold(t, np.maximum(t.soft(.030 - (t.wz - FL)), t.soft(.012 - np.abs(t.wz - TOP + .155))), .004)
-        if i in (1, 8):                                                           # two that were broken once and are whole again
-            joint(t, d * RC + UP * (FL + (.62, .95)[i == 8]), (.5, .4, .8), .16, .050, i)
-
-    m.add(tube([c + UP * FL, c + UP * (FL + CH * .4), c + UP * (TOP - .10)], [.096, .090, .070], section=flutes(12, .13), res=2, cap='flat', sharp=180).use('stone').paint(M2).surface('smooth').brush(shaft), bn)
-    cap_ = lathe([(0, 0), (.072, 0), (.082, .022), (.120, .062), (.122, .070), (0, .070)], 16, 1, 60).move(*(c + UP * (TOP - .115)))
-    q = .118; e1, e2 = d * q, A(cos(a), sin(a), 0) * q; o = c + UP * (TOP - .048)
-    V = np.array([o + e1 * x + e2 * y + UP * z for z in (0, .055) for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
-    slab = Geo(V, [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], sharp=30)
-    if slab.normals()[4] @ (V[4] - o) < 0:
-        slab.f = [f[::-1] for f in slab.f]
-
-    def head(t, lit=lit):
-        marble(t, TOP - .3, TOP + .02, 7, .2, cut=0); lit(t); gold(t, t.soft(.007 - np.abs(t.wz - TOP + .050)), .003)
-    m.add((cap_ + slab).use('stone').paint(M2).surface('smooth').brush(head), bn)
-
-# ---------------------------------------------------------------- the ring that lies on the columns, and the roof
-ring_ = [(.70, 0), (.955, 0), (.955, .110), (.975, .115), (.975, .285), (1.05, .315), (1.095, .33), (1.10, .385)]
-cone = [(.92, .490), (.68, .630), (.42, .770), (.20, .870), (.17, .90), (.17, .97), (.12, .99), (0, .99)]
-roof = lathe([(0, .04), (.70, .04), *ring_, *cone], 72, 1, 30)
-roof.p0 = roof.v.copy()
+def skin(t):
+    x = t.x; marble(t, 0, 4.0, 9, .7, cut=0)
+    fl = 1 - sst(x, .54, .74); inn = sst(-t.y, .2, .7) * (x < .80); fp = np.sin(((x / Q1 * NT * NF) % 1) * pi)
+    o = sst(t.y, .1, .5) * fl
+    t.shade(.85, o * fp ** 1.6, '#6d5c9a').light(.6, o * sst(fp, .32, .0), '#ffffff')
+    t.paint(t.ramp(x, [(0, '#ffd070'), (.6, '#ffbc4a'), (.8, '#d8b8a0')]), inn * .9)       # lit from inside
+    sc = sst(x, .60, .78)
+    q_, sh, zz = t.scales(np.arctan2(t.y, t.z) * .17, -x * 9.0, .115, 1.1, 3)
+    t.shade(.75, sh * sc, '#8676ac').raise_(.012, q_ * sc).light(.3, sst(q_, .6, .95) * sc, '#ffffff'); gold(t, sc * (zz > .91) * 1., .004)
+    gold(t, t.soft(.045 - (1 - np.abs(t.z))) * (x < .62) * (t.y > -.2), .003)
+    for x0 in (.21, .43, .705): gold(t, t.soft(.0020 - np.abs(x - x0 - .004 * np.sin(t.z * 7)), .0008) * (t.y > -.3), .010)
 
 
-def tiles(t):
-    r = np.hypot(t.x, t.y); a = (np.arctan2(t.x, -t.y) / (2 * pi)) % 1; z = t.z
-    marble(t, TOP - .3, TOP + 1.0, 65, .4, cut=0)
-    face = (r > .93) * (np.abs(t.n[:, 2]) < .7)
-    # the frieze: blocks of olive bronze with three bars, plain fields of marble between them
-    v = (a * 24) % 1; x = (v - .5) / 24 * 2 * pi * .975
-    fz = face * (z > .118) * (z < .285)
-    blk = t.soft(.050 - np.abs(x)) * fz
-    t.paint(t.ramp(z, [(.12, B0), (.28, B1)]), blk).raise_(.014, blk)
-    bar = t.soft(.007 - np.abs(np.abs(x) - .018)) * fz
-    t.shade(.8, bar, '#10140a').raise_(-.010, bar)
-    gold(t, np.maximum.reduce([t.soft(.011 - np.abs(z - .114)) * face, t.soft(.010 - np.abs(z - .290)) * face, t.soft(.022 - np.abs(z - .357)) * (r > 1.06)]), .006)
-    frieze(t, 0, z, .055, .070, 'wave', (a, 2 * pi * .955), face * (z < .108))
-    # rows of tiles that get narrower to the top, ribs over their joints
-    top = sst(z, .388, .394) * (r > .175)
-    n = 36; w = 2 * pi * r / n
-    rw = (1.10 - r) / .105; ru = rw % 1
-    t.paint(t.ramp(ru, [(0, '#ffffff'), (.25, M3), (.8, M2), (1, M1)]), top)
-    t.shade(.75, t.soft(.013 - np.minimum(ru, 1 - ru) * .105) * top, '#6f5f94').raise_(.018, (1 - ru) * top)
-    rib = t.soft(.017 - np.abs(((a * n + .5) % 1) - .5) * w) * top * (r > .24)
-    t.shade(.5, t.soft(.030 - np.abs(((a * n + .5) % 1) - .5) * w) * top * (1 - rib), '#8676ac').light(.5, rib, '#ffffff').raise_(.016, rib)
-    g12 = t.soft(.022 - np.abs(((a * 8 + .5) % 1) - .5) * 2 * pi * r / 8) * top
-    gold(t, g12, .018)
-    m_ = t.soft(.17 + .04 * t.noise(.12, 5, 2) - np.hypot((a - .90) * 2 * pi * r, r - .72)) * top     # fell in once, laid again in gold
-    gold(t, m_, .006)
-    gold(t, (r < .176) * (z > .87) * 1., .004)
-    # from below: the ceiling stands in the light
-    un = sst(-t.n[:, 2], .4, .7) * (r < .97)
-    t.paint(t.ramp((r - .45) / .5, WARM), un * .92)
-    inn = (r < .72) * (z < .05)
-    t.paint('#ffc862', inn * .9)
+g = band.use('stone').paint(M2).surface('smooth').brush(skin); g.w = ('map', NM, 0); m.add(g); m.parts[-1].w = ('map', NM, 0)
+HL = ZC[3] - .55
+m.add(lathe([(0, 0), (.30, 0), (.30, HL * .6), (.24, HL), (0, HL + .05)], 24, 2, 180).move(0, 0, .40).use(EYE).paint('#ffb52e').brush(lambda t: t.paint(t.ramp((t.wz - .4) / HL, [(0, '#fff6cf'), (.5, '#ffe08a'), (1, '#ffc95a')]))), 'light')
+for r0, r1, z0_, z1_, al in ((.12, .17, HL - .2, ZC[-1] + .3, .95), (.20, .30, HL - .3, ZC[-1] + .7, .70)):      # above it the light has no edge: two soft veils
+    v_ = np.linspace(0, 1, 9); an = np.linspace(0, 2 * pi, 20, endpoint=False)
+    gg = stitch([np.stack([(r0 + (r1 - r0) * x) * cos(an), (r0 + (r1 - r0) * x) * sin(an), np.full(20, .40 + z0_ + (z1_ - z0_) * x)], 1) for x in v_], False, 180).use('fx')
+    gg.col[:, :3] = mix(rgb('#fff2c0'), rgb('#ffae40'), np.repeat(v_, 20)); gg.col[:, 3] = np.repeat(al * (1 - v_) ** 1.1, 20); m.add(gg, 'veil')
+# foot: two square slabs and a cushion
+for w_, z0, z1 in ((1.55, 0, .14), (1.30, .14, .26)):
+    V = np.array([[x, y, zz] for zz in (z0, z1) for x in np.linspace(-w_ / 2, w_ / 2, 7) for y in np.linspace(-w_ / 2, w_ / 2, 7)]); ix = lambda a, c, l: l * 49 + a * 7 + c
+    F = [(ix(a, c, 1), ix(a + 1, c, 1), ix(a + 1, c + 1, 1), ix(a, c + 1, 1)) for a in range(6) for c in range(6)] + [(ix(a, c + 1, 0), ix(a + 1, c + 1, 0), ix(a + 1, c, 0), ix(a, c, 0)) for a in range(6) for c in range(6)]
+    for a in range(6): F += [(ix(a, 0, 0), ix(a + 1, 0, 0), ix(a + 1, 0, 1), ix(a, 0, 1)), (ix(a + 1, 6, 0), ix(a, 6, 0), ix(a, 6, 1), ix(a + 1, 6, 1)), (ix(0, a + 1, 0), ix(0, a, 0), ix(0, a, 1), ix(0, a + 1, 1)), (ix(6, a, 0), ix(6, a + 1, 0), ix(6, a + 1, 1), ix(6, a, 1))]
+    m.add(Geo(V, F, sharp=40).use('stone').paint(M2).surface('smooth').brush(lambda t: (marble(t, -.3, .5, 3, .6), frieze(t, np.where(np.abs(t.n[:, 0]) > .5, t.wy, t.wx), t.wz, .07, .085, 'key', None, (np.abs(t.n[:, 2]) < .5) * (t.wz < .14)))), 'base')
+m.add(lathe([(0, .26), (.60, .26), (.655, .31), (.64, .37), (.56, .42), (0, .425)], 40, 2, 180).use('stone').paint(M2).surface('smooth').brush(lambda t: (marble(t, 0, .6, 4, .3), t.paint(t.ramp(np.hypot(t.wx, t.wy) / .5, [(0, '#ffe9a0'), (1, '#ffbe52')]), t.soft(.50 - np.hypot(t.wx, t.wy)) * (t.n[:, 2] > .5)), gold(t, t.soft(.02 - np.abs(t.wz - .405)), .006))), 'base')
+
+# ---------------------------------------------------------------- the head under its capital
+H, JW = Stone(), Stone()
+H.limb([h(-.30, -.02), h(0, .03), h(.30, .0), h(.62, -.07)], rr(.17, .235, .19, .085), k=.04, squash=(u, .72))
+H.limb([h(-.05, .13, .13), h(.20, .13, .16), h(.38, .055, .12)], rr(.05, .055, .02), k=.03, mirror=True)
+H.egg(h(.27, .055, .165), rr(.06, .05, .04), k=.02, cut=True, mirror=True)
+JW.limb([h(-.10, -.11), h(.18, -.27), h(.50, -.47)], rr(.12, .115, .05), k=.03, squash=(u, .55))
 
 
-m.add(roof.move(0, 0, TOP).use('stone').paint(M2).surface('smooth').brush(tiles), 'roof')
-leaf = [(0, -.35), (.22, -.30), (.20, -.05), (.52, .05), (.50, .40), (.28, .58), (.17, .88), (0, 1.10), (-.17, .88), (-.28, .58), (-.50, .40), (-.52, .05), (-.20, -.05), (-.22, -.30)]
-for i in range(8):                                                                # gold palmettes stand on the edge of the roof like battlements
-    a = 2 * pi * i / 8; d = A(sin(a), -cos(a), 0)
-    k = .185
-    m.add(plate(leaf, .26, .14, 3, 1, 180).scale(k).aim(d * 1.045 + UP * (TOP + .385 + .33 * k), UP + d * .12, d).use('metal').paint(O2).surface('smooth').brush(lambda t, k=k: palmette(t, k)), 'roof')
-for i in range(6):                                                                # the crown: six long leaves round a flame
-    a = 2 * pi * (i + .5) / 6; d = A(sin(a), -cos(a), 0)
-    m.add(plate([(0, -.10), (.085, .02), (.105, .18), (.06, .36), (0, .56), (-.06, .36), (-.105, .18), (-.085, .02)], .035, .025, 3, 1, 180).aim(d * .135 + UP * (TOP + 1.03), UP + d * .30, d).use('metal').paint(O2).surface('smooth').brush(lambda t: palmette(t, .2)), 'roof')
-b('flame', (0, 0, TOP + .96), (0, 0, TOP + 1.2), 'roof')
-fl = lathe([(0, 0), (.075, .05), (.100, .16), (.075, .32), (.035, .47), (.002, .62)], 14, 2, 180)
-m.add(fl.move(0, 0, TOP + .96).use(EYE).paint('#ffb52e').brush(lambda t: t.paint(t.ramp((t.wz - TOP - .96) / .6, [(0, '#fff6cf'), (.5, '#ffc040'), (1, '#e06a08')]))), 'flame')
+def skull(t):
+    marble(t, 2.2, 4.2, 8, .4, cut=0); a = (t.w - O) @ f / k; b1 = (t.w - O) @ u / k; w = np.abs((t.w - O) @ s) / k
+    t.paint('#4a1c30', sst(-(t.n @ u), .25, .6) * (a > .08) * (b1 > -.20)); gold(t, t.soft(.012 - np.abs(w - .03 - .10 * (a + .1))) * (t.n @ u > .3) * (a < .5), .008)
 
-# ---------------------------------------------------------------- the gates: at rest they are sunk in the floor
-for i in range(N):
-    a0 = 2 * pi * i / N; w = pi / N - .085
-    an = np.linspace(a0 - w, a0 + w, 7); H_ = CH - .13
-    rows = [np.stack([r * sin(an), -r * cos(an), np.full(7, FL + z)], 1) for r, z in ((RC - .03, 0), (RC + .035, 0), (RC + .035, H_), (RC - .03, H_), (RC - .03, 0))]
-    V = np.vstack(rows); F = [(j * 7 + k, j * 7 + k + 1, (j + 1) * 7 + k + 1, (j + 1) * 7 + k) for j in range(4) for k in range(6)]
-    g = Geo(V, F, sharp=40); d = A(sin(a0), -cos(a0), 0); c = d * RC
-    if np.array(g.normals()[10]) @ d < 0:
-        g.f = [f[::-1] for f in g.f]
 
-    def gate(t, a0=a0, d=d):
-        x = ((np.arctan2(t.wx, -t.wy) - a0 + pi) % (2 * pi) - pi) * RC; z = t.wz - FL
-        bronze(t, FL, FL + H_ * 1.2)
-        e = np.minimum(w * RC - np.abs(x), np.minimum(z, H_ - z))
-        gold(t, np.maximum(t.soft(.020 - e), t.soft(.008 - np.abs(z - H_ * .5)) * (e > .02)), .006)
-        for z0 in (.27, .73):
-            capital_on(t, x, z - H_ * z0, .095, ground=True)
-    b(f'gate{i}', c + UP * FL, c + UP * (FL + .5), 'base')
-    m.add(g.use('metal').paint(B1).surface('smooth').brush(gate), f'gate{i}')
+def jawp(t):
+    marble(t, 2.2, 4.2, 9, .3, cut=0); t.paint('#4a1c30', sst(t.n @ u, .25, .6) * ((t.w - O) @ f / k > .0))
 
-# ---------------------------------------------------------------- it moves as one block; the roof lifts, the light breathes, the gates close
+
+m.add(H.mesh(.0125, 5000, skull), 'head'); m.add(JW.mesh(.0125, 2200, jawp), 'jaw')
+FU, FL = Stone(), Stone()
+for q_ in (1, -1):
+    FU.limb([h(.53, -.09, q_ * .075), h(.52, -.24, q_ * .080), h(.45, -.38, q_ * .075)], rr(.034, .026, .002), k=.004); FL.limb([h(.40, -.38, q_ * .06), h(.40, -.27, q_ * .06)], rr(.022, .002), k=.004)
+    slit(m, H, h(.275, .06, q_ * .19), unit(f * .6 + s * q_ * .8 + u * .15), .085 * k, 'head', up=u, slope=20)
+m.add(FU.mesh(.008, 700, None, 'bone', '#fff6e0'), 'head'); m.add(FL.mesh(.007, 240, None, 'bone', '#fff6e0'), 'jaw')
+V_ = Stone(); c = h(-.42, .10)
+V_.limb([c + s * .52 + u * .10, c + u * .03, c - s * .52 + u * .10], [.17, .15, .17], k=.03, squash=(f, .62))
+for q_ in (1, -1): V_.limb([c + s * q_ * .60 - u * .06 - f * .12, c + s * q_ * .60 - u * .06 + f * .12], [.27, .27], k=.02, squash=(f, .5))
+
+
+def volute(t):
+    marble(t, 2.2, 4.4, 12, .5, cut=0); q0 = t.w - c; y = q0 @ u; x = q0 @ s
+    for q_ in (1, -1):
+        dx, dy = x * q_ - .60, y + .06; R_ = np.hypot(dx, dy); a = np.arctan2(dy, dx) / (2 * pi)
+        sp_ = np.abs(((R_ / .088 - a) % 1) - .5) * .088; on = (R_ < .262) * (np.abs(t.n @ f) > .5)
+        gold(t, t.soft(.014 - sp_) * on, .010); gold(t, t.soft(.040 - R_) * on, .012)
+    gold(t, t.soft(.014 - np.abs(y - .20)) * (np.abs(x) < .74), .006)
+
+
+
+
+def slab(c0, ex, ey, ez, hx, hy, hz, cell=.16):
+    """The flat top of the capital, in even squares (long thin faces tear when the card picture is smoothed)."""
+    H3 = np.array([hx, hy, hz]); n3 = np.maximum(np.round(2 * H3 / cell).astype(int), 1); at_, V, F = {}, [], []
+
+    def pt(k3):
+        if k3 not in at_: at_[k3] = len(V); V.append(-H3 + 2 * H3 * np.array(k3) / n3)
+        return at_[k3]
+    for ax in range(3):
+        a1, a2 = (ax + 1) % 3, (ax + 2) % 3
+        for end in (0, int(n3[ax])):
+            for i in range(n3[a1]):
+                for j in range(n3[a2]):
+                    w4 = []
+                    for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                        k3 = [0, 0, 0]; k3[ax], k3[a1], k3[a2] = end, i + di, j + dj; w4.append(pt(tuple(k3)))
+                    F.append(tuple(w4 if end else w4[::-1]))
+    V = np.array(V); g = Geo(c0 + np.outer(V[:, 0], ex) + np.outer(V[:, 1], ey) + np.outer(V[:, 2], ez), F, sharp=40); g.p0 = V.copy()
+    if np.linalg.det(np.stack([ex, ey, ez])) < 0: g.f = [x[::-1] for x in g.f]
+    return g.use('stone').paint(M2).surface('smooth').brush(lambda t: (t.paint(t.ramp(t.y / hy, [(-1, M1), (.2, M2), (1, M3)])), gold(t, t.soft(.016 - np.abs(t.y + hy * .25)) * (np.abs(t.y) < hy * .98), .005)))
+
+
+m.add(V_.mesh(.0150, 5600, volute), 'hood'); m.add(slab(c + u * .27, s, u, f, .82, .075, .155), 'hood')
+# the same capital once more, as the lid of the shut column (it is there only while the snake is not)
+LZ = .42 + NT * P_ + .26; b('lid', (0, 0, LZ - .2), (0, 0, LZ + .1), 'base'); L_ = V_.mesh(.0190, 2600, volute)
+q1 = np.stack([(L_.v - c) @ s, (L_.v - c) @ u, (L_.v - c) @ f], 1); L_.v = np.stack([q1[:, 0], -q1[:, 2] * 3.0, LZ + q1[:, 1]], 1) @ np.diag([1, 1, 1])
+
+
+def lidp(t):
+    marble(t, .2, 2.6, 12, .5, cut=0); x, y = t.wx, t.wz - LZ
+    for q_ in (1, -1):
+        dx, dy = x * q_ - .60, y + .06; R_ = np.hypot(dx, dy); a = np.arctan2(dy, dx) / (2 * pi); sp_ = np.abs(((R_ / .088 - a) % 1) - .5) * .088; on = (R_ < .262) * (np.abs(t.n[:, 1]) > .5)
+        gold(t, np.maximum(t.soft(.014 - sp_), t.soft(.040 - R_)) * on, .010)
+    gold(t, t.soft(.014 - np.abs(y - .20)) * (np.abs(x) < .74), .006)
+
+
+m.add(L_.brush(lidp), 'lid'); m.add(slab(A(0, 0, LZ + .27), A(1, 0, 0), UP, A(0, 1, 0), .82, .075, .50), 'lid')
+
+# ---------------------------------------------------------------- how a spring of marble moves
 m.soft = []
+ZT = .42 + np.arange(HC + 1) / HC * NT * P_                                      # the coil shut: a column again
 
 
-def ps(at=(0, 0, 0), tilt=(0, 0, 0), roof=0., spin=0., light=1., flame=1., gates=0., cols=None):
-    p = {'base': dict(rot=tilt, loc=at), 'roof': dict(rot=(0, 0, spin), loc=(0, 0, roof)), 'light': dict(scale=(light, min(light, 1), light)), 'flame': dict(scale=(flame ** .5, flame, flame ** .5))}
-    for i in range(N):
-        g = gates if np.isscalar(gates) else gates[i]
-        p[f'gate{i}'] = dict(scale=(1, max(g, .004), 1))
-        if cols is not None:
-            p[f'col{i}'] = dict(scale=(1, max(cols[i], .01), 1))
-        else:
-            p[f'col{i}'] = dict(scale=1)
+def ps(open_=1., up=0., lean=0., twist=0., neck=(0, 0, 0, 0, 0), yaw=0., head=0., jaw=0., hood=0., light=1., at=(0, 0, 0), snake=1., coils=None, lid=.002):
+    """open_: 0 = a shut column, 1 = as it stands, more = stretched. up: the whole spring lifted at its top, lean: its top pushed to the front, in metres. neck + = down, jaw + = open."""
+    p = {'base': dict(loc=at), 'light': dict(scale=light if not np.isscalar(light) else (light, 1, light))}
+    g_l = max(light, .01) * (1 - .99 * (lid > .5)); p['veil'] = dict(scale=(min(g_l, 1.3), min(g_l, 1.4), min(g_l, 1.3)))
+    for i in range(HC + 1):
+        w_ = i / HC; o = open_ if coils is None else coils[i]; z_ = ZT[i] + (ZC[i] - ZT[i]) * o + up * w_ ** 1.5; r_1 = .455 + (RC[i] - .455) * o
+        p[f'coil{i}'] = dict(loc=(0, -lean * w_ ** 2, z_ - ZC[i]), rot=(lean * 16 * w_, 0, twist * w_), scale=(r_1 / RC[i], 1, r_1 / RC[i]))
+    for j in range(NBN): p[f'neck{j}'] = dict(rot=(neck[j], 0, yaw * .2), scale=snake if j == 0 else 1)
+    p['head'] = dict(rot=(head, 0, yaw * .4)); p['lid'] = dict(scale=lid, loc=(0, 0, 0)); p['jaw'] = (jaw, 0, 0); p['hood'] = (hood, 0, yaw * .2)
     return p
 
 
 m.stance({})
-ST = ps()
-rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0', 'fx_g1', 'fx_g2'], 1.0, 'ring')
-C_ = A(0, -.2, 1.15)
-fxb(m, 'fx_beam', C_, A(0, -1, -.28))
-D_ = unit(A(0, -1, -.30)); e1 = A(1, 0, 0); e2 = np.cross(D_, e1)
-an = np.linspace(0, 2 * pi, 20, endpoint=False)
-for r0, r1, al in ((.10, .34, .85), (.22, .62, .38)):
-    q = np.linspace(0, 1, 8)
-    g = stitch([C_ + D_ * (.75 + 2.6 * v) + (np.outer(cos(an), e1) + np.outer(sin(an), e2)) * (r0 + (r1 - r0) * v) for v in q], False, 180).use('fx')
-    g.col[:, :3] = mix(rgb('#fff0b8'), GF[1], np.repeat(q, 20)); g.col[:, 3] = np.repeat(al * np.clip(1.15 - q, 0, 1) ** .8 * sst(q, -.05, .12), 20)
-    m.add(g, 'fx_beam')
+ST = ps(jaw=-6)
+rings_fx(m, ['fx_w0', 'fx_w1'], 1.0, 'ring');                                  # plain rings: nothing square stands in a wreath
+rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
+fxb(m, 'fx_arc', (0, -2.6, 1.2)); m.add((sweep_arc(1.0, 25, 155, .26, .85).rot(0, 90, 0) + sweep_arc(1.0, 205, 335, .26, .85).rot(0, 90, 0)).move(0, -2.55, 1.0), 'fx_arc')
+fxb(m, 'fx_shield', (0, -1.15, 1.5), (0, -1, 0)); m.add((disc_ring(1.10, 1.0, 48, GF[0], GF[1], .75, .30) + disc_ring(1.0, .93, 48, GF[1], GF[2], .30, .05)).aim((0, -1.18, 1.5), (0, -1, .05)), 'fx_shield')
 dust = Dust(m, 'chip', 10, .055, 13)
-m.move('idle', 100, {0: ST, 25: ps(roof=.035, light=1.03, flame=1.18), 50: ps(roof=.0, light=.98, flame=.92), 75: ps(roof=.035, light=1.03, flame=1.22), 100: ST}, loop=True, step=3)
-AT = A(0, -2.75, 0); t3 = tuple(AT)
-K = {0: ST, 12: ps((0, .10, .02), (-5, 0, 0), .14, 0, 1.06, 1.6), 21: ps((0, .16, .34), (-13, 0, 0), .34, 20, 1.14, 2.3), 27: ps((0, -.42, .10), (15, 0, 0), .30, 30, 1.14, 2.4), 30: ps((0, -.45, .12), (15, 0, 0), .26, 30, 1.12, 2.2),
-     44: ps((0, -.42, .11), (13, 0, 0), .20, 30, 1.08, 1.8), 56: ps((0, -.12, .10), (-3, 0, 0), .05, 30, 1., 1.), 62: ps((0, 0, -.0), (0, 0, 0), 0, 30, 1., 1.), 72: ps(spin=30)}
-show(K, 'fx_beam', (22, .15), (27, 1.0), (40, 1.04), (46, (.12, 1, .12)))
-show(K, 'fx_w0', (27, .2, t3), (34, 1.25, t3), (46, 1.5, t3), (52, .05, t3))
-for i, n in enumerate(('fx_g0', 'fx_g1')):
-    show(K, n, (27 + 5 * i, .2, t3), (38 + 5 * i, 1.8, t3), (44 + 5 * i, .05, t3))
-dust.go(K, 27, AT, 18, 1.0, 1.1)
-m.move('attack', 72, K, hit=28)
-wave_ = lambda f: [float(np.clip((f - 4 - 1.0 * min(i, N - i)) / 6, 0, 1)) for i in range(N)]
-G = ps(roof=-.0, gates=1., light=.96, flame=.6)
-K = {0: ST, 5: ps(roof=.05, gates=wave_(5)), 8: ps(roof=.05, gates=wave_(8), light=.98), 12: ps(roof=.04, gates=wave_(12), light=.97, flame=.7), 16: ps(roof=.02, gates=wave_(16), flame=.6), 18: G, 26: ps(gates=1., light=.96, flame=.7), 42: G, 50: ps(roof=.04, gates=.35), 55: ps(roof=.04, gates=0.), 62: ST}
-show(K, 'fx_w1', (12, .3), (20, 1.62), (40, 1.68), (47, .05)); show(K, 'fx_g2', (15, .4), (24, 1.95), (30, .05))
-m.move('defend', 62, K, guard=(17, 42))
-# summon: the steps rise out of the ground, the columns grow one after the other, the roof comes down, the light goes on
-grow = lambda f: [float(np.clip((f - 10 - 1.1 * min(i, N - i)) / 9, 0, 1)) for i in range(N)]
-S0 = lambda f, z, r_, l_, fl_: ps((0, 0, z), (0, 0, 0), r_, 0, l_, fl_, 0., grow(f))
-K = {0: S0(0, -.44, .9, .02, .02), 9: S0(9, .03, .9, .02, .02), 12: S0(12, 0, .9, .02, .02), 17: S0(17, 0, .9, .02, .02), 22: S0(22, 0, .9, .02, .02), 27: S0(27, 0, .85, .02, .02), 32: S0(40, 0, .0, .05, .02), 34: S0(40, -.025, .0, .3, .05), 38: S0(40, 0, .05, 1.10, 2.4),
-     48: S0(40, 0, .04, 1.05, 1.8), 62: ST}
-for f in (0, 9, 12, 17, 22):
-    K[f]['roof'] = dict(rot=(0, 0, 0), loc=(0, 0, 1.0 - CH * (f < 9)), scale=.02 if f < 17 else (.3 if f == 17 else .9))
-show(K, 'fx_g0', (4, .3), (13, 1.9), (19, .05)); show(K, 'fx_w0', (30, .5), (38, 1.7), (48, 1.95), (54, .05))
-dust.go(K, 31, (0, 0, .1), 18, 1.6, .9)
+m.move('idle', 110, {0: ST, 28: ps(1.10, .05, .02, 5, (2, 2, -3, 2, 2), 9, 3, -9, 3, 1.05), 55: ps(.93, -.03, 0, 0, (-2, -2, 3, -2, 0), 0, -2, -4, -2, .97), 82: ps(1.08, .04, .02, -5, (2, 2, -3, 2, 2), -11, 3, -9, 3, 1.05), 110: ST}, loop=True, step=3)
+AT = A(0, -2.55, 0); t3 = tuple(AT)
+K = {0: ST, 13: ps(.25, -.06, -.12, -14, (-10, -16, -18, -14, 10), 0, 12, -14, 8, 1.25), 20: ps(.10, -.12, -.20, -20, (-14, -20, -22, -16, 14), 0, 14, 4, 12, 1.5), 25: ps(1.9, .20, .80, 10, (30, 26, 2, -16, -16), 0, -16, 28, -6, 1.6), 28: ps(1.95, .05, 1.05, 14, (40, 36, 4, -20, -22), 0, -16, 24, -8, 1.5),
+     34: ps(1.85, .04, .98, 10, (38, 34, 4, -18, -20), 0, -12, -12, -6, 1.3), 42: ps(1.7, .05, .85, 8, (32, 30, 4, -14, -18), 8, -10, -10, -6, 1.2), 56: ps(1.0, 0, .05, 0, (-4, -4, -4, 0, 0), 0, 4, -8, 0, 1.05), 70: ST}
+show(K, 'fx_arc', (23, .5), (27, 1.0), (32, 1.1), (37, .2)); show(K, 'fx_w0', (27, .2, t3), (34, 1.15, t3), (45, 1.35, t3), (51, .05, t3)); show(K, 'fx_g0', (27, .2, t3), (36, 1.7, t3), (42, .05, t3))
+dust.go(K, 28, AT, 18, 1.0, 1.1)
+m.move('attack', 70, K, hit=28)
+SHUT = lambda o=0., l=.9: ps(o, 0, 0, -30, (14, 24, 40, 40, 10), 0, 20, -18, 0, l, snake=.02, lid=1.)
+K = {0: ST, 6: ps(1.12, .08, 0, 6, (-4, -4, -4, 0, 0), 0, 2, -8, 0, 1.1), 11: ps(.25, 0, 0, -24, (14, 24, 40, 40, 10), 0, 20, -18, 0, 1.4, snake=.35), 14: {**SHUT(), 'lid': dict(scale=1.12, loc=(0, 0, .10))}, 17: SHUT(), 28: SHUT(.02, .95), 42: SHUT(), 46: ps(.5, 0, 0, -10, (0, 6, 10, 10, 0), 0, 6, -10, 0, 1.4, snake=.5), 52: ps(1.12, .06, 0, 6, (-4, -4, -4, 0, 0), 0, 2, -4, 0, 1.1), 62: ST}
+show(K, 'fx_shield', (12, .2), (18, 1), (40, 1.03), (47, .05)); show(K, 'fx_w1', (12, .3), (19, 1.35), (40, 1.4), (47, .05))
+m.move('defend', 62, K, guard=(14, 43))
+# summon: a plain column comes up out of the ground and stands; light runs up its seam; then it lets go, turn by turn from the top, and the snake is there
+c_ = lambda *v: list(v)
+S0 = lambda z_, l=.05, **kw: ps(0, 0, 0, 0, (10, 20, 30, 30, 10), 0, 20, -18, -30, l, (0, 0, z_), .02, lid=1., **kw)
+K = {0: S0(-2.75), 10: S0(.05), 13: S0(0), 20: S0(0, 1.2), 24: {**S0(0, 1.4), 'lid': dict(scale=1., loc=(0, 0, .16))}, 27: ps(0, 0, 0, -10, (0, 0, 10, 20, 10), 0, 20, -18, -20, 1.5, (0, 0, 0), .35, c_(0, 0, 0, .1, .5, 1.1)), 33: ps(1.5, .16, 0, 10, (-14, -14, -14, -10, 0), 0, -10, -10, 0, 1.4, (0, 0, 0), 1.02, c_(0, 0, .5, 1.2, 1.5, 1.6)),
+     40: ps(1.2, .10, -.05, 4, (-12, -14, -12, -8, 0), 0, -14, 22, 6, 1.4), 48: ps(1.2, .08, -.05, 2, (-11, -13, -11, -8, 0), 0, -13, 20, 6, 1.3), 62: ST}
+show(K, 'fx_w0', (3, .3), (12, 1.3), (30, 1.4), (40, 1.7), (52, .05)); show(K, 'fx_g1', (24, .3), (36, 1.9), (42, .05))
+dust.go(K, 7, (0, 0, .1), 18, 1.3, .9)
 m.move('summon', 62, K)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=25, yaw=30, pitch=-5, zoom=1.02), ao_tint='#7a6a9a')
+    m.finish(card=dict(clip='idle', frame=0, yaw=34, pitch=1, zoom=1.0, shift=(.02, 0)), ao_tint='#7a6a9a')
