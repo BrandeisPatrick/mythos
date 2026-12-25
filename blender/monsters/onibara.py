@@ -86,7 +86,7 @@ def coat(t):
     wash(t, q, [(0, N2), (.35, N1), (.75, N1), (1, N0)], INK, .5)
     lvl = low + .245 * (top_ - low)
     surf(t, x + .1, z, lvl, .20, .95, 7, INK, P1, P2, out, lines=4, step=.080, relief=.012)
-    moon(t, 0, low + .525 * (top_ - low), .40, (x, z, out))
+    moon(t, 0, low + .525 * (top_ - low), .56, (x, z, out))
     e = np.minimum(z - low, 9)
     hem(t, .055, e, .075)
     t.paint(t.ramp(q, [(0, V0), (1, V1)]), 1 - out)
@@ -151,7 +151,7 @@ m.shell(lambda c: lo(c.trunk + 1, c.z - 97, 135.4 - c.z - .07 * np.maximum(c.ax 
 m.shoes(N0, INK, trim=None)
 m.skirt(99, 1.30, .30, pleats=7, deep=.020, off=.17, col=TAS, trim=None, inside=V0, line=False, nb=8, mat='bone', thick=.05, seg=84)
 n0 = len(m.parts)
-m.cape((N0, N1), 3.72, 1.62, .62, 3, None, z=134, inside=V0, off=.34)
+m.cape((N0, N1), 3.72, 2.15, 1.25, 3, None, z=134, inside=V0, off=.34)
 m.parts[-1].brush(coat)
 for q, n in ((1, '.L'),):                                                    # one broad plate on each shoulder
     S0 = m.P['shoulder'] * [q, 1, 1]
@@ -159,11 +159,11 @@ for q, n in ((1, '.L'),):                                                    # o
 
     def fn(u, v, q=q, S0=S0):
         th = u * .95
-        r = .60 * U * (1 + .10 * v)
+        r = .84 * U * (1 + .16 * v)
         c0 = S0 + A(q * .02, 0, .42) * U
         out_ = np.stack([q * np.cos(th) * r, np.sin(th) * r * 1.10, 0 * u], -1)
-        return c0 + out_ * (np.sin(np.clip(v * 2.6 + .42, 0, pi / 2)))[..., None] + np.multiply.outer(v, A(q * .28, 0, -1.42) * U) + np.stack([0 * u, 0 * u, -.10 * U * u ** 2], -1)
-    g = cloth(fn, 17, 13, .045 * U, (1.16 * U, 1.42 * U), 'bone')
+        return c0 + out_ * (np.sin(np.clip(v * 2.6 + .42, 0, pi / 2)))[..., None] + np.multiply.outer(v, A(q * .52, 0, -1.50) * U) + np.stack([0 * u, 0 * u, -.10 * U * u ** 2], -1)
+    g = cloth(fn, 17, 13, .045 * U, (1.60 * U, 1.60 * U), 'bone')
     m.add(g.brush(shoulder), 'upper' + n, mirror=True)
 
 # ---- the rope round his hips and its paper
@@ -256,7 +256,7 @@ def club(t):
     t.paint(t.ramp(d, [(0, '#5b58a8'), (.05, '#35327a'), (.075, '#131232')]), t.soft(.072 - d) * zone).raise_(.020, smoothstep(d, .075, .02) * zone)
     _, rim, h = t.cells(.42, 7, jitter=.95)
     c = t.soft((.095 - rim) * .16, .003) * zone * t.soft(d - .072)
-    t.paint(t.ramp(rim, [(0, '#ffe08a'), (.05, '#ff8a34'), (.095, '#c22a18')]), c).raise_(-.010, c)
+    t.paint(t.ramp(rim, [(0, '#e8853a'), (.05, '#b8401e'), (.095, '#6a1a20')]), c).raise_(-.010, c)
     for z, w in ((.30, .055), (L - .075, .055)):
         t.paint(V1, t.band(t.z, z, w)); t.paint(G1, t.band(t.z, z - .040, .014) + t.band(t.z, z + .040, .014))
 
@@ -292,10 +292,10 @@ def pose(p, at, along, palm, left=None, lpole=BL, two=None, pole=BR):
 
 
 def ready(b=0.0):
-    p = m.fight(1, .22, .86, 16, 2)
-    p['chest'] = (p['chest'][0] - 2 - 1.5 * b, *p['chest'][1:]); p['head'] = (p['head'][0] + 3 - b, *p['head'][1:])
+    p = m.fight(1, .34, 1.22, 14, 0)
+    p['chest'] = (p['chest'][0] - 2 - 1.5 * b, *p['chest'][1:]); p['head'] = (p['head'][0] - 20 - b, *p['head'][1:])
     p['hips'] = dict(p['hips'], loc=(p['hips']['loc'][0], p['hips']['loc'][1], p['hips']['loc'][2] + .016 * b))
-    return pose(p, A(-1.16, -.52, 1.42 + .02 * b), (-.36, .02, 1), (.8, -.6, 0), A(.98, -.62, 1.32 + .015 * b), (1, .6, -.1))
+    return pose(p, A(-1.30, -.42, 1.22 + .02 * b), (-.93, -.34, -.06), (.2, -.5, -.9), A(1.22, -.50, 1.30 + .015 * b), (1, .6, -.1))
 
 
 m.stance(ready())

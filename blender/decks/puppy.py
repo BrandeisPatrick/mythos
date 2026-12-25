@@ -37,6 +37,17 @@ def warm(t, k, mask=1.):
     return t
 
 
+def SIGN(x, z):
+    """The pack's sign in a circle of radius 1 -> (paw, sun): a sun that rises with seven rays, and one small paw print below it."""
+    d, an = np.hypot(x, z + .02), np.arctan2(x, z + .02)
+    sun = np.maximum(1 - smoothstep(d, .30, .34), smoothstep(d, .41, .44) * (1 - smoothstep(d, .70, .74)) * (np.abs((an / (pi / 7) + .5) % 1 - .5) < .27)) * smoothstep(z, -.04, .0)
+    x, z = x / .40, (z + .42) / .40
+    pad = 1 - smoothstep(np.hypot(x / .46, (z + .26 - .20 * np.abs(x)) / .34), .85, 1.1)
+    for px, pz in ((-.55, .14), (0, .40), (.55, .14)):
+        pad = np.maximum(pad, 1 - smoothstep(np.hypot((x - px) / .19, (z - pz) / .26), .85, 1.15))
+    return pad, sun
+
+
 class Field:
     """The places of a dog under the brush. Body: X (0..1 to the flank), Y (-1 chest .. 1 rump), Z (0 floor .. 1 withers), leg, front, top, under.
     Head: x y z in skull radii. rag: a ragged fringe along the hair (about -1..1); add a little of it to every border of the pattern."""
@@ -74,7 +85,7 @@ class Dog(Monster):
         s.bone('farm.L', s.SH, s.EL, 'chest'); s.bone('fore.L', s.EL, s.WR, 'farm.L'); s.bone('fpaw.L', s.WR, s.WR * [1, 1, 0] + h(0, -.12, .04), 'fore.L')
         s.bone('thigh.L', s.HP, s.KN, 'pelvis'); s.bone('shin.L', s.KN, s.HK, 'thigh.L'); s.bone('hpaw.L', s.HK, s.HK * [1, 1, 0] + h(0, -.20, .04), 'shin.L')
         s.mirror_bones()
-        s.soft, s.feet0, s.fxr = [], {k: (0, 0, 0) for k in FEET}, []
+        s.soft, s.feet0, s.lift = [], {k: (0, 0, 0) for k in FEET}, {}
         s._body(); s._head()
 
     def at(s, x, y, z):
@@ -90,11 +101,11 @@ class Dog(Monster):
     def _body(s):
         b, H, h, a, D, W, G = s.b, s.H, s.h, s.a, s.b['D'], s.b['W'], s.G
         dep = [.36, .74, .97, 1.0, b['tuck'] * 1.08, b['tuck'] * .90, .70, .34]
-        wid = [.50, .92, 1.03, 1.0, .88, .80, .90 * b['rump'], .52]
-        ys = [-1.0, -.78, -.42, -.05, .34, .60, .84, 1.02]
+        wid = [.50, .92, 1.03, 1.0, .90, .86, .88 * b['rump'], .66]
+        ys = [-1.0, -.78, -.42, -.05, .34, .60, .80, .97]
         T = [s.top(y * a) - (.10 if i == 0 else .03 if i == 1 else .05 if i == 7 else 0) for i, y in enumerate(ys)]
         cz = [t - D * d / 2 - (b['prow'] if i == 0 else 0) for i, (t, d) in enumerate(zip(T, dep))]
-        cz[-1], dep[-1] = cz[-2] + .01, .46                                   # the croup rounds off without a step
+        cz[-1], dep[-1] = cz[-2] + .01, .54                                   # the croup rounds off without a step
         parts = [tube([h(0, y * a, z) for y, z in zip(ys, cz)], [(W * w * H, D * d / 2 * H) for w, d in zip(wid, dep)], 28, 6)]
         nr = b['neckr'] * H
         parts.append(tube([h(0, -a * .42, .80), s.N0 + h(0, 0, .0), s.N0 * .45 + s.N1 * .55, s.N1 + (s.HC - s.N1) * .22], [nr * 1.25 * b['neckb'], nr * 1.22 * b['neckb'], nr * (.5 + .52 * b['neckb']) if b['neckb'] > 1 else nr * 1.02, min(nr * .80, .34 * s.s)], 24, 6))
@@ -170,6 +181,11 @@ class Dog(Monster):
             raise ValueError(f'nothing at {o}')
         return A(*p), A(*n)
 
+    def finish(s, card=None, **kw):
+        if '--trial' in sys.argv and card:                                    # a stamp-sized card in a minute's fraction, to find the framing
+            card = dict(card, size=300)
+        super().finish(card=card, **kw)
+
     # ------------------------------------------------------------ the coat
     def field(s, t, head=False):
         c, b = Field(), s.b
@@ -179,7 +195,8 @@ class Dog(Monster):
             c.muzzle = smoothstep(-c.y, .78, 1.02) * smoothstep(-c.z, -.22, .02)
             zz = c.z - b['mz'] - .08                                            # on the head the hair runs out from the nose in all directions
             th = np.arctan2(c.x, zz)
-            fl = [((np.sin(th) * .75 * s.s, np.cos(th) * .75 * s.s, np.sqrt(c.x ** 2 + zz ** 2 + (c.y + 1.2) ** 2) * s.s), 1.0)]
+            fl = [((np.sin(th) * .75 * s.s, np.cos(th) * .75 * s.s, np.sqrt(c.x ** 2 + zz ** 2 + (c.y + 1.2) ** 2) * s.s), 1 - smoothstep(c.y, -.25, .25)),
+                  ((t.wx, .6 * c.y * s.s, t.wz - .5 * t.wy), smoothstep(c.y, -.25, .25))]     # from the brow on it lies down towards the neck
         else:
             H = s.H
             c.X, c.Y, c.Z = np.abs(t.wx) / H / b['W'], t.wy / H / s.a, t.wz / H
@@ -396,8 +413,9 @@ class Dog(Monster):
             t.paint('#f7ead6')
             t.paint(ring, 1 - smoothstep(d, .86, .92)).paint(iris, 1 - smoothstep(d, .74, .84))
             t.light(.45, (1 - smoothstep(np.hypot(x, z + .30), .26, .50)) * (d < .76), '#ffcf7a')
-            t.paint('#120706', 1 - smoothstep(d, .40, .46))
-            t.paint('#ffffff', 1 - smoothstep(np.hypot(x + .20, z - .26), .11, .17))
+            t.paint('#120706', 1 - smoothstep(d, .48, .54))
+            t.paint('#ffffff', 1 - smoothstep(np.hypot(x + .22, z - .30), .17, .24))
+            t.paint('#ffffff', (1 - smoothstep(np.hypot(x - .26, z + .28), .07, .13)) * .8)
             t.paint(ring, back * 1.)
         eye = ball(r, 18, 12).brush(paint).aim(O, (0, 0, 1), f).use('bone')
         s.add(eye, 'head', mirror=True)
@@ -584,11 +602,7 @@ class Dog(Monster):
             d = np.hypot(x, z)
             t.paint(t.ramp(z, [(-1, BRASS_D), (.0, BRASS), (.9, BRASS_L)]))
             t.shade(.6, np.exp(-((d - .82) / .035) ** 2), '#5a2a10')
-            pad = 1 - smoothstep(np.hypot(x / .34, (z + .26 - .10 * np.abs(x) / .34) / .25), .88, 1.08)
-            for px, pz, a1, a2 in ((-.40, .10, .125, .165), (0, .26, .135, .185), (.40, .10, .125, .165)):
-                pad = np.maximum(pad, 1 - smoothstep(np.hypot((x - px) / a1, (z - pz) / a2), .85, 1.1))
-            an = np.arctan2(x, z)
-            sun = smoothstep(d, .54, .57) * (1 - smoothstep(d, .70, .73)) * (np.abs(an) < 1.25) * (np.abs((an / .357) % 1 - .5) > .24)
+            pad, sun = SIGN(x, z)
             k_ = np.maximum(pad, sun) * q
             t.paint('#7a2416', k_ * .92).raise_(-.006 * H, k_)
         s.add(disc.brush(sign).aim(O, -down, face_).use('metal'), 'tag')
@@ -707,7 +721,8 @@ class Dog(Monster):
     def ready(s, pose=None, feet=None):
         """The stance: a pose of the bones and where the paws stand, as offsets in withers heights."""
         s.stance(pose or {})
-        s.feet0.update(feet or {})
+        s.feet0.update({l: v[:3] for l, v in (feet or {}).items()})
+        s.lift = {l: (v[2], v[3]) for l, v in (feet or {}).items() if len(v) > 3}     # (x, y, z, pitch): a paw held up; it comes down in every move but idle
 
     def play(s, name, L, keys, feet=None, bark=(), burst=(), extra=None, wag=None, loop=False, far=2.6, wide=1.5, ringz=0.0, hide=True, **events):
         """keys: {frame: {bone: (x, y, z) or dict(rot, loc)}}; loc in withers heights.
@@ -744,7 +759,10 @@ class Dog(Monster):
         for f, p in (extra or {}).items():
             K.setdefault(f, {}).update(p)
         K = {f: p for f, p in K.items() if 0 <= f <= L}
+        if L in K:                                                            # no effect may live on into the next clip
+            K[L] = {b: k for b, k in K[L].items() if not b.startswith('fx')}
         ident = Quaternion()
+        down = 0 * fr if loop else np.minimum(1 if name == 'summon' else smoothstep(fr, 1, 7), 1 - smoothstep(fr, L - 10, L - 1))
 
         def live(act, f):
             for l in FEET:
@@ -753,6 +771,9 @@ class Dog(Monster):
                 w, pitch = min(max(F[l]['w'][f, 0], 0), 1), F[l]['p'][f, 0]
                 off, st = F[l]['c'][f] * H, A(*s.feet0[l]) * H
                 T = Vector(rest + st + F[l]['g'][f] * H)
+                if l in s.lift:
+                    T.z -= s.lift[l][0] * H * down[f]
+                    pitch += s.lift[l][1] * (1 - down[f])
                 D = act.d(par)
                 C = D @ Vector(rest + off)
                 Q = ident.slerp(D.to_quaternion(), 1 - w) @ quat((pitch, 0, 0))
@@ -847,3 +868,32 @@ def claw(d, name, R, at, tilt=0, a=(20, 165), w=.17, cols=('#fff4dc', '#ffb46a',
     P = d.h(*at)
     d.bone(name, P, P + A(0, 0, .3), 'root')
     d.add(crescent(R * d.H, a[0], a[1], w * d.H, cols, 40, al).rot(90, 0, 0).rot(0, tilt, 0).move(*P), name)
+
+
+def sleeper(d, at, R, turn=0, cols=(FOX, MILK), nod=0):
+    """A sleeping puppy seen best from above: a round back, the head on its paws, the tail round its side. One melted form and two ears."""
+    parts = [ball((.60, .74, .50), 20, 14).move(0, .30, .42), ball((.43, .42, .38), 18, 12).move(.05, -.66, .40), tube([(.07, -.95, .30), (.09, -1.16, .26)], [.21, .17], 14, 4),
+             tube([(.34, -.30, .16), (.36, -1.0, .14)], [.17, .15], 12, 4), tube([(-.26, -.30, .16), (-.26, -1.0, .14)], [.17, .15], 12, 4),
+             tube([(.05, .95, .30), (.45, .98, .22), (.72, .62, .18), (.76, .20, .16)], [.16, .17, .15, .05], 12, 5)]
+    g = fuse(parts, voxel=.055, smooth=4, tris=1900)
+
+    def fn(t):
+        x, y, z = t.x / R, t.y / R, t.z / R
+        t.paint(cols[0])
+        warm(t, .4, np.clip(t.n[:, 2], 0, 1))
+        t.shade(.25, smoothstep(.35 - z, 0, .3), HOLLOW)
+        t.paint(cols[1], np.maximum.reduce([smoothstep(.10 + .16 * smoothstep(-y, .8, 1.0) - np.abs(x - .06), -.02, .05) * (y < -.45), smoothstep(-.80 - y, -.03, .05) * (z < .24),
+                                            smoothstep(x - .62, -.03, .05) * smoothstep(.45 - y, -.05, .05)]))
+        t.paint(cols[1], smoothstep(.30 - np.hypot(x + .22, y - .42), -.04, .06) * (z > .4))
+        t.paint(NOSE, 1 - smoothstep(np.hypot((x - .09) / .10, (z - .36) / .09), .8, 1.1) * 1.0 - (y > -1.1) * 1.0 > .5)
+        for q in (-1, 1):                                                      # closed eyes
+            ex, ez = x - .05 - q * .22, z - .47
+            t.paint(NOSE, np.exp(-((np.hypot(ex, ez - .06) - .10) / .028) ** 2) * (ez < .05) * (y < -.85))
+        t.shade(.5, t.hollow, HOLLOW)
+    P = d.h(*at)
+    g.scale(R)
+    g.p0 = g.v.copy()
+    d.ride(g.rot(nod, 0, turn).paint(cols[0]).use('hair').surface('smooth').brush(fn).tile(FUR, plain=True).move(*P), at=P)
+    for q in (1, -1):
+        e = tube([(.05 + q * .30, -.55, .68), (.05 + q * .50, -.60, .50), (.05 + q * .54, -.66, .24)], [(.13, .06), (.21, .07), (.13, .04)], 12, 4, up=(0, 0, 1)).scale(R).rot(nod, 0, turn).move(*P)
+        d.ride(e.paint(CHESTNUT if cols[0] != CHESTNUT else UMBER).use('hair').surface('smooth').tile(FUR, plain=True), at=P)

@@ -246,12 +246,15 @@ def cut(t, m, deep=.005, dark=.55):
     return t.shade(dark, m, HOLLOW).raise_(-deep, m)
 
 
-def lacquer(m, c=None, trim=WHITE, line=True, tw=.085, art=None, inner=BLACK_D, tip=None):
-    """The painter of every armour shell: colour of the form, a white bevelled edge, a cut, and one line of light that runs along the edge."""
+def lacquer(m, c=None, trim=WHITE, line=True, tw=.085, art=None, inner=BLACK_D, tip=None, both=False):
+    """The painter of every armour shell: colour of the form, a white bevelled edge, a cut, and one line of light that runs along the edge.
+    both: the other side is painted as well (blades, wings, whatever is seen from everywhere)."""
     c = c or m.c2
     U = m.U
 
     def fn(t, S):
+        if both:
+            S.out = np.ones_like(S.out)
         t.paint(tone3(t, c))
         if tip is not None:                                          # runs out into a second colour towards its far end
             t.paint(tone3(t, tip), sstep(S.v, .45, 1.0) * .9)
@@ -766,6 +769,30 @@ class Hero(Human):
         fn = lambda u, v: s.hd(*fnc(u, v))
         g = slate(outward(fn, fn(np.array([[0.]]), np.array([[.5]]))[0, 0] - s.HC), nu, nv, th * s.U, art, bevel=.07)
         return s.shell_(name, 'head', g, frm=np.array(frm) * 1.6 * s.H)
+
+    # -- things in his hand: their own frame looks along -Y, up (towards the thumb) is +Z, the grip is the origin
+    def frame(s, q=-1):
+        p, ax, pn = s.grip[q]
+        z = unit(ax); x = unit(pn - z * (pn @ z)) * (1 if q < 0 else -1)
+        return np.asarray(p, float), np.array([x, np.cross(z, x), z])
+
+    def hand_(s, name, g, art=None, q=-1, frm=None, away=None):
+        """A weapon: a shell on a bone of its own in his hand. Its painter sees the frame above."""
+        o, R = s.frame(q)
+        g.v = g.v @ R + o
+        if hasattr(g, 'nrm'):
+            g.nrm = g.nrm @ R
+        return s.shell_(name, 'hand.R' if q < 0 else 'hand.L', g, art, at=o, frm=frm, away=away)
+
+    def hold_at(s, p, q=-1):
+        """A point of the weapon's frame (metres) -> where it lies at rest."""
+        o, R = s.frame(q)
+        return np.asarray(p, float) @ R + o
+
+    def wield(s, pose, at, along, face=(0, -1, 0), q=-1, pole=None):
+        """The weapon's grip to a point (heads), its +Z along `along`, its -Y as near as can be to `face`."""
+        z = unit(along); f = np.asarray(face, float); y = -unit(f - z * (f @ z)); x = np.cross(y, z)
+        return s.hold(pose, q, A(*at) * s.U, z, x if q < 0 else -x, pole)
 
     # -- light: thin lines that run from the clasp along the seams
     def lines_(s):

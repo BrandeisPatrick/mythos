@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from myth import *
 
-m = Statue('asterax', 'Asterax, Keeper of the Winding House', tris=36000, H=2.42, build=dict(BUILD['big'], wide=1.30, heads=6.9, arm=1.12), role='medium', attribute='EARTH', type='Beast-Warrior', level=6, atk=2500, defense=1900,
+m = Statue('asterax', 'Asterax, Keeper of the Winding House', tris=30000, H=2.42, build=dict(BUILD['big'], wide=1.46, heads=6.9, arm=1.12, legs=.97), role='medium', attribute='EARTH', type='Beast-Warrior', level=6, atk=2500, defense=1900,
            accent='#ffb52e', range='melee', reach=4.0,
            lore='They built him a house with nine hundred corners so that he would never find the door. He found it on the first evening, looked out, did not think much of the world, and went back in to sharpen something.')
 U, P, HC = m.U, m.P, m.HC
@@ -23,10 +23,10 @@ MUS = sp_([(1.0, 116.5), (5, 114.6), (10, 116), (13.5, 121)]) + sp_([(.05, 130),
 
 
 def body(t):
-    marble(t, .1, 2.35, 3, 1.1)
-    t.shade(.35, sst(t.hollow, .05, .5), '#a8570f')
+    marble(t, .1, 2.35, 3, cut=.17)
+    t.shade(.35, sst(t.hollow, .05, .5), '#8676ac')
     muscle(t, MUS, .034, .50, .010)
-    cracks(t, .50, 5, .019, .55)
+    joint(t, SHO[-1] * [.6, 1, 1] + A(0, -.10, -.12), (.75, .3, .6), .52, .060, 1); joint(t, A(.10, .18, ZW(118)), (.5, .2, 1), .42, .055, 2); joint(t, P['knee'] * [1, 1, 1.25], (.3, .2, 1), .28, .046, 3); joint(t, SHO[1] * [1.15, 1, .86], (.1, .3, 1), .24, .046, 4)
     turn, v, r = about(t, (0, P['chest'][1], ZW(112)), (0, P['chest'][1], ZW(130)), (0, -1, 0))
     for q in (1, -1):
         sign(t, SHO[q] + A(q * .10, -.02, -.02), (q, -.25, .35), .125, depth=.22)
@@ -37,26 +37,18 @@ def body(t):
     s = (t.w - c) @ np.cross(n, A(0, 1, 0))
     u = np.where(t.n[:, 1] < 0, s, -s)
     on = frieze(t, u, v, .02, .125, 'key', None, TR(t))
-    t.shade(.8, t.soft(.074 - np.abs(v - .02), .010) * (1 - on) * TR(t), '#8a3a0c')
+    t.shade(.8, t.soft(.074 - np.abs(v - .02), .010) * (1 - on) * TR(t), '#8676ac')
     t.raise_(.010, on)
 
 
-from mathutils.bvhtree import BVHTree as _B3
-_arm = np.array([m.J['shoulder'] * [q, 1, 1] for q in (1, -1)])
 
 
 def TR(t):
     """1 on the trunk, 0 on arms and legs."""
-    k = np.ones(len(t.w), np.float32)
-    for q in (1, -1):
-        a, b_ = SHO[q] * [.90, 1, 1], P['elbow'] * [q, 1, 1]
-        e = b_ - a
-        s = np.clip(((t.w - a) @ e) / (e @ e), 0, 1)
-        k *= sst(np.linalg.norm(t.w - a - np.outer(s, e), axis=1) - .155 * m.S * 1.1, 0, .012) if 0 else (np.abs(t.wx) < np.interp(t.wz, [ZW(100), ZW(120), ZW(131), ZW(135)], [.40, .355, .30, .26]) * m.S * .95)
-    return k
+    return (np.abs(t.wx) < np.interp(t.wz, [ZW(100), ZW(120), ZW(131), ZW(135)], [.40, .355, .30, .26]) * m.S * 1.06) * 1.
 
 
-m.shell(lambda c: lo(c.headless, 141 - c.z), .004, M2, None, mat='bone', relax=0, brush=body, keep=1.25)
+m.shell(lambda c: lo(c.headless, 141 - c.z, (.90 - c.sh) * 37), .004, M2, None, mat='stone', relax=0, brush=body, keep=1.25)
 
 # ---------------------------------------------------------------- bronze: belt, greaves, bracers; a kilt of straps
 
@@ -98,15 +90,17 @@ def bracer(t):
 m.shell(lambda c: lo((c.fo - .28) * 24, (.94 - c.fo) * 24, c.arm + 2), .050, B2, O2, mat='metal', trim_r=.020, relax=5, brush=bracer)
 n0 = len(m.parts)
 BZ = 99
-m.skirt(BZ, 1.32, .34, hem=lambda a: 1 + .05 * cos(a * 18), pleats=18, deep=.012, off=.05, col=(B0, B2), trim=None, inside=B0, line=False, nb=10, thick=.045, seg=108, mat='skin')
+m.skirt(BZ, 1.32, .56, hem=lambda a: 1 + .06 * cos(a * 8), pleats=8, deep=.045, off=.13, col=(B0, B2), trim=None, inside=B0, line=False, nb=10, thick=.045, seg=108, mat='skin')
 KR = m.torso(np.array([0., pi / 2]), BZ, .05 * U)
 z0 = m.torso(0., BZ)[2]
 
 
 def kilt(t):
     turn, v, r = about(t, (0, KR[1][1], z0), (0, KR[1][1], z0 - 1), (0, -1, 0))
-    straps(t, turn, v, 2 * pi * .40, 18, 0, 1.32 * U)
-    frieze(t, 0, v, 1.32 * U - .062, .10, 'key', (turn, 2 * pi * .46), 1.)
+    f = cos(turn * 2 * pi * 8)
+    t.paint(t.ramp(v / (1.32 * U), [(0, B0), (1, B2)])).shade(.55, sst(-f, .1, 1), '#1c2412').light(.22, sst(f, .4, 1), '#eef0b8')
+    hem = (1 + .06 * f) * 1.32 * U
+    gold(t, np.maximum(t.soft(v - hem + .050), t.soft(.010 - np.abs(v - hem + .085))), .007)
 
 
 m.painted(n0, kilt)
@@ -132,6 +126,36 @@ def buckle(t):
 
 p_ = m.torso(0., BZ, .115 * U)
 m.add(g.aim(p_, (0, -1, .1), UP).paint(B2).use('metal').brush(buckle), 'hips')
+
+# ---------------------------------------------------------------- hooves, and a wide feathered fetlock over them
+an = P['ankle']
+FE = Stone()
+FE.limb([P['knee'] * .25 + an * .75, an + A(0, .0, .02), an * [1, 1, 0] + A(0, -.03, .10)], [.080, .088, .10], k=.03)
+FT_ = []
+for i in range(9):
+    a = 2 * pi * (i + .5) / 9
+    d = A(sin(a), -cos(a), 0)
+    c0 = an * [1, 1, 0] + A(0, -.02, 0)
+    FE.limb([c0 + d * .060 + UP * .24, c0 + d * .125 + UP * .17, c0 + d * .175 + UP * .125, c0 + d * .200 + UP * .070], [.045, .064, .050, .006], k=.010, tag=f'lock{i}', res=4); FT_.append(f'lock{i}')
+
+
+def fetlock(t):
+    marble(t, 0, .5, 3, cut=0)
+    hairline(t, FE, FT_, ('#8f7fb0', '#e6dcea', '#fffdf6'), .030)
+
+
+m.add(FE.mesh(.0100, 1500, fetlock), 'foot.L', mirror=True)
+hf = lathe([(0, .0), (.165, .0), (.182, .02), (.150, .17), (.10, .20), (0, .20)], 30, 2, 180)
+hf.v[:, 1] = np.where(hf.v[:, 1] < 0, hf.v[:, 1] * 1.22, hf.v[:, 1])
+hf.v[:, 1] += .045 * np.exp(-(hf.v[:, 0] / .022) ** 2) * (hf.v[:, 1] < -.05)                 # the cleft
+
+
+def hoof(t):
+    bronze(t, -.05, .20)
+    gold(t, np.maximum(t.soft(.012 - np.abs(t.wz - .115)), t.soft(.010 - np.abs(t.x)) * (t.y < 0)), .006)
+
+
+m.add(hf.move(an[0], an[1] - .03, 0).use('metal').paint(B1).surface('smooth').brush(hoof), 'foot.L', mirror=True)
 
 # ---------------------------------------------------------------- the head
 k = U * 1.30
@@ -175,26 +199,25 @@ LOCKS = [f'lock{i}' for i in range(lk)]
 
 
 def head(t):
-    marble(t, HC[2] - 1.6 * U, HC[2] + .75 * U, 8)
+    marble(t, HC[2] - 1.6 * U, HC[2] + .75 * U, 8, cut=.10)
     S.relief(t)
-    cracks(t, .34, 9, .016, .5, sst(S.dist(t.w, 'neck'), .0, .03))
+    joint(t, h(.12, -.35, .0), (.8, .3, -.5), .42, .042, 6)
     q = np.abs(t.wx)
     for s in (1, -1):
-        t.shade(.75, t.soft(.115 * k - np.linalg.norm((t.w - h(s * .235, -.40, .045)) * [1, 1, 1.25], axis=1), .03), '#8a430c')
+        t.shade(.75, t.soft(.115 * k - np.linalg.norm((t.w - h(s * .235, -.40, .045)) * [1, 1, 1.25], axis=1), .03), '#8676ac')
         t.shade(.92, t.soft(.062 * k - np.linalg.norm(t.w - h(s * .10, -.92, -.205), axis=1), .012), '#3a1206')
         mo = draw3(t, [[h(0, -.93, -.345), h(s * .12, -.87, -.340), h(s * .20, -.66, -.285), h(s * .235, -.50, -.21)]], .020, on=S)
         t.shade(.85, mo, '#4a1808')
         for a0 in (0, 1, 2):                                                     # folds over the nose
             w = draw3(t, [[h(s * .05, -.70 + .07 * a0, -.10 + .055 * a0), h(s * .12, -.64 + .07 * a0, -.13 + .06 * a0), h(s * .17, -.56 + .07 * a0, -.17 + .06 * a0)]], .012, on=S)
-            t.shade(.55, w, '#a8570f').raise_(-.006, w)
-    t.shade(.35, sst(t.wy, -.60 * k + C[1], -.85 * k + C[1]) * sst(-t.wz, -(C[2] + .0 * k), -(C[2] - .3 * k)), '#8a430c')
-    hairline(t, S, LOCKS, (B0, '#7a4418', '#b87830', '#e8b866'))
+            t.shade(.55, w, '#8676ac').raise_(-.006, w)
+    t.shade(.35, sst(t.wy, -.60 * k + C[1], -.85 * k + C[1]) * sst(-t.wz, -(C[2] + .0 * k), -(C[2] - .3 * k)), '#8676ac')
+    hairline(t, S, LOCKS, ('#a3640e', O1, O2, '#ffe59a'))
 
 
 n0 = len(m.parts)
-hd = S.mesh(.0125, 15500, head)
+hd = S.mesh(.0125, 12000, head)
 hd.keep = 0
-sp = {b: 0 for b in ()}
 z_ = hd.v[:, 2]
 hw = sst(z_, ZW(134), C[2] - .28 * k)
 f_ = np.maximum(hw, sst(-(hd.v[:, 1] - C[1]), .22 * k, .40 * k))
@@ -204,19 +227,19 @@ m.add(hd).keep = 0
 for q, n in SIDES:
     m.bone('eye' + n, h(q * .232, -.40, .045), h(q * .232, -.40, .145), 'head')
     eye(m, h(q * .222, -.412, .052), unit(A(q * .75, -.75, -.02)), .062 * k, 'eye' + n, up=A(-q * .6, 0, 1), tall=.48)
-HORN = [h(.20, .02, .24), h(.46, .04, .33), h(.74, -.04, .44), h(.90, -.20, .70), h(.86, -.32, 1.0)]
+HORN = [h(.20, .02, .24), h(.56, .05, .30), h(1.00, -.02, .36), h(1.32, -.20, .62), h(1.30, -.40, 1.04)]
 
 
 def horn(t):
     z = t.z / t.z.max()
-    t.paint(t.ramp(z, [(0, B1), (.18, M0), (.42, M2), (.72, M3), (.74, O1), (1, O3)]))
-    t.shade(.5, t.stripes(t.z, .055, .22, soft=.012) * sst(z, .70, .60), '#a8570f').raise_(-.006, t.stripes(t.z, .055, .22, soft=.012) * sst(z, .70, .60))
+    t.paint(t.ramp(z, [(0, M0), (.3, M2), (.72, M3), (.74, O1), (1, O3)]))
+    t.shade(.5, t.stripes(t.z, .055, .22, soft=.012) * sst(z, .70, .60), '#8676ac').raise_(-.006, t.stripes(t.z, .055, .22, soft=.012) * sst(z, .70, .60))
     gold(t, t.soft(z - .73, .004), .006)
     for a in (.14, .70):
         gold(t, t.soft(.018 - np.abs(t.z - a * t.z.max())), .008)
 
 
-m.add(tube(HORN, r_(.125, .125, .10, .062, .004), 18, 7, sharp=180).use('bone').paint(M2).surface('smooth').brush(horn), 'head', mirror=True)
+m.add(tube(HORN, r_(.145, .150, .122, .078, .004), 18, 7, sharp=180).use('stone').paint(M2).surface('smooth').brush(horn), 'head', mirror=True)
 m.add(ring(.085 * k, .017 * k, 26, 10, sharp=180).aim(h(0, -.925, -.345), (0, -.25, 1) if 0 else (0, -1, .35), UP).paint(O2).use('metal'), 'head')
 
 # ---------------------------------------------------------------- the double axe
@@ -238,11 +261,12 @@ def shaft(t):
 m.add(tube([W(0, 0, -.62), W(0, 0, .2), W(0, 0, 1.32)], [.034, .036, .034], 16, 6, sharp=180).use('bone').paint(B1).surface('smooth').brush(shaft), 'axe')
 o = [(.0, .13), (.10, .115), (.22, .20), (.34, .37), (.45, .335), (.515, .18), (.535, 0), (.515, -.18), (.45, -.335), (.34, -.37), (.22, -.20), (.10, -.115), (0, -.13)]
 o = o + [(-x, z) for x, z in o[::-1][1:-1]]
+o = [(x * 1.32, z * 1.28) for x, z in o]
 bl = plate(o, .035, .028, 6, 3, 180)
 
 
 def blade(t):
-    x, z = np.abs(t.x), t.z
+    x, z = np.abs(t.x) / 1.32, t.z / 1.28
     bronze(t, t.wz.min(), t.wz.max())
     r = np.hypot((x - .02) / .53, z / .40)
     t.paint(t.ramp(x + .10 * np.abs(z), [(.05, B1), (.30, B2), (.42, B3), (.47, O2), (.56, O3)]))
@@ -282,15 +306,12 @@ def nod(p, h_=0, y=0, n=0):
 
 
 def ready(b=0.):
-    p = nod(m.stand(1, 0, 1.55, 6), 2 + 2 * b, 0, 4)
-    p['chest'] = (4 - 2 * b, 3, 4)
-    return axe(p, H(-1.75, -1.05, .40 + .004 * b), (-.10, -.16, 1), (1, .1, 0), H(1.62, -.55, .415 + .006 * b), (-.9, .4, -.7))
+    p = nod(m.fight(1, .34 - .02 * b, .95, 22, 16), 12 + b, 0, 8)              # head lowered as before a charge
+    return axe(p, H(-1.75, -.95, .42 + .004 * b), (-.16, -.12, 1), (.62, -.78, 0), H(1.55, -1.15, .43 + .006 * b), (-.9, .5, -.5), (.95, .4, -.4))
 
 
 READY = ready()
 m.stance(READY)
-for n_ in ['fx_w0', 'fx_w1']:
-    pass
 rings_fx(m, ['fx_w0', 'fx_w1'], 1.0)
 rings_fx(m, ['fx_g0'], 1.0, 'ring')
 fxb(m, 'fx_arc', (0, -1.7, 1.7))
@@ -328,7 +349,7 @@ def kneel(low, bow):
     p = nod(m.fight(1, low, .85, 5, 18), bow, 0, 14)
     return axe(p, H(-.95, -1.35, .30 + .12 * (1 - low)), (.0, -.05, 1), (1, .1, 0), H(.75, -1.35, .36), (-.9, .4, -.5))
 KN = kneel(.98, 24)
-RISE = nod(m.stand(1, 0, 1.35, 6), -26, 0, -10)
+RISE = nod(m.stand(1, 0, 1.55, 6), -24, 0, -8)
 RISE['chest'] = (-8, 3, 4)
 axe(RISE, H(-1.72, -1.0, .52), (-.10, -.10, 1), (1, .1, 0), H(1.75, -.35, .47), (-.9, .4, -.7))
 LOW = ready(); LOW = nod(LOW, 14)
@@ -339,4 +360,4 @@ dust.go(K, 14, (0, -.1, 0), 20, 1.0, 1.5)
 m.play('summon', 60, {0: KN, 12: KN, 28: RISE, 36: RISE, 44: LOW, 60: READY}, K)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=33, yaw=28, pitch=0, zoom=1.15), ao_tint='#8a3a10')
+    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=0, zoom=1.15), ao_tint='#7a6a9a')

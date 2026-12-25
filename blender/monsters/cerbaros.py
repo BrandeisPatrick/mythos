@@ -4,15 +4,15 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from myth import *
 
-m = Beast('cerbaros', 'Cerbaros, Three at the Gate', role='ace', attribute='DARK', type='Beast', level=8, atk=2900, defense=2600, accent='#ffb52e', range='melee', reach=4.6,
+m = Beast('cerbaros', 'Cerbaros, Three at the Gate', role='medium', attribute='DARK', type='Beast', level=6, atk=2400, defense=2100, accent='#ffb52e', range='melee', reach=4.6,
           lore='One head watches the road in, one watches the road out. The third has never been seen to sleep, and nobody who asked what it was watching has walked away on either road.')
 S = Stone()
 # ---- the body: a deep chest between wide shoulders, a tucked waist, strong hips
-S.egg((0, -.48, 1.30), (.48, .56, .53), (-8, 0, 0), k=.10)
+S.egg((0, -.50, 1.28), (.52, .60, .62), (-10, 0, 0), k=.10)
 S.egg((.20, -.80, 1.22), (.21, .24, .34), k=.09, mirror=True)
-S.limb([(0, -.50, 1.42), (0, .0, 1.40), (0, .45, 1.40), (0, .88, 1.36)], [.40, .325, .27, .28], k=.12)
+S.limb([(0, -.50, 1.42), (0, .0, 1.40), (0, .45, 1.40), (0, .88, 1.36)], [.42, .30, .235, .28], k=.12)
 S.egg((.13, .80, 1.30), (.21, .33, .32), k=.09, mirror=True)
-S.limb([(.24, -.42, 1.72), (.37, -.56, 1.46), (.38, -.52, 1.12)], [.13, .215, .17], k=.10, mirror=True)
+S.limb([(.24, -.42, 1.72), (.37, -.56, 1.46), (.38, -.52, 1.12)], [.17, .245, .19], k=.07, mirror=True)
 # ---- legs
 SH, EL, WR = A(.36, -.58, 1.42), A(.40, -.40, .98), A(.385, -.56, .40)
 S.limb([SH, EL, EL * .55 + WR * .45 + A(0, -.03, 0), WR], [.18, .175, .148, .115], k=.09, mirror=True)
@@ -62,20 +62,29 @@ def head(n, root, mid, o, yaw, pitch, k):
 head('C', (0, -.70, 1.55), (0, -1.10, 1.80), (0, -1.50, 2.00), 0, -10, .84)
 head('L', (.22, -.58, 1.62), (.60, -.82, 1.98), (.90, -1.04, 2.30), 36, -4, .76)
 head('R', (-.22, -.58, 1.62), (-.60, -.82, 1.98), (-.90, -1.04, 2.30), -36, -4, .76)
-# a crest of locks down the back, from between the necks to the loins
+# a mane of flames in bronze and gold round each neck: three heads before three dark rings
 i = 0
+for n, H in HEAD.items():
+    h, k = H['h'], H['k']
+    ax = unit(h(-.12, -.10) - H['mid']); c = H['mid'] * .55 + h(-.12, -.10) * .45
+    e1 = unit(np.cross(ax, A(0, 0, 1) if abs(ax[2]) < .9 else FRONT)); e2 = np.cross(e1, ax)
+    for j in range(11):
+        a = 2 * pi * (j + .5) / 11; d = e1 * cos(a) + e2 * sin(a); tw = (e2 * cos(a) - e1 * sin(a)) * .07 * (-1) ** j
+        S.limb([c + d * .22 + ax * .06, c + d * .335 - ax * .01, c + d * .44 + tw - ax * .13, c + d * .52 + tw * 2 - ax * .33], [.09, .115, .085, .006], k=.010, tag=f'lock{i}', res=4)
+        LK.append(f'lock{i}'); i += 1
+# a crest of locks down the back, from between the necks to the loins
 for j, (y, z, w) in enumerate(((-.70, 1.92, 1.0), (-.46, 1.84, 1.0), (-.22, 1.755, .95), (.02, 1.70, .86), (.26, 1.665, .76), (.48, 1.65, .62))):
     x = .045 * (-1) ** j
     S.limb([(x * .3, y - .12, z - .10), (x * .6, y, z + .02), (x, y + .20 * w, z + .12 * w), (x * 1.6, y + .46 * w, z + .13 * w), (x * 1.2, y + .66 * w, z + .24 * w)], np.array([.10, .125, .105, .062, .005]) * w, k=.012, tag=f'lock{i}', res=4, squash=((1, 0, 0), .85))
     LK.append(f'lock{i}'); i += 1
 # the tail: a serpent that looks over the back
-TA = [A(0, 1.02, 1.42), A(0, 1.36, 1.44), A(.10, 1.66, 1.66), A(.14, 1.66, 2.00), A(.02, 1.42, 2.22), A(-.06, 1.30, 2.44)]
+TA = [A(0, 1.02, 1.42), A(0, 1.36, 1.44), A(.10, 1.66, 1.66), A(.14, 1.66, 2.00), A(.02, 1.46, 2.24), A(-.04, 1.46, 2.46)]
 S.limb(TA, [.155, .125, .108, .095, .082, .085], k=.05, tag='tail', res=8)
-TF = unit(A(-.10, -.92, .02)); TH = TA[-1] + A(0, -.03, .06)
-S.limb([TH - TF * .05, TH + TF * .10, TH + TF * .30], [.095, .118, .058], k=.04, squash=((0, 0, 1), .72), tag='snake')
+TF = unit(A(.35, .92, .06)); TH = TA[-1] + A(0, .03, .06)
+S.limb([TH - TF * .05, TH + TF * .13, TH + TF * .38], [.11, .165, .080], k=.04, squash=((0, 0, 1), .72), tag='snake')
 for q in (1, -1):
-    S.egg(TH + TF * .10 + A(q * .085, 0, .035), (.035, .05, .035), k=.02, tag='snake')
-S.limb([TH + TF * .37 + A(0, 0, -.018), TH + TF * .20 + A(.0, 0, -.022)], [.05, .10], k=.010, cut=True, squash=((0, 0, 1), .10))
+    S.egg(TH + TF * .10 + A(q * .120, 0, .045), (.045, .06, .045), k=.02, tag='snake')
+S.limb([TH + TF * .47 + A(0, 0, -.022), TH + TF * .24 + A(.0, 0, -.028)], [.07, .14], k=.010, cut=True, squash=((0, 0, 1), .10))
 
 # ---------------------------------------------------------------- paint
 SN = lambda *p: S.snap(p)[0]
@@ -88,14 +97,13 @@ SH2 = [SN(q * .5, .78, 1.30) for q in (1, -1)]
 
 
 def hound(t):
-    marble(t, .0, 2.5, 5, 1.15)
+    marble(t, .0, 2.4, 5, cut=.17)
     S.relief(t)
     muscle(t, MUS, .045, .55, .012)
-    cracks(t, .62, 21, .023, .55)
+    joint(t, (.2, -.75, 1.15), (.5, .4, .8), .70, .075, 1); joint(t, (.30, .75, 1.15), (.8, -.6, .5), .55, .065, 2); joint(t, (-.35, -.3, 1.2), (.2, 1, .3), .62, .065, 3)
+    chip(t, HEAD['L']['h'](-.27, .52, -.29), .10, 4); chip(t, PF * [-1, 1, 1] + A(-.03, -.20, .08), .10, 5)
     for c, q in zip(SG, (1, -1)):
         sign(t, c, S.normal(c)[0], .165)
-    paws = sst(-t.wz, -.40, -.02)                                              # dark bronze below, as if the statue had stood in smoke
-    t.paint(t.ramp(t.n[:, 2], [(-1, B0), (0, B1), (1, B2)]), paws * .75)
     for a, b, g, at, kind in ((WR, PF + A(0, 0, .1), .62, .02, 'wave'), (HO, PH + A(0, .03, .1), .50, .10, 'wave')):
         for q in (1, -1):
             turn, v, r = about(t, a * [q, 1, 1], b * [q, 1, 1], (0, -1, 0))
@@ -107,25 +115,22 @@ def hound(t):
         h, k = H['h'], H['k']
         q0 = (t.w - H['o']) / k
         a, b, x = q0 @ H['f'], q0 @ H['u'], q0 @ H['s']
-        face = (np.abs(x) < .45) * (np.abs(b) < .62)                             # a mastiff's dark mask
-        mk = sst(a + .35 * np.abs(x) - .25 * b, .40, .82) * face * sst(a, .1, .3) * (a < 1.1)
-        t.paint(t.ramp(t.n[:, 2] + .2 * b, [(-.8, B0), (.0, B1), (.9, B2)]), mk * .88)
         near = (np.abs(x) < .42) * (a > .10) * (a < 1.02) * (np.abs(b) < .6)
         dn = S.dist(t.w, 'nose' + n)
-        t.paint(t.ramp(t.n[:, 2], [(-.5, '#1c0c06'), (.9, B1)]), t.soft(.004 - dn, .012))
+        t.paint(t.ramp(t.n[:, 2], [(-.5, B0), (.9, B2)]), t.soft(.004 - dn, .012))
         # the mouth is dark, its rim a line of bronze
         gap = np.interp(a, [.15, .22, .60, .92], [-.18, -.19, -.275, -.33])
         wide = np.interp(a, [.18, .25, .60, .92], [.0, .040, .088, .098])
         mo = t.soft((wide - np.abs(b - gap)) * k, .006) * near
         lip = t.soft((wide + .030 - np.abs(b - gap)) * k, .006) * near * (1 - mo)
-        t.paint('#4a130a', mo).shade(.5, mo * sst(t.n @ -H['f'], -.4, .6), '#1c0402')
-        t.paint(B1, lip * .85)
+        t.paint('#8a4a5c', mo).shade(.5, mo * sst(t.n @ -H['f'], -.4, .6), '#3a1a30')
+        gold(t, lip, .006)
         for q in (1, -1):
-            t.shade(.8, t.soft(.10 * k - np.linalg.norm(t.w - h(.275, .055, q * .215), axis=1), .03), '#7a360a')
+            t.shade(.8, t.soft(.10 * k - np.linalg.norm(t.w - h(.275, .055, q * .215), axis=1), .03), '#8676ac')
             W_ = [[h(.33 + .10 * j, .13 - .035 * j, q * .02), h(.30 + .11 * j, .09 - .02 * j, q * .13), h(.30 + .12 * j, -.03 - .01 * j, q * .19)] for j in (1, 2, 3)]
             w = draw3(t, W_, .020, on=S)
-            t.shade(.62, w, '#8a430c').raise_(-.008, w)
-            t.shade(.55, sst(-(S.dist(t.w, 'ear' + n)), -.004, .004) * sst(t.n @ (H['f'] * .8 + H['s'] * q * .6), .3, .9) * (x * q > 0), '#8a430c')
+            t.shade(.62, w, '#8676ac').raise_(-.008, w)
+            t.shade(.55, sst(-(S.dist(t.w, 'ear' + n)), -.004, .004) * sst(t.n @ (H['f'] * .8 + H['s'] * q * .6), .3, .9) * (x * q > 0), '#8676ac')
     # serpent tail: scales, a gold belly
     d = S.dist(t.w, 'tail'); on = t.soft(.004 - np.minimum(d, S.dist(t.w, 'snake')), .008) * sst(t.wy, .92, 1.10) + 0
     on = np.maximum(on, t.soft(.004 - np.minimum(d, S.dist(t.w, 'snake')), .008) * (t.wz > 1.95) * (t.wy > .8))
@@ -143,7 +148,7 @@ def hound(t):
     t.shade(.8, s_ * on, B0).light(.25, sst(r, .6, .95) * on, '#ffd9a0').raise_(.009, r * on)
     be = on * sst(np.abs(an), 2.35, 2.5)
     t.paint(t.ramp((kk * L / .07) % 1, [(0, O0), (.25, O1), (1, O3)]), be)
-    hairline(t, S, LK, (B0, '#7a4418', '#b87830', '#e8b866'), .036)
+    hairline(t, S, LK, (B0, B1, B2, B3), .042, tips=.16)
 
 
 b = m.bone
@@ -161,7 +166,7 @@ for n, H in HEAD.items():
     b('head' + n, h(-.15, -.02), h(.80, -.02), 'nape' + n); b('jaw' + n, h(.0, -.24), h(.62, -.47), 'head' + n)
 for q in '.L', '.R':
     m.leg('f' + q, 'up' + q, 'low' + q, 'fpaw' + q, (0, 1, .1)); m.leg('h' + q, 'th' + q, 'sn' + q, 'hpaw' + q, (0, -1, .1))
-g = S.mesh(.0185, 40000, hound)
+g = S.mesh(.0165, 25000, hound)
 m.add(g, bones=[x for x in m.bones if x != 'root'], power=5)
 tooth = lambda p, d, L, r: tube([p, np.asarray(p) + unit(d) * L * .55, np.asarray(p) + unit(d) * L], [r, r * .8, .002], 8, 3, sharp=180).paint('#fff0cc').use('bone')
 for n, H in HEAD.items():
@@ -170,26 +175,27 @@ for n, H in HEAD.items():
         eye(m, h(.290, .070, q * .200), unit(f * .80 + s * q * .62 + u * .05), .064 * k, 'head' + n, up=unit(u - s * q * .75), tall=.44)
         m.add(tooth(h(.70, -.165, q * .115), -u + f * .05, .15 * k, .034 * k), 'head' + n)
         m.add(tooth(h(.63, -.365, q * .095), u + f * .10, .13 * k, .030 * k), 'jaw' + n)
-    c = H['mid'] * .62 + h(-.12, -.10) * .38
+    c = H['mid'] * .36 + h(-.12, -.10) * .64
     e = unit(h(-.12, -.10) - H['mid'])
     rc = .315 * .62 + .25 * k / .8 * .38
-    collar(m, c - e * .1, c + e * .1, (rc + .002, rc + .002), 'nape' + n, .19, .035, up=u)
+    collar(m, c - e * .1, c + e * .1, (rc + .012, rc + .012), 'nape' + n, .19, .035, up=u)
 for q in (1, -1):
-    eye(m, TH + TF * .17 + A(q * .095, 0, .040), unit(A(q, -.35, .25)), .026, 'snake', ring_=False)
+    eye(m, TH + TF * .22 + np.cross(TF, UP) * q * .135 + A(0, 0, .055), unit(np.cross(TF, UP) * q + TF * .5 + UP * .3), .042, 'snake', ring_=False)
 
 m.soft = [dict(bones=TL[1:], w=.42, gain=.7, amp=5, axis=(0, 0, 1), most=24)]
 NK = 'CLR'
+MOOD = dict(C=4, L=-15, R=-4)                                                  # one snarls, one holds its teeth shut, one is about to call
 
 
 def ps(at=(0, 0, 0), hips=0, turn=0, chest=0, neck=0, nape=0, head=0, jaw=0, yaw=0, tail=0, **each):
     """Angles in degrees, + = down; each: C=, L=, R= dict of the same for one head."""
     p = {'hips': dict(rot=(hips, 0, turn), loc=at), 'chest': (chest, 0, 0), TL[0]: (tail, 0, 0)}
     for n in NK:
-        o = each.get(n, {})
+        o = {**dict(jaw=MOOD[n]), **{k_: v + (MOOD[n] if k_ == 'jaw' else 0) for k_, v in each.get(n, {}).items()}}
         g_ = lambda k_, v: v + o.get(k_, 0)
         side = dict(C=0, L=1, R=-1)[n]
         p['neck' + n] = (g_('neck', neck), 0, g_('yaw', yaw) * .5); p['nape' + n] = (g_('nape', nape), 0, g_('yaw', yaw) * .3)
-        p['head' + n] = (g_('head', head), 0, g_('yaw', yaw) * .4); p['jaw' + n] = (-g_('jaw', jaw) if 0 else g_('jaw', jaw), 0, 0)
+        p['head' + n] = (g_('head', head), 0, g_('yaw', yaw) * .4); p['jaw' + n] = (max(g_('jaw', jaw), -20), 0, 0)
     return p
 
 
@@ -239,4 +245,4 @@ dust.go(K, 26, (0, -.2, 0), 20, 1.6, 1.6)
 m.move('summon', 66, K, LIE)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=22, yaw=34, pitch=2, zoom=1.55, shift=(0, -.02)), ao_tint='#8a3a10')
+    m.finish(card=dict(clip='attack', frame=22, yaw=34, pitch=2, zoom=1.55, shift=(0, -.02)), ao_tint='#7a6a9a')

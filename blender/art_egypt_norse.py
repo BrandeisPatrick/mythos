@@ -79,21 +79,21 @@ def ice(color='#8fd4f0', deep='#1d5f94', rough=.12, glow=.12):
 # ------------------------------------------------------------------ Egypt
 @art
 def field_egypt():
-    """House of Two Suns: a small temple cat steps into the beam of the first sun, and the judge painted on the wall behind her opens his eyes."""
+    """House of Two Suns: a small scarab rolls his ball into the beam of the first sun; on the wall behind him stands what he will become, the scarab king."""
     under('egypt', .34)
     camera((-1.5, -5.4, .75), (.15, 0, 2.05), lens=29, focus=(0, -.4, 1.0), f=9, roll=3)
     E = place_of('egypt'); c = Z.Canvas(16, 12, '#ecc88e', 60); x, y = c.x - 8, c.y
-    c.lay('#d8643a', Z.disc(x, y, 3.05, .5, 6.6)); c.lay('#f4b83a', Z.disc(x, y, 2.7, .5, 6.6)); c.lay('#ffd97a', Z.disc(x, y, 2.2, .5, 6.6))
+    c.lay('#d8643a', Z.disc(x, y, 3.05, .1, 6.9)); c.lay('#f4b83a', Z.disc(x, y, 2.7, .1, 6.9)); c.lay('#ffd97a', Z.disc(x, y, 2.2, .1, 6.9))
     for i in range(6):
         for sg in (-1, 1): c.lay(('#c8502c', '#2a3cae')[i % 2], Z.sign(i + 3 * (sg > 0), (x - .4 - sg * 4.6) / .74, (y - 1.8 - i * 1.7) / .74))
     for u in (-5.6, -3.6, 4.4, 6.4): c.lay('#2a3cae', np.abs(x - u) - .05)
     E.leaves(c, 0, 1.0, 16, (E.LAPIS, E.TURQ)); k = Z.Skin(); k.wall((-8, 5), (8, 5), -.05, 12); k.add(Put(), c.material('wall', .85), smooth=False)
-    b = flat(hero('anubrax', 'attack', .75, face=38, size=2.35, glow=6, wear=.5), 4.95, .13); lo, hi = box_of(b); b['root'].location.x += .55 - (lo.x + hi.x) / 2
+    b = flat(hero('khepharon', 'idle', .4, face=0, size=2.0, glow=3, wear=.5), 4.95, .13); lo, hi = box_of(b); b['root'].location.x += .1 - (lo.x + hi.x) / 2
     k = Z.Skin(); prof = [(1.32, 0), (1.36, .5), (1.2, .72), (1.12, 1.2), (1.24, 2.4), (1.22, 4.5), (1.14, 7.2), (1.0, 9.0), (.98, 9.7), (1.06, 10.3), (1.34, 11.4), (1.85, 12.5), (1.98, 12.75), (1.92, 13)]
     for x_, y_, t in ((-4.1, 2.6, .3), (4.5, 1.7, 2.6)): k.turned([(r * .72, h * .72) for r, h in prof], (x_, y_, 0), 48, turn=t)
     k.add(Put(), E.columns(), sharp=60)
     F.terrain(lambda X, Y: .02 + .10 * F.bumps(X, Y, .5, 3) + .012 * np.sin((X * .8 + Y * 1.6 + F.bumps(X, Y, .7, 5) * 2.4) * 9) + .5 * np.exp(-((X + 5) / 2) ** 2) + .35 * np.exp(-((X - 5) / 1.6) ** 2), stone('sand', '#c89a62', '#a87848', .95, .5, .12, cracks=0), (-14, 14), (-6, 6), 220)
-    F.nod(F.stand(hero('bastelle', 'attack', 1.6, face=-32, size=1.5, glow=.8), .72, -.75, .02), 6)
+    F.stand(hero('khepsol', 'idle', .5, face=50, size=1.22, glow=.8), .28, -.8, .02)
     lamp('SUN', (-6, -5, 9), '#ffe2b0', 1.9, to=(0, 2, 1.5), size=.12)
     lamp('SPOT', (-2.2, -1.0, 8.5), '#ffdf9a', 17, to=(.7, -.7, .4), size=.3, angle=19, blend=.7)
     S.key((3.6, -3.8, 2.2), '#86a4ff', 3.0, (.4, -.4, .9), 2); S.key((.5, 2.2, .8), '#ffb85a', 2.5, (.6, 5, 5.2), 1.5)
@@ -104,13 +104,14 @@ def field_egypt():
 
 @art
 def way_egypt():
-    """Sleeper's Curse: his hammer has cracked the seal of the tomb, and what slept behind it climbs up the shaft and turns him to sand."""
+    """Sleeper's Curse: she has broken the seal of the tomb; the mantis that slept behind it rises over her, and she turns to sand from the feet up."""
     under('egypt', .30); E = place_of('egypt')
     camera((-.5, -5.6, 1.15), (.18, 0, 1.55), lens=40, focus=(-.2, -.5, 1.5), f=5, roll=-5); W.frame(.05)
     k = Z.Skin(); k.wall((-7, 3.6), (7, 3.6), -.1, 10); c = Z.Canvas(14, 10, '#7c6484', 50); [c.lay('#4a3f78', Z.sign(i * 3 + j, (c.x - 1 - 2 * i) / .8, (c.y - 1.2 - 2 * j) / .8), .8) for i in range(7) for j in range(5)]; k.add(Put(), c.material('wall', .9), smooth=False)
     m = W.coin('egypt', (-.78, -.55, 1.55), .92, face=26, tilt=-3, spin=-6, glow=.1, colour='#5affe0'); W.breakage(m, (.72, .28), 200, 1.35, .10, 3, 3); W.breakage(m, (.70, .30), 120, .7, .06, 8, 1)
-    h = F.stand(hero('ambolt', 'attack', .50, face=20, size=1.5, glow=.6), 1.02, .15, -.50)
-    P.turned(P.mats_of(h), '#c9a57c', (1.0, 0, 1.02), n=(-.15, 0, -1), soft=.10, rough=.42, edge='#4dffe0', power=2.4, light=1.1, line=.09)
+    h = F.stand(hero('dravenna', 'attack', .62, face=-30, size=1.02, glow=.3), .95, -.1, -.12)
+    P.turned(P.mats_of(h), '#c9a57c', (.95, 0, 1.22), n=(-.15, 0, -1), soft=.10, rough=.42, edge='#4dffe0', power=2.4, light=1.1, line=.09)
+    g = F.stand(hero('mantepher', 'idle', .4, face=14, size=1.22, glow=1), .25, 1.7, .35); F.shape(g, '#0f5a60', '#66ffe0', eyes='#ffffff', eye_power=5, p=1.7, power=.9, fade=(.3, 1.8))
     r = lambda x, y, z: W.on(m, x, y, z)
     sweep([r(.7, .3, .2), (.30, -1.0, 1.35), (1.1, -1.2, .85), (2.0, -.2, 1.0), (1.7, 1.0, 1.7)], [.10, .24, .30, .3, .1], '#1fd8c0', 1.9, '#c8fff2', seed=2)
     sweep([r(.6, -.1, .2), (.2, -1.2, .75), (1.1, -1.2, .30), (2.0, -.4, .50), (1.8, .8, .9)], [.10, .28, .34, .3, .1], '#1fd8c0', 1.7, '#a8ffec', seed=5)
@@ -124,15 +125,15 @@ def way_egypt():
 
 @art
 def sign_egypt():
-    """The Weighing: the judge lets go of the scale. In each bowl the strongest of one side, and both bowls fall."""
+    """The Weighing: the scarab king lets go of the scale. In each bowl the strongest of one side, and both bowls fall."""
     under('egypt', .34); E = place_of('egypt')
     camera((.2, -7.4, 1.5), (.05, 0, 2.55), lens=35, focus=(0, -.6, 2.4), f=6, roll=-3); W.frame(.05)
     F.disc((0, 6.5, 5.6), 3.75, '#e0682c', .75); F.disc((0, 6.4, 5.55), 3.3, '#ffb244', .85)
     k = Z.Skin(); prof = [(1.24, 0), (1.22, 4.5), (1.14, 7.2), (1.0, 9.0), (.98, 9.7), (1.06, 10.3), (1.34, 11.4), (1.85, 12.5), (1.92, 13)]
     for x, t in ((-5.0, .5), (5.0, 2.2)): k.turned([(r * .8, h * .8 - 1) for r, h in prof], (x, 4.2, 0), 40, turn=t, v=[h / 13 for _, h in prof])
     k.add(Put(), E.columns(), sharp=60)
-    b = F.stand(hero('anubrax', 'defend', .9, face=0, size=1.62, glow=2.2), 0, 1.5, -.9)
-    gold = solid('#e8a838', .26, 1.0); dark = solid('#2a3cae', .3); g, q = Geo(), Geo(); A, B = np.array((-2.15, -.7, 3.50)), np.array((2.05, -.7, 3.86)); M = np.array((0, -.7, 4.02))
+    b = F.stand(hero('khepharon', 'idle', .4, face=0, size=1.2, glow=1.6), 0, 1.7, -.85)
+    gold = solid('#e8a838', .26, 1.0); dark = solid('#2a3cae', .3); g, q = Geo(), Geo(); A, B = np.array((-2.15, -.7, 3.86)), np.array((2.05, -.7, 4.22)); M = np.array((0, -.7, 4.42))
     g.tube([A + (-.12, 0, .16), A + (0, 0, .02), A * .55 + M * .45 + (0, 0, .12), M, B * .55 + M * .45 + (0, 0, .12), B + (0, 0, .02), B + (.12, 0, .16)], [.03, .07, .085, .12, .085, .07, .03], 14, 1, 6); q.blob(M, (.17, .17, .17), 1, 0, 12); g.tube([M, M + (0, 0, .5)], [.05, .03], 10)
     bowls = []
     for p, z, tilt in ((A, 1.42, 16), (B, 1.12, -14)):
@@ -141,7 +142,7 @@ def sign_egypt():
         for a in (.4, 2.5, 4.6): e = at((r * math.cos(a), r * math.sin(a), .08)); n = (e + p) / 2 + (.10 * math.sin(a * 3), 0, .05); g.tube([p, n, e], .022, 8, 1, 6)
         bowls.append((c, tilt))
     F.geo(g, gold, True, 50); F.geo(q, dark)
-    l = F.stand(hero('verdorm', 'attack', .6, face=24, size=.50, glow=.6), bowls[0][0][0] + .1, bowls[0][0][1], bowls[0][0][2] - .12); r_ = F.stand(hero('cindermaw', 'attack', .5, face=-24, size=.46, glow=.5), bowls[1][0][0], bowls[1][0][1], bowls[1][0][2] - .12)
+    l = F.stand(hero('hollowmere', 'attack', .8, face=24, size=.52, glow=.3), bowls[0][0][0], bowls[0][0][1], bowls[0][0][2] - .12); r_ = F.stand(hero('cindermaw', 'attack', .5, face=-24, size=.46, glow=.5), bowls[1][0][0], bowls[1][0][1], bowls[1][0][2] - .12)
     for h, (c, t) in ((l, bowls[0]), (r_, bowls[1])): P.turned(P.mats_of(h), '#f0b850', (c[0], c[1], c[2] + .42), n=(0, 0, -1), soft=.10, rough=.4, scale=3, edge='#ffd060', power=5, light=1.5, line=.10)
     for (c, t), s_ in ((bowls[0], 1), (bowls[1], 4)):  # what they were runs out of the bowls as sand
         sweep([c + (0, -.55, .15), c + (.1, -.85, -.35), c + (.0, -.9, -1.5), c + (-.05, -.8, -3)], [.30, .34, .22, .14], '#ffb640', 2.6, '#fff0b8', seed=s_, alpha=.8)

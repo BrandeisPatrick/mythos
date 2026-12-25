@@ -4,6 +4,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
 
+palette('#3352b8', '#141c5a', '#8aa2ea')
+
 ROSE, PALE = '#f59aa8', '#ffe3e4'
 hull = Hull([(-1.72, 1.20, .10, .022, .020, 2.6), (-1.45, 1.175, .165, .042, .032, 2.5), (-1.18, 1.14, .195, .080, .055, 2.3), (-.96, 1.11, .20, .135, .10, 2.1), (-.70, 1.08, .235, .19, .17, 2),
              (-.32, 1.06, .285, .245, .24, 2.05), (.08, 1.06, .275, .235, .24, 2), (.5, 1.07, .205, .19, .17, 2), (.95, 1.09, .125, .125, .10, 2), (1.45, 1.12, .06, .07, .055, 2)], nose=.20)
@@ -13,12 +15,29 @@ m = Shark('gobrilith', 'Gobrilith, Catapult of the Dark Slope', hull, [-.56, -.2
 m.style = dict(yaw=5, tail=11, curve=15, droop=-2.5, lag=.6, gape=17, fins=dict(pec1=1.2, pec2=1.6))
 
 
+LIGHTS = [(-.12, -.62, .026), (.13, -.50, .017), (.20, -.72, .012), (-.20, .08, .020), (-.05, .30, .012), (.17, .22, .028), (.10, .52, .015), (-.12, .62, .022), (.03, .82, .012), (.07, 1.02, .018), (-.05, 1.16, .010)]
+
+
+def deep(t, back):
+    """The back is the deep sea: nearly black at the ridge, and in it a few lights of its own, each with a soft halo. The snout is the lantern it hunts by."""
+    y, seen = t.y, smoothstep(t.n[:, 2], .1, .35) * back
+    t.shade(.80, smoothstep(t.x, .38, .80) * back * smoothstep(y, -1.12, -.80), '#0a1040')
+    for lx, ly, r in LIGHTS:
+        d = np.hypot(t.wx - lx, y - ly)
+        t.light(.55, np.exp(-(d / (r * 2.6)) ** 2) * seen, '#4fd0ff')
+        t.paint('#dffaff', t.soft(r - d) * seen).raise_(.004, t.soft(r - d) * seen)
+    g = smoothstep(-y, 1.10, 1.66)
+    t.paint(t.ramp(g, [(0, ROSE), (.45, '#ffb27a'), (1, '#ffe39a')]), smoothstep(-y, 1.02, 1.30))
+    for c in (1.26, 1.42, 1.56):
+        t.light(.45, np.exp(-((-y - c + .9 * t.wx ** 2) / .014) ** 2) * (t.x > 0), '#fff6d8')
+
+
 def blood(t, back):
     """The rosy glow of the thin skin: on the snout, around the jaws and the gills, and in broad branches along the flank."""
     y, v = t.y, t.x
     g = np.maximum(smoothstep(-y, 1.02, 1.36) * (1 - .55 * smoothstep(v, .5, .95)), .8 * np.exp(-((y + .50) / .20) ** 2) * smoothstep(-v, -.45, .15))
     t.paint(ROSE, g * .92 * back)
-    t.light(.35, np.exp(-((np.abs(t.wx) - .085) / .03) ** 2) * smoothstep(-y, 1.15, 1.3) * back, '#ffe9e6')
+    deep(t, back)
     q = np.zeros(len(y), np.float32)
     for i in range(5):              # vessels: they leave the side line and lean back
         c = -.18 + i * .27
@@ -30,16 +49,16 @@ def blood(t, back):
     t.shade(.55, p * (k > .3) * smoothstep(-y, 1.0, 1.15), '#8a2348')
 
 
-skin = coat(line=lambda y: -.10 + .05 * np.sin(y * 5), wobble=.07, every=.2, low='#8fb0ee', belly=PALE, pattern=blood, gill=dict(y=-.50, step=.046, low=-.46, high=.30, width=.017),
-            mark=dict(at=(0, -.22), size=.28), seam=(-.2, 1.35, .20), eyes=(.185, -.90, 1.17, .034), nose=(-1.06, -.35, .04))
-m.body(skin, fine=.028, coarse=.052, cols=56, up=.07, down=.05, head=-.45, inset=.032)
+skin = coat(line=lambda y: -.10 + .05 * np.sin(y * 5), wobble=.07, every=.2, belly=PALE, pattern=blood, gill=dict(y=-.50, step=.046, low=-.46, high=.30, width=.017),
+            mark=dict(at=(0, -.22), size=.28), seam=(-.2, 1.35, .20), eyes=(*hull.at(-.90, .42)[0], .034), nose=(-1.06, -.35, .04))
+m.body(skin, fine=.028, coarse=.052, cols=56, up=.07, down=.05, head=-.45, inset=.032, chin=.06)
 m.gums(.015, colour='#e8607a')
 m.teeth((15, 14), (.085, .080), wide=.34, thick=.30, lean=.35, hook=.45)
 m.eye(-.90, .42, .036, brow=20, sink=.70)
 
 pec = m.finbones('pec', [(.23, -.14, .98), (.48, .02, .90), (.68, .16, .86)], 'chest')
 rosy = lambda t, e: t.paint(ROSE, smoothstep(t.x + .25 * t.y, .62, 1.0) * .8)
-paddle = dict(top='#3f78d2', dark=BLUE, rays=1, pattern=rosy)
+paddle = dict(top='#3f62c8', dark='#22348c', rays=1, pattern=rosy)
 m.fin('pec', [(.18, -.22, 1.00), (.40, -.14, .94), (.62, .00, .89), (.73, .15, .87)], [(.18, .14, 1.0), (.34, .24, .95), (.52, .29, .90), (.67, .28, .87)], .06, finish_fin(under=PALE, tip=CORAL, tip_at=.86, **paddle), pec, mirror=True)
 d1 = m.finbones('dors', [(0, .16, 1.27), (0, .30, 1.44)], 'chest', '')
 m.fin('dors', [(0, -.02, 1.27), (0, .12, 1.43), (0, .27, 1.53)], [(0, .34, 1.24), (0, .34, 1.36), (0, .38, 1.50)], .055, finish_fin(tip=CORAL, tip_at=.74, **paddle), d1)
