@@ -1,0 +1,203 @@
+"""The locker of the Sports deck: colours, painters (leather, seams with stitches, socks, stripes, numbers, the Kick-off), cleats, gloves, legs and
+the calm effects. It stands on the shapes and the posing kit of cake.py. See sports.md."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cake
+from cake import *
+
+ORANGE, RUST, PEACH, CHALK, INK, DUSK = '#f47b20', '#a8400c', '#ffb163', '#f6efe2', '#1b2440', '#7a2a1c'     # DUSK: the shadow in orange
+STEEL = '#3a4668'
+cake.CHOC, cake.SUGAR = INK, '#ffefb0'                      # eyes(), mask(): floodlight in ink
+
+
+def hide(g, fn):
+    """Matt: leather, knit, bandage."""
+    return g.paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(fn)
+
+
+def cloth_(g, fn):
+    """Satin: rubber, jersey, foam."""
+    return g.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(fn)
+
+
+def shell_(g, fn):
+    """Shiny: helmet, lamp, whistle."""
+    return g.paint('#ffffff').use('bone').surface('smooth').tile('lacquer', plain=True).brush(fn)
+
+
+# ================================================================ painters
+
+def tone(t, low=RUST, mid=ORANGE, top=PEACH, shadow=DUSK, by=None):
+    """The five steps' first two: dark below, light above, hollows richer."""
+    v = t.n[:, 2] if by is None else by
+    t.paint(t.ramp(v, [(-1, low), (0, mid), (.95, top)])).shade(.5, t.hollow, shadow)
+    return t
+
+
+def seam(t, d, s, on=1., thread=CHALK, w=.012, gap=.034, every=.075, shadow=DUSK):
+    """A sewn seam where d (metres across) is 0; s = metres along it. A groove, and a stitch on either side."""
+    t.shade(.35, t.soft(w * 2.6 - np.abs(d), .014) * on, shadow)
+    g = t.soft(w - np.abs(d), .003) * on
+    t.shade(.75, g, shadow).raise_(-.012, g)
+    if thread:
+        k = t.soft(.0085 - np.abs(np.abs(d) - gap), .003) * t.stripes(s, every, .58, soft=.004) * on
+        t.paint(thread, k).raise_(.006, k)
+    return t
+
+
+def laces(t, u, v, n=5, every=.075, wide=.11, thick=.028, on=1., colour=CHALK):
+    """Painted laces: bars across u, one each `every` metres along v, over a middle cord."""
+    k = np.round(v / every)
+    ok = (np.abs(k) <= (n - 1) / 2) * on
+    c = t.soft(thick * .42 - np.abs(u), .003) * t.soft(every * (n + .6) / 2 - np.abs(v), .003) * on
+    b = t.soft(thick / 2 - np.abs(v - k * every), .003) * t.soft(wide - np.abs(u), .004) * ok
+    m = np.maximum(b, c)
+    t.shade(.5, np.maximum(t.soft(thick * .95 - np.abs(v - k * every), .01) * t.soft(wide * 1.15 - np.abs(u), .01) * ok, c), INK)
+    return t.paint(colour, m).raise_(.014, m)
+
+
+DIGIT = {
+    '0': [[(-.3, -.33), (-.3, .33), (-.14, .5), (.14, .5), (.3, .33), (.3, -.33), (.14, -.5), (-.14, -.5), (-.3, -.33)]],
+    '1': [[(-.2, .28), (.05, .5), (.05, -.5)], [(-.2, -.5), (.3, -.5)]],
+    '2': [[(-.3, .33), (-.14, .5), (.14, .5), (.3, .33), (.3, .12), (-.3, -.5), (.32, -.5)]],
+    '3': [[(-.3, .5), (.3, .5), (.02, .1), (.16, .1), (.3, -.05), (.3, -.33), (.14, -.5), (-.14, -.5), (-.3, -.33)]],
+    '4': [[(.14, -.5), (.14, .5), (-.3, -.16), (.34, -.16)]],
+    '5': [[(.3, .5), (-.28, .5), (-.28, .08), (.14, .08), (.3, -.08), (.3, -.33), (.14, -.5), (-.14, -.5), (-.3, -.33)]],
+    '6': [[(.26, .5), (-.05, .5), (-.3, .2), (-.3, -.33), (-.14, -.5), (.14, -.5), (.3, -.33), (.3, -.1), (.14, .06), (-.3, .06)]],
+    '7': [[(-.3, .5), (.32, .5), (-.05, -.5)]],
+    '8': [[(-.14, .04), (-.28, .2), (-.28, .36), (-.14, .5), (.14, .5), (.28, .36), (.28, .2), (.14, .04), (-.14, .04), (-.3, -.12), (-.3, -.34), (-.14, -.5), (.14, -.5), (.3, -.34), (.3, -.12), (.14, .04)]],
+}
+
+
+def seen(t, view):
+    """Coordinates that are right way round for the one who looks: 'front', 'back', 'side' (both), 'top' (for the player behind it)."""
+    x, y, z = t.wx, t.wy, t.wz
+    return {'front': (x, y, z), 'back': (-x, y, z), 'side': (x, y * np.sign(x), z), 'top': (-x, -y, z)}[view]
+
+
+def number(t, txt, at, size=.3, view='back', colour=CHALK, line=INK, on=None):
+    """The deck's one number: at = its middle in the picture plane as the onlooker sees it (seen()), size = its height."""
+    on = seen(t, view) if on is None else on
+    for w, c, h in ((.36, line, .004), (.20, colour, .010)):
+        for i, ch in enumerate(txt):
+            dx = (i - (len(txt) - 1) / 2) * .92
+            for p in DIGIT[ch]:
+                p = (np.array(p) + (dx, 0)) * size + at
+                k = t.line(p, w * size, view, on, res=1)
+                t.paint(c, k).raise_(h * .5, k)
+    return t
+
+
+def kickoff(t, at, size=.14, view='back', on=None, ball=ORANGE):
+    """The sign of the family: two chevrons rise from a ball, on a chalk disc."""
+    on = seen(t, view) if on is None else on
+    a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    c = np.stack([np.cos(a), np.sin(a)], 1)
+    f = lambda p, s=1., d=(0, 0), g=0.: t.shape(np.asarray(p) * s + d, view, on, at, size, 0, res=1, grow=g)
+    t.shade(.4, f(c, 1., g=.014), DUSK).paint(INK, f(c)).paint(CHALK, f(c, .87)).raise_(.006, f(c))
+    for y in (.02, .34):
+        t.paint(INK, f([(-.52, y - .20), (0, y + .20), (.52, y - .20), (.52, y - .02), (0, y + .38), (-.52, y - .02)], .92, (0, -.04)))
+    t.paint(ball, f(c, .24, (0, -.46)))
+    return t
+
+
+def sock(lo, hi, base=CHALK, stripe=ORANGE, at=(.55, .8), under=None):
+    """A ribbed sock on a tube: t.z runs along it (0..length); two stripes at these shares of [lo, hi] of the world's height."""
+    def fn(t):
+        k = (t.wz - lo) / (hi - lo)
+        t.paint(base).shade(.45, smoothstep(k, .75, -.1), '#8a6f8a').light(.25, smoothstep(t.n[:, 2], .2, 1), '#ffffff')
+        r = .5 + .5 * np.cos(np.arctan2(t.y, t.x) * 14)
+        t.shade(.12, r, '#8a6f8a').raise_(-.004, r)
+        for a in at:
+            s = t.soft(.055 * (hi - lo) + .012 - np.abs(t.wz - lo - a * (hi - lo)), .004)
+            t.paint(stripe, s).raise_(.004, s)
+        t.shade(.45, t.hollow, INK)
+    return fn
+
+
+def bandage(lo, hi, base=CHALK):
+    """A boxer's wrap wound round a limb."""
+    def fn(t):
+        t.paint(t.ramp((t.wz - lo) / (hi - lo), [(0, '#cbb9a8'), (.6, base), (1, '#ffffff')]))
+        k = (t.z / .085 + np.arctan2(t.y, t.x) / (2 * np.pi)) % 1
+        t.shade(.5, smoothstep(k, .22, 0), '#8a5a4a').raise_(.010, k).shade(.45, t.hollow, DUSK)
+    return fn
+
+
+def rubber(low='#10162a', mid=INK, top=STEEL):
+    def fn(t):
+        tone(t, low, mid, top, '#0a0e1c')
+    return fn
+
+
+# ================================================================ shapes
+
+def cleat(s=.17, long=1.7, studs=True):
+    """A football boot: ankle at the origin, sole at z = -s."""
+    g = boot(s, long)
+
+    def fn(t):
+        z = t.wz
+        tone(t, '#10162a', INK, STEEL, '#0a0e1c')
+        lo = np.min(z)
+        sole = t.soft(lo + s * .34 - z, .005)
+        t.paint(CHALK, sole).shade(.5, t.stripes(np.arctan2(t.x, -t.y) * s, s * .32, .4) * t.soft(lo + s * .2 - z, .004), INK)
+        b = t.stripes(t.wy + z * .6, s * .55, .36) * t.soft(z - lo - s * .45, .006) * t.soft(lo + s * 1.05 - z, .006) * smoothstep(np.abs(t.n[:, 0]), .3, .6)
+        t.paint(ORANGE, b)
+    return cloth_(g, fn)
+
+
+def quad(m, legs, trunk='hips'):
+    """Bones and pins for legs: {name: [hip, knee, ankle]} of the left side; three bones each, name1..3."""
+    for k, q in legs.items():
+        m.bone(f'{k}1.L', q[0], q[1], trunk)
+        m.bone(f'{k}2.L', q[1], q[2], f'{k}1.L')
+        m.bone(f'{k}3.L', q[2], np.add(q[2], (0, -.18, -q[2][2] * .6)), f'{k}2.L')
+
+
+def plant(m, pose, feet, knees=(.25, -1, 0), toes=10):
+    """Puts the ankles of quad() legs down: feet = {name: (left xyz, right xyz)}; soles flat."""
+    f = lambda a: ((0, 0, 1), (math.sin(math.radians(a)), -math.cos(math.radians(a)), 0))
+    for k, (l, r) in feet.items():
+        pose = P(m, pose, L=l, R=r, out=knees[k] if isinstance(knees, dict) else knees, chain=(f'{k}1', f'{k}2', f'{k}3'), hold=0, **{f'{k}3_L': f(toes), f'{k}3_R': f(-toes)})
+    return pose
+
+
+def pin(m, names):
+    for k in names:
+        for s in 'LR':
+            m.ik(k + s, (f'{k}1.{s}', f'{k}2.{s}', f'{k}3.{s}'))
+
+
+def rod(a, b, r, sides=8):
+    return tube([a, b], [r, r], sides, 1, 'round')
+
+
+# ================================================================ effects
+
+CONFETTI = (ORANGE, CHALK, INK, PEACH)
+
+
+def net(m, bone, at, w=2.2, h=1.7, cells=(9, 7), colour=CHALK):
+    """The ward of the family: a goal springs up. Two posts, a bar, and a net that bellies back."""
+    x0, y0, z0 = at
+    f = lambda u, v: np.array((x0 + (u - .5) * w, y0 + .34 * math.sin(math.pi * u) * math.sin(math.pi * min(v * .9, 1)), z0 + (v - .5) * h))
+    out = []
+    for i in range(cells[0] + 1):
+        u = i / cells[0]
+        out.append(tube([f(u, v) for v in np.linspace(0, 1, 6)], .011, 4, 1, 'none').paint(colour, .55))
+    for j in range(1, cells[1]):
+        v = j / cells[1]
+        out.append(tube([f(u, v) for u in np.linspace(0, 1, 8)], .011, 4, 1, 'none').paint(colour, .55))
+    p = [(-.5, -.5), (-.5, .5), (.5, .5), (.5, -.5)]
+    for a, b in zip(p[:-1], p[1:]):
+        out.append(rod((x0 + a[0] * w, y0, z0 + a[1] * h), (x0 + b[0] * w, y0, z0 + b[1] * h), .05).paint(ORANGE, .95))
+    g = join(out)
+    m.add(g.use('fx'), bone, fx=True)
+
+
+def rings(m, bone, at, rs=((.6, .06, ORANGE), (.85, .035, CHALK)), flat=False):
+    for r, w, c in rs:
+        g = ring(r, w, 44, 8)
+        m.add((g if flat else g.rot(90)).move(*at).paint(c, alpha=.8).use('fx'), bone, fx=True)
