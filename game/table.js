@@ -3,9 +3,7 @@
 import { pt } from './points.js';
 import { stock } from './read.js';
 import { Duel, knit, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
-import { number } from '../viewer/print.js';
-import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, fileOf, titleOf, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
-import { monsterSigns, signs, spellSigns, waySigns } from '../viewer/signs.js';
+import { DECK, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, fileOf, titleOf, monsterCard, paintingOf, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { EFFECTS, effectText } from './effects.js';
 import { createWorld, role } from './world.js';
 import { createLog } from './log.js';
@@ -59,12 +57,12 @@ function worth(e, rest) {
 const spell = (kind, p) => spellOf(kind, names[p]), spellName = (kind, p) => (kind === 'field' ? DECK[names[p]][2] : spell(kind, p).name);
 const spellFace = (kind, p) => spellCard(spell(kind, p), spellName(kind, p), names[p]);
 // Decks with few monsters whose great ones, forms or recipes, wait beside the deck: they show themselves with the greatest of these.
-const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => made(n).at(-1) ?? decks[n]?.at(-1);
+const made = (n) => fused[n]?.filter((c) => c.role === 'form') ?? [], boss_ = (n) => made(n).at(-1) ?? (decks[n]?.at(-1).level < 5 ? fused[n]?.at(-1) : null) ?? decks[n]?.at(-1);
 const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather something, shown beside the name plate
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = pt(now); world.toll(s(p), now, RULES.life, still); }
+function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = pt(now); $('life' + s(p)).parentNode.style.setProperty('--k', Math.max(0, Math.min(1, now / RULES.life)).toFixed(3)); world.toll(s(p), now, RULES.life, still); }
 const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--ft', DECK[deck][1]); }; // a deck's colour, and the letters on it
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
@@ -224,30 +222,30 @@ const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' &
 function tell() {
   const acts = [], add = (name, sign, f, main = !acts.length, price) => { const b = el('button', main ? 'act main' : 'act'); b.dataset.act = name; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--m', `var(--i-${sign})`); if (sign !== 'x') b.append(el('span', '', name)); b.onclick = f; if (price) { const e = el('i', 'price', `${price[1]}`); e.style.setProperty('--m', `var(--i-${price[0]})`); b.append(e); b.setAttribute('aria-label', `${name}, costs ${price[1]} ${price[0] === 'heart' ? 'life' : 'of your monsters'}`); } acts.push(b); }, back = () => { add('Back', 'x', () => { pick = null; draw(); }); acts.at(-1).className = 'act small'; };
   const pulls = () => { if (look.p === ME && mine() && [0, 1, 2, 3, 4].some((z) => d.canPull(z))) add('Turn one', 'turn', () => { look = null; pick = { mode: 'pull' }; draw(); }); }; // the puppets' strings
-  let text = '', big = null, fx = null, head = '', hint = '';
+  let text = '', big = null, head = '', hint = '';
   if (chance) {
-    const c = d.side[ME].back[chance.i], x = spell(c.kind, ME); if (!look) { big = face(c, ME); text = x.text; fx = spellSigns(x, names[ME]); }
+    const c = d.side[ME].back[chance.i], x = spell(c.kind, ME); if (!look) { big = face(c, ME); text = x.text; }
     hint = look ? 'A question is still open.' : `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.', fall: 'Your hero is destroyed.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
     if (look) { add('Back', 'x', () => { look = null; draw(); }); acts.at(-1).className = 'act small'; } // another card is open: first back to the question
     else if (chance.pay) { acts.push(flames(1, 0, 'Give')); add('Back', 'x', () => { chance.pay = false; draw(); }); acts.at(-1).className = 'act small'; }
     else { add('Use', 'spark', () => { if (c.kind === 'deny' && d.side[ME].hand.length > 1) { chance.pay = true; draw(); } else chance.ok(chance.i); }); add('Pass', 'next', () => chance.ok(null), false); }
   }
-  if (pick?.mode === 'pull') { [fx, text] = rule(ME); hint = 'Choose the monster you turn.'; back(); }
+  if (pick?.mode === 'pull') { text = rule(ME); hint = 'Choose the monster you turn.'; back(); }
   else if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (pick?.mode === 'make') {
-    const x = pick.card, can = !!tool(x); big = face(x, ME); [fx, text] = own(x.slug);
+    const x = pick.card, can = !!tool(x); big = face(x, ME); text = own(x.slug);
     hint = can && d.me.field.some((m) => m?.attacked && ['novice', 'form'].includes(d.info(m).role) || m?.attacked && d.info(m).deck === 'Hero') ? 'Your hero has already attacked this turn.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add('Change', 'fuse', () => serve(x), true, priceOf(x.slug)); } back();
   }
   else if (pick?.card) {
     const c = pick.card;
     big = face(c, ME);
     if (c.type === 'spell') {
-      const x = spell(c.kind, ME); text = x.text; fx = spellSigns(x, names[ME]);
+      const x = spell(c.kind, ME); text = x.text;
       if (pick.mode === 'aim') { hint = d.aims(c) ? 'Choose one of your monsters.' : 'Choose what it hits.'; back(); }
       else { if (playable(c) && !x.trap) add('Play', 'spark', () => playSpell(c), true, c.kind === 'smite' && ['heart', `−${x.n}`]); if (settable(c)) add('Set', 'veil', () => act({ a: 'set', id: c.id })); }
     } else {
       const cost = needs(c);
-      [fx, text] = own(c.slug);
+      text = own(c.slug);
       if (pick.mode === 'dock') { hint = 'Choose the machine it snaps onto.'; back(); }
       else if (pick.sure) { hint = 'These two become one.'; add('Fuse', 'fuse', () => act({ a: 'fuse', id: c.id, tributes: pick.give, to: pick.give[0] })); back(); }
       else if (pick.mode === 'tribute') { hint = extra(c) ? 'Choose the two that become one.' : `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length, extra(c) ? 'Fuse' : 'Tribute')); back(); }
@@ -259,25 +257,25 @@ function tell() {
   } else if (pick?.z !== undefined) {
     const z = pick.z, m = d.side[ME].field[z];
     if (m) {
-      [big, fx, text] = body(ME, m);
+      [big, text] = body(ME, m);
       if (mine() && pick.mode) { hint = { pay: 'Choose the card you give for it.', give: 'Choose the monster you give up for it.', aim: 'Choose what it hits.' }[pick.mode]; if (pick.mode !== 'aim') acts.push(flames(1, 0, 'Give')); back(); }
       else if (mine()) {
         const prey = d.canAttack(z) ? d.foe.field.map((f, i) => (f ? i : -1)).filter((i) => i >= 0) : []; // one in the way: straight at it; several: they light up, and one is chosen
         if (d.canAttack(z) && d.direct(z) && !d.flies(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
         if (d.canAttack(z) && d.flies(z)) add('Fly past', 'rise', () => attack(z, null), false);
-        if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'gale', () => act({ a: 'split', z }), false);
+        if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'deck', () => act({ a: 'split', z }), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
         if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length, priceOf(m.slug)); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
       }
     }
   } else if (look) {
-    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); fx = spellSigns(x, names[look.p]); text = x.text; if (c.kind === 'way' && c.up) pulls(); } else [fx, text] = own(c.slug); }
-    else if (look.deck) { big = spellFace('way', look.p); [fx, text] = rule(look.p); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; else pulls(); }
-    else if (d.side[look.p].field[look.z]) { [big, fx, text] = body(look.p, d.side[look.p].field[look.z]); if (mine() && look.p !== ME && d.canPull(look.z)) { const t = look.z; add(d.foe.field[t].pos === 'atk' ? 'To defence' : 'To attack', d.foe.field[t].pos === 'atk' ? 'def' : 'atk', () => act({ a: 'pull', t })); } }
+    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); text = x.text; if (c.kind === 'way' && c.up) pulls(); } else text = own(c.slug); }
+    else if (look.deck) { big = spellFace('way', look.p); text = rule(look.p); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; else pulls(); }
+    else if (d.side[look.p].field[look.z]) { [big, text] = body(look.p, d.side[look.p].field[look.z]); if (mine() && look.p !== ME && d.canPull(look.z)) { const t = look.z; add(d.foe.field[t].pos === 'atk' ? 'To defence' : 'To attack', d.foe.field[t].pos === 'atk' ? 'def' : 'atk', () => act({ a: 'pull', t })); } }
     else look = null;
   }
   const on = !!((pick && pick.mode !== 'away') || look || chance); // upright the card would lie over what is aimed at
-  $('big').replaceChildren(...(big ? [big] : [])); $('fx').replaceChildren(...(fx ? [fx] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('lore').classList.toggle('tale', !!big?.dataset.slug && !EFFECTS[big.dataset.slug]); $('hint').textContent = hint; $('acts').replaceChildren(...acts);
+  $('big').replaceChildren(...(big ? [big] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('lore').classList.toggle('tale', !!big?.dataset.slug && !EFFECTS[big.dataset.slug]); $('hint').textContent = hint; $('acts').replaceChildren(...acts);
   $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); for (const [id, p] of [['low', ME], ['top', 1 - ME]]) $(id).classList.toggle('told', !!look?.deck && look.p === p); /* how many cards he has: told when he is asked */ $('info').classList.toggle('open', on && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); room4();
 }
 // On a phone on its side the card gives way to a long sentence, so that your own life stays in sight.
@@ -288,9 +286,9 @@ function room4() {
   const card = $('big').firstChild, w = card.offsetWidth, k = w / card.offsetHeight; let less = past() * k; if (w - less <= 130) { i.classList.add('tight'); less = past() * k; } i.style.setProperty('--less', `${Math.ceil(less)}px`); // below 130 px a card no longer shows its name: the sentence says it
 }
 // What a deck's own rule does, and a monster on the field with the values it has just now.
-const rule = (p) => [waySigns(names[p], STYLES[names[p]]), STYLES[names[p]].text];
-const own = (slug) => (EFFECTS[slug] ? [monsterSigns(slug), effectText(slug, d.cards[slug].role)] : [null, d.cards[slug].lore.match(/^.*?[.!?](?= |$)/)[0]]); // what this monster does; for a plain one how its story begins
-const body = (p, m) => (p === ME || !m.hidden ? [monsterCard(d.cards[m.slug], d.atk(p, m), d.def(p, m)), ...own(m.slug)] : [cardBack(), null, '']);
+const rule = (p) => STYLES[names[p]].text;
+const own = (slug) => (EFFECTS[slug] ? effectText(slug, d.cards[slug].role) : d.cards[slug].lore.match(/^.*?[.!?](?= |$)/)[0]); // what this monster does; for a plain one how its story begins
+const body = (p, m) => (p === ME || !m.hidden ? [monsterCard(d.cards[m.slug], d.atk(p, m), d.def(p, m)), own(m.slug)] : [cardBack(), '']);
 
 // ------------------------------------------------------------ looking: any card, at any time, also while the other one plays
 // { p, z } a monster, { p, card } a card from the hand, a set card of yours or one from a graveyard, { p, deck: true } a deck's rule.
@@ -433,9 +431,9 @@ const decide = () => new Promise((ok) => { ready_(false); chance = { ...d.ask, i
 let felled = null;
 // Several could come from the deck or the graveyard: one touch chooses who. This question cannot be put away.
 const choosing = () => $('pile').classList.contains('elect');
-const elect = (ids) => new Promise((ok) => { ready_(false);
+const elect = (ids, say) => new Promise((ok) => { ready_(false);
   const q = d.side[ME], l = ids.map((id) => [...q.deck, ...q.grave].find((c) => c.id === id)).filter((c, i, a) => c && a.findIndex((x) => x.slug === c.slug) === i);
-  if (look) see(null); $('log').hidden = true; $('whose').replaceChildren(el('b', '', 'Who comes?')); $('cards').classList.remove('none'); $('pile').style.setProperty('--f', DECK[names[ME]][0]);
+  if (look) see(null); $('log').hidden = true; $('whose').replaceChildren(el('b', '', say)); $('cards').classList.remove('none'); $('pile').style.setProperty('--f', DECK[names[ME]][0]);
   $('cards').replaceChildren(...l.map((c) => { const b = el('button'); b.append(face(c, ME)); b.setAttribute('aria-label', d.cards[c.slug].name); b.onclick = () => { $('pile').classList.remove('elect'); $('pile').hidden = true; ok([null, c.id]); }; return b; }));
   $('pile').classList.add('elect'); $('pile').hidden = false; $('cards').tabIndex = -1; $('cards').focus({ preventScroll: true });
 });
@@ -443,7 +441,7 @@ async function replies(g) {
   while (d.ask && d.winner === null) {
     let ev;
     if (d.ask.p === ME) {
-      const [z, id] = d.ask.when === 'pick' ? (fast ? [null, d.ask.ids[0]] : await elect(d.ask.ids)) : fast ? [reply(d, d.ask)] : await decide(); if (g !== game) return false; if (gone) return lost(gone), false;
+      const [z, id] = d.ask.ids ? (fast ? [null, d.ask.ids[0]] : await elect(d.ask.ids, d.ask.when === 'draft' ? 'Draft one' : 'Who comes?')) : fast ? [reply(d, d.ask)] : await decide(); if (g !== game) return false; if (gone) return lost(gone), false;
       const move = { a: 'answer', z, ...(id === undefined ? {} : { id }) }; ev = d.do({ ...move, p: ME }); link?.send(move, d.check());
     } else { document.body.classList.add('asks'); ev = await theirs(g); document.body.classList.remove('asks'); if (!ev) return false; }
     still(); const shown = show(ev); save(); await shown; if (g !== game) return false;
@@ -465,6 +463,7 @@ async function rival() {
     if (pal) { ev = await theirs(g); if (!ev) return; } else { await pause(380); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d, set.foe === 'full' ? undefined : set.foe === 'easy' ? 6 : 11 + beaten().length); ev = next ? next() : d.finish(); /* each rival of the tour knows one more trick than the last */ }
     const shown = show(ev); save(); await shown; if (g !== game) return;
   }
+  if (d.ask && !(await replies(g))) return; // your own turn may begin with a question: the draft
   if (gone && d.winner === null) return lost(gone);
   busy = false; draw();
 }
@@ -517,7 +516,7 @@ async function play(events) {
       draw(); if (e.kind === 'field') { sound.music(names[e.p]); await on(there(names[e.p])); } else { await wait(450); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
     }
     if (e.e === 'stopped') { draw(); const f = el('div', 'cut'); f.append(spellFace(e.kind, e.p)); await banner(f, 1000); }
-    if (e.e === 'style') { world.relic?.(e.p); const again = told('style', e.p); if (again) { card(slim(e.p, '', waySigns(names[e.p], STYLES[names[e.p]])), 600); await wait(200); } else await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800); }
+    if (e.e === 'style') { world.relic?.(e.p); const again = told('style', e.p); if (again) { card(slim(e.p, STYLES[names[e.p]].name), 600); await wait(200); } else await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800); }
     if (e.e === 'effect') { draw(); if (!fast) world.power(s(e.p), e.z); const large = e.p !== ME && !told(e.slug, e.p); await banner(large ? monsterCard(d.cards[e.slug]) : slim(e.p, d.cards[e.slug].name), large ? 1200 : e.p === ME ? 300 : 500); }
     if (e.e === 'tire') { draw(); for (const b of $('f' + s(e.p)).children) if (+b.dataset.z === e.z) b.classList.add('shrink'); await wait(420); }
     if (e.e === 'drop') { draw(); if (e.own || fast) await wait(220); else await banner(face(e.card, e.p), 600); } // what somebody puts away itself just goes to the graveyard: held up it looked as if it were played
@@ -599,7 +598,7 @@ function struck(p, n) {
 }
 // Whose turn it is: the face of that deck sweeps in from its own side. What a deck's rule does: its emblem and the signs.
 function turnSign(p) { const e = el('div', p === ME ? 'who us' : 'who'), f = $('face' + s(p)).cloneNode(true); f.removeAttribute('id'); dye(e, names[p]); e.append(f, el('span', 'off', p === ME ? 'Your turn' : pal ? 'Your friend’s turn' : 'The rival’s turn')); return e; }
-function styleSign(p) { const e = el('span', 'style'), i = el('i'); i.style.backgroundImage = emblem(names[p]); e.append(i, waySigns(names[p], STYLES[names[p]])); if (p !== ME) for (const w of e.querySelectorAll('.w')) w.textContent = w.textContent.replace(/^Rival\b/, 'You').replace(/\brival\b/, 'your'); return e; } // the other one's rule speaks to you
+function styleSign(p) { const e = el('span', 'style'), i = el('i'); i.style.backgroundImage = emblem(names[p]); e.append(i, el('b', '', STYLES[names[p]].name)); return e; }
 // The seals, large in the middle: how many burn, and what that means.
 function sealSign(p, now, out) {
   const n = STYLES.Myth.sign.n, left = n - now, e = el('div', p !== ME && left < 3 ? 'seals near' : 'seals'), r = el('div');
@@ -685,7 +684,7 @@ function goods() {
   const beasts = [...new Set([...coming(), ...own])].map((x) => d.cards[x]).filter((c) => c?.web), spells = [0, 1].flatMap((p) => [...d.side[p].hand, ...d.side[p].deck].filter((c) => c.type !== 'monster').map((c) => [c.kind, names[p]]));
   for (const c of beasts) l.push({ url: `${BASE}${c.slug}/${c.web}`, mark: c.mark, size: c.bytes ?? 1e6 });
   for (const n of G) { l.push({ url: `assets/grounds/${n}/ground.glb`, size: 1.2e6 }, { url: `assets/grounds/${n}/ground.json`, plain: true, size: 500 }, { url: `assets/grounds/${n}/sky.webp`, pic: true }); }
-  for (const c of beasts) if (c.card) l.push({ url: `${BASE}${c.slug}/${c.card}`, pic: true, size: 9e4 });
+  for (const c of beasts) for (const u of [paintingOf(c), c.card && `${BASE}${c.slug}/${c.card}`]) if (u) l.push({ url: u, pic: true, size: 6e4 });
   for (const [kind, deck] of spells) l.push({ url: drawn(kind, deck) ? artOf(kind, deck) : emblemOf(deck), pic: true });
   for (const n of new Set(names)) l.push({ url: `assets/props/relic_${fileOf(n)}.glb`, plain: true, size: 15e4 }, { url: `assets/graves/${fileOf(n)}.glb`, plain: true, size: 2e5 });
   return l;
@@ -797,7 +796,7 @@ function choose() {
   game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
   $('pile').classList.remove('elect'); sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; if (saved) chosen = saved.names[0]; $('tour').hidden = $('choice').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.keys(decks).map((name) => {
-    const b = el('button', 'pick'); b.dataset.deck = name; b.append(face_(name, b), el('b', '', titleOf(name))); b.onclick = () => { $('choice').hidden = true; take(name); $('play').focus({ preventScroll: true }); };
+    const b = el('button', 'pick'); b.dataset.deck = name; face_(name, b); const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.src = `assets/scenes/tile_${name.toLowerCase()}.webp`; b.append(im, el('b', '', titleOf(name))); b.onclick = () => { $('choice').hidden = true; take(name); $('play').focus({ preventScroll: true }); };
     return b;
   }));
   take(decks[chosen] ? chosen : Object.keys(decks)[0], true); knock(); if (!fast) world.run();
@@ -1083,7 +1082,7 @@ function restore() {
 }
 
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
-cards = (await res.json()).filter((c) => c.web).map(knit); number(cards); world.known(cards);
+cards = (await res.json()).filter((c) => c.web).map(knit); world.known(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra && c.role !== 'token' && c.role !== 'form'); fused[n] = l.filter((c) => c.extra); } }
 window.load?.watch(() => world.progress);
 if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (gone_home() || !restore()) choose(); }

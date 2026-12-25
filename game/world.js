@@ -40,7 +40,7 @@ const pick = (boss) => reader((slope, w) => Math.min(w, (slope ? T.slope : T.ski
 function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
-    const p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    let far = 0, p = null; p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { far = x; if (p) p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; }); p.part = far; // the first report may come at once
     Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);

@@ -43,6 +43,7 @@ try {
         // Read the screen, then click one sensible thing.
         const act = await p.evaluate(() => {
           const q = (x) => document.querySelector(x), go = (e, n) => { e.click(); return n; }, btn = (t) => [...document.querySelectorAll('#acts button')].find((x) => x.dataset.act === t);
+          const offer = document.querySelector('#pile.elect:not([hidden]) #cards button'); if (offer) { offer.click(); return 'draft'; }
           const own = [...document.querySelectorAll('#f0 button')], aim = [...document.querySelectorAll('#f1 .aim')];
           const give = document.querySelector('#hand .give:not([aria-pressed=true])'); if (give) return go(give, 'give'); // paid with a card, or more than six in the hand
           const hit = !btn('Attack') && document.querySelector('#acts [data-act=Back]') && document.querySelector('#f1 .aim,#b1 .aim,.beside.aim'); if (hit) return go(hit, 'hit');

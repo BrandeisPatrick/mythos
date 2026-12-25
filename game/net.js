@@ -11,7 +11,7 @@
 // With ?net=local two tabs of one browser talk without the internet, for tests.
 import { STYLES } from './rules.js';
 
-export let VERSION = 33; // raise it whenever old and new pages could no longer play together
+export let VERSION = 34; // raise it whenever old and new pages could no longer play together
 // Cards, effects and decks belong to it by themselves: two pages with different ones would soon see two different duels.
 export function mark(...data) { let h = 7; for (const c of JSON.stringify(data)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; VERSION = `${parseInt(VERSION, 10)}-${(h >>> 0).toString(36)}`; return VERSION; }
 export const ACTIONS = new Set(['summon', 'play', 'attack', 'turn', 'set', 'fuse', 'power', 'pull', 'dock', 'split', 'answer', 'finish', 'resign', 'again']); // those of Duel.do, giving up, and the wish for a rematch

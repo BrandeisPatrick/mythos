@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { serve, browser } from './sheet.mjs';
 
-const root = path.resolve(import.meta.dirname, '..'), o = { out: 'build/ui', sizes: '844x390,390x844,1024x768,1440x900', only: '', deck: 'Dragon', foe: 'Fish', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) };
+const root = path.resolve(import.meta.dirname, '..'), o = { out: 'build/ui', sizes: '844x390,390x844,1024x768,1440x900', only: '', deck: 'Dragon', foe: 'Fish', skin: '', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) };
 const s = await serve(), b = await browser(), errs = [], only = o.only ? o.only.split(',') : null; fs.mkdirSync(path.join(root, o.out), { recursive: true });
 for (const size of o.sizes.split(',')) {
   const [w, h] = size.split('x').map(Number), phone = Math.min(w, h) < 600;
@@ -12,6 +12,7 @@ for (const size of o.sizes.split(',')) {
   p.on('pageerror', (e) => errs.push(`${size} ${e.message}`));
   await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
   await p.addInitScript(() => { localStorage['mythos-cam'] ??= 'board'; localStorage['mythos-gfx'] ??= 'low'; });
+  if (o.skin) await p.addInitScript((k) => addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.skin = k; }), o.skin);
   const want = (n) => !only || only.includes(n), shot = async (n, ms = 350) => { if (!want(n)) return; await p.waitForTimeout(ms); await p.screenshot({ path: path.join(root, o.out, `${size}_${n}.jpg`), type: 'jpeg', quality: 82 }); console.log(size, n); };
   const load = async (q = '') => { if (/index/.test(p.url())) await p.evaluate(() => { location.hash = ''; }); await p.goto(`${s.url}/index.html${q}`); await p.reload(); await p.waitForFunction(() => window.game && window.load?.over !== false); };
   const show = (id, yes) => p.evaluate(([id, yes]) => { document.getElementById(id).hidden = !yes; }, [id, yes]);
@@ -28,7 +29,7 @@ for (const size of o.sizes.split(',')) {
     await p.evaluate(([a, f]) => game.begin(a, f, 5, 0, true), [o.deck, o.foe]);
     if (phone && w < h) { if (await p.isVisible('#tilt')) { await shot('tilt'); await p.click('#upright'); } }
     if (want('vs')) await shot('vs', 900);
-    await p.evaluate(([a, f]) => { document.getElementById('ready').click(); game.begin(a, f, 5, 0); }, [o.deck, o.foe]); if (await p.isVisible('#upright')) await p.click('#upright');
+    await p.evaluate(([a, f]) => { document.getElementById('meet').hidden = true; game.begin(a, f, 5, 0); }, [o.deck, o.foe]); if (await p.isVisible('#upright')) await p.click('#upright');
     await p.evaluate((names) => { // a table in the middle of a duel
       const d = game.d, by = (n) => Object.values(d.cards).filter((c) => c.deck === n && !c.extra).sort((x, y) => x.level - y.level), m = (c, x) => ({ id: 900 + Math.random(), slug: c.slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...x }), [A, B] = names.map(by);
       const mine = A, foe = B; d.turn = 5; d.player = 0; d.side[0].field = [null, m(mine[1]), m(mine.at(-1)), null, null]; d.side[1].field = [null, m(foe[2]), m(foe.at(-2)), m(foe[0], { pos: 'def', hidden: true }), null]; d.side[1].life = 5200; d.side[0].life = 6700;

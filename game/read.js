@@ -12,7 +12,7 @@ async function markOf(b) { const head = new TextEncoder().encode(`blob ${b.byteL
 // Two that ask for the same file at the same time share one download.
 const shelf = new Map(), underway = new Map(); // shelf: what stock() brought and the device could not keep for itself
 export async function grab(url, o = {}) {
-  const have = shelf.get(url); if (have) { o.part?.(1); return have.slice(0); }
+  const have = shelf.get(url); if (have) { await null; o.part?.(1); return have.slice(0); } // never at once: whoever asks may still be writing down what it gets back
   const other = underway.get(url); if (other) { if (o.part) other.tell.add(o.part); try { const b = await other.p; o.part?.(1); return b.slice(0); } catch (e) { if (o.signal?.aborted) throw e; } } // it was given up by whoever began it: then on its own
   const tell = new Set(o.part ? [o.part] : []), me = { tell, p: bring(url, { ...o, part: (x) => { for (const f of tell) f(x); } }) }; underway.set(url, me); me.p.catch(() => {});
   try { return await me.p; } finally { if (underway.get(url) === me) underway.delete(url); }
