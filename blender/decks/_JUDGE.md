@@ -71,6 +71,7 @@ No eyes, no eye slits, no mouth, no legs, no arms on ships, cars, tanks, clocks,
 **Card picture:** the whole monster is in it with a small margin. Buildings show their whole foot; nothing touches the edge of the picture.
 
 ## How the judge works
+**Third blind test (40 designs, learned from 81 others): 33 and 32 of 40 right, ranking 0.79.** "Always cool" gives 27, knowing only the deck gives 30 with the same ranking. So the judge finds weak decks, but inside one deck it is hardly better than a guess. It may sort out clear failures; **between two drafts of one monster the owner decides.**
 On old monsters the trained judges were 76 % right, on the 18 new designs only 10 of 18, no better than a coin: they trusted dragons and knights too much and things without a face too little. On the second blind test (17 designs) they ranked 3 out of 4 pairs correctly, but still liked plain animals and blocky machines too much. **So the owner's taps decide.** Show drafts early, two at a time.
 
 ## This round: two drafts each, the owner picks, then we build
