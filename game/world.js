@@ -14,7 +14,7 @@ import { createGraves } from './graves.js';
 import { createProps, DEEDS } from './props.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 import { quicken } from './life.js';
-import { surface, surfaceKey, work, gleams, loadDetail } from './surface.js';
+import { surface, surfaceKey, work, broad, UNFILM, loadDetail } from './surface.js';
 import { TIERS, STEPS, LAST, plan, firstTier, trial, learn, createPilot } from './tier.js';
 import { reader, grab, join, raw, tidy } from './read.js';
 import { rig, move, dash } from './motion.js'; import { createStory } from './story.js';
@@ -45,7 +45,7 @@ function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   }
   return files.get(card.slug);
 }
-async function open_(b, card) { const g = await loaders[card.level >= 7 ? 1 : 0].parseAsync(b, ''); await Promise.all([far(g), shrink(g, card)]); return join(g, T.lean); }
+async function open_(b, card) { const g = await loaders[card.level >= 7 ? 1 : 0].parseAsync(b, ''); await Promise.all([far(g), shrink(g, card)]); join(g, T.lean); broad(g.scene); return g; }
 // A decoded picture is needed only until the graphics card has it: then its memory goes back (four to nine megabytes each).
 const pictures_ = (scene) => { const l = new Map(); scene.traverse((o) => { for (const k of ['map', 'normalMap', 'emissiveMap']) { const t = o.material?.[k]; if (t?.image?.close) l.has(t.image) ? l.get(t.image).add(t) : l.set(t.image, new Set([t])); } }); return l; };
 function onceUp(scene) { for (const [image, all] of pictures_(scene)) for (const t of all) t.onUpdate = () => { t.onUpdate = null; all.delete(t); if (!all.size) image.close(); }; }
@@ -57,8 +57,8 @@ async function far(g) {
     q.setIndex(new THREE.BufferAttribute(all, 1)); q.userData.lists = [[0, a.length], [a.length, b.length]]; q.setDrawRange(0, a.length);
   } catch {} }));
 }
-const pickBody = (o, u) => { const l = o.geometry.userData.lists; if (!l) return;
-  o.onBeforeRender = () => o.geometry.setDrawRange(...l[u.far ? 1 : 0]); o.onBeforeShadow = () => o.geometry.setDrawRange(...l[1]);
+const pickBody = (o, u, far = 1) => { const l = o.geometry.userData.lists; if (!l) return; // far 2: the still lighter one of the ink (surface.js, broad)
+  o.onBeforeRender = () => o.geometry.setDrawRange(...l[u.far ? far : 0]); o.onBeforeShadow = () => o.geometry.setDrawRange(...(l[2] ?? l[1]));
 };
 // The graphics card has forgotten everything, as phones do to a page in the background: the pictures are read once more, for the same bodies.
 async function recall(slug, p) {
@@ -81,19 +81,21 @@ const NOISE = `float h3(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += do
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 // Drawn like an animated film: light falls in a clear step, not in a slow grey fade; shadows keep their colour; a bright edge towards the light (surface.js); a fine line of ink outside.
-const tone = { uKey: { value: new THREE.Color('#fff') }, uShade: { value: new THREE.Color('#556') } }; // light and shadow of the ground, set in setGround
+const tone = { uLit: { value: new THREE.Color('#fff') }, uDusk: { value: new THREE.Color('#ccd') }, uBack: { value: new THREE.Color('#fff') }, uEven: { value: 1 }, uWhite: { value: 0.75 } }; // light and shadow of the ground, set in setGround
 const pixel = { value: new THREE.Vector2() }; // the width of the ink line, in clip space
 function ink(o, u) {
-  const src = o.material, line = new THREE.SkinnedMesh(o.geometry, new THREE.MeshBasicMaterial({ map: src.map, vertexColors: src.vertexColors, color: new THREE.Color('#3a2c40').multiplyScalar(0.55), side: THREE.BackSide, polygonOffsetFactor: 1.5, polygonOffsetUnits: 6 })); // set back for the far body: its fins and wings lie less exactly, and the ink would shine through; cloaks are kept exact (tools/web.mjs)
+  const src = o.material, painted = !!o.geometry.userData.paint, line = new THREE.SkinnedMesh(o.geometry, new THREE.MeshBasicMaterial({ map: src.map, vertexColors: src.vertexColors, side: THREE.BackSide, polygonOffsetFactor: 1.5, polygonOffsetUnits: 6 })); // set back for the far body: its fins and wings lie less exactly, and the ink would shine through; cloaks are kept exact (tools/web.mjs)
   line.material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u, { uPixel: pixel });
-    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt; uniform vec2 uPixel; uniform float uEdge;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
-      vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1. + .07 / length(mvPosition.xyz)), 1.); /* a little behind the surface: a single sheet seen from its back keeps its colour */ vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * (1. + 1.7 * uEdge) * min(gl_Position.w, 16.) * min(length(transformedNormal) * 40., 1.);`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall, uFade, uEdge, uDim; uniform vec3 uGlow;\n${NOISE}\nvoid main() { ${THIN}
+    Object.assign(s.uniforms, u, { uPixel: pixel, uEven: tone.uEven });
+    s.vertexShader = s.vertexShader.replace('void main() {', `varying vec3 vAt; uniform vec2 uPixel; uniform float uEdge; attribute vec4 aLine; ${painted ? 'attribute vec4 color;' : ''}\nvoid main() {`).replace('#include <beginnormal_vertex>', 'vec3 objectNormal = -aLine.xyz; // three turns the normals of a back side inwards: turned once more they point out').replace('#include <project_vertex>', `#include <project_vertex>
+      vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; float away = length(mvPosition.xyz); gl_Position = projectionMatrix * vec4(mvPosition.xyz * (1. + (.05 + .006 * away) / away), 1.); // a little behind the surface: no line in small gaps, and a single sheet seen from its back keeps its colour
+      vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; float thick = clamp(sqrt(9. / away), .72, 1.15) * ${painted ? 'mix(.25, 1., smoothstep(.2, .6, color.r))' : '1.'}; // as wide on the screen near as far, only at the size of the table finer; it runs out in hollows
+      gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * thick * (1. + .8 * uEdge) * gl_Position.w * min(length(transformedNormal) * 40., 1.);`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall, uFade, uEdge, uDim; uniform vec3 uGlow;\n${NOISE}\n${UNFILM}\nvoid main() { ${THIN}
       if (uGone > 0. && uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`)
-      .replace('#include <color_fragment>', TAME).replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight * (1. - .5 * uDim), uGlow * 2.2 + .12, uEdge);\n#include <opaque_fragment>');
+      .replace('#include <color_fragment>', TAME + '\ndiffuseColor.rgb = unfilm(rich(diffuseColor.rgb, 1.3) * vec3(.075, .045, .08) + vec3(.004, .0025, .008)); // the ink takes the colour of what it surrounds').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight * (1. - .5 * uDim), uGlow * 2.2 + .12, uEdge);\n#include <opaque_fragment>');
   };
-  line.material.customProgramCacheKey = () => 'ink';
+  line.material.customProgramCacheKey = () => `ink${+painted}`;
   line.bind(o.skeleton, o.bindMatrix); line.frustumCulled = false; line.userData.ink = true; o.add(line); line.position.set(0, 0, 0);
   return line;
 }
@@ -156,7 +158,6 @@ vSide = mvPosition.xyz;
       float ash = -1.; if (uGone > 0.) { ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3); if (ash > 0.) discard; }`)
       .replace('#include <color_fragment>', TAME + (kind === 'glow' || kind === 'face' ? '\nif (uWrap > 0.) diffuseColor.rgb = vec3(1., .55, .16) * max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));' : `\n${BOUND}`)).replace('#include <opaque_fragment>', `
       ${kind === 'glow' ? '' : 'float rim = pow(1. - clamp(dot(normalize(vViewPosition), nonPerturbedNormal), 0., 1.), 3.); outgoingLight += uGlow * rim * .16;'}
-      ${kind === 'glow' ? '' : `float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (lit > .6) outgoingLight *= (.6 + ${gleams(kind) ? '.75' : '.32'} * (1. - exp(-(lit - .6) * 1.5))) / lit; // pale bodies keep their shape`}
       ${kind === 'glow' ? '' : `if (uWrap > 0.) { ${kind === 'face' ? '' : 'float bare = wound(vBody, uTall).a; outgoingLight *= 1. - .72 * bare; outgoingLight += vec3(1., .42, .08) * smoothstep(.8, 1., bare) * (.07 + .05 * sin(uTime * 1.7 + vBody.y * 2.));'} outgoingLight += vec3(1., .5, .14) * rim * .3; }`}
       ${live ? ALIVE.replace('uPower > .004', 'uPower > .004 && uWrap < .5') : ''}
       outgoingLight = mix(outgoingLight, vec3(1.6), uFlash); if (uDim > 0.) { float grey = dot(outgoingLight, vec3(.3, .59, .11)); outgoingLight = mix(outgoingLight, mix(vec3(grey), outgoingLight, .7) * .5, uDim); } // who only looks on stands in the half-dark
@@ -172,7 +173,7 @@ async function raise(card) {
   const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uEdge: { value: 0 }, uDim: { value: 0 }, uInk: { value: 0 }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k }, uEl: { value: ELEMENTS.indexOf(element(card)) }, uWrap: { value: 0 } }, el = element(card);
   const parts = [], lines = [], bones_ = new Map(), own = []; body.traverse((o) => { if (o.isMesh) parts.push(o); }); gltf.scene.traverse((o) => { if (o.isMesh) own.push(o); });
   parts.forEach((o, i) => { const s = own[i].skeleton; if (!s) return; if (bones_.has(s)) o.bind(bones_.get(s), o.bindMatrix); else bones_.set(s, o.skeleton); }); // the copy gives every part bones of its own: once is enough
-  const dark = shade(u); const which = { far: false }, worn = gltf.worn; for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark, card.slug); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = (which.far || gltf.lean) && !worn; })(l.onBeforeRender); lines.push(l); } }
+  const dark = shade(u); const which = { far: false }, worn = gltf.worn; for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark, card.slug); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which, 2); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = (which.far || gltf.lean) && !worn; })(l.onBeforeRender); lines.push(l); } }
   body.scale.setScalar(k); root.add(body);
   const mixer = new THREE.AnimationMixer(body), ward = gltf.ward ??= guarded(gltf, card), clips = Object.fromEntries([...gltf.animations, ...(ward ? [ward] : [])].map((c) => [c.name, mixer.clipAction(c)]));
   const m = { root, mixer, clips, card, lines, which, parts, dark, whole: false, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k, bend: null };
@@ -330,6 +331,10 @@ export function createWorld(canvas) {
     const at = o.geometry.attributes.position, v = V(), back = o.matrixWorld.clone().invert();
     for (let i = 0; i < at.count; i++) { v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); if (v.z > 8.3 && v.z < 13.2 && Math.abs(v.x) < 10 && v.y > 0.1) { v.y = 0.1 + (v.y - 0.1) * 0.12; v.applyMatrix4(back); at.setXYZ(i, v.x, v.y, v.z); } }
   }
+  // The scenery steps back a little behind the drawn bodies: colours and fine drawing softer.
+  function quiet(m) { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+      vec4 sampledDiffuseColor = texture2D(map, vMapUv, .5); sampledDiffuseColor.rgb = mix(vec3(dot(sampledDiffuseColor.rgb, vec3(.3, .59, .11))), sampledDiffuseColor.rgb, .84); diffuseColor *= sampledDiffuseColor;
+    #endif`); }; m.customProgramCacheKey = () => 'quiet'; }
   async function build(name) {
     const dir = `assets/grounds/${name}/`, info = await (await fetch(`${dir}ground.json`)).json(), root = new THREE.Group();
     const [gltf, sky] = await Promise.all([grab(`${dir}ground.glb`, { size: info.bytes, part: (x) => stage__('ground', x * 0.9) }).then((b) => soil.parseAsync(b, dir)), pictures.loadAsync(`${dir}sky.webp`)]);
@@ -338,7 +343,7 @@ export function createWorld(canvas) {
       if (!o.isMesh) return;
       const s = o.material, map = s.emissiveMap ?? s.map; if (map) { map.anisotropy = T.sharpen; map.colorSpace = THREE.SRGBColorSpace; }
       o.material = new THREE.MeshBasicMaterial({ map, color: map ? '#fff' : s.color, transparent: s.transparent || s.alphaTest > 0, alphaTest: s.alphaTest, side: s.side });
-      o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
+      o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true; quiet(o.material);
     });
     if (!info.low && !FLAT.has(name)) { gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh) clearFront(o); }); }
     root.add(gltf.scene); const live = quicken(gltf.scene, info);
@@ -364,7 +369,10 @@ export function createWorld(canvas) {
     sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = (i.sun?.power ?? 3) * lerp(1, 0.7, g.light); sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
     fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
     dark.material.opacity = i.shadow ?? 0.55; dark.material.color.set(i.shade ?? '#000'); renderer.toneMappingExposure = (i.exposure ?? 1) * lerp(1.3, 1, g.light); lamp.intensity = i.lamp ?? lerp(1.7, 0.45, g.light);
-    const even = 1 / renderer.toneMappingExposure; tone.uKey.value.set(i.sun?.color ?? '#fff').lerp(new THREE.Color('#fff'), 0.62).multiplyScalar(0.84 * even); tone.uShade.value.set(i.fill?.[0] ?? '#ccd').lerp(new THREE.Color('#8a86c8'), 0.5).multiplyScalar(0.46 * even);
+    { // the light on the bodies, as the screen shall show it: a clear light with a breath of the sun, a dusk with the hue of the sky, and what comes from behind
+      const W = new THREE.Color('#fff'), full = (c) => c.multiplyScalar(1 / Math.max(c.r, c.g, c.b, 0.01)), sky = new THREE.Color(i.fill?.[0] ?? '#ccd');
+      tone.uEven.value = 1 / renderer.toneMappingExposure; { const x = 0.88 / 0.6 * renderer.toneMappingExposure; tone.uWhite.value = (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.432951) + 0.238081); } tone.uLit.value.copy(full(new THREE.Color(i.sun?.color ?? '#fff'))).lerp(W, 0.7).multiplyScalar(lerp(0.95, 1, g.light)); tone.uDusk.value.copy(full(sky.clone().lerp(new THREE.Color('#a9a6e6'), 0.5))).lerp(W, 0.35); tone.uBack.value.copy(full(sky)).lerp(W, 0.55);
+    }
     specks(i.specks);
     if (veil) { if (on) tween(0.7, (t) => { veil = 1 - t; }); else veil = 0; }
   }
@@ -816,7 +824,7 @@ export function createWorld(canvas) {
   function resize(margins = safe) {
     safe = margins; W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
     scale(); awake();
-    pixel.value.set(2 / W, 2 / H).multiplyScalar(small ? 0.08 : 0.115);
+    pixel.value.set(2 / W, 2 / H).multiplyScalar(small ? 1.3 : 1.6);
     camera.aspect = W / H; camera.fov = cam.fov = want.fov = lens = W < H ? 38 : 32; camera.updateProjectionMatrix();
     const tall = W < H; sit();
     if (mode === 'board') home(true); else if (mode === 'show') aim(true);
@@ -1254,7 +1262,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (const o of warmth.flat()) if (o) { const a = o.on && mode === 'board' ? 0.27 + 0.07 * Math.sin(clock * 2.2) : 0; o.material.opacity += (a - o.material.opacity) * Math.min(1, dt * 4); o.visible = o.material.opacity > 0.01; }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.top.shine(0.35 * x.o.halo.opacity); }
     marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; if (mode === 'show' && view) sway();
-    if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
+    if (T.tier === 'weak') { const l = field.flat().filter((s) => s?.m), yes = mode !== 'board' || l.length < 8; for (const s of l) for (const x of s.m.lines) x.visible = yes; } // a full table is too much for a weak phone: then without ink
     const f = calm ? 1 : 1 - Math.exp(-want.quick * wall); if (want.follow) want.look.copy(want.follow()); { const g = calm ? 1 : 1 - Math.exp(-2 * want.quick * wall); ease_.pos.lerp(want.pos, g); ease_.look.lerp(want.look, g); cam.pos.lerp(ease_.pos, g); cam.look.lerp(want.follow ? want.look : ease_.look, want.follow ? 1 - Math.exp(-14 * dt) : g); } cam.roll += (want.roll - cam.roll) * f; cam.fov += (want.fov - cam.fov) * f; if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } cam.shake *= Math.exp(-7 * wall); cam.kick.multiplyScalar(Math.exp(-9 * wall));
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
     camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 47) * Math.min(cam.shake, 0.045), Math.cos(real * 59) * Math.min(cam.shake, 0.045), 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
