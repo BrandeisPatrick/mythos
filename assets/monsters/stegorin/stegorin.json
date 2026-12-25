@@ -11,14 +11,14 @@
   "accent": "#e0801e",
   "range": "melee",
   "reach": 3.0,
-  "lore": "Every plate on his back keeps the colour of one evening. Armies have read them from below, and gone home by the longer road.",
+  "lore": "His plates are older than the ridge: in each of them a fern still stands as on the morning when the resin closed over it. Armies have read them from below, and gone home by the longer road.",
   "model": "stegorin.glb",
   "art": "stegorin_art.png",
-  "tris": 40128,
+  "tris": 37758,
   "bones": 34,
   "size": [
     1.14,
-    4.08,
+    4.07,
     1.76
   ],
   "min": [

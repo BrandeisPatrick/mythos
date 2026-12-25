@@ -11,8 +11,8 @@
 | Accent, 10 % | turquoise `#25b5a8`, carnelian `#d24a26` |
 | Materials | `bone` = polished stone and inlay, linen and papyrus painted matt, `gem` and light only in eyes and sun |
 
-**Sign of the family:** the broad collar behind the head: gold cord, a band of lapis, one of turquoise, one of carnelian, then drops. The same three bands, always in this order, return small on the legs.
-**Face:** a shield of lapis with a golden mask, long kohl eyes with gold irises, a small sun on the brow, gold lines over the skull so that the back of the head is drawn too. Only the king wears a human death mask.
+**Sign of the family:** the broad collar behind the head: gold cord, a band of lapis, one of turquoise, one of carnelian, then drops. The same three bands, always in this order, return small where a body has room for them; legs stay plain lapis with one broad gold cuff and a gold claw, stripes are kept for one place on each insect.
+**Face:** a shield of lapis with a golden mask, long kohl eyes with gold irises, a small sun on the brow, gold lines over the skull so that the back of the head is drawn too. Each species has its own shape: the mantis a narrow triangle, the locust long, the wasp with jaws, the dragonfly with round eyes, the moth short and round. Only the king wears a human death mask.
 **Movement:** calm, one clear blow, then stillness. **Effects:** low waves and ribbons of sand, rings of soft sunlight, round grains. No flashes.
 **Rank:** small = body and collar; medium = and wings or a weapon grown from the body; boss = and one unique big form (a book of four wings; horns with the sun, mask and mantle).
 

@@ -13,21 +13,21 @@
   "range": "melee",
   "model": "driftara.glb",
   "art": "driftara_art.png",
-  "tris": 28934,
+  "tris": 30038,
   "bones": 64,
   "size": [
     4.23,
-    4.62,
-    2.05
+    4.53,
+    2.07
   ],
   "min": [
-    -2.12,
-    -2.27,
-    0.23
+    -2.08,
+    -2.35,
+    0.22
   ],
   "max": [
-    2.12,
-    2.34,
+    2.14,
+    2.18,
     2.29
   ],
   "clips": {
@@ -53,5 +53,12 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time"
+  ]
 }

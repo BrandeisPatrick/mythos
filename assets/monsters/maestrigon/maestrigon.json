@@ -12,20 +12,20 @@
   "lore": "The last master of the travelling stage left his gloves, his mask and his mantle on a nail. In the morning they had gone, and the theatre with them.",
   "model": "maestrigon.glb",
   "art": "maestrigon_art.png",
-  "tris": 49826,
-  "bones": 53,
+  "tris": 45770,
+  "bones": 49,
   "size": [
-    4.26,
-    2.87,
+    4.12,
+    3.09,
     4.25
   ],
   "min": [
     -2.06,
-    -1.81,
+    -2.03,
     0.18
   ],
   "max": [
-    2.2,
+    2.06,
     1.06,
     4.43
   ],

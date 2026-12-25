@@ -1,0 +1,58 @@
+{
+  "slug": "tholodon",
+  "name": "Tholodon, Bearer of the Round Temple",
+  "deck": "Myth",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Rock",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2100,
+  "accent": "#ffd76a",
+  "range": "melee",
+  "reach": 2.8,
+  "lore": "Pilgrims set out every spring to find the little round temple on the hill. The hill is never the same one, but there are always footprints, and at the end of them the door is always open.",
+  "model": "tholodon.glb",
+  "art": "tholodon_art.png",
+  "tris": 23406,
+  "bones": 34,
+  "size": [
+    1.47,
+    2.37,
+    2.06
+  ],
+  "min": [
+    -0.74,
+    -1.36,
+    -0.01
+  ],
+  "max": [
+    0.74,
+    1.0,
+    2.06
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.367
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

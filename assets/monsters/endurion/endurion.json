@@ -12,7 +12,7 @@
   "accent": "#c6e61e",
   "model": "endurion.glb",
   "art": "endurion_art.png",
-  "tris": 27998,
+  "tris": 29102,
   "bones": 70,
   "size": [
     4.43,
@@ -52,5 +52,12 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time"
+  ]
 }
