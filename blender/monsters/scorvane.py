@@ -819,8 +819,8 @@ m = Figure('scorvane', 'Scorvane, Cliff Drake', deck='Dragon', role='small', att
                 'It let them finish the roof before it stood up.')
 _BONES = m.bones
 RED, RED2, RED3 = '#a81f27', '#c8302c', '#5e0f1c'              # crimson hide
-HORN, HORN2, HORN3 = '#bd2529', '#e04a38', '#5a0f1a'           # the red horn of crest and plates
-RIM, RIM2 = '#e9b48c', '#a4584a'                               # worn horn at the edges
+HORN, HORN2, HORN3 = '#a01a22', '#cc3329', '#430a14'           # the red horn of crest and plates
+RIM, RIM2 = '#cf9248', '#7a3420'                               # worn horn at the edges
 BELLY, BELLY2 = '#d99a78', '#a85a4a'
 AMB, AMB2, AMB3 = '#ffa51e', '#ffe08a', '#e0560f'
 CLAW, CLAW2, INK = '#4a2a2c', '#e8cdb4', '#1c0b10'
@@ -930,9 +930,9 @@ def horn_paint(crack=None, r0=.80):
         c = lay(c, HORN3, .85 * smoothstep(-q[:, 1], .15, 1.0))
         for x in (.62, .74):
             c = lay(c, HORN3, .75 * edge(.011 - np.abs(r - x), .006))
-        c = lay(c, ramp(r, (.90, RIM2), (.94, RIM), (1, RIM)), edge(r - .92, .006))
+        c = lay(c, ramp(r, (.935, RIM2), (.965, RIM), (1, '#e6b468')), edge(r - .945, .005))
         if crack:                                               # the inner side: calm wine red, ribs that fan out from the neck
-            i = ramp(r, (0, '#a8282e'), (.8, '#c83c3a'), (.93, RIM2), (1, RIM))
+            i = ramp(r, (0, '#a8282e'), (.8, '#c83c3a'), (.95, RIM2), (1, RIM))
             f = p[:, 0] / (.42 + .30 * np.clip(q[:, 1], -1, 1))
             for x in (-.72, -.36, 0, .36, .72):
                 i = lay(i, '#ec7058', edge(.030 - np.abs(f - x), .012) * edge(.88 - r, .02))
@@ -1093,7 +1093,7 @@ crack('tier2', [(-.505, .48), (-.545, .56), (-.53, .66), (-.56, .72)], .014, 2)
 for q in (1, -1):                                                # and it shines through behind
     crack('tier2', [(q * .17, .50), (q * .30, .60), (q * .23, .72), (q * .33, .82), (q * .29, .93)], .019, 2, True)
 
-horn_c = lambda p, q: ramp(q[:, 2], (0, HORN3), (.30, HORN), (.62, HORN2), (.84, RIM), (1, '#fbe6cc'))
+horn_c = lambda p, q: ramp(q[:, 2], (0, HORN3), (.30, HORN), (.58, HORN2), (.80, '#e0a45c'), (1, '#fbe9cc'))
 dark_c = lambda p, q: ramp(q[:, 2], (0, RED3), (.35, CLAW), (.8, RIM2), (1, RIM))
 
 
@@ -1147,7 +1147,7 @@ def lid(R, a0, a1, col, tilt, thick=.012):
     return g.paint(col).rot(0, tilt, 0).surface('smooth').aim(EYE, EU, ED)
 
 
-m.add(lid(ER * 1.04, 12, 176, RED3, 22), 'lid.L', mirror=True)
+m.add(lid(ER * 1.04, 5, 176, RED3, 26), 'lid.L', mirror=True)
 m.add(lid(ER * 1.03, -34, -176, RED3, 8, .010), 'head', mirror=True)
 
 # ---------------------------------------------------------------- claws, elbow plates, tail end
@@ -1222,6 +1222,8 @@ for n in ('fx_sheath', 'fx_shield', 'fx_shield2'):
     ROOT(n, C(0., .5)[0], 'head')
 for q, n in ((1, '.L'), (-1, '.R')):
     ROOT('fx_eye' + n, (EYE + ED * .10) * (q, 1, 1), 'head')
+for q, n in ((1, '.L'), (-1, '.R')):
+    ROOT('fx_slit' + n, C(q * .155, .415, .16)[0], 'tier0')
 ROCKS = [f'fx_rock{i}' for i in range(7)]
 for n in ROCKS:
     ROOT(n, HIT)
@@ -1278,6 +1280,16 @@ for q, n in ((1, '.L'), (-1, '.R')):                             # the eyes flar
     m.add(fxgeo(*(lambda g: (g.v, g.f, AMB, .30))(ball(.115, 14, 10).move(*o))), 'fx_eye' + n)
     for R_, r_, turn, col in ((.50, .070, 0, AMB), (.26, .055, 45, AMB)):
         m.add(star(R_, r_, 2, turn, WHITE_, col, (1, .95, .1)).scale(1, 1, .55 if turn == 0 else 1).aim(o, (0, 0, 1), ED * (q, 1, 1)), 'fx_eye' + n)
+for q, n in ((1, '.L'), (-1, '.R')):                             # in the guard they burn through the shield: two slanted lights on the horn
+    for k, h, cols, a_ in ((1.55, .205, (AMB3, AMB), (0, .55)), (1.0, .220, (AMB, AMB2), (.9, 1)), (.5, .232, (AMB2, WHITE_), (1, 1))):
+        u = np.linspace(-1, 1, 17)
+        rows = []
+        for vv in (-1, -.45, 0, .45, 1):
+            half = .052 * k * np.sqrt(np.maximum(1 - u ** 2, 0)) * (1 - .35 * u)
+            rows.append(C(q * (.155 + .105 * min(k, 1.25) * u), .415 + .050 * u + half * vv * (1.0 if vv < 0 else .7), h)[0])
+        P = np.array(rows)
+        e = np.repeat([0, 1, 1, 1, 0], 17)
+        m.add(fxgeo(P.reshape(-1, 3), grid(P), np.array([rgb(cols[int(x)]) for x in e]), np.where(e > 0, a_[1], a_[0])), 'fx_slit' + n)
 rng = np.random.RandomState(3)
 RK = []
 for i, n in enumerate(ROCKS):                                    # smooth stones from the cliff
@@ -1446,8 +1458,9 @@ fx = [dict(bone='fx_curls', start=7, peak=12, hold=13, end=20), dict(bone='fx_ey
       dict(bone='fx_eye.R', start=11, peak=16, hold=OPEN - 3, end=OPEN + 2, scale=lambda f: 1 + .14 * math.sin(f * .7) + .5 * math.exp(-((f - 28) / 3) ** 2)),
       dict(bone='fx_shield', start=10, peak=15, hold=OPEN - 2, end=OPEN + 4, scale=lambda f: 1 + .10 * math.exp(-((f - 28) / 2.5) ** 2)), dict(bone='fx_shield2', start=24, peak=29, hold=30, end=36, scale=1.15),
       dict(bone='fx_ground', start=9, peak=15, hold=OPEN - 2, end=OPEN + 4, scale=1.15), dict(bone='fx_seams', start=25, peak=29, hold=36, end=44)]
+fx += [dict(bone=n, start=12, peak=18, hold=OPEN - 3, end=OPEN + 3, scale=lambda f: (1 + .06 * math.sin(f * .7) + .35 * math.exp(-((f - 28) / 3) ** 2))) for n in ('fx_slit.L', 'fx_slit.R')]
 SP = tuple(np.array(W[27]['head'][0] @ (C(0., .45, .35)[0] - m.bones['head'][0]) + W[27]['head'][1]) - HIT)
-fx += [dict(bone='fx_star', start=25, peak=27, hold=28, end=33, loc=SP, scale=.75), dict(bone='fx_burst', start=26, peak=30, hold=31, end=36, loc=SP, scale=.8)]
+fx += [dict(bone='fx_star', start=25, peak=27, hold=28, end=33, loc=SP, scale=.65), dict(bone='fx_burst', start=26, peak=30, hold=31, end=36, loc=SP, scale=.8)]
 mo.clip('defend', 62, K, fx=fx, guard=(SHUT, OPEN))
 
 
@@ -1490,4 +1503,4 @@ for i, d in enumerate(FL):
 mo.clip('summon', SL, K, settled=True, fx=fx, after=joined(IDLE[0], SL))
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_dist=.4, ao_tint='#5a3038', card=dict(clip='attack', frame=27, yaw=38, pitch=8, zoom=1.25))
+    m.finish(ao=.35, ao_dist=.4, ao_tint='#5a3038', card=dict(clip='summon', frame=35, yaw=30, pitch=4, zoom=1.38, shift=(-.115, .01)))
