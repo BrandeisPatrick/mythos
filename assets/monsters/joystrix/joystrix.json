@@ -14,21 +14,21 @@
   "lore": "Every machine in the hall still shows her three letters at the top. Challengers hear the first two hits of the combo. Nobody has ever described the third.",
   "model": "joystrix.glb",
   "art": "joystrix_art.png",
-  "tris": 138800,
-  "bones": 101,
+  "tris": 119401,
+  "bones": 102,
   "size": [
-    0.79,
-    0.85,
-    1.84
+    0.82,
+    0.86,
+    1.83
   ],
   "min": [
-    -0.43,
-    -0.45,
+    -0.48,
+    -0.49,
     0.0
   ],
   "max": [
-    0.36,
-    0.4,
+    0.34,
+    0.37,
     1.84
   ],
   "clips": {
