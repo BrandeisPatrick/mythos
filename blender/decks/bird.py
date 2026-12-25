@@ -413,6 +413,9 @@ class Bird(Monster):
     cup the hand bends down, hug: both wings close in front as a shield; tuck 0..1 legs drawn up; toes curl; air 1 = the feet travel
     with the body; fx fy fz moves the foot, frot tips it (- = claws forward and up). Wing and foot channels take .L or .R."""
 
+    settle = False # True: zeros at the start and the end of a channel mean the ready stance (for birds that stand with open wings)
+    fine = True    # False: fewer triangles in the feet
+    headsize = 1.  # the head with beak, eyes and comb, larger than modelled
     sink = 0.      # metres that the finished bird is lowered: a body modelled at an easy height on legs that turn out shorter
 
     def finish(s, **kw):
@@ -485,7 +488,7 @@ class Bird(Monster):
             c = claw * toe * ((big or {}).get(i, 1.))
             z = r * .85
             q = tube([(0, 0, z), (0, -L * .5, z * 1.25), (0, -L, z), (0, -L - c * .55, z * 1.25), (0, -L - c, z * .1)],
-                     [r * .95, r * .85, r * .86, r * .55, 0], 12, 6, sharp=180).use('bone').surface('smooth')
+                     [r * .95, r * .85, r * .86, r * .55, 0], 12 if s.fine else 9, 6 if s.fine else 4, sharp=180).use('bone').surface('smooth')
             n = np.linalg.norm(np.diff(spline([(0, z), (L * .5, z * 1.25), (L, z)], 6), axis=0), axis=1).sum()
             q.rot(0, 0, a).move(foot[0], foot[1] + (r * .3 if a == 180 else 0), s.sink)
             s.add(q.brush(leg_paint(paint, dark, scute * .8, n + r * .12, horn, front=False)), 'back.L' if a == 180 else 'toes.L', mirror=True)
@@ -532,7 +535,7 @@ class Bird(Monster):
         for i, b in enumerate(s.necks):
             k = c['_lag'](f'neck', i) if '_lag' in c else (c['neck'], c['neckr'], c['necky'])
             put(b, _m(*(q / n for q in k)))
-        put('head', _m(c['head'], c['headr'], c['heady']))
+        put('head', _m(c['head'], c['headr'], c['heady']), sc=s.headsize if s.headsize != 1 else None)
         if 'jaw' in s.bones:
             put('jaw', _m(c['jaw']))
         n = len(s.tails)
@@ -589,7 +592,7 @@ class Bird(Monster):
         return out
 
     def act(s, name, length, keys, fx=(), loop=False, wave=None, step=2, bones=None, **events):
-        """keys: {channel: {frame: value}}. A channel starts and ends in the ready stance unless it says otherwise.
+        """keys: {channel: {frame: value}}, None = the value of the ready stance. A channel starts and ends in the ready stance unless it says otherwise.
         wave: {channel: (amplitude, cycles, phase)} for breathing. bones: fn(frame) -> more poses, for parts of one bird only."""
         rest = {**REST, **s.ready}
         tr = {}
@@ -597,17 +600,25 @@ class Bird(Monster):
             b = k.split('.')[0]
             if b not in REST:
                 raise KeyError(f'unknown channel {k}')
-            r = s.ready.get(k, s.ready.get(b, REST[b]))
-            v = {0: r, length: r, **v}
-            fr = sorted(v)
-            tr[k] = pchip(fr, [v[f] for f in fr])
+            for t in [k] + ([k + sd for sd in ('.L', '.R') if k + sd in s.ready and k + sd not in keys] if '.' not in k else []):
+                r = s.ready.get(t, s.ready.get(b, REST[b]))                    # each wing or foot starts and ends in its own ready pose
+                w = dict(v)
+                if s.settle and r != REST[b]:                                  # a rest value at the ends means the ready pose
+                    for fr in (sorted(w), sorted(w, reverse=True)):
+                        for f in fr:
+                            if w[f] is not None and w[f] != REST[b]:
+                                break
+                            w[f] = None
+                w = {0: r, length: r, **{f: r if x is None else x for f, x in w.items()}}
+                fr = sorted(w)
+                tr[t] = pchip(fr, [w[f] for f in fr])
 
         def value(k, f):
             f = float(np.clip(f, 0, length)) if not loop else f
             b = k.split('.')[0]
             x = float(tr[k](f)) if k in tr else float(tr[b](f)) if b in tr else rest.get(k, rest[b])
-            if wave and k in wave:
-                a, n, p = wave[k]
+            if wave and (k in wave or b in wave):
+                a, n, p = wave.get(k) or wave[b]
                 x += a * math.sin(2 * math.pi * (n * f / length + p)) * (1 if loop else math.sin(math.pi * np.clip(f / length, 0, 1)))
             return x
         out = {}
@@ -682,3 +693,35 @@ def together(*fns):
             out.update(fn(f))
         return out
     return go
+
+
+# ---- the sky each bird carries on its back
+class _Mirror:
+    """While it lasts, both wings are read as the left one, so that a picture laid on from the top lands on each."""
+
+    def __init__(s, t):
+        s.t, s.w = t, t.w
+
+    def __enter__(s):
+        s.t.w = s.w * np.array([0, 1, 1], np.float32) + np.abs(s.w[:, :1]) * np.array([1, 0, 0], np.float32)
+        return s.t
+
+    def __exit__(s, *_):
+        s.t.w = s.w
+
+
+def cloud(t, x, y, lumps, soft=.012):
+    """A heap of round lumps [(x, y, radius), ...] -> (mask, 0 at its foot .. 1 at the lit upper rim of each lump)."""
+    m, lit = np.zeros(len(x), np.float32), np.zeros(len(x), np.float32)
+    for a, b, r in lumps:
+        d = r - np.hypot(x - a, y - b)
+        k = t.soft(d, soft)
+        lit = lit * (1 - k) + np.clip(.5 + (b - y) / r * .5, 0, 1).astype(np.float32) * k
+        m = np.maximum(m, k)
+    return m, lit
+
+
+def stars(t, x, y, every=.2, seed=2, big=.022):
+    """A few stars of very different size."""
+    m, k = t.spots(every, big, seed, on=(x, y, x * 0), soft=.004, vary=.85)
+    return m * (k > .45), k
