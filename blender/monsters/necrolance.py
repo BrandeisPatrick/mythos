@@ -6,6 +6,7 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from human import *
+from human import show as _show
 from human import _helm_shape, _stitch
 
 
@@ -836,6 +837,14 @@ def stride(steps=None):
 
 
 # ================================================================ effects
+def show(keys, bone, *k):
+    """As in the kit, but a triple (x, y, z) means the figure's own axes for every effect that stands upright; the kit counts along the bone."""
+    h, t, _ = m.bones[bone]
+    if abs(unit(t - h)[2]) > .99:
+        k = [(q[0], (q[1][0], q[1][2], q[1][1]), *q[2:]) if not np.isscalar(q[1]) else q for q in k]
+    _show(keys, bone, *k)
+
+
 def fxb(n, p, d=UP, L=.4):
     """An effect bone; places are those of the finished figure."""
     p = np.asarray(p, float) + LOW
