@@ -1,0 +1,110 @@
+"""Serrath, Saw of the Shallows: the sawshark. A third of it is a flat blade, long and short teeth by turns, with two feelers halfway; two equal fins, no fin under the tail."""
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
+from shark import *
+
+hull = Hull([(-1.72, 1.06, .055, .022, .02, 2.6), (-1.25, 1.05, .088, .028, .024, 2.6), (-.86, 1.04, .13, .042, .034, 2.5), (-.68, 1.03, .20, .09, .06, 2.2), (-.46, 1.02, .275, .165, .12, 2.1),
+             (-.08, 1.01, .29, .205, .17, 2.1), (.34, 1.01, .23, .19, .15, 2), (.85, 1.03, .135, .125, .10, 2), (1.36, 1.06, .055, .055, .045, 2)], nose=.10, flat=False)
+m = Shark('serrath', 'Serrath, Saw of the Shallows', hull, [-.42, -.16, .12, .42, .74, 1.05, 1.36], jaw=dict(y0=-.70, y1=-.47, w=.155, fade=.5), fore=(-.84, -1.28),
+          type='Sawshark', level=4, atk=1800, defense=1200, accent='#ff6a3a', range='melee', reach=3.4,
+          lore='The carpenters of the coast once asked to borrow its saw. They got it back through the keel.')
+m.style = dict(yaw=5, tail=12, curve=16, droop=-1, lag=.62, gape=9, fins=dict(pec1=1, pec2=1.4))
+
+
+def spots(t, back):
+    """The saw: pale steel with a blue spine and a coral hem. The body: saddles in pairs with a light rim, spots between them."""
+    y = t.y
+    blade = smoothstep(-y, .74, .84)
+    x = np.abs(t.wx)
+    w = pchip([-1.72, -1.25, -.86, -.68], [.055, .088, .13, .20], y)
+    t.paint(t.ramp(x / w, [(0, '#1c56ac'), (.3, '#3f86dc'), (.45, '#cfe6f8'), (.72, '#eef7fc'), (1, '#b9d6ee')]), blade)
+    q = t.soft(.012 - np.abs(x - w * .36)) * blade
+    t.paint(INK, q * .8).raise_(-.004, q)
+    t.paint(CORAL, t.soft(x - w * .86) * blade)
+    s = np.zeros(len(y), np.float32)
+    for i, c in enumerate((-.30, .06, .42, .78, 1.12)):
+        d = np.abs(y - c - .06 * np.cos(x * 9)) - (.085 - .010 * i) * np.sqrt(np.clip((t.x + .05) / .55, 0, 1))
+        s = np.maximum(s, t.soft(-d, .008))
+        t.light(.42, np.exp(-((d - .018) / .012) ** 2) * back * (t.x > .02), '#bfe2ff')
+    t.shade(.78, s * back * (1 - blade), '#0a2560').raise_(.004, s * back)
+    p, _ = t.spots(.13, .020, 4, on='w', vary=.3)
+    t.light(.55, p * back * (1 - s) * (1 - blade) * (y > -.4) * (t.x > .08), '#cfeaff')
+
+
+skin = coat(line=lambda y: -.16 + .10 * smoothstep(y, .3, 1.2), wobble=.05, every=.16, pattern=spots, gill=dict(y=-.36, step=.042, low=-.45, high=.30, width=.014),
+            mark=dict(at=(0, -.11), size=.26), eyes=(.150, -.60, 1.105, .036), nose=(-.72, -.6, .03))
+m.body(skin, fine=.026, coarse=.05, cols=56, up=.05, down=.035, head=-.3)
+m.gums(.010)
+m.teeth((12, 12), (.026, .022), wide=.8)
+m.eye(-.60, .52, .040, sink=.74, brow=20, look=(0, -.4, .25))
+
+# the teeth of the saw: long ones, and a short one between two of them
+out = None
+for q in (1, -1):
+    for i in range(15):
+        y = -.84 - .055 * i
+        w = float(hull.row(y)[1])
+        h = (.115 - .0028 * i) if i % 2 == 0 else .055
+        k = tube([(0, 0, -.03), (0, 0, h * .5), (0, 0, h)], [(.022, .011), (.015, .008), (0, 0)] if i % 2 == 0 else [(.014, .008), (.009, .006), (0, 0)], 8, 2, up=(1, 0, 0), sharp=180)
+        k.warp(lambda v: v + np.stack([0 * v[:, 0], -.22 * np.maximum(v[:, 2], 0) ** 2 / h, 0 * v[:, 0]], 1))
+        k = k.rot(0, 90 * q, 0).move(q * w * .96, y, float(hull.row(y)[0]))
+        out = k if out is None else out + k
+tooth = lambda t: t.paint(t.ramp(np.abs(t.wx), [(.05, '#d8b48e'), (.12, '#fdf6e6'), (.2, '#ffffff')]))
+m.ride(out.use('bone').surface('smooth').paint(IVORY).brush(tooth))
+barb = tube([(.055, -1.16, 1.03), (.085, -1.12, .93), (.10, -1.02, .84), (.11, -.90, .80)], [.014, .013, .010, .004], 8, 5, sharp=180)
+m.ride(barb.use('bone').surface('smooth').paint(CORAL).brush(lambda t: t.paint(t.ramp(t.wz, [(.8, '#ffb48a'), (.9, CORAL), (1.02, '#2a63b8')]))), y=-1.15, mirror=True)
+
+pec = m.finbones('pec', [(.24, -.14, .95), (.52, .02, .90), (.76, .20, .87)], 'chest')
+m.fin('pec', [(.17, -.24, .97), (.42, -.15, .92), (.66, .01, .88), (.80, .17, .86)], [(.17, .16, .97), (.36, .26, .93), (.56, .32, .89), (.73, .32, .86)], .06, finish_fin(under=MILK, tip=CORAL, tip_at=.84, rays=1), pec, mirror=True)
+fin = finish_fin(tip=CORAL, tip_at=.74, rays=1)
+d1 = m.finbones('dors', [(0, .30, 1.17), (0, .46, 1.44)], 'tail1', '')
+m.fin('dors', [(0, .14, 1.16), (0, .28, 1.32), (0, .43, 1.47)], [(0, .46, 1.14), (0, .43, 1.24), (0, .53, 1.46)], .055, fin, d1)
+m.fin('dors2', [(0, .74, 1.12), (0, .86, 1.24), (0, .99, 1.36)], [(0, 1.00, 1.08), (0, .97, 1.17), (0, 1.06, 1.35)], .045, fin)
+m.fin('pelv', [(.09, .42, .92), (.21, .50, .87), (.27, .58, .85)], [(.07, .64, .95), (.17, .62, .89), (.26, .64, .85)], .035, finish_fin(under=MILK), mirror=True)
+fl = [m.bone('flukeU', (0, 1.30, 1.08), (0, 1.68, 1.24), m.tail[-1]), m.bone('flukeL', (0, 1.30, 1.03), (0, 1.5, .95), m.tail[-1])]
+m.fin('fluke', [(0, 1.40, .90), (0, 1.27, .97), (0, 1.16, 1.06), (0, 1.30, 1.16), (0, 1.56, 1.27), (0, 1.84, 1.36)], [(0, 1.45, .89), (0, 1.44, .97), (0, 1.47, 1.04), (0, 1.58, 1.10), (0, 1.76, 1.18), (0, 1.90, 1.31)],
+      .07, finish_fin(both_ends=True, tip=CORAL, tip_at=.84, rays=1), fl, both_ends=True, spread=.42)
+m.style['soft'] = [('flukeU', 4.2, 12), ('flukeL', 4.0, 6)]
+m.style['hold'] = {'head': (-5, 0, 0), 'snout1': (-2, 0, 0)}
+
+pool(m, .8)
+for i, q in enumerate((1, -1)):
+    n = f'fx_cut{i + 1}'
+    m.bone(n, (0, -1.5, 1.05), (0, -1.5, 1.35), 'root')
+    c = crescent(1.05, 1.75, 10, 170).rot(90, 0, 0).scale(1, 1, 1)          # lies flat, open towards the shark
+    c.v[:, 2] += c.v[:, 0] * .16 * q
+    if q > 0:
+        c.v[:, 0] *= -1
+        c.f = [k[::-1] for k in c.f]
+    m.add(c.move(0, -1.5, 1.05), n)
+m.bone('fx_splash', (0, -3.1, 1.0), (0, -3.1, 1.3), 'root')
+m.add(drops(12, .6, (.018, .042), 5, shape=lambda r: A(r.uniform(-.7, .7), r.uniform(-.25, .2), r.uniform(-.15, .45))).move(0, -3.1, 1.0), 'fx_splash')
+m.bone('fx_guard', (0, -.9, 1.0), (0, -.9, 1.3), 'root')
+m.add(shell(1.1).move(0, -.55, 1.0), 'fx_guard')
+
+m.stance({})
+Z = (0, 0, 0)
+m.swim('idle', 72, cycles=1, loop=True)
+H, H2 = 21, 33
+yaw = lambda a, b, k=1: [(0, Z), (12, (0, 0, a * k)), (H - 3, (0, 0, a * k * .8)), (H + 2, (0, 0, -b * k)), (H + 7, (0, 0, -b * k * 1.1)), (H2 - 3, (0, 0, -b * k)), (H2 + 2, (0, 0, a * k * .8)), (H2 + 8, (0, 0, a * k * .7)), (56, Z), (62, Z)]
+m.swim('attack', 62, {
+    'body': dict(loc=[(0, Z), (12, (.12, .4, .12)), (H, (0, -1.35, .02)), (H2, (0, -1.6, 0)), (H2 + 6, (0, -1.5, .02)), (62, Z)],
+                 rot=[(0, Z), (12, (-6, -16, 20)), (H - 3, (0, -14, 16)), (H + 3, (4, 16, -14)), (H2 - 3, (2, 14, -14)), (H2 + 3, (3, -14, 12)), (50, (0, -3, 3)), (62, Z)]),
+    'neck': dict(rot=yaw(20, 20)), 'head': dict(rot=yaw(28, 28)), 'snout1': dict(rot=yaw(-8, -8)), 'snout2': dict(rot=yaw(-8, -8)),
+    **{b: dict(rot=yaw(11, 11, -1 if i > 1 else -.5)) for i, b in enumerate(m.tail)},
+    'pec1.L': dict(rot=[(0, Z), (12, (0, -22, 0)), (H, (0, 12, 10)), (H2, (0, -14, 0)), (62, Z)]), 'pec1.R': dict(rot=[(0, Z), (12, (0, -14, 0)), (H, (0, 22, -10)), (H2, (0, -10, 0)), (62, Z)]),
+    'fx_cut1': dict(scale=[(0, 0), (H - 3, 0), (H + 1, 1), (H + 5, 1.08), (H + 9, 0), (62, 0)], rot=[(0, (0, 0, 34)), (H - 3, (0, 0, 34)), (H + 3, (0, 0, -16)), (H + 9, (0, 0, -24)), (62, (0, 0, -24))], loc=[(0, (0, -.15, 0)), (62, (0, -.15, 0))]),
+    'fx_cut2': dict(scale=[(0, 0), (H2 - 3, 0), (H2 + 1, 1), (H2 + 5, 1.08), (H2 + 9, 0), (62, 0)], rot=[(0, (0, 0, -34)), (H2 - 3, (0, 0, -34)), (H2 + 3, (0, 0, 16)), (H2 + 9, (0, 0, 24)), (62, (0, 0, 24))], loc=[(0, (0, -.4, 0)), (62, (0, -.4, 0))]),
+    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 4, 1), (H + 10, 1.4), (H + 14, 0), (62, 0)], loc=[(0, Z), (H, Z), (H + 14, (-.3, 0, -.3)), (62, (-.3, 0, -.3))]),
+}, cycles=2, gain=[(0, 1), (12, .4), (H2, .4), (48, 1), (62, 1)], extra=(H, H2), hit=H)
+m.swim('defend', 56, {      # it lays its saw across, like a blade held up in both hands
+    'body': dict(loc=[(0, Z), (11, (.25, .25, .10)), (24, (.25, .3, .10)), (28, (.25, .55, .12)), (35, (.25, .3, .10)), (42, (.2, .25, .08)), (56, Z)], rot=[(0, Z), (11, (-6, -22, -40)), (42, (-6, -22, -40)), (56, Z)]),
+    'head': dict(rot=[(0, Z), (11, (0, 0, -20)), (42, (0, 0, -20)), (56, Z)]), 'neck': dict(rot=[(0, Z), (11, (0, 0, -12)), (42, (0, 0, -12)), (56, Z)]),
+    **{b: dict(rot=[(0, Z), (11, (0, 0, -12)), (42, (0, 0, -12)), (56, Z)]) for b in m.tail[:4]},
+    'fx_guard': dict(scale=[(0, 0), (6, 0), (12, 1), (26, 1), (29, 1.1), (34, 1), (42, 1), (47, 0), (56, 0)]),
+}, cycles=1, gain=[(0, 1), (11, .4), (42, .4), (56, 1)], guard=(11, 42))
+rise(m, 60, z=2.0, back=.4)
+
+if __name__ == '__main__':
+    m.done(clip='idle', frame=0, yaw=40, pitch=30)
