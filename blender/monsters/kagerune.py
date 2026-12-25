@@ -1198,13 +1198,19 @@ sea = [shell(MT, o, t=.010, base=-.02, flow=True, step=.05, inner=4, edge=.008) 
     [(-.78, .30), (-.62, .66), (-.30, .74), (-.12, .52), (-.30, .34), (-.34, .10), (-.62, .02)], [(.12, .60), (.40, .70), (.62, .46), (.52, .18), (.30, .06), (.10, .26)],
     [(-.30, -.28), (.02, -.18), (.34, -.34), (.26, -.62), (-.08, -.70), (-.34, -.54)], circ(.74, -.30, .13, 10), circ(-.74, -.42, .10, 10))]
 put('fx_moon', g, [q.paint('#aab0c0').use('glow:#fff2c4') for q in sea])
+for q in [g, *sea]:                                     # the same moon on its other side: standing, it is seen from both
+    b = q.copy()
+    b.v = b.v - np.outer(2 * (b.v - MC) @ MN, MN)
+    b.f = [x[::-1] for x in b.f]
+    put('fx_moon', b)
+
 fxb('fx_halo', MC)
 a = np.linspace(0, 2 * np.pi, 56, endpoint=False)
 d = np.cos(a)[:, None] * mx + np.sin(a)[:, None] * my
 for R, w, x in ((1.30, .14, .8), (1.56, .05, .7)):
     m.add(ribbon(MC + d * R, d * w, ['#fff3c0', HALO, DEEP], [x, x * .7, 0], closed=True), 'fx_halo')
 
-phases, PR = [], 1.42
+phases = []
 for i in range(8):
     n = fxb(f'fx_ph{i}', (0, 0, 1.0), up=(0, 0, .1))
     c = V(0, 0, 1.0)
@@ -1307,7 +1313,7 @@ for i, (n, d) in enumerate(bits):
 park(keys, L, lambda f: (0, 0, .9) if f < 14 or f > 50 else V(*AT) + (0, 0, .9))
 m.clip('attack', L, keys, hit=31)
 
-# ================================================================ defend: the moon rises behind the crossed blades
+# ================================================================ defend: the moon stands up before him, the crossed blades above it
 L = 66
 X = dict(hips=(0, .10, -.30, 6, 0, 0), waist=(2, 0, 0), chest=(2, 0, 0), head=(4, 0, 0), ear=(-16, 2), hl=(-.13, -.56, 1.62), pl=(.9, .1, -.5), sl=(-.62, -.30, .72),
          hr=(.13, -.50, 1.60), pr=(-.9, .1, -.5), sr=(.62, -.30, .72), fl=(.16, -.34, 0, 0, 18), fr=(-.18, .34, 0, 0, -30))
@@ -1315,19 +1321,21 @@ K = {5: dict(hips=(0, .08, -.36, 16, 0, -4), hl=(.40, -.55, 1.00), hr=(-.42, -.5
      11: X, 28: X, 30: {**X, 'hips': (0, .26, -.40, 0, 0, 0), 'chest': (-3, 0, 0), 'hl': (-.11, -.42, 1.56), 'hr': (.11, -.37, 1.54), 'head': (10, 0, 0), 'ear': (-30, 6)}, 38: X, 50: X}
 dfn = chain_.run(bake(solve, controls(STANCE, K, L, lambda f, c: {**c, 'tail': c['curl']}), L, chains, False, caps), False)
 keys = keys_of(dfn, range(0, L + 1), ST)
-for f, k, z in ((3, HIDDEN, -.6), (6, .35, -.45), (10, .85, -.12), (13, 1.05, .04), (16, 1, 0), (28, 1, 0), (30, 1.07, .04), (34, 1, 0), (50, 1, 0), (55, .75, -.25), (60, HIDDEN, -.6)):
-    keys[f]['fx_moon'] = dict(scale=k, loc=(0, 0, z))
-for f, k in ((11, HIDDEN), (15, 1.06), (18, 1), (28, 1), (30, 1.16), (35, 1), (48, 1), (53, HIDDEN)):
-    keys[f]['fx_halo'] = dict(scale=k)
+UP_ = 66                                                 # turns the lying moon upright, facing the rival, its top a little back
+stand = lambda z: tuple(V(0, -1.30, 1.16 + z) - MC)
+for f, k, z in ((3, HIDDEN, -1.0), (6, .30, -.75), (10, .72, -.18), (13, .90, .05), (16, .86, 0), (28, .86, 0), (30, .92, .04), (34, .86, 0), (50, .86, 0), (55, .62, -.40), (60, HIDDEN, -1.0)):
+    keys[f]['fx_moon'] = dict(scale=k, loc=stand(z), rot=(UP_, 0, 0))
+for f, k in ((11, HIDDEN), (15, .92), (18, .86), (28, .86), (30, 1.0), (35, .86), (48, .86), (53, HIDDEN)):
+    keys[f]['fx_halo'] = dict(scale=k, loc=stand(0), rot=(UP_, 0, 0))
 for i, n in enumerate(phases):
     for f in range(6, 60, 2):
         s = float(smoothstep(f, 7 + .5 * i, 13 + .5 * i)) * (1 - float(smoothstep(f, 48 + .4 * i, 56 + .4 * i)))
         a = math.radians(-90 + 45 * (i - 4)) + math.radians(90) * (float(smoothstep(f, 8, 28)) - 1) + math.radians(90) * float(smoothstep(f, 34, 58))
         kick = math.sin(math.pi * np.clip((f - 28) / 9, 0, 1))
-        r = PR * (.35 + .65 * s) + .16 * kick
+        r = 1.86 * (.35 + .65 * s) + .16 * kick                # wide enough to pass the moon
         keys[f][n] = dict(scale=s * (1 + .12 * kick) if s > .02 else HIDDEN, loc=(r * math.cos(a), r * math.sin(a) - .05, .05 + .07 * math.sin(a * 2) + .1 * kick))
 for f, k in ((28, HIDDEN), (30, .7), (34, 1.3), (37, 1.5), (39, HIDDEN)):
-    keys[f]['fx_wave'] = dict(scale=k)
+    keys[f]['fx_wave'] = dict(scale=k, loc=(0, -.55, 0))
 park(keys, L, lambda f: (0, .05, .8))
 m.clip('defend', L, keys, guard=(13, 50))
 rest = keys_of(idle, range(0, IDLE + 1, 2), ST)
