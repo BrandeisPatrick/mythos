@@ -21,20 +21,20 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 
 | | Slug | Kind of puppet | Outline | Level, ATK / DEF | Job |
 | --- | --- | --- | --- | --- | --- |
-| small | `gantodile` | a whole winged dragon of carved dark walnut, wings of old curtain | spread wings, neck in an S, one claw raised | 3, 1500 / 1600 | bites and drags a monster over |
+| small | `gantodile` | beast on all fours made of two mannequins, waist to waist; a steel trap for a head | four long arms, elbows higher than the back, a hand at the end of the tail | 3, 1500 / 1600 | bites and drags a monster over |
 | small | `springald` | black box with a crank: a spring spine, an empty hood, one scythe arm | box, tall bent spiral, hood, great scythe | 4, 1700 / 1400 | leaps out when it is turned over |
 | small | `paladrel` | faceless duellist with four jointed arms, each with a blade instead of a hand | bent far forward, four long blades to four sides | 4, 1900 / 1300 | swings in and changes places |
 | medium | `matronyx` | a coffin-shaped cabinet with a cabinet in it, and another; her own arms hold the doors | open doors with blades, light at the end, tilted head | 4, 1300 / 2000 | keeps others inside herself |
 | medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
-| medium | `umbrelace` | shadow puppet: a dragon of pierced hide, lit from behind | flat, long, flames along the back | 6, 2400 / 1800 | draws its shadow over a monster |
-| boss | `kernelith` | nutcracker: a gate house with a jaw | square tower, battlements, a mouth like a portcullis | 7, 2500 / 3000 | stands in the way and cracks what comes |
+| medium | `umbrelace` | shadow puppet: a dragon of flat black lace with a cold light behind it, on five rods of light | long eyeless skull, two lace wings, curled tail, no legs | 5, 2200 / 1800 | draws its shadow over a monster |
+| boss | `kernelith` | an iron press on three thin legs; in it a blank head, parted into two toothed jaws | tall frame, wheel on top, one arm that turns it, pale oval | 6, 2200 / 2700 | stands in the way and cracks what comes |
 | boss | `maestrigon` | kneeling giant of black lacquer with a whole theatre in its open chest | one arm pulled up high, long fingers with lines of light, lit stage | 8, 3000 / 2500 | moves the rival's monsters |
 
 All eight are new and replace no older monster. All of them side by side: `puppet.webp`.
 
 ## The second look: creepy in a good way
 
-Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keeps the first look and its colours). Done: `maestrigon`, `springald`, `paladrel`, `matronyx`. Still in an older look: `gantodile`, `kernelith`, `umbrelace`.
+Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keeps the first look and its colours). All but `hobbarion` have it.
 
 | | |
 | --- | --- |
@@ -45,4 +45,4 @@ Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keep
 | Strings | thin lines of light out of the dark above, no cross; some are cut |
 | Moves | dead still, then a jerk (`jerks`); the pose is wrong on purpose |
 
-`puppet.webp` still shows the first look.
+The sections above on materials, colours, face and strings describe the first look; for the seven others this table counts.

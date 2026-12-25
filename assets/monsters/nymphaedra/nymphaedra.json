@@ -11,46 +11,46 @@
   "accent": "#8fe9ff",
   "range": "melee",
   "reach": 3.2,
-  "lore": "The pond has had no owner since the monastery drowned, yet every spring its lilies are counted. Those who come to take one hear the water close behind them.",
+  "lore": "The pond has had no owner since the monastery drowned, yet every evening one flower closes and every morning it is a little nearer to the gate. Those who come to pick it hear the water close behind them.",
   "model": "nymphaedra.glb",
   "art": "nymphaedra_art.png",
-  "tris": 33622,
-  "bones": 77,
+  "tris": 28004,
+  "bones": 57,
   "size": [
-    1.62,
-    1.55,
-    2.26
+    2.86,
+    2.83,
+    1.76
   ],
   "min": [
-    -0.75,
-    -0.83,
-    0.02
+    -1.43,
+    -1.43,
+    0.06
   ],
   "max": [
-    0.87,
-    0.72,
-    2.27
+    1.43,
+    1.4,
+    1.82
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.067,
+      "seconds": 2.467,
       "loop": false,
-      "hit": 0.867
+      "hit": 0.9
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.4,
-        1.433
+        0.433,
+        1.733
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.467,
       "loop": false
     }
   },

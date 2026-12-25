@@ -9,6 +9,7 @@ import importlib
 import json
 import math
 import os
+import subprocess
 import sys
 
 import bpy
@@ -95,12 +96,25 @@ def backdrop(low, high, mid=None):
 
 
 # ------------------------------------------------------------------ actors
+def figure(slug):
+    """The file of a monster. Many large files (<slug>.glb) in the repository are older than what the game shows, or missing: then the game's own light file
+    is unpacked into build/plain and used instead, without the vertex colours (they tell the game how a cloth is woven, they are no paint)."""
+    big = os.path.join(ROOT, 'assets', 'monsters', slug, slug + '.glb')
+    sys.path.insert(0, os.path.join(HERE, '..', 'tools')); from stale import stale
+    if os.path.exists(big) and (os.path.basename(os.path.normpath(ROOT)) in ('plain', 'unpacked') or not stale(slug)): return big
+    from art_next import UNPACK
+    code = UNPACK.replace('await io.write', "for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) if (p.getAttribute('COLOR_0')) p.setAttribute('COLOR_0', null); await io.write")
+    light, out = big[:-4] + '_web.glb', os.path.join(HERE, '..', 'build', 'fresh', slug + '.glb'); os.makedirs(os.path.dirname(out), exist_ok=True)
+    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(light): subprocess.run(['node', '--input-type=module', '-e', code, os.path.abspath(light), os.path.abspath(out)], check=True, cwd=os.path.abspath(os.path.join(HERE, '..')))
+    return out
+
+
 def hero(slug, clip='idle', t=0.0, at=(0, 0, 0), face=0, size=1.0, fx=False, tilt=(0, 0), ghost=None, dark=1.0, glow=.8, wear=1.0):
     """A monster from the game's own file, held at second t of a clip. face: 0 looks at the viewer (towards -y), 90 to the right.
     ghost: a colour, for a spirit that is seen through. dark: multiplies its colours (for a silhouette in front).
     glow: strength of its shining parts (the spell is the light, not they). wear: how much its surfaces have lived, 0 = factory new."""
     seen_o, seen_a, seen_m = set(bpy.data.objects), set(bpy.data.actions), set(bpy.data.materials)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'assets', 'monsters', slug, slug + '.glb'))
+    bpy.ops.import_scene.gltf(filepath=figure(slug))
     new = [o for o in bpy.data.objects if o not in seen_o]
     acts = {a.name.split('.')[0].split('_')[0]: a for a in bpy.data.actions if a not in seen_a}
     root = link(bpy.data.objects.new(slug, None))
