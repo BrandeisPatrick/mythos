@@ -14,7 +14,7 @@ const step = () => {
   if (game.d.winner !== null) return 'done';
   if (game.busy || game.d.player !== game.me) return 'wait';
   const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
-  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? btn('Attack') ?? aim[0] ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
   return 'click';
 };
 try {

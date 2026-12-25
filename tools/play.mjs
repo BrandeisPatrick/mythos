@@ -52,8 +52,8 @@ try {
           if (btn('Set')) return go(btn('Set'), 'set');
           const hand = [...document.querySelectorAll('#hand button:not(.no)')];
           if (game.d.phase === 'main' && hand.length) return go(hand.at(-1), 'hand');
-          if (btn('Attack')) return go(btn('Attack'), 'direct');
           if (aim.length) return go(aim[0], 'attack');
+          if (btn('Attack')) return go(btn('Attack'), 'direct');
           const can = own.find((x) => x.classList.contains('can'));
           if (can) return go(can, 'ready');
           return go(q('#end'), 'end');
