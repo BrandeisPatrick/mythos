@@ -34,7 +34,7 @@ m.spine(way, 24, 0, L - .02)
 m.along(sweep(way, rad, -.05, L, 130, 22, tail=.04).brush(skin(rad, L, turns=0, phase=PI, half=1.2, every=0.25, around=6)))
 P, F = way.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=1.0)
+m.put_head(P, F, 'body', K, crest='saddle', flat=True)
 blade(m, way, L - .08, .72)
 
 for sx, e in ((1, '.L'), (-1, '.R')):
@@ -44,7 +44,7 @@ rho, th = np.linspace(0.0, 1, 20), np.linspace(0, TAU, 128, endpoint=False)
 def lobes(a):
     """How much of the endless surface it wears: far out to the sides, a little to the front, more to the back."""
     back = smoothstep(np.sin(a), -.5, .5)
-    return (np.abs(np.cos(a) / .92) ** 2.3 + np.abs(np.sin(a) / (.40 + .24 * back)) ** 2.3) ** (-1 / 2.3)
+    return (np.abs(np.cos(a) / .98) ** 1.75 + np.abs(np.sin(a) / (.44 + .24 * back)) ** 1.75) ** (-1 / 1.75)
 
 
 
