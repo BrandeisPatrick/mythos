@@ -471,10 +471,93 @@ def cubolossus_b(m):
     m.still(yaw=26, pitch=0)
 
 
+# ================================================================ second pair: no animal, no building, one shape that opens round a light
+def star_(x, y, z, c, r, spikes=((1, 0, 0), (0, 1, 0), (0, 0, 1)), L=2.4, w=.34):
+    """A blazing ball of cubes with thin rays along its axes. -> depth: below 0 inside."""
+    q = np.stack([x, y, z], 1) - A_(*c); d = np.linalg.norm(q, axis=1) - r
+    for k in spikes:
+        k = unit_(k); u = np.abs(q @ k); s = np.linalg.norm(q - (q @ k)[:, None] * k, axis=1); d = np.minimum(d, s - r * w * np.clip(1 - u / (r * L), 0, 1) - .2 + 9 * (u > r * L))
+    return d
+
+
+@draft
+def lupixel_c(m):
+    """A black cube flies apart at its eight corners; what was locked in it is a star."""
+    m.glow('e', '#ff2ac8'); m.glow('i', '#ffe8fb'); m.letter('g', ['#1c1e2c', '#2e3248', '#4a5274', '#707ca6', '#b0bce0'], 'metal'); m.letter('p', ['#2a0630', '#4a0c56', '#7a1a8c', '#b02ec4', '#f08aff']); H, C = 15, 34
+    for sx in (1, -1):
+        for sy in (1, -1):
+            for sz in (1, -1):
+                o = {(1, 1): 10, (1, -1): 8, (-1, 1): 8, (-1, -1): 10}[sx * sy, sz]; D = A_(sx, sy, sz) * o
+
+                def corner(x, y, z, D=D, S_=A_(sx, sy, sz)):
+                    q = (np.stack([x, y, z - C], 1) - D) * S_; o = L_(x); on_ = (q >= 1).all(1) & (q <= H).all(1); hol = np.linalg.norm(q, axis=1) < 9.5; on_ &= ~hol   # a ball is cut out of the middle
+                    o[on_] = 'b'; top = np.sort(H - q, axis=1); o[on_ & (top[:, 1] < 1.5)] = 'g'; face = on_ & (top[:, 0] < .5)          # steel along the outer edges
+                    a = np.sort(q, axis=1); o[face & (np.abs(a[:, 1] - 8) < .6) & (a[:, 0] < 9) & (a[:, 0] > 2)] = 'p'; o[face & (np.abs(a[:, 0] - 8) < .6) & (a[:, 1] > 8) & (a[:, 1] < 12)] = 'p'; o[face & (np.abs(a[:, 0] - 11) < 1.1) & (np.abs(a[:, 1] - 11) < 1.1)] = 'e'
+                    inn = on_ & (np.linalg.norm(q, axis=1) < 10.7); o[inn] = 'e'; cut = on_ & ((q < 1.5).any(1)) & ~inn; o[cut] = 'b'; o[cut & (np.sort(H - q, axis=1)[:, 0] < 1.5)] = 'p'; return o
+                lo = D + A_(*(min(k, k * H) for k in (sx, sy, sz))) + (0, 0, C); hi = D + A_(*(max(k, k * H) for k in (sx, sy, sz))) + (0, 0, C); m.fill(tuple(int(v) for v in lo), tuple(int(v) for v in hi), corner)
+    def sun(x, y, z): d = star_(x, y, z, (0, 0, C), 11, L=2.3, w=.28); o = L_(x); o[d < 0] = 'e'; o[np.linalg.norm(np.stack([x + 3, y + 7, z - C - 4], 1), axis=1) < 8.0] = 'i'; return o
+    m.fill((-27, -27, C - 27), (27, 27, C + 27), sun, None, False); m.still(yaw=20, pitch=14)
+
+
+@draft
+def lupixel_d(m):
+    """The saw of every platform game, set free: a black toothed ring runs along one burning line."""
+    m.glow('e', '#ff2400'); m.glow('i', '#ffd070'); m.letter('g', ['#1c1e2c', '#30344a', '#505a7c', '#7c88ac', '#c4d0ec'], 'metal'); R, C = 25, 35
+    def saw(x, y, z):
+        q = z - C; r = np.hypot(y, q); a = np.arctan2(q, y); k = (a / (2 * np.pi / 13)) % 1; tooth = R + 10.5 * (1 - k) ** 1.15 * (k < .93); o = L_(x); ax = np.abs(x)
+        th = np.interp(r, [13, 15, 22, 25, 36], [2, 5.4, 5.4, 4.2, .6]); on_ = (r >= 13.5) & (r <= tooth) & (ax <= th); o[on_] = 'b'; o[on_ & (r > R) & (r > tooth - 2.0)] = 'g'; o[on_ & (r < 15.0)] = 'e'; o[on_ & (np.abs(r - 20) < 1.1) & (ax > th - 1)] = 'e'
+        o[on_ & (np.abs(r - 24) < .8) & (ax > th - 1)] = 'g'; o[on_ & (np.abs(r - 17.4) < 1.2) & (ax > th - 1) & (np.abs(((a / (2 * np.pi / 13)) % 1) - .5) < .17)] = 'g'; return o
+    m.fill((-6, -37, C - 37), (6, 37, C + 37), saw)
+    def rail(x, y, z): o = L_(x); on_ = (np.abs(x) <= 1.5) & (np.abs(z - .5) <= 1); o[on_] = 'e'; o[on_ & (np.abs(x) < .6)] = 'i'; return o
+    m.fill((-2, -52, -1), (2, 60, 2), rail); g = np.random.RandomState(2)
+    for k in range(13):                                                      # a sheaf of sparks where it bites
+        a = np.radians(8 + 5.5 * k); L = 16 + 14 * g.rand(); sx = g.uniform(-.35, .35)
+        for q in np.arange(5, L, 1.):
+            if g.rand() > (q / L) ** 3: m.v.c.setdefault((int(sx * q), int(6 + np.cos(a) * q * 1.25), int(1 + np.sin(a) * q)), 'i' if q < L * .4 else 'e')
+    m.still(yaw=52, pitch=8)
+
+
+@draft
+def cubolossus_c(m):
+    """A black pyramid folds its four sides down like a flower, and the red heart in it looks at you."""
+    m.glow('e', '#ff0010'); m.glow('i', '#ffd0b0'); m.letter('y', ['#7a4a08', '#b87a14', '#e6a828', '#ffc84a', '#fff0b8'], 'metal'); m.letter('r', ['#2a0308', '#520812', '#861020', '#b81c30', '#f06070']); B, Hh = 25, 36; sl = np.hypot(B, 34)
+    def base(x, y, z): o = L_(x); q = np.maximum(np.abs(x), np.abs(y)); on_ = (q <= B + 3 - z * 1.0) & (z >= 0) & (z <= 4); o[on_] = 'b'; o[on_ & (z == 4) & (q > B - 3)] = 'y'; o[on_ & (z == 4) & (q < 16)] = 'e'; o[on_ & (z == 4) & (q < 16) & (q % 5 < 1)] = 'r'; return o
+    m.fill((-B - 4, -B - 4, 0), (B + 4, B + 4, 4), base)
+    for k, op in ((0, 47), (1, 40), (2, 47), (3, 40)):                       # each side is a triangle hinged at the foot
+        c, s = np.round(np.cos(k * np.pi / 2)), np.round(np.sin(k * np.pi / 2)); an = np.radians(op)
+
+        def side(x, y, z, c=c, s=s, an=an):
+            u, v = x * c + y * s, -x * s + y * c; v = -v - B; w = z - 4      # v: out of the hinge, w: up
+            up, th = v * np.sin(an) + w * np.cos(an), v * np.cos(an) - w * np.sin(an); o = L_(x); hw = (B + 1) * (1 - up / sl); on_ = (up >= 0) & (np.abs(u) <= hw) & (np.abs(th) <= 1.9); o[on_] = 'b'
+            e = hw - np.abs(u); out = th > .6; o[on_ & (e < 2.2)] = 'y'; o[on_ & out & (np.floor(up) % 7 < 1)] = 'k'; o[on_ & out & (np.abs(np.abs(u) - hw * .45) < .8) & (up < sl * .7)] = 'r'; o[on_ & ~out & (e >= 2.2)] = 'r'; o[on_ & ~out & (e >= 3) & (np.floor(up) % 6 < 2)] = 'e'; return o
+        m.fill((-62, -62, 3), (62, 62, 40), side, None, False)
+    def heart(x, y, z): d = star_(x, y, z, (0, 0, 24), 9.5, L=2.2, w=.30); o = L_(x); o[d < 0] = 'e'; r = np.linalg.norm(np.stack([x, y, z - 24], 1), axis=1); o[(r < 10) & (np.linalg.norm(np.stack([x + 1, y + 6, z - 29], 1), axis=1) < 5.5)] = 'i'; return o
+    m.fill((-22, -22, 5), (22, 22, 47), heart, None, False)
+    def cap_(x, y, z): o = L_(x); q = np.maximum(np.abs(x), np.abs(y)); h = z - 52; on_ = (h >= 0) & (q <= 9 - h * .72); o[on_] = 'b'; o[on_ & ((h < 1) | (np.abs(np.abs(x) - np.abs(y)) < 1))] = 'y'; o[on_ & (h < 1) & (q < 6)] = 'e'; return o
+    m.fill((-10, -10, 52), (10, 10, 66), cap_); m.still(yaw=30, pitch=20)
+
+
+@draft
+def cubolossus_d(m):
+    """The mother ship: one black crescent as wide as the sky, its horns closing round you, the beam already lit."""
+    m.glow('e', '#a83cff'); m.glow('i', '#f4e0ff'); m.glow('o', '#ffa21e'); m.letter('g', ['#1c1e2c', '#30344a', '#505a7c', '#7c88ac', '#c4d0ec'], 'metal'); Z = 44
+    def hull(x, y, z):
+        r1, r2 = np.hypot(x, y), np.hypot(x * .96, y + 21); d = np.minimum(48 - r1, r2 - 36); o = L_(x); h = 1.2 + 1.55 * np.sqrt(np.clip(d, 0, 99)) * 1.35; q = z - Z - .010 * np.clip(-y, 0, 99) ** 1.5; on_ = (d > 0) & (q <= h) & (q >= -h * .62); o[on_] = 'b'
+        a = np.degrees(np.arctan2(x, y + 6)); o[on_ & (np.abs(q) < 1.0) & (d < 2)] = 'g'; o[on_ & (np.abs(q - 1.6) < .8) & (np.floor(a / 3.2) % 2 == 0) & (48 - r1 < 5)] = 'o'; top = q > h - 1.6; o[on_ & top & (np.abs(a) % 24 < 1.2)] = 'k'; o[on_ & top & (np.abs(d - 9) < .7)] = 'g'
+        o[on_ & (r2 - 36 < 2.4) & (np.abs(q) < 2)] = 'e'; return o
+    m.fill((-50, -50, Z - 12), (50, 50, Z + 24), hull)
+    def bridge(x, y, z): o = L_(x); r = np.hypot(x, y - 29); q = z - Z; on_ = (r <= np.interp(q, [7, 11, 15, 20], [11, 9, 6, 2])) & (q >= 6) & (q <= 20); o[on_] = 'b'; o[on_ & (np.abs(q - 11) < 1)] = 'o'; o[on_ & (q > 18)] = 'g'; return o
+    m.fill((-12, 16, Z + 5), (12, 42, Z + 21), bridge)
+    def beam_(x, y, z):                                                      # the core under the thick of the crescent and what falls out of it
+        q = z - Z; r = np.hypot(x, y - 26); o = L_(x); k = (r <= np.interp(q, [-15, -11, -6], [5, 9.5, 11])) & (q >= -15) & (q <= -5); o[k] = 'g'; o[k & (r < 6.5)] = 'e'; o[k & (q < -12)] = 'i'
+        c = (q < -15) & (r <= 5 + (-15 - q) * .30); g = np.random.RandomState(7).rand(len(x)); f = np.clip((-15 - q) / 34, 0, 1); keep = g > f * 1.05; o[c & keep & (r > 2 + (-15 - q) * .16)] = 'e'; o[c & keep & (r <= 2 + (-15 - q) * .16)] = 'i'; return o
+    m.fill((-17, 10, 0), (17, 43, Z - 5), beam_); m.still(yaw=24, pitch=-20)
+
+
 if __name__ == '__main__':
     todo = [a for a in sys.argv[1:] if not a.startswith('-')]
     if len(todo) == 1:
-        DRAFTS[todo[0]](Still(todo[0], {'rotorix_a': '#ff8a1e', 'rotorix_b': '#ff3048', 'lupixel_a': '#ff2ad0', 'lupixel_b': '#ff7a1e', 'voxalier_a': '#ff2838', 'voxalier_b': '#7cff9a', 'cubolossus_a': '#ffb040', 'cubolossus_b': '#ff6a1a'}.get(todo[0], '#ffb52e')))
+        DRAFTS[todo[0]](Still(todo[0], {'rotorix_a': '#ff8a1e', 'rotorix_b': '#ff3048', 'lupixel_a': '#ff2ad0', 'lupixel_b': '#ff7a1e', 'voxalier_a': '#ff2838', 'voxalier_b': '#7cff9a', 'cubolossus_a': '#ffb040', 'cubolossus_b': '#ff6a1a', 'lupixel_c': '#ff2ac8', 'lupixel_d': '#ff4a1a', 'cubolossus_c': '#ff1e2a', 'cubolossus_d': '#a83cff'}.get(todo[0], '#ffb52e')))
     else:
         for n in todo or DRAFTS:
             subprocess.run([sys.executable, os.path.abspath(__file__), n])

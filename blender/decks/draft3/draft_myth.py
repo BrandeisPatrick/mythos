@@ -1,4 +1,4 @@
-"""Third round, Greek: two still drafts each for tholodon, cerbaros and asterax. No rig, no clips.   python draft_myth.py <slug>_<a|b> --out=<folder outside assets>"""
+"""Third round, Greek: still drafts for tholodon, cerbaros and asterax. No rig, no clips.   python draft_myth.py <slug>_<a|b> --out=<folder outside assets>"""
 import os
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -427,6 +427,96 @@ def asterax_b():
     for x, z in ((0, 1.62), (.14, 1.5), (-.14, 1.52)): tongue(FC + A(x, -.08, z - 1.42), .52, .09, A(x, -.5, 1), int(x * 50) + 40, .7)
     for q in (1, -1): tongue(H['h'](.90, -.10, q * .10), .42, .05, H['f'] - UP * .3 + H['s'] * q * .4, 60 + q, .5)
     return dict(yaw=32, pitch=-2, zoom=1.08)
+
+
+# ================================================================= the labyrinth itself
+def wall(R, a0, a1, th, lo_, hi_, to, paint, mat='metal'):
+    """A piece of ring wall in even cells: a0..a1 in degrees, th thick, lo_..hi_ high; to(P) puts the round, flat maze where it belongs."""
+    n = max(int(abs(a1 - a0) / 6), 1); nh = max(int((hi_ - lo_) / .12), 1); a = np.radians(np.linspace(a0, a1, n + 1))
+    sec = [(R - th / 2, lo_ + (hi_ - lo_) * j / nh) for j in range(nh + 1)] + [(R + th / 2, hi_ - (hi_ - lo_) * j / nh) for j in range(nh + 1)]; k = len(sec)
+    V = np.array([(r * sin(x), r * cos(x), h) for x in a for r, h in sec]); F = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(n) for j in range(k)]
+    for e in (0, n): q = [tuple(e * k + v for v in (j, j + 1, k - 2 - j, k - 1 - j)) for j in range(nh)]; F += q if e == 0 else [f[::-1] for f in q]
+    g = Geo(V, F, sharp=35); c = np.array([V[list(f)].mean(0) for f in F]); mid = np.stack([R * c[:, 0] / np.hypot(c[:, 0], c[:, 1]), R * c[:, 1] / np.hypot(c[:, 0], c[:, 1]), np.full(len(c), (lo_ + hi_) / 2)], 1)
+    ns = np.array([np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]]) for f in F]); fl = ((c - mid) * ns).sum(1) < 0; g.f = [f[::-1] if x else f for f, x in zip(F, fl)]
+    g.p0 = V.copy(); w = to(V); T_ = to(np.eye(3)) - to(np.zeros((1, 3)))
+    if np.linalg.det(T_) < 0: g.f = [f[::-1] for f in g.f]
+    g.v = w; return add(g.use(mat).paint(B0).surface('smooth').brush(paint))
+
+
+BZ = [(0, '#0d0c12'), (.35, '#231d22'), (.65, '#4a3626'), (1, '#8a6434')]
+
+
+def maze_paint(lo_, hi_, R, th, heat=1.):
+    """Dark bronze outside, the passages lit by the fire, a cap of gold."""
+    def fn(t):
+        r, h = np.hypot(t.x, t.y), (t.z - lo_) / (hi_ - lo_); t.paint(t.ramp(.35 + .30 * t.n[:, 2] - .15 * t.n[:, 1] + .20 * h, BZ)); t.shade(.6, sst(t.hollow, .2, .7), '#08060a')
+        inn = t.soft(R - th * .30 - r); k = np.clip(heat * (1.15 - .75 * h), 0, 1); t.paint(t.ramp(1 - k, FIRE), inn * k * .95)
+        cap = t.soft(t.z - hi_ + .012); gold(t, cap, .004); ln = t.soft(.010 - np.abs((h * 3 + .5) % 1 - .5) * (hi_ - lo_) / 3) * (1 - inn) * (1 - cap); t.shade(.8, ln, '#050406').raise_(-.008, ln)
+        a = np.arctan2(t.x, t.y) * R; rv = np.hypot(((a / .21) % 1 - .5) * .21, t.z - (lo_ + hi_) / 2 - (hi_ - lo_) * .32); t.light(.6, t.soft(.020 - rv) * (1 - inn), '#e8b060').raise_(.014, t.soft(.022 - rv) * (1 - inn))
+    return fn
+
+
+def horn_paint(HS, dark=.45):
+    def horn(t):
+        d, k = ways(t, HS, .5); lit = t.n[:, 2] * .5 - t.n[:, 1] * .35; L = np.linalg.norm(np.diff(HS[0], axis=0), axis=1).sum()
+        t.paint(t.ramp(k + .10 * lit, [(0, '#0d0c12'), (dark, '#2b2220'), (dark + .22, '#6b4f1c'), (dark + .38, O2), (1.0, '#fff0b4')])); gr = t.soft(.016 - np.abs((k * L / .13) % 1 - .5) * .13, .010) * sst(dark + .20 - k, 0, .15) * sst(k, .02, .1)
+        t.shade(.8, gr, '#050403').raise_(-.014, gr); t.light(.35, sst(lit, .30, .62), '#ffe9b0')
+    return horn
+
+
+def asterax_c():
+    """The labyrinth as a shell of bronze: ring after ring of walls opens like two hands round one fire; the outermost ring runs out into two horns."""
+    C = A(0, 0, 2.02); RR = (1.42, 1.06, .72); OP = (34, 24, 13); TH_, DP = (.13, .12, .11), .46
+    GP = {0: [(52, 66), (128, 138)], 1: [(84, 98)], 2: [(40, 54), (116, 132)]}; CR = {0: (30, 96, 152), 1: (62, 126)}
+    for q in (1, -1):
+        for i, R in enumerate(RR):
+            o = math.radians(OP[i]); hx = R + .06
+
+            def to(V, q=q, o=o, hx=hx, i=i):                                       # flat maze (x right, y up, z towards us), folded open about its outer edge
+                x, y, z = V[:, 0], V[:, 1], V[:, 2] - .22 * (i > 0) * 0; dx = hx - x
+                X = hx - dx * cos(o) + z * sin(o) * 1.; Y = z * cos(o) + dx * sin(o)
+                return np.stack([q * (X + .05), -Y + .10, y], 1) + C
+            lo0, hi0 = .0, DP + .05 * i; x = 5
+            for a, b_ in [*GP[i], (175, None)]: wall(R, x, a, TH_[i], lo0, hi0, to, maze_paint(lo0, hi0, R, TH_[i], (.75, .95, 1.)[i])); x = b_
+            r1 = RR[i + 1] + .02 if i < 2 else .30                                 # the floor of the passage, glowing
+            wall((R + r1) / 2, 5, 175, R - r1, -.05, .0, to, lambda t, R=R, r1=r1: (t.paint(t.ramp((np.hypot(t.x, t.y) - .25) / 1.35, [(0, '#ffe08a'), (.35, '#ff9a2a'), (.75, '#a83a0c'), (1, '#4a1a10')])), t.paint('#141016', (t.z < -.02) * 1.)))
+            for a in CR.get(i, ()): wall((R + r1) / 2, a - 3.2 / R, a + 3.2 / R, R - r1 - .06, .0, hi0 - .10, to, maze_paint(lo0, hi0 - .10, R, 9, .8))
+    f0 = A(0, -.46, 2.02); glow(ball((.40, .40, .40), 28, 18).move(*f0), key=lambda t: np.linalg.norm(t.w - f0, axis=1) / .6 - .35 + .25 * t.noise(.16, 3, 2, 'w'))
+    for j in range(9): a = 2 * pi * j / 9; tongue(f0 + A(sin(a) * .18, -.08, cos(a) * .18), .62 + .25 * (cos(a) > 0), .13, A(sin(a) * .75, -.45, cos(a) + .55), j, .75)
+    H_ = Stone(); HS = []
+    for q in (1, -1):
+        P = [A(q * 1.80 * sin(a), .02, 2.02 + 1.80 * cos(a)) for a in np.radians([181, 158, 132, 106, 80, 56])] + [A(q * 1.22, -.02, 3.42), A(q * 1.28, -.10, 3.92), A(q * 1.72, -.22, 4.36), A(q * 2.34, -.34, 4.52)]
+        H_.limb(P, [.17, .19, .205, .22, .23, .225, .20, .155, .095, .004], k=.02, res=6, squash=((0, 1, 0), 1.0)); HS.append(spline(np.array(P), 6))
+    add(H_.mesh(.0180, 16000, horn_paint(HS, .40), 'metal', B0))
+    return dict(yaw=24, pitch=5, zoom=1.08)
+
+
+def asterax_d():
+    """The labyrinth as a spinning top: stepped rings of walls run down to a point like a drill, fire stands in the shaft, and two horns sweep round it as blades."""
+    ax = unit(A(.16, -.34, 1)); e1 = unit(np.cross(A(0, 1, 0), ax)); e2 = np.cross(ax, e1); O = A(0, 0, .02)
+    to = lambda V: O + np.outer(V[:, 0], e1) + np.outer(V[:, 1], e2) + np.outer(V[:, 2], ax)
+    RR, LO, TOP = (1.62, 1.26, .90, .56), (2.62, 2.10, 1.60, 1.14), 3.20; ST_ = (0, 40, 95, 150)
+    for i, (R, lo0) in enumerate(zip(RR, LO)):
+        hi0 = TOP - .06 * i
+        for j in range(3): a0 = ST_[i] + 120 * j; wall(R, a0, a0 + (106, 104, 100, 92)[i], .12, TOP - .50, hi0, to, maze_paint(TOP - .50, hi0, R, .12, (.55, .75, .95, 1.)[i]))
+        wall(R, 0, 360, .12, lo0, TOP - .50, to, maze_paint(lo0, TOP - .50, R, .12, .4))         # the drum below the gaps
+        r1 = RR[i + 1] - .02 if i < 3 else .30
+        wall((R + r1) / 2, 0, 360, R - r1, TOP - .52, TOP - .47, to, lambda t: t.paint(t.ramp((np.hypot(t.x, t.y) - .3) / 1.3, [(0, '#ffe08a'), (.4, '#ff9a2a'), (.8, '#a83a0c'), (1, '#4a1a10')])))
+        wall((R + r1) / 2, 0, 360, R - r1 + .1, lo0 - .03, lo0 + .05, to, maze_paint(lo0 - .03, lo0 + .05, 0, 0, 0))
+        for a in ((20, 170, 280), (75, 215, 330), (130, 300))[i] if i < 3 else (): wall((R + r1) / 2, a - 3, a + 3, R - r1 - .05, TOP - .50, hi0 - .10, to, maze_paint(TOP - .50, hi0 - .10, R, 9, .8))
+    d = lathe([(0, 0), (.06, .22), (.16, .54), (.30, .88), (.46, 1.10), (.52, 1.20), (0, 1.22)], 28, 2, 180); d.p0 = d.v.copy(); d.v = to(np.asarray(d.v))
+
+    def drill(t):
+        a = np.arctan2(t.x, t.y); r = np.hypot(t.x, t.y); t.paint(t.ramp(t.z / 1.2 + .2 * t.n[:, 0], [(0, '#fff0b8'), (.3, O2), (.8, O1), (1, O0)])); g_ = np.abs(((a / (2 * pi) * 3 + t.z * 2.4) % 1) - .5); t.shade(.75, sst(g_, .16, .04), '#2a1604').raise_(-.02, sst(g_, .16, .04))
+    add(d.use('metal').paint(O2).surface('smooth').brush(drill))
+    f0 = to(np.array([[0, 0, TOP - .38]]))[0]; glow(ball((.32, .32, .36), 24, 16).move(*f0), key=lambda t: np.linalg.norm(t.w - f0, axis=1) / .55 - .3 + .25 * t.noise(.16, 3, 2, 'w'))
+    for j in range(8): a = 2 * pi * j / 8; tongue(f0 + e1 * sin(a) * .16 + e2 * cos(a) * .16, .95 + .2 * sin(j * 2), .15, ax + e1 * sin(a) * .25 + e2 * cos(a) * .25, j, .8)
+    H_ = Stone(); HS = []
+    for q in (0, 1):
+        P = [to(np.array([[r * sin(math.radians(a + 180 * q)), r * cos(math.radians(a + 180 * q)), h]]))[0] for a, r, h in ((196, 1.52, 2.88), (214, 1.86, 2.90), (238, 2.28, 2.92), (264, 2.62, 2.96), (290, 2.80, 3.04), (316, 2.72, 3.16))]
+        H_.limb(P, [.20, .265, .245, .19, .115, .004], k=.02, res=8); HS.append(spline(np.array(P), 8))
+    add(H_.mesh(.0180, 13000, horn_paint(HS, .34), 'metal', B0))
+    return dict(yaw=24, pitch=9, zoom=1.08)
 
 
 card = globals()[NAME]()
