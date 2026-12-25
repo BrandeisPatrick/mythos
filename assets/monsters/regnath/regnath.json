@@ -1,0 +1,58 @@
+{
+  "slug": "regnath",
+  "name": "Regnath, Last of the Tyrants",
+  "deck": "Dino",
+  "type": "Dinosaur",
+  "role": "ace",
+  "attribute": "EARTH",
+  "level": 7,
+  "atk": 3200,
+  "defense": 1800,
+  "accent": "#e0801e",
+  "range": "melee",
+  "reach": 4.2,
+  "lore": "The herds do not listen for his roar, for he does not waste it. They listen for the birds, and for the moment when the birds have nothing more to say.",
+  "model": "regnath.glb",
+  "art": "regnath_art.png",
+  "tris": 60162,
+  "bones": 32,
+  "size": [
+    1.57,
+    6.08,
+    3.18
+  ],
+  "min": [
+    -0.8,
+    -2.92,
+    -0.04
+  ],
+  "max": [
+    0.77,
+    3.16,
+    3.14
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.7
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

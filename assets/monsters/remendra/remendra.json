@@ -1,0 +1,56 @@
+{
+  "slug": "remendra",
+  "name": "Remendra, Repair Ship of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "accent": "#ffb468",
+  "level": 5,
+  "atk": 2000,
+  "defense": 2400,
+  "lore": "It has put back together every ship of the fleet at least once, some of them better than before. It keeps one screw from each and will not say why.",
+  "range": "ranged",
+  "model": "remendra.glb",
+  "art": "remendra_art.png",
+  "tris": 44200,
+  "bones": 18,
+  "size": [
+    2.89,
+    3.29,
+    0.91
+  ],
+  "min": [
+    -1.46,
+    -1.96,
+    0.9
+  ],
+  "max": [
+    1.42,
+    1.33,
+    1.8
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -22,6 +22,8 @@ Measured on all 145 monsters: the typical one has 367 loose pieces, 265 of them 
 5. **Rest:** whole parts stay calm (thighs, upper arms, belly, back of a cape), 60 to 70 percent of the surface, not a little everywhere. The strongest colour and the strongest contrast of light and dark stand at one place, the head or the chest, on at most a tenth of the surface.
 6. **Colour:** 60 percent the deck's main colour, 30 its second, 10 accent. Look at the picture in grey: head and body must differ.
 7. **Materials:** three on a monster: matt things matt, metal clearly shiny, at most one glossy thing besides the eyes. The game lays fine grain over them by itself (game/surface.js), so paint no noise.
+   A part with `.brush(fn)` stays plain (shine of its material, no grain). To choose: `part.tile('fur')`, `part.tile('lacquer', plain=True)` for glaze and porcelain, `part.tile('plain')`; tiles: weave brocade leather scales hide hammered brushed bone stone lacquer skin hair bark veins crystal fur.
+   Files built before 06:00 of 25 December: run `node tools/paint.mjs` once (no names = all unpainted).
 8. **No fields of equal dots or holes, no fine stripes of high contrast:** they flicker when small and make some players unwell. Spots and pores differ in size at least 1 to 3 and cover at most a tenth.
 9. **Rank:** small = body, the family's pattern, the sign. Medium = and a second material. Boss = and one unique big form and one light. The boss obeys the deck's rule too.
 10. **Real knowledge first.** Look up how the real thing is built (the species, the cake, the breed, the ship), take its three most telling features and exaggerate them.

@@ -1,0 +1,58 @@
+{
+  "slug": "heruvane",
+  "name": "Heruvane, Falcon of the High Noon",
+  "deck": "Egypt",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Winged Warrior",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "accent": "#ffc63a",
+  "range": "melee",
+  "reach": 2.9,
+  "lore": "He casts no shadow at noon and considers this good manners. Thieves are advised to work in the evening, when he is merely very fast.",
+  "model": "heruvane.glb",
+  "art": "heruvane_art.png",
+  "tris": 42880,
+  "bones": 56,
+  "size": [
+    2.3,
+    1.65,
+    2.7
+  ],
+  "min": [
+    -1.09,
+    -0.72,
+    0.0
+  ],
+  "max": [
+    1.21,
+    0.94,
+    2.7
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
