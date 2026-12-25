@@ -1,0 +1,60 @@
+{
+  "slug": "repulsar",
+  "name": "Repulsar, Gorilla of the Coil",
+  "deck": "Tech",
+  "attribute": "THUNDER",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 6,
+  "atk": 2600,
+  "defense": 2000,
+  "range": "ranged",
+  "lore": "It was built to push ships off the dock with both hands, from the far end of the dock. It is very polite about distance.",
+  "model": "repulsar.glb",
+  "art": "repulsar_art.png",
+  "tris": 25924,
+  "bones": 39,
+  "size": [
+    2.26,
+    2.12,
+    2.3
+  ],
+  "min": [
+    -1.13,
+    -1.52,
+    -0.01
+  ],
+  "max": [
+    1.13,
+    0.6,
+    2.29
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "fall": {
+      "seconds": 1.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

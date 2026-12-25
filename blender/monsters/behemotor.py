@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.22, yr=1.42, track=(1.72, 1.86), R=(.62, .74), wide=(.3, .3), pitch=14, rise=.34, fly=True, info_h=(.86, .92), number='90',
+c = Car('behemotor', 'Behemotor, the Rolling Bastion', yf=-1.22, yr=1.42, track=(1.72, 1.86), R=(.62, .74), wide=(.3, .3), pitch=18, rise=.34, fly=True, info_h=(.86, .92), number='90',
         head=-1.1, hip=((1.0, -.95, .92), (1.1, 1.20, .92)), knee=(.20, .18), attribute='EARTH', level=7, atk=2600, defense=2900, reach=4.0,
         lore='Five tons that brake with water and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.')
 
