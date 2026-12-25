@@ -13,22 +13,22 @@
   "lore": "Sailors who reached the edge of the sea reported a cliff with a carving on it, very fine, in one line without beginning or end. They followed it for nine days to find the mason. On the tenth the cliff breathed in.",
   "model": "verdorm.glb",
   "art": "verdorm_art.png",
-  "tris": 32476,
-  "bones": 57,
+  "tris": 34156,
+  "bones": 61,
   "size": [
-    3.86,
-    4.19,
-    4.65
+    4.32,
+    5.0,
+    4.05
   ],
   "min": [
-    -1.93,
-    -2.14,
+    -2.11,
+    -2.76,
     0.04
   ],
   "max": [
-    1.93,
-    2.05,
-    4.69
+    2.21,
+    2.24,
+    4.09
   ],
   "clips": {
     "idle": {
