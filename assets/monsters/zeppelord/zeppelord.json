@@ -12,22 +12,22 @@
   "lore": "He was given command of the sky on the condition that he never land. In two hundred years he has touched the ground once, to accept its surrender.",
   "model": "zeppelord.glb",
   "art": "zeppelord_art.png",
-  "tris": 166891,
-  "bones": 108,
+  "tris": 118542,
+  "bones": 99,
   "size": [
-    2.04,
-    2.25,
-    3.48
+    2.59,
+    2.74,
+    4.03
   ],
   "min": [
-    -1.14,
-    -1.09,
+    -1.1,
+    -1.22,
     0.0
   ],
   "max": [
-    0.9,
-    1.16,
-    3.48
+    1.49,
+    1.52,
+    4.04
   ],
   "clips": {
     "idle": {
