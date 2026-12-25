@@ -11,6 +11,9 @@ class Stack:
     def lay(s, x, level=0.0, at=0.0, pan=0.0, room=0.3):
         x = stereo(x, pan) * db(level - punch(x, 0.1)); i = int(at * SR); x = x[:, :s.x.shape[1] - i]
         s.x[:, i:i + x.shape[1]] += x; s.wet[:, i:i + x.shape[1]] += x * room * 0.55; return s
+    def speak(s, level):
+        """Overtones of everything deep, for phone speakers; dB against the whole."""
+        o = overtones(s.x, 330, 400, 1500); s.x += o * db(punch(s.x) + level - punch(o))
     def done(s):
         from scipy.signal import fftconvolve
         n = s.x.shape[1]; return s.x + np.stack([fftconvolve(s.wet[c], ROOM[c])[:n] for c in (0, 1)])
@@ -134,6 +137,7 @@ def dark(s):
     d = 1.3; t = secs(d); x = sum(harm(f * line(d, (0, 1), (.35, 1), (d, .84)), .62, phase=f) for f in (N('D3'), N('D3') * 1.012, N('G#3') * .995, N('D4') * .997, N('A3')))
     s.lay(svf(x, line(d, (0, 260), (.38, 2200), (d, 240), curve='exp'), 1.4) * swell(d, .38, 2.2, .22), 0, room=.6)
     s.lay(vowel(noise(d, s.r, 150) * swell(d, .4, 2, .16) * (1 + .5 * np.sin(TAU * 11 * t)), 'u', 1.2, 5), -4, pan=.3, room=.7); s.lay(thump(190, 62, .7, .1, .2, 2.4), -2, .36, room=.4)
+    s.speak(0)
 
 @fx(1.7, -8)
 def soul(s):
@@ -214,6 +218,7 @@ def field(s):
     s.lay(svf(x, line(d, (0, 180), (.75, 1700), (d, 260), curve='exp'), .8) * swell(d, .72, 1.5, .4), 0, room=.6); s.lay(whoosh(1.6, s.r, [(0, 250), (.7, 1500), (1.6, 500)], 1.4, .7, 2, .22), -5, room=.6)
     s.lay(thump(180, 73, .8, .06, .2, 2.4), -1, .7, room=.4); s.lay(grains(1.3, s.r, 24, lambda q: modes([s.r.uniform(220, 700)], [.03], [1], .12, s.r) * (1 - q), 1), -8, .72, room=.6)
     for i, n in enumerate(['A4', 'D5', 'E5']): s.lay(bell(N(n), 1.3, .35, s.r, .28), -10 - i, .74 + i * .06, (i - 1) * .5, .8)
+    s.speak(1)
 
 
 # ------------------------------------------------------------ seals: a temple bell that climbs, the fifth opens
@@ -236,15 +241,17 @@ def power(s):
 
 
 # ------------------------------------------------------------ the course of a duel
-@fx(1.5, -7)
-def turn_you(s):
-    for n, at, g in (('D4', 0, 0), ('A4', .13, 0)): s.lay(bell(N(n), 1.1, .58, s.r, .24), g, at, room=.7)
-    t = secs(1.0); s.lay(svf(harm(N('D3'), .55, t.size) + harm(N('A3'), .5, t.size), 900) * swell(1.0, .16, 1.2, .2), -3, room=.5); s.lay(whoosh(.35, s.r, [(0, 500), (.35, 2300)], 1, .17, 2, .06), -12)
+@fx(1.4, -4)
+def turn_you(s): # three bright steps up: plucked glass, the last one rings
+    for i, (n, at) in enumerate((('D5', 0), ('A5', .1), ('D6', .2))):
+        s.lay(bell(N(n), .5 + .3 * i, .5, s.r, .1 + .07 * i), -1 + i * .5, at, (i - 1) * .3, .6); s.lay(pluck(N(n), .5, s.r, .35, .9, .3), -5, at, (i - 1) * .3, .5)
+    t = secs(.9); s.lay(svf(harm(N('D4'), .6, t.size) + harm(N('A4') * 1.002, .55, t.size), 2200) * swell(.9, .22, 1.3, .18), -5, room=.5); s.lay(whoosh(.35, s.r, [(0, 900), (.35, 4200)], 1, .2, 2, .05), -10)
 
-@fx(1.5, -7)
-def turn_foe(s):
-    for n, at in (('A4', 0), ('E4', .14)): s.lay(bell(N(n), 1.1, .5, s.r, .2), 0, at, room=.7); s.lay(bell(N(n) / 2, 1.1, .6, s.r, .22), -2, at, room=.7)
-    t = secs(1.0); s.lay(svf(harm(N('E2') * 1.003, .8, t.size) + harm(N('E3'), .6, t.size) + harm(N('B3'), .5, t.size), 1100) * swell(1.0, .16, 1.2, .2), -2, room=.5); s.lay(whoosh(.35, s.r, [(0, 1500), (.35, 400)], 1, .15, 2, .06), -11)
+@fx(1.2, -5)
+def turn_foe(s): # one step down: a stone is set, a muted horn answers below
+    s.lay(stone(s.r, .9, .4), 0, room=.5); s.lay(thump(420, 165, .3, .03, .07, 2.8), -2)
+    for n, at, d in (('E4', .04, .2), ('A3', .2, .5)): h = harm(np.full(int(d * SR), N(n)), .7, tilt=.6) + harm(np.full(int(d * SR), N(n) * 1.005), .68, tilt=.6, phase=1); s.lay(ends(svf(h, 1500, 1.1), .02, .1), -1, at, .0, .6)
+    s.speak(1)
 
 def horn(n, d, r, bright=.72):
     t = secs(d); e = np.minimum(1, t / .07) * (.75 + .25 * np.exp(-t / .3)) * np.minimum(1, np.maximum(0, d - t) / .16); return sum(harm(N(n) * k * (1 - .015 * np.exp(-t / .03) + .0035 * np.sin(TAU * 5 * t + k * 900) * np.minimum(1, t / .5)), bright * e, tilt=.5) for k in (1, 1.004)) * e
@@ -267,6 +274,7 @@ def vs(s): # one from the left, one from the right, and they meet
     s.lay(horn('D3', .5, s.r, .7), -5, .02, -.6, .5); s.lay(horn('A3', .36, s.r, .7), -5, .17, .6, .5)
     arrival(s, .52, 2, ['D4', 'A4', 'E5']); s.lay(modes([392, 661, 1017, 1490, 2210], [.4, .3, .2, .11, .06], [1, .8, .55, .3, .12], 1.6, s.r), -3, .52, room=.7)
     for i, n in enumerate(['D2', 'A2', 'D3', 'G3']): s.lay(horn(n, 1.7, s.r, .75), -4, .52, (i - 1.5) * .4, .5)
+    s.speak(0)
 
 
 # ------------------------------------------------------------ the fusion: the times belong to the scene (they meet at 1.55 s, land at 2.25 s)
@@ -291,3 +299,86 @@ def fuse(s):
 def ready(s):
     for n, at, g, p in (('A4', 0, -1, -.15), ('D5', .11, 0, .15)): s.lay(pluck(N(n), .5, s.r, .8, .9, .5), g, at, p, .5); s.lay(ends(sine(N(n), int(.4 * SR)) * np.exp(-secs(.4) / .09), .004), g - 3, at, p, .5)
     s.lay(grains(.32, s.r, 9, lambda q: pluck(N(s.r.choice(['D6', 'A5', 'E6'])), .25, s.r, .4, .35, .3) * (1 - q), .9), -13, .14, room=.9)
+
+
+# ------------------------------------------------------------ the bosses call: one for each deck, over summon_ace
+def throat(s, d, pitch, rough, open_, breath=.5):
+    """A big throat: beating low voices, a rattle in them, a mouth that opens and closes (open_: how far, over time)."""
+    t = secs(d); f = line(d, *pitch, curve='exp') * (1 + .02 * np.interp(t, np.arange(0, d + .05, .04), s.r.standard_normal(int(d / .04) + 3)[:np.arange(0, d + .05, .04).size])); g = sum(harm(f * k, .93, tilt=.55, phase=k * 9) for k in (1, 1.013, .741, 1.49))
+    g = g / 2 * (1 + rough * np.sin(TAU * np.cumsum(line(d, (0, 34), (d, 21))) / SR)) + breath * noise(d, s.r, 200, 5000); o = line(d, *open_)
+    return svf(g, 380 + 480 * o, 3, 'band') + .8 * svf(g, 850 + 750 * o, 4, 'band') + .35 * svf(g, 2300 + 500 * o, 4, 'band') + .25 * svf(g, 300)
+
+@fx(1.8, -2)
+def boss_dragon(s): # a roar that tears open, then smoke
+    d = 1.5; s.lay(np.tanh(1.6 * throat(s, d, [(0, 82), (.22, 148), (.7, 128), (d, 62)], .55, [(0, 0), (.25, 1), (.8, .8), (d, 0)])) * swell(d, .2, 1.2, .5), 0, room=.6); s.lay(noise(d, s.r, 700, 5200) * swell(d, .3, 1.6, .3), -9, room=.6)
+
+@fx(1.8, -3)
+def boss_magician(s): # a choir opens one chord, glass falls out of it
+    d = 1.6; t = secs(d)
+    for i, n in enumerate(['D4', 'A4', 'D5', 'E5', 'A5']): s.lay(vowel(sum(harm(N(n) * k * (1 + .005 * np.sin(TAU * 5.1 * t + i + k)), .8, phase=i * k) for k in (.996, 1, 1.005)), 'a', 1.1) * swell(d, .35 + .03 * i, 1.3, .4), -i * .7, pan=(i - 2) * .35, room=.9)
+    s.lay(grains(1.2, s.r, 18, lambda q: bell(N(s.r.choice(['A5', 'D6', 'E6', 'B5'])), .5, .5, s.r, .12) * (1 - .7 * q), 1), -7, .3, room=.9)
+
+@fx(1.8, -3)
+def boss_fish(s): # a whale: one long call that bends, an answer from the deep
+    for at, d, p, g, pan in ((0, 1.1, [(0, 190), (.35, 470), (.7, 420), (1.1, 260)], 0, -.2), (.85, .85, [(0, 330), (.3, 240), (.85, 150)], -3, .3)):
+        t = secs(d); f = line(d, *p, curve='exp') * (1 + .012 * np.sin(TAU * 6.5 * t)); x = harm(f, .62, tilt=.6) * (1 + .3 * np.sin(TAU * 31 * t) * np.exp(-t / .3)); s.lay(ends((x + 1.2 * svf(x, 900, 3, 'band')) * swell(d, d * .4, 1.2, d * .3), .02, .1), g, at, pan, 1.3)
+    s.lay(grains(1.3, s.r, 12, lambda q: ends(sine(s.r.uniform(500, 1100) * (1 + 12 * secs(.09) ** 1.2)) * np.exp(-secs(.09) / .02), .002), .9), -10, .2, room=.9)
+
+@fx(1.8, -3)
+def boss_tech(s): # relays, a motor that spins up, and it stands under power
+    for i, at in enumerate((0, .09, .16)): s.lay(modes([740 + 130 * i, 1530, 2650], [.03, .015, .008], [1, .6, .3], .2, s.r), -4, at, (i - 1) * .5)
+    d = 1.0; f = line(d, (0, 55), (.75, 293.66), (d, 293.66), curve='exp'); s.lay(svf(harm(f, .9, tilt=.7) + harm(f * 1.5, .85, tilt=.8), line(d, (0, 400), (.8, 3400), (d, 1500), curve='exp'), 1.6) * swell(d, .8, 1.1, .08), -1, .08, room=.4)
+    u = secs(.9); s.lay(svf(sum(harm(N(n), .85, u.size, phase=i) for i, n in enumerate(['D3', 'A3', 'D4', 'A4'])), 700 + 2600 * np.exp(-u / .12), 1.2) * np.exp(-u / .22) * (1 + .3 * np.sin(TAU * 12 * u)), 1, .85, room=.6); s.lay(thump(500, 146, .3, .03, .07, 2.6), 0, .85); s.speak(-3)
+
+@fx(1.8, -3)
+def boss_sports(s): # the stadium horn, twice, and the crowd stands up
+    for at, d in ((0, .22), (.3, .8)):
+        t = secs(d); x = sum(harm(N(n) * (1 - .03 * np.exp(-t / .03)), .9, tilt=.45, phase=i) for i, n in enumerate(['D4', 'F#4', 'A4'])); s.lay(ends(svf(np.tanh(.5 * x), 2600), .012, .07), 0, at, room=.7)
+    d = 1.6; s.lay((vowel(noise(d, s.r, 200), 'a', 1.1, 3) + .4 * noise(d, s.r, 1200, 5000)) * swell(d, .7, 1.3, .35), -4, room=.7)
+
+@fx(1.8, -2)
+def boss_myth(s): # a temple gong that blooms after the stroke
+    d = 1.8; t = secs(d); g = 0
+    for i, k in enumerate((1, 1.47, 1.83, 2.09, 2.56, 3.02, 3.7, 4.36, 5.12, 6.2, 7.4, 8.9)): f = 146.8 * k; w = .03 + .05 * i; g = g + sum(np.sin(TAU * f * q * t + s.r.uniform(0, 6)) for q in (1, 1.004)) * (1 - np.exp(-t / w)) * np.exp(-t / (.75 - .045 * i)) / (1 + .1 * i)
+    s.lay(g, 0, room=.7); s.lay(thump(420, 147, .4, .03, .1, 2.6), -2); s.lay(noise(.1, s.r, 400, 4500) * np.exp(-secs(.1) / .02), -4); s.speak(2)
+
+@fx(1.8, -3)
+def boss_undead(s): # bones rattle together, a cracked bell
+    s.lay(grains(.65, s.r, 24, lambda q: modes(s.r.uniform(600, 1500) * np.array([1, 1.71, 2.9]), [.022, .014, .007], [1, .6, .35], .12, s.r) * s.r.uniform(.4, 1), .9, .8), 0, room=.6)
+    s.lay(modes(293.66 * np.array([.5, 1, 1.19, 1.52, 2.03, 2.71, 3.6, 4.9]), [.5, .45, .35, .3, .24, .16, .1, .06], [.5, 1, .7, .5, .6, .45, .3, .2], 1.5, s.r), 2, .42, room=.9); s.lay(modes([311, 641, 930], [.35, .2, .1], [1, .5, .4], 1.3, s.r), -5, .42, .2, .9)
+    d = 1.2; s.lay(vowel(noise(d, s.r, 300), 'o', 1.4, 7) * swell(d, .5, 1.5, .2), -7, .2, room=1)
+
+@fx(1.8, -3)
+def boss_garden(s): # a trunk creaks and gives way to leaves
+    d = 1.0; t = secs(d); rate = line(d, (0, 24), (.45, 85), (.65, 60), (d, 120), curve='exp') * (1 + .15 * np.interp(t, np.arange(0, 1.05, .03), s.r.standard_normal(np.arange(0, 1.05, .03).size))); p = np.cumsum(rate) / SR; k = np.zeros(t.size); k[1:] = np.diff(np.floor(p)); k *= s.r.uniform(.5, 1, t.size)
+    s.lay(sum(a * svf(k, f, q, 'band') for f, q, a in ((330, 9, 1), (610, 11, 1), (1050, 12, .8), (1820, 12, .45))) * swell(d, .5, .8, .3), 0, room=.5)
+    s.lay(modes([262, 440, 811, 1370], [.09, .07, .04, .02], [1, .9, .6, .3], .5, s.r), -1, .78, room=.5); s.lay(grains(1.1, s.r, 90, lambda q: noise(.04, s.r, 1500, 7000) * swell(.04, .008, 1, .008) * s.r.uniform(.2, 1) * np.sin(np.pi * min(1, q + .1)), 1), -4, .5, room=.5)
+
+@fx(1.8, -2)
+def boss_dino(s): # deeper and duller than the dragon: a bellow in two pushes from a long neck
+    for at, d, p, g in ((0, .5, [(0, 70), (.15, 104), (.5, 80)], -3), (.42, 1.15, [(0, 78), (.18, 122), (.6, 98), (1.15, 48)], 0)): s.lay(np.tanh(1.4 * throat(s, d, p, .8, [(0, 0), (d * .3, .45), (d, 0)], .22)) * swell(d, d * .25, 1.1, d * .3), g, at, room=.7)
+    s.lay(thump(300, 92, .5, .05, .13, 3), -4, .45, room=.4)
+
+@fx(1.7, -3)
+def boss_shadow(s): # a breath through bamboo, then the blade is out
+    d = .75; t = secs(d); f = N('A4') * (1 - .09 * np.exp(-t / .07) + .012 * np.sin(TAU * 5.5 * t) * np.clip(t / .4 - .5, 0, 1)); s.lay((harm(f, .4, tilt=.8) + .5 * svf(noise(d, s.r), 1300, 2.5, 'band') + .4 * svf(noise(d, s.r), f, 9, 'band')) * swell(d, .14, 1, .28), 0, pan=-.25, room=.9)
+    s.lay(whoosh(.3, s.r, [(0, 1100), (.26, 4300), (.3, 4300)], 2.5, .26, 1.8, .012), -4, .5, .1, .4); s.lay(modes(np.array([880, 1409, 2093, 2637]), [.3, .24, .14, .08], [1, .7, .4, .2], 1, s.r, .001), -1, .75, .25, .8); s.lay(noise(.03, s.r, 1000, 6000) * np.exp(-secs(.03) / .005), -6, .75)
+
+@fx(1.8, -4)
+def boss_candy(s): # a music box runs up too sweetly, sugar glass breaks
+    for i, n in enumerate(['G4', 'B4', 'D5', 'G5', 'A5', 'D6', 'Eb6']): s.lay(modes(N(n) * np.array([1, 2.005, 6.1]), [.3, .15, .02], [1, .25, .1], .9, s.r), -1 - .2 * i, .085 * i, .5 * np.sin(i), .6)
+    s.lay(noise(.05, s.r, 1500, 7000) * np.exp(-secs(.05) / .008), 0, .72, room=.5); s.lay(modes([523, 1244, 2010], [.05, .04, .03], [1, .8, .5], .3, s.r), 0, .72, room=.5)
+    s.lay(grains(.85, s.r, 46, lambda q: modes(s.r.uniform(1300, 3600) * np.array([1, 1.62]), [.05, .02], [1, .5], .25, s.r) * s.r.uniform(.2, 1) * (1 - q), 1, 1.6), -1, .73, room=.7)
+
+@fx(1.8, -3)
+def boss_clockwork(s): # a ratchet winds up, the whistle blows
+    at = 0
+    for i in range(13): s.lay(modes(np.array([620, 1130, 2150]) * (1 + .02 * i), [.03, .02, .01], [1, .7, .35], .15, s.r), -6 + i * .3, at, .3 * (-1) ** i, .35); at += .085 * .9 ** i
+    d = .95; t = secs(d); f = 1 - .1 * np.exp(-t / .06) + .004 * np.sin(TAU * 7 * t); s.lay(ends((sum(a * harm(N(n) * f, .3, phase=a) for n, a in (('A4', 1), ('D5', .9), ('F#5', .6))) + .7 * noise(d, s.r, 900, 5000)) * np.minimum(1, t / .05) * np.clip((d - t) / .25, 0, 1), .01), 1, .62, room=.8); s.lay(thump(400, 146, .35, .03, .08, 2.8), -1, .62)
+
+@fx(1.8, -4)
+def boss_arcade(s): # a fanfare of square waves, with a real room round it
+    def sq(n, d): t = secs(d + .12); f = N(n) * (1 + .006 * np.sin(TAU * 6 * t) * np.clip(t / .2 - .5, 0, 1)); return ends(svf(harm(f, .88, odd=True) + .5 * harm(f * 1.004, .85, odd=True, phase=1), 3300) * np.minimum(1, (d + .12 - t) / .12), .004)
+    for n, at, d in (('D4', 0, .09), ('A4', .12, .09), ('D5', .24, .09), ('A4', .36, .09), ('E5', .48, .6)): s.lay(sq(n, d), 0, at, -.1, .6); s.lay(sq(n, d), -10, at + .17, .6, .7)
+    for n, p in (('D4', -.5), ('A4', .5), ('D5', 0)): s.lay(sq(n, .6), -4, .48, p, .7)
+    s.lay(thump(500, 146, .3, .03, .07, 2.6), -1, .48)

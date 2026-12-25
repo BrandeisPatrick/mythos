@@ -19,9 +19,9 @@ try {
   const p = await open('?sound'), look = (f, x) => p.evaluate(f, x);
   need(await look(() => { sound.play('tap'); sound.music('home'); return sound.state.context === null && sound.state.want === 'home'; }), 'before the first touch: silent, no error, the music is remembered');
   await p.click('button'); await p.waitForFunction(() => sound.ready && sound.state.music === 'home', null, { timeout: 15000 }); need(true, 'after the touch: running, the remembered music plays');
-  await look(async () => { window.hear = ear(); sound.load(); }); await p.waitForFunction(() => sound.state.loaded.length === 42, null, { timeout: 15000 }); need(true, '42 effects loaded');
+  await look(async () => { window.hear = ear(); sound.load(); }); await p.waitForFunction(() => sound.state.loaded.length === 55, null, { timeout: 15000 }); need(true, '55 effects loaded');
   need(await look(async () => { sound.play('hit_heavy'); await rest(120); return hear() > 0.02; }), 'an effect is heard');
-  need(await look(async () => { for (let i = 0; i < 300; i++) { sound.play(sound.state.loaded[i % 42], { rate: 1 + i / 1000, pan: Math.sin(i), delay: (i % 7) * 0.05 }); } const n = sound.state.voices; return n <= 24 && n > 15 ? n : false; }), '300 calls at once: at most 24 voices');
+  need(await look(async () => { for (let i = 0; i < 300; i++) { sound.play(sound.state.loaded[i % 55], { rate: 1 + i / 1000, pan: Math.sin(i), delay: (i % 7) * 0.05 }); } const n = sound.state.voices; return n <= 24 && n > 15 ? n : false; }), '300 calls at once: at most 24 voices');
   need(await look(async () => { let most = 0; for (let i = 0; i < 80; i++) { sound.play('tap'); sound.play('hit_light'); await rest(12); most = Math.max(most, sound.state.voices); } return most <= 24; }), 'fast taps');
   need(await look(async () => { await rest(4500); return sound.state.voices === 0; }), 'all voices are given back');
   need(await look(async () => { for (const a of [['nothing'], [null], [undefined, null && 0], ['tap', { gain: NaN, rate: 'x', pan: 9, delay: -3 }], ['tap', { gain: Infinity }], [{}]]) sound.play(...a); sound.level = null; sound.level = { fx: 'a', music: -3 }; const l = sound.level; sound.level = { music: 0.5, fx: 0.8 }; await rest(300); return l.fx === 0.8 && l.music === 0; }), 'nonsense does no harm');
@@ -43,8 +43,14 @@ try {
       const y = buf.getChannelData(0), a = Math.round(0.3 * 32000), c = Math.round((0.3 + len) * 32000); for (let i = 0; i < 6000; i++) { err += (y[a + i] - y[c + i]) ** 2; pow += y[a + i] ** 2; } // the file repeats itself there
       if (seam > normal || err > pow * 0.05 || buf.duration < len + 0.95) bad.push([n, seam / normal, err / pow, buf.duration - len]);
     }
-    window.bad = bad; return Object.keys(LOOP).length === 14 && !bad.length;
-  }), 'fourteen seams without a click ' + JSON.stringify(await look(() => window.bad)));
+    window.bad = bad; return Object.keys(LOOP).length === 15 && !bad.length;
+  }), 'fifteen seams without a click ' + JSON.stringify(await look(() => window.bad)));
+  const t = await look(async () => {
+    const till = async (f) => { for (let i = 0; i < 160; i++) { if (f()) return true; await rest(50); } return false; }, st = () => sound.state, r = {};
+    sound.tension(true); sound.tension(true); r.comes = await till(() => st().tension); sound.music('Fish'); r.stays = await till(() => st().music === 'fish') && st().tension;
+    sound.level = { music: 0 }; r.muted = !st().tension && st().music === null; sound.level = { music: 0.5 }; r.returns = await till(() => st().tension && st().music === 'fish');
+    sound.tension(false); r.goes = !st().tension && st().music === 'fish'; sound.tension(true); sound.tension(false); await rest(1500); r.undecided = !st().tension; return r;
+  }); need(Object.values(t).every(Boolean), `the tension layer ${JSON.stringify(t)}`);
   need(await look(async () => { sound.music(null); await rest(1800); return sound.state.music === null; }), 'null fades out');
   need(await look(async () => { sound.music('Candy'); Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); await rest(400); const a = sound.state.context; delete document.visibilityState; document.dispatchEvent(new Event('visibilitychange')); await rest(600); return a === 'suspended' && sound.state.context === 'running'; }), 'sleeps while the page is hidden');
   need(!errs.length, `no errors ${errs.join(' ')}`);
