@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('quartermane', 'Quartermane, Lion of the Boulevard', yf=-1.20, yr=1.12, track=(1.18, 1.22), R=(.40, .56), wide=(.30, .30), pitch=19, rise=.27, number='68', fly=True, info_h=(.42, .46),
+c = Car('quartermane', 'Quartermane, Lion of the Boulevard', yf=-1.20, yr=1.12, track=(1.18, 1.22), R=(.40, .56), wide=(.30, .30), pitch=22, rise=.27, number='68', fly=True, info_h=(.42, .46),
         head=-1.0, hip=((.78, -1.05, .62), (.80, .92, .66)), attribute='FIRE', level=5, atk=2300, defense=1500, reach=3.6, type='Machine',
         lore='He lies along the boulevard and lets the lights change twice. On the third green he gets up, and the street remembers '
              'the length of a quarter mile by the width of his shadow.')
@@ -53,6 +53,15 @@ def livery(t):
     around = np.arctan2(t.x, np.maximum(t.z - .35, .02)) * .95
     k, rim = flames(t, around, t.y + 2.26, W1)
     t.paint(WHITE, rim); black(t, k, .004)
+    # the bonnet is split like a second jaw: embers in the gap, a row of teeth on both lips, seen from above
+    up_, ax_ = smoothstep(t.n[:, 2], .3, .6), np.abs(t.x)
+    gap = np.interp(t.y, [-2.0, -1.95, -1.5, -.98], [.0, .24, .15, .0])
+    m = t.soft(gap - ax_) * up_
+    t.paint(LIME, t.soft(gap + .055 - ax_) * up_ * t.soft(gap - .01))
+    t.paint(t.ramp(1 - ax_ / .24, [(0, '#3a0a06'), (.5, '#b8380e'), (1, '#ff9a3a')]), m).raise_(-.014, m)
+    tri = np.abs(((t.y + 2.0) / .125) % 1 - .5) * 2
+    th = t.soft(ax_ - (gap - .115 * tri * np.clip(gap / .15, 0, 1))) * m
+    t.paint('#fffaf0', th).raise_(.012, th)
     flank = smoothstep(np.abs(t.n[:, 0]), .15, .4)
     low = np.interp(t.y, [-1.7, -.6, .6, 1.95], [.44, .50, .60, .74])
     b = t.soft(low - t.z, .006) * t.soft(t.y + 1.70)

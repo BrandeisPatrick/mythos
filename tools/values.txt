@@ -161,3 +161,12 @@ wickle 1 300 600
 hushby 1 500 300
 ribbin 2 700 400
 fetchet 3 1000 600
+stegorin 3 1200 2000
+domelet 4 1700 1400
+pipraptor 4 1800 900
+lyrhadon 4 1800 1200
+ankylord 5 2000 2600
+tricerion 6 2500 2200
+regnath 8 3200 1700
+spinarok 7 2800 2200
+karnarok 8 3200 1800

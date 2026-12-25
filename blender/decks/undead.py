@@ -610,7 +610,7 @@ def skull(R=.36, seg=44, rows_=30, jaw=1., eyes=(.40, .02), wide=.24, high=.26, 
     return rings(out, True).paint('#ffffff').use('bone')
 
 
-def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True, light_=None):
+def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True):
     """Its painter: ivory, dark sockets with a breath of teal, nose, a row of teeth, one seam over the dome."""
     def fn(t):
         q = np.stack([t.x, t.y, t.z], 1) / R
@@ -623,10 +623,10 @@ def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True, light_=None):
         t.paint(TEAL0, np.exp(-(d / .55) ** 2) * .8)
         t.paint(INK0, t.soft((1 - np.hypot(ax / (.080 * (1 + (-.40 - el) * 1.5)), (el + .40) / .12)) * R * .1) * (ax < .5))
         if teeth:
-            m = (ax < .66) * (np.abs(el + .86) < .19)
-            k = ax / .125
-            gap = t.soft(.013 * R - np.abs(k - np.round(k)) * .125 * R * .62)
-            t.paint(BONE3, m * .9).paint(PLUM, m * gap).paint(INK1, t.soft(.030 * R - np.abs(el + .86) * R) * (ax < .66)).raise_(.004, m * (1 - gap))
+            m = (ax < .40) * (np.abs(el + .865) < .085)                    # small teeth, a straight shut mouth
+            k = ax / .100
+            gap = t.soft(.008 * R - np.abs(k - np.round(k)) * .100 * R * .62)
+            t.paint(BONE3, m * .9).paint(PLUM, m * gap * .8).paint(INK2, t.soft(.016 * R - np.abs(el + .865) * R) * (ax < .46)).raise_(.003, m * (1 - gap))
         sm = np.abs(np.arctan2(t.x, .001 + 0 * t.x) * 0 + t.x + .018 * R * np.sin(t.y / R * 26))
         t.shade(.40, t.soft(.012 * R - sm) * (t.y > -.25 * R) * (t.z > .2 * R), PLUM)
     return fn
@@ -661,16 +661,18 @@ def eye(p, n, r=.05, lid=.30, side=0., col=TEAL2, core=TEAL3):
 
 
 def flame(h=.22, r=.07, seg=14):
-    """A still candle flame, standing on the origin; three shells of light."""
-    out = []
-    for k, c, mat in ((1., TEAL, 'glow:' + TEAL), (.62, TEAL3, 'glow:' + TEAL3)):
-        prof = [(0, .02 * h), (r * .62 * k, .10 * h), (r * k, .30 * h), (r * .78 * k, .52 * h), (r * .36 * k, .76 * h), (0, h * (1. if k == 1 else .72))]
-        g = lathe(prof, seg, 3, 180)
-        g.v[:, 1] += -.10 * h * np.clip(g.v[:, 2] / h, 0, 1) ** 2
-        if k < 1:
-            g.v[:, 1] -= r * .45
-        out.append(g.paint(c).use(mat))
-    return out
+    """A still candle flame, standing on the origin: teal at the rim, a clear pale core that can be seen from every side."""
+    prof = [(0, .02 * h), (r * .62, .10 * h), (r, .30 * h), (r * .78, .52 * h), (r * .36, .76 * h), (0, h)]
+    g = lathe(prof, seg + 6, 3, 180)
+    g.v[:, 1] += -.10 * h * np.clip(g.v[:, 2] / h, 0, 1) ** 2
+
+    def art(t):
+        k = t.z / h
+        t.paint(t.ramp(k, [(0, TEAL1), (.12, TEAL), (.9, TEAL)]))
+        a = np.arctan2(t.x, t.y)
+        core = t.soft((.40 + .05 * cos(a * 4) - k) * h) * t.soft((k - .17) * h)
+        t.paint(TEAL2, t.soft((.54 + .06 * cos(a * 4) - k) * h) * t.soft((k - .11) * h)).paint(TEAL3, core)
+    return [dens(g.paint('#ffffff').use('glow:' + TEAL).brush(art), 1.3)]
 
 
 def candle(h=.3, r=.07, drips=6, seed=0, seg=26):
@@ -934,6 +936,12 @@ def carried(m, name, q=-1, spin=None):
         W = Vector((0, 0, 1)).rotation_difference(z)
         a.put(name, a.at(h, g), W @ quat((0, 0, spin(f) if spin else 0)))
     return live
+
+
+def climb(t, top, folds, col=TEAL, k=.8):
+    """Cold light that rises from the hem into the folds: strong below, gone at `top` metres, longest where the cloth lies deep. folds: how many round the hem (t.x / its radius)."""
+    f = .5 - .5 * np.cos(folds)
+    return t.paint(t.ramp(t.z / top, [(0, TEAL2), (.35, col), (1, TEAL1)]), k * smoothstep(1 - t.z / (top * (.45 + .55 * f)), 0, 1) * (.35 + .65 * f))
 
 
 def eyes_(K, *v):

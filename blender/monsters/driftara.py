@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('driftara', 'Driftara, Queen of the Hairpin', yf=-1.24, yr=.52, track=(1.0, 1.42), R=(.30, .80), wide=(.2, .3), pitch=17, rise=.40, fly=True, info_h=(.4, .62), number='5',
+c = Car('driftara', 'Driftara, Queen of the Hairpin', yf=-1.24, yr=.52, track=(1.0, 1.42), R=(.30, .80), wide=(.2, .3), pitch=22, rise=.40, fly=True, info_h=(.4, .62), number='5',
         head=-.95, hip=((.52, -.70, .50), (.70, .40, .60)), knee=(.1, .1), attribute='DARK', level=5, atk=2200, defense=1800, reach=3.4,
         lore='No road has ever led her straight to anyone, and no one she circled has seen the end of the bend. '
              'What you see coming is her side; what you feel is her tail.')
@@ -145,6 +145,7 @@ c.effects(-3.7, R=.36, back=4, dust=5, arc=1.7)
 TR = c.smoke('trail', [(1.2 * math.cos(a) + .2, -1.5 + 1.7 * math.sin(a), .30) for a in np.radians(np.linspace(60, -80, 7))], .36, 60)
 
 c.stance({})
+c.keep = dict(by=13, hy=12, r=3)                                              # bent like a cat in a curve
 c.drive('idle', 90, {0: {}, 22: dict(steer=22, r=-2.5, hy=8, by=3, h=-.02), 40: dict(steer=24, r=-2, hy=10, by=3, jaw=.3), 48: dict(lid=0), 52: dict(lid=1), 56: dict(lid=0), 68: dict(steer=-22, r=2.5, hy=-8, by=-3, h=-.02, jaw=.05), 82: dict(steer=-6, r=.5, hy=-2, by=-1)}, loop=True, shake=.004)
 H = 40
 K = {}

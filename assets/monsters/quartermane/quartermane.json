@@ -13,22 +13,22 @@
   "range": "melee",
   "model": "quartermane.glb",
   "art": "quartermane_art.png",
-  "tris": 34602,
+  "tris": 32244,
   "bones": 58,
   "size": [
     3.56,
-    5.13,
-    2.05
+    4.52,
+    2.2
   ],
   "min": [
     -1.78,
-    -2.25,
+    -2.2,
     0.34
   ],
   "max": [
     1.78,
-    2.88,
-    2.39
+    2.32,
+    2.54
   ],
   "clips": {
     "idle": {
@@ -53,5 +53,9 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time"
+  ]
 }

@@ -13,22 +13,22 @@
   "lore": "They buried the king in his ship, with his shields, under a hill, so that he would have something to sail in. Nobody had asked the ship. One winter night, when the sky was green, it got up and left. The king was not on board.",
   "model": "drakhavn.glb",
   "art": "drakhavn_art.png",
-  "tris": 46026,
+  "tris": 46030,
   "bones": 57,
   "size": [
-    6.7,
-    7.51,
-    5.05
+    5.51,
+    8.25,
+    6.06
   ],
   "min": [
-    -3.35,
-    -4.27,
+    -2.76,
+    -4.65,
     0.0
   ],
   "max": [
-    3.35,
-    3.24,
-    5.06
+    2.76,
+    3.6,
+    6.06
   ],
   "clips": {
     "idle": {

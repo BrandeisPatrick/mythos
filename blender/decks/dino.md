@@ -20,9 +20,9 @@ two wet eyes, teeth, claws, and at most one great display form: dome, frill, cre
 
 | Size | How it differs |
 | --- | --- |
-| small | 2 to 4 m long, large head and eyes, quick steps, 33,000 to 36,000 triangles |
+| small | 2 to 4 m long, large head and eyes, quick steps, 36,000 to 38,000 triangles |
 | medium | about 5 m, on four legs, one weapon of nature, up to 42,000 |
-| boss | about 6 m, deep skull, slow, up to 51,000 |
+| boss | about 6 m, deep skull, slow, up to 53,000 |
 
 ## The eight
 

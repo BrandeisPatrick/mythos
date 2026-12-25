@@ -1,10 +1,10 @@
-"""Aurorin, the final form of the hero: every clasp he ever wore burns in a ring behind him."""
+"""Aurorin, the final form of the hero: a piece of every armour he ever wore turns in a ring behind him."""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero import *
 
-m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.66, level=8, atk=3000, defense=2500, reach=4.5,
+m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.66, build=dict(mix=1.05, wide=1.12, legs=1.04, jaw=.4, heads=7.4, arm=1.04), level=8, atk=3000, defense=2500, reach=4.5,
          lore='Six times he fell, and six times he stood up as someone else. The seventh time he stood up as all of them.')
 m.budget = 90000
 U = m.U
@@ -14,8 +14,8 @@ WG = (WHITE_D, WHITE, WHITE_L)
 GG = FORM['final']
 wl = lambda **k: lacquer(m, WG, trim=GOLD_, **dict(dict(tw=.10), **k))
 
-# ---- the ring of six clasps: it leans back, so that the table looks into it
-RC, RR = A(0, 1.12, SH[2] + .55) * U, 1.98 * U
+# ---- the ring of six pieces, one of each armour: it leans back, so that the table looks into it
+RC, RR = A(0, 1.12, SH[2] + .55) * U, 1.78 * U
 RN = unit(A(0, -.46, .89))                                           # what its face looks at
 RX, RY = A(1, 0, 0), np.cross(RN, A(1, 0, 0))
 pt = lambda a, r=RR: RC + r * (sin(a) * RX + cos(a) * RY)
@@ -31,12 +31,39 @@ def hoop_art(t):
 
 m.shell_('ar_ring', 'chest', hoop.use('metal'), hoop_art, at=RC, frm=A(0, 1.2, 1.1) * m.H, away=RN)
 m.bones['ar_ring'] = (RC, RC + RN * .3 * U, 'chest')
-for i, k in enumerate(('swift', 'bastion', 'lance', 'wing', 'ember', 'base')):
-    a = np.radians(-125 + 50 * i); p = pt(a); c = FORM[k] if k != 'base' else (MAG_D, MAG, LIT); R = .45 * U
-    rim = lathe([(0, -.09 * U), (1.0 * R, -.09 * U), (1.25 * R, 0), (1.0 * R, .09 * U), (0, .09 * U)], 28, 1, 40)
-    m.shell_('ar_ring', 'chest', rim.aim(p, RN, RY).use('metal'), lambda t: t.paint(tone3(t, GG)).paint(BLACK, t.soft(1.07 * R - np.hypot(t.x, t.y))))
-    for sg in (1, -1):                                              # lit on both sides: his player sees the back
-        m.clasp_disc(p + RN * sg * .055 * U, RN * sg, R * .98, k, 'ar_ring', RY, (c[0], c[1], c[1]))
+def piece(i, P, wr, wl, art, **k):
+    """One piece of an armour on the hoop: along the ring's own ray, its face to the front of the ring."""
+    a = np.radians(-125 + 50 * i); er = unit(pt(a) - RC); es = np.cross(er, RN)
+    f = lambda q: pt(a) + 1.40 * (er * q[1] + es * q[0] + RN * (q[2] if len(q) > 2 else 0)) * U
+    sc = lambda w: [(x, 1.40 * y * U) for x, y in w]
+    m.shell_('ar_ring', 'chest', blade([f(q) for q in P], RN, sc(wr), sc(wl), th=.07 * U, nu=8, art=art, **k))
+
+
+both_ = lambda k, **q: lacquer(m, (FORM[k][0], FORM[k][1], FORM[k][1]), both=True, **dict(dict(tw=.07, line=False), **q))
+piece(0, [(0, -.45), (.05, .1), (0, .7), (-.22, 1.35)], [(0, .06), (.3, .30), (.6, .28), (1, .01)], [(0, .06), (.3, .16), (.6, .12), (1, .01)], both_('swift', line=True), nv=12, ridge=.06 * U)
+piece(1, [(-.12, -.55), (-.12, .1), (-.12, .85)], [(0, .30), (.12, .50), (.7, .58), (1, .40)], [(0, .06), (1, .06)], both_('bastion', art=lambda t, S: t.paint(WHITE_L, t.soft(S.d - .17 * U) * t.soft(.11 * U - np.abs(S.z - .50 * S.L)))), nv=10)
+piece(4, [(0, -.45), (.10, .1), (-.05, .65), (.16, 1.30)], [(0, .12), (.28, .36), (.45, .40), (.52, .18), (.72, .20), (1, .01)], [(0, .12), (.30, .38), (.62, .34), (.69, .14), (.85, .12), (1, .01)], both_('ember', line=True), nv=18, ridge=.05 * U)
+piece(3, [(0, -.45), (.06, .15), (0, .8), (-.16, 1.40)], [(0, .08), (.25, .20), (.7, .16), (1, .01)], [(0, .08), (.20, .40), (.44, .40), (.49, .30), (.70, .28), (.75, .17), (.90, .12), (1, .01)], both_('wing', line=True), nv=18, ridge=.04 * U)
+a = np.radians(-125 + 100); er = unit(pt(a) - RC)                    # the point of the lance, wound with its white band
+tipc = pod([(-.60 * U, .12 * U, .12 * U), (-.48 * U, .38 * U, .38 * U), (.0, .34 * U, .34 * U), (1.0 * U, .19 * U, .19 * U), (1.8 * U, .015 * U, .015 * U)], 18, 2.0, 3, .02 * U)
+
+
+def tip_art(t):
+    z = t.z / U; t.paint(tone3(t, FORM['lance'])); w = np.abs((z / .62 + np.arctan2(t.x, -t.y) / (2 * pi)) % 1 - .5)
+    t.paint(WHITE, t.soft((w - .36) * .62 * U)); t.paint(MAG, t.soft((w - .45) * .62 * U))
+
+
+m.shell_('ar_ring', 'chest', tipc.aim(pt(a), er, RN).use('bone'), tip_art)
+
+
+def mask_art(t, S):                                                  # his own white mask, one half of it, with its rising cut
+    t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)))
+    d = (S.z - .52 * S.L) - .55 * (S.x + .02 * U)
+    t.paint(BLACK_D, t.soft(.115 * U - np.abs(d)) * t.soft(S.d - .10 * U)); t.paint(LIT, t.soft(.062 * U - np.abs(d)) * t.soft(S.d - .15 * U))
+    cut(t, t.band(S.d, .06 * U, .025 * U), .004, .5)
+
+
+piece(5, [(0, -.62), (.02, .1), (0, .85)], [(0, .05), (.35, .40), (.75, .46), (1, .22)], [(0, .05), (.35, .30), (.75, .34), (1, .16)], mask_art, nv=12, ridge=.10 * U, cup=.15)
 
 # ---- crown: a white shell over the cowl that rises into three blades
 def cap(u, v):
@@ -46,10 +73,10 @@ def cap(u, v):
     return az, el, .070 + .05 * np.exp(-((v - .04) / .06) ** 2)
 
 
-m.cap_(cap, wl(line=False, tw=.08), nu=20, nv=16)
+m.cap_(cap, wl(line=False, tw=.08), nu=16, nv=12)
 def diadem(u, v):                                                    # one fan of gold round the brow: three points, the middle one tall
     pk = lambda c, w, h: h * np.maximum(1 - np.abs(u - c) / w, 0) ** 1.25
-    h = .20 + np.maximum(pk(0, .46, 1.05), pk(.60, .34, .62) + pk(-.60, .34, .62)) - .10 * np.abs(u) ** 4
+    h = .20 + np.maximum(pk(0, .46, .72), pk(.60, .34, .46) + pk(-.60, .34, .46)) - .10 * np.abs(u) ** 4
     b = m.hd(u * 1.30, .46 - .16 * np.abs(u) ** 1.5, .115)
     d = np.stack([sin(u * 1.30) * .34, -cos(u * 1.30) * .20 + .05, 0 * u + 1], -1)
     x = h * v
@@ -62,7 +89,7 @@ def dia_art(t, S):
         t.paint(MAG, t.soft((w * (1 - S.v * .9) - np.abs(x - c)) * 1.2 * U) * t.soft(S.d - .10 * U) * (S.v > .16))
 
 
-g = slate(outward(diadem, FRONT), 32, 10, .05 * U, lacquer(m, GG, trim=WHITE, line=False, tw=.065, art=dia_art, both=True), bevel=.045, us=np.linspace(-1, 1, 41))
+g = slate(outward(diadem, FRONT), 32, 10, .05 * U, lacquer(m, GG, trim=WHITE, line=False, tw=.065, art=dia_art, both=True), bevel=.045, us=np.linspace(-1, 1, 31))
 m.shell_('ar_crest', 'head', g)
 
 # ---- shoulders: two great blades each, swept up and out
@@ -93,13 +120,13 @@ m.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 22, 14, .06 * U, wl
 for q, n in ((1, '.L'), (-1, '.R')):
     P = np.array([(q * .50, -.12, 4.02), (q * .80, -.14, 3.50), (q * .98, -.10, 2.70), (q * 1.02, .06, 1.95)]) * [1, 1, 1]
     P[:, 2] += m.P['hips'][2] / U - 3.62
-    g = blade(P * U, (q, -.35, .1), [(0, .30 * U), (.25, .44 * U), (.65, .36 * U), (1, .015 * U)], th=.055 * U, cup=.35, ridge=.05 * U, nu=8, nv=14, art=wl())
+    g = blade(P * U, (q, -.35, .1), [(0, .30 * U), (.25, .62 * U), (.65, .52 * U), (1, .015 * U)], th=.055 * U, cup=.35, ridge=.05 * U, nu=8, nv=14, art=wl())
     m.shell_('ar_hip' + n, 'thigh' + n, g, at=P[0] * U, frm=A(q * 1.8, -.2, .1) * m.H, away=(q, -.3, 0))
 
     def shin(u, v, n=n):
         au = np.abs(u)
         t0 = -.24 + .42 * au ** 1.2; t1 = 1.0 - .14 * au
-        return m.limb_('shin' + n, u * 1.6, t0 + (t1 - t0) * v, (.10 + .09 * np.exp(-((v - .04) / .12) ** 2) + .05 * sstep(.3 - au, 0, .3)) * U)
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.17 + .13 * np.exp(-((v - .04) / .12) ** 2) + .05 * sstep(v, .5, 1) + .05 * sstep(.3 - au, 0, .3)) * U)
     m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .05 * U, wl(), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
 
     def fore(u, v, n=n):
@@ -117,11 +144,11 @@ def cape(u, v):
     return np.stack([u * w, y, np.maximum(z, .10)], -1) * U
 
 
-m.cloth_('cape', cape, [-.8, 0, .8], 4, 'chest', m.cape_paint(at=.56, size=1.05), 28, 22, .020 * U, dict(w=.30, gain=.8, amp=2.2, most=32))
+m.cloth_('cape', cape, [-.8, 0, .8], 4, 'chest', m.cape_paint(at=.56, size=1.05), 24, 16, .020 * U, dict(w=.30, gain=.8, amp=2.2, most=32))
 m.lines_(); m.ward_(2.65); m.hit_ring(R=1.0, c=('#fff0c4', '#eab13c'))
 
 HANDS = ((1.15, -.45, -.95), (-1.05, -1.00, -.10))
-READY = m.guardpose(0, .22, 1.30, 34, 0, hands=HANDS); m.stance(READY)
+READY = m.guardpose(0, .50, 1.44, 34, 0, hands=HANDS); m.stance(READY)
 
 
 def spin(turns, k=None):
@@ -131,7 +158,7 @@ def spin(turns, k=None):
     return live
 
 
-m.play('idle', 108, {0: READY, 54: m.guardpose(1, .22, 1.30, 34, 0, hands=HANDS)}, loop=True, step=3)
+m.play('idle', 108, {0: READY, 54: m.guardpose(1, .50, 1.44, 34, 0, hands=HANDS)}, loop=True, step=3)
 
 # ---- attack: he draws back, the ring turns and gathers in his fist; one blow, and it goes on as a wave of rings
 K, HIT = {}, 34
