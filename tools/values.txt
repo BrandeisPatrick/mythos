@@ -141,3 +141,6 @@ tricoryx 8 3000 2500
 ashkarion 8 3100 2400
 glacendra 8 3000 2600
 kaishenar 8 3100 2500
+girasolde 4 1600 1700
+bambusar 5 2200 1800
+metrantis 4 1700 1400
