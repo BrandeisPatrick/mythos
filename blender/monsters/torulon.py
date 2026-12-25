@@ -18,8 +18,8 @@ rad = lambda s: r * (1 - .72 * smoothstep(s, END - 1.25, END - .1)) * (1 - .34 *
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 26, 0, END)
-g = sweep(way, rad, -.05, END, 230, 32, tail=.05)
-m.along(g.brush(skin(rad, way.period, turns=1, phase=PI, half=1.2, every=way.period / 30, around=10)))
+g = sweep(way, rad, -.05, END, 180, 26, tail=.05)
+m.along(g.brush(skin(rad, way.period, turns=1, phase=PI, half=1.2, every=way.period / 28, around=9)))
 
 TILT = 5
 F0 = np.stack([(1, 0, 0), (0, 1, 0), (0, 0, 1)], 1).astype(float)
@@ -88,7 +88,7 @@ def summon(f, L=66):
 
 for i in range(2):                                             # the wheel leaves two rings in the air, which open and fade
     m.light(f'fx_ring{i}', hoop(.8, .030 - .010 * i, MINT) + veil(.8, .72), (0, -3.1 - .3 * i, 1.25))
-m.light('fx_guard', torus_net(.95, .20, 26, 6, .009), C + (0, -.75, 0))
+m.light('fx_guard', torus_net(.95, .20, 20, 5, .013), C + (0, -.75, 0))
 
 m.bake('idle', idle, 96, 4, loop=True)
 m.bake('attack', attack, 64, 1, hit=28, fx=[dict(bone='fx_ring0', start=26, peak=33, end=46, hold=38, scale=1.15), dict(bone='fx_ring1', start=30, peak=39, end=52, hold=44, scale=.9)])

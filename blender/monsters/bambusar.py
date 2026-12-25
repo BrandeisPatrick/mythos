@@ -247,4 +247,4 @@ bud = {'*root': .46, 'root': (0, 0, -60), '@hips': (0, 0, -.55), 'hips': (6, 0, 
 A.play('summon', 66, {0: bud, 8: bud | {'*root': .52}, 25: bud | {'*root': 1.03, 'root': (0, 0, 4), '@hips': (0, 0, -.42)}, 38: {'*root': 1.0, 'root': (0, 0, 0), '@hips': (0, 0, -.01), 'hips': (0, 0, 0), 'chest': (-6, 0, 0), 'neck': (0, 0, 0), 'head': (-8, 0, 0), 'hand.L': (.66, -.20, 1.62), 'tip.L': (0, .2, 1)} | lance((-.52, -.30, 1.98), (.18, -.08, 1)),
                       48: {'*root': 1.0, '@hips': (0, 0, -.03), 'chest': (-3, 0, 0), 'head': (-4, 0, 0), 'hand.L': (.62, -.24, 1.55), 'tip.L': (0, .2, 1)} | lance((-.54, -.30, 1.86), (.12, -.10, 1)), 66: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=29, yaw=38, pitch=2, zoom=1.45), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='attack', frame=26, yaw=38, pitch=2, zoom=1.45), ao_tint='#1d4a2a', ao=.45)

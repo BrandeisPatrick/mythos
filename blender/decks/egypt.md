@@ -14,7 +14,7 @@
 **Sign of the family:** the broad collar (`collar`, `Guardian.collar`, `necklace`): gold cord, a band of lapis, one of turquoise, one of carnelian, then a row of drops. The same three bands, always in this order, return small on arms, tails and staffs (`bands`).
 **Eyes:** an almond with a glowing gold iris and a narrow pupil, in a kohl line with a gold edge.
 **Movement:** calm and upright, one clear blow, then stillness. **Effects:** low waves of sand, rising ribbons of sand, rings of soft sunlight, round grains. No flashes.
-**Small, medium, boss:** animals of 1.3 to 1.7 m; people of 2.4 to 2.6 m with an animal's head and one weapon; bosses above 3 m with a second large form (scales and mantle; wings and a sun).
+**Small, medium, boss:** animals of 0.9 to 1.7 m; people of 2.4 to 2.6 m with an animal's head and one weapon; bosses above 3 m with a second large form (scales and mantle; wings and a sun).
 
 | Slug | Level | Who | Outline | Job |
 | --- | --- | --- | --- | --- |
