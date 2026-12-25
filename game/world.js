@@ -12,6 +12,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BASE, GROUNDS, DECK } from '../viewer/look.js';
 import { createCards, THICK } from './cards.js';
 import { createSeals } from './seals.js';
+import { createGraves } from './graves.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 import { quicken } from './life.js';
 import { surface, surfaceKey, work, gleams, loadDetail } from './surface.js';
@@ -426,11 +427,11 @@ export function createWorld(canvas) {
     count_[p] = n; if (!n) after(0.7, () => { if (!count_[p]) o.visible = false; });
   }
 
-  // The deck and the fallen lie beside the zones, as high as they have cards; the one that fell last lies open on top.
+  // The deck lies beside the zones, as high as it has cards, and below it stands the graveyard.
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
   // Under a fused monster that is ready: light that spills out from beneath its card and breathes.
   const halo = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.filter = 'blur(9px)'; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(30, 22, 68, 84, 8); g.fill(); return { geometry: new THREE.PlaneGeometry(3.6, 4.3).rotateX(-Math.PI / 2), material: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: new THREE.Color('#ffc23d').multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }) }; })();
-  const PILES = ['deck', 'grave', 'extra', 'ground'], piles = [{}, {}], home0 = (p, kind) => { const k = p ? -1 : 1; return V(k * (kind === 'deck' || kind === 'grave' ? 3 : -3) * PITCH, 0, k * (kind === 'deck' || kind === 'extra' ? BACK : ROW)); };
+  const PILES = ['deck', 'extra', 'ground'], piles = [{}, {}], home0 = (p, kind) => { const k = p ? -1 : 1; return V(k * (kind === 'deck' || kind === 'grave' ? 3 : -3) * PITCH, 0, k * (kind === 'deck' || kind === 'extra' ? BACK : ROW)); };
   function pile(p, kind, n, top, fly = false) {
     const old = piles[p][kind], key = `${n} ${top?.slug ?? top?.kind ?? ''}`; if (old?.key === key) return;
     if (old) { scene.remove(old.o); old.o.traverse((x) => x.isInstancedMesh && x.dispose()); old.top?.dispose(); } piles[p][kind] = null;
@@ -439,7 +440,7 @@ export function createWorld(canvas) {
     if (!n) return;
     const o = new THREE.Group(), pack = kind === 'deck' ? cards.stack(n, true) : n > 1 ? cards.stack(n - 1, false) : null; if (pack) o.add(pack); o.high = pack?.high ?? 0;
     let last = null; if (kind !== 'deck') { last = cards.make(top); last.position.y = o.high + THICK / 2; last.rotation.y = 0.06; o.add(last); }
-    o.position.copy(home0(p, kind)).setY(0.01); o.rotation.y = (p ? Math.PI : 0) + (kind === 'grave' ? 0.09 : 0); o.visible = W > H; scene.add(o); if (kind === 'extra' || kind === 'ground') last.rotation.y = 0;
+    o.position.copy(home0(p, kind)).setY(0.01); o.rotation.y = p ? Math.PI : 0; o.visible = W > H; scene.add(o); if (kind === 'extra' || kind === 'ground') last.rotation.y = 0;
     if (kind === 'extra') { const g = new THREE.Mesh(halo.geometry, halo.material.clone()); g.position.y = 0.02; o.add(g); o.halo = g.material; }
     piles[p][kind] = { o, n, key, top: last, face: top };
     if (fly && W > H && !calm && (kind === 'ground' || (kind === 'extra' && old !== undefined))) { const a = sky(p).setY(kind === 'extra' ? 5 : 3.4), b = o.position.clone(), y = o.rotation.y; tween(0.6, (t) => { const e = 1 - (1 - t) ** 2.4; o.position.lerpVectors(a, b, e); o.position.y = lerp(a.y, b.y, t * t) + 1.6 * Math.sin(Math.PI * t) * (1 - t * 0.5); o.rotation.y = y + (1 - e) * 1.4; }).then(() => { if (o.parent) { puff(b); cam.shake = Math.max(cam.shake, 0.05); } }); }
@@ -450,6 +451,20 @@ export function createWorld(canvas) {
     tween(0.55, (t) => { const e = mild(t); o.position.lerpVectors(a, b, e); o.position.y += Math.sin(Math.PI * t) * 1.2; o.rotation.set((p ? -1 : 1) * e * 0.9, (p ? Math.PI : 0) + e * 0.5, Math.PI + e * 0.4); }).then(() => { scene.remove(o); o.dispose(); });
   }
 
+  // The graveyard of each player: whoever leaves the table flies there from where he stood, and comes out of it again when he is called back.
+  const dead = [new Map(), new Map()]; let left_ = []; // who lay there at the last look, card by card; who has just left the table: { id, p, at, glow, time }
+  const gone = (id, p, at, glow, wait = 0) => left_.push({ id, p, at, glow, wait, time: clock });
+  const plot = (p) => (W > H ? [home0(p, 'grave'), { size: 1 }] : [V(p ? -3.85 : 3.85, 0, 0), { size: 0.52 }]); // upright there is no room beside the zones: a small one stands on the line between the two sides
+  const falls = (d, id) => !calm && [0, 1].some((p) => !dead[p].has(id) && d.side[p].grave?.some((c) => c.id === id)); // he is on his way there
+  function bury(d, fly) {
+    for (const p of [0, 1]) {
+      const g = d.side[p].grave, old = dead[p]; if (!g || !d.decks) continue; graves.place(p, d.decks[p], ...plot(p)); dead[p] = new Map(g.map((c, i) => [c.id ?? `${c.slug} ${i}`, c]));
+      if (fly) for (const [id, c] of dead[p]) if (!old.has(id)) { const l = left_.find((x) => x.id === id) ?? left_.find((x) => x.id === undefined && x.p === p); left_ = left_.filter((x) => x !== l); graves.take(p, l?.at ?? sky(p), open(d, p, c), l?.glow, l?.wait); }
+      graves.sync(p, g.length, open(d, p, g.at(-1)), fly);
+    }
+    left_ = left_.filter((x) => clock - x.time < 9);
+  }
+
   // ---- what is on the table
   const field = [Array(5).fill(null), Array(5).fill(null)], behind = [Array(5).fill(null), Array(5).fill(null)], going = new Set();
   // Bring the scene in line with the duel. Monsters that are new rise from their card; ones that left burn away.
@@ -458,27 +473,29 @@ export function createWorld(canvas) {
   function sync(d) {
     const fly = mode === 'board' && clock > 0.5 && !d.still; d.colors?.forEach((c, p) => stain(p, c, !!d.side[p].ground));
     for (const p of [0, 1]) if (d.side[p].deck) {
-      const g = d.side[p].grave; if (d.side[p].back) seals.sync(p, d.side[p].back.some((b) => b?.up && b.kind === 'sign'), d.side[p].count ?? 0, fly);
-      pile(p, 'deck', d.side[p].deck.length); pile(p, 'grave', g.length, open(d, p, g.at(-1)));
+      if (d.side[p].back) seals.sync(p, d.side[p].back.some((b) => b?.up && b.kind === 'sign'), d.side[p].count ?? 0, fly);
+      pile(p, 'deck', d.side[p].deck.length);
       const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) piles[p].extra.ready = !!d.side[p].ready;
     }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
       const m = d.side[p].field[z]; let s = field[p][z];
       if (s && (!m || s.id !== m.id)) { leave(s); s = field[p][z] = null; }
+      const grave = m && !s && fly ? dead.findIndex((l, q) => l.has(m.id) && !d.side[q].grave?.some((c) => c.id === m.id)) : -1; if (grave >= 0) graves.give(grave); // called back
       if (m && !s) { s = field[p][z] = { id: m.id, p, z, at: spot(p, z), hidden: null, pos: null, turn: 0, gone: false }; }
       if (s) {
         const card = d.cards[m.slug]; s.lies = m.hidden; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           const face = m.hidden && p ? null : card, side = m.pos === 'def';
-          if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : card.extra && W > H ? home0(p, 'extra').setY(1) : sky(p) });
+          if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : grave >= 0 ? graves.mouth(grave).add(V(0, 1.1, 0)) : card.extra && W > H ? home0(p, 'extra').setY(1) : sky(p) });
           else { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
           s.hidden = m.hidden; s.pos = m.pos; wary(s);
         }
         if (!m.hidden && !s.body) enter(s);
       }
       const b = d.side[p].back[z];
-      if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; } else { burn(behind[p][z]); behind[p][z] = null; } }
+      if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
+    bury(d, fly);
     nearer();
   }
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
@@ -519,7 +536,7 @@ export function createWorld(canvas) {
     return long;
   }
   function leave(s) {
-    s.gone = true; if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
+    s.gone = true; gone(s.id, s.p, s.at.clone().setY(s.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.4), s.m?.glow, s.m ? 0.3 : 0.1); if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
     tween(0.9, (t) => { m.u.uGone.value = m.u.uFell.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
@@ -614,6 +631,7 @@ export function createWorld(canvas) {
     const tall = W < H; sit();
     if (mode === 'board') home(true); else if (mode === 'show') aim(true);
     for (const s of piles) for (const k of PILES) if (s[k]) s[k].o.visible = W > H; // no room for them on an upright phone
+    for (const [p, y] of graves.yards.entries()) if (y) graves.place(p, y.deck, ...plot(p));
   }
   // Your seat. Upright the picture is narrow: there the camera comes as near as those who stand on the table allow.
   let span_ = [0, 0, 0], opening = false; // opening: a card looks for its place, all of them must be in the picture
@@ -668,6 +686,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The monster with the table around it and air above, for its entrance; small ones do not fill the screen like a boss.
   const stage = (m) => { const at = m.root.position, r = Math.max(m.wide * 0.75, 2.3), h = Math.max(m.tall * 1.3, 3.2); return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, h, at.z)]; };
   const seals = createSeals(loader, { scene, tween, after, sparks, ring, shine, pillar, glowing, add, drop, calm });
+  const graves = createGraves(loader, { scene, tween, after, add, drop, glowing, small, calm, cards });
   let rite = -1; // whose seals are being watched: they stay in sight until the camera goes back
   const card0 = (p) => behind[p].find((o) => o?.sealed)?.at ?? spot(p, 2, true);
   // The seals: 'rise' from their card, 'light' one, one goes 'out', all 'shatter', or they 'win'. close: the camera comes to them.
@@ -1020,7 +1039,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 47) * Math.min(cam.shake, 0.045), Math.cos(real * 59) * Math.min(cam.shake, 0.045), 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
     const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
-    beyond.step(wall); vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
+    beyond.step(wall); vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); aimSun();
     canvas.style.opacity = 1 - veil;
   }
   let under = null, drawn = 0; // whether a page covers the scene: then six pictures a second are enough
@@ -1057,9 +1076,10 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     preload,
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
-      const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, s = PILES.includes(z) ? home0(p, z) : behindRow ? spot(p, z, true) : spot(p, z), w = stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : CARD[0] / 2 + 0.25, h = stands ? 1.25 : CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
+      const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, [yard, { size: k }] = z === 'grave' ? plot(p) : [null, {}], s = yard ?? (PILES.includes(z) ? home0(p, z) : behindRow ? spot(p, z, true) : spot(p, z)), w = yard ? 1.25 * k : stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : CARD[0] / 2 + 0.25, h = yard ? 1.4 * k : stands ? 1.25 : CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (yard) y.push(project(V(s.x, 1.1 * k, s.z - 0.9 * k))[1]); if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
     // The white circle under a zone: 'place', 'over', 'can', 'aim', 'on', 'give' or nothing.
     mark(p, z, how) { const s = field[p][z], at = spot(p, z); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
+    yard: (p, on) => graves.hint(p, on), // a graveyard that may be opened or is meant lights up
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
