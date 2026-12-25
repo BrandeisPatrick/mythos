@@ -13,8 +13,8 @@
   "lore": "He has been buried three times, and each time the coffin held nothing but a leaf. Travellers who hear a drum on a moonless road are advised to count the stone lanterns, and then to count them again.",
   "model": "tanukage.glb",
   "art": "tanukage_art.png",
-  "tris": 119812,
-  "bones": 72,
+  "tris": 116476,
+  "bones": 69,
   "size": [
     1.34,
     1.24,

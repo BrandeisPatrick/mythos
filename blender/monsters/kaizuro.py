@@ -1,5 +1,6 @@
-"""Kaizuro, White Circuit Samurai: a calm swordsman in a few large, round white shells over a grey suit. A wide helmet whose neck guard is
-one long bell, a broken crescent of light, a dark war mask with two lights, one machine arm, six long skirt plates on a divided coat, and a
+"""Kaizuro, White Circuit Samurai: a calm swordsman in a few large, round shells of black lacquer over a dark steel suit, laced with
+silver. A wide helmet whose neck guard is one long bell, a broken crescent of light, the iron half mask of a grinning guardian under one
+straight line of light, one machine arm, six long skirt plates on a divided coat, and a
 sheath almost as long as he is. The blade stays hidden until the one moment it is needed.
 
 Every plate is a `dish`: one curved sheet with round corners, a thick rolled rim and a shallow groove that follows it. What would be more
@@ -16,12 +17,12 @@ m = Human('kaizuro', 'Kaizuro, White Circuit Samurai', H=2.6, build='m', attribu
           range='melee', reach=3.6, accent='#5fe9ff',
           lore='He has drawn his sword nine times. Witnesses describe nine clicks of the sheath, and nothing before them.')
 U = m.U
-W0, W1, W2 = '#aab3c2', '#e6eaf0', '#ffffff'                             # white plates, shaded to lit
-K0, K1, K2 = '#0b0d12', '#1b1f29', '#3b4353'                             # suit, mask, lacquer
-MID, MID2, ETCH = '#747c8a', '#939baa', '#8d97a8'                        # what lies under the plates; engraved lines
-STEEL, CY, CORE = '#7f8ba0', '#35dcff', '#d8fbff'
+W0, W1, W2 = '#0c0e14', '#20242f', '#4b5467'                             # lacquer shells, from black to the graphite where light falls
+K0, K1, K2 = '#07080c', '#12151c', '#2b313d'                             # the void behind the mask, leather, dark cloth
+MID, MID2, ETCH = '#39414f', '#525c6e', '#6d788c'                        # the steel suit under the plates; engraved lines
+STEEL, CY, CORE = '#cdd5e1', '#35dcff', '#d8fbff'
 GL = 'glow:' + CY
-white = lambda c, a, b: ramp([(0, W0), (.45, W1), (1, W2)], (c.z - a) / (b - a))
+lacquer = lambda c, a, b: ramp([(0, W0), (.45, W1), (1, W2)], (c.z - a) / (b - a))
 
 m.hands(left=95, right=232)
 _g, _a, _p = m.grip[-1]
@@ -62,7 +63,7 @@ def dish(fn, hw, hh, bone=None, t=.050, col=None, groove=.075, corner=3.0, n=60,
         f = np.maximum(1 - np.minimum(i, d0) / dist, .1)
         return core + (q - core) * f * (1 - max(i - d0, 0) / (S - d0))
     rim = [(1 - cos(x), sin(x)) for x in np.radians([-90, -50, -10, 30, 60, 90])]
-    prof = [(d0 + (S - d0) * x, -t, 'u') for x in (.93, .6, .25)] + [(t * 1.3, -t, 'u')] + [(t * .85 * c, -t / 2 + t / 2 * z, 'r') for c, z in rim]
+    prof = [(d0 + (S - d0) * x, -t, 'u') for x in ((.93, .6, .25) if groove else np.linspace(.93, .06, inner + 1))] + [(t * 1.3, -t, 'u')] + [(t * .85 * c, -t / 2 + t / 2 * z, 'r') for c, z in rim]
     if groove:
         prof += [(groove - .016, 0, 't'), (groove, -.012, 'g'), (groove + .016, 0, 't')]
     prof += [(d0 + (S - d0) * x, 0, 't') for x in np.linspace(0, .93, inner + 1)[1:]]
@@ -78,7 +79,8 @@ def dish(fn, hw, hh, bone=None, t=.050, col=None, groove=.075, corner=3.0, n=60,
         for j in range(n // 2 - 1):
             f = (b + j, b + j + 1, b + n - 2 - j, b + n - 1 - j)
             g.f.append(f[::-1] if flip else f)
-    g.f = [f[::-1] for f in g.f] if (g.normals()[-n:] * out(rows[-1])).sum() < 0 else g.f
+    if sum(g.v[f[0]] @ np.cross(g.v[f[k_]], g.v[f[k_ + 1]]) for f in g.f for k_ in range(1, len(f) - 1)) < 0:      # inside out
+        g.f = [f[::-1] for f in g.f]
     tag, yy = np.array(tag), np.concatenate(yy)
     g.col[:, :3] = (col or (lambda y: ramp([(0, W2), (.55, W1), (1, W0)], .5 + .5 * y)))(yy)
     g.tint(ETCH, (tag == 'g') * .85)
@@ -120,9 +122,23 @@ def bolt(p, n, r, bone, light=True):
 
 
 # ---------------------------------------------------------------- the helmet
-F = m.helm((W0, W1, W2), eye=CY, trim=STEEL, slant=.50, slit=1.05, crest=False, holes=False, brow_=(W1, W2),
-           visor=lambda c: ramp([(0, K0), (.7, K1), (1, K2)], (c.z - 139) / 12), muzzle=.085, keel=.035)
-fn = human._helm_shape(m, muzzle=.085, keel=.035)
+EL = -.185                                                               # the height of his gaze
+SHAPE = dict(muzzle=.050, keel=.030)
+F = human.Form(m, human._helm_shape(m, **SHAPE))
+F.shell(lambda c: lo(hi(c.z - 152.7, (c.aa - 1.28) * 9), c.z - 140.6 - 1.2 * cos(c.az * 2)), .035, lambda c: lacquer(c, 142, 166), STEEL, mat='bone', trim_r=.013,
+        lift=lambda c: .060 * smoothstep(c.z, 157.5, 152.5) * smoothstep(c.aa, 1.35, .95))                                    # the dome ends in one straight, heavy brow
+m.add(rings([m.skull(np.linspace(-pi, pi, 40, endpoint=False), e, .010 * U) for e in np.linspace(-1.35, 1.35, 22)], True).paint(K0).use('cloth').surface('smooth', 0, 0), 'head')
+k_ = len(m.parts)
+m.eyes(CY, z=-.075, slant=0)                                            # the kit's two eyes give the bones; the light on them is one straight bar
+del m.parts[k_:]
+for q_, n_ in ((1, '.L'), (-1, '.R')):
+    az = q_ * np.linspace(-.20, .98, 18)
+    P = m.skull(az, np.full(18, EL), .046 * U)
+    N = unit(P - m.HC) * [1, 1, 0]
+    e = np.minimum(1, .25 + 5 * np.linspace(1, 0, 18)) * np.minimum(1, .30 + 5 * np.linspace(0, 1, 18))
+    m.add(cord(P, N, .034 * U * e, .55, False, None, CY, 12, GL), 'eye' + n_)
+    m.add(cord(P + N * .012 * U, N, .017 * U * e, .7, False, None, CORE, 10, 'glow:' + CORE), 'eye' + n_)
+fn = human._helm_shape(m, **SHAPE)
 for k in (-3, -1, 1, 3):                                                # four engraved lines gather under a cap
     az = pi + k * .62
     e = np.linspace(.30, 1.36, 14)
@@ -132,8 +148,59 @@ for k in (-3, -1, 1, 3):                                                # four e
 top_ = fn(np.array(0.), np.array(pi / 2 - 1e-3))
 m.add(lathe([(0, .02 * U), (.150 * U, .012 * U), (.160 * U, .040 * U), (.110 * U, .062 * U), (.060 * U, .075 * U), (0, .080 * U)], 28, 2, 180).move(*top_).paint(W1).use('bone'), 'head')
 m.add(ring(.108 * U, .010 * U, 28, 8).move(0, 0, .064 * U).move(*top_).paint(CY).use(GL), 'head')
-for q_ in (1, -1):                                                       # one line of light a side runs from the eye down the war mask
-    F.draw([(q_ * 5.6, 149.2), (q_ * 4.9, 147.2), (q_ * 3.7, 145.0), (q_ * 2.5, 143.0), (q_ * 1.9, 141.0)], off=.066, r=.0095, col=CY, mat=GL)
+
+
+# the half mask: a grinning iron guardian, from the bridge of the nose to the chin
+top = lambda x: -.040 - .105 * np.abs(x / .30) ** 1.9                       # upper and lower edge of the grin: the corners run far up
+low = lambda x: .118 - .235 * np.abs(x / .30) ** 1.9
+def iron(x, y):
+    az, el = np.asarray(x, float) / .50, -.74 - np.asarray(y, float) / .52
+    P = fn(az, el)
+    x_, y_ = np.abs(np.asarray(x, float)), np.asarray(y, float)
+    b = lambda a0, e0, sa, se, h: h * np.exp(-((np.abs(az) - a0) / sa) ** 2 - ((el - e0) / se) ** 2)
+    h = .050 + b(0, -.38, .11, .14, .075) + b(0, -.50, .15, .075, .110) + b(.17, -.525, .080, .060, .060)      # bridge, tip and wings of the nose
+    h = h + b(.62, -.42, .24, .12, .100) + b(.78, -.72, .16, .20, .034)                                          # cheeks pushed up by the grin
+    h = h - b(.40, -.60, .09, .10, .030) + b(0, -1.14, .26, .10, .050)                                            # the fold beside the nose, the chin
+    h = h - .042 * np.exp(-((y_ - (top(x_) + low(x_)) / 2) / .088) ** 4) * smoothstep(-x_, -.42, -.22)              # the mouth lies deep
+    return P + unit(P - m.HC) * (h * U)[..., None]
+
+
+IRON = dish(iron, .56, .270, 'head', .040, lambda y: ramp([(0, '#7d889b'), (.45, '#566072'), (1, '#39414f')], .5 + .5 * y), 0, 3.0, 96, 0,
+            shape=lambda x, y: (x * (1 - .34 * smoothstep(y, -.02, .27)), y + .050 * (1 - np.minimum(np.abs(x) / .56, 1) ** 2) * smoothstep(y, -.10, .20)), out=lambda P: P - m.HC, inner=13)
+g = m.parts[-1]
+k_ = unit(g.v - m.HC)                                                   # light on what stands out, shade in the folds
+az, el = np.arctan2(k_[:, 0], -k_[:, 1]), np.arcsin(k_[:, 2])
+g.tint('#c3ccda', smoothstep(g.normals()[:, 2], .10, .85) * .70 * smoothstep(el, -.64, -.50))
+g.tint('#171b24', np.exp(-((np.abs(az) - .36) / .10) ** 2 - ((el + .62) / .13) ** 2) * .55 + smoothstep(-g.normals()[:, 2], .15, .85) * .55)
+
+
+x = np.linspace(-.29, .29, 27)
+lips = np.vstack([np.stack([x, top(x)], 1), np.stack([x, low(x)], 1)[::-1][1:-1]])
+lips = np.vstack([lips, lips[:1]])
+XX, KK = np.meshgrid(np.linspace(-.285, .285, 105), np.linspace(.02, .98, 17))                                            # all teeth are one sheet: relief and colour
+i_ = np.floor(XX / .072 + .5)
+fx = np.abs(XX / .072 - i_) * 2                                         # 0 in the middle of a tooth, 1 in the gap
+row = lambda a, b_: np.clip(1 - np.abs((KK - a) / (b_ - a) * 2 - 1) ** 5, 0, 1)
+one = np.clip(1 - fx ** 4, 0, 1)
+fang = np.clip(1 - (fx / np.clip(1.05 - .95 * np.clip((KK - .10) / .86, 0, 1) ** 1.5, .05, 1)) ** 4, 0, 1) * (KK < .96)
+T_ = np.where(np.abs(i_) == 2, fang, np.maximum(one * row(0, .47), one * row(.53, 1)))
+T_ = np.sqrt(T_) * smoothstep(-np.abs(XX), -.285, -.255)
+P = iron(XX, top(XX) + (low(XX) - top(XX)) * KK)
+P = P + unit(P - m.HC) * ((.040 + .026 * T_) * U)[..., None]
+g = Geo(P.reshape(-1, 3), [(i * 105 + j, i * 105 + 105 + j, i * 105 + 106 + j, i * 105 + 1 + j) for i in range(16) for j in range(104)], sharp=180)
+if (g.normals()[900] @ (g.v[900] - m.HC)) < 0:
+    g.f = [f[::-1] for f in g.f]
+g.paint('#05060a').tint('#a3aec0', smoothstep(T_.ravel(), .45, .80))
+m.add(g.use('glow:#a3aec0'), 'head')                                    # polished silver that keeps its light under the brim
+m.parts[-1].keep = True
+P, N = IRON(lips[:, 0], lips[:, 1], np.full(len(lips), .006), True)
+m.add(cord(P[:-1], N[:-1], .0085 * U, .9, True, None, '#7f8a9d', 8, 'bone'), 'head')                                           # rolled lips
+for q_ in (1, -1):                                                       # laughing folds, and one bolt a side where the mask is fixed
+    c = spline(np.array([(q_ * .115, -.115), (q_ * .215, -.140), (q_ * .325, -.175), (q_ * .372, -.085), (q_ * .310, .040)]), 7)
+    P, N = IRON(c[:, 0], c[:, 1], np.zeros(len(c)), True)
+    k_ = np.linspace(0, 1, len(c))
+    m.add(cord(P, N, .012 * U * np.minimum(1, .2 + 5 * np.minimum(k_, 1 - k_)), .7, False, None, '#11141b', 6, 'bone'), 'head')
+    bolt(IRON(q_ * .475, -.13, .004, True)[0], IRON(q_ * .475, -.13, 0, True)[1], .050, 'head', False)
 H = m.HC
 def bell(x, y):                                                         # the neck guard: one long bell behind and beside the head
     a = pi + x / .80
@@ -170,16 +237,16 @@ kn = H + A(0, .36, .40) * U
 kd = unit(A(0, 1, .55))
 m.add(lathe([(.08 * U, -.05 * U), (.145 * U, -.05 * U), (.160 * U, .02 * U), (.140 * U, .10 * U), (.08 * U, .11 * U)], 28, 2, 180).aim(kn, kd, UP).paint(STEEL).use('metal'), 'head')
 TP = [kn, kn + A(.04, .34, .10) * U, kn + A(.16, .84, -.12) * U, kn + A(.36, 1.12, -.90) * U, kn + A(.42, 1.16, -1.85) * U, kn + A(.66, 1.46, -2.60) * U]
-m._tail('tail', TP, .19 * U, (K0, K2, '#aab8d0'), 4, 7)
+m._tail('tail', TP, .19 * U, ('#171a22', '#5a6476', '#e3e9f3'), 4, 7)
 
 m.gorget((W0, W2), 1, None, high=139.8, wide=1.04, point=0)
-m.shell(lambda c: lo(c.z - 124.0, 138.6 - c.z, c.trunk + 1.2), .036, lambda c: white(c, 118, 139), STEEL, trim_r=.010, mat='bone', relax=10)      # one yoke over collar bones and back
+m.shell(lambda c: lo(c.z - 124.0, 138.6 - c.z, c.trunk + 1.2), .036, lambda c: lacquer(c, 118, 139), STEEL, trim_r=.010, mat='bone', relax=10)      # one yoke over collar bones and back
 
 
 # ---------------------------------------------------------------- body: a smooth white cuirass with lines of light
 bust = lambda c: 128.4 - c.z - .15 * np.maximum(c.ax - 9, 0) ** 1.3
-m.shell(lambda c: lo(c.z - 109.5 - .16 * np.maximum(9 - c.ax, 0) ** 1.25 * (c.y < 2), bust(c), c.trunk + 1), .062, lambda c: white(c, 104, 131), STEEL, trim_r=.015, mat='bone', relax=12)
-m.shell(lambda c: lo(c.z - 96.0, 112.0 - c.z, c.trunk + 2), .040, lambda c: white(c, 93, 114), None, mat='bone', relax=8)      # one smooth waist
+m.shell(lambda c: lo(c.z - 109.5 - .16 * np.maximum(9 - c.ax, 0) ** 1.25 * (c.y < 2), bust(c), c.trunk + 1), .062, lambda c: lacquer(c, 104, 131), STEEL, trim_r=.015, mat='bone', relax=12)
+m.shell(lambda c: lo(c.z - 96.0, 112.0 - c.z, c.trunk + 2), .040, lambda c: lacquer(c, 93, 114), None, mat='bone', relax=8)      # one smooth waist
 for z_ in (100.2, 104.6):
     m.seam(lambda c, z_=z_: c.z - z_, lambda c: c.trunk + 2, .041, ETCH, .0085, 'bone', flat=.4)
 for q_ in (1, -1):                                                       # circuit lines: they fall from the shoulders into one spine of light
@@ -213,10 +280,12 @@ for q_ in (1, -1):
     PAD = dish(cap, hx, ln, 'upper' + n_, .050, None, .070, 3.0, 66, .014, out=lambda P, s_=s_: P - s_ + UP * .1 * U)
     for y in ((.02, .34) if big else (.12,)):
         PAD.draw([(x, y) for x in np.linspace(-.80, .80, 9)], .0085, fine=3)
+    for x_ in (-.42, .42):                                               # silver lacing, one pair of cords a plate
+        PAD.draw([(x_, -.22 if big else -.12), (x_, .50)], .0150, STEEL, 'metal', .003, .8, 7)
     PAD.draw([(x, .66) for x in np.linspace(-.78, .78, 9)], .0105, CY, GL, .003, .8, 3)
     bolt(PAD(0, -.40 * ln, .006)[0], PAD(0, -.40 * ln)[1], .125, 'upper' + n_)
 R_ = lambda c: -c.x                                                      # her right side only
-m.shell(lambda c: lo((c.up - .52) * 29, (.90 - c.up) * 29, c.arm + 1.5, R_(c)), .032, lambda c: white(c, 104, 130), None, mat='bone')
+m.shell(lambda c: lo((c.up - .52) * 29, (.90 - c.up) * 29, c.arm + 1.5, R_(c)), .032, lambda c: lacquer(c, 104, 130), None, mat='bone')
 m.shell(lambda c: lo((c.fo - .14) * 24, (.96 - c.fo) * 24, c.arm, R_(c)), .042, lambda c: ramp([(0, W2), (1, W0)], c.fo), STEEL, mat='bone', trim_r=.013, lift=lambda c: .045 * smoothstep(c.fo, .75, .25))
 o = m.limb('fore.R', np.array([.60]), np.array([-.2]), np.array([.066 * U]))[0]
 
@@ -248,7 +317,7 @@ for q_ in (1, -1):
 
 # ---------------------------------------------------------------- split armoured skirts over a long divided coat
 CL, CF = 3.45, .95
-m.skirt(100.5, CL, CF, gap=1.25, pleats=7, seg=66, col=(W0, W2), inside=MID, off=.06, deep=.040, trim=MID2, pattern=lambda a, q: .92 * float(smoothstep(q, .80, .28)), nb=12,
+m.skirt(100.5, CL, CF, gap=1.25, pleats=7, seg=66, col=(W0, W2), inside=MID, off=.06, deep=.040, trim=STEEL, nb=12,
         hem=lambda a: (.86 + .16 * float(smoothstep(abs(a), 1.0, 2.4))) * (1 - .12 * float(smoothstep(abs(a), 2.75, 3.1))))
 hc = A(0, m.J['hips'][1] * m.S, m.M(A(0, 0, 1.0))[2])
 for aa, hw_, ln in ((.62, .27, 1.32), (-.62, .27, 1.32), (1.50, .40, 1.56), (-1.50, .40, 1.56), (2.56, .43, 1.76), (-2.56, .43, 1.76)):
@@ -268,6 +337,8 @@ for aa, hw_, ln in ((.62, .27, 1.32), (-.62, .27, 1.32), (1.50, .40, 1.56), (-1.
     TA = dish(tas, hw_ * rm, ln / 2, None, .048, None, .070, 3.6, 64, .022, shape=lambda x, y, ln=ln: (x * (1 + .10 * y / ln), y), out=lambda P: (P - hc) * [1, 1, 0], weights=wt)
     for y in (-.36, .10):
         TA.draw([(x, y + .035 * (1 - x * x)) for x in np.linspace(-.76, .76, 7)], .0085, fine=3)
+    for x_ in (-.40, .40):
+        TA.draw([(x_, -.52), (x_, .44)], .0150, STEEL, 'metal', .003, .8, 9)
     TA.draw([(x, .60 + .035 * (1 - x * x)) for x in np.linspace(-.72, .72, 7)], .0105, CY, GL, .003, .8, 3)
 m.belt(101.4, .15, .080, MID, STEEL, thick=.036)
 f_ = m.torso(np.zeros(1), 101.4, np.array([.135 * U]))[0]
@@ -298,7 +369,7 @@ for t_, r_ in ((.012, 1.16), (.060, 1.14), (.27, 1.12), (.845, 1.10), (.985, 1.0
 for t_ in (.075, .255):                                                 # the cords that tie it to the belt
     i = int(t_ * 39)
     e = m.torso(np.array([1.25 if t_ < .1 else 2.0]), 101.0, np.array([.12 * U]))[0]
-    m.add(rod([SP[i], (SP[i] + e) / 2 - UP * .10 * U, e], .022 * U, 10, 5).paint(K1).use('cloth'), 'sheath')
+    m.add(rod([SP[i], (SP[i] + e) / 2 - UP * .10 * U, e], .022 * U, 10, 5).paint(STEEL).use('cloth'), 'sheath')
 
 # ---------------------------------------------------------------- the sword, built along the grip of the right hand
 g_, ax, pn = m.grip[-1]
@@ -309,12 +380,12 @@ m.bone('blade', B(0, 0, .30), B(0, 0, 1.2), 'sword')
 z = np.linspace(0, 1, 24)
 hp_ = np.array([B(0, 0, -.62 + .90 * t) for t in z])
 g = sweep(hp_, pn, .046 * U, .036 * U, 0, 16)
-m.add(g.paint(W1).use('cloth'), 'sword')
+m.add(g.paint(K1).use('cloth'), 'sword')
 for k in range(9):                                                      # the wrap: dark diamonds
     zz = -.54 + .088 * k
     for s_ in (1, -1):
         P = np.array([B(.052 * sin(t) * 1.0, s_ * .040 * cos(t) ** 1 if False else s_ * (.038 * abs(cos(t)) + .004), zz + s_ * .044 * sin(t)) for t in np.linspace(-pi / 2, pi / 2, 9)])
-        m.add(cord(P, pn * s_, .0135 * U, .7, False, None, K1, 6, 'cloth'), 'sword')
+        m.add(cord(P, pn * s_, .0135 * U, .7, False, None, STEEL, 6, 'cloth'), 'sword')
 m.add(lathe([(0, -.06 * U), (.055 * U, -.05 * U), (.060 * U, .03 * U), (0, .04 * U)], 24, 3, 180).aim(B(0, 0, -.64), ax, side).paint(STEEL).use('metal'), 'sword')
 # a guard with six soft corners
 rr = lambda t: .158 * (1 + .035 * np.cos(6 * t))
@@ -522,10 +593,12 @@ def thin():
         f._dress()
     for g in m.parts:
         k = sum(len(f) - 2 for f in g.f)
-        if g.fx or g.mat == 'hair' or k < 300:
+        if g.fx or g.mat == 'hair' or k < 300 or getattr(g, 'keep', False):
             continue
         v0, w0 = g.v.copy(), g.w
-        g.decimate(int(k * (.62 if k > 3000 else .84)))
+        if g.mat == 'bone' and w0[0] == 'map' and 1200 < k < 3000 and set(w0[1]) >= {'chest', 'spine'}:
+            continue                                                    # breast, waist and yoke keep their clean borders
+        g.decimate(int(k * (.45 if k > 9000 else .62 if k > 3000 else .82)))
         if w0[0] == 'map':
             kd = human.KDTree(len(v0))
             for i, x in enumerate(v0):
@@ -542,4 +615,4 @@ if __name__ == '__main__':
         v = (('body', 25, 5), ('body', 155, 25), ('head', 22, 3), ('chest', 20, 4))
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 700)
     else:
-        m.finish(card=dict(clip='attack', frame=59, yaw=22, pitch=-3, zoom=1.17, shift=(-.085, 0)), ao=0 if '--draft' in sys.argv else .4, ao_tint='#5a6478', soft=1)
+        m.finish(card=dict(clip='attack', frame=59, yaw=22, pitch=-3, zoom=1.17, shift=(-.085, 0)), ao=0 if '--draft' in sys.argv else .4, ao_tint='#20242e', soft=1)
