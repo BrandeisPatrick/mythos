@@ -1,119 +1,194 @@
-"""Fairquill: a golf ball that learned to bristle. Dimples for skin, tees for spikes."""
+"""Fairquill, Terror of the Back Nine: a siege engine whose beam is one gigantic golf club. A frame of lacquered oak, a counterweight with the dimples of a ball, a winch, and on a
+strip of real turf the ball on its tee. Its boast: it needs a single stroke."""
 import os
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
-from sports import *
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
+from sports_things import *
 
-m = Monster('fairquill', 'Fairquill, Terror of the Back Nine', deck='Sports', role='small', attribute='EARTH', type='Beast', level=3,
-            atk=1200, defense=2000, accent=ORANGE, range='melee', reach=3.2,
-            lore='It lay in the rough for eleven years, and eleven caddies walked past. The twelfth bent down to pick it up and has worn thick gloves since.')
-C, R = np.array((0, .12, .80)), .58
-m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, .12, .60), (0, .12, 1.0), 'root')
-m.bone('ball', C, C + (0, 0, .4), 'hips')
-m.bone('head', (0, -.36, .66), (0, -.72, .60), 'hips')
-LEG = {'f': [(.26, -.16, .46), (.34, -.26, .30), (.33, -.20, .15)], 'b': [(.26, .38, .46), (.35, .30, .30), (.34, .40, .15)]}
-quad(m, LEG)
-m.mirror_bones()
-m.bone('fx_burst', (0, -2.8, .9), (0, -2.8, 1.3), 'root')
-m.bone('fx_ring', (0, -2.8, .9), (0, -2.8, 1.3), 'root')
-m.bone('fx_ward', (0, -1.45, .9), (0, -1.45, 1.3), 'root')
+c = Thing('fairquill', 'Fairquill, Terror of the Back Nine', H=3.0, role='small', attribute='EARTH', level=3, atk=1200, defense=2000, accent='#ffd27a', range='ranged',
+          lore='The ninth hole lay behind a castle wall, and the club would not move it. So the members built this. The wall is gone, and the score still stands at one under.')
+AX = A(0, .25, 1.98)                                                         # the axle
+LEN = 1.80                                                                   # from the axle to the sole of the club
+c.bone('body', (0, .25, .3), (0, .25, .7), 'root')
+c.bone('arm', AX, AX - A(0, 0, .6), 'body')
+c.axes['arm'] = A(1, 0, 0)
 
 
-def dimpled(t):
-    """Chalk, with shallow dimples of three sizes that fade out where the light is strongest; an ink moulding line, the number, the sign."""
-    x, y, z = t.wx - C[0], t.wy - C[1], t.wz - C[2]
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#b79a8c'), (-.1, '#e8dccb'), (.8, '#ffffff')])).shade(.45, t.hollow, DUSK)
-    d, rim, k = t.cells(.135, 6, jitter=.42)
-    s = .26 + .16 * k
-    q = np.clip((s - d) / (s * .6), 0, 1)
-    q = q * q * (3 - 2 * q) * smoothstep(t.n[:, 2], 1.0, .55)
-    t.shade(.20, q, '#8a6f8a').raise_(-.010, q)
-    e = np.abs(x)
-    b = t.soft(e - .40, .004)
-    t.paint(t.ramp(t.n[:, 2], [(-1, RUST), (0, ORANGE), (.9, PEACH)]), b).shade(.22, b * q, DUSK)      # orange cheeks on both sides
-    t.paint(INK, t.band(e, .405, .022, .003))
-    number(t, '2', (0, .74), .32, 'back', ORANGE)
-    kickoff(t, (.12, .74), .15, 'side')
+def wood(t):
+    oak(t, 'z')
+    light(t, .78, '#4a1420', .6, .08)
 
 
-m.add(shell_(ball(R, 44, 28).move(*C), dimpled), 'ball')
-
-# ---- the spikes: tees in rows over the back
-tees = []
-TEE = [(.0, 0), (.022, .0), (.026, .16), (.034, .25), (.062, .305), (.066, .325), (.045, .325), (0, .300)]
-for i, el in enumerate((14, 40, 66, 90, 114, 140)):                         # from brow to rump over the top
-    n = (3, 5, 6, 5, 6, 4)[i]
-    for j in range(n):
-        w = (j - (n - 1) / 2) * (30 if n > 4 else 28)
-        a, b = math.radians(el), math.radians(w)
-        d = np.array((math.sin(b), -math.cos(a) * math.cos(b), math.sin(a) * math.cos(b)))
-        lean = d + np.array((0, .55, .10))                                   # all combed backwards
-        g = lathe(TEE, 10).scale(1.15, 1.15, 1.25 + .15 * math.sin(a)).aim(C + d * (R - .035), lean, (0, -1, 0))
-        tees.append(g)
-tk = join(tees)
+# ---------------------------------------------------------------- the frame
+def beam_(p, q, r=(.085, .075), cap_=True):
+    g = tube([p, A(*p) + (A(*q) - A(*p)) * .5, q], [r, r, r], 4, 1, cap='flat', up=(1, 0, 0), section=[(1, 1), (-1, 1), (-1, -1), (1, -1)], sharp=30).bevel(.014, 1).subdiv(2, simple=True)
+    g.sharp = 30
+    return g
 
 
-def tee(t):
-    t.paint(t.ramp(t.z, [(0, RUST), (.14, ORANGE), (.34, PEACH)]))
-    t.paint(CHALK, t.soft(t.z - .37, .006)).paint(INK, t.band(t.z, .345, .028, .004))
+def framep(t):
+    wood(t)
+    for z in (.42, 1.62):
+        k = t.band(t.wz, z, .075)
+        navy(t, k)
+        gold(t, np.maximum(t.band(t.wz, z - .045, .016), t.band(t.wz, z + .045, .016)))
 
 
-m.add(shell_(tk, tee), 'ball')
-
-# ---- the head: snout of leather under a visor
-H0 = np.array((0, -.46, .70))
-hd = fuse([ball((.27, .24, .23), 20, 14).move(0, .06, .02), tube([(0, 0, -.01), (0, -.18, -.05), (0, -.33, -.05), (0, -.42, -.03)], [(.21, .185), (.135, .12), (.075, .07), (.05, .05)], 18, 4)], .03, 5, 2600).move(*H0)
-
-
-def snout(t):
-    y, z = t.wy - H0[1], t.wz - H0[2]
-    tone(t)
-    seam(t, t.wx, y, smoothstep(t.n[:, 2], .3, .6) * t.soft(-y - .05, .02))
-    b = t.shape([(-.19, .00), (-.18, .11), (-.03, .155), (.10, .13), (.10, .03), (-.06, -.02)], 'side', on=(t.wx, y, z))
-    t.paint(INK, b)
-    t.light(.2, smoothstep(z, -.02, -.2) * 0 + smoothstep(t.n[:, 2], .8, 1), '#fff0d0')
+for x in (1, -1):
+    G = [beam_((x * .98, y, .16), (x * .60, .25 + (y - .25) * .06, 2.06)) for y in (-.62, 1.12)]
+    G.append(beam_((x * .855, -.33, .80), (x * .855, .83, .80), (.06, .06)))
+    put(c, join(G), framep)
+    put(c, beam_((x * .98, -1.35, .11), (x * .98, 1.45, .11), (.10, .11)), lambda t: (oak(t, 'y'), gold(t, t.soft(np.abs(t.wy - .05) - 1.30)), light(t, .9, '#4a1420', .6, .08)))
+    put(c, lathe([(0, -.12), (.15, -.12), (.19, -.08), (.19, .06), (.15, .10), (.07, .12), (.05, .17), (0, .18)], 28, 2, 60).rot(0, 90 * x, 0).move(x * .60, .25, 1.98), solid(gold), 'body', 'metal')
+for y in (-1.02, 1.18):
+    put(c, beam_((-.98, y, .13), (.98, y, .13), (.075, .075)), lambda t: (oak(t, 'x'), light(t, .9, '#4a1420', .6, .08)))
+put(c, tube([(-.62, .25, 1.98), (.62, .25, 1.98)], .062, 14, 1), solid(iron), 'body', 'metal')
 
 
-m.add(hide(hd, snout), 'head')
-fc = (.60, -.78, .10)
-ep, en = land(hd, H0 + (.14, -.10, .075), fc)
-eyes(m, 'head', ep + en * .003, tuple(en * .85 + np.array(fc) * .15), .092, -16, socket=1.05)
-m.add(shell_(ball((.058, .05, .052), 14, 10).move(*(H0 + (0, -.44, -.01))), rubber()), 'head')
-a = np.linspace(math.radians(-72), math.radians(72), 13)
-vs = []
-for r_, z_ in ((.20, .215), (.275, .185), (.315, .195), (.33, .182), (.27, .160), (.19, .185)):      # a sun visor: brow and shade
-    vs.append([(r_ * .98 * math.sin(q), -.02 - r_ * math.cos(q) * (1.06 if r_ > .3 else 1), z_ - .05 * abs(math.sin(q)) ** 2) for q in a])
-vz = loft(vs, sharp=180)
-vz.f = [q[::-1] for q in vz.f]
-m.add(cloth_(vz.rot(-13).move(*(H0 + (0, 0, .018))), lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.2, INK), (1, STEEL)])).paint(CHALK, t.soft(np.hypot(t.wx * 1.02, (t.wy - H0[1] + .02) * .9) - .305, .004) * t.soft(t.n[:, 2], .1))), 'head')
-er = ball((.085, .035, .095), 14, 10)
-m.add(hide(er.rot(0, 24, -20).move(*(H0 + (.215, .06, .175))), lambda t: tone(t)), 'head', mirror=True)
+def turf(t):
+    n = t.noise(.05, 4, 2)
+    s = np.floor((t.wy + 10) / .22) % 2
+    t.paint(t.ramp(n * .35 + s * .8, [(-.3, '#1c4a2c'), (.4, '#2f6b38'), (1.2, '#4f8f45')])).raise_(.010, t.noise(.02, 5, 1))
+    t.paint('#4a2c1c', t.soft(.095 - t.wz)).shade(.4, t.hollow, '#0a1a2a')
 
-for k, p in LEG.items():
-    m.add(cloth_(rope([np.add(p[0], (-.08, 0, .08)), p[0], p[1], p[2]], [.10, .125, .105, .09], 6, 0, 0), sock(.12, .55, CHALK, ORANGE, (.62,))), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
-    m.add(cleat(.15, 1.35).move(*p[2]), f'{k}3.L', mirror=True)
 
-burst(m, 'fx_burst', (0, -2.8, .9), 16, .95, .07, CONFETTI)
-rings(m, 'fx_ring', (0, -2.8, .9))
-net(m, 'fx_ward', (0, -1.45, .9), 2.0, 1.5)
+put(c, firm(block((1.36, 2.02, .13), 1., .05, 2)).move(0, .06, .105), turf, 'body', 'hair')
 
-FT = {'f': ((.34, -.28, .15), (-.34, -.14, .15)), 'b': ((.35, .32, .15), (-.35, .46, .15))}
-m.stance(plant(m, {'hips': dict(loc=(0, 0, 0), rot=(-3, 0, -5)), 'head': (0, 0, 8)}, FT, (.25, -1, 0), 10))
-pin(m, LEG)
-turn = lambda d, **k: {'ball': dict(rot=(d, 0, 0), **k)}
-m.clip('idle', 70, {18: {'head': (4, 0, -6)}, 35: {'hips': dict(loc=(0, 0, -.025)), 'ball': dict(rot=(3, 0, 0), scale=1.02), 'head': (3, 0, -2)}, 52: {'head': (-4, 0, 6)}}, loop=True)
-tuck = {f'{k}{s}': {8: 1, 11: 0, 34: 0, 40: 1} for k in LEG for s in 'LR'}
-legs_in = {**both('f1', 44, 0, 0), **both('f2', -70, 0, 0), **both('b1', -40, 0, 0), **both('b2', 62, 0, 0)}
-roll = lambda y, z, d: {'hips': dict(loc=(0, y, z), rot=(0, 0, 4)), **turn(d), 'head': dict(rot=(40, 0, -4), loc=(0, .34, -.05), scale=.62), **legs_in}
-m.clip('attack', 60, {8: {'hips': dict(loc=(0, .24, -.12), rot=(-6, 0, 4)), 'head': (20, 0, 0), **turn(-30)}, 12: roll(.05, -.10, 60), 16: roll(-.8, .12, 180), 20: roll(-1.75, .02, 300), 24: roll(-1.70, .30, 420), 30: roll(-1.1, -.12, 520), 36: roll(-.4, .10, 640),
-                      42: {'hips': dict(loc=(0, -.05, -.04)), 'head': (6, 0, 0), **turn(720)}, 60: turn(720)},
-       fx=[dict(bone='fx_burst', start=19, peak=27, hold=28, end=36), dict(bone='fx_ring', start=19, peak=25, hold=26, end=32)], hit=20, ik=tuck)
-low = lambda y: {'hips': dict(loc=(0, y, -.20), rot=(10, 0, 4)), 'head': dict(rot=(30, 0, -4), loc=(0, .16, -.04)), 'ball': dict(rot=(34, 0, 0), scale=1.07)}
-m.clip('defend', 54, {8: low(0), 20: low(.12), 38: low(.02)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=38, end=46)], guard=(8, 40))
-m.clip('summon', 60, {0: roll(.9, -.10, -360), 10: roll(.45, .16, -240), 18: roll(.1, -.12, -120), 26: {'hips': dict(loc=(0, 0, .14), rot=(-8, 0, 0)), 'head': (-10, 0, 0), **turn(-30)},
-                      34: {'hips': dict(loc=(0, 0, -.06)), 'head': (6, 0, 0), 'ball': dict(rot=(0, 0, 0), scale=1.06)}, 44: {'hips': dict(loc=(0, 0, .02), rot=(-5, 0, 0)), 'head': (-10, 0, -4)}},
-       ik={f'{k}{s}': {0: 0, 20: 0, 27: 1} for k in LEG for s in 'LR'})
+# ---------------------------------------------------------------- the club: grip and counterweight above, the great head below. Modelled hanging straight down
+z_ = lambda q: AX[2] - q
 
+
+def shaft(t):
+    q = AX[2] - t.wz
+    iron(t)
+    t.light(.25, smoothstep(np.abs(t.n[:, 0]), .5, .1), '#dfe8ff')
+    for s in (.34, .74, 1.10):
+        gold(t, t.band(q, s, .035))
+    navy(t, t.soft(q - 1.24))
+    gold(t, np.maximum(t.band(q, 1.24, .022), t.band(q, 1.36, .014)))
+    shine(t, .95)
+
+
+put(c, tube([(0, .25, z_(-.42)), (0, .25, z_(0)), (0, .25, z_(.8)), (0, .25, z_(1.30)), (.02, .25, z_(1.55))], [.062, .064, .052, .050, .060], 14, 3, sharp=180), shaft, 'arm', 'metal')
+put(c, lathe([(.0, -.13), (.115, -.13), (.13, -.09), (.13, .09), (.115, .13), (0, .13)], 28, 1, 60).move(0, .25, AX[2]), solid(gold), 'arm', 'metal')
+
+
+def dimples(t):
+    d = np.stack([t.x, t.y, t.z], 1)
+    d = d / np.linalg.norm(d, axis=1, keepdims=True)
+    n = 210
+    i = np.arange(n) + .5
+    ph, th = np.arccos(1 - 2 * i / n), np.pi * (1 + 5 ** .5) * i
+    P = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1).astype(np.float32)
+    q = np.concatenate([(d[k:k + 60000].astype(np.float32) @ P.T).max(1) for k in range(0, len(d), 60000)])
+    r = np.arccos(np.clip(q, -1, 1))
+    ivory(t)
+    t.shade(.34, smoothstep(.088 - r, .0, .03), '#6a5a78').raise_(-.010, smoothstep(.095 - r, 0, .05)).light(.25, np.exp(-((r - .098) / .012) ** 2), '#ffffff')
+    return d
+
+
+def weight(t):
+    d = dimples(t)
+    k = np.abs(d[:, 2])
+    navy(t, t.soft((.13 - k) * .4))
+    gold(t, t.soft((.018 - np.abs(k - .15)) * .4))
+    a = np.arctan2(d[:, 0], -d[:, 1])
+    u = np.abs((a / (2 * np.pi) * 10) % 1 - .5) * 2 * np.pi / 10
+    gold(t, t.soft((.085 - u - k * 1.1) * .4))
+    light(t, .95, '#2a1a50', .6, .06)
+
+
+put(c, tube([(0, .25, z_(-.38)), (0, .25, z_(-.56))], .105, 16, 1), solid(gold), 'arm', 'metal')
+g = ball(.40, 36, 24)
+g.p0 = g.v.copy()
+c.add(g.move(0, .25, z_(-.86)).use('bone').surface('smooth').brush(weight), 'arm')
+
+
+def clubhead(t):
+    """A driver: dark lacquer, a golden sole, one ivory line round the crown; its face looks at the enemy."""
+    x, y, z = t.wx, t.wy - .25, t.wz - z_(1.66)
+    navy(t)
+    t.light(.12, np.exp(-((z - .10) / .05) ** 2), '#8fb0ff')
+    r = np.hypot((x + .17) / .40, (y - .10) / .40)
+    ivory(t, t.soft((.028 - np.abs(r - .74)) * .3) * (z > .02))
+    gold(t, t.soft((.012 - np.abs(r - .80)) * .3) * (z > .02))
+    gold(t, t.soft(-.070 - z))
+    k = np.abs(np.hypot((x + .17), (y - .12)) - .0)
+    s = t.soft(.025 + .13 * np.abs(np.cos(np.arctan2(x + .17, y - .12) * 2)) ** 5 - k) * (z > .05)
+    gold(t, s)
+    shine(t, .95)
+
+
+def facep(t):
+    gold(t)
+    z = t.wz - z_(1.66)
+    k = np.abs((z / .040) % 1 - .5) * .040
+    on = t.soft(.33 - np.abs(t.wx + .17)) * t.soft(.105 - np.abs(z))
+    t.shade(.7, t.soft(.0065 - k) * on, '#4a2008').raise_(-.006, t.soft(.007 - k) * on)
+    light(t, .95, '#5a2a10', .5, .1)
+
+
+g = ball(1., 40, 24)
+v = g.v
+v[:, 0] = np.sign(v[:, 0]) * np.abs(v[:, 0]) ** .88 * .46 - .17
+fr = v[:, 1] < 0
+v[:, 1] = np.where(fr, v[:, 1] * .13, v[:, 1] * .46)
+v[:, 2] = np.where(v[:, 2] < 0, -np.abs(v[:, 2]) ** .7 * .135, v[:, 2] * .175)
+put(c, g.move(0, .25, z_(1.66)), clubhead, 'arm', 'bone')
+o = [(-.60, -.02), (-.55, .09), (-.36, .150), (-.06, .150), (.16, .09), (.24, -.01), (.18, -.10), (-.10, -.135), (-.40, -.135), (-.56, -.10)]
+put(c, plate(o, .07, .012, rings=3, res=3).move(0, .25 - .125, z_(1.66)), facep, 'arm', 'metal')
+put(c, tube([(.03, .25, z_(1.40)), (.02, .25, z_(1.62))], [.070, .085], 16, 1), solid(gold), 'arm', 'metal')
+
+# ---------------------------------------------------------------- the winch at its side
+c.gear('win', (1.10, .54, .80), (1, 0, 0), .34, 14, 'body', thick=.10, spokes=6)
+c.mesh('pin', 'win', -60, 8, spokes=0, thick=.10, metal=copper)
+
+# ---------------------------------------------------------------- the ball
+TEE = A(-.17, -.04, .17)
+BALL = TEE + A(0, 0, .235)
+put(c, lathe([(0, 0), (.022, .0), (.026, .05), (.050, .10), (.066, .115), (.0, .10)], 16, 2, 180).move(*TEE), solid(orange), 'body', 'bone')
+c.bone('ball', BALL, BALL + A(0, 0, .2), 'body')
+
+
+def shot(t):
+    dimples(t)
+    t.paint(t.ramp(t.z, [(-.14, '#ffc45a'), (.0, '#fff0c0'), (.14, '#ffffff')]), .6)
+
+
+g = ball(.135, 26, 18)
+g.p0 = g.v.copy()
+c.add(g.move(*BALL).use('glow:#ffdc90').surface('smooth').brush(shot), 'ball')
+
+# ---------------------------------------------------------------- light of the moves
+HIT = A(0, -6.2, 1.2)
+c.comet(r=.30, L=3.2)
+c.fx_ring('fx_hit', HIT, (0, -1, 0), 1.2, .24, marks=0)
+c.fx_sparks('fx_spark', HIT, 1.5, 11, .15)
+c.fx_ring('fx_tee', BALL, (0, -1, .3), .75, .2, marks=0)
+c.fx_ring('fx_wall', (0, -1.7, 1.2), (0, -1, 0), 1.35, .2, marks=0)
+c.fx_ring('fx_floor', (0, 0, .05), (0, 0, 1), 1.7, .2, up=(0, -1, 0), marks=0)
+R0 = 128                                                                    # degrees that the club is drawn back at rest
+c.base = {'arm': (R0, 0, 0)}
+c.ready()
+# ================================================================ movement
+arm = lambda k: c.run('arm', {f: v for f, v in k.items()}, 1)
+gears = lambda k: c.train(['win', 'pin'], k, 2)
+ball_ = lambda k: {f: {'ball': dict(scale=s)} for f, s in k.items()}
+b = lambda x=0, y=0, z=0: {'body': dict(rot=(x, 0, 0), loc=(0, y, z))}
+c.play('idle', 96, arm({0: 0, 48: 3.5, 96: 0}), gears({0: 0, 48: .5, 96: 0}), ball_({0: 1, 24: 1.07, 48: 1, 72: 1.07, 96: 1}), loop=True)
+H, L = 42, 104
+M = BALL + A(0, -.1, .05)
+c.play('attack', L, arm({0: 0, 18: 24, 24: 26, 30: -110, 32: -R0 - 12, 36: -R0 - 105, 41: -R0 - 128, 52: -R0 - 112, 60: -R0 - 116, 92: 3, 98: -1, L: 0}), gears({0: 0, 18: 4, 24: 4, 34: -14, 41: -17, 60: -16, 94: 0, L: 0}),
+       {0: b(), 18: b(2, .03), 24: b(2.5, .03), 31: b(-3, -.10), 37: b(-6, -.16, .02), 44: b(2), 54: b(), L: b()},
+       ball_({0: 1, 18: 1.15, 30: 1.2, 31: HIDDEN, 80: HIDDEN, 90: 1.2, 96: 1, L: 1}),
+       c.show('fx_tee', (31, .3), (37, 1.2), (42, 1.5), (46, .01)), c.show('fx_comet', (31, .7, M), (36, 1.15, M + (HIT - M) * .5 + A(0, 0, .75)), (H, 1.5, HIT), (H + 2, .1, HIT)),
+       c.show('fx_hit', (H, .3), (H + 7, 1.3), (H + 14, 1.6), (H + 19, .01)), c.show('fx_spark', (H, .3), (H + 8, 1.25), (H + 17, .5)), hit=H)
+# the club comes round and stands before the frame, its broad head up
+c.play('defend', 68, arm({0: 0, 9: -R0 - 30, 14: -R0 - 78, 17: -R0 - 72, 46: -R0 - 72, 62: 3, 68: 0}), gears({0: 0, 14: -12, 46: -12, 62: 0, 68: 0}), {0: b(), 12: b(3, .06), 46: b(3, .06), 68: b()},
+       c.show('fx_wall', (12, .2), (18, 1.1), (21, 1.), (46, 1.), (52, .1)), guard=(15, 46))
+# frame first, then the club swings down out of the sky, twice round, and the winch takes hold of it
+L = 90
+c.play('summon', L, {0: b(0, 0, 5.2), 16: b(0, 0, 0), 20: b(0, 0, .12), 25: b(), L: b()}, arm({0: 560, 16: 470, 40: 110, 54: -14, 62: 5, 70: 0, L: 0}), gears({0: 30, 40: 10, 60: 0, L: 0}), ball_({0: HIDDEN, 58: HIDDEN, 68: 1.4, 76: 1, L: 1}),
+       c.show('fx_floor', (16, .3), (28, 1.2), (36, 1.5), (41, .02)))
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=38, pitch=14, zoom=1.15))
+    c.finish(card=dict(clip='idle', frame=0, yaw=52, pitch=8, zoom=1.12, shift=(-.040, -.077)))
