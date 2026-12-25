@@ -120,3 +120,11 @@ quartermane 4 1800 1200
 endurion 5 2300 1900
 behemotor 6 2400 2600
 torquebull 8 3100 1900
+pendulux 3 900 2100
+tickit 3 1300 1700
+cuculore 4 1800 1200
+clepsamir 4 1700 1500
+horleon 5 2300 1900
+tintamar 6 2600 1700
+campanorex 8 3000 2500
+chronomarch 7 3000 2600
