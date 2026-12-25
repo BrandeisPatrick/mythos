@@ -8,7 +8,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Magician
   morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', kaleida: 'main return 0 rune 2', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1', arcanthe: 'come draw 2',
   // Fish
-  razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double', tidewrath: 'come return',
+  serrath: 'stand double', shagrune: 'flip tire', gobrilith: 'hurt drop', malleor: 'stand pierce', threscia: 'come return', carcharion: 'win grow 300', rhincora: 'stand aura 200', megalorn: 'main kill 2400 life 800', tidewrath: 'come return',
   // Tech
   voltlynx: 'come burn 500', apix: 'come draw 1', arachnode: 'main row 1 rest', kaizuro: 'stand pierce', nullblade: 'hurt drop', ignis07: 'main grow 1500 give', tyrannode: 'stand dread 200', ronix: 'come tire', bulwarq: 'flip burn 800', falkrin: 'stand double', omnistar: 'come row 1',
   // Sports
@@ -18,17 +18,36 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Undead
   skullip: 'stand double', wraithel: 'come drop', gravemir: 'flip raise', mortiva: 'come raise', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', knellis: 'fall weaken 400', ossuard: 'fall raise', cairnhound: 'fall drop', necrolance: 'turn raise',
   // Garden
-  mantissa: 'main kill 2000 life 1000', bramblit: 'fall burn 500', pollenna: 'flip draw 1', rosabriar: 'hurt heal 500', snaptrix: 'flip kill 2200', scarabront: 'stand hard', sylvagrand: 'main heal 1000 rest', thornwick: 'stand double', nymphaedra: 'flip heal 1000', verdantis: 'come heal 1000',
+  rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 rest', verdantis: 'come heal 1000', nymphaedra: 'flip heal 1000', snaptrix: 'flip kill 2200', saguardian: 'stand hard', amanitor: 'win weaken 300', girasolde: 'come heal 600', bambusar: 'stand double', cucurbaron: 'main grow 600 rest',
   // Dino
   pipraptor: 'fall call 1800', ankylord: 'stand hard', tarrok: 'come raise', pterastorm: 'come row 1', tricerion: 'stand aura 200', spinarok: 'main twice 0 card', domelet: 'stand double', karnoth: 'hurt burn 300', stegorin: 'flip weaken 400', cornuphon: 'stand aura 100', karnarok: 'win grow 500',
   // Shadow
-  inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', shizuren: 'hurt drop', gekkora: 'main row 1 card', corvaine: 'stand dread 100', onibara: 'come kill 1800', hayabane: 'stand pierce', chochinra: 'flip drop', kasaguro: 'flip burn 500', shikigon: 'come drop',
+  chochinra: 'flip drop', sarakappa: 'flip tire', shizuren: 'hurt drop', kasaguro: 'flip burn 500', origamune: 'stand double', kurohane: 'main row 1 card', kohakura: 'main hide 0 rest', onibara: 'come kill 1800', shikigon: 'come drop',
   // Candy
-  jellop: 'flip weaken 400', pretzelot: 'stand double', macarella: 'flip return', soufflara: 'main burn 800 card', torteron: 'main tire 0 rest', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600', confectra: 'come weaken 500',
+  macarella: 'flip return', torteron: 'main tire 0 rest', confectra: 'come weaken 500', cupalier: 'stand hard', rouladon: 'stand double', krullor: 'hurt heal 400', crostaceus: 'come tire', slicerath: 'main kill 2000 card',
   // Clockwork
   tickit: 'fall draw 1', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', pendulux: 'flip tire', carillette: 'stand double', chronomarch: 'come tire',
   // Arcade
   joystrix: 'come draw 1', glitchara: 'main drop 0 life 800', blockard: 'fall call 1700', vectorion: 'main burn 800 rest', hiscorion: 'come kill 2400', parryx: 'win draw 1', galaxira: 'come row 1', cabinox: 'flip burn 800', tiltaron: 'stand double', ultimax: 'come burn 800',
+  // Pixel
+  gelbit: 'flip draw 1', pinxel: 'hurt burn 300', rotorix: 'come tire', lupixel: 'stand double', tesserax: 'main drop 0 life 800', voxalier: 'stand hard', cubolossus: 'stand pierce', draxelor: 'main row 1 rest',
+  // Topology
+  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'main return 0 card', nodurath: 'main grow 600 life 600',
+  // Starship
+  vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
+  // Norse
+  skvaldur: 'flip draw 1', hrafnor: 'hurt drop', ambolt: 'stand hard', skjalda: 'fall heal 700', attefax: 'stand double', vargrim: 'win grow 300', hrimgard: 'come tire', verdorm: 'main weaken 500 rest',
+  // Puppy
+  barrowick: 'stand hard', fennock: 'come draw 1', delvern: 'flip return', kinaro: 'stand double', hallmar: 'fall heal 600', tocsin: 'stand aura 200', brunstock: 'come tire', aldermast: 'main grow 600 rest',
+  // Trooper
+  skirrow: 'come draw 1', pavisard: 'stand hard', salvard: 'fall heal 800', ordnar: 'come burn 400', arcwright: 'stand double', vexillor: 'stand aura 200', meteorn: 'come kill 1800', bastigon: 'main burn 700 rest',
+  // Bird
+  tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
+  // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
+  razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
+  mantissa: 'main kill 2000 life 1000', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
+  jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
+  inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
 
 const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins' };

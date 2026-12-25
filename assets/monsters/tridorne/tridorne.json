@@ -12,8 +12,8 @@
   "range": "ranged",
   "model": "tridorne.glb",
   "art": "tridorne_art.png",
-  "tris": 68236,
-  "bones": 19,
+  "tris": 50560,
+  "bones": 23,
   "size": [
     2.87,
     4.69,

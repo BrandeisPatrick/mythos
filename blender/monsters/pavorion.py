@@ -81,7 +81,7 @@ m.wings(w, 4, A, quill_paint(w, [(0, SKY), (.5, '#b9dff6'), (1, WHITE)], [(0, WH
                              sign=(4.6, 5.2, 0), size=.075))
 
 # ---- the wheel
-F, R_, HALF, TILT = 25, 2.30, 104, 80
+F, R_, HALF, TILT = 25, 2.30, 104, 46
 root = np.array([0, .60, 1.34])
 fan = Quills(F, [(0, -.16, .0), (F / 2, 0, .06), (F, .16, .0)], [(0, -HALF), (F, HALF)], [(0, R_ * .86), (3, R_ * .95), (F / 2, R_), (F - 3, R_ * .95), (F, R_ * .86)],
              thick=.05, notch=.075, camber=.035, cols=5, rows=16, power=2.2)
@@ -96,7 +96,7 @@ def wheel(t):
     # ground: deep at the root, sky blue outwards, a white fringe at the rim
     t.paint(t.ramp(v, [(0, NAVY), (.25, '#17508c'), (.55, '#2f88cc'), (.85, '#5fb8ea'), (.97, '#cfeaf8'), (1, WHITE)]))
     back = 1 - top
-    t.paint(t.ramp(v, [(0, WHITE), (.3, '#dcecf7'), (.6, '#8cc6ec'), (.9, SKY), (1, '#cfeaf8')]), back)
+    t.paint(t.ramp(v, [(0, INK), (.3, NAVY), (.65, '#1a5a9c'), (.9, '#3a94d4'), (1, WHITE)]), back)
     # herring-bone barbs on both sides of every shaft, blue and gold-green in turn
     c = m_ - np.abs(x) * 1.7
     b = np.abs((c / .085) % 1 - .5) * 2
@@ -116,7 +116,7 @@ def wheel(t):
         d = np.hypot(dx, dy)
         ok = (cx > 0) & (cx < F)
         e = lambda z: S(z - d, -.045, .045).astype(np.float32) * ok
-        k = top + .0
+        k = top * 0 + 1.
         t.shade(.5, S(1.32 - d, 0, .3) * ok * k * (1 - e(1.0)), NAVY)
         for z, colour in ((1.0, '#e9f2b0'), (.90, '#8fae3e'), (.80, GOLD), (.70, COPPER), (.56, '#4fd0ea'), (.42, '#1a4fb0')):
             t.paint(colour, e(z) * k)
@@ -124,8 +124,8 @@ def wheel(t):
         t.paint('#0c1c48', heart * k)
         t.light(.7, S(.10 - np.hypot(dx + .30, dy - .34), -.02, .04) * ok * k, '#ffffff')
         t.raise_(.008, S(1.0 - d, 0, .5) * ok * k)
-        # on the back only their shadow shows through
-        t.paint('#3a90d0', e(.95) * back * .55).paint('#dcecf7', e(.62) * back * .6).paint(DEEP, e(.34) * back * .7)
+    st, _ = stars(t, x + q * .31, m_, .19, 4, .020)                             # and between them the stars
+    t.paint('#fff6dc', st * back * S(v, .2, .3) * (1 - S(v, .93, .97)) * .9)
     t.light(.25, S(v, .93, 1.), '#ffffff')
 
 
@@ -143,7 +143,7 @@ m.add(g)
 # the short stiff tail that props the wheel from behind
 tl = Quills(9, [(0, -.12, 0), (9, .12, 0)], [(0, -58), (9, 58)], [(0, .62), (4.5, .78), (9, .62)], thick=.03, notch=.10, camber=.04, cols=5, rows=7)
 h = tl.sheet().use('hair').surface('smooth').brush(quill_paint(tl, [(0, NAVY), (1, DEEP)], [(0, '#9cc6e4'), (.6, SKY), (1, WHITE)], size=.08))
-h.rot(TILT - 14).move(*(root + (0, .10, -.06)))
+h.rot(TILT - 16).move(*(root + (0, .10, -.06)))
 m.add(h, 'train')
 
 
@@ -202,21 +202,23 @@ m.bone('fx_ring', (0, 0, .03), (0, 0, .5), 'root')
 m.add(ripple(1.3, .22, WHITE, .6) + ripple(1.8, .18, GOLD, .4), 'fx_ring')
 
 m.tuckway = (0, .35, .45)
+m.settle = True
+m.ready = {'pitch': 5, 'neck': 12, 'head': -8, 'chesty': 6, 'necky': 8, 'fy.L': -.20, 'fy.R': .08, 'z': -.05, 'open': .30, 'flap': 8, 'twist': 20}      # a step towards the rival, wings let down like a rooster before the fight
 m.act('idle', 110, {'heady': {20: 0, 30: 26, 50: 26, 60: -22, 80: -22, 92: 0}, 'necky': {20: 0, 32: 10, 50: 10, 62: -10, 80: -10, 94: 0}},
       loop=True, wave={'chest': (1.4, 2, 0), 'neck': (2.4, 2, .1), 'z': (.012, 2, .25)}, bones=lambda f: wheel_pose({0: 1}, {0: 0})(f) | {'train': (2.0 * math.sin(2 * math.pi * f / 110), 0, 1.6 * math.sin(4 * math.pi * f / 110))})
 m.act('attack', 78, {
     'z': {10: -.14, 22: .05, 30: -.08, 50: 0}, 'y': {10: .16, 24: -.06, 30: -.20, 50: 0}, 'pitch': {10: -8, 24: 4, 30: 12, 50: 0}, 'neck': {10: -10, 24: 4, 30: 18, 48: 0}, 'head': {10: 10, 30: -10, 48: 0}, 'jaw': {18: 0, 28: 20, 44: 4, 52: 0},
     'open': {8: 0, 18: .85, 44: .85, 60: 0}, 'flap': {8: 0, 20: 34, 30: -6, 44: 10, 60: 0}, 'twist': {8: 0, 20: 40, 30: 60, 46: 30, 60: 0}},
-    bones=together(wheel_pose({0: 1, 10: .90, 22: 1.06, 46: 1.04, 64: 1, 78: 1}, {0: 0, 11: -14, 25: 12, 32: 20, 46: 10, 64: 0, 78: 0}, (12, 44, 3.2)), *shots), hit=48)
+    bones=together(wheel_pose({0: 1, 10: .90, 22: 1.06, 46: 1.04, 64: 1, 78: 1}, {0: 0, 11: -10, 25: 34, 32: 46, 46: 30, 64: 0, 78: 0}, (12, 44, 3.2)), *shots), hit=48)
 # the wheel bends over the bird, the wings close below it
 m.act('defend', 72, {'hug': {4: 0, 15: 1, 52: 1, 66: 0}, 'z': {14: -.24, 21: -.30, 52: -.24, 66: 0}, 'y': {14: .06, 20: .20, 28: .12, 52: .10, 66: 0}, 'pitch': {14: 6, 20: -2, 28: 4, 52: 4, 66: 0},
-                     'neck': {15: 18, 52: 18, 66: 0}, 'head': {15: -8, 52: -8, 66: 0}}, guard=(15, 52), bones=wheel_pose({0: 1, 72: 1}, {0: 0, 15: 26, 21: 18, 28: 24, 52: 24, 66: 0, 72: 0}))
+                     'neck': {15: 18, 52: 18, 66: 0}, 'head': {15: -8, 52: -8, 66: 0}}, guard=(15, 52), bones=wheel_pose({0: 1, 72: 1}, {0: 0, 15: 52, 21: 44, 28: 50, 52: 50, 66: 0, 72: 0}))
 # it glides in with the train closed behind it, lands, and opens the wheel
 m.act('summon', 69, {
     'z': {0: 1.3, 12: .65, 22: .22, 29: -.18, 40: .02, 52: 0}, 'y': {0: 1.4, 12: .6, 24: .05, 29: 0}, 'pitch': {0: 16, 10: -6, 22: -20, 30: 8, 42: -4, 56: 0}, 'neck': {20: 14, 30: 10, 46: -12, 62: 0}, 'head': {20: 10, 30: 0, 46: 8, 62: 0},
     'jaw': {40: 0, 48: 20, 56: 0}, 'open': {0: 1, 34: 1, 50: 0}, 'flap': {0: 30, 7: -26, 13: 50, 20: -18, 27: 46, 35: 30, 50: 0}, 'twist': {0: 0, 12: 18, 23: 36, 36: 12, 50: 0},
     'air': {0: 1, 19: 1, 26: 0}, 'tuck': {0: .8, 12: .5, 23: 0}, 'toes': {0: 40, 17: -20, 28: 0}}, fx=[dict(bone='fx_ring', start=27, peak=39, hold=41, end=54, scale=1.2)],
-    bones=wheel_pose({0: 0, 30: 0, 38: .12, 52: 1.05, 60: 1, 69: 1}, {0: -84, 12: -76, 26: -70, 30: -84, 44: -6, 50: 5, 58: 0, 69: 0}, (44, 66, 2.2)))
+    bones=wheel_pose({0: 0, 30: 0, 38: .12, 52: 1.05, 60: 1, 69: 1}, {0: -50, 12: -42, 26: -36, 30: -50, 44: 8, 50: 12, 58: 0, 69: 0}, (44, 66, 2.2)))
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_tint=NAVY, ao_dist=.7, card=dict(clip='idle', frame=0, yaw=22, pitch=2, zoom=1.14), soft=1)
+    m.finish(ao=.35, ao_tint=NAVY, ao_dist=.7, card=dict(clip='attack', frame=30, yaw=24, pitch=2, zoom=1.10), soft=1)
