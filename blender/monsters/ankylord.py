@@ -6,6 +6,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#2b1a10', '#46301f', '#694a31', '#a78354')
+
 m = Dino('ankylord', 'Ankylord, Siege Tail', role='medium', attribute='EARTH', level=5, atk=2000, defense=2700, accent='#e0a050', range='melee', reach=3.5,
          lore='Three kings laid siege to the hill before one of them noticed that it was breathing. The beetle in its hammer has seen them all from close by.')
 
@@ -50,7 +52,7 @@ CLUB = [V(.20, 2.92, .68), V(0, 3.14, .68)]
 
 def hide(t):
     h = Hide(t, spine, trunk, limbs, .13)
-    h.base(line=.62, back='#5f3215')
+    h.base(line=.62)
     at = smoothstep(cut(t.w.astype(float)), -.05, .08)
     b = 1 - at
     x = np.stack([h.x, t.wy, t.wz], 1)
