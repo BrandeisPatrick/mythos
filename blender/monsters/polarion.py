@@ -97,7 +97,7 @@ def beads(name, P, art, parent, w):
         j = p - d * l * .75 if prev is None else (prev + p) / 2
         b = f'{name}{i}'
         m.part(b, tuple(j), tuple(p), parent, w)
-        g = pebble([p - d * l * .30, p, p + d * l * .30], [(r * .86, r * .86), (r, r), (r * .82, r * .82)], 2.3, 24, 5)
+        g = bead(r, l * .54, p, d, 26, 16, 2.4)
         m.put(g, b, art=art(i, g, r))
         if prev is not None:
             m.link(b, tuple(j), d, r * .92, parent, b, gap=.05, veil=.30, r=.016)

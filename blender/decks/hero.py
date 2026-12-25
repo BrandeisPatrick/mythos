@@ -305,9 +305,9 @@ class Hero(Human):
             return g
         g = s.parts[-1]
         k = sum(len(f) - 2 for f in g.f)
-        if k > 9000:
+        if k > 7000:
             v0, w0 = g.v.copy(), g.w
-            g.decimate(9000)
+            g.decimate(7000)
             kd = KDTree(len(v0))
             for i, v in enumerate(v0):
                 kd.insert(v, i)
@@ -318,6 +318,17 @@ class Hero(Human):
         g.sharp = 180
         if art:
             g.brush(art)
+        if g.w[0] == 'map' and any(b.startswith('hand') for b in g.w[1]):
+            # arms and trunk are two parts: as one, the unwrapping laid the hand over the hip, and its white came through there
+            W = {b: np.broadcast_to(np.asarray(x, float), len(g.v)) for b, x in g.w[1].items()}
+            arm = sum(x for b, x in W.items() if b.split('.')[0] in ('upper', 'fore', 'hand')) > .5
+            F = [tuple(q) for q in g.f]; on = [arm[list(q)].mean() > .5 for q in F]
+            s.parts.pop()
+            for side in (True, False):
+                fs = [q for q, o in zip(F, on) if o == side]; ix = np.unique(np.concatenate([np.array(q) for q in fs])); new = np.full(len(g.v), -1); new[ix] = np.arange(len(ix))
+                h = Geo(g.v[ix], [tuple(new[list(q)]) for q in fs], g.col[ix], g.mat, 180)
+                h.p0, h.art, h.surf, h.grain, h.fx, h.w = g.p0[ix], g.art, g.surf, g.grain, False, ('map', {b: x[ix] for b, x in W.items()}, 0)
+                s.parts.append(h)
         return g
 
     def _suit_art(s):
@@ -370,7 +381,21 @@ class Hero(Human):
             ab = trunk * F * t.soft(xx(5.0) - m_[:, 0]) * t.soft(m_[:, 2] - zz(88)) * t.soft(zz(113) - m_[:, 2])             # the quiet panel over the belly
             pan = np.maximum(pan, ab)
             pan = np.maximum(pan, trunk * t.soft(m_[:, 0] - xx(9.5)) * t.soft(m_[:, 2] - zz(97)) * t.soft(zz(115) - m_[:, 2]) * (np.abs(nx[:, 1]) < .75))
-            t.paint(t.ramp(up, [(0, BLACK), (.5, '#40384f'), (1, '#665b80')]), pan * .75)
+            # three textures, all painted: ribs round the waist, quilting on the thighs, a broad weave in two darks on breast, back and arms
+            tri = lambda x, e: np.abs((x / e) % 1 - .5) * 2             # 1 on a joint, 0 between two
+            zc = m_[:, 2]
+            wa = trunk * sstep(zc, zz(95), zz(97)) * (1 - sstep(zc, zz(109), zz(111)))
+            rib = tri(zc + .10 * np.abs(m_[:, 0]), .19 * U)
+            t.light(.16, wa * sstep(rib, .6, .1), '#a99ae0'); t.shade(.50, wa * sstep(rib, .72, .96), HOLLOW).raise_(-.007, wa * sstep(rib, .6, 1.))
+            a_, b_ = seg['thigh']; ax_ = m_ - a_ - (b_ - a_) * np.clip(((m_ - a_) @ (b_ - a_)) / ((b_ - a_) @ (b_ - a_)), 0, 1)[:, None]
+            an_ = np.arctan2(ax_[:, 0], -ax_[:, 1]) * .36 * U
+            qu = leg * sstep(zc, P['knee'][2] + .30 * U, P['knee'][2] + .42 * U) * (1 - sstep(zc, zz(80), zz(83)))
+            j_ = np.maximum(tri(an_ + zc * .62, .30 * U), tri(an_ - zc * .62, .30 * U))
+            t.light(.15, qu * sstep(j_, .75, .2), '#a99ae0'); t.shade(.50, qu * sstep(j_, .84, .98), HOLLOW).raise_(-.008, qu * sstep(j_, .7, 1.))
+            br_ = (trunk * sstep(zc, zz(111), zz(113)) + armz * (~glove)).clip(0, 1)
+            we = ((np.floor((zc + m_[:, 0] * .8) / (.24 * U)) + np.floor((zc - m_[:, 0] * .8) / (.24 * U))) % 2)
+            t.paint(t.ramp(up, [(0, BLACK), (.5, '#3c3450'), (1, '#5d5279')]), br_ * we * .8)
+            t.paint(t.ramp(up, [(0, BLACK), (.5, '#40384f'), (1, '#665b80')]), pan * .30 * (1 - wa) * (1 - qu))
             e = pan * (1 - pan) * 4; cut(t, e, .004, .6)
             for k_ in (.36, .64):                                    # two soft cuts across the belly
                 c_ = ab * t.band(m_[:, 2] + .12 * m_[:, 0], zz(88 + 25 * k_), .022 * U); cut(t, c_, .004, .6)
@@ -387,7 +412,7 @@ class Hero(Human):
             halo = line
             t.paint(MAG, halo).raise_(.003, halo)
             # hands: white backs, black palms
-            hd = glove & ((m_ - P['wrist']) @ unit(P['palm'] - P['wrist']) > .02 * U)
+            hd = glove & (np.linalg.norm(m_ - P['palm'], axis=1) < .8 * U) & ((m_ - P['wrist']) @ unit(P['palm'] - P['wrist']) > .02 * U)
             back_ = nx @ unit(A(.75, 0, .66))
             t.paint(t.ramp(up, [(0, WHITE_D), (.5, WHITE), (1, WHITE_L)]), hd * sstep(back_, .0, .12))
             if s.back_mark:                                          # the emblem once more between the shoulder blades
@@ -414,8 +439,8 @@ class Hero(Human):
 
     def head_(s):
         U = s.U
-        a = np.linspace(-pi, pi, 48, endpoint=False)
-        el = np.linspace(-1.30, 1.45, 26)
+        a = np.linspace(-pi, pi, 36, endpoint=False)
+        el = np.linspace(-1.30, 1.45, 18)
         g = rings([s.hd(a, e, 0) for e in el], True)
         k = np.concatenate([np.stack([a, 0 * a, 0 * a + e], 1) for e in el] + [[[0, 0, -1.5], [0, 0, 1.5]]])
         c = s.HC
@@ -457,7 +482,7 @@ class Hero(Human):
             t.paint(MAG, br)
             t.paint(BLACK_D, 1 - S.out)
             t.shade(.4, sstep(t.hollow, .3, .9), HOLLOW)
-        g = slate(outward(mask, FRONT), 32, 26, .035 * U, mart, bevel=.05, sharp=50)
+        g = slate(outward(mask, FRONT), 24, 16, .035 * U, mart, bevel=.05, sharp=50)
         s.add(g, 'head')
         # the light of the eyes: two long cuts
         for q in (1, -1):
@@ -569,7 +594,7 @@ class Hero(Human):
                 r = np.maximum(r * .35 + m_ * .65, m_)
             s._hull = (aa, zz, r, cy[:, 0], P[..., 2].mean(1))
         aa, zz, r, cy, wz = s._hull
-        i = np.clip((a - aa[0]) / (aa[1] - aa[0]), 0, len(aa) - 1.001); j = np.clip((z - zz[0]) / (zz[1] - zz[0]), 0, len(zz) - 1.001)
+        i = np.clip(((a + pi) % (2 * pi)) / (aa[1] - aa[0]), 0, len(aa) - 1.001); j = np.clip((z - zz[0]) / (zz[1] - zz[0]), 0, len(zz) - 1.001)
         i0, j0 = i.astype(int), j.astype(int); fi, fj = i - i0, j - j0
         rr = (r[j0, i0] * (1 - fi) + r[j0, i0 + 1] * fi) * (1 - fj) + (r[j0 + 1, i0] * (1 - fi) + r[j0 + 1, i0 + 1] * fi) * fj + off
         return np.stack([sin(a) * rr, np.interp(z, zz, cy) - cos(a) * rr, s.M(np.stack([0 * z, 0 * z, z / 100], -1))[..., 2]], -1)
@@ -601,15 +626,13 @@ class Hero(Human):
             t.light(.16, sstep(f, -.6, -1.), '#ffc0dc')
             t.shade(.5, sstep(t.hollow, .25, .85), '#5a0848')
         s.add(g.brush(roll).rigid('chest'))
-        for q in (1, -1):
-            L = (3.5 if q > 0 else 3.0) * k
-            p = [(q * .20, .30, .26), (q * .42, .72, .30), (q * .78, 1.22, .02), (q * 1.12, 1.62, -.55), (q * 1.40, 1.95, -1.15), (q * 1.70, 2.40, -1.62)]
-            p = np.array(p) * [1, 1, 1] * (L / 3.3); p[0] = (q * .20, .30, .24)
-            P = c + (p + [0, 0, .0]) * U
-            w = [(0, .15 * U), (.12, .24 * U), (.5, .34 * U), (.9, .46 * U), (1, .46 * U)]
-            if stretch:                                              # the wind has it: long and nearly level
-                P = c + (p * [1, 1.22, 1] * [1, 1, .42] + [0, 0, .16]) * U
-            s.ribbon_(f'scarf{"L" if q > 0 else "R"}', P, A(q * -.15, -.15, 1), w, s.scarf_art(q), slant=.22 * q, lag=q * .5)
+        # one broad tail, to his left: it leaves the back free
+        p = np.array([(.16, .30, .20), (.62, .74, .34), (1.24, 1.12, .16), (1.92, 1.42, -.26), (2.58, 1.74, -.78), (3.20, 2.14, -1.22)]) * k
+        p[0] = (.14, .30, .20)
+        if stretch:                                                  # the wind has it: long and nearly level
+            p = p * [1.05, 1.35, .40] + [0, 0, .10]
+        w = [(0, .20 * U), (.12, .38 * U), (.5, .56 * U), (.9, .74 * U), (1, .74 * U)]
+        s.ribbon_('scarfL', c + p * U, A(-.30, -.10, 1), w, s.scarf_art(1), slant=.22, lag=.5)
 
     def scarf_art(s, q):
         U = s.U
@@ -658,7 +681,7 @@ class Hero(Human):
             ww = pchip([q[0] for q in w], [q[1] for q in w], vv)
             r = g_(C) + g_(T) * (ex * 1.2 * s.U * 2)[:, None] + g_(S0) * (uu * ww)[:, None] + g_(N0) * (.055 * s.U * sin(uu * 4.4 + 1.4 * vv * 3) * sstep(vv, 0, .3))[:, None]
             return r.reshape(*sh, 3)
-        s.cloth_(name, fn, [0], nb, parent, art, 10, 22, .014 * s.U, dict(phase=lag, gain=1.0, amp=5.), nrm)
+        s.cloth_(name, fn, [0], nb, parent, art, 10, 18, .014 * s.U, dict(phase=lag, gain=1.0, amp=5.), nrm)
 
     def cape_paint(s, sign=True, trim=GOLD_, inner=(MAG_D, MAG), folds=3.0, size=.95, at=.60, body=(WHITE_L, WHITE, '#cfc8e0')):
         """A long cape: soft folds, a broad border, his emblem in the middle, the lining magenta."""
@@ -700,7 +723,7 @@ class Hero(Human):
         rr = (r[j0, i0] * (1 - fi) + r[j0, i0 + 1] * fi) * (1 - fj) + (r[j0 + 1, i0] * (1 - fi) + r[j0 + 1, i0 + 1] * fi) * fj + off
         return o + (e - o) * t[..., None] + rr[..., None] * (np.cos(u)[..., None] * f + np.sin(u)[..., None] * sd)
 
-    def guard_(s, name, bone, top, bot, span, off, art, turn=0., nu=18, nv=16, th=.04):
+    def guard_(s, name, bone, top, bot, span, off, art, turn=0., nu=16, nv=11, th=.055):
         """A plate round a limb: top(au), bot(au) = where it begins and ends along the limb (au 0 middle .. 1 rim), span half its angle, off(u, v) heads."""
         U = s.U
         fn = lambda u, v: s.limb_(name, u * span + turn, top(np.abs(u)) + (bot(np.abs(u)) - top(np.abs(u))) * v, (off(u, v) if callable(off) else off) * U)
@@ -736,7 +759,7 @@ class Hero(Human):
             m_ = t.soft((.10 * (1 - S.v) + .035) * U - np.abs(S.x)) * t.soft(S.d - .14 * U)
             t.paint(BLACK, m_).raise_(-.005, m_); t.paint(MAG, t.soft(.03 * U - np.abs(S.x)) * t.soft(S.d - .22 * U))
             fall(t, s.H, .30); t.paint(BLACK_D, 1 - S.out)
-        s.guard_('shin' + n, 'shin' + n, lambda a: -.02 + .20 * a ** 1.3, lambda a: 1.0 - .05 * a, 2.35, lambda u, v: .030 + .035 * np.exp(-((v - .06) / .12) ** 2) * (1 - np.abs(u)), art)
+        s.guard_('shin' + n, 'shin' + n, lambda a: -.02 + .20 * a ** 1.3, lambda a: 1.0 - .05 * a, 3.06, lambda u, v: .045 + .045 * np.exp(-((v - .06) / .12) ** 2) * (1 - np.abs(u)), art)
 
     def thigh_(s, q):
         """Two plates on the outside of the thigh, the upper one over the lower: they give the long black leg a build."""
@@ -748,7 +771,7 @@ class Hero(Human):
             t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), e).raise_(.003, e); cut(t, t.band(S.d, .09 * U, .028 * U), .005, .7)
             t.paint(MAG, t.soft(.028 * U - np.abs(S.x)) * t.soft(S.d - .13 * U))
             fall(t, s.H, .22); t.paint(BLACK_D, 1 - S.out)
-        s.guard_('thigh' + n, 'thigh' + n, lambda a: .17 + .10 * a ** 1.3, lambda a: .62 - .20 * a ** 1.2, 1.0, lambda u, v: .085 + .020 * v + .030 * np.abs(u) * (1 - v), art, turn=.80, nu=12, nv=10, th=.040)
+        s.guard_('thigh' + n, 'thigh' + n, lambda a: .25 + .08 * a ** 1.3, lambda a: .64 - .20 * a ** 1.2, 1.0, lambda u, v: .100 + .015 * v + .045 * np.abs(u) * (1 - v), art, turn=.80, nu=12, nv=10, th=.040)
         s.guard_('thigh' + n, 'thigh' + n, lambda a: .52 + .02 * a, lambda a: .90 - .20 * a ** 1.2, 1.05, lambda u, v: .040 + .030 * v, art, turn=.80, nu=12, nv=8, th=.038)
 
     def wrap_(s, q):

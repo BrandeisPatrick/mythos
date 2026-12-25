@@ -119,10 +119,8 @@ for k, q in LEG.items():
     def leg(t, L1=L1, L2=L2):
         z = t.z
         lapis(t, .45 + .3 * t.n[:, 2])
-        for e in (L1 - .045, L1 + .055):
-            ridge(t, z - e, .026, .008)
+        c = t.soft(.055 - np.abs(z - L1)); gold(t, c); t.raise_(.012, c)
         gold(t, t.soft(z - L1 - L2 + .02))
-        bands(t, z, L1 + L2 * .55, 1, .024, .010)
     m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(leg), bones=[f'u{k}.L', f'l{k}.L', f'f{k}.L'], power=7, mirror=True)
 
 # ---- the sun: carnelian, a gold belt with signs, a small sun at each pole

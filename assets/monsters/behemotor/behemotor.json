@@ -13,21 +13,21 @@
   "range": "melee",
   "model": "behemotor.glb",
   "art": "behemotor_art.png",
-  "tris": 37124,
+  "tris": 38288,
   "bones": 61,
   "size": [
     5.2,
-    5.55,
-    3.64
+    4.73,
+    3.57
   ],
   "min": [
     -2.6,
     -2.27,
-    0.56
+    0.63
   ],
   "max": [
     2.6,
-    3.28,
+    2.46,
     4.2
   ],
   "clips": {
@@ -53,5 +53,12 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_a']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time",
+    "fx part on bone ['jet_b']: it will be visible all the time"
+  ]
 }

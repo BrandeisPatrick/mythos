@@ -1,0 +1,58 @@
+{
+  "slug": "laceron",
+  "name": "Laceron, Hound of the Last Lap",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#f47b20",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "He was left on the track after the last race with his laces undone. Nobody has beaten him since, and nobody has got the other shoe back.",
+  "model": "laceron.glb",
+  "art": "laceron_art.png",
+  "tris": 24790,
+  "bones": 27,
+  "size": [
+    1.21,
+    2.69,
+    2.16
+  ],
+  "min": [
+    -0.66,
+    -1.31,
+    0.01
+  ],
+  "max": [
+    0.55,
+    1.38,
+    2.18
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 1.933,
+      "loop": false,
+      "hit": 0.7
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

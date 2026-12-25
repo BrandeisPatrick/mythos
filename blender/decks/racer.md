@@ -29,7 +29,7 @@ behind, because that is where the own player stands. A chequered band across the
 | 5 | driftara | drift glider | 5 | 2200 / 1800 | two great rings that lean into the bend | whips with the tail |
 | 68 | quartermane | muscle flyer | 5 | 2300 / 1500 | mane of seven flame fins, one jet | bites |
 | 24 | endurion | endurance manta | 6 | 2300 / 2100 | broad beating wings, long tail | ranged: beams of light |
-| 90 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
+| 96 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
 | 8 | torquebull | hot rod | 8 | 3100 / 1900 | horns, V8 hump, turbine haunches, wings of light | charges |
 
 driftara and torquebull keep slug, name and card and replace the old human figures.

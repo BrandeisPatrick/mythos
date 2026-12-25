@@ -193,4 +193,4 @@ W = mo.clip('summon', SL, K)
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust0', start=37, peak=43, hold=44, end=53, loc=foot(W, 'fing.R', 38), scale=1.2)])
 
 if __name__ == '__main__':
-    dino.finish(m, clip='summon', frame=41, yaw=62, pitch=8, zoom=1.2)
+    dino.finish(m, clip='summon', frame=41, yaw=62, pitch=8, zoom=1.0)

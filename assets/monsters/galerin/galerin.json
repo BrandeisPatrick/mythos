@@ -14,22 +14,22 @@
   "reach": 3.4,
   "model": "galerin.glb",
   "art": "galerin_art.png",
-  "tris": 48146,
-  "bones": 54,
+  "tris": 41745,
+  "bones": 51,
   "size": [
-    2.04,
-    1.73,
-    2.23
+    2.02,
+    1.8,
+    2.05
   ],
   "min": [
-    -0.98,
-    -0.57,
+    -0.99,
+    -0.67,
     0.0
   ],
   "max": [
-    1.05,
-    1.16,
-    2.24
+    1.03,
+    1.13,
+    2.05
   ],
   "clips": {
     "idle": {
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.167,
+      "seconds": 2.267,
       "loop": false
     },
     "defeat": {

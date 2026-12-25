@@ -41,10 +41,10 @@ c = m.P['shoulder'] * [-1, 1, 1] / U
 
 
 def dome(u, v):
-    a, e = u * 2.45, -.55 + 2.0 * v
+    a, e = u * 2.95, -.55 + 2.0 * v
     k = 1 + .10 * np.exp(-((v - .06) / .08) ** 2)
     d = np.stack([-sin(e) * .55 - cos(e) * cos(a) * .85, cos(e) * sin(a), sin(e) * 1.0 - .16 * cos(e) * cos(a)], -1)
-    return (c + A(-.16, 0, .06) + d * A(.80, .86, .80) * k[..., None]) * U
+    return (c + A(-.26, 0, .02) + d * A(1.02, 1.02, .90) * k[..., None]) * U
 
 
 def dome_art(t, S):
@@ -54,8 +54,18 @@ def dome_art(t, S):
 
 
 m.shell_('ar_dome', 'upper.R', slate(outward(dome, (-1, 0, .5)), 26, 16, .07 * U, lacquer(m, tw=.10, art=dome_art), bevel=.06), frm=A(-1.9, .3, 1.0) * m.H, away=(-1, 0, .5))
-P = c + np.array([(.22, .10, .78), (-.18, .12, 1.05), (-.50, .22, 1.62), (-.60, .42, 2.25)])
-m.shell_('ar_dome', 'upper.R', blade(P * U, (1, -.2, .3), [(0, .30 * U), (.35, .34 * U), (.7, .20 * U), (1, .01 * U)], th=.055 * U, ridge=.06 * U, nu=8, nv=12, art=lacquer(m, both=True, tw=.07, line=False)))
+def over(u, v):                                                    # the same shell runs on over the spine, broad at the shoulder, to a point at the other hip
+    a = pi + 1.10 - 2.15 * v ** .95
+    z = 127 - 19 * v ** 1.2 + (13.5 * np.minimum(1, (1 - v) * 2.4) ** .7 + .3) * u
+    return m._chest(a, np.clip(z, 84, 136.8), (.34 - .10 * v + .13 * np.maximum(1 - np.abs(u) * 1.5, 0)) * U)
+
+
+def over_art(t, S):
+    e = emblem('lance', S.x / (.56 * U), (S.z - .56 * S.L) / (.56 * U)) * .56 * U
+    t.paint(BLACK, t.soft(e + .07 * U) * S.out); t.paint(WHITE_L, t.soft(e) * S.out)
+
+
+m.shell_('ar_back', 'chest', slate(outward(over, (0, 1, 0)), 12, 18, .07 * U, lacquer(m, tw=.10, art=over_art), bevel=.08), frm=A(-.9, 1.7, .6) * m.H, away=(0, 1, 0))
 
 
 def sleeve(u, v):
@@ -66,7 +76,7 @@ def sleeve(u, v):
 
 m.shell_('ar_sleeve', 'fore.R', slate(outward(sleeve, unit(A(-.7, .2, .6))), 20, 14, .055 * U, lacquer(m, tw=.09), bevel=.07), frm=A(-1.8, -.3, .3) * m.H, away=(-1, 0, .4))
 
-# ---- helmet: a cowl shell and one crest broken like a bolt
+# ---- helmet: a cowl shell and one solid horn, wound like the lance
 def cap(u, v):
     au = np.abs(u)
     phi = 23 + 36 * sstep(au, .0, .5) * (1 - v) - 26 * sstep(au, .60, .95) * (1 - v) + 146 * v
@@ -76,16 +86,16 @@ def cap(u, v):
 
 m.cap_(cap, lacquer(m, line=False, tw=.08), nu=20, nv=16)
 H0 = m.HC / U
-zz = np.array([(-.52, .30), (-.34, .82), (.00, .72), (.06, 1.22), (.46, 1.06), (.96, 1.72)])          # the middle line of the bolt, seen from the side (y, z)
+horn = tube([(H0 + A(0, y, z)) * U for y, z in ((-.40, .26), (-.44, .50), (-.24, .82), (.22, 1.06), (.86, 1.14))], [.26 * U, .235 * U, .19 * U, .12 * U, .012 * U], 18, 5, sharp=180)   # one solid horn, swept back
 
 
-def bolt(u, v):
-    k = np.linspace(0, 1, len(zz)); y, z = np.interp(v, k, zz[:, 0]), np.interp(v, k, zz[:, 1])
-    w = np.interp(v, k, [.16, .21, .20, .19, .15, .01])
-    return (H0 + np.stack([0 * u, y + u * w * .85, z - u * w * .55], -1)) * U
+def horn_art(t):
+    z = t.z / U; t.paint(tone3(t, m.c2)); t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), sstep(z, .75, 1.6))
+    w = np.abs((z / .46 + np.arctan2(t.x, t.y) / (2 * pi)) % 1 - .5)
+    t.paint(WHITE, t.soft((w - .38) * .46 * U)); t.paint(MAG, t.soft((w - .455) * .46 * U)); t.paint(BLACK, t.soft((.16 - z) * U))
 
 
-m.shell_('ar_crest', 'head', slate(outward(bolt, (1, 0, 0)), 6, 10, .055 * U, lacquer(m, both=True, tw=.055, line=False), bevel=.16, vs=np.unique(np.concatenate([np.linspace(0, 1, 6), np.linspace(0, 1, 21)]))))
+m.shell_('ar_crest', 'head', horn.use('bone'), horn_art)
 
 # ---- half a breast shell from the heavy shoulder down to the other hip; shins
 def breast(u, v):
@@ -98,7 +108,7 @@ m.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 18, 12, .05 * U, la
 for q, n in ((1, '.L'), (-1, '.R')):
     def shin(u, v, n=n):
         au = np.abs(u); t0 = -.26 + .46 * au ** 1.0; t1 = 1.0 - .20 * au
-        return m.limb_('shin' + n, u * 1.7, t0 + (t1 - t0) * v, (.09 + .08 * np.exp(-((v - .04) / .12) ** 2)) * U)
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.14 + .08 * np.exp(-((v - .04) / .12) ** 2)) * U)
     m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .05 * U, lacquer(m, tw=.08), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
 m.lines_(); m.hit_ring(R=.9, c=('#efe6ff', '#8f63ff')); m.hit_ring('fx_hit1', .9, ('#ffd0e4', MAG)); m.ward_(1.7)
 
@@ -117,7 +127,7 @@ def pose(p, at, along, left, face=(0, 0, 1), pole=(-1, .6, -.3)):
     m.place(p, 'arm.L', c + Vector(left) * U, (1, .5, -.4)); return p
 
 
-ready = lambda b=0.: pose(m.fight(-1, .36 + .02 * b, 1.32, 34, 6 + b), (-1.12, -.62, 3.80 + .04 * b), (-.72, -.58, .36), (1.10, -.45, -.60))
+ready = lambda b=0.: pose(m.fight(-1, .60 + .02 * b, 1.46, 34, 7 + b), (-1.22, -.66, 3.58 + .04 * b), (-.72, -.58, .36), (1.10, -.45, -.60))
 READY = ready(); m.stance(READY)
 m.play('idle', 96, {0: READY, 48: ready(1)}, loop=True, step=3)
 
@@ -147,6 +157,6 @@ at = tuple(A(.1, -2.9, 4.4) * U)
 show(K, 'fx_ward', (GA - 3, .3, at, (0, 0, 0)), (GA + 2, 1.0, at), (30, 1.05, at), (GB, 1.0, at), (GB + 5, .3, at))
 m.play('defend', 60, {GA: bar(), 28: bar(), 31: bar(2.5), 36: bar(), GB: bar()}, K, step=2, guard=(GA, GB))
 
-m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_breast', 'ar_sleeve', 'ar_dome', 'ar_crest', 'ar_lance'], stag=4)
+m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_breast', 'ar_sleeve', 'ar_dome', 'ar_back', 'ar_crest', 'ar_lance'], stag=4)
 m.defeat(L=60)
 m.make(dict(clip='idle', frame=0, yaw=30, pitch=4, zoom=.98))

@@ -12,7 +12,7 @@
   "lore": "The dock keeps a chart of the sky with a hole in the middle, where every compass on the station points. Once a year the hole looks back.",
   "model": "polarion.glb",
   "art": "polarion_art.png",
-  "tris": 49168,
+  "tris": 48880,
   "bones": 70,
   "size": [
     4.88,

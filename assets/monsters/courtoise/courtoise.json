@@ -1,0 +1,58 @@
+{
+  "slug": "courtoise",
+  "name": "Courtoise, Keeper of the Paint",
+  "deck": "Sports",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "atk": 1800,
+  "defense": 2600,
+  "accent": "#f47b20",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "She came down through the ring in the last second of a final and never touched the floor. Since then she has lived under it, and nothing else has come through.",
+  "model": "courtoise.glb",
+  "art": "courtoise_art.png",
+  "tris": 29928,
+  "bones": 22,
+  "size": [
+    2.21,
+    3.14,
+    1.93
+  ],
+  "min": [
+    -1.1,
+    -1.72,
+    0.0
+  ],
+  "max": [
+    1.11,
+    1.42,
+    1.94
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
