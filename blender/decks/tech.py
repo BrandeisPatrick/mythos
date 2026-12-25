@@ -108,10 +108,10 @@ def glass(L=0, ends=(), r=.1, lines=None, extra=None, sheen=1.):
 
 
 def warn(t, a, b, s=.1, on=1.):
-    """The warning mark: three slanted bars, always in this order: long, long, short."""
-    for i, h in enumerate((1., 1., .55)):
-        x = a - (i - 1) * s * .52 - b * .45
-        t.paint(INK, t.soft(rbox(x, b + s * (1 - h) / 2, s * .26, s * h, s * .06)) * on)
+    """The warning mark of the workshop: two upright blocks side by side, one tall, one half as tall, both standing on one thin line."""
+    for x, h in ((-.24, 1.), (.24, .5)):
+        t.paint(INK, t.soft(rbox(a - x * s, b + s * (1 - h) / 2, s * .32, s * h, s * .07)) * on)
+    t.paint(INK, t.soft(rbox(a, b + s * .68, s * 1.05, max(s * .11, .010), s * .04)) * on)
 
 
 def ceramic(L=0, ends=(), r=.1, extra=None, crackle=None, size=.17):

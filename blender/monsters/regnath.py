@@ -5,6 +5,8 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q
 import dino
 from dino import *
 
+BARK, CHESTNUT, TAWNY = coat('#0e0908', '#1c1311', '#38251e', '#7c5338')
+
 m = Dino('regnath', 'Regnath, Last of the Tyrants', role='ace', attribute='EARTH', level=7, atk=3200, defense=1800, accent='#e0801e', range='melee', reach=4.2,
          lore='Every wound he ever took has closed in amber, and the teeth that made it stand in his crown. The herds do not listen for his roar. They listen for the birds, and for the moment when the birds have nothing more to say.')
 
@@ -57,9 +59,9 @@ def hide(t):
     at = smoothstep(cut(t.w.astype(float)), -.10, .12) * (t.wz > 2.2)
     b = 1 - at
     h.pebbles(.062, b * (1 - smoothstep(h.b, .6, .8)) * .9, .004)
-    h.stripes(.66, 122, .50, '#1c0c06', 4, .14, .07, b * smoothstep(h.s, .30, .55) * (h.s < 5.1), .26, amount=.97, limbs=smoothstep(t.wz, 1.25, 1.55) * (t.wy > -.45))
+    h.stripes(.66, 122, .30, '#8a2f14', 4, .14, .07, b * smoothstep(h.s, .30, .55) * (h.s < 5.1), .26, amount=.97, limbs=smoothstep(t.wz, 1.25, 1.55) * (t.wy > -.45))
     h.rings(spine, .26, .5, UMBER, .82, 1.0)
-    h.bosses([(0, .20, .050), (15, .24, .042)], '#a5602e', 2, .016, b * (h.s > .35) * (1 - smoothstep(h.s, 4.4, 5.0)), .6)
+    h.bosses([(0, .20, .050), (15, .24, .042)], TAWNY, 2, .016, b * (h.s > .35) * (1 - smoothstep(h.s, 4.4, 5.0)), .6)
     h.belly(.16, 140, b)
     h.rings(leg.thigh, .24, .46, UMBER, .30, .74)
     h.light(.14)
@@ -130,7 +132,7 @@ def crown(t):
         u = (y - .035) / s
         x_ = t.x - at_ * float(t.x.max()) - lean * y - .10 * s * u ** 2
         fang = np.maximum(fang, np.where((u > 0) & (u < 1), .17 * s * (1 - u) ** .7 * (.75 + .25 * smoothstep(u, 0, .15)) - np.abs(x_), -.05))
-    amber(t, smoothstep(t.y, .02, .40) * (1 - .55 * smoothstep(t.y, .80, 1)) * smoothstep(L, 0, .15) * (1 - smoothstep(L, .85, 1)), t.x, y, .5, 9, cut_in(fang, .022), .8)
+    amber(t, smoothstep(t.y, .02, .40) * (1 - .55 * smoothstep(t.y, .80, 1)) * smoothstep(L, 0, .15) * (1 - smoothstep(L, .85, 1)), t.x, y, .5, 9, cut_in(fang, .022), .8, EMBER)
     rib = np.cos(t.x / .19 * 2 * np.pi)
     t.shade(.30, smoothstep(-rib, .5, 1), '#6a1e06').raise_(.008, smoothstep(rib, -.4, .7))
     t.paint(UMBER, 1 - smoothstep(t.y, .03, .12)).paint(BRICK, t.edge(t.y, .90, .03) * .9)
@@ -150,7 +152,7 @@ for bone, path in SCARS:
 
 # ================================================================ motion
 LEGS = [('foot' + s, tuple(b + '.' + s for b in ('leg1', 'leg2', 'foot', 'toe'))) for s in 'LR']
-base = {'jaw': (15, 0, 0), 'hips': (5, 0, 0), 'neck': (9, 0, 0), 'head': dict(rot=(-12, 0, 0), scale=1.24), **{b: (x, 0, z) for b, x, z in zip(tail, (9, 4, 1, 0, -2, -2), (3, 5, 7, 8, 8, 6))}}
+base = {'jaw': (15, 0, 0), 'hips': (5, 0, 0), 'neck': (9, 0, 0), 'head': dict(rot=(-12, 0, 0), scale=1.24), **{b: dict(rot=(x, 0, z), scale=.86 if b == 'tail1' else 1.) for b, x, z in zip(tail, (10, 5, 1, 0, -2, -2), (16, 23, 27, 29, 27, 20))}}
 for n in range(4):
     dust(m, f'fx_dust{n}', .9, 8)
 sweep(m, 'fx_hit', (0, -3.6, 1.9), .80, 1.25, 30, 150, CREAM, .6, (15, 0, 0))

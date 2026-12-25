@@ -8,7 +8,7 @@ two wet eyes, teeth, claws, and at most one great display form: dome, frill, cre
 
 **Three materials.** `skin` (hide, soft) · `bone` (horn, claws, teeth: lacquered, dark at the root, pale at the worn point) · `gem` (the eyes, wet, and the amber: `amber()` in `dino.py`).
 
-**Three colours.** 60 % chestnut `#8d4f2a`, almost black umber `#2c150c` along the back and tawny `#bd7f47` on the flank, darker towards the feet · 30 % sand `#e6c691` to cream `#f6e6c3` on throat, belly and the inner side of the legs · 10 % amber from `#5e1e06` at the rim to `#ffd772` in the heart, with brick `#a8321c` as its edge, only on the display form. Lines and patterns are umber.
+**Three colours.** 60 % the coat, one earthy back colour that belongs to this animal alone (`coat()`), darkest along the spine and towards the feet · 30 % sand `#e6c691` to cream `#f6e6c3` on throat, belly and the inner side of the legs · 10 % amber from `#5e1e06` at the rim to `#ffd772` in the heart, with brick `#a8321c` as its edge, only on the display form. Lines and patterns are umber.
 
 **Sign of the family.** The *mask*: a dark stripe from the nostril through the eye to the neck, with a cream line under it (`Hide.mask`). And the last hand's breadth of every tail is ringed.
 
@@ -23,6 +23,9 @@ two wet eyes, teeth, claws, and at most one great display form: dome, frill, cre
 | small | 2 to 4 m long, large head and eyes, quick steps, 36,000 to 38,000 triangles |
 | medium | about 5 m, on four legs, one weapon of nature, up to 42,000 |
 | boss | about 6 m, deep skull, slow, up to 60,000 for the fusion |
+
+**Told apart from behind.** Seen from the table each has a back of its own: `stegorin` dark slate, `domelet` sand, `pipraptor` golden ochre, `ankylord` dark cocoa under pale buttons, `lyrhadon` moss, `tricerion` red-brown with a frill of pale amber,
+`regnath` near-black with an ember-red crest, `spinarok` rust with a pale sail, `karnarok` ash grey with the orange ridge.
 
 ## The eight
 

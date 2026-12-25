@@ -10,25 +10,25 @@
   "defense": 2300,
   "accent": "#3f9ea6",
   "range": "ranged",
-  "lore": "He plays what she cannot forget, and she keeps him dry while he does. The audience has been lying down since the second bar.",
+  "lore": "He plays what she cannot forget, and she beats the time with her umbrella. The audience has been lying down since the second bar.",
   "model": "threnumbra.glb",
   "art": "threnumbra_art.png",
-  "tris": 49305,
+  "tris": 50950,
   "bones": 75,
   "size": [
-    4.7,
-    3.18,
-    3.97
+    4.03,
+    2.92,
+    4.21
   ],
   "min": [
-    -2.35,
+    -2.01,
     -1.56,
     0.0
   ],
   "max": [
-    2.35,
-    1.62,
-    3.97
+    2.01,
+    1.36,
+    4.21
   ],
   "clips": {
     "idle": {

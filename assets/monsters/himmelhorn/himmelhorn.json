@@ -13,22 +13,22 @@
   "lore": "Every autumn he drops his antlers, as stags do, and for some weeks the nights in the North are quite black. Nobody complains. They all remember the year in which somebody took one home.",
   "model": "himmelhorn.glb",
   "art": "himmelhorn_art.png",
-  "tris": 31238,
+  "tris": 30666,
   "bones": 52,
   "size": [
-    2.7,
-    3.13,
-    4.13
+    2.63,
+    3.46,
+    2.76
   ],
   "min": [
-    -1.39,
-    -1.86,
+    -1.31,
+    -2.18,
     -0.0
   ],
   "max": [
     1.31,
     1.27,
-    4.13
+    2.76
   ],
   "clips": {
     "idle": {
