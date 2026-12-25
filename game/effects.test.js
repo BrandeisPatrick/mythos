@@ -15,8 +15,8 @@ const kinds = (l) => l.map((e) => e.e);
 test('every effect belongs to a monster that exists, has a deed, a sentence and a sign', () => {
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
-    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may cost life
-    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-zK]\.$/); assert.ok(effectSign(slug).line, slug);
+    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'back', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
+    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'slip', 'embalm'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-zK]\.$/); assert.ok(effectSign(slug).line, slug);
     assert.doesNotMatch(effectText(slug) + effectSign(slug).line, /undefined|NaN/);
   }
   assert.equal(effectText('small'), ''); assert.equal(effectSign('small'), null);
@@ -38,7 +38,7 @@ test('turned over by an attack: the flytrap takes the strongest within reach', (
   const e = d.attack(0, 2); assert.ok(kinds(e).includes('effect')); assert.equal(d.me.field[0], null); assert.ok(d.me.field[1]); assert.ok(d.foe.field[2]);
 });
 test('a tough one survives one lost battle each turn, not two; the life is lost all the same', () => {
-  const d = duel(); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('tricoryx', { plus: -500 });
+  const d = duel(); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('tholodon', { plus: 500 });
   const life = d.foe.life; d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.foe.life, life - (2900 - d.atk(1, d.foe.field[0])));
   d.attack(1, 0); assert.equal(d.foe.field[0], null);
 });

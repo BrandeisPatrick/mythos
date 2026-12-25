@@ -120,7 +120,7 @@ function zone(p, z) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
       else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
-      else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? z !== pick.z : goals().own.includes(z)) b.classList.add('aim'); }
+      else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? d.gives(pick.z).includes(z) : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
       if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
@@ -333,7 +333,7 @@ function tapMine(z) {
     return draw();
   }
   if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, d.info(pick.card).role === 'form' ? z : undefined); pick = null; return draw(); }
-  if (pick?.mode === 'give') { if (z === pick.z) return; pick.paid.tributes = [z]; return power(pick.z, true); }
+  if (pick?.mode === 'give') { if (!d.gives(pick.z).includes(z)) return; pick.paid.tributes = [z]; return power(pick.z, true); }
   if (pick?.mode) { if (!goals().own.includes(z)) return; return pick.card && d.aims(pick.card) ? act({ a: 'play', id: pick.card.id, z }) : aimed(z + 5); }
   pick = pick?.z === z ? null : { z }; draw();
 }
