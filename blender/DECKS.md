@@ -54,4 +54,5 @@ Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and 
 - Existing decks: keep what fits the idea and repaint it with the brush, rework what nearly fits (same slug, name, level, ATK, DEF), and build a new monster (new slug) where the subject is wrong. Remove nothing: note in the sheet which old monster each new one is meant to replace; the coordinating session changes the game.
 - Order: sheet, shared file, then **three pilots (one small, one medium, one boss)**, push, report. Go on at once with the other five; corrections arrive while you work.
 - Clips `idle`, `attack`, `defend`, `summon` as in README.md. Final build with 2048 texture, card art, `node tools/web.mjs <slug>`; the web file near 1 MB, at most 1.8 for a boss.
+- Commit script, `<slug>.json`, `<slug>_art.png` and `<slug>_web.glb`. **Never commit the big `<slug>.glb`**: the repository is already huge, and the script makes it again in a minute.
 - Judge from the game's camera (yaw -135 and 45, pitch 58) and from 1.5 m at the head. Put the finished deck side by side in one picture `blender/decks/<deck>.webp` (at most 300 KB).
