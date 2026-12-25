@@ -9,7 +9,7 @@ const WAIT = { // who waits for the rest of a deck that is still being built, wi
   jabberclaw: 'Sports small', fairquill: 'Sports small', volanta: 'Sports small', laceron: 'Sports small', bullmitt: 'Sports small', blitzhorn: 'Sports medium', courtoise: 'Sports medium', stadiodon: 'Sports ace',
   aurippos: 'Myth small', tholodon: 'Myth small', strixaspis: 'Myth small', trileon: 'Myth small', amphorax: 'Myth small', asterax: 'Myth medium', cerbaros: 'Myth medium', stylodrax: 'Myth ace',
   loafric: 'Kitchen normal', tomatoad: 'Kitchen normal', emmentail: 'Kitchen normal', porkullis: 'Kitchen normal', mantamelt: 'Kitchen recipe loafric emmentail', bunkertoise: 'Kitchen recipe loafric porkullis',
-  subodile: 'Kitchen recipe loafric tomatoad porkullis', sandwyrm: 'Kitchen recipe loafric emmentail tomatoad', clubossus: 'Kitchen recipe loafric emmentail tomatoad porkullis',
+  submoray: 'Kitchen recipe loafric tomatoad porkullis', sandwyrm: 'Kitchen recipe loafric emmentail tomatoad', clubossus: 'Kitchen recipe loafric emmentail tomatoad porkullis',
 };
 const playing = new Set(all.map((c) => c.slug)), named = [...read('tools/rest.txt').split(/\s+/), ...read('tools/values.txt').split('\n').filter((l) => !l.startsWith('#')).map((l) => l.split(' ')[0])]; // and those that wait for the rest of their deck
 export const old = named.filter((slug) => slug && !playing.has(slug) && !WAIT[slug]).map((slug) => JSON.parse(read(`assets/monsters/${slug}/${slug}.json`))).map((c) => ({ ...c, extra: c.role === 'fusion', old: true }));
