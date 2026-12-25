@@ -3,6 +3,7 @@ import { EFFECTS, DO } from './effects.js';
 
 export const RULES = {
   life: 8000, hand: 5, second: 1, most: 6, zones: 5, copies: 3, // most: cards a hand may hold when its turn ends
+  spare: 10, // so many cards the deck has to hold for the extra card of an empty table
   tributes: (level) => (level >= 7 ? 2 : level >= 5 ? 1 : 0),
   firstTurnBattle: false,
 };
@@ -53,7 +54,7 @@ export const STYLES = {
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
     sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK, rounded to a hundred.' },
     mix: [13, 5, 2], spells: { sign: 2, field: 2, equip: 1, deny: 1, hush: 2, dusk: 1, revive: 1 } },
-  Sports: { way: 'Tag team', n: 600, name: 'Fresh Legs', text: 'When your turn ends, a monster that attacked changes places with one of the same size from your deck. The new one stands in defence with 600 more ATK and DEF.',
+  Sports: { way: 'Tag team', n: 800, name: 'Fresh Legs', text: 'When your turn ends, a monster that attacked changes places with one of the same size from your deck. The new one stands in defence with 800 more ATK and DEF.',
     win: 'Strike, tag out, and send in the ace.', weak: 'Nothing it builds stays. Strong walls.',
     sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
     mix: [16, 3, 2], spells: { sign: 2, field: 1, gale: 1, revive: 2, dusk: 1, equip: 1, pit: 1 } },
@@ -68,7 +69,7 @@ export const STYLES = {
   Garden: { way: 'Drain', n: 400, name: 'Blood Thorns', text: 'When your turn begins, you gain 400 life for each of your monsters. Whatever life you gain, your rival loses.',
     win: 'Stay alive and bleed the rival dry.', weak: 'Slow. Losing its monsters.',
     sign: { n: 800, name: 'Crimson Harvest', text: 'Gain 800 life for each of your monsters.' },
-    mix: [15, 4, 1], spells: { sign: 3, field: 1, smite: 1, pit: 2, mirror: 1, revive: 1, gale: 1 } },
+    mix: [15, 4, 1], spells: { sign: 3, field: 1, smite: 2, pit: 2, mirror: 1, gale: 1 } },
   Dino: { way: 'Force', n: 500, name: 'Crushing Advance', text: 'Your monsters attack with 500 more ATK. When they beat a defender, the difference is lost as life.',
     win: 'Attack every turn. No wall helps.', weak: 'No traps and poor defence. Bigger monsters and ambushes.',
     sign: { name: 'Primal Fury', text: 'One of your monsters may attack twice this turn.' },
@@ -80,11 +81,11 @@ export const STYLES = {
   Candy: { way: 'Sticky', n: 300, name: 'Honeyed Chains', text: 'A rival monster that fights one of yours loses 300 ATK and cannot attack next turn.',
     win: 'Slow the rival down until nothing bites.', weak: 'Little force of its own. Many small attackers.',
     sign: { n: 300, name: 'Melting Crown', text: 'All rival monsters lose 300 ATK and DEF.' },
-    mix: [15, 3, 2], spells: { sign: 3, field: 1, draw: 2, gale: 1, smite: 1, bolt: 1, pit: 1 } },
-  Clockwork: { way: 'Patience', n: 500, name: 'Gathering Hour', text: 'When your turn ends, your monsters that did not attack gain 500 ATK, set ones too.',
+    mix: [15, 3, 2], spells: { sign: 3, field: 1, draw: 1, mend: 1, gale: 1, smite: 1, bolt: 1, pit: 1 } },
+  Clockwork: { way: 'Patience', n: 400, name: 'Gathering Hour', text: 'When your turn ends, your monsters that did not attack gain 400 ATK, set ones too.',
     win: 'Wind up, wait, and strike once.', weak: 'The first turns. Attacks while it waits.',
     sign: { name: 'The Stopped Hour', text: 'Next turn your rival can only set monsters, not summon them face-up.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 2, mirror: 1, hush: 1, gale: 1, smite: 1, revive: 1 } },
+    mix: [14, 4, 2], spells: { sign: 3, field: 1, mend: 1, mirror: 1, hush: 1, gale: 1, smite: 1, revive: 1 } },
   Arcade: { way: 'Lives', n: 200, name: 'Twice Risen', text: 'Each of your monsters survives its first lost battle and gains 200 ATK.',
     win: 'Lose, stand up, and come back stronger.', weak: 'Spells and traps, which take every life at once.',
     sign: { n: 300, name: 'One More Life', text: 'One of your monsters gains one more life and 300 ATK.' },
@@ -92,7 +93,7 @@ export const STYLES = {
   Racer: { way: 'Speed', n: 1400, name: 'First Blood', text: 'A monster has 1400 more ATK on the turn it is summoned.',
     win: 'Hit first and overtake the defenders.', weak: 'Out of breath after the first strike.',
     sign: { name: 'Overtake', text: 'One of your monsters may attack past the defenders this turn.' },
-    mix: [15, 4, 1], spells: { sign: 3, field: 1, smite: 1, draw: 1, burn: 1, gale: 1, bolt: 1, dusk: 1 } },
+    mix: [15, 4, 1], spells: { sign: 3, field: 1, smite: 2, draw: 1, gale: 1, bolt: 1, dusk: 1 } },
   Band: { way: 'Combo', n: 600, name: 'Battle Hymn', text: 'Once a turn, a monster that destroys another in battle gains 600 ATK. If that one stood in attack, it may attack again.',
     win: 'Gather the band and end it in one great turn.', weak: 'Alone, each is weak. Losing members early.',
     sign: { n: 500, name: 'Crescendo', text: 'This turn each of your monsters gains 500 ATK for every monster on your side.' },
@@ -120,7 +121,7 @@ export const STYLES = {
   Puppy: { way: 'Pack', name: 'Come Along', text: 'When you summon a small monster, the weakest small one in your deck comes along, in defence.',
     win: 'Be many, draw more, and call the great ones.', weak: 'Small bodies. Whatever clears the field.',
     sign: { n: 2, name: 'Fetch!', text: 'Draw a card for each of your monsters, two at most.' },
-    mix: [15, 4, 3], spells: { sign: 3, field: 1, deny: 1, draw: 1, pit: 1, smite: 1 } },
+    mix: [17, 4, 1], spells: { sign: 3, field: 1, deny: 1, mend: 1, pit: 1, smite: 1 } },
   Egypt: { way: 'Curse', n: 600, name: 'Sleeper’s Curse', text: 'When one of your monsters falls in battle, your rival loses 600 life.',
     win: 'Let the rival pay for every victory.', weak: 'Spells and traps: they wake no curse.',
     sign: { n: 1000, name: 'The Weighing', text: 'The strongest face-up monster on each side is destroyed. A side without one loses 1000 life.' },
@@ -137,12 +138,12 @@ export const STYLES = {
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
     sign: { n: 400, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 400 more ATK for each of your fallen forms. If it was set, you may open it when your hero is destroyed.' },
-    mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 1, mend: 1, deny: 2, hush: 1, bolt: 2, mirror: 2, dusk: 2, pit: 1, burn: 1, revive: 1, smite: 1, draw: 1, equip: 1 } },
+    mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 1, mend: 2, deny: 2, hush: 1, bolt: 2, mirror: 2, dusk: 2, pit: 1, revive: 1, smite: 1, draw: 1, equip: 1 } },
   Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may swap a card from your hand for what a sandwich of yours still lacks: an ingredient, or the recipe.',
     win: 'Gather the ingredients and serve bigger and bigger sandwiches.', weak: 'The first turns: every ingredient alone is small.',
     make: { name: 'Stack It High', text: 'Stack the right ingredients from your field and hand into a sandwich.' },
     sign: { name: 'Order Up!', text: 'Make a sandwich, even if one ingredient is missing.' },
-    mix: [15, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 2, dusk: 2, pit: 1, bolt: 1, mirror: 1, gale: 1 } },
+    mix: [15, 0, 0], spells: { make: 2, mend: 1, sign: 3, field: 1, draw: 2, dusk: 2, pit: 1, bolt: 1, mirror: 1, gale: 1 } },
 };
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
@@ -279,13 +280,13 @@ export class Duel {
   begin() {
     const p = this.me;
     this.turn++; this.phase = 'main'; p.summoned = p.shield = p.pulled = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = s.lost = false;
-    for (const m of p.field) if (m) { m.attacked = m.again = m.fought = m.used = m.calm = false; m.turned = false; }
+    for (const m of p.field) if (m) { m.attacked = m.tired = m.again = m.fought = m.used = m.calm = false; m.turned = false; }
     if (!p.deck.length) return this.end(1 - this.player, 'deck');
     const mask = this.is(this.player, 'Hero') && p.field.some(Boolean) && !p.hand.some((c) => c.kind === 'make') ? [p.grave, p.deck].find((l) => l.some((c) => c.kind === 'make')) : null; // the hero draws a change instead
     const [card] = mask ? mask.splice(mask.findIndex((c) => c.kind === 'make'), 1) : p.deck.splice(0, 1);
     p.hand.push(card);
     const out = [...(mask ? [{ e: 'style', p: this.player }] : []), { e: 'draw', p: this.player, card }];
-    if (this.turn > 2 && p.deck.length > 1 && !p.field.some(Boolean) && this.foe.field.some(Boolean)) { const more = p.deck.shift(); p.hand.push(more); out.push({ e: 'draw', p: this.player, card: more, help: true }); } // help for whoever has lost the table
+    if (this.turn > 2 && p.deck.length >= RULES.spare && p.life <= this.foe.life && !p.field.some(Boolean) && this.foe.field.some(Boolean)) { const more = p.deck.shift(); p.hand.push(more); out.push({ e: 'draw', p: this.player, card: more, help: true }); } // help for whoever has lost the table, but not for the leader, and not when the deck runs short
     return [...out, ...this.upkeep()];
   }
   // What the deck's own rule does at the start of the turn.
@@ -306,9 +307,9 @@ export class Duel {
     const over = this.me.hand.length - RULES.most, l = [...new Set(away)];
     this.need(!l.length || (l.length <= over && l.every((id) => this.me.hand.some((c) => c.id === id))), 'You cannot put these away.');
     const p = this.player, own = this.me.field.filter(Boolean), out = []; for (let i = 0; i < over; i++) out.push(this.pay(p, l[i]));
-    const idle = own.filter((m) => !m.attacked);
+    const idle = own.filter((m) => !m.attacked && !m.tired); // tired: made of one that has attacked this turn
     if (this.is(p, 'Clockwork') && idle.length) { for (const m of idle) m.plus = (m.plus ?? 0) + this.n(p); out.push({ e: 'style', p }, { e: 'boost', p, by: this.n(p) }); }
-    const guns = this.is(p, 'Starship') ? own.filter((m) => !m.attacked).length : 0;
+    const guns = this.is(p, 'Starship') ? own.filter((m) => !m.attacked && !m.tired).length : 0;
     if (guns) { out.push({ e: 'style', p }, ...this.owe(this.hurt(1 - p, this.n(p) * guns), { p, kind: 'way' })); if (this.winner !== null) return out; }
     if (this.is(p, 'Sports')) for (const [z, m] of this.me.field.entries()) { // who attacked makes way for a fresh teammate
       const i = m?.attacked && !this.info(m).extra ? this.bench(m) : -1; // the fused captain stays
@@ -410,6 +411,7 @@ export class Duel {
   }
 
   // ---- cards are played before the battle and after it; whoever arrives after the first attack waits until the next turn
+  worn(zones) { return zones.some((z) => this.me.field[z]?.attacked || this.me.field[z]?.tired) ? { tired: true } : {}; } // whatever is made of one that has attacked counts as having attacked
   get late() { return this.phase === 'battle' ? { late: this.turn } : {}; }
   // A card goes back to the hand or the deck; a fused monster always to its own place, and a servant is gone.
   stow(p, where, c) { const s = this.side[p]; (c.type === 'monster' && this.info(c).extra ? s.extra : s[where]).push(c); }
@@ -425,8 +427,8 @@ export class Duel {
     const p = this.me, i = p.extra.findIndex((c) => c.id === id), card = p.extra[i], [a, b] = give;
     this.need(card && this.canFuse(card), 'You cannot fuse now.'); this.need(give.length === 2 && this.partners(card).includes(a) && this.partners(card, [a]).includes(b), 'These two do not fit together.');
     this.need(zone === undefined || !p.field[zone] || give.includes(zone), 'That zone is taken.');
-    const out = give.map((z) => this.destroy(this.player, z, 'fuse')), z = zone ?? a; p.extra.splice(i, 1);
-    p.field[z] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late };
+    const worn = this.worn(give), out = give.map((z) => this.destroy(this.player, z, 'fuse')), z = zone ?? a; p.extra.splice(i, 1);
+    p.field[z] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late, ...worn };
     return [...out, { e: 'summon', p: this.player, z, hidden: false, slug: card.slug, fuse: true }, ...this.moment({ when: 'summon', z })];
   }
   // ---- what waits beside the deck and is brought by a spell (kind 'make', and a signature marked so): role 'form', another shape of the hero, or 'recipe', made of the ingredients in its list `needs`.
@@ -451,8 +453,8 @@ export class Duel {
       const q = l[0].z, m = p.field[q], was = { type: 'monster', slug: m.slug, id: m.id }; if (this.info(m).extra) p.extra.push({ ...was, extra: true }); else m.under = was;
       Object.assign(m, { id: card.id, slug: card.slug, hidden: false }); delete m.known; out.push({ e: 'summon', p: n, z: q, hidden: false, slug: card.slug, form: was.slug }); return [...out, ...this.moment({ when: 'summon', z: q })];
     }
-    const to = l.find((x) => x.z !== undefined)?.z ?? this.free(n); for (const x of l) out.push(x.z === undefined ? { ...this.pay(n, x.id), part: true } : this.destroy(n, x.z, 'fuse'));
-    p.field[to] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late };
+    const worn = this.worn(l.map((x) => x.z)), to = l.find((x) => x.z !== undefined)?.z ?? this.free(n); for (const x of l) out.push(x.z === undefined ? { ...this.pay(n, x.id), part: true } : this.destroy(n, x.z, 'fuse'));
+    p.field[to] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late, ...worn };
     return [...out, { e: 'summon', p: n, z: to, hidden: false, slug: card.slug, fuse: true }, ...this.moment({ when: 'summon', z: to })];
   }
   // The exchange of the kitchen, once a turn: a card of the hand that this sandwich does not need goes, and the first ingredient it lacks comes from the deck; if only the recipe is missing, that ('make').
@@ -507,11 +509,11 @@ export class Duel {
     const more = p.summoned && p.more > 0 && this.info(card).level <= 6, cost = this.cost(card), pick = [...new Set(tributes)];
     this.need(pick.every((z) => p.field[z]) && this.pays(card, pick), `Choose ${cost} of your monsters to give up.`);
     this.need(zone === undefined || !p.field[zone] || pick.includes(zone), 'That zone is taken.'); this.need(!p.summoned || more || this.fits(card, zone ?? this.free(this.player)), 'It has to stand right beside another.');
-    const out = pick.map((z) => this.destroy(this.player, z, 'tribute'));
+    const worn = this.worn(pick), out = pick.map((z) => this.destroy(this.player, z, 'tribute'));
     const z = zone ?? this.free(this.player);
     this.need(z !== undefined && !p.field[z], 'That zone is taken.');
     p.hand.splice(i, 1); if (more) p.more--; else if (p.summoned) p.pulled = true; p.summoned = true;
-    p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0, dash: !hidden && this.is(this.player, 'Racer') ? this.n(this.player) : 0, ...this.late };
+    p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0, dash: !hidden && this.is(this.player, 'Racer') ? this.n(this.player) : 0, ...this.late, ...worn };
     out.push({ e: 'summon', p: this.player, z, hidden, slug: card.slug });
     return hidden ? out : [...out, ...this.moment({ when: 'summon', z })];
   }
@@ -994,7 +996,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
   if (d.winner !== null) return null;
   const knows = (k) => { const i = TRICKS.indexOf(k); return i < tricks; };
   const kill = deadly(d, knows); if (kill) return () => d.do(kill); // the win lies on the table
-  if (d.is(p, 'Starship') && foe.life <= d.n(p) * me.field.filter((m) => m && !m.attacked).length) return null; // the guns do the rest
+  if (d.is(p, 'Starship') && foe.life <= d.n(p) * me.field.filter((m) => m && !m.attacked && !m.tired).length) return null; // the guns do the rest
   const seen = foe.field.filter(Boolean), face = seen.filter(plain).map((m) => d.power(q, m)); // what an attack has to beat
   const wall = Math.max(0, Math.min(Math.max(0, ...face), ...foe.field.map((m, t) => (m && d.canPull(t) ? Math.max(...seen.filter(plain).map((x, i) => (x === m ? d.power(q, { ...m, pos: m.pos === 'atk' ? 'def' : 'atk' }) : face[i]))) : 1e5))) - (d.is(p, 'Dino') ? d.n(p) : 0)); // with one of them turned, where that helps
   const plan = (after) => { // after: the battle is over, what is left goes to the table
