@@ -563,9 +563,12 @@ export function reply(d, { p, when, z, t, may }) {
   if (at('mirror') !== null && (A >= 1700 || loss >= 1000 || loss >= s.life || dear)) return at('mirror');
   return dear || loss >= 1500 || loss >= s.life ? at('hush') : null;
 }
-export function think(d) {
+// What a rival may know besides monsters and its deck's power, in the order in which a tour teaches it: every new one knows one more.
+export const TRICKS = ['field', 'burn', 'equip', 'sign', 'mend', 'smite', 'draw', 'mirror', 'gale', 'pit', 'revive', 'hush', 'fuse', 'set'];
+export function think(d, tricks = TRICKS.length) { // tricks: how many of them it knows
   const p = d.player, me = d.me, foe = d.foe, q = 1 - p, way = me.style;
   if (d.winner !== null) return null;
+  const knows = (k) => { const i = TRICKS.indexOf(k); return i < tricks; };
   const top = (list, f) => list.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null);
   const seen = foe.field.filter(Boolean), wall = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.power(q, m))) - (d.is(p, 'Dino') ? d.n(p) : 0); // what an attack has to beat
   const plan = (after) => { // after: the battle is over, what is left goes to the table
@@ -573,7 +576,7 @@ export function think(d) {
     const own = me.field.map((m, z) => ({ m, z })).filter((x) => x.m).sort((a, b) => (holds ? d.def(p, a.m) - d.def(p, b.m) : d.atk(p, a.m) - d.atk(p, b.m)));
     const threat = Math.max(0, ...seen.filter((m) => !m.hidden).map((m) => d.atk(q, m))); // what may attack a new monster
     const best = Math.max(0, ...own.filter((x) => x.m.pos === 'atk' || d.canTurn(x.z)).map((x) => d.atk(p, x.m))), stand = own.filter((x) => x.m.pos === 'def').length;
-    const lies = me.back.filter((b) => b && !b.up), slots = me.back.filter((b) => !b).length, has = (k) => [...me.hand, ...lies].find((c) => c.kind === k && d.canPlay(c)), spells = me.hand.some((c) => c.type === 'spell' && c.kind !== 'sign' && !SPELLS[c.kind].trap && d.canPlay(c));
+    const lies = me.back.filter((b) => b && !b.up), slots = me.back.filter((b) => !b).length, has = (k) => (knows(k) ? [...me.hand, ...lies].find((c) => c.kind === k && d.canPlay(c)) : undefined), spells = me.hand.some((c) => c.type === 'spell' && c.kind !== 'sign' && !SPELLS[c.kind].trap && d.canPlay(c));
     if (has('way')) return () => d.play(has('way').id);
     // Give up the weakest monsters, only for something clearly stronger, and never the last walls or the last drain.
     const worthy = (c) => {
@@ -588,14 +591,14 @@ export function think(d) {
     if (has('revive') && me.grave.some((c) => c.type === 'monster' && d.info(c).atk >= 1700)) return () => d.play(has('revive').id);
     if (has('smite') && (wall >= 2000 || seen.length > 2 || foe.count > 2)) return () => d.play(has('smite').id);
     if (has('burn')) return () => d.play(has('burn').id);
-    const hold = (k) => { const c = me.hand.find((x) => x.kind === k); return c && slots > 1 && !lies.some((x) => x.kind === k) ? () => d.set(c.id) : null; }; // kept for the rival's turn
+    const hold = (k) => { const c = me.hand.find((x) => x.kind === k); return c && knows(k) && knows('set') && slots > 1 && !lies.some((x) => x.kind === k) ? () => d.set(c.id) : null; }; // kept for the rival's turn
     if (hold('hush')) return hold('hush');
     if (has('hush') && !lies.includes(has('hush')) && !foe.hushed && seen.some((m) => !m.hidden) && (me.life < 5000 || wall > best || way === 'Clockwork')) return () => d.play(has('hush').id);
     if (has('mend') && (me.life < 7000 || way === 'Garden')) return () => d.play(has('mend').id);
     if (d.is(p, 'Magician') && me.ground && has('field')) return () => d.play(has('field').id); // one more rune
     const kill = deadly(d); if (kill) return kill; // the win lies on the table: nothing is given up or turned first
     // Two that cannot get through alone become one that can: the weakest pair that fits.
-    const fused = after ? null : me.extra.filter((c) => d.canFuse(c)).sort((a, b) => d.info(b).atk - d.info(a).atk)[0];
+    const fused = after || !knows('fuse') ? null : me.extra.filter((c) => d.canFuse(c)).sort((a, b) => d.info(b).atk - d.info(a).atk)[0];
     const F = fused ? d.info(fused).atk + d.bonus(me) : 0;
     if (fused && F > wall && F > best + 300 && (wall + 300 >= best || threat + 200 >= best || own.length > 2)) {
       const l = d.partners(fused), pairs = l.flatMap((a) => d.partners(fused, [a]).filter((b) => a < b).map((b) => [a, b])), sum = ([a, b]) => worth(me.field[a]) + worth(me.field[b]) + (me.field[a].plus ?? 0) + (me.field[b].plus ?? 0), two = pairs.sort((a, b) => sum(a) - sum(b))[0];
@@ -635,7 +638,7 @@ export function think(d) {
     const late = sign();
     if (late) return late;
     // With nothing set, a card that is of no use just now is laid down: the rival cannot know.
-    const bluff = !lies.length && slots > 2 && me.hand.find((c) => c.type === 'spell' && c.kind !== 'way' && c.kind !== 'sign' && !d.canPlay(c));
+    const bluff = knows('set') && !lies.length && slots > 2 && me.hand.find((c) => c.type === 'spell' && c.kind !== 'way' && c.kind !== 'sign' && !d.canPlay(c));
     if (bluff) return () => d.set(bluff.id);
   };
   const first = d.phase === 'main' && plan(); if (first) return first;
