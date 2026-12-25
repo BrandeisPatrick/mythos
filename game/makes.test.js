@@ -91,3 +91,8 @@ test('the cook swaps what it has twice, and serves', () => {
   const { d } = cook(['loafric', 'loafric'], []); d.minds = [reply, reply]; d.me.summoned = true; for (let i = 0; i < 6 && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } assert.ok(d.side[0].field.some((m) => m && d.info(m).role === 'recipe'));
 });
 test('two devices agree on every change', () => { assert.ok(twins('Hero', 40) > 60); assert.ok(twins('Kitchen', 40) > 60); for (const m of [{ a: 'play', id: 3, as: 'x' }, { a: 'play', id: 3, as: -1 }, { a: 'trade', id: 3, as: 1e5 }]) assert.equal(cleanAction(m), null); });
+test('the log tells what was made of what', async () => {
+  const { createLog } = await import('./log.js'), say = (way, x) => { const log = createLog({ d: { ...x.d, cards: Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])) }, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(x.ev); return log.text().split('\n').map((l) => l.trim()).filter((l) => /^You/.test(l)); };
+  let x = cook(['emmentail'], ['loafric']); x.ev = x.d.do({ a: 'play', id: x.c.id, as: id(x.d, 'mantamelt') }); assert.deepEqual(say('Kitchen', x).slice(0, 2).map((l) => l.split('. drew')[0]), ['You: play Stack It High', 'You: summon mantamelt. loafric given up. emmentail given up']);
+  x = hero(); x.ev = x.d.do({ a: 'play', id: x.c.id, as: id(x.d, 'lancerin') }); assert.deepEqual(say('Hero', x), ['You: play Quick Change', 'You: summon lancerin']);
+});
