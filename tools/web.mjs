@@ -89,9 +89,13 @@ if (names[0] === 'far') {
   process.exit();
 }
 const todo = names.length ? names : fs.readdirSync(root).filter((s) => !s.startsWith('_') && age(file(s, '.glb')) > age(file(s, '_web.glb')));
-for (const s of todo) {
+// No file may be larger than LIMIT: whatever is, is made again with fewer triangles and slightly harder pressed pictures.
+const LIMIT = 2.1e6, STEPS = [[74000, 84], [64000, 80], [54000, 76], [46000, 74]];
+for (const s of todo) for (const [most, quality] of STEPS) {
+  const level = JSON.parse(fs.readFileSync(file(s, '.json'))).level, wide = level >= 7 ? [1536, 1536] : [1024, 1024]; // below the bosses nobody comes close enough to tell; phones have always shrunk them to this
   const doc = await io.read(file(s, '.glb')), count = () => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
   await doc.transform(
+    (d) => { for (const p of d.getRoot().listMeshes().flatMap((m) => m.listPrimitives())) for (const k of p.listSemantics()) if (/^COLOR_[1-9]/.test(k)) p.setAttribute(k, null); }, // a second set of colours comes along from Blender, nobody reads it
     dedup(), resample(), weld(),
     // Ten of them share the battleground. Effects keep every triangle (their colours sit in the corners, which the simplifier cannot see);
     // cloth is two thin layers, cloak and lining, that would poke through each other: it stays whole as well. The rest pays for it.
@@ -99,16 +103,16 @@ for (const s of todo) {
       const all = d.getRoot().listMeshes().flatMap((m) => m.listPrimitives()), kind = (p) => (p.getMaterial()?.getName() ?? '').split(':')[0], n = (l) => l.reduce((s, p) => s + p.getIndices().getCount() / 3, 0);
       const rest = all.filter((p) => !['cloth', 'fx'].includes(kind(p))), cloth = all.filter((p) => kind(p) === 'cloth'), much = n(cloth); // more than any cloak has: whole suits, which bear a little
       const moments = poses(d), skinOf = new Map(d.getRoot().listNodes().filter((q) => q.getMesh()).flatMap((q) => q.getMesh().listPrimitives().map((p) => [p, q.getSkin()])));
-      if (much > 46000) for (const p of cloth) thin(p, skinOf.get(p), moments, 46000 / much, 0.0012);
-      const ratio = Math.min(1, Math.max(74000 - n(all) + n(rest), 38000) / n(rest));
+      const cap = most * 0.62; if (much > cap) for (const p of cloth) thin(p, skinOf.get(p), moments, cap / much, 0.0012);
+      const ratio = Math.min(1, Math.max(most - n(all) + n(rest), most * 0.51) / n(rest));
       for (const p of rest) thin(p, skinOf.get(p), moments, ratio, 0.004);
     },
     prune({ keepAttributes: true, keepLeaves: true }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality: 84, resize: [1536, 1536] }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!normal).*/, quality, resize: wide }),
     textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^normal/, quality: 80, resize: [1024, 1024] }),
-    meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
+    meshopt({ encoder: MeshoptEncoder, level: 'high' }), // high: directions in the compact form, half the size
   );
-  const out = await io.writeBinary(doc);
+  const out = await io.writeBinary(doc); if (out.length > LIMIT && most !== STEPS.at(-1)[0]) continue;
   fs.writeFileSync(file(s, '_web.glb'), out); await far(file(s, '_web.glb'));
-  console.log(s, (age && fs.statSync(file(s, '.glb')).size / 1e6).toFixed(1), 'MB ->', (out.length / 1e6).toFixed(1), 'MB,', Math.round(count()), 'triangles');
+  console.log(s, (age && fs.statSync(file(s, '.glb')).size / 1e6).toFixed(1), 'MB ->', (out.length / 1e6).toFixed(1), 'MB,', Math.round(count()), 'triangles'); break;
 }

@@ -28,7 +28,7 @@ export function createCards(loader, { small = false } = {}) {
   // The front of a monster or a spell. x: { slug, name, level, atk, defense, deck, attribute, card } or { kind, name, deck, trap }
   function front(x) {
     const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
-    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7, body = x.slug || !drawn(x.kind, x.deck); faces.set(key, m); // body: something that stands before a place
+    const [g, t] = sheet(), m = plain(t), ace = x.level >= 7, body = x.slug || !drawn(x.kind, x.deck); faces.set(key, m); m.userData.deck = x.deck; // body: something that stands before a place
     const own = x.extra ? '#d89a22' : body || x.kind === 'way' ? (DECK[x.deck] ?? ['#666'])[0] : x.trap ? '#9c2f6e' : '#1f8a80', [g1, g2] = x.slug ? ELEMENT[x.attribute] ?? ELEMENT.LIGHT : x.trap ? ['#f3b8d8', '#7a2458'] : ['#b5ede2', '#0f5f5c'];
     const draw = (far, near, over) => {
       const [l, u, w, h] = ace ? [X(-2.72), Y(4.07), 5.44 * U, 8.14 * U] : [X(-2.44), Y(3.78), 4.88 * U, 6.52 * U], b = g.createLinearGradient(0, 0, W, H); b.addColorStop(0, mixed(own, '#fff', 0.38)); b.addColorStop(0.45, own); b.addColorStop(1, mixed(own, '#000', 0.22)); g.fillStyle = b; g.fillRect(0, 0, W, H);
@@ -69,5 +69,7 @@ export function createCards(loader, { small = false } = {}) {
     for (let i = 0; i < n; i++) { const r = Math.sin(i * 127.1 + n) * 43758.5, a = r - Math.floor(r), b = (a * 7.3) % 1; q.position.set((a - 0.5) * 0.05, (i + 0.5) * step, (b - 0.5) * 0.05); q.rotation.set(0, (b - 0.5) * 0.035, down ? Math.PI : 0); q.scale.set(1, 0.62, 1); q.updateMatrix(); o.setMatrixAt(i, q.matrix); }
     o.high = n * step; return o;
   }
-  return { make, stack };
+  // A new duel: the painted faces of other decks go, with the pictures they were made of.
+  function keep(decks) { for (const [key, m] of faces) if (!decks.includes(m.userData.deck)) { m.map.dispose(); m.dispose(); faces.delete(key); } images.clear(); }
+  return { make, stack, keep };
 }
