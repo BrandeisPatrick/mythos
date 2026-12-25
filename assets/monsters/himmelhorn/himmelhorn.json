@@ -1,0 +1,57 @@
+{
+  "slug": "himmelhorn",
+  "name": "Himmelhorn, Who Carries the Winter Sky",
+  "deck": "Norse",
+  "attribute": "LIGHT",
+  "type": "Beast",
+  "level": 6,
+  "role": "medium",
+  "atk": 2400,
+  "defense": 1800,
+  "accent": "#5fe3e8",
+  "range": "ranged",
+  "lore": "Every autumn he drops his antlers, as stags do, and for some weeks the nights in the North are quite black. Nobody complains. They all remember the year in which somebody took one home.",
+  "model": "himmelhorn.glb",
+  "art": "himmelhorn_art.png",
+  "tris": 31238,
+  "bones": 51,
+  "size": [
+    2.04,
+    2.37,
+    3.77
+  ],
+  "min": [
+    -1.04,
+    -1.41,
+    -0.0
+  ],
+  "max": [
+    1.0,
+    0.97,
+    3.77
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.667,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

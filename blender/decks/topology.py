@@ -321,8 +321,57 @@ def rings(rows, sides=30, res=4):
 EYE = (.205, -.395, .085)
 
 
-def head_parts(k=1., horns=1.0, rank='medium', pale=False, sides=28):
+def crest_parts(kind):
+    """What each one wears on its head says what its body is. Sizes for k = 1; -> parts painted from violet to white to mint along their length."""
+    def ivory(g, long, dark=.10):
+        return g.use('bone').surface('smooth').brush(lambda t: t.paint(t.ramp(t.z / t.z.max(), [(0, VIOLET), (dark, '#8d7ade'), (dark + .14, '#eae4ff'), (.72, WHITE), (1, '#8dffdc')])))
+
+    def round_(pts, r, rim=MINT, sides=12):                                    # a closed ring of its own
+        g = tube(np.vstack([pts, pts[:1]]), r, sides, 1, cap='none').use('bone', 180).surface('smooth')
+        return g.brush(lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#b5a7ee'), (.2, WHITE)]) if rim == MINT else t.ramp(t.n[:, 2], [(-1, NIGHT), (.4, IRIS)])))
+    a = np.linspace(0, TAU, 48, endpoint=False)
+    if kind == 'ring':                                                         # the horns close: a ring, as the body is one
+        p = np.stack([.30 * np.sin(a), .13 + .16 * (1 - np.cos(a)) / 2, .40 - .30 * np.cos(a)], 1)
+        return [round_(p, .050)]
+    if kind == 'link':                                                         # two rings, each through the other
+        p = np.stack([-.13 + .25 * np.cos(a), .10 + .06 * np.sin(a), .46 + .25 * np.sin(a)], 1)
+        q = np.stack([.12 + .25 * np.cos(a), .10 + .23 * np.sin(a), .46 - .12 * np.sin(a)], 1)
+        return [round_(p, .050), round_(q, .050, IRIS)]
+    if kind == 'ribbon':                                                       # one ribbon with half a twist, from the brow back over the neck
+        pts = [(0, -.30, .24), (0, -.12, .42), (0, .14, .58), (0, .44, .62), (0, .74, .52), (0, .98, .34)]
+        g = tube(pts, [(.055, .024), (.12, .026), (.135, .026), (.125, .024), (.09, .020), (.012, .012)], 16, 7, twist=180)
+        return [ivory(g, 1.4)]
+    if kind == 'eight':                                                        # a crest with two holes
+        d = 1 + np.sin(a) ** 2
+        x, z = .46 * np.cos(a) / d, .60 * np.sin(a) * np.cos(a) / d
+        return [round_(np.stack([x, .12 + .5 * x * x, .45 + z + .28 * x * x], 1), .056)]
+    if kind == 'three':                                                        # a third horn, for the third lobe
+        return [ivory(tube([(0, -.20, .22), (0, -.10, .38), (0, .06, .56), (0, .28, .70), (0, .52, .74)], [.064, .060, .048, .032, 0], 14, 5), .9)]
+    if kind == 'back':                                                         # horns that go back into the head they come from
+        pts = [(.20, -.05, .20), (.28, .02, .40), (.36, .20, .56), (.42, .42, .50), (.40, .46, .28), (.30, .34, .12), (.18, .20, .06)]
+        return [ivory(tube(pts, [.075, .070, .062, .056, .050, .046, .042], 14, 5), 1.4)]
+    if kind == 'saddle':                                                       # a collar that bends up one way and down the other
+        rho, th = np.linspace(.30, 1, 7), np.linspace(0, TAU, 40, endpoint=False)
+        f = lambda q, b: np.stack([.56 * q * np.cos(b), .20 + .34 * (q * np.cos(b)) ** 2 - .14 * (q * np.sin(b)) ** 2, .02 + .50 * q * np.sin(b)], -1)
+        g = sheet(f, rho, th, wrap=True, mat='skin')
+        n = len(g.v)
+        nn = g.normals() * (.014 * np.sqrt(np.clip(1.02 - ((g.p0[:, 0] - .30) / .70) ** 4, 0, 1)))[:, None]
+        rim = [(n - 40 + j, n - 40 + (j + 1) % 40, 2 * n - 40 + (j + 1) % 40, 2 * n - 40 + j) for j in range(40)]
+        h = Geo(np.vstack([g.v + nn, g.v - nn]), g.f + [tuple(i + n for i in q[::-1]) for q in g.f] + rim, mat='skin', sharp=180).surface('smooth')
+        h.p0 = np.vstack([np.stack([rho_ * np.sin(b_), rho_ * np.cos(b_), 0 * b_], 1) for rho_, b_ in [(g.p0[:, 0], g.p0[:, 1])] * 2])
+
+        def paint_(t):
+            q, b = np.hypot(t.x, t.y), np.arctan2(t.x, t.y)
+            t.paint(t.ramp(q, [(.3, NIGHT), (.55, VIOLET), (.75, '#6d5ac4'), (.88, '#c4b7f6'), (1, WHITE)]))
+            ray = t.soft(.010 - np.abs((b / (TAU / 16)) % 1 - .5) * TAU / 16 * q * .5, .004)
+            t.paint('#8a77e4', ray * (q < .85) * .6).paint(MINT, t.soft((q - .955) * .5, .004))
+        return [h.brush(paint_)]
+    return []
+
+
+def head_parts(k=1., horns=1.0, rank='medium', pale=False, sides=28, crest=None, flat=False):
     """The head at size k (its skull is about 1.1 k long), looking to -Y, neck joint at the origin. -> [(geo, 'head' or 'jaw')]
+    crest: see crest_parts; the brows then end short of a horn. flat: like a manta.
     rank: small = young, short snout, buds of horns, large eyes; medium = fan ears; boss = broad, two pairs of horns. pale: a white crown on the skull."""
     crown, fins = rank == 'boss', dict(small=.85, medium=1.75, boss=1.1)[rank]
     skull = rings([(.27, .195, .015, .195, .185, 2), (.255, .236, .015, .232, .215, 2), (.17, .243, .02, .235, .205, 2.05), (.06, .243, .025, .232, .185, 2.1), (-.08, .262, .03, .245, .165, 2.3), (-.24, .268, .03, .245, .150, 2.5),
@@ -382,10 +431,15 @@ def head_parts(k=1., horns=1.0, rank='medium', pale=False, sides=28):
     thin = .62 if rank == 'small' else 1.15 if rank == 'boss' else 1
     P = np.array([(.060, -.600, .128), (.130, -.500, .178), (.205, -.385, .200), (.245, -.250, .215), (.255, -.09, .260), (.275, .12, .345),
                   (.30, .12 + .26 * h, .345 + .13 * h), (.285, .12 + .56 * h, .345 + .19 * h), (.215, .12 + .86 * h, .345 + .13 * h)])
-    horn = tube(P, np.array([(.012, .012), (.042, .030), (.062, .038), (.062, .050), (.064, .062), (.060, .060), (.048, .048), (.030, .030), (0, 0)]) * thin, 14, 5)
+    if crest not in (None, 'three'):                                           # only the brow is left
+        P = np.vstack([P[:4], [(.250, -.10, .235), (.240, .02, .235)]])
+    horn = tube(P, np.array([(.012, .012), (.042, .030), (.062, .038), (.062, .050), (.064, .062), (.060, .060), (.048, .048), (.030, .030), (0, 0)])[[0, 1, 2, 3, 2, 8] if len(P) == 6 else slice(None)] * thin, 14, 5)
 
     def bone(t):
         w = t.z / k
+        if len(P) == 6:
+            t.paint(t.ramp(w, [(0, VIOLET), (.7, IRIS)]))
+            return
         t.paint(t.ramp(w, [(0, VIOLET), (.36, '#3d2e7c'), (.52, '#8d7ade'), (.68, '#eae4ff'), (1.1, WHITE), (.72 + .86 * h, '#8dffdc')]))
         for i in range(3):                                                     # three rings where the horn begins
             c = t.soft(.011 * k - np.abs(w - .60 - i * .075) * k, .003)
@@ -411,7 +465,8 @@ def head_parts(k=1., horns=1.0, rank='medium', pale=False, sides=28):
         ear = tube([(.20, -.02, -.02), (.33, .10, .00), (.45, .27, .03), (.53, .46, .07), (.565, .66, .11)], [(.055 * fins, .022), (.11 * fins, .018), (.12 * fins, .014), (.08 * fins, .010), (0, 0)], 14, 5, up=(1, -.5, .3))
         ear.use('skin').surface('smooth').brush(fin_paint(k, .78, chord=np.array([.055, .11, .12, .08, .0]) * fins))
         out.append((ear, 'ear.L'))
-    if crown:                                                                  # bosses wear a second pair
+    out += [(g, 'head' if crest == 'back' else 'head!') for g in crest_parts(crest)]      # !: stands in the middle, no twin
+    if crown and crest is None:                                                                  # bosses wear a second pair
         P2 = np.array([(.10, -.10, .20), (.19, .02, .38), (.33, .16, .60), (.46, .36, .84), (.50, .64, 1.06)])
         h2 = tube(P2, [.066, .064, .052, .034, 0], 12, 5).use('bone').surface('smooth')
         h2.brush(lambda t: t.paint(t.ramp(t.z / k, [(0, VIOLET), (.2, '#8d7ade'), (.4, WHITE), (1.25, '#8dffdc')])))
@@ -422,10 +477,12 @@ def head_parts(k=1., horns=1.0, rank='medium', pale=False, sides=28):
             g.v[:, 1] = np.where(y < -.42, -.42 + (y + .42) * .56, y)
         if rank == 'boss':
             g.v = g.v * (1.16, 1, 1.05)
+        if flat:
+            g.v = g.v * (1.22, 1, .80)
     full = []
     for g, b in out:
-        full.append((g, b))
-        if abs(g.v[:, 0].mean()) > .02:
+        full.append((g, b.strip('!')))
+        if abs(g.v[:, 0].mean()) > .02 and b[-1] != '!':
             q = g.mirrored()
             q.p0 = g._p0().copy()
             full.append((q, b.replace('.L', '.R')))
