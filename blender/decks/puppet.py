@@ -18,7 +18,7 @@ from forge import *  # noqa
 from forge import HIDDEN
 import forge
 
-WINE, DEEP, NIGHT = '#771640', '#4c0e2c', '#240819'
+WINE, DEEP, NIGHT = '#8a1f4a', '#5c1235', '#2c0a20'      # the first look, which Hobbarion keeps: do not change; new looks bring their own colours
 IVORY, HONEY, UMBER = '#f4d9a8', '#c99354', '#7a4326'
 GOLD, OLD = '#d8a443', '#8a5a1e'
 LAMP, STRING = '#ffd787', 'glow:#ffdc8c'
@@ -938,3 +938,154 @@ def gem(outline, deep=.04, c0='#ff9a2e', c1='#ffd878'):
     g.col[n:, :3] = rgb(c1)
     g.col[1:n:2, :3] = rgb('#e8502e')
     return g
+
+
+# ---------------------------------------------------------------- whole pieces of armour, in any size
+def V3(*a):
+    return np.array(a, float)
+
+
+def unit(v):
+    return np.asarray(v, float) / np.linalg.norm(v)
+
+
+def knee(a, c, out, l1, l2):
+    """Where a two-part limb bends."""
+    d = c - a
+    D = min(np.linalg.norm(d), l1 + l2 - .002)
+    x = (l1 * l1 - l2 * l2 + D * D) / (2 * D)
+    o = np.asarray(out, float) - unit(d) * (np.asarray(out) @ unit(d))
+    return a + unit(d) * x + unit(o) * math.sqrt(max(l1 * l1 - x * x, 0))
+
+
+def shellpaint(ends=(.13, .88), rim=.018, k=1., lo=0, hi=1.4, colour=None):
+    """Painter of a limb shell: lacquer between two gold rings, two fine lines that swell with the form, dark at both ends."""
+    def make(L):
+        def fn(t):
+            q = -t.wz / L
+            t.paint(colour or WINE)
+            grain(t, 'z', .06 * k, NIGHT, .15)
+            t.paint(JET, np.maximum(S(-q, -ends[0] - .005, -ends[0]), S(q, ends[1], ends[1] + .005)))
+            for e in ends:
+                g = t.soft(rim / 2 - np.abs(q - e) * L)
+                t.paint(GOLD, g).raise_(.006 * k, g)
+            w = np.interp(q, [ends[0], sum(ends) / 2, ends[1]], [.012, .030, .008]) * k
+            t.paint(GOLD, t.soft(.0045 * k - np.abs(np.abs(t.wx) - w)) * (t.n[:, 1] < 0) * (q > ends[0]) * (q < ends[1]))
+            t.light(.22, t.soft(.007 * k - np.abs(t.wx)) * (t.n[:, 1] < 0), '#ff9ab4')
+            t.shade(.35, S(np.abs(t.n[:, 0]), .4, 1), NIGHT)
+            shade_all(t, lo, hi, .66, NIGHT)
+        return fn
+    return make
+
+
+LIMB = dict(thigh=[(.02, .045, .05, .05, 0), (.12, .078, .082, .080, .0), (.35, .084, .092, .085, .012), (.70, .060, .068, .062, .014), (.93, .046, .052, .048, .0), (.98, .03, .03, .03, 0)],
+            shin=[(.03, .040, .046, .044, 0), (.12, .058, .062, .066, .018), (.32, .062, .064, .078, .022), (.65, .044, .052, .050, .018), (.90, .040, .050, .042, .010), (.98, .03, .035, .03, 0)],
+            upper=[(.02, .035, .038, .038, 0), (.15, .050, .052, .052, 0), (.5, .050, .054, .052, .006), (.9, .036, .038, .038, 0), (.98, .025, .025, .025, 0)],
+            fore=[(.03, .034, .036, .036, 0), (.14, .050, .052, .052, .012), (.45, .056, .058, .058, .018), (.80, .046, .048, .048, .010), (.95, .055, .055, .055, 0), (.99, .04, .04, .04, 0)])
+
+
+def limb(m, bone, a, c, kind, out, k=1., paint_=None, seg=22):
+    """An armoured piece of arm or leg from a to c. out: the way its ridge looks. -> its own turn."""
+    d = c - a
+    R = frame3(np.cross(unit(d), np.cross(np.asarray(out, float), unit(d))), -d)
+    L = np.linalg.norm(d)
+    h = hull([(-z * L, w * k, f_ * k, b_ * k, q * k) for z, w, f_, b_, q in LIMB[kind][::-1]], seg, .85, 4)
+    m.add(place(h, R, a, (paint_ or shellpaint(k=k, rim=.018 * k))(L)), bone)
+    return R
+
+
+def joint_ball(m, bone, p, r):
+    m.add(knob(p, r).use('metal').brush(gilt(0, 2.4)), bone)
+
+
+def breastplate(m, bone, R, o, k=1., core=None, lo=.4, hi=1.6, back=True):
+    """Breast, dark ribbed waist and neck of a knight, 0.46 k high from the waist up; core: size of the light in it."""
+    def fn(t):
+        x, y, z = t.wx / k, t.wy / k, t.wz / k
+        so = lambda d: t.soft(d * k)
+        fr = S(-t.n[:, 1], -.1, .2)
+        t.paint(WINE)
+        grain(t, 'z', .07 * k, NIGHT, .14)
+        rib = z - (.18 - .30 * np.abs(x)) * fr - .17 * (1 - fr)
+        t.paint(JET, so(-rib))
+        for i in range(3):
+            l = so(.020 - np.abs(z - .025 - i * .053 + .10 * np.abs(x))) * so(-rib - .010)
+            t.paint(DEEP, l).raise_(.010 * k, l)
+        g = so(.012 - np.abs(rib))
+        t.paint(GOLD, g).raise_(.008 * k, g)
+        for sg in (1, -1):
+            for a, w in (([(.045, .235), (.12, .295), (.195, .385)], .014), ([(.075, .210), (.150, .262), (.212, .325)], .009)):
+                l = t.line([(sg * p * k, q * k) for p, q in a], w * k, taper=.7)
+                t.paint(GOLD, l).raise_(.004 * k, l)
+        t.paint(GOLD, so(.012 - np.abs(z - .435)))
+        if back:
+            sign(t, (0, .245 * k), .22 * k, 'back')
+        t.shade(.5, S(np.abs(x), .10, .22) * .7, NIGHT)
+        shade_all(t, lo, hi, .8, NIGHT, .5)
+    g = hull([(-.03, .085, .075, .075, 0), (.05, .098, .088, .085, .01), (.14, .125, .105, .10, .02), (.24, .180, .135, .115, .055), (.33, .215, .145, .125, .06), (.40, .175, .11, .11, .025), (.45, .085, .075, .08, 0)], 36)
+    g.v *= k
+    m.add(place(g, R, o, fn), bone)
+    if core:
+        core_stone(m, bone, R @ turn3(-10), o + R @ (V3(0, -.200, .292) * k), core)
+
+
+def core_stone(m, bone, R, o, s_):
+    """The light of the deck: a cut amber stone, long point down, in a gold setting; s_ about half its height."""
+    ol = [(0, -1.0), (.62, -.10), (.42, .58), (0, .85), (-.42, .58), (-.62, -.10)]
+    m.add(place(plate([(x * s_ * 1.35, z * s_ * 1.35) for x, z in ol], .03, .2 * s_, 3).use('metal'), R, o, lambda t: t.paint(GOLD).shade(.5, t.hollow, UMBER)), bone)
+    m.add(place(gem([(x * s_, z * s_) for x, z in ol], s_ * .42).move(0, -s_ * .30, 0), R, o), bone)
+
+
+def helm(m, bone, R, o, k=1., crest=(1, .7, .7), lo=.8, hi=1.9, eyes=1.):
+    """A closed helm, 0.37 k high from the neck up: prow, one dark slit with two lights, a hard brow, cheek blades, swept fins."""
+    def fn(t):
+        x, y, z = t.wx / k, t.wy / k, t.wz / k
+        so = lambda d: t.soft(d * k)
+        fr = S(-t.n[:, 1], -.25, .05)
+        t.paint(WINE)
+        grain(t, 'z', .06 * k, NIGHT, .12)
+        v = z - (.190 + .42 * np.abs(x))
+        sl = so(.024 - np.abs(v)) * so(.125 - np.abs(x)) * fr
+        rm = so(.036 - np.abs(v)) * so(.135 - np.abs(x)) * fr - sl
+        t.paint(GOLD, rm).raise_(.006 * k, rm).paint('#0c0209', sl).raise_(-.016 * k, sl)
+        t.paint(GOLD, so(.0075 - np.abs(x)) * fr * so(-v - .036))
+        for i in range(3):
+            for sg in (1, -1):
+                l = t.line([(sg * (.030 + i * .024) * k, (.135 - i * .004) * k), (sg * (.022 + i * .021) * k, (.070 + i * .012) * k)], .0085 * k, taper=.6)
+                t.paint(JET, l).raise_(-.006 * k, l)
+        t.paint(GOLD, so(.011 - np.abs(z - .012)))
+        t.shade(.4, S(np.abs(t.n[:, 0]), .45, 1), NIGHT)
+        shade_all(t, lo, hi, .9, NIGHT, .4)
+    g = hull([(-.01, .055, .07, .065, 0, .01), (.02, .078, .085, .085, .03), (.09, .098, .105, .105, .055), (.16, .110, .115, .118, .040), (.23, .110, .108, .122, .020), (.30, .088, .080, .105, .012, .008), (.35, .045, .038, .06, .004, .018), (.365, .01, .01, .015, 0, .02)], 36)
+    g.v *= k
+    m.add(place(g, R, o, fn), bone)
+    m.add(place(slits(k * eyes, .062, .017, .050, 23, -.122, .211 / eyes, 32), R, o), bone)
+    b = shell([[V3(q * .128, -.150 + .125 * abs(q) ** 1.4, .205 + .068 * abs(q)) * k, V3(q * .118, -.128 + .125 * abs(q) ** 1.4, .245 + .062 * abs(q)) * k, V3(q * .100, -.095 + .12 * abs(q) ** 1.4, .285 + .055 * abs(q)) * k] for q in (-1, -.66, -.33, 0, .33, .66, 1)], .014 * k, 3, 3)
+    m.add(place(b, R, o, gilded(b, '#a3295a', .010 * k, line=False, lo=lo, hi=hi, low=.9)), bone)
+    for (x, z0, w), L_ in zip(((0, .33, .070), (.070, .28, .050), (-.070, .28, .050)), crest or ()):
+        if L_:
+            f = blade([V3(x, -.065, z0 - .02) * k, V3(x * 1.2, .03, z0 + .090 * L_) * k, V3(x * 1.7, .24 * L_, z0 + .125 * L_) * k, V3(x * 2.2, .52 * L_, z0 + .050 * L_) * k], np.array([w * .8, w, w * .62, 0]) * k, .22, 6, core=WINE, up=(1, 0, 0) if not x else (.75, 0, 1. if x < 0 else -1.), lo=lo)
+            m.add(place(f, R, o), bone)
+    for sg in (1, -1):
+        m.add(place(blade([V3(sg * .090, -.070, .080) * k, V3(sg * .132, -.005, .085) * k, V3(sg * .150, .10, .135) * k], np.array([.026, .030, 0]) * k, .35, 5, fuller=False, lo=lo), R, o), bone)
+
+
+def pauldron(m, bone, low_bone, R, o, k=1., n=3, horns=((.03, .048, .27),), lo=.5, hi=1.7):
+    """n shells that lap over each other downwards, and horns on the uppermost: (sideways, radius, length)."""
+    for i in range(n):
+        s_, dz, dy = 1 - .10 * i, -.095 * i, -.012 * i * (i + 1) * .7
+        c = [[V3(q * .175 * s_, .115 - .05 * abs(q), .115 + dz) * k, V3(q * .215 * s_, -.02 + dy, .125 - .055 * abs(q) + dz) * k, V3(q * .205 * s_, -.125 + .03 * abs(q) + dy, .035 - .05 * abs(q) + dz) * k, V3(q * .150 * s_, -.170 + .055 * abs(q) + dy, -.085 + dz + .035 * abs(q)) * k] for q in (-1, -.6, 0, .6, 1)]
+        g = shell(c, .018 * k, 5, 3)
+        m.add(place(g, R, o, gilded(g, '#8c2050' if i == 0 else WINE, .019 * k, lo=lo, hi=hi)), low_bone if i == n - 1 and n > 1 else bone)
+    for x, r, L in horns:
+        h = tube([V3(x, -.03, .09) * k, V3(x * 1.2 + .02 * np.sign(x + .001), -.03, .12 + L * .45) * k, V3(x * .9, .03 + L * .22, .12 + L) * k], np.array([r, r * .78, 0]) * k, 13, 6, sharp=180).use('bone')
+        m.add(place(h, R, o).brush(hornp(rings=5)), bone)
+
+
+def cut_string(m, name, parent, p, d0, L, drift, n=5, r=.0135):
+    """The end of a string that was cut: it still trails from the armour."""
+    pts, d = [np.asarray(p, float)], np.asarray(d0, float)
+    for _ in range(n):
+        d = unit(unit(d) + unit(drift) * .55)
+        pts.append(pts[-1] + d * L / n)
+    return lightline(m, name, pts, parent, r, .010, drift, muscle=.12)

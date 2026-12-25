@@ -6,7 +6,7 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
   A shell is one `slate()`: a curved plate with a real bevelled edge. All else is paint: white rim, a cut, one line of light along the edge.
 - **Three materials.** Suit, scarf and cape (cloth, matt), shells and mask (lacquer), the rim of the clasp (metal). The only light: the glass of the clasp and the two cuts of the eyes.
 - **Colours.** Hot magenta `#e6207e` (clasp, scarf, light lines), violet black `#2a2536` (suit), white `#ece8f2` (mask, wraps, boots, rims). Each form has ONE second colour, only on its shells.
-- **Sign of the family.** The round clasp in the middle of the breast with the emblem of the form; the same emblem in a ring between the shoulder blades (on the final form large on the cape). Six notches in its rim stand for the six other forms.
+- **Sign of the family.** The clasp in the middle of the breast, held by a star of four points, with the emblem of the form; the same emblem in a ring between the shoulder blades (on the final form large on the cape). Six notches in its rim stand for the six other forms.
 - **Scarf.** One broad tail to his left, never two: it leaves the back free, and on the base hero it runs into the half cape.
 - **Back.** What the player sees most: every form carries one large shell in its colour there (fin, tower, shoulder shell over the spine, open wings, mantle of fire, sun cape).
 - **Suit.** Three painted textures: ribs round the waist, quilting on the thighs, a broad weave in two darks on breast and arms.
@@ -18,10 +18,10 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | masquerin | the hero | 4 | 1600 / 1400 | white, black | cape like a bird of prey | crouched, one hand on the ground | flying kick |
 | galerin | swift | 5 | 2300 / 1500 | lime on pine green | two arm blades | the runner before the start, one line from heel to brow | drawn cut |
-| murarin | bastion | 6 | 1900 / 2900 | cobalt | the two halves of the gate | square and low, a gatehouse | shield push |
-| lancerin (cover) | lance | 6 | 2500 / 1800 | storm violet, steel | the great arm and its bladed lance | leaning into the storm, left fist ahead | lance thrust |
+| murarin | bastion | 6 | 1900 / 2900 | cobalt | the two halves of the gate | square and low, one half already ahead | shield push |
+| lancerin (cover) | lance | 6 | 2500 / 1800 | storm violet, steel | the great arm and a cone lance longer than he is tall | leaning into the storm, left fist ahead | lance thrust |
 | alarin | wing | 6 | 2400 / 1900 | turquoise on night blue | four wings | hangs in the air, one knee drawn up | dive |
-| cinderin | ember, ranged | 5 | 2200 / 1700 | ember on burnt wine red | the bow of two flames, drawn | archer on one knee | arrow of embers |
+| cinderin | ember, ranged | 5 | 2200 / 1700 | ember on burnt wine red | the great bow, drawn | archer on one knee | arrow of embers |
 | aurorin (cover) | final | 8 | 3000 / 2500 | white, gold | the sun of six blades | upright, breast lifted, greatsword low | one cut out of the sun |
 
 **The armour kit (`hero.py`, second round).** Plates that follow the muscles and leave dark joints: `cuirass()`, `belt_()`, `pauldron_()`, `vambrace_()`, `leg_()`, `collar_()`, `helm_()`, `sword()`, `gem_()`. One painter, `plate()`: a narrow bright band a third of the way in, a dark core, one trim line, shade in the form's own dark (`hollow_`).
