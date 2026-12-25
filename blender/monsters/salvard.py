@@ -9,13 +9,13 @@ m = Trooper('salvard', 'Salvard, Mender of the Line', '11', H=1.95, build='m', r
 U = m.U
 SH = m.P['shoulder'][2] / U
 CY = m.P['chest'][2]
-m.armour(bulk=1.0, hands=(125, 110))
-m.pack(w=.56, h=1.15, d=.30, z=-.02, y=.64, num=False, paint=lambda t, k, S: t.paint(BONE, Stencil(t, (.15 * k, .1 * k, .60 * k), (-1, 0, 0), size=.46 * k).text('11')))
+m.armour(bulk=1.12, shoulder=1.05, hands=(125, 110))
+m.pack(w=.78, h=1.22, d=.34, z=-.02, y=.64, num=False, paint=lambda t, k, S: t.paint(BONE, Stencil(t, (0, .1 * k, .62 * k), (-1, 0, 0), size=.56 * k).text('11')))
 
-# ---- the mender's arm: one thick bow from the pack over the right shoulder, a lamp at its end
-B0 = A(-.40 * U, .98 * U, CY + .75 * U)
+# ---- the mender's arms: two thick bows from the pack, spread over him like a crab's; a lamp on the right, a clamp on the left
+B0 = A(0, .98 * U, CY + .75 * U)
 m.bone('boom', B0, B0 + UP * .4 * U, 'chest')
-Pt = np.array([(-.42, 1.00, .55), (-.62, 1.18, 1.35), (-.72, .80, 2.15), (-.72, .02, 2.32), (-.72, -.62, 2.05)]) * U + [0, 0, CY]
+Pt = np.array([(-.58, 1.05, .60), (-1.12, 1.32, 1.42), (-1.72, .95, 1.86), (-2.02, .10, 1.72), (-1.96, -.62, 1.22)]) * U + [0, 0, CY]
 bow = tube(Pt, [.15 * U, .13 * U, .12 * U, .115 * U, .11 * U], 18, 7)
 
 
@@ -29,6 +29,8 @@ def bowp(t):
 
 
 m.add(bow.use('bone').brush(bowp), 'boom')
+lb = bow.copy(); lb.v[:, 0] *= -1; lb.f = [f[::-1] for f in lb.f]
+m.add(lb.use('bone').brush(bowp), 'boom')
 E_, D_ = Pt[-1], unit([0, -.86, -.50])
 lamp = pod([(-.22 * U, .15 * U, .15 * U), (.0, .24 * U, .24 * U), (.22 * U, .27 * U, .27 * U), (.44 * U, .33 * U, .33 * U), (.52 * U, .33 * U, .33 * U)], 30, 2.1, 1, .03 * U, None, (0, 0))
 
@@ -42,6 +44,13 @@ def lampp(t):
 
 
 m.add(lamp.aim(E_, D_, UP).use('bone').brush(lampp), 'boom')
+EL = E_ * [-1, 1, 1]
+cl = pod([(-.20 * U, .15 * U, .15 * U), (.0, .24 * U, .24 * U), (.26 * U, .26 * U, .24 * U), (.36 * U, .18 * U, .18 * U)], 28, 2.6, 1, .03 * U, None, (0, 0))
+m.add(cl.aim(EL, D_, UP).use('bone').brush(lambda t: (coat(t, None, None, 'bone', t.band(t.z, .06 * U, .14 * U)), groove(t, t.band(t.z, .24 * U, .02)))), 'boom')
+for a in (1, -1):                                                         # two round jaws
+    jw = sweep(spline(np.array([(a * .10, 0, .28), (a * .34, 0, .48), (a * .34, 0, .78), (a * .10, 0, .98)]) * U, 5), (a, 0, .2), np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.13, .15, .07]) * U, .065 * U, 0, 12)
+    jw.p0 = jw.v.copy()
+    m.add(jw.aim(EL, D_, UP).use('metal').brush(lambda t: (steel(t), t.paint(YELLOW, t.soft(t.z - .80 * U)), groove(t, t.band(t.z, .78 * U, .02)))), 'boom')
 
 # ---- the case in the left hand
 CW, CH, CD = .62 * U, .44 * U, .17 * U
@@ -73,7 +82,7 @@ def ironp(t):
     k = t.soft((z - .56) * U); t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_D), (1, STEEL_L)]), k)
     t.paint(YELLOW, t.band(z, .70, .06)); t.paint(BONE, t.soft((z - 1.08) * U)); t.paint(INK, t.soft((z - 1.215) * U + .001))
     for q in (1, -1):
-        t.paint(BONE, flank(t, q, .06 * U, .18 * U).text(m.num))
+        t.paint(BONE, flank(t, q, .06 * U, .18 * U).sign())
 
 
 m.gun(iron.use('metal'), ironp)
@@ -123,8 +132,8 @@ def pose(p, iron_at, iron_f, case_at, case_f=(0, -1, 0), boom=0.):
 
 
 def ready(b=0.):
-    p = m.fight(1, .08 + .02 * b, .72, 18, 2 + b)
-    return pose(p, (-.88, -1.02, SH - 1.95 + .03 * b), (.28, -1, .12), (1.30, .02, SH - 2.36 + .02 * b), (.15, -1, 0), 3 * b)
+    p = m.fight(1, .34 + .02 * b, 1.10, 10, 17 + b)                          # stooped under his load
+    return pose(p, (-1.12, -1.25, SH - 2.35 + .03 * b), (.20, -1, .12), (1.48, -.42, SH - 2.62 + .02 * b), (.15, -1, 0), 3 * b)
 
 
 READY = ready(); m.stance(READY)
@@ -134,7 +143,7 @@ K, T0 = {}, 20
 CROUCH = pose(m.fight(1, .45, .95, 26, 14), (-.90, -.70, SH - 2.4), (.2, -1, -.2), (1.32, .25, SH - 2.6), (.2, -1, 0), -20)
 SEND = pose(m.fight(1, .40, 1.05, 10, 10, (0, -.35)), (-.72, -1.85, SH - 1.15), (.06, -1, .02), (1.34, .30, SH - 2.5), (.3, -1, 0), 16)
 HOLD = pose(m.fight(1, .38, 1.05, 12, 7, (0, -.30)), (-.74, -1.78, SH - 1.12), (.06, -1, .02), (1.34, .30, SH - 2.47), (.3, -1, 0), 13)
-S0, E0 = A(-.50 * U, -2.3 * U, (SH + .9) * U), A(0, -6.3, 1.15)
+S0, E0 = np.array(m._D(SEND, 'boom') @ Vector(LP)) + A(0, -.1, 0), A(0, -6.3, 1.15)
 for i, b in enumerate(RG):
     f = T0 + 4 * i
     r = (0, 0, math.degrees(math.atan2(E0[0] - S0[0], -(E0[1] - S0[1]))))
@@ -153,7 +162,7 @@ m.play('defend', 62, {GA: KN, 28: KN, 31: KH, 37: KN, GB: KN}, K, step=2, guard=
 K = {}
 S1 = pose(m.fight(-1, .30, .9, 10, 10, (0, 1.5)), (-.95, .55, SH - 2.2), (.1, -1, -.1), (1.3, 1.1, SH - 2.5), (.1, -1, 0), -14)
 S2 = pose(m.fight(1, .30, .9, 10, 8, (0, .5)), (-.95, -.40, SH - 2.2), (.1, -1, -.1), (1.3, .3, SH - 2.5), (.1, -1, 0), 6)
-CHECK = pose(m.fight(1, .05, .72, 20, -3), (-.70, -1.25, SH - .75), (.55, -.75, .55), (1.30, .02, SH - 2.32), (.15, -1, 0), 20)
+CHECK = pose(m.fight(1, .05, .72, 20, -3), (-.70, -1.25, SH - .75), (.55, -.75, .55), (1.48, -.10, SH - 2.40), (.15, -1, 0), 20)
 CHECK['head'] = (6, 0, 0)
 m.puff(K, 2, (0, 1.0 * U, 0), .6, 3, 14); m.puff(K, 16, (0, 0, 0), .6, 3, 14, first=3)
 m.play('summon', 58, {0: S1, 15: S2, 30: CHECK, 40: CHECK, 58: READY}, K, step=2)
