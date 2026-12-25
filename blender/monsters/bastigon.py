@@ -15,6 +15,8 @@ class Keep(Monster):
 
     def add(s, geo, *a, **kw):
         geo = geo.copy()
+        if geo.mat == 'bone':
+            geo.mat = 'stone'
         if geo.mat.startswith('glow'):
             geo.col[:, :3] *= .72
         elif geo.surf is None and not geo.mat.startswith('fx'):
