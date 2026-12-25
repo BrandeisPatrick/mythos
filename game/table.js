@@ -209,7 +209,7 @@ function tell() {
   if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (pick?.mode === 'make') {
     const x = pick.card, { needs, role } = d.info(x), l = d.parts(x), can = !!tool(x), swap = spare(x).length > 0; big = face(x, ME); [fx, text] = own(x.slug);
-    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); acts.push(r); }
+    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); if (l.every(Boolean) && !can) r.append(el('i', 'recipe')); acts.push(r); } // everything but the recipe itself
     hint = swap ? 'Choose the card you give for what is missing.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add(role === 'form' ? 'Change' : 'Stack', 'fuse', () => serve(x), true); } if (swap) acts.push(flames(1, 0, 'Swap')); back();
   }
   else if (pick?.card) {
@@ -603,7 +603,7 @@ function offer() {
   const b = $('again'); if (pal && gone) $('why').textContent = gone; b.disabled = pal && !!link && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = !link ? 'New link' : wish[0] ? 'Waiting' : 'Rematch';
   if (pal && link && d.winner !== null && wish[0] && wish[1]) { const seed = (Math.imul(d.seed, 48271) + 11) >>> 1; link.fresh(seed); begin(names[ME], names[1 - ME], seed, ME); }
 }
-const star = (n) => fused[n].at(-1) ?? decks[n].at(-1); // the monster a deck shows itself with
+const star = (n) => fused[n].findLast((c) => HEAD[c.slug]) ?? decks[n].at(-1); // the monster a deck shows itself with: its largest, or a fused one whose portrait is set (HEAD)
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
 function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
