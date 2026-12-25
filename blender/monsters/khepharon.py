@@ -6,7 +6,7 @@ from egypt import *
 
 m = Insect('khepharon', 'Khepharon, Pharaoh Beneath the Sand', deck='Egypt', role='boss', attribute='LIGHT', type='Insect', level=8, atk=3000, defense=2500, accent='#ffc63a', range='ranged',
            lore='They buried a king and sealed the door. What opened it again from the inside had kept the mask, the beard and the opinion that the sun belongs to it.')
-HD = A(0, -.62, 2.98); MK = 1.55
+HD = A(0, -.62, 2.84); MK = 1.40
 m.bone('root', (0, 0, 0), (0, 0, .4)); m.bone('body', (0, .50, 1.10), (0, .05, 1.90), 'root'); m.bone('chest', (0, .05, 1.90), (0, -.30, 2.50), 'body'); m.bone('head', (0, -.30, 2.50), HD + A(0, 0, .5), 'chest')
 bd = beast([ball((.86, .74, 1.02), 40, 28).rot(-24, 0, 0).move(0, .42, 1.22), ball((.74, .56, .56), 36, 24).move(0, -.02, 2.04), ball((.40, .36, .40), 24, 18).move(0, -.26, 2.42)], .055, 8, 9000)
 
@@ -28,10 +28,10 @@ m.add(bd.brush(torso), bones=['body', 'chest'], power=5)
 royal(m, HD, MK)
 
 # ---- horns that hold the sun
-hp = [(.24, -.48, 3.50), (.62, -.40, 3.62), (.84, -.40, 4.02), (.74, -.48, 4.46), (.52, -.54, 4.68)]
-hn = tube(hp, [.135, .125, .095, .060, .010], 22, 7, sharp=180); HL = hn.p0[:, 2].max()
+hp = [(.22, -.50, 3.28), (.62, -.38, 3.38), (.92, -.30, 3.78), (.90, -.34, 4.32), (.66, -.44, 4.74)]
+hn = tube(hp, [.12, .135, .11, .07, .006], 22, 7, sharp=180); HL = hn.p0[:, 2].max()
 m.add(hn.paint('#ffffff').use('bone').surface('smooth').brush(lambda t: (t.paint(t.ramp(t.z / HL, [(0, LAP0), (.45, LAP), (.62, GOLD1), (1, GOLD2)])), [ridge(t, t.z - q * HL, .05, .014) for q in (.12, .24, .52)])), 'head', mirror=True)
-SUNR = .43; SC = A(0, -.46, 4.08)
+SUNR = .43; SC = A(0, -.42, 3.90)
 m.bone('sun', SC, SC + A(0, 0, .3), 'head')
 sn = lathe([(0, -.085), (SUNR * .5, -.085), (SUNR * .84, -.085), (SUNR * .96, -.06), (SUNR, 0), (SUNR * .96, .06), (SUNR * .84, .085), (SUNR * .5, .085), (0, .085)], 48, 1, 180).rot(90, 0, 0)
 m.add(sn.use('bone').surface('smooth').brush(lambda t: sun(t, np.hypot(t.x, t.y), SUNR)).move(*SC), 'sun')
@@ -68,7 +68,14 @@ m.wing('wing', [(.36, .24, 2.40), (.88, .40, 2.90), (1.50, .62, 3.12), (2.05, .8
 # ---- legs: four carry him, two are raised to receive
 m.leg('b', [(.62, .10, 1.26), (1.30, -.42, 1.62), (1.52, -.72, .62), (1.62, -.92, .0)], (.165, .135, .100, .035), sides=16)
 m.leg('c', [(.62, .72, .92), (1.24, 1.20, 1.24), (1.50, 1.62, .50), (1.60, 1.84, .0)], (.170, .140, .100, .035), sides=16)
-m.leg('a', [(.60, -.24, 2.10), (1.12, -.66, 1.66), (1.06, -1.26, 2.02), (.94, -1.52, 2.34)], (.150, .125, .110, .030), parent='chest', plant=False, sides=16)
+m.leg('a', [(.62, -.20, 2.16), (1.22, -.42, 1.72), (1.28, -1.02, 2.00), (1.28, -1.24, 2.16)], (.165, .150, .135, .100), parent='chest', plant=False, sides=16)
+# his fore-legs end in the sickle blades of a king; over the shoulders three shells of armour on each side, a red stone on the breast
+sickle(m, [(1.29, -1.10, 2.04), (1.34, -1.34, 2.46), (1.30, -1.66, 2.82), (1.16, -2.08, 2.98), (.98, -2.52, 2.86)], [.13, .20, .22, .15, .006], (1, 0, .1), 'fa.L', mirror=True, thick=.085)
+for o_, d_, n_, L_, W_, b_, c_ in (((.40, -.12, 2.52), (1, .06, .42), (-.3, -.25, 1), 1.18, .84, 30, 24), ((.50, -.16, 2.34), (1, -.02, .02), (.1, -.35, 1), 1.02, .76, 34, 18), ((.52, -.20, 2.14), (1, -.10, -.42), (.5, -.45, .8), .84, .64, 30, 14)):
+    plate_(m, o_, d_, n_, L_, W_, 'chest', bend=b_, curl=c_, mirror=True, thick=.055, stone_=REDS if L_ > 1.1 else None)
+GEM = A(0, -.665, 1.80)
+m.add(lathe([(0, -.05), (.20, -.05), (.235, 0), (.215, .045), (.17, .05), (0, .02)], 30, 2, 180).aim(GEM, (0, -1, .28), UP).use('metal').surface('smooth').brush(lambda t: gold(t)), 'chest')
+facets(m, GEM + A(0, -.035, .01), (.165, .075, .165), 'chest', (CARN0, CARN, CARN2), 12, 6)
 
 # ---------------------------------------------------------------- effects
 for i in range(4):
@@ -86,7 +93,7 @@ for i in range(2):
 wings = lambda up=0, back=0: {**both('wing1', 0, -up, back), **both('wing2', 0, -up * .4, back * .4)}
 cases = lambda o, r=0: {**both('case1', r, 0, -o), **both('case2', 0, 0, -o * .3)}
 arms = lambda up, el, w=0: {**both('ua', -up, 0, w), **both('la', -el, 0, 0)}
-m.stance({'head': (6, 0, 6), 'chest': (0, 0, 3), **wings(46, -20), **cases(10)})
+m.stance({'head': (-6, 0, 8), 'chest': (4, 0, -4), 'ua.L': (-10, 0, 8), 'la.L': (-4, 0, 0), 'ua.R': (-26, 0, 6), 'la.R': (-14, 0, 0), **wings(46, -20), **cases(10)})
 m.clip('idle', 110, {0: {}, 55: {'body': dict(loc=(0, 0, .03)), 'chest': (-2, 0, -2), 'head': (2, 0, -9), **wings(5, 3), **cases(4), **arms(5, 4)}, 110: {}}, loop=True)
 ATT, HIT = 88, 48
 CALL = {'body': dict(loc=(0, .10, .10), rot=(-7, 0, 0)), 'chest': (-8, 0, 0), 'head': (4, 0, -6), **wings(10, 6), **cases(20, 8), **arms(34, 18, 16)}
@@ -122,4 +129,4 @@ m.clip('summon', SUM, merged({0: TOMB, 15: TOMB, 36: RISEN, 49: RISEN}, fx))
 grow(m, 1.2)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=12, yaw=18, pitch=3, zoom=1.0), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='attack', frame=12, yaw=24, pitch=-7, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)

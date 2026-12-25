@@ -25,7 +25,11 @@ def wrapped(t):                                                             # cr
 
 
 m.ringed(AP, [(.20, .20), (.37, .35), (.40, .38), (.36, .35), (.27, .26), (.16, .16), (.02, .02)], wrapped, ['body'] + ab, 32, 8, up=(1, 0, 0))
-m.visage((0, -.42, 2.62), .94, 'head', feel=0, w=1.06, jw=1.30, jl=.56, eb=1.18, es=1.18)
+m.helm((0, -.52, 2.62), .86, 'head', w=.86, ml=.86, drop=.42, horn=1.35, rise=.85, jaws=.75, crest=0, feel=0)
+linen_ = lambda t, v: t.paint(t.ramp(v, [(0, '#d9b47c'), (.6, LINEN), (1, '#fff8e8')]))
+for i, (a_, L_) in enumerate(((.62, .78), (1.20, .92), (1.80, .98), (2.42, .92))):          # a high collar of stiff linen leaves, dark behind the helm
+    d_ = A(sin(a_) * .95, -cos(a_) * .75, .72 - .10 * i)
+    plate_(m, A(sin(a_) * .20, -.24 - cos(a_) * .16, 2.36), d_, unit(A(sin(a_), -cos(a_), -.7)), L_, .50, 'body', bend=-26, curl=-14, field=lambda t, v: (linen_(t, v), lapis(dye(t, t.soft(t.y - .05)), .5 + 0 * t.y)), stone_=GREENS if i % 2 else REDS, mirror=True, thick=.030)
 # ---- feelers like two feathers of truth
 for sx in (1, -1):
     f = petal((sx * .14, -.46, 2.88), unit(A(sx * .55, -.12, 1)), unit(A(sx * .15, -1, .1)), 1.05, .30, 16, bud(18, .30, .25, .62), .030, .10, 14, curl=26)
@@ -35,6 +39,7 @@ for sx in (1, -1):
         t.paint(t.ramp(k, [(0, LAP), (.35, LAP2), (.75, TURQ), (1, TURQ2)]))
         f_ = ((t.z - np.abs(t.x) * 1.2) / .13) % 1; t.shade(.35, smoothstep(np.abs(f_ - .5), .30, .5), '#0a2a50')
         g = t.soft(.020 - np.abs(t.x)); gold(t, g); t.raise_(.008, g)
+    f.v = (f.v - A(sx * .14, -.46, 2.88)) @ np.array(Euler((-.75, 0, 0)).to_matrix()).T + A(sx * .12, -.34, 2.86)      # laid back like a crest
     m.add(f.paint('#ffffff').use('bone').surface('smooth').brush(plume), 'head')
 for k, q in (('a', [(.26, -.42, 2.06), (.56, -.76, 1.92), (.52, -.98, 1.56), (.44, -1.08, 1.32)]), ('b', [(.32, -.26, 1.74), (.66, -.58, 1.52), (.62, -.76, 1.10), (.52, -.84, .84)])):
     m.leg(k, q, (.085, .072, .056, .020), plant=False, sides=12, bandat=.4)
@@ -99,7 +104,7 @@ for i in range(2):
 spread = lambda up=0, back=0: {**both('wa1', 0, -up, back), **both('wa2', 0, -up * .3, back * .4), **both('wb1', 0, -up * .7, back), **both('wb2', 0, -up * .2, back * .4)}
 beat = lambda n, amp=10: [dict(bones=[w + d], axis='z', amp=amp * (1 if d == '.L' else -1), cycles=n, phase=p, lag=0) for w, p in (('wa1', 0), ('wb1', -.10)) for d in ('.L', '.R')]
 tail = dict(bones=ab, axis='x', amp=4, cycles=1, lag=.15)
-m.stance({'head': (-20, 0, 6), 'body': dict(rot=(30, 0, 3), loc=(0, .10, -.42)), **spread(-12, 6), ab[0]: (8, 0, 0)})
+m.stance({'head': (-20, 0, 6), 'body': dict(rot=(30, 0, 3), loc=(0, .10, -.42)), **spread(2, 8), ab[0]: (8, 0, 0)})
 m.clip('idle', 108, {0: {}, 54: {'body': dict(loc=(0, 0, .12), rot=(2, 0, -3)), 'head': (2, 0, -9)}, 108: {}}, wave=beat(2, 9) + [tail], loop=True)
 ATT, HIT = 84, 48
 OPEN = {'body': dict(loc=(0, .20, .45), rot=(-26, 0, 0)), 'head': (8, 0, -6), **spread(16, 14), ab[0]: (10, 0, 0)}
@@ -131,4 +136,4 @@ for i in range(3):
 m.clip('summon', SUM, merged({0: SHUT, 14: SHUT, 36: READ, 49: READ}, fx), wave=[tail])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=42, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=34, pitch=-4, zoom=1.14), ao=0 if '--draft' in sys.argv else .5)
