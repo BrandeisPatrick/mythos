@@ -24,12 +24,12 @@ behind, because that is where the own player stands. A chequered band across the
 | No. | Slug | Class | Level | ATK / DEF | Read from above | Its job |
 | --- | --- | --- | --- | --- | --- | --- |
 | 3 | kartouche | hover kart | 3 | 1400 / 1500 | two turbines held up as fists | boxes |
-| 14 | gravelope | rally leaper | 4 | 1700 / 1400 | ringed horns, deep chest, slim waist, four long legs with hooves of light | leaps |
+| 12 | gravelope | rally leaper | 4 | 1700 / 1400 | ringed horns, deep chest, slim waist, four long legs with hooves of light | leaps |
 | 7 | monopard | formula glider | 4 | 1900 / 800 | needle, two paws with claws of light, rosettes | slashes |
 | 5 | driftara | drift glider | 5 | 2200 / 1800 | two great rings that lean into the bend | whips with the tail |
 | 68 | quartermane | muscle flyer | 5 | 2300 / 1500 | mane of seven flame fins, one jet | bites |
 | 24 | endurion | endurance manta | 6 | 2300 / 2100 | broad beating wings, long tail | ranged: beams of light |
 | 96 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
-| 8 | torquebull | hot rod | 8 | 3100 / 1900 | horns, V8 hump, turbine haunches, wings of light | charges |
+| 1 | torquebull | hot rod | 8 | 3100 / 1900 | horns, V8 hump, turbine haunches, wings of light | charges |
 
 driftara and torquebull keep slug, name and card and replace the old human figures.
