@@ -165,4 +165,4 @@ A.play('summon', 64, {0: bud, 7: bud | {'*root': .56}, 24: bud | {'*root': 1.0, 
                       46: {'*root': 1.0, 'chest': (-8, 0, 0), 'head': (-12, 0, 0), 'hand.L': (.66, -.06, 1.52), 'hand.R': (-.66, -.06, 1.52)}, 64: {'*root': 1.}}, fxkeys=K)
 
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=27, yaw=26, pitch=2, zoom=1.6), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='summon', frame=40, yaw=26, pitch=4, zoom=1.12), ao_tint='#1d4a2a', ao=.45)
