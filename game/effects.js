@@ -35,6 +35,8 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 life 600',
   // Starship
   vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
+  // Racer
+  kartouche: 'come draw 1', gravelope: 'stand hard', monopard: 'hurt burn 300', driftara: 'stand double', quartermane: 'win grow 300', endurion: 'come burn 500', behemotor: 'stand aura 200', torquebull: 'main grow 600 life 600',
   // Egypt
   khepsol: 'stand hard', selkarth: 'flip kill 1800', akridos: 'come drop', mantepher: 'stand double', libelunet: 'flip draw 1', vespharia: 'hurt burn 300', papyrath: 'come draw 1', khepharon: 'main grow 500 life 500',
   // Norse

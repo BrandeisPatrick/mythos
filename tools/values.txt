@@ -112,3 +112,11 @@ steinbjorn 6 2400 2400
 himmelhorn 5 2200 1900
 verdorm 7 2700 2500
 drakhavn 8 3000 2600
+kartouche 3 1300 1500
+gravelope 4 1600 1600
+monopard 4 1900 800
+driftara 4 1700 1300
+quartermane 4 1800 1200
+endurion 5 2300 1900
+behemotor 6 2400 2600
+torquebull 8 3100 1900
