@@ -1,0 +1,57 @@
+{
+  "slug": "carcharion",
+  "name": "Carcharion, White Verdict",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Great White",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1800,
+  "accent": "#ff6a3a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "It circles a ship three times before it judges. No crew has ever asked what the fourth circle is for.",
+  "model": "carcharion.glb",
+  "art": "carcharion_art.png",
+  "tris": 28934,
+  "bones": 25,
+  "size": [
+    2.36,
+    4.06,
+    1.81
+  ],
+  "min": [
+    -1.21,
+    -1.75,
+    0.5
+  ],
+  "max": [
+    1.15,
+    2.3,
+    2.31
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
