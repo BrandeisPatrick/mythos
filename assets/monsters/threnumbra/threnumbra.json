@@ -13,22 +13,22 @@
   "lore": "He plays what she cannot forget, and she beats the time with her umbrella. The audience has been lying down since the second bar.",
   "model": "threnumbra.glb",
   "art": "threnumbra_art.png",
-  "tris": 50950,
-  "bones": 75,
+  "tris": 33859,
+  "bones": 72,
   "size": [
-    4.03,
-    2.92,
-    4.21
+    4.27,
+    3.07,
+    5.93
   ],
   "min": [
-    -2.01,
-    -1.56,
+    -2.33,
+    -1.39,
     0.0
   ],
   "max": [
-    2.01,
-    1.36,
-    4.21
+    1.94,
+    1.68,
+    5.93
   ],
   "clips": {
     "idle": {

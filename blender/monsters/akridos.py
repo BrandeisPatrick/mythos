@@ -30,11 +30,13 @@ def saddle(t):
 
 
 m.add(sd.use('bone').surface('smooth').brush(saddle).move(0, -.32, 1.0), 'body')
-m.visage((0, -.76, 1.02), .58, 'head', feel=1.0, w=.74, jw=.98, jl=1.38, es=.80, eb=.92)
-for k, q in (('a', [(.17, -.42, .84), (.52, -.72, .92), (.62, -.92, .42), (.66, -1.02, .0)]), ('b', [(.18, -.10, .80), (.60, -.06, .88), (.74, -.10, .40), (.80, -.16, .0)])):
+m.helm((0, -.74, 1.04), .72, 'head', w=.86, ml=.84, drop=.62, horn=1.15, rise=.62, jaws=0, crest=.26, gem=.95, feel=1.15, eye='#ffe9a0')
+for o_, d_, n_, L_, W_, b_ in (((.10, -.46, 1.28), (.62, .72, .42), (.1, -.4, 1), .74, .50, 26), ((.20, -.44, 1.12), (.95, .60, .05), (.6, -.3, .8), .60, .42, 26)):
+    plate_(m, o_, d_, n_, L_, W_, 'body', bend=b_, curl=22, mirror=True, thick=.032, stone_=REDS if L_ > .7 else None)
+for k, q in (('a', [(.17, -.42, .84), (.60, -.84, 1.02), (.86, -1.18, .46), (.98, -1.34, .0)]), ('b', [(.18, -.10, .80), (.72, .0, .98), (1.00, .06, .42), (1.12, .08, .0)])):
     m.leg(k, q, (.062, .054, .042, .016), sides=12, bandat=.45)
 # ---- the springing legs: a thigh like a club, painted with a feather pattern as real locusts wear it
-H = [(.20, .22, .82), (.50, .92, 1.42), (.62, 1.30, .56), (.68, 1.62, .0)]
+H = [(.20, .22, .82), (.62, .92, 1.46), (.82, 1.34, .56), (.90, 1.68, .0)]
 
 
 def spring(t):
@@ -59,6 +61,7 @@ for g in m.parts[-2:]:                                                       # s
     g.v = ax + (g.v - ax) * (1 + .95 * c)[:, None] if True else g.v
 
 
+sickle(m, [(.62, .96, 1.46), (.78, 1.22, 1.30), (.90, 1.44, 1.04), (.97, 1.56, .74)], [.03, .11, .09, .003], (1, .1, 0), 'lh.L', mirror=True, thick=.045, back=-1)
 # ---- the cases: papyrus with a column of signs, folded like a roof; under them two fans, shown only in flight
 def leafcase(t):
     e = np.minimum(np.minimum(t.v, t.end - t.v), np.minimum(t.u, t.WL - t.u))
@@ -88,7 +91,7 @@ fxbone(m, 'fx_sun'); m.add(sunring(.78, .15).move(0, 0, .5), 'fx_sun'); m.add(su
 shut = both('fan1', 0, 0, 0, scale=.02)
 fanned = lambda up=0, k=1.0: {**both('fan1', 0, -up, 0, scale=k), **both('fan2', 0, -up * .5, 0)}
 cases = lambda o, r=0: both('case1', r, 0, -o)
-m.stance({'head': (0, 0, 6), **shut})
+m.stance({'head': (-8, 0, 12), **shut})
 sway = dict(bones=ab, axis='x', amp=2, cycles=2, lag=.1)
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .025), rot=(-1.5, 0, 0)), 'head': (4, 0, -10)}, 90: {}}, wave=[sway], loop=True)
 ATT, HIT, D = 62, 29, 2.0
@@ -124,4 +127,4 @@ show(fx, 'fx_wave1', (20, .5, to((0, .2, .02))), (25, 1.6, to((0, .2, .02))), (3
 m.clip('summon', SUM, merged({0: DROP, 10: {**DROP, 'body': dict(loc=(0, .25, 1.1), rot=(-8, 0, 0)), **fanned(-14)}, 21: LOWD, 32: PROUD, 45: PROUD, 54: both('fan1', 0, 0, 0, scale=.05)}, fx), wave=[sway], ik={k + d: {0: 0, 14: 0, 20: 1} for k in 'abh' for d in ('.L', '.R')})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=21, yaw=46, pitch=8, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='attack', frame=21, yaw=42, pitch=-6, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)

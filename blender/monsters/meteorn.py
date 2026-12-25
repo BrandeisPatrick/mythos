@@ -11,7 +11,7 @@ U = m.U
 SH = m.P['shoulder'][2] / U
 
 
-m.armour(bulk=1.12, shoulder=1.16, white=True, sweep=1.25, core=1.5, helmet=dict(fin=.34, flare=1.5, horn=1.3, size=.90), hands=(135, 135), boots=1.12, fist=1.3)
+m.armour(bulk=1.12, shoulder=1.02, white=True, sweep=1.12, out=.34, core=1.5, helmet=dict(fin=.34, flare=1.5, horn=1.3, size=.90), hands=(135, 135), boots=1.12, fist=1.3)
 m.tails(2.75, 2.7, .85)
 
 # ---- two drop engines on the back, bells down
@@ -161,7 +161,7 @@ def grip(p, at, up, face=(0, -1, 0)):
 def rest(p, dz=0.):
     """The hammer raised in one fist, the other fist waiting."""
     own, m._clasp = m._clasp, None
-    grip(p, (-1.78, -.62, SH + .02 + dz), (-.46, .10, .88), (-.30, -.95, .0))
+    grip(p, (-2.02, -.60, SH + .02 + dz), (-.46, .10, .88), (-.30, -.95, .0))
     m.hold(p, 1, A(1.72, -.95, SH - 1.75 + dz) * U, (.35, -.75, .55), (-.8, .2, -.3), (1, .6, -.5))
     m._clasp = own
     return p
@@ -234,4 +234,4 @@ def born(a, f):
 
 m.play('summon', L, {0: CR, 26: CR, 42: UPR, 48: UPR, L: READY}, K, born, step=1)
 
-m.make(dict(clip='idle', frame=0, yaw=32, pitch=-7, zoom=1.12))
+m.make(dict(clip='idle', frame=0, yaw=30, pitch=-9, zoom=1.08))

@@ -134,10 +134,11 @@ m.along(sweep(neck, rn, -.05, neck.L, 44, 24, tail=.12).brush(skin(rn, neck.L, t
 m.along(sweep(tail, rt, 0, tail.L, 70, 20, nose=.10, tail=.04).brush(skin(rt, tail.L, turns=0, phase=PI, half=1.05, every=0.3, around=6)), 't')
 P, FH = neck.at(0.)
 F0 = np.array(FH)
-m.put_head(P, FH, 'body', K, horns=1.05, pale=True, crest='eight')
+m.put_head(P, FH, 'body', K, pale=True, wears='eight')
+lames(m, neck, rn, .14, 3, .30, name='n')
 blade(m, tail, tail.L - .08, 1.05, 't', flat=2)
 
-m.stance({'jaw': (9, 0, 0)})
+m.stance({'jaw': (0, 0, 0)})
 AT, AN, ATT = at, m.spines['n'][1], m.spines['t'][1]
 X = m.spines['s'][2] - C
 
@@ -165,7 +166,7 @@ def idle(f, L=100):
     x = f / L
     k = pose(x, .07, 0, (.03 * math.sin(TAU * x), 0, .03 * math.sin(TAU * x + 1)))
     k['body'] = dict(loc=(0, 0, .06 * math.sin(TAU * x - .7)), rot=(1.5 * math.sin(TAU * x), 0, 0))
-    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
     return k | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 12 * math.sin(TAU * x - 1.6))}
 
 

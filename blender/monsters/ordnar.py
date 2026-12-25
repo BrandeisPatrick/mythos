@@ -7,7 +7,8 @@ from decks.trooper import *
 m = Trooper('ordnar', 'Ordnar, Drum of the Long Barrage', '40', H=2.35, build='big', role='medium', level=5, atk=2300, defense=1700, range='ranged',
             lore='He carries nine hundred rounds on his back and counts them aloud. Nobody has ever heard him arrive at the last number.')
 U = m.U
-m.armour(bulk=1.0, shoulder=1.0, helmet=dict(flare=1.6), hands=(120, 120))
+m.armour(bulk=1.06, shoulder=1.12, sweep=.70, helmet=dict(flare=1.6, horn=.7, size=.86), hands=(120, 120), boots=1.1, fist=1.3)
+m.tails(2.4, 3.3, .55)
 SH = m.P['shoulder'][2] / U
 CY = m.P['chest'][2]
 
@@ -57,7 +58,7 @@ def recp(t):
     p = t.band(t.x, 0, .10 * U) * (t.y > 0); t.paint(YELLOW, p * t.band(t.z, .0 * U, .9 * U))
 
 
-rec.v = (rec.v - [0, 0, .28 * U]) * [1.45, 1, 1.45] + [0, 0, .42 * U]                    # thickened after the paint was laid out
+rec.v = (rec.v - [0, 0, .28 * U]) * [1.75, 1.05, 1.75] + [0, 0, .50 * U]                    # thickened after the paint was laid out
 m.gun(rec.use('bone'), recp)
 B0, B1 = 1.05 * U, 3.05 * U
 bar = barrel([(B0, .20 * U, .20 * U), (B0 + .10 * U, .25 * U, .25 * U), (B1 - .75 * U, .25 * U, .25 * U), (B1 - .70 * U, .18 * U, .18 * U), (B1 - .42 * U, .18 * U, .18 * U), (B1 - .38 * U, .33 * U, .28 * U, 0, 0, 3.6), (B1, .33 * U, .28 * U, 0, 0, 3.6)], 30, 2.0, 1, .03 * U, (0, 1)).move(0, 0, .30 * U)
@@ -80,7 +81,7 @@ def barp(t):
     inside(t)
 
 
-bar.v = (bar.v - [0, 0, .30 * U]) * [1.42, 1, 1.42] + [0, 0, .44 * U]
+bar.v = (bar.v - [0, 0, .30 * U]) * [1.85, 1.22, 1.85] + [0, .22 * 1.05 * U, .54 * U]
 m.gun(bar.use('metal'), barp)
 HA = .82 * U                                                                             # the bail handle on top, for the left hand
 m.gun(tube([(0, .02 * U, .70 * U), (0, -.12 * U, 1.04 * U), (0, -.45 * U, 1.10 * U), (0, -.95 * U, 1.10 * U), (0, -1.18 * U, 1.04 * U), (0, -1.28 * U, .60 * U)], .055 * U, 12, 5).paint(DARK).use('metal'))
@@ -106,8 +107,8 @@ w = smoothstep(belt.t, .12, .95)
 weigh(belt, chest=1 - w, hand_R=w)
 m.add(belt.use('metal').brush(beltp))
 
-MZ = (0, -(B1 + .03 * U), .44 * U)
-m.muzzle(MZ, .16, .46)
+MZ = (0, -(B1 * 1.22 - .20 * U), .54 * U)
+m.muzzle(MZ, .20, .55)
 for i in range(3):
     m.round_(f'slug{i}', .05, .55)
 m.dust(9, r=.15)
@@ -132,7 +133,7 @@ K = {}
 BRACE = aim(m.fight(1, .55, 1.15, 26, 10), (-.82, -.30, 3.72), (.10, -1, .0))
 KICK = aim(m.fight(1, .50, 1.15, 34, -2, (0, .10)), (-.90, .22, 3.86), (.10, -1, .10))
 SHOTS = (18, 27, 36); FLY = 7
-G = A(-.55 * U, -3.6 * U, 1.32)
+G = A(-.55 * U, -4.3 * U, 1.35)
 T = {0: READY, 13: BRACE}
 for i, f in enumerate(SHOTS):
     T[f] = BRACE; T[f + 3] = KICK; T[f + 8] = BRACE
@@ -159,4 +160,4 @@ S2 = aim(m.fight(1, .42, 1.0, 26, 12), (-.86, -.20, 3.72), (.22, -1, -.22))
 m.puff(K, 14, (.1, .0, 0), .7, 4, 14, first=0); m.puff(K, 28, (0, -.3, 0), .9, 5, 16, first=4)
 m.play('summon', 58, {0: UPR, 14: S1, 20: S1, 30: S2, 36: S2, 58: READY}, K, live, step=2)
 
-m.make(dict(clip='attack', frame=19, yaw=38, pitch=2, zoom=1.0))
+m.make(dict(clip='attack', frame=14, yaw=34, pitch=-7, zoom=1.12))

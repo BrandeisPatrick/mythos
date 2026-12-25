@@ -1,4 +1,4 @@
-"""Kondorath, Lord of the Thermals - the Andean condor of the Bird deck: two walls of feathers and a bare red head in a white ruff."""
+"""Kondorath, Lord of the Thermals - the Andean condor of the Bird deck: out of the dive, talons first, in the armour of the storm."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -11,45 +11,34 @@ m = Bird('kondorath', 'Kondorath, Lord of the Thermals', deck='Bird', attribute=
 
 sp = Spine([(1.02, 1.10), (.72, 1.26), (.28, 1.55), (-.10, 1.98), (-.34, 2.36), (-.56, 2.64), (-.78, 2.80), (-1.04, 2.80)])
 Z = lambda y, z: sp.near(y, z)
-m.sink, m.headsize = .34, 1.42
+m.sink, m.headsize, m.fine = .14, 1.42, False
 m.rig(sp, [('hips', 0), ('chest', Z(.24, 1.6)), ('neck1', Z(-.28, 2.26)), ('neck2', Z(-.46, 2.52)), ('head', Z(-.66, 2.72))],
       tail=[(0, .95, 1.12), (0, 1.38, .92), (0, 1.85, .72)],
       wing=[(.26, .02, 2.12), (.90, .12, 2.12), (1.62, -.08, 2.12), (2.17, -.27, 2.12)],
-      leg=[(.30, .22, 1.30), (.37, .42, .90), (.40, .10, .54)], jaw=[(0, -.98, 2.72), (0, -1.36, 2.70)])
+      leg=[(.30, .22, 1.30), (.37, .44, .80), (.40, .12, .34)], jaw=[(0, -.98, 2.72), (0, -1.36, 2.70)])
 m.fold.update(R1=(10, -40, 40), R2=(0, 0, 38), R3=64, scale=.6, loc=(0, .16, .04))
-m.ready = {'open': 1, 'flap.L': 40, 'flap.R': 22, 'flap': 30, 'sweep': 16, 'twist': 50, 'cup': 64, 'pitch': 15, 'neck': 34, 'head': -30, 'z': -.04, 'fy.L': -.26, 'fy.R': .10,
-           'necky': 6}                                                         # hunched, the wings a cloak around it, one higher than the other
+m.ready = {'open': 1, 'flap.L': 42, 'flap.R': 27, 'flap': 34, 'sweep': 2, 'twist': 34, 'cup': 34, 'pitch': -8, 'neck': 44, 'head': -34, 'necky': 5, 'air': 1, 'z': .34, 'y': .15,
+           'fy.L': -1.02, 'fx.L': .24, 'fz.L': .30, 'frot.L': -44, 'toes.L': -18, 'fy.R': -.62, 'fz.R': .10, 'frot.R': -22, 'toes.R': -10, 'tail': 16, 'fan': 1.7}       # out of the dive, talons first
 m.lag = 2.8
 
 # ---- body
 trunk = tube([(0, 1.12, 1.05), (0, .86, 1.18), (0, .46, 1.42), (0, .08, 1.76), (0, -.18, 2.10), (0, -.32, 2.32)],
-             [(.16, .12), (.38, .30), (.58, .53), (.66, .60), (.54, .48), (.33, .30)], 30, 6)
+             [(.13, .10), (.29, .23), (.47, .42), (.64, .57), (.58, .51), (.34, .31)], 30, 6)
 neck = tube([(0, -.26, 2.24), (0, -.44, 2.50), (0, -.62, 2.69), (0, -.74, 2.77)], [.24, .175, .15, .145], 22, 6)
 skull = tube([(0, -.58, 2.74), (0, -.72, 2.80), (0, -.90, 2.81), (0, -1.06, 2.78)], [(.09, .09), (.155, .15), (.15, .14), (.10, .10)], 24, 6)
-comb = tube([(0, -.68, 2.93), (0, -.82, 3.01), (0, -.98, 3.00), (0, -1.12, 2.93), (0, -1.20, 2.84)], [(.025, .03), (.045, .085), (.045, .10), (.04, .075), (.03, .03)], 16, 6)
-brow = [tube([(q * .06, -1.05, 2.86), (q * .13, -.95, 2.895), (q * .15, -.80, 2.88)], [.02, .034, .016], 10, 5) for q in (1, -1)]
-wattle = tube([(0, -1.02, 2.68), (0, -.92, 2.60), (0, -.76, 2.55), (0, -.60, 2.50)], [(.02, .03), (.032, .07), (.032, .075), (.03, .03)], 14, 6)
 
 
 def coat_(t, s, a, g):
-    y, z, x = t.wy, t.wz, np.abs(t.wx)
-    bare = S(s, Z(-.30, 2.30), Z(-.34, 2.36)).astype(np.float32)
-    t.paint(t.ramp(s, [(Z(-.34, 2.36), '#f0a48e'), (Z(-.56, 2.64), '#d8685e'), (Z(-.78, 2.80), COMB), (sp.long, '#a82c3e')]), bare)
-    # folds of the bare neck: soft rings that wander, and wrinkles behind the eye
-    k = np.abs(((s + .022 * np.cos(np.radians(a) * 3) + t.noise(.2, 3, 1) * .012) / .062) % 1 - .5) * 2
-    fold = S(k, .62, .95) * bare * (1 - S(s, Z(-.62, 2.70), Z(-.74, 2.78)))
-    t.shade(.55, fold, WINE).raise_(-.010, fold).light(.22, (1 - S(k, 0, .4)) * bare * S(t.n[:, 2], -.2, .7), '#ffe0c8')
-    up = t.soft(z - 2.905 - .02 * (np.abs(y + .95) > .2), .012) * bare * S(.09 - x, 0, .03)
-    t.paint(t.ramp(z, [(2.88, WINE), (3.05, '#e8606a')]), up)
-    c, rim, tone = t.cells(.05, 6)
-    t.shade(.35, (1 - S(rim, .03, .16)) * np.maximum(up, bare * S(-y, 1.0, 1.1) * .4), WINE).raise_(.005, S(rim, .03, .3) * up)
-    dark = t.shape([(-1.10, 2.86), (-.94, 2.885), (-.80, 2.87), (-.68, 2.80), (-.80, 2.765), (-.96, 2.77), (-1.10, 2.79)], 'side', soft=.012) * bare
-    t.shade(.65, dark, '#3a1030')
+    """No bare skin: the face lies in shadow behind the helm, wine-dark; short lance feathers climb the neck out of the ruff."""
+    neck_ = S(s, Z(-.30, 2.30), Z(-.36, 2.40)).astype(np.float32)
+    k = tiles(np.radians(a) * .17 * np.sign(t.wx) + 3, s, .085, 2.0, 1.45)
+    t.paint(t.ramp(s, [(Z(-.34, 2.36), '#b02c3c'), (Z(-.56, 2.64), '#6d1626'), (Z(-.78, 2.80), '#2a0c18'), (sp.long, '#160810')]), neck_)
+    t.shade(.6, neck_ * (1 - S(np.where(k['on'], 1, -k['d']), 0, .014)), '#1a0610').light(.30, neck_ * S(k['y'], .6, 1) * (1 - S(s, Z(-.6, 2.68), Z(-.75, 2.79))), '#ff9a80').raise_(.006, neck_ * k['y'])
 
 
-body = coat(sp, [(0, '#0c2038'), (.6, NAVY), (1.2, '#1d5288'), (1.7, '#17467a')], [(0, '#0c2038'), (.6, '#123256'), (1.2, NAVY), (1.6, '#1d5288')], 105, size=.15,
-            show=lambda s, a: .35 + .65 * S(s, .7, 1.2), after=coat_)
-m.trunk([trunk, neck, skull, comb, wattle, *brow], body, voxel=.025, tris=16000, blend=.16, smooth=5)
+body = coat(sp, [(0, '#0c2038'), (.6, NAVY), (1.2, '#1d5288'), (1.7, '#17467a')], [(0, '#0c2038'), (.6, '#123256'), (1.2, NAVY), (1.6, '#1d5288')], 105, size=.17, long=2.0, point=1.45, group=.6,
+            show=lambda s, a: .30 + .70 * S(s, .7, 1.2), after=coat_)
+m.trunk([trunk, neck, skull], body, voxel=.025, tris=11000, blend=.16, smooth=5)
 
 # ---- the ruff: a thick soft wreath of down, open at the throat
 R = []
@@ -57,7 +46,7 @@ for a in np.linspace(26, 334, 26):
     q = math.radians(a)                                                        # 0 = throat
     R.append((math.sin(q) * .41, -.25 - math.cos(q) * .27, 2.33 - math.cos(q) * .20))
 thick = [(.125 + .095 * math.sin(math.radians(a) / 2)) * (1 if 20 < a < 340 else .75) * (1.13 if i % 2 else .87) for i, a in enumerate( np.linspace(12, 348, 26))]
-ruff = tube(R, thick, 20, 4, sharp=180)
+ruff = tube(R, thick, 16, 3, sharp=180)
 
 
 def down(t):
@@ -84,15 +73,14 @@ def nostril(t, v):
     t.shade(.5, t.line([(-1.215, 2.86), (-1.225, 2.78), (-1.205, 2.70)], .012, 'side'), '#5a3a28')
 
 
-m.add(up.use('bone').surface('smooth').brush(horn_paint([(0, WINE), (.14, '#4a2634'), (.22, '#5c4038'), (.27, '#f3e2bc'), (.42, '#fff2d2'), (.6, '#dcb878')], after=nostril)), 'head')
+m.add(up.use('bone').surface('smooth').brush(horn_paint([(0, WINE), (.14, '#4a2634'), (.22, '#5c4038'), (.27, '#e9d3a4'), (.42, '#fff2d2'), (.6, '#c89a54')], after=nostril)), 'head')
 m.add(lo.use('bone').surface('smooth').brush(horn_paint([(0, WINE), (.16, '#8a5a44'), (.3, '#f0dcb0')])), 'jaw')
-ax = (.88, -.46, .08)
-m.eyes((.122, -.945, 2.835), .050, ax, eye_paint(('#d8a24a', '#7a3c1c'), ax, pupil=.36, wide=.64), flat=.7)
+m.add(slit((.134, -.930, 2.816), (.90, -.42, .02), .066, .026, 24), 'head', mirror=True)
 
 # ---- wings: white mirrors on the arm, seven fingers
 N, A = 18, 10
 b_, a_, l_ = plan(N, A, 1.36, .55, .86, 1.62, last=80, wrist=14, mid=46, end=.86)
-w = Quills(N, b_, a_, l_, thick=[(0, .10), (A, .075), (N, .03)], notch=[(0, .05), (A, .07), (N, .06)], camber=.10, arch=.05, cols=5,
+w = Quills(N, b_, a_, l_, thick=[(0, .10), (A, .075), (N, .03)], notch=[(0, .05), (A, .07), (N, .06)], camber=.10, arch=.05, cols=4, rows=9,
            keep=[(0, 1), (10.4, 1), (11.6, .72), (13, .60), (N, .55)])
 
 
@@ -109,6 +97,20 @@ def thunder(t, q, v, m_, T):
         t.paint(t.ramp(lit, [(0, '#1c3f68'), (.45, '#5b93c2'), (.8, '#cfe4f3'), (1, WHITE)]), c * up).raise_(.006, c * up)
 
 
+def bolts(t, q, v, m_, T):
+    """Lightning runs out along the shafts of the finger quills: a kinked white-gold core in a pale blue glow, on both sides."""
+    i = np.floor(q)
+    j = np.abs(((v * 9 + i * .37) % 1) - .5) * 4 - 1                            # the kinks
+    x = ((q % 1) - .60 + .085 * j * S(v, .3, .5)) * w.width(q, v)
+    k = S(q, 9.6, 10.4) * S(v, .24, .40) * (1 - S(v, .90, .98))
+    t.light(.75, k * S(.060 - np.abs(x), 0, .055), '#4fb8ff').paint('#fff3c0', k * t.soft(.0125 * (1.25 - .7 * v) - np.abs(x), .003))
+
+
+def over_(t, q, v, m_, T):
+    thunder(t, q, v, m_, T)
+    bolts(t, q, v, m_, T)
+
+
 def mirror(t, q, v, m_, T):                                                    # the white field of the arm quills, each with a dark tip
     k = (1 - S(q, 8.8, 9.6)) * T * (1 - S(v, .74, .80))
     t.paint(t.ramp(v, [(.3, '#cfe6f5'), (.6, WHITE)]), k * S(np.abs(q % 1 - .5), .5, .40))
@@ -117,8 +119,38 @@ def mirror(t, q, v, m_, T):                                                    #
 paint = quill_paint(w, [(0, '#0c2038'), (.45, NAVY), (.8, '#123a66'), (1, '#0a1a30')], [(0, '#a9cbe4'), (.3, '#5a8fbc'), (.65, '#1f4f80'), (1, '#0c2038')], tip=('#0e2648', .8), bars=mirror,
                     rows=[dict(end=[(0, .56), (A, .47), (N, .30)], c=[(0, NAVY), (1, '#2a78ba')], u=[(0, '#dcecf7')]),
                           dict(end=[(0, .36), (A, .30), (N, .20)], per=1.5, c=[(0, '#0c2038'), (.6, NAVY), (1, '#1f6fb2')], u=[(0, '#8fb8d8')])],
-                    sign=(5.0, 6.0, 0), size=.11, barbs=1.1, over=thunder)
+                    sign=(5.0, 6.0, 0), size=.11, barbs=1.1, over=over_)
 m.wings(w, 5, A, paint, fingers=[(i, dict(wide=.235, start=.34, lift=.012 * (i - 11), slim=.52)) for i in range(11, N)])
+
+# ---- the armour of the storm
+helm = shell([(0, -1.13, 2.775), (0, -1.00, 2.80), (0, -.84, 2.81), (0, -.68, 2.77), (0, -.52, 2.66)], [(.100, .100), (.150, .150), (.186, .186), (.182, .178), (.165, .150)],
+             [42, 62, 82, 104, 70], thick=.028, vee=(-.05, .38), ridge=.12, rim=.015, nu=14, nv=16, steel=STORM)
+m.add(helm, 'head')
+m.add(spike([(0, -1.10, 2.87), (0, -.96, 2.985), (0, -.72, 3.05), (0, -.36, 3.04), (0, .06, 2.93)], [(.016, .03), (.026, .062), (.026, .078), (.018, .055), (.002, .004)], [(0, WINE), (.4, '#b02c3c'), (1, '#ff8a70')], sides=12), 'head')
+m.add(spike([(.150, -.80, 2.86), (.225, -.62, 2.95), (.285, -.34, 3.00), (.275, -.04, 2.94), (.215, .20, 2.80)], [.044, .043, .035, .021, .003], [(0, '#22354c'), (.45, '#7f9ab2'), (1, '#fff2d2')]), 'head', mirror=True)
+chest = shell([(0, -.36, 2.18), (0, -.22, 1.98), (0, -.02, 1.76), (0, .20, 1.56), (0, .42, 1.42)], [(.44, .36), (.60, .52), (.675, .600), (.625, .555), (.53, .47)], [60, 74, 66, 40, 10],
+              centre=180, thick=.045, vee=(-.10, .30), ridge=.05, rim=.040, feather=.165, nu=18, nv=16, steel=STORM)
+m.add(m.along(chest, .16))
+for g in core(chest.spot(0, .27)[0] + chest.spot(0, .27)[1] * .012, chest.spot(0, .27)[1], .115):
+    m.add(m.along(g, .16))
+# two collars of steel close the throat
+m.add(shell([(0, -.37, 2.42), (0, -.47, 2.555), (0, -.57, 2.66)], [(.215, .205), (.200, .190), (.185, .178)], [92, 84, 66], centre=180, up=(0, .7, .7), thick=.028, vee=(-.10, .34), ridge=.10, rim=.018, steel=STORM), 'neck2')
+# shoulder and wrist of the wing; from the wrist grows a talon
+m.add(shell([(.16, -.05, 2.10), (.44, .02, 2.16), (.74, .08, 2.15), (.98, .10, 2.10)], [(.22, .13), (.33, .19), (.29, .15), (.16, .08)], [80, 88, 84, 60], thick=.035, vee=(.0, .30), ridge=.10, rim=.030, feather=.14, steel=STORM), 'wing1.L', mirror=True)
+m.add(shell([(1.22, .02, 2.10), (1.50, -.03, 2.125), (1.80, -.13, 2.11), (2.02, -.21, 2.08)], [(.13, .08), (.19, .11), (.16, .09), (.08, .05)], [70, 86, 80, 50], thick=.028, vee=(.18, .24), ridge=.10, rim=.022, steel=STORM), 'wing2.L', mirror=True)
+m.add(spike([(1.62, -.17, 2.12), (1.64, -.36, 2.16), (1.74, -.54, 2.15), (1.90, -.62, 2.08)], [.060, .052, .034, .003], [(0, '#3c4f68'), (.5, '#8aa3b8'), (1, '#fff2d2')]), 'wing2.L', mirror=True)
+# greaves
+m.add(shell([(.372, .425, .82), (.385, .31, .66), (.395, .19, .47)], [(.150, .150), (.142, .142), (.150, .150)], [80, 74, 84], up=(0, -1, .6), thick=.028, vee=(.28, .12), ridge=.16, rim=.022, steel=STORM), 'leg2.L', mirror=True)
+# the mantle: long pointed plumes from the ruff down the back
+capes = m.chain('mantle', [(0, .12, 2.46), (0, .62, 2.10), (0, 1.25, 1.62)], 'chest')
+C = 11
+mt = Quills(C, [(0, -.34, -.10), (C / 2, 0, .10), (C, .34, -.10)], [(0, -44), (C / 2, 0), (C, 44)], [(0, .98), (2, 1.22), (C / 2, 1.42), (C - 2, 1.22), (C, .98)], thick=.035, notch=.20, camber=.10, arch=.16, cols=4, rows=9, power=1.7)
+g = mt.sheet().use('hair').surface('smooth').brush(quill_paint(mt, [(0, WHITE), (.45, '#dcecf7'), (.75, '#6db4e4'), (1, '#1f6fb2')], [(0, '#8fb8d8'), (1, NAVY)], tip=(NAVY, .90),
+                                                               rows=[dict(end=.42, c=[(0, '#bcdcf2'), (1, WHITE)]), dict(end=.22, c=[(0, '#dcecf7'), (1, WHITE)])], size=.12, edge='#ffffff'))
+g.rot(-37).move(0, .02, 2.60)
+y = g.v[:, 1]
+g.w = ('own', ['chest', *capes], np.stack([1 - S(y, .15, .35), S(y, .15, .35) * (1 - S(y, .50, .95)), S(y, .50, .95)]))
+m.add(g)
 
 # ---- tail
 tl = Quills(9, [(0, -.24, 0), (9, .24, 0)], [(0, -20), (9, 20)], [(0, .82), (4.5, .98), (9, .82)], thick=.035, notch=.07, camber=.06, cols=6, rows=9)
@@ -130,17 +162,17 @@ g.w = ('own', ['hips', 'tail1', 'tail2'], np.stack([1 - S(y, .94, 1.12), S(y, .9
 m.add(g)
 
 # ---- legs
-thigh = tube([(.27, .08, 1.56), (.33, .22, 1.28), (.365, .37, 1.02), (.37, .42, .86)], [(.33, .36), (.31, .33), (.21, .22), (.12, .12)], 22, 7, sharp=180)
+thigh = tube([(.27, .08, 1.56), (.33, .22, 1.28), (.365, .38, .96), (.37, .44, .78)], [(.33, .36), (.31, .33), (.21, .22), (.12, .12)], 22, 7, sharp=180)
 
 
 def breeches(t):
-    g_ = tiles(t.around(), t.z, .14, 1.6)
+    g_ = tiles(t.around(), t.z, .16, 2.2, 1.45)
     t.paint(t.ramp(t.wz, [(.75, '#0c2038'), (1.0, '#123256'), (1.5, NAVY)])).shade(.4, t.hollow, NAVY)
     t.shade(.5, 1 - S(np.where(g_['on'], 1, -g_['d']), 0, .022), INK).light(.2, S(g_['y'], .6, 1), '#a5d8f8').raise_(.006, g_['y'])
 
 
 m.add(thigh.use('hair').surface('smooth').brush(breeches), bones=['hips', 'leg1.L'], power=3, mirror=True)
-m.feet(toe=.50, r=.105, leg=(.112, .104), claw=.42, paint='#c9d6e2', dark='#3c5670', scute=.10, horn='#182130')
+m.feet(toe=.50, r=.105, leg=(.112, .104), claw=.74, paint='#5d7690', dark='#14253a', scute=.10, horn='#10151f')
 
 # ---- effects: three crescents of air that roll out over the ground, a ring of dust
 for i, (r, c, al) in enumerate(((1.35, WHITE, .75), (1.75, SKY, .7), (2.15, '#a5d8f8', .5))):
@@ -154,24 +186,24 @@ for sd, sg in (('.L', 1), ('.R', -1)):
 m.bone('fx_ring', (0, 0, .03), (0, 0, .5), 'root')
 m.add(ripple(1.7, .25, WHITE, .6) + ripple(2.3, .2, SKY, .5), 'fx_ring')
 
-m.tuckway = (0, .5, .30)
+m.tuckway = (0, .35, .25)
 m.settle = True
 gusts = [fly(f'fx_gust{i}', (31 + i * 3, 56 + i * 3), y={31 + i * 3: 0, 56 + i * 3: -5.2 + i * .5}, grow={31 + i * 3: .3, 40 + i * 3: 1, 50 + i * 3: 1.25, 56 + i * 3: 0}) for i in range(3)]
-m.act('idle', 110, {'heady': {20: 0, 32: 22, 52: 22, 66: -12, 84: -12, 98: 0}, 'necky': {20: 0, 34: 12, 54: 12, 68: -8, 84: -8, 100: 0}, 'head': {38: 0, 46: 6, 56: 0}},
-      loop=True, wave={'chest': (1.6, 2, 0), 'neck': (2, 1, .1), 'z': (.018, 2, .25), 'flap': (4, 1, 0), 'cup': (4, 1, .2), 'sweep': (2, 2, .1), 'tail': (2.5, 1, .3)})
+m.act('idle', 120, {'heady': {20: 0, 32: 22, 52: 22, 66: -12, 84: -12, 98: 0}, 'necky': {20: 0, 34: 12, 54: 12, 68: -8, 84: -8, 100: 0}, 'head': {38: 0, 46: 6, 56: 0}},
+      loop=True, wave={'chest': (1.6, 2, 0), 'neck': (2, 1, .1), 'z': (.055, 2, .30), 'flap': (10, 2, 0), 'cup': (9, 2, -.18), 'sweep': (2, 2, .1), 'tail': (2.5, 1, .3)})
 m.act('attack', 84, {
-    'z': {12: -.22, 22: .16, 27: .20, 34: -.20, 44: -.10, 60: 0}, 'y': {12: .16, 24: .22, 34: -.30, 46: -.22, 64: 0}, 'pitch': {12: 12, 24: -26, 28: -27, 35: 18, 46: 10, 64: 0},
+    'z': {12: .10, 22: .75, 27: .80, 34: .16, 44: .20, 62: None}, 'y': {12: .16, 24: .22, 34: -.30, 46: -.22, 64: 0}, 'pitch': {12: 12, 24: -26, 28: -27, 35: 18, 46: 10, 64: 0},
     'neck': {12: 16, 24: -8, 35: 6, 46: 0, 64: 0}, 'head': {12: 0, 24: 18, 35: -10, 48: -6, 64: 0}, 'jaw': {14: 0, 24: 14, 34: 22, 46: 6, 56: 0},
     'flap': {12: -16, 24: 66, 28: 68, 35: -30, 42: -34, 54: 14, 68: None}, 'sweep': {12: 26, 24: 10, 34: -34, 42: -36, 54: 10, 68: None}, 'twist': {12: 10, 24: 34, 33: 66, 42: 60, 56: 30, 68: None}, 'cup': {12: 34, 24: -6, 33: 6, 42: 34, 56: 24, 68: None},
     'fan': {12: 1, 24: 1.7, 42: 1.7, 62: 1}, 'tail': {12: -6, 24: 22, 35: -14, 46: 0, 62: 0}},
     fx=[dict(bone='fx_tip.L', start=22, peak=33, hold=38, end=50), dict(bone='fx_tip.R', start=22, peak=33, hold=38, end=50)], bones=together(*gusts), hit=44)
-m.act('defend', 72, {'hug': {4: 0, 15: 1, 52: 1, 66: 0}, 'z': {14: -.24, 21: -.30, 52: -.24, 66: 0}, 'y': {14: .06, 20: .24, 28: .12, 52: .10, 66: 0}, 'pitch': {14: 8, 20: -4, 28: 5, 52: 5, 66: 0},
+m.act('defend', 72, {'hug': {4: 0, 15: 1, 52: 1, 66: 0}, 'air': {4: 1, 13: .001, 52: .001, 64: 1}, 'fy': {13: .001, 52: .001}, 'fz': {13: .001, 52: .001}, 'frot': {13: .001, 52: .001}, 'toes': {13: .001, 52: .001}, 'z': {14: -.24, 21: -.30, 52: -.24, 66: None}, 'y': {14: .06, 20: .24, 28: .12, 52: .10, 66: None}, 'pitch': {14: 8, 20: -4, 28: 5, 52: 5, 66: 0},
                      'neck': {15: 14, 52: 14, 66: 0}, 'head': {15: -6, 52: -6, 66: 0}, 'tail': {15: 10, 52: 10, 66: 0}, 'fan': {15: 1.5, 52: 1.5, 66: 1}}, guard=(15, 52))
 m.act('summon', 66, {
-    'z': {0: 2.3, 14: 1.3, 26: .4, 34: -.30, 46: .05, 58: 0}, 'y': {0: 2.0, 14: .9, 28: .08, 34: 0}, 'pitch': {0: 16, 12: -12, 26: -26, 35: 12, 48: -4, 60: 0}, 'neck': {0: 0, 24: 18, 36: 12, 48: -14, 62: 0},
+    'z': {0: 2.6, 14: 1.6, 26: .75, 34: .12, 46: .46, 58: None}, 'y': {0: 2.0, 14: .9, 28: .08, 34: 0}, 'pitch': {0: 16, 12: -12, 26: -26, 35: 12, 48: -4, 60: 0}, 'neck': {0: 0, 24: 18, 36: 12, 48: -14, 62: 0},
     'head': {24: 14, 36: 0, 48: 8, 62: 0}, 'jaw': {40: 0, 48: 24, 56: 0}, 'open': {0: 1}, 'flap': {0: 30, 9: -26, 18: 54, 26: -16, 34: 46, 46: 56, 62: None}, 'sweep': {0: 6, 26: -10, 44: 0, 62: None},
     'twist': {0: 0, 14: 18, 26: 40, 44: 34, 62: None}, 'cup': {0: 4, 44: -4, 62: None}, 'fan': {0: 1.5, 26: 2, 46: 1.5, 60: 1}, 'tail': {0: 6, 24: 28, 40: -8, 56: 0},
-    'air': {0: 1, 23: 1, 31: 0}, 'tuck': {0: .9, 14: .6, 28: 0}, 'toes': {0: 40, 20: -25, 34: 0}}, fx=[dict(bone='fx_ring', start=32, peak=44, hold=46, end=60, scale=1.25)])
+    'air': {0: 1, 23: 1, 31: 0}, 'tuck': {0: .9, 14: .6, 28: 0}, 'toes': {0: 40, 20: -25, 34: None}}, fx=[dict(bone='fx_ring', start=32, peak=44, hold=46, end=60, scale=1.25)])
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_tint=NAVY, ao_dist=.8, card=dict(clip='idle', frame=0, yaw=20, pitch=-12, zoom=1.05), soft=1)
+    m.finish(ao=.35, ao_tint=NAVY, ao_dist=.8, card=dict(clip='idle', frame=0, yaw=40, pitch=-6, zoom=1.12), soft=1)
