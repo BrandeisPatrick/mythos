@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { surface, surfaceKey, work, loadDetail } from '../game/surface.js';
+import { surface, surfaceKey, work, broad, loadDetail } from '../game/surface.js';
 
 // The same surfaces as in the game (game/surface.js), in even light.
-const light = { uKey: { value: new THREE.Color(1, 0.98, 0.95) }, uShade: { value: new THREE.Color(0.4, 0.4, 0.54) } };
+const light = { uLit: { value: new THREE.Color(1, 0.98, 0.95) }, uDusk: { value: new THREE.Color(0.9, 0.9, 1) }, uBack: { value: new THREE.Color(0.94, 0.97, 1) }, uEven: { value: 1 }, uWhite: { value: 0.75 } };
 function cel(kind, src, o, slug, tall) {
   const m = surface(kind, src, o.geometry), q = o.skeleton?.boneInverses[0]?.elements;
   if (src.map) src.map.anisotropy = 8;
@@ -58,7 +58,7 @@ function softNormals(g) {
 
 export async function loadMonster(url, info) {
   const [gltf] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url), loadDetail()]);
-  const size = Math.max(...info.size), meshes = [];
+  broad(gltf.scene); const size = Math.max(...info.size), meshes = [];
   gltf.scene.traverse((o) => o.isMesh && meshes.push(o));
   const root = new THREE.Group();
   root.add(gltf.scene);

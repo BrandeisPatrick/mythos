@@ -57,6 +57,8 @@ Phone held sideways, 844x390 at 3 dots per point, arena, Dragon against Fish. Co
 | | dots drawn into | 7.8M | 1.5M | 7.8M | 9.7M |
 | | buffers | 37 MB | 15 MB | 37 MB | 37 MB |
 
+The drawn look (two tones, ink) keeps to the same budgets: with ten monsters 750k triangles on the middle tier and 502k on the weak one. The ink and the shadows at the size of the table use a third, still lighter body, made in memory by `broad()` in `game/surface.js`; with eight or more monsters a weak phone leaves the ink away on the table.
+
 Not in the table: at rest a phone draws 30 (weak: 20) pictures a second instead of 60, and a new shadow only for every second one.
 
 Loading over 1.6 Mbit/s and 150 ms with the processor slowed down four times: 0.8 MB before the first tap, before and after; 4.5 MB before, 3.8 MB now until the first monster stands on its ground (22 s and 19 s in one run each, on a computer).
