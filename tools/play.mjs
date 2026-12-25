@@ -43,10 +43,13 @@ try {
         const act = await p.evaluate(() => {
           const q = (x) => document.querySelector(x), go = (e, n) => { e.click(); return n; }, btn = (t) => [...document.querySelectorAll('#acts button')].find((x) => x.dataset.act === t);
           const own = [...document.querySelectorAll('#f0 button')], aim = [...document.querySelectorAll('#f1 .aim')];
+          const give = document.querySelector('#hand .give:not([aria-pressed=true])'); if (give) return go(give, 'give'); // paid with a card, or more than six in the hand
+          const hit = !btn('Attack') && document.querySelector('#acts [data-act=Back]') && document.querySelector('#f1 .aim,#b1 .aim,.beside.aim'); if (hit) return go(hit, 'hit');
           if (own.some((x) => x.classList.contains('aim'))) return go(own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'), 'choose');
           if (btn('Summon')) return go(btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon'), 'summon');
           if (btn('Fuse')) return go(btn('Fuse'), 'fuse');
           if (btn('Play')) return go(btn('Play'), 'play');
+          if (btn('Power')) return go(btn('Power'), 'power');
           if (btn('Set')) return go(btn('Set'), 'set');
           const hand = [...document.querySelectorAll('#hand button:not(.no)')];
           if (game.d.phase === 'main' && hand.length) return go(hand.at(-1), 'hand');
