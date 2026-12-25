@@ -95,6 +95,8 @@ def bow(x0, y0, x1, y1, h, n=48):  # straight sides, a flat bow h high on top
     w = (x1 - x0) / 2; r = (w * w + h * h) / (2 * h); a = math.asin(min(1, w / r)); return [(x0, y0), (x1, y0)] + [((x0 + x1) / 2 + r * math.sin(t), y1 - r + r * math.cos(t)) for t in np.linspace(a, -a, n)]
 def spire(x0, y0, x1, y1, h, n=24):  # a pointed arch
     w = (x1 - x0) / 2; r = (w * w + h * h) / (2 * w); a = math.asin(min(1, h / r)); right = [(x1 - r + r * math.cos(t), y1 - h + r * math.sin(t)) for t in np.linspace(0, a, n)]; return [(x0, y0), (x1, y0)] + right + [(x0 + x1 - p, q) for p, q in right[-2::-1]]
+def ticket(x0, y0, x1, y1, a, n=9):  # corners bitten out in a quarter circle
+    q = lambda cx, cy, t: [(cx + a * math.cos(s), cy + a * math.sin(s)) for s in np.linspace(t + 1, t, n) * TAU / 4]; return q(x1, y1, 2) + q(x0, y1, 3) + q(x0, y0, 0) + q(x1, y0, 1)
 def cut(x0, y0, x1, y1, a, b=None):  # corners cut off: a above, b below
     b = a if b is None else b; return [(x0 + b, y0), (x1 - b, y0), (x1, y0 + b), (x1, y1 - a), (x1 - a, y1), (x0 + a, y1), (x0, y1 - a), (x0, y0 + b)]
 def soft(x0, y0, x1, y1, a, b, n=14):  # round corners: a above, b below
@@ -113,10 +115,10 @@ def measure(kind, small):
     if kind == 'back': return dict(win=[-2.2, -2.2, 2.2, 2.2])
     m, w = kind in BEAST, 2.44 if small else 2.5
     if small:
-        b = dict(head=[-W / 2 + .2, 3.1, W / 2 - .2, H / 2 - .2], name=[-1.5, 3.16, X - .04, 4.04], sign=[-2.14, 3.56, .47], win=[-w, -1.46, w, 2.94], band=[-X, -1.82, X, -1.68], text=[-X, -2.78 if m else -3.98, X, -1.9])
-        if m: b['nums'] = [-X, -3.99, X, -2.86]; b['level'] = [.27, .07]
+        b = dict(head=[-W / 2 + .2, 3.1, W / 2 - .2, H / 2 - .2], name=[-1.5, 3.16, X - .04, 4.04], sign=[-2.14, 3.56, .47], win=[-w, -1.2, w, 2.94], band=[-X, -1.88, X, -1.42], text=[-X, -2.82 if m else -3.68, X, -2.0], foot=[-X + .1, -4.03, X - .1, -3.79], crest=[2.1, -1.6, .52])
+        if m: b['nums'] = [-X, -3.71, X, -2.93]; b['level'] = [.27, .07]
     else:
-        b = dict(head=[-W / 2 + .2, 3.34, W / 2 - .2, H / 2 - .2], name=[-1.62, 3.4, X - .08, 4.04], sign=[-2.2, 3.68, .4], win=[-w, -1.2, w, 2.98 if m else 3.1], band=[-X, -1.7, X, -1.36], text=[-X, -3.06 if m else -3.68, X, -1.78], foot=[-X + .1, -4.02, X - .1, -3.78])
+        b = dict(head=[-W / 2 + .2, 3.34, W / 2 - .2, H / 2 - .2], name=[-1.62, 3.4, X - .08, 4.04], sign=[-2.2, 3.68, .4], win=[-w, -1.2, w, 2.98 if m else 3.1], band=[-X, -1.8, X, -1.38], text=[-X, -3.06 if m else -3.68, X, -1.91], foot=[-X + .1, -4.02, X - .1, -3.78], crest=[2.12, -1.56, .48])
         if m: b['nums'] = [-X, -3.7, X, -3.14]; b['level'] = [.18, .1]
     if kind == 'field': b['win'][0], b['win'][2] = -W / 2 + .21, W / 2 - .21
     return b
@@ -137,7 +139,8 @@ def blank(kind, small):
     x0, y0, x1, y1 = b['head']; rel(R(x0, y0, x1, y1, .15), .09, -.01, 'plate' if kind in ('fused', 'way') else 'field', .035); rel(R(x0 + .07, y0 + .035, x1 - .07, y0 + .035 + .04 * k, .01), .12, 0, 'metal', .012)
     floor(G(b['band'], 0, .03), 'accent', -.045); line(G(b['band'], .03, .05), G(b['band'], 0, .03), .035, -.01, bevel=.008)
     floor(G(b['text'], 0, .08), 'paper', -.05); line(G(b['text'], .04 * k, .11), G(b['text'], 0, .08), .03, -.01, 'deep', .008)
-    if not small: line(G(b['text'], -.07, .05), G(b['text'], -.085, .04), .012, -.052, 'deep', .003)
+    e = b['text']; f = lambda d, a: ticket(e[0] + d, e[1] + d, e[2] - d, e[3] - d - (.2 * k if kind == 'trap' else 0), a); g, a = (.11, .2) if small else (.08, .15); rel([f(g, a), f(g + .022 * (1.5 if small else 1), a)], .012, -.052, 'deep', .003)  # an engraved line in the paper, its corners bitten out
+    for s in (-1, 1): rel(turn(rect(.09 * k, .09 * k, .005, s * (X - g - .01), (e[1] + e[3]) / 2 - (.1 * k if kind == 'trap' else 0)), TAU / 8, s * (X - g - .01), (e[1] + e[3]) / 2 - (.1 * k if kind == 'trap' else 0)), .02, -.055, 'metal', .008)
     x, y, r = b['sign']; u.hoop(r + .035, .13, .18, 'metal', x, y, .05); rel(circle(r + .02, x, y), .11, 0, 'deep', .02)
     if m:
         q = b['nums']; f = lambda d: cut(q[0] - d, q[1] - d, q[2] + d, q[3] + d, .14 * k + d * .4); rel(f(0), .11, 0, 'plate', .045); line(f(.05 * k), f(-.02), .13, 0, bevel=.02)
