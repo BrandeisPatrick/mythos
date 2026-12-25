@@ -1,7 +1,7 @@
 // The log of a duel: what happened, turn by turn. One line for each move, what came of it as small signs behind it.
 // Nothing the other one has to keep secret gets in: hidden cards stay hidden, their draws are not listed.
 import { DECK, BASE, short, artOf, emblemOf, drawn } from '../viewer/look.js';
-import { SPELLS } from './rules.js';
+import { SPELLS, STYLES } from './rules.js';
 
 const MOST = 400, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const STEPS = ['turn', 'summon', 'rise', 'position', 'set', 'spell', 'snare', 'battle', 'style', 'effect', 'win']; // each begins a line; all else is what came of it
@@ -37,6 +37,7 @@ export function createLog(ctx) {
       if (e.e === 'life') last.push({ k: 'life', p: e.p, n: e.by });
       else if (e.e === 'destroy') last.push({ k: e.why === 'return' ? 'swap' : 'skull', p: e.p, c: secret ? null : { slug: e.slug } }); // a face-down monster that goes back to the hand or the deck was never seen
       else if (e.e === 'boost') last.push(e.swap ? { k: 'inside', p: e.p } : { k: 'atk', p: e.p, n: e.by });
+      else if (e.e === 'gear') last.push({ k: 'atk', p: e.p, n: (e.n - e.was) * STYLES.Racer.n });
       else if (e.e === 'count') last.push({ k: ctx.names[e.p] === 'Myth' ? 'seal' : 'rune', p: e.p, n: e.now, of: ctx.names[e.p] === 'Myth' ? 5 : 0 });
       else if (e.e === 'coin') last.push({ k: 'coin', p: e.p, say: e.heads ? 'Heads' : 'Tails' });
       else if (e.e === 'tire') last.push({ k: 'atk', p: e.p, no: true });
