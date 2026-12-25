@@ -8,6 +8,7 @@ const WAIT = { // who waits for the rest of a deck that is still being built, wi
   quartowl: 'Magician small', vellumyr: 'Magician small', blottle: 'Magician small', markadder: 'Magician small', chaptelain: 'Magician small', snaptome: 'Magician medium', foldenburg: 'Magician medium', folianix: 'Magician ace',
   jabberclaw: 'Sports small', fairquill: 'Sports small', volanta: 'Sports small', laceron: 'Sports small', helikar: 'Sports small', blitzhorn: 'Sports medium', courtoise: 'Sports medium', stadiodon: 'Sports ace',
   aurippos: 'Myth small', tholodon: 'Myth small', strixaspis: 'Myth small', trileon: 'Myth small', amphorax: 'Myth small', asterax: 'Myth medium', cerbaros: 'Myth medium', stylodrax: 'Myth ace',
+  figure_eight: 'Topology fusion', fivefold: 'Topology fusion',
   bun: 'Kitchen small', cheddar: 'Kitchen small', patty: 'Kitchen small', fillet: 'Kitchen small', lettuce: 'Kitchen small', tomato: 'Kitchen small',
   grilled_cheese: 'Kitchen fusion', burger: 'Kitchen fusion', fish_sandwich: 'Kitchen fusion', garden_club: 'Kitchen fusion', cheeseburger: 'Kitchen fusion',
 };
@@ -16,5 +17,5 @@ export const old = named.filter((slug) => slug && !playing.has(slug) && !WAIT[sl
 const values = Object.fromEntries(read('tools/values.txt').split('\n').map((l) => l.split(' ')).map(([slug, ...n]) => [slug, n.slice(0, 3).map(Number)]));
 export const guests = Object.entries(WAIT).filter(([slug]) => !playing.has(slug)).map(([slug, line]) => { const [deck, role, ...needs] = line.split(' '), [level, atk, defense] = values[slug]; return { slug, name: slug, deck, role, level, atk, defense, attribute: 'LIGHT', type: deck, lore: '', ...(['form', 'recipe', 'fusion'].includes(role) ? { extra: true } : {}), ...(needs.length ? { needs } : {}) }; });
 // The decks as they will be: where new ones wait, those they replace have left, except a fused one.
-const rest = new Set([...read('tools/rest.txt').split(/\s+/), ...'loafric tomatoad emmentail porkullis mantamelt bunkertoise submoray sandwyrm'.split(' ')]); // and those that leave when their deck's new ones are in
-export const soon = [...all.filter((c) => !rest.has(c.slug) && (c.extra || !guests.some((g) => g.deck === c.deck))).map((c) => { const [level, atk, defense] = values[c.slug] ?? [c.level, c.atk, c.defense]; return { ...c, level, atk, defense }; }), ...guests]; // with the numbers of tools/values.txt, also before they are packed
+const rest = new Set([...read('tools/rest.txt').split(/\s+/), ...'loafric tomatoad emmentail porkullis mantamelt bunkertoise submoray sandwyrm bitorvane sellaphyr ampulvora'.split(' ')]); // and those that leave when their deck's new ones are in
+export const soon = [...all.filter((c) => !rest.has(c.slug) && (c.extra || !guests.some((g) => g.deck === c.deck && !g.extra))).map((c) => { const [level, atk, defense] = values[c.slug] ?? [c.level, c.atk, c.defense]; return { ...c, level, atk, defense }; }), ...guests]; // with the numbers of tools/values.txt, also before they are packed
