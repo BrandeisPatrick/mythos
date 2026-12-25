@@ -31,5 +31,6 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
 | polarion | dragon | 8, 3000 / 2600 | open rings, two fans of blades, long neck and tail | the ace |
+| omnistar | Monadron, the fusion | 7, 3000 / 2500 | centaur, fists far ahead, a star of six blades behind the back | lodegar and repulsar pulled into one another by a second core |
 
-Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, omnistar, tyrannode. Nothing is removed by this deck.
+Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, tyrannode. Nothing is removed by this deck.

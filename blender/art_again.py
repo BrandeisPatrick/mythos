@@ -97,7 +97,7 @@ def field_dino():
     scene('dino', sky=1.2, dark=1.05); GRADE.update(BRIGHT); camera((-.5, -9.2, 1.0), (.2, 0, 3.8), lens=28, focus=(-1.2, -4.4, 1.2), f=9); trim(lambda x, y, z: not (y > 8 and abs(x - 2) < 13 and z > .3))
     h = cast('domelet', 'idle', .5, face=38, size=1.05, glow=.6); stand(h, -1.35, -4.3, .02); nod(h, 14)
     b = cast('spinarok', 'attack', .9, face=36, size=2.35, glow=1.2); veil(b, '#e8891e', .36, .7); stand(b, 2.6, 16, 1.3); amber((2.6, 16.4, 5.4), (8.4, 5.4, 7.2), 5, '#e87c12', '#ffdc90', .27)
-    lamp('AREA', (-5, -8, 5), '#fff2dc', 4.5, to=(-1.3, -4.3, 1.2), size=1.6); lamp('AREA', (-9, 6, 15), '#ffe6b8', 90, to=(2.6, 16, 6), size=3); lamp('AREA', (1.4, -1.8, 3.0), '#ffb040', 6, to=(-1.2, -4.3, 1.3), size=1); lamp('POINT', (3, 11.0, 1.5), '#ffb040', 5, size=1.0)
+    lamp('AREA', (-5, -8, 5), '#fff2dc', 4.5, to=(-1.3, -4.3, 1.2), size=1.6); lamp('AREA', (-9, 6, 15), '#ffe6b8', 90, to=(2.6, 16, 6), size=3); lamp('AREA', (1.4, -1.8, 3.0), '#ffb040', 6, to=(-1.2, -4.3, 1.3), size=1).visible_glossy = False; lamp('POINT', (3, 11.0, 1.5), '#ffb040', 5, size=1.0).visible_glossy = False
     frame(.05)
 
 
