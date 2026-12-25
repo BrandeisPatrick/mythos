@@ -5,9 +5,14 @@ on three bones a side (arm, forearm, hand); only the outermost finger feathers a
 
 **Materials.** `skin` for plumage (soft), `bone` for beak, casque, scaly legs and claws (lacquered), `gem` for the eyes (wet). No metal, no cloth.
 
-**Colours.** 60 % sky blue `#4aa3df` with its shades `#1f6fb2` and `#143a63` | 30 % white `#f4f8fb` | 10 % one accent for each species. Real black feathers are painted as deep navy, real grey as pale sky blue.
+**Colours.** 60 % sky blue `#4aa3df` with its shades `#1f6fb2` and `#143a63` | 30 % white `#f4f8fb` | 10 % one accent for each species. Real black feathers are painted as deep navy, real grey as pale sky blue. Kondorath is the dark one: navy, so that the red head burns out of the white ruff.
 
 **Sign of the family.** One white band across the wing coverts with three blue bars in it, on the upper side of both wings, seen with the wing open and folded.
+
+**Its own sky.** Seen from the table, a bird carries its own sky on wings or back: Tytonelle the night with full moon and crescent, Rondivane driven clouds, Balaenor morning mist and a low sun, Casquarion the red evening on its last
+plumes, Pavorion stars between the eyes on the back of the wheel, Kondorath the thunderstorm. Alcyrix and Sagittane stay plain, as approved.
+
+**Stance.** Nobody stands at attention: weight on one foot, neck and beak towards the rival, one wing higher than the other. Alcyrix and Sagittane keep their folded wings.
 
 **Eyes.** Round and wet: large pupil, iris in the species' own colour, dark rim, a thin ring of sky-blue bare skin, one painted spark of light above the pupil in front. Raptors have a brow.
 

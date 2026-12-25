@@ -14,21 +14,21 @@
   "lore": "His temple burned down before there were maps, and he has gone on ringing its hours all the same. Whoever counts nine strokes on a quiet night should be home before he thinks of the tenth.",
   "model": "kurohane.glb",
   "art": "kurohane_art.png",
-  "tris": 64288,
+  "tris": 43321,
   "bones": 74,
   "size": [
-    2.0,
-    1.23,
-    3.18
+    3.52,
+    1.4,
+    3.17
   ],
   "min": [
-    -1.13,
+    -1.86,
     -0.62,
-    -0.01
+    0.0
   ],
   "max": [
-    0.87,
-    0.61,
+    1.66,
+    0.78,
     3.17
   ],
   "clips": {

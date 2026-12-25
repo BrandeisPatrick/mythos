@@ -59,13 +59,13 @@ dragon_helm(m, E, [([(.20, -.06, .44), (.26, .20, .74), (.31, .58, 1.02), (.38, 
 # ---------------------------------------------------------------- the wing as a cape, scale tassets
 
 
-wing_cape(m, E, length=3.75, width=.92, flare=.95, panels=4, over=ferns(E))
+wing_cape(m, E, length=3.9, width=1.15, flare=1.9, panels=6, z_off=.20, over=ferns(E))
 
 
 def tasset(t):
     r, rim, n = tiles(t, t.wx * 0 + np.arctan2(t.wx, -t.wy) / (2 * pi) * 18, (P['hips'][2] - t.wz) / (-.20 * U), 7)
     k = sm((P['hips'][2] + .3 * U - t.wz) / U, 0, 1.6)
-    t.paint(t.ramp(k, [(0, C1), (.5, C2), (1, C3)])).shade(.6, rim, '#3a0424').light(.3, sm(r, .55, .95), '#ff9c84').raise_(.009, r)
+    t.paint(t.ramp(k, [(0, C1), (.5, C2), (1, C2)])).shade(.6, rim, '#3a0424').light(.24, sm(r, .6, .95), '#ff7a58').raise_(.009, r)
     h = sm(k, .93, .97)
     t.paint(E['k2'], h * 0)
 
@@ -85,7 +85,7 @@ for s in (1, -1):
     pts = [bp(s * .18, .02), bp(s * .75, .20), bp(s * 1.45, .16), bp(s * 2.15, -.22), bp(s * TIP, -.40), bp(s * 3.0, -.20)]
     rr = np.array([(.085, .110), (.080, .145), (.065, .125), (.050, .090), (.034, .055), (.006, .006)]) * U
     m.add(tube(pts, rr, 14, 6, up=tuple(FW), sharp=180).use('bone').surface('smooth').brush(hornp), 'hand.L')
-    for a, f, L in ((.80, .30, .75), (1.55, .24, .55)):                                      # two fins of the wing on its back
+    for a, f, L in ((1.0, .28, .85),):                                      # two fins of the wing on its back
         g = petal(bp(s * a, f - .06), unit(AX * s * .55 + FW * .8), PN, L * U, .34 * U, 0, bud(10, .9, .5, .4), .03 * U, .1, 10, 0, .01 * U)
 
         def fin(t, L=L):
@@ -107,10 +107,10 @@ SH = P['shoulder'][2] / U
 
 
 def ready(b=0.):
-    p = m.stand(1, turn=-16, wide=1.15, head=6)
-    p['chest'] = (-1 - 2 * b, 5, 4)
-    m.hold(p, 1, A(1.25, -1.05, SH - 1.45 + .03 * b) * U, (.42, -.42, .80), (-.8, -.5, .1), (.9, .5, -.6))
-    m.hold(p, -1, A(-.92, -.42, SH - 2.15 + .02 * b) * U, (.2, -.9, .25), (1, .2, 0), (-.9, .7, .1))
+    p = m.stand(-1, turn=-18, wide=1.5, head=12)
+    p['chest'] = (-3 - 2 * b, -5, 8)
+    m.hold(p, 1, A(1.98, -.85, SH - .72 + .03 * b) * U, (.16, -.10, .98), (-.55, -.83, 0), (.5, .7, -.8))
+    m.hold(p, -1, A(-1.02, -.22, SH - 2.05 + .02 * b) * U, (.5, -.7, .3), (.9, .4, 0), (-1, .5, .1))
     return p
 
 

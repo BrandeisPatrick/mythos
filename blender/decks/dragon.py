@@ -23,6 +23,8 @@ GOLD1 = '#ffc04a'
 INK = '#2a0a1a'
 ICE = dict(k0='#1f3f6e', k1='#5f9fd0', k2='#b4e2f4', k3='#f2fcff', eye='#8ff0ff', deep='#16315c')
 STORM = dict(k0='#0f4a4c', k1='#1f9a86', k2='#7fe0b4', k3='#eafff0', eye='#fff07a', deep='#0c3a44')
+MIRE = dict(k0='#2e1030', k1='#6e2a5c', k2='#f0b83a', k3='#fff0a8', eye='#ffe23c', deep='#260c2a')
+CLIFF = dict(k0='#6a2420', k1='#c98a5a', k2='#eebf88', k3='#fff0d0', eye='#ffb02e', deep='#34101a')
 STONE = dict(k0='#7a2a10', k1='#e2761e', k2='#ffb53e', k3='#ffecb4', eye='#ffd24a', deep='#3a1220')
 EMBER = dict(k0='#7a1e08', k1='#e06a1c', k2='#ffb23c', k3='#ffe9b0', eye='#ffd23c', deep='#4a1008')
 
@@ -138,7 +140,7 @@ def hide(skin, el=None, cols=(C0, C1, C2, C3), scale=1.0, belly=(IV0, IV1, IV2),
             over(t, c)
         if glove:
             for i, a in enumerate(skin.ax):
-                if a.mirror:
+                if a.mirror and a.belly >= 1:
                     g = (c.k == i) * sm(c.s, glove[1] if len(glove) > 1 else .55, .95)
                     t.paint(glove[0], g * .92)
     return fn
@@ -175,11 +177,14 @@ def ferns(el, at=.52):
     """Frost that grows in from the rim of a wing: one fern to a panel, only on its outer half."""
     def fn(t, a, u, P, mm):
         x = np.abs(a - .5)
+        b = sm(u + .10 * cos((a - .5) * 2 * pi) * -1 + t.noise(.30, 9, 2) * .03, at + .02, at + .30)    # the outer third is clear ice
+        t.paint(t.ramp(u, [(at, el['k1']), (at + .18, el['k2']), (.95, el['k3'])]), b)
+        t.shade(.5, sm(mm, .07, .0) * b, el['k0'])
         st = sm(x, .020, .010) * sm(u, at, at + .05) * sm(u, .97, .93)
         y = (u * 9 + x * 5.5) % 1
         br = sm(np.abs(y - .5), .14, .07) * sm(x, .03 + .36 * sm(u, at, .74), .0) * sm(u, at + .03, at + .08) * (x < .32)
-        t.paint(el['k3'], np.maximum(st, br) * .9).raise_(.005, np.maximum(st, br))
-        t.paint(el['k2'], sm(u, .84, .99) * .75 * (1 - np.maximum(st, br)))
+        t.paint(t.ramp(u, [(at + .1, el['k3']), (at + .32, el['k1'])]), np.maximum(st, br) * .85).raise_(.005, np.maximum(st, br))
+        return None
     return fn
 
 
@@ -619,6 +624,16 @@ def body_weights(v, spine, SP, names, legs):
         ax = Axis(pts, rad, n=(1, 0, .1), mirror=True)
         ql = ax.where(v)[2]
         L = sm(r[2] - ql, -.35, .45) * sm(np.abs(v[:, 0]), .02, .12) 
+        if not isinstance(name, str):                                                       # a side neck: its bones (left names) by the way along it
+            sk = np.interp(ax.where(v)[0], [float(ax.where(p[None])[0][0]) for p in pts], np.arange(len(pts)))
+            for q, s in ((1, '.L'), (-1, '.R')):
+                me = L * (v[:, 0] * q > 0)
+                for b in w:
+                    w[b] = w[b] * (1 - me)
+                for i, b in enumerate(name):
+                    a = 1 if i == 0 else sm(sk, i - .5, i + .5); z = 0 if i == len(name) - 1 else sm(sk, i + .5, i + 1.5)
+                    w[b[:-2] + s] = (a - z) * me
+            continue
         for q, s in ((1, '.L'), (-1, '.R')):
             me = L * (v[:, 0] * q > 0)
             u = v * [q, 1, 1]
@@ -633,9 +648,10 @@ def body_weights(v, spine, SP, names, legs):
     return ('map', w, 0)
 
 
-def beast(m, SP, SR, names, legs, paint, extra=(), scales=16, belly=.72, voxel=.034, smooth=7, tris=14000, sides=28):
+def beast(m, SP, SR, names, legs, paint, extra=(), scales=16, belly=.72, voxel=.034, smooth=7, tris=14000, sides=28, necks=()):
     """Trunk with neck and tail, and pairs of legs, melted into one painted skin.
     legs: [dict(name, pts=(hip, knee, hock, toe), r=[radii of hip, thigh, knee, calf, hock, ball], foot=dict(...) or None, n=out direction, scales)]
+    necks: [dict(bones=[left names], pts=, r=[(w, h) ...], n=back directions, scales=)] = pairs of side necks.
     paint(skin) -> painter. -> (geo, spine axis, skin)"""
     spine = Axis(SP, SR, scales=scales, belly=belly, name='spine')
     parts, axes = [limb_tube(SP, SR, sides, 6)], [spine]
@@ -653,6 +669,12 @@ def beast(m, SP, SR, names, legs, paint, extra=(), scales=16, belly=.72, voxel=.
         rad = [mean(r[1]), mean(r[2]), mean(r[4]) * 1.3, mean(r[5]) * 3.2]               # wide at the ball, so that the toes belong to the leg
         axes.append(Axis([H, K, O, T], rad, n=g.get('n', (1, -.2, .2)), scales=g.get('scales', 11), belly=1, mirror=True))
         info.append((g['name'], g['pts'], rad))
+    for g in necks:
+        t = limb_tube(g['pts'], g['r'], 22, 7)
+        parts += [t, t.mirrored()]
+        rr = np.asarray(g['r'], float); rr = rr.mean(1) if rr.ndim == 2 else rr
+        axes.append(Axis(g['pts'], rr, n=np.asarray(g['n'], float), scales=g.get('scales', 13), belly=belly, mirror=True))
+        info.append((g['bones'], g['pts'], rr))
     body = melt(parts + list(extra), voxel, smooth, tris)
     sk = Skin(*axes)
     body.w = body_weights(body.v, spine, SP, names, info)
@@ -811,7 +833,7 @@ def fx_drop(m, n, cols, L=.6, r=.13, al=.92, shape='flame', layers=2):
         if shape == 'shard':
             g = tube([(0, .55 * L * k, 0), (0, 0, 0), (0, -.45 * L * k, 0)], [.004, r * k, .004], 6, 1, sharp=20)
         else:
-            g = tube([(0, .85 * L * k, 0), (.02, .40 * L * k, .03), (0, 0, 0), (0, -.22 * L * k, 0)], [.003, r * .55 * k, r * k, .02], 12, 5, sharp=180)
+            g = tube([(0, .85 * L * k, 0), (.02, .40 * L * k, .03), (0, 0, 0), (0, -.22 * L * k, 0)], [.003, r * .55 * k, r * k, .02], 9, 3, sharp=180)
         y = g.v[:, 1]
         g.col[:, :3] = ramp([(0, cols[0]), (.4, cols[1]), (1, cols[2])], sm(y, -.2 * L, .7 * L) if i == 0 else 0 * y)
         g.col[:, 3] = al * (sm(y, .8 * L, .05 * L) if i == 0 else sm(y, .5 * L, .0))
@@ -895,7 +917,8 @@ def mail(skin, el, cols=('#3c0a1c', '#7a1226', '#a81e2c', '#cf3a34'), front=None
         t.paint(t.ramp(k, [(.05, cols[0]), (.4, cols[1]), (.7, cols[2]), (1, cols[3])]))
         t.shade(.5, sm(t.hollow, .25, .85), '#3a0430')
         r, rim, n = tiles(t, c.aa * c.N / (2 * pi), c.v / scale, 3)
-        t.shade(.62, rim * c.edge, '#2a0424').light(.24, sm(r, .6, .95) * c.edge, '#ff9c84').shade(.2, (n > .75) * c.edge, '#3a0430').raise_(.007, r * c.edge)
+        q = c.edge * np.where(c.k == 1, .30, 1.)                                             # the arms stay calm
+        t.shade(.62, rim * q, '#2a0424').light(.24, sm(r, .6, .95) * q, '#ff9c84').shade(.2, (n > .75) * q, '#3a0430').raise_(.007, r * q)
         if front:
             m_ = t.soft((c.aa - .74 * pi) * c.r, .005) * (c.k == 0) * (1 if low is None else t.wz > low)
             y = (c.v * .5 - .12 * cos((c.aa - pi) * 2)) % 1
@@ -1064,7 +1087,7 @@ def dragon_shoe(m, el, claws=True):
         g.surface('smooth').brush(paint)
 
 
-def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, sharp_=.0):
+def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, cols=(C0, C1, C2, C3)):
     """A shoulder guard: one great scale over a smaller one, painted, with the sign of the family on its top."""
     U, n = m.U, '.L' if q > 0 else '.R'
     c = m.P['shoulder'] * [q, 1, 1]
@@ -1083,13 +1106,13 @@ def dome(m, q, el, r=.46, layers=2, drop=.0, over=None, flat=.80, sharp_=.0):
 
         def paint(t, e=e, o=o, R=R, top=top, i=i):
             h = (t.w - o) @ e / (R * flat)
-            t.paint(t.ramp(h, [(.25, C0), (.5, C1), (.75, C2), (1, C3)]))
+            t.paint(t.ramp(h, [(.25, cols[0]), (.5, cols[1]), (.75, cols[2]), (1, cols[3])]))
             v = (h - .30) * R
             t.shade(.8, t.band(v, .030 * U, .020 * U, .004), INK)
             b = t.soft(.024 * U - v, .004)
             t.paint(t.ramp(t.n[:, 2], [(-.5, el['k1']), (.7, el['k3'])]), b).raise_(.006, b)
             if i == 0:
-                sign(t, top, e, up=(0, 1, .0), size=r * U * .95, col=el['k3'], edge=el['deep'], mirror=False)
+                sign(t, top, e, up=(0, 1, .0), size=r * U * .95, col=el['k3'] if cols[2] == C2 else C2, edge=el['deep'], mirror=False)
             t.light(.2, t.band(h, .82, .10, .05), '#ffb8a0')
             if over:
                 over(t, h)
@@ -1128,14 +1151,14 @@ def greave_art(m, el):
     return fn
 
 
-def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0, shoulders=.48, layers=2):
+def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0, shoulders=.48, layers=2, cols=(C0, C1, C2, C3), over=None):
     """Scale mail from neck to sole, breastplate, vambraces, greaves, gloves, dragon shoes, gorget, shoulder scales: ten pieces, all painted."""
     P, trim = m.P, trim or el['k2']
     SK = m.axes(mail_n)
     m.shell((lambda c: lo(c.headless, 140.6 - c.z, (1.04 - c.sh) * 37)) if legs else (lambda c: lo(c.headless, 140.6 - c.z, c.z - 88)), .010, C2, None, mat='skin', relax=1, art=mail(SK, el, front=(el['k0'], el['k1'], el['k2']), low=m.M(A(0, 0, .985))[2]))
     bust = lambda c: 131.5 - c.z - .15 * np.maximum(c.ax - 8.0, 0) ** 1.35
-    m.shell(lambda c: lo(c.z - 109.5 + .5 * np.maximum(9 - c.ax, 0) * (c.y < 0), bust(c), c.trunk + 1), .040 + off_, C2, trim, mat='bone', relax=14, trim_r=.012, art=lacquer(el, over=breast_art(m, el, col, keel)))
-    m.shell(lambda c: lo((c.fo - .16) * 24, (1.02 - c.fo) * 24, c.arm), .034 + off_, C2, trim, mat='bone', lift=lambda c: .06 * smoothstep(c.fo, .55, .16), art=lacquer(el, lo_=P['wrist'][2], hi_=P['elbow'][2]))
+    m.shell(lambda c: lo(c.z - 109.5 + .5 * np.maximum(9 - c.ax, 0) * (c.y < 0), bust(c), c.trunk + 1), .040 + off_, C2, trim, mat='bone', relax=14, trim_r=.012, art=lacquer(el, cols, over=over or breast_art(m, el, col, keel)))
+    m.shell(lambda c: lo((c.fo - .16) * 24, (1.02 - c.fo) * 24, c.arm), .034 + off_, C2, trim, mat='bone', lift=lambda c: .06 * smoothstep(c.fo, .55, .16), art=lacquer(el, cols, lo_=P['wrist'][2], hi_=P['elbow'][2]))
     m.gaunt = lacquer(el, cols=(el['deep'], C0, C1, C2))
     m.shell(lambda c: lo(c.hand + 1.5, 60), .018, C0, None, mat='skin', relax=1, art=m.gaunt)
     if legs:
@@ -1143,7 +1166,7 @@ def armour(m, el, trim=None, mail_n=17, legs=True, col=GOLD1, keel=1.0, off_=0.0
         dragon_shoe(m, el)
     m.gorget((C0, C2), 1, trim, point=2.6)
     for q in (1, -1):
-        dome(m, q, el, shoulders, layers)
+        dome(m, q, el, shoulders, layers, cols=cols)
 
 
 def scale_kilt(m, el, z0=99.5, length=1.35, flare=.42, gap=1.0, hem=None, rows=.20, n=18, over=None, trim=None, **kw):
@@ -1155,7 +1178,7 @@ def scale_kilt(m, el, z0=99.5, length=1.35, flare=.42, gap=1.0, hem=None, rows=.
         v = (top - t.wz) / U
         r, rim, k = tiles(t, np.arctan2(t.wx, -(t.wy - P['hips'][1])) / (2 * pi) * n, -v / rows, 7)
         q = sm(v, 0, length)
-        t.paint(t.ramp(q, [(0, C2), (.6, C2), (1, C3)])).shade(.6, rim, '#3a0424').light(.28, sm(r, .55, .95), '#ff9c84').raise_(.009, r)
+        t.paint(t.ramp(q, [(0, C1), (.5, C2), (1, C2)])).shade(.6, rim, '#3a0424').light(.24, sm(r, .6, .95), '#ff7a58').raise_(.009, r)
         if over:
             over(t, v, q)
     m.skirt(z0, length, flare, gap=gap, pleats=kw.pop('pleats', 6), deep=.03, col=(C1, C2), trim=trim or el['k2'], inside=C0, line=False, off=kw.pop('off', .06), nb=8, seg=kw.pop('seg', 64), hem=hem, **kw)

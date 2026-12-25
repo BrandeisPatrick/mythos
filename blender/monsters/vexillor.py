@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.trooper import *
+from forge import _stitch
 
 m = Trooper('vexillor', 'Vexillor, Captain of the Ninth Line', '09', H=2.35, build='m', role='medium', level=6, atk=2400, defense=1800, range='melee', reach=3.2,
             lore='Eight lines stood before his and are remembered in stone. He carries a sabre because an order given with a sabre is never misheard.')
@@ -16,8 +17,8 @@ def sash(t, U):
     d = (t.x / U * .72 - (t.z / U - .22) * .70)
     k = t.band(d, .0, .22) * (np.abs(t.z) < CAP)
     t.paint(t.ramp(t.n[:, 2], [(-1, YELLOW_D), (1, YELLOW)]), k).raise_(.006, k)
-    for e in (-.085, .085):
-        t.paint(OLIVE_D, t.band(d, e, .014) * t.stripes(t.z, .05, .6) * (np.abs(t.z) < CAP))
+    for e in (-.125, .125):
+        t.paint(OLIVE_D, t.band(d, e, .035) * (np.abs(t.z) < CAP))
 
 
 m.armour(bulk=1.0, shoulder=1.08, helmet=dict(fin=.15, flare=1.3), chest_paint=sash, hands=(150, 60))
@@ -26,6 +27,41 @@ m.cape_(cape_paint(m, edge=BONE, size=1.0, at=.50, number=False), length=4.55, w
 for q in (1, -1):
     g = pod([(-.03 * U, .16 * U, .16 * U), (.06 * U, .15 * U, .15 * U)], 26, 2.1, 1, .025 * U, None, (0, 0))
     m.add(g.aim(A(q * .47 * U, -.52 * U, CY + .92 * U), (q * .35, -.75, .6), UP).use('bone').brush(lambda t: (coat(t, None, None, 'bone'), t.paint(YELLOW, Stencil(t, (0, 0, .06 * U), (1, 0, 0), (0, 1, 0), size=.24 * U).sign()))), 'chest')
+
+# ---- the banner on his back: a pole that leans out over the left shoulder, a wide amber cloth from its crossbar
+Rb = np.array((Matrix.Rotation(math.radians(15), 3, 'Y') @ Matrix.Rotation(math.radians(-6), 3, 'X') @ Matrix.Rotation(math.radians(42), 3, 'Z')))
+F_ = lambda p: np.asarray(p, float) @ Rb.T * U + A(.46 * U, 1.02 * U, CY)
+m.add(tube([F_((0, 0, -.55)), F_((0, 0, 3.55))], .065 * U, 14, 1).use('metal').brush(lambda t: (steel(t), t.paint(YELLOW, t.band(t.z, 2.0 * U, .10 * U)), t.paint(OLIVE_D, t.band(t.z, .5 * U, .9 * U)))), 'chest')
+m.add(tube([F_((-.16, 0, 3.30)), F_((2.35, 0, 3.30))], .055 * U, 12, 1).use('metal').brush(steel), 'chest')
+m.add(ball(.12 * U, 16, 10).move(*F_((0, 0, 3.62))).use('metal').brush(lambda t: t.paint(YELLOW)), 'chest')
+BW, BH = 2.15, 2.05
+nb = m.chain('ban', [F_((.12 + BW / 2, 0, 3.26 - BH * k / 3)) for k in range(4)], 'chest')
+u, v = np.linspace(0, 1, 23), np.linspace(0, 1, 13)
+hem_ = lambda a: BH * (1 - .10 * abs(math.sin(a * pi * 2)))
+bp = lambda a, b, o: F_((.12 + BW * a, .07 * math.sin(a * 11) * (.3 + .7 * b) + o, 3.27 - hem_(a) * b))
+rows = [np.array([bp(a, b, .022) for a in u] + [bp(a, b, -.022) for a in u[::-1]]) for b in v]
+bn = _stitch(rows, False, 180)
+k_ = 46
+for r in (0, 12):
+    q = [(r * k_ + j, r * k_ + j + 1, r * k_ + 44 - j, r * k_ + 45 - j) for j in range(22)]
+    bn.f += q if r else [x[::-1] for x in q]
+bn.p0 = np.array([[(a - .5) * BW * U, o, b * hem_(a) * U] for b in v for a, o in [(a, 1) for a in u] + [(a, -1) for a in u[::-1]]])
+
+
+def banner(t):
+    t.paint(t.ramp(t.z, [(0, '#ffcf55'), (BH * U, YELLOW_D)]))
+    d = np.minimum(np.minimum(t.z, BH * U - t.z), BW * U / 2 - np.abs(t.x))
+    t.paint(OLIVE_D, t.band(d, .17 * U, .13 * U)); t.paint(BONE, t.band(d, .27 * U, .035 * U))
+    s_ = np.where(t.y > 0, -1, 1)
+    S = Stencil(t, (0, 0, .92 * U), (1, 0, 0), (0, 0, -1), size=1.15 * U, deep=99)
+    t.paint(OLIVE_D, S.sign())
+    t.shade(.26, smoothstep(np.sin((t.x / (BW * U) + .5) * 11), .2, 1), '#8a4f10')
+
+
+fa = np.repeat(v, k_) * 3
+bn.w = ('map', {b: np.clip(1 - np.abs(np.clip(fa, .5, 2.5) - (i + .5)), 0, 1) for i, b in enumerate(nb)}, 0)
+m.add(bn.use('cloth').brush(banner)); m.parts[-1].lean = 1.1
+m.soft.append(dict(bones=nb, w=.34, gain=.8, amp=3.0, lag=.9, most=35))
 
 # ---- the sabre: a broad curved blade with a painted fuller, a closed guard
 n = 22
@@ -72,8 +108,8 @@ HIP = dict(left=(.86, -.30, SH - 1.92), lpalm=(-.5, .3, -.8), lfwd=(-.5, -.75, .
 
 
 def ready(b=0.):
-    p = m.fight(1, .04 + .02 * b, .95, 8, -2 - b)
-    return pose(p, (-1.02, -.72, SH - 2.16 + .02 * b), (-.30, -.62, -.72 + .02 * b), (0, -.75, .65), **HIP)
+    p = m.fight(1, .16 + .02 * b, 1.12, 8, -2 - b)
+    return pose(p, (-1.42, -.62, SH - 1.98 + .02 * b), (-.62, -.60, -.42 + .02 * b), (0, -.75, .65), **HIP)
 
 
 READY = ready(); m.stance(READY)

@@ -63,6 +63,7 @@ def cowl(t):
     for i in range(5):                                                      # folds pulled back from the face to the nape
         fold(t, (z - HC[2]) - (.42 - .20 * i) * U - .30 * U * np.cos(a) * (i - 1.5) * .35, .05, .22, .004)
     paper(t, 4, .35)
+    crest(t, 0, HC[2] + .12 * U, .27 * U, 'back', col=V1)                    # the house on the back of the hood
 
 
 def sleeve(t):
@@ -75,12 +76,12 @@ def sleeve(t):
 
 def beak(t):
     x, y, z = t.wx / U, (t.wy - HC[1]) / U, (t.wz - HC[2]) / U
-    wash(t, z, [(-.5, INK), (.0, N0), (.35, N1)], INK, .4)
+    wash(t, z, [(-.5, N0), (.0, N1), (.35, N2)], INK, .4)
     b = np.clip((-y - .42) / .9, 0, 1)
-    t.paint(t.ramp(b, [(0, N0), (.35, '#3a2a4a'), (1, G0)]), t.soft((-y - .50 + .25 * z) * U, .01))
+    t.paint(t.ramp(b, [(0, G0), (.35, G1), (1, G2)]), t.soft((-y - .50 + .25 * z) * U, .01))
     s = (y, z, smoothstep(np.abs(t.n[:, 0]), .05, .25))
-    rim = lambda p, w, c=G1: gold(t, stroke(t, p, w * U, (t.wy - HC[1], t.wz - HC[2], s[2]), dry=.05, taper=.5))
-    rim([(-.45 * U, -.30 * U), (-.50 * U, .02 * U), (-.42 * U, .30 * U), (-.25 * U, .44 * U)], .055)
+    rim = lambda p, w, c=G1: t.paint(c, stroke(t, p, w * U, (t.wy - HC[1], t.wz - HC[2], s[2]), dry=.05, taper=.5))
+    rim([(-.45 * U, -.30 * U), (-.50 * U, .02 * U), (-.42 * U, .30 * U), (-.25 * U, .44 * U)], .10, V1)
     rim([(-.50 * U, -.10 * U), (-.85 * U, -.10 * U), (-1.10 * U, -.20 * U), (-1.28 * U, -.36 * U)], .035)
     t.paint(V1, stroke(t, [(-.46 * U, .27 * U), (-.30 * U, .33 * U), (-.02 * U, .46 * U)], .14 * U, (t.wy - HC[1], t.wz - HC[2], s[2]), dry=.3))
     d = np.hypot(np.abs(x) - .265, z - .11) + (y > -.2)
@@ -159,7 +160,7 @@ for i, x in enumerate((-.17, .17)):
     p = ST(x, L1 + .24)
     n = m.bone(f'ring{i}', p, p - ax * .1, 'hand.R'); RG.append(n)
     for o in (-.035, .035):
-        m.add(ring(.075, .013, 26, 8, sharp=180).aim(p - ax * .07 + np.sign(x) * side * .02, side + pn * o * 9, ax).use('metal').brush(goldp), n)
+        m.add(ring(.075, .013, 18, 6, sharp=180).aim(p - ax * .07 + np.sign(x) * side * .02, side + pn * o * 9, ax).use('metal').brush(goldp), n)
 
 # ---------------------------------------------------------------- effects
 END = A(0, -3.55, 1.05)
@@ -188,7 +189,7 @@ def pose(p, staff, along, left=None, lpole=BL, k=.42, up=0, sweep=0, palm=(1, -.
 def ready(b=0.0):
     p = m.stand(1, 6, 1.25, -4, .5)
     p['chest'] = (p['chest'][0] - 2 - 1.5 * b, *p['chest'][1:]); p['head'] = (6 - 2 * b, *p['head'][1:])
-    return pose(p, A(-.62, -.36, 1.20), (-.08, -.04, 1), A(.06, -.46, 1.55 + .012 * b), k=.40 + .05 * b, up=2 * b, sweep=-6, lrot=1)
+    return pose(p, A(-.62, -.36, 1.20), (-.08, -.04, 1), A(.06, -.46, 1.55 + .012 * b), k=.84 + .05 * b, up=9 + 2 * b, sweep=-2, lrot=1)
 
 
 m.stance(ready())

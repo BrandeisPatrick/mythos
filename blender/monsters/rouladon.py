@@ -100,7 +100,7 @@ def face(t):
 
 m.add(dough(hd, face), 'head')
 bl = drape([(0, .25), (.09, .245), (.18, .19), (.235, .11), (.255, .02), (.25, -.06)], lambda a: drips(7, .24, (.0, .09), .28, 5)(a) - .10 * np.exp(-((np.abs(np.abs((a + np.pi / 2 + np.pi) % (2 * np.pi) - np.pi) - .95)) / .4) ** 2), 72, 12, .028)
-m.add(icing(bl, glaze()).scale(1.0, 1.10, 1).rot(14).move(*(h0 + (0, .03, .02))), 'head')
+m.add(icing(bl, glaze('#7a3a22', '#3a140c', '#b06a48')).scale(1.0, 1.10, 1).rot(14).move(*(h0 + (0, .03, .02))), 'head')
 fc = (.62, -.78, .10)
 ep, en = land(hd, h0 + (.155, -.16, .075), fc)
 eyes(m, 'head', ep - en * .012, tuple(en * .9 + np.array(fc) * .1), .08, -18, socket=1.2)
@@ -126,11 +126,11 @@ m.add(dough(ht, pastry), 'head', mirror=True)
 
 # collar, legs, tail
 m.add(whip(border(.225, .15, 11), bordered(11)).rot(90).move(0, -.55, 1.08), 'neck')
-paint = cream(.15, .95, 6, '#ff9cc2', '#fff7f2', .55, '#f0659c')
+paint = cream(.15, .95, 6)
 for k, p in LEG.items():
     l = rope([np.add(p[0], (-.06, 0, .10)), p[0], p[1], p[2]], [.15, .165, .125, .11], 6, .18, 60)
     m.add(whip(l, paint), bones=[f'{k}1.L', f'{k}2.L'], power=7, mirror=True)
-    m.add(boot(.17, 1.35).move(*p[2]), f'{k}3.L', mirror=True)
+    m.add(dough(boot(.17, 1.35), cookie()).move(*p[2]), f'{k}3.L', mirror=True)
 m.add(whip(kiss(.19, .34), paint).rot(-52).move(0, .62, 1.10), 'tail')
 
 

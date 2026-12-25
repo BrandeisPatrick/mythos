@@ -1,0 +1,59 @@
+{
+  "slug": "skirrow",
+  "name": "Skirrow, Eye of the First Line",
+  "lore": "She goes ahead of the line by a day and sends back one word at a time. So far the word has always been \"come\".",
+  "range": "ranged",
+  "attribute": "EARTH",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "role": "small",
+  "accent": "#ffc62e",
+  "level": 3,
+  "atk": 1500,
+  "defense": 1200,
+  "model": "skirrow.glb",
+  "art": "skirrow_art.png",
+  "tris": 34592,
+  "bones": 36,
+  "size": [
+    1.13,
+    1.24,
+    1.61
+  ],
+  "min": [
+    -0.53,
+    -0.72,
+    -0.1
+  ],
+  "max": [
+    0.6,
+    0.52,
+    1.51
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "stance goes 0.10 m below the ground"
+  ]
+}
