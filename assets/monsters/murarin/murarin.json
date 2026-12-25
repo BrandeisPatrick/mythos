@@ -1,0 +1,62 @@
+{
+  "slug": "murarin",
+  "name": "Murarin, Bastion Form",
+  "lore": "The gate of the old city fell long ago. He carries both halves of it on his shoulders, and wherever he shuts them there is a city behind him.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "form",
+  "accent": "#ff3d98",
+  "level": 6,
+  "atk": 1900,
+  "defense": 2900,
+  "reach": 2.8,
+  "model": "murarin.glb",
+  "art": "murarin_art.png",
+  "tris": 43656,
+  "bones": 50,
+  "size": [
+    1.47,
+    1.52,
+    2.33
+  ],
+  "min": [
+    -0.79,
+    -0.57,
+    0.0
+  ],
+  "max": [
+    0.68,
+    0.95,
+    2.33
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.267,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Duel, buildDeck, think, RULES } from './rules.js';
-import { all as playing, old } from './cast.js';
+import { all as playing, old, guests } from './cast.js';
 import { EFFECTS, DO, effectText, effectSign } from './effects.js';
 
-const all = [...playing, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
+const all = [...playing, ...guests, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
 const plain = [{ slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'weak', level: 4, atk: 1000, defense: 900 }, { slug: 'boss', level: 8, atk: 2900, defense: 2300 }], cards = [...plain, ...all];
 let n = 5000;
 const mon = (slug, o = {}) => ({ id: ++n, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, ...o }), hand = (slug) => ({ id: ++n, type: 'monster', slug }), card = (kind, o = {}) => ({ id: ++n, type: 'spell', kind, ...o });
@@ -15,7 +15,7 @@ const kinds = (l) => l.map((e) => e.e);
 test('every effect belongs to a monster that exists, has a deed, a sentence and a sign', () => {
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
-    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main', ['card', 'life', 'give', 'rest', 'rune'].includes(f.cost), slug);
+    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may cost life
     assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-zK]\.$/); assert.ok(effectSign(slug).line, slug);
     assert.doesNotMatch(effectText(slug) + effectSign(slug).line, /undefined|NaN/);
   }
@@ -54,6 +54,15 @@ test('what servants bring: they are called, made stronger, and mourned', () => {
   d = yard(); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = imp(); d.foe.field[1] = mon('weak', { pos: 'def' }); d.foe.field[2] = mon('knellis'); d.attack(0, 0); assert.equal(d.me.life, RULES.life - EFFECTS.knellis.n); d.attack(1, 1); assert.equal(d.me.life, RULES.life - EFFECTS.knellis.n, 'only for a servant');
   const f = yard(); f.me.field[0] = imp(); f.me.field[1] = mon('knellis'); f.me.hand = [a = hand('mortiva')]; f.summon(a.id, { tributes: [0] }); assert.equal(f.foe.life, RULES.life, 'not for one that is given up');
   assert.equal(effectText('mortiva'), 'When you summon it: 2 servants rise on your side.'); assert.equal(effectSign('necrolance').line, '"+1 servant"');
+});
+test('the computer can weigh every power that is started, whichever deed it has', () => {
+  const was = { ...EFFECTS.drakhavn }; let used = 0;
+  for (const deed of Object.keys(DO)) for (const cost of ['life', 'rest', 'card', 'give']) {
+    Object.assign(EFFECTS.drakhavn, { when: 'main', deed, n: deed === 'token' || deed === 'draw' ? 1 : 1500, cost, pay: cost === 'life' ? 500 : 0 }); const d = duel(); d.side[0].style = 'Undead'; d.minds = [() => null, () => null];
+    d.me.hand = [hand('boss')]; d.me.grave = [hand('weak')]; d.foe.hand = [hand('small')]; d.me.field[0] = mon('drakhavn'); d.me.field[1] = mon('weak'); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('weak', { hidden: true, pos: 'def' }); d.foe.back[0] = card('pit');
+    for (let i = 0; i < 12 && d.player === 0 && d.winner === null; i++) { const f = think(d), ev = f ? f() : d.finish(); used += ev.some?.((e) => e.main) ?? 0; }
+  }
+  Object.assign(EFFECTS.drakhavn, was); assert.ok(used > 10, `${used} times`);
 });
 test('aura and dread reach the others only while the monster lies open', () => {
   const d = duel(), a = mon('small'), m = mon('maridelle'), t = mon('tyrannode', { hidden: true, pos: 'def' }); d.me.field[0] = a; d.me.field[1] = m; d.foe.field[0] = t;

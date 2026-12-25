@@ -1,0 +1,33 @@
+# Puppet: the theatre that plays on at night
+
+**Idea.** An old travelling stage whose figures go on playing without a player. Every monster is another *kind* of puppet, built the way the real kind is built. Shared stage, parts and painters: `puppet.py`. Nothing is taken from a film, a brand or another game.
+
+**Building rule.** Carved and turned wood, ball joints, velvet, string, a control cross with a gold ring. A wooden part is rigid and turns only in its joint; only cloth bends. Nobody keys a limb: a clip moves the cross and the lengths of the strings,
+and `Puppet.act` plays the figure as real rigid bodies with joints, strings and a floor. Lag, nods, dangling feet and the heap at the end come from there.
+
+| | |
+| --- | --- |
+| Materials | painted wood (`bone`: ivory wood with long grain, or wine lacquer with a few large chips that show it), velvet (`cloth`), old gold (`metal`); lit strings, eyes and lamps `glow` |
+| Colours | wine red `#8a1f4a` with `#5c1235` (60), ivory wood `#f4d9a8` (30), old gold `#d8a443` (10); light `#ffd787` |
+| Pattern | tall harlequin lozenges, wine on dark wine, at skirts, hems and cuffs only |
+| Sign of the family | the control cross with its ring and three hanging drops, in gold, on the breast and large on the back |
+| Eyes and face | long slits of pale gold light in a dark painted lid, round rose cheeks, drawn brows; the jaw is a piece of its own |
+| Strings | four or five thick, softly lit ones, gold beads where they are tied; they never flicker |
+
+**Moves.** `idle` hangs and sways, a string lifts a hand; `attack` jerked up, then one great arc; `defend` two velvet curtains are drawn shut before it; `summon` lowered limp, the strings tighten, the head comes up. Two more clips that the game does not use yet:
+`hit` (all joints loose for a moment) and `defeat` (the strings are cut one after the other, it falls in a heap and stays there). Effects: one soft arc, one ring, cut-out flames, the curtain. No flashes.
+
+**Sizes.** Small: one figure, one prop. Medium: a figure that is a trick (flat and lit, one inside the other, two halves). Boss: a building or a theatre of its own, one lit stage.
+
+| | Slug | Kind of puppet | Outline | Level, ATK / DEF | Job |
+| --- | --- | --- | --- | --- | --- |
+| small | `gantodile` | glove puppet: a crocodile that is a head and a sleeve | huge jaws on a curved velvet stalk | 3, 1400 / 1600 | bites and drags a monster over |
+| small | `springald` | jack-in-the-box: a jester's half-mask on a spring | box, spiral, three-horned cap | 4, 1700 / 1400 | leaps out when it is turned over |
+| small | `paladrel` | marionette: a knight of the old knights' theatres | plume, raised sword, round shield, feet off the ground | 4, 1800 / 1300 | swings in and changes places |
+| medium | `matronyx` | nested doll: a guardian with smaller ones inside | a full pear shape that opens at the belt | 5, 1900 / 2600 | keeps others inside herself |
+| medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
+| medium | `umbrelace` | shadow puppet: a dragon of pierced hide, lit from behind | flat, long, flames along the back | 6, 2400 / 1800 | draws its shadow over a monster |
+| boss | `kernelith` | nutcracker: a gate house with a jaw | square tower, battlements, a mouth like a portcullis | 7, 2500 / 3000 | stands in the way and cracks what comes |
+| boss | `maestrigon` | the player himself: gloves, mask and mantle, nobody inside | crown and collar, two giant hands, a lit stage | 8, 3000 / 2500 | moves the rival's monsters |
+
+All eight are new and replace no older monster.

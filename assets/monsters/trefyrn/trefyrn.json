@@ -13,22 +13,22 @@
   "lore": "Three lobes, three crossings, one dragon. Sailors, kings and blades have tried to undo it; all of them had to pull.",
   "model": "trefyrn.glb",
   "art": "trefyrn_art.png",
-  "tris": 30376,
+  "tris": 31020,
   "bones": 59,
   "size": [
-    3.61,
-    3.21,
-    3.02
+    3.6,
+    3.27,
+    2.98
   ],
   "min": [
-    -2.06,
-    -1.46,
-    0.17
+    -2.05,
+    -1.47,
+    0.32
   ],
   "max": [
     1.55,
-    1.75,
-    3.19
+    1.8,
+    3.3
   ],
   "clips": {
     "idle": {

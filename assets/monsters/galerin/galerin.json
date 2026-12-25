@@ -1,0 +1,62 @@
+{
+  "slug": "galerin",
+  "name": "Galerin, Swift Form",
+  "lore": "The guards at the north gate swear that nobody passed. Then the banners turned, all at once, towards the south.",
+  "range": "melee",
+  "attribute": "LIGHT",
+  "type": "Hero",
+  "deck": "Hero",
+  "role": "form",
+  "accent": "#ff3d98",
+  "level": 5,
+  "atk": 2300,
+  "defense": 1500,
+  "reach": 3.4,
+  "model": "galerin.glb",
+  "art": "galerin_art.png",
+  "tris": 45282,
+  "bones": 54,
+  "size": [
+    2.04,
+    1.43,
+    2.23
+  ],
+  "min": [
+    -0.98,
+    -0.57,
+    0.0
+  ],
+  "max": [
+    1.05,
+    0.85,
+    2.24
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.167,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

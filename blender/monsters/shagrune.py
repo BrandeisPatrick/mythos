@@ -1,36 +1,44 @@
-"""Shagrune, Carpet of the Reef: the tasselled wobbegong. A flat, broad rug of a shark with a frill of skin around the chin and a net over its back; it lies still until something swims over its mouth."""
+"""Shagrune, Carpet of the Reef: the tasselled wobbegong. A flat, broad rug of a shark with a frill of skin around the chin and a whole reef in flower on its back; it lies still until something swims over its mouth."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
+
+palette('#2c74c8', '#174a94', '#7fc0f0')
 
 hull = Hull([(-1.30, .62, .44, .12, .10, 2.7), (-1.05, .62, .60, .185, .125, 2.7), (-.70, .62, .655, .235, .135, 2.6), (-.30, .62, .56, .245, .135, 2.4), (.10, .62, .40, .215, .13, 2.2), (.50, .635, .27, .175, .12, 2),
              (.95, .66, .165, .13, .095, 2), (1.45, .69, .075, .07, .06, 2)], nose=.24)
 m = Shark('shagrune', 'Shagrune, Carpet of the Reef', hull, [-.52, -.20, .12, .46, .80, 1.12, 1.45], jaw=dict(y0=-1.24, y1=-.84, w=.46, p=2.6, fade=.42),
           type='Wobbegong', level=3, atk=900, defense=2100, accent='#ff6a3a', range='melee', reach=3.2,
           lore='The reef has a rug before its door. Guests are asked to wipe their feet, and there is always one who does.')
-m.style = dict(yaw=5, tail=12, curve=17, droop=-1.5, lag=.6, gape=8, fins=dict(pec1=1.6, pec2=2.2), eyes='round')
+m.style = dict(yaw=5, tail=12, curve=17, droop=-1.5, lag=.6, gape=14, rear=18, lift=.20, fins=dict(pec1=1.6, pec2=2.2), eyes='round')
+
+
+REEF = ['#ff7d5e', '#ffc65a', '#f48fb4', '#8f6fd6', '#3cc0a4', '#ff9a6a', '#46b6e8', '#b58cf0']
+
+
+HEADS = [(-.12, -1.00, .125, 0), (.17, -.90, .085, 1), (.02, -.77, .050, 4), (-.33, -.72, .095, 3), (.36, -.66, .110, 2), (-.44, -.36, .080, 1), (.40, -.30, .070, 0), (.46, -.47, .040, 4), (-.31, -.52, .042, 6),
+         (.16, -.02, .130, 4), (-.13, .02, .085, 5), (-.30, -.08, .050, 0), (.31, .12, .045, 1), (.02, .20, .060, 2), (-.16, .27, .095, 0), (.15, .38, .070, 3), (.00, .62, .050, 1), (-.11, .82, .060, 4), (.09, .98, .045, 0)]
 
 
 def net(t, back):
-    """A net of dark cords over light fields, wide on the back and closer at the head; broad saddles lie under it, a pale spot in some of the fields."""
-    y = t.y
-    on = (t.wx, y, t.wx * 0)
-    s = np.zeros(len(y), np.float32)
-    for i, (c, w) in enumerate(((-.62, .13), (-.14, .12), (.34, .11), (.80, .10), (1.18, .08))):
-        s = np.maximum(s, t.soft(w - np.abs(y - c + .05 * np.cos(t.wx * 7 + i)) + t.noise(.18, i, 2, on='w') * .03, .02))
-    mid, rim, k = t.cells(.215, 3, on=on, jitter=.75)
-    field = t.ramp(k, [(0, '#2f78d4'), (.5, '#4f97e6'), (1, '#79b7f2')])
-    t.paint(field, back * (.45 + .4 * s) * smoothstep(rim, .10, .22))
-    t.shade(.42, s * back, '#0f3a8c')
-    cord = (1 - smoothstep(rim, .055, .13)) * back
-    t.paint('#0e2f72', cord * (.22 + .68 * s)).raise_(.004, cord)
-    t.light(.30, np.exp(-((rim - .19) / .05) ** 2) * back * (.2 + .8 * s), '#cfe8ff')
-    p = t.soft((.030 + .020 * k) - mid * .215) * (k > .62) * back
-    t.paint(MILK, p * .85)
+    """The back is a reef in flower: round heads of coral in five colours, from fist to cartwheel, each with a lighter rim and lobes; quiet blue water between them."""
+    y, x = t.y, t.wx
+    seen = back * smoothstep(t.n[:, 2], .0, .25)
+    for i, (hx, hy, r, k) in enumerate(HEADS):
+        a = np.arctan2(y - hy, x - hx)
+        d = np.hypot(x - hx, y - hy) / (r * (1 + .09 * np.sin(a * (5 + i % 3) + i) + .05 * np.sin(a * 11 + 2 * i)))
+        q = t.soft((1 - d) * r) * seen
+        t.shade(.6, np.exp(-(np.maximum(d - 1, 0) / .22) ** 2) * seen * (1 - q), PAL['deep'])
+        t.paint(REEF[k], q)
+        t.shade(.38, np.exp(-((d - .60) / .09) ** 2) * q, '#7a2a5a')
+        t.light(.55, np.exp(-((d - .84) / .09) ** 2) * q, '#fff0dc')
+        if r > .06:         # folds, like those of a brain coral
+            t.shade(.30, smoothstep(np.sin(a * (7 + i % 4)), .3, .9) * (d < .55) * (d > .16) * q, '#7a2a5a')
+        t.light(.5, np.exp(-(d / .18) ** 2) * q, '#fff0dc').raise_(.008, smoothstep(1 - d, 0, .4) * q)
 
 
-skin = coat(line=lambda y: -.34, wobble=.05, every=.2, pattern=net, mark=dict(at=(0, -.36), size=.36), eyes=(.365, -.90, .775, .038), hem='#0f3a86',
+skin = coat(line=lambda y: -.34, wobble=.05, every=.2, pattern=net, mark=dict(at=(0, -.36), size=.36), eyes=(*hull.at(-.90, .60)[0], .040), hem='#0f3a86',
             after=lambda t, back: slits(t))
 
 
@@ -48,7 +56,7 @@ def slits(t):
     t.paint(INK, t.soft((1 - q) * .03) * (t.n[:, 2] > 0)).light(.45, np.exp(-((q - 1.35) / .22) ** 2) * (t.n[:, 2] > 0), '#cfe8ff')
 
 
-m.body(skin, fine=.032, coarse=.055, cols=72, up=.075, down=.035, head=-.35, inset=.03)
+m.body(skin, fine=.032, coarse=.055, cols=72, up=.075, down=.045, head=-.35, inset=.03, chin=.03)
 m.gums(.018, cut=.24)
 m.teeth((16, 16), (.055, .050), wide=.5, thick=.4)
 m.eye(-.90, .60, .044, sink=.62, brow=10, slit=False, look=(0, -.3, .35), lid=62)
@@ -107,16 +115,22 @@ def tassel(t):
 
 m.ride(frill().use('bone').surface('smooth').paint(BLUE).brush(tassel))
 
-spot = lambda t, e: (lambda c: t.paint('#0e2f72', (1 - smoothstep(c[1], .06, .14)) * .35 * (t.n[:, 2] > -.2)))(t.cells(.20, 5, on=(t.wx, t.wy, t.wz), jitter=.7))
+def spot(t, e):
+    mid, _, k = t.cells(.27, 5, on=(t.wx, t.wy, t.wz), jitter=.5)
+    r = .055 * (.6 + .8 * ((k * 7.3) % 1))
+    q = t.soft(r - mid * .27) * (k > .45) * (t.n[:, 2] > -.2) * (e > .12)
+    t.paint(t.pick((k * 13.7) % 1, REEF), q).light(.5, np.exp(-((mid * .27 / r - .8) / .12) ** 2) * q, '#fff0dc')
+
+
 pec = m.finbones('pec', [(.50, -.28, .60), (.80, -.06, .56), (1.02, .16, .53)], 'chest')
-m.fin('pec', [(.40, -.42, .61), (.72, -.36, .575), (.98, -.16, .545), (1.10, .08, .525)], [(.36, .12, .61), (.62, .28, .575), (.86, .34, .545), (1.02, .28, .525)], .075, finish_fin(top='#3a80d8', under=MILK, tip=CORAL, tip_at=.90, pattern=spot), pec, mirror=True, chord=13)
-m.fin('pelv', [(.24, .26, .61), (.44, .32, .58), (.58, .46, .55)], [(.18, .62, .62), (.36, .68, .59), (.53, .64, .55)], .05, finish_fin(top='#3a80d8', under=MILK, tip=CORAL, tip_at=.84, pattern=spot), mirror=True)
-fin = finish_fin(top='#3a80d8', tip=CORAL, tip_at=.76, pattern=spot)
+m.fin('pec', [(.40, -.42, .61), (.72, -.36, .575), (.98, -.16, .545), (1.10, .08, .525)], [(.36, .12, .61), (.62, .28, .575), (.86, .34, .545), (1.02, .28, .525)], .075, finish_fin(top='#3279cc', under=MILK, tip=CORAL, tip_at=.90, pattern=spot), pec, mirror=True, chord=13)
+m.fin('pelv', [(.24, .26, .61), (.44, .32, .58), (.58, .46, .55)], [(.18, .62, .62), (.36, .68, .59), (.53, .64, .55)], .05, finish_fin(top='#3279cc', under=MILK, tip=CORAL, tip_at=.84, pattern=spot), mirror=True)
+fin = finish_fin(top='#3279cc', tip=CORAL, tip_at=.76, pattern=spot)
 m.fin('dors', [(0, .42, .80), (0, .54, .97), (0, .69, 1.07)], [(0, .74, .76), (0, .74, .90), (0, .80, 1.05)], .055, fin)
 m.fin('dors2', [(0, .82, .78), (0, .93, .91), (0, 1.06, .99)], [(0, 1.10, .74), (0, 1.10, .85), (0, 1.15, .97)], .045, fin)
 fl = [m.bone('flukeU', (0, 1.38, .72), (0, 1.76, .84), m.tail[-1]), m.bone('flukeL', (0, 1.38, .67), (0, 1.55, .58), m.tail[-1])]
 m.fin('fluke', [(0, 1.44, .53), (0, 1.32, .60), (0, 1.22, .69), (0, 1.38, .80), (0, 1.62, .89), (0, 1.90, .95)], [(0, 1.52, .53), (0, 1.54, .61), (0, 1.60, .67), (0, 1.70, .73), (0, 1.84, .79), (0, 1.95, .89)],
-      .065, finish_fin(top='#3a80d8', both_ends=True, tip=CORAL, tip_at=.84, pattern=spot), fl, both_ends=True, spread=.40)
+      .065, finish_fin(top='#3279cc', both_ends=True, tip=CORAL, tip_at=.84, pattern=spot), fl, both_ends=True, spread=.40)
 m.style['soft'] = [('flukeU', 4.2, 12), ('flukeL', 4.0, 6)]
 m.style['hold'] = {'head': (-5, 0, 0)}
 
@@ -135,9 +149,9 @@ m.swim('idle', 90, cycles=1, loop=True, bob=.02, scull=7)
 H = 27
 m.swim('attack', 64, {          # it lies down flat, waits, and is suddenly there
     'body': dict(loc=[(0, Z), (9, (0, .15, -.34)), (18, (0, .28, -.38)), (23, (0, -.7, .28)), (H, (0, -1.35, .16)), (H + 8, (0, -1.35, -.06)), (50, (0, -.5, .04)), (64, Z)],
-                 rot=[(0, Z), (9, (3, 0, 0)), (18, (4, 0, 0)), (23, (-30, 0, 0)), (H, (-5, 0, 0)), (H + 6, (9, 0, 0)), (50, (-2, 0, 0)), (64, Z)]),
-    'neck': dict(rot=[(0, Z), (18, (2, 0, 0)), (23, (-9, 0, 0)), (H, (4, 0, 0)), (44, Z), (64, Z)]),
-    'head': dict(rot=[(0, Z), (9, (5, 0, 0)), (18, (5, 0, 0)), (23, (-20, 0, 0)), (H, (5, 0, 0)), (32, (4, 0, 10)), (37, (4, 0, -9)), (46, Z), (64, Z)]),
+                 rot=[(0, Z), (9, (3, 0, 0)), (18, (4, 0, 0)), (23, (-38, 0, 0)), (H, (-5, 0, 0)), (H + 6, (9, 0, 0)), (50, (-2, 0, 0)), (64, Z)]),
+    'neck': dict(rot=[(0, Z), (18, (2, 0, 0)), (23, (-3, 0, 0)), (H, (4, 0, 0)), (44, Z), (64, Z)]),
+    'head': dict(rot=[(0, Z), (9, (5, 0, 0)), (18, (5, 0, 0)), (23, (-10, 0, 0)), (H, (5, 0, 0)), (32, (4, 0, 10)), (37, (4, 0, -9)), (46, Z), (64, Z)]),
     'jaw': dict(rot=[(0, Z), (9, (-6, 0, 0)), (18, (-6, 0, 0)), (23, (31, 0, 0)), (H - 2, (30, 0, 0)), (H, (-7, 0, 0)), (40, (-6, 0, 0)), (64, Z)], loc=[(0, Z), (18, Z), (24, (0, -.05, 0)), (H + 3, (0, -.03, 0)), (40, Z), (64, Z)]),
     **{b: dict(rot=[(0, Z), (9, (3, 0, 0)), (18, (-4, 0, 6 if i < 3 else -8)), (23, (6, 0, -4)), (H, (-7, 0, 0)), (40, (2, 0, 0)), (64, Z)]) for i, b in enumerate(m.tail)},
     'pec1.L': dict(rot=[(0, Z), (9, (0, -9, 0)), (18, (0, -9, 0)), (23, (0, 34, 10)), (H, (0, 6, 14)), (40, (0, -6, 0)), (64, Z)]), 'pec1.R': dict(rot=[(0, Z), (9, (0, 9, 0)), (18, (0, 9, 0)), (23, (0, -34, -10)), (H, (0, -6, -14)), (40, (0, 6, 0)), (64, Z)]),

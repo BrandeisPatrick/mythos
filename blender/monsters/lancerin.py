@@ -1,0 +1,152 @@
+"""Lancerin, the lance form of the hero: one heavy arm, one long lance, the colour of a storm."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from decks.hero import *
+
+m = Hero('lancerin', 'Lancerin, Lance Form', 'lance', H=2.25, level=6, atk=2500, defense=1800, reach=3.4,
+         lore='Lightning, the old people say, never strikes twice in one place. It has not had to, since he learned to aim it.')
+U = m.U
+m.body(hands=(140, 150))
+SH = m.P['shoulder'] / U
+
+# ---- the lance: a long cone with a cup for the hand
+L0, L1 = -1.25, 5.3
+cone = pod([(.62 * U, .33 * U, .33 * U), (.95 * U, .27 * U, .27 * U), (2.4 * U, .19 * U, .19 * U), (4.2 * U, .10 * U, .10 * U), (L1 * U, .018 * U, .018 * U)], 22, 2.0, 5, .02 * U)
+
+
+def cone_art(t):
+    z = t.z / U; a = np.arctan2(t.x, -t.y)
+    t.paint(tone3(t, m.c2)); t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), sstep(z, 2.4, 4.6))
+    w = np.abs(((z * .62 - .05 * z * z + a / (2 * pi)) % 1) - .5)                    # one white band that winds up to the point, a line of light in it
+    t.paint(WHITE, t.soft((w - .36) * 1.2 * U)).raise_(.005, t.soft((w - .36) * 1.2 * U)); t.paint(MAG, t.soft((w - .445) * 1.2 * U))
+    t.paint(BLACK, t.band(z, .74, .07))
+
+
+m.hand_('ar_lance', cone, cone_art, frm=A(-1.4, -1.0, 1.4) * m.H, away=m.frame(-1)[1][0])
+cup = pod([(.10 * U, .17 * U, .17 * U), (.30 * U, .50 * U, .50 * U), (.44 * U, .56 * U, .56 * U), (.66 * U, .36 * U, .36 * U)], 26, 2.0, 4, .03 * U)
+
+
+def cup_art(t):
+    z = t.z / U
+    t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L))); t.paint(tone3(t, m.c2), t.soft((z - .47) * U)); t.paint(MAG, t.band(z, .47, .055)); t.paint(BLACK, t.soft((.20 - z) * U))
+
+
+m.hand_('ar_lance', cup, cup_art)
+m.hand_('ar_lance', pod([(L0 * U, .05 * U, .05 * U), ((L0 + .12) * U, .11 * U, .11 * U), ((L0 + .34) * U, .11 * U, .11 * U), ((L0 + .42) * U, .065 * U, .065 * U), (.2 * U, .065 * U, .065 * U)], 14, 2.0, 1, .015 * U),
+        lambda t: t.paint(tone3(t, (BLACK_D, BLACK, BLACK_L))).paint(tone3(t, (WHITE_D, WHITE, WHITE_L)), t.soft((-.80 * U - t.z))).paint(MAG, t.band(t.z, -.80 * U, .05 * U)))
+
+# ---- the heavy arm: a great shoulder dome in one piece with a rising edge, a broad sleeve
+c = m.P['shoulder'] * [-1, 1, 1] / U
+
+
+def dome(u, v):
+    a, e = u * 2.45, -.55 + 2.0 * v
+    k = 1 + .10 * np.exp(-((v - .06) / .08) ** 2)
+    d = np.stack([-sin(e) * .55 - cos(e) * cos(a) * .85, cos(e) * sin(a), sin(e) * 1.0 - .16 * cos(e) * cos(a)], -1)
+    return (c + A(-.16, 0, .06) + d * A(.80, .86, .80) * k[..., None]) * U
+
+
+def dome_art(t, S):
+    r = np.hypot(S.x, S.z - .46 * S.L)                               # the sign, large, on the outside of the shoulder
+    t.paint(BLACK, t.soft(.46 * U - r)); t.paint(WHITE, t.band(r, .46 * U, .06 * U))
+    t.paint(WHITE_L, t.soft(emblem('lance', S.x / (.40 * U), (S.z - .46 * S.L) / (.40 * U)) * .40 * U))
+
+
+m.shell_('ar_dome', 'upper.R', slate(outward(dome, (-1, 0, .5)), 26, 16, .07 * U, lacquer(m, tw=.10, art=dome_art), bevel=.06), frm=A(-1.9, .3, 1.0) * m.H, away=(-1, 0, .5))
+P = c + np.array([(.22, .10, .78), (-.18, .12, 1.05), (-.50, .22, 1.62), (-.60, .42, 2.25)])
+m.shell_('ar_dome', 'upper.R', blade(P * U, (1, -.2, .3), [(0, .30 * U), (.35, .34 * U), (.7, .20 * U), (1, .01 * U)], th=.055 * U, ridge=.06 * U, nu=8, nv=12, art=lacquer(m, both=True, tw=.07, line=False)))
+
+
+def sleeve(u, v):
+    au = np.abs(u)
+    t0 = -.10 + .20 * au; t1 = .95
+    return m.limb_('fore.R', u * 2.3 + 2.0, t0 + (t1 - t0) * v, (.15 + .20 * (1 - v) ** 1.5 + .06 * np.exp(-((v - .95) / .08) ** 2)) * U)
+
+
+m.shell_('ar_sleeve', 'fore.R', slate(outward(sleeve, unit(A(-.7, .2, .6))), 20, 14, .055 * U, lacquer(m, tw=.09), bevel=.07), frm=A(-1.8, -.3, .3) * m.H, away=(-1, 0, .4))
+
+# ---- helmet: a cowl shell and one crest broken like a bolt
+def cap(u, v):
+    au = np.abs(u)
+    phi = 23 + 36 * sstep(au, .0, .5) * (1 - v) - 26 * sstep(au, .60, .95) * (1 - v) + 146 * v
+    az, el = m.over(u * (1.18 - .26 * v), phi)
+    return az, el, .070 + .05 * np.exp(-((v - .04) / .06) ** 2)
+
+
+m.cap_(cap, lacquer(m, line=False, tw=.08), nu=20, nv=16)
+H0 = m.HC / U
+zz = np.array([(-.52, .30), (-.34, .82), (.00, .72), (.06, 1.22), (.46, 1.06), (.96, 1.72)])          # the middle line of the bolt, seen from the side (y, z)
+
+
+def bolt(u, v):
+    k = np.linspace(0, 1, len(zz)); y, z = np.interp(v, k, zz[:, 0]), np.interp(v, k, zz[:, 1])
+    w = np.interp(v, k, [.16, .21, .20, .19, .15, .01])
+    return (H0 + np.stack([0 * u, y + u * w * .85, z - u * w * .55], -1)) * U
+
+
+m.shell_('ar_crest', 'head', slate(outward(bolt, (1, 0, 0)), 6, 10, .055 * U, lacquer(m, both=True, tw=.055, line=False), bevel=.16, vs=np.unique(np.concatenate([np.linspace(0, 1, 6), np.linspace(0, 1, 21)]))))
+
+# ---- half a breast shell from the heavy shoulder down to the other hip; shins
+def breast(u, v):
+    au = np.abs(u)
+    z = 118.5 - 2.0 * au + (97 + 14.0 * au ** 1.0 - 118.5 + 2.0 * au) * v
+    return m._chest(u * 1.30 - .12 * v, z, (.10 + .03 * sin(pi * v)) * U)
+
+
+m.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 18, 12, .05 * U, lacquer(m, tw=.08), bevel=.07), frm=A(0, -1.7, .2) * m.H, away=FRONT)
+for q, n in ((1, '.L'), (-1, '.R')):
+    def shin(u, v, n=n):
+        au = np.abs(u); t0 = -.26 + .46 * au ** 1.0; t1 = 1.0 - .20 * au
+        return m.limb_('shin' + n, u * 1.7, t0 + (t1 - t0) * v, (.09 + .08 * np.exp(-((v - .04) / .12) ** 2)) * U)
+    m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .05 * U, lacquer(m, tw=.08), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
+m.lines_(); m.hit_ring(R=.9, c=('#efe6ff', '#8f63ff')); m.hit_ring('fx_hit1', .9, ('#ffd0e4', MAG)); m.ward_(1.7)
+
+# ---- light of the thrust: a slim cone of storm light round the lance, longer than it
+o, R_ = m.frame(-1)
+m.bone('fx_storm', o, o + R_[2] * U, 'hand.R')
+for r, l, al, col in ((.50, 6.6, .20, '#7f55ee'), (.32, 6.9, .42, '#b79bff'), (.15, 7.2, .80, '#f0eaff')):
+    g = tube([(0, 0, .8 * U), (0, 0, 1.6 * U), (0, 0, 4.2 * U), (0, 0, l * U)], [.3 * r * U, r * U, r * .66 * U, 0], 22, 6, sharp=180).paint(col).use('fx')
+    g.col[:, 3] = al * sstep(g.v[:, 2] / U, .8, 2.6); g.v = g.v @ R_ + o
+    m.add(g, 'fx_storm', fx=True)
+
+
+def pose(p, at, along, left, face=(0, 0, 1), pole=(-1, .6, -.3)):
+    m.wield(p, at, along, face, pole=pole)
+    c = m._D(p, 'chest') @ Vector(m.P['chest'])
+    m.place(p, 'arm.L', c + Vector(left) * U, (1, .5, -.4)); return p
+
+
+ready = lambda b=0.: pose(m.fight(-1, .36 + .02 * b, 1.32, 34, 6 + b), (-1.12, -.62, 3.80 + .04 * b), (-.42, -.66, .62), (1.10, -.45, -.60))
+READY = ready(); m.stance(READY)
+m.play('idle', 96, {0: READY, 48: ready(1)}, loop=True, step=3)
+
+# ---- attack: the lance goes far back, two steps, one straight thrust from the hip
+K, HIT = {}, 29
+AIM = pose(m.fight(1, .40, 1.25, -44, 2, (0, .3)), (-.98, 1.15, 4.35), (.10, -1, .06), (.65, -1.55, .15))
+RUN = pose(m.fight(-1, .35, 1.15, -30, 14, (0, -1.6)), (-.98, -.70, 4.30), (.10, -1, .04), (.95, -1.0, .0))
+THRUST = pose(m.fight(-1, .86, 1.55, 48, 24, (0, -3.9)), (-.15, -6.25, 4.10), (.03, -1, .03), (1.35, .85, -.15))
+HOLD = pose(m.fight(-1, .82, 1.55, 48, 21, (0, -3.9)), (-.15, -6.12, 4.10), (.03, -1, .05), (1.35, .85, -.15))
+BACK = pose(m.fight(-1, .24, 1.0, 34, 6, (0, -1.7)), (-1.05, -2.3, 3.95), (-.25, -.85, .42), (1.1, -.4, -.5))
+tp = lambda y: tuple(A(0, y, 4.25) * U)
+show(K, 'fx_storm', (HIT - 5, (.3, .5, .3)), (HIT, (1, 1, 1)), (HIT + 8, (.9, 1.02, .9)), (HIT + 14, (.05, 1.02, .05)))
+show(K, 'fx_hit', (HIT, .3, tp(-11.2)), (HIT + 5, .8, tp(-11.4)), (HIT + 11, 1.05, tp(-11.6)), (HIT + 14, .7, tp(-11.6)))
+show(K, 'fx_hit1', (HIT + 3, .3, tp(-9.6)), (HIT + 8, .55, tp(-9.7)), (HIT + 13, .7, tp(-9.8)), (HIT + 16, .45, tp(-9.8)))
+m.play('attack', 68, {12: AIM, 21: RUN, HIT: THRUST, 40: HOLD, 54: BACK}, K, step=1, hit=HIT)
+
+# ---- defend: the heavy shoulder to the front, the lance across him like a bar
+K, GA, GB = {}, 12, 44
+
+
+def bar(b=0.):
+    p = m.fight(-1, .60 + .03 * b, 1.25, 52, 12 + 1.5 * b, (0, .10 * b))
+    return pose(p, (-.85, -1.85 + .06 * b, 4.15), (.97, -.10, .24), (.95, -1.55, .55), (0, -1, 0), (-1, .2, -.5))
+
+
+at = tuple(A(.1, -2.9, 4.4) * U)
+show(K, 'fx_ward', (GA - 3, .3, at, (0, 0, 0)), (GA + 2, 1.0, at), (30, 1.05, at), (GB, 1.0, at), (GB + 5, .3, at))
+m.play('defend', 60, {GA: bar(), 28: bar(), 31: bar(2.5), 36: bar(), GB: bar()}, K, step=2, guard=(GA, GB))
+
+m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_breast', 'ar_sleeve', 'ar_dome', 'ar_crest', 'ar_lance'], stag=4)
+m.defeat(L=60)
+m.make(dict(clip='idle', frame=0, yaw=30, pitch=4, zoom=.98))

@@ -34,12 +34,12 @@ m.bone('body', A, A + (0, 0, .3), 'root')
 m.bone('link', B, B + (0, 0, .3), 'body')
 m.spine(w1, 24, 0, L1)
 m.spine(w2, 24, 0, L2 - .02, name='b', parent='link')
-m.along(sweep(w1, r1, -.05, L1, 165, 22, tail=.06).brush(skin(r1, L1, turns=1.5, phase=PI, half=1.15, every=.15, around=8)))
-base = skin(r2, L2, turns=1, phase=0, half=1.95, every=.15, around=8)     # the second ring has the colours of the first the other way round
+m.along(sweep(w1, r1, -.05, L1, 165, 22, tail=.06).brush(skin(r1, L1, turns=1.5, phase=PI, half=1.0, every=0.25, around=6)))
+base = skin(r2, L2, turns=1, phase=0, half=2.2, every=0.25, around=6)     # the second ring has the colours of the first the other way round
 m.along(sweep(w2, r2, 0, L2, 170, 22, nose=.06, tail=.04).brush(base), 'b')
 P, F = w1.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=.95)
+m.put_head(P, F, 'body', K, crest='link')
 pair_fins(m, w1, .40, .66, r, name='fin')
 blade(m, w2, L2 - .08, .78, 'b')
 
