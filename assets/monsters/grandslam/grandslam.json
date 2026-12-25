@@ -1,0 +1,58 @@
+{
+  "slug": "grandslam",
+  "name": "Grandslam, Captain of Champions",
+  "deck": "Sports",
+  "role": "fusion",
+  "attribute": "THUNDER",
+  "type": "Fused Warrior",
+  "level": 8,
+  "atk": 3100,
+  "defense": 2000,
+  "accent": "#9fe4ff",
+  "range": "melee",
+  "reach": 4.6,
+  "lore": "Two captains swore that neither would ever kneel to the other, and so the light took both of them and gave back one. The bell that ends the game has not been rung since, for no one dares to stand beside it.",
+  "model": "grandslam.glb",
+  "art": "grandslam_art.png",
+  "tris": 119938,
+  "bones": 63,
+  "size": [
+    2.05,
+    1.34,
+    3.7
+  ],
+  "min": [
+    -0.99,
+    -0.67,
+    0.0
+  ],
+  "max": [
+    1.06,
+    0.67,
+    3.71
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

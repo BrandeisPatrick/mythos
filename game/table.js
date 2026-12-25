@@ -1,6 +1,6 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
-import { Duel, buildDeck, think, reply, spellOf, STYLES, RULES } from './rules.js';
+import { Duel, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
 import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { monsterSigns, signs, spellSigns, waySigns } from '../viewer/signs.js';
 import { EFFECTS, effectText } from './effects.js';
@@ -603,7 +603,7 @@ const hooks = (name) => ({
 });
 async function room(name, code = asked) {
   $('room').hidden = false; $('code').textContent = ''; $('hosting').hidden = true; $('joining').hidden = !!code; $('roomsay').textContent = code ? `Joining ${code}` : 'Opening a room';
-  try { net ??= await import('./net.js'); link?.close(); link = await (code ? net.join(code, name, hooks(name)) : net.host(name, hooks(name))); } catch { lost('Playing online does not work here. Open the public page in your browser.'); }
+  try { if (!net) { net = await import('./net.js'); net.mark(cards.map((c) => [c.slug, c.deck, c.level, c.atk, c.defense, !!c.extra]), EFFECTS, STYLES, SPELLS); } link?.close(); link = await (code ? net.join(code, name, hooks(name)) : net.host(name, hooks(name))); } catch { lost('Playing online does not work here. Open the public page in your browser.'); }
   $('joining').onsubmit = (e) => { e.preventDefault(); const c = $('typed').value.trim().toUpperCase(); if (c.length === 5) room(name, c); };
 }
 function lost(why) {
