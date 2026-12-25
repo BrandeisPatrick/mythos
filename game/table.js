@@ -172,7 +172,7 @@ function tell() {
       else { if (playable(c) && !x.trap) add('Play', 'spark', () => playSpell(c)); if (settable(c)) add('Set', 'veil', () => act({ a: 'set', id: c.id })); }
     } else {
       const cost = needs(c);
-      [fx, text] = own(c.slug, ME);
+      [fx, text] = own(c.slug);
       if (pick.mode === 'tribute') { hint = extra(c) ? 'Choose the two that become one.' : `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length, extra(c) ? 'Fuse' : 'Tribute')); back(); }
       else if (playable(c) && extra(c)) add('Fuse', 'fuse', () => summon(c, false));
       else if (playable(c)) { add('Summon', 'rise', () => summon(c, false)); add('Set', 'veil', () => summon(c, true)); }
@@ -189,13 +189,13 @@ function tell() {
       }
     }
   } else if (look) {
-    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); fx = spellSigns(x, names[look.p]); text = x.text; } else [fx, text] = own(c.slug, look.p); }
-    else if (look.deck) { big = spellFace('way', look.p); [fx, text] = rule(look.p, true); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; }
+    if (look.card) { const c = look.card; big = face(c, look.p); if (c.type === 'spell') { const x = spell(c.kind, look.p); fx = spellSigns(x, names[look.p]); text = x.text; } else [fx, text] = own(c.slug); }
+    else if (look.deck) { big = spellFace('way', look.p); [fx, text] = rule(look.p); if (!d.on(look.p)) hint = 'Works once this card is on the table.'; }
     else if (d.side[look.p].field[look.z]) [big, fx, text] = body(look.p, d.side[look.p].field[look.z]);
     else look = null;
   }
   const on = !!(pick || look || chance);
-  $('big').replaceChildren(...(big ? [big] : [])); $('fx').replaceChildren(...(fx ? [fx] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('hint').textContent = hint; $('acts').replaceChildren(...acts);
+  $('big').replaceChildren(...(big ? [big] : [])); $('fx').replaceChildren(...(fx ? [fx] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('lore').classList.toggle('tale', !!big?.dataset.slug && !EFFECTS[big.dataset.slug]); $('hint').textContent = hint; $('acts').replaceChildren(...acts);
   $('info').classList.toggle('open', on); document.body.classList.toggle('picked', !!pick?.card); room4();
 }
 // On a phone on its side the card gives way to a long sentence, so that your own life stays in sight.
@@ -206,9 +206,9 @@ function room4() {
   const card = $('big').firstChild, w = card.offsetWidth, k = w / card.offsetHeight; let less = past() * k; if (w - less <= 130) { i.classList.add('tight'); less = past() * k; } i.style.setProperty('--less', `${Math.ceil(less)}px`); // below 130 px a card no longer shows its name: the sentence says it
 }
 // What a deck's own rule does, and a monster on the field with the values it has just now.
-const rule = (p, all) => (all || d.on(p) ? [waySigns(names[p], STYLES[names[p]]), STYLES[names[p]].text] : [null, '']); // with a monster only while the deck's own spell is at work
-const own = (slug, p) => (EFFECTS[slug] ? [monsterSigns(slug), effectText(slug)] : rule(p)); // what this monster does; for a plain one what its deck does
-const body = (p, m) => (p === ME || !m.hidden ? [monsterCard(d.cards[m.slug], d.atk(p, m), d.def(p, m)), ...own(m.slug, p)] : [cardBack(), null, '']);
+const rule = (p) => [waySigns(names[p], STYLES[names[p]]), STYLES[names[p]].text];
+const own = (slug) => (EFFECTS[slug] ? [monsterSigns(slug), effectText(slug)] : [null, d.cards[slug].lore.match(/^.*?[.!?](?= |$)/)[0]]); // what this monster does; for a plain one how its story begins
+const body = (p, m) => (p === ME || !m.hidden ? [monsterCard(d.cards[m.slug], d.atk(p, m), d.def(p, m)), ...own(m.slug)] : [cardBack(), null, '']);
 
 // ------------------------------------------------------------ looking: any card, at any time, also while the other one plays
 // { p, z } a monster, { p, card } a card from the hand, a set card of yours or one from a graveyard, { p, deck: true } a deck's rule.
@@ -441,7 +441,7 @@ function sealSign(p, now, out) {
   const n = STYLES.Myth.sign.n, left = n - now, e = el('div', p !== ME && left < 3 ? 'seals near' : 'seals'), r = el('div');
   for (let i = 0; i < n; i++) r.append(el('i', i < now ? (i === now - 1 && !out ? 'on new' : 'on') : i === now && out ? 'gone' : ''));
   if (!fast) r.hidden = true; // the seals themselves float over the table
-  e.append(r, el('b', '', out && !now ? 'The seals are out' : !left ? 'All seals lit' : `${p === ME ? 'You win' : pal ? 'Your friend wins' : 'The rival wins'} with ${left} more`)); return e;
+  e.append(r, el('b', '', out && !now ? 'The seals are out' : !left ? 'All seals lit' : p === ME ? `${left} more seal${left > 1 ? 's' : ''} to win` : `${pal ? 'Your friend' : 'The rival'} needs ${left} more seal${left > 1 ? 's' : ''}`)); return e;
 }
 async function card(node, ms) { $('banner').replaceChildren(node); await pause(ms); if (node.parentNode === $('banner')) $('banner').replaceChildren(); }
 const seal = (what, p, now) => { plate(0, null); plate(1, null); $('harm').textContent = ''; return world.seal(what, s(p), now, true); }; // no names of an earlier fight over it
@@ -474,7 +474,7 @@ function over(winner, why) {
   $('pile').hidden = true; $('over').hidden = false; $('over').className = winner === ME ? 'won' : 'lost'; $('over').querySelector('h2').textContent = winner === ME ? 'Victory' : 'Defeat';
   const won = winner === ME, foe = pal ? 'your friend' : 'the rival', n = STYLES.Myth.sign.n;
   $('why').textContent = { life: won ? '': 'You have no life left.', deck: won ? `${foe[0].toUpperCase()}${foe.slice(1)} had no card left to draw.` : 'You had no card left to draw.',
-    seals: won ? `All ${n} seals of your spell are lit.` : `All ${n} seals of ${STYLES.Myth.sign.name} were lit. Next time, beat its defenders in battle: each one puts a seal out.` }[why] ?? '';
+    seals: won ? `All ${n} seals of your spell are lit.` : `All ${n} seals of ${foe} were lit. Next time, beat its defenders in battle: each one puts a seal out.` }[why] ?? '';
   const foe_ = names[1 - ME], fresh = won && !pal && !(record[foe_] > 0); if (won && !pal) { record[foe_] = (record[foe_] ?? 0) + 1; try { localStorage['mythos-won'] = JSON.stringify(record); } catch {} }
   if (fresh && beaten().length === Object.keys(decks).length) $('over').querySelector('h2').textContent = 'Champion'; // the last one of all
   $('crest').replaceChildren(...(won ? [medal(foe_, 'span')] : [])); $('over').style.setProperty('--c', DECK[names[winner]][0]); if (won && pal) $('crest').firstChild.classList.add('gold'); // what was won, large, before the row of all
@@ -512,11 +512,12 @@ function tiles() {
   const l = decks[document.body.classList.contains('choosing') ? chosen : names[ME]] ?? Object.values(decks)[0], at = (a, b) => l.find((c) => c.level >= a && c.level <= b) ?? l[0], small = at(1, 4), mid = at(5, 6), big = l.at(-1), other = Object.values(decks).find((x) => x !== l)[0];
   const c = (x, o = {}) => { const e = monsterCard({ ...x, ...o }); return e; }, pic = (x, cls = '') => { const i = new Image(); i.alt = ''; i.className = `pic ${cls}`; i.src = `${BASE}${x.slug}/${x.card}`; return i; }, sg = (t, cls = '') => el('span', `sg ${cls}`, t), ic = (n) => { const e = el('span', 'ic'); e.style.setProperty('--m', `var(--i-${n})`); return e; }, side = (e) => { e.classList.add('across'); return e; };
   const T = [
-    [[c(small), ic('to'), pic(small)], 'Summon one monster each turn.'],
-    [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'Level 5 and 6 cost one of your monsters, level 7 and up cost two.'],
+    [[c(small), ic('to'), pic(small)], 'You may summon one monster each turn.'],
+    [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'Levels 1 to 4 are small and free. Levels 5 and 6 cost one of your monsters, 7 and up cost two.'],
     [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−400', 'red')], 'Higher ATK wins. The difference is lost as life.'],
     [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender, DEF counts. Only an attack that fails costs life.'],
     [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−1900', 'red')], 'No monster in the way? Attack the rival directly.'],
+    [[sg('Turn 1'), ic('atk'), ic('x'), el('span', 'gap'), cardBack(), sg('0', 'red')], 'No battle in the very first turn. Whoever cannot draw a card loses.'],
     [[spellCard(spellOf('burn')), el('span', 'gap'), cardBack(), ic('to'), spellCard(spellOf('mirror'))], 'Play a spell, or set it. When the rival attacks, you may open a set card.'],
     [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
   ];
@@ -635,12 +636,15 @@ $('copy').onclick = async () => { const b = $('copy'), t = net.inviteLink($('cod
 $('leave').onclick = () => { asked = ''; link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; label(); };
 
 tilting($('big'));
-// The opened card, tapped once more: as large as the screen allows, and it turns with the finger.
+// The opened card, tapped once more: as large as the screen allows, and it turns with the finger. Beside it what it does, and for a monster its title and its story.
 {
   const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box); let at = [0, 0];
   $('big').onpointerdown = box.onpointerdown = (e) => { at = [e.clientX, e.clientY]; };
   const tapped = (e) => Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 12; // turning it is not a tap
-  $('big').onclick = (e) => { const c = $('big').firstChild; if (!c || !tapped(e)) return; const big = c.cloneNode(true); big.style.transform = ''; box.replaceChildren(big, el('p', '', $('lore').textContent)); box.hidden = false; tilt?.nudge(); };
+  $('big').onclick = (e) => {
+    const c = $('big').firstChild; if (!c || !tapped(e)) return; const big = c.cloneNode(true), m = d.cards[c.dataset.slug], say = m ? effectText(m.slug) : $('lore').textContent, t = el('div', 'tale'); big.style.transform = '';
+    if (say) t.append(el('p', '', say)); if (m) t.append(el('h3', '', m.name.split(', ')[1]), el('p', 'lore', m.lore)); box.replaceChildren(big, ...(t.firstChild ? [t] : [])); box.hidden = false; tilt?.nudge();
+  };
   box.onclick = (e) => { if (tapped(e)) close(); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { close(); e.stopImmediatePropagation(); } }, true);
 }
