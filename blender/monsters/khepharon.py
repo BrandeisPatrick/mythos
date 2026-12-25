@@ -6,9 +6,9 @@ from egypt import *
 
 m = Insect('khepharon', 'Khepharon, Pharaoh Beneath the Sand', deck='Egypt', role='boss', attribute='LIGHT', type='Insect', level=8, atk=3000, defense=2500, accent='#ffc63a', range='ranged',
            lore='They buried a king and sealed the door. What opened it again from the inside had kept the mask, the beard and the opinion that the sun belongs to it.')
-HD = A(0, -.62, 2.84); MK = 1.40
+HD = A(0, -.62, 2.84); MK = 1.52
 m.bone('root', (0, 0, 0), (0, 0, .4)); m.bone('body', (0, .50, 1.10), (0, .05, 1.90), 'root'); m.bone('chest', (0, .05, 1.90), (0, -.30, 2.50), 'body'); m.bone('head', (0, -.30, 2.50), HD + A(0, 0, .5), 'chest')
-bd = beast([ball((.86, .74, 1.02), 40, 28).rot(-24, 0, 0).move(0, .42, 1.22), ball((.74, .56, .56), 36, 24).move(0, -.02, 2.04), ball((.40, .36, .40), 24, 18).move(0, -.26, 2.42)], .055, 8, 9000)
+bd = beast([ball((.68, .66, 1.02), 40, 28).rot(-24, 0, 0).move(0, .42, 1.22), ball((.74, .56, .56), 36, 24).move(0, -.02, 2.04), ball((.40, .36, .40), 24, 18).move(0, -.26, 2.42)], .055, 8, 9000)
 
 
 def torso(t):
@@ -17,9 +17,9 @@ def torso(t):
     # belly plates of sandstone with one column of signs, shoulders calm
     fr = -t.n[:, 1]
     b = t.soft(.50 - .10 * np.abs(z - 1.2) - np.abs(x)) * t.soft(fr - .25) * t.soft(1.86 - z)
-    f = (z / .27) % 1; t.paint(t.ramp(f, [(0, '#b87e4c'), (.22, SAND1), (1, SAND2)]), b); t.raise_(.016, f * b)
+    f = (z / .27) % 1; t.paint(t.ramp(f, [(0, '#0a1440'), (.22, LAP0), (1, LAP)]), b); t.raise_(.016, f * b)
     ed = np.abs(np.abs(x) - .50 + .10 * np.abs(z - 1.2)); ridge(t, ed, .046, .014, t.soft(fr - .25) * t.soft(1.86 - z))
-    column(t, x, z, .36, b, '#ffe9b8', LAP0, 5, .30)
+    gold(t, b * t.soft(.075 - np.abs(x)) * t.soft(f * .27 - .05)); ridge(t, np.abs(x) - .085, .022, .010, b)
     breastplate(t, (0, -.42, 2.62), .30, .66, 30, 1.0)
     t.shade(.4, t.hollow, '#1a0a40')
 
@@ -96,7 +96,7 @@ arms = lambda up, el, w=0: {**both('ua', -up, 0, w), **both('la', -el, 0, 0)}
 m.stance({'head': (-6, 0, 8), 'chest': (4, 0, -4), 'ua.L': (-10, 0, 8), 'la.L': (-4, 0, 0), 'ua.R': (-26, 0, 6), 'la.R': (-14, 0, 0), **wings(46, -20), **cases(10)})
 m.clip('idle', 110, {0: {}, 55: {'body': dict(loc=(0, 0, .03)), 'chest': (-2, 0, -2), 'head': (2, 0, -9), **wings(5, 3), **cases(4), **arms(5, 4)}, 110: {}}, loop=True)
 ATT, HIT = 88, 48
-CALL = {'body': dict(loc=(0, .10, .10), rot=(-7, 0, 0)), 'chest': (-8, 0, 0), 'head': (4, 0, -6), **wings(10, 6), **cases(20, 8), **arms(34, 18, 16)}
+CALL = {'body': dict(loc=(0, .10, .10), rot=(-7, 0, 0)), 'chest': (-8, 0, 0), 'head': (4, 0, -6), **wings(10, 6), **cases(20, 8), **arms(26, 4, -14)}
 JUDGE = {'body': dict(loc=(0, -.22, -.10), rot=(9, 0, 0)), 'chest': (10, 0, 0), 'head': (-8, 0, -6), **wings(-50, 0), **cases(2, -4), **arms(6, -26, -10)}
 fx = {}
 T_ = A(0, -5.2, 0)
@@ -129,4 +129,4 @@ m.clip('summon', SUM, merged({0: TOMB, 15: TOMB, 36: RISEN, 49: RISEN}, fx))
 grow(m, 1.2)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=12, yaw=24, pitch=-7, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=-8, zoom=1.22), ao=0 if '--draft' in sys.argv else .5)

@@ -6,7 +6,7 @@ from egypt import *
 
 m = Quad('khepsol', 'Khepsol, Roller of the Morning', deck='Egypt', role='small', attribute='FIRE', type='Insect', level=3, atk=1200, defense=2100, accent='#ff8a4a', range='melee', reach=3.6,
          lore='Every night it takes the sun home, and every morning it brings it back cleaner. It has asked twice for a cart.')
-R = .40                                                                     # the sun
+R = .36                                                                     # the sun
 BC = A(0, -1.02, R)
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('body', (0, .10, .42), (0, -.10, .46), 'root')
@@ -106,9 +106,12 @@ def shovel(t):
 m.add(sh.brush(shovel), 'head')
 for s_ in (1, -1):
     slit(m, (s_ * .150, -.640, .555), (s_ * .42, -.72, .55), (s_ * .9, .3, .25), 'head', .125, .22)
-    w_ = [.022, .042, .046, .034, .003]; p_ = [(s_ * .03, -.70, .555), (s_ * .13, -.625, .60), (s_ * .25, -.50, .665), (s_ * .36, -.30, .82), (s_ * .38, -.12, 1.04)]
+    w_ = [.018, .036, .040, .024, .003]; p_ = [(s_ * .03, -.70, .565), (s_ * .13, -.625, .60), (s_ * .24, -.50, .64), (s_ * .33, -.34, .70), (s_ * .40, -.16, .80)]
     P2 = spline(np.array(p_), 5); wd = np.interp(np.linspace(0, 1, len(P2)), np.linspace(0, 1, 5), w_)
     m.add(sweep(P2, A(s_ * .3, -.3, 1), wd, wd * .7 + .003, .1, 12).paint('#ffffff').use('metal').surface('smooth').brush(lambda t: gold(t, v=.7 + .2 * t.n[:, 2])), 'head')
+    # one half of the great forked horn: two prongs that part above the sun
+    m.add(tube([(s_ * .012, -.66, .54), (s_ * .016, -.80, .74), (s_ * .022, -.86, .98), (s_ * .12, -.92, 1.16), (s_ * .27, -1.02, 1.24), (s_ * .34, -1.16, 1.38)], [.085, .070, .056, .050, .036, .003], 14, 5, sharp=180).paint('#ffffff').use('bone').surface('smooth').brush(
+        lambda t: (lapis(t, .75 + 0 * t.z), gold(t, t.soft(t.z - .46)), gold(t, t.soft(.13 - t.z)), ridge(t, t.z - .46, .035, .010), ridge(t, t.z - .38, .018, .006))), 'head')
     plate_(m, A(s_ * .30, -.26, .66), A(s_ * 1, .35, .42), (0, -.15, 1), .56, .46, 'body', bend=30, curl=26, thick=.032, stone_=REDS)
     m.add(tube([(s_ * .20, -.50, .40), (s_ * .30, -.62, .40), (s_ * .33, -.72, .45)], [.018, .015, .030], 10, 5, sharp=180).paint(GOLD1).use('bone').surface('smooth'), 'head')
 
@@ -117,7 +120,7 @@ for k, q in LEG.items():
     q = [A(*x) for x in q]
     fr = k == 'a'
     path = [q[0], q[0] * .4 + q[1] * .6, q[1], q[1] * .5 + q[2] * .5, q[2], q[3]]
-    g = tube(path, [.075, .070, .058, .060 if fr else .050, .040, .018], 16, 6, sharp=180)
+    g = tube(path, [.075, .092, .062, .066 if fr else .056, .040, .012], 16, 6, sharp=180)
     L1, L2 = np.linalg.norm(q[1] - q[0]), np.linalg.norm(q[2] - q[1])
 
     def leg(t, L1=L1, L2=L2):
@@ -187,7 +190,7 @@ for i in range(2):
 # ---------------------------------------------------------------- movement
 SHUT = both('wing', 0, 0, 0, scale=.02)
 WIDE = both('wing', 0, 0, 0, scale=1)
-m.stance({'head': (0, 0, 0), **SHUT})
+m.stance({'body': dict(rot=(-14, 0, 0), loc=(0, .06, .17)), 'head': (6, 0, 8), **SHUT})
 OPEN = {**both('case', 34, 0, 30)}
 
 
@@ -239,13 +242,13 @@ m.clip('attack', ATT, merged(merged({12: PULL, 15: PULL, 20: PUSH, 26: PUSH, 34:
        ik={'a.L': free, 'a.R': free}, hit=HIT)
 
 DEF, GA, GB = 62, 13, 46
-RISE = upd({'body': dict(loc=(0, -.02, .10), rot=(-24, 0, 0)), 'head': (10, 0, 0)}, OPEN)
+RISE = upd({'body': dict(loc=(0, -.02, .10), rot=(-12, 0, 0)), 'head': (4, 0, 0)}, OPEN)
 fan = lambda k, z=0: upd(both('wing', -10, z, -34, scale=k))
 fx = {}
 show(fx, 'fx_wave0', (8, .4, to((0, -.4, .02))), (13, 1.6, to((0, -.4, .02))), (21, (2.2, 2.2, .5), to((0, -.4, .02))), (25, (2.4, 2.4, .03), to((0, -.4, .02))))
 SP = A(0, -1.15, .95)
 show(fx, 'fx_sun', (GA, .3, to(SP)), (GA + 6, 1.05, to(SP)), (GB - 2, 1.08, to(SP)), (GB + 6, 1.4, to(SP)), (GB + 7, .03, to(SP)))
-m.clip('defend', DEF, merged(merged({4: upd(OPEN, both('wing', 0, 0, 0, scale=.05)), GA: upd(RISE, fan(1.0)), 27: upd(RISE, fan(1.02)), 30: upd(RISE, {'body': dict(loc=(0, .10, .06), rot=(-28, 0, 0))}, fan(1.0, 8)), 37: upd(RISE, fan(1.0)),
+m.clip('defend', DEF, merged(merged({4: upd(OPEN, both('wing', 0, 0, 0, scale=.05)), GA: upd(RISE, fan(1.0)), 27: upd(RISE, fan(1.02)), 30: upd(RISE, {'body': dict(loc=(0, .10, .06), rot=(-16, 0, 0))}, fan(1.0, 8)), 37: upd(RISE, fan(1.0)),
                                      GB: upd(RISE, fan(1.0)), 55: upd(OPEN, both('wing', 0, 0, 0, scale=.05)), 59: both('case', 0, 0, 0)}, fx), rolling({0: 0, GA: .10, 27: .10, 30: .20, 37: .10, GB: .10, DEF: 0})), guard=(GA, GB))
 
 SUM = 64
@@ -253,9 +256,9 @@ SP = A(0, -1.0, .45)
 fx = {}
 show(fx, 'fx_wave1', (2, .5, to((0, -1.0, .02))), (8, 1.2, to((0, -1.0, .02))), (15, (1.6, 1.6, .5), to((0, -1.0, .02))), (19, (1.8, 1.8, .03), to((0, -1.0, .02))))
 show(fx, 'fx_sun', (24, .4, to((0, -.35, 1.05))), (32, 1.2, to((0, -.35, 1.1))), (42, 1.8, to((0, -.35, 1.1))), (46, .03, to((0, -.35, 1.1))))
-UP_ = upd({'body': dict(loc=(0, .02, .12), rot=(-30, 0, 0)), 'head': (14, 0, 0)}, OPEN)
-m.clip('summon', SUM, merged(merged({0: {'body': dict(loc=(0, .10, -.16), rot=(6, 0, 0)), 'head': (18, 0, 0), **both('wing', 0, 0, 0, scale=.02)}, 14: {'body': dict(loc=(0, .10, -.16), rot=(6, 0, 0)), 'head': (18, 0, 0)}, 20: upd(OPEN, both('wing', 0, 0, 0, scale=.05)),
+UP_ = upd({'body': dict(loc=(0, .02, .06), rot=(-16, 0, 0)), 'head': (6, 0, 0)}, OPEN)
+m.clip('summon', SUM, merged(merged({0: {'body': dict(loc=(0, .06, -.24), rot=(18, 0, 0)), 'head': (10, 0, 0), **both('wing', 0, 0, 0, scale=.02)}, 14: {'body': dict(loc=(0, .06, -.24), rot=(18, 0, 0)), 'head': (10, 0, 0)}, 20: upd(OPEN, both('wing', 0, 0, 0, scale=.05)),
                                      30: upd(UP_, both('wing', 0, -14, 0, scale=1.05)), 44: upd(UP_, both('wing', 0, -6, 0, scale=1.05)), 55: upd(OPEN, both('wing', 0, 0, 0, scale=.05)), 60: both('case', 0, 0, 0)}, fx), rolling({0: -1.3, 14: -.05, 18: 0, SUM: 0})))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=47, yaw=32, pitch=14, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='summon', frame=47, yaw=32, pitch=2, zoom=1.25), ao=0 if '--draft' in sys.argv else .5)

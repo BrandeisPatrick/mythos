@@ -1,243 +1,220 @@
-"""Loamund, Gardener of the Last Row. A straw hat like a cart wheel with pressed flowers, a basket of long bones on his back, and a lantern spade that plants the dead."""
+"""Loamund, Gardener of the Last Row. A tall quiet man in a coat down to the ground, thistles embroidered round its hem, a wide straw hat, a mask of white porcelain,
+and one tool: a lantern spade as tall as he is. On his cloak grows what he has planted."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
 from undead import *
 
-m = Folk('loamund', 'Loamund, Gardener of the Last Row', H=2.45, build='big', deck='Undead', role='medium', attribute='EARTH', type='Warrior', level=6, atk=2400, defense=2000, accent=TEAL,
+m = Folk('loamund', 'Loamund, Gardener of the Last Row', H=2.60, build='m', deck='Undead', role='medium', attribute='EARTH', type='Warrior', level=6, atk=2400, defense=2000, accent=TEAL,
          range='melee', reach=3.7, lore='He plants them in October, feet first, and covers them against the frost. By spring most of them have come up again.')
 U, P = m.U, m.P
-m.hands(left=125, right=125)
+m.hands(left=45, right=128)
 an, nk = P['ankle'], P['neck']
 Z = lambda cm: m.M(A(0, 0, cm / 100))[2]
 z0, yw = Z(103), P['waist'][1]
+RH = .54
 
 
-# ---------------------------------------------------------------- coat, linen apron with stripes, tall boots
+def thistle(P_, x, y, s, turn=0., stem=1.):
+    """A pressed thistle: -> (stem and leaves, cup, tuft)"""
+    c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    R = lambda p: [((a * c - b * q) * s + x, (a * q + b * c) * s + y) for a, b in p]
+    st = [P_.line(R([(0, 0), (.03, .35), (0, .72)]), .045 * s)]
+    for k, b in ((1, .16), (-1, .30), (1, .44)):
+        st.append(P_.fill(R([(0, b - .05), (k * .16, b - .02), (k * .34, b + .13), (k * .22, b + .10), (k * .20, b + .20), (k * .10, b + .10), (0, b + .06)]), 1))
+    cup = P_.fill(R([(-.06, .70), (.06, .70), (.13, .80), (.085, .91), (-.085, .91), (-.13, .80)]), 4)
+    tuft = np.maximum.reduce([P_.fill(R([(a * .5 - .018, .90), (a * .5 + .018, .90), (a * 1.7 + .012, 1.16 - abs(a) * .5), (a * 1.7 - .012, 1.16 - abs(a) * .5)]), 1) for a in (-.12, -.06, 0, .06, .12)])
+    return np.maximum.reduce(st), cup, tuft
+
+
+# ---------------------------------------------------------------- the coat: closed from the collar to the ground, one row of buttons, a hem of thistles
 def coat(t):
-    cloth(t, .9, 2.15)
-    arm = t.soft(np.abs(t.wx) - .33, .004)
-    q = .085
-    u, v = t.wx * (1 - arm) + arm * t.wz, t.wz * (1 - arm) + arm * t.wy
-    t.light(.11, np.maximum(t.stripes(u, q * 2, .5), t.stripes(v, q * 2, .5)) * .8, INK4)      # a large quiet check
-    f = (t.wy < 0) * 1.
-    ap = f * t.soft(np.interp(t.wz, [z0, Z(118), Z(127)], [.27, .22, .155]) - np.abs(t.wx)) * t.soft(Z(126.5) - t.wz)
-    apron(t, ap)
-    st = f * t.soft(.024 - np.abs(np.abs(t.wx) - .125)) * (t.wz > Z(126))
-    t.paint(BONE2, st)
-    b = (1 - arm) * t.soft(.030 - np.abs(np.abs(t.wx) - .215)) * (t.wz > Z(112)) * (1 - ap)      # straps of the basket
-    t.paint(BONE1, b).raise_(.008, b).shade(.4, (1 - arm) * t.soft(.036 - np.abs(np.abs(t.wx) - .215)) * (1 - b) * (t.wz > Z(112)) * (1 - ap), PLUM)
+    cloth(t, .9, 2.2)
+    arm = t.soft(np.abs(t.wx) - .285, .004)
+    f = (t.wy < 0) * (1 - arm)
+    k = t.wz / .092
+    t.shade(.5, f * t.soft(.006 - np.abs(t.wx - .055)), VIOLET)
+    t.paint(BONE2, f * t.soft(.016 - np.hypot(t.wx, (k - np.floor(k) - .5) * .092)))
+    for q in (1, -1):                                                      # seams that run from the shoulder into the skirt
+        t.paint(INK3, f * t.soft(.005 - np.abs(t.wx - q * np.interp(t.wz, [z0, Z(133)], [.10, .17]))) * .9)
 
 
-def apron(t, m_):
-    t.paint(t.ramp(t.wz, [(.2, BONE1), (1.0, BONE2), (1.7, BONE3)]), m_)
-    t.paint(TEAL1, m_ * t.stripes(t.wx, .165, .10) * .9).paint(INK2, m_ * t.stripes(t.wx + .034, .165, .045) * .8).shade(.5, m_ * t.hollow, PLUM)
+def skirt(t):
+    u, v = t.x, t.z
+    cloth(t, .0, 1.75)
+    a = np.abs(u) / RH
+    f = (a < .8) * 1.
+    k = t.wz / .092
+    t.shade(.5, (t.wy < 0) * t.soft(.006 - np.abs(t.wx - .055)), VIOLET)
+    t.paint(BONE2, (t.wy < 0) * t.soft(.016 - np.hypot(t.wx, (k - np.floor(k) - .5) * .092)) * (v > .62))
+    n = 12
+    w = RH * 2 * pi / n
+    x = u - np.round(u / w) * w
+    P_ = Pad(t, x, v - .10, (v < .66) * 1.)
+    st, cup, tuft = thistle(P_, 0, .02, .40)
+    t.paint(INK4, st).paint(BONE2, cup).paint(TEAL2, tuft).raise_(.004, np.maximum.reduce([st, cup, tuft]))
+    x2 = u - (np.floor(u / w) + .5) * w
+    s2, c2, t2 = thistle(Pad(t, x2, v - .10, (v < .5) * 1.), 0, .02, .26)
+    t.paint(INK4, s2 * .85).paint(BONE1, c2).paint(TEAL, t2)
+    for z_, w_ in ((.055, .050), (.105, .010), (.640, .010)):
+        t.paint(BONE3 if w_ > .02 else BONE2, t.band(v, z_, w_))
 
 
-m.shell(lambda c: lo(hi(lo(c.trunk, c.z - 97), c.arm), 137.5 - c.z, (.80 - c.fo) * 25), .05, brush=coat, share=.34, relax=6)
-m.shell(lambda c: lo(c.arm, (c.fo - .62) * 25, (1.12 - c.fo) * 25), .085, brush=lambda t: (t.paint(BONE2), t.shade(.35, t.stripes(t.wx, .06, .22), PLUM), t.shade(.4, t.hollow, PLUM)), share=.45)
-m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .012, brush=lambda t: t.paint(INK2).shade(.5, t.hollow, VIOLET).light(.2, smoothstep(t.n[:, 2], .3, .9), INK4), share=.26, mat='skin')
-m.shell(lambda c: lo(c.leg + 5, 92 - c.z, c.z - 9), .045, brush=lambda t: (cloth(t, 0, .9), t.paint(BONE2, t.band(t.wz, .62, .05)), t.paint(TEAL, t.band(t.wz, .575, .016))), share=.26, relax=5, mat='cloth')
-shoe(m, .46, .21, .15, None)
-n0 = len(m.parts)
-m.skirt(z0=101, length=2.75, flare=.62, gap=0, pleats=9, deep=.035, off=.07, col=INK1, trim=None, line=False, nb=10, seg=64)
-
-
-def tails(t):
-    a = np.arctan2(t.wx, yw - t.wy)
-    cloth(t, .2, 1.4)
-    u = a * .36
-    t.light(.11, np.maximum(t.stripes(u, .36 * 2 * pi / 14, .5), t.stripes(t.wz, .17, .5)) * .8, INK4)
-    w = np.interp(t.wz, [.35, 1.3], [.88, .95])
-    ap = t.soft((w - np.abs(a)) * .4) * t.soft(t.wz - .54 - .06 * np.abs(a))
-    apron(t, ap)
-    t.paint(TEAL1, ap * t.soft(.012 - np.abs(t.wz - .61 - .06 * np.abs(a)))).shade(.45, t.soft(.015 - np.abs((w - np.abs(a)) * .4)) * (1 - ap), VIOLET)
-    pk = Pad(t, a * .36, t.wz, ap)                                        # a pocket with the sign on it
-    t.paint(BONE3, pk.fill([(-.13, .76), (.13, .76), (.13, 1.0), (-.13, 1.0)], 1)).shade(.5, pk.line([(-.13, 1.0), (-.13, .76), (.13, .76), (.13, 1.0), (-.13, 1.0)], .010, res=1), PLUM)
-    sign(t, a * .36, t.wz - .875, .17, area=ap, frame=INK2)
-
-
-for p_ in m.parts[n0:]:
-    p_.art, p_.dens = tails, 1.1
-m.fit(dens(ring(1, .1, 40, section=[(-.02, -.06), (.02, -.055), (.03, 0), (.02, .055), (-.02, .06)], sharp=180).warp(lambda v: np.column_stack([v[:, 0] * .285, v[:, 1] * .235 + yw, v[:, 2] + z0 - .01])).paint('#ffffff').use('skin').brush(
-    lambda t: (t.paint(INK1), t.paint(BONE2, t.soft(.06 - np.abs(t.wx)) * t.soft(.045 - np.abs(t.wz - z0 + .01)) * (t.wy < 0)), t.paint(INK1, t.soft(.036 - np.abs(t.wx)) * t.soft(.024 - np.abs(t.wz - z0 + .01)) * (t.wy < 0)))), 1.))
-
-# ---------------------------------------------------------------- head: a striped scarf up to the eyes, a hat of bone-white straw
-head_(m, lambda t, x, z: (t.paint(INK0), t.light(.10, smoothstep(z, .0, .4), INK4)), dens_=.8)
-m.eyes(TEAL2, x=.185, z=.030, w=.098, h=.040, slant=.08, lift=.030)
-sf = [(.135, -.10), (.215, -.04), (.255, .04), (.235, .10), (.255, .15), (.235, .235), (.215, .285), (.19, .285)]
-fz = (m.HC[2] - .17 * U - nk[2]) / .285                                     # up to the bridge of the nose, no higher
-sf = [(r, z * fz if z > 0 else z) for r, z in sf]
+m.gown([(z0 + .03, .195, .145, yw), (z0 - .10, .235, .195, yw), (z0 - .5, .32, .29, .01), (.55, .425, .40, .02), (.02, RH, RH - .01, .04)], skirt, seg=78, pleats=9, deep=.016, nb=8, rows=12, tail=.10, dens_=1.2, from_=.30)
+m.shell(lambda c: lo(hi(lo(c.trunk, c.z - 98), c.arm), 137.5 - c.z, (.84 - c.fo) * 25), .050, brush=coat, share=.34, relax=6, lift=lambda c: .07 * smoothstep(c.fo, .35, .85) * smoothstep(c.arm, -1, 4))
+m.shell(lambda c: lo(c.arm, (c.fo - .74) * 25, (1.12 - c.fo) * 25), .085, brush=lambda t: (t.paint(BONE3), t.paint(TEAL1, t.stripes(t.wx, .06, .14) * 0), t.shade(.4, t.hollow, PLUM)), share=.5)
+m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .010, brush=lambda t: t.paint(BONE2).shade(.5, t.hollow, PLUM), share=.26, mat='skin')
+# a high collar of ivory linen, folded over
 a = np.linspace(-pi, pi, 44, endpoint=False)
-rows = [np.stack([(r + .010 * np.sin(a * 5 + i * 2)) * sin(a) * .98, nk[1] - .015 - (r + .010 * np.sin(a * 5 + i * 2)) * cos(a), nk[2] + z + .018 * cos(a + i)], 1) for i, (r, z) in enumerate(sf)]
+rows = []
+for r, z in ((.115, -.04), (.090, .0), (.092, .10), (.104, .150), (.125, .160), (.165, .085), (.200, .000), (.196, -.012), (.150, .055), (.108, .120)):
+    g_ = np.exp(-(a / .24) ** 2)
+    rows.append(np.stack([r * 1.06 * sin(a), nk[1] - .005 - r * cos(a), nk[2] + z - .035 * g_ * (z > .05) - .05 * g_ * (r > .15)], 1))
+m.add(dens(rings(rows).paint('#ffffff').use('cloth').brush(lambda t: (t.paint(t.ramp(t.wz, [(nk[2] - .05, BONE1), (nk[2] + .12, BONE3)])), t.shade(.55, t.hollow, PLUM), t.paint(INK2, t.soft(.006 - np.abs(np.hypot(t.wx / 1.06, t.wy - nk[1] + .005) - .185)) * (t.wz < nk[2] + .06)))), 1.2), 'neck')
 
 
-def scarf(t):
-    a = np.arctan2(t.wx, nk[1] - .015 - t.wy)
-    k = np.floor(a / (2 * pi) * 12 + .5 + (t.wz - nk[2]) * 1.6).astype(int) % 3
-    t.paint(t.pick((k + .5) / 3, [TEAL1, INK1, BONE2])).shade(.55, t.hollow, VIOLET)
+# ---------------------------------------------------------------- head: a still mask, dark hair, the straw hat set back so that the face stays free
+def face(t, x, z):
+    f = porcelain(t, x, z, wide=.112, high=.056, slant=.02)
+    ln = lambda d, w: t.soft((w - np.abs(d)) * U)
+    t.paint(INK1, f * ln(z - .112 - .06 * (np.abs(x) - .17), .008) * (np.abs(np.abs(x) - .175) < .10))
+    t.paint(PLUM, f * ln(np.abs(x) - .345, .004) * .6)
 
 
-g = rings(rows).paint('#ffffff').use('cloth').brush(scarf)
-kk = np.repeat(np.linspace(0, 1, len(sf)), 44)
-weigh(g, chest=np.clip(1 - kk * 2.2, 0, 1), head=np.clip(kk * 2.2 - .2, 0, 1) * (kk * 2.2 >= 1) + (kk * 2.2 < 1) * np.clip(kk * 2.2, 0, 1))
-m.add(dens(g, 1.2))
-HO = m.HC + A(0, .02, .22) * U
-hat = lathe([(0, .33), (.10, .33), (.17, .30), (.205, .22), (.225, .10), (.245, .04), (.36, .015), (.52, -.015), (.655, -.06), (.665, -.075), (.52, -.040), (.36, -.012), (.22, .0), (.20, .05), (0, .08)], 56, 1, 180)
+head_(m, face)
+m.eyes(TEAL2, x=.178, z=.004, w=.074, h=.024, slant=.0, lift=.022)
+coif(m, lambda a, e: .035 + .06 * np.exp(-((e + .15) / .45) ** 2) * smoothstep(np.abs(a), 1., 1.8), line=lambda a: np.interp(a, [0, .8, 1.15, 1.35, 1.9, 3.2], [.70, .62, .25, -.35, -.62, -.70]))
+hat = lathe([(0, .37), (.16, .37), (.29, .345), (.335, .27), (.365, .12), (.395, .035), (.56, .012), (.78, -.015), (.99, -.055), (1.005, -.075), (.78, -.045), (.56, -.018), (.36, -.012), (.33, .05), (0, .10)], 56, 1, 180).scale(U)
 hat.p0 = hat.v.copy(); hat.p0[1 + 9 * 56:, 2] -= 1
-fr_ = smoothstep(-hat.v[:, 1], .16, .50) * smoothstep(np.hypot(hat.v[:, 0], hat.v[:, 1]), .24, .55)      # the brim is pinned up in front
-hat.v[:, 2] += .30 * fr_; hat.v[:, 1] += .20 * fr_; hat.v[1 + 9 * 56:, 1] -= .032 * fr_[1 + 9 * 56:]
-hat.v[:, 2] += .020 * np.sin(np.arctan2(hat.v[:, 0], hat.v[:, 1]) * 3 + .6) * smoothstep(np.hypot(hat.v[:, 0], hat.v[:, 1]), .3, .65)
+hat.v[:, 1] *= np.where(hat.v[:, 1] < 0, .76, 1.05)                        # shorter before the face, longer behind
 
 
 def straw(t):
-    r, a = np.hypot(t.x, t.y), np.arctan2(t.x, t.y)
-    up = 1. * (t.z > -.5)                                                 # the underside is marked in p0
-    t.paint(t.ramp(r, [(.1, BONE3), (.4, BONE2), (.66, BONE1)])).paint(INK1, (1 - up))
-    s = (r + .030 * a / (2 * pi) * 1.) / .060                             # one plait that runs round and round
-    t.shade(.30, up * t.soft(.006 - np.abs(s - np.floor(s) - .5) * .060) * (r > .25), PLUM)
-    t.paint(INK1, up * t.soft(.100 - np.abs(t.z - .100)) * (r < .262) * (r > .19) * (t.z < .215)).paint(TEAL, up * t.band(t.z, .175, .016) * (r < .26))
-    P_ = Pad(t, t.x, t.y, up * (r > .27))
-    for i in range(7):                                                    # pressed thistles and fern on the brim
-        b = 2 * pi * i / 7 + .35
-        d, n = A(math.sin(b), math.cos(b), 0), A(math.cos(b), -math.sin(b), 0)
-        c = lambda u, v: tuple((d * u + n * v)[:2])
-        big = i % 2 == 0
-        L_ = .36 if big else .31
-        t.paint(INK3, P_.line([c(.285, -.05), c(.40, .0), c(.27 + L_ * .78, .02)], .011))
-        for j, u in enumerate((.36, .43, .50)[:3 if not big else 2]):
-            for q in (1, -1):
-                t.paint(INK3, P_.line([c(u, .0), c(u + .045, .055 * q)], .022, taper=.7))
-        if big:
-            t.paint(TEAL1, P_.dot(*c(.52, .012), .038)).paint(TEAL, np.maximum.reduce([P_.line([c(.54, .012), c(.615, .012 + s_)], .022, taper=.5) for s_ in (-.05, -.018, .018, .05)]))
-    sign(t, t.x, -t.y, .20, area=up * (r < .17), frame=INK2)
+    r, a = np.hypot(t.x, t.y) / U, np.arctan2(t.x, t.y)
+    up = 1. * (t.z > -.5)
+    t.paint(t.ramp(r, [(.1, BONE3), (.6, BONE2), (1.0, BONE1)])).paint(t.ramp(r, [(.4, INK1), (1., INK2)]), 1 - up)
+    s = (r + .085 * a / (2 * pi)) / .085
+    t.shade(.28, up * t.soft((.010 - np.abs(s - np.floor(s) - .5) * .085) * U) * (r > .42), PLUM)
+    b = up * (r < .42) * (r > .30)
+    t.paint(INK1, b * t.soft(.115 * U - np.abs(t.z - .125 * U))).paint(TEAL, b * t.band(t.z, .215 * U, .022 * U))
+    t.paint(INK1, t.soft((.022 - np.abs(r - .975)) * U))
+    sign(t, t.x, -t.y, .40 * U, area=up * (r < .29), frame=INK2)
     t.shade(.4, t.hollow, PLUM)
 
 
-m.add(dens(hat.scale(.98).use('bone').brush(straw), 1.4).rot(-20, 4, 0).move(*(HO + A(0, .045, .045))), 'head')
+m.add(dens(hat.use('bone').brush(straw), 1.4).rot(-16, 4, 0).move(*(m.HC + A(0, .075, .30) * U)), 'head')
 
-# ---------------------------------------------------------------- the basket on his back: bones and dried thistles, a fan above his shoulders
-m.bone('basket', (0, .36, Z(112)), (0, .42, Z(134)), 'chest')
-BC = A(0, yw + .40, Z(101))
-bk = lathe([(0, .0), (.15, .0), (.17, .02), (.215, .30), (.255, .52), (.275, .53), (.255, .55), (.235, .52), (.0, .42)], 28, 1, 180)
+# ---------------------------------------------------------------- the cloak: ivory linen; a great thistle grows on it out of the sign
+CZ = Z(134.5)
 
 
-def wicker(t):
-    a = np.arctan2(t.x, t.y)
-    r = np.floor(t.z / .062)
-    k = cos(a * 12 + pi * (r % 2))
-    t.paint(t.ramp(t.z, [(0, INK2), (.5, INK3)])).light(.30, smoothstep(k, -.2, .9), BONE1).shade(.5, t.soft(.007 - np.abs(t.z / .062 - r - .5 + .5 * np.sign(.5 - (t.z / .062 - r))) * .062), VIOLET).raise_(.006, k)
-    t.paint(BONE2, t.soft(t.z - .505)).paint(INK0, t.soft(.225 - np.hypot(t.x, t.y)) * (t.z > .35) * (t.n[:, 2] > .5))
-    sign(t, -t.x, t.z - .26, .26, area=(t.y > 0) * 1.)
+def cpos(u, k, o):
+    a_ = u * (1.55 + .10 * k)
+    r = .240 + .03 * k + .43 * k ** 1.2 + o
+    f = .030 * k ** .7 * np.cos(u * 6 * pi)
+    return np.stack([(r + f) * np.sin(a_) * 1.05, nk[1] + .015 + (r * .90 + f) * np.cos(a_) + .22 * k ** 2.2, CZ - k * (CZ - .03) - .035 * np.abs(u) * (1 - k)], -1)
 
 
-m.add(dens(bk.scale(1.15, .92, 1).use('cloth').brush(wicker), 1.2).rot(-6, 0, 0).move(*BC), 'basket')
-bn = []
-for x, y, tx, ty, L_, r in ((-.12, .08, -.62, .52, 1.00, .034), (.02, .12, .06, .66, 1.12, .036), (.14, .08, .66, .50, .94, .032), (-.05, .14, -.26, .80, .86, .030)):
-    p = BC + A(x, y, .30); d = unit(A(tx, ty, 1))
-    bn.append(longbone(p, p + d * L_, r, 1.8, 9, 2))
-m.add(many(bn).brush(lambda t: bone(t, t.wz, 1.5, 2.6)), 'basket')
-th = []
-for x, y, tx, ty, L_ in ((.10, .12, .36, .62, 1.02), (-.09, .12, -.32, .60, 1.06), (.20, .08, 1.05, .42, .82), (-.19, .08, -1.05, .42, .84)):
-    p = BC + A(x, y, .34); d = unit(A(tx, ty, 1)); e = p + d * L_
-    th.append(tube([p, p + d * L_ * .5 + A(0, .02, 0), e], .013, 5, 2, sharp=180))
-    h = lathe([(0, -.07), (.05, -.05), (.066, .0), (.045, .045), (.075, .13), (.060, .135), (0, .075)], 10, 1, 180).aim(e, d)
-    h.p0 = h.p0 + [0, 0, 5]
-    th.append(h)
-m.add(many([x.paint('#ffffff').use('cloth') for x in th]).brush(lambda t: (t.paint(INK3), t.paint(t.ramp(t.z, [(4.92, INK2), (5.03, INK3), (5.05, TEAL), (5.14, TEAL2)]), t.z > 4))), 'basket')
+def linen(t):
+    W = .35 + .65 * t.z
+    x, z = t.x * 1.12 * W, (1 - t.z) * (CZ - .03)
+    out = (t.y < .5) * 1.
+    t.paint(t.ramp(t.z, [(0, BONE1), (.25, BONE2), (.7, BONE3), (1, BONE2)]))
+    for x0, y0, s, r in ((0, .74, 1.02, 0), (-.10, .70, .72, 24), (.10, .70, .72, -24), (-.17, .60, .50, 46), (.17, .60, .50, -46)):
+        st, cup, tuft = thistle(Pad(t, x, z, out), x0, y0, s, r)
+        t.paint(INK2, np.maximum(st, cup)).paint(TEAL1, tuft).raise_(.004, np.maximum(st, cup))
+    b = t.soft(.245 - np.hypot(x, (z - .50) * .82))
+    t.paint(INK1, b).paint(BONE3, t.soft(.008 - np.abs(np.hypot(x, (z - .50) * .82) - .220)))
+    sign(t, -x, z - .50, .37, area=out)
+    e = np.minimum(z, (1 - np.abs(t.x)) * 1.12 * W)
+    t.paint(INK1, t.soft(.050 - e)).paint(TEAL, t.soft(.007 - np.abs(e - .068)))
+    t.shade(.32, smoothstep(np.cos(t.x * 6 * pi), .2, -.9) * smoothstep(t.z, .12, .6), VIOLET)
+    t.paint(t.ramp(t.z, [(0, INK2), (1, INK0)]), 1 - out).shade(.4, t.hollow, VIOLET)
+
+
+cg = leaf_sheet(cpos, 41, 14, .018)
+m.add(dens(hang(m, cg.brush(linen), cpos, 'chest', name='cl', most=24, amp=.8), 1.25))
 
 # ---------------------------------------------------------------- the lantern spade; modelled upright, the grip of his right hand in the origin of its bone
 O = A(*m.grip[-1][0])
-LOW, TOP = 1.24, .80
+LOW, TOP = 1.345, 1.12
 m.bone('spade', O, O + UP * .5, 'root')
-m.bone('lamp', O + A(-.24, 0, TOP - .03), O + A(-.24, 0, TOP - .30), 'spade')
-sp = [tube([O - UP * (LOW - .40), O, O + UP * TOP], [.026, .024, .026], 9, 1, sharp=180), longbone(O + A(-.29, 0, TOP), O + A(.14, 0, TOP), .026, 1.7, 9, 2)]
-m.add(many([s.paint('#ffffff').use('bone') for s in sp]).brush(lambda t: (bone(t, t.wz, O[2] - 1., O[2] + .9), t.paint(INK2, np.maximum.reduce([t.band(t.wz, O[2] + z, .030) * (np.abs(t.wx - O[0]) < .05) for z in (-.16, .34, .74)])))), 'spade')
-bl = [(-.20, .52), (.20, .52), (.215, .30), (.17, .13), (0, -.10), (-.17, .13), (-.215, .30)]
-bl = [(x * 1.12, z * 1.05) for x, z in bl]
+lx = -.25
+m.bone('lamp', O + A(lx, 0, TOP - .03), O + A(lx, 0, TOP - .30), 'spade')
+sp = [tube([O - UP * (LOW - .46), O, O + UP * TOP], [.030, .026, .026], 9, 1, sharp=180), tube([O + A(.03, 0, TOP - .20), O + A(-.02, 0, TOP + .02), O + A(-.13, 0, TOP + .11), O + A(-.235, 0, TOP + .06), O + A(lx, 0, TOP - .03)], [.018, .030, .030, .024, .012], 8, 4, sharp=180)]
+m.add(many([s.paint('#ffffff').use('bone') for s in sp]).brush(lambda t: (bone(t, t.wz, O[2] - 1., O[2] + .9), t.paint(INK2, np.maximum.reduce([t.band(t.wz, O[2] + z, .05) * (np.abs(t.wx - O[0]) < .05) for z in (-.17, .17, .72)])), t.paint(TEAL, np.maximum.reduce([t.band(t.wz, O[2] + z, .013) * (np.abs(t.wx - O[0]) < .05) for z in (-.17, .17, .72)])))), 'spade')
+bl = [(x * 1.35, z * 1.22) for x, z in ((-.20, .52), (.20, .52), (.215, .30), (.17, .13), (0, -.10), (-.17, .13), (-.215, .30))]
 BO = O - UP * LOW
 
 
 def blade(t):
     x, z = t.wx - BO[0], t.wz - BO[2]
-    t.paint(t.ramp(z, [(-.1, INK3), (.5, INK1)]))
+    t.paint(t.ramp(z, [(-.1, INK3), (.6, INK1)]))
     d, _ = t._way(x, z, np.array(bl), True, 1)
-    t.paint(BONE3, t.soft(.026 - d) * (z < .46)).paint(INK4, t.soft(.034 - d) * t.soft(d - .026) * (z < .46))
-    sign(t, x, z - .25, .27, area=(np.abs(t.n[:, 1]) > .4) * 1.)
+    t.paint(BONE3, t.soft(.034 - d) * (z < .54)).paint(INK4, t.soft(.044 - d) * t.soft(d - .034) * (z < .54))
+    sign(t, x, z - .30, .34, area=(np.abs(t.n[:, 1]) > .4) * 1.)
 
 
-m.add(dens(plate(bl, .035, .030, 3, 1, 180).move(*BO).use('metal').brush(blade), 1.4), 'spade')
-m.add(lathe([(0, .0), (.040, .0), (.046, .08), (.034, .20), (0, .20)], 10, 2, 180).move(*(BO + UP * .48)).paint(INK2).use('metal'), 'spade')
-LP = O + A(-.24, 0, TOP - .10)
-lan = lathe([(0, .02), (.020, .02), (.030, -.01), (.105, -.065), (.110, -.085), (.075, -.090), (.075, -.30), (.105, -.305), (.110, -.34), (0, -.345)], 6, 1, 25)
-cage = [lan]
-for i in range(6):
-    b = 2 * pi * i / 6
-    cage.append(tube([(.090 * cos(b), .090 * sin(b), -.08), (.090 * cos(b), .090 * sin(b), -.31)], .011, 5, 1, sharp=180))
-cage.append(ring(.030, .009, 12, 5, sharp=180).rot(90, 0, 0).move(0, 0, .045))
-gl = lathe([(0, -.09), (.074, -.09), (.080, -.20), (.074, -.30), (0, -.30)], 12, 1, 180).move(*LP)
-m.add(dens(gl.use('glow:' + TEAL).brush(lambda t: (t.paint(TEAL), t.paint(TEAL2, np.exp(-((t.wz - LP[2] + .21) / .06) ** 2)), t.paint(TEAL3, np.exp(-((t.wz - LP[2] + .21) / .032) ** 2)))), 1.2), 'lamp')
-cg = many([c.paint('#ffffff').use('metal') for c in cage[1:]]).move(*LP)
-m.add(cg.brush(lambda t: t.paint(BONE2)), 'lamp')
-m.add(lathe([(0, .02), (.020, .02), (.030, -.01), (.115, -.065), (.118, -.090), (0, -.088)], 14, 1, 180).move(*LP).use('metal').brush(lambda t: t.paint(BONE2).paint(INK2, t.wz < LP[2] - .07)), 'lamp')
-m.add(lathe([(0, -.30), (.115, -.30), (.118, -.34), (0, -.345)], 14, 1, 180).move(*LP).use('metal').brush(lambda t: t.paint(BONE2)), 'lamp')
+m.add(dens(plate(bl, .040, .035, 3, 1, 180).move(*BO).use('metal').brush(blade), 1.4), 'spade')
+m.add(lathe([(0, .0), (.046, .0), (.054, .08), (.038, .24), (0, .24)], 10, 2, 180).move(*(BO + UP * .57)).paint(INK2).use('metal'), 'spade')
+LP = O + A(lx, 0, TOP - .10)
+k_ = 1.25
+cage = [tube([(.090 * k_ * cos(b), .090 * k_ * sin(b), -.08 * k_), (.090 * k_ * cos(b), .090 * k_ * sin(b), -.31 * k_)], .013, 5, 1, sharp=180) for b in np.linspace(0, 2 * pi, 6, endpoint=False)]
+cage.append(ring(.034, .010, 12, 5, sharp=180).rot(90, 0, 0).move(0, 0, .045))
+gl = lathe([(0, -.09), (.074, -.09), (.080, -.20), (.074, -.30), (0, -.30)], 12, 1, 180).scale(k_).move(*LP)
+m.add(dens(gl.use('glow:' + TEAL).brush(lambda t: (t.paint(TEAL), t.paint(TEAL2, np.exp(-((t.wz - LP[2] + .25) / .075) ** 2)), t.paint(TEAL3, np.exp(-((t.wz - LP[2] + .25) / .04) ** 2)))), 1.2), 'lamp')
+m.add(many([c.paint('#ffffff').use('metal') for c in cage]).move(*LP).brush(lambda t: t.paint(BONE2)), 'lamp')
+m.add(lathe([(0, .06), (.018, .05), (.030, -.01), (.115, -.065), (.120, -.090), (0, -.088)], 14, 1, 180).scale(k_).move(*LP).use('metal').brush(lambda t: t.paint(BONE2).paint(INK2, t.wz < LP[2] - .085)), 'lamp')
+m.add(lathe([(0, -.30), (.115, -.30), (.120, -.34), (0, -.36)], 14, 1, 180).scale(k_).move(*LP).use('metal').brush(lambda t: t.paint(BONE2)), 'lamp')
 m.soft.append(dict(bones=['lamp'], w=.45, gain=1., amp=2, axis=(1, .3, 0), most=50))
 
-m.budget = 60000
+m.budget = 45000
 HIT = A(0, -3.7, .5)
-effects(m, hit=tuple(HIT), ward=(0, -1.15, 0), W=1.05, H=2.2, big=1.0, ribs=6, clods=7, pit=(1.5, 1.4), wisps=2, windows=1)
+effects(m, hit=tuple(HIT), ward=(0, -1.15, 0), W=1.05, H=2.3, big=1.0, ribs=6, clods=7, pit=(1.6, 1.6), wisps=2, windows=1)
 
 # ---------------------------------------------------------------- moves
-two = m.two(-1, .30, m.grip[-1][2], (.75, .15, -.75))
 cry = carried(m, 'spade')
 
 
-def live(a, f):
-    two(a, f)
-    cry(a, f)
-
-
-def pose(base, at, along, palm=(.75, -.15, .1), pole=(-.85, .35, -.55), head=(0, 0, 0)):
-    p = base
-    h = p['head'] if not isinstance(p['head'], dict) else p['head']['rot']
-    p['head'] = tuple(np.add(h, head))
-    m.hold(p, -1, at, unit(A(*along)), unit(A(*palm)), pole)
-    m.hold(p, 1, A(*at) + unit(A(*along)) * .30, unit(A(*along)), unit(A(-.75, -.15, .1)), (.85, .35, -.55))
+def pose(at=(-.50, -.16, 1.33), along=(-.05, .04, 1), left=(.10, -.28, 1.50), lal=(-.55, -.40, .60), lpalm=(-.30, .92, .1), lean=0, turn=0, go=0., drop=0., head=(0, 0, 0), step=0., palm=(.92, -.2, .1), pole=(-.9, .4, -.6), lpole=(.95, .3, -.6)):
+    """One hand on the spade, the other at rest on his breast."""
+    p = {'hips': dict(rot=(lean * .4, -2, -6 + turn * .5), loc=(.03, go, -.02 - drop)), 'spine': (-2 + lean * .3, 2, -4 + turn * .25), 'chest': (1 + lean * .35, 1, -6 + turn * .25), 'neck': (2 - lean * .2, 0, -turn * .3), 'head': (-9 - lean * .5 + head[0], -2 + head[1], 14 + head[2] - turn * .5), 'shout': dict(scale=.001)}
+    for q, k in ((1, 'L'), (-1, 'R')):
+        m.place(p, 'leg.' + k, (q * .10, .02 + go - q * step, an[2]), (q * .2, -1, 0), q * 8)
+    m.hold(p, -1, A(*at) + A(0, go, 0), unit(A(*along)), unit(A(*palm)), pole)
+    m.hold(p, 1, A(*left) + A(0, go, 0), unit(A(*lal)), unit(A(*lpalm)), lpole)
     return p
 
 
-def ready(b=0., look=0):
-    p = m.stand(1, -6, 1.05, look, .5)
-    p['chest'] = (p['chest'][0] + 2 - b, *p['chest'][1:])
-    return pose(p, (-.33, -.52, 1.30 + .004 * b), (.02, .04, 1), head=(-8 + b, 0, 0))
+def both_(at, along, off=.42, **kw):
+    """Both hands on the shaft."""
+    al = unit(A(*along))
+    return pose(at, along, tuple(A(*at) + al * off), along, (-.8, -.2, .1), **kw)
 
 
-READY = ready()
+READY = pose()
 m.stance(READY)
 L = 96
-m.play('idle', L, {0: READY, 48: ready(1.5, 10), L: READY}, m.blink({}, 34, 84), live, loop=True, step=3)
+m.play('idle', L, {0: READY, 48: pose(at=(-.50, -.16, 1.338), lean=1.5, head=(3, 0, -7)), L: READY}, m.blink({}, 34, 84), cry, loop=True, step=3)
 H = 29
-K = eyes_({}, (0, 1), (14, .5), (H - 3, .5), (H + 2, 1.3), (54, 1.1), (75, 1))
+K = eyes_({}, (0, 1), (14, .6), (H - 3, .6), (H + 2, 1.4), (54, 1.1), (78, 1))
 ribs_up(m, K, H + 3, 13)
 crumbs(m, K, H, (0, -2.9, .08), 1.0, 1.0)
 ring_(m, K, H, (0, -2.8, 0), 1.0, 15)
-F = lambda deep, lean, y, turn=16: m.fight(1, deep, 1.0, turn, lean, (0, y / U))
-UPS = pose(F(.14, -4, .10), (-.22, -.42, 1.78), (.06, .30, 1), head=(4, 0, 0))
-UPS2 = pose(F(.16, -5, .12), (-.22, -.40, 1.82), (.06, .34, 1), head=(4, 0, 0))
-STAB = pose(F(.42, 18, -.95), (-.16, -1.86, 1.02), (.03, .70, .74), head=(-8, 0, 0))
-PRY = pose(F(.46, 6, -.90), (-.16, -1.66, .84), (.03, .96, .34), head=(-4, 0, 0))
-m.play('attack', 78, {11: UPS, 20: UPS2, H: STAB, H + 3: STAB, H + 9: PRY, H + 21: PRY, 64: pose(m.stand(1, -4, 1.05, 0, .5), (-.33, -.54, 1.46), (.02, .10, 1)), 78: READY}, K, live, hit=H)
+UPS = both_((-.24, -.42, 1.80), (.06, .28, 1), lean=-3, turn=-6, go=.05, head=(2, 0, 0))
+STAB = both_((-.14, -.90, 1.14), (.03, .66, .78), lean=14, turn=10, go=-.95, drop=.14, step=.25, head=(-2, 0, 0))
+PRY = both_((-.14, -.72, .98), (.03, .93, .42), lean=8, turn=8, go=-.92, drop=.18, step=.25)
+m.play('attack', 78, {12: UPS, 20: UPS, H: STAB, H + 3: STAB, H + 9: PRY, H + 21: PRY, 64: pose(go=-.10), 78: READY}, K, cry, hit=H)
 K = eyes_({}, (0, 1), (14, .5), (46, .5), (62, 1))
 window_(m, K, 14, 46, 28)
-GD = lambda y=0., d=.20: pose(F(d, 6, y, 10), (-.02, -.70 + y, 1.22), (.02, -.06, 1), head=(6, 0, 0))
-m.play('defend', 63, {12: GD(), 27: GD(), 30: GD(.10, .28), 37: GD(), 46: GD(), 63: READY}, K, live, guard=(14, 46))
+GD = lambda y=0., b=0.: both_((-.02, -.52, 1.26), (.02, -.03, 1), .46, lean=4 + b, turn=6, go=y, head=(8, 0, 0))
+m.play('defend', 63, {12: GD(), 27: GD(), 30: GD(.10, 4), 37: GD(), 46: GD(), 63: READY}, K, cry, guard=(14, 46))
 S = 66
-K = eyes_({}, (0, .05), (42, .05), (49, 1.3), (S, 1))
-open_grave(m, K, 1, 42)
+K = eyes_({}, (0, .1), (42, .1), (49, 1.3), (S, 1))
+open_grave(m, K, 1, 44)
 crumbs(m, K, 14, (0, 0, .05), 1.2, .7)
-crumbs_ = None
-whisper(m, K, 40, (-.05, -.5, 1.0), .7, 24)
-NAP = lambda s=0: pose(m.stand(1, -6 + s, 1.05, 0, .5), (-.33, -.52, 1.30), (.02, .04, 1), head=(20, 0, 0))
-m.play('summon', S, {0: NAP(), 37: NAP(), 41: NAP(9), 44: NAP(-9), 47: NAP(6), 50: NAP(-3), 57: ready(-2), S: READY}, K, live, root={0: (0, 0, -3.3), 5: (0, 0, -3.25), 28: (0, 0, .03), 32: (0, 0, 0), S: (0, 0, 0)})
+whisper(m, K, 40, (-.5, -.2, 1.2), .8, 24)
+NAP = both_((-.10, -.42, 1.30), (.0, .02, 1), .40, lean=3, head=(20, 0, 0))
+m.play('summon', S, {0: NAP, 40: NAP, 52: pose(at=(-.52, -.18, 1.39), head=(-4, 0, 0)), S: READY}, K, cry, root={0: (0, 0, -3.4), 5: (0, 0, -3.35), 28: (0, 0, .02), 32: (0, 0, 0), S: (0, 0, 0)})
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=3, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=-16, pitch=0, zoom=1.05), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
