@@ -1,282 +1,325 @@
-"""Threnumbra, Duet for a Coffin Organ. The fusion of threnold and umbrisse: he plays, she stands on the organ and conducts with her shut umbrella; the pipes are coffins.
-Both figures are taken from their own scripts, so they stay the same people."""
+"""Threnumbra, Duet for a Coffin Organ. The fusion of threnold and umbrisse: his music has become her body. A queen twice as big as any of them rises out of the organ,
+its keyboards are the tiers of her skirt, ten coffins stand open behind her like the wings of a black angel, and the umbrella is a lance."""
 import os
 import sys
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, p) for p in ('..', '../decks')]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
 from undead import *
 
+m = Folk('threnumbra', 'Threnumbra, Duet for a Coffin Organ', H=3.25, build='f', deck='Undead', role='fusion', attribute='DARK', type='Spellcaster', level=8, atk=2900, defense=2300, accent=TEAL, range='ranged',
+         lore='He plays what she cannot forget, and she beats the time with her umbrella. The audience has been lying down since the second bar.')
+U, P = m.U, m.P
+m.hands(left=58, right=125, spread=1.4)
+BZ = 1.12                                                                  # the floor of the figure lies so far above the floor of the room
+nk = P['neck']
+Z = lambda cm: m.M(A(0, 0, cm / 100))[2]
+z0, yw = Z(103), P['waist'][1]
+an = P['ankle']
 
-def part(name, a, b, ns):
-    """Runs the lines of another monster's script from the one that begins with a up to the one that begins with b."""
-    s = open(os.path.join(HERE, name + '.py')).read()
-    i = s.index(a); j = s.index(b, i)
-    exec(compile(s[i:j], name + '.py', 'exec'), ns)
-
-
-INFO = dict(deck='Undead', role='fusion', attribute='DARK', type='Spellcaster', level=8, atk=2900, defense=2300, accent=TEAL, range='ranged',
-            lore='He plays what she cannot forget, and she beats the time with her umbrella. The audience has been lying down since the second bar.')
-BZ = 1.22                                                                  # so high she stands
-OFF = A(0, -.34, 0)                                                        # where he sits
-
-# ---------------------------------------------------------------- the player: built and posed once, then baked onto a few bones of his own
-T = Folk('player', 'player', H=2.30, build='m')
-part('threnold', "U, P = m.U, m.P", "# ---------------------------------------------------------------- the gravestone", dict(globals(), m=T))
-T._dress()
-for q, k in ((1, '.L'), (-1, '.R')):
-    pass
-p = {'hips': dict(rot=(2, 0, 0), loc=(0, .06, .66 + .10 - T.P['hips'][2])), 'spine': (5, 0, 0), 'chest': (6, 0, -3), 'neck': (0, 0, 0), 'head': (-10, -5, 4), 'shout': dict(scale=.001)}
-KY = -.60                                                                  # middle of the keys, z .92
-for q, k in ((1, 'L'), (-1, 'R')):
-    T.place(p, 'leg.' + k, (q * .24, -.40, T.P['ankle'][2]), (q * .3, -1, .5), q * 10)
-    T.hold(p, q, (q * .30, KY + .02, .975), unit(A(-q, .05, .05)), unit(A(0, .25, -1)), (q * .9, .3, -.35))
-D = {b: np.array(T._D(p, b)) for b in T.bones}
-baked = []
-for g in T.parts:
-    if g.fx:
-        continue
-    W = T._weights(g)
-    v, grp = np.zeros_like(g.v), {}
-    for b, w in W.items():
-        w = np.broadcast_to(np.asarray(w, float), len(g.v))
-        v += (g.v @ D[b][:3, :3].T + D[b][:3, 3]) * w[:, None]
-        n = 'o_arm' + b[-2:] if b.split('.')[0] in ('fore', 'hand') else 'o_head' if b in ('neck', 'head') or b.startswith('eye') else 'o_chest' if b == 'chest' or b.startswith('upper') else 'o_body'
-        grp[n] = grp.get(n, 0) + w
-    tot = sum(grp.values())
-    h = g.copy()
-    own = len(g.p0) == len(g.v) and np.abs(g._p0() - g.v).max() < .004      # its painter reads the place on the body at rest: keep that for it
-    if own:
-        h.p0 = g.v.copy()
-    h.v = v + OFF - [0, 0, BZ]
-    h.sharp = 180                                                          # already round: the kit's softening would tear the small eyes
-    h.w = ('map', {b: w / tot for b, w in grp.items()}, 0)
-    if g.art:
-        def art(t, fn=g.art, own=own):
-            if own:
-                t.wx, t.wy, t.wz = t.p[:, 0], t.p[:, 1], t.p[:, 2]
-                t.w = t.p
-            fn(t)
-        h.art = art
-    baked.append((h, getattr(g, 'dens', 1.)))
-J = lambda b, i=0: D[b][:3, :3] @ np.array(T.bones[b][i]) + D[b][:3, 3] + OFF - [0, 0, BZ]
-JO = dict(o_body=(J('hips'), J('hips', 1), 'root'), o_chest=(J('chest'), J('chest', 1), 'o_body'), o_head=(J('neck'), J('head', 1), 'o_chest'),
-          **{'o_arm' + k: (J('fore' + k), J('hand' + k), 'o_chest') for k in ('.L', '.R')})
-
-# ---------------------------------------------------------------- the lady; her umbrella and gown come with her
-m = Folk('threnumbra', 'Threnumbra, Duet for a Coffin Organ', H=2.05, build='f', **INFO)
-N_ = dict(globals(), m=m)
-part('umbrisse', "U, P = m.U, m.P", "m.budget = 45000", N_)
-part('umbrisse', "REST = unit(", "READY = pose()", N_)
-for g in m.parts:                                                          # on the organ there is less room: her gown falls narrower, above all behind
-    if g.w[0] == 'map' and 'gown' in g.w[1]:
-        k = 1 - .36 * smoothstep(-g.v[:, 2], -1.15, 0)
-        g.v[:, 0] *= k
-        y = (g.v[:, 1] - .06) * k
-        g.v[:, 1] = .06 + np.where(y > 0, y * (1 - .55 * smoothstep(-g.v[:, 2], -1.15, 0)), y)
-lady, twirl = N_['pose'], N_['twirl']
-for b, (h, t_, par) in JO.items():
-    m.bone(b, h, t_, par)
-for g, d in baked:
-    q = m.add(g); q.dens = d; q.art = g.art
-
-# ---------------------------------------------------------------- the organ; heights are those on the floor, `dn` brings them under her feet
-dn = lambda g: g.move(0, 0, -BZ)
-YC = .40
+# ---------------------------------------------------------------- the organ is her skirt: black silk, then three keyboards in tiers, then the case with rose window and lancets
+KEYS = [(.80, .945), (.965, 1.11), (1.13, 1.285)]                             # radius from .. to of each keyboard
+KZ = [.10, -.13, -.36]
+prof = [(z0 + .03, .205, .155, yw), (z0 - .12, .29, .25, yw), (z0 - .40, .41, .39, .02), (.86, .53, .52, .04), (.46, .68, .67, .05), (.20, .80, .79, .05), (.085, .85, .83, .05)]
 
 
-def wood(t, u, v, w, h, z0=0.):
-    """Black panels with ivory frames and pressed thistles."""
-    d = np.minimum.reduce([w / 2 - np.abs(u), v, h - v])
-    t.paint(t.ramp(v / h, [(0, INK0), (.5, INK1), (1, INK2)]))
-    damask(t, u, v, .30, INK3, area=t.soft(d - .13), k=.8, deep=.005)
-    t.paint(BONE2, t.soft(.013 - np.abs(d - .095))).paint(BONE3, t.soft(.036 - d)).shade(.45, t.hollow, VIOLET)
-    return d
+def silk(t):
+    u, v = t.x, t.z
+    cloth(t, 0, 2.0, (INK0, INK1, INK2))
+    r = .84
+    climb(t, 1.35, u / r * 16 + pi, k=.75)
+    k = r * 2 * pi / 16
+    f = np.abs(u / k - np.round(u / k)) * k
+    t.paint(BONE2, t.soft(.011 - f) * smoothstep(v, 1.75, 1.2) * (np.round(u / k).astype(int) % 2 == 0))       # long ivory seams
+    damask(t, u, v, k, INK3, area=smoothstep(v, .30, .5) * smoothstep(v, 1.4, 1.0), k=.6)
+    lace(t, u, v, .17, k / 2)
 
 
-def case(t):
-    z = t.wz + BZ
-    side = np.abs(t.n[:, 0]) > .7
-    u = np.where(side, t.wy - YC, t.wx)
-    wood(t, u, z - .02, np.where(side, .92, 2.62), BZ - .02)
-    top_ = (t.n[:, 2] > .7) * 1.
-    t.paint(INK2, top_); damask(t, t.wx, t.wy, .34, INK3, area=top_, k=.8)
-    sign(t, -t.wx, z - .66, .62, area=(t.n[:, 1] > .7) * 1.)
-    for q in (1, -1):
-        sign(t, (-t.wx - q * .84), z - .62, .40, area=(t.n[:, 1] > .7) * 1.)
-
-
-m.add(dens(dn(block((2.62, .92, BZ - .02), 1, .035, 2).move(0, YC, (BZ - .02) / 2)).use('bone', 180).brush(case), .9), 'root')
-# a hem of white lace round the foot of it all
-a = np.linspace(-pi, pi, 72, endpoint=False)
-sq = lambda x, e=.55: np.sign(x) * np.abs(x) ** e
+m.gown(prof, silk, seg=80, pleats=16, deep=.022, nb=0, rows=12, dens_=1.0, from_=.35)
+a = np.linspace(-pi, pi, 80, endpoint=False)
+SX, SY, CY = 1.12, 1.0, .05
+tier = [(.70, .10)]
+for (r0, r1), z in zip(KEYS, KZ):
+    tier += [(r0, z), (r1, z - .035), (r1 + .025, z - .045), (r1 + .025, z - .085), (r1 + .005, z - .10)]
+tier += [(1.26, -.50), (1.25, -.98), (1.33, -1.02), (1.42, -1.07), (1.44, -BZ + .004), (1.34, -BZ + .004)]
 rows, p0 = [], []
-for k, z in ((.30, .10), (.86, .085), (1., .028), (1.01, .012), (.80, .006)):
-    r = 1 + .018 * cos(a * 18) * (k > .9)
-    rows.append(np.stack([1.62 * k * r * sq(sin(a)), -.10 - 1.42 * k * r * sq(cos(a)), np.full(72, z)], 1)); p0.append(np.stack([a, 0 * a, np.full(72, (1.01 - k) * 1.42)], 1))
+for i, (r, z) in enumerate(tier):
+    rows.append(np.stack([r * SX * sin(a), CY - r * SY * cos(a), np.full(80, z)], 1)); p0.append(np.stack([a, np.full(80, r), np.full(80, z)], 1))
 g = rings(rows); g.p0 = np.vstack(p0)
-if g.normals()[80][2] < 0:
+if g.normals()[80 * 8][0:2] @ (g.v[80 * 8][0:2] - [0, CY]) < 0:
     g.f = [f[::-1] for f in g.f]
 
 
-def hem(t):
-    a = np.arctan2(t.wx / 1.62, -(t.wy + .10) / 1.42)
-    s = np.arctan2(sq(np.sin(a), 1 / .55), sq(np.cos(a), 1 / .55))
-    t.paint(t.ramp(t.z, [(0, TEAL1), (.38, TEAL0)]))
-    lace(t, s * 1.52, t.z, .24, 1.52 * 2 * pi / 36)
-
-
-m.add(dens(dn(g.paint('#ffffff').use('cloth').brush(hem)), 1.1), 'root')
-# console: cheeks, front with a window in it, a slanting desk, the keys, his bench
-CX, FY = .74, OFF[1] + KY - .27
-
-
-def front(t):
-    z = t.wz + BZ
-    fr = (t.n[:, 1] < -.7) * 1.
-    u = np.where(np.abs(t.n[:, 0]) > .7, t.wy - FY - .3, t.wx)
-    wood(t, u, z - .02, np.where(np.abs(t.n[:, 0]) > .7, .62, 2 * CX), .98)
-    r = np.hypot(t.wx, z - .52)
-    m_ = fr * t.soft(.375 - r)
+def organ(t):
+    a = np.arctan2(t.wx / SX, (CY - t.wy) / SY)
+    r = np.hypot(t.wx / SX, (CY - t.wy) / SY)
+    z = t.wz
+    t.paint(t.ramp((z + BZ) / BZ, [(0, INK0), (.55, INK1), (1, INK2)]))
+    fr = np.abs(a)
+    span = 1.62                                                            # the keys run round the front and end under the wings
+    for (r0, r1), kz in zip(KEYS, KZ):
+        n = int(round(2 * span * r1 / .070))
+        on = t.soft(r - r0 - .004) * t.soft(r1 + .004 - r) * (np.abs(z - kz + .018) < .035)
+        t.paint(INK1, on)
+        k = (a / span + 1) / 2 * n
+        f = np.abs(k - np.floor(k) - .5) * 2 * span * r / n
+        w = on * (fr < span)
+        t.paint(t.ramp((r - r0) / (r1 - r0), [(0, BONE1), (.5, BONE2), (1, BONE3)]), w)
+        gap = np.abs(k - np.round(k)) * 2 * span * r / n
+        t.paint(INK2, w * t.soft(.0045 - gap))
+        i = np.round(k).astype(int) % 7
+        bl = np.isin(i, [1, 2, 4, 5, 6]) * w * t.soft(.0165 - gap) * t.soft(r0 + (r1 - r0) * .60 - r)
+        t.paint(INK0, bl).raise_(.007, bl)
+        lip = (np.abs(z - kz + .065) < .030) * t.soft(r - r1 - .008)
+        t.paint(BONE2, lip * t.soft(.012 - np.abs(z - kz + .066))).paint(TEAL, lip * t.soft(.004 - np.abs(z - kz + .066)))
+    c = (z < -.50) * (z > -1.0)                                            # the case: the rose in front, lancets round it
+    s = a * 1.29
+    v = z + .75
+    t.paint(BONE2, c * np.maximum(t.soft(.012 - np.abs(z + .53)), t.soft(.012 - np.abs(z + .965))))
     keep = t.col.copy()
-    rosewindow(t, t.wx, z - .52, .345)
+    m_ = c * t.soft(.200 - np.hypot(s, v))
+    rosewindow(t, s, v, .185)
     t.col = keep * (1 - m_[:, None]) + t.col * m_[:, None]
-    t.paint(BONE3, fr * t.soft(.018 - np.abs(r - .365)))
-    for q in (1, -1):
-        sign(t, t.wx - q * .555, z - .50, .36, area=fr)
+    t.paint(BONE3, c * t.soft(.012 - np.abs(np.hypot(s, v) - .20)))
+    N = 14
+    k = np.round(a / (2 * pi) * N)
+    sx = (a - k / N * 2 * pi) * 1.29
+    sign(t, sx, v, .36, area=c * (np.abs(k) > .5))
+    t.shade(.5, t.hollow, VIOLET)
+    hem = z < -1.0
+    t.paint(TEAL0, hem * 1.); lace(t, a * 1.4, 1.445 - r, .10, 1.4 * 2 * pi / 38, area=hem * 1.)
 
 
-m.add(dens(dn(block((2 * CX, .13, .98), 1, .03, 2).move(0, FY, .51)).use('bone', 180).brush(front), 1.3), 'root')
-for q in (1, -1):
-    m.add(dn(extrude([(-.36, 0), (.32, 0), (.32, .66), (.06, .80), (.02, 1.02), (-.36, 1.02)], .10, .025, 1).rot(0, 0, 90).move(q * CX, FY + .33, .02)).use('bone', 180).brush(lambda t: (t.paint(t.ramp(t.wz + BZ, [(0, INK1), (1, INK2)])), t.paint(BONE2, (np.abs(t.n[:, 0]) < .5) * 1.), t.shade(.4, t.hollow, VIOLET))), 'root')
-KW = 2 * CX - .12
+m.add(dens(g.paint('#ffffff').use('bone').brush(organ), 1.25), 'root')
+
+# ---------------------------------------------------------------- armour: a rib cage of ivory over ink, stone, shoulders, gauntlets
 
 
-def keys(t):
-    x, y = t.wx, t.wy - (OFF[1] + KY)
-    k = x / (KW / 28)
-    t.paint(BONE3).shade(.4, smoothstep(y, .02, .16), PLUM)
-    t.paint(INK2, t.soft(.0035 - np.abs(k - np.round(k)) * KW / 28))
-    i = np.round(k).astype(int) % 7
-    bl = np.isin(i, [1, 2, 4, 5, 6]) * t.soft(.013 - np.abs(k - np.round(k)) * KW / 28) * t.soft(y + .02)
-    t.paint(INK0, bl * (t.n[:, 2] > .4)).raise_(.006, bl)
+def corset(t):
+    z, x = t.wz, np.abs(t.wx)
+    t.paint(t.ramp(z, [(Z(98), INK0), (Z(118), INK1), (Z(134), INK3)])).shade(.45, t.hollow, VIOLET)
+    fr = t.wy < .12
+    for i in range(6):
+        c = Z(127.5 - 4.5 * i) + .30 * np.sqrt(np.clip(x, 0, 1)) * .35 - x * .62
+        b = t.soft((.030 - .002 * i) * np.clip(1.15 - x / .40, .2, 1) - np.abs(z - c)) * t.soft(x - .035)
+        t.paint(BONE2, b).raise_(.014, b).shade(.35, b * smoothstep(c - z, .0, .025), PLUM)
+    s = t.soft(.026 - x) * fr
+    t.paint(BONE3, s).raise_(.014, s)
 
 
-for z, y in ((.90, 0), (.985, -.13)):
-    m.add(dens(dn(block((KW, .20, .05), 1, .012, 1).move(0, OFF[1] + KY + y, z)).use('bone', 180).brush(keys if y == 0 else (lambda t: (t.wy.__iadd__(.13), keys(t)))), 1.4), 'root')
-sheet_m = dn(block((.50, .03, .34), (1.0, 1), .008, 1).rot(-24, 0, 0).move(0, FY + .05, 1.15)).use('cloth', 180)
+m.shell(lambda c: lo(c.trunk - 1, c.z - 97, 133.5 - c.z), .07, brush=corset, mat='bone', share=.55, relax=6)
 
 
-def score(t):
-    x, z = t.wx, t.wz + BZ - 1.15
-    t.paint(BONE3)
-    b = (np.abs(t.n[:, 1]) > .3) * t.soft(.225 - np.abs(x)) * t.soft(.14 - np.abs(z))
-    for c in (.09, -.05):
-        for i in range(4):
-            t.paint(INK3, b * t.soft(.0035 - np.abs(z - c - .022 * i)))
-    P_ = Pad(t, x, z, b)
-    for i in range(9):
-        y = (.09, -.05)[i % 2] + .022 * ((i * 5) % 4)
-        t.paint(INK1, np.maximum(P_.dot(-.20 + .049 * i, y, .015), P_.line([(-.187 + .049 * i, y), (-.187 + .049 * i, y + .075)], .007, res=1)))
+def sleeve(t):
+    cloth(t, 1.2, 2.5)
+    pinstripe(t, t.wz, .075, .014, k=.6)
 
 
-m.add(dens(sheet_m.brush(score), 1.3), 'root')
-m.add(dn(block((.62, .40, .60), 1, .04, 2).move(0, OFF[1] + .10, .32)).use('bone', 180).brush(lambda t: (t.paint(INK1), damask(t, t.wx, t.wz, .24, TEAL1, k=.6))), 'root')
-# the pipes: eight coffins in a fan; each has a mouth of light, and jumps when it is played
-PIPES, PB = [], []
-for i, (x, h, tl) in enumerate(((.27, 2.05, 2), (.70, 1.85, 9), (1.06, 1.52, 21), (1.20, 1.18, 38))):
-    for q in (1, -1):
-        w = .46 - .02 * i
-        ol = [(-.32 * w, 0), (.32 * w, 0), (.5 * w, h * .70), (.30 * w, h), (-.30 * w, h), (-.5 * w, h * .70)]
+m.shell(lambda c: lo(c.arm + 1, 137 - c.z, (.95 - c.fo) * 25), .040, brush=sleeve, share=.34, relax=6)
+m.shell(lambda c: lo(c.arm, (c.fo - .45) * 25, (1.14 - c.fo) * 25), .075, brush=lambda t: (t.paint(t.ramp(t.wz, [(1.1, INK3), (1.6, INK1)])), t.paint(BONE2, t.stripes(t.wz * .8 + np.abs(t.wx) * .3, .13, .20))), share=.45, mat='metal')
+m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .012, brush=lambda t: t.paint(INK1).shade(.5, t.hollow, VIOLET).light(.25, smoothstep(t.n[:, 2], .3, .9), INK4), share=.26, mat='skin')
+claws(m, 1, .125, .020); claws(m, -1, .10, .020)
+pauldrons(m, 3, 1.25, .42, .62, .35, .14, cols=(BONE1, BONE2, BONE3), line=INK2, step=.17, droop=28)
+gem(m, A(0, m.spot(0, 122)[0][1] - .085, Z(126)), A(0, -1, .12), .30)
+for q, n in ((1, 'L'), (-1, 'R')):
+    e, w_ = P['elbow'] * [q, 1, 1], P['wrist'] * [q, 1, 1]
+    d = unit(e - w_); o = unit(np.cross(d, A(0, 1, 0)) * q); o = o if o[0] * q > 0 else -o
+    b = blade_([w_ + o * .075, w_ + d * .24 + o * .115, w_ + d * .46 + o * .17, w_ + d * .68 + o * .30], o, .080, .022)
+    m.add(dens(b.paint('#ffffff').use('metal').brush(trim_(line=BONE2, w=.014)), 1.1), 'fore.' + n)
+# the collar: a ruff of long lancets, open in front
+RU = []
+for i in range(11):
+    r = math.radians(-125 + 25 * i) + pi
+    k = .5 + .5 * math.cos(r - pi)
+    d = unit(A(math.sin(r), -math.cos(r), .30 + .75 * k))
+    o = A(0, nk[1], nk[2] - .02) + A(math.sin(r), -math.cos(r), 0) * .10
+    b = blade_([o, o + d * .22, o + d * (.42 + .30 * k) + UP * .05], unit(np.cross(d, np.cross(UP, d))), .085, .016)
+    b.p0[:, 2] += 4 * i
+    RU.append(b)
+
+
+def ruffle(t):
+    i = np.floor((t.z + 1) / 4); z = t.z - 4 * i
+    t.paint(t.ramp(z, [(0, BONE1), (.25, BONE2), (.6, BONE3)])).shade(.45, t.soft(.008 - np.abs(t.x)) * (z < .5), PLUM).paint(TEAL1, t.soft(.006 - np.abs(np.abs(t.x) - .038)) * (z < .30)).shade(.5, t.hollow, VIOLET)
+
+
+m.add(dens(many(RU).paint('#ffffff').use('cloth').brush(ruffle), 1.2), 'chest')
+
+# ---------------------------------------------------------------- no face: a helm of black iron with a beak-like ridge, two slits, and a crown of organ pipes
+darkness(m, .092, .024, .40, .160, .01)
+F = Mask_ = None
+hz = m.HC
+hl = []
+az = np.linspace(-2.55, 2.55, 31)
+for e in np.linspace(-.30, 1.50, 12):                                      # the dome, cut straight over the eyes
+    lift_ = .075 + .05 * np.exp(-((e - .30) / .16) ** 2) * np.exp(-(az / 1.0) ** 2)
+    cut = np.maximum(e, .17 + .20 * np.clip(np.abs(az) - .15, 0, .9) * (np.abs(az) < 1.15) - 9. * (np.abs(az) >= 1.15))
+    hl.append(m.skull(az, cut, lift_ * U))
+hg = loft(hl, 1, 1, .016 * U); hg.sharp = 180
+
+
+def helm(t):
+    x, z = (t.wx - hz[0]) / U, (t.wz - hz[2]) / U
+    t.paint(t.ramp(z, [(-.3, INK0), (.2, INK2), (.55, INK3)])).paint(BONE2, t.soft((.020 - np.abs(x)) * U) * (t.wy < hz[1])).shade(.4, t.hollow, VIOLET)
+    t.paint(BONE2, t.soft((.020 - np.abs(z - .125 - .19 * np.clip(np.abs(x) - .05, 0, 1))) * U) * (t.wy < hz[1]))
+
+
+m.add(dens(hg.brush(helm).use('metal'), 1.4), 'head')
+jw = blade_([hz + A(0, -.47, -.10) * U, hz + A(0, -.56, -.36) * U, hz + A(0, -.44, -.78) * U], A(0, -1, 0), .20 * U, .10 * U, 10)      # a long guard before mouth and chin
+m.add(dens(jw.paint('#ffffff').use('metal').brush(trim_(line=BONE2, w=.008)), 1.4), 'head')
+PI_ = []
+for i, (x, h) in enumerate(((0, 1.45), (.13, 1.25), (-.13, 1.25), (.255, 1.02), (-.255, 1.02), (.365, .78), (-.365, .78))):
+    d = unit(A(x * 1.5, .22, 1))
+    o = hz + A(x, -.12 + .45 * abs(x), .46 - .55 * x * x) * U
+    PI_.append(tube([o, o + d * h * .16 * U, o + d * h * .20 * U, o + d * h * .24 * U, o + d * h * U], [.058 * U, .064 * U, .040 * U, .064 * U, .066 * U], 9, 1, 'flat', sharp=180))
+
+
+def pipes(t):
+    z = (t.wz - hz[2]) / U
+    t.paint(t.ramp(z, [(.4, BONE1), (.9, BONE2), (1.7, BONE3)]))
+
+
+m.add(dens(many([x.paint('#ffffff').use('metal') for x in PI_]).brush(pipes), 1.1), 'head')
+# black lace falls from the helm down her back
+vpos = lambda u, k, o: np.stack([u * (.46 + 1.15 * k ** 1.2) * U, hz[1] + (.40 - .16 * u ** 2 + 1.35 * k ** .8) * U + o + .03 * k * np.cos(u * 9), hz[2] + (.30 - 4.3 * k - .10 * u ** 2) * U], -1)
+vg = leaf_sheet(vpos, 27, 9, .014, lancets(5, .08))
+m.add(dens(hang(m, vg.brush(mantle_(5, .08, 1., (1.4, 1.75), .26, crest=(.42, .56), w=.026, lining=(INK0, INK1, INK1))), vpos, 'head', xs=(-.6, .6), name='vl', most=20), 1.))
+
+# ---------------------------------------------------------------- the wings: five coffins a side, spread like feathers from a spine of bone
+WP = A(0, .34, Z(124))
+COF = [(24, 1.95, 2.05), (47, 1.95, 1.95), (70, 1.80, 1.72), (94, 1.55, 1.45), (119, 1.25, 1.12)]       # degrees from upright, how far out the head stands, length
+PB = []
+for q, n in ((1, 'L'), (-1, 'R')):
+    m.bone('wing.' + n, WP + A(q * .10, 0, 0), WP + A(q * .50, .05, .2), 'chest')
+    arc_ = []
+    for i, (dg, far, h) in enumerate(COF):
+        r = math.radians(dg)
+        d = unit(A(q * math.sin(r), .20, math.cos(r)))
+        w = .64 - .045 * i
+        o = WP + A(q * .16, .03 + .045 * i, 0) + d * (far - h + .40 + .035 * i)
+        arc_.append(o + d * .10)
+        ol = [(-.26 * w, 0), (.26 * w, 0), (.5 * w, h * .70), (.24 * w, h), (-.24 * w, h), (-.5 * w, h * .70)]
         dark = i % 2 == 1
 
         def art(t, w=w, h=h, dark=dark, ol=ol):
-            d, _ = t._way(t.x, t.z, np.array(ol, float), True, 1)
-            fc = (np.abs(t.n[:, 1]) > .6) * 1.
-            c = (INK0, INK1, INK2) if dark else (BONE1, BONE2, BONE3)
+            d_, _ = t._way(t.x, t.z, np.array(ol, float), True, 1)
+            fc = (np.abs(t.n @ np.array([0, -1, 0], np.float32)) > .45) * 1.
+            c = (INK0, INK1, INK3) if dark else (BONE1, BONE2, BONE3)
             t.paint(t.ramp(t.z / h, [(0, c[0]), (.5, c[1]), (1, c[2])]))
             l1, l2 = (BONE2, TEAL) if dark else (INK2, TEAL1)
-            t.paint(l1, fc * t.soft(.013 - np.abs(d - .045))).paint(l1, (1 - fc) * t.soft(.03 - np.abs(t.y)))
-            for z_ in (.16, .84):
-                t.paint(l1, t.band(t.z, h * z_, .055)).paint(l2, t.band(t.z, h * z_, .014))
-            s = .34 * w
-            z_ = h * .36
-            sign(t, t.x, t.z - z_, w * .95, area=fc, frame=BONE3 if dark else INK2)
-            if dark:
-                damask(t, t.x, t.z - h * .56, .22, INK3, area=fc * t.soft(d - .07) * (t.z > h * .50) * (t.z < h * .80), k=.9)
-            else:
-                t.shade(.3, fc * t.stripes(t.x, .11, .07) * (d > .06) * (t.z > h * .5), PLUM)
+            t.paint(l1, fc * t.soft(.016 - np.abs(d_ - .042))).paint(l1, (1 - fc) * t.soft(.028 - np.abs(t.y)))
+            t.paint(l1, t.band(t.z, h * .86, .060)).paint(l2, t.band(t.z, h * .86, .016))
+            sign(t, t.x, t.z - h * .60, w * 1.05, area=fc, frame=BONE3 if dark else INK2)
+            for z_ in (.16, .25, .34):
+                t.paint(l1, fc * t.band(t.z, h * z_, .018) * t.soft(d_ - .055))
             t.shade(.4, t.hollow, PLUM)
-        base = A(q * x, YC + .28 - .10 * (i % 2) - .02 * i, -.03 - .02 * i)
-        n = m.bone(f'pipe{i}{"L" if q > 0 else "R"}', base, base + unit(A(q * math.sin(math.radians(tl)), 0, math.cos(math.radians(tl)))) * .5, 'root')
-        g = coffin(ol, .20).use('bone', 180).brush(art)
-        m.add(dens(g.rot(-3, q * tl, 0).move(*base), 1.0), n)
-        PIPES.append(n); PB.append((base, unit(A(q * math.sin(math.radians(tl)), .05, math.cos(math.radians(tl)))), h))
+        g = coffin(ol, .17)
+        z_ = d; x_ = unit(np.cross(A(0, 1, 0), z_)); x_ = x_ * (1 if x_ @ A(math.cos(r), 0, -q * math.sin(r)) > 0 else -1); y_ = np.cross(z_, x_)
+        g.v = o + np.outer(g.v[:, 0], x_) + np.outer(g.v[:, 1], y_) + np.outer(g.v[:, 2], z_)
+        if np.linalg.det(np.array([x_, y_, z_])) < 0:
+            g.f = [f[::-1] for f in g.f]
+        b = m.bone(f'cof{i}.{n}', o, o + d * .5, 'wing.' + n)
+        m.add(dens(g.use('bone', 180).brush(art), .95), b)
+        PB.append((o + d * h, d, b))
+    rib_ = [WP + A(q * .05, .04, -.30), WP + A(q * .12, .06, .15)] + [p + A(0, .06, 0) for p in arc_] + [arc_[-1] + A(q * .10, .05, -.42)]
+    m.add(dens(tube(rib_, [.050, .062] + [.060, .056, .052, .046, .040] + [0.], 8, 3, 'none', sharp=180).paint('#ffffff').use('bone').brush(lambda t: (bone(t, t.wz, 1., 3.), t.shade(.45, t.stripes(t.z, .13, .16), PLUM))), 1.), 'wing.' + n)
+    m.soft.append(dict(bones=['wing.' + n], w=.5, gain=.25, amp=.8, axis=(0, 0, q), most=14))
+
+# ---------------------------------------------------------------- the lance: her umbrella, shut, its ribs are blades
+O = A(*m.grip[-1][0])
+m.bone('lance', O, O + UP * .5, 'root')
+L0, L1 = 1.35, 2.15
+sh = tube([O - UP * L0, O, O + UP * (L1 - 1.1)], [.030, .030, .030], 8, 1, sharp=180)
+hk = tube(O + np.array([(0, 0, -L0 + .02), (0, 0, -L0 - .10), (0, -.07, -L0 - .19), (0, -.17, -L0 - .14), (0, -.21, -L0 + .04)]), [.034, .040, .042, .032, 0.], 8, 3, 'none', sharp=180)
+m.add(many([x.paint('#ffffff').use('metal') for x in (sh, hk)]).brush(lambda t: (bone(t, t.wz, .4, 2.4), t.paint(INK2, np.maximum.reduce([t.band(t.wz, O[2] + z, .05) for z in (-.24, .24, .62)])))), 'lance')
+aa = np.linspace(0, 2 * pi, 64, endpoint=False)
+s8 = np.abs(np.cos(aa * 4))
+prf = [(L1 - 1.18, .06, 0), (L1 - 1.12, .20, 1), (L1 - .98, .205, 1), (L1 - .60, .155, .9), (L1 - .20, .085, .7), (L1 + .10, .040, .3), (L1 + .52, .002, 0)]
+rows = [np.stack([r * (1 - .42 * f * (1 - s8)) * sin(aa), -r * (1 - .42 * f * (1 - s8)) * cos(aa), z - .11 * f * (s8 ** 2) * (i == 1)], 1) + O for i, (z, r, f) in enumerate(prf)]
+g = rings(rows, True)
+
+
+def shut(t):
+    a = np.arctan2(t.wx - O[0], O[1] - t.wy); z = t.wz - O[2]
+    f = np.abs(np.cos(a * 4))
+    t.paint(t.ramp(z, [(.9, INK2), (1.6, INK1), (2.2, INK2)])).shade(.5, 1 - f, VIOLET).paint(BONE2, smoothstep(f, .955, .985) * (z < 2.25)).paint(BONE3, z > 2.16)
+    lace(t, a * .2, z - L1 + 1.24, .13, .2 * 2 * pi / 8, area=(z < L1 - .95) * 1.)
+
+
+m.add(dens(g.paint('#ffffff').use('cloth').brush(shut), 1.2), 'lance')
+# the flame over her open claw
+m.bone('flame', A(*m.grip[1][0]), A(*m.grip[1][0]) + UP * .3, 'root')
+for g in flame(.42, .105):
+    m.add(g.move(*m.grip[1][0]), 'flame')
 
 m.budget = 70000
 HIT = A(0, -6.2, 1.2)
-effects(m, hit=tuple(HIT), ward=(0, -1.95, 0), W=1.2, H=2.6, big=1.5, ribs=7, clods=6, pit=(3.3, 3.0), wisps=0, windows=3)
+effects(m, hit=tuple(HIT), ward=(0, -2.0, 0), W=1.2, H=2.7, big=1.5, ribs=7, clods=6, pit=(3.3, 3.1), wisps=0, windows=3)
 NO = []
-for i, (b, d, h) in enumerate(PB):                                        # the sound that comes out of every pipe
-    top = b + d * h + [0, 0, BZ]
-    n = fx_bone(m, f'fx_note{i}', top, d); NO.append(n)
-    m.add(wisp(.95, .085, .7, .15, 14, phase=i * 1.7).aim((0, 0, 0), d).move(*top), n)
+for i, (top, d, b) in enumerate(PB):
+    n = fx_bone(m, f'fx_note{i}', top + [0, 0, BZ], d); NO.append(n)
+    m.add(wisp(.95, .085, .7, .15, 12, phase=i * 1.7).aim((0, 0, 0), d).move(*(top + [0, 0, BZ])), n)
 
 # ---------------------------------------------------------------- moves
-UPRT = unit(A(-.03, .05, 1.))                                                  # the umbrella stays shut: a staff here, so that the organ shows
-Y0 = .30
+GR = A(-.98, -.55, 1.84)
 
 
-def duet(d=UPRT, at=(-.30, -.27, 1.13), head=(0, 0, 0), left=0., lean=0, turn=0, o=(0, 0), ohead=(0, 0, 0), och=0.):
-    """She: as in her own script, `Y0` further back. He: o = how high the left and right hand are lifted (degrees), ohead, och: head and back."""
-    p = lady(d, at, lean, head, turn, left, (0, Y0))
-    p['canopy'] = dict(scale=(.17, 1.25, .17))
-    p['o_armL'.replace('L', '.L')] = (-o[0], 0, 0); p['o_arm.R'] = (-o[1], 0, 0)
-    p['o_head'], p['o_chest'] = ohead, (och, 0, 0)
+def pose(at=(0, 0, 0), along=(-.42, -.18, .90), claw=0., lean=0, turn=0, head=(0, 0, 0), wing=0., lift_=0.):
+    """at: the lance hand from its place, claw: 0 open at the hip towards the rival .. 1 raised high, wing: degrees both wings close to the front, lift_: she rises."""
+    p = {'hips': dict(rot=(5 + lean * .3, -3, 8 + turn * .4), loc=(.05, 0, -.02 + lift_)), 'spine': (2 + lean * .3, 3, 6 + turn * .2), 'chest': (4 + lean * .4, 5, 8 + turn * .4), 'neck': (0, 0, -4), 'head': (-9 + head[0], -4 + head[1], -18 + head[2]), 'shout': dict(scale=.001)}
+    for q, k in ((1, 'L'), (-1, 'R')):
+        m.place(p, 'leg.' + k, (q * .12, .02, an[2]), (q * .2, -1, 0), q * 8)
+        p['wing.' + k] = (0, 0, -q * wing)
+    m.hold(p, -1, GR + A(*at) + A(0, 0, lift_), unit(A(*along)), (.95, .1, .3), (-.8, .6, -.7))
+    h = (A(.74, -.84, 2.04) * (1 - claw) + A(.64, -.55, 2.80) * claw) + A(0, 0, lift_)
+    m.hold(p, 1, h, unit(A(-.35, -.05, .93)), unit(A(-.20, -.50, .85) * (1 - claw) + A(-.1, -.95, .3) * claw), (.95, .35, -.6))
     return p
 
 
-READY = duet()
+def live_(tr, L):
+    ks = {0: 1., L: 1., **tr}
+    x = sorted(ks); v = pchip(x, [float(ks[i]) for i in x], np.arange(L + 1))
+    c = carried(m, 'lance')
+
+    def live(a, f):
+        c(a, f)
+        h = a.at('hand.L', m.grip[1][0])
+        R = a.d('hand.L').to_quaternion() @ Vector(m.grip[1][2])
+        s = max(v[f] * (1 + .05 * math.sin(f * 2 * pi / 16)), .001)
+        a.put('flame', h + R * .06 + Vector((0, 0, .10)), None, s)
+    return live
+
+
+READY = pose()
 m.stance(READY)
-play_ = lambda n, L, poses, K, tw, root=None, **kw: m.play(n, L, poses, K, twirl(tw, L), root=root or {0: (0, 0, BZ), L: (0, 0, BZ)}, **kw)
+play_ = lambda n, L, poses, K, tr=None, root=None, **kw: m.play(n, L, poses, K, live_(tr or {}, L), root=root or {0: (0, 0, BZ), L: (0, 0, BZ)}, **kw)
 L = 96
-K = {}
-for i, n in enumerate(PIPES):                                              # it hums: two pipes at a time breathe a little
-    f = 6 + 11 * i
-    for g, z in ((f, 0), (f + 4, .022), (f + 10, 0)):
-        if 0 < g < L:
-            K.setdefault(g, {})[n] = dict(loc=(0, 0, z))
-play_('idle', L, {0: READY, 16: duet(o=(7, 0)), 30: duet(o=(0, 6), ohead=(2, 0, -5)), 48: duet(o=(6, 0), head=(-2, 0, -6), ohead=(3, 0, -6), och=1.5), 64: duet(o=(0, 7)), 80: duet(o=(5, 0)), L: READY}, m.blink(K, 34, 82), {}, loop=True, step=3)
+play_('idle', L, {0: READY, 48: pose(lean=-3, head=(2, 0, 6), wing=-5, lift_=.02), L: READY}, m.blink({}, 34, 82), loop=True, step=3)
 H = 37
-K = eyes_({}, (0, 1), (16, .45), (H - 3, .45), (H + 2, 1.4), (87, 1))
+K = eyes_({}, (0, 1), (16, .5), (H - 3, .5), (H + 2, 1.5), (87, 1))
 ribs_up(m, K, H, 16)
 crumbs(m, K, H - 2, (0, HIT[1], .1), 1.3, 1.0)
-ring_(m, K, H - 5, (0, -.2, 0), 1.5, 16)
-for i, n in enumerate(PIPES):
-    t = H - 6 + (i * 3) % 8
-    for f, z in ((t - 2, -.03), (t + 1, .20), (t + 4, -.02), (t + 7, .07), (t + 10, 0), (H + 26, 0)):
-        K.setdefault(f, {})[n] = dict(loc=(0, 0, z))
-    d = PB[i][1]
+ring_(m, K, H - 5, (0, -.2, 0), 1.6, 16)
+for i, (top, d, b) in enumerate(PB):                                       # every coffin sounds: it shoots out and falls back
+    t = H - 6 + (i * 3) % 9
+    for f, z in ((t - 2, -.05), (t + 2, .30), (t + 6, -.03), (t + 10, .06), (t + 14, 0), (H + 30, 0)):
+        K.setdefault(f, {})[b] = dict(loc=tuple(d * z))
     show(m, K, NO[i], (t, (.5, .1, .5)), (t + 5, 1.), (t + 13, (1.15, 1.2, 1.15), tuple(d * .35), (0, 0, 60)), (t + 21, (.3, .4, .3), tuple(d * .95), (0, 0, 100)))
-UPO = dict(o=(38, 38), ohead=(-9, 0, 0), och=-5)
-CH = dict(o=(-5, -5), ohead=(13, 0, 0), och=7)
-TIP = unit(A(0, -1, .55))
-play_('attack', 87, {14: duet(unit(A(0, .1, 1)), (-.24, -.26, 1.20), (-4, 0, 0), **UPO), 25: duet(unit(A(0, .1, 1)), (-.24, -.26, 1.22), (-4, 0, 0), **UPO), 30: duet(TIP, (-.14, -.46, 1.28), (3, 0, 0), 0, 4, 6, **CH),
-      H + 3: duet(TIP, (-.12, -.50, 1.27), (5, -4, 0), 0, 5, 6, **CH), H + 18: duet(TIP, (-.12, -.50, 1.27), (5, -4, 0), 0, 5, 6, **CH), 72: duet(o=(10, 10)), 87: READY}, K, {}, hit=H)
-K = eyes_({}, (0, 1), (14, .4), (48, .4), (64, 1))
+RISE = pose((-.05, .12, .32), (-.30, .30, .90), 1., -7, -14, (-6, 0, 0), -16, .10)
+CUT = pose((.35, -.52, .10), (.10, -.88, .30), .2, 9, 26, (6, 0, 4), 14, .02)
+play_('attack', 87, {14: RISE, 25: RISE, 33: CUT, H + 18: CUT, 72: pose(wing=-4), 87: READY}, K, {14: 1.7, 30: 1.7, H: .3, 72: 1}, hit=H)
+K = eyes_({}, (0, 1), (14, .5), (48, .5), (64, 1))
 window_(m, K, 14, 48, 30)
-SH = lambda y=0., b=0: duet(unit(A(0, -1, .30)), (-.12, -.40 + y, 1.12), (8, 0, 0), .5, 2, o=(-3, -3), ohead=(16, 0, 0), och=5 + b)
-play_('defend', 66, {12: SH(), 29: SH(), 32: SH(.08, 4), 39: SH(), 48: SH(), 66: READY}, K, {}, guard=(14, 48))
+SH = lambda b=0: pose((.62, -.18, -.05), (.80, -.10, .45), .15, 6 + b, 4, (8, 0, 8), 74 - b, -.05)
+play_('defend', 66, {12: SH(), 29: SH(), 32: SH(6), 39: SH(), 48: SH(), 66: READY}, K, {12: .6, 48: .6}, guard=(14, 48))
 S = 66
-K = eyes_({}, (0, .05), (43, .05), (49, 1.35), (S, 1))
-for i, n in enumerate(PIPES):                                              # the pipes shoot up out of the organ, one after the other
-    t = 30 + 2 * i
-    ks = ((0, -.75), (t, -.75), (t + 4, .10), (t + 7, -.02), (t + 9, 0), (S, 0))
-    for f, z in ks:
-        K.setdefault(min(f, S), {})[n] = dict(loc=(0, 0, z))
+K = eyes_({}, (0, .05), (43, .05), (49, 1.5), (S, 1))
 open_grave(m, K, 1, 44)
 crumbs(m, K, 15, (0, 0, .05), 2.2, .7)
-UPR = duet(unit(A(0, .05, 1)), (-.20, -.36, 1.05), (13, 0, 0), ohead=(20, 0, 0), och=6)
-play_('summon', S, {0: UPR, 42: UPR, 52: duet(unit(A(0, .2, 1)), head=(-3, 0, 0), o=(24, 24), ohead=(-4, 0, 0)), 58: duet(o=(-4, -4), ohead=(4, 0, 0)), S: READY}, K, {},
-      root={0: (0, 0, BZ - 4.6), 4: (0, 0, BZ - 4.55), 32: (0, 0, BZ + .03), 36: (0, 0, BZ), S: (0, 0, BZ)})
+for i, (top, d, b) in enumerate(PB):
+    t = 30 + 2 * (i % 5)
+    for f, z in ((0, -.85), (t, -.85), (t + 5, .10), (t + 9, -.02), (t + 12, 0), (S, 0)):
+        K.setdefault(min(f, S), {})[b] = dict(loc=tuple(d * z))
+SL = pose((.45, -.05, .0), (.30, -.05, .95), 0, 8, 0, (22, 0, 14), 60, -.12)
+play_('summon', S, {0: SL, 38: SL, 50: pose((-.05, .05, .15), (-.40, .05, .92), .8, -6, 0, (-6, 0, 0), -18, .08), S: READY}, K, {0: .02, 44: .02, 51: 1.6},
+      root={0: (0, 0, BZ - 5.2), 4: (0, 0, BZ - 5.1), 32: (0, 0, BZ + .03), 36: (0, 0, BZ), S: (0, 0, BZ)})
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=20, pitch=6, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=20, pitch=-9, zoom=1.42, shift=(0, .13), fov=42), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)

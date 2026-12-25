@@ -11,7 +11,8 @@ U = m.U
 SH = m.P['shoulder'][2] / U
 
 
-m.armour(bulk=1.14, shoulder=1.30, white=True, helmet=dict(fin=.30, flare=1.5, size=1.06), hands=(135, 135), boots=1.12)
+m.armour(bulk=1.12, shoulder=1.02, white=True, sweep=1.12, out=.34, core=1.5, helmet=dict(fin=.34, flare=1.5, horn=1.3, size=.90), hands=(135, 135), boots=1.12, fist=1.3)
+m.tails(2.75, 2.7, .85)
 
 # ---- two drop engines on the back, bells down
 CY = m.P['chest'][2]
@@ -34,20 +35,17 @@ for q in (1, -1):
     m.add(g.rot(x=-8, y=q * 7).move(q * .74 * U, 1.18 * U, CY + .62 * U).use('bone').brush(jet), 'chest')
 m.pack(w=.46, h=1.1, d=.22, z=-.10, y=.78, num=False)
 
-# ---- a broad bone white cloth behind, between the engines, with the sign
+# ---- the cape: a wide dark curtain behind the bright body, with the great sign
 def cloth_(t, L, half):
     out, z = t.y < 0, t.z / L
-    t.paint(t.ramp(z, [(0, BONE_L), (.6, BONE), (1, BONE_D)])); t.paint(SUIT_L, ~out)
+    t.shade(.35, smoothstep(t.hollow, .2, .8), '#2f2a14')
     d = np.minimum(half() - np.abs(t.x), L - t.z)
-    t.paint(OLIVE, t.band(d, .15 * U, .12 * U))
-    for e in (.05, .25):
-        st = t.band(d, e * U, .016) * t.stripes(np.where(half() - np.abs(t.x) < L - t.z, t.z, t.x), .07, .6); t.paint(YELLOW_D, st).raise_(.003, st)
-    t.paint(OLIVE_D, Stencil(t, (0, 0, .66 * L), (-1, 0, 0), (0, 0, -1), size=1.05 * U, deep=9).sign() * out)
-    t.shade(.4, smoothstep(t.hollow, .2, .8), '#4a3c1c')
-    t.paint(DUST, .65 * (1 - smoothstep(L - t.z + .12 * t.noise(.3, 6, 2), 0, .28 * L)))
+    t.paint(BONE, t.band(d, .17 * U, .12 * U)); t.paint(YELLOW, t.band(d, .30 * U, .035 * U))
+    t.paint(BONE_L, Stencil(t, (0, 0, .58 * L), (-1, 0, 0), (0, 0, -1), size=1.7 * U, deep=9).sign() * out)
+    t.paint(DUST, .6 * (1 - smoothstep(L - t.z + .12 * t.noise(.3, 6, 2), 0, .22 * L)))
 
 
-m.cape_(cloth_, length=5.0, width=.92, flare=.50, folds=4, off=.42, bones=4, c=(BONE_D, BONE), inner=SUIT_L)
+m.cape_(cloth_, length=5.1, width=1.55, flare=1.70, folds=6, off=.46, bones=4, c=('#34341f', '#55562f'), inner=BONE_D)
 
 # ---- the hammer: a pile driver on a pole
 sh = pod([(-1.0 * U, .10 * U, .10 * U), (-.92 * U, .10 * U, .10 * U), (-.88 * U, .068 * U, .068 * U), (1.95 * U, .068 * U, .068 * U)], 18, 2.1, 1, .02 * U, None, (0, 0))
@@ -60,6 +58,7 @@ def shaft(t):
     t.paint(YELLOW, t.band(t.z, 1.55 * U, .07 * U))
 
 
+sh.v[:, :2] *= 1.45
 m.gun(sh.use('metal'), shaft)
 F0, F1, HZ = -.72 * U, 1.0 * U, 2.25 * U
 hd = barrel([(F0, .30 * U, .30 * U), (F0 + .10 * U, .37 * U, .38 * U), (-.30 * U, .42 * U, .44 * U), (.40 * U, .42 * U, .44 * U), (.52 * U, .33 * U, .35 * U), (.62 * U, .33 * U, .35 * U), (.70 * U, .46 * U, .48 * U), (F1 - .06 * U, .46 * U, .48 * U), (F1, .40 * U, .42 * U)], 40, 3.2, 1, .04 * U)
@@ -88,7 +87,7 @@ def head(t):
 
 
 hd.v *= [1.5, 1.30, 1.5]                                                 # a champion's hammer: thickened after the paint was laid out
-m.gun(hd.move(0, 0, HZ + .10 * U).use('metal'), head)
+m.gun(hd.move(0, 0, HZ + .10 * U).use('bone'), head)
 m.clasp((0, 0, 1.05 * U), (0, 0, 1), (-1, 0, 0), (1, .5, -.5))
 m.dust(12, r=.24)
 m.shockring('ring', 1.0, .14)
@@ -160,16 +159,18 @@ def grip(p, at, up, face=(0, -1, 0)):
 
 
 def rest(p, dz=0.):
-    """The hammer over the right shoulder, its head up and outwards; the left fist free."""
+    """The hammer raised in one fist, the other fist waiting."""
     own, m._clasp = m._clasp, None
-    grip(p, (-1.55, -1.02, SH - 1.30 + dz), (-.42, .50, .76), (-.55, -.80, .1))
-    m.hold(p, 1, A(1.62, -.35, SH - 2.42 + dz) * U, (.1, -1, -.1), (-1, .1, 0), (1, .6, -.2))
+    grip(p, (-2.02, -.60, SH + .02 + dz), (-.46, .10, .88), (-.30, -.95, .0))
+    m.hold(p, 1, A(1.72, -.95, SH - 1.75 + dz) * U, (.35, -.75, .55), (-.8, .2, -.3), (1, .6, -.5))
     m._clasp = own
     return p
 
 
 def ready(b=0.):
-    return rest(m.fight(1, .18 + .02 * b, 1.05, 10, 1 + 1.2 * b), .03 * b)
+    p = m.fight(1, .34 + .02 * b, 1.12, 22, 7 + 1.2 * b)
+    p['head'] = (-12, 0, 6)
+    return rest(p, .03 * b)
 
 
 READY = ready(); m.stance(READY)
@@ -233,4 +234,4 @@ def born(a, f):
 
 m.play('summon', L, {0: CR, 26: CR, 42: UPR, 48: UPR, L: READY}, K, born, step=1)
 
-m.make(dict(clip='idle', frame=0, yaw=22, pitch=0, zoom=.96))
+m.make(dict(clip='idle', frame=0, yaw=30, pitch=-9, zoom=1.08))

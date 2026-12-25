@@ -10,7 +10,7 @@ E = MIRE
 m = Wyrm('tricoryx', 'Tricoryx, Mire Hydra', deck='Dragon', role='ace', attribute='DARK', type='Dragon', level=8, atk=3000, defense=2500, accent='#ffd23c', range='ranged',
          lore='One head remembers, one head listens, and the third has never agreed with either. The old road ends at the edge of its marsh, and so does every map that was drawn by a truthful hand.')
 SP = np.array([(0, 3.30, .62), (0, 2.75, .44), (0, 2.10, .62), (0, 1.50, 1.00), (0, .92, 1.28), (0, .28, 1.46), (0, -.36, 1.66), (0, -.58, 2.24), (0, -.46, 2.86), (0, -.58, 3.40), (0, -.90, 3.74)])
-SR = np.array([(.05, .05), (.12, .11), (.20, .19), (.31, .30), (.50, .46), (.60, .54), (.56, .54), (.32, .30), (.46, .20), (.34, .19), (.185, .185)])
+SR = np.array([(.05, .05), (.12, .11), (.20, .19), (.31, .30), (.50, .46), (.60, .54), (.64, .60), (.35, .33), (.50, .22), (.34, .19), (.185, .185)])
 m.bone('root', (0, 0, 0), (0, 0, .3))
 m.bone('hips', SP[4], SP[5], 'root'); m.bone('chest', SP[5], SP[6], 'hips')
 NECK = m.chain('neck', SP[6:], 'chest')
@@ -56,7 +56,7 @@ ft = dict(r=.128, L=.27, claw_l=.23, spread=28, back=False, cl=(E['deep'], '#7a3
 beast(m, SP, SR, [*TAIL[::-1], 'hips', 'chest', *NECK],
       [dict(name='h', pts=HL, r=[(.32, .38), (.30, .37), (.215, .235), (.185, .205), (.145, .145), (.14, .14)], foot=ft, n=(1, -.2, .3), scales=11),
        dict(name='f', pts=FL_, r=[(.31, .34), (.29, .32), (.215, .22), (.19, .195), (.150, .15), (.145, .145)], foot=ft, n=(1, -.2, .3), scales=11)],
-      lambda sk: hide(sk, E, over=bog, belly=('#8a3a40', '#e8b87a', '#ffe2ac'), keep=.55), scales=18, belly=.72, tris=17500, voxel=.036, sides=30,
+      lambda sk: hide(sk, E, over=bog, belly=('#3a1030', '#a8643c', '#e8b060'), keep=.55), scales=18, belly=.72, tris=14500, voxel=.036, sides=30,
       necks=[dict(bones=SIDE, pts=NP, r=NR, n=NN, scales=14)], extra=[ball((.26, .32, .30), 14, 10).move(q * .38, -.16, 1.44) for q in (1, -1)])
 
 # ---------------------------------------------------------------- three heads of one family: bull horns, ram horns, ram horns
@@ -70,20 +70,36 @@ def face(fr_):
     return fn
 
 
-head(m, FC, el=E, wide=1.12, high=1.02, snout=1.05, over=face(FC), tris=3900)
+head(m, FC, el=E, wide=1.12, high=1.02, snout=1.05, over=face(FC), tris=3200)
 for q, F_, s_ in ((1, FS, '.L'), (-1, FS_R, '.R')):
-    head(m, F_, 'hd' + s_, 'jw' + s_, el=E, wide=1.0, high=.98, snout=.95, over=face(F_), tris=3000)
+    head(m, F_, 'hd' + s_, 'jw' + s_, el=E, wide=1.0, high=.98, snout=.95, over=face(F_), tris=2500)
 BH = horn((E['deep'], E['k1'], IV0, IV1, IV2), 7)
-for q in (1, -1):
-    m.add(curve_horn([FC(q * .20, -.14, .20), FC(q * .50, -.24, .34), FC(q * .74, -.20, .62), FC(q * .72, -.02, .96), FC(q * .56, .12, 1.14)], .105, 14, 7).brush(BH), 'head')
-    m.add(curve_horn([FC(q * .25, -.18, -.02), FC(q * .42, -.36, -.06), FC(q * .50, -.58, -.02)], .060, 10, 5).brush(BH), 'head')
+for q in (1, -1):                                                                             # all horns sweep back, like the bow wave of something fast
+    m.add(curve_horn([FC(q * .16, -.12, .18), FC(q * .32, -.42, .46), FC(q * .48, -.92, .66), FC(q * .56, -1.55, .62), FC(q * .54, -2.02, .82)], .110, 14, 6).brush(BH), 'head')
+    m.add(curve_horn([FC(q * .23, -.18, .00), FC(q * .46, -.50, .02), FC(q * .62, -.96, .06), FC(q * .66, -1.30, .20)], .070, 10, 5).brush(BH), 'head')
 for F_, s_ in ((FS, '.L'), (FS_R, '.R')):
     for q in (1, -1):
-        m.add(curve_horn([F_(q * .16, -.10, .20), F_(q * .26, -.38, .40), F_(q * .36, -.70, .44), F_(q * .42, -.94, .32)], .070, 12, 6).brush(BH), 'hd' + s_)
+        m.add(curve_horn([F_(q * .16, -.12, .18), F_(q * .30, -.48, .38), F_(q * .42, -.96, .42), F_(q * .46, -1.42, .62)], .084, 12, 6).brush(BH), 'hd' + s_)
+# plates: a crest down each neck, the shoulders, a row down the back
+KW = dict(el=E, cols=('#1c0818', '#401230', '#7a2448', '#b03a50'), bend=16, curl=26, n=10, sides=12)
+for i, (k, L, W_) in enumerate(((9, .62, .40), (8, .74, .54), (7, .80, .56))):
+    b = [NECK[-1], NECK[-2], NECK[-3]][i]; n = unit(A(0, 1, .35 + .2 * i))
+    m.add(scute(SP[k] + n * SR[k][1] * .72, unit(A(0, .75, .75 - .35 * i)), n, L, W_, thick=.05, **KW), b)
+for i in (1, 2, 3):
+    for q, s_ in ((1, '.L'), (-1, '.R')):
+        f = A(q, 1, 1); n = unit(np.array(NN[i], float)) * f
+        m.add(scute(NP[i] * f + n * NR[i][1] * .72, unit(n + A(q * .15, .1, .5 - .25 * (3 - i))), n, .60, .40, thick=.045, **KW), f'side{i}' + s_ if i > 1 else 'side1' + s_)
+for k, L, b in ((6, .95, 'chest'), (5, 1.0, 'hips'), (4, .86, 'hips'), (3, .62, TAIL[0])):
+    m.add(scute(SP[k] + UP * SR[k][1] * .80, A(0, 1, .42), UP, L, .74 * L, thick=.06, **KW), b)
+for q, s_ in ((1, '.L'), (-1, '.R')):
+    m.add(scute(A(q * .62, -.34, 1.50), A(q * .45, .85, .45), A(q, 0, .35), 1.30, .66, thick=.07, **dict(KW, curl=8, base=.3)), 'chest')
+    m.add(scute(A(q * .66, .86, 1.36), A(q * .40, 1, .30), A(q, 0, .4), 1.15, .56, thick=.07, **dict(KW, curl=8, base=.3)), 'hips')
 
 # ---------------------------------------------------------------- stance and movement
 FT = {k: {} for k in (*hind, *front_)}
-m.stance({'neck1': (0, 0, 2), 'head': (6, 0, 4), **both('hd', 4, 0, -4), 'hd.R': (2, 0, 16), TAIL[0]: (0, 0, 6), TAIL[1]: (0, 0, 10), TAIL[2]: (0, 0, 12), TAIL[3]: (4, 0, 12)})
+m.stance({'neck1': (-5, 0, 2), 'neck2': (-7, 0, -5), 'neck3': (-3, 0, -6), 'neck4': (5, 0, -4), 'head': (4, 0, -4), 'jaw': (30, 0, 0),
+          'side1.L': (7, 0, -6), 'side2.L': (13, 6, -12), 'side3.L': (12, 10, -8), 'side4.L': (2, 8, -8), 'hd.L': (-14, 0, -10), 'jw.L': (20, 0, 0),
+          'side1.R': (-4, -6, -4), 'side2.R': (-10, -12, 14), 'side3.R': (4, -14, 16), 'side4.R': (14, -6, 14), 'hd.R': (12, 0, 14), TAIL[0]: (0, 0, 6), TAIL[1]: (0, 0, 10), TAIL[2]: (0, 0, 12), TAIL[3]: (4, 0, 12)})
 SOFT = [dict(bones=TAIL, w=.36, gain=.7, amp=2.2, axis=(0, 0, 1), most=28)]
 VC = ('#fff2b0', '#f0b83a', '#8e2f62')
 JET = [[f'fx_{k}{i}' for i in range(6)] for k in 'clr']
@@ -138,4 +154,4 @@ for i, n in enumerate(CR):
 mv('summon', SUM, K, free)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=52, yaw=26, pitch=8, zoom=.98, shift=(0, -.03)), ao_tint='#3a1030')
+    m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=-5, zoom=1.08), ao_tint='#3a1030')

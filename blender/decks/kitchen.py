@@ -605,3 +605,150 @@ def merge(*poses):
 def loose(m, name, length, keys):
     """A clip whose feet follow the bones instead of staying planted, and that may end anywhere: the defeat."""
     m.clip(name, length, keys, ik={k: {0: 0, length: 0} for k in m._ik})
+
+
+# ================================================================ round two: armour of crust, black iron, oven light. No rubber skin, no eyeballs.
+
+DARK, TOAST, MID, PALE = '#3a180c', '#8a4318', '#b8692a', '#e6a552'
+OVEN, IRON = '#ffa52a', '#2c2930'
+_iron = _mk('metal', 'hammered')
+
+
+def armour(lo=0., hi=1.2, grill=0., lean_=.5, more=None, seed=3, cracks=0., ends=None):
+    """Crust baked hard, for limbs, plates and heads: burnt below and at the ends, gold on the shoulders of the form. grill: distance of the grill bars.
+    cracks: how much oven light shows in the breaks. ends: (length, width) of the dark lip on a tube, along its own z."""
+    def fn(t):
+        k = np.clip((t.wz - lo) / (hi - lo), 0, 1)
+        up = np.clip(t.n[:, 2] * .55 + k * .9 - .35, -1, 1)
+        t.paint(t.ramp(up, [(-.8, DARK), (-.25, TOAST), (.2, MID), (.75, PALE)]))
+        c = smoothstep(t.noise(.30, seed, 3, on='w'), -.05, .75)
+        t.paint('#7c3a14', c * .66)
+        m, _ = t.spots(.10, .012, seed + 4, on='w', vary=.8, jitter=.95)
+        m = m * smoothstep(t.noise(.3, seed + 6, 1, on='w'), -.1, .4)
+        t.light(.35, m * k, '#ffd890').raise_(.004, m)
+        if grill:
+            v = t.wz + lean_ * (t.wx * np.sign(t.wx) + t.wy * .6)
+            g = t.stripes(v, grill, .24, .018, .3, seed, .014) * smoothstep(np.abs(t.n[:, 2]), .95, .7)
+            t.paint('#2e120a', g * .82).raise_(-.010, g)
+        if ends:
+            L, w = ends
+            e = np.maximum(t.soft(w - t.z + t.noise(.08, 5, 2) * .02, .02), t.soft(t.z - L + w + t.noise(.08, 6, 2) * .02, .02))
+            t.paint(DARK, e * .85).raise_(.008, e)
+        if cracks:
+            d, r, _ = t.cells(.26, seed + 2, on='w', jitter=.9)
+            w = smoothstep(t.noise(.5, seed + 8, 2, on='w'), .25, .6) * cracks
+            t.paint(DARK, t.soft(.10 * w - r, .03) * (w > 0)).paint('#ffb03a', t.soft(.045 * w - r, .015) * (w > 0)).raise_(-.012, t.soft(.10 * w - r, .04) * (w > 0))
+        if more:
+            more(t)
+        t.shade(.55, t.hollow, '#3a120c')
+    return fn
+
+
+def iron(g, more=None, light='#8f8a99'):
+    """Black cast iron: dark body, one clear lighter band where the light turns."""
+    def fn(t):
+        u = t.n[:, 2] * .7 - t.n[:, 1] * .3
+        t.paint(t.ramp(u, [(-1, '#131116'), (0, '#2a262e'), (.45, '#4a4552'), (.75, light), (1, '#5a5562')]))
+        if more:
+            more(t)
+        t.shade(.6, t.hollow, '#120a14')
+    return _iron(g, fn)
+
+
+def lids_as_light(m, bone='lids'):
+    """The eyes are light, so `lids` is no flap: turned shut (more than 40 degrees) in a clip, the light goes out; everything else leaves it on."""
+    clip, stance = m.clip, m.stance
+
+    def conv(pose):
+        pose = {b: dict(k) if isinstance(k, dict) else {'rot': tuple(k)} for b, k in pose.items()}
+        if bone in pose:
+            r = pose[bone].get('rot', (0, 0, 0))[0]
+            pose[bone] = dict(scale=.02 if r > 40 else 1.)
+        return pose
+    m.clip = lambda name, length, keys, **kw: clip(name, length, {f: conv(p) for f, p in keys.items()}, **kw)
+    m.stance = lambda p: stance(conv(p))
+
+
+SLIT = [(-1, -.10), (-.35, .26), (.45, .40), (1.05, .46), (.62, .02), (.05, -.22), (-.55, -.26)]
+
+
+def slits(m, bone, at, size, face=(.35, -1, .05), slant=0., colour=OVEN, core='#fff0b8', depth=.10, lids='lids', socket=True, mirror=True, up=(0, 0, 1)):
+    """Eyes of the family: a narrow cut with oven light in it, its outer end higher. Lies in the surface under a hard brow; the light sits on the bone `lids`."""
+    o = np.array(SLIT) * size
+    if socket:
+        s = plate(o * (1.42, 1.75), .02, .008, 2, 3, 180).rot(0, slant, 0).aim(at, up, face)
+        m.add(matt(s, lambda t: t.paint('#160806')), bone, mirror=mirror)
+    e = plate(o, .02, size * depth, 3, 3, 180).move(0, -.014, 0)
+    q = np.linalg.norm(e.p0[:, [0, 2]] / (size, size * .34), axis=1)
+    e.paint(colour).tint(core, smoothstep(q, .85, .15))
+    m.add(e.rot(0, slant, 0).aim(at, up, face).use('glow:' + colour), lids, mirror=mirror)
+
+
+def claw(r=.06, L=.3, bend=.35, res=4):
+    """A curved claw or horn along +Z that bends to -Y."""
+    return tube([(0, 0, -r), (0, -.02 * L, L * .3), (0, -bend * L * .45, L * .68), (0, -bend * L, L)], [r * .95, r, r * .62, 0], 10, res, sharp=180)
+
+
+def talon(s=.2, toes=3, spread=26, long=1.5, claw_=.75, paint=None, back=True):
+    """A beast's foot of crust with iron claws: ankle at the origin, sole at z = -s, toes to -Y. -> (foot, claws)"""
+    p, c = [tube([(0, .06, .9), (0, 0, .2), (0, -.05, -.35)], [.52, .58, .66], 14, 3)], []
+    for i in range(toes):
+        a = math.radians((i - (toes - 1) / 2) * spread)
+        d = np.array((math.sin(a), -math.cos(a), 0.))
+        k = long * (1 - .10 * abs(i - (toes - 1) / 2))
+        p.append(tube([d * .1 + (0, 0, -.35), d * k * .45 + (0, 0, -.28), d * k * .78 + (0, 0, -.50), d * k + (0, 0, -.68)], [.42, .40, .33, .27], 10, 3))
+        c.append(claw(.21, claw_, .5).rot(98, 0, 0).rot(0, 0, math.degrees(a)).move(*(d * (k + .10) + (0, 0, -.58))))
+    if back:
+        p.append(tube([(0, .1, -.4), (0, .55, -.6)], [.36, .24], 10, 2))
+        c.append(claw(.17, claw_ * .7, .5).rot(98, 0, 180).move(0, .62, -.66))
+    g = fuse(p, voxel=.085, smooth=4, tris=900)
+    for q in c:
+        q.v[:, 2] = np.maximum(q.v[:, 2], -1.)
+    g.v[:, 2] = np.maximum(g.v[:, 2], -1.)
+    return satin(g.scale(s), paint or armour(0, s * 6)), iron(join(c).scale(s))
+
+
+def flames(at, n=5, h=.6, r=.12, lean=(0, .5), fan=60, colours=('#1f6bff', '#8fe0ff'), axis='x', seed=1):
+    """Tongues of gas flame in a fan, one part: blue below, nearly white at the heart."""
+    gs, q = [], np.random.RandomState(seed)
+    for i in range(n):
+        a = math.radians((i / max(n - 1, 1) - .5) * fan)
+        k = h * (1 - .45 * abs(i / max(n - 1, 1) - .5) * 2)
+        d = np.array((math.sin(a), 0, math.cos(a))) if axis == 'x' else np.array((0, math.sin(a), math.cos(a)))
+        b = np.array((lean[0], lean[1], 0))
+        gs.append(tube([d * -.05, d * k * .30, d * k * .65 + b * k * .25, d * k + b * k * .7], [r * .5, r, r * .55, 0], 10, 4, sharp=180))
+    g = gs[0]
+    for x in gs[1:]:
+        g = g + x
+    z = g.v @ np.array((0, 0, 1.))
+    g.paint(colours[0]).tint(colours[1], smoothstep(z, h * .95, h * .1))
+    return g.move(*at).use('glow:' + colours[0])
+
+
+def tatter(w0, w1, L, n=30, rows=16, teeth=6, waves=3.2, depth=.10, seed=2, thick=.022):
+    """A hanging cloth with a torn lower edge: top edge along x at z = 0, falls to -L, its back to +Y. Own x, z for the checks."""
+    q, v = np.random.RandomState(seed), []
+    cut = q.uniform(.0, .30, teeth + 1)
+    for i in range(rows + 1):
+        u = i / rows
+        for j in range(n + 1):
+            s = j / n * 2 - 1
+            e = abs(((s + 1) / 2 * teeth) % 1 - .5) * 2
+            l = L * (1 - (.10 + .16 * np.interp((s + 1) / 2 * teeth, range(teeth + 1), cut) / .3) * e)
+            v.append((s * (w0 + (w1 - w0) * u ** .8), depth * u ** .7 * math.sin(s * waves * math.pi + seed) + .02 * u, -u * l))
+    g = Geo(v, [(i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j) for i in range(rows) for j in range(n)], sharp=180)
+    return g.solidify(thick)
+
+
+def banner_cloth(size=.2, L=2., burnt=True):
+    """The checked cloth as cape or banner: deep coral and cream, folds in shadow, its torn hem singed."""
+    def fn(t):
+        gingham(t, t.x + size / 2, t.z, size)
+        t.shade(.30, smoothstep(-t.z / L, .1, 1.), '#7a1420')
+        f = t.noise(.32, 3, 1, on=(t.x, t.x * 0, t.z * .15))
+        t.shade(.34, smoothstep(f, .05, -.55), WINE).light(.12, smoothstep(f, .2, .7), '#fff4e0')
+        if burnt:
+            e = smoothstep(-t.z / L + t.noise(.16, 5, 2) * .06, .74, .90)
+            t.paint('#4a1a12', e * .75)
+        t.shade(.5, t.hollow, WINE)
+    return fn
