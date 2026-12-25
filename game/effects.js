@@ -2,6 +2,7 @@
 // when: come (you summon it face-up) | flip (it is turned over) | win (it destroys a monster in battle) | hurt (its attack takes life)
 //       | bench (it comes from the bench) | stack (it is stacked into a sandwich) | given (it is given up for a giant) | dock (it is docked onto a machine) | sprout (it grows back from its seed) | leave (the hero leaves this form) | hold (it is attacked and still stands) | back (it swims back to the hand) | fall (it falls in battle) | turn (your turn begins) | stand (as long as it lies open on the field)
 //       | main (its owner starts it, once a turn, for a price: card (one from the hand) | life n | give (another monster of his; give 1: a servant) | rest (it does not attack) | rune n | seal n | seed n | part n | free: nothing, and also after an attack)
+import { plain } from './points.js';
 export const EFFECTS = Object.fromEntries(Object.entries({
   // Dragon
   scorvane: 'given feed 600', quarrix: 'given feed 400', rimelda: 'hurt drop', geodrun: 'win grow 300', frostvane: 'come tire', shenlao: 'main row 1 rest', cindermaw: 'main kill 2400 rest', ashkarion: 'gone land', glacendra: 'gone land', kaishenar: 'gone land',
@@ -91,7 +92,7 @@ DEED.twice = CHOSEN.twice;
 const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
 const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: (n) => (n ? 'give up a servant' : 'give up another of your monsters'), rest: () => 'instead of attacking', seal: () => 'put out a seal', seed: () => 'give up a seed', part: () => 'throw off a docked part', free: () => 'also after an attack', rune: (n) => `spend ${n > 1 ? `${n} runes` : 'a rune'}` };
 // role: of the monster, as in its file.
-export const effectText = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
+export const effectText = (slug, role) => plain(sentence(slug, role)), sentence = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? (f.cost === 'card' ? 'Costs a card from your hand. ' : `Costs ${f.pay} life. `) : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 // The same as signs (see viewer/signs.js), and the moment in front of them where there is room.
 const MOMENT = { come: 'Summoned', flip: 'Turned over', win: 'Victory', hurt: 'Damage', fall: 'Fallen', gone: 'Fallen', turn: 'Each turn', back: 'Swims back', bench: 'From the bench', stack: 'Stacked', given: 'Given up', sprout: 'Grows back', dock: 'Docked', leave: 'Leaves', hold: 'Withstands' };
 const WORD = {

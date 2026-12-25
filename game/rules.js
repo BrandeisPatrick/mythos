@@ -1,4 +1,5 @@
 // The duel itself: early-style rules, no screen code. Every action returns a list of events for the screen to show.
+import { plain as short } from './points.js';
 import { EFFECTS, DO } from './effects.js';
 
 export const RULES = {
@@ -78,7 +79,7 @@ export const STYLES = {
     win: 'Wait unseen, strike first, leave traps behind.', weak: 'Giants above the blade. Destroyed traps.',
     sign: { name: 'Moonless Arrival', text: 'A small monster from your deck is set face-down on your side. It may turn over this turn.' },
     mix: [15, 3, 2], spells: { sign: 3, smite: 1, mirror: 1, field: 1, pit: 1, gale: 1, equip: 1, burn: 1 } },
-  Candy: { way: 'Sticky', n: 250, name: 'Honeyed Chains', text: 'When a rival monster fights one of yours: it loses 250 ATK and cannot attack next turn.',
+  Candy: { way: 'Sticky', n: 300, name: 'Honeyed Chains', text: 'When a rival monster fights one of yours: it loses 300 ATK and cannot attack next turn.',
     win: 'Slow the rival down until nothing bites.', weak: 'Little force of its own. Many small attackers.',
     sign: { n: 300, name: 'Melting Crown', text: 'All rival monsters lose 300 ATK and DEF.' },
     mix: [15, 3, 2], spells: { sign: 3, field: 2, gale: 1, equip: 1, dusk: 2, revive: 1 } },
@@ -145,6 +146,7 @@ export const STYLES = {
     sign: { name: 'Order Up!', text: 'Make a sandwich, even if one ingredient is missing.' },
     mix: [15, 0, 0], spells: { make: 2, mend: 1, sign: 3, field: 1, draw: 2, dusk: 1, pit: 1, burn: 2, deny: 2 } },
 };
+for (const s of [...Object.values(STYLES).flatMap((s) => [s, s.sign, s.make]), ...Object.values(SPELLS)]) if (s?.text) s.text = short(s.text); // as it is read, see points.js
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
 // Who becomes whom: the list of those it takes, for each fused monster that is made of certain ones. The rider comes first.
@@ -769,7 +771,7 @@ export class Duel {
     const heads = this.is(a, 'Western') && this.rnd() < 0.5, A = this.strike(a, m) + (heads ? this.n(a) : 0);
     if (this.is(a, 'Western')) out.push({ e: 'coin', p: a, heads });
     const blow = (p, n) => { const l = this.hurt(p, n); l[0].blow = true; return l; }; // marked: this life was lost in the fight itself, not by an effect
-    if (!t) { const over = this.flies(z), loss = over ? A >> 1 : A; out.push({ e: 'battle', p: a, z, slug: m.slug, direct: true, atk: A, loss, ...(over ? { over } : {}) }, ...blow(d, loss), ...this.fire('hurt', a, m, z)); }
+    if (!t) { const over = this.flies(z), loss = over ? half(A) : A; out.push({ e: 'battle', p: a, z, slug: m.slug, direct: true, atk: A, loss, ...(over ? { over } : {}) }, ...blow(d, loss), ...this.fire('hurt', a, m, z)); }
     else {
       const pos = t.pos, B = this.power(d, t), from = out.length;
       out.push({ e: 'battle', p: a, z, target, slug: m.slug, foe: t.slug, pos, flipped, atk: A, against: B, result: A > B ? 'win' : A < B ? 'lose' : 'tie' });
@@ -900,6 +902,7 @@ function twin(d) {
   return Object.assign(c, { cards, turn, player, phase, studied, rolls, ids, winner: null, ask: null, chain: null, minds: [() => null, () => null], rnd: () => 0.9,
     side: d.side.map((s, p) => ({ ...s, deck: [...s.deck], hand: [...s.hand], extra: [...s.extra], grave: [...s.grave], field: s.field.map((m) => m && { ...m }), back: p === d.player ? [...s.back] : s.back.map((b) => (b && !b.up ? { type: 'spell', kind: 'blank', id: b.id } : b)) })) });
 }
+const half = (a) => Math.round(a / 200) * 100; // full hundreds only: that is what the screen counts in
 const plain = (m) => !m.hidden || m.known; // both know what it is
 const top = (list, f) => list.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null);
 const trails = (d) => d.me.life + 2000 <= d.foe.life; // clearly behind: then it dares more and saves nothing
@@ -1037,7 +1040,7 @@ export function reply(d, { p, when, z, t, may, kind }) {
     if (at('pit') !== null && !safe && (A >= 1800 || d.tier(m) || beats)) return at('pit');
     return beats && A >= 2300 && f?.when === 'come' && ['kill', 'return', 'burn', 'weaken'].includes(f.deed) && s.field.some(Boolean) ? at('dusk') : null;
   }
-  const x = t === null ? null : s.field[t], B = x ? d.power(p, x) : 0, open = !!x && !x.hidden, falls = !!x && !s.shield && (open ? A >= B : true), loss = x && !(open && x.pos === 'atk') ? 0 : !x && d.flies(z) ? A >> 1 : Math.max(0, A - B);
+  const x = t === null ? null : s.field[t], B = x ? d.power(p, x) : 0, open = !!x && !x.hidden, falls = !!x && !s.shield && (open ? A >= B : true), loss = x && !(open && x.pos === 'atk') ? 0 : !x && d.flies(z) ? half(A) : Math.max(0, A - B);
   if (open && x.pos === 'atk' && A >= B && B + SPELLS.equip.n >= A && at('equip') !== null) return at('equip');
   if (at('sign') !== null) { const v = quarrel(d, a, z); if (v >= 1.5 || loss >= s.life || loss >= 1500) return at('sign'); }
   const much = falls && (d.atk(p, x) >= 1800 || d.tier(x) > 0 || (d.seals(p) && x.pos === 'def')); // more than a small one is at stake
