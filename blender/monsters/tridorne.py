@@ -18,7 +18,9 @@ def deck(t):
 
 
 m.put(h, art=livery(win=(-.72, 1.18, .165, .040, .084), frames=(-.60, .30), belt=.062, spine=(-1.0, 1.1, .20, .26), mark=(-.12, .46), extra=deck, coatfn=chevron(1.50, 1.4, (.12, .21), .04)))
-m.eye((0, -1.20, 1.36), .36, pitch=22, lid=8, low=14, mood=16, stern=True, hood=.85)
+m.helm((0, -1.22, 1.40), .78, .47, .43, slope=30, line=2, droop=.22, hood=.95,
+       horns=[([(.42, -.12, .48), (.86, .45, .98), (1.16, 1.25, 1.42), (1.22, 2.25, 1.80)], .185, .075), ([(.62, -.05, -.02), (1.18, .42, .10), (1.62, .98, .30), (1.86, 1.62, .62)], .15, .065)],
+       crest=([(0, -.18, .92), (0, .45, 1.32), (0, 1.15, 1.62)], .15, .07))
 
 # the outer prongs
 X = 1.12
@@ -43,9 +45,10 @@ for q in (X, -X):
     g = pr.copy().move(q)
     m.put(g, art=livery(win=(-1.35, 1.10, .125, .034, .074), frames=(-.30,), belt=.05, coatfn=chevron(1.34, 1.4, (.10,), .036), extra=prong))
 
-# the two gunners: a small eye at the tip of each outer prong
+# three heads: a helm on every prong, like a pack on one leash
 for q, n in ((X, 'a'), (-X, 'b')):
-    m.eye((q, -2.22, 1.17), .135, pitch=24, lid=10, low=16, mood=14, hood=.36, stern=True, name=n)
+    m.helm((q, -2.10, 1.16), .62, .235, .225, slope=30, line=2, droop=.26, hood=.50, name=n,
+           horns=[([(.40, -.10, .50), (.90, .42, 1.02), (1.25, 1.05, 1.50), (1.35, 1.85, 1.95)], .110, .05)])
 
 # the yoke that joins them
 yk = wing([(.36, .42, 1.46), (.72, .48, 1.42), (1.12, .60, 1.30)], [(.55, .50), (.42, .42), (.46, .46)], [.26, .19, .20], tip=0, N=24, K=18)
@@ -66,12 +69,12 @@ m.engine((0, 1.70, 1.70), .27, .70)
 m.engine((.60, .98, 1.46), .17, .56, mirror=True, nose=True)
 
 # two raked blades
-bl = wing([(1.20, .92, 1.46), (1.32, 1.12, 1.86), (1.38, 1.46, 2.26), (1.36, 1.92, 2.52)], [(.40, .40), (.26, .26), (.17, .17), (.08, .07)], [.12, .09, .07, .045], up=(1, 0, 0), tip=.12, N=36, K=14)
+bl = wing([(1.20, .86, 1.44), (1.40, 1.12, 1.98), (1.56, 1.58, 2.52), (1.62, 2.24, 2.90)], [(.50, .50), (.36, .36), (.23, .23), (.07, .06)], [.14, .11, .08, .04], up=(1, 0, 0), tip=.10, N=30, K=11)
 
 
 def blade(t):
     pearl(t, .2)
-    coat(t, t.soft(t.x - .66 + t.y * .5)); coat(t, t.soft(.022 - np.abs(t.x - .57 + t.y * .5)))
+    coat(t, t.soft(t.x - 1.02 + t.y * .5)); coat(t, t.soft(.026 - np.abs(t.x - .90 + t.y * .5)))
     seam(t, t.band(t.x + t.y * .5, .22, .013)); seam(t, t.band(t.x + t.y * .5, .42, .013))
     windows(t, t.y, t.x - .32, .024, .060, on=t.soft(.12 - np.abs(t.y)))
 
@@ -90,7 +93,7 @@ for r, c, a in ((.34, '#ff8a2c', .28), (.24, '#ffb050', .6), (.14, '#fff0c8', .9
 m.beam('lance', P, (0, -7.0, 1.55), .22)
 m.halo('hit', (0, -6.9, 1.55), 1.0, c='#ffcf90', disc=.35)
 m.halo('hit2', (0, -6.8, 1.55), 1.45, c='#ffb060', w=.05, a=.6)
-m.bubble((1.95, 2.75, 1.45), (0, -.20, 1.52))
+m.bubble((2.1, 2.85, 1.65), (0, -.20, 1.65))
 
 m.stance({'ship': dict(rot=(-2, 0, 0))})
 m.idle(124, 3, .05, {31: {'gun': (0, 0, 24)}, 62: {'gun': (0, 0, 10)}, 93: {'gun': (0, 0, -26)}})
@@ -108,4 +111,4 @@ m.guard(64, extra={'mid': {'gun': (0, 0, 0)}})
 m.arrive(66)
 
 if __name__ == '__main__':
-    m.finish(ao=.4, card=dict(clip='idle', frame=0, yaw=30, pitch=24, zoom=1.05, shift=(-.03, -.07)))
+    m.finish(ao=.4, card=dict(clip='attack', frame=15, yaw=2, pitch=9, zoom=1.30, fov=42, shift=(-.07, .03)))
