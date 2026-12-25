@@ -1,4 +1,4 @@
-"""Domelet, Rock Butter: a stocky dome-headed dinosaur whose skull is a polished marble boulder with a painted star.
+"""Domelet, Gate Breaker: a stocky dome-headed dinosaur whose skull is a polished marble boulder with a painted star.
 
 Order: tools, skeleton, the body as one distance field, paint, dome and horn beads, eyes, gear, motion, attack, defend.
 The skin is one smooth net of quads; its pattern is painted straight into the texture (`painted`), so borders are crisp.
@@ -586,7 +586,7 @@ PLUM_D, PLUM, PLUM_L, SAND, SAND_L, SAND_D = '#46210f', '#8d4f2a', '#b8733e', '#
 MARBLE, VEIN, STAR, STAR_L, STAR_D = '#fbf3e6', '#d8bfa6', '#ffae1f', '#ffd75e', '#d9620f'
 TEAL, TEAL_L, TEAL_D, HORN, HORN_L, HORN_D = '#1fa7a0', '#7fe3d2', '#0f6470', '#e6cfa4', '#fff6e0', '#b88a5c'
 
-m = Painted('domelet', 'Domelet, Rock Butter', deck='Dino', role='small', attribute='EARTH', type='Dinosaur', level=4, atk=1700, defense=1400,
+m = Painted('domelet', 'Domelet, Gate Breaker', deck='Dino', role='small', attribute='EARTH', type='Dinosaur', level=4, atk=1700, defense=1400,
             accent='#ffc04a', range='melee', reach=3.6,
             lore='The masons of the old kingdom polished his skull for a year and set a star upon it, so that the gates would know who came. '
                  'Not one of them was ever closed again.')

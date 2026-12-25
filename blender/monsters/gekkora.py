@@ -1,4 +1,4 @@
-"""Gekkora, Thousand Kunai: an old chameleon master of the ninja arts, the medium ranged monster of the Shadow deck.
+"""Yamorai, Thousand Kunai: an old chameleon master of the ninja arts, the medium ranged monster of the Shadow deck.
 
 Order: helpers, skeleton, body, clothes, limbs, head, scroll, tail, log, effects, posing, clips.
 Scroll sheet, knives, log and paper charms are solid parts on fx_ bones, so that they shade like the figure itself.
@@ -458,7 +458,7 @@ def where_on(path, v, k=24):
     i = np.array([np.argmin(((P - q) ** 2).sum(1)) for q in v])
     return d[i] / d[-1]
 
-m = Monster('gekkora', 'Gekkora, Thousand Kunai', deck='Shadow', role='medium', attribute='WIND', type='Reptile', level=6,
+m = Monster('gekkora', 'Yamorai, Thousand Kunai', deck='Shadow', role='medium', attribute='WIND', type='Reptile', level=6,
             atk=2300, defense=1900, accent='#5cf0c8', range='ranged',
             lore='No pupil of his has ever failed the final test, which is to find the master. '
                  'None has ever passed it either, and the scroll on his back grows longer by one name each spring.')
@@ -501,11 +501,11 @@ m.bone('scroll', tuple(SC), tuple(SC + SA * .5), 'chest')
 SB = [m.chain(f'sash{i}_', q, 'hips') for i, q in enumerate(([(.20, -.10, 1.08), (.27, -.13, .90), (.30, -.11, .72), (.31, -.07, .55)], [(.23, -.05, 1.08), (.33, -.05, .92), (.38, -.02, .77), (.40, .03, .63)]))]
 
 # The tail runs back and closes in a large flat coil.
-CC, CT = V(-.42, 1.06, .60), math.radians(30)
+CC, CT = V(-.20, .85, .62), math.radians(30)
 ce1, ce2 = V(1, 0, 0), V(0, math.cos(CT), math.sin(CT))
-TP = [V(0, .10, 1.00), V(0, .30, .93), V(.01, .56, .74)]
-for th in np.linspace(0, 2 * np.pi * 1.95, 20):
-    r = .44 * (1 - th / (2 * np.pi * 1.95)) ** .82 + .085
+TP = [V(0, .10, 1.00), V(.02, .29, .92), V(.10, .50, .76)]
+for th in np.linspace(0, 2 * np.pi * 1.6, 18):
+    r = .355 * (1 - th / (2 * np.pi * 1.6)) ** .85 + .080
     TP.append(CC + ce1 * r * math.cos(th) + ce2 * r * math.sin(th))
 TP = np.array(TP)
 NT = 13
@@ -808,7 +808,7 @@ m.add(girdle(C, (0, .02, 1.46), (1, 0, .62), (0, 1, .10), .014, .020, GOLD, lift
 
 # ================================================================ tail
 
-TR = np.interp(np.linspace(0, 1, len(TP)), [0, .08, .2, .5, .8, .96, 1], [.12, .165, .150, .122, .088, .058, .045])
+TR = np.interp(np.linspace(0, 1, len(TP)), [0, .08, .2, .5, .8, .96, 1], [.12, .150, .132, .108, .080, .054, .042])
 cuts, cols = [], [(SK3, SK)]
 for a, w_ in ((.16, .045), (.26, .018), (.32, .050), (.43, .018), (.49, .050), (.60, .018), (.655, .045), (.755, .018), (.81, .05)):
     cuts += [a, a + w_]
@@ -879,11 +879,69 @@ def charm(S, c, w, h, bone, lift=.012):
 
 for q in (1, -1):                              # one in front and one behind
     charm(LC.plane(lg + V(0, 0, 1.06), (q, 0, 0), (0, 0, 1), (0, q, 0)), (0, 0), .145, .26, 'fx_log', .022)
-SM0, SM1 = '#a4b8f0', '#fffdf8'
-for i, n in enumerate(PUFF):
-    a = i * 2.4
-    bs = [((0, 0, 0), .34)] + [((math.cos(a + k * 2.09) * .25, math.sin(a + k * 2.09) * .25, (.06, -.06, .02)[k]), (.24, .21, .225)[k]) for k in range(3)] + [((.05 * math.cos(a), .05 * math.sin(a), .22), .23)]
-    m.add(cloud(bs, SM0, SM1, 640).move(*FXP[n]), n)
+SMOKE0, SMOKE1 = '#a99ddb', '#fbf8ff'
+
+
+def smoke_sheet(n, P, nu, nv, a, loop=False):
+    """One thin see-through sheet of smoke on bone n over P(u, v), light in the middle, fading to nothing at its free edges."""
+    us, vs = np.linspace(0, 1, nu + 1)[:nu if loop else None], np.linspace(0, 1, nv + 1)
+    k = nv + 1
+    v = np.array([P(x, y) for x in us for y in vs])
+    f = [(i * k + j, (i + 1) % len(us) * k + j, (i + 1) % len(us) * k + j + 1, i * k + j + 1) for i in range(nu) for j in range(nv)]
+    g = Geo(v, f, mat='fx', sharp=180)
+    e = np.array([(1 if loop else math.sin(math.pi * x) ** 1.3) * math.sin(math.pi * y) ** 1.35 for x in us for y in vs])
+    g.col[:, :3] = mix(SMOKE0, SMOKE1, smoothstep(e, .15, .95))
+    g.col[:, 3] = a * np.clip(e, 0, 1)
+    m.add(g.move(*FXP[n]), n, fx=True)
+
+
+def smoke_ring(n, R, r, ph=0.0, a=.46):
+    """A loose ring that lies like a shallow dish and breaks up along its length, so that it never closes to a hard tyre."""
+    def P(u, v):
+        t = 2 * math.pi * u
+        w = r * (1 + .30 * math.sin(3 * t + ph))
+        x = R * (1 + .08 * math.sin(2 * t + ph)) + w * (2 * v - 1)
+        return V(math.cos(t) * x, math.sin(t) * x, w * .55 * (2 * v - 1) ** 2 + .07 * math.sin(3 * t + ph))
+    smoke_sheet(n, P, 36, 6, a, True)
+    g = m.parts[-1]
+    t = np.arctan2(*(g.v - FXP[n])[:, [1, 0]].T)
+    g.col[:, 3] *= .55 + .45 * np.sin(2 * t + ph)
+
+
+def smoke_curl(n, R, H, turn=0.0, ph=0.0, a=.80, z=0.0, w=.21):
+    """A ribbon of smoke that winds outward and upward like a brush stroke, leaning away from the middle."""
+    def P(u, v):
+        t = math.radians(turn + 235 * u)
+        x = R * (.50 + .85 * u ** .8) + w * (.75 + .5 * math.sin(math.pi * u)) * (2 * v - 1) * .88
+        q = w * (.75 + .5 * math.sin(math.pi * u)) * (2 * v - 1) * .42
+        return V(math.cos(t) * x, math.sin(t) * x, z + H * (u - .5) + q + .05 * math.sin(7 * u + ph))
+    smoke_sheet(n, P, 26, 6, a)
+
+
+# Six pieces make one puff: two rolled rings and four curls that stand round the middle.
+smoke_ring(PUFF[0], .60, .26, 0)
+smoke_ring(PUFF[1], .42, .22, 2)
+for i in range(4):
+    smoke_curl(PUFF[2 + i], .56, (.95, .75)[i % 2], 90 * i, i * 1.7, w=(.27, .22)[i % 2])
+
+
+def puff(a0, L, at=(0, 0, 0), k=1.0, tall=1.0):
+    """The puff over L frames from a0: it opens at once, then its sheets drift apart, turn and thin out."""
+    out, at = [], np.asarray(at, float)
+    grow = lambda t: 1 - (1 - t) ** 2.6
+    for i in (0, 1):
+        z = (.20, .92)[i] * tall
+        out.append((PUFF[i], a0, a0 + L, lambda f, t, i=i, z=z: (at + V(0, 0, z + (.10, .45)[i] * t) * k, (4 * math.sin(3 * t), 0, (70, -90)[i] * t),
+                                                               k * (.45 + (1.15, .95)[i] * grow(t)) * V(1, 1, 1) * V(1, 1, float(np.interp(t, (0, .55, 1), (1.1, .8, .04)))))))
+    for i in range(4):
+        a = math.radians(90 * i + 40)
+        d = V(math.cos(a), math.sin(a), 0)
+        z = (.62, .92)[i % 2] * tall
+        out.append((PUFF[2 + i], a0, a0 + L, lambda f, t, d=d, i=i, z=z: (at + (d * (.02 + .34 * grow(t)) + V(0, 0, z + .38 * t)) * k, (0, 0, (75, -60)[i % 2] * t),
+                                                                         k * float(np.interp(t, (0, .14, .6, 1), (.55, 1.05, 1.30, 1.55))) * V(1, 1, 1) * V(1, 1, float(np.interp(t, (0, .55, 1), (1, .9, .04)))) )))
+    return out
+
+
 for n, k in (('fx_charmA', 7), ('fx_charmB', 6)):
     for i in range(k):
         a = 2 * math.pi * i / k + (.4 if n[-1] == 'B' else 0)
@@ -1134,7 +1192,7 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
 
 pop = lambda t, a=.25, b=.7: float(smoothstep(t, 0, a) * (1 - smoothstep(t, b, 1)))      # grow, hold, vanish
 
-shrink({**{n: .3 for n in PUFF}, 'fx_sheet': .4, 'fx_rollA': .5, 'fx_rollB': .5, 'fx_log': .5, 'fx_charmA': .5, 'fx_charmB': .5, **{n: .7 for n in KN}})
+shrink({'fx_sheet': .4, 'fx_rollA': .5, 'fx_rollB': .5, 'fx_log': .5, 'fx_charmA': .5, 'fx_charmB': .5, **{n: .7 for n in KN}})
 
 # The ready pose: a deep, patient crouch, one hand open, the other with a knife held across the chest.
 BASE = dict(
@@ -1317,16 +1375,11 @@ ASIDE = V(1.05, .75, 0)
 def defend_fx(B):
     out = []
     rock = lambda f: 0 if f < KNOCK else 14 * math.exp(-(f - KNOCK) / 5.5) * math.sin((f - KNOCK + 1) * 1.1)
-    z = key({9: .02, 11: .25, 14: 1.06, 16: .97, 18: 1.0, 45: 1.0, 47: .6, 48: .02})
-    out.append(('fx_log', 11, 47, lambda f, t: ((0, 0, .06 * max(0, 1 - abs(f - 14) / 3)), (-rock(f), rock(f) * .25, 0), V(RAMP(f, (11, .5), (14, 1.05), (16, 1), (45, 1), (47, .5)), RAMP(f, (11, .5), (14, 1.05), (16, 1), (45, 1), (47, .5)), z(f)))))
+    z = key({9: .5, 10: .65, 13: 1.06, 16: .97, 18: 1.0, 45: 1.0, 47: .95})
+    out.append(('fx_log', 10, 47, lambda f, t: ((0, 0, .06 * max(0, 1 - abs(f - 14) / 3)), (-rock(f), rock(f) * .25, 0), V(RAMP(f, (10, .8), (13, 1.05), (16, 1), (45, 1), (47, .97)), RAMP(f, (10, .8), (13, 1.05), (16, 1), (45, 1), (47, .97)), z(f)))))
     side = key({GONE: 0, GONE + 1: .05, 18: 1, 43: 1, 49: 0})
     out.append(('fx_ghost', GONE, 49, lambda f, t: (ASIDE * float(side(f)) + V(0, 0, .015 * math.sin(f * .6)), (0, 0, 0), 1 + .008 * math.sin(f * 1.1))))
-    for a0, k in ((10, 1.0), (45, .85)):
-        for i, n in enumerate(PUFF):
-            a = 2 * math.pi * i / 6 + .5
-            d = V(math.cos(a), math.sin(a), 0)
-            h = (.28, .95)[i % 2]
-            out.append((n, a0, a0 + 12, lambda f, t, d=d, i=i, h=h, a0=a0, k=k: (d * (.22 + .62 * (1 - (1 - t) ** 2.5)) + V(0, 0, h + .30 * t), (0, 0, 60 * t), k * RAMP(f - a0 - .5 * (i % 2), (-1, .3), (0, .5), (2, 1.05), (4, 1.10), (7, .85), (11.4, .02)))))
+    out += puff(9, 15, (0, 0, 0), 1.25) + puff(45, 14, (0, 0, 0), 1.15)
     size = lambda f, a, b: float(smoothstep(f, a, a + 5) * (1 - smoothstep(f, b, b + 5)))
     out.append(('fx_veil', 13, 49, lambda f, t: (ASIDE * float(side(f)) + V(0, 0, .04), (0, 0, f * 4), size(f, 12, 44))))
     out.append(('fx_chip', KNOCK - 1, KNOCK + 6, lambda f, t: ((0, -.42, 1.10), (0, 12 * t, 0), .5 + 1.0 * t ** .5 if t < 1 else 0)))
@@ -1403,7 +1456,7 @@ def summon_fx(B):
 
 make('summon', 63, SUM, fx=summon_fx)
 
-CARD = dict(clip='attack', frame=31, yaw=16, pitch=4, zoom=1.3, shift=(0, .01))
+CARD = dict(clip='attack', frame=31, yaw=16, pitch=4, zoom=1.22, shift=(.012, .005))
 
 if '--count' in sys.argv:
     from collections import Counter

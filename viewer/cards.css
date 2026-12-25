@@ -82,7 +82,7 @@
 .card .fx,.card .nums{left:7%;right:7%;bottom:4%;border-radius:calc(var(--w)*.06);background:linear-gradient(#fff,#e9edf6);box-shadow:0 0 0 calc(var(--w)*.009) #dfe4ee,0 0 0 calc(var(--w)*.009 + .5px) #7c86a099}.card.ace :is(.fx,.nums){box-shadow:0 0 0 calc(var(--w)*.009) #ecc278,0 0 0 calc(var(--w)*.009 + .5px) #94601e99}
 .card .fx{height:17%;font-size:calc(var(--w)*.09);gap:.12em .5em;padding:0 3%;box-sizing:border-box}.card .brief{display:none}.card.spell b{bottom:21.6%}.card.spell .fx{background:linear-gradient(#fff,#dff1ec);box-shadow:0 0 0 calc(var(--w)*.009) #cfe9e2,0 0 0 calc(var(--w)*.009 + .5px) #3c938699}.card.power .fx,.card.way .fx{background:linear-gradient(#fff,color-mix(in oklab,var(--f) 13%,#fff));box-shadow:0 0 0 calc(var(--w)*.009) color-mix(in oklab,var(--f) 25%,#fff),0 0 0 calc(var(--w)*.009 + .5px) var(--f)}.card.trap .fx{background:linear-gradient(#fff,#f9dfec);box-shadow:0 0 0 calc(var(--w)*.009) #f3cfe0,0 0 0 calc(var(--w)*.009 + .5px) #a33a7099}
 .card .nums{height:9.6%;border-radius:99px;display:flex;align-items:center;font-weight:700;font-size:calc(var(--w)*.112);font-variant-numeric:lining-nums tabular-nums}
-.card.able .fx{bottom:15%;height:10.5%;background:#f4f7fde0;box-shadow:none;border-radius:99px;font-size:calc(var(--w)*.088);flex-wrap:nowrap;white-space:nowrap}.card.able b{bottom:26%}.fx .when{opacity:.62;font-weight:500}.card.able .fx{color:#1b2036}
+.card.able .fx{bottom:15%;height:10.5%;background:#f4f7fde0;box-shadow:none;border-radius:99px;font-size:calc(var(--w)*.088);flex-wrap:nowrap;white-space:nowrap}.card.able b{bottom:26%}.fx .when{opacity:.62;font-weight:500;display:inline-flex;align-items:center}.card.able .fx{color:#1b2036}
 .card .nums em{flex:1;justify-content:center}.card .nums em+em{box-shadow:-1px 0 #7c86a066}.card .nums em,.pair em{font-style:normal;display:flex;align-items:center;gap:.2em}
 .card .nums em::before,.pair em::before{content:"";width:.9em;height:.9em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}
 .card .nums em+em::before,.pair em+em::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
@@ -100,6 +100,6 @@
   .card .num{left:3.500%;top:2.600%;width:27%;font-size:calc(var(--w)*.18)}.card.ace .num{left:7%;top:5%;width:23%}
   .card .nums{left:3.5%;right:3.5%;bottom:2.6%;height:16.500%;font-size:calc(var(--w)*.202);letter-spacing:-.01em}.card .nums em::before{display:none}.card .nums em+em{color:#4a5070;font-weight:500}.card .nums em+em.up{color:#0b6b3c}
   .card .brief{display:flex;flex-wrap:nowrap;left:3.5%;right:3.5%;bottom:2.6%;height:16.500%;padding:0;font-size:calc(var(--w)*.19)}.card .brief .w{white-space:nowrap;letter-spacing:-.025em}
-  .card .brief:has(.w+.s){font-size:calc(var(--w)*.172);gap:0 .22em}.card.able .brief{bottom:20.5%;height:13%;left:6%;right:6%;font-size:calc(var(--w)*.166);gap:0 .13em;letter-spacing:-.02em}
+  .card .brief:has(.w+.s){font-size:calc(var(--w)*.164);gap:0 .2em}.card.able .brief{bottom:20.5%;height:13%;left:6%;right:6%;font-size:calc(var(--w)*.166);gap:0 .13em;letter-spacing:-.02em}.card.able .brief:has(.w+.s){font-size:calc(var(--w)*.155);gap:0 .16em}
 }
 @media(prefers-reduced-motion:reduce){.card:is(.ace,.own)::after{animation:none}}

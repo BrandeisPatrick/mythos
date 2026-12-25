@@ -1,4 +1,4 @@
-"""Kitsune Nine, Blaze Striker: a nimble fox football striker, the small monster of the Sports deck.
+"""Kitsune Nine, Wildfire Forward: a nimble fox football striker, the small monster of the Sports deck.
 
 The kit is laid on the body: `Cast` drops flat shapes (numbers, flames, crests, eyes) onto a surface along a direction.
 Each clip says where hips, feet, hands and ball are; `solve` finds the limbs, and tails, ears and hair trail on springs.
@@ -41,7 +41,7 @@ def frame3(a, b):
 Mq = lambda M: Matrix([list(r) for r in M]).to_quaternion()
 quat = lambda r: Euler([math.radians(a) for a in r], 'XYZ').to_quaternion()
 
-m = Monster('kitsune', 'Kitsune Nine, Blaze Striker', deck='Sports', attribute='FIRE', type='Beast-Warrior', level=4,
+m = Monster('kitsune', 'Kitsune Nine, Wildfire Forward', deck='Sports', attribute='FIRE', type='Beast-Warrior', level=4,
             atk=1700, defense=1200, accent='#ff8a2a', range='ranged',
             lore='It has worn the number nine for three hundred seasons, one for every tail it means to earn. '
                  'No goalkeeper has ever saved its volley, and only a few have been found.')

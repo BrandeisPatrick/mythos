@@ -113,7 +113,7 @@ def dino():
 
 
 def shadow():
-    """Unseen Blade: a sword rises out of the shadow that a face-down card throws."""
+    """Moonless Arrival: a sword rises out of the shadow that a face-down card throws."""
     sky('#3a4a9a', '#1a1c4c', '#07081c', .62); sun((.35, .7, -.9), '#c8d4ff', 1.6)
     ground('#1c1e44'); hills(['#1a1c46', '#24285c'], 19, 2.8, 4)
     put(G(ball(2.55, 64, 32).move(1.5, 24, 12.4), '#f0f2ff'), glowdisc(7.0, '#8c9cff', (1.5, 22.5, 12.4), .55))

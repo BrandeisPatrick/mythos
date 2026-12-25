@@ -1,6 +1,6 @@
 {
   "slug": "gekkora",
-  "name": "Gekkora, Thousand Kunai",
+  "name": "Yamorai, Thousand Kunai",
   "deck": "Shadow",
   "role": "medium",
   "attribute": "WIND",
@@ -13,21 +13,21 @@
   "lore": "No pupil of his has ever failed the final test, which is to find the master. None has ever passed it either, and the scroll on his back grows longer by one name each spring.",
   "model": "gekkora.glb",
   "art": "gekkora_art.png",
-  "tris": 119620,
+  "tris": 117892,
   "bones": 99,
   "size": [
-    1.89,
-    2.6,
+    1.52,
+    2.32,
     2.5
   ],
   "min": [
-    -1.13,
+    -0.76,
     -0.99,
     0.0
   ],
   "max": [
     0.76,
-    1.61,
+    1.33,
     2.5
   ],
   "clips": {

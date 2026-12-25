@@ -30,7 +30,7 @@ const picture = (src) => { const i = el('i'); if (src) { const im = new Image();
 export function monsterCard(c, atk = c.atk, def = c.defense) {
   const e = el('div', 'card'), n = el('span', 'nums'), lv = el('small', 'lv');
   style(e, ...(DECK[c.deck] ?? DECK.Myth).slice(0, 2), ...(ELEMENT[c.attribute] ?? ELEMENT.LIGHT), c.deck);
-  lv.style.setProperty('--n', c.level); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', `Level ${c.level}`);
+  e.dataset.slug = c.slug; lv.style.setProperty('--n', c.level); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', `Level ${c.level}`);
   if (c.extra) e.classList.add('fused'); // out of two: gold all round, wherever it is shown
   if (c.level >= 7) e.classList.add('ace'); else if (c.level >= 5) e.classList.add('foil');
   e.style.setProperty('--bg', `url(${new URL(scene(c.deck, c.level >= 7), document.baseURI)})`);

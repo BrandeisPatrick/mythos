@@ -1,4 +1,4 @@
-"""Ultimax, Final Stage: Glitchara and Hiscorion in one body, the last boss of the game as its hero. Dark armour under a long coat of cyan light panels,
+"""Duarchon, the Last Throne: Glitchara and Hiscorion in one body, the last boss of the game as its hero. Dark armour under a long coat of cyan light panels,
 a crown of golden blocks over a black visor with two eyes of pixels, a golden halo broken in two, and six floating cubes: wings, then a cannon, then a blade.
 """
 import os
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 from human import Form, _helm_shape
 
-m = Human('ultimax', 'Ultimax, Final Stage', H=3.15, build='m', deck='Arcade', role='fusion', attribute='THUNDER', type='Warrior', level=8,
+m = Human('ultimax', 'Duarchon, the Last Throne', H=3.15, build='m', deck='Arcade', role='fusion', attribute='THUNDER', type='Warrior', level=8,
           atk=3000, defense=2300, accent='#35d0f2', range='ranged',
           lore='The heroine reached the last room and found the throne empty, and the king of that room found her sword. '
                'What rose from the seat had two hearts and one name, and the game has not ended since.')

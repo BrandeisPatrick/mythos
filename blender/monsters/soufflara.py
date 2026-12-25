@@ -1,4 +1,4 @@
-"""Soufflara, the Flame Patissiere: the grand master of the kitchen. A sealed mask with ember eyes under a crown that rises like a souffle out of
+"""Soufflara, the Flame Pâtissière: the grand master of the kitchen. A sealed mask with ember eyes under a crown that rises like a souffle out of
 its own oven light, a long double-breasted armoured coat, fluted baking moulds as shoulders, ribbons of caramel glass that spread from her back,
 and a whisk as tall as she is with fire caged in its wires.
 """
@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from human import *
 
-m = Human('soufflara', 'Soufflara, the Flame Patissiere', H=2.95, build='f', skin='#ffe3d2', deck='Candy', role='ace', attribute='FIRE', type='Spellcaster',
+m = Human('soufflara', 'Soufflara, the Flame Pâtissière', H=2.95, build='f', skin='#ffe3d2', deck='Candy', role='ace', attribute='FIRE', type='Spellcaster',
           level=7, atk=2800, defense=2300, accent='#ffa83c', range='ranged',
           lore='Kings have knelt at her table and generals have wept at it. She has never raised her voice, only the heat.')
 U = m.U

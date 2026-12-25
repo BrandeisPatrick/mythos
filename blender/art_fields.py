@@ -842,7 +842,7 @@ def shadow():
 
 
 def candy():
-    """Sugar Palace, a lake of dark berry glaze: the little one touches it, and out of the mirror looks Torteron."""
+    """Sugar Palace, a lake of dark berry glaze: the little one touches it, and out of the mirror looks Marchipane."""
     stage('candy', sky=1.0, dark=3.2, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
     camera((.6, -8.4, .95), (.05, 0, -.95), lens=30, focus=(0, -.6, .6), f=9, roll=3)
     b = hero('torteron', 'idle', .3, at=(-1.25, 2.4, -.42), face=62, size=1.95, wear=.5, glow=1.6); b['root'].scale.z = -1.95

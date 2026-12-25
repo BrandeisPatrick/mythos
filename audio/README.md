@@ -54,7 +54,7 @@ Lengths with the room's echo. Onset: where the loud moment lies, so that it can 
 | `hit_light` | 0.7 | 1 ms | short, dry | `fight()` where `onHit` is called: the target stays |
 | `hit_heavy` | 0.9 | 1 ms | deep, stones fly | the same: a monster falls (`lost`) or the blow goes at the player (`!t`) |
 | `guard` | 1.0 | 1 ms | stone against glassy metal | the same: the target stands in defence and stays |
-| `pierce` | 0.8 | 88 ms | cuts through, falls | the same: Trample, damage in spite of a defender |
+| `pierce` | 0.8 | 88 ms | cuts through, falls | the same: Crushing Advance, damage in spite of a defender |
 | `fall` | 1.6 | 28 ms | a body breaks into falling glass | world.js `leave(s)` when `s.m` exists |
 | `life` | 0.7 | 2 ms | two low knocks | table.js `show`: `e.e === 'life'` with `e.by < 0`, together with the number |
 | `heal` | 1.6 | 2 ms | three warm bells | the same with `e.by > 0` |

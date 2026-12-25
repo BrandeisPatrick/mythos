@@ -53,7 +53,7 @@ class Croc(Monster):
 m = Croc('uppercroc', 'Uppercroc, Undisputed Champion', deck='Sports', attribute='WATER', type='Beast-Warrior', level=8,
          atk=2900, defense=2400, accent='#3dffb0', range='melee', reach=3.0,
          lore='Three hundred challengers have entered his ring, and the bell has never been rung a second time. '
-              'The belt was made for a giant who asked, politely, to be excused.')
+              'The belt was made for a giant, who sent it back and moved to another country.')
 
 # ================================================================ skeleton
 

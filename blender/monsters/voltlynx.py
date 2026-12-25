@@ -1,4 +1,4 @@
-"""Voltlynx, Grid Runner: a machine in the shape of a great lynx, as tall as a man's chest. White shells lie like muscles over a grey frame, a coil hums at
+"""Voltlynx, Grid Runner: a machine in the shape of a great lynx, as tall as a man's chest. Black lacquer shells lie like muscles over a grey frame, a coil hums at
 the throat, the mane is a bundle of light fibres, and the long tail ends in three conductors between which a spark is always waiting.
 """
 import os
@@ -108,8 +108,9 @@ class Cat(Monster):
 TRIS = 110000
 m = Cat('voltlynx', 'Voltlynx, Grid Runner', deck='Tech', attribute='LIGHT', type='Machine', level=4, atk=1700, defense=1300, accent='#efff2e', range='melee', reach=3.3,
         lore='It was built to carry a single spark from one end of the dark city to the other. The city has long been lit, and still no one has found the word that tells it to stop.')
-W0, W1, W2 = '#98a1b2', '#d8dde7', '#fbfcff'                                         # the shells, shade to light
-F0, F1, F2 = '#333945', '#59616f', '#8b94a3'                                         # the frame under them
+W0, W1, W2 = '#07080b', '#14171d', '#2b303a'                                         # the shells: black lacquer, shade to light
+SV, SV2 = '#aeb7c6', '#eef2f8'                                                       # polished silver, for the smallest parts only
+F0, F1, F2 = '#23272f', '#3d434e', '#646c79'                                         # the frame under them
 CU, CU2, CU3 = '#e0a93a', '#8f6420', '#ffe08a'                                       # windings
 YE, YP = '#efff2e', '#fdffd8'
 GLOW = 'glow:' + YE
@@ -341,7 +342,7 @@ def hub(p, n, r, bone, spokes=6):
     p_(lathe([(.62 * r, .12 * r), (.60 * r, .26 * r), (.42 * r, .36 * r), (0, .40 * r)], 30, 1, 180).paint(W2).tint(W1, lambda v, k: smoothstep(k @ n, .9, .2)).use('bone'))
     for i in range(spokes):
         a = 2 * pi * i / spokes
-        p_(ball((.055 * r, .055 * r, .05 * r), 8, 5).move(.89 * r * cos(a), .89 * r * sin(a), .13 * r).paint(W2).use('metal'))
+        p_(ball((.055 * r, .055 * r, .05 * r), 8, 5).move(.89 * r * cos(a), .89 * r * sin(a), .13 * r).paint(SV).use('metal'))
 
 
 # ================================================================ skeleton
@@ -404,7 +405,7 @@ for X_ in (S, L_S):
 
 white = lambda lo_=0, hi_=1.5, k=1.0: (lambda c: ramp([(0, W0), (.45, W1), (1, W2)], np.clip((c.z - lo_) / (hi_ - lo_) * k, 0, 1)))
 leg = lambda c: np.maximum(fw(c, 'fa', 'fb', 'fc'), fw(c, 'ha', 'hb', 'hc'))
-RIM = '#aeb7c6'
+RIM = '#59616e'
 kw = dict(trim=RIM, trim_r=.018, mat='bone', trim_mat='metal', relax=5, sink=.10)
 off = lambda x: x / S.U                                                     # metres -> the kit's heads
 ell_ = lambda c, y, z, ry, rz, t=0.0: (1 - np.sqrt(((((c.y - y) * cos(t) + (c.z - z) * sin(t)) / ry) ** 2) + ((-(c.y - y) * sin(t) + (c.z - z) * cos(t)) / rz) ** 2)) * min(ry, rz)
@@ -458,7 +459,7 @@ for q, n_ in SIDES:
         P = np.array([A(q * (.224 - .004 * i), -.105 + .040 * i, 1.255 - .055 * k) for k in np.linspace(0, 1, 6)])
         m.add(band(P, A(q, 0, .15), .013, F0, 'bone', .001), 'chest')
     rod_ = lambda a, b, r, c0, mt, bn: m.add(rod(np.array([A(*a) * A(q, 1, 1), A(*b) * A(q, 1, 1)]), r, 12, 2).paint(c0).use(mt), bn)
-    rod_((.185, .800, .54), (.185, .735, .26), .0125, F2, 'metal', 'hc' + n_); rod_((.185, .770, .41), (.185, .735, .26), .0200, W1, 'metal', 'hc' + n_)      # the tendon is a piston
+    rod_((.185, .800, .54), (.185, .735, .26), .0125, F2, 'metal', 'hc' + n_); rod_((.185, .770, .41), (.185, .735, .26), .0200, SV, 'metal', 'hc' + n_)      # the tendon is a piston
     for f_, p in PAW.items():
         for i in range(4):                                                # toes with their own caps, and claws of light
             x = (i - 1.5) * .040
@@ -512,7 +513,7 @@ for q, n_ in SIDES:                                                        # nar
         o, no = on_head(q * (.040 + .004 * i), -.030 - .011 * i, .012)
         d = unit(A(q * 1.0, -.10 + .22 * i, .10 - .22 * i))
         P = np.array([o, o + d * .07 + A(0, .01, .0), o + d * .15 + A(0, .05, -.012)])
-        m.add(tube(P, [.0024, .0019, .0010], 6, 4, sharp=180).paint(W2).use('metal'), 'head')
+        m.add(tube(P, [.0024, .0019, .0010], 6, 4, sharp=180).paint(SV2).use('metal'), 'head')
         m.add(ball(.0038, 8, 6).move(*P[-1]).paint(YE).use(GLOW), 'head')
     for i in range(4):                                                    # the beard of a lynx: blades of shell at the jaw, each lined with light
         o = hp(q * (.112 - .004 * i), -.045 + .046 * i, .018 - .024 * i + .014 * i * (i > 1))
@@ -623,7 +624,7 @@ def fibre(o, d, L, r, nm, root, sag, ph, light):
     P[:, 0] += .016 * sin(k * 5 + ph * 1.7) * k
     g = tube(P, r * np.maximum((1 - k ** 2.4), .10) * (.7 + .3 * np.minimum(1, k * 5)), 3, 1, 'none', sharp=180)
     kk = np.clip(((g.v - o) @ unit(P[-1] - o)) / np.linalg.norm(P[-1] - o), 0, 1)
-    g.col[:, :3] = ramp([(0, '#6f7887'), (.18, '#e9edf4'), (.45, '#fbffd0'), (.75, YE), (1, '#ffffff')] if light else [(0, '#59606d'), (.22, '#aab2c0'), (.6, '#e4e8ef'), (1, '#ffffff')], kk)
+    g.col[:, :3] = ramp([(0, '#6b5a00'), (.18, '#e0b800'), (.45, '#ffe92a'), (.75, YE), (1, '#ffffe0')] if light else [(0, '#4a3d00'), (.22, '#b08f00'), (.6, '#f0d400'), (1, '#fff68a')], kk)
     f = np.clip(kk * 3.2 - .35, 0, 3)
     w1, w2, w3 = smoothstep(f, 0, .7), smoothstep(f, .8, 1.6), smoothstep(f, 1.8, 2.7)
     ch = MC[nm]
@@ -631,14 +632,14 @@ def fibre(o, d, L, r, nm, root, sag, ph, light):
 
 
 def under(o, d, L, W, nm, root, sag, seed):
-    """A soft lock of white fibre under the bright ones, so that the mane has a body."""
+    """A soft lock of yellow fibre under the bright ones, so that the mane has a body."""
     k = np.linspace(0, 1, 9)
     back = unit(A(d[0] * .42, 1, -.18))
     P = np.zeros((9, 3)); P[0] = o
     for i in range(1, 9):
         P[i] = P[i - 1] + unit(d * (1 - k[i]) ** 1.8 + back * (1 - (1 - k[i]) ** 1.8)) * L / 8
     P[:, 2] += -sag * k ** 1.8 * L + .014 * sin(k * 5 + seed) * k
-    g = lock(P, unit(d + A(0, 0, .15)), W, .030, ('#7f899a', '#d3d9e4', '#ffffff'), 4, 200 + seed, .30, .40, .7)
+    g = lock(P, unit(d + A(0, 0, .15)), W, .030, ('#8a6c00', '#e6bd00', '#fff04a'), 4, 200 + seed, .30, .40, .7)
     kk = g.t
     g.tint(YE, smoothstep(kk, .62, 1.0) * .75)
     f = np.clip(kk * 3.2 - .35, 0, 3)

@@ -116,7 +116,7 @@ Work in this order: first add `summon` to the monsters you have already finished
   on his curled tail: ringed armour plates of polished shell, a coral crest like a plume, small fins as a cape, a coral lance and a round
   scallop shield. Coral pink and cream with turquoise fins. Attack: springs off his tail and spirals forward behind the lance in a twist
   of water. Defend: plants the shield, a coral hedge grows up in one even row.
-- **harborclaw** "Harborclaw, Lighthouse Hermit". WATER, level 6, 2000 / 2800, ranged, medium, 2.8 m. A giant hermit crab that carries a
+- **harborclaw** "Harbourclaw, Lighthouse Hermit". WATER, level 6, 2000 / 2800, ranged, medium, 2.8 m. A giant hermit crab that carries a
   striped lighthouse grown into a spiral shell, with a gallery rail, a tiny door, and a turning lamp. One claw is a huge smooth anvil,
   the other slim. Brick red and white tower, deep blue crab, warm yellow light. Attack: digs in, the lamp turns faster and faster, then
   one solid beam sweeps on to the target. Defend: draws into the shell, claw as a door, a ring of fog and a rotating beam.
@@ -136,7 +136,7 @@ Work in this order: first add `summon` to the monsters you have already finished
   turtle-shaped hull, tall arched legs with round joints, a long split rail cannon over the back, a cluster of red lens eyes and a
   folding cable spool. Desert olive and off-white, crimson light lines. Attack: legs brace wide one by one, the rails open, light runs
   up the barrel, one razor-thin shot with ring shocks and strong recoil. Defend: legs fold in as an armoured ring, with a laser web.
-- **tyrannode** "Tyrannode, Firewall Rex". LIGHT, level 8, 3000 / 2000, melee, ace, 3.4 m tall. A cyber tyrant dinosaur: polished
+- **tyrannode** "Tyrannode, Rex of the Last Gate". LIGHT, level 8, 3000 / 2000, melee, ace, 3.4 m tall. A cyber tyrant dinosaur: polished
   white armour shells over a dark frame, a heavy jaw with light-blade teeth, small folded arm cannons, a row of hologram fins from head
   to tail that change from cyan to violet. Attack: roars a ring of data tiles, charges three steps, a huge hologram jaw closes round the
   target with the real one. Defend: plants the tail, hologram fins fan forward as a firewall of glowing bricks.
@@ -204,7 +204,7 @@ never gory.
 
 Design language: petals, leaves, glossy beetle shells; fresh colours, big soft shapes, dew drops, no brown clutter.
 
-- **bramblit** "Bramblit, Thorn Hare". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
+- **bramblit** "Briarlop, Thorn Hare". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
   long leaf ears, a rosebud tail, and a coat edged with a few big smooth thorns. Leaf green, rose red, cream. Attack: three quick hops, a
   spinning kick with a whip of rose vine. Defend: curls up, and a rose closes round him.
 - **pollenna** "Pollenna, Dandelion Fairy". WIND, level 4, 1600 / 1800, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
@@ -213,7 +213,7 @@ Design language: petals, leaves, glossy beetle shells; fresh colours, big soft s
 - **snaptrix** "Snaptrix, Flytrap Matron". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic
   pot that walks on root legs: one big head with long lashes of soft teeth, two smaller heads as hands, a necklace of dew pearls. Lime,
   hot pink, blue-and-white pot. Attack: inhales, spits three nectar balls that burst into clinging petals. Defend: sinks into the pot, lid on.
-- **mantissa** "Mantissa, Orchid Duelist". WIND, level 6, 2400 / 1700, melee, medium, 2.6 m. An orchid mantis as a fencer: petal-shaped
+- **mantissa** "Mantissa, Orchid Duellist". WIND, level 6, 2400 / 1700, melee, medium, 2.6 m. An orchid mantis as a fencer: petal-shaped
   limbs in white and pink, a skirt of orchid petals, two long curved forearm blades, slender neck and a proud triangular head. Attack: a low
   bow, then a cross cut so fast that petals hang in the air before the blow shows. Defend: blades cross, petals whirl in a ring.
 - **scarabront** "Scarabront, Jewel Colossus". EARTH, level 7, 2700 / 2700, melee, ace, 3.3 m. A giant horned beetle who walks upright: a
@@ -231,7 +231,7 @@ Design language: smooth powerful bodies, bold painted patterns in two or three f
 - **pipraptor** "Pipraptor, Egg Runner". WIND, level 4, 1800 / 900, melee, small, 1.5 m. A young raptor who still wears the top half of
   his spotted egg as a helmet; big eyes, long tail, one large curved claw on each foot, a few broad feathers on the arms. Coral and
   turquoise. Attack: a zigzag dash with after-images, then a flying double kick. Defend: ducks into the closed egg, which rocks.
-- **domelet** "Domelet, Rock Butter". EARTH, level 4, 1700 / 1400, melee, small, 1.6 m. A stocky dome-headed dinosaur whose skull is a
+- **domelet** "Domelet, Gate Breaker". EARTH, level 4, 1700 / 1400, melee, small, 1.6 m. A stocky dome-headed dinosaur whose skull is a
   mirror-smooth marble boulder with a painted star, on a round body with small arms and a serious face. Plum and sand. Attack: scrapes the
   ground, charges, one ringing headbutt with rings of shock. Defend: lowers the dome, blows glance off it with a flash.
 - **ankylord** "Ankylord, Siege Tail". EARTH, level 5, 2000 / 2700, melee, medium, 2.2 m, long and wide. A low fortress of a dinosaur with
@@ -261,7 +261,7 @@ brush-like curves.
 - **kagerune** "Kagerune, Moon Fang". DARK, level 5, 2200 / 1600, melee, medium, 2.4 m. A lean wolf ninja in wrapped indigo cloth with
   smooth plates, twin crescent sickles joined by a silver chain and a very long scarf that flows like smoke. Attack: vanishes, appears
   beside the target, two crossing crescents of moonlight. Defend: a full moon rises behind the crossed sickles.
-- **gekkora** "Gekkora, Thousand Kunai". WIND, level 6, 2300 / 1900, ranged, medium, 2.4 m. A chameleon master with big turning eyes, a
+- **gekkora** "Yamorai, Thousand Kunai". WIND, level 6, 2300 / 1900, ranged, medium, 2.4 m. A chameleon master with big turning eyes, a
   curled tail, smooth skin whose colour bands wander, a wide sash and a giant scroll on the back. Attack: unrolls the scroll, rows of
   throwing knives rise from the painted signs and fly as a fan. Defend: turns to glass, only the outline shimmers, a log takes his place.
 - **corvaine** "Corvaine, Raven Regent". DARK, level 7, 2600 / 2300, ranged, ace, 3.2 m. A raven lord in a cloak of broad glossy feathers
@@ -279,7 +279,7 @@ ace** per genre that sets the look for the rest of the deck. Surfaces stay smoot
 
 ## Candy (everything is dessert)
 
-- **torteron** "Torteron, the Seven-Tier Castle". EARTH, level 8, 2700 / 3000, ranged, ace, 3.5 m. A giant gentle tortoise whose shell is a
+- **torteron** "Marchipane, the Seven-Tier Castle". EARTH, level 8, 2700 / 3000, ranged, ace, 3.5 m. A giant gentle tortoise whose shell is a
   wedding-cake castle: round tiers of pink sponge and glossy frosting in even piped rows, wafer towers, sugar-glass windows with light
   inside, cherries as domes; skin like marzipan, toenails of white chocolate. Materials: frosting, gel, sugar glass. Attack: the top tier opens,
   a cannon of spun sugar fires a giant cherry that bursts in a ring of cream. Defend: frosting runs down and sets as a smooth glazed dome.
@@ -406,7 +406,7 @@ posture, sealed in helmets, hoods and masks with glowing eyes. Rules for all of 
 - **gumbolt** "Gumbolt, Bubblegum Brawler". THUNDER, level 6, 2400 / 1800, melee, medium, 2.7 m. A huge prize-fighter with a curled moustache and scarred brow, a dark-pink
   leather apron over a striped shirt, a glass gumball machine strapped to his back that feeds two giant chewing-gum gloves. Attack: turns the crank, one fist swells to the size
   of a cart and lands. Defend: blows a huge pink bubble round himself.
-- **soufflara** "Soufflara, the Flame Patissiere". FIRE, level 7, 2800 / 2300, ranged, ace, 3.3 m. The grand master of the kitchen: a tall woman in a
+- **soufflara** "Soufflara, the Flame Pâtissière". FIRE, level 7, 2800 / 2300, ranged, ace, 3.3 m. The grand master of the kitchen: a tall woman in a
   long pink chef's coat with gold buttons, a hat that rises like a souffle, a whisk as tall as a staff with caramel fire in it, sugar-glass ribbons behind
   her. Attack: whisks a storm of hot caramel and throws it. Defend: a silver dome closes over her.
 
@@ -415,7 +415,7 @@ posture, sealed in helmets, hoods and masks with glowing eyes. Rules for all of 
 - **tickit** "Tickit, Pocket-Watch Raven". LIGHT, level 3, 1300 / 1700, melee, small, 1.2 m. The creature of the deck. A copper raven with layered
   rounded feather plates, an open dial in the chest whose hands show the turn, one lens eye, a chain as tail with the winding key. Attack: the hands jump to
   twelve, it dives in a whirl of clock hands. Defend: closes its wings like the engraved lid of a watch.
-- **sprocket** "Sprocket, Spring-Heeled Courier". WIND, level 4, 1800 / 1200, melee, small, 1.8 m. A daring messenger woman with copper-red curls, goggles, a leather
+- **sprocket** "Saltarelle, Spring-Heeled Courier". WIND, level 4, 1800 / 1200, melee, small, 1.8 m. A daring messenger woman with copper-red curls, goggles, a leather
   waistcoat, a satchel of brass tubes, and boots on two great coil springs. Attack: coils down, leaps out of the picture, lands with both feet,
   springs ringing. Defend: springs lock, the satchel unfolds to a shield.
 - **gyrelle** "Gyrelle, Orrery Dancer". DARK, level 5, 2100 / 2100, ranged, medium, 2.4 m. A porcelain-faced automaton dancer inside three
@@ -598,7 +598,7 @@ Clips as always; `summon` (1.8 to 2.2 s) begins curled round that ring of light 
   orbiting as blades, long sleeves like wings. Attack: the crescents close to a full moon that strikes. (draws two cards when it comes)
 - **tidewrath** "Tidewrath, Admiral of the Drowned Fleet". Fish, WATER, level 8, 3000 / 2300, melee, 3.8 m. Maridelle and Maelstra: the captain risen out of the sea-serpent, whose coiled body carries the coat like a ship's hull, a sail of fins behind,
   anchor and sabre. Attack: the serpent throws forward, the anchor falls. (returns the rival's strongest to the hand when it comes)
-- **omnistar** "Omnistar, Unit Zero". Tech, LIGHT, level 7, 3000 / 2500, ranged, 3.9 m. Kaizuro and Ignis: a tall white guardian machine with a samurai's silhouette, few long shells, black joints, two shoulder shields, a lance that opens to a cannon, ice-blue lines.
+- **omnistar** "Monadron, the Unnumbered". Tech, LIGHT, level 7, 3000 / 2500, ranged, 3.9 m. Kaizuro and Fornax-07: a tall white guardian machine with a samurai's silhouette, few long shells, black joints, two shoulder shields, a lance that opens to a cannon, ice-blue lines.
   Attack: the lance unfolds, one straight beam. (clears a card behind the rival's monsters when it comes)
 - **grandslam** "Grandslam, Captain of Champions". Sports, THUNDER, level 8, 3100 / 2000, melee, 3.6 m. Strikara and Gridrhino: a giant captain in orange and white full armour like a tournament knight of all games, horned helmet, one huge gauntlet, a cape like a pennant, a ball of
   lightning. Attack: throws the ball up and strikes it with the gauntlet. (its attacks go through defenders)
@@ -606,17 +606,17 @@ Clips as always; `summon` (1.8 to 2.2 s) begins curled round that ring of light 
   the sun comes through. (your other monsters are stronger)
 - **necrolance** "Necrolance, King of the Pale Riders". Undead, DARK, level 8, 2700 / 2300, melee, 3.7 m. Hollowmere and Mammorth: the king on a mammoth of bone and jade armour, the two grown together below the cloak; a long lance of green fire. Attack: a charge, the lance lowers.
   (a small fallen monster comes back at the beginning of every turn)
-- **verdantis** "Verdantis, Heart of the Old Forest". Garden, EARTH, level 7, 2900 / 2800, ranged, 3.9 m. Rosabriar and Sylvagrand: a queen in armour of leaves and polished bark, antlers in blossom, a train of living roots, a bow grown from one branch, closed mask of a bud.
+- **verdantis** "Verdantis, Verdict of the Old Forest". Garden, EARTH, level 7, 2900 / 2800, ranged, 3.9 m. Rosabriar and Sylvagrand: a queen in armour of leaves and polished bark, antlers in blossom, a train of living roots, a bow grown from one branch, closed mask of a bud.
   Attack: draws the bow, an arrow of light blossoms where it hits. (you gain 1000 life when she comes)
 - **karnarok** "Karnarok, Wrath of the First Age". Dino, EARTH, level 7, 3200 / 1800, melee, 3.6 m. Tarrok and Spinarok: a huge upright saurian warlord, chestnut hide with turquoise paint, sail on the back, bone armour, a stone axe of two halves
   bound in gold. Attack: roars, the axe comes down with the whole body. (gains ATK when it wins)
-- **shikigon** "Shikigon, Night of Hundred Faces". Shadow, DARK, level 8, 2900 / 2200, melee, 3.5 m. Shizuren and Onibara: a tall lord in smooth indigo lacquer, two arms holding blades, two arms of smoke behind him, a hall of masks circling, only one of them awake.
+- **shikigon** "Shikigon, Night of a Hundred Faces". Shadow, DARK, level 8, 2900 / 2200, melee, 3.5 m. Shizuren and Onibara: a tall lord in smooth indigo lacquer, two arms holding blades, two arms of smoke behind him, a hall of masks circling, only one of them awake.
   Attack: vanishes, all masks laugh, both blades cross. (your rival loses a card when it comes)
-- **confectra** "Confectra, Empress of the Last Course". Candy, WATER, level 7, 2900 / 2500, ranged, 3.7 m. Macarella and Torteron: an empress whose gown is a palace of pink glaze and sugar glass with lit windows, a tall crown of spun sugar over a smooth mask, a sceptre like a
+- **confectra** "Confectra, Empress of the Last Course". Candy, WATER, level 7, 2900 / 2500, ranged, 3.7 m. Macarella and Marchipane: an empress whose gown is a palace of pink glaze and sugar glass with lit windows, a tall crown of spun sugar over a smooth mask, a sceptre like a
   frozen fountain. Attack: raises the sceptre, a wave of sugar glass. (all rival monsters lose 500 ATK when she comes)
 - **chronomarch** "Chronomarch, the Engine That Thinks". Clockwork, LIGHT, level 7, 3000 / 2600, melee, 3.9 m. Gyrelle and Boilerheart: a marshal of bright copper with a great open clockwork as a halo behind him, a furnace heart behind glass, one hammer arm, one arm with a
   baton that is a clock hand. Attack: the halo turns once, the hammer falls on the stroke. (the rival's strongest cannot attack next turn, when it comes)
-- **ultimax** "Ultimax, Final Stage". Arcade, THUNDER, level 8, 3000 / 2300, ranged, 3.7 m. Glitchara and Hiscorion: the last boss as a hero: long coat of cyan light panels over dark armour, a visor with two eyes of pixels, six floating cubes that form wings, then a cannon, then a blade.
+- **ultimax** "Duarchon, the Last Throne". Arcade, THUNDER, level 8, 3000 / 2300, ranged, 3.7 m. Glitchara and Hiscorion: the last boss as a hero: long coat of cyan light panels over dark armour, a visor with two eyes of pixels, six floating cubes that form wings, then a cannon, then a blade.
   Attack: the cubes form a cannon, one wide beam. (burns the rival when it comes)
 
 # Seventh wave: one more for every deck, so that no card is held more than three times
@@ -740,3 +740,25 @@ stern, never cute; one clever idea in the attack that nobody else has. Serious a
   bullets in a pattern, then one wide beam. Defend: a round barrier of cells, one flickers out.
 
 Height, pose and details may change when that looks better; keep the main colour of the deck. The delivery is as in the seventh wave.
+
+# Ninth wave: what the reviewers found, deck by deck
+
+Reviewers looked at every monster on the real table. The rules of the eighth wave hold (slug, deck, attribute, level, ATK / DEF, range and card effect stay; the shown name too, see the json). Three things are said to all:
+**the rank must be seen** (a boss is the tallest and heaviest of its deck, a small one small), **no smoke, dust or foam as solid balls** (use thin layered sheets, rings or sparks with `m.fx`), **look at the web model**
+(`_web.glb`), not only at the full one: hands, arms and thin cloth must survive the reduction.
+
+## Tech becomes one family
+From now on every Tech monster is **black**: smooth lacquer shells from deep graphite to black over a dark steel frame, thin clean lines of light. The colour of the light is its own (as it is now), a second small accent of polished silver is allowed, white
+shells are not. On the pale grey floor of the Tech ground the white ones vanish. Forms, clips and effects of the good ones stay; only their materials change, and what is named here.
+- **voltlynx**: shells black, lines and mane yellow. Nothing else.
+- **ignis07**: shells black, orange light; one clear face: a single broad visor slit, everything round it calmer; a third fewer small parts on the chest; the dust at its feet no solid balls.
+- **kaizuro**: shells black, blue light, cords of silver; a mask of its own (Maridelle and Monadron wear the same one now): a half mask of a grinning iron guardian with one single horizontal line of light for the eyes.
+- **tyrannode**: shells black, its light stays; 20 % taller, the head carried high, so that it is the giant of the deck; `reach` in its entry so that it stops in front of a wide shield (its body is 6 m long).
+- **ronix**: made again from nothing. A courier who runs along walls: a tall lean runner's figure, 2.0 m, long blade legs bent back like a cheetah's, black shells drawn like a racing suit, a helmet that runs out into a long swept fin, a short stiff cape of light strips, two long
+  curved blades that fold out of the forearms, ice-blue light. Attack: runs a half circle so fast that three after-images stay behind, all four cut at once. Defend: skids to a stop, the after-images overlap to a wall.
+- **omnistar** (fused, the show piece): made again from nothing. The story calls him one who was never given a number: he must resemble nothing else in the deck, no hat, no samurai. Idea: a machine angel, 4.6 m, black shells with silver edges, no face but a smooth black oval with a ring of
+  light turning before it, six long wing blades that float free behind the shoulders without touching him, a slim waist, a core like a small sun under glass in the chest, long robes of light strips. Attack: the six blades leave their places, stand in a star before him, a beam runs through their
+  middle. Defend: the blades close round him like a bud. His body moves with every one of these.
+
+## Fish
+- **thalgrim**: repair. In the game model the arms are torn, flat planks with slits: give skin more triangles than the effects, thicken the sleeves, look at `_web.glb` from all sides. The cannon smoke is two white balloons that hide his face: make it thin sheets that drift away. He is the biggest of his deck.

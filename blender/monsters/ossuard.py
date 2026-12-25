@@ -33,7 +33,8 @@ class Keeper(Human):
 
 m = Keeper('ossuard', 'Ossuard, Wall of the Fallen', H=2.0, build=dict(BUILD['m'], heads=7.5, wide=1.05), deck='Undead', attribute='EARTH', type='Warrior', level=3, role='small',
            atk=800, defense=2100, accent='#6dffc6', range='melee', reach=2.9,
-           lore='When the gate was lost, he took the door of his own tomb and knelt down in its place. The army that broke it is dust; nobody has told him that he may rise.')
+           lore='When the gate was lost, he took the door of his own tomb and knelt down in its place. '
+                'The army went home and told its children that the castle had grown a new wall, and that the wall had eyes.')
 m.budget = 120000
 U = m.U
 J0, J1, J2, J3, J4 = '#0f312b', '#2a6a5c', '#559f8c', '#93d2be', '#d5f3e8'         # corroded jade, dark to light

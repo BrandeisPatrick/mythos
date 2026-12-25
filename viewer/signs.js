@@ -3,17 +3,18 @@
 // Before the bar stands the short form for small cards. The full sentence stays beside the enlarged card.
 import { effectSign, effectText } from '../game/effects.js';
 const SAY = {
-  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"! "You" heart-#', mend: 'heart+#', burn: '"Rival"! heart-#!',
+  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy one"! "You" heart-#', mend: 'heart+# | heart+# "Draw 1"', burn: '"Rival"! heart-#!',
   draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"Destroy"! | "On attack: destroy"', pit: '"Destroy"! | "On summon: destroy" atk#+!',
+  deny: '"Stop"! | "Stops a card"! "−1 card"', dusk: '"Face-down" | "One turns face-down"', bolt: '"Clear one"! | "Destroy one back card"!',
 };
 const SIGN = {
-  Dragon: '"+1 summon"', Magician: '"Rival"! heart-#! | "Rival"! heart-#! "per rune"!', Fish: '"Return"! | "Return the strongest"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Upgrade" | "Upgrade one monster"', Myth: '"# seals win"',
-  Undead: '"Revive any" | "Revive from any grave"', Garden: 'heart+# | heart+# "per monster"', Dino: '"2 attacks" | "One attacks twice"', Shadow: '"Set 1" | "Set one from deck"', Candy: '"Rival"! atk-#! | "Rival"! atk-#! def-#!', Clockwork: '"No summon"! | "Rival cannot summon"!',
+  Dragon: '"+1 summon"', Magician: '"Rival"! heart-#! | "Rival"! heart-#! "per rune"!', Fish: '"Return"! | "Return one"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Upgrade" | "Upgrade one monster"', Myth: '"# seals win"',
+  Undead: '"Revive any" | "Revive from any grave"', Garden: 'heart+# | heart+# "per monster"', Dino: '"2 attacks" | "One attacks twice"', Shadow: '"Set 1" | "Set one from deck"', Candy: '"Theirs"! atk-#! | "Theirs"! atk-#! def-#!', Clockwork: '"No summon"! | "Rival cannot summon"!',
   Arcade: '"Extra life" | "Extra life" atk+#', Racer: '"Slip past" | "Attack directly"', Band: 'atk+# | atk+# "per monster"', Western: '"Coin toss"',
 };
 const WAY = {
   Dragon: '"1 tribute" | "Bosses cost 1 tribute"', Magician: 'atk+# | atk+# "per spell"', Fish: '"Refill" | "Fallen are replaced"', Tech: 'atk+# | atk+# def+# "each turn"', Sports: '"Swap" | "Swap after attacks"', Myth: 'def+# | def+# "in defence"',
-  Undead: '"Rise again" | "Small ones rise again"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: '"Rival"! atk-#! | "Rival"! atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
+  Undead: '"Rise again" | "Small ones rise again"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: '"Theirs"! atk-#! | "Theirs"! atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
   Arcade: '"2 lives" | "Monsters: 2 lives"', Racer: 'atk+# | atk+# "when summoned"', Band: 'atk+# | atk+# "per victory"', Western: '"Coin toss" | "Heads:" atk+#',
 };
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -39,9 +40,10 @@ export function spellSigns(s, deck, brief) {
   const [a, b] = lineOf(s, deck).split('|');
   return signs(brief ? a : b ?? a, s.n, brief ? '' : s.text);
 }
-// What a single monster can do: { full } with its moment in front, { brief } without. null: it simply fights.
+// What a single monster can do: { full } with its moment or its price in front, { brief } without. null: it simply fights.
 export function monsterSigns(slug, brief) {
   const f = effectSign(slug); if (!f) return null;
-  const row = signs(f.line, f.n, brief ? '' : effectText(slug)); if (!brief && f.moment) row.prepend(node('span', 'when', f.moment)); return row;
+  const row = signs(f.line, f.n, brief ? '' : effectText(slug)), when = node('span', 'when', f.moment); if (f.cost) when.append(...signs(f.cost, f.pay).children);
+  if (!brief && (f.moment || f.cost)) row.prepend(when); return row;
 }
 export const waySigns = (deck, style) => signs(WAY[deck].split('|').at(-1), style.n, style.text);
