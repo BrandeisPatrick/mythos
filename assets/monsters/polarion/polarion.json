@@ -1,33 +1,33 @@
 {
   "slug": "polarion",
-  "name": "Axivorn, Dragon of Two Poles",
+  "name": "Axivorn, Dragon of Sixteen Swords",
   "deck": "Tech",
   "attribute": "LIGHT",
-  "type": "Machine",
+  "type": "Magnetic Dragon",
   "accent": "#5fe4ff",
   "level": 8,
   "atk": 3000,
   "defense": 2600,
   "range": "ranged",
-  "lore": "The dock keeps a chart of the sky with a hole in the middle, where every compass on the station points. Once a year the hole looks back.",
+  "lore": "Every blade was once carried against it. It keeps them polished.",
   "model": "polarion.glb",
   "art": "polarion_art.png",
-  "tris": 68598,
-  "bones": 48,
+  "tris": 42612,
+  "bones": 62,
   "size": [
-    2.17,
-    4.15,
-    3.82
+    4.27,
+    4.44,
+    4.17
   ],
   "min": [
-    -0.82,
-    -2.28,
-    0.01
+    -2.14,
+    -1.92,
+    -0.02
   ],
   "max": [
-    1.35,
-    1.87,
-    3.83
+    2.14,
+    2.52,
+    4.15
   ],
   "clips": {
     "idle": {
@@ -35,24 +35,24 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.933,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.4
+      "hit": 1.167
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.3,
-        1.433
+        0.367,
+        1.533
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.6,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.667,
+      "seconds": 1.933,
       "loop": false
     }
   },

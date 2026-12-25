@@ -1,7 +1,7 @@
 {
   "slug": "vexillor",
-  "name": "Vexillor, Mast of the Ninth Line",
-  "lore": "Eight crawlers carried this mast before it. When the banner moves forward the line moves forward, and the banner has no other gear.",
+  "name": "Vexillor, Beacon of the Ninth Line",
+  "lore": "Where it strikes, the ground belongs to the Ninth Line, and everything above the clouds knows exactly where to aim.",
   "attribute": "EARTH",
   "type": "Trooper",
   "deck": "Trooper",
@@ -14,22 +14,22 @@
   "reach": 3.2,
   "model": "vexillor.glb",
   "art": "vexillor_art.png",
-  "tris": 32932,
-  "bones": 42,
+  "tris": 24628,
+  "bones": 29,
   "size": [
-    3.0,
-    5.35,
-    5.46
+    4.27,
+    4.31,
+    5.12
   ],
   "min": [
-    -1.5,
-    -3.11,
-    -0.02
+    -2.02,
+    -2.12,
+    -0.0
   ],
   "max": [
-    1.5,
-    2.24,
-    5.44
+    2.25,
+    2.19,
+    5.12
   ],
   "clips": {
     "idle": {
@@ -45,7 +45,7 @@
       "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.5,
+        0.467,
         1.6
       ]
     },
