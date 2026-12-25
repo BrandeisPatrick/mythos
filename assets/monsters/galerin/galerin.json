@@ -14,11 +14,11 @@
   "reach": 3.4,
   "model": "galerin.glb",
   "art": "galerin_art.png",
-  "tris": 45282,
+  "tris": 48146,
   "bones": 54,
   "size": [
     2.04,
-    1.43,
+    1.73,
     2.23
   ],
   "min": [
@@ -28,7 +28,7 @@
   ],
   "max": [
     1.05,
-    0.85,
+    1.16,
     2.24
   ],
   "clips": {

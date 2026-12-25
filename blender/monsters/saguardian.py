@@ -54,6 +54,8 @@ def calm(v):
     a, r = np.arctan2(v[:, 0], -v[:, 1]), np.hypot(v[:, 0], v[:, 1])
     R = np.interp(v[:, 2], [.30, .46, .72, 1.0, 1.26, 1.46, 1.58, 1.635], [.20, .275, .315, .325, .315, .265, .15, .03]) * .985
     k = smoothstep(-np.abs(a), -1.15, -.75) * smoothstep(v[:, 2], 1.08, 1.17) * smoothstep(-v[:, 2], -1.44, -1.36)
+    b = np.abs(np.angle(np.exp(3j * a))) / 3                               # the sign needs three calm places round the throat
+    k = np.maximum(k, smoothstep(-b, -.80, -.55) * smoothstep(v[:, 2], .72, .82) * smoothstep(-v[:, 2], -1.24, -1.15))
     v[:, :2] *= (1 + (np.maximum(R, r) / np.maximum(r, 1e-3) - 1) * k)[:, None]
     return v
 
@@ -70,7 +72,7 @@ def face(t):
     t.paint('#6e4a2c', smoothstep(-t.wz, -.42, -.30) * .7)
 
 
-col.paint('#ffffff').surface('smooth')
+col.paint('#ffffff').use('cloth').surface('smooth')
 m.add(col.brush(cactus(N, .315, 1.3, face=face)), bones=['hips', 'chest', 'neck', 'head'], power=40)
 eyes(m, Skin(col), EX, EZ, EW, EH, slant=16, lift=.012)
 
@@ -83,9 +85,9 @@ for q, n in ((1, '.L'), (-1, '.R')):
         P = [(-.24, 0, .84), (-.36, 0, .83), (-.52, 0, .815), (-.645, 0, .88), (-.69, -.01, 1.08), (-.70, -.02, 1.36), (-.70, -.02, 1.60), (-.70, -.02, 1.70)]
         rr = [.085, .095, .150, .185, .205, .230, .160, .03]
     g = tube(P, rr, res=5, section=ribbed(NA, .15), sharp=180, up=(0, 1, 0))
-    m.add(g.paint('#ffffff').surface('smooth').brush(cactus(NA, .15, .9)), bones=['arm1' + n, 'arm2' + n, 'hand' + n], power=12)
+    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(cactus(NA, .15, .9)), bones=['arm1' + n, 'arm2' + n, 'hand' + n], power=12)
     g = tube([(q * .155, 0, .46), (q * .17, -.01, .32), (q * .17, 0, .20), (q * .17, 0, .09)], [.14, .135, .11, .09], res=5, section=ribbed(NA, .10), sharp=180, up=(0, 1, 0))
-    m.add(g.paint('#ffffff').surface('smooth').brush(cactus(NA, .13, .4, face=lambda t: t.paint('#6e4a2c', smoothstep(-t.wz, -.30, -.12) * .8))), bones=['hips', 'leg1' + n, 'leg2' + n, 'foot' + n], power=5)
+    m.add(g.paint('#ffffff').use('cloth').surface('smooth').brush(cactus(NA, .13, .4, face=lambda t: t.paint('#6e4a2c', smoothstep(-t.wz, -.30, -.12) * .8))), bones=['hips', 'leg1' + n, 'leg2' + n, 'foot' + n], power=5)
     f = fuse(rootfoot(q, .17, 0, .10, .25, .062, toes=(-30, 8, 46)), voxel=.016, smooth=4, tris=900).paint('#ffffff').surface('smooth')
 
     def rootart(t):

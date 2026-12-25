@@ -6,15 +6,15 @@ from puppy import *
 
 
 d = Dog('brunstock', 'Brunstock, Gate of the Pack',
-        dict(H=1.50, a=.60, D=.66, W=.345, tuck=.74, leg=.118, fx=.285, hx=.185, paw=.135, neck=(.20, .13), neckr=.29, s=.33, shoulder=1.25, drop=-.02, back=.03,
-             ml=.13, mw=.50, mh=.36, mz=-.17, flew=1.05, sw=1.08, sh=.80, cheek=.56, ex=.50, ez=.13, er=.145, nose=1.15, jaw=1.45, jw=1.12, chin=2.0, fang=.6, shag=.6, thigh=.98),
+        dict(H=1.46, a=.56, D=.68, W=.355, tuck=.84, leg=.125, fx=.295, hx=.215, paw=.155, neck=(.16, .16), neckr=.30, s=.385, shoulder=1.25, drop=-.01, back=.02,
+             ml=.13, mw=.50, mh=.36, mz=-.19, flew=1.05, sw=1.06, sh=.82, cheek=.54, ex=.48, ez=.13, er=.185, nose=1.05, jaw=1.45, jw=1.12, chin=2.0, fang=.6, shag=.6, thigh=1.12, brow=.9),
         role='medium', attribute='EARTH', type='Beast', level=5, atk=2100, defense=2300, accent='#ff8a5a', reach=2.9,
         lore='Three armies have asked him to move aside, each more politely than the last. The gate behind him was never locked; nobody has come near enough to find out.')
 
 
 def body(t, c):
     r = c.rag * .035
-    t.paint(t.ramp(c.back, [(0, RUST), (.4, FOX), (1, SAND)]))
+    t.paint(t.ramp(c.back, [(0, RUST), (.4, RUST), (1, CHESTNUT)]))
     t.paint(CHESTNUT, smoothstep(.10 - c.ax + r, -.05, .08) * c.top * .45)
     saddle = np.minimum(1.15 - 1.05 * np.abs(c.Y - .30) - .55 * (1 - c.back) + r * 2, 1)
     w = np.maximum(1 - smoothstep(saddle, .30, .42), smoothstep(.34 - c.Z + r, -.03, .05))
@@ -29,7 +29,7 @@ def head(t, c):
     t.paint(t.ramp(c.z, [(-.5, FOX), (.3, SAND), (1, FOX)]))
     blaze = .15 + .10 * smoothstep(c.z, .4, .9) + .30 * smoothstep(-c.z, -.1, .2) * smoothstep(-c.y, .6, .8) - c.ax + r
     muz = np.maximum(-c.y - .86 + .2 * (-c.z) + r, -.46 - c.z + r)
-    t.paint(MILK, smoothstep(np.maximum(blaze * (c.y < .2), muz), -.03, .06))
+    t.paint(MILK, smoothstep(np.maximum(np.where(c.y < .95, blaze - .34 * smoothstep(c.y, -.1, .9), -1), muz), -.03, .06))
     dark = smoothstep(.34 - np.hypot(c.ax - .52, c.z - .12) + r, -.05, .1) * (c.y < 0)
     t.paint(CHESTNUT, dark * .75)
     ang = lambda v, a, w: np.exp(-((v - a) / w) ** 2)
@@ -44,7 +44,7 @@ def head(t, c):
 
 
 d.coat(body, head, lip='#3a1c18')
-d.eyes(iris='#a8641e', lid=RUST, slant=.42, open_=.30)
+d.eyes(iris='#a8641e', lid=RUST, slant=.30, open_=.46)
 
 
 def ear(q, u, v, inner):
@@ -54,7 +54,7 @@ def ear(q, u, v, inner):
 
 d.ear([(.62, .10, .52), (.92, .14, .74), (1.16, .02, .66), (1.22, -.10, .40)], (.24, .30, .26, .12), A(.3, -.75, .8), ear, cup=-.25, t=.06)
 d.collar(k=.72, width=.125, thick=.028, tag=.115, bosses=6)
-d.tail([(0, .55, .84), (0, .64, .88), (.03, .70, .94), (.06, .70, 1.01), (.05, .66, 1.04)], (.075, .07, .06, .045, .02),
+d.tail([(0, .48, .82), (0, .60, .88), (.03, .66, .94), (.06, .66, 1.01), (.05, .62, 1.04)], (.075, .07, .06, .045, .02),
        lambda t, v, c: t.paint(t.ramp(v, [(0, SAND), (1, MILK)])), n=3)
 
 for k in (.60,):                                                            # the wrist bands, with one brass boss
@@ -62,10 +62,48 @@ for k in (.60,):                                                            # th
     b = ball(A(1, 1, .6) * .060 * d.H / 1.5, 22, 12).aim(c + A(.25, -1, 0) / 1.03 * (r + .03 * d.H), (.25, -1, 0)).paint(BRASS).use('metal')
     d.add(b, 'fore.L', mirror=True)
 
+# his gate: the garden gate itself, white pickets on two rails, strapped to his back
+H = d.H
+TOP = lambda x, y: d.hit((x * H, y * H, 3), (0, 0, -1), 'body')[0]
+GP, tilt = (TOP(0, .10) + TOP(0, .10)) / 2 + A(0, 0, .085) * H, 3
+
+
+def plank(seed):
+    def fn(t):
+        t.paint(t.ramp(t.z / H, [(-.5, CREAM), (.4, MILK)]))
+        st = t.noise(.045, seed, 2, stretch=(1, 1, 9))
+        t.shade(.16, smoothstep(st, .2, .9), HOLLOW).raise_(.003, -st)
+        for z in (-.24, .20):
+            t.paint(UMBER, 1 - smoothstep(np.hypot(t.x / H, t.z / H - z), .013, .018))
+    return fn
+
+
+for i, x in enumerate((-.30, -.15, 0, .15, .30)):                            # tips to the rear, the middle one the longest
+    top_ = .44 - .5 * abs(x) ** 1.6
+    o_ = [(-.062, -.40), (.062, -.40), (.062, top_ - .10), (0, top_), (-.062, top_ - .10)]
+    g = extrude([(a_ * H, b_ * H) for a_, b_ in o_], .046 * H, bevel=.012 * H)
+    g.p0 = g.v.copy()
+    d.ride(g.use('bone').surface('smooth').brush(plank(i)).rot(-90 + tilt, 0, 0).move(*(GP + A(x, 0, .03) * H)), at=GP)
+for y in (-.24, .20):
+    g = block((.80 * H, .085 * H, .040 * H), bevel=.012 * H)
+    d.ride(g.paint(SAND).use('bone').surface('smooth').move(*(GP + A(0, y, -.012) * H)), at=GP)
+g = lathe([(0, -.02), (.115, -.02), (.128, .0), (.115, .018), (.06, .030), (0, .034)], 36, 2, 180).scale(H).rot(90, 0, 0)
+g.p0 = g.v.copy()
+
+
+def shieldplate(t):
+    t.paint(t.ramp(t.z / H, [(-.1, BRASS_D), (0, BRASS), (.1, BRASS_L)]))
+    pad, sun = SIGN(t.x / H / .112, (t.z / H + .02) / .112)
+    k = np.maximum(pad, sun)
+    t.paint('#7a2416', k).raise_(-.008, k)
+
+
+d.ride(g.brush(shieldplate).aim(GP + A(0, -.02, .068) * H, (0, -1, 0), (0, 0, 1)).use('metal'), at=GP)
+
 d.rings(3)
 d.ground(R=1.0, w=.36, cols=('#ffe6bf', '#d8843c'))
-d.ready({'body': dict(loc=(0, 0, -.03), rot=(4, 0, 0)), 'neck': (-4, 0, 5), 'head': (0, 0, 9), 'chest': (0, 0, 2)},
-        {'fl': (.05, -.08, 0), 'fr': (-.05, .02, 0), 'hl': (.03, .05, 0), 'hr': (-.02, -.05, 0)})
+d.ready({'body': dict(loc=(0, 0, -.045), rot=(5, 0, 0)), 'neck': (5, 0, 5), 'head': (0, 0, 9), 'chest': (0, 0, 2)},
+        {'fl': (.05, -.14, 0), 'fr': (-.05, .03, 0), 'hl': (.03, .06, 0), 'hr': (-.02, -.06, 0)})
 d.idle(90, look=8, wag=6, amp=14, breath=.018, pant=5)
 d.shake(66, amp=11, low=.09, every=10, wide=1.3)
 d.entrance(66, high=.38, start=.62)
@@ -87,4 +125,4 @@ d.play('attack', 69, {
     bark=[33], burst=[(31, 0, -1.75, 1.4)], far=1.6, wide=1.5, hit=31)
 
 if __name__ == '__main__':
-    d.finish(card=dict(clip='attack', frame=35, yaw=32, pitch=6, zoom=1.27, shift=(-.107, -.067)))
+    d.finish(card=dict(clip='attack', frame=35, yaw=42, pitch=20, zoom=1.27, shift=(-0.080, -0.138)))

@@ -183,4 +183,4 @@ else:
     m.move('summon', SUM, K, UPS)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=28, yaw=52, pitch=26, zoom=1.2), ao_tint=NIGHT)
+    m.finish(card=dict(clip='idle', frame=28, yaw=52, pitch=26, zoom=1.0, shift=(0, -.04)), ao_tint=NIGHT)

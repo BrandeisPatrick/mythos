@@ -7,7 +7,7 @@ from decks.hero import *
 m = Hero('galerin', 'Galerin, Swift Form', 'swift', H=2.15, level=5, atk=2300, defense=1500, reach=3.4,
          lore='The guards at the north gate swear that nobody passed. Then the banners turned, all at once, towards the south.')
 U = m.U
-m.body(hands=(150, 150))
+m.body(hands=(150, 150), scarf=1.22, stretch=True)
 TIP = ('#c9d8b0', '#f4ffe0', '#ffffff')
 
 # ---- the crest: one long blade from the brow, far out behind the head
@@ -42,8 +42,8 @@ for q, n in ((1, '.L'), (-1, '.R')):
     m.shell_('ar_blade' + n, 'fore' + n, slate(outward(cuff, o), 12, 10, .04 * U, lacquer(m, line=False, tw=.06), bevel=.08))
 
     kn, an = (m.P[k] * [q, 1, 1] / U for k in ('knee', 'ankle'))
-    P = np.array([an + A(q * .10, .10, .05), an + A(q * .20, .42, .42), an + A(q * .30, .80, 1.10), an + A(q * .46, 1.38, 1.95)])
-    g = blade(P * U, (q, .25, 0), [(0, .05 * U), (.3, .24 * U), (.6, .22 * U), (1, .01 * U)], [(0, .05 * U), (.3, .17 * U), (.6, .10 * U), (1, .01 * U)], th=.045 * U, ridge=.05 * U, nu=8, nv=16, art=lacquer(m, both=True, tip=TIP, tw=.065))
+    P = np.array([an + A(q * .10, .10, .05), an + A(q * .30, .50, .40), an + A(q * .72, 1.12, .95), an + A(q * 1.35, 2.05, 1.62)])
+    g = blade(P * U, (q * -.35, -.35, 1), [(0, .06 * U), (.3, .33 * U), (.6, .30 * U), (1, .01 * U)], [(0, .05 * U), (.3, .24 * U), (.6, .16 * U), (1, .01 * U)], th=.045 * U, ridge=.05 * U, nu=8, nv=16, art=lacquer(m, both=True, tip=TIP, tw=.065))
     m.shell_('ar_heel' + n, 'shin' + n, g, frm=A(q * 1.5, 1.2, .1) * m.H, away=(q, 0, 0))
 
     def shin(u, v, n=n):

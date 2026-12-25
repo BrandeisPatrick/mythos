@@ -1,0 +1,58 @@
+{
+  "slug": "metrantis",
+  "name": "Metrantis, Blade of the Third Beat",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Machine Insect",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ffcf70",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "It stood on the piano of a master who never once kept time. It has been counting since he closed the lid, and it no longer waits for anyone to begin.",
+  "model": "metrantis.glb",
+  "art": "metrantis_art.png",
+  "tris": 23740,
+  "bones": 37,
+  "size": [
+    1.87,
+    2.0,
+    2.38
+  ],
+  "min": [
+    -0.94,
+    -1.22,
+    0.0
+  ],
+  "max": [
+    0.94,
+    0.78,
+    2.38
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.733,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
