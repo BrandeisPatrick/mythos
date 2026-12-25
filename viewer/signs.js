@@ -4,7 +4,7 @@
 import { effectSign, effectText } from '../game/effects.js';
 const SAY = {
   field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"! heart-#', mend: 'heart+#', burn: 'heart-#!',
-  draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"On attack" | "On attack: destroy"', pit: '"On summon" | "On summon: destroy" atk#+!',
+  draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"Destroy"! | "On attack: destroy"', pit: '"Destroy"! | "On summon: destroy" atk#+!',
 };
 const SIGN = {
   Dragon: '"+1 summon"', Magician: 'heart-#! | heart-#! "per rune"!', Fish: '"Return"! | "Return the strongest"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Upgrade" | "Upgrade one monster"', Myth: '"# seals win"',
