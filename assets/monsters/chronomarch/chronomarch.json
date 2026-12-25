@@ -10,47 +10,47 @@
   "defense": 2600,
   "accent": "#ffd766",
   "range": "melee",
-  "reach": 3.9,
+  "reach": 4.1,
   "lore": "The dancer knew the hour of every war, and the engine had arrived at all of them too late. Now there is one march, and it begins when he has finished counting.",
   "model": "chronomarch.glb",
   "art": "chronomarch_art.png",
-  "tris": 119289,
-  "bones": 68,
+  "tris": 40990,
+  "bones": 32,
   "size": [
-    2.64,
-    1.96,
-    3.8
+    3.88,
+    3.43,
+    3.14
   ],
   "min": [
-    -1.22,
-    -1.1,
-    0.0
+    -1.94,
+    -1.77,
+    -0.04
   ],
   "max": [
-    1.43,
-    0.85,
-    3.8
+    1.94,
+    1.66,
+    3.1
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.867,
+      "seconds": 3.133,
       "loop": false,
-      "hit": 1.367
+      "hit": 1.533
     },
     "defend": {
       "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.467,
-        1.633
+        0.533,
+        1.667
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 3.467,
       "loop": false
     }
   },
