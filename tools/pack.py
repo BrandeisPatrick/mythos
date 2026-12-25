@@ -10,7 +10,9 @@ from PIL import Image
 
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
-         'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Band', 'Western']
+         'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Puppet', 'Hero', 'Band', 'Western']
+READY = set((Path(__file__).parent / 'ready.txt').read_text().split())  # decks whose new monsters may join: before that a new one waits, so that no deck is half old and half new
+VALUES = {w[0]: [int(x) for x in w[1:4]] for w in (l.split() for l in (Path(__file__).parent / 'values.txt').read_text().splitlines()) if len(w) > 3 and w[0] != '#'}  # level, attack, defence as the game balances them; they go before those of the monster's own script
 REST = set((Path(__file__).parent / 'rest.txt').read_text().split())  # monsters that no longer play: a better one has taken their place (the files stay)
 FULL = int(os.environ.get('FULL', 6))  # a deck joins the game with this many monsters, small, medium and boss among them
 
@@ -56,8 +58,9 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
         continue
     c = json.loads(f.read_text())
     c['deck'] = {'Shark': 'Fish', 'Cake': 'Candy', 'Plant': 'Garden', 'Greek': 'Myth', 'Yokai': 'Shadow'}.get(c.get('deck'), c.get('deck'))  # the new name of the idea, the old key of the deck
-    if d.name in REST:
+    if d.name in REST or (d.name not in had and c['deck'] not in READY):
         continue
+    if d.name in VALUES: c['level'], c['atk'], c['defense'] = VALUES[d.name]
     art = d / c['art']
     if ONLY and d.name not in ONLY and d.name in had and (d / f'{d.name}_card.webp').exists():
         c.update({k: had[d.name][k] for k in ('card', 'near') if k in had[d.name]})

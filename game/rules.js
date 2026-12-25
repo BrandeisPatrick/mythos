@@ -137,10 +137,9 @@ const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1,
 // It is (tools/balance.mjs checks that it is fair); every monster of a size turns up equally often.
 export function buildDeck(monsters, style) {
   const { mix, spells } = STYLES[style] ?? PLAIN, by = monsters.filter((m) => !m.extra).sort((a, b) => a.level - b.level || (a.slug < b.slug ? -1 : 1)), out = [];
-  mix.forEach((n, t) => {
-    const tier = by.filter((m) => RULES.tributes(m.level) === t), pool = tier.length ? tier : by;
-    for (let i = 0; i < n; i++) out.push({ type: 'monster', slug: pool[i % pool.length].slug });
-  });
+  const tiers = mix.map((n, t) => { const l = by.filter((m) => RULES.tributes(m.level) === t); return l.length ? l : by; }), want = [...mix], most = by.length < 8 ? Infinity : 3; // a full deck holds no card more than three times:
+  want.forEach((n, t) => { const over = Math.max(0, n - most * tiers[t].length); if (over) { want[t] -= over; want[t < want.length - 1 ? t + 1 : t - 1] += over; } }); // what is too much goes to the next size
+  want.forEach((n, t) => { for (let i = 0; i < n; i++) out.push({ type: 'monster', slug: tiers[t][i % tiers[t].length].slug }); });
   for (const [k, n] of Object.entries(STYLES[style] ? { way: 2, ...spells } : spells)) for (let i = 0; i < n; i++) out.push({ type: 'spell', kind: k });
   for (const m of monsters) if (m.extra) out.push({ type: 'monster', slug: m.slug, extra: true });
   return out;
