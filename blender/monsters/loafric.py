@@ -1,134 +1,209 @@
-"""Loafric: a tin loaf as a knight. The cut end is his white face, the crust his mail, the split crown his helmet; his shield is the first slice."""
+"""Loafric: the bread guillotine, and nothing else. A black loaf with the oven still in its cracks lies under a slanting blade whose edge has not cooled;
+the slices it has cut are the shield."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from kitchen import *
 
 m = Monster('loafric', 'Loafric, Shield of the First Oven', deck='Kitchen', role='normal', attribute='EARTH', type='Warrior', level=2,
-            atk=700, defense=1700, accent='#ff6a4d', range='melee', reach=2.6,
-            lore='He was the first loaf out of the first oven, and he gave the first slice to the hungry. He has carried the second one as a shield ever since.')
-HIP, FOOT, SH, EL, WR, H, S = (.22, .38), (.28, .155), (.50, .92), (.72, .80), (.93, .74), .165, .175
-m.bone('root', (0, 0, 0), (0, 0, .2))
-m.bone('hips', (0, 0, .42), (0, 0, .65), 'root')
-m.bone('body', (0, 0, .65), (0, 0, 1.5), 'hips')
-biped(m, HIP, FOOT, SH, EL, WR)
-EY = np.array((.165, -.345, 1.075))
-m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'body')
-m.mirror_bones()
-g = grip(WR, EL, H)
-m.bone('shield', g, g + (0, 0, .3), 'hand.L')
-m.bone('fx_burst', (0, -2.2, .9), (0, -2.2, 1.2), 'root')
-m.bone('fx_ward', (0, -1.0, .95), (0, -1.0, 1.3), 'root')
+            atk=700, defense=1700, accent='#ff8a1e', range='melee', reach=3.0,
+            lore='The first loaf out of the first oven was given to the hungry, slice by slice. The blade that cut it has never been taken down, and the loaf has never ended.')
+YB_, XU, ZB = -.20, .62, 1.52                                                    # where the blade falls, half the way between the posts, height of the edge
+m.bone('root', (0, 0, 0), (0, 0, .3))
+m.bone('hips', (0, 0, .1), (0, 0, .5), 'root')
+m.bone('frame', (0, YB_, .25), (0, YB_, .8), 'hips')
+m.bone('blade', (0, YB_, ZB), (0, YB_, ZB + .4), 'frame')
+m.bone('loaf', (0, .9, .6), (0, .2, .6), 'hips')
+SL = [(-.36, 4, 0, .0), (-.56, 13, 3, -.012), (-.82, 30, -5, -.045), (-1.10, 62, 7, -.165)]    # the slices: y, lean, turn, how far they sank
+for i, (y, a, b, z) in enumerate(SL):
+    m.bone(f'cut{i + 1}', (0, y, .27), (0, y, .7), 'hips')
+STP = [(-.12, -.1, 1.05), (.14, .35, 1.1)]
+for i, p in enumerate(STP):
+    m.bone(f'fx_st{i + 1}', p, np.array(p) + (0, 0, .4), 'root')
+for i in range(3):
+    m.bone(f'fx_slice{i + 1}', (0, -1.0, .75), (0, -1.0, 1.05), 'root')
+m.bone('fx_burst', (0, -2.9, .8), (0, -2.9, 1.2), 'root')
+m.bone('fx_ward', (0, -.1, .02), (0, -.1, .4), 'root')
+
+H_ = .355
 
 
-# the body: a tin loaf with its heel cut off in front: white crumb face, crust round it, a split crown
-LW, LZ, LH = .47, .92, .60
-of = even(np.array(spline(np.array([(0, -LH), (.34, -LH), (.42, -LH * .93), (.43, -.30), (.425, .06), (.455, .20), (.52, .30), (.525, .43), (.44, .53), (.24, .59), (0, .615),
-                                    (-.24, .59), (-.44, .53), (-.525, .43), (-.52, .30), (-.455, .20), (-.425, .06), (-.43, -.30), (-.42, -LH * .93), (-.34, -LH), (0, -LH)]), 6))[:-1], 76)
-D0, D1 = -.34, .40                                                               # cut face in front, heel behind
+def tin(w=.375, h=H_, n=64):
+    return even(np.array(spline(np.array([(0, -h), (.72, -h), (.90, -h * .92), (.93, -h * .3), (.91, h * .10), (1.05, h * .36), (1.09, h * .62), (.92, h * .88), (.50, h), (0, h * 1.03),
+                                          (-.50, h), (-.92, h * .88), (-1.09, h * .62), (-1.05, h * .36), (-.91, h * .10), (-.93, -h * .3), (-.90, -h * .92), (-.72, -h), (0, -h)]) * (w, 1), 5))[:-1], n)
 
 
-def loaf_():
-    pr = [(0, 0, -D0), (.5, 0, -D0), (.80, 0, -D0), (.95, 0, -D0), (1, -.004, -D0 - .012), (1, 0, -D0 - .035)] + [(1, .010 * math.sin(k * 9), -y) for k, y in enumerate(np.linspace(D0 + .10, D1 - .14, 6))]
-    pr += [(1, -.035, -D1 + .05), (1, -.09, -D1 + .012), (.72, -.03, -D1), (.35, 0, -D1), (0, 0, -D1)]
-    g = slab(of, pr).rot(90, 0, 0)                                                # z of the slab now looks to the front
-    top = smoothstep(g.v[:, 2], .30, .52)
-    x, y = g.v[:, 0], g.v[:, 1]
-    back = smoothstep(y, D0 + .05, D0 + .12)
-    g.v[:, 2] -= top * back * .085 * np.exp(-(x / .085) ** 2)                      # the split of the crown
-    g.v[:, 2] += top * back * .040 * np.exp(-((np.abs(x) - .17) / .07) ** 2)
-    return g.move(0, 0, LZ)
+O_ = tin()
+ZL = .235 + H_
 
 
-def paint(t):
-    x, y, z = t.wx, t.wy, t.wz - LZ
-    q, _ = t._way(x, z, of, True, 1)
-    face = smoothstep(-t.n[:, 1], .6, .8) * t.soft(D0 + .06 - y, .01)
-    up = np.clip(z / .6 * .75 + t.n[:, 2] * .4, -1, 1)
-    crust(t, 1, 1.25, up=up, dust=.45)
-    e = t.noise(.10, 6, 2) * .018
-    sp = t.soft(.085 - np.abs(x + e), .008) * smoothstep(z, .38, .48) * (1 - face) * smoothstep(D1 + .02 - y, 0, .08)     # white crumb where the crown burst
-    crumb(t, sp, 7, .8)
-    t.shade(.35, sp * smoothstep(np.abs(x), .05, .0), '#c98a3c')
-    lip = t.band(np.abs(x + e), .110, .040, .008) * smoothstep(z, .36, .46) * (1 - face)
-    t.paint('#8f4716', lip).raise_(.012, lip)
-    for i, y0 in enumerate((-.14, .06, .26)):                                      # and three short cuts over each shoulder
-        for s_ in (-1, 1):
-            w = t.soft(np.abs(x) - .22, .02) * smoothstep(z, .02, .14) * (x * s_ > 0) * (1 - face)
-            score(t, (y - y0 - .10 * z) * 1., .075 * np.sqrt(np.clip(1 - ((z - .32) / .30) ** 2, .02, 1)), w, seed=4 + i)
-    # the cut face
-    t.paint(t.ramp(q, [(0, '#9c5420'), (.035, '#dc9a48'), (.070, '#ffe9bc'), (.12, '#fff6e2')]), face)
-    crumb(t, face * t.soft(q - .070, .012), 5, 1.0, '#fff6e2')
-    t.shade(.4, t.hollow, BURNT)
-    a = np.where(np.abs(t.n[:, 0]) > .6, y, x)
-    sash(t, a + .034, z, -.40 + .05 * np.sin(x * 5), .19, .067)
+def crumb_face(t, x, z, face, seed=5):
+    """The cut: dark crust, a caramel line, cream crumb that turns to glowing gold in the middle, still hot."""
+    q, _ = t._way(x, z, O_, True, 1)
+    t.paint(t.ramp(q, [(0, '#2a100a'), (.030, '#6a3112'), (.055, '#b8692a'), (.095, '#e8b468'), (.18, '#f6d494')]), face)
+    c = np.hypot(x / .30, (z - .02) / .27)
+    t.paint('#ffb84a', face * smoothstep(-c, -1.0, -.1) * .70).paint('#ffe08a', face * smoothstep(-c, -.55, 0) * .6)
+    a, _ = t.spots(.075, .010, seed, vary=.7, jitter=.95)
+    b, _ = t.spots(.16, .026, seed + 3, vary=.6, jitter=.95)
+    p = np.maximum(a, b) * face * t.soft(q - .062, .012)
+    t.shade(.7, p, '#a8541c').raise_(-.009, p)
 
 
-m.add(satin(loaf_(), paint), 'body')
-m.add(knot(.105).rot(0, 0, 90).move(LW - .02, .06, LZ - .36), 'body')
-EYL = lambda t: (crust(t, up=t.n[:, 2] * .6 + .2, dust=0), t.shade(.3, t.hollow, BURNT))
-eye(m, 'body', 'lids', EY, .118, (.03, -1, -.10), 24, EYL, open_=26)
-# the mouth is one firm line torn into the crumb, under a brow of crust
-br = tube([(-.36, D0 - .02, LZ + .315), (-.18, D0 - .075, LZ + .275), (0, D0 - .085, LZ + .250), (.18, D0 - .075, LZ + .275), (.36, D0 - .02, LZ + .315)], [.035, .058, .055, .058, .035], 12, 5, sharp=180)
-m.add(satin(br, lambda t: (crust(t, up=t.n[:, 2] * .7 + .1, bake=1.3, dust=.5), t.shade(.35, t.hollow, BURNT))), 'body')
-
-for pts, r, b, fl in (([(HIP[0], 0, HIP[1] + .10), (HIP[0], 0, HIP[1]), (.25, -.03, .27), (FOOT[0], 0, FOOT[1])], [.16, .16, .14, .125], ('leg1.L', 'leg2.L'), .15),
-                      ([(SH[0] - .10, 0, SH[1]), (SH[0], 0, SH[1]), (EL[0], .03, EL[1]), (WR[0], 0, WR[1])], [.13, .145, .125, .110], ('arm1.L', 'arm2.L'), .20)):
-    m.add(satin(tube(pts, r, 14, 4, sharp=180), floury(0, fl, skin_(0, 1.1))), bones=list(b), power=6, mirror=True)
-for q in paw(S, 3, 1.75, 1.0):
-    m.add(q.move(FOOT[0], 0, FOOT[1]), 'foot.L', mirror=True)
-d = np.subtract(WR, EL) / np.linalg.norm(np.subtract(WR, EL))
-m.add(hand_(H).aim((WR[0], 0, WR[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L')
-m.add(closed(H).aim((WR[0], 0, WR[1]), (d[0], 0, d[1]), (0, 0, 1)).mirrored(), 'hand.R')
-
-# the shield: a slice from the middle of a loaf
-so = even(np.array(spline(np.array([(0, -.40), (.26, -.385), (.42, -.27), (.47, -.02), (.40, .26), (.21, .41), (0, .45), (-.21, .41), (-.40, .26), (-.47, -.02), (-.42, -.27), (-.26, -.385), (0, -.40)]), 8))[:-1], 72)
-sl = cutlet(so, .125, .42)
-
-
-def slice_(t):
-    q, _ = t._way(t.x, t.y, so, True, 1)
-    face = smoothstep(np.abs(t.n[:, 1]), .55, .8)
-    crust(t, 1 - face, 1.2, up=t.n[:, 2] * .6 + .2, dust=.3)
-    t.paint(t.ramp(q, [(.0, '#a9612a'), (.035, '#e5ab5c'), (.075, '#ffe7b4')]), face)
-    crumb(t, face * t.soft(q - .062, .014), size=1.05)
-    t.light(.3, face * smoothstep(q, .18, .34), '#ffffff')
-    t.shade(.4, t.hollow, BURNT)
+def crust_p(t, y0=None):
+    z, x = t.wz - ZL, t.wx
+    v = t.noise(.30, 3, 3, on='w')
+    t.paint(t.ramp(z / H_ * .55 + v * .35 + t.n[:, 2] * .15, [(-.8, '#4a200c'), (-.3, '#8a4518'), (.1, '#9c5420'), (.45, '#6a3012'), (.85, '#3a170b')]))
+    m_, _ = t.spots(.08, .010, 4, on='w', vary=.8, jitter=.95)
+    t.light(.30, m_, '#e0a050').raise_(.004, m_)
+    e = t.noise(.10, 6, 2, on='w') * .020
+    up = smoothstep(z, .20, .28)
+    s = t.soft(.055 - np.abs(x + e), .008) * up                                    # the burst along the crown, coals inside
+    t.paint('#1c0806', t.soft(.085 - np.abs(x + e), .012) * up)
+    t.paint('#ff6a12', s).paint('#ffc850', t.soft(.028 - np.abs(x + e), .012) * up).raise_(-.030, s)
+    lp = t.band(np.abs(x + e), .098, .026, .008) * up
+    t.paint('#d98f3e', lp).raise_(.014, lp)
+    for i in range(6):
+        yy = .06 + i * .17
+        for sg in (-1, 1):
+            d = t.wy - yy - .16 * (.3 - z)
+            w = smoothstep(np.abs(x), .15, .20) * smoothstep(z, -.08, .02) * (x * sg > 0)
+            t.paint('#1c0806', t.soft(.028 - np.abs(d), .008) * w).paint('#ff7a14', t.soft(.012 - np.abs(d), .005) * w * smoothstep(z, .0, .2)).raise_(-.010, t.soft(.020 - np.abs(d), .01) * w)
+            l = t.band(d, .036, .018, .006) * w
+            t.paint('#c98238', l).raise_(.008, l)
+    t.shade(.5, t.hollow, '#1c0806')
 
 
-sl = matt(sl, slice_).rot(90, 0, 0)
-m.add(sl.move(g[0], g[1] - .115, g[2] + .02), 'shield')
-crumbs(m, 'fx_burst', (0, -2.2, .9), 12, .75, .065)
-napkin(m, 'fx_ward', (0, -1.0, .95), .80)
+def loaf_p(t):
+    crust_p(t)
+    crumb_face(t, t.wx, t.wz - ZL, smoothstep(-t.n[:, 1], .6, .85) * t.soft(YB_ + .10 - t.wy, .02))
+
+
+Y0, Y1 = YB_ + .045, 1.08
+pr = [(0, 0, -Y0), (.5, 0, -Y0), (.85, 0, -Y0), (.97, 0, -Y0), (1, 0, -Y0 - .015)] + [(1, .008 * math.sin(k * 5), -y) for k, y in enumerate(np.linspace(Y0 + .08, Y1 - .12, 7))] + [(1, -.03, -Y1 + .05), (1, -.09, -Y1 + .008), (.6, 0, -Y1), (0, 0, -Y1)]
+m.add(wet(slab(O_, pr).rot(90, 0, 0).move(0, 0, ZL), loaf_p), 'loaf')
+for i, (y, a, b, z) in enumerate(SL):
+    sl = cutlet(O_, .085, .22, 3).rot(90, 0, 0)                                    # face to -y, back to +y
+
+    def slice_p(t, i=i):
+        x, zz = t.x, t.y
+        t.paint(t.ramp(t.noise(.2, 3 + i, 2), [(-.6, '#4a200c'), (0, '#8a4518'), (.6, '#a8602a')]))
+        f = t.soft(np.abs(t.z - .0425) - .034, .004)
+        crumb_face(t, x, zz, np.clip(f, 0, 1), 5 + i)
+        t.shade(.45, t.hollow, '#3a120a')
+    sl.move(0, .0425, H_)                                                          # its foot on the ground of its bone
+    m.add(matt(sl, slice_p).rot(a, 0, 0).rot(0, 0, b).move(0, y, .235 + max(0, math.sin(math.radians(a)) * .04) + z * 0), f'cut{i + 1}')
+
+
+# ---- the block: one slab of oak in iron bands
+bk = block((1.08, 2.62, .165), bevel=.03, seg=2)
+m.add(satin(bk, lambda t: oak(t, 1)).move(0, -.16, .150), 'hips')
+bd = []
+for y in (-1.22, -.62, .36, .92):
+    bd.append(block((1.13, .10, .195), bevel=.012, seg=1).move(0, y, .150))
+bd.append(block((1.52, .36, .225), bevel=.03, seg=1).move(0, YB_ + .06, .150))         # the foot the posts stand in
+for sx in (-1, 1):
+    bd.append(claw(.055, .24, .1, 2).aim((sx * .74, YB_ + .06, .15), (sx, 0, .10), (0, 0, -1)))
+    for y in (-1.26, .94):
+        bd.append(lathe([(0, -.075), (.055, -.075), (.075, -.03), (.055, .02), (.075, .05), (0, .06)], 10, 1).move(sx * .44, y, .075))
+        bd.append(claw(.040, .20, .1, 2).aim((sx * .53, y, .15), (sx, 0, .15), (0, 0, -1)))
+
+
+def band_p(t):
+    forged(t)
+    for s in (-1, 1):
+        d = np.hypot(t.wx - s * .40, (t.wy + .62) * ((np.abs(t.wy + .62) < .1)) + (np.abs(t.wy + .62) >= .1) * 9)
+        r = t.soft(.024 - d, .004) * (t.n[:, 2] > .5)
+        t.paint('#b87a3a', r).raise_(.008, r)
+
+
+m.add(iron(join(bd), band_p), 'hips')
+
+# ---- the frame: two posts drawn up to spears, a crown between them
+fr = []
+for s in (-1, 1):
+    fr.append(block((.115, .15, 2.18), taper=(.85, .8), bevel=.016, seg=1).move(s * XU, YB_, .24 + 1.09))
+    fr.append(tube([(s * XU, YB_, 2.38), (s * (XU + .01), YB_, 2.52), (s * (XU + .02), YB_, 2.66), (s * (XU + .03), YB_, 2.98)], [.075, .050, .072, 0], 4, 1, sharp=30))
+    fr.append(tube([(s * XU, YB_ + .62, .24), (s * XU, YB_ + .30, .75), (s * XU, YB_ + .05, 1.28)], [.045, .040, .036], 8, 3, sharp=180))
+    fr.append(claw(.045, .34, .5, 3).aim((s * (XU + .04), YB_, 2.12), (s * 1, 0, .75), (s * .2, -1, 0)))
+    fr.append(claw(.040, .28, .5, 3).aim((s * (XU + .04), YB_, 1.62), (s * 1, 0, .75), (s * .2, -1, 0)))
+fr.append(block((1.36, .17, .13), bevel=.016, seg=1).move(0, YB_, 2.32))
+fr.append(plate([(-.42, 0), (-.30, .16), (-.12, .20), (0, .46), (.12, .20), (.30, .16), (.42, 0)], .10, .02, 2, 1, 40).move(0, YB_, 2.36))
+
+
+def post_p(t):
+    forged(t)
+    g = t.soft(.022 - np.abs(t.wy - YB_), .004) * smoothstep(-np.abs(t.n[:, 1]), -.4, -.1) * t.soft(2.2 - t.wz, .02) * t.soft(t.wz - .3, .02)       # the groove in which the blade runs
+    t.paint('#0a0608', g).raise_(-.012, g)
+
+
+m.add(iron(join(fr), post_p), 'frame')
+
+# ---- the blade: heavy, slanting, its edge still red
+bx = XU - .035
+zlo = lambda x: -.17 * (x / bx) * 1.0                                               # lower on its right side
+xs = np.linspace(-bx, bx, 21)
+ks = np.array([0, .05, .12, .22, .36, .5, .65, .8, .93, 1.])
+v = [(x, 0, zlo(x) + (.56 - zlo(x)) * k) for x in xs for k in ks]
+bl = Geo(v, [(i * 10 + j, (i + 1) * 10 + j, (i + 1) * 10 + j + 1, i * 10 + j + 1) for i in range(20) for j in range(9)], sharp=40).solidify(.070)
+e_ = bl.v[:, 2] - zlo(bl.v[:, 0])
+bl.v[:, 1] *= np.interp(e_, [0, .10, .13], [.06, .75, 1.])
+bl.p0 = bl.v.copy()
+
+
+def edge_p(t):
+    e = t.z - zlo(t.x)
+    t.paint(t.ramp(e, [(0, '#c8c0c8'), (.10, '#8a8490'), (.13, '#38343c'), (.56, '#221f26')]))
+    d_, _, k_ = t.cells(.14, 4, jitter=.9)
+    t.light(.15, smoothstep(d_, .5, .1) * smoothstep(e, .13, .16), '#a8a0b0').raise_(-.005, smoothstep(d_, .6, .1) * smoothstep(e, .13, .16))
+    h = smoothstep(.105 - e + t.noise(.2, 3, 2) * .03, 0, .10)
+    t.paint('#ff5a10', h * .9).paint('#ffb83a', smoothstep(.045 - e, 0, .035)).paint('#fff0b0', smoothstep(.016 - e, 0, .012))
+    for x, z in ((-.40, .44), (0, .44), (.40, .44)):
+        r = t.soft(.030 - np.hypot(t.x - x, t.z - z), .004)
+        t.paint('#b87a3a', r).raise_(.010, r)
+
+
+m.add(iron(bl, edge_p).move(0, YB_, ZB), 'blade')
+m.add(iron(join([block((bx * 2 - .02, .14, .20), bevel=.020, seg=1).move(0, YB_, ZB + .60), block((.30, .16, .10), bevel=.02, seg=1).move(0, YB_, ZB + .73)]), forged), 'blade')      # the weight that drives it
+
+# ---- effects: its slices fly
+for i in range(3):
+    g = cutlet(O_, .08, .25, 2).rot(90, 0, 0).rot(-20, 0, 0).move(0, -1.0, .75)
+    q = np.hypot(g.p0[:, 0], g.p0[:, 1])
+    g.paint('#ffd890', 1.).tint('#6a3112', smoothstep(q, .26, .33))
+    m.add(g.use('fx'), f'fx_slice{i + 1}', fx=True)
+for i, p in enumerate(STP):
+    steam(m, f'fx_st{i + 1}', p, 1.0, .08, 12 + i)
+crumbs(m, 'fx_burst', (0, -2.9, .8), 14, 1.0, .080, ('#ffd890', '#ff8a1e', '#6a3112'), .9)
+cloche(m, 'fx_ward', (0, -.1, .02), 1.75)
 
 # ---- moves
-F = lambda x=0., z=0.: ((0, .45 + z, 1), (x, -1, .45 + z))                         # it leans back: the crumb looks up at whoever watches
-B = dict(out=(.9, .5, -.5), hold=.4)
-m.stance(P(m, stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(-3, 0, -16)), 'body': (0, 0, -4)}, (.31, -.13, .155), (-.30, .15, .155), (18, -26)),
-           L=(.60, -.56, .64), R=(-.72, -.12, .60), shield=F(.22, .10), **B))
-m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
-m.ik('foot.R', ('leg1.R', 'leg2.R', 'foot.R'))
-m.clip('idle', 64, {16: P(m, {'hips': dict(loc=(0, 0, .012)), 'body': (0, 2, 0)}, L=(.60, -.56, .68), R=(-.72, -.12, .63), shield=F(.22, .10), **B),
-                    32: P(m, {'hips': dict(loc=(0, 0, -.02)), 'body': (2, 0, 2)}, L=(.60, -.58, .62), R=(-.71, -.14, .59), shield=F(.22, .08), **B),
-                    40: {'lids': shut(0)}, 43: {'lids': shut(1)}, 46: {'lids': shut(0)},
-                    48: P(m, {'hips': dict(loc=(0, 0, .012)), 'body': (0, -2, 0)}, L=(.61, -.56, .66), R=(-.72, -.12, .62), shield=F(.22, .10), **B)}, loop=True)
-bash = lambda y, z=0.: P(m, {'hips': dict(loc=(0, -.98 - y, -.06 + z), rot=(20, 0, -34)), 'body': (10, 0, -14)}, L=(.06, -1.98 - y, .92), R=(-.62, -.35 - y, .55), shield=F(0, .15), **B)
-m.clip('attack', 58, {
-    10: P(m, {'hips': dict(loc=(0, .16, -.10), rot=(-8, 0, 20)), 'body': (-6, 0, 14), 'lids': (18, 0, 0)}, L=(.58, -.32, .80), R=(-.62, -.50, .72), shield=F(.35, .1), **B),
-    18: bash(0), 28: bash(.05, -.02),
-    40: P(m, {'hips': dict(loc=(0, -.42, .02), rot=(0, 0, -8))}, L=(.50, -1.05, .84), R=(-.70, -.50, .64), shield=F(.05, .1), **B),
-}, fx=[dict(bone='fx_burst', start=17, peak=26, hold=28, end=37)], hit=18,
-    ik={'foot.L': {10: (0, 0, 0), 14: (0, -.5, .16), 18: (0, -1.02, 0), 32: (0, -1.02, 0), 38: (0, -.5, .12), 45: (0, 0, 0)},
-        'foot.R': {13: (0, 0, 0), 19: (0, -.50, .05), 24: (0, -.62, 0), 34: (0, -.62, 0), 41: (0, -.25, .08), 47: (0, 0, 0)}})
-wall = lambda y: P(m, {'hips': dict(loc=(0, y, -.10), rot=(8, 0, -6)), 'body': (6, 0, 0), 'lids': (12, 0, 0)}, L=(.10, -.70 + y, .86), R=(-.30, -.62 + y, .72), shield=F(-.02, .06), **B)
-m.clip('defend', 54, {8: wall(0), 20: wall(.12), 38: wall(.03)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=38, end=46)], guard=(8, 40))
-low = P(m, {'hips': dict(loc=(0, 0, -.17), rot=(16, 0, 8)), 'body': (14, 0, 2), 'lids': shut(1)}, L=(.40, -.62, .42), R=(-.44, -.52, .40), shield=F(0, .25), **B)
-hop = P(m, {'hips': dict(loc=(0, 0, .26), rot=(-4, 0, 6)), 'lids': shut(0)}, L=(.74, -.42, 1.12), R=(-.74, -.40, 1.10), shield=F(.1, .2), **B)
-m.clip('summon', 56, {0: low, 12: low, 22: hop, 29: P(m, {'hips': dict(loc=(0, 0, -.12), rot=(6, 0, 4)), 'body': (4, 0, 0)}, L=(.40, -.70, .86), R=(-.60, -.40, .58), shield=F(0, .1), **B)},
-       ik={k: {16: (0, 0, 0), 22: (0, 0, .28), 28: (0, 0, 0)} for k in ('foot.L', 'foot.R')})
-fall = P(m, {'hips': dict(loc=(0, .30, -.02), rot=(-88, 0, -6)), 'body': (0, 0, 0), 'lids': shut(1), **both('leg1', -18, 0, 10)}, out=(.9, .5, -.2), hold=.4)
-loose(m, 'defeat', 48, {8: {'hips': dict(loc=(0, .1, .02), rot=(-14, 0, 6)), 'shield': dict(loc=(0, 0, 0))}, 20: fall, 24: merge(fall, {'hips': dict(loc=(0, .32, .05))}), 29: fall, 48: fall,
-                        16: {'shield': dict(loc=(.1, -.15, -.1), rot=(50, 0, 20))}, 26: {'shield': dict(loc=(.1, -.2, -.1), rot=(70, 0, 30))}})
+m.stance({'hips': dict(rot=(0, 0, -26)), 'root': dict(loc=(0, 0, 0))})
+puff = lambda *t: [dict(bone=f'fx_st{i + 1}', start=s, peak=s + 20, hold=s + 24, end=s + 42) for i, s in t]
+m.clip('idle', 96, {0: {}, 24: {'blade': dict(loc=(0, 0, .035))}, 48: {'blade': dict(loc=(0, 0, -.02))}, 60: {'blade': dict(loc=(0, 0, -.05))}, 78: {'blade': dict(loc=(0, 0, .02))}, 96: {}}, loop=True, fx=puff((0, 4), (1, 46)))
+DROP = -(ZB - .17 - .245)
+J = lambda z, r=0.: {f'cut{i + 1}': dict(loc=(0, 0, z * (1 - .15 * i)), rot=(r * (1 + .4 * i), 0, 0)) for i in range(4)}
+K = {9: {'blade': dict(loc=(0, 0, .13)), 'frame': (3, 0, 0)}, 13: {'blade': dict(loc=(0, 0, .15)), 'loaf': dict(loc=(0, 0, 0))}, 17: merge({'blade': dict(loc=(0, 0, DROP)), 'frame': (-3, 0, 0), 'hips': dict(loc=(0, 0, 0)), 'loaf': dict(loc=(0, 0, 0))}, J(0)),
+     19: merge({'frame': (1.5, 0, 0), 'hips': dict(loc=(0, 0, .05)), 'loaf': dict(loc=(0, 0, .05))}, J(.16, 9)), 23: merge({'frame': (0, 0, 0), 'hips': dict(loc=(0, 0, 0)), 'loaf': dict(loc=(0, 0, 0)), 'blade': dict(loc=(0, 0, DROP))}, J(0)), 32: {'blade': dict(loc=(0, 0, DROP))}, 50: {'blade': dict(loc=(0, 0, .04))}}
+FXG = []
+for i, st in enumerate((17, 19, 21)):
+    fr_ = (st, st + 2, st + 8, st + 10)
+    fly(K, f'fx_slice{i + 1}', fr_, (0, 0, .05), (.34 * (i - 1), -1.95, .05), .22)
+    for f, a in zip(fr_, (0, 100, 230, 330)):
+        K[f][f'fx_slice{i + 1}']['rot'] = (0, 0, a) if i % 2 else (-a, 0, 0)
+    FXG.append(dict(bone=f'fx_slice{i + 1}', start=fr_[0], peak=fr_[1], hold=fr_[2], end=fr_[3]))
+m.clip('attack', 62, K, fx=FXG + [dict(bone='fx_burst', start=24, peak=34, hold=36, end=45)], hit=25)
+# defend: the slices rise and stand edge to edge before the blade
+AT = [(-.30, .30, .55), (.0, .42, .75), (.30, .36, .60), (.0, .20, 1.10)]
+wl = lambda k: {f'cut{i + 1}': dict(loc=(x, y - SL[i][0] - 1.02 + .0, z * k), rot=(-SL[i][1], 0, 0)) for i, (x, y, z) in enumerate(((-.40, 0, .16), (.40, -.02, .16), (0, -.12, .22), (0, -.02, .86)))}
+m.clip('defend', 58, {9: merge(wl(1), {'blade': dict(loc=(0, 0, -.45))}), 22: merge(wl(1.12), {'blade': dict(loc=(0, 0, -.42))}), 42: merge(wl(1.04), {'blade': dict(loc=(0, 0, -.45))})}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=42, end=50)], guard=(8, 44))
+sk = {f'cut{i + 1}': dict(loc=(0, -y + YB_ + .10 + .087 * (0), .0), rot=(-a, 0, 0)) for i, (y, a, b, z) in enumerate(SL)}
+sk = {k: {**v, 'loc': (0, v['loc'][1] - .085 * i - .05, 0)} for i, (k, v) in enumerate(sk.items())}                                        # not cut yet: they stand close before the loaf
+K = {0: merge({'hips': dict(loc=(0, 0, 2.6)), 'frame': dict(loc=(0, 0, 3.0))}, sk), 8: merge({'hips': dict(loc=(0, 0, 0))}, sk), 10: {'hips': dict(loc=(0, 0, .05)), 'frame': dict(loc=(0, 0, 3.0))}, 12: {'hips': dict(loc=(0, 0, 0))}, 17: {'frame': dict(loc=(0, 0, 0)), 'blade': dict(loc=(0, 0, .12))},
+     19: {'frame': dict(loc=(0, 0, .05))}, 21: {'frame': dict(loc=(0, 0, 0))}, 27: merge({'blade': dict(loc=(0, 0, .14))}, sk), 31: merge({'blade': dict(loc=(0, 0, DROP)), 'loaf': dict(loc=(0, 0, 0))}, sk), 33: {'loaf': dict(loc=(0, 0, .05))}, 36: {'loaf': dict(loc=(0, 0, 0)), 'blade': dict(loc=(0, 0, DROP))},
+     41: {f'cut{i + 1}': dict(loc=(0, 0, 0), rot=(0, 0, 0)) for i in range(4)}, 43: J(.03), 46: J(0), 56: {'blade': dict(loc=(0, 0, .03))}}
+m.clip('summon', 66, K, fx=puff((0, 18), (1, 20)))
+fl = {'frame': dict(loc=(0, .05, -.05), rot=(-64, 0, 6)), 'blade': dict(loc=(0, 0, DROP * .75)), 'loaf': dict(loc=(.34, .10, .02), rot=(0, 28, 10)), 'cut1': dict(loc=(-.2, -.16, 0), rot=(70, 0, 20)), 'cut2': dict(loc=(.22, -.15, .02), rot=(66, 0, -30)), 'cut3': dict(loc=(-.28, -.05, .0), rot=(52, 0, 30)), 'cut4': dict(loc=(.25, -.10, 0), rot=(20, 0, -20))}
+m.clip('defeat', 54, {8: {'frame': (7, 0, 0), 'blade': dict(loc=(0, 0, .10))}, 12: {'blade': dict(loc=(0, 0, DROP * .75)), 'frame': (4, 0, 0)}, 24: fl, 27: merge(fl, {'frame': dict(loc=(0, .05, -.05), rot=(-59, 0, 6))}), 32: fl, 54: fl})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=-24, pitch=6, zoom=1.15), soft=0)
+    m.finish(card=dict(clip='idle', frame=0, yaw=14, pitch=2, zoom=1.12, fov=38))
