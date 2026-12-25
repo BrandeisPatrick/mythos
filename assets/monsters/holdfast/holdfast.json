@@ -1,0 +1,62 @@
+{
+  "slug": "holdfast",
+  "name": "Holdfast, the Goalkeeper",
+  "deck": "Sports",
+  "type": "Warrior",
+  "role": "small",
+  "attribute": "EARTH",
+  "level": 3,
+  "atk": 1000,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 2.7,
+  "lore": "In the last season the team let in ninety goals. Then this one was drafted, and the net has been dry ever since.",
+  "accent": "#f47b20",
+  "model": "holdfast.glb",
+  "art": "holdfast_art.png",
+  "tris": 32224,
+  "bones": 41,
+  "size": [
+    1.5,
+    0.72,
+    2.16
+  ],
+  "min": [
+    -0.75,
+    -0.48,
+    0.01
+  ],
+  "max": [
+    0.75,
+    0.24,
+    2.17
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.467,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "fall": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "summon": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

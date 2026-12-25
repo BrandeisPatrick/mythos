@@ -1,0 +1,98 @@
+"""Quickstep, the Sprinter: number 7. Slender, on two running blades, always half a stride ahead."""
+import os
+import sys
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
+from team import *
+
+m = Player('quickstep', 'Quickstep, the Sprinter', 7, H=2.30, build='f', role='small', attribute='WIND', level=3, atk=1500, defense=700, range='melee', reach=3.2,
+           lore='The others warm up for an hour. Quickstep has already been to the far goal, and back, and says the grass is good.')
+U, P = m.U, m.P
+m.hands(left=70, right=70)
+m.kit(sleeve=.26, bulk=.35, trousers=64, socks=48, pads=False, shins=False, caps=False, hem=.30, band=True, feet=False)
+
+# ---------------------------------------------------------------- the running blades: a cup round the shin, and a spring of dark carbon that bends back and comes forward to the ground
+an = P['ankle']
+
+
+def cup(t):
+    x, y, z = m.cm(t)
+    dyed(t, (CR0, CR1, CR2, CR3), low=.5)
+    dyed(t, (OG0, OG1, OG2, OG3), low=.5, m_=t.soft((1.5 - np.abs(z - 33)) / 100))
+    t.paint(DK1, t.soft((.35 - np.abs(np.abs(z - 33) - 2.2)) / 100)).shade(.5, t.hollow, SH)
+
+
+m.shell(lambda c: lo(c.leg, 42 - c.z, c.z - 22.5), .085, trim=DK2, trim_r=.014, brush=cup, share=.4, mat='bone', relax=10)
+bx, by = an[0], an[1]
+C_ = [(by + .085, .46), (by + .125, .40), (by + .150, .30), (by + .135, .20), (by + .060, .115), (by - .040, .065), (by - .130, .030), (by - .205, .020), (by - .245, .030)]
+pt = [A(bx, y, z) for y, z in C_]
+g = tube(pt, [(.014, .054), (.018, .058), (.020, .060), (.020, .062), (.019, .063), (.017, .063), (.015, .061), (.012, .055), (.007, .040)], 12, 5, up=(1, 0, 0), sharp=60)
+
+
+def blade(t):
+    dyed(t, (DK0, DK1, DK2, DK3), low=.75)
+    e = np.abs(np.abs(t.wx) - bx)
+    dyed(t, (OG0, OG1, OG2, OG3), low=.8, m_=t.soft(.012 - e) * (t.wz > .08))
+    t.light(.25, smoothstep(np.abs(t.n[:, 1]), .5, 1.) * smoothstep(np.sin(t.wz * 26), .4, 1.), '#b8bfd6')
+    t.paint(CR2, t.soft(.016 - t.wz))
+
+
+m.add(g.paint('#ffffff').use('metal').surface('smooth').brush(blade), bones=['shin.L', 'foot.L'], power=5, mirror=True)
+
+
+def band_(t, u, k_, ins):
+    dyed(t, (OG0, OG1, OG2, OG3), low=-.3)
+    dyed(t, (CR0, CR1, CR2, CR3), low=-.3, m_=t.soft((.30 - np.abs(u)) * .04) + t.soft((k_ - .90) * .5))
+
+
+HB = m.HC + A(0, .47 * U, .10 * U)
+m.cloth_tail('ta', HB + A(.03, 0, 0), .42, .62, .075, .10, band_, side=.13, amp=1.6)
+m.cloth_tail('tb', HB + A(-.03, 0, 0), .34, .50, .075, .09, band_, side=-.10, amp=1.6)
+
+HP = A(0, -3.2, 1.25)
+m.ring('fx_hit', HP, 1.0); m.flash('fx_flash', HP, 1.25)
+m.ring('fx_ward', (.0, -.9, 1.15), 1.0, .2, al=.55)
+for i, (x, z, L_, r) in enumerate(((.20, 1.45, 2.6, .05), (-.16, 1.05, 3.1, .07), (.05, .62, 2.3, .05))):          # what the eye still sees of her
+    m.bone(f'fx_trail{i}', (x, 0, z), (x, 0, z + .3), 'root')
+    g = tube([(x, 0, z), (x, L_ * .5, z), (x, L_, z)], [r, r * .7, .003], 8, 2)
+    c_ = np.clip(g.v[:, 1] / L_, 0, 1)
+    g.col = np.ones((len(g.v), 4)); g.col[:, :3] = mix('#fff0cc', '#ff8a30', c_); g.col[:, 3] = .75 * (1 - c_)
+    m.add(g.use('fx'), f'fx_trail{i}', fx=True)
+m.tunnel()
+trail = lambda *k: merge(*[S(f'fx_trail{i}', *[(f + i, (1, s, 1) if s > .01 else HIDDEN, p) for f, s, p in k]) for i in range(3)])
+
+# ================================================================ moves: always on the toe of the blade
+arms = lambda a=0., b=0.: (((.33, .24 + a, 1.12 + b), (0, -.35, 1), (-1, 0, 0), (.45, 1, -.1)), ((-.27, -.50 - a, 1.30 + b), (0, -.35, 1), (1, 0, 0), (-.5, .9, -.4)))
+
+
+def start(low=.21, lean=33, y=0., hx=0., bend=0., head=(0, 0, 0), lift=0., tw=0.):
+    l, r = arms(bend, 0)
+    return m.fig(low, (hx, y), lift, lean, 0, 10, -26 + tw, head, (.13, -.44, 4, lift * .6, 6), (-.15, .66, -6, lift, 34), l, r)
+
+
+READY = start()
+m.stance(READY)
+L = 84                                                                        # rocks between the blades, two quick hops, ready again
+m.play('idle', L, {0: READY, 14: start(.25, 37, -.05, bend=.03), 28: start(.18, 29, .05, .02, -.03, (0, 0, 7)), 40: start(.24, 35, -.02), 46: start(.13, 28, .0, .0, .06, lift=.07), 52: start(.25, 35, .0), 58: start(.13, 28, .0, .0, -.06, lift=.07), 64: start(.26, 36, .0), L: READY}, loop=True)
+
+H, L = 25, 92
+SHOULDER = m.fig(.20, (.05, -2.55), 0, 30, 6, 62, -6, (6, 0, 0), (.20, -3.02, 10, 0, 0), (-.12, -1.85, -20, .10, 58), ((.16, -.34, 1.30), (0, .2, 1), (-.6, .8, 0), (1, -.4, -.5)), ((-.24, .20, 1.10), (0, -.35, 1), (1, 0, 0), (-.4, 1, -.1)))
+PASS = m.fig(.27, (.02, -2.72), 0, 22, 4, 48, -8, (6, 0, 0), (.22, -3.06, 10), (-.16, -2.12, -24, 0, 26), ((.20, -.32, 1.22), (0, .2, 1), (-.6, .8, 0), (1, -.4, -.5)), ((-.30, .10, 1.06), (0, -.35, 1), (1, 0, 0), (-.4, 1, -.1)))
+m.play('attack', L, {7: start(.36, 46, .12, bend=.05), 10: start(.37, 47, .14, bend=.05), 14: m.drive(-.45, 1, .10, 36, 1.15), 17: m.stride(-1.05, -1, .13, 32, 1.2, .02), 20: m.drive(-1.70, -1, .08, 30, 1.2, .08), H: SHOULDER, 32: PASS, 38: PASS, **m.retreat(-2.6, 40, 84, low=.12, lean=14), L: READY},
+       merge(trail((12, .2, (0, -.2, 0)), (17, 1.0, (0, -1.0, 0)), (25, 1.15, (0, -2.4, 0)), (34, .3, (0, -2.5, 0))), S('fx_hit', (H, .3), (H + 7, 1.2), (H + 13, 1.5)), S('fx_flash', (H - 1, .3), (H + 2, 1.15), (H + 8, .9), (H + 11, .05))), hit=H)
+# the dodge: gone to the side before the blow is there; a light stays where she stood
+L = 62
+SIDE = lambda x, side, low=.30: m.fig(low, (x, .10), 0, 26, side, 12, -20, (0, 0, 0), (x + .34, -.26, 12, 0, 8), (x - .46, .46, -14, 0, 38), ((.40, .06, 1.16), (0, -.35, 1), (-1, 0, 0), (.5, 1, -.1)), ((-.30, -.44, 1.18), (0, -.35, 1), (1, 0, 0), (-.5, .9, -.4)))
+m.play('defend', L, {5: start(.34, 34, .05, -.06), 9: m.fig(.10, (.45, .05), .10, 18, -16, 0, 0, (0, 0, 0), (.86, -.12, 8, .14, 20), (.02, .40, -8, .06, 52), *arms()), 13: SIDE(.82, 9), 20: SIDE(.80, 7, .33), 40: SIDE(.80, 7, .33), 47: m.fig(.10, (.36, .03), .08, 18, 12, 0, 0, (0, 0, 0), (.52, -.30, 8, .06, 40), (.0, .46, -8, .12, 30), *arms()), 54: start(.25, 35), L: READY},
+       S('fx_ward', (8, .2), (14, 1.05), (17, 1.), (41, 1.), (47, .1)), guard=(9, 41))
+m.kneel()
+Y0 = 5.4                                                                      # she does not walk on, she runs on
+P_, n = {}, 6
+for i in range(n):
+    y, q = Y0 * (1 - i / n), 1 if i % 2 == 0 else -1
+    P_[i * 7] = m.stride(y, q, .11, 24, 1.05)
+    P_[i * 7 + 4] = m.drive(y - Y0 / n * .55, q, .05, 24, 1.05, .06)
+P_[42] = m.fig(.24, (0, .08), 0, -6, 0, 20, -30, (4, 0, 0), (.15, -.50, 8, 0, -8), (-.15, .56, -8, 0, 20), *arms(.05))
+P_[52] = start(.28, 36, -.04)
+m.play('summon', 70, {**P_, 70: READY}, merge({0: {'fx_tunnel': dict(scale=1)}, 24: {'fx_tunnel': dict(scale=1)}, 36: {'fx_tunnel': dict(scale=(.7, 1, 1.02))}, 42: {'fx_tunnel': dict(scale=HIDDEN)}, 70: {'fx_tunnel': dict(scale=HIDDEN)}}, trail((2, .8, (0, 4.6, 0)), (20, 1., (0, 2.4, 0)), (38, .7, (0, .2, 0)), (44, .05, (0, .1, 0)))))
+if __name__ == '__main__':
+    m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=0.98, shift=(-0.018, -0.021)), ao_tint='#4a2030', ao=0 if '--draft' in sys.argv else .5, soft=1)

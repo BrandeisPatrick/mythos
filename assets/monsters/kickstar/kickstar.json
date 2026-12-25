@@ -1,0 +1,61 @@
+{
+  "slug": "kickstar",
+  "name": "Kickstar, the Striker",
+  "deck": "Sports",
+  "type": "Warrior",
+  "role": "small",
+  "attribute": "FIRE",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1000,
+  "range": "ranged",
+  "lore": "Nobody had written down her name on draft day. By the end of the first match, nobody needed to.",
+  "accent": "#f47b20",
+  "model": "kickstar.glb",
+  "art": "kickstar_art.png",
+  "tris": 28261,
+  "bones": 42,
+  "size": [
+    0.9,
+    0.84,
+    2.3
+  ],
+  "min": [
+    -0.47,
+    -0.6,
+    0.0
+  ],
+  "max": [
+    0.43,
+    0.24,
+    2.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.867,
+      "loop": false,
+      "hit": 1.5
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "fall": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
