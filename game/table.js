@@ -263,7 +263,7 @@ function tell() {
         const prey = d.canAttack(z) ? d.foe.field.map((f, i) => (f ? i : -1)).filter((i) => i >= 0) : []; // one in the way: straight at it; several: they light up, and one is chosen
         if (d.canAttack(z) && d.direct(z) && !d.flies(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
         if (d.canAttack(z) && d.flies(z)) add('Fly past', 'rise', () => attack(z, null), false);
-        if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'two', () => act({ a: 'split', z }), false);
+        if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'deck', () => act({ a: 'split', z }), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
         if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length, priceOf(m.slug)); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
       }

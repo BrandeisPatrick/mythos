@@ -18,7 +18,7 @@ FAMILY = dict(
     garden=dict(tones=('#5c6a54', '#7f8d74', '#a4b098'), grain='basalt', stones='rings', size=2.4, round=0.36, gloss=0.2, tone=0.135, accent='#e08ca4'),
     undead=dict(tones=('#34443f', '#516560', '#768b84'), grain='basalt', stones='blocks', size=2.8, round=0.3, gloss=0.3, tone=0.09, accent='#7cf0b8'),
     shadow=dict(tones=('#3b3c4c', '#575a6c', '#7c8094'), grain='basalt', stones='blocks', size=3.4, round=0.14, step=0.03, gloss=0.9, tone=0.09, accent='#e8b0c4'),
-    magician=dict(tones=('#2c2e4e', '#454870', '#6b6f98'), grain='marble', stones='rings', size=3.4, round=0.12, step=0.03, gloss=0.9, tone=0.062, accent='#e8b860'),
+    magician=dict(tones=('#2f3144', '#4b4e66', '#767a98'), grain='marble', stones='rings', size=3.4, round=0.12, step=0.03, gloss=0.9, tone=0.062, accent='#e8b860'),
     hero=dict(tones=('#6a5064', '#8d7086', '#b196aa'), grain='sand', stones='grid', size=4.4, round=0.1, step=0.03, gloss=0.25, tone=0.115, accent='#f0405c'),
     racer=dict(tones=('#363839', '#4e5152', '#6c7071'), grain='asphalt', stones='none', gloss=0.3, tone=0.09, accent='#b4e030'),
     # wood
