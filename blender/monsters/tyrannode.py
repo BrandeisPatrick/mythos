@@ -1,4 +1,4 @@
-"""Tyrannode, Rex of the Last Gate: a cyber tyrant in a few big, polished white shells, with light-blade teeth and hologram fins.
+"""Tyrannode, Rex of the Last Gate: a cyber tyrant in a few big shells of black lacquer, with light-blade teeth and hologram fins.
 
 The panel kit (Skin, shell, strip, band) is the one from voltlynx and apix: panels and lines are laid on smooth swept skins.
 The fins are see-through, so they hang on fx bones that every clip keeps switched on (see `clip`). The great jaw of the
@@ -10,17 +10,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import forge
 from forge import *
 
+REACH = 4.9                                                            # metres of its own: the head and the great jaw go far ahead of the feet
 m = Monster('tyrannode', 'Tyrannode, Rex of the Last Gate', deck='Tech', attribute='LIGHT', type='Machine', level=8,
-            atk=3000, defense=2000, accent='#4fd8ff', range='melee',
+            atk=3000, defense=2000, accent='#4fd8ff', range='melee', reach=REACH,
             lore='The old kings of the earth were not extinct, only offline. It guards the last gate of the network, '
                  'and it has never once asked an intruder for the password.')
 
 V = lambda *a: np.array(a, float)
 unit = lambda a: np.asarray(a, float) / (np.linalg.norm(a) + 1e-12)
 
-WHITE, SHADE = '#f4f6f9', '#aeb4be'  # the Tech deck has no hue: a white machine, colour only in its light
-GRAPH, GRAPH2 = '#7b828e', '#4a505b'
-FRAME, FRAME2 = '#666d79', '#949ba6'  # what lies between the shells is a calm middle grey, never a black gap
+LACK, LACK2 = '#262b34', '#090a0e'  # black lacquer, lit to shaded: the whole Tech deck is black, colour only in its light
+GRAPH, GRAPH2 = '#7d8796', '#363d48'
+FRAME, FRAME2 = '#272c35', '#535c6a'  # the steel frame between the shells, a tone lighter than they are
 CYAN, BLUE, VIOLET, PALE = '#1fe9ff', '#4c86ff', '#a93dff', '#effbff'
 GLOW = 'glow:#8fdcff'
 
@@ -306,11 +307,11 @@ def lit(g, t=None):
     return g
 
 
-white = lambda g: tone(g, 'gem', WHITE, SHADE, -.1, .95, .8)
+lacquer = lambda g: tone(g, 'gem', LACK, LACK2, -.1, .95, .8)
 graph = lambda g: tone(g, 'metal', GRAPH, GRAPH2, -.6, .7, 1)
 gloss = lambda g: tone(g, 'gem', '#262930', '#0b0c0f', -.7, .4, 1)
 rubber = lambda g: tone(g, 'skin', FRAME2, FRAME, -.95, .15, 1)
-pearl = lambda g: tone(g, 'gem', '#c3c9d2', '#8e95a1', -.2, 1, .9)
+pearl = lambda g: tone(g, 'gem', '#414956', '#171a21', -.2, 1, .9)
 
 
 def disc(c, axis, R, d, bev=.018, seg=28):
@@ -361,7 +362,7 @@ BODY = dict(bones=['hips', 'spine', 'chest'], power=5)
 # one white shell from the shoulders over the back to the hips, one breastplate, a calm grey belly
 BT = .050
 m.add(pearl(plate(torso, [(180, -.96), (143, -.84), (134, -.52), (148, -.24), (180, -.14), (212, -.24), (226, -.52), (217, -.84)], .040, .05, 7, (180, -.55))), **BODY)
-m.add(white(plate(torso, [(0, -.99), (62, -.93), (104, -.80), (122, -.50), (112, -.12), (103, .30), (100, .72), (78, 1.06), (0, 1.13), (-78, 1.06), (-100, .72), (-103, .30), (-112, -.12), (-122, -.50), (-104, -.80), (-62, -.93)],
+m.add(lacquer(plate(torso, [(0, -.99), (62, -.93), (104, -.80), (122, -.50), (112, -.12), (103, .30), (100, .72), (78, 1.06), (0, 1.13), (-78, 1.06), (-100, .72), (-103, .30), (-112, -.12), (-122, -.50), (-104, -.80), (-62, -.93)],
                   BT, .060, 11, (0, .06), .062)), **BODY)
 for q in (1, -1):
     m.add(line(torso, [(q * 14, -.24), (q * 48, -.17), (q * 74, -.22)]), **BODY)
@@ -376,7 +377,7 @@ nk = Skin([0, .3, .65, 1], [(0, -.70, 2.36), (0, -.92, 2.60), (0, -1.10, 2.84), 
           [(.37, .36), (.335, .32), (.30, .285), (.27, .25)], up=(0, .75, .65), ribs=lambda v: .010 * math.cos(v * 2 * math.pi / .16))
 m.add(rubber(nk.frame(30, 30)), bones=['chest', 'neck1', 'neck2', 'head'], power=4)
 NECK = dict(bones=['chest', 'neck1', 'neck2', 'head'], power=4)
-m.add(white(plate(nk, [(0, -.0), (58, .02), (102, .14), (106, .42), (98, .72), (66, .94), (0, .985), (-66, .94), (-98, .72), (-106, .42), (-102, .14), (-58, .02)], .046, .05, 9, (0, .48), .05)), **NECK)
+m.add(lacquer(plate(nk, [(0, -.0), (58, .02), (102, .14), (106, .42), (98, .72), (66, .94), (0, .985), (-66, .94), (-98, .72), (-106, .42), (-102, .14), (-58, .02)], .046, .05, 9, (0, .48), .05)), **NECK)
 for q in (1, -1):
     for v in (.36, .66):
         m.add(line(nk, [(q * 16, v), (q * 50, v + .03), (q * 88, v - .02)]), **NECK)
@@ -388,7 +389,7 @@ hd = Skin(HK, [(0, -1.08 - k, z) for k, z in zip(HK, HZ)],
           [(.20, .19, .16), (.34, .27, .20), (.385, .30, .20), (.305, .235, .175), (.250, .200, .165), (.215, .165, .150), (.09, .07, .07)], pw=2.5)
 one('head', rubber(hd.frame(36, 28)))
 HT = .052
-one('head', white(plate(hd, [(0, .02), (56, .05), (92, .16), (99, .36), (97, .62), (99, .95), (94, 1.16), (60, 1.235), (0, 1.25), (-60, 1.235), (-94, 1.16), (-99, .95), (-97, .62), (-99, .36), (-92, .16), (-56, .05)],
+one('head', lacquer(plate(hd, [(0, .02), (56, .05), (92, .16), (99, .36), (97, .62), (99, .95), (94, 1.16), (60, 1.235), (0, 1.25), (-60, 1.235), (-94, 1.16), (-99, .95), (-97, .62), (-99, .36), (-92, .16), (-56, .05)],
                         HT, .045, 12, (0, .60), .045)))
 one('head', graph(hd.frame(40, 6, 1.12, 1.30, .012)))                  # brushed metal at the lips
 one('head', lit(line(hd, [(0, .48), (0, .8), (0, 1.12)], .040, .012)))
@@ -399,7 +400,7 @@ pair('head', gloss(plate(hd, [(78, .70), (58, .56), (46, .27), (62, .25), (82, .
 # one heavy brow that runs from the snout over the eye into the horn
 BR = [(66, .80), (54, .62), (42, .40), (36, .18)]
 br = Skin([0, .35, .7, 1], [hd.at(u, v, HT + h) for (u, v), h in zip(BR, (.0, .040, .052, .03))], [(.014, .012), (.056, .048), (.082, .062), (.060, .046)], up=(.35, 0, 1), side=(1, 0, -.3))
-pair('head', white(br.frame(20, 18)))
+pair('head', lacquer(br.frame(20, 18)))
 nc = hd.at(50, 1.165, float(HTOP(50, 1.165)) - .006)
 pair('head', gloss(ball((.040, .017, .016), 18, 10).rot(0, 0, -28).aim(nc, unit(nc - hd.at(50, 1.165, -.1)), (0, 0, 1))))
 for k in range(3):                                                    # three round lights that shrink along the snout
@@ -417,15 +418,15 @@ def blade(base, tip, w, thick, face, bend=(0, 0, 0), side=(1, 0, 0), top=.35, ro
 
 
 hn = blade((.25, -1.40, 3.30), (.44, -.82, 3.62), .075, .050, (.4, .2, 1), (.055, .02, -.02), (1, -.3, 0))
-pair('head', white(hn.frame(24, 16, 0, .66)), lit(hn.frame(24, 12, .685, 1.0, -.002)), rubber(hn.frame(18, 4, .64, .70, -.010)), graph(ball((.095, .11, .07), 18, 10).move(.25, -1.39, 3.29)))
-pair('head', white(blade((.31, -1.24, 2.98), (.43, -.62, 3.10), .070, .040, (1, .2, .2), (.05, 0, -.02), (0, 0, 1)).frame(24, 16)))
+pair('head', lacquer(hn.frame(24, 16, 0, .66)), lit(hn.frame(24, 12, .685, 1.0, -.002)), rubber(hn.frame(18, 4, .64, .70, -.010)), graph(ball((.095, .11, .07), 18, 10).move(.25, -1.39, 3.29)))
+pair('head', lacquer(blade((.31, -1.24, 2.98), (.43, -.62, 3.10), .070, .040, (1, .2, .2), (.05, 0, -.02), (0, 0, 1)).frame(24, 16)))
 
 # jaw
 JK = [0, .25, .60, .90, 1.0]
 jw = Skin(JK, [(0, -1.34 - .92 * k, z) for k, z in zip(JK, (2.84, 2.80, 2.76, 2.755, 2.765))],
           [(.27, .06, .15), (.285, .05, .175), (.225, .045, .15), (.180, .045, .125), (.09, .03, .06)], pw=2.6)
 one('jaw', rubber(jw.frame(32, 20)), lit(shell(jw, [(-34, .22), (34, .22), (26, .86), (-26, .86)], .010, .05, inner=3), .72))
-one('jaw', white(plate(jw, [(180, .03), (232, .01), (276, .06), (284, .50), (278, .93), (236, .975), (180, .985), (124, .975), (82, .93), (76, .50), (84, .06), (128, .01)], .042, .04, 9, (180, .52), .045)))
+one('jaw', lacquer(plate(jw, [(180, .03), (232, .01), (276, .06), (284, .50), (278, .93), (236, .975), (180, .985), (124, .975), (82, .93), (76, .50), (84, .06), (128, .01)], .042, .04, 9, (180, .52), .045)))
 pair('jaw', line(jw, [(104, .10), (108, .40), (112, .72), (140, .88)], .012))
 pair('head', graph(disc((.335, -1.42, 2.90), (1, 0, 0), .105, .075)), lit(halo((.335, -1.42, 2.90), (1, 0, 0), .052, .066, .066), .1))
 
@@ -450,11 +451,11 @@ for i in range(7):
 
 # ================================================================ arms: small folded cannons
 a1 = Skin([0, .5, 1], [(.40, -.74, 2.12), (.475, -.68, 1.99), (.50, -.58, 1.84)], [(.12, .11), (.125, .115), (.09, .085)], up=(1, 0, .3), side=(0, -1, 0))
-pair('arm1.L', rubber(a1.frame(20, 10)), white(shell(a1, [(-85, .06), (0, .0), (85, .06), (88, .60), (0, .86), (-88, .60)], .034, .04)))
+pair('arm1.L', rubber(a1.frame(20, 10)), lacquer(shell(a1, [(-85, .06), (0, .0), (85, .06), (88, .60), (0, .86), (-88, .60)], .034, .04)))
 pair('arm2.L', graph(ball(.095, 24, 14).move(.50, -.58, 1.84)))
 cd = unit((-.05, -1, -.12))
 ca = lambda g: g.aim((.50, -.60, 1.835), cd)
-pair('arm2.L', white(ca(lathe([(0, -.06), (.07, -.05), (.105, .0), (.118, .10), (.118, .24), (.105, .30), (.088, .315), (0, .315)], 28, 2, sharp=180))),
+pair('arm2.L', lacquer(ca(lathe([(0, -.06), (.07, -.05), (.105, .0), (.118, .10), (.118, .24), (.105, .30), (.088, .315), (0, .315)], 28, 2, sharp=180))),
      graph(ca(lathe([(.09, .30), (.082, .33), (.078, .50), (.092, .515), (.092, .56), (.080, .575), (.058, .575), (.054, .54), (0, .52)], 28, 2, sharp=180))),
      lit(ca(lathe([(0, .528), (.052, .545), (.040, .552), (0, .556)], 24)), 0), lit(ca(ring(.119, .012, 36, 8).move(0, 0, .17)), .1))
 
@@ -463,7 +464,7 @@ HB = LG
 th = Skin([0, .30, .66, 1], [(.36, .46, 2.32), (.51, .30, 1.94), (.61, .06, 1.56), (.60, -.10, 1.28)],
           [(.22, .12), (.45, .24), (.35, .22), (.20, .165)], up=(1, 0, .12), side=(0, -1, 0), pw=2.15)
 pair('leg1.L', rubber(th.frame(30, 20)),
-     white(plate(th, [(-10, -.01), (52, .03), (98, .20), (108, .44), (84, .74), (4, .90), (-74, .84), (-104, .56), (-98, .26), (-58, .05)], .056, .06, 10, (2, .42), .055)),
+     lacquer(plate(th, [(-10, -.01), (52, .03), (98, .20), (108, .44), (84, .74), (4, .90), (-74, .84), (-104, .56), (-98, .26), (-58, .05)], .056, .06, 10, (2, .42), .055)),
      lit(line(th, [(-32, .14), (-46, .30), (-38, .48), (4, .62), (52, .57)], .034, .010), .55),
      line(th, [(-88, .60), (-50, .74), (4, .80), (62, .72)]))
 c_, d_ = th.at(24, .30, float(TOP[id(th)](24, .30))), unit(th.at(24, .30, .2) - th.at(24, .30, .1))    # a round lens set deep in the thigh
@@ -473,15 +474,15 @@ pair('leg1.L', graph(lathe([(.074, -.02), (.076, .006), (.086, .020), (.102, .02
 sh = Skin([0, .3, .7, 1], [(.60, -.12, 1.32), (.60, .05, 1.14), (.585, .31, .90), (.58, .46, .75)],
           [(.155, .18), (.195, .230), (.145, .155), (.115, .120)], up=(0, -.6, -.8), side=(1, 0, 0), pw=2.15)
 pair('leg2.L', rubber(sh.frame(26, 18)),
-     white(plate(sh, [(0, .02), (66, .05), (124, .20), (134, .46), (112, .74), (0, .86), (-112, .74), (-134, .46), (-124, .20), (-66, .05)], .046, .045, 8, (0, .44), .03)),
+     lacquer(plate(sh, [(0, .02), (66, .05), (124, .20), (134, .46), (112, .74), (0, .86), (-112, .74), (-134, .46), (-124, .20), (-66, .05)], .046, .045, 8, (0, .44), .03)),
      line(sh, [(-86, .62), (-40, .70), (0, .72), (40, .70), (86, .62)], .012),
      lit(line(sh, [(0, .16), (0, .38), (0, .58)], .032, .010), .6),
      graph(disc((.815, -.115, 1.31), (1, 0, 0), .165, .095)), lit(halo((.815, -.115, 1.31), (1, 0, 0), .083, .102, .086), .55))
 mt = Skin([0, .5, 1], [(.58, .48, .80), (.58, .38, .50), (.58, .25, .22)], [(.120, .125), (.118, .120), (.145, .145)], up=(0, -1, -.3), side=(1, 0, 0), pw=2.2)
-pair('foot.L', rubber(mt.frame(22, 10)), white(plate(mt, [(0, .04), (84, .10), (118, .34), (104, .70), (0, .90), (-104, .70), (-118, .34), (-84, .10)], .038, .035, 6, (0, .46), .02)),
+pair('foot.L', rubber(mt.frame(22, 10)), lacquer(plate(mt, [(0, .04), (84, .10), (118, .34), (104, .70), (0, .90), (-104, .70), (-118, .34), (-84, .10)], .038, .035, 6, (0, .46), .02)),
      graph(disc((.67, .46, .76), (1, 0, 0), .12, .07)))
 hl = blade((.58, .30, .24), (.58, .68, .07), .075, .065, (0, .3, 1), (0, 0, .03))
-pair('foot.L', white(hl.frame(20, 14)))
+pair('foot.L', lacquer(hl.frame(20, 14)))
 pair('toes.L', graph(ball((.17, .19, .11), 24, 12).move(.58, .20, .14)))
 for a, L in ((-26, 1.24), (0, 1.36), (26, 1.24)):
     d = V(math.sin(math.radians(a)), -math.cos(math.radians(a)), 0)
@@ -489,7 +490,7 @@ for a, L in ((-26, 1.24), (0, 1.36), (26, 1.24)):
     T = Skin([0, .35, .75, 1], [b, b + d * .17 * L + V(0, 0, .015), b + d * .33 * L - V(0, 0, .02), b + d * .42 * L - V(0, 0, .045)],
              [(.100, .100), (.115, .105), (.095, .082), (.062, .054)], up=(0, 0, 1), side=(-d[1], d[0], 0), pw=2.3)
     c = b + d * .41 * L - V(0, 0, .045)
-    pair('toes.L', rubber(T.frame(16, 8)), white(plate(T, [(0, .06), (76, .16), (98, .46), (84, .84), (0, .97), (-84, .84), (-98, .46), (-76, .16)], .026, .025, 4, (0, .52), bulge=.016, step=.058)),
+    pair('toes.L', rubber(T.frame(16, 8)), lacquer(plate(T, [(0, .06), (76, .16), (98, .46), (84, .84), (0, .97), (-84, .84), (-98, .46), (-76, .16)], .026, .025, 4, (0, .52), bulge=.016, step=.058)),
          line(T, [(-62, .60), (0, .66), (62, .60)], .010),
          lit(tube([c - d * .02, c + d * .08 + V(0, 0, .002), c + d * .19 - V(0, 0, .036), c + d * .245 - V(0, 0, .060)], [(.050, .048), (.046, .046), (.026, .026), (.010, .010)], 16, 4, sharp=180), .75))
 
@@ -502,13 +503,13 @@ for i in range(6):
     k = 1 - .10 * i
     g = band(tl, v0, v1, .020 * k, .046 * k, 32, 8, .020 * k)
     n = g.normals()
-    white(g).tint(GRAPH, smoothstep(-n[:, 2], .15, .60))
+    lacquer(g).tint(GRAPH, smoothstep(-n[:, 2], .15, .60))
     one(tail[i], g)
     pair(tail[i], lit(strip(tl, [(76, v0 + .12), (76, v1 - .14)], .032 * (.5 + .5 * k), .056 * k + .006, base=.02, taper=(.35, .35))))
 e = V(*TAIL[-1])
 ed = unit(e - V(*TAIL[-2]))
 sp = Skin([0, .22, .6, 1], [e - ed * .04, e + ed * .10, e + ed * .32, e + ed * .62], [(.07, .06), (.135, .055), (.10, .040), (.018, .010)], up=(0, -.4, 1))
-one(tail[-1], white(sp.frame(28, 14, 0, .42)), lit(sp.frame(28, 14, .45, 1.0, -.002), 1), rubber(sp.frame(20, 4, .40, .48, -.010)))
+one(tail[-1], lacquer(sp.frame(28, 14, 0, .42)), lit(sp.frame(28, 14, .45, 1.0, -.002), 1), rubber(sp.frame(20, 4, .40, .48, -.010)))
 
 # ================================================================ effects kit
 def fxgeo(v, f, col, al):
@@ -633,7 +634,7 @@ def hoop(R, w, col, al=1.0, sides=48, sq=0.0):
 place = lambda g, p: g.aim(p, unit((0, .87, .50)), (0, -.50, .87))
 
 # roar: two rings of data tiles
-MOUTH = V(0, -2.75, 2.85)
+MOUTH = V(0, -2.35, 3.30)
 for k, (N, R, s) in enumerate(((12, .95, .27), (16, 1.45, .27))):
     n = f'fx_roar{k}'
     m.bone(n, MOUTH - V(0, .25 * k, 0), MOUTH + V(0, -.25 * k, .2), 'root')
@@ -645,7 +646,7 @@ for k, (N, R, s) in enumerate(((12, .95, .27), (16, 1.45, .27))):
     m.add(place(hoop(R * 1.24, .08, SP(.35 + .6 * k), .9), MOUTH - V(0, .25 * k, 0)), n)
 
 # steps: a square of light under each footfall
-STEPS = [(-.58, -.62), (.58, -2.12), (-.58, -1.55)]
+STEPS = [(-.58, -.17), (.58, -1.22), (-.58, -.65)]
 for k, (x, y) in enumerate(STEPS):
     n = f'fx_step{k}'
     m.bone(n, (x, y, .02), (x, y, .12), 'root')
@@ -653,7 +654,7 @@ for k, (x, y) in enumerate(STEPS):
         m.add(hoop(R, w, SP(t + .15 * k), 1, 48, 3).rot(90, 0, 0).move(x, y, .025), n)
 
 # the great jaw: the monster's own skull and jaw in light, 2.1 times as large
-BIG, TGT = 2.05, V(0, -4.75, 1.35)
+BIG, TGT = 2.05, V(0, -3.85, 1.35)
 HNG = TGT + V(0, 1.55, .10)
 rest = V(0, -1.42, 2.88)
 grow = lambda p: (np.asarray(p, float) - rest) * BIG + HNG
@@ -791,8 +792,26 @@ def limb(names, dy, dz, body=(0, 0), pitch=0.0, about=(0, 0)):
 
 leg = lambda q: (f'leg1.{q}', f'leg2.{q}', f'foot.{q}')
 low, hc = (0, -.10), tuple(m.bones['hips'][0][1:])
-m.stance({'hips': dict(loc=(0, 0, -.10), rot=(2, 0, 0)), 'neck1': (6, 0, 0), 'neck2': (6, 0, 0), 'head': (-6, 0, 0), 'jaw': (13, 0, 0),
-          **limb(leg('L'), -.32, 0, low, 2, hc), **limb(leg('R'), .26, 0, low, 2, hc), **both('arm1', 0, 0, 0)})
+# it carries its head high: the chest is lifted, the neck stands up, the tail sweeps up behind
+LIFT = {'hips': -17, 'spine': -4, 'chest': -5, 'neck1': -5, 'neck2': 3, 'head': 25, **dict(zip(tail, (24, 10, 11, 12, 13, 10)))}
+low = (0, -.03)
+m.stance({'hips': dict(loc=(0, 0, -.03), rot=(2 + LIFT['hips'], 0, 0)), 'spine': (LIFT['spine'], 0, 0), 'chest': (LIFT['chest'], 0, 0), 'neck1': (6 + LIFT['neck1'], 0, 0), 'neck2': (6 + LIFT['neck2'], 0, 0),
+          'head': (-6 + LIFT['head'], 0, 0), 'jaw': (13, 0, 0), **{b: (LIFT[b], 0, 0) for b in tail},
+          **limb(leg('L'), -.32, 0, low, 2 + LIFT['hips'], hc), **limb(leg('R'), .26, 0, low, 2 + LIFT['hips'], hc), **both('arm1', 4, 0, 0)})
+
+
+def level(q, k=1.0, only=None):
+    """A pose with the proud lift taken back by k: 1 = the back is level, as in a charge, a bite or behind the wall."""
+    q = dict(q)
+    for b, a in LIFT.items():
+        if only and b not in only:
+            continue
+        v = q.get(b, (0, 0, 0))
+        if isinstance(v, dict):
+            t = v.get('rot', (0, 0, 0)); q[b] = {**v, 'rot': (t[0] - a * k, t[1], t[2])}
+        else:
+            q[b] = (v[0] - a * k, v[1], v[2])
+    return q
 for q in 'LR':
     m.ik('foot.' + q, leg(q))
 
@@ -833,27 +852,27 @@ keys = {22: {'hips': dict(loc=(0, 0, -.035)), 'chest': (1.5, 0, 0), 'neck1': (2,
 flare(keys, 20, 1.16, 1.5, 2, 8)
 clip('idle', 90, keys, lambda f: (0, .1, 2.1), wave=sway(6), loop=True)
 
-D = -1.85
+D = -.95
 roar = {'hips': dict(loc=(0, .10, -.06), rot=(-9, 0, 0)), 'spine': (-4, 0, 0), 'chest': (-7, 0, 0), 'neck1': (-10, 0, 0), 'neck2': (-4, 0, 0), 'head': (12, 0, 0),
         'jaw': (32, 0, 0), **both('arm1', -30, 0, -14), **curl(-10, -4, 0, 4, 6, 8)}
 keys = {7: {'hips': dict(loc=(0, .16, -.20), rot=(9, 0, 0)), 'chest': (6, 0, 0), 'neck1': (14, 0, 0), 'neck2': (8, 0, 0), 'head': (-14, 0, 0), 'jaw': (-10, 0, 0),
             **both('arm1', 16, 0, 0), **curl(8, 6, 4, 2, 0, 0)},
         13: {**roar, 'head': (6, 0, 0)}, 17: {**roar, 'head': (10, 0, 5)}, 21: {**roar, 'head': (10, 0, -5)}, 24: roar,
-        28: {'hips': dict(loc=(0, -.42, -.20), rot=(10, 0, -5)), 'spine': (2, 0, 2), 'chest': (4, 0, 4), 'neck1': (12, 0, 0), 'neck2': (6, 0, 0), 'head': (-16, 0, 0),
+        28: {'hips': dict(loc=(0, -.20, -.20), rot=(10, 0, -5)), 'spine': (2, 0, 2), 'chest': (4, 0, 4), 'neck1': (12, 0, 0), 'neck2': (6, 0, 0), 'head': (-16, 0, 0),
              'jaw': (6, 0, 0), **both('arm1', 10, 0, 0), **curl(4, 2, 0, 0, 0, 0)},
-        33: {'hips': dict(loc=(0, -1.05, -.12), rot=(10, 0, 5)), 'spine': (2, 0, -2), 'chest': (4, 0, -4), 'neck1': (10, 0, 0), 'neck2': (6, 0, 0), 'head': (-15, 0, 0),
+        33: {'hips': dict(loc=(0, -.38, -.12), rot=(10, 0, 5)), 'spine': (2, 0, -2), 'chest': (4, 0, -4), 'neck1': (10, 0, 0), 'neck2': (6, 0, 0), 'head': (-15, 0, 0),
              'jaw': (12, 0, 0), **curl(2, 2, 0, 0, 0, 0)},
-        38: {'hips': dict(loc=(0, -1.62, -.10), rot=(-4, 0, 0)), 'spine': (-3, 0, 0), 'chest': (-6, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-6, 0, 0), 'head': (4, 0, 0),
+        38: {'hips': dict(loc=(0, -.72, -.10), rot=(-4, 0, 0)), 'spine': (-3, 0, 0), 'chest': (-6, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-6, 0, 0), 'head': (4, 0, 0),
              'jaw': (38, 0, 0), **both('arm1', -20, 0, -10), **curl(-8, -4, -2, 0, 0, 0)},
-        43: {'hips': dict(loc=(0, -2.12, -.34), rot=(17, 0, 0)), 'spine': (6, 0, 0), 'chest': (8, 0, 0), 'neck1': (22, 0, 0), 'neck2': (6, 0, 0), 'head': (-26, 0, 0),
+        43: {'hips': dict(loc=(0, -1.22, -.36), rot=(17, 0, 0)), 'spine': (6, 0, 0), 'chest': (8, 0, 0), 'neck1': (22, 0, 0), 'neck2': (6, 0, 0), 'head': (-26, 0, 0),
              'jaw': (-9, 0, 0), **both('arm1', 24, 0, 0), **curl(14, 8, 4, 2, 0, 0)},
-        52: {'hips': dict(loc=(0, -2.06, -.32), rot=(16, 0, 0)), 'spine': (6, 0, 0), 'chest': (8, 0, 0), 'neck1': (20, 0, 0), 'neck2': (6, 0, 0), 'head': (-24, 0, 0),
+        52: {'hips': dict(loc=(0, -1.16, -.34), rot=(16, 0, 0)), 'spine': (6, 0, 0), 'chest': (8, 0, 0), 'neck1': (20, 0, 0), 'neck2': (6, 0, 0), 'head': (-24, 0, 0),
              'jaw': (-8, 0, 0), **both('arm1', 20, 0, 0), **curl(10, 6, 4, 2, 0, 0)},
         47: {'neck1': (21, 0, 7), 'head': (-24, 0, 9)},
-        62: {'hips': dict(loc=(0, -1.15, -.10), rot=(-3, 0, 4)), 'spine': (-1, 0, 0), 'chest': (-2, 0, 0), 'neck1': (2, 0, 0), 'neck2': (0, 0, 0), 'head': (-2, 0, 0), 'jaw': (4, 0, 0),
+        62: {'hips': dict(loc=(0, -.68, -.10), rot=(-3, 0, 4)), 'spine': (-1, 0, 0), 'chest': (-2, 0, 0), 'neck1': (2, 0, 0), 'neck2': (0, 0, 0), 'head': (-2, 0, 0), 'jaw': (4, 0, 0),
              **both('arm1', 0, 0, 0), **curl(-3, 0, 0, 0, 0, 0)},
-        70: {'hips': dict(loc=(0, -.38, -.09), rot=(-3, 0, -3)), 'neck1': (2, 0, 0), 'head': (-2, 0, 0)}}
-keys = {f: dict(q) for f, q in keys.items()}
+        70: {'hips': dict(loc=(0, -.27, -.09), rot=(-3, 0, -3)), 'neck1': (2, 0, 0), 'head': (-2, 0, 0)}}
+keys = {f: level(q, {7: .4, 28: .75, 33: .85, 38: .55, 43: .8, 47: .8, 52: .8, 62: .4}.get(f, 0), None if f != 47 else ('neck1', 'head')) for f, q in keys.items()}
 flare(keys, 10, 1.40, .8, 12, 8)
 fx = [dict(bone='fx_roar0', start=11, peak=16, hold=17, end=21, scale=1.15), dict(bone='fx_roar1', start=15, peak=21, hold=22, end=26, scale=1.15)]
 for k, f in enumerate((28, 33, 38)):
@@ -869,14 +888,15 @@ for n, d in bits:
     fx.append(dict(bone=n, start=43, peak=47, hold=49, end=55))
 feet = {'foot.R': {23: (0, 0, 0), 25: (0, D * .22, .34), 28: (0, D * .50, 0), 33: (0, D * .50, 0), 35: (0, D * .76, .36), 38: (0, D, 0), 58: (0, D, 0), 62: (0, D * .5, .30), 66: (0, 0, 0)},
         'foot.L': {28: (0, 0, 0), 30: (0, D * .5, .38), 33: (0, D, 0), 52: (0, D, 0), 55: (0, D * .78, .26), 58: (0, D * .55, 0), 66: (0, D * .55, 0), 70: (0, D * .25, .28), 74: (0, 0, 0)}}
-for q, fr in (('R', ((25, 34), (28, 0), (33, 0), (35, 34), (38, 0), (58, 0), (62, 26), (66, 0))), ('L', ((28, 0), (30, 36), (33, 0), (52, 0), (55, 24), (58, 0), (66, 0), (70, 26), (74, 0)))):
+for q, fr in (('R', ((23, 0), (25, 34), (28, 0), (33, 0), (35, 34), (38, 0), (58, 0), (62, 26), (66, 0))), ('L', ((28, 0), (30, 36), (33, 0), (52, 0), (55, 24), (58, 0), (66, 0), (70, 26), (74, 0)))):
     for f, a in fr:
         keys.setdefault(f, {})['toes.' + q] = (a, 0, 0)
-clip('attack', 80, keys, lambda f: (0, .1, 2.0) if f < 28 or f > 64 else (0, -1.7, 1.8), fx=fx, wave=sway(5, 2), hit=43, ik=feet)
+clip('attack', 80, keys, lambda f: (0, .1, 2.0) if f < 28 or f > 64 else (0, -.8, 1.8), fx=fx, wave=sway(5, 2), hit=43, ik=feet)
 
-guard = {'hips': dict(loc=(0, .22, -.24), rot=(5, 0, 0)), 'spine': (3, 0, 0), 'chest': (5, 0, 0), 'neck1': (16, 0, 0), 'neck2': (10, 0, 0), 'head': (-24, 0, 0), 'jaw': (-6, 0, 0),
+guard = {'hips': dict(loc=(0, .22, -.31), rot=(5, 0, 0)), 'spine': (3, 0, 0), 'chest': (5, 0, 0), 'neck1': (16, 0, 0), 'neck2': (10, 0, 0), 'head': (-24, 0, 0), 'jaw': (-6, 0, 0),
          **both('arm1', -26, 0, -10), **curl(*PLANT)}
-hitp = {**guard, 'hips': dict(loc=(0, .36, -.30), rot=(7, 0, 0)), 'jaw': (14, 0, 0), 'head': (-20, 0, 0)}
+guard = level(guard)
+hitp = {**guard, 'hips': dict(loc=(0, .36, -.37), rot=(7 - LIFT['hips'], 0, 0)), 'jaw': (14, 0, 0), 'head': (-20 - LIFT['head'], 0, 0)}
 keys = {5: {'hips': dict(loc=(0, .05, .02), rot=(-6, 0, 0)), 'neck1': (-6, 0, 0), 'head': (4, 0, 0), 'jaw': (14, 0, 0), **curl(10, 10, 8, 4, 0, 0)},
         11: dict(guard), 28: dict(guard), 31: dict(hitp), 40: dict(guard), 50: dict(guard)}
 fx = [dict(bone='fx_plant', start=9, peak=13, hold=15, end=20), dict(bone='fx_ripple', start=28, peak=33, hold=33, end=38, scale=1.3)]
@@ -911,13 +931,15 @@ def carry(keys, fx):
 
 # ---- summon: it lies in standby with every fin dark; the light runs from the skull to the tail, it heaves itself up, stamps and roars
 SUM = 64
-SLEEP = {'hips': dict(loc=(0, .16, -.62), rot=(10, 0, 0)), 'spine': (5, 0, 0), 'chest': (9, 0, 0), 'neck1': (26, 0, 0), 'neck2': (18, 0, 0), 'head': (-26, 0, 0), 'jaw': (-12, 0, 0),
+SLEEP = {'hips': dict(loc=(0, .16, -.69), rot=(10, 0, 0)), 'spine': (5, 0, 0), 'chest': (9, 0, 0), 'neck1': (26, 0, 0), 'neck2': (18, 0, 0), 'head': (-26, 0, 0), 'jaw': (-12, 0, 0),
          **both('arm1', 24, 0, 0), **curl(-6, -4, 2, 4, 4, 2)}
-keys = {0: SLEEP, 10: {**SLEEP, 'hips': dict(loc=(0, .16, -.65), rot=(11, 0, 0))}, 17: {**SLEEP, 'head': (-18, 0, 8), 'neck1': (22, 0, 5)},
+SLEEP = level(SLEEP)
+keys = {0: SLEEP, 10: {**SLEEP, 'hips': dict(loc=(0, .16, -.72), rot=(11 - LIFT['hips'], 0, 0))}, 17: {**SLEEP, 'head': (-18 - LIFT['head'], 0, 8), 'neck1': (22 - LIFT['neck1'], 0, 5)},
         28: {'hips': dict(loc=(0, .06, .02), rot=(-6, 0, 0)), 'spine': (-3, 0, 0), 'chest': (-4, 0, 0), 'neck1': (-2, 0, 0), 'neck2': (4, 0, 0), 'head': (-4, 0, 0), 'jaw': (-10, 0, 0), **both('arm1', 6, 0, 0),
              **curl(6, 6, 4, 2, 0, 0)},
         34: {'hips': dict(loc=(0, .02, -.22), rot=(7, 0, 0)), 'chest': (5, 0, 0), 'neck1': (13, 0, 0), 'neck2': (7, 0, 0), 'head': (-15, 0, 0), 'jaw': (-10, 0, 0), **both('arm1', 14, 0, 0), **curl(6, 4, 2, 0, 0, 0)},
         40: {**roar, 'head': (8, 0, 4)}, 45: {**roar, 'head': (9, 0, -6)}, 50: {**roar, 'head': (6, 0, 0), 'jaw': (24, 0, 0)}, SUM: {}}
+keys = {f: level(q, {28: .25, 34: .7}.get(f, 0)) for f, q in keys.items()}
 for i, (n, _, _) in enumerate(FINS):
     f = 6 + int(round(i * 1.35))
     for q, s in ((0, .03), (f, .03), (f + 5, 1.32), (f + 10, 1.0), (37 + i // 3, 1.0), (41 + i // 3, 1.34), (49 + i // 3, 1.28), (60, 1)):
@@ -926,7 +948,7 @@ fx = [dict(bone='fx_roar0', start=37, peak=42, hold=44, end=49, scale=1.1), dict
 PF = [m.bones['foot.' + q][0] for q in 'RL']
 for k, (f, i) in enumerate(((33, 0), (4, 1), (4, 0))):                  # squares of light: under both feet at the start, again where it stamps
     x, y = STEPS[k]
-    q = V(*PF[i]) + V(0, (.26 if i == 0 else -.32) - .12, 0)
+    q = V(*PF[i]) + V(0, (.26 if i == 0 else -.32) - .45, 0)
     for g_ in (f, f + 22):
         keys.setdefault(g_, {})[f'fx_step{k}'] = dict(loc=(q[0] - x, q[1] - y, 0))
     fx.append(dict(bone=f'fx_step{k}', start=f, peak=f + 5, hold=f + (6 if k == 0 else 16), end=f + (14 if k == 0 else 22), scale=1.5 if k == 0 else 1.0))
