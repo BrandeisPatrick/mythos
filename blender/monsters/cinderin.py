@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('cinderin', 'Cinderin, Ember Form', 'ember', H=2.3, build=dict(mix=1.0, wide=1.08, legs=1.13, jaw=.35, heads=8.2, arm=1.05), level=5, atk=2200, defense=1700, range='ranged',
          lore='He never carries arrows. He draws the string, thinks of every hearth that ever went cold, and lets one of them burn again.')

@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('galerin', 'Galerin, Swift Form', 'swift', H=2.15, level=5, atk=2300, defense=1500, reach=3.4,
          lore='The guards at the north gate swear that nobody passed. Then the banners turned, all at once, towards the south.')

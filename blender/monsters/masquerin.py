@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('masquerin', 'Masquerin, the One Who Changes', 'base', H=1.95, role='small', level=4, atk=1600, defense=1400, reach=2.6,
          build=dict(mix=.90, wide=1.04, legs=1.13, jaw=.3, heads=7.9, arm=1.04),

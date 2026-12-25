@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('alarin', 'Alarin, Wing Form', 'wing', H=2.3, build=dict(mix=.95, wide=1.04, legs=1.18, jaw=.3, heads=8.3, arm=1.04), level=6, atk=2400, defense=1900, reach=3.2,
          lore='The tower was burning and the stairs were gone. Those who jumped remember only a shadow with four edges, and that the ground came slowly.')

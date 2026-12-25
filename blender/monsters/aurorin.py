@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('aurorin', 'Aurorin, Final Form', 'final', H=3.5, level=8, atk=3000, defense=2500, reach=4.5,
          build=dict(mix=1.05, wide=1.14, legs=1.17, jaw=.4, heads=8.7, arm=1.06),
