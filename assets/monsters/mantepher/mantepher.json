@@ -1,0 +1,57 @@
+{
+  "slug": "mantepher",
+  "name": "Mantepher, Priest of the Two Crooks",
+  "deck": "Egypt",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Insect",
+  "level": 5,
+  "atk": 2100,
+  "defense": 2000,
+  "accent": "#ffc63a",
+  "range": "ranged",
+  "lore": "It has been praying since the third dynasty. Nobody knows what for, but the reeds bow when it is about to finish.",
+  "model": "mantepher.glb",
+  "art": "mantepher_art.png",
+  "tris": 26672,
+  "bones": 37,
+  "size": [
+    2.28,
+    3.56,
+    3.11
+  ],
+  "min": [
+    -1.14,
+    -1.76,
+    -0.02
+  ],
+  "max": [
+    1.14,
+    1.8,
+    3.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
