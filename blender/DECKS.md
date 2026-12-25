@@ -1,6 +1,6 @@
 # The deck book: one deck, one design idea
 
-**Newer than this file: `decks/_COOL.md` (cool, not creepy; two cover monsters for every deck) and `decks/_DUEL.md` (what makes a duel monster). They win where they differ.**
+**First read `decks/_JUDGE.md`: the owner's measured taste and the order for this round. Also newer than this file: `decks/_COOL.md` (cool, not creepy; two cover monsters for every deck) and `decks/_DUEL.md` (what makes a duel monster). They win where they differ.**
 
 Word of the project owner (25 December). It stands above BRIEFS.md wherever the two differ.
 

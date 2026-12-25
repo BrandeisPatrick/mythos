@@ -363,7 +363,7 @@ def horn_parts(k, kind, thin=1.):
     r = np.interp(np.linspace(0, 1, n), (0, .15, .32, .45, .72, 1), (.012, .036, .050, .056, .042, .0))
     if kind in ('ring', 'back'):
         r[-3:] = (.048, .040, .034)
-    if kind == 'loop':
+    if kind == 'eight':
         r[-1] = 0
     rr = np.stack([r * 1.25, r * .85], 1) * thin                               # broad and flat, with an edge
     if kind == 'ribbon':

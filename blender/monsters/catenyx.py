@@ -39,11 +39,14 @@ base = skin(r2, L2, turns=1, phase=0, half=2.2, every=0.25, around=6)     # the 
 m.along(sweep(w2, r2, 0, L2, 170, 22, nose=.06, tail=.04).brush(base), 'b')
 P, F = w1.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, crest='link')
+m.put_head(P, F, 'body', K, wears='link')
+lames(m, w1, r1, .12, 3, .27, size=.8)
+seam(m, w1, r1, L1, 1.5, PI, 1.0, .75)
+seam(m, w2, r2, L2, 1, 0, 2.2, .3, name='b')
 pair_fins(m, w1, .40, .66, r, name='fin')
 blade(m, w2, L2 - .08, .78, 'b')
 
-m.stance({'jaw': (8, 0, 0)})
+m.stance({'jaw': (0, 0, 0)})
 A1, A2 = m.spines['s'][1], m.spines['b'][1]
 FREE = smoothstep(A2, TAU * R - .1, L2)
 
@@ -68,7 +71,7 @@ def idle(f, L=96):
     k = pose(x, .09 * math.sin(TAU * x))
     k['link'] = dict(rot=spin(NB, 13 * math.sin(TAU * x + .9)), loc=tuple(EN * .03 * math.sin(TAU * x)))
     k['body'] = dict(loc=(0, 0, .055 * math.sin(TAU * x - .7)))
-    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
     return k | both('fin', 0, 11 * math.sin(TAU * x - .5), 0) | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 14 * math.sin(TAU * x - 1.4))}
 
 
