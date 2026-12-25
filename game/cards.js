@@ -48,7 +48,7 @@ export function createCards(loader, { small = false } = {}) {
             shine = pow(max(dot(normal, normalize(directionalLights[0].direction + V)), 0.), 48.);
           #endif
           float band = pow(.5 + .5 * sin(R.x * 6. + R.z * 4. + vMapUv.y * 3.), 3.);
-          outgoingLight += diffuseColor.rgb * gold * (.4 * band + 1.1 * shine) + vec3(1., .97, .9) * shine * .14;
+          outgoingLight += diffuseColor.rgb * gold * (.4 * band + 1.1 * shine) + vec3(1., .97, .9) * shine * .07;
           vec2 c = (vMapUv - vec2(.5, .44)) * vec2(1., 1.46); float a = atan(c.y, c.x + 1e-5) / 6.2832, ray = smoothstep(.12, .4, abs(fract(a * 64.) - .5)), hue = a * 3. + dot(R.xz, vec2(1.6, 1.2)) + length(c) * .5;
           vec3 rain = .5 + .5 * cos(6.2832 * (hue + vec3(0., .33, .67))); outgoingLight = mix(outgoingLight, outgoingLight * (.62 + .72 * rain) + rain * (.02 + .16 * band + .4 * shine), foil * (.25 + .5 * ray)); }
           #include <opaque_fragment>`);

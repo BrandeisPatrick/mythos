@@ -57,7 +57,7 @@
 }
 /* A printed card: a Blender model of paper, enamel and metal, photographed (blender/press.py); print.js lays name, picture, stones, text and values on it.
    --w: how wide it is; --q: a unit of the model; --px, --py, --tilt: how it is turned just now (look.js) */
-.card{--q:calc(var(--w)/5.9);--ic:currentColor;position:relative;width:var(--w);aspect-ratio:59/86;color:#1d2030;text-align:left;font-family:var(--text);line-height:1;border-radius:calc(var(--q)*.3);container:card/inline-size;isolation:isolate;
+.card{--q:calc(var(--w)/5.9);background:#efe8d8;--ic:currentColor;position:relative;width:var(--w);aspect-ratio:59/86;color:#1d2030;text-align:left;font-family:var(--text);line-height:1;border-radius:calc(var(--q)*.3);container:card/inline-size;isolation:isolate;
   box-shadow:var(--ring,0 0 #0000),0 0 0 .5px #6a624f66,calc(var(--px,0)*var(--q)*-.05) calc(var(--q)*.035 + var(--py,0)*var(--q)*-.04) 0 #d9d0bb,calc(var(--px,0)*var(--q)*-.1) calc(var(--q)*.07 + var(--py,0)*var(--q)*-.08) 0 #b9ae96,0 calc(var(--q)*.1) calc(var(--q)*.12) rgb(14 18 40/.42),var(--cast,0 calc(var(--q)*.3) calc(var(--q)*.7) rgb(14 18 40/.28))}/* the thickness of the board, then the shadow close to it and the one far off */
 .card>*{position:absolute;margin:0;box-sizing:border-box}.card u{text-decoration:none}.card .frame{inset:0;background-size:100% 100%}
 .card .win{overflow:hidden;background:#20243a 50% 62%/cover no-repeat;background-position:calc(50% + var(--px,0)*24%) calc(62% + var(--py,0)*18%)}.card .win>*{position:absolute}

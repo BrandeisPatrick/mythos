@@ -39,18 +39,18 @@ export function figure(near, iw, ih, kind, small) {
 }
 
 // How large the name and the sentence may be, in units of the card.
-export const nameSize = (name, kind, small) => { const b = place(kind, small).name, wide = b[2] - b[0], two = small && name.length > 13; return two ? Math.min(0.46, (wide * 1.75) / Math.max(...split(name).map((q) => q.length))) : Math.min(small ? 0.66 : 0.52, (wide * 1.72) / name.length); };
+export const nameSize = (name, kind, small) => { const b = place(kind, small).name, wide = b[2] - b[0], two = small && name.length > 13; return two ? Math.min(0.46, (wide * 1.75) / Math.max(...split(name).map((q) => q.length))) : Math.min(small ? 0.66 : 0.52, (wide * 1.66) / name.length); };
 export const split = (name) => { if (name.length <= 13) return [name]; const w = name.split(' '); let best = [name], d = 99; for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(...l.map((q) => q.length)); if (m < d) { d = m; best = l; } } return best; };
 export const textSize = (text, kind) => { const b = place(kind, false).text, w = b[2] - b[0] - 0.42, h = b[3] - b[1] - 0.26; let f = beast(kind) ? 0.32 : 0.36; while (f > 0.2 && Math.ceil((text.length * 0.485 * f * 1.12) / w) * 1.17 * f > h) f -= 0.005; return f; };
 
 // The same places as a style sheet: percent of the card for every part, twice, for reading and for the hand.
 const PART = { head: '.head', name: '.name', sign: '.elt', win: '.win', band: '.band', text: ':is(.fx,.say)', nums: '.nums', foot: '.foot' }, pc = (x) => `${+(x * 100).toFixed(2)}%`;
-const box = ([l, b, r, t]) => `left:${pc((l + W / 2) / W)};top:${pc((H / 2 - t) / H)};width:${pc((r - l) / W)};height:${pc((t - b) / H)}`, round = ([x, y, r]) => box([x - r, y - r, x + r, y + r]);
+const box = ([l, b, r, t]) => `left:${pc((l + W / 2) / W)};top:${pc((H / 2 - t) / H)};width:${pc((r - l) / W)};height:${pc((t - b) / H)}`, wide = ([l, b, r, t], d) => [l - d, b - d, r + d, t + d], round = ([x, y, r]) => box([x - r, y - r, x + r, y + r]);
 function rules(small) {
   const by = new Map(), add = (css, sel) => { if (!by.has(css)) by.set(css, []); by.get(css).push(sel); };
   for (const k of Object.keys(PLACE)) {
     const b = place(k, small); add(`background-image:url(${new URL(file(k, small), document.baseURI)})`, `.card.${k} .frame`);
-    for (const [n, sel] of Object.entries(PART)) if (b[n]) add(n === 'sign' ? round(b[n]) : box(n === 'win' ? [b[n][0] - 0.06, b[n][1] - 0.06, b[n][2] + 0.06, b[n][3] + 0.06] : b[n]), `.card.${k} ${sel}`);
+    for (const [n, sel] of Object.entries(PART)) if (b[n]) add(n === 'sign' ? round(b[n]) : box(n === 'win' || n === 'band' ? wide(b[n], n === 'win' ? 0.06 : 0.03) : b[n]), `.card.${k} ${sel}`);
     if (beast(k) && rich(k)) add(box(stage(k, small)), `.card.${k} .step`);
   }
   for (let n = 1; n < 10; n++) stones(n, 'effect', small).forEach((s, i) => add(round(s), `.card.lv${n} .st${i}`));
