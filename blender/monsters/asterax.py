@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from myth import *
 
-m = Statue('asterax', 'Asterax, Keeper of the Winding House', tris=45000, H=2.42, build=dict(BUILD['big'], wide=1.30, heads=6.9, arm=1.12), role='medium', attribute='EARTH', type='Beast-Warrior', level=6, atk=2500, defense=1900,
+m = Statue('asterax', 'Asterax, Keeper of the Winding House', tris=36000, H=2.42, build=dict(BUILD['big'], wide=1.30, heads=6.9, arm=1.12), role='medium', attribute='EARTH', type='Beast-Warrior', level=6, atk=2500, defense=1900,
            accent='#ffb52e', range='melee', reach=4.0,
            lore='They built him a house with nine hundred corners so that he would never find the door. He found it on the first evening, looked out, did not think much of the world, and went back in to sharpen something.')
 U, P, HC = m.U, m.P, m.HC
