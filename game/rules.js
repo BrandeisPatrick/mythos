@@ -138,6 +138,11 @@ export const STYLES = {
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
     sign: { n: 300, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 300 more ATK for each of your fallen forms.' },
     mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 1, equip: 1, draw: 1, mend: 3, deny: 1, hush: 1, bolt: 2, mirror: 1, dusk: 2, gale: 1, pit: 1, burn: 1, revive: 1 } },
+  Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may swap a card from your hand for an ingredient that a sandwich of yours still lacks.',
+    win: 'Gather the ingredients and serve bigger and bigger sandwiches.', weak: 'The first turns: every ingredient alone is small.',
+    make: { name: 'Stack It High', text: 'Stack the right ingredients from your field and hand into a sandwich.' },
+    sign: { name: 'Order Up!', text: 'Make a sandwich, even if one ingredient is missing.' },
+    mix: [15, 0, 0], spells: { make: 3, sign: 3, field: 1, draw: 2, mend: 1, mirror: 1, dusk: 1, pit: 1, hush: 1, bolt: 1 } },
 };
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
@@ -207,6 +212,7 @@ const SIGN = {
     const l = d.rookie(), [c] = l.splice(l.findIndex((x) => d.novice(x)), 1), by = n * d.me.grave.filter((x) => x.type === 'monster' && d.info(x).role === 'form').length, e = d.rise(d.player, c, 'atk', l === d.me.grave ? 'grave' : l === d.me.deck ? 'deck' : 'hand'), h = d.me.field[e.z]; delete h.late; grown(h, by);
     return [e, ...(by ? [{ e: 'boost', p: d.player, by, z: e.z }] : [])];
   } },
+  Kitchen: { lack: 1 }, // it brings a card from beside the deck, see makes(): so many parts may be missing
   Norse: { ok: (d) => d.side.some((s) => s.field.some(Boolean)), run: (d) => d.raze([1 - d.player, d.player].flatMap((p) => [0, 1, 2, 3, 4].filter((q) => d.side[p].field[q]).map((q) => [p, q]))) },
 };
 // Powers that add to the ATK of a deck's own monsters as long as they work. z: the zone of the monster, or the one it would come to.
@@ -326,10 +332,10 @@ export class Duel {
   // The free zone somebody comes to by itself: the middle first; those who fight side by side close up.
   free(p) { const l = [2, 1, 3, 0, 4].filter((q) => !this.side[p].field[q]); return this.side[p].style === 'Topology' ? l.sort((a, b) => this.beside(p, b) - this.beside(p, a))[0] : l[0]; }
   // The card that p misses least, from the hand.
-  worst(p) {
+  worst(p, ok = () => true) {
     const s = this.side[p], big = s.hand.filter((c) => c.type === 'monster' && this.tier(c)).length, room = s.field.filter(Boolean).length;
-    const worth = (c, i) => { const again = s.hand.findIndex((x) => (x.slug ?? x.kind) === (c.slug ?? c.kind)) < i ? 15 : 0; return (c.type === 'monster' ? this.info(c).atk / 60 + (this.tier(c) ? (room ? 12 : 0) - 9 * (big - 1) : 0) : c.kind === 'way' ? (this.on(p) ? 0 : 90) : c.kind === 'field' ? (s.ground ? 2 : 45) : { sign: 50, draw: 60, mend: 25, burn: 35 }[c.kind] ?? 42) - again; };
-    return s.hand.reduce((b, c, i) => (b < 0 || worth(c, i) < worth(s.hand[b], b) ? i : b), -1);
+    const worth = (c, i) => { const again = s.hand.findIndex((x) => (x.slug ?? x.kind) === (c.slug ?? c.kind)) < i ? 15 : 0; return (c.kind === 'make' ? 55 : c.type === 'monster' && s.style === 'Kitchen' ? 48 : c.type === 'monster' ? this.info(c).atk / 60 + (this.tier(c) ? (room ? 12 : 0) - 9 * (big - 1) : 0) : c.kind === 'way' ? (this.on(p) ? 0 : 90) : c.kind === 'field' ? (s.ground ? 2 : 45) : { sign: 50, draw: 60, mend: 25, burn: 35 }[c.kind] ?? 42) - again; };
+    return s.hand.reduce((b, c, i) => (ok(c) && (b < 0 || worth(c, i) < worth(s.hand[b], b)) ? i : b), -1);
   }
   // A card from the hand is given for something, or put away: this one, or the one that is missed least.
   pay(p, id) { const s = this.side[p], i = id === undefined ? this.worst(p) : s.hand.findIndex((c) => c.id === id), [card] = s.hand.splice(i, 1); s.grave.push(card); return { e: 'drop', p, card, own: true }; }
@@ -379,7 +385,7 @@ export class Duel {
 
   // ---- the same duel on two screens: plain data in, and a short sum of the whole state to compare
   // One move of the player whose turn it is: { a: 'summon', id, hidden, tributes, to (the zone, if chosen) } | { a: 'play', id, z, at (see marks), as (what a spell brings from beside the deck, see makes) } | { a: 'attack', z, t }
-  // | { a: 'turn', z } | { a: 'set', id } | { a: 'fuse', id, tributes, to } | { a: 'power', z, at, and what is given for it: id a card, tributes a monster } | { a: 'pull', t (the puppet deck turns this rival monster) } | { a: 'finish', ids (put away, if there are too many) },
+  // | { a: 'turn', z } | { a: 'set', id } | { a: 'fuse', id, tributes, to } | { a: 'power', z, at, and what is given for it: id a card, tributes a monster } | { a: 'pull', t (the puppet deck turns this rival monster) } | { a: 'trade', id, as (the kitchen gives this card for an ingredient of that sandwich) } | { a: 'finish', ids (put away, if there are too many) },
   // and { a: 'answer', z, id (the card given for it) } of the player who is asked. With p, the move is refused unless it is that player's turn. A bad move throws and changes nothing.
   do({ a, p, id, z, t, at, as, ids, hidden, tributes, to } = {}) {
     const zone = (q) => Number.isInteger(q) && q >= 0 && q < RULES.zones;
@@ -394,6 +400,7 @@ export class Duel {
     if (a === 'power') { const g = tributes ?? []; this.need(zone(z) && Array.isArray(g) && g.every(zone), 'There is no such zone.'); return this.start(z, { id, give: g[0], at: at ?? undefined }); }
     if (a === 'attack') { this.need(zone(z) && (t === undefined || t === null || zone(t)), 'There is no such zone.'); return this.attack(z, t ?? null); }
     if (a === 'pull') { this.need(zone(t), 'There is no such zone.'); return this.pull(t); }
+    if (a === 'trade') return this.trade(id, as);
     if (a === 'turn') { this.need(zone(z), 'There is no such zone.'); return this.turnTo(z); }
     this.need(a === 'finish' && (ids === undefined || Array.isArray(ids)), 'Unknown move.');
     return this.finish(ids);
@@ -450,6 +457,13 @@ export class Duel {
     const to = l.find((x) => x.z !== undefined)?.z ?? this.free(n); for (const x of l) out.push(x.z === undefined ? this.pay(n, x.id) : this.destroy(n, x.z, 'fuse'));
     p.field[to] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late };
     return [...out, { e: 'summon', p: n, z: to, hidden: false, slug: card.slug, fuse: true }, ...this.moment({ when: 'summon', z: to })];
+  }
+  // The exchange of the kitchen, once a turn: a card of the hand that this sandwich does not need goes, and the first ingredient it lacks comes from the deck.
+  wanted(card) { const l = this.info(card).role === 'recipe' ? this.parts(card) : []; return this.info(card).needs?.find((slug, i) => !l[i] && this.me.deck.some((c) => c.slug === slug)); }
+  spare(card) { return !this.is(this.player, 'Kitchen') || this.me.pulled || this.winner !== null || !this.wanted(card) ? [] : this.me.hand.filter((c) => !this.parts(card).some((x) => x?.id === c.id)); } // the cards that may go for it
+  trade(id, as) {
+    const p = this.me, n = this.player, card = p.extra.find((c) => c.id === as); this.need(card && this.spare(card).some((c) => c.id === id), 'You cannot swap that now.');
+    const slug = this.wanted(card), [got] = p.deck.splice(p.deck.findIndex((c) => c.slug === slug), 1); p.pulled = true; const gone = this.pay(n, id); p.hand.push(got); return [{ e: 'style', p: n }, gone, { e: 'draw', p: n, card: got }];
   }
   novice(c) { return c.type === 'monster' && !this.info(c).extra; } // the plain hero
   rookie() { const { grave, deck, hand } = this.me; return [grave, ...(deck.length > 1 ? [deck] : []), hand].find((l) => l.some((c) => this.novice(c))); } // where the next one waits
@@ -804,6 +818,12 @@ function stand(d, first) {
   const T = Math.max(0, ...c.side[q].field.filter((m) => m && !m.hidden).map((m) => c.atk(q, m))), sum = (x) => c.side[x].field.reduce((n, m) => n + (m ? dear(c, x, m) : 0), c.side[x].life / 1000);
   const risk = c.side[p].field.reduce((n, m) => n + (m && c.power(p, m) < T ? 0.4 * dear(c, p, m) + (m.pos === 'atk' ? (T - c.atk(p, m)) / 1500 : 0) : 0), 0); return sum(p) - sum(q) - risk + 0.6 * c.side[p].hand.length;
 }
+// The exchange that brings the computer closer to a sandwich, better than what it can serve already: { id, as }, or null.
+function errand(d, spells) {
+  const me = d.me, lack = (c) => d.parts(c).filter((x) => !x).length, may = Math.max(-1, ...spells.map((c) => (c.kind === 'sign' ? 1 : 0))), now = Math.max(0, ...spells.flatMap((c) => d.makes(c.kind)).map((c) => d.info(c).atk));
+  const list = me.extra.filter((c) => d.info(c).needs).map((c) => { const n = lack(c) - 1, i = me.hand[d.worst(d.player, (x) => d.spare(c).includes(x) && !(spells.length === 1 && spells[0] === x))]; return { c, i, up: d.info(c).atk / 1000 - (n <= may ? 0 : 1.5 * (n - Math.max(0, may))), n }; }).filter((x) => x.i && (x.n <= may ? d.info(x.c).atk > now : !now)), o = top(list, (x) => x.up);
+  return o ? { id: o.i.id, as: o.c.id } : null;
+}
 function bring(d, c, least = 0.2) {
   const now = stand(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z }))); for (const o of l) o.up = stand(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now;
   const o = top(l, (y) => y.up); return o && o.up > least ? o : null;
@@ -972,7 +992,10 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     }
     // A set monster turns over when that strikes something: the ambush deck's own, or one with an effect for it.
     const strikes = way === 'Shadow' && d.top(q, d.n(p)) >= 0, trick = (slug) => { const f = EFFECTS[slug]; return f?.when === 'flip' && (f.deed === 'kill' ? d.top(q, f.n) >= 0 : f.deed === 'return' ? seen.length > 0 : true); };
-    const change = [...(has('make') ? [has('make')] : []), ...(d.brings('sign') && has('sign') ? [has('sign')] : [])]; for (const c of change) { const o = bring(d, c, c.kind === 'sign' ? 0.6 : 0.2); if (o) return () => d.play(c.id, o.z, undefined, o.x.id); }
+    // What a spell brings from beside the deck; the kitchen first swaps a card when that leads to something better.
+    const change = [has('make'), d.brings('sign') ? has('sign') : null].filter(Boolean), go = way === 'Kitchen' && knows('power') ? errand(d, change) : null, swap = go && (() => d.trade(go.id, go.as)); if (swap && change.length) return swap;
+    for (const c of change) { const o = bring(d, c, c.kind === 'sign' ? 0.6 : 0.2); if (o) return () => d.play(c.id, o.z, undefined, o.x.id); }
+    if (swap) return swap;
     const pick = () => {
       const can = me.hand.filter((c) => d.canSummon(c) && worthy(c)), free = can.filter((c) => !d.cost(c));
       // Holding a two-tribute monster with one body on the field: bring a second body first, then the giant.
