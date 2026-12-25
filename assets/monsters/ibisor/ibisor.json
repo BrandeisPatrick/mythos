@@ -1,0 +1,57 @@
+{
+  "slug": "ibisor",
+  "name": "Ibisor, Scribe of the Last Hour",
+  "deck": "Egypt",
+  "role": "medium",
+  "attribute": "LIGHT",
+  "type": "Spellcaster",
+  "level": 5,
+  "atk": 2000,
+  "defense": 2200,
+  "accent": "#ffe08a",
+  "range": "ranged",
+  "lore": "Whatever he writes has happened. He is careful with his spelling, and he has never lent anybody the pen.",
+  "model": "ibisor.glb",
+  "art": "ibisor_art.png",
+  "tris": 34436,
+  "bones": 58,
+  "size": [
+    1.47,
+    1.32,
+    2.59
+  ],
+  "min": [
+    -0.75,
+    -0.68,
+    0.0
+  ],
+  "max": [
+    0.72,
+    0.63,
+    2.59
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

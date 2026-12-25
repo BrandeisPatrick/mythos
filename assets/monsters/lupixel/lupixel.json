@@ -1,0 +1,57 @@
+{
+  "slug": "lupixel",
+  "name": "Lupixel, Runner of the Side-Scroll",
+  "deck": "Pixel",
+  "accent": "#ffd23a",
+  "attribute": "WIND",
+  "type": "Arcade Beast",
+  "level": 5,
+  "atk": 2300,
+  "defense": 1500,
+  "range": "melee",
+  "reach": 3.9,
+  "lore": "It has run from left to right since the first evening, and the world has always been drawn just ahead of its paws. Once it turned round. Nothing was there but the way it had come.",
+  "model": "lupixel.glb",
+  "art": "lupixel_art.png",
+  "tris": 16581,
+  "bones": 60,
+  "size": [
+    1.1,
+    5.39,
+    3.1
+  ],
+  "min": [
+    -0.55,
+    -2.35,
+    -0.0
+  ],
+  "max": [
+    0.55,
+    3.04,
+    3.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.533,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.233
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

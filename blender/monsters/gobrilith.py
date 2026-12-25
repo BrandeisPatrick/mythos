@@ -1,0 +1,84 @@
+"""Gobrilith, Catapult of the Dark Slope: the goblin shark. A flat shovel of a snout, skin so thin that the blood shows rosy through it, and jaws that leave the face to fetch their prey."""
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
+from shark import *
+
+ROSE, PALE = '#f59aa8', '#ffe3e4'
+hull = Hull([(-1.72, 1.20, .10, .022, .020, 2.6), (-1.45, 1.175, .165, .042, .032, 2.5), (-1.18, 1.14, .195, .080, .055, 2.3), (-.96, 1.11, .20, .135, .10, 2.1), (-.70, 1.08, .235, .19, .17, 2),
+             (-.32, 1.06, .285, .245, .24, 2.05), (.08, 1.06, .275, .235, .24, 2), (.5, 1.07, .205, .19, .17, 2), (.95, 1.09, .125, .125, .10, 2), (1.45, 1.12, .06, .07, .055, 2)], nose=.20)
+m = Shark('gobrilith', 'Gobrilith, Catapult of the Dark Slope', hull, [-.56, -.24, .08, .42, .76, 1.08, 1.45], jaw=dict(y0=-1.12, y1=-.74, w=.165, fade=.6), fore=(-1.12,),
+          type='Goblin Shark', level=4, atk=1600, defense=1500, accent='#ff6a3a', range='melee', reach=3.6,
+          lore='Fishermen measured how near one may come to it. The figure has been corrected twice, both times by their widows.')
+m.style = dict(yaw=5, tail=11, curve=15, droop=-2.5, lag=.6, gape=17, fins=dict(pec1=1.2, pec2=1.6))
+
+
+def blood(t, back):
+    """The rosy glow of the thin skin: on the snout, around the jaws and the gills, and in broad branches along the flank."""
+    y, v = t.y, t.x
+    g = np.maximum(smoothstep(-y, 1.02, 1.36) * (1 - .55 * smoothstep(v, .5, .95)), .8 * np.exp(-((y + .50) / .20) ** 2) * smoothstep(-v, -.45, .15))
+    t.paint(ROSE, g * .92 * back)
+    t.light(.35, np.exp(-((np.abs(t.wx) - .085) / .03) ** 2) * smoothstep(-y, 1.15, 1.3) * back, '#ffe9e6')
+    q = np.zeros(len(y), np.float32)
+    for i in range(5):              # vessels: they leave the side line and lean back
+        c = -.18 + i * .27
+        u = np.clip((v + .10) / .62, 0, 1)
+        d = np.abs(y - c - .20 * u - .025 * np.sin(u * 7 + i)) - .014 * (1 - .7 * u)
+        q = np.maximum(q, t.soft(-d, .006) * (v > -.10) * (v < .52))
+    t.paint('#e8788e', q * .75 * back).raise_(.003, q * back)
+    p, k = t.spots(.075, .008, 4, on='w', vary=.6)
+    t.shade(.55, p * (k > .3) * smoothstep(-y, 1.0, 1.15), '#8a2348')
+
+
+skin = coat(line=lambda y: -.10 + .05 * np.sin(y * 5), wobble=.07, every=.2, low='#8fb0ee', belly=PALE, pattern=blood, gill=dict(y=-.50, step=.046, low=-.46, high=.30, width=.017),
+            mark=dict(at=(0, -.22), size=.28), seam=(-.2, 1.35, .20), eyes=(.185, -.90, 1.17, .034), nose=(-1.06, -.35, .04))
+m.body(skin, fine=.028, coarse=.052, cols=56, up=.07, down=.05, head=-.45, inset=.032)
+m.gums(.015, colour='#e8607a')
+m.teeth((15, 14), (.085, .080), wide=.34, thick=.30, lean=.35, hook=.45)
+m.eye(-.90, .42, .036, brow=20, sink=.70)
+
+pec = m.finbones('pec', [(.23, -.14, .98), (.48, .02, .90), (.68, .16, .86)], 'chest')
+rosy = lambda t, e: t.paint(ROSE, smoothstep(t.x + .25 * t.y, .62, 1.0) * .8)
+paddle = dict(top='#3f78d2', dark=BLUE, rays=1, pattern=rosy)
+m.fin('pec', [(.18, -.22, 1.00), (.40, -.14, .94), (.62, .00, .89), (.73, .15, .87)], [(.18, .14, 1.0), (.34, .24, .95), (.52, .29, .90), (.67, .28, .87)], .06, finish_fin(under=PALE, tip=CORAL, tip_at=.86, **paddle), pec, mirror=True)
+d1 = m.finbones('dors', [(0, .16, 1.27), (0, .30, 1.44)], 'chest', '')
+m.fin('dors', [(0, -.02, 1.27), (0, .12, 1.43), (0, .27, 1.53)], [(0, .34, 1.24), (0, .34, 1.36), (0, .38, 1.50)], .055, finish_fin(tip=CORAL, tip_at=.74, **paddle), d1)
+m.fin('dors2', [(0, .66, 1.22), (0, .77, 1.34), (0, .89, 1.42)], [(0, .95, 1.18), (0, .93, 1.27), (0, .97, 1.40)], .045, finish_fin(tip=CORAL, tip_at=.74, **paddle))
+m.fin('pelv', [(.09, .46, .95), (.24, .56, .87), (.31, .68, .83)], [(.07, .74, .98), (.19, .74, .89), (.29, .77, .83)], .04, finish_fin(under=PALE, **paddle), mirror=True)
+fl = [m.bone('flukeU', (0, 1.38, 1.14), (0, 1.86, 1.34), m.tail[-1]), m.bone('flukeL', (0, 1.38, 1.08), (0, 1.55, .98), m.tail[-1])]
+m.fin('fluke', [(0, 1.50, .90), (0, 1.36, .98), (0, 1.22, 1.08), (0, 1.40, 1.22), (0, 1.74, 1.38), (0, 2.14, 1.50)], [(0, 1.58, .90), (0, 1.60, .99), (0, 1.66, 1.06), (0, 1.80, 1.13), (0, 2.00, 1.24), (0, 2.20, 1.43)],
+      .07, finish_fin(both_ends=True, tip=CORAL, tip_at=.86, **paddle), fl, both_ends=True, spread=.38)
+m.style['soft'] = [('flukeU', 4.2, 13), ('flukeL', 4.0, 6)]
+m.style['hold'] = {'head': (-4, 0, 0), 'snout1': (-3, 0, 0)}
+
+pool(m, .85)
+m.bone('fx_bite', (0, -2.85, 1.3), (0, -2.85, 1.6), 'root')
+for q in (1, -1):
+    m.add(crescent(.48, .74, 25, 155, seg=28).scale(1, 1, q).rot(14 * q, 0, 0).move(0, -2.85, 1.3), 'fx_bite')
+m.bone('fx_ring', (0, -2.4, 1.1), (0, -2.4, 1.4), 'root')
+m.add(hoop(.42, .10, .10, waves=5, amp=.02, seg=44).rot(90, 0, 0).move(0, -2.4, 1.24), 'fx_ring')
+m.bone('fx_splash', (0, -2.95, 1.3), (0, -2.95, 1.6), 'root')
+m.add(drops(12, .6, (.018, .042), 5, shape=lambda r: (lambda a: A(math.cos(a) * r.uniform(.3, .8), r.uniform(-.4, .1), math.sin(a) * r.uniform(.3, .8)))(r.uniform(0, 6.28))).move(0, -2.95, 1.3), 'fx_splash')
+
+m.stance({})
+Z = (0, 0, 0)
+m.swim('idle', 78, cycles=1, loop=True)
+H = 26
+m.swim('attack', 64, {
+    'body': dict(loc=[(0, Z), (15, (0, .55, -.05)), (22, (0, -.6, .05)), (H, (0, -1.15, .04)), (36, (0, -1.2, .03)), (50, (0, -.4, .05)), (64, Z)], rot=[(0, Z), (15, (6, 0, 9)), (22, (-6, 0, 0)), (H, (-3, 0, 0)), (40, (2, 0, 0)), (64, Z)]),
+    'head': dict(rot=[(0, Z), (15, (4, 0, 9)), (22, (-16, 0, 0)), (H, (-13, 0, 0)), (38, (-4, 0, 0)), (54, Z), (64, Z)]), 'snout1': dict(rot=[(0, Z), (22, (-14, 0, 0)), (H + 2, (-16, 0, 0)), (40, Z), (64, Z)]),
+    'neck': dict(rot=[(0, Z), (15, (0, 0, 7)), (22, (-6, 0, 0)), (40, Z), (64, Z)]),
+    # the catapult: both jaws fly out together, open, close at the end of the throw, and are drawn in again
+    'jaw': dict(rot=[(0, Z), (15, (-12, 0, 0)), (21, (26, 0, 0)), (H - 2, (30, 0, 0)), (H, (0, 0, 0)), (34, (0, 0, 0)), (46, (-4, 0, 0)), (64, Z)], loc=[(0, Z), (15, (0, .03, 0)), (20, Z), (H - 1, (0, -.46, -.06)), (H + 5, (0, -.44, -.06)), (46, Z), (64, Z)]),
+    'gum': dict(rot=[(0, Z), (18, Z), (H - 1, (10, 0, 0)), (H + 5, (10, 0, 0)), (46, Z), (64, Z)], loc=[(0, Z), (15, (0, .03, .01)), (20, Z), (H - 1, (0, -.46, -.08)), (H + 5, (0, -.44, -.08)), (46, Z), (64, Z)]),
+    **{b: dict(rot=[(0, Z), (15, (0, 0, 9 if i < 3 else -9)), (22, (2, 0, -6)), (H, (-2, 0, 2)), (64, Z)]) for i, b in enumerate(m.tail)},
+    'pec1.L': dict(rot=[(0, Z), (15, (0, -12, 0)), (H, (0, 16, 18)), (40, Z), (64, Z)]), 'pec1.R': dict(rot=[(0, Z), (15, (0, 12, 0)), (H, (0, -16, -18)), (40, Z), (64, Z)]),
+    'fx_bite': dict(scale=[(0, 0), (H - 4, 0), (H, 1), (H + 5, 1.1), (H + 9, 0), (64, 0)]),
+    'fx_ring': dict(scale=[(0, 0), (H - 5, 0), (H, 1), (H + 7, 1.7), (H + 11, 0), (64, 0)], loc=[(0, (0, .3, 0)), (H - 5, (0, .3, 0)), (H + 11, (0, -.5, 0)), (64, (0, -.5, 0))]),
+    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 4, 1), (H + 10, 1.4), (H + 14, 0), (64, 0)], loc=[(0, Z), (H, Z), (H + 14, (0, 0, -.35)), (64, (0, 0, -.35))]),
+}, cycles=2, gain=[(0, 1), (15, .5), (H, .3), (44, 1), (64, 1)], extra=(H - 1, H), hit=H)
+guard(m, 56, turn=32, roll=10, R=1.1, at=(0, -.5, 1.05))
+rise(m, 62, z=2.2, back=.4)
+
+if __name__ == '__main__':
+    m.done(clip='attack', frame=23, yaw=48, pitch=12, water=False)

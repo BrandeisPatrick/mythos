@@ -28,4 +28,4 @@ Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, ba
 | **cucurbaron** | Giant pumpkin (*Cucurbita maxima*): deep ribs, flared stalk, lobed leaves with silver patches, yellow bell flower | boss, melee | 7, 2700 / 2700 | orange | scarabront |
 | **sylvagrand** | Horse chestnut (*Aesculus hippocastanum*): plated bark, leaves of seven fingers, upright flower candles, the shiny nut | boss, ranged | 8, 2800 / 2900 | pink white, golden nut | himself, new body |
 
-Unchanged members: **rosabriar** (the rose) and **verdantis**. For the game's fine structure (`OF` in game/surface.js) the coordinating session may add `amanitor: { bone: 'skin' }`; nothing else is needed.
+Unchanged members: **rosabriar** (the rose, ninth species) and **verdantis** (the review would drop it). For the fine structure of the game (`OF` in game/surface.js) nothing has to change.
