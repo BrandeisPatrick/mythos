@@ -13,22 +13,22 @@
   "lore": "It bit its own tail to see where it ended, and has been going round the answer ever since.",
   "model": "torulon.glb",
   "art": "torulon_art.png",
-  "tris": 23876,
+  "tris": 23588,
   "bones": 37,
   "size": [
-    1.57,
-    1.91,
-    2.1
+    2.38,
+    2.17,
+    1.54
   ],
   "min": [
-    -0.78,
-    -0.83,
-    0.3
+    -1.18,
+    -0.98,
+    0.46
   ],
   "max": [
-    0.78,
-    1.08,
-    2.4
+    1.2,
+    1.2,
+    1.99
   ],
   "clips": {
     "idle": {

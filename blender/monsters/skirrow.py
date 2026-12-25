@@ -10,7 +10,7 @@ U = m.U
 SH = m.P['shoulder'][2] / U
 CY = m.P['chest'][2]
 m.armour(bulk=.98, shoulder=1.02, helmet=dict(flare=.7), hands=(110, 120), boots=.95)
-m.cape_(cape_paint(m, size=.60, at=.55), length=2.35, width=1.02, flare=.62, folds=3, off=.40, hem=lambda u: 1 - .16 * abs(u) ** 2 + .10 * (1 - abs(u)))
+m.cape_(cape_paint(m, size=.60, at=.55), length=2.75, width=1.34, flare=1.30, folds=4, off=.40, hem=lambda u: 1 - .16 * abs(u) ** 2 + .10 * (1 - abs(u)))
 
 # ---- the listening mast behind the right shoulder
 g = pod([(-.55 * U, .10 * U, .10 * U), (.30 * U, .10 * U, .10 * U), (.42 * U, .055 * U, .055 * U), (1.72 * U, .055 * U, .055 * U), (1.80 * U, .13 * U, .13 * U), (2.20 * U, .15 * U, .15 * U), (2.30 * U, .10 * U, .10 * U)], 20, 2.1, 1, .02 * U, None, (0, 0))
@@ -23,7 +23,7 @@ def mast(t):
     t.paint(INK, t.band(z, 1.98, .06)); t.paint(INK, t.band(z, 2.10, .05)); groove(t, t.band(z, .05, .03) + t.band(z, .18, .03))
 
 
-m.add(g.rot(x=-9, y=-7).move(-.46 * U, .66 * U, CY + .55 * U).use('bone').brush(mast), 'chest')
+m.add(g.rot(x=-52, y=-16).move(-.46 * U, .66 * U, CY + .55 * U).use('bone').brush(mast), 'chest')
 
 # ---- the long rifle
 rec = barrel([(-1.02 * U, .075 * U, .22 * U, 0, -.05 * U), (-.92 * U, .085 * U, .25 * U, 0, -.05 * U), (-.35 * U, .085 * U, .13 * U, 0, .02 * U), (-.05 * U, .115 * U, .17 * U, 0, .03 * U), (.95 * U, .115 * U, .17 * U, 0, .03 * U), (1.55 * U, .095 * U, .125 * U, 0, .03 * U)], 24, 3.4, 4, .03 * U).move(0, 0, .16 * U)
@@ -33,7 +33,7 @@ def recp(t):
     z = t.z / U
     coat(t, -1.02 * U, 1.55 * U, 'olive', t.soft((-.50 - z) * U), rims=(1, 1), wear=.8)
     for q in (1, -1):
-        t.paint(BONE, flank(t, q, .50 * U, .19 * U, y=.03 * U).text(m.num)); t.paint(BONE, flank(t, q, .16 * U, .20 * U, y=.03 * U).sign())
+        t.paint(BONE, flank(t, q, .50 * U, .15 * U, y=.03 * U).letters('41')); t.paint(BONE, flank(t, q, .16 * U, .20 * U, y=.03 * U).sign())
         S = flank(t, q, 1.15 * U, U, y=.03 * U)
         for e in (-.18, -.06, .06, .18):
             k = S.box(e, 0, .035, .12, .015); t.paint(INK, k).raise_(-.006, k)
@@ -74,8 +74,9 @@ def aim(p, at, fwd, up=(0, 0, 1), pole=(-1, .6, -.7)):
 
 
 def ready(b=0.):
-    p = m.fight(1, .14 + .02 * b, .82, 34, 3 + 1.3 * b)
-    return aim(p, (-.42, -.72, SH - 1.42 + .03 * b), (.62, -.80, -.24 - .02 * b))
+    p = m.kneel(10 + 1.3 * b, 6, .02 * b)                                # her place is low: one knee down, the rifle over the other
+    p['head'] = (-6, 0, 10)
+    return aim(p, (-.62, -1.25, SH - 3.22 + .03 * b), (.88, -.46, .10 - .01 * b))
 
 
 READY = ready(); m.stance(READY)
