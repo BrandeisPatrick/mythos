@@ -46,7 +46,7 @@ export const STYLES = {
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
     sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK.' },
     mix: [13, 5, 2], spells: { sign: 2, field: 2, equip: 3, draw: 2, mirror: 1 } },
-  Sports: { way: 'Tag team', n: 100, name: 'Fresh Legs', text: 'A monster that attacked swaps with a fresh one from the deck at the end of the turn. The new one stands in defence, 100 stronger.',
+  Sports: { way: 'Tag team', n: 300, name: 'Fresh Legs', text: 'A monster that attacked swaps with a fresh one from the deck at the end of the turn. The new one stands in defence, 300 stronger.',
     win: 'Strike, tag out, and send in the ace.', weak: 'Nothing it builds stays. Strong walls.',
     sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
     mix: [17, 3, 1], spells: { sign: 2, field: 2, draw: 1, smite: 1, gale: 1, pit: 1, mend: 1 } },

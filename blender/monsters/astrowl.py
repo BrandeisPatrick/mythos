@@ -164,7 +164,7 @@ def staron(p, n, r, bone, col=B2, mat='metal', up=UP, pts=4):
     rr = r * np.tile([1, .46, .28, .46], pts)
     n = unit(n)
     u_ = np.asarray(up, float); u_ = u_ - n * (u_ @ n)
-    m.add(flat(np.stack([rr * sin(a), rr * cos(a)], 1), r * .10, r * .16, 2).rot(90, 0, 0).scale(1, 1, 1).aim(p, n, -unit(u_)).paint(col).use(mat), bone)
+    m.add(flat(np.stack([rr * sin(a), rr * cos(a)], 1), r * .10, r * .16, 2).rot(-90, 0, 0).scale(1, 1, 1).aim(p, n, -unit(u_)).paint(col).use(mat), bone)
 
 
 # ================================================================ the body: an egg under a few large shells

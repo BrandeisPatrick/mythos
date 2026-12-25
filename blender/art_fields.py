@@ -365,6 +365,25 @@ def vapour(color, glow=None, power=.0, soft=.35, edge=0):
     return m
 
 
+def steam(color, dense=3.0, seed=0.0, scale=1.0, glow=None, power=0.0):
+    """Real steam that fills a closed mesh: torn by drifting noise, with gaps, thin where the body is thin."""
+    m = bpy.data.materials.new('steam'); nt, N, L = nodes(m)
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    out, v, g, st, a, b, r, k, q = (N('ShaderNode' + s) for s in ('OutputMaterial', 'VolumePrincipled', 'NewGeometry', 'Mapping', 'TexNoise', 'TexNoise', 'MapRange', 'Math', 'Math'))
+    L(g.outputs['Position'], st.inputs[0]); st.inputs['Location'].default_value, st.inputs['Scale'].default_value, st.inputs['Rotation'].default_value = (seed, 0, 0), (1.25, 1.0, .75), (0, .5, 0)  # drawn out along the draught
+    for n, sc, d, w in ((a, .95 * scale, 5, 1.4), (b, 3.2 * scale, 6, .8)):
+        L(st.outputs[0], n.inputs['Vector']); n.inputs['Scale'].default_value, n.inputs['Detail'].default_value, n.inputs['Distortion'].default_value = sc, d, w
+    k.operation = 'MULTIPLY_ADD'; k.inputs[1].default_value = .55; L(b.outputs[0], k.inputs[0]); L(a.outputs[0], k.inputs[2])
+    r.interpolation_type = 'SMOOTHSTEP'; r.inputs['From Min'].default_value, r.inputs['From Max'].default_value = .74, .99; L(k.outputs[0], r.inputs['Value'])
+    q.operation = 'MULTIPLY'; q.inputs[1].default_value = dense; L(r.outputs[0], q.inputs[0]); L(q.outputs[0], v.inputs['Density'])
+    v.inputs['Color'].default_value, v.inputs['Anisotropy'].default_value = rgb(color), .2
+    if glow:
+        v.inputs['Emission Color'].default_value, v.inputs['Emission Strength'].default_value = rgb(glow), power
+    L(v.outputs[0], out.inputs['Volume'])
+    return m
+
+
 def world(power):
     next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'BACKGROUND').inputs['Strength'].default_value = power
 
@@ -861,11 +880,12 @@ def clockwork():
     q = np.random.RandomState(8)
     L = frozen(hero('boilerheart', 'attack', .85, at=(.25, 9.0, .35), face=0, size=2.2))
     plume = [(q.normal(0, .5 + .09 * k), 9.4 + q.normal(0, .4), 1.6 + .22 * k, .8 + .03 * k) for k in range(12)] + [(s * (1.2 + .62 * k) + q.normal(0, .2), 9.6 + q.normal(0, .5), 2.9 - .16 * k + q.normal(0, .35), 1.0 + q.uniform(-.35, .25)) for s in (-1, 1) for k in range(9)]
-    cloud(plus(cut(L, 3.4), plume), vapour('#7e8a92', soft=.3, edge=.6), .045, ((.7, .20), (.30, .13), (.13, .055), (.07, .025)), (3.6, 5.2), 4)
-    embers(L, '#ff4a14', 2.6, .33, lambda x, y, z: z > 3.6)
+    cloud(plus(cut(L, 3.4), plume), steam('#dfe6ec', 1.9), .17, ((.7, .20), (.30, .13), (.13, .055), (.07, .025)), (3.6, 5.2), 4)
+    for x, a in ((-.17, -.35), (.67, .35)):  # two burning eyes, the only solid thing in it
+        p = V3((x, 5.6, 6.35)); e = orb(p, .20, '#ff6a14', 10, '#ffd870'); e.scale = (1.35, .5, .62); e.rotation_euler = (0, -a, 0); bare(e); halo(p + V3((0, -.3, 0)), .75, '#ff4a0c', .8, 2.2)
     c = L[0][L[1][L[3]]].mean(1); c = c[(np.abs(c[:, 0]) < 1.6) & (c[:, 2] > 4.2) & (c[:, 2] < 6.8)]; heart = V3((c[:, 0].mean(), 7.0, c[:, 2].mean())); f = V3((0, c[:, 1].min() - 7.6, 0))
-    halo(heart + f, .95, '#ffd070', 2.2, 1.6); halo(heart + f, 3.0, '#ff4a14', .5, 2.0); lamp('POINT', heart + V3((-.2, -2.4, 0)), '#ff5a20', 6, size=.4)
-    lamp('AREA', (-7, 12, 9), '#ffc890', 120, to=(0, 9, 6), size=4); lamp('AREA', (7, 7, 4), '#5a9ab0', 26, to=(0, 9, 6), size=3)
+    f = f + V3((0, -1.0, -.15)); halo(heart + f, .9, '#ff7a24', 1.5, 1.6); halo(heart + f, 2.4, '#ff3c0c', .45, 1.9); lamp('POINT', heart + V3((-.2, -2.4, 0)), '#ff5a20', 1.6, size=.4)
+    lamp('AREA', (-7, 12, 9), '#ffc890', 34, to=(0, 9, 6), size=4); lamp('AREA', (7, 7, 4), '#5a9ab0', 17, to=(0, 9, 6), size=3)
     e, d = Geo(), Geo()  # the engine below it, dark, seen from the front
     ring = lambda g, r0, r1, y0, y1, z: g.grid([[(r * math.cos(a), y, z + r * math.sin(a)) for a in np.linspace(0, TAU, 48, endpoint=False)] for r, y in ((r0, y0), (r1, y0), (r1, y1), (r0, y1))], (True, True))
     ring(e, .0, 1.15, 5.6, 9, 1.25); ring(e, .95, 1.22, 5.45, 5.75, 1.25); ring(e, .30, .42, 5.4, 5.6, 1.25)
