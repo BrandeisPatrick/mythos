@@ -1141,6 +1141,39 @@ def side(t):
     return np.where(n, t.wy, t.wx), t.wz, (np.abs(t.n[:, 2]) < .85)
 
 
+INK, NIGHT, SEA, GLOSS = '#060a16', '#102446', '#1a5874', '#56b8bc'
+
+
+def enamel(t, v, violet=.55):
+    """Black shell under clear glaze: ink, then sea blue where it turns to the light, a breath of violet along the flanks."""
+    t.paint(t.ramp(np.clip(v, 0, 1), [(0, INK), (.45, NIGHT), (.8, SEA), (1, GLOSS)]))
+    t.paint('#33256e', violet * smoothstep(np.abs(t.n[:, 0]), .45, .95) * (t.n[:, 2] > -.2))
+    return t.shade(.5, t.hollow, '#02030a')
+
+
+def shank(m, k, q, w, parent='body', plant=True, teeth=(.35, .62, .88), long=1.0, out=None, claws=True):
+    """The leg of a real insect, both sides: a swollen thigh, a thin shin with thorns, a foot of beads, two claws. q: four joints (left), w: half width.
+    Bones u l f + k, as Insect.leg makes them."""
+    q = [A(*x) for x in q]
+    for sx, d in ((1, '.L'), (-1, '.R')):
+        f = A(sx, 1, 1)
+        for i, n in enumerate('ulf'):
+            m.bone(f'{n}{k}{d}', q[i] * f, q[i + 1] * f, f'{"ulf"[i - 1]}{k}{d}' if i else parent)
+        if plant:
+            m.ik(k + d, (f'u{k}{d}', f'l{k}{d}', f'f{k}{d}'))
+    chitin = lambda t: (enamel(t, .42 + .38 * t.n[:, 2], .3), t.light(.25, smoothstep(np.abs(t.n[:, 2] - .75), .2, 0), '#6fc4c8'))
+    put = lambda g, b: m.add(g.use('bone').surface('smooth'), b, mirror=True)
+    put(tube([q[0], q[0] * .5 + q[1] * .5, q[1]], [w * .8, w * 1.3, w * .62], 12, 4, sharp=180).paint('#ffffff').brush(chitin), f'u{k}.L')
+    put(tube([q[1], q[1] * .6 + q[2] * .4, q[2]], [w * .60, w * .72, w * .52], 10, 4, sharp=180).paint('#ffffff').brush(chitin), f'l{k}.L')
+    d = unit(q[2] - q[1]); o = unit(np.cross(d, (0, 1, 0))) if out is None else unit(out); o = o * np.sign(o[0] + 1e-6)
+    for u in teeth:
+        b = q[1] * (1 - u) + q[2] * u; L_ = w * 1.7 * long
+        put(tube([b, b + o * L_ * .6 + d * L_ * .3, b + o * L_ + d * L_ * .9], [w * .36, w * .24, .002], 7, 2, sharp=180).paint(NIGHT), f'l{k}.L')
+    u = np.linspace(0, 1, 13); fp = q[2][None] * (1 - u[:, None]) + q[3][None] * u[:, None]
+    put(tube(fp, w * (.24 + .16 * np.abs(sin(u * 3 * pi)) ** .8) * (1 - .45 * u), 8, 1, sharp=180).paint('#1d2438'), f'f{k}.L')
+    return m
+
+
 # ---------------------------------------------------------------- effects: sand and soft sunlight
 
 _show0 = show
