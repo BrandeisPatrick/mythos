@@ -203,3 +203,18 @@ the twenty places, `G.edge` the side of the platform, `G.ground` the land or sea
 - The low battle cameras look at the horizon from every side, so big, dark, hazy shapes (`G.haze`) belong all round at 25 to 40 metres.
 - Keep a ground under 2 MB and 60,000 triangles. Above 65,535 vertices the file grows by another 300 KB. `Geo.box` with `r=0` makes a plain block of twelve triangles for lights and small cubes.
 - `clockwork`, `candy` and `arcade` in `blender/grounds/` are examples of themes in their own file.
+
+## Graveyards
+
+`blender/grave.py` builds the sculpture into which the fallen cards of a deck fly, one for each deck, and `game/graves.js` brings it to life:
+
+    /opt/blender-venv/bin/python blender/grave.py dragon draft   # shape and colours in a minute: build/graves/dragon.png
+    /opt/blender-venv/bin/python blender/grave.py dragon         # baked, about three minutes: assets/graves/dragon.glb
+
+A deck is `build()` in `blender/graves/<deck>.py`; the head of `grave.py` lists the surfaces and how parts move. `viewer/graves.html?decks=Dragon,Myth&n=6`
+shows two of them on a table: click to let a card fall in, with shift to call one back, with alt for the light of one that may be opened.
+
+- All of them share the plan (seen from above a tombstone that lies on the table), a round or square mouth in the same place, and the small sign with the star.
+- The mouth is only a sheet (`G.pool`): the game paints the inside, the number of the fallen, and the picture of the last card.
+- Its light on the things around it is baked into a picture of its own, so that the game can turn it up as the graveyard fills.
+- What stands behind the mouth must leave it in sight from 50 degrees above; both graveyards face the camera.
