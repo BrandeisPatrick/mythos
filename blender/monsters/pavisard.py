@@ -1,139 +1,130 @@
-"""Pavisard, the shield bearer of the deck Trooper: a small man behind a very large wall."""
+"""Pavisard, the shield wall of the deck Trooper: three plates as tall as a house door and as wide as a street, pushed by a small stubborn crawler."""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.trooper import *
+from decks.trooper_machines import *
 
-m = Trooper('pavisard', 'Pavisard, Wall of the Third Line', '27', H=1.95, build='m', role='small', level=4, atk=1300, defense=2100, range='melee', reach=2.6,
-            lore='He was given a shield as tall as a door and told to hold the doorway. When the house around it fell, he saw no reason to change his orders.')
-U = m.U
-m.armour(bulk=1.04)
-m.pack(w=.50, h=.86, d=.22, z=.10, y=.66)
+m = Machine('pavisard', 'Pavisard, Wall of the Third Line', '27', tall=2.5, role='small', level=4, atk=1300, defense=2100, range='melee', reach=2.6,
+            lore='It was given a shield as tall as a door and told to hold the doorway. When the house around it fell, it saw no reason to change its orders.')
+m.hull(.6)
+m.bone('wall', (0, -.95, .9), (0, -1.4, .9), 'hull')
+m.tracks(.62, .40, (-.72, 1.62), .70, links=30, n=3)
 
-# ---- the shield: one bent slab, all the rest is paint
-W, LO, UP_ = 1.42 * U, -4.02 * U, .72 * U
-
-
-def bent(v):
-    x = v[:, 0] / U
-    v[:, 1] += .17 * U * x ** 2 - .30 * U
-    v[:, 1] += .16 * U * smoothstep(v[:, 2], LO + 1.2 * U, LO)
-    return v
+hull = slab([(-.80, .42, .42, .40, .90), (-.60, .42, .66, .26, 1.02), (1.10, .42, .66, .26, 1.02), (1.54, .42, .58, .32, .92), (1.68, .38, .46, .46, .74)], .07, .018)
 
 
-D = .085 * U
-g = pod([(LO, .94 * U, D), (LO + .16 * U, 1.22 * U, D), (LO + .55 * U, W, D), (LO + 1.6 * U, W, D), (UP_ - .7 * U, W, D), (UP_ - .22 * U, 1.30 * U, D), (UP_, 1.06 * U, D)], 44, 5, 6, .04 * U, bent, (0, 0))
+def hp(t):
+    D = above(t, (0, .62, 1.02)); top = t.soft(t.n[:, 2] - .4)
+    b = D.box(0, -.52, .74, .46, .04); cut(t, np.clip(b - D.box(0, -.52, .69, .41, .03), 0, 1)); f = b * t.stripes(t.wx, .105, .5); t.paint('#15181a', b * .9); t.paint(GUN, f).raise_(.012, f)
+    t.paint(IVO, above(t, (0, .30, 1.02), .42).text(m.num) * top); bolts(t, D, [(q * .54, k) for q in (1, -1) for k in (.62, .54, -.78, -.86)], .015)
+    S = stern(t, (0, 1.7, .62)); h, d = S.hazard(.70, .11, .15); k = t.soft(t.wy - 1.56); t.paint('#e0a020', h * k); t.paint('#15181a', d * k)
 
 
-def shield(t):
-    F = t.y < .004
-    x, z = t.x / U, (t.z - (LO + UP_) / 2) / U
-    S = Stencil(t, (0, .01, (LO + UP_) / 2), size=U)
-    chev = lambda c, w: t.band(z + .0 - c - .34 * np.abs(x), 0, w)
-    bone = np.maximum(chev(-.62, .46), 0) * F
-    coat(t, LO, UP_, 'olive', bone, dust=0)
-    edge = W / U - np.abs(x)                                              # worn sides
-    n1 = t.noise(.13, 21, 2)
-    t.paint(OLIVE_W, t.soft((.050 + .035 * n1 - edge) * U) * .85); t.paint(BARE, t.soft((.022 + .026 * n1 - edge) * U))
-    rim = np.clip(S.box(0, 0, 2.56, 4.12, .34) - S.box(0, 0, 2.50, 4.06, .32), 0, 1) * F
-    groove(t, rim, .008)
-    groove(t, (t.band(t.x, 0, .014) * (np.abs(z + .62) > .40) * (z < .95)) * F, .006)
-    k = Stencil(t, (0, .01, (LO + UP_) / 2 + .68 * U), size=.78 * U)       # number to the left, sign to the right of the keel
-    t.paint(BONE, Stencil(t, (-.62 * U, .01, (LO + UP_) / 2 + .50 * U), size=.84 * U).text(m.num) * F)
-    t.paint(BONE, Stencil(t, (.64 * U, .01, (LO + UP_) / 2 + .50 * U), size=.84 * U).sign() * F)
-    v = visor(x * .42, (z - 1.46) * .42, .40, .062, .24, 0.) / .42             # the window has the shape of the visor
-    r = t.soft((v + .075) * U) * F
-    t.paint(INK, r).raise_(-.010, r)
-    w = t.soft(v * U) * F
-    t.paint(t.ramp(v, [(0, '#c9760f'), (.14, '#ffcf5a')]), w).raise_(.006, w)
-    h, d = Stencil(t, (0, .01, LO + .70 * U), size=U).hazard(2.2, .22, .24)
-    t.paint(YELLOW, h * F); t.paint(INK, d * F)
-    rivets(t, S, [(q * a, b) for q in (1, -1) for a in (1.12,) for b in (1.62, 1.50, .10, -.02, -1.72, -1.60)], .030)
-    t.paint(INK, Stencil(t, (.46 * U, .01, (LO + UP_) / 2 - .47 * U), (1, 0, 0), size=.17 * U).letters('2501') * F)
-    t.paint(DUST, .8 * (1 - smoothstep((t.z - LO) / U + .16 * t.noise(.3, 4, 2), .05, .62)))
-    B = t.y > .006
-    t.paint(OLIVE_D, B * .8)
-    inside(t)
+m.add(hull.use('stone').brush(armour(None, lambda t: [t.band(t.wy, k, .016) * t.soft(t.n[:, 2] - .3) for k in (.0, .62)], hp, dirt=.5)), 'hull')
+for q in (1, -1):                                                         # exhausts, and the rams that push the wall
+    m.add(pipe([(q * .44, 1.02, .98), (q * .44, 1.16, 1.32), (q * .46, 1.42, 1.52)], [.075, .08, .09], 14, 4, cap='flat').use('metal').brush(lambda t: (t.paint(t.ramp(t.wz, [(1., '#3b4043'), (1.35, '#5c4a3a'), (1.5, '#1d1b1a')])), cut(t, t.stripes(t.z, .085, .25)))), 'hull')
+    for z in (.62, 1.10):
+        m.add(pipe([(q * .36, -.30, z * .5 + .38), (q * .36, -.86, z)], .075, 14, 1).use('metal').brush(lambda t: metal(t, GREY, .1)), 'hull')
+        m.add(pipe([(q * .36, -.62, z * .8 + .13), (q * .36, -1.18, z)], .048, 12, 1).use('metal').brush(lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#7f8a8e'), (1, '#dfe6e4')]))), 'wall')
+
+# ---- the wall: a middle plate and two wings on hinges, each a thick bent slab with a crown like a prow
+Y, H0, H1 = -1.42, .10, 2.42
 
 
-SY = -.42 * U
-g.v += [0, SY, 0]
-m.gun(g.use('bone'), shield, 1)
-m.gun(pod([(-.50 * U, .30 * U, .14 * U), (.42 * U, .30 * U, .14 * U)], 20, 3.5, 2, .05 * U, None, (0, 0)).move(0, SY + .10 * U, 0).use('metal'), lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_D), (1, STEEL_L)])), inside(t)), 1)
-m.gun(tube([(0, 0, -.30 * U), (0, 0, .30 * U)], .055 * U, 12, 1).paint(DARK).use('metal'), None, 1)
-
-# ---- a heavy ram bar in the right hand
-bar = pod([(-.42 * U, .070 * U, .070 * U), (.20 * U, .070 * U, .070 * U), (.30 * U, .13 * U, .13 * U), (.42 * U, .145 * U, .145 * U), (1.18 * U, .155 * U, .155 * U), (1.28 * U, .12 * U, .12 * U)], 24, 2.3, 1, .03 * U, None, (0, 0))
+def leaf(x0, x1, top0, top1, thick=.20, bow=.0):
+    """An upright armour plate from x0 to x1; its top runs from top0 to top1. Drawn in x-z, painted as t.x, t.z."""
+    cx, w = (x0 + x1) / 2, (x1 - x0) / 2
+    o = [(x0 + .08, H0), (x1 - .08, H0), (x1, H0 + .10), (x1, top1 - .10), (x1 - .10, top1), (x0 + .10, top0), (x0, top0 - .10), (x0, H0 + .10)]
+    g = panel(o, thick, .035); g.p0 = g.v.copy()
+    return g
 
 
-def barp(t):
-    z = t.z / U
-    t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_D), (0, STEEL), (1, STEEL_L)]))
-    t.paint('#4a3b28', t.soft((.22 - z) * U)); groove(t, t.stripes(t.z, .10 * U, .3) * (z < .20), .004, '#2a2015')
-    k = t.band(z, .72, .34); t.paint(YELLOW, k); t.paint(INK, k * t.stripes(t.z + t.around('z') * .8, .16 * U, .45))
-    t.paint(BONE, t.band(z, .47, .05)); t.paint(BONE, t.band(z, .97, .05)); groove(t, t.band(z, 1.08, .03), .006, STEEL_D)
-    inside(t)
+def wall_paint(kind, x0, x1):
+    c, w = (x0 + x1) / 2, x1 - x0
+
+    def fn(t):
+        F = t.soft(-t.n[:, 1] - .4); x, z = t.x, t.z
+        metal(t, (GRN_D, GRN, GRN_L), .5)
+        S = Stencil(t, (c, 0, 1.25), size=1., deep=9)
+        if kind == 0:
+            iv = t.band(z, 1.42, .92) * F; t.paint(t.ramp(z, [(.9, IVO_D), (1.9, IVO)]), iv)
+            for e in (.955, 1.885):
+                cut(t, t.band(z, e, .022) * F)
+            t.paint(GRN_D, Stencil(t, (c, 0, 1.42), size=.72, deep=9).text(m.num) * F)
+        else:
+            t.paint(IVO, Stencil(t, (c, 0, 1.46), size=.52, deep=9).sign() * F); o = S.box(0, .20, w - .22, 1.22, .10); cut(t, np.clip(o - S.box(0, .20, w - .27, 1.17, .08), 0, 1) * F)
+        h, d = Stencil(t, (c, 0, .50), size=1., deep=9).hazard(w - .16, .24, .26, .02); t.paint('#e0a020', h * F); t.paint('#15181a', d * F)
+        bolts(t, S, [(q * (w / 2 - .10), b) for q in (1, -1) for b in (-.92, -.84, -.38, -.30, .84, .92)], .022)
+        B = 1 - t.soft(-t.n[:, 1] + .4)                                      # the back: ribs
+        k = t.band(np.abs(x - c), w * .28, .09) * B; t.paint(GUN, k).raise_(.014, k); k = t.band(z, 1.25, .10) * B; t.paint(GUN, k).raise_(.014, k)
+        worn(t, np.minimum(np.minimum(z - H0, w / 2 - np.abs(x - c)), 9), 3 + kind, 1.8)
+        n = .5 * t.noise(.30, 11 + kind, 2) + .5 * t.noise(.09, 4, 1); t.paint('#8d979a', t.soft((n - .80) * .05) * F * .7)      # a few clean scars
+        t.paint('#7b6a4c', .75 * (1 - smoothstep(z + .12 * t.noise(.3, 8, 2), .12, .62)))
+    return fn
 
 
-bar.v[:, :2] *= 1 + .75 * smoothstep(bar.v[:, 2], .20 * U, .34 * U)[:, None]                 # thick where it strikes
-m.gun(bar.use('metal'), barp)
-m.gun(pod([(1.24 * U, .15 * U, .15 * U), (1.40 * U, .15 * U, .15 * U), (1.50 * U, .07 * U, .07 * U)], 22, 2.1, 2, .02 * U, None, (0, 0)).use('glow:' + LIT), lambda t: t.paint(t.ramp(t.z / U, [(1.2, '#e07a10'), (1.45, '#ffcf5a')])))
-m.dust(8, r=.15)
-m.shockring('ring', 1.0, .20)
+WX = .92
+m.add(leaf(-WX, WX, H1, H1, .22).move(0, Y, 0).use('stone').brush(wall_paint(0, -WX, WX)), 'wall')
+for q, n in ((1, '.L'), (-1, '.R')):
+    c = A(q * (WX + .07), Y + .02, 1.2)
+    m.bone('wing' + n, c, c + A(0, 0, .5), 'wall')
+    a, b = sorted((q * (WX + .14), q * (WX + 1.20)))
+    g = leaf(a, b, H1 - .02 if q > 0 else H1 + .36, H1 + .36 if q > 0 else H1 - .02, .18)
+    m.add(g.move(0, Y, 0).use('stone').brush(wall_paint(q, a, b)), 'wing' + n)
+    m.lit(slab([(Y - .035, .030, .030, H0 + .22, H1 - .16), (Y + .035, .030, .030, H0 + .22, H1 - .16)], .01, 0).move(q * (WX + .07)), 'wall', '#ffd27a', '#f0a024', lambda t: np.abs(t.wz - 1.3) / 1.0)      # light in the hinge
+    for z in (.42, 1.25, 2.05):
+        m.add(lathe([(.075, z - .12), (.085, z - .10), (.085, z + .10), (.075, z + .12)], 16, 1, 40).move(c[0], c[1] + .10, 0).use('metal').brush(lambda t: metal(t, GREY, 0.)), 'wall')
+crown = slab([(Y - .20, .60, .52, H1 - .10, H1 + .08), (Y + .14, .60, .52, H1 - .10, H1 + .12)], .05, .018)
+m.add(crown.use('stone').brush(armour(None, lambda t: [t.stripes(t.wx, .24, .10)], c=GREY, low=0.)), 'wall')
+foot_ = slab([(Y - .34, .84, .84, .05, .11), (Y - .10, .90, .90, .05, .34), (Y + .12, .90, .90, .05, .34)], .03, .014)            # the blade along the ground
+m.add(foot_.use('metal').brush(lambda t: (metal(t, GREY, .2), worn(t, t.wy - Y + .33, 4, 2.4))), 'wall')
 
-SH = m.P['shoulder'][2] / U
-GH = 4.14                                                                 # height of the shield grip when it stands on the ground
-
-
-def pose(p, s_at, s_fwd, b_at, b_up, tilt=0., b_fwd=(0, -1, 0)):
-    """shield grip, where it looks; bar grip, where it points"""
-    f = unit(s_fwd)
-    m.wield(p, 1, s_at, (*f[:2], f[2]), (0, tilt, 1), pole=(.9, .5, -.6))
-    m.wield(p, -1, b_at, b_fwd, b_up, pole=(-.8, .7, -.6))
-    return p
-
-
-def ready(b=0.):
-    p = m.fight(1, .16 + .02 * b, .95, 12, 5 + 1.5 * b)
-    return pose(p, (1.42, -.80 - .02 * b, GH * .93 + .05), (.42, -1, .0), (-1.12, -.70, SH - 2.05 + .03 * b), (-.30, -.75, .55), .40)
-
-
-READY = ready(); m.stance(READY)
-m.play('idle', 90, {0: READY, 45: ready(1)}, loop=True, step=3)
-
-# ---- attack: he lifts the wall, runs three heavy steps and rams it forward
-K, HIT = {}, 30
-DRAW = pose(m.fight(1, .45, .95, 44, -2, (0, .35)), (.50, -.85, GH + .45), (.30, -1, 0), (-1.05, .35, SH - 2.2), (-.35, -.3, .8))
-STEP = pose(m.fight(-1, .30, .9, 10, 16, (0, -1.4)), (.30, -2.75, GH + .75), (.05, -1, -.10), (-1.00, -1.10, SH - 2.4), (-.35, -.2, .8), -.22)
-RAM = pose(m.fight(1, .75, 1.25, 12, 32, (0, -2.9)), (.16, -5.25, GH + .10), (0, -1, .10), (-1.10, -2.30, SH - 2.7), (-.3, .1, .9), .10)
-HOLDR = pose(m.fight(1, .68, 1.25, 12, 27, (0, -2.9)), (.16, -5.10, GH - .02), (0, -1, .06), (-1.10, -2.35, SH - 2.6), (-.3, .1, .9), .06)
-BACK = pose(m.fight(-1, .20, .7, 0, 8, (0, -1.2)), (.40, -2.75, GH + .22), (.10, -1, 0), (-1.0, -1.45, SH - 2.2), (-.3, -.5, .7))
-at = A(.16, -6.0, 0) * U
-show(K, 'fx_ring', (HIT, .25, tuple(at + UP * .03)), (HIT + 4, 1.0, tuple(at + UP * .03)), (HIT + 12, 1.35, tuple(at + UP * .03)), (HIT + 13, .02, tuple(at)))
-m.puff(K, HIT, at, .95, 8, 18)
-m.play('attack', 66, {10: DRAW, 20: STEP, HIT: RAM, 40: HOLDR, 53: BACK}, K, step=2, hit=HIT)
-
-# ---- defend: the wall is planted, he kneels in its shadow
-K, GA, GB = {}, 14, 46
-LIFT = pose(m.fight(1, .12, .9, 16, 0), (.30, -1.35, GH + .55), (.05, -1, 0), (-1.05, -.35, SH - 2.0), (-.35, -.4, .8))
+m.dust(12, r=.19, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
+# a pane of light that closes over the wall
+m.bone('fx_pane', (0, 0, 0), (0, 0, .3)); PW, PH_ = 2.35, 2.95
+pn = lambda x, z: (x, Y - .42 + .10 * x * x, z)
+pane = loft([[pn(x, z) for z in np.linspace(.08, PH_, 8)] for x in np.linspace(-PW, PW, 21)]).paint('#ffb43a').use('fx'); pane.col[:, 3] = .13; m.add(pane, 'fx_pane', fx=True)
 
 
-def kneel(b=0.):
-    p = m.kneel(8 + 2 * b, 6, .04 * b)
-    return pose(p, (.10, -1.95 + .06 * b, GH), (0, -1, 0), (-1.05, .30, SH - 3.7), (-.5, .2, .8), .02 * b)
+def strip(P, w, al, c):
+    P = np.array(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True); n = np.stack([-d[:, 1], d[:, 0]], 1) * w / 2
+    g = loft([[pn(*q) for q in P - n], [pn(*q) for q in P + n]]).paint(c).use('fx'); g.col[:, 3] = al; m.add(g, 'fx_pane', fx=True)
 
 
-show(K, 'fx_ring', (GA - 1, .25, (0, -1.9 * U, .03)), (GA + 4, .8, (0, -1.9 * U, .03)), (GA + 11, 1.0, (0, -1.9 * U, .03)), (GA + 12, .02, (0, -1.9 * U, 0)))
-m.puff(K, GA - 1, A(0, -1.9, 0) * U, .8, 8, 16)
-m.play('defend', 62, {8: LIFT, GA: kneel(), 28: kneel(), 31: kneel(2), 36: kneel(), GB: kneel()}, K, step=2, guard=(GA, GB))
+for z in (.08, PH_):
+    strip([(x, z) for x in np.linspace(-PW, PW, 21)], .06, .85, '#ffdc92')
+for x in (-PW, PW):
+    strip([(x, z) for z in np.linspace(.08, PH_, 5)], .06, .85, '#ffdc92')
+for z0 in (.55, 1.25, 1.95):
+    for q in (1, -1):
+        strip([(q * u, z0 + .34 * u) for u in np.linspace(0, 1.9, 9)], .05, .5, '#ffcf73')
+m.stance({'wing.L': (0, 0, 34), 'wing.R': (0, 0, -34)})
 
-# ---- summon: kneeling behind the wall; he rises, strikes it twice with the bar and sets himself
+K = {}; T(K, 'hull', {0: (0, 0, 0), 24: (.15, 0, 0, 0, 0, .008), 48: (0, 0, 0), 72: (-.15, 0, 0, 0, 0, .008), 96: (0, 0, 0)})
+for n, q in (('.L', 1), ('.R', -1)):
+    T(K, 'wing' + n, {0: (0, 0, 0), 48: (0, 0, q * 4), 96: (0, 0, 0)})
+m.move('idle', 96, K, loop=True, step=3)
+
+K, HIT = {}, 30                                                             # it rolls back, folds to a wedge, and rams
+T(K, 'hull', {0: (0, 0, 0), 12: (1.2, 0, 0), 20: (-2.2, 0, 0), HIT: (3.6, 0, 0, 0, 0, -.03), HIT + 6: (-.8, 0, 0), HIT + 14: (0, 0, 0), 70: (0, 0, 0)})
+T(K, 'wall', {0: (0, 0, 0), 14: (0, 0, 0, 0, .22, .0), HIT - 2: (0, 0, 0, 0, .20, .0), HIT + 1: (0, 0, 0, 0, -.38, 0), HIT + 12: (0, 0, 0, 0, -.30, 0), 56: (0, 0, 0)})
+for n, q in (('.L', 1), ('.R', -1)):
+    T(K, 'wing' + n, {0: (0, 0, 0), 14: (0, 0, q * 22), HIT - 3: (0, 0, q * 22), HIT + 2: (0, 0, -q * 10), HIT + 14: (0, 0, -q * 10), 60: (0, 0, 0)})
+impact(m, K, HIT, (0, -4.1), 1.35)
+m.move('attack', 72, K, way={0: 0, 12: -.55, 18: -.4, HIT: 2.35, HIT + 12: 2.35, 62: 0, 72: 0}, step=1, hit=HIT)
+
+K, GA, GB = {}, 14, 48                                                      # the wings swing out, the blade bites, light closes over it
+for n, q in (('.L', 1), ('.R', -1)):
+    T(K, 'wing' + n, {0: (0, 0, 0), GA: (0, 0, -q * 32), GB: (0, 0, -q * 32), 64: (0, 0, 0)})
+T(K, 'hull', {0: (0, 0, 0), 7: (-1.2, 0, 0, 0, 0, .05), GA: (.6, 0, 0, 0, 0, -.05), 28: (.6, 0, 0, 0, 0, -.05), 31: (-1.2, 0, 0, 0, .10, -.05), 38: (.6, 0, 0, 0, 0, -.05), GB: (.6, 0, 0, 0, 0, -.05), 64: (0, 0, 0)})
+z0 = (0, 0, 0); show(K, 'fx_pane', (GA - 2, (.8, 1, .04), z0), (GA + 4, (1, 1, 1.02), z0), (29, 1, z0), (31, (1.02, 1, 1.02), z0), (37, 1, z0), (GB, 1, z0), (GB + 5, (.95, 1, .03), z0)); m.puff(K, GA, (0, -1.4, 0), 1.7, 12, 18, .35, 1.)
+m.move('defend', 64, K, step=2, guard=(GA, GB))
+
 K = {}
-KN = kneel()
-RISE = pose(m.fight(1, .02, .8, 20, -3), (.35, -1.45, GH + .30), (.12, -1, 0), (-1.1, -.7, SH - 1.2), (-.35, .1, .9))
-RAP = pose(m.fight(1, .10, .8, 26, 4), (.42, -1.50, GH), (.16, -1, 0), (-.72, -1.62, SH - 1.35), (.70, -.45, .45))
-OFF = pose(m.fight(1, .08, .8, 30, 0), (.42, -1.50, GH), (.16, -1, 0), (-1.15, -1.05, SH - 1.15), (-.2, -.3, .9))
-m.puff(K, 0, A(0, -1.8, 0) * U, .9, 8, 18)
-m.play('summon', 60, {0: KN, 10: KN, 22: RISE, 29: RAP, 34: OFF, 39: RAP, 45: OFF, 60: READY}, K, step=2)
-
-m.make(dict(clip='defend', frame=8, yaw=34, pitch=4, zoom=.94))
+T(K, 'hull', {0: (-1, 0, 0), 18: (-1, 0, 0), 27: (2.8, 0, 0, 0, 0, -.03), 34: (-.8, 0, 0), 42: (0, 0, 0)}); T(K, 'wall', {0: (0, 0, 0, 0, .2, .10), 34: (0, 0, 0, 0, .2, .10), 42: (0, 0, 0), 66: (0, 0, 0)})
+for n, q in (('.L', 1), ('.R', -1)):
+    T(K, 'wing' + n, {0: (0, 0, q * 50), 32: (0, 0, q * 50), 46: (0, 0, -q * 24), 56: (0, 0, 0)})
+for i, f in enumerate((0, 8, 42)):
+    m.puff(K, f, (0, (4.0, 2.4, -1.4)[i], 0), 1.3, 4, 18, .4, 1.1, first=4 * i)
+m.move('summon', 66, K, way={0: -4.4, 21: -.4, 28: .12, 36: 0, 66: 0}, step=2)
+m.make(dict(clip='idle', frame=0, yaw=56, pitch=5, zoom=1.08))
