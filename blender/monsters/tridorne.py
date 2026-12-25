@@ -18,7 +18,7 @@ def deck(t):
 
 
 m.put(h, art=livery(win=(-.72, 1.18, .165, .040, .084), frames=(-.60, .30), belt=.062, spine=(-1.0, 1.1, .20, .26), mark=(-.12, .46), extra=deck, coatfn=chevron(1.50, 1.4, (.12, .21), .04)))
-m.eye((0, -1.20, 1.36), .36, pitch=22, lid=11, low=17, mood=16, stern=True, hood=.85)
+m.eye((0, -1.20, 1.36), .36, pitch=22, lid=8, low=14, mood=16, stern=True, hood=.85)
 
 # the outer prongs
 X = 1.12
@@ -28,13 +28,13 @@ pr = hull([(-2.45, .10, 1.10, .09, .10), (-1.7, .20, 1.12, .17, .19), (-.4, .29,
 def prong(t):
     on = (t.x > 0) * 1.
     x, y, see = flat(t, 'top')
-    roof(t, t.soft(rbox(t.z, t.y - .17, .34, .56, .06)) * on)
+    roof(t, t.soft(np.minimum(np.minimum(.17 - t.z, t.y + .40), .98 - t.y)) * on)
     number(t, x - np.sign(x) * X, y + .16, .27, '07', PEARL_HI, on=see)
     # the rail of the gun, sunk in the spine, with lamps in it
-    r = t.soft(.045 - np.abs(np.abs(t.wx) - X)) * on * t.soft(-.42 - t.y) * t.soft(t.y + 2.15)
+    r = t.soft(.045 - np.abs(np.abs(t.wx) - X)) * on * t.soft(-.42 - t.y) * t.soft(t.y + 1.88)
     t.paint(t.ramp(t.y, [(-2.1, '#6a4a9c'), (-1.8, '#d8783a'), (-1.5, '#e6c078'), (-1.0, '#8a90a6'), (-.5, '#5a6078')]), r).raise_(-.010, r)
     t.paint('#ffd890', r * t.soft(.018 - np.abs((t.y / .16) % 1 - .5) * .16))
-    seam(t, (t.soft(.055 - np.abs(np.abs(t.wx) - X)) * on * t.soft(-.41 - t.y) * t.soft(t.y + 2.16) - r).clip(0, 1), .5)
+    seam(t, (t.soft(.055 - np.abs(np.abs(t.wx) - X)) * on * t.soft(-.41 - t.y) * t.soft(t.y + 1.89) - r).clip(0, 1), .5)
     d = -1.92 - t.y - t.x * .9                                            # the bow in orange, an arrow that points back
     coat(t, np.maximum(t.soft(d), t.soft(.024 - np.abs(d + .10))) * on * (1 - r))
 
@@ -42,6 +42,10 @@ def prong(t):
 for q in (X, -X):
     g = pr.copy().move(q)
     m.put(g, art=livery(win=(-1.35, 1.10, .125, .034, .074), frames=(-.30,), belt=.05, coatfn=chevron(1.34, 1.4, (.10,), .036), extra=prong))
+
+# the two gunners: a small eye at the tip of each outer prong
+for q, n in ((X, 'a'), (-X, 'b')):
+    m.eye((q, -2.22, 1.17), .135, pitch=24, lid=10, low=16, mood=14, hood=.36, stern=True, name=n)
 
 # the yoke that joins them
 yk = wing([(.36, .42, 1.46), (.72, .48, 1.42), (1.12, .60, 1.30)], [(.55, .50), (.42, .42), (.46, .46)], [.26, .19, .20], tip=0, N=24, K=18)
@@ -78,8 +82,8 @@ GUN = m.turret('gun', (0, .62, 1.90), 1.35)
 # effects
 P = (0, -3.05, 1.40)
 for i, q in enumerate((X, -X)):
-    m.beam(f'feed{i}', (q, -2.44, 1.12), P, .10)
-    m.halo(f'ring{i}', (q, -2.56, 1.13), .20, w=.14)
+    m.beam(f'feed{i}', (q, -2.50, 1.10), P, .10)
+    m.halo(f'ring{i}', (q, -2.62, 1.11), .24, w=.14)
 m.bone('fx_seed', P, A(*P) + A(0, -.3, 0), 'root')
 for r, c, a in ((.34, '#ff8a2c', .28), (.24, '#ffb050', .6), (.14, '#fff0c8', .98)):
     m.add(ball(r, 22, 14).move(*P).use('fx').paint(c, alpha=a), 'fx_seed')
@@ -101,7 +105,7 @@ m.fly('attack', 84, {
          'seed': {29: 0, 38: 1., 42: 1.25, 54: .9, 62: 0}, 'lance': {36: 0, 41: (.8, 1, .8), 48: (1, 1, 1), 54: (.9, 1, .9), 61: (.02, 1, .02), 62: 0},
          'hit': {39: 0, 46: 1, 56: 1.1, 66: 0}, 'hit2': {42: 0, 52: 1, 63: 1.15, 70: 0}}, hit=41)
 m.guard(64, extra={'mid': {'gun': (0, 0, 0)}})
-m.arrive(66, far=(0, 8.5, 4.2))
+m.arrive(66)
 
 if __name__ == '__main__':
     m.finish(ao=.4, card=dict(clip='idle', frame=0, yaw=30, pitch=24, zoom=1.05, shift=(-.03, -.07)))

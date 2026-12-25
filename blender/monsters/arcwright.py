@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.trooper import *
 
-m = Trooper('arcwright', 'Arcwright, Keeper of the Low Thunder', '58', H=2.3, build='m', role='medium', attribute='THUNDER', level=5, atk=2200, defense=1800, range='ranged',
+m = Trooper('arcwright', 'Arcwright, Keeper of the Low Thunder', '47', H=2.3, build='m', role='medium', attribute='THUNDER', level=5, atk=2200, defense=1800, range='ranged',
             lore='What he carries was made to weld ships. He learned long ago that it does not care what it joins, and he has never raised his voice above its hum.')
 U = m.U
 SH = m.P['shoulder'][2] / U
@@ -41,7 +41,7 @@ def body(t):
     z = t.z / U
     coat(t, -.8 * U, 1.7 * U, 'olive', t.soft((z - .80) * U), rims=(1, 0))
     for q in (1, -1):
-        t.paint(BONE, flank(t, q, .28 * U, .26 * U).text(m.num)); t.paint(BONE, flank(t, q, -.35 * U, .24 * U).sign())
+        t.paint(BONE, flank(t, q, .28 * U, .20 * U).letters('24')); t.paint(BONE, flank(t, q, -.35 * U, .24 * U).sign())
         rivets(t, flank(t, q, .55 * U, U), [(0, .08), (0, -.08)], .02)
     t.paint(YELLOW, t.band(z, .70, .07)); w = t.band(z, 1.22, .52); t.paint('#5b4931', w); groove(t, w * t.stripes(t.z, .085 * U, .25), .005, '#2a2015')
 
@@ -67,6 +67,9 @@ for q in (1, -1):
         steel(t); L = 1.42 * U
         t.paint(BONE, t.band(t.z, .45 * L, .30 * L)); t.paint(INK, t.band(t.z, .45 * L, .05 * L)); t.paint('#ffc24a', t.soft(t.z - .90 * L)); groove(t, t.band(t.z, .88 * L, .02), .005, INK)
     m.gun(pr.move(0, 0, .20 * U).use('metal'), prong)
+u = np.linspace(-1, 1, 17)                                               # the low thunder itself: a small arc that never leaves the prongs
+for y, a, r in ((-3.62, .10, .045), (-3.30, -.09, .035)):
+    m.gun(tube(np.stack([u * .24 * U, y * U + a * U * (1 - u ** 2), (.20 + .10 * np.sin(u * 5.5 + y)) * U], 1), r * U, 10, 2, sharp=180).use('glow:' + LIT), lambda t: t.paint('#ffc94a'))
 m.gun(tube([(0, .02 * U, .08 * U), (0, .04 * U, -.32 * U)], [(.06 * U, .09 * U), (.055 * U, .08 * U)], 14, 3).paint(DARK).use('metal'))
 m.clasp((0, -1.22 * U, .10 * U), (0, -1, 0), (0, 0, 1), (.8, .3, -1))
 hose(m, A(-.50 * U, 1.0 * U, CY - .55 * U), m.gun_at((0, .84 * U, .20 * U)), A(-.25, .30, -.45) * U, .070)
@@ -96,8 +99,8 @@ def aim(p, at, fwd, up=(0, 0, 1)):
 
 
 def ready(b=0.):
-    p = m.fight(1, .14 + .02 * b, .95, 34, 2 + 1.2 * b)
-    return aim(p, (-.72, -.62, SH - 2.0 + .03 * b), (.52, -.80, .34 + .01 * b))
+    p = m.fight(1, .36 + .02 * b, 1.32, 4, 5 + 1.2 * b)                  # legs apart, the fork across him like a gate
+    return aim(p, (-1.12, -1.08, SH - 2.12 + .03 * b), (.93, -.30, .20 + .01 * b))
 
 
 READY = ready(); m.stance(READY)

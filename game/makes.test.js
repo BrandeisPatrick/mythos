@@ -7,10 +7,10 @@ let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), han
 const of = (deck) => cards.filter((c) => c.deck === deck), whole = (n) => buildDeck(of(n), n);
 function duel(way, minds = ['ask', 'ask']) { const d = new Duel(cards, whole(way), buildDeck(foes, 'Fish'), 7, [way, 'Fish']); d.begin(); d.turn = 3; d.me.hand = []; d.foe.hand = []; d.minds = minds; return d; }
 const kinds = (ev) => ev.map((e) => e.e), refused = (d, m) => { const was = d.check(); assert.throws(() => d.do(m)); assert.equal(d.check(), was, 'a refused move changes nothing'); }, id = (d, slug) => d.me.extra.find((c) => c.slug === slug).id;
-const count = (d) => { const l = d.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field, ...s.field.map((m) => m?.under), ...s.back, ...s.grave, ...s.extra, s.ground]).filter(Boolean).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
+const count = (d) => { const l = d.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field.filter((m) => !m?.token), ...s.field.map((m) => m?.under), ...s.back, ...s.grave, ...s.extra, s.ground]).filter(Boolean).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
 
-test('Hero: thirty cards, one hero, six forms beside the deck', () => {
-  const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 30); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 6); assert.equal(duel('Hero').me.extra.length, 6);
+test('Hero: thirty cards and two of its power, one hero, six forms beside the deck', () => {
+  const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 6); assert.equal(duel('Hero').me.extra.length, 6);
   assert.equal(spellOf('make', 'Hero').name, 'Quick Change'); assert.match(effectText('form_final', 'form'), /^Costs 3000 life\. When the hero takes this form: destroy all cards/); assert.match(effectText('form_swift', 'form'), /it may attack twice this turn\.$/);
 });
 const hero = (o = {}, minds) => { const d = duel('Hero', minds), c = spell('make'), c2 = spell('make'); d.me.hand = [c, c2]; d.me.field[1] = mon('plain_hero', o); return { d, c, c2 }; };

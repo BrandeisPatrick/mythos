@@ -8,6 +8,12 @@ from yokai import *
 m = Yokai('origamune', 'Origamune, Letter to the Storm', attribute='WIND', type='Dragon', level=6, atk=2400, defense=1900, range='ranged', reach=6.3, role='medium', accent='#c9c4ff',
           lore='A fisherman\'s daughter wrote to the storm and asked for her father back. The letter was long, and she folded it well. The storm has not answered yet, but it has sent the letter home with teeth.')
 
+def _local(t, c):
+    """The painter's coordinates about a point."""
+    t.x, t.y, t.z = t.wx - c[0], t.wy - c[1], t.wz - c[2]
+    return t
+
+
 # ---------------------------------------------------------------- the line of the body, from tail to head
 CP = np.array([(-.48, -1.02, .52), (.08, -.98, .20), (.72, -.64, .20), (1.02, .05, .23), (.80, .74, .26), (.15, 1.08, .31), (-.46, .88, .44), (-.62, .42, .74), (-.34, .12, 1.08), (-.06, .16, 1.45), (.04, .30, 1.82), (0, .18, 2.12), (0, -.16, 2.30)])
 fine = spline(CP, 20)
@@ -169,6 +175,19 @@ def spread(f, k, P=None):
     return P
 
 
+# ---- the moon pearl it carries before its breast and never lets go
+PE = A(.42, -.78, 1.42)
+m.bone('pearl', PE, PE + A(0, 0, .3), 'base')
+
+
+def pearl(t):
+    t.paint(t.ramp(t.z / .19, [(-1, '#a88f62'), (0, '#d9c08c'), (1, '#efdcae')]))
+    for c, h in ((-.38, .15), (-.62, .10), (-.12, .07)):
+        t.paint(N2, t.soft(h * .19 * np.sqrt(np.clip(1 - (t.x / .16) ** 2, 0, 1)) - np.abs(t.z - c * .19 + .008 * np.sin(t.x * 30))))
+
+
+m.add(ball(.19, 28, 18).move(*PE).use('glow:#ffedc0').brush(lambda t: pearl(_local(t, PE))), 'pearl')
+
 # ---------------------------------------------------------------- effects: darts of paper, ink, mist
 HIT = 37
 C0 = HB + A(0, -.75, -.02)
@@ -195,6 +214,7 @@ fx_ring(m, 'fx_wind', (0, -.1, 1.4), A(0, -1, .2), 1.15, .14, (P1, N3), .7)
 # ---------------------------------------------------------------- moves
 m.stance({})
 SOFT = [dict(bones=[f'wisk{i}{n}' for i in (1, 2, 3)], w=.40, gain=1.0, amp=5, phase=p, most=50) for n, p in (('.L', 0), ('.R', 1.2))]
+SOFT.append(dict(bones=['pearl'], w=.3, gain=.4, amp=6, phase=.5, most=20))
 wave = lambda L, amp=2.2, cyc=1: (lambda a, f: [a._set(b, quat((0, amp * .5 * sin(2 * pi * cyc * f / L - i * .7), amp * sin(2 * pi * cyc * f / L - i * .9))) @ a.P.get(b, [Quaternion()])[0]) for i, b in enumerate(body_b)] and None)
 
 

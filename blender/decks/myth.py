@@ -722,3 +722,63 @@ def flame(L=1., W=.3, seed=0):
         x = x.use('fx')
         g = x if g is None else g + x
     return g
+
+
+def swell(m, k=.62, chest=1., arms=1., legs=1.):
+    """Makes a figure heavier than a man: chest, shoulders, arms and thighs swell. Call it after hands() and before the first shell()."""
+    c = m.C
+    big = chest * .030 * sst(c.z, 108, 126) * sst(c.z, 141, 134) + arms * (.060 * np.exp(-((c.up - .15) / .28) ** 2) * (c.arm > -5) + .045 * np.exp(-((c.up - .62) / .22) ** 2) * (c.arm > 0) + .042 * np.exp(-((c.fo - .30) / .25) ** 2) * (c.arm > 0)) + legs * .040 * np.exp(-((c.th - .35) / .3) ** 2) * (c.leg > 0)
+    m.V = m.V + m.N * (m._spread(big[:, None], 14)[:, 0] * k * m.S)[:, None]
+    m._n = None
+
+
+def anatomy(m):
+    """The lines where the muscles of chest, belly and back meet, for muscle()."""
+    def on(pts, back=False):
+        q = spline(np.array([(a, b, 0) for a, b in pts], float), 6)[:, :2]
+        return [np.array([h[0] for h in (m.spot(sx * x, z, back) for x, z in q) if h is not None]) for sx in (1, -1)]
+    return on([(1.0, 116.5), (5, 114.6), (10, 116), (13.5, 121)]) + on([(.05, 130), (.05, 122), (.05, 114), (.05, 104)])[:1] + on([(.8, 111.5), (4, 111.2), (7, 112.6)]) + on([(.8, 106.6), (4, 106.2), (7, 107)]) \
+        + on([(8.2, 113), (8.8, 107), (7.5, 100)]) + on([(12, 116), (10.5, 111), (11, 105)]) + on([(.05, 132), (.05, 118), (.05, 102)], True)[:1] + on([(3, 128), (7, 121), (12, 118), (14, 123)], True) + on([(2.5, 104), (5, 112), (11, 116)], True)
+
+
+def small_wing(o, out, d0, L, spread, n=5, short=.50, bulge=.10):
+    """A folded wing as one sheet: n quills fan out from d0 by `spread` degrees round `out`; every feather is painted on both sides."""
+    out = unit(out); d0 = np.asarray(d0, float); d0 = unit(d0 - out * (d0 @ out)); s = np.cross(out, d0)
+    nu, nv = n * 7 + 1, 9
+    u, v = np.linspace(0, 1, nu), np.linspace(0, 1, nv)
+    b = np.radians(spread * u)
+    D = np.outer(cos(b), d0) + np.outer(sin(b), s)
+    q = np.abs(sin(pi * u * n)) ** .5
+    l = L * (1 - short * u ** 1.1) * (.86 + .16 * q)
+    R = np.outer(l, .06 + .94 * v)
+    P = np.asarray(o, float) + D[:, None] * R[..., None] + out * (bulge * L * sin(pi * v ** .7))[None, :, None]
+    th = (L * (.050 * (1 - v) ** 1.5 + .012))[None, :] * np.ones((nu, 1))
+    V = np.concatenate([(P + out * th[..., None]).reshape(-1, 3), (P - out * th[..., None]).reshape(-1, 3)])
+    ix = np.arange(nu * nv).reshape(nu, nv); F = []; k = nu * nv
+    for i in range(nu - 1):
+        for j in range(nv - 1):
+            a, b_, c, d = ix[i, j], ix[i + 1, j], ix[i + 1, j + 1], ix[i, j + 1]
+            F += [(a, b_, c, d), (d + k, c + k, b_ + k, a + k)]
+    rim = [(ix[i + 1, 0], ix[i, 0]) for i in range(nu - 1)] + [(ix[i, -1], ix[i + 1, -1]) for i in range(nu - 1)] + [(ix[0, j], ix[0, j + 1]) for j in range(nv - 1)] + [(ix[-1, j + 1], ix[-1, j]) for j in range(nv - 1)]
+    F += [(y, x, x + k, y + k) for x, y in rim]
+    g = Geo(V, F, mat='bone', sharp=180)
+    if g.normals()[ix[nu // 2, nv // 2]] @ out < 0:
+        g.f = [f[::-1] for f in g.f]
+    UU, VV = np.meshgrid(u, v, indexing='ij')
+    g.p0 = np.tile(np.stack([UU.ravel() * n, 0 * UU.ravel(), VV.ravel()], 1), (2, 1)); g.p0[k:, 1] = 1
+    w = 2 * math.sin(math.radians(abs(spread)) / 2 / n) * L * .8
+
+    def feathers(t):
+        f, y = t.x, t.z
+        t.paint(t.ramp(y, [(0, M1), (.3, M2), (.75, M3), (.90, '#fff6e2')]))
+        j = np.minimum(f % 1, 1 - f % 1) * w * np.clip(y + .25, .3, 1)
+        pr = sst(y, .40, .44)
+        t.shade(.35, sst(f % 1, .5, 1.) * pr, '#b4581c').shade(.9, t.soft(.008 - j, .003) * pr, '#7a3208').raise_(-.007, t.soft(.013 - j, .008) * pr)
+        gold(t, t.soft(.0045 - np.abs(f % 1 - .5) * w * y, .002) * pr, .003)
+        t.paint(t.ramp(y, [(.80, O1), (1, O2)]), sst(y + .03 * cos((f % 1 - .5) * 6), .885, .900))
+        cv = 1 - sst(y, .41, .43)                                              # the coverts: two rows of short feathers
+        r, sh, z = t.scales(f * .06, 1 - y * .5, .06, 1.8, 5)
+        t.shade(.8, sh * cv, '#8a3a0c').raise_(.007, r * cv)
+        t.shade(.8, t.band(y, .43, .03, .012), '#7a3208')
+        gold(t, 1 - sst(y, .10, .13), .004)
+    return g.paint(M2).surface('smooth').brush(feathers)
