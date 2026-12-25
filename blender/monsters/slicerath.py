@@ -119,8 +119,13 @@ m.add(fangs(row(-.125, .060), 19, lambda k: bite(k) * .75, .070, False), 'jaw')
 
 # ---- the crest: blades of strawberry glass
 for y, h, w, a_ in ((-.30, .34, .10, 30), (.02, .50, .13, 34), (.34, .62, .15, 40)):
-    b_ = tube([(0, 0, -.10), (0, 0, h * .25), (0, .05, h * .62), (0, .16, h)], [(w * .30, w), (w * .32, w * 1.1), (w * .2, w * .7), (0, 0)], 4, 4, section=[(1, 0), (0, 1), (-1, 0), (0, -1)], sharp=20, up=(0, 1, 0))
-    m.add(b_.grad(WET, LITE, 'z', -.05, h).use('glow:#ff3a4a').rot(-a_).move(0, y, Z + .46), 'skull')
+    b_ = tube([(0, 0, -.10), (0, 0, h * .25), (0, .05, h * .62), (0, .16, h)], [(w * .60, w * 1.1), (w * .70, w * 1.25), (w * .45, w * .85), (0, 0)], 4, 4, section=[(1, 0), (0, 1), (-1, 0), (0, -1)], sharp=20, up=(0, 1, 0))
+
+    def half(t, h=h, w=w):                                                      # a strawberry cut lengthwise: red rim, pale heart
+        q = np.abs(t.y - .16 * np.clip(t.z / h, 0, 1) ** 2) / (w * 1.25 * np.sqrt(np.clip(1 - (t.z / h) ** 2, .02, 1)))
+        t.paint(t.ramp(q + .35 * np.clip(t.z / h, 0, 1), [(.05, '#ffd9cf'), (.35, '#ff7a80'), (.62, '#ee2f48'), (1, '#9c0a28')])).shade(.4, t.hollow, WET)
+    b_.p0 = b_.v.copy()
+    m.add(icing(b_, half).rot(-a_).move(0, y, Z + .46), 'skull')
 
 # ---- a raptor's body in wafer scales
 HIDE = dict(low='#4a1f10', mid='#a05a26', top='#d99a4c')
@@ -134,11 +139,11 @@ for i_, (y, z, w, h, p) in enumerate(((.62, 1.60, .25, .24, -88), (.90, 1.565, .
 lg = fuse([tube([(HIP[0] - .06, HIP[1] + .04, HIP[2] - .10), (HIP[0] + .06, HIP[1] - .06, HIP[2] - .22), KNEE], [.25, .28, .155], 16, 3), tube([KNEE, np.add(np.multiply(KNEE, .6), np.multiply(ANK, .4)), ANK, np.add(ANK, (0, -.03, -.06))], [.155, .15, .10, .11], 14, 3)], .04, 4, 1300)
 m.add(dough(lg, noir(-.1, 1.6, scale=.11, **HIDE)), bones=['leg1.L', 'leg2.L'], power=8, mirror=True)
 to = np.array([(-.20, -.14), (-.23, .10), (-.13, .26), (0, .31), (.14, .25), (.22, .08), (.17, -.16), (0, -.36)])
-m.add(shell(to, .05, .11, .024).aim((HIP[0] + .24, HIP[1] - .14, HIP[2] - .17), (.05, .30, 1), (.88, -.46, .16)), 'leg1.L', mirror=True)
+m.add(shell(to, .05, .11, .024).aim((HIP[0] + .25, HIP[1] + .02, HIP[2] - .21), (.05, .30, 1), (.97, -.12, .16)), 'leg1.L', mirror=True)
 so = np.array([(-.11, -.12), (-.13, .06), (0, .30), (.13, .06), (.11, -.12), (0, -.32)])
-m.add(shell(so, .04, .08, .022).aim((KNEE[0] + .01, KNEE[1] - .13, KNEE[2] - .12), (0, -.50, .75), (.12, -.9, -.45)), 'leg2.L', mirror=True)
+m.add(shell(so, .04, .08, .022).aim((KNEE[0] + .015, KNEE[1] - .075, KNEE[2] - .10), (0, -.42, .85), (.20, -.92, -.20)), 'leg2.L', mirror=True)
 ft, tl_ = paw(.285, 1200, toes=(-30, 0, 30), long=.95)
-for q in (dough(ft, noir(-.2, 1.0, **HIDE)), tl_):
+for q in (dough(ft, noir(-.7, 1.6, scale=.10, **HIDE)), tl_):
     m.add(q.move(*ANK), 'foot.L', mirror=True)
 
 # ---- effects
@@ -173,4 +178,4 @@ roar = lambda k: {'hips': dict(loc=(0, .06, .06), rot=(-10, 0, 0)), 'skull': (-2
 m.clip('summon', 64, {0: flat, 14: flat, 27: roar(0), 33: roar(5), 39: roar(0), 45: roar(4)}, fx=[dict(bone='fx_roar', start=26, peak=36, hold=38, end=46)], wave=wag)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=18, yaw=48, pitch=-6, zoom=1.25, fov=42))
+    m.finish(card=dict(clip='attack', frame=18, yaw=48, pitch=-6, zoom=1.12, fov=42))
