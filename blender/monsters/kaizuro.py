@@ -31,7 +31,7 @@ m.suit(MID)
 
 
 # ---------------------------------------------------------------- plates of our own
-def dish(fn, hw, hh, bone=None, t=.050, col=None, groove=.075, corner=3.0, n=60, crown=.0, shape=None, out=None, weights=None, inner=4):
+def dish(fn, hw, hh, bone=None, t=.050, col=None, groove=.075, corner=3.0, n=60, crown=.0, shape=None, out=None, weights=None, inner=4, rim_=0.0):
     """One large armour shell on the surface fn(x, y) -> points; x and y run about in heads from -hw..hw and -hh..hh (y down).
     Round corners (corner: 2 = oval, more = squarer), a thick rolled rim, one shallow groove at `groove` heads inside it, a soft swell (crown).
     shape(x, y) -> (x, y) bends the outline. Coloured by col(y -1..1); grey underneath. -> place(x, y, h) for things that lie on it."""
@@ -85,6 +85,7 @@ def dish(fn, hw, hh, bone=None, t=.050, col=None, groove=.075, corner=3.0, n=60,
     g.col[:, :3] = (col or (lambda y: ramp([(0, W2), (.55, W1), (1, W0)], .5 + .5 * y)))(yy)
     g.tint(ETCH, (tag == 'g') * .85)
     g.tint(MID, (tag == 'u') * 1.0)
+    g.tint(STEEL, (tag == 'r') * rim_)
     if weights:
         g.w = ('map', weights(yy), 0)
         m.add(g.use('bone'))
@@ -334,12 +335,46 @@ for aa, hw_, ln in ((.62, .27, 1.32), (-.62, .27, 1.32), (1.50, .40, 1.56), (-1.
     def wt(y, b=b, ln=ln):
         k_ = smoothstep(((y + 1) * ln / 2 + .06) / CL, .30, .50)
         return {f'sk{b}': 1 - k_, f'sk{b}b': k_}
-    TA = dish(tas, hw_ * rm, ln / 2, None, .048, None, .070, 3.6, 64, .022, shape=lambda x, y, ln=ln: (x * (1 + .10 * y / ln), y), out=lambda P: (P - hc) * [1, 1, 0], weights=wt)
+    TA = dish(tas, hw_ * rm, ln / 2, None, .048, None, .070, 3.6, 64, .022, shape=lambda x, y, ln=ln: (x * (1 + .10 * y / ln), y), out=lambda P: (P - hc) * [1, 1, 0], weights=wt, rim_=.80 if abs(aa) > 2 else 0)
     for y in (-.36, .10):
         TA.draw([(x, y + .035 * (1 - x * x)) for x in np.linspace(-.76, .76, 7)], .0085, fine=3)
     for x_ in (-.40, .40):
         TA.draw([(x_, -.52), (x_, .44)], .0150, STEEL, 'metal', .003, .8, 9)
     TA.draw([(x, .60 + .035 * (1 - x * x)) for x in np.linspace(-.72, .72, 7)], .0105, CY, GL, .003, .8, 3)
+# his crest on the back of the coat: a crescent and an upright blade in a ring of nine strokes, one for every time he drew
+coat = next(g for g in m.parts if g.w[0] == 'map' and 'sk6b' in g.w[1] and len(g.f) > 1000)
+tree_ = human.BVHTree.FromPolygons([tuple(v) for v in coat.v], coat.f)
+near_ = human.KDTree(len(coat.v))
+for i, x in enumerate(coat.v):
+    near_.insert(x, i)
+near_.balance()
+C_ = hc + A(0, 0, .06 - 2.42) * U
+
+
+def stitch(pts, r, fine=8):
+    """A silver line pressed into the cloth through (x, z) in heads about the crest's middle; it swings with the coat."""
+    c = spline(np.asarray(pts, float), fine) if len(pts) > 2 else np.linspace(pts[0], pts[1], fine)
+    P, N = [], []
+    for x, z in c:
+        h = tree_.ray_cast(Vector(C_ + A(-x, 4, z) * U), Vector((0, -1, 0)))
+        P.append(h[0]); N.append(h[1])
+    P, N = np.array(P), np.array(N)
+    N = N * np.sign(N[:, 1:2])
+    k = np.linspace(0, 1, len(c))
+    w = np.sin(np.pi * np.clip(k, .04, .96)) ** .6 if np.ndim(r) == 0 else 1
+    l_ = cord(P + N * .003 * U, N, r * U * w, .45, False, None, STEEL, 8, 'bone')
+    j = [near_.find(p)[1] for p in P]
+    j = np.concatenate([np.repeat(j, 8), [j[0], j[-1]]])
+    l_.w = ('map', {b: np.broadcast_to(x, len(coat.v))[j] for b, x in coat.w[1].items()}, 0)
+    m.add(l_)
+
+
+for i in range(9):
+    a = np.radians(90 + 40 * i + np.linspace(-14, 14, 5))
+    stitch(np.stack([.40 * cos(a), .40 * sin(a)], 1), .025, 4)
+a = np.radians(np.linspace(-200, 20, 11))
+stitch(np.stack([.215 * cos(a), .015 + .215 * sin(a)], 1), .040, 4)
+stitch([(0, .27), (.006, .06), (0, -.29)], .021, 10)
 m.belt(101.4, .15, .080, MID, STEEL, thick=.036)
 f_ = m.torso(np.zeros(1), 101.4, np.array([.135 * U]))[0]
 bolt(f_, FRONT, .155, 'hips')
