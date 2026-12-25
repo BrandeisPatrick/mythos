@@ -23,7 +23,7 @@ FAMILY = dict(
     racer=dict(tones=('#363839', '#4e5152', '#6c7071'), grain='asphalt', stones='none', gloss=0.3, tone=0.09, accent='#b4e030'),
     # wood
     kitchen=dict(tones=('#a87a50', '#cc9f72', '#e6c49c'), grain='wood', stones='staves', size=2.35, joint=0.02, round=0.05, step=0.012, gloss=0.45, tone=0.14, accent='#d8583c'),
-    sports=dict(tones=('#b89c7c', '#d8c0a2', '#f2e2cc'), grain='wood', stones='planks', size=0.62, joint=0.012, round=0.03, step=0.006, gloss=1.3, tone=0.17, accent='#e06a1c'),
+    sports=dict(tones=('#a86e3c', '#dcb283', '#fff2de'), grain='wood', stones='planks', size=0.62, joint=0.012, round=0.03, step=0.006, gloss=1.3, tone=0.17, accent='#e06a1c'),
     puppet=dict(tones=('#4c302a', '#70493f', '#966a5c'), grain='wood', stones='planks', size=1.5, joint=0.03, round=0.07, step=0.018, gloss=0.7, tone=0.08, accent='#e8b04c'),
     norse=dict(tones=('#4a4640', '#6a645c', '#8f887d'), grain='wood', stones='planks', size=2.0, joint=0.04, round=0.14, step=0.035, gloss=0.2, tone=0.115, accent='#a8dcf4'),
     # metal

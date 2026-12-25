@@ -38,47 +38,6 @@ cards = []
 look = json.loads((root / 'measure.json').read_text()) if (root / 'measure.json').exists() else {}
 
 
-def halo(im):
-    """How much light a dark figure needs behind it on its card, 0 to 0.65; a pale one stands before its dark scene by itself."""
-    b = im.convert('RGBA').resize((64, 64)).tobytes(); p = [b[i] * 0.2126 + b[i + 1] * 0.7152 + b[i + 2] * 0.0722 for i in range(0, len(b), 4) if b[i + 3] > 128]
-    dark = sum(l < 72 for l in p) / max(1, len(p)); return round(0.65 * max(0, min(1, (dark - 0.18) / 0.3)), 2)
-
-
-def near(im, slug):
-    """How a wide picture is brought closer on the card: [how much larger, which part across is in the middle], so that the figure fills the window."""
-    a = im.width / im.height
-    z = min(1.6, a / 0.78)
-    if z < 1.06:
-        return None
-    s = im.getchannel('A').point(lambda v: 255 if v > 215 else 0).resize((200, 40), Image.BOX)  # the solid body counts, not the light round it
-    col = [sum(s.getpixel((x, y)) for y in range(40)) for x in range(200)]
-    w = round(200 / z)
-    best = max(range(0, 201 - w), key=lambda i: (sum(col[i:i + w]), -abs(i + w / 2 - 100)))
-    mid = (best + w / 2) / 200
-    z, mid = NEAR.get(slug, (z, mid))
-    return [round(z, 2), round(min(1 - 0.5 / z, max(0.5 / z, mid)), 3)]
-
-
-def side(im, c):
-    """On which side of the bow the stones of a great monster leave its head free: -1, 1, or 0 when the middle is free enough. The same geometry as figure() and stones() in viewer/print.js."""
-    if c['level'] < 7 and not c.get('extra'): return 0
-    l, b, r, t = -2.62, -1.2, 2.62, 3.36; w0, y1, bow, rad, off = 2.5, 2.98, .7, .18, .1
-    far, at = c.get('near') or (1, .5); z = 1 + (min(1.18, far) - 1) * .6; s = min((r - l) / im.width, (t - b - .06) / im.height) * z; w, h = im.width * s, im.height * s; over = max(0, (w - (r - l)) / 2)
-    x = (l + r) / 2 + (min(over, max(-over, (.5 - at) * w)) if w > r - l else 0); low = t - h - .02 if h > t - b else b - .02; A = im.getchannel('A'); R = (w0 * w0 + bow * bow) / (2 * bow) + off
-    def hidden(k):
-        q = rad * (.8 if k else 1); step, pos, a = q * 2.08 / R, [], 0
-        for i in range(c['level']):
-            if i in (4, 6): a += step * .42
-            pos.append(a); a += step
-        slide = k * max(0, math.asin((w0 - q * 1.2) / R) - pos[-1] / 2); n = 0
-        for a in pos:
-            v = a - pos[-1] / 2 + slide; px, py = R * math.sin(v), y1 - (R - off) + R * math.cos(v); i, j = int((px - x + w / 2) / s), int((low + h - py) / s); n += 0 <= i < im.width and 0 <= j < im.height and A.getpixel((i, j)) > 128
-        return n
-    m, a, b = hidden(0), hidden(-1), hidden(1)
-    return 0 if m <= 1 or m <= min(a, b) + 1 else 1 if b <= a else -1
-
-
-NEAR = dict(shagrune=(1.08, .46), threscia=(1.0, .5), serrath=(1.08, .46), malleor=(1.05, .48), rhincora=(1.05, .48), gobrilith=(1.2, .42), hangarde=(1.08, .46), bitorvane=(1.08, .46), strophane=(1.12, .45), sellaphyr=(1.05, .48), halcyra=(1.3, .64), gridrhino=(1.35, .42), pterastorm=(1.4, .47), hiscorion=(1.3, .45), inkit=(1.25, .55), pistonne=(1.18, .6), boilerheart=(1.45, .56), shenlao=(1.4, .6), cindermaw=(1.6, .57), scorvane=(1.4, .4))  # where the reckoning misses the head
 for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith('_')):
     f = d / f'{d.name}.json'
     if not f.exists():
@@ -90,17 +49,14 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
     if d.name in VALUES: c['level'], c['atk'], c['defense'] = VALUES[d.name]
     art = d / c['art']
     if ONLY and d.name not in ONLY and d.name in had and (d / f'{d.name}_card.webp').exists():
-        c.update({k: had[d.name][k] for k in ('card', 'near') if k in had[d.name]})
+        c['card'] = had[d.name]['card']
     elif art.exists():
         im = Image.open(art).convert('RGBA')
         im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 24 else 0).getbbox())
         im.thumbnail((640, 640), Image.LANCZOS)
         im.save(d / f'{d.name}_card.webp', quality=88)
         c['card'] = f'{d.name}_card.webp'
-        if near(im, d.name): c['near'] = near(im, d.name)
-    if (d / f'{d.name}_card.webp').exists():
-        im = Image.open(d / f'{d.name}_card.webp').convert('RGBA'); c['halo'] = halo(im)
-        if side(im, c): c['side'] = side(im, c)
+    if (d / f'{d.name}_pic.webp').exists(): c['pic'] = f'{d.name}_pic.webp'  # the painting on its card (blender/paint.py)
     if (d / f'{d.name}_web.glb').exists():
         c['web'] = f'{d.name}_web.glb'
     if d.name in look: c['look'] = {k: v for k, v in look[d.name].items() if k != 'id'}  # tools/measure.mjs
