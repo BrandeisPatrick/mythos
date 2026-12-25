@@ -14,7 +14,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
 };
 export const FACE = { cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
 export const HEAD = { tricoryx: [42, 27, 3], bibliarch: [42, 30, 2.6], thalgrim: [52, 22, 2.6], tyrannode: [36, 16, 2.6], uppercroc: [65, 23, 2.4], anubrax: [50, 28, 3], charonyx: [48, 19, 3], sylvagrand: [46, 32, 2.2], spinarok: [33, 45, 2.4], onibara: [73, 29, 2.6] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
-export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
+export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship', 'bird', 'trooper', 'racer']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
 export const scene = (deck, ace) => { const n = deck.toLowerCase(); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
