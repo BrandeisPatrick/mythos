@@ -1,6 +1,7 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
 import { Duel, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
+import { number } from '../viewer/print.js';
 import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { monsterSigns, signs, spellSigns, waySigns } from '../viewer/signs.js';
 import { EFFECTS, effectText } from './effects.js';
@@ -58,7 +59,7 @@ const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather somethi
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.setProperty('--v', Math.min(1, now / RULES.life)); world.toll(s(p), now, RULES.life, fast); }
+function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.setProperty('--v', Math.min(1, now / RULES.life)); world.toll(s(p), now, RULES.life, still); }
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = decks[names[p]]?.at(-1), deck = names[p];
@@ -74,7 +75,7 @@ function stands(p, z) {
 const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? 1 : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
 const seenSide = (p) => ({ ...d.side[p], ready: p === ME && fusions().length > 0, ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((m, z) => stands(p, z)), back: d.side[p].back.map((c, z) => c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null)) });
 function draw() {
-  for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p);
+  for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = names[1 - ME]; $('who0').textContent = names[ME]; $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
   sign(0); sign(1); $('turn').textContent = d.turn; $('turn').setAttribute('aria-label', `Turn ${d.turn}`); for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
   row(0); row(1); hand();
@@ -149,9 +150,9 @@ $('top').onclick = (e) => { if (!d || e.target.closest('.counts')) return; if (o
 const held = new Map();
 function hand() {
   const l = [...fusions(), ...d.side[ME].hand.filter((c) => !ahead.some((x) => x.e === 'draw' && x.card?.id === c.id))], h = $('hand'); for (const id of held.keys()) if (!l.some((c) => c.id === id)) held.delete(id);
-  const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4));
+  const now = l.map(handCard); h.style.setProperty('--n', Math.max(l.length, 4)); now.forEach((b, i) => b.style.setProperty('--t', i - (l.length - 1) / 2));
   if (now.length !== h.children.length || now.some((b, i) => b !== h.children[i])) h.replaceChildren(...now);
-  h.classList.toggle('long', h.scrollWidth > h.clientWidth + 2); // only a hand that is too wide scrolls sideways
+  h.classList.toggle('long', now.length > 1 && now.at(-1).offsetLeft + now.at(-1).offsetWidth - now[0].offsetLeft > h.clientWidth); // only a hand that is too wide scrolls sideways
 }
 // A fused monster joins the hand, in gold, as long as two of yours fit together.
 let gold = []; // it stays in the hand while something else is being shown
@@ -374,7 +375,7 @@ async function theirs(g) { // the friend's next move, as soon as it is here
 }
 async function rival() {
   const g = game;
-  busy = true; draw();
+  busy = true; draw(); if (d.ask && !(await replies(g))) return; // after a reload a question may still be open, on either side
   while (d.player !== ME && d.winner === null) {
     if (!(await replies(g))) return;
     if (d.player === ME || d.winner !== null) break;
@@ -540,7 +541,7 @@ function over(winner, why) {
   const won = winner === ME, foe = pal ? 'your friend' : 'the rival', n = STYLES.Myth.sign.n;
   $('why').textContent = { life: won ? '': 'You have no life left.', deck: won ? `${foe[0].toUpperCase()}${foe.slice(1)} had no card left to draw.` : 'You had no card left to draw.',
     seals: won ? `All ${n} seals of your spell are lit.` : `All ${n} seals of ${foe} were lit. Next time, beat its defenders in battle: each one puts a seal out.` }[why] ?? '';
-  const foe_ = names[1 - ME], fresh = won && !pal && !(record[foe_] > 0); if (won && !pal) { record[foe_] = (record[foe_] ?? 0) + 1; try { localStorage['mythos-won'] = JSON.stringify(record); } catch {} }
+  const foe_ = names[1 - ME], fresh = won && !pal && score();
   if (fresh && beaten().length === Object.keys(decks).length) $('over').querySelector('h2').textContent = 'Champion'; // the last one of all
   $('crest').replaceChildren(...(won ? [medal(foe_, 'span')] : [])); $('over').style.setProperty('--c', DECK[names[winner]][0]); if (won && pal) $('crest').firstChild.classList.add('gold'); // what was won, large, before the row of all
   { const g = game; setTimeout(() => { if (g === game && !$('over').hidden) sound.music('home'); }, 5600); } // no dead silence after the theme
@@ -551,16 +552,18 @@ function over(winner, why) {
 // Friends: the next duel begins as soon as both have asked for it. Its seed follows from the last one, so both devices know it.
 let wish = [false, false]; // mine, the friend's
 function offer() {
-  const b = $('again'); b.hidden = pal && !link; b.disabled = pal && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = wish[0] ? 'Waiting' : 'Rematch';
-  if (pal && link && d.winner !== null && wish[0] && wish[1]) begin(names[ME], names[1 - ME], (Math.imul(d.seed, 48271) + 11) >>> 1, ME);
+  const b = $('again'); if (pal && gone) $('why').textContent = gone; b.hidden = pal && !link; b.disabled = pal && wish[0]; b.classList.toggle('lit', pal && wish[1] && !wish[0]); if (pal) b.textContent = wish[0] ? 'Waiting' : 'Rematch';
+  if (pal && link && d.winner !== null && wish[0] && wish[1]) { const seed = (Math.imul(d.seed, 48271) + 11) >>> 1; link.fresh(seed); begin(names[ME], names[1 - ME], seed, ME); }
 }
 const star = (n) => fused[n][0] ?? decks[n].at(-1); // the monster a deck shows itself with
 const whole = (n) => buildDeck([...decks[n], ...fused[n]], n);
 const minds = () => { d.minds = pal ? ['ask', 'ask'] : ME ? [reply, 'ask'] : ['ask', reply]; }; // who is asked, and who decides by itself
-function begin(mine, theirs, seed, me = 0, greet = false) {
-  game++; chance = null; ahead = []; was = [[], []]; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = []; gone = ''; pal = !!link; if (pal) asked = ''; wish = [false, false]; $('again').disabled = false; $('again').classList.remove('lit');
+function begin(mine, theirs, seed, me = 0, greet = false, moves = null) { // moves: what was played before the page was loaded again
+  game++; used(); prize = null; chance = null; ahead = []; was = [[], []]; ME = me; names = me ? [theirs, mine] : [mine, theirs]; pick = null; seen = new Set(); busy = false; inbox = []; gone = ''; pal = !!link; if (pal) asked = ''; wish = [false, false]; $('again').disabled = false; $('again').classList.remove('lit');
   seed ??= Math.floor(Math.random() * 2 ** 31); d = new Duel(cards, whole(names[0]), whole(names[1]), seed, names); d.seed = seed; minds();
-  log.start(); const first = d.begin(); log.note([{ e: 'turn', p: d.player }, ...(Array.isArray(first) ? first.filter((e) => e.e !== 'turn') : [])]); arena = names[ME]; open(greet); // you play on the home ground of your own deck
+  log.start(); const first = d.begin(); log.note([{ e: 'turn', p: d.player }, ...(Array.isArray(first) ? first.filter((e) => e.e !== 'turn') : [])]); arena = names[ME]; let end = null; // you play on the home ground of your own deck
+  if (moves && !net.replay(d, moves, (ev) => { log.note(ev); end = ev.find((e) => e.e === 'win') ?? end; })) return lost('The two duels no longer match.');
+  open(greet); if (end) { for (const p of [0, 1]) wish[p === ME ? 0 : 1] = moves[p].some(([m]) => m.a === 'again'); over(end.p, end.why); }
 }
 // Before the first card: both decks and what each of them can do. The duel waits for you.
 function meet(go) {
@@ -616,7 +619,7 @@ function open(greet) {
   $('side').before($('info')); held.clear(); look = null; $('pile').hidden = $('log').hidden = true; tense(); document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
   if (fast) { sound.load(); sound.music(names[ME]); } else { const own = d.side.flatMap((q) => [...q.hand, ...q.deck, ...q.extra]).filter((c) => c.type === 'monster').map((c) => c.slug); world.keep(own, names); fetching(); }
-  const g = game, start = () => { if (g !== game) return; if (d.turn === 1 && !fast) for (let i = 0; i < 5; i++) sound.play('draw', { delay: 0.12 + i * 0.13, gain: 0.7, rate: 1 + 0.03 * i }); if (d.player !== ME) rival(); }, first = () => { if (g !== game) return; if (greet) meet(start); else start(); };
+  const g = game, start = () => { if (g !== game) return; if (d.turn === 1 && !fast) for (let i = 0; i < 5; i++) sound.play('draw', { delay: 0.12 + i * 0.13, gain: 0.7, rate: 1 + 0.03 * i }); if (d.winner === null && (d.player !== ME || d.ask)) rival(); }, first = () => { if (g !== game) return; if (greet) meet(start); else start(); };
   if (phone.matches && !upright) { $('tilt').hidden = false; $('wide').hidden = !(screen.orientation?.lock && document.documentElement.requestFullscreen); level = first; } else first(); // the duel waits
 }
 // Phones: the table is widest sideways, so ask once a visit; upright works as well.
@@ -630,15 +633,15 @@ $('stay').onclick = () => { $('sure').hidden = true; };
 // "Back" on a phone closes what is open, then asks before it leaves a duel. It never throws anyone out of the game in the middle of a turn.
 const guard = () => { if (history.state !== 'duel') history.pushState('duel', ''); };
 addEventListener('popstate', () => {
-  if (document.body.classList.contains('choosing') || !d) return; if (!$('over').hidden) return choose(); guard();
+  if (invited()) return; if (document.body.classList.contains('choosing') || !d) return; if (!$('over').hidden) return choose(); guard();
   const l = ['sure', 'setup', 'help', 'pile'].map($).filter((e) => !e.hidden); if (l.length) l[0].hidden = true; else if (!unlog()) $('quit').onclick();
 });
 $('go').onclick = () => { if (!pal) forget(); choose(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
 let friend = false;
 function choose() {
-  game++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
-  sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); rivalry = null; $('tour').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
+  game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
+  sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; $('tour').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.keys(decks).map((name) => {
     const b = el('button'); b.dataset.deck = name; b.append(face_(name, b), el('b', 'off', name)); b.title = name; b.onclick = () => take(name);
     return b;
@@ -652,7 +655,9 @@ function face_(name, e) {
   return i;
 }
 // The tour: every deck is a rival, and whoever is beaten once stays gold. The next one waits beside your deck; a tap opens them all.
-let record = {}, rivalry = null; try { record = JSON.parse(localStorage['mythos-won'] ?? '{}') || {}; } catch {}
+let record = {}, rivalry = null, prize = null; // prize: whether the win of this duel, once it is written down, was the first against that deck
+const medals = () => { let o = {}; try { o = JSON.parse(localStorage['mythos-won'] ?? '{}') || {}; } catch {} for (const n of Object.keys(o)) record[n] = Math.max(record[n] ?? 0, +o[n] || 0); }; medals(); // another tab may have won some meanwhile
+function score() { if (prize !== null) return prize; const n = names[1 - ME]; medals(); prize = !(record[n] > 0); record[n] = (record[n] ?? 0) + 1; try { localStorage['mythos-won'] = JSON.stringify(record); } catch {} return prize; }
 const beaten = () => Object.keys(decks).filter((n) => record[n] > 0);
 function nextRival(mine = chosen) {
   const l = Object.keys(decks), i = l.indexOf(mine), round = [...l.slice(i + 1), ...l.slice(0, i), mine].filter((n) => decks[n]), left = round.filter((n) => !(record[n] > 0));
@@ -666,7 +671,7 @@ function versus() {
   b.setAttribute('aria-label', `Rival: ${rivalry}. ${beaten().length} of ${Object.keys(decks).length} beaten`); b.title = rivalry;
 }
 function tour() {
-  $('ring').replaceChildren(...Object.keys(decks).map((n) => { const b = medal(n); b.setAttribute('aria-pressed', n === rivalry); b.onclick = () => { rivalry = n; $('tour').hidden = true; versus(); $('play').focus({ preventScroll: true }); }; return b; }));
+  $('ring').replaceChildren(...Object.keys(decks).map((n) => { const b = medal(n); b.setAttribute('aria-pressed', n === rivalry); b.onclick = () => { rivalry = n; saved = null; $('tour').hidden = true; label(); $('play').focus({ preventScroll: true }); }; return b; }));
   opened('tour'); ($('ring').querySelector('[aria-pressed=true]') ?? $('ring').firstChild).focus({ preventScroll: true });
 }
 $('rival').onclick = tour;
@@ -676,7 +681,7 @@ function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
   const l = $('decks'); for (const b of l.children) b.setAttribute('aria-pressed', b.dataset.deck === name);
   $('start').style.setProperty('--f', DECK[name][0]); document.body.style.setProperty('--f', DECK[name][0]);
-  $('ask').textContent = name; $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) rivalry = null; label();
+  $('ask').textContent = name; $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) rivalry = saved = null; label();
   const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
   ground(name); pose();
 }
@@ -689,7 +694,7 @@ function meters(name) {
   })();
   return scale[name].map((n, i) => { const e = el('span', 'meter'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${['Attack', 'Defence', 'Spells'][i]} ${n} of 5`); e.append(el('b', '', ['Attack', 'Defence', 'Spells'][i])); for (let q = 0; q < 5; q++) e.append(el('i', q < n ? 'on' : '')); return e; });
 }
-const label = () => { $('play').textContent = !friend ? 'Duel' : asked ? `Join ${asked}` : 'Invite'; $('solo').setAttribute('aria-pressed', !friend); $('friend').setAttribute('aria-pressed', friend); versus(); };
+const label = () => { $('play').textContent = !friend ? (saved ? 'Continue' : 'Duel') : asked ? `Join ${asked}` : 'Invite'; $('solo').setAttribute('aria-pressed', !friend); $('friend').setAttribute('aria-pressed', friend); versus(); };
 // The monster stands in the room that the words and the decks leave free.
 function pose() {
   if (fast || !chosen) return;
@@ -707,42 +712,74 @@ function standIn(c, [t, r, b, l], there) {
   setTimeout(() => { if (stand !== e) return; e.onload = () => { if (stand === e) e.style.opacity = 1; }; e.src = `${BASE}${c.slug}/${c.card}`; }, 300);
   there.then(() => { if (stand === e) unstand(); });
 }
-$('play').onclick = () => { if (friend) return room(chosen); begin(chosen, rivalry ?? nextRival(), undefined, 0, true); };
+$('play').onclick = () => { if (friend) return room(chosen); if (saved && restore()) return; begin(chosen, rivalry ?? nextRival(), undefined, 0, true); };
 for (const [id, on] of [['solo', false], ['friend', true]]) $(id).onclick = () => { friend = on; label(); };
 
 // ------------------------------------------------------------ a duel between two people: both run the same rules and pass each other the moves
-let net = null, asked = '';
-const hooks = (name) => ({
-  onCode: (code) => { $('code').textContent = code; $('hosting').hidden = false; $('roomsay').textContent = 'Share this code'; },
+let net = null, asked = '', door = 0; // asked: the code of an invitation; door: counts the rooms, so that one that was left while it was still opening stays shut
+const hooks = () => ({
+  onCode: (code) => { if (document.body.classList.contains('choosing')) stage('host', 'Share this code', code); }, // not when it is only opened again for a friend who is already there
   onStart: ({ me, decks: two, seed }) => { if (!two.every((x) => decks[x])) return lost('Your friend has a deck that is missing here. Reload the page.'); begin(two[me], two[1 - me], seed, me, true); },
   onAction: (move, hash) => { if (move.a !== 'again') return inbox.push([move, hash]); wish[1] = true; if (!$('over').hidden) offer(); },
-  onState: (x) => { document.body.classList.toggle('away', x === 'waiting'); },
+  onState: (x) => { document.body.classList.toggle('away', x === 'waiting'); if (x === 'absent') $('waits').textContent = 'Your friend’s game has to be open on their screen'; },
   onLost: (why = 'The connection was lost.') => { // a duel that is decided stays decided, and moves that have arrived are shown first
     if (d && pal && !document.body.classList.contains('choosing') && (d.winner !== null || inbox.length)) { link = null; gone = why; document.body.classList.remove('away'); if (!$('over').hidden) offer(); } else lost(why);
   },
 });
-async function room(name, code = asked) {
-  $('room').hidden = false; $('code').textContent = ''; $('hosting').hidden = true; $('joining').hidden = !!code; $('roomsay').textContent = code ? `Joining ${code}` : 'Opening a room';
-  try { if (!net) { net = await import('./net.js'); net.mark(cards.map((c) => [c.slug, c.deck, c.level, c.atk, c.defense, !!c.extra]), EFFECTS, STYLES, SPELLS); } link?.close(); link = await (code ? net.join(code, name, hooks(name)) : net.host(name, hooks(name))); } catch { lost('Playing online does not work here. Open the public page in your browser.'); }
-  $('joining').onsubmit = (e) => { e.preventDefault(); const c = $('typed').value.trim().toUpperCase(); if (c.length === 5) room(name, c); };
+const online = async () => { if (!net) { const n = await import('./net.js'); n.mark(cards.map((c) => [c.slug, c.deck, c.level, c.atk, c.defense, !!c.extra]), EFFECTS, STYLES, SPELLS); net = n; } return net; };
+// The sheet for finding each other. at: 'open' (a room or a place in one is on its way), 'host' (the code is there), 'type' (a code is wanted).
+const shares = !!navigator.share && matchMedia('(pointer:coarse)').matches; // phones have a good sheet for it; at a computer a copied link is the shorter way
+function stage(at, say, code = '') {
+  $('room').hidden = false; $('roomsay').textContent = say; $('code').textContent = code; $('hosting').hidden = $('typein').hidden = at !== 'host'; $('joining').hidden = at !== 'type'; $('waits').hidden = at === 'type'; $('waits').textContent = at === 'host' ? 'Waiting for your friend' : '';
+  $('copy').hidden = false; $('address').hidden = true; $('copy').textContent = shares ? 'Share link' : 'Copy link';
+}
+const OFFLINE = 'Playing online does not work here. Open the public page in your browser.';
+async function enter(code, make) {
+  const mine = ++door; link?.close(); link = null; used(); stage('open', code ? `Joining ${code}` : 'Opening a room');
+  try { await online(); if (mine === door) link = make(); } catch { if (mine === door) lost(OFFLINE); }
+}
+const room = (name, code = asked) => { $('typed').value = code; return enter(code, () => (code ? net.join(code, name, hooks()) : net.host(name, hooks()))); }; // the code stays in the field for a second try
+// After a reload: the same room again, and the duel up to where it was. The friend saw "Waiting for your friend" meanwhile.
+async function resume() {
+  let r = null; try { r = JSON.parse(sessionStorage['mythos-room']); } catch {} if (!r) return false; const other = invitation() !== r.code && invitation();
+  if (r.seed === null && other) { try { sessionStorage.removeItem('mythos-room'); } catch {} return false; } // a newer invitation counts more than a room nobody has come to
+  friend = true; chosen = decks[r.deck] ? r.deck : chosen; choose(); await enter(r.side ? r.code : '', () => net.rejoin(hooks())); const p = link?.past;
+  if (p) begin(p.decks[p.me], p.decks[1 - p.me], p.seed, p.me, false, p.moves), other && leaveFor(other); else if (!link && $('joining').hidden) { $('leave').onclick(); return friend = false; } return true; // what was kept makes no sense
 }
 function lost(why) {
-  game++; chance = null; ahead = []; busy = false; link?.close(); link = null; document.body.classList.remove('away'); asked = ''; $('banner').replaceChildren(); $('meet').hidden = $('sure').hidden = true;
-  if (document.body.classList.contains('choosing')) { $('room').hidden = false; $('roomsay').textContent = why; $('code').textContent = ''; $('hosting').hidden = true; $('joining').hidden = false; return; }
+  game++; door++; chance = null; ahead = []; busy = false; link?.close(); link = null; document.body.classList.remove('away'); asked = ''; $('banner').replaceChildren(); $('meet').hidden = $('sure').hidden = true;
+  if (document.body.classList.contains('choosing')) { stage('type', why); label(); return; }
   $('pile').hidden = true; $('over').hidden = false; $('over').className = 'lost'; $('over').querySelector('h2').textContent = 'Duel ended'; $('why').textContent = why; $('again').hidden = true; $('row').replaceChildren(); $('other').focus();
 }
-$('copy').onclick = async () => { const b = $('copy'), t = net.inviteLink($('code').textContent); b.textContent = await copy(t) ? 'Copied' : t; setTimeout(() => { b.textContent = 'Copy link'; }, 2500); };
-$('leave').onclick = () => { asked = ''; link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; label(); };
+$('copy').onclick = async () => {
+  const b = $('copy'), t = net.inviteLink($('code').textContent), said = b.textContent; if (shares) { try { return await navigator.share({ title: 'Mythos', url: t }); } catch (e) { if (e.name === 'AbortError') return; } }
+  if (await copy(t)) { b.textContent = 'Copied'; setTimeout(() => { if (b.textContent === 'Copied') b.textContent = said; }, 2500); } else { b.hidden = true; const a = $('address'); a.hidden = false; a.value = t; a.focus(); a.select(); } // where a page may not copy, a finger can
+};
+$('typein').onclick = () => { stage('type', 'Enter the code'); $('typed').value = ''; $('typed').focus(); };
+$('typed').oninput = () => { const e = $('typed'), v = e.value.trim(); if (v.length > 5) e.value = net?.readCode(v).code ?? v.replace(/[^a-z0-9]/gi, '').slice(0, 5); }; // a pasted link shrinks to its code
+$('joining').onsubmit = async (e) => { e.preventDefault(); const n = await online().catch(() => null); if (!n) return lost(OFFLINE); const c = n.readCode($('typed').value); if (c.code) room(chosen, c.code); else $('roomsay').textContent = c.why; };
+$('leave').onclick = () => { door++; asked = ''; used(); link?.close(); link = null; document.body.classList.remove('away'); $('room').hidden = true; label(); };
+// An invitation is a code in the address. It stays there until it is used, so that a reload does not lose it, and then goes: the duel after it is another one.
+const invitation = () => /^#room-([a-z0-9]{5})$/i.exec(location.hash)?.[1].toUpperCase() ?? '';
+const used = () => { if (invitation()) history.replaceState(history.state, '', location.pathname + location.search); };
+const leaveFor = (code) => { $('quit').onclick(); asked = code; }; // a friend is waiting: that is asked first
+function invited() { // the link was opened in a page that is already here
+  const c = invitation(); if (!c || !Object.keys(decks).length) return false; const home = document.body.classList.contains('choosing');
+  if (link && c === link.code) { used(); return true; } // one is in there already
+  if (!home && pal && link && $('over').hidden) { used(); guard(); leaveFor(c); return true; }
+  asked = c; friend = true; if (home) { if (!$('room').hidden) { $('leave').onclick(); asked = c; } label(); } else choose(); return true;
+}
+addEventListener('hashchange', invited);
 
-tilting($('big'));
+tilting($('big'), 0.3);
 // The opened card, tapped once more: as large as the screen allows, and it turns with the finger. Beside it what it does, and for a monster its title and its story.
 {
-  const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box); let at = [0, 0];
+  const box = $('large'), close = () => { box.hidden = true; box.replaceChildren(); }, tilt = tilting(box, 1); let at = [0, 0];
   $('big').onpointerdown = box.onpointerdown = (e) => { at = [e.clientX, e.clientY]; };
   const tapped = (e) => Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 12; // turning it is not a tap
   $('big').onclick = (e) => {
     const c = $('big').firstChild; if (!c || !tapped(e)) return; const big = c.cloneNode(true), m = d.cards[c.dataset.slug], say = m ? effectText(m.slug) : $('lore').textContent, t = el('div', 'tale'); big.style.transform = '';
-    if (say) t.append(el('p', '', say)); if (m) t.append(el('h3', '', m.name.split(', ')[1]), el('p', 'lore', m.lore)); box.replaceChildren(big, ...(t.firstChild ? [t] : [])); box.hidden = false; tilt?.nudge();
+    box.replaceChildren(big); box.hidden = false; if (say && big.offsetWidth < 300) t.append(el('p', '', say)); if (m) /* a card this large tells it itself */ t.append(el('h3', '', m.name.split(', ')[1]), el('p', 'lore', m.lore)); if (t.firstChild) box.append(t); tilt?.nudge();
   };
   box.onclick = (e) => { if (tapped(e)) close(); };
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { close(); e.stopImmediatePropagation(); } }, true);
@@ -769,7 +806,7 @@ function place() {
   if (pick?.mode === 'away' && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? document.querySelector('#low .counts') : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || !mine() || document.body.classList.contains('fight')) return;
   const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
-  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? Math.min(r.top - 10, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick.card ? Math.min(r.top - 26, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
   if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
 }
 // Cards and attackers can be dragged: a card onto the table, an attacker onto its target.
@@ -820,23 +857,27 @@ function fit() {
 }
 addEventListener('resize', () => { if (document.body.classList.contains('choosing')) { world.resize(); pose(); } else if (d) fit(); });
 
-// An unfinished duel against the computer survives a reload.
-const KEEP = ['ask', 'chain', 'side', 'turn', 'player', 'phase', 'winner', 'ids', 'studied', 'rolls'];
-const forget = () => { try { localStorage.removeItem('mythos-duel-6'); } catch {} };
-function save() { if (pal) return; if (d.winner !== null) return forget(); try { localStorage['mythos-duel-6'] = JSON.stringify({ names, arena, seed: d.seed, log: log.rows, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); } catch {} }
+// An unfinished duel against the computer survives a reload. Kept twice: in this tab, so that another one cannot take it away, and for the next visit, where the last one to move counts.
+const KEEP = ['ask', 'chain', 'side', 'turn', 'player', 'phase', 'winner', 'ids', 'studied', 'rolls'], SAVE = 'mythos-duel-6', tab = Math.random().toString(36).slice(2), places = [() => sessionStorage, () => localStorage];
+const peek = (at) => { try { return JSON.parse(at()[SAVE]); } catch { return null; } };
+const forget = () => { for (const at of places) if (peek(at)?.by === tab) try { at().removeItem(SAVE); } catch {} };
+function save() {
+  if (pal) return; if (d.winner !== null) { if (d.winner === ME) score(); return forget(); } // a win counts from the deciding move on, not from its last picture
+  const t = JSON.stringify({ by: tab, names, arena, seed: d.seed, log: log.rows, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); for (const at of places) try { at()[SAVE] = t; } catch {}
+}
+const fits = (o) => { try { return o.names.every((n) => decks[n]) && o.side.every((p) => p.life > 0 && p.field.length === RULES.zones && p.back.length === RULES.zones) && o.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave, ...(p.extra ?? [])].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug))); } catch { return false; } };
+let saved = null; const stored = () => places.map(peek).find(fits) ?? null; // saved: the duel the start page offers to go on with
 function restore() {
+  const o = stored(); if (!o) return false;
   try {
-    const o = JSON.parse(localStorage['mythos-duel-6']);
-    if (!o.names.every((n) => decks[n]) || !o.side.every((p) => p.life > 0 && p.field.length === RULES.zones && p.back.length === RULES.zones) || !o.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave, ...(p.extra ?? [])].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug)))) return false;
-    names = o.names; arena = o.arena; d = new Duel(cards, [], [], Date.now(), names); for (const k of KEEP) d[k] = o[k] ?? d[k]; d.seed = o.seed; minds(); log.rows = o.log;
+    game++; names = o.names; arena = o.arena; ME = 0; pal = busy = false; pick = prize = null; gone = ''; seen = new Set(); used(); d = new Duel(cards, [], [], Date.now(), names); for (const k of KEEP) d[k] = o[k] ?? d[k]; d.seed = o.seed; minds(); log.rows = o.log;
     open(); return true;
   } catch { return false; }
 }
 
-const res = await fetch(BASE + 'index.json');
-cards = (await res.json()).filter((c) => c.web);
+const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
+cards = (await res.json()).filter((c) => c.web); number(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra); fused[n] = l.filter((c) => c.extra); } }
-asked = location.hash.match(/^#room-([A-Za-z0-9]{5})$/)?.[1].toUpperCase() ?? '';
-if (asked) { friend = true; choose(); } else if (!restore()) choose();
-// For automated checks.
-window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
+if (!(await resume())) { asked = invitation(); if (asked) { friend = true; choose(); } else if (!restore()) choose(); }
+// For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
+if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };

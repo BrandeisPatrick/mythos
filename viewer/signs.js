@@ -20,7 +20,8 @@ const WAY = {
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
 // The same as plain pieces, for painting them on the cards of the 3D table: [{ word | sign, text, them }].
-export const pieces = (s, deck) => [...lineOf(s, deck).split('|')[0].matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', s.n).replace('-', '−'), them: !!mark }));
+const cutUp = (line, n) => [...line.matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', n).replace('-', '−'), them: !!mark }));
+export const pieces = (s, deck) => cutUp(lineOf(s, deck).split('|')[0], s.n), monsterPieces = (slug) => { const f = effectSign(slug); return f ? cutUp(f.line, f.n) : []; };
 const TOKEN = /(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g, lineOf = (s, deck) => s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : SAY[s.kind];
 
 // A row of them. say: the sentence it stands for.

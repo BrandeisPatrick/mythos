@@ -1,4 +1,5 @@
 import { monsterSigns, spellSigns } from './signs.js';
+import { INK, PLATE, dress, facts, figure, nameSize, place, rich, split, stage, stones, textSize } from './print.js';
 // Shared by the game and the arena page: card frames and the card picture itself.
 export const ELEMENT = { // the two background colours behind the art
   FIRE: ['#ffb35c', '#7a1a1c'], DARK: ['#c9a4f5', '#2c1a4f'], LIGHT: ['#fff6d0', '#c98f2a'],
@@ -23,45 +24,47 @@ export const emblemOf = (deck) => `assets/ui/emblem_${deck.toLowerCase()}.webp`,
 const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork'];
 export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
-const style = (e, f, ft, g1, g2, deck) => { e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`; e.style.setProperty('--e', emblem(deck)); };
-const title = (e, name) => { const b = el('b', '', name); e.style.setProperty('--fit', Math.min(0.1, 1.66 / name.length).toFixed(3)); return b; }; // long names stay on the card
-const picture = (src) => { const i = el('i'); if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { im.remove(); i.className = 'bare'; }; im.src = src; i.append(im); } return i; };
+const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
+// The printed card (print.js says what stands where, cards.css how it is inked): picture, frame, name, element, stones, line of the deck, text, values.
+function card(x, art) {
+  dress(); const q = facts(x), e = el('div', `card ${q.kind}`), [f, ft] = DECK[q.deck] ?? [PLATE[q.kind], '#fff'], [g1, g2] = ELEMENT[x.attribute] ?? ['#fff', '#0000'], win = el('i', 'win'), name = el('b', 'name'), band = el('span', 'band'), seal = el('u', `gem elt ${q.sign}`);
+  e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2};--ink:${INK[q.kind]};--plate:${PLATE[q.kind]};--fit:${nameSize(q.name, q.kind).toFixed(3)};--fits:${nameSize(q.name, q.kind, true).toFixed(3)};--say:${textSize(q.text, q.kind).toFixed(3)}`;
+  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', q.deck));
+  if (rich(q.kind)) win.append(el('u', 'foil')); if (art.bg) win.style.backgroundImage = `url(${new URL(art.bg, document.baseURI)})`; const im = art.src && picture(art.src, x.slug ? 'hero' : art.bg ? 'emb' : 'art'), over = x.slug && rich(q.kind);
+  if (im && x.slug) { const seat = () => { const [l, b, r, t] = figure(art.near, im.naturalWidth, im.naturalHeight, q.kind), [L, B, R, T] = over ? stage(q.kind) : place(q.kind).win.map((v, i) => v + (i < 2 ? -0.06 : 0.06)), w = R - L, h = T - B, p = (v) => `${(v * 100).toFixed(2)}%`; Object.assign(im.style, { left: p((l - L) / w), top: p((T - t) / h), width: p((r - l) / w), height: p((t - b) / h) }); }; if (im.complete && im.naturalWidth) seat(); else im.onload = seat; }
+  const step = el('i', 'step'); if (over && im) step.append(im); if (im && !over) win.append(im); e.append(win, band, el('u', 'frame'), ...(im && over ? [step] : []), name, seal); // the great ones step out of their window
+  if (rich(q.kind)) { const g = el('u', 'metal'); g.style.setProperty('--gm', `url(${new URL(`assets/cards/${q.kind}_m.webp`, document.baseURI)})`); e.append(g); }
+  if (x.slug) { e.classList.add(`lv${x.level}`); const lv = el('u', 'lv'); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', `Level ${x.level}`); e.append(lv, ...stones(x.level, q.kind).map((s, i) => el('u', `gem st${i} ${s[3] ? 'gold' : 'stone'}`))); }
+  const foot = el('span', 'foot'); foot.append(el('span', '', q.no), el('u', `gem ${q.stamp}`), el('u', 'gem mark')); e.append(el('span', `say${q.tale ? ' tale' : ''}`, q.text), foot); return e;
+}
 export function monsterCard(c, atk = c.atk, def = c.defense) {
-  const e = el('div', 'card'), n = el('span', 'nums'), lv = el('small', 'lv');
-  style(e, ...(DECK[c.deck] ?? DECK.Myth).slice(0, 2), ...(ELEMENT[c.attribute] ?? ELEMENT.LIGHT), c.deck);
-  e.dataset.slug = c.slug; lv.style.setProperty('--n', c.level); lv.setAttribute('role', 'img'); lv.setAttribute('aria-label', `Level ${c.level}`);
-  if (c.extra) e.classList.add('fused'); // out of two: gold all round, wherever it is shown
-  if (c.level >= 7) e.classList.add('ace'); else if (c.level >= 5) e.classList.add('foil');
-  e.style.setProperty('--bg', `url(${new URL(scene(c.deck, c.level >= 7), document.baseURI)})`);
-  n.append(el('em', atk > c.atk ? 'up' : '', atk), el('em', def > c.defense ? 'up' : '', def));
-  if (c.near) { e.style.setProperty('--z', c.near[0]); e.style.setProperty('--mx', `${((0.5 - c.near[1]) * c.near[0] * 100).toFixed(1)}%`); } // a wide figure comes closer
-  e.append(picture(c.card && `${BASE}${c.slug}/${c.card}`), el('u', 'rim'), title(e, short(c)), el('u', 'gem'), lv, el('small', 'num', c.level), n);
-  const own = monsterSigns(c.slug); if (own) { const small = monsterSigns(c.slug, true); own.classList.add('full'); small.classList.add('brief'); e.classList.add('able'); e.append(own, small); }
+  const e = card(c, { src: c.card && `${BASE}${c.slug}/${c.card}`, bg: scene(c.deck, c.level >= 7), near: c.near }), n = el('span', 'nums'); e.dataset.slug = c.slug;
+  n.append(el('em', atk > c.atk ? 'up' : '', atk), el('em', def > c.defense ? 'up' : '', def)); e.append(n);
+  const own = monsterSigns(c.slug); if (own) { const small = monsterSigns(c.slug, true); own.classList.add('full'); small.classList.add('brief'); e.append(own, small); }
   return e;
 }
 export function spellCard(s, name = s.name, deck = 'Dragon') { // the home ground looks different for every deck
-  const e = el('div', s.trap ? 'card spell trap' : !drawn(s.kind, deck) ? 'card spell own way' : s.kind === 'way' ? 'card spell own power' : s.kind === 'sign' ? 'card spell own' : 'card spell'); // own: the deck's signature card
-  style(e, ...(s.trap ? ['#8a2560', '#fff', '#f3b8d8', '#5a1a40'] : ['#17645f', '#fff', '#b5ede2', '#0f4f4e']), deck);
-  if (s.kind === 'way') e.style.setProperty('--f', DECK[deck][0]); // a deck's power, which stays on the table, wears the deck's colour
-  if (!drawn(s.kind, deck)) { e.style.setProperty('--bg', `url(${new URL(scene(deck, true), document.baseURI)})`); } // the deck's emblem before its home ground
-  e.append(picture(!drawn(s.kind, deck) ? emblemOf(deck) : artOf(s.kind, deck)), el('u', 'rim'), title(e, name));
+  const own = drawn(s.kind, deck), e = card({ ...s, name, deck }, own ? { src: artOf(s.kind, deck) } : { src: emblemOf(deck), bg: scene(deck, true) }); // without a picture of its own: the deck's emblem before its home ground
   const full = spellSigns(s, deck), brief = spellSigns(s, deck, true); full.classList.add('full'); brief.classList.add('brief'); e.append(full, brief);
   return e;
 }
 // A card that turns with the finger or the mouse, on a spring; its layers and the foil move with it (--px, --py, --tilt).
-export function tilting(box) {
+// alive: how much it goes on turning by itself in the light when nobody touches it; a small one only for a moment.
+export function tilting(box, alive = 0) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  let x = 0, y = 0, u = 0, v = 0, a = 0, b = 0, on = false, t0 = 0;
+  let x = 0, y = 0, u = 0, v = 0, a = 0, b = 0, on = false, t0 = 0, held = false, since = 0, shown = null;
   const step = (t) => {
-    const e = box.querySelector('.card'), dt = Math.min((t - t0) / 1000, 0.04) || 0.016; t0 = t;
+    const e = box.offsetWidth ? box.querySelector('.card') : null, dt = Math.min((t - t0) / 1000, 0.04) || 0.016; t0 = t; if (!e) { on = false; return; }
+    if (e !== shown) { shown = e; since = t; } const s = (t - since) / 1000, calm = held ? 0 : alive >= 1 ? 0.42 : alive * Math.max(0, 1 - s / 5); if (!held) { a = Math.sin(s * 0.9 + 0.6) * calm; b = Math.sin(s * 0.62) * calm * 0.6; }
     u += ((a - x) * 150 - u * 13) * dt; v += ((b - y) * 150 - v * 13) * dt; x += u * dt; y += v * dt;
-    if (e) { const s = e.style; s.setProperty('--px', x.toFixed(3)); s.setProperty('--py', y.toFixed(3)); s.setProperty('--tilt', Math.min(1, Math.hypot(x, y)).toFixed(3)); s.transform = `perspective(calc(var(--w)*4)) rotateY(${(x * 17).toFixed(2)}deg) rotateX(${(-y * 17).toFixed(2)}deg)`; }
-    if (Math.abs(a - x) + Math.abs(b - y) + Math.abs(u) + Math.abs(v) > 0.004) requestAnimationFrame(step); else on = false;
+    const c = e.style; c.setProperty('--px', x.toFixed(3)); c.setProperty('--py', y.toFixed(3)); c.setProperty('--tilt', Math.min(1, Math.hypot(x, y)).toFixed(3)); c.transform = `perspective(calc(var(--w)*4)) rotateY(${(x * 17).toFixed(2)}deg) rotateX(${(-y * 17).toFixed(2)}deg)`;
+    if (calm > 0 || Math.abs(a - x) + Math.abs(b - y) + Math.abs(u) + Math.abs(v) > 0.004) requestAnimationFrame(step); else on = false;
   };
   const go = () => { if (!on) { on = true; t0 = performance.now(); requestAnimationFrame(step); } };
-  const move = (e) => { const r = box.getBoundingClientRect(); a = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); b = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); go(); }, rest = () => { a = b = 0; go(); };
+  const move = (e) => { held = true; const r = box.getBoundingClientRect(); a = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); b = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); go(); }, rest = () => { held = false; a = b = 0; go(); };
   box.addEventListener('pointermove', move); box.addEventListener('pointerdown', move); for (const n of ['pointerleave', 'pointerup', 'pointercancel']) box.addEventListener(n, rest);
-  return { nudge() { x = 0.75; y = -0.35; u = v = 0; a = b = 0; go(); } }; // it swings into place when it is opened
+  if (alive) new MutationObserver(() => { if (box.firstChild && box.firstChild !== shown) go(); }).observe(box, { childList: true });
+  return { nudge() { held = false; x = 0.75; y = -0.35; u = v = 0; a = b = 0; go(); } }; // it swings into place when it is opened
 }
 export const cardBack = () => el('div', 'card back');

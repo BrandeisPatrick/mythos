@@ -5,23 +5,23 @@
  "env": 0.9,
  "turn": 0,
  "fill": [
-  "#e8c4d4",
-  "#5a2840",
-  0.72
+  "#f0d0d4",
+  "#6a3844",
+  0.75
  ],
  "shadow": 0.55,
- "shade": "#14040c",
+ "shade": "#180608",
  "fog": [
-  "#643a5a",
+  "#7a4a60",
   52,
   140
  ],
  "specks": {
   "n": 130,
-  "color": "#ffc8d8",
+  "color": "#ffe4ea",
   "light": 0.9,
-  "speed": 0.2,
-  "size": 0.07,
+  "speed": -0.2,
+  "size": 0.08,
   "sway": 1.0
  },
  "sun": {
@@ -30,8 +30,19 @@
    17,
    11
   ],
-  "color": "#ffeae8",
-  "power": 3.04
+  "color": "#fff0e6",
+  "power": 3.13
  },
- "tris": 58944
+ "flow": {
+  "do": "water",
+  "speed": 0.05,
+  "far": 0.03,
+  "glint": "#ffe0e4",
+  "shine": 0.4
+ },
+ "haze": [
+  "#8a5668",
+  0.5
+ ],
+ "tris": 60971
 }
