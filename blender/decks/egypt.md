@@ -12,16 +12,17 @@
 | Materials | `bone` = polished stone and inlay, linen and papyrus painted matt, `gem` and light only in eyes and sun |
 
 **Sign of the family:** the broad collar behind the head: gold cord, a band of lapis, one of turquoise, one of carnelian, then drops. The same three bands, always in this order, return small where a body has room for them; legs stay plain lapis with one broad gold cuff and a gold claw, stripes are kept for one place on each insect.
-**Head:** a small golden helm (`Insect.helm`), low between the shoulders: a hard brow ending in swept horns, a ridge down the snout, a sun on the brow. Eyes are narrow lit slits in a dark socket, under the brow; dragonfly and locust have faceted gems instead, without a slit. No iris, no white, no lips. The king wears a war mask with a dark visor slot.
-**Second layer:** two or three pairs of leaf-shaped shells (`plate_`) over shoulders and back, lapis in a gold rim with one carnelian stone.
-**One boast each:** ball of the sun, claws and sting, leaping legs with spurs, sickles, scissor tail, lance, open book, horns with the sun. It stays the largest form; everything else points back.
+**Head:** a small golden helm (`Insect.helm`), low between the shoulders: a hard brow ending in swept horns, a ridge down the snout, a sun on the brow. Eyes are narrow lit slits in a dark socket, under the brow; dragonfly and locust have faceted almond gems laid back under the brow instead. No iris, no white, no lips. The king wears a war mask with a dark visor slot.
+Each species carries its horns its own way (`tips`): the mantis upright, the locust curled forward like a ram, the scorpion wide like a bull, the wasp and moth swept back; the scarab has one great forked horn.
+**Second layer:** two or three pairs of leaf-shaped shells (`plate_`) over shoulders and back, lapis in a gold rim with one carnelian stone; a golden thorn on every knee (`spur`).
+**One boast each:** forked horn over the sun, claws and sting, leaping legs with spurs, sickles, scissor tail, lance, open book, horns with the sun. It stays the largest form; everything else points back.
 **Stance:** nobody just stands: one side forward, head turned to the rival, weapon already raised.
 **Movement:** calm, one clear blow, then stillness. **Effects:** low waves and ribbons of sand, rings of soft sunlight, round grains. No flashes.
 **Rank:** small = body and collar; medium = and wings or a weapon grown from the body; boss = and one unique big form (a book of four wings; horns with the sun, mask and mantle).
 
 | Slug | Level | Who | Outline | Job |
 | --- | --- | --- | --- | --- |
-| khepsol | 3 | scarab that rolls the sun | low dome with a ball | wall that rolls forward |
+| khepsol | 3 | scarab that rolls the sun | low dome with a ball, tall forked horn | wall that rolls forward |
 | selkarth | 4 | scorpion, seal of the tomb | wide, one claw raised, high arched tail | stab from above |
 | akridos | 4 | locust, herald | long, high knees with spurs | leaping kick |
 | mantepher | 5 | mantis priest, fore-arms are golden sickles | upright, two sickles and robe | sends the sun from afar |

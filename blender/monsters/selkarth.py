@@ -29,7 +29,7 @@ def shield(t):
 
 
 m.add(sh.brush(shield), 'body')
-m.helm((0, -.62, .58), .60, 'head', w=1.05, ml=.80, drop=.26, horn=1.35, rise=.42, jaws=.85, crest=.14, feel=0)
+m.helm((0, -.62, .58), .60, 'head', w=1.05, ml=.80, drop=.26, horn=1.35, rise=.42, tips=[(.92, .06, .34), (1.16, -.30, .56)], jaws=.85, crest=.14, feel=0)
 for o_, d_, n_, L_, W_, b_ in (((.26, -.30, .66), (1, .55, .40), (0, -.1, 1), .66, .50, 28), ((.30, -.02, .64), (1, .70, .28), (0, -.1, 1), .58, .44, 28), ((.27, .24, .62), (.8, .95, .20), (0, 0, 1), .50, .38, 28)):
     plate_(m, o_, d_, n_, L_, W_, 'body', bend=b_, curl=24, mirror=True, thick=.032, stone_=None)
 # ---- eight legs
@@ -99,7 +99,7 @@ for i in range(2):
 # ---------------------------------------------------------------- movement
 arch = lambda a, last=0: {**{b: (v, 0, 0) for b, v in zip(tb, a)}, 'sting': (last, 0, 0)}
 grip = lambda o: both('thumb', 0, 0, o)
-m.stance({'head': (-8, 0, 8), 'body': dict(loc=(0, 0, .04)), 'up.L': (-34, 0, 0), 'lp.L': (-10, 0, -8), **grip(16)})
+m.stance({'head': (-8, 0, 8), 'body': dict(loc=(0, 0, .04)), 'up.L': (-34, 0, 26), 'lp.L': (-10, 0, -8), **grip(16)})
 ALL = [k + d for k in 'abcd' for d in ('.L', '.R')]
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .02)), **arch((-2, -2, -2, 1, 2, 2)), **grip(-8), 'head': (3, 0, 0)}, 90: {}}, loop=True)
 ATT, HIT, D = 64, 30, 1.05
@@ -139,4 +139,4 @@ show(fx, 'fx_sun', (26, .3, to((0, .6, 1.5))), (34, 1.0, to((0, .6, 1.5))), (43,
 m.clip('summon', SUM, merged({0: FLAT, 14: FLAT, 30: TALL, 43: TALL}, fx))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=13, yaw=32, pitch=-4, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=-8, pitch=4, zoom=1.22), ao=0 if '--draft' in sys.argv else .5)
