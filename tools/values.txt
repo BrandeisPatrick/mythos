@@ -45,7 +45,7 @@ snaptrix 5 2000 2300
 cucurbaron 6 2500 2500
 sylvagrand 8 2800 2900
 torulon 3 1200 2000
-catenyx 4 1600 1400
+catenyx 4 1500 1400
 sellaphyr 4 1700 1200
 bitorvane 4 1600 1900
 strophane 4 1900 1300
@@ -90,7 +90,7 @@ aurorin 8 2900 2500
 taraxleon 4 1900 1200
 nepelikar 4 1700 1500
 loafric 2 700 1700
-tomatoad 2 1100 1200
+tomatoad 2 1200 1200
 emmentail 3 1300 1300
 porkullis 4 1700 1000
 mantamelt 5 2200 1700
@@ -123,9 +123,9 @@ torquebull 8 3100 1900
 pendulux 3 900 2100
 tickit 3 1300 1700
 cuculore 4 1800 1200
-clepsamir 4 1700 1500
+clepsamir 4 1800 1500
 horleon 5 2300 1900
-tintamar 6 2700 1700
+tintamar 6 2700 1500
 campanorex 8 3000 2500
 chronomarch 7 3000 2600
 quarrix 3 1400 1900
@@ -153,7 +153,7 @@ umbrelace 5 2200 1800
 kernelith 6 2200 2700
 maestrigon 8 3000 2500
 threnold 4 1700 1300
-umbrisse 4 1800 1100
+umbrisse 4 1700 1100
 foliander 5 2000 2000
 loamund 6 2400 2000
 obsequia 8 2800 2500
@@ -197,7 +197,7 @@ stadiodon 8 2800 2900
 tholodon 3 1000 2100
 strixaspis 4 1600 1500
 aurippos 4 1800 1200
-trileon 4 1700 1800
+trileon 4 1800 1800
 amphorax 4 1600 1900
 cerbaros 6 2400 2300
 asterax 6 2500 2400

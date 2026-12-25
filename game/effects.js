@@ -20,7 +20,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
   tholodon: 'stand hard', strixaspis: 'flip tire', trileon: 'fall call 1800', asterax: 'stand hard', cerbaros: 'stand dread 200', stylodrax: 'main tire 0 rest',
   // Undead
-  skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'stand toll 400', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give 1', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'main raise 0 give 1', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
+  skullip: 'stand double', ossuard: 'fall raise', cairnhound: 'stand lord 300', threnold: 'come token 1', umbrisse: 'come drop', foliander: 'flip token 2', loamund: 'come token 2', obsequia: 'main kill 2000 give 1', necrolance: 'turn token 1', mothilde: 'fall raise', selvedine: 'main raise 0 give 1', catafalco: 'stand lord 300', threnumbra: 'turn token 1',
   // Puppet
   gantodile: 'win weaken 300', matronyx: 'fall call 1400', umbrelace: 'come tire', maestrigon: 'main weaken 600 rest',
   // Garden
@@ -92,7 +92,7 @@ const WORD = {
   avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"Counts as 2"', lord: '"Servants" atk+#', toll: '"Servants" heart-#! | "Per servant" heart-#!', token: '"+# servants"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"', past: '"Slip past"', guard: '"Defends"', yank: '"To attack"!',
   recall: '"Last spell back"', surge: 'atk+# | "As second:" atk+#', gear: '"+1 gear"', slip: '"Slip past" | "3rd gear: slip past"', embalm: '"Strong mummies"',
 }, PAID = { card: '"−1 card:"', life: 'heart-#:', give: '"Give one:"', rest: '"Rests:"', rune: 'rune-#:' }; // the price stands where the moment does
-export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : f.deed === 'token' && f.n === 1 ? '"+1 servant"' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: PAID[f.cost], pay: f.pay } : {}) } : null; }
+export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : f.deed === 'token' && f.n === 1 ? '"+1 servant"' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: f.cost === 'give' && f.pay ? '"−1 servant:"' : PAID[f.cost], pay: f.pay } : {}) } : null; }
 
 // The deeds. d: the duel, p: whose monster, m: the monster, z: its zone, x: the zone of the monster it fought, at: what its owner chose
 // (see Duel.marks); without it the strongest face-up monster is hit. Nothing done: an empty list.
