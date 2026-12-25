@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Duel, buildDeck, think, RULES } from './rules.js';
 import { all as playing, old, guests } from './cast.js';
-import { EFFECTS, DO, effectText, effectSign } from './effects.js';
+import { EFFECTS, DO, effectText } from './effects.js';
 
 const all = [...playing, ...guests, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
 const plain = [{ slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'weak', level: 4, atk: 1000, defense: 900 }, { slug: 'boss', level: 8, atk: 2900, defense: 2300 }], cards = [...plain, ...all];
@@ -16,10 +16,10 @@ test('every effect belongs to a monster that exists, has a deed, a sentence and 
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
     assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'gone', 'back', 'bench', 'dock', 'sprout', 'stack', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune', 'seal', 'seed', 'part', 'free'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
-    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'slip', 'embalm', 'muster', 'snip', 'strings', 'chime', 'face'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-zK]\.$/); assert.ok(effectSign(slug).line, slug);
-    assert.doesNotMatch(effectText(slug) + effectSign(slug).line, /undefined|NaN/);
+    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'slip', 'embalm', 'muster', 'snip', 'strings', 'chime', 'face'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
+    assert.doesNotMatch(effectText(slug), /undefined|NaN/);
   }
-  assert.equal(effectText('small'), ''); assert.equal(effectSign('small'), null);
+  assert.equal(effectText('small'), '');
 });
 test('summoned face-up it acts, set it stays silent', () => {
   const d = duel(), a = hand('wraithel'); d.foe.hand = [hand('small'), hand('weak')]; d.me.hand = [a];
@@ -53,7 +53,7 @@ test('what servants bring: they are called, made stronger, and mourned', () => {
   d = yard(); d.me.field[0] = mon('cairnhound'); d.me.field[1] = imp(); d.me.field[2] = mon('weak'); assert.deepEqual([1, 2, 0].map((z) => d.atk(0, d.me.field[z])), [400 + EFFECTS.cairnhound.n, 1000, by.cairnhound.atk]); d.me.field[0].hidden = true; assert.equal(d.atk(0, d.me.field[1]), 400);
   d = yard(); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = imp(); d.foe.field[1] = mon('weak', { pos: 'def' }); d.foe.field[2] = mon('knellis'); d.attack(0, 0); assert.equal(d.me.life, RULES.life - EFFECTS.knellis.n); d.attack(1, 1); assert.equal(d.me.life, RULES.life - EFFECTS.knellis.n, 'only for a servant');
   const f = yard(); f.me.field[0] = imp(); f.me.field[1] = mon('knellis'); f.me.hand = [a = hand('mortiva')]; f.summon(a.id, { tributes: [0] }); assert.equal(f.foe.life, RULES.life, 'not for one that is given up');
-  assert.equal(effectText('mortiva'), 'When you summon it: 2 servants rise on your side.'); assert.equal(effectSign('necrolance').line, '"+1 servant"');
+  assert.equal(effectText('mortiva'), 'When you summon it: 2 servants rise on your side.');
 });
 test('the computer can weigh every power that is started, whichever deed it has', () => {
   const was = { ...EFFECTS.drakhavn }; let used = 0;

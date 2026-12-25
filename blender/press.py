@@ -6,7 +6,6 @@
    assets/cards/<kind>_r.webp       its surface for the light on the table: r, g the slope, b one: metal, a half: foil
    assets/cards/signs.webp          elements, kinds, level stones and stamps, enamel in relief
    assets/cards/back.webp           the back, for both
-   viewer/measure.js                where everything stands: the one source for the page (viewer/print.js) and the table (game/cards.js)
 """
 import json
 import math
@@ -253,17 +252,8 @@ def press(kind, draft=False):
             foil = o['id'][..., 8] * (kind in ('boss', 'fused', 'sign', 'way')); r = np.dstack([o['normal'][..., :2], np.clip(o['id'][..., 5] + foil * .5, 0, 1)]); r[o['clay'][..., 3] < .5] = (.5, .5, 0)
             f = os.path.join(OUT, kind + '_r.webp'); Image.fromarray((np.clip(r, 0, 1) * 255 + .5).astype(np.uint8)).resize((256, 373), Image.LANCZOS).save(f, quality=88, method=6); print('  surface', os.path.getsize(f) // 1024, 'KB', flush=True)
 
-def notes():
-    """The measures as a module, so that the page and the table read the same ones."""
-    q = lambda v: [round(x, 3) for x in v]; M = {k: [{n: q(v) for n, v in measure(k, small).items()} for small in (0, 1)] for k in INK if k != 'back'}
-    with open(os.path.join(u.ROOT, 'viewer', 'measure.js'), 'w') as f:
-        f.write('// Written by blender/press.py: where everything stands on a card, as [left, bottom, right, top] from its middle; [0] the card that is read, [1] the small one.\n')
-        f.write(f"export const W = {W}, H = {H}, BOW = {BOW['boss']}, GRID = [{COLS}, {ROWS}], CELL = {json.dumps(CELL)};\n")
-        f.write('export const INK = {' + ', '.join(f"{k}: '{v[5]}'" for k, v in INK.items() if k != 'back') + '}; // the name\nexport const PLATE = {' + ', '.join(f"{k}: '{v[3]}'" for k, v in INK.items() if k != 'back') + '};\n')
-        f.write('export const PLACE = {\n' + ''.join(f'  {k}: {json.dumps(v)},\n' for k, v in M.items()) + '};\n')
-
 if __name__ == '__main__':
-    o = dict(a.split('=') for a in sys.argv[1:] if '=' in a); names = [a for a in sys.argv[1:] if '=' not in a] or ['signs', *INK]; os.makedirs(TMP, exist_ok=True); notes()
+    o = dict(a.split('=') for a in sys.argv[1:] if '=' in a); names = [a for a in sys.argv[1:] if '=' not in a] or ['back']; os.makedirs(TMP, exist_ok=True)  # the fronts are a picture in a frame now (viewer/print.js); of the photographed ones only the back is used
     for n in names:
         if n in INK: press(n, bool(o.get('draft')))
         elif n == 'signs':

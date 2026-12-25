@@ -1,5 +1,6 @@
 """A monster as the picture of its card: in its own world, in the pose its maker chose, framed by itself.
   paint.py slug w [spp=14] [ar=.72] [any setting of FRAME: face= roll= clip= t= fill= ...]     -> build/scene/<slug>.png
+  paint.py slug 480 ar=.667 spp=12 card=80      also as the picture of its card: assets/monsters/<slug>/<slug>_pic.webp
 What the eye has corrected for single monsters stands in blender/paint.json: { slug: { face: 40, ... } }."""
 import sys, os, math, time, json, re, ast
 A = sys.argv[1:]; sys.argv = sys.argv[:1]; sys.path.insert(0, 'blender')
@@ -82,5 +83,6 @@ mist(.006, '#aab0d8')
 setup(F['spp']); sc = bpy.context.scene; sc.cycles.volume_bounces, sc.cycles.volume_step_rate, sc.cycles.max_bounces, sc.cycles.transparent_max_bounces = 0, 2, 4, 32
 sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format, r.image_settings.color_depth = 'OPEN_EXR', '16'; r.resolution_x, r.resolution_y = w, round(w / AR); name = K.get('as', slug); os.makedirs('build/scene', exist_ok=True)
 r.filepath = f'build/scene/{name}_{os.getpid()}.exr'; r.threads_mode, r.threads = 'FIXED', int(K.get('threads', 2))
-bpy.ops.render.render(write_still=True); develop(r.filepath, w).save(f'build/scene/{name}.png'); os.remove(r.filepath)
+bpy.ops.render.render(write_still=True); im = develop(r.filepath, w); im.save(f'build/scene/{name}.png'); os.remove(r.filepath)
+if 'card' in K: im.convert('RGB').save(f'assets/monsters/{slug}/{slug}_pic.webp', quality=int(K['card']), method=6)   # the picture on its card; tools/pack.py puts it into the list
 print('OK', slug, round(time.time() - s0), 's', {k: F[k] for k in ('clip', 't', 'face', 'roll')}, 'high', round(float(full), 2))

@@ -2,7 +2,7 @@
 // The model brings its moving parts along, each with the way it moves; here they get their life: a slow breath of light that grows with the number
 // of the fallen, a wisp for every one of them, a mouth that shuts on what falls in, and the picture of the last one, glimmering in the depth.
 import * as THREE from 'three';
-import { W as WIDE, H as TALL, facts, place } from '../viewer/print.js';
+import { W as WIDE, H as TALL } from '../viewer/print.js';
 import { fileOf } from '../viewer/look.js';
 
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), mild = (t) => t * t * (3 - 2 * t);
@@ -125,7 +125,7 @@ export function createGraves(loader, { scene, tween, after, add, drop, glowing, 
   // Whoever lies on top shows through the surface: his card's own picture.
   function face(y, card) {
     const key = card ? card.slug ?? `${card.kind} ${card.deck}` : ''; if (y.key === key) return; y.key = key; y.show = 0; y.next = null; if (!card || !cards) return;
-    const o = cards.make(card); y.next = o.body.material[0].map; o.dispose(); const [l, low, r, high] = place(facts(card).kind, true).win; y.win = [0.5 + (l + r) / 2 / WIDE, 0.5 - (low + high) / 2 / TALL, (r - l) / 2, (high - low) / 2];
+    const o = cards.make(card); y.next = o.body.material[0].map; o.dispose(); y.win = [0.5, 0.4, WIDE * 0.42, WIDE * 0.42]; // the picture, without its frame
   }
   const settle = (y) => { y.shown = y.n; face(y, y.top); };
 
