@@ -1,4 +1,4 @@
-"""Marchipane: a wedding cake that stands up. Seven covered tiers: hips, chest, head, two shoulders, two forearms; the cake slice is her sword."""
+"""Marchipane: a wedding cake that woke as a dragon. Three covered tiers are the trunk, four little ones the neck; wings of sugar lace, pillars for legs."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
@@ -8,32 +8,43 @@ FRUIT, WET, LITE = '#6a2a86', '#2a0c44', '#b078d0'
 m = Monster('torteron', 'Marchipane, the Seven-Tier Castle', deck='Candy', role='ace', attribute='EARTH', type='Beast', level=8,
             atk=2700, defense=3000, accent='#ff8fc0', range='ranged',
             lore='It was baked for the wedding of two kingdoms that went to war before the cake was cut. It has carried the feast ever since, and no guest who raised a fork against it has been seen again.')
-Z1, Z2, Z3 = 1.18, 1.72, 2.42                                                # the feet of the three tiers of the trunk
-R1, R2, R3, H1, H2, H3 = .96, .78, .56, .55, .70, .56
-HIP, FOOT, SH, EL, WR, H, S = (.42, 1.14), (.60, .32), (.94, 2.12), (1.40, 1.82), (1.80, 1.50), .30, .32
+Y0 = .30                                                                     # the middle of the tower
+Z1, Z2, Z3 = 1.02, 1.64, 2.12                                                # the feet of its three tiers
+R1, R2, R3, H1, H2, H3 = 1.12, .80, .50, .62, .48, .42
 m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, 0, 1.14), (0, 0, 1.5), 'root')
-m.bone('body', (0, 0, Z2), (0, 0, 2.2), 'hips')
-m.bone('head', (0, 0, Z3), (0, 0, 2.9), 'body')
-m.bone('pad.L', (.70, 0, 2.18), (1.05, 0, 2.30), 'body')
-biped(m, HIP, FOOT, SH, EL, WR)
+m.bone('hips', (0, Y0, 1.02), (0, Y0, 1.5), 'root')
+m.bone('tower', (0, Y0, Z2), (0, Y0, Z3), 'hips')
+m.bone('spire', (0, Y0, Z3), (0, Y0, 2.6), 'tower')
+NK = [(0, -.62, 1.34), (0, -1.06, 1.52), (0, -1.36, 1.86), (0, -1.46, 2.28), (0, -1.40, 2.70)]
+neck = m.chain('neck', NK, 'hips')
+HEAD = np.array((0, -1.46, 2.96))
+m.bone('head', HEAD, HEAD + (0, -.5, 0), neck[-1])
+m.bone('jaw', HEAD + (0, .04, -.08), HEAD + (0, -.5, -.14), 'head')
+tail = m.chain('tail', [(0, 1.30, 1.22), (0, 1.72, 1.10), (0, 2.10, 1.12), (0, 2.42, 1.34), (0, 2.58, 1.72)], 'hips')
+LEG = {'f': [(.70, -.30, 1.10), (.86, -.44, .66), (.84, -.40, .30)], 'b': [(.70, .92, 1.10), (.88, .86, .66), (.86, 1.00, .30)]}
+for k, q in LEG.items():
+    m.bone(f'{k}1.L', q[0], q[1], 'hips')
+    m.bone(f'{k}2.L', q[1], q[2], f'{k}1.L')
+    m.bone(f'{k}3.L', q[2], np.add(q[2], (0, -.25, -.2)), f'{k}2.L')
+WR = np.array((.62, .42, 1.98))                                              # the root of the wing
+m.bone('wing1.L', WR, WR + (.85, .50, .62), 'tower')
+m.bone('wing2.L', WR + (.85, .50, .62), WR + (1.7, 1.0, 1.24), 'wing1.L')
 m.mirror_bones()
-g = grip(WR, EL, H) * (-1, 1, 1)
-m.bone('blade', g, g + (0, 0, .5), 'hand.R')
 for i in range(3):
     m.bone(f'fx_wave{i + 1}', (0, -2.6 - 1.55 * i, 0), (0, -2.6 - 1.55 * i, .5), 'root')
 m.bone('fx_burst', (0, -6.0, 1.2), (0, -6.0, 1.7), 'root')
-m.bone('fx_ward', (0, -1.9, 1.75), (0, -1.9, 2.4), 'root')
+m.bone('fx_ward', (0, -2.35, 1.6), (0, -2.35, 2.2), 'root')
 
 
-def cover(R, h, look, lo, cut=None):
+def cover(R, h, look, lo, cut=None, tone='pink'):
     """Rolled fondant over a tier: pink, lighter upwards, with the painting that belongs to this storey."""
     def fn(t):
+        white = tone == 'white'
         a, r = np.arctan2(t.y, t.x), np.hypot(t.x, t.y)
         u, up = a * R, t.n[:, 2]
         side = t.soft(.6 - np.abs(up), .1)
         k = np.clip((t.wz - 1.1) / 2, 0, 1)
-        t.paint(t.ramp(t.z / h + k * .25, [(0, '#e0709f'), (.45, PINK), (1.2, '#ffc6de')]))
+        t.paint(t.ramp(t.z / h + k * .25, [(0, '#e8bfa0'), (.45, '#ffeedd'), (1.2, '#fffaf2')] if white else [(0, '#e0709f'), (.45, PINK), (1.2, '#ffc6de')]))
         t.light(.28, t.band(t.z, h - .07, .07, .04) + smoothstep(up, .8, 1) * .4, '#fff2f8')
         if look == 'quilt':                                                     # a net of soft seams with a pearl on every crossing
             n = round(2 * math.pi * R / .30)
@@ -51,7 +62,7 @@ def cover(R, h, look, lo, cut=None):
             e = 2 * math.pi * R / n
             s = (u / e) % 1 - .5
             z0 = h * (.80 if look == 'swag' else .76)
-            for dz, ww, col in ((0, wd, CREAM), (wd * 1.9, wd * .5, FRUIT)):
+            for dz, ww, col in ((0, wd, PINK if white else CREAM), (wd * 1.9, wd * .5, FRUIT)):
                 z = z0 - dz * .6 - (drop + dz) * (1 - 4 * s * s)
                 b = t.band(t.z, z, ww, .005) * side
                 t.shade(.4, t.band(t.z, z - .018, ww + .03, .02) * side, WINE).paint(col, b).raise_(.014, b)
@@ -68,96 +79,149 @@ def cover(R, h, look, lo, cut=None):
                 t.hull = R - .035
                 layers(t, h, on, FRUIT)
                 t.paint(PINK, on * t.soft(r - R + .014, .004))
-        if look == 'swag':
-            seal(t, (0, Z2 + .33), .25, 'back', FRUIT)
-            seal(t, (0, Z2 + .33), .23, 'front', FRUIT)
+        if look == 'quilt':
+            seal(t, (0, Z2 + .25), .20, 'back', FRUIT)
+        if look == 'plain':
+            shells(t, u, t.z, .065, 2 * math.pi * R / round(2 * math.pi * R / .12), PINK if white else CREAM)
         t.shade(.42, t.hollow, WINE)
-        if look == 'face':
-            mask(t, t.wx, t.wz - (Z3 + .27), .45, smoothstep(-t.n[:, 1], .1, .3))
     return fn
 
 
-CUT = (88, 128)                                                              # the slice that is missing, in the back of the lowest tier
-m.add(whip(lathe([(0, 0), (R1 - .03, 0), (R1 - .01, .02), (R1 - .03, .045), (0, .045)], 64), bordered(1)).move(0, 0, Z1 - .02), 'hips')      # the board under the cake
-t1, t2, t3 = tier(R1, H1, CUT, 96), tier(R2, H2, None, 84), tier(R3, H3, None, 64)
-m.add(whip(t1, cover(R1, H1, 'quilt', Z1, CUT)).move(0, 0, Z1), 'hips')
-m.add(dough(lathe([(0, .0), (.20, .0), (.22, .5), (0, .52)], 20), lambda t: layers(setattr(t, 'hull', 9.) or t, H1, np.ones(len(t.x), np.float32), FRUIT)).move(0, 0, Z1 + .01), 'hips')
-m.add(whip(t2, cover(R2, H2, 'swag', Z2)).move(0, 0, Z2), 'body')
-m.add(whip(t3, cover(R3, H3, 'face', Z3)).move(0, 0, Z3), 'head')
-for R, z, sz, b in ((R1 - .02, Z1 + .02, .17, 'hips'), (R2 + .01, Z2 + .03, .16, 'body'), (R3 + .01, Z3 + .03, .13, 'head')):
+CUT = (22, 62)                                                               # the missing slice, behind on the left where its own player sees it
+t1, t2, t3 = tier(R1, H1, CUT, 64), tier(R2, H2, None, 48), tier(R3, H3, None, 36)
+m.add(whip(lathe([(0, 0), (R1 - .03, 0), (R1 - .01, .02), (R1 - .03, .045), (0, .045)], 56), bordered(1)).move(0, Y0, Z1 - .02), 'hips')
+m.add(whip(t1, cover(R1, H1, 'swag', Z1, CUT, 'white')).move(0, Y0, Z1), 'hips')
+m.add(whip(t2, cover(R2, H2, 'quilt', Z2)).move(0, Y0, Z2), 'tower')
+m.add(whip(t3, cover(R3, H3, 'small', Z3, None, 'white')).move(0, Y0, Z3), 'spire')
+for R, z, sz, b in ((R1 - .02, Z1 + .02, .19, 'hips'), (R2 + .01, Z2 + .03, .15, 'tower'), (R3 + .01, Z3 + .03, .12, 'spire')):
     q = border(R, sz)
-    m.add(whip(q, bordered(q.shells)).move(0, 0, z), b)
-
-# the head: glaze as a brow, three kisses as a crown, blackberries
-fc = (.30, -1, .02)
-fr = lathe([(R3, Z3), (R3, Z3 + H3)], 64)
-ep, en = land(fr, (.205, -.5, Z3 + .285), fc)
-eyes(m, 'head', ep + en * .006, tuple(en * .8 + np.array(fc) * .2), .125, -18, socket=1.1)
-dr = drips(11, .74, (.02, .27), .14, 6)
-bl = drape([(0, H3 + .005), (.3, H3 + .005), (R3 - .05, H3), (R3 - .005, H3 - .05), (R3 + .004, H3 - .2), (R3 + .004, .05)],
-           lambda a: np.where(np.abs((a + np.pi / 2 + np.pi) % (2 * np.pi) - np.pi) < .75, np.minimum(dr(a), .70), dr(a)), 96, 13, .036)
-m.add(icing(bl, glaze()).move(0, 0, Z3), 'head')
-for x, y, h, R in ((0, .06, .62, .235), (.33, .03, .46, .185)):
-    m.add(whip(kiss(R, h), cream(Z3 + H3, Z3 + H3 + .55, 7, '#ff9cc2', '#fffaf4', .6, '#f0659c')).rot(0, 10 if x else 0, 0).move(x, y, Z3 + H3 + .01), 'head', mirror=x > 0)
-bb = lathe([(0, -.09), (.07, -.08), (.115, -.01), (.10, .07), (.05, .115), (0, .12)], 22, 3)
-m.add(icing(join([bb.copy().rot(20, 0, 0).move(0, -.31, .09), bb.copy().scale(.85).rot(8, -22, 0).move(-.17, -.25, .07), bb.copy().scale(.85).rot(8, 22, 0).move(.17, -.25, .07)]), drupes(FRUIT, WET, LITE, .062)).move(0, 0, Z3 + H3 + .01), 'head')
-
-# arms and legs, with a small tier on every shoulder and every forearm
-limbs(m, HIP, FOOT, SH, EL, WR, arm=(.24, .20, .17), leg=(.31, .27, .20), hand=H, shoe=S, n=8, lo=.4, hi=2.4, root=.30)
-s1 = tier(.36, .33, None, 44, .05)
-m.add(whip(s1, cover(.36, .33, 'small', 2.1)).rot(0, 16, 0).move(1.00, 0, 2.12), 'pad.L', mirror=True)
-q = border(.365, .10)
-m.add(whip(q, bordered(q.shells)).rot(0, 16, 0).move(1.005, 0, 2.14), 'pad.L', mirror=True)
-fd = np.array((WR[0] - EL[0], 0, WR[1] - EL[1])) / np.hypot(WR[0] - EL[0], WR[1] - EL[1])
-s2 = tier(.31, .29, None, 40, .05)
-m.add(whip(s2, cover(.31, .29, 'small', 1.6)).aim(np.array((EL[0], .015, EL[1])) + fd * .05, fd, (0, -1, 0)), 'arm2.L', mirror=True)
-
-# candles on the shoulders: the one light of the castle
-ax = np.array((math.sin(math.radians(16)), 0, math.cos(math.radians(16))))
-top = np.array((1.00, 0, 2.12)) + ax * .32
+    m.add(whip(q, bordered(q.shells, PINK if b != 'tower' else CREAM, '#c23a78' if b != 'tower' else '#dd7f98')).move(0, Y0, z), b)
+gl = drape([(0, H3 + .005), (.25, H3 + .005), (R3 - .05, H3), (R3 - .005, H3 - .05), (R3 + .004, H3 - .2), (R3 + .004, .05)], drips(9, .60, (.02, .22), .17, 6), 60, 10, .03)
+m.add(icing(gl, glaze()).move(0, Y0, Z3), 'spire')
+bb = lathe([(0, -.09), (.07, -.08), (.115, -.01), (.10, .07), (.05, .115), (0, .12)], 18, 3)
+m.add(whip(kiss(.20, .30), cream(2.5, 2.9, 7, '#ff9cc2', '#fffaf4', .6, '#f0659c')).move(0, Y0, Z3 + H3), 'spire')
+m.add(icing(join([bb.copy().rot(14, 0, i * 120 + 30).move(.24 * math.cos(math.radians(i * 120 - 60)), .24 * math.sin(math.radians(i * 120 - 60)), .08) for i in range(3)]), drupes(FRUIT, WET, LITE, .062)).move(0, Y0, Z3 + H3), 'spire')
 
 
 def wax(t):
     s = t.stripes(t.z / .17 + np.arctan2(t.y, t.x) / (2 * np.pi), 1, .5)
-    t.paint(CREAM).paint(DEEP, s).light(.25, smoothstep(t.n[:, 2], 0, 1), '#ffffff')
+    t.paint(CREAM).paint(DEEP, s)
 
 
-m.add(whip(tube([top, top + (0, 0, .2), top + (0, 0, .42)], [.062, .058, .055], 14, 3), wax), 'pad.L', mirror=True)
-fl = tube([top + (0, 0, .44), top + (0, 0, .50), top + (0, 0, .57), top + (.0, .02, .70)], [.018, .058, .05, 0], 14, 4)
-m.add(fl.grad('#ff9a3a', '#fff0b8', 'z').use('glow:#ffb84a'), 'pad.L', mirror=True)
+for x, y in ((.58, -.12),):                                                  # two candles before the spire: the one light
+    c = np.array((x, Y0 + y - .22, Z2 + H2 - .02))
+    m.add(whip(tube([c, c + (0, 0, .2), c + (0, 0, .42)], [.062, .058, .055], 12, 3), wax), 'tower', mirror=True)
+    fl = tube([c + (0, 0, .44), c + (0, 0, .50), c + (0, 0, .57), c + (0, .02, .72)], [.018, .062, .052, 0], 12, 4)
+    m.add(fl.grad('#ff9a3a', '#fff0b8', 'z').use('glow:#ffb84a'), 'tower', mirror=True)
 
-# the cake slice: a broad silver blade on an enamel handle
-gx, gy, gz = g
-o = np.array([(-.07, .30), (-.10, .42), (-.24, .62), (-.30, .90), (-.285, 1.25), (-.20, 1.70), (-.08, 2.02), (0, 2.12)])
-o = np.vstack([o, (o * (-1, 1))[::-1][1:]])
+# ---- the neck: four small tiers on a rope of cream
+nr = rope([(0, -.45, 1.30), *NK, tuple(HEAD + (0, .02, -.02))], [.26, .27, .25, .23, .21, .19, .18], 8, .16, 60, 5)
+m.add(whip(nr, cream(1.2, 2.9, 8)), bones=['hips', *neck], power=6)
+for i in range(4):
+    a, b = np.array(NK[i]), np.array(NK[i + 1])
+    L, R = np.linalg.norm(b - a), .39 - .035 * i
+    q = tier(R, L * .80, None, 40, .05)
+    m.add(whip(q, cover(R, L * .80, 'plain', 0, None, 'pink' if i % 2 == 0 else 'white')).aim(a + (b - a) * .10, b - a, (0, -1, 0)), neck[i])
 
-
-def silver(t):
-    x, z = t.x, t.z
-    t.paint(t.ramp(x + .10 * (z - 1.2), [(-.30, '#a895b4'), (-.05, '#d9d2e2'), (.08, '#ffffff'), (.30, '#bfb0ca')]))
-    d, _ = t._way(x, z, o * (.78, .88) + (0, .15), True, 4)
-    l = t.soft(.013 - d, .004)
-    t.paint(FRUIT, l).raise_(-.010, l)
-    seal(t, (0, .98), .17, 'front', FRUIT, on=(x, t.y, z))
-    seal(t, (0, .98), .17, 'back', FRUIT, on=(x, t.y, z))
-
-
-bl = extrude(o, .055, .02, res=3)
-bl.p0 = bl.v.copy()
-m.add(bl.move(gx, gy, gz).paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(silver), 'blade')
+# ---- the head
+BIG = 1.55
 
 
-def grip_(t):
-    t.paint(t.ramp(t.n[:, 0] * .5 + t.wz * .1, [(-.4, WINE), (.1, DEEP), (.6, '#ff9cc8')]))
-    for z in (.10, .70):
-        t.paint(CREAM, t.band(t.z, z, .05, .004)).raise_(.008, t.band(t.z, z, .05, .008))
+def loaf(z0, z1, wide):
+    p = [(0, .34, 0), (0, .26, 0), (0, .10, 0), (0, -.14, 0), (0, -.42, 0), (0, -.62, 0), (0, -.72, 0)]
+    r = [.12, .22, .275, .265, .205, .165, .08]
+    g = tube(p, [(a * wide, a) for a in r], 24, 4)
+    k = 1 + .22 * np.exp(-((g.v[:, 1] + .02) / .16) ** 2)                      # a brow over the eyes, a flat snout before it
+    g.v[:, 2] = np.where(g.v[:, 2] > 0, g.v[:, 2] * z1 / .27 * k, g.v[:, 2] * -z0 / .27)
+    g.p0 = g.v.copy()
+    return g
 
 
-m.add(icing(tube([(gx, gy, gz - .52), (gx, gy, gz - .40), (gx, gy, gz), (gx, gy, gz + .34)], [.09, .075, .066, .075], 16, 4), grip_), 'blade')
-q = border(.085, .085, 9)
-m.add(whip(q, bordered(9)).move(gx, gy, gz + .33), 'blade')
+def skull(t):
+    t.paint(t.ramp(t.z, [(-.03, '#e8bfa0'), (.10, '#ffeedd'), (.3, '#fffaf2')]))
+    b = t.shape([(-.44, .05), (-.40, .13), (-.20, .185), (.02, .17), (.05, .06), (-.14, .02)], 'side', on=(t.x, t.y, t.z))
+    t.paint(CHOC, b)
+    n = t.soft(.026 - np.hypot(t.y + .64, (t.z - .075) * 1.2), .005)
+    t.paint(CHOC, n).raise_(-.01, n)
+    e = t.band(t.z, .022, .03, .004) * t.soft(np.abs(t.n[:, 0]) - .2, .1)
+    t.paint(FRUIT, e)
+    t.paint(WET, smoothstep(-t.n[:, 2], .6, .8)).shade(.4, t.hollow, WINE)
 
-# ---- effects: a wave of cream runs along the ground
+
+def chin(t):
+    t.paint(t.ramp(t.z, [(-.16, '#d99a86'), (-.03, '#ffeedd')])).paint(WET, smoothstep(t.n[:, 2], .6, .8)).shade(.4, t.hollow, WINE)
+    k = smoothstep(t.n[:, 2], .6, .8) * t.soft(.085 - np.abs(t.x), .02)
+    t.paint('#c23a78', k)
+
+
+first, hd = len(m.parts), HEAD + (0, -.04, .02)
+sk = loaf(-.03, .27, 1.0).move(*hd)
+m.add(whip(sk, skull), 'head')
+m.add(whip(loaf(-.16, .03, .9), chin).move(*(hd + (0, .01, -.075))), 'jaw')
+ic = drape([(0, .335), (.08, .332), (.17, .29), (.225, .21), (.25, .12)], drips(7, .235, (.0, .07), .28, 5), 64, 10, .026)
+m.add(icing(ic, glaze()).scale(1.02, 1.25, 1).rot(12).move(*(hd + (0, .06, .0))), 'head')
+fc = (.86, -.48, .12)
+ep, en = land(sk, hd + (.2, -.17, .115), fc)
+eyes(m, 'head', ep - en * .010, tuple(en * .9 + np.array(fc) * .1), .10, 16, socket=1.15)
+for x, h, tl in ((0, .36, 0), (.15, .30, 24)):
+    m.add(whip(kiss(.12 if x else .14, h, 6), cream(3.2, 4.0, 6, '#ff9cc2', '#fffaf4', .6, '#f0659c')).rot(-34, tl, 0).move(*(hd + (x, .20, .25 - x * .5))), 'head', mirror=x > 0)
+for y, x, h in ((-.60, .085, .16), (-.42, .15, .10)):
+    m.add(almond(h, h * .6).rot(180).move(*(hd + (x, y, -.01))), 'head', mirror=True)
+    m.add(almond(h * .7, h * .55).move(*(hd + (x * .9, y + .08, -.06))), 'jaw', mirror=True)
+for p in m.parts[first:]:
+    p.v = HEAD + (p.v - HEAD) * BIG
+
+# ---- wings: a fan of sugar lace, stiff ribs, a scalloped hem
+N_ = 7
+
+
+def lace(t):
+    r, a = np.hypot(t.x, t.z), np.arctan2(t.z, t.x)
+    k = (a - A0) / (A1 - A0) * N_
+    f = np.abs(k % 1 - .5) * 2                                                 # 1 on a rib, 0 in the middle between two
+    t.paint(t.ramp(r / RW, [(0, '#ff9cc4'), (.35, '#ffd3e6'), (.7, '#fff1e6'), (1, '#ffffff')]))
+    rib = t.soft((f - 1) * r * .13 * 1.0 + .022 + .012 * (1 - r / RW), .006)
+    d = (k % 1 - .5) * r * (A1 - A0) / N_
+    for q, s, c in ((.42, .055, PINK), (.62, .085, PINK), (.82, .105, FRUIT)):   # openwork: drops that grow towards the hem
+        h = np.hypot(d, (r - RW * q) * .62) - s
+        t.shade(.35, t.soft(.016 - np.abs(h), .008), '#c23a78').paint(c, t.soft(-h, .005)).raise_(-.012, t.soft(-h, .010))
+        if c == FRUIT:
+            t.paint('#fffaf4', t.soft(s * .45 - np.hypot(d, r - RW * q), .004))
+    t.shade(.3, t.soft(.02 + (f - 1) * r * .13 + .03, .02) * (1 - rib), '#c23a78').paint('#fffaf4', rib).raise_(.012, rib)
+    hem = t.soft(r - RW * (.93 - .035 * f), .005)
+    t.paint(PINK, hem).light(.4, t.soft(r - RW * (.965 - .035 * f), .006), '#ffffff')
+
+
+A0, A1, RW = math.radians(-8), math.radians(94), 2.15
+a = np.linspace(A0, A1, N_ * 7 + 1)
+w = (a - A0) / (A1 - A0)
+rr = RW * (1 - .085 * (1 - np.abs(np.cos(w * N_ * math.pi)) ** .6)) * (.80 + .24 * np.sin(np.clip(w * 1.15, 0, 1) * math.pi))
+rows_ = [np.column_stack([rr * np.cos(a) * u, .34 * u * u - .10 * u + .035 * u * np.cos(w * N_ * 2 * math.pi), rr * np.sin(a) * u]) for u in (.07, .2, .36, .52, .68, .82, .93, 1.)]
+fan = loft(rows_, thick=.032, sharp=180)
+fan.p0 = fan.v.copy()
+fan.p0[:, [0, 2]] /= (np.interp(np.arctan2(fan.v[:, 2], fan.v[:, 0]), a, rr) / RW)[:, None]
+m.add(whip(fan, lace).rot(-32, 0, 14).move(*WR), bones=['wing1.L', 'wing2.L'], power=3, mirror=True)
+m.add(whip(kiss(.15, .22), cream(1.8, 2.3, 7, '#ff9cc2', '#fffaf4', .6, '#f0659c')).rot(0, 60, 0).move(*(WR + (-.04, 0, 0))), 'tower', mirror=True)
+
+# ---- pillars for legs, claws of biscuit, a tail of cream
+for k, p in LEG.items():
+    l = rope([np.add(p[0], (-.12, 0, .06)), p[0], p[1], p[2]], [.20, .25, .215, .20], 10, .16, 0, 3, per=3)
+    m.add(whip(l, cream(.3, 1.3, 10)), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
+    q = border(.215, .13, 10)
+    m.add(whip(q, bordered(10, PINK, '#c23a78')).move(p[2][0], p[2][1], p[2][2] + .04), f'{k}2.L', mirror=True)
+f = [tube([(0, 0, .06), (0, 0, -.05), (0, -.04, -.20)], [.20, .23, .25], 16, 3)]
+for an in (-32, 0, 32):
+    d = (math.sin(math.radians(an)), -math.cos(math.radians(an)))
+    f.append(tube([(d[0] * .10, d[1] * .10, -.18), (d[0] * .32, d[1] * .32, -.18), (d[0] * .52, d[1] * .52, -.26)], [.125, .115, .045], 10, 3))
+ft = fuse(f, voxel=.036, smooth=4, tris=800)
+ft.v[:, 2] = np.maximum(ft.v[:, 2], -.295)
+for k, p in LEG.items():
+    m.add(dough(ft.copy(), cookie()).move(*p[2]), f'{k}3.L', mirror=True)
+TL = [(0, 1.18, 1.26), (0, 1.72, 1.10), (0, 2.10, 1.12), (0, 2.42, 1.34), (0, 2.58, 1.70)]
+m.add(whip(rope(TL, [.27, .22, .17, .13, .10], 7, .2, 220, 7), cream(1.0, 1.8, 7)), bones=['hips', *tail], power=6)
+m.add(icing(bb.copy().scale(1.5).move(0, 2.62, 1.82), drupes(FRUIT, WET, LITE, .085)), tail[-1])
+
+# ---- effects: he stamps, and a wave of cream runs along the ground
 for i in range(3):
     w = None
     for x, h in ((-.62 - .1 * i, .55), (0, .95), (.62 + .1 * i, .55)):
@@ -167,31 +231,31 @@ for i in range(3):
         w = q if w is None else w + q
     m.add(w.move(0, -2.6 - 1.55 * i, 0).use('fx'), f'fx_wave{i + 1}')
 burst(m, 'fx_burst', (0, -6.0, 1.2), 20, 1.45, .12, (FRUIT, CREAM, PINK))
-doily(m, 'fx_ward', (0, -1.9, 1.75), 1.95, n=20)
+doily(m, 'fx_ward', (0, -2.35, 1.6), 1.9, n=20)
 
 # ---- moves
-B = dict(out=(1, .35, -.35), hold=.4)
-UPR = lambda x, y: ((x, y, 1), (.35, -1, y))
-m.stance(P(m, stand(m, {'hips': dict(loc=(0, 0, -.06), rot=(2, 0, -8)), 'body': (0, 0, -4), 'head': (3, 0, 10)}, (.66, -.20, .32), (-.60, .26, .32), (14, -16)),
-           L=(1.42, -.62, 1.42), R=(-1.38, -.72, 1.50), blade=UPR(-.16, -.10), **B))
-m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
-m.ik('foot.R', ('leg1.R', 'leg2.R', 'foot.R'))
-m.clip('idle', 96, {48: P(m, {'hips': dict(loc=(0, 0, -.035)), 'body': (1.5, 0, 1), 'head': (1, 0, -3), **both('pad', 0, 2, 0)}, L=(1.44, -.64, 1.36), R=(-1.40, -.72, 1.46), blade=UPR(-.18, -.08), **B)}, loop=True)
-slam = lambda p, z: P(m, {'hips': dict(loc=(0, -.42, -.20), rot=(18, 0, 12)), 'body': (14, 0, 10), 'head': (-22, 0, -14)}, L=(1.30, -.30, 1.35), R=(-.25, -1.95, z), blade=((.05, -1, p), (0, p, 1)), **B)
-m.clip('attack', 84, {
-    16: P(m, {'hips': dict(loc=(0, .16, .0), rot=(-6, 0, -14)), 'body': (-10, 0, -12), 'head': (6, 0, 18)}, L=(1.25, -.95, 1.75), R=(-1.05, .10, 3.05), blade=((-.1, .55, 1), (.2, -1, .55)), **B),
-    21: P(m, {'hips': dict(loc=(0, .18, .02), rot=(-7, 0, -15)), 'body': (-11, 0, -13), 'head': (7, 0, 18)}, L=(1.25, -.95, 1.80), R=(-1.00, .14, 3.08), blade=((-.1, .70, 1), (.2, -1, .7)), **B),
-    27: slam(-.28, 1.00), 40: slam(-.28, .98),
-    58: P(m, {'hips': dict(loc=(0, -.15, -.05), rot=(4, 0, 2)), 'body': (2, 0, 2)}, L=(1.40, -.70, 1.45), R=(-1.20, -1.05, 1.45), blade=UPR(-.1, -.5), **B),
-}, fx=[dict(bone='fx_wave1', start=26, peak=30, hold=32, end=40), dict(bone='fx_wave2', start=30, peak=34, hold=36, end=44), dict(bone='fx_wave3', start=34, peak=39, hold=41, end=50),
-       dict(bone='fx_burst', start=37, peak=48, hold=49, end=59)], hit=38,
-    ik={'foot.L': {18: (0, 0, 0), 23: (0, -.32, .20), 27: (0, -.55, 0), 46: (0, -.55, 0), 53: (0, -.25, .14), 60: (0, 0, 0)}})
-bar = lambda y, k=1: P(m, {'hips': dict(loc=(0, y, -.16), rot=(6 * k, 0, 6)), 'body': (6 * k, 0, 2), 'head': (6, 0, 2)}, L=(.62, -1.30 + y, 1.86), R=(-.72, -1.22 + y, 1.56), blade=((1, .02, .22), (0, -1, 0)),
-                       hand_L=((-.2, -.2, 1), (0, -1, 0)), **B)
-m.clip('defend', 64, {10: bar(0), 24: bar(.14, .3), 46: bar(.02)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=46, end=55)], guard=(9, 48))
-still = P(m, {'hips': dict(loc=(0, .05, -.34), rot=(8, 0, 6)), 'body': (10, 0, 2), 'head': (20, 0, -4)}, L=(.34, -1.18, 1.36), R=(-.30, -1.14, 1.34), blade=((0, 0, -1), (0, -1, 0)), hand_L=((0, 0, -1), (0, -1, 0)), hold=.5, out=(1, .2, -.1))
-lift = lambda z: P(m, {'hips': dict(loc=(0, .02, .05), rot=(-5, 0, 6)), 'body': (-7, 0, 2), 'head': (-6, 0, -2), **both('pad', 0, -8, 0)}, L=(1.75, -.35, 1.95), R=(-1.35, -.35, z), blade=((-.12, -.05, 1), (.3, -1, 0)), hand_L=((.7, -.3, .5), (-.4, -1, 0)), **B)
-m.clip('summon', 66, {0: still, 14: still, 32: lift(2.75), 48: lift(2.70)})
+SOLE = lambda f: ((0, 0, 1), (math.sin(math.radians(f)), -math.cos(math.radians(f)), 0))
+st = {'hips': dict(loc=(0, 0, -.02), rot=(-3, 0, -4)), 'neck1': (0, 0, 6), 'neck2': (0, 0, 6), 'head': (6, 0, 4), 'jaw': (12, 0, 0)}
+st = P(m, st, L=(.86, -.52, .30), R=(-.86, -.30, .30), out=(.3, -1, 0), chain=('f1', 'f2', 'f3'), hold=0, f3_L=SOLE(14), f3_R=SOLE(-14))
+st = P(m, st, L=(.90, .92, .30), R=(-.90, 1.10, .30), out=(.3, -1, 0), chain=('b1', 'b2', 'b3'), hold=0, b3_L=SOLE(16), b3_R=SOLE(-16))
+m.stance(st)
+for k in 'fb':
+    for s in 'LR':
+        m.ik(k + s, (f'{k}1.{s}', f'{k}2.{s}', f'{k}3.{s}'))
+fly_ = lambda up, back=0: {**both('wing1', 0, -up, back), **both('wing2', 0, -up * .5, back * .5)}      # up: raised, back: folded behind
+wag = [dict(bones=tail, axis='z', amp=7, cycles=1, lag=.12)]
+m.clip('idle', 100, {50: {'hips': dict(loc=(0, 0, -.03), rot=(.6, 0, 0)), 'neck2': (3, 0, -3), 'neck4': (-3, 0, 0), 'head': (2, 0, -4), 'jaw': (-6, 0, 0), **fly_(-7, 5)}}, wave=wag, loop=True)
+rear = {'hips': dict(loc=(0, .42, .42), rot=(-24, 0, 0)), 'neck1': (-6, 0, 0), 'neck3': (10, 0, 0), 'neck4': (12, 0, 0), 'head': (16, 0, 0), 'jaw': (10, 0, 0), 'tail1': (22, 0, 0), **fly_(20, -6)}
+down = {'hips': dict(loc=(0, -.40, -.16), rot=(8, 0, 0)), 'neck1': (14, 0, 0), 'neck2': (12, 0, 0), 'neck3': (0, 0, 0), 'neck4': (-12, 0, 0), 'head': (-14, 0, 0), 'jaw': (26, 0, 0), 'tail1': (-10, 0, 0), **fly_(-26, -14)}
+m.clip('attack', 86, {18: rear, 23: rear, 28: down, 42: {**down, 'jaw': (14, 0, 0)}, 62: {'hips': dict(loc=(0, -.08, .02)), **fly_(4)}},
+       fx=[dict(bone='fx_wave1', start=27, peak=31, hold=33, end=41), dict(bone='fx_wave2', start=31, peak=35, hold=37, end=45), dict(bone='fx_wave3', start=35, peak=40, hold=42, end=51),
+           dict(bone='fx_burst', start=38, peak=49, hold=50, end=60)], wave=wag, hit=39,
+       ik={f'f{s}': {9: (0, 0, 0), 18: (0, -.10, .95), 23: (0, -.14, 1.0), 28: (0, -.36, 0), 48: (0, -.36, 0), 55: (0, -.18, .14), 62: (0, 0, 0)} for s in 'LR'})
+shut = lambda y: {'hips': dict(loc=(0, y, -.20), rot=(3, 0, 0)), 'neck1': (-26, 0, 0), 'neck2': (-14, 0, 0), 'neck3': (12, 0, 0), 'neck4': (26, 0, 0), 'head': (18, 0, 0), 'jaw': (-12, 0, 0), **both('wing1', 0, 6, -62), **both('wing2', 0, 0, -30)}
+m.clip('defend', 64, {10: shut(0), 24: shut(.14), 46: shut(.02)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=46, end=55)], wave=wag, guard=(9, 48))
+cake_ = {'hips': dict(loc=(0, 0, -.46), rot=(3, 0, 4)), 'neck1': (34, 0, 0), 'neck2': (24, 0, 26), 'neck3': (-10, 0, 24), 'neck4': (-34, 0, 20), 'head': (-14, 0, 0), 'jaw': (-12, 0, 0), 'tail1': (-14, 0, 40), 'tail2': (0, 0, 30), **both('wing1', 0, 34, 58), **both('wing2', 0, 10, 30)}
+call = lambda k: {'hips': dict(loc=(0, .06, .06), rot=(-5, 0, 0)), 'neck2': (-8, 0, 0), 'neck4': (-6, 0, 0), 'head': (-14, 0, 0), 'jaw': (24 - k, 0, 0), **fly_(16 - k, -4)}
+m.clip('summon', 66, {0: cake_, 15: cake_, 32: call(0), 40: call(6), 48: call(0)}, wave=wag)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=5, zoom=1.12))
+    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=8, zoom=1.3))

@@ -1,15 +1,7 @@
-"""Egypt: a shaft in a painted shrine, a golden mask on its rim. Whoever falls in sees two lapis leaves close, and the mask bows over them."""
+"""Egypt: a shaft in a painted shrine, and round it a great scarab. Its wing cases stand open; when something falls in, they shut over it, and the mouth is the back of the beetle."""
 from grave import *
 
 SAND, PALE, LAPIS, DEEP, GOLD, TURQ, CLAY = '#c99a60', '#efd3a0', '#2d49c0', '#16205e', '#eaae34', '#35b3ae', '#c8582f'
-
-
-def striped(rows, seg, at, cols):
-    """A body from rings (half width, half depth, y, z), banded in turns: every band has edges of its own, so that they stay sharp."""
-    a = np.linspace(0, T, seg, endpoint=False); q = spline(rows, 3); n = len(q); out = []
-    for i, k in enumerate(np.array_split(np.arange(n - 1), len(cols))):
-        P = q[k[0]:k[-1] + 2]; g = forge._stitch([np.stack([w * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .8, y + d * np.sin(a), a * 0 + z], 1) for w, d, y, z in P], False, 60); out.append(g.move(*at).paint(cols[i]))
-    return out
 
 
 def build():
@@ -20,29 +12,27 @@ def build():
     for r0, r1, z, col, kind in ((.88, .80, .508, GOLD, 'metal'), (.80, .72, .522, LAPIS, 'satin'), (.72, .665, .534, CLAY, 'satin')): G.add(turned([(r0 + .006, .49), (r0 - .006, z + .016), (r1, z + .014)], 36).paint(col), kind)
     q = turned([(.68, .51), (.675, .565), (.645, .585), (.608, .55), (.60, .30)], 28).paint(GOLD); q.f = [f[::-1] for f in q.f]; G.add(q, 'metal'); G.pool(.40, .602)  # its inner wall fooled the stitching
     for i in range(12): t = 360 * i / 12 + 15; p = on(.76, t, .543); G.add(ball((.05, .028, .016), 6, 4).rot(z=t).move(*p).paint(TURQ if i % 2 else GOLD), 'satin' if i % 2 else 'metal')
-    # two leaves hang in the shaft; they swing up under the collar and shut it
-    a = np.linspace(-math.pi / 2, math.pi / 2, 13); o = [(.590 * math.cos(t), .590 * math.sin(t)) for t in a]
-    for name, s in (('left', -1), ('right', 1)):  # drawn shut, then let down
-        h = np.array((s * .60, C[1], .455)); G.node(name, tuple(h), turn=(0, 1, 0, s * 90), clear=True, late=0 if s < 0 else .2); parts = [(extrude([(x - .005, y) for x, y in o], .045, .010, 1).rot(x=-90), 'satin', LAPIS), (ball((.10, .10, .018), 10, 5).move(.02, 0, .028), 'metal', GOLD)]
-        for q in (.24, .44): parts.append((tube([(q * math.cos(t), q * math.sin(t), .026) for t in np.linspace(-1.5, 1.5, 10)], [.017] * 10, 5, 1), 'metal' if q < .3 else 'satin', GOLD if q < .3 else TURQ))
-        M = np.array(Matrix.Rotation(math.radians(-s * 90), 3, 'Y'))
-        for g, k, c in parts:
+    # the wing cases: half a dome each, open at the sides; shut they are the back of the beetle
+    ph, R = np.linspace(-math.pi / 2, math.pi / 2, 13), np.array((1, .97, .86, .68, .42, .06)); W, L, H = .655, .70, .30
+    for name, s in (('left', -1), ('right', 1)):  # drawn shut, then opened
+        h = np.array((s * .665, C[1], .545)); G.node(name, tuple(h), turn=(0, 1, 0, -s * 112), clear=True, late=0 if s < 0 else .12); parts = []
+        dome = lambda k, up: [np.stack([.012 + W * k * r * np.cos(ph), L * k * r * np.sin(ph), ph * 0 + up + H * k * math.sqrt(max(0, 1 - r * r))], 1) for r in R]
+        g = forge._stitch(dome(1, 0), False, 60); parts.append((g.grad(DEEP, '#4468e0', 'z', 0, .30), 'satin')); q = forge._stitch(dome(.955, -.012)[::-1], False, 60); parts.append((q.paint(CLAY), 'satin'))
+        for a in (-.95, -.32, .32, .95): parts.append((tube([(.012 + W * r * math.cos(a), L * r * math.sin(a), H * math.sqrt(max(0, 1 - r * r)) + .006) for r in (.99, .9, .7, .42, .2)], [.015, .018, .017, .014, .006], 5, 1).paint(GOLD), 'metal'))
+        parts.append((tube([(.012 + W * math.cos(t), L * math.sin(t), .0) for t in np.linspace(-1.55, 1.55, 14)], [.026] * 14, 5, 1).paint(GOLD), 'metal')); parts.append((tube([(.022, L * u, H * math.sqrt(max(0, 1 - u * u))) for u in (-.98, -.8, -.4, 0, .4, .8, .98)], [.018] * 7, 5, 1).paint(GOLD), 'metal'))
+        M = np.array(Matrix.Rotation(math.radians(s * 112), 3, 'Y'))
+        for g, k in parts[:2]: g.f = [f for f in g.f if len(f) > 4 or not all(abs(g.v[v][0] - .012) < 1e-3 for v in f)]  # hollow, no wall along the seam
+        for g, k in parts:
+            up = sum(np.cross(g.v[f[1]] - g.v[f[0]], g.v[f[2]] - g.v[f[0]])[2] for f in g.f)
+            if k == 'satin' and (up > 0) != (g is parts[0][0]): g.f = [f[::-1] for f in g.f]
             if s < 0: g.v[:, 0] *= -1; g.f = [f[::-1] for f in g.f]
-            g.v[:] = (g.v + (0, 0, .455) + (0, C[1], 0) - h) @ M.T + h; G.add(g.paint(c), k, name)
-    # the mask: a calm face of gold in a striped cloth, a sun on its brow
-    P = (0, .86, .50); G.node('mask', P, turn=(1, 0, 0, 30), late=.45); parts = []
-    cloth = [(.47, .13, .06, 0), (.50, .16, .06, .16), (.49, .18, .05, .34), (.43, .20, .04, .52), (.34, .21, .03, .68), (.21, .17, .03, .80), (.03, .04, .03, .85)]
-    parts += [(g, 'satin' if i % 2 else 'metal') for i, g in enumerate(striped(cloth, 20, (0, 0, 0), [GOLD, LAPIS] * 6 + [GOLD]))]
-    parts.append((ball((.05, .055, .03), 8, 4).move(0, .03, .855).paint(GOLD), 'metal'))
-    face = fuse([ball((.225, .17, .255), 16, 12).move(0, -.12, .42), ball((.13, .12, .11), 14, 8).move(0, -.17, .25), ball((.05, .05, .05), 10, 6).move(0, -.292, .245)], .022, 3, 480); parts.append((face.grad('#c9821e', '#ffd46a', 'z', .16, .62), 'metal'))
-    parts.append((tube([(0, -.27, .53), (0, -.300, .47), (0, -.335, .385), (0, -.30, .365)], [.022, .026, .036, .018], 7, 1).paint('#ffd46a'), 'metal')); parts.append((tube([(-.062, -.268, .295), (0, -.300, .300), (.062, -.268, .295)], [.008, .021, .008], 6, 2).paint('#b8691a'), 'metal'))
-    for s in (-1, 1):
-        parts.append((ball((.060, .020, .026), 10, 4).rot(z=s * 22).move(s * .098, -.262, .462).paint('#fff4da'), 'gloss')); parts.append((ball((.024, .014, .026), 8, 4).rot(z=s * 22).move(s * .094, -.278, .462).paint(DEEP), 'gloss'))
-        parts.append((tube([(s * .030, -.283, .452), (s * .095, -.283, .494), (s * .165, -.236, .468), (s * .215, -.190, .462)], [.007, .012, .012, .008], 5, 1).paint(DEEP), 'satin')); parts.append((tube([(s * .035, -.284, .530), (s * .105, -.272, .556), (s * .195, -.200, .524)], [.010, .015, .008], 5, 1).paint(DEEP), 'satin'))
-        parts.append((tube([(s * .27, -.10, .30), (s * .30, -.17, .16), (s * .29, -.20, .02), (s * .27, -.20, -.10)], [(.10, .055), (.115, .06), (.105, .055), (.085, .04)], 8, 2, up=(1, 0, 0)).paint(LAPIS), 'satin')); parts.append((tube([(s * .278, -.20, -.02), (s * .268, -.20, -.10), (s * .262, -.20, -.13)], [(.108, .06), (.095, .05), (.05, .03)], 8, 1, up=(1, 0, 0)).paint(GOLD), 'metal'))
-    parts.append((ball((.075, .035, .075), 12, 5).move(0, -.195, .715).paint('#ffd98a'), 'glow:1.2')); parts.append((ring(.085, .016, 14, 5).rot(x=90).move(0, -.185, .715).paint(CLAY), 'satin'))
-    for g, k in parts: G.add(g.scale(1.06).rot(x=-20).move(*P), k, 'mask')
-    for s in (-1, 1):  # two small jars with lids keep watch at the front
-        c = (s * .80, -.98); z = .50; G.add(turned([(.09, z), (.10, z + .02), (.15, z + .14), (.14, z + .23), (.10, z + .29), (.115, z + .31)], 12, at=c).grad('#b98a54', PALE, 'z', z, z + .3), 'marble'); G.add(turned([(.151, z + .10), (.160, z + .115), (.158, z + .16), (.149, z + .175)], 12, at=c).paint(LAPIS if s < 0 else CLAY), 'satin'); G.add(turned([(.122, z + .305), (.124, z + .33), (.09, z + .385), (.03, z + .42), (1e-6, z + .43)], 12, at=c).paint(GOLD), 'metal')
+            g.v[:] = (g.v + (0, C[1], .545) - h) @ M.T + h; G.add(g, k, name)
+    # head and breast of the beetle behind the shaft; between its horns it carries the sun
+    neck = fuse([ball((.47, .20, .22), 18, 10).move(0, .92, .62), ball((.30, .17, .17), 14, 8).move(0, 1.09, .64)], .03, 3, 460); G.add(neck.grad(DEEP, '#4468e0', 'z', .48, .84), 'satin')
+    G.add(tube([(-.46, .86, .58), (-.30, .775, .70), (0, .735, .755), (.30, .775, .70), (.46, .86, .58)], [.014, .03, .034, .03, .014], 7, 3).paint(GOLD), 'metal')
+    for s in (-1, 1): G.add(tube([(s * .16, 1.08, .74), (s * .33, 1.10, .92), (s * .33, 1.07, 1.14), (s * .20, 1.02, 1.32)], [.075, .06, .045, .008], 9, 3).paint(GOLD), 'metal'); G.add(ball((.055, .05, .055), 8, 5).move(s * .24, 1.17, .70).paint('#ffe2a0'), 'gloss')
+    G.node('sun', (0, 1.06, 1.06), bob=(.018, 5.0)); G.add(ball((.215, .06, .215), 16, 6).rot(x=-24).move(0, 1.06, 1.06).paint('#ffcf72'), 'glow:1.1', 'sun'); G.add(ring(.222, .026, 22, 6).rot(x=90 - 24).move(0, 1.06, 1.06).paint(CLAY), 'satin', 'sun')
+    for s in (-1, 1):  # its legs lie on the stone
+        for P in ([(.66, -.18), (.92, -.42), (.90, -.72), (.98, -.90)], [(.74, .22), (1.0, .10), (1.04, -.16)], [(.50, .84), (.80, .92), (.90, .66)]): G.add(tube([(s * x, y, .54 - .012 * i) for i, (x, y) in enumerate(P)], [.055, .06, .045, .018][:len(P)] if len(P) == 4 else [.055, .055, .016], 6, 2).paint(GOLD), 'metal')
     G.sign('#2d3f9c', GOLD, '#ffe08a', kinds=('satin', 'metal', 'glow:1.5'), at=(0, -1.10, .64))
     return G

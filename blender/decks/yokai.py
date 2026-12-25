@@ -156,7 +156,10 @@ def where(t, view, on='w'):
 
 def wash(t, v, stops, tint='#1a1040', deep=.55):
     """Step one and two of every surface: a gradient along v, hollows richer, never grey."""
-    return t.paint(t.ramp(v, stops)).shade(deep, t.hollow, tint)
+    t.paint(t.ramp(v, stops))
+    dark = smoothstep(t.col.mean(1), .16, .05)                              # what looks up at the table's camera is a lighter indigo
+    t.paint('#6f6bc4', dark * smoothstep(t.n[:, 2], .15, .95) * .42)
+    return t.shade(deep, t.hollow, tint)
 
 
 def seigaiha(t, u, v, R=.09):
@@ -355,7 +358,7 @@ def fx_mist(m, n, at, size=.8, k=6, seed=1, cols=(N1, N2, N3), al=.55, flat_=.35
         rr = size * (.35 + (.35 + .35 * v[1]) * sin(pi * (.1 + .8 * t)))
         P = np.stack([rr * cos(b), rr * sin(b), size * flat_ * (v[2] * 1.6 + .5 * (t - .5))], 1) + np.asarray(at, float)
         g = sweep(P, np.stack([cos(b) * .5, sin(b) * .5, 0 * t + 1], 1), size * (.10 + .14 * v[3]) * sin(pi * t) ** 1.8 + .003, .05 * size * sin(pi * t) ** 1.5 + .002, .1, 6)
-        g.col = np.concatenate([ramp([(0, cols[0]), (.5, cols[1]), (1, cols[2])], g.t), (al * smoothstep(np.minimum(g.t, 1 - g.t), 0, .42))[:, None]], 1)
+        g.col = np.concatenate([ramp([(0, cols[0]), (.5, cols[1]), (1, cols[2])], g.t), (al * .55 * smoothstep(np.minimum(g.t, 1 - g.t), 0, .5))[:, None]], 1)
         m.add(g.use('fx'), n)
     return n
 

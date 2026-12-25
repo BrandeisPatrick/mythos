@@ -1,0 +1,62 @@
+{
+  "slug": "loafric",
+  "name": "Loafric, Shield of the First Oven",
+  "deck": "Kitchen",
+  "role": "normal",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 2,
+  "atk": 700,
+  "defense": 1700,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 2.6,
+  "lore": "He was the first loaf out of the first oven, and he gave the first slice to the hungry. He has carried the second one as a shield ever since.",
+  "model": "loafric.glb",
+  "art": "loafric_art.png",
+  "tris": 22654,
+  "bones": 19,
+  "size": [
+    2.01,
+    1.4,
+    1.5
+  ],
+  "min": [
+    -0.87,
+    -0.98,
+    -0.01
+  ],
+  "max": [
+    1.13,
+    0.42,
+    1.49
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.133,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 1.933,
+      "loop": false,
+      "hit": 0.6
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.6,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
