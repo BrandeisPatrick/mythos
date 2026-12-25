@@ -3,7 +3,7 @@
   "name": "Arcwright, Tower of the Low Thunder",
   "lore": "What it carries was made to weld ships. The crew learned long ago that it does not care what it joins, and nobody on board ever has to raise his voice above its hum.",
   "attribute": "THUNDER",
-  "type": "War Machine",
+  "type": "Trooper",
   "deck": "Trooper",
   "accent": "#ffb52e",
   "role": "medium",

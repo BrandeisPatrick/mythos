@@ -1,55 +1,55 @@
 {
   "slug": "paladrel",
-  "name": "Paladrel, the Empty Armour",
+  "name": "Paladrel, Four Times the Last Bow",
   "deck": "Puppet",
-  "attribute": "DARK",
-  "type": "Warrior",
+  "attribute": "LIGHT",
+  "type": "Machine",
   "level": 4,
   "atk": 1900,
   "defense": 1300,
   "range": "melee",
   "reach": 3.3,
-  "accent": "#ffd98a",
-  "lore": "The knight went home when the war was over. The strings had not been told, and the armour took his place in the line.",
+  "accent": "#c86aff",
+  "lore": "It bows before every duel. Two of its arms learned to fence from its first opponent, the other two from the last; none of the four has ever been told that it is over.",
   "model": "paladrel.glb",
   "art": "paladrel_art.png",
-  "tris": 51026,
-  "bones": 31,
+  "tris": 44300,
+  "bones": 43,
   "size": [
-    1.5,
-    1.62,
-    3.03
+    2.32,
+    3.47,
+    3.79
   ],
   "min": [
-    -0.79,
-    -1.12,
-    -0.0
+    -0.86,
+    -2.21,
+    0.0
   ],
   "max": [
-    0.71,
-    0.5,
-    3.03
+    1.46,
+    1.27,
+    3.8
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 3.733,
       "loop": true
     },
     "attack": {
       "seconds": 2.6,
       "loop": false,
-      "hit": 0.933
+      "hit": 0.867
     },
     "defend": {
       "seconds": 2.267,
       "loop": false,
       "guard": [
-        0.533,
+        0.5,
         1.5
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.667,
       "loop": false
     },
     "hit": {

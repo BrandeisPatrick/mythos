@@ -36,7 +36,7 @@ def slab(st, cut=.10, bev=.022, fine=0):
 
 def hoop(prof, seg=48, sharp=40):
     """A turned ring that is open in the middle: prof = [(radius, z)], closed by itself."""
-    g = lathe(list(prof) + [prof[0]], seg, 1, sharp); g.f = [f for f in g.f if len(f) <= 4]
+    g = lathe(list(prof) + [prof[0]], seg, 1, sharp); g.f = [f for f in g.f if len(f) == 4 and max(f) < seg * (len(prof) + 1) and len({i // seg for i in f}) > 1]
     return g
 
 
@@ -147,7 +147,7 @@ class Machine(Monster):
     dust, puff, shockring, round_, fly = Trooper.dust, Trooper.puff, Trooper.shockring, Trooper.round_, Trooper.fly
 
     def __init__(s, slug, name, num, tall=2.4, lore='', **info):
-        base = dict(attribute='EARTH', type='War Machine', deck='Trooper', accent=AMB); base.update(info)
+        base = dict(attribute='EARTH', type='Trooper', deck='Trooper', accent=AMB); base.update(info)
         super().__init__(slug, name, lore=lore, **base)
         s.num, s.budget, s.U, s.wheels = num, 60000, 1., []
         shop.TALL[0] = tall

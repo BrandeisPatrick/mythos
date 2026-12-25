@@ -3,7 +3,7 @@
   "name": "Ordnar, Drum of the Long Barrage",
   "lore": "It carries twelve rockets and its crew counts them aloud. Nobody has ever heard them arrive at the last number.",
   "attribute": "EARTH",
-  "type": "War Machine",
+  "type": "Trooper",
   "deck": "Trooper",
   "accent": "#ffb52e",
   "role": "medium",

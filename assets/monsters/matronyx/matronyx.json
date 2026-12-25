@@ -1,55 +1,55 @@
 {
   "slug": "matronyx",
-  "name": "Matronyx, Keeper of Herself",
+  "name": "Matronyx, the Door behind the Door",
   "deck": "Puppet",
   "attribute": "EARTH",
-  "type": "Warrior",
-  "level": 5,
-  "atk": 1900,
-  "defense": 2600,
+  "type": "Machine",
+  "level": 4,
+  "atk": 1300,
+  "defense": 2000,
   "range": "melee",
-  "reach": 3.4,
-  "accent": "#ffd98a",
-  "lore": "Whoever breaks her open finds her again, a little smaller and a little more angry. The two that have already climbed out hang on no string.",
+  "reach": 3.2,
+  "accent": "#c86aff",
+  "lore": "Whoever opens her finds her again, a little smaller. Seven people have looked for the last door. The cabinet has since grown heavier by seven.",
   "model": "matronyx.glb",
   "art": "matronyx_art.png",
-  "tris": 29756,
-  "bones": 14,
+  "tris": 29736,
+  "bones": 25,
   "size": [
-    2.03,
-    1.8,
-    3.69
+    2.51,
+    1.64,
+    4.05
   ],
   "min": [
+    -1.17,
     -0.92,
-    -0.87,
-    -0.0
+    0.02
   ],
   "max": [
-    1.11,
-    0.92,
-    3.68
+    1.34,
+    0.72,
+    4.07
   ],
   "clips": {
     "idle": {
-      "seconds": 3.6,
+      "seconds": 4.267,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 0.933
+      "hit": 0.867
     },
     "defend": {
-      "seconds": 2.4,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.7,
-        1.6
+        0.467,
+        1.533
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.933,
       "loop": false
     },
     "hit": {
