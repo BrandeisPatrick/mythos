@@ -62,7 +62,7 @@ def sign_clockwork():
     f = hero('frostvane', 'summon', .9, at=(1.45, 2.0, -1.2), face=-30, size=.98, glow=.4, ghost='#b8a0ff')
     hero('horleon', 'attack', 1.55, at=(-2.3, .55, 0), face=62, size=.88, glow=.9)
     camera((-.15, -4.5, 2.7), (.05, .3, 1.05), lens=33, focus=(-.7, 0, 1.3), f=6, roll=-6); frame(.05)
-    hand = [P(math.radians(222), .1, .10), P(math.radians(222), 1.9, .10)]; tube([hand[0], hand[0].lerp(hand[1], .7), hand[0].lerp(hand[1], .82), hand[1]], [.07, .09, .20, .01], solid('#f0b048', .25, .9, '#ffb040', .5), 4); orb(tuple(P(0, 0, .12)), .16, '#ffc060', 1.4, '#ffd890')
+    hand = [P(math.radians(300), .55, .13), P(math.radians(120), 1.95, .13)]; tube([hand[0], hand[0].lerp(hand[1], .7), hand[0].lerp(hand[1], .82), hand[1]], [.07, .10, .24, .01], solid('#ffb840', .3, .3, '#ff9a20', .9), 4); orb(tuple(P(0, 0, .12)), .22, '#ffc060', 1.6, '#ffd890')
     lamp('POINT', tuple(P(0, .3, .5)), '#a080ff', 4, size=.5)
     lamp('SPOT', (-3.0, 3.4, 5.5), '#ffd098', 34, to=(-.8, .2, 1.2), size=.4, angle=45); lamp('AREA', (-2.6, -3.8, 3.6), '#fff0dc', 6, to=(-.8, .2, 1.2), size=1.6); lamp('AREA', (3.6, -2, 3.2), '#a8a0ff', 5, to=(1, 1.4, 1.5), size=1.5)
     sparks(18, (-.6, 0, .2), (2.4, 2.4, 2.6), '#cbb8ff', .010, 5, 1, seed=5, near=2.6)
@@ -91,7 +91,7 @@ def way_fish():
     """Endless Tide: the hammerhead sinks away, and the next wave already carries the sawshark in."""
     place('fish', sky=.5, dark=.7, at=(4, 8, -1)); water('#052642', '#8adcf4', '#1470a8'); GRADE.update(vignette=.4, bloom=.3)
     coin('fish', (.0, .3, 1.72), .84, face=-4, tilt=6)
-    hero('malleor', 'idle', .5, at=(-1.0, -.3, .98), face=-50, size=.62, glow=.3, tilt=(30, 150), dark=.85)
+    hero('malleor', 'idle', .5, at=(-.30, -.1, .98), face=-50, size=.60, glow=.3, tilt=(30, 150), dark=.85)
     hero('serrath', 'attack', .7, at=(1.25, .5, 2.62), face=-42, size=.92, glow=.7, tilt=(24, -8))
     camera((0, -5.3, 1.2), (0, 0, 1.75), lens=37, focus=(0, -.1, 1.9), f=6, roll=-6); frame(.03)
     sweep([(3.8, 3, 3.9), (2.4, 1.8, 3.6), (.6, 1.2, 3.1), (-1.2, 1.4, 2.6), (-2.8, 2, 1.6)], [.9, 1.5, 1.8, 1.4, .5], '#3fb4e8', 1.5, '#f0fcff', seed=2); sweep([(3.4, 1, 1.0), (1.6, .8, .7), (-.4, .8, .45), (-2.6, 1.2, .5)], [.4, .9, 1.0, .4], '#2a94d0', 1.2, '#e8faff', seed=6)

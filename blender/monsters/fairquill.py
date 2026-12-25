@@ -78,15 +78,15 @@ def snout(t):
 m.add(hide(hd, snout), 'head')
 fc = (.60, -.78, .10)
 ep, en = land(hd, H0 + (.14, -.10, .075), fc)
-eyes(m, 'head', ep + en * .003, tuple(en * .85 + np.array(fc) * .15), .078, -16, socket=1.05)
+eyes(m, 'head', ep + en * .003, tuple(en * .85 + np.array(fc) * .15), .092, -16, socket=1.05)
 m.add(shell_(ball((.058, .05, .052), 14, 10).move(*(H0 + (0, -.44, -.01))), rubber()), 'head')
 a = np.linspace(math.radians(-72), math.radians(72), 13)
 vs = []
-for r_, z_ in ((.20, .215), (.275, .185), (.38, .185), (.395, .172), (.27, .160), (.19, .185)):      # a sun visor: brow and shade
-    vs.append([(r_ * .98 * math.sin(q), -.02 - r_ * math.cos(q) * (1.12 if r_ > .3 else 1), z_ - .05 * abs(math.sin(q)) ** 2) for q in a])
+for r_, z_ in ((.20, .215), (.275, .185), (.315, .195), (.33, .182), (.27, .160), (.19, .185)):      # a sun visor: brow and shade
+    vs.append([(r_ * .98 * math.sin(q), -.02 - r_ * math.cos(q) * (1.06 if r_ > .3 else 1), z_ - .05 * abs(math.sin(q)) ** 2) for q in a])
 vz = loft(vs, sharp=180)
 vz.f = [q[::-1] for q in vz.f]
-m.add(cloth_(vz.move(*H0), lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.2, INK), (1, STEEL)])).paint(CHALK, t.soft(np.hypot(t.wx * 1.02, (t.wy - H0[1] + .02) * .9) - .372, .004) * t.soft(t.n[:, 2], .1))), 'head')
+m.add(cloth_(vz.rot(-13).move(*(H0 + (0, 0, .018))), lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.2, INK), (1, STEEL)])).paint(CHALK, t.soft(np.hypot(t.wx * 1.02, (t.wy - H0[1] + .02) * .9) - .305, .004) * t.soft(t.n[:, 2], .1))), 'head')
 er = ball((.085, .035, .095), 14, 10)
 m.add(hide(er.rot(0, 24, -20).move(*(H0 + (.215, .06, .175))), lambda t: tone(t)), 'head', mirror=True)
 

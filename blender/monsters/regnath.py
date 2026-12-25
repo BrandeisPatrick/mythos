@@ -215,5 +215,20 @@ for f, a in ((0, .6), (18, .6), (26, 0), (38, .5), (50, .5), (58, 0)):
 W = mo.clip('summon', SL, K)
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust0', start=17, peak=24, hold=26, end=38, loc=foot(W, 'toe.L', 19), scale=1.3)])
 
+# defeat: a last step, the knees give way, the head goes down slowly and the tail after it
+K, DL = K0(), 46
+K.body(7, 0, .10, .04, -6); K.body(17, 0, -.05, -.45, 8, 3); K.body(28, 0, -.05, -1.06, 6, 7); K.body(34, 0, -.03, -1.02, 5, 6); K.body(DL, 0, -.03, -1.08, 4, 8)
+for l, y in (('L', -.30), ('R', .22)):
+    a = 6 if l == 'L' else 11
+    K.plant(a, l); K.plant(a + 5, l, y * .6, .12, .08, 10, 10); K.plant(a + 10, l, y, 0, .16); K.plant(DL, l, y, 0, .16)
+K.at(7, neck=(-12, 0, 0), head=(-8, 0, 0), jaw=(12, 0, 0)); K.at(18, neck=(2, 0, 4), head=(2, 0, 4), jaw=(8, 0, 0)); K.at(30, neck=(14, 0, 8), head=(-8, 6, 6), jaw=(-6, 0, 0)); K.at(DL, neck=(12, 0, 8), head=(-6, 7, 6), jaw=(-9, 0, 0))
+K.chain(14, tail, (6, 5, 3, 0, 0, 0)); K.chain(30, tail, (-16, -12, -6, 2, 6, 6), (4, 5, 6, 6, 5, 3)); K.chain(DL, tail, (-17, -12, -6, 4, 8, 8), (5, 6, 7, 7, 5, 3))
+K.put(DL, {**both('arm1', 20), **both('arm2', -20)})
+for f, a in ((10, 0), (24, .5), (37, 1), (DL, 1)):
+    K.put(f, eye.shut(a))
+W = mo.clip('defeat', DL, K)
+print('defeat: lowest of the jaw', round(float((W[DL]['jaw'][0] @ ((V(0, -2.75, 2.42) - m.bones['jaw'][0]) * 1.24) + W[DL]['jaw'][1])[2]), 2))
+mo.clip('defeat', DL, K, fx=[dict(bone='fx_dust0', start=26, peak=32, hold=34, end=45, loc=(0, 0, 0), scale=1.5)])
+
 if __name__ == '__main__':
     dino.finish(m, clip='summon', frame=42, yaw=42, pitch=4, zoom=1.2)

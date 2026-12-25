@@ -151,7 +151,24 @@ Columns, ships and beasts come from `grounds/egypt.py` and `grounds/norse.py`, s
 |---|---|---|
 | field_egypt | Hallowed Ground: +500 | the painted wall: small Khepsol rolls his ball into the beam of the first sun; behind him, as a relief before the second, the king he may become: Khepharon |
 | way_egypt | Sleeper's Curse: who beats one of them pays with life | Dravenna has just cracked the seal; Mantepher's spirit rises over her, and she turns to sand from the feet up |
-| sign_egypt | The Weighing: the strongest of each side falls | a great scale before the sun, Khepharon behind it; Hollowmere and Cindermaw crumble in the bowls and run out as sand |
+| sign_egypt | The Weighing: the strongest of each side falls | a great scale before the sun, Khepharon behind it; Drakhavn and Cindermaw crumble in the bowls and run out as sand |
 | field_norse | Hallowed Ground: +500 | Ambolt beside the rib of an old ship; the northern lights over the fjord are Drakhavn, the longship dragon |
 | way_norse | Blood of Winter: the more life lost, the stronger the blow | red winter sun; the seal is split, Drakhavn roars over it, the red light runs back to him |
 | sign_norse | The Long Winter: every monster falls | the frozen wave spares neither side: Steinbjorn is ice already, Cindermaw up to the hips |
+
+### The older decks with their new creatures — `art_decks.py`
+These functions take the place of the ones of the same name in `art_fields.py`, `art_ways.py` and `art_signs.py`, whose heroes have retired (`tools/rest.txt`).
+| file | card and effect | scene |
+|---|---|---|
+| field_garden | Hallowed Ground: +500 | sunrise in the glass house: Taraxleon shakes out his seeds, behind him Sylvagrand opens his eyes |
+| way_garden | Blood Thorns: life from the rival | brambles from the seal hold Vargrim; he pales, his life runs red into Snaptrix behind the flower |
+| sign_garden | Crimson Harvest: life for every monster, yours and the rival's | from Taraxleon and from Cindermaw red petals stream to Girasolde in the poppy field |
+| field_candy | Hallowed Ground: +500 | Cupalier with his lance; the cloud over the sugar palace is Torteron |
+| way_candy | Honeyed Chains: who fights yours loses ATK and stands still | honey from the seal holds Asterax by axe, arm and head |
+| sign_candy | Melting Crown: all rivals weaker | Torteron pours glaze over Trileon, whose crown runs down |
+| field_myth | Hallowed Ground: +500 | Aurippos rears on the steps; the roof of the temple on the hill is Stylodrax, wings open |
+| way_myth | Unbroken Wall: more DEF in defence | fire breaks on the seal; behind it Tholodon with his temple does not move |
+| sign_myth | The Seals of Dawn: five lit seals win | Stylodrax with both gables spread, four seals burn over him, the fifth not yet |
+| field_pixel | Hallowed Ground: +500 | Lupixel before the last gap; behind the hills of blocks Draxelor waits before the square sun |
+| way_pixel | Twice Risen: two lives | the heart put together from a dead and a living half, Cubolossus stands behind it |
+| sign_pixel | One More Life | the grey Voxalier falls to blocks, the new one stands up out of him, larger |

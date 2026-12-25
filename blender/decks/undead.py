@@ -610,7 +610,7 @@ def skull(R=.36, seg=44, rows_=30, jaw=1., eyes=(.40, .02), wide=.24, high=.26, 
     return rings(out, True).paint('#ffffff').use('bone')
 
 
-def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True):
+def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True, dark=INK0, deep=TEAL0):
     """Its painter: ivory, dark sockets with a breath of teal, nose, a row of teeth, one seam over the dome."""
     def fn(t):
         q = np.stack([t.x, t.y, t.z], 1) / R
@@ -619,8 +619,8 @@ def skull_(R, eyes=(.40, .02), wide=.24, high=.26, teeth=True):
         bone(t, el, -1.3, .7)
         d = np.hypot((ax - eyes[0]) / wide, (el - eyes[1]) / high)
         t.shade(.55, np.exp(-np.maximum(d - .9, 0) ** 2 / .06), PLUM)
-        t.paint(INK0, t.soft((1.02 - d) * R * wide))
-        t.paint(TEAL0, np.exp(-(d / .55) ** 2) * .8)
+        t.paint(dark, t.soft((1.02 - d) * R * wide))
+        t.paint(deep, np.exp(-(d / .55) ** 2) * .8)
         t.paint(INK0, t.soft((1 - np.hypot(ax / (.080 * (1 + (-.40 - el) * 1.5)), (el + .40) / .12)) * R * .1) * (ax < .5))
         if teeth:
             m = (ax < .40) * (np.abs(el + .865) < .085)                    # small teeth, a straight shut mouth
@@ -949,3 +949,23 @@ def eyes_(K, *v):
     for f, k in v:
         K.setdefault(f, {}).update({'eye.L': dict(scale=(1, k, 1)), 'eye.R': dict(scale=(1, k, 1))})
     return K
+
+
+def coffin(ol, thick, r=.02):
+    """A coffin from its outline [(-foot, 0), (foot, 0), (shoulder, z), (head, top), ...] (as in extrude), but of even quads, so that nothing painted on it bends in the card picture."""
+    (w0, w1, w2), (z1, z2) = (ol[1][0], ol[2][0], ol[3][0]), (ol[2][1], ol[3][1])
+    W = lambda z: np.interp(z, [0, z1, z2], [w0, w1, w2])
+    zs = sorted({r, r * 2.5, *np.linspace(.12, .88, 5) * z1, z1 - r * 1.2, z1 + r * 1.2, (z1 + z2) / 2, z2 - r * 2.5, z2 - r})
+    h = thick / 2
+
+    def sec(z, inset=0.):
+        w, d = W(z) - inset, h - inset
+        x = np.array([-w + r, -w * .5, 0, w * .5, w - r])
+        y = np.array([-d + r, 0, d - r])
+        P = [(a, -d) for a in x] + [(w, b) for b in y] + [(a, d) for a in x[::-1]] + [(-w, b) for b in y[::-1]]
+        return np.column_stack([np.array(P), np.full(len(P), z)])
+    lo_ = lambda z, k, e: np.column_stack([sec(z, e)[:, :2] * [k, k], np.full(16, z)])
+    R = [lo_(0, .5, r * .6), lo_(0, 1, r * .6)] + [sec(z) for z in zs] + [lo_(z2, 1, r * .6), lo_(z2, .5, r * .6)]
+    g = _stitch(R, True, 180)
+    g.p0 = g.v.copy()
+    return g.paint('#ffffff')

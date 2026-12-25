@@ -202,7 +202,7 @@ for i, (x, h, tl) in enumerate(((.30, 2.22, 3), (.80, 2.05, 10), (1.24, 1.80, 19
             t.shade(.4, t.hollow, PLUM)
         base = A(q * x, YC + .24 + .06 * (i % 2) + .05 * i, .92 - .18 * i - BZ)
         n = m.bone(f'pipe{i}{"L" if q > 0 else "R"}', base, base + unit(A(q * math.sin(math.radians(tl)), 0, math.cos(math.radians(tl)))) * .5, 'root')
-        g = extrude(ol, .20, .02, 1).use('bone', 180).brush(art)
+        g = coffin(ol, .20).use('bone', 180).brush(art)
         m.add(dens(g.rot(-3, q * tl, 0).move(*base), 1.0), n)
         PIPES.append(n); PB.append((base, unit(A(q * math.sin(math.radians(tl)), .05, math.cos(math.radians(tl)))), h))
 

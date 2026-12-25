@@ -10,26 +10,26 @@
   "defense": 1900,
   "accent": "#f47b20",
   "range": "melee",
-  "reach": 3.2,
+  "reach": 3.5,
   "lore": "The gym closed, the lights went out, and the lost gloves in the corner began to spar. By morning they had found legs, a temper and the key.",
   "model": "jabberclaw.glb",
   "art": "jabberclaw_art.png",
-  "tris": 30556,
+  "tris": 33256,
   "bones": 31,
   "size": [
-    2.38,
-    2.56,
-    1.45
+    2.57,
+    2.74,
+    1.76
   ],
   "min": [
-    -1.16,
-    -1.66,
+    -1.38,
+    -1.83,
     -0.01
   ],
   "max": [
-    1.23,
+    1.2,
     0.9,
-    1.44
+    1.75
   ],
   "clips": {
     "idle": {
