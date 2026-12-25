@@ -94,7 +94,7 @@ test('the cook serves by itself', () => {
 });
 const knots = (...l) => { const d = duel('Topology'); d.me.back[4] = up('way'); l.forEach((slug, z) => { if (slug) d.me.field[z] = mon(slug); }); return d; };
 test('Topology: two side by side become the one with as many loops as both; six and more the greatest', () => {
-  const l = whole('Topology'); assert.equal(l.filter((c) => !c.extra).length, 32); assert.deepEqual(l.filter((c) => c.extra).map((c) => LOOPS[c.slug]).sort(), [2, 3, 4, 5, 6]); assert.ok(!l.some((c) => !c.extra && LOOPS[c.slug] > 3));
+  const l = whole('Topology'); assert.equal(l.filter((c) => !c.extra).length, 32); assert.deepEqual(l.filter((c) => c.extra).map((c) => LOOPS[c.slug]).sort(), [2, 3, 4, 5, 7]); assert.ok(!l.some((c) => !c.extra && LOOPS[c.slug] > 3));
   const d = knots('torulon', null, 'strophane', 'catenyx'), n = count(d); assert.deepEqual(can(d), ['trefyrn'], 'only neighbours'); assert.deepEqual(kinds(make(d, 'trefyrn')).slice(0, 3), ['destroy', 'destroy', 'summon']); assert.equal(d.me.field.filter(Boolean).length, 2); assert.equal(count(d), n); assert.equal(d.me.grave.length, 0);
   assert.deepEqual(can(knots('tetranyx', 'catenyx')), ['nodurath']); assert.deepEqual(can(knots('pentavyrn', 'trefyrn')), ['nodurath']); assert.deepEqual(can(knots('nodurath', 'torulon')), []); assert.deepEqual(can(knots('torulon', 'torulon')), ['catenyx']); const h = knots('torulon', 'torulon'); h.me.field[0].hidden = true; assert.deepEqual(can(h), []);
 });

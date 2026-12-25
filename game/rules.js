@@ -151,8 +151,8 @@ export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the 
 // Who becomes whom: the list of those it takes, for each fused monster that is made of certain ones. The rider comes first.
 export const NEEDS = { glacendra: ['rimelda', 'frostvane'], kaishenar: ['kaivorn', 'shenlao'], ashkarion: ['dravenna', 'cindermaw'],
   grilled_cheese: ['bun', 'cheddar'], burger: ['bun', 'patty'], fish_sandwich: ['bun', 'fillet', 'lettuce'], garden_club: ['bun', 'tomato', 'lettuce'], cheeseburger: ['bun', 'patty', 'cheddar'], clubossus: ['bun', 'cheddar', 'patty', 'fillet', 'lettuce', 'tomato'] };
-// The loops of the knotted dragons. Two side by side become the one with as many as both together; from two loops on he waits beside the deck, and up to three he is in it as well.
-export const LOOPS = { torulon: 1, strophane: 1, catenyx: 2, trefyrn: 3, tetranyx: 4, pentavyrn: 5, nodurath: 6 };
+// The loops of the knotted dragons. Two side by side become the one with as many as both together (nobody has six: six and more make the greatest, who has seven); from two loops on he waits beside the deck, and up to three he is in it as well.
+export const LOOPS = { torulon: 1, strophane: 1, catenyx: 2, trefyrn: 3, tetranyx: 4, pentavyrn: 5, nodurath: 7 };
 export const knit = (c, i, l) => { const needs = NEEDS[c.slug]; return needs?.every((slug) => l.some((x) => x.slug === slug)) ? { ...c, needs } : c; }; // for a whole list: l.map(knit)
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
@@ -478,7 +478,7 @@ export class Duel {
   }
   // The two neighbours whose loops add up to his, six and more to the greatest: those who have not attacked yet, then the plainest.
   knot(card) {
-    const f = this.me.field, n = LOOPS[card.slug], loops = (z) => (open(f[z]) ? LOOPS[f[z].slug] ?? NaN : NaN), fits = (a) => { const sum = loops(a) + loops(a + 1); return sum === n || (n === 6 && sum > 6 && loops(a) < 6 && loops(a + 1) < 6); }, tired = (a) => !!f[a].attacked + !!f[a + 1].attacked, atk = (a) => this.atk(this.player, f[a]) + this.atk(this.player, f[a + 1]);
+    const f = this.me.field, n = LOOPS[card.slug], loops = (z) => (open(f[z]) ? LOOPS[f[z].slug] ?? NaN : NaN), fits = (a) => { const sum = loops(a) + loops(a + 1); return sum === n || (n === 7 && sum >= 6 && loops(a) < 6 && loops(a + 1) < 6); }, tired = (a) => !!f[a].attacked + !!f[a + 1].attacked, atk = (a) => this.atk(this.player, f[a]) + this.atk(this.player, f[a + 1]);
     const a = [0, 1, 2, 3].filter(fits).sort((x, y) => tired(x) - tired(y) || atk(x) - atk(y))[0]; return a === undefined ? null : (this.beside(this.player, a) > 1 ? [a, a + 1] : [a + 1, a]).map((z) => ({ z }));
   }
   cook(card, zone) {
