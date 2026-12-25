@@ -8,7 +8,7 @@ from marionette import *
 m = Puppet('maestrigon', 'Maestrigon, House without a Master', deck='Puppet', attribute='DARK', type='Machine', level=8, atk=3000, defense=2500, range='ranged', accent='#c86aff',
            lore='It kneels so that the audience can see. Every night the curtain in its chest goes up, three figures dance, and nobody has ever found out who pulls the strings of the one that pulls theirs.')
 LO, HI = 0., 3.2
-WAI = V3(0, .22, 1.12)
+WAI = V3(0, .24, 1.34)
 Rb = turn3(-9, 0, 8)
 at = lambda x, y, z: WAI + Rb @ V3(x, y, z)
 NECK = at(.0, -.10, 1.16)
@@ -218,9 +218,9 @@ def rays(W):
 m.hooks.append(rays)
 
 # ---- the legs: one knee down, one up; the thighs reach up under the plates of the hip
-HIP = {'.L': at(.27, .0, -.12), '.R': at(-.27, .02, -.12)}
-KN = {'.L': V3(.60, -.70, .98), '.R': V3(-.52, -.26, .17)}
-AN = {'.L': V3(.60, -.62, .13), '.R': V3(-.60, .84, .15)}
+HIP = {'.L': at(.32, .0, -.10), '.R': at(-.32, .02, -.10)}
+KN = {'.L': V3(.84, -.84, 1.20), '.R': V3(-.92, -.46, .17)}
+AN = {'.L': V3(.90, -.82, .13), '.R': V3(-1.10, .74, .15)}
 for q, sg in (('.L', 1), ('.R', -1)):
     m.bone('thigh' + q, KN[q], HIP[q], 'root')
     ball_joint(m, 'legs', KN[q], .165, (1, 0, 0), 0, 2)
@@ -262,7 +262,7 @@ rs = np.random.RandomState(11)
 N = 61
 U = np.linspace(-1, 1, N)
 tr = np.interp(U, np.linspace(-1, 1, 21), np.where(np.arange(21) % 2, .82 + .08 * rs.rand(21), .96 + .04 * rs.rand(21)))
-way = spline([at(0, .30, 1.10), at(0, .54, .94), V3(0, .92, 1.45), V3(0, 1.18, .75), V3(0, 1.42, .16), V3(0, 1.85, .05), V3(0, 2.25, .045)], 6)
+way = spline([at(0, .30, 1.10), at(0, .54, .94), V3(0, .92, 1.58), V3(0, 1.18, .75), V3(0, 1.42, .16), V3(0, 1.85, .05), V3(0, 2.25, .045)], 6)
 pt = lambda q: np.array([np.interp(q * (len(way) - 1), range(len(way)), way[:, j]) for j in range(3)])
 cols = []
 for i, u in enumerate(U):
@@ -288,7 +288,7 @@ m.bone('man2', pt(.45), pt(.72), 'man1')
 torn(m, cols, ['body', 'man1', 'man2', 'legs'], lambda u, v, p: np.stack([1 - S(v, .05, .22), S(v, .05, .22) - S(v, .35, .55), S(v, .35, .55) - S(v, .62, .80), S(v, .62, .80)]), mantle, .018)
 
 # ---- the stage
-sky(m, (0, 0, 5.2))
+sky(m, (0, 0, 5.4))
 m.solid('legs', 9, (1, 1, .5), (0, .2, .4), [], 0, fixed=True)
 m.solid('mark', 1, (.5, .5, .1), (1.3, -1.7, .05), [], 0, fixed=True)
 m.solid('body', 9, (1.2, .7, 1.2), at(0, 0, .5), [], 0, fixed=True)
