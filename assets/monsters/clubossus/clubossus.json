@@ -14,53 +14,53 @@
   "level": 8,
   "atk": 3100,
   "defense": 2700,
-  "accent": "#ff6a4d",
+  "accent": "#ff8a1e",
   "range": "melee",
-  "reach": 4.8,
+  "reach": 4.2,
   "lore": "Four called for him and all four were in him. While the pick stands he cannot fall apart; so nobody asked what happens when he draws it.",
   "model": "clubossus.glb",
   "art": "clubossus_art.png",
-  "tris": 56720,
-  "bones": 35,
+  "tris": 47982,
+  "bones": 18,
   "size": [
-    4.93,
-    3.21,
-    4.55
+    3.33,
+    3.02,
+    3.93
   ],
   "min": [
-    -2.94,
-    -1.47,
-    0.02
+    -1.49,
+    -1.59,
+    0.29
   ],
   "max": [
-    1.98,
-    1.74,
-    4.57
+    1.84,
+    1.43,
+    4.22
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.333,
       "loop": false,
-      "hit": 0.833
+      "hit": 0.967
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.067,
       "loop": false,
       "guard": [
         0.3,
-        1.6
+        1.533
       ]
     },
     "summon": {
-      "seconds": 3.333,
+      "seconds": 3.3,
       "loop": false
     },
     "defeat": {
-      "seconds": 2.2,
+      "seconds": 2.067,
       "loop": false
     }
   },

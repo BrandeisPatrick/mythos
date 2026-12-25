@@ -1,107 +1,155 @@
-"""Medusync, Jellyfish of the Still Field: a white bell that floats over its own core, two rings of glass under it, eight threads of small beads that hang in the field."""
+"""Medusync, Jellyfish of the Still Field: one whole deep-sea jellyfish of dark steel. A ribbed bell with a hem of light, four ruffled arms, twelve long threads. No face."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from tech import *
 
-m = Magnet('medusync', 'Medusync, Jellyfish of the Still Field', centre=(0, 0, 1.25), level=3, atk=1100, defense=1900, attribute='WATER', range='ranged',
-           lore='It drifts through the server halls at night and sets every clock right as it passes. Nobody has ever heard it, only noticed the quiet.')
+m = Whole('medusync', 'Medusync, Jellyfish of the Still Field', centre=(0, 0, 2.0), level=3, atk=1100, defense=1900, attribute='WATER', range='ranged',
+          lore='It drifts through the server halls at night and sets every clock right as it passes. Nobody has ever heard it, only noticed the quiet.')
+Z0, R0 = 1.80, .92                                                          # height and radius of the hem
+TAU = 2 * np.pi
+m.bone('bell', (0, 0, 2.05), (0, 0, 2.5), 'rig')
+m.bone('skirt', (0, 0, 2.0), (0, 0, 2.2), 'bell')
+m.bone('heart', (0, 0, 2.05), (0, 0, 1.8), 'bell')
 
-# the bell: white outside, black below, a hem of light
-m.part('bell', (0, 0, 1.42), (0, 0, 1.66))
-g = lathe([(0, 1.44), (.30, 1.43), (.50, 1.38), (.585, 1.355), (.615, 1.40), (.585, 1.54), (.47, 1.74), (.27, 1.875), (0, 1.92)], 44, 4, 180)
+# ---- the bell: twenty-four ribs, a hem in scallops
+prof = [(0, 1.93), (.22, 1.92), (.50, 1.86), (.74, 1.79), (.88, 1.745), (.925, 1.775), (.935, 1.86), (.90, 2.03), (.80, 2.24), (.62, 2.42), (.38, 2.53), (.16, 2.565), (0, 2.57)]
+g = lathe(prof, 96, 4, 180)
 g.p0 = g.v.copy()
+w, r = np.arctan2(g.v[:, 0], -g.v[:, 1]), np.hypot(g.v[:, 0], g.v[:, 1])
+out = smoothstep(g.v[:, 2], 1.78, 1.95) * smoothstep(r, .2, .55)
+hem = smoothstep(r, .70, .93) * (1 - smoothstep(g.v[:, 2], 1.80, 2.0))
+swell = np.abs(np.cos(w * 12))
+g.v[:, :2] *= (1 + .030 * out * (swell - .5) + .03 * hem * np.abs(np.cos(w * 6)))[:, None]
+g.v[:, 2] -= hem * .085 * np.abs(np.cos(w * 6))
 
 
 def bell(t):
-    t.paint(t.ramp(t.n[:, 2], WHITE))
-    t.shade(.4, t.hollow, '#6a7cc0')
-    low = t.soft(-t.n[:, 2] - .05, .05) * t.soft(1.46 - t.z)
-    w, r = np.arctan2(t.wx, -t.wy), np.hypot(t.wx, t.wy)
-    # eight gores with a scalloped black hem, each with one line of light
-    k = np.abs((w / (np.pi / 4)) % 1 - .5) * 2                              # 0 in the middle of a gore, 1 on the seam
-    hem = 1.475 + .10 * k ** 2
-    t.paint(INK, t.soft(hem - t.z)).paint(CYAN, t.soft(.010 - np.abs(t.z - hem - .012)) * (1 - low))
-    t.paint('#b9c5da', t.soft(.006 - (1 - k) * r * np.pi / 8) * t.soft(t.z - hem - .02) * t.soft(r - .22))
-    _, rim, _ = t.cells(.17, 5, jitter=.9)
-    t.paint('#8ea4c4', t.soft((.045 - rim) * .17, .004) * smoothstep(t.wy, .05, .30) * t.soft(t.z - hem - .03) * t.soft(r - .24) * .7)
-    d = t.soft(.225 - r) * t.soft(t.z - 1.7)                               # a black cap with the sign
-    t.paint(t.ramp(t.n[:, 2], BLACK), d).paint(CYAN, t.soft(.009 - np.abs(r - .225)) * t.soft(t.z - 1.7))
-    mark(t, t.wx, -t.wy, .33, t.soft(t.z - 1.8))
-    t.paint(INK, low).paint(CYAN, low * t.soft(.012 - np.abs(r - .36)))
+    w, r, z = np.arctan2(t.x, -t.y), np.hypot(t.x, t.y), t.z
+    steel(t, [(-1, '#081226'), (-.3, '#0f2040'), (.15, '#183357'), (.55, '#2f5c8a'), (.9, '#6fa6cc'), (1, '#9ccbe4')])
+    top_ = t.soft(t.n[:, 2] + .15, .05)
+    k12 = np.abs((w / TAU * 24) % 1 - .5) * 2                               # 1 on a rib, 0 in the groove between
+    e = (1 - k12) * r * TAU / 48
+    on = top_ * t.soft(r - .34) * t.soft(z - 1.86)
+    t.shade(.55, t.soft(.030 - e, .02) * on, '#081a44').raise_(-.007, t.soft(.016 - e, .008) * on)
+    k = np.abs((w / TAU * 12 + .5) % 1 - .5) / 12 * TAU * r                  # a vein of light in every second rib, that fades upwards
+    v = t.soft(.0085 - k) * t.soft(t.wz * 0 + 1) * on * (1 - smoothstep(z, 2.10, 2.40))
+    t.paint(CYAN, v)
+    # four loops of light in the crown, as in a moon jelly
+    a4 = np.abs((w / TAU * 4) % 1 - .5) / 4 * TAU
+    loop = np.abs(np.hypot((r - .20) / 1.25, (a4) * .20 * 0 + np.sin(a4) * r) - .078)
+    cap = t.soft(z - 2.30)
+    t.paint('#0c1c38', t.soft(.40 - r) * cap * .75)
+    t.paint(CYAN_LO, t.soft(.026 - loop) * cap).paint(CYAN, t.soft(.013 - loop) * cap).paint(CYAN_HI, t.soft(.005 - loop) * cap)
+    groove(t, r - .405, .009, True, cap)
+    # the hem: a dark band, one line of light over it, pale below
+    h = 1.86 - .05 * np.abs(np.cos(w * 6))
+    t.paint('#0a1730', t.soft(h - z) * top_)
+    t.paint(CYAN, t.soft(.010 - np.abs(z - h - .012)) * top_).paint(CYAN_HI, t.soft(.004 - np.abs(z - h - .012)) * top_)
+    low = t.soft(-t.n[:, 2] - .2, .08) * t.soft(1.95 - z)
+    t.paint(t.ramp(r, [(.1, '#3bb9de'), (.45, '#135078'), (.9, '#0a1c3c')]), low)
+    t.paint(CYAN, low * t.soft(.008 - k) * t.soft(r - .30))
 
 
-for g_ in (g,):                                                           # it hovers a hand's width over the upper ring
-    g_.v[:, 2] += .085
-m.put(g.use('bone').surface('smooth').paint('#f2f4f7'), 'bell', art=bell)
-m.bone('fx_core', (0, 0, 1.20), (0, 0, 1.4), 'rig'); m.links['fx_core'] = None
-m.add(egg((.17, .17, .15), (0, 0, 1.20), 26, 14).use(LIGHT).paint('#dffbff'), 'fx_core')
-h = egg(.25, (0, 0, 1.20), 22, 12); h.paint(CYAN); h.col[:, 3] = .22
+sk = smoothstep(np.hypot(g.v[:, 0], g.v[:, 1]), .45, .90) * (1 - smoothstep(g.v[:, 2], 1.95, 2.45))
+m.mix(g.use('metal').surface('smooth').paint('#1b2b44'), bell, bell=1 - sk, skirt=sk)
+
+# ---- the light inside, low in the bell
+m.bone('fx_core', (0, 0, 1.86), (0, 0, 2.0), 'heart'); m.links['fx_core'] = None
+m.add(egg((.21, .21, .16), (0, 0, 1.82), 26, 14).use(LIGHT).paint('#dffbff'), 'fx_core')
+h = egg((.34, .34, .26), (0, 0, 1.80), 22, 12); h.paint(CYAN); h.col[:, 3] = .20
 m.add(h.use('fx'), 'fx_core')
 
-# two rings of black glass round the core; the upper one carries the eyes
-for i, (z, R, r) in enumerate(((1.19, .43, .066), (.985, .285, .050))):
-    n = f'collar{i}'
-    m.part(n, (0, 0, z + .08), (0, 0, z), 'rig', 1. + .3 * i)
-    a = np.linspace(0, 2 * np.pi, 14, endpoint=False)
-    g = ring(R, 0, 48, section=[(np.cos(q) * r * .8, np.sin(q) * r * 1.25) for q in a], sharp=180)
-    g.p0 = g.v.copy()
+# ---- four broad arms with ruffled edges, one piece each
+arms = []
+for i in range(4):
+    a = TAU * (i + .5) / 4
+    d, side = A(np.sin(a), -np.cos(a), 0), A(np.cos(a), np.sin(a), 0)
+    P = lambda s: d * (.17 + .05 * np.sin(s * 5 + i)) + A(0, 0, 1.80 - s * 1.30) + side * .05 * np.sin(s * 6 + i * 2)
+    n = [m.bone(f'arm{i}_{k}', P(k / 4), P((k + 1) / 4), 'heart' if k == 0 else f'arm{i}_{k - 1}') for k in range(4)]
+    arms.append(n)
+    S, C_, v, uv = 40, 13, [], []
+    for s_ in np.linspace(0, 1, S):
+        wide = .155 * np.sin(np.pi * min(s_ * .85 + .14, 1)) ** .7 * (1 - .55 * s_)
+        for q in np.linspace(-1, 1, C_):
+            ruff = .050 * abs(q) ** 1.6 * np.sin(s_ * 30 + (1.6 if q > 0 else 0) + i) * (1 - .4 * s_)
+            v.append(P(s_) + side * q * wide + d * ruff + A(0, 0, .02 * abs(q) ** 2 * np.cos(s_ * 30)))
+            uv.append((q * wide, s_, abs(q)))
+    f = [(x * C_ + y, x * C_ + y + 1, (x + 1) * C_ + y + 1, (x + 1) * C_ + y) for x in range(S - 1) for y in range(C_ - 1)]
+    g = Geo(np.array(v), f, sharp=180); g.p0 = np.array(uv)
+    g.solidify(.016)
 
-    def col(t, R=R, z=z, i=i):
-        t.paint(t.ramp(t.n[:, 2], BLACK)); shine(t)
-        w = np.arctan2(t.wx, -t.wy)
-        t.paint(CYAN, t.soft(.008 - np.abs(t.wz - z)) * t.soft((np.abs(w) - .85) * R) * t.soft(np.hypot(t.wx, t.wy) - R))
-        k = np.abs((w / (np.pi / 4)) % 1 - .5)
-        t.paint(WHITE[3][1], t.soft((k - .39) * R * .78) * t.soft((np.abs(w) - .85) * R))
-    m.put(g.use('bone').surface('smooth').move(0, 0, z), n, art=col)
-m.eyes((.165, -.448, 1.20), (.36, -1, .05), .085, 14, 'collar0')
-m.link('bell', (0, 0, 1.375), (0, 0, 1), .33, 'rig', 'bell', gap=.075, veil=.30)
+    def frill(t):
+        t.paint(t.ramp(t.y, [(0, '#1c4a74'), (.35, '#4d93bd'), (.8, '#a9dcee'), (1, '#dff6fb')]))
+        t.shade(.4, t.soft(.45 - t.z, .15), '#0d2a5a')
+        t.paint(CYAN_HI, t.soft((t.z - .90) * .12) * .9)
+        t.paint(CYAN, t.soft(.007 - np.abs(t.x)) * t.soft(.85 - t.y))
+    m.add(g.use('skin').surface('smooth').brush(frill), bones=n, power=5)
 
-# eight threads: four long ones of white blades, four short ones of beads; all hang from the lower light
-chains = []
-for i in range(8):
-    a = 2 * np.pi * (i + .5) / 8
-    d, long = A(np.sin(a), -np.cos(a), 0), i % 2 == 0
-    p, prev, names = 'collar1' if not long else 'collar0', None, []
-    R0 = .43 if long else .27
-    n = 3
-    for k in range(n):
-        c = d * (R0 + (.10 if long else .02) * (k + 1) * (1 if k < 2 else .7)) + A(0, 0, (1.00 if long else .80) - k * (.255 if long else .20))
-        b = f'thread{i}_{k}'
-        j = c + A(0, 0, .13 if long else .10)
-        m.part(b, tuple(j), tuple(c), p, .28)
-        s_ = (1 - .22 * k)
-        if long:
-            g = pebble([c + A(0, 0, .085 * s_), c, c - A(0, 0, .085 * s_) + d * .01], [(.050 * s_, .028), (.066 * s_, .034), (.036 * s_, .022)], 2.3, 14, 4, up=tuple(d))
-            m.put(g, b, art=ceramic(extra=lambda t, z=c[2], s_=s_: (t.paint(INK, t.soft(z - .045 * s_ - t.wz)), t.paint(CYAN, t.soft(.008 - np.abs(t.wz - z + .036 * s_))))) if k < 2 else glass())
-        else:
-            m.put(egg((.050 * s_,) * 3, c, 14, 9), b, art=glass() if k % 2 == 0 else ceramic())
-        names.append(b); p = b
-    chains.append(names)
+# ---- twelve long threads that hang from the hem, thick at the root, ending in a bead of light
+threads = []
+for i in range(12):
+    a = TAU * (i + .5) / 12
+    d, L = A(np.sin(a), -np.cos(a), 0), (1.50, 1.18, 1.36)[i % 3]
+    side = A(np.cos(a), np.sin(a), 0)
+    P = lambda s: d * (.86 + .13 * np.sin(s * 2.6) - .10 * s) + A(0, 0, 1.79 - s * L) + side * .07 * np.sin(s * 4.5 + i * 1.3)
+    n = [m.bone(f'thread{i}_{k}', P(k / 4), P((k + 1) / 4), 'skirt' if k == 0 else f'thread{i}_{k - 1}') for k in range(4)]
+    threads.append(n)
+    g = tube([P(q) for q in np.linspace(0, 1, 9)], list(np.interp(np.linspace(0, 1, 9), [0, .1, .5, 1], [.034, .040, .024, .010])), sides=9, res=4, sharp=180)
 
-m.beam('ray', (0, -.35, 1.20), (0, -6.4, 1.45), .13, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
+    def cord(t, L=L):
+        t.paint(t.ramp(t.z / L, [(0, '#0e1f3e'), (.5, '#235180'), (.85, '#4fa9cf'), (1, '#d8f6fc')]))
+        t.paint(CYAN, t.soft(.012 - np.abs(((t.z + .05) / .24) % 1 - .5) * .24) * t.soft(t.z - .12) * t.soft(L * .8 - t.z))
+    m.add(g.use('bone').surface('smooth').brush(cord), bones=n, power=6)
+
+# ---- effects
+m.beam('ray', (0, -.62, 1.85), (0, -6.4, 1.45), .17, parent='root', c=('#f2fdff', '#7fe6fb', '#2fa9d6'))
 for i in range(3):
-    m.halo(f'pulse{i}', (0, -.9, 1.20), .55, c=CYAN, w=.08)
-m.halo('hit', (0, -6.4, 1.45), .75, c=CYAN, disc=.30)
-m.bubble((1.05, 1.05, 1.10), (0, 0, 1.12))
+    m.halo(f'pulse{i}', (0, -1.0, 1.80), .75, c=CYAN, w=.08)
+m.halo('hit', (0, -6.4, 1.45), .85, c=CYAN, disc=.30)
+m.bubble((1.35, 1.35, 1.30), (0, 0, 1.62))
 
-m.stance({'rig': dict(loc=(0, 0, 0))})
-sway = [dict(bones=c, axis='x' if i % 2 else 'y', amp=9, cycles=1, lag=.14, phase=i / 8) for i, c in enumerate(chains)]
-bell_ = lambda z, k=1.: {'bell': dict(loc=(0, 0, z)), 'fx_bell': dict(loc=(0, 0, z * .5), scale=k)}
-out = lambda a: {c[0]: dict(rot=(-a * np.cos(2 * np.pi * (i + .5) / 8) * -1, a * np.sin(2 * np.pi * (i + .5) / 8) * -1, 0)) for i, c in enumerate(chains)}
-m.play('idle', 96, {24: add_pose({'rig': dict(loc=(0, 0, .09))}, bell_(-.05, 1.12), {'collar1': dict(loc=(0, 0, .03))}), 48: add_pose({'rig': dict(loc=(0, 0, .03))}, bell_(.06, .92), {'collar1': dict(loc=(0, 0, -.03))}),
-                    72: add_pose({'rig': dict(loc=(0, 0, .08))}, bell_(-.04, 1.1))}, wave=sway, loop=True, light={24: 1.12, 48: .94, 72: 1.1})
-fly = lambda i, f: {f: dict(loc=(0, .3, 0), scale=HID), f + 3: dict(loc=(0, .1, 0), scale=.5), f + 14: dict(loc=(0, -5.1, .22), scale=1.25), f + 18: dict(loc=(0, -5.5, .25), scale=HID)}
-K = {14: add_pose({'rig': dict(loc=(0, .30, .22), rot=(-14, 0, 0))}, bell_(.20, 1.35), out(26), {'collar1': dict(loc=(0, 0, -.10))}),
-     22: add_pose({'rig': dict(loc=(0, .32, .25), rot=(-16, 0, 0))}, bell_(.24, 1.45), out(32), {'collar1': dict(loc=(0, 0, -.12))}),
-     28: add_pose({'rig': dict(loc=(0, -.18, .02), rot=(14, 0, 0))}, bell_(-.06, .8), out(-14)),
-     38: add_pose({'rig': dict(loc=(0, .02, .08), rot=(4, 0, 0))}, bell_(.06), out(6)), 50: add_pose({'rig': dict(loc=(0, .02, .05))}, bell_(-.02))}
+# ---- moves: it swims, the bell opens and closes, everything below follows
+m.stance({'rig': dict(rot=(-7, 5, 0))})
+sway = [dict(bones=c, axis='xy'[i % 2], amp=8, cycles=1, lag=.13, phase=i / 12) for i, c in enumerate(threads)] + [dict(bones=c, axis='yx'[i % 2], amp=7, cycles=1, lag=.15, phase=i / 4) for i, c in enumerate(arms)]
+
+
+def pump(k):
+    """k > 0: the bell closes and stretches, k < 0: it opens wide."""
+    return {'skirt': dict(scale=(1 - .20 * k, 1 + .10 * k, 1 - .20 * k)), 'bell': dict(scale=(1 - .05 * k, 1 + .10 * k, 1 - .05 * k))}
+
+
+def flare(a, arm=.5):
+    """All threads swing outwards by a degrees (arms by a share of it)."""
+    out = {}
+    for i, c in enumerate(threads):
+        q = TAU * (i + .5) / 12
+        for k, s_ in ((0, 1.), (1, .5), (2, .35)):
+            out[c[k]] = (-a * s_ * np.cos(q) * 1., -a * s_ * np.sin(q) * 1., 0)
+    for i, c in enumerate(arms):
+        q = TAU * (i + .5) / 4
+        out[c[0]] = (-a * arm * np.cos(q), -a * arm * np.sin(q), 0)
+    return out
+
+
+m.play('idle', 110, {18: add_pose({'rig': dict(loc=(0, 0, .02))}, pump(.75), flare(-5)), 36: add_pose({'rig': dict(loc=(0, 0, .17), rot=(1, -1, 0))}, pump(.1), flare(3)),
+                     72: add_pose({'rig': dict(loc=(0, 0, .08), rot=(0, 1, 0))}, pump(-.45), flare(8)), 94: add_pose({'rig': dict(loc=(0, 0, .01))}, pump(-.15), flare(3))}, wave=sway, loop=True, light={18: 1.2, 72: .92})
+fly = lambda i, f: {f: dict(loc=(0, .3, 0), scale=HID), f + 3: dict(loc=(0, .1, 0), scale=.5), f + 14: dict(loc=(0, -5.0, -.30), scale=1.25), f + 18: dict(loc=(0, -5.4, -.35), scale=HID)}
+K = {13: add_pose({'rig': dict(loc=(0, .20, .02), rot=(-10, 0, 0))}, pump(.9), flare(-10)),
+     23: add_pose({'rig': dict(loc=(0, .30, .34), rot=(-58, -4, 0))}, pump(-.9), flare(38, .8)),
+     30: add_pose({'rig': dict(loc=(0, .05, .30), rot=(-62, -4, 0))}, pump(.55), flare(24, .7)),
+     44: add_pose({'rig': dict(loc=(0, .10, .28), rot=(-56, -4, 0))}, pump(.2), flare(20, .6)),
+     58: add_pose({'rig': dict(loc=(0, .04, .10), rot=(-14, 0, 0))}, pump(-.3), flare(8))}
 for i in range(3):
-    for f, v in fly(i, 25 + 6 * i).items():
+    for f, v in fly(i, 26 + 6 * i).items():
         K.setdefault(f, {})[f'fx_pulse{i}'] = v
-m.play('attack', 70, K, fxk={'ray': {26: 0, 31: (.6, 1, .6), 38: (1, 1, 1), 46: (.02, 1, .02), 47: 0}, 'hit': {29: 0, 36: 1, 48: 1.2, 58: 0}}, wave=[{**w, 'amp': 6} for w in sway], light={22: 1.3, 30: .9}, hit=31)
-m.guard(58, extra=add_pose(bell_(-.10, .9), out(-8)))
-m.rise(57, 2)
+m.play('attack', 74, K, fxk={'ray': {26: 0, 31: (.6, 1, .6), 38: (1, 1, 1), 46: (.02, 1, .02), 47: 0}, 'hit': {29: 0, 36: 1, 48: 1.2, 58: 0}}, wave=[{**w_, 'amp': 5} for w_ in sway], light={23: 1.5, 30: 1.1}, hit=31)
+m.play('defend', 60, {9: add_pose({'rig': dict(loc=(0, .05, -.10))}, pump(1.1), flare(-16)), 18: add_pose({'rig': dict(loc=(0, .05, -.12))}, pump(1.), flare(-15)), 43: add_pose({'rig': dict(loc=(0, .05, -.10))}, pump(1.), flare(-15))},
+       fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), wave=[{**w_, 'amp': 4} for w_ in sway])
+lie = add_pose({'rig': dict(loc=(0, .1, -1.40), rot=(7, -5, 0))}, pump(-.8), flare(48, 1.75))
+m.play('summon', 62, {0: add_pose({'rig': dict(loc=(0, .5, 1.5), rot=(-10, 0, 0))}, pump(1.), flare(-14)), 16: add_pose({'rig': dict(loc=(0, .3, .70))}, pump(-.8), flare(26)), 30: add_pose({'rig': dict(loc=(0, .1, .10))}, pump(.9), flare(-8)),
+                      44: add_pose({'rig': dict(loc=(0, 0, .16))}, pump(-.4), flare(10))}, wave=[{**w_, 'amp': 6} for w_ in sway], light={0: .4, 16: 1.4})
+m.play('defeat', 46, {0: {}, 10: add_pose({'rig': dict(loc=(0, 0, .12))}, pump(.6)), 28: lie, 33: add_pose({'rig': dict(loc=(0, 0, .04))}, lie), 38: lie, 46: lie}, light={10: 1., 24: 0, 46: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='attack', frame=20, yaw=28, pitch=6, zoom=1.15))
+    m.finish(ao=.3, card=dict(clip='idle', frame=36, yaw=28, pitch=-4, zoom=1.2))

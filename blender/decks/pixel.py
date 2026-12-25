@@ -698,6 +698,44 @@ class Pixel(Monster):
         s.cubes_fx(bone, [tuple(q + at) + (z,) for q, z in zip(d, rs.uniform(*size, n))], **kw)
 
 
+def sculpt(limbs, melt=1.6, paint=None):
+    """A whole creature at once: limbs = {part: [[(x, y, z, r), ...], ...]} are round paths through cells (r in cubes; a fifth number squeezes the
+    width), melted together where they meet and then cut into cubes. -> {part: Vox}; every cube goes to the limb it lies deepest in.
+    paint(x, y, z, n, part) -> letters, all arrays; n: the way the skin looks there."""
+    P = np.array([q[:3] for l in limbs.values() for path in l for q in path], float)
+    r = max(q[3] for l in limbs.values() for path in l for q in path)
+    lo, hi = np.floor(P.min(0) - r - 1).astype(int), np.ceil(P.max(0) + r + 2).astype(int)
+    lo[2] = max(lo[2], 0)
+    X = np.stack(np.meshgrid(*(np.arange(a, b) for a, b in zip(lo, hi)), indexing='ij'), -1).astype(float)
+    names, D = list(limbs), []
+    for n in names:
+        d = np.full(X.shape[:3], 99.)
+        for path in limbs[n]:
+            q = [(*a, 1.)[:5] for a in path]
+            for a, b in zip(q[:-1], q[1:]):
+                w = A_(1 / ((a[4] + b[4]) / 2), 1, 1)
+                pa, ba = (X - a[:3]) * w, (A_(*b[:3]) - a[:3]) * w
+                t = np.clip((pa @ ba) / max(ba @ ba, 1e-9), 0, 1)
+                d = np.minimum(d, np.linalg.norm(pa - t[..., None] * ba, axis=-1) - (a[3] + (b[3] - a[3]) * t))
+        D.append(d)
+    D = np.array(D)
+    F = -np.log(np.exp(-np.clip(D, -40, 40) / melt * 2).sum(0)) * melt / 2
+    N = np.stack(np.gradient(F), -1)
+    N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-6)
+    on, who = F < 0, D.argmin(0)
+    out = {}
+    for i, n in enumerate(names):
+        k = on & (who == i)
+        c_, m_ = X[k].astype(int), N[k]
+        l = paint(c_[:, 0], c_[:, 1], c_[:, 2], m_, n) if paint else np.full(len(c_), 'c')
+        out[n] = Vox({tuple(int(v) for v in q): str(x) for q, x in zip(c_, l)})
+    return out
+
+
+def A_(*v):
+    return np.array(v, float)
+
+
 def turned(rows):
     """A drawing for something that is carried upright but hangs lengthwise at rest (a shield on a hanging arm): laid on its side."""
     w = max(map(len, rows))
