@@ -1,5 +1,6 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
+import { pt } from './points.js';
 import { Duel, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
 import { number } from '../viewer/print.js';
 import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, fileOf, titleOf, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
@@ -43,7 +44,7 @@ function rows() {
 // What went wrong inside, kept for the copied log.
 const faults = []; for (const k of ['error', 'unhandledrejection']) addEventListener(k, (e) => { const x = e.reason ?? e.error ?? e.message; faults.push(String(x?.stack ?? x).slice(0, 400)); faults.splice(0, faults.length - 10); });
 const opened = (id) => { $(id).hidden = false; $(id).querySelector('.shut').focus({ preventScroll: true }); };
-for (const b of document.querySelectorAll('.gear')) b.onclick = () => { rows(); $('quit').hidden = document.body.classList.contains('choosing'); opened('setup'); };
+for (const b of document.querySelectorAll('.gear')) b.onclick = () => { rows(); const home = document.body.classList.contains('choosing'); $('quit').hidden = $('book').hidden = home; $('setsay').textContent = home ? 'Settings' : 'Menu'; opened('setup'); };
 for (const id of ['setup', 'help', 'tour', 'choice']) { $(id).onclick = (e) => { if (e.target === $(id) || e.target.closest('.shut')) $(id).hidden = true; }; addEventListener('keydown', (e) => { if (e.key === 'Escape') $(id).hidden = true; }); }
 $('how').onclick = () => { $('setup').hidden = true; tiles(); opened('help'); };
 // The camera comes down for what matters: bosses, a monster's first blow, and blows that end a monster or the duel.
@@ -62,13 +63,13 @@ const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather somethi
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.setProperty('--v', Math.min(1, now / RULES.life)); world.toll(s(p), now, RULES.life, still); }
+function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = pt(now); world.toll(s(p), now, RULES.life, still); }
 const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--ft', DECK[deck][1]); }; // a deck's colour, and the letters on it
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = boss_(names[p]), deck = names[p];
   if (f.dataset.deck !== deck) { f.dataset.deck = deck; dye(f.parentNode, deck); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
-  $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck'], ['grave', fallen(p).length, 'cards in the graveyard'], COUNT[deck] && (deck !== 'Myth' || d.seals(p)) && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.sign.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say]) => { const e = el('span', k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
+  $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck', q.deck.length < 5], ['grave', fallen(p).length, 'cards in the graveyard'], COUNT[deck] && (deck !== 'Myth' || d.seals(p)) && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.sign.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say, few]) => { const e = el('span', few ? `${k} few` : k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
 }
 // The rules are done with a move before its first picture. ahead: its events that are still to be shown; until then a zone looks as it was.
 let ahead = [], was = [[], []];
@@ -88,11 +89,11 @@ function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
-  sign(0); sign(1); $('turn').textContent = d.turn; $('turn').setAttribute('aria-label', `Turn ${d.turn}`); for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
+  sign(0); sign(1);
   row(0); row(1); hand(); shelf();
   for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
   for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
@@ -122,13 +123,13 @@ function zone(p, z) {
   if (!m) return p === ME ? landing(z) : el('div');
   const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : x.e === 'gear' && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), late = ahead.filter((x) => x.e === 'wind' && x.p === p && x.z === z).length, wound = Math.max(0, (m.notch ?? 0) - late); // what is still to be shown does not count yet
   b.dataset.z = z;
-  if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet - (late && late * d.n(p))), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', a), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', f)); b.append(n); if (m.hidden) b.classList.add('veiled'); }
+  if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet - (late && late * d.n(p))), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', pt(a)), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', pt(f))); b.append(n); if (m.hidden) b.classList.add('veiled'); }
   if (gear && known) { const i = el('i', 'gears'); i.style.setProperty('--k', gear); b.lastChild.append(i); } // three notches: the gear it drives in
   if (known && !m.hidden && d.is(p, 'Arcade') && (m.lives ?? 1) > 0) { const i = el('i', 'lives'); i.style.setProperty('--k', Math.min(3, m.lives ?? 1)); b.lastChild.append(i); } // so often it stands up again
   if (wound) { const i = el('i', wound > 2 ? 'dial full' : 'dial'); i.style.setProperty('--k', wound); if (known) b.lastChild.append(i); else { const n = el('span', 'nums'); n.append(i); b.append(n); } } // a spring that is being wound: three parts, then it is full
-  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}${gear ? `, gear ${gear} of 3` : ''}${known && d.is(p, 'Arcade') && (m.lives ?? 1) > 0 ? `, ${m.lives ?? 1} more ${(m.lives ?? 1) > 1 ? 'lives' : 'life'}` : ''}`);
+  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${pt(d.atk(p, m))}, DEF ${pt(d.def(p, m))}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}${gear ? `, gear ${gear} of 3` : ''}${known && d.is(p, 'Arcade') && (m.lives ?? 1) > 0 ? `, ${m.lives ?? 1} more ${(m.lives ?? 1) > 1 ? 'lives' : 'life'}` : ''}`);
   if (chance && touched(p, z)) b.classList.add('aim'); // who strikes, and whom
-  if (d.side[p].hushed && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
+  if ((d.side[p].hushed || (m.pos === 'atk' && d.faced(p, z))) && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
   if (mine()) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
@@ -136,7 +137,7 @@ function zone(p, z) {
       else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? d.gives(pick.z).includes(z) : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
       if (drag?.on && pick?.card && !pick.mode && d.canDock(pick.card) && d.docks().includes(z)) b.classList.add('aim');
-      if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
+      if (m.attacked || m.stuck || d.faced(ME, z) || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
   }
   b.onclick = () => (p === ME ? tapMine(z) : tapRival(z));
@@ -212,7 +213,7 @@ function handCard(c) {
 // How many monsters have to be given up; lit: already chosen (or there at all).
 const flames = (n, lit = 0, what = 'Tribute') => el('span', 'flames', `${what} ${Math.min(n, lit)}/${n}`);
 
-const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' && ['heart', `−${f.pay}`]; }; // life that is paid, on the button that pays it
+const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' && ['heart', `−${pt(f.pay)}`]; }; // life that is paid, on the button that pays it
 // Whatever is selected: its card, round buttons right beside it, and the sentence for screen readers and the small "i".
 function tell() {
   const acts = [], add = (name, sign, f, main = !acts.length, price) => { const b = el('button', main ? 'act main' : 'act'); b.dataset.act = name; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--m', `var(--i-${sign})`); if (sign !== 'x') b.append(el('span', '', name)); b.onclick = f; if (price) { const e = el('i', 'price', `${price[1]}`); e.style.setProperty('--m', `var(--i-${price[0]})`); b.append(e); b.setAttribute('aria-label', `${name}, costs ${price[1]} ${price[0] === 'heart' ? 'life' : 'of your monsters'}`); } acts.push(b); }, back = () => { add('Back', 'x', () => { pick = null; draw(); }); acts.at(-1).className = 'act small'; };
@@ -271,7 +272,7 @@ function tell() {
   }
   const on = !!((pick && pick.mode !== 'away') || look || chance); // upright the card would lie over what is aimed at
   $('big').replaceChildren(...(big ? [big] : [])); $('fx').replaceChildren(...(fx ? [fx] : [])); $('title').textContent = head || (big?.querySelector('b')?.textContent ?? ''); $('lore').textContent = text; $('lore').classList.toggle('tale', !!big?.dataset.slug && !EFFECTS[big.dataset.slug]); $('hint').textContent = hint; $('acts').replaceChildren(...acts);
-  $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); $('info').classList.toggle('open', on && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); room4();
+  $('say').dataset.of = look && look.p !== ME && !chance ? (pal ? 'Friend\u2019s card' : 'Rival\u2019s card') : ''; $('info').classList.toggle('theirs', !!$('say').dataset.of); for (const [id, p] of [['low', ME], ['top', 1 - ME]]) $(id).classList.toggle('told', !!look?.deck && look.p === p); /* how many cards he has: told when he is asked */ $('info').classList.toggle('open', on && !(pick?.mode === 'aim' && tall.matches)); document.body.classList.toggle('picked', !!pick?.card); room4();
 }
 // On a phone on its side the card gives way to a long sentence, so that your own life stays in sight.
 const flat = matchMedia('(max-height:560px) and (orientation:landscape)');
@@ -295,7 +296,7 @@ function see(x) {
 // ---- the log: every move of the duel, newest at the bottom
 const log = createLog({ get d() { return d; }, get names() { return names; }, get me() { return ME; }, spellName, foe: () => (pal ? 'Friend' : 'Rival'), see: (x) => { if (!$('over').hidden) $('log').append($('info')); see(x); } }); // after the end the table is veiled: the card shows itself in the log's own layer
 function lines(stay) { const l = $('lines'), at = l.scrollTop, end = l.scrollHeight - l.clientHeight - at < 40; l.replaceChildren(...log.lines()); l.scrollTop = stay && !end ? at : 1e6; } // whoever reads further up is left in peace
-$('book').onclick = $('story').onclick = () => { if (!d) return; $('pile').hidden = true; $('log').hidden = false; lines(); $('log').querySelector('.shut').focus({ preventScroll: true }); };
+$('book').onclick = $('story').onclick = () => { if (!d) return; $('pile').hidden = $('setup').hidden = true; $('log').hidden = false; lines(); $('log').querySelector('.shut').focus({ preventScroll: true }); };
 const unlog = () => { if ($('log').hidden) return false; $('log').hidden = true; if (look) see(null); $('side').before($('info')); return true; };
 $('log').onclick = (e) => { if (e.target === $('log') || e.target.closest('.shut')) unlog(); };
 async function copy(t) { // the old way still works where a page may not use the clipboard
@@ -601,17 +602,17 @@ function sealSign(p, now, out) {
 }
 async function card(node, ms) { $('banner').replaceChildren(node); await pause(ms); if (node.parentNode === $('banner')) $('banner').replaceChildren(); }
 const seal = (what, p, now) => { plate(0, null); plate(1, null); $('harm').textContent = ''; return world.seal(what, s(p), now, true); }; // no names of an earlier fight over it
-const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.classList.toggle('gold', !!c.extra); v.append(short(c), n === undefined ? lv : el('strong', '', n)); };
+const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.classList.toggle('gold', !!c.extra); v.append(short(c), n === undefined ? lv : el('strong', '', pt(n))); };
 // Life changes at the plate of its owner.
 function bump(e) {
   life(e.p, e.now); if (e.by < 0) struck(e.p, -e.by); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
-  const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${Math.abs(e.by)}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
+  const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${pt(Math.abs(e.by))}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
 }
 // Life lost in a fight runs down beside the name of whoever loses it, in the moment of the blow.
 function tally(e) {
   e.told = true; if (world.mode === 'board') return bump(e);
-  const v = $('vs' + s(e.p)), box = el('span', 'loss'), n = el('b', '', e.now - e.by), from = performance.now(); box.append(n, el('i', '', `−${-e.by}`)); v.append(box); life(e.p, e.now); struck(e.p, -e.by);
-  const run = () => { const t = Math.min(1, (performance.now() - from) / 650 * set.speed); n.textContent = Math.round(e.now - e.by * (1 - t) ** 2); if (t < 1 && box.isConnected) requestAnimationFrame(run); }; run();
+  const v = $('vs' + s(e.p)), box = el('span', 'loss'), n = el('b', '', pt(e.now - e.by)), from = performance.now(); box.append(n, el('i', '', `−${pt(-e.by)}`)); v.append(box); life(e.p, e.now); struck(e.p, -e.by);
+  const run = () => { const t = Math.min(1, (performance.now() - from) / 650 * set.speed); n.textContent = Math.round((e.now - e.by * (1 - t) ** 2) / 100); if (t < 1 && box.isConnected) requestAnimationFrame(run); }; run();
 }
 // The number stands where the blow landed, the larger the more it was, and rises.
 function blowSign([x, y], n, c) {
@@ -624,7 +625,7 @@ async function arrive(e, close) {
 }
 async function battle(e, rest) {
   const a = d.cards[e.slug], t = e.foe && d.cards[e.foe];
-  if (fast) { await card(el('span', '', e.direct ? `${e.atk}` : `${e.atk} : ${e.against}`), 900); return; }
+  if (fast) { await card(el('span', '', e.direct ? `${pt(e.atk)}` : `${pt(e.atk)} : ${pt(e.against)}`), 900); return; }
   const close = worth(e, rest), fall = rest.filter((x) => x.e === 'destroy' && x.why === 'battle').map((x) => (x.p === e.p ? 'a' : 'b')), loss = rest.find((x) => x.blow);
   const hidden = t && world.field[s(1 - e.p)][e.target]?.hidden; if (hidden) { voice(1 - e.p, 'turn'); await reveal(e); }
   const mine_ = e.p === ME ? e.foe : e.slug; if (mine_) felled = { type: 'monster', slug: mine_ };
@@ -693,9 +694,9 @@ function tiles() {
   const T = [
     [[c(small), ic('to'), pic(small)], 'You may summon one monster each turn.'],
     [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'Levels 1 to 4 are small and free. Levels 5 and 6 cost one of your monsters, 7 and up cost two.'],
-    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−400', 'red')], 'Higher ATK wins. The difference is lost as life.'],
+    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−4', 'red')], 'Higher ATK wins. The difference is lost as life.'],
     [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender, DEF counts. Only an attack that fails costs life.'],
-    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−1900', 'red')], 'No monster in the way? Attack the rival directly.'],
+    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−19', 'red')], 'No monster in the way? Attack the rival directly.'],
     [[sg('Turn 1'), ic('atk'), ic('x'), el('span', 'gap'), cardBack(), sg('0', 'red')], 'No battle in the very first turn. Whoever cannot draw a card loses.'],
     [[spellCard(spellOf('burn')), el('span', 'gap'), cardBack(), ic('to'), spellCard(spellOf('mirror'))], 'Play a spell, or set it. When the rival attacks, summons or plays a spell, you may open a set card.'],
     [[c(started), ic('to'), ic('spark')], 'Some monsters have a power you start yourself, once a turn. It has a price.'],
@@ -704,7 +705,7 @@ function tiles() {
   ];
   const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) { const x = more.find((c) => c.needs?.length > 1) ?? more[0]; T.splice(2, 0, [[...(x.needs ? x.needs.slice(0, 2).map((n) => pic(l.find((c) => c.slug === n) ?? small, 'mini')) : [pic(small, 'mini')]), ic('to'), c(x)], x.needs ? 'A recipe stacks the right ingredients into a sandwich. What you can make now is lit in the row beside the table.' : 'A spell gives your hero another form. The ones he can take now are lit in the row beside the table.']); }
   if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
-  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
+  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 80 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.
 // Small ones in both hands and in the next two draws; bigger ones once their tributes stand there; the fused one once two stand there that could become it. Against a friend only what you may know: your hand, and which small ones the decks hold.
@@ -767,7 +768,7 @@ function choose() {
   game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
   $('pile').classList.remove('elect'); sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; if (saved) chosen = saved.names[0]; $('tour').hidden = $('choice').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.keys(decks).map((name) => {
-    const b = el('button'); b.dataset.deck = name; b.append(face_(name, b), el('b', 'off', titleOf(name))); b.title = titleOf(name); b.onclick = () => take(name);
+    const b = el('button', 'pick'); b.dataset.deck = name; b.append(face_(name, b), el('b', '', titleOf(name))); b.onclick = () => { $('choice').hidden = true; take(name); $('play').focus({ preventScroll: true }); };
     return b;
   }));
   take(decks[chosen] ? chosen : Object.keys(decks)[0], true); knock(); if (!fast) world.run();
@@ -798,20 +799,19 @@ function tour() {
   $('ring').replaceChildren(...Object.keys(decks).map((n) => { const b = medal(n); b.setAttribute('aria-pressed', n === rivalry); b.onclick = () => { rivalry = n; saved = null; $('tour').hidden = true; label(); $('play').focus({ preventScroll: true }); }; return b; }));
   opened('tour'); ($('ring').querySelector('[aria-pressed=true]') ?? $('ring').firstChild).focus({ preventScroll: true });
 }
-// Every deck at a glance, with its name: the row at the bottom runs on past the edge, this does not.
-$('all').onclick = () => {
-  $('every').replaceChildren(...Object.keys(decks).map((n) => { const b = el('button', 'pick'); b.dataset.deck = n; b.append(face_(n, b), el('b', '', titleOf(n))); b.setAttribute('aria-pressed', n === chosen); b.onclick = () => { $('choice').hidden = true; take(n); $('play').focus({ preventScroll: true }); }; return b; }));
-  opened('choice'); $('every').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
-};
+// Every deck at a glance, with its name; the arrows, or a finger that wipes over the page, lead from one to the next.
+$('all').onclick = () => { opened('choice'); $('decks').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }); };
+const onward = (by) => { const l = Object.keys(decks); take(l[(l.indexOf(chosen) + by + l.length) % l.length]); };
+$('prev').onclick = () => onward(-1); $('next').onclick = () => onward(1);
+{ let from = null; $('start').addEventListener('pointerdown', (e) => { from = e.target.closest('button') ? null : [e.clientX, e.clientY]; }); $('start').addEventListener('pointerup', (e) => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) > 48 && Math.abs(x) > 1.6 * Math.abs(y)) onward(x < 0 ? 1 : -1); }); }
 $('rival').onclick = () => { if (!asked) tour(); };
 // The start page: the chosen deck's boss stands live on its home ground, its plan beside it.
 let chosen = ''; try { chosen = localStorage['mythos-deck'] ?? ''; } catch {} const newcomer = !chosen;
 function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
   const l = $('decks'); const left = stored()?.names[0]; for (const b of l.children) { b.setAttribute('aria-pressed', b.dataset.deck === name); const w = b.dataset.deck === left; b.classList.toggle('waits', w); b.setAttribute('aria-label', titleOf(b.dataset.deck) + (w ? ', a duel is waiting' : '')); } // a duel that was left waits at its deck
-  dye($('start'), name); dye(document.body, name); $('decks').style.setProperty('--mine', DECK[name][1]); fill(name);
-  $('ask').textContent = titleOf(name); $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) { const o = stored(); saved = o?.names[0] === name ? o : null; rivalry = saved?.names[1] ?? null; } label();
-  const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
+  dye($('start'), name); dye(document.body, name); fill(name);
+  $('ask').textContent = titleOf(name); $('way').textContent = STYLES[name].way; if (!first) { const o = stored(); saved = o?.names[0] === name ? o : null; rivalry = saved?.names[1] ?? null; } label();
   ground(name); pose(); hue(name);
 }
 // The name as large as the sheet allows: how wide it is, in its own letter size.
@@ -819,15 +819,6 @@ const ruler = document.createElement('canvas').getContext('2d'), fill = (word) =
 document.fonts?.load('800 100px "Alegreya SC"').then(() => { if (chosen) fill(chosen); }, () => {});
 let begun = false; // begun: the page has opened, with whatever it opened
 const hue = (name) => { try { localStorage['mythos-hue'] = DECK[name].slice(0, 2).join(' '); } catch {} }; // the next visit begins in this colour, before any script
-// How a deck compares with the others: force, walls and tricks, one to five.
-let scale = null;
-function meters(name) {
-  scale ??= (() => {
-    const v = Object.fromEntries(Object.keys(decks).map((n) => { const l = buildDeck(decks[n], n), m = l.filter((c) => c.type === 'monster').map((c) => cards.find((q) => q.slug === c.slug)), mean = (k) => m.reduce((a, c) => a + c[k], 0) / m.length; return [n, [mean('atk'), mean('defense'), l.length - m.length]]; }));
-    return Object.fromEntries(Object.entries(v).map(([n, x]) => [n, x.map((y, i) => { const all = Object.values(v).map((q) => q[i]), a = Math.min(...all), b = Math.max(...all); return 1 + Math.round(4 * (y - a) / (b - a || 1)); })]));
-  })();
-  return scale[name].map((n, i) => { const e = el('span', 'meter'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${['Attack', 'Defence', 'Spells'][i]} ${n} of 5`); e.append(el('b', '', ['Attack', 'Defence', 'Spells'][i])); for (let q = 0; q < 5; q++) e.append(el('i', q < n ? 'on' : '')); return e; });
-}
 // The two buttons of the start page. With an invitation: who invites, whether he is there, and one tap to be in the duel.
 function label() {
   $('play').textContent = stale ? 'New link' : !asked && saved ? 'Continue' : 'Duel'; $('friend').textContent = asked ? 'Not now' : 'Play a friend'; document.body.classList.toggle('invited', !!asked);
@@ -836,8 +827,8 @@ function label() {
 // The monster stands in the room that the words and the decks leave free.
 function pose() {
   if (fast || !decks[chosen]) return; // the page may change its size before the decks are there
-  const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), row = at('decks'), W = innerWidth, H = innerHeight;
-  const room = W > H ? [H * 0.06, W * 0.03, Math.min(H * 0.5, Math.max(H * 0.05, H - row.top + 8)), Math.min(W * 0.5, hero.right + 12)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.05, Math.min(H * 0.62, H - Math.min(hero.top, row.top) + 10), W * 0.05];
+  const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), W = innerWidth, H = innerHeight;
+  const room = W > H ? [H * 0.1, W * 0.1, H * 0.1, Math.min(W * 0.5, Math.max(hero.right, at('launch').right) + 24)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.1, Math.min(H * 0.5, H - hero.top + 14), W * 0.1];
   standIn(star(chosen), room, world.show(star(chosen), room));
 }
 const CUT = new Set(['ashkarion']); // pictures whose left side ends in a straight cut: they stand flush at an edge, where that is no fault
@@ -967,7 +958,7 @@ function place() {
   if (['away', 'make'].includes(pick?.mode) && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? (pick.mode === 'make' ? $('shelf') : document.querySelector('#low .counts')) : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || !mine() || document.body.classList.contains('fight')) return;
   const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
-  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick?.card ? Math.min(r.top - 26, upright_.matches ? $('low').getBoundingClientRect().top - 34 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick?.card ? Math.min(r.top - 12, upright_.matches ? $('low').getBoundingClientRect().top - 14 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
   if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
 }
 // Cards and attackers can be dragged: a card onto the table, an attacker onto its target.
