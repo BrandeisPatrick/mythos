@@ -7,7 +7,7 @@ from topology import *
 m = Topo('trefyrn', 'Trefyrn, Trefoil Wyrm', attribute='DARK', level=6, atk=2400, defense=1900, range='melee', reach=3.6,
          lore='Three lobes, three crossings, one dragon. Sailors, kings and blades have tried to undo it; all of them had to pull.')
 
-K, A, r, LEAN = .80, .48, .235, 52
+K, A, r, LEAN = .86, .50, .235, 64
 C = np.array((0, .28, 1.32))
 E1, E2, E3 = np.array((1., 0, 0)), np.array((0, math.sin(math.radians(LEAN)), math.cos(math.radians(LEAN)))), np.array((0, -math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))))
 
@@ -20,21 +20,21 @@ def knot(t):
 
 cut0, cut1 = PI + .66, 3 * PI - .16
 tan = lambda t: unit(knot(t + .01) - knot(t - .01))
-H, HD = np.array((.26, -.66, 2.62)), unit((.10, 1, -.04))      # the neck joint, and the way from it into the neck
+H, HD = np.array((.26, -.62, 2.70)), unit((.10, 1, -.04))      # the neck joint, and the way from it into the neck
 tip = np.array((-1.45, 1.55, 2.95))
 neck = hermite(H, HD * 2.4, knot(cut0), tan(cut0) * 2.2)
 tail = hermite(knot(cut1), tan(cut1) * 1.6, tip, unit((-.5, .3, .9)) * 1.2)
 ahead = np.stack([H + (-HD) * q + np.array((0, 0, -.045)) * q * q for q in np.linspace(3.2, 0, 60)])
 way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 700))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .5, 9), unit((-.5, .3, .9))), smooth=60, bends=[knot(cut0), knot(cut1)])
 L = way.L
-rad = lambda s: r * (.76 + .24 * smoothstep(s, .1, .8)) * (1 - .86 * smoothstep(s, L - 1.9, L) ** 1.1)
+rad = lambda s: r * (.78 + .40 * np.exp(-((s - 1.5) / 1.1) ** 2) * smoothstep(s, .15, 1.1) + .08 * smoothstep(s, .1, 1)) * (1 - .22 * smoothstep(s, 2.5, 8.)) * (1 - .86 * smoothstep(s, L - 1.9, L) ** 1.1)
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 46, 0, L - .02)
 g = sweep(way, rad, -.06, L, 320, 24, tail=.05)
-m.along(g.brush(skin(rad, L, turns=3, phase=PI, half=1.2, every=.19, around=8)))
+m.along(g.brush(skin(rad, L, turns=3, phase=PI, half=1.5, every=0.32, around=6)))
 P, F = way.at(0.)
-m.put_head(P, F, 'body', K, horns=1.05)
+m.put_head(P, F, 'body', K, horns=1.05, pale=True)
 
 
 def fins(at, ang, size, name, back=.55):

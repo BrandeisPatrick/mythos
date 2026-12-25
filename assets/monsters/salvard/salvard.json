@@ -1,0 +1,57 @@
+{
+  "slug": "salvard",
+  "name": "Salvard, Mender of the Line",
+  "lore": "He repairs whatever is brought to him, men and machines alike, with the same lamp and the same three words. The words are \"stand up, soldier\".",
+  "range": "ranged",
+  "attribute": "LIGHT",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "role": "small",
+  "accent": "#ffc62e",
+  "level": 4,
+  "atk": 1400,
+  "defense": 1900,
+  "model": "salvard.glb",
+  "art": "salvard_art.png",
+  "tris": 35454,
+  "bones": 31,
+  "size": [
+    1.19,
+    0.83,
+    1.86
+  ],
+  "min": [
+    -0.63,
+    -0.63,
+    0.0
+  ],
+  "max": [
+    0.56,
+    0.2,
+    1.86
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.133,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

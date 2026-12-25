@@ -31,7 +31,7 @@ rad = lambda s: r * (1.02 + .12 * np.exp(-((s - 1.0) / .4) ** 2)) * (1 - .84 * s
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 24, 0, L - .02)
-m.along(sweep(way, rad, -.05, L, 130, 22, tail=.04).brush(skin(rad, L, turns=0, phase=PI, half=1.2, every=.15, around=9)))
+m.along(sweep(way, rad, -.05, L, 130, 22, tail=.04).brush(skin(rad, L, turns=0, phase=PI, half=1.2, every=0.25, around=6)))
 P, F = way.at(0.)
 F0 = np.array(F)
 m.put_head(P, F, 'body', K, horns=1.0)
@@ -70,9 +70,9 @@ def sail(t):
     out = (lobes(a) - q) * big * S                              # metres to the rim
     border = (np.abs(u) - .46 - .35 * v * v - .045 * np.cos(11 * v)) * big * S * .9       # white wing tips beyond a line that follows the saddle
     white = t.soft(border, .004)
-    lines, i, j, far = net(t, u, v, .12, .12, None, S * big, S * big)
-    node_, halo = nodes(i, j, far, .022, .057 * S * big, (q > .17) * (out > .06))
-    lay(t, white, lines * smoothstep(out, .02, .05), node_, border, tone=.25 + .55 * np.clip(q, 0, 1), halo=halo)
+    lines, i, j, far = net(t, u, v, .2, .2, None, S * big, S * big)
+    node_, halo = beads(t, v, .2, S * big, border, .030 + 0 * q, .08, out > .06)
+    lay(t, white, lines * smoothstep(out, .02, .05), node_, border, tone=.25 + .55 * np.clip(q, 0, 1), halo=halo, focus=1 - smoothstep(q, .25, .5))
     t.paint(MINT, t.soft(.017 - out, .004))
     t.shade(.5, np.exp(-(u / .10) ** 2), '#1a0a3a')
 

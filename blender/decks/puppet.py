@@ -1,0 +1,674 @@
+"""puppet - what every monster of the Puppet deck shares: a small physical stage, strings, turned wood, chipped paint, velvet, the sign.
+
+Nobody keys the limbs of these figures. A clip moves the control cross (`move`), shortens a string (`pull`), stiffens a joint (`aim`, `grip`)
+or cuts everything (`cut`, `free`); wood, joints, strings and floor then do what they do on a real stage: Puppet.act plays it as rigid
+bodies and writes the result as keys. A hand that lags, a head that nods after a stop, a heap that settles joint by joint come from there.
+
+    m.solid('hand.L', mass=.3, box=(.1, .1, .16), feet=[(...)])     a bone that is a piece of wood; feet: points that touch the floor
+    m.link('hand.L', 'arm2.L', at, turn='x', limit=(-100, 5))       a hinge (turn) or a ball joint, with its limits in degrees
+    m.thread('t_hand.L', 'hand.L', at, 'cross', top)                a lit string from the cross down to that point
+Everything a clip does not name rests in the stance, which is simply how the figure hangs.
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from forge import *  # noqa
+from forge import HIDDEN
+import forge
+
+WINE, DEEP, NIGHT = '#8a1f4a', '#5c1235', '#2c0a20'
+IVORY, HONEY, UMBER = '#f4d9a8', '#c99354', '#7a4326'
+GOLD, OLD = '#d8a443', '#8a5a1e'
+LAMP, STRING = '#ffd787', 'glow:#ffdc8c'
+ROSE = '#d2506c'
+E3 = Vector((0, 0, 0))
+
+
+def S(x, lo, hi):
+    return smoothstep(x, lo, hi)
+
+
+def pchip(x, y):
+    """A smooth curve through the points that never swings past them."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if len(x) == 1:
+        return lambda q: float(y[0])
+    h, d = np.diff(x), np.diff(y) / np.diff(x)
+    m = np.zeros(len(x))
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            a, b = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (a + b) / (a / d[i - 1] + b / d[i])
+
+    def f(q):
+        q = min(max(float(q), x[0]), x[-1])
+        i = min(max(int(np.searchsorted(x, q, 'right')) - 1, 0), len(x) - 2)
+        t = (q - x[i]) / h[i]
+        return float((1 + 2 * t) * (1 - t) ** 2 * y[i] + t * (1 - t) ** 2 * h[i] * m[i] + t * t * (3 - 2 * t) * y[i + 1] + t * t * (t - 1) * h[i] * m[i + 1])
+    return f
+
+
+def track(keys, n=3, rest=0.):
+    """{frame: value or (x, y, z)} -> fn(frame)."""
+    keys = {0: (rest,) * n if n > 1 else rest, **keys} if 0 not in keys else keys
+    fr = sorted(keys)
+    if n == 1:
+        return pchip(fr, [keys[f] for f in fr])
+    c = [pchip(fr, [keys[f][k] for f in fr]) for k in range(n)]
+    return lambda q: tuple(g(q) for g in c)
+
+
+def quat(r):
+    return Euler([math.radians(a) for a in r], 'XYZ').to_quaternion()
+
+
+def rotvec(q):
+    """Quaternion -> axis times angle, the short way round."""
+    if q.w < 0:
+        q = -q
+    v = Vector((q.x, q.y, q.z))
+    s = v.length
+    return v * (2 * math.atan2(s, q.w) / s) if s > 1e-9 else v * 2
+
+
+def from_vec(v):
+    a = v.length
+    return Quaternion(v / a, a) if a > 1e-9 else Quaternion()
+
+
+# ---------------------------------------------------------------- the stage: rigid pieces of wood, joints, strings, a floor
+class Body:
+    def __init__(s, name, c, mass, box, feet, r):
+        s.name, s.c, s.m, s.feet, s.r = name, Vector(c), mass, [Vector(p) - Vector(c) for p in feet], r
+        x, y, z = box
+        s.I = Vector(((y * y + z * z), (x * x + z * z), (x * x + y * y))) * mass / 12
+        s.x, s.q, s.v, s.o = s.c.copy(), Quaternion(), Vector(), Vector()
+        s.w, s.fixed, s.up, s.reach = 1 / mass, False, None, max(box)
+
+    def turn(s, t):
+        """Inverse inertia times a torque."""
+        if s.fixed:
+            return E3
+        a = s.q.conjugated() @ t
+        return s.q @ Vector((a.x / s.I.x, a.y / s.I.y, a.z / s.I.z))
+
+    def at(s, p0):
+        return s.x + s.q @ (Vector(p0) - s.c)
+
+
+def _nudge(b, r, p, sg):
+    if b.fixed:
+        return
+    b.x += p * (sg * b.w)
+    d = b.turn(r.cross(p)) * sg
+    b.q = Quaternion((1, d.x / 2, d.y / 2, d.z / 2)) @ b.q
+    b.q.normalize()
+
+
+def _draw(a, ra, b, rb, d, C, soft=0.):
+    """Moves two points together by C along d (the unit way from b to a); soft: compliance over h squared."""
+    wa = 0 if a is None or a.fixed else a.w + ra.cross(d).dot(a.turn(ra.cross(d)))
+    wb = 0 if b is None or b.fixed else b.w + rb.cross(d).dot(b.turn(rb.cross(d)))
+    if wa + wb < 1e-9:
+        return
+    p = d * (-C / (wa + wb + soft))
+    if wa:
+        _nudge(a, ra, p, 1)
+    if wb:
+        _nudge(b, rb, p, -1)
+
+
+def _twist(a, b, v, soft=0.):
+    """Turns b by the vector v against a."""
+    n = v.length
+    if n < 1e-7:
+        return
+    d = v / n
+    wa, wb = 0 if a is None or a.fixed else d.dot(a.turn(d)), 0 if b.fixed else d.dot(b.turn(d))
+    if wa + wb < 1e-9:
+        return
+    k = n / (wa + wb + soft)
+    for q, sg in ((b, 1), (a, -1)):
+        if q is not None and not q.fixed:
+            e = q.turn(d) * (k * sg)
+            q.q = from_vec(e) @ q.q
+
+
+class Puppet(Monster):
+    G, SUB = 9.8, 14
+
+    def __init__(s, *a, **k):
+        super().__init__(*a, **k)
+        s.bodies, s.links, s.threads, s.flags = {}, {}, {}, []
+        s.air, s.drag = 1.1, 4.0        # how fast speed and spin die away, a second
+        s.still, s.floor = None, .0
+        s.loose = set()                # bodies that may leave their joint: the export writes their place as well
+        s.apart = []
+
+    # ---- building the stage
+    def add(s, geo, *a, **k):
+        if geo.surf is None and geo.mat.split(':')[0] not in ('fx', 'glow'):
+            geo.surface('smooth')
+        return super().add(geo, *a, **k)
+
+    def _weights(s, g):
+        if g.w[0] == 'own':
+            return {n: w for n, w in zip(g.w[1], g.w[2])}
+        return super()._weights(g)
+
+    def own(s, geo, bones, weights):
+        """A soft part whose weights are given, one row for each bone."""
+        W = np.clip(np.asarray(weights, float), 0, None)
+        geo.w = ('own', list(bones), W / np.maximum(W.sum(0), 1e-9))
+        return s.add(geo)
+
+    def solid(s, bone, mass=1., box=(.1, .1, .3), c=None, feet=(), r=.05, fixed=False):
+        """This bone is one piece of wood. fixed: it is moved by `move` alone (a cross, a floating mask)."""
+        h, t, _ = s.bones[bone]
+        b = Body(bone, (h + t) / 2 if c is None else c, mass, box, feet, r)
+        b.fixed = b.held = fixed
+        s.bodies[bone] = b
+        return b
+
+    def link(s, bone, parent, at, turn=None, limit=60, muscle=1., soft=0.):
+        """Joint between two pieces. turn: 'x' 'y' 'z' = a hinge. limit: degrees, or (from, to) for a hinge. muscle: how firmly it keeps
+        the pose, as a multiple of its own weight; 0 dangles freely."""
+        a = {'x': Vector((1, 0, 0)), 'y': Vector((0, 1, 0)), 'z': Vector((0, 0, 1))}.get(turn)
+        s.links[bone] = dict(b=bone, a=parent, at=Vector(at), turn=a, limit=limit, muscle=muscle, soft=soft)
+
+    def thread(s, name, bone, at, cross, top, r=.011, slack=0., show=True, bead=.024, colour=LAMP, tip=None):
+        """A string from the point `at` of a piece up to the point `top` of the cross, both as they lie at rest."""
+        at, top = np.asarray(at, float), np.asarray(top, float)
+        s.threads[name] = dict(b=bone, a=cross, at=Vector(at), top=Vector(top), L=float(np.linalg.norm(top - at)) + slack, show=show, tip=tip or cross)
+        if show:
+            n = 'str_' + name
+            s.bone(n, top, at, 'root')
+            g = tube([top, top * .5 + at * .5, at], r, 7, 1, cap='flat', sharp=180).paint(colour).use(STRING)
+            s.add(g, n)
+            if bead:
+                s.add(ball(bead, 10, 6).move(*at).paint(GOLD).use('metal'), bone)
+
+    def flag(s, name, bones):
+        s.flags.append((name, bones))
+
+    # ---- playing
+    def _play(s, L, move, aim, grip, pull, cut, free, start, loop, pre, push, floor, carry):
+        """One clip on the stage -> [{bone: (q, x)} for each frame]."""
+        h = 1 / FPS / s.SUB
+        B = s.bodies
+        for b in B.values():
+            b.fixed = b.held
+            if start is None:
+                b.x, b.q = b.c.copy(), Quaternion()
+            else:
+                b.q, b.x = (k.copy() for k in start[b.name])
+            b.v, b.o = Vector(), Vector()
+        mv = {n: (track(k.get('loc', {})), track(k.get('rot', {}))) for n, k in move.items()}
+        am = {n: track(k) for n, k in aim.items()}
+        gr = {n: track(k, 1, 1.) for n, k in grip.items()}
+        pl = {n: track(k, 1) for n, k in pull.items()}
+        ps = {n: track(k) for n, k in push.items()}
+        ids = list(B)
+        near = [(B[p], B[q]) for i, p in enumerate(ids) for q in ids[i + 1:] if B[p].r and B[q].r and s.links.get(p, {}).get('a') != q and s.links.get(q, {}).get('a') != p
+                and s.links.get(p, {}).get('a') != s.links.get(q, {}).get('a', 0) and not (B[p].held and B[q].held) and (p, q) not in s.apart]
+        near = [(p, q, min(p.r + q.r, (p.c - q.c).length * .98)) for p, q in near]
+        out = []
+        ends = {}
+        lead = carry[0] if carry else None
+        cw = track(carry[1], 1) if carry else None
+        lv = lx = None
+        for f in range(-pre, L + 1):
+            for k in range(s.SUB):
+                t = f + (k + 1) / s.SUB - 1
+                tt = (t % L if loop else max(t, 0.))
+                gust = E3
+                if lead and lead in mv and t >= 0:         # the hand that moves the cross takes a share of the figure along: less lag
+                    p = Vector(mv[lead][0](tt))
+                    if lx is not None:
+                        w = (p - lx) / h
+                        if lv is not None:
+                            gust = (w - lv) * cw(tt)
+                        lv = w
+                    lx = p
+                for b in B.values():
+                    if b.held and b.fixed and b.name in free and t >= free[b.name]:
+                        b.fixed = False
+                        a = ends.get(b.name)
+                        if a:
+                            b.v = (b.x - a[0]) / h
+                    b.x0, b.q0 = b.x.copy(), b.q.copy()
+                    if b.fixed:
+                        ends[b.name] = (b.x.copy(), b.q.copy())
+                        loc, rot = mv.get(b.name, (None, None))
+                        up = B.get(b.up) if b.up else None
+                        q = quat(rot(tt)) if rot else Quaternion()
+                        o = Vector(loc(tt)) if loc else Vector()
+                        h0 = Vector(s.bones[b.name][0])
+                        if up is not None:           # a held piece that rides on another held piece
+                            b.q = up.q @ q
+                            b.x = up.at(h0) + up.q @ o + b.q @ (b.c - h0)
+                        else:
+                            b.q = q
+                            b.x = h0 + o + q @ (b.c - h0)
+                        continue
+                    b.v.z -= s.G * h
+                    b.v += gust
+                    if b.name in ps:
+                        b.v += Vector(ps[b.name](tt)) * h
+                    b.x += b.v * h
+                    b.q = from_vec(b.o * h) @ b.q
+                    b.q.normalize()
+                gall = gr['*'](tt) if '*' in gr else 1.
+                for _ in range(2):
+                    for l in s.links.values():
+                        b, a = B[l['b']], B[l['a']]
+                        # the muscle, or the friction of a tight joint
+                        g = l['muscle'] * (gr[l['b']](tt) if l['b'] in gr else gall)
+                        rel = a.q.conjugated() @ b.q
+                        want = quat(am[l['b']](tt)) if l['b'] in am else Quaternion()
+                        if g > 1e-3:
+                            kk = g * b.m * s.G * b.reach
+                            _twist(a, b, a.q @ rotvec(want @ rel.conjugated()), 1 / (kk * h * h))
+                        rel = a.q.conjugated() @ b.q
+                        v = rotvec(rel)
+                        lim = l['limit']
+                        if l['turn'] is not None:
+                            ax = l['turn']
+                            u = rel @ ax
+                            _twist(a, b, a.q @ u.cross(ax))                      # keep the axis
+                            rel = a.q.conjugated() @ b.q
+                            v = rotvec(rel)
+                            d = math.degrees(v.dot(ax))
+                            lo, hi = lim if not np.isscalar(lim) else (-lim, lim)
+                            if d < lo or d > hi:
+                                _twist(a, b, a.q @ (ax * math.radians((lo if d < lo else hi) - d)))
+                        elif v.length > math.radians(lim):
+                            _twist(a, b, a.q @ (v * (math.radians(lim) / v.length - 1)))
+                        ra, rb = a.q @ (l['at'] - a.c), b.q @ (l['at'] - b.c)
+                        d = (a.x + ra) - (b.x + rb)
+                        n = d.length
+                        if n > 1e-7:
+                            _draw(a, ra, b, rb, d / n, n, l['soft'] / (h * h))
+                    for n, c in s.threads.items():
+                        if n in cut and t >= cut[n]:
+                            continue
+                        b, a = B[c['b']], B[c['a']]
+                        ra, rb = a.q @ (c['top'] - a.c), b.q @ (c['at'] - b.c)
+                        d = (a.x + ra) - (b.x + rb)
+                        m, L_ = d.length, c['L'] + (pl[n](tt) if n in pl else 0)
+                        if m > max(L_, .02):
+                            _draw(a, ra, b, rb, d / m, m - max(L_, .02))
+                    for p, q, r in near:
+                        d = p.x - q.x
+                        n = d.length
+                        if 1e-5 < n < r:
+                            _draw(p, E3, q, E3, d / n, n - r, 2e-6 / (h * h))
+                    fz = floor(tt) if floor else s.floor
+                    for b in B.values():
+                        if b.fixed:
+                            continue
+                        for p in b.feet:
+                            rb = b.q @ p
+                            z = b.x.z + rb.z - fz
+                            if z < 0:
+                                _draw(b, rb, None, E3, Vector((0, 0, 1)), z)
+                                rb = b.q @ p
+                                m = (b.x + rb) - (b.x0 + b.q0 @ p)              # it does not slide
+                                m.z = 0
+                                if m.length > 1e-6:
+                                    _draw(b, rb, None, E3, m.normalized(), m.length * .8)
+                ka, kd = max(0, 1 - s.air * h), max(0, 1 - s.drag * h)
+                for b in B.values():
+                    if b.fixed:
+                        continue
+                    b.v = (b.x - b.x0) / h * ka
+                    b.o = rotvec(b.q @ b.q0.conjugated()) / h * kd
+                    if b.v.length > 14:
+                        b.v *= 14 / b.v.length
+                    if b.o.length > 26:
+                        b.o *= 26 / b.o.length
+            if f >= 0:
+                out.append({n: (b.q.copy(), b.x.copy()) for n, b in B.items()})
+        return out
+
+    def _export(s, st, t, cut, more, size={}):
+        """State of the stage -> one frame of keys."""
+        out, W = {}, {}
+        for n in s.bones:                              # world place of every bone, joints closed
+            h, _, p = s.bones[n]
+            h = Vector(h)
+            pq, ph, p0 = W[p] if p else (Quaternion(), Vector(), Vector())
+            if n in s.bodies:
+                q, x = st[n]
+                b = s.bodies[n]
+                rel = pq.conjugated() @ q
+                here = ph + pq @ (h - p0)
+                loc = Vector()
+                if p == 'root' or n in s.loose or b.held:
+                    loc = pq.conjugated() @ (x + q @ (h - b.c) - here)
+                    here = here + pq @ loc
+                W[n] = (q, here, h)
+                out[n] = dict(rot=deg(rel), loc=tuple(loc), **({'scale': size[n](t)} if n in size else {}))
+            elif not n.startswith(('str_', 'fx')):
+                k = more.get(n, {})
+                q, loc = quat(k.get('rot', (0, 0, 0))), Vector(k.get('loc', (0, 0, 0)))
+                W[n] = (pq @ q, ph + pq @ (h - p0 + loc), h)
+                if n in more:
+                    out[n] = k
+        for n, c in s.threads.items():
+            if not c['show']:
+                continue
+            place = lambda b, p: W[b][1] + W[b][0] @ (p - W[b][2])
+            A, E = place(c['tip'], c['top']), place(c['b'], c['at'])
+            if n in cut and t > cut[n]:                # it slips up to the cross and is gone
+                k = float(S(t, cut[n], cut[n] + 7))
+                E = E.lerp(A + Vector((0, 0, -.02)), k) if k < 1 else A + Vector((0, 0, -.004))
+            d0, d = c['at'] - c['top'], E - A
+            q = d0.rotation_difference(d) if d.length > 1e-4 else Quaternion()
+            out['str_' + n] = dict(rot=deg(q), loc=tuple(A - c['top']), scale=(1, max(d.length / d0.length, .004), 1))
+        for n, k in more.items():
+            if n.startswith('fx'):
+                out[n] = k
+        return out
+
+    def hang(s, frames=150, **kw):
+        """Lets the figure settle once; that is the stance from which every clip starts."""
+        r = s._play(0, kw.get('move', {}), kw.get('aim', {}), kw.get('grip', {}), kw.get('pull', {}), {}, {}, None, False, frames, {}, None, None)
+        s.still = r[-1]
+        s.ways = dict(move=kw.get('move', {}), aim=kw.get('aim', {}), grip=kw.get('grip', {}), pull=kw.get('pull', {}))
+        return s
+
+    def act(s, name, length, move=None, aim=None, grip=None, pull=None, cut=None, free=None, push=None, floor=None, carry=None, size=None, bones=None, fx=(), loop=False,
+            settle=14, limp=None, step=2, end=True, **events):
+        """Plays a clip. All of move, aim, grip, pull, push: {name: {frame: value}}; what hang() was told goes on unless named here.
+        size: {bone: {frame: (x, y, z)}} scales a piece (cloth that sinks). cut: {string: frame} or a frame for all; free: {held piece: frame}. limp: frames that the stage runs before the first picture, for a
+        clip that does not begin in the stance. carry: ('cross', {frame: share}) how much of the speed of the cross goes straight into the figure. end=False: it stays as it lies. bones(frame) -> keys of bones that are no wood."""
+        join = lambda k, v: {**getattr(s, 'ways', {}).get(k, {}), **(v or {})}
+        mv, am, gr, pl = join('move', move), join('aim', aim), join('grip', grip), join('pull', pull)
+        cut = {n: cut for n in s.threads} if np.isscalar(cut) and cut is not None else (cut or {})
+        pre = limp or 0
+        base = s.still
+        if loop:
+            pre = length * 2
+        r = s._play(length, mv, am, gr, pl, cut, free or {}, base, loop, pre, push or {}, floor, carry)
+        if loop:                                       # close the circle: the small rest is spread over the whole clip
+            a, b = r[0], r[-1]
+            for i, st in enumerate(r):
+                k = i / length
+                for n in st:
+                    q, x = st[n]
+                    e = from_vec(rotvec(a[n][0] @ b[n][0].conjugated()) * k)
+                    st[n] = (e @ q, x + (a[n][1] - b[n][1]) * k)
+            s.first = r[0]
+        elif getattr(s, 'first', None):
+            z = s.first
+            if not limp:                               # out of the first picture of idle ...
+                for i in range(0, 6):
+                    k = 1 - S(i, 0, 6)
+                    for n in r[i]:
+                        r[i][n] = _blend(r[i][n], z[n], k)
+            if end:                                    # ... and back into it
+                for i in range(length - settle, length + 1):
+                    k = float(S(i, length - settle, length))
+                    for n in r[i]:
+                        r[i][n] = _blend(r[i][n], z[n], k)
+        keys, sz = {}, {n: track(k, 3, 1.) for n, k in (size or {}).items()}
+        for f in sorted(set(range(0, length + 1, step)) | {length}):
+            keys[f] = s._export(r[f], f, cut, bones(f) if bones else {}, sz)
+        s.clip(name, length, keys, fx=fx, loop=loop, **events)
+        s.last = r
+        return r
+
+
+def _blend(a, b, k):
+    return (a[0].slerp(b[0], float(k)), a[1].lerp(b[1], float(k)))
+
+
+def deg(q):
+    return tuple(math.degrees(a) for a in q.to_euler('XYZ'))
+
+
+# ---------------------------------------------------------------- shapes
+def turned(a, b, prof, seg=16, res=4):
+    """A piece from the lathe between two points: prof = [(share of the way, radius)]."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    L = np.linalg.norm(b - a)
+    g = lathe([(r, z * L) for z, r in prof], seg, res, sharp=70)
+    return g.aim(a, b - a).use('bone')
+
+
+def knob(p, r):
+    return ball(r, 16, 10).move(*p).use('bone')
+
+
+def fist(p, r, down=(0, 0, -1), front=(0, -1, 0), side=1):
+    """A carved closed hand: one block with the thumb laid over; the fingers are painted (see `knuckles`)."""
+    g = block((r * 1.7, r * 2.1, r * 1.9), taper=(.86, .9), bevel=r * .55, seg=3).use('bone', 180)
+    th = tube([(side * -r * .55, -r * .2, r * .75), (side * -r * .95, -r * .9, r * .2), (side * -r * .45, -r * 1.15, -r * .3)], [r * .42, r * .4, r * .32], 10, 4, sharp=180).use('bone')
+    return (g + th).aim(p, down, front)
+
+
+def fold_sheet(rows, thick=.02):
+    """A piece of cloth from rows of points, a little thick, with a soft edge."""
+    return loft(rows, res=4, thick=thick, sharp=180).use('cloth').tile('fur', plain=True)
+
+
+def velvet(g):
+    return g.use('cloth').tile('fur', plain=True)
+
+
+# ---------------------------------------------------------------- painters
+def shade_all(t, lo, hi, low=.62, tint=DEEP, hollow=.42):
+    """Every painter ends with it: darker towards the feet, rich hollows, light on what looks up."""
+    k = 1 - S(t.wz, lo, lo + (hi - lo) * .75)
+    t.shade((1 - low) * .8, k, tint)
+    t.shade(hollow, t.hollow, tint)
+    t.col = np.clip(t.col * (1 + .28 * S(t.n[:, 2], .35, .95) * (1 - k * .5))[:, None], 0, 1).astype(np.float32)       # light that keeps the colour
+    return t
+
+
+def grain(t, axis='z', every=.05, dark=HONEY, amount=.5, seed=0, mask=1., at=None):
+    """Wood grain: long flowing lines along an axis, wide apart, that bend round a knot."""
+    i = 'xyz'.index(axis)
+    q = [t.x, t.y, t.z]
+    st = [1., 1., 1.]
+    st[i] = 7.
+    n = t.noise(every * 2.6, seed + 3, 1, stretch=tuple(st))
+    u, w = [q[k] for k in range(3) if k != i]
+    v = (u * 1.0 + w * .83) / every + n * .9
+    f = np.abs(v % 1 - .5) * 2
+    k = S(f, .70, .97) * (.55 + .45 * S(t.noise(every * 5, seed + 8, 1, stretch=tuple(st)), -.3, .5)) * mask
+    t.paint(dark, k * amount)
+    t.shade(.10, S(np.abs((v * .5 + .2) % 1 - .5) * 2, .3, .9) * mask, UMBER)
+    t.raise_(-.0025, k)
+    return t
+
+
+def wood(axis='z', lo=0., hi=1.6, every=.05, colour=IVORY, after=None, amount=.5, low=.66):
+    """Bare warm wood."""
+    def fn(t):
+        t.paint(colour)
+        grain(t, axis, every, amount=amount)
+        if after:
+            after(t)
+        shade_all(t, lo, hi, low, '#8a3a34')
+    return fn
+
+
+def chips(t, size=.05, every=.34, seed=1, share=.3, axis='z', mask=1.):
+    """Few places where the paint has come off and the wood looks out: large, clean, stepped."""
+    d, _, k = t.cells(every, seed, jitter=.75)
+    r = size * (.55 + 1.1 * ((k * 7.3) % 1))
+    m = t.soft(r - d * every + t.noise(size * 1.1, seed + 4, 2) * size * .55, .0025) * (k < share) * mask
+    rim = np.clip(t.soft(r + .007 - d * every + t.noise(size * 1.1, seed + 4, 2) * size * .55, .003) * (k < share) * mask - m, 0, 1)
+    was = t.col.copy()
+    t.paint(IVORY)
+    grain(t, axis, .045, amount=.55)
+    bare = t.col
+    t.col = was
+    t.paint(bare, m).shade(.45, rim, NIGHT).raise_(-.004, m)
+    return m
+
+
+def lacquer(colour=WINE, axis='z', lo=0., hi=1.6, after=None, share=.28, size=.05, every=.34, seed=1, low=.62, tint=NIGHT):
+    """Painted wood: the grain shows faintly under the paint, some of it has chipped off."""
+    def fn(t):
+        t.paint(colour)
+        grain(t, axis, .06, dark=NIGHT if colour != IVORY else HONEY, amount=.16)
+        if after:
+            after(t)
+        if share:
+            chips(t, size, every, seed, share, axis)
+        shade_all(t, lo, hi, low, tint)
+    return fn
+
+
+def gilt(lo=0., hi=1.6, after=None):
+    """Old gold leaf on wood."""
+    def fn(t):
+        t.paint(GOLD).shade(.35, S(t.noise(.16, 5, 2), .1, .8), OLD)
+        if after:
+            after(t)
+        shade_all(t, lo, hi, .72, '#7a3a20')
+    return fn
+
+
+def lozenges(t, u, v, wide, tall, a='#97264f', b='#4d0f2f', gold=False, mask=1., soft=.003):
+    """The family's pattern: tall harlequin lozenges tone on tone, a gold stud where four of them meet."""
+    p, q = u / wide + v / tall, u / wide - v / tall
+    i = (np.floor(p) + np.floor(q)) % 2
+    e = np.minimum(np.abs(p - np.round(p)), np.abs(q - np.round(q))) * min(wide, tall) * .7
+    k = np.where(i > .5, .5 + .5 * S(e, 0, soft * 2), .5 - .5 * S(e, 0, soft * 2)).astype(np.float32)
+    t.paint(a, mask).paint(b, k * mask)
+    t.raise_(.002, k * mask)
+    if gold:
+        x, y = (p - np.round(p)), (q - np.round(q))
+        d = np.hypot((x + y) / 2 * wide, (x - y) / 2 * tall)
+        r = wide * (.10 if gold is True else gold)
+        m = t.soft(r - d, .002) * mask
+        t.paint(GOLD, m).raise_(.005, m)
+    return k
+
+
+def hem(t, v, at, width, colour=GOLD, line=OLD):
+    """A gold border between v = at and at + width: two fine lines and a row of pearls would be too much, so: band, edge, one line."""
+    m = t.band(v, at + width / 2, width, .002)
+    t.paint(colour, m).raise_(.005, m)
+    t.paint(line, t.band(v, at + width * .5, width * .16, .002)).shade(.5, t.band(v, at + width * 1.08, width * .16, .004), NIGHT)
+    return m
+
+
+SIGN = dict(bars=[[(-.42, .02), (.42, .50)], [(.42, .02), (-.42, .50)]], ring=(0, .26, .13), drops=[(-.36, .06, -.34), (0, .13, -.5), (.36, .06, -.34)])
+
+
+def sign(t, at, size, view='front', colour=GOLD, on='w', raised=.005, w=.085):
+    """The sign of the family: the control cross, a ring in its middle, three strings with their drops."""
+    k = np.zeros(len(t.p), np.float32)
+    x0, y0 = at
+    for a, b in SIGN['bars']:
+        k = np.maximum(k, t.line([(x0 + a[0] * size, y0 + a[1] * size), (x0 + b[0] * size, y0 + b[1] * size)], w * 1.25 * size, view, on, res=1))
+    x, y, seen = t._flat(view, on)
+    cx, cy, r = SIGN['ring']
+    d = np.hypot(x - x0 - cx * size, y - y0 - cy * size)
+    hole = t.soft(r * .45 * size - d) * seen
+    k = np.maximum(k, t.soft(r * size - d) * seen)
+    for a, z0, z1 in SIGN['drops']:
+        k = np.maximum(k, t.line([(x0 + a * size, y0 + z0 * size), (x0 + a * size, y0 + z1 * size)], w * .55 * size, view, on, res=1))
+        k = np.maximum(k, t.soft(.075 * size - np.hypot(x - x0 - a * size, y - y0 - (z1 - .03) * size)) * seen)
+    k = k * (1 - hole)
+    t.paint(colour, k).raise_(raised, k)
+    return k
+
+
+def cheeks(t, at, r, view='front', colour=ROSE, on='w'):
+    """Two round painted cheeks with a clean rim, as on every wooden face."""
+    x, y, seen = t._flat(view, on)
+    for sg in (1, -1):
+        d = np.hypot(x - sg * at[0], y - at[1])
+        t.paint(colour, t.soft(r - d, r * .10) * seen * .85)
+    return t
+
+
+def folds(t, u, n_every, depth=.35, seed=0, fade=None):
+    """Soft painted folds across u."""
+    a = u / n_every + t.noise(n_every * 3, seed, 1) * .25
+    k = .5 - .5 * np.cos(2 * np.pi * a)
+    f = 1 if fade is None else fade
+    t.shade(depth, (1 - k) ** 2 * f, NIGHT).light(.14, S(k, .72, 1) * f, '#ff9fb8')
+    t.raise_(.008, k * f)
+    return k
+
+
+# ---------------------------------------------------------------- things all of them have
+def cross_piece(m, at, size=.5, r=.022, bone='cross', parent='root', turn=0., mass=.5, lift=.12):
+    """The control: two turned bars crossed at a low angle, a gold ring in the middle. -> the four ends, front left, front right, back left, back right."""
+    at = np.asarray(at, float)
+    m.bone(bone, at, at + (0, 0, .15), parent)
+    ends = []
+    pr = [(0, .0), (.02, r * 1.5), (.07, r * 1.5), (.10, r * .9), (.5, r * 1.15), (.90, r * .9), (.93, r * 1.5), (.98, r * 1.5), (1, 0)]
+    half = size / 2
+    P = [np.array([sx * half * .78, sy * half * .72, 0]) for sy in (-1, 1) for sx in (1, -1)]
+    for a, b in ((P[0], P[3]), (P[1], P[2])):
+        g = turned(at + a, at + b, pr, 12, 2)
+        L = float(np.linalg.norm(b - a))
+
+        def bar(t, L=L):
+            t.paint(WINE)
+            e = S(np.abs(t.z - L / 2), L * .385, L * .39)
+            t.paint(GOLD, e)
+        m.add(g.brush(bar), bone)
+    m.add(ring(r * 2.6, r * .75, 22, 8).move(*(at + (0, 0, r * .9))).paint(GOLD).use('metal'), bone)
+    m.solid(bone, mass, (size * .7, size * .7, .05), at, [at + p for p in P], .08, fixed=True)
+    return [at + p for p in P]
+
+
+def drapes(m, wide, high, y, z=0., n=4, bone='fx_drape', seg=34):
+    """The guard of the family: two halves of a velvet curtain that the strings draw shut before the body. Two fx bones, .L and .R."""
+    for sg, sd in ((1, '.L'), (-1, '.R')):
+        b = m.bone(bone + sd, (sg * wide / 2, y, z + high / 2), (sg * wide / 2, y, z + high / 2 + .3), 'root')
+        x = np.linspace(0, 1, seg)
+        rows = np.array([0, .03, .09, .10, .5, .86, 1.])
+        v, c = [], []
+        for h in rows:
+            for q in x:
+                w = math.sin(q * n * 2 * math.pi + .6) * .5 + .5
+                v.append((sg * wide / 2 * (1 - q), y + (w - .5) * .16 - .10 * math.sin(q * math.pi / 2), z + h * high * (1 - .10 * math.sin(math.pi * min(1, q)) * (h > .8)) + (.03 * math.cos(q * n * 2 * math.pi) if h < .05 else 0)))
+                k = w ** 1.5
+                col = rgb(GOLD) * (.35 + .65 * w) if .02 < h < .095 else (rgb('#3a0a22') * (1 - k) + rgb('#8f2350') * k) * (.72 + .28 * min(1, h * 1.5))
+                c.append((*col, .97))
+        f = [(i * seg + j, i * seg + j + 1, (i + 1) * seg + j + 1, (i + 1) * seg + j) for i in range(len(rows) - 1) for j in range(seg - 1)]
+        m.add(Geo(np.array(v), f, np.array(c), mat='fx', sharp=180), b)
+
+
+def draw_drapes(f, shut, open_, bone='fx_drape', thin=.12):
+    """Keys of the two halves: they run out from the sides, stand, and are drawn back."""
+    a, b, c, d = shut[0], shut[1], open_[0], open_[1]
+    k = float(S(f, a, b) * (1 - S(f, c, d)))
+    on = a < f < d
+    sc = (thin + (1 - thin) * k, 1, 1) if on else HIDDEN
+    # the scale runs along the bone's x: across the stage
+    return {bone + sd: dict(scale=sc) for sd in ('.L', '.R')}
+
+
+def sweep_arc(r0, r1, a0, a1, c=LAMP, alpha=.7, seg=30):
+    g = arc(r0, r1, a0, a1, seg)
+    g.col[:, :3] = rgb(c)
+    g.col[:, 3] *= alpha
+    return g
+
+
+def ripple(r, wide=.14, c=LAMP, alpha=.6, seg=44):
+    """A flat ring on the ground that fades to both sides."""
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    v, f, cl = [], [], []
+    for q, al in ((r - wide, 0), (r, alpha), (r + wide * .6, 0)):
+        for t in a:
+            v.append((q * math.cos(t), q * math.sin(t), .02))
+            cl.append((*rgb(c), al))
+    for j in range(2):
+        for i in range(seg):
+            k = (i + 1) % seg
+            f.append((j * seg + i, j * seg + k, (j + 1) * seg + k, (j + 1) * seg + i))
+    return Geo(np.array(v), f, np.array(cl), mat='fx')

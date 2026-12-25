@@ -33,7 +33,10 @@ Heavy, slow power: every blow takes its time and lands with its whole weight.
 
 All eight are new; none of them replaces an older monster.
 
-## Notes for the game
+## Notes
 
-- Fur, coats and feathers use the material `hair`, because the fine structure of `skin` (game/surface.js) is leather. If the game ever gives these slugs `skin: 'leather'`, `stone: 'bark'`, nothing else has to change.
-- `dens(part, k)` in `norse.py` gives a part k times as many texture pixels a metre. The kit has no such step, so the file writes it into a copy of `Monster._textures`; if forge.py changes there, all parts simply get the same share again.
+- Fur rows are one piece each: `locks()` melts neighbours together and leaves the tips free. Bodies carry `tile('fur')`, locks `tile('hair')`, oak `bark`; painted iron stays plain.
+- `dens(part, k)` gives a part k times as many texture pixels a metre. The kit has no such step, so `norse.py` writes it into a copy of `Monster._textures`; if forge.py changes there, all parts simply get the same share again.
+- `m.aim` thins the big smooth parts until the figure has that many triangles.
+- Explicit weights cannot be mirrored by the kit (`Geo.mirrored`); `Dense.add` does it here.
+- Still weak: on wolf and horse one pixel is about 8 mm (5 is the aim), their long bodies need the surface; the raven's wings cannot fold flat, so he stands with them half raised.

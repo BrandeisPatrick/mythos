@@ -1,0 +1,57 @@
+{
+  "slug": "arcwright",
+  "name": "Arcwright, Keeper of the Low Thunder",
+  "lore": "What he carries was made to weld ships. He learned long ago that it does not care what it joins, and he has never raised his voice above its hum.",
+  "range": "ranged",
+  "attribute": "THUNDER",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "role": "medium",
+  "accent": "#ffc62e",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "model": "arcwright.glb",
+  "art": "arcwright_art.png",
+  "tris": 43072,
+  "bones": 31,
+  "size": [
+    1.36,
+    1.15,
+    2.22
+  ],
+  "min": [
+    -0.57,
+    -0.71,
+    0.0
+  ],
+  "max": [
+    0.78,
+    0.44,
+    2.22
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
