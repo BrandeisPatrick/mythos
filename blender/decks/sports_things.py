@@ -59,6 +59,14 @@ def unlid(g, n):
     return g
 
 
+def firm(g, n=2):
+    """More points on big flat faces: the card picture rounds every shape and would dent a large face beside a narrow bevel."""
+    k = g.sharp
+    g = g.subdiv(n, simple=True)
+    g.sharp = k
+    return g
+
+
 def gold(t, m=1., raise_=.006):
     return t.paint(t.ramp(t.n[:, 2] * .7 - t.n[:, 1] * .2, [(-.9, BRASS_LO), (0, BRASS), (.9, BRASS_HI)]), m).raise_(raise_, m if np.ndim(m) else 0.)
 
