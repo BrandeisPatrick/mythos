@@ -88,7 +88,7 @@ function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
@@ -128,7 +128,7 @@ function zone(p, z) {
   if (wound) { const i = el('i', wound > 2 ? 'dial full' : 'dial'); i.style.setProperty('--k', wound); if (known) b.lastChild.append(i); else { const n = el('span', 'nums'); n.append(i); b.append(n); } } // a spring that is being wound: three parts, then it is full
   b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}${gear ? `, gear ${gear} of 3` : ''}${known && d.is(p, 'Arcade') && (m.lives ?? 1) > 0 ? `, ${m.lives ?? 1} more ${(m.lives ?? 1) > 1 ? 'lives' : 'life'}` : ''}`);
   if (chance && touched(p, z)) b.classList.add('aim'); // who strikes, and whom
-  if (d.side[p].hushed && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
+  if ((d.side[p].hushed || (m.pos === 'atk' && d.faced(p, z))) && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
   if (mine()) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
@@ -136,7 +136,7 @@ function zone(p, z) {
       else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? d.gives(pick.z).includes(z) : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
       if (drag?.on && pick?.card && !pick.mode && d.canDock(pick.card) && d.docks().includes(z)) b.classList.add('aim');
-      if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
+      if (m.attacked || m.stuck || d.faced(ME, z) || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
   }
   b.onclick = () => (p === ME ? tapMine(z) : tapRival(z));

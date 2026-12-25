@@ -553,7 +553,7 @@ export function createWorld(canvas) {
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
     { const keep_ = new Set(); for (const p of [0, 1]) for (const a of d.side[p].aims ?? []) { const k = target(p, a); if (k) keep_.add(k); } for (const [k, o] of sights) o.over = !keep_.has(k); }
-    for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
+    tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) { const o = behind[p][z], n = d.side[p].back?.[z]?.seed; if (o && n !== undefined) grow(o, n, !fly); }
     for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
@@ -741,6 +741,16 @@ export function createWorld(canvas) {
   async function shoot(p, z, q, t) {
     const s = z === null ? null : field[p][z], x = field[q][t], left = watch(); if (!x?.m || calm) return; const a = s?.m ? s.m.root.position.clone().setY(Math.min(s.m.tall * 0.6, 1.8)) : x.at.clone().add(V(1.5, 11, p ? -5 : 5)), b = x.m.root.position.clone().setY(Math.min(x.m.tall * 0.5, 1.5));
     vfx.comet(a, b, 0.34, 0.34, 'light'); await pause(0.34); if (left()) return; ring(x.at, RED, 1.5); sparks(b, 0.4, RED, 16, 0.7); shine(b, RED, 8, 0.4); await pause(0.12);
+  }
+  // The knots of Topology: a braid of three strands on the ground from the one who bars to the one across, who cannot attack. It ties itself, and opens again.
+  const braid = [0, 1, 2].map((i) => { const l = []; for (let q = 0; q <= 26; q++) { const t = q / 26, w = t * Math.PI * 5 + i * 2.0944; l.push(V(Math.sin(w) * 0.36 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)), 0.09 + 0.055 * Math.cos(w), t)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 52, 0.065, 5); }), ties = new Map(), loop_ = new THREE.TorusGeometry(1.12, 0.075, 6, 40).rotateX(Math.PI / 2), MINT = ['#c4e6dc', '#3fbf9f', '#7fd6bf'];
+  function tie(sides) {
+    const want = new Map(); for (const p of [0, 1]) for (const z of sides[p].knots ?? []) want.set(`${p} ${z}`, [p, z]);
+    for (const [k, o] of ties) if (!want.has(k)) o.over = true;
+    for (const [k, [p, z]] of want) { const o = ties.get(k); if (o) { o.over = false; continue; } const g = new THREE.Group(), all = new THREE.Group(); g.position.copy(spot(p, z)).setY(0); g.rotation.y = p ? 0 : Math.PI; for (const [i, geo] of braid.entries()) { const x = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: MINT[i], emissive: MINT[i], emissiveIntensity: 0.06, transparent: true })); g.add(x); } const o_ = new THREE.Mesh(loop_, g.children[1].material); o_.position.copy(spot(1 - p, 4 - z)).setY(0.1); all.add(g, o_); scene.add(all); ties.set(k, { g, all, loop: o_, k: calm ? 1 : 0 }); }
+  }
+  function tying(dt) {
+    for (const [k, o] of ties) { o.k = clamp(o.k + (o.over ? -dt * 2.5 : dt * 1.6), 0, 1); if (o.over && !o.k) { scene.remove(o.all); for (const x of o.g.children) x.material.dispose(); ties.delete(k); continue; } const e = 1 - (1 - o.k) ** 3; o.all.visible = mode === 'board' && !stage_; o.g.scale.set(1, 1, Math.max(0.01, e * (ROW * 2 - 1.1))); o.loop.scale.setScalar(1.5 - 0.5 * smooth(o.k, 0.55, 1)); o.loop.visible = o.k > 0.5; for (const x of o.g.children) x.material.opacity = Math.min(1, o.k * 2) * 0.92; }
   }
   // The tide: a small fish leaps, dives into the board as into water, and comes up as a card that flies to its owner's hand.
   async function dive(p, z, card, wait = 0) {
@@ -1242,7 +1252,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     glass.visible = splinters.some((c) => c.life > -0.2); if (glass.visible) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
     if (dust) dust.material.uniforms.t.value = clock;
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
-    time.value = clock; shadows_(dt); aiming(dt);
+    time.value = clock; shadows_(dt); aiming(dt); tying(dt);
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
       const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.power ??= 0; m.power += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.power) * (1 - Math.exp(-6 * dt)); m.u.uPower.value = small && mode === 'board' ? Math.max(0, m.power - 0.085) : m.power; // at rest and from afar nobody sees it on a phone
       if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.power);
