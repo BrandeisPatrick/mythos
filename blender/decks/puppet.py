@@ -18,7 +18,7 @@ from forge import *  # noqa
 from forge import HIDDEN
 import forge
 
-WINE, DEEP, NIGHT = '#771640', '#4c0e2c', '#240819'
+WINE, DEEP, NIGHT = '#8a1f4a', '#5c1235', '#2c0a20'      # the first look, which Hobbarion keeps: do not change; new looks bring their own colours
 IVORY, HONEY, UMBER = '#f4d9a8', '#c99354', '#7a4326'
 GOLD, OLD = '#d8a443', '#8a5a1e'
 LAMP, STRING = '#ffd787', 'glow:#ffdc8c'
