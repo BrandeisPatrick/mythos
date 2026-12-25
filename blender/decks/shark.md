@@ -11,11 +11,12 @@ Dark above and light below, as in the real animal, with one clean wavy water lin
 **Three materials.** Wet skin (`bone`, which the game lacquers), the matt inside of the mouth (`skin`), eyes like glass (`gem`). Teeth are painted ivory, water is `fx`.
 
 **Sign of the family.** A ring of tide, open in front, with a wave that curls towards a coral drop: painted in white on the back before the great fin, where the player's camera looks.
-Every member also has five gill slits lined with coral.
+Every member also has five gill slits lined with coral. The rose of the goblin shark is the one exception in colour, because its blood shows through its skin.
 
-**Eyes.** A dark ball with a coral iris and an upright slit, a heavy lid that falls towards the snout, one small light. Only the two gentle ones (whale shark, wobbegong) have round pupils.
+**Eyes.** A dark ball with a coral iris and an upright slit, a heavy lid that falls towards the snout, one small light. Only the two patient ones (whale shark, wobbegong) have round pupils.
 
-**Small, medium, boss.** Small: one trick, slender, two bands of pattern. Medium: full muscle, big fins. Boss: twice the bulk, a pattern over the whole body, company (pilot fish) and larger water.
+**Small, medium, boss.** Small: one trick, slender or flat. Medium: full muscle, big fins, one organ of the species as the weapon. Boss: twice the bulk, a pattern over the whole body, larger water,
+and one light: the coral drop in its sign glows (`drop`). Eighteen to thirty loose pieces each: rows of teeth, the saw and the frill are one part each.
 
 **Water.** Soft crescents, rings on the table, a few round drops, a clear wall when it defends. Every shark enters by climbing out of a ring of water.
 
