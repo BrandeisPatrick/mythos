@@ -127,16 +127,9 @@ for s_, sd in ((1, '.L'), (-1, '.R')):
     m.bone('wing1' + sd, W0 * f, E_[i1] * f, 'chest'); m.bone('wing2' + sd, E_[i1] * f, E_[-1] * f, 'wing1' + sd)
 b_ = smoothstep(wing.p0[:, 0] / WL, .28, .62)
 wing.w = ('map', {'wing1.L': 1 - b_, 'wing2.L': b_}, 0)
-wing.whole = True
-
-
-class _W:                                                                   # exact weights survive the mirror
-    pass
-
-
 wing.brush(pinion)
 m.add(wing)
-r_ = wing.copy(); r_.v[:, 0] *= -1; r_.f = [q[::-1] for q in r_.f]; r_.w = ('map', {'wing1.R': 1 - b_, 'wing2.R': b_}, 0); r_.whole = True
+r_ = wing.copy(); r_.v[:, 0] *= -1; r_.f = [q[::-1] for q in r_.f]; r_.w = ('map', {'wing1.R': 1 - b_, 'wing2.R': b_}, 0)
 m.add(r_)
 
 # ---- the sickle sword
