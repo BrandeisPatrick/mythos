@@ -14,12 +14,12 @@
   "lore": "At court she is known for her manners, her collar and her appetite. Invitations to her table are written in nectar, and it is considered rude to have plans for the following day.",
   "model": "snaptrix.glb",
   "art": "snaptrix_art.png",
-  "tris": 38374,
-  "bones": 67,
+  "tris": 39264,
+  "bones": 57,
   "size": [
-    1.99,
-    2.04,
-    2.4
+    2.27,
+    2.03,
+    3.28
   ],
   "min": [
     -1.02,
@@ -27,9 +27,9 @@
     -0.03
   ],
   "max": [
-    0.97,
-    1.03,
-    2.37
+    1.24,
+    1.01,
+    3.25
   ],
   "clips": {
     "idle": {

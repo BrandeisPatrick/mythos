@@ -14,8 +14,8 @@
   "lore": "The pond has had no owner since the monastery drowned, yet every spring its lilies are counted. Those who come to take one hear the water close behind them.",
   "model": "nymphaedra.glb",
   "art": "nymphaedra_art.png",
-  "tris": 31714,
-  "bones": 78,
+  "tris": 33622,
+  "bones": 77,
   "size": [
     1.62,
     1.55,
@@ -27,7 +27,7 @@
     0.02
   ],
   "max": [
-    0.88,
+    0.87,
     0.72,
     2.27
   ],
