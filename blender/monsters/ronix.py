@@ -12,7 +12,7 @@ from human import *
 from human import _stitch
 
 m = Human('ronix', 'Ronix, Blade Courier', H=1.8, build=dict(mix=.95, wide=.91, legs=1.16, jaw=.3, heads=8.0, arm=.95), attribute='WIND', type='Machine Warrior',
-          deck='Tech', role='small', level=4, atk=1900, defense=800, range='melee', reach=3.6, accent='#7fdcff',
+          deck='Tech', role='small', level=4, atk=1900, defense=800, range='melee', reach=3.1, accent='#7fdcff',
           lore='It has never once stopped at a gate, and it has never once been asked to open one twice. '
                'The message is always the same length: two strokes.')
 U = m.U
