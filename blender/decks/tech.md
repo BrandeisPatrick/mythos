@@ -23,12 +23,12 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 
 | Slug | Machine | Level, ATK / DEF | Outline | Job |
 | --- | --- | --- | --- | --- |
-| lodegar | hound | 4, 1800 / 1200 | dog, tail of beads | bites with a head that flies ahead |
+| lodegar | **new** the Running Blade, a sighthound in full gallop | 4, 1800 / 1200 | brow, back and tail are one long edge | cuts by running past; at rest it runs, a hand above the floor |
 | medusync | **new** whole deep-sea jellyfish of dark steel, no face | 3, 1100 / 1900 | ribbed bell with a hem of light, twelve long threads, four ruffled arms | opens like a flower and fires from its heart |
 | coilopter | **new** gunship on two great fans, no face | 4, 1600 / 1700 | narrow hull, two wide rings, two long coil guns | dives and fires at close range |
 | palmagon | **new** orbital grab, no face | 4, 1900 / 1000 | four steel jaws round a tractor light, two small solar panels folded back | pulls with its light and clamps shut |
-| solenake | snake | 3, 1400 / 1300 | S of beads, hood of two plates | whips |
-| repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
+| solenake | **new** serpent of the winding | 3, 1400 / 1300 | one unbroken snake wound as an electric coil round a core of light | light runs up the winding, then it strikes |
+| repulsar | **new** silverback of the two hammers | 6, 2600 / 2000, melee | whole gorilla with a silver back, two huge fists that hover free in their field | the fists fly out and come down as hammers |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
 | polarion | **new** dragon of two poles, on the card Axivorn | 8, 3000 / 2600 | one long curve of plated steel, head and tail tip as poles, an arc of light closes the ring | the arc breaks into a beam; the ace |
 | omnistar | **new** Monadron, an orbital rail cannon, no face, no limbs | 7, 3000 / 2500 | two rails four metres long, a gyro ring, a caged reactor, four radiators | charges ring by ring and fires |
@@ -38,3 +38,4 @@ Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix,
 ## Whole machines (25 December, after the owner's word in `_JUDGE.md`)
 One thing, completely: no loose floating parts, no face on a machine. `fluxara` stays as it is; the covers `omnistar` and `medusync` set the way for the rest. Dark steel (`steel`, `groove`, `bolts` in `tech.py`, class `Whole`), few ivory panels,
 blue light only where the force comes from. Everything older in `tech.py` is unchanged, so that `fluxara` can be built again exactly as it was.
+`melted()` in `tech.py` melts round forms into one skin with soft joints (whole animals); `strand()` hangs light between two bones and stretches with both (polarion's arc, repulsar's fists, solenake's core).

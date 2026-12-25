@@ -912,3 +912,45 @@ def _round_light(me):
             out[l] = N[i] if flat[i] or not c else max(c, key=lambda q: q @ N[i])
     me.normals_split_custom_set(out.tolist())
 
+
+
+def whole(v, least=30):
+    """Drops what hangs on a drawing only by an edge or a corner: islands of fewer than `least` cubes. Two cubes that meet only at an edge get a third beside them, so that thin cloth and feathers hang together."""
+    for _ in range(2):
+        for (x, y, z), l in list(v.c.items()):
+            for a, b in (((1, 0, 0), (0, 0, 1)), ((1, 0, 0), (0, 0, -1)), ((1, 0, 0), (0, 1, 0)), ((1, 0, 0), (0, -1, 0)), ((0, 1, 0), (0, 0, 1)), ((0, 1, 0), (0, 0, -1))):
+                p, q, r = (tuple(i + j for i, j in zip((x, y, z), d)) for d in (a, b, tuple(i + j for i, j in zip(a, b))))
+                if r in v.c and p not in v.c and q not in v.c:
+                    v.c[p] = l
+    left, keep = set(v.c), {}
+    while left:
+        todo, isle = [left.pop()], []
+        while todo:
+            q = todo.pop(); isle.append(q)
+            for k in range(3):
+                for d in (1, -1):
+                    n = tuple(q[i] + (d if i == k else 0) for i in range(3))
+                    if n in left:
+                        left.discard(n); todo.append(n)
+        if len(isle) >= least:
+            keep.update((q, v.c[q]) for q in isle)
+    v.c = keep
+    return v
+
+
+def settle(m, K):
+    """Keys of `burst` or `gather` -> the same, but no piece dips into the floor: a big one rests on it instead."""
+    from mathutils import Euler
+    cells = {}
+    for _, _, own in m.vox:
+        for q, b in own.items():
+            cells.setdefault(b, []).append(m.at(q))
+    at = {b: np.asarray(p) for l in m.chunks.values() for b, p in l}
+    for pose in K.values():
+        for b, k in pose.items():
+            if b in at and b in cells and isinstance(k, dict) and any(k.get('loc', (0, 0, 0))):
+                R = np.array(Euler(np.radians(k.get('rot', (0, 0, 0)))).to_matrix())
+                low = ((np.array(cells[b]) - at[b]) @ R.T)[:, 2].min() - S * .5 + at[b][2] + k['loc'][2]
+                if low < .02:
+                    k['loc'] = (*k['loc'][:2], k['loc'][2] + .02 - low)
+    return K

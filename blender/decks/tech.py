@@ -302,6 +302,28 @@ class Whole(Magnet):
             return {n: np.asarray(w, float) for n, w in zip(g.w[1], g.w[2])}
         return super()._weights(g)
 
+    def _solve(s, act, L, names, follow, at, keys):
+        """forge.py plants a foot where the last frame of a clip puts it. `defeat` ends lying down, so for that clip the last frame shows the stance while the legs are solved."""
+        if follow or not act.name.startswith('defeat'):
+            return super()._solve(act, L, names, follow, at, keys)
+        bag = act.layers[0].strips[0].channelbag(s.arm.animation_data.action_slot)
+
+        def put(fc, f, v):
+            for k in fc.keyframe_points:
+                if abs(k.co.x - f) < .01:
+                    d = v - k.co.y
+                    k.co.y += d; k.handle_left.y += d; k.handle_right.y += d
+            fc.update()
+        was = [(fc.data_path, fc.array_index, fc.evaluate(L)) for fc in bag.fcurves]
+        for fc in list(bag.fcurves):
+            v0, v1 = fc.evaluate(0), fc.evaluate(L)
+            fc.keyframe_points.insert(L - 2, v1); put(fc, L - 2, v1); put(fc, L, v0)
+        super()._solve(act, L, names, follow, at, keys)
+        legs = {f'pose.bones["{n}"].rotation_quaternion' for n in names}
+        old = {(p, i): v for p, i, v in was}
+        for fc in bag.fcurves:
+            put(fc, L, fc.evaluate(L - 2) if fc.data_path in legs else old[fc.data_path, fc.array_index])
+
     def mix(s, g, art=None, **w):
         """w: bone (a dot written as __) -> weight of every point; they are made to add up to one."""
         if art:
@@ -385,3 +407,44 @@ def about(axis, deg):
 
 GUNMETAL = [(-1, '#0a0f1a'), (0, '#1a2536'), (.6, '#3b4f6c'), (1, '#8197b4')]
 plain_ = lambda g: g.use('metal').surface('smooth').paint('#1b2b44')
+
+
+def melted(limbs, voxel=.035, smooth=5, tris=14000, soft=.09, sq=2.2):
+    """A whole animal in one skin: limbs = {bone: [[(x, y, z, r) or (x, y, z, r_side, r_up), ...], ...]} are round forms, melted where they meet.
+    The skin follows every bone as far as it lies near that bone's forms (soft: metres over which one hands over to the next). Paint it by t.wx, t.wy, t.wz. Give it to `Monster.add`."""
+    parts, D, names = [], [], []
+    for b, paths in limbs.items():
+        for p in paths:
+            parts.append(pebble([q[:3] for q in p], [(q[3], q[-1]) for q in p], sq, 22, 5))
+    g = fuse(parts, voxel, smooth, tris).use('metal').surface('smooth').paint('#1b2b44')
+    for b, paths in limbs.items():
+        d = np.full(len(g.v), 99.)
+        for p in paths:
+            c, r = spline([q[:3] for q in p], 8), spline([[(q[3] + q[-1]) / 2] for q in p], 8)[:, 0]
+            d = np.minimum(d, (np.linalg.norm(g.v[:, None] - c[None], axis=2) - r[None]).min(1))
+        D.append(d); names.append(b)
+    D = np.array(D)
+    W = np.exp(-(D - D.min(0)) / soft * 2)
+    W[W < .03] = 0
+    g.w = ('mix', names, list(W / W.sum(0)))
+    g.p0 = g.v.copy()
+    return g
+
+
+def strand(m, name, a, b, on_a, on_b, r=.06, c=CYAN, core='#effcff', waist=.45, bow=(0, 0, 0), wind=2, alpha=.26):
+    """Light that hangs between two bones and stretches with both: a bright thread, a soft sleeve, thin threads wound round it. Made of light only, so nothing stays when it goes out."""
+    a, b, bow = A(*a), A(*b), A(*bow)
+    for i, (p, q) in enumerate(((a, on_a), (b, on_b))):
+        m.bone(f'fx_{name}{i}', p, p + A(0, 0, .2), q); m.links[f'fx_{name}{i}'] = None
+    d = unit(b - a); e = unit(np.cross(d, (1, 0, 0) if abs(d[0]) < .8 else (0, 1, 0))); f = np.cross(d, e)
+    ks = np.linspace(0, 1, 13)
+    def one(off, w, col, al, seg):
+        g = tube([a * (1 - k) + b * k + bow * np.sin(np.pi * k) + off(k) for k in ks], [w * (waist + (1 - waist) * abs(2 * k - 1) ** 1.5) for k in ks], sides=seg, res=3, sharp=180)
+        k = smoothstep(np.clip((g.v - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1), .1, .9)
+        g.paint(col); g.col[:, 3] = al
+        m.mix(g.use('fx'), **{f'fx_{name}0': 1 - k, f'fx_{name}1': k}).fx = True
+    one(lambda k: 0 * a, r * .45, core, 1., 8)
+    one(lambda k: 0 * a, r * 1.6, c, alpha, 14)
+    for i in range(wind):
+        u = 2 * np.pi * i / wind
+        one(lambda k: (e * np.cos(k * 11 + u) + f * np.sin(k * 11 + u)) * r * 1.25 * (waist + (1 - waist) * abs(2 * k - 1)), r * .15, '#9fefff', 1., 6)

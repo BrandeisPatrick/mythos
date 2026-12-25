@@ -1,147 +1,197 @@
-"""Repulsar, Gorilla of the Coil: a mountain of black glass that has no arms. Three rings of light stand between each shoulder and a fist that floats far ahead;
-in the attack the fists are shot off and come home."""
+"""Repulsar, Silverback of the Two Hammers: a whole silverback of dark steel. Its forearms end in open coils; its fists hover free in the field in front of them and strike like two hammers."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from tech import *
 
-m = Magnet('repulsar', 'Repulsar, Gorilla of the Coil', centre=(0, .15, 1.35), level=6, atk=2600, defense=2000, attribute='THUNDER', range='ranged',
-           lore='It was built to push ships off the dock with both hands, from the far end of the dock. It is very polite about distance.')
+m = Whole('repulsar', 'Repulsar, Silverback of the Two Hammers', centre=(0, -.1, 1.35), level=6, atk=2600, defense=2000, attribute='THUNDER', range='melee', reach=4.6,
+          lore='It was built to set the anchors of the dock, one blow each. The fists have never touched its arms. When it sleeps, they lie in front of the door.')
+m.info['type'] = 'Magnetic Beast'
+R3 = 4.6                                                                     # where the hammers come down
+m.bone('hips', (0, .70, 1.05), (0, .70, 1.35), 'rig')
+m.bone('chest', (0, .35, 1.30), (0, -.15, 1.75), 'hips')
+m.bone('head', (0, -.42, 1.98), (0, -.80, 2.05), 'chest')
+m.bone('jaw', (0, -.66, 1.90), (0, -.95, 1.78), 'head')
+SH, EL, WR, FI = A(.70, -.12, 1.84), A(1.06, -.02, 1.30), A(1.04, -.44, .96), A(1.10, -1.42, .56)
+HI, KN, AN = A(.34, .72, .98), A(.58, .30, .66), A(.56, .66, .17)
+for q, s in ((1, '.L'), (-1, '.R')):
+    f = A(q, 1, 1)
+    m.bone('au' + s, SH * f, EL * f, 'chest'); m.bone('al' + s, EL * f, WR * f, 'au' + s)
+    m.bone('fist' + s, FI * f, FI * f + A(0, 0, .3), 'root')
+    m.bone('lu' + s, HI * f, KN * f, 'hips'); m.bone('ll' + s, KN * f, AN * f, 'lu' + s); m.bone('ft' + s, AN * f, AN * f + A(0, -.3, -.1), 'll' + s)
+    m.ik('ft' + s, ('lu' + s, 'll' + s, 'ft' + s))
 
-# the trunk: a black barrel, broad at the shoulders; under it a white basin; the core between them
-m.part('chest', (0, .20, 1.10), (0, .10, 1.60))
-g = pebble([(0, .24, 1.28), (0, .16, 1.56), (0, -.02, 1.88)], [(.40, .33), (.62, .44), (.46, .32)], 2.7, 36, 7, up=(0, -1, 0))
-
-
-def chest(t):
-    x, y, on = top(t)
-    mark(t, x, (t.wz - 1.66) * .9, .46, smoothstep(t.n[:, 1], .1, .4))      # on the back: what its player sees
-    for q in (1, -1):
-        circuit(t, (t.wx - q * .27) * q, 1.50 - t.wz, .085, .017, smoothstep(t.n[:, 1], .1, .4), side=1)
-    d = rbox(t.wx, t.wz - 1.52, .62, .40, .16)                              # a calm breast plate, only drawn
-    f = smoothstep(-t.n[:, 1], .2, .5)
-    t.paint(CYAN_LO, t.soft(.013 - np.abs(d)) * f).paint(CYAN, t.soft(.006 - np.abs(d)) * f)
-
-
-m.put(g, 'chest', art=glass(g.L, (0,), .34, extra=chest))
-m.part('hips', (0, .26, .98), (0, .30, .82))
-m.put(egg((.33, .27, .165), (0, .30, .80), 32, 16, 2.5), 'hips', art=ceramic(crackle=lambda t: smoothstep(t.wy, .30, .50), extra=lambda t: (
-    warn(t, t.wx, t.wz - .80, .13, smoothstep(-t.n[:, 1], .4, .7)), t.paint(INK, t.soft(t.z - .115)), t.paint(CYAN, t.soft(.010 - np.abs(t.z - .108))))))
-m.bone('fx_core', (0, .25, 1.06), (0, .25, 1.2), 'rig'); m.links['fx_core'] = None
-m.add(ball(.105, 22, 13).move(0, .25, 1.06).use(LIGHT).paint('#dffbff'), 'fx_core')
-m.link('waist', (0, .25, 1.06), (0, .1, 1), .27, gap=.13)
-
-# head: low and far forward, black, a heavy white brow and a white jaw
-m.part('head', (0, -.28, 1.92), (0, -.45, 2.02), 'chest', .9)
-g = pebble([(0, -.34, 2.10), (0, -.50, 2.05), (0, -.64, 1.95)], [(.17, .19), (.215, .215), (.165, .14)], 2.7, 30, 6)
-m.put(g, 'head', art=glass(g.L, (), .15))
-m.part('brow', (0, -.50, 2.20), (0, -.50, 2.28), 'head', .5)
-g = wing([(0, -.58, 2.225), (.13, -.565, 2.235), (.245, -.49, 2.185)], [(.13, .16), (.12, .14), (.06, .06)], [.11, .10, .06], tip=.35, N=16, K=11)
-h = g.mirrored()
-m.put(g, 'brow', art=ceramic(extra=lambda t: coal(t))); m.put(h, 'brow', art=ceramic(extra=lambda t: coal(t)))
+# ================================================================ the body, one skin
+L = {'hips': [[(0, .92, 1.00, .34, .32), (0, .62, 1.12, .46, .40)], [(0, .55, .95, .40, .28), (0, .30, 1.02, .44, .32)]],
+     'chest': [[(0, .40, 1.28, .52, .44), (0, .05, 1.50, .66, .52), (0, -.24, 1.62, .62, .46)], [(.30, -.45, 1.55, .27, .24), (.30, -.36, 1.74, .30, .22)], [(-.30, -.45, 1.55, .27, .24), (-.30, -.36, 1.74, .30, .22)],
+               [(.55, .02, 1.92, .24, .20), (0, -.12, 2.02, .34, .20), (-.55, .02, 1.92, .24, .20)]]}
+for q, s in ((1, '.L'), (-1, '.R')):
+    f = A(q, 1, 1)
+    L['au' + s] = [[(*(SH * f), .31), (*((SH * .5 + EL * .5) * f + A(q * .05, .02, .02)), .27), (*(EL * f), .20)]]
+    L['al' + s] = [[(*(EL * f), .20), (*((EL * .55 + WR * .45) * f + A(q * .04, .02, 0)), .275), (*(WR * f), .23)]]
+    L['lu' + s] = [[(*(HI * f), .33), (*((HI * .5 + KN * .5) * f), .30), (*(KN * f), .20)]]
+    L['ll' + s] = [[(*(KN * f), .195), (*((KN * .5 + AN * .5) * f + A(0, .04, 0)), .185), (*(AN * f), .13)]]
+    L['ft' + s] = [[(*(AN * f + A(0, .06, -.04)), .13, .11), (*(AN * f + A(q * .03, -.18, -.07)), .17, .10), (*(AN * f + A(q * .05, -.40, -.09)), .16, .075)]]
+g = melted(L, .034, 5, 10500, .10)
 
 
-def coal(t):
-    t.paint(INK, t.soft(.045 - np.abs(t.wx)) * t.soft(t.n[:, 2]))
-    t.paint(CYAN, t.soft(.007 - np.abs(np.abs(t.wx) - .055)) * t.soft(t.n[:, 2]))
+def hide(t):
+    x, y, z, n = t.wx, t.wy, t.wz, t.n
+    ax = np.abs(x)
+    steel(t)
+    trunk = t.soft(.62 - ax, .06) * t.soft(z - .75)
+    # the silver back: a saddle of ivory plates that overlap towards the hips
+    u = y + (z - 1.6) * .25                                                  # way along the back
+    half = np.interp(y, [-.35, -.10, .35, .80, 1.10], [.16, .40, .47, .34, .16])
+    sad = half - ax
+    up_ = smoothstep(n[:, 2] + .55 * np.clip(n[:, 1], 0, 1), .30, .42) * t.soft(y + .34) * trunk
+    k = ((y + ax * .35 + .10) / .185) % 1
+    t.paint(t.ramp(n[:, 2] * .7 + n[:, 1] * .3, IVORY), t.soft(sad) * up_)
+    t.shade(.45, t.soft(sad) * up_ * t.soft(.20 - k, .15), '#33507a')
+    groove(t, (np.minimum(k, 1 - k)) * .185, .010, on=t.soft(sad) * up_)
+    t.paint('#050912', t.soft(.024 - np.abs(sad)) * up_); t.paint(CYAN, t.soft(.010 - np.abs(sad)) * up_)
+    groove(t, x, .009, on=t.soft(sad) * up_)
+    # chest and belly
+    fr = smoothstep(-n[:, 1], .15, .35) * trunk * t.soft(-y + .30)
+    pec = z - (1.36 + .10 * np.cos(ax * 5.2))
+    groove(t, pec, .016, on=fr * t.soft(.56 - ax)); groove(t, x, .014, on=fr)
+    for z0 in (1.22, 1.08, .94):
+        groove(t, z - z0 - ax * .12, .012, on=fr * t.soft(.34 - ax))
+    t.shade(.35, fr * t.soft(.34 - ax) * t.soft(1.36 - z), '#050912')
+    # limbs: one wide band and a joint line each
+    arm = 1 - t.soft(.66 - ax, .04)
+    p = np.stack([ax, y, z], 1)
+    a = (p - SH) @ unit(EL - SH); groove(t, a - .20, .013, on=arm * t.soft(z - 1.35)); groove(t, a - .44, .013, True, on=arm * t.soft(z - 1.22) * t.soft(p[:, 0] - .75))
+    b = (p - EL) @ unit(WR - EL); fo = arm * t.soft(1.42 - z) * t.soft(z - .72) * t.soft(.25 - y)
+    out = smoothstep(n[:, 0] * np.sign(x) * .8 + n[:, 2] * .5, .25, .45)
+    t.paint(t.ramp(n[:, 2], IVORY), fo * out * t.soft(b - .12) * t.soft(.42 - b)); groove(t, b - .12, .012, on=fo * out); groove(t, b - .27, .010, on=fo * out)
+    leg = t.soft(.86 - z) * t.soft(y - .02)
+    c_ = (p - KN) @ unit(AN - KN); groove(t, c_ - .06, .012, True, on=leg * t.soft(.72 - z) * t.soft(z - .3)); groove(t, c_ - .36, .012, on=leg)
+    for x0 in (.50, .58, .66):
+        groove(t, ax - x0 - .03, .010, on=t.soft(.16 - z) * t.soft(.42 - y))
 
 
-m.eyes((.092, -.712, 2.075), (.42, -1, .12), .066, 14)
-m.part('jaw', (0, -.58, 1.84), (0, -.62, 1.76), 'head', .6)
-g = pebble([(0, -.45, 1.79), (0, -.60, 1.765), (0, -.73, 1.775)], [(.125, .060), (.135, .062), (.095, .048)], 2.9, 24, 5)
-m.put(g, 'jaw', art=ceramic())
-m.link('neck', (0, -.21, 2.02), (0, -.85, .5), .185, 'chest', 'head', gap=.10)
+m.add(g.brush(hide))
+# shoulder shields: two thick shells
+for q in (1, -1):
+    f = A(q, 1, 1)
+    g = egg((.36, .37, .16), seg=30, rings=12, sq=2.5)
+    g.v[:, 2] -= .55 * (g.v[:, 0] ** 2 + g.v[:, 1] ** 2)
+    g.aim((SH + A(.13, -.02, .20)) * f, (q * .62, -.10, .78), (0, -1, 0))
 
-# shoulders: two white domes; the arms are light; the fists
-m.part('dome', (.60, .06, 1.72), (.80, .02, 1.74), 'chest', .7, mirror=True)
-m.put(egg((.255, .285, .27), (.80, .03, 1.72), 32, 18, 2.4), 'dome.L', True, ceramic(crackle=lambda t: smoothstep(t.z, .05, .22) * smoothstep(t.y, -.02, .1), extra=lambda t: (
-    t.paint(INK, t.soft(-t.y - .20 - t.z * .3)), t.paint(CYAN, t.soft(.011 - np.abs(t.y + .185 + t.z * .3))),
-    warn(t, t.y - .02, t.z - .05, .15, smoothstep(t.n[:, 0], .5, .75)))))
-m.link('dome', (.555, .08, 1.70), (1, -.1, .1), .20, 'chest', 'dome.L', gap=.075, mirror=True)
-F = A(.86, -1.22, .50)
-m.part('fist', (.86, -.80, .80), F, 'rig', 0, mirror=True)
-g = egg((.27, .30, .285), F, 34, 20, 3.0)
+    def pad(t):
+        steel(t); r = np.maximum(np.abs(t.x) / .36, np.abs(t.y) / .37) + 0 * t.x
+        r = (np.abs(t.x / .36) ** 2.5 + np.abs(t.y / .37) ** 2.5) ** .4
+        top = t.soft(t.z + .12)
+        t.paint(t.ramp(t.n[:, 2], STEEL), top); groove(t, (r - .74) * .36, .014, True, on=smoothstep(t.wz, 1.6, 1.8)); bolts(t, np.abs(t.x) - .22, np.abs(t.y) - .22, .020)
+    m.put(plain_(g), 'au.L' if q > 0 else 'au.R', art=pad)
+
+# ================================================================ the head: a high crest, a heavy brow, deep small lights, a broad muzzle
+HB = A(0, -.42, 1.98)
+HS = 1.24                                                                    # drawn at one size, built a quarter larger
+hs = lambda q: (*(HB + (A(*q[:3]) - HB) * HS), *(A(*q[3:]) * HS))
+hw = lambda t: (np.abs(t.wx) / HS, HB[1] + (t.wy - HB[1]) / HS, HB[2] + (t.wz - HB[2]) / HS)
+h = {'head': [[(0, -.36, 2.03, .235, .22), (0, -.58, 2.07, .225, .20)], [(0, -.10, 2.10, .17, .15), (0, -.30, 2.24, .13, .13), (0, -.48, 2.29, .115, .10), (0, -.66, 2.20, .13, .08)],
+              [(.19, -.70, 2.115, .070, .058), (0, -.79, 2.135, .085, .058), (-.19, -.70, 2.115, .070, .058)],
+              [(0, -.64, 1.95, .205, .13), (0, -.85, 1.915, .17, .115)], [(0, -.76, 2.06, .075, .05), (0, -.925, 1.985, .105, .055)]]}
+g = melted({k: [[hs(q) for q in p] for p in v] for k, v in h.items()}, .024, 3, 4600, .1)
 
 
-def fist(t):
-    for q in (-.125, 0, .125):                                              # four fingers, drawn as three deep grooves over the knuckles
-        d = np.abs(t.x - q)
-        e = t.soft(-t.y - .02) * t.soft(.20 - t.z)
-        t.paint('#04050a', t.soft(.012 - d) * e).raise_(-.013, t.soft(.016 - d, .008) * e)
-    t.paint(CYAN, t.soft(.008 - np.abs(t.y + .008)) * t.soft(.20 - np.abs(t.x)) * t.soft(t.n[:, 2] - .4))
-    circuit(t, t.x, t.y - .04, .05, .013, smoothstep(t.n[:, 2], .3, .6))
+def face(t):
+    (x, y, z), n = hw(t), t.n
+    steel(t)
+    w = np.interp(y, [-.80, -.60, -.30, .1], [.02, .055, .075, .11])
+    on_ = smoothstep(n[:, 2], .1, .3) * t.soft(z - 2.14)
+    t.paint(t.ramp(n[:, 2], IVORY), t.soft(w - x) * on_); t.paint('#050912', t.soft(.016 - np.abs(w - x)) * on_); t.paint(CYAN, t.soft(.006 - np.abs(w - x)) * on_)
+    t.paint('#04070e', t.soft(.054 - np.hypot((x - .105) * .8, (z - 2.045) * 1.25)) * t.soft(-y - .58))
+    t.paint('#04070e', t.soft(.024 - np.hypot(x - .046, z - 1.975)) * t.soft(-y - .88))
+    groove(t, np.hypot(x * .55, z - 1.83) - .200, .010, on=t.soft(-y - .5) * t.soft(2.03 - z)); groove(t, y + .50 - (z - 2) * .3, .011, on=t.soft(2.12 - z))
 
 
-m.put(g, 'fist.L', True, glass(extra=fist))
-m.part('cuff', (.86, -.80, .80), (.86, -.84, .62), 'fist.L', 0, mirror=True)
-g = pebble([(.86, -.90, .585), (.86, -.78, .69)], [(.215, .215), (.185, .185)], 2.5, 26, 4)
-m.put(g, 'cuff.L', True, ceramic(g.L, (1,), .17))
-arm0, arm1 = A(.83, -.22, 1.52), A(.86, -.68, .80)
-for i, (k, r) in enumerate(((.18, .150), (.50, .165), (.83, .180))):
-    p = arm0 + (arm1 - arm0) * k
-    m.link(f'arm{i}', p, arm1 - arm0, r, 'rig', None, gap=.05, mirror=True, veil=.0)
-for q, nm in ((1, 'fx_beamarm.L'), (-1, 'fx_beamarm.R')):                   # a soft column of light runs through the three rings
-    a, b = arm0 * A(q, 1, 1), arm1 * A(q, 1, 1)
-    m.bone(nm, a, a + unit(b - a) * .2, 'rig'); m.links[nm] = None
-    L = np.linalg.norm(b - a)
-    g = lathe([(.075 + .03 * np.sin(k * np.pi), k * L) for k in np.linspace(0, 1, 7)], 18, 1, 180)
-    g.f = [c for c in g.f if len(c) == 4]
-    g.paint(CYAN); g.col[:, 3] = .26
-    m.add(g.use('fx').aim(a, b - a), nm)
+m.put(plain_(g).brush(face), 'head')
+g = melted({'jaw': [[hs(q) for q in p] for p in ([(.07, -.56, 1.855, .125, .085), (.055, -.80, 1.805, .115, .070), (.04, -.86, 1.805, .10, .062)], [(-.07, -.56, 1.855, .125, .085), (-.055, -.80, 1.805, .115, .070), (-.04, -.86, 1.805, .10, .062)])]}, .026, 3, 1700)
 
-# short legs: a black thigh, a white foot that stays on the floor
-m.part('thigh', (.24, .30, .72), (.32, .26, .55), 'hips', .7, mirror=True)
-g = pebble([(.29, .30, .62), (.33, .24, .50), (.33, .24, .41)], [.135, .140, .105], 2.4, 22, 5)
-m.put(g, 'thigh.L', True, glass(g.L, (1,), .10))
-m.part('foot', (.33, .24, .28), (.33, .12, .10), 'rig', .6, mirror=True)
-g = pebble([(.33, .25, .19), (.33, .20, .115), (.33, .00, .10), (.33, -.14, .085)], [(.10, .10), (.135, .115), (.155, .10), (.115, .075)], 2.6, 24, 5)
-m.put(g, 'foot.L', True, ceramic(g.L, (0,), .095, extra=lambda t: t.paint(INK, t.soft(.030 - t.wz))))
-m.link('knee', (.33, .245, .285), (0, 0, 1), .125, 'thigh.L', 'foot.L', gap=.055, mirror=True)
 
-for i, q in enumerate((1, -1)):
-    m.halo(f'puff{i}', (q * .86, -1.62, .62), .42, c=CYAN, w=.12)
-    m.halo(f'hit{i}', (q * .42, -6.35, 1.35), .75, c=CYAN, disc=.28)
-m.halo('wave', (0, -6.2, 1.35), 1.35, c=CYAN, w=.05, a=.6)
-m.bubble((1.45, 1.75, 1.35), (0, -.35, 1.18), c='#8fe6ff')
+def chin(t):
+    x, y, z = hw(t)
+    steel(t, GUNMETAL); groove(t, x, .009, on=t.soft(-y - .7)); groove(t, y + .70 - x * .4, .009)
 
+
+m.put(plain_(g), 'jaw', art=chin)
+m.bone('fx_eye', hs((0, -.70, 2.05)), hs((0, -.80, 2.05)), 'head'); m.links['fx_eye'] = None
+for q in (1, -1):
+    g = egg((.050, .016, .016), seg=16, rings=8).rot(0, -14, 0).aim(hs((q * .105, -.765, 2.046)), (0, 0, 1), (q * .30, -.95, 0))
+    m.add(g.use(LIGHT).paint('#dffbff'), 'fx_eye')
+
+# ================================================================ the ends of the arms: an open coil with light inside; and the fists, two clean hammers
+FD = unit(FI - WR)
+for q, s in ((1, '.L'), (-1, '.R')):
+    f = A(q, 1, 1); d = FD * f
+    g = turned_on([(-.10, .16), (-.10, .245), (-.02, .275), (.14, .275), (.17, .255), (.17, .185), (.06, .165), (.06, 0)], WR * f, d, 40)
+    m.put(plain_(g), 'al' + s, art=lambda t: (steel(t, GUNMETAL), t.paint('#050912', t.soft(.013 - np.abs(((t.z + .02) / .053) % 1 - .5) * .053) * t.soft(.13 - t.z) * t.soft(t.z + .02) * t.soft(np.hypot(t.x, t.y) - .25)), t.paint(CYAN, t.soft(.21 - np.hypot(t.x, t.y)) * t.soft(t.z - .05))))
+K = 1.18
+
+
+def finger(t):
+    steel(t); L_ = 1.12 * K
+    top = t.soft(t.z - .10) * t.soft(.62 - t.z)
+    t.paint(t.ramp(t.n[:, 2] * .6 - t.n[:, 1] * .5, IVORY), t.soft(t.z - .27) * t.soft(.66 - t.z) * smoothstep(t.y, -.03, .02) * t.soft(.075 - np.abs(t.x)))
+    for z0 in (.24, .69):
+        groove(t, t.z - z0, .012)
+
+
+def slab_(t):
+    steel(t); groove(t, t.z - .16, .012); bolts(t, np.abs(t.x) - .27, t.z - .08, .022, smoothstep(t.n[:, 2], .3, .6))
+    t.paint(CYAN, t.soft(.012 - np.abs(t.z - .23)) * t.soft(np.abs(t.y) - .24))
+
+
+for q, s in ((1, '.L'), (-1, '.R')):
+    def at_(g):
+        g.v = g.v * K
+        return g.rot(16, 0, 0).move(*(FI * A(q, 1, 1)))
+    b = 'fist' + s
+    m.put(plain_(at_(pebble([(0, .34, .02), (0, .20, .03), (0, -.12, .03), (0, -.20, .02)], [(.26, .22), (.37, .29), (.37, .28), (.33, .24)], 4.2, 28, 4))), b, art=slab_)
+    for i in range(4):
+        x = (-.285 + .19 * i)
+        k = (1., 1.04, 1.02, .95)[i if q < 0 else 3 - i]
+        g = pebble([(x, .10, .235), (x, -.14, .275 * k), (x, -.34 * k, .19), (x, -.385 * k, -.02), (x, -.31 * k, -.215), (x, -.12, -.235)], [(.080, .070), (.091, .090), (.093, .096), (.092, .094), (.090, .086), (.080, .070)], 3.4, 18, 4)
+        m.put(plain_(at_(g)), b, art=finger)
+    g = pebble([(-q * .36, .16, -.02), (-q * .42, -.10, -.06), (-q * .33, -.36, -.20), (-q * .10, -.43, -.26)], [(.10, .10), (.105, .105), (.095, .090), (.078, .074)], 3.0, 18, 4)
+    m.put(plain_(at_(g)), b, art=lambda t: (steel(t, GUNMETAL), groove(t, t.z - .34, .012)))
+    g = turned_on([(-.06, .10), (-.06, .235), (.05, .245), (.09, .22), (.09, .15), (.04, .14), (.04, 0)], (0, .36, .02), (0, 1, 0), 36)
+    m.put(plain_(at_(g)), b, art=lambda t: (steel(t, GUNMETAL), t.paint(CYAN, t.soft(.17 - np.hypot(t.x, t.y)) * t.soft(t.z - .03))))
+    back = A(0, .36, .02) * K
+    c, s_ = np.cos(np.radians(16)), np.sin(np.radians(16))
+    back = A(0, back[1] * c - back[2] * s_, back[1] * s_ + back[2] * c)
+    strand(m, 'f' + 'LR'[q < 0], (WR + FD * .06) * A(q, 1, 1), FI * A(q, 1, 1) + back, 'al' + s, b, r=.155, waist=.6)
+
+# ================================================================ where the hammers come down
+for n_, at, r, w, d in (('hit0', (0, -R3, .10), 1.25, .10, .30), ('hit1', (0, -R3, .08), 2.1, .06, 0)):
+    m.halo(n_, at, r, d=(0, 0, 1), c=CYAN, w=w, disc=d)
+m.halo('drum', (0, -1.0, 1.62), .8, c=CYAN, w=.07)
+m.bubble((1.75, 1.85, 1.55), (0, -.10, 1.30))
 m.stance({'rig': dict(loc=(0, 0, 0))})
-ARMS = [f'fx_arm{i}' for i in range(3)]
-
-
-def reach(q, d):
-    """The fist of one side goes by d; its three rings spread along the way, the column of light stretches."""
-    s, d = '.L' if q > 0 else '.R', A(*d) * A(q, 1, 1)
-    a, b = arm0 * A(q, 1, 1), arm1 * A(q, 1, 1)
-    out = {'fist' + s: dict(loc=tuple(d))}
-    for i, k in enumerate((.18, .50, .83)):
-        out[f'fx_arm{i}{s}'] = dict(loc=tuple(d * k), scale=1.)
-    v, w = b - a, b + d - a
-    k = np.linalg.norm(w) / np.linalg.norm(v)
-    e = Vector(v).rotation_difference(Vector(w)).to_euler('XYZ')
-    out['fx_beamarm' + s] = dict(rot=tuple(np.degrees(e)), scale=(max(1 / k ** .5, .35), k, max(1 / k ** .5, .35)))
-    return out
-
-
-both_ = lambda d: {**reach(1, d), **reach(-1, d)}
-m.play('idle', 96, {24: add_pose({'chest': dict(loc=(0, 0, .025), rot=(-1, 0, 2)), 'head': (0, 0, 12), 'dome.L': dict(loc=(.02, 0, .02)), 'dome.R': dict(loc=(-.02, 0, .02))}, reach(1, (0, 0, .07)), reach(-1, (0, 0, -.02))),
-                    48: add_pose({'chest': dict(loc=(0, 0, -.015)), 'head': (3, 0, 10)}, reach(1, (0, -.03, 0)), reach(-1, (0, 0, .05))),
-                    72: add_pose({'chest': dict(loc=(0, 0, .025), rot=(-1, 0, -2)), 'head': (0, 0, -12), 'dome.L': dict(loc=(.02, 0, .02)), 'dome.R': dict(loc=(-.02, 0, .02))}, reach(1, (0, 0, -.01)), reach(-1, (0, 0, .07)))},
-       loop=True, light={24: 1.06, 48: .95, 72: 1.06})
-wind = add_pose({'rig': dict(loc=(0, .18, 0)), 'chest': dict(rot=(-16, 0, 0), loc=(0, .10, -.04)), 'head': (12, 0, 0)}, m.burst(-.04, ('dome', 'head', 'hips'), 1.))
-out_ = add_pose({'chest': dict(rot=(20, 0, 0), loc=(0, -.24, -.08)), 'head': dict(rot=(-14, 0, 0), loc=(0, -.10, 0)), 'jaw': (14, 0, 0)}, m.burst(.10, ('dome', 'brow')))
+B = lambda z=0, y=0, hip=0, ch=0, hd=0, jaw=0, au=0, al=0, fist=(0, 0, 0), fr=0, sp=0, hz=0: {'hips': dict(loc=(0, y, z), rot=(hip, 0, 0)), 'chest': (ch, 0, 0), 'head': (hd, 0, hz), 'jaw': (jaw, 0, 0), 'au.L': (au, -sp, 0), 'au.R': (au, sp, 0), 'al.L': (al, 0, 0), 'al.R': (al, 0, 0),
+    'fist.L': dict(loc=fist, rot=(fr, 0, 0)), 'fist.R': dict(loc=(-fist[0], *fist[1:]), rot=(fr, 0, 0))}
+m.play('idle', 110, {28: add_pose(B(-.02, 0, 0, .8, -1, 0, hz=5), {'fist.L': dict(loc=(0, 0, .07)), 'fist.R': dict(loc=(0, 0, -.03))}), 55: B(-.045, 0, 0, 1.6, -1, 0, fist=(0, 0, .02)), 82: add_pose(B(-.02, 0, 0, .8, -1, 0, hz=-5), {'fist.L': dict(loc=(0, 0, -.03)), 'fist.R': dict(loc=(0, 0, .07))})}, loop=True, light={28: 1.12, 55: .92, 82: 1.12})
+Y = -(R3 - 1.42)
 m.play('attack', 78, {
-    14: add_pose(wind, both_((.10, 1.05, .55))), 20: add_pose(wind, both_((.12, 1.15, .60))),
-    27: add_pose(out_, reach(1, (-.42, -4.75, .85)), reach(-1, (.05, -.4, .35))),
-    31: add_pose(out_, reach(1, (-.42, -4.60, .85)), reach(-1, (-.42, -4.75, .85))),
-    38: add_pose({'chest': dict(rot=(14, 0, 0), loc=(0, -.18, -.06)), 'head': (-10, 0, 0)}, reach(1, (-.2, -3.0, 1.2)), reach(-1, (-.42, -4.5, .9))),
-    52: add_pose({'chest': dict(rot=(2, 0, 0), loc=(0, 0, .02))}, reach(1, (0, -.10, .16)), reach(-1, (.05, -1.4, .7))),
-    60: add_pose({'chest': dict(rot=(-5, 0, 0), loc=(0, .05, .02))}, m.burst(-.02, ('dome', 'head'), 1.), reach(1, (0, .16, -.02)), reach(-1, (0, -.06, .10))),
-    68: both_((0, .05, 0)),
-}, fxk={'puff0': {20: 0, 25: 1.1, 33: 0}, 'puff1': {24: 0, 29: 1.1, 37: 0}, 'hit0': {25: 0, 30: 1, 38: 1.2, 45: 0}, 'hit1': {29: 0, 34: 1, 42: 1.2, 49: 0}, 'wave': {29: 0, 38: 1, 47: 1.15, 54: 0}}, hit=27)
-wall = both_((-.42, .02, .72))                                              # both fists before the breast, side by side: a door
-m.guard(60, extra=add_pose(wall, {'chest': dict(rot=(8, 0, 0), loc=(0, .06, -.10)), 'head': dict(rot=(6, 0, 0), loc=(0, .04, -.06))}))
-m.weight['fist.L'] = m.weight['fist.R'] = .8
-m.rise(60, 5)
+    12: B(-.10, .10, 4, 5, -6, 2, 14, -10, (0, .30, -.05)),
+    22: B(.12, .16, -24, -14, 14, 16, -96, -30, (-.10, .75, 2.25), -40),
+    26: B(.14, .14, -26, -16, 16, 18, -104, -30, (-.14, .80, 2.35), -46),
+    31: B(-.14, -.30, 12, 10, -14, 20, -38, -34, (-.58, Y, .09), 34),
+    33: B(-.17, -.32, 14, 11, -15, 18, -34, -34, (-.58, Y, .15), 30),
+    44: B(-.15, -.30, 12, 10, -14, 12, -34, -34, (-.58, Y, .11), 32),
+    58: B(-.04, -.08, 2, 2, -2, 2, -16, -12, (-.08, -.45, .16), 4)},
+    fxk={'hit0': {30: 0, 34: 1, 42: 1.15, 52: 0}, 'hit1': {31: 0, 40: 1, 50: 1.2, 57: 0}}, light={12: 1.3, 26: 1.7, 31: .8, 44: .9, 58: 1.2}, hit=31)
+G = add_pose(B(-.16, .10, 4, 5, 6, 0, -34, -30), {'fist.L': dict(loc=(-.62, .42, .60), rot=(-8, 0, 0)), 'fist.R': dict(loc=(.60, .24, 1.14), rot=(-8, 0, 0))})
+m.play('defend', 66, {10: G, 43: G}, fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), light={10: 1.3, 43: 1.3})
+up = lambda z: {'rig': dict(loc=(0, 0, z))}
+m.play('summon', 84, {0: add_pose(B(0, 0, 0, 0, 0, 0, fist=(0, 0, 6)), up(7.5)), 11: add_pose(B(fist=(0, 0, 0), fr=0), up(5.2)), 14: add_pose(B(fist=(0, 0, .10)), up(4)), 17: add_pose(B(), up(2.8)), 24: add_pose(B(.0), up(0)), 28: add_pose(B(-.30, 0, 6, 8, 6), up(0)), 38: B(.05, 0, -14, -12, 6, 18, -30, -30, (0, .3, 1.1), -20),
+    43: B(.05, 0, -14, -12, 6, 20, -30, -34, (-.66, .68, 1.0), -20), 48: B(.05, 0, -14, -12, 6, 20, -30, -30, (0, .3, 1.15), -20), 53: B(.05, 0, -14, -12, 6, 22, -30, -34, (-.66, .68, 1.0), -20), 60: B(.03, 0, -10, -8, 4, 16, -24, -20, (0, .05, .9), -14)},
+    ik={k: {0: 0., 20: 0., 24: 1.} for k in ('ft.L', 'ft.R')}, light={0: 0, 26: 0, 34: 1.4}, fxk={'drum': {42: 0, 45: 1, 49: 0, 52: 0, 55: 1.1, 60: 0}})
+lie = B(-.42, -.05, 10, 20, 24, 8, 14, -22, (0, -.02, -.03), 0)
+m.play('defeat', 50, {0: {}, 8: B(.03, .05, -5, -5, -10, 14, -8, 0, (0, 0, .15)), 15: B(-.05, 0, 0, 4, 6, 6, 0, -6, (0, 0, -.03)), 18: B(-.10, 0, 2, 7, 10, 6, 4, -8, (0, 0, -.06)), 21: B(-.18, 0, 4, 10, 12, 6, 6, -10, (0, 0, -.03)), 30: lie, 34: add_pose(lie, {'hips': dict(loc=(0, 0, .03))}), 38: lie, 50: lie}, light={7: 1.3, 11: .4, 13: 0, 50: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='idle', frame=24, yaw=32, pitch=12, zoom=1.15))
+    m.finish(ao=.3, card=dict(clip='idle', frame=28, yaw=50, pitch=2, zoom=1.06, fov=40, shift=(-.06, .02)))
