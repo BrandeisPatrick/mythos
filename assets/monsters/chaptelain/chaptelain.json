@@ -1,0 +1,60 @@
+{
+  "slug": "chaptelain",
+  "name": "Chaptelain, Knight of the Opening Page",
+  "deck": "Magician",
+  "attribute": "LIGHT",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.6,
+  "role": "small",
+  "accent": "#ffe08e",
+  "lore": "He dies in the third chapter, and he has read ahead. Every reader is therefore asked, with great courtesy and a lowered lance, to stay a little longer with the second.",
+  "model": "chaptelain.glb",
+  "art": "chaptelain_art.png",
+  "tris": 9492,
+  "bones": 24,
+  "size": [
+    1.45,
+    2.57,
+    1.98
+  ],
+  "min": [
+    -0.72,
+    -1.71,
+    0.0
+  ],
+  "max": [
+    0.73,
+    0.86,
+    1.98
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": [
+    "332 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
+}

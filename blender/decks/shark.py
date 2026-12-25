@@ -483,7 +483,9 @@ class Shark(Monster):
         ch = b - a
         N = np.cross(spanv, ch)
         N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
-        N = np.where((N @ N[n // 2])[:, None] < 0, -N, N)
+        for i in range(1, n):       # the same side all along, also when the fin is twisted
+            if N[i] @ N[i - 1] < 0:
+                N[i] = -N[i]
         for _ in range(3):
             N[1:-1] = (N[:-2] + 2 * N[1:-1] + N[2:]) / 4
         N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
@@ -560,34 +562,38 @@ class Shark(Monster):
         def tr(k, f):
             fs = [q[0] for q in k]
             return tuple(float(pchip(fs, [np.atleast_1d(q[1])[c] for q in k], f)) for c in range(len(np.atleast_1d(k[0][1]))))
-        R_ = s_.get('rear', 30)
+        R_ = s_.get('rear', 15)
         if rear is None:
             H = kw.get('hit')
             rear = [(0, 1), (H * .45, .75), (H - 4, .35), (H, 0), (H + 9, .1), (L * .86, .95), (L, 1)] if H else [(0, 0), (L * .5, 0), (L * .9, 1), (L, 1)] if name == 'summon' else [(0, 1), (12, .55), (L - 14, .55), (L, 1)] if name == 'defend' else [(0, 1), (L, 1)]
         for f in fr:
             g = tr(gain, f)[0] if gain else 1.
-            up = tr(rear, f)[0] * R_
+            share = tr(rear, f)[0]
+            up, turn = share * R_, s_['curve'] * (.35 + .65 * share)       # it rests in a tight turn, like a swimmer at the wall, and straightens for the strike
             ph = 2 * math.pi * cycles * f / L
             P = {}
             wave = lambda lag, a, still=0.: a * g * amp * math.sin(ph - lag) + still
-            P['head'] = [A(0, 0, wave(-1.3, s_['yaw'], -s_['curve'] * .5)), A(0, 0, 0), None]
-            P['neck'] = [A(0, 0, wave(-.9, s_['yaw'] * .7, -s_['curve'] * .35)), A(0, 0, 0), None]
-            P['chest'] = [A(0, 0, wave(-.4, s_['yaw'] * .4, -s_['curve'] * .15)), A(0, 0, 0), None]
+            P['head'] = [A(0, 0, wave(-1.3, s_['yaw'], -turn * .5)), A(0, 0, 0), None]
+            P['neck'] = [A(0, 0, wave(-.9, s_['yaw'] * .7, -turn * .35)), A(0, 0, 0), None]
+            P['chest'] = [A(0, 0, wave(-.4, s_['yaw'] * .4, -turn * .15)), A(0, 0, 0), None]
             P['body'] = [A(1.5 * math.sin(ph + .6), 2.5 * math.sin(ph + .3), 0) * g, A(.02 * math.sin(ph) * amp, 0, bob * math.sin(ph + 1)), None]
             for i, b in enumerate(s.tail):
                 k = (i + 1) / n
-                P[b] = [A(s_.get('droop', 0) * k, 0, wave(.5 + i * s_.get('lag', .62), s_['tail'] * (.35 + .65 * k), s_['curve'] * (1 - .35 * k) * (1 if i < n - 1 else -.8))), A(0, 0, 0), None]
+                P[b] = [A(s_.get('droop', 0) * k, 0, wave(.5 + i * s_.get('lag', .62), s_['tail'] * (.35 + .65 * k), turn * (1 - .25 * k) * (1 if i < n - 1 else .3))), A(0, 0, 0), None]
             for side, q in (('.L', 1), ('.R', -1)):
                 for b, a in s_.get('fins', {}).items():
                     if b + side in s.bones:
-                        P[b + side] = [A(0, q * scull * a * math.sin(ph + .8 * q), 0), A(0, 0, 0), None]
+                        P[b + side] = [A(0, q * scull * a * math.sin(ph + .8 * q) - q * (12 * share if b == 'pec1' else 0), 0), A(0, 0, 0), None]
             for b, lag, a in s_.get('soft', ()):
-                P[b] = [A(0, 0, wave(lag, a)), A(0, 0, 0), None]
+                P[b] = [A(0, 0, wave(lag, a)) + (P[b][0] if b in P else 0), A(0, 0, 0), None]
             for i, b in enumerate(s.fore):
                 P[b] = [A(0, 0, wave(-1.6 - .4 * i, s_['yaw'] * .6)), A(0, 0, 0), None]
             for b, k in (('body', -.62), ('chest', -.20), ('neck', -.10), ('head', -.08)):
                 P[b][0] = P[b][0] + A(k * up, 0, 0)
-            P['body'][1] = P['body'][1] + A(0, .10, s_.get('lift', .30)) * up / 30
+            P['body'][1] = P['body'][1] + A(0, .05, s_.get('lift', .15)) * share
+            P['body'][0] = P['body'][0] + A(0, 0, turn * .85)
+            for b, r in s_.get('lay', {}).items():
+                P[b] = [A(*r) * share + (P[b][0] if b in P else 0), A(0, 0, 0), None]
             for i, b in enumerate(s.tail):          # the tail comes back to the level and swings up at its end
                 P[b][0] = P[b][0] + A(up * .95 / n * (1.5 - i / n), 0, 0)
             P['jaw'] = [A(s_.get('gape', 12) + 2.5 * math.sin(ph) * g, 0, 0), A(0, 0, 0), None]

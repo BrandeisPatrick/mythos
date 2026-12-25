@@ -1,0 +1,58 @@
+{
+  "slug": "catafalco",
+  "name": "Catafalco, Porter of the Narrow Trunks",
+  "deck": "Undead",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1300,
+  "defense": 2100,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "One trunk a guest, one guest a trunk. He carries it to the door, he knocks, and he does not wait for a tip.",
+  "model": "catafalco.glb",
+  "art": "catafalco_art.png",
+  "tris": 17365,
+  "bones": 38,
+  "size": [
+    1.08,
+    1.12,
+    2.36
+  ],
+  "min": [
+    -0.47,
+    -0.3,
+    0.0
+  ],
+  "max": [
+    0.61,
+    0.82,
+    2.36
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.9,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -12,7 +12,7 @@ hull = Hull([(-1.72, 1.20, .10, .022, .020, 2.6), (-1.45, 1.175, .165, .042, .03
 m = Shark('gobrilith', 'Gobrilith, Catapult of the Dark Slope', hull, [-.56, -.24, .08, .42, .76, 1.08, 1.45], jaw=dict(y0=-1.12, y1=-.74, w=.165, fade=.6), fore=(-1.12,),
           type='Goblin Shark', level=4, atk=1600, defense=1500, accent='#ff6a3a', range='melee', reach=3.6,
           lore='Fishermen measured how near one may come to it. The figure has been corrected twice, both times by their widows.')
-m.style = dict(yaw=5, tail=11, curve=15, droop=-2.5, lag=.6, gape=17, fins=dict(pec1=1.2, pec2=1.6))
+m.style = dict(yaw=5, tail=11, curve=41, droop=-2.5, lag=.6, gape=17, fins=dict(pec1=1.2, pec2=1.6))
 
 
 LIGHTS = [(-.12, -.62, .026), (.13, -.50, .017), (.20, -.72, .012), (-.20, .08, .020), (-.05, .30, .012), (.17, .22, .028), (.10, .52, .015), (-.12, .62, .022), (.03, .82, .012), (.07, 1.02, .018), (-.05, 1.16, .010)]
