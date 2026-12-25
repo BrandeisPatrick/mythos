@@ -1,0 +1,58 @@
+{
+  "slug": "loamund",
+  "name": "Loamund, Gardener of the Last Row",
+  "deck": "Undead",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Warrior",
+  "level": 6,
+  "atk": 2400,
+  "defense": 2000,
+  "accent": "#3f9ea6",
+  "range": "melee",
+  "reach": 3.7,
+  "lore": "He plants them in October, feet first, and covers them against the frost. By spring most of them have come up again.",
+  "model": "loamund.glb",
+  "art": "loamund_art.png",
+  "tris": 23939,
+  "bones": 66,
+  "size": [
+    1.82,
+    1.85,
+    2.94
+  ],
+  "min": [
+    -0.8,
+    -0.74,
+    -0.04
+  ],
+  "max": [
+    1.02,
+    1.11,
+    2.9
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
