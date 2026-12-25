@@ -28,6 +28,6 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 | medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
 | medium | `umbrelace` | shadow puppet: a dragon of pierced hide, lit from behind | flat, long, flames along the back | 6, 2400 / 1800 | draws its shadow over a monster |
 | boss | `kernelith` | nutcracker: a gate house with a jaw | square tower, battlements, a mouth like a portcullis | 7, 2500 / 3000 | stands in the way and cracks what comes |
-| boss | `maestrigon` | the player himself: gloves, mask and mantle, nobody inside | crown and collar, two giant hands, a lit stage | 8, 3000 / 2500 | moves the rival's monsters |
+| boss | `maestrigon` | the player himself: gloves, mask and mantle, nobody inside | crown and collar, two giant hands, a lit stage, and a cross above him too | 8, 3000 / 2500 | moves the rival's monsters |
 
 All eight are new and replace no older monster. All of them side by side: `puppet.webp`. The two small dolls beside Matronyx hang on no string on purpose; her story says so.

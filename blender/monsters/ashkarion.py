@@ -1201,14 +1201,17 @@ m.play('summon', L_, {0: CURL, 14: CURL, OPN - 4: STIR, OPN - 1: STIR, OPN + 7: 
             {0: ('egg', 0), OPN - 4: ('egg', 0), OPN: ('egg', .10), OPN + 9: ('back', .30), OPN + 19: ('back', .22), L_ - 4: ('back', 0)}, .5), step=1)
 
 
+SHEETS = ('fx_cut', 'fx_gus', 'fx_sta', 'fx_sea', 'fx_wav')              # sheets of light live from their gradient: they keep every point
+
+
 def thin(total):
     """Dense tailored parts give up triangles until the whole keeps to its budget: first the hide and the small gold, hardly the large calm
     plates; the skin of the wings and the effects stay as they are."""
     m._dress(); [f._dress() for f in m._forms]
     n = np.array([sum(len(q) - 2 for q in g.f) for g in m.parts], float)
-    w = np.array([1.0 if g.mat in ('cloth', 'fx') or k < (170 if g.mat == 'metal' else 90) else
+    w = np.array([1.0 if g.mat == 'cloth' or list(g.w[1])[0][:6] in SHEETS or k < (170 if g.mat == 'metal' else 90) else
                   dict(skin=.62, metal=.72, glow=.95).get(g.mat.split(':')[0], 1.75 if k > 800 else 1.10) for g, k in zip(m.parts, n)])
-    fix = np.array([g.mat in ('cloth', 'fx') or k < (170 if g.mat == 'metal' else 90) for g, k in zip(m.parts, n)])
+    fix = np.array([g.mat == 'cloth' or list(g.w[1])[0][:6] in SHEETS or k < (170 if g.mat == 'metal' else 90) for g, k in zip(m.parts, n)])
     lo_, hi_ = .05, 1.5
     for _ in range(40):                                                   # the one factor that brings the sum to the budget
         r = (lo_ + hi_) / 2; t = (n * np.where(fix, 1, np.minimum(1, r * w))).sum()
@@ -1240,7 +1243,7 @@ if __name__ == '__main__':
         c_ = Counter()
         for g in m.parts:
             c_[g.mat.split(':')[0], list(g.w[1])[0]] += sum(len(f) - 2 for f in g.f)
-        thin(116200)
+        thin(67000)
         print(sum(sum(len(f) - 2 for f in g.f) for g in m.parts), sum(c_.values()), c_.most_common(40), len(m.bones)); sys.exit()
     if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
         clip, *fr = [a for a in sys.argv[2:] if a[:2] != '--'] or ['idle']
@@ -1254,7 +1257,7 @@ if __name__ == '__main__':
             yw = next((float(a[6:]) for a in sys.argv if a.startswith('--yaw=')), 40)
             v = [((A(0, 0 if clip != 'attack' else -1.2, 1.9), 6.6 if clip == 'attack' else 5.4), yw, 10)] * len(fr)
         if '--thin' in sys.argv:
-            thin(116200)
+            thin(67000)
         m.preview(sys.argv[1], v, clip or None, [int(x) for x in fr] if len(fr) > 1 else int(fr[0]) if fr else 0, size=size, spp=4)
         from PIL import Image
         a = Image.open(sys.argv[1]); k = a.width // a.height
@@ -1264,5 +1267,5 @@ if __name__ == '__main__':
                 o.paste(a.crop((i * a.height, 0, (i + 1) * a.height, a.height)), (i % 4 * a.height, i // 4 * a.height))
             o.save(sys.argv[1])
     else:
-        thin(116200)
+        thin(67000)
         m.finish(card=CARD, ao_tint='#4a1a14', ao=0 if DRAFT else .42, soft=1)

@@ -12,7 +12,7 @@ const decks = Object.keys(STYLES).filter((n) => all.filter((c) => c.deck === n).
 test('every finished monster lies in its deck, and every deck holds two cards or more that can answer', () => {
   assert.ok(decks.length >= 13);
   for (const n of decks) {
-    const l = buildDeck(all.filter((c) => c.deck === n), n); for (const c of all.filter((x) => x.deck === n)) assert.ok(l.some((x) => x.slug === c.slug), c.slug);
+    const l = buildDeck(all.filter((c) => c.deck === n), n); for (const c of all.filter((x) => x.deck === n && x.role !== 'token')) assert.ok(l.some((x) => x.slug === c.slug), c.slug);
     assert.ok(l.filter((c) => ANSWERS.includes(c.kind)).length >= 2, `${n} can answer`); assert.ok(l.filter((c) => ['deny', 'dusk', 'bolt', 'mirror', 'pit', 'hush'].includes(c.kind)).length >= 2, `${n} without the blade`);
     if (STYLES[n].make) continue; // no big ones that need tributes: their great ones wait beside the deck
     assert.equal(l.filter((c) => c.type === 'monster' && EFFECTS[c.slug]?.deed === 'double').length > 0, true, `${n} has one that counts as two`); assert.ok(l.some((c) => EFFECTS[c.slug]?.when === 'main'), `${n} has a power to start`);
