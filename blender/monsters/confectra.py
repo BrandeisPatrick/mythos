@@ -36,47 +36,25 @@ m.bone('fx_ward', (0, -1.75, 1.9), (0, -1.75, 2.5), 'root')
 WAY = [*TIPS_, *[tuple(q) for q in coil[2::4]], *NECK[1:], tuple(HEAD + (0, .10, 0))]
 g_ = np.linspace(0, 1, len(WAY))
 RAD = np.interp(g_, [0, .06, .16, .45, .72, .84, .93, 1], [.05, .11, .22, .37, .42, .38, .33, .30])
-body = tube(WAY, RAD, 36, 9, sharp=180)
-N_SC = 8                                                                   # puffs round the body; their rows stand closer where she is thin
-_z, _r = body.p0[:, 2], np.hypot(body.p0[:, 0], body.p0[:, 1])
-_o = np.argsort(_z)
-_g = np.linspace(_z.min(), _z.max(), 400)
-_R = np.interp(_g, _z[_o], np.maximum(_r[_o], .05))
-_W = np.concatenate([[0], np.cumsum(np.diff(_g) / ((_R[1:] + _R[:-1]) / 2 * 2 * np.pi / N_SC * .88))])
-
-
-def puff(x, y, z):
-    """-> how far from the middle of the nearest puff (0 .. about .6), and a number for its row."""
-    u, v = np.arctan2(y, x) / (2 * np.pi) * N_SC, np.interp(z, _g, _W)
-    best, row = np.full(len(u), 9.), np.zeros(len(u))
-    for k in (0, 1):
-        r_ = np.floor(v) + k
-        a_ = u - (r_ % 2) * .5
-        d = np.hypot(a_ - np.round(a_), (v - r_) * .88)
-        row = np.where(d < best, r_, row)
-        best = np.minimum(best, d)
-    return best, row
-
-
-_d, _ = puff(*body.p0.T)
-_nm = body.normals()
-body.v = body.v + _nm * (np.sqrt(np.clip(1 - (_d / .60) ** 2, 0, 1)) * .30 * np.maximum(_r, .03) - .10 * _r)[:, None]
+body = tube(WAY, RAD, 26, 5, sharp=180)
+N_SC, SZ = 9, .28
 
 
 def scales_(t):
-    """A croquembouche that is a snake: rows of choux, baked gold, their heads dipped in caramel; pink glaze has run along the back."""
+    """Choux as scales: baked crust, dipped at the free end in caramel that shines."""
     ny = smoothstep(t.wz, 1.35, 2.0)
     back = t.n[:, 2] * (1 - ny) + t.n[:, 1] * ny
-    d, row = puff(t.x, t.y, t.z)
-    t.paint(t.ramp(d, [(0, '#f0b858'), (.22, '#d08a34'), (.40, '#8a4418'), (.56, '#3a1210')]))
-    c = t.soft((.30 + .03 * np.sin(row * 7) - d) * .3, .006)                                   # the dipped head of each puff
-    t.shade(.35, t.soft((.35 + .03 * np.sin(row * 7) - d) * .3, .012) * (1 - c), '#3a1210')
-    t.paint(t.ramp(d, [(0, '#ffd070'), (.14, '#f09a28'), (.30, '#b8560e')]), c).raise_(.008, c)
-    t.light(.55, t.soft((.09 - np.abs(d - .10)) * .2, .006) * c * smoothstep(back, .1, .8), '#fff4d0')
-    w = t.soft(back - .66 - .30 * smoothstep(d, .1, .55) + .05 * np.sin(row * 5), .03) * smoothstep(t.z, .5, 1.3)
-    t.paint(t.ramp(back - d * .4, [(.35, DEEP), (.62, PINK), (.95, '#ffd3e6')]), w).raise_(.010, w)
-    t.shade(.72, smoothstep(d, .42, .60), '#2c0810')
-    t.paint(t.ramp(t.wz, [(0, '#3a1210'), (1, '#6a2a1a')]), .30 * smoothstep(t.wz, .5, .0)).shade(.45, t.hollow, '#2c0810').shade(.45, smoothstep(-back, .1, .9), '#2c0810')
+    a = np.arctan2(t.y, t.x)
+    h, sh, q = t.scales(a / (2 * np.pi) * N_SC * SZ, t.z, SZ, 1.25, 4)
+    t.paint(t.ramp(t.wz, [(.0, '#3a1210'), (.9, '#6a2a1a'), (3.2, '#96482a')]))
+    t.paint(t.ramp(h, [(.30, '#5a2014'), (.55, '#a85a26'), (.80, '#dc9238'), (1, '#ffcf72')]), .62 + .25 * smoothstep(t.wz, .4, 2.5))
+    t.raise_(.016, h).shade(.72, sh, '#2c0810')
+    t.light(.35, smoothstep(h, .86, .98) * smoothstep(back, .2, .8), '#fff0c0')
+    r = t.soft(back - .80, .03) * smoothstep(t.z, .4, 1.2)                              # pink glaze runs along the ridge of the back
+    w = t.soft(back - .80 + .10 * np.sin(t.z * 9), .03) * smoothstep(t.z, .4, 1.2)
+    t.shade(.5, t.soft(back - .72 + .10 * np.sin(t.z * 9), .05) * (1 - w), '#2c0810')
+    t.paint(t.ramp(back, [(.72, DEEP), (.86, PINK), (1, '#ffc6de')]), w).raise_(.012, w)
+    t.shade(.60, t.hollow, '#2c0810').shade(.45, smoothstep(-back, .1, .9), '#2c0810')
 
 
 m.add(icing(body, scales_), bones=['hips', 'tip', 'coil2', *neck], power=6)
@@ -129,8 +107,8 @@ m.add(icing(sk.copy(), face_).move(*HEAD), 'head')
 jw = skull([(.18, .24, -.02, -.10, -.18, 5, 2), (-.05, .30, -.02, -.10, -.21, 6, 2.2), (-.34, .25, -.02, -.07, -.16, 6, 2.2), (-.62, .175, -.02, -.06, -.13, 6, 2.2), (-.82, .13, -.02, -.055, -.12, 5, 2), (-.94, .07, -.02, -.05, -.10, 3, 2)])
 m.add(dough(jw, chin_).move(*(HEAD + (0, 0, -.045))), 'jaw')
 arch = lambda w, y0, z: [(w * a, y0 + b, z) for a, b in ((1.0, .0), (.98, -.16), (.80, -.40), (.58, -.64), (.44, -.82), (.22, -.92), (0, -.95), (-.22, -.92), (-.44, -.82), (-.58, -.64), (-.80, -.40), (-.98, -.16), (-1.0, .0))]
-m.add(fangs([H(*p) for p in arch(.31, -.04, -.04)], 13, lambda k: .12 + .06 * math.exp(-((abs(k - .5) - .3) / .08) ** 2), .055, True, (0, .18, 0)), 'head')
-m.add(fangs([H(*p) for p in arch(.265, -.04, -.065)], 11, lambda k: .12 + .06 * math.exp(-((abs(k - .5) - .15) / .05) ** 2), .05, False, (0, .10, 0)), 'jaw')
+m.add(fangs([H(*p) for p in arch(.31, -.04, -.04)], 17, lambda k: .085 + .05 * math.exp(-((abs(k - .5) - .3) / .08) ** 2), .055, True, (0, .18, 0)), 'head')
+m.add(fangs([H(*p) for p in arch(.265, -.04, -.065)], 15, lambda k: .08 + .05 * math.exp(-((abs(k - .5) - .15) / .05) ** 2), .05, False, (0, .10, 0)), 'jaw')
 m.add(horn([H(.135, -.70, .02), H(.150, -.74, -.16), H(.140, -.70, -.34), H(.12, -.60, -.50)], [.055, .052, .034, 0], (.99,), low='#d9a868', tip='#fffaf0', gold='#fffaf0', mid=('#fff0d4', '#fff6e4')), 'head', mirror=True)
 fc = (.80, -.60, .14)
 slits(m, 'head', sk.copy().move(*HEAD), H(.26, -.36, .11), fc, .135, -16, .42)
@@ -151,7 +129,7 @@ def sign(t, d):
 
 
 sh = [(-.28, .22), (0, .34), (.28, .22), (.26, -.14), (0, -.50), (-.26, -.14)]
-m.add(shell(sh, .05, .07, .032, sign).rot(0, 0, 180).rot(24).move(0, .95, 2.78), neck[2])
+m.add(shell(sh, .05, .07, .032, sign).rot(0, 0, 180).rot(24).move(0, .80, 2.76), neck[2])
 
 # ---- effects: a drop of hot caramel
 drop = tube([(0, 1.0, .10), (0, .5, .05), (0, .12, 0), (0, -.14, 0), (0, -.26, 0)], [0, .09, .20, .19, .05], 16, 4)
@@ -188,4 +166,4 @@ wide = {'coil2': (0, 0, -8), 'neck1': (-4, 0, 0), 'neck2': (-6, 0, 0), 'neck3': 
 m.clip('summon', 66, {0: curl, 12: curl, 32: wide, 46: less(wide, .85)}, wave=[dict(bones=neck, axis='y', amp=4, cycles=1, lag=.1)])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=-5, zoom=1.38, fov=40, shift=(0, .03)))
+    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=-5, zoom=1.12, fov=40, shift=(0, 0)))
