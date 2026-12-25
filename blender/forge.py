@@ -1470,6 +1470,33 @@ class Monster:
         for g in s.parts:
             if g.fx and not all(b.startswith('fx') for b in g.w[1]):
                 warn.append(f'fx part on bone {g.w[1]}: it will be visible all the time')
+        # Loose pieces: every one costs triangles, cuts the texture up and gets an outline of its own.
+        me = body.data
+        up = list(range(len(me.vertices)))
+        def top(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+        for e in me.edges:
+            i, j = top(e.vertices[0]), top(e.vertices[1])
+            if i != j:
+                up[i] = j
+        pieces, most = sum(top(i) == i for i in range(len(up))), 120 if s.info.get('level', 1) >= 7 else 80
+        line = f'  loose pieces {pieces} (at most {most})'
+        if me.uv_layers:
+            uv = np.empty(len(me.loops) * 2)
+            me.uv_layers[0].data.foreach_get('uv', uv)
+            uv = uv.reshape(-1, 2)
+            used = area = 0.
+            for q in me.polygons:
+                k = uv[q.loop_start:q.loop_start + q.loop_total]
+                used += abs(np.sum(k[:, 0] * np.roll(k[:, 1], -1) - np.roll(k[:, 0], -1) * k[:, 1])) / 2
+                area += q.area
+            line += f', {used * 100:.0f} % of the picture used, one pixel in the game is {1000 * (area / max(used, 1e-9)) ** .5 / (1536 if most == 120 else 1024):.1f} mm'
+        print(line)
+        if pieces > most:
+            warn.append(f'{pieces} loose pieces: join them, melt them together, or paint them (DECKS.md)')
         r = lambda q: [round(float(x), 2) for x in q]
         return dict(slug=s.slug, name=s.name, **s.info, model=f'{s.slug}.glb', art=f'{s.slug}_art.png',
                     tris=n, bones=len(s.bones), size=r(hi - lo), min=r(lo), max=r(hi), clips=ev, _warn=warn)
