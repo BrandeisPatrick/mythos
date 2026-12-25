@@ -13,7 +13,7 @@ hull = Hull([(-1.78, 1.22, .15, .12, .09, 2), (-1.45, 1.18, .25, .21, .17, 2), (
 m = Shark('carcharion', 'Carcharion, White Verdict', hull, [-.72, -.35, .05, .48, .9, 1.3, 1.78], jaw=dict(y0=-1.46, y1=-.95, w=.315),
           type='Great White', level=6, atk=2400, defense=1800, accent='#ff6a3a', range='melee', reach=3.6,
           lore='It circles a ship three times before it judges. No crew has ever asked what the fourth circle is for.')
-m.style = dict(yaw=5, tail=11, curve=14, droop=-1.5, lag=.6, gape=25, fins=dict(pec1=1, pec2=1.4))
+m.style = dict(yaw=5, tail=11, curve=33, droop=-1.5, lag=.6, gape=25, fins=dict(pec1=1, pec2=1.4))
 S = -.62
 
 

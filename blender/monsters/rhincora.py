@@ -22,7 +22,7 @@ hull = Hull([(-2.62, 1.98, .82, .28, .23, 3.0), (-2.25, 1.97, .94, .38, .36, 2.7
 m = Shark('rhincora', 'Rhincora, Bearer of Small Stars', hull, [-1.16, -.55, .05, .65, 1.2, 1.7, 2.2, 2.7], jaw=dict(y0=-2.47, y1=-1.96, w=.82, p=2.9, fade=.7),
           type='Whale Shark', level=7, atk=2500, defense=2400, accent='#ff6a3a', range='ranged',
           lore='No two of them wear the same sky. Old pilots learned the stars of one by heart, and when the clouds came in they followed the fish.')
-m.style = dict(yaw=3, tail=8, curve=14, droop=-1.2, lag=.52, gape=14, fins=dict(pec1=1.1, pec2=1.6))
+m.style = dict(yaw=3, tail=8, curve=28, droop=-1.2, lag=.52, gape=14, fins=dict(pec1=1.1, pec2=1.6))
 
 rs = np.random.RandomState(11)
 # the places of the great stars, by hand: (x, y, size); lines join some of them to pictures
