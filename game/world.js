@@ -299,8 +299,8 @@ export function createWorld(canvas) {
     if (!grounds.has(name)) { const p = build(name); grounds.set(name, p); p.catch(() => grounds.delete(name)); }
     const g = await grounds.get(name).catch(() => null);
     if (asked !== name) return; if (!g) { if (!ground) veil = 0; return; }
-    if (ground) { if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(ground.root); }
-    if (asked !== name) { ground = null; return; } // chosen anew while the old one faded
+    if (ground) { const old = ground; if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(old.root); if (ground === old) ground = null; }
+    if (asked !== name) return; // chosen anew while the old one faded: the newer call brings its own
     ground = g; const i = g.info;
     for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, small ? undefined : -2)) { // each is some fifty megabytes: phones keep one, others three
       grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); o.sky.dispose(); o.env.dispose(); o.gone = true; }).catch(() => {}); grounds.delete(k);
@@ -790,7 +790,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   function clear(keep, c, scene, way = []) {
     const show = [...scene, ...way].map((q) => span(c, q)), near = Math.min(...show.slice(0, scene.length).map((o) => o[4])) - 0.4;
     for (const s of field.flat()) if (s?.m) {
-      const o = span(c, block(s.m)), seen = o[4] > 0.1 && o[0] < 1 && o[2] > -1 && o[1] < 1 && o[3] > -1, over = show.some((a) => o[4] < a[4] && Math.min(a[2], o[2]) - Math.max(a[0], o[0]) > 0.02 && Math.min(a[3], o[3]) - Math.max(a[1], o[1]) > 0.02);
+      const o = span(c, block(s.m)), seen = o[4] > 0.1 && o[0] < 1 && o[2] > -1 && o[1] < 1 && o[3] > -1, over = show.some((a) => { const w = Math.min(a[2], o[2]) - Math.max(a[0], o[0]), h = Math.min(a[3], o[3]) - Math.max(a[1], o[1]); return w > 0.02 && h > 0.02 && (o[4] < a[4] || w * h > 0.22 * (a[2] - a[0]) * (a[3] - a[1])); }); // in front of it, or so much of one shape with it that the two look tangled
       s.away = !keep.includes(s) && (o[4] <= 0.1 || (seen && (over || (!stage_ && o[4] < near))));
     }
   }
@@ -798,7 +798,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
   async function triumph(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
-    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m && o !== s) o.away = true; if (sharp) cut(c); go(c, 2.6); await pause(0.45); if (left()) return true;
+    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.12, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3],  [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m) o.away = o !== s; // also the winner itself comes back if it had made way for the seals
+     if (sharp) cut(c); go(c, 2.6); await pause(0.45); if (left()) return true;
     play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
     const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
     await pause(1.5); return true;
