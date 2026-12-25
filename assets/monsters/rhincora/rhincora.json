@@ -12,22 +12,22 @@
   "lore": "No two of them wear the same sky. Old pilots learned the stars of one by heart, and when the clouds came in they followed the fish.",
   "model": "rhincora.glb",
   "art": "rhincora_art.png",
-  "tris": 33234,
+  "tris": 36806,
   "bones": 30,
   "size": [
     4.41,
-    6.06,
-    2.61
+    5.44,
+    3.07
   ],
   "min": [
     -2.25,
-    -2.62,
-    0.97
+    -2.18,
+    1.11
   ],
   "max": [
     2.16,
-    3.44,
-    3.59
+    3.27,
+    4.19
   ],
   "clips": {
     "idle": {
