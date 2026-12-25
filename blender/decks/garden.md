@@ -2,7 +2,7 @@
 
 **One idea:** every fighter is one plant species, grown to a warrior from its own leaves, stem, fruit and flower. Its armour is grown: plates of leaf, rind and husk, thorns for horns.
 
-**Building rule.** The body is the plant, never a person dressed in leaves, and a plant needs no face (`saguardian`, `bambusar`): a column, a coil, a cane frame, a stalk, a rosette, a fruit. No two share a build: globe, water rider, hooded mage, pelican dragon, sun serpent, lion, rosette, sheaf of lances, armoured giant, rose dragon. One big head form that is the flower, fruit, cap or trap of the species; at most eight broad leaf sheets.
+**Building rule.** The body is the plant, never a person dressed in leaves, and a plant needs no face (`saguardian`, `bambusar`, `snaptrix`, `nymphaedra`): a column, a coil, a cane frame, a stalk, a rosette, a fruit. No two share a build: globe, floating flower, hooded mage, pelican dragon, sun serpent, lion, single trap, sheaf of lances, armoured giant, rose dragon. One big head form that is the flower, fruit, cap or trap of the species; at most eight broad leaf sheets.
 Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, bark, wax. Shared there: `strip` and `disc` (curved sheets that know their own flat drawing), `leafart`, `petalart`, `stemart`, `sign`, `eyes`, `hands`, `rootfoot`, `bloom` (petals on hinges) and `Actor` (poses with true points for hands and feet, leaves that swing after).
 
 | | |
@@ -11,7 +11,7 @@ Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, ba
 | Colours | deep to light green `#0a2a1d` `#12492b` `#2a7737` `#62a644` (60 %), rind and claw `#8f8a58` `#d8d3a0` `#f7f3d2` (30 % with the undersides), one flower colour each (10 %) |
 | Armour | one painted trim line `#ecdf9a` round every plate; at most two amber stones `#ff9e1c`, one of them on the breast |
 | Sign of the family | the amber stone in its pale setting and the trim line; the painted ring of three pale leaves where the throat or cap is free |
-| Eyes | two narrow lit slits under a hard brow of thorn, the lid falling to the nose, never white, never round; amber (the warden's are ice blue, the mage's pale green) |
+| Eyes | two narrow lit slits under a hard brow of thorn, the lid falling to the nose, never white, never round; amber (the mage's are pale green) |
 | Hands and mouths | clawed gauntlets; one row of curved teeth in three sizes, dark inside |
 | Entrance | a bud in a ring of ground leaves swells, turns, rises, and only then opens |
 | Guard | flowers shut, leaves break out of the ground round the feet |
@@ -24,12 +24,12 @@ Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, ba
 | Slug | Species, and its three telling features | Role | Level, ATK / DEF | Flower colour | Replaces |
 | --- | --- | --- | --- | --- | --- |
 | **saguardian** | Golden barrel cactus (*Echinocactus grusonii*), and only that, no face: a ribbed globe, long amber thorns, one flower on the crown. It rolls and fires its thorns | small, melee | 3, 1400 / 2000 | crimson and gold | bramblit |
-| **nymphaedra** | White water lily (*Nymphaea alba*): slit pad with violet underside, crown of petals behind a closed helm, skirt of petal blades, pad as shield, bud as spear | small, melee | 3, 1000 / 2100 | rose | herself, new body |
+| **nymphaedra** | Lotus (*Nelumbo nucifera*), and only that, no figure: four rings of pale petals half open round a light, floating on one great leaf that stands up as its shield | small, melee | 3, 1000 / 2100 | ivory and rose | herself, new body |
 | **amanitor** | Death cap (*Amanita phalloides*): the cap is the hood of a mage with a dark face, the torn ring a collar, the sac a long coat; a staff with a lamp of spores | small, melee | 4, 1800 / 1300 | ivory | thornwick |
 | **nepelikar** | Tropical pitcher plant (*Nepenthes*) as a pelican dragon: the jug is the throat under a long beak, lid as crest, leaves as wings | small, ranged | 4, 1600 / 1800 | wine red and amber | pollenna |
 | **taraxleon** | Dandelion (*Taraxacum officinale*, the lion's tooth) as a lion: a mane of toothed leaves inside a great clock of seeds that fly away, hide of leaf scales, a flower on the tail | medium, melee | 5, 2200 / 1600 | seed white and yellow | extra, or for verdantis |
 | **girasolde** | Sunflower (*Helianthus annuus*) as a sun serpent: a horned head with a golden mask in front of the bloom, double ring of rays, leaves as a cape | medium, ranged | 5, 2200 / 1700 | gold | extra |
-| **snaptrix** | Venus flytrap (*Dionaea muscipula*): trap with interlocking teeth, red lobes, winged leaf stalks; a crown of thorn, two traps for hands | medium, ranged | 5, 2000 / 2300 | crimson | herself, new body |
+| **snaptrix** | Venus flytrap (*Dionaea muscipula*), and only that, no face: one colossal trap, two crimson jaws, long amber thorns, embers in the throat, one thick stem | medium, ranged | 5, 2000 / 2300 | dark crimson | herself, new body |
 | **bambusar** | Golden bamboo with the green groove (*Phyllostachys vivax*), and only that, no face: canes cut like lances, twisted through one waist of dark rope, green light in the cuts | medium, melee | 6, 2400 / 1700 | gold, green light | mantissa |
 | **cucurbaron** | Giant pumpkin (*Cucurbita maxima*): a king in armour of rind: ribbed shoulders, breast lit from inside, helm with a visor under a crown of thorn, leaf as cape | boss, melee | 7, 2700 / 2700 | orange | scarabront |
 | **sylvagrand** | A dark rose (*Rosa*) as a dragon: petals for wings and mane, scaled stem, thorns down back and tail; on guard it closes to a bud | boss, ranged | 8, 2800 / 2900 | deep crimson | himself, new body |
