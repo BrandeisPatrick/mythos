@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('endurion', 'Endurion, Watchman of the Long Night', yf=-1.30, yr=.70, track=(1.0, 1.30), R=(.30, .40), wide=(.2, .2), pitch=14, rise=.30, fly=True, info_h=(.4, .50), number='24',
+c = Car('endurion', 'Endurion, Watchman of the Long Night', yf=-1.30, yr=.70, track=(1.0, 1.30), R=(.30, .40), wide=(.2, .2), pitch=19, rise=.30, fly=True, info_h=(.4, .50), number='24',
         head=-1.05, hip=((.52, -.72, .46), (.50, .70, .46)), knee=(.17, .15), attribute='LIGHT', level=6, atk=2300, defense=2100, range='ranged',
         lore='While the others sleep it is still driving. It has seen every hour of the night twice, and what it looks at has no hour left to hide in.')
 ww = cv((-2.16, .90), (-1.9, 1.00), (-1.30, 1.08), (-.6, 1.02), (.3, 1.00), (1.26, 1.10), (2.05, 1.04))
