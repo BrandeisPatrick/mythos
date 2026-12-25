@@ -641,7 +641,8 @@ export function createWorld(canvas) {
     if (opening) x = 2 * PITCH + 1.3; behind.forEach((l, p) => l.forEach((o) => { if (o) { x = Math.max(x, Math.abs(o.at.x) + 1.3); deep[p] = BACK + 1.6; } }));
     return [Math.min(x, 2.5 * PITCH + 0.1), -deep[1], deep[0]];
   }
-  function sit() { const r = span_ = reach_(), s = frame(corners(...r, 3), 0, W < H ? 0.9 : 0.74, safe); seat.pos.copy(s.pos); seat.look.copy(s.look); }
+  function sit() { const r = span_ = reach_(), tall = W < H, s = frame(corners(...r, 3), 0, tall ? 0.8 : 0.62, tall ? [safe[0] + H * 0.17, ...safe.slice(1)] : safe); // low enough to look the monsters in the face; upright the table lies further down, near the hand
+    seat.pos.copy(s.pos); seat.look.copy(s.look); }
   function nearer() { if (W > H) return; const r = reach_(); if (r.every((x, i) => Math.abs(x - span_[i]) < 0.25)) return; sit(); if (mode === 'board') go(seat, 3.4); }
   let mode = 'board', sharp = 1, auto = true, speed = 1, table = 0; // table: counts up when a duel is left or begun; a scene that belongs to the one before stops where it is
   const watch = () => { const now = table; return () => now !== table; };
