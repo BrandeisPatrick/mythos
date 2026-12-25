@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from kitchen import *
 
-m = Monster('sandwyrm', 'Sandwyrm, the Molten Snare', deck='Kitchen', role='recipe', needs=['loafric', 'emmentail', 'tomatoad'], attribute='FIRE', type='Dragon', level=7,
+m = Monster('sandwyrm', 'Sandwyrm, the Molten Snare', deck='Kitchen', role='recipe', needs=['loafric', 'emmentail', 'tomatoad'], attribute='FIRE', type='Beast', level=7,
             atk=2800, defense=2200, accent='#ff8a1e', range='ranged',
             lore='It lies open like a gift, and nobody has ever reached for the cheese twice.')
 FIRE = '#ff7a12'
