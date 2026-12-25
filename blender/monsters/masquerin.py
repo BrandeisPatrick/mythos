@@ -9,7 +9,7 @@ m = Hero('masquerin', 'Masquerin, the One Who Changes', 'base', H=1.95, role='sm
          lore='Nobody has seen the face, and seven cities claim it as their own. The clasp turns, the light runs, and someone stands between you and the end of the world.')
 ANG[0] = True
 U = m.U
-m.body(hands=(150, 150), scarf=1.18, clasp=1.12, hand=1.18)
+m.body(hands=(150, 150), scarf=1.62, clasp=1.12, hand=1.18)
 sh = m.P['shoulder'] / U
 
 # ---- a cape from both shoulders, longer on his left: white outside, magenta inside; its two corners end in points
@@ -30,7 +30,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     m.add(blade(P * U, (q * -.12, -.2, 1), [(0, .22 * U), (.35, .44 * U), (.7, .30 * U), (1, .01 * U)], th=.05 * U, cup=.45, ridge=.07 * U, nu=8, nv=10, art=m.plate((WHITE_D, WHITE, WHITE_L), trim=BLACK)), 'chest')
 H0 = m.HC / U
 P = H0 + np.array([(0, -.50, .26), (0, -.30, .56), (0, .14, .66), (0, .85, .62)])
-m.add(blade(P * U, (1, 0, 0), [(0, .03 * U), (.35, .06 * U), (1, .01 * U)], [(0, .05 * U), (.35, .20 * U), (1, .01 * U)], th=.075 * U, ridge=.03 * U, nu=6, nv=11, art=m.plate((WHITE_D, WHITE, WHITE_L), trim=MAG)), 'head')
+m.add(blade(P * U, (1, 0, 0), [(0, .03 * U), (.35, .06 * U), (1, .01 * U)], [(0, .05 * U), (.35, .20 * U), (1, .01 * U)], th=.075 * U, ridge=.03 * U, nu=6, nv=11, art=m.plate((WHITE_D, WHITE, WHITE_L), trim=BLACK)), 'head')
 m.lines_(); m.ward_(1.5); m.hit_ring(R=.75)
 
 

@@ -14,7 +14,7 @@ GG = FORM['final']
 WG = ('#8d84b4', '#e9e6f4', '#ffffff')                               # white plate with violet shade
 DK = ('#17102a', '#2f2550', '#6d5ea6')                               # the dark lames in the joints of it
 m.shoe, m.trim_ = WG, GOLD_
-m.body(hands=(150, 150), thigh=False, out=.32, clasp=1.30, scarf=.95)
+m.body(hands=(150, 150), thigh=False, out=.37, clasp=1.30, scarf=.95)
 SH = m.P['shoulder'] / U
 
 # ---- the armour: white, one gold rim, dark in the joints

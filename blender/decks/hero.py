@@ -285,9 +285,9 @@ class Hero(Human):
         s.ar, s.lines = {}, []
 
     # -- the body: the same in every form
-    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False, hand=1.22, out=.085, thigh=True):
+    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False, hand=1.22, out=.085, thigh=True, slim=.86):
         s.hands(*hands)
-        s.big_hands(hand); s.clasp_out = out
+        s.big_hands(hand); s.slim_(slim); s.clasp_out = out
         s.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.0 - c.sh) * 37), .010, lambda c: np.where((c.hand > -2)[:, None], rgb('#ffffff'), rgb(BLACK)), None, mat='cloth', relax=2)
         s._wear[-1]['art'] = s._suit_art()
         s.head_()
@@ -548,6 +548,11 @@ class Hero(Human):
                 t.paint(BLACK_D, m_).raise_(-.004, m_)
         s.add(g.aim(p, n, UP).use('metal').brush(rim), 'clasp')
         s.clasp_disc(p, n, R, s.form, 'clasp', UP)
+        tr = s.trim_ if s.form != 'base' else BLACK                  # four points grow out of the ring: a star that holds the heart, no round badge
+        for a_, L in ((0, .62), (pi / 2, .50), (pi, .80), (-pi / 2, .50)):
+            e = UP * cos(a_) + A(1, 0, 0) * sin(a_); e = unit(e - n * (e @ n))
+            P = [p + e * 1.12 * R - n * .02 * U, p + e * (1.30 * R + L * .35 * U) + n * .02 * U, p + e * (1.25 * R + L * U) - n * .06 * U]
+            s.add(blade(P, n, [(0, .17 * U), (.35, .13 * U), (1, .008 * U)], th=.04 * U, ridge=.05 * U, nu=4, nv=5, art=s.plate(s.c2 if s.form != 'base' else (WHITE_D, WHITE, WHITE_L), trim=tr, tw=.03)), 'chest')
 
     def clasp_disc(s, p, n, R, form, bone, up=UP, glow=None):
         """The lit glass of a clasp with an emblem."""
@@ -637,7 +642,8 @@ class Hero(Human):
         p[0] = (.14, .30, .20)
         if stretch:                                                  # the wind has it: long and nearly level
             p = p * [1.05, 1.35, .40] + [0, 0, .10]
-        w = [(0, .20 * U), (.12, .38 * U), (.5, .56 * U), (.9, .74 * U), (1, .74 * U)]
+        kw = 1 + .9 * max(k - 1.2, 0)
+        w = [(0, .20 * U), (.12, .38 * U), (.5, .56 * kw * U), (.9, .74 * kw * U), (1, .74 * kw * U)]
         s.ribbon_('scarfL', c + p * U, A(-.30, -.10, 1), w, s.scarf_art(1), slant=.22, lag=.5)
 
     def scarf_art(s, q):
@@ -714,6 +720,15 @@ class Hero(Human):
             s.V = s.V + (s.V - wr) * ((k - 1) * w)[:, None]
             g, ax, pn = s.grip[q]
             s.grip[q] = (wr + (g - wr) * k, ax, pn)
+        s._n = None
+
+    def slim_(s, k):
+        """Thighs of a runner, not of a weightlifter: narrower round their own bone, full at the hip."""
+        for q in (1, -1):
+            a, b = s.P['thigh'] * [q, 1, 1], s.P['knee'] * [q, 1, 1]; d = b - a; L2 = d @ d
+            t_ = ((s.V - a) @ d) / L2; ax = a + np.clip(t_, 0, 1)[:, None] * d
+            w = sstep(s.C.leg, -2., 3.) * (s.C.x * q > 0) * sstep(t_, .0, .25) * (1 - sstep(t_, .85, 1.05))
+            s.V = s.V + (ax - s.V) * ((1 - k) * w)[:, None]
         s._n = None
 
     # -- limbs
@@ -847,16 +862,16 @@ class Hero(Human):
         if name in s.ar:
             pass
 
-    def cuirass(s, c=None, c_low=None, belly=3, back=True, keel=.13, wide=1.0, art=None, frm=1.7):
+    def cuirass(s, c=None, c_low=None, belly=2, back=True, keel=.13, wide=1.0, art=None, frm=1.7):
         """Breast and back in one wedge each, three lames down to the waist: the body itself, not a thing hung on it."""
         U = s.U; H = s.H
 
         def breast(u, v):
             au = np.abs(u)
             top = 133.5 - 3.5 * np.maximum(1 - au * 3, 0) + 1.2 * au
-            bot = 107.5 + 9.5 * au ** 1.15
+            bot = 102.5 + 10.5 * au ** 1.10
             z = top + (bot - top) * v
-            return s._chest(u * 1.62, z, (.13 + keel * np.maximum(1 - au / .20, 0) + .045 * np.exp(-((v - .45) / .30) ** 2) * wide * (1 - au ** 2)) * U)
+            return s._chest(u * 1.62, z, (.13 + keel * np.maximum(1 - au / .20, 0) + .05 * v * wide) * U)
         s.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 18, 12, .06 * U, s.plate(c, engrave=.20, art=art), bevel=.05), frm=A(0, -frm, .2) * H, away=FRONT)
         if back:
             def bk(u, v):
@@ -865,14 +880,14 @@ class Hero(Human):
                 return s._chest(pi + u * 1.45, z, (.13 + .10 * np.maximum(1 - au / .22, 0)) * U)
             s.shell_('ar_breast', 'chest', slate(outward(bk, (0, 1, 0)), 14, 10, .06 * U, s.plate(c), bevel=.05))
         for i in range(belly):
-            z0 = 111.5 - 5.6 * i
+            z0 = 108.5 - 5.0 * i
 
             def lame(u, v, z0=z0, i=i):
                 au = np.abs(u)
                 return s._chest(u * (1.50 - .06 * i), z0 - 7.4 * v - 3.4 * (1 - au) ** 1.3 * v + 1.0 * au, (.105 - .014 * i + .045 * np.maximum(1 - au / .2, 0) + .02 * v) * U)
             s.shell_('ar_belly', 'spine', slate(outward(lame, FRONT), 14, 4, .045 * U, s.plate(c_low or c, tw=.045), bevel=.05), frm=A(0, -frm, -.2) * H, away=FRONT)
 
-    def belt_(s, c=None, tassets=((.42, 1.25, .40), (1.35, 1.65, .52)), front=1.15, gem=True, spread=.30):
+    def belt_(s, c=None, tassets=((.42, 1.25, .40), (1.35, 1.65, .52)), front=1.15, gem=False, spread=.30):
         """A hip ring that dips to a point, long leaves that hang from it: (angle, length, width) on each side, and one in front."""
         U, H = s.U, s.H
 
@@ -934,7 +949,7 @@ class Hero(Human):
         def greave(u, v):
             au = np.abs(u); f = np.maximum(1 - au / .30, 0)
             t0 = .14 - .14 * f; t1 = .90 + .12 * np.maximum(1 - au / .25, 0)
-            return s.limb_('shin' + n, u * 3.06, t0 + (t1 - t0) * v, (.058 + .10 * f ** 1.3 * (1 - .35 * v) + .05 * np.exp(-((v - 1) / .08) ** 2)) * U)
+            return s.limb_('shin' + n, u * 3.06, t0 + (t1 - t0) * v, (.085 + .12 * f ** 1.3 * (1 - .35 * v) + .09 * np.exp(-((v - 1) / .14) ** 2) + .05 * np.exp(-((v - .30) / .25) ** 2)) * U)
         s.shell_('ar_shin' + n, 'shin' + n, slate(outward(greave, FRONT), 18, 11, .045 * U, s.plate(c), bevel=.045), frm=A(q * 1.4, -1.0, .1) * H, away=FRONT)
         kn, an = (s.P[k] * [q, 1, 1] / U for k in ('knee', 'ankle'))
         P = np.array([kn + A(q * .02, -.36, -.62), kn + A(q * .04, -.50, -.10), kn + A(q * .10, -.52, .28), kn + A(q * .18, -.44, .22 + knee)])

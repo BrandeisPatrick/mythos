@@ -14,10 +14,10 @@
   "reach": 3.4,
   "model": "galerin.glb",
   "art": "galerin_art.png",
-  "tris": 39670,
+  "tris": 40170,
   "bones": 62,
   "size": [
-    1.76,
+    1.77,
     2.02,
     2.33
   ],

@@ -12,9 +12,9 @@ m.c2 = ('#0b4f66', '#18b2c4', '#b4fbf4')
 DEEP = ('#0a1830', '#17355e', '#4a86b8')
 WG = (WHITE_D, WHITE, WHITE_L)
 m.shoe, m.trim_ = m.c2, WHITE
-m.body(hands=(150, 150), thigh=False, out=.28, clasp=1.15)
+m.body(hands=(150, 150), thigh=False, out=.33, clasp=1.15)
 TIP = ('#b7c9dc', '#f2fbff', '#ffffff')
-BK = A(0, m.P['chest'][1] / U + .62, m.P['shoulder'][2] / U - .42)
+BK = A(0, m.P['chest'][1] / U + .62, m.P['shoulder'][2] / U - .22)
 
 
 UPP, LOW = (.92, .74, .56, .38, .20), (.70, .56, .42, .29, .16)
@@ -31,7 +31,7 @@ def wing_art(low):
         k = np.array(LOW if low else UPP)
         for i in range(4):                                           # the feathers lie over each other: from each step a cut runs back towards the root
             on = t.soft((S.v - .10 - .05 * i) * S.L) * t.soft((STEP[i] + .012 - S.v) * S.L) * t.soft(S.d - .02 * U)
-            y = 1.30 * k[i + 1] * (1 - .55 * np.clip((STEP[i] - S.v) / .5, 0, 1))
+            y = 1.55 * k[i + 1] * (1 - .55 * np.clip((STEP[i] - S.v) / .5, 0, 1))
             t.shade(.42, on * t.soft((w - y) * U) * np.exp(-np.maximum(w - y, 0) / .13), HOLLOW)
             cut(t, on * t.soft((.024 - np.abs(w - y)) * U), .008, .7)
         l = t.band(S.d, .165 * U, .065 * U) * (lead > 0); t.paint(MAG, l)
@@ -59,9 +59,9 @@ for q, n in ((1, '.L'), (-1, '.R')):
     for nm, pts, wr, wl_, nr in (
             ('ar_wingA', [(.16, .0, .0), (.80, .20, .95), (1.75, .48, 1.75), (2.75, .95, 2.45)], LEAD, saw(*UPP), (-.42, .52, .74)),
             ('ar_wingB', [(.16, .10, -.30), (.90, .42, -.30), (1.75, .82, -.42), (2.65, 1.25, -.36)], LEAD, saw(*LOW), (-.10, .62, .78))):
-        P = (BK + np.array(pts) * [q, 1, 1] * 1.42) * U
+        P = (BK + np.array(pts) * [q, 1, 1] * 1.86) * U
         k = lambda w: [(a, b * U) for a, b in w]
-        r_, l_ = k([(a, b * 1.30) for a, b in wr]), k([(a, b * 1.30) for a, b in wl_])
+        r_, l_ = k([(a, b * 1.55) for a, b in wr]), k([(a, b * 1.55) for a, b in wl_])
         g = blade(P, A(nr[0] * q, nr[1], nr[2]), l_ if q > 0 else r_, r_ if q > 0 else l_, th=.055 * U, cup=-.10, ridge=.06 * U, nu=10, nv=34)
         fn_ = wing_art(nm[-1] == 'B')
 
@@ -89,7 +89,7 @@ m.helm_(brow=.22)
 for q, n in ((1, '.L'), (-1, '.R')):
     m.leg_(q, c_top=DEEP, c_knee=WG, wing=.95)
     m.vambrace_(q, elbow=1.05, w=.30, c_el=WG)
-    m.pauldron_(q, L=1.55, w=.62, up=.70, c_low=DEEP)
+    m.pauldron_(q, L=1.20, w=.46, up=.30, c=DEEP, c_low=DEEP, back=.55)
     P = np.array([m.hd(q * 1.05, .16, .09), m.hd(q * 1.50, .50, .16), m.hd(q * 1.95, .72, .42), m.hd(q * 2.35, .80, .95)])
     m.shell_('ar_crest', 'head', blade(P, (q, 0, .1), [(0, .06 * U), (.35, .20 * U), (1, .01 * U)], th=.05 * U, ridge=.04 * U, nu=6, nv=10, art=m.plate(WG, tw=.04)))
 m.gem_('ar_crest', m.hd(0, .50, .29), (0, -1, .5), size=.095)
@@ -123,7 +123,7 @@ def air(at, high, turn, lean, right, left, arms, rf=60, lf=60, head=0):
 
 def ready(b=0.):
     """He does not stand: he hangs in the air under his wings, one knee drawn up, breast forward, fists low."""
-    p = air((0, .15), .55 + .10 * b, 30, 8, (-.18, -.95, -1.95), (.30, .75, -3.05), ((-1.35, -.45, -.85), (1.45, -.55, -.65)), 28, 44)
+    p = air((0, .15), -.42 + .10 * b, 30, 8, (-.18, -.95, -1.95), (.30, .75, -3.05), ((-1.35, -.45, -.85), (1.45, -.55, -.65)), 28, 44)
     p['head'] = (-10, 0, -18)
     return p
 

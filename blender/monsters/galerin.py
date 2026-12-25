@@ -12,11 +12,11 @@ m.c2 = ('#466a10', '#a9d62a', '#efffaa')
 DEEP = ('#0f1712', '#26382a', '#6c9a62')
 WG = (WHITE_D, WHITE, WHITE_L)
 m.shoe, m.trim_, m.hollow_ = DEEP, WHITE, '#0c4a38'
-m.body(hands=(150, 150), thigh=False, out=.20, clasp=1.12, scarf=1.25, stretch=True)
+m.body(hands=(150, 150), thigh=False, out=.33, clasp=1.12, scarf=1.25, stretch=True)
 TIP = ('#c9d8b0', '#f4ffe0', '#ffffff')
 
 # ---- light armour: dark at the body, lime where the wind meets it
-m.cuirass(DEEP, belly=3, keel=.10, wide=.6)
+m.cuirass(DEEP, belly=2, keel=.08, wide=.4)
 m.belt_(DEEP, tassets=((1.25, 1.15, .34),), front=.8, spread=.55)
 m.helm_(brow=.14)
 H0 = m.HC / U

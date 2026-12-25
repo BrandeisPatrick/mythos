@@ -13,7 +13,7 @@ m.shoe, m.trim_ = m.c2, WHITE
 DEEP = ('#150d30', '#2c1f6e', '#6a58cc')
 ANG[0] = True
 STEEL = ('#5a5a86', '#b9bfe0', '#ffffff')
-m.body(hands=(150, 150), wraps=True, thigh=False, out=.30, clasp=1.15, scarf=.92)
+m.body(hands=(150, 150), wraps=True, thigh=False, out=.33, clasp=1.15, scarf=.92)
 SH = m.P['shoulder'] / U
 
 # ---- the armour: dark violet, silver rim, his light only in the heart, the gems and the lance
@@ -36,17 +36,35 @@ P = H0 + np.array([(0, -.55, .22), (0, -.40, .68), (0, .20, 1.22), (0, .95, 1.74
 m.shell_('ar_crest', 'head', blade(P * U, (1, 0, 0), [(0, .05 * U), (.22, .17 * U), (1, .01 * U)], [(0, .10 * U), (.22, .24 * U), (1, .01 * U)], th=.095 * U, ridge=.05 * U, nu=6, nv=14, art=m.plate(STEEL, trim='#ffffff')))
 m.gem_('ar_crest', m.hd(0, .52, .235), (0, -1, .55), size=.095)
 
-# ---- the lance: a long diamond blade out of a guard with two barbs; a core of light where it is born
-m.sword('ar_lance', .55, 6.6, .46, .17, STEEL, prof=[(0, .60), (.05, 1.), (.12, .80), (.55, .56), (.80, .44), (.86, .60), (1, .01)], frm=A(-1.4, -1.0, 1.4) * m.H)
-for s_ in (1, -1):
-    for (P, w) in (([(0, s_ * .05, .35), (0, s_ * .55, .62), (0, s_ * 1.00, .45), (0, s_ * 1.42, -.45)], .30), ([(0, s_ * .10, .60), (0, s_ * .52, 1.05), (0, s_ * .72, 1.70), (0, s_ * .60, 2.55)], .20)):
-        g = blade(np.array(P) * U, (1, 0, 0), [(0, w * .7 * U), (.4, w * U), (.75, w * .6 * U), (1, .01 * U)], th=.075 * U, ridge=.05 * U, nu=6, nv=12, art=m.plate(m.c2 if w > .25 else STEEL))
-        m.hand_('ar_lance', g)
+# ---- the lance: a true cone, longer than he is tall, fluted, out of a round shield for the hand
+cone = pod([(.55 * U, .30 * U, .30 * U), (.80 * U, .36 * U, .36 * U), (2.6 * U, .26 * U, .26 * U), (5.0 * U, .135 * U, .135 * U), (6.9 * U, .040 * U, .040 * U), (7.5 * U, .006 * U, .006 * U)], 24, 2.0, 3, .01 * U)
+
+
+def cone_art(t):
+    z = t.z / U; a = np.arctan2(t.x, -t.y); r = np.interp(z, [.8, 2.6, 5., 6.9], [.36, .26, .135, .04])
+    t.paint(tone3(t, STEEL)); f = np.abs(((a / (2 * pi) * 8) % 1) - .5) * 2                    # eight flutes that run together at the point
+    t.shade(.75, sstep(f, .45, .95) * (z > .95), '#2a1f66').raise_(-.010, sstep(f, .5, 1.) * (z > .95)); t.light(.5, sstep(f, .25, .02) * (z > .95), '#ffffff')
+    for b_ in (1.45, 3.15, 4.75):                                    # three rings in his violet, a line of light in each
+        t.paint(tone3(t, m.c2), t.soft((.17 - np.abs(z - b_)) * U)).raise_(.012, t.soft((.17 - np.abs(z - b_)) * U)); t.paint(LIT, t.soft((.045 - np.abs(z - b_)) * U))
+    t.paint(BLACK_D, t.soft((.92 - z) * U))
+
+
+m.hand_('ar_lance', cone.use('metal'), cone_art, frm=A(-1.4, -1.0, 1.4) * m.H, away=m.frame(-1)[1][0])
+gd = pod([(.12 * U, .98 * U, .98 * U), (.20 * U, 1.02 * U, 1.02 * U), (.42 * U, .80 * U, .80 * U), (.66 * U, .46 * U, .46 * U), (.86 * U, .30 * U, .30 * U)], 30, 2.0, 2, .03 * U, open_=(1, 0))
+
+
+def guard_art(t):
+    r = np.hypot(t.x, t.y) / U; a = np.arctan2(t.x, -t.y); o = t.z > .05 * U
+    t.paint(tone3(t, m.c2)); t.light(.5, np.exp(-((r - .72) / .05) ** 2) * o, '#ffffff'); t.shade(.5, np.exp(-((r - .56) / .08) ** 2) * o, HOLLOW)
+    f = np.abs(((a / (2 * pi) * 6) % 1) - .5) * 2
+    t.paint(tone3(t, STEEL), o * t.soft((f - (.72 + .5 * np.clip(.9 - r, 0, 1))) * r * .5 * U) * (r > .42)); t.paint(WHITE_L, t.soft((r - .945) * U)); t.paint(LIT, t.soft((.028 - np.abs(r - .90)) * U) * o)
+    t.paint(BLACK_D, np.abs(t.z) > CAP * .6)
+
+
+m.hand_('ar_lance', gd, guard_art)
 m.hand_('ar_lance', pod([(-1.75 * U, .015 * U, .015 * U), (-1.35 * U, .11 * U, .11 * U), (-1.1 * U, .07 * U, .07 * U), (.45 * U, .07 * U, .07 * U)], 10, 1.4, 1, .01 * U, sharp=30),
         lambda t: t.paint(tone3(t, (BLACK_D, BLACK, BLACK_L))).paint(tone3(t, STEEL), t.soft(-1.0 * U - t.z)))
 o_, R_ = m.frame(-1)
-for sx in (1, -1):
-    m.gem_('ar_lance', m.hold_at(np.array([sx * .16, 0, .68]) * U), sx * R_[0], R_[2], size=.20, tall=1.8)
 
 # ---- half a cape of storm cloud, from the great shoulder: dark outside, his colour inside, its hem torn like lightning
 ZZ = lambda u: .55 * np.abs(((u * 2.6 + .2) % 1) - .5) * 2 + .28 * np.abs(((u * 4.7) % 1) - .5) * 2
@@ -73,7 +91,7 @@ m.lines_(); m.hit_ring(R=.9, c=('#efe6ff', '#8f63ff')); m.hit_ring('fx_hit1', .9
 # ---- light of the thrust
 m.bone('fx_storm', o_, o_ + R_[2] * U, 'hand.R')
 for r, l, al, col in ((.62, 7.8, .20, '#7f55ee'), (.42, 8.1, .42, '#b79bff'), (.18, 8.4, .80, '#f0eaff')):
-    g = tube([(0, 0, .8 * U), (0, 0, 1.6 * U), (0, 0, 4.6 * U), (0, 0, l * U)], [.3 * r * U, r * U, r * .66 * U, 0], 18, 5, sharp=180).paint(col).use('fx')
+    g = tube([(0, 0, 1.0 * U), (0, 0, 1.8 * U), (0, 0, 5.2 * U), (0, 0, (l + .7) * U)], [.3 * r * U, r * U, r * .66 * U, 0], 18, 5, sharp=180).paint(col).use('fx')
     g.col[:, 3] = al * sstep(g.v[:, 2] / U, .8, 2.6); g.v = g.v @ R_ + o_
     m.add(g, 'fx_storm', fx=True)
 
@@ -104,7 +122,7 @@ HOLD = pose(m.fight(-1, .86, 1.65, 48, 23, (0, -4.1)), (-.15, -6.6, 4.45), (.03,
 BACK = pose(m.fight(-1, .34, 1.1, 34, 8, (0, -1.8)), (-1.35, -2.4, 4.1), (-.35, -.85, .30), (1.1, -.6, -.3))
 tp = lambda y: tuple(A(0, y, 4.55) * U)
 show(K, 'fx_storm', (HIT - 5, (.3, .5, .3)), (HIT, (1, 1, 1)), (HIT + 8, (.9, 1.02, .9)), (HIT + 14, (.05, 1.02, .05)))
-show(K, 'fx_hit', (HIT, .3, tp(-12.9)), (HIT + 5, .8, tp(-13.1)), (HIT + 11, 1.05, tp(-13.3)), (HIT + 14, .7, tp(-13.3)))
+show(K, 'fx_hit', (HIT, .3, tp(-13.8)), (HIT + 5, .8, tp(-14.0)), (HIT + 11, 1.05, tp(-14.2)), (HIT + 14, .7, tp(-14.2)))
 show(K, 'fx_hit1', (HIT + 3, .3, tp(-10.6)), (HIT + 8, .55, tp(-10.7)), (HIT + 13, .7, tp(-10.8)), (HIT + 16, .45, tp(-10.8)))
 m.play('attack', 68, {12: AIM, 21: RUN, HIT: THRUST, 40: HOLD, 54: BACK}, K, step=1, hit=HIT)
 
@@ -125,4 +143,4 @@ ORD = ['ar_shin.L', 'ar_shin.R', 'ar_thi.L', 'ar_thi.R', 'ar_belt', 'ar_tas.L', 
 assert set(ORD) == set(m.ar), set(m.ar) ^ set(ORD)
 m.entrance(order=ORD, stag=1.8, fly=17)
 m.defeat(L=64, stag=1)
-m.make(dict(clip='idle', frame=0, yaw=20, pitch=-8, zoom=1.42, fov=34, shift=(.02, .03)))
+m.make(dict(clip='idle', frame=0, yaw=24, pitch=-8, zoom=1.10, fov=34, shift=(0, .02)))

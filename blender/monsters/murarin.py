@@ -32,7 +32,7 @@ for q, n in ((1, '.L'), (-1, '.R')):
     o = m.P['shoulder'] * [q, 1, 1] / U
 
     def dome(u, v, q=q, o=o):
-        a, e = u * 2.9, -.42 + 1.75 * v
+        a, e = u * 3.26, -.42 + 2.02 * v
         sq = lambda x, p: np.sign(x) * np.abs(x) ** p
         d = np.stack([q * (sin(e) * .55 + sq(cos(e) * cos(a), .7) * .85), sq(cos(e) * sin(a), .7), sin(e) * 1.02 - .10 * cos(e) * cos(a)], -1)
         return (o + A(q * .30, 0, .14) + d * A(.98, .98, .82)) * U
@@ -81,13 +81,15 @@ for q, n in ((1, '.L'), (-1, '.R')):
         t.own_x = S.x + np.interp(t.z, zz, g.wl) + .045 * U; t.own_z = (S.v - .52) * GH * U
         lac(t, S); gate_art(t, S)
     g.brush(art)
-    R0 = Euler((math.radians(-12), math.radians(q * -7), math.radians(q * 34)), 'XYZ').to_matrix()
-    C0 = A(q * 2.35, -.50, SH[2] - 1.55) * U
+    ang, C0 = (34, A(-2.40, -.35, SH[2] - 1.55) * U) if q < 0 else (16, A(1.90, -1.45, SH[2] - 1.45) * U)            # the left half stands ahead: he is already closing it
+    R0 = Euler((math.radians(-12), math.radians(q * -7), math.radians(q * ang)), 'XYZ').to_matrix()
     mid = A(q * GW * .45, .1, 0) * U
     g.v = (g.v - mid) @ np.array(R0).T + C0
     g.nrm = np.array(R0 @ Vector((0, -1, 0)))
     m.shell_('ar_gate' + n, 'chest', g, at=C0, frm=A(q * 1.9, .2, .5) * m.H, away=g.nrm)
     OUT[n] = (R0.to_quaternion().inverted(), mid)
+    bar = tube([C0 - g.nrm * .20 * U - UP * .55 * U, C0 - g.nrm * .80 * U - UP * .36 * U, C0 - g.nrm * .80 * U + UP * .36 * U, C0 - g.nrm * .20 * U + UP * .55 * U], .065 * U, 10, 3, sharp=180)
+    m.shell_('ar_gate' + n, 'chest', bar.use('metal'), lambda t: t.paint(tone3(t, ST)))
 
 
 # ---- the tower on his back
@@ -115,7 +117,9 @@ def ready(b=0.):
         m.place(p, n, A(q * 1.05, .28 * q, m.P['ankle'][2] / U) * U, (q * .8, -1, .1), q * 26)
     c = m._D(p, 'chest') @ Vector(m.P['chest'])
     for q, n in ((1, 'arm.L'), (-1, 'arm.R')):
-        m.place(p, n, c + Vector((q * 1.95, -.70, -.62 + .04 * b)) * U, (q, .8, -.1))
+        g_ = m._D(p, 'chest') @ Vector(m.ar['ar_gate' + n[-2:]]['c']); w_ = Vector(m.ar['ar_gate' + n[-2:]]['away'])            # the fist closes on the bar inside his half of the gate
+        w_ = m._D(p, 'chest').to_quaternion() @ w_
+        m.hold(p, q, g_ - w_ * .80 * U, (0, -.15, 1), tuple(-w_), (q, .9, -.3))
     p['head'] = (-6, 0, -10)
     return p
 

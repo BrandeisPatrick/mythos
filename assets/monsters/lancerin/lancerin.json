@@ -14,16 +14,16 @@
   "reach": 3.6,
   "model": "lancerin.glb",
   "art": "lancerin_art.png",
-  "tris": 59127,
+  "tris": 58988,
   "bones": 74,
   "size": [
-    2.36,
-    1.99,
+    2.54,
+    2.13,
     2.78
   ],
   "min": [
-    -1.55,
-    -1.13,
+    -1.73,
+    -1.26,
     0.0
   ],
   "max": [
