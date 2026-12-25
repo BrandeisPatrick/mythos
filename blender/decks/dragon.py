@@ -136,6 +136,7 @@ def hide(skin, el=None, cols=(C0, C1, C2, C3), scale=1.0, belly=(IV0, IV1, IV2),
             t.shade(.55, (sm(y, .10, .0) + sm(y, .965, 1.0)) * m, '#7a2a30')
             t.shade(.35, sm(d, .10, .0) * m, '#a03a34')
             t.raise_(.012, (y ** .7) * m * sm(c.r, .04, .15))
+        t.paint('#4a0c1c', sm(c.s, .984, .997) * (c.belly < 1))                               # the end of the neck, seen in the open mouth
         if over:
             over(t, c)
         if glove:

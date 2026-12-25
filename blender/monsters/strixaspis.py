@@ -202,4 +202,4 @@ dust.go(K, 34, (0, -.1, .4), 18, 1.0, 1.0)
 m.move('summon', 62, K)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=39, yaw=24, pitch=2, zoom=1.15), ao_tint='#7a6a9a')
+    m.finish(card=dict(clip='summon', frame=39, yaw=24, pitch=2, zoom=1.0), ao_tint='#7a6a9a')

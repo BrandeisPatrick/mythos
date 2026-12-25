@@ -205,6 +205,6 @@ for i, n in enumerate(CR):
     a = 2 * pi * i / 6 + .3; stand_up(K, n, (1.35 * cos(a), .2 + 1.2 * sin(a), 0), 15 + i, 42 + i % 3, .95)
 m.play('summon', SUM, {0: FALL, 11: FALL, 15: KNEE, 28: KNEE, 43: SHOW, 52: SHOW, SUM: READY}, K, step=1)
 
-slim(m, .25, .32)
+slim(m, .20, .27)
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=48, yaw=18, pitch=4, zoom=1.12), ao_tint='#3a1020')
+    m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=2, zoom=1.0), ao_tint='#3a1020')
