@@ -29,7 +29,7 @@ await p.evaluate(() => {
   game.draw();
   const o = { names: ['Dragon', 'Myth'], arena: 'Dragon' };
   for (const k of ['side', 'turn', 'player', 'phase', 'winner', 'ids', 'called', 'studied', 'rolls']) o[k] = d[k];
-  localStorage['mythos-duel-5'] = JSON.stringify(o);
+  localStorage['mythos-duel-6'] = JSON.stringify(o);
 });
 console.log('saved', await p.evaluate(() => Object.keys(localStorage).join(' ')));
 await open();
