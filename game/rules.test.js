@@ -480,11 +480,11 @@ test('pages with different cards are different versions', async () => {
 });
 
 test('a duel that is lost stays lost, a ban lasts through the next turn, and who falls does not raise itself', () => {
-  const real = [['cabinox', 'Arcade', 3, 1000, 100], ['pendulux', 'Clockwork', 3, 1000, 100], ['ossuard', 'Undead', 3, 1000, 1800], ['skullip', 'Undead', 3, 900, 300], ['tarrok', 'Dino', 4, 1500, 1000], ['hayabane', 'Shadow', 4, 2000, 1000]].map(([slug, deck, level, atk, defense]) => ({ slug, deck, level, atk, defense }));
+  const real = [['cabinox', 'Arcade', 3, 1000, 100], ['shagrune', 'Clockwork', 3, 1000, 100], ['ossuard', 'Undead', 3, 1000, 1800], ['skullip', 'Undead', 3, 900, 300], ['tarrok', 'Dino', 4, 1500, 1000], ['hayabane', 'Shadow', 4, 2000, 1000]].map(([slug, deck, level, atk, defense]) => ({ slug, deck, level, atk, defense }));
   const duel = (way) => { const d = new Duel(real, Array.from({ length: 20 }, () => ({ type: 'monster', slug: 'tarrok' })), Array.from({ length: 20 }, () => ({ type: 'monster', slug: 'tarrok' })), 3, ['Dino', way]); d.begin(); d.turn = 3; return d; };
   let d = duel('Arcade'); d.me.life = 800; d.foe.life = 100; d.me.field[0] = mon('hayabane'); d.foe.field[0] = mon('cabinox', { pos: 'def', hidden: true }); d.attack(0, 0);
   assert.equal(d.winner, 1); assert.equal(d.side[1].life, 100, 'the blow does not land any more');
-  d = duel('Clockwork'); d.me.field[0] = mon('hayabane'); d.foe.field[0] = mon('pendulux', { pos: 'def', hidden: true }); d.attack(0, 0); d.finish(); d.finish(); assert.equal(d.canAttack(0), false, 'it rests in its own next turn'); d.finish(); d.finish(); assert.equal(d.canAttack(0), true);
+  d = duel('Clockwork'); d.me.field[0] = mon('hayabane'); d.foe.field[0] = mon('shagrune', { pos: 'def', hidden: true }); d.attack(0, 0); d.finish(); d.finish(); assert.equal(d.canAttack(0), false, 'it rests in its own next turn'); d.finish(); d.finish(); assert.equal(d.canAttack(0), true);
   d = duel('Undead'); d.me.field[0] = mon('hayabane'); d.foe.field[0] = mon('ossuard'); d.attack(0, 0); assert.ok(d.foe.field.every((m) => !m), 'alone it stays down');
   d = duel('Undead'); d.me.field[0] = mon('hayabane'); d.foe.field[0] = mon('ossuard'); d.foe.grave.push(inHand('skullip')); d.attack(0, 0); assert.deepEqual(d.foe.field.filter(Boolean).map((m) => m.slug), ['skullip']);
 });

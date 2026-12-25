@@ -74,7 +74,7 @@ test('Kitchen: thirty cards and two of its power, four ingredients, five sandwic
 });
 test('the ingredients come from the field and the hand and go to the graveyard; the sandwich stands where the first of them lay', () => {
   const { d, c } = cook(['emmentail', 'loafric'], [null, null, null, 'tomatoad']), n = count(d); assert.deepEqual(can(d), ['mantamelt', 'sandwyrm']); refused(d, { a: 'play', id: c.id, as: id(d, 'clubossus') }); refused(d, { a: 'play', id: c.id });
-  const ev = d.do({ a: 'play', id: c.id, as: id(d, 'sandwyrm') }); assert.deepEqual(kinds(ev), ['spell', 'drop', 'drop', 'destroy', 'summon']); assert.equal(d.me.field[3].slug, 'sandwyrm'); assert.equal(d.me.hand.length, 0); assert.equal(d.me.grave.length, 4); assert.ok(d.canAttack(3)); assert.equal(count(d), n);
+  const ev = d.do({ a: 'play', id: c.id, as: id(d, 'sandwyrm') }); assert.deepEqual(kinds(ev), ['spell', 'drop', 'drop', 'destroy', 'summon', 'effect', 'boost', 'effect', 'draw']); assert.equal(d.me.field[3].slug, 'sandwyrm'); assert.equal(d.atk(0, d.me.field[3]), d.info(d.me.field[3]).atk + EFFECTS.emmentail.n, 'the cheese makes it stronger'); assert.equal(d.me.hand.length, 1, 'the tomato draws'); assert.equal(d.me.grave.length, 4); assert.ok(d.canAttack(3)); assert.equal(count(d), n);
 });
 test('each ingredient counts once, the ones on the table go first, and all from the hand need a free place', () => {
   let { d } = cook(['loafric', 'loafric'], []); assert.deepEqual(can(d), []); ({ d } = cook(['loafric', 'emmentail'], ['loafric'])); const c = d.me.extra.find((x) => x.slug === 'mantamelt'); assert.deepEqual(d.parts(c)[0], { z: 0 }); assert.ok(d.parts(c)[1].id);
@@ -115,4 +115,8 @@ test('the computer weighs a word against a hero who gets up', () => {
 test('a form that costs a card comes also if the last card went for keeping the change alive', () => {
   const { d, c } = hero(), last = hand('masquerin'); d.me.hand = [c, last]; d.me.back[0] = spell('deny'); d.foe.back[0] = spell('deny'); d.foe.hand = [spell('mend')]; d.do({ a: 'play', id: c.id, as: id(d, 'aurorin') }); d.do({ a: 'answer', z: 0 }); d.do({ a: 'answer', z: 0, id: last.id });
   if (d.ask) d.do({ a: 'answer', z: null }); assert.equal(d.me.field[1].slug, 'aurorin'); assert.ok([...d.me.hand, ...d.me.grave].every(Boolean));
+});
+test('a hero who leaves the lancer draws, a sandwich that falls gives one ingredient back', () => {
+  const { d, c, c2 } = hero(); d.do({ a: 'play', id: c.id, as: id(d, 'lancerin') }); const n = d.me.hand.length, ev = d.do({ a: 'play', id: c2.id, as: id(d, 'alarin') }); assert.ok(ev.some((e) => e.e === 'effect' && e.slug === 'lancerin')); assert.equal(d.me.hand.length, n, 'one card played, one drawn');
+  const k = cook([], []).d; k.me.field[0] = mon('sandwyrm'); k.me.grave = [hand('loafric'), hand('masquerin')]; k.foe.field[0] = mon('big', { plus: 900 }); k.minds = [reply, reply]; k.finish(); k.do({ a: 'attack', z: 0, t: 0 }); assert.deepEqual(k.side[0].hand.map((x) => x.slug).filter((x) => x === 'loafric'), ['loafric']);
 });

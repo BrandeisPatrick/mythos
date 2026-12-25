@@ -28,7 +28,7 @@ pinxel 4 1800 1200
 rotorix 4 1700 1300
 lupixel 4 1900 1000
 tesserax 4 1500 1700
-voxalier 5 2400 1800
+voxalier 5 2500 1800
 cubolossus 6 2500 2400
 draxelor 8 3000 2300
 cupalier 3 1400 1800
@@ -65,7 +65,7 @@ pavisard 4 1300 2100
 salvard 4 1300 1700
 ordnar 4 1900 1400
 arcwright 4 1800 1500
-vexillor 5 2300 1800
+vexillor 5 2200 1800
 meteorn 6 2600 2200
 bastigon 8 3000 3000
 barrowick 3 1300 2000
@@ -86,13 +86,13 @@ murarin 6 1900 2900
 lancerin 6 2400 1800
 alarin 6 1800 1700
 cinderin 5 2000 1700
-aurorin 8 2900 2500
+aurorin 8 2800 2500
 taraxleon 4 1900 1200
-nepelikar 4 1700 1500
+nepelikar 4 1800 1500
 loafric 2 700 1700
 tomatoad 2 1200 1200
 emmentail 3 1300 1300
-porkullis 4 1700 1000
+porkullis 4 1800 1000
 mantamelt 5 2200 1700
 bunkertoise 5 2000 2800
 submoray 6 2600 2000
@@ -120,10 +120,10 @@ quartermane 4 1800 1200
 endurion 5 2300 1900
 behemotor 6 2400 2600
 torquebull 8 3100 1900
-pendulux 3 900 2100
-tickit 3 1300 1700
+pendulux 3 1000 2300
+tickit 3 1400 1700
 cuculore 4 1800 1200
-clepsamir 4 1800 1500
+clepsamir 4 1900 1500
 horleon 5 2300 1900
 tintamar 6 2700 1500
 campanorex 8 3000 2500
@@ -133,7 +133,7 @@ scorvane 3 1200 2100
 rimelda 4 1900 1300
 kaivorn 4 1900 1100
 geodrun 4 1500 1900
-dravenna 6 2500 1700
+dravenna 6 2600 1700
 frostvane 6 2300 1900
 shenlao 6 2400 2000
 cindermaw 8 2900 2300
@@ -156,7 +156,7 @@ threnold 4 1700 1300
 umbrisse 4 1700 1100
 foliander 5 2000 2000
 loamund 6 2400 2000
-obsequia 8 2800 2500
+obsequia 8 2700 2300
 taperling 1 300 600
 hushby 1 500 300
 ribbin 2 700 400
@@ -174,7 +174,7 @@ lodegar 4 1700 1200
 medusync 3 1100 1900
 coilopter 4 1600 1700
 palmagon 4 1900 1000
-solenake 3 1400 1300
+solenake 3 1500 1300
 fluxara 5 2200 1900
 repulsar 6 2600 2000
 polarion 8 3000 2600
@@ -200,9 +200,9 @@ aurippos 4 1800 1200
 trileon 4 1800 1800
 amphorax 4 1600 1900
 cerbaros 6 2400 2300
-asterax 6 2500 2400
+asterax 6 2400 2400
 stylodrax 8 3000 2900
 mothilde 3 1500 1700
-selvedine 4 1900 1000
+selvedine 4 1800 1000
 catafalco 4 1600 1800
 threnumbra 8 2900 2300
