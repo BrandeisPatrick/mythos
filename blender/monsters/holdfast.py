@@ -47,11 +47,11 @@ for q, k in ((1, 'L'), (-1, 'R')):
     if np.linalg.det(np.array([X_, Y_, d])) < 0:
         g.f = [f[::-1] for f in g.f]
     m.add(dens(g.paint('#ffffff').use('skin').brush(foam), 1.2), 'hand.' + k)
-    c = lathe([(.062, -.20), (.078, -.19), (.095, -.08), (.118, .02), (.128, .06), (.112, .085), (.08, .08)], 22, 3, 180)
+    c = lathe([(.040, -.17), (.052, -.165), (.066, -.11), (.080, -.03), (.082, .02), (.066, .06), (.034, .080), (0, .085)], 22, 3, 180)
     c.v = c.v @ np.array([X_, Y_, d]) + wr - d * .02
     if np.linalg.det(np.array([X_, Y_, d])) < 0:
         c.f = [f[::-1] for f in c.f]
-    m.add(c.paint('#ffffff').use('skin').brush(lambda t: hide_(t, (DK0, DK1, DK2, DK3))), 'fore.' + k)
+    m.add(c.paint('#ffffff').use('skin').brush(lambda t: hide_(t, (CR0, CR1, CR2, CR3))), 'fore.' + k)
 # ---------------------------------------------------------------- the ball he holds, and the light
 m.bone('fx_ball', (0, 0, 0), (0, 0, .2), 'root')
 g = ball(.165, 20, 14)
