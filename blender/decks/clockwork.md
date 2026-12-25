@@ -38,7 +38,7 @@ Small 1.6 to 1.9 m: one case, one job. Medium 2.2 to 2.6 m: a second big form (b
 | small 4 | **metrantis** Metrantis, the Third Beat | Metronome: scale, arm with a sliding weight, train of wheels | obelisk of dark stone, the arm a sword longer than the stone is high | duellist: two cuts, then it tips over | carillette |
 | medium 5 | **horleon** Horleon, the Falling Hour | Escapement: escape wheel, anchor, gridiron rod, bob | a wheel like a saw over a crescent blade, hanging from nothing | executioner: the pendulum falls | gyrelle |
 | medium 5 | **clepsamir** Clepsamir, Serpent of the Last Grain | Hourglass: two bulbs, narrow neck, turned end plates; mainspring: a blue steel spiral | coil with a glass that rears up | caster | fusilex |
-| medium 6 | **tintamar** Tintamar, the First Bell | Alarm: bell, two hammers, dial | cracked bronze bell over a dial on the ground, hammers on a yoke | the bell bursts in seven shards and closes again | pistonne |
+| medium 6 | **tintamar** Tintamar, the First Bell | Alarm: bell, two hammers, dial | one huge dark bronze bell with one glowing crack, two war hammers drawn back | the bell bursts in seven shards and closes again | pistonne |
 | boss 7 | **chronomarch** Chronomarch, the Engine That Thinks (same card) | Orrery: sun lamp in a cage, rings on one axis, planets on their arms | four rings round one light, a blade as axis; no face, no limbs | saw: the rings swing into one plane | himself |
 | boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: dial on all four sides, going train, crown wheel, belfry, bell, slate spire | tower with a wheel wider than its foot, needles and blades round the spire; no face, no limbs | caster: the bell | boilerheart |
 

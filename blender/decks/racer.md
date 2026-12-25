@@ -1,35 +1,26 @@
-# Racer: the team NOXARO, flying race cars of the future, every one alive
+# Racer: the team NOXARO, flying racers of the future
 
-**State on 25 December:** the flying fleet below is the standard. Its wheeled forerunners are in commit `070a173c`. Two steampunk sisters, coppermane and brassara,
-stay beside it as a second choice of the owner (`racer_choice.webp`, `racer_compare.webp`).
+**State on 25 December:** the owner said yes to monopard, so the whole deck follows it. Picture: `racer.webp`; the fleet before it: `racer_before.webp`.
+The steam car (torquebull) was a "meh" and lives in commit `192b5c8c` only. coppermane and brassara are samples of an older idea and are not used.
 
-**Building rule.** A car is an animal that flies low: lamps are eyes under a heavy lid, the radiator is a throat with embers, the bumper is a jaw. No wheels: lift
-rings with a turbine of light carry it. It crouches near the ground, nose up, jets behind. Bodies are one to three poured shells; stripes, gaps, vents, glass, weave
-and signs are painted. Shared parts are in `racer.py`: `Car(..., fly=True)`, `rings()`, `plasma()`, `flame()`, `eye()`, `teeth()`, `drive()` (which also keeps flyers above the ground).
+**Building rule.** A racing machine is a racing machine: no face, no eyes, no legs, no claws. Low, long nose, one cockpit, a start number. Each has its own outline and
+**one** boast; everything else stays quiet, because "busy" loses. The glazed canopy is the core of light. Rings with a turbine of light carry it, a bell of dark steel pushes it.
 
-**Not the Starship deck:** those are white, clean and far away; these are lime, wide and low, with faces, teeth and temper.
+**Not the Starship deck:** those are grey warships with guns; these are navy, slim, with rings of light, cockpit and number.
 
-**Materials.** Satin lacquer, dark metal, glass. Lit: eyes and embers warm, rings and jets cyan-white.
+**Colours.** Navy lacquer and gunmetal, thin seams, few rivets. One light: ice blue `#7fdcff`, nearly white in the middle, as a thin line along leading edges and the chine. Steel only at the points.
 
-**Colours.** Acid lime `#c6e61e` 60 %, black `#15161a` 25 %, white `#f3f5ec` 15 %; light `#a8f6ff`. Red `#d8231f` only small: springs, lamps at the back.
-White never stands on lime without black beside it: the two are equally light.
+**Kit.** In `racer.py`: class `Flyer` with `fuselage()`, `canopy()`, `blade()`, `lance()`, `hoop()`, `bell()`, `gunpipe()`, `drive()`. monopard was made first and holds its own copies of the parts.
 
-**Sign of the family.** A white roundel with a dark rim and the start number in our own numerals, a few chequers under it. On roof or bonnet it reads from
-behind, because that is where the own player stands. A chequered band across the back. Invented names: NOXARO (the team), GUMMOR, BRAKKO, TORVANE, ZUNDRA.
+**Two values for the whole fleet.** `LIGHT` and `HULL` in `racer.py` colour all eight (`RACER_LIGHT='#ff5a3c'` before the command tries one). Four lights side by side: `racer_lights.webp`.
 
-**Eyes.** Amber lens, dark pupil, lid sloping inwards and standing over the bonnet line. They blink, narrow before a blow, open for the roar. The tail lamps are a second pair, red with a slit.
-
-**Small, medium, boss.** Small ones have one weapon you see at once, medium ones a big flying form, bosses horns of chrome and one great light of their own.
-
-| No. | Slug | Class | Level | ATK / DEF | Read from above | Its job |
-| --- | --- | --- | --- | --- | --- | --- |
-| 3 | kartouche | hover kart | 3 | 1400 / 1500 | two turbines held up as fists | boxes |
-| 12 | gravelope | rally leaper | 4 | 1700 / 1400 | ringed horns, deep chest, slim waist, four long legs with hooves of light | leaps |
-| 7 | monopard | formula glider | 4 | 1900 / 800 | needle, two paws with claws of light, rosettes | slashes |
-| 5 | driftara | drift glider | 5 | 2200 / 1800 | two great rings that lean into the bend | whips with the tail |
-| 68 | quartermane | muscle flyer | 5 | 2300 / 1500 | mane of seven flame fins, one jet | bites |
-| 24 | endurion | endurance manta | 6 | 2300 / 2100 | broad beating wings, long tail | ranged: beams of light |
-| 96 | behemotor | flying fortress | 7 | 2600 / 2900 | four ring engines round a bare reactor, stacks as horns | wall and hammer |
-| 1 | torquebull | hot rod | 8 | 3100 / 1900 | horns, V8 hump, turbine haunches, wings of light | charges |
-
-driftara and torquebull keep slug, name and card and replace the old human figures.
+| No. | Slug | Level | ATK / DEF | The one boast | Its blow |
+| --- | --- | --- | --- | --- | --- |
+| 3 | kartouche | 3 | 1400 / 1500 | two engines, each bigger than the pod between them | zigzag, then both spikes |
+| 12 | gravelope | 4 | 1700 / 1400 | four rings on arms that rise like an X | leaps and comes down nose first |
+| 7 | monopard | 4 | 1900 / 800 | the longest needle, two rings, one blade of a fin | corkscrew |
+| 5 | driftara | 5 | 2200 / 1800 | a crescent moon round a slim hull | spins and cuts with the rim |
+| 68 | quartermane | 5 | 2300 / 1500 | an air brake of five broad blades behind a long bonnet | rears up and rams |
+| 24 | endurion | 6 | 2300 / 2100 | one flying wing with a bar of light along its front | ranged: two beams |
+| 96 | behemotor | 7 | 2600 / 2900 | an open reactor between four heavy rings | climbs and drops with all its weight |
+| 1 | torquebull | 8 | 3100 / 1900 | a spear through one giant turbine | straight ram |

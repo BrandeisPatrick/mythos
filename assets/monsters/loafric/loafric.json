@@ -8,53 +8,53 @@
   "level": 2,
   "atk": 700,
   "defense": 1700,
-  "accent": "#ff6a4d",
+  "accent": "#ff8a1e",
   "range": "melee",
-  "reach": 2.6,
-  "lore": "He was the first loaf out of the first oven, and he gave the first slice to the hungry. He has carried the second one as a shield ever since.",
+  "reach": 3.0,
+  "lore": "The first loaf out of the first oven was given to the hungry, slice by slice. The blade that cut it has never been taken down, and the loaf has never ended.",
   "model": "loafric.glb",
   "art": "loafric_art.png",
-  "tris": 16068,
-  "bones": 19,
+  "tris": 17784,
+  "bones": 16,
   "size": [
-    2.04,
-    1.61,
-    1.54
+    2.28,
+    2.93,
+    2.98
   ],
   "min": [
-    -0.9,
-    -1.05,
-    -0.02
+    -1.21,
+    -1.67,
+    0.0
   ],
   "max": [
-    1.14,
-    0.56,
-    1.52
+    1.07,
+    1.26,
+    2.98
   ],
   "clips": {
     "idle": {
-      "seconds": 2.133,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 1.933,
+      "seconds": 2.067,
       "loop": false,
-      "hit": 0.6
+      "hit": 0.833
     },
     "defend": {
-      "seconds": 1.8,
+      "seconds": 1.933,
       "loop": false,
       "guard": [
         0.267,
-        1.333
+        1.467
       ]
     },
     "summon": {
-      "seconds": 1.867,
+      "seconds": 2.2,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.6,
+      "seconds": 1.8,
       "loop": false
     }
   },

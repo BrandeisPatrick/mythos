@@ -108,7 +108,7 @@ m.add(gl.move(*OFF).paint('#ffffff').brush(glaze('#5c2228', '#230a12', '#a4584a'
 n_ = np.array((math.cos(HALF), -math.sin(HALF), 0))
 side_ = lambda y, z, out=0.: np.array((((y - TIP) * math.tan(HALF)), y, Z + z)) + n_ * out
 wedge = slab(-.10, .44, 0, .03, 7).move(*OFF)
-slits(m, 'skull', wedge, side_(-.46, .205), n_, .145, -15, .38, socket=1.35)
+slits(m, 'skull', wedge, side_(-.46, .205), n_, .145, -15, .38, socket=1.35, out=.010)
 m.add(horn([side_(-.84, .26, .0), side_(-.56, .315, .05), side_(-.22, .36, .085), side_(.16, .44, .13), side_(.52, .66, .16), side_(.72, 1.02, .12)], [(.02, .02), (.050, .050), (.080, .075), (.095, .085), (.060, .055), (0, 0)], (.52,), low='#4a1a22'), 'skull', mirror=True)
 
 # ---- one row of teeth along each jaw, from cheek to cheek round the tip

@@ -7,7 +7,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from racer import *
 from racer import _away
 
-ICE, ICE1, DEEP = '#7fdcff', '#e6fbff', '#0c5c92'                                # one light colour
 c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.0, yr=.95, track=(.5, 1.42), R=(.3, .84), wide=(.1, .1), pitch=5, rise=.42, number='7', fly=True, info_h=(.8, .86),
         head=-1.2, hip=((.30, -.70, .8), (.40, .70, .86)), knee=(.05, .05), attribute='WIND', level=4, atk=1900, defense=800, reach=3.8, accent=ICE,
         lore='It hunts where the air has already been broken. The one in front hears nothing, sees a red dot in the mirror, and then the mirror is gone.')
@@ -19,12 +18,12 @@ b_ = cv((-3.9, .690), (-3.2, .670), (-2.3, .625), (-1.4, .565), (-.6, .500), (.3
 m_ = cv((-3.9, .698), (-2.3, .715), (-.6, .745), (1.1, .800), (2.05, .84))                                    # the chine: one sharp line from the point to the engine
 
 
-def hull(y):
+def cut(y):
     w, z, b, m = w_(y), t_(y), b_(y), m_(y)
     return creased([(0, b), (w * .42, b + (m - b) * .04), (w * .90, m - (m - b) * .28), (w * 1.06, m), (w * .92, m + (z - m) * .16), (w * .56, z - (z - m) * .16), (w * .20, z), (0, z)], .022)
 
 
-B = c.shell(hull, -3.9, 2.05, 76, nose=None, tail=(.05, 4., .86), res=1, sharp=40)
+B = c.shell(cut, -3.9, 2.05, 76, nose=None, tail=(.05, 4., .86), res=1, sharp=40)
 
 
 def skin(t):
@@ -42,7 +41,7 @@ def skin(t):
     dots(t, y, z - (m - .055), .16, .009, smoothstep(np.abs(t.n[:, 0]), .3, .5) * t.soft(y + 2.8), '#9fb4c8')
     # the line of light that runs along the chine
     k = t.band(z, m + .020, .022) * smoothstep(np.abs(t.n[:, 0]), .1, .3) * t.soft(y + 2.9) * t.soft(1.9 - y)
-    t.paint('#02050a', t.band(z, m + .020, .046) * smoothstep(np.abs(t.n[:, 0]), .1, .3) * t.soft(y + 2.95)); t.paint(t.ramp((y + 2.9) / 4.6, [(0, ICE1), (.5, ICE), (1, '#38a8e0')]), k)
+    t.paint('#02050a', t.band(z, m + .020, .046) * smoothstep(np.abs(t.n[:, 0]), .1, .3) * t.soft(y + 2.95)); t.paint(t.ramp((y + 2.9) / 4.6, [(0, ICE1), (.5, ICE), (1, lit('#38a8e0'))]), k)
     for i in range(5):                                                          # intakes behind the canopy
         k = side.ink([[(.70 + .085 * i, .66), (.78 + .085 * i, .74)]], .030); seam(t, k, -.02)
     t.paint('#8aa0b8', side.text(TEAM, (-.78, .80), .055, .042, .17) )
@@ -57,7 +56,7 @@ C = c.shell(lambda y: [(cw_(y) * 1.05, t_(y) - .10), (cw_(y), t_(y) + (cz_(y) - 
 
 def canopy(t):
     k = (t.z - t_(t.y)) / np.maximum(cz_(t.y) - t_(t.y), .02)
-    t.paint(t.ramp(k, [(-.1, '#ffffff'), (.04, ICE1), (.22, ICE), (.55, '#1c86c4'), (1, '#08223e')]))
+    t.paint(t.ramp(k, [(-.1, '#ffffff'), (.04, ICE1), (.22, ICE), (.55, lit('#1c86c4')), (1, lit('#08223e'))]))
     t.light(.5, t.band(t.y + t.z * .8, .35, .07) + t.band(t.y + t.z * .8, .49, .025), '#ffffff')
     for y0 in (-1.02, -.18):
         t.paint('#04070c', t.band(t.y, y0, .030))
@@ -92,7 +91,7 @@ c.tilt = [(0, 0, 0), (34, 24, 0)]
 def turbine_(t, r0, blades):
     r, a = np.hypot(t.x, t.y) / r0, np.arctan2(t.y, t.x)
     w = np.abs(((a / (2 * math.pi) * blades + r * .60) % 1) - .5) * 2
-    t.paint(t.ramp(np.clip(1.0 - w * 1.0, 0, 1) * smoothstep(r, .15, .95), [(0, '#04121e'), (.35, DEEP), (.70, ICE), (1, ICE1)]))
+    t.paint(t.ramp(np.clip(1.0 - w * 1.0, 0, 1) * smoothstep(r, .15, .95), [(0, lit('#04121e')), (.35, DEEP), (.70, ICE), (1, ICE1)]))
     t.paint('#03070d', smoothstep(w, .70, .82) * smoothstep(r, .24, .30)); t.paint('#ffffff', t.band(r, .97, .05))
     t.paint('#0a0e14', t.soft(.27 - r, .01)); t.paint(ICE, t.band(r, .20, .035))
 
@@ -152,6 +151,7 @@ for n, q in (('RL', 1), ('RR', -1)):
     # a gun-like intake under each shoulder
     g = tube([P(.36, -1.02, .60), P(.42, -.40, .57), P(.42, .60, .58), P(.36, 1.55, .66)], [(.085, .070), (.135, .11), (.135, .11), (.06, .05)], 16, 5, cap='flat', sharp=60)
     c.put(g.use('metal'), SPINE[0], paint=lambda t: (coat(t, IRON), [seam(t, t.band(t.y, y, .014)) for y in (-.70, -.05, .60)], t.paint('#020305', t.soft(-1.0 - t.y, .006)), t.paint(ICE, t.band(t.y, -.94, .016))))
+c.tint = True
 # ---- the engine
 g = lathe([(.30, 0), (.40, .05), (.43, .22), (.40, .46), (.34, .62), (.31, .62), (.33, .40), (.26, .12), (0, .10)], 36, 2, 50).rot(x=-90).move(0, 1.96, .86)
 
@@ -165,8 +165,8 @@ def bell(t):
 
 c.put(g.use('metal'), 'hips', paint=bell)
 JET = [c.plasma('main', (0, 2.50, .86), (0, 1, .02), 1.5, .27), c.plasma('a', (.36, 1.52, .66), (0, 1, .02), .5, .05), c.plasma('b', (-.36, 1.52, .66), (0, 1, .02), .5, .05)]
-c.cloud = ('#7f98b4', '#e8f6ff')
-c.effects(-4.3, R=.26, back=2, dust=5, wall=6, arc=1.7, cols=('#1c86c4', ICE, ICE1, '#ffffff'))
+c.cloud = (lit('#7f98b4'), lit('#e8f6ff'))
+c.effects(-4.3, R=.26, back=2, dust=5, wall=6, arc=1.7, cols=(lit('#1c86c4'), ICE, ICE1, '#ffffff'))
 c.cardfx = True
 c.stance({})
 c.keep = dict(r=9)                                                              # he always leans a little into the next bend
@@ -189,4 +189,4 @@ c.gust(K, 1, JET, 2.6, 18)
 c.drive('summon', 62, {0: dict(y=4.6, x=-.9, z=1.5, r=-52, p=-6, yaw=14), 14: dict(y=1.4, x=-.35, z=.6, r=-40, p=-2, yaw=9), 26: dict(y=-.45, x=0, z=.12, r=10, p=14, yaw=0), 36: dict(y=-.05, z=.25, r=4, p=11), 46: dict(y=.03, z=.0, r=-3, p=-2), 55: dict(y=0, z=.03, r=1, p=.5)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='attack', frame=22, yaw=31, pitch=-7, zoom=1.3, fov=44), ao_tint='#0a1422')
+    c.finish(card=dict(clip='attack', frame=22, yaw=31, pitch=-7, zoom=1.3, fov=44), ao_tint=hull('#0a1422'))

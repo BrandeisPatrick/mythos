@@ -416,7 +416,7 @@ def bronze(t, lo_, hi_, seed=0):
     return t
 
 
-def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
+def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True, pupil=(.16, .45)):
     """An inlaid eye as on old bronzes: amber that glows, a dark pupil, set in a rim of bronze."""
     n = unit(n)
 
@@ -426,7 +426,7 @@ def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
         x, y = (q @ s) / r, (q @ up_) / r
         d = np.hypot(x, y)
         t.paint(t.ramp(d, [(0, '#ffe9a0'), (.55, '#ffb52e'), (1, '#d86a08')]))
-        t.paint('#241408', t.soft((.16 - np.hypot(x, y * .45)) * r))
+        t.paint('#241408', t.soft((pupil[0] - np.hypot(x, y * pupil[1])) * r))
     g = ball((r, r * tall, r * .55), 16, 10).aim(p, n, up)
     # ball's z looks along n: give it the width across
     g = Geo(ball((r, r * tall, r * .55), 16, 10).v, ball((r, r * tall, r * .55), 16, 10).f, mat=EYE, sharp=180).aim(p, n, -np.asarray(up)).paint('#ffb52e')
