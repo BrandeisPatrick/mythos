@@ -777,7 +777,7 @@ function tries(d, know) {
     if (c.type === 'monster') { if (d.canSummon(c)) { const g = gifts(d, c); if (g) out.push({ a: 'summon', id: c.id, hidden: false, tributes: g }); } }
     else if (['burn', 'sign', 'smite', 'equip', 'field', 'way', 'dusk'].includes(c.kind) && know(c.kind) && d.canPlay(c)) for (const x of d.aims(c)?.map((z) => ({ z })) ?? at(c)) if (!(x.at > 4)) out.push({ a: 'play', id: c.id, ...x });
   }
-  if (know('power')) for (const z of own) if (d.canStart(z)) { const f = EFFECTS[me.field[z].slug], give = f.cost === 'give' ? own.filter((x) => x !== z).sort((a, b) => d.atk(p, me.field[a]) - d.atk(p, me.field[b])).slice(0, 1) : undefined; if (['burn', 'heal', 'kill', 'return', 'grow', 'twice', 'veil'].includes(f.deed)) for (const x of at(me.field[z])) if (!(x.at > 4)) out.push({ a: 'power', z, ...x, ...(give ? { tributes: give } : {}) }); }
+  if (know('power')) for (const z of own) if (d.canStart(z)) { const f = EFFECTS[me.field[z].slug], give = f.cost === 'give' ? own.filter((x) => x !== z).sort((a, b) => d.atk(p, me.field[a]) - d.atk(p, me.field[b])).slice(0, 1) : undefined; if (['burn', 'heal', 'kill', 'return', 'grow', 'twice', 'veil', 'weaken'].includes(f.deed)) for (const x of at(me.field[z])) if (!(x.at > 4)) out.push({ a: 'power', z, ...x, ...(give ? { tributes: give } : {}) }); }
   if (know('fuse')) for (const c of me.extra) if (d.canFuse(c)) { const l = d.partners(c); out.push(...l.flatMap((a) => d.partners(c, [a]).filter((b) => a < b).map((b) => ({ a: 'fuse', id: c.id, tributes: [a, b] }))).slice(0, 3)); }
   for (const z of own) if (me.field[z].pos === 'def' && d.canTurn(z)) out.push({ a: 'turn', z });
   for (const t of [0, 1, 2, 3, 4]) if (d.canPull(t)) out.push({ a: 'pull', t });
@@ -855,9 +855,9 @@ function powers(d, s) {
     const gain = {
       kill: () => { if (foe.shield) return 0; at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return d.power(1 - p, x) < s.strike ? 0.6 * v : v + 0.3; }, return: () => { at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return plain(x) && d.power(1 - p, x) < s.strike ? 0.5 * v : 0.9 * v; },
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },
-      burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (d.is(p, 'Garden') ? 700 : 1600), draw: () => f.n, drop: () => 1.1, raise: () => 1.4, token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
+      burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (d.is(p, 'Garden') ? 700 : 1600), draw: () => f.n, drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
       grow: () => (A < s.wall && A + f.n > s.wall ? 1.9 : 0.9) * (f.n / 800), twice: () => (!foe.field.some(Boolean) ? A / 900 : foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).length > (d.has(m, 'hard') ? 0 : 1) ? 1.8 : foe.field.filter(Boolean).length === 1 && s.open.some((x) => d.power(1 - p, x) < A) ? A / 1000 : 0),
-    }[f.deed](), g = at ?? undefined;
+    }[f.deed]?.() ?? 0.8, g = at ?? undefined; // 0.8: a deed that nobody has valued yet
     if (at !== null && gain - cost > most) { most = gain - cost; got = () => d.start(z, { at: g, give: f.cost === 'give' ? give.z : undefined }); }
   }
   return got;
