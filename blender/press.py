@@ -57,9 +57,9 @@ def signs():
             elif n == 'sign': u.hoop(.27, .05, .06, 'gold', x, y, .04); u.relief(star(5, .2, .09, x, y), .05, .04, 'gold', .012)
             else: u.relief([move(q, x, y, 1) for q in path(SIGN[n], k)], .05, .04, body, .012)
         elif n in ('stone', 'gold'):  # the level: plain ones, and from the fifth on golden ones, which cost a tribute each two
-            if n == 'stone': u.hoop(.4, .12, .12, 'silver', x, y); u.gem(.36, 'gem:#6d96f5', x, y, .03, 8, .5)
+            if n == 'stone': u.hoop(.4, .12, .12, 'silver', x, y); u.gem(.36, 'enamel:#5c8dff', x, y, .03, 8, .62); u.dome(.1, .03, 'pearl', x - .13, y + .15, .16)
             else:
-                u.hoop(.4, .12, .12, 'gold', x, y); u.gem(.36, 'gem:#ff8a10', x, y, .03, 8, .5)
+                u.hoop(.4, .12, .12, 'gold', x, y); u.gem(.36, 'enamel:#f58a12', x, y, .03, 8, .62); u.dome(.1, .03, 'pearl', x - .13, y + .15, .16)
         elif n == 'mark':
             for a in range(16): c.ray(.16, .46 if a % 4 == 0 else .36 if a % 2 == 0 else .27, .065 if a % 2 == 0 else .045, a * TAU / 16, .08, .0, 'gold', x, y, .25)
             u.hoop(.16, .05, .08, 'gold', x, y); u.dome(.13, .06, 'gold', x, y, .02)
