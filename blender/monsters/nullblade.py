@@ -15,7 +15,7 @@ from forge import *
 import bmesh
 
 m = Monster('nullblade', 'Nullblade, Ghost Protocol', deck='Tech', attribute='DARK', type='Cyborg', level=6,
-            atk=2500, defense=1700, accent='#ff2fa8', range='melee', reach=3.3,
+            atk=2500, defense=1700, accent='#ff2fa8', range='melee', reach=4.1,
             lore='The city deleted its name, its face and the order that sent it. The blade still remembers all three, '
                  'and by the time an alarm sounds it is already standing behind you.')
 
@@ -848,7 +848,7 @@ DR = V(-.55, .42, 2.06)
 m.bone('drone', DR, DR + (0, -.2, 0), 'root')
 m.bone('dring', DR, DR + (0, -.12, 0), 'drone')
 m.bone('dgim', DR, DR + (0, 0, .12), 'drone')
-dr = lambda b, *p: put(b, each(p, lambda g: g.scale(1.22).move(*DR)))
+dr = lambda b, *p: put(b, each(p, lambda g: g.scale(.92).move(*DR)))
 yr = lambda R, a: V(R * math.cos(math.radians(a)), 0, R * math.sin(math.radians(a)))
 for i in range(3):
     a = 120 * i + 30
@@ -865,6 +865,32 @@ dr('drone', pebble((.068, .064, .068), (0, 0, 0), ARM2, 'metal', 22), hoop(.050,
 for a in (90, 210, 330):
     dr('drone', tube([yr(.058, a), yr(.098, a)], [(.013, .013), (.007, .007)], 12, 4, sharp=180).grad(*CHROME, 'z').use('metal').surface('smooth'))
 dr('dgim', hoop(.108, .0085, 'y', (0, 0, 0), 34, 6, CHROME), [pebble(.0125, yr(.108, a), ICE, CY, 14) for a in (0, 90, 180, 270)])
+
+# ================================================================ broader shoulders: everything from the collar bones outwards moves out, the shoulder armour grows
+
+WIDE = .055
+OUTER = ('chest', 'clav', 'pad', 'arm', 'act', 'hand', 'fg', 'wbl', 'sword', 'cl')
+
+
+def widen(P, cloth=False):
+    P = np.array(P, float)
+    gate = 1 if cloth else smoothstep(P[..., 2], 1.52, 1.74)
+    P[..., 0] += np.sign(P[..., 0]) * WIDE * smoothstep(np.abs(P[..., 0]), .07, .20) * gate
+    return P
+
+
+for g in m.parts:
+    n_ = list(g.w[1]) if isinstance(g.w[1], (list, tuple)) else [g.w[1]]
+    if any(str(b).startswith(OUTER) for b in n_):
+        g.v = widen(g.v, all(str(b).startswith('cl') and not str(b).startswith('clav') for b in n_))
+        if all(str(b).startswith('pad') for b in n_):
+            c = V(math.copysign(.215 + WIDE, g.v[:, 0].mean()), AY, SHZ)
+            g.v = c + (g.v - c) * 1.20
+for b, (h, t, p) in list(m.bones.items()):
+    if b.startswith(OUTER) and b != 'chest':
+        cl = b.startswith('cl') and not b.startswith('clav')
+        m.bones[b] = (widen(h, cl), widen(t, cl), p)
+GRIP = m.bones['sword'][0].copy()
 
 # ================================================================ motion: controls -> bones
 
@@ -931,11 +957,14 @@ class Pose:
 
 
 STANCE = dict(
-    hips=(.02, .12, -.375, 20, 0, -22), waist=(10, 0, -6), chest=(10, 2, -4), head=(-13, 0, 2), clav=(0, 8),
-    hr=(-.72, .02, 1.34), pr=(-.5, .75, .45), sd=(-.86, .42, -.26), se=(-.44, -.90, .10), flip=(0,),
+    hips=(.02, .10, -.27, 16, 0, -22), waist=(7, 0, -6), chest=(6, 2, -4), head=(-11, 0, 2), clav=(0, 8),
+    hr=(-.64, .04, 1.32), pr=(-.6, .70, .45), sd=(-.36, .66, -.47), se=(-.44, -.90, .10), flip=(0,),
     hl=(.27, -.78, 1.53), pl=(.75, .30, -.55), fd=(-.15, -1, .62), pn=(-.25, -.62, -1), curl=(8, 36, 13), gr=(66, 98),
-    fl=(.27, -.47, 0, 0, 18), fr=(-.32, .42, 0, 10, -36), kl=(.45, -1, .1), kr=(-.85, -.65, .1),
+    fl=(.27, -.47, 0, 0, 18), fr=(-.34, .40, 0, 10, -36), kl=(.45, -1, .1), kr=(-.85, -.65, .1),
     dr=(-.70, .26, 1.92, -50, 0, 10), spin=(0, 0), wb=(0,), ear=(0,), vis=(1, 1, 1))
+
+
+hover = lambda q: V(q[0] * .74, q[1] + .14, q[2] + .03)                 # the drone keeps close behind his right shoulder
 
 
 def solve(c, ref=None):
@@ -991,7 +1020,7 @@ def solve(c, ref=None):
         L = B.point('shkA' + q, pb)
         B.point('shkB' + q, pa), B.point('spr' + q, pb)
         B.s['spr' + q] = (1, float(np.clip((L - .095) / (np.linalg.norm(SK_B - SK_A) - .095), .4, 1.2)), 1)
-    B.face('drone', quat(c['dr'][3:]), V(*c['dr'][:3]) - np.array(HEAD['drone']))
+    B.face('drone', quat(c['dr'][3:]), hover(c['dr']) - np.array(HEAD['drone']))
     B.turn('dring', (0, float(c['spin'][0]), 0)), B.turn('dgim', quat((0, 0, float(c['spin'][1]))))
     return B
 
@@ -1626,7 +1655,7 @@ fxput('fx_r2', SC + SN * .09, SN, each(r2, lambda g: g.move(*(SN * .09))))
 # Two scan lines on one bone.
 fxput('fx_scan', SC + SN * .03, SH.ex, [SH.line([(-.86, y), (0, y), (.86, y)], .010, .070, WHX if y else CYX, .95, .5, fade=(.0, 1, .0), h=.03) for y in (0, -.12)])
 # The drone's light: thin rays to the corners of the frame.
-DP = V(*GP['dr'][:3]) + (0, -.06, -.02)
+DP = hover(GP['dr']) + (0, -.06, -.02)
 ray = []
 for i in range(6):
     p, p2 = SH.at(V(*pol(HEXR, 60 * i))), SH.at(V(*pol(HEXR, 60 * i + 60)))
@@ -1704,6 +1733,19 @@ for f in range(0, SUM + 1, 2):
     fxkeys(sk, 'fx_hum', {f: [1 + .28 * math.sin(f * 1.1) * (f < SUM - 6), 1, 1]})
 fxkeys(sk, 'fx_hum', {SUM: [1, 1, 1]})
 m.clip('summon', SUM, sk)
+
+# He is built 2 m tall; everything that has a length grows together, light and paths too.
+GROW = 1.25
+for b, (h, t, p) in list(m.bones.items()):
+    m.bones[b] = (np.asarray(h) * GROW, np.asarray(t) * GROW, p)
+for g in m.parts:
+    g.v = g.v * GROW
+_seen = set()
+for poses in [m._stance] + [k for c in m.clips.values() for k in c['keys'].values()]:
+    for q in poses.values():
+        if isinstance(q, dict) and 'loc' in q and id(q) not in _seen:
+            _seen.add(id(q))
+            q['loc'] = tuple(float(x) * GROW for x in q['loc'])
 
 if WIP:
     print(sorted(LINES.items(), key=lambda q: -q[1])[:44], 'fx', sum(q for k, q in LINES.items() if isinstance(k, str)))
