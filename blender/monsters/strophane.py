@@ -54,10 +54,7 @@ m.spine(neck, 14, 0, LN, name='n')
 m.along(sweep(neck, shape, -.05, LN, 76, 22, tail=.10).brush(skin(lambda s: shape(np.atleast_1d(s)), LN, turns=0, phase=PI, half=1.1, every=0.3, around=6)), 'n')
 P, F = neck.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, pale=True, wears='ribbon')
-lames(m, neck, lambda s: shape(np.atleast_1d(s)).mean(1), .14, 3, .30, name='n')
-for side in (PI / 2, -PI / 2):                                  # the one edge, lit: two lines that are one
-    seam(m, way, lambda s: np.full(len(s), w), PER, 0, side, 0, 0, PER, sides=(1,), wide=.016)
+m.put_head(P, F, 'body', K, horns=1.05, pale=True, crest='ribbon')
 pair_fins(m, neck, .46, .92, .15, spine='n', name='fin')
 
 j2 = PER * .56                                                  # the tail leaves near the bottom
@@ -70,7 +67,7 @@ m.spine(tail, 10, 0, LT, name='t')
 m.along(sweep(tail, ts, 0, LT, 64, 18, nose=.10, tail=.04).brush(skin(lambda s: ts(np.atleast_1d(s)), LT, turns=0, phase=0, half=.95, every=0.3, around=6)), 't')
 blade(m, tail, LT - .08, 1.0, 't')
 
-m.stance({'jaw': (0, 0, 0)})
+m.stance({'jaw': (9, 0, 0)})
 AT, AN, ATT = (m.spines[k][1] for k in 'snt')
 hold = 1 - np.exp(-((AT - j1) / .5) ** 2) - np.exp(-((AT - PER - j1) / .5) ** 2) - np.exp(-((AT - j2) / .4) ** 2)     # the band runs fast between the roots of neck and tail
 
@@ -97,7 +94,7 @@ def idle(f, L=100):
     x = f / L
     k = pose(x, .10, .05 * math.sin(TAU * x))
     k['body'] = dict(loc=(0, 0, .06 * math.sin(TAU * x - .7)), rot=(0, 3 * math.sin(TAU * x), 0))
-    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
     return k | both('fin', 0, 11 * math.sin(TAU * x - .5), 0) | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 13 * math.sin(TAU * x - 1.6))}
 
 
