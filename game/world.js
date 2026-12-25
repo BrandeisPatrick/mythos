@@ -71,11 +71,31 @@ function ink(o, u) {
   line.bind(o.skeleton, o.bindMatrix); line.frustumCulled = false; line.userData.ink = true; o.add(line); line.position.set(0, 0, 0);
   return line;
 }
+// The shadow goes with the body: it comes and falls to ash along the same edge.
+function shade(u) {
+  const m = new THREE.MeshDepthMaterial();
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uGone: u.uGone, uTall: u.uTall });
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall;\n${NOISE}\nvoid main() {
+      if (uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`);
+  };
+  m.customProgramCacheKey = () => 'shade'; return m;
+}
 const time = { value: 0 }; // the scene's clock, for the energy that runs over the bodies
-function dress(o, u, el) {
+function dress(o, u, el, dark) {
   const src = o.material, [kind] = src.name.split(':'), colors = !!o.geometry.attributes.color;
   if (kind === 'fx') {
     o.material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    // Veils and light go up in ash with the body when it falls (uFell); while it comes out of its card they are there from the first moment, as its entrance is made of them.
+    o.material.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uFell, uTall;\n${NOISE}\nvoid main() {
+      float ash = uFell * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3);
+      if (ash > 0.) discard;`);
+    };
+    o.material.customProgramCacheKey = () => 'fx';
     o.renderOrder = 5; return;
   }
   if (kind === 'glow') { o.material = new THREE.MeshBasicMaterial({ vertexColors: colors, map: src.map }); o.material.color.setScalar(1.7); }
@@ -83,7 +103,7 @@ function dress(o, u, el) {
     const [rough, metal] = LOOK[kind] ?? [0.6, 0];
     o.material = new THREE.MeshStandardMaterial({ vertexColors: colors, map: src.map, normalMap: src.normalMap, roughness: rough, metalness: metal, side: THREE.DoubleSide });
     if (src.map) src.map.anisotropy = 8;
-    o.castShadow = o.receiveShadow = true;
+    o.castShadow = o.receiveShadow = true; o.customDepthMaterial = dark;
   }
   // The element on the body itself: its pattern sticks to the skin (positions at rest, in metres).
   const live = !calm && kind !== 'glow' && kind !== 'face', q = o.skeleton?.boneInverses[0]?.elements, fit = { value: (q ? Math.hypot(q[0], q[1], q[2]) : 1) * u.uSize.value };
@@ -107,9 +127,9 @@ function dress(o, u, el) {
 }
 async function raise(card) {
   const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = SPAN[role(card)] / Math.max(card.size[0], card.size[1] * 0.8, card.size[2] * 0.85);
-  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k } }, el = element(card);
+  const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k } }, el = element(card);
   const parts = [], lines = []; body.traverse((o) => { if (o.isMesh) parts.push(o); });
-  for (const o of parts) { o.frustumCulled = false; dress(o, u, el); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) lines.push(ink(o, u)); }
+  const dark = shade(u); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) lines.push(ink(o, u)); }
   body.scale.setScalar(k); root.add(body);
   const mixer = new THREE.AnimationMixer(body), clips = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
   return { root, mixer, clips, card, lines, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k };
@@ -307,7 +327,7 @@ export function createWorld(canvas) {
     s.gone = true; if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
-    tween(0.9, (t) => { m.u.uGone.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.skeleton?.dispose(); } }); });
+    tween(0.9, (t) => { m.u.uGone.value = m.u.uFell.value = t; }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); });
   }
 
   // ---- glass: what guards a player, and how it breaks

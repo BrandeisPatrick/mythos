@@ -10,7 +10,7 @@ export const RULES = {
 // Spells and traps. The field spell takes its name from the deck. n: the number in the text.
 export const SPELLS = {
   field: { kind: 'field', n: 500, name: 'Hallowed Ground', text: 'Your monsters gain 500 ATK and DEF.' },
-  equip: { kind: 'equip', n: 700, name: 'Oathbound Blade', text: 'One of your face-up monsters gains 700 ATK. Set, it also saves one that is attacked.' },
+  equip: { kind: 'equip', n: 700, name: 'Oathbound Blade', text: 'One of your face-up monsters gains 700 ATK. Set, it can answer an attack on one that stands in attack.' },
   smite: { kind: 'smite', n: 1000, name: 'Star of Ruin', text: 'Pay 1000 life. Destroy the rival monster with the highest ATK.' },
   mend: { kind: 'mend', n: 1000, name: 'Sacred Spring', text: 'Gain 1000 life.' },
   burn: { kind: 'burn', n: 800, name: 'Rain of Cinders', text: 'Your rival loses 800 life.' },
@@ -38,13 +38,13 @@ export const STYLES = {
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
     sign: { n: 500, name: 'Falling Constellation', text: 'Spend all your runes. Your rival loses 500 life for each.' },
     mix: [13, 4, 2], spells: { sign: 3, field: 2, draw: 2, burn: 1, smite: 1, mirror: 1, hush: 1 } },
-  Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of its monsters falls in battle, a small one takes its place. Once a turn.',
+  Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of its monsters falls in battle, the weakest small one in its deck takes its place. Once a turn.',
     win: 'Flood the field and wash the big ones away.', weak: 'Small monsters. Attacks through defenders.',
     sign: { name: 'Drowning Current', text: 'The rival monster with the highest ATK returns to the hand.' },
-    mix: [19, 3, 1], spells: { sign: 2, field: 1, equip: 1, mend: 1, hush: 1, gale: 1 } },
+    mix: [18, 4, 2], spells: { sign: 2, field: 1, mend: 1, hush: 1, gale: 1 } },
   Tech: { way: 'Machine', n: 300, name: 'Iron Ascent', text: 'Every turn its monsters grow by 300 ATK and DEF.',
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
-    sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK.' },
+    sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK, rounded to a hundred.' },
     mix: [13, 5, 2], spells: { sign: 2, field: 2, equip: 3, draw: 2, mirror: 1 } },
   Sports: { way: 'Tag team', n: 300, name: 'Fresh Legs', text: 'A monster that attacked swaps with a fresh one from the deck at the end of the turn. The new one stands in defence, 300 stronger.',
     win: 'Strike, tag out, and send in the ace.', weak: 'Nothing it builds stays. Strong walls.',
@@ -73,8 +73,8 @@ export const STYLES = {
   Candy: { way: 'Sticky', n: 500, name: 'Honeyed Chains', text: 'Whatever fights its monsters loses 500 ATK and must rest for a turn.',
     win: 'Slow the rival down until nothing bites.', weak: 'Little force of its own. Many small attackers.',
     sign: { n: 400, name: 'Melting Crown', text: 'All rival monsters lose 400 ATK and DEF.' },
-    mix: [15, 3, 2], spells: { sign: 2, field: 3, equip: 1, draw: 1, smite: 1, mend: 1, gale: 1 } },
-  Clockwork: { way: 'Patience', n: 500, name: 'Gathering Hour', text: 'Its face-up monsters that do not attack gain 500 ATK at the end of the turn.',
+    mix: [15, 3, 2], spells: { sign: 2, field: 2, draw: 1, smite: 1, mend: 2, gale: 1, hush: 1 } },
+  Clockwork: { way: 'Patience', n: 600, name: 'Gathering Hour', text: 'Its face-up monsters that do not attack gain 600 ATK at the end of the turn.',
     win: 'Wind up, wait, and strike once.', weak: 'The first turns. Attacks while it waits.',
     sign: { name: 'The Stopped Hour', text: 'Your rival cannot summon monsters next turn.' },
     mix: [12, 4, 4], spells: { sign: 2, field: 2, equip: 1, smite: 1, hush: 1, gale: 2, mend: 1 } },
@@ -121,18 +121,19 @@ const all = (d) => d.me.field.filter(Boolean);
 const SIGN = {
   Dragon: { ok: () => true, run: (d) => { d.me.more++; return []; } },
   Magician: { ok: (d) => d.me.count > 0, run: (d, z, m, n) => { const k = d.me.count; d.me.count = 0; return [{ e: 'count', p: d.player, now: 0 }, ...d.hurt(1 - d.player, k * n)]; } },
-  Fish: { ok: (d) => d.foe.field.some(Boolean), run: (d) => { const p = 1 - d.player, z = d.top(p), { hidden } = d.foe.field[z], e = d.destroy(p, z, 'return'); d.stow(p, 'hand', d.foe.grave.pop()); return [hidden ? { ...e, hidden } : e]; } },
+  Fish: { ok: (d) => d.foe.field.some(Boolean), run: (d) => { const p = 1 - d.player, z = d.top(p), { hidden } = d.foe.field[z], e = d.bounce(p, z); return [hidden ? { ...e, hidden } : e]; } },
   Tech: { aim: (d, m) => !m.hidden && d.me.grave.some((c) => c.type === 'monster'), run: (d, z, m) => {
     const g = d.me.grave, i = g.reduce((b, c, q) => (c.type === 'monster' && (b < 0 || d.info(c).atk > d.info(g[b]).atk) ? q : b), -1), [c] = g.splice(i, 1), by = Math.round(d.info(c).atk / 200) * 100;
     d.stow(d.player, 'deck', c); grown(m, by);
     return [{ e: 'boost', p: d.player, by, z }];
   } },
-  Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => d.swap(z, d.bench(m, 1), 'atk') },
+  Sports: { aim: (d, m) => d.bench(m, 1) >= 0, run: (d, z, m) => { const out = d.swap(z, d.bench(m, 1), 'atk'); delete d.me.field[z].late; return out; } },
   Myth: { ok: (d, lies) => !d.seals(d.player) && (lies || d.me.back.some((b) => !b)), run: (d) => { d.me.count = 0; return [{ e: 'count', p: d.player, now: 0 }]; } }, // it lies open among the set cards, see seals()
   Undead: { ok: (d) => d.free(d.player) !== undefined && d.side.some((s) => s.grave.some((c) => c.type === 'monster')), run: (d) => {
     const dead = d.side.flatMap((s) => s.grave.filter((c) => c.type === 'monster').map((c) => ({ s, c }))), { s, c } = dead.reduce((a, b) => (d.info(b.c).atk > d.info(a.c).atk ? b : a));
     s.grave.splice(s.grave.indexOf(c), 1);
-    return [d.rise(d.player, c, 'atk', 'grave')];
+    const e = d.rise(d.player, c, 'atk', 'grave'), m = d.me.field[e.z]; delete m.late; if (s !== d.me) m.of = d.side.indexOf(s);
+    return [e];
   } },
   Garden: { ok: (d) => d.side.some((s) => s.field.some(Boolean)), run: (d, z, m, n) => d.gain(d.player, n * d.side.flatMap((s) => s.field).filter(Boolean).length) },
   Dino: { aim: (d, m, z) => d.canAttack(z) && !m.twice, run: (d, z, m) => { m.twice = true; return []; } },
@@ -259,7 +260,7 @@ export class Duel {
   bench(m, up = 0) { return m.stuck ? -1 : this.me.deck.findIndex((c) => c.type === 'monster' && this.tier(c) === this.tier(m) + up); }
   swap(z, i, pos) { // your monster goes under the deck, card i of the deck takes its place
     const p = this.me, m = p.field[z], [c] = p.deck.splice(i, 1);
-    p.field[z] = null; this.stow(this.player, 'deck', { type: 'monster', slug: m.slug, id: m.id });
+    p.field[z] = null; this.stow(m.of ?? this.player, 'deck', { type: 'monster', slug: m.slug, id: m.id });
     return [{ e: 'destroy', p: this.player, z, slug: m.slug, why: 'return', ...(m.hidden ? { hidden: true } : {}) }, this.rise(this.player, c, pos, 'deck', z)];
   }
   // A set monster turns over. From the Shadow deck it strikes at once.
@@ -300,8 +301,9 @@ export class Duel {
 
   // ---- cards are played before the battle and after it; whoever arrives after the first attack waits until the next turn
   get late() { return this.phase === 'battle' ? { late: this.turn } : {}; }
-  // A card goes back to the hand or the deck; a fused monster always to its own place.
+  // A card goes back to the hand or the deck; a fused monster always to its own place. A stolen monster (of: whose it is) falls to the graveyard, and goes back to the hand, of its owner.
   stow(p, where, c) { const s = this.side[p]; (c.type === 'monster' && this.info(c).extra ? s.extra : s[where]).push(c); }
+  bounce(p, z) { const e = this.destroy(p, z, 'return'); this.stow(e.to ?? p, 'hand', this.side[e.to ?? p].grave.pop()); return e; }
   // Fusion: two of your open monsters whose levels together reach that of the fused one become it. That is no normal summon.
   // Which zones may (still) be chosen for it, one of them already given or none.
   partners(card, give = []) {
@@ -458,7 +460,7 @@ export class Duel {
     if (flipped) {
       const struck = this.reveal(d, t);
       if (struck.length) out.push({ e: 'position', p: d, z: target, pos: t.pos }, ...struck);
-      if (!this.me.field[z]) return out; // the attacker walked into the ambush
+      if (this.winner !== null || !this.me.field[z]) return out; // the ambush ended the duel, or took the attacker
     }
     const heads = this.is(a, 'Western') && this.rnd() < 0.5, A = this.strike(a, m) + (heads ? this.n(a) : 0);
     if (this.is(a, 'Western')) out.push({ e: 'coin', p: a, heads });
@@ -487,7 +489,7 @@ export class Duel {
       const left = [this.side[a].field[z] === m ? m : null, this.side[d].field[target] === t ? t : null], loss = out.slice(from).some((q) => q.e === 'life' && q.p === d); // who still stands
       if (!left[1]) out.push(...this.fire('fall', d, t, target, left[0] ? z : undefined)); if (!left[0]) out.push(...this.fire('fall', a, m, z, left[1] ? target : undefined));
       if (left[0] && this.side[a].field[z] === m) { if (!left[1]) out.push(...this.fire('win', a, m, z)); if (loss) out.push(...this.fire('hurt', a, m, z)); }
-      if (left[1] && !left[0]) out.push(...this.fire('win', d, t, target));
+      if (left[1] && !left[0] && this.side[d].field[target] === t) out.push(...this.fire('win', d, t, target));
       if (this.is(d, 'Candy') && left[0] && this.winner === null) { left[0].stuck = 2; left[0].plus = (left[0].plus ?? 0) - this.n(d); out.push({ e: 'style', p: d }); }
       if (this.is(a, 'Candy') && left[1] && this.winner === null) { left[1].stuck = 1; left[1].plus = (left[1].plus ?? 0) - this.n(a); out.push({ e: 'style', p: a }); }
       if (this.is(a, 'Band') && left[0] && !left[1] && !m.again && this.winner === null) { m.again = true; if (pos === 'atk') m.attacked = false; m.plus = (m.plus ?? 0) + this.n(a); out.push({ e: 'style', p: a }); }
@@ -497,7 +499,7 @@ export class Duel {
     return out;
   }
   shoal(p) {
-    const s = this.side[p], i = this.is(p, 'Fish') && !s.called && this.free(p) !== undefined ? s.deck.findIndex((c) => c.type === 'monster' && !this.tier(c)) : -1;
+    const s = this.side[p], i = this.is(p, 'Fish') && !s.called && this.free(p) !== undefined ? s.deck.map((c, k) => [c, k]).filter(([c]) => c.type === 'monster' && !this.tier(c)).sort((x, y) => this.info(x[0]).atk - this.info(y[0]).atk)[0]?.[1] ?? -1 : -1;
     if (i < 0) return [];
     s.called = true;
     const [c] = s.deck.splice(i, 1);
@@ -505,8 +507,8 @@ export class Duel {
   }
   destroy(p, z, why) {
     const s = this.side[p], m = s.field[z];
-    s.field[z] = null; s.grave.push({ type: 'monster', slug: m.slug, id: m.id });
-    return { e: 'destroy', p, z, slug: m.slug, why };
+    const to = m.of ?? p; s.field[z] = null; this.side[to].grave.push({ type: 'monster', slug: m.slug, id: m.id });
+    return { e: 'destroy', p, z, slug: m.slug, why, ...(to === p ? {} : { to }) }; // to: whose graveyard, if it is not the one of this side
   }
   gain(p, n) {
     const s = this.side[p];

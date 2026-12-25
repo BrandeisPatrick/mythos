@@ -34,7 +34,7 @@ const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 
 const DEED = {
   draw: () => 'draw a card', burn: (n) => `your rival loses ${n} life`, heal: (n) => `you gain ${n} life`, row: (n) => (n > 1 ? 'destroy all cards behind your rival’s monsters' : 'destroy a card behind your rival’s monsters'),
   kill: (n) => `destroy your rival’s strongest monster with ${n} ATK or less`, return: () => 'your rival’s strongest monster goes back to the hand', call: (n) => `a small monster with ${n} ATK or less comes from your deck`,
-  raise: () => 'a small fallen monster comes back', tire: () => 'your rival’s strongest monster cannot attack next turn', weaken: (n) => `all rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
+  raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
   aura: (n) => `Your other monsters have ${n} more ATK`, dread: (n) => `Rival monsters have ${n} less ATK`, hard: () => 'Survives one lost battle each turn', pierce: () => 'Its attacks go through defenders',
 };
@@ -54,10 +54,10 @@ export const DO = {
   heal: (d, p, n) => d.gain(p, n),
   row: (d, p, n) => { const b = d.side[1 - p].back, all = b.map((c, i) => i).filter((i) => b[i]).sort((i, j) => !!b[i].up - !!b[j].up); return all.length ? d.blow(1 - p, all.slice(0, n)) : []; },
   kill: (d, p, n) => { const t = d.top(1 - p, n); return t < 0 ? [] : [d.destroy(1 - p, t, 'effect')]; },
-  return: (d, p) => { const q = 1 - p, t = d.top(q); if (t < 0) return []; const { hidden } = d.side[q].field[t], e = d.destroy(q, t, 'return'); d.stow(q, 'hand', d.side[q].grave.pop()); return [hidden ? { ...e, hidden } : e]; },
+  return: (d, p) => { const q = 1 - p, t = d.top(q); if (t < 0) return []; const { hidden } = d.side[q].field[t], e = d.bounce(q, t); return [hidden ? { ...e, hidden } : e]; },
   call: (d, p, n) => { const s = d.side[p], i = d.free(p) === undefined ? -1 : s.deck.findIndex((c) => c.type === 'monster' && !d.tier(c) && d.info(c).atk <= n); return i < 0 ? [] : [d.rise(p, s.deck.splice(i, 1)[0], 'def', 'deck')]; },
-  raise: (d, p) => { const g = d.side[p].grave, i = d.free(p) === undefined ? -1 : g.reduce((b, c, q) => (c.type === 'monster' && !d.tier(c) && (b < 0 || d.info(c).defense > d.info(g[b]).defense) ? q : b), -1); return i < 0 ? [] : [d.rise(p, g.splice(i, 1)[0], 'def', 'grave')]; },
-  tire: (d, p) => { const t = d.top(1 - p); if (t < 0) return []; d.side[1 - p].field[t].stuck = 1; return [{ e: 'tire', p: 1 - p, z: t }]; },
+  raise: (d, p, n, m) => { const g = d.side[p].grave, i = d.free(p) === undefined ? -1 : g.reduce((b, c, q) => (c.type === 'monster' && c.id !== m?.id && !d.tier(c) && (b < 0 || d.info(c).defense > d.info(g[b]).defense) ? q : b), -1); return i < 0 ? [] : [d.rise(p, g.splice(i, 1)[0], 'def', 'grave')]; },
+  tire: (d, p) => { const t = d.top(1 - p); if (t < 0) return []; d.side[1 - p].field[t].stuck = p === d.player ? 1 : 2; return [{ e: 'tire', p: 1 - p, z: t }]; },
   weaken: (d, p, n) => { const f = d.side[1 - p].field.filter((m) => m && !m.hidden); for (const m of f) m.plus = (m.plus ?? 0) - n; return f.length ? [{ e: 'boost', p: 1 - p, by: -n }] : []; },
   drop: (d, p) => { const h = d.side[1 - p].hand; if (!h.length) return []; const [card] = h.splice(Math.floor(d.rnd() * h.length), 1); d.side[1 - p].grave.push(card); return [{ e: 'drop', p: 1 - p, card }]; },
   grow: (d, p, n, m, z) => { m.plus = (m.plus ?? 0) + n; return [{ e: 'boost', p, z, by: n }]; },
