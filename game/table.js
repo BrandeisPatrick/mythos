@@ -236,7 +236,6 @@ function tell() {
   else if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (pick?.mode === 'make') {
     const x = pick.card, can = !!tool(x); big = face(x, ME); [fx, text] = own(x.slug);
-    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); if (l.every(Boolean) && !can) r.append(el('i', 'recipe')); acts.push(r); } // everything but the recipe itself
     hint = can && d.me.field.some((m) => m?.attacked && ['novice', 'form'].includes(d.info(m).role) || m?.attacked && d.info(m).deck === 'Hero') ? 'Your hero has already attacked this turn.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add('Change', 'fuse', () => serve(x), true, priceOf(x.slug)); } back();
   }
   else if (pick?.card) {
