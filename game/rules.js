@@ -39,10 +39,10 @@ export const ANSWERS = ['mirror', 'pit', 'deny', 'hush', 'equip', 'dusk', 'bolt'
 // other deck has, and its own mix of small, middle and boss monsters and common spells. win and weak: the plan in a few words.
 // n: the strength of the rule, as written in the text. tools/balance.mjs checks that all of them are fair.
 export const STYLES = {
-  Dragon: { way: 'Giants', name: 'Wyrmblood', text: 'When you summon a monster of level 7 and up: one tribute is enough.',
-    win: 'Bring a giant early and crush everything.', weak: 'All its strength in one giant. Traps and spells.',
-    sign: { name: 'Call of the Elder Wyrm', text: 'You may summon one more monster this turn, of level 6 or less.' },
-    mix: [13, 4, 3], spells: { sign: 2, field: 1, draw: 2, revive: 1, bolt: 1, pit: 1, smite: 2 } },
+  Dragon: { way: 'Riders', name: 'Wyrmblood', text: 'While its rider stands open on your side, a dragon needs no tribute.',
+    win: 'Bring rider and dragon together: the two become one.', weak: 'A rider alone. Traps and spells: only in battle does he land on his feet.',
+    sign: { name: 'Call of the Elder Wyrm', text: 'The dragon of your rider comes from your deck to his side.' },
+    mix: [9, 6, 3], spells: { sign: 3, field: 1, draw: 1, revive: 1, bolt: 1, pit: 1, smite: 1, hush: 1, equip: 1, dusk: 1 } },
   Magician: { way: 'Spells', n: 100, name: 'Arcane Rite', text: 'Every spell leaves a rune: 100 ATK each for your monsters, and the fuel of their powers.',
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
     sign: { n: 400, most: 2000, name: 'Falling Constellation', text: 'Your rival loses 400 life for each of your runes, 2000 at most. Then half of them go out.' },
@@ -149,6 +149,9 @@ export const STYLES = {
 for (const s of [...Object.values(STYLES).flatMap((s) => [s, s.sign, s.make]), ...Object.values(SPELLS)]) if (s?.text) s.text = short(s.text); // as it is read, see points.js
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
+// Who becomes whom: the list of those it takes, for each fused monster that is made of certain ones. The rider comes first.
+export const NEEDS = { glacendra: ['rimelda', 'frostvane'], kaishenar: ['kaivorn', 'shenlao'], ashkarion: ['dravenna', 'cindermaw'] };
+export const knit = (c) => (NEEDS[c.slug] ? { ...c, needs: NEEDS[c.slug] } : c);
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
 // Servants (role 'token') are in no deck and no hand, see Duel.servant().
@@ -175,7 +178,7 @@ const halved = (n) => Math.round(n / 200) * 100; // half of it, in hundreds
 const grown = (m, atk, def = 0) => { m.plus = (m.plus ?? 0) + atk; m.guard = (m.guard ?? 0) + def; };
 const all = (d) => d.me.field.filter(Boolean), open = (m) => !!m && !m.hidden;
 const SIGN = {
-  Dragon: { ok: () => true, run: (d) => { d.me.more++; return []; } },
+  Dragon: { ok: (d) => d.free(d.player) !== undefined && !!d.dragon(d.player), run: (d) => { const l = d.me.deck, c = d.dragon(d.player); l.splice(l.indexOf(c), 1); return [d.rise(d.player, c, 'atk', 'deck')]; } },
   Magician: { ok: (d) => d.me.count > 0, run: (d, z, m, n) => { const k = d.me.count; d.me.count = k >> 1; return [{ e: 'count', p: d.player, now: d.me.count }, ...d.hurt(1 - d.player, stars(k))]; } },
   Fish: { mark: () => true, run: (d, z, m, n, at) => [d.bounce(1 - d.player, at)] },
   Tech: { aim: (d, m) => !m.hidden && d.me.grave.some((c) => c.type === 'monster'), run: (d, z, m) => {
@@ -227,14 +230,14 @@ const LIFT = {
 
 export class Duel {
   constructor(cards, deckA, deckB, seed = Date.now(), styles = []) {
-    this.cards = Object.fromEntries(cards.map((c) => [c.slug, c]));
+    this.cards = Object.fromEntries(cards.map((c) => [c.slug, knit(c)]));
     const roll = random(seed); this.rolls = 0;
     this.rnd = () => { this.rolls++; return roll(); };
     this.ids = 0;
     this.side = [deckA, deckB].map((d, i) => ({
       style: LIKE[styles[i]] ?? styles[i] ?? null, life: RULES.life, deck: this.shuffle(d.filter((c) => !c.extra).map((c) => ({ ...c, id: ++this.ids }))), hand: [],
       extra: d.filter((c) => c.extra).map((c) => ({ ...c, id: ++this.ids })), // fused monsters: open to their owner, never drawn
-      field: Array(RULES.zones).fill(null), back: Array(RULES.zones).fill(null), ground: null, grave: [], summoned: false, more: 0, count: 0, hushed: false, barred: false, shield: false, pulled: false, lost: false, due: [],
+      field: Array(RULES.zones).fill(null), back: Array(RULES.zones).fill(null), ground: null, grave: [], summoned: false, count: 0, hushed: false, barred: false, shield: false, pulled: false, lost: false, due: [],
     }));
     this.turn = 0; this.player = 0; this.phase = 'main'; this.winner = null;
     this.chain = this.ask = null; this.minds = [null, null]; // see moment()
@@ -287,7 +290,7 @@ export class Duel {
   // ---- turn
   begin() {
     const p = this.me;
-    this.turn++; this.phase = 'main'; p.summoned = p.shield = p.pulled = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = s.lost = false;
+    this.turn++; this.phase = 'main'; p.summoned = p.shield = p.pulled = false; this.studied = false; for (const s of this.side) s.called = s.lost = false;
     for (const m of p.field) if (m) { m.attacked = m.tired = m.again = m.fought = m.used = m.calm = false; m.turned = false; }
     const back = this.alight(); if (!p.deck.length) return [...back, ...this.end(1 - this.player, 'deck')];
     const mask = this.is(this.player, 'Hero') && p.field.some(Boolean) && !p.hand.some((c) => c.kind === 'make') ? [p.grave, p.deck].find((l) => l.some((c) => c.kind === 'make')) : null; // the hero draws a change instead
@@ -310,7 +313,7 @@ export class Duel {
     return out;
   }
   // What the deck's own rule does at the start of the turn.
-  upkeep() { const out = this.shots(); if (this.winner !== null) return out; out.push(...this.power1()); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return out; }
+  upkeep() { const out = [...this.shots(), ...this.land()]; if (this.winner !== null) return out; out.push(...this.power1()); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return out; }
   power1() {
     const n = this.player, p = this.me, own = p.field.filter(Boolean);
     if (this.is(n, 'Garden')) { // every seed is a turn older; the ripe ones grow back if there is a place
@@ -363,7 +366,10 @@ export class Duel {
   // A card from the hand is given for something, or put away: this one, or the one that is missed least.
   pay(p, id) { const s = this.side[p], i = id === undefined ? this.worst(p) : s.hand.findIndex((c) => c.id === id), [card] = s.hand.splice(i, 1); s.grave.push(card); return { e: 'drop', p, card, own: true }; }
   // How many of your monsters it costs to bring this one.
-  cost(card, p = this.player) { const n = RULES.tributes(this.info(card).level); return n === 2 && this.is(p, 'Dragon') ? 1 : n; }
+  cost(card, p = this.player) { const n = RULES.tributes(this.info(card).level); return n && this.is(p, 'Dragon') && this.side[p].field.some((m) => m && !m.hidden && this.bonded(m.slug, card.slug)) ? 0 : n; }
+  // The strongest dragon in p's deck whose rider stands open.
+  dragon(p) { const s = this.side[p]; return s.deck.filter((c) => c.slug && s.field.some((m) => m && !m.hidden && this.bonded(m.slug, c.slug))).sort((a, b) => this.info(b).atk - this.info(a).atk)[0]; }
+  bonded(rider, dragon) { return Object.values(NEEDS).some((l) => l[0] === rider && l[1] === dragon); }
   weight(m) { return this.fx(m)?.deed === 'double' && !m.token ? 2 : 1; } // some small ones count as two
   // Do these monsters of yours pay for it? None of them may be given up in vain.
   pays(card, zones) { const n = this.cost(card), w = zones.map((z) => this.weight(this.me.field[z])), sum = w.reduce((a, x) => a + x, 0); return sum >= n && w.every((x) => sum - x < n); }
@@ -444,13 +450,18 @@ export class Duel {
   // A card goes back to the hand or the deck; a fused monster always to its own place, and a servant is gone.
   stow(p, where, c) { const s = this.side[p]; (c.type === 'monster' && this.info(c).extra ? s.extra : s[where]).push(c); }
   bounce(p, z) { const { hidden, token } = this.side[p].field[z], e = this.destroy(p, z, 'return'), g = this.side[p].grave; if (!token) for (const c of [g.pop(), ...(e.under ? [g.pop()] : [])]) this.stow(p, 'hand', c); return hidden ? { ...e, hidden } : e; }
-  // Fusion: two of your open monsters whose levels together reach that of the fused one become it. That is no normal summon.
+  // Fusion: two of your open monsters whose levels together reach that of the fused one, or the very two it is made of, become it. That is no normal summon.
   // Which zones may (still) be chosen for it, one of them already given or none.
   partners(card, give = []) {
-    const f = this.me.field, n = this.info(card).level, open = f.map((m, z) => z).filter((z) => f[z] && !f[z].hidden && !this.info(f[z]).extra), fit = (a, b) => a !== b && this.info(f[a]).level + this.info(f[b]).level >= n;
+    const f = this.me.field, n = this.info(card).level, open = f.map((m, z) => z).filter((z) => f[z] && !f[z].hidden && !this.info(f[z]).extra), of = this.info(card).needs, fit = (a, b) => a !== b && (of ? of.includes(f[a].slug) && of.includes(f[b].slug) && f[a].slug !== f[b].slug : this.info(f[a]).level + this.info(f[b]).level >= n);
     return open.filter((a) => (give.length ? !give.includes(a) && fit(a, give[0]) : open.some((b) => fit(a, b))));
   }
   canFuse(card) { return !['form', 'recipe'].includes(this.info(card).role) && this.winner === null && !this.me.barred && this.me.extra.some((c) => c.id === card.id) && this.partners(card).length > 1; }
+  // The two that would become it by themselves: of several the ones that have not attacked, then the plainest. The place of the second one, the dragon, is where they meet.
+  couple(card) {
+    const f = this.me.field, l = this.partners(card); if (!this.info(card).needs || l.length < 2) return null;
+    return this.info(card).needs.map((slug) => l.filter((z) => f[z].slug === slug).sort((a, b) => !!f[a].attacked - !!f[b].attacked || (f[a].plus ?? 0) - (f[b].plus ?? 0) || a - b)[0]);
+  }
   fuse(id, give, zone) {
     const p = this.me, i = p.extra.findIndex((c) => c.id === id), card = p.extra[i], [a, b] = give;
     this.need(card && this.canFuse(card), 'You cannot fuse now.'); this.need(give.length === 2 && this.partners(card).includes(a) && this.partners(card, [a]).includes(b), 'These two do not fit together.');
@@ -502,9 +513,12 @@ export class Duel {
     const s = this.side[p], l = this.rookie(p), [c] = l.splice(l.findIndex((x) => this.novice(x)), 1), by = STYLES.Hero.sign.n * s.grave.filter((x) => x.type === 'monster' && this.info(x).role === 'form').length, e = this.rise(p, c, p === this.player ? 'atk' : 'def', l === s.grave ? 'grave' : l === s.deck ? 'deck' : 'hand'), h = s.field[e.z];
     delete h.late; grown(h, by); return [e, ...(by ? [{ e: 'boost', p, by, z: e.z }] : [])];
   }
+  // Whatever brought a dragon rider down: the rider lands on his feet where it stood, or on a free place.
+  land() { return this.side.flatMap((s, p) => { const l = s.thrown ?? []; delete s.thrown; return l.flatMap(({ slug, z }) => { const at = s.field[z] ? this.free(p) : z, out = at === undefined ? [] : DO.land(this, p, 0, { slug }, at); return out.length ? [{ e: 'effect', p, z: at, slug }, ...out] : out; }); }); }
   // A hero was destroyed and everything else is done: a set Last Stand may bring him back.
   after() {
     if (this.winner !== null || this.ask || this.chain) return [];
+    const down = this.land(); if (down.length) return [...down, ...this.after()];
     for (const p of [1 - this.player, this.player]) while (this.side[p].due.length) { // somebody may come, and his owner chooses who
       const l = this.comers(p, ...this.side[p].due.shift()); if (!l.length) continue; if (l.length === 1) return [this.fetch(p, l[0]), ...this.after()];
       this.ask = { p, when: 'pick', may: [], ids: l.map((c) => c.id) }; return [{ e: 'ask', ...this.ask }];
@@ -523,25 +537,25 @@ export class Duel {
   rookie(p) { const { grave, deck, hand } = this.side[p]; return [grave, ...(deck.length > 1 ? [deck] : []), hand].find((l) => l.some((c) => this.novice(c))); } // where the next one waits
   canSummon(card) {
     if (card.type !== 'monster' || this.winner !== null) return false;
-    if (this.me.summoned && !(this.me.more && this.info(card).level <= 6)) return this.files(card) && [0, 1, 2, 3, 4].some((z) => this.fits(card, z));
+    if (this.me.summoned) return this.files(card) && [0, 1, 2, 3, 4].some((z) => this.fits(card, z));
     const cost = this.cost(card), have = this.me.field.filter(Boolean);
     return cost ? have.reduce((n, m) => n + this.weight(m), 0) >= cost : have.length < RULES.zones;
   }
   // The tide of the fish brings one more small one a turn, open or set. The line of Topology closes up: one more small one a turn is set right beside another. only while there is just one. openly: may it be summoned face-up, or only set? fits: may this one come to that zone now?
-  openly(card) { return !this.me.barred && (!this.me.summoned || (this.is(this.player, 'Fish') && this.files(card)) || (this.me.more > 0 && this.info(card).level <= 6)); }
+  openly(card) { return !this.me.barred && (!this.me.summoned || (this.is(this.player, 'Fish') && this.files(card))); }
   files(card) { return !this.me.pulled && !this.tier(card) && (this.is(this.player, 'Fish') || (this.is(this.player, 'Topology') && this.me.field.filter(Boolean).length === 1)); }
-  fits(card, z) { return !this.me.field[z] && (!this.me.summoned || (this.me.more > 0 && this.info(card).level <= 6) || this.is(this.player, 'Fish') || this.beside(this.player, z) > 0); }
+  fits(card, z) { return !this.me.field[z] && (!this.me.summoned || this.is(this.player, 'Fish') || this.beside(this.player, z) > 0); }
   // hidden: set face-down in defence; a player who is barred can do nothing else. tributes: zones of your own monsters to give up.
   summon(id, { hidden = false, tributes = [], zone } = {}) {
     const p = this.me, i = p.hand.findIndex((c) => c.id === id), card = p.hand[i];
     this.need(card && this.canSummon(card), 'You cannot summon that now.'); this.need(hidden || this.openly(card), 'You can only set it this turn.');
-    const more = p.summoned && p.more > 0 && this.info(card).level <= 6, cost = this.cost(card), pick = [...new Set(tributes)];
+    const cost = this.cost(card), pick = [...new Set(tributes)];
     this.need(pick.every((z) => p.field[z]) && this.pays(card, pick), `Choose ${cost} of your monsters to give up.`);
-    this.need(zone === undefined || !p.field[zone] || pick.includes(zone), 'That zone is taken.'); this.need(!p.summoned || more || this.fits(card, zone ?? this.free(this.player)), 'It has to stand right beside another.');
+    this.need(zone === undefined || !p.field[zone] || pick.includes(zone), 'That zone is taken.'); this.need(!p.summoned || this.fits(card, zone ?? this.free(this.player)), 'It has to stand right beside another.');
     const fed = this.feeds(pick, card), worn = this.worn(pick), out = pick.map((z) => this.destroy(this.player, z, 'tribute'));
     const z = zone ?? this.free(this.player);
     this.need(z !== undefined && !p.field[z], 'That zone is taken.');
-    p.hand.splice(i, 1); if (more) p.more--; else if (p.summoned) p.pulled = true; p.summoned = true;
+    p.hand.splice(i, 1); if (p.summoned) p.pulled = true; p.summoned = true;
     p.field[z] = { id: card.id, slug: card.slug, pos: hidden ? 'def' : 'atk', hidden, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late, ...worn };
     out.push({ e: 'summon', p: this.player, z, hidden, slug: card.slug }, ...this.feast(fed, z));
     return hidden ? out : [...out, ...this.moment({ when: 'summon', z })];
@@ -827,6 +841,7 @@ export class Duel {
   destroy(p, z, why) {
     const s = this.side[p], m = s.field[z]; if (s.shield && !['tribute', 'fuse', 'return'].includes(why)) return { e: 'style', p, kind: 'sign' }; // the shields hold
     if (s.style === 'Hero' && !['tribute', 'fuse', 'return'].includes(why) && !(m.under && why === 'battle')) s.lost = true; // see after()
+    if (EFFECTS[m.slug]?.deed === 'land' && !m.mummy && !['tribute', 'fuse', 'return'].includes(why)) s.thrown = [...(s.thrown ?? []), { slug: m.slug, z }]; // see land()
     s.field[z] = null; if (!m.token) s.grave.push(...(m.under ? [m.under] : []), ...(m.parts ?? []).map((c) => ({ type: 'monster', slug: c.slug, id: c.id })), { type: 'monster', slug: m.slug, id: m.id });
     return { e: 'destroy', p, z, slug: m.slug, why, ...(m.token ? { token: true } : {}), ...(m.under ? { under: m.under.id } : {}), ...(m.parts?.length ? { parts: m.parts.length } : {}) }; // token: a servant goes to no graveyard; under: the hero in this form
   }
@@ -851,7 +866,7 @@ export class Duel {
 // ---- the rival: plays one step at a time, so that the screen can show each. Returns null when its turn is over.
 // When to play the signature card: s is what the rival sees of the table (see think). Returns the zone it is meant for (for Fish: the rival's), or true.
 const WHEN = {
-  Dragon: (d, s) => d.me.summoned && !d.me.more && d.me.hand.some((c) => c.type === 'monster' && d.info(c).level <= 6 && s.worthy(c)),
+  Dragon: () => true,
   Magician: (d, s) => { const k = d.me.count; return stars(k) >= d.foe.life || (k >= 3 && !s.spells); },
   Fish: (d, s) => { const z = d.top(s.q), last = s.seen.length === 1 && d.canBattle() && !d.me.hushed && s.own.filter((x) => d.canAttack(x.z)).length > 1; return z >= 0 && ((s.wall >= 2000 && (d.tier(d.foe.field[z]) > 0 || s.wall > s.best)) || last) ? z : last ? d.foe.field.findIndex(Boolean) : null; }, // or the last one in the way of many
   Tech: (d, s) => s.own.filter((x) => !x.m.hidden && (x.m.pos === 'atk' || d.canTurn(x.z))).at(-1)?.z,
@@ -1058,6 +1073,7 @@ function powers(d, s) {
 // What the effect of a monster in the hand is worth just now, in ATK: a small one that draws goes before a plain one that strikes a little harder.
 const LURE = { come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, back: 0.6, bench: 0.2, stack: 0.2, given: 0.2, leave: 0, hold: 0.6, sprout: 0.2, dock: 0.1 };
 function lure(d, c, wall) {
+  if (d.is(d.player, 'Dragon') && d.me.hand.some((x) => x.slug && d.bonded(c.slug, x.slug))) return 1500; // the rider first: his dragon waits in the hand
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, plant: () => 1000, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
     drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, glue: () => 500 * Math.min(f.n, open.length), wind: () => 800, crank: () => 600, seal: () => (d.seals(p) ? 1500 : 300), muster: () => 800, snip: () => 1000, strings: () => 1000, face: () => (open.length ? 1000 : 300), chime: () => 1200, pass: () => 500, gear: () => 2 * d.n(p), slip: () => 1500, embalm: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
@@ -1122,8 +1138,11 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       const c = d.brings('sign') ? null : has('sign'), z = c && WHEN[way](d, s), aims = c && d.aims(c);
       return !c ? null : aims ? (aims.includes(z) ? () => d.play(c.id, z) : null) : z === true ? () => d.play(c.id) : d.marks(c)?.includes(z) ? () => d.play(c.id, undefined, z) : null;
     }, clear = CLEARS.includes(way) && sign(); if (clear) return clear;
+    // Rider and dragon: at once when the one gets through where the two do not, otherwise when both have struck.
+    const pair = knows('fuse') ? top(me.extra.filter((c) => d.info(c).needs && d.canFuse(c)), (c) => d.info(c).atk) : null, two_ = pair && d.couple(pair);
+    if (pair) { const A = d.info(pair).atk + d.bonus(me), done = two_.every((z) => !d.canAttack(z)); if (after || done || (A > wall && two_.every((z) => d.strike(p, me.field[z]) <= wall))) return () => d.fuse(pair.id, two_); }
     // Two that cannot get through alone become one that can: the weakest pair that fits.
-    const fused = after || !knows('fuse') ? null : me.extra.filter((c) => d.canFuse(c)).sort((a, b) => d.info(b).atk - d.info(a).atk)[0];
+    const fused = after || !knows('fuse') ? null : me.extra.filter((c) => !d.info(c).needs && d.canFuse(c)).sort((a, b) => d.info(b).atk - d.info(a).atk)[0];
     const F = fused ? d.info(fused).atk + d.bonus(me) : 0;
     if (fused && F > wall && F > best + 300 && (wall + 300 >= best || threat + 200 >= best || own.length > 2)) {
       const l = d.partners(fused), pairs = l.flatMap((a) => d.partners(fused, [a]).filter((b) => a < b).map((b) => [a, b])), sum = ([a, b]) => worth(me.field[a]) + worth(me.field[b]) + (me.field[a].plus ?? 0) + (me.field[b].plus ?? 0), two = pairs.sort((a, b) => sum(a) - sum(b))[0];
