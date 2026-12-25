@@ -20,7 +20,7 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 | murarin | bastion | 6 | 1900 / 2900 | cobalt, black | **the owner calls it cool: keep** (built with `hero.py`) |
 | aurorin (cover) | final | 8 | 3000 / 2500 | ivory, night blue | new: tall and calm in a long closed coat, a blade longer than he is; dawn in rings of light painted on the cape |
 | cinderin (cover) | ember, ranged | 5 | 2200 / 1700 | wine red, old gold | new: a hooded archer in a long coat, a bow taller than he is; embers painted on the hem |
-| masquerin | the hero | 4 | 1600 / 1400 | ivory, black | new: slim, one cloak over one shoulder, a banner taller than he is |
+| masquerin | the hero | 4 | 1600 / 1400 | black steel, magenta | the owner's pick (draft A): the cloak bursts open and seven masks fly out; they strike for him and close to a wall before him |
 | galerin | swift | 5 | 2300 / 1500 | night violet, mint | new: two fans as wide as he is tall, a pleated skirt to the ankles |
 | alarin | wing | 6 | 2400 / 1900 | midnight steel | the owner's pick (draft B): kneels behind his wings, every feather is a sword on a joint of its own |
 
