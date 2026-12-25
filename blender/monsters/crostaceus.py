@@ -1,186 +1,166 @@
-"""Crostaceus: a fruit tart as an armoured crab. The fluted crust with the fruit is the shell, below it a face plate with slits; two claws of chocolate, one of them huge."""
+"""Crostaceus: a fruit tart as a shield. Its glaze is a rose window of boiled sugar and fruit, the light comes from the caramel that boils under it."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from cake import *
 
-FRUIT, WET, LITE = '#8cc92e', '#3f6a12', '#d2f07a'
-m = Monster('crostaceus', 'Crostaceus, the Orchard Shell', deck='Candy', role='medium', attribute='WATER', type='Beast', level=5,
-            atk=1700, defense=2600, accent='#ff9fc8', range='melee', reach=3.5,
-            lore='Every summer the orchard shed its best fruit onto a flat stone by the well. This year the stone stood up, thanked nobody, and took the well.')
-Z, RIM, FOOT_ = .98, 1.06, .80                                                # the shell: height of its floor, radius above and below
+m = Monster('crostaceus', 'Crostaceus, the Rose Window', deck='Candy', role='medium', attribute='WATER', type='Beast', level=5,
+            atk=1700, defense=2600, accent='#ffb86a', range='melee', reach=3.6,
+            lore='Every summer the orchard shed its best fruit onto a flat stone by the well. This year the stone rose, turned its face to the village, and all the windows went dark but one.')
+R, Z, FACE = 1.12, 1.52, 34                                                 # radius of the tart, height of its middle, how far its face looks up
 m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, 0, .80), (0, 0, 1.2), 'root')
-LEGS = [('a', -38, 1.36, -.10), ('b', 4, 1.50, 0), ('c', 46, 1.40, .1)]         # name, angle back from the side, reach
-KN = {}
-for k, an, far, _ in LEGS:
-    c, s = math.cos(math.radians(an)), math.sin(math.radians(an))
-    p = [(.52 * c, .52 * s, .80), (1.04 * c, 1.04 * s, 1.10), (far * c, far * s, .46)]
-    KN[k] = p
-    m.bone(f'{k}1.L', p[0], p[1], 'hips')
-    m.bone(f'{k}2.L', p[1], p[2], f'{k}1.L')
-    m.bone(f'{k}3.L', p[2], (far * c * 1.06, far * s * 1.06, .05), f'{k}2.L')
-SH, EL, WR = np.array((.52, -.50, .86)), np.array((.92, -.72, .92)), np.array((1.02, -1.12, 1.08))
-m.chain('arm', [SH, EL, WR], 'hips', '.L')
-m.bone('hand.L', WR, WR + (0, -.3, .1), 'arm2.L')
-m.mirror_bones()
-for s_, x_, b_ in (('L', 1, 1.18), ('R', -1, 1.62)):
-    m.bone('claw.' + s_, WR * (x_, 1, 1) + np.array((0, -.16, .16)) * b_, WR * (x_, 1, 1) + np.array((0, -.55, .3)) * b_, 'hand.' + s_)
-m.bone('fx_burst', (0, -3.0, 1.1), (0, -3.0, 1.5), 'root')
-m.bone('fx_ward', (0, -1.75, 1.15), (0, -1.75, 1.6), 'root')
+m.bone('hips', (0, 0, Z), (0, 0, Z + .4), 'root')
+m.bone('disc', (0, 0, Z), (0, -math.cos(math.radians(FACE)) * .4, Z + math.sin(math.radians(FACE)) * .4), 'hips')
+m.bone('fx_ring1', (0, -2.4, 1.3), (0, -2.4, 1.7), 'root')
+m.bone('fx_ring2', (0, -3.0, 1.2), (0, -3.0, 1.6), 'root')
+m.bone('fx_burst', (0, -3.2, 1.1), (0, -3.2, 1.5), 'root')
+m.bone('fx_ward', (0, -1.7, 1.4), (0, -1.7, 1.8), 'root')
+put = lambda g: g.rot(90 - FACE).move(0, 0, Z)                                 # built lying flat, its face up; then stood up
+N = 26
 
-N = 30
+# ---- the crust: short pastry, fluted, baked dark at the rim, with butter layers and crumbs
+prof = [(0, -.02), (.40, -.02), (.78, 0), (.84, .05), (.93, .20), (1.06, .36), (1.16, .43), (1.20, .48), (1.17, .53), (1.08, .53), (1.02, .47), (.985, .38), (.97, .30)]
+cr = lathe(spline(prof, 2), N * 5, sharp=180)
+a, r = np.arctan2(cr.v[:, 1], cr.v[:, 0]), np.hypot(cr.v[:, 0], cr.v[:, 1])
+fl_ = np.abs(np.cos(N / 2 * a)) ** .7
+cr.v[:, :2] *= (1 + (.075 * fl_ - .040) * smoothstep(r, .74, 1.08))[:, None]
+cr.v[:, 2] += (.05 * fl_ - .02) * smoothstep(r, 1.02, 1.14)
+cr.p0 = cr.v.copy()
 
 
-def flute(t):
-    a = np.arctan2(t.y, t.x)
-    k = .5 + .5 * np.cos(N * a)
-    t.paint(t.ramp(t.z, [(0, '#a4591f'), (.22, '#dc994a'), (.44, '#f6cd86')]))
-    t.paint('#c0742f', smoothstep(t.noise(.2, 6, 2), .1, .9) * .45)
-    t.shade(.5, smoothstep(k, .45, .0) * t.soft(.40 - t.z, .02), '#7a3420').light(.25, smoothstep(k, .75, 1), '#fff0c8')
-    t.paint('#b4632a', t.edge(t.z, .425, .012, .02, .1) * .7)                  # the rim caught more heat
-    t.shade(.45, t.hollow, WINE)
+def pastry(t):
+    q, a = np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
+    k = np.abs(np.cos(N / 2 * a))
+    t.paint(t.ramp(t.z, [(-.02, '#a8642a'), (.2, '#cf8f45'), (.42, '#e6b264'), (.55, '#c07a34')]))
+    t.paint('#8a4818', smoothstep(t.noise(.24, 6, 3), .1, .9) * .55)
+    t.shade(.55, smoothstep(k, .40, .02) * t.soft(q - .80, .03), '#6a2c10').light(.30, smoothstep(k, .75, 1) * t.soft(q - .84, .03), '#ffe6b0')
+    e = t.edge(t.z, .47, .030, .012, .12) * t.soft(q - 1.02, .02)
+    t.paint('#7a3a14', e * .75)
+    c, rim, kk = t.cells(.060, 5, jitter=.95)
+    t.shade(.16, kk * .7, '#6a2c10').raise_(.004, kk).shade(.16, smoothstep(rim, .10, 0), '#6a2c10').raise_(-.003, smoothstep(rim, .12, 0))
+    p, _ = t.spots(.16, .015, 8, vary=.6, jitter=.95)
+    t.shade(.5, p * t.soft(.05 - t.z, .02), '#4a1c0a').raise_(-.008, p * t.soft(.05 - t.z, .02))      # pricked with a fork below
+    w = t.soft(q - .52, .006) * t.soft(.60 - q, .006) * t.soft(.03 - t.z, .02)
+    t.paint('#8a4a1c', w * .7).shade(.5, t.hollow, '#5a2410')
 
 
-prof = [(0, 0), (.5, 0), (FOOT_, .015), (FOOT_ + .05, .06), (.93, .22), (RIM - .02, .38), (RIM + .02, .43), (RIM, .46), (.965, .455), (.95, .38), (.93, .33)]
-crustg = lathe(spline(prof, 2), N * 4)
-a = np.arctan2(crustg.v[:, 1], crustg.v[:, 0])
-r = np.hypot(crustg.v[:, 0], crustg.v[:, 1])
-crustg.v[:, :2] *= (1 + .030 * np.cos(N * a) * smoothstep(r, .7, .86))[:, None]
-crustg.p0 = crustg.v.copy()
-m.add(dough(crustg, flute).move(0, 0, Z), 'hips')
+m.add(put(dough(cr, pastry)), 'disc')
 
 
-def orchard(t):
-    """Pink cream, on it an outer ring of kiwi, an inner ring of strawberry halves, in the middle the sign as a sugar plate; a clear glaze over all."""
-    x, y, q = t.x, t.y, np.hypot(t.x, t.y)
-    t.paint(t.ramp(q, [(0, '#fff0b0'), (.6, '#ffdc78'), (.95, '#eeb04a')]))
-    sw = t.stripes(np.arctan2(y, x) + q * 3.0, 2 * np.pi / 14, .45, soft=.03)
-    t.light(.22, sw, '#fff0f8')
-    seal(t, (0, 0), .235, 'top', FRUIT, on=(t.x, -t.y, t.z), turn=180)
-    t.shade(.45, t.soft(q - .885, .03), WINE)
-    t.light(.25, t.band(q, .52, .05, .03) * smoothstep(np.sin(np.arctan2(y, x) * 2), .2, 1), '#ffffff')
+# ---- the glaze: a rose window
+def petal_(q, a, n, r0, r1, turn=0., sharp=1.3):
+    """Distance inside a ring of n pointed petals between r0 and r1, and the number of the petal."""
+    k = (a / (2 * np.pi) * n + turn) % n
+    i = np.floor(k)
+    w = np.abs(k - i - .5) * 2
+    u = (q - r0) / (r1 - r0)
+    half = np.pi / n * np.maximum(np.sin(np.clip(u, 0, 1) ** .75 * np.pi), 0) ** .62
+    d = np.minimum((half - w * np.pi / n) * q, np.minimum(u, 1 - u) * (r1 - r0) * 1.0)
+    return d, i.astype(int)
 
 
-top = lathe([(0, .405), (.3, .40), (.6, .385), (.85, .355), (.96, .335)], 72, 3)
+def rose(t):
+    q, a = np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
+    t.paint('#2a0c0a')
+
+    def pane(d, dark, bright, wide, lead=.012):
+        t.paint(t.ramp(np.clip(d / wide, 0, 1), [(0, dark), (1, bright)]), t.soft(d - lead, .004))
+    # behind the petals: small amber panes
+    k = (a / (2 * np.pi) * 32) % 1
+    j = np.minimum(np.abs(k - .5) * -2 * q * np.pi / 32 + q * np.pi / 32, np.minimum(np.abs(q - .30), np.minimum(np.abs(q - .64), np.minimum(np.abs(q - .82), np.abs(q - .985)))))
+    pane(j, '#8a3208', '#ffb03a', .05)
+    d, i = petal_(q, a, 16, .56, .97)
+    for c, (dk, br) in enumerate((('#5a0420', '#f0284e'), ('#3a0a4a', '#a050d0'))):
+        t.paint('#2a0c0a', t.soft(d + .012, .004) * (i % 2 == c))
+        pane(np.where(i % 2 == c, d, -1), dk, br, .055)
+    d, i = petal_(q, a, 8, .20, .70, .5)
+    t.paint('#2a0c0a', t.soft(d + .014, .004))
+    pane(d, '#8a3008', '#ffd268', .085)
+    d2, _ = petal_(q, a, 8, .30, .56, .5)
+    t.paint('#2a0c0a', t.soft(d2 + .010, .004))
+    pane(d2, '#6a0620', '#ff5a6c', .05, .004)
+    citrus(t, t.x, t.y, .225, 10, '#ffb82e', '#f07a10', '#fff0b8', '#c85a0c')
+    t.light(.25, t.soft(.05 - np.abs(q - .75 + .06 * np.sin(a * 3)), .04) * smoothstep(np.cos(a - 2.2), .2, .9), '#ffffff')
+
+
+top = lathe([(0, .435), (.3, .43), (.6, .415), (.85, .385), (.99, .36)], 56, 2, sharp=180)
 top.p0 = top.v.copy()
-m.add(icing(top, orchard).move(0, 0, Z), 'hips')
-kw, sb = [], []
-for i in range(11):                                                          # the fruit lies in relief: slices of kiwi like shingles, halves of strawberry inside them
-    b = 360 * i / 11 - 90
-    q = lathe([(0, 0), (.200, 0), (.212, .015), (.208, .040), (.185, .052), (0, .056)], 20)
-    q.p0 = q.v.copy()
-    kw.append(q.rot(0, -11, 0).rot(12, 0, 0).rot(0, 0, b).move(.70 * math.cos(math.radians(b)), .70 * math.sin(math.radians(b)), Z + .372))
+m.add(put(top.paint('#ffffff').use('glow:#ffb040').surface('smooth').brush(rose)), 'disc')
+back = lathe([(0, -.032), (.30, -.032), (.50, -.03), (.505, -.02), (0, -.018)], 40, 1, sharp=60)
+back.p0 = back.v.copy()
+
+
+def small(t):
+    q, a = np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
+    t.paint('#2a0c0a')
+    d, i = petal_(q, a, 8, .10, .48)
+    k = (a / (2 * np.pi) * 16) % 1
+    j = np.minimum(q * np.pi / 16 - np.abs(k - .5) * 2 * q * np.pi / 16, np.minimum(np.abs(q - .10), np.abs(q - .485)))
+    t.paint(t.ramp(np.clip(j / .05, 0, 1), [(0, '#8a3208'), (1, '#ffb03a')]), t.soft(j - .010, .004))
+    t.paint('#2a0c0a', t.soft(d + .012, .004)).paint(t.ramp(np.clip(d / .06, 0, 1), [(0, '#5a0420'), (1, '#f0384e')]), t.soft(d - .006, .004))
+
+
+m.add(put(back.paint('#ffffff').use('glow:#ffb040').surface('smooth').brush(small)), 'disc')      # a small one shines through its floor
+
+# ---- real fruit on the leads: halves of strawberry, blueberries, all under one glaze
+sb, bl = [], []
 for i in range(8):
-    b = 45 * (i + .5) - 90
-    q = ball((.135, .092, .075), 12, 8)
-    q.v[:, 1] *= 1 + .9 * q.v[:, 0]
+    b = 45 * i
+    q = ball((.165, .105, .085), 14, 9)
+    q.v[:, 1] *= 1 + 1.6 * q.v[:, 0]
     q.p0 = q.v.copy()
-    sb.append(q.rot(0, 0, b).move(.40 * math.cos(math.radians(b)), .40 * math.sin(math.radians(b)), Z + .405))
+    sb.append(q.rot(0, 0, b + 180).move(.60 * math.cos(math.radians(b)), .60 * math.sin(math.radians(b)), .425))
+    for e in (-1, 1):
+        c = b + 22.5 + e * 6.5
+        q = ball(.066, 12, 8)
+        q.p0 = q.v.copy()
+        bl.append(q.rot(-22 * math.sin(math.radians(c)), 22 * math.cos(math.radians(c)), 0).move(.885 * math.cos(math.radians(c)), .885 * math.sin(math.radians(c)), .425))
 
 
-def slice_k(t):
-    r_ = np.hypot(t.x, t.y)
-    kiwi(t, t.x, t.y, .205)
-    t.paint(t.ramp(t.z, [(0, '#5a3c1c'), (.045, '#8a6a34')]), t.soft(r_ - .196, .004)).shade(.45, t.hollow, WINE)
+def straw(t):
+    t.paint(t.ramp(t.z, [(-.03, '#6a061c'), (.03, '#c8142e'), (.085, '#ff5a5e')]))
+    s, _ = t.spots(.050, .0075, 2, vary=.2, jitter=.4)
+    o, _ = t.spots(.050, .013, 2, vary=.2, jitter=.4)
+    t.shade(.5, o, '#6a061c').raise_(-.006, o).paint('#ffd98a', s).light(.7, t.soft(.024 - np.hypot(t.x + .05, (t.y + .035)), .010) * t.soft(t.z, .01), '#ffffff')
 
 
-def half_s(t):
-    k = np.hypot(t.x / .135, t.y / .092)
-    t.paint(t.ramp(t.z, [(-.02, '#8a0a26'), (.03, '#e02440'), (.075, '#ff6a72')]))
-    m_, _ = t.spots(.045, .0065, 2, vary=.2, jitter=.4)
-    t.paint('#ffd98a', m_).raise_(-.004, m_).light(.6, smoothstep(t.n[:, 2] - .3 * t.n[:, 0], 1.05, 1.18), '#ffffff')
+def blue(t):
+    t.paint(t.ramp(t.z, [(-.05, '#14103a'), (.02, '#2c2c74'), (.066, '#7a80c8')])).light(.25, smoothstep(t.noise(.05, 2, 2), 0, .7), '#c8d0ff')
+    a, q = np.arctan2(t.y, t.x), np.hypot(t.x, t.y)
+    s = t.soft(.021 * (1 + .35 * np.cos(a * 5)) - q, .003) * t.soft(t.z, .01)
+    t.paint('#100a30', s).raise_(-.006, s)
 
 
-m.add(icing(join(kw), slice_k), 'hips')
-m.add(icing(join(sb), half_s), 'hips')
+m.add(put(icing(join(sb), straw)), 'disc')
+m.add(put(icing(join(bl), blue)), 'disc')
 
-# ---- the body under the shell: matt chocolate, before it a face plate with a keel
-bod = lathe([(0, .56), (.42, .58), (.66, .68), (.76, .84), (.74, .98), (0, 1.02)], 44, 3).scale(1, .96, 1)
-m.add(dough(bod, noir(.3, 1.4)), 'hips')
+# ---- below: a pool of boiling caramel, the light
+po = np.array([(q * math.cos(b), q * math.sin(b)) for b, q in ((b, .78 + .07 * math.sin(b * 3 + 1) + .045 * math.sin(b * 5)) for b in np.linspace(0, 2 * np.pi, 48, endpoint=False))])
+pool = drape([(0, .055), (.40, .055), (.70, .045), (.80, .02), (.84, .0)], .80, 48, 8, .03, 4, po)
+m.add(icing(pool, lambda t: (t.paint(t.ramp(np.hypot(t.x, t.y), [(.2, '#ffb43c'), (.5, '#c85a10'), (.85, '#5a1c08')])), t.light(.4, t.band(t.z, .05, .025, .015), '#ffe0a0'))), 'root')
+gl = lathe([(0, .098), (.30, .096), (.46, .088), (.47, .07), (0, .06)], 32)
+m.add(gl.paint('#ffa22e').tint('#fff0b0', smoothstep(-np.hypot(gl.v[:, 0], gl.v[:, 1]), -.42, -.05)).use('glow:#ffb040'), 'root')
+bb = [ball(r_, 12, 7).move(x, y, .085) for x, y, r_ in ((.22, -.30, .055), (-.30, -.14, .075), (.08, .32, .045), (-.12, -.40, .035), (.40, .12, .04))]
+m.add(join(bb).paint('#ffc860').use('glow:#ffb040'), 'root')
 
-
-def keel_(t, d):
-    k = t.soft(.030 + .05 * smoothstep(t.z, -.2, .2) - np.abs(t.x), .004)
-    t.shade(.5, t.soft(.052 + .05 * smoothstep(t.z, -.2, .2) - np.abs(t.x), .010), '#1c0410').paint(t.ramp(t.z, [(-.3, '#ffc6de'), (0, PINK), (.2, DEEP)]), k).raise_(.010, k)
-
-
-fo = np.array([(0, .20), (.24, .25), (.50, .23), (.62, .10), (.44, -.08), (.22, -.24), (0, -.34), (-.22, -.24), (-.44, -.08), (-.62, .10), (-.50, .23), (-.24, .25)])
-fp = plate(fo, .06, .16, 5, 3)
-fp.v[:, 1] += .55 * fp.v[:, 0] ** 2
-put = lambda g: g.rot(-30).move(0, -.80, .86)
-fq = shell(fo, .06, .16, .030, keel_)
-fq.v[:, 1] += .55 * fq.v[:, 0] ** 2
-m.add(put(fq), 'hips')
-slits(m, 'hips', put(fp), (.24, -.95, .905), (.30, -1, .34), .135, -17, .36, socket=1.25)
-for x, z_, l_ in ((.10, -.27, .20), (.24, -.19, .16)):                         # two pairs of mandibles, shut
-    m.add(horn([(x, -.80, .84 + z_ + .04), (x * .95, -.90, .84 + z_ - .04), (x * .55, -.93, .84 + z_ - l_)], [.055, .045, 0]), 'hips', mirror=True)
-
-# points of chocolate that grow out of the crust and aim back
-for an, l_, r_ in ((-46, .30, .085), (-14, .38, .10), (20, .42, .10), (54, .34, .085)):
-    c, s_ = math.cos(math.radians(an)), math.sin(math.radians(an))
-    b0 = np.array((c * 1.03, s_ * 1.03, Z + .33))
-    m.add(horn([b0, b0 + (c * .13, s_ * .13, .02), b0 + (c * l_ * .8, s_ * l_ * .8 + .06, .09), b0 + (c * l_ * 1.1, s_ * l_ * 1.1 + .18, .24)], [r_, r_ * .9, r_ * .55, 0], (.22,)), 'hips', mirror=True)
-
-# ---- legs: plate over the knee, the last joint one long spike
-for k, an, far, _ in LEGS:
-    p = [np.array(q) for q in KN[k]]
-    c, s_ = math.cos(math.radians(an)), math.sin(math.radians(an))
-    m.add(dough(tube([p[0], p[1], p[2]], [.13, .11, .07], 12, 4), noir(-.1, 1.5)), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
-    m.add(sleeve(p[0] + (p[1] - p[0]) * .22, p[0] + (p[1] - p[0]) * .98, [.165, .185, .165], .026, sides=14, face=(0, 0, 1)), f'{k}1.L', mirror=True)
-    m.add(sleeve(p[1] + (p[2] - p[1]) * .10, p[1] + (p[2] - p[1]) * .96, [.150, .165, .120, .125], .026, sides=14, face=(c, s_, 0)), f'{k}2.L', mirror=True)
-    m.add(horn([p[2] + (p[1] - p[2]) * .10, p[2] + (c * .03, s_ * .03, -.08), (far * c * 1.05, far * s_ * 1.05, .20), (far * c * 1.02, far * s_ * 1.02, .0)], [.085, .105, .070, .004], (.10,)), f'{k}3.L', mirror=True)
-m.add(dough(tube([SH - (.16, -.16, 0), SH, EL, WR], [.15, .19, .16, .14], 14, 4), noir(.2, 1.4)), bones=['arm1.L', 'arm2.L'], power=8, mirror=True)
-m.add(sleeve(SH + (EL - SH) * .15, SH + (EL - SH) * .92, [.20, .215, .19], .028, face=(0, 0, 1)), 'arm1.L', mirror=True)
-m.add(sleeve(EL + (WR - EL) * .12, EL + (WR - EL) * .92, [.185, .20, .18, .215], .028, face=(0, 0, 1)), 'arm2.L', mirror=True)
-
-
-# ---- the claws: chocolate, a band of glaze over the back, one row of teeth each
-def pincer(t):
-    temper(t, t.n[:, 2] * .8 + np.abs(t.n[:, 0]) * .15)
-    e = t.band(t.y + .05 * np.sin(t.x * 22), -.30, .15, .005) * smoothstep(t.n[:, 2], -.3, .1)
-    t.shade(.5, t.band(t.y + .05 * np.sin(t.x * 22), -.30, .20, .02) * smoothstep(t.n[:, 2], -.3, .1), '#1c0410').paint(t.ramp(t.n[:, 2], [(-.2, DEEP), (.6, PINK), (1, '#ffc6de')]), e).raise_(.012, e)
-    k = smoothstep(-t.y, .78, .98)
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#a8602a'), (.2, TRIM), (1, '#ffe2a0')]), k)
-
-
-palm = skull([(.08, .13, .13, 0, -.13, 2, 2), (-.10, .24, .27, 0, -.27, 2.2, 2.2), (-.36, .25, .17, -.06, -.33, 2.4, 2.2), (-.62, .18, -.01, -.12, -.29, 2.6, 2), (-.86, .10, -.01, -.08, -.17, 2.4, 2), (-1.06, .02, .08, .05, .02, 2, 2)], 22, 3)
-fing = skull([(-.10, .15, .34, .22, .08, 2, 2), (-.30, .20, .46, .30, .15, 2.2, 2.6), (-.58, .155, .47, .33, .21, 2.2, 2.6), (-.82, .09, .37, .27, .17, 2, 2.4), (-1.02, .02, .17, .14, .10, 2, 2)], 20, 3)
-t_lo = fangs([(.0, -.40, .13), (.0, -.62, -.02), (0, -.84, -.02), (0, -.98, .03)], 5, lambda k: .13 - .05 * k, .09, False)
-t_up = fangs([(.0, -.34, .17), (.0, -.58, .22), (0, -.80, .185), (0, -.94, .13)], 5, lambda k: .12 - .05 * k, .09, True)
-for side, big in (('L', 1.18), ('R', 1.62)):
-    for g, b in ((icing(palm.copy(), pincer), 'hand'), (t_lo.copy(), 'hand'), (icing(fing.copy(), pincer), 'claw'), (t_up.copy(), 'claw')):
-        g = g.scale(big).move(*(WR + (0, -.02, 0)))
-        m.add(g if side == 'L' else g.mirrored(), f'{b}.{side}')
-
-burst(m, 'fx_burst', (0, -3.0, 1.1), 18, 1.05, .08, (FRUIT, CREAM, PINK, '#f2485c'))
-doily(m, 'fx_ward', (0, -1.75, 1.15), 1.35, n=18)
+# ---- effects: the window thrown forward as rings of coloured light
+for i, (y, z, r0) in enumerate(((-2.4, 1.3, .85), (-3.0, 1.2, 1.1))):
+    for r1, w, c in ((r0, .05, '#ffb84a'), (r0 * .78, .035, '#f0486a'), (r0 * .56, .03, '#b070e0')):
+        m.add(ring(r1, w, 48, 6).rot(90).move(0, y, z).paint(c, alpha=.8).use('fx'), f'fx_ring{i + 1}')
+burst(m, 'fx_burst', (0, -3.2, 1.1), 18, 1.25, .085, ('#ffb84a', '#f0486a', '#cf8f45', CREAM))
+doily(m, 'fx_ward', (0, -1.7, 1.4), 1.6, '#ffcf9a', n=18)
 
 # ---- moves
-B = dict(out=(1, .5, -.2), hold=0)
-AIM = lambda s, up=.35, inn=.25: ((s * -inn * .3, .55, 1), (s * -inn, -1, up))
-st = {'hips': dict(rot=(9, 0, -6), loc=(0, .02, .10))}
-for k, an, far, _ in LEGS:
-    c, s = far * math.cos(math.radians(an)), far * math.sin(math.radians(an))
-    st = P(m, st, L=(c, s, .46), R=(-c, s, .46), out=(.5, 0, 1), chain=(f'{k}1', f'{k}2', f'{k}3'), hold=0,
-           **{f'{k}3_L': ((0, 0, 1), (0, -1, 0)), f'{k}3_R': ((0, 0, 1), (0, -1, 0))})
-m.stance(P(m, st, L=(1.24, -1.02, 1.10), R=(-1.16, -1.20, 1.16), hand_L=AIM(1, .5), hand_R=AIM(-1, .3), claw_L=((0, .9, 1), (-.2, -1, .9)), **B))
-for k, *_ in LEGS:
-    for s in 'LR':
-        m.ik(k + s, (f'{k}1.{s}', f'{k}2.{s}', f'{k}3.{s}'))
-snap = lambda a: {'claw.L': (-a, 0, 0), 'claw.R': (-a, 0, 0)}        # above 0 = open
-m.clip('idle', 80, {20: snap(0), 28: snap(16), 34: snap(-2), 40: {'hips': dict(loc=(0, 0, -.05), rot=(1.5, 0, 0)), **P(m, {'hips': dict(loc=(0, 0, -.05), rot=(1.5, 0, 0))}, L=(1.12, -1.10, 1.12), R=(-1.04, -1.20, .97), hand_L=AIM(1, .45), hand_R=AIM(-1, .4), **B)}}, loop=True)
-step = lambda y, up=.0: {f'{k}{s}': (0, y, up) for k, *_ in LEGS for s in 'LR'}
-ikk = {f'{k}{s}': {11 + i: (0, 0, 0), 15 + i: (0, -.7, .20), 19 + i: (0, -1.2, 0), 36: (0, -1.2, 0), 42 + i: (0, -.6, .14), 48 + i: (0, 0, 0)} for i, (k, *_) in enumerate(LEGS) for s in 'LR'}
-wide = lambda y, x, z, a, p, h=0.: {**P(m, {'hips': dict(loc=(0, y, h), rot=(p, 0, 6))}, L=(x, y - 1.05, z), R=(-x, y - 1.05, z), hand_L=AIM(1, .3, .1), hand_R=AIM(-1, .3, .1), **B), **snap(a)}
-clap = lambda y, a: {**P(m, {'hips': dict(loc=(0, y, -.10), rot=(16, 0, 6))}, L=(.30, y - 1.30, 1.10), R=(-.30, y - 1.30, .98), hand_L=((0, .2, 1), (-.35, -1, 0)), hand_R=((0, .2, 1), (.35, -1, .05)), **B), **snap(a)}
-m.clip('attack', 60, {11: wide(.26, 1.22, 1.50, 38, -8), 17: wide(-.65, 1.16, 1.42, 44, -4, .06), 21: clap(-1.20, -16), 30: clap(-1.25, -16), 42: wide(-.5, 1.05, 1.15, 0, 0)},
-       fx=[dict(bone='fx_burst', start=20, peak=29, hold=30, end=38)], hit=21, ik=ikk)
-hide = lambda y, p=22: {**P(m, {'hips': dict(loc=(0, y, -.30), rot=(p, 0, 4))}, L=(.40, -1.00 + y, .78), R=(-.40, -1.04 + y, .74), hand_L=((0, -.2, 1), (-1, -.5, .1)), hand_R=((0, -.2, 1), (1, -.5, .1)), out=(1, 0, .2), hold=0), **snap(-14)}
-m.clip('defend', 56, {9: hide(0), 21: hide(.13, 26), 40: hide(.02)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=40, end=48)], guard=(8, 42))
-plate_ = {**P(m, {'hips': dict(loc=(0, 0, -.40), rot=(15, 0, 6))}, L=(.62, -1.05, .55), R=(-.62, -1.05, .55), hand_L=((0, 0, 1), (-1, -.4, 0)), hand_R=((0, 0, 1), (1, -.4, 0)), out=(1, 0, .2), hold=0), **snap(-10)}
-show = lambda a, z: {**P(m, {'hips': dict(loc=(0, .05, .10), rot=(-9, 0, 4))}, L=(1.20, -.80, z), R=(-1.20, -.80, z), hand_L=((-.2, .8, .5), (0, -.5, 1)), hand_R=((.2, .8, .5), (0, -.5, 1)), **B), **snap(a)}
-m.clip('summon', 64, {0: plate_, 15: plate_, 28: show(34, 1.80), 34: show(-6, 1.82), 40: show(26, 1.80), 46: show(-6, 1.78)})
+turn = lambda d: {'disc': dict(rot=tuple(math.degrees(x) for x in Quaternion(Vector((0, -math.cos(math.radians(FACE)), math.sin(math.radians(FACE)))), math.radians(d)).to_euler('XYZ')))}
+m.stance({'hips': dict(rot=(0, 0, 14))})
+pose = lambda y, z, x, d=0, s=0: {'hips': dict(loc=(0, y, z), rot=(x, 0, s)), **turn(d)}
+m.clip('idle', 120, {30: {'hips': dict(loc=(0, 0, .05), rot=(2, 0, 2)), **turn(6)}, 60: {'hips': dict(loc=(0, 0, 0), rot=(-1, 0, 0)), **turn(0)}, 90: {'hips': dict(loc=(0, 0, -.04), rot=(-2, 0, -2)), **turn(-6)}}, loop=True)
+m.clip('attack', 72,
+       {12: pose(.40, .10, -22, -60, -6), 18: pose(.45, .12, -24, -80, -8), 23: pose(-1.0, .02, 26, 0, -14), 27: pose(-1.75, -.08, 34, 60, -14), 31: pose(-1.85, -.10, 36, 80, -14), 40: pose(-1.70, -.06, 32, 70, -14), 56: pose(-.5, .06, 6, 20, -4)},
+       fx=[dict(bone='fx_ring1', start=25, peak=31, hold=32, end=39), dict(bone='fx_ring2', start=28, peak=36, hold=37, end=45), dict(bone='fx_burst', start=27, peak=38, hold=39, end=48)], hit=27)
+m.clip('defend', 60, {9: pose(-.35, -.05, 28, 0, -14), 22: pose(-.15, -.05, 24, 40, -14), 42: pose(-.32, -.05, 28, 60, -14)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=43, end=52)], guard=(9, 45))
+m.clip('summon', 72, {0: pose(0, -1.30, -56, -170), 10: pose(0, -1.26, -56, -150), 28: pose(0, .25, -50, -80), 42: pose(0, .18, 10, -20), 54: pose(0, -.04, -3, 0)})
+shrink(m, .92)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=30, zoom=1.2, fov=42))
+    m.finish(card=dict(clip='idle', frame=0, yaw=18, pitch=12, zoom=1.0, fov=40))
