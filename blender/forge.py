@@ -51,6 +51,8 @@ def smoothstep(x, lo=0.0, hi=1.0):
 
 # ---------------------------------------------------------------- geometry
 
+TILES = 'weave brocade leather scales hide hammered brushed bone stone lacquer skin hair bark veins crystal fur'.split()  # as LAYERS in game/surface.js
+
 class Geo:
     """A mesh part: vertices, faces, vertex colours (rgba), material, skinning."""
 
@@ -62,10 +64,11 @@ class Geo:
         s.p0 = s.v.copy()  # the part's own unbent coordinates: surface patterns follow these
         s.surf = None
         s.art = None
+        s.grain = None
 
     def copy(s):
         g = Geo(s.v.copy(), list(s.f), s.col.copy(), s.mat, s.sharp)
-        g.w, g.surf, g.art, g.p0 = s.w, s.surf, s.art, s._p0().copy()
+        g.w, g.surf, g.art, g.grain, g.p0 = s.w, s.surf, s.art, s.grain, s._p0().copy()
         return g
 
     def _p0(s):
@@ -84,12 +87,23 @@ class Geo:
         s.art = fn
         return s
 
+    def tile(s, name, plain=False):
+        """What the part is made of when the game draws it: the fine grain and the shine laid over the texture (game/surface.js).
+        weave brocade leather scales hide hammered brushed bone stone lacquer skin hair bark veins crystal fur.
+        plain=True keeps the shine and the light of that material and leaves its grain away: glaze, porcelain, jelly.
+        tile('plain') does that with the part's own material; every part with a .brush() has it unless it asks for something else.
+        Any other part without tile() goes by its material: skin fine pores, cloth weave, bone lacquer, metal brushed, stone, hair strands, gem crystal."""
+        if name not in (*TILES, 'plain'):
+            raise ValueError(f'unknown tile {name!r}, use plain or one of {" ".join(TILES)}')
+        s.grain = 31 if name == 'plain' else TILES.index(name) + 1 + (32 if plain else 0)
+        return s
+
     def __add__(s, o):
         """Join two parts. They must share a material; skinning is reset."""
         n = len(s.v)
         g = Geo(np.vstack([s.v, o.v]), s.f + [tuple(i + n for i in x) for x in o.f],
                 np.vstack([s.col, o.col]), s.mat, s.sharp)
-        g.p0, g.surf, g.art = np.vstack([s._p0(), o._p0()]), s.surf, s.art or o.art
+        g.p0, g.surf, g.art, g.grain = np.vstack([s._p0(), o._p0()]), s.surf, s.art or o.art, s.grain or o.grain
         return g
 
     # -- placement (all return self, so calls chain)
@@ -259,7 +273,7 @@ def _from_mesh(me, like):
         q = np.empty(len(me.vertices) * 3, np.float32)
         b.data.foreach_get('vector', q)
         g.p0 = q.reshape(-1, 3).astype(float)
-    g.w, g.surf, g.art = like.w, like.surf, like.art
+    g.w, g.surf, g.art, g.grain = like.w, like.surf, like.art, like.grain
     return g
 
 
@@ -552,6 +566,7 @@ def fuse(parts, voxel=0.04, smooth=6, tris=8000, sharp=180):
         src = src + p
     g = Geo(src.v.copy(), list(src.f), src.col.copy(), parts[0].mat, sharp)
     g.surf, g.art = parts[0].surf, next((p.art for p in parts if p.art), None)
+    g.grain = next((p.grain for p in parts if p.grain), None)
     _modify(g, 'REMESH', mode='VOXEL', voxel_size=voxel)
     if smooth:
         _modify(g, 'SMOOTH', factor=0.5, iterations=smooth)
@@ -1235,7 +1250,7 @@ class Monster:
         bpy.ops.export_scene.gltf(
             filepath=base + '.glb', export_format='GLB', export_animations=True,
             export_animation_mode='NLA_TRACKS', export_force_sampling=True, export_rest_position_armature=False,
-            export_optimize_animation_size=True, export_vertex_color='MATERIAL', export_yup=True, export_skins=True,
+            export_optimize_animation_size=True, export_vertex_color='MATERIAL', export_attributes=True, export_yup=True, export_skins=True,
             export_influence_nb=4, export_image_format='JPEG', export_image_quality=88, export_jpeg_quality=88, export_morph=False, export_cameras=False, export_lights=False)
         if card is not None and not {'--nocard', '--draft'} & set(sys.argv):
             with _slot():
@@ -1272,6 +1287,8 @@ class Monster:
             if g.art and not g.fx:
                 s._art[i + 1] = (g.art, own)
                 me.attributes.new('PID', 'FLOAT', 'POINT').data.foreach_set('value', np.full(len(g.v), i + 1, np.float32))
+            if not g.fx:  # tools/paint.mjs reads it: 0 nothing said, 1.. a tile, + 32 without its grain, 31 plain (also: painted with the brush)
+                me.attributes.new('_TILE', 'FLOAT', 'POINT').data.foreach_set('value', np.full(len(g.v), (g.grain or (31 if g.art else 0)) / 64, np.float32))
             mt = _material(g.mat)
             if not g.fx and not g.mat.startswith('glow'):
                 # One slot for each material and surface; they are merged again after baking.
@@ -1453,6 +1470,33 @@ class Monster:
         for g in s.parts:
             if g.fx and not all(b.startswith('fx') for b in g.w[1]):
                 warn.append(f'fx part on bone {g.w[1]}: it will be visible all the time')
+        # Loose pieces: every one costs triangles, cuts the texture up and gets an outline of its own.
+        me = body.data
+        up = list(range(len(me.vertices)))
+        def top(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+        for e in me.edges:
+            i, j = top(e.vertices[0]), top(e.vertices[1])
+            if i != j:
+                up[i] = j
+        pieces, most = sum(top(i) == i for i in range(len(up))), 120 if s.info.get('level', 1) >= 7 else 80
+        line = f'  loose pieces {pieces} (at most {most})'
+        if me.uv_layers:
+            uv = np.empty(len(me.loops) * 2)
+            me.uv_layers[0].data.foreach_get('uv', uv)
+            uv = uv.reshape(-1, 2)
+            used = area = 0.
+            for q in me.polygons:
+                k = uv[q.loop_start:q.loop_start + q.loop_total]
+                used += abs(np.sum(k[:, 0] * np.roll(k[:, 1], -1) - np.roll(k[:, 0], -1) * k[:, 1])) / 2
+                area += q.area
+            line += f', {used * 100:.0f} % of the picture used, one pixel in the game is {1000 * (area / max(used, 1e-9)) ** .5 / (1536 if most == 120 else 1024):.1f} mm'
+        print(line)
+        if pieces > most:
+            warn.append(f'{pieces} loose pieces: join them, melt them together, or paint them (DECKS.md)')
         r = lambda q: [round(float(x), 2) for x in q]
         return dict(slug=s.slug, name=s.name, **s.info, model=f'{s.slug}.glb', art=f'{s.slug}_art.png',
                     tris=n, bones=len(s.bones), size=r(hi - lo), min=r(lo), max=r(hi), clips=ev, _warn=warn)
