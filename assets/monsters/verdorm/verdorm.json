@@ -1,0 +1,57 @@
+{
+  "slug": "verdorm",
+  "name": "Verdorm, Ring around the World",
+  "deck": "Norse",
+  "attribute": "WATER",
+  "type": "Sea Serpent",
+  "level": 8,
+  "role": "ace",
+  "atk": 2900,
+  "defense": 2700,
+  "accent": "#8fdcff",
+  "range": "ranged",
+  "lore": "Sailors who reached the edge of the sea reported a cliff with a carving on it, very fine, in one line without beginning or end. They followed it for nine days to find the mason. On the tenth the cliff breathed in.",
+  "model": "verdorm.glb",
+  "art": "verdorm_art.png",
+  "tris": 32476,
+  "bones": 57,
+  "size": [
+    3.86,
+    4.19,
+    4.65
+  ],
+  "min": [
+    -1.93,
+    -2.14,
+    0.04
+  ],
+  "max": [
+    1.93,
+    2.05,
+    4.69
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
