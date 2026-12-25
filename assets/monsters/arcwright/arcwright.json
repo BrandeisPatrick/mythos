@@ -13,32 +13,32 @@
   "defense": 1800,
   "model": "arcwright.glb",
   "art": "arcwright_art.png",
-  "tris": 43072,
-  "bones": 31,
+  "tris": 38900,
+  "bones": 59,
   "size": [
-    1.36,
-    1.15,
-    2.22
+    1.27,
+    1.17,
+    3.93
   ],
   "min": [
-    -0.57,
-    -0.71,
+    -0.79,
+    -0.55,
     0.0
   ],
   "max": [
-    0.78,
-    0.44,
-    2.22
+    0.48,
+    0.61,
+    3.94
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 0.833
+      "hit": 0.933
     },
     "defend": {
       "seconds": 2.067,
