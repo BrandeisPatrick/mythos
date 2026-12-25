@@ -151,7 +151,7 @@ Columns, ships and beasts come from `grounds/egypt.py` and `grounds/norse.py`, s
 |---|---|---|
 | field_egypt | Hallowed Ground: +500 | the painted wall: small Khepsol rolls his ball into the beam of the first sun; behind him, as a relief before the second, the king he may become: Khepharon |
 | way_egypt | Sleeper's Curse: who beats one of them pays with life | Dravenna has just cracked the seal; Mantepher's spirit rises over her, and she turns to sand from the feet up |
-| sign_egypt | The Weighing: the strongest of each side falls | a great scale before the sun, Khepharon behind it; Hollowmere and Cindermaw crumble in the bowls and run out as sand |
+| sign_egypt | The Weighing: the strongest of each side falls | a great scale before the sun, Khepharon behind it; Drakhavn and Cindermaw crumble in the bowls and run out as sand |
 | field_norse | Hallowed Ground: +500 | Ambolt beside the rib of an old ship; the northern lights over the fjord are Drakhavn, the longship dragon |
 | way_norse | Blood of Winter: the more life lost, the stronger the blow | red winter sun; the seal is split, Drakhavn roars over it, the red light runs back to him |
 | sign_norse | The Long Winter: every monster falls | the frozen wave spares neither side: Steinbjorn is ice already, Cindermaw up to the hips |
@@ -170,5 +170,5 @@ These functions take the place of the ones of the same name in `art_fields.py`, 
 | way_myth | Unbroken Wall: more DEF in defence | fire breaks on the seal; behind it Tholodon with his temple does not move |
 | sign_myth | The Seals of Dawn: five lit seals win | Stylodrax with both gables spread, four seals burn over him, the fifth not yet |
 | field_pixel | Hallowed Ground: +500 | Lupixel before the last gap; behind the hills of blocks Draxelor waits before the square sun |
-| way_pixel | Twice Risen: two lives | the heart put together from a dead and a living half, Voxalier stands behind it |
+| way_pixel | Twice Risen: two lives | the heart put together from a dead and a living half, Cubolossus stands behind it |
 | sign_pixel | One More Life | the grey Voxalier falls to blocks, the new one stands up out of him, larger |
