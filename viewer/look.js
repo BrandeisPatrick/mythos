@@ -24,7 +24,7 @@ const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garde
 export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
 const style = (e, f, ft, g1, g2, deck) => { e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`; e.style.setProperty('--e', emblem(deck)); };
-const title = (e, name) => { const b = el('b', '', name); e.style.setProperty('--fit', Math.min(0.1, 1.76 / name.length).toFixed(3)); return b; }; // long names stay on the card
+const title = (e, name) => { const b = el('b', '', name); e.style.setProperty('--fit', Math.min(0.1, 1.66 / name.length).toFixed(3)); return b; }; // long names stay on the card
 const picture = (src) => { const i = el('i'); if (src) { const im = new Image(); im.alt = ''; im.draggable = false; im.onerror = () => { im.remove(); i.className = 'bare'; }; im.src = src; i.append(im); } return i; };
 
 export function monsterCard(c, atk = c.atk, def = c.defense) {
