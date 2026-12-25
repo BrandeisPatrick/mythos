@@ -14,22 +14,22 @@
   "lore": "Eight chains were forged to hold him, and he wore each of them politely until the smith had left. The ninth was sung over by a whole mountain. He still wears the collar. He says it is warm.",
   "model": "vargrim.glb",
   "art": "vargrim_art.png",
-  "tris": 35990,
+  "tris": 34990,
   "bones": 52,
   "size": [
-    0.94,
-    3.78,
-    1.91
+    1.03,
+    3.39,
+    2.13
   ],
   "min": [
-    -0.47,
-    -1.94,
+    -0.51,
+    -1.82,
     0.0
   ],
   "max": [
-    0.47,
-    1.84,
-    1.92
+    0.52,
+    1.57,
+    2.13
   ],
   "clips": {
     "idle": {

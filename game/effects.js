@@ -32,7 +32,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Pixel
   gelbit: 'flip draw 1', pinxel: 'hurt burn 300', rotorix: 'come tire', lupixel: 'stand double', tesserax: 'main drop 0 life 800', voxalier: 'stand hard', cubolossus: 'stand pierce', draxelor: 'main row 1 rest',
   // Topology
-  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'main return 0 card', nodurath: 'main grow 600 life 600',
+  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 life 600',
   // Starship
   vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
   // Egypt
@@ -45,6 +45,8 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   skirrow: 'come draw 1', pavisard: 'stand hard', salvard: 'fall heal 800', ordnar: 'come burn 400', arcwright: 'stand double', vexillor: 'stand aura 200', meteorn: 'come kill 1800', bastigon: 'main burn 700 rest',
   // Bird
   tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
+  // Kitchen: the ingredients, then the sandwiches
+  tomatoad: 'fall draw 1', emmentail: 'hurt draw 1', porkullis: 'stand pierce', mantamelt: 'come draw 1', bunkertoise: 'stand hard', subodile: 'come kill 2000', sandwyrm: 'stand pierce', clubossus: 'come row 5',
   // Hero: the forms
   galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above

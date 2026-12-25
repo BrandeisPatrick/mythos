@@ -14,21 +14,21 @@
   "lore": "On nights without a moon the watchmen count their lanterns twice, for she carries the missing light at her side. Nobody has seen her draw it; they have only seen the sky grow dark, and then the house.",
   "model": "shizuren.glb",
   "art": "shizuren_art.png",
-  "tris": 45698,
+  "tris": 39962,
   "bones": 75,
   "size": [
-    1.71,
-    1.58,
-    2.4
+    2.02,
+    1.72,
+    2.31
   ],
   "min": [
-    -1.09,
     -1.22,
-    -0.04
+    -1.17,
+    0.06
   ],
   "max": [
-    0.62,
-    0.36,
+    0.8,
+    0.55,
     2.37
   ],
   "clips": {

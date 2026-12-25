@@ -21,8 +21,9 @@ const WAY = {
   Topology: 'atk+# | atk+# "per neighbour"', Trooper: '"Next one" | "The next one drops in"', Bird: '"Fly past" | "Small ones fly past"', Starship: '"Rival"! heart-#! | "Rival"! heart-#! "per resting monster"!', Puppy: '"+1 friend" | "A friend comes along"',
   Egypt: '"Rival"! heart-#! | "Rival"! heart-#! "per fallen"!', Norse: 'atk+# | atk+# "per 1000 life lost"', Puppet: '"Turn one"! | "Turn a rival monster"!',
 };
-const MAKE = { Hero: '"Change" | "Change form"' };
+const MAKE = { Hero: '"Change" | "Change form"', Kitchen: '"Stack" | "Stack a sandwich"' };
 SIGN.Hero = '"Get up" | "A hero gets up" atk+# "per fallen form"'; WAY.Hero = '"+1 change" | "A change each turn"';
+SIGN.Kitchen = '"Stack" | "Stack, one part missing"'; WAY.Kitchen = '"Swap 1" | "Swap a card each turn"';
 SIGN.Pixel = SIGN.Arcade; WAY.Pixel = WAY.Arcade;
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
