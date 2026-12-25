@@ -25,14 +25,14 @@ tip = np.array((-1.45, 1.55, 2.95))
 neck = hermite(H, HD * 2.4, knot(cut0), tan(cut0) * 2.2)
 tail = hermite(knot(cut1), tan(cut1) * 1.6, tip, unit((-.5, .3, .9)) * 1.2)
 ahead = np.stack([H + (-HD) * q + np.array((0, 0, -.045)) * q * q for q in np.linspace(3.2, 0, 60)])
-way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 700))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .5, 9), unit((-.5, .3, .9))), smooth=400)
+way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 700))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .5, 9), unit((-.5, .3, .9))), smooth=60, bends=[knot(cut0), knot(cut1)])
 L = way.L
 rad = lambda s: r * (.76 + .24 * smoothstep(s, .1, .8)) * (1 - .86 * smoothstep(s, L - 1.9, L) ** 1.1)
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 46, 0, L - .02)
-g = sweep(way, rad, -.06, L, 400, 30, tail=.05)
-m.along(g.brush(skin(rad, L, turns=3, phase=PI, half=1.05, every=.155, around=10)))
+g = sweep(way, rad, -.06, L, 320, 24, tail=.05)
+m.along(g.brush(skin(rad, L, turns=3, phase=PI, half=1.2, every=.19, around=8)))
 P, F = way.at(0.)
 m.put_head(P, F, 'body', K, horns=1.05)
 
@@ -116,7 +116,7 @@ def summon(f, L=70):
 for i in range(3):
     m.light(f'fx_ring{i}', hoop(.55, .030 - .006 * i) + veil(.55, .7), way.at(-1.75)[0] + (0, -1.5 - .3 * i, -.1))
 q = np.linspace(0, TAU, 161)                                    # the knot itself, drawn in light, before the dragon
-m.light('fx_guard', tube((knot(q) - C) * 1.18, .022, 6, 1, cap='none').paint(MINT, .85).use('fx:' + MINT), C + (0, -.95, .1))
+m.light('fx_guard', tube((knot(q) - C) * 1.18, .022, 5, 1, cap='none').paint(MINT, .85).use('fx:' + MINT), C + (0, -.95, .1))
 
 m.bake('idle', idle, 100, 4, loop=True)
 m.bake('attack', attack, 68, 2, hit=28, fx=[dict(bone=f'fx_ring{i}', start=26 + 2 * i, peak=33 + 3 * i, end=46 + 3 * i, hold=38 + 3 * i, scale=1.2 - .25 * i) for i in range(3)])

@@ -1,0 +1,58 @@
+{
+  "slug": "krullor",
+  "name": "Krullor, Ring of Knuckles",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ff9fc8",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "They fried him twice and he asked for a third time. The hole in the middle is where his fear used to be.",
+  "model": "krullor.glb",
+  "art": "krullor_art.png",
+  "tris": 33496,
+  "bones": 19,
+  "size": [
+    2.16,
+    1.44,
+    2.47
+  ],
+  "min": [
+    -1.08,
+    -1.04,
+    0.0
+  ],
+  "max": [
+    1.08,
+    0.41,
+    2.47
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.633
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
