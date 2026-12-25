@@ -13,22 +13,22 @@
   "lore": "He has fallen at the same gate three hundred times and stood up from his own pieces every time. The gate has begun to tire of him.",
   "model": "voxalier.glb",
   "art": "voxalier_art.png",
-  "tris": 12516,
-  "bones": 107,
+  "tris": 13294,
+  "bones": 71,
   "size": [
-    2.44,
-    2.98,
-    2.8
+    2.3,
+    1.5,
+    3.4
   ],
   "min": [
-    -1.36,
-    -2.02,
+    -1.05,
+    -0.75,
     -0.0
   ],
   "max": [
-    1.08,
-    0.97,
-    2.8
+    1.25,
+    0.75,
+    3.4
   ],
   "clips": {
     "idle": {
@@ -53,5 +53,7 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "107 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+  ]
 }
