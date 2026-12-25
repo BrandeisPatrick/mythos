@@ -1,0 +1,99 @@
+/* What the interface is made of: clear glass that bends the light at its rim, and one flat colour for every sign and word on it.
+   On the table it is white on clear glass; a sheet that is read is frosted white with dark ink. The only other colour is the deck's own: glass dyed with it is what you would do now.
+   A weak phone does not blur what lies behind (data-tier, world.js): there the glass is simply darker. */
+:root{--on:#fff;--glass:linear-gradient(168deg,rgb(255 255 255/.3),rgb(255 255 255/.1) 46%,rgb(255 255 255/.17));--lens:blur(7px) saturate(1.8) brightness(.68);
+  --rim:inset 0 0 0 1px rgb(255 255 255/.2),inset 1.5px 1.7px 1.2px -.6px rgb(255 255 255/.92),inset -1.4px -1.6px 1.2px -.6px rgb(255 255 255/.55),inset 0 9px 12px -9px rgb(255 255 255/.5),inset 0 -8px 12px -8px rgb(255 255 255/.34);
+  --cast:var(--rim),0 5px 18px rgb(6 10 30/.34);
+  --slate:#222a48;--soft-slate:#59627f;--milk:rgb(250 251 255/.76);--frost:blur(26px) saturate(2) brightness(1.5);--chip:rgb(255 255 255/.62);--veil:rgb(16 20 44/.3)}
+:root[data-tier=weak]{--glass:rgb(34 41 74/.74);--lens:none;--milk:rgb(240 243 251/.95);--frost:none}
+.btn,.act,#end{--dyed:linear-gradient(168deg,rgb(255 255 255/.34),#fff0 46%,rgb(255 255 255/.12)),color-mix(in srgb,var(--f) 84%,#fff0)}
+
+/* a key */
+.gear,.round,.btn,.flames,.news,#skip,.seals,#banner .mask,#banner .style,.away #banner::after,#versus,.act.small,.onward{border:0;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+:is(.gear,.round,.act.small,.onward,#skip)::before{background:currentColor;opacity:1;filter:none}.gear::before,.round::before,.act.small::before{inset:10px}.onward::before{inset:12px}
+.btn{color:var(--ft);background:var(--dyed)}.btn.dark,#other,#go,#quit,#upright,#launch :is(#all,#friend){color:var(--on);background:var(--glass)}
+.btn,.act,.gear,.round,.onward,#end{transition:scale .18s cubic-bezier(.3,1.6,.5,1),filter .18s}:is(.btn,.act,.gear,.round,.onward,#end):active{scale:.94;filter:brightness(1.2)}
+@media(hover:hover){:is(.btn,.act,.gear,.round,.onward,#end):hover{filter:brightness(1.12)}}
+
+/* a sheet */
+.slab{--ink:var(--slate);--dim:var(--soft-slate);--tint:var(--chip);--paper:var(--slate);border:0;border-radius:28px;color:var(--slate);background:var(--milk);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--rim),0 12px 44px rgb(6 10 30/.36)}
+.slab :is(.btn,.shut,.round){color:var(--slate);background:var(--chip);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--rim),0 1px 5px rgb(30 38 72/.14)}.slab :is(#copy,#joining .btn,#stay){color:var(--ft);background:var(--f)}
+.quiet{color:var(--soft-slate)}#typed,#address{color:var(--slate);background:var(--chip);border-color:#fff}#lines li{border-top-color:rgb(34 42 72/.1)}#qr svg{fill:#1d2440}#phone{border-color:var(--slate)}#phone i{background:var(--slate)}
+.seg,.switch{border-radius:99px;background:rgb(60 70 110/.13);box-shadow:inset 0 1px 3px rgb(30 38 72/.16)}.seg button{border-radius:99px;color:var(--soft-slate)}.seg [aria-pressed=true]{color:var(--slate);background:#fff;box-shadow:0 1px 5px rgb(30 38 72/.26)}
+.switch::before{border-radius:50%;width:32px;background:#fff}.switch[aria-checked=true]{background:var(--slate)}.row .ic{color:var(--slate);width:24px;height:24px}
+.tile{background:var(--chip)}#whose button{border-radius:99px}#whose .face{border-radius:50%}#whose button[aria-pressed=true]{color:#fff;background:var(--slate)}
+
+/* glass needs to see what lies behind: no layer of its own round it */
+#start,#over,#room{opacity:1}
+#large{background:rgb(12 16 38/.62);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6)}:root[data-tier=weak] #large{background:#141a36;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* the end: a pane in the winner's colour */
+#over::before{background:color-mix(in srgb,var(--c) 66%,#fff0);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:var(--rim),0 12px 44px rgb(6 10 30/.36)}#over.lost{--c:#1c2348!important;--ct:#fff!important}:root[data-tier=weak] #over::before{background:color-mix(in srgb,var(--c) 94%,#fff0);-webkit-backdrop-filter:none;backdrop-filter:none}
+#over .btn{-webkit-backdrop-filter:none;backdrop-filter:none;min-height:48px;border-radius:99px;padding:0 20px;box-shadow:var(--rim),0 3px 12px rgb(6 10 30/.2)}#over #again{color:#1d2440;background:#fff}#over :is(#other,#tell){color:var(--ct);background:rgb(255 255 255/.2)}
+
+/* a sign over its word, on one key */
+.act:not(.small),#setup .slab>div:last-child .btn,#launch :is(#all,#friend){display:grid;justify-items:center;align-content:center;gap:4px;border-radius:20px;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);font:700 14px/1 var(--text);box-shadow:var(--cast);text-shadow:0 1px 3px rgb(6 10 30/.55)}
+.act:not(.small)::before,#setup .slab>div:last-child .btn::before,#launch :is(#all,#friend)::before{content:"";flex:none;width:28px;height:28px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+#all{--m:var(--i-deck)}#friend{--m:var(--i-pals)}#book{--m:var(--i-log)}#how{--m:var(--i-help)}#quit{--m:var(--i-door)}
+#setup .slab>div:last-child .btn{text-shadow:none;box-shadow:var(--rim),0 1px 5px rgb(30 38 72/.14);min-width:88px;height:64px;padding:0 12px;color:var(--slate);background:var(--chip);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* who plays: the ring round the face is the life that is left */
+.plate{z-index:2;isolation:isolate}.counts{z-index:1}
+.plate::before{content:"";position:absolute;z-index:-1;width:calc(var(--ph) + 16px);height:calc(var(--ph) + 16px);top:-8px;left:-8px;border-radius:50%;background:conic-gradient(var(--lit) calc(var(--k,1)*360deg),rgb(20 26 54/.5) 0);box-shadow:var(--cast);transition:box-shadow .3s}
+#top::before{left:auto;right:-8px;background:conic-gradient(rgb(20 26 54/.5) calc((1 - var(--k,1))*360deg),var(--lit) 0)}
+.plate .face,.yours #low .face,body:not(.yours):not(.choosing) #top .face{box-shadow:0 0 0 1.5px #fff}
+.yours #low::before,body:not(.yours):not(.choosing) #top::before{box-shadow:var(--rim),0 0 0 3px #fff,0 0 20px 6px color-mix(in oklab,var(--f) 70%,#fff)}
+#top.aim .face{box-shadow:0 0 0 2px #fff,0 0 0 8px var(--danger)}.asks #top .face{box-shadow:0 0 0 2px #fff,0 0 0 8px var(--f)}
+.life{position:relative;z-index:-2;padding:5px 20px 6px 34px;margin-left:-24px;font-size:30px;color:var(--on);-webkit-text-stroke:0;text-shadow:0 1px 3px rgb(6 10 30/.6)}
+.life::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:0 99px 99px 0;background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+#top .life{margin:0 -24px 0 0;padding:5px 34px 6px 20px}#top .life::before{border-radius:99px 0 0 99px}
+.counts span{color:var(--on);background:rgb(20 26 54/.62);-webkit-text-stroke:0;border-radius:99px}
+
+/* the one button of the table, at its edge */
+#end,.yours #end{width:84px;height:84px;min-width:0;padding:0;border:0;border-radius:50%;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+#end span{text-shadow:0 1px 3px rgb(6 10 30/.55);width:min-content;white-space:normal;text-align:center;font-size:19px;line-height:1}#end::before{width:30px;height:30px;background:currentColor}body:not(.yours) #end{opacity:.8}
+.yours.done #end,#end.soon{color:var(--ft);background:var(--dyed);box-shadow:var(--rim),0 0 0 3px #fff,0 5px 18px rgb(6 10 30/.34)}
+#skip{width:60px;height:60px}#skip::before{inset:16px}
+
+/* what the chosen card can do */
+#acts{gap:10px;align-items:flex-end}.act:not(.small){position:relative;min-width:68px;width:auto;height:66px;padding:0 10px;box-shadow:var(--cast)}.act:not(.small) span{position:static;padding:0;background:none;box-shadow:none;font:inherit;color:inherit;translate:none}
+.act:not(.small)::after{content:none}.act.main:not(.small){color:var(--ft);background:var(--dyed);text-shadow:none}
+.act .price{top:-8px;right:-8px;color:#fff;background:var(--danger);box-shadow:0 0 0 2px #fff}.act.small{width:48px;height:48px}
+
+/* the chosen card in words */
+#say{--ink:var(--on);--dim:#dfe5fa;border:0;border-radius:20px;padding:var(--s3);color:var(--on);background:rgb(20 26 54/.46);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:var(--cast)}:root[data-tier=weak] #say{background:rgb(28 34 64/.88);-webkit-backdrop-filter:none;backdrop-filter:none}#lore{text-wrap:pretty}
+
+/* one of several is chosen: the first touch lifts it and says what it does, the second takes it */
+#does{display:none}#pile.elect #does{display:block;margin:0;justify-self:center;width:min(440px,100%);min-height:2.6em;text-align:center;text-wrap:balance;font-size:var(--small);line-height:1.3}
+#pile.elect .slab{grid-template-rows:auto minmax(0,1fr) auto}#pile.elect #cards .card{--w:min(118px,25vw,(100vh - 178px)*.686)}#pile.elect #cards{gap:14px;padding:14px 10px 12px;overflow:visible}#pile.elect #cards button{position:relative;transition:translate var(--quick),opacity var(--quick)}
+#pile.elect #cards:has([aria-pressed=true]) button:not([aria-pressed=true]){opacity:.55}#pile.elect #cards [aria-pressed=true]{translate:0 -6px}#pile.elect #cards [aria-pressed=true] .card{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--f)}
+#cards .go{display:none}#pile.elect #cards [aria-pressed=true] .go{position:absolute;z-index:2;left:50%;bottom:27%;translate:-50% 0;display:block;padding:8px 18px 9px;border-radius:99px;font:700 17px/1 var(--text);color:var(--ft);background:var(--f);box-shadow:var(--cast)}
+
+/* the hand: side by side as long as there is room, so that every number is seen */
+#hand button+button{margin-left:max(38px - var(--w),min(var(--w)*.06,(var(--room) - var(--w))/(var(--n,5) - 1) - var(--w)))}
+
+/* home */
+#play{min-height:64px;border-radius:20px;font:800 30px/1 var(--big);letter-spacing:.02em;box-shadow:var(--cast)}#rival{bottom:81px;right:13px;box-shadow:0 0 0 2.5px #fff}
+#launch :is(#all,#friend){height:62px;min-height:0;padding:0;gap:3px}
+@media(min-width:1001px) and (min-height:561px){#hero{bottom:calc(200px + var(--sb))}}
+/* the decks: each one a painting */
+#choice .slab{width:min(1000px,100%)}.ask #decks{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{display:block;aspect-ratio:16/9;padding:0;border-radius:14px;overflow:hidden;background:var(--f);transition:scale var(--quick)}.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick b{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 6px;text-align:left;font:800 19px/1 var(--big);color:#fff;background:linear-gradient(#080b1a00,#080b1acc)}
+.pick[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--f)}@media(hover:hover){.pick:hover{scale:1.03}}
+.pick.waits::after{left:auto;right:7px;top:7px!important;background:#fff;box-shadow:none}.pick.waits::before{left:auto;right:13px;top:13px!important;border-left-color:#222a48}
+
+@media(max-width:1000px) and (orientation:portrait){.life{font-size:26px}#end,.yours #end{width:76px;height:76px}#end span{font-size:18px}.ask #decks{grid-template-columns:repeat(3,1fr);gap:8px}.pick b{font-size:15px;padding:14px 7px 5px}#rival{bottom:79px}}
+@media(max-height:560px) and (orientation:landscape){
+  .life{font-size:26px;padding-top:3px;padding-bottom:4px}#end,.yours #end{width:76px;height:76px}#end span{font-size:18px}
+  #play{min-height:54px;font-size:26px;border-radius:18px}#rival{bottom:73px;right:10px}#launch :is(#all,#friend){height:54px;font-size:14px}#launch :is(#all,#friend)::before{width:24px;height:24px}#hero{bottom:152px}
+  .onward{width:44px;height:44px;margin-top:-22px}.onward::before{inset:10px}.act:not(.small){height:58px;min-width:62px;gap:3px;font-size:13px}.act:not(.small)::before{width:25px;height:25px}
+  .ask #decks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.pick{border-radius:10px}.pick b{font-size:15px;padding:14px 7px 5px}#setup .slab>div:last-child .btn{height:56px}
+}
+@media(max-height:350px) and (orientation:landscape){#setup .slab{gap:6px;padding:12px 16px}#setup .slab>div:last-child .btn{display:flex;align-items:center;height:42px;gap:8px}#setup .slab>div:last-child .btn::before{width:20px;height:20px}}
+/* the narrow ones, held sideways */
+@media(max-height:560px) and (max-width:760px) and (orientation:landscape){
+  #hand{--room:calc(100vw - 252px - var(--sl) - var(--sr));--min:52px;--w:clamp(var(--min),calc(var(--room)/(var(--n,5)*1.05)),var(--max));left:calc(130px + var(--sl));right:calc(94px + var(--sr))}
+  #end,.yours #end{width:68px;height:68px}#end span{font-size:16px}.life{font-size:22px;padding-right:14px}#top .life{padding-left:14px}
+  #big .card{--w:calc(min(140px,(100dvh - 130px)*.68) - var(--less,0px))}
+  #setup #rows{column-gap:var(--s4)}.row{grid-template-columns:1fr auto}.row .ic{display:none}.seg button{padding:0 8px;font-size:14px}
+}

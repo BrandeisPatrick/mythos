@@ -17,6 +17,7 @@ import { quicken } from './life.js';
 import { surface, surfaceKey, work, gleams, loadDetail } from './surface.js';
 import { TIERS, STEPS, LAST, plan, firstTier, trial, learn, createPilot } from './tier.js';
 import { reader, grab, join, raw, tidy } from './read.js';
+import { rig, move, dash } from './motion.js'; import { createStory } from './story.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
@@ -39,7 +40,7 @@ const pick = (boss) => reader((slope, w) => Math.min(w, (slope ? T.slope : T.ski
 function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
-    const p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    let far = 0, p = null; p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { far = x; if (p) p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; }); p.part = far; // the first report may come at once
     Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);
@@ -175,7 +176,7 @@ async function raise(card) {
   body.scale.setScalar(k); root.add(body);
   const mixer = new THREE.AnimationMixer(body), ward = gltf.ward ??= guarded(gltf, card), clips = Object.fromEntries([...gltf.animations, ...(ward ? [ward] : [])].map((c) => [c.name, mixer.clipAction(c)]));
   const m = { root, mixer, clips, card, lines, which, parts, dark, whole: false, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k, bend: null };
-  const limb = gltf.limbs ??= limbs(gltf.scene), bone = parts.find((o) => o.isSkinnedMesh)?.skeleton.bones[limb?.heart ?? 0] ?? root; bendable(m, parts, limb); root.rotation.order = 'YXZ';
+  const limb = gltf.limbs ??= limbs(gltf.scene), bone = parts.find((o) => o.isSkinnedMesh)?.skeleton.bones[limb?.heart ?? 0] ?? root; bendable(m, parts, limb); root.rotation.order = 'YXZ'; if (!calm) m.motion = move(m, rig(gltf, card, body), body); // weight and life over the clips: motion.js
   m.heart = () => { const at = V().setFromMatrixPosition(bone.matrixWorld), b = m.bend; if (b) { const x = at.dot(b.dir) - root.position.dot(b.dir) - b.keep; if (x > 0) at.addScaledVector(b.dir, x * (b.ratio - 1)); } return at; }; return m; // where its body really is, also in the middle of a leap
 }
 // Whoever shoots stays where he is: his clip lands its blow six metres of the model ahead, here everything it sends out is drawn in along the line of fire,
@@ -209,17 +210,18 @@ function bendable(m, parts, limb) {
 }
 // On its guard: whoever stands in defence breathes in the pose with which it meets a blow, without the shield of light. Made of two clips: the idle one, drawn towards a moment of the other.
 function guarded(gltf, card) {
-  const idle = gltf.animations.find((c) => c.name === 'idle'), def = gltf.animations.find((c) => c.name === 'defend'), at = card.clips?.defend?.guard; if (!idle || !def || !at) return null;
+  const idle = gltf.animations.find((c) => c.name === 'idle'), def = gltf.animations.find((c) => c.name === 'defend'), at = card.clips?.defend?.guard; if (gltf.animations.some((c) => c.name === 'stance')) return null; /* it brings its own */ if (!idle || !def || !at) return null;
   const t = at[0] + Math.min(0.2, (at[1] - at[0]) / 2), k = 0.72, there = new Map(def.tracks.map((q) => [q.name, q.createInterpolant().evaluate(t).slice()])), a = new THREE.Quaternion(), b = new THREE.Quaternion(), tracks = [];
   const blend = (v, w) => { if (w.length === 4) { a.fromArray(v).slerp(b.fromArray(w), k); return a.toArray(); } return Array.from(v, (x, i) => x + (w[i] - x) * k); };
   for (const q of idle.tracks) { const n = q.getValueSize(), w = there.get(q.name); there.delete(q.name); if (!w || /^fx/.test(q.name)) { tracks.push(q); continue; } const v = new Float32Array(q.values.length); for (let i = 0; i < v.length; i += n) v.set(blend(q.values.slice(i, i + n), w), i); tracks.push(new q.constructor(q.name, q.times, v, n === 4 ? undefined : q.getInterpolation())); }
   for (const [name, w] of there) { if (/^fx/.test(name)) continue; const [bone, what] = name.split('.'), o = gltf.scene.getObjectByName(bone), v = o?.[what]?.toArray().slice(0, w.length); if (v) tracks.push(new (w.length === 4 ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack)(name, [0], blend(v, w))); }
   return new THREE.AnimationClip('stance', idle.duration, tracks);
 }
-function play(m, name, fade = 0.15) {
+function play(m, name, fade = 0.15) { // quickly into a blow, slowly back to rest
+  if (!calm) fade = name === 'attack' && fade ? 0.09 : name === 'idle' && fade >= 0.45 ? 0.6 : fade;
   if (name === 'idle' && m.wary && m.clips.stance) name = 'stance';
   const a = m.clips[name]; if (!a) return 0;
-  a.reset(); a.setLoop(name === 'idle' || name === 'stance' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.setEffectiveWeight(1).play();
+  a.reset(); a.setLoop(name === 'idle' || name === 'stance' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.setEffectiveWeight(1).play(); m.motion?.begin(a);
   if (m.now && m.now !== a) m.now.crossFadeTo(a, fade, false);
   m.now = a; return a.getClip().duration;
 }
@@ -349,7 +351,7 @@ export function createWorld(canvas) {
     if (asked === name) return; asked = name;
     if (!grounds.has(name)) { const p = build(name); grounds.set(name, p); p.catch(() => grounds.delete(name)); }
     const g = await grounds.get(name).catch(() => null);
-    if (asked !== name) return; stage__('ground', 1); if (!g) { if (!ground) veil = 0, bare = true; return; } bare = false;
+    if (asked !== name) return; stage__('ground', 1); if (!g) { asked = ''; if (!ground) veil = 0, bare = true; return; } bare = false;
     if (ground) { for (let i = 0; on && brawl && i < 60; i++) await pause(0.1); const old = ground; if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(old.root); if (ground === old) ground = null; }
     if (asked !== name) return; // chosen anew while the old one faded: the newer call brings its own
     ground = g; const i = g.info;
@@ -452,36 +454,15 @@ export function createWorld(canvas) {
     const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
   // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
   // blow fell. Healing closes the youngest. They are drawn before the shadows (dark, 0.012, order 1), which would hide them otherwise.
-  const base_ = [0.34, 0.34], share = [1, 1], count_ = [0, 0]; let wound = null;
+  const base_ = [0.34, 0.34], share = [1, 1];
   function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
-  const rifts = [0, 1].map((p) => {
-    const s = Array.from({ length: 7 }, () => new THREE.Vector4()), o = new THREE.Mesh(new THREE.PlaneGeometry(22, 10).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { s: { value: s }, c: { value: new THREE.Color('#fff') } },
-      vertexShader: 'varying vec2 at; void main(){ vec4 w = modelMatrix * vec4(position, 1.); at = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `precision highp float; uniform vec4 s[7]; uniform vec3 c; varying vec2 at; vec2 h(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 4375.85453); }
-        void main(){ float m = 0., hot = 0.; for (int i = 0; i < 7; i++) { vec4 q = s[i]; if (q.z <= 0.) continue; vec2 d = at - q.xy; float a = atan(d.y, d.x), r = q.z * (.62 + .22 * sin(a * 3. + q.x * 7.) + .16 * sin(a * 7. + q.y * 5.)), k = clamp(1. - length(d) / r, 0., 1.); if (k > 0.) { m = max(m, k); hot = max(hot, q.w * smoothstep(0., .25, k)); } }
-          if (m <= 0.) discard; vec2 x = at * .95 + .22 * sin(at.yx * 2.1), n = floor(x), f = fract(x), best = vec2(0.); float md = 9.;
-          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f; float d = dot(r, r); if (d < md) { md = d; best = r; } } md = 9.;
-          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(i, j), r = g + h(n + g) - f, e = r - best; if (dot(e, e) > .00001) md = min(md, dot(.5 * (best + r), normalize(e))); }
-          float w = .012 + .032 * m, line = 1. - smoothstep(w * .45, w, md), halo = (1. - smoothstep(0., .16, md)) * hot * .45; gl_FragColor = vec4(mix(c * .8, c * 2.6 + .4, hot), clamp(line * (.42 + .3 * m + .5 * hot) + halo, 0., 1.) * smoothstep(0., .12, m));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 0.5; o.visible = false; scene.add(o); return o;
-  });
-  function toll(p, life, full, still = false) {
-    share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); const o = rifts[p], l = o.material.uniforms.s.value, n = clamp(Math.ceil((full - life) / 1000 - 0.001), 0, 7), odd = (i) => { const x = Math.sin(i * 12.9898 + p * 78.233 + 1) * 43758.5453; return x - Math.floor(x); }, w = wound; wound = null;
-    o.material.uniforms.c.value.set(tint_[1 - p] ?? '#fff').lerp(new THREE.Color('#fff'), 0.25);
-    for (let i = count_[p]; i < n; i++) { // a new one, from the place of the blow; without one somewhere on his half
-      const q = l[i], near = w && i === count_[p], x = w ? w.x + (near ? 0 : (odd(i) - 0.5) * 5) : (odd(i) - 0.5) * 13, z = w ? w.z + (near ? 0 : (odd(i + 9) - 0.5) * 2.4) : (p ? -1 : 1) * (2 + odd(i + 9) * 5.4), r = 2.3 + odd(i + 20) * 1.3; o.visible = true; q.set(clamp(x, -9.5, 9.5), z, 0.001, 1);
-      if (calm || still) { q.z = r; q.w = 0; } else after((i - count_[p]) * 0.07, () => { tween(0.35, (t) => { q.z = r * (1 - (1 - t) ** 2); }); tween(1.5, (t) => { q.w = 1 - t * t; }); });
-    }
-    for (let i = n; i < count_[p]; i++) { const q = l[i], r = q.z; if (calm || still) q.z = 0; else tween(0.6, (t) => { q.z = r * (1 - t); q.w = Math.sin(t * Math.PI); }); }
-    count_[p] = n; if (!n) after(0.7, () => { if (!count_[p]) o.visible = false; });
-  }
+  function toll(p, life, full) { share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); }
 
   // The deck lies beside the zones, as high as it has cards, and below it stands the graveyard.
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
   // Under a fused monster that is ready: light that spills out from beneath its card and breathes.
   const halo = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.filter = 'blur(9px)'; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(30, 22, 68, 84, 8); g.fill(); return { geometry: new THREE.PlaneGeometry(3.6, 4.3).rotateX(-Math.PI / 2), material: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: new THREE.Color('#ffc23d').multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }) }; })();
+  const warmth = [[], []]; function warm(p, z, on) { let o = warmth[p][z]; if (!o) { if (!on) return; o = warmth[p][z] = new THREE.Mesh(halo.geometry, halo.material.clone()); o.position.copy(spot(p, z)).setY(0.02); o.scale.setScalar(1.12); scene.add(o); } o.on = on; } // under those that belong together
   const PILES = ['deck', 'extra', 'ground'], piles = [{}, {}], home0 = (p, kind) => { const k = p ? -1 : 1; return V(k * (kind === 'deck' || kind === 'grave' ? 3 : -3) * PITCH, 0, k * (kind === 'deck' || kind === 'extra' ? BACK : ROW)); };
   function pile(p, kind, n, top, fly = false) {
     const old = piles[p][kind], key = `${n} ${top?.slug ?? top?.kind ?? ''}`; if (old?.key === key) return;
@@ -527,7 +508,7 @@ export function createWorld(canvas) {
     for (const p of [0, 1]) if (d.side[p].deck) {
       if (d.side[p].back) seals.sync(p, d.side[p].back.some((b) => b?.up && b.kind === 'sign'), d.side[p].count ?? 0, fly);
       pile(p, 'deck', d.side[p].deck.length);
-      const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) piles[p].extra.ready = !!d.side[p].ready;
+      const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) piles[p].extra.ready = !!d.side[p].ready; for (let z = 0; z < 5; z++) warm(p, z, !!d.side[p].pairs?.includes(z));
     }
     const beds = new Map(); for (const p of [0, 1]) for (const [z, o] of behind[p].entries()) if (o?.sprout) { beds.set(o.no, spot(p, z, true).setY(0.3)); if (o.no !== d.side[p].back[z]?.id) { if (d.side[p].field.some((m) => m?.id === o.no)) { sparks(o.at, 0.5, '#8fdc5a', 14, 0.6); scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
@@ -538,6 +519,7 @@ export function createWorld(canvas) {
       if (m && !s) { s = field[p][z] = { id: m.id, p, z, at: spot(p, z), hidden: null, pos: null, turn: 0, gone: false }; }
       if (s) {
         const card = d.cards[m.slug]; s.lies = m.hidden; s.wrap = m.mummy; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
+        if (!s.body && !s.tile && !m.hidden && story.awaited(p, z)) { s.hidden = false; s.pos = m.pos; follows(s, story.awaited(p, z)); }
         if (!s.body && !s.tile && up.has(m.id)) { s.hidden = false; s.pos = m.pos; swoop(s); }
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           const face = m.hidden && p ? null : card, side = m.pos === 'def';
@@ -552,7 +534,8 @@ export function createWorld(canvas) {
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
-    for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
+    { const keep_ = new Set(); for (const p of [0, 1]) for (const a of d.side[p].aims ?? []) { const k = target(p, a); if (k) keep_.add(k); } for (const [k, o] of sights) o.over = !keep_.has(k); }
+    tie(d.side); for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) { const o = behind[p][z], n = d.side[p].back?.[z]?.seed; if (o && n !== undefined) grow(o, n, !fly); }
     for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
@@ -597,8 +580,21 @@ export function createWorld(canvas) {
   function enter(s) {
     s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null;
-      s.m = m; drive(s); fit(s, false); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
+      s.m = m; drive(s); fit(s, false); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) { m.motion.gaze = s.p ? 0 : Math.PI; m.motion.onland = () => { if (m.root.visible && !s.gone) lands(m); }; } m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
+    }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
+  }
+  // A great one sets down: dust, and those beside it give way a little. The camera stays as it is.
+  function lands(m) {
+    const at = m.root.position; vfx.dust(at, m.wide * 0.42, clamp(m.tall / 3.4, 0.7, 1.5));
+    for (const s of field.flat()) if (s?.m && s.m !== m && s.ready) { const x = s.m.root.position.x - at.x, z = s.m.root.position.z - at.z, far = Math.hypot(x, z); if (far > 0.1 && far < 7) s.m.motion?.push(x, z, 0.32 * (1 - far / 8)); }
+  }
+  // Decks that join and part in their own way. It comes out of the one before, so no card is laid down and no light rises.
+  const story = createStory({ spot, tween: (t, f) => tween(t, f), after: (t, f) => after(t, f), pause: (t) => pause(t), play, prepare: (c) => prepare(c), undress: (m) => undress(m), going, scene, watch: () => watch(), plain: () => T.tier === 'weak' });
+  function follows(s, show) {
+    s.body = prepare(s.info, true).then((m) => {
+      if (s.gone) return null; s.m = m; drive(s); fit(s, false); m.u.uWrap.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI;
+      m.root.position.copy(m.home); m.root.rotation.y = m.turn = m.face; scene.add(m.root); s.ready = m.root.visible = true; s.told = true; s.risen = show(m, s); return m;
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
   }
   function summon(s) {
@@ -609,14 +605,16 @@ export function createWorld(canvas) {
     return long;
   }
   function leave(s) {
+    if (s.story) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } return; } // it goes on in another shape, see story.js
     if (s.kept) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); return; } // it is in the air
     if (s.dived) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); s.m.mixer.stopAllAction(); undress(s.m); return; } // the sea has it already
     s.gone = true; gone(s.id, s.p, s.at.clone().setY(s.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.4), s.m?.glow, s.m ? 0.3 : 0.1); if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
     const m = s.m; going.add(m); ring(m.root.position, m.glow, m.wide * 0.6); sparks(m.root.position, m.tall, m.glow, 40);
     // One that has learnt how to fall (clip 'defeat') sinks down first and dissolves on the way: a second and a half in all.
-    const down = calm ? null : m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, 'defeat', 0.12); }
-    tween(0.9 + wait, (t) => { m.u.uGone.value = m.u.uFell.value = Math.max(0, (t * (0.9 + wait) - wait) / 0.9); }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
+    const down = calm ? null : m.clips.fall ?? m.clips.defeat, wait = down ? 0.65 : 0; if (down) { m.bend = null; m.mixer.timeScale = Math.max(down.getClip().duration / 1.3, 1); play(m, m.clips.fall ? 'fall' : 'defeat', 0.12); }
+    const late = !down && m.motion?.fall() ? 0.3 : 0; // whoever has no clip for it gives way first (motion.js), then the ash; it takes no longer than before
+    tween(0.9 + wait, (t) => { m.u.uGone.value = m.u.uFell.value = Math.max(0, (t * (0.9 + wait) - wait - late) / (0.9 - late)); }).then(() => { going.delete(m); scene.remove(m.root); m.mixer.stopAllAction(); m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } }); if (kept && !kept.has(m.card.slug)) keep(kept); });
   }
 
   // ---- glass: what guards a player, and how it breaks
@@ -716,10 +714,40 @@ export function createWorld(canvas) {
   // Back from the sky, without a card.
   function swoop(s) {
     const old = up.get(s.id); up.delete(s.id); const come = (m) => {
-      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
+      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI; scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
       s.risen = tween(calm ? 0.01 : 0.85, (t) => { const e = 1 - (1 - t) ** 2.4; m.root.position.set(s.at.x + 3.2 * (1 - e), 9 * (1 - e), s.at.z + side * 2.4 * (1 - e)); m.root.rotation.set(0.45 * (1 - e), m.face + 1.6 * (1 - e), 0.35 * (1 - e)); }).then(() => { m.root.position.copy(s.at); m.root.rotation.set(0, m.face, 0); m.turn = m.face; if (!s.gone && !calm) ring(s.at, '#dff2ff', 1.5); }); return m;
     };
     s.body = old ? Promise.resolve(come(old.m)) : prepare(s.info, true).then(come).catch(() => { s.failed = true; return null; });
+  }
+  // Taking aim: a thin steady beam from the ship to the one it means, and a slowly turning reticle under him, for a whole turn. The shot runs down the same line.
+  const sights = new Map(), ray = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true).translate(0, 0.5, 0).rotateX(Math.PI / 2), RED = '#ff5a3c';
+  const reticle = (() => { const l = [new THREE.RingGeometry(0.93, 1, 48)]; for (let i = 0; i < 4; i++) l.push(new THREE.PlaneGeometry(0.06, 0.34).translate(0, 0.94, 0).rotateZ(i * Math.PI / 2)); const pos = [], idx = []; for (const g of l) { const n = pos.length / 3; pos.push(...g.attributes.position.array); idx.push(...[...g.index.array].map((i) => i + n)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g.rotateX(-Math.PI / 2); })();
+  function target(p, { id, by }) {
+    const key = `${p} ${id}`, t = field[1 - p].find((x) => x?.id === id); if (!t || calm) return null;
+    if (!sights.has(key)) { const beam = add(new THREE.Mesh(ray, glowing(RED, 1.1, { opacity: 0 }))), spot_ = add(new THREE.Mesh(reticle, glowing(RED, 1.2, { opacity: 0 }))); sights.set(key, { beam, spot: spot_, k: 0, b: 0, w: 0 }); }
+    const o = sights.get(key); o.t = t; o.s = field[p].find((x) => x?.id === by) ?? null; return key;
+  }
+  function aiming(dt) {
+    for (const [key, o] of sights) {
+      const dead_ = o.over || o.t.gone || !o.t.m, ship = !dead_ && o.s?.m && !o.s.gone && !o.s.hidden; o.b = clamp(o.b + (ship ? dt * 2.2 : -dt * 4), 0, 1); o.k = clamp(o.k + (dead_ ? -dt * 4 : dt * 2.2), 0, 1); if (dead_ && o.k <= 0) { scene.remove(o.beam); scene.remove(o.spot); o.beam.material.dispose(); o.spot.material.dispose(); sights.delete(key); continue; }
+      const board = mode === 'board' && !stage_; o.beam.visible = o.spot.visible = board; if (!board || !o.t.m) continue;
+      const a = o.s?.m ? o.s.m.root.position.clone().setY(Math.min(o.s.m.tall * 0.6, 1.8)) : null, b = o.t.m.root.position.clone().setY(Math.min(o.t.m.tall * 0.5, 1.5)); o.w += dt * 0.5;
+      if (a) { o.beam.position.copy(a); o.beam.lookAt(b); o.beam.scale.set(0.022, 0.022, a.distanceTo(b)); } o.beam.material.opacity = 0.62 * o.b; o.beam.visible = o.b > 0; o.spot.position.copy(o.t.at).setY(0.05); o.spot.rotation.y = o.w; o.spot.scale.setScalar(clamp(o.t.m.wide * 0.5, 0.95, 1.35) * (1.5 - 0.5 * o.k)); o.spot.material.opacity = 0.7 * o.k;
+    }
+  }
+  async function shoot(p, z, q, t) {
+    const s = z === null ? null : field[p][z], x = field[q][t], left = watch(); if (!x?.m || calm) return; const a = s?.m ? s.m.root.position.clone().setY(Math.min(s.m.tall * 0.6, 1.8)) : x.at.clone().add(V(1.5, 11, p ? -5 : 5)), b = x.m.root.position.clone().setY(Math.min(x.m.tall * 0.5, 1.5));
+    vfx.comet(a, b, 0.34, 0.34, 'light'); await pause(0.34); if (left()) return; ring(x.at, RED, 1.5); sparks(b, 0.4, RED, 16, 0.7); shine(b, RED, 8, 0.4); await pause(0.12);
+  }
+  // The knots of Topology: a braid of three strands on the ground from the one who bars to the one across, who cannot attack. It ties itself, and opens again.
+  const braid = [0, 1, 2].map((i) => { const l = []; for (let q = 0; q <= 26; q++) { const t = q / 26, w = t * Math.PI * 5 + i * 2.0944; l.push(V(Math.sin(w) * 0.36 * Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)), 0.09 + 0.055 * Math.cos(w), t)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l), 52, 0.065, 5); }), ties = new Map(), loop_ = new THREE.TorusGeometry(1.12, 0.075, 6, 40).rotateX(Math.PI / 2), MINT = ['#c4e6dc', '#3fbf9f', '#7fd6bf'];
+  function tie(sides) {
+    const want = new Map(); for (const p of [0, 1]) for (const z of sides[p].knots ?? []) want.set(`${p} ${z}`, [p, z]);
+    for (const [k, o] of ties) if (!want.has(k)) o.over = true;
+    for (const [k, [p, z]] of want) { const o = ties.get(k); if (o) { o.over = false; continue; } const g = new THREE.Group(), all = new THREE.Group(); g.position.copy(spot(p, z)).setY(0); g.rotation.y = p ? 0 : Math.PI; for (const [i, geo] of braid.entries()) { const x = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: MINT[i], emissive: MINT[i], emissiveIntensity: 0.06, transparent: true })); g.add(x); } const o_ = new THREE.Mesh(loop_, g.children[1].material); o_.position.copy(spot(1 - p, 4 - z)).setY(0.1); all.add(g, o_); scene.add(all); ties.set(k, { g, all, loop: o_, k: calm ? 1 : 0 }); }
+  }
+  function tying(dt) {
+    for (const [k, o] of ties) { o.k = clamp(o.k + (o.over ? -dt * 2.5 : dt * 1.6), 0, 1); if (o.over && !o.k) { scene.remove(o.all); for (const x of o.g.children) x.material.dispose(); ties.delete(k); continue; } const e = 1 - (1 - o.k) ** 3; o.all.visible = mode === 'board' && !stage_; o.g.scale.set(1, 1, Math.max(0.01, e * (ROW * 2 - 1.1))); o.loop.scale.setScalar(1.5 - 0.5 * smooth(o.k, 0.55, 1)); o.loop.visible = o.k > 0.5; for (const x of o.g.children) x.material.opacity = Math.min(1, o.k * 2) * 0.92; }
   }
   // The tide: a small fish leaps, dives into the board as into water, and comes up as a card that flies to its owner's hand.
   async function dive(p, z, card, wait = 0) {
@@ -1020,19 +1048,22 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
 
   // Two of a side become one. The camera comes to them; both rise, circle each other faster and closer, turn to light and meet; the light falls where the new one will stand.
-  async function fuse(p, two, z, gone, close = true) {
+  // Taken apart. to: [{ z, slug }]. False: this one has no clip for it.
+  async function part(p, z, to, gone) { const s = field[p][z]; if (calm || !s?.m) return false; hold++; return story.part(p, s, to, gone); }
+  async function fuse(p, two, z, gone, close = true, into = null) { // into: the card of the one they become
     if (calm) return gone(); const left = watch(), on_ = spot(p, z), S2 = two.map((q) => field[p][q]).filter((s) => s?.m), mid = V(clamp(S2.reduce((n, s) => n + s.at.x / S2.length, 0), -PITCH, PITCH), 0, on_.z), high = 2.6, gold = '#ffd36b'; hold++;
     if (close) { const r = W < H ? 2.6 : 3.4, see = [V(mid.x - r, 0, mid.z), V(mid.x + r, 0, mid.z), V(mid.x, W < H ? 5.6 : 6.4, mid.z), V(mid.x, 0, mid.z + 1.6)], c = sight(see, (p ? [0.35, -0.35, 0, 0.7, -0.7] : [-0.35, 0.35, 0, -0.7, 0.7]), [0.26, 0.4], [H * 0.08, W * 0.1, H * 0.2, W * 0.1]); mode = 'close'; lit = [mid]; clear(S2, c, [see]); go(c, 5.5); await pause(0.45); if (left()) return gone(); }
+    if (into && await story.join(p, S2, z, into, gone)) return;
     for (const [i, s] of S2.entries()) { // the figures themselves leave the ground
       const from = s.m.root.position.clone(), a0 = Math.atan2(from.z - mid.z, from.x - mid.x) || (i ? 0 : Math.PI), r0 = Math.max(from.distanceTo(mid), 1.2), h = Math.min(s.m.tall * 0.5, 1.6); s.m.turn = undefined;
       ring(from, gold, 2.2); vfx.bloom(from.clone().add(V(-0.8, 0, 0)), from.clone().add(V(0.8, 0, 0)), 0.8); shine(from.clone().setY(1.5), gold, 16, 1.2);
-      tween(1.25, (t) => { if (s.gone) return; const e = mild(t), a = a0 + e * e * Math.PI * 2.2, q = r0 * (1 - e * 0.72); s.m.root.position.set(mid.x + Math.cos(a) * q, e * (high - h) + 0.2 * Math.sin(t * 9) * (1 - t), mid.z + Math.sin(a) * q * 0.7); s.m.root.rotation.y += 0.04 + e * 0.16; s.m.root.scale.setScalar(1 - 0.4 * smooth(t, 0.55, 1)); s.m.u.uFlash.value = smooth(t, 0.35, 1) * 0.9; });
+      tween(1.25, (t) => { if (s.gone) return; const e = mild(t), a = a0 + e * e * Math.PI * 2.2, q = r0 * (1 - e * 0.72); s.m.root.position.set(mid.x + Math.cos(a) * q, e * (high - h) + 0.2 * Math.sin(t * 9) * (1 - t), mid.z + Math.sin(a) * q * 0.7); s.m.root.rotation.y += 0.04 + e * 0.16; s.m.grow = 1 - 0.4 * smooth(t, 0.55, 1); s.m.u.uFlash.value = smooth(t, 0.35, 1) * 0.4; });
       for (let q = 0; q < 5; q++) after(0.3 + q * 0.18, () => { if (!left() && !s.gone) sparks(s.m.root.position.clone().setY(s.m.root.position.y + h), 0.7, gold, 8, 0.5); });
     }
     await pause(S2.length ? 1.2 : 0.3); if (left()) return gone(); const top = mid.clone().setY(high); gone();
-    vfx.burst('light', top, 2, 2.2); shine(top, '#ffe9b0', 80, 0.7); cam.shake = 0.18; slow = 0.1; for (const [t, w] of [[0, 3], [0.08, 2]]) after(t, () => ring(top.clone(), gold, w)); await pause(0.34); if (left()) return;
+    vfx.burst('light', top, 2, 2.2); shine(top, '#ffe9b0', 40, 0.7); slow = 0.1; for (const [t, w] of [[0, 3], [0.08, 2]]) after(t, () => ring(top.clone(), gold, w)); await pause(0.34); if (left()) return;
     vfx.comet(top, on_.clone().setY(0.2), 0.32, 1.7, 'light'); await pause(0.33); if (left()) return;
-    vfx.burst('light', on_.clone().setY(0.5), 1.7, 2.2); for (const [t, w] of [[0, 3.6], [0.1, 2.4], [0.2, 1.3]]) after(t, () => ring(on_, gold, w)); vfx.bloom(on_.clone().add(V(-1.2, 0, 0)), on_.clone().add(V(1.2, 0, 0)), 0.7); cam.shake = 0.34; slow = 0.06; await pause(0.25);
+    vfx.burst('light', on_.clone().setY(0.5), 1.7, 2.2); for (const [t, w] of [[0, 3.6], [0.1, 2.4], [0.2, 1.3]]) after(t, () => ring(on_, gold, w)); vfx.bloom(on_.clone().add(V(-1.2, 0, 0)), on_.clone().add(V(1.2, 0, 0)), 0.7); slow = 0.06; await pause(0.25);
   }
 
   // The camera of an entrance: before the monster, a little to its side.
@@ -1044,7 +1075,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   async function present(p, z, long = true, onRise) { // onRise: the monster stands there now
     const s = field[p][z], left = watch(); if (!s) return; hold++;
     await Promise.race([s.body, new Promise((ok) => setTimeout(ok, long ? 8000 : 1500))]); // a slow connection never stops the duel
-    if (!s.m || left()) return;
+    if (!s.m || left()) return; if (s.told) { onRise?.(); return pause(0.2); } // it has just been seen coming
     if (s.up) await Promise.race([s.up, pause(0.9)]); if (left()) return; onRise?.();
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
     if (long && !calm) { const c = hero(s); mode = 'close'; lit = [s.at]; clear([s], c, [block(s.m)]); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
@@ -1152,7 +1183,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     play(m, 'attack', 0.12); m.turn = !staged && melee ? Math.atan2(end.x - A.at.x, end.z - A.at.z) : face; onAct?.(info.hit / speed);
     if (!calm) { const h = info.hit / speed, go = Math.min(h * 0.45, 0.4); vfx.charge(m, h * 0.8); if (!melee) after(h - go, () => vfx.fly(m, m.root.position.clone().addScaledVector(dir, m.wide * 0.35).setY(m.tall * 0.55), goal, go)); }
     const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), turn_ = stand.clone().addScaledVector(dir, -Math.min(2.6, from.distanceTo(stand) * 0.5)), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : 0.35;
-    const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : x * x * (3 - 2 * x), at = m.root.position; if (staged || !melee) at.lerpVectors(from, stand, e); else { const g = 1 - e; at.copy(from).multiplyScalar(g * g).addScaledVector(turn_, 2 * g * e).addScaledVector(stand, e * e); const px = g * (turn_.x - from.x) + e * (stand.x - turn_.x), pz = g * (turn_.z - from.z) + e * (stand.z - turn_.z); if (px * px + pz * pz > 0.01) m.turn = x > 0.7 ? face : Math.atan2(px, pz); } at.setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
+    const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : melee && !calm ? dash(x) : x * x * (3 - 2 * x), at = m.root.position; if (staged || !melee) at.lerpVectors(from, stand, e); else { const g = 1 - e; at.copy(from).multiplyScalar(g * g).addScaledVector(turn_, 2 * g * e).addScaledVector(stand, e * e); const q = x * x * (3 - 2 * x), px = (1 - q) * (turn_.x - from.x) + q * (stand.x - turn_.x), pz = (1 - q) * (turn_.z - from.z) + q * (stand.z - turn_.z); if (px * px + pz * pz > 0.01) m.turn = x > 0.7 ? face : Math.atan2(px, pz); } at.setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
     if (!t && !calm) after(Math.max(0, hit - 0.55), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, Math.min(hit, 0.55), mark_); });
     if (staged && t && hit > 1.1) after(hit - 0.46 - 0.4, () => { if (over()) return; const c = shots.wary; beyond.enter(t, [t], { way: 1, sg: -sg, night: final ? 0.6 : 0 }); cut(c); go({ ...c, pos: c.pos.clone().lerp(c.look, 0.14) }, 3); }); // a long wind-up: a look at the one it is meant for
     if (staged) { // the blow comes at the picture until it fills it, then the one who takes it, alone
@@ -1160,7 +1191,6 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       if (t) after(Math.max(0.05, hit - 0.16), () => { if (over()) return; const c = shots.taken; beyond.enter(m, [m, t], { way: 0, at: goal, sg, hot: melee ? 0 : 0.5, night: final ? 0.75 : 0 }); if (!melee) beyond.warm(0, 0.09); cut(c); go({ ...c, pos: c.pos.clone().lerp(c.look, 0.1) }, 3); if (final) linger_(0.4, 0.4); });
     }
     await pause(hit); await lunge; if (left()) return;
-    wound = t ? B.at.clone() : V(A.at.x * 0.5, 0, a[0] ? BACK - 1.6 : 1.6 - BACK);
     const at = goal, lost = fall.includes('b');
     sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (9 + weight * 9), 0.45);
     if (!t && !calm) { shatter(end, dir, tint_[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
@@ -1172,6 +1202,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       if (ends === 'kill') after(0.17, () => { if (!over()) linger_(0.55, 0.35); });
       if (ends === 'back') after(0.03, () => { linger_(0.3, 0.3); blaze_(t, 1, 0.1); blaze_(m, 0, 0.1); });
     } else if (!calm) { cam.shake = 0.02 + weight * 0.025; slow = 0.05 + weight * 0.06 + (m.rank === 'ace' ? 0.03 : 0); m.jolt = 0.03; if (t) t.jolt = 0.05; }
+    if (t) t.motion?.push(dir.x, dir.z, (lost ? 1.5 : 0.8) + weight * 0.5); if (melee) m.motion?.squeeze(-0.3); else m.motion?.push(-dir.x, -dir.z, 0.45); // a body gives way to a blow, and who shoots feels it himself
     // Three endings: the shield holds, the shield breaks and its owner is thrown back, or the blow comes back and throws the attacker home.
     const beaten = fall.includes('a');
     if (t) { t.u.uFlash.value = 0.04; tween(0.14, (x) => { t.u.uFlash.value = 0.04 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
@@ -1208,11 +1239,10 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (let i = 0; i < jobs.length; i++) { const j = jobs[i], t = j.time <= 0 ? 1 : Math.min((clock - j.from) / j.time, 1); j.f(t); if (t >= 1) { jobs.splice(i--, 1); j.ok(); } }
     for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) {
       { const whole = m.u.uGone.value <= 0 && m.u.uFade.value <= 0; if (whole !== m.whole) { m.whole = whole; for (const o of m.parts) if (o.castShadow) o.customDepthMaterial = whole ? undefined : m.dark; } } // the shadow of a whole body needs no ash
-      m.mixer.update(dt); carry(m, dt); if (m.jolt) { m.root.children[0].position.x = slow > 0 ? Math.sin(real * 95) * m.jolt : 0; if (slow <= 0) m.jolt = 0; } // a blow makes both tremble
+      m.motion?.before(dt); m.mixer.update(dt); m.motion?.after(dt); carry(m, dt); if (m.jolt) { m.root.children[0].position.x = slow > 0 ? Math.sin(real * 95) * m.jolt : 0; if (slow <= 0) m.jolt = 0; } // a blow makes both tremble
       if (m.turn !== undefined) { // turning starts and ends softly
         let x = (m.root.rotation.y - m.turn) % (2 * Math.PI); if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; const w = 17, v = (m.spin ?? 0) + w * x, e = Math.exp(-w * dt), to = (x + v * dt) * e; m.spin = ((m.spin ?? 0) - w * v * dt) * e; m.root.rotation.y += to - x;
       }
-      if (!calm) { m.lull = clamp((m.lull ?? 0) + (m.now === m.clips.idle || m.now === m.clips.stance ? dt : -dt * 4), 0, 1); const b = Math.sin(clock * 1.75 + m.root.id) * 0.013 * m.lull; m.root.scale.set(1 - b * 0.5, 1 + b, 1 - b * 0.5); } // breathing that can be seen from the table
     }
     for (const s of field.flat()) if (s?.m) { const q = s.m.u.uDim, to = stage_ && !pair_.includes(s) ? 1 : 0; q.value += (to - q.value) * (calm ? 1 : 1 - Math.exp(-6 * dt)); }
     for (const s of field.flat()) if (s?.m) { const f = s.m.u.uFade; f.value = clamp(f.value + (s.away ? 1 : -1) * (calm ? 9 : dt / 0.38), 0, 1); s.m.root.visible = !!s.ready && f.value < 1; }
@@ -1221,19 +1251,20 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     glass.visible = splinters.some((c) => c.life > -0.2); if (glass.visible) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
     if (dust) dust.material.uniforms.t.value = clock;
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
-    time.value = clock; shadows_(dt);
+    time.value = clock; shadows_(dt); aiming(dt); tying(dt);
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
       const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.power ??= 0; m.power += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.power) * (1 - Math.exp(-6 * dt)); m.u.uPower.value = small && mode === 'board' ? Math.max(0, m.power - 0.085) : m.power; // at rest and from afar nobody sees it on a phone
       if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.power);
     }
+    for (const o of warmth.flat()) if (o) { const a = o.on && mode === 'board' ? 0.27 + 0.07 * Math.sin(clock * 2.2) : 0; o.material.opacity += (a - o.material.opacity) * Math.min(1, dt * 4); o.visible = o.material.opacity > 0.01; }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.top.shine(0.35 * x.o.halo.opacity); }
-    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; for (const [i, o] of rifts.entries()) o.visible = mode !== 'show' && (count_[i] > 0 || o.visible); if (mode === 'show' && view) sway();
+    marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; if (mode === 'show' && view) sway();
     if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
     const f = calm ? 1 : 1 - Math.exp(-want.quick * wall); if (want.follow) want.look.copy(want.follow()); { const g = calm ? 1 : 1 - Math.exp(-2 * want.quick * wall); ease_.pos.lerp(want.pos, g); ease_.look.lerp(want.look, g); cam.pos.lerp(ease_.pos, g); cam.look.lerp(want.follow ? want.look : ease_.look, want.follow ? 1 - Math.exp(-14 * dt) : g); } cam.roll += (want.roll - cam.roll) * f; cam.fov += (want.fov - cam.fov) * f; if (Math.abs(camera.fov - cam.fov) > 0.01) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } cam.shake *= Math.exp(-7 * wall); cam.kick.multiplyScalar(Math.exp(-9 * wall));
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
     camera.position.copy(cam.pos).add(cam.kick).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(real * 47) * Math.min(cam.shake, 0.045), Math.cos(real * 59) * Math.min(cam.shake, 0.045), 0)); camera.lookAt(cam.look); if (cam.roll) camera.rotateZ(cam.roll); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
-    const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
+    const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); if (m.motion) m.motion.level = T.tier === 'weak' || high < 42 ? 0 : high < 75 || spare > 4 ? 1 : 2; m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
     spots(); beyond.step(wall); vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); for (const p of [0, 1]) graves.show(p, W > H ? mode !== 'show' : mode === 'board' && !stage_); graves.step(clock, dt, dots); props.step(dt); aimSun();
     canvas.style.opacity = 1 - veil;
   }
@@ -1246,6 +1277,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The steps are in tier.js. composer.readBuffer is the one buffer that the scene is drawn into.
   function thrift(n) {
     const q = STEPS[n], b = composer.readBuffer, k = q.smooth ? T.samples : T.samples > 2 ? 2 : 0; spare = n; bloom.enabled = T.glow && !!q.glow; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = q.specks > 0;
+    document.documentElement.dataset.tier = T.tier === 'weak' || n > 1 ? 'weak' : T.tier; // the glass of the keys blurs what lies behind only where that is cheap (skin.css)
     shots = q.shots; if (q.sharp !== sharp) { sharp = q.sharp; scale(); }
   }
   // Another tier while the game runs, chosen in the settings: the picture changes at once, bodies and pictures from the next monster on.
@@ -1276,7 +1308,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, part, seal, power, resize, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
@@ -1296,7 +1328,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     set speed(x) { speed = x; },
     // 'auto', or a tier that stays: 'low', 'mid', 'high'.
     quality(x) { auto = x === 'auto'; const t = { low: 'weak', mid: 'middle', high: 'strong' }[x] ?? memo.tier; if (t !== T.tier) shift(t); const n = auto ? memo.step : 0; pilot.set(n, T.fps); thrift(n); },
-    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, get missing() { return bare || awaited().some((s) => s.failed); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn; missing: its ground or a monster did not come
+    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, get bare() { return !ground; }, get missing() { return bare || awaited().some((s) => s.failed); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn; missing: its ground or a monster did not come
     get spare() { return spare; },
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
