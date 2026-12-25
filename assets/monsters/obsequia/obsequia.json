@@ -1,0 +1,57 @@
+{
+  "slug": "obsequia",
+  "name": "Obsequia, Headmistress of the Last Bell",
+  "deck": "Undead",
+  "role": "ace",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 8,
+  "atk": 2800,
+  "defense": 2500,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "Nobody has ever left her academy early. A few have left it late, and she wrote each of them a very good reference.",
+  "model": "obsequia.glb",
+  "art": "obsequia_art.png",
+  "tris": 28722,
+  "bones": 59,
+  "size": [
+    2.78,
+    2.77,
+    3.8
+  ],
+  "min": [
+    -1.39,
+    -1.33,
+    0.02
+  ],
+  "max": [
+    1.39,
+    1.45,
+    3.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
