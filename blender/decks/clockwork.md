@@ -28,17 +28,24 @@ Defeat has no clip in the game (idle, attack, defend, summon); if it gets one, `
 ## Sizes
 Small 1.6 to 1.9 m: one case, one job. Medium 2.2 to 2.6 m: a second big form (bells, mane, glass). Boss 3.5 m and more: one unique big form and one light.
 
-## The eight
+## The nine
 
 | | Monster | Timepiece, and how the real one is built | Outline | Job | Meant to replace |
 | --- | --- | --- | --- | --- | --- |
 | small 3 | **pendulux** Pendulux, Keeper of the Hour (same card) | Longcase clock: hood with the dial, trunk with a door for the pendulum, base; two weights on chains | tall narrow guardian with hanging weights for fists | wall | himself |
 | small 3 | **tickit** Tickit, Pocket-Watch Raven (same card) | Hunter-case watch: round case, sprung lids, crown and bow, open works behind | round disc on bird legs, lids as wings | guard, thief | himself |
 | small 4 | **cuculore** Cuculore, Herald of the Little Door | Cuckoo clock: chalet, shingle roof, little door, pine cone weights, leaf pendulum | house on two bird legs, the bird on a spring for a head | striker | sprocket (Saltarelle) |
-| medium 5 | **horleon** the mantel-clock lion | Mantel clock: low plinth, round dial, feet, strike on a gong | lion, the dial and twelve hands for a mane | hunter | gyrelle |
-| medium 5 | **clepsamir** the hourglass serpent | Hourglass: two bulbs, narrow neck, turned end plates; mainspring: a blue steel spiral | coil with a glass that rears up | caster | fusilex |
+| small 4 | **metrantis** Metrantis, Blade of the Third Beat | Metronome: walnut pyramid, scale, steel arm with a sliding weight | mantis on four thin legs, the arm upright on the back | duellist | carillette |
+| medium 5 | **horleon** Horleon, Lion of the Mantelpiece | Tambour mantel clock: arched case on a plinth, round dial, brass feet | lion, the dial and twelve hands for a mane | hunter | gyrelle |
+| medium 5 | **clepsamir** Clepsamir, Serpent of the Last Grain | Hourglass: two bulbs, narrow neck, turned end plates; mainspring: a blue steel spiral | coil with a glass that rears up | caster | fusilex |
 | medium 6 | **tintamar** Tintamar, Boar of the First Bell | Twin-bell alarm: drum, two bells, hammer, key behind | round drum on four legs with two bells, tusks | charge | pistonne |
 | boss 7 | **chronomarch** Chronomarch, the Engine That Thinks (same card) | Astronomical clock: rings within rings, zodiac hand, train of wheels | broad ape on its knuckles, a great dial on the back | crusher | himself |
 | boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: square case, lit dial on two sides, slate roof, open belfry, bell | dragon with raised fans of toothed segments, moon phases on them | caster | boilerheart |
 
-Carillette and Zeppelord (a dancer, an airship captain) have no successor and leave the deck.
+Zeppelord (an airship captain) has no successor and leaves the deck.
+
+Chronomarch stays the fusion card. His card text speaks of a dancer and an engine (Gyrelle and Boilerheart): when those two leave, he needs two new parents, best Tickit (counts the hours) and Tintamar (charges).
+
+## Done
+All nine are built; `clockwork.webp` shows them, below as the table sees them from both sides. Triangles 23,000 to 47,000, web files 0.5 to 1.0 MB, at most 77 loose pieces (Campanorex 104).
+The kit in `clockwork.py` also has things forge.py lacks and other decks may borrow: meshing wheels (`Clock.gear`, `mesh`, `train`), turning about any axis (`about`, `run`), dials with hands (`dial`, `ticks`).

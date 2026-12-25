@@ -14,16 +14,16 @@
   "lore": "The ring in the grass is the mark he paced out for his duels. He bows before each one. Nobody has yet been polite enough to bow twice.",
   "model": "amanitor.glb",
   "art": "amanitor_art.png",
-  "tris": 24754,
-  "bones": 44,
+  "tris": 22154,
+  "bones": 38,
   "size": [
-    1.06,
-    1.1,
+    1.02,
+    1.02,
     1.88
   ],
   "min": [
-    -0.52,
-    -0.65,
+    -0.47,
+    -0.57,
     -0.0
   ],
   "max": [

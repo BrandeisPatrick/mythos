@@ -146,6 +146,7 @@ class Puppet(Monster):
         s.still, s.floor = None, .0
         s.loose = set()                # bodies that may leave their joint: the export writes their place as well
         s.apart = []
+        s.hooks = []                   # fn(W) -> keys, W: {bone: (turn, place of its head, that place at rest)}: springs and cloth that follow
 
     # ---- building the stage
     def add(s, geo, *a, **k):
@@ -194,7 +195,7 @@ class Puppet(Monster):
         s.flags.append((name, bones))
 
     # ---- playing
-    def _play(s, L, move, aim, grip, pull, cut, free, start, loop, pre, push, floor, carry):
+    def _play(s, L, move, aim, grip, pull, cut, free, start, loop, pre, push, floor, carry, shift={}, reel={}):
         """One clip on the stage -> [{bone: (q, x)} for each frame]."""
         h = 1 / FPS / s.SUB
         B = s.bodies
@@ -210,6 +211,8 @@ class Puppet(Monster):
         gr = {n: track(k, 1, 1.) for n, k in grip.items()}
         pl = {n: track(k, 1) for n, k in pull.items()}
         ps = {n: track(k) for n, k in push.items()}
+        sh = {n: track(k) for n, k in shift.items()}
+        rl = s.reeled = {n: track(k, 1) for n, k in reel.items()}
         ids = list(B)
         near = [(B[p], B[q]) for i, p in enumerate(ids) for q in ids[i + 1:] if B[p].r and B[q].r and s.links.get(p, {}).get('a') != q and s.links.get(q, {}).get('a') != p
                 and s.links.get(p, {}).get('a') != s.links.get(q, {}).get('a', 0) and not (B[p].held and B[q].held) and (p, q) not in s.apart]
@@ -286,13 +289,13 @@ class Puppet(Monster):
                                 _twist(a, b, a.q @ (ax * math.radians((lo if d < lo else hi) - d)))
                         elif v.length > math.radians(lim):
                             _twist(a, b, a.q @ (v * (math.radians(lim) / v.length - 1)))
-                        ra, rb = a.q @ (l['at'] - a.c), b.q @ (l['at'] - b.c)
+                        ra, rb = a.q @ (l['at'] + (Vector(sh[l['b']](tt)) if l['b'] in sh else E3) - a.c), b.q @ (l['at'] - b.c)
                         d = (a.x + ra) - (b.x + rb)
                         n = d.length
                         if n > 1e-7:
                             _draw(a, ra, b, rb, d / n, n, l['soft'] / (h * h))
                     for n, c in s.threads.items():
-                        if n in cut and t >= cut[n]:
+                        if (n in cut and t >= cut[n]) or (n in rl and rl[n](tt) < .97):
                             continue
                         b, a = B[c['b']], B[c['a']]
                         ra, rb = a.q @ (c['top'] - a.c), b.q @ (c['at'] - b.c)
@@ -362,6 +365,8 @@ class Puppet(Monster):
                 continue
             place = lambda b, p: W[b][1] + W[b][0] @ (p - W[b][2])
             A, E = place(c['tip'], c['top']), place(c['b'], c['at'])
+            if n in s.reeled:
+                E = A + (E - A) * max(s.reeled[n](t), .01)
             if n in cut and t > cut[n]:                # it slips up to the cross and is gone
                 k = float(S(t, cut[n], cut[n] + 7))
                 E = E.lerp(A + Vector((0, 0, -.02)), k) if k < 1 else A + Vector((0, 0, -.004))
@@ -371,6 +376,8 @@ class Puppet(Monster):
         for n, k in more.items():
             if n.startswith('fx'):
                 out[n] = k
+        for fn in s.hooks:
+            out.update(fn(W))
         return out
 
     def hang(s, frames=150, **kw):
@@ -380,10 +387,11 @@ class Puppet(Monster):
         s.ways = dict(move=kw.get('move', {}), aim=kw.get('aim', {}), grip=kw.get('grip', {}), pull=kw.get('pull', {}))
         return s
 
-    def act(s, name, length, move=None, aim=None, grip=None, pull=None, cut=None, free=None, push=None, floor=None, carry=None, size=None, bones=None, fx=(), loop=False,
+    def act(s, name, length, move=None, aim=None, grip=None, pull=None, cut=None, free=None, push=None, floor=None, carry=None, size=None, shift=None, reel=None, bones=None, fx=(), loop=False,
             settle=14, limp=None, step=2, end=True, **events):
         """Plays a clip. All of move, aim, grip, pull, push: {name: {frame: value}}; what hang() was told goes on unless named here.
-        size: {bone: {frame: (x, y, z)}} scales a piece (cloth that sinks). cut: {string: frame} or a frame for all; free: {held piece: frame}. limp: frames that the stage runs before the first picture, for a
+        shift: {bone: {frame: (x, y, z)}} moves the place where its joint sits on the other piece (a spring pressed into its box).
+        reel: {string: {frame: 0..1}} how far it has been let down from the cross; it pulls only when it is all the way down. size: {bone: {frame: (x, y, z)}} scales a piece (cloth that sinks). cut: {string: frame} or a frame for all; free: {held piece: frame}. limp: frames that the stage runs before the first picture, for a
         clip that does not begin in the stance. carry: ('cross', {frame: share}) how much of the speed of the cross goes straight into the figure. end=False: it stays as it lies. bones(frame) -> keys of bones that are no wood."""
         join = lambda k, v: {**getattr(s, 'ways', {}).get(k, {}), **(v or {})}
         mv, am, gr, pl = join('move', move), join('aim', aim), join('grip', grip), join('pull', pull)
@@ -392,7 +400,7 @@ class Puppet(Monster):
         base = s.still
         if loop:
             pre = length * 2
-        r = s._play(length, mv, am, gr, pl, cut, free or {}, base, loop, pre, push or {}, floor, carry)
+        r = s._play(length, mv, am, gr, pl, cut, free or {}, base, loop, pre, push or {}, floor, carry, shift or {}, reel or {})
         if loop:                                       # close the circle: the small rest is spread over the whole clip
             a, b = r[0], r[-1]
             for i, st in enumerate(r):
@@ -457,6 +465,29 @@ def fold_sheet(rows, thick=.02):
 
 def velvet(g):
     return g.use('cloth').tile('fur', plain=True)
+
+
+def spot(W, bone, p):
+    """Where a point of a bone (as it lies at rest) is now; for hooks."""
+    q, h, h0 = W[bone]
+    return h + q @ (Vector(p) - h0)
+
+
+def lathe_shell(prof, thick, seg=48, res=4):
+    """A hollow turned piece: the outer outline, and the same a little smaller inside. p0[:, 1] is 1 on the inside."""
+    p = spline(prof, res)
+    d = np.gradient(p, axis=0)
+    n = np.stack([d[:, 1], -d[:, 0]], 1) / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    q = p - n * thick
+    q[:, 0] = np.maximum(q[:, 0], 0)
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    both_ = np.vstack([p, q[::-1]])
+    v = np.stack([np.outer(both_[:, 0], np.cos(a)), np.outer(both_[:, 0], np.sin(a)), np.outer(both_[:, 1], np.ones(seg))], -1).reshape(-1, 3)
+    R = len(both_)
+    f = [(i * seg + j, i * seg + (j + 1) % seg, ((i + 1) % R) * seg + (j + 1) % seg, ((i + 1) % R) * seg + j) for i in range(R) for j in range(seg)]
+    g = Geo(v, f, sharp=180).use('bone')
+    g.inner = np.repeat(np.r_[np.zeros(len(p)), np.ones(len(q))], seg)
+    return g
 
 
 # ---------------------------------------------------------------- painters
@@ -634,7 +665,7 @@ def drapes(m, wide, high, y, z=0., n=4, bone='fx_drape', seg=34):
         for h in rows:
             for q in x:
                 w = math.sin(q * n * 2 * math.pi + .6) * .5 + .5
-                v.append((sg * wide / 2 * (1 - q), y + (w - .5) * .16 - .10 * math.sin(q * math.pi / 2), z + h * high * (1 - .10 * math.sin(math.pi * min(1, q)) * (h > .8)) + (.03 * math.cos(q * n * 2 * math.pi) if h < .05 else 0)))
+                v.append((sg * wide / 2 * (1 - q), y + (w - .5) * .16 + (.05 if sg < 0 else 0) - .10 * math.sin(q * math.pi / 2), z + h * high * (1 - .10 * math.sin(math.pi * min(1, q)) * (h > .8)) + (.03 * math.cos(q * n * 2 * math.pi) if h < .05 else 0)))
                 k = w ** 1.5
                 col = rgb(GOLD) * (.35 + .65 * w) if .02 < h < .095 else (rgb('#3a0a22') * (1 - k) + rgb('#8f2350') * k) * (.72 + .28 * min(1, h * 1.5))
                 c.append((*col, .97))

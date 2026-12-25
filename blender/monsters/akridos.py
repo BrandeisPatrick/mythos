@@ -30,7 +30,7 @@ def saddle(t):
 
 
 m.add(sd.use('bone').surface('smooth').brush(saddle).move(0, -.32, 1.0), 'body')
-m.visage((0, -.76, 1.02), .56, 'head', feel=1.0)
+m.visage((0, -.76, 1.02), .58, 'head', feel=1.0, w=.74, jw=.98, jl=1.38, es=.80, eb=.92)
 for k, q in (('a', [(.17, -.42, .84), (.52, -.72, .92), (.62, -.92, .42), (.66, -1.02, .0)]), ('b', [(.18, -.10, .80), (.60, -.06, .88), (.74, -.10, .40), (.80, -.16, .0)])):
     m.leg(k, q, (.062, .054, .042, .016), sides=12, bandat=.45)
 # ---- the springing legs: a thigh like a club, painted with a feather pattern as real locusts wear it

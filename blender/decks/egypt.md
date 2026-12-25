@@ -25,7 +25,7 @@
 | libelunet | 5 | dragonfly of the Nile | flat cross in the air | a lamp of green light from afar |
 | vespharia | 6 | wasp of the royal guard | hanging spear, swept wings | diving stab |
 | papyrath | 7 | moth, a book of papyrus | wide open wings | writes three signs, a storm of sand |
-| khepharon | 8 | scarab that became king | tall, horns with the sun, mantle | the sun descends on the rival |
+| khepharon | 8 | scarab that became king | tallest, horns with the sun, wings in a V | the sun descends on the rival |
 
 **Not in the deck any more**, files kept: bastelle, uraethys, ibisor, heruvane, sobrakar and sphinxara (first draft of the deck: gods with animal heads). `anubrax` is again the old figure of the Myth deck. Their scripts still carry `deck='Egypt'`; the index decides.
 Run: `/opt/blender-venv/bin/python blender/monsters/<slug>.py`. Painters, and the class `Insect` with legs, wings, face and mask: `blender/decks/egypt.py`.

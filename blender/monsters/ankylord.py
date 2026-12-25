@@ -7,7 +7,7 @@ import dino
 from dino import *
 
 m = Dino('ankylord', 'Ankylord, Siege Tail', role='medium', attribute='EARTH', level=5, atk=2000, defense=2700, accent='#e0a050', range='melee', reach=3.5,
-         lore='Three kings laid siege to the hill before one of them noticed that it was breathing. It bears them no grudge, but it has not forgotten which way they came.')
+         lore='Three kings laid siege to the hill before one of them noticed that it was breathing. The beetle in its hammer has seen them all from close by.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -36,10 +36,11 @@ nos = Ell((.092, -1.972, .895), (.036, .048, .030), rot=(24, 0, -22), k=.030, bo
 gape = Limb([(0, -1.48, .868), (0, -1.75, .822), (0, -2.10, .755)], [(.165, .024, .08), (.120, .022, .08), (.070, .018, .08)], k=.022, bones=['head'], cut=True, up=(0, -.2, .98))
 FLANK = [(-.62, .66, .185), (-.24, .88, .215), (.16, .985, .225), (.56, .93, .205), (.94, .70, .170)]            # the spikes that make the outline: y, x, length
 club = [Ell((.20, 2.92, .68), (.255, .32, .185), rot=(0, 0, -8), k=.09, bones=['tail5']), Ell((0, 3.14, .68), (.18, .20, .155), k=.08, bones=['tail5'])]
+stub = Limb([(0, 2.30, .69), (0, 2.62, .68), (0, 2.80, .68)], [(.12, .115), (.13, .12), (.10, .09)], k=.05, bones=['tail5'])
 trunk = [shape, upper]
-body = Body(shape, upper, club[1], *two(*hind.prims, *fore.prims, brow, club[0], *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
+body = Body(shape, upper, *two(*hind.prims, *fore.prims, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.26, 1.0) - p) @ unit(V(0, 1, .1))
-parts = skin(body, .068, [(.026, (-.55, -2.3, .6), (.55, -1.0, 1.4), cut), (.032, (0, .30, -.05), (1.1, 1.05, .22)), (.032, (0, -1.1, -.05), (1.1, -.50, .21))], tau=.055,
+parts = skin(body, .072, [(.028, (-.55, -2.3, .6), (.55, -1.0, 1.4), cut), (.038, (0, .30, -.05), (1.1, 1.05, .22)), (.038, (0, -1.1, -.05), (1.1, -.50, .21))], tau=.055,
              rigid=[('head', lambda p: smoothstep(cut(p), -.06, .12)), ('tail5', lambda p: smoothstep(p[:, 1], 2.45, 2.65))])
 jaw = Limb([(0, -1.42, .865), (0, -1.65, .800), (0, -1.86, .742), (0, -2.00, .720)], [(.185, .05, .085), (.145, .035, .068), (.095, .028, .050), (.050, .022, .028)], k=.04, bones=['jaw'], up=(0, -.2, .98))
 jparts = skin(Body(jaw, Limb([(0, -1.55, .868), (0, -1.94, .768)], [(.095, .03, .025), (.045, .016, .018)], k=.02, bones=['jaw'], cut=True)), .021, tau=.05)
@@ -67,12 +68,7 @@ def hide(t):
     h.bosses([(0, .40, .115), (26, .40, .130), (52, .40, .120), (76, .40, .085)], '#cfa468', 2, .034, b * (h.s > .30) * (1 - smoothstep(h.s, 2.9, 3.2)), .8, .06)
     h.belly(.13, 142, b)
     h.light(.12)
-    c = np.min([np.linalg.norm((x - q.astype(np.float32)) / np.array([.21, .27, .155], np.float32), axis=1) for q in CLUB], 0)
-    on = smoothstep(t.wy, 2.52, 2.62)
-    t.paint(t.ramp(t.wy, [(2.55, '#6a4630'), (2.85, '#b08a5c'), (3.2, '#ead2a0')]), on)
-    d, k = t.cells(.13, 11, 'w', .5)[1:]
-    t.shade(.5, (1 - smoothstep(d, .02, .16)) * on, '#3a1c10').raise_(.010, smoothstep(d, 0, .5) * on)
-    h.rings(spine, .16, .5, UMBER, .80, .95, 1 - on)
+    h.rings(spine, .16, .5, UMBER, .74, .92)
     # head: tiled like a pavement
     t.paint(t.ramp(t.wz + (t.wy + 1.6) * .28, [(.82, SAND), (.90, TAWNY), (1.00, CHESTNUT), (1.12, BARK)]), at)
     d, k = t.cells(.085, 3, 'w', .5)[1:]
@@ -97,6 +93,29 @@ def under(t):
 m.hide(parts, hide)
 m.hide(jparts, under)
 eye.add()
+lump = Body(Ell((0, 2.96, .68), (.24, .30, .175), k=.1), *two(*[Ell(q.c, q.r, rot=(0, 0, -8), k=.10) for q in club[:1]]), Ell((0, 3.16, .68), (.19, .21, .155), k=.09)).lay(.045, 12)
+
+
+def beetle(x, y, s):
+    """From above, head towards -y."""
+    X, Y = np.abs(x) / s, y / s
+    b = np.maximum(1 - np.hypot(X / .27, (Y - .12) / .38), np.maximum(1 - np.hypot(X / .22, (Y + .26) / .13), 1 - np.hypot(X / .13, (Y + .42) / .10))) * .2
+    b = np.where((X < .014) & (Y > -.14), -.02, b)
+    for y0, y1, x1 in ((-.24, -.46, .46), (.0, .02, .56), (.16, .42, .50)):
+        u = np.clip((X - .15) / (x1 - .15), 0, 1)
+        b = np.maximum(b, .030 - np.hypot(Y - (y0 + (y1 - y0) * u ** .8), np.maximum(X - x1, 0) + np.maximum(.15 - X, 0)))
+    return b * s
+
+
+def resin(t):
+    x, y = t.wx, t.wy - 2.95
+    top = np.clip(t.n[:, 2] * np.sign(t.n[:, 2]), 0, 1)
+    amber(t, smoothstep(top, .10, .75) * (.86 - .62 * smoothstep(np.hypot(x / .46, y / .42), .45, 1)), x, y, .55, 8, cut_in(beetle(x, y, .46), .026) * smoothstep(top, .45, .6), .7)
+    t.paint(UMBER, 1 - smoothstep(t.wy, 2.60, 2.70))
+
+
+lump.dense = 1.6
+m.add(lump.use('gem').surface('smooth').brush(resin), 'tail5')
 hind.add()
 fore.add()
 BONEY = ('#7a5234', '#cda470', '#fff3d6')

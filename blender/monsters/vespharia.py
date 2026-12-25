@@ -19,7 +19,7 @@ def thorax(t):
 
 
 m.add(th.brush(thorax), 'body')
-m.visage((0, -.72, 2.06), .74, 'head', feel=.9)
+m.visage((0, -.72, 2.06), .74, 'head', feel=.9, w=.98, jw=1.15, jl=.74, jaws=True)
 AP = [(0, .20, 1.82), (0, .42, 1.80), (0, .72, 1.72), (0, 1.04, 1.52), (0, 1.26, 1.22), (0, 1.32, .96), (0, 1.29, .82)]
 ab = m.chain('ab', [AP[0], AP[2], AP[4], AP[6]], 'body')
 

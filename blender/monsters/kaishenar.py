@@ -183,4 +183,4 @@ m.play('summon', SUM, {0: FLY, 20: FLY, 30: LAND, 46: SHOW, 58: SHOW, SUM: READY
 
 slim(m)
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=62, yaw=28, pitch=8, zoom=1.25), ao_tint='#3a1030')
+    m.finish(card=dict(clip='summon', frame=62, yaw=28, pitch=8, zoom=1.08, shift=(0, -.04)), ao_tint='#3a1030')

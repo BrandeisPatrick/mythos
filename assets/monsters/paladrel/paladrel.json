@@ -1,6 +1,6 @@
 {
   "slug": "paladrel",
-  "name": "Paladrel, Knight of Six Strings",
+  "name": "Paladrel, Knight of Four Strings",
   "deck": "Puppet",
   "attribute": "LIGHT",
   "type": "Warrior",
@@ -16,19 +16,19 @@
   "tris": 31184,
   "bones": 27,
   "size": [
-    1.35,
-    1.03,
-    1.99
+    1.33,
+    1.23,
+    1.84
   ],
   "min": [
-    -0.77,
-    -0.59,
-    0.07
+    -0.73,
+    -0.67,
+    0.06
   ],
   "max": [
-    0.58,
-    0.45,
-    2.05
+    0.6,
+    0.56,
+    1.9
   ],
   "clips": {
     "idle": {

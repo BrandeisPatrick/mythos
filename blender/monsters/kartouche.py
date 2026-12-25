@@ -1,14 +1,14 @@
-"""Kartouche, Imp of the Apex: a kart. The number plate is its face, the front fairing its jaw, two fat slicks its seat and the front wheels its fists:
-it stands up on the hind wheels like a boxer, with a bucket seat on its back and the motor on its right hip.
+"""Kartouche, Imp of the Apex: a hover kart. The number plate is its forehead, the front fairing its jaw; it rides on two lift rings and holds two turbines
+up like a boxer, one higher than the other, with a bucket seat on its back and the motor on its right hip.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('kartouche', 'Kartouche, Imp of the Apex', yf=-.66, yr=.62, track=(.70, .74), R=(.27, .37), wide=(.24, .42), pitch=33, rise=.02, number='3',
-        head=-.35, paw=(.02, -.10, .62), hip=((.36, -.42, .30), (.30, .30, .36)), knee=(.12, .10), attribute='WIND', level=3, atk=1400, defense=1500, reach=3.0,
-        lore='Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it finds two hot tyres on the bonnet.')
+c = Car('kartouche', 'Kartouche, Imp of the Apex', yf=-.66, yr=.62, track=(.78, .80), R=(.33, .42), wide=(.24, .30), pitch=30, rise=.20, fly=True, info_h=(.40, .24), skew=(.04, -.16, .20), number='3',
+        head=-.35, paw=(.02, -.34, .0), hip=((.40, -.40, .34), (.40, .50, .28)), knee=(.12, .10), attribute='WIND', level=3, atk=1400, defense=1500, reach=3.0,
+        lore='Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it finds two hot turbines on the bonnet.')
 
 
 # ---- the tray: floor and side pods in one shell
@@ -21,7 +21,7 @@ def tray(y):
     return [(0, .13), (w * .7, .13), (w, .17), (w + .02, .28), (w - .05, z), (w - .16, z + .01), (w * .55, z - .06), (0, .27)]
 
 
-T = c.shell(tray, -.62, .92, 40, nose=(.10, 3., .22), tail=(.10, 3., .26), res=4)
+T = c.shell(tray, -.62, .92, 22, nose=(.10, 3., .22), tail=(.10, 3., .26), res=4)
 
 
 def traypaint(t):
@@ -32,7 +32,10 @@ def traypaint(t):
     k = side.poly([(-.42, .16), (-.20, .16), (.06, .50), (-.16, .50)]) + side.poly([(-.14, .16), (-.08, .16), (.18, .50), (.12, .50)])
     black(t, k)
     roundel(t, side, (.16, .295), .105, c.number)
-    panel(t, side.ink([[(-.50, .22), (.40, .22)]], .010))
+    belly = View(t, t.x, t.y, smoothstep(-t.n[:, 2], .3, .6))
+    lacquer_ = belly.poly([(-.34, -.60), (.34, -.60), (.26, .10), (-.26, .10)])
+    t.paint(LIME, lacquer_); t.shade(.35, t.hollow * lacquer_, '#2a5a18'); roundel(t, belly, (0, -.30), .19, c.number)
+    t.paint(CYAN, (belly.poly([(-.34, -.60), (.34, -.60), (.26, .10), (-.26, .10)], .03) - lacquer_).clip(0, 1))
 
 
 c.put(T, bones=['hips', 'chest'], paint=traypaint)
@@ -48,10 +51,10 @@ def cowl(y):
     return [(0, b + .03), (w * .8, b + .02), (w, b + .03), (w + .02, b + (z - b) * .40), (w * .90, b + (z - b) * .80), (w * .60, z - .01), (0, z + .02)]
 
 
-HD = c.shell(cowl, -1.04, -.22, 36, nose=(.20, 3.4, .50), tail=(.10, 3., .62), res=5)
+HD = c.shell(cowl, -1.04, -.22, 16, nose=(.20, 3.4, .50), tail=(.10, 3., .62), res=4)
 EYE = [(.085, .590), (.22, .560), (.350, .600), (.372, .700), (.24, .705), (.09, .640)]
 LID = [(.05, .605), (.21, .650), (.385, .690), (.395, .760), (.23, .755), (.06, .690)]
-c.eye(HD, EYE, pupil=(.205, .620), r=.044, lid=LID, dome=.035)
+c.eye(HD, EYE, pupil=(.200, .602), r=.044, lid=LID, dome=.035)
 
 
 def headpaint(t):
@@ -61,7 +64,7 @@ def headpaint(t):
     k = H.poly([(-.19, -.42), (.19, -.42), (.30, .10), (-.30, .10)])
     white(t, k)
     t.paint(BLACK, (H.poly([(-.19, -.42), (.19, -.42), (.30, .10), (-.30, .10)], .018) - k).clip(0, 1))
-    n = H.text(c.number, (0, -.13), .25, .17, .21, .1)
+    n = view(t, 'deck', -.52).text(c.number, (0, .13), .25, .17, .21, .1)
     t.paint(BLACK, n).raise_(.004, n)
     chequers(t, H, .20, .052, 2)
     f = view(t, 'face')
@@ -83,7 +86,7 @@ def fairing(y):
     return [(0, .10), (w * .7, .10), (w, .13), (w + .02, .22), (w - .02, .31), (w - .09, .30), (w * .62, .25), (0, .25)]
 
 
-J = c.shell(fairing, -1.24, -.68, 20, nose=(.18, 3.5, .22), tail=(.08, 2.5, .20), res=4)
+J = c.shell(fairing, -1.24, -.68, 9, nose=(.18, 3.5, .22), tail=(.08, 2.5, .20), res=4)
 c.jaw(-.55, .30, 26)
 
 
@@ -93,7 +96,7 @@ def jawpaint(t):
     t.paint('#2a060a', inner)
     f = view(t, 'face')
     white(t, f.poly([(-.30, .115), (.30, .115), (.36, .215), (-.36, .215)]))
-    t.paint(BLACK, f.text('REDLINE', (0, .165), .062, .05, .22))
+    t.paint(BLACK, f.text(TEAM, (0, .165), .062, .05, .22))
     black(t, t.soft(.118 - t.z))
 
 
@@ -111,7 +114,7 @@ def seat(y):
     return [(0, z - .05), (w * .8, z - .03), (w + .05, z + lip * .6), (w + .055, z + lip), (w + .015, z + lip + .005), (w - .03, z + lip * .45), (w * .6, z + .02), (0, z)]
 
 
-S = c.shell(seat, .08, .74, 22, nose=(.05, 2.5, .34), tail=(.08, 2.5, .92), res=4)
+S = c.shell(seat, .08, .74, 11, nose=(.05, 2.5, .34), tail=(.08, 2.5, .92), res=4)
 
 
 def seatpaint(t):
@@ -139,7 +142,10 @@ def motor(t):
 
 c.put(block((.22, .26, .36), bevel=.03).move(-.44, .22, .50).use('metal'), 'hips', paint=motor)
 c.pipe([(-.44, .06, .56), (-.50, -.10, .50), (-.58, .02, .40), (-.60, .36, .38), (-.58, .72, .46), (-.55, .98, .60)], [.04, .05, .085, .095, .06, .05], mirror=False)
-c.wheels('GUMMOR', ('slick', 'slick'), leg=.055, seg=40)
+c.rings(arm=.07, blades=6, H=(.26, .20), tilt=((84, 0, 0), (0, 0, 0)), arms=False)
+for n, (q, k) in SPOTS.items():                                                  # arms that can punch: elbow, forearm
+    c.leg(n, .055 if k == 0 else .06)
+JET = [c.plasma('a', (.16, .96, .30), (0, 1, 0), .55, .09), c.plasma('b', (-.16, .96, .30), (0, 1, 0), .55, .09)]
 c.effects(-3.0, R=.26, back=3, dust=5, wall=6, wallat=1.35, arc=1.3)
 
 c.stance({})
@@ -150,8 +156,8 @@ J1, H = 34, 40
 K = {}
 c.burn(K, 6, None, 16, 1.4)
 c.blow(K, H, .9)
-c.drive('attack', 72, {8: dict(p=-20, h=-.03, jaw=0, lid=.6, y=.18, FLz=-.45, FRz=-.45, hp=14), 13: dict(p=-24, y=.28, FLz=-.58, FRz=-.58, FLy=.05, FRy=.05, hp=18, spinR=1.5, spinF=0, yaw=0, x=0, lid=.6),
-                       21: dict(y=-.55, x=.34, yaw=-24, r=8, p=-22, hp=16, FLz=-.58, FRz=-.58, steer=14, spinR=3), 28: dict(y=-1.05, x=.12, yaw=14, r=-4, p=6, hp=0, FLz=-.1, FRz=.05, FLy=.12, FRy=.12, steer=0, jaw=.5, spinF=1, lid=0),
+c.drive('attack', 72, {8: dict(p=-20, h=-.03, jaw=0, lid=.6, y=.18, FLz=-.22, FRz=-.22, hp=14), 13: dict(p=-24, y=.28, FLz=-.22, FRz=-.22, FLy=.05, FRy=.05, hp=18, spinR=1.5, spinF=0, yaw=0, x=0, lid=.6),
+                       21: dict(y=-.55, x=.34, yaw=-24, r=8, p=-22, hp=16, FLz=-.22, FRz=-.22, steer=14, spinR=3), 28: dict(y=-1.05, x=.12, yaw=14, r=-4, p=6, hp=0, FLz=-.1, FRz=.05, FLy=.12, FRy=.12, steer=0, jaw=.5, spinF=1, lid=0),
                        J1: dict(y=-1.42, x=0, yaw=22, p=2, FRy=-.62, FRz=.02, FLy=.10, FLz=.05, tw=-6, by=8, jaw=.7, hy=-10), 36: dict(FRy=-.45, FLy=.14, spinF=4),
                        H: dict(y=-1.62, yaw=-22, p=-4, FLy=-.66, FLz=-.02, FRy=.08, FRz=.04, tw=6, by=-10, hy=12, jaw=1, hp=4), H + 4: dict(y=-1.64, yaw=-20, FLy=-.60, jaw=.9, spinF=7), H + 12: dict(yaw=-4, FLy=.0, FLz=0, FRy=0, FRz=0, p=3, jaw=.4, by=0, tw=0, hy=0),
                        62: dict(y=-.12, yaw=0, jaw=.05, p=-3, spinR=3, spinF=8), 67: dict(y=.03, p=1)}, K, hit=H)
@@ -163,7 +169,7 @@ c.drive('defend', 62, {7: dict(p=4, h=.02), 15: dict(p=-9, h=-.02, y=.14, FLx=-.
 # summon: comes in on two wheels through a bend, spins once and stands up
 K = {}
 c.burn(K, 10, None, 18, 1.2, 1.1, .3)
-c.drive('summon', 60, {0: dict(y=2.6, x=.9, yaw=-28, p=-26, hp=18, FLz=-.60, FRz=-.60, lid=.4, r=6), 12: dict(y=.55, x=.35, yaw=-50, p=-26, r=14, steer=20), 20: dict(y=.05, x=.02, yaw=-190, r=4, p=-24, FLz=-.60, FRz=-.60, steer=0), 28: dict(y=0, x=0, yaw=-335, r=-5, p=-16, FLz=-.45, FRz=-.45, hp=12, lid=.4),
+c.drive('summon', 60, {0: dict(y=2.6, x=.9, yaw=-28, p=-26, hp=18, FLz=-.22, FRz=-.22, lid=.4, r=6), 12: dict(y=.55, x=.35, yaw=-50, p=-26, r=14, steer=20), 20: dict(y=.05, x=.02, yaw=-190, r=4, p=-24, FLz=-.22, FRz=-.22, steer=0), 28: dict(y=0, x=0, yaw=-335, r=-5, p=-16, FLz=-.22, FRz=-.22, hp=12, lid=.4),
                        34: dict(yaw=-360, r=0, p=12, FLz=.12, FRz=.18, hp=0, jaw=.6, lid=0, spinF=.6), 40: dict(p=9, FLz=.16, FRz=.02, FLy=-.12, jaw=1, hp=5), 50: dict(p=-2, FLz=-.02, FRz=-.02, FLy=0, jaw=.1, hp=0), 60: dict(yaw=-360)}, K)
 
 if __name__ == '__main__':
