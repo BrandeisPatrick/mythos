@@ -1,15 +1,16 @@
-"""Aurippos, Foal of the Spring: the winged horse, small and proud, in the pose of the great riders' statues: rearing, the forelegs folded.
-One body of marble, two wings that are one sheet each with painted feathers, a mane cut like a crest of flames."""
+"""Aurippos, Foal of the Spring: a winged horse that breaks out of the stone it was to be carved from. In front it lives and leaps, with one pair of great wings; behind it is still a raw block of marble,
+with the marks of the chisel on it. Where the two part runs a seam of gold."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from myth import *
 
 m = Beast('aurippos', 'Aurippos, Foal of the Spring', role='small', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1200, accent='#ffd76a', range='melee', reach=3.4,
-          lore='The sculptor left it on one last peg of stone and went to eat. When he came back the peg was broken, the roof was open, and there was a spring in the yard where a hoof had struck.')
-K_ = .84
-TH = math.radians(33)
-PIV = A(0, .30, .95)
+          lore='The sculptor had only knocked to hear what was inside. He heard hooves. By the time he had fetched his finer chisels there was a hole in the roof, and half of the block was gone after it.')
+K_ = 1.0
+WK = 1.42                                                                       # the wings, against those of the first foal
+TH = math.radians(30)
+PIV = A(0, .30, 1.10)
 
 
 def R(*p):
@@ -26,16 +27,8 @@ r_ = lambda *r: [x * K_ for x in r]
 # trunk: deep chest, tucked belly, round croup
 S.limb(R((0, -.34, .98), (0, -.12, .955), (0, .12, .96), (0, .36, 1.0)), r_(.27, .255, .225, .215), tag='trunk')
 S.egg(R(0, -.36, .93), r_(.225, .23, .31), (-33, 0, 0), k=.10)
-S.egg(R(0, .36, 1.0), r_(.20, .235, .20), (-33, 0, 0), k=.08)
-S.egg(R(.10, .40, 1.0), r_(.125, .20, .185), (-33, 0, 0), k=.07, mirror=True)          # haunches
 S.egg(R(.105, -.52, .93), r_(.115, .115, .155), (-20, 0, 0), k=.05, mirror=True)        # the two halves of the breast
 S.limb(R((.10, -.30, 1.16), (.15, -.44, .98), (.13, -.40, .80)), r_(.07, .10, .085), k=.07, mirror=True)   # shoulder
-# hind legs
-HIP, STI, HOCK, FETH, HOOFH = D(.125, .36, .98), D(.165, .17, .70), D(.150, .47, .40), D(.150, .39, .125), D(.150, .335, .035)
-S.limb([HIP, (HIP + STI) / 2 + D(.02, -.02, 0), STI], r_(.175, .165, .115), k=.08, mirror=True)
-S.limb([STI, STI * .6 + HOCK * .4 + D(.0, .035, 0), HOCK], r_(.112, .082, .056), k=.05, mirror=True)
-S.limb([HOCK + D(0, .035, .035), HOCK, HOCK * .5 + FETH * .5, FETH], r_(.030, .053, .038, .046), k=.03, mirror=True)
-S.limb([FETH, (FETH + HOOFH) / 2, HOOFH + D(0, .02, .03)], r_(.045, .042, .062), k=.03, mirror=True)
 # forelegs, folded in the air
 SHO, ELB = R(.125, -.46, .92), R(.135, -.36, .74)
 KNE = ELB + D(.02, -.36, .04); FETF = KNE + D(-.015, -.02, -.30); HOOFF = FETF + D(0, .055, -.085)
@@ -74,50 +67,56 @@ for i in range(9):
     S.limb([b - bk * .03, b + bk * .08 + dn * .02 + A(q * .016, 0, 0), b + bk * .155 + dn * .10 + A(q * .034, 0, 0), b + bk * .205 + dn * .22 + A(q * .026, 0, 0), b + bk * .27 + dn * .27],
            np.array([.070, .082, .066, .042, .004]) * (1 - .12 * k), k=.018, tag=f'lock{i}', squash=((1, 0, 0), .72))
 S.limb([HP(-.08, .06), HP(-.02, .115, .012), HP(.08, .105, -.008), HP(.17, .088, .01)], r_(.030, .034, .024, .004), k=.014, tag='lockf', squash=((1, 0, 0), .8))
-T0 = R(0, .56, 1.10)
-TA = [T0, T0 + D(0, .16, .02), T0 + D(0, .30, -.16), T0 + D(0, .33, -.44), T0 + D(0, .46, -.70)]
-for i, (x, y, z, L_) in enumerate(((0, 0, .03, 1.), (.055, .02, 0, .92), (-.055, .02, 0, .94), (.03, -.045, -.02, .84), (-.03, -.045, -.02, .80))):
-    P = [T0 + (np.asarray(p) - T0) * L_ + D(x, y, z) * min(1, j * .6) for j, p in enumerate(TA)]
-    P[-1] = P[-1] + D(x * 1.4, .02 * i, 0)
-    S.limb(P, r_(.055, .088, .098, .072, .004), k=.016, tag=f'lockt{i}')
+LOCKS = [f'lock{i}' for i in range(9)] + ['lockf']
+# ---- the block: planes knocked off at random, never a smooth one
+RC = R(0, .16, 1.0)                                                                       # here the horse comes out
+RAW = Stone()
+rs = np.random.default_rng(23)
+BC, BH = A(0, .80, .88), A(.54, .60, .96)
+PLN = [(A(*v), A(*v) @ BC + np.abs(A(*v)) @ BH * f) for v, f in (((1, 0, 0), .97), ((-1, 0, 0), 1.), ((0, 1, 0), 1.), ((0, -1, 0), .92), ((0, 0, 1), 1.))]
+for v, f in (((.75, -.55, .35), .80), ((-.70, -.60, .40), .84), ((.55, .30, .78), .78), ((-.50, -.25, .83), .82), ((.0, -.62, .78), .74), ((-.62, .70, .35), .84), ((.80, .55, -.20), .88), ((-.85, -.50, -.15), .86), ((.35, -.90, -.25), .90), ((.15, .55, .82), .84)):
+    v = unit(v); PLN.append((v, v @ BC + np.abs(v) @ BH * f))
+SN_ = [(rs.normal(size=3), rs.uniform(0, 6.28)) for _ in range(14)]
 
-LOCKS = [f'lock{i}' for i in range(9)] + ['lockf'] + [f'lockt{i}' for i in range(5)]
+
+def raw_(P):
+    d = np.max([P @ v - c for v, c in PLN], 0)
+    n = sum(np.sin(P @ (k * (4 if i < 5 else 13)) + o) * (.012 if i < 5 else .0055) for i, (k, o) in enumerate(SN_))
+    return d + n
+
+
+RAW._add(raw_, BC - BH - .05, BC + BH + .05, .01, False, 'raw', False)
+for j, (x, y, z) in enumerate(((.0, .02, .0), (.20, .05, .16), (-.22, .04, .10), (.14, .06, -.20), (-.16, .05, -.18))):                # the hole it burst
+    RAW.egg(RC + A(x, y - .02, z), (.24, .20, .22), k=.02, cut=True)
+for j, (x, y, r) in enumerate(((.42, -.10, .13), (-.52, -.02, .16), (-.22, -.24, .085), (.66, .20, .10))):                          # what fell out of it lies in front
+    v_ = [unit(rs.normal(size=3)) for _ in range(11)]
+    RAW._add(lambda P, c=A(x, y, r * .20), r=r, v_=v_: np.max([(P - c) @ v - r * (.42 + .055 * i) for i, v in enumerate(v_)] + [np.linalg.norm(P - c, axis=1) - r * 1.25], 0), A(x - 1.2 * r, y - 1.2 * r, -.02), A(x + 1.2 * r, y + 1.2 * r, r * 1.8), .01, False, 'raw', False)
+
 # lines the brush needs on the skin
 _arc = lambda P, o=0: S.snap(P, o)
 CONT = [[q * A(1, 1, 1) if 0 else A(p[0] * q, p[1], p[2]) for p in L] for q in (1, -1) for L in (
     [R(.10, -.24, 1.16), R(.20, -.27, .98), R(.18, -.24, .80)],                          # behind the shoulder
-    [R(.16, .20, 1.12), R(.22, .14, .95), R(.19, .17, .78)],                             # before the haunch
     [R(.09, -.60, 1.02), R(.05, -.62, .90), R(.10, -.52, .80)])]
 CONT = [S.snap(spline(L, 6)) for L in CONT]
-SG = [(S.snap(R(q * .24, -.38, 1.0))[0], S.normal(S.snap(R(q * .24, -.38, 1.0)))[0]) for q in (1, -1)]
-SH = [(S.snap(R(q * .24, .40, 1.03))[0], S.normal(S.snap(R(q * .24, .40, 1.03)))[0]) for q in (1, -1)]
 VEIN = [S.snap(spline([A(p[0] * q, p[1], p[2]) for p in (HP(.17, -.01, .075), HP(.27, .012, .06), HP(.36, .0, .055))], 5)) for q in (1, -1)]
 
 
 def horse(t):
-    marble(t, .0, 1.95, 6, cut=.13)
+    marble(t, .1, 2.35, 6, cut=.13)
     S.relief(t)
     d, k = ways(t, CONT)
     t.shade(.45, t.soft(.020 - d, .022) * (1 - np.abs(k * 2 - 1) ** 3), '#8676ac').raise_(-.007, t.soft(.012 - d, .018) * (1 - np.abs(k * 2 - 1) ** 3))
     d, k = ways(t, VEIN)
     t.raise_(.004, t.soft(.006 - d, .008))
-    hair = hairline(t, S, LOCKS, ('#a3640e', O1, O2, '#ffe08a'))
+    hair = hairline(t, S, LOCKS, ('#d2a024', '#ecc244', '#ffdc6a', '#fff2b4'))
     body = 1 - hair
-    for w_, at_ in ((HOOFH[2] + .075 * K_, 0),):                                          # hooves of bronze
-        pass
     hoof = np.zeros(len(t.w), np.float32)
-    for q, _ in SIDES:
-        hoof = np.maximum(hoof, t.soft(.085 * K_ - t.wz) * (np.abs(t.wx - q * HOOFH[0]) < .12) * (t.wy > .1))
+    for q, _ in SIDES:                                                                   # hooves of gold
         turn, al_, rr = about(t, (FETF + (HOOFF - FETF) * .55) * [q, 1, 1], HOOFF * [q, 1, 1])
-        hoof = np.maximum(hoof, t.soft(al_) * (rr < .09) * (al_ < .15))
-    t.paint(t.ramp(t.n[:, 2], [(-1, B0), (0, B1), (.8, B2)]), hoof)
-    nk_u, nk_v, nr = about(t, R(0, -.36, 1.04), N1, (0, 1, 0))
-    where = (nr < .30) * body * sst(np.abs(t.wx), -.01, .0)
-    frieze(t, 0, nk_v, .32, .125, 'key', (nk_u, 1.05), where)
-    for (c, n), (c2, n2) in zip(SG, SH):
-        sign(t, c, n, .098)
-    joint(t, R(.12, -.40, .95), (.3, .75, .5), .42, .050, 1, body); joint(t, R(-.1, .36, .95), (.4, .6, -.6), .40, .046, 2, body); joint(t, R(.1, .36, .90), (-.2, 1, .3), .30, .042, 5, body)
-    chip(t, HP(-.20, .10, .062), .045, 3)
+        hoof = np.maximum(hoof, t.soft(al_) * (rr < .11) * (al_ < .18))
+    gold(t, hoof, .004)
+    joint(t, R(.12, -.40, .95), (.3, .75, .5), .42, .044, 1, body); joint(t, N1 + A(.05, 0, -.1), (.2, .5, 1), .26, .030, 4, body)
+    t.shade(.5, t.soft(.10 - RAW.dist(t.w), .06), '#8676ac')                               # shade where it leaves the block
     # nostril, mouth and the bridle are painted
     hx, hu_ = (t.w - H0) @ hd / K_, (t.w - H0) @ hu / K_
     head = sst(.05 - S.dist(t.w, 'head'), 0, .01) * body
@@ -127,39 +126,56 @@ def horse(t):
         t.shade(.8, mo, '#5a2008').raise_(-.004, mo)
         ew = t.soft(.052 - np.linalg.norm((t.w - HP(.095, .020, q * .070)) * [.8, 1.0, 1.2], axis=1), .02)
         t.shade(.6, ew * head, '#8676ac')
-    st = np.maximum(t.soft(.014 - np.abs(hx - .315 - .15 * hu_), .002), t.soft(.012 - np.abs(hx + .055 - .95 * (hu_ - .05)), .002) * (hx < .12) * (hu_ > .02))
-    st = np.maximum(st, draw3(t, [[HP(.315, -.02, q * .064), HP(.21, -.035, q * .085), HP(.09, -.045, q * .098), HP(-.03, -.03, q * .085), HP(-.055, .04, q * .06)] for q in (1, -1)], .022, 0, on=S))
-    t.paint(t.ramp(t.n[:, 2], [(-.5, B0), (.6, B1)]), st * head).raise_(.007, st * head)
-    for q in (1, -1):
-        for a0, u0, x0 in ((.315, .0, .066), (.09, -.045, .100)):
-            gold(t, t.soft(.017 - np.linalg.norm(t.w - S.snap(HP(a0, u0, q * x0))[0], axis=1), .003), .008)
-
 
 # ---------------------------------------------------------------- bones
 b = m.bone
-b('root', (0, 0, 0), (0, 0, .3))
-b('hips', R(0, .36, 1.0), R(0, .12, .98), 'root')
+b('root', (0, 0, 0), (0, 0, .3)); b('block', (0, .75, 0), (0, .75, .5), 'root')
+b('hips', R(0, .36, 1.0), R(0, .12, .98), 'block')
 b('chest', R(0, .12, .98), R(0, -.36, 1.02), 'hips')
 b('neck1', N0, N1, 'chest'); b('neck2', N1, D(0, -.80, 2.13), 'neck1'); b('head', H0, H1, 'neck2')
-TL = m.chain('tail', TA, 'hips')
 MN = m.chain('mane', [D(0, -.42, 2.02), D(0, -.26, 1.95), D(0, -.10, 1.86)], 'neck1')
-b('thigh.L', HIP, STI, 'hips'); b('shin.L', STI, HOCK, 'thigh.L'); b('cannon.L', HOCK, FETH, 'shin.L'); b('hoof.L', FETH, HOOFH, 'cannon.L')
 b('arm.L', SHO, ELB, 'chest'); b('fore.L', ELB, KNE, 'arm.L'); b('shank.L', KNE, FETF, 'fore.L'); b('fhoof.L', FETF, HOOFF, 'shank.L')
 W0 = R(.10, -.20, 1.17)
-WA = [W0, W0 + A(.30, .10, .34), W0 + A(.62, .20, .30), W0 + A(1.02, .34, .52)]           # shoulder, elbow, wrist, tip of the bone line
+WA = [W0, W0 + WK * A(.30, .10, .34), W0 + WK * A(.62, .20, .30), W0 + WK * A(1.02, .34, .52)]           # shoulder, elbow, wrist, tip of the bone line
 m.chain('wing', WA, 'chest', '.L')
 m.mirror_bones()
-for q in '.L', '.R':
-    m.leg('h' + q, 'thigh' + q, 'shin' + q, 'cannon' + q, (0, -1, .2))
-body_ = S.mesh(.013, 16500, horse)
-m.add(body_, bones=['hips', 'chest', 'neck1', 'neck2', 'head', *TL] + [x + q for x in ('thigh', 'shin', 'cannon', 'hoof', 'arm', 'fore', 'shank', 'fhoof') for q in ('.L', '.R')], power=5)
+body_ = S.mesh(.0145, 16500, horse)
+m.add(body_, bones=['hips', 'chest', 'neck1', 'neck2', 'head'] + [x + q for x in ('arm', 'fore', 'shank', 'fhoof') for q in ('.L', '.R')], power=5)
+
+
+def rough(t):
+    """Raw marble: the hollows of the point chisel in slanting rows, broken faces, gold where it burst."""
+    marble(t, -.2, 2.2, 27, 1.3, cut=.22)
+    RAW.relief(t)
+    n = np.abs(t.n); u = np.where(n[:, 0] > n[:, 1], t.wy, t.wx); z = t.wz
+    k = sst(t.noise(.55, 8, 2, 'w'), -.35, .25) * (n[:, 2] < .75)                        # it was worked in patches only
+    up = n[:, 0] > n[:, 1]
+    # broad strokes of the flat chisel: long slanting cuts, each field of the block worked in another direction, none like the next
+    f1 = sst(t.noise(.60, 15, 1, 'w'), -.05, .05)
+    for f_, (cx, cz), wd in ((f1, (.42, .91), .105), (1 - f1, (-.58, .81), .088)):
+        a = (u * cz - z * cx) / wd + .55 * t.noise(.35, 16, 1, 'w'); row = np.floor(a); q = a - row
+        l_ = (u * cx + z * cz) / .42 + ((row * .618) % 1); e = l_ % 1
+        cut_ = q * f_ * k * sst(e, .02, .10) * sst(1 - e, .02, .16) * (((row * .37 + np.floor(l_) * .53) % 1) > .25)
+        t.shade(.38, sst(cut_, .25, 1.), '#7f6fa4').raise_(-.016, cut_); t.light(.35, sst(q, .16, .02) * f_ * k, '#ffffff')
+    d = S.dist(t.w)
+    t.shade(.65, t.soft(.17 - d, .10), '#6f5f94')
+    e = d + .035 * t.noise(.10, 3, 2, 'w')
+    gold(t, t.soft(.050 - e), .010)
+    ang = np.arctan2(t.wx, t.wz - RC[2]); r_ = np.hypot(t.wx, t.wz - RC[2])                # cracks that run out from the break
+    for i, a0 in enumerate((.35, 1.25, 2.05, 2.75, -.55, -1.35, -2.2, -2.95)):
+        w = .030 * np.clip(1 - (r_ - .25) / (.42 + .12 * (i % 3)), 0, 1)
+        dd = np.abs(((ang - a0 - .35 * t.noise(.20, 40 + i, 2, 'w')) + pi) % (2 * pi) - pi) * r_
+        gold(t, t.soft(w / 2 - dd) * (w > .002) * (t.n[:, 1] < -.2) * (r_ > .2), .008)
+
+
+m.add(RAW.mesh(.0210, 9500, rough, ground=0.), 'block')
 for q, n in SIDES:
-    eye(m, HP(.095, .020, q * .069), unit(A(q, -.40, .10)), .037 * K_, 'head', up=hu * .5 - hd, tall=.70)
+    eye(m, HP(.095, .020, q * .069), unit(A(q, -.40, .10)), .032 * K_, 'head', up=hu * .5 - hd, tall=.66, pupil=(.58, .8))
 
 # ---------------------------------------------------------------- wings: one sheet each; the arm in front, ten quills behind, all feathers painted
 NF, NC = 10, 9
-LEAD = spline([W0 + A(-.02, .0, -.05), W0 + A(.12, .0, .20), WA[1] + A(.02, -.05, .06), WA[2] + A(0, -.05, .06), WA[3] + A(.0, -.02, .03)], 8)
-TIP = spline([W0 + A(.02, .46, -.20), W0 + A(.24, .66, -.24), W0 + A(.55, .82, -.20), W0 + A(.98, .92, .02), W0 + A(1.36, .82, .42), W0 + A(1.44, .56, .84)], 8)
+LEAD = spline([W0 + WK * A(-.02, .0, -.05), W0 + WK * A(.12, .0, .20), WA[1] + A(.02, -.05, .06), WA[2] + A(0, -.05, .06), WA[3] + A(.0, -.02, .03)], 8)
+TIP = spline([W0 + WK * A(.02, .46, -.20), W0 + WK * A(.24, .66, -.24), W0 + WK * A(.55, .82, -.20), W0 + WK * A(.98, .92, .02), W0 + WK * A(1.36, .82, .42), W0 + WK * A(1.44, .56, .84)], 8)
 nu, nv = 81, 15
 u = np.linspace(0, 1, nu)
 samp = lambda C, k: np.stack([np.interp(k, np.linspace(0, 1, len(C)), C[:, i]) for i in range(3)], 1)
@@ -207,9 +223,8 @@ def feathers(t):
     r, s_, k = t.scales(f * .20, 1 - v * .95, .10, 2.4, 5)
     t.shade(.10, k * cov).shade(.85, s_ * cov, '#8676ac').raise_(.012, r * cov).light(.25, sst(r, .6, .95) * cov)
     t.shade(.8, t.band(v, .487, .022, .010), '#8676ac')
-    arm = 1 - sst(v, .135, .145)                                                          # the painted band along the arm
-    frieze(t, f * .20, v * .85, .066, .108, 'wave')
-    t.paint(t.ramp(t.n[:, 2], [(-1, B0), (1, B2)]), v < .012)
+    gold(t, 1 - sst(v, .052, .060), .006)                                                 # the leading edge is gold
+    t.shade(.7, t.band(v, .064, .018, .008), '#8676ac')
     t.shade(.5, sst(t.hollow, .2, .7), '#8676ac')
 
 
@@ -218,20 +233,22 @@ m.add(wing, bones=['wing1.L', 'wing2.L', 'wing3.L', 'chest'], power=3.5, mirror=
 # collar of bronze where the wings grow: none; the stone runs through
 
 m.plant = {}
-m.soft = [dict(bones=TL, w=.42, gain=.9, amp=4, axis=(1, 0, 0), most=30)]
+m.soft = []
 
 
-def pose(rear=0, neck=0, neck2=0, head=0, turn=0, wing=0, wing2=0, wing3=0, sweep=0, at=(0, 0, 0), chest=0, arm=0, fore=0, shank=0, armR=None, foreR=None, shankR=None, tail=0, open_=1):
+def pose(rear=0, neck=0, neck2=0, head=0, turn=0, wing=0, wing2=0, wing3=0, sweep=0, at=(0, 0, 0), chest=0, arm=0, fore=0, shank=0, armR=None, foreR=None, shankR=None, open_=1, blk=(0, 0, 0), tip=0, size=1., wings=1.):
     """rear > 0: comes down, in degrees; wing > 0: raised; open_: 1 = the wings lean back in a V, seen whole from above, 0 = they stand upright."""
-    p = {'hips': dict(rot=(rear, 0, turn * .3), loc=at), 'chest': (chest, 0, turn * .3), 'neck1': (neck, 0, turn * .4), 'neck2': (neck2, 0, turn * .4), 'head': (head, 0, turn * .3), TL[0]: (tail - rear * .8, 0, 0)}
+    p = {'block': dict(rot=(tip, 0, 0), loc=blk), 'hips': dict(rot=(rear, 0, turn * .3), loc=at, scale=size), 'chest': (chest, 0, turn * .3), 'neck1': (neck, 0, turn * .4), 'neck2': (neck2, 0, turn * .4), 'head': (head, 0, turn * .3)}
     p.update(both('wing1', 45 * open_, -wing - 20 + 8 * open_, -sweep - 26 + 16 * open_)); p.update(both('wing2', 0, -wing2, -sweep * .6)); p.update(both('wing3', 0, -wing3, -sweep * .6))
+    for n in ('.L', '.R'):
+        p['wing1' + n]['scale'] = wings
     for n, a, b_, c in (('.L', arm, fore, shank), ('.R', arm if armR is None else armR, fore if foreR is None else foreR, shank if shankR is None else shankR)):
         p['arm' + n], p['fore' + n], p['shank' + n] = (a, 0, 0), (b_, 0, 0), (c, 0, 0)
     return p
 
 
 # ---------------------------------------------------------------- effects
-AT = A(0, -2.7, 0)
+AT = A(0, -2.6, 0)
 rings_fx(m, ['fx_w0', 'fx_w1'], 1.0)
 rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
 fxb(m, 'fx_arc.L', (.35, -1.6, 1.1)); fxb(m, 'fx_arc.R', (-.35, -1.6, 1.1))
@@ -241,37 +258,36 @@ fxb(m, 'fx_shield', (0, -1.05, 1.15), (0, -1, 0))
 g = wreath(.95, 22, .24, .8) + disc_ring(.86, .80, 48, GF[1], GF[2], .30, .05)
 m.add(g.aim((0, -1.05, 1.15), (0, -1, .1)), 'fx_shield')
 dust = Dust(m, 'chip', 10, .055, 3)
-STILL = pose()
+GAL = dict(arm=-46, fore=10, shank=-8, armR=6, foreR=-8, shankR=10)                       # one foreleg strikes out, the other is folded: a leap
+STILL = pose(neck=-3, head=-4, turn=6, **GAL)
 FOLD = pose(wing=22, sweep=-70, open_=0, wing2=10, neck=6)
 wb = lambda a: dict(wing=a, wing2=a * .6, wing3=a * .5)
 m.stance({})
-m.move('idle', 90, {0: STILL, 22: pose(rear=2, neck=2, head=-3, **wb(10), arm=-4, fore=6, armR=5, foreR=-4), 45: pose(rear=0, neck=-2, head=3, turn=6, **wb(-6), arm=4, fore=-6, armR=-4, foreR=6),
-                     68: pose(rear=2, neck=2, head=-2, turn=2, **wb(8), arm=-2, armR=3), 90: STILL}, loop=True)
-# attack: gathers, leaps, comes down with both hooves
-F_ = {'h.L': {0: (0, 0, 0, 0), 14: (0, 0, 0, 0), 20: (0, -.7, .55, -30), 27: (0, -1.7, .30, -20), 31: (0, -1.75, 0, 0), 46: (0, -1.75, 0, 0), 52: (0, -.9, .22, 0), 58: (0, 0, 0, 0), 66: (0, 0, 0, 0)}}
-F_['h.R'] = {k + (2 if 46 < k < 60 else 0): v for k, v in F_['h.L'].items()}
-K = {0: STILL, 12: pose(rear=-8, at=(0, .10, -.10), neck=10, head=6, **wb(30), sweep=-20, arm=-14, fore=20), 20: pose(rear=4, at=(0, -.75, .55), neck=0, **wb(38), arm=-34, fore=-20, shank=-20),
-     28: pose(rear=52, at=(0, -1.72, .04), neck=-12, neck2=-10, head=-10, **wb(-46), sweep=24, arm=-40, fore=26, shank=-34, armR=-52, foreR=30, shankR=-40),
-     33: pose(rear=54, at=(0, -1.75, -.08), neck=-8, neck2=-8, head=-6, **wb(-52), sweep=30, arm=-34, fore=30, shank=-30, armR=-46, foreR=34, shankR=-36),
-     42: pose(rear=51, at=(0, -1.75, -.05), neck=-8, head=-6, **wb(-30), sweep=14, arm=-36, fore=28, shank=-30, armR=-46, foreR=32, shankR=-36), 54: pose(rear=6, at=(0, -.75, .10), **wb(20)), 66: STILL}
+g_ = lambda a=0, r=0: dict(arm=-46 + a, fore=10 - a * .5, shank=-8 + a, armR=6 + r, foreR=-8 - r * .6, shankR=10 + r)
+m.move('idle', 90, {0: STILL, 22: pose(rear=2, neck=0, head=-6, turn=3, **wb(12), **g_(6, -5)), 45: pose(rear=-1, neck=-5, head=0, turn=9, **wb(-7), **g_(-7, 6)), 68: pose(rear=2, neck=-1, head=-6, turn=6, **wb(10), **g_(4, -4)), 90: STILL}, loop=True)
+# attack: the whole block rears, comes down, and both hooves strike
+K = {0: STILL, 12: pose(rear=-8, neck=8, head=6, blk=(0, .12, .02), tip=-7, **wb(28), **g_(-10, 10)), 20: pose(rear=-12, neck=-6, head=-6, blk=(0, -.30, .42), tip=-20, **wb(42), arm=-40, fore=10, shank=-10, armR=-34, foreR=4, shankR=-14),
+     28: pose(rear=26, at=(0, -.16, 0), neck=-10, neck2=-8, head=-10, blk=(0, -1.05, .10), tip=9, **wb(-44), arm=-46, fore=30, shank=-34, armR=-40, foreR=34, shankR=-34), 32: pose(rear=28, at=(0, -.18, -.02), neck=-6, neck2=-6, head=-6, blk=(0, -1.10, .02), tip=4, **wb(-50), arm=-42, fore=32, shank=-32, armR=-36, foreR=34, shankR=-32),
+     42: pose(rear=22, at=(0, -.12, 0), neck=-6, head=-6, blk=(0, -1.08, 0), tip=0, **wb(-26), arm=-40, fore=30, shank=-30, armR=-30, foreR=30, shankR=-28), 54: pose(rear=4, blk=(0, -.45, .05), tip=-3, **wb(16), **g_()), 66: STILL}
 show(K, 'fx_arc.L', (22, .4), (27, 1), (31, 1.15), (36, .3)); show(K, 'fx_arc.R', (22, .4), (27, 1), (31, 1.15), (36, .3))
-show(K, 'fx_w0', (28, .2, tuple(AT)), (33, 1.0, tuple(AT)), (42, 1.25, tuple(AT)), (48, .05, tuple(AT)))
-show(K, 'fx_g0', (28, .2, tuple(AT)), (36, 1.5, tuple(AT)), (41, .05, tuple(AT)))
+show(K, 'fx_w0', (28, .2, tuple(AT)), (33, 1.1, tuple(AT)), (42, 1.35, tuple(AT)), (48, .05, tuple(AT)))
+show(K, 'fx_g0', (28, .2, tuple(AT)), (36, 1.6, tuple(AT)), (41, .05, tuple(AT)))
 dust.go(K, 28, AT, 18, .9, 1.0)
-m.move('attack', 66, K, F_, hit=29)
-K = {0: STILL, 9: pose(rear=6, at=(0, .06, -.06), neck=8, **wb(20)), 16: pose(rear=10, at=(0, .10, -.10), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, sweep=78, open_=0, arm=-10, fore=20),
-     38: pose(rear=10, at=(0, .12, -.10), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, sweep=80, open_=0, arm=-10, fore=20), 50: pose(rear=2, **wb(8)), 60: STILL}
-show(K, 'fx_shield', (11, .2), (17, 1), (36, 1.04), (43, .05))
-show(K, 'fx_w1', (11, .3), (18, 1.1), (36, 1.15), (43, .05))
+m.move('attack', 66, K, hit=29)
+# defend: it draws back towards the stone and shuts its wings before itself
+SH_ = dict(rear=12, at=(0, .14, -.04), neck=16, head=10, wing=-4, wing2=-10, wing3=-14, open_=0, arm=-6, fore=26, armR=4, foreR=18)
+K = {0: STILL, 9: pose(rear=6, at=(0, .06, 0), neck=8, **wb(20)), 16: pose(sweep=74, **SH_), 38: pose(sweep=76, **SH_), 50: pose(rear=2, **wb(8), **g_()), 60: STILL}
+show(K, 'fx_shield', (11, .2), (17, 1.15), (36, 1.18), (43, .05))
+show(K, 'fx_w1', (11, .3), (18, 1.35), (36, 1.4), (43, .05))
 m.move('defend', 60, K, guard=(15, 38))
-# summon: a spring breaks out of the ground, the horse rises from it folded in its wings and opens them
-fold = dict(wing=-30, wing2=-30, wing3=-34, sweep=70, open_=0)
-K = {0: pose(rear=36, at=(0, .15, -.52), neck=30, neck2=18, head=10, arm=30, fore=50, shank=60, **fold), 12: pose(rear=36, at=(0, .15, -.50), neck=30, neck2=18, head=10, arm=30, fore=50, shank=60, **fold),
-     28: pose(rear=-6, at=(0, .02, .02), neck=-4, head=-10, arm=-20, fore=-6, **wb(40)), 36: pose(rear=-4, neck=-6, head=-14, arm=-16, armR=10, **wb(20)), 46: pose(rear=0, **wb(-10)), 58: STILL}
-show(K, 'fx_w0', (2, .2), (12, 1.0), (26, 1.2), (36, 1.35), (42, .05))
-show(K, 'fx_g1', (12, .2), (24, 1.4), (30, .05))
-dust.go(K, 14, (0, -.1, 0), 20, 1.0, 1.4)
+# summon: a raw block falls, something knocks from inside, and the horse is out
+IN = dict(rear=20, at=(0, .55, -.25), neck=40, neck2=20, head=20, arm=20, fore=60, shank=60, wing=-30, wing2=-30, wing3=-34, sweep=60, open_=0, size=.42, wings=.05)
+K = {0: pose(blk=(0, 0, 1.7), **IN), 7: pose(**IN), 9: pose(blk=(0, 0, -.03), **IN), 11: pose(**IN), 15: pose(tip=3, **IN), 17: pose(**IN), 20: pose(tip=-3.5, **IN), 22: pose(tip=2, **IN),
+     28: pose(rear=-4, at=(0, -.05, 0), neck=-10, head=-14, wing=10, wing2=4, sweep=20, open_=.4, size=1.03, wings=.8, tip=2, **g_(-12, -20)), 35: pose(rear=-8, neck=-10, head=-14, **wb(36), **g_(-14, -14)), 46: pose(rear=0, neck=-4, head=-6, **wb(-10), **g_(4, 4)), 58: STILL}
+show(K, 'fx_w0', (7, .3), (14, 1.3), (20, .9), (30, 1.7), (42, 1.9), (48, .05))
+show(K, 'fx_g1', (23, .3), (34, 1.9), (40, .05))
+dust.go(K, 23, (0, -.35, .7), 20, 1.3, 1.2)
 m.move('summon', 58, K)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=30, yaw=38, pitch=2, zoom=1.1), ao_tint='#7a6a9a')
+    m.finish(card=dict(clip='idle', frame=0, yaw=40, pitch=-4, zoom=1.12), ao_tint='#7a6a9a')
