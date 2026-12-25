@@ -365,6 +365,8 @@ def lodegar_b(m):
         t.paint(t.ramp(t.n[:, 2], [(-1, '#020409'), (-.3, '#070c15'), (.3, '#101b2a'), (.7, '#223650'), (1, '#5c7c9c')]))
         t.light(.5, t.soft(.030 - t.x, .02) * t.soft(t.z - .5), '#7fdcff'); t.paint('#35c4ec', t.soft(.6 - t.z)); t.shade(.25, (np.floor(t.y) % 3 == 0) * 1.)
         t.paint('#02040a', t.soft(.035 - np.hypot(np.abs(t.wx) * .8, t.wz - 1.975)) * t.soft(-t.wy - 1.70))
+        ey = np.hypot((t.wy + 1.46) * .42 , (t.wz - 2.125) - (t.wy + 1.46) * .45) ; on_ = t.soft(np.abs(t.wx) - .075) * t.soft(-t.wy - 1.25)
+        t.paint('#02040a', t.soft(.055 - ey) * on_); t.paint('#f6feff', t.soft(.030 - ey) * on_)
     for h in shatter(g, 64, wild, 5, .045):
         m.p(h, glass_)
     for k, col, a in ((-.045, '#c4f4ff', .95),):           # the beast itself: light in the shape of a panther
@@ -377,8 +379,6 @@ def lodegar_b(m):
     for q in (1, -1):
         for y, z, L_ in ((-1.68, 1.875, -.17), (-1.60, 1.715, .11)):
             m.p(tube([(q * .062, y, z), (q * .064, y - .01, z + L_ * .6), (q * .058, y + .016, z + L_)], [.025, .018, 0], sides=8, res=3), lambda t: t.paint(t.ramp(t.n[:, 2] + .5, IVORY)))
-        i_ = int(np.argmin(np.linalg.norm(g.v - A(q * .15, -1.47, 2.10), axis=1))); n_ = unit(N[i_] * A(1, 1, .3)); e_ = unit(A(0, .25, 1) - n_ * (A(0, .25, 1) @ n_))
-        m.lit(egg((.095, .030, .030), seg=16, rings=8).rot(0, -24 * q, 0).aim(g.v[i_] + n_ * .115, tuple(e_), tuple(n_)))
         m.p(wing([(q * .13, -1.12, 2.18), (q * .20, -1.02, 2.34), (q * .23, -.88, 2.46)], [(.09, .09), (.06, .06), (.004, .004)], [.045, .03, .006], up=(0, 1, 0), along=(1, 0, 0), tip=0, root=.1, N=16, K=6), dark)
     for w in (f1, f2, h1, h2):                                               # four hooked claws on every paw, dark steel with a burning edge
         fore = w is f1 or w is f2; a, b = w[-1], unit(w[-1] - w[-2]); dn = unit(np.cross((1, 0, 0), b)); dn = dn if dn[2] < 0 else -dn; k_ = 1. if fore else .6
