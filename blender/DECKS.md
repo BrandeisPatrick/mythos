@@ -1,0 +1,57 @@
+# The deck book: one deck, one design idea
+
+Newest word of the project owner (25 December). It stands above BRIEFS.md wherever the two differ.
+
+> Each deck should focus on one genre or one common design element. We can have many more decks, but the units of a deck need to look consistent.
+> I feel like our assets have too many shapes but lack texture and details.
+
+## Few shapes, rich surface
+
+`brush.py` paints design into the texture, pixel by pixel, with relief: `part.brush(fn)`. Read its head and `examples/brush_demo.py`; `examples/brush.webp`
+shows four plain bodies of 5,600 triangles together, all the rest is painted. This is the way to detail from now on.
+
+1. **Shapes:** 1 to 3 big forms make the outline, 5 to 9 middle forms, at most 20 small parts (eyes, claws, buckles). Rounded edges, `soft=1`. No plates upon plates, no
+   rows of spikes, nothing that could be painted instead. Under 45,000 triangles for a small or medium monster, 70,000 for a boss.
+2. **Every large surface is painted in five steps:** a gradient from dark and rich below to light above; `t.hollow` shaded in a richer tone, never grey; the pattern that belongs to the subject
+   (countershading and gills, sponge and glaze, feather rows, panel lines and numbers, brocade); one clean line of trim or a seam; a soft band of light on the shoulder of the form. Relief of 3 to 15 mm under pattern, seam and trim.
+3. **Rest:** 60 to 70 percent of the surface stays quiet (gradient only). Detail gathers at head, chest, hands or weapon.
+4. **Colour:** 60 percent the deck's main colour, 30 percent its second, 10 percent accent. Light against dark must work in a black and white picture too.
+5. **Materials:** three on a monster, clearly different in shine: `skin` soft, `cloth` woven, `bone` lacquered, `metal`, `gem`. The game lays fine grain over them by itself (game/surface.js), so paint no noise.
+6. **Real knowledge first.** Look up how the real thing is built (the species, the cake, the breed, the ship) and take its three most telling features; exaggerate them.
+7. **Proud, not childish.** Cakes and puppies may be charming, but they stand like fighters. People: real proportions, real posture, adult, fully clothed, faces covered (`human.py`).
+8. **Calm effects.** A player got a headache: no white flashes, no strobe, no full-screen light, no streaks. Short soft arcs, rings, crumbs, water, sparks.
+9. Our own designs, names and signs. Copy no card, no character, no logo of any game or brand.
+
+## One family
+
+Before the first model, write the deck's sheet (`blender/decks/<deck>.md`, one page): building rule, three materials, three colours with numbers, the **sign of the family** (one painted mark every member carries at the same kind of place),
+how the eyes look, how small, medium and boss differ, and the list of eight: 3 small (level 3 or 4), 3 medium (5 or 6), 2 bosses (7 or 8), each a different outline and a different job in play.
+Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and let every monster of the deck import it: that keeps them one family. Test: eight black outlines side by side differ, eight colour patches side by side look the same.
+
+## The decks
+
+| Deck | One idea |
+| --- | --- |
+| Dragon | Dragons and the warriors who wear their dragon: each warrior carries the scales, horns and colours of one dragon, and the fused boss joins the pair (rider and dragon grown into one). Crimson |
+| Candy, as **Cake** | Every monster is one kind of cake: Swiss roll, cupcake, cheesecake, fruit tart, doughnut, macaron, layer cake; the bosses are a croquembouche and a wedding cake. Sponge, cream, glaze, fruit. Pink |
+| Arcade and Tech, as **Pixel** | Everything is built of cubes on one grid, like a picture of pixels in three dimensions; parts float a little apart and click together when they strike. Cyan on black or white |
+| Dino | Real dinosaurs only, one species each, as a naturalist would paint them. No armour, no gear. Chestnut with one pattern each |
+| Fish, as **Shark** | Fish, above all sharks, one species each: hammerhead, sawshark, whale shark, thresher, goblin shark, great white; the boss is a megalodon. Ocean blue, countershaded |
+| **Topology** | Dragons whose body is one mathematical shape: ring, band with one side, linked rings, trefoil knot, bottle without inside, saddle, pretzel. Smooth white-violet skin with a fine painted net of lines that follows the shape |
+| **Trooper** | Armoured infantry of a far future: heavy round plates, short capes, big guns, a landing capsule, a walking fortress as boss. Grim and heroic. Olive and bone with one signal yellow |
+| **Bird** | One bird species each, wings that really fold: kingfisher, owl, secretary bird, shoebill, peacock, cassowary, eagle; the boss a giant condor. Feather rows painted. Sky blue and white |
+| **Starship** | One fleet of living spaceships, from drone to flagship, with one hull line, one engine shape, one kind of window. Pearl white with orange |
+| Racer | One racing team: every car another class (kart, rally, formula, muscle, truck, dragster), one livery, wheels as limbs. Racing red |
+| **Puppy** | One dog breed each, brave little guardians and their grown leaders: corgi, shiba, dachshund, border collie, bulldog, husky, great dane; painted coats and collars. Warm cream and red collar |
+| Garden, as **Plant** | One plant species each, the body grown from its own leaves and flower: sunflower, venus flytrap, cactus, lotus, mushroom, pumpkin, bamboo; the boss an old tree. Leaf green |
+| Myth, as **Greek** | Gods and beasts of Greece as living statues: marble with painted gold joints, olive and laurel. Honey gold and marble |
+| **Egypt** | Gods with animal heads and tomb guardians: sandstone, lapis inlay, gold bands, painted columns of our own signs. Lapis blue and gold |
+| **Norse** | Wolf, serpent, raven, valkyrie, frost giant: iron, fur, knotwork carved and painted, runes of light. Ice grey and iron |
+| Shadow, as **Yokai** | Night spirits of old Japan: lacquer, paper, rope, brush-painted waves and clouds. Midnight indigo and vermilion |
+
+## Work
+
+- Existing decks: keep what fits the idea and repaint it with the brush, rework what nearly fits (same slug, name, level, ATK, DEF), and build a new monster (new slug) where the subject is wrong. Remove nothing: note in the sheet which old monster each new one is meant to replace; the coordinating session changes the game.
+- Order: sheet, shared file, then **three pilots (one small, one medium, one boss)**, push, report. Go on at once with the other five; corrections arrive while you work.
+- Clips `idle`, `attack`, `defend`, `summon` as in README.md. Final build with 2048 texture, card art, `node tools/web.mjs <slug>`; the web file near 1 MB, at most 1.8 for a boss.
+- Judge from the game's camera (yaw -135 and 45, pitch 58) and from 1.5 m at the head. Put the finished deck side by side in one picture `blender/decks/<deck>.webp` (at most 300 KB).

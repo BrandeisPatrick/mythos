@@ -24,6 +24,9 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
 | `<slug>.json` | Card stats, size, and clip times in seconds: `attack.hit` is the impact, `defend.guard` the time it is safe |
 | `<slug>_art.png` | Card art, transparent background: soft studio light, one clean line around the figure |
 
+**New: paint, do not pile up.** `part.brush(fn)` paints patterns, seams, glaze, scales, signs and relief into the texture without a single triangle:
+`brush.py`, `examples/brush_demo.py`, `examples/brush.webp`. What each deck is about, and the rules of its look, stand in **`DECKS.md`**, which wins over this file and BRIEFS.md.
+
 ## Conventions
 
 - Z up, metres, the monster **faces -Y**, and its own left is **+X** (`.L` bones). Feet on z = 0, centred on the origin.

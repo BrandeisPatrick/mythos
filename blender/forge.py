@@ -61,10 +61,11 @@ class Geo:
         s.mat, s.sharp, s.w = mat, sharp, None
         s.p0 = s.v.copy()  # the part's own unbent coordinates: surface patterns follow these
         s.surf = None
+        s.art = None
 
     def copy(s):
         g = Geo(s.v.copy(), list(s.f), s.col.copy(), s.mat, s.sharp)
-        g.w, g.surf, g.p0 = s.w, s.surf, s._p0().copy()
+        g.w, g.surf, g.art, g.p0 = s.w, s.surf, s.art, s._p0().copy()
         return g
 
     def _p0(s):
@@ -78,12 +79,17 @@ class Geo:
         s.surf = (name, float(size), float(depth))
         return s
 
+    def brush(s, fn):
+        """fn(t) paints design into the texture, pixel by pixel: patterns, seams, glaze, signs, relief. See brush.py."""
+        s.art = fn
+        return s
+
     def __add__(s, o):
         """Join two parts. They must share a material; skinning is reset."""
         n = len(s.v)
         g = Geo(np.vstack([s.v, o.v]), s.f + [tuple(i + n for i in x) for x in o.f],
                 np.vstack([s.col, o.col]), s.mat, s.sharp)
-        g.p0, g.surf = np.vstack([s._p0(), o._p0()]), s.surf
+        g.p0, g.surf, g.art = np.vstack([s._p0(), o._p0()]), s.surf, s.art or o.art
         return g
 
     # -- placement (all return self, so calls chain)
@@ -253,7 +259,7 @@ def _from_mesh(me, like):
         q = np.empty(len(me.vertices) * 3, np.float32)
         b.data.foreach_get('vector', q)
         g.p0 = q.reshape(-1, 3).astype(float)
-    g.w, g.surf = like.w, like.surf
+    g.w, g.surf, g.art = like.w, like.surf, like.art
     return g
 
 
@@ -545,7 +551,7 @@ def fuse(parts, voxel=0.04, smooth=6, tris=8000, sharp=180):
     for p in parts[1:]:
         src = src + p
     g = Geo(src.v.copy(), list(src.f), src.col.copy(), parts[0].mat, sharp)
-    g.surf = parts[0].surf
+    g.surf, g.art = parts[0].surf, next((p.art for p in parts if p.art), None)
     _modify(g, 'REMESH', mode='VOXEL', voxel_size=voxel)
     if smooth:
         _modify(g, 'SMOOTH', factor=0.5, iterations=smooth)
@@ -910,7 +916,7 @@ class Monster:
         sc.render.fps = FPS
         s.slug, s.name, s.info = slug, name, info
         s.bones, s.parts, s.clips, s._stance, s._ik = {}, [], {}, {}, {}
-        s.arm = None
+        s.arm, s._art = None, {}
 
     # -- skeleton
     def bone(s, name, head, tail, parent=None):
@@ -1095,6 +1101,8 @@ class Monster:
             bpy.ops.object.bake(type=kind)
             im.pack()
             lap('bake ' + kind.lower())
+        if s._art:
+            s._brush(body, size, col, nor, tmp, lap)
         # Back to one material for each kind, all sharing the two maps.
         kinds = []
         for m in real:
@@ -1125,6 +1133,56 @@ class Monster:
         for m, *_ in tmp:
             bpy.data.materials.remove(m)
         body.modifiers['rig'].show_render = body.modifiers['rig'].show_viewport = True
+
+    def _brush(s, body, size, col, nor, tmp, lap):
+        """Bakes where every pixel lies on the monster, lets the parts' own painters work there, and puts the result back."""
+        import brush
+        got = {}
+        for key in ('ident', 'own', 'world', 'facing'):
+            im = bpy.data.images.new('brush_' + key, size, size, float_buffer=True, is_data=True)
+            for m, node, out, em, d in tmp:
+                nt = m.node_tree
+                N, L = nt.nodes.new, nt.links.new
+                node.image = im
+                if key == 'ident':
+                    c = N('ShaderNodeCombineXYZ')
+                    for q, name in enumerate(('PID', 'OCC')):
+                        a = N('ShaderNodeAttribute')
+                        a.attribute_name = name
+                        L(a.outputs['Fac'], c.inputs[q])
+                    o = c.outputs[0]
+                elif key == 'own':
+                    a = N('ShaderNodeAttribute')
+                    a.attribute_name = 'P0'
+                    o = a.outputs['Vector']
+                else:
+                    g = N('ShaderNodeNewGeometry')
+                    o = g.outputs['Position' if key == 'world' else 'Normal']
+                    if key == 'facing':
+                        a = N('ShaderNodeVectorMath')
+                        a.operation = 'MULTIPLY_ADD'
+                        a.inputs[1].default_value = a.inputs[2].default_value = (.5, .5, .5)
+                        L(o, a.inputs[0])
+                        o = a.outputs[0]
+                L(o, em.inputs['Color'])
+                L(em.outputs[0], out.inputs['Surface'])
+            bpy.context.scene.cycles.samples = 1
+            bpy.ops.object.bake(type='EMIT')
+            got[key] = np.empty(size * size * 4, np.float32)
+            im.pixels.foreach_get(got[key])
+            got[key] = got[key].reshape(-1, 4)
+            bpy.data.images.remove(im)
+        pic = []
+        for im in (col, nor):
+            a = np.empty(size * size * 4, np.float32)
+            im.pixels.foreach_get(a)
+            pic.append(a.reshape(-1, 4))
+        brush.apply(s._art, size, *pic, got['ident'], got['own'], got['world'], got['facing'])
+        for im, a in zip((col, nor), pic):
+            im.pixels.foreach_set(a.ravel())
+            im.update()
+            im.pack()
+        lap('brush')
 
     def finish(s, ao=0.55, ao_tint='#3a2a55', ao_dist=0.5, card=None, out=None, texture=2048, relief=1.0, soft=0):
         """Build the mesh and rig, bake shading into the colours, write .blend, .glb, .json and the card art.
@@ -1161,8 +1219,9 @@ class Monster:
                 if '|' in m.name:
                     body.data.materials[i] = _material(m.name.split('|')[0])
         for o in (body, fx):
-            if o and 'P0' in o.data.attributes:
-                o.data.attributes.remove(o.data.attributes['P0'])
+            for name in ('P0', 'PID', 'OCC') if o else ():
+                if name in o.data.attributes:
+                    o.data.attributes.remove(o.data.attributes[name])
         s._make_actions()
         d = out or os.path.join(ROOT, 'assets', 'monsters', s.slug)
         os.makedirs(d, exist_ok=True)
@@ -1207,8 +1266,12 @@ class Monster:
     def _make_object(s, name, parts):
         obs = []
         for i, g in enumerate(parts):
-            g.p0 = g._p0() + (0, (i * 0.6180339) % 1 * 7, 0)  # so that no two parts share a pattern
+            own = (0, (i * 0.6180339) % 1 * 7, 0)
+            g.p0 = g._p0() + own  # so that no two parts share a pattern
             me = _to_mesh(g, f'{name}{i}')
+            if g.art and not g.fx:
+                s._art[i + 1] = (g.art, own)
+                me.attributes.new('PID', 'FLOAT', 'POINT').data.foreach_set('value', np.full(len(g.v), i + 1, np.float32))
             mt = _material(g.mat)
             if not g.fx and not g.mat.startswith('glow'):
                 # One slot for each material and surface; they are merged again after baking.
@@ -1438,6 +1501,7 @@ def _bake_ao(ob, strength, tint, dist, rays=24):
     deg = np.maximum(np.bincount(ed.ravel(), minlength=n), 1)
     for _ in range(4):
         occ = occ * .4 + .6 * (np.bincount(ed[:, 0], occ[ed[:, 1]], n) + np.bincount(ed[:, 1], occ[ed[:, 0]], n)) / deg
+    me.attributes.new('OCC', 'FLOAT', 'POINT').data.foreach_set('value', np.clip(occ * 1.3, 0, 1).astype(np.float32))
     a = me.color_attributes['Color']
     col = np.empty(n * 4, np.float32)
     a.data.foreach_get('color', col)
