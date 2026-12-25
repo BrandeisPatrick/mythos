@@ -95,7 +95,7 @@ emmentail 3 1300 1300
 porkullis 4 1700 1000
 mantamelt 5 2200 1700
 bunkertoise 5 2000 2800
-subodile 6 2600 2000
+submoray 6 2600 2000
 sandwyrm 7 2900 2200
 clubossus 8 3400 2800
 khepsol 3 1300 1900

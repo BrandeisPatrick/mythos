@@ -54,7 +54,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Bird
   tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
   // Kitchen: the ingredients, then the sandwiches
-  tomatoad: 'fall draw 1', emmentail: 'hurt draw 1', porkullis: 'stand pierce', mantamelt: 'come draw 1', bunkertoise: 'stand hard', subodile: 'come kill 2000', sandwyrm: 'stand pierce', clubossus: 'come row 5',
+  tomatoad: 'fall draw 1', emmentail: 'hurt draw 1', porkullis: 'stand pierce', mantamelt: 'come draw 1', bunkertoise: 'stand hard', submoray: 'come kill 2000', sandwyrm: 'stand pierce', clubossus: 'come row 5',
   // Hero: the forms
   galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
