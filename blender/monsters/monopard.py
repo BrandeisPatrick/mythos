@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.08, yr=1.22, track=(.92, .86), R=(.30, .38), wide=(.2, .2), pitch=16, rise=.24, fly=True, info_h=(.34, .40), number='7',
+c = Car('monopard', 'Monopard, Hunter in the Slipstream', yf=-1.08, yr=1.22, track=(.92, .86), R=(.30, .38), wide=(.2, .2), pitch=22, rise=.24, fly=True, info_h=(.34, .40), number='7',
         head=-.80, hip=((.24, -.62, .52), (.30, .62, .50)), knee=(.20, .16), attribute='WIND', level=4, atk=1900, defense=800, reach=3.8,
         lore='It hunts where the air has already been broken. The one in front hears nothing, sees a red dot in the mirror, and then the mirror is gone.')
 # ---- one hull from nose to gearbox
@@ -22,11 +22,11 @@ def hull(y):
     return [(0, b), (w * .7, b), (w * .95, b + .03), (w + .02, m), (w * .92, b + (z - b) * sp(y)), (w * .60, z - .02), (w * .3, z + .01), (0, z + .015)]
 
 
-B = c.shell(hull, -2.04, 1.55, 78, nose=(.20, 2.8, .45), tail=(.10, 3., .42), res=4)
+B = c.shell(hull, -2.04, 1.55, 44, nose=(.20, 2.8, .45), tail=(.10, 3., .42), res=4)
 # ---- airbox, engine cover and fin
 ew = cv((.02, .17), (.3, .19), (.9, .10), (1.42, .03))
 ez = cv((.02, 1.16), (.25, 1.18), (.7, 1.10), (1.1, 1.02), (1.42, .96))
-E_ = c.shell(lambda y: [(ew(y) + .14 * (1 - (y - .02) / 1.4), .60), (ew(y) + .05, .82), (ew(y), ez(y) - .10), (ew(y) * .7, ez(y) - .02), (0, ez(y))], .02, 1.42, 26, nose=(.05, 5., 1.02), tail=(.05, 2., .8), res=4)
+E_ = c.shell(lambda y: [(ew(y) + .14 * (1 - (y - .02) / 1.4), .60), (ew(y) + .05, .82), (ew(y), ez(y) - .10), (ew(y) * .7, ez(y) - .02), (0, ez(y))], .02, 1.42, 14, nose=(.05, 5., 1.02), tail=(.05, 2., .8), res=4)
 
 EYE = [(.075, .545), (.17, .525), (.262, .545), (.268, .610), (.18, .630), (.085, .592)]
 LID = [(.055, .565), (.16, .598), (.275, .622), (.262, .668), (.165, .668), (.06, .628)]
@@ -103,7 +103,7 @@ c.put(tube([(-.23, .10, .84), (-.25, -.12, .93), (-.17, -.36, .965), (0, -.45, .
 
 # ---- a narrow jaw under the needle
 jw = cv((-2.04, .13), (-1.7, .22), (-1.40, .24))
-J = c.shell(lambda y: [(0, .20), (jw(y) * .7, .20), (jw(y), .23), (jw(y) + .01, .28), (jw(y) - .02, .33), (jw(y) - .05, .325), (jw(y) * .5, .28), (0, .28)], -2.04, -1.30, 16, nose=(.14, 2.6, .27), tail=(.08, 2.5, .26), res=3)
+J = c.shell(lambda y: [(0, .20), (jw(y) * .7, .20), (jw(y), .23), (jw(y) + .01, .28), (jw(y) - .02, .33), (jw(y) - .05, .325), (jw(y) * .5, .28), (0, .28)], -2.04, -1.30, 9, nose=(.14, 2.6, .27), tail=(.08, 2.5, .26), res=3)
 c.jaw(-1.25, .34, 24)
 c.put(J, 'jaw', paint=lambda t: (lacquer(t, .15, .4), black(t, t.soft(.245 - t.z)), t.paint(CYAN, t.band(t.z, .255, .016)), t.paint('#1a0508', t.soft(t.n[:, 2] - .5, .05) * t.soft(.15 - np.abs(t.x)))))
 c.maw(.17, -1.70, .28, .44, slat=.04)

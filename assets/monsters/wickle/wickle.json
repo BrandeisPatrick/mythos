@@ -14,8 +14,8 @@
   "lore": "It was asked to keep the light on for five minutes. That was in 1794. It has not complained, but it has begun to sigh.",
   "model": "wickle.glb",
   "art": "wickle_art.png",
-  "tris": 12116,
-  "bones": 21,
+  "tris": 11780,
+  "bones": 19,
   "size": [
     0.68,
     0.74,

@@ -1,0 +1,61 @@
+{
+  "slug": "lodegar",
+  "name": "Lodegar, Hound of the Pole",
+  "deck": "Tech",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "It has no leash, no collar and no joint that could tire. Whoever it guards feels a slight pull at the buttons of the coat.",
+  "model": "lodegar.glb",
+  "art": "lodegar_art.png",
+  "tris": 21480,
+  "bones": 33,
+  "size": [
+    0.75,
+    2.36,
+    1.8
+  ],
+  "min": [
+    -0.38,
+    -1.25,
+    -0.0
+  ],
+  "max": [
+    0.38,
+    1.11,
+    1.8
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
+    },
+    "fall": {
+      "seconds": 1.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

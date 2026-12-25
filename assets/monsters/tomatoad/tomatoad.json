@@ -1,0 +1,62 @@
+{
+  "slug": "tomatoad",
+  "name": "Tomatoad, Leaper of the Vine",
+  "deck": "Kitchen",
+  "role": "normal",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 2,
+  "atk": 1000,
+  "defense": 1100,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 2.8,
+  "lore": "Ripe since the first of July and in a temper ever since. It jumps before it thinks, and it has not had to think yet.",
+  "model": "tomatoad.glb",
+  "art": "tomatoad_art.png",
+  "tris": 18612,
+  "bones": 21,
+  "size": [
+    2.05,
+    1.65,
+    1.29
+  ],
+  "min": [
+    -1.01,
+    -0.95,
+    -0.02
+  ],
+  "max": [
+    1.03,
+    0.7,
+    1.27
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.767
+    },
+    "defend": {
+      "seconds": 1.733,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.3
+      ]
+    },
+    "summon": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
