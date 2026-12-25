@@ -113,13 +113,15 @@ for a, L in ((-34, .50), (0, .68), (34, .50)):
 # ---------------------------------------------------------------- stance and movement
 FL, FR = ('thigh.L', 'shin.L', 'foot.L'), ('thigh.R', 'shin.R', 'foot.R')
 st = merge({0: {'hips': dict(rot=(2, 0, 0), loc=(0, .02, -.04)), 'neck1': (-4, 0, 6), 'neck2': (4, 0, 8), 'neck3': (8, 0, 6), 'neck4': (6, 0, 4), 'head': (4, 0, 2)}},
-           {0: {b: (0, 0, -7) for b in TAIL}}, {0: {'jaw': (9, 0, 0), **both('warm', 0, -30, -3), **both('whand', 0, -8, 0)}})[0]
+           {0: {b: (0, 0, -7) for b in TAIL}}, {0: {'jaw': (9, 0, 0), **both('warm', 0, 17, 37), **both('whand', 0, -8, 0)}})[0]
+st = merge({0: st}, {0: {'hips': dict(rot=(0, 0, 0), loc=(0, 0, .03)), 'neck1': (13, 0, 0), 'neck2': (6, 0, 0), 'neck3': (-2, 0, 0), 'neck4': (-6, 0, 0), 'head': (-13, 0, 0)}})[0]    # crouched, the neck stretched forward
 st = {b: v['rot'] if set(v) == {'rot'} else v for b, v in st.items()}
 m.stance(st)
 
 SOFT = [dict(bones=TAIL, w=.34, gain=.8, amp=2.4, axis=(0, 0, 1), most=30)]
 FT = {FL: {}, FR: {}}
-wings = lambda a, f=0, h=0, s=0: merge({0: both('warm', 0, a, s)}, {0: both('wfore', 0, f, 0)}, {0: both('whand', 0, h, 0)}, {0: {k: v for i in (1, 2, 3) for k, v in both(f'wf{i}b', 0, a * .22, 0).items()}})[0]
+wing0 = lambda a, f=0, h=0, s=0: merge({0: both('warm', 0, a, s)}, {0: both('wfore', 0, f, 0)}, {0: both('whand', 0, h, 0)}, {0: {k: v for i in (1, 2, 3) for k, v in both(f'wf{i}b', 0, a * .22, 0).items()}})[0]
+wings = lambda a, f=0, h=0, s=0: wing0(a - 47, f, h, s - 40)                                # in the clips they rise from the low, wide rest into a V
 neck = lambda x, z=0, hd=0: {**{b: (x * k, 0, z / 4) for b, k in zip(NECK, (.7, 1, 1, 1))}, 'head': (hd, 0, z / 4)}
 
 # ---- effects: shards of ice on a cold breath, crystals where it strikes
@@ -134,7 +136,7 @@ for i in range(5):
     fx_shards(m, f'fx_wall{i}', IC, 5, .42, 1.5 + .35 * (i in (1, 2, 3)) + .3 * (i == 2), 20 + i, lean=.25)
 
 mv = lambda name, L, K, feet=FT, **k: move(m, name, L, K, feet, SOFT, **k)
-mv('idle', 90, merge({0: {}, 45: {'hips': dict(loc=(0, 0, -.045)), 'chest': (-2, 0, 0), 'jaw': (4, 0, 0), **neck(-2.2, 0, 5), **wings(-7, 4, 5)}, 90: {}}, wag(TAIL, {0: 0, 24: 1, 66: -1, 90: 0}, 4, 2, 0)), loop=True, step=3)
+mv('idle', 90, merge({0: {}, 45: {'hips': dict(loc=(0, 0, -.045)), 'chest': (-2, 0, 0), 'jaw': (4, 0, 0), **neck(-2.2, 0, 5), **wing0(-7, 4, 5)}, 90: {}}, wag(TAIL, {0: 0, 24: 1, 66: -1, 90: 0}, 4, 2, 0)), loop=True, step=3)
 
 ATT, HIT = 72, 38
 K = merge({0: {}, 16: {'hips': dict(loc=(0, .22, -.16), rot=(-9, 0, 0)), 'chest': (-10, 0, 0), **neck(-13, 0, 12), **wings(-6, -4, -4, 10), 'jaw': (-6, 0, 0)},
