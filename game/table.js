@@ -73,18 +73,20 @@ function sign(p) {
 // The rules are done with a move before its first picture. ahead: its events that are still to be shown; until then a zone looks as it was.
 let ahead = [], was = [[], []];
 function stands(p, z) {
-  const e = ahead.find((x) => x.p === p && x.z === z && ['destroy', 'rise', 'summon'].includes(x.e));
-  return was[p][z] = !e ? d.side[p].field[z] : e.e === 'destroy' || e.form ? was[p][z] ?? null : null;
+  const e = ahead.find((x) => x.p === p && x.z === z && ['destroy', 'rise', 'summon', 'soar', 'alight'].includes(x.e));
+  return was[p][z] = !e ? d.side[p].field[z] : e.e === 'destroy' || e.e === 'soar' || e.form ? was[p][z] ?? null : null;
 }
 // The gear a racer is seen in: what is still to be shown does not count yet.
 const driven = (p, m, z) => (!m || m.hidden || !d.is(p, 'Racer') ? 0 : ahead.find((x) => x.e === 'gear' && x.p === p && x.z === z)?.was ?? d.gear(m));
+// Who is up in the air, and over which zone: only a shadow is seen of him.
+const flying = (p) => [...(d.side[p].sky ?? []).filter((x) => !ahead.some((e) => e.e === 'soar' && e.id === x.m.id)).map((x) => ({ id: x.m.id, z: x.z })), ...ahead.filter((e) => e.e === 'alight' && e.p === p).map((e) => ({ id: e.id, z: e.z }))];
 const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? (x.under && x.why !== 'battle' ? 2 : 1) : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
 // A place behind the monsters where a seed is about to lie, has just turned a day older or has just grown back: it looks as it did until that is shown.
 function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
@@ -526,6 +528,8 @@ async function play(events) {
     if (e.e === 'lives') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(300); }
     if (e.e === 'seed' || e.e === 'grown') { draw(); await wait(rest[0]?.e === e.e ? 120 : e.e === 'seed' ? 420 : 260); }
     if (e.e === 'dock' || e.e === 'shed') { draw(); spot(e.p, e.z)?.classList.add(e.e === 'dock' ? 'grow' : 'shrink'); await wait(e.e === 'dock' && !fast ? 1050 : 380); }
+    if (e.e === 'soar') { if (!fast) await on(world.soar(s(e.p), e.z)); draw(); await wait(80); }
+    if (e.e === 'alight') { draw(); await wait(fast ? 200 : 950); }
     if (e.e === 'gear') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(rest[0]?.e === 'gear' ? 60 : 300); }
     if (e.e === 'destroy') { draw(); await wait(e.tide ? 40 : { battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : rest[0]?.e === 'destroy' ? 160 : 600)); } // several in a row fall together
     if (e.e === 'life') {
@@ -566,7 +570,7 @@ function heard(e, rest) {
   if (e.e === 'style') voice(e.p, 'power');
   if (e.e === 'effect') voice(e.p, 'power', { gain: 0.8, rate: 1.12 });
   if (e.e === 'boost') voice(e.p, e.by < 0 ? 'dark' : 'equip', { gain: 0.6 });
-  if (e.e === 'wind') voice(e.p, 'tap', { gain: 0.9, rate: 0.8 + 0.2 * (stands(e.p, e.z)?.notch ?? 1) }); if (e.e === 'dock') voice(e.p, 'equip', { gain: 0.8, delay: fast ? 0 : 0.85 / set.speed }); if (e.e === 'shed') voice(e.p, 'swing', { gain: 0.6 }); if (e.e === 'seed') voice(e.p, 'set', { gain: 0.7 }); if (e.e === 'grown') voice(e.p, 'tap', { gain: 0.6, rate: 0.9 }); if (e.e === 'lives') voice(e.p, 'equip', { gain: 0.5, rate: 1.3 }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 }); if (e.e === 'unwind') voice(e.p, 'equip', { gain: 0.7, rate: 1.4 });
+  if (e.e === 'wind') voice(e.p, 'tap', { gain: 0.9, rate: 0.8 + 0.2 * (stands(e.p, e.z)?.notch ?? 1) }); if (e.e === 'dock') voice(e.p, 'equip', { gain: 0.8, delay: fast ? 0 : 0.85 / set.speed }); if (e.e === 'shed') voice(e.p, 'swing', { gain: 0.6 }); if (e.e === 'soar' || e.e === 'alight') voice(e.p, 'wind', { gain: 0.6, rate: e.e === 'soar' ? 1.1 : 0.9 }); if (e.e === 'seed') voice(e.p, 'set', { gain: 0.7 }); if (e.e === 'grown') voice(e.p, 'tap', { gain: 0.6, rate: 0.9 }); if (e.e === 'lives') voice(e.p, 'equip', { gain: 0.5, rate: 1.3 }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 }); if (e.e === 'unwind') voice(e.p, 'equip', { gain: 0.7, rate: 1.4 });
   if (e.e === 'gale') voice(e.p, 'wind');
   if (e.e === 'hush' || e.e === 'tire' || e.e === 'drop') voice(e.p, 'dark', { gain: 0.8 });
   if (e.e === 'coin') voice(e.p, 'pick');

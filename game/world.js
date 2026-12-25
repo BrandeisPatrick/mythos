@@ -538,10 +538,12 @@ export function createWorld(canvas) {
       if (m && !s) { s = field[p][z] = { id: m.id, p, z, at: spot(p, z), hidden: null, pos: null, turn: 0, gone: false }; }
       if (s) {
         const card = d.cards[m.slug]; s.lies = m.hidden; s.wrap = m.mummy; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
+        if (!s.body && !s.tile && up.has(m.id)) { s.hidden = false; s.pos = m.pos; swoop(s); }
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           const face = m.hidden && p ? null : card, side = m.pos === 'def';
-          if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : grave >= 0 ? graves.mouth(grave).add(V(0, 1.1, 0)) : card.extra && W > H ? home0(p, 'extra').setY(1) : from_ ?? sky(p) });
-          else { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
+          if (!s.tile && s.body); // it came from the air: no card lies under it
+          else if (!s.tile) s.tile = lay(face, s.at, p, { hidden: m.hidden, side, from: !fly ? null : grave >= 0 ? graves.mouth(grave).add(V(0, 1.1, 0)) : card.extra && W > H ? home0(p, 'extra').setY(1) : from_ ?? sky(p) });
+          else if (s.tile) { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
           s.hidden = m.hidden; s.pos = m.pos; wary(s);
         }
         if (!m.hidden && !s.body) enter(s); s.gear = m.hidden ? 0 : m.drive ?? 0; drive(s); s.hang = m.hidden ? [] : (m.parts ?? []).map((x) => ({ id: x.id, card: d.cards[x.slug] })); fit(s, fly);
@@ -550,6 +552,7 @@ export function createWorld(canvas) {
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
       if (!!b !== !!behind[p][z]) { if (b) { behind[p][z] = lay(p && !b.up ? null : open(d, p, b), spot(p, z, true), p, { hidden: !b.up, from: fly ? sky(p) : null }); behind[p][z].sealed = b.up && b.kind === 'sign'; behind[p][z].no = b.id; behind[p][z].open = !!b.up; } else { const o = behind[p][z]; if (fly && (falls(d, o.no) || o.no === undefined)) gone(o.no, p, o.at.clone().setY(0.3)); if (fly && falls(d, o.no)) { scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     }
+    for (const p of [0, 1]) circling(p, d.side[p].sky ?? []);
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) { const o = behind[p][z], n = d.side[p].back?.[z]?.seed; if (o && n !== undefined) grow(o, n, !fly); }
     for (const p of [0, 1]) { const z = d.side[p].back?.findIndex((b) => b?.up && b.kind === 'way') ?? -1; props.sync(p, z < 0 ? null : d.decks?.[p], z < 0 ? null : spot(p, z, true), fly, z < 0 ? null : behind[p][z]?.landed, () => { const o = behind[p][z]; if (o && !o.faded) fade({ tile: o }, !fly); }); }
     if (fly) { d.decks?.forEach(props.warm); DEEDS.forEach(props.ready); } bury(d, fly); laid = true; awake();
@@ -606,6 +609,7 @@ export function createWorld(canvas) {
     return long;
   }
   function leave(s) {
+    if (s.kept) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); return; } // it is in the air
     if (s.dived) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); s.m.mixer.stopAllAction(); undress(s.m); return; } // the sea has it already
     s.gone = true; gone(s.id, s.p, s.at.clone().setY(s.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.4), s.m?.glow, s.m ? 0.3 : 0.1); if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
     if (!s.m) return;
@@ -690,6 +694,32 @@ export function createWorld(canvas) {
   const UP_ = V(0, 1, 0), HEART = V(); function carry(m, dt) {
     if (!m.hung?.length) return; m.root.updateMatrixWorld(); const heart = m.root.worldToLocal(HEART.copy(m.heart())); m.heart0 ??= heart.clone();
     for (const h of m.hung) if (h.m) { h.m.mixer.update(dt); h.m.root.position.copy(h.at).add(heart).sub(m.heart0); h.m.root.rotation.y = h.turn - m.face + 0.5; for (const k of ['uFade', 'uDim', 'uFlash', 'uInk']) h.m.u[k].value = m.u[k].value; if (m.u.uGone.value > 0) h.m.u.uGone.value = Math.max(h.m.u.uGone.value, m.u.uGone.value); }
+  }
+  // Birds that take off: they climb in a turn out of the picture, and only a shadow circles over their zone until they swoop down again. up: by the number of the card.
+  const up = new Map(), wing = new THREE.PlaneGeometry(2.7, 2.7).rotateX(-Math.PI / 2);
+  const dim = (() => { // a bird seen from below, soft at its edge; its beak points up in the picture
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.translate(64, 60); g.shadowColor = '#fff'; g.shadowBlur = 3; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -25);
+    for (const k of [1, -1]) { const q = (...l) => g.bezierCurveTo(...l.map((x, i) => (i % 2 ? x : x * k))); if (k < 0) g.moveTo(0, -25); q(3, -21, 4, -17, 4, -13); q(18, -21, 40, -19, 61, 5); q(51, -4, 46, -4, 43, 0); q(37, -8, 31, -7, 28, -3); q(21, -9, 11, -7, 5, 3); q(5, 12, 4, 18, 4, 23); q(7, 30, 10, 36, 11, 43); q(8, 39, 4, 41, 0, 44); }
+    g.fill('nonzero'); return new THREE.MeshBasicMaterial({ color: '#05070c', alphaMap: new THREE.CanvasTexture(c), transparent: true, opacity: 0.5, depthWrite: false });
+  })();
+  async function soar(p, z) {
+    const s = field[p][z], left = watch(); if (!s?.m || calm) return; const m = s.m, at = s.at.clone(), a0 = m.root.rotation.y, way_ = p ? -1 : 1; m.turn = undefined; ring(at, '#dff2ff', 1.4); vfx.burst('wind', at.clone().setY(0.4), 0.9, 0.7);
+    await tween(0.95, (t) => { const e = t * t, w = e * 4.2; m.root.position.set(at.x + Math.sin(w) * 1.3 * e, 10.5 * e, at.z - way_ * (1 - Math.cos(w)) * 1.1 * e); m.root.rotation.y = a0 + w; m.root.rotation.z = -0.45 * Math.sin(Math.PI * Math.min(1, t * 1.2)); m.root.rotation.x = -0.35 * t; });
+    if (left()) return; s.ready = false; s.dived = true; s.kept = true; m.root.visible = false; up.set(s.id, { m, card: s.info });
+  }
+  const shades = new Map(); // the shadows on the ground
+  function circling(p, list) {
+    for (const [id, o] of shades) if (o.p === p && !list.some((x) => x.id === id)) { scene.remove(o.mesh); shades.delete(id); }
+    for (const x of list) if (!shades.has(x.id)) { const mesh = new THREE.Mesh(wing, dim); mesh.renderOrder = 1; scene.add(mesh); shades.set(x.id, { p, mesh, at: spot(p, x.z), w: x.id % 6 }); }
+  }
+  function shadows_(dt) { for (const o of shades.values()) { o.w += dt * 0.9; const flap = 0.86 + 0.14 * Math.sin(clock * 5 + o.w); o.mesh.position.set(o.at.x + Math.cos(o.w) * 0.8, 0.03, o.at.z - Math.sin(o.w) * 0.8); o.mesh.rotation.y = o.w; o.mesh.scale.set(0.95 * flap, 1, 0.95); } }
+  // Back from the sky, without a card.
+  function swoop(s) {
+    const old = up.get(s.id); up.delete(s.id); const come = (m) => {
+      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
+      s.risen = tween(calm ? 0.01 : 0.85, (t) => { const e = 1 - (1 - t) ** 2.4; m.root.position.set(s.at.x + 3.2 * (1 - e), 9 * (1 - e), s.at.z + side * 2.4 * (1 - e)); m.root.rotation.set(0.45 * (1 - e), m.face + 1.6 * (1 - e), 0.35 * (1 - e)); }).then(() => { m.root.position.copy(s.at); m.root.rotation.set(0, m.face, 0); m.turn = m.face; if (!s.gone && !calm) ring(s.at, '#dff2ff', 1.5); }); return m;
+    };
+    s.body = old ? Promise.resolve(come(old.m)) : prepare(s.info, true).then(come).catch(() => { s.failed = true; return null; });
   }
   // The tide: a small fish leaps, dives into the board as into water, and comes up as a card that flies to its owner's hand.
   async function dive(p, z, card, wait = 0) {
@@ -812,7 +842,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   let playing = null;
   function keep(slugs, decks) { if (decks) { playing = decks; setTimeout(() => { cards.keep(playing); graves.keep(playing); }, 1500); } kept = new Set(slugs); // the last cards of the duel before are still burning
     const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
-  function reset() { table++; seals.clear(); props.clear(); home(true); }
+  function reset() { table++; for (const x of up.values()) undress(x.m); up.clear(); seals.clear(); props.clear(); home(true); }
   function home(now) { const back_ = dismiss(); mode = 'board'; waiting = false; rite = -1; lit = null; star = null; if (back_ && !now) { cut({ pos: seat.pos.clone().lerp(seat.look, 0.1), look: seat.look }); back(); } go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); cam.fov = want.fov; jump(); back(); } else after(0.12, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
   const box = (m, at = m.root.position) => { const r = m.wide / 2 * 0.8; return [V(at.x - r, 0, at.z), V(at.x + r, 0, at.z), V(at.x, 0, at.z - r), V(at.x, 0, at.z + r), V(at.x, m.tall, at.z)]; };
@@ -1191,7 +1221,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     glass.visible = splinters.some((c) => c.life > -0.2); if (glass.visible) { splinters.forEach((c, i) => { c.life -= dt; c.v.y -= 9 * dt; c.p.addScaledVector(c.v, dt); c.r.addScaledVector(c.w, dt); M.compose(c.p, Q.setFromEuler(E.set(c.r.x, c.r.y, c.r.z)), S.setScalar(c.life > 0 ? c.s * Math.min(1, c.life * 3) : 0)); glass.setMatrixAt(i, M); }); glass.instanceMatrix.needsUpdate = true; }
     if (dust) dust.material.uniforms.t.value = clock;
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
-    time.value = clock;
+    time.value = clock; shadows_(dt);
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
       const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.power ??= 0; m.power += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.power) * (1 - Math.exp(-6 * dt)); m.u.uPower.value = small && mode === 'board' ? Math.max(0, m.power - 0.085) : m.power; // at rest and from afar nobody sees it on a phone
       if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.power);
@@ -1246,7 +1276,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, fuse, seal, power, resize, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
