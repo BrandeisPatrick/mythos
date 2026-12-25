@@ -970,10 +970,23 @@ class Fine(Pixel):
 
     def finish(s, **kw):
         kw.setdefault('ao', .35); kw.setdefault('texture', 2048); kw.setdefault('ao_tint', '#1b1430')
-        Monster.finish(s, **kw)
+        old = battle.lit; battle.lit = lambda o: (old(o), s.calm_(o))[0]
+        try:
+            Monster.finish(s, **kw)
+        finally:
+            battle.lit = old
 
-    def glow(s, k, c, hot=None):
-        r = ramp5(c); s.letters[k] = (f'glow:{c}', [r[1], r[2], r[3], r[3], hot or r[4]], 'lamp')
+    pure = None
+
+    def calm_(s, o):
+        """Only for the card picture, and only if `pure` is set: lights shine this strong there (2.2 is the house way, it bleaches orange into pink)."""
+        for n in o.node_tree.nodes if s.pure and o.name.startswith('glow') and o.node_tree else ():
+            if n.type == 'EMISSION':
+                n.inputs['Strength'].default_value = s.pure
+
+    def glow(s, k, c, hot=None, of=None):
+        """of: the letter of another light to share one skin with (its bloom, this colour): fewer islands where two lights meet."""
+        r = ramp5(c); s.letters[k] = (s.letters[of][0] if of else f'glow:{c}', [r[1], r[2], r[3], r[3], hot or r[4]], 'lamp')
 
     def at(s, *q):
         """The middle of a cell, or a point between cells, in metres."""

@@ -31,7 +31,7 @@ clean mesh of outer faces and paints it. The rule "round, not sharp" is lifted f
 | --- | --- | --- | --- | --- | --- |
 | **gelbit**, Keeper of the Save Point | small, level 3, WATER, 1100 / 1900 | **draft winner** a black treasure chest that has learned to eat: teeth of gold light, a tongue of coins | wall; leaps and bites | gold `#ffc84a` | cabinox |
 | **pinxel**, Low-Tide Raider | small, level 4, EARTH, 1800 / 1200 | low and wide, one huge claw | attacker | orange `#ff9a1f` | tiltaron |
-| **rotorix**, Talon above the Level | small, level 4, WIND, 1700 / 1300 | **new** a whole falcon as it brakes: wings open, talons forward, feather tips going up in pixels | diving attacker, melee | green eyes `#58f07c` | galaxira |
+| **rotorix**, the Bird That Loads Again | wide in the air, level 4, WIND, 1700 / 1300 | **draft winner** a black phoenix that burns from the feathers inward and falls apart into glowing pixels at the tail | dives claws first; wraps itself in its wings; gathers itself out of burning pixels | orange `#ff8a24` | arcade phoenix |
 | **lupixel**, Runner of the Side-Scroll | medium, level 5, WIND, 2300 / 1500 | a whole wolf on the prowl, true to life | swift attacker | amber eyes `#ffc23a` | joystrix |
 | **tesserax**, Mage of the Last Tile | medium, level 5, DARK, 2100 / 1800 | tall hat, wide robe, ring of tiles | caster | violet `#b06cff` | glitchara |
 | **voxalier**, Knight of the Last Continue | medium, level 6, LIGHT, 2500 / 1900 | **new** tall and calm, cloak to the ground, greatsword with a core of light planted before him | duelist | red `#ff3b52` | blockard, parryx |

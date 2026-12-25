@@ -1,34 +1,34 @@
 {
   "slug": "rotorix",
-  "name": "Rotorix, Talon above the Level",
+  "name": "Rotorix, the Bird That Loads Again",
   "deck": "Pixel",
-  "accent": "#58f07c",
+  "accent": "#ff8a24",
   "attribute": "WIND",
-  "type": "Arcade Beast",
+  "type": "Arcade Phoenix",
   "level": 4,
   "atk": 1700,
   "defense": 1300,
   "range": "melee",
   "reach": 4.2,
-  "lore": "It was drawn to circle far up in the corner, too small to matter. It has used the time to watch every jump. It knows now where you will land.",
+  "lore": "Every time it ends, it ends a little brighter, and begins again one feather larger.",
   "model": "rotorix.glb",
   "art": "rotorix_art.png",
-  "tris": 21051,
-  "bones": 38,
+  "tris": 13738,
+  "bones": 32,
   "size": [
-    6.9,
-    1.9,
-    4.12
+    4.37,
+    1.27,
+    4.15
   ],
   "min": [
-    -3.45,
-    -1.35,
-    0.2
+    -2.19,
+    -0.67,
+    0.31
   ],
   "max": [
-    3.45,
-    0.55,
-    4.32
+    2.19,
+    0.6,
+    4.46
   ],
   "clips": {
     "idle": {
@@ -36,7 +36,7 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.267,
       "loop": false,
       "hit": 0.933
     },
@@ -45,11 +45,11 @@
       "loop": false,
       "guard": [
         0.3,
-        1.233
+        1.4
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.6,
       "loop": false
     }
   },
