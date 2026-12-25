@@ -50,6 +50,8 @@ No eyes, no eye slits, no mouth, no legs, no arms on ships, cars, tanks, clocks,
 4. A theme must be felt, not attached: strings on an ordinary knight do not make a puppet.
 5. One clear shape, few parts, natural or dark calm colours with one glowing or golden accent. Rows of pipes, frames of sticks and chunky toy forms lose.
 
+**Card picture:** the whole monster is in it with a small margin. Buildings show their whole foot; nothing touches the edge of the picture.
+
 ## How the judge works
 On old monsters the trained judges were 76 % right, on the 18 new designs only 10 of 18, no better than a coin: they trusted dragons and knights too much and things without a face too little. **So the owner's taps decide, not the judge.** Show new monsters early, two at a time.
 

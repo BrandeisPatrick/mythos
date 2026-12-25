@@ -4,7 +4,7 @@
   "deck": "Starship",
   "attribute": "WIND",
   "type": "Machine",
-  "accent": "#ffb468",
+  "accent": "#9fd0ff",
   "level": 3,
   "atk": 1300,
   "defense": 1500,
@@ -12,26 +12,26 @@
   "range": "ranged",
   "model": "vigilette.glb",
   "art": "vigilette_art.png",
-  "tris": 19068,
+  "tris": 15920,
   "bones": 10,
   "size": [
-    1.4,
-    1.55,
-    1.46
+    2.25,
+    3.21,
+    0.73
   ],
   "min": [
-    -0.7,
-    -0.56,
-    0.34
+    -1.13,
+    -1.95,
+    0.91
   ],
   "max": [
-    0.7,
-    0.99,
-    1.79
+    1.12,
+    1.26,
+    1.63
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.333,
       "loop": true
     },
     "attack": {
