@@ -20,7 +20,9 @@ export const tint = (kind, glow) => { const c = new THREE.Color(HUE[kind]); if (
 const ember = `{ vec3 b = vBody; float f = n3(b * 2.6 - vec3(0., uTime * 1.5, 0.)) * .62 + n3(b * 6.5 - vec3(0., uTime * 2.7, 0.)) * .38 + rim * .22;
   float lick = smoothstep(.56, .82, f); float a = lick * min(uPower, 1.); outgoingLight = mix(outgoingLight, pow(max(uHue, vec3(.004)), vec3(mix(1.1, .42, lick * lick))) * 1.35, a * .85); }`;
 export const SURFACE = {
-  fire: ember, soul: ember,
+  fire: ember,
+  soul: `{ vec3 b = vBody; float f = n3(b * 2.2 - vec3(0., uTime * .9, 0.)) * .65 + n3(b * 5.5 - vec3(0., uTime * 1.7, 0.)) * .35; float edge = smoothstep(.05, 0., abs(f - .6)), pale = smoothstep(.6, .8, f); // cold fire: thin licking lines and a breath of light, the face stays to be seen
+    outgoingLight = mix(outgoingLight, uHue * .8, pale * .22 * min(uPower, 1.)) + uHue * edge * .6 * uPower; }`,
   bolt: `{ vec3 b = vBody; float k = floor(uTime * 13.), g = floor(uTime * 5.); float gate = smoothstep(.52, .66, n3(b * 1.3 + g * 3.7));
     float w = abs(n3(b * 3. + k * 1.9) + (n3(b * 9. + k) - .5) * .22 - .5); float halo = smoothstep(.13, 0., w) * gate * min(uPower, 1.), core = smoothstep(.022, .004, w) * gate; outgoingLight = mix(outgoingLight, uHue * .6, halo * .7) + (uHue + .25) * core * 1.15 * uPower; }`,
   water: `{ vec3 b = vBody; float w = abs(n3(b * 2.4 + vec3(uTime * .25, -uTime * .5, 0.)) - n3(b * 3.4 - vec3(0., uTime * .4, uTime * .2))); outgoingLight += uHue * smoothstep(.09, 0., w) * .55 * uPower; }`,
@@ -157,7 +159,7 @@ export function createVfx(scene, { small = false } = {}) {
     },
     burst(k, p, s = 1, force = 1) { const c = HOT(k), n = Math.round(30 * force * some), low = V(p.x, 0.05, p.z); for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5) * s, rnd(-0.4, 0.6) * s, rnd(-0.5, 0.5) * s)), c, s, 1.2); each(0.45 * force, 40 * some, () => breath[k](around(low, rnd(0.3, 1.3) * s), c, s, 1)); },
     // A storm that runs from one side of a row to the other.
-    storm(from, to, time) { const c = HOT('wind'), at = V(); let x = 0; each(time, 90 * some, (dt, e) => { x = e; at.lerpVectors(from, to, x); breath.wind(around(at, rnd(0.3, 1.1), rnd(0.2, 1.6)), c, 1.3, 1.4); if (rnd() < 0.2) smoke(around(at, 0.8), DUST, 1); }); for (let i = 0; i < 7; i++) gust(() => at, c, { r: 0.75 + i * 0.2, h: 3.6, y: i * 0.1, w: 0.42, time: time + 0.15, turns: 3.4, a: 1.5, out: 0.5, wait: i * 0.03 }); },
+    storm(from, to, time) { const c = HOT('wind'), at = V(); let x = 0; each(time, 90 * some, (dt, e) => { x = e; at.lerpVectors(from, to, x); breath.wind(around(at, rnd(0.3, 1.1), rnd(0.2, 1.6)), c, 1.3, 1.4); if (rnd() < 0.45) smoke(around(at, 0.7), DUST, 0.9); }); for (let i = 0; i < 7; i++) gust(() => at, c, { r: 0.4 + i * 0.16, h: 3.4, y: i * 0.08, w: 0.17, time: time + 0.15, turns: 3.2, a: 0.42, out: 1.5, wait: i * 0.04 }); }, // narrow at the foot, wide at the top
     // Light that grows out of the ground along a row.
     bloom(from, to, time, k = 'light') { const c = HOT(k); for (let i = 0; i < 8; i++) ray(from.clone().lerp(to, (i + rnd(0.2, 0.8)) / 8), c, { h: rnd(4, 7), w: 0.62, time: rnd(0.9, 1.3), wait: i * 0.05, lean: 0.05, a: 1 }); each(time, 60 * some, () => breath.light(from.clone().lerp(to, rnd()).add(V(0, rnd(0.2), rnd(-0.5, 0.5))), c, 1.2, 1)); },
     arc(from, to, k = 'bolt') { const c = HOT(k); for (let i = 0; i < 4; i++) bolt(from, to, c, 0.3 - i * 0.05, 0.3, 0.05 + i * 0.03, i * 0.05); },
@@ -189,8 +191,9 @@ export function createVfx(scene, { small = false } = {}) {
     // The blow lands. force 1, or more when it destroys.
     strike(m, p, dir, force = 1) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m) * (0.85 + force * 0.2), n = Math.round(26 * force * some), low = V(p.x, 0.05, p.z);
-      for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s, 1.15);
-      if (k === 'fire' || k === 'soul') each(0.5 * force, (k === 'soul' ? 30 : 50) * some, () => breath[k](around(low, rnd(0.2, 1.1) * s), c, s, 1));
+      const hot = k === 'fire' || k === 'light'; // fire stands around whoever is hit, not in front: he stays to be seen
+      for (let i = 0; i < n * (hot ? 0.45 : 1); i++) breath[k](hot ? around(low, rnd(0.7, 1.3) * s).setY(p.y + rnd(-0.7, 0.4)) : p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s * (hot ? 0.8 : 1), 1.15);
+      if (k === 'fire' || k === 'soul') each(0.5 * force, (k === 'soul' ? 30 : 50) * some, () => breath[k](around(low, rnd(0.6, 1.25) * s), c, s * 0.85, 1));
       if (k === 'bolt') { for (let i = 0; i < 2 + force * 2; i++) bolt(p.clone(), around(low, rnd(0.8, 2)), c, 0.18 * s, 0.24, 0.14, i * 0.04); if (force > 1) bolt(p.clone().add(V(0, 8, 0)), low, c, 0.27 * s, 0.24, 0.05); }
       if (k === 'water' || k === 'wind') for (let i = 0; i < 3; i++) gust(() => low, c, { r: 0.8 * s, h: 1.6 * s, w: 0.26 * s, time: 0.6, wait: i * 0.07, out: 0.8, a: 1 });
       if (k === 'light') for (let i = 0; i < 6; i++) ray(p, c, { h: rnd(1.6, 3) * s, w: 0.24 * s, time: 0.45, lean: 1.2, wait: i * 0.02, a: 0.8 });

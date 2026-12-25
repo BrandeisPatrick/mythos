@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 import human as _h
 
-m = Human('nymphaedra', 'Nymphaedra, Lotus Warden', H=1.70, heads=7.5, build='f', attribute='WATER', type='Plant Knight', deck='Garden', role='small', level=3, atk=1000, defense=2100,
+m = Human('nymphaedra', 'Nymphaedra, Lotus Warden', H=1.70, heads=7.5, build='f', attribute='WATER', type='Plant', deck='Garden', role='small', level=3, atk=1000, defense=2100,
           range='melee', reach=3.2, accent='#8fe9ff',
           lore='The pond has had no owner since the monastery drowned, yet every spring its lilies are counted. Those who come to take one hear the water close behind them.')
 U = m.U
