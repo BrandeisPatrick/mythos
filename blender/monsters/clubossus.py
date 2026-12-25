@@ -17,12 +17,13 @@ for i, z in enumerate((1.12, 1.24, 1.33, 1.45, 1.67, 1.80, 1.97, 2.10)):
     LAY.append(m.bone(f'lay{i + 1}', (0, C, z), (0, C, z + .12), LAY[-1] if LAY else 'hips'))
 CH = 'lay4'                                                                      # the middle toast carries head and arms
 HK, HO = 1.22, np.array((0, -.62, 1.72))                                        # the head was drawn smaller and grew
-hk = lambda g: g.warp(lambda v: (v - HO) * HK + HO)
+HF = np.array((0, -.26, .02))                                                  # and it looks out from under the toast
+hk = lambda g: g.warp(lambda v: (v - HO) * HK + HO + HF)
 m.bone('head', (0, -.55, 1.78), (0, -1.0, 1.80), CH)
 m.bone('jaw', (0, -.72, 1.51), (0, -1.3, 1.36), 'head')
-EY = (np.array((.25, -1.175, 1.875)) - HO) * HK + HO
+EY = (np.array((.25, -1.175, 1.875)) - HO) * HK + HO + HF
 m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'head')
-SH, EL, WR = (1.18, .02, 1.86), (1.86, .12, 1.28), (1.66, -.46, .56)
+SH, EL, WR = (1.18, .02, 1.86), (1.86, .12, 1.28), (1.66, -.46, .625)
 m.chain('arm', [SH, EL, WR], CH, '.L')
 HD = np.array((-.10, -.12, -1.)) / np.linalg.norm((-.10, -.12, -1.))
 m.bone('hand.L', WR, np.array(WR) + HD * .3, 'arm2.L')
@@ -72,7 +73,7 @@ m.add(at(hamfold(T2 * 1.0, inner=.6, out=.12, waves=8, amp=.04, thick=.085, droo
 bread(T3, .25, Z['t3'], 'lay8', 11)
 
 # the checked cloth lies over the top toast, its corner hangs down the back
-N, S_ = 18, .92
+N, S_ = 14, .60
 g = []
 for i in range(N + 1):
     for j in range(N + 1):
@@ -82,7 +83,7 @@ cl = Geo(g, [(i * (N + 1) + j, i * (N + 1) + j + 1, (i + 1) * (N + 1) + j + 1, (
 
 def lay_down(v):
     a = math.radians(45)
-    x, y = v[:, 0] * math.cos(a) - v[:, 2] * math.sin(a), v[:, 0] * math.sin(a) + v[:, 2] * math.cos(a) + .42
+    x, y = v[:, 0] * math.cos(a) - v[:, 2] * math.sin(a), v[:, 0] * math.sin(a) + v[:, 2] * math.cos(a) + .60
     edge, r = .93, .10
     d = np.clip(y - edge, 0, None)
     q = np.minimum(d / r, 1.45)
@@ -96,7 +97,7 @@ cl.solidify(.03)
 
 
 def napkin_(t):
-    gingham(t, t.x + .055, t.z + .055, .11)
+    gingham(t, t.x + .10, t.z + .10, .20)
     e = S_ - np.maximum(np.abs(t.x), np.abs(t.z))
     t.paint(DEEP, t.band(e, .035, .028, .004)).paint(CREAM, t.soft(.018 - e, .004))
     t.shade(.22, smoothstep(np.abs(t.noise(.45, 3, 1, stretch=(1, 1, 2.5))), .30, .0), WINE)
@@ -145,13 +146,22 @@ def face(t):
         for k in range(3):                                                       # folds beside the nose
             l = t.line([(s * (.20 + .06 * k), 1.80 - .02 * k), (s * (.28 + .066 * k), 1.71 - .02 * k), (s * (.31 + .07 * k), 1.61 - .01 * k)], .024, 'front', taper=.8)
             t.shade(.30, l, WINE).raise_(-.010, l)
-    t.light(.22, smoothstep(t.n[:, 2], .5, 1), '#ffd2b8')
+    y, z, x = t.wy - HF[1], t.wz, np.abs(t.wx)
+    t.paint('#b03420', smoothstep(np.hypot((x - .50) / .24, (z - 1.70) / .26), 1, .3) * f * .6)                       # dark cheeks
+    sn = t.soft(1 - np.hypot(t.wx / .27, (z - 1.70) / .155) + .10 * t.noise(.12, 3, 2), .05) * f * smoothstep(-t.wy, 1.45, 1.55)
+    t.paint(t.ramp(z, [(1.58, '#a5141a'), (1.80, '#ee3a26')]), sn * .9).raise_(.012, sn)                             # the snout went into the sauce
+    for i in range(3):                                                             # marks of the grill over the brow
+        g = t.band(t.wx - .30 * (t.wy + 1.2), (i - 1) * .21, .075, .012) * smoothstep(t.n[:, 2], .35, .6) * smoothstep(z, 1.93, 1.99) * smoothstep(-t.wy, .85, 1.0)
+        t.paint('#6e2413', g * .8).raise_(-.010, g)
+    for s in (-1, 1):
+        n = t.shape([(-.06, -.006), (-.018, .032), (.06, .014), (.036, -.024)], 'front', at=(s * .10, 1.695), res=5)
+        t.paint('#4a0a12', n)
 
 
 m.add(hk(satin(hd, face)), 'head')
-jw = fuse([tube([(.0, -.72, 1.52), (0, -1.0, 1.44), (0, -1.28, 1.42)], [(.46, .15), (.47, .15), (.30, .12)], 26, 5), ball((.36, .13, .10), 20, 10).move(0, -1.33, 1.47)], .04, 7, 2200)
+jw = fuse([tube([(.0, -.50, 1.54), (0, -1.0, 1.44), (0, -1.28, 1.42)], [(.46, .15), (.47, .15), (.30, .12)], 26, 5), ball((.36, .13, .10), 20, 10).move(0, -1.33, 1.47)], .04, 7, 2200)
 m.add(hk(satin(jw, skin_(1.0, 1.9, belly=lambda t: smoothstep(1.44 - t.wz, 0, .12) * .9))), 'jaw')
-tk = [tube([(x, -1.30 + abs(x) * .25, 1.48), (x * 1.03, -1.395 + abs(x) * .25, 1.60), (x * .98, -1.40 + abs(x) * .25, 1.60 + h)], [r * .9, r, .015], 14, 4) for x, r, h in ((-.27, .062, .15), (.27, .062, .15), (-.12, .045, .03), (.12, .045, .03))]
+tk = [tube([(x, -1.30 + abs(x) * .25, 1.48), (x * 1.03, -1.395 + abs(x) * .25, 1.60), (x * .98, -1.40 + abs(x) * .25, 1.60 + h)], [r * 1.2, r * 1.3, .015], 14, 4) for x, r, h in ((-.33, .060, .17), (.33, .060, .17), (-.12, .045, .03), (.12, .045, .03))]
 m.add(hk(wet(join(tk), lambda t: t.paint(t.ramp(t.wz, [(1.52, '#eec79a'), (1.68, CREAM)])))), 'jaw')
 eye(m, 'head', 'lids', EY, .185, (.16, -1, -.08), 22, skin_(1.3, 2.1), open_=28)
 
@@ -159,7 +169,7 @@ ap0 = skin_(.1, 2.1, belly=lambda t: t.x * 0)
 
 
 def ap(t):
-    ap0(t)
+    floury(.0, .36, ap0)(t)
     sash(t, np.arctan2(t.y, t.x) * .30, t.z, 1.93, .34, .118)
 
 m.add(satin(tube([(.72, .06, 1.78), (.98, .04, 1.90), (1.30, .03, 1.80), (1.62, .08, 1.50), EL, (1.84, -.10, 1.02), (1.74, -.34, .76), WR], [.24, .36, .40, .33, .29, .32, .30, .24], 26, 5, sharp=180), ap), bones=['arm1.L', 'arm2.L'], power=5, mirror=True)
@@ -178,7 +188,7 @@ def small(t):
 
 for g_, d in ((satin(bun_top(sb, .40, lip=.06), small), .035), (lettuce(sb, inner=.5, out=.13, waves=8, amp=.05, droop=.03, seed=6, seg=84, rows=5), .0)):
     m.add(g_.aim(np.array((1.40, .03, 1.98)) + AX * d, AX, (0, -1, 0)), 'arm1.L', mirror=True)
-leg(m, ['leg1.L', 'leg2.L'], [(.52, .14, .98), (.60, .08, .84), (.81, -.03, .60), (.78, .10, .32)], [.30, .34, .31, .26], (.78, .10, .31), .33, 'foot.L', turn=20, long=1.5, wide=1.05, paint=skin_(0, 1.3))
+leg(m, ['leg1.L', 'leg2.L'], [(.52, .14, .98), (.60, .08, .84), (.81, -.03, .60), (.78, .10, .32)], [.30, .34, .31, .26], (.78, .10, .335), .33, 'foot.L', turn=20, long=1.5, wide=1.05, paint=skin_(0, 1.3))
 
 crumbs(m, 'fx_burst', (0, -4.7, 1.3), 22, 1.6, .13, ('#e3261a', CREAM, LEAF, CHEESE), 1.)
 g = ring(1.0, .10, 56, 10).rot(90, 0, 0).move(0, -4.5, 1.3).use('fx')
@@ -188,7 +198,7 @@ napkin(m, 'fx_ward', (0, -2.1, 1.7), 1.9, n=5)
 # ---- moves
 HID = 1e-6
 GRIP = dict(lance=dict(scale=HID))
-rest = {'hips': dict(loc=(0, 0, 0), rot=(4, 0, 0)), 'lance': dict(scale=HID), 'jaw': (0, 0, 0)}
+rest = {'hips': dict(loc=(0, 0, 0), rot=(4, 0, 0)), "lance": dict(scale=HID), "jaw": (0, 0, 0)}
 m.stance(rest)
 for s in ('.L', '.R'):
     m.ik('foot' + s, ('leg1' + s, 'leg2' + s, 'foot' + s))

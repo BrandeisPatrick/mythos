@@ -81,7 +81,7 @@ test('each ingredient counts once, the ones on the table go first, and all from 
   ({ d } = cook(['loafric', 'emmentail'], ['tomatoad', 'tomatoad', 'tomatoad', 'tomatoad', 'tomatoad'])); assert.deepEqual(can(d), ['sandwyrm'], 'only what takes one from the table');
 });
 test('Order Up: one ingredient may be missing, not two', () => {
-  const { d, c } = cook(['loafric'], ['tomatoad'], 'sign'); assert.deepEqual(can(d), []); assert.deepEqual(can(d, 'sign'), ['bunkertoise', 'mantamelt', 'sandwyrm', 'subodile']); refused(d, { a: 'play', id: c.id, as: id(d, 'clubossus') }); d.foe.field[0] = mon('low'); d.do({ a: 'play', id: c.id, as: id(d, 'subodile') }); assert.equal(d.me.field[0].slug, 'subodile'); assert.equal(d.foe.field[0], null);
+  const { d, c } = cook(['loafric'], ['tomatoad'], 'sign'); assert.deepEqual(can(d), []); assert.deepEqual(can(d, 'sign'), ['bunkertoise', 'mantamelt', 'sandwyrm', 'submoray']); refused(d, { a: 'play', id: c.id, as: id(d, 'clubossus') }); d.foe.field[0] = mon('low'); d.do({ a: 'play', id: c.id, as: id(d, 'submoray') }); assert.equal(d.me.field[0].slug, 'submoray'); assert.equal(d.foe.field[0], null);
 });
 test('once a turn a card goes for the ingredient that is missing', () => {
   const { d, c } = cook(['loafric', 'loafric'], []), as = id(d, 'mantamelt'), n = count(d), need = d.me.hand[1]; assert.deepEqual(d.spare(d.me.extra.find((y) => y.id === as)).map((y) => y.id), [c.id, d.me.hand[2].id]); refused(d, { a: 'trade', id: need.id, as }); refused(d, { a: 'trade', id: 1, as }); refused(d, { a: 'trade', id: c.id });

@@ -11,7 +11,7 @@ hull = Hull([(-1.72, 1.06, .055, .022, .02, 2.6), (-1.25, 1.05, .088, .028, .024
 m = Shark('serrath', 'Serrath, Saw of the Shallows', hull, [-.42, -.16, .12, .42, .74, 1.05, 1.36], jaw=dict(y0=-.70, y1=-.47, w=.155, fade=.5), fore=(-.84, -1.28),
           type='Sawshark', level=4, atk=1800, defense=1200, accent='#ff6a3a', range='melee', reach=3.4,
           lore='The carpenters of the coast once asked to borrow its saw. They got it back through the keel.')
-m.style = dict(yaw=5, tail=12, curve=16, droop=-1, lag=.62, gape=9, fins=dict(pec1=1, pec2=1.4))
+m.style = dict(yaw=5, tail=12, curve=36, droop=-1, lag=.62, gape=9, fins=dict(pec1=1, pec2=1.4))
 
 
 def spots(t, back):

@@ -916,7 +916,7 @@ function lift() {
 addEventListener('pointermove', (e) => {
   if (e.pointerId !== drag?.finger) return;
   const x = e.clientX - drag.x, y = e.clientY - drag.y; drag.at = [e.clientX, e.clientY];
-  if (!drag.on) { if (drag.card ? -y < 14 || -y < Math.abs(x) * 0.7 : Math.hypot(x, y) < 16) return; if (!lift()) { drag = null; return; } }
+  if (!drag.on) { if (drag.card ? -y < 14 || (-y < Math.abs(x) * 0.7 && e.clientY > drag.b.getBoundingClientRect().top) : Math.hypot(x, y) < 16) return; /* steeply, or once the finger has left the card upwards */ if (!lift()) { drag = null; return; } }
   $('ghost').style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
   const to = document.elementFromPoint(e.clientX, e.clientY)?.closest(drag.card ? '#f0 .land,#mat .aim,#top.aim' : '#f1 .aim,#top.aim') ?? null;
   if (to !== drag.hit) { drag.hit?.classList.remove('over'); to?.classList.add('over'); drag.hit = to; }

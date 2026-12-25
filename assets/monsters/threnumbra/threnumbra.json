@@ -1,0 +1,57 @@
+{
+  "slug": "threnumbra",
+  "name": "Threnumbra, Duet for a Coffin Organ",
+  "deck": "Undead",
+  "role": "fusion",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 8,
+  "atk": 2900,
+  "defense": 2300,
+  "accent": "#3f9ea6",
+  "range": "ranged",
+  "lore": "He plays what she cannot forget, and she keeps him dry while he does. The audience has been lying down since the second bar.",
+  "model": "threnumbra.glb",
+  "art": "threnumbra_art.png",
+  "tris": 49305,
+  "bones": 75,
+  "size": [
+    4.7,
+    3.18,
+    3.97
+  ],
+  "min": [
+    -2.35,
+    -1.56,
+    0.0
+  ],
+  "max": [
+    2.35,
+    1.62,
+    3.97
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.9,
+      "loop": false,
+      "hit": 1.233
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

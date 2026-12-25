@@ -6,7 +6,8 @@ element of the deck, the sunken fleet and the tide, makes it a legend.
 **Building rule.** One smooth hull from snout to tail with a real mouth cut into it, a full lower jaw, then only fins, eyes and teeth (`shark.py`). Take the three most telling features of the species and
 exaggerate them. The invention is painted, or it is one great shape. Eighteen to forty loose pieces, the boss sixty: rows of teeth, the saw and the frill are one part each.
 
-**Stance.** Breast to the rival, nose up by 30 degrees (the wobbegong 18), the tail back to the level in an S, so that the table's camera sees face, teeth and gills (`style['rear']`). They lie down for the strike.
+**Stance.** A tight turn, like a swimmer at the wall: the tail comes round to the flank, breast and face stay with the rival, the head is 15 degrees up, the breast fins lie flat (`style['curve']`, `style['rear']`).
+So the shark is short and wide, fills its place on the board, and the table's camera sees face and painted back at once. It uncoils for the strike.
 The body bends from the skull to the tail in one travelling wave, `m.swim`; all clips start and end in the same curve.
 
 **Three colours.** Ocean blue `#1f63c4`, moved a little for each species with `palette()`; milk belly `#eef5f6`; coral `#ff6a3a` as the accent: gill slits, iris, tips of the fins, one drop in the sign.
@@ -29,10 +30,10 @@ Every member also has five gill slits lined with coral; those of the two bosses 
 | `shagrune` | a coral reef in flower, five colours, heads of very different size |
 | `gobrilith` | the deep sea with a few lights of its own; its snout is the lantern |
 | `malleor` | sunlight on sand; its head is a ship's anchor with gilded flukes, shank and stock, the sign is the ring |
-| `threscia` | a current that winds around it and runs out into the tail, a scythe of water with a crest of foam |
+| `threscia` | a current that winds around it and runs out into the tail: a broad flat scythe of water with a white crest, laid forward over the back |
 | `carcharion` | breaking surf that runs up the flank; three harpoon scars healed with gold |
 | `rhincora` | the night sky, with constellations over the true pattern of bars and spots |
-| `megalorn` | the ribs of a galleon grown in with coral, a torn fin, barnacles and tooth scars on the brow, pale pilot fish |
+| `megalorn` | the ribs of a galleon grown in with coral, a torn fin, barnacles and tooth scars on the brow, silver pilot fish with blue bands |
 
 | Slug | Species, telling features | Level, ATK / DEF | Job in play | Meant to replace |
 | --- | --- | --- | --- | --- |

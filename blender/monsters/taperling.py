@@ -17,7 +17,7 @@ m.bone('leg.L', (.15, .02, .25), (.17, .0, .10), 'body'); m.bone('foot.L', (.17,
 m.mirror_bones()
 
 E = (.47, .06)
-paint = skull_(R, eyes=E, wide=.37, high=.40)
+paint = skull_(R, eyes=E, wide=.37, high=.40, dark='#6d5a63', deep='#54464f')
 
 
 def face(t):
@@ -29,8 +29,14 @@ m.add(dens(skull(R, 60, 30, eyes=E, wide=.37, high=.40, long=.06, el=(-.84, 1.52
 m.add(dens(skull(R * .985, 44, 9, long=.06, eyes=E, el=(-1.5, -.89)).brush(paint), 1.4).move(*C), 'jaw')
 for q in (1, -1):
     d = unit(A(q * math.sin(.46), -math.cos(.46), .05))
-    for g in eye(C + d * R * .84, unit(A(q * .25, -1, .16)), .092, .42, -7 * q):
-        m.add(g, 'skull')
+    # heavy lids of wax over both eyes; only a thin crescent of light is left below them
+    c = C + d * R * .80
+    b = ball((.100, .070, .094), 22, 14).paint('#ffffff').use('bone')
+
+    def lid(t):
+        t.paint(t.ramp(t.z, [(-.06, BONE1), (.0, BONE3)])).shade(.35, t.soft(.006 - np.abs(t.z + .004 + .9 * t.x ** 2)), PLUM)
+        t.paint(INK2, t.soft(-.024 + .8 * t.x ** 2 - t.z)).paint(TEAL2, t.soft(-.034 + .8 * t.x ** 2 - t.z) * t.soft(t.z + .078))
+    m.add(dens(b.brush(lid), 1.8).rot(-6, 0, 24 * q).move(*c), 'skull')
 # the candle, its wax as a white cap of hair
 cap_a = np.linspace(0, 2 * pi, 56, endpoint=False)
 drop = np.interp((cap_a / (2 * pi) * 7) % 1, [0, .22, .5, .78, 1], [0, .55, 1, .55, 0]) * np.array([.95, .55, 1.15, .12, .95, .60, 1.2])[(cap_a / (2 * pi) * 7).astype(int) % 7]
