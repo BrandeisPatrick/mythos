@@ -697,7 +697,7 @@ export function createWorld(canvas) {
   // Back from the sky, without a card.
   function swoop(s) {
     const old = up.get(s.id); up.delete(s.id); const come = (m) => {
-      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
+      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI; scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
       s.risen = tween(calm ? 0.01 : 0.85, (t) => { const e = 1 - (1 - t) ** 2.4; m.root.position.set(s.at.x + 3.2 * (1 - e), 9 * (1 - e), s.at.z + side * 2.4 * (1 - e)); m.root.rotation.set(0.45 * (1 - e), m.face + 1.6 * (1 - e), 0.35 * (1 - e)); }).then(() => { m.root.position.copy(s.at); m.root.rotation.set(0, m.face, 0); m.turn = m.face; if (!s.gone && !calm) ring(s.at, '#dff2ff', 1.5); }); return m;
     };
     s.body = old ? Promise.resolve(come(old.m)) : prepare(s.info, true).then(come).catch(() => { s.failed = true; return null; });
