@@ -33,4 +33,6 @@ Each wears at most one small piece of gear.
 | aldermast | Great dane | boss | 8 | 3000 / 2500 | tall as a horse, long neck | captain's mantle | rises and comes down like a gate |
 
 The deck is all new and replaces no older monster.
-In the game the body looks best with the tile `fur` or `hair` of `game/surface.js`; the coats are exported as `hair`, so they get `hair` by themselves.
+Built with the kit of 25 December: 23 to 32 loose pieces, coats exported as `hair` with the tile `fur` without its grain, because the hair is painted.
+
+**Where a number of the look book is missed, and why.** Small ones have about 30,000 triangles (aim 25,000): the round heads and the fused locks need them. The dalmatian's spots cover more than a tenth of its coat: they are the breed. Several coats carry more chestnut than cream: they are natural coats.
