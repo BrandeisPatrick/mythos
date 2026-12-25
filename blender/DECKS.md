@@ -10,8 +10,8 @@ Newest word of the project owner (25 December). It stands above BRIEFS.md wherev
 `brush.py` paints design into the texture, pixel by pixel, with relief: `part.brush(fn)`. Read its head and `examples/brush_demo.py`; `examples/brush.webp`
 shows four plain bodies of 5,600 triangles together, all the rest is painted. This is the way to detail from now on.
 
-Measured on all 145 monsters: the typical one has 367 loose pieces, 265 of them tiny, which eat half of the triangles for a fifth of the surface, and cut its texture into thousands of snippets, so that one pixel is 10 mm wide. The best ones
-(domelet, pipraptor, tricerion, spinarok) have about 70 pieces and 3 mm a pixel. So fewer pieces also means sharper paint.
+Measured on all 145 monsters: the typical one has 367 loose pieces, 265 of them tiny, which eat half of the triangles for a fifth of the surface, and cut its texture into thousands of snippets, so that one pixel is 9 mm wide. The best ones
+(domelet, pipraptor, tricerion, spinarok) have about 70 pieces, the first two 3 mm a pixel. Every monster we have is judged in `decks/_REVIEW.md` (read the part on your deck); how to reach the look, with sources and a proposal for each deck: `decks/_LOOK.md`. So fewer pieces also means sharper paint.
 
 1. **Shapes:** 1 to 3 big forms make the outline, 5 to 9 middle forms, at most 20 small parts. A row of teeth, the claws of a foot, a string of beads count as one: join them into one part. Hard limit: **80 loose pieces, a boss 120**. Nothing smaller than 4 percent of the
    height is its own geometry, except eyes, teeth and claws. Geometry only where it changes the outline; scales, small folds, rivets, gold trims are painted. Rounded edges, `soft=1`.
