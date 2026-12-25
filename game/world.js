@@ -351,7 +351,7 @@ export function createWorld(canvas) {
     if (asked === name) return; asked = name;
     if (!grounds.has(name)) { const p = build(name); grounds.set(name, p); p.catch(() => grounds.delete(name)); }
     const g = await grounds.get(name).catch(() => null);
-    if (asked !== name) return; stage__('ground', 1); if (!g) { if (!ground) veil = 0, bare = true; return; } bare = false;
+    if (asked !== name) return; stage__('ground', 1); if (!g) { asked = ''; if (!ground) veil = 0, bare = true; return; } bare = false;
     if (ground) { for (let i = 0; on && brawl && i < 60; i++) await pause(0.1); const old = ground; if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(old.root); if (ground === old) ground = null; }
     if (asked !== name) return; // chosen anew while the old one faded: the newer call brings its own
     ground = g; const i = g.info;
@@ -1314,7 +1314,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     set speed(x) { speed = x; },
     // 'auto', or a tier that stays: 'low', 'mid', 'high'.
     quality(x) { auto = x === 'auto'; const t = { low: 'weak', mid: 'middle', high: 'strong' }[x] ?? memo.tier; if (t !== T.tier) shift(t); const n = auto ? memo.step : 0; pilot.set(n, T.fps); thrift(n); },
-    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, get missing() { return bare || awaited().some((s) => s.failed); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn; missing: its ground or a monster did not come
+    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, get bare() { return !ground; }, get missing() { return bare || awaited().some((s) => s.failed); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn; missing: its ground or a monster did not come
     get spare() { return spare; },
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
