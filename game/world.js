@@ -144,7 +144,7 @@ function dress(o, u, el, dark, slug) {
       ${live ? SURFACE[el] : ''}
       outgoingLight = mix(outgoingLight, vec3(1.6), uFlash); if (uDim > 0.) { float grey = dot(outgoingLight, vec3(.3, .59, .11)); outgoingLight = mix(outgoingLight, mix(vec3(grey), outgoingLight, .7) * .5, uDim); } // who only looks on stands in the half-dark
       ${kind === 'glow' ? '' : 'outgoingLight = mix(outgoingLight, uGlow * .015 + .004, uInk); // the moment of the blow: a dark shape before the light'}
-      if (uGone > 0.) outgoingLight += uGlow * 5. * smoothstep(-.09, 0., ash);
+      if (uGone > 0.) outgoingLight += uGlow * 2. * smoothstep(-.09, 0., ash);
       outgoingLight = clamp(outgoingLight, vec3(0.), vec3(7.)); // and the light on it likewise
       #include <opaque_fragment>`);
   };
@@ -987,7 +987,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     } else if (!calm) { cam.shake = 0.02 + weight * 0.025; slow = 0.05 + weight * 0.06 + (m.rank === 'ace' ? 0.03 : 0); m.jolt = 0.03; if (t) t.jolt = 0.05; }
     // Three endings: the shield holds, the shield breaks and its owner is thrown back, or the blow comes back and throws the attacker home.
     const beaten = fall.includes('a');
-    if (t) { t.u.uFlash.value = 0.1; tween(0.1, (x) => { t.u.uFlash.value = 0.1 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
+    if (t) { t.u.uFlash.value = 0.04; tween(0.14, (x) => { t.u.uFlash.value = 0.04 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
     if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, 1.9); }
     if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.04; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: past(m.heart(), m, t), at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
