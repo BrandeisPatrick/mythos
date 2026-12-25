@@ -9,7 +9,7 @@ from norse import _stitch
 
 m = Beast('drakhavn', 'Drakhavn, the Ship that Woke', deck='Norse', attribute='WIND', type='Dragon', level=8, role='ace', atk=3100, defense=2500, accent='#5fe3e8', range='ranged',
           lore='They buried the king in his ship, with his shields, under a hill, so that he would have something to sail in. Nobody had asked the ship. One winter night, when the sky was green, it got up and left. The king was not on board.')
-m.budget, m.aim, m.size = 70000, 50000, 1.25
+m.budget, m.aim, m.size = 70000, 50000, 1.36
 SIDES = ((1, '.L'), (-1, '.R'))
 bb = m.bone
 tr = lambda P, r, s=24, **kw: tube(P, r, s, 5, sharp=180, **kw)
@@ -21,8 +21,8 @@ NB = m.chain('neck', NK, 'body')
 bb('head', NK[-1], NK[-1] + A(0, -.6, 0), NB[-1]); bb('jaw', NK[-1] + A(0, -.20, -.10), NK[-1] + A(0, -.8, -.14), 'head')
 TL = np.array([(0, 1.55, 1.40), (0, 2.02, 1.66), (0, 2.34, 2.16), (0, 2.34, 2.76), (0, 2.02, 3.10), (0, 1.72, 2.92), (0, 1.78, 2.66)])
 TB = m.chain('tail', TL[:5], 'body')
-LEG = {'f': (A(.50, -.78, 1.05), A(.70, -.52, .82), A(.66, -.70, .36), A(.66, -.80, 0)), 'h': (A(.48, 1.00, 1.08), A(.74, .66, .88), A(.68, 1.20, .50), A(.68, 1.04, 0))}
-W = [A(.56, -.62, 1.80), A(1.28, -.36, 2.78), A(2.10, -.24, 3.00), A(3.05, .10, 2.86)]
+LEG = {'f': (A(.68, -.78, 1.05), A(.90, -.52, .82), A(.86, -.70, .36), A(.86, -.80, 0)), 'h': (A(.66, 1.00, 1.08), A(.94, .66, .88), A(.88, 1.20, .50), A(.88, 1.04, 0))}
+W = [A(.84, -.62, 1.80), A(1.56, -.36, 2.78), A(2.38, -.24, 3.00), A(3.33, .10, 2.86)]
 for q, n in SIDES:
     s = A(q, 1, 1)
     for f, (a, b, c, p) in LEG.items():
@@ -34,7 +34,7 @@ m.soft = [dict(bones=TB[1:], w=.36, amp=2.2, axis=(0, 0, 1), most=16)]
 
 # ================================================================ the hull: one shell, outside and inside
 Y0, Y1 = -1.42, 1.78
-bw = lambda y: .70 * np.maximum(1 - np.abs((y - .16) / 1.72) ** 2.3, .02) ** .62
+bw = lambda y: .98 * np.maximum(1 - np.abs((y - .16) / 1.72) ** 2.6, .02) ** .60
 zt = lambda y: 1.72 + .30 * ((y - .16) / 1.6) ** 2
 zk = lambda y: .82 + .42 * np.abs((y - .16) / 1.6) ** 3.2
 NY, NS = 40, 15
@@ -141,11 +141,11 @@ def stem(R, LN, back=1):
     return fn
 
 
-RN = [.40, .345, .285, .245, .230, .225]
+RN = [.54, .48, .40, .335, .290, .265]
 g = tube(NK, [(r * .82, r) for r in RN], 24, 6, sharp=180)
 LN = float(np.sum(np.linalg.norm(np.diff(spline(NK, 6), axis=0), axis=1)))
 m.add(dens(g.paint('#ffffff').use('stone').surface('smooth').brush(stem(RN, LN)), 1.1), bones=['body'] + NB, power=6)
-RT = [.38, .30, .235, .175, .130, .100, .060]
+RT = [.50, .41, .31, .175, .130, .100, .060]
 g = tube(TL, [(r * .82, r) for r in RT], 22, 6, sharp=180)
 LT = float(np.sum(np.linalg.norm(np.diff(spline(TL, 6), axis=0), axis=1)))
 m.add(g.paint('#ffffff').use('stone').surface('smooth').brush(stem(RT, LT)), bones=['body'] + TB, power=6)
@@ -211,13 +211,13 @@ for q, n in SIDES:
         on_head(tube([(q * x, y, -.085), (q * x * 1.10, y - .008, -.085 + l * .55), (q * x * 1.04, y + .015, -.085 + l)], [r, r * .8, .003], 8, 2, sharp=180).paint('#eef4f2').use('bone'), 'jaw')
 # a torc with the sign where neck and hull meet
 R = .235
-p = A(0, -1.63, 1.42)
+p = A(0, -1.80, 1.42)
 m.add(dens(brooch(R).brush(sign(R)).aim(p, unit(A(0, -1, .02)), UP), 1.5), NB[0])
 
 
 # ================================================================ legs of oak, shod with iron
 def leg_(t):
-    wood(t, np.arctan2(np.abs(t.wx) - .66, t.wy) * .12 + .2, t.wz, .11)
+    wood(t, np.arctan2(np.abs(t.wx) - .86, t.wy) * .12 + .2, t.wz, .11)
     z = t.wz
     ir = smoothstep(z, .335, .325)
     iron(t2 := t, z, 0, .36, (IR0, IR1, IR2)) if 0 else None
@@ -226,7 +226,7 @@ def leg_(t):
     f = np.where(np.abs(t.wy - LEG['f'][3][1]) < .45, 0, 1)
     py = np.where(f == 0, LEG['f'][3][1], LEG['h'][3][1])
     t.paint(PALE1, smoothstep(py - .30 - t.wy, 0, .02) * (z < .2))
-    cx = np.where(f == 0, .66, .68)
+    cx = np.where(f == 0, .86, .88)
     a = np.arctan2(np.abs(t.wx) - cx, -(t.wy - np.where(f == 0, -.72, 1.17)))
     belt(t, a * .115, z - .415, .070, 2, count=(4, 2 * pi * .115), line=.020, deep=.012)
     t.shade(.55, t.hollow, NIGHT)
@@ -240,7 +240,7 @@ for f in 'fh':
 RS = .280
 TINT = (ICE1, None, ICE3, None, ICE1)
 for q, n in SIDES:
-    for i, y in enumerate((-.86, -.42, .02, .46, .90, 1.32)):
+    for i, y in enumerate((-.90, -.44, .02, .48, .94, 1.38)):
         p = hull_pt(np.array([y]), np.array([.93 * q]))[0]
         nn = unit(A(q, 0, .10) + A(0, .42 * (y - .16), 0))
         m.add(dens(round_shield(RS, .16, 22).brush(lambda t, c=(ICE1, OK2, ICE4)[i % 3]: shield(t, t.x, t.y, RS, c)).rot(0, 0, 0).aim(p + nn * (.055 + .012 * (i % 2)) - UP * .06, unit(nn + A(0, -.16, 0)), UP), 1.25), 'body')
@@ -253,7 +253,7 @@ V, P0, KK = [], [], []
 for i in range(NU):
     k = i / (NU - 1)
     a = np.array([np.interp(k, sA, ARM[:, j]) for j in range(3)])
-    foot = np.array([np.interp(k, [0, .30, .55, .80, 1], v) for v in ([.70, 1.30, 1.95, 2.60, 3.02], [1.42, 1.72, 1.72, 1.36, .55], [1.78, 1.62, 1.72, 2.00, 2.44])])
+    foot = np.array([np.interp(k, [0, .30, .55, .80, 1], v) for v in ([.98, 1.58, 2.23, 2.88, 3.30], [1.42, 1.72, 1.72, 1.36, .55], [1.78, 1.62, 1.72, 2.00, 2.44])])
     foot = foot + A(0, -.10, .05) * abs(math.sin(k * pi * 4))              # the free edge is cut in bows
     for j in range(NV):
         v = j / (NV - 1)
@@ -308,8 +308,8 @@ m.add(yard.paint('#ffffff').use('stone').surface('smooth').brush(yard_), bones=[
 
 # ================================================================ stance and moves
 MO = O + A(0, -.80, -.04)
-X = effects(m, hit=(0, -5.1, .9), ward=(0, -2.9, 1.9), R=1.75, big=1.5, ice=7, flakes=6)
-lights(m, (0, -5.1, .0), 3, 3.0, 1.9)
+X = effects(m, hit=(0, -4.7, .9), ward=(0, -2.9, 1.9), R=1.75, big=1.5, ice=7, flakes=6)
+lights(m, (0, -4.7, .0), 3, 3.0, 1.9)
 for i in range(2):                                                       # breath: two twisting ribbons of the light
     fx_bone(m, f'fx_polar{i}', MO, FRONT)
     g = breath(2.7, .40, 3, i * 2 + 1, .9, 26)
@@ -320,7 +320,7 @@ for i in range(2):                                                       # breat
 
 def ps(body=(0, 0, 0), at=(0, 0, 0), neck=(0, 0, 0), bow=0, head=(0, 0, 0), jaw=0, tail=0, up=0, sweep=0, fold=0):
     """neck: turn of every neck bone; bow > 0 curls the neck back into an S; up / sweep / fold: the sails."""
-    up += 18 if fold == 0 else 0                                         # at rest both sails stand in a V
+    up = min(up + 44, 66) if fold == 0 else up; at = (at[0], at[1], at[2] - .20)   # low on his legs;                                       # at rest both sails stand in a V
     k = {'body': dict(rot=body, loc=at), 'head': head, 'jaw': (jaw, 0, 0)}
     for i, b in enumerate(NB):
         k[b] = (neck[0] + bow * (1, .6, -.2, -.9, -.8)[i], neck[1], neck[2])
@@ -375,7 +375,7 @@ else:
     show(m, K, 'fx_ring', (42, .3), (50, 1.7), (57, 2.1), (60, .02))
     for i in range(3):
         t = 52 + 3 * i
-        d = tuple(A(0, 5.1 + .2, 1.55)); r = (0, 0, (90, 74, 106)[i])
+        d = tuple(A(0, 4.7 + .2, 1.55)); r = (0, 0, (90, 74, 106)[i])
         show(m, K, f'fx_light{i}', (t, (.5, .4, .08), d, r), (t + 7, (.95, .8, 1.0), d, r), (t + 16, (1.0, .9, 1.05), d, r), (t + 25, (1.1, .9, .05), d, r))
     m.move('summon', SUM, K, UPS)
 

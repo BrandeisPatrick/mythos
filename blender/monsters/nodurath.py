@@ -7,15 +7,16 @@ from topology import *
 m = Topo('nodurath', 'Nodurath, the Great Knot', attribute='DARK', level=8, atk=3100, defense=2400, range='melee', reach=4.4,
          lore='Every rope in the world ends somewhere, so every knot can be undone. Nodurath ate the end.')
 
-K, A, r, LEAN = 1.62, .74, .30, 62
-C = np.array((0, .75, 1.95))
+K, A, r, LEAN = 1.62, .84, .30, 80
+C = np.array((.45, .55, 1.72))
 c, s_ = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
 E1, E2, E3 = np.array((1., 0, 0)), np.array((0, s_, c)), np.array((0, -c, s_))
-TURN = PI / 2
+TURN = 5 * PI / 4                                               # it opens at the one corner over which neither player looks at the heart
 
 
 def knot(t):
-    """x = (2 + cos 2t) cos 3t, y = (2 + cos 2t) sin 3t, z = sin 4t"""
+    """x = (2 + cos 2t) cos 3t, y = (2 + cos 2t) sin 3t, z = sin 4t, run through backwards (this knot is its own mirror image)"""
+    t = -np.asarray(t, float)
     q = 2 + np.cos(2 * t)
     x, y, z = q * np.cos(3 * t), q * np.sin(3 * t), np.sin(4 * t)
     x, y = x * math.cos(TURN) - y * math.sin(TURN), x * math.sin(TURN) + y * math.cos(TURN)
@@ -24,14 +25,14 @@ def knot(t):
 
 cut0, cut1 = .20, TAU - .05                                     # the knot opens at its highest point, for neck and tail
 tan = lambda t: unit(knot(t + .01) - knot(t - .01))
-H, HD = np.array((.36, -.95, 4.00)), unit((.05, 1, -.06))
-tip = knot(TAU) + np.array((-1.7, .55, .60))
+H, HD = knot(np.array(0.)) + np.array((.50, -.42, 1.42)), unit((-.02, 1, -.10))
+tip = knot(TAU) + np.array((-1.05, 1.25, 1.25))
 ahead = np.stack([H - HD * q + np.array((0, 0, -.055)) * q * q for q in np.linspace(3.8, 0, 60)])
-neck = hermite(H, HD * 3.4, knot(cut0), tan(cut0) * 3.0)
-tail = hermite(knot(cut1), tan(cut1) * 2.2, tip, unit((-.6, .1, .75)) * 1.4)
-way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 1100))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .6, 9), unit((-.6, .1, .75))), smooth=60, bends=[knot(cut0), knot(cut1)], reach=.6)
+neck = hermite(H, HD * 2.6, knot(cut0), tan(cut0) * 2.6)
+tail = hermite(knot(cut1), tan(cut1) * 2.2, tip, unit((-.1, .45, .85)) * 1.4)
+way = Way(ahead, np.vstack([neck, knot(np.linspace(cut0, cut1, 1100))[1:], tail[1:]]), tip + np.multiply.outer(np.linspace(0, .6, 9), unit((-.1, .45, .85))), smooth=60, bends=[knot(cut0), knot(cut1)], reach=.6)
 L = way.L
-rad = lambda s: r * (1.12 + .14 * np.exp(-((s - 1.6) / 1.2) ** 2)) * (1 - .16 * smoothstep(s, 3, 10.)) * (1 - .86 * smoothstep(s, L - 3.0, L) ** 1.1)
+rad = lambda s: r * (1.06 + .30 * (1 - smoothstep(s, .05, 1.3)) + .14 * np.exp(-((s - 1.6) / 1.2) ** 2)) * (1 - .16 * smoothstep(s, 3, 10.)) * (1 - .86 * smoothstep(s, L - 3.0, L) ** 1.1)
 
 m.bone('body', C, C + (0, 0, .3), 'root')
 m.spine(way, 66, 0, L - .02)
@@ -41,9 +42,9 @@ base = skin(rad, L, turns=4, phase=PI, half=.85, every=0.42, around=6)
 
 def hide(t):
     base(t)
-    d = np.linalg.norm(t.w - C, axis=1)                         # the loops are lit from the heart
-    toward = np.clip(np.sum((C - t.w) * t.n, 1) / np.maximum(d, .1), 0, 1)
-    t.light(.55, toward ** 1.5 * (1 - smoothstep(d, .5, 1.5)), '#4fe8c0')
+    d = np.linalg.norm(t.w - C - E3 * .16, axis=1)                         # the loops are lit from the heart
+    toward = np.clip(np.sum((C + E3 * .16 - t.w) * t.n, 1) / np.maximum(d, .1), 0, 1)
+    t.light(.80, toward ** 1.2 * (1 - smoothstep(d, .6, 1.9)), '#2fd3b0')
 
 
 m.along(g.brush(hide))
@@ -54,7 +55,7 @@ pair_fins(m, way, 1.00, 1.55, r, thick=.034)
 blade(m, way, L - .12, 1.45)
 
 # the point at rest: a ball of light in the heart of the knot, which every loop goes round
-HEART, Rb = C + E3 * .02, .37
+HEART, Rb = C + E3 * .16, .52
 m.bone('heart', HEART, HEART + (0, 0, .3), 'body')
 
 
@@ -94,16 +95,16 @@ def idle(f, L=120):
 
 def attack(f, L=78):
     x = f / L
-    k = pose(float(kf(f, (0, 0), (20, -.75), (33, 2.35), (42, 2.45), (74, 0))), 2 * x, .06)
+    k = pose(float(kf(f, (0, 0), (20, -.22), (33, 2.35), (42, 2.45), (74, 0))), 2 * x, .06)
     k['body'] = dict(loc=(0, float(kf(f, (0, 0), (20, .40), (33, -.75), (43, -.75), (74, 0))), 0), rot=(float(kf(f, (0, 0), (20, -8), (33, 8), (44, 5), (74, 0))), 0, 0))
     k['jaw'] = (float(kf(f, (0, 0), (20, 8), (29, 34), (33, 28), (35, -6), (46, -6), (64, 0))), 0, 0)
-    twist(k, 'head', (float(kf(f, (0, 0), (20, -15), (33, 12), (44, 6), (70, 0))), 0, 0))
+    twist(k, 'head', (float(kf(f, (0, 0), (20, -10), (33, 12), (44, 6), (70, 0))), 0, 0))
     return k | both('fin', 0, 0, float(kf(f, (0, 0), (20, -14), (32, 38), (46, 22), (72, 0)))) | both('ear', 0, 0, float(kf(f, (0, 0), (22, 20), (42, 20), (70, 0))))
 
 
 def defend(f, L=64):
     x, g_ = f / L, float(kf(f, (0, 0), (13, 1), (46, 1), (62, 0)))
-    k = pose(-1.0 * g_, x)
+    k = pose(-.25 * g_, x)
     k['body'] = dict(rot=(-13 * g_, 0, 0), loc=(0, .3 * g_, .08 * g_))
     twist(k, 'head', (13 * g_, 0, 0))
     return k | both('fin', 0, -20 * g_, -34 * g_) | both('ear', 0, 0, 20 * g_) | {'jaw': (-6 * g_, 0, 0)}
@@ -111,7 +112,7 @@ def defend(f, L=64):
 
 def summon(f, L=80):
     g_ = float(kf(f, (0, 1), (62, 0), ease=lambda q: 1 - (1 - q) ** 2.4))
-    k = pose(-2.0 * g_, 0)
+    k = pose(-.3 * g_, 0)
     k['body'] = dict(rot=(0, 0, 420 * g_), loc=(0, 1.2 * g_, 1.8 * g_ * (1 - g_)), scale=1 - .92 * g_ ** 1.5)
     return k
 
@@ -127,4 +128,4 @@ m.bake('defend', defend, 64, 3, guard=(13, 46), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 80, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=26, yaw=32, pitch=16, zoom=1.42))
+    m.finish(ao=.30, card=dict(clip='attack', frame=26, yaw=34, pitch=34, zoom=1.2))
