@@ -434,9 +434,9 @@ const decide = () => new Promise((ok) => { ready_(false); chance = { ...d.ask, i
 let felled = null;
 // Several could come from the deck or the graveyard: one touch chooses who. This question cannot be put away.
 const choosing = () => $('pile').classList.contains('elect');
-const elect = (ids) => new Promise((ok) => { ready_(false);
+const elect = (ids, say) => new Promise((ok) => { ready_(false);
   const q = d.side[ME], l = ids.map((id) => [...q.deck, ...q.grave].find((c) => c.id === id)).filter((c, i, a) => c && a.findIndex((x) => x.slug === c.slug) === i);
-  if (look) see(null); $('log').hidden = true; $('whose').replaceChildren(el('b', '', 'Who comes?')); $('cards').classList.remove('none'); $('pile').style.setProperty('--f', DECK[names[ME]][0]);
+  if (look) see(null); $('log').hidden = true; $('whose').replaceChildren(el('b', '', say)); $('cards').classList.remove('none'); $('pile').style.setProperty('--f', DECK[names[ME]][0]);
   $('cards').replaceChildren(...l.map((c) => { const b = el('button'); b.append(face(c, ME)); b.setAttribute('aria-label', d.cards[c.slug].name); b.onclick = () => { $('pile').classList.remove('elect'); $('pile').hidden = true; ok([null, c.id]); }; return b; }));
   $('pile').classList.add('elect'); $('pile').hidden = false; $('cards').tabIndex = -1; $('cards').focus({ preventScroll: true });
 });
@@ -444,7 +444,7 @@ async function replies(g) {
   while (d.ask && d.winner === null) {
     let ev;
     if (d.ask.p === ME) {
-      const [z, id] = d.ask.when === 'pick' ? (fast ? [null, d.ask.ids[0]] : await elect(d.ask.ids)) : fast ? [reply(d, d.ask)] : await decide(); if (g !== game) return false; if (gone) return lost(gone), false;
+      const [z, id] = d.ask.ids ? (fast ? [null, d.ask.ids[0]] : await elect(d.ask.ids, d.ask.when === 'draft' ? 'Draft one' : 'Who comes?')) : fast ? [reply(d, d.ask)] : await decide(); if (g !== game) return false; if (gone) return lost(gone), false;
       const move = { a: 'answer', z, ...(id === undefined ? {} : { id }) }; ev = d.do({ ...move, p: ME }); link?.send(move, d.check());
     } else { document.body.classList.add('asks'); ev = await theirs(g); document.body.classList.remove('asks'); if (!ev) return false; }
     still(); const shown = show(ev); save(); await shown; if (g !== game) return false;
@@ -466,6 +466,7 @@ async function rival() {
     if (pal) { ev = await theirs(g); if (!ev) return; } else { await pause(380); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d, set.foe === 'full' ? undefined : set.foe === 'easy' ? 6 : 11 + beaten().length); ev = next ? next() : d.finish(); /* each rival of the tour knows one more trick than the last */ }
     const shown = show(ev); save(); await shown; if (g !== game) return;
   }
+  if (d.ask && !(await replies(g))) return; // your own turn may begin with a question: the draft
   if (gone && d.winner === null) return lost(gone);
   busy = false; draw();
 }

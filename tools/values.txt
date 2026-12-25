@@ -219,3 +219,11 @@ fish_sandwich 6 2600 2000
 cheeseburger 7 2800 2300
 figure_eight 6 2800 2200
 fivefold 7 3200 2600
+holdfast 3 1000 2000
+sprinter 3 1500 900
+batter 4 1700 1300
+kickstar 4 1800 1100
+boxer 4 1900 900
+quarterback 5 2200 1700
+centre 6 2400 2200
+captain 8 2900 2500
