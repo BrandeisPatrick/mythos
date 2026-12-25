@@ -106,3 +106,22 @@ test('against the Seals it uses what it has: a needle, a gale, a blow at the wal
   let d = at(spell('bolt')); think(d)(); assert.equal(d.seals(1), false); d = at(spell('gale')); think(d)(); assert.equal(d.seals(1), false);
   d = at(null); d.me.field[0] = mon('big', { atk: 0, turned: true }); d.minds = [null, null]; d.foe.back[4] = null; const ev = think(d)(); assert.equal(ev.find((e) => e.e === 'battle')?.z, 0); assert.equal(d.foe.field[1], null, 'the defender that keeps them alight, not the other one'); assert.ok(d.foe.field[3]);
 });
+test('nobody waits to lose: a full hand is played, and against burning Seals everything is tried', () => {
+  const run = (d, k) => { for (let i = 0; i < 30 && d.winner === null && d.player === 0; i++) { const f = think(d, k); f ? f() : d.finish(); } return d.side[0]; };
+  for (const k of [6, 12, undefined]) { const d = duel(['Fish', 'Fish'], [reply, reply]); d.me.hand = ['revive', 'gale', 'hush', 'deny', 'bolt', 'pit', 'mend', 'mend'].map(spell); d.me.grave = [hand('low')]; d.foe.back[0] = spell('mirror'); d.foe.field[0] = mon('big'); assert.ok(run(d, k).hand.length <= RULES.most - 2, `${k} tricks`); assert.ok(!d.side[0].grave.some((c) => c.own)); }
+  const d = duel(['Fish', 'Myth'], [reply, reply]); d.foe.back[2] = up('sign'); d.foe.count = 3; d.foe.field[1] = mon('low', { pos: 'def', guard: 900 }); d.me.field = [mon('low'), mon('low'), mon('low'), mon('low'), mon('low')]; d.me.hand = [hand('big')]; run(d); assert.equal(d.foe.player, undefined); assert.equal(d.side[1].field[1], null, 'the great one comes and breaks the wall');
+});
+test('it does not always send the weakest first, and never knows what lies face-down', () => {
+  const first = new Set(); for (let i = 0; i < 12; i++) { const d = duel(['Fish', 'Fish'], [reply, reply]); d.turn = 3 + 2 * i; d.phase = 'battle'; d.me.field[0] = mon('low'); d.me.field[1] = mon('big'); d.foe.back[0] = spell('mirror'); d.minds = ['ask', 'ask']; const ev = think(d)?.(); first.add(d.me.field[0]?.attacked ? 0 : 1); assert.ok(ev); } assert.equal(first.size, 2);
+  const at = (slug) => { const d = duel(['Fish', 'Fish'], [reply, reply]); d.me.life = 1500; d.me.field[0] = mon('low', { id: 1 }); d.foe.field[0] = mon(slug, { id: 2, hidden: true, pos: 'def' }); d.phase = 'battle'; think(d)?.(); return d.phase + d.side[0].field.map((m) => m?.attacked) + d.side[0].life; }; assert.match(at('low'), /true/, 'behind, it dares'); assert.match(at('big'), /true|^battle/);
+});
+test('whatever takes life says which card it was; the blow itself does not', () => {
+  const d = duel(['Fish', 'Fish']), c = spell('burn'); d.me.hand = [c]; assert.deepEqual(d.do({ a: 'play', id: c.id }).at(-1).src, { p: 0, kind: 'burn' }); const s = spell('smite'); d.me.hand = [s]; d.foe.field[0] = mon('low'); assert.deepEqual(d.do({ a: 'play', id: s.id, at: 0 }).find((e) => e.e === 'life').src, { p: 0, kind: 'smite' });
+  d.me.field[0] = mon('pinxel'); const ev = d.do({ a: 'attack', z: 0 }).filter((e) => e.e === 'life'); assert.equal(ev[0].src, undefined); assert.ok(ev[0].blow); assert.deepEqual(ev[1].src, { p: 0, slug: 'pinxel' });
+});
+test('who comes is chosen by whoever owns him, if the screen can ask; otherwise the best comes', () => {
+  const at = (choice) => { const d = duel(['Fish', 'Myth']); d.choice = choice; d.foe.field[0] = mon('trileon'); d.foe.deck = [hand('tholodon'), hand('strixaspis'), hand('strixaspis'), hand('aurippos'), hand('stylodrax')]; d.me.field[0] = mon('big'); return [d, d.do({ a: 'attack', z: 0, t: 0 })]; };
+  let [d, ev] = at(false); assert.equal(ev.at(-1).slug, 'aurippos'); assert.equal(d.ask, null);
+  [d, ev] = at(true); assert.equal(ev.at(-1).e, 'ask'); assert.equal(d.ask.when, 'pick'); assert.equal(d.ask.p, 1); assert.deepEqual(d.ask.ids.map((i) => d.foe.deck.find((c) => c.id === i).slug), ['aurippos', 'strixaspis', 'tholodon']); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: 1 }); refused(d, { a: 'finish' });
+  const m = cleanAction({ a: 'answer', z: null, id: d.ask.ids[2] }); assert.deepEqual(kinds(d.do(m)), ['rise']); assert.equal(d.foe.field.find(Boolean).slug, 'tholodon'); assert.equal(d.ask, null); d.do({ a: 'finish' });
+});
