@@ -43,6 +43,13 @@ No eyes, no eye slits, no mouth, no legs, no arms on ships, cars, tanks, clocks,
 - Plant and Candy: the new version won four of four (taraxleon, verdantis, torteron, confectra).
 - Reasons the owner taps: **Shape** first, by far, for cool and for meh. Against: too busy, toy-like.
 
+## What both judges learned from their mistakes
+1. A whole, well-made thing without a face is the safest cool. Old things failed because of the cartoon faces, eyes and legs stuck on them, not because of the subject.
+2. Calm is not weak: a quiet figure in a long robe or coat with one tall clear prop works. Drab colour and a stiff thin body do not.
+3. Teeth, wings, horns and armour are not enough. A stock dragon, shark, samurai or knight needs its own idea or an unusual, elegant outline.
+4. A theme must be felt, not attached: strings on an ordinary knight do not make a puppet.
+5. One clear shape, few parts, natural or dark calm colours with one glowing or golden accent. Rows of pipes, frames of sticks and chunky toy forms lose.
+
 ## How the judge works
 On old monsters the trained judges were 76 % right, on the 18 new designs only 10 of 18, no better than a coin: they trusted dragons and knights too much and things without a face too little. **So the owner's taps decide, not the judge.** Show new monsters early, two at a time.
 
