@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('quartermane', 'Quartermane, Lion of the Boulevard', yf=-1.20, yr=1.12, track=(1.18, 1.22), R=(.40, .56), wide=(.30, .30), pitch=19, rise=.27, number='68', fly=True, info_h=(.42, .46),
+c = Car('quartermane', 'Quartermane, Lion of the Boulevard', yf=-1.20, yr=1.12, track=(1.18, 1.22), R=(.40, .56), wide=(.30, .30), pitch=22, rise=.27, number='68', fly=True, info_h=(.42, .46),
         head=-1.0, hip=((.78, -1.05, .62), (.80, .92, .66)), attribute='FIRE', level=5, atk=2300, defense=1500, reach=3.6, type='Machine',
         lore='He lies along the boulevard and lets the lights change twice. On the third green he gets up, and the street remembers '
              'the length of a quarter mile by the width of his shadow.')

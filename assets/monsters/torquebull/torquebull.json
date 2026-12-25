@@ -13,22 +13,22 @@
   "range": "melee",
   "model": "torquebull.glb",
   "art": "torquebull_art.png",
-  "tris": 45480,
+  "tris": 41948,
   "bones": 64,
   "size": [
     3.4,
-    5.18,
-    2.98
+    5.04,
+    3.26
   ],
   "min": [
     -1.7,
-    -2.35,
+    -2.26,
     0.39
   ],
   "max": [
     1.7,
-    2.83,
-    3.38
+    2.78,
+    3.65
   ],
   "clips": {
     "idle": {

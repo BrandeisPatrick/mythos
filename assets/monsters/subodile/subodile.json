@@ -1,0 +1,67 @@
+{
+  "slug": "subodile",
+  "name": "Subodile, the Long Bite",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "tomatoad",
+    "porkullis"
+  ],
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1700,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "Twelve inches, the menu said. It ate the menu, the counter, and the man who had been holding the ruler.",
+  "model": "subodile.glb",
+  "art": "subodile_art.png",
+  "tris": 43922,
+  "bones": 27,
+  "size": [
+    2.66,
+    5.11,
+    1.87
+  ],
+  "min": [
+    -1.32,
+    -2.31,
+    -0.04
+  ],
+  "max": [
+    1.34,
+    2.8,
+    1.83
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.333,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
