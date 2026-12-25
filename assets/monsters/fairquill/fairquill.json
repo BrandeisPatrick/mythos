@@ -4,53 +4,52 @@
   "deck": "Sports",
   "role": "small",
   "attribute": "EARTH",
-  "type": "Beast",
   "level": 3,
   "atk": 1200,
   "defense": 2000,
-  "accent": "#f47b20",
-  "range": "melee",
-  "reach": 3.2,
-  "lore": "It lay in the rough for eleven years, and eleven caddies walked past. The twelfth bent down to pick it up and has worn thick gloves since.",
+  "accent": "#ffd27a",
+  "range": "ranged",
+  "lore": "The ninth hole lay behind a castle wall, and the club would not move it. So the members built this. The wall is gone, and the score still stands at one under.",
+  "type": "Machine",
   "model": "fairquill.glb",
   "art": "fairquill_art.png",
-  "tris": 24516,
-  "bones": 19,
+  "tris": 27306,
+  "bones": 12,
   "size": [
-    1.9,
-    1.93,
-    1.78
+    2.29,
+    3.11,
+    3.37
   ],
   "min": [
-    -0.94,
-    -0.94,
-    -0.0
+    -1.09,
+    -1.35,
+    0.01
   ],
   "max": [
-    0.96,
-    0.99,
-    1.78
+    1.2,
+    1.76,
+    3.38
   ],
   "clips": {
     "idle": {
-      "seconds": 2.333,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.0,
+      "seconds": 3.467,
       "loop": false,
-      "hit": 0.667
+      "hit": 1.4
     },
     "defend": {
-      "seconds": 1.8,
+      "seconds": 2.267,
       "loop": false,
       "guard": [
-        0.267,
-        1.333
+        0.5,
+        1.533
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 3.0,
       "loop": false
     }
   },

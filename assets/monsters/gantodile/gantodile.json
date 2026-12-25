@@ -1,59 +1,59 @@
 {
   "slug": "gantodile",
-  "name": "Gantodile, Dragon of the Dark Stage",
+  "name": "Gantodile, the Thing that Was Several",
   "deck": "Puppet",
-  "attribute": "DARK",
-  "type": "Dragon",
+  "attribute": "WATER",
+  "type": "Machine",
   "level": 3,
   "atk": 1500,
   "defense": 1600,
   "range": "melee",
-  "reach": 3.4,
-  "accent": "#ffc870",
-  "lore": "The carver worked on it for nine winters and never dared to finish the last string. It has been hanging in the dark ever since, and the hooks in the beam are bending.",
+  "reach": 3.3,
+  "accent": "#c86aff",
+  "lore": "The workshop was one beast short and had arms to spare. It has never learned which of its hands is the first, so it puts all of them down at once.",
   "model": "gantodile.glb",
   "art": "gantodile_art.png",
-  "tris": 46120,
-  "bones": 49,
+  "tris": 43212,
+  "bones": 36,
   "size": [
-    4.82,
-    3.56,
-    3.46
+    2.43,
+    3.32,
+    2.94
   ],
   "min": [
-    -2.41,
-    -1.65,
-    0.01
+    -1.18,
+    -1.4,
+    0.03
   ],
   "max": [
-    2.4,
-    1.91,
-    3.47
+    1.26,
+    1.92,
+    2.97
   ],
   "clips": {
     "idle": {
-      "seconds": 3.667,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
       "seconds": 2.533,
       "loop": false,
-      "hit": 0.9
+      "hit": 0.867
     },
     "defend": {
       "seconds": 2.267,
       "loop": false,
       "guard": [
-        0.533,
-        1.533
+        0.5,
+        1.5
       ]
     },
     "summon": {
-      "seconds": 2.533,
+      "seconds": 2.667,
       "loop": false
     },
     "hit": {
-      "seconds": 1.333,
+      "seconds": 1.4,
       "loop": false
     },
     "defeat": {
