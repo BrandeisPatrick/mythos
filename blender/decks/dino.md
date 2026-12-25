@@ -22,7 +22,7 @@ two wet eyes, teeth, claws, and at most one great display form: dome, frill, cre
 | --- | --- |
 | small | 2 to 4 m long, large head and eyes, quick steps, 36,000 to 38,000 triangles |
 | medium | about 5 m, on four legs, one weapon of nature, up to 42,000 |
-| boss | about 6 m, deep skull, slow, up to 53,000 |
+| boss | about 6 m, deep skull, slow, up to 60,000 for the fusion |
 
 ## The eight
 
@@ -37,4 +37,5 @@ two wet eyes, teeth, claws, and at most one great display form: dome, frill, cre
 | `regnath` 7 | Tyrannosaurus rex | huge skull, crest, tail held high | five black tiger stripes | crest: the teeth of his rivals; his scars healed in light | bite | stands beside `karnarok` |
 | `spinarok` 8 | Spinosaurus aegyptiacus | sail, crocodile snout, oar tail | broken black bars | sail: a shoal of fossil fish | river tyrant | itself |
 
-Slug, name, level, ATK and DEF of the reworked ones are unchanged. `karnarok` stays the fusion card of the deck.
+Slug, name, level, ATK and DEF of the reworked ones are unchanged. **The fusion.** `karnarok` 7 is Tricerion and Regnath grown into one: four pillars for legs, the tyrant's jaws under three horns and a low frill, and the whole back one ridge of amber
+with a complete skeleton in it. The bosses (`regnath`, `spinarok`, `karnarok`) have a fifth clip, `defeat`: the knees give way, the head goes down, the eyes close.
