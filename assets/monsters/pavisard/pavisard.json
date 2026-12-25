@@ -1,0 +1,58 @@
+{
+  "slug": "pavisard",
+  "name": "Pavisard, Wall of the Third Line",
+  "lore": "He was given a shield as tall as a door and told to hold the doorway. When the house around it fell, he saw no reason to change his orders.",
+  "range": "melee",
+  "attribute": "EARTH",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "role": "small",
+  "accent": "#ffc62e",
+  "level": 4,
+  "atk": 1300,
+  "defense": 2100,
+  "reach": 2.6,
+  "model": "pavisard.glb",
+  "art": "pavisard_art.png",
+  "tris": 49797,
+  "bones": 27,
+  "size": [
+    0.82,
+    0.83,
+    1.91
+  ],
+  "min": [
+    -0.44,
+    -0.6,
+    0.0
+  ],
+  "max": [
+    0.38,
+    0.23,
+    1.92
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

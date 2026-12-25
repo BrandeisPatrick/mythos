@@ -1,0 +1,56 @@
+{
+  "slug": "threscia",
+  "name": "Threscia, Scythe of the Shoal",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Thresher",
+  "level": 6,
+  "atk": 2300,
+  "defense": 2000,
+  "accent": "#ff6a3a",
+  "range": "ranged",
+  "lore": "The herring call it weather. One moment the water is clear, the next there is a sound like a sail tearing, and the shoal is smaller.",
+  "model": "threscia.glb",
+  "art": "threscia_art.png",
+  "tris": 28122,
+  "bones": 33,
+  "size": [
+    2.83,
+    4.55,
+    2.22
+  ],
+  "min": [
+    -1.42,
+    -1.41,
+    0.78
+  ],
+  "max": [
+    1.4,
+    3.14,
+    2.99
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.267,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
