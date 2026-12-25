@@ -33,10 +33,10 @@ const spot = (p, z, back = false) => V((p ? 2 - z : z - 2) * PITCH, 0, (back ? B
 // ------------------------------------------------------------ monsters
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map();
 const LOOK = { skin: [0.52, 0], bone: [0.42, 0], cloth: [0.82, 0], metal: [0.27, 0.92], gem: [0.1, 0.15], hair: [0.42, 0], face: [0.5, 0] }; // roughness, metalness
-function file(card) {
+function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
-    const p = fetch(dir + card.web, { signal: stop.signal }).then((q) => { if (!q.ok) throw new Error(`${q.status} for ${card.slug}`); return q.arrayBuffer(); }).then((b) => { gone(); return loader.parseAsync(b, dir); }).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    const p = fetch(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto' }).then((q) => { if (!q.ok) throw new Error(`${q.status} for ${card.slug}`); return q.arrayBuffer(); }).then((b) => { gone(); return loader.parseAsync(b, dir); }).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
     Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);
@@ -216,17 +216,17 @@ function play(m, name, fade = 0.15) {
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  canvas.addEventListener('webglcontextrestored', () => { for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); });
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer);
+  canvas.addEventListener('webglcontextrestored', () => { for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); for (const p of grounds.values()) p.then((g) => { g.env.dispose(); g.env = glimmer(g.sky); if (g === ground) scene.environment = g.env.texture; }).catch(() => {}); });
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 60 });
   scene.add(sun, sun.target, fill, blaze, lamp, lamp.target);
   const dark = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.55 }));
   dark.position.y = 0.012; dark.receiveShadow = true; dark.renderOrder = 1; scene.add(dark);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 })); // a phone's dots are too small to tell two samples from four
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.32, 0.55, 1);
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
+  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); const last_ = new OutputPass(); last_.needsSwap = false; composer.addPass(last_); // it goes to the screen, so the composer's second buffer is never drawn into and never made
 
   // Where the scenery stands, in boxes of half a metre: enough to know whether something is in the camera's way.
   const CELL = 0.5, cell = (x, y, z) => (Math.floor(x / CELL) + 512) * 1048576 + (Math.floor(y / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512;
@@ -273,10 +273,20 @@ export function createWorld(canvas) {
   // ---- the ground: baked in Blender, with its sky, sun, mist and drifting specks
   const grounds = new Map(), pictures = new THREE.TextureLoader();
   let ground = null, asked = '', veil = 1; // nothing to see until the first ground is there
+  // The light of the sky, from a picture of half the size (a quarter of the memory); what computing it needs is given back at once.
+  function glimmer(sky) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; c.getContext('2d').drawImage(sky.image, 0, 0, 1024, 512); const t = new THREE.CanvasTexture(c), make = new THREE.PMREMGenerator(renderer);
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; const out = make.fromEquirectangular(t); make.dispose(); t.dispose(); return out;
+  }
+  // The sky itself, straight from its picture; three.js would first copy it into a cube of 48 megabytes.
+  const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { map: { value: null }, power: { value: 1 }, turn: { value: new THREE.Matrix3() } },
+    vertexShader: 'varying vec3 vWay; void main(){ vWay = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: '#include <common>\nuniform sampler2D map; uniform float power; uniform mat3 turn; varying vec3 vWay; void main(){ gl_FragColor = vec4(texture2D(map, equirectUv(normalize(turn * vWay))).rgb * power, 1.); }' }));
+  dome.frustumCulled = false; dome.renderOrder = -1000; dome.visible = false; scene.add(dome);
   async function build(name) {
     const dir = `assets/grounds/${name}/`, info = await (await fetch(`${dir}ground.json`)).json(), root = new THREE.Group();
     const [gltf, sky] = await Promise.all([loader.loadAsync(`${dir}ground.glb`), pictures.loadAsync(`${dir}sky.webp`)]);
-    sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace;
+    sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace; sky.generateMipmaps = false; sky.minFilter = THREE.LinearFilter;
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
       const s = o.material, map = s.emissiveMap ?? s.map; if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
@@ -287,7 +297,7 @@ export function createWorld(canvas) {
     // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
     const q = g.getImageData(0, 0, 32, 10).data; let light = 0; for (let i = 0; i < q.length; i += 4) light += (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 255 / (q.length / 4);
-    return { name, info, root, sky, light, env: pmrem.fromEquirectangular(sky).texture, block: solid(root), live };
+    return { name, info, root, sky, light, env: glimmer(sky), block: solid(root), live };
   }
   async function setGround(name) {
     if (asked === name) return; asked = name;
@@ -300,8 +310,8 @@ export function createWorld(canvas) {
     for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, small ? undefined : -2)) { // each is some fifty megabytes: phones keep one, others three
       grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); o.sky.dispose(); o.env.dispose(); o.gone = true; }).catch(() => {}); grounds.delete(k);
     }
-    scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
-    scene.backgroundRotation.y = scene.environmentRotation.y = i.turn ?? 0;
+    scene.add(g.root); dome.visible = true; dome.material.uniforms.map.value = g.sky; dome.material.uniforms.power.value = i.sky ?? 1; scene.environment = g.env.texture; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
+    scene.environmentRotation.y = i.turn ?? 0; dome.material.uniforms.turn.value.setFromMatrix4(new THREE.Matrix4().makeRotationY(i.turn ?? 0)).transpose();
     scene.fog = i.fog ? new THREE.Fog(i.fog[0], i.fog[1], i.fog[2]) : null;
     sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = (i.sun?.power ?? 3) * lerp(1, 0.7, g.light); sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
     fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
@@ -489,8 +499,28 @@ export function createWorld(canvas) {
   // How a monster stands while nothing happens: the rival's look at you, your own show their side and face too, turned towards the middle.
   const rest = (s) => { const x = (s.goal ?? s.at)?.x ?? 0; if (s.p) return mode === 'show' ? 0 : -clamp(x * 0.045, -0.3, 0.3); const L = s.info.look, k = L ? scaleOf(s.info) : 0; let a = 0.85; while (L && a > 0.36 && (L.wide * Math.cos(a) + L.deep * Math.sin(a)) * k > 4.6) a -= 0.05; return Math.PI + (x > 0.1 ? a : -a); }; // long bodies look more straight ahead, or they lie across their neighbours
   const wary = (s, fade = 0.4) => { const m = s.m; if (!m) return; m.wary = s.pos === 'def'; if (m.now === m.clips.idle || m.now === m.clips.stance) play(m, 'idle', fade); };
+  // Everything the graphics card needs for a monster is made while it is still on its way: programs beside the running picture, its shapes and
+  // pictures one by one between two pictures. now: it is being played, nothing is spread out any more. A finished one waits in `made` for its entrance.
+  const made = new Map(), chores = [], corner = new THREE.WebGLRenderTarget(1, 1), stagehand = new THREE.Scene(), dummy = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial()); dummy.frustumCulled = false; stagehand.add(dummy);
+  let odd = false; // the last picture carried such a load: it says nothing about the device
+  const chore = (f) => new Promise((ok, no) => { chores.push(() => { try { ok(f()); } catch (e) { no(e); } }); if (!on) work(true); });
+  function work(all) { while (chores.length) { odd = true; chores.shift()(); if (!all) break; } }
+  function upload(m) {
+    const maps = new Set(), shapes = new Set(); m.root.traverse((o) => { if (o.isMesh) { shapes.add(o.geometry); for (const k of ['map', 'normalMap']) if (o.material[k]) maps.add(o.material[k]); } });
+    return Promise.all([...[...maps].map((t) => chore(() => renderer.initTexture(t))), chore(() => { const was = renderer.getRenderTarget(); renderer.setRenderTarget(corner); for (const g of shapes) { const { start, count } = g.drawRange; g.setDrawRange(0, 3); dummy.geometry = g; renderer.render(stagehand, camera); g.setDrawRange(start, count); } renderer.setRenderTarget(was); })]);
+  }
+  function prepare(card, now) {
+    let p = made.get(card.slug); if (!p) {
+      p = raise(card).then(async (m) => {
+        const was = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); odd = true; const programs = renderer.compileAsync(m.root, camera, scene); renderer.setRenderTarget(was);
+        await Promise.all([Promise.race([programs, new Promise((ok) => setTimeout(ok, 1200))]), upload(m)]); return m;
+      }); made.set(card.slug, p); p.catch(() => { if (made.get(card.slug) === p) made.delete(card.slug); });
+    }
+    if (now) { made.delete(card.slug); work(true); } return p;
+  }
+  const undress = (m) => m.root.traverse((o) => { if (o.isMesh) { o.material.dispose(); o.customDepthMaterial?.dispose(); o.skeleton?.dispose(); } });
   function enter(s) {
-    s.body = raise(s.info).then((m) => {
+    s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null;
       s.m = m; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
@@ -630,8 +660,16 @@ export function createWorld(canvas) {
     aim(first); setTimeout(() => { if (mode === 'show') keep([star.slug]); }, 1500);
   }
   // Frees every monster but these and those that are in the picture.
+  // Fetches models ahead, one after the other, in the order given; a new list replaces what has not begun. only: also stops what is under way and not in the list.
+  let queue = [], pulling = false;
+  function preload(cards, only) {
+    queue = [...cards]; if (only) for (const [k, p] of files) if (!p.done && !cards.some((c) => c.slug === k) && !field.flat().some((s) => s?.info?.slug === k)) forget(k);
+const each = cards.map((c) => new Promise((ok) => { const look = () => { const p = files.get(c.slug); if (p) p.then(ok, ok); else if (queue.includes(c)) setTimeout(look, 150); else ok(); }; look(); }));
+    pull(); return { first: each[0] ?? Promise.resolve(), all: Promise.all(each) };
+  }
+  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c, true).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
   let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
-  function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) forget(k); }
+  function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
   function reset() { table++; seals.clear(); home(true); }
   function home(now) { mode = 'board'; waiting = false; rite = -1; lit = null; star = null; go(seat, 2.6); if (now) { cam.pos.copy(want.pos); cam.look.copy(want.look); back(); } else after(0.3, () => mode === 'board' && back()); }
   const back = () => { for (const s of field.flat()) if (s) s.away = false; }; // whoever stood in the way turns up again when the camera is out of his reach
@@ -839,12 +877,15 @@ export function createWorld(canvas) {
     const drift = calm ? 0 : mode === 'board' ? 0.12 : 0.05;
     camera.position.copy(cam.pos).add(S.set(Math.sin(clock * 0.3) * drift + Math.sin(clock * 71) * cam.shake, Math.cos(clock * 93) * cam.shake, 0)); camera.lookAt(cam.look); camera.updateMatrixWorld(); lamp.position.copy(camera.position).add(S.set(-6, 9, 0)); lamp.target.position.copy(cam.look); lamp.target.updateMatrixWorld();
     // Small in the picture: the far body does. A little play between the two, so that nothing flickers.
-    const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? FAR * 1.1 : FAR); }
+    const dots = renderer.getPixelRatio() * H / (2 * Math.tan(camera.fov * Math.PI / 360)); for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) { const high = Math.max(m.tall, m.wide * 0.7) * dots / camera.position.distanceTo(m.root.position); m.which.far = high < (m.which.far ? 1.1 : 1) * (spare ? 1.6 : 1) * FAR; }
     vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
     canvas.style.opacity = 1 - veil;
   }
+  let under = null, drawn = 0; // whether a page covers the scene: then six pictures a second are enough
   let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
-  function thrift(n) { spare = n; bloom.enabled = n < 1; if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
+  let calmed = 0, patience = 10, climbed = -99;
+  // The steps, least visible first: coarser bodies a little nearer, no soft glow; no specks; shadows every other picture; then sharpness, at last without smoothed edges.
+  function thrift(n) { spare = n; bloom.enabled = n < 1; const k = n > 4 ? (small ? 0 : 2) : small ? 2 : 4, b = composer.renderTarget1; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
   // Close to a monster the shadows are drawn for it alone: four times as fine at the same cost.
   let lit = null, near = null;
   function aimSun() {
@@ -853,20 +894,24 @@ export function createWorld(canvas) {
   }
   function loop(t) {
     if (!on) return;
-    requestAnimationFrame(loop);
+    requestAnimationFrame(loop); if (small && t - last < 10.5) return; // sixty pictures a second are enough for a phone, also on a faster screen
     const real = (t - last) / 1000; last = t;
     for (let r = Math.min(real, 0.25) * speed; r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
     // A slow device gives up what surrounds the monsters first (soft glow, drifting specks, a new shadow for every picture), and only then sharpness.
-    if (auto && document.visibilityState === 'visible' && real < 0.5) { late += real; if (++seen === 45) { if (late / seen > 0.027 && spare < 6) thrift(spare + 1); seen = late = 0; } }
+    // What a monster in preparation costs does not count. After ten calm seconds a step comes back; if that was too much, the next try waits twice as long.
+    if (auto && document.visibilityState === 'visible' && real < 0.5 && !odd) { late += real; if (++seen === 45) {
+      const mean = late / seen; seen = late = 0; if (mean > 0.027) { calmed = 0; if (spare < 6) { if (clock - climbed < 8) patience = Math.min(160, patience * 2); thrift(spare + 1); } }
+      else if (mean < 0.0195) { calmed += mean * 45; if (calmed > patience && spare > 0) { calmed = 0; climbed = clock; thrift(spare - 1); } } else calmed = 0;
+    } } odd = false;
     if (renderer.shadowMap.autoUpdate === false) renderer.shadowMap.needsUpdate = ++shot % 2 === 0;
-    composer.render(); tick?.();
+    if (!under?.() || t - drawn > 160) { drawn = t; composer.render(); } else odd = true; tick?.(); if (chores.length) work(real > 0.1);
   }
   const P = V();
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
     sync, keep, setGround, fight, present, triumph, cast, fuse, seal, power, resize, home, reset, show, step,
-    preload: (cards) => cards.reduce((q, c) => q.then(() => file(c)).catch(() => {}), Promise.resolve()),
+    preload,
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {
       const f = typeof z === 'number' && !behindRow ? field[p][z] : null, stands = f?.m && !f.lies, s = PILES.includes(z) ? home0(p, z) : behindRow ? spot(p, z, true) : f?.at ?? (p ? spot(p, z) : open_[z]), w = stands ? clamp(f.m.wide * 0.42, 1.15, 2.1) : CARD[0] / 2 + 0.25, h = stands ? 1.25 : CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); if (stands) { const top = project(V(s.x, f.m.tall, s.z))[1]; y.push(lerp(Math.min(...y), top, p ? 0.8 : 0.55)); } return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; }, // a standing monster can be touched on its body too
@@ -874,12 +919,12 @@ export function createWorld(canvas) {
     mark(p, z, how) { const s = field[p][z], at = s?.at ?? (p ? spot(p, z) : open_[z]); marks.set(`${p} ${z}`, mode === 'board' ? how : '', at, s ? (s.lies || !s.m ? 1.75 : clamp(s.m.wide * 0.5, 1.2, 2.3)) : 1.02); },
     open(yes) { if (opening === yes) return; opening = yes; order(); },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
-    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; },
+    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
     run() { if (on) return; on = true; requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; },
     draw() { composer.render(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
-    quality(x) { auto = x === 'auto'; seen = late = 0; thrift(x === 'low' ? 4 : 0); }, get spare() { return spare; },
+    quality(x) { auto = x === 'auto'; seen = late = 0; calmed = 0; patience = 10; thrift(x === 'low' ? 6 : 0); }, get spare() { return spare; },
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
       if (hurry) return; hurry = true; const left = watch();
