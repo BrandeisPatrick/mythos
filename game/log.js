@@ -1,6 +1,7 @@
 // The log of a duel: what happened, turn by turn. One line for each move, what came of it as small signs behind it.
 // Nothing the other one has to keep secret gets in: hidden cards stay hidden, their draws are not listed.
 import { DECK, BASE, short, artOf, emblemOf, drawn } from '../viewer/look.js';
+import { SPELLS } from './rules.js';
 
 const MOST = 400, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const STEPS = ['turn', 'summon', 'rise', 'position', 'set', 'spell', 'snare', 'battle', 'style', 'effect', 'win']; // each begins a line; all else is what came of it
@@ -16,8 +17,8 @@ export function createLog(ctx) {
     let given = [], open = false, fight = null; // results without a move of their own (an effect at the start of a turn) join the line before
     for (const e of events) {
       const mine = e.p === ctx.me, secret = e.hidden && !mine;
-      if (e.e === 'destroy' && ['tribute', 'fuse'].includes(e.why)) { given.push({ k: 'flame', p: e.p, c: { slug: e.slug }, ...(e.why === 'fuse' ? { fuse: true } : {}) }); continue; } // named with the monster it was given up for
-      if (STEPS.includes(e.e)) {
+      if (e.e === 'destroy' && ['tribute', 'fuse'].includes(e.why)) { (open && rows.at(-1).t === 'effect' ? rows.at(-1).out : given).push({ k: 'flame', p: e.p, c: { slug: e.slug }, ...(e.why === 'fuse' ? { fuse: true } : {}) }); continue; } // named with the monster it was given up for, or with the power that asked for it
+      if (STEPS.includes(e.e) && !(e.e === 'position' && e.hidden)) { // turned face-down again: what came of a card or a power
         open = true;
         if (e.e === 'turn') row({ t: 'turn', p: e.p, n: ctx.d.turn });
         else if (e.e === 'summon' || e.e === 'rise') row({ t: e.e, p: e.p, a: secret ? null : { slug: e.slug }, hidden: !!e.hidden, from: e.fuse ? 'fuse' : e.from, out: given.splice(0) });
@@ -38,7 +39,9 @@ export function createLog(ctx) {
       else if (e.e === 'count') last.push({ k: ctx.names[e.p] === 'Myth' ? 'seal' : 'rune', p: e.p, n: e.now, of: ctx.names[e.p] === 'Myth' ? 5 : 0 });
       else if (e.e === 'coin') last.push({ k: 'coin', p: e.p, say: e.heads ? 'Heads' : 'Tails' });
       else if (e.e === 'tire') last.push({ k: 'atk', p: e.p, no: true });
-      else if (e.e === 'drop') last.push({ k: 'drop', p: e.p, c: e.card.slug ? { slug: e.card.slug } : { kind: e.card.kind } });
+      else if (e.e === 'stopped') last.push({ k: 'stop', p: e.p, c: { kind: e.kind } });
+      else if (e.e === 'position') last.push({ k: 'veil', p: e.p, c: { slug: e.slug } });
+      else if (e.e === 'drop') last.push({ k: e.own ? 'gave' : 'drop', p: e.p, c: e.card.slug ? { slug: e.card.slug } : { kind: e.card.kind } });
       else if (e.e === 'hush') last.push({ k: 'atk', p: e.p, no: true });
       else if (e.e === 'gale') last.push({ k: 'trap', p: e.p, no: true, one: e.n === 1 });
       else if (e.e === 'draw' && e.buried) last.push({ k: 'grave', p: e.p });
@@ -49,7 +52,7 @@ export function createLog(ctx) {
   const signed = (n) => `${n < 0 ? '−' : '+'}${Math.abs(n)}`;
   function result(o) { // the same in words
     const w = who(o.p);
-    return { flame: `${name(o.p, o.c)} given up`, life: `${w} ${signed(o.n)} life`, skull: `${name(o.p, o.c)} destroyed`, swap: `${name(o.p, o.c)} goes back`, atk: o.no ? `${w} cannot attack` : `${w} ATK ${signed(o.n)}`, seal: `${w} ${o.n} of 5 seals`, rune: `${w} ${o.n} runes`, coin: o.say, trap: `${w} loses ${o.one ? 'a card behind the monsters' : 'the back row'}`, grave: `${w} buries the top card`, hand: `drew ${name(o.p, o.c)}`, drop: `${w} loses ${name(o.p, o.c)} from the hand` }[o.k];
+    return { flame: `${name(o.p, o.c)} given up`, life: `${w} ${signed(o.n)} life`, skull: `${name(o.p, o.c)} destroyed`, swap: `${name(o.p, o.c)} goes back`, atk: o.no ? `${w} cannot attack` : `${w} ATK ${signed(o.n)}`, seal: `${w} ${o.n} of 5 seals`, rune: `${w} ${o.n} runes`, coin: o.say, trap: `${w} loses ${o.one ? 'a card behind the monsters' : 'the back row'}`, stop: `${name(o.p, o.c)} is stopped`, veil: `${name(o.p, o.c)} turns face-down`, gave: `${w} puts ${name(o.p, o.c)} away`, grave: `${w} buries the top card`, hand: `drew ${name(o.p, o.c)}`, drop: `${w} loses ${name(o.p, o.c)} from the hand` }[o.k];
   }
   function sentence(r) {
     const w = who(r.p), a = r.a ? name(r.p, r.a) : 'a hidden card', b = r.b ? name(1 - r.p, r.b) : '';
@@ -66,7 +69,7 @@ export function createLog(ctx) {
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
   function chip(o) {
     const good = o.k === 'life' || o.k === 'atk' ? o.n > 0 : false, e = el('span', `chip${o.k === 'life' && o.n < 0 ? ' bad' : good ? ' good' : ''}`); e.style.setProperty('--f', DECK[ctx.names[o.p]][0]);
-    const said = { flame: o.fuse ? 'Fused' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', seal: 'Seals', rune: 'Runes', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
+    const said = { flame: o.fuse ? 'Fused' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', seal: 'Seals', rune: 'Runes', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
     e.append(said ? el('em', '', said) : icon(o.k === 'life' ? 'heart' : 'atk'));
     const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'seal' ? `${o.n}/${o.of}` : o.k === 'rune' ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? ''; if (t !== '') e.append(el('span', '', t)); return e;
   }
@@ -75,7 +78,7 @@ export function createLog(ctx) {
     const say = el('span', 'off', sentence(r)), chips = el('div', 'chips'); chips.append(...r.out.map(chip));
     if (r.t === 'turn') { e.append(el('b', '', r.n), el('span', 'whose', who(r.p)), chips, say); return e; }
     if (r.t === 'win') { e.classList.add('win'); e.append(el('b', '', r.p === ctx.me ? 'Victory' : 'Defeat'), say); return e; }
-    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.t === 'snare' && ['hush', 'equip'].includes(r.a.kind) ? 'Answer' : VERB[r.t];
+    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
     const who1 = text(r.p, r.a); if (!r.a) who1.textContent = 'Hidden card'; head.append(...(verb ? [el('i', 'verb', verb), who1] : [who1, icon('atk')])); if (r.t === 'battle') { head.children[0].append(el('em', '', r.atk)); if (r.b) { const f = text(1 - r.p, r.b), v = el('em', '', r.against); f.append(v); if (r.pos === 'def') f.append(icon('def', 'tiny')); head.append(f); } else head.append(icon('heart', 'red')); }
     const mid = el('div', 'mid'); mid.append(head); if (r.out.length) mid.append(chips);
     e.append(thumb(r.p, r.a), mid); if (r.b) e.append(thumb(1 - r.p, r.b)); e.append(say); return e;
