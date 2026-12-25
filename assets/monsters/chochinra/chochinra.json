@@ -1,6 +1,7 @@
 {
   "slug": "chochinra",
   "name": "Chochinra, Lantern Wraith",
+  "deck": "Shadow",
   "attribute": "FIRE",
   "type": "Zombie",
   "level": 3,
@@ -8,28 +9,27 @@
   "defense": 1900,
   "range": "ranged",
   "reach": 6.2,
-  "deck": "Shadow",
   "role": "small",
   "accent": "#ffb066",
   "lore": "It hung before the inn for a hundred years and was never once blown out. The night the last guest left, it unhooked itself and went to look for him.",
   "model": "chochinra.glb",
   "art": "chochinra_art.png",
-  "tris": 118637,
-  "bones": 116,
+  "tris": 37370,
+  "bones": 33,
   "size": [
-    1.12,
-    1.21,
-    1.66
+    1.95,
+    1.81,
+    1.85
   ],
   "min": [
-    -0.56,
-    -0.61,
-    -0.01
+    -0.98,
+    -0.92,
+    0.05
   ],
   "max": [
-    0.55,
-    0.6,
-    1.65
+    0.98,
+    0.89,
+    1.9
   ],
   "clips": {
     "idle": {
@@ -45,8 +45,8 @@
       "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.433,
-        1.533
+        0.4,
+        1.5
       ]
     },
     "summon": {

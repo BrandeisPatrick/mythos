@@ -1,7 +1,8 @@
 // Every deck plays every other with the rival's own thinking on both sides, to see whether the ways of playing are fair.
-//   node tools/balance.mjs [n=60] [plan] [seed=1] [only=Dragon,Fish] [rules=file.js]
+//   node tools/balance.mjs [n=60] [plan] [seed=1] [only=Dragon,Fish] [rules=file.js] [lend=Dino,Tech]
 // Without plan: the decks that have at least three finished monsters. plan: all sixteen, also counting the monsters that
 // are only written down in blender/BRIEFS.md yet. Each pair plays n duels with either side starting.
+// lend: a deck without monsters of its own borrows those of these decks in turn, a different one in each duel.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -19,13 +20,13 @@ if (plan) {
   }
 }
 if (opt('fuse', '')) for (const n of new Set(cards.map((c) => c.deck))) if (cards.filter((c) => c.deck === n).length > 2) cards.push({ slug: `both${n}`, deck: n, level: +opt('sum', 7), atk: +opt('fuse'), defense: 2500, extra: true }); // a stand-in for each deck's fused monster
-const of = (n) => cards.filter((c) => c.deck === n), names = Object.keys(STYLES).filter((n) => of(n).length >= 3), only = opt('only', names.join()).split(',');
+const lend = opt('lend', '').split(',').filter(Boolean), own = Object.groupBy(cards, (c) => c.deck), of = (n, k = 0) => ((own[n]?.length ?? 0) >= 3 ? own[n] : own[lend[k % lend.length]] ?? []), names = Object.keys(STYLES).filter((n) => of(n).length >= 3), only = opt('only', names.join()).split(',');
 const win = Object.fromEntries(names.map((n) => [n, Object.fromEntries(names.map((m) => [m, 0]))])), len = Object.fromEntries(names.map((n) => [n, []])), why = {}, turns = [];
 const fused = {}; let first = 0, all = 0, back = 0;
 for (const [i, a] of names.entries()) for (const [j, b] of names.entries()) {
   if (a === b || (!only.includes(a) && !only.includes(b))) continue;
   for (let k = 0; k < N; k++) {
-    const d = new Duel(cards, buildDeck(of(a), a), buildDeck(of(b), b), S * 1e6 + k * 7919 + i * 131 + j * 17, [a, b]), low = [0, 0]; if (reply) d.minds = [reply, reply];
+    const d = new Duel(cards, buildDeck(of(a, k), a), buildDeck(of(b, k + 1), b), S * 1e6 + k * 7919 + i * 131 + j * 17, [a, b]), low = [0, 0]; if (reply) d.minds = [reply, reply];
     let last = d.begin(), steps = 0;
     while (d.winner === null) {
       const f = think(d); last = f ? f() : d.finish(); if (last.some?.((e) => e.fuse)) fused[d.player ? b : a] = (fused[d.player ? b : a] ?? 0) + 1;

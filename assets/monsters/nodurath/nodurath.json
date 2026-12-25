@@ -1,0 +1,57 @@
+{
+  "slug": "nodurath",
+  "name": "Nodurath, the Great Knot",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "attribute": "DARK",
+  "level": 8,
+  "atk": 3100,
+  "defense": 2400,
+  "range": "melee",
+  "reach": 4.4,
+  "lore": "Every rope in the world ends somewhere, so every knot can be undone. Nodurath ate the end.",
+  "model": "nodurath.glb",
+  "art": "nodurath_art.png",
+  "tris": 40276,
+  "bones": 79,
+  "size": [
+    4.6,
+    5.63,
+    4.36
+  ],
+  "min": [
+    -2.69,
+    -1.87,
+    -0.02
+  ],
+  "max": [
+    1.91,
+    3.75,
+    4.34
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

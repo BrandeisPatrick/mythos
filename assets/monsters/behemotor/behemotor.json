@@ -1,0 +1,57 @@
+{
+  "slug": "behemotor",
+  "name": "Behemotor, the Rolling Bastion",
+  "lore": "Five tons that brake with water and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.",
+  "attribute": "EARTH",
+  "level": 7,
+  "atk": 2600,
+  "defense": 2900,
+  "reach": 4.0,
+  "deck": "Racer",
+  "type": "Machine",
+  "accent": "#c6e61e",
+  "range": "melee",
+  "model": "behemotor.glb",
+  "art": "behemotor_art.png",
+  "tris": 42940,
+  "bones": 59,
+  "size": [
+    2.93,
+    4.79,
+    3.56
+  ],
+  "min": [
+    -1.47,
+    -2.35,
+    -0.0
+  ],
+  "max": [
+    1.47,
+    2.44,
+    3.56
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.533
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.633,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

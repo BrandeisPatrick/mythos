@@ -1,0 +1,57 @@
+{
+  "slug": "malleor",
+  "name": "Malleor, Hammer of the Reef Gate",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Hammerhead",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "accent": "#ff6a3a",
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "It sees both ends of the horizon at once and has never understood why others argue about the middle. What stands in its way it does not go around.",
+  "model": "malleor.glb",
+  "art": "malleor_art.png",
+  "tris": 30830,
+  "bones": 27,
+  "size": [
+    2.07,
+    4.07,
+    1.79
+  ],
+  "min": [
+    -1.06,
+    -1.74,
+    0.67
+  ],
+  "max": [
+    1.01,
+    2.33,
+    2.46
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.5
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
