@@ -15,6 +15,10 @@ m.rig(sp, [('hips', 0), ('chest', Z(.10, 1.74)), ('neck1', Z(-.18, 2.0)), ('neck
       wing=[(.16, -.02, 1.94), (.52, .05, 1.94), (.98, -.07, 1.94), (1.40, -.2, 1.94)],
       leg=[(.17, .10, 1.52), (.19, .20, .96), (.21, .04, .09)], jaw=[(0, -.46, 2.62), (0, -.72, 2.60)])
 m.fold.update(R1=(9, -22, 42), R2=(0, 0, 31), R3=66, scale=.68, loc=(0, .10, .02))
+m.settle, m.fine = True, False
+# a running strike: body level, neck stretched at the rival, the legs in a long bent stride, wings half open
+m.ready = {'open': 1, 'flap.L': 30, 'flap.R': 20, 'flap': 25, 'sweep': 30, 'twist': 26, 'cup': 24, 'pitch': 8, 'neck': 58, 'head': -52, 'z': -.36, 'y': .06, 'tail': 10, 'fan': 1.5,
+           'fy.L': -.74, 'fy.R': 1.12, 'fz.R': .10, 'frot.R': 42, 'toes.R': -20, 'necky': 5}
 crest = m.chain('crest', [(0, -.22, 2.70), (0, .10, 2.66), (0, .42, 2.52)], 'head')
 
 # ---- body: slim, level, on a long throat
@@ -47,7 +51,7 @@ def coat_(t, s, a, g):
 
 body = coat(sp, [(0, DEEP), (.4, SKY), (.9, '#8cc6ec'), (1.4, PALE)], [(0, NAVY), (.45, '#7fb8df'), (.8, '#dfeef8'), (1.6, WHITE)], 96, size=.10,
             show=lambda s, a: .15 + .85 * S(s, .55, .8) * (1 - S(s, 1.35, 1.5)), after=coat_)
-m.trunk([trunk, skull, *brow], body, voxel=.024, tris=10000, blend=.12)
+m.trunk([trunk, skull, *brow], body, voxel=.024, tris=8500, blend=.12)
 
 # ---- beak: short, strong, hooked
 sec = [(math.cos(a) * (1 if math.sin(a) < 0 else 1 - .25 * math.sin(a)), math.sin(a)) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
@@ -85,7 +89,7 @@ g.w = ('own', crest, W)
 m.add(g)
 
 # ---- wings: grey arm, black quills
-w = Quills(15, *plan(15, 8, .82, .32, .60, 1.06), thick=[(0, .06), (8, .045), (15, .02)], notch=[(0, .06), (8, .08), (11, .2), (15, .42)], camber=.10, arch=.03)
+w = Quills(15, *plan(15, 8, .82, .32, .60, 1.06), thick=[(0, .06), (8, .045), (15, .02)], notch=[(0, .06), (8, .08), (11, .2), (15, .42)], camber=.10, arch=.03, cols=5, rows=9)
 m.wings(w, 4, 8, quill_paint(w, [(0, NAVY), (.5, '#1c4c7e'), (1, '#0e2440')], [(0, WHITE), (.3, '#cfe4f3'), (.55, '#5a86ac'), (1, '#24466c')], tip=('#0c2038', .75),
                              rows=[dict(end=[(0, .60), (8, .56), (15, .46)], c=[(0, SKY), (1, '#9fd2f2')], u=[(0, '#e4f1fa')]), dict(end=[(0, .37), (15, .30)], per=1.5, c=[(0, DEEP), (.6, SKY), (1, '#b9dff6')], u=[(0, WHITE)])],
                              sign=(4.8, 5.2, 0), size=.075))
@@ -137,13 +141,13 @@ def crested(up_):                                                              #
 
 
 m.tuckway = (0, .35, .55)
-m.act('idle', 100, {'heady': {30: 0, 38: -26, 58: -26, 66: 0}, 'necky': {30: 0, 38: -14, 58: -14, 66: 0}, 'head': {38: 0, 44: 6, 54: 0}, 'open': {70: 0, 78: .10, 90: 0}},
+m.act('idle', 100, {'heady': {30: 0, 38: -26, 58: -26, 66: 0}, 'necky': {30: 0, 38: -14, 58: -14, 66: 0}, 'head': {38: 0, 44: 6, 54: 0}},
       loop=True, wave={'chest': (1.4, 2, 0), 'neck': (2, 1, .1), 'z': (.01, 2, .25), 'tail': (2, 1, .3)}, bones=crested({0: 0, 34: 0, 42: 16, 56: 16, 72: 0, 100: 0}))
 # the stamp: wings up, the leg goes high, and comes down like a hammer
 m.act('attack', 72, {
     'y': {8: .10, 18: -.35, 24: -.75, 28: -.95, 36: -.95, 50: -.4, 64: 0}, 'z': {8: -.10, 18: .06, 24: .10, 28: -.10, 36: -.06, 50: .03, 64: 0},
     'pitch': {8: 6, 18: -16, 24: -20, 28: 12, 36: 8, 50: -4, 64: 0}, 'neck': {8: 14, 20: -10, 28: 24, 38: 16, 58: 0}, 'head': {8: -10, 20: 14, 28: 4, 38: 0, 58: 0}, 'jaw': {24: 0, 28: 16, 40: 8, 50: 0},
-    'open': {5: .1, 12: 1, 44: 1, 60: 0}, 'flap': {5: 0, 13: 58, 22: 40, 28: -26, 34: 14, 44: 24, 60: 0}, 'twist': {8: 0, 18: 26, 28: 8, 44: 14, 58: 0}, 'fan': {10: 1.6, 44: 1.6, 62: 1}, 'tail': {18: 12, 28: -14, 44: 6, 62: 0},
+    'open': {12: 1, 44: 1, 60: 0}, 'flap': {5: 0, 13: 58, 22: 40, 28: -26, 34: 14, 44: 24, 60: 0}, 'twist': {8: 0, 18: 26, 28: 8, 44: 14, 58: 0}, 'fan': {10: 1.6, 44: 1.6, 62: 1}, 'tail': {18: 12, 28: -14, 44: 6, 62: 0},
     'fy.R': {12: 0, 18: -.75, 23: -1.25, 28: -1.62, 38: -1.62, 46: -.9, 54: 0}, 'fz.R': {12: 0, 18: .85, 23: 1.18, 28: .0, 38: 0, 46: .35, 54: 0}, 'frot.R': {12: 0, 18: -20, 23: -46, 28: 0, 46: 20, 54: 0}, 'toes.R': {14: 0, 20: 30, 24: -25, 28: 0},
     'fy.L': {28: 0, 36: 0}}, fx=[dict(bone='fx_kick', start=22, peak=27, hold=28, end=36), dict(bone='fx_quake', start=27, peak=35, hold=37, end=47, scale=1.25), dict(bone='fx_ring', start=28, peak=40, hold=42, end=54, scale=1.3)],
     bones=crested({0: 0, 10: 34, 26: 46, 44: 30, 62: 0, 72: 0}), hit=28)
