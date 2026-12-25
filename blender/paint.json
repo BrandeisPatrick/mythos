@@ -1,4 +1,22 @@
 {
-"torquebull": { "face": 26, "roll": -14, "over": 1.5 },
-"aurorin": { "sx": -0.1 }
+ "torquebull": {
+  "face": 26,
+  "roll": -14,
+  "over": 1.5
+ },
+ "aurorin": {
+  "sx": -0.1
+ },
+ "overtime": {
+  "face": -34
+ },
+ "stegorin": {
+  "face": 34,
+  "roll": 0,
+  "over": 1.08
+ },
+ "saguardian": {
+  "over": 0.95,
+  "roll": 0
+ }
 }
