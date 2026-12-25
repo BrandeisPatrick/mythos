@@ -33,7 +33,7 @@ def caldera(t, c):
     heat = sm(c.s, .60, .74) * sm(c.s, .97, .88)                                             # the throat: every plate burns at its upper joint
     e = c.belly * pi; inside = t.soft((c.aa - e) * c.r - .015, .01) * k
     y = (c.v * .62 + .10 * cos((c.aa - pi) * 1.6)) % 1
-    t.paint(t.ramp(y, [(0, '#fff0a8'), (.16, '#ffb52e'), (.45, '#f2701e'), (1, '#f58a34')]), inside * heat * sm(y, 1.05, .45))
+    t.paint(t.ramp(y, [(0, '#fff0a8'), (.16, '#ffb52e'), (.45, '#f2701e'), (1, '#f58a34')]), inside * heat * sm(y, 1.05, .45) * sm(c.s, .990, .975))
     sign(t, (.72, -.14, 1.70), (1, -.06, .26), size=.46, col=GOLD1, edge=E['deep'])
 
 
