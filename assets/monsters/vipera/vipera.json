@@ -13,22 +13,22 @@
   "lore": "She covered her own eyes in bronze, for she had grown tired of the silence that followed every glance. The snakes still look, and they have never been known to miss.",
   "model": "vipera.glb",
   "art": "vipera_art.png",
-  "tris": 119084,
-  "bones": 115,
+  "tris": 118673,
+  "bones": 127,
   "size": [
-    2.01,
-    2.06,
-    2.42
+    1.76,
+    1.82,
+    2.33
   ],
   "min": [
-    -1.01,
-    -0.97,
+    -0.89,
+    -0.87,
     -0.0
   ],
   "max": [
-    1.0,
-    1.08,
-    2.42
+    0.87,
+    0.95,
+    2.33
   ],
   "clips": {
     "idle": {
