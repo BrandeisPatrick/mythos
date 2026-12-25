@@ -1,0 +1,58 @@
+{
+  "slug": "tiltaron",
+  "name": "Tiltaron, Silver-Ball Knight",
+  "deck": "Arcade",
+  "role": "small",
+  "attribute": "THUNDER",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#35d0f2",
+  "range": "melee",
+  "reach": 2.7,
+  "lore": "He was given three silver balls and has never needed the second. Those who faced him recall two flashes and a bell, and then a long row of numbers that would not stop.",
+  "model": "tiltaron.glb",
+  "art": "tiltaron_art.png",
+  "tris": 118850,
+  "bones": 97,
+  "size": [
+    1.94,
+    1.52,
+    1.93
+  ],
+  "min": [
+    -1.09,
+    -1.05,
+    -0.0
+  ],
+  "max": [
+    0.85,
+    0.46,
+    1.92
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.867,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
