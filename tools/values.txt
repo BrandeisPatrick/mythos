@@ -95,7 +95,7 @@ emmentail 3 1300 1300
 porkullis 4 1700 1000
 mantamelt 5 2200 1700
 bunkertoise 5 2000 2800
-subodile 6 2600 2000
+submoray 6 2600 2000
 sandwyrm 7 2900 2200
 clubossus 8 3400 2800
 khepsol 3 1300 1900
@@ -202,3 +202,7 @@ amphorax 4 1500 1900
 cerbaros 6 2400 2100
 asterax 6 2500 1900
 stylodrax 8 3000 2600
+mothilde 3 1200 1700
+selvedine 4 1900 1000
+catafalco 4 1500 1800
+threnumbra 8 2900 2300

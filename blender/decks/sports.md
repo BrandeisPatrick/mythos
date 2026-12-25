@@ -18,7 +18,7 @@ Orange `#f47b20` 60 % (deep `#a8400c`, light `#ffb163`), chalk `#f6efe2` 30 %, i
 The **Kick-off**: a chalk disc with an ink ring, in it two chevrons that rise from a ball. High on the back or on top. Beside it the **number**: cut corners, chalk with an ink outline, one number each, 1 to 8.
 
 ## Eyes
-Two slanted floodlight slits in an ink band, always under a rim, a brow pad or a seam.
+Two slanted floodlight slits in an ink band, always under a rim, a brow pad or a seam (Jabberclaw carries them on stalks).
 
 ## Sizes
 Small 1.4 to 1.8 m, one piece of gear. Medium 2.2 m, two pieces that belong together. Boss 3.8 m, a whole stadium.

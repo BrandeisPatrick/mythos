@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from yokai import *
 
-m = Person('onibara', 'Onibara, Masked Shogun', H=2.98, build=dict(mix=1.18, wide=1.42, legs=.86, jaw=1.0, heads=6.0, arm=1.18), attribute='FIRE', type='Fiend', level=8, atk=3000, defense=2300,
+m = Person('onibara', 'Onibara, Masked Shogun', H=3.36, build=dict(mix=1.18, wide=1.42, legs=.86, jaw=1.0, heads=6.0, arm=1.18), attribute='FIRE', type='Fiend', level=8, atk=3000, defense=2300,
            range='melee', reach=4.4, role='ace', accent='#ff4a2a',
            lore='Nine provinces sent him their best swordsmen, and he sent back nine boxes of folded armour. It is said that he smiles beneath the mask as well, but nobody has been asked to confirm it.')
 m.budget = 70000
@@ -198,8 +198,8 @@ for h in tk[1:]:
 m.add(g.use('bone').paint(P2), 'head')
 NL, na, nr = 17, 102, 15
 a = np.linspace(-pi, pi, na, endpoint=False); aa = np.abs(a)
-e_end = .58 - .52 * smoothstep(aa, .85, 1.25)
-fall = np.interp(aa, [0, .9, 1.25, 2.0, pi], [.0, .06, 1.0, 1.35, 1.62]) * U
+e_end = .92 - .86 * smoothstep(aa, 1.0, 1.45)
+fall = np.interp(aa, [0, 1.1, 1.5, 2.1, pi], [.0, .04, .9, 1.30, 1.50]) * U
 lk = np.abs(sin(a * NL / 2)) ** .7                                           # 1 in the middle of a lock
 R0 = .52 * U
 MB = m.chain('mane', [V(0, .46, .05), V(0, .82, -.55), V(0, 1.02, -1.35)], 'head')
@@ -232,7 +232,7 @@ m.add(g.brush(manep))
 gr = m.grip[-1][0]; side = np.cross(ax, pn)
 B = lambda z: gr + ax * z
 SC = 1.0
-CP_ = [(-.42, .058), (-.36, .070), (-.30, .058), (.34, .062), (.44, .105), (.62, .150), (1.30, .215), (1.92, .245), (2.02, .235), (2.08, .16)]
+CP_ = [(-.42, .058), (-.36, .070), (-.30, .058), (.34, .062), (.42, .125), (.56, .205), (.92, .285), (1.26, .305), (1.36, .285), (1.42, .18)]
 
 
 def handle(t):
@@ -282,7 +282,12 @@ BR, BL = (-1, .4, -.35), (1, .5, -.4)
 SOFT = [dict(bones=[n], w=.5, gain=.9, amp=3, phase=i, most=45) for i, n in enumerate(SH)]
 
 
+GR = 3.36 / 2.98                                                            # hands were placed for a smaller man
+
+
 def pose(p, at, along, palm, left=None, lpole=BL, two=None, pole=BR):
+    at = np.asarray(at, float) * GR; left = None if left is None else np.asarray(left, float) * GR
+    p['head'] = dict(rot=p['head'], scale=1.28)
     m.hold(p, -1, at, along, palm, pole)
     if two is not None:                                                     # the left hand takes the shaft too, `two` metres further down
         m.hold(p, 1, np.asarray(at, float) - unit(along) * two, along, -np.asarray(palm, float), lpole)
@@ -295,7 +300,9 @@ def ready(b=0.0):
     p = m.fight(1, .34, 1.22, 14, 0)
     p['chest'] = (p['chest'][0] - 2 - 1.5 * b, *p['chest'][1:]); p['head'] = (p['head'][0] - 20 - b, *p['head'][1:])
     p['hips'] = dict(p['hips'], loc=(p['hips']['loc'][0], p['hips']['loc'][1], p['hips']['loc'][2] + .016 * b))
-    return pose(p, A(-1.30, -.42, 1.22 + .02 * b), (-.93, -.34, -.06), (.2, -.5, -.9), A(1.22, -.50, 1.30 + .015 * b), (1, .6, -.1))
+    an = m.P['ankle'][2]                                                    # legs apart, side by side
+    m.place(p, 'leg.L', (.74 * U, -.26 * U, an), (.65, -1, .1), 20); m.place(p, 'leg.R', (-.78 * U, .20 * U, an), (-.75, -1, .1), -28)
+    return pose(p, A(-1.12, -.40, 1.36 + .01 * b), (-.30, -.20, -.93), (.9, -.3, -.2), A(1.22, -.50, 1.30 + .015 * b), (1, .6, -.1))
 
 
 m.stance(ready())
@@ -303,7 +310,7 @@ m.play('idle', 96, {0: ready(), 48: ready(1.0)}, {}, None, SOFT, loop=True, step
 HIT = 36
 LIFT = lambda b=0.0: pose(m.fight(1, .20, .95, 22, -8 - 3 * b, (0, .10 / U)), A(-.30, .12 + .1 * b, 2.92 + .05 * b), (-.10, .92, .30 - .25 * b), (1, 0, 0), None, (1, -.4, .2), .34, (-1, -.3, .2))
 LOAD = pose(m.fight(1, .55, 1.0, 30, 8, (0, .10 / U)), A(-1.05, .30, 1.30), (-.55, .60, .60), (.8, .2, -.4), A(.70, -.90, 1.45))
-SMASH = lambda y=-.95, d=.88: pose(m.fight(-1, d, 1.12, 10, 32, (0, y / U)), A(-.10, y - 1.15, 1.00), (.04, -.95, -.28), (1, 0, .1), None, (1, .2, .1), .34, (-1, .2, .1))
+SMASH = lambda y=-.95, d=.88: pose(m.fight(-1, d, 1.12, 10, 32, (0, y / U)), A(-.10, y - 1.20, .98), (.04, -.93, -.36), (1, 0, .1), None, (1, .2, .1), .34, (-1, .2, .1))
 BACK = pose(m.fight(1, .35, .92, 18, 8, (0, -.25 / U)), A(-1.0, -.95, 1.30), (-.30, -.30, .95), (.8, -.5, 0), A(.85, -.95, 1.35))
 K = {}
 show(K, 'fx_cut', (HIT - 4, .35, (0, 1.2, .9)), (HIT, 1.0, (0, 0, 0)), (HIT + 6, 1.06, (0, -.08, -.05)), (HIT + 12, 0, (0, -.2, -.1)))
@@ -313,7 +320,7 @@ show(K, 'fx_burst', (HIT, .3), (HIT + 7, 1.0, (0, 0, 0), (0, 0, 30)), (HIT + 17,
 show(K, 'fx_drops', (HIT, .2), (HIT + 7, 1.0), (HIT + 13, 1.1, (0, 0, -.35)), (HIT + 17, 0, (0, 0, -.7)))
 show(K, 'fx_ember', (HIT + 1, .2), (HIT + 9, 1.0, (0, 0, .2)), (HIT + 18, 1.15, (0, 0, .35)), (HIT + 24, 0, (0, 0, .5)))
 m.play('attack', 82, {11: LOAD, 22: LIFT(), 29: LIFT(1.0), HIT: SMASH(), 42: SMASH(-.97, .92), 54: SMASH(-.95, .84), 68: BACK}, K, None, SOFT, hit=HIT)
-WALL = lambda d=.55, y=0, l=10: pose(m.fight(1, d, 1.05, 14, l, (0, y / U)), A(-.62, -1.00 + y, 1.62 - .25 * d), (.98, .02, .16), (0, -1, 0), None, (1, .1, -.6), -.95, (-1, .1, -.5))
+WALL = lambda d=.55, y=0, l=10: pose(m.fight(1, d, 1.05, 14, l, (0, y / U)), A(-.62, -1.00 + y, 1.62 - .25 * d), (.98, .02, .16), (0, -1, 0), A(.36, -.78 + y, 1.62 - .25 * d), (1, .1, -.6), None, (-1, .1, -.5))
 K = {}
 show(K, 'fx_ward', (11, .3), (18, 1.0), (28, .97), (32, 1.10), (39, 1.0), (48, 1.0), (56, 0))
 show(K, 'fx_fog', (8, .3), (17, 1.0, (0, 0, 0), (0, 0, 30)), (48, 1.05, (0, 0, 0), (0, 0, 90)), (60, 0, (0, 0, 0), (0, 0, 110)))
@@ -326,7 +333,7 @@ def kneel(b=1.0):
     an = m.P['ankle'][2]
     m.place(p, 'leg.L', (.42, -.52, an), (.6, -1, .4), 14)
     m.place(p, 'leg.R', (-.40, .62, an + .22), (-.45, -1, -.6), quat((50, 0, -10)))
-    return pose(p, A(-.62, -.92, .78), (.99, .02, .04), (0, .1, -1), None, (1, .2, .2), -.95, (-1, .2, .2))
+    return pose(p, A(-.62, -.92, .78), (.99, .02, .04), (0, .1, -1), A(.42, -.72, 1.02), (1, .2, .2), None, (-1, .2, .2))
 
 
 ROAR = lambda b=0.0: pose(m.fight(1, .30, 1.0, 8, -10 - 2 * b), A(-1.25, -.30, 2.05 + .05 * b), (-.45, .10, .95), (.8, -.5, .1), A(1.32, -.40, 1.85 + .05 * b), (1, .3, -.7))
@@ -339,4 +346,4 @@ show(K, 'fx_ember', (34, .3, tuple(-G_ + UP * .4)), (44, 1.2, tuple(-G_ + UP * .
 m.play('summon', 74, {0: kneel(), 16: kneel(1.1), 28: pose(m.fight(1, .45, .95, 12, 10), A(-1.0, -.75, 1.25), (.35, -.20, .92), (.6, -.8, .1), A(.8, -.8, 1.3)), 36: ROAR(), 48: ROAR(1.0)}, K, None, SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=46, yaw=26, pitch=1, zoom=1.15), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='summon', frame=46, yaw=26, pitch=1, zoom=1.0), ao_tint='#2a2850', soft=1)
