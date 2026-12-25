@@ -1,0 +1,52 @@
+// A saved duel with seals on the table: are they there after a reload? Also takes the phone pictures of the table.
+import path from 'node:path';
+import { serve, browser } from './sheet.mjs';
+const [w, h, dpr] = process.argv.slice(2).map(Number);
+const s = await serve(), b = await browser(), root = process.cwd(), errs = [];
+const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: w < 1000 }), p = await c.newPage();
+p.on('pageerror', (e) => errs.push(e.stack.slice(0, 400)));
+await p.route('https://**/*', (r) => {
+  const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/);
+  return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort();
+});
+const open = async () => { await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game); };
+await open();
+await p.evaluate(() => {
+  game.begin('Dragon', 'Myth', 3, 0);
+  game.world.stop();
+  const d = game.d, by = (n) => Object.values(d.cards).filter((x) => x.deck === n).sort((x, y) => x.level - y.level);
+  const m = (x, o) => ({ id: 900 + Math.floor(Math.random() * 1e6), slug: x.slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, dash: 0, ...o });
+  d.turn = 7;
+  d.side[1].back[2] = { type: 'spell', kind: 'sign', id: 77, up: true };
+  d.side[1].back[1] = { type: 'spell', kind: 'way', id: 78, up: true };
+  d.side[0].back[1] = { type: 'spell', kind: 'way', id: 79, up: true };
+  d.side[1].count = 3;
+  d.side[1].field[2] = m(by('Myth')[0], { pos: 'def' });
+  d.side[1].field[1] = m(by('Myth')[3], { pos: 'def' });
+  d.side[0].field[2] = m(by('Dragon')[3]);
+  d.side[0].field[1] = m(by('Dragon').at(-2));
+  d.player = 0;
+  game.draw();
+  const o = { names: ['Dragon', 'Myth'], arena: 'Dragon' };
+  for (const k of ['side', 'turn', 'player', 'phase', 'winner', 'ids', 'called', 'studied', 'rolls']) o[k] = d[k];
+  localStorage['mythos-duel-5'] = JSON.stringify(o);
+});
+console.log('saved', await p.evaluate(() => Object.keys(localStorage).join(' ')));
+await open();
+await p.waitForTimeout(500);
+if (await p.isVisible('#upright')) await p.click('#upright');
+await p.waitForFunction(() => window.game.d, null, { timeout: 8000 });
+await p.evaluate(async () => {
+  const w = game.world;
+  w.stop();
+  await Promise.all(w.field.flat().filter(Boolean).map((x) => x.body));
+  await w.go(5, 0.05);
+  game.draw();
+  await new Promise((ok) => setTimeout(ok, 700));
+  await w.go(1, 0.05);
+  w.draw();
+});
+await p.screenshot({ path: `build/look/resume_${w}.png` });
+console.log(errs.join('\n') || 'ok');
+await b.close();
+s.close();
