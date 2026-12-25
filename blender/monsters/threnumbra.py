@@ -1,4 +1,4 @@
-"""Threnumbra, Duet for a Coffin Organ. The fusion of threnold and umbrisse: he plays, she stands on the organ and keeps the rain off; the pipes are coffins.
+"""Threnumbra, Duet for a Coffin Organ. The fusion of threnold and umbrisse: he plays, she stands on the organ and conducts with her shut umbrella; the pipes are coffins.
 Both figures are taken from their own scripts, so they stay the same people."""
 import os
 import sys
@@ -15,7 +15,7 @@ def part(name, a, b, ns):
 
 
 INFO = dict(deck='Undead', role='fusion', attribute='DARK', type='Spellcaster', level=8, atk=2900, defense=2300, accent=TEAL, range='ranged',
-            lore='He plays what she cannot forget, and she keeps him dry while he does. The audience has been lying down since the second bar.')
+            lore='He plays what she cannot forget, and she beats the time with her umbrella. The audience has been lying down since the second bar.')
 BZ = 1.22                                                                  # so high she stands
 OFF = A(0, -.34, 0)                                                        # where he sits
 
@@ -33,7 +33,7 @@ for q, k in ((1, 'L'), (-1, 'R')):
 D = {b: np.array(T._D(p, b)) for b in T.bones}
 baked = []
 for g in T.parts:
-    if g.fx or set(g.w[1]) & {'foot.L', 'foot.R'}:
+    if g.fx:
         continue
     W = T._weights(g)
     v, grp = np.zeros_like(g.v), {}
@@ -67,6 +67,12 @@ m = Folk('threnumbra', 'Threnumbra, Duet for a Coffin Organ', H=2.05, build='f',
 N_ = dict(globals(), m=m)
 part('umbrisse', "U, P = m.U, m.P", "m.budget = 45000", N_)
 part('umbrisse', "REST = unit(", "READY = pose()", N_)
+for g in m.parts:                                                          # on the organ there is less room: her gown falls narrower, above all behind
+    if g.w[0] == 'map' and 'gown' in g.w[1]:
+        k = 1 - .36 * smoothstep(-g.v[:, 2], -1.15, 0)
+        g.v[:, 0] *= k
+        y = (g.v[:, 1] - .06) * k
+        g.v[:, 1] = .06 + np.where(y > 0, y * (1 - .55 * smoothstep(-g.v[:, 2], -1.15, 0)), y)
 lady, twirl = N_['pose'], N_['twirl']
 for b, (h, t_, par) in JO.items():
     m.bone(b, h, t_, par)
@@ -91,15 +97,15 @@ def case(t):
     z = t.wz + BZ
     side = np.abs(t.n[:, 0]) > .7
     u = np.where(side, t.wy - YC, t.wx)
-    wood(t, u, z - .02, np.where(side, .86, 2.30), BZ - .02)
+    wood(t, u, z - .02, np.where(side, .92, 2.62), BZ - .02)
     top_ = (t.n[:, 2] > .7) * 1.
     t.paint(INK2, top_); damask(t, t.wx, t.wy, .34, INK3, area=top_, k=.8)
     sign(t, -t.wx, z - .66, .62, area=(t.n[:, 1] > .7) * 1.)
     for q in (1, -1):
-        sign(t, (-t.wx - q * .72), z - .62, .40, area=(t.n[:, 1] > .7) * 1.)
+        sign(t, (-t.wx - q * .84), z - .62, .40, area=(t.n[:, 1] > .7) * 1.)
 
 
-m.add(dens(dn(block((2.30, .86, BZ - .02), 1, .035, 2).move(0, YC, (BZ - .02) / 2)).use('bone', 180).brush(case), .9), 'root')
+m.add(dens(dn(block((2.62, .92, BZ - .02), 1, .035, 2).move(0, YC, (BZ - .02) / 2)).use('bone', 180).brush(case), .9), 'root')
 # a hem of white lace round the foot of it all
 a = np.linspace(-pi, pi, 72, endpoint=False)
 sq = lambda x, e=.55: np.sign(x) * np.abs(x) ** e
@@ -177,7 +183,7 @@ m.add(dens(sheet_m.brush(score), 1.3), 'root')
 m.add(dn(block((.62, .40, .60), 1, .04, 2).move(0, OFF[1] + .10, .32)).use('bone', 180).brush(lambda t: (t.paint(INK1), damask(t, t.wx, t.wz, .24, TEAL1, k=.6))), 'root')
 # the pipes: eight coffins in a fan; each has a mouth of light, and jumps when it is played
 PIPES, PB = [], []
-for i, (x, h, tl) in enumerate(((.30, 2.22, 3), (.80, 2.05, 10), (1.24, 1.80, 19), (1.56, 1.35, 31))):
+for i, (x, h, tl) in enumerate(((.27, 2.05, 2), (.70, 1.85, 9), (1.06, 1.52, 21), (1.20, 1.18, 38))):
     for q in (1, -1):
         w = .46 - .02 * i
         ol = [(-.32 * w, 0), (.32 * w, 0), (.5 * w, h * .70), (.30 * w, h), (-.30 * w, h), (-.5 * w, h * .70)]
@@ -200,7 +206,7 @@ for i, (x, h, tl) in enumerate(((.30, 2.22, 3), (.80, 2.05, 10), (1.24, 1.80, 19
             else:
                 t.shade(.3, fc * t.stripes(t.x, .11, .07) * (d > .06) * (t.z > h * .5), PLUM)
             t.shade(.4, t.hollow, PLUM)
-        base = A(q * x, YC + .24 + .06 * (i % 2) + .05 * i, .92 - .18 * i - BZ)
+        base = A(q * x, YC + .28 - .10 * (i % 2) - .02 * i, -.03 - .02 * i)
         n = m.bone(f'pipe{i}{"L" if q > 0 else "R"}', base, base + unit(A(q * math.sin(math.radians(tl)), 0, math.cos(math.radians(tl)))) * .5, 'root')
         g = coffin(ol, .20).use('bone', 180).brush(art)
         m.add(dens(g.rot(-3, q * tl, 0).move(*base), 1.0), n)
@@ -216,13 +222,14 @@ for i, (b, d, h) in enumerate(PB):                                        # the 
     m.add(wisp(.95, .085, .7, .15, 14, phase=i * 1.7).aim((0, 0, 0), d).move(*top), n)
 
 # ---------------------------------------------------------------- moves
-UPRT = unit(A(.06, .66, 1.))
-Y0 = .34
+UPRT = unit(A(-.03, .05, 1.))                                                  # the umbrella stays shut: a staff here, so that the organ shows
+Y0 = .30
 
 
-def duet(d=UPRT, at=(-.245, -.24, 1.13), head=(0, 0, 0), left=0., lean=0, turn=0, o=(0, 0), ohead=(0, 0, 0), och=0.):
+def duet(d=UPRT, at=(-.30, -.27, 1.13), head=(0, 0, 0), left=0., lean=0, turn=0, o=(0, 0), ohead=(0, 0, 0), och=0.):
     """She: as in her own script, `Y0` further back. He: o = how high the left and right hand are lifted (degrees), ohead, och: head and back."""
     p = lady(d, at, lean, head, turn, left, (0, Y0))
+    p['canopy'] = dict(scale=(.17, 1.25, .17))
     p['o_armL'.replace('L', '.L')] = (-o[0], 0, 0); p['o_arm.R'] = (-o[1], 0, 0)
     p['o_head'], p['o_chest'] = ohead, (och, 0, 0)
     return p
@@ -254,15 +261,13 @@ UPO = dict(o=(38, 38), ohead=(-9, 0, 0), och=-5)
 CH = dict(o=(-5, -5), ohead=(13, 0, 0), och=7)
 TIP = unit(A(0, -1, .55))
 play_('attack', 87, {14: duet(unit(A(0, .1, 1)), (-.24, -.26, 1.20), (-4, 0, 0), **UPO), 25: duet(unit(A(0, .1, 1)), (-.24, -.26, 1.22), (-4, 0, 0), **UPO), 30: duet(TIP, (-.14, -.46, 1.28), (3, 0, 0), 0, 4, 6, **CH),
-      H + 3: duet(TIP, (-.12, -.50, 1.27), (5, -4, 0), 0, 5, 6, **CH), H + 18: duet(TIP, (-.12, -.50, 1.27), (5, -4, 0), 0, 5, 6, **CH), 72: duet(o=(10, 10)), 87: READY}, K, {H: 0, H + 18: 360, 87: 360}, hit=H)
+      H + 3: duet(TIP, (-.12, -.50, 1.27), (5, -4, 0), 0, 5, 6, **CH), H + 18: duet(TIP, (-.12, -.50, 1.27), (5, -4, 0), 0, 5, 6, **CH), 72: duet(o=(10, 10)), 87: READY}, K, {}, hit=H)
 K = eyes_({}, (0, 1), (14, .4), (48, .4), (64, 1))
 window_(m, K, 14, 48, 30)
 SH = lambda y=0., b=0: duet(unit(A(0, -1, .30)), (-.12, -.40 + y, 1.12), (8, 0, 0), .5, 2, o=(-3, -3), ohead=(16, 0, 0), och=5 + b)
 play_('defend', 66, {12: SH(), 29: SH(), 32: SH(.08, 4), 39: SH(), 48: SH(), 66: READY}, K, {}, guard=(14, 48))
 S = 66
 K = eyes_({}, (0, .05), (43, .05), (49, 1.35), (S, 1))
-for f, s in ((0, (.17, 1.35, .17)), (45, (.17, 1.35, .17)), (50, (1.08, .86, 1.08)), (54, (.97, 1.04, .97)), (59, (1, 1, 1)), (S, (1, 1, 1))):
-    K.setdefault(f, {})['canopy'] = dict(scale=s)
 for i, n in enumerate(PIPES):                                              # the pipes shoot up out of the organ, one after the other
     t = 30 + 2 * i
     ks = ((0, -.75), (t, -.75), (t + 4, .10), (t + 7, -.02), (t + 9, 0), (S, 0))

@@ -25,8 +25,6 @@ def coat(t):
     t.paint(BONE3, f * t.soft(.019 - np.hypot(np.abs(t.wx) - w + .036, (k - np.floor(k) - .5) * .098)))
     for z_ in (Z(97) + .0,):
         t.paint(TEAL, (1 - arm) * t.band(t.wz, z_, .016))
-    s = (1 - arm) * t.soft(.034 - np.abs(np.abs(t.wx) - .165)) * (t.wz > Z(108))
-    t.paint(BONE1, s).raise_(.006, s).shade(.4, (1 - arm) * t.soft(.040 - np.abs(np.abs(t.wx) - .165)) * (1 - s) * (t.wz > Z(108)), PLUM)
 
 
 def trousers(t):
@@ -39,6 +37,21 @@ m.shell(lambda c: lo(c.arm, (c.fo - .74) * 25, (1.12 - c.fo) * 25), .072, brush=
 m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .010, brush=lambda t: t.paint(BONE2).shade(.5, t.hollow, PLUM), share=.26, mat='skin')
 m.shell(lambda c: lo(c.leg + 5, 96 - c.z, c.z - 9), .040, brush=trousers, share=.30, relax=5)
 shoe(m, .36, .155, .12, BONE2)
+# two straps: over the shoulder, down the breast, under the arm and back to the trunk
+def strap(q):
+    f = lambda a, z, o=.062: m.torso(np.array([a * q]), z, o)[0]
+    sh_ = A(q * .150, nk[1] + .02, Z(134.5) + .075)
+    P_ = [f(2.55, 121), f(2.60, 130), sh_ + A(0, .075, -.02), sh_, sh_ + A(0, -.085, -.035), f(.62, 126), f(.66, 118), f(.80, 110), f(1.25, 104.5), f(1.9, 104), f(2.5, 107)]
+    P_ = spline(np.array(P_), 3)
+    c = A(0, yw, 0)
+    N = np.array([unit((x - c) * [1, 1, 0] + UP * 2.2 * max(0, 1 - abs(x[1] - nk[1]) / .12) * (x[2] > Z(131))) for x in P_])
+    g = sweep(P_, N, .034, .011, 0, 8)
+    return g
+
+
+for q in (1, -1):
+    m.add(strap(q).paint('#ffffff').use('skin').brush(lambda t: (t.paint(BONE1), t.paint(INK2, t.soft(.004 - np.abs(np.abs(t.x) - .024))), t.shade(.35, t.hollow, PLUM))), 'chest')
+GRIP = {q: m.torso(np.array([.64 * q]), 121.5, .085)[0] for q in (1, -1)}
 # a high stiff collar up to the cheek bones
 a = np.linspace(-pi, pi, 40, endpoint=False)
 rows = []
@@ -144,7 +157,7 @@ m.add(g, n_)
 
 
 # ---------------------------------------------------------------- moves
-BACKP, BACKR = A(.03, .325, .30), (-9, 5, 0)                                # how the trunk hangs on his back
+BACKP, BACKR = A(.0, .262, .30), (-2, 2, 0)                                # how the trunk hangs on his back
 
 
 def trunk_(tr, L):
@@ -183,7 +196,7 @@ def pose(lean=0, turn=0, go=0., drop=0., head=(0, 0, 0), step=0., wide=.17, hand
     for q, k in ((1, 'L'), (-1, 'R')):
         m.place(p, 'leg.' + k, (q * wide, .02 + go - q * step, an[2]), (q * .35, -1, 0), q * 16)
         if hands == 'straps':
-            c = m._D(p, 'chest') @ Vector((q * .175, P['chest'][1] - .165, Z(119)))
+            c = m._D(p, 'chest') @ Vector(GRIP[q])
             m.hold(p, q, tuple(c), unit(A(-q * .2, .0, 1)), unit(A(-q * .5, .85, 0)), (q * .95, .15, -.6))
         else:
             c = m._D(p, 'chest') @ Vector((q * .36, P['chest'][1] - .46, Z(104)))
