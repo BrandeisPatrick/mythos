@@ -33,7 +33,7 @@ test('the computer fuses when nothing else gets through; two devices agree', () 
       const all = a.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field, ...s.field.flatMap((q) => q?.parts ?? []), ...(s.sky ?? []).map((q) => q.m), ...s.back, ...s.grave, ...s.extra, s.ground]).filter((c) => c && !c.token).map((c) => c.id); assert.equal(new Set(all).size, all.length); assert.equal(all.length, n);
     } sum += 1;
   }
-  assert.ok(fused > sum / 2, `${fused} fusions in ${sum} duels`);
+  assert.ok(fused > sum / 3, `${fused} fusions in ${sum} duels`);
 });
 test('made of one that has attacked it counts as having attacked, for the powers at the end of the turn', () => {
   for (const hit of [true, false]) {

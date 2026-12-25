@@ -2,14 +2,7 @@
   "slug": "clubossus",
   "name": "Clubossus",
   "role": "fusion",
-  "needs": [
-    "bun",
-    "cheddar",
-    "patty",
-    "fillet",
-    "lettuce",
-    "tomato"
-  ],
+  "needs": ["bun", "patty", "patty", "cheddar", "cheddar"],
   "attribute": "FIRE",
   "type": "Food",
   "level": 8,

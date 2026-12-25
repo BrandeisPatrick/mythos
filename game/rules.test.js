@@ -476,9 +476,9 @@ test('a duel that is lost stays lost, a ban lasts through the next turn, and who
   d = duel('Undead'); d.me.field[0] = mon('hayabane'); d.foe.field[0] = mon('ossuard'); d.foe.grave.push(inHand('skullip')); d.attack(0, 0); assert.deepEqual(d.foe.field.filter(Boolean).map((m) => m.slug), ['skullip']);
 });
 
-test('no deck of the game holds a card more than three times', async () => {
+test('six monsters in every deck, and no card more than three times where all six are drawn', async () => {
   const { soon: all } = await import('./cast.js');
-  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { if (c.extra) continue; const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= (n === 'Topology' ? 4 : 3) || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero: a deck built round so few holds more of them */ }
+  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (!own.length) continue; assert.equal(own.length, 6, n); const most = own.filter((c) => !c.extra && c.role !== 'token').length < 6 ? 6 : 3; for (const c of buildDeck(own, n)) { if (c.extra) continue; const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= most || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero: a deck built round so few holds more of them */ }
 });
 
 test('Clockwork: three notches at most, and all of them go into one blow', () => {

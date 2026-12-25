@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Duel, buildDeck, think, RULES } from './rules.js';
-import { all as playing, old, guests } from './cast.js';
+import { all as playing, old } from './cast.js';
 import { EFFECTS, DO, effectText } from './effects.js';
 
-const all = [...playing, ...guests, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
+const all = [...playing, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
 const plain = [{ slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'weak', level: 4, atk: 1000, defense: 900 }, { slug: 'boss', level: 8, atk: 2900, defense: 2300 }], cards = [...plain, ...all];
 let n = 5000;
 const mon = (slug, o = {}) => ({ id: ++n, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, ...o }), hand = (slug) => ({ id: ++n, type: 'monster', slug }), card = (kind, o = {}) => ({ id: ++n, type: 'spell', kind, ...o });

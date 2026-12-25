@@ -42,59 +42,59 @@ export const STYLES = {
   Dragon: { way: 'Riders', name: 'Wyrmblood', text: 'While its rider stands open on your side, a dragon needs no tribute.',
     win: 'Bring rider and dragon together: the two become one.', weak: 'A rider alone. Traps and spells: only in battle does he land on his feet.',
     sign: { name: 'Call of the Elder Wyrm', text: 'The dragon of your rider comes from your deck to his side.' },
-    mix: [9, 6, 3], spells: { sign: 3, field: 1, draw: 1, revive: 1, bolt: 1, pit: 1, smite: 1, hush: 1, equip: 1, dusk: 1 } },
+    mix: [10, 4, 4], spells: { sign: 3, field: 1, draw: 1, revive: 1, bolt: 1, pit: 1, smite: 1, hush: 1, equip: 1, dusk: 1 } },
   Magician: { way: 'Spells', n: 100, name: 'Arcane Rite', text: 'Every spell leaves a rune: 100 ATK each for your monsters, and the fuel of their powers.',
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
     sign: { n: 400, most: 2000, name: 'Falling Constellation', text: 'Your rival loses 400 life for each of your runes, 2000 at most. Then half of them go out.' },
-    mix: [12, 4, 1], spells: { sign: 2, field: 1, burn: 1, draw: 2, mend: 2, gale: 1, mirror: 2, dusk: 1, pit: 1 } },
+    mix: [12, 3, 2], spells: { sign: 2, field: 1, burn: 1, draw: 2, mend: 2, gale: 1, mirror: 2, dusk: 1, pit: 1 } },
   Fish: { way: 'Tide', name: 'Endless Tide', text: 'When your turn ends: small fish that attacked swim back to your hand. You may summon one more small fish each turn.',
     win: 'Strike with two at once and be gone before the rival strikes back.', weak: 'The empty table after the tide.',
     sign: { name: 'Drowning Current', text: 'One rival monster returns to the hand.' },
-    mix: [18, 3, 2], spells: { sign: 3, field: 1, bolt: 2, dusk: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, bolt: 2, dusk: 1, draw: 1, equip: 1, revive: 1, mirror: 1, pit: 1 } },
   Tech: { way: 'Docking', name: 'Iron Ascent', text: 'Once a turn: dock a small machine from your hand onto one of yours. Half its ATK and DEF are added.',
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
     sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK, rounded to a hundred.' },
-    mix: [13, 5, 2], spells: { sign: 2, field: 2, deny: 1, hush: 1, dusk: 1, revive: 1, burn: 1, smite: 1 } },
+    mix: [12, 3, 2], spells: { sign: 2, field: 2, deny: 1, hush: 1, dusk: 1, revive: 2, burn: 1, smite: 1, draw: 1, mirror: 1 } },
   Sports: { way: 'Draft', n: 800, offer: 3, name: 'Fresh Legs', text: 'When your turn ends, each attacker swaps with a teammate of its size from your deck, defending with 800 more ATK and DEF.',
     win: 'Each turn three players are on offer: draft the one you need.', weak: 'Nothing it builds stays. Strong walls.',
     sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
-    mix: [15, 4, 2], spells: { sign: 2, field: 1, draw: 2, revive: 1, mirror: 1, dusk: 1, smite: 1 } },
+    mix: [12, 3, 2], spells: { sign: 2, field: 2, draw: 2, revive: 1, mirror: 1, dusk: 1, smite: 1, equip: 1, pit: 1, burn: 1 } },
   Myth: { way: 'Fortress', n: 700, name: 'Unbroken Wall', text: 'While they stand in defence: your monsters have 700 more DEF.',
     win: 'Play the Seals of Dawn and hold the walls until the last one is lit.', weak: 'Hardly attacks. Losing defenders, or the Seals themselves, puts them out.',
     sign: { n: 5, stay: true, name: 'The Seals of Dawn', text: 'Stays on the table. Each turn you end with a defender lights a seal, 5 seals win. A defender lost in battle puts one out. A second copy draws a card.' },
-    mix: [13, 3, 2], spells: { sign: 3, mirror: 1, field: 2, equip: 2, pit: 1, smite: 1, bolt: 1, mend: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, mirror: 1, field: 2, equip: 2, pit: 1, smite: 1, bolt: 1, mend: 1, draw: 1 } },
   Undead: { way: 'Servants', n: 2, name: 'Night Class', text: 'When your turn begins, servants rise in defence until you have 2 monsters.',
     win: 'Raise servants, and give them up for the great ones.', weak: 'Servants are weak. Attacks through defenders, and whatever hits everybody.',
     sign: { name: 'Raise the Yard', text: 'Servants rise in defence on all your free places. Draw a card.' },
-    mix: [12, 5, 3], spells: { sign: 3, mend: 1, hush: 1, mirror: 1, burn: 2, bolt: 1, gale: 1 } },
+    mix: [14, 0, 3], spells: { sign: 3, mend: 2, hush: 1, mirror: 1, burn: 2, bolt: 1, gale: 1, draw: 1, field: 1 } },
   Garden: { way: 'Seeds', n: 2, name: 'Blood Thorns', text: 'When a plant of yours falls in battle: it lies behind as a seed. Two turns later it grows back.',
     win: 'Lose a plant today and have it back tomorrow, while the others go on.', weak: 'Cards that clear the back row. A table without places.',
     sign: { name: 'Crimson Harvest', text: 'All your seeds grow back at once and may attack.' },
-    mix: [15, 4, 1], spells: { sign: 3, field: 1, mend: 2, pit: 2, mirror: 1, gale: 1 } },
+    mix: [12, 4, 2], spells: { sign: 3, field: 2, mend: 2, pit: 2, mirror: 1, gale: 1, draw: 1 } },
   Dino: { way: 'Force', n: 500, name: 'Crushing Advance', text: 'When your monsters attack: they have 500 more ATK, and what goes through a defender is lost as life.',
     win: 'Attack every turn. No wall helps.', weak: 'No traps and poor defence. Bigger monsters and ambushes.',
     sign: { name: 'Primal Fury', text: 'One of your monsters may attack twice this turn.' },
-    mix: [14, 5, 2], spells: { sign: 2, field: 2, smite: 1, bolt: 1, revive: 1, pit: 1, mirror: 1 } },
+    mix: [12, 3, 2], spells: { sign: 2, field: 3, smite: 1, bolt: 1, revive: 2, pit: 1, mirror: 1, draw: 1, equip: 1 } },
   Shadow: { way: 'Ambush', n: 2100, name: 'Veiled Blade', text: 'When one of your face-down monsters turns over, your rival’s strongest face-up monster with 2100 ATK or less is destroyed.',
     win: 'Wait unseen, strike first, leave traps behind.', weak: 'Giants above the blade. Destroyed traps.',
     sign: { name: 'Moonless Arrival', text: 'A small monster from your deck is set face-down on your side. It may turn over this turn.' },
-    mix: [15, 3, 2], spells: { sign: 3, smite: 1, mirror: 1, field: 1, pit: 1, gale: 1, equip: 1, burn: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, smite: 1, mirror: 1, field: 1, pit: 2, gale: 1, equip: 1, burn: 1, draw: 1, dusk: 1 } },
   Candy: { way: 'Sticky', n: 300, name: 'Honeyed Chains', text: 'When a rival monster fights one of yours: it loses 300 ATK and cannot attack next turn.',
     win: 'Slow the rival down until nothing bites.', weak: 'Little force of its own. Many small attackers.',
     sign: { n: 300, name: 'Melting Crown', text: 'All rival monsters lose 300 ATK and DEF.' },
-    mix: [15, 3, 2], spells: { sign: 3, field: 2, gale: 1, equip: 1, dusk: 2, revive: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, gale: 1, equip: 1, dusk: 2, revive: 1, draw: 1, mirror: 1, pit: 1 } },
   Clockwork: { way: 'Patience', n: 900, most: 3, name: 'Gathering Hour', text: 'When your turn ends, each monster that rested gains a notch: 900 ATK for its next blow, three at most.',
     win: 'Wind up, wait, and strike once.', weak: 'The first turns. Attacks while it waits.',
     sign: { name: 'The Stopped Hour', text: 'Next turn your rival can only set monsters, not summon them face-up.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 2, gale: 1, revive: 1, dusk: 1, equip: 1, bolt: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 3, gale: 1, revive: 1, dusk: 1, equip: 1, bolt: 1, mirror: 1, draw: 1 } },
   Arcade: { way: 'Lives', n: 200, name: 'Twice Risen', text: 'Each of your monsters survives its first lost battle and gains 200 ATK.',
     win: 'Lose, stand up, and come back stronger.', weak: 'Spells and traps, which take every life at once.',
     sign: { n: 300, name: 'One More Life', text: 'One of your monsters gains one more life and 300 ATK.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 1, mirror: 1, gale: 1, burn: 1, bolt: 1, dusk: 1, draw: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, mirror: 1, gale: 1, burn: 1, bolt: 1, dusk: 1, draw: 2, equip: 1 } },
   Racer: { way: 'Speed', n: 400, most: 3, name: 'First Blood', text: 'When a racer attacks: it shifts up from first gear, 400 ATK per gear, three at most. Resting resets.',
     win: 'Attack every turn and shift up.', weak: 'Whatever stops a single attack: back to first gear.',
     sign: { name: 'Overtake', text: 'One of your monsters may attack past the defenders this turn.' },
-    mix: [15, 4, 1], spells: { sign: 3, field: 1, smite: 1, draw: 1, gale: 1, hush: 1, bolt: 1, equip: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, smite: 1, draw: 2, gale: 1, hush: 1, bolt: 1, equip: 2 } },
   Band: { way: 'Combo', n: 600, name: 'Battle Hymn', text: 'Once a turn, a monster that destroys another in battle gains 600 ATK. If that one stood in attack, it may attack again.',
     win: 'Gather the band and end it in one great turn.', weak: 'Alone, each is weak. Losing members early.',
     sign: { n: 500, name: 'Crescendo', text: 'This turn each of your monsters gains 500 ATK for every monster on your side.' },
@@ -110,15 +110,15 @@ export const STYLES = {
   Trooper: { way: 'Reserves', name: 'Never Alone', text: 'When one of yours falls in battle, your deck’s strongest small monster drops in, in attack. Once a turn.',
     win: 'Trade one for one. The next one is already on the way.', weak: 'Spells and traps: nobody follows those they take.',
     sign: { name: 'Fire from Orbit', text: 'Give up one of your monsters. Your rival’s two strongest face-up monsters are destroyed.' },
-    mix: [15, 4, 2], spells: { sign: 3, field: 1, equip: 1, gale: 1, pit: 1, deny: 2 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, equip: 1, gale: 1, pit: 1, deny: 2, draw: 1, revive: 1, smite: 1 } },
   Bird: { way: 'Flight', name: 'Above the Storm', text: 'When a small monster of yours attacks: it may fly past all others. Then only half its ATK is lost as life.',
     win: 'Fly over every wall and strike at the rival.', weak: 'Light bodies out in the open. Whoever strikes back.',
     sign: { name: 'Feather Storm', text: 'All face-up rival monsters turn to defence. Your rival cannot attack next turn.' },
-    mix: [15, 3, 2], spells: { sign: 3, field: 1, equip: 1, mirror: 1, gale: 1, dusk: 1, draw: 1, pit: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, equip: 2, mirror: 1, gale: 1, dusk: 1, draw: 2, pit: 1 } },
   Starship: { way: 'Broadside', n: 400, name: 'Full Broadside', text: 'When your turn ends, your rival loses 400 life for each of your monsters that did not attack.',
     win: 'Hold the line and let the guns speak.', weak: 'Every ship it loses is a gun less.',
     sign: { name: 'Shields Up', text: 'None of your monsters can be destroyed until your next turn begins.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 1, mirror: 1, pit: 1, draw: 1, smite: 1, mend: 1, gale: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, mirror: 1, pit: 1, draw: 2, smite: 1, mend: 2, gale: 1 } },
   Puppy: { way: 'Pack', name: 'Come Along', text: 'When you summon a small monster, the weakest small one in your deck comes along, in defence.',
     win: 'Be many, draw more, and call the great ones.', weak: 'Small bodies. Whatever clears the field.',
     sign: { n: 2, name: 'Fetch!', text: 'Draw a card for each of your monsters, two at most.' },
@@ -126,15 +126,15 @@ export const STYLES = {
   Egypt: { way: 'Mummies', name: 'Sleeper’s Curse', text: 'Once a turn, a monster you destroy in battle rises on your side in defence, half as strong, without effect.',
     win: 'Let the beaten serve you, and give them up for the great ones.', weak: 'Walls it cannot break.',
     sign: { n: 1000, name: 'The Weighing', text: 'The strongest face-up monster on each side is destroyed. A side without one loses 1000 life.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 1, pit: 1, mirror: 1, burn: 1, equip: 1, revive: 1, bolt: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, pit: 1, mirror: 1, burn: 1, equip: 1, revive: 2, bolt: 1, draw: 1 } },
   Norse: { way: 'Rage', n: 200, most: 1000, name: 'Blood of Winter', text: 'Your monsters have 200 more ATK for every 1000 life you have lost, 1000 at most.',
     win: 'Bleed, grow, and strike back harder.', weak: 'One great blow when little life is left. The quiet start.',
     sign: { name: 'The Long Winter', text: 'All monsters on the field are destroyed, also your own.' },
-    mix: [14, 4, 2], spells: { sign: 2, field: 1, draw: 2, bolt: 1, burn: 2, hush: 1, mend: 1 } },
+    mix: [12, 3, 2], spells: { sign: 2, field: 2, draw: 3, bolt: 1, burn: 2, hush: 1, mend: 1, equip: 1 } },
   Puppet: { way: 'Strings', name: 'Pulled Strings', text: 'Once a turn, you may turn a face-up rival monster from attack to defence, or from defence to attack.',
     win: 'Turn their weak side to you, and set them on each other.', weak: 'A single rival monster, strong on both sides.',
     sign: { name: 'The Show Goes On', text: 'A face-up rival monster strikes the strongest other one on its side. If it was set, you may open it when a rival monster attacks.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 1, equip: 1, mirror: 1, bolt: 2, deny: 1, pit: 1 } },
+    mix: [12, 3, 2], spells: { sign: 3, field: 2, equip: 1, mirror: 2, bolt: 2, deny: 1, pit: 1, draw: 1 } },
   Hero: { way: 'Many faces', name: 'Never the Same Mask', text: 'While your hero stands and you hold no Quick Change, you draw one instead of the top card.',
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
@@ -150,7 +150,7 @@ STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
 // Who becomes whom: the list of those it takes, for each fused monster that is made of certain ones. The rider comes first.
 export const NEEDS = { glacendra: ['rimelda', 'frostvane'], kaishenar: ['kaivorn', 'shenlao'], ashkarion: ['dravenna', 'cindermaw'],
-  grilled_cheese: ['bun', 'cheddar'], burger: ['bun', 'patty'], fish_sandwich: ['bun', 'fillet', 'lettuce'], garden_club: ['bun', 'tomato', 'lettuce'], cheeseburger: ['bun', 'patty', 'cheddar'], clubossus: ['bun', 'cheddar', 'patty', 'fillet', 'lettuce', 'tomato'] };
+  grilled_cheese: ['bun', 'cheddar'], burger: ['bun', 'patty'], fish_sandwich: ['bun', 'fillet', 'lettuce'], garden_club: ['bun', 'tomato', 'lettuce'], cheeseburger: ['bun', 'patty', 'cheddar'], clubossus: ['bun', 'patty', 'patty', 'cheddar', 'cheddar'] };
 // The loops of the knotted dragons. Two side by side become the one with as many as both together (nobody has six: six and more make the greatest, who has seven); from two loops on he waits beside the deck, and up to three he is in it as well.
 export const LOOPS = { torulon: 1, strophane: 1, catenyx: 2, trefyrn: 3, tetranyx: 4, pentavyrn: 5, nodurath: 7 };
 export const knit = (c, i, l) => { const needs = NEEDS[c.slug]; return needs?.every((slug) => l.some((x) => x.slug === slug)) ? { ...c, needs } : c; }; // for a whole list: l.map(knit)
@@ -161,7 +161,7 @@ const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1,
 // It is (tools/balance.mjs checks that it is fair); every monster of a size turns up equally often.
 export function buildDeck(monsters, style) {
   const { mix, spells } = STYLES[style] ?? PLAIN, knots = (m) => (style === 'Topology' && LOOPS[m.slug]) || 0, by = monsters.filter((m) => !m.extra && m.role !== 'token' && knots(m) < 4).sort((a, b) => a.level - b.level || (a.slug < b.slug ? -1 : 1)), out = [];
-  const tiers = mix.map((n, t) => { const l = by.filter((m) => RULES.tributes(m.level) === t); return l.length ? l : by; }), want = [...mix], most = by.length < 7 ? Infinity : 3; // a full deck holds no card more than three times:
+  const tiers = mix.map((n, t) => { const l = by.filter((m) => RULES.tributes(m.level) === t); return l.length ? l : by; }), want = [...mix], most = by.length < 6 ? Infinity : RULES.copies; // six kinds, three of each; a deck whose fusions or pupils wait beside it has fewer kinds and more of each:
   want.forEach((n, t) => { const over = Math.max(0, n - most * tiers[t].length); if (over) { want[t] -= over; want[t < want.length - 1 ? t + 1 : t - 1] += over; } }); // what is too much goes to the next size
   want.forEach((n, t) => { for (let i = 0; i < n; i++) out.push({ type: 'monster', slug: tiers[t][i % tiers[t].length].slug }); });
   for (const [k, n] of Object.entries(STYLES[style] ? { way: 2, ...spells } : spells)) for (let i = 0; i < n; i++) out.push({ type: 'spell', kind: k });
@@ -496,8 +496,9 @@ export class Duel {
   // The ingredients that bring the cook closest to the next dish, out of the deck: first what the best dish within reach still lacks, then whatever he has none of.
   lacks() {
     const n = STYLES.Kitchen.sign.n, p = this.me, left = p.deck.filter((c) => c.slug).map((c) => c.slug), had = [...p.hand, ...p.field.flatMap((m) => m?.of ?? m ?? [])].map((c) => c.slug), out = [], want = (slug) => { const i = left.indexOf(slug); if (i >= 0 && out.length < n) { left.splice(i, 1); out.push(slug); } };
-    const near = p.extra.filter((c) => this.dish(c)).map((c) => ({ up: this.info(c).atk, l: this.info(c).needs.filter((slug) => !had.includes(slug)) })).filter((x) => x.l.length && x.l.length <= n && x.l.every((slug) => left.includes(slug))).sort((a, b) => b.up - a.up)[0];
-    near?.l.forEach(want); for (const slug of [...new Set(left)]) if (!had.includes(slug) && !out.includes(slug)) want(slug); [...left].forEach(want); return out;
+    const short_ = (needs) => { const h = [...had]; return needs.filter((slug) => { const i = h.indexOf(slug); if (i < 0) return true; h.splice(i, 1); return false; }); };
+    const near = p.extra.filter((c) => this.dish(c)).map((c) => ({ up: this.info(c).atk, l: short_(this.info(c).needs) })).filter((x) => x.l.length && x.l.length <= n && x.l.every((slug) => left.includes(slug))).sort((a, b) => b.up - a.up)[0];
+    near?.l.forEach(want); const most = Object.values(NEEDS).filter((l) => l[0] === 'bun').sort((a, b) => b.length - a.length).find((l) => p.extra.some((c) => NEEDS[c.slug] === l)); had.push(...out); if (most) short_(most).forEach(want); for (const slug of [...new Set(left)]) if (!had.includes(slug) && !out.includes(slug)) want(slug); [...left].forEach(want); return out;
   }
   // The two that would become it by themselves: of several the ones that have not attacked, then the plainest. The place of the second one, the dragon, is where they meet.
   couple(card) {
