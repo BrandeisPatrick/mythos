@@ -3,12 +3,12 @@
 > **Round three (after the owner's answers, see `_JUDGE.md`; it wins over everything below).** Two ways only: a real, whole creature, or superb food that is only food.
 > Never a face or limbs on food, no coral skin, no round eyes. Baked browns, black iron, oven light as the one core of light; coral hardly at all.
 > The food threatens with its own tools: cleaver, spit, falling layers, live coals. Kit: the last part of `kitchen.py` (`brioche`, `seared`, `amber`, `cleaver_steel`, `iron`, `cloche`, `steam`).
-> The two covers and sandwyrm were rated cool by the owner; the other six follow them. Everything below this list is history (rounds one and two).
+> Eight are rated cool by the owner, and sandwyrm, no dragon any more, is built from the draft the owner picked, C of `draft3/`. Everything below this list is history (rounds one and two).
 
 | | Slug | What it is | The one boast | Light |
 | --- | --- | --- | --- | --- |
 | recipe 8 | **clubossus** | a colossal burger, its layers afloat | the cleaver in the crown | molten cheese between the patties |
-| recipe 7 | **sandwyrm** | a winged dragon of torn baguette crust | wings of cured ham | embers between the scales |
+| recipe 7 | **sandwyrm** | a charcoal bun sprung open like a trap (draft C, picked by the owner) | two shells with saw teeth | the ball of molten cheese between them |
 | recipe 6 | **submoray** | a moray, smoked and glazed | one long coil, needle teeth | the net of its skin |
 | recipe 5 | **mantamelt** | a manta ray of dark crust | the swept wings | molten cheese off the trailing edge |
 | recipe 5 | **bunkertoise** | a domed brick oven on iron wheels | the fire behind its doors | the hearth |

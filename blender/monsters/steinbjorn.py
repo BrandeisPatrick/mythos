@@ -40,7 +40,7 @@ for i in range(N):
         rows.append(np.array([(u * wd[j] * (1 + wob[j, k]), off[j] + v * th[j] + wob[j, k] * .5 - .10 * (u * wd[j]) ** 2, z[j] + wob[j, (k + 3) % 10] * .7 + sk * u * smoothstep(q[j], .72, 1.)) for k, (u, v) in enumerate(SEC)]))
     g = _stitch(rows, True, 24); p0 = g.v.copy(); S = Skin(g, far=2.5); ink = basalt(CORE, .62, .62, i + 2)
     turn = lambda p, a=a: np.stack([p[..., 0] * cos(a) + p[..., 1] * sin(a), -p[..., 0] * sin(a) + p[..., 1] * cos(a), p[..., 2] + .22], -1)
-    b = bb(f's{i}', turn(A(0, .34, .10)), turn(A(0, .34, .50)), 'body'); ST.append((b, unit(np.cross(UP, out)), .80 * (math.degrees(math.atan2(off[-1] - .30, H)) + 19 * (1 - f)), out))
+    b = bb(f's{i}', turn(A(0, .34, .10)), turn(A(0, .34, .50)), 'body'); ST.append((b, unit(np.cross(UP, out)), .74 * (math.degrees(math.atan2(off[-1] - .30, H)) + 19 * (1 - f)), out))
     g.v = turn(g.v); g.p0 = p0
 
     def stone_(t, H=H, i=i, ink=ink):
@@ -98,8 +98,8 @@ one = lambda t: (lambda g: lambda f: float(g(f)[0]))(track({k: (v,) for k, v in 
 def run(a, f):
     for i, (b, ax, shut, out) in enumerate(ST):
         o = RUN['open'](i, f); odd = i % 2
-        deg = -(shut + 1.5 - 3 * odd) * o if o > 0 else -34 * o
-        a._set(b, Quaternion(Vector(ax), math.radians(deg)), Vector(out) * (.16 * odd * max(o, 0) + RUN.get('burst', lambda f: 0.)(f)))
+        deg = -(shut + 1.5 - 2 * odd) * o if o > 0 else -34 * o
+        a._set(b, Quaternion(Vector(ax), math.radians(deg)), Vector(out) * ((.05 + .24 * odd) * max(o, 0) + RUN.get('burst', lambda f: 0.)(f)))
         a._set(f'r{i}', sc=max(RUN['rune'](i, f), .001))
 
 
