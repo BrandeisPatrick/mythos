@@ -3,6 +3,59 @@
 206 answers (78 cool, 126 meh, 2 creepy) and 34 comparisons old/new. Picture: `_taste.webp` (bright = cool).
 **Where this file differs from `_COOL.md` or `_DUEL.md`, this file wins.**
 
+## Winners of the two-draft round: build these (27)
+
+Picture `_round4.webp`: above what the owner picked, below what lost against it. What the picks say:
+
+- **A shell that opens round one light wins every time** (6 of 6: pavisard, vexillor, palmagon, repulsar, nymphaedra, nepelikar).
+- **A person holding a weapon loses every time against a shape that IS the weapon or the sign** (alarin, kasaguro, paladrel, saguardian).
+- One closed, bold outline (ring, arc, knot, fan) beats many thin or loose parts and beats a vehicle made of pieces.
+- Our own picks agreed only about half the time, so keep asking the owner between two drafts.
+
+| Deck | Build | New ideas needed |
+|---|---|---|
+| Hero | alarin B, masquerin A | |
+| Topology | ampulvora B, trefyrn B | |
+| Norse | attefax A | steinbjorn (both "meh") |
+| Racer | behemotor A | |
+| Plant | girasolde B, nepelikar B, nymphaedra B, saguardian A | |
+| Sports | jabberclaw B, volanta B | |
+| Yokai | kasaguro A | |
+| Tech | lodegar A, omnistar A, palmagon B, polarion B, repulsar B | |
+| Undead | mothilde A | |
+| Trooper | ordnar A, pavisard A, vexillor A | |
+| Puppet | paladrel B | |
+| Starship | remendra A, tridorne B | |
+| Shark | shagrune A, threscia B | |
+| Kitchen | | sandwyrm (both "meh") |
+
+**Building a winner.** The draft is the promise: from the board camera and on the card the finished monster must look like its draft (outline, colours, light). Same slug, level, ATK and DEF; at most 45,000 triangles; full rig and all clips the old one has, each clip showing the danger of THIS monster (the shell opens to strike, the scythe sweeps, the mine bursts); painted textures with real surface; new card picture; where the old title or lore no longer fits, write a new one (one short sentence). No thin loose crumbs: few, bold parts. Look at your own clips as pictures from the board camera before you push. Do not run the shared packing, the project session does the intake.
+
+## Winners, second lot: build these (7)
+| Deck | Build | The promise in five words | Title and lore |
+|---|---|---|---|
+| Myth | tholodon B | marble column unwinds into snake | new ones, the temple is gone |
+| Myth | cerbaros A | three hounds burst through gate | stay |
+| Pixel | gelbit B | treasure chest with golden teeth | stay |
+| Pixel | rotorix A | phoenix falls apart into pixels | stay or new |
+| Pixel | voxalier B | hooded rider on skeleton horse | stay |
+| Norse | steinbjorn D | rune stones open round light | new ones, the bear is gone |
+| Kitchen | sandwyrm C | burger shell round molten cheese | new ones, the coil is gone |
+
+The same building rules as above. **A shell that opens round one light has now won 8 of 8.** Whole animals of our own stock lost again (wolf, lion, bull, golem), and so did a coach, a scarecrow, a ship and a bamboo dragon.
+
+## Six more, both drafts "not cool": draft C and D
+Same way as A and B: stills only, `blender/decks/draft3/<slug>_c.webp` and `_d.webp`, transparent ground, longest side 900 px, whole monster, light and camera as for the card. C and D are proposals; a better idea of your own is welcome, but the two must differ in outline. One closed bold shape, few parts, dark body, one light, no face, no person, no plain animal.
+
+| Deck | Monster | C | D |
+|---|---|---|---|
+| Myth | asterax | the labyrinth itself: a round bronze disc of walls that opens ring by ring round one fire, the outermost ring ends in two horns | a giant bronze double axe whose two blades are a bull's horns, standing on its own, fire in the eye of the axe |
+| Pixel | lupixel | a black cube whose eight corners fly apart round a blazing star | the round saw of every platform game: a black toothed ring running along one line of light |
+| Pixel | cubolossus | a black pyramid whose sides fold down round a red core | the mother ship of an old space shooter, one broad black crescent, the beam core below; our own outline |
+| Garden | taraxleon | the lion's tooth itself: a ring of toothed leaves like a saw blade round one yellow sun | a dark closed bud, opened just far enough that the ball of glowing seeds stands in it |
+| Garden | bambusar | one bamboo shoot tall as a tower, dark sheaths peeling open round a pale light | a giant bamboo bent into a bow, drawn by itself, an arrow of light on it |
+| Garden | cucurbaron | a black pumpkin whose ribs spread like a shell round a fire, no carved face | one thorn vine wound into a great hook, the pumpkin hangs from it as a burning lantern |
+
 ## The owner's own words
 - "Not everything has to have a face."
 - "Space ship can be just space ship, same for burger. Check yugioh."

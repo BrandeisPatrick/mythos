@@ -116,15 +116,15 @@ def make_kitchen():
 
 @art
 def sign_kitchen():
-    """Order Up!: Sandwyrm is served and roars, though an ingredient is missing; the wing that nobody brought is made of light."""
+    """Order Up!: Sandwyrm is served though an ingredient is missing; the upper half that nobody brought is made of light, and the trap stands open all the same."""
     dark_kitchen(.35)
-    camera((-.3, -5.2, 1.15), (.0, 0, 2.35), lens=30.5, focus=(0, -1.4, 2.7), f=6, roll=-4); frame(.075, .01)
+    camera((-.3, -5.4, 1.75), (.0, 0, 1.95), lens=31, focus=(0, -1.2, 2.0), f=6, roll=-4); frame(.06, 0)
     bricks(7.5, z=(-2, 14), a='#5e4a46', b='#2e2428'); planks()
-    h = hero('sandwyrm', 'idle', 0, face=26, size=.90, glow=.7); of_light(h, ('wing1.R', 'wing2.R', 'wtip.R'), '#ff5a0c', '#ff9c3c', 2.0)
-    stand(h, .05, .5, .10)
-    g = Geo(); g.lathe([(.01, .0), (2.3, .0), (2.6, .10), (2.62, .16), (2.55, .16), (2.25, .07), (.01, .07)], (0, .4, .02), 80); geo(g, solid('#3a363e', .35, .9), True, 40)
-    w = spot_of(h, 'wing2.R'); halo(w + V3((-.3, .8, -.2)), 2.6, FIRE, .7, 1.8); lamp('POINT', w + V3((0, -.3, 0)), FIRE, 4.5, size=.6)
-    lamp('AREA', (-3.4, -4.0, 3.6), '#ffe2bc', 4.6, to=(0, 0, 2.4), size=1.7); lamp('AREA', (3.4, 3.4, 5.0), '#ffb070', 9, to=(0, 0, 2.6), size=1.8); lamp('AREA', (2.5, 2.8, 4), '#c8a090', 7, to=(.6, 7.5, 3.4), size=3.5)
+    h = hero('sandwyrm', 'idle', 0, face=-44, size=.82, glow=1.4); forged_(h); of_light(h, ('up',), '#ff5a0c', '#ff9c3c', 1.5)
+    stand(h, .0, .5, .12)
+    g = Geo(); g.lathe([(.01, .0), (2.0, .0), (2.3, .10), (2.32, .16), (2.25, .16), (1.95, .07), (.01, .07)], (0, .4, .02), 80); geo(g, solid('#3a363e', .35, .9), True, 40)
+    w = spot_of(h, 'sun'); lamp('POINT', w + V3((.3, -.9, .1)), '#ffb04a', 2.2, size=.4); halo(w + V3((-.5, 1.6, .9)), 2.6, FIRE, .6, 1.8)
+    lamp('AREA', (-3.4, -4.0, 3.6), '#ffe2bc', 4.2, to=(0, 0, 1.6), size=1.7); lamp('AREA', (3.4, 3.4, 5.0), '#ffb070', 9, to=(0, 0, 2.0), size=1.8); lamp('AREA', (2.5, 2.8, 4), '#c8a090', 7, to=(.6, 7.5, 3.4), size=3.5)
 
 
 @art
