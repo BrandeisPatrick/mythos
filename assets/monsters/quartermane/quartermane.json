@@ -9,11 +9,11 @@
   "reach": 3.6,
   "deck": "Racer",
   "type": "Machine",
-  "accent": "#d8231f",
+  "accent": "#c6e61e",
   "range": "melee",
   "model": "quartermane.glb",
   "art": "quartermane_art.png",
-  "tris": 46586,
+  "tris": 42602,
   "bones": 56,
   "size": [
     2.34,

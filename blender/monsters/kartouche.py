@@ -28,9 +28,9 @@ def traypaint(t):
     lacquer(t, .1, .5)
     side, deck = view(t, 'side'), view(t, 'deck', .0)
     carbon(t, t.soft(.36 - np.abs(t.x)) * t.soft(t.n[:, 2] - .2) + t.soft(.17 - t.z, .01), .045)
-    cream(t, t.band(np.abs(t.x), .385, .02) * t.soft(t.n[:, 2] - .2))
+    white(t, t.band(np.abs(t.x), .385, .02) * t.soft(t.n[:, 2] - .2))
     k = side.poly([(-.42, .16), (-.20, .16), (.06, .50), (-.16, .50)]) + side.poly([(-.14, .16), (-.08, .16), (.18, .50), (.12, .50)])
-    cream(t, k)
+    black(t, k)
     roundel(t, side, (.16, .295), .105, c.number)
     panel(t, side.ink([[(-.50, .22), (.40, .22)]], .010))
 
@@ -59,7 +59,7 @@ def headpaint(t):
     H = view(t, 'hood', -.52)
     # cream forehead with the number, a chequered band behind it
     k = H.poly([(-.19, -.42), (.19, -.42), (.30, .10), (-.30, .10)])
-    cream(t, k)
+    white(t, k)
     t.paint(BLACK, (H.poly([(-.19, -.42), (.19, -.42), (.30, .10), (-.30, .10)], .018) - k).clip(0, 1))
     n = H.text(c.number, (0, -.13), .25, .17, .21, .1)
     t.paint(BLACK, n).raise_(.004, n)
@@ -92,8 +92,8 @@ def jawpaint(t):
     inner = t.soft(t.n[:, 2] - .55, .05) * t.soft(.47 - np.abs(t.x)) * t.soft(t.y + 1.13) * (t.z < .29)
     t.paint('#2a060a', inner)
     f = view(t, 'face')
-    cream(t, f.poly([(-.30, .115), (.30, .115), (.36, .215), (-.36, .215)]))
-    t.paint(RED0, f.text('REDLINE', (0, .165), .062, .05, .22))
+    white(t, f.poly([(-.30, .115), (.30, .115), (.36, .215), (-.36, .215)]))
+    t.paint(BLACK, f.text('REDLINE', (0, .165), .062, .05, .22))
     black(t, t.soft(.118 - t.z))
 
 
@@ -118,7 +118,7 @@ def seatpaint(t):
     black(t, 1.)
     t.light(.12, t.stripes(t.x, .09, .5) * t.soft(t.n[:, 2] - .3), '#8a90a0')
     rim = smoothstep(np.abs(t.x), .22, .24) * t.soft(t.n[:, 2] - .55, .05)
-    cream(t, rim)
+    white(t, rim)
     V = view(t, 'deck', .50)
     B = view(t, 'back')
     roundel(t, B, (0, .60), .13, c.number)
@@ -126,7 +126,7 @@ def seatpaint(t):
 
 c.put(S.use('skin'), 'hips', paint=seatpaint)
 sw = ring(.155, .024, 28, 8, sharp=180) + block((.27, .05, .018), bevel=.006) + lathe([(0, -.02), (.05, -.02), (.05, .02), (0, .025)], 14)
-c.put(sw.rot(x=38).move(0, -.12, .80).use('skin'), 'chest', paint=lambda t: black(t, 1.).paint(RED, t.soft(.045 - np.hypot(t.x, (t.y + .12) * 1.2)) * (t.n[:, 2] > .4)))
+c.put(sw.rot(x=38).move(0, -.12, .80).use('skin'), 'chest', paint=lambda t: black(t, 1.).paint(LIME, t.soft(.045 - np.hypot(t.x, (t.y + .12) * 1.2)) * (t.n[:, 2] > .4)))
 c.put(tube([(0, -.36, .60), (0, -.12, .79)], [.028, .024], 10, 3).use('metal'), 'chest', paint=lambda t: t.paint(STEEL).shade(.5, t.hollow))
 
 
@@ -134,7 +134,7 @@ def motor(t):
     t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#4a525e'), (.6, '#aab3bc'), (1, '#f0f2f2')]))
     f = t.stripes(t.z, .045, .45) * (np.abs(t.n[:, 2]) < .5) * (t.z > .40)
     t.paint('#1c1f26', f).raise_(-.012, f)
-    t.paint(RED, t.soft(t.z - .63)).shade(.4, t.hollow, '#3a2a48')
+    t.paint(LIME, t.soft(t.z - .63)).shade(.4, t.hollow, '#3a2a48')
 
 
 c.put(block((.22, .26, .36), bevel=.03).move(-.44, .22, .50).use('metal'), 'hips', paint=motor)
@@ -167,4 +167,4 @@ c.drive('summon', 60, {0: dict(y=2.6, x=.9, yaw=-28, p=-26, hp=18, FLz=-.60, FRz
                        34: dict(yaw=-360, r=0, p=12, FLz=.12, FRz=.18, hp=0, jaw=.6, lid=0, spinF=.6), 40: dict(p=9, FLz=.16, FRz=.02, FLy=-.12, jaw=1, hp=5), 50: dict(p=-2, FLz=-.02, FRz=-.02, FLy=0, jaw=.1, hp=0), 60: dict(yaw=-360)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=40, yaw=26, pitch=14, zoom=1.25), ao_tint='#3a1020')
+    c.finish(card=dict(clip='summon', frame=40, yaw=30, pitch=24, zoom=1.16, shift=(-.05, 0)), ao_tint='#1c2a20')
