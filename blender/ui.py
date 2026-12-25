@@ -17,6 +17,8 @@ OUT = os.path.join(ROOT, 'assets', 'ui')
 TAU = 2 * math.pi
 DECKS = dict(dragon='#c8302c', magician='#7a45c8', fish='#1f63c4', tech='#23272f', sports='#f0761c', myth='#d99a1c', undead='#3f9880', garden='#3f9a2f',
              dino='#8d4f2a', shadow='#34318a', candy='#f884b4', clockwork='#c0643c', arcade='#1fb4dc', racer='#a8c814', band='#dc1c78', western='#d8bc84')
+SHEET = list(DECKS)  # these sixteen stand on one sheet; the decks that came later are each a piece of their own: ui.py emblem_bird
+DECKS.update(bird='#4ca4dc', puppy='#dc9c48')
 lin = lambda h: [((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) > 10 else int(h[i:i + 2], 16) / 3294.6 for i in (1, 3, 5)] + [1]
 
 
@@ -134,6 +136,8 @@ def symbol(n):
         arcade=lambda: one(*[move(c, -50 * s, -50 * s, s) for c in heart()]),
         racer=lambda: [[circle(.5, .2), circle(.33, .2)]] + one(*[move(turn(rect(.36, .1, 0, .2), i * TAU / 5), .2, 0) for i in range(5)], circle(.13, .2), *[[(-.8 + d, y - .055), (-.24, y - .055), (-.24, y + .055), (-.8 + d, y + .055)] for y, d in ((.3, .2), (0, 0), (-.3, .2))]),
         band=lambda: [P('M34 20 L82 8 L82 70 L73 70 L73 29 L43 36 L43 80 L34 80 Z')] + one(turn([(x * 1.35 - .42, y - .48) for x, y in circle(.15)], .3, -.42, -.48), turn([(x * 1.35 + .22, y - .32) for x, y in circle(.15)], .3, .22, -.32)),
+        bird=lambda: [*one(*M('M39 45 C27 41 13 26 8 5 C25 9 38 21 41 35 Z')), *one(*M('M40 56 C27 55 11 44 5 27 C20 30 33 38 39.5 47 Z')), *one(*M('M41 67 C29 69 15 62 7 49 C20 47 33 51 40 58 Z')), P('M49 16 C56 15 60 20 59 27 L70 33 L58 35 C61 48 60 62 55 73 L64 94 L50 86 L36 94 L45 73 C40 62 39 48 42 35 C39 25 42 17 49 16 Z') + [circle(.034, .07, .43)]],
+        puppy=lambda: one([(.54 * (1 + .16 * math.cos(3 * (a - math.pi / 2))) * math.cos(a), -.32 + .42 * (1 + .16 * math.cos(3 * (a - math.pi / 2))) * math.sin(a)) for a in np.linspace(0, TAU, 60, endpoint=False)], *[turn([(x + p, y + q * 1.4) for p, q in circle(.165 + .02 * (abs(x) < .4))], t, x, y) for x, y, t in ((-.62, .10, .45), (-.24, .47, .12), (.24, .47, -.12), (.62, .10, -.45))]),
         western=lambda: [[star(5, .66, .34), circle(.13)]] + one(*[circle(.11, .68 * math.cos(a), .68 * math.sin(a)) for a in [math.pi / 2 + i * TAU / 5 for i in range(5)]]),
     )[n]()
 
@@ -146,7 +150,7 @@ def medal(x, y, col, sym, k=1.0, rim='bronze'):
 
 # ------------------------------------------------------------ single pieces: name -> (width, height in units, pixels a unit, builder)
 def emblems():
-    for i, (n, c) in enumerate(DECKS.items()): medal(-3.6 + 2.4 * (i % 4), 3.6 - 2.4 * (i // 4), c, n)
+    for i, (n, c) in enumerate((n, DECKS[n]) for n in SHEET): medal(-3.6 + 2.4 * (i % 4), 3.6 - 2.4 * (i // 4), c, n)
 
 def icons():
     at = lambda i: (-3.3 + 2.2 * (i % 4), 2.2 - 2.2 * (i // 4)); s = .0175
@@ -271,7 +275,8 @@ def back():
 PIECES = dict(emblems=(9.6, 9.6, 80, emblems), icons=(8.8, 6.6, 60, icons), panel=(2.4, 2.4, 100, panel), frame=(2.4, 2.4, 100, frame), btn_red=(2.4, 1.2, 80, lambda: button('#8a130f')), btn_dark=(2.4, 1.2, 80, lambda: button('')), btn_gold=(2.4, 1.2, 80, lambda: button('#a8680e')),
               plate=(6.8, 2.0, 100, nameplate), gauge=(6.0, .6, 100, gauge), socket=(2.1, 2.1, 72, socket), end_on=(2.7, 2.7, 96, lambda: endturn(1)), end_off=(2.7, 2.7, 96, lambda: endturn(0)), flourish=(7.6, .8, 100, flourish),
               victory=(4.2, 4.0, 110, victory), defeat=(4.2, 4.0, 110, defeat), card=(5.9, 8.6, 80, lambda: card('monster')), card_ace=(5.9, 8.6, 80, lambda: card('ace')), card_spell=(5.9, 8.6, 80, lambda: card('spell')), card_trap=(5.9, 8.6, 80, lambda: card('trap')), back=(5.9, 8.6, 50, back), **{f'mini{k}': (5.9, 8.6, 42, lambda n=n: small(n)) for k, n in (('', 'monster'), ('_ace', 'ace'), ('_spell', 'spell'), ('_trap', 'trap'))})
-CELLS = dict(emblems=(4, 4, [f'emblem_{n}' for n in DECKS]), icons=(4, 3, ['atk', 'def', 'deck', 'grave', 'hand', 'star', 'cam_smart', 'cam_film', 'cam_board', 'wait', 'jewel', 'close']))
+PIECES.update({f'emblem_{n}': (2.4, 2.4, 80, lambda n=n: medal(0, 0, DECKS[n], n)) for n in DECKS if n not in SHEET})
+CELLS = dict(emblems=(4, 4, [f'emblem_{n}' for n in SHEET]), icons=(4, 3, ['atk', 'def', 'deck', 'grave', 'hand', 'star', 'cam_smart', 'cam_film', 'cam_board', 'wait', 'jewel', 'close']))
 
 
 def render(name, spp):
