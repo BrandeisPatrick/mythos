@@ -10,47 +10,47 @@
   "range": "melee",
   "reach": 3.2,
   "role": "small",
-  "accent": "#9fe0ff",
-  "lore": "He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the rain stops, it is not because the clouds have gone.",
+  "accent": "#ff8a5a",
+  "lore": "He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the umbrella opens behind him, nobody asks about the rain any more.",
   "model": "kasaguro.glb",
   "art": "kasaguro_art.png",
-  "tris": 28302,
-  "bones": 61,
+  "tris": 35938,
+  "bones": 30,
   "size": [
-    2.3,
-    1.96,
-    2.08
+    2.58,
+    1.59,
+    2.71
   ],
   "min": [
-    -1.25,
-    -1.21,
-    0.0
+    -1.29,
+    -0.87,
+    0.01
   ],
   "max": [
-    1.05,
-    0.75,
-    2.09
+    1.29,
+    0.72,
+    2.72
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 2.667,
       "loop": false,
-      "hit": 0.933
+      "hit": 1.133
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.4,
-        1.567
+        0.467,
+        1.633
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false
     }
   },
