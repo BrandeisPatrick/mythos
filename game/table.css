@@ -37,6 +37,8 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 #mat .veiled .nums{opacity:.8}#mat .rest .nums{background:rgb(206 212 226/.86);box-shadow:none}#mat .rest .nums .up{color:#07512b!important}
 #mat button::before{content:"";position:absolute;inset:0;border-radius:14px;transition:background .15s,box-shadow .15s}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #fff,0 0 20px #ffffffa6;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff38}}#mat .set::before{box-shadow:none}
+/* who stands on the ground is marked there, with a white circle (world.js) */
+:is(#f0,#f1) button::before{display:none}
 /* what can be touched has a thin, still outline; nothing here says what would be wise */
 #mat .can::before{box-shadow:inset 0 0 0 1.5px #ffffff8c}
 #mat .aim::before{box-shadow:inset 0 0 0 2.5px #ffffffd9;background:#ffffff1a}#f0 .aim[aria-pressed=true]::before{box-shadow:inset 0 0 0 4px #f08a24;background:#f08a2433}#b0 .aim[aria-pressed=false]::before{box-shadow:inset 0 0 0 1.5px #ffffff8c;background:#0b102466}#b0 .aim[aria-pressed=true]::before{box-shadow:inset 0 0 0 4px #fff,0 0 26px 8px #ffffffb3}#mat .call::before{animation:call .5s 2}@keyframes call{50%{background:#ffffffa6}}
@@ -172,8 +174,9 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 #vs0{left:0;top:auto;bottom:0;padding-bottom:calc(20px + var(--sb));padding-left:calc(26px + var(--sl))}#vs1{right:0;text-align:right;padding-right:calc(26px + var(--sr))}
 .vs .loss{display:flex;align-items:center;gap:.28em;width:max-content;margin-top:10px;padding:.16em .5em .2em .42em;border-radius:99px;background:rgb(255 255 255/.86);color:var(--ink);text-shadow:none;font:700 clamp(24px,5vw,40px)/1.1 var(--text);font-variant-numeric:tabular-nums lining-nums;box-shadow:0 0 0 1px #fff,0 4px 18px rgb(20 26 60/.28);animation:in .2s}
 .vs .loss::before{content:"";width:.8em;height:.8em;background:#d8332c;-webkit-mask:var(--i-heart) center/contain no-repeat;mask:var(--i-heart) center/contain no-repeat}.vs .loss b{font:inherit}.vs .loss i{font:700 .74em/1 var(--text);color:#c22a24}#vs1 .loss{margin-left:auto}
-#harm{position:absolute;inset:auto 0 38%;text-align:center;font-family:var(--big);font-weight:700;font-size:clamp(72px,16vw,140px);line-height:1;pointer-events:none;z-index:3;font-variant-numeric:lining-nums;color:#fff;text-shadow:0 2px 6px #3a0a08b3,0 0 40px #ff3a28}
-#harm:not(:empty){animation:in .3s}
+#harm{position:absolute;left:0;top:0;transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));pointer-events:none;z-index:3}
+#harm b{display:block;font:700 calc(clamp(36px,min(11vh,11.5vw),96px)*var(--k,1))/1 var(--big);font-variant-numeric:lining-nums;color:#fff;-webkit-text-stroke:.09em color-mix(in srgb,var(--c),#1a0c14 45%);paint-order:stroke fill;text-shadow:0 .05em .2em #0007;animation:struck-number 1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes struck-number{0%{opacity:0;scale:1.9}9%{opacity:1;scale:.94}16%{scale:1}70%{opacity:1;translate:0 -.12em}100%{opacity:0;translate:0 -.5em}}
 #skip{position:absolute;right:calc(18px + var(--sr));bottom:calc(18px + var(--sb));width:52px;height:52px;border-radius:50%;background:var(--pale);box-shadow:0 0 0 1px #fff,0 3px 10px rgb(34 44 84/.2);opacity:0;pointer-events:none;z-index:4}#skip::before{content:"";position:absolute;inset:27%;background:var(--ink);-webkit-mask:var(--i-skip) center/contain no-repeat;mask:var(--i-skip) center/contain no-repeat}.fight #skip{opacity:1;pointer-events:auto}
 #banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;z-index:4}
 #banner>*{animation:in .3s}#banner .card{--w:min(210px,46dvh);box-shadow:0 24px 70px rgb(20 26 52/.5)}

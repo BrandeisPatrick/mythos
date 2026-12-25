@@ -762,7 +762,6 @@ def sign_garden():
         s0 = joint(h, 'arm1.' + sd); x = 1 if s0.x > joint(h, 'chest').x else -1
         reach(h, 'arm1.' + sd, 'arm2.' + sd, 'blade.' + sd, heart + Vector((x * .74, .10, -.10)), (x, 0, -.6))
         point(h, 'blade.' + sd, Vector((-x * .34, -.14, -.62)))
-    print('MANT', [tuple(round(v, 2) for v in joint(h, b)) for b in ('head', 'chest', 'blade.L', 'blade.R')], tip(h, 'blade.L'), tip(h, 'blade.R'))
     roses([(heart, Vector((-.05, -1, .35)), .56)], '#d0102c', 3, .55)
     halo(heart + Vector((0, .35, 0)), 1.25, '#ff3048', .9, 1.8); lamp('POINT', heart + Vector((0, -.55, .25)), '#ff5a66', 1.4, size=.2)
     g = np.random.RandomState(5); spots, heads = [], []
@@ -980,9 +979,9 @@ def sign_arcade():
 @art
 def sign_tech():
     """Core Salvage: he stands on the dead king of machines and holds up its heart; the light runs down his arm into the sword."""
-    stage('tech', sky=.22, dark=.55, keep=('land', 'prop')); soil('#1a1c22', wet=.5)
+    stage('tech', sky=.42, dark=.7, keep=('land', 'prop')); soil('#1a1c22', wet=.5)
     camera((.35, -4.0, .62), (.02, 0, 1.95), lens=28, focus=(-.1, -.2, 2.2), f=4.5, roll=5)
-    t = hero('tyrannode', 'defend', .9, face=62, size=1.5, dark=.55, glow=.03, tilt=(0, 0))
+    t = hero('tyrannode', 'defend', .9, face=62, size=1.5, glow=.6, tilt=(0, 0))
     place(t, (.25, -.85, 0), 'head'); t['root'].location.z = -2.0; bpy.context.view_layer.update()
     h = loose(place(hero('kaizuro', 'attack', 1.4, face=6, size=1.32, glow=.5), (-.15, .25, 0))); h['root'].location.z = .62; bpy.context.view_layer.update()
     reach(h, 'upper.L', 'fore.L', 'hand.L', joint(h, 'upper.L') + Vector((.42, -.35, .85)), (1, 0, -.2))
@@ -1009,9 +1008,10 @@ def sign_tech():
             halo(c[-1], .16, '#ffb050', 2, 2)
     lamp('POINT', core + Vector((-.15, -.35, -.1)), '#ff9a40', 5, size=.25)
     e = joint(t, 'head')
-    lamp('SPOT', (-3, 5, 6.0), '#b4d0ff', 46, to=(-.1, .2, 2.0), size=.4, angle=44)
+    lamp('SPOT', (-3, 5, 6.0), '#b4d0ff', 60, to=(-.1, .2, 2.0), size=.4, angle=44)
     key((-3.2, -3.4, 2.6), '#c0d2f4', 1.2, (-.2, 0, 2.2), 1.4)
-    key((3.4, .8, 1.8), '#8accff', 9, (.3, -.8, .5), 1.0)
+    key((3.4, .8, 1.8), '#8accff', 12, (.3, -.8, .5), 1.0)
+    halo((-1.0, 6, 2.2), 5.4, '#5a8cc8', .8, 1.3)                    # the machines are black: the place behind them has to be paler
     sparks(30, (-2.5, -1, .3), (3, 3, 4), '#ffb050', .011, 9, 5, (.3, 0, -.8), .4, 4)
     mist(.006, '#8a90a8', hi=(20, 25, 6))
 
