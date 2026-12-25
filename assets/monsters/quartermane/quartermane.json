@@ -1,0 +1,57 @@
+{
+  "slug": "quartermane",
+  "name": "Quartermane, Lion of the Boulevard",
+  "lore": "He lies along the boulevard and lets the lights change twice. On the third green he gets up, and the street remembers the length of a quarter mile by the width of his shadow.",
+  "attribute": "FIRE",
+  "level": 5,
+  "atk": 2300,
+  "defense": 1500,
+  "reach": 3.6,
+  "deck": "Racer",
+  "type": "Machine",
+  "accent": "#c6e61e",
+  "range": "melee",
+  "model": "quartermane.glb",
+  "art": "quartermane_art.png",
+  "tris": 42602,
+  "bones": 56,
+  "size": [
+    2.34,
+    4.57,
+    1.72
+  ],
+  "min": [
+    -1.17,
+    -2.35,
+    -0.0
+  ],
+  "max": [
+    1.17,
+    2.23,
+    1.72
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "asterax",
+  "name": "Asterax, Keeper of the Winding House",
+  "deck": "Myth",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Beast-Warrior",
+  "level": 6,
+  "atk": 2500,
+  "defense": 1900,
+  "accent": "#ffb52e",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "They built him a house with nine hundred corners so that he would never find the door. He found it on the first evening, looked out, did not think much of the world, and went back in to sharpen something.",
+  "model": "asterax.glb",
+  "art": "asterax_art.png",
+  "tris": 49757,
+  "bones": 58,
+  "size": [
+    1.32,
+    1.36,
+    2.71
+  ],
+  "min": [
+    -0.72,
+    -1.04,
+    -0.01
+  ],
+  "max": [
+    0.6,
+    0.32,
+    2.7
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.3
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,57 @@
+{
+  "slug": "sagittane",
+  "name": "Sagittane, Stilt Archer",
+  "deck": "Bird",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 6,
+  "atk": 2400,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.6,
+  "accent": "#ff7a2a",
+  "lore": "It crosses the plain on foot, because the snakes hear wings. It has never needed to strike the same shadow twice.",
+  "model": "sagittane.glb",
+  "art": "sagittane_art.png",
+  "tris": 39020,
+  "bones": 30,
+  "size": [
+    0.92,
+    2.22,
+    2.86
+  ],
+  "min": [
+    -0.46,
+    -0.78,
+    -0.0
+  ],
+  "max": [
+    0.46,
+    1.43,
+    2.85
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
