@@ -591,11 +591,34 @@ export function createWorld(canvas) {
 
   // Spells happen on the table. p: whom they meet, z: which zone, or none for all. Returns when they land.
   const line = (p, k = 0) => [V(-5.4, 0.2, (p ? -1 : 1) * (BACK + k)), V(5.4, 0.2, (p ? -1 : 1) * (BACK + k))];
+  // The camera leans towards the place where a spell works, and back again.
+  function lean(at, k = 0.36) { if (mode !== 'board') return () => {}; const n = ++leaning; go({ pos: seat.pos.clone().lerp(at, k), look: seat.look.clone().lerp(at, 0.75) }, 4.2); return () => { if (n === leaning && mode === 'board') go(seat, 2.6); }; }
+  let leaning = 0;
+  // Strength climbs a monster (or leaves it): hoops of light run along the body, and at the end it shines.
+  function hoops(s, color, up = true, k = 1) {
+    const m = s.m, r = clamp(m.wide * 0.34, 0.6, 1.25), h = m.tall;
+    for (let i = 0; i < 4; i++) after(i * 0.13, () => { if (s.gone) return; const o = add(new THREE.Mesh(new THREE.TorusGeometry(1, 0.011, 6, 72).rotateX(Math.PI / 2), glowing(color, 1.5 * k))); tween(0.62, (t) => { const y = up ? t : 1 - t; o.position.copy(m.root.position).setY(0.05 + h * 1.05 * y); o.scale.setScalar(r * (1.08 - 0.5 * y * y)); o.material.opacity = Math.sin(Math.PI * Math.min(1, t * 1.05)); }).then(() => drop(o)); });
+    if (up) after(0.5, () => { if (s.gone) return; tween(0.5, (t) => { m.u.uFlash.value = 0.05 * k * Math.sin(Math.PI * t); }).then(() => { m.u.uFlash.value = 0; }); sparks(m.root.position, h, color, Math.round(20 * k), 0.7); shine(m.root.position.clone().setY(h * 0.7), color, 26 * k, 0.6); });
+  }
+  const low = (p, z) => (z === 5 ? (W > H ? home0(p, 'ground') : V(0, 0, (p ? -1 : 1) * BACK)) : spot(p, z ?? 2, true)); // a card behind the monsters, or the ground card
   async function cast(what, p, z) {
-    if (calm) return; const s = z === undefined ? null : field[p][z], at = s?.at ?? spot(p, z ?? 2), m = s?.m, h = m ? Math.min(m.tall * 0.5, 1.6) : 0.4, goal = at.clone().setY(h), left = watch(), side = p ? -1 : 1;
+    if (calm) return;
+    const row = (k) => V(0, 0.8, (p ? -1 : 1) * k), back = lean(what === 'needle' ? low(p, z) : z !== undefined && field[p][z] ? field[p][z].at.clone().setY(1) : row(what === 'arm' || what === 'sap' || what === 'hush' ? 2 : BACK));
+    try { await deed(what, p, z); } finally { after(what === 'arm' ? 0.45 : 0.3, back); }
+  }
+  async function deed(what, p, z) {
+    const s = z === undefined ? null : field[p][z], at = s?.at ?? spot(p, z ?? 2), m = s?.m, h = m ? Math.min(m.tall * 0.5, 1.6) : 0.4, goal = at.clone().setY(h), left = watch(), side = p ? -1 : 1;
     if (what === 'star') { vfx.comet(V(at.x + 5.5, 10.5, at.z - 4), goal, 0.6, 1.25); await pause(0.58); if (left()) return; vfx.burst('fire', goal, 1.3, 1.5); sparks(goal, 1, '#ffb05a', 40, 1.3); ring(at, '#ff8a3c', 3); shine(goal, '#ff7a2a', 44, 0.6); cam.shake = 0.3; slow = 0.06; await pause(0.12); }
-    if (what === 'cinders') { const [a, b] = line(p, 0.9); for (let i = 0; i < 6; i++) { const e = a.clone().lerp(b, (i * 2.2 % 6 + 0.5) / 6), t = 0.45, w = i * 0.09; vfx.comet(e.clone().add(V(2, 8, -2)), e, t, 0.55, 'fire', w); after(t + w, () => { if (!left()) { vfx.burst('fire', e, 0.6, 0.4); ring(e, '#ff8a3c', 0.9); } }); } await pause(0.75); if (left()) return; cam.shake = 0.14; }
+    if (what === 'cinders') { // a rain of fire upon the player: it breaks on the pane before his seat
+      const end = V(0, 0, side * (BACK + 0.4)), dir = V(0, 0, side), hot = '#ff8a3c'; guard(end, dir, hot, 0.95);
+      for (let i = 0; i < 6; i++) { const e = V((i * 2.2 % 6 - 2.5) * 0.62, 0.7 + (i * 1.7 % 3) * 0.5, end.z), t = 0.46, w = i * 0.085; vfx.comet(e.clone().add(V(2.5, 8, -side * 3)), e, t, 0.95, 'fire', w); after(t + w, () => { if (!left()) { vfx.burst('fire', e, 0.8, 0.5); ring(e.clone().setY(0), hot, 1.5); cam.shake = Math.max(cam.shake, 0.08); } }); }
+      await pause(0.9); if (left()) return; shatter(end, dir, hot, 26, 0.8); shine(end.clone().setY(1.5), hot, 40, 0.6); cam.shake = 0.22;
+    }
+    if (what === 'arm' || what === 'sap') { const up = what === 'arm', on = z === undefined ? field[p].filter((f) => f?.m && !f.hidden) : [s].filter((f) => f?.m); if (!on.length) return; if (up && z !== undefined) { vfx.comet(at.clone().setY(9), goal, 0.34, 0.8, 'light'); await pause(0.34); if (left()) return; vfx.burst('light', goal, 0.9, 0.7); } for (const f of on) { ring(f.at, up ? '#ffd36b' : '#8f5cff', 1.8); hoops(f, up ? '#ffd36b' : '#9a6cff', up, z === undefined ? 0.7 : 1); if (!up) vfx.burst('dark', f.at.clone().setY(0.3), 0.7, 0.4); } await pause(z === undefined ? 0.5 : 0.75); }
     if (what === 'storm') { const [a, b] = line(p); vfx.storm(p ? b : a, p ? a : b, 0.75); await pause(0.6); }
+    if (what === 'needle') { // one thin bolt, straight down into one card
+      const o = low(p, z), top = V(o.x + 0.6, 11, o.z - 0.8), c = '#a9d8ff'; ring(o, c, 0.7); await pause(0.18); if (left()) return; for (let i = 0; i < 2; i++) vfx.arc(top, o.clone().setY(0.1), 'bolt'); vfx.burst('bolt', o.clone().setY(0.3), 0.7, 1.1); sparks(o, 0.5, c, 26, 1); ring(o, c, 1.7); shine(o.clone().setY(1.2), c, 40, 0.4); cam.shake = 0.2; slow = 0.04; await pause(0.16);
+    }
     if (what === 'bloom') { const [a, b] = line(p, 0.9); vfx.bloom(a, b, 0.9); shine(V(0, 2, side * BACK), '#ffe2a0', 14, 0.9); await pause(0.45); }
     if (what === 'mirror') { vfx.arc(V(at.x * 0.4, 1.2, -side * BACK), goal, 'bolt'); await pause(0.16); if (left()) return; shatter(at, V(0, 0, side), '#c9b8ff', 22, 0.8); vfx.burst('light', goal, 1, 0.8); ring(at, '#c9b8ff', 2.4); shine(goal, '#c9b8ff', 34, 0.45); cam.shake = 0.2; await pause(0.1); }
     if (what === 'maw') { vfx.burst('dark', at.clone().setY(0.2), 1.3, 1.3); ring(at, '#8f3cff', 2.2); after(0.12, () => ring(at, '#8f3cff', 1.3)); shine(goal, '#7a2bff', 22, 0.6); cam.shake = 0.14; await pause(0.35); }

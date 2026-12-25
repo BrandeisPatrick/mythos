@@ -12,16 +12,16 @@
   "lore": "It slept in the throat of a dead volcano until its heartbeat woke the mountain. Every breath it holds is an eruption waiting for a name.",
   "model": "cindermaw.glb",
   "art": "cindermaw_art.png",
-  "tris": 118977,
-  "bones": 96,
+  "tris": 135947,
+  "bones": 135,
   "size": [
     5.58,
-    3.85,
+    5.13,
     3.74
   ],
   "min": [
     -2.72,
-    -1.07,
+    -2.36,
     -0.0
   ],
   "max": [
@@ -40,11 +40,11 @@
       "hit": 1.133
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.4,
-        1.5
+        0.567,
+        1.633
       ]
     },
     "summon": {
@@ -52,5 +52,7 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "135947 triangles is over the 120000 budget"
+  ]
 }
