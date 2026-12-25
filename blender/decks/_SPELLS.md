@@ -16,6 +16,7 @@ The owner: **"Some spells can have models on the field too."** A card that stays
 
 ## How to build
 - Script `blender/props/<name>.py`, everything our own, texture painted (see `_MODEL.md`), few big smooth forms, soft edges, no crumbs. What won in the owner's taste rounds: a shell that opens round a light; one bold outline; weapons and objects with a will of their own.
+- Pack: write `build/props/<name>.glb`, then `node tools/props.mjs <name>` makes the small file in `assets/props/` and prints size, triangles and clip lengths.
 - Export: glTF binary with node animation or a small rig (at most 12 bones); clips named exactly as above; the glow as emissive texture. Look at how `blender/grave.py` writes its files and materials.
 - Show it: one sheet `blender/props/<name>_sheet.webp` with four steps of the clip(s), seen from the board camera (45 degrees above) in front and from behind, plus once at real size (90 pixels for a relic, 260 for a deed).
 
