@@ -14,20 +14,22 @@ m = Human('heliantheon', 'Heliantheon, Gate of the Sun', H=3.42, build=dict(BUIL
           lore='The maze had one way in and the dawn had one way out, and the day they met he was standing in it. '
                'He has opened the gate for the sun every morning since, and closed it behind whoever came to stop him.')
 m.budget = 120000
-THIN = .52
+THIN = .36
 U = m.U
 A0, A1, A2, A3 = '#8e5f18', '#dca632', '#f8cc58', '#fff0b8'               # gold
 M0, M1, M2, M3 = '#a87f42', '#dcb877', '#f3dcae', '#fff8e6'               # honey marble
 B0, B1 = '#5b3a18', '#8f6428'                                             # bronze
 EDGE = '#ffdd80'
-SUIT = '#7a5630'
+SUIT = '#5c4326'
 GL, GL1, GL2 = '#ffd977', '#ffab32', '#fff6d0'                            # the light of the gate
 gs = lambda q, s: np.exp(-(q / s) ** 2)
 _cord0 = cord
 
 
 def cord(P, N, r=.01, flat=1.0, closed=False, W=None, col='#f2c14e', sides=6, mat='metal'):
-    return _cord0(P, N, r, flat, closed, W, col, min(sides, 6), mat)
+    g = _cord0(P, N, r, flat, closed, W, col, 5 if sides < 10 else 6, mat)
+    g.sharp = 181                                                          # the mark of line work: it is never thinned, so it stays smooth
+    return g
 
 
 gold = lambda t: ramp([(0, A0), (.35, A1), (.75, A2), (1, A3)], np.clip(t, 0, 1))
@@ -90,7 +92,7 @@ def seat(g, o, n, up, s=1.0):
     return g
 
 
-n, k = 53, 69
+n, k = 47, 61
 s_ = np.linspace(-1, 1, n); s_ = s_ * (.72 + .28 * s_ ** 2)
 S, T = np.meshgrid(s_, np.linspace(-1, 1, k))
 x, y = S * np.sqrt(1 - T ** 2 / 2), T * np.sqrt(1 - S ** 2 / 2) * 1.40
@@ -173,7 +175,7 @@ def half_ring(q, R, w, a0=9, a1=171, seg=44, notch=True):
     N = np.tile(A(0, 0, 1), (seg, 1))
     k_ = np.linspace(0, 1, seg); e = np.minimum(1, .55 + 12 * np.minimum(k_, 1 - k_))
     out = []
-    g = cord(P, N, w * .62 * e, .62, False, None, GL2, 10); g.col[:, :3] = ramp([(0, GL2), (1, GL)], np.abs(np.concatenate([np.repeat(k_, 6), [0, 1]]) - .5)[:len(g.v)] * 2)
+    g = cord(P, N, w * .62 * e, .62, False, None, GL2, 10); g.col[:, :3] = ramp([(0, GL2), (1, GL)], np.abs(np.concatenate([np.repeat(k_, (len(g.v) - 2) // seg), [0, 1]]) - .5) * 2)
     out.append(g.use('glow:' + GL))
     for s in (1.0, -1.0):
         Q = arc_(R + s * w * .78, a0, a1, seg) * [q, 1, 1]
@@ -191,7 +193,7 @@ for q, nm in ((1, '.L'), (-1, '.R')):
     for g in half_ring(q, HR, .130 * U):
         m.add(seat(g, HO, HN_, HU), 'halo' + nm)
 
-m.gorget((A0, A2), 2, EDGE, high=140.6, point=2.6, wide=1.16, mat='metal')
+m.gorget((A0, A2), 1, EDGE, high=140.6, point=1.0, wide=1.16, mat='metal')
 
 # ---------------------------------------------------------------- the body: one great breastplate of marble, a belly of golden bands
 blob = lambda c, x, z, sx, sz: np.exp(-((c.ax - x) / sx) ** 2 - ((c.z - z) / sz) ** 2)
@@ -291,6 +293,8 @@ for q, nm in ((1, '.L'), (-1, '.R')):
     e = m.P['elbow'] * [q, 1, 1]
     m.add(tone(petal(e + A(q * .06, .20, .22) * U, unit(A(q * .25, .15, -1)), unit(A(q * .5, 1, 0)), .52 * U, .40 * U, 8, bud(12, .25, .6, .5), .040 * U, -.22, 16, 10, .012 * U), [(0, A1), (1, A2)], A0, EDGE, .13).use('metal'), 'fore' + nm)
 
+m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 24), .010, lambda c: ramp([(0, B1), (1, '#c08a2e')], np.clip((c.fo - .95) * 1.6, 0, 1)), None, mat='metal', relax=2)      # golden gauntlets
+
 # ---------------------------------------------------------------- legs like columns
 m.shoes(A1, B0, shaft=None, toe=A3, trim=EDGE)
 m.shell(lambda c: lo((c.sh + .02) * 37 + 3.5 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.98 - c.sh) * 37, c.leg), .060, lambda c: gold(.95 - .65 * c.sh), A3, mat='metal', trim_r=.022, relax=10)
@@ -298,7 +302,6 @@ m.shell(lambda c: lo((c.th - .40) * 40, (.98 - c.th) * 40, c.leg + 3), .036, lam
 for q, nm in ((1, '.L'), (-1, '.R')):
     o = m.limb('shin' + nm, np.array([.06]), np.array([0.]), np.array([.075 * U]))[0]
     m.add(lathe([(0, .10 * U), (.11 * U, .085 * U), (.19 * U, .035 * U), (.215 * U, 0), (.18 * U, -.06 * U)], 32, 3, 180).aim(o, FRONT, UP).grad(A1, A3, 'z').use('metal'), 'shin' + nm)
-    rays_on(o + FRONT * .0, FRONT, UP, .20 * U, .36 * U, 12, .070 * U, lambda g, nm=nm: m.add(g, 'shin' + nm))
 
 # ---------------------------------------------------------------- the robe: fluted like a temple, a golden band of keys above the hem
 m.skirt(100.5, 3.30, .62, gap=.95, pleats=12, col=('#cdb48a', '#fffaf0'), inside='#a9782e', trim=A2, off=.060, deep=.055, nb=12, seg=80, hem=lambda a: 1.0 + .04 * abs(a) / pi, thick=.022)
@@ -361,7 +364,7 @@ def mantle(length=5.35, folds=5, bones=4):
         uu, qq = np.broadcast_arrays(np.asarray(uu, float), np.asarray(qq, float))
         P = pt(uu, qq, th * o); n_ = len(P)
         c = cord(P, np.tile(A(0, 1, .15), (n_, 1)), r, flat, closed, None, col, sides, mat)
-        a, b = np.repeat(uu, sides), np.repeat(qq, sides)
+        sides = len(c.v) // n_; a, b = np.repeat(uu, sides), np.repeat(qq, sides)
         if not closed:
             a, b = np.concatenate([a, uu[:1], uu[-1:]]), np.concatenate([b, qq[:1], qq[-1:]])
         c.w = ('map', weights(a, b), 0)
@@ -480,15 +483,22 @@ for q in (1, -1):                                                          # col
     g = _stitch(rows, True, 180); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - .3) / 1.8, 0, 1) * .5 + .5 * np.tile(np.append(0, 0), len(g.v))[:len(g.v)])
     GP_(stone_(g, 1.2))
     LT = lambda pf: (lambda g: (setattr(g, 'v', g.v[:, [0, 2, 1]] * [1, 1, -1] + [q * GW, 0, 0]), g)[1])(lathe(pf, 36, 2, 180))
-    GP_(LT([(.20, 0), (.205, .05), (.19, .11), (.165, .13), (.18, .17), (.175, .22), (.140, .25), (.150, .29), (.125, .32)]).paint(A1).use('metal'))
+    GP_(LT([(.170, .165), (.180, .19), (.176, .225), (.145, .25), (.152, .29), (.125, .32)]).paint(A1).use('metal'))
     GP_(LT([(.110, 2.06), (.140, 2.09), (.130, 2.13), (.150, 2.17), (.195, 2.24), (.215, 2.29), (.21, 2.34), (.17, 2.36)]).paint(A2).use('metal'))
     for s in (1, -1):                                                      # volutes like small horns
         a2 = np.linspace(0, 2 * pi * 1.25, 26); R = .072 - .052 * a2 / a2[-1]
         P = np.column_stack([q * GW + s * (.150 + R * cos(a2 + pi * .5) * -1), 2.225 + R * sin(a2 + pi * .5), np.full(26, .155)])
         GP_(cord(P, np.tile(A(0, 0, 1), (26, 1)), .020, 1, False, None, A3, 7))
 # sill and steps
-g = block((2.18, .40, .14), 1, .035, 3); GP_(Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [0, .07, 0], g.f, g.col, 'bone', 180).paint(M2))
-g = block((1.50, .26, .08), 1, .025, 3); GP_(Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [0, .165, 0], g.f, g.col, 'metal', 180).paint(A1))
+def bar(w, h, d, y, mat, col, b=.022):
+    """A plain long block with rolled edges, w wide, h high, d deep, its foot at y."""
+    g = block((w, d, h), 1, b, 3, sharp=40)
+    g = Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [0, y + h / 2, 0], g.f, None, mat, 40)
+    g = GP_(g.paint(col)); g.keep = True
+    return g
+
+
+bar(2.16, .13, .46, 0, 'bone', M2); bar(2.02, .05, .38, .125, 'metal', A1, .015)
 # the arch
 a_ = np.linspace(-pi / 2, pi / 2, 41)
 ar = lambda R, z=0.0, dy=0.0: np.column_stack([R * sin(a_), ZS + .12 + dy + R * cos(a_), np.full(41, z)])
@@ -505,13 +515,6 @@ for i in range(9):                                                         # a c
     d2 = A(sin(a), cos(a), 0)
     g = petal(A(0, ZS + .12, 0) + d2 * .955, d2, (0, 0, 1), (.40 if big else .25) * (1 - .22 * abs(a)), .155 if big else .115, 0, RAY, .060, 0, 12, 0, .026)
     GP_(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal'))
-
-def slab_(o, z, t):
-    """A thin raised field on a door."""
-    c = o.mean(0); n_ = len(o); o = o if np.sum(o[:, 0] * np.roll(o[:, 1], -1) - np.roll(o[:, 0], -1) * o[:, 1]) > 0 else o[::-1]
-    v = np.vstack([np.column_stack([o, np.full(n_, z - t)]), np.column_stack([c + (o - c) * .96, np.full(n_, z)])])
-    return Geo(v, [(a, (a + 1) % n_, n_ + (a + 1) % n_, n_ + a) for a in range(n_)] + [tuple(range(n_, 2 * n_))], mat='metal', sharp=180)
-
 
 # the doors: each a leaf of marble with one half of the ring and one half of the sun
 for q, nm in ((1, '.L'), (-1, '.R')):
@@ -538,7 +541,7 @@ for q, nm in ((1, '.L'), (-1, '.R')):
         g.f = [f[::-1] for f in g.f] if (g.normals()[:, 2].sum() * s < 0) else g.f
         r0 = np.hypot(g.v[:, 0], g.v[:, 1] - RZ)
         g.col[:, :3] = ramp([(0, '#7a4f1c'), (.7, '#5a3812'), (.9, A1), (1, A2)], r0 / .635)
-        GP_(g, b)
+        GP_(g, b).keep = True
     for s in (1, -1):                                                      # front and back
         face = lambda g, s=s: (g if s > 0 else Geo(g.v * [1, 1, -1], [f[::-1] for f in g.f], g.col, g.mat, g.sharp))
         for g in half_ring(q, .52, .062, 6, 174, 34):
@@ -554,7 +557,7 @@ for q, nm in ((1, '.L'), (-1, '.R')):
             GP_(face(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal')), b)
         # lower field: a frame of keys and a round boss
         for z_ in (1,):                                                     # a dark field in the lower panel too
-            g = slab_(np.array([(q * .12, .60), (q * .62, .60), (q * .62, .88), (q * .12, .88)]), .046, .012); GP_(face(g.paint('#6b4517')), b)
+            g = block((.48, .024, .27), 1, .010, 2, sharp=40); g = Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [q * .37, .74, .040], g.f, None, 'metal', 40); GP_(face(g.paint('#6b4517')), b)
         fr = np.array([(q * .10, .36), (q * .64, .36), (q * .64, 1.12), (q * .10, 1.12)])
         q2 = np.concatenate([np.linspace(a0, a1, 6, endpoint=False) for a0, a1 in zip(fr, np.roll(fr, -1, 0))])
         g = cord(np.column_stack([q2, np.full(len(q2), .042)]), np.tile(A(0, 0, 1), (len(q2), 1)), .016, 1, True, None, A2, 7); GP_(face(g), b)
@@ -671,7 +674,7 @@ for i, q in enumerate((1, -1)):                                            # the
         m.add(seat(g, HP, FRONT, UP), n)
     for k in range(6):
         a = math.radians(15 + 30 * k); d2 = A(q * sin(a), cos(a), 0)
-        g = petal(d2 * 1.76 * SK, d2, (0, 0, 1), (.74 if k % 2 else .48) * SK, .32 * SK, 0, RAY, .08 * SK, 0, 10, 0, .03 * SK)
+        g = petal(d2 * 1.76 * SK, d2, (0, 0, 1), (.74 if k % 2 else .48) * SK, .32 * SK, 0, RAY, .08 * SK, 0, 8, 0, .03 * SK)
         m.add(seat(tone(g, [(0, L1), (.6, L2), (1, L3)], None, L3, .15).use('glow:' + GL), HP, FRONT, UP), n)
 fxb('fx_wave', A(0, -1.7, 1.9), FRONT)
 m.add(disc_ring(1.8, .20, 80, '#ffffff', L1, 1, .3).aim(A(0, -1.7, 1.9), unit(A(0, -1, .25)), UP), 'fx_wave')
@@ -806,26 +809,28 @@ def lighten(rays=22):
 
     dense = lambda g: sum(len(q) - 2 for q in g.f)
     for g in m.parts:                                                       # the armour of the chest keeps its shape
-        if g.w[0] == 'map' and 'spine' in g.w[1] and dense(g) > 1500 and g.mat in ('metal', 'bone'):
+        if g.w[0] == 'map' and ('spine' in g.w[1] or 'hand.L' in g.w[1] and 'upper.L' not in g.w[1]) and dense(g) > 1500 and g.mat in ('metal', 'bone'):
             g.keep = True
     for g in m.parts:
-        if g.fx or getattr(g, 'keep', False):
+        if g.fx or getattr(g, 'keep', False) or g.sharp == 181:
             continue
         c_ = dense(g)
         if g.mat == 'skin' and c_ > 5000:
-            thin(g, 4000)
+            thin(g, 3000)
         elif g.mat == 'skin' and c_ > 3000:
-            thin(g, 1700)
+            thin(g, 1300)
         elif c_ > 420 and g.w[0] == 'map' and g.mat in ('cloth', 'metal', 'bone'):
             thin(g, int(c_ * THIN))
         elif c_ > 420 and g.mat == 'metal' and not g.w[0] == 'map' and not g.w[1][0].startswith('fx'):
-            thin(g, int(c_ * .54))
+            thin(g, int(c_ * .36))
     for gs_ in groups.values():
         v, f, n = [], [], 0
         for g in gs_:
             v.append(g.v); f += [tuple(i + n for i in q) for q in g.f]; n += len(g.v)
         tr = BVHTree.FromPolygons([tuple(p) for p in np.vstack(v)], f)
         for g in gs_:
+            if getattr(g, 'keep', False) or (g.sharp == 181 and g.w[1][0][:4] in ('halo', 'door', 'gate')):
+                continue
             keep = []
             for q in g.f:
                 p = g.v[list(q)]; c = p.mean(0)
