@@ -621,7 +621,7 @@ def _only(g, on):
     new[used] = np.arange(len(used))
     o = Geo(g.v[used], new[f], mat=g.mat, sharp=180).surface('smooth')
     o.w = (g.w[0], g.w[1], g.w[2][used]) if g.w else None
-    o.chart = g.chart[on]
+    o.chart, o.grain = g.chart[on], g.grain
     return o
 
 
@@ -856,7 +856,7 @@ class Hide:
             u = h.s / every + .5 * (i % 2)
             k = np.floor(u).astype(np.int64)
             z = brush._hash(k, k * 0 + i, k * 0, seed)
-            d = np.hypot((u % 1 - .5 + (z - .5) * jitter) * every, np.radians(h.a - ang) * h.r) / (size * (.8 + .4 * z))
+            d = np.hypot((u % 1 - .5 + (z - .5) * jitter) * every, np.radians(h.a - ang) * h.r) / (size * (.50 + .75 * z))
             m = t.soft((1 - d) * size, .004) * (1 - h.limb) * on
             rim = np.clip(1 - np.abs(d - 1.08) / .22, 0, 1) * (1 - h.limb) * on
             t.shade(shadow, rim, '#3a140c')
@@ -932,7 +932,7 @@ class Eye:
         return [e._ell((0, -.13, .95), (e.wide, e.high, .82), .32, True)]
 
     def add(e, paint=None):
-        g = ball(1, 36, 24, sharp=180)
+        g = ball(1, 26, 18, sharp=180)
         g.p0 = g.v.copy()
         g.v = g.v @ (e.F.T * e.R) + e.at
         a0, a1, a2 = e.iris
@@ -954,7 +954,7 @@ class Eye:
         g.dense = 3.0
         e.m.add(g.paint('#ffffff').use('gem').surface('smooth').brush(eye), e.bone, mirror=True)
         # the upper lid waits inside the brow and slides over the eye
-        n, k = 22, 9
+        n, k = 14, 6
         th, ph = np.linspace(.10, math.pi - .10, n), np.linspace(rad(44), rad(150), k)
         P = np.array([[(math.cos(a), math.sin(a) * math.sin(b), -math.sin(a) * -math.cos(b)) for a in th] for b in ph])
         P = P[..., [0, 1, 2]] * 1.045
