@@ -454,7 +454,7 @@ export class Duel {
       const q = l[0].z, m = p.field[q], was = { type: 'monster', slug: m.slug, id: m.id }; if (this.info(m).extra) p.extra.push({ ...was, extra: true }); else m.under = was;
       Object.assign(m, { id: card.id, slug: card.slug, hidden: false }); delete m.known; out.push({ e: 'summon', p: n, z: q, hidden: false, slug: card.slug, form: was.slug }); return [...out, ...this.moment({ when: 'summon', z: q })];
     }
-    const to = l.find((x) => x.z !== undefined)?.z ?? this.free(n); for (const x of l) out.push(x.z === undefined ? this.pay(n, x.id) : this.destroy(n, x.z, 'fuse'));
+    const to = l.find((x) => x.z !== undefined)?.z ?? this.free(n); for (const x of l) out.push(x.z === undefined ? { ...this.pay(n, x.id), part: true } : this.destroy(n, x.z, 'fuse'));
     p.field[to] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late };
     return [...out, { e: 'summon', p: n, z: to, hidden: false, slug: card.slug, fuse: true }, ...this.moment({ when: 'summon', z: to })];
   }
