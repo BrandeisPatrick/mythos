@@ -103,7 +103,8 @@ for q in (1, -1):
     dia = [(1, 0), (0, .55), (-1, 0), (0, -.55)]                            # horns: two long folds of the same sheet
     HN = spline(np.array([A(q * .11, .06, .24), A(q * .20, .30, .40), A(q * .27, .58, .48), A(q * .30, .86, .66)]) * SZ, 3)
     h_ = tube(HN, list(0.082 * SZ * np.linspace(1, 0, len(HN)) ** .8), section=dia, res=1, sharp=30, up=(q * .3, 0, 1)).use('cloth')
-    m.add(facet(h_).move(*HB).brush(lambda t: (t.paint(t.ramp(t.z / t.z.max(), [(0, N1), (.35, N1), (.40, V1), (1, V2)])), t.paint(P1, t.band(t.z / t.z.max(), .375, .03)))), 'head')
+    HL = float(h_.p0[:, 2].max())                                           # not t.z.max(): stray pixels at the rim of the part may lie
+    m.add(facet(h_).move(*HB).brush(lambda t, HL=HL: (t.paint(t.ramp(t.z / HL, [(0, N1), (.35, N1), (.40, V1), (1, V2)])), t.paint(P1, t.band(t.z / HL, .375, .03)))), 'head')
 for q, n in ((1, '.L'), (-1, '.R')):                                         # whiskers of folded paper
     p0 = HB + A(q * .10, -.47, .0) * SZ
     B_ = m.chain('wisk', [p0, p0 + A(q * .20, -.06, -.14), p0 + A(q * .30, .10, -.42), p0 + A(q * .24, .26, -.78)], 'head', n)

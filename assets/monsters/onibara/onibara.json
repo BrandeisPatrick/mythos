@@ -2,56 +2,56 @@
   "slug": "onibara",
   "name": "Onibara, Masked Shogun",
   "deck": "Shadow",
-  "role": "ace",
   "attribute": "FIRE",
   "type": "Fiend",
   "level": 8,
   "atk": 3000,
   "defense": 2300,
-  "accent": "#ff4a2a",
   "range": "melee",
+  "reach": 4.4,
+  "role": "ace",
+  "accent": "#ff4a2a",
   "lore": "Nine provinces sent him their best swordsmen, and he sent back nine boxes of folded armour. It is said that he smiles beneath the mask as well, but nobody has been asked to confirm it.",
   "model": "onibara.glb",
   "art": "onibara_art.png",
-  "tris": 119832,
-  "bones": 87,
+  "tris": 48122,
+  "bones": 61,
   "size": [
-    3.66,
-    2.49,
-    3.56
+    3.17,
+    1.55,
+    3.54
   ],
   "min": [
-    -2.41,
-    -1.59,
-    0.01
+    -2.07,
+    -0.86,
+    0.0
   ],
   "max": [
-    1.25,
-    0.9,
-    3.56
+    1.1,
+    0.7,
+    3.54
   ],
   "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
     "attack": {
       "seconds": 2.733,
       "loop": false,
-      "hit": 1.367
+      "hit": 1.2
     },
     "defend": {
-      "seconds": 2.333,
+      "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.533,
-        1.6
+        0.433,
+        1.633
       ]
     },
-    "idle": {
-      "seconds": 2.933,
-      "loop": true
-    },
     "summon": {
-      "seconds": 2.2,
-      "loop": false,
-      "land": 1.2
+      "seconds": 2.467,
+      "loop": false
     }
   },
   "_warn": []

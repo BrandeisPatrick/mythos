@@ -275,4 +275,4 @@ m.play('summon', 66, {0: kneel(), 14: kneel(1.1), 28: pose(m.stand(1, -8, .9, 8,
                        46: pose(m.fight(1, .20, .9, 18, 2), A(-.76, -.34, 1.22), (-.70, -.55, -.35), (.3, -.3, -1), A(.42, -.45, 1.34))}, K, m.hang)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=34, yaw=24, pitch=3, zoom=1.15), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=4, zoom=1.08), ao_tint='#2a2850', soft=1)
