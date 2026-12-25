@@ -1,6 +1,6 @@
 {
   "slug": "bastigon",
-  "name": "Bastigon, the Walking Redoubt",
+  "name": "Bastigon, the Rolling Redoubt",
   "attribute": "EARTH",
   "type": "Trooper",
   "deck": "Trooper",
@@ -8,27 +8,27 @@
   "level": 8,
   "atk": 2800,
   "defense": 3100,
-  "accent": "#ffc62e",
+  "accent": "#ffb52e",
   "range": "ranged",
-  "lore": "It was built to hold one hill for ever. When the war moved on, the crew voted, the fortress stood up, and the hill has been unguarded since.",
+  "lore": "It was built to hold one hill for ever. When the war moved on, the crew voted, the engines started, and the hill has been unguarded since.",
   "model": "bastigon.glb",
   "art": "bastigon_art.png",
-  "tris": 32996,
-  "bones": 28,
+  "tris": 29368,
+  "bones": 40,
   "size": [
-    3.61,
-    5.1,
-    4.79
+    3.45,
+    7.49,
+    2.93
   ],
   "min": [
-    -1.8,
-    -3.14,
-    -0.01
+    -1.73,
+    -4.02,
+    -0.05
   ],
   "max": [
-    1.81,
-    1.95,
-    4.78
+    1.73,
+    3.47,
+    2.88
   ],
   "clips": {
     "idle": {
@@ -36,15 +36,15 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.6,
       "loop": false,
-      "hit": 1.0
+      "hit": 1.133
     },
     "defend": {
       "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.5,
+        0.467,
         1.6
       ]
     },

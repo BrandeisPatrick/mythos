@@ -477,20 +477,21 @@ class Bird(Monster):
         return g
 
     def feet(s, toe=.3, r=.04, spread=(-34, 0, 34), back=.55, claw=.32, leg=(.055, .045), paint='#ff8a3c', dark='#8a3a12', horn='#1b2430', scute=.06,
-             legcol=None, big=None):
-        """Shin and foot: one tube, three toes in front and one behind, each with its claw as the end of the same tube."""
+             legcol=None, big=None, talon=False):
+        """Shin and foot: one tube, three toes in front and one behind, each with its claw as the end of the same tube.
+        talon: long hooked claws, for the storm condor and the king (the others keep their feet as they are)."""
         hip, heel, foot = s.legs
         top = heel + (heel - foot) * .02
         g = tube([heel + (0, 0, leg[0] * .2), heel * .7 + foot * .3, heel * .25 + foot * .75, foot * (1, 1, 0) + (0, 0, s.sink + r * 1.5)],
                  [leg[0] * 1.25, leg[1], leg[1], leg[1] * 1.25], 14, 5, sharp=180).use('bone').surface('smooth')
         s.add(g.brush(leg_paint(legcol or paint, dark, scute)), 'leg2.L', mirror=True)
         s.add(ball((r * 1.5, r * 1.6, r * 1.05), 14, 8).move(*(foot * (1, 1, 0) + (0, 0, s.sink + r * 1.02))).use('bone').surface('smooth').brush(leg_paint(paint, dark, 9)), 'foot.L', mirror=True)
-        for i, a in enumerate((*spread, 180)):
+        for i, a in enumerate((*spread, 180) if back else spread):              # back=0: three toes, as on the great runners
             L = toe * (back if a == 180 else 1.12 if a == 0 else 1.)
             c = claw * toe * ((big or {}).get(i, 1.))
             z = r * .85
-            q = tube([(0, 0, z), (0, -L * .5, z * 1.25), (0, -L, z), (0, -L - c * .48, z * (1.25 if c < .6 * L else 1.75)), (0, -L - c, z * .1)],
-                     [r * .95, r * .85, r * .86, r * .62, 0], 12 if s.fine else 9, 6 if s.fine else 4, sharp=180).use('bone').surface('smooth')
+            q = tube([(0, 0, z), (0, -L * .5, z * 1.25), (0, -L, z), (0, -L - c * (.48 if talon else .55), z * (1.75 if talon else 1.25)), (0, -L - c, z * .1)],
+                     [r * .95, r * .85, r * .86, r * (.62 if talon else .55), 0], 12 if s.fine else 9, 6 if s.fine else 4, sharp=180).use('bone').surface('smooth')
             n = np.linalg.norm(np.diff(spline([(0, z), (L * .5, z * 1.25), (L, z)], 6), axis=0), axis=1).sum()
             q.rot(0, 0, a).move(foot[0], foot[1] + (r * .3 if a == 180 else 0), s.sink)
             s.add(q.brush(leg_paint(paint, dark, scute * .8, n + r * .12, horn, front=False)), 'back.L' if a == 180 else 'toes.L', mirror=True)
@@ -868,3 +869,73 @@ def slit(at, out, long=.07, high=.024, slant=22, light='#ffd86a', bulge=.5):
         g.f = [k[::-1] for k in g.f]
     g.v = g.v @ M + np.asarray(at, float)
     return g.use('glow:' + light)
+
+
+def drape(n, path, fall, sweep, lift=.02, thick=.012, notch=.3, cols=4, rows=9, power=1.6, start=4.):
+    """A tier of long hanging plumes over one flank (add it with mirror=True): n locks along the back. path: [(y, z, half width, half height)]
+    from the neck to the rump; fall(q): how many degrees round the body the locks reach; sweep(q): metres they are drawn towards the tail;
+    lift: how far the tier stands off the body at its ends. p0: x number of the lock, y 0..1 along it, z the outside +1 / inside -1."""
+    k = np.asarray(path, float)
+    c = spline(k, 10)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c[:, :2], axis=0), axis=1))])
+    T = np.gradient(c[:, :2], axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    fall, sweep = curve(fall), curve(sweep)
+
+    def P(q, v):
+        s_ = np.clip(q / n, 0, 1) * L[-1] * .86 + sweep(q) * v ** 1.35
+        o = np.clip(s_ - L[-1], 0, None)
+        s_ = np.minimum(s_, L[-1])
+        g = [np.interp(s_, L, c[:, i]) for i in range(4)]
+        ty, tz = np.interp(s_, L, T[:, 0]), np.interp(s_, L, T[:, 1])
+        a = np.radians(start + (fall(q) - start) * v)
+        up = np.stack([0 * ty, -tz, ty], -1)                                    # away from the belly
+        up = np.where((up[..., 2:] < 0) & (np.abs(ty)[..., None] > .3), -up, up)
+        out = 1 + (lift * v ** 1.6 + .006) / np.maximum(g[2], .05)
+        return (np.stack([0 * ty, g[0] + o * ty, g[1] + o * tz], -1) + np.stack([np.sin(a) * g[2] * out, 0 * a, 0 * a], -1)
+                + up * (np.cos(a) * g[3] * out)[..., None] - np.array([0, 0, 1.]) * (.10 * v ** 3)[..., None])
+    qs, vs = np.linspace(0, n, n * cols + 1), np.linspace(0, 1, rows + 1)
+    ends = 1 - notch * np.abs((qs - np.floor(qs + 1e-6)) * 2 - 1) ** power * (.75 + .5 * np.sin(np.floor(qs) * 2.4) ** 2)
+    Q, V = np.meshgrid(qs, vs, indexing='ij')
+    V = V * ends[:, None]
+    X = P(Q, V)
+    N = np.cross(np.gradient(X, axis=0), np.gradient(X, axis=1))
+    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-9
+    N *= np.sign(np.sum(N[:, rows // 2, 0]))                                    # outwards on the left flank
+    t = thick * np.minimum(1, (1 - np.linspace(0, 1, rows + 1)) * 5)[None, :, None]
+    A, B = X + N * t * .5, X - N * t * .5
+    m_, r = X.shape[:2]
+    v = np.concatenate([A.reshape(-1, 3), B.reshape(-1, 3)])
+    own = np.concatenate([np.stack([Q.ravel(), V.ravel(), np.full(Q.size, w_)], 1) for w_ in (1., -1.)])
+    i = np.arange(m_ * r).reshape(m_, r)
+    f = []
+    for a in range(m_ - 1):
+        for b in range(r - 1):
+            f += [(i[a, b], i[a + 1, b], i[a + 1, b + 1], i[a, b + 1]), tuple(m_ * r + e for e in (i[a, b + 1], i[a + 1, b + 1], i[a + 1, b], i[a, b]))]
+        f.append((i[a, r - 1], i[a + 1, r - 1], m_ * r + i[a + 1, r - 1], m_ * r + i[a, r - 1]))
+    p = [v[e] for e in f[3 * (r // 2)][:3]]
+    if np.cross(p[1] - p[0], p[2] - p[0]) @ N[0, r // 2] < 0:
+        f = [e[::-1] for e in f]
+    g = Geo(v, f, sharp=180)
+    g.p0 = own
+    g.long = float(np.linalg.norm(np.diff(X[m_ // 2], axis=0), axis=1).sum())
+    g.wide = float(np.linalg.norm(np.diff(X[:, r // 2], axis=0), axis=1).sum()) / n
+    return g
+
+
+def plume_paint(long, wide, stops, sheen='#5fa2e0', strands=5, inside='#060b14'):
+    """Hair-like plumage: every lock parted in long strands, dark at the root, a soft satin light on its shoulder."""
+    def fn(t):
+        q, v = t.x, np.clip(t.y, 0, 1)
+        f = q % 1 - .5
+        k = np.floor(q)
+        t.paint(col(t, stops, v))
+        wave = .10 * np.sin(v * 5 + k * 1.7) + .05 * np.sin(v * 11 + k)
+        a = np.abs(((f + wave) * strands) % 1 - .5) * 2                         # strands inside the lock
+        b = np.abs(((f - wave * .6) * strands * 2.3 + .3) % 1 - .5) * 2
+        t.shade(.55, S(a, .62, .98) * S(v, .1, .3), '#04070d').shade(.22, S(b, .7, 1) * S(v, .2, .5), '#04070d').raise_(.008, (1 - a * a) * S(v, .1, .3))
+        t.shade(.7, S(np.abs(f), .38, .5) * S(v, .25, .5), '#04070d')
+        tone = .5 + .5 * np.sin(k * 2.4 + 1)
+        t.light(.46, S(1 - a, .35, .9) * S(np.exp(-((v - .58 - .10 * tone) / .15) ** 2), .15, 1) * (.55 + .45 * tone), sheen)
+        t.paint(inside, t.soft(-t.z * .01, .001))
+    return fn

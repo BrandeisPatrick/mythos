@@ -173,7 +173,7 @@ class Shark(Monster):
         p = M.get('p', 2.2)
         return (np.abs(x / M['w']) ** p + np.abs((M['y1'] - y) / (M['y1'] - M['y0'])) ** p) ** (1 / p)
 
-    def body(s, coat, fine=.035, coarse=.075, cols=64, head=None, mouth=None, up=.12, down=.1, mat='skin', throat=.35, inset=.028, chin=.0, guard_=None):
+    def body(s, coat, fine=.035, coarse=.075, cols=64, head=None, mouth=None, up=.12, down=.1, mat='skin', throat=.35, inset=.028, chin=.0):
         """Skins the hull; with a mouth it is slit along the lips and lined inside. up, down: how high the palate and how deep the floor lie."""
         H, M = s.hull, s.mouth
         ys = H.rings(fine, coarse, s.J[1] if head is None else head)
@@ -215,14 +215,9 @@ class Shark(Monster):
                 y = np.minimum(t.y, M['y1'])
                 r = np.where(t.x < -.02, s._r(t.wx, y), 9.)
                 on = (t.y < M['y1'] + .01).astype(np.float32)
-                t.shade(.8, np.exp(-((r - 1.0) / .035) ** 2) * on, '#0b1734')              # the edge of the lips
+                t.paint('#c9788c', np.exp(-((r - 1.0) / .035) ** 2) * on * .75)              # the edge of the lips
                 t.shade(.30, np.exp(-((r - 1.10) / .06) ** 2) * on, '#4a78b4')               # their fold
                 t.shade(.22, np.exp(-((r - .70) / .05) ** 2) * on, '#4a78b4')                # the line of the chin
-                if guard_:          # the lower jaw is shod: dark horn with the trim line of the armour
-                    h_ = smoothstep(M['y1'] - t.y - .16 * (M['y1'] - M['y0']) * (1.6 - r), -.006, .006)
-                    k = t.soft(r - guard_, .008) * (r < 1.0) * h_
-                    t.paint(t.ramp(r, [(guard_, '#0b1734'), (1, '#24427c')]), k)
-                    t.paint(GOLD, t.soft(.020 - np.abs(r - guard_ - .02)) * h_ * (r < 1)).raise_(.008, k)
         g = Geo(np.array(V), F, sharp=180)
         vol = sum(np.dot(g.v[q[0]], np.cross(g.v[q[j]], g.v[q[j + 1]])) for q in g.f for j in range(1, len(q) - 1))
         flip = vol < 0
@@ -353,7 +348,7 @@ class Shark(Monster):
                 rows.append(q)
             n = len(P)
             f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(ks) - 1) for j in range(n - 1)]
-            c = Geo(np.vstack(rows), f, sharp=180).use('skin').surface('smooth').brush(paint).paint('#360a20')
+            c = Geo(np.vstack(rows), f, sharp=180).use('skin').surface('smooth').brush(paint).paint('#8c2440')
             t = np.repeat(ks, n)
             nn = c.normals()[:, 2].sum()
             if (nn < 0) == bool(which):         # the lining looks into the mouth
@@ -388,7 +383,7 @@ class Shark(Monster):
             rr = r * np.sin(np.linspace(.35, math.pi - .35, len(q))) ** .5
             s._bite(tube(q, rr, 8, 3, sharp=180).paint(colour).surface('smooth').brush(lambda t: t.shade(.35, t.hollow, '#7a1038').light(.2, np.maximum(t.n[:, 1] * -1, 0))), which, P)
 
-    def teeth(s, n=(16, 14), size=(.09, .07), wide=.62, lean=.25, profile=None, span=.9, thick=.34, hook=.25, drop=(0, 0), sizes=(1., .58, .80, .58), sink=.0):
+    def teeth(s, n=(16, 14), size=(.09, .07), wide=.62, lean=.25, profile=None, span=.9, thick=.34, hook=.25, drop=(0, 0), sizes=(1.,)):
         """Rows of teeth, upper and lower; size falls towards the corners. profile(k in -1..1) -> factor."""
         profile = profile or (lambda k: 1 - .62 * abs(k) ** 1.6)
         for which, P in enumerate(s.lips):
@@ -401,8 +396,7 @@ class Shark(Monster):
                 at = lambda u: np.array([np.interp(u, d, P[:, c]) for c in range(3)])
                 p, e = at(u), at(min(u + .02, d[-1])) - at(max(u - .02, 0))
                 e /= np.linalg.norm(e)
-                h = size[which] * profile(k) * sizes[(abs(2 * i - N + 1) // 2) % len(sizes)]          # three sizes, the same on both sides
-                p = p - A(0, 0, -1 if which == 0 else 1) * sink
+                h = size[which] * profile(k) * sizes[(abs(2 * i - N + 1) // 2) % len(sizes)]
                 w = h * wide
                 out_ = np.cross(e, A(0, 0, 1))
                 out_ /= np.linalg.norm(out_)
@@ -457,102 +451,6 @@ class Shark(Monster):
         g.use('skin').surface('smooth').paint(BLUE).brush(coat or eyelid)
         s.add(g, bone, mirror=True)
         return c, f
-
-    def slit(s, y, v, long=.16, high=.36, tilt=20, colour='#f04a14', heart='#ffb043', sink=.25, bone='head', turn=.35):
-        """An eye that burns: a long almond of one light, falling towards the snout, no white, no pupil. It lies under the brow of the helm."""
-        P, n = s.hull.at(y, v)
-        f = n + A(0, -turn, .10)
-        f /= np.linalg.norm(f)
-        g = ball((long / 2, long * .20, long * high / 2), 22, 10)
-        x = g.v[:, 0] / (long / 2)
-        g.v[:, 2] *= np.clip(1 - np.abs(x) ** 2.2, .02, 1) ** .55
-        g.v[:, 2] += np.where(g.v[:, 2] > 0, -.55 * np.maximum(g.v[:, 2], 0), 0)            # the lid is a straight cut
-        g.rot(0, tilt, 0).aim(P - n * long * .20 * sink, (0, 0, 1), f)
-
-        def burn(t):
-            q = np.hypot(t.x / (long * .5), t.z / (long * high * .5))
-            t.paint(t.ramp(q, [(.0, heart), (.45, colour), (.8, '#a81c08'), (1, '#3c0604')]))
-        s.add(g.use(f'glow:{colour}').surface('smooth').paint(colour).brush(burn), bone, mirror=True)
-        return P, f
-
-    def gem(s, y, size=.12, out=.05, bone='head', colour='#ff5a30'):
-        """The one gem of the armour, set in gold on the keel: a long drop, cut in facets, lit from inside."""
-        P = s.hull.pos(y, math.pi / 2)
-        Q = s.hull.pos(y + .05, math.pi / 2)
-        d = (Q - P) / np.linalg.norm(Q - P)
-        n = np.cross(d, A(1, 0, 0))
-        n = n if n[2] > 0 else -n
-        F = lambda k, h: lathe([(0, -.4 * h), (k * .62, -.2 * h), (k * .62, .25 * h), (k * .36, h), (0, h)], 6, 1, sharp=20)
-        c = P + n * out
-        s.add(F(size * 1.45, size * .32).scale(1, 1.75, 1).aim(c, n, -d).use('metal').surface('smooth').paint(GOLD).brush(lambda t: t.paint(t.ramp(t.n[:, 2], [(-.4, '#7e5220'), (.3, '#c08a34'), (1, '#f4cf7c')]))), bone)
-        s.add(F(size, size * .55).scale(1, 1.75, 1).aim(c, n, -d).use(f'glow:{colour}').surface('smooth').paint(colour).brush(lambda t: t.paint(t.ramp(t.z / size, [(0, '#6a0c06'), (.4, '#d83a12'), (.56, '#ff8a30')]))), bone)
-
-    def rails(s, r=(.05, .034), cut=.03, colour='#16294f', trim=GOLD, lift=(.0, .0), out=.0):
-        """The hard edges of the jaws, out of which the teeth grow: horn, not gum, with the trim line of the armour."""
-        for which, P in enumerate(s.lips):
-            n = len(P)
-            q = P[int(n * cut):n - int(n * cut)]
-            q = q[np.linspace(0, len(q) - 1, 18).round().astype(int)].copy()
-            c = q - A(0, s.mouth['y1'], 0)
-            c[:, 2] = 0
-            q += c / (np.linalg.norm(c, axis=1, keepdims=True) + 1e-9) * out + A(0, 0, (1 if which == 0 else -1) * r[1] * .35 + lift[which])
-            k = np.sin(np.linspace(.30, math.pi - .30, len(q))) ** .45
-            g = tube(q, np.stack([r[0] * k, r[1] * k], 1), 12, 3, sharp=180)
-
-            def horn(t, sgn=1 if which == 0 else -1):
-                t.paint(t.ramp(t.n[:, 2], [(-1, '#0b1734'), (.2, colour), (1, '#34548c')]))
-                t.paint(trim, t.band(t.y * sgn, .25 * r[1], .30 * r[1], .003) * (np.abs(t.x) > .3 * r[0]))
-            s._bite(g.use('bone').surface('smooth').paint(colour).brush(horn), which, P)
-
-    def armour(s, y0, y1, half, c=90, H=.05, crest=0., horn=0., sweep=0., flare=.0, brow=None, rows=26, cols=41, paint=None, mirror=False, mat='metal', at=.72, thin=.022, ends=(1, 1), bone=None):
-        """A plate that has grown out of the body and follows it. It runs from y0 to y1 along the ridge (c=90) or along another line round the body (c in degrees, 0 the left side);
-        half: how far it reaches down on both sides in degrees, [(0..1 along the plate, degrees), ...]. H: how far it stands out; crest: a keel along its middle; horn: its hind corners
-        run out into points this long, at `at` of the way down; sweep: the lower edges lie further back; flare: the hind edge stands off; brow=(y, strength, width): a hard overhang."""
-        u, w = np.meshgrid(np.linspace(0, 1, rows), np.linspace(-1, 1, cols), indexing='ij')
-        hu = np.radians(pchip([q[0] for q in half], [q[1] for q in half], u))
-        aw = np.abs(w)
-        spike = np.exp(-((aw - at) / .16) ** 2) * smoothstep(u, .55, 1.0) ** 1.6
-        y = y0 + (y1 - y0) * u + sweep * aw ** 1.6 * smoothstep(u, 0, .4)
-        a = math.radians(c) - w * hu
-        a_ = np.clip(a, -math.pi / 2, 1.5 * math.pi)
-        yy = np.clip(y, s.hull.y0 + 1e-3, s.hull.y1)
-        P = s.hull.pos(yy, a_)
-        e = 1e-3
-        n = np.cross(s.hull.pos(yy, a_ + e) - s.hull.pos(yy, a_ - e), s.hull.pos(np.minimum(yy + e, s.hull.y1), a_) - s.hull.pos(np.maximum(yy - e, s.hull.y0), a_))
-        n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-12
-        ax = np.stack([0 * yy, yy, s.hull.row(yy)[0]], -1)
-        n = np.where(((n * (P - ax)).sum(-1) < 0)[..., None], -n, n)
-        du = np.minimum(u / max(ends[0], 1e-3), (1 - u) / max(ends[1], 1e-3)) * abs(y1 - y0)
-        dw = (1 - aw) * hu * np.linalg.norm(P - ax, axis=-1)
-        edge = np.minimum(du, dw)
-        rim = np.sqrt(np.clip(1 - (1 - np.clip(edge / (H * 1.3), 0, 1)) ** 2, 0, 1))
-        off = -.012 + (H + .012) * rim + crest * np.exp(-(w * hu / .16) ** 2) * np.sin(math.pi * np.clip(u * .92 + .04, 0, 1)) ** .6 + flare * smoothstep(u, .55, 1) ** 2 + horn * .30 * spike
-        if brow:
-            by, bs, bw = brow
-            off = off + bs * np.exp(-((y - by) / bw) ** 2) * np.exp(-((1 - aw) / .22) ** 2) * rim
-        V = P + n * off[..., None] + np.stack([0 * u, horn * spike, 0 * u], -1)
-        I = V - n * np.minimum(thin + .0 * u, np.maximum(off + .012, .004))[..., None]
-        R, C = rows, cols
-        idx = lambda i, j, k=0: k * R * C + i * C + j
-        F = [(idx(i, j), idx(i, j + 1), idx(i + 1, j + 1), idx(i + 1, j)) for i in range(R - 1) for j in range(C - 1)]
-        F += [(idx(i, j, 1), idx(i + 1, j, 1), idx(i + 1, j + 1, 1), idx(i, j + 1, 1)) for i in range(R - 1) for j in range(C - 1)]
-        for i in range(R - 1):
-            F += [(idx(i, 0), idx(i + 1, 0), idx(i + 1, 0, 1), idx(i, 0, 1)), (idx(i, C - 1), idx(i, C - 1, 1), idx(i + 1, C - 1, 1), idx(i + 1, C - 1))]
-        for j in range(C - 1):
-            F += [(idx(0, j), idx(0, j, 1), idx(0, j + 1, 1), idx(0, j + 1)), (idx(R - 1, j), idx(R - 1, j + 1), idx(R - 1, j + 1, 1), idx(R - 1, j, 1))]
-        g = Geo(np.vstack([V.reshape(-1, 3), I.reshape(-1, 3)]), F, sharp=180)
-        fc = [F[q] for q in range((R - 1) * (C - 1))]
-        k = fc[len(fc) // 2 + C // 3]
-        nn = np.cross(g.v[k[1]] - g.v[k[0]], g.v[k[2]] - g.v[k[0]])
-        if nn @ n.reshape(-1, 3)[k[0]] < 0:
-            g.f = [q[::-1] for q in g.f]
-        rimd = np.minimum(du + horn * spike * 0, dw)
-        g.p0 = np.vstack([np.stack([w, u, rimd], -1).reshape(-1, 3), np.stack([w, u, rimd * 0 - .05], -1).reshape(-1, 3)])
-        g.use(mat).surface('smooth').paint('#22386a').brush(paint or plating())
-        if bone:
-            return s.add(g, bone, mirror=mirror)
-        W = s.spine(np.concatenate([yy.reshape(-1)] * 2))
-        return s._put(s.own(g, W), mirror)
 
     # ---------------------------------------------------------------- fins
     def fin(s, name, le, te, thick=.05, paint=None, bones=None, flare=2.2, mirror=False, chord=11, res=5, spread=None, both_ends=False, hold=.22, mat='skin', dome=0., rigid_root=None):
@@ -693,11 +591,11 @@ class Shark(Monster):
             for b, k in (('body', -.62), ('chest', -.20), ('neck', -.10), ('head', -.08)):
                 P[b][0] = P[b][0] + A(k * up, 0, 0)
             P['body'][1] = P['body'][1] + A(0, .05, s_.get('lift', .15)) * share
-            P['body'][0] = P['body'][0] + A(0, 0, turn * .85)
+            P['body'][0] = P['body'][0] + A(0, s_.get('bank', 0) * share, turn * s_.get('face', .85))        # bank: it leans into the turn
             for b, r in s_.get('lay', {}).items():
                 P[b] = [A(*r) * share + (P[b][0] if b in P else 0), A(0, 0, 0), None]
             for i, b in enumerate(s.tail):          # the tail comes back to the level and swings up at its end
-                P[b][0] = P[b][0] + A(up * s_.get('level', .95) / n * (1.5 - i / n), 0, 0)
+                P[b][0] = P[b][0] + A(up * .95 / n * (1.5 - i / n), 0, 0)
             P['jaw'] = [A(s_.get('gape', 12) + 2.5 * math.sin(ph) * g, 0, 0), A(0, 0, 0), None]
             for b, k in T.items():
                 e = P.setdefault(b, [A(0, 0, 0), A(0, 0, 0), None])
@@ -759,48 +657,15 @@ class Shark(Monster):
 
 
 # ==================================================================== painters
-def plating(top='#294a82', main='#14264d', deep='#070f25', trim=GOLD, line=.030, at=None, keel=True, mark=None, inlay=None, glow=None):
-    """Old ship's armour grown into the skin: a dark core, one narrow bright band a third of the way in, a trim of worn gold along every edge and a second, thin line inside it."""
-    def fn(t):
-        w, u, d = t.x, t.y, t.z
-        n = t.noise(.22, 7, 2, on='w', stretch=(1, 2, 1))
-        t.paint(t.ramp(t.n[:, 2] + n * .10, [(-.4, deep), (.25, main), (.9, top), (1, '#36609c')]))
-        t.shade(.35, smoothstep(np.abs(w), .55, 1), deep)
-        if keel:        # facets: a sharp keel, and two long hollows on each side of it that run back like the lines of a hull
-            for c, k in ((.30, .6), (.58, .8)):
-                x = np.abs(w) - c * (.55 + .45 * u)
-                t.shade(.65, np.exp(-(np.maximum(x, 0) / .10) ** 2) * (x > 0) * smoothstep(u, .04, .2), deep).light(.34 * k, np.exp(-((x + .022) / .020) ** 2) * smoothstep(u, .04, .2), '#9cc4f4')
-                t.raise_(.012, smoothstep(-x, 0, .02))
-            t.light(.30, np.exp(-(w / .020) ** 2), '#bcd8fa')
-        if inlay:
-            inlay(t)
-        a_ = at if at is not None else line * 2.2
-        t.shade(.7, np.exp(-((d - a_ - line * .95) / (line * .30)) ** 2), '#050c20').paint(deep, t.soft(a_ - line * .5 - d, .004))
-        e = t.band(d, a_, line, .003)
-        t.paint(t.ramp(t.n[:, 2] + n * .2, [(-.5, '#6e4418'), (.3, '#c08a34'), (1, '#f4cf7c')]), e).raise_(.006, e)
-        t.paint('#b98a3c', t.band(d, a_ + line * 1.5, line * .30, .003) * .8)
-        if mark:
-            sign(t, colour='#f2c868', **mark)
-        t.shade(.55, t.hollow, '#050c20')
-    return fn
-
-
-def rings(t, every=.17, low=-.30, y0=-9., y1=9.):
-    """The belly in broad rings, like the plates under a sea serpent."""
-    v = smoothstep(-t.x, -low - .04, -low + .10) * smoothstep(t.y, y0, y0 + .2) * smoothstep(-t.y, -y1, -y1 + .3)
-    k = ((t.y + .10 * (1 + t.x) ** 2) / every) % 1
-    t.shade(.42, smoothstep(k, .72, 1.0) * v, '#4a6c9c').light(.35, np.exp(-((k - .12) / .09) ** 2) * v, '#ffffff').raise_(.008, smoothstep(k, 0, .15) * (1 - smoothstep(k, .85, 1)) * v)
-
-
 def eyelid(t):
     t.paint(t.ramp(t.n[:, 2], [(-.2, PAL['deep']), (.35, PAL['main']), (1, PAL['main'])])).shade(.3, t.hollow, INK)
 
 
 def maw(t):
     """Inside of the mouth: deep wine at the back, coral at the lips, soft ribs across the palate."""
-    t.paint(t.ramp(t.z, [(0, '#3a1228'), (.12, '#5e1730'), (.40, '#360a20'), (1, '#0c0210')]))
+    t.paint(t.ramp(t.z, [(0, '#e88a8c'), (.12, '#cf4a5e'), (.45, '#8c1f3c'), (1, '#2c0618')]))
     t.shade(.4, t.stripes(t.z, .13, .35, soft=.012) * (t.y < .5) * smoothstep(.75 - t.z, 0, .2), '#3a0420')
-    t.light(.10, t.soft(.33 - np.abs(t.x), .1) * (t.y > .5) * t.band(t.z, .34, .4, .1), '#c24a5a')
+    t.light(.3, t.soft(.33 - np.abs(t.x), .1) * (t.y > .5) * t.band(t.z, .34, .4, .1), '#ff9aa0')
 
 
 def ivory(t):
@@ -896,7 +761,8 @@ def coat(line=-.12, wobble=.05, every=.3, top=None, main=None, low=None, belly=M
         if eyes:
             ex, ey, ez, er = eyes
             q = np.sqrt((np.abs(t.wx) - ex) ** 2 + (t.wy - ey) ** 2 + (t.wz - ez) ** 2) / er
-            t.paint('#050a1a', np.exp(-(np.maximum(q - 1, 0) / .42) ** 2) * .95)            # a deep dark socket
+            t.shade(.75, np.exp(-(np.maximum(q - 1, 0) / .45) ** 2), INK)
+            t.light(.45, np.exp(-((q - 1.95) / .22) ** 2) * (t.wz < ez + er * .5), '#a8d8ff')
         if nose:
             ny, nv, nl = nose
             u, w = (t.y - ny) / nl, t.x - nv
@@ -941,13 +807,6 @@ def finish_fin(top=None, dark=None, edge='#0f3a86', tip=None, tip_at=.8, under=N
     return fn
 
 
-def edge(t, e):
-    """Fins as blades: the front edge shod with worn gold, the point nearly black."""
-    t.shade(.60, smoothstep(e, .55, 1.0), '#081430')
-    k = t.soft(.055 * (1 - .4 * e) - t.x, .006) * smoothstep(e, .10, .16)
-    t.paint(t.ramp(t.n[:, 2], [(-.4, '#7e5220'), (.3, '#c08a34'), (1, '#f4cf7c')]), k).raise_(.004, k)
-
-
 # ==================================================================== water
 def lamps(m, y, step, n=5, low=-.42, high=.34, curve=.10, lean=.05, r=.012, colour='#ff7a3c', lift=.004):
     """The gill slits of a boss burn: a thread of light lies in each. The same numbers as in gills()."""
@@ -989,59 +848,6 @@ def hoop(R, w=.12, h=.05, colour='#8fd6ff', rim='#f2fbff', alpha=.8, seg=72, wav
     return Geo(np.vstack(V), F, np.vstack(C), mat='fx', sharp=180)
 
 
-def surge(R=(1.25, 1.05), turn=(50, 330), top=1.5, wide=.95, claws=7, thick=.07, seg=110, rows=13, hook=.45):
-    """One band of water that breaks: it leaves the ground beside the body, sweeps round behind it, climbs, and ends in a hooked crest. turn: degrees, 0 the front, 90 its left, 180 behind.
-    Its upper edge runs out into claws of foam that lean the way it runs. t.x along it 0..1, t.y from the lower edge 0 to the crest 1."""
-    u = np.linspace(0, 1, seg)
-    a = np.radians(turn[0] + (turn[1] - turn[0]) * u)
-    r0 = R[0] + (R[1] - R[0]) * u
-    zb = top * u ** 1.9 - .02
-    k = (u * claws * (1 + .25 * u)) % 1                              # saw teeth, steep in front, long behind: they lean forward
-    claw = np.where(k < .78, (k / .78) ** 1.7, 1 - ((k - .78) / .22) ** .8) * smoothstep(u, .03, .2)
-    h = wide * np.sin(math.pi * np.clip(u, 0, 1) ** .75 * .97 + .03) ** .8 * (.72 + .28 * claw) + .004
-    V, O = [], []
-    for side in (0, 1):
-        for i in range(rows):
-            q = i / (rows - 1)
-            curl = q ** 2.4
-            r = r0 + .16 * q * (1 - q) * 4 * h - hook * curl * h * (.55 + .45 * claw) + (1 if side else -1) * thick / 2 * (math.sin(math.pi * min(q * .92 + .06, 1)) ** .5)
-            b = a + np.radians(16) * curl * claw
-            V.append(np.stack([r * np.sin(b), -r * np.cos(b), np.maximum(zb + h * math.sin(q * 1.8) / math.sin(1.57), -.02)], 1))
-            O.append(np.stack([u, np.full(seg, q), claw], 1))
-    F = []
-    for s_ in (0, 1):
-        for i in range(rows - 1):
-            for j in range(seg - 1):
-                q = tuple((s_ * rows + i + p) * seg + j + k_ for p, k_ in ((0, 0), (0, 1), (1, 1), (1, 0)))
-                F.append(q if s_ else q[::-1])
-    for j in range(seg - 1):
-        for i, o in ((rows - 1, 1), (0, 0)):
-            q = (i * seg + j, i * seg + j + 1, (rows + i) * seg + j + 1, (rows + i) * seg + j)
-            F.append(q[::-1] if o else q)
-    for j in (0, seg - 1):
-        for i in range(rows - 1):
-            q = (i * seg + j, (i + 1) * seg + j, (rows + i + 1) * seg + j, (rows + i) * seg + j)
-            F.append(q if j else q[::-1])
-    g = Geo(np.vstack(V), F, sharp=180)
-    c = (rows + 5) * seg + seg // 2
-    if g.normals()[c] @ (g.v[c] * A(1, 1, 0)) < 0:
-        g.f = [q[::-1] for q in g.f]
-    g.p0 = np.vstack(O)
-
-    def paint(t):
-        x, v, c = t.x, t.y, t.z
-        t.paint(t.ramp(v * .75 + x * .35, [(0, '#0a2a66'), (.35, '#1260b4'), (.72, '#2f9fdc'), (1.05, '#a8ecf6')]))
-        for k in range(3):
-            t.light(.36, np.exp(-((v - (.22 + .19 * k) - .05 * np.sin(x * 26 + 2 * k)) / .024) ** 2) * smoothstep(x, .04, .15), '#cdf4ff')
-        rim_ = .90 - .12 * (1 - c) - .10 * x
-        foam = smoothstep(v - rim_, -.012, .012)
-        t.shade(.5, np.exp(-((v - rim_ + .05) / .04) ** 2), '#0a3a7c')
-        t.paint('#f4fcff', foam).raise_(.006, foam)
-        t.paint('#f4fcff', smoothstep(.05 - v + .025 * np.sin(x * 60), 0, .02) * (x < .6))
-        t.shade(.30, t.hollow, '#0a2a66')
-    return g.use('bone').surface('smooth').paint('#2fa0dc').brush(paint)
-
-
 def drops(n, spread, size=(.03, .07), seed=0, colour='#9fdcff', alpha=.9, shape=None):
     """Round drops, thrown from the origin. shape(rng) -> place, or a cone upwards."""
     r = np.random.RandomState(seed)
@@ -1072,7 +878,7 @@ def shell(R=1., turns=(-70, 70), rise=(-50, 62), colour='#5fb8f4', rim='#eefaff'
     return Geo(np.array(V), F, np.array(C), mat='fx', sharp=180).move(0, 0, .36 * R)       # as high as the raised breast
 
 
-def rise(m, L=66, z=2.6, back=.6, cycles=2, splash=1., extra_=None):
+def rise(m, L=66, z=2.6, back=.6, cycles=2, splash=1.):
     """The entrance shared by all: a ring of water opens on the table, the shark climbs out of it nose first, arches over and settles into its lane.
     Needs the effect bones fx_pool, fx_pool2, fx_spray."""
     m.swim('summon', L, {
@@ -1081,7 +887,6 @@ def rise(m, L=66, z=2.6, back=.6, cycles=2, splash=1., extra_=None):
         'head': dict(rot=[(0, (6, 0, 0)), (24, (-10, 0, 0)), (34, (-16, 0, 0)), (46, (6, 0, 0)), (L, (0, 0, 0))]),
         'jaw': dict(rot=[(0, (-6, 0, 0)), (22, (0, 0, 0)), (33, (24, 0, 0)), (44, (4, 0, 0)), (L, (0, 0, 0))]),
         **{b: dict(rot=[(0, (8, 0, 0)), (26, (-9, 0, 0)), (40, (9, 0, 0)), (52, (-3, 0, 0)), (L, (0, 0, 0))]) for b in m.tail},
-        **(extra_ or {}),
         'fx_pool': dict(scale=[(0, 0), (9, 1), (30, 1.05), (44, 1.25), (50, 0), (L, 0)], rot=[(0, (0, 0, 0)), (L, (0, 0, 70))]),
         'fx_pool2': dict(scale=[(0, 0), (12, 0), (24, 1), (36, 1.5), (42, 0), (L, 0)], rot=[(0, (0, 0, 0)), (L, (0, 0, -60))]),
         'fx_spray': dict(scale=[(0, 0), (13, 0), (24, splash), (33, splash * 1.3), (39, 0), (L, 0)], loc=[(0, (0, 0, 0)), (24, (0, 0, .25)), (39, (0, 0, -.1)), (L, (0, 0, 0))]),

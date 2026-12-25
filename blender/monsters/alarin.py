@@ -4,15 +4,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.hero import *
 
-m = Hero('alarin', 'Alarin, Wing Form', 'wing', H=2.3, build=dict(mix=.95, wide=1.04, legs=1.18, jaw=.3, heads=8.3, arm=1.04), level=6, atk=2400, defense=1900, reach=3.2,
+m = Hero('alarin', 'Alarin, Wing Form', 'wing', H=2.2, level=6, atk=2400, defense=1900, reach=3.2,
          lore='The tower was burning and the stairs were gone. Those who jumped remember only a shadow with four edges, and that the ground came slowly.')
-ANG[0], LOD[0] = True, .70
 U = m.U
-m.c2 = ('#0b4f66', '#18b2c4', '#b4fbf4')
-DEEP = ('#0a1830', '#17355e', '#4a86b8')
-WG = (WHITE_D, WHITE, WHITE_L)
-m.shoe, m.trim_ = m.c2, WHITE
-m.body(hands=(150, 150), thigh=False, out=.28, clasp=1.15)
+m.body(hands=(120, 120))
 TIP = ('#b7c9dc', '#f2fbff', '#ffffff')
 BK = A(0, m.P['chest'][1] / U + .62, m.P['shoulder'][2] / U - .42)
 
@@ -22,7 +17,7 @@ UPP, LOW = (.92, .74, .56, .38, .20), (.70, .56, .42, .29, .16)
 
 def wing_art(low):
     """Three rows of long feathers, painted, that follow the blade; the rims white, one line of light along the leading edge."""
-    lac = m.plate(tip=TIP, tw=.065)
+    lac = lacquer(m, both=True, tip=TIP, tw=.075, line=False)
 
     def art(t, S):
         lac(t, S)
@@ -31,7 +26,7 @@ def wing_art(low):
         k = np.array(LOW if low else UPP)
         for i in range(4):                                           # the feathers lie over each other: from each step a cut runs back towards the root
             on = t.soft((S.v - .10 - .05 * i) * S.L) * t.soft((STEP[i] + .012 - S.v) * S.L) * t.soft(S.d - .02 * U)
-            y = 1.30 * k[i + 1] * (1 - .55 * np.clip((STEP[i] - S.v) / .5, 0, 1))
+            y = 1.22 * k[i + 1] * (1 - .55 * np.clip((STEP[i] - S.v) / .5, 0, 1))
             t.shade(.42, on * t.soft((w - y) * U) * np.exp(-np.maximum(w - y, 0) / .13), HOLLOW)
             cut(t, on * t.soft((.024 - np.abs(w - y)) * U), .008, .7)
         l = t.band(S.d, .165 * U, .065 * U) * (lead > 0); t.paint(MAG, l)
@@ -57,11 +52,11 @@ def saw(*w):
 
 for q, n in ((1, '.L'), (-1, '.R')):
     for nm, pts, wr, wl_, nr in (
-            ('ar_wingA', [(.16, .0, .0), (.80, .20, .95), (1.75, .48, 1.75), (2.75, .95, 2.45)], LEAD, saw(*UPP), (-.42, .52, .74)),
+            ('ar_wingA', [(.16, .0, .0), (.92, .16, .66), (2.05, .42, 1.06), (3.30, .90, 1.30)], LEAD, saw(*UPP), (-.42, .52, .74)),
             ('ar_wingB', [(.16, .10, -.30), (.90, .42, -.30), (1.75, .82, -.42), (2.65, 1.25, -.36)], LEAD, saw(*LOW), (-.10, .62, .78))):
-        P = (BK + np.array(pts) * [q, 1, 1] * 1.42) * U
+        P = (BK + np.array(pts) * [q, 1, 1] * 1.28) * U
         k = lambda w: [(a, b * U) for a, b in w]
-        r_, l_ = k([(a, b * 1.30) for a, b in wr]), k([(a, b * 1.30) for a, b in wl_])
+        r_, l_ = k([(a, b * 1.22) for a, b in wr]), k([(a, b * 1.22) for a, b in wl_])
         g = blade(P, A(nr[0] * q, nr[1], nr[2]), l_ if q > 0 else r_, r_ if q > 0 else l_, th=.055 * U, cup=-.10, ridge=.06 * U, nu=10, nv=34)
         fn_ = wing_art(nm[-1] == 'B')
 
@@ -82,21 +77,41 @@ def back(t):
 
 m.shell_('ar_back', 'chest', pl.move(*(BK * U + A(0, -.05, -.05) * U)), back, frm=A(0, 1.9, .5) * m.H, away=(0, 1, 0))
 
-# ---- the armour of the sky: a helm like a falcon's brow, slim plates, a tail of three blades
-m.cuirass(c_low=DEEP); m.collar_(DEEP, h=.50)
-m.belt_(DEEP, tassets=((.50, 1.0, .32), (1.25, 1.5, .42)), front=1.1, spread=.34)
-m.helm_(brow=.22)
+# ---- a cowl shell with two short wings at the temples, set back; light breast and shins
+def cap(u, v):
+    au = np.abs(u)
+    phi = 24 + 34 * sstep(au, .0, .5) * (1 - v) - 24 * sstep(au, .60, .95) * (1 - v) + 140 * v
+    az, el = m.over(u * (1.16 - .30 * v), phi)
+    return az, el, .070 + .07 * sstep(.24 - au, 0, .22) * (1 - .3 * v)
+
+
+m.cap_(cap, lacquer(m, line=False, tw=.08), nu=20, nv=16)
 for q, n in ((1, '.L'), (-1, '.R')):
-    m.leg_(q, c_top=DEEP, c_knee=WG, wing=.95)
-    m.vambrace_(q, elbow=1.05, w=.30, c_el=WG)
-    m.pauldron_(q, L=1.55, w=.62, up=.70, c_low=DEEP)
-    P = np.array([m.hd(q * 1.05, .16, .09), m.hd(q * 1.50, .50, .16), m.hd(q * 1.95, .72, .42), m.hd(q * 2.35, .80, .95)])
-    m.shell_('ar_crest', 'head', blade(P, (q, 0, .1), [(0, .06 * U), (.35, .20 * U), (1, .01 * U)], th=.05 * U, ridge=.04 * U, nu=6, nv=10, art=m.plate(WG, tw=.04)))
-m.gem_('ar_crest', m.hd(0, .50, .29), (0, -1, .5), size=.095)
-for x in (-1, 0, 1):
-    P = np.array([(x * .22, m.P['hips'][1] / U + .52, m.P['hips'][2] / U + .25), (x * .40, 1.05, m.P['hips'][2] / U - .35), (x * .70, 1.75, m.P['hips'][2] / U - 1.30), (x * 1.05, 2.25, m.P['hips'][2] / U - 2.45)])
-    m.shell_('ar_tail', 'hips', blade(P * U, (x * .2, .8, .6), [(0, .12 * U), (.45, .27 * U), (.8, .24 * U), (1, .01 * U)], th=.05 * U, ridge=.05 * U, nu=6, nv=10, art=m.plate(m.c2 if x else WG, tip=TIP if x else None)), frm=A(0, 1.8, .2) * m.H, away=(0, 1, .3))
+    P = np.array([m.hd(q * 1.15, .02, .07), m.hd(q * 1.50, .28, .13), m.hd(q * 1.95, .42, .30), m.hd(q * 2.35, .52, .62)])
+    m.shell_('ar_crest', 'head', blade(P, (q, 0, .1), [(0, .06 * U), (.35, .19 * U), (.7, .15 * U), (1, .01 * U)], th=.04 * U, ridge=.03 * U, nu=6, nv=12, art=lacquer(m, both=True, tip=TIP, line=False, tw=.05)))
+
+    def shin(u, v, n=n):
+        au = np.abs(u); t0 = -.20 + .40 * au ** 1.1; t1 = 1.0 - .22 * au
+        return m.limb_('shin' + n, u * 3.05, t0 + (t1 - t0) * v, (.135 + .06 * np.exp(-((v - .04) / .12) ** 2)) * U)
+    m.shell_('ar_shin' + n, 'shin' + n, slate(outward(shin, FRONT), 14, 14, .045 * U, lacquer(m, tw=.07), bevel=.07), frm=A(q * 1.4, -1.0, .1) * m.H, away=FRONT)
+    c = m.P['shoulder'] * [q, 1, 1] / U
+    P = c + np.array([(-.34 * q, -.12, .34), (q * .16, -.10, .50), (q * .66, -.02, .34), (q * 1.12, .08, -.10)])
+    m.shell_('ar_sho' + n, 'upper' + n, blade(P * U, (q * .55, 0, 1), [(0, .10 * U), (.35, .54 * U), (.7, .44 * U), (1, .02 * U)], th=.05 * U, cup=.5, ridge=.05 * U, nu=8, nv=12, art=lacquer(m, tw=.08, line=False)), frm=A(q * 1.7, .3, .8) * m.H, away=(q * .6, 0, 1))
+
+
+def breast(u, v):
+    au = np.abs(u)
+    z = 118 - 2.0 * au + (100 + 13.0 * au ** 1.1 - 118 + 2.0 * au) * v
+    return m._chest(u * 1.30, z, (.10 + .03 * sin(pi * v)) * U)
+
+
+m.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 18, 12, .05 * U, lacquer(m, tw=.08), bevel=.07), frm=A(0, -1.7, .2) * m.H, away=FRONT)
 m.lines_(); m.hit_ring(R=.9, c=('#d8fffb', '#1fc3d0'))
+
+HANDS = ((1.15, -.35, -.75), (-1.00, -.95, -.25))
+ready = lambda b=0.: m.guardpose(b, .60, 1.44, 34, 5, hands=HANDS)
+READY = ready(); m.stance(READY)
+
 
 def beat(k):
     """live(): k(f) 0 = the V of his rest, 1 = folded back along the body, below 0 = opened further."""
@@ -106,6 +121,10 @@ def beat(k):
             up = nm[7] == 'A'
             a._set(nm, quat((38 * x if up else 20 * x, (74 if up else 44) * q * x, -46 * q * x if up else -30 * q * x)))
     return live
+
+
+br = lambda L, amp=.05, c=1: (lambda f: amp * sin(2 * pi * c * f / L))
+m.play('idle', 96, {0: READY, 48: ready(1)}, live=beat(br(96)), loop=True, step=3)
 
 
 def air(at, high, turn, lean, right, left, arms, rf=60, lf=60, head=0):
@@ -119,18 +138,6 @@ def air(at, high, turn, lean, right, left, arms, rf=60, lf=60, head=0):
     for n, q, o in (('arm.R', -1, arms[0]), ('arm.L', 1, arms[1])):
         m.place(p, n, c + Vector(o) * U, (q, .3, .3))
     return p
-
-
-def ready(b=0.):
-    """He does not stand: he hangs in the air under his wings, one knee drawn up, breast forward, fists low."""
-    p = air((0, .15), .55 + .10 * b, 30, 8, (-.18, -.95, -1.95), (.30, .75, -3.05), ((-1.35, -.45, -.85), (1.45, -.55, -.65)), 28, 44)
-    p['head'] = (-10, 0, -18)
-    return p
-
-
-READY = ready(); m.stance(READY)
-br = lambda L, amp=.10, c=1: (lambda f: amp * sin(2 * pi * c * f / L))
-m.play('idle', 96, {0: READY, 48: ready(1)}, live=beat(br(96)), loop=True, step=3)
 
 
 # ---- attack: one beat of the wings lifts him, he folds them and dives; close above the ground they open again
@@ -183,6 +190,6 @@ for nm, q in FOLD.items():
     up = nm[7] == 'A'; m.ar[nm]['face'] = A(*((-.42 * q, .52, .74) if up else (-.10 * q, .62, .78)))
 m.play('defend', 62, {GA: CL, 27: CL, 30: CL2, 36: CL, GB: CL}, K, doors, step=2, guard=(GA, GB))
 
-ORD = sorted(m.ar, key=lambda n: (m.ar[n]['c'][2] if 'wing' not in n and 'crest' not in n else 99))
-m.entrance(order=ORD, stag=1.8, fly=16); m.defeat(L=64, stag=1)
-m.make(dict(clip='idle', frame=0, yaw=24, pitch=-10, zoom=1.12, fov=38))
+m.entrance(order=['ar_shin.L', 'ar_shin.R', 'ar_breast', 'ar_sho.L', 'ar_sho.R', 'ar_crest', 'ar_back', 'ar_wingB.L', 'ar_wingB.R', 'ar_wingA.L', 'ar_wingA.R'], stag=3)
+m.defeat(L=62)
+m.make(dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=.98))

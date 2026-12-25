@@ -16,7 +16,7 @@ Old gold `#e8b04a` belongs to the sunken fleet (saw, anchor, healed scars). Dark
 **Three materials.** Matt shark skin with painted strokes, mottling along the water line and a soft net of water light (`skin`), eyes like glass (`gem`), ivory teeth (`bone`). Water is `fx`.
 
 **Sign of the family.** A ring of tide, open in front, with a wave that curls towards a coral drop: painted on the back before the great fin, where the player's camera looks.
-Every member also has five gill slits lined with coral; those of the two bosses burn, and so does the drop in their sign.
+Every member also has five gill slits lined with coral; those of the whale shark burn, and so does the drop in its sign.
 
 **Eyes.** A dark ball with a coral iris and an upright slit, a heavy lid that falls towards the snout, one small light. Only the two patient ones (whale shark, wobbegong) have round pupils.
 
@@ -30,10 +30,10 @@ Every member also has five gill slits lined with coral; those of the two bosses 
 | `shagrune` | a coral reef in flower, five colours, heads of very different size |
 | `gobrilith` | the deep sea with a few lights of its own; its snout is the lantern |
 | `malleor` | sunlight on sand; its head is a ship's anchor with gilded flukes, shank and stock, the sign is the ring |
-| `threscia` | a current that winds around it and runs out into the tail: a broad flat scythe of water with a white crest, laid forward over the back |
+| `threscia` | nothing: a plain deep blue thresher, silver at the flank; her boast is the tail, as long as the body, carried round in one clean curve |
 | `carcharion` | breaking surf that runs up the flank; three harpoon scars healed with gold |
 | `rhincora` | the night sky, with constellations over the true pattern of bars and spots |
-| `megalorn` | the ribs of a galleon grown in with coral, a torn fin, barnacles and tooth scars on the brow, silver pilot fish with blue bands |
+| `megalorn` | four fading bars, the marks of other teeth on the snout, a bite missing from the fin; his boast is the head, broad as a door, and the open jaws |
 
 | Slug | Species, telling features | Level, ATK / DEF | Job in play | Meant to replace |
 | --- | --- | --- | --- | --- |
@@ -49,3 +49,6 @@ Every member also has five gill slits lined with coral; those of the two bosses 
 **The old ones.** They carry brass, robes, lances and lamps, so none can stand beside real sharks as it is.
 - *May stay later as true fish, if they lose their gear and are repainted with `shark.py`:* lanternmaw (anglerfish, without lantern, hoses and plates) and corallance (seahorse, without shell and lance).
 - *Replace:* razorfin, pagurix, harborclaw, thalgrim, abyssel, maelstra. *Replace, or move to a deck of people:* cyanelle, nerivane, maridelle, tidewrath.
+
+**The owner's taste** (`_JUDGE.md`): whole real animals, one long clean curve, nothing stuck on. Tried and dropped: a wreck as wings, a sail of water as tail, armour on the skull, a wave round the body.
+`shark.py`: every default is the look the owner called cool; `teeth(sizes=)`, `style['bank']` and `style['face']` are options that only `megalorn` and `threscia` use.

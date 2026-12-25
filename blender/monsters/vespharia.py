@@ -86,7 +86,7 @@ def beat(L, n, amp=11, frames=None):
     return [dict(bones=[w + d], axis='y', amp=amp * (-1 if d == '.L' else 1), cycles=n, phase=p, lag=0) for w, p in (('wa1', 0), ('wb1', -.12)) for d in ('.L', '.R')]
 
 
-m.stance({'body': dict(rot=(-14, 0, -10), loc=(0, 0, .52)), 'head': (12, 0, 14), **flap(8), **curl(-20, -8), **legs(-8)})
+m.stance({'body': dict(rot=(-14, 0, -10), loc=(0, 0, .60)), 'head': (12, 0, 14), **flap(8), **{n: (-13, 0, 17) for n in ab}, 'lance': (-6, 0, 12), **legs(-8)})
 bob = dict(bones=ab, axis='x', amp=2.5, cycles=1, lag=.12)
 m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .09), rot=(-2, 0, 0)), 'head': (2, 0, -10), **legs(4)}, 90: {}}, wave=beat(90, 6) + [bob], loop=True)
 ATT, HIT = 62, 30
@@ -118,4 +118,4 @@ for i in range(2):
 m.clip('summon', SUM, merged({0: SLEEP, 13: SLEEP, 34: SOAR, 46: SOAR}, fx), wave=beat(SUM, 5))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=17, yaw=34, pitch=-8, zoom=1.16), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='attack', frame=17, yaw=34, pitch=-8, zoom=1.28), ao=0 if '--draft' in sys.argv else .5)
