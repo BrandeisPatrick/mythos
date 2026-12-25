@@ -460,7 +460,7 @@ for z, b in ((SP0, 'rifle'), (SP1, 'slide')):
 m.add(rod(np.array([R_(1.055, .026), R_(1.075, .046)]), [.008, .006], 10, 1).paint(BR).use('metal'), 'rifle')      # front sight
 
 
-# ---------------------------------------------------------------- effects: embers, cogs of light, steam
+# ---------------------------------------------------------------- effects: embers, cogs of light
 def fxb(n, p, d=UP, L=.4):
     p = np.asarray(p, float)
     return m.bone(n, p, p + unit(d) * L, 'root')
@@ -499,18 +499,6 @@ def tongue(L, W, cols=(L0, L1, L2), al=.95, sway=.12, n=9):
             c.append(np.column_stack([col, al * q * np.minimum(1, (1 - z) * 2.5) + 0 * z]))
         out.append(Geo(np.vstack(v), [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(4) for i in range(n - 1)], np.vstack(c), mat='fx', sharp=180))
     return many(out)
-
-
-def puff(r, seed=0, top='#fff4ea', low='#c9a894', al=.50):
-    """One round ball of steam with soft lobes."""
-    g = ball(r, 24, 14)
-    d = unitr(g.v)
-    q = np.zeros(len(d))
-    for i, k in enumerate(fib(9, seed)):
-        q = np.maximum(q, np.exp(-((1 - d @ k) / .26)))
-    g.v = d * (r * (.86 + .18 * q))[:, None]
-    g.col[:, :3] = mix(low, top, smoothstep(d[:, 2] * .7 + q * .5, -.5, .9)); g.col[:, 3] = al
-    return g.use('fx')
 
 
 MUZ = A(-.09, -1.42, 1.375)                                              # where the muzzle is when he fires
@@ -554,9 +542,6 @@ for i in range(9):                                                       # small
     FLY.append(unit(A(cos(t), .45 + .4 * (i % 3), sin(t) * .8 + .35)))
     g = gearring(.055 + .015 * (i % 3), .022, 8, .017, .022, k=4).paint(L1)
     m.add(g.use('glow:' + EM).move(*END), f'fx_bit{i}')
-for k in range(6):                                                       # steam: 0-2 at the muzzle and lock, 3-5 round his boots or back
-    fxb(f'fx_puff{k}', (0, 0, 1))
-    m.add(many([puff(.13, k), puff(.095, k + 3).move(.12, .02, .04)]).move(0, 0, 1), f'fx_puff{k}')
 GC = A(.0, -.72, 1.02)                                                   # the heart of the guard
 fxb('fx_guard', GC)
 m.add(many([cogline(.86, .060, 20, .11), cogline(.74, .022)]).aim(GC, FRONT, UP), 'fx_guard')
@@ -655,10 +640,6 @@ for k in range(3):
 for i, d in enumerate(FLY):
     s_ = .9 + .35 * (i % 3)
     show(K, f'fx_bit{i}', (HIT, .4, (0, 0, 0), (0, 0, 0)), (HIT + 6, 1.2, tuple(d * .75 * s_), (120, 60 * i, 80)), (HIT + 14, 1.0, tuple(d * 1.15 * s_ - A(0, 0, .15)), (240, 60 * i, 190)), (HIT + 22, 0, tuple(d * 1.35 * s_ - A(0, 0, .65)), (330, 60 * i, 280)))
-P_ = lambda p: tuple(A(*p) - A(0, 0, 1))
-show(K, 'fx_puff0', (FIRE_, .3, P_((-.09, -1.5, 1.38))), (FIRE_ + 5, 1.25, P_((.02, -1.75, 1.46)), (0, 0, 30)), (FIRE_ + 14, 1.7, P_((.06, -1.85, 1.66)), (0, 0, 50)), (FIRE_ + 24, 0, P_((.08, -1.8, 1.95)), (0, 0, 70)))
-show(K, 'fx_puff1', (FIRE_ + 1, .3, P_((-.09, -1.45, 1.38))), (FIRE_ + 6, 1.0, P_((-.28, -1.5, 1.50)), (0, 0, -30)), (FIRE_ + 15, 1.35, P_((-.36, -1.5, 1.72)), (0, 0, -50)), (FIRE_ + 23, 0, P_((-.4, -1.45, 1.95)), (0, 0, -60)))
-show(K, 'fx_puff2', (18, .2, P_((-.34, .12, 1.18))), (23, .75, P_((-.52, .22, 1.34)), (0, 0, 40)), (30, .9, P_((-.58, .30, 1.55)), (0, 0, 60)), (35, 0, P_((-.6, .34, 1.7)), (0, 0, 70)))
 m.play('attack', ATT, {9: RACK0, 12: RACK0, 19: RACK1, 21: RACK1, 28: AIMED, FIRE_ - 1: AIMED, FIRE_ + 2: SHOT, FIRE_ + 9: AFTER, 55: AFTER, 66: LOWER}, K,
        lambda a, f: works(a, f, {0: 0, 10: 0, 20: 540, 34: 700, 38: 1080, ATT: 1080}, {0: 0, 12: 0, 19: .20, FIRE_ - 1: .20, FIRE_ + 1: -.02, FIRE_ + 4: .015, FIRE_ + 7: 0, ATT: 0}, {0: 0, 12: 0, 20: 540, 32: 720, ATT: 720}), hit=HIT)
 
@@ -694,8 +675,6 @@ K = m.blink({}, BL, 58, shut=.3)
 show(K, 'fx_guard', (GA - 3, .2, (0, 0, 0), (0, 0, 0)), (GA + 3, 1.05, (0, 0, 0), (0, 40, 0)), (BL - 1, 1.0, (0, 0, 0), (0, 95, 0)), (BL + 3, 1.12, (0, .12, 0), (0, 105, 0)), (GB, 1.0, (0, 0, 0), (0, 170, 0)), (GB + 7, 0, (0, 0, 0), (0, 200, 0)))
 show(K, 'fx_guard2', (GA - 1, .2, (0, 0, 0), (0, 0, 0)), (GA + 5, 1.05, (0, 0, 0), (0, -60, 0)), (BL - 1, 1.0, (0, 0, 0), (0, -140, 0)), (BL + 3, 1.15, (0, .12, 0), (0, -155, 0)), (GB, 1.0, (0, 0, 0), (0, -260, 0)), (GB + 7, 0, (0, 0, 0), (0, -300, 0)))
 show(K, 'fx_clash', (BL - 1, .3, (0, 0, 0), (0, 0, 0)), (BL + 1, 1.15, (0, .05, 0), (0, 12, 0)), (BL + 4, .85, (0, .12, 0), (0, 25, 0)), (BL + 9, 0, (0, .1, 0), (0, 40, 0)))
-for k, (x, y) in enumerate(((.45, -.35), (-.45, -.35), (0, .45))):       # steam leaves the seams as they shut
-    show(K, f'fx_puff{3 + k}', (GA - 2, .3, P_((x * .8, y, .35))), (GA + 4, 1.1, P_((x * 1.5, y * 1.3, .32)), (0, 0, 40)), (GA + 12, 1.3, P_((x * 1.8, y * 1.5, .5)), (0, 0, 70)), (GA + 20, 0, P_((x * 1.9, y * 1.6, .7)), (0, 0, 90)))
 m.play('defend', DEF, {12: RAISE, BL - 1: RAISE, BL + 3: PUSH, BL + 13: RAISE, GB: RAISE}, K, closed, guard=(GA, GB))
 
 
