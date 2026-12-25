@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { serve, browser } from './sheet.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), [slugs, ...rest] = process.argv.slice(2);
-const o = { clips: 'idle,attack,hit,summon', n: 10, w: 230, h: 230, yaw: 60, foe: 'ambolt', ground: 'arena', query: '', slugs, ...Object.fromEntries(rest.map((x) => x.split('='))) }, out = path.resolve(o.out ?? path.join(root, 'build/motion')); fs.mkdirSync(out, { recursive: true });
+const o = { clips: 'idle,attack,hit,summon', n: 10, w: 230, h: 230, yaw: 60, foe: 'vargrim', ground: 'arena', query: '', slugs, ...Object.fromEntries(rest.map((x) => x.split('='))) }, out = path.resolve(o.out ?? path.join(root, 'build/motion')); fs.mkdirSync(out, { recursive: true });
 const s = await serve(), b = await browser(), p = await b.newPage({ viewport: { width: 720, height: 720 } }), errs = [];
 p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/ERR_FAILED|404/.test(m.text()) && errs.push(m.text().slice(0, 300)));
 await p.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
