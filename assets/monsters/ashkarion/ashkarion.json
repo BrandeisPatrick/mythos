@@ -1,0 +1,58 @@
+{
+  "slug": "ashkarion",
+  "name": "Ashkarion, Dragon Knight Ascendant",
+  "deck": "Dragon",
+  "role": "fusion",
+  "attribute": "FIRE",
+  "type": "Dragon",
+  "level": 8,
+  "atk": 3100,
+  "defense": 2400,
+  "accent": "#ff9a2e",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "The wyrm still owed her a city, and she still owed it its scales; on the night both debts were paid, only one shadow left the ashes. It keeps the jaws shut when it walks, and those who have seen it say that something inside is smiling.",
+  "model": "ashkarion.glb",
+  "art": "ashkarion_art.png",
+  "tris": 119563,
+  "bones": 99,
+  "size": [
+    4.75,
+    4.27,
+    3.86
+  ],
+  "min": [
+    -2.28,
+    -2.47,
+    -0.0
+  ],
+  "max": [
+    2.47,
+    1.8,
+    3.86
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
