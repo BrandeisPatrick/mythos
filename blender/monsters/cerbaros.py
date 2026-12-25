@@ -1,208 +1,179 @@
-"""Cerbaros, Three at the Gate: one real, fierce hound with three heads. A great molossian: deep chest, dry loins, long hard legs, short coat, hackles up. Black marble with veins of white and gold.
-Nothing is hung on it."""
+"""Cerbaros, Three at the Gate: a gate of black bronze with fire behind it, and one hound with three heads that bursts out of it. The leaves hang torn on their hinges. When it defends the gate slams shut on the hounds;
+when it is called the gate stands there, something throws itself against it from inside, and it gives way."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from myth import *
+from forge import _stitch as stitch
 
 m = Beast('cerbaros', 'Cerbaros, Three at the Gate', role='medium', attribute='DARK', type='Beast', level=6, atk=2400, defense=2100, accent='#ffb52e', range='melee', reach=4.6,
           lore='One head watches the road in, one watches the road out. The third has never been seen to sleep, and nobody who asked what it was watching has walked away on either road.')
-S = Stone()
-# ---- the body: a deep chest between wide shoulders, a tucked waist, strong hips
-S.egg((0, -.52, 1.30), (.56, .62, .64), (-12, 0, 0), k=.10)
-S.egg((.20, -.80, 1.22), (.21, .24, .34), k=.09, mirror=True)
-S.limb([(0, -.50, 1.42), (0, .0, 1.38), (0, .45, 1.36), (0, .88, 1.32)], [.44, .29, .205, .25], k=.12)
-S.egg((.13, .80, 1.30), (.21, .33, .32), k=.09, mirror=True)
-S.limb([(.24, -.42, 1.72), (.37, -.56, 1.46), (.38, -.52, 1.12)], [.17, .245, .19], k=.07, mirror=True)
-# ---- legs
-SH, EL, WR = A(.36, -.58, 1.42), A(.40, -.40, .98), A(.385, -.56, .40)
-S.limb([SH, EL, EL * .55 + WR * .45 + A(0, -.03, 0), WR], [.18, .175, .148, .115], k=.09, mirror=True)
-PF = A(.39, -.64, 0)
-S.limb([WR + A(0, 0, .03), WR * .5 + PF * .5 + A(0, .03, .03), PF + A(0, .03, .12)], [.115, .108, .125], k=.07, mirror=True)
-talons(S, PF, .170, turn=5)
-HI, KN, HO = A(.24, .78, 1.28), A(.33, .52, .84), A(.31, 1.06, .50)
-S.limb([HI, (HI + KN) / 2 + A(.03, .02, 0), KN], [.27, .245, .165], k=.10, mirror=True)
-S.limb([KN, KN * .55 + HO * .45 + A(0, .03, 0), HO], [.155, .115, .078], k=.06, mirror=True)
-PH = A(.31, .90, 0)
-S.limb([HO + A(0, .045, .03), HO, HO * .5 + PH * .5 + A(0, .03, 0), PH + A(0, .03, .10)], [.05, .092, .085, .108], k=.06, mirror=True)
-talons(S, PH, .150, turn=3)
-
-# ---- three necks, three heads
-LG = .84                                                                     # a hound's jaw, not a crocodile's
-HEAD = {}
-LK = []
-
-
-def head(n, root, mid, o, yaw, pitch, k):
-    """n: C, L, R; o = middle of the skull; it looks along yaw (degrees, + to its left) and pitch."""
-    y, p = math.radians(yaw), math.radians(pitch)
-    f = A(sin(y) * cos(p), -cos(y) * cos(p), sin(p)); s = A(cos(y), sin(y), 0); u = np.cross(f, s) * -1
-    u = u if u[2] > 0 else -u
-    o = np.asarray(o, float)
-    h = lambda a, b, x=0.: o + (f * a + u * b + s * x) * k
-    r = lambda *v: [x * k for x in v]
-    rz = (math.degrees(p), 0, yaw)
-    e = lambda c, R, kk=.05, **w: S.egg(c, r(*R), (-pitch if False else -pitch, 0, yaw), k=kk * k, **w)
-    root, mid = np.asarray(root, float), np.asarray(mid, float)
-    S.limb([root, mid, h(-.12, -.10)], [.38, .315, .245 * k / .8], k=.11, tag='neck' + n)
-    war_skull(S, h, f, u, s, k, n, LG, 1.06)
-    S.limb([h(.05, .17), h(.30, .115), h(.55, .035), h(.80, -.005)], r(.10, .085, .070, .060), k=.05 * k)                   # bridge of the nose
-    S.egg(h(.850, -.035), r(.060, .078, .052), k=.020 * k, tag='nose' + n)
-    for q in (1, -1):
-        S.limb([h(.41, .085, q * .075), h(.345, .150, q * .155), h(.19, .180, q * .250), h(.02, .13, q * .285)], r(.045, .064, .052, .020), k=.055 * k, tag='brow' + n)      # hard brow
-        S.limb([h(-.08, -.03, q * .215), h(.10, -.115, q * .225), h(.24, -.165, q * .190)], r(.10, .105, .06), k=.08 * k)    # the muscle that shuts the jaw
-        S.limb([h(.38, -.005, q * .165), h(.56, -.060, q * .150), h(.72, -.120, q * .120)], r(.040, .062, .050), k=.035 * k)     # the lip drawn up over the teeth
-        S.limb([h(-.05, .16, q * .19), h(-.15, .34, q * .285), h(-.31, .53, q * .335), h(-.47, .66, q * .345)], r(.095, .115, .075, .004), k=.030 * k, squash=(unit(f * .75 + s * q * .65), .42), tag='ear' + n)
-    m.HB = getattr(m, 'HB', {})
-    HEAD[n] = dict(h=h, f=f, u=u, s=s, k=k, root=root, mid=mid, o=o)
-
-
-head('C', (0, -.70, 1.55), (0, -1.12, 1.78), (0, -1.52, 1.94), 0, -8, .82)
-head('L', (.22, -.58, 1.62), (.62, -.82, 1.98), (.94, -1.02, 2.28), 40, 0, .74)
-head('R', (-.22, -.58, 1.62), (-.62, -.82, 1.98), (-.94, -1.02, 2.28), -40, 0, .74)
-# the ruff: short thick fur that lies along each neck, and hackles that stand up from the nape to the loins
-i = 0
-rs = np.random.default_rng(4)
-for n, H in HEAD.items():
-    h, k = H['h'], H['k']
-    e0 = h(-.12, -.10); ax = unit(e0 - H['mid'])
-    e1 = unit(np.cross(ax, A(0, 0, 1) if abs(ax[2]) < .9 else FRONT)); e2 = np.cross(e1, ax)
-    for row_, (at_, ro, L_, num) in enumerate(((.80, .215, .30, 9), (.35, .270, .36, 10))):
-        c = H['mid'] * (1 - at_) + e0 * at_
-        for j in range(num):
-            a = 2 * pi * (j + .5 * row_) / num + .15 * rs.uniform(-1, 1); d = e1 * cos(a) + e2 * sin(a); l_ = L_ * rs.uniform(.85, 1.2) * (1.25 if d[2] > .4 else 1)
-            up_ = max(d[2], 0) * .10
-            S.limb([c + d * ro * .75 + ax * .06, c + d * (ro + .045) - ax * l_ * .30, c + d * (ro + .085 + up_) - ax * l_ * .72, c + d * (ro + .105 + up_ * 2) - ax * l_ * 1.15], [.085, .100, .070, .003], k=.030, tag=f'lock{i}', res=3, squash=(d, .60))
-            LK.append(f'lock{i}'); i += 1
-for j, y in enumerate(np.linspace(-.78, .62, 9)):
-    z = np.interp(y, [-.78, -.4, 0, .4, .7], [1.90, 1.80, 1.66, 1.56, 1.54]); w = np.interp(y, [-.78, -.3, .62], [1.15, 1.1, .55]); x = .035 * (-1) ** j
-    S.limb([(x * .3, y - .10, z - .16), (x * .6, y, z - .02), (x, y + .14 * w, z + .11 * w), (x * .5, y + .34 * w, z + .22 * w)], np.array([.10, .115, .080, .003]) * w, k=.030, tag=f'lock{i}', res=4, squash=((1, 0, 0), .55))
-    LK.append(f'lock{i}'); i += 1
-# the tail of a hound, held out stiff
-TA = [A(0, 1.00, 1.36), A(0, 1.30, 1.36), A(.03, 1.62, 1.30), A(.08, 1.94, 1.34), A(.14, 2.24, 1.50)]
-S.limb(TA, [.130, .098, .088, .062, .004], k=.07, tag='tail', res=8)
-
-# ---------------------------------------------------------------- paint
-SN = lambda *p: S.snap(p)[0]
-MUS = [S.snap(spline(np.array([(x * q, y, z) for x, y, z in L]), 5)) for q in (1, -1) for L in (
-    [(.40, -.18, 1.72), (.46, -.20, 1.40), (.40, -.24, 1.02)], [(.30, -.86, 1.50), (.42, -.78, 1.26), (.46, -.62, 1.06)], [(.10, -1.04, 1.20), (.12, -1.0, .98), (.22, -.85, .84)],
-    [(.24, .50, 1.62), (.34, .48, 1.34), (.36, .44, 1.06)], [(.30, .04, 1.18), (.30, .12, 1.32), (.26, .22, 1.44)], [(.33, -.10, 1.14), (.34, -.03, 1.30), (.30, .08, 1.46)],
-    [(.42, .86, .98), (.40, .82, .78), (.40, .90, .62)])]
-SG = [SN(q * .60, -.58, 1.46) for q in (1, -1)]
-SH2 = [SN(q * .5, .78, 1.30) for q in (1, -1)]
-
-
-N0, N1, N2, N3 = '#0a0b15', '#15172a', '#20243c', '#2c3252'                     # black marble: night blue in the light
-
-
-def hound(t):
-    marble(t, -.1, 2.7, 5, vein=.55, deep=N0, mid=N1, light=N2, top=N3, cut=.10)
-    S.relief(t)
-    muscle(t, MUS, .050, .60, .016)
-    t.light(.22, sst(t.n[:, 2], .40, .95) * (1 - t.hollow), '#7f8cc8')              # moonlight on the back and shoulders
-    t.shade(.6, sst(t.hollow, .2, .8), '#05060c')
-    joint(t, (.2, -.75, 1.15), (.5, .4, .8), .70, .050, 1); joint(t, (.30, .75, 1.15), (.8, -.6, .5), .60, .045, 2); joint(t, (-.35, -.3, 1.2), (.2, 1, .3), .66, .045, 3)
-    joint(t, (.0, .2, 1.4), (.35, 1, .5), .40, .036, 6); joint(t, EL * [-1, 1, 1], (.3, .2, 1), .24, .034, 7); joint(t, HO, (.2, .4, 1), .22, .032, 8)
-    for n, c in (('C', (.05, .10, .12)), ('L', (-.02, .05, .20)), ('R', (.0, .12, -.18))):
-        joint(t, HEAD[n]['h'](*c), HEAD[n]['f'] * .5 + HEAD[n]['s'] * (.7 if n != 'L' else -.6) + UP * .4, .30, .026, 9 + ord(n) % 5)
-    talon_paint(t, S)
-    c0 = t.col.copy(); hr = hairline(t, S, LK, (N0, N1, N2, '#3d4570'), .040, tips=.0, dark=.75)
-    t.col = np.where((hr > .02)[:, None], t.col * np.array([.80, .88, 1.15], np.float32), t.col)          # the kit warms every hair; this coat is cold
-    for n, H in HEAD.items():
-        h, f, u, s, k = (H[x] for x in ('h', 'f', 'u', 's', 'k'))
-        war_mouth(t, h, f, u, s, k, LG, 1.06)
-        t.paint(t.ramp(t.n[:, 2], [(-.4, '#050509'), (.9, '#23253a')]), t.soft(.004 - S.dist(t.w, 'nose' + n), .010))
-        for q in (1, -1):
-            t.paint('#020204', t.soft(.022 * k - np.linalg.norm(t.w - S.snap(h(.895, -.045, q * .038))[0], axis=1), .004))      # nostrils
-            for j in range(3):                                                     # folds of the snarl
-                w = draw3(t, [[h(.70 - .10 * j, .045 + .028 * j, q * .035), h(.64 - .10 * j, .020 + .03 * j, q * .105), h(.60 - .09 * j, -.055 + .02 * j, q * .155)]], .022 * k / .8, on=S)
-                t.shade(.8, w, '#04040a').raise_(-.010, w)
-            inner = sst(-S.dist(t.w, 'ear' + n), -.004, .004) * sst(t.n @ (f * .75 + s * q * .65), .35, .85) * (((t.w - H['o']) @ s) * q > 0)
-            t.paint('#5a2f48', inner * .75)
-
-
+N0, N1, N2, N3 = '#0a0b15', '#15172a', '#20243c', '#2c3252'
+FIRE = [(0, '#fff6cf'), (.30, '#ffdf86'), (.62, '#ffa62e'), (1, '#c84a06')]
 b = m.bone
-b('root', (0, 0, 0), (0, 0, .4))
-b('hips', (0, .85, 1.36), (0, .30, 1.40), 'root')
-b('chest', (0, .30, 1.40), (0, -.60, 1.46), 'hips')
-TL = m.chain('tail', TA, 'hips')
-b('up.L', SH, EL, 'chest'); b('low.L', EL, WR, 'up.L'); b('fpaw.L', WR, PF + A(0, -.12, .08), 'low.L')
-b('th.L', HI, KN, 'hips'); b('sn.L', KN, HO, 'th.L'); b('hpaw.L', HO, PH + A(0, -.10, .08), 'sn.L')
-m.mirror_bones()
-for n, H in HEAD.items():
-    h = H['h']
-    b('neck' + n, H['root'], H['mid'], 'chest'); b('nape' + n, H['mid'], h(-.15, -.06), 'neck' + n)
-    b('head' + n, h(-.15, -.02), h(.80, -.02), 'nape' + n); b('jaw' + n, h(.0, -.24), h(.62, -.47), 'head' + n)
-for q in '.L', '.R':
-    m.leg('f' + q, 'up' + q, 'low' + q, 'fpaw' + q, (0, 1, .1)); m.leg('h' + q, 'th' + q, 'sn' + q, 'hpaw' + q, (0, -1, .1))
-g = S.mesh(.0165, 34000, hound)
-m.add(g, bones=[x for x in m.bones if x != 'root'], power=5)
-for n, H in HEAD.items():
-    h, f, u, s, k = (H[x] for x in ('h', 'f', 'u', 's', 'k'))
+b('root', (0, 0, 0), (0, 0, .3)); b('gate', (0, .3, 0), (0, .3, .5), 'root'); b('fire', (0, .45, .2), (0, .45, .7), 'gate'); b('fireA', (0, .2, .1), (0, .2, .6), 'gate'); b('fireB', (0, .2, .1), (0, .2, .6), 'gate')
+b('pack', (0, .30, 1.1), (0, .30, 1.5), 'gate'); b('body', (0, .50, 1.35), (0, -.30, 1.45), 'pack')
+
+# ---------------------------------------------------------------- the hounds
+S = Stone(); HD, LK = {}, []
+
+
+def hound(n, o, yaw, pitch, k, root, long=.84, wide=1.06):
+    h, f, u, s = looker(o, yaw, pitch, k); r = lambda *v: [x * k for x in v]
+    war_skull(S, h, f, u, s, k, n, long, wide)
+    S.limb([h(.05, .17), h(.30, .115), h(.55, .035), h(.80, -.005)], r(.10, .085, .070, .060), k=.05 * k); S.egg(h(long + .01, -.035), r(.060, .078, .052), k=.020 * k)
     for q in (1, -1):
-        eye(m, S.snap(h(.335, .068, q * .225))[0] - unit(f * .66 + s * q * .74) * .020 * k, unit(f * .66 + s * q * .74 - u * .06), .060 * k, 'head' + n, up=unit(u - s * q * .62), tall=.50, pupil=(.34, .8))          # the eye of a dog: small, amber, round pupil, dark rim
-    fangs(m, h, f, u, s, k, 'head' + n, 'jaw' + n, LG, 1.06, col='#f3ead6')
-m.soft = [dict(bones=TL[1:], w=.42, gain=.7, amp=5, axis=(0, 0, 1), most=24)]
-NK = 'CLR'
-MOOD = dict(C=2, L=-17, R=-6)                                                  # one snarls, one holds its teeth shut, one is about to call
+        S.limb([h(.41, .085, q * .075), h(.345, .150, q * .155), h(.19, .180, q * .250), h(.02, .13, q * .285)], r(.045, .064, .052, .020), k=.055 * k)
+        S.limb([h(-.08, -.03, q * .215), h(.10, -.115, q * .225), h(.24, -.165, q * .190)], r(.10, .105, .06), k=.08 * k)
+        S.limb([h(.38, -.005, q * .165), h(.56, -.060, q * .150), h(.72, -.120, q * .120)], r(.040, .062, .050), k=.035 * k)
+        S.limb([h(-.05, .16, q * .19), h(-.20, .30, q * .285), h(-.45, .42, q * .325), h(-.70, .50, q * .315)], r(.095, .115, .075, .004), k=.030 * k, squash=(unit(u * .8 + s * q * .6), .42))
+    root = np.asarray(root, float); e = h(-.12, -.10); mid = (root + e) / 2 + UP * .10
+    S.limb([root, mid, e], [.48 * k, .40 * k, .27 * k], k=.12)
+    rs = np.random.default_rng(int(abs(yaw)) + 3); ax = unit(e - root); e1 = unit(np.cross(ax, UP)); e2 = np.cross(e1, ax)
+    for row in range(3):
+        for j in range(9):
+            a = 2 * pi * (j + .5 * row) / 9; d = e1 * cos(a) + e2 * sin(a); c = root * (.14 + .24 * row) + e * (.86 - .24 * row); ro = (.24 + .07 * row) * k; l_ = .46 * k * rs.uniform(.8, 1.3); LK.append(f'lock{len(S.locks)}')
+            S.limb([c + d * ro * .8 + ax * .06, c + d * (ro + .07) - ax * l_ * .3, c + d * (ro + .15 + .08 * max(d[2], 0)) - ax * l_ * .75, c + d * (ro + .22 + .12 * max(d[2], 0)) - ax * l_ * 1.2], [.09, .11, .075, .003], k=.02, tag=LK[-1], res=3, squash=(d, .55))
+    HD[n] = dict(h=h, f=f, u=u, s=s, k=k, root=root, mid=mid, long=long, wide=wide)
+    b('neck' + n, root, mid, 'body'); b('nape' + n, mid, h(-.15, -.06), 'neck' + n); b('head' + n, h(-.15, -.02), h(.80, -.02), 'nape' + n); b('jaw' + n, h(.0, -.24), h(.62, -.47), 'head' + n)
 
 
-def ps(at=(0, 0, 0), hips=0, turn=0, chest=0, neck=0, nape=0, head=0, jaw=0, yaw=0, tail=0, **each):
-    """Angles in degrees, + = down; each: C=, L=, R= dict of the same for one head."""
-    p = {'hips': dict(rot=(hips + 3, 0, turn + 5), loc=tuple(np.add(at, (0, 0, -.07)))), 'chest': (chest + 2, 0, -8), TL[0]: (tail, 0, 0)}
+hound('C', A(0, -1.95, 1.62), 0, -6, 1.42, (0, .15, 1.30)); hound('L', A(1.22, -1.45, 2.32), 32, 4, 1.16, (.50, .15, 1.70)); hound('R', A(-1.22, -1.45, 2.32), -32, 4, 1.16, (-.50, .15, 1.70))
+PF = A(.82, -1.28, .10); SH, EL, WR = A(.42, .10, 1.02), A(.78, -.42, 1.04), PF + A(0, .14, .42)
+S.limb([SH, EL, WR, PF + UP * .13], [.30, .23, .17, .15], k=.10, mirror=True); talons(S, PF, .25, turn=6)
+b('up.L', SH, EL, 'body'); b('low.L', EL, WR, 'up.L'); b('paw.L', WR, PF + A(0, -.20, .08), 'low.L'); m.mirror_bones()
+for q in '.L', '.R': m.leg('f' + q, 'up' + q, 'low' + q, 'paw' + q, (0, .5, 1))
+
+S._add(lambda P: .34 - P[:, 1], (-2, .30, 0), (2, 1.6, 3.2), .01, True, '', False)                       # they end in the fire, before its back
+
+
+def coat(t):
+    marble(t, -.1, 2.9, 5, vein=.5, deep=N0, mid=N1, light=N2, top=N3, cut=.10); t.light(.22, sst(t.n[:, 2], .40, .95) * (1 - t.hollow), '#7f8cc8'); t.shade(.6, sst(t.hollow, .2, .8), '#05060c'); S.relief(t); talon_paint(t, S)
+    fire = sst(t.wy, -.95, .1) * sst(t.n[:, 1] * .7 + .3, .1, .9); t.paint(t.ramp(fire, [(0, '#5a1c08'), (1, '#ff8a28')]), fire * .85)
+    for i, H in enumerate(HD.values()):
+        h, f, u, s, k = (H[x] for x in ('h', 'f', 'u', 's', 'k')); war_mouth(t, h, f, u, s, k, H['long'], H['wide'])
+        for q in (1, -1):
+            for j in range(3):
+                w = draw3(t, [[h(.70 - .10 * j, .045 + .028 * j, q * .035), h(.64 - .10 * j, .020 + .03 * j, q * .105), h(.60 - .09 * j, -.055 + .02 * j, q * .155)]], .026 * k, on=S); t.shade(.8, w, '#04040a').raise_(-.010, w)
+        joint(t, h(-.25, .05, .1), f * .5 + s * .7 + UP * .4, .42, .034, 3 + i)
+
+
+m.add(S.mesh(.0185, 25000, coat), bones=['body'] + [x + n for n in HD for x in ('neck', 'nape', 'head', 'jaw')] + [x + q for x in ('up', 'low', 'paw') for q in ('.L', '.R')], power=5)
+for n, H in HD.items():
+    h, f, u, s, k = (H[x] for x in ('h', 'f', 'u', 's', 'k'))
+    for q in (1, -1): slit(m, S, h(.33, .055, q * .225), unit(f * .66 + s * q * .74 + u * .05), .088 * k, 'head' + n, up=u, slope=22, tall=.42)
+    fangs(m, h, f, u, s, k, 'head' + n, 'jaw' + n, H['long'], H['wide'], col='#f3ead6')
+
+# ---------------------------------------------------------------- the gate
+def dark(t):
+    bronze(t, 0, 3.6); t.paint(t.ramp(t.wz / 3.6 + .25 * t.n[:, 2], [(0, '#0c0d12'), (.5, '#1b1d26'), (1, '#343846')])); t.shade(.6, sst(t.hollow, .2, .7), '#05060a')
+
+
+def frame(t):
+    dark(t); fr = (np.abs(t.n[:, 1]) > .6) * 1.
+    frieze(t, t.wz, np.abs(t.wx), 1.72, .20, 'key', None, fr * (t.wz < 3.0) * (t.wz > .35)); frieze(t, t.wx, t.wz, 3.27, .20, 'key', None, fr * (t.wz > 3.05))
+    gold(t, np.maximum(t.soft(.018 - np.abs(np.abs(t.wx) - 1.47)) * (t.wz < 3.0), t.soft(.018 - np.abs(t.wz - 3.09))) * fr, .008)
+
+
+gate = lambda g, fn: m.add(g.use('metal').paint(B0).surface('smooth').brush(fn), 'gate')
+for q in (1, -1):
+    gate(brick((min(q * 1.46, q * 1.98), .005, 0), (max(q * 1.46, q * 1.98), .555, 3.05), .26), frame); gate(brick((min(q * 1.37, q * 2.07), -.10, 0), (max(q * 1.37, q * 2.07), .62, .30), .24), dark)
+gate(brick((-2.15, -.09, 3.06), (2.15, .61, 3.48), .23), frame)
+an_ = math.atan2(.80, 2.35)
+for q in (1, -1):                                                              # two heavy slabs for a roof, a dark field under them
+    sl = brick((-1.29, -.49, -.075), (1.29, .49, .075), .22); sl.rot(0, q * math.degrees(an_), 0)
+    gate(sl.move(q * 1.19, .24, 3.94), lambda t: (dark(t), gold(t, np.maximum(t.soft(.055 - np.abs(t.y + .49)), t.soft(.055 - np.abs(t.y - .49))), .008)))
+    V = np.array([(q * x, y, 3.47 + zz) for y in (.05, .43) for x, zz in ((0, 0), (.55, 0), (1.1, 0), (1.65, 0), (2.2, 0), (1.65, .20), (1.1, .39), (.55, .58), (0, .77))]); F = []
+    for l in (0, 9):
+        for a in ((0, 1, 7, 8), (1, 2, 6, 7), (2, 3, 5, 6), (3, 4, 5)): F.append(tuple(l + x for x in (a if (l == 0) == (q > 0) else a[::-1])))
+    gate(Geo(V, F, sharp=40), lambda t: (dark(t), t.paint('#0b0c13', .6), gold(t, t.soft(.022 - np.abs((3.47 + .77 - .35 * np.abs(t.wx) - t.wz) - .13)), .006)))
+gate(brick((-2.15, -.77, 0), (2.15, .75, .11), .26), lambda t: (marble(t, -.2, .6, 5, .3, deep=N0, mid=N1, light=N2, top=N3), t.paint('#ff9a3a', sst(t.n[:, 2], .5, .9) * np.clip(1 - np.hypot(t.wx * .6, t.wy) / 1.05, 0, 1) * .8)))
+m.add(brick((-1.47, .47, .11), (1.47, .53, 3.06), .25).use(EYE).paint('#ffb52e').brush(lambda t: t.paint(t.ramp(np.hypot(t.wx * .55, (t.wz - 1.3) * .42) + .16 * t.noise(.45, 4, 2, 'w'), FIRE))), 'fire')
+O_ = [(0, 0), (.95, .05), (1.30, .55), (1.05, .95), (1.42, 1.30), (1.14, 1.75), (1.50, 2.15), (1.22, 2.55), (1.42, 2.88), (0, 2.90)]                                   # torn edges, the left leaf fits the right one
+REST_, LEAFS = 128, []
+for q, n in SIDES:
+    b('leaf' + n, (q * 1.45, -.03, .12), (q * 1.45, -.03, .62), 'gate')
+    zs = np.linspace(0, 2.90, 21); edge = np.interp(zs, [p[1] for p in O_[1:-1]], [p[0] for p in O_[1:-1]]); edge = edge if q > 0 else 2.78 - edge; us = np.linspace(0, 1, 6)
+    P = np.array([[[uu * e_, zz] for uu in us] for zz, e_ in zip(zs, edge)]); a = math.radians(REST_); d = A(-q * cos(a), -sin(a), 0); nn = np.cross(d, UP); V, F = [], []
+    for y in (-.05, .05): V += [A(q * 1.45, -.03, .12) + d * x + UP * zz + nn * y for row in P for x, zz in row]
+    L = 21 * 6; ix = lambda i, j, l: l * L + i * 6 + j
+    for i in range(20):
+        for j in range(5): F += [(ix(i, j, 0), ix(i, j + 1, 0), ix(i + 1, j + 1, 0), ix(i + 1, j, 0)), (ix(i + 1, j, 1), ix(i + 1, j + 1, 1), ix(i, j + 1, 1), ix(i, j, 1))]
+        F += [(ix(i, 5, 0), ix(i, 5, 1), ix(i + 1, 5, 1), ix(i + 1, 5, 0)), (ix(i + 1, 0, 0), ix(i + 1, 0, 1), ix(i, 0, 1), ix(i, 0, 0))]
+    for j in range(5): F += [(ix(0, j, 1), ix(0, j + 1, 1), ix(0, j + 1, 0), ix(0, j, 0)), (ix(20, j, 0), ix(20, j + 1, 0), ix(20, j + 1, 1), ix(20, j, 1))]
+    g = Geo(np.array(V), F, sharp=40); g.p0 = np.array([[x, y, zz] for y in (0, 1) for row in P for x, zz in row])
+    if g.normals()[ix(10, 2, 0)] @ -nn < 0: g.f = [x[::-1] for x in g.f]
+    ed_ = lambda z_, zs=zs, edge=edge: np.interp(z_, zs, edge)
+
+    def leaf(t, ed_=ed_):
+        dark(t); x, z = t.x, t.z; rim = ed_(z) - x
+        gold(t, np.maximum(t.soft(.018 - np.abs(x - .09)), t.soft(.018 - np.abs((z / .725 + .5) % 1 - .5) * .725)), .010)
+        c_ = np.hypot(((x / .36) % 1 - .5) * .36, ((z / .3625) % 1 - .5) * .3625); gold(t, t.soft(.042 - c_) * (rim > .08), .022)
+        t.paint(t.ramp(rim / .22, [(0, '#ffd878'), (.4, '#ff8a28'), (1, '#6a2008')]), sst(.20 - rim, 0, .16) * .85)
+    m.add(g.use('metal').paint(B0).surface('smooth').brush(leaf), 'leaf' + n)
+
+
+def tongue(p, L, w, d, seed, al, bn):
+    """A flame: broad at the root, clear at the tip."""
+    v_ = np.linspace(0, 1, 8); d = unit(d); s = unit(np.cross(d, A(.2, 1, .1))); u = np.cross(s, d); ph = seed * 1.7; an = np.linspace(0, 2 * pi, 7, endpoint=False)
+    for k, a_ in ((1, al * .55), (.55, al)):
+        g = stitch([np.asarray(p) + d * L * v + s * .16 * L * sin(ph + v * 4) * v + u * .10 * L * sin(ph * 2 + v * 5) * v + (np.outer(cos(an), s) + np.outer(sin(an), u)) * w * k * (sin(pi * min(v * .9 + .16, 1)) ** .8 + .01) for v in v_], False, 180).use('fx')
+        g.col[:, :3] = mix(rgb('#fff0b0'), rgb('#ff6a14'), np.repeat(np.clip(v_ * 1.2, 0, 1), 7)); g.col[:, 3] = np.repeat(a_ * (1 - v_) ** .8, 7); m.add(g, bn)
+
+
+rs = np.random.default_rng(4)
+for i in range(16): x = rs.uniform(-1.3, 1.3); tongue((x, rs.uniform(.14, .32), rs.uniform(.1, 1.7)), rs.uniform(.5, 1.0), rs.uniform(.10, .18), A(x * .2, -.10, 1), i, .8, 'fireA' if i % 2 else 'fireB')
+
+# ---------------------------------------------------------------- moves
+m.soft = []; NK = 'CLR'; MOOD = dict(C=0, L=-10, R=-3)
+
+
+def ps(at=(0, 0, 0), body=0, turn=0, neck=0, nape=0, head=0, jaw=0, yaw=0, leaf=REST_, shake=0., fire=1., fl=0., gate=(0, 0, 0), tilt=0, pack=1., **each):
+    """leaf: how wide the leaves stand, 0 = shut. pack: size of the hounds (they shrink away into the fire). Angles + = down, jaw + = open."""
+    fire = min(fire, 1 + .30 * (fire - 1)) if fire > 1 else fire
+    p = {'gate': dict(loc=gate, rot=(tilt, 0, 0)), 'pack': dict(scale=pack), 'body': dict(rot=(body, 0, turn), loc=at), 'fire': dict(scale=1), 'leaf.L': (0, 0, -(REST_ - leaf - shake)), 'leaf.R': (0, 0, REST_ - leaf + shake),
+         'fireA': dict(scale=(1, max(fire * (1 + fl), .01), 1)), 'fireB': dict(scale=(1, max(fire * (1 - fl), .01), 1))}
     for n in NK:
-        o = {**dict(jaw=MOOD[n]), **{k_: v + (MOOD[n] if k_ == 'jaw' else 0) for k_, v in each.get(n, {}).items()}}
-        g_ = lambda k_, v: v + o.get(k_, 0)
-        side = dict(C=0, L=1, R=-1)[n]
-        p['neck' + n] = (g_('neck', neck), 0, g_('yaw', yaw) * .5); p['nape' + n] = (g_('nape', nape), 0, g_('yaw', yaw) * .3)
-        p['head' + n] = (g_('head', head), 0, g_('yaw', yaw) * .4); p['jaw' + n] = (max(g_('jaw', jaw), -20), 0, 0)
+        o = {**dict(jaw=MOOD[n]), **{k_: v + (MOOD[n] if k_ == 'jaw' else 0) for k_, v in each.get(n, {}).items()}}; g_ = lambda k_, v: v + o.get(k_, 0)
+        p['neck' + n] = (g_('neck', neck), 0, g_('yaw', yaw) * .5); p['nape' + n] = (g_('nape', nape), 0, g_('yaw', yaw) * .3); p['head' + n] = (g_('head', head), 0, g_('yaw', yaw) * .4); p['jaw' + n] = (max(g_('jaw', jaw), -20), 0, 0)
     return p
 
 
-m.plant = {'f.L': (.05, -.30, 0, 0), 'f.R': (-.05, .10, 0, 0), 'h.L': (.04, .20, 0, 0), 'h.R': (-.04, -.16, 0, 0)}       # it never stands on four equal posts
+m.plant = {'f.L': (.0, -.20, 0, 0), 'f.R': (.0, .08, 0, 0)}
 m.stance({})
 ST = ps()
-rings_fx(m, ['fx_w0', 'fx_w1'], 1.0)
-rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
-BITE = {'C': A(0, -3.7, 1.35), 'L': A(.85, -3.5, 1.55), 'R': A(-.85, -3.5, 1.55)}
-for n, p in BITE.items():                                                       # each bite leaves two soft arcs that close
-    fxb(m, 'fx_bite' + n, p)
-    m.add((sweep_arc(.78, 25, 155, .20, .85).rot(0, 90, 0).rot(0, 0, 0) + sweep_arc(.78, 205, 335, .20, .85).rot(0, 90, 0)).move(*p), 'fx_bite' + n)
-fxb(m, 'fx_shield', (0, -2.2, 1.6), (0, -1, 0))
-m.add((wreath(1.55, 32, .19, .8) + disc_ring(1.42, 1.32, 56, GF[1], GF[2], .30, .05)).aim((0, -2.25, 1.65), (0, -1, .05)), 'fx_shield')
+rings_fx(m, ['fx_w0', 'fx_w1'], 1.0, 'ring'); rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
+BITE = {'C': A(0, -3.75, 1.35), 'L': A(.95, -3.5, 1.65), 'R': A(-.95, -3.5, 1.65)}
+for n, p in BITE.items():
+    fxb(m, 'fx_bite' + n, p); m.add((sweep_arc(.85, 25, 155, .20, .85).rot(0, 90, 0) + sweep_arc(.85, 205, 335, .20, .85).rot(0, 90, 0)).move(*p), 'fx_bite' + n)
 dust = Dust(m, 'chip', 14, .085, 9)
-Z = lambda *k: {f: v for f, v in k}
-m.move('idle', 96, {0: ST, 24: ps(at=(0, 0, -.015), chest=1, L=dict(yaw=10, head=4), R=dict(yaw=6, neck=3), C=dict(neck=-3, head=3, jaw=-8), tail=3),
-                    48: ps(at=(0, 0, .012), chest=-1, L=dict(yaw=-6, jaw=-10), R=dict(yaw=-12, head=-4), C=dict(neck=2, yaw=7), tail=-3), 72: ps(at=(0, 0, -.01), L=dict(neck=4), R=dict(jaw=-12), C=dict(yaw=-6)), 96: ST}, loop=True, step=3)
-FT = {'f.L': {0: (0, 0, 0, 0), 14: (0, 0, 0, 0), 19: (0, -.75, .42, 18), 25: (0, -1.25, 0, 0), 48: (0, -1.25, 0, 0), 54: (0, -.6, .22, -12), 60: (0, 0, 0, 0), 74: (0, 0, 0, 0)},
-      'h.L': {0: (0, 0, 0, 0), 16: (0, 0, 0, 0), 21: (0, -.35, .26, -20), 27: (0, -.85, 0, 0), 50: (0, -.85, 0, 0), 57: (0, -.4, .18, 0), 63: (0, 0, 0, 0), 74: (0, 0, 0, 0)}}
-FT['f.R'] = {k + (1 if 14 < k < 60 else 0): v for k, v in FT['f.L'].items()}; FT['h.R'] = {k + (1 if 14 < k < 63 else 0): v for k, v in FT['h.L'].items()}
-K = {0: ST, 13: ps(at=(0, .26, -.20), hips=-3, chest=4, neck=-16, nape=-8, head=10, jaw=6, tail=10), 20: ps(at=(0, -.70, .16), hips=-6, neck=-6, head=0, jaw=22),
-     26: ps(at=(0, -1.25, -.18), hips=8, chest=6, neck=10, head=4, jaw=8, C=dict(neck=10, nape=8, jaw=-22), L=dict(neck=-22, jaw=18), R=dict(neck=-20, jaw=18), tail=-14),
-     33: ps(at=(0, -1.35, -.16), hips=7, chest=5, neck=6, jaw=8, C=dict(jaw=-18), L=dict(neck=18, yaw=-34, nape=8, jaw=-22), R=dict(neck=-20, jaw=20), tail=-10),
-     40: ps(at=(0, -1.38, -.17), hips=8, chest=5, neck=6, jaw=4, C=dict(jaw=-14), L=dict(neck=4, yaw=-12, jaw=-16), R=dict(neck=18, yaw=34, nape=8, jaw=-22), tail=-12),
-     47: ps(at=(0, -1.25, -.10), hips=5, neck=2, jaw=-8), 60: ps(at=(0, -.10, .02), neck=-4, jaw=-6), 74: ST}
-for n, f in (('C', 26), ('L', 33), ('R', 40)):
-    show(K, 'fx_bite' + n, (f - 4, (1, .5, 1.5) if 0 else .7), (f, 1.0), (f + 4, 1.12), (f + 9, .2))
+Z_ = (0, 0, 0, 0)
+m.move('idle', 96, {0: ST, 24: ps(at=(0, -.03, -.02), body=2, L=dict(yaw=10, head=4), R=dict(yaw=6, neck=3), C=dict(neck=-3, head=3, jaw=-8), fl=.22, shake=2), 48: ps(at=(0, .02, .015), body=-1, L=dict(yaw=-6, jaw=-6), R=dict(yaw=-12, head=-4), C=dict(neck=2, yaw=7), fl=-.15),
+                    72: ps(at=(0, -.02, -.01), body=1, L=dict(neck=4), R=dict(jaw=-10), C=dict(yaw=-6), fl=.18, shake=-2), 96: ST}, loop=True, step=3)
+# attack: back into the fire, then the whole pack out of the gate, and three bites
+FT = {'f.L': {0: Z_, 10: Z_, 15: (0, .25, .35, 0), 21: (0, -.45, .45, 14), 25: (0, -.70, 0, 0), 48: (0, -.70, 0, 0), 54: (0, -.35, .20, 0), 60: Z_, 74: Z_}, 'f.R': {0: Z_, 11: Z_, 16: (0, .20, .40, 0), 22: (0, -.60, .45, 14), 27: (0, -.98, 0, 0), 50: (0, -.98, 0, 0), 56: (0, -.45, .20, 0), 63: Z_, 74: Z_}}
+K = {0: ST, 13: ps(at=(0, .03, -.08), body=-4, pack=.86, neck=-16, nape=-8, head=12, jaw=4, leaf=112, fire=1.35), 20: ps(at=(0, -.35, .18), body=-8, neck=-8, jaw=16, leaf=140, fire=1.7), 26: ps(at=(0, -.95, -.05), body=8, neck=8, head=4, jaw=6, C=dict(neck=6, nape=6, jaw=-20), L=dict(neck=-18, jaw=14), R=dict(neck=-16, jaw=14), leaf=150, fire=1.8, tilt=2),
+     33: ps(at=(0, -1.0, -.04), body=7, neck=6, jaw=6, C=dict(jaw=-14), L=dict(neck=14, yaw=-30, nape=8, jaw=-14), R=dict(neck=-16, jaw=16), leaf=146, fire=1.5), 40: ps(at=(0, -1.0, -.04), body=8, neck=6, jaw=4, C=dict(jaw=-12), L=dict(neck=4, yaw=-10, jaw=-10), R=dict(neck=14, yaw=30, nape=8, jaw=-18), leaf=146, fire=1.4),
+     48: ps(at=(0, -.8, 0), body=5, neck=2, jaw=-6, leaf=140, fire=1.2), 61: ps(at=(0, -.06, .02), neck=-4, jaw=-5), 74: ST}
+for n, f in (('C', 26), ('L', 33), ('R', 40)): show(K, 'fx_bite' + n, (f - 4, .7), (f, 1.0), (f + 4, 1.12), (f + 9, .2))
 W1 = (0, -3.4, 0)
-show(K, 'fx_w0', (25, .2, W1), (32, 1.3, W1), (46, 1.6, W1), (53, .05, W1)); show(K, 'fx_g0', (25, .2, W1), (33, 2.0, W1), (39, .05, W1))
-dust.go(K, 26, W1, 20, 1.1, 1.3)
+show(K, 'fx_w0', (25, .2, W1), (32, 1.3, W1), (46, 1.6, W1), (53, .05, W1)); show(K, 'fx_g0', (25, .2, W1), (33, 2.0, W1), (39, .05, W1)); dust.go(K, 26, W1, 20, 1.1, 1.3)
 m.move('attack', 74, K, FT, hit=26)
-G = ps(at=(0, .14, -.34), hips=2, chest=4, neck=14, nape=4, head=-6, jaw=12, L=dict(yaw=-26, neck=8), R=dict(yaw=26, neck=8), tail=12)
-K = {0: ST, 12: G, 24: ps(at=(0, .20, -.36), hips=2, chest=4, neck=14, nape=4, head=-6, jaw=16, L=dict(yaw=-26, neck=8), R=dict(yaw=26, neck=8), tail=14), 40: G, 52: ps(neck=-3), 64: ST}
-show(K, 'fx_shield', (12, .2), (19, 1), (38, 1.03), (45, .05)); show(K, 'fx_w1', (12, .4), (20, 1.7), (38, 1.75), (45, .05))
-m.move('defend', 64, K, guard=(15, 40))
-# summon: the statue lies before a gate; it wakes head by head, rises, and all three call
-LIE = {'f.L': {0: (0, -.42, 0, 0), 24: (0, -.42, 0, 0), 30: (0, -.2, .12, 8), 35: (0, 0, 0, 0), 66: (0, 0, 0, 0)}, 'h.L': {0: (.05, -.22, 0, 0), 26: (.05, -.22, 0, 0), 32: (0, -.1, .08, 0), 37: (0, 0, 0, 0), 66: (0, 0, 0, 0)}}
-LIE['f.R'] = {k + (3 if 20 < k < 60 else 0): v for k, v in LIE['f.L'].items()}; LIE['h.R'] = {k + (3 if 20 < k < 60 else 0): (-v[0], *v[1:]) for k, v in LIE['h.L'].items()}
-D_ = dict(neck=26, nape=16, head=8, jaw=-24)
-low = lambda **e: ps(at=(0, .05, -.72), chest=-2, tail=-10, **{n: {**D_, **e.get(n, {})} for n in NK})
-UPH = dict(neck=-2, nape=0, head=-6, jaw=-8)
-CALL = ps(at=(0, .06, .0), hips=-3, chest=-5, neck=-16, nape=-12, head=-20, jaw=20)
-K = {0: low(), 8: low(), 14: low(L=UPH), 20: low(L=UPH, R=UPH), 25: low(L=UPH, R=UPH, C=UPH), 38: ps(at=(0, .02, -.04), chest=2, neck=4, jaw=-8), 46: CALL, 54: CALL, 66: ST}
-show(K, 'fx_w0', (3, .4), (14, 1.6), (36, 1.75), (46, 2.2), (52, .05)); show(K, 'fx_g1', (43, .3), (54, 2.4), (59, .05))
-dust.go(K, 26, (0, -.2, 0), 20, 1.6, 1.6)
-m.move('summon', 66, K, LIE)
+# defend: they draw back into the fire and the gate slams shut; light in the crack
+IN = lambda t_=0.: {'f.L': {0: Z_, 4: Z_, 9: (-.25, .95, .55, 0), 48: (-.25, .95, .55, 0), 55: Z_, 64: Z_}, 'f.R': {0: Z_, 5: Z_, 10: (.25, .75, .55, 0), 47: (.25, .75, .55, 0), 56: Z_, 64: Z_}}
+SH_ = lambda fire=.5, shake=0.: ps( neck=10, head=6, jaw=-10, leaf=1, pack=.03, fire=fire, shake=shake)
+K = {0: ST, 6: ps(at=(0, 0, .03), body=-5, neck=-10, head=8, leaf=116, fire=1.2, pack=.84), 10: ps(neck=-4, head=6, leaf=84, fire=1.3, pack=.48), 13: ps( leaf=34, pack=.10, fire=1.), 15: {**SH_(.6), 'gate': dict(loc=(0, 0, 0), rot=(-1.6, 0, 0))}, 18: SH_(), 27: SH_(.7, 1.4), 30: SH_(.5), 42: SH_(),
+     46: ps( leaf=50, pack=.12, fire=1.2), 50: ps(body=-4, neck=-6, leaf=120, pack=.75, fire=1.5), 54: ps(at=(0, -.10, 0), body=3, neck=-4, jaw=8, leaf=136, pack=1.02, fire=1.3), 64: ST}
+show(K, 'fx_w1', (12, .4), (18, 2.3), (40, 2.38), (47, .05)); dust.go(K, 14, (0, -.4, .1), 16, 1.7, .7)
+m.move('defend', 64, K, IN(), guard=(15, 43))
+# summon: the shut gate comes up; twice something throws itself against it; then it gives way
+IS = {'f.L': {0: (-.25, .95, .55, 0), 31: (-.25, .95, .55, 0), 37: (0, -.10, .40, 10), 40: Z_, 68: Z_}, 'f.R': {0: (.25, .75, .55, 0), 32: (.25, .75, .55, 0), 38: (0, -.05, .40, 10), 42: Z_, 68: Z_}}
+UPG = lambda z, **kw: {**SH_(**kw), 'gate': dict(loc=(0, 0, z), rot=(0, 0, 0))}
+CALL = ps(at=(0, -.12, .06), body=-6, neck=-16, nape=-10, head=-18, jaw=18, leaf=140, fire=1.9)
+K = {0: UPG(-4.5, fire=.3), 9: UPG(.04, fire=.3), 12: UPG(0, fire=.4), 15: {**SH_(1.0), 'leaf.L': (0, 0, -(REST_ - 13)), 'leaf.R': (0, 0, REST_ - 13), 'gate': dict(loc=(0, 0, 0), rot=(1.8, 0, 0))}, 18: SH_(.5), 22: {**SH_(1.3), 'leaf.L': (0, 0, -(REST_ - 22)), 'leaf.R': (0, 0, REST_ - 22), 'gate': dict(loc=(0, 0, 0), rot=(2.4, 0, 0))}, 26: SH_(.6), 29: SH_(.6),
+     33: ps(body=-4, neck=-6, leaf=126, pack=.55, fire=2.0), 37: ps(at=(0, -.35, .06), body=6, neck=4, jaw=12, leaf=156, pack=1.03, fire=2.1), 45: CALL, 54: CALL, 68: ST}
+show(K, 'fx_w0', (3, .5), (12, 2.0), (28, 2.1), (40, 2.5), (52, .05)); show(K, 'fx_g1', (31, .4), (44, 2.7), (50, .05)); dust.go(K, 32, (0, -.6, .8), 20, 1.9, 1.5)
+m.move('summon', 68, K, IS)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=19, yaw=16, pitch=-4, zoom=1.5, shift=(-.05, .02)), ao_tint='#7a6a9a')
+    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=-3, zoom=1.10), ao_tint='#7a6a9a')
