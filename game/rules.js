@@ -82,7 +82,7 @@ export const STYLES = {
     win: 'Slow the rival down until nothing bites.', weak: 'Little force of its own. Many small attackers.',
     sign: { n: 300, name: 'Melting Crown', text: 'All rival monsters lose 300 ATK and DEF.' },
     mix: [15, 3, 2], spells: { sign: 3, field: 1, draw: 1, mend: 1, gale: 1, smite: 1, bolt: 1, pit: 1 } },
-  Clockwork: { way: 'Patience', n: 400, name: 'Gathering Hour', text: 'When your turn ends, your monsters that did not attack gain 400 ATK, set ones too.',
+  Clockwork: { way: 'Patience', n: 600, most: 3, name: 'Gathering Hour', text: 'When your turn ends, each monster of yours that did not attack gains a notch: 600 ATK for its next blow, 3 at most. With 3 it pierces defenders.',
     win: 'Wind up, wait, and strike once.', weak: 'The first turns. Attacks while it waits.',
     sign: { name: 'The Stopped Hour', text: 'Next turn your rival can only set monsters, not summon them face-up.' },
     mix: [14, 4, 2], spells: { sign: 3, field: 1, mend: 1, mirror: 1, hush: 1, gale: 1, smite: 1, revive: 1 } },
@@ -251,7 +251,7 @@ export class Duel {
   on(p) { return this.side[p].back.some((b) => b?.up && b.kind === 'way'); } // the deck's own spell lies on the table: only then its power works
   is(p, style) { return this.side[p].style === style && this.on(p); }
   // inside: turned inside out for this turn, ATK and DEF of the card have changed places.
-  atk(p, m) { return Math.max(0, (m.inside ? this.info(m).defense : this.info(m).atk) + (m.plus ?? 0) + (m.dash ?? 0) + this.bonus(this.side[p]) + this.lift(p, m) + this.air(p, m)); }
+  atk(p, m) { return Math.max(0, (m.inside ? this.info(m).defense : this.info(m).atk) + (m.plus ?? 0) + (m.dash ?? 0) + (m.notch ?? 0) * STYLES.Clockwork.n + this.bonus(this.side[p]) + this.lift(p, m) + this.air(p, m)); }
   lift(p, m, z = this.side[p].field.indexOf(m)) { const f = LIFT[this.side[p].style]; return f && this.on(p) ? f(this, p, z) : 0; }
   beside(p, z) { const f = this.side[p].field; return z < 0 ? 0 : [z - 1, z + 1].filter((q) => f[q]).length; } // how many stand right beside this zone
   def(p, m) { return Math.max(0, (m.inside ? this.info(m).atk : this.info(m).defense) + (m.guard ?? 0) + this.bonus(this.side[p]) + (this.is(p, 'Myth') && m.pos === 'def' ? this.n(p) : 0)); }
@@ -308,7 +308,10 @@ export class Duel {
     this.need(!l.length || (l.length <= over && l.every((id) => this.me.hand.some((c) => c.id === id))), 'You cannot put these away.');
     const p = this.player, own = this.me.field.filter(Boolean), out = []; for (let i = 0; i < over; i++) out.push(this.pay(p, l[i]));
     const idle = own.filter((m) => !m.attacked && !m.tired); // tired: made of one that has attacked this turn
-    if (this.is(p, 'Clockwork') && idle.length) { for (const m of idle) m.plus = (m.plus ?? 0) + this.n(p); out.push({ e: 'style', p }, { e: 'boost', p, by: this.n(p) }); }
+    if (this.is(p, 'Clockwork') && idle.length) { // one notch more, up to the last
+      const l = [...this.me.field.entries()].filter(([, m]) => idle.includes(m) && (m.notch ?? 0) < STYLES.Clockwork.most); if (l.length) out.push({ e: 'style', p });
+      for (const [z, m] of l) { m.notch = (m.notch ?? 0) + 1; out.push({ e: 'wind', p, z, n: m.notch }); }
+    }
     const guns = this.is(p, 'Starship') ? own.filter((m) => !m.attacked && !m.tired).length : 0;
     if (guns) { out.push({ e: 'style', p }, ...this.owe(this.hurt(1 - p, this.n(p) * guns), { p, kind: 'way' })); if (this.winner !== null) return out; }
     if (this.is(p, 'Sports')) for (const [z, m] of this.me.field.entries()) { // who attacked makes way for a fresh teammate
@@ -697,6 +700,7 @@ export class Duel {
   // ---- battle
   able(m) { return this.canBattle() && !this.me.hushed && !m.attacked && !m.calm && !m.stuck && m.late !== this.turn && this.winner === null; } // calm: it has done something else instead
   canAttack(z) { const m = this.me.field[z]; return !!m && m.pos === 'atk' && this.able(m); }
+  pierces(p, m) { return this.is(p, 'Dino') || this.has(m, 'pierce') || m.notch === STYLES.Clockwork.most; } // fully wound it goes through defenders
   // May this monster strike the rival directly? Always when no monster is in the way.
   direct(z) { return !this.foe.field.some(Boolean) || !!this.me.field[z]?.past || this.flies(z); }
   // A small bird passes over those in its way; its blow then lands with half the force.
@@ -740,7 +744,7 @@ export class Duel {
         if (A !== B) out.push(...blow(A > B ? d : a, Math.abs(A - B)));
       } else if (A > B) {
         fell(d, target);
-        if (this.is(a, 'Dino') || this.has(m, 'pierce')) out.push(...blow(d, A - B));
+        if (this.pierces(a, m)) out.push(...blow(d, A - B));
       } else if (A < B) out.push(...blow(a, B - A));
       const left = [this.side[a].field[z] === m ? m : null, this.side[d].field[target] === t ? t : null], loss = out.slice(from).some((q) => q.e === 'life' && q.p === d); // who still stands
       if (!left[1]) out.push(...this.fire('fall', d, t, target, left[0] ? z : undefined)); if (!left[0]) out.push(...this.fire('fall', a, m, z, left[1] ? target : undefined));
@@ -751,6 +755,7 @@ export class Duel {
       if (this.is(a, 'Band') && left[0] && !left[1] && !m.again && this.winner === null) { m.again = true; if (pos === 'atk') m.attacked = false; m.plus = (m.plus ?? 0) + this.n(a); out.push({ e: 'style', p: a }); }
       for (const x of out.slice(from).filter((q) => q.e === 'destroy' && q.why === 'battle')) if (this.winner === null) out.push(...this.mourn(x), ...(x.token ? this.toll(x.p) : []));
     }
+    if (m.notch && this.me.field[z] === m) { delete m.notch; out.push({ e: 'unwind', p: a, z }); } // the whole spring went into this blow
     if (m.twice && this.me.field[z] === m && this.winner === null) m.twice = m.attacked = false;
     return out;
   }
@@ -829,6 +834,12 @@ const plain = (m) => !m.hidden || m.known; // both know what it is
 const top = (list, f) => list.reduce((a, b) => (a === null || f(b) > f(a) ? b : a), null);
 const trails = (d) => d.me.life + 2000 <= d.foe.life; // clearly behind: then it dares more and saves nothing
 // The next attack of the computer: [zone, target], or null. sure: only against what is known, for trying out.
+// Clockwork: does the monster in zone z go on winding, instead of striking now? While it is safe, open or under cover, and nothing dear is to be had.
+function waits(d, z) {
+  const { foe, player: p } = d, q = 1 - p, m = d.me.field[z], A = d.strike(p, m); if (!d.is(p, 'Clockwork') || foe.life <= A || (m.notch ?? 0) >= STYLES.Clockwork.most) return false;
+  const T = Math.max(0, ...foe.field.filter((x) => x && !x.hidden).map((x) => d.atk(q, x))), prize = Math.max(d.direct(z) ? A / 1000 : 0, ...foe.field.filter((x) => x && plain(x) && d.power(q, x) < A).map((x) => dear(d, q, x) + (x.pos === 'atk' ? (A - d.power(q, x)) / 1000 : 0)));
+  return prize < 5 && (T < d.atk(p, m));
+}
 function blow(d, sure) {
   const { me, foe, player: p } = d, q = 1 - p; if (!d.canBattle() || me.hushed) return null;
   const ready = [0, 1, 2, 3, 4].filter((z) => d.canAttack(z)).sort((a, b) => d.atk(p, me.field[a]) - d.atk(p, me.field[b])); if (!sure && foe.back.some((b) => b && !b.up) && (d.turn * 7 + d.rolls + ((me.life + foe.life) / 100 | 0)) % 3 === 0) ready.reverse(); // nobody should be able to count on the weakest going first into a trap
@@ -836,11 +847,11 @@ function blow(d, sure) {
   const probe = bold ? 1000 : foe.style === 'Myth' ? 1300 : d.is(q, 'Shadow') ? d.n(q) + 1 : 1700; // how strong a monster has to be to try a face-down one
   const first = top(ready, (z) => d.strike(p, me.field[z])); // the strongest: only he tries what lies face-down
   for (const z of ready) {
-    const A = d.strike(p, me.field[z]), over = d.flies(z), pierce = d.is(p, 'Dino') || d.has(me.field[z], 'pierce');
-    if (d.is(p, 'Clockwork') && foe.life > 2.5 * A && d.direct(z) && !over) continue; // wound up once more it strikes harder
+    const A = d.strike(p, me.field[z]), over = d.flies(z), pierce = d.pierces(p, me.field[z]);
+    if (waits(d, z)) continue;
     if (d.direct(z) && !over) return [z, null];
     // Beat the strongest thing it can; probe face-down cards only with something solid.
-    const t = top(foe.field.map((m, i) => ({ m, i })).filter((x) => x.m && (!foe.shield || pierce || x.m.pos === 'atk') && (!plain(x.m) ? !sure && z === first && !(d.is(p, 'Starship') && !bold) && A >= probe + (d.is(q, 'Myth') ? STYLES.Myth.n : 0) : d.power(q, x.m) < A)), (x) => (d.seals(q) && x.m.pos === 'def' ? 5000 : 0) + (plain(x.m) ? d.power(q, x.m) : 1));
+    const t = top(foe.field.map((m, i) => ({ m, i })).filter((x) => x.m && (!foe.shield || pierce || x.m.pos === 'atk') && (!plain(x.m) ? !sure && z === first && !(d.is(p, 'Starship') && !bold) && A >= probe + (d.is(q, 'Myth') ? STYLES.Myth.n : 0) : d.power(q, x.m) < A)), (x) => (d.seals(q) && x.m.pos === 'def' ? 5000 : 0) + 700 * (x.m.notch ?? 0) + (plain(x.m) ? d.power(q, x.m) : 1));
     if (t && d.is(p, 'Starship') && dear(d, q, t.m) + (t.m.pos === 'atk' ? A - d.power(q, t.m) : 0) / 1000 < 1.5 + d.n(p) / 1000) continue; // a gun is worth more than a small prey
     if (t && (!over || dear(d, q, t.m) + (t.m.pos === 'atk' ? A - d.power(q, t.m) : 0) / 1000 > (foe.life > 3000 ? 1.6 : 2) * A / 2000)) return [z, t.i];
   }
@@ -879,7 +890,7 @@ function storm(d, high = false) {
   while (c.winner === null) {
     const ready = [0, 1, 2, 3, 4].filter((z) => c.canAttack(z)).sort((a, b) => hit(a) - hit(b)), foes = [0, 1, 2, 3, 4].filter((t) => c.foe.field[t] && plain(c.foe.field[t])).sort((a, b) => c.power(q, c.foe.field[b]) - c.power(q, c.foe.field[a]));
     const free = ready.filter((z) => c.direct(z) && (high || !c.flies(z))); let move = free.length ? [free.at(-1), null] : null;
-    if (!move) for (const t of foes) for (const z of ready) { const m = c.foe.field[t], over = hit(z) - c.power(q, m); if (over > 0 && (!move || ((m.pos === 'atk' || c.is(p, 'Dino') || c.has(c.me.field[z], 'pierce')) && over >= c.foe.life))) move = [z, t]; }
+    if (!move) for (const t of foes) for (const z of ready) { const m = c.foe.field[t], over = hit(z) - c.power(q, m); if (over > 0 && (!move || ((m.pos === 'atk' || c.pierces(p, c.me.field[z])) && over >= c.foe.life))) move = [z, t]; }
     if (!move && !high && ready.some((z) => c.flies(z))) move = [ready.filter((z) => c.flies(z)).at(-1), null];
     if (!move) return null;
     c.attack(...move); list.push({ a: 'attack', z: move[0], t: move[1] });
@@ -923,7 +934,7 @@ function deadly(d, know) {
   return look(d, 3);
 }
 // The cheapest of your own monsters that pay for a big one, or null.
-const price = (d, p, m) => (d.is(p, 'Myth') ? d.info(m).defense : d.info(m).atk) + (d.info(m).extra ? 500 : 0) + (m.plus ?? 0) + 500 * Math.max(0, (m.lives ?? 1) - 1);
+const price = (d, p, m) => (d.is(p, 'Myth') ? d.info(m).defense : d.info(m).atk) + (d.info(m).extra ? 500 : 0) + (m.plus ?? 0) + (m.notch ?? 0) * STYLES.Clockwork.n + 500 * Math.max(0, (m.lives ?? 1) - 1);
 function gifts(d, c) {
   const n = d.cost(c), f = d.me.field, l = [0, 1, 2, 3, 4].filter((z) => f[z]), sum = (g) => g.reduce((a, z) => a + price(d, d.player, f[z]), 0); if (!n) return [];
   return [...l.map((z) => [z]), ...(n > 1 ? l.flatMap((a) => l.filter((b) => b > a).map((b) => [a, b])) : [])].filter((g) => d.pays(c, g)).sort((a, b) => sum(a) - sum(b))[0] ?? null;

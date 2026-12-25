@@ -268,7 +268,7 @@ test('Candy: who battles it sticks and weakens. Clockwork: patience pays', () =>
   assert.equal(d.atk(0, d.me.field[0]), 2900 - STYLES.Candy.n); next(d); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
   d = styled('Candy'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('wall', { pos: 'def' }); d.attack(0, 0); d.finish(); d.foe.field[0] && (d.me.field[0].pos = 'atk'); assert.equal(d.canAttack(0), false); next(d); assert.equal(d.canAttack(0), true);
   d = styled('Clockwork'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); d.attack(0); d.finish(); assert.equal(d.atk(0, d.foe.field[0]), 1800); assert.equal(d.atk(0, d.foe.field[1]), 1800 + STYLES.Clockwork.n);
-  d = styled('Clockwork'); d.me.field[0] = mon('small', { hidden: true, pos: 'def' }); d.finish(); assert.equal(d.foe.field[0].plus, STYLES.Clockwork.n, 'a set one winds up as well');
+  d = styled('Clockwork'); d.me.field[0] = mon('small', { hidden: true, pos: 'def' }); d.finish(); assert.equal(d.foe.field[0].notch, 1, 'a set one winds up as well');
 });
 test('Arcade: one extra life. Racer: fast for one turn. Band: once more. Western: heads or tails', () => {
   let d = styled(null, 'Arcade'); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('small'); d.attack(0, 0); assert.ok(d.foe.field[0]); assert.equal(d.foe.life, 6900); assert.equal(d.atk(1, d.foe.field[0]), 1800 + STYLES.Arcade.n); d.attack(1, 0); assert.equal(d.foe.field[0], null);
@@ -492,4 +492,20 @@ test('a duel that is lost stays lost, a ban lasts through the next turn, and who
 test('no deck of the game holds a card more than three times', async () => {
   const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync(new URL('../assets/monsters/index.json', import.meta.url)));
   for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= 3 || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero, four ingredients: a deck built round so few holds more of them */ }
+});
+
+test('Clockwork: three notches at most, all of them go into one blow, and fully wound it pierces', () => {
+  const { n, most } = STYLES.Clockwork, d = styled('Clockwork'), a = mon('small'), base = d.atk(0, a), turn = () => { const ev = d.finish(); d.finish(); return ev.filter((e) => e.e === 'wind'); }; d.me.field[0] = a;
+  assert.deepEqual([1, 2, 3, 4].map(() => turn()[0]?.n), [1, 2, 3, undefined]); assert.equal(a.notch, most); assert.equal(d.strike(0, a), base + most * n);
+  d.foe.field[1] = mon('small', { pos: 'def' }); const wall = d.power(1, d.foe.field[1]), life = d.foe.life, ev = d.attack(0, 1); assert.equal(d.foe.life, life - (base + most * n - wall), 'it pierces'); assert.deepEqual(ev.find((e) => e.e === 'unwind'), { e: 'unwind', p: 0, z: 0 });
+  assert.equal(d.atk(0, a), base); assert.equal(turn().length, 0, 'it has attacked'); assert.equal(turn()[0].n, 1, 'and winds up anew');
+  d.foe.field[1] = mon('small', { pos: 'def' }); const was = d.foe.life; d.attack(0, 1); assert.equal(d.foe.life, was, 'one notch does not pierce');
+});
+test('notches go with the monster, and a kept or shared duel holds them', () => {
+  const d = styled('Clockwork'); d.me.field[0] = mon('small', { notch: 2 }); d.me.field[1] = mon('small', { notch: 2 }); const c = inHand('boss'); d.me.hand = [c]; d.summon(c.id, { tributes: [0, 1] }); assert.ok(!d.me.field.find(Boolean).notch, 'nothing is carried over');
+  const [a, b] = [0, 1].map(() => { const x = styled('Clockwork'); x.me.field[0] = mon('small'); x.me.field[0].id = 5; x.me.back[4].id = 6; x.finish(); return x; }); assert.equal(a.check(), b.check()); b.foe.field[0].notch = 2; assert.notEqual(a.check(), b.check(), 'a friend whose table differs is noticed'); assert.equal(JSON.parse(JSON.stringify(a.side))[0].field[0].notch, 1);
+});
+test('the computer winds up while that is safe, takes a dear prey at once, and strikes when it is full', () => {
+  const at = (notch, foe) => { const d = styled('Clockwork'); d.minds = [reply, reply]; d.me.hand = []; d.me.field[0] = mon('mid', { notch }); d.foe.field[0] = foe; for (let i = 0; i < 9 && d.player === 0; i++) { const f = think(d); if (!f) return false; if (f().some((e) => e.e === 'battle')) return true; } return true; };
+  assert.equal(at(1, mon('small')), false); assert.equal(at(3, mon('small')), true); assert.equal(at(3, mon('small', { pos: 'def' })), true);
 });

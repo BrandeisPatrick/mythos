@@ -38,6 +38,6 @@ test('the computer fuses when nothing else gets through; two devices agree', () 
 test('made of one that has attacked it counts as having attacked, for the powers at the end of the turn', () => {
   for (const hit of [true, false]) {
     const d = duel(['Clockwork', 'Fish']), [f] = d.me.extra; d.minds = [reply, reply]; d.me.back[0] = { ...spell('way'), up: true }; d.me.field[0] = mon('five'); d.me.field[1] = mon('four'); if (hit) d.attack(1, null);
-    d.fuse(f.id, [0, 1]); assert.equal(d.me.field[0].slug, 'both'); d.finish(); assert.equal(d.foe.field[0].plus, hit ? 0 : STYLES.Clockwork.n);
+    d.fuse(f.id, [0, 1]); assert.equal(d.me.field[0].slug, 'both'); d.finish(); assert.equal(d.foe.field[0].notch ?? 0, hit ? 0 : 1);
   }
 });
