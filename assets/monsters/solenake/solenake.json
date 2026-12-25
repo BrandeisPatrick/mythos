@@ -1,0 +1,61 @@
+{
+  "slug": "solenake",
+  "name": "Solenake, Snake of the Winding",
+  "deck": "Tech",
+  "attribute": "THUNDER",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1300,
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Lift one bead and the others follow. Lift the last bead, and it turns out that you are the one who follows.",
+  "model": "solenake.glb",
+  "art": "solenake_art.png",
+  "tris": 21792,
+  "bones": 37,
+  "size": [
+    1.46,
+    1.75,
+    1.57
+  ],
+  "min": [
+    -0.69,
+    -0.81,
+    -0.01
+  ],
+  "max": [
+    0.77,
+    0.94,
+    1.56
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.9,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

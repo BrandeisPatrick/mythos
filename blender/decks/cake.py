@@ -304,7 +304,7 @@ def _open(rings):
 def border(R, size=.09, count=None, lift=0.):
     """A real piped shell border round a tier: one ring, its shells swell and taper. Paint with bordered()."""
     n = count or max(6, int(round(2 * np.pi * R / size)))
-    per, sides, v, f = 5, 8, [], []
+    per, sides, v, f = 5, 6, [], []
     for i in range(n * per):
         a, k = 2 * np.pi * i / (n * per), (i % per) / per
         r = size * .62 * (1 - .42 * k)
@@ -478,7 +478,7 @@ def almond(h=.16, w=.09):
 
 def doily(m, bone, at, R=.9, colour=LIGHT, pitch=0, n=16):
     """The ward of the family: a sheet of sugar lace, scalloped, see-through, with the light in its rim."""
-    seg, rows, v, f, col = n * 6, 15, [], [], []
+    seg, rows, v, f, col = n * 4, 12, [], [], []
     c0, c1 = rgb(colour), rgb('#fffaf4')
     for i in range(rows + 1):
         u = i / rows

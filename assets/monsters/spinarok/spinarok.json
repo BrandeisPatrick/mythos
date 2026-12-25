@@ -52,6 +52,10 @@
     "summon": {
       "seconds": 2.2,
       "loop": false
+    },
+    "defeat": {
+      "seconds": 1.533,
+      "loop": false
     }
   },
   "_warn": []

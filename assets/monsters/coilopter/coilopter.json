@@ -1,0 +1,61 @@
+{
+  "slug": "coilopter",
+  "name": "Coilopter, Beetle of the Turning Coil",
+  "deck": "Tech",
+  "attribute": "WIND",
+  "type": "Machine",
+  "accent": "#5fe4ff",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "The loaders use it to lift what no crane can grip. It has never dropped a crate, though it has declined to put some of them down.",
+  "model": "coilopter.glb",
+  "art": "coilopter_art.png",
+  "tris": 22632,
+  "bones": 37,
+  "size": [
+    1.66,
+    2.08,
+    1.33
+  ],
+  "min": [
+    -0.83,
+    -1.27,
+    -0.02
+  ],
+  "max": [
+    0.83,
+    0.8,
+    1.31
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.9,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

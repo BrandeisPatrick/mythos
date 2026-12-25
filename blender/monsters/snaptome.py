@@ -170,4 +170,4 @@ for i, n in enumerate(LV):
 m.move('summon', 66, K, feet(66), SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=24, yaw=30, pitch=4, zoom=1.0), ao_tint='#2c1a55', soft=1)
+    m.finish(card=dict(clip='idle', frame=30, yaw=30, pitch=26, zoom=1.0), ao_tint='#2c1a55', soft=1)
