@@ -14,6 +14,7 @@ import { createCards, THICK } from './cards.js';
 import { createSeals } from './seals.js';
 import { createVfx, element, tint, SURFACE } from './vfx.js';
 import { quicken } from './life.js';
+import { surface, surfaceKey, work, gleams, loadDetail } from './surface.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
@@ -32,7 +33,6 @@ const spot = (p, z, back = false) => V((p ? 2 - z : z - 2) * PITCH, 0, (back ? B
 
 // ------------------------------------------------------------ monsters
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map();
-const LOOK = { skin: [0.52, 0], bone: [0.42, 0], cloth: [0.82, 0], metal: [0.27, 0.92], gem: [0.1, 0.15], hair: [0.42, 0], face: [0.5, 0] }; // roughness, metalness
 function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
@@ -75,16 +75,8 @@ async function shrink(g, card) {
 const NOISE = `float h3(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
-// Drawn like an animated film: light falls in a clear step, not in a slow grey fade; shadows keep their colour; a bright edge towards the light; a fine line of ink outside.
-const LIGHTS = THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = mix(smoothstep(.04, .3, dotNL) * (.74 + .26 * dotNL), dotNL, uSoft) * directLight.color;');
+// Drawn like an animated film: light falls in a clear step, not in a slow grey fade; shadows keep their colour; a bright edge towards the light (surface.js); a fine line of ink outside.
 const tone = { uKey: { value: new THREE.Color('#fff') }, uShade: { value: new THREE.Color('#556') } }; // light and shadow of the ground, set in setGround
-const FILM = (metal) => `{ vec3 n = normalize(normal), eye = normalize(vViewPosition), paint = diffuseColor.rgb; paint *= mix(1., .74, smoothstep(.45, .95, dot(paint, vec3(.3, .59, .11)))); // white cloth keeps its folds
-       float side = 1. - clamp(dot(eye, n), 0., 1.), high = smoothstep(-.1, .55, vAt.y / uTall);
-      float d = dot(n, normalize(vec3(-.5, .62, .6))), step1 = smoothstep(.02, .2, d), step2 = smoothstep(.55, .95, d);
-      vec3 shade = uShade * mix(vec3(1.), paint / max(max(paint.r, max(paint.g, paint.b)), .05), .35), film = paint * mix(shade, uKey, step1 * (.86 + .14 * step2)) * (.72 + .28 * high);
-      vec3 shine = min(reflectedLight.directSpecular * .5 + reflectedLight.indirectSpecular * .55, vec3(.8));
-      outgoingLight = ${metal ? 'mix(outgoingLight * (.55 + .5 * step1), paint * mix(shade, uKey * 1.25, step1), .45)' : 'film + shine + totalEmissiveRadiance'};
-      float rim = smoothstep(.66, .8, side) * smoothstep(-.1, .5, n.y * .7 + n.x * .5); outgoingLight += (paint * .8 + .12) * uKey * rim * .55; }`;
 const pixel = { value: new THREE.Vector2() }; // the width of the ink line, in clip space
 function ink(o, u) {
   const src = o.material, line = new THREE.SkinnedMesh(o.geometry, new THREE.MeshBasicMaterial({ map: src.map, vertexColors: src.vertexColors, color: new THREE.Color('#3a2c40').multiplyScalar(0.55), side: THREE.BackSide, polygonOffsetFactor: 1.5, polygonOffsetUnits: 6 })); // set back for the far body: its fins and wings lie less exactly, and the ink would shine through; cloaks are kept exact (tools/web.mjs)
@@ -113,7 +105,7 @@ function shade(u) {
 // Whoever stands before the fighters fades away, point by point, and comes back the same way: uFade runs from 0 (there) to 1 (away).
 const THIN = 'if (uFade > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uFade) discard;';
 const time = { value: 0 }; // the scene's clock, for the energy that runs over the bodies
-function dress(o, u, el, dark) {
+function dress(o, u, el, dark, slug) {
   const src = o.material, [kind] = src.name.split(':'), colors = !!o.geometry.attributes.color;
   if (kind === 'fx') {
     o.material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
@@ -130,36 +122,33 @@ function dress(o, u, el, dark) {
   }
   if (kind === 'glow') { o.material = new THREE.MeshBasicMaterial({ vertexColors: colors, map: src.map }); o.material.color.setScalar(1.7); }
   else {
-    const [rough, metal] = LOOK[kind] ?? [0.6, 0];
-    o.material = new THREE.MeshStandardMaterial({ vertexColors: colors, map: src.map, normalMap: src.normalMap, roughness: rough, metalness: metal, side: THREE.DoubleSide });
+    o.material = surface(kind, src, o.geometry, { slug, small });
     if (src.map) src.map.anisotropy = 8;
     o.castShadow = o.receiveShadow = true; o.customDepthMaterial = dark;
   }
   // The element on the body itself: its pattern sticks to the skin (positions at rest, in metres).
   const live = !calm && kind !== 'glow' && kind !== 'face', q = o.skeleton?.boneInverses[0]?.elements, fit = { value: (q ? Math.hypot(q[0], q[1], q[2]) : 1) * u.uSize.value };
   o.material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u, { uFit: fit, uTime: time, ...tone, uSoft: { value: 0.6 } });
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', `uniform float uSoft; uniform vec3 uKey, uShade;\n${LIGHTS}`);
+    Object.assign(s.uniforms, u, { uFit: fit, uTime: time }); if (kind !== 'glow') work(s, o.material, tone);
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uFit;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBody = position * uFit; vAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt, vBody; uniform float uGone, uFlash, uTall, uTime, uPower, uFade; uniform vec3 uGlow, uHue;\n${NOISE}\nvoid main() { ${THIN}
       float ash = uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3);
       if (ash > 0.) discard;`)
       .replace('#include <opaque_fragment>', `
-      ${kind === 'glow' ? '' : FILM(kind === 'metal' || kind === 'gem')}
-      ${kind === 'glow' ? '' : 'float rim = pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 3.); outgoingLight += uGlow * rim * .16;'}
-      ${kind === 'glow' ? '' : `float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (lit > .6) outgoingLight *= (.6 + ${kind === 'metal' || kind === 'gem' ? '.75' : '.32'} * (1. - exp(-(lit - .6) * 1.5))) / lit; // pale bodies keep their shape`}
+      ${kind === 'glow' ? '' : 'float rim = pow(1. - clamp(dot(normalize(vViewPosition), nonPerturbedNormal), 0., 1.), 3.); outgoingLight += uGlow * rim * .16;'}
+      ${kind === 'glow' ? '' : `float lit = max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)); if (lit > .6) outgoingLight *= (.6 + ${gleams(kind) ? '.75' : '.32'} * (1. - exp(-(lit - .6) * 1.5))) / lit; // pale bodies keep their shape`}
       ${live ? SURFACE[el] : ''}
       outgoingLight = mix(outgoingLight, vec3(1.6), uFlash);
       if (uGone > 0.) outgoingLight += uGlow * 5. * smoothstep(-.09, 0., ash);
       #include <opaque_fragment>`);
   };
-  o.material.customProgramCacheKey = () => `m${kind === 'glow'}${live ? el : ''}`;
+  o.material.customProgramCacheKey = () => `m${kind === 'glow' ? 'glow' : surfaceKey(o.material)}${live ? el : ''}`;
 }
 async function raise(card) {
   const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = scaleOf(card);
   const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k } }, el = element(card);
   const parts = [], lines = []; body.traverse((o) => { if (o.isMesh) parts.push(o); });
-  const dark = shade(u); const which = { far: false }, worn = parts.some((o) => o.material.name?.startsWith('cloth')); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = which.far && !worn; })(l.onBeforeRender); lines.push(l); } }
+  const dark = shade(u); const which = { far: false }, worn = parts.some((o) => o.material.name?.startsWith('cloth')); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark, card.slug); pickBody(o, which); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) { const l = ink(o, u); pickBody(l, which); l.onBeforeRender = ((set) => () => { set?.(); l.material.polygonOffset = which.far && !worn; })(l.onBeforeRender); lines.push(l); } }
   body.scale.setScalar(k); root.add(body);
   const mixer = new THREE.AnimationMixer(body), ward = gltf.ward ??= guarded(gltf, card), clips = Object.fromEntries([...gltf.animations, ...(ward ? [ward] : [])].map((c) => [c.name, mixer.clipAction(c)]));
   const m = { root, mixer, clips, card, lines, which, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k, bend: null };
@@ -216,12 +205,12 @@ function play(m, name, fade = 0.15) {
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  canvas.addEventListener('webglcontextrestored', () => { for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); for (const p of grounds.values()) p.then((g) => { g.env.dispose(); g.env = glimmer(g.sky); if (g === ground) scene.environment = g.env.texture; }).catch(() => {}); });
+  canvas.addEventListener('webglcontextrestored', () => { loadDetail(renderer, small, true); for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); for (const p of grounds.values()) p.then((g) => { g.env.dispose(); g.env = glimmer(g.sky); if (g === ground) scene.environment = g.env.texture; }).catch(() => {}); });
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 60 });
-  scene.add(sun, sun.target, fill, blaze, lamp, lamp.target);
+  scene.add(sun, sun.target, fill, blaze, lamp, lamp.target); loadDetail(renderer, small);
   const dark = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.55 }));
   dark.position.y = 0.012; dark.receiveShadow = true; dark.renderOrder = 1; scene.add(dark);
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 })); // a phone's dots are too small to tell two samples from four
@@ -867,7 +856,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
     time.value = clock;
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
-      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.12, medium: 0.16, ace: 0.28 }[m.rank] * (fine ? 0.5 : 1); m.u.uPower.value += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
+      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.u.uPower.value += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
       if (m.root.visible && !s.away) vfx.aura(m, dt, m.u.uPower.value);
     }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.o.gold.opacity = 0.75 + 0.25 * a; x.top.shine(0.35 * x.o.halo.opacity); }
