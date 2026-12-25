@@ -6,17 +6,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from decks.dragon import *
 
 E = ICE
-m = Knight('glacendra', 'Glacendra, Rider of the Long Winter', H=3.0, build='f', deck='Dragon', role='fusion', attribute='WATER', type='Dragon', level=8, atk=3000, defense=2600, accent='#8fe8ff', range='melee', reach=4.0,
+m = Knight('glacendra', 'Glacendra, Rider of the Long Winter', H=3.9, build='f', deck='Dragon', role='fusion', attribute='WATER', type='Dragon', level=8, atk=3000, defense=2600, accent='#8fe8ff', range='melee', reach=4.4,
            lore='On the last night of the year the archer went out to the wyvern, and in the morning one set of tracks led back. It has four feet and the stride of someone who is no longer in a hurry.')
 U, P = m.U, m.P
 human.Form.__init__.__defaults__ = (76, 44)
 m.hands(left=150, right=150)
-SK = m.axes(15)
 HZ, HY = P['hips'][2], P['hips'][1]
 
 # ---------------------------------------------------------------- the dragon below: bones
-SP = np.array([(0, 4.35, .55), (0, 3.65, .48), (0, 2.95, .66), (0, 2.35, 1.00), (0, 1.80, 1.30), (0, 1.15, 1.40), (0, .55, 1.36), (0, .08, 1.40), (0, HY - .03, 1.72)])
-SR = np.array([(.03, .03), (.085, .08), (.13, .125), (.20, .20), (.33, .35), (.37, .41), (.41, .47), (.40, .44), (.29, .24)])
+SP = np.array([(0, 4.35, .55), (0, 3.65, .48), (0, 2.95, .66), (0, 2.35, 1.00), (0, 1.80, 1.30), (0, 1.15, 1.40), (0, .52, 1.40), (0, .02, 1.62), (0, HY + .02, HZ - .05), (0, HY, HZ + .62 * U)])
+SR = np.array([(.03, .03), (.085, .08), (.13, .125), (.20, .20), (.33, .35), (.37, .41), (.42, .48), (.43, .46), (.44, .38), (.375, .30)])
 m.bone('croup', SP[5], SP[4], 'hips')
 TAIL = m.chain('tail', SP[4::-1], 'croup')
 m.bone('withers', SP[6], SP[7], 'hips')
@@ -31,17 +30,19 @@ for n, b in list(m.bones.items()):
 
 
 def frost(t, c):
-    y = (c.v * .5) % 1
-    w = (.155 - .10 * y) * 2.4 * sm(c.s, .02, .12) * sm(c.s, .93, .84)
+    """The broad field of ice down the back; it runs on up her spine."""
+    y = (c.v * .5) % 1; k = (c.k == 0)
+    w = (.92 - .34 * y) * sm(c.s, .0, .08)
     e = (w - c.aa) * c.r
-    t.shade(.8, t.band(e, .0, .030, .006) * (c.k == 0) * (w > .02), '#2a0430')
-    p = t.soft(e - .008, .006) * (c.k == 0)
+    t.paint(t.ramp(c.s, [(0, E['k3']), (.2, E['k1'])]), sm(c.s + .03 * cos(c.aa * 5), .22, .14) * k)
+    t.shade(.8, t.band(e, .0, .030, .006) * k, '#2a0430')
+    p = t.soft(e - .008, .006) * k
     t.paint(t.ramp(y, [(0, E['k3']), (.35, E['k2']), (1, E['k1'])]), p).raise_(.018, p * (1 - y))
-    sign(t, (.44, .18, 1.36), (1, -.12, .22), size=.38, col=E['k3'], edge=E['deep'])
+    sign(t, (.44, .18, 1.46), (1, -.12, .22), size=.38, col=E['k3'], edge=E['deep'])
 
 
 ft = dict(r=.085, L=.30, claw_l=.20, cl=(E['deep'], E['k1'], E['k3']))
-beast(m, SP, SR, [*TAIL[::-1], 'croup', 'croup', 'withers', 'hips'],
+beast(m, SP, SR, [*TAIL[::-1], 'croup', 'croup', 'withers', 'hips', 'hips'],
       [dict(name='h', pts=HL, r=[(.24, .30), (.22, .29), (.145, .165), (.12, .145), (.082, .088), (.086, .086)], foot=dict(ft, yaw=8), n=(1, -.3, .2)),
        dict(name='f', pts=FL_, r=[(.22, .26), (.19, .23), (.135, .145), (.115, .125), (.085, .088), (.088, .088)], foot=dict(ft, yaw=8), n=(1, -.3, .2))],
       lambda sk: hide(sk, E, glove=(E['deep'], .50), over=frost), tris=15000, extra=[ball((.20, .30, .22), 16, 10).move(q * .28, .66, 1.60) for q in (1, -1)])
@@ -57,43 +58,26 @@ for a, L in ((-34, .62), (0, .86), (34, .62)):
     m.add(g.use('bone').surface('smooth').brush(fan), TAIL[-1])
 
 # ---------------------------------------------------------------- the warrior above
-m.shell(lambda c: lo(c.headless, 140.6 - c.z, c.z - 88), .010, C2, None, mat='skin', relax=1, art=mail(SK, E, front=(E['k0'], E['k2'], E['k3'])))
+WHITE = (E['k0'], E['k1'], '#d4eef8', '#ffffff')
 
 
 def breast(t, k):
+    """White plate; the belly plates of the dragon climb to her collar, its keel runs up her spine into the horns; one heart of ice between them."""
     x, y, z = t.wx, t.wy, t.wz
-    zc = P['chest'][2]; v = (z - zc) / U
-    w = (.10 + .26 * sm(v, -.6, .9)) * U
+    zc = P['chest'][2]; v = (z - zc) / U; ax = np.abs(x)
     fr_ = (t.n[:, 1] < .1)
-    pm = t.soft(w - np.abs(x), .005) * fr_
-    t.shade(.8, t.band(w - np.abs(x), -.004, .026, .005) * fr_, INK)
-    q = (v * 2.2 + np.abs(x) / U * 1.5) % 1
-    t.paint(t.ramp(q, [(0, E['k1']), (.2, E['k2']), (1, E['k3'])]), pm).raise_(.010, pm * q)
-    sign(t, (0, y.max(), zc + .42 * U), (0, 1, .1), size=.95 * U, col=E['k3'], edge=E['deep'], mirror=False)
+    w = (.30 + .16 * sm(v, -.6, .9)) * U
+    pm = t.soft(w - ax, .005)
+    t.shade(.8, t.band(w - ax, -.004, .030, .005), E['deep'])
+    q = (v * 1.9 + ax / U * (1.2 * fr_ - 1.1 * (1 - fr_))) % 1
+    t.paint(t.ramp(q, [(0, C0), (.2, C2), (1, C3)]), pm * fr_).paint(t.ramp(q, [(0, E['k0']), (.3, E['k1']), (1, E['k2'])]), pm * (1 - fr_)).raise_(.012, pm * q)
+    d = np.hypot(x / (.17 * U), (v - .42) * U / (.23 * U))
+    t.paint(E['deep'], sm(d, 1.25, 1.12) * fr_).paint(t.ramp(d, [(0, '#ffffff'), (.5, E['eye']), (1, '#3fb0e8')]), sm(d, 1.0, .92) * fr_).raise_(.012, sm(d, 1.0, .5) * fr_)
 
 
-bust = lambda c: 131.5 - c.z - .15 * np.maximum(c.ax - 8.0, 0) ** 1.35
-m.shell(lambda c: lo(c.z - 109.5 + .5 * np.maximum(9 - c.ax, 0) * (c.y < 0), bust(c), c.trunk + 1), .042, C2, E['k2'], mat='bone', relax=14, trim_r=.012, art=lacquer(E, over=breast))
-m.shell(lambda c: lo((c.fo - .16) * 24, (1.02 - c.fo) * 24, c.arm), .036, C2, E['k2'], mat='bone', lift=lambda c: .07 * smoothstep(c.fo, .55, .16), art=lacquer(E, lo_=P['wrist'][2], hi_=P['elbow'][2]))
-gaunt = lacquer(E, cols=(E['deep'], C0, C1, C2))
-m.shell(lambda c: lo(c.hand + 1.5, 60), .018, C0, None, mat='skin', relax=1, art=gaunt)
-m.gorget((C0, C2), 1, E['k2'], point=2.6)
-for q in (1, -1):
-    dome(m, q, E, .56, 3)
-dragon_helm(m, E, [([(.20, -.06, .44), (.28, .20, .86), (.34, .62, 1.28), (.42, 1.22, 1.56)], .100), ([(.34, .02, .30), (.58, .26, .54), (.80, .64, .74), (.98, 1.10, .80)], .078), ([(.40, .10, .06), (.64, .32, .08), (.82, .62, .04), (.94, .96, -.06)], .058)])
-
-
-def apron(t):                                                                                # where she becomes the dragon: great scales, one over the other
-    a = np.arctan2(t.wx, -(t.wy - HY)); v = (HZ + .35 * U - t.wz) / (.30 * U)
-    r, rim, n = tiles(t, a / (2 * pi) * 14, -v * 1.6, 7)
-    k = sm(v, 0, 4.6)
-    t.paint(t.ramp(k, [(0, C1), (.5, C2), (1, C3)])).shade(.6, rim, '#3a0424').light(.3, sm(r, .55, .95), '#ff9c84').raise_(.011, r)
-
-
-m.skirt(100, 1.45, .62, gap=0, pleats=8, deep=.03, col=(C1, C2), trim=E['k2'], inside=C0, line=False, off=.07, nb=8, seg=72, hem=lambda a: 1 + .16 * cos(a * 8) + .10 * cos(a))
-[g for g in m.parts if g.mat == 'cloth'][-1].use('skin').surface('smooth').brush(apron)
-m._sk = []                                                                                   # no legs below: the skirt stays where it is
-at = m.belt(101.0, .11, .06, C0, trim=E['k2'], thick=.03)
+armour(m, dict(E), trim=C2, mail_n=15, legs=False, shoulders=.54, layers=2, cols=WHITE, over=breast)
+dragon_helm(m, E, [([(.20, -.06, .44), (.28, .20, .80), (.36, .66, 1.10), (.46, 1.26, 1.20)], .100), ([(.34, .02, .30), (.58, .26, .48), (.80, .66, .58), (.96, 1.12, .52)], .078), ([(.40, .10, .06), (.64, .32, .08), (.82, .62, .04), (.94, .96, -.06)], .058)], cols=(E['k0'], E['k1'], '#d4eef8', '#ffffff'))
+at = m.belt(103.5, .13, .10, C1, trim=E['k3'], thick=.04)
 m.jewel(at, .10, E['k1'], E['k3'], 0, 1.2, 'hips')
 
 # ---------------------------------------------------------------- the glaive: the bow of ice horns, straightened
@@ -126,7 +110,7 @@ for s_, L_ in ((1, 1.0), (-1, .42)):
     Pb = np.array([bp(s_ * (2.95 + 2.75 * L_ * k), .10 - .34 * k ** 2) for k in q]) if s_ > 0 else np.array([bp(-3.4 - 1.3 * k, 0) for k in q])
     wd = (.10 + .34 * np.sin(pi * np.minimum(q * .92 + .08, 1)) ** .8) * U * (1 if s_ > 0 else .45)
     g = sweep(Pb, PN, np.maximum(wd * (1 - q ** 6), .004), .055 * U * (1 - .7 * q), 0, 12)
-    m.add(g.use('bone').surface('smooth').brush(blade_), 'hand.R')
+    m.add((g.paint(E['k2']).use('glow:' + E['k2']) if s_ > 0 else g.use('bone')).surface('smooth').brush(blade_), 'hand.R')
 for f0, l_ in ((1, .95), (-1, .6)):                                                          # two horns at the root of the blade
     m.add(curve_horn([bp(2.85, 0), bp(3.1, f0 * .28), bp(3.45, f0 * .48), bp(3.4 + l_, f0 * .52)], .085 * U, 10, 5).brush(horn((E['k0'], E['k1'], E['k3']), 5)), 'hand.R')
 m.add(ball(.12 * U, 16, 10).move(*bp(2.9, 0)).paint(E['k1']).use('gem'), 'hand.R')
@@ -151,13 +135,14 @@ def pose(hips=(0, 0, 0), rot=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), neck=(
         l_ = left or ((1.25, -.70, -1.35), (.2, -.9, .3), (-1, .1, -.2))
         m.hold(p, 1, D + A(*l_[0]) * U, l_[1], l_[2], (.9, .6, -.5))
     a, f, s = wings
-    for k, v in {**both('warm', 0, a, s), **both('wfore', 0, f, 0), **both('whand', 0, f * .8, 0), **both('wf1b', 0, a * .2, 0), **both('wf2b', 0, a * .22, 0), **both('wf3b', 0, a * .24, 0)}.items():
+    a = a * (.3 if a < 0 else 1.7)
+    for k, v in {**both('warm', 0, a - 30, s - 3), **both('wfore', 0, f, 0), **both('whand', 0, f * .8, 0), **both('wf1b', 0, a * .2, 0), **both('wf2b', 0, a * .22, 0), **both('wf3b', 0, a * .24, 0)}.items():
         p[k] = v['rot']
     p['shout'] = dict(scale=.001)
     return p
 
 
-READY = pose(spine=(-2, 0, -4), chest=(-2, 0, -6), head=(4, 0, 6))
+READY = pose(spine=(7, 0, -4), chest=(6, 0, -8), neck=(-4, 0, 2), head=(-6, 0, 8), at=(-1.15, -.85, -.10), al=(.24, -.42, .88))
 m.stance(READY)
 FT = {k: {} for k in (*hind, *front_)}
 SOFT = [dict(bones=TAIL, w=.34, gain=.8, amp=2.4, axis=(0, 0, 1), most=30)]
@@ -184,7 +169,7 @@ AFT = pose(hips=(0, -.58, -.18), rot=(7, 0, 0), spine=(8, 0, 14), chest=(10, 0, 
 fh = {front_[0]: {8: (0, 0, 0), 18: (.0, -.35, .95, -35), 26: (0, -.55, .85, -30), 33: (0, -1.05, 0), 52: (0, -1.05, 0), 62: (0, -.4, .22, 10)},
       front_[1]: {6: (0, 0, 0), 16: (.0, -.30, .80, -35), 26: (0, -.45, .70, -30), 35: (0, -.80, 0), 56: (0, -.80, 0), 66: (0, -.3, .20, 10)}, hind[0]: {}, hind[1]: {}}
 K = {}
-show(K, 'fx_cut', (HIT - 4, .75, off((0, -1.6, 1.75)), (0, 14, -58)), (HIT - 1, 1.0, off((0, -1.75, 1.6)), (0, 10, -14)), (HIT + 2, 1.04, off((0, -1.8, 1.55)), (0, 8, 18)), (HIT + 7, (1.08, 1.08, .3), off((0, -1.8, 1.5)), (0, 6, 30)))
+show(K, 'fx_cut', (HIT - 4, .75, off((0, -1.7, 2.2)), (0, 14, -58)), (HIT - 1, 1.0, off((0, -1.9, 2.0)), (0, 10, -14)), (HIT + 2, 1.04, off((0, -1.95, 1.9)), (0, 8, 18)), (HIT + 7, (1.08, 1.08, .3), off((0, -1.95, 1.85)), (0, 6, 30)))
 for i, n in enumerate(('fx_ice', 'fx_ice2', 'fx_ice3')):
     p = [(0, -4.6, 0), (1.5, -4.0, 0), (-1.5, -4.2, 0)][i]; h = HIT - 1 + 2 * i
     show(K, n, (h, (.7, .1, .7), off(p)), (h + 5, 1.08, off(p)), (h + 8, 1, off(p)), (h + 18, 1, off(p)), (h + 25, (1, .02, 1), off(p)))
@@ -213,4 +198,4 @@ go('summon', SUM, {0: UPW, 9: DNW, 17: UPW, 24: DNW, 30: LAND, 44: SHOW, 56: SHO
 
 slim(m)
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=22, yaw=38, pitch=4, zoom=1.22, shift=(0, 0)), ao_tint='#3a1030')
+    m.finish(card=dict(clip='attack', frame=22, yaw=38, pitch=4, zoom=1.15, shift=(0, 0)), ao_tint='#3a1030')

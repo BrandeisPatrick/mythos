@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Duel, buildDeck, think, RULES } from './rules.js';
-import { all as playing, old } from './cast.js';
+import { all as playing, old, guests } from './cast.js';
 import { EFFECTS, DO, effectText, effectSign } from './effects.js';
 
-const all = [...playing, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
+const all = [...playing, ...guests, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
 const plain = [{ slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'weak', level: 4, atk: 1000, defense: 900 }, { slug: 'boss', level: 8, atk: 2900, defense: 2300 }], cards = [...plain, ...all];
 let n = 5000;
 const mon = (slug, o = {}) => ({ id: ++n, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, ...o }), hand = (slug) => ({ id: ++n, type: 'monster', slug }), card = (kind, o = {}) => ({ id: ++n, type: 'spell', kind, ...o });
@@ -15,7 +15,7 @@ const kinds = (l) => l.map((e) => e.e);
 test('every effect belongs to a monster that exists, has a deed, a sentence and a sign', () => {
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
-    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main', ['card', 'life', 'give', 'rest', 'rune'].includes(f.cost), slug);
+    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may cost life
     assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-zK]\.$/); assert.ok(effectSign(slug).line, slug);
     assert.doesNotMatch(effectText(slug) + effectSign(slug).line, /undefined|NaN/);
   }
