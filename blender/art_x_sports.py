@@ -41,7 +41,7 @@ def way_sports():
 
 @art
 def sign_sports():
-    """Call the Champion: the players' tunnel stands open, all light; the small shuttlecock makes way, and the great gun rolls out with its shot already burning."""
+    """Call the Champion: the players' tunnel stands open, all light; the small drill makes way, and the great gun rolls out with its shot already burning."""
     place('sports', sky=.25, dark=.42, at=(0, 7, 0), keep=('floor', 'land')); GRADE.update(vignette=.44, bloom=.3)
     arch = lambda r, w: [(.45 + w * math.cos(t), 0, 1.9 + r * math.sin(t)) for t in np.linspace(0, math.pi, 25)]
     V = [(x, 5.2, z) for x, _, z in [(.45 + 2.1, 0, -.1)] + arch(1.85, 2.1) + [(.45 - 2.1, 0, -.1)]]
@@ -49,7 +49,7 @@ def sign_sports():
     for k, w, c, p in ((2.28, .16, '#ff6a18', .8), (2.56, .05, '#ffe0b0', 1.6)):
         tube([(.45 + k, 5.0, -.1)] + [(x, 5.0, z) for x, _, z in arch(k - .25, k)] + [(.45 - k, 5.0, -.1)], w, shine(c, p), 10)
     hero('blitzhorn', 'attack', .85, at=(.62, 1.5, 0), face=-30, size=1.02, glow=.42)
-    hero('volanta', 'idle', .5, at=(-1.30, -.35, -.18), face=62, size=.40, glow=.3)
+    hero('volanta', 'idle', .5, at=(-1.16, -.35, -.10), face=62, size=.34, glow=.3)
     camera((-.25, -4.7, .85), (.1, 0, 1.40), lens=33, focus=(.2, .2, 1.3), f=6, roll=-4); frame(.05)
     for i, x in enumerate((-1.3, 2.6)): sweep([(.45 + (x - .45) * .5, 4.8, 1.5), (x, 2.5, .8), (.45 + (x - .45) * 1.7, .2, .05)], [.3, .7, 1.1], '#ffc890', .7, seed=i + 2)
     lamp('AREA', (.45, 4.6, 2.6), '#ffd0a0', 16, to=(.3, 0, 1.0), size=3)

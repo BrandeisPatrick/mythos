@@ -334,3 +334,17 @@ def canopy(rows, frames, warm=True, bone='ship', a=.006, b=.012):
         t.paint(t.ramp(np.clip((t.wy - y0) / (y1 - y0), 0, 1), c))
         t.paint('#0a0e16', np.maximum.reduce([t.soft(.011 - np.abs(t.wy - q)) for q in frames] + [bevels(t) ** 2]))
     return keel(rows, a=a, b=b, soft=.01).use(WARM if warm else HOT), glass
+
+
+def worn(t):
+    """The worn edge of a slab."""
+    return np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .8
+
+
+def glowline(m, pts, r, c='#d8eeff', soft_=2.6, n=60, bone='ship'):
+    """A line of light: a hot core and a soft coat."""
+    P = way3(pts, n) if len(pts) > 2 else np.asarray(pts, float)
+    m.add(tube(P, r, 8, 1).use(HOT).paint(c), bone)
+    for k, a in ((soft_ * .8, .22), (soft_ * 1.4, .08)):
+        g = tube(P, r * k, 8, 1).use('fx').paint(ICE); g.col[:, 3] = a
+        m.add(g, bone)

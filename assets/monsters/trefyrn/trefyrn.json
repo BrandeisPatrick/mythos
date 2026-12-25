@@ -1,6 +1,6 @@
 {
   "slug": "trefyrn",
-  "name": "Trefyrn, Trefoil Wyrm",
+  "name": "Trefyrn, Scythe Knot",
   "deck": "Topology",
   "accent": "#3dffc0",
   "type": "Dragon",
@@ -10,25 +10,25 @@
   "defense": 1900,
   "range": "melee",
   "reach": 3.6,
-  "lore": "Three lobes, three crossings, one dragon. Sailors, kings and blades have tried to undo it; all of them had to pull.",
+  "lore": "Everybody who tried to untie this knot pulled at a loop, and every loop is a scythe.",
   "model": "trefyrn.glb",
   "art": "trefyrn_art.png",
-  "tris": 36228,
-  "bones": 59,
+  "tris": 39020,
+  "bones": 57,
   "size": [
-    3.6,
-    3.24,
-    2.98
+    4.61,
+    3.35,
+    3.47
   ],
   "min": [
-    -2.05,
-    -1.44,
-    0.32
+    -2.6,
+    -2.01,
+    0.37
   ],
   "max": [
-    1.55,
-    1.8,
-    3.3
+    2.02,
+    1.34,
+    3.84
   ],
   "clips": {
     "idle": {
