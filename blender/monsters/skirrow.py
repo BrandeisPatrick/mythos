@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from decks.trooper_machines import *
 from human import spline as _sp
 
-m = Machine('skirrow', 'Skirrow, Needle of the First Line', '03', tall=1.6, role='small', attribute='WIND', level=3, atk=1500, defense=1200, range='ranged',
+m = Machine('skirrow', 'Skirrow, Needle of the First Line', '03', tall=1.6, role='small', level=3, atk=1500, defense=1200, range='ranged',
             lore='It goes ahead of the line by a day and sends back one word at a time. So far the word has always been "come".')
 m.hull(.72)
 
