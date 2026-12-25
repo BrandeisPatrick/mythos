@@ -8,7 +8,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Magician
   morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', kaleida: 'main return 0 rune 2', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1', arcanthe: 'come draw 2',
   // Fish
-  razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double', tidewrath: 'come return',
+  serrath: 'stand double', shagrune: 'flip tire', gobrilith: 'hurt drop', malleor: 'stand pierce', threscia: 'come return', carcharion: 'win grow 300', rhincora: 'stand aura 200', megalorn: 'main kill 2400 life 800', tidewrath: 'come return',
   // Tech
   voltlynx: 'come burn 500', apix: 'come draw 1', arachnode: 'main row 1 rest', kaizuro: 'stand pierce', nullblade: 'hurt drop', ignis07: 'main grow 1500 give', tyrannode: 'stand dread 200', ronix: 'come tire', bulwarq: 'flip burn 800', falkrin: 'stand double', omnistar: 'come row 1',
   // Sports
@@ -29,6 +29,14 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   tickit: 'fall draw 1', sprocket: 'hurt draw 1', gyrelle: 'flip return', pistonne: 'stand pierce', zeppelord: 'main row 1 rest', boilerheart: 'main grow 800 life 800', fusilex: 'come burn 400', pendulux: 'flip tire', carillette: 'stand double', chronomarch: 'come tire',
   // Arcade
   joystrix: 'come draw 1', glitchara: 'main drop 0 life 800', blockard: 'fall call 1700', vectorion: 'main burn 800 rest', hiscorion: 'come kill 2400', parryx: 'win draw 1', galaxira: 'come row 1', cabinox: 'flip burn 800', tiltaron: 'stand double', ultimax: 'come burn 800',
+  // Pixel
+  gelbit: 'flip draw 1', pinxel: 'hurt burn 300', rotorix: 'come tire', lupixel: 'stand double', tesserax: 'main drop 0 life 800', voxalier: 'stand hard', cubolossus: 'stand pierce', draxelor: 'main row 1 rest',
+  // Starship
+  vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
+  // Bird
+  tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
+  // Made way for the sharks: only the tests still play them (tools/rest.txt), as with Arcade above
+  razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
 
 const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins' };

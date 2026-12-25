@@ -7,7 +7,7 @@ from garden import *
 
 m = Monster('saguardian', 'Saguardian, Sentry of the Dry Wall', deck='Garden', role='small', attribute='EARTH', type='Plant', level=3, atk=1400, defense=2000, accent='#ff5a4a',
             range='melee', reach=3.4, lore='The wall fell a hundred years ago and nobody told him. He drinks once a year, salutes the empty road every evening, and has never let anything through.')
-A = rig(m, hip=.40, waist=.58, chest=.98, neck=1.12, head=1.22, top=1.6, sh=.30, armz=.86, elbow=(.60, 0, .82), hand=(.67, -.02, 1.12), fist=(.68, -.02, 1.30), leg=.17, knee=.26, ankle=.10, foot=.18)
+A = rig(m, hip=.40, waist=.58, chest=.90, neck=.98, head=1.07, top=1.6, sh=.30, armz=.86, elbow=(.60, 0, .82), hand=(.67, -.02, 1.12), fist=(.68, -.02, 1.30), leg=.17, knee=.26, ankle=.10, foot=.18)
 N, NA = 14, 9
 
 
@@ -70,7 +70,7 @@ def face(t):
 
 
 col.paint('#ffffff').surface('smooth')
-m.add(col.brush(cactus(N, .315, 1.3, face=face)), bones=['hips', 'chest', 'neck', 'head'], power=4)
+m.add(col.brush(cactus(N, .315, 1.3, face=face)), bones=['hips', 'chest', 'neck', 'head'], power=40)
 eyes(m, Skin(col), EX, EZ, EW, EH, slant=16, lift=.012)
 
 # ---- the arms: out, a turn, up; and the legs, two short stumps on roots
@@ -161,4 +161,4 @@ A.play('summon', 60, {0: bud, 7: bud | {'*root': .52}, 22: bud | {'*root': 1.05,
                       42: {'*root': 1.0, 'chest': (-4, 0, 0), 'head': (-5, 0, 0), 'hand.L': (.60, -.08, 1.19), 'hand.R': (-.62, -.06, 1.19), '%fa': (-.15, 0, 0), '%fb': (-.1, 0, 0), '%fc': (-.1, 0, 0)}, 60: {'*root': 1.}}, fxkeys=K)
 
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='attack', frame=17, yaw=24, pitch=0, zoom=1.55), ao_tint='#1d4a2a', ao=.45)
+    m.finish(soft=0, card=dict(clip='summon', frame=42, yaw=22, pitch=2, zoom=1.18), ao_tint='#1d4a2a', ao=.45)
