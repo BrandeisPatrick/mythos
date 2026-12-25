@@ -20,7 +20,7 @@ def body(y):
     w, s, z, b = ww(y), zs(y), zc(y), c.arch(y, zb(y), (.07, .07))
     b = min(b, s - .07)
     m = b + (s - b) * .5
-    return [(w - .11, b + .02), (w - .01, b), (w + .01, m), (w - .03, s - .05), (w - .18, s + .008), (w * .56, z - .012), (w * .40, z + .012), (0, z + .016)]
+    return [(w - .11, b + .02), (w - .01, b), (w + .01, m), (w - .03, max(s - .05, b + (s - b) * .80)), (w - .18, s + .008), (w * .56, z - .012), (w * .40, z + .012), (0, z + .016)]
 
 
 B = c.shell(body, -2.10, 1.92, 72, nose=(.18, 4., .50), tail=(.12, 5., .68), res=4, dense=((c.yf, .6), (c.yr, .6)), rake=lambda y, z: .30 * np.clip(z - .50, 0, 1) * smoothstep(-y, 1.5, 2.05))
@@ -64,7 +64,7 @@ def livery(t):
     line = np.interp(t.y, [-2.1, -1.24, -.5, .5, 1.16, 1.92], [.575, .70, .58, .52, .74, .72])
     ends = np.clip(t.soft(-1.70 - t.y, .02) + t.soft(t.y - 1.80), 0, 1)
     low = t.soft(line - t.z, .006) * np.maximum(flank, ends)
-    black(t, low); white(t, t.band(t.z, line + .008, .022) * np.maximum(flank, ends))
+    black(t, low); white(t, t.band(t.z, line + .008, .022) * np.maximum(flank, ends) * smoothstep(t.n[:, 2], .75, .45))
     # an arc across the bonnet: the mark of her tyres
     r = np.hypot(t.x + 1.35, t.y + .10)
     top = smoothstep(t.n[:, 2], .4, .7) * t.soft(-.42 - t.y)
