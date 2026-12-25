@@ -156,7 +156,7 @@ def vane(P, nrm, w, t, bone, col=None, edges=(1,), r=.010, glow=True, cup=0.0, c
 
 
 # ---------------------------------------------------------------- frame: a grey suit that ends in a socket below each knee
-m.shell(lambda c: lo(c.headless, 136.5 - c.z, (.60 - c.sh) * 37), .006, (MID, MID2), None, mat='skin', relax=1)
+m.shell(lambda c: lo(c.headless, -lo(c.trunk, c.z - 109, 131 - c.z, 10.5 - c.ax), 136.5 - c.z, (.60 - c.sh) * 37), .006, (MID, MID2), None, mat='skin', relax=1)
 
 # ---------------------------------------------------------------- the body once more, but smooth: what the shells are laid on
 def fourier(a, k):
@@ -186,9 +186,11 @@ class Skin:
         s.c = np.array(C)
         if part == 'trunk':                                              # one calm barrel instead of every muscle
             c0 = s.c.copy()
+            s.c[:, 2::2] = 0                                             # the same on both sides
+            s.c[:, 5:] *= .15
             for _ in range(5):
                 s.c[1:-1] = .25 * s.c[:-2] + .5 * s.c[1:-1] + .25 * s.c[2:]
-            s.c[:, 0] += .5 * np.maximum(c0[:, 0] - s.c[:, 0], 0)
+            s.c[:, 0] += .35 * np.maximum(c0[:, 0] - s.c[:, 0], 0)
 
     def at(s, t, a, off=0.0):
         t, a = np.broadcast_arrays(np.asarray(t, float), np.asarray(a, float))
@@ -333,11 +335,11 @@ g.col[:, :3] = ramp([(0, '#5f6876'), (1, MID2)], np.repeat(.5 + .5 * cos(NZ * 2 
 k = np.repeat(smoothstep(NZ, -.40, .16), 36)
 g.w = ('map', {'chest': np.clip(1 - 2 * k, 0, 1), 'neck': 1 - np.abs(2 * k - 1), 'head': np.clip(2 * k - 1, 0, 1)}, 0)
 m.add(g.use('skin'))
-INNER = wrap(TORSO, 113.5, 133.8, 0, .98, 'chest', .050, t=.044, groove=.070, corner=3.0, n=72, crown=.016, inner=5,
+INNER = wrap(TORSO, 103.6, 134.2, 0, 1.22, 'chest', lambda t: .076 + .044 * smoothstep(t, 118, 106), t=.050, groove=.075, corner=3.4, n=96, crown=.012, inner=6, shape=lambda x, y: (x * (1 - .22 * np.clip(-y - .1, 0, 1) - .10 * np.clip(y, 0, 1)), y - .10 * np.exp(-(x / .3) ** 2) * smoothstep(-y, .1, .6)),
              col=lambda y: ramp([(0, W0), (1, W1)], .5 + .5 * y), **TK)
-BACKW = 3.06
-JK = wrap(TORSO, 108.4, 135.4, pi, BACKW, 'chest', lambda t: .092 + .030 * smoothstep(t, 132, 122), t=.056, groove=.085, corner=6.5, n=144, crown=.0, inner=5,
-          shape=lambda x, y: (x * (1 - .20 * np.clip((y + .12) / .55, 0, 1.2) ** 1.4), y - .10 * np.exp(-(x / .55) ** 2) * smoothstep(-y, -.1, .4)),
+BACKW = 2.12
+JK = wrap(TORSO, 108.4, 135.4, pi, BACKW, 'chest', lambda t: .124 + .024 * smoothstep(t, 132, 122), t=.056, groove=.085, corner=5.0, n=124, crown=.0, inner=5,
+          shape=lambda x, y: (x * (1 - .05 * np.clip(-y, 0, 1)), y - .10 * np.exp(-(x / .55) ** 2) * smoothstep(-y, -.1, .4)),
           col=lambda y: ramp([(0, W0), (.45, W1), (1, W2)], .5 + .5 * y), **TK)
 bot = 90.6 - 6.4 * np.maximum(cos(a), 0) ** 6 - 6.0 * np.maximum(-cos(a), 0) ** 3 + .8 * sin(a) ** 2      # a belt that runs to a soft point in front and behind
 g = rings([TORSO.at(98.4 * k + bot * (1 - k), a, o) for k, o in ((.0, .0), (0, .050), (.05, .082), (.15, .098), (.4, .100), (.7, .096), (.90, .088), (.97, .070), (1.0, .045), (1.0, .0))])
@@ -375,11 +377,12 @@ m.soft += [dict(bones=['tail.L', 'tailb.L'], w=.42, amp=2.5, most=45), dict(bone
 # lines of light on the jacket: down both front edges, and from the capsule to the shoulders
 hx = lambda v: v
 for q_ in (1, -1):
-    JK.draw([(q_ * x, y) for x, y in ((.945, -.72), (.945, -.30), (.935, .10), (.915, .55))], .0110, CY, GL, .003, .8)
-    JK.draw([(q_ * x, y) for x, y in ((.86, -.52), (.72, -.44), (.60, -.10))], .0085)
-    JK.draw([(q_ * x, y) for x, y in ((.130, -.02), (.21, -.20), (.30, -.62))], .0110, CY, GL, .003, .8)
-    JK.draw([(q_ * x, y) for x, y in ((.15, .55), (.28, .42), (.40, .02))], .0085)
-pp, nn = INNER(0, .20, .004)
+    JK.draw([(q_ * x, y) for x, y in ((.905, -.60), (.910, -.20), (.910, .20), (.900, .60))], .0110, CY, GL, .003, .8)
+    JK.draw([(q_ * x, y) for x, y in ((.80, -.56), (.62, -.50), (.46, -.20))], .0085)
+    JK.draw([(q_ * x, y) for x, y in ((.200, .06), (.31, -.16), (.44, -.60))], .0110, CY, GL, .003, .8)
+    INNER.draw([(q_ * x, y) for x, y in ((.10, -.72), (.22, -.40), (.62, -.16), (.80, .30))], .0085)
+INNER.draw([(0, y) for y in np.linspace(-.70, .16, 7)], .0110, CY, GL, .003, .8, 4)
+pp, nn = INNER(0, .16, .004)
 m.jewel((pp, unit(nn + A(0, 0, .05)), None), .078, CY, STEEL, 0, 1.0, 'chest')
 bp = JK(0, .16, -.010)[0]                                        # what it carries: a round capsule between the shoulder blades
 bn = unit(A(0, 1, .16))
@@ -396,13 +399,13 @@ CB = A(0, m.P['neck'][1] + .02 * U, m.M(A(0, 0, 1.335))[2])
 def collar(x, y):
     a = pi + np.asarray(x) / .54
     q = np.clip((np.asarray(y) + .24) / .48, -.05, 1.05)                    # 0 = upper edge
-    f = np.abs(np.asarray(x)) / 1.12
+    f = np.abs(np.asarray(x)) / 1.02
     r_ = .48 + .17 * (1 - .5 * f ** 2) * np.clip(1 - q, 0, 2) ** 1.2
-    z_ = .02 + (1 - q) * (.56 - .20 * f ** 2) - .26 * f ** 3
+    z_ = .02 + (1 - q) * (.56 - .20 * f ** 2) - .12 * f ** 3
     return CB + np.stack([sin(a) * r_ * 1.06, -cos(a) * r_ * .98, z_], -1) * U
 
 
-COL = dish(collar, 1.12, .24, 'chest', .050, lambda y: ramp([(0, W2), (.5, W2), (1, W0)], .5 + .5 * y), .070, 2.6, 92, .010, out=lambda P: (P - CB) * [1, 1, 0] + UP * .02)
+COL = dish(collar, 1.02, .24, 'chest', .050, lambda y: ramp([(0, W2), (.5, W2), (1, W0)], .5 + .5 * y), .070, 2.6, 92, .010, out=lambda P: (P - CB) * [1, 1, 0] + UP * .02)
 COL.draw([(x, -.30) for x in np.linspace(-.86, .86, 15)], .0110, CY, GL, .003, .8, 3)
 
 # ---------------------------------------------------------------- arms: one round cap, one sleeve, one long forearm shell
@@ -489,8 +492,10 @@ for q_ in (1, -1):
     P = np.stack([np.interp(np.linspace(0, 1, 44), t, P[:, i]) for i in range(3)], 1); t = np.linspace(0, 1, 44)
     w = U * np.interp(t, [0, .2, .5, .8, 1], [.150, .165, .150, .165, .150]) * np.sqrt(np.clip(1.01 - np.clip((t - .84) / .16, 0, 1) ** 2.2, .02, 1))
     wt = lambda v: (lambda k: {'shin' + n_: k, 'foot' + n_: 1 - k})(smoothstep(v[:, 2], .30 * U, 1.05 * U))
-    T, S, N = frame_along(P, A(0, 1, -.2))
-    vane(P, A(0, 1, -.2), w, .036 * U, None, edges=(1, -1), r=.010, weights=wt, span=(3, -5), lip=.55, sides=20)
+    T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+    NB = np.stack([0 * t, -T[:, 2], T[:, 1]], 1)                          # its outer side: behind, then below
+    T, S, N = frame_along(P, NB)
+    vane(P, NB, w, .036 * U, None, edges=(1, -1), r=.010, weights=wt, span=(3, -5), lip=.55, sides=20)
     # a slimmer grey leaf inside it, and the runner of light it skates on
     q2 = P[4:33] - N[4:33] * .085 * U
     g = sweep(q2, N[4:33], w[4:33] * .62 * np.sqrt(np.clip(1.01 - np.linspace(-1, 1, 29) ** 8, .05, 1)), .020 * U, 0, 14).paint(MID2)
@@ -658,7 +663,7 @@ K = m.blink({}, 60)
 show(K, 'fx_cut1', (27, .5, (0, .1, 0), (0, 0, -60)), (30, 1.0, (0, 0, 0), (0, 0, 0)), (33, 1.05, (0, -.05, 0), (0, 0, 16)), (38, (1.10, 1.10, .3), (0, -.1, 0), (0, 0, 28)), (39, 0, (0, -.1, 0), (0, 0, 30)))
 show(K, 'fx_cut2', (HIT - 3, .5, (0, .1, 0), (0, 0, 60)), (HIT, 1.0, (0, 0, 0), (0, 0, 0)), (HIT + 4, 1.06, (0, -.05, 0), (0, 0, -16)), (HIT + 9, (1.10, 1.10, .3), (0, -.1, 0), (0, 0, -28)), (HIT + 10, 0, (0, -.1, 0), (0, 0, -30)))
 show(K, 'fx_cut3', (HIT - 2, .7, (0, .1, 0), (0, 0, 46)), (HIT + 1, 1.0), (HIT + 10, 1.12, (0, -.1, 0), (0, 0, -36)))
-show(K, 'fx_x0', (30, (.2, 1, 1)), (33, (1, 1, 1)), (46, (1, 1, .8)), (50, (1.1, 1, .05)))
+show(K, 'fx_x0', (32, (.2, 1, 1)), (34, (1, 1, 1)), (46, (1, 1, .8)), (50, (1.1, 1, .05)))
 show(K, 'fx_x1', (HIT - 1, (.2, 1, 1)), (HIT + 2, (1, 1, 1)), (47, (1, 1, .8)), (51, (1.1, 1, .05)))
 show(K, 'fx_flash', (HIT, .4), (HIT + 2, 1.2), (HIT + 5, .8, (0, 0, 0), (0, 14, 0)), (HIT + 8, 0, (0, 0, 0), (0, 26, 0)))
 show(K, 'fx_lock', (HIT + 1, 1.7, (0, 0, 0), (0, 60, 0)), (HIT + 6, .94, (0, 0, 0), (0, 0, 0)), (HIT + 8, 1.0), (52, 1.0), (57, 0, (0, 0, 0), (0, -30, 0)))
@@ -744,4 +749,4 @@ if __name__ == '__main__':
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=460 if fr else 700)
     else:
         c = dict(zip(('frame', 'yaw', 'pitch', 'zoom'), map(float, os.environ['CARD'].split(',')))) if 'CARD' in os.environ else {}
-        m.finish(card=dict(clip='attack', frame=29, yaw=52, pitch=2, zoom=1.0) | c, ao=0 if '--draft' in sys.argv else .4, ao_tint='#5a6478', soft=1)
+        m.finish(card=dict(clip='attack', frame=29, yaw=18, pitch=13, zoom=1.08, shift=(-.03, 0)) | c, ao=0 if '--draft' in sys.argv else .4, ao_tint='#5a6478', soft=1)

@@ -1,0 +1,57 @@
+{
+  "slug": "fusilex",
+  "name": "Fusilex, Tin Musketeer",
+  "deck": "Clockwork",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Machine",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ff9a3c",
+  "range": "ranged",
+  "lore": "The war he was wound for ended before the key was taken out. He still stands his watch, and he has never once missed the hour of fire.",
+  "model": "fusilex.glb",
+  "art": "fusilex_art.png",
+  "tris": 119303,
+  "bones": 83,
+  "size": [
+    1.14,
+    1.13,
+    2.22
+  ],
+  "min": [
+    -0.67,
+    -0.73,
+    0.0
+  ],
+  "max": [
+    0.47,
+    0.4,
+    2.22
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
