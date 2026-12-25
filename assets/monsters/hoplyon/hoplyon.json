@@ -1,6 +1,6 @@
 {
   "slug": "hoplyon",
-  "name": "Hoplyon, Lion Guard",
+  "name": "Hoplyon, Shield of the Temple",
   "deck": "Myth",
   "role": "small",
   "attribute": "LIGHT",
@@ -11,7 +11,7 @@
   "accent": "#ffe08a",
   "range": "melee",
   "reach": 3.4,
-  "lore": "The temple has been empty for a thousand years, and nobody has thought to tell him. Those who come to pray find the door open; those who come to steal find the lion awake.",
+  "lore": "The temple gave him a shield and asked whether he wanted a spear as well. He looked at the door, which was exactly as wide as the shield, and said that it would not be needed.",
   "model": "hoplyon.glb",
   "art": "hoplyon_art.png",
   "tris": 119199,

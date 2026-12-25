@@ -1,4 +1,4 @@
-"""Pollenna, Dandelion Fairy: the tall lady of the dandelion clocks. She floats in a gown of long toothed leaves over seed silk, under a hat that is one
+"""Pollenna, Lady of the Seed Clock: the tall lady of the dandelion clocks. She floats in a gown of long toothed leaves over seed silk, under a hat that is one
 open yellow bloom, behind a mask of leaves. Her wings are seed parachutes in three rows; her sceptre is a stem with a whole clock on it. She blows across it
 and a hundred seeds go out, circle the enemy and burst into one golden bloom; when she guards, the clock grows round her as a globe.
 """
@@ -8,9 +8,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 import human as _h
 
-m = Human('pollenna', 'Pollenna, Dandelion Fairy', H=1.72, heads=7.9, build='f', attribute='WIND', type='Fairy', level=4, atk=1600, defense=1800, accent='#ffd84a', deck='Garden', role='small',
+m = Human('pollenna', 'Pollenna, Lady of the Seed Clock', H=1.72, heads=7.9, build='f', attribute='WIND', type='Fairy', level=4, atk=1600, defense=1800, accent='#ffd84a', deck='Garden', role='small',
           range='ranged',
-          lore='She has never once landed, for the ground keeps whatever it is given. Make a wish on her clock and it will be heard, though the garden decides whose wish it was.')
+          lore='She danced for the wind once, and it has followed her from meadow to meadow ever since. '
+               'With every turn a seed leaves her crown, and where it lands the next dancer is already counting the beat.')
 U = m.U
 m.budget = 120000
 G0, G1, G2, G3 = '#134a2b', '#2f8f3c', '#74c64c', '#dcf79c'
