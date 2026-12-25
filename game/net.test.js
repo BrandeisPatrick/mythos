@@ -38,7 +38,7 @@ test('a code is found in what was typed or pasted', () => {
   assert.equal(cleanCode('O0O0O'), null); assert.equal(cleanAction({ a: 'attack', z: 9 }), null); assert.deepEqual(cleanAction({ a: 'attack', z: 1, t: null, x: 5 }), { a: 'attack', z: 1, t: null });
 });
 test('a duel played again from its moves is the same duel', () => {
-  const cards = JSON.parse(fs.readFileSync(new URL('../assets/monsters/index.json', import.meta.url))), names = ['Magician', 'Western'], deck = (n) => buildDeck(cards.filter((c) => c.deck === n), n), make = (seed) => { const d = new Duel(cards, deck(names[0]), deck(names[1]), seed, names); d.minds = ['ask', 'ask']; d.begin(); return d; };
+  const cards = JSON.parse(fs.readFileSync(new URL('../assets/monsters/index.json', import.meta.url))), names = ['Magician', 'Western'], deck = (n) => buildDeck(cards.filter((c) => c.deck === (n === 'Western' ? 'Sports' : n)), n) /* its rule tosses coins; its own monsters are not finished yet */, make = (seed) => { const d = new Duel(cards, deck(names[0]), deck(names[1]), seed, names); d.minds = ['ask', 'ask']; d.begin(); return d; };
   let asked = 0; assert.ok(names.every((n) => STYLES[n]));
   for (let seed = 1; seed < 9; seed++) {
     const d = make(seed), lists = [[], []]; let x = seed; const R = (n) => { x = (Math.imul(x, 48271) >>> 0) % 2147483647; return x % n; };

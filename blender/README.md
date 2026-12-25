@@ -50,7 +50,7 @@ and `npm install`. `blender/monsters/_example.py` is a whole small monster; read
 - Materials: `skin cloth stone bone metal gem`, `glow:#hex` for lit parts, `fx`. Colour comes from vertex colours, so give a
   large part enough vertices (`subdiv`, `res`, `sides`) before `grad`, `tint` or `mottle`.
 - **Surfaces are smooth.** The person who ordered these asked for smoother surfaces, and that decides every doubt. Colour comes from
-  your vertex colours alone: no grime in creases, no worn edges, no bumps. Only `scales`, `engraved`, `feather`, `membrane`, `growth` and
+  your vertex colours and from what you paint with `part.brush(fn)`: no grime in creases, no worn edges, no bumps. Only `scales`, `engraved`, `feather`, `membrane`, `growth` and
   `cracked` still leave a soft trace of their pattern; use them where the pattern is the design, and `smooth` everywhere else.
   Set them with `geo.surface(name, size=1, depth=1)`; patterns follow the part's own shape (along a horn, across a feather).
 - **Pictures are rounder than the model.** For the card and the battle frames every surface is subdivided once and hard edges turn into
@@ -82,7 +82,7 @@ sets that style. What they share is the smooth finish, the soft light, the line 
 
 - **Silhouette first.** Recognisable as a black shape at 100 px. Big shapes, sharp ends, clear gaps. Exaggerate: small
   head, heavy shoulders, huge weapon or wings.
-- **Layers.** Body, then armour or plates over it, then trim, gems and straps over that. Overlapping plates, not one shell.
+- **Few forms.** At most 80 loose pieces (a boss 120): long curved shells, not plates upon plates. Trim, scales, rivets and seams are painted (`DECKS.md`, `brush.py`).
 - **Colour.** One dominant colour, one support, one glowing accent, each with a dark-to-light gradient. Nothing plain grey.
 - **Face.** Fierce and readable from 6 m: brow ridge, glowing eyes, defined muzzle, helmet or mask. Eyes sit in sockets.
 - **Animation.** Anticipation, a fast strike (3 to 5 frames), a held impact pose, overlap, settle. The whole body moves, from
