@@ -33,7 +33,7 @@ def wing(t):
         seam(t, t.band(a, x0, .012) * up * t.soft(e - .14 - a) * t.soft(y + .9))
 
 
-c.fuselage(w, top, bot, mid, -3.3, 1.6, sec=sec, seams=(-2.55,), steel=None, line=(9, 9.5), dorsal=-9, tail=(.04, 5., .87), paint=wing, bones=('hips', 'chest'))
+c.fuselage(w, top, bot, mid, -3.3, 1.6, sec=sec, seams=(-2.55,), steel=None, line=(9, 9.5), dorsal=-9, tail=(.04, 5., .87), paint=wing, stripe=(0., .07, ()), bones=('hips', 'chest'))
 c.canopy(cv((-1.95, .03), (-1.55, .16), (-.95, .25), (-.35, .24), (.25, .13)), cv((-1.95, 1.01), (-1.55, 1.19), (-1.0, 1.37), (-.5, 1.40), (.25, 1.24)), -1.95, .25, bows=(-1.45, -.42))
 for n in ('RL', 'RR'):
     c.hoop(n, H=.40, blades=13)
@@ -77,4 +77,4 @@ c.gust(K, 1, c.jets, 2.2, 20)
 c.drive('summon', 62, {0: dict(y=4.0, z=2.0, p=-16, r=34), 18: dict(y=1.0, z=.55, p=-6, r=26), 30: dict(y=-.2, z=.10, p=12, r=-4), 42: dict(y=0, z=.16, p=5), 54: dict(z=.0, p=-1)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=18, yaw=26, pitch=-4, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))
+    c.finish(card=dict(clip='summon', frame=18, yaw=26, pitch=-4, zoom=1.40, shift=(0.037, -0.052), fov=46), ao_tint=hull('#0a1422'))
