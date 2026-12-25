@@ -428,9 +428,9 @@ export function createWorld(canvas) {
   })();
   // Whose side it is: a breath of the deck's colour over its half of the ground; the spell of the ground makes it shine.
   const sides = [0, 1].map((p) => {
-    const o = new THREE.Mesh(new THREE.PlaneGeometry(25, 11).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color('#fff') }, a: { value: 0 } },
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(25, 11).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color('#fff') }, a: { value: 0 }, s: { value: p ? 1 : -1 } }, // it shines at the edge of the table; where the monsters stand, which wear the same colour, the floor stays its own
       vertexShader: 'varying vec2 at; void main(){ at = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'uniform vec3 c; uniform float a; varying vec2 at; void main(){ float d = length(at * vec2(1., 1.02)); gl_FragColor = vec4(c, a * pow(max(0., 1. - d), 1.35)); }' }));
+      fragmentShader: 'uniform vec3 c; uniform float a, s; varying vec2 at; void main(){ float d = length(at * vec2(1., 1.02)), z = 5.2 + s * at.y * 5.5; gl_FragColor = vec4(c, a * mix(.22, 1., smoothstep(3.4, 6., z)) * pow(max(0., 1. - d), 1.35)); }' }));
     o.position.set(0, 0.006, (p ? -1 : 1) * 5.2); o.renderOrder = 0; scene.add(o); return o;
   });
   const tint_ = []; // the colour of each player, for the glass that guards him

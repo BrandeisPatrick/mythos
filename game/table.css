@@ -47,7 +47,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .choosing :is(#mat,.plate,#phase,#info,#side,#hand,#acts,#arrows,#shelf){visibility:hidden}
 #mat{position:absolute;inset:0;overflow:hidden;transition:opacity var(--quick)}
 #mat button,#mat div div{position:absolute;left:0;top:0;touch-action:none}#mat>div{position:static}
-#mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translateX(-50%);display:flex;align-items:center;gap:.5em;white-space:nowrap;padding:1px 8px 2px 6px;border-radius:var(--r);background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(15px,1.3vw,19px);line-height:1.25;font-variant-numeric:lining-nums tabular-nums}
+#mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translate(-50%,calc(-1*var(--up,0px)));display:flex;align-items:center;gap:.5em;white-space:nowrap;padding:1px 8px 2px 6px;border-radius:var(--r);background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(15px,1.3vw,19px);line-height:1.25;font-variant-numeric:lining-nums tabular-nums}
 #mat em{font-style:normal;opacity:.72;font-size:.8em;display:flex;align-items:center;gap:.2em}
 #mat .atk em:first-child,#mat .def em:last-child{opacity:1;font-size:1em}#mat .def em:last-child{order:-1}
 #mat .atk em:first-child::before,#mat .def em:last-child::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}#mat .def em:last-child::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
