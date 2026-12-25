@@ -17,9 +17,9 @@ try {
     const r = await p.evaluate(() => {
       const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.dataset.act === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)'), vs = q('.vs').map((x) => x.textContent).join(' | ');
       const state = `${document.body.className} ${game.world.mode}${document.getElementById('harm').textContent ? ' harm' : ''}`;
-      if (game.d.winner !== null) return ['done', state, vs]; if (game.busy || game.d.player !== game.me) return ['wait', state, vs];
-      const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
-      (give ?? btn('Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+      if (game.d.winner !== null) return ['done', state, vs]; if (btn('Use')) { btn('Use').click(); return ['click', state, vs]; } if (!document.querySelector('#hand .give') && (game.busy || game.d.player !== game.me)) return ['wait', state, vs];
+      const give = q('#hand .give:not([aria-pressed=true])')[0] ?? (!btn('Attack') && btn('Back') ? q('#f1 .aim,#b1 .aim,.beside.aim')[0] : null) ?? own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
+      (give ?? btn('Summon') ?? btn('Fuse') ?? btn('Play') ?? btn('Power') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
       return ['click', state, vs];
     });
     log[r[0]] = (log[r[0]] ?? 0) + 1; if (r[0] === 'done') break;

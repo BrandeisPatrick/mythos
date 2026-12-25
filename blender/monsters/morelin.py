@@ -283,9 +283,9 @@ def relief(x, z):
 
 
 sculpt = lambda lift=0.0, dx=0.0, dz=0.0: (lambda x, z: globe(x + dx, z + dz, relief(x + dx, z + dz) + lift))
-g = ball(tuple(HR), 28, 16, sharp=180).grad('#4d3480', '#6b4aa8', 'z')          # the cowl behind the mask
+g = ball(tuple(HR), 22, 12, sharp=180).grad('#4d3480', '#6b4aa8', 'z')          # the cowl behind the mask
 m.add(cloth(g.move(*HC)), 'head')
-m.add(cloth(ball((.196, .190, .150), 24, 10, sharp=180).move(0, .010, .925).grad('#5a3c96', '#6b4aa8', 'z')), 'head')
+m.add(cloth(ball((.196, .190, .150), 20, 8, sharp=180).move(0, .010, .925).grad('#5a3c96', '#6b4aa8', 'z')), 'head')
 nu, nv = 48, 36
 U, V = np.linspace(-1, 1, nu), np.linspace(0, 1, nv)
 _hf = spline(np.array([(0, .40), (.10, .66), (.30, .92), (.60, 1.0), (.85, .97), (1, .86)]), 8)
@@ -620,7 +620,7 @@ Rr = KS * (.006 + .128 * t ** 1.35)
 tr = KS * (.018 + .070 * t ** 1.5)
 wx = KS * (.030 + .066 * t)
 path = np.stack([SC[0] + KS * .085 * (1 - t) ** 1.2, SC[1] - Rr * cos(phi), SC[2] + Rr * sin(phi)], 1)
-g = tube(path, np.stack([wx, tr], 1), 20, 1, up=(0, 0, 1), sharp=180)
+g = tube(path, np.stack([wx, tr], 1), 18, 1, up=(0, 0, 1), sharp=180)
 d = np.linalg.norm(g.v - SC, axis=1) / (KS * .22)
 g.col[:, :3] = mix('#ffae48', '#d8360f', smoothstep(d, .1, .95))
 m.add(g.use(GLOW), 'shell')
@@ -784,8 +784,8 @@ for i in range(12):
     b = m.bone(f'fx_fairy{i}', at, at + A(0, 0, .1), 'root')
     fairy.append((b, a))
     k = 1.25 if i % 2 else .9
-    m.add(fxg(tube([at, at + A(0, 0, .09 * k), at + A(0, 0, .17 * k)], [.032 * k, .022 * k, .024 * k], 9, 2, cap='flat'), FX3), b)
-    c = lathe([(0, .085), (.045, .078), (.090, .042), (.108, -.004), (.095, -.018), (.02, .0)], 16, 2).scale(k).move(*(at + A(0, 0, .165 * k)))
+    m.add(fxg(tube([at, at + A(0, 0, .09 * k), at + A(0, 0, .17 * k)], [.032 * k, .022 * k, .024 * k], 7, 2, cap='flat'), FX3), b)
+    c = lathe([(0, .085), (.045, .078), (.090, .042), (.108, -.004), (.095, -.018), (.02, .0)], 12, 2).scale(k).move(*(at + A(0, 0, .165 * k)))
     c.col[:, :3] = mix(FX0, FX1, smoothstep(c.v[:, 2], .15 * k, .25 * k))
     m.add(c.use('fx'), b)
     m.add(fxg(ball((.030 * k, .030 * k, .012 * k), 10, 5).move(*(at + A(0, 0, .250 * k))), FX3), b)
@@ -800,53 +800,154 @@ for i in range(12):
 
 # Three spores: a glowing seed under a little parasol of pearls.
 TIP = A(-.50, -.24, 1.28)
-T_END = [A(-1.15, -7.05, .95), A(0, -7.4, 1.35), A(1.15, -7.05, .95)]
-spore = []
+BURST = A(0, -6.0, 1.2)       # the enemy: the game sets a shooter's blow 6.0 m in front of him
+spore, seeds_later = [], []
 for i in range(3):
     b = m.bone(f'fx_spore{i}', TIP, TIP + A(0, 0, .2), 'root')
     spore.append(b)
-    m.add(fxg(ball(.155, 18, 9).move(*TIP), FX3), b)
-    m.add(fxg(ball(.215, 18, 9).move(*TIP), FX2, .65), b)
-    m.add(fxg(ball(.270, 20, 10).move(*TIP), FX1, .42), b)
+    seeds_later.append(b)
     for k in range(7):
         a = 2 * pi * k / 7
         d = A(cos(a), sin(a), 0)
         p = [TIP + A(0, 0, .16), TIP + d * .17 + A(0, 0, .33), TIP + d * .33 + A(0, 0, .40)]
-        m.add(fxg(tube(p, [.016, .013, .013], 6, 3, cap='flat'), FX3), b)
-        m.add(fxg(ball(.040, 8, 5).move(*p[2]), FX0), b)
+        m.add(fxg(tube(p, [.016, .013, .013], 5, 3, cap='flat'), FX3), b)
+        m.add(fxg(ball(.040, 7, 4).move(*p[2]), FX0), b)
     for j in range(3):
         r = (.075, .055, .040)[j]
         e = m.bone(f'fx_dust{i}{j}', TIP, TIP + A(0, 0, .1), 'root')
-        m.add(fxg(ball(r, 12, 7).move(*TIP), FX2 if j % 2 else FX1), e)
+        m.add(fxg(ball(r, 8, 5).move(*TIP), FX2 if j % 2 else FX1), e)
 
-# Bursts: soft rings, a crown of round puffs, and one mushroom of light in the middle.
-for i, at in enumerate(T_END):
-    k = 1.25 if i == 1 else .85
-    g0 = A(at[0], at[1], .12)
-    b = m.bone(f'fx_puffs{i}', at, at + A(0, 0, .3), 'root')
-    for lv, (n_, e, R, r) in enumerate(((10, .0, .62, .24), (7, .75, .55, .21), (1, pi / 2, .52, .25))):
-        for j in range(n_):
-            a = 2 * pi * (j + .5 * (lv % 2)) / n_
-            d = A(cos(e) * cos(a), cos(e) * sin(a), sin(e))
-            g = ball(r * k, 10, 5)
-            g.col[:, :3] = mix((FX0, FX0, FX1)[lv], (FX1, FX2, FX3)[lv], smoothstep(g.v[:, 2], -r * k * .9, r * k * .7))
-            m.add(g.move(*(at + d * R * k)).use('fx'), b)
-    b = m.bone(f'fx_ringa{i}', at, at + A(0, 0, .3), 'root')
-    m.add(fxg(torus(1.02 * k, .052 * k, at, 38), FX3, .95), b)
-    b = m.bone(f'fx_ringb{i}', g0, g0 + A(0, 0, .3), 'root')
-    m.add(fxg(torus(1.30 * k, .034 * k, g0, 38), FT1, .95), b)
-    m.add(fxg(torus(1.12 * k, .018 * k, g0, 38), FT0, .9), b)
-G0 = A(0, -7.4, .0)
-m.bone('fx_bloom', G0, G0 + A(0, 0, .5), 'root')
-m.add(fxg(tube([G0, G0 + A(0, 0, .5), G0 + A(0, 0, 1.25)], [.34, .20, .24], 20, 5), FX3), 'fx_bloom')
-c = lathe([(0, .62), (.36, .56), (.74, .32), (.95, -.02), (.86, -.14), (.5, .0), (.1, .06)], 36, 3).move(*(G0 + A(0, 0, 1.22)))
-c.col[:, :3] = mix(FX0, FX1, smoothstep(c.v[:, 2], 1.2, 1.8))
-c.tint(FX2, smoothstep(c.v[:, 2], 1.24, 1.12))
-m.add(c.use('fx'), 'fx_bloom')
-for a, e, r in [(0, 90, .17)] + [(72 * i, 42, .12) for i in range(5)] + [(72 * i + 36, 14, .085) for i in range(5)]:
-    a, e = math.radians(a), math.radians(e)
-    d = A(cos(e) * cos(a), cos(e) * sin(a), sin(e))
-    m.add(fxg(ball((r, r, .035), 12, 4).aim(A(0, 0, 0), unit(d * [1, 1, 1.3])).move(*(G0 + A(0, 0, 1.22) + d * [.93, .93, .63])), FX3), 'fx_bloom')
+# The burst: a mushroom cloud of spores. Nothing in it is solid: every billow is a thin curved sheet that fades to nothing at its rim,
+# laid in three shells round a glowing core, and the spores are fine dots painted on the sheets. Drawn from the inside to the outside.
+CX, CY = BURST[0], BURST[1]
+CAPC = A(CX, CY, 1.70)
+rnd = np.random.default_rng(7)
+VEIL0, VEIL2, EMB0, EMB1 = '#43189a', '#cfa9ff', '#ff5a22', '#ffcf8a'
+cloud = {}          # bone -> its rest place
+dots = {}           # bone -> list of (point, normal)
+
+
+def billow(bone, at, nrm, R, L, lift, c0, c1, al, up_=(0, 0, 1), seg=14, spores=0):
+    """One soft sheet: R wide, L long along `up_`, domed by `lift`, opaque only towards the middle. Its outline is never a circle."""
+    at, n = A(*at), unit(nrm)
+    y = A(*up_) - n * (A(*up_) @ n)
+    y = unit(y) if np.linalg.norm(y) > 1e-3 else unit(np.cross(n, A(1, 0, 0)))
+    x = np.cross(y, n)
+    a = np.linspace(0, 2 * pi, seg, endpoint=False)
+    w = 1 + .11 * cos(3 * a + rnd.uniform(0, 6)) + .07 * cos(5 * a + rnd.uniform(0, 6))
+    place = lambda q, a, w: at + np.outer(q * w * R * cos(a), x) + np.outer(q * w * L * sin(a), y) + np.outer(lift * (1 - q ** 2) * np.ones_like(a), n)
+    v, col = [(at + n * lift)[None]], [[*mix(c0, c1, 1.0), al]]
+    for q, k in ((.36, .90), (.70, .40), (1.0, 0)):
+        v.append(place(q, a, w))
+        lit = np.clip(.5 + .5 * (v[-1][:, 2] - at[2]) / max(L, .05), 0, 1) * (1 - .45 * q) + .15     # light from above
+        col += [[*c, al * k] for c in mix(c0, c1, lit)]
+    f = [(0, 1 + j, 1 + (j + 1) % seg) for j in range(seg)]
+    for i in range(2):
+        o, u = 1 + i * seg, 1 + (i + 1) * seg
+        f += [(o + j, u + j, u + (j + 1) % seg, o + (j + 1) % seg) for j in range(seg)]
+    m.add(Geo(np.vstack(v), f, col, mat='fx', sharp=180), bone)
+    for _ in range(spores):
+        q, b = math.sqrt(rnd.uniform(0, .85)), rnd.uniform(0, 2 * pi)
+        dots.setdefault(bone, []).append((place(q, np.array([b]), 1.0)[0] + n * .012, n, q))
+
+
+for b in seeds_later:       # each flying seed is a soft light: crossed glows round a small hot heart, dotted with spores
+    for n in ((1, 0, 0), (0, 1, 0), (0, 0, 1), (.7, .7, 0), (.7, -.7, 0)):
+        billow(b, TIP, n, .36, .36, 0, '#ff5a22', '#fff3d6', .80, up_=(0, 0, 1) if n[2] == 0 else (0, 1, 0), seg=18, spores=10)
+
+
+def puff_bone(name, at):
+    cloud[name] = A(*at)
+    return m.bone(name, at, A(*at) + A(0, 0, .2), 'root')
+
+
+def halo(bone, at, R, w, c, al, n=56):
+    """A flat ring of light, soft to both sides."""
+    a = np.linspace(0, 2 * pi, n, endpoint=False)
+    rows, col = [], []
+    for q, k in ((R - w, 0), (R, al), (R + w * .7, 0)):
+        rows.append(np.stack([at[0] + q * cos(a), at[1] + q * sin(a), np.full(n, at[2])], 1))
+        col += [[*rgb(c), k]] * n
+    m.add(Geo(np.vstack(rows), [(i * n + j, i * n + n + j, i * n + n + (j + 1) % n, i * n + (j + 1) % n) for i in range(2) for j in range(n)], col, mat='fx'), bone)
+
+
+for name, at in (('fx_wave', (CX, CY, .05)), ('fx_collar', (CX, CY, 1.22))):
+    m.bone(name, at, A(*at) + A(0, 0, .2), 'root')
+halo('fx_wave', (CX, CY, .05), 1.25, .30, FT1, .85)
+halo('fx_wave', (CX, CY, .06), 1.52, .10, EMB1, .80)
+halo('fx_collar', (CX, CY, 1.22), .62, .16, EMB1, .75)
+
+
+# the glowing heart of the cap and of the stem
+puff_bone('fx_core', CAPC)
+for n in ((1, 0, 0), (0, 1, 0), (.7, .7, 0), (.7, -.7, 0), (0, 0, 1)):      # flat glows crossed in one point look soft from every side
+    billow('fx_core', CAPC - A(0, 0, .10), n, .74, .46 if n[2] == 0 else .74, 0, '#ff7a35', '#fff0cf', .55, up_=(0, 0, 1) if n[2] == 0 else (0, 1, 0))
+puff_bone('fx_stem', (CX, CY, .85))
+for lay, (n_, k, al, c0, c1) in enumerate(((6, .60, .62, EMB0, EMB1), (10, 1.0, .54, '#4d1b9c', '#e08ab8'))):
+    for i in range(n_):
+        for j, z in enumerate((.30, .72, 1.14)):
+            a = 2 * pi * (i + .5 * (j % 2)) / n_ + .5 * z
+            rr = k * float(np.interp(z, [0, .3, .72, 1.14, 1.4], [.56, .38, .27, .33, .50]))
+            d = A(cos(a), sin(a), 0)
+            billow('fx_stem', (CX + rr * d[0], CY + rr * d[1], z), d, .17 * (.8 + .4 * k), .34, .04, c0, c1, al, up_=(-.35 * sin(a), .35 * cos(a), 1), seg=10,
+                   spores=7 if lay else 0)
+# the low cloud that rolls out over the floor
+SEC = 6
+for q in range(SEC):
+    a = 2 * pi * (q + .5) / SEC
+    b = puff_bone(f'fx_foot{q}', (CX + .74 * cos(a), CY + .74 * sin(a), .16))
+    for i, (da, rr, z, R) in enumerate(((-.34, .56, .22, .34), (.18, .64, .26, .36), (-.12, .92, .17, .34), (.38, .90, .13, .30))):
+        d = A(cos(a + da), sin(a + da), 1.15 if i < 2 else .8)
+        billow(b, (CX + rr * d[0], CY + rr * d[1], z), d, R, R * .80, .12, VEIL0, '#c79cf0' if i % 2 else '#f59a78', .62, spores=9)
+# the underside of the cap, lit by the core
+under = [(2 * pi * i / 12, .66, 1.46, .30) for i in range(12)]
+for q in range(SEC):
+    a = 2 * pi * (q + .5) / SEC
+    puff_bone(f'fx_cap{q}', CAPC + A(.66 * cos(a), .66 * sin(a), .10))
+sector = lambda a: f'fx_cap{int((a % (2 * pi)) / (2 * pi) * SEC) % SEC}'
+for a, rr, z, R in under:
+    d = A(cos(a), sin(a), -.9)
+    billow(sector(a), (CX + rr * cos(a), CY + rr * sin(a), z), d, R, R * .8, .06, '#c23a6a', '#ff9a5c', .50)
+# two shells of the cap: the inner one warm lilac, the outer one violet with pale crowns, and a rolled rim
+for n_, k, R, al, c0, c1, sp in ((20, .80, .38, .50, '#7a2aa8', '#ff9f80', 0), (40, 1.0, .38, .58, VEIL0, VEIL2, 38)):
+    for i in range(n_):
+        h = 1 - (i + .5) / n_ * 1.22                       # from the crown to a little below the widest place
+        e, a = math.asin(max(h, -.24)), i * 2.39996
+        d = A(cos(e) * cos(a), cos(e) * sin(a), sin(e))
+        wide = 1 + .06 * cos(3 * a)
+        at = CAPC + d * [.98 * k * wide, .98 * k * wide, .56 * k]
+        size = R * (.86 + .26 * rnd.random())
+        billow(sector(a), at, d * [1, 1, 1.55], size, size * .84, .30 * size, c0, c1, al, spores=sp)
+for i in range(16):
+    a = 2 * pi * i / 16
+    d = A(cos(a), sin(a), -.15)
+    billow(sector(a + .01), CAPC + A(1.02 * cos(a), 1.02 * sin(a), -.17), d, .27, .20, .09, '#54209a', '#f08fae', .54, spores=20)
+# the spores themselves: small glowing specks, a few larger ones with a halo
+for b, l in dots.items():
+    v, f, col = [], [], []
+    for i, (c, n, q) in enumerate(l):
+        x = unit(np.cross(n, A(.13, .21, 1)))
+        y = np.cross(n, x)
+        big = i % 9 == 0
+        t = rnd.uniform(0, 1)
+        c_ = mix('#ffb070', '#fffbe6', t)
+        if big:
+            k, h = 6, rnd.uniform(.022, .036)
+            o = len(v)
+            v.append(c); col.append([*c_, 1.0])
+            for j in range(k):
+                e = 2 * pi * j / k
+                v.append(c + h * (cos(e) * x + sin(e) * y)); col.append([*mix('#ff8a4c', '#ffd9a0', t), 0.0])
+            f += [(o, o + 1 + j, o + 1 + (j + 1) % k) for j in range(k)]
+        else:
+            h, o = rnd.uniform(.0055, .0105), len(v)
+            v += [c + h * x, c + h * y, c - h * x, c - h * y]
+            col += [[*c_, .95]] * 4
+            f.append((o, o + 1, o + 2, o + 3))
+    m.add(Geo(np.array(v), f, col, mat='fx', sharp=180), b)
+print('spores', sum(len(l) for l in dots.values()))
+
+
 m.bone('fx_flash', PF, PF + A(0, 0, .2), 'puff')
 m.add(fxg(ring(.23, .018, 40, 6).move(*PF), FX3, .95), 'fx_flash')
 m.add(fxg(ring(.32, .010, 40, 6).move(*PF), FX1, .9), 'fx_flash')
@@ -862,7 +963,7 @@ for i in range(8):
     a = 2 * pi * (i + .5) / 8
     at = A(1.02 * sin(a), -.80 - 1.02 * cos(a), .25)
     b = m.bone(f'fx_mote{i}', at, at + A(0, 0, .1), 'root')
-    m.add(fxg(ball(.070, 12, 8).move(*at), FX2 if i % 2 else FT1), b)
+    m.add(fxg(ball(.070, 9, 6).move(*at), FX2 if i % 2 else FT1), b)
     motes.append((b, at))
 
 # ---------------------------------------------------------------- idle
@@ -917,18 +1018,19 @@ keys = {
 put_ = lambda f, b, **kw: keys.setdefault(int(f), {}).__setitem__(b, kw)
 
 
+LAND_ = [HIT - 6, HIT - 5, HIT - 4]
+
+
 def drift(i, f):
-    """Lazy flight: up from the staff, apart in wide bends, then down on the target."""
-    t = float(np.clip((f - T0 - 2 * i) / (HIT + (0, 2, 4)[i] - 3 - T0 - 2 * i), 0, 1))
-    u = t ** 1.35
-    side = (-1, 0, 1)[i]
-    c = TIP * (1 - u) + T_END[i] * u
-    c = c + A(side * 1.05 * sin(pi * t) + .22 * sin(2 * pi * t * 1.5 + 2 * i) * sin(pi * t), 0, (1.25 if i == 1 else .95) * sin(pi * t ** .8) + .10 * sin(2 * pi * t * 2.5 + i) * sin(pi * t))
-    return c, t
+    """Lazy flight along the straight line in front of him: the three wind round it like a loose cord and meet in the middle of the enemy."""
+    t = float(np.clip((f - T0 - 2 * i) / (LAND_[i] - T0 - 2 * i), 0, 1))
+    c = A(TIP[0] * (1 - float(smoothstep(t, 0, .30))), TIP[1] + (BURST[1] - TIP[1]) * t ** 1.3, TIP[2] + (BURST[2] - TIP[2]) * t + .42 * sin(pi * t))
+    a = 2 * pi * (i / 3 + 1.15 * t)
+    return c + A(cos(a), 0, sin(a)) * .24 * sin(pi * t) ** .8, t
 
 
 for i, b in enumerate(spore):
-    s0, s1 = T0 + 2 * i, HIT + (0, 2, 4)[i] - 3
+    s0, s1 = T0 + 2 * i, LAND_[i]
     for f in range(s0, s1 + 2):
         c, t = drift(i, f)
         s = float(np.interp(f, [s0, s0 + 3, s0 + 8, s1 - 1, s1 + 1], [HIDDEN, .35, 1, 1.15, HIDDEN]))
@@ -945,12 +1047,23 @@ for k, (b, a) in enumerate(fairy):
     s = STAMP + 1 + (k if k < 6 else 11 - k)
     e = HIT - 4 + (k if k < 6 else 11 - k)
     fx.append(dict(bone=b, start=s, peak=s + 3, hold=e, end=e + 4, scale=1.15))
-for i in range(3):
-    t = HIT + (0, 2, 4)[i] - 2
-    fx += [dict(bone=f'fx_puffs{i}', start=t - 1, peak=t + 4, hold=t + 6, end=t + 12, scale=1.12),
-           dict(bone=f'fx_ringa{i}', start=t - 1, peak=t + 6, hold=t + 7, end=t + 12, scale=1.25),
-           dict(bone=f'fx_ringb{i}', start=t, peak=t + 8, hold=t + 9, end=t + 14, scale=1.2)]
-fx.append(dict(bone='fx_bloom', start=HIT + 1, peak=HIT + 8, hold=HIT + 12, end=HIT + 16))
+fx += [dict(bone='fx_wave', start=HIT - 5, peak=HIT + 4, hold=HIT + 5, end=HIT + 11, scale=1.15), dict(bone='fx_collar', start=HIT - 3, peak=HIT + 5, hold=HIT + 6, end=HIT + 12, scale=1.3)]
+# The cloud: it springs up from the floor, stands full at the blow, swells and rolls on, then drifts apart puff by puff.
+for b, h in cloud.items():
+    part = b[3:6]
+    order = int(b[-1]) if b[-1].isdigit() else 0
+    gone = {'cor': HIT + 14, 'ste': HIT + 17, 'foo': HIT + 17 + (order * 5 % 6) * .5}.get(part, HIT + 14 + (order * 5 % 6) * .9)
+    root_ = A(CX, CY, 0)
+    for f in range(HIT - 6, int(math.ceil(gone)) + 2):
+        g = float(np.interp(f, [HIT - 6, HIT - 4, HIT - 2, HIT, HIT + 6, HIT + 18], [0, .42, .86, 1.0, 1.10, 1.20]))
+        z = float(np.interp(f, [HIT - 6, HIT - 3, HIT, HIT + 18], [.25, .72, 1.0, 1.12]))         # it rises while it grows
+        turn = .035 * (f - HIT) * (1 if part != 'foo' else -.6)
+        d = h - root_
+        away = 1 + .30 * float(smoothstep(f, gone - 8, gone + 1)) * (part in ('cap', 'foo'))
+        x, y = [k * g * away for k in (d[0] * math.cos(turn) - d[1] * math.sin(turn), d[0] * math.sin(turn) + d[1] * math.cos(turn))]
+        at = root_ + A(x, y, d[2] * (z if part != 'foo' else 1))
+        k = g * (1 - float(smoothstep(f, gone - 6, gone + 1)))
+        put_(f, b, loc=tuple(at - h), rot=(0, 0, math.degrees(turn)), scale=max(k, HIDDEN) if part != 'ste' or k >= g * .999 else (max(k, HIDDEN), g if k > .02 else HIDDEN, max(k, HIDDEN)))      # the stem thins out
 m.clip('attack', ATT, drag(ATT, keys), fx=fx, hit=HIT)
 
 # ---------------------------------------------------------------- defend: a great cap grows and shelters both

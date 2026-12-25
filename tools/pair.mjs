@@ -13,8 +13,8 @@ const step = () => {
   const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.dataset.act === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)');
   if (game.d.winner !== null) return 'done';
   if (game.busy || game.d.player !== game.me) return 'wait';
-  const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
-  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+  const give = q('#hand .give:not([aria-pressed=true])')[0] ?? (!btn('Attack') && btn('Back') ? q('#f1 .aim,#b1 .aim,.beside.aim')[0] : null) ?? own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); // a card that is given, what a card hits, a monster that is given up
+  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Fuse') ?? btn('Play') ?? btn('Power') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
   return 'click';
 };
 try {

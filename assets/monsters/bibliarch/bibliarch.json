@@ -12,8 +12,8 @@
   "lore": "Every battle ever lost is entered in its pages, together with the date on which it will be lost again. It has never been defeated, for it has not yet written that line.",
   "model": "bibliarch.glb",
   "art": "bibliarch_art.png",
-  "tris": 119078,
-  "bones": 102,
+  "tris": 119934,
+  "bones": 98,
   "size": [
     4.73,
     1.99,
