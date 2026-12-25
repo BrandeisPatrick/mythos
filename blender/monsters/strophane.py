@@ -35,9 +35,10 @@ def band(t):
     border = (Y - bank) * .85
     edge = w - np.abs(Y)
     white = t.soft(border, .004)
-    lines, i, j, far = net(t, S, Y, PER / 32, w / 2.5, None, 1., 1.)
-    node, halo = nodes(i, j, far, .029, .066, np.abs(j) < 3)
-    lay(t, white, lines * (edge > .03), node, border, tone=.35 + .3 * np.cos(Y / w * 1.4), halo=halo)
+    lines, i, j, far = net(t, S, Y, PER / 20, w / 1.5, None, 1., 1.)
+    near = .5 + .5 * np.cos(TAU * s / PER)                      # full by the neck
+    node, halo = beads(t, S, PER / 20, 1., border, .020 + .026 * near, .10, edge > .05)
+    lay(t, white, lines * (edge > .03), node, border, tone=.35 + .3 * np.cos(Y / w * 1.4), halo=halo, focus=near)
     t.paint(MINT, t.soft(.015 - edge, .004)).raise_(.004, t.soft(.024 - edge, .01))
 
 
@@ -50,10 +51,10 @@ neck = Way(np.stack([H - HD * z for z in np.linspace(1.8, 0, 40)]), hermite(H, H
 LN = neck.L
 shape = lambda s: np.stack([.150 + (w * .72 - .150) * smoothstep(s, LN * .45, LN), .150 + (.030 - .150) * smoothstep(s, LN * .35, LN * .97)], 1)
 m.spine(neck, 14, 0, LN, name='n')
-m.along(sweep(neck, shape, -.05, LN, 76, 22, tail=.10).brush(skin(lambda s: shape(np.atleast_1d(s)), LN, turns=0, phase=PI, half=1.1, every=.19, around=9)), 'n')
+m.along(sweep(neck, shape, -.05, LN, 76, 22, tail=.10).brush(skin(lambda s: shape(np.atleast_1d(s)), LN, turns=0, phase=PI, half=1.1, every=0.3, around=6)), 'n')
 P, F = neck.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, horns=1.05)
+m.put_head(P, F, 'body', K, horns=1.05, pale=True)
 pair_fins(m, neck, .46, .92, .15, spine='n', name='fin')
 
 j2 = PER * .56                                                  # the tail leaves near the bottom
@@ -63,7 +64,7 @@ tail = Way(None, hermite(p2, f2[:, 1] * 1.3, tip, unit((.1, 1, .7)) * 1.0), tip 
 LT = tail.L
 ts = lambda s: np.stack([(.24 * (1 - smoothstep(s, 0, LT * .55)) + .085) * (1 - .8 * smoothstep(s, LT * .5, LT)), (.030 + .055 * smoothstep(s, .1, LT * .5)) * (1 - .75 * smoothstep(s, LT * .5, LT))], 1)
 m.spine(tail, 10, 0, LT, name='t')
-m.along(sweep(tail, ts, 0, LT, 64, 18, nose=.10, tail=.04).brush(skin(lambda s: ts(np.atleast_1d(s)), LT, turns=0, phase=0, half=.95, every=.19, around=8)), 't')
+m.along(sweep(tail, ts, 0, LT, 64, 18, nose=.10, tail=.04).brush(skin(lambda s: ts(np.atleast_1d(s)), LT, turns=0, phase=0, half=.95, every=0.3, around=6)), 't')
 blade(m, tail, LT - .08, 1.0, 't')
 
 m.stance({'jaw': (9, 0, 0)})

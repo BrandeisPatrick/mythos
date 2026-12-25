@@ -45,12 +45,12 @@ gape = Limb([(0, -.60, 1.325), (0, -.85, 1.318), (0, -1.10, 1.272)], [(.075, .03
 trunk = [shape, skull, dome, snout]
 body = Body(shape, skull, snout, dome, *two(arm, hand, *fingers, *leg.prims, cheek, brow, *knobs, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 at_head = lambda p: smoothstep((V(0, -.60, 1.42) - p) @ unit(V(0, 1, -.25)), -.03, .08)
-parts = skin(body, .034, [(.0120, (-.4, -1.3, 1.1), (.4, -.50, 1.95), lambda p: (V(0, -.52, 1.42) - p) @ unit(V(0, 1, -.35))),
-                          (.015, (0, -.35, -.05), (.6, .4, .20)), (.014, (0, -.7, .5), (.4, -.36, .74))], tau=.03, rigid=[('head', at_head)])
+parts = skin(body, .040, [(.0150, (-.4, -1.3, 1.1), (.4, -.50, 1.95), lambda p: (V(0, -.52, 1.42) - p) @ unit(V(0, 1, -.35))),
+                          (.019, (0, -.35, -.05), (.6, .4, .20)), (.018, (0, -.7, .5), (.4, -.36, .74))], tau=.03, rigid=[('head', at_head)])
 
 jaw = Limb([(0, -.60, 1.345), (0, -.78, 1.315), (0, -.93, 1.285), (0, -1.035, 1.262)], [(.095, .035, .055), (.085, .024, .046), (.055, .020, .036), (.022, .018, .02)], k=.03, bones=['jaw'], up=(0, .15, 1))
 jbody = Body(jaw, Ell((0, -.66, 1.31), (.10, .10, .04), k=.04, bones=['jaw']), Limb([(0, -.70, 1.355), (0, -.95, 1.312)], [(.055, .022, .02), (.035, .014, .02)], k=.02, bones=['jaw'], cut=True))
-jparts = skin(jbody, .0105, tau=.03)
+jparts = skin(jbody, .014, tau=.03)
 limbs = [arm, leg.thigh, *leg.toes]
 
 
@@ -186,4 +186,4 @@ for f, a in ((0, .5), (20, .5), (24, 1), (36, 1), (40, .3), (52, 0)):
 mo.clip('summon', SL, K, after=settle(m, tail, IDLE[0], SL), fx=[dict(bone='fx_dust', start=19, peak=25, hold=26, end=35, loc=(-.25, 0, 0), scale=1.2)])
 
 if __name__ == '__main__':
-    dino.finish(m, clip='attack', frame=26, yaw=40, pitch=6, zoom=1.2)
+    dino.finish(m, clip='summon', frame=42, yaw=42, pitch=10, zoom=1.2)

@@ -15,8 +15,8 @@ def deck(t):
     vents(t, t.y - .36, t.x - .20, .09, 4, .036, on=(t.x > 0) * 1.)
 
 
-m.put(h, art=livery(win=(-.34, .42, .105, .030, .064), frames=(.28,), belt=.042, spine=(-.62, .40, .10, .125), mark=(-.02, .235), extra=deck, coatfn=chevron(.62, 1.5, (.07,), .035)))
-m.eye((0, -.70, 1.07), .215, pitch=22, lid=14, low=20, mood=16, stern=True, hood=.50)
+m.put(h, art=livery(win=(-.34, .42, .105, .030, .064), frames=(.28,), belt=.042, mark=(-.02, .235), extra=deck, coatfn=chevron(.62, 1.5, (.07,), .035)))
+m.eye((0, -.70, 1.07), .215, pitch=22, lid=24, low=26, mood=10, hood=.50)
 
 # the sickles: root at the stern, tip far in front
 m.bone('wing.L', (.18, .36, 1.10), (.75, .30, 1.12), 'ship')
@@ -30,8 +30,9 @@ def sickle(t):
     lo = np.interp(t.x, (0, .36, .85, 1.5, 2.1), (.24, .24, .30, .20, .05))
     x, y, see = flat(t, 'top')
     ax = np.abs(t.wx)
-    coat(t, t.soft(-.42 - t.wy))                                          # the tip
-    coat(t, t.soft(.020 - np.abs(t.wy + .33)))
+    roof(t, t.soft(-.42 - t.wy))                                          # the tips in blue, his own field
+    coat(t, t.soft(.030 - np.abs(t.wy + .335)))
+    coat(t, t.soft(-1.10 - t.wy))
     d = way(ax, t.wy, [(.30, .10), (.52, .06), (.69, -.16), (.735, -.42)])
     seam(t, t.soft(.006 - np.abs(d)) * t.soft(t.wy + .30), .5)
     d = way(ax, t.wy, [(.30, .38), (.62, .36), (.93, .10), (1.05, -.30)])

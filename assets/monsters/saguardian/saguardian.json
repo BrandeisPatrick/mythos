@@ -14,22 +14,22 @@
   "lore": "The wall fell a hundred years ago and nobody told him. He drinks once a year, salutes the empty road every evening, and has never let anything through.",
   "model": "saguardian.glb",
   "art": "saguardian_art.png",
-  "tris": 35216,
+  "tris": 25568,
   "bones": 71,
   "size": [
-    1.76,
-    0.87,
-    1.93
+    1.88,
+    1.3,
+    1.9
   ],
   "min": [
-    -0.87,
-    -0.51,
+    -0.99,
+    -0.6,
     -0.0
   ],
   "max": [
     0.89,
-    0.36,
-    1.93
+    0.71,
+    1.9
   ],
   "clips": {
     "idle": {
