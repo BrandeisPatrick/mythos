@@ -3,7 +3,7 @@
 import { pt } from './points.js';
 import { stock } from './read.js';
 import { Duel, knit, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
-import { DECK, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, fileOf, titleOf, monsterCard, paintingOf, spellCard, cardBack, tilting } from '../viewer/look.js';
+import { DECK, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, artOf, drawn, fileOf, titleOf, monsterCard, paintingOf, portrait, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { EFFECTS, effectText } from './effects.js';
 import { createWorld, role } from './world.js';
 import { createLog } from './log.js';
@@ -67,7 +67,7 @@ const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.se
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = boss_(names[p]), deck = names[p];
-  if (f.dataset.deck !== deck) { f.dataset.deck = deck; dye(f.parentNode, deck); f.replaceChildren(); if (boss?.card) { const im = new Image(); im.alt = ''; im.src = `${BASE}${boss.slug}/${boss.card}`; const [x, y, k] = HEAD[boss.slug] ?? [50, 22, 2.2]; im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; f.append(im); } }
+  if (f.dataset.deck !== deck) { f.dataset.deck = deck; dye(f.parentNode, deck); f.replaceChildren(); if (boss?.card) f.append(portrait(boss, 2.2)); }
   $(p === ME ? 'count0' : 'backs').replaceChildren(...[p !== ME && ['hand', q.hand.length, 'cards in hand'], ['deck', q.deck.length, 'cards left in the deck', q.deck.length < 5], ['grave', fallen(p).length, 'cards in the graveyard'], COUNT[deck] && (deck !== 'Myth' || d.seals(p)) && ['runes', deck === 'Myth' ? `${q.count}/${STYLES.Myth.sign.n}` : q.count, COUNT[deck]]].filter(Boolean).map(([k, n, say, few]) => { const e = el('span', few ? `${k} few` : k, n); if (k === 'runes') e.style.setProperty('--e', emblem(deck)); e.setAttribute('role', 'img'); e.setAttribute('aria-label', `${n} ${say}`); return e; }));
 }
 // The rules are done with a move before its first picture. ahead: its events that are still to be shown; until then a zone looks as it was.
@@ -180,7 +180,7 @@ const spells = () => [pick?.with, pick?.card, ...d.side[ME].hand, ...d.side[ME].
 const tool = (x) => (mine() && !!made(names[ME]).length ? (pick?.with ? [pick.with] : spells()).find((c) => d.makes(c.kind).some((y) => y.id === x.id)) : undefined); // the card that brings it
 const part = (z) => !!tool(pick.card) && d.canMake(pick.card, 'make', z);
 const serve = (x, z) => act({ a: 'play', id: tool(x).id, as: x.id, ...(z === undefined ? {} : { z }) });
-const round_ = (c, cls = '') => { const i = el('i', cls), im = new Image(), [x, y, k] = HEAD[c.slug] ?? [50, 24, 1.7]; im.alt = ''; im.src = `${BASE}${c.slug}/${c.card}`; if (c.deck === 'Kitchen') im.className = 'whole'; else im.style.cssText = `width:${k * 100}%;transform:translate(-${x}%,-${y}%)`; i.append(im); return i; }; // food is known by its whole shape, a hero by his head
+const round_ = (c, cls = '') => { const i = el('i', cls); i.append(portrait(c)); return i; };
 function shelf() {
   const l = made(names[ME]), only = pick?.card?.type === 'spell' && d.brings(pick.card.kind) ? d.makes(pick.card.kind).map((c) => c.id) : null; document.body.classList.toggle('shelved', l.length > 0);
   $('shelf').replaceChildren(...l.map((c) => {
@@ -683,7 +683,7 @@ function goods() {
   const beasts = [...new Set([...coming(), ...own])].map((x) => d.cards[x]).filter((c) => c?.web), spells = [0, 1].flatMap((p) => [...d.side[p].hand, ...d.side[p].deck].filter((c) => c.type !== 'monster').map((c) => [c.kind, names[p]]));
   for (const c of beasts) l.push({ url: `${BASE}${c.slug}/${c.web}`, mark: c.mark, size: c.bytes ?? 1e6 });
   for (const n of G) { l.push({ url: `assets/grounds/${n}/ground.glb`, size: 1.2e6 }, { url: `assets/grounds/${n}/ground.json`, plain: true, size: 500 }, { url: `assets/grounds/${n}/sky.webp`, pic: true }); }
-  for (const c of beasts) for (const u of [paintingOf(c), c.card && `${BASE}${c.slug}/${c.card}`]) if (u) l.push({ url: u, pic: true, size: 6e4 });
+  for (const c of beasts) l.push({ url: paintingOf(c) || `${BASE}${c.slug}/${c.card}`, pic: true, size: 3e4 }); // one picture for the card, the portrait and the log
   for (const [kind, deck] of spells) l.push({ url: drawn(kind, deck) ? artOf(kind, deck) : emblemOf(deck), pic: true });
   for (const n of new Set(names)) l.push({ url: `assets/props/relic_${fileOf(n)}.glb`, plain: true, size: 15e4 }, { url: `assets/graves/${fileOf(n)}.glb`, plain: true, size: 2e5 });
   return l;
@@ -984,8 +984,8 @@ function place() {
   if (chance) { const r = $('end').getBoundingClientRect(); e.style.transform = `translate(${Math.round(r.right - e.offsetWidth / 2)}px,${Math.round(r.top + (r.height - e.offsetHeight) / 2)}px)`; return; }
   if (['away', 'make'].includes(pick?.mode) && mine()) { e.style.transform = `translate(${Math.round(mid($('hand'))[0])}px,${Math.round((upright_.matches ? (pick.mode === 'make' ? $('shelf') : document.querySelector('#low .counts')) : $('hand')).getBoundingClientRect().top - e.offsetHeight - 8)}px)`; return; }
   if (!a || !mine() || document.body.classList.contains('fight')) return;
-  const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8;
-  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w, Math.min(W - w, x)))}px,${Math.round(pick?.card ? Math.min(r.top - 12, upright_.matches ? $('low').getBoundingClientRect().top - 14 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
+  const [x, y, r] = mid(a), W = innerWidth, w = e.offsetWidth / 2 + 8, big = $('info').classList.contains('open') && !upright_.matches ? $('big').getBoundingClientRect().right + 14 : 0; // never over the card that is being read
+  if (e.childElementCount) e.style.transform = `translate(${Math.round(Math.max(w + (big && x - w < big ? big - 8 : 0), Math.min(W - w, x)))}px,${Math.round(pick?.card ? Math.min(r.top - 12, upright_.matches ? $('low').getBoundingClientRect().top - 14 : 1e4) - e.offsetHeight : Math.min(r.bottom + 10, innerHeight - e.offsetHeight - 8))}px)`;
   if (pull) arrow([x, y], drag.hit ? mid(drag.hit.id === 'top' ? $('face1') : drag.hit) : drag.at);
 }
 // Cards and attackers can be dragged: a card onto the table, an attacker onto its target.
@@ -1056,7 +1056,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.body
 // Keep the table clear of the hand and the plates.
 function fit() {
   const top = $('top').offsetTop + $('top').offsetHeight, hand = $('hand').offsetHeight, wide = innerWidth > innerHeight, flat = wide && innerHeight < 560; // offsets, because the hand may be moved out of sight just now
-  if (innerWidth > 1000 && !flat) world.resize([24, 170, hand - 6, 260]); else if (wide) world.resize([8, 186, hand - 4, 186]); else world.resize([top + 6, 6, hand + $('low').offsetHeight - 4, 6]);
+  if (innerWidth > 1000 && !flat) world.resize([24, 170, hand - 6, 260]); else if (wide) { const side = Math.round(Math.min(186, innerWidth * 0.2)); world.resize([8, side, hand - 4, side]); } else world.resize([top + 6, 6, hand + $('low').offsetHeight - 4, 6]);
   settle(); room4();
 }
 addEventListener('resize', () => { if (document.body.classList.contains('choosing')) { world.resize(); pose(); } else if (d) fit(); });

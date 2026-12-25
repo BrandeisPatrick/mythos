@@ -1,6 +1,6 @@
 // The log of a duel: what happened, turn by turn. One line for each move, what came of it as small signs behind it.
 // Nothing the other one has to keep secret gets in: hidden cards stay hidden, their draws are not listed.
-import { DECK, BASE, short, artOf, emblemOf, drawn } from '../viewer/look.js';
+import { DECK, BASE, short, artOf, emblemOf, drawn, paintingOf, portrait } from '../viewer/look.js';
 import { SPELLS, STYLES } from './rules.js';
 import { pt } from './points.js';
 
@@ -69,7 +69,7 @@ export function createLog(ctx) {
   function thumb(p, c) {
     const e = el(c ? 'button' : 'span', 'thumb'), deck = ctx.names[p]; e.style.setProperty('--f', DECK[deck][0]);
     if (!c) { e.classList.add('back'); return e; }
-    const i = new Image(), m = c.slug && ctx.d.cards[c.slug]; i.alt = ''; i.loading = 'lazy'; i.src = m ? `${BASE}${c.slug}/${m.card}` : !drawn(c.kind, deck) ? emblemOf(deck) : artOf(c.kind, deck); if (!m && drawn(c.kind, deck)) e.classList.add('art');
+    const m = c.slug && ctx.d.cards[c.slug], i = m && paintingOf(m) ? portrait(m) : new Image(); i.alt = ''; if (!i.src) i.src = m ? `${BASE}${c.slug}/${m.card}` : !drawn(c.kind, deck) ? emblemOf(deck) : artOf(c.kind, deck); if (!m && drawn(c.kind, deck)) e.classList.add('art');
     e.append(i); e.setAttribute('aria-label', name(p, c)); e.onclick = () => ctx.see({ p, card: m ? { type: 'monster', slug: c.slug } : { type: 'spell', kind: c.kind } }); return e;
   }
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
