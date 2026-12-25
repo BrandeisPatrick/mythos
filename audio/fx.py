@@ -267,3 +267,27 @@ def vs(s): # one from the left, one from the right, and they meet
     s.lay(horn('D3', .5, s.r, .7), -5, .02, -.6, .5); s.lay(horn('A3', .36, s.r, .7), -5, .17, .6, .5)
     arrival(s, .52, 2, ['D4', 'A4', 'E5']); s.lay(modes([392, 661, 1017, 1490, 2210], [.4, .3, .2, .11, .06], [1, .8, .55, .3, .12], 1.6, s.r), -3, .52, room=.7)
     for i, n in enumerate(['D2', 'A2', 'D3', 'G3']): s.lay(horn(n, 1.7, s.r, .75), -4, .52, (i - 1.5) * .4, .5)
+
+
+# ------------------------------------------------------------ the fusion: the times belong to the scene (they meet at 1.55 s, land at 2.25 s)
+@fx(3.05, 0)
+def fuse(s):
+    d, hit, land = 1.6, 1.55, 2.25; t = secs(d); k = np.clip((t - .25) / (hit - .25), 0, 1) ** 2.2; grow = (.34 + .66 * np.clip(t / hit, 0, 1) ** 2) * np.minimum(1, t / .02)
+    for a, side in (('D3', -1), ('A3', 1)): # a fourth voice of brass and bow on either side, both climb to D5
+        f = N(a) * (N('D5') / N(a)) ** k * (1 + .0035 * np.sin(TAU * (4.6 + 2.5 * k) * t + side)); x = harm(f, .45 + .25 * k, tilt=.7) + .6 * harm(f * 1.004, .45 + .2 * k, tilt=.7, phase=2)
+        place = side * .8 * (1 - k); x = svf(x, 700 + 2300 * k, .7) * grow; g = (place + 1) * np.pi / 4; s.lay(ends(np.stack([x * np.cos(g), x * np.sin(g)]), .004, .03), -3 if side < 0 else -4, room=.5)
+    s.lay(whoosh(d, s.r, [(0, 260), (.5, 420), (1.52, 2900)], 1.1, 1.52, 2.6, .02), -4, room=.3)
+    # they meet: low body, bright edge, gold
+    s.lay(thump(560, 98, .8, .035, .17, 2.8), 4, hit, room=.35); s.lay(noise(.06, s.r, 900, 7000) * np.exp(-secs(.06) / .01), 0, hit, room=.5); s.lay(svf(noise(.8, s.r, 200), 500 + 3200 * np.exp(-secs(.8) / .1)) * np.exp(-secs(.8) / .11), 1, hit, room=.5)
+    for i, n in enumerate(['D3', 'A3', 'D4', 'F#4', 'A4']): s.lay(horn(n, .75, s.r, .74) * np.exp(-secs(.75) / .2), 0 - i * .4, hit, (i - 2) * .35, .5)
+    gold = lambda q: pluck(N(s.r.choice(['D5', 'E5', 'F#5', 'A5', 'D6'])), .5, s.r, .25, .8, .25) * (1 - .8 * q) * s.r.uniform(.4, 1)
+    s.lay(grains(1.1, s.r, 34, gold, .9, 1.4), -5, hit + .02, room=.9)
+    # it comes down
+    s.lay(whoosh(land - 1.72, s.r, [(0, 2600), (land - 1.72, 300)], 1.2, .4, 1.6, .05), 0, 1.72, room=.35)
+    s.lay(thump(330, 66, .9, .05, .24, 3), 6, land, room=.4); s.lay(thump(700, 175, .3, .025, .06, 2.4), 1, land, room=.4); s.lay(stone(s.r, .72, .5), 3, land, room=.5); s.lay(svf(noise(.5, s.r, 150), 300 + 1700 * np.exp(-secs(.5) / .07)) * np.exp(-secs(.5) / .08), -1, land, room=.5)
+    u = secs(1.05); s.lay(ends(svf(sum(harm(N(n) * (1 + .003 * np.sin(TAU * 4.5 * u + i)), .6, phase=i) for i, n in enumerate(['D2', 'A2', 'D3', 'F#3', 'A3', 'D4'])), 1500) * np.exp(-u / .32), .02, .1), 2, land, room=.7)
+
+@fx(0.65, -10)
+def ready(s):
+    for n, at, g, p in (('A4', 0, -1, -.15), ('D5', .11, 0, .15)): s.lay(pluck(N(n), .5, s.r, .8, .9, .5), g, at, p, .5); s.lay(ends(sine(N(n), int(.4 * SR)) * np.exp(-secs(.4) / .09), .004), g - 3, at, p, .5)
+    s.lay(grains(.32, s.r, 9, lambda q: pluck(N(s.r.choice(['D6', 'A5', 'E6'])), .25, s.r, .4, .35, .3) * (1 - q), .9), -13, .14, room=.9)

@@ -1,6 +1,6 @@
 # Sound
 
-Forty effects and fourteen pieces of music, all computed: no samples, no recordings, no quoted tunes. `game/sound.js` plays them.
+Forty-two effects and fourteen pieces of music, all computed: no samples, no recordings, no quoted tunes. `game/sound.js` plays them.
 
     python3 -m venv ~/snd && ~/snd/bin/pip install numpy scipy numba matplotlib     # once, outside the repository; ffmpeg with libmp3lame is needed too
     python audio/make.py                 # everything, about a minute and a half on four cores
@@ -73,6 +73,8 @@ Lengths with the room's echo. Onset: where the loud moment lies, so that it can 
 | `win` | 4.3 | 55 ms | the motif in brass, a bright chord | table.js `over()`: `winner === ME`; `sound.music(null)` with it |
 | `lose` | 4.1 | 4 ms | the motif low, it stays open | the same, otherwise |
 | `vs` | 2.5 | 463 ms | from left and right, they meet | table.js `meet()`, when the page with both decks appears |
+| `fuse` | 3.0 | 1550 ms | two brass voices climb to each other, meet at 1.55 s, land at 2.25 s | table.js: the start of the fusion scene (`world.fuse`), undelayed |
+| `ready` | 0.6 | 1 ms | two soft plucks up, a sparkle | table.js `hand()`: the golden fused card becomes playable |
 
 Newer events: `effect` (a monster's own power) `power` at gain 1.5 with its element at gain 0.5; `tire` `power` with `rate: 0.7`; `drop` `draw` with `rate: 0.85`.
 
