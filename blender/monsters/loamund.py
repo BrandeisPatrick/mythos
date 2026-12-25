@@ -84,12 +84,15 @@ weigh(g, chest=np.clip(1 - kk * 2.2, 0, 1), head=np.clip(kk * 2.2 - .2, 0, 1) * 
 m.add(dens(g, 1.2))
 HO = m.HC + A(0, .02, .22) * U
 hat = lathe([(0, .33), (.10, .33), (.17, .30), (.205, .22), (.225, .10), (.245, .04), (.36, .015), (.52, -.015), (.655, -.06), (.665, -.075), (.52, -.040), (.36, -.012), (.22, .0), (.20, .05), (0, .08)], 56, 1, 180)
+hat.p0 = hat.v.copy(); hat.p0[1 + 9 * 56:, 2] -= 1
+fr_ = smoothstep(-hat.v[:, 1], .16, .50) * smoothstep(np.hypot(hat.v[:, 0], hat.v[:, 1]), .24, .55)      # the brim is pinned up in front
+hat.v[:, 2] += .30 * fr_; hat.v[:, 1] += .20 * fr_; hat.v[1 + 9 * 56:, 1] -= .032 * fr_[1 + 9 * 56:]
 hat.v[:, 2] += .020 * np.sin(np.arctan2(hat.v[:, 0], hat.v[:, 1]) * 3 + .6) * smoothstep(np.hypot(hat.v[:, 0], hat.v[:, 1]), .3, .65)
 
 
 def straw(t):
     r, a = np.hypot(t.x, t.y), np.arctan2(t.x, t.y)
-    up = smoothstep(t.n[:, 2], -.15, .1)
+    up = 1. * (t.z > -.5)                                                 # the underside is marked in p0
     t.paint(t.ramp(r, [(.1, BONE3), (.4, BONE2), (.66, BONE1)])).paint(INK1, (1 - up))
     s = (r + .030 * a / (2 * pi) * 1.) / .060                             # one plait that runs round and round
     t.shade(.30, up * t.soft(.006 - np.abs(s - np.floor(s) - .5) * .060) * (r > .25), PLUM)
@@ -111,7 +114,7 @@ def straw(t):
     t.shade(.4, t.hollow, PLUM)
 
 
-m.add(dens(hat.scale(.98).use('bone').brush(straw), 1.4).rot(-5, 4, 0).move(*(HO + A(0, -.03, .035))), 'head')
+m.add(dens(hat.scale(.98).use('bone').brush(straw), 1.4).rot(-20, 4, 0).move(*(HO + A(0, .045, .045))), 'head')
 
 # ---------------------------------------------------------------- the basket on his back: bones and dried thistles, a fan above his shoulders
 m.bone('basket', (0, .36, Z(112)), (0, .42, Z(134)), 'chest')
@@ -206,7 +209,7 @@ def pose(base, at, along, palm=(.75, -.15, .1), pole=(-.85, .35, -.55), head=(0,
 def ready(b=0., look=0):
     p = m.stand(1, -6, 1.05, look, .5)
     p['chest'] = (p['chest'][0] + 2 - b, *p['chest'][1:])
-    return pose(p, (-.33, -.52, 1.30 + .004 * b), (.02, .04, 1), head=(4 + b, 0, 0))
+    return pose(p, (-.33, -.52, 1.30 + .004 * b), (.02, .04, 1), head=(-8 + b, 0, 0))
 
 
 READY = ready()

@@ -1,6 +1,6 @@
 {
   "slug": "threnold",
-  "name": "Threnold, Cellist of the Quiet Ground",
+  "name": "Threnold, Harpist of the Quiet Ground",
   "deck": "Undead",
   "role": "small",
   "attribute": "DARK",
@@ -13,22 +13,22 @@
   "lore": "He plays one note each evening. The front row has been dead for a century and still rises for it, out of politeness.",
   "model": "threnold.glb",
   "art": "threnold_art.png",
-  "tris": 30541,
+  "tris": 28247,
   "bones": 44,
   "size": [
-    1.24,
-    1.31,
-    1.73
+    1.43,
+    1.61,
+    2.05
   ],
   "min": [
-    -0.61,
-    -0.88,
-    -0.02
+    -0.82,
+    -1.18,
+    -0.0
   ],
   "max": [
-    0.63,
+    0.61,
     0.43,
-    1.71
+    2.05
   ],
   "clips": {
     "idle": {
@@ -36,12 +36,12 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.533,
+      "seconds": 2.5,
       "loop": false,
       "hit": 1.133
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.1,
       "loop": false,
       "guard": [
         0.433,
