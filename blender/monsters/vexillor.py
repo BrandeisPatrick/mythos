@@ -16,8 +16,8 @@ def sash(t, U):
     d = (t.x / U * .72 - (t.z / U - .22) * .70)
     k = t.band(d, .0, .22) * (np.abs(t.z) < CAP)
     t.paint(t.ramp(t.n[:, 2], [(-1, YELLOW_D), (1, YELLOW)]), k).raise_(.006, k)
-    for e in (-.085, .085):
-        t.paint(OLIVE_D, t.band(d, e, .014) * t.stripes(t.z, .05, .6) * (np.abs(t.z) < CAP))
+    for e in (-.125, .125):
+        t.paint(OLIVE_D, t.band(d, e, .035) * (np.abs(t.z) < CAP))
 
 
 m.armour(bulk=1.0, shoulder=1.08, helmet=dict(fin=.15, flare=1.3), chest_paint=sash, hands=(150, 60))
