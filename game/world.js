@@ -405,7 +405,7 @@ export function createWorld(canvas) {
   function stain(p, color, lit = false) { // lit: the spell of the ground is at work, the whole side shines
     const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
   // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
-  // blow fell. Healing closes the youngest.
+  // blow fell. Healing closes the youngest. They are drawn before the shadows (dark, 0.012, order 1), which would hide them otherwise.
   const base_ = [0.34, 0.34], share = [1, 1], count_ = [0, 0]; let wound = null;
   function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
   const rifts = [0, 1].map((p) => {
@@ -419,7 +419,7 @@ export function createWorld(canvas) {
           float w = .012 + .032 * m, line = 1. - smoothstep(w * .45, w, md), halo = (1. - smoothstep(0., .16, md)) * hot * .45; gl_FragColor = vec4(mix(c * .8, c * 2.6 + .4, hot), clamp(line * (.42 + .3 * m + .5 * hot) + halo, 0., 1.) * smoothstep(0., .12, m));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 1; o.visible = false; scene.add(o); return o;
+        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 0.5; o.visible = false; scene.add(o); return o;
   });
   function toll(p, life, full, still = false) {
     share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); const o = rifts[p], l = o.material.uniforms.s.value, n = clamp(Math.ceil((full - life) / 1000 - 0.001), 0, 7), odd = (i) => { const x = Math.sin(i * 12.9898 + p * 78.233 + 1) * 43758.5453; return x - Math.floor(x); }, w = wound; wound = null;
@@ -695,7 +695,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       for (const [i, s] of l.entries()) { // of those who look on the tallest stands in the gap between the two, the next outside of them, then in turn; the two themselves leave a place free behind them
         const w = clamp((s.info.look?.wide ?? 2) * s.m.k, 1.7, 4.4), arc = (w + 0.3) / 8.4; let turn;
         if (i % 2 === 0) { turn = near_ + arc / 2; near_ += arc; } else { turn = far_; far_ = turn + arc * 0.8; if (far_ > 1.5) far_ = 0.7; }
-        const at = tall ? (p ? V(side * (0.3 + i * 1.9 * (i % 2 ? -0.6 : 0.6)), 0, -6.4 - i * 0.5) : V(1.9 + (i % 2) * 1.5, 0, 3.4 + i * 1.5)) : V(side * Math.sin(Math.min(turn, 1.45)) * 8.4, 0, 0.6 - Math.cos(Math.min(turn, 1.45)) * 7.6 - chance_(s) * 0.7);
+        const at = tall ? (p ? V(side * (0.3 + i * 1.9 * (i % 2 ? -0.6 : 0.6)), 0, -6.4 - i * 0.5) : V(i % 2 ? -3.6 : 3.1, 0, 0.9 - i * 1.4)) : V(side * Math.sin(Math.min(turn, 1.45)) * 8.4, 0, 0.6 - Math.cos(Math.min(turn, 1.45)) * 7.6 - chance_(s) * 0.7);
         s.post = at; const m = s.m; m.root.position.copy(at); m.eyes = Math.atan2(-at.x * 0.8, 0.8 - at.z); m.root.rotation.y = m.turn = m.eyes; m.spin = 0; s.away = false; m.u.uFade.value = 0; m.mixer.timeScale = 0.6;
       }
     }
@@ -733,10 +733,13 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (const s of field.flat()) if (s?.m && s.post && !pair_.includes(s)) { const m = s.m, y = s.post.y; after(0.04 + m.root.position.distanceTo(at) / 25, () => tween(0.55, (x) => { if (mine === stage_) m.root.rotation.x = -0.14 * strong * Math.sin(Math.min(1, x * 1.4) * Math.PI) * (1 - x * 0.5); })); if (won === field.findIndex((l) => l.includes(s))) after(0.6 + Math.abs(chance_(s)) * 0.3, () => tween(0.5, (x) => { if (mine === stage_ && !pair_.includes(s)) m.root.position.y = y + Math.abs(Math.sin(x * Math.PI * 2)) * 0.22 * (1 - x * 0.4); })); }
   }
   let angle = -1; // the last place of the camera, never twice the same
+  // Behind the fighters: farther than their last tail.
+  const past = (at, ...l) => { const f = V(0, 0, -1).applyQuaternion(camera.quaternion); return Math.max(camera.position.distanceTo(at) + 2.6, ...l.filter(Boolean).flatMap((m) => block(m).map((q) => q.sub(camera.position).dot(f) * 1.02 + m.wide * 0.2))); };
   // The outline of a fighter lights up in its own colour while it gathers strength.
   function blaze_(m, k, time) { const a = m.u.uEdge.value; tween(time, (x) => { m.u.uEdge.value = lerp(a, k, x); }); }
 
   // Whoever stands before the scene fades away: all who are nearer to the camera than it and in the picture, and all who cover a part of it. scene: the points of each one who plays in it, way: where somebody comes from.
+  const snap = () => { for (const s of field.flat()) if (s?.m) s.m.u.uFade.value = s.away ? 1 : 0; }; // after a cut nobody is still fading
   function clear(keep, c, scene, way = []) {
     const show = [...scene, ...way].map((q) => span(c, q)), near = Math.min(...show.slice(0, scene.length).map((o) => o[4])) - 0.4;
     for (const s of field.flat()) if (s?.m) {
@@ -845,7 +848,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (B?.up) { await Promise.race([B.up.then(() => B.risen), pause(1.3)]); if (left()) return; } // just turned over: first it stands there whole
     const m = A.m, t = B?.m, info = m.card.clips.attack, melee = m.card.range === 'melee', k = m.k, speed = close ? 1 : 1.35;
     const staged = close && !calm, tall = W < H, first = staged && !stage_; pair_ = [A, B]; if (first) muster(); const battle = stage_, over = () => stage_ !== battle || left();
-    let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.45, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
+    let end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize(); if (staged) dir = (tall ? V(0.7, 0, -1) : V(1, 0, -0.1)).normalize().multiplyScalar(a[0] ? -1 : 1);
     // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
     const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = staged ? (tall ? 5.2 : 7) : end.distanceTo(A.at);
     const blowAt = (melee ? m.card.reach ?? 3.2 : 6) * k, inside = L && melee ? (L.body + L.deep * 0.3) * k : 0, reach = Math.min(Math.max(blowAt + shield * 0.5, inside + shield * 0.8), far); if (staged) end = V(0, 0, 0.6).addScaledVector(dir, reach / 2);
@@ -855,11 +858,11 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (staged) {
       for (const s of field.flat()) if (s) s.away = false;
       const two = [block(m, stand), t ? block(t, end) : [end, end.clone().setY(2.2)]], sg = dir.x > 0 ? 1 : -1, m2 = [H * 0.16, W * 0.07, H * 0.12, W * 0.07], wait = tall ? [0.42, 0.55] : [0.09, 0.16, 0.26];
-      const shot = (points, yaws, pitch = wait, mar = m2, roll = 0) => Object.assign(sight(points, yaws, pitch, mar, { see: two.flat() }), { roll: calm ? 0 : roll }), both = [...box(m, stand), ...(t ? box(t, end) : two[1])];
+      const shot = (points, yaws, pitch = wait, mar = m2, roll = 0, pair) => Object.assign(sight(points, yaws, pitch, mar, { see: two.flat(), pair }), { roll: calm ? 0 : roll }), both = [...box(m, stand), ...(t ? box(t, end) : two[1])];
       { let n; do n = Math.floor(Math.random() * 4); while (n === angle); angle = n; } const y0 = [-0.4, -0.17, 0.17, 0.4][angle], side = V(-dir.z, 0, dir.x);
-      const yaw = tall ? [0.12, 0.06, -0.06, -0.12, 0] : ends === 'hold' ? [0.72, 0.5, 0.3].map((x) => x * sg) : ends === 'direct' ? [1.1, 0.9, 0.7, 0.4].map((x) => x * sg) : ends === 'back' ? [0.14 * sg, 0.3 * sg, 0] : [y0, y0 * 0.5, -y0 * 0.5, -y0, 0];
-      turn = yaw[0]; shots = { clash: shot([...both, ...(ends === 'direct' ? [end.clone().addScaledVector(side, 1.6), end.clone().addScaledVector(side, -1.6), end.clone().setY(3)] : []), ...box(m, tall ? begin : begin.clone().lerp(stand, 0.6))], yaw, wait, m2, tall ? 0 : ends === 'direct' ? 0.05 * sg : 0) };
-      if (great) shots.rise = shot(box(m, begin), (tall ? [0.5, 0.3, -0.3] : [0.95, 0.7, 0.45, 0.25]).map((x) => x * (tall ? 1 : sg)), tall ? [0.12, 0.3] : [-0.12, 0.02, 0.14], [H * 0.13, W * (tall ? 0.04 : 0.2), H * 0.08, W * (tall ? 0.04 : 0.2)], 0.06 * sg); // the boss gathers himself: from below, whole
+      const yaw = tall ? [0.12, -0.2, -0.45, 0.4, -0.7] : ends === 'hold' ? [0.72, 0.5, 0.3].map((x) => x * sg) : ends === 'direct' ? [1.1, 0.9, 0.7, 0.4].map((x) => x * sg) : ends === 'back' ? [0.14 * sg, 0.3 * sg, 0] : [y0, y0 * 0.5, -y0 * 0.5, -y0, 0];
+      turn = yaw[0]; shots = { clash: shot([...both, ...(ends === 'direct' ? [end.clone().addScaledVector(side, 1.6), end.clone().addScaledVector(side, -1.6), end.clone().setY(3)] : []), ...box(m, tall ? begin : begin.clone().lerp(stand, 0.6))], yaw, tall ? [0.42, 0.56, 0.7] : wait, m2, tall ? 0 : ends === 'direct' ? 0.05 * sg : 0, tall ? two : undefined) };
+      if (great) shots.rise = shot(box(m, begin), (tall ? (a[0] ? [0.5, 0.3, -0.3] : [1.75, 1.5, 1.25]) : [0.95, 0.7, 0.45, 0.25].map((x) => x * sg)), tall ? [0.12, 0.3] : [-0.12, 0.02, 0.14], [H * 0.13, W * (tall ? 0.04 : 0.2), H * 0.08, W * (tall ? 0.04 : 0.2)], 0.06 * sg); // the boss gathers himself: from below, whole
       if (!tall && (ends === 'back' || (ends === 'kill' && (m.rank === 'ace' || Math.random() < 0.4)))) { // over the shoulder of the one who struck, from where he covers the other least
         const goal = end.clone().addScaledVector(dir, ends === 'kill' ? 2 : 0), him = block(m, stand), it = block(t, goal); let least = 9;
         for (const x of [-0.75, -0.55, -0.95, -0.4]) { const c = shot([...him, ...box(t, goal)], [x * sg], [0.08], [H * 0.14, W * 0.08, H * 0.08, W * 0.08], ends === 'back' ? -0.07 * sg : 0), p = span(c, him), q = span(c, it), cover = Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) / (q[2] - q[0]) + c.bad * 0.2; if (cover < least - 0.12) { least = cover; shots.after = c; } }
@@ -874,8 +877,8 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       } else { // the next one steps out of the half circle, and whoever it means
         lit = [V(-6, 0, -1.5), V(6, 0, -1.5)]; mode = 'close'; m.root.rotation.y = face; walk(m, m.root.position.clone(), begin, over); if (t && t.root.position.distanceTo(end) > 0.3) { t.root.rotation.y = face + Math.PI; walk(t, t.root.position.clone(), end, over); } go(shots.clash, 4); await pause(0.45); if (left()) return;
       }
-      const show = (c, sharp = Math.abs(turn) > 0.5) => { (sharp ? cut : (x) => go(x, 4.5))(c); clear([A, B], c, two); };
-      shots.show = show; if (shots.rise) { cut(shots.rise); clear([A], shots.rise, [block(m, begin)]); go({ pos: shots.rise.pos.clone().lerp(shots.rise.look, 0.08), look: shots.rise.look, roll: shots.rise.roll }, 0.7); blaze_(m, 0.6, 0.4); await pause(0.3); if (left()) return; after(Math.max(0.1, info.hit + wait_ - 0.52), () => { if (!over()) show(shots.clash, true); }); } else show(shots.clash);
+      const show = (c, sharp = Math.abs(turn) > 0.5) => { (sharp ? cut : (x) => go(x, 4.5))(c); clear([A, B], c, two); if (sharp) snap(); };
+      shots.show = show; if (shots.rise) { cut(shots.rise); clear([A], shots.rise, [block(m, begin)]); snap(); go({ pos: shots.rise.pos.clone().lerp(shots.rise.look, 0.08), look: shots.rise.look, roll: shots.rise.roll }, 0.7); blaze_(m, 0.6, 0.4); await pause(0.3); if (left()) return; after(Math.max(0.1, info.hit + wait_ - 0.52), () => { if (!over()) show(shots.clash, true); }); } else show(shots.clash);
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
     { const keep = 0.9 * k, ratio = Math.min(blowAt > reach - shield * 0.5 + 0.05 ? (reach - shield * 0.5 - keep) / (blowAt - keep) : 1, inside > reach - shield * 0.8 + 0.05 ? (reach - shield * 0.8 - keep) / (inside - keep) : 1); if (ratio < 1) m.bend = { dir, keep, ratio: Math.max(0.2, ratio) }; }
@@ -888,13 +891,13 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     const hit = info.hit / speed, from = begin.clone(), run = staged ? Math.min(hit, 0.5) : Math.min(hit * 0.62, 0.5), leap = staged ? { small: 0.75, medium: 0.5, ace: 0.4 }[m.rank] : 0.35;
     const lunge = after(melee ? hit - run : 0, () => tween(melee ? (staged ? run - 0.14 : run * 0.92) : Math.min(hit * 0.7, 0.6), (x) => { const e = staged ? 1 - (1 - x) ** 2 : x * x * (3 - 2 * x); m.root.position.lerpVectors(from, stand, e).setY(melee ? Math.sin(x * Math.PI) * leap : 0); }).then(() => { if (staged && melee && !over()) { puff(stand); if (m.rank === 'ace') cam.shake = Math.max(cam.shake, 0.06); } }));
     if (!t && !calm) after(Math.max(0, hit - 0.35), () => { if (!left()) guard(end, dir, tint_[1 - a[0]] ?? m.glow, 0.36); });
-    if (final && staged) after(Math.max(0, hit - 0.36), () => { if (over()) return; linger_(0.45, 0.8); rays(m.glow, { deep: camera.position.distanceTo(goal) + 2.6, at: goal, rise: 0.3, stay: 0.5, fall: 0.05, dark: 9, k: 0.72 }); }); // the last blow: the world goes dark and slow
+    if (final && staged) after(Math.max(0, hit - 0.36), () => { if (over()) return; linger_(0.45, 0.8); rays(m.glow, { deep: past(goal, m, t), at: goal, rise: 0.3, stay: 0.5, fall: 0.05, dark: 9, k: 0.72 }); }); // the last blow: the world goes dark and slow
     await pause(hit); await lunge; if (left()) return;
     wound = t ? B.at.clone() : V(A.at.x * 0.5, 0, a[0] ? BACK - 1.6 : 1.6 - BACK);
     const at = goal, lost = fall.includes('b');
     sparks(at, 0.6, m.glow, lost || !t ? 40 : 24, 1 + weight * 0.5); if (!calm) vfx.strike(m, at, dir, ((lost || !t ? 1.3 : 0.9) + weight * 0.7) * (staged ? (t ? 0.6 : 0.36) : 1)); ring(end, m.glow, 2.2 + weight * 1.4); shine(at, m.glow, (26 + weight * 26) * (staged ? 0.4 : 1), 0.45);
     if (!t && !calm) { shatter(end, dir, tint_[1 - a[0]] ?? m.glow, Math.round(14 + weight * 28), 0.6 + weight * 0.6); wave(end, dir, m.glow, weight); after(0.12, () => { if (!left()) wave(end, dir, m.glow, weight * 0.6); }); }
-    cheer = lost || !t ? 1 : 0.6; if (staged) { if (lost || !t || m.rank === 'ace') rays(m.glow, { deep: camera.position.distanceTo(at) + 2.6, at, rise: 0.02, stay: 0.24 + weight * 0.14, dark: m.rank === 'ace' || weight > 0.6 ? 0.07 : 0 }); after(0.25, () => { blaze_(m, 0, 0.4); if (t) blaze_(t, 0, 0.4); }); }
+    cheer = lost || !t ? 1 : 0.6; if (staged) { if (lost || !t || m.rank === 'ace') rays(m.glow, { deep: past(at, m, t), at, rise: 0.02, stay: 0.24 + weight * 0.14, dark: m.rank === 'ace' || weight > 0.6 ? 0.07 : 0 }); after(0.25, () => { blaze_(m, 0, 0.4); if (t) blaze_(t, 0, 0.4); }); }
     if (staged) { // the heavier the blow, the longer the bodies stand still and the more the camera feels it
       const boss = m.rank === 'ace', firm = /LIGHT|THUNDER|WIND/.test(m.card.attribute) ? 1.25 : 1; slow = (ends === 'back' ? 0.08 : ends === 'hold' ? (boss ? 0.16 : 0.11) : ends === 'direct' ? 0.13 + weight * 0.1 : boss ? 0.23 : 0.12) * firm; m.jolt = 0.03; if (t) t.jolt = boss ? 0.08 : 0.05;
       cam.shake = (ends === 'direct' ? 0.1 + weight * 0.12 : ends === 'kill' ? (boss ? 0.18 : 0.08) : ends === 'hold' ? 0.08 : 0.03) * (small ? 0.65 : 1); cam.kick.copy(dir).multiplyScalar(ends === 'direct' ? 0.5 : boss ? 0.3 : 0.13); feel(at, ends === 'kill' || ends === 'direct' ? a[0] : ends === 'back' ? 1 - a[0] : -1, boss || weight > 0.6 ? 1 : 0.6);
@@ -907,7 +910,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (t) { t.u.uFlash.value = 0.1; tween(0.1, (x) => { t.u.uFlash.value = 0.1 * (1 - x); }); if (!lost) tween(0.55, (x) => { t.root.position.copy(post).addScaledVector(dir, 0.28 * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (1 - x)); }); }
     if (lost && !calm) { shatter(at.clone().setY(0), dir, t.glow, 30, 0.9); shatter(at.clone().setY(0.4), dir, '#ffffff', 10, 1.2); }
     if (lost) { tween(0.2, (x) => { t.shed = x; }); hurl(t, dir, 1.9); }
-    if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (staged && !over() && shots.after) shots.show(shots.after, true); if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.2; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: camera.position.distanceTo(m.heart()) + 2.6, at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
+    if (t && beaten) after(staged ? 0.2 : 0.12, () => { if (staged && !over() && shots.after) shots.show(shots.after, true); if (left() || A.gone) return; const back = dir.clone().negate(), goal = m.heart(), gap = goal.distanceTo(at) > 3; if (gap && !calm) vfx.fly(t, at, goal, 0.16); after(gap ? 0.16 : 0, () => { if (left() || A.gone) return; if (!calm) { vfx.strike(t, m.heart(), back, staged ? 0.45 : 0.9); wave(at, back, t.glow, 0.5); cam.shake = staged ? 0.13 : 0.2; slow = staged ? 0.14 : 0.05; if (staged) { m.jolt = 0.05; rays(t.glow, { deep: past(m.heart(), m, t), at: m.heart(), rise: 0.02, stay: 0.22, dark: 0.06 }); } } hurl(m, back, 2.2); }); });
     if (final && staged) { slow = 0.34; drag = 0; } onHit?.(project(at));
     await pause(beaten && t ? (staged ? 0.62 : 0.42) : 0.24); if (left()) return;
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
@@ -918,7 +921,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? (G.guard[0] + G.guard[1]) / 2 : 0)) / speed - 0.3, 0.2), () => { if (B.gone || (staged && over())) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); if (staged) return; t.turn = t.face; t.root.position.copy(B.at); });
     await pause(close ? (lost ? 0.85 : 0.6) : 0.25); if (left()) return;
     if (final && staged) { await pause(0.55); return; } // the winner takes over from here
-    if (close && linger) { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
+    if (close && linger && mode === 'close') { const mine = hold; waiting = true; after(1.3, () => { if (mine === hold && mode === 'close' && !left()) home(); }); } else if (close) home();
     await pause(linger ? 0.1 : close ? 0.45 : 0.2);
   }
 
