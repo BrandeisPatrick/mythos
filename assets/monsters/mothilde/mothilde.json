@@ -13,22 +13,22 @@
   "lore": "Souls come to her light like moths. She pins none of them down. She only asks them to sign the visitors' book.",
   "model": "mothilde.glb",
   "art": "mothilde_art.png",
-  "tris": 17409,
-  "bones": 49,
+  "tris": 25290,
+  "bones": 61,
   "size": [
-    1.98,
-    1.16,
-    2.19
+    1.88,
+    1.36,
+    2.82
   ],
   "min": [
-    -0.99,
-    -0.5,
-    0.02
+    -1.07,
+    -0.54,
+    -0.04
   ],
   "max": [
-    0.99,
-    0.66,
-    2.2
+    0.81,
+    0.83,
+    2.78
   ],
   "clips": {
     "idle": {
@@ -36,15 +36,15 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.7,
       "loop": false,
-      "hit": 1.2
+      "hit": 1.267
     },
     "defend": {
       "seconds": 2.1,
       "loop": false,
       "guard": [
-        0.433,
+        0.467,
         1.533
       ]
     },

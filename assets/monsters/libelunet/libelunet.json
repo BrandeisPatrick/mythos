@@ -4,35 +4,35 @@
   "deck": "Egypt",
   "role": "medium",
   "attribute": "WATER",
-  "type": "Insect",
+  "type": "Machine",
   "level": 5,
   "atk": 2200,
   "defense": 1700,
-  "accent": "#5fe0cc",
+  "accent": "#ffb347",
   "range": "ranged",
   "lore": "The ferrymen follow it at night. It has never told them that it is only following the ferry.",
   "model": "libelunet.glb",
   "art": "libelunet_art.png",
-  "tris": 30216,
-  "bones": 45,
+  "tris": 11412,
+  "bones": 14,
   "size": [
-    2.99,
-    3.39,
-    2.95
+    1.94,
+    4.13,
+    2.55
   ],
   "min": [
-    -1.21,
-    -1.51,
-    0.47
+    -0.9,
+    -1.95,
+    1.35
   ],
   "max": [
-    1.77,
-    1.88,
-    3.42
+    1.04,
+    2.17,
+    3.9
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.667,
       "loop": true
     },
     "attack": {
