@@ -52,7 +52,8 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #mat .atk em:first-child,#mat .def em:last-child{opacity:1;font-size:1em}#mat .def em:last-child{order:-1}
 #mat .atk em:first-child::before,#mat .def em:last-child::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}#mat .def em:last-child::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
 #mat .atk .up:first-child,#mat .def .up:last-child{color:#7fe0a6}#mat .atk .down:first-child,#mat .def .down:last-child{color:#ff9b90}
-#mat .nums.def{color:var(--ink);background:var(--paper)}#mat .veiled .nums{opacity:.85}#mat .rest .nums{background:var(--dim)}
+#mat .nums.def{color:var(--ink);background:var(--paper)}#mat .veiled .nums{opacity:.85}#mat .rest .nums{background:var(--dim);color:var(--paper)}#mat .def:not(.rest *) .up:last-child{color:#0b7a45}#mat .def:not(.rest *) .down:last-child{color:#b3261e}#mat .faint .nums{opacity:0}
+#mat .bound .atk em:first-child::before{background:#ffb1a8;-webkit-mask-image:var(--i-lock);mask-image:var(--i-lock)}/* no attack this turn: a lock in the place of the sword */
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #fff;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff2e}}#mat .set::before{box-shadow:none}
 /* who stands on the ground is marked there, with a white circle (world.js) */
@@ -184,7 +185,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #decks button{--d:72px;position:relative;flex:none;padding:4px;scroll-snap-align:center;border-radius:14px;transition:background var(--quick)}
 #decks i{display:block;width:var(--d);height:var(--d);border-radius:var(--r);overflow:hidden}
 #decks img,#rival img,.medal img{width:100%;height:100%;object-fit:cover;display:block}
-#decks [aria-pressed=true]{background:var(--mine,#fff)}#decks button:focus-visible{outline-offset:-3px;box-shadow:none}
+#decks .waits::after{content:"";position:absolute;right:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}#decks .waits::before{content:"";position:absolute;z-index:1;right:9px;top:7px;border:solid #0000;border-width:6px 0 6px 9px;border-left-color:var(--paper)}#decks [aria-pressed=true]{background:var(--mine,#fff)}#decks button:focus-visible{outline-offset:-3px;box-shadow:none}
 /* all of them: at the end of the row, which runs on beneath it */
 #all{position:relative;z-index:1;grid-area:4/2;justify-self:end;align-self:stretch;width:calc(72px + var(--sr));padding:0 var(--sr) var(--sb) 0;display:grid;place-items:center;background:var(--f);transition:background .2s ease-out}#all::before{content:"";width:28px;height:28px;background:radial-gradient(circle closest-side,currentColor 84%,#0000) 0 0/calc(100%/3) calc(100%/3)}
 #start #decks{padding-right:calc(88px + var(--sr))}
@@ -216,7 +217,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .ask,#pile,#log,#room{background:var(--veil)}.ask{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;padding:var(--s4)}.ask p{margin:0}.ask,#pile,#log,#room{animation:fade .15s ease-out}
 #room .line,#room form,#over div,.ask .slab>div{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;align-items:center}
 #setup .slab,#help .slab{justify-items:start}#setup .slab{width:min(480px,100%)}#setup #rows{display:grid;justify-content:stretch;gap:var(--s1);width:100%}.row{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:var(--s3);min-height:48px;text-align:left}
-.seg{display:flex;border-radius:var(--r);background:var(--tint)}.seg button{position:relative;min-width:56px;height:var(--touch);padding:0 10px;display:grid;place-items:center;border-radius:var(--r);font-weight:700;font-size:var(--small);color:var(--dim);transition:background var(--quick)}.seg [aria-pressed=true]{background:var(--f);color:var(--ft)}
+.seg{display:flex;border-radius:var(--r);background:var(--tint)}.seg button{position:relative;min-width:56px;height:var(--touch);padding:0 10px;display:grid;place-items:center;border-radius:var(--r);font-weight:700;font-size:var(--small);color:var(--dim);transition:background var(--quick)}.seg [aria-pressed=true]{background:var(--f);color:var(--ft)}@media(max-width:600px){.seg button:nth-last-child(4),.seg button:nth-last-child(4)~button{min-width:0;padding:0 11px}}
 .switch{position:relative;width:68px;height:var(--touch);border-radius:var(--r);background:var(--tint);transition:background var(--quick)}.switch::before{content:"";position:absolute;left:6px;top:6px;width:28px;height:32px;border-radius:6px;background:var(--paper);transition:transform var(--quick)}.switch[aria-checked=true]{background:var(--f)}.switch[aria-checked=true]::before{transform:translateX(28px)}
 #help .slab{width:min(860px,100%);max-height:calc(100dvh - 32px - var(--st) - var(--sb));overflow:auto}#help h2{grid-area:1/1}#help #tiles{grid-area:2/1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:var(--s2);width:100%;align-items:stretch}#help .shut{grid-area:1/1/3/2;align-self:start;justify-self:end;position:sticky;top:0;right:0;margin:-8px -8px -8px 0}
 @property --u{syntax:"<length>";inherits:true;initial-value:1px}

@@ -23,7 +23,7 @@ const ROWS = {
   speed: ['Speed', 'speed', [[1, '1×'], [1.5, '1.5×'], [2, '2×']]],
   fx: ['Sound', 'sound', [[0, 'Off'], [0.45, 'Soft'], [0.8, 'Full']]],
   music: ['Music', 'music', [[0, 'Off'], [0.5, 'Soft'], [0.8, 'Full']]],
-  gfx: ['Graphics', 'gfx', [['auto', 'Auto', 'Fits your device by itself'], ['low', 'Low', 'Smooth and cool'], ['mid', 'Medium'], ['high', 'High']]],
+  gfx: ['Graphics', 'gfx', [['auto', 'Auto', 'Fits your device by itself'], ['low', 'Low', 'Smooth and cool'], ['mid', 'Mid', 'Medium'], ['high', 'High']]],
 };
 const set = { foe: 'auto', cam: 'smart', speed: 1, gfx: 'auto', fx: 0.8, music: 0.5 };
 for (const [k, [, , l]] of Object.entries(ROWS)) { let v; try { v = localStorage[`mythos-${k}`]; } catch {} const f = l.find((x) => String(x[0]) === v); if (f) set[k] = f[0]; }
@@ -85,7 +85,7 @@ function draw() {
   row(0); row(1); hand(); shelf();
   for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
   for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
-  if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
+  if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], crests: [emblemOf(names[ME]), emblemOf(names[1 - ME])], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
   $('end').disabled = !mine(); document.body.classList.toggle('yours', d.player === ME); document.body.classList.toggle('done', mine() && !moves());
   tell(); settle(); repile(); refetch(); beckon();
 }
@@ -99,8 +99,8 @@ function settle() {
   const fight = world.mode !== 'board'; world.open(!fight && !!$('f0').querySelector('.land')); for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => world.mark(p, z, circle(b)));
   document.body.classList.toggle('fight', fight); document.body.classList.toggle('between', world.waiting);
   for (const b of document.querySelectorAll('.yard,.beside')) { const [x, y, w, h] = world.rect(+b.dataset.p, b.dataset.k ?? 'grave'); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; }
-  if (fight) return;
-  for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; if (p && b.dataset.z) { const top = world.head(0, 4 - z)?.[1] ?? 1e4; b.style.setProperty('--up', `${Math.max(0, Math.min(26, y + h + 12 - top)).toFixed(0)}px`); } }); // the rival's numbers make way for the head of whoever stands before them
+  if (fight) return; const dark = world.veil; $('mat').style.opacity = dark > 0.02 ? (1 - dark).toFixed(2) : '';
+  for (const p of [0, 1]) [...$('f' + p).children].forEach((b, z) => { b.classList.toggle('faint', world.faint(p, z)); const [x, y, w, h] = world.rect(p, z); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; b.style.width = `${w.toFixed(1)}px`; b.style.height = `${h.toFixed(1)}px`; if (p && b.dataset.z) { const top = world.head(0, 4 - z)?.[1] ?? 1e4; b.style.setProperty('--up', `${Math.max(0, Math.min(26, y + h + 12 - top)).toFixed(0)}px`); } }); // the rival's numbers make way for the head of whoever stands before them
   place();
 }
 world.onframe = settle; world.under = () => !!document.querySelector('#pile:not([hidden]),#room:not([hidden]),#setup:not([hidden]),#help:not([hidden]),#sure:not([hidden]),#tour:not([hidden]),#choice:not([hidden])'); // a page lies over the table
@@ -114,13 +114,14 @@ function zone(p, z) {
   if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, d.atk(p, m) - yet), f = d.def(p, m); n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', a), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', f)); b.append(n); if (m.hidden) b.classList.add('veiled'); }
   b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position`);
   if (chance && touched(p, z)) b.classList.add('aim'); // who strikes, and whom
+  if (d.side[p].hushed && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
   if (mine()) {
     if (p === ME) {
       if (pick?.mode === 'tribute') { if (!extra(pick.card) || pick.give.includes(z) || d.partners(pick.card, pick.give).includes(z)) b.classList.add('aim'); b.setAttribute('aria-pressed', pick.give.includes(z)); }
       else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
       else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? z !== pick.z : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
-      if (m.attacked || m.stuck || m.late === d.turn) b.classList.add('rest');
+      if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
   }
   b.onclick = () => (p === ME ? tapMine(z) : tapRival(z));
@@ -202,8 +203,9 @@ function tell() {
   let text = '', big = null, fx = null, head = '', hint = '';
   if (chance) {
     const c = d.side[ME].back[chance.i], x = spell(c.kind, ME); if (!look) { big = face(c, ME); text = x.text; fx = spellSigns(x, names[ME]); }
-    hint = `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.', fall: 'Your hero is destroyed.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
-    if (chance.pay) { acts.push(flames(1, 0, 'Give')); add('Back', 'x', () => { chance.pay = false; draw(); }); acts.at(-1).className = 'act small'; }
+    hint = look ? 'A question is still open.' : `${{ summon: 'A monster arrives.', attack: 'The rival attacks.', spell: 'The rival plays a spell.', set: 'The rival sets a card.', fall: 'Your hero is destroyed.' }[chance.when] ?? 'The rival opens a card.'} ${chance.pay ? 'Choose the card you give for it.' : 'Open this card?'}`;
+    if (look) { add('Back', 'x', () => { look = null; draw(); }); acts.at(-1).className = 'act small'; } // another card is open: first back to the question
+    else if (chance.pay) { acts.push(flames(1, 0, 'Give')); add('Back', 'x', () => { chance.pay = false; draw(); }); acts.at(-1).className = 'act small'; }
     else { add('Use', 'spark', () => { if (c.kind === 'deny' && d.side[ME].hand.length > 1) { chance.pay = true; draw(); } else chance.ok(chance.i); }); add('Pass', 'next', () => chance.ok(null), false); }
   }
   if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
@@ -238,7 +240,7 @@ function tell() {
         if (d.canAttack(z) && d.direct(z) && !d.flies(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
         if (d.canAttack(z) && d.flies(z)) add('Fly past', 'rise', () => attack(z, null), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
-        if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length);
+        if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
       }
     }
   } else if (look) {
@@ -496,6 +498,7 @@ async function play(events) {
       draw(); if (e.now || e.out) { $('banner').replaceChildren(sealSign(e.p, e.now, e.out)); if (fast) await wait(1500); else { if (events[i - 1]?.e !== 'gale') { if (e.out || e.now === 1 || e.now >= STYLES.Myth.sign.n - 1) { await on(seal(e.out ? 'out' : 'light', e.p, e.now)); await wait(300); } else { world.seal('light', s(e.p), e.now, false); await wait(420); } } await wait(380); } $('banner').replaceChildren(); }
     }
     else if (e.e === 'count') { sign(e.p); $(e.p === ME ? 'count0' : 'backs').querySelector('.runes')?.classList.add('grow'); await wait(300); }
+    if (e.e === 'hush' && e.p === ME) ban = events.slice(0, i).findLast((x) => x.e === 'spell' && x.p !== ME && x.kind); if (ban && e.e === 'hush' && e.p === ME) ban = { type: 'spell', kind: ban.kind };
     if (e.e === 'gale' || e.e === 'hush') { draw(); await wait(300); }
     if (e.ground) { const q = names[d.side[1 - e.p].ground ? 1 - e.p : ME]; if (arena !== q) { sound.music(q); await on(there(q)); } } // the duel moves to the ground that is left
     if (e.e === 'battle') { await on(battle(e, rest)); for (const x of rest) if (x.e === 'destroy' && x.why === 'battle') was[x.p][x.z] = null; } // they fell with the blow
@@ -554,7 +557,7 @@ function struck(p, n) {
 }
 // Whose turn it is: the face of that deck sweeps in from its own side. What a deck's rule does: its emblem and the signs.
 function turnSign(p) { const e = el('div', p === ME ? 'who us' : 'who'), f = $('face' + s(p)).cloneNode(true); f.removeAttribute('id'); dye(e, names[p]); e.append(f, el('span', 'off', p === ME ? 'Your turn' : pal ? 'Your friend’s turn' : 'The rival’s turn')); return e; }
-function styleSign(p) { const e = el('span', 'style'), i = el('i'); i.style.backgroundImage = emblem(names[p]); e.append(i, waySigns(names[p], STYLES[names[p]])); return e; }
+function styleSign(p) { const e = el('span', 'style'), i = el('i'); i.style.backgroundImage = emblem(names[p]); e.append(i, waySigns(names[p], STYLES[names[p]])); if (p !== ME) for (const w of e.querySelectorAll('.w')) w.textContent = w.textContent.replace(/^Rival\b/, 'You').replace(/\brival\b/, 'your'); return e; } // the other one's rule speaks to you
 // The seals, large in the middle: how many burn, and what that means.
 function sealSign(p, now, out) {
   const n = STYLES.Myth.sign.n, left = n - now, e = el('div', p !== ME && left < 3 ? 'seals near' : 'seals'), r = el('div');
@@ -762,7 +765,7 @@ $('rival').onclick = () => { if (!asked) tour(); };
 let chosen = ''; try { chosen = localStorage['mythos-deck'] ?? ''; } catch {} const newcomer = !chosen;
 function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
-  const l = $('decks'); for (const b of l.children) b.setAttribute('aria-pressed', b.dataset.deck === name);
+  const l = $('decks'); const left = stored()?.names[0]; for (const b of l.children) { b.setAttribute('aria-pressed', b.dataset.deck === name); const w = b.dataset.deck === left; b.classList.toggle('waits', w); b.setAttribute('aria-label', titleOf(b.dataset.deck) + (w ? ', a duel is waiting' : '')); } // a duel that was left waits at its deck
   dye($('start'), name); dye(document.body, name); $('decks').style.setProperty('--mine', DECK[name][1]); fill(name);
   $('ask').textContent = titleOf(name); $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) { const o = stored(); saved = o?.names[0] === name ? o : null; rivalry = saved?.names[1] ?? null; } label();
   const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
@@ -930,9 +933,10 @@ addEventListener('pointerdown', (e) => {
   const b = e.target.closest?.('#hand button,#f0 button[data-z]'); if (!b) return;
   drag = { x: e.clientX, y: e.clientY, finger: e.pointerId, b, card: b.dataset.id && [...d.me.hand, ...d.me.extra].find((c) => c.id === +b.dataset.id), z: +b.dataset.z };
 });
+let ban = null; // the card that forbids your attacks this turn
 function lift() {
   const c = drag.card; if (!mine() || (c && !playable(c) && !settable(c))) return false;
-  if (!c && !d.canAttack(drag.z)) { const b = drag.b; if (d.me.field[drag.z]?.pos === 'atk') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); } return false; } // it shakes its head
+  if (!c && !d.canAttack(drag.z)) { const b = drag.b; if (d.me.field[drag.z]?.pos === 'atk') { b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); if (d.me.hushed && ban && !$('banner').firstChild) { const f = face(ban, 1 - ME); $('banner').replaceChildren(f); setTimeout(() => f.remove(), 1500); } } return false; } // it shakes its head, and the card that forbids it is shown
   drag.on = true;
   if (c) { pick = { id: c.id, card: c }; if (c.type === 'monster' ? needs(c) : playable(c) && (d.aims(c) || d.marks(c)?.length > 1)) Object.assign(pick, c.type === 'monster' ? { mode: 'tribute', give: [], hidden: false } : { mode: 'aim' }); $('ghost').replaceChildren(face(c, ME)); $('ghost').hidden = false; draw(); }
   else { const left = !!pick?.mode; pick = { z: drag.z }; if (left) { hand(); for (const b of $('mat').querySelectorAll('#f0 .aim,#b0 .aim,#b1 .aim')) b.classList.remove('aim'); } row(1 - ME); tell(); for (const b of $('f0').children) if (b.dataset.z) b.setAttribute('aria-pressed', b === drag.b); settle(); } // the row the finger is on stays as it is
