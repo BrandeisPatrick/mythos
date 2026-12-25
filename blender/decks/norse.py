@@ -245,13 +245,14 @@ def coat(t, u, v, size=.085, long=2.0, strength=1., seed=0, strands=4):
 
 
 # ---------------------------------------------------------------- fur as sculpted locks, all locks of a coat in one part
-def locks(L, bow=.42, rows=7):
+def locks(L, bow=.42, rows=7, melt=.55, wide=2.2):
     """L: list of dicts(p, d, n, l, w, th, lift, curl, side): a lock from p along d on a surface with normal n. l length, w width, th thickness (metres); lift: how far the
-    tip stands off (share of l), curl: tip bends back towards the surface or gravity; side: bend across. -> one Geo; paint it with fur()."""
-    V, F, P0, k0 = [], [], [], 0
+    tip stands off (share of l), curl: tip bends back towards the surface or gravity; side: bend across. -> one Geo; paint it with fur().
+    Neighbours in the list that lie side by side (nearer than `wide` widths) melt into one sheet along the first `melt` of their length: a row is one piece with free tips."""
     q = np.linspace(0, 1, rows)
-    sec_u = np.array([-1, -.5, 0, .5, 1, 0.])
-    for i, o in enumerate(L):
+    su, up = np.array([-1, -.5, 0, .5, 1, 0.]), np.array([0, .72, 1, .72, 0, -.35])
+    K = []
+    for o in L:
         d, n = unit(o['d']), np.asarray(o['n'], float)
         n = unit(n - d * (n @ d))
         s = np.cross(d, n)
@@ -261,39 +262,76 @@ def locks(L, bow=.42, rows=7):
         T, S, N = frame_along(C, n)
         wd = w * np.minimum(1, .80 + q / .30 * .20) * np.maximum(1 - (np.maximum(q - bow, 0) / (1 - bow)) ** 1.7, 0.02)
         h = th * np.minimum(1, .35 + q / .25 * .65) * np.maximum(1 - q ** 2.2, .03)
-        up = np.array([0, .72, 1, .72, 0, -.35])
-        for j in range(rows):
-            V.append(C[j] + np.outer(sec_u * wd[j], S[j]) + np.outer(up * h[j], N[j]))
-            P0.append(np.stack([sec_u, np.full(6, i * 4 + q[j]), np.full(6, q[j] * l)], 1))
-        ix = k0 + np.arange(rows * 6).reshape(rows, 6)
-        for j in range(rows - 1):
-            for a in range(6):
-                b = (a + 1) % 6
-                F.append((ix[j, a], ix[j + 1, a], ix[j + 1, b], ix[j, b]))
-        F.append(tuple(ix[-1][::-1]))
-        k0 += rows * 6
-    g = Geo(np.vstack(V), F, mat='hair', sharp=180)
-    c = g.v[list(F[0])]
-    if np.cross(c[1] - c[0], c[3] - c[0]) @ (c.mean(0) - g.v[:6].mean(0)) < 0:
+        K.append(dict(V=np.stack([C[j] + np.outer(su * wd[j], S[j]) + np.outer(up * h[j], N[j]) for j in range(rows)]), S=S[0], p=C[0], w=w, l=l))
+    # which lock follows which: only when it really lies beside it, always on the same side
+    m_, J, link, seen = len(K), int(round(melt * (rows - 1))), {}, set()
+    for i in range(m_):
+        for k in ([i + 1] if i + 1 < m_ else []):
+            e = K[k]['p'] - K[i]['p']; x = float(e @ K[i]['S'])
+            if np.linalg.norm(e) < wide * (K[i]['w'] + K[k]['w']) and abs(x) > .55 * np.linalg.norm(e) and K[i]['S'] @ K[k]['S'] > .2:
+                link[i] = (k, 1 if x > 0 else -1)
+    runs, i = [], 0
+    while i < m_:
+        r, sg = [i], 0
+        while r[-1] in link and (sg == 0 or link[r[-1]][1] == sg):
+            sg = link[r[-1]][1]; r.append(link[r[-1]][0])
+        a, z = K[r[-1]], K[r[0]]
+        e = z['p'] - a['p']
+        ring_ = len(r) > 5 and np.linalg.norm(e) < wide * (a['w'] + z['w']) and (e @ a['S']) * sg > .5 * np.linalg.norm(e)
+        runs.append((r[::-1] if sg < 0 else r, ring_)); i = r[-1] + 1
+    V, F, P0, base = [], [], [], 0
+    for no, (r, ring_) in enumerate(runs):
+        n_ = len(r); ix = np.zeros((n_, rows, 6), int)
+        for c, i in enumerate(r):
+            for j in range(rows):
+                for a in range(6):
+                    left = c > 0 and a == 0 and j <= J
+                    if left:                                             # shared with the lock before: halfway between both edges
+                        ix[c, j, a] = ix[c - 1, j, 4]
+                        V[ix[c, j, a]] = (V[ix[c, j, a]] + K[i]['V'][j, 0]) / 2
+                        continue
+                    ix[c, j, a] = base; base += 1
+                    V.append(K[i]['V'][j, a].copy()); P0.append((2 * c + su[a], no * 4 + q[j], q[j] * K[i]['l']))
+        if ring_:                                                        # a closed collar: the last edge lies on the first one
+            for j in range(J + 1):
+                mid = (V[ix[-1, j, 4]] + V[ix[0, j, 0]]) / 2
+                V[ix[-1, j, 4]], V[ix[0, j, 0]] = mid, mid.copy()
+        for c in range(n_):
+            for j in range(rows - 1):
+                for a in range(6 if n_ == 1 or j >= J else 4):           # melted parts need no underside: they lie on the body
+                    b = (a + 1) % 6
+                    F.append((ix[c, j, a], ix[c, j + 1, a], ix[c, j + 1, b], ix[c, j, b]))
+            F.append(tuple(ix[c, -1][::-1]))
+    V = np.array(V)
+    g = Geo(V, F, mat='hair', sharp=180)
+    c0, o0 = g.v[list(F[1])], K[runs[0][0][0]]
+    if np.cross(c0[2] - c0[0], c0[3] - c0[1]) @ (o0['V'][0, 2] - o0['V'][0, 5]) < 0:
         g.f = [x[::-1] for x in g.f]
-    g.p0 = np.vstack(P0)
-    return g.paint('#ffffff')
+    use = np.unique(np.concatenate([np.asarray(x) for x in g.f])); new = np.zeros(len(V), int); new[use] = np.arange(len(use))
+    g.v, g.f, g.col = g.v[use], [tuple(int(new[i]) for i in x) for x in g.f], np.ones((len(use), 4))
+    g.p0 = np.array(P0, float)[use]
+    return g.tile('hair')
+
+
+def strandwise(t):
+    """Of a pixel on locks(): number of its lock, way along it 0..1, place across it -1..1."""
+    r = np.floor((t.y + .5) / 4); c = np.floor((t.x + 1) / 2)
+    return r * 37 + c, np.clip(t.y - r * 4, 0, 1), t.x - 2 * c
 
 
 def fur(root=ICE0, mid=ICE2, tip=ICE4, strands=3, sheen=.45, region=None, seed=0, vary=.22):
     """Painter for locks(): dark at the root, light at the tip, combed strands, a soft band of light. region(t) -> list of (mask, (root, mid, tip)) recolours parts of the coat."""
     def fn(t):
-        i = np.floor((t.y + .5) / 4)
-        q = np.clip(t.y - i * 4, 0, 1)
+        i, q, u = strandwise(t)
         r = np.abs(np.sin(i * 12.9898 + seed) * 43758.5453) % 1
-        x = t.x / np.maximum(.30, 1 - q ** 1.6 * .8)
+        x = u / np.maximum(.30, 1 - q ** 1.6 * .8)
         comb = np.cos(x * pi * strands + r * 6 + q * 1.5)
         k = np.clip(q * .95 + (r - .5) * vary * 2 + .10 * comb, 0, 1)
         t.paint(t.ramp(k, [(0, root), (.42, mid), (1, tip)]))
         for m, c in (region(t) if region else []):
             t.paint(t.ramp(k, [(0, c[0]), (.42, c[1]), (1, c[2])]), m)
         t.shade(.42, smoothstep(comb, -.45, -.9), NIGHT).light(.40, np.exp(-((q - sheen) / .13) ** 2) * smoothstep(comb, .0, .9), ICE4)
-        t.shade(.55, smoothstep(np.abs(t.x), .70, 1.0) * (1 - q * .7) * .6, NIGHT).shade(.6, t.hollow * .8, NIGHT)
+        t.shade(.55, smoothstep(np.abs(u), .70, 1.0) * (.25 + q * .5), NIGHT).shade(.6, t.hollow * .8, NIGHT)
         t.raise_(.006, comb * (1 - q * .5))
     return fn
 
@@ -423,7 +461,7 @@ def _density(s, body, size):
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.context.scene.tool_settings.use_uv_select_sync = True
-    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=1.6 / size, shape_method='AABB')
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=1.6 / size, shape_method='CONVEX' if size >= 2048 else 'AABB')
 
 
 def _patch():
@@ -451,14 +489,34 @@ class Dense:
     """Mix-in for Monster and Human: parts marked with dens() get their share of the texture."""
     _textures = _patch()
 
+    aim = 0
+
+    def _slim(s):
+        """Thins the big smooth parts (not the locks of fur, not effects) by one share until the figure has about `aim` triangles, effects included."""
+        cnt = lambda p: sum(len(q) - 2 for q in p.f)
+        big = [p for p in s.parts if not p.fx and cnt(p) > 700 and p.grain != 12 and p.mat != 'cloth' and not p.w[1] is None and not any(b.startswith('fx') for b in p.w[1])]
+        over, n = sum(map(cnt, s.parts)) - s.aim, sum(map(cnt, big))
+        if s.aim and over > 0 and big:
+            share = max(.45, 1 - over / n)
+            for p in big:
+                thin(p, share)
+            print(f'  slim: {n} -> {sum(map(cnt, big))}, share {share:.2f}')
+
     def _make_armature(s):
-        tally(s)
+        s._slim(); tally(s)
         super()._make_armature()
 
     def add(s, geo, *a, **kw):
         n = len(s.parts)
+        if kw.get('mirror') and geo.w and geo.w[0] == 'map':                 # the kit cannot mirror explicit weights
+            kw = {**kw, 'mirror': False}
+            two = geo.copy(); two.w = None; two = two.mirrored(); two.dens = getattr(geo, 'dens', 1.)
+            two.w = ('map', {_kit._flip(b): x for b, x in geo.w[1].items()}, 0)
+            s.add(two, *a, **kw)
+            n = len(s.parts)
         g = super().add(geo, *a, **kw)
         for p in s.parts[n:]:
+            p.grain = p.grain or {'hair': 16, 'stone': 13, 'cloth': 1}.get(p.mat)            # fur, oak, cloth; all else stays plain
             p.dens = getattr(geo, 'dens', 1.)
             if p.art is None and p.dens != 1 and not p.fx:
                 p.art = lambda t: None
@@ -497,6 +555,7 @@ class Brushed:
         g = super()._shell(**kw)
         if g is not None:
             g.art, g.dens = brush or (lambda t: None), dens
+            g.grain = g.grain or {'cloth': 1, 'skin': 3}.get(g.mat)          # woven cloth, leather
             thin(g, share)
         return g
 
@@ -537,6 +596,18 @@ class Folk(Brushed, Dense, Human):
 
 class Mould(Brushed, Form):
     """A painted helmet: a second surface round the head (see human.Form)."""
+
+
+def boots(m, fn, k=1., dens_=1., tris=700):
+    """Closed boots, one smooth form each, over the bare feet of the figure. k: how stout; fn paints them (metres of the monster at rest)."""
+    a, t = m.P['ankle'], m.P['toe']
+    d = unit((t - a) * [1, 1, 0]); r = m.U * .185 * k
+    f0, z = A(a[0], a[1], 0), UP
+    foot = np.linalg.norm((t - a) * [1, 1, 0])
+    g = fuse([tube([f0 + z * (a[2] + 1.1 * r), f0 + z * a[2] * .9, f0 + z * r * .75 - d * r * .10], [r * .92, r * .95, r * 1.0], 18, 5, sharp=180),
+              tube([f0 - d * r * .55 + z * r * .60, f0 + d * foot * .45 + z * r * .72, f0 + d * foot * .95 + z * r * .52, f0 + d * (foot * 1.05 + r * .85) + z * r * .42], [(r * .78, r * .62), (r * .92, r * .74), (r * 1.0, r * .54), (r * .62, r * .36)], 18, 5, sharp=180)], r * .17, 5, tris)
+    g.v[:, 2] = np.maximum(g.v[:, 2], .003)
+    m.add(dens(g.paint('#ffffff').use('metal').brush(fn), dens_), 'foot.L', mirror=True)
 
 
 def helm_(m, dome, face, eyes=LIGHT, slant=.30, goggles=None, guard=True, neck=True, **shape):
@@ -750,7 +821,7 @@ def effects(m, hit=(0, -4, .9), ward=(0, -1.6, 1.2), R=1.25, big=1., ice=6, flak
         a = 2 * pi * i / flakes + .4
         d = unit(A(sin(a), .35 * cos(i * 2.1), cos(a) * .8 + .35))
         fx_bone(m, f'fx_fl{i}', hit)
-        m.add(flake((.13 + .05 * (i % 3)) * big).rot(20 * (i % 4), 0, 25 * (i % 5 - 2)).move(*hit), f'fx_fl{i}')
+        m.add(flake((.13 + .05 * (i % 3)) * min(big, 1.)).rot(20 * (i % 4), 0, 25 * (i % 5 - 2)).move(*hit), f'fx_fl{i}')
         X.fl.append((f'fx_fl{i}', d))
     if mouth is not None:
         for i in range(2):

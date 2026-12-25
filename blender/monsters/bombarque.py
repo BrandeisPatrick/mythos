@@ -19,8 +19,8 @@ def deck(t):
     seam(t, t.soft(.007 - np.abs(d)) * (t.x < 0) + t.band(t.z, 0, .014) * t.soft(d) * (t.x < 0))
 
 
-m.put(h, art=livery(win=(-.22, .44, .135, .036, .074), frames=(-.12, .16, .52), rails=(.25,), mark=(-.03, .32), extra=deck, coatfn=chevron(.98, 1.2, (.09,), .04)))
-m.eye((0, -.50, 1.14), .29, pitch=22, lid=22, low=26, mood=13, hood=.58)
+m.put(h, art=livery(win=(-.22, .44, .135, .036, .074), frames=(.52,), spine=(-.4, .56, .19, .19), mark=(-.02, .34), extra=deck, coatfn=chevron(.98, 1.2, (.09,), .04)))
+m.eye((0, -.50, 1.14), .29, pitch=2, lid=17, low=24, mood=14, stern=True, hood=.58)
 
 # the boomerang
 w = wing([(.22, -.06, 1.14), (.58, .10, 1.17), (.96, .38, 1.21), (1.22, .74, 1.33), (1.32, 1.02, 1.56), (1.35, 1.26, 1.82)],
@@ -37,8 +37,6 @@ def span(t):
     coat(t, t.soft(.020 - np.abs(t.wz - 1.34 + t.wy * .10)))
     coat(t, t.soft(.055 - e) * t.soft(1.2 - ax))
     seam(t, t.band(e, .055, .012), .5)
-    for q in (.46, .72):
-        seam(t, t.band(ax, q, .013))
     b = np.interp(ax, X, (.30, .34, .54, .84, 1.3))
     seam(t, t.soft(.0065 - np.abs(t.wy - b)) * t.soft(1.0 - ax), .5)
     number(t, x - .90 * np.sign(x), y + .34, .19, '03', BLUE, on=see * t.soft(.26 - np.abs(ax - .90)))
@@ -46,7 +44,8 @@ def span(t):
 
 
 m.put(w, mirror=True, art=span)
-m.engine((.56, .56, 1.25), .165, .60, mirror=True)
+m.engine((.56, .56, 1.25), .165, .56, mirror=True, nose=True)
+m.gun((.80, .06, 1.17), .85, mirror=True)
 m.engine((0, .76, 1.26), .17, .46)
 # the bay: three lamps under the belly
 bay = tube([(0, -.20, .70), (0, .26, .72)], [(.17, .07), (.17, .07)], 28, 8).use('metal').surface('smooth').paint(STEEL)
@@ -74,7 +73,7 @@ m.stance({'ship': dict(rot=(-3, 0, 0))})
 m.idle(100, 5, .06)
 bomb = lambda i, f, x: {f'fx_bomb{i}': {f: dict(loc=(0, 0, .15), scale=HID), f + 3: dict(loc=(0, -.35, .05), scale=1.), f + 9: dict(loc=(x * .7, -3.1 - .25 * i, .62), scale=1.15),
                                        f + 15: dict(loc=(x * 1.3, -5.58 - .50 * i, .24), scale=1.3), f + 18: dict(loc=(x * 1.3, -5.58 - .50 * i, .22), scale=HID)}}
-K = {12: {'ship': dict(rot=(-22, 12, -14), loc=(.10, .50, .42))}, 22: {'ship': dict(rot=(18, -8, 4), loc=(0, -.10, .55))}, 30: {'ship': dict(rot=(14, 0, 0), loc=(0, -.45, .48))},
+K = {12: {'ship': dict(rot=(-22, 30, -20), loc=(.10, .50, .42))}, 22: {'ship': dict(rot=(18, -8, 4), loc=(0, -.10, .55))}, 30: {'ship': dict(rot=(14, 0, 0), loc=(0, -.45, .48))},
      40: {'ship': dict(rot=(-6, 0, 0), loc=(0, -.30, .55))}, 54: {'ship': dict(rot=(-8, -10, 4), loc=(0, .16, .20))}}
 for i, (f, x) in enumerate(((19, 0), (23, .55), (27, -.55))):
     for b, t in bomb(i, f, x).items():

@@ -1,0 +1,58 @@
+{
+  "slug": "fennock",
+  "name": "Fennock, Shepherd of Storms",
+  "deck": "Puppy",
+  "role": "medium",
+  "attribute": "WIND",
+  "type": "Beast",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "accent": "#ffd9a0",
+  "reach": 3.0,
+  "lore": "He was given a flock of forty and a sky full of thunder, and brought both home before dark. The clouds over the valley still move in one line, and turn when he whistles.",
+  "range": "melee",
+  "model": "fennock.glb",
+  "art": "fennock_art.png",
+  "tris": 34612,
+  "bones": 35,
+  "size": [
+    1.18,
+    3.48,
+    2.02
+  ],
+  "min": [
+    -0.51,
+    -1.85,
+    0.01
+  ],
+  "max": [
+    0.67,
+    1.63,
+    2.03
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.3,
+      "loop": false,
+      "hit": 1.0
+    }
+  },
+  "_warn": []
+}

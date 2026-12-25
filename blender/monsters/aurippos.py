@@ -150,7 +150,7 @@ m.chain('wing', WA, 'chest', '.L')
 m.mirror_bones()
 for q in '.L', '.R':
     m.leg('h' + q, 'thigh' + q, 'shin' + q, 'cannon' + q, (0, -1, .2))
-body_ = S.mesh(.013, 21000, horse)
+body_ = S.mesh(.013, 16500, horse)
 m.add(body_, bones=['hips', 'chest', 'neck1', 'neck2', 'head', *TL] + [x + q for x in ('thigh', 'shin', 'cannon', 'hoof', 'arm', 'fore', 'shank', 'fhoof') for q in ('.L', '.R')], power=5)
 for q, n in SIDES:
     eye(m, HP(.095, .020, q * .069), unit(A(q, -.40, .10)), .037 * K_, 'head', up=hu * .5 - hd, tall=.70)
