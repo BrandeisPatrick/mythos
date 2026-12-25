@@ -961,7 +961,7 @@ def sign_fish():
 
 @art
 def sign_shadow():
-    """Unseen Blade: a card lifts like a trapdoor; in the dark below it one eye, outside it the last of a tail."""
+    """Moonless Arrival: a card lifts like a trapdoor; in the dark below it one eye, outside it the last of a tail."""
     stage('shadow', sky=.09, dark=.30, turn=0, keep=('land', 'prop')); soil('#15161e', wet=.6)
     camera((-.18, -3.6, .50), (.36, 0, 1.22), lens=28, focus=(0, -.9, .8), f=5, roll=9)
     orb((3.4, 12, 5.0), 2.2, '#c8d4ff', 1.3, '#ffffff'); halo((3.4, 11.8, 5.0), 6, '#7a90ff', .35, 2)

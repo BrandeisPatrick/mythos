@@ -535,11 +535,11 @@ export function createWorld(canvas) {
   }
 
   // Show one monster as it arrives. Returns when the camera may go back.
-  async function present(p, z, long = true) {
+  async function present(p, z, long = true, onRise) { // onRise: the monster stands there now
     const s = field[p][z], left = watch(); if (!s) return; hold++;
     await Promise.race([s.body, new Promise((ok) => setTimeout(ok, long ? 8000 : 1500))]); // a slow connection never stops the duel
     if (!s.m || left()) return;
-    if (s.up) await Promise.race([s.up, pause(0.9)]); if (left()) return;
+    if (s.up) await Promise.race([s.up, pause(0.9)]); if (left()) return; onRise?.();
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
     if (long && !calm) { const o = (s.at.x > 0.1 ? -0.5 : 0.45) * (p ? 1 : -1), c = sight(stage(s.m), [o, -o, o * 0.4, -o * 0.4, o * 2].map((y) => s.m.face + y), 0.33, [H * 0.2, W * 0.13, H * 0.26, W * 0.13]); mode = 'close'; lit = [s.at]; clear([s], c.pos, c.look); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
     await pause(long ? time + 0.35 : Math.min(time, 0.9));
@@ -549,7 +549,7 @@ export function createWorld(canvas) {
   // One attack. a, b: [player, zone] or b = null for a blow at the rival. fall: who is destroyed. close: bring the camera down.
   // harm: how much life it costs; it decides how heavy the blow looks. linger: more blows of this side may follow, the camera waits for them.
   let hold = 0, flank = 0, waiting = false;
-  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, onAct, onHit } = {}) {
+  async function fight(a, b, { fall = [], close = true, harm = 0, linger = false, onAct, onHit, onFall } = {}) {
     hold++; waiting = false; const weight = Math.min(1, harm / 2800);
     const A = field[a[0]][a[1]], B = b && field[b[0]][b[1]], left = watch();
     await Promise.race([Promise.all([A?.body, B?.body]), new Promise((ok) => setTimeout(ok, 8000))]);
@@ -581,8 +581,8 @@ export function createWorld(canvas) {
     if (t) { t.u.uFlash.value = 0.1; tween(0.1, (x) => { t.u.uFlash.value = 0.1 * (1 - x); }); const shove = lost ? 0.7 : 0.28; tween(0.55, (x) => { t.root.position.copy(B.at).addScaledVector(dir, shove * Math.sin(Math.min(1, x * 1.6) * Math.PI / 2) * (lost ? 1 : 1 - x)); }); }
     onHit?.();
     await pause(0.3); if (left()) return;
-    if (lost && B) { field[b[0]][b[1]] = null; leave(B); }
-    if (fall.includes('a')) { field[a[0]][a[1]] = null; leave(A); }
+    if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
+    if (fall.includes('a')) { field[a[0]][a[1]] = null; leave(A); onFall?.('a'); }
     else {
       after(Math.max(info.seconds / speed - hit - 0.5, 0.1), () => { if (A.gone) return; const s = m.root.position.clone(); play(m, 'idle', 0.45); m.turn = m.face; tween(0.45, (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(s, A.at, e).setY(Math.sin(x * Math.PI) * 0.3); }).then(() => { m.mixer.timeScale = 1; }); });
     }

@@ -16,7 +16,8 @@ human.Form = lambda m_, fn, nu=96, nv=54: _Form(m_, fn, min(nu, 84), min(nv, 48)
 
 m = Human('fusilex', 'Fusilex, Tin Musketeer', H=1.78, build=dict(mix=1.04, wide=1.10, legs=1.05, jaw=.7, heads=7.7, arm=1.04), deck='Clockwork', role='small', attribute='FIRE', type='Machine', level=4, atk=1800,
           defense=1200, accent='#ff9a3c', range='ranged',
-          lore='The war he was wound for ended before the key was taken out. He still stands his watch, and he has never once missed the hour of fire.')
+          lore='The toymaker gave him a single shot and told him to choose well. '
+               'He has been taking aim for sixty years, and the whole street has learned to walk in step.')
 U, S = m.U, m.S
 C0, C1, C2, C3 = '#a4502b', '#d47c50', '#f2a077', '#ffd6bb'             # polished copper, dark to light
 BR0, BR, BR1 = '#b87a2c', '#edbb58', '#ffe6a6'                          # brass

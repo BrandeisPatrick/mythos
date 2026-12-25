@@ -1,4 +1,4 @@
-"""Zephrax, Tempest Roc - an armoured storm eagle.
+"""Aquilorn, Tempest Roc - an armoured storm eagle.
 
 Sections: skeleton, feather and armour builders, body, wings, tail, legs, head, armour, effects, posing, clips.
 """
@@ -27,7 +27,7 @@ class Roc(Monster):
         return {n: q for n, q in zip(names, w / w.sum(0))}
 
 
-m = Roc('zephrax', 'Zephrax, Tempest Roc', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1300,
+m = Roc('zephrax', 'Aquilorn, Tempest Roc', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1300,
             deck='Myth', range='melee', accent='#8dff5a',
             lore='It nests in the eye of a storm that has never stopped. Sailors count its wing beats, '
                  'for on the ninth the sky comes down.')

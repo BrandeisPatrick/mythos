@@ -3,17 +3,17 @@
 // Before the bar stands the short form for small cards. The full sentence stays beside the enlarged card.
 import { effectSign, effectText } from '../game/effects.js';
 const SAY = {
-  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"! heart-#', mend: 'heart+#', burn: 'heart-#!',
+  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy the strongest"! "You" heart-#', mend: 'heart+#', burn: '"Rival"! heart-#!',
   draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"Destroy"! | "On attack: destroy"', pit: '"Destroy"! | "On summon: destroy" atk#+!',
 };
 const SIGN = {
-  Dragon: '"+1 summon"', Magician: 'heart-#! | heart-#! "per rune"!', Fish: '"Return"! | "Return the strongest"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Upgrade" | "Upgrade one monster"', Myth: '"# seals win"',
-  Undead: '"Revive any" | "Revive from any grave"', Garden: 'heart+# | heart+# "per monster"', Dino: '"2 attacks" | "One attacks twice"', Shadow: '"Set 1" | "Set one from deck"', Candy: 'atk-#! | atk-#! def-#!', Clockwork: '"No summon"! | "Rival cannot summon"!',
+  Dragon: '"+1 summon"', Magician: '"Rival"! heart-#! | "Rival"! heart-#! "per rune"!', Fish: '"Return"! | "Return the strongest"!', Tech: '"Absorb" | "Absorb a fallen one"', Sports: '"Upgrade" | "Upgrade one monster"', Myth: '"# seals win"',
+  Undead: '"Revive any" | "Revive from any grave"', Garden: 'heart+# | heart+# "per monster"', Dino: '"2 attacks" | "One attacks twice"', Shadow: '"Set 1" | "Set one from deck"', Candy: '"Theirs"! atk-#! | "Theirs"! atk-#! def-#!', Clockwork: '"No summon"! | "Rival cannot summon"!',
   Arcade: '"Extra life" | "Extra life" atk+#', Racer: '"Slip past" | "Attack directly"', Band: 'atk+# | atk+# "per monster"', Western: '"Coin toss"',
 };
 const WAY = {
   Dragon: '"1 tribute" | "Bosses cost 1 tribute"', Magician: 'atk+# | atk+# "per spell"', Fish: '"Refill" | "Fallen are replaced"', Tech: 'atk+# | atk+# def+# "each turn"', Sports: '"Swap" | "Swap after attacks"', Myth: 'def+# | def+# "in defence"',
-  Undead: '"Rise again" | "Small ones rise again"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: 'atk-#! | atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
+  Undead: '"Rise again" | "Small ones rise again"', Garden: 'heart+# | heart+# "per monster"', Dino: 'atk+# | atk+# "and pierce"', Shadow: '"Ambush" | "Flip: destroy one"', Candy: '"Theirs"! atk-#! | "Theirs"! atk-#! "in battle"!', Clockwork: 'atk+# | atk+# "when resting"',
   Arcade: '"2 lives" | "Monsters: 2 lives"', Racer: 'atk+# | atk+# "when summoned"', Band: 'atk+# | atk+# "per victory"', Western: '"Coin toss" | "Heads:" atk+#',
 };
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };

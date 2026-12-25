@@ -728,7 +728,7 @@ def way_tech():
 
 @art
 def way_dino():
-    """Trample: the foot stamps the emblem into the ground so that it cracks, and the shield that stood in the way bursts."""
+    """Crushing Advance: the foot stamps the emblem into the ground so that it cracks, and the shield that stood in the way bursts."""
     stage('dino', sky=.05, dark=.14, at=(7, 0, 0))
     GRADE['flip'] = True                                            # the sign is the same from both sides
     h = freeze(hero('tricerion', 'attack', .3, at=(-.35, 1.15, 0), face=26, size=1.25, glow=1.0))
@@ -760,7 +760,7 @@ def way_dino():
 
 @art
 def way_arcade():
-    """Defy Death: the emblem has burst into blocks, one half grey, one half lit; the builder's own arm flies back together with it."""
+    """Twice Risen: the emblem has burst into blocks, one half grey, one half lit; the builder's own arm flies back together with it."""
     stage('arcade', sky=.2, dark=.5, at=(7, 0, 0), turn=70)
     h = freeze(hero('blockard', 'attack', .35, at=(1.72, .85, -.7), face=-20, size=1.5, glow=1.6))
     a0, a1, a2 = (spot_of(h, n) for n in ('upper.R', 'fore.R', 'hand.R'))

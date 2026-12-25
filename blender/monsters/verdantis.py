@@ -1,4 +1,4 @@
-"""Verdantis, Heart of the Old Forest: Rosabriar and Sylvagrand in one body. A tall queen in leaf armour over polished bark, a closed bud for a face,
+"""Verdantis, Verdict of the Old Forest: Rosabriar and Sylvagrand in one body. A tall queen in leaf armour over polished bark, a closed bud for a face,
 antlers in blossom, a bow grown from one branch, and a great train of leaves whose ribs are living roots. The train is her garden wall as well:
 it rises round her as the cup of a flower when she guards, and she steps out of it, closed like a bud, when she comes.
 """
@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from human import *
 
-m = Human('verdantis', 'Verdantis, Heart of the Old Forest', H=3.12, heads=8.0, build='f', attribute='EARTH', type='Plant', deck='Garden', role='fusion', level=7, atk=2900, defense=2800,
+m = Human('verdantis', 'Verdantis, Verdict of the Old Forest', H=3.12, heads=8.0, build='f', attribute='EARTH', type='Plant', deck='Garden', role='fusion', level=7, atk=2900, defense=2800,
           range='ranged', accent='#ffc83a',
           lore='When the last knight of the garden laid her sword against the last tree, neither of them fell. What rose in their place has not yet decided whether the kingdoms may stay.')
 U = m.U

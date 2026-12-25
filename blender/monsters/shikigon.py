@@ -1,4 +1,4 @@
-"""Shikigon, Night of Hundred Faces: the blade of the new moon and the masked shogun in one body. A tall lord in smooth indigo lacquer, a pale mask over a
+"""Shikigon, Night of a Hundred Faces: the blade of the new moon and the masked shogun in one body. A tall lord in smooth indigo lacquer, a pale mask over a
 vermilion jaw, great horns and a white mane; one blade of moonlight, one of embers; two arms of smoke rise behind him, and round him hangs a hall of sleeping
 masks, only one of them awake. A ring of gold light, broken into two halves, stands behind his head.
 """
@@ -15,7 +15,7 @@ def _kit_ring(*a, **k):
     g = _ring0(*a, **k); g.sharp = 180                                   # round already: nothing to soften
     return g
 
-m = Human('shikigon', 'Shikigon, Night of Hundred Faces', H=3.28, build=dict(mix=1.02, wide=1.10, legs=1.05, jaw=.6, heads=7.8, arm=1.0), attribute='DARK', type='Fiend',
+m = Human('shikigon', 'Shikigon, Night of a Hundred Faces', H=3.28, build=dict(mix=1.02, wide=1.10, legs=1.05, jaw=.6, heads=7.8, arm=1.0), attribute='DARK', type='Fiend',
           level=8, atk=2900, defense=2200, range='melee', reach=3.7, deck='Shadow', role='fusion', accent='#ffd27a',
           lore='When the shogun bowed to the moonless blade, the hall counted a hundred faces and one shadow. '
                'Ninety-nine are asleep; pray that you never learn which one is looking at you.')

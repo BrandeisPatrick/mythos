@@ -9,7 +9,8 @@ import human as _h
 
 m = Human('nougarde', 'Nougarde, Vault Sentinel', H=1.60, build=dict(BUILD['big'], wide=1.27, legs=1.0), skin='#ffe3d2', deck='Candy', role='small', attribute='EARTH', type='Warrior',
           level=3, atk=1000, defense=2000, accent='#ffc879', range='melee', reach=2.4,
-          lore='The vault behind him was emptied an age ago, and no one has dared to tell him. He has been broken once every night since, and stands there again each morning.')
+          lore='One last sweet lies in the vault behind him, and three sieges have failed to learn its flavour. '
+               'He is broken every night, and stands there again each morning.')
 U = m.U
 m.budget = 120000
 P0, P1, P2, P3 = '#b83a72', '#ff86b9', '#ffb0d2', '#ffdbea'            # pink glaze

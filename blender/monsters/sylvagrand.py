@@ -1,1343 +1,1763 @@
-"""Sylvagrand, Heart of the Old Forest: a walking tree giant, the ace of the Garden deck.
+"""Sylvagrand, Heart of the Old Forest: the oldest tree, risen. A giant of twisted roots and layered bark with moss like fur on his shoulders, a
+stern carved face behind a parted beard of wisteria, a golden heart in the hollow of his chest, and a crown of branches with leaves, blossoms, lanterns
+and birds. His right arm is an oak trunk, his left one is woven of vines. The roots he calls are one set: they cage the rival, and they are his wall.
 
-Body, head and crown are distance fields meshed as even quads. The flowing lines of the bark are long strands laid on the
-body; they take their weights from the skin below them (`ride`), so that they bend with it.
+Kit first (soft bodies, paint, motion, shapes; shared with the dinosaurs), then skeleton, body, face, bark, moss, beard, crown, roots, effects, clips.
 """
+import hashlib
 import math
 import os
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import bpy  # noqa: F401  (first: it provides mathutils)
+import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
+import forge
 from forge import *
+
 from forge import _stitch
-
-
+_kit_stitch = lambda rows: _stitch([np.asarray(q, float) for q in rows], True, 180)
+DRAFT = '--draft' in sys.argv
 V = lambda *a: np.array(a, float)
-SIDE = {1: '.L', -1: '.R'}
+rad = math.radians
+KIT, _POOL = 3, ThreadPoolExecutor(4)  # KIT: raise it when the way skins are laid changes
 
 
-def unit(v):
-    v = np.asarray(v, float)
-    return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
+def unit(a):
+    a = np.asarray(a, float)
+    return a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
 
 
-# ================================================================ flesh as a distance field: round forms that melt together
+# ================================================================ kit 1: soft bodies
+# A body is a sum of smooth volumes (limbs along curves, ellipsoids) that flow into each other with a chosen radius.
+# Its skin is laid with even quads and pulled exactly onto the surface, so no facet, dent or seam is left.
 
-def ell(P, c, r):
-    q, r = P - np.asarray(c, float), np.asarray(r, float)
-    k = np.linalg.norm(q / r, axis=1)
-    return k * (k - 1) / (np.linalg.norm(q / r ** 2, axis=1) + 1e-9)
-
-
-def pipe(P, pts, rad, res=5):
-    """Distance to a smooth curve with a radius at every point."""
-    pts = np.asarray(pts, float)
-    rad = np.full(len(pts), rad) if np.isscalar(rad) else np.asarray(rad, float)
-    q = spline(np.column_stack([pts, rad]), res if len(pts) > 2 else 1)
-    best = np.full(len(P), 99.0)
-    for a, b in zip(q, q[1:]):
-        ab = b[:3] - a[:3]
-        t = np.clip(((P - a[:3]) @ ab) / (ab @ ab + 1e-12), 0, 1)
-        best = np.minimum(best, np.linalg.norm(P - a[:3] - t[:, None] * ab, axis=1) - (a[3] + (b[3] - a[3]) * t))
-    return best
-
-
-def smin(a, b, k):
-    h = np.clip(.5 + .5 * (b - a) / k, 0, 1)
-    return b * (1 - h) + a * h - k * h * (1 - h)
-
-
-smax = lambda a, b, k: -smin(-a, -b, k)
-
-
-def slope(f, p, e=.003):
-    return unit(np.stack([f(p + e * k) - f(p - e * k) for k in np.eye(3)], 1))
-
-
-def onto(f, p, h=0.0, n=4):
-    """Slide points along the field until they lie h above its surface."""
-    p = np.atleast_2d(np.asarray(p, float)).copy()
-    for _ in range(n):
-        p += slope(f, p) * np.clip(h - f(p), -.12, .12)[:, None]
-    return p
-
-
-def melt(f, lo, hi, h, relax=4):
-    """The zero level of f as an even quad mesh (surface nets), relaxed and pulled back onto the true surface."""
-    ax = [np.arange(a, b + h, h) for a, b in zip(lo, hi)]
-    n = [len(a) for a in ax]
-    cx = [np.linspace(a[0], a[-1], len(a) // 3 + 2) for a in ax]
-    W = f(np.stack(np.meshgrid(*cx, indexing='ij'), -1).reshape(-1, 3)).reshape([len(c) for c in cx])
-    for i in range(3):
-        W = np.apply_along_axis(lambda q: np.interp(ax[i], cx[i], q), i, W)
-    G = np.stack(np.meshgrid(*ax, indexing='ij'), -1)
-    k = np.abs(W) < 5 * h
-    W[k] = f(G[k])
-    I = W < 0
-    sl = lambda a, d: a[d[0]:n[0] - 1 + d[0], d[1]:n[1] - 1 + d[1], d[2]:n[2] - 1 + d[2]]
-    pos, cnt = np.zeros([q - 1 for q in n] + [3]), np.zeros([q - 1 for q in n])
-    for a in [(i, j, q) for i in (0, 1) for j in (0, 1) for q in (0, 1)]:
-        for x_ in range(3):
-            if a[x_]:
-                continue
-            b = tuple(1 if t == x_ else a[t] for t in range(3))
-            va, vb = sl(W, a), sl(W, b)
-            x = sl(I, a) != sl(I, b)
-            t = np.where(x, va / np.where(x, va - vb, 1), 0)
-            pos += (np.array(a, float) + t[..., None] * (np.array(b) - np.array(a))) * x[..., None]
-            cnt += x
-    act = cnt > 0
-    idx = np.full(act.shape, -1)
-    idx[act] = np.arange(act.sum())
-    v = (np.argwhere(act) + pos[act] / cnt[act][:, None]) * h + np.asarray(lo, float)
-    fs = []
-    for x_ in range(3):
-        u, w = [(1, 2), (2, 0), (0, 1)][x_]
-        s0 = [slice(1, n[t] - 1) for t in range(3)]
-        s0[x_] = slice(0, n[x_] - 1)
-        s1 = list(s0)
-        s1[x_] = slice(1, n[x_])
-        a, b = I[tuple(s0)], I[tuple(s1)]
-        off = np.array([1, 1, 1])
-        off[x_] = 0
-        for want, flip in ((a & ~b, False), (~a & b, True)):
-            c = np.argwhere(want) + off
-            g = []
-            for du, dw in ((1, 1), (0, 1), (0, 0), (1, 0)):
-                q = c.copy()
-                q[:, u] -= du
-                q[:, w] -= dw
-                g.append(idx[q[:, 0], q[:, 1], q[:, 2]])
-            g = np.stack(g, 1)
-            fs.append(g[:, ::-1] if flip else g)
-    q = np.vstack(fs)
-    e = np.vstack([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]])
-    for _ in range(relax):
-        s, c = np.zeros_like(v), np.zeros(len(v))
-        for a, b in ((0, 1), (1, 0)):
-            np.add.at(s, e[:, a], v[e[:, b]])
-            np.add.at(c, e[:, a], 1)
-        v = v * .5 + s / c[:, None] * .5
-        v -= slope(f, v) * np.clip(f(v), -.02, .02)[:, None]
-    return tidy(Geo(v, q, sharp=180))
-
-
-def tidy(g):
-    return g.surface('smooth')
-
-
-class Garden(Monster):
-    """The kit's monster, plus weights that are worked out here: g.w = ('table', names, array)."""
-
-    def _weights(s, g):
-        if g.w[0] != 'table':
-            return super()._weights(g)
-        return {n: g.w[2][:, i] for i, n in enumerate(g.w[1])}
-
-    def _make_object(s, name, parts):
-        """Solid effects (petals, vines) keep their own materials: only the body gets the baked maps."""
-        ob = super()._make_object(name, parts)
-        if name.endswith('_fx'):
-            for i, q in enumerate(ob.data.materials):
-                if q.name.split(':')[0] != 'fx':
-                    c = q.copy()
-                    c.name = q.name.split('|')[0] + ('_fx' if ':' in q.name else ':fx')
-                    nt = c.node_tree
-                    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-                    nt.links.new(next(n for n in nt.nodes if n.type == 'VERTEX_COLOR').outputs['Alpha'], b.inputs['Alpha'])
-                    ob.data.materials[i] = c
-        return ob
-
-    def flesh(s, g, groups, k=.024, power=3.5):
-        """groups: (distance of every vertex to a limb, its bones). Limbs blend only where their forms meet."""
-        d = np.stack([q[0] for q in groups], 1)
-        a = np.exp(-(d - d.min(1, keepdims=True)) / k)
-        a = np.where(a < .02, 0, a)
-        a /= a.sum(1, keepdims=True)
-        names, cols = [], []
-        for i, (_, bones) in enumerate(groups):
-            e = []
-            for b in bones:
-                h, t, _p = s.bones[b]
-                ab = t - h
-                q = np.clip(((g.v - h) @ ab) / (ab @ ab), 0, 1)
-                e.append(np.linalg.norm(g.v - h - q[:, None] * ab, axis=1) + 1e-3)
-            e = np.stack(e, 1)
-            w = (e.min(1, keepdims=True) / e) ** power
-            w /= w.sum(1, keepdims=True)
-            names += list(bones)
-            cols.append(w * a[:, i:i + 1])
-        w = np.hstack(cols)
-        cut = np.sort(w, 1)[:, -4:-3] if w.shape[1] > 4 else 0
-        w = np.where((w >= cut) & (w > .015), w, 0)
-        w /= w.sum(1, keepdims=True)
-        g = g.copy()
-        g.w = ('table', names, w)
-        g.fx = False
-        s.parts.append(g)
-        return g
-
-    def count(s):
-        n = {}
-        for g in s.parts:
-            b = g.w[1][0].split('.')[0].rstrip('0123456789')
-            n[b] = n.get(b, 0) + sum(len(f) - 2 for f in g.f)
-        print('tris', sum(n.values()), sorted(n.items(), key=lambda q: -q[1])[:24])
-
-
-def zone(g, fn, c, soft=.5, amount=1.0):
-    """Paint c where fn(v) > 0. Vertices beside the border slide onto it, so that the line is clean. soft: in cells."""
-    e = 1e-4
-    ed = np.array([(q[i], q[i - 1]) for q in g.f[::7] for i in range(len(q))])
-    cell = np.median(np.linalg.norm(g.v[ed[:, 0]] - g.v[ed[:, 1]], axis=1))
-    f = fn(g.v)
-    gr = np.stack([(fn(g.v + d) - fn(g.v - d)) / (2 * e) for d in np.eye(3) * e], 1)
-    n = g.normals()
-    gr -= n * (gr * n).sum(1)[:, None]
-    L2 = np.maximum((gr ** 2).sum(1), 1e-3)
-    st = gr * (f / L2)[:, None]
-    d = np.linalg.norm(st, axis=1)
-    near = d < cell * .45
-    g.v[near] -= st[near]
-    s = np.where(near, 0, np.sign(f) * d)
-    return g.tint(c, smoothstep(s, -soft * cell, soft * cell + 1e-6) * amount)
-
-
-# ================================================================ leaves and petals
-
-def ramp(t, *stops):
-    c = np.array([rgb(q[1]) for q in stops])
-    t = np.asarray(t, float)
-    return np.stack([np.interp(t, [q[0] for q in stops], c[:, i]) for i in range(3)], -1)
-
-
-LEAF = [(0, .28), (.10, .62), (.25, .92), (.42, 1), (.60, .88), (.78, .56), (.92, .20), (1, 0)]            # pointed
-PETAL = [(0, .30), (.15, .52), (.35, .80), (.52, .97), (.64, 1), (.76, .95), (.87, .77), (.94, .54), (.985, .27), (1, 0)]   # round
-HEART = [(0, .26), (.12, .60), (.28, .92), (.42, 1), (.58, .90), (.75, .62), (.90, .26), (1, 0)]
-
-
-def blade(path, w, up=(0, 0, 1), prof=LEAF, cup=.5, thick=.02, n=14, cols=('#3f9a35', '#9bd84f'), rib=None, edge=None, vein=None,
-          veins=4, slant=.55, back=None, backrib=None, fine=True, cling=None, wave=0, wavy=0, ribh=.5, mat='skin', tip=1.5, flatten=0.0, sheet=False):
-    """A leaf or petal along `path`, half as wide as w, its upper side towards `up`. cup (radians) bends the sides up.
-    cols: root and tip; rib, edge, vein: colours of the lines on it (all follow the mesh, so they are crisp).
-    cling=(field, fn(u, v) -> height) lays it on a body. back: colours (root, tip) of the under side."""
-    path = np.asarray(path, float)
-    C = spline(path, 24)
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
-    d /= d[-1]
-    T = unit(np.gradient(C, axis=0))
-    up = np.asarray(up, float)
-    U = np.empty_like(T)                                    # carried along the curve, so that it never flips
-    u0 = up
-    for i, t in enumerate(T):
-        q = u0 - t * (u0 @ t)
-        u0 = U[i] = unit(q if np.linalg.norm(q) > 1e-3 else np.cross(t, (0, 1, .3)))
-    pu, pw = np.array([q[0] for q in prof], float), np.array([q[1] for q in prof], float)
-    wid = lambda u: w / 2 * np.maximum(pchip_(pu, pw, u), 0)
-    at = lambda A, u: np.stack([np.interp(u, d, A[:, k]) for k in range(3)], -1)
-    s = np.linspace(0, 1, n + 1)
-    row = np.zeros(n + 1)
-    if vein:                                                # rows in threes: a thin line of the vein's colour
-        s, row = [0], [0]
-        for i in range(veins):
-            c = .12 + .74 * i / max(veins - 1, 1)
-            s += [c - .028, c, c + .028] + ([c + .37 / max(veins - 1, 1)] if n > veins * 3.5 else [])
-            row += [0, 1, 0] + ([0] if n > veins * 3.5 else [])
-        s += [.95, 1]
-        row += [0, 0]
-        keep = [i for i, q in enumerate(s) if q < .93 or i >= len(s) - 2]          # nothing beyond the tip
-        s, row = np.array(s)[keep], np.array(row)[keep]
-    s = 1 - (1 - s) ** tip
-    if rib:
-        vs = [0, .05, .11, .34, .62, .86, 1] if fine else [0, .07, .16, .58, 1]
-    else:
-        vs = [0, .26, .52, .78, .93, 1] if fine else [0, .40, .78, 1]
-    if edge:
-        vs = (vs[:-2] if fine else vs[:-1]) + ([.80, .88, 1] if fine else [.80, .88, 1])
-    if sheet:
-        vs = [0, .60, 1]
-    vs = np.array([-q for q in vs[:0:-1]] + vs)
-    m_ = len(vs)
-    rings, cl, uv = [], [], []
-    for si, ri in zip(s, row):
-        a = np.abs(vs)
-        u = si + (slant * a * si * (1 - si) * (1 if vein else 0))
-        c, t, n_ = at(C, u), unit(at(T, u)), unit(at(U, u))
-        sd = np.cross(t, n_)
-        ww = wid(u)
-        ang = cup * vs if abs(cup) > 1e-3 else vs * 1e-3
-        cc = cup if abs(cup) > 1e-3 else 1e-3
-        if flatten:                                         # the bend opens towards the tip
-            cc = np.maximum(cup * (1 - flatten * smoothstep(u, .55, .95)), 1e-3)
-            ang = cc * vs
-        x, y = ww * np.sin(ang) / cc, ww * (1 - np.cos(ang)) / cc
-        if wave:
-            y = y + wavy * ww * np.sin(2 * np.pi * wave * u) * a ** 2
-        p = c + sd * x[:, None] + n_ * y[:, None]
-        nn = n_ * np.cos(ang)[:, None] - sd * np.sin(ang)[:, None]
-        if cling:
-            p = onto(cling[0], p, cling[1](u, vs))
-            nn = slope(cling[0], p)
-        th = np.minimum(thick, ww * .9 + .1 * thick) / 2
-        e = np.sqrt(np.maximum(1 - a ** 4, 0)) * .85 + .0
-        top = th * e
-        if rib or ribh:
-            top = top + thick * ribh * np.exp(-(vs / .12) ** 2) * np.minimum(ww / (w * .2 + 1e-9), 1)
-        P1 = p + nn * top[:, None]
-        P0 = p - nn * (th * e + (thick * ribh * np.exp(-(vs / .12) ** 2) * np.minimum(ww / (w * .2 + 1e-9), 1) if rib else 0))[:, None]
-        rings.append(P1 if sheet else np.vstack([P1, P0[-2:0:-1]]))
-        base = ramp(u, (0, cols[0]), (1, cols[1]))
-        if vein:
-            base = base * (1 - ri) + rgb(vein) * ri
-        if edge:
-            k = smoothstep(a, .805, .875)[:, None]
-            base = base * (1 - k) + rgb(edge) * k
-        if rib:
-            k = smoothstep(a, .105, .052)[:, None] * smoothstep(-u, -.97, -.8)[:, None]
-            base = base * (1 - k) + rgb(rib) * k
-        bk = ramp(u, (0, back[0]), (1, back[1])) if back else ramp(u, (0, cols[0]), (1, cols[1]))
-        if rib:
-            k = smoothstep(a, .105, .052)[:, None] * smoothstep(-u, -.97, -.8)[:, None] * .8
-            bk = bk * (1 - k) + rgb(backrib or rib) * k
-        cl.append(base if sheet else np.vstack([base, bk[-2:0:-1]]))
-        uv.append(u if sheet else np.concatenate([u, u[-2:0:-1]]))
-    k = len(rings[0])
-    if sheet:                                               # one skin only, whose rim dips into what it lies on
-        g = Geo(np.vstack(rings), [(i * k + j, i * k + j + 1, i * k + k + j + 1, i * k + k + j) for i in range(len(rings) - 1) for j in range(k - 1)],
-                np.column_stack([np.vstack(cl), np.ones(k * len(rings))]), mat, 180)
-        if g.normals()[len(g.v) // 2] @ (slope(cling[0], g.v[len(g.v) // 2][None])[0] if cling else U[len(U) // 2]) < 0:
-            g.f = [q[::-1] for q in g.f]
-        return tidy(g)
-    last = at(C, np.array([1.0]))
-    if cling:
-        last = onto(cling[0], last, cling[1](np.array([1.0]), np.array([0.0])))
-    rings[-1], cl[-1], uv[-1] = last, cl[-1][m_ // 2][None], V(1)
-    g = _stitch([np.asarray(r) for r in rings], False, 180)
-    cols_ = np.vstack(cl)
-    # close the root
-    c0 = len(g.v)
-    g.v = np.vstack([g.v, rings[0].mean(0)])
-    flip = np.dot(np.cross(g.v[g.f[m_ // 2][1]] - g.v[g.f[m_ // 2][0]], g.v[g.f[m_ // 2][2]] - g.v[g.f[m_ // 2][0]]), U[0]) < 0
-    g.f += [((j + 1) % k, j, c0) for j in range(k)]
-    if flip:
-        g.f = [q[::-1] for q in g.f]
-    g.col = np.ones((c0 + 1, 4))
-    g.col[:c0, :3] = cols_
-    g.col[c0, :3] = cols_[0]
-    g.u = np.concatenate([np.concatenate(uv), [0]])
-    g.p0 = g.v.copy()
-    g.mat = mat
-    return tidy(g)
-
-
-def pchip_(x, y, q):
-    """Smooth monotone interpolation; y may have several columns, q may be an array."""
+def pchip(x, y, q):
+    """Smooth curve through the points that never overshoots. y: n or n x k."""
     x, y, q = np.asarray(x, float), np.asarray(y, float), np.asarray(q, float)
     if len(x) == 1:
         return np.broadcast_to(y[0], q.shape + y.shape[1:]).copy()
-    Y = y.reshape(len(x), -1)
-    h = np.diff(x)[:, None]
-    dl = np.diff(Y, axis=0) / h
-    g = np.zeros_like(Y)
+    h = np.diff(x)
+    hh = h.reshape((-1,) + (1,) * (y.ndim - 1))
+    d = np.diff(y, axis=0) / hh
+    s = np.zeros_like(y)
     if len(x) > 2:
-        a, b = dl[:-1], dl[1:]
-        w1, w2 = 2 * h[1:] + h[:-1], h[1:] + 2 * h[:-1]
+        a, b, w1, w2 = d[:-1], d[1:], 2 * hh[1:] + hh[:-1], hh[1:] + 2 * hh[:-1]
         with np.errstate(divide='ignore', invalid='ignore'):
-            g[1:-1] = np.where(a * b > 0, (w1 + w2) / (w1 / a + w2 / b), 0)
-    qq = np.clip(q.reshape(-1), x[0], x[-1])
-    i = np.clip(np.searchsorted(x, qq, 'right') - 1, 0, len(x) - 2)
-    t = ((qq - x[i]) / h[i, 0])[:, None]
-    r = (Y[i] * (1 + 2 * t) * (1 - t) ** 2 + g[i] * h[i] * t * (1 - t) ** 2 + Y[i + 1] * t * t * (3 - 2 * t) + g[i + 1] * h[i] * t * t * (t - 1))
-    return r.reshape(q.shape + y.shape[1:])
+            k = (w1 + w2) / (w1 / a + w2 / b)
+        s[1:-1] = np.where(a * b > 0, k, 0)
+    s[0], s[-1] = d[0] if len(x) == 2 else 0, d[-1] if len(x) == 2 else 0
+    i = np.clip(np.searchsorted(x, q, 'right') - 1, 0, len(x) - 2)
+    t = np.clip((q - x[i]) / h[i], 0, 1).reshape(q.shape + (1,) * (y.ndim - 1))
+    hi = h[i].reshape(q.shape + (1,) * (y.ndim - 1))
+    return (y[i] * (1 + 2 * t) * (1 - t) ** 2 + s[i] * hi * t * (1 - t) ** 2 + y[i + 1] * t * t * (3 - 2 * t) - s[i + 1] * hi * t * t * (1 - t))
 
 
-def walk(f, p, d, L, h0=0.0, h1=None, k=5):
-    """Points of a line that starts at p and follows the surface of f along d; its height goes from h0 to h1."""
-    h1 = h0 if h1 is None else h1
-    p, d, out = onto(f, p, h0)[0], unit(d), []
-    for i in range(k + 1):
-        out.append(p)
-        n = slope(f, p[None])[0]
-        d = unit(d - n * (d @ n))
-        p = onto(f, p + d * L / k, h0 + (h1 - h0) * ((i + 1) / k) ** 1.5)[0]
-    return np.array(out)
+class Limb:
+    """A volume along a curve. r for each point: a number, (side, up) or (side, up, down). bones: a chain along it."""
+
+    def __init__(s, path, r, k=.05, bones=None, up=(0, 0, 1), cap=1.0, cut=False, soft=.9):
+        s.k, s.bones, s.up, s.cap, s.cut, s.soft = k, bones, unit(up), cap, cut, soft
+        p = np.asarray(path, float)
+        r = np.array([(q, q, q) if np.isscalar(q) else (q[0], q[1], q[-1]) for q in r], float)
+        s.path, s.rad = p, r
+        c = spline(p, 40)
+        d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+        n = 160
+        s.L, s.t = d[-1], np.linspace(0, d[-1], n)
+        c = np.stack([np.interp(s.t, d, c[:, j]) for j in range(3)], 1)
+        rr = pchip(d[::40], r, s.t)
+        g = np.exp(-.5 * (np.arange(-20, 21) / 8) ** 2)
+        g /= g.sum()
+
+        def soften(a):  # evens out changes of curvature
+            e = np.vstack([2 * a[0] - a[20:0:-1], a, 2 * a[-1] - a[-2:-22:-1]])
+            return np.stack([np.convolve(e[:, j], g, 'valid') for j in range(a.shape[1])], 1)
+        s.c, s.r = soften(c), np.maximum(soften(rr), .003)
+        s.g = np.gradient(s.c, s.t[1], axis=0)
+        s.d = unit(s.g)
+
+    def mirrored(s):
+        o = Limb.__new__(Limb)
+        o.__dict__.update(s.__dict__)
+        f = V(-1, 1, 1)
+        o.path, o.c, o.d, o.g, o.up = s.path * f, s.c * f, s.d * f, s.g * f, s.up * f
+        o.bones = [_flip(b) for b in s.bones] if s.bones else None
+        return o
+
+    def _lin(s, a, t):
+        x = np.clip(t / s.L, 0, 1) * (len(s.t) - 1)
+        i = np.minimum(x.astype(int), len(s.t) - 2)
+        return a[i] + (a[i + 1] - a[i]) * (x - i)[:, None]
+
+    def pos(s, t):
+        """The curve itself, without corners between its samples."""
+        h = s.t[1]
+        x = np.clip(t / h, 0, len(s.t) - 1)
+        i = np.minimum(x.astype(int), len(s.t) - 2)
+        u = (x - i)[:, None]
+        a, b, p, q = s.c[i], s.c[i + 1], s.g[i] * h, s.g[i + 1] * h
+        return a + u * (p + u * (3 * (b - a) - 2 * p - q + u * (2 * (a - b) + p + q)))
+
+    def near(s, x):
+        q = s.c[::8]
+        t = s.t[::8][np.argmin(((x[:, None] - q[None]) ** 2).sum(2), 1)] if len(x) else np.zeros(0)
+        for _ in range(4):
+            t = np.clip(t + ((x - s.pos(t)) * s._lin(s.d, t)).sum(1), 0, s.L)
+        return t
+
+    def __call__(s, x):
+        """-> (distance to the surface, place along the curve)"""
+        t = s.near(x)
+        c, T, r = s.pos(t), unit(s._lin(s.d, t)), s._lin(s.r, t)
+        U = unit(s.up - T * (T @ s.up)[:, None])
+        S = np.cross(T, U)
+        q = x - c
+        a, b, w = (q * S).sum(1), (q * U).sum(1), (q * T).sum(1)
+        rb = np.where(b > 0, r[:, 1], r[:, 2])
+        rw = np.minimum(r[:, 0], np.minimum(r[:, 1], r[:, 2])) * s.cap
+        return _ell(q, a / r[:, 0], b / rb, w / rw, r.min(1)), t
+
+    def coords(s, x):
+        """-> place along the curve (0..1), angle round it (0 = up side, 90 = +side), distance from the centre line"""
+        t = s.near(x)
+        T = unit(s._lin(s.d, t))
+        U = unit(s.up - T * (T @ s.up)[:, None])
+        q = x - s.pos(t)
+        a, b = (q * np.cross(T, U)).sum(1), (q * U).sum(1)
+        return t / s.L, np.degrees(np.arctan2(a, b)), np.hypot(a, b)
+
+    def split(s, t):
+        """How much each bone of the chain moves the skin at t."""
+        B = _BONES
+        if len(s.bones) == 1:
+            return np.ones((len(t), 1))
+        j = s.near(np.array([B[b][0] for b in s.bones[1:]]))
+        W = [np.ones(len(t))]
+        for tj in j:
+            h = max(float(s._lin(s.r, np.array([tj]))[0].mean()) * s.soft, .012)
+            W.append(np.minimum(smoothstep(t, tj - h, tj + h), W[-1]))
+        W.append(np.zeros(len(t)))
+        return np.stack([W[i] - W[i + 1] for i in range(len(s.bones))], 1)
 
 
-def horn(path, r, c0, c1, sides=14, res=6, mat='bone', mid=None):
-    """A smooth thorn or claw, sharp at its end."""
-    r = np.asarray(r, float)
-    g = tube(path, r, sides=sides, res=res, sharp=180)
-    C = spline(path, res)
-    u = np.linalg.norm(g.v[:, None] - C[None], axis=2).argmin(1) / (len(C) - 1)
-    g.col[:, :3] = ramp(u, (0, c0), (.5, mid), (1, c1)) if mid else ramp(u, (0, c0), (1, c1))
-    return tidy(g.use(mat, 180))
+class Ell:
+    """An ellipsoid. rot in degrees about x, y, z."""
+
+    def __init__(s, c, r, rot=(0, 0, 0), k=.05, bones=None, cut=False):
+        s.c, s.r, s.k, s.bones, s.cut = V(*c), V(*((r,) * 3 if np.isscalar(r) else r)), k, bones, cut
+        s.M = np.array(Euler([rad(a) for a in rot], 'XYZ').to_matrix())
+
+    def mirrored(s):
+        o = Ell(s.c * (-1, 1, 1), s.r, k=s.k, bones=[_flip(b) for b in s.bones] if s.bones else None, cut=s.cut)
+        F = np.diag([-1., 1, 1])
+        o.M = F @ s.M @ F
+        return o
+
+    def __call__(s, x):
+        q = x - s.c
+        a = q @ s.M / s.r
+        return _ell(q, a[:, 0], a[:, 1], a[:, 2], s.r.min()), np.zeros(len(x))
+
+    def split(s, t):
+        return np.ones((len(t), 1))
 
 
-def round_tube(path, r, c0, c1=None, sides=12, res=6, mat='skin'):
-    g = tube(path, r, sides=sides, res=res, sharp=180)
-    C = spline(path, res)
-    u = np.linalg.norm(g.v[:, None] - C[None], axis=2).argmin(1) / (len(C) - 1)
-    g.col[:, :3] = ramp(u, (0, c0), (1, c1 or c0))
-    return tidy(g.use(mat, 180))
+def _flip(n):
+    return n[:-2] + '.R' if n.endswith('.L') else n[:-2] + '.L' if n.endswith('.R') else n
 
 
-def drop(r, col='#d8fbff', deep='#7fd8f0', mat='gem'):
-    """A dew drop, sitting on z = 0."""
-    g = ball((r, r, r * .8), 16, 10).grad(deep, col).move(0, 0, r * .35)
-    return tidy(g.use(mat, 180))
+def _ell(q, a, b, c, rmin):
+    rho = np.sqrt(a * a + b * b + c * c)
+    n = np.linalg.norm(q, axis=1)
+    return np.where(rho > .02, (rho - 1) * n / np.maximum(rho, .02), -rmin)
 
 
-def eyeball(r, iris, pupil='#1c1022', white='#fffdf6', size=1.0, rim=None, seg=32, flat=.72, oval=1.0, slit=1.0, shine=True, half=False):
-    """A clean round eye that looks along -Y: white, iris with a light lower half, pupil and two highlights."""
-    a_i, a_p = .98 * size, .50 * size
-    A = [0, .22 * size, a_p - .03, a_p + .03, a_i * .72, a_i - .07, a_i - .02, a_i + .04, 1.2 * max(size, 1), 1.55, 2.1, 2.7]
-    A = sorted({round(min(q, 3.0), 3) for q in A if not half or q < 1.8}) + [math.pi]
-    prof = [(math.sin(q) if 0 < q < math.pi else 0, math.cos(q) if q < math.pi or not half else math.cos(A[-2]) - .02) for q in A]
-    g = lathe(prof, seg, sharp=180)
-    ang = np.arccos(np.clip(g.v[:, 2] / (np.linalg.norm(g.v, axis=1) + 1e-9), -1, 1))
-    lo = smoothstep(-np.where(True, g.v[:, 1], 0), -.5, .6)          # after the turn below, y becomes height
-    c = mix(iris[1], iris[0], lo)
-    rimc = rgb(rim or iris[0]) * .45
-    c = np.where((ang > a_i - .05)[:, None], rimc, c)
-    c = np.where((ang > a_i + .03)[:, None], rgb(white), c)
-    c = np.where((ang < a_p)[:, None], rgb(pupil), c)
-    g.col[:, :3] = c
-    g.rot(90, 0, 0)                                                   # +Z -> -Y
-    g.v = g.v * V(r * oval, r * flat, r)
-    out = [tidy(g.use('gem', 180))]
-    if shine:
-        for (x, z, q) in ((-.30, .34, .20), (.26, -.30, .10)):
-            x, z = x * size, z * size
-            y = -math.sqrt(max(1 - x * x - z * z, .01))
-            n = unit(V(x, y / flat, z))
-            b = ball((q * r, q * r, q * r * .30), 14, 6).paint('#ffffff').use('glow:#ffffff', 180)
-            out.append(b.aim(V(x * r * oval, y * r * flat, z * r) * .985, n))
+_BONES = {}
+
+
+class Body:
+    def __init__(s, *prims):
+        s.p = []
+        for q in prims:
+            s.p += q if isinstance(q, list) else [q]
+        for q in s.p:  # a few points and a radius that surely hold the whole volume
+            q.hull = (q.c[None], q.r.max()) if isinstance(q, Ell) else (q.c[::16], q.r.max() + q.L / 19)
+
+    def field(s, x):
+        d = s.p[0](x)[0]
+        for q in s.p[1:]:
+            # leave out the points this volume cannot touch
+            low = np.sqrt(((x[:, None] - q.hull[0][None]) ** 2).sum(2).min(1)) - q.hull[1]
+            i = np.nonzero(low < (q.k - d if q.cut else d + q.k))[0]
+            if not len(i):
+                continue
+            a, e = d[i], q(x[i])[0]
+            if q.cut:
+                h = np.maximum(q.k - np.abs(a + e), 0) / q.k
+                d[i] = np.maximum(a, -e) + h ** 3 * q.k / 6
+            else:
+                h = np.maximum(q.k - np.abs(a - e), 0) / q.k
+                d[i] = np.minimum(a, e) - h ** 3 * q.k / 6
+        return d
+
+    def big(s, x):
+        return np.concatenate(list(_POOL.map(s.field, np.array_split(x, max(1, len(x) // 6000)))))
+
+    def pull(s, v, n=1):
+        """Move points onto the surface."""
+        e = 1e-4
+        for _ in range(n):
+            f = s.big(np.vstack([v] + [v + d for d in np.eye(3) * e])).reshape(4, -1)
+            f, g = f[0], ((f[1:] - f[0]) / e).T
+            v = v - g * (f / np.maximum((g * g).sum(1), .15))[:, None].clip(-.05, .05)
+        return v, unit(g)
+
+    def mesh(s, h=.02, relax=14, tau=.03, mat='skin', even=12):
+        key = [h, relax, tau, even, KIT] + [(q.k, q.cut, q.bones, q.c.tobytes(), q.r.tobytes(), q.M.tobytes() if isinstance(q, Ell) else (q.up.tobytes(), q.cap, q.soft)) for q in s.p]
+        key += [_BONES[b][0].tobytes() for q in s.p for b in q.bones or []]
+        keep = os.path.join(tempfile.gettempdir(), 'skin_' + hashlib.sha1(repr(key).encode()).hexdigest() + '.npz')
+        if os.path.exists(keep):  # an unchanged body need not be laid again
+            z = np.load(keep)
+            g = Geo(z['v'], z['f'], mat=mat, sharp=180).surface('smooth')
+            if len(z['n']):
+                g.w = ('fixed', [str(n) for n in z['n']], z['w'])
+            g.chart = z['c']
+            return g
+        lo = np.min([(q.c - q.r.max()) if isinstance(q, Ell) else (q.c - q.r.max(1)[:, None]).min(0) for q in s.p if not q.cut], 0) - .05
+        hi = np.max([(q.c + q.r.max()) if isinstance(q, Ell) else (q.c + q.r.max(1)[:, None]).max(0) for q in s.p if not q.cut], 0) + .05
+        if abs(lo[0] + hi[0]) < 1e-6:  # keep both sides alike
+            hi[0] = h * (math.ceil(hi[0] / h) + .5)
+            lo[0] = -hi[0]
+        n = [int(math.ceil((b - a) / h / 4)) * 4 + 1 for a, b in zip(lo, hi)]
+        ax = [lo[i] + h * np.arange(n[i]) for i in range(3)]
+        c = np.stack(np.meshgrid(*[a[::4] for a in ax], indexing='ij'), -1)
+        D = s.big(c.reshape(-1, 3)).reshape(c.shape[:3])
+        near = np.abs(D) < h * 13
+        near[:-1] |= near[1:]; near[1:] |= near[:-1]
+        near[:, :-1] |= near[:, 1:]; near[:, 1:] |= near[:, :-1]
+        near[:, :, :-1] |= near[:, :, 1:]; near[:, :, 1:] |= near[:, :, :-1]
+        ix = np.ix_(*[np.minimum(np.round(np.arange(n[j]) / 4).astype(int), D.shape[j] - 1) for j in range(3)])
+        F, M = D[ix].copy(), near[ix]
+        i = np.argwhere(M)
+        F[M] = s.big(lo + i * h)
+        In = F < 0
+        # one point for each cell the surface passes through, one quad for each grid edge it cuts
+        S = sum(In[a:n[0] - 1 + a, b:n[1] - 1 + b, c_:n[2] - 1 + c_].astype(int) for a in (0, 1) for b in (0, 1) for c_ in (0, 1))
+        act = (S > 0) & (S < 8)
+        idx = -np.ones(act.shape, int)
+        idx[act] = np.arange(act.sum())
+        v = lo + (np.argwhere(act) + .5) * h
+        f = []
+        for a in range(3):
+            b, c_ = (a + 1) % 3, (a + 2) % 3
+            sl = [slice(1, -1)] * 3
+            sl[a] = slice(0, -1)
+            s2 = [slice(1, -1)] * 3
+            s2[a] = slice(1, None)
+            A, B = In[tuple(sl)], In[tuple(s2)]
+            e = np.argwhere(A != B)
+            flip = A[A != B]
+            e[:, b] += 1
+            e[:, c_] += 1
+            ob, oc = np.eye(3, dtype=int)[b], np.eye(3, dtype=int)[c_]
+            q = np.stack([idx[tuple((e - o).T)] for o in (ob + oc, oc, 0 * ob, ob)], 1)
+            q[~flip] = q[~flip][:, ::-1]
+            f.append(q)
+        f = np.vstack(f)
+        f = f[(f >= 0).all(1)]
+        ed = np.vstack([f[:, [j, (j + 1) % 4]] for j in range(4)])
+        ed = np.vstack([ed, ed[:, ::-1]])
+        deg = np.maximum(np.bincount(ed[:, 0], minlength=len(v)), 1)[:, None]
+        v, nr = s.pull(v, 3)
+        for _ in range(relax):
+            l = np.stack([np.bincount(ed[:, 0], v[ed[:, 1], j], len(v)) for j in range(3)], 1) / deg - v
+            v, nr = s.pull(v + .6 * (l - nr * (l * nr).sum(1)[:, None]))
+        g = Geo(v, f, mat=mat, sharp=180).surface('smooth')
+        if any(q.bones for q in s.p):
+            k, names, w = s.weights(v, tau)
+            for _ in range(even):  # let the pull of each bone fade evenly over the skin: no creases at the joints
+                w = .4 * w + .6 * np.stack([np.bincount(ed[:, 0], w[ed[:, 1], j], len(v)) for j in range(w.shape[1])], 1) / deg
+            w[w < np.sort(w, 1)[:, [-min(4, w.shape[1])]]] = 0
+            g.w = (k, names, w / w.sum(1, keepdims=True))
+        g.chart = s.charts(g)
+        np.savez(keep, v=v, f=f, c=g.chart, n=np.array(g.w[1] if g.w else []), w=g.w[2] if g.w else np.zeros(0))
+        return g
+
+    def charts(s, g):
+        """For each face, which volume and bone it belongs to: the texture is cut between them, so no two parts overlap."""
+        c = np.array([g.v[list(q)].mean(0) for q in g.f])
+        w = np.argmin([q(c)[0] if not q.cut else np.full(len(c), 9.) for q in s.p], 0) * 100
+        return w + s.weights(c)[2].argmax(1) if g.w else w
+
+    def weights(s, x, tau=.03):
+        names, D, W = [], [], []
+        for q in s.p:
+            if q.bones:
+                d, t = q(x)
+                D.append(d)
+                W.append((q.bones, q.split(t)))
+                names += [b for b in q.bones if b not in names]
+        D = np.array(D)
+        I = np.exp(-np.maximum(D - D.min(0), 0) / tau)
+        out = np.zeros((len(x), len(names)))
+        for i, (b, w) in enumerate(W):
+            for j, n in enumerate(b):
+                out[:, names.index(n)] += I[i] * w[:, j]
+        out /= out.sum(1, keepdims=True)
+        if len(names) > 4:
+            cut = np.sort(out, 1)[:, -4]
+            out[out < cut[:, None]] = 0
+        out[out < .02] = 0
+        out /= out.sum(1, keepdims=True)
+        return ('fixed', names, out)
+
+    def cast(s, p, d, far=1.0):
+        """Where a ray meets the surface: (point, normal)."""
+        p, d = np.atleast_2d(np.asarray(p, float)), unit(d)
+        x = p.copy()
+        for _ in range(60):
+            x = x + d * (s.field(x)[:, None] * .7)
+        return s.pull(x, 1)
+
+
+def two(*prims):
+    """The parts and their mirror images."""
+    out = []
+    for q in prims:
+        out += [q, q.mirrored()]
     return out
 
 
-def cap(r0, r1, ang, seg=28, k=7):
-    """A piece of a hollow ball round +Z out to the angle `ang`: an eyelid, a shell, a lid. Its rim is round."""
-    A = np.linspace(0, math.radians(ang), k + 1)
-    m_, t = (r0 + r1) / 2, (r1 - r0) / 2
-    outer = [(r1 * math.sin(a) if i else 0, r1 * math.cos(a)) for i, a in enumerate(A)]
-    e = A[-1]
-    rim = [(m_ * math.sin(e) + t * (math.sin(e) * math.cos(b) + math.cos(e) * math.sin(b)), m_ * math.cos(e) + t * (math.cos(e) * math.cos(b) - math.sin(e) * math.sin(b)))
-           for b in np.radians((35, 90, 145))]
-    inner = [(r0 * math.sin(a) if i else 0, r0 * math.cos(a)) for i, a in enumerate(A)][::-1]
-    return tidy(lathe(outer + rim + inner, seg, sharp=180))
+# ================================================================ kit 2: paint
+# A part may carry paint(p, q): colours for points p (metres, rest pose) with own coordinates q. The final texture calls it
+# for every texel, so borders between colours are crisp whatever the mesh; the draft calls it for the vertices.
+
+def edge(d, w=.0035):
+    """1 where d > 0, with a border as thin as the texture allows."""
+    return smoothstep(d, -w, w)
 
 
-# ================================================================ posing
-
-Mq = lambda M: Matrix([list(r) for r in M]).to_quaternion()
-quat = lambda r: Euler([math.radians(float(a)) for a in r], 'XYZ').to_quaternion()
-_e = lambda q: tuple(math.degrees(a) for a in q.to_euler('XYZ'))
+def lay(col, c, t):
+    t = np.clip(t, 0, 1)[:, None]
+    return col * (1 - t) + (rgb(c) if isinstance(c, (str, tuple)) else c) * t
 
 
-def frame3(a, b):
-    a, b = unit(a), np.asarray(b, float)
-    b = unit(b - a * np.dot(a, b))
+def ramp(t, *stops):
+    """Colours along t; stops: (place, colour)."""
+    x, c = [q[0] for q in stops], np.array([rgb(q[1]) for q in stops])
+    return pchip(x, c, np.clip(t, x[0], x[-1]))
+
+
+def painted(g, fn, mat=None):
+    g.brush = fn
+    if mat:
+        g.use(mat)
+    return g.surface('smooth')
+
+
+class Figure(Monster):
+    """Monster with soft bodies ('fixed' weights), stiff parts that ride on soft skin ('at'), and painted textures."""
+
+    def add(s, geo, *a, **k):
+        n = len(s.parts)
+        g = super().add(geo, *a, **k)
+        for h in s.parts[n:]:
+            h.chart = getattr(geo, 'chart', None)
+        br = getattr(geo, 'brush', None)
+        if br:
+            g.brush = br
+            for h in s.parts[n + 1:]:
+                h.brush = lambda p, q, br=br: br(p * (-1, 1, 1), q)
+        return g
+
+    def _weights(s, g):
+        if g.w[0] == 'fixed':
+            return {n: g.w[2][:, i] for i, n in enumerate(g.w[1])}
+        return super()._weights(g)
+
+    def _make_object(s, name, parts):
+        if name.endswith('_body'):
+            s.painted = {}
+            for i, g in enumerate(parts):
+                br = getattr(g, 'brush', None)
+                if br:
+                    q = g._p0().copy()
+                    s.painted[i + 1] = (br, V(0, (i * 0.6180339) % 1 * 7, 0))
+                    g.col[:, :3] = br(g.v, q) if DRAFT else 1.0
+                g.col[:, 3] = (i + 1) / 512
+        ob = super()._make_object(name, parts)
+        if name.endswith('_body'):
+            me = ob.data
+            a = np.empty(len(me.vertices) * 4, np.float32)
+            me.color_attributes['Color'].data.foreach_get('color', a)
+            pid = np.round(a[3::4] * 512).astype(int)
+            group = np.zeros(len(me.polygons), int)
+            fp = np.array([pid[q.vertices[0]] for q in me.polygons])
+            for i, g in enumerate(parts):
+                if getattr(g, 'chart', None) is not None:
+                    group[fp == i + 1] = g.chart
+            seen = {}
+            for q in me.polygons:
+                for k in q.edge_keys:
+                    seen.setdefault(k, set()).add(group[q.index])
+            for e in me.edges:
+                if len(seen.get(e.key, ())) > 1:
+                    e.use_seam = True
+        return ob
+
+    def _textures(s, body, size, tint, relief):
+        super()._textures(body, size, tint, relief)
+        me, sc = body.data, bpy.context.scene
+        body.modifiers['rig'].show_render = body.modifiers['rig'].show_viewport = False
+        real, got = list(me.materials), []
+        img = bpy.data.images.new('where', size, size, float_buffer=True)
+        img.colorspace_settings.name = 'Non-Color'
+        for what in ('POS', 'P0', 'ID'):
+            mt = bpy.data.materials.new('where')
+            mt.use_nodes = True
+            nt = mt.node_tree
+            nt.nodes.clear()
+            N, L = nt.nodes.new, nt.links.new
+            out, em, im = N('ShaderNodeOutputMaterial'), N('ShaderNodeEmission'), N('ShaderNodeTexImage')
+            im.image = img
+            nt.nodes.active = im
+            if what == 'ID':
+                a = N('ShaderNodeAttribute')
+                a.attribute_name = 'Color'
+                L(a.outputs['Alpha'], em.inputs['Color'])
+            else:
+                if what == 'POS':
+                    a = N('ShaderNodeNewGeometry').outputs['Position']
+                else:
+                    a = N('ShaderNodeAttribute')
+                    a.attribute_name = 'P0'
+                    a = a.outputs['Vector']
+                x = N('ShaderNodeVectorMath')
+                x.operation = 'MULTIPLY_ADD'
+                L(a, x.inputs[0])
+                x.inputs[1].default_value, x.inputs[2].default_value = (.02,) * 3, (.5,) * 3
+                L(x.outputs[0], em.inputs['Color'])
+            L(em.outputs[0], out.inputs['Surface'])
+            for i in range(len(real)):
+                me.materials[i] = mt
+            sc.cycles.samples = 1
+            bpy.ops.object.bake(type='EMIT')
+            px = np.empty(size * size * 4, np.float32)
+            img.pixels.foreach_get(px)
+            got.append(px.reshape(-1, 4)[:, :3].copy())
+        for i, q in enumerate(real):
+            me.materials[i] = q
+        # every face must find its own place in the texture
+        uv = np.empty(len(me.loops) * 2, np.float32)
+        me.uv_layers[0].data.foreach_get('uv', uv)
+        uv, bad = uv.reshape(-1, 2), 0
+        for q in me.polygons:
+            x, y = np.clip((uv[list(q.loop_indices)].mean(0) * size).astype(int), 0, size - 1)
+            bad += np.linalg.norm((got[0][y * size + x] - .5) / .02 - np.array(q.center)) > .03
+        print(f'  texture check: {bad} of {len(me.polygons)} faces misplaced')
+        if bad > len(me.polygons) * .001:
+            print('WARNING texture islands overlap')
+        col = bpy.data.images[s.slug + '_color']
+        px = np.empty(size * size * 4, np.float32)
+        col.pixels.foreach_get(px)
+        px = px.reshape(-1, 4)
+        pid = np.round(got[2][:, 0] * 512).astype(int)
+        pos, p0 = (got[0].astype(float) - .5) / .02, (got[1].astype(float) - .5) / .02
+        for i, (br, off) in s.painted.items():
+            k = np.nonzero(pid == i)[0]
+            for w in np.array_split(k, max(1, len(k) // 200000)):
+                if len(w):
+                    a = px[w, :3].astype(float)
+                    a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4) * br(pos[w], p0[w] - off)
+                    a = np.clip(a, 0, 1)
+                    px[w, :3] = np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055)
+        col.pixels.foreach_set(px.ravel())
+        col.update()
+        col.pack()
+        body.modifiers['rig'].show_render = body.modifiers['rig'].show_viewport = True
+
+
+# ================================================================ kit 3: motion
+# Each clip says where the hips, feet and the rest are (`keys`, offsets on the base pose); every frame is solved here:
+# legs reach their feet, tails and other loose ends trail on springs.
+rotm = lambda x=0, y=0, z=0: np.array(Euler((rad(x), rad(y), rad(z)), 'XYZ').to_matrix())
+
+
+def frame_of(a, b):
+    """Rotation whose first column is a and whose second is b made square to a."""
+    a = unit(a)
+    b = unit(np.asarray(b, float) - a * np.dot(a, b))
     return np.stack([a, b, np.cross(a, b)], 1)
 
 
-def lr(name, x=0, y=0, z=0):
-    """The same turn on both sides of the body."""
-    return {name + '.L': (x, y, z), name + '.R': (x, -y, -z)}
+def swing(a, b):
+    """The shortest turn from direction a to b."""
+    a, b = unit(a), unit(b)
+    return np.array(Vector(a).rotation_difference(Vector(b)).to_matrix())
 
 
-def lrp(name, x, y, z, *r):
-    """The same place (and turn: yaw, pitch, roll) on both sides, for goals."""
-    r = list(r) + [0] * (3 - len(r))
-    return {name + '.L': (x, y, z, *r), name + '.R': (-x, y, z, -r[0], r[1], -r[2])}
+class Motion:
+    def __init__(s, m, base, legs=(), chains=(), park=(0, 0, .6)):
+        """legs: (control, (hip bone, shin, foot[, toe])); chains: (bones, stiffness at root, at tip, drag)."""
+        s.m, s.base, s.legs, s.chains, s.park = m, base, legs, chains, V(*park)
+        s.order = [b for b in m.bones if not b.startswith('fx')]
+        s.fxb = [b for b in m.bones if b.startswith('fx')]
+        s.rest, _ = s.solve({})
+        s.st = s.rest
+        m.stance({**{b: dict(rot=s.euler(R), loc=tuple(l), scale=k) for b, (R, l, k) in s.rest.items()}})
 
+    euler = staticmethod(lambda R: tuple(math.degrees(a) for a in Matrix(R.tolist()).to_euler('XYZ')))
 
-class Stage:
-    """Turns goals into bone poses, frame by frame: smooth tracks, limbs that reach their goals, parts that trail on springs.
+    def fk(s, L):
+        W = {}
+        for b in s.order:
+            h, _, p = s.m.bones[b]
+            R, l, k = L[b]
+            if p is None:
+                W[b] = (R, h + l, k)
+            else:
+                Rp, Pp, kp = W[p]
+                W[b] = (Rp @ R, Pp + kp * (Rp @ (h - s.m.bones[p][0] + l)), kp * k)
+        return W
 
-    Controls: 'bone' = turn against its parent, 'bone@' = shift, 'bone#' = scale, '>limb' = goal (x, y, z, yaw, pitch, roll)
-    of a limb's end, '|limb' = where its knee or elbow points."""
-
-    def __init__(s, m, base, limbs, springs, home=(0, 0, .5)):
-        s.m, s.base, s.limbs, s.springs, s.HOME = m, base, limbs, springs, V(*home)
-        s.H = {b: Vector(h) for b, (h, t, p) in m.bones.items()}
-        s.T = {b: Vector(t) for b, (h, t, p) in m.bones.items()}
-        s.P = {b: p for b, (h, t, p) in m.bones.items()}
-        s.main = [b for b in m.bones if not b.startswith('fx')]
-        s.spr = [(b, next(v for k, v in springs.items() if b.startswith(k))) for b in s.main if any(b.startswith(k) for k in springs)]
-        s.st, s.over = None, 0
-
-    def put(s, B, b, R, loc=(0, 0, 0)):
-        p = s.P[b]
-        Rp, Xp = (B['R'][p], B['X'][p]) if p else (Quaternion(), Vector((0, 0, 0)))
-        B['R'][b], B['q'][b], B['l'][b] = R, Rp.inverted() @ R, Vector(loc)
-        B['X'][b] = Xp + Rp @ (s.H[b] - (s.H[p] if p else Vector((0, 0, 0))) + B['l'][b])
-
-    def at(s, B, b, p):
-        return np.array(B['X'][b] + B['R'][b] @ (Vector(p) - s.H[b]))
+    def val(s, c, n):
+        """Base pose plus the clip's offset, as (rot, loc, scale)."""
+        b, o = s.base.get(n, {}), c.get(n, {})
+        g = lambda d, k: np.zeros(3) if isinstance(d, dict) and k not in d else np.asarray(d[k] if isinstance(d, dict) else (d if k == 'rot' else (0, 0, 0)), float)
+        sc = lambda d: d.get('scale', 1.0) if isinstance(d, dict) else 1.0
+        return g(b, 'rot') + g(o, 'rot'), g(b, 'loc') + g(o, 'loc'), float(sc(b)) * float(sc(o))
 
     def solve(s, c):
-        B = dict(R={}, X={}, q={}, l={}, s={})
-        zero = (0, 0, 0)
-        done = {}
-        for b in s.main:
-            p = s.P[b]
-            if b in done:
+        L = {}
+        for b in s.order:
+            r, l, k = s.val(c, b)
+            L[b] = (rotm(*r), l, k)
+        W = s.fk(L)
+        for ctl, names in s.legs:
+            (r, l, _), B = s.val(c, ctl), s.m.bones
+            free = float(np.asarray(c.get(ctl + '.free', {}).get('loc', (0, 0, 0)) if isinstance(c.get(ctl + '.free'), dict) else (0, 0, 0))[0])
+            if free > .999:
                 continue
-            Rp = B['R'][p] if p else Quaternion()
-            if b + '#' in c:
-                v = c[b + '#']
-                B['s'][b] = float(v[0]) if len(v) == 1 else tuple(v)
-            lim = next((n for n, l in s.limbs.items() if l[0] == b and '>' + n in c), None)
-            if lim is None:
-                s.put(B, b, Rp @ quat(c.get(b, zero)), c.get(b + '@', zero))
-                continue
-            a, k, e, space, rest = s.limbs[lim]
-            g = np.asarray(c['>' + lim], float)
-            T, pole, Re = g[:3], np.asarray(c['|' + lim], float), quat((g[4], g[5], g[3]))
-            if space:
-                T, pole, Re = s.at(B, space, T), np.array(B['R'][space] @ Vector(pole)), B['R'][space] @ Re
-            P0 = np.array(B['X'][p] + Rp @ (s.H[a] - s.H[p]))
-            la, lb = (s.H[k] - s.H[a]).length, (s.H[e] - s.H[k]).length
-            d = T - P0
-            D = np.linalg.norm(d)
-            s.over = max(s.over, D - la - lb)
-            u = d / D
-            D = min(max(D, abs(la - lb) + .02), (la + lb) * .997)
-            pole = unit(pole - u * (pole @ u))
-            x = (la * la + D * D - lb * lb) / (2 * D)
-            K = P0 + u * x + pole * math.sqrt(max(la * la - x * x, 0))
-            E = P0 + u * D
-            axn = np.cross(u, pole)
-            for n, d_, r_ in ((a, K - P0, s.H[k] - s.H[a]), (k, E - K, s.H[e] - s.H[k])):
-                r_ = np.array(r_)
-                s.put(B, n, Mq(frame3(d_, axn) @ frame3(r_, np.cross(unit(r_), rest)).T))
-            s.put(B, e, Re)
-            done[k] = done[e] = 1
-        return B
+            P, K, E = (B[n][0] for n in names[:3])
+            end = B[names[3]][0] if len(names) > 3 else E
+            Rf = rotm(*r)                                    # how the foot is turned in the world
+            T = end + l + Rf @ (E - end)                     # so the ankle must be here
+            p1 = W[names[0]][1]
+            par = W[B[names[0]][2]][0]
+            a, b_ = np.linalg.norm(K - P), np.linalg.norm(E - K)
+            d = T - p1
+            D = np.clip(np.linalg.norm(d), abs(a - b_) + 1e-4, (a + b_) * .9985)
+            u = unit(d)
+            bend = (K - P) - (E - P) * np.dot(K - P, E - P) / np.dot(E - P, E - P)
+            pole = par @ unit(bend)
+            pole = unit(pole - u * np.dot(u, pole))
+            x = (a * a + D * D - b_ * b_) / (2 * D)
+            K2 = p1 + u * x + pole * math.sqrt(max(a * a - x * x, 0))
+            E2 = p1 + u * D
+            nr = np.cross(E - P, unit(bend))
+            n2 = np.cross(u, pole)
+            W1 = frame_of(K2 - p1, n2) @ frame_of(K - P, nr).T
+            W2 = frame_of(E2 - K2, n2) @ frame_of(E - K, nr).T
+            Wn = [W1, W2, Rf] + ([rotm(0, 0, r[2])] if len(names) > 3 else [])
+            if len(names) > 3:
+                tr = s.val(c, ctl + '.toe')[0]
+                Wn[3] = rotm(tr[0], tr[1], r[2] + tr[2])
+            up = par
+            for n, R in zip(names, Wn):
+                loc = up.T @ R
+                if free > 0:
+                    q0 = Matrix(L[n][0].tolist()).to_quaternion()
+                    loc = np.array(Matrix(loc.tolist()).to_quaternion().slerp(q0, free).to_matrix())
+                L[n] = (loc, L[n][1], L[n][2])
+                up = up @ loc
+            W = s.fk(L)
+        return L, W
 
-    def tracks(s, keys, L):
-        names = set(s.base) | {n for k in keys.values() for n in k}
-        out = {}
-        for n in names:
-            b = s.base.get(n)
-            if b is None:
-                b = (1.0,) if n.endswith('#') and np.isscalar(next(k[n] for k in keys.values() if n in k)) else (1, 1, 1) if n.endswith('#') else (0, 0, 0)
-            t = {0: b, L: b}
-            for f, k in keys.items():
-                if n in k:
-                    t[f] = k[n]
-            fr = sorted(t)
-            out[n] = (fr, np.array([np.atleast_1d(np.asarray(t[f], float)) for f in fr]))
+    def clip(s, name, length, keys, live=None, fx=(), loop=False, after=None, settle=10, settled=False, **ev):
+        """keys: {frame: {bone or control: rot or dict(rot, loc, scale)}}. live(f) -> extra offsets for that frame.
+        fx: list of dicts, see fxkeys. after(f, W) may return more bone poses once the body is solved.
+        settled: live() ends at nothing by itself, it is taken as it is."""
+        tr = {}
+        for f, pose in keys.items():
+            for n, k in pose.items():
+                k = k if isinstance(k, dict) else dict(rot=k)
+                for w, x in k.items():
+                    tr.setdefault((n, w), {})[f] = np.atleast_1d(np.asarray(x, float))
+        for (n, w), t in tr.items():
+            for f in (0, length):
+                t.setdefault(f, np.ones(1) if w == 'scale' else np.zeros(3))
+        ctl, still = [], live(0) if live and not settled else {}  # what moves by itself starts and ends in the stance
+        for f in range(length + 1):
+            c = {}
+            for (n, w), t in tr.items():
+                fr = sorted(t)
+                x = pchip(fr, np.array([t[q] for q in fr]), np.array(float(f)))
+                c.setdefault(n, {})[w] = float(x[0]) if w == 'scale' else x
+            if live:
+                for n, k in live(f).items():
+                    k = k if isinstance(k, dict) else dict(rot=k)
+                    for w, x in k.items():
+                        o = c.setdefault(n, {})
+                        z = still.get(n, {})
+                        z = np.asarray(z.get(w, (0, 0, 0)) if isinstance(z, dict) else z, float)
+                        o[w] = o.get(w, 1.0) * x if w == 'scale' else np.asarray(o.get(w, (0, 0, 0)), float) + x - z
+            ctl.append(c)
+        poses = [s.solve(c)[0] for c in ctl]
+        for bones, k0, k1, drag in s.chains:
+            s.trail(poses, bones, k0, k1, drag, loop, settle)
+        W = [s.fk(L) for L in poses]
+        if after:
+            for f in range(length + 1):
+                add = after(f, W[f])
+                if add:
+                    poses[f].update(add)
+                    W[f] = s.fk(poses[f])
+        out = {f: {} for f in range(length + 1)}
+        for b in s.order:
+            R0, l0, k0 = s.st[b]
+            same = all(np.abs(L[b][0] - R0).max() < 1e-6 and np.abs(L[b][1] - l0).max() < 1e-6 and abs(L[b][2] - k0) < 1e-6 for L in poses)
+            if same:
+                continue
+            for f, L in enumerate(poses):
+                R, l, k = L[b]
+                out[f][b] = dict(rot=s.euler(R @ R0.T), loc=tuple(l - l0), scale=k)
+        s.fxkeys(out, fx, length, W)
+        s.m.clip(name, length, {f: p for f, p in out.items() if p}, loop=loop, **ev)
+        s.m.clips[name]['world'] = W
+        return W
+
+    def fxkeys(s, out, fx, length, W):
+        """fx: dict(bone, start, peak, hold, end, scale, loc, rot, on). loc and rot: a value or fn(f) (offset in metres and
+        degrees). on: a bone the effect rides on. While it is off, an effect waits as a speck inside the body."""
+        for n in s.fxb:
+            h, _, par = s.m.bones[n]
+            ev = [e for e in fx if e['bone'] == n]
+            for f in range(length + 1):
+                k, loc, rot = 0, None, (0, 0, 0)
+                for e in ev:
+                    a, p, z = e['start'], e['peak'], e['end']
+                    q = e.get('hold', p)
+                    if a < f < z:
+                        k = smoothstep(f, a, p) if f < p else 1 if f <= q else 1 - smoothstep(f, q, z)
+                        g = lambda w: e[w](f) if callable(e.get(w)) else e.get(w, (0, 0, 0))
+                        sc = e.get('scale', 1)
+                        sc = sc(f) if callable(sc) else sc
+                        loc, rot = g('loc'), g('rot')
+                        k = float(k) * np.asarray(sc, float)
+                if loc is None:
+                    if par is None or par == 'root':
+                        hw = W[f]['hips'][1] if 'hips' in W[f] else s.park
+                        loc = tuple(np.asarray(hw) - h)
+                    else:
+                        loc = (0, 0, 0)
+                    k = HIDDEN
+                k = np.maximum(k, HIDDEN)
+                out[f][n] = dict(loc=tuple(float(x) for x in loc), rot=tuple(float(x) for x in rot),
+                                 scale=float(k) if np.ndim(k) == 0 else tuple(float(x) for x in k))
+
+    def trail(s, poses, bones, k0, k1, drag, loop, settle):
+        """Loose ends: each bone of the chain follows where the pose wants it on a spring, softer towards the tip."""
+        n, B = len(poses), s.m.bones
+        base = [s.fk(L) for L in poses]
+        ax = [unit(B[b][1] - B[b][0]) for b in bones]
+        want = np.array([[W[b][0] @ a for b, a in zip(bones, ax)] for W in base])
+        pos = np.array([[W[b][1] for b in bones] for W in base])
+        got = want.copy()
+        for i in range(len(bones)):
+            fr = k0 + (k1 - k0) * i / max(len(bones) - 1, 1)
+            w = 2 * math.pi * fr / 30 / 4
+            x, v = want[0, i].copy(), np.zeros(3)
+            for lap in range(3 if loop else 1):
+                for f in range(n):
+                    g = (f - 1) % (n - 1) if loop else max(f - 1, 0)
+                    vel = pos[f, i] - pos[g, i]
+                    goal = want[f, i] - vel * drag * (i + 1) / len(bones)
+                    for _ in range(4):
+                        v += (goal - x) * w * w - v * 2 * .55 * w
+                        x = x + v
+                    e = 1 if loop else 1 - smoothstep(f, n - 1 - settle, n - 1)
+                    got[f, i] = unit(unit(x) * e + want[f, i] * (1 - e))
+        for f, L in enumerate(poses):
+            p = B[bones[0]][2]
+            up = base[f][p][0]
+            for i, b in enumerate(bones):
+                old = base[f][b][0]
+                new = swing(want[f, i], got[f, i]) @ old
+                L[b] = (up.T @ new, L[b][1], L[b][2])
+                up = new
+
+    def bake(s, W, parts=None):
+        """The solid model posed as in W, as (points, faces) for each part."""
+        out = []
+        for g in parts or [p for p in s.m.parts if not p.fx]:
+            v = np.zeros_like(g.v)
+            for b, w in s.m._weights(g).items():
+                R, P, k = W[b]
+                v += w[:, None] * ((g.v - s.m.bones[b][0]) @ R.T * k + P)
+            out.append(Geo(v, g.f))
         return out
 
-    def clip(s, name, L, keys, extra=None, loop=False, fx=None, **ev):
-        tr = s.tracks(keys, L)
-        s.over = 0
-        bodies, worst = [], (0, 0)
-        for f in range(L + 1):
-            c = {n: pchip_(a, b, float(f)) for n, (a, b) in tr.items()}
-            if extra:
-                extra(f, c)
-            if s.st is None and f == 0:                # every later clip starts and ends in the first pose of idle
-                first = c
-            s.over = 0
-            bodies.append(s.solve(c))
-            worst = max(worst, (s.over, f))
-        if worst[0] > .025:
-            print(f'  {name}: a limb is {worst[0]:.2f} m too short at frame {worst[1]}')
-        s.swing(bodies, L, loop)
-        if s.st is None:
-            s.st, s.base = bodies[0], first
-            s.m.stance({b: dict(rot=_e(s.st['q'][b]), loc=tuple(s.st['l'][b]), scale=s.st['s'].get(b, 1)) for b in s.main})
-        S = s.st
-        if not loop:                               # hand over to the idle clip without a jump
-            for f in range(L + 1):
-                w = max(1 - f / 4, 1 - (L - f) / 8, 0)
-                if w > 0:
-                    for b, _ in s.spr:
-                        bodies[f]['q'][b] = bodies[f]['q'][b].slerp(S['q'][b], float(smoothstep(w)))
-        out = {}
-        for f in range(0, L + 1, 2 if loop else 1):
-            B = bodies[f]
-            out[f] = {b: dict(rot=_e(B['q'][b] @ S['q'][b].inverted()), loc=tuple(B['l'][b] - S['l'][b]), scale=B['s'].get(b, 1)) for b in s.main}
-        for b, a0, a1, g in (fx(bodies) if fx else ()):
-            H = np.array(s.H[b])
-            for f in range(max(a0, 0 if name == 'summon' else 1), min(a1, L - 1) + 1):          # an entrance may open on an effect
-                if loop and f % 2:
-                    continue
-                p, r, z = g(f, (f - a0) / max(a1 - a0, 1))
-                q = r if isinstance(r, Quaternion) else quat(r)
-                z = max(float(z), HIDDEN) if np.isscalar(z) else tuple(max(float(x), HIDDEN) for x in z)
-                out[f][b] = dict(rot=_e(q), loc=tuple(np.asarray(p, float) - H), scale=z)
-            for f in (a0 - 1, a1 + 1):
-                if f in out:
-                    out[f].setdefault(b, dict(rot=(0, 0, 0), scale=HIDDEN))
-        s.m.clip(name, L, out, loop=loop, **ev)
-        return bodies
 
-    def swing(s, bodies, L, loop):
-        """A trailing bone's own pose is where its spring pulls it to."""
-        q0 = [{b: B['q'][b].copy() for b, _ in s.spr} for B in bodies]
-        st = {}
-        for f in (list(range(L)) * 3 if loop else [0] * 25 + list(range(L + 1))):
-            B = bodies[f]
-            e = 1.0 if loop else float(smoothstep(f, L, L - 14))
-            for b in s.main:                       # parents first, so that children of trailing bones follow too
-                p = s.P[b]
-                sp = next((v for n, v in s.spr if n == b), None) if p else None
-                if sp is None:
-                    if p:
-                        s.put(B, b, B['R'][p] @ B['q'][b], B['l'][b])
-                    continue
-                k, damp, lim = sp
-                base = B['R'][p] @ q0[f][b]
-                h = B['X'][p] + B['R'][p] @ (s.H[b] - s.H[p] + B['l'][b])
-                r = base @ (s.T[b] - s.H[b])
-                ln = r.length
-                tgt = h + r
-                x, v = st.get(b, (tgt, Vector((0, 0, 0))))
-                for _ in range(2):
-                    v = (v + (tgt - x) * k) * damp
-                    x = x + v
-                d, u_ = (x - h).normalized(), r / ln
-                if d.dot(u_) < lim:
-                    sd = (d - u_ * d.dot(u_)).normalized()
-                    d = u_ * lim + sd * math.sqrt(1 - lim * lim)
-                x = h + d * ln
-                st[b] = (x, v)
-                if not loop and e < 1:
-                    d = (d * e + u_ * (1 - e)).normalized()
-                s.put(B, b, u_.rotation_difference(d) @ base, B['l'][b])
-        if loop:
-            bodies[L] = bodies[0]
+# ================================================================ kit 4: shapes
+def fxgeo(v, f, col, al, mat='fx'):
+    c = np.ones((len(v), 4))
+    c[:, :3] = rgb(col) if isinstance(col, str) else np.array([rgb(q) for q in col]) if isinstance(col[0], str) else col
+    c[:, 3] = al
+    return Geo(v, f, c, mat=mat)
 
 
-# ================================================================ effects
-
-FXH = V(0, 0, .5)                                  # effects are modelled round this point and shrink into it
-
-
-def fxb(m, *names, home=None):
-    h = FXH if home is None else np.asarray(home, float)
-    for n in names:
-        m.bone(n, tuple(h), tuple(h + (0, 0, .3)), 'root')
+def grid(P, closed=False, flip=False):
+    """Faces for rows x columns of points."""
+    n, k = P.shape[:2]
+    f = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(n - 1) for j in range(k if closed else k - 1)]
+    return [q[::-1] for q in f] if flip else f
 
 
-def ribbon(path, w, side, cols, a=(0, .95, 0), res=5, fade=(.0, 1, .0), curl=0.0, prof=None):
-    """A flat band of light along a path. w: width; side: the direction of its width, or one for every point.
-    cols: colours along it; a: alpha along it; fade: alpha across it."""
-    C = spline(path, res)
-    n = len(C)
-    u = np.linspace(0, 1, n)
-    S = np.broadcast_to(np.asarray(side, float), (len(path), 3))
-    S = unit(np.stack([np.interp(u, np.linspace(0, 1, len(S)), S[:, k]) for k in range(3)], 1))
-    p = np.interp(u, np.linspace(0, 1, len(prof)), prof) if prof is not None else np.sin(np.pi * np.clip(u * .92 + .04, 0, 1)) ** .6
-    vs = np.linspace(-1, 1, 7)
-    fa = np.interp(vs, np.linspace(-1, 1, len(fade)), fade)
-    N = unit(np.cross(unit(np.gradient(C, axis=0)), S))
-    pts = np.stack([C + S * (w / 2 * p * v)[:, None] + N * (curl * w * v * v * p)[:, None] for v in vs], 1)
-    f = [(i * 7 + j, i * 7 + j + 1, i * 7 + j + 8, i * 7 + j + 7) for i in range(n - 1) for j in range(6)]
-    col = np.ones((n, 7, 4))
-    col[:, :, :3] = ramp(u, *zip(np.linspace(0, 1, len(cols)), cols))[:, None]
-    col[:, :, 3] = np.interp(u, np.linspace(0, 1, len(a)), a)[:, None] * fa
-    return Geo(pts.reshape(-1, 3), f, col.reshape(-1, 4), mat='fx', sharp=180)
-
-
-def halo(R, r, col, alpha=.95, seg=48, sides=7, flat=1.0):
-    """A glowing ring round +Z."""
-    return ring(R, r, seg, sides, sharp=180).scale(1, 1, flat).paint(col, alpha=alpha).use('fx')
-
-
-def orb(r, col, alpha=.9, hot=None, seg=18):
-    g = ball(r, seg, seg * 3 // 5).paint(col, alpha=alpha).use('fx', 180)
-    if hot:
-        g.tint(hot, lambda v, n: smoothstep(n[:, 2] - n[:, 1] * .6, .2, 1.0))
+def outward(g):
+    v = g.v - g.v.mean(0)
+    vol = sum(np.dot(v[q[0]], np.cross(v[q[j]], v[q[j + 1]])) for q in g.f for j in range(1, len(q) - 1))
+    if vol < 0:
+        g.f = [q[::-1] for q in g.f]
     return g
 
 
-pop = lambda t, a=.25, b=.7: float(smoothstep(t, 0, a) * (1 - smoothstep(t, b, 1)))      # grow, hold, vanish
-lerp = lambda f, x, y: np.array([np.interp(f, x, q) for q in np.array(y, float).T]) if np.ndim(y[0]) else float(np.interp(f, x, y))
+def horn(path, r, sides=20, res=8, up=(0, 0, 1), sec=None):
+    """A smooth pointed tube; q = (angle, 0, place along it 0..1). The point is a small round cap, never a needle."""
+    g = tube(path, r, sides=sides, res=res, up=up, section=sec, sharp=180)
+    L = g.p0[:, 2].max()
+    g.p0 = np.stack([np.arctan2(g.p0[:, 1], g.p0[:, 0]), 0 * L + g.p0[:, 1], g.p0[:, 2] / L], 1)
+    return g.surface('smooth')
 
 
-def join(parts):
-    out = parts[0].copy()
-    for g in parts[1:]:
-        out = out + g
-    return out
+def star(R, r, n=4, turn=0, mid='#ffffff', tip='#ffffff', a=(1, .8, .1)):
+    """A flat star in the XZ plane with a bright heart."""
+    v, al, cc = [(0, 0, 0)], [a[0]], [mid]
+    for i in range(2 * n):
+        t = rad(turn + 180 * i / n)
+        q = R if i % 2 == 0 else r
+        v.append((q * math.cos(t), 0, q * math.sin(t)))
+        al.append(a[2] if i % 2 == 0 else a[1])
+        cc.append(tip if i % 2 == 0 else mid)
+    return fxgeo(v, [(0, 1 + i, 1 + (i + 1) % (2 * n)) for i in range(2 * n)], cc, al)
 
 
-BARK, BARK2, BARK3 = '#79bd66', '#c9eda2', '#2c7a40'      # leaf green: main, light, deep
-STR, STR2 = '#97d27c', '#dcf6b6'
-CR, CR2, CR3 = '#3fae45', '#b4e65a', '#157a4a'            # the crown
-WIS, WIS2, WIS3 = '#8b52ee', '#d9c2ff', '#5a2bc2'         # wisteria
-BL, BL2 = '#ff9fc6', '#fff0f6'
-GOLD, GOLD2 = '#ffb020', '#ffe88a'
-LEAFC = ('#1d8f45', '#8ad64c')
-RIB = '#e2f8a8'
+def hoop(R, w, col, mid='#ffffff', al=.95, seg=64, soft=.0, flat=True):
+    """A flat ring of light, bright in the middle of its band."""
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    d = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
+    P = np.stack([d * q for q in (R - w, R - w * .55, R - w * .3, R)])
+    return fxgeo(P.reshape(-1, 3), grid(P, True), [col] * seg + [col] * seg + [mid] * seg + [col] * seg,
+                 np.repeat([soft, al * .7, al, al * .55], seg))
 
-m = Garden('sylvagrand', 'Sylvagrand, Heart of the Old Forest', deck='Garden', role='ace', attribute='EARTH', type='Plant', level=8,
+
+def ribbon(path, w, side, col, mid='#ffffff', al=1.0, fade=(0, 1), res=6, heart=.35):
+    """A band of light along a path, thin at both ends. side: the way its width lies."""
+    p = spline(path, res)
+    n = len(p)
+    t = np.linspace(0, 1, n)
+    k = np.sin(np.pi * np.clip(t, .02, .98)) ** .7
+    s = unit(np.cross(np.gradient(p, axis=0), side)) if np.ndim(side) == 1 and len(side) == 3 else np.asarray(side)
+    ww = (np.asarray(w) if np.ndim(w) else w * k)[:, None]
+    P = np.stack([p + s * ww * q for q in (-1, -heart, heart, 1)])
+    a = al * (fade[0] + (fade[1] - fade[0]) * smoothstep(t, 0, .6))
+    return fxgeo(P.reshape(-1, 3), grid(P), [col] * n + [mid] * 2 * n + [col] * n, np.concatenate([a * .55, a, a, a * .55]))
+
+
+def band(body, limb, t, w, h=.012, seg=48, prof=((-.5, -.3), (-.5, .35), (-.40, .85), (-.2, 1), (0, 1.05), (.2, 1), (.40, .85), (.5, .35), (.5, -.3)), wave=None):
+    """A strap round a limb that lies on the skin: t = place along the limb, w wide, h thick. q = (angle, across, 0)."""
+    a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    P, Q = [], []
+    for x, y in prof:
+        tt = np.full(seg, t * limb.L + x * w) + (wave(a) if wave else 0)
+        c, T = limb.pos(tt), unit(limb._lin(limb.d, tt))
+        U = unit(limb.up - T * (T @ limb.up)[:, None])
+        d = np.cross(T, U) * np.sin(a)[:, None] + U * np.cos(a)[:, None]
+        r = np.zeros(seg)
+        for _ in range(40):  # walk out from the centre line to the skin
+            f = body.big(c + d * r[:, None])
+            r = np.clip(r - f * .8, 0, None)
+        P.append(c + d * (r + h * y)[:, None])
+        Q.append(np.stack([a, np.full(seg, x), np.full(seg, y)], 1))
+    P = np.array(P)
+    g = outward(Geo(P.reshape(-1, 3), grid(P, True), sharp=180))
+    g.p0 = np.array(Q).reshape(-1, 3)
+    g.w = body.weights(g.v)
+    return g.surface('smooth')
+
+
+def feather(path, w, t, face, tip=.30, root=.35, sides=18, rows=12):
+    """A broad smooth feather or petal with a round end. q = (across -1..1, side, along 0..1)."""
+    c = spline(path, 12)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+    d /= d[-1]
+    s = np.concatenate([np.linspace(0, 1 - tip, rows - 5, endpoint=False), 1 - tip + tip * np.sin(np.linspace(0, np.pi / 2, 7))])
+    k = np.where(s < 1 - tip, root + (1 - root) * np.sin(np.pi / 2 * np.clip(s / (1 - tip), 0, 1)) ** .9, np.sqrt(np.clip(1 - ((s - 1 + tip) / tip) ** 2, 0, 1)))
+    c = np.stack([np.interp(s, d, c[:, j]) for j in range(3)], 1)
+    T = unit(np.gradient(c, axis=0))
+    F = unit(np.asarray(face, float) - T * (T @ np.asarray(face, float))[:, None])
+    S = np.cross(T, F)
+    a = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    x, y = np.cos(a), np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .8
+    v, q = [], []
+    for i in range(len(s) - 1):
+        v.append(c[i] + np.outer(x, S[i]) * w / 2 * k[i] + np.outer(y, F[i]) * t / 2 * min(1, .3 + k[i]))
+        q.append(np.stack([x * k[i], y, np.full(sides, s[i])], 1))
+    n = len(v)
+    v, q = np.vstack(v + [c[-1:], c[:1]]), np.vstack(q + [[[0, 0, 1]], [[0, 0, 0]]])
+    f = grid(np.zeros((n, sides, 3)), True) + [((n - 1) * sides + j, (n - 1) * sides + (j + 1) % sides, n * sides) for j in range(sides)]
+    f += [((j + 1) % sides, j, n * sides + 1) for j in range(sides)]
+    g = outward(Geo(v, f, sharp=180))
+    g.p0 = q
+    return g.surface('smooth')
+
+
+# ================================================================ the monster
+m = Figure('sylvagrand', 'Sylvagrand, Heart of the Old Forest', deck='Garden', role='ace', attribute='EARTH', type='Plant', level=8,
            atk=2800, defense=2900, accent='#ffc83a', range='ranged',
            lore='The old forest had one heart, and in the year of the axes it stood up and walked. '
                 'Where it slept there are villages now, and none of them owns a saw.')
+_BONES = m.bones
+rnd = np.random.default_rng(11)
+G0, G1, G2, G3 = '#25381a', '#465c28', '#6d8b3e', '#b3c976'                # bark, dark to light
+L0, L1, L2, L3 = '#1f6b2a', '#3fa03a', '#7ccb48', '#d2ee7c'                # leaves
+M0, M1, M2 = '#3d7a24', '#83b93a', '#cfe77a'                               # moss
+W0, W1, W2 = '#4b2a8c', '#8a63d8', '#d9c4ff'                               # wisteria
+WOOD, WOOD2, CREAM = '#5a3a1e', '#a97b45', '#f0dcae'
+GOLD, HEART, EYEC, PINK, PINK2 = '#ffc548', '#ffcf3f', '#8dff5a', '#ffd9e8', '#f27fae'
 
-# ================================================================ skeleton
-
+# ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
-m.bone('go', (0, 0, .001), (0, 0, .2), 'root')
-m.bone('hips', (0, .05, 1.10), (0, .05, 1.42), 'go')
-m.bone('spine', (0, .05, 1.42), (0, .03, 1.75), 'hips')
-m.bone('chest', (0, .03, 1.75), (0, .05, 2.40), 'spine')
-m.bone('neck', (0, -.10, 2.40), (0, -.36, 2.52), 'chest')
-HD = V(0, -.62, 2.58)
-m.bone('head', (0, -.36, 2.50), HD + (0, -.2, .1), 'neck')
-m.bone('jaw', (0, -.45, 2.42), (0, -.85, 2.30), 'head')
-AR = [V(.80, .02, 2.32), V(1.20, .14, 1.66), V(1.36, -.12, .98)]
-m.bone('clav.L', (.30, .03, 2.30), AR[0], 'chest')
-m.bone('arm1.L', AR[0], AR[1], 'clav.L')
-m.bone('arm2.L', AR[1], AR[2], 'arm1.L')
-FC = AR[2] + V(.02, -.06, -.27)
-m.bone('hand.L', AR[2], FC, 'arm2.L')
-LG = [V(.33, .05, 1.12), V(.43, -.10, .64), V(.45, .06, .17)]
-m.bone('leg1.L', LG[0], LG[1], 'hips')
-m.bone('leg2.L', LG[1], LG[2], 'leg1.L')
-m.bone('foot.L', LG[2], (.47, -.30, .10), 'leg2.L')
-m.bone('puffS.L', (.86, .10, 2.55), (1.10, .16, 2.95), 'clav.L')
-m.bone('puffC.L', (.35, .15, 2.85), (.75, .18, 3.15), 'neck')
-BEARD = []
-for i, (a, L) in enumerate(((0, .30), (26, .36), (50, .33), (74, .25))):
-    r = math.radians(a)
-    p = HD + V(.245 * math.sin(r), -.245 * math.cos(r) + .02, -.26 + .07 * (a / 72) ** 2)
-    q = '.L' if a else ''
-    BEARD.append((a, L, p, m.chain(f'beard{i}_', [p, p + V(.10 * math.sin(r), -.10 * math.cos(r), -L * .45), p + V(.11 * math.sin(r), -.10 * math.cos(r), -L)], 'jaw', q)))
-m.bone('apron.L', (.24, -.24, 1.12), (.28, -.34, .66), 'hips')
+m.bone('hips', (0, .08, 1.18), (0, .06, 1.50), 'root')
+m.bone('spine', (0, .06, 1.50), (0, .04, 1.90), 'hips')
+m.bone('chest', (0, .04, 1.90), (0, -.02, 2.40), 'spine')
+m.bone('neck', (0, -.18, 2.42), (0, -.34, 2.52), 'chest')
+m.bone('head', (0, -.34, 2.52), (0, -.70, 2.62), 'neck')
+m.chain('leg', [(.36, .08, 1.18), (.50, -.10, .74), (.55, .06, .30)], 'hips', '.L')
+m.bone('foot.L', (.55, .06, .30), (.55, -.24, .08), 'leg2.L')
+m.chain('arm', [(.80, -.02, 2.30), (1.20, .10, 1.72), (1.25, -.20, 1.16)], 'chest', '.L')
+m.bone('hand.L', (1.25, -.20, 1.16), (1.25, -.30, .86), 'arm2.L')
+m.bone('eye.L', (.128, -.74, 2.662), (.128, -.74, 2.722), 'head')
 m.mirror_bones()
-m.bone('apron', (0, -.28, 1.12), (0, -.38, .60), 'hips')
-m.bone('apronB', (0, .38, 1.14), (0, .48, .62), 'hips')
-m.bone('puffT', (0, .12, 2.90), (0, .14, 3.40), 'neck')
-m.bone('puffB', (0, .45, 2.75), (0, .85, 3.0), 'neck')
-HRT = V(0, -.365, 1.765)
-m.bone('heart', HRT, HRT + (0, 0, .2), 'chest')
-FXH = V(0, 0, 1.75)
-fxb(m, *[f'fx_run{i}' for i in range(6)], *[f'fx_bud{i}' for i in range(5)], 'fx_spear', 'fx_bloom', 'fx_bloom2', 'fx_ring', 'fx_ring2', 'fx_star', 'fx_motes', 'fx_glow', 'fx_slam', 'fx_dust',
-    *[f'fx_wall{i}' for i in range(5)], 'fx_wring', 'fx_wstar', 'fx_petal0', 'fx_petal1', home=FXH)
+m.bone('crownL', (.10, -.38, 2.90), (.45, -.34, 3.35), 'head'); m.bone('crownR', (-.10, -.38, 2.90), (-.45, -.34, 3.35), 'head')
+m.bone('backL', (.30, .26, 2.52), (.75, .46, 3.05), 'chest'); m.bone('backR', (-.30, .26, 2.52), (-.75, .46, 3.05), 'chest'); m.bone('backM', (0, .32, 2.55), (0, .62, 3.10), 'chest')
 
-# ================================================================ flesh
-mir = lambda P: np.column_stack([np.abs(P[:, 0]), P[:, 1:]])
+# ---------------------------------------------------------------- body: a core, and strands of root that wind round it
+FR = (0, -1, .15)
+core = Limb([(0, .08, 1.02), (0, .07, 1.38), (0, .05, 1.78), (0, .01, 2.12), (0, -.02, 2.38), (0, -.02, 2.52)], [(.40, .30, .30), (.36, .28, .29), (.44, .33, .36), (.60, .37, .42), (.64, .34, .38), (.40, .24, .26)], k=.10, bones=['hips', 'spine', 'chest'], up=FR)
 
 
-def arm_f(A):
-    d = pipe(A, [AR[0], AR[0] * .5 + AR[1] * .5 + V(.03, .02, 0), AR[1], AR[1] * .55 + AR[2] * .45 + V(.05, -.01, .04), AR[2]], [.265, .215, .185, .235, .165])
-    return d
+def on_core(z, a, h):
+    """A point beside the core at height z, a = angle from the front (+ to his left), h out from its skin."""
+    t = np.interp(z, core.c[:, 2], core.t)
+    c, r = core.pos(np.array([t]))[0], core._lin(core.r, np.array([t]))[0]
+    f = r[1] if math.cos(a) > 0 else r[2]
+    d = V(math.sin(a) * r[0], -math.cos(a) * f, 0)
+    return c + d * (1 + h / np.linalg.norm(d))
 
 
-def hand_f(A):
-    d = ell(A, FC, (.195, .235, .225))
-    for i in range(4):                                # knuckles and curled fingers
-        y = -.192 + .128 * i
-        d = smin(d, pipe(A, [FC + V(.10, y, .13), FC + V(.195, y, -.03), FC + V(.13, y, -.19), FC + V(-.05, y * .95, -.18)], [.070, .080, .077, .062], 3), .008)
-    return smin(d, pipe(A, [FC + V(-.05, -.15, .10), FC + V(-.09, -.27, .0), FC + V(.02, -.31, -.09)], [.080, .076, .062], 3), .012)
+STR = []                                                                    # the strands: they start in the legs, turn as they climb, and run out on the shoulders
+for i, (a0, tw, r, z1) in enumerate(((.55, 1.15, .100, 2.42), (1.25, 1.10, .115, 2.48), (2.05, 1.05, .105, 2.45), (2.80, 1.05, .120, 2.44), (3.60, 1.05, .105, 2.46), (4.35, 1.10, .118, 2.48), (5.05, 1.15, .100, 2.45), (5.75, 1.20, .095, 2.38))):
+    zz = np.linspace(1.00, z1, 7)
+    P = [on_core(z, a0 + tw * (z - 1.0) / 1.45 - .5, .022 + .012 * math.sin(z * 5 + i)) for z in zz]
+    STR.append(Limb(P, [r * q for q in (1.05, .95, .90, .95, 1.05, 1.0, .75)], k=.030, bones=['hips', 'spine', 'chest']))
+yoke = Limb([(0, .08, 2.42), (.36, .06, 2.46), (.66, .02, 2.44), (.90, .0, 2.34)], [(.26, .22), (.27, .23), (.27, .24), (.22, .20)], k=.10, bones=['chest'])
+hump = Ell((0, .20, 2.40), (.46, .27, .26), k=.12, bones=['chest'])
+leg = Limb([(.27, .08, 1.30), (.40, .00, 1.02), (.50, -.09, .76), (.54, .01, .50), (.55, .06, .28)], [(.27, .30), (.25, .27), (.195, .205), (.165, .175), (.185, .19)], k=.09, bones=['leg1.L', 'leg2.L', 'foot.L'], up=FR, soft=.8)
 
 
-def leg_f(A):
-    d = pipe(A, [LG[0], LG[1], LG[2]], [.265, .195, .205])
-    return smin(d, ell(A, (.46, -.06, .10), (.235, .30, .125)), .10)
+def wind(L, a0, turns, r, h, t0=.04, t1=.96, n=9, k=.028, bones=None):
+    """A strand that winds round a limb."""
+    t = np.linspace(t0, t1, n) * L.L
+    c, T = L.pos(t), unit(L._lin(L.d, t))
+    U = unit(L.up - T * (T @ L.up)[:, None]); S = np.cross(T, U)
+    a = a0 + 2 * np.pi * turns * np.linspace(0, 1, n)
+    rr = L._lin(L.r, t)
+    ru = np.where(np.cos(a) > 0, rr[:, 1], rr[:, 2])
+    P = c + U * (np.cos(a) * (ru + h))[:, None] + S * (np.sin(a) * (rr[:, 0] + h))[:, None]
+    return Limb(P, [r * (.75 + .35 * math.sin(math.pi * q)) for q in np.linspace(.1, .9, n)], k=k, bones=bones or L.bones)
 
 
-def core(A):
-    d = smin(ell(A, (0, .06, 1.17), (.47, .36, .27)), ell(A, (0, .03, 1.95), (.74, .50, .56)), .32)
-    d = smin(d, ell(A, (.62, .05, 2.26), (.40, .36, .30)), .16)
-    return smin(d, pipe(A, [(0, .05, 2.30), (0, -.20, 2.46), (0, -.42, 2.52)], [.36, .27, .22]), .12)
+legs_ = [leg] + [wind(leg, a0, .42, r, .012) for a0, r in ((.4, .075), (1.9, .085), (3.3, .080), (4.8, .078))]
+toes = []
+for i, (a, R, r) in enumerate(((-90, .47, .105), (-48, .46, .095), (-132, .43, .092), (-4, .40, .085), (184, .33, .078), (62, .37, .085), (118, .36, .080))):
+    d = V(math.cos(rad(a)), math.sin(rad(a)), 0); s_ = V(-d[1], d[0], 0) * (.06 if i % 2 else -.06)
+    c = V(.55, .04, 0)
+    toes.append(Limb([c + d * .05 + V(0, 0, .30), c + d * .19 + V(0, 0, .17), c + d * R * .70 + s_ + V(0, 0, .085), c + d * R + V(0, 0, .040)], [r * 1.05, r, r * .72, r * .34], k=.045, bones=['foot.L']))
+# the oak arm (his right): a trunk that grows wider towards the fist
+oak = Limb([(-.84, -.01, 2.36), (-1.04, .05, 2.04), (-1.20, .09, 1.74), (-1.245, -.02, 1.46), (-1.255, -.18, 1.18)], [(.215, .225), (.185, .195), (.190, .195), (.245, .25), (.270, .275)], k=.08, bones=['arm1.R', 'arm2.R', 'hand.R'], up=(0, -1, .1), soft=.55)
+oaks = [oak] + [wind(oak, a0, .30, r, .010, .16, .98, 8, .026) for a0, r in ((.3, .070), (1.7, .078), (3.0, .072), (4.4, .076), (5.4, .064))]
+OC = V(-1.255, -.24, .985)
+fist = [Ell(OC, (.265, .275, .235), k=.07, bones=['hand.R'])]
+for i, x in enumerate((-.175, -.060, .060, .172)):                        # four thick roots bent into a fist, a thumb across them
+    fist.append(Limb([OC + V(x, -.10, .10), OC + V(x * 1.10, -.275, .035), OC + V(x * 1.10, -.290, -.135), OC + V(x, -.120, -.225), OC + V(x * .9, .03, -.20)], [.075, .086, .083, .076, .058], k=.024, bones=['hand.R']))
+fist.append(Limb([OC + V(.215, .02, .08), OC + V(.300, -.14, .02), OC + V(.200, -.315, -.03), OC + V(.02, -.365, -.05)], [.080, .080, .070, .050], k=.024, bones=['hand.R']))
+# the shoulder of the vine arm
+stump = Limb([(.70, .0, 2.40), (.88, .0, 2.26), (1.00, .04, 2.06)], [.215, .195, .120], k=.07, bones=['arm1.L'])
+HOL = V(0, -.36, 1.735)
+hollow = Ell(HOL, (.215, .26, .300), k=.045, cut=True)
+bodyP = [core, *STR, *two(yoke), hump, *two(*legs_), *two(*toes), *oaks, *fist, stump]
+body = Body(*bodyP, hollow)
+skin = body.mesh(.0530 if not DRAFT else .055, relax=20, tau=.05, even=16)
 
 
-def flesh(P):
-    A = mir(P)
-    d = smin(smin(core(A), arm_f(A), .13), leg_f(A), .13)
-    return d
+def grain(c, a, s, n, dark, lite, tw=0.0, w=.10, amp=.07):
+    """Carved lines that follow the wood: a = turns round it, s = metres along it."""
+    k = (a * n + tw * s + amp * np.sin(s * 6)) % 1
+    c = lay(c, dark, edge(w - np.abs(k - .5), .06) * .70)
+    return lay(c, lite, edge(w * .55 - np.abs(k - .5 - w * 1.7), .05) * .35)
 
 
-def hollow(P):                                        # an almond in the chest, its edge a thick rolled lip
-    A = mir(P)
-    w = .255 * np.sqrt(np.maximum(1 - np.square((A[:, 2] - 1.745) / .40), 0)) ** 1.25
-    q = np.hypot(np.maximum(A[:, 0] - w, 0), np.maximum(np.abs(A[:, 2] - 1.745) - .40, 0))
-    inn = np.where(A[:, 0] < w, -np.minimum(w - A[:, 0], .2) * .7, q)
-    return np.where(A[:, 1] < .1, inn, .5)
+def skin_paint(p, q):
+    n = len(p)
+    D = np.stack([f(p)[0] for f in bodyP])
+    o = np.argsort(D, 0)[:2]
+    near = o[0]
+    gap = np.take_along_axis(D, o[1:2], 0)[0] - np.take_along_axis(D, o[:1], 0)[0]      # small in the grooves between two strands
+    c = ramp(p[:, 2], (.0, G1), (.9, G2), (2.6, '#839f4a'))
+    for i, L in enumerate(bodyP):
+        k = np.nonzero(near == i)[0]
+        if not len(k):
+            continue
+        if isinstance(L, Limb):
+            t, a, r = L.coords(p[k])
+            big_ = L.r[:, 0].max() > .16
+            c[k] = grain(c[k], a / 360, t * L.L, 8 if big_ else 4, G1, G3, 1.2, .120)
+            if not big_:
+                c[k] = lay(c[k], G3, .30 * smoothstep(np.cos(np.radians(a - 20)), .2, 1))
+    c = lay(c, G0, edge(.026 - gap, .018) * .75)
+    c = lay(c, G0, smoothstep(-p[:, 2], -.16, .0) * .5)
+    e = np.linalg.norm((p - HOL) / (.215, .26, .300), axis=1)               # the hollow: warm wood, lit from inside
+    c = lay(c, WOOD, edge(1.22 - e, .05) * (p[:, 1] < -.05))
+    c = lay(c, CREAM, edge(.05 - np.abs(e - 1.20), .03) * (p[:, 1] < -.12) * .8)
+    c = lay(c, '#e08a1e', edge(1.03 - e, .04) * (p[:, 1] < .2)); c = lay(c, '#ffd45e', smoothstep(1.02 - e, 0, .10) * smoothstep(p[:, 1], -.30, -.12) * (p[:, 1] < .2))
+    return c
 
 
-def whole(P):
-    d = flesh(P)
-    h_ = hollow(P)
-    d = smax(d, -np.maximum(h_, P[:, 1] + .13), .05)
-    rim = np.hypot(h_ - .035, np.minimum(np.abs(flesh(P)), .3)) - .052
-    return smin(d, rim, .04)
+painted(skin, skin_paint)
+m.add(skin)
 
 
-body = melt(whole, (-1.82, -.74, -.06), (1.80, .66, 2.86), .070, 4)
-nr = body.normals()
-body.grad(BARK3, BARK, 'z', .0, 1.5)
-body.tint(BARK, lambda v, n: smoothstep(np.abs(v[:, 0]), .72, .95) * (v[:, 2] < 1.6))
-body.tint(BARK2, lambda v, n: smoothstep(n[:, 2] - .25 * n[:, 1], .05, .95) * .85)
-body.tint('#7a4a12', lambda v, n: smoothstep(-hollow(v), -.03, .02) * (v[:, 1] < .0) * smoothstep(np.abs(v[:, 2] - 1.745), .5, .42))
-groups = [(core(mir(body.v)), ('hips', 'spine', 'chest', 'neck'))]
-for s, q in (('.L', V(1, 1, 1)), ('.R', V(-1, 1, 1))):
-    A = body.v * q
-    side = np.where(A[:, 0] > 0, 0, .5)
-    groups += [(np.minimum(arm_f(A), hand_f(A)) + side, ('clav' + s, 'arm1' + s, 'arm2' + s, 'hand' + s)), (leg_f(A) + side, ('leg1' + s, 'leg2' + s, 'foot' + s))]
-body = m.flesh(body, groups, k=.045, power=4)
-# The fists are finer: four rolled fingers and a thumb on a stub that sits in the wrist
-fist = melt(lambda P: smin(hand_f(P), pipe(P, [AR[2] + V(0, .02, .06), FC], [.165, .17]), .06), FC - V(.42, .46, .36), FC + V(.42, .42, .50), .041, 4)
-fist.grad(BARK, BARK2, 'z', FC[2] - .25, FC[2] + .22)
-m.add(fist, 'hand.L', mirror=True)
-from mathutils.kdtree import KDTree
-_kd = KDTree(len(body.v))
-for _i, _p in enumerate(body.v):
-    _kd.insert(_p, _i)
-_kd.balance()
+# ================================================================ small things in great number: leaves, petals, moss, scales of bark
+class Heap:
+    """Many small sheets as one part. bone: a name, or None for the weights of the skin below."""
+
+    def __init__(s, mat='cloth'):
+        s.v, s.f, s.c, s.at, s.n, s.mat = [], [], [], [], 0, mat
+
+    def put(s, V_, F_, C_, at=None):
+        s.v.append(V_); s.c.append(C_); s.f += [tuple(i + s.n for i in q) for q in F_]; s.n += len(V_)
+        s.at.append(np.tile(V_[0] if at is None else at, (len(V_), 1)))
+
+    def done(s, bone=None, body_=None, w=None):
+        if not s.n:
+            return
+        g = Geo(np.vstack(s.v), s.f, np.column_stack([np.vstack(s.c), np.ones(s.n)]), s.mat, 180).surface('smooth')
+        if bone:
+            return m.add(g, bone)
+        g.w = w(np.vstack(s.at)) if w else (body_ or body).weights(np.vstack(s.at))
+        m.add(g)
 
 
-def ride(g):
-    """A part that lies on the body takes the weights of the skin below it."""
-    names, W = body.w[1], body.w[2]
-    out = np.zeros((len(g.v), W.shape[1]))
-    for i, p in enumerate(g.v):
-        near = _kd.find_n(p, 4)
-        k = np.array([1 / (d + .01) for _, _, d in near])
-        out[i] = (W[[j for _, j, _ in near]] * k[:, None]).sum(0) / k.sum()
-    cut = np.sort(out, 1)[:, -4:-3]
-    out = np.where((out >= cut) & (out > .015), out, 0)
-    g = g.copy()
-    g.w, g.fx = ('table', names, out / out.sum(1, keepdims=True)), False
-    m.parts.append(g)
+def frame3(d, nr):
+    d = unit(d); nr = np.asarray(nr, float); nr = unit(nr - d * (nr @ d))
+    return d, nr, np.cross(d, nr)
 
 
-def flip(g):
-    h_ = g.copy()
-    h_.v[:, 0] *= -1
-    h_.f = [q[::-1] for q in h_.f]
-    return h_
+def flake(o, d, nr, L, W, cols, bend=.25, cup=.25, rows=3, wide=.42, tip=.0, base=.25):
+    """A leaf or petal as one creased sheet: rows of three points, coloured from root to tip."""
+    d, nr, s = frame3(d, nr)
+    t = np.linspace(0, 1, rows + 1)
+    w = np.where(t < wide, base + (1 - base) * np.sin(np.pi / 2 * t / wide), np.maximum(np.cos(np.pi / 2 * (t - wide) / (1 - wide)), tip) ** .85) * W / 2
+    V_, C_, F_ = [], [], []
+    ce, cm = ramp(t, *cols), ramp(np.clip(t * .8 + .22, 0, 1), *cols)
+    for i in range(rows + 1):
+        c = o + d * (t[i] * L) - nr * (bend * L * t[i] ** 2)
+        V_ += [c - s * w[i] + nr * cup * w[i], c, c + s * w[i] + nr * cup * w[i]]; C_ += [ce[i] * .92, cm[i], ce[i] * .92]
+    for i in range(rows):
+        a = 3 * i
+        for j in (0, 1):
+            F_.append((a + j, a + j + 1, a + j + 4, a + j + 3))
+    return np.array(V_), F_, np.array(C_)
 
 
-def strand(pts, r, mirror=True, cols=(STR, STR2), n=6, sink=.40, sides=7):
-    """One long line of bark, half sunk into the skin, thin at both ends."""
-    P = pchip_(np.linspace(0, 1, len(pts)), np.array(pts, float), np.linspace(0, 1, n))
-    P = onto(flesh, P, -r * sink, 6)
-    rr = r * np.sin(np.pi * np.clip(np.linspace(.03, .97, n), 0, 1)) ** .55
-    g = tube(P, np.stack([rr * 1.45, rr * .85], 1), sides=sides, res=3, up=slope(flesh, P[len(P) // 2][None])[0], sharp=180)
-    g.col[:, :3] = mix(cols[0], cols[1], smoothstep(g.v[:, 2], .1, 2.4))
-    tidy(g)
-    ride(g)
-    if mirror:
-        ride(flip(g))
+LEAFC = [((0, L1), (.5, '#5dbb42'), (1, '#9add55')), ((0, L1), (.5, '#6cc648'), (1, '#c0ec70')), ((0, L0), (.5, '#3f9f3a'), (1, '#74cc50')), ((0, L1), (.55, L2), (1, L3))]
+
+# ---- moss: thick short fur that lies over shoulders, back, thighs and the oak arm
+nrm = skin.normals()
+wd_ = smoothstep(nrm[:, 2], .20, .75)
+zone = np.zeros(len(skin.v))
+sv = skin.v
+zone = np.maximum(zone, wd_ * (sv[:, 2] > 2.22) * (np.linalg.norm(sv[:, :2], axis=1) < 1.05))
+zone = np.maximum(zone, .8 * (sv[:, 1] > .10) * (sv[:, 2] > 1.95) * smoothstep(sv[:, 2], 1.95, 2.25))
+zone = np.maximum(zone, .9 * smoothstep(nrm[:, 2], .10, .6) * (sv[:, 0] < -1.0) * (sv[:, 2] < 1.80) * (sv[:, 2] > 1.05))
+zone = np.maximum(zone, .8 * smoothstep(nrm[:, 2], .25, .7) * (np.abs(sv[:, 0]) > .25) * (sv[:, 2] > .55) * (sv[:, 2] < 1.15) * (np.abs(sv[:, 0]) < .85))
+pick = np.nonzero(rnd.random(len(sv)) < zone * .50)[0]
+hp_, kept = Heap(), []
+cell_ = {}
+for i in pick[np.argsort(-sv[pick, 2])]:                                    # evenly spread
+    key = tuple(np.floor(sv[i] / .068).astype(int))
+    if key in cell_:
+        continue
+    cell_[key] = 1; kept.append(i)
+for i in kept:
+    n_ = nrm[i]
+    dn = V(0, 0, -1) + V(rnd.normal(0, .22), rnd.normal(0, .22), 0) + unit(sv[i] * (1, 1, 0) + 1e-6) * .45
+    d = unit(dn - n_ * (dn @ n_) + n_ * .62)
+    k = rnd.uniform(.85, 1.25)
+    cc = ((0, M0), (.45, M1), (1, M2)) if rnd.random() < .7 else ((0, '#2f6a22'), (.5, '#6aa534'), (1, '#b4d75e'))
+    for j in range(2):
+        s_ = np.cross(d, n_)
+        hp_.put(*flake(sv[i] - n_ * .012 + s_ * (.022 * (j - .5) * 2), unit(d + s_ * (.28 * (j - .5) * 2)), n_, .142 * k, .054, cc, .55, .5, 2, .35, .0, .8), at=sv[i])
+hp_.done()
+print('claw moss blades', len(kept) * 2)
 
 
-for pts, r in (
-        # up the shin and thigh, over the hip, towards the ribs
-        ([(.44, -.34, .16), (.44, -.32, .50), (.40, -.36, .85), (.30, -.40, 1.18), (.38, -.50, 1.52)], .050),
-        ([(.62, -.20, .16), (.63, -.18, .55), (.60, -.16, .95), (.52, -.18, 1.30), (.60, -.30, 1.65)], .052),
-        ([(.70, .06, .18), (.66, .10, .62), (.62, .16, 1.05), (.55, .22, 1.40), (.70, .28, 1.80)], .050),
-        ([(.50, .28, .20), (.48, .28, .62), (.42, .38, 1.05), (.30, .42, 1.45), (.36, .52, 1.90)], .052),
-        # the flanks and the back
-        ([(.16, .45, 1.10), (.12, .42, 1.45), (.14, .52, 1.85), (.22, .52, 2.25)], .050),
-        ([(.55, -.36, 1.45), (.66, -.34, 1.75), (.70, -.34, 2.05), (.60, -.32, 2.35)], .050),
-        # from the breast over the shoulder and down the arm
-        ([(.42, -.46, 1.62), (.52, -.48, 1.95), (.72, -.36, 2.20), (.98, -.22, 2.10), (1.16, -.10, 1.80)], .052),
-        ([(.50, .40, 2.05), (.75, .36, 2.35), (1.02, .22, 2.18), (1.18, .28, 1.85), (1.28, .30, 1.60)], .052),
-        ([(.92, -.26, 2.05), (1.08, -.10, 1.75), (1.18, -.16, 1.50), (1.24, -.28, 1.22)], .044),
-        ([(1.02, .12, 2.28), (1.22, .14, 1.98), (1.38, .14, 1.68), (1.50, .02, 1.38), (1.50, -.10, 1.10)], .052),
-        ([(1.20, .32, 1.68), (1.32, .22, 1.45), (1.36, .12, 1.20), (1.38, .06, 1.00)], .044),
-        ([(1.02, .0, 1.62), (1.08, -.04, 1.42), (1.16, -.10, 1.22), (1.22, -.14, 1.02)], .040)):
-    strand(pts, r)
-# A clean rolled lip round the opening in the chest
-P = []
-for t in np.linspace(0, 2 * math.pi, 19):
-    s_, c_ = math.sin(t), math.cos(t)
-    P.append((.285 * math.copysign(abs(s_) ** 1.15, s_), -.62, 1.745 + .435 * c_))
-P = onto(flesh, P, .012, 8)
-P[-1] = P[0]
-g = tube(P, np.linspace(.058, .058, 19), sides=8, res=2, cap='none', sharp=180)
-g.col[:, :3] = mix(STR, STR2, smoothstep(g.v[:, 2], 1.3, 2.2))
-ride(tidy(g))
-# The heart's own light runs over the shoulders into the fists, and down the back
-for pts, r in (([(.30, -.46, 1.98), (.46, -.42, 2.22), (.74, -.26, 2.42), (1.00, -.14, 2.10), (1.20, -.12, 1.72), (1.33, -.30, 1.30), (1.40, -.30, .92)], .034),
-               ([(.30, .30, 2.45), (.34, .50, 2.10), (.24, .46, 1.65), (.32, .44, 1.20)], .032)):
-    P = onto(flesh, pchip_(np.linspace(0, 1, len(pts)), np.array(pts), np.linspace(0, 1, 13)), .004, 6)
-    g = round_tube(P, r * np.sin(np.pi * np.linspace(.04, .96, 13)) ** .5, '#cd8e00', '#d8b040', 8, 2, mat='glow:#ffb52a')
-    ride(g)
-    ride(flip(g))
-# Root toes, and moss-green nails of leaf on the knees
-for a, L in ((-52, .30), (-14, .36), (24, .34), (62, .30), (168, .22)):
-    r = math.radians(a)
-    d = V(math.sin(r), -math.cos(r), 0)
-    p = V(.46, -.06, .10) + d * V(.17, .22, 0)
-    g = round_tube([p, p + d * L * .45 - V(0, 0, .015), p + d * L * .85 - V(0, 0, .045), p + d * L * 1.12 - V(0, 0, .040)], [.105, .085, .055, .018], BARK3, STR2, 8, 3)
-    m.add(g, 'foot.L', mirror=True)
-for i, (dx, L) in enumerate(((0, .36), (.85, .27), (-.85, .27))):
-    p = V(.44, -.27, .74)
-    d = unit(V(.55 * dx, -.30, -1))
-    m.add(blade([p, p + d * L * .5 + V(0, -.05, 0), p + d * L + V(0, -.06, 0)], .20, (0, -1, .2), HEART, -.5, .028, 7, LEAFC, rib=RIB, edge='#b9ec74', fine=False), 'leg2.L', mirror=True)
+# ---- bark in layers: long smooth shields that overlap down the strands
+def shield(B_, c, n, along, l1, l2, H_, bone=None, cols=(G1, G2, G3), seg=14, off=.004, line=True):
+    c, n = V(*c), unit(n)
+    e1 = unit(V(*along) - n * (V(*along) @ n)); e2 = np.cross(n, e1)
+    t = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    sx = np.sign(np.cos(t)) * np.abs(np.cos(t)) ** .9
+    sy = np.sign(np.sin(t)) * np.abs(np.sin(t)) ** .8 * (1 - .22 * sx)
+    rows, Q = [], []
+    RH_ = ((.94, -.5), (1, .10), (.95, .60), (.66, .92), (.30, 1.0))
+    all_ = B_.cast(np.vstack([c + np.outer(sx * l1 * rr, e1) + np.outer(sy * l2 * rr, e2) for rr, _ in RH_]) + n * .22, -n)[0].reshape(5, seg, 3)
+    for (rr, h), b_ in zip(RH_, all_):
+        lift = off + .028 * np.clip(sx, 0, 1) ** 2 * (1 if h > 0 else .5)                                      # the lower end stands off
+        rows.append(b_ + n * (h * H_ + lift)[:, None]); Q.append(np.column_stack([np.full(seg, rr), sy * rr, sx * rr]))
+    far = np.abs((np.vstack(rows) - c) @ n).max()
+    if far > .20:                                                            # it would bridge a gap to another limb
+        print('claw: a shield left out', c.round(2), round(float(far), 2))
+        return
+    v = np.vstack(rows + [rows[-1].mean(0)[None] + n * .002])
+    k = len(rows)
+    g = Geo(v, grid(np.array(rows), True) + [((k - 1) * seg + i, (k - 1) * seg + (i + 1) % seg, k * seg) for i in range(seg)], sharp=180, mat='bone')
+    if np.cross(v[g.f[-1][1]] - v[g.f[-1][0]], v[g.f[-1][2]] - v[g.f[-1][0]]) @ n < 0:
+        g.f = [q[::-1] for q in g.f]
+    g.p0 = np.vstack(Q + [[[0, 0, 0]]])
+
+    def paint(p, q):
+        r, y, x = q.T
+        cc = ramp(x * .5 + .5, (0, cols[0]), (.45, cols[1]), (1, cols[2]))
+        cc = lay(cc, cols[0], edge(.13 - np.abs(((y * 1.5 + .06 * np.sin(x * 5)) % 1) - .5), .06) * smoothstep(r, .92, .80) * .60)
+        return lay(cc, cols[2], edge(r - .88, .03) * smoothstep(x, -.4, .4))
+    painted(g.surface('smooth'), paint, 'bone')
+    if bone:
+        m.add(g, bone)
+    else:
+        g.w = B_.weights(g.v)
+        m.add(g)
 
 
-# ================================================================ blossoms
+solid = Body(*bodyP)
+for i, L in enumerate(STR):
+    for j, t in enumerate((.18, .40, .62, .82)):
+        c, T = L.pos(np.array([t * L.L]))[0], unit(L._lin(L.d, np.array([t * L.L])))[0]
+        n_ = unit((c - V(0, .04, c[2])) * (1, 1.3, 0))
+        if np.linalg.norm((c + n_ * .08 - HOL) / (.30, .5, .40)) < 1 or (c[1] < -.1 and abs(c[0]) < .34 and c[2] > 1.62):
+            continue                                                         # leave the hollow and the place of the beard free
+        r = float(L._lin(L.r, np.array([t * L.L]))[0][0])
+        shield(solid, c + n_ * r, n_, -T, .205 + .02 * ((i + j) % 3), .088, .020, cols=('#3c4a20', '#748a3c', '#bccb78') if (i + j) % 3 else ('#4a3f22', '#85733c', '#c9b878'))
+for q in (1, -1):
+    for t, a in ((.25, -.5), (.42, .75), (.58, -.35), (.74, .55), (.35, 2.2), (.62, 3.0), (.50, -1.7)):
+        L = leg if q > 0 else leg.mirrored()
+        tt = np.array([t * L.L])
+        c, T = L.pos(tt)[0], unit(L._lin(L.d, tt))[0]
+        n_ = unit(V(q * math.sin(a), -math.cos(a), 0) - T * (V(q * math.sin(a), -math.cos(a), 0) @ T))
+        shield(solid, c + n_ * .22, n_, T, .165, .085, .020)
+for t, a in ((.44, 1.9), (.56, .5), (.60, -1.0), (.62, 3.0), (.74, 1.4), (.76, -.2), (.78, -2.0), (.86, .8), (.88, 2.5), (.89, -1.2)):      # the oak: greyer, heavier plates
+    tt = np.array([t * oak.L])
+    c, T = oak.pos(tt)[0], unit(oak._lin(oak.d, tt))[0]
+    dd = V(-math.sin(a), -math.cos(a), 0)
+    n_ = unit(dd - T * (dd @ T))
+    shield(solid, c + n_ * .26, n_, T, .175, .100, .030, cols=('#3a3d22', '#6d7a3c', '#b8bd72'))
+
+# ================================================================ the face: carved, stern, older than kings
+FB = ['head']
+fE = lambda c, r, k=.05, **kw: Ell(c, r, k=k, bones=FB, **kw)
+fL = lambda p, r, k=.04, **kw: Limb(p, r, k=k, bones=FB, **kw)
+sock = [fE((.130, -.800, 2.652), (.088, .105, .046), .030, rot=(0, -14, 14), cut=True)]
+face = Body(fE((0, -.46, 2.68), (.265, .275, .300)), fE((0, -.36, 2.55), (.24, .26, .24), .10),
+            *two(fL([(.018, -.775, 2.690), (.085, -.800, 2.722), (.185, -.745, 2.778), (.275, -.620, 2.850), (.325, -.470, 2.945)], [.040, .058, .062, .050, .026], .030)),      # brows like two roots, low in the middle
+            *two(fL([(.035, -.770, 2.745), (.110, -.745, 2.835), (.170, -.640, 2.935), (.180, -.500, 3.010)], [.026, .040, .038, .022], .026)),
+            fL([(0, -.750, 2.800), (0, -.800, 2.690), (0, -.862, 2.575), (0, -.878, 2.500)], [(.030, .030), (.040, .042), (.054, .050), (.062, .046)], .035), *two(fE((.055, -.835, 2.492), (.045, .050, .036), .030)),
+            *two(fL([(.070, -.790, 2.572), (.160, -.765, 2.535), (.245, -.655, 2.500), (.300, -.480, 2.500)], [.034, .060, .056, .034], .032)),                                     # cheekbones
+            *two(fL([(.255, -.560, 2.480), (.215, -.660, 2.390), (.110, -.740, 2.335)], [.050, .055, .050], .040)), fE((0, -.660, 2.330), (.135, .125, .095), .05),
+            fL([(0, -.71, 2.86), (0, -.60, 2.99), (0, -.44, 3.06)], [.030, .038, .024], .026), *two(fL([(.23, -.50, 2.86), (.22, -.36, 3.00), (.14, -.22, 3.06)], [.05, .06, .04], .04)),
+            *two(*sock), Ell((0, -.830, 2.395), (.105, .070, .016), k=.018, cut=True))
+fg = face.mesh(.0275, relax=20)
+cuts = two(*sock)
+FP = [q for q in face.p if not q.cut]
 
 
-def blossom(R, cols=(BL, BL2), eye=GOLD, k=5, n=5):
-    out = []
-    for i in range(k):
-        a = 2 * math.pi * i / k
-        d = V(math.cos(a), math.sin(a), 0)
-        out.append(blade([d * R * .08, d * R * .55 + V(0, 0, R * .20), d * R + V(0, 0, R * .34)], R * .90, (0, 0, 1), [(0, .28), (.25, .66), (.55, .98), (.75, 1), (.92, .66), (1, 0)], .35, .05 * R + .006, n, cols, ribh=0, sheet=True))
-    e = ball((R * .22, R * .22, R * .17), 8, 5).grad(GOLD, GOLD2).move(0, 0, R * .12)
-    out.append(tidy(e))
-    return join(out)
+def face_paint(p, q):
+    D = np.stack([f(p)[0] for f in FP])
+    o = np.argsort(D, 0)[:2]
+    gap = np.take_along_axis(D, o[1:2], 0)[0] - np.take_along_axis(D, o[:1], 0)[0]
+    c = ramp(p[:, 2], (2.25, '#5f7a36'), (2.6, '#869f4e'), (2.95, '#a6b965'))
+    for i, L in enumerate(FP):
+        k = np.nonzero(o[0] == i)[0]
+        if len(k) and isinstance(L, Limb):
+            t, a, r = L.coords(p[k])
+            c[k] = grain(lay(c[k], '#b9c47a', .45 * smoothstep(np.cos(np.radians(a)), .0, 1)), a / 360, t * L.L, 4, G1, '#d6dc9c', 1.2, .13)
+        elif len(k):
+            c[k] = grain(c[k], np.arctan2(p[k, 0], -(p[k, 1] + .4)) / (2 * np.pi), p[k, 2], 20, G1, G3, .4, .13, .10)
+    c = lay(c, G0, edge(.016 - gap, .014) * .75)
+    d = np.min([f(p)[0] for f in cuts], 0)
+    c = lay(c, '#0f2413', edge(.012 - d, .008))
+    c = lay(c, '#5fd044', edge(.005 - d, .004) * smoothstep(-p[:, 1], .735, .70) * .7)
+    return lay(c, '#0f2413', edge(1 - np.linalg.norm((p - (0, -.83, 2.395)) / (.112, .10, .022), axis=1), .10))
 
 
-# ================================================================ the golden heart
+m.add(painted(fg, face_paint))
+for q in (1, -1):                                                           # green light in the eyes
+    c = V(q * .130, -.742, 2.655)
+    n_ = unit(V(q * .30, -1, .02))
+    for k, cc, l, mt in ((1.0, '#2f9e2f', 0, 'glow:#4fd63a'), (.74, '#9dff62', .012, 'glow:#8dff5a'), (.34, '#f4ffd8', .022, 'glow:#e9ffc0')):
+        g = ball((.066 * k, .030 * k, .012), 18, 7)
+        g.v[:, 1] += -.22 * q * 0 + .30 * np.abs(g.v[:, 0]) * 0
+        g.rot(0, 0, 14 * q)
+        m.add(g.aim(c + n_ * l, n_, (0, 0, 1)).paint(cc).use(mt), 'eye.L' if q > 0 else 'eye.R')
+
+# ---- the heart in the hollow
+hb = Body(Ell((.034, -.262, 1.790), (.082, .068, .100), rot=(0, 16, 0), k=.05, bones=['spine']), Ell((-.046, -.262, 1.768), (.076, .064, .088), rot=(0, -22, 0), k=.05, bones=['spine']), Limb([(0, -.262, 1.76), (-.010, -.268, 1.675), (.016, -.275, 1.585)], [(.098, .066), (.066, .050), (.015, .015)], k=.04, bones=['spine'], up=(0, -1, 0)))
+m.bone('heart', (0, -.265, 1.735), (0, -.265, 1.835), 'spine')
+hg = hb.mesh(.0250, relax=14)
+hg.w = None
+for P in ([(-.020, -.262, 1.905), (-.012, -.336, 1.850), (.004, -.342, 1.770), (-.018, -.334, 1.690), (.006, -.298, 1.610)], [(.105, -.270, 1.860), (.070, -.326, 1.810), (.018, -.340, 1.745)], [(-.112, -.268, 1.800), (-.076, -.322, 1.770), (-.016, -.336, 1.705)]):
+    g = tube(P, [.010, .0125, .0115, .010, .005][:len(P)] if len(P) == 5 else [.009, .0115, .007], 7, 4, sharp=180)
+    m.add(g.paint('#7a4a1a').use('bone').surface('smooth'), 'heart')
+hg.grad('#ff9d1e', '#ffe98a', 'z')
+m.add(hg.use('glow:#ffc83a'), 'heart')
+for q in (1, -1):                                                           # roots that hold it, and frame the hollow
+    for P, r in (([(q * .05, -.33, 2.07), (q * .195, -.41, 1.94), (q * .245, -.41, 1.74), (q * .185, -.37, 1.50), (q * .04, -.33, 1.39)], .036), ([(q * .12, -.36, 1.455), (q * .20, -.43, 1.60), (q * .275, -.43, 1.78), (q * .255, -.40, 1.95), (q * .30, -.36, 2.06)], .022)):
+        g = tube(P, [r * .7, r, r * 1.05, r, r * .6][:len(P)] if len(P) == 5 else [r * .7, r, r, r * .7], 9, 5, sharp=180)
+        g.grad(G1, '#a9cf6a', (0, -1, .3))
+        g.w = body.weights(g.v)
+        m.add(g.use('bone').surface('smooth'))
+
+# ================================================================ the vine arm (his left): five vines woven round each other
+arm = Limb([(.86, .0, 2.32), (1.06, .07, 2.02), (1.20, .10, 1.72), (1.245, -.04, 1.42), (1.25, -.20, 1.14)], [.120, .095, .092, .098, .075], bones=['arm1.L', 'arm2.L', 'hand.L'], up=(0, -1, .1), soft=.6)
+VB = Body(arm)
 
 
-def heart_f(P):
-    q = (P - HRT) / .205
-    x, y, z = np.abs(q[:, 0]), q[:, 1] / .62, q[:, 2] + .12
-    d = smin(np.linalg.norm(np.column_stack([x - .42, y, z - .30]), axis=1) - .56, np.linalg.norm(np.column_stack([x, y, z + .20]), axis=1) - .52, .30)
-    d = smin(d, np.linalg.norm(np.column_stack([x, y * 1.3, z + .72]), axis=1) - .20, .45)
-    return d * .205 * .62
+def vine(P, r, cols, W=None, sides=9, res=3):
+    g = tube(P, r, sides, res, sharp=180)
+    L_ = g.p0[:, 2] / g.p0[:, 2].max()
+    a = np.arctan2(g.p0[:, 1], g.p0[:, 0])
+    g.col[:, :3] = ramp(np.clip(.55 + .45 * np.cos(a + L_ * 6), 0, 1), (0, cols[0]), (.6, cols[1]), (1, cols[2]))
+    g.w = W(g.v) if W else VB.weights(g.v)
+    return g.use('bone').surface('smooth')
 
 
-hb = melt(heart_f, HRT - .30, HRT + .30, .026, 3)
-hb.col[:, :3] = ramp(smoothstep(hb.v @ unit(V(-.3, -.5, 1)), *(np.quantile(hb.v @ unit(V(-.3, -.5, 1)), (.02, .98)))), (0, '#b26200'), (.5, '#cd8e00'), (1, '#d8b040'))
-m.add(tidy(hb.use('glow:#ffb52a', 180)), 'heart')
-for s in (1, -1):                                     # two small roots hold it
-    for z0, z1, x in ((2.03, 1.87, .15), (1.42, 1.57, .14)):
-        m.add(round_tube([V(s * .03, -.05, z0 + (.10 if z0 > 2 else -.10)), V(s * x * 1.35, -.20, z0), V(s * (x + .06), -.40, (z0 + z1) / 2), V(s * .09, -.455, z1)], [.055, .046, .034, .018], GOLD, GOLD2, 8, 3, mat='metal'), 'chest')
+HL = V(1.25, -.24, 1.02)
+for i in range(5):
+    n = 17
+    t = np.linspace(-.02, 1.0, n)
+    a = 2 * np.pi * (i / 5 + 1.15 * t * (1 if i % 2 else 1))
+    c, T = arm.pos(np.clip(t, 0, 1) * arm.L), unit(arm._lin(arm.d, np.clip(t, 0, 1) * arm.L))
+    U_ = unit(arm.up - T * (T @ arm.up)[:, None]); S_ = np.cross(T, U_)
+    R_ = np.interp(t, [0, .25, .5, .75, 1], [.125, .098, .100, .112, .070]) * (1 + .16 * np.sin(2 * np.pi * 2.5 * t + i * 2.4))
+    P = c + U_ * (np.cos(a) * R_)[:, None] + S_ * (np.sin(a) * R_)[:, None]
+    m.add(vine(P, np.interp(t, [0, .3, .7, 1], [.076, .060, .066, .046]), [(G1, '#4f9a3c', '#a5d566'), ('#1c4d28', '#3a8538', '#7cc053'), ('#4a5a24', '#7f9a3c', '#c3cf74')][i % 3], None, 10, 2))
+m.add(ball((.105, .100, .110), 16, 10).move(*(HL + V(0, 0, .02))).grad(G1, '#5c9d40', 'z').use('bone').surface('smooth'), 'hand.L')
+HV = []
+for i, (x, y, sp) in enumerate(((.085, -.045, .10), (.045, -.100, .03), (-.030, -.105, -.03), (-.090, -.055, -.10), (-.05, .085, -.06))):       # fingers of vine, long and slender
+    o = HL + V(x, y, -.01)
+    L_ = .30 if i < 4 else .22
+    P = [HL + V(x * .5, y * .5, .07), o, o + V(sp * .5, -.045, -.13), o + V(sp * .7, -.035, -.13 - L_ * .45), o + V(sp * .5, .045, -.13 - L_ * .80), o + V(sp * .2, .105, -.13 - L_ * .82)]
+    b1 = m.bone(f'vf{i}a', tuple(P[1]), tuple(P[3]), 'hand.L'); b2 = m.bone(f'vf{i}b', tuple(P[3]), tuple(P[5]), b1)
+    f_ = Limb(P, [.05] * 6, bones=['hand.L', b1, b2])
+    HV.append((b1, b2))
+    m.add(vine(P, [.040, .046, .038, .032, .022, .008], [(G1, '#4f9a3c', '#a5d566'), ('#1c4d28', '#3a8538', '#7cc053')][i % 2], Body(f_).weights, 9, 4))
 
-# ================================================================ head
-
-
-def face(P):
-    A = mir(P) - HD
-    d = smin(ell(A, (0, .06, .06), (.255, .29, .30)), ell(A, (0, -.04, -.16), (.205, .22, .17)), .10)
-    d = smin(d, pipe(A, [(0, -.262, .165), (.10, -.262, .190), (.215, -.185, .245), (.29, -.06, .31)], [.054, .064, .062, .045], 4), .045)      # brow
-    d = smin(d, pipe(A, [(0, -.265, .10), (0, -.340, -.02), (0, -.355, -.085)], [.040, .055, .066], 4), .040)                                   # nose
-    d = smin(d, ell(A, (.045, -.315, -.085), (.045, .045, .036)), .025)
-    d = smin(d, ell(A, (.165, -.175, -.035), (.090, .090, .070)), .06)                                                                   # cheek
-    d = smax(d, -(np.linalg.norm((A - V(.118, -.262, .060)) * V(1, 1, 1.25), axis=1) - .078), .030)                                      # socket
-    d = smax(d, -(pipe(A, [(0, -.29, -.205), (.075, -.265, -.200), (.125, -.21, -.215)], [.024, .021, .008], 4)), .020)                      # mouth
-    return smin(d, pipe(A, [(0, -.27, -.262), (.08, -.245, -.255)], [.036, .026], 3), .025)
-
-
-head = melt(face, HD - V(.42, .48, .42), HD + V(.42, .42, .46), .029, 4)
-head.grad(BARK, BARK2, 'z', HD[2] - .2, HD[2] + .25)
-head.tint(BARK3, lambda v, n: smoothstep(-np.linalg.norm((mir(v) - HD - V(.112, -.262, .055)) * V(1, .8, 1.3), axis=1), -.095, -.055) * .9)
-m.add(head, 'head')
-for s in (1, -1):
-    e = HD + V(s * .118, -.258, .066)
-    g = ball((.074, .046, .062), 18, 10)
-    g.col[:, :3] = ramp(np.clip(np.linalg.norm(g.v[:, [0, 2]] / V(.074, .062), axis=1), 0, 1), (0, '#e0b848'), (.6, '#cd8e00'), (1, '#a85200'))
-    m.add(tidy(g.use('glow:#ffc23a', 180)).rot(-24, -14 * s, 14 * s).move(*e), 'head')
-hw = lambda P: face(P)
-for pts, r in (([(.10, -.36, .22), (.13, -.25, .32), (.14, -.05, .38)], .024), ([(.0, -.34, .20), (0, -.27, .33), (0, -.05, .385)], .028), ([(.25, -.16, -.02), (.28, -.02, .10), (.27, .12, .20)], .024)):
-    P = onto(hw, pchip_([0, .5, 1], np.array(pts) + HD, np.linspace(0, 1, 7)), -r * .3, 6)
-    g = round_tube(P, r * np.sin(np.pi * np.linspace(.05, .95, 7)) ** .5, STR, STR2, 8, 3)
-    m.add(g, 'head', mirror=bool(pts[0][0]))
-
-# A cap of leaves with one blossom on the brow
-for a, L in ((0, .30), (62, .27), (-62, .27), (120, .25), (-120, .25), (180, .24)):
-    r = math.radians(a)
-    d = V(math.sin(r), math.cos(r), 0)
-    p = HD + V(0, .02, .345)
-    m.add(blade([p, p + d * L * .5 + V(0, 0, .035), p + d * L - V(0, 0, .045)], .20, (0, 0, 1), HEART, -.4, .020, 7, LEAFC, rib=RIB, fine=False), 'head')
-m.add(blossom(.125, (WIS, WIS2)).aim(HD + V(0, -.06, .385), (0, -.45, 1)), 'head')
-
-# Beard and moustache of wisteria: hanging clusters, violet at the root, pale at the tip
+# ================================================================ the beard: wisteria that falls to both sides of the heart
+bd = Heap()
+BEARD = []
+strands = []
+for q in (1, -1):
+    for i, (x, y, z, L_, out, ch) in enumerate(((.030, -.780, 2.300, .20, .03, 0), (.080, -.785, 2.310, .27, .08, 0), (.128, -.765, 2.330, .56, .22, 1), (.170, -.725, 2.360, .80, .24, 1), (.208, -.675, 2.395, .96, .23, 1), (.242, -.615, 2.430, .88, .21, 1),
+                                                (.268, -.545, 2.480, .68, .18, 1), (.055, -.735, 2.270, .20, .05, 0), (.190, -.640, 2.330, .78, .17, 1))):
+        strands.append((q, i, x, y, z, L_, out, ch))
+for q in (1, -1):
+    for ch, top_ in ((0, (.07, -.76, 2.31)), (1, (.20, -.67, 2.38))):
+        L_ = .26 if ch == 0 else .92
+        BEARD.append(m.chain(f'beard{"L" if q > 0 else "R"}{ch}', [V(*top_) * (q, 1, 1) + V(q * (.21 if ch else .05) * k, .02 * k, -L_ * k) for k in (0, .34, .68, 1.0)], 'head'))
 
 
-def wisteria(p0, p1, p2, R, tiers, bones, mirror):
-    C = spline([p0, p1, p2], 12)
-    parts = [round_tube([p0 + V(0, .02, .05), p0 * .6 + p1 * .4, p1, p1 * .3 + p2 * .7, p2], [R * .55, R * .60, R * .50, R * .32, .012], WIS3, WIS, 9, 3)]
-    for i in range(tiers):
-        u = (i + .4) / tiers
-        c = np.array([np.interp(u, np.linspace(0, 1, len(C)), C[:, k]) for k in range(3)])
-        f = math.sin(math.pi * min(.18 + .82 * u + .06, 1)) ** .7 * (1 - .35 * u) if u < .8 else .42 * (1.35 - u)
-        k = max(3, round(6 * f + 1.4))
-        for j in range(k):
-            a = 2 * math.pi * (j + .5 * (i % 2)) / k + math.pi / 2 * 0
-            d = V(math.cos(a), math.sin(a), -.25)
-            r = R * (.52 - .22 * u)
-            b = ball((r, r * .74, r * .86), 7, 4)
-            b.col[:, :3] = mix(ramp(u, (0, WIS), (.55, '#a879ff'), (1, '#efe2ff')), WIS2, smoothstep(b.v[:, 2] - b.v[:, 1] * .4, -.2 * r, r) * .55)
-            parts.append(tidy(b.aim(c + d * R * f * .80, unit(d + V(0, 0, -.5)))))
-    b = ball((.026, .026, .05), 8, 5).paint('#fbf5ff').move(*p2)
-    parts.append(tidy(b))
-    m.add(join(parts), bones=bones, power=5, mirror=mirror)
+def beard_w(q, ch, k):
+    C = BEARD[(0 if q > 0 else 2) + ch]
+    a0, a1, a2 = smoothstep(k, .02, .22), smoothstep(k, .28, .46), smoothstep(k, .60, .78)
+    return ['head', *C], np.stack([1 - a0, a0 * (1 - a1), a1 * (1 - a2), a1 * a2], 1)
 
 
-for i, (a, L, p, bones) in enumerate(BEARD):
-    b1, b2 = m.bones[bones[1]][0], m.bones[bones[1]][1]
-    wisteria(p, b1, b2, .118 - .012 * i, max(3, round(L * 12)), bones, a > 0)
-for s in (1, -1):
-    p = HD + V(s * .03, -.325, -.150)
-    m.add(blade([p, p + V(s * .11, -.030, .012), p + V(s * .24, .035, -.05), p + V(s * .30, .10, -.16)], .115, (0, -1, .4), LEAF, -.5, .035, 11, (WIS, WIS2), ribh=.4, fine=False), 'head')
+for q, i, x, y, z, L_, out, ch in strands:
+    H_ = Heap()
+    o = V(q * x, y, z)
+    n = 9
+    t = np.linspace(0, 1, n)
+    P = o + np.stack([q * out * t ** .8 + .014 * np.sin(t * 7 + i * 2.1), -.030 * np.sin(np.pi * t) + .03 * t, -L_ * t], 1)
+    r = .036 * (.55 + .75 * np.sin(np.pi * np.clip(t * .72 + .12, 0, 1))) * np.where(t > .95, .35, 1)
+    g = tube(P, r * .80, 7, 2, sharp=180)
+    tz = np.clip((z - g.v[:, 2]) / L_, 0, 1)
+    g.col[:, :3] = ramp(tz, (0, '#4a7a35'), (.10, W0), (.7, W1), (1, W2))
+    nm_, w_ = beard_w(q, ch, tz)
+    g.w = ('fixed', nm_, w_)
+    m.add(g.use('cloth').surface('smooth'))
+    nw = int(round(L_ / .068))
+    ks = []
+    for j in range(nw):                                                      # florets in whorls, each a small cupped petal pair
+        k = (j + .6) / nw
+        c = np.array([np.interp(k, t, P[:, d]) for d in range(3)])
+        rr = float(np.interp(k, t, r))
+        for e in range(5):
+            a = 2 * np.pi * (e / 5 + .1 * j * (1 if j % 2 else 1.6)) + i
+            d = V(math.cos(a), math.sin(a), 0)
+            if d[1] > .35:
+                continue
+            cc = ramp(np.array([0, .5, 1.]), (0, W0), (.5, W1), (1, W2))
+            f0 = np.clip(k * .55, 0, 1)
+            col = ((0, tuple(mix(W0, W1, f0))), (.5, tuple(mix(W1, W2, f0 * .8))), (1, tuple(mix(W2, '#ffffff', f0 * .5))))
+            H_.put(*flake(c + d * rr * .55, unit(d * .85 + V(0, 0, -.62)), unit(d * .5 + V(0, 0, .8)), .060 * (1.12 - .55 * k), .050 * (1.12 - .5 * k), col, .35, -.45, 2, .55, .45, .5)); ks.append(np.full(9, k))
+    g = Geo(np.vstack(H_.v), H_.f, np.column_stack([np.vstack(H_.c), np.ones(H_.n)]), 'cloth', 180).surface('smooth')
+    nm_, w_ = beard_w(q, ch, np.concatenate(ks))
+    g.w = ('fixed', nm_, w_)
+    m.add(g)
+for q in (1, -1):                                                           # a moustache of two roots that turn up at the ends, with a few leaves
+    P = [(q * .012, -.905, 2.468), (q * .085, -.905, 2.440), (q * .175, -.850, 2.375), (q * .250, -.765, 2.260), (q * .305, -.705, 2.110), (q * .365, -.690, 1.990)]
+    m.add(vine(P, [.030, .048, .046, .038, .026, .008], ('#4a4a22', '#94a050', '#dcdfa0'), lambda v: ('fixed', ['head'], np.ones((len(v), 1))), 9, 4))
 
-# ================================================================ crown
-PUFF = [((0, .40, 3.34), .46, 'T'), ((.42, .10, 3.20), .34, 'C'), ((.82, .18, 2.98), .35, 'C'), ((.52, .56, 3.20), .37, 'C'), ((0, .92, 3.06), .42, 'B'), ((.84, .66, 2.84), .34, 'B'), ((.44, 1.00, 2.76), .37, 'B')]
-SPUF = [((1.00, .06, 2.66), .32), ((1.24, .16, 2.46), .23), ((1.00, .40, 2.50), .25)]
+# ================================================================ the crown
+BR = []                                                                     # (bone, path, root radius)
+for q, h in ((1, 'crownL'), (-1, 'crownR')):
+    j = .03 * (q < 0)
+    BR += [(h, [(q * .11, -.42, 2.86), (q * .27, -.42, 3.10), (q * .55, -.40, 3.28 + j), (q * .86, -.44, 3.52 + j), (q * 1.05, -.50, 3.80)], .085),
+           (h, [(q * .06, -.40, 2.92), (q * .13, -.33, 3.24), (q * .29, -.30, 3.55), (q * .34, -.36, 3.92 + j)], .075)]
+    b = 'backL' if q > 0 else 'backR'
+    BR += [(b, [(q * .34, .20, 2.48), (q * .60, .38, 2.80), (q * .98, .46, 3.04), (q * 1.34, .40, 3.26)], .100), (b, [(q * .20, .26, 2.52), (q * .36, .50, 2.96), (q * .62, .66, 3.36), (q * .78, .70, 3.68)], .090)]
+BR.append(('backM', [(0, .28, 2.52), (-.04, .50, 2.98), (.03, .62, 3.42), (0, .60, 3.88)], .095))
+LV = {b: Heap() for b in ('crownL', 'crownR', 'backL', 'backR', 'backM')}
+FLW = {b: Heap() for b in LV}
+TIPS = []
+nleaf = 0
 
 
-def cloud(balls, k=.045):
-    """Round clouds of leaves, melted together only where they touch."""
-    C = [(np.asarray(c, float), r) for c, r in balls]
-    A, R = np.array([c for c, _ in C]), np.array([r for _, r in C])
-
-    def f(P):
-        P = mir(P)
-        out = np.empty(len(P))
-        for i in range(0, len(P), 20000):
-            D = np.linalg.norm(P[i:i + 20000, None] - A[None], axis=2) - R
-            mn = D.min(1)
-            out[i:i + 20000] = mn - k * .5 * np.log(np.exp(-(D - mn[:, None]) / (k * .5)).sum(1))
-        return out
-    return f
+def blossom(H_, c, n, R):
+    d0, nr, s = frame3(np.cross(n, V(.3, .2, 1)), n)
+    a0 = rnd.uniform(0, 1)
+    for j in range(5):
+        a = 2 * np.pi * (j / 5 + a0)
+        d = d0 * math.cos(a) + s * math.sin(a)
+        H_.put(*flake(c, unit(d + nr * .35), nr, R, R * .95, ((0, PINK2), (.45, PINK), (1, '#fff6fa')), .30, .25, 2, .62, .55, .35))
+    for j in range(3):
+        a = 2 * np.pi * j / 3
+        H_.put(*flake(c + nr * .004, unit(nr + (d0 * math.cos(a) + s * math.sin(a)) * .5), d0, R * .34, R * .16, ((0, '#f2b02e'), (.5, GOLD), (1, '#fff0a8')), 0, 0, 2, .7, .6, .5))
 
 
-def leafy(g, balls):
-    """Every cloud has its own light top and deep foot."""
-    A, R = np.array([c for c, _ in balls], float), np.array([r for _, r in balls])
-    P = mir(g.v)
-    D = np.linalg.norm(P[:, None] - A[None], axis=2) - R
-    w = np.exp(-(D - D.min(1, keepdims=True)) / .03)
-    t = ((P[:, None, 2] - A[None, :, 2]) / R * w).sum(1) / w.sum(1)
-    g.col[:, :3] = ramp(t, (-.62, CR3), (.10, CR), (1, CR2))
+def cluster(b, c, dr, R, n):
+    """Leaves on a round cloud about c, all looking out and up."""
+    global nleaf
+    for _ in range(n):
+        z = rnd.uniform(-.45, 1); a = rnd.uniform(0, 2 * np.pi); k = math.sqrt(1 - z * z)
+        o = V(k * math.cos(a), k * math.sin(a), z)
+        p = c + o * R * (1, 1, .72) * rnd.uniform(.55, 1.0)
+        nr = unit(o + V(0, 0, .75))
+        d = unit(np.cross(nr, V(rnd.normal(), rnd.normal(), rnd.normal())) + o * .55 - V(0, 0, .25))
+        LV[b].put(*flake(p, d, nr, rnd.uniform(.135, .195), rnd.uniform(.074, .098), LEAFC[rnd.integers(4)], .28, .28, 2, .45, 0, .22))
+        nleaf += 1
+
+
+for b, P, r in BR:
+    pp = spline(np.array(P, float), 6)
+    n = len(pp)
+    tt = np.linspace(0, 1, n)
+    g = tube(P, [r * k for k in np.interp(np.linspace(0, 1, len(P)), [0, .3, .7, 1], [1.25, .80, .48, .20])], 9, 4, sharp=180)
+    g.p0 = np.column_stack([np.cos(np.arctan2(g.p0[:, 1], g.p0[:, 0])), np.sin(np.arctan2(g.p0[:, 1], g.p0[:, 0])), g.p0[:, 2]])
+    m.add(painted(g.surface('smooth'), lambda p, q: grain(ramp(p[:, 2], (2.5, G2), (3.2, '#7a9a46'), (4.0, '#a9bf66')), np.arctan2(q[:, 1], q[:, 0]) / (2 * np.pi), q[:, 2], 3, G1, '#cfe08c', 1.6, .14), 'bone'), b)
+    cluster(b, pp[-1] + V(0, 0, .02), None, .23, 24)
+    TIPS.append((b, pp[-1]))
+    for i, k in enumerate((.42, .58, .74, .88)):
+        o = pp[int(k * (n - 1))]
+        T = unit(pp[min(int(k * (n - 1)) + 1, n - 1)] - pp[int(k * (n - 1)) - 1])
+        s = unit(np.cross(T, V(0, 0, 1)) + 1e-6) * (1 if i % 2 else -1)
+        d = unit(T * .55 + s * .85 + V(0, 0, rnd.uniform(.05, .45)))
+        L_ = rnd.uniform(.26, .38) * (1.1 - .25 * k)
+        e = o + d * L_ + V(0, 0, .05)
+        g = tube([o, o + d * L_ * .5 - V(0, 0, .01), e], [r * .42 * (1.2 - .5 * k), r * .28, .010], 7, 3, sharp=180)
+        m.add(g.grad('#6f8f42', '#b3c96e', 'z').use('bone').surface('smooth'), b)
+        cluster(b, e, None, .19, 16)
+        TIPS.append((b, e))
+        if i % 2 == 0 or rnd.random() < .5:
+            u = unit(e - o + V(0, 0, .5) + unit(e * (1, 1, 0)) * .6)
+            blossom(FLW[b], e + u * .15, u, .078)
+for b in LV:
+    LV[b].done(b); FLW[b].done(b)
+print('claw leaves', nleaf)
+
+# ---- what hangs in it: racemes of blossom, lanterns; what sits in it: birds
+HANG = []
+
+
+def hanger(b, o, L_, name):
+    n_ = m.bone(name, tuple(o), tuple(V(*o) - V(0, 0, L_)), b)
+    HANG.append(n_)
+    return n_
+
+
+low = sorted(TIPS, key=lambda q: q[1][2])
+usedt = []
+for b, e in sorted(TIPS, key=lambda q: -abs(q[1][0]) + .3 * q[1][2]):
+    if all(np.linalg.norm(e - u) > .42 for u in usedt) and len(usedt) < 11:
+        usedt.append(e)
+        k = len(usedt) - 1
+        o = e - V(0, 0, .04)
+        L_ = (.42, .34, .50, .38, .30, .46, .36, .40, .32, .44, .36)[k]
+        nb_ = hanger(b, o, L_, f'hang{k}')
+        H_ = Heap()
+        g = tube([o + V(0, 0, .04), o - V(0, 0, L_ * .5), o - V(0, 0, L_)], [.008, .007, .003], 5, 2, sharp=180)
+        m.add(g.paint('#6d9a3e').use('bone').surface('smooth'), nb_)
+        nw = int(L_ / .048)
+        for j in range(nw):
+            z = -L_ * (j + .8) / nw; kk = j / nw
+            for q in range(4):
+                a = 2 * np.pi * (q / 4 + .13 * j)
+                d = V(math.cos(a), math.sin(a), 0)
+                H_.put(*flake(o + V(0, 0, z) + d * .010, unit(d + V(0, 0, -.45)), unit(d * .4 + V(0, 0, 1)), .058 * (1.1 - .6 * kk), .046 * (1.1 - .55 * kk), ((0, '#e0458f'), (.4, '#ff8fc2'), (1, '#ffe0ee')) if k % 3 else ((0, '#8a4fe0'), (.4, '#bd95ff'), (1, '#f0e4ff')), .35, -.4, 2, .55, .5, .5))
+        H_.done(nb_)
+
+
+def lantern(name, b, o, L_, s=1.0):
+    o = V(*o)
+    n_ = hanger(b, o, L_ + .2, name)
+    c = o - V(0, 0, L_ + .075 * s)
+    m.add(tube([o + V(0, 0, .02), o - V(0, 0, L_)], .006, 6, 1, sharp=180).paint(WOOD).use('skin').surface('smooth'), n_)
+    g = lathe([(.020, .070), (.052, .052), (.066, .010), (.060, -.036), (.036, -.066), (.012, -.072)], 18, 2, 180).scale(s).move(*c)
+    m.add(g.grad('#ff9f1e', '#fff0a0', 'z').use('glow:#ffc83a'), n_)
+    for z, r in ((.070, .030), (-.068, .024)):
+        m.add(lathe([(0, .020), (r * .5, .018), (r * 1.15, .004), (r * 1.05, -.012), (0, -.014)], 14, 1, 180).scale(s).move(*(c + V(0, 0, z * s))).paint(GOLD).use('metal').surface('smooth'), n_)
+    for j in range(5):                                                      # ribs of bent twig
+        a = 2 * np.pi * j / 5
+        P = [c + V(math.cos(a) * r, math.sin(a) * r, z) * (1, 1, 1) for r, z in ((.022 * s, .068 * s), (.058 * s, .050 * s), (.071 * s, .008 * s), (.064 * s, -.038 * s), (.022 * s, -.068 * s))]
+        m.add(tube(P, .0052 * s, 5, 2, sharp=180).paint(WOOD).use('bone').surface('smooth'), n_)
+
+
+lantern('lampA', 'crownL', (.70, -.43, 3.34), .20, 1.25); lantern('lampB', 'crownR', (-.78, -.44, 3.42), .30, 1.25)
+lantern('lampC', 'backL', (1.12, .42, 3.08), .24, 1.1); lantern('lampD', 'backR', (-1.05, .44, 3.04), .20, 1.1); lantern('lampE', 'backM', (.02, .62, 3.35), .22, 1.0)
+
+
+def bird(name, b, at, yaw, s=1.0, cols=('#1d8fa8', '#8fe3ea', '#f08a3a')):
+    """A small bird on a twig: kingfisher colours."""
+    at = V(*at)
+    n_ = m.bone(name, tuple(at), tuple(at + V(0, 0, .1)), b)
+    R = lambda g: g.scale(s).rot(0, 0, yaw).move(*at)
+    g = ball((.036, .056, .040), 16, 10).rot(-24, 0, 0).move(0, 0, .045)
+    m.add(R(g.grad(cols[2], cols[0], 'z', .02, .065)).use('bone').surface('smooth'), n_)
+    g = ball((.028, .030, .027), 14, 9).move(0, -.042, .092)
+    m.add(R(g.grad('#fff4dc', cols[0], 'z', .078, .098)).use('bone').surface('smooth'), n_)
+    m.add(R(tube([(0, -.064, .092), (0, -.086, .090), (0, -.108, .086)], [.010, .007, .002], 7, 2, sharp=180).paint('#3a2a1c')).use('bone').surface('smooth'), n_)
+    for q in (1, -1):
+        m.add(R(ball((.0055, .0055, .0055), 8, 5).move(q * .024, -.052, .098).paint('#120c0a')).use('gem').surface('smooth'), n_)
+        w = petal_(V(q * .030, -.015, .062), V(q * .10, 1, -.30), V(q, .1, .35), .092, .046, ((0, cols[0]), (.6, '#2fb4c6'), (1, '#0f5a74')))
+        m.add(R(w).use('bone').surface('smooth'), n_)
+    m.add(R(petal_(V(0, .035, .038), V(0, 1, -.45), V(0, .3, 1), .095, .034, ((0, cols[0]), (1, '#0f5a74')))).use('bone').surface('smooth'), n_)
+
+
+def petal_(o, d, nr, L_, W_, cols):
+    """A closed thin petal."""
+    d, nr, s = frame3(d, nr)
+    t = np.linspace(0, 1, 6)
+    w = W_ / 2 * np.sin(np.pi * np.clip(.18 + .80 * t, 0, 1)) ** .7
+    a = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    rows = [o + d * L_ * k + np.outer(np.cos(a) * w[i], s) + np.outer(np.sin(a) * .008, nr) for i, k in enumerate(t)]
+    g = _kit_stitch(rows)
+    g.col[:, :3] = ramp(np.concatenate([np.repeat(t, 8), [0, 1]]), *cols)
     return g
 
 
-crown_f = cloud([(c, r) for c, r, _ in PUFF])
-crown = leafy(melt(crown_f, (-1.25, -.50, 2.20), (1.25, 1.50, 3.98), .078, 3), [(c, r) for c, r, _ in PUFF])
-m.add(crown, bones=['puffT', 'puffC.L', 'puffC.R', 'puffB'], power=3)
-sh_f = cloud(SPUF)
-g = melt(lambda P: np.where(P[:, 0] > 0, sh_f(P), .5), (.45, -.40, 2.10), (1.55, .76, 3.12), .076, 3)
-m.add(leafy(g, SPUF), 'puffS.L', mirror=True)
-FL = []
-for q, R, bone in (((0, -.10, 4.2), .24, 'puffT'), ((.34, .20, 4.2), .19, 'puffT'), ((-.30, .42, 4.2), .20, 'puffT'), ((.92, -.05, 3.8), .20, 'puffC.L'), ((-.80, -.22, 3.8), .21, 'puffC.R'), ((.45, -.60, 3.7), .18, 'puffC.L'), ((-.42, -.62, 3.5), .17, 'puffC.R'),
-                  ((0, 1.6, 3.35), .30, 'puffB'), ((.62, 1.4, 3.15), .21, 'puffB'), ((-.62, 1.4, 3.15), .21, 'puffB'), ((1.10, .62, 3.2), .18, 'puffC.L'), ((-1.10, .62, 3.2), .18, 'puffC.R'), ((.34, 1.5, 2.72), .18, 'puffB'), ((-.34, 1.5, 2.72), .18, 'puffB')):
-    p = onto(crown_f, [q], .012, 14)[0]
-    n = slope(crown_f, p[None])[0]
-    m.add(blossom(R).aim(p + n * .035, n), bone)
-    t = unit(np.cross(n, (.3, .2, 1)))
-    for j in range(3):
-        a = 2 * math.pi * j / 3 + R * 40
-        d = t * math.cos(a) + np.cross(n, t) * math.sin(a)
-        m.add(blade([p + n * .02, p + d * R * .9 + n * .05, p + d * R * 1.7 + n * .02], R * .95, n, LEAF, .4, .018, 6, LEAFC, rib=RIB, sheet=True), bone)
-for q, R in (((1.10, -.40, 2.95), .17), ((1.35, .30, 2.9), .17), ((.95, .80, 2.75), .15)):
-    p = onto(sh_f, [q], .010, 14)[0]
-    m.add(blossom(R).aim(p, slope(sh_f, p[None])[0]), 'puffS.L', mirror=True)
-for a, L in ((28, .40), (58, .46), (90, .50), (122, .50), (152, .50)):        # broad leaves hang out from under the crown
-    r = math.radians(a)
-    d = V(math.sin(r), -math.cos(r), 0)
-    p = V(0, .22, 2.80) + d * V(.72, .82, 0)
-    m.add(blade([p, p + d * L * .45 + V(0, 0, .02), p + d * L * .80 - V(0, 0, .14), p + d * L * .92 - V(0, 0, .36)], .34, d * .6 + V(0, 0, 1), HEART, .4, .030, 11, LEAFC, rib=RIB, edge='#b9ec74', fine=False), 'puffC.L' if a < 100 else 'puffB', mirror=True)
-# Antlers: smooth branches that rise from the brow through the leaves
-for path, rad in (([(.20, -.60, 2.80), (.36, -.72, 3.05), (.62, -.68, 3.34), (.74, -.50, 3.62), (.70, -.40, 3.86)], [.078, .070, .055, .036, .012]),
-                  ([(.46, -.71, 3.17), (.68, -.86, 3.26), (.90, -.88, 3.42), (.98, -.82, 3.58)], [.052, .044, .030, .010]),
-                  ([(.70, -.60, 3.48), (.88, -.56, 3.62), (1.02, -.48, 3.80)], [.038, .030, .009])):
-    m.add(round_tube(path, rad, STR, STR2, 9, 3), 'head', mirror=True)
-for p, d in (((.98, -.82, 3.56), (.3, -.1, 1)), ((.70, -.40, 3.84), (-.1, .2, 1)), ((1.02, -.48, 3.78), (.6, .1, 1))):
-    p, d = V(*p), unit(d)
-    u = unit(np.cross(d, (0, 1, 0)))
-    for s in (1, -1):
-        m.add(blade([p, p + d * .08 + u * s * .06, p + d * .15 + u * s * .15], .10, d - u * s, LEAF, .4, .018, 7, LEAFC, rib=RIB, fine=False), 'head', mirror=True)
+bird('birdA', 'crownL', (.36, -.41, 3.235), 30, 1.35); bird('birdB', 'crownR', (-.30, -.305, 3.60), -35, 1.25, ('#b8402e', '#f0a090', '#f3d9a0')); bird('birdC', 'backR', (-1.17, .43, 3.185), -60, 1.3)
 
-# ================================================================ leaves he wears
-for i, (z, n, L, w, t) in enumerate(((1.44, 7, .34, .235, .12), (1.26, 7, .30, .215, .10))):       # cuffs on the forearms, growing upwards like a flower
-    u0 = unit(AR[2] - AR[1])
-    c = AR[1] + (AR[2] - AR[1]) * ((1.66 - z) / .68) + V(.03, -.01, .01)
-    e1 = unit(np.cross(u0, (0, 1, 0)))
-    e2 = np.cross(u0, e1)
-    for j in range(n):
-        a = 2 * math.pi * (j + .5 * i) / n
-        d = e1 * math.cos(a) + e2 * math.sin(a)
-        r0 = (.225, .215)[i]
-        m.add(blade([c + d * r0 * .92 + u0 * .08, c + d * (r0 + .045) - u0 * L * .35, c + d * (r0 + t) - u0 * L * .80, c + d * (r0 + t + .07) - u0 * L], w, d, HEART, -.5, .026, 7, LEAFC if i else ('#177a40', '#55b944'), rib=RIB, fine=False), 'arm2.L', mirror=True)
-    if i:
-        m.add(tidy(ring(r0 - .020, .036, 26, 7, sharp=180).grad(GOLD, GOLD2, 'y').use('metal', 180)).aim(c + u0 * .085, u0), 'arm2.L', mirror=True)
-for q, b, L, w in (((0, -.40, 1.18), 'apron', .62, .40), ((.27, -.33, 1.18), 'apron.L', .54, .34)):
-    p = onto(lambda P: core(mir(P)), [q], .02)[0]
-    d = unit(V(q[0] * .5, -1, 0))
-    m.add(blade([p + V(0, 0, .04), p + d * .07 - V(0, 0, L * .35), p + d * .09 - V(0, 0, L * .72), p + d * .16 - V(0, 0, L)], w, d, HEART, -.55, .034, 10, LEAFC, rib=RIB, edge='#b9ec74', fine=False), b, mirror=b != 'apron')
-for x, L, w in ((0, .60, .40), (.30, .52, .34), (-.30, .52, .34)):
-    p = onto(lambda P: core(mir(P)), [(x, .40, 1.20)], .02)[0]
-    d = unit(V(x * .8, 1, 0))
-    m.add(blade([p + V(0, 0, .04), p + d * .07 - V(0, 0, L * .35), p + d * .09 - V(0, 0, L * .72), p + d * .16 - V(0, 0, L)], w, d, HEART, -.55, .034, 10, LEAFC, rib=RIB, edge='#b9ec74', fine=False), 'apronB')
-P = [onto(lambda P: core(mir(P)), [(.62 * math.sin(a), .06 - .52 * math.cos(a), 1.23)], .022, 8)[0] for a in np.linspace(0, 2 * math.pi, 21)]
-m.add(round_tube(P, .042, GOLD, GOLD, 9, 2, mat='metal'), 'hips')
-p = P[0]
-m.add(blossom(.15, (WIS, WIS2)).aim(p + V(0, -.03, 0), (0, -1, .15)), 'hips')
-# ================================================================ effects
-
-HOT, WARM, COOL = '#fff3b8', '#ffc83a', '#8be84a'
-T0 = V(0, -6.2, 0)                                    # where the spear rises
-
-
-def fx_(g, bone):
-    g.v = g.v + FXH
-    m.add(g, bone, fx=True)
-
-
-# Roots of light run along the floor: one long braid, cut into six lengths that light up one after another.
-Y0, SEG = -1.35, .80
-
-
-def braid(i, y):
-    return V(.20 * math.sin(y * 3.4 + i * 2.0944) * (1 + .25 * math.sin(y * 1.1)), y, .085 + .055 * math.cos(y * 3.4 + i * 2.0944))
-
-
-for s in range(6):
-    ys = np.linspace(Y0 - SEG * s, Y0 - SEG * (s + 1), 7)
-    o = V(0, ys[0], 0)
-    for i in range(3):
-        g = tube([braid(i, y) - o for y in ys], .060, sides=6, res=2, cap='round', sharp=180).use('fx')
-        g.paint((HOT, WARM, COOL)[i], alpha=.97)
-        fx_(g, f'fx_run{s}')
-    g = ribbon([V(0, y, .015) - o for y in ys[::2]], .95, (1, 0, 0), (WARM, WARM), (.55, .55), 1, (0, 1, 0), prof=(1, 1))
-    fx_(g, f'fx_run{s}')
-for s in range(5):                                    # blossoms and leaves spring up beside it
-    for q in (1, -1):
-        p = V(q * .40, .16 * q, 0)
-        fx_(round_tube([p * .6, p + V(q * .02, 0, .16), p + V(q * .06, 0, .30)], [.030, .026, .018], '#2f9a45', '#a8e85a', 6, 2), f'fx_bud{s}')
-        fx_(blossom(.19, (BL, BL2) if (s + (q > 0)) % 2 else (WIS, WIS2), n=4).aim(p + V(q * .06, 0, .29), (q * .4, -.2, 1)), f'fx_bud{s}')
-        fx_(blade([p * .6, p * .9 + V(0, -.12, .10), p * 1.25 + V(0, -.27, .05)], .15, (0, 0, 1), LEAF, .5, .02, 6, LEAFC, rib=RIB, sheet=True), f'fx_bud{s}')
-# The spear: three roots wind up into one golden blade
-for i in range(3):
-    a0 = 2 * math.pi * i / 3
-    P = [V(math.cos(a0 + 5.6 * t) * r, math.sin(a0 + 5.6 * t) * r, 2.45 * t) for t, r in zip(np.linspace(0, 1, 9), (.62, .40, .31, .26, .22, .185, .15, .115, .07))]
-    fx_(round_tube(P, [.155, .150, .140, .125, .110, .095, .080, .065, .040], BARK3, STR2, 9, 3), 'fx_spear')
-    a0 += math.pi / 3
-    P = [V(math.cos(a0 + 5.6 * t) * r, math.sin(a0 + 5.6 * t) * r, 2.5 * t) for t, r in zip(np.linspace(0, 1, 9), (.60, .38, .30, .25, .21, .175, .14, .105, .06))]
-    g = tube(P, [.055] * 8 + [.03], sides=7, res=2, sharp=180).use('fx').paint(WARM, alpha=.97)
-    fx_(g, 'fx_spear')
-sp = lathe([(0, 2.28), (.12, 2.36), (.215, 2.62), (.185, 2.95), (.085, 3.35), (0, 3.72)], 8, 3, sharp=180)
-sp.scale(1, .62, 1).grad('#ff9a1e', '#fff0a0')
-fx_(sp.use('glow:#ffc23a', 180), 'fx_spear')
-for i in range(6):
-    a = 2 * math.pi * i / 6
-    d = V(math.cos(a), math.sin(a), 0)
-    fx_(blade([d * .25, d * .62 + V(0, 0, .16), d * 1.05 + V(0, 0, .13), d * 1.32 + V(0, 0, .02)], .42, (0, 0, 1), LEAF, .5, .03, 7, LEAFC, rib=RIB, edge='#b9ec74', fine=False), 'fx_bloom2')
-for j, (n, R, h_, w, c) in enumerate(((7, .92, .34, .56, (BL, BL2)), (6, .62, .62, .42, ('#ff6fae', '#ffd0e4')))):
+# ---- leaves and tendrils on arm, hips and knees
+gl = Heap()
+for L, ts, B_ in ((arm, np.linspace(.10, .92, 15), VB),):
+    for i, t in enumerate(ts):
+        c, T = L.pos(np.array([t * L.L]))[0], unit(L._lin(L.d, np.array([t * L.L])))[0]
+        a = i * 2.4
+        d = unit(np.cross(T, V(math.cos(a), math.sin(a), .2)))
+        gl.put(*flake(c + d * .125, unit(d + T * .8), d, .19, .095, LEAFC[i % 4], .35, .25, 3, .4, 0, .15), at=c)
+gl.done(None, VB)
+gl = Heap()
+for q in (1, -1):                                                           # a skirt of great leaves round the hips
+    pass
+for ring_, (z, n, L_, W_, h) in enumerate(((1.20, 15, .44, .185, .06), (1.30, 13, .36, .165, .09))):
     for i in range(n):
-        a = 2 * math.pi * (i + .5 * j) / n
-        d = V(math.cos(a), math.sin(a), 0)
-        fx_(blade([d * .10, d * R * .50 + V(0, 0, h_ * .25), d * R * .85 + V(0, 0, h_ * .75), d * R + V(0, 0, h_)], w, (0, 0, 1), PETAL, .7, .026, 7, c, ribh=.2, fine=False), 'fx_bloom')
-fx_(halo(1.0, .045, HOT, .95, 46, 5), 'fx_ring')
-fx_(halo(1.14, .026, WARM, .85, 46, 4), 'fx_ring')
-fx_(halo(1.0, .035, WARM, .9, 48, 5), 'fx_ring2')
-for i in range(10):
-    a = 2 * math.pi * i / 10
-    d = V(math.cos(a), 0, math.sin(a))
-    fx_(blade([d * .04, d * .55, d * (1.12 if i % 2 else .74)], .24, (0, -1, 0), LEAF, .1, .06, 5, ('#ffffff', WARM), ribh=0, fine=False).use('fx', 180), 'fx_star')
-    fx_(blade([d * .30, d * .48, d * (.72 if i % 2 else .58)], .11, (0, -1, 0), LEAF, .1, .04, 5, ('#ffffff', WARM), ribh=0, fine=False).use('fx', 180), 'fx_wstar')
-fx_(orb(.16, '#ffffff', .95), 'fx_star')
-for i in range(12):                                   # sparks of gold, like pollen
-    a, r = i * 2.39996, .45 + .75 * ((i * .618) % 1)
-    fx_(orb(.045 + .02 * (i % 3), HOT if i % 2 else WARM, .95, seg=10).move(r * math.cos(a), r * math.sin(a), 1.4 * ((i * .37) % 1)), 'fx_motes')
-for i in range(12):                                   # rays round the heart
-    a = 2 * math.pi * i / 12
-    d = V(math.cos(a), 0, math.sin(a))
-    fx_(blade([d * .37, d * .45, d * (.60 if i % 2 else .52)], .070, (0, -1, 0), LEAF, .1, .03, 5, (HOT, WARM), ribh=0, fine=False).use('fx', 180), 'fx_glow')
-for q in (1, -1):                                     # the blow of the two fists
-    fx_(halo(.55, .040, HOT, .95, 36, 5).move(q * .96, 0, .03), 'fx_slam')
-    fx_(halo(.66, .024, COOL, .85, 36, 4).move(q * .96, 0, .03), 'fx_slam')
-    for i in range(7):
-        a = 2 * math.pi * i / 7
-        d = V(math.cos(a), math.sin(a), 0)
-        fx_(blade([d * .42, d * .62 + V(0, 0, .15), d * .86 + V(0, 0, .10)], .17, (0, 0, 1), LEAF, .5, .02, 6, LEAFC, rib=RIB, sheet=True).move(q * .96, 0, 0), 'fx_dust')
+        a = 2 * np.pi * (i + .5 * ring_) / n
+        o = on_core(z, a, h)
+        d = unit(V(math.sin(a), -math.cos(a), 0) * .42 + V(0, 0, -1))
+        nr = V(math.sin(a), -math.cos(a), .4)
+        g = petal_(o, d, nr, L_ * rnd.uniform(.92, 1.08), W_, ((0, L0), (.5, L1), (1, L2)) if (i + ring_) % 2 else ((0, '#2b6b22'), (.5, '#5fae3a'), (1, '#b7de62')))
+        g.v += np.outer(-.10 * ((g.v - o) @ d / L_) ** 2 * 0, nr)
+        u = np.abs((g.v - o) @ np.cross(unit(d), unit(nr))) / (W_ / 2)
+        g.tint('#d9ef94', smoothstep(u, .16, .06) * .75)
+        g.w = ('fixed', ['hips', 'leg1.L', 'leg1.R'], (lambda f, s_: np.column_stack([1 - f, f * (s_ > 0), f * (s_ <= 0)]))(smoothstep((o[2] - g.v[:, 2]) / L_, .15, 1) * .62 * smoothstep(np.abs(np.full(len(g.v), o[0])), .05, .22), np.full(len(g.v), o[0])))
+        m.add(g.use('bone').surface('smooth'))
+g = tube([on_core(1.335, a, .075) + V(0, 0, .02 * math.sin(3 * a)) for a in np.linspace(0, 2 * np.pi, 19)], .032, 9, 3, cap='none', sharp=180)      # a rope of vine for a belt
+g.grad('#4a5a24', '#c9d27c', 'z'); g.w = body.weights(g.v)
+m.add(g.use('bone').surface('smooth'))
+fl = Heap()
+for a in (-.42, .0, .42):
+    blossom(fl, on_core(1.335, a, .115), unit(V(math.sin(a), -math.cos(a), .15)), .095 if a else .12)
+fl.done()
 
-# The living wall: ten roots weave past each other on an arc before him; each pair has its own bone.
-WR = 1.95
+# ================================================================ motion
+LEGS = [('footL', ('leg1.L', 'leg2.L', 'foot.L')), ('footR', ('leg1.R', 'leg2.R', 'foot.R')), ('handL', ('arm1.L', 'arm2.L', 'hand.L')), ('handR', ('arm1.R', 'arm2.R', 'hand.R'))]
 
-
-def wall_at(i, z, out_=0.0):
-    a = math.radians((i - 4.5) * 12.5 + 9.5 * math.sin(z * 2.5 + math.pi * i))
-    r = WR + .10 * math.cos(z * 2.5 + math.pi * i) * (1 if i % 2 else -1) + out_
-    return V(r * math.sin(a), -r * math.cos(a), z)
-
-
-for i in range(10):
-    H = 2.75 - .35 * abs(i - 4.5) / 4.5 - .16 * (i % 2)
-    zs = np.linspace(-.05, H, 11)
-    P = [wall_at(i, z) for z in zs]
-    e = unit(P[-1] - P[-2])
-    sd = unit(np.cross(e, V(P[-1][0], P[-1][1], 0))) * (1 if i > 4 else -1)
-    P += [P[-1] + e * .14 + sd * .10, P[-1] + e * .16 + sd * .24, P[-1] + e * .05 + sd * .27]          # curled at the end
-    fx_(round_tube(P, list(np.linspace(.165, .085, 11)) + [.068, .050, .026], BARK3, STR2, 8, 2), f'fx_wall{i // 2}')
-    if i % 2:
-        g = tube([wall_at(i, z, .10) for z in zs[:-1]], [.03] + [.042] * 8 + [.02], sides=5, res=2, sharp=180).use('fx').paint(WARM, alpha=.97)
-        fx_(g, f'fx_wall{i // 2}')
-for k, (i, z) in enumerate(((1, .70), (3, 1.55), (4, .62), (6, 1.20), (8, 1.75), (5, 2.10), (2, 2.20), (7, .45))):
-    p = wall_at(i, z, .15)
-    n = unit(V(p[0], p[1], .5))
-    b = f'fx_wall{i // 2}'
-    fx_(blossom(.27 if k % 2 else .22, (BL, BL2) if k % 3 else (WIS, WIS2)).aim(p, n), b)
-    for s in (1, -1):
-        d = unit(np.cross(n, (0, 0, 1)) * s + V(0, 0, -.35))
-        fx_(blade([p, p + d * .20 + n * .05, p + d * .42], .20, n, LEAF, .4, .02, 6, LEAFC, rib=RIB, sheet=True), b)
-fx_(halo(1.0, .030, HOT, .95, 60, 6), 'fx_wring')
-for k in range(2):                                    # blossoms that drift down while he rests
-    for i in range(3):
-        a = 2 * math.pi * i / 3 + k
-        d = V(math.cos(a), math.sin(a), 0)
-        q = d * .55 + V(0, 0, .35 * i)
-        fx_(blade([q - d * .07, q + V(0, 0, .02), q + d * .08], .12, (0, 0, 1), PETAL, .6, .014, 6, (BL, BL2), ribh=0, fine=False), f'fx_petal{k}')
-
-# ================================================================ the moves
-LIMB, BASE = {}, {}
-for s, q in SIDE.items():
-    f = V(s, 1, 1)
-    LIMB['arm' + q] = ('arm1' + q, 'arm2' + q, 'hand' + q, 'go', V(.5, .85, 0) * f)
-    LIMB['leg' + q] = ('leg1' + q, 'leg2' + q, 'foot' + q, 'go', V(0, -1, 0))
-    BASE['|arm' + q], BASE['|leg' + q] = (s * .8, .7, .1), (s * .35, -1, 0)
-BASE |= {'go@': (0, 0, 0), 'hips@': (0, .02, -.075), 'hips': (5, 0, -5), 'spine': (3, 0, 0), 'chest': (3, 0, -3), 'neck': (-4, 0, 2), 'head': (-40, 0, 6), 'head#': (1.32,), 'head@': (0, -.06, .13), 'jaw': (0, 0, 0), 'heart#': (1,),
-         '>leg.L': (.50, -.10, .17, 12, 0, 0), '>leg.R': (-.52, .18, .17, -22, 0, 0),
-         '>arm.L': (1.36, -.46, 1.08, 18, -14, 0), '>arm.R': (-1.42, -.22, .98, -14, -6, 0), 'clav.L': (0, 0, 0), 'clav.R': (0, 0, 0)}
-S = Stage(m, BASE, LIMB, {'beard': (.34, .62, .80), 'apron': (.40, .58, .80), 'puffS': (.55, .55, .97), 'puffC': (.42, .60, .985), 'puffT': (.38, .62, .985), 'puffB': (.40, .60, .985)}, home=tuple(FXH))
-IDLE = 90
-at = lambda B, f, b, p: S.at(B[f], b, p)
+# ================================================================ the roots he calls: one set of eight, that stands anywhere he wants it
+GLOW, WHITE_, LEAFG, DUST = '#ffc83a', '#fffbe6', '#7be04a', '#b99a62'
+ROOT = lambda n, h, par='root': m.bone(n, tuple(h), tuple(V(*h) + V(0, 0, .1)), par)
+NRT, RH = 8, 2.5
+RP = np.array([(-.10, 0, -.25), (.0, 0, .12), (.05, .03, .55), (.0, -.03, 1.05), (-.04, .02, 1.55), (.0, 0, 2.05), (.07, 0, 2.5)])
+for i in range(NRT):
+    a_ = ROOT(f'fx_root{i}a', (0, 0, 0)); b_ = m.bone(f'fx_root{i}b', (0, 0, .85), (0, 0, 1.6), a_); c_ = m.bone(f'fx_root{i}c', (0, 0, 1.65), (0, 0, 2.5), b_)
+    flip = 1 if i % 2 else -1
+    P = RP * (1, flip, 1)
+    wz = lambda v, C=(a_, b_, c_): ('fixed', list(C), (lambda z: np.stack([1 - smoothstep(z, .62, 1.08), smoothstep(z, .62, 1.08) * (1 - smoothstep(z, 1.42, 1.88)), smoothstep(z, 1.42, 1.88)], 1))(v[:, 2]))
+    m.add(vine(P, [.170, .165, .140, .120, .098, .066, .014], (G1, '#7d9a44', '#c2d17c') if i % 2 else ('#4a3f22', '#8a7a42', '#cfc088'), wz, 10, 3))
+    t = np.linspace(0, 1, 13)
+    pp = np.array([[np.interp(k, np.linspace(0, 1, 7), P[:, d]) for d in range(3)] for k in t])
+    rr = np.interp(t, np.linspace(0, 1, 7), [.170, .165, .140, .120, .098, .066, .014])
+    an = 2 * np.pi * 1.9 * t * flip + i
+    m.add(vine(pp + np.stack([np.cos(an), np.sin(an), 0 * an], 1) * (rr * .95)[:, None], np.interp(t, [0, .1, .8, 1], [.02, .052, .034, .008]), ('#2f7a30', '#59a942', '#a9e067'), wz, 6, 1))
+    H_ = Heap()
+    for j in range(9):
+        k = .14 + .092 * j
+        c = np.array([np.interp(k, t, pp[:, d]) for d in range(3)]); a = 2.4 * j + i
+        d = V(math.cos(a), math.sin(a), .55)
+        H_.put(*flake(c + unit(d * (1, 1, 0)) * float(np.interp(k, t, rr)) * .9, d, V(-math.cos(a) * .5, -math.sin(a) * .5, 1), .30 * (1.15 - .4 * k), .145 * (1.15 - .4 * k), LEAFC[(i + j) % 4], .45, .22, 3, .42, 0, .15), at=c)
+    H_.done(None, None, wz)
+FXN = [*(f'fx_seam{i}' for i in range(5)), 'fx_star', 'fx_wave1', 'fx_wave2', 'fx_wave3', 'fx_bloomA', 'fx_bloomB', 'fx_core', 'fx_rays', *(f'fx_fly{i}' for i in range(4)), 'fx_slam', 'fx_guard1', 'fx_guard2', 'fx_shieldA', 'fx_shieldB', 'fx_block', 'fx_blockring', 'fx_pulse0', 'fx_pulse1']
+for n_ in FXN:
+    ROOT(n_, (0, 0, .05))
+base = {'hips': dict(loc=(0, 0, -.05), rot=(4, 0, -3)), 'spine': (3, 0, -2), 'chest': (3, 0, -2), 'neck': (-4, 0, 3), 'head': (-4, 0, 3),
+        'footL': dict(loc=(.04, -.12, 0), rot=(0, 0, 10)), 'footR': dict(loc=(-.04, .12, 0), rot=(0, 0, -14)),
+        'handL': dict(loc=(.10, -.34, .42), rot=(-72, 0, 14)), 'handR': dict(loc=(-.10, -.18, .08), rot=(-22, 0, -8))}
+CHAINS = [(C, 5.0, 3.4, .30) for C in BEARD] + [([h], 3.6, 3.6, .5) for h in HANG]
 
 
-def breathe(f, c):
-    w = 2 * math.pi * f / IDLE
-    s, u = math.sin(w), (1 - math.cos(2 * w)) / 2
-    c['hips@'] = c['hips@'] + V(.025 * s, 0, -.030 * u)
-    c['hips'] = c['hips'] + V(0, 1.0 * s, 1.5 * s)
-    c['spine'] = c['spine'] + V(-1.5 * u, .8 * s, 0)
-    c['chest'] = c['chest'] + V(-3.5 * u, -1.0 * s, 2.0 * s)
-    c['neck'] = c['neck'] + V(1.2 * u, 1.5 * math.sin(w - .8), 1.5 * s)
-    c['head'] = c['head'] + V(2.0 * u, 2.0 * math.sin(w - .5), 5 * math.sin(w + .6))
-    for q, g in (('.L', 1), ('.R', -1)):
-        c['clav' + q] = c['clav' + q] + V(0, -4 * u * g, 0)
-        c['>arm' + q] = c['>arm' + q] + V(.03 * u * g, -.03 * s, .045 * u, 0, -3 * u, 0)
-    b = (f % 30) / 30                                  # the heart beats three times
-    c['heart#'] = V(1 + .13 * math.exp(-((b - .15) / .07) ** 2) + .08 * math.exp(-((b - .36) / .07) ** 2))
-    for i in range(4):
-        for q in (('', 1),) if i == 0 else (('.L', 1), ('.R', -1)):
-            c[f'beard{i}_1{q[0]}'] = V(3 * math.sin(w - .4 * i), 3 * math.sin(2 * w + i), 0)
+class Twice(Motion):
+    """Remembers the last version of every clip. again() bakes them once more when all effects have found their resting place."""
+    calls = {}
+
+    def clip(s, name, *a, **k):
+        s.calls[name] = (a, k)
+        return super().clip(name, *a, **k)
+
+    def again(s):
+        for n, (a, k) in list(s.calls.items()):
+            super().clip(n, *a, **k)
 
 
-def idle_fx(B):
-    out = [('fx_glow', 2, IDLE - 2, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 2, 0), .78 + .14 * math.exp(-(((f % 30) / 30 - .15) / .09) ** 2)))]
-    for k, (f0, p) in enumerate(((6, V(1.05, -.55, 2.5)), (42, V(-1.0, .75, 2.5)))):
-        out.append((f'fx_petal{k}', f0, f0 + 42, lambda f, t, p=p: (p + V(.25 * math.sin(5 * t), -.15 * math.sin(4 * t), -2.4 * t), (25 * math.sin(7 * t), 20 * math.cos(6 * t), 200 * t), pop(t, .12, .86))))
-    return out
+mo = Twice(m, base, legs=LEGS, chains=CHAINS)
+P0_ = V(0, 0, .05)
 
 
-S.clip('idle', IDLE, {}, breathe, loop=True, fx=lambda B: idle_fx(B)[1:])
+class Keys(dict):
+    def at(s, f, **k):
+        for n, x in k.items():
+            s.setdefault(f, {})[n.replace('__', '.')] = x
 
-HIT = 41
-FEET = {'>leg.L': (.62, -.22, .17, 14, 0, 0), '>leg.R': (-.62, .10, .17, -20, 0, 0)}
-high = {'hips@': (0, .06, -.085), 'hips': (-6, 0, 0), 'spine': (-7, 0, 0), 'chest': (-10, 0, 0), 'neck': (2, 0, 0), 'head': (-6, 0, 0), 'jaw': (14, 0, 0), **lr('clav', 0, -16, 0),
-        '>arm.L': (1.38, -.50, 2.84, 10, -165, -14), '>arm.R': (-1.38, -.50, 2.84, -10, -165, 14), '|arm.L': (1, .5, -.4), '|arm.R': (-1, .5, -.4), 'heart#': (1.25,)}
-down = {'hips@': (0, -.26, -.36), 'hips': (20, 0, 0), 'spine': (14, 0, 0), 'chest': (13, 0, 0), 'neck': (-10, 0, 0), 'head': (-38, 0, 0), 'jaw': (10, 0, 0), **lr('clav', 0, 8, -8),
-        '>arm.L': (.96, -1.42, .50, 0, 0, 0), '>arm.R': (-.96, -1.42, .50, 0, 0, 0), '|arm.L': (1, .45, .35), '|arm.R': (-1, .45, .35), 'heart#': (1.3,), **FEET}
-ATT = {
-    7: {'hips@': (0, .02, -.20), 'hips': (12, 0, 0), 'spine': (8, 0, 0), 'chest': (9, 0, 0), 'head': (-22, 0, 0), '>arm.L': (1.20, -.62, 1.00, 10, -20, 0), '>arm.R': (-1.20, -.62, 1.00, -10, -20, 0), 'heart#': (.85,), 'jaw': (0, 0, 0)},
-    13: {'>arm.L': (1.62, -.80, 2.10, 14, -95, -6), '>arm.R': (-1.62, -.80, 2.10, -14, -95, 6), '|arm.L': (1, .7, -.3), '|arm.R': (-1, .7, -.3), 'hips@': (0, .05, -.06), 'hips': (2, 0, 0)},
-    19: {**high},
-    22: {**high, 'hips@': (0, .07, -.075), 'chest': (-12, 0, 0)},
-    24: {'>arm.L': (1.35, -1.25, 2.20, 6, -90, -6), '>arm.R': (-1.35, -1.25, 2.20, -6, -90, 6), '|arm.L': (1, .5, 0), '|arm.R': (-1, .5, 0), 'hips@': (0, -.08, -.10), 'hips': (6, 0, 0), 'spine': (4, 0, 0), 'chest': (2, 0, 0), **FEET},
-    26: {**down, 'hips@': (0, -.28, -.42)},
-    29: {**down},
-    34: {**down, 'hips@': (0, -.28, -.40), 'heart#': (1.1,)},
-    HIT: {**down, 'hips@': (0, -.24, -.32), 'spine': (11, 0, 0), 'chest': (10, 0, 0), 'head': (-42, 0, 0), 'jaw': (18, 0, 0), 'heart#': (1.4,)},
-    50: {**down, 'heart#': (1.1,)},
-    60: {'hips@': (0, -.06, -.20), 'hips': (11, 0, -2), 'spine': (8, 0, 0), 'chest': (8, 0, 0), 'neck': (-4, 0, 0), 'head': (-28, 0, 2), 'jaw': (0, 0, 0), '>arm.L': (1.22, -.90, .98, 10, -18, 0), '>arm.R': (-1.22, -.76, .92, -8, -12, 0), **FEET, 'clav.L': (0, 0, 0), 'clav.R': (0, 0, 0)},
-    66: {'>leg.L': (.56, -.16, .28, 12, 8, 0), 'hips@': (-.05, .0, -.11)},
-    70: {'>leg.L': (.50, -.10, .17, 12, 0, 0)},
-    73: {'>leg.R': (-.56, .15, .26, -22, 8, 0), 'hips@': (.05, .02, -.09)},
-    77: {'>leg.R': (-.52, .18, .17, -22, 0, 0)},
-}
+    def body(s, f, x=0, y=0, z=0, pitch=0, roll=0, yaw=0, spine=(0, 0, 0), chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0)):
+        s.at(f, hips=dict(loc=(x, y, z), rot=(pitch, roll, yaw)), spine=spine, chest=chest, neck=neck, head=head)
 
+    def hand(s, f, q, pos, rot):
+        """The wrist of hand q at a true place, with a true rotation."""
+        b = base['hand' + q]; E = m.bones['hand.' + q][0]
+        s.at(f, **{'hand' + q: dict(loc=tuple(V(*pos) - E - V(*b['loc'])), rot=tuple(V(*rot) - V(*b['rot'])))})
 
-def attack_fx(B):
-    fade = lambda f, a, n=6: 1 - float(smoothstep(f, a, a + n))
-    out = [('fx_glow', 22, 58, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 4, 0), lerp(f, (4, 20, 26, 41, 58), (.3, 1.15, 1.35, 1.3, .1)))),
-           ('fx_slam', 26, 36, lambda f, t: ((0, -1.46, 0), (0, 0, 0), (1, 1, .5 + .9 * t ** .6) if 0 else (.80 + .35 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
-           ('fx_dust', 26, 39, lambda f, t: ((0, -1.46, .05 + .5 * t - .35 * t * t), (0, 0, 0), (.85 + .35 * t ** .5) * (1 - float(smoothstep(t, .6, 1)))))]
-    for s in range(6):
-        f0 = 26 + 2 * s
-        out.append((f'fx_run{s}', f0, 60 + s, lambda f, t, s=s, f0=f0: ((0, Y0 - SEG * s, 0), (0, 0, 0), (fade(f, 53 + s), fade(f, 53 + s) * (1 + .5 * math.exp(-((f - f0 - 2) / 1.5) ** 2)), min(1, (f - f0 + 1) / 3)))))
-        if s < 5:
-            out.append((f'fx_bud{s}', f0 + 3, 63 + s, lambda f, t, s=s, f0=f0: ((0, Y0 - SEG * (s + .55), 0), (0, 0, 8 * math.sin(f * .15 + s)), lerp(f - f0 - 3, (0, 2, 4, 6), (.2, .9, 1.2, 1.0)) * fade(f, 56 + s))))
-    rise = lambda f: lerp(f, (37, 39, 41, 43, 45), (.06, .55, 1.12, .97, 1.0)) * fade(f, 58, 8)
-    out += [('fx_spear', 37, 66, lambda f, t: (T0, (0, 0, lerp(f, (37, 43, 66), (-120, 0, 20))), (lerp(f, (37, 40), (.5, 1.0)) * (1 - .6 * float(smoothstep(f, 60, 66))), rise(f), lerp(f, (37, 40), (.5, 1.0)) * (1 - .6 * float(smoothstep(f, 60, 66)))))),
-            ('fx_bloom', HIT, 64, lambda f, t: (T0 + (0, 0, 1.95 * min(rise(f), 1.05)), (-8, 0, 30 * t), lerp(f - HIT, (0, 2, 4, 6), (.35, 1.0, 1.18, 1.05)) * fade(f, 57))),
-            ('fx_bloom2', 38, 65, lambda f, t: (T0 + (0, 0, .03), (0, 0, -15 * t), lerp(f - 38, (0, 3, 5, 7), (.2, 1.0, 1.1, 1.0)) * fade(f, 58))),
-            ('fx_ring', 38, 48, lambda f, t: (T0 + (0, 0, .06), (0, 0, 0), (.55 + 1.0 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
-            ('fx_ring2', HIT, HIT + 9, lambda f, t: (T0 + (0, 0, 2.1), (-8, 0, 0), (.5 + 1.15 * t ** .6) * (1 - float(smoothstep(t, .65, 1))))),
-            ('fx_star', HIT, HIT + 5, lambda f, t: (T0 + (0, .35, 1.9), (-25, 20 * t, 0), (.8, 1.5, 1.35, .9, .5, .1)[f - HIT])),
-            ('fx_motes', HIT, HIT + 22, lambda f, t: (T0 + (0, 0, .5 + 1.0 * t), (0, 0, 80 * t), (.6 + .7 * t ** .5) * (1 - float(smoothstep(t, .65, 1)))))]
-    return out
+    def rest(s, f):
+        s.at(f, handL=(0, 0, 0), handR=(0, 0, 0)); s.at(f, handL=dict(loc=(0, 0, 0), rot=(0, 0, 0)), handR=dict(loc=(0, 0, 0), rot=(0, 0, 0)))
+
+    def foot(s, f, q, x=0, y=0, z=0, pitch=0, yaw=0):
+        s.at(f, **{'foot' + q: dict(loc=(x, y, z), rot=(pitch, 0, yaw))})
+
+    def fingers(s, f, a, b=None):
+        """Bend the vine fingers: a at the root, b in the middle (positive closes)."""
+        for i, (u, v) in enumerate(HV):
+            k = 1 if i < 4 else -1
+            s.at(f, **{u: (a * k, 0, 0), v: ((a if b is None else b) * k, 0, 0)})
+
+    def crown(s, f, open_, back=None, size=1.0):
+        """Spread (positive) or fold (negative) the branches."""
+        b = open_ if back is None else back
+        s.at(f, crownL=dict(rot=(0, open_, 0), scale=size), crownR=dict(rot=(0, -open_, 0), scale=size), backL=dict(rot=(-b * .6, b * .8, 0), scale=size), backR=dict(rot=(-b * .6, -b * .8, 0), scale=size), backM=dict(rot=(-b, 0, 0), scale=size))
+
+    def eyes(s, f, k):
+        s.at(f, eye__L=dict(scale=k), eye__R=dict(scale=k))
 
 
-S.clip('attack', 86, ATT, fx=attack_fx, hit=HIT)
+BIRDS = ('birdA', 'birdB', 'birdC')
+at_ = lambda W, b, p: W[b][0] @ ((np.asarray(p) - m.bones[b][0]) * W[b][2]) + W[b][1]
 
-guard = {'hips@': (0, .06, -.24), 'hips': (9, 0, 0), 'spine': (6, 0, 0), 'chest': (6, 0, 0), 'neck': (-4, 0, 0), 'head': (-28, 0, 0), 'jaw': (0, 0, 0), **lr('clav', 0, -6, -6), '>leg.L': (.60, -.20, .17, 12, 0, 0), '>leg.R': (-.60, .24, .17, -24, 0, 0),
-         '>arm.L': (.98, -.92, 1.72, -10, -105, 0), '>arm.R': (-.98, -.92, 1.72, 10, -105, 0), '|arm.L': (1, .2, -.7), '|arm.R': (-1, .2, -.7), 'heart#': (1.2,)}
-DEF = {
-    5: {'hips@': (0, -.02, -.24), 'hips': (13, 0, 0), 'spine': (9, 0, 0), 'chest': (9, 0, 0), 'head': (-30, 0, 0), '>arm.L': (1.08, -.86, .82, 4, -20, 0), '>arm.R': (-1.08, -.86, .82, -4, -20, 0), '|arm.L': (1, .5, 0), '|arm.R': (-1, .5, 0), '>leg.L': (.56, -.16, .26, 12, 0, 0)},
-    8: {'>leg.L': (.60, -.20, .17, 12, 0, 0)},
-    13: {**guard, 'hips@': (0, .06, -.14), 'chest': (0, 0, 0), '>arm.L': (1.02, -.95, 2.02, -10, -125, 0), '>arm.R': (-1.02, -.95, 2.02, 10, -125, 0)},
-    18: {**guard},
-    28: {**guard},
-    30: {**guard, 'hips@': (0, .20, -.30), 'hips': (3, 0, 3), 'chest': (0, 0, 2), 'head': (-20, 0, 0), 'jaw': (12, 0, 0), '>arm.L': (.98, -.78, 1.70, -10, -105, 0), '>arm.R': (-.98, -.78, 1.70, 10, -105, 0), 'heart#': (1.45,)},
-    35: {**guard, 'hips@': (0, .08, -.24)},
-    46: {**guard},
-    56: {'hips@': (0, .02, -.13), 'hips': (6, 0, -3), 'spine': (4, 0, 0), 'chest': (4, 0, 0), 'head': (-26, 0, 4), '>arm.L': (1.30, -.62, 1.10, 14, -24, 0), '>arm.R': (-1.34, -.45, 1.02, -12, -16, 0), '|arm.L': (.8, .7, .1), '|arm.R': (-.8, .7, .1), 'heart#': (1,), 'clav.L': (0, 0, 0), 'clav.R': (0, 0, 0)},
-    60: {'>leg.L': (.55, -.15, .24, 12, 6, 0), '>leg.R': (-.60, .24, .17, -24, 0, 0)},
-    63: {'>leg.L': (.50, -.10, .17, 12, 0, 0)},
-    65: {'>leg.R': (-.56, .21, .24, -23, 6, 0)},
-    68: {'>leg.R': (-.52, .18, .17, -22, 0, 0)},
-}
+# ================================================================ idle: the wind goes through him; the heart beats
+IL = 96
 
 
-def defend_fx(B):
-    jolt = lambda f: math.exp(-((f - 29.5) / 1.8) ** 2)
-    out = [('fx_glow', 4, 56, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 4, 0), lerp(f, (4, 14, 29, 30, 46, 56), (.3, 1.1, 1.0, 1.4, 1.0, .1))))]
-    for k in range(5):
-        f0 = 8 + abs(k - 2)
-        out.append((f'fx_wall{k}', f0, 58, lambda f, t, k=k, f0=f0: ((0, .10 * jolt(f), 0), (-5 * jolt(f), 0, 0), (1 - .75 * float(smoothstep(f, 52, 58)), lerp(f - f0, (0, 3, 6, 8, 10), (.08, .55, 1.08, .98, 1.0)) * (1 - .92 * float(smoothstep(f, 46 + abs(k - 2), 56))), 1 - .75 * float(smoothstep(f, 52, 58))))))
-    out += [('fx_wstar', 29, 34, lambda f, t: ((0, -2.25, 1.5), (0, 25 * t, 0), (1.2, 2.0, 1.8, 1.2, .7, .2)[f - 29])),
-            ('fx_wring', 29, 39, lambda f, t: ((0, -2.12, 1.5), (90, 0, 0), (.4 + 1.15 * t ** .6) * (1 - float(smoothstep(t, .65, 1))))),
-            ('fx_ring', 8, 18, lambda f, t: ((0, 0, .06), (0, 0, 0), (1.2 + .75 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
-            ('fx_motes', 29, 50, lambda f, t: ((0, -2.0, .5 + .9 * t), (0, 0, 60 * t), (.7 + .6 * t ** .5) * (1 - float(smoothstep(t, .65, 1)))))]
-    return out
+def idle(f):
+    w = 2 * math.pi * f / IL
+    beat = lambda x: math.exp(-(((f - x) % IL - 0) / 4) ** 2) if (f - x) % IL < 40 else 0
+    o = {'hips': dict(loc=(.012 * math.sin(w), 0, .014 * math.sin(2 * w))), 'spine': (.8 * math.sin(2 * w - .4), 0, 1.2 * math.sin(w)), 'chest': (1.3 * math.sin(2 * w - .7), 0, 1.4 * math.sin(w - .2)), 'neck': (-.8 * math.sin(2 * w - .9), 0, 1.6 * math.sin(w - .4)),
+         'head': (-1.0 * math.sin(2 * w - 1.2), 1.2 * math.sin(w - .6), 3.0 * math.sin(w - .5)), 'handL': dict(loc=(.02 * math.sin(w), 0, .030 * math.sin(2 * w - .8)), rot=(3 * math.sin(2 * w - 1), 0, 0)), 'handR': dict(loc=(0, 0, .018 * math.sin(2 * w - .9)), rot=(1.5 * math.sin(2 * w - 1.1), 0, 0)),
+         'heart': dict(scale=1 + .13 * (beat(8) + .6 * beat(16) + beat(56) + .6 * beat(64)))}
+    for i, (b, k) in enumerate((('crownL', 1), ('crownR', -1), ('backL', 1), ('backR', -1), ('backM', 0))):
+        o[b] = (1.1 * math.sin(2 * w - .9 * i), 1.5 * math.sin(w - .5 * i), .8 * math.sin(2 * w + i))
+    for i, (u, v) in enumerate(HV):
+        o[u] = (4 * math.sin(2 * w - .6 * i), 0, 0); o[v] = (6 * math.sin(2 * w - .6 * i - .7), 0, 0)
+    for i, b in enumerate(BIRDS):                                            # the birds look about, in quick small turns
+        t = pchip(np.array([0, 18, 21, 40, 43, 70, 73, 96.]), np.array([0, 0, 38, 38, -26, -26, 0, 0.]) * (1 if i % 2 else -1), np.array(float((f + 17 * i) % IL)))
+        o[b] = (0, 0, float(t))
+    return o
 
 
-# The entrance: he kneels like an old stump, his heart kindles, he rises, throws his arms wide, and one step shakes the ground.
-kneel = {'hips@': (0, .06, -.46), 'hips': (26, 0, 0), 'spine': (18, 0, 0), 'chest': (16, 0, 0), 'neck': (8, 0, 0), 'head': (4, 0, 0), 'jaw': (0, 0, 0), 'heart#': (.7,), **FEET,
-         '>arm.L': (.92, -1.02, .50, 6, 0, 0), '>arm.R': (-.92, -1.02, .50, -6, 0, 0), '|arm.L': (1, .45, .3), '|arm.R': (-1, .45, .3), **lr('clav', 0, 8, -8)}
-wide = {'hips@': (0, .06, -.07), 'hips': (-3, 0, 0), 'spine': (-6, 0, 0), 'chest': (-10, 0, 0), 'neck': (-2, 0, 0), 'head': (-30, 0, 0), 'jaw': (20, 0, 0), 'heart#': (1.4,), **lr('clav', 0, -10, 6),
-        '>arm.L': (1.84, -.52, 2.05, 20, -90, -20), '>arm.R': (-1.84, -.52, 2.05, -20, -90, 20), '|arm.L': (.6, .5, -.8), '|arm.R': (-.6, .5, -.8)}
-SUM = {
-    0: {**kneel}, 9: {**kneel},
-    13: {**kneel, 'hips@': (0, .05, -.50), 'heart#': (1.3,)},
-    18: {**kneel, 'hips@': (0, .02, -.42), 'head': (-20, 0, 0), 'heart#': (1.0,)},
-    25: {'hips@': (0, -.02, -.22), 'hips': (14, 0, 0), 'spine': (10, 0, 0), 'chest': (8, 0, 0), 'neck': (-4, 0, 0), 'head': (-34, 0, 0), '>arm.L': (1.24, -.92, .98, 10, -20, 0), '>arm.R': (-1.24, -.92, .98, -10, -20, 0), 'heart#': (1.2,)},
-    34: {**wide}, 42: {**wide, 'chest': (-12, 0, 0), 'jaw': (23, 0, 0)},
-    46: {'>leg.L': (.56, -.18, .40, 12, 10, 0), 'hips@': (-.06, .03, -.10), 'jaw': (6, 0, 0), 'chest': (-2, 0, -2)},
-    50: {'>leg.L': (.50, -.10, .17, 12, 0, 0), '>leg.R': (-.58, .14, .17, -21, 0, 0), 'hips@': (.02, .0, -.17), 'hips': (9, 0, -4), 'spine': (6, 0, 0), 'chest': (6, 0, -3), 'neck': (-4, 0, 2), 'head': (-36, 0, 4), 'jaw': (0, 0, 0), 'heart#': (1.1,), 'clav.L': (0, 0, 0), 'clav.R': (0, 0, 0),
-         '>arm.L': (1.40, -.60, 1.02, 18, -18, 0), '>arm.R': (-1.44, -.40, .94, -14, -12, 0), '|arm.L': (.8, .7, .1), '|arm.R': (-.8, .7, .1)},
-    55: {'>leg.R': (-.55, .16, .23, -22, 5, 0)}, 59: {'>leg.R': (-.52, .18, .17, -22, 0, 0)},
-}
+K = Keys()
+for f, a in ((38, 1), (41, .1), (43, .1), (46, 1), (84, 1), (87, .1), (89, .1), (92, 1)):
+    K.setdefault(f, {}).update({'eye.L': dict(scale=a), 'eye.R': dict(scale=a)})
+mo.clip('idle', IL, {}, live=idle, loop=True)
+IDLE = mo.clip('idle', IL, {}, live=idle, loop=True)
+
+# ================================================================ attack: the oak arm goes into the ground; roots come up round the rival, close, and bloom
+K = Keys()
+L, SLAM, HITF, BLO = 88, 23, 44, 47
+TG = V(0, -6.2, 0)
+K.body(6, 0, .04, -.10, 4, 0, 8, (3, 0, 4), (2, 0, 6), (0, 0, -6), (2, 0, -8))
+K.hand(6, 'R', (-1.30, .10, 1.30), (-10, 0, -10))
+K.body(15, 0, .12, .06, -9, 3, -8, (-7, 0, -6), (-9, 4, -10), (4, 0, 8), (4, 0, 12)); K.body(18, 0, .13, .065, -10, 3, -9, (-7, 0, -6), (-10, 4, -11), (4, 0, 8), (4, 0, 12))
+K.hand(15, 'R', (-1.10, -.42, 3.25), (-165, 0, -6)); K.hand(18, 'R', (-1.08, -.36, 3.30), (-172, 0, -6)); K.hand(21, 'R', (-.92, -1.20, 2.10), (-95, 0, 4))
+K.hand(15, 'L', (1.34, -.72, 1.86), (-86, 0, 10)); K.hand(18, 'L', (1.36, -.70, 1.90), (-88, 0, 10))
+K.body(SLAM, 0, -.22, -.30, 21, 0, 12, (13, 0, 6), (13, 0, 8), (-10, 0, -8), (-16, 0, -10)); K.body(SLAM + 4, 0, -.22, -.33, 22, 0, 12, (13, 0, 6), (14, 0, 8), (-12, 0, -8), (-18, 0, -10)); K.body(HITF, 0, -.20, -.30, 20, 0, 9, (12, 0, 5), (12, 0, 6), (-13, 0, -7), (-18, 0, -8)); K.body(60, 0, -.18, -.28, 19, 0, 8, (11, 0, 4), (11, 0, 5), (-13, 0, -6), (-17, 0, -6))
+for f in (SLAM, 60):
+    K.hand(f, 'R', (-.66, -1.46, .40), (-8, 0, 4))
+K.hand(SLAM, 'L', (1.42, -.10, 1.55), (-40, 0, 20)); K.hand(36, 'L', (1.10, -1.20, 1.85), (-98, 0, 4)); K.hand(HITF, 'L', (1.02, -1.26, 1.80), (-100, 0, 2)); K.hand(60, 'L', (1.06, -1.22, 1.80), (-98, 0, 4))
+K.fingers(18, -14); K.fingers(36, -26, -34); K.fingers(HITF - 3, -20, -26); K.fingers(HITF + 1, 34, 46); K.fingers(BLO + 3, 30, 40); K.fingers(BLO + 7, -22, -30); K.fingers(62, -16, -20); K.fingers(76, 0)
+K.crown(15, 5); K.crown(SLAM, -5); K.crown(SLAM + 4, 6); K.crown(SLAM + 9, -1); K.crown(BLO + 5, 5); K.crown(66, 0)
+K.eyes(10, 1); K.eyes(18, 1.35); K.eyes(HITF, 1.35); K.eyes(62, 1)
+for f, k in ((14, 1), (18, 1.28), (24, 1.0), (30, 1.22), (36, 1.0), (HITF, 1.35), (52, 1.05), (64, 1)):
+    K.at(f, heart=dict(scale=k))
+K.foot(12, 'R'); K.foot(17, 'R', 0, -.14, .14, 16); K.foot(SLAM - 1, 'R', -.02, -.30, 0); K.foot(64, 'R', -.02, -.30, 0); K.foot(70, 'R', 0, -.14, .10, 12); K.foot(76, 'R')
+K.body(74, 0, 0, .02, -1); K.rest(76)
+K.hand(68, 'R', (-1.08, -.92, 1.02), (-24, 0, 0))
+for b, h in zip(BIRDS, (.55, .62, .50)):                                    # the birds fly up when he strikes, and come back
+    K.at(SLAM - 2, **{b: dict(loc=(0, 0, 0), rot=(0, 0, 0))}); K.at(SLAM + 6, **{b: dict(loc=(.10, .10, h), rot=(18, 0, 60))}); K.at(SLAM + 16, **{b: dict(loc=(-.16, .06, h * 1.05), rot=(10, 0, 190))}); K.at(SLAM + 28, **{b: dict(loc=(.06, -.10, h * .7), rot=(14, 0, 300))}); K.at(SLAM + 40, **{b: dict(loc=(0, 0, 0), rot=(0, 0, 360))}); K.at(L, **{b: dict(loc=(0, 0, 0), rot=(0, 0, 360))})
+WORLD = mo.clip('attack', L, K, hit=HITF)
+wr = WORLD[SLAM + 2]['hand.R'][1]
+print('claw: wrist at the slam', wr.round(2), 'fist lowest', round(float(at_(WORLD[SLAM + 2], 'hand.R', OC - V(0, 0, .235))[2]), 2), 'at the top', WORLD[18]['hand.R'][1].round(2))
+FIST = V(wr[0], wr[1], 0)
 
 
-def summon_fx(B):
-    return [('fx_glow', 10, 46, lambda f, t: (at(B, f, 'heart', HRT) + (0, -.20, .03), (0, f * 4, 0), lerp(f, (10, 14, 18, 34, 42, 46), (.2, 1.2, .9, 1.35, 1.3, .1)))),
-            ('fx_motes', 12, 40, lambda f, t: ((0, 0, .1 + 1.3 * t), (0, 0, 110 * t), (1.0 + .5 * t ** .5) * float(smoothstep(t, 0, .15)) * (1 - float(smoothstep(t, .7, 1))))),
-            ('fx_ring2', 32, 44, lambda f, t: ((0, 0, .06), (0, 0, 0), (1.0 + 1.0 * t ** .6) * (1 - float(smoothstep(t, .7, 1))))),
-            ('fx_ring', 50, 61, lambda f, t: ((.50, -.15, .05), (0, 0, 0), (.45 + .85 * t ** .6) * (1 - float(smoothstep(t, .65, 1)))))]
+def anchor(name, p):
+    m.bones[name] = (V(*p), V(*p) + V(0, 0, .1), m.bones[name][2])
 
 
-S.clip('summon', 65, SUM, fx=summon_fx)
-S.clip('defend', 74, DEF, fx=defend_fx, guard=(16, 46))
+def curls(name, c, R, n=6, col=GLOW, w=.15, up=.55, turn=1.15, al=.95, mid=WHITE_):
+    for j in range(n):
+        a = 2 * math.pi * j / n + .3 + np.linspace(0, turn, 9)
+        q = R * (.55 + .75 * np.linspace(0, 1, 9) ** 1.2)
+        P = np.stack([q * np.cos(a), q * np.sin(a), .02 + R * up * np.linspace(0, 1, 9) ** 2], 1) + V(*c)
+        m.add(ribbon(P, R * w, (0, 0, 1), col, mid, al, (.25, 1), 3), name)
+
+
+SA, SB = FIST + V(.10, -.30, .035), TG + V(0, 1.25, .035)
+for i in range(5):                                                          # a seam of light that runs along the ground from the fist to the rival
+    k = np.linspace(i / 5, (i + 1) / 5 + .015, 8)
+    e = np.cross(unit(SB - SA), V(0, 0, 1))
+    P = SA + np.outer(k, SB - SA) + np.outer(.20 * np.sin(k * 13) * np.sin(np.pi * np.clip(k, 0, 1)) ** .5, e)
+    anchor(f'fx_seam{i}', P[0])
+    m.add(ribbon(P, np.full(36, .10), (0, 0, 1), LEAFG, WHITE_, 1, (1, 1), 5) if False else ribbon(P, .15, (0, 0, 1), LEAFG, '#f6ffd0', 1, (1, 1), 5), f'fx_seam{i}')
+    for sd_ in (1, -1):                                                     # small runners to the sides
+        Q = [P[3], P[3] + e * sd_ * .22 + (SB - SA) * .02, P[3] + e * sd_ * .46 + (SB - SA) * .055]
+        m.add(ribbon(Q, .055, (0, 0, 1), GLOW, WHITE_, .9, (1, .6), 4), f'fx_seam{i}')
+for n_, p_ in (('fx_star', TG + V(0, 0, 1.35)), ('fx_wave1', TG + V(0, 0, .04)), ('fx_wave2', TG + V(0, 0, .05)), ('fx_wave3', FIST + V(0, 0, .04)), ('fx_slam', FIST + V(0, 0, .04)), ('fx_core', TG + V(0, 0, 1.45)), ('fx_rays', TG + V(0, 0, 1.45)), ('fx_bloomA', V(0, 0, 1.30)), ('fx_bloomB', V(0, 0, 1.38))):
+    anchor(n_, p_)
+tilt = lambda g: g.aim((0, 0, 0), (0, .53, .85), (0, -.85, .53))
+m.add(tilt(star(1.7, .26, 4, 45, '#ffffff', GLOW)).move(*(TG + V(0, .1, 1.45))), 'fx_star'); m.add(tilt(star(1.15, .26, 4, 0, '#ffffff', LEAFG)).move(*(TG + V(0, .12, 1.47))), 'fx_star')
+m.add(hoop(1.45, .24, LEAFG, '#f6ffd0', 1, 72).move(*(TG + V(0, 0, .04))), 'fx_wave1'); m.add(hoop(2.0, .10, GLOW, WHITE_, .95, 80).move(*(TG + V(0, 0, .05))), 'fx_wave2')
+m.add(hoop(1.05, .17, LEAFG, '#f6ffd0', 1, 64).move(*(FIST + V(0, 0, .04))), 'fx_wave3'); curls('fx_slam', FIST + V(0, 0, .04), .80, 8, DUST, .17, .55, .6, .9, '#f0e2b8')
+for nm, c_, n, el, L_, W_, cc in (('fx_bloomA', V(0, 0, 1.30), 9, 14, 1.30, .78, ((0, '#c22a70'), (.4, '#f76ba6'), (1, '#ffc9e0'))), ('fx_bloomB', V(0, 0, 1.38), 7, 44, .98, .62, ((0, '#f25c9c'), (.5, '#ff9cc8'), (1, '#ffe2ef')))):
+    for j in range(n):                                                      # the great blossom that opens where the roots have closed
+        a = 2 * np.pi * (j + (.5 if nm[-1] == 'B' else 0)) / n
+        d = V(math.cos(a) * math.cos(rad(el)), math.sin(a) * math.cos(rad(el)), math.sin(rad(el)))
+        nr = V(-math.cos(a) * math.sin(rad(el)), -math.sin(a) * math.sin(rad(el)), math.cos(rad(el)))
+        t = np.linspace(0, 1, 8); w = W_ / 2 * np.sin(np.pi * np.clip(.10 + .80 * t, 0, 1)) ** .7
+        u = np.linspace(0, 2 * np.pi, 10, endpoint=False)
+        s_ = np.cross(d, nr)
+        rows = [c_ + d * L_ * k + nr * (.30 * L_ * k ** 2) + np.outer(np.cos(u) * w[i], s_) + np.outer(.16 * w[i] * np.cos(u) ** 2 * 1.6 + np.sin(u) * .016, nr) for i, k in enumerate(t)]
+        g = _kit_stitch(rows)
+        tt_ = np.concatenate([np.repeat(t, 10), [0, 1]]); uu = np.concatenate([np.tile(np.cos(u), 8), [0, 0]])
+        g.col[:, :3] = ramp(tt_, *cc); g.tint('#ff9cc4', smoothstep(np.abs(((uu * 2.2) % 1) - .5), .16, .06) * smoothstep(tt_, .85, .2) * .5)
+        m.add(g.use('cloth').surface('smooth'), nm)
+H_ = Heap()
+for j in range(22):                                                         # its golden heart
+    a = 2 * np.pi * j / 22; e_ = .55 + .35 * (j % 3)
+    d = V(math.cos(a), math.sin(a), e_ * 1.6)
+    H_.put(*flake(V(0, 0, 1.44), d, V(-math.cos(a), -math.sin(a), 1), .34, .07, ((0, '#d98a14'), (.6, GOLD), (1, '#fff3b0')), -.2, 0, 2, .8, .7, .4))
+H_.done('fx_bloomB')
+rs = np.random.default_rng(3)
+for i in range(4):                                                          # petals and leaves that fly
+    H_ = Heap()
+    for j in range(7):
+        a = 2 * np.pi * (j + i / 4) / 7; q = rs.uniform(.75, 1.25)
+        c = P0_ + V(math.cos(a) * q, math.sin(a) * q, rs.uniform(-.15, .45))
+        H_.put(*flake(c, V(-math.sin(a), math.cos(a), rs.uniform(-.4, .6)), V(math.cos(a) * .5, math.sin(a) * .5, 1), .24, .14, ((0, PINK2), (.5, PINK), (1, '#ffffff')) if (i + j) % 2 else LEAFC[j % 4], .5, .3, 2, .5, .25, .3))
+    H_.done(f'fx_fly{i}')
+for j in range(7):                                                          # rays of light that break out of the blossom
+    a = 2 * np.pi * j / 7
+    d = V(math.cos(a) * .72, math.sin(a) * .72, 1.0)
+    m.add(ribbon([TG + V(0, 0, 1.45) + d * .15, TG + V(0, 0, 1.45) + d * .9, TG + V(0, 0, 1.45) + d * 1.9], .13, np.cross(d, V(0, 0, 1)), GLOW, WHITE_, .8, (1, .1), 5), 'fx_rays')
+for n_, R in (('fx_pulse0', .40), ('fx_pulse1', .55)):
+    m.add(hoop(R, .07, GLOW, WHITE_, .95, 56).rot(90, 0, 0).move(*P0_), n_)
+
+
+def root_fx(i, f0, f1, f2, f3, pos, face, height, lean, bendb, bendc, wide=1.0):
+    """One root: it comes up between f0 and f1, stands to f2, is gone at f3. face: where it leans to; lean, bendb, bendc: degrees, values or fn(f)."""
+    fn = lambda x: x if callable(x) else (lambda f: x)
+    le, bb, bc = fn(lean), fn(bendb), fn(bendc)
+    grow = lambda f: float(smoothstep(f, f0, f1) * (1 - smoothstep(f, f2, f3)))
+    over = lambda f: 1 + .10 * math.exp(-((f - f1) / 2.2) ** 2)
+    base_ = dict(start=f0 - .5, peak=f0 + 1, hold=f3 - 1.5, end=f3)
+    return [dict(bone=f'fx_root{i}a', **base_, loc=lambda f: tuple(V(*pos) + V(0, 0, -.35 * (1 - grow(f)))), rot=lambda f: (0, le(f), face), scale=lambda f: (wide * (.35 + .65 * grow(f)), height * max(grow(f), .03) * over(f), wide * (.35 + .65 * grow(f)))),
+            dict(bone=f'fx_root{i}b', **base_, rot=lambda f: (0, bb(f), 0)), dict(bone=f'fx_root{i}c', **base_, rot=lambda f: (0, bc(f), 0))]
+
+
+fx = []
+for i in range(NRT):                                                        # the cage: roots in a ring that lean out, then close over the rival
+    a = 360 * i / NRT + 22.5
+    p = TG + V(math.cos(rad(a)), math.sin(rad(a)), 0) * 1.22
+    d = (i * 3) % 4 * .8
+    shut = lambda f, d=d: float(smoothstep(f, 37 + d * .5, HITF))
+    fx += root_fx(i, 31 + d, 38 + d, 64 + d, 73 + d, p, a + 180, .92, lambda f, sh=shut: -16 + 22 * sh(f), lambda f, sh=shut: -14 + 44 * sh(f) - 12 * float(smoothstep(f, BLO, BLO + 6)), lambda f, sh=shut: -18 + 62 * sh(f) - 34 * float(smoothstep(f, BLO, BLO + 6)))
+for i in range(5):
+    f = SLAM + 1.7 * i
+    fx.append(dict(bone=f'fx_seam{i}', start=f - .5, peak=f + 1.5, hold=50 + i, end=58 + i))
+fx += [dict(bone='fx_wave3', start=SLAM - 1, peak=SLAM + 5, hold=SLAM + 6, end=SLAM + 13, scale=1.35), dict(bone='fx_slam', start=SLAM - 1, peak=SLAM + 5, hold=SLAM + 7, end=SLAM + 14, scale=1.2),
+       dict(bone='fx_wave1', start=HITF - 2, peak=HITF + 5, hold=HITF + 7, end=HITF + 15, scale=1.25), dict(bone='fx_wave2', start=BLO, peak=BLO + 8, hold=BLO + 10, end=BLO + 18, scale=1.2),
+       dict(bone='fx_star', start=HITF - 1, peak=HITF + 2, hold=HITF + 4, end=HITF + 10, scale=1.1), dict(bone='fx_rays', start=HITF, peak=BLO + 3, hold=BLO + 8, end=BLO + 16, rot=lambda f: (0, 0, 2.5 * f)),
+       dict(bone='fx_bloomA', loc=tuple(TG), start=BLO - 2, peak=BLO + 1, hold=66, end=73, rot=lambda f: (0, 0, 1.2 * (f - BLO)), scale=lambda f: (lambda o: (.18 + .82 * o, 1.35 - .35 * o, .18 + .82 * o))(1.06 * float(smoothstep(f, BLO - 1, BLO + 8)) - .06 * float(smoothstep(f, BLO + 8, BLO + 12)))),
+       dict(bone='fx_bloomB', loc=tuple(TG), start=BLO - 1, peak=BLO + 2, hold=65, end=72, rot=lambda f: (0, 0, -1.0 * (f - BLO)), scale=lambda f: (lambda o: (.22 + .78 * o, 1.30 - .30 * o, .22 + .78 * o))(float(smoothstep(f, BLO + 1, BLO + 10))))]
+for i in range(4):
+    f0 = BLO + 1 + i
+    fx.append(dict(bone=f'fx_fly{i}', start=f0, peak=f0 + 4, hold=f0 + 12, end=f0 + 22, loc=lambda f, f0=f0, i=i: tuple(TG + V(0, 0, 1.1 + .075 * (f - f0) - .0022 * (f - f0) ** 2 + .2 * i)), rot=lambda f, f0=f0, i=i: (0, 0, (9 if i % 2 else -8) * (f - f0)), scale=lambda f, f0=f0: .55 + .075 * (f - f0)))
+mo.clip('attack', L, K, fx=fx, hit=HITF)
+
+# ================================================================ defend: he lowers himself, his hands call, and the roots stand up as a wall with leaves
+K = Keys()
+DL, GA, GB = 74, 15, 52
+K.body(5, 0, .04, .04, -4, 0, 0, (-3, 0, 0), (-4, 0, 0), (2, 0, 0), (0, 0, 0)); K.hand(6, 'L', (1.30, -.62, .95), (-50, 0, 10)); K.hand(6, 'R', (-1.25, -.55, .95), (-30, 0, -4)); K.fingers(6, -14)
+for f, y, z, p_ in ((13, .10, -.20, 8), (26, .10, -.20, 8), (30, .26, -.24, 1), (39, .12, -.20, 8), (GB, .10, -.20, 8)):
+    K.body(f, 0, y, z, p_, 0, 0, (5, 0, 0), (5, 0, 0), (-6, 0, 0), (-3 if f != 30 else 6, 0, 0))
+for f in (13, 26, GB):
+    K.hand(f, 'L', (.98, -1.02, 1.86), (-118, 0, 6)); K.hand(f, 'R', (-.98, -.98, 1.66), (-112, 0, -6))
+K.hand(30, 'L', (1.00, -.84, 1.84), (-122, 0, 6)); K.hand(30, 'R', (-1.00, -.80, 1.64), (-116, 0, -6))
+K.fingers(13, -24, -30); K.fingers(GB, -22, -28); K.fingers(GB + 14, 0)
+K.crown(6, 3); K.crown(14, -5); K.crown(18, 1); K.crown(30, 6); K.crown(35, -3); K.crown(40, 0)
+for f, k in ((8, 1), (15, 1.3), (22, 1.05), (30, 1.4), (38, 1.1), (GB, 1.1), (GB + 8, 1)):
+    K.at(f, heart=dict(scale=k))
+K.eyes(8, 1); K.eyes(14, .6); K.eyes(28, .6); K.eyes(31, 1.3); K.eyes(38, .7); K.eyes(GB, .7); K.eyes(GB + 8, 1)
+for q in 'LR':
+    K.foot(6, q)
+K.body(GB + 12, 0, 0, .01); K.rest(GB + 13)
+mo.clip('defend', DL, K, guard=(GA, GB - 1))
+SH0, SH_ = V(0, 0, 1.45), V(0, -1.95, 1.45)
+anchor('fx_shieldA', SH0); anchor('fx_shieldB', SH0); anchor('fx_block', SH_ + V(0, -.45, 0)); anchor('fx_blockring', SH_ + V(0, -.42, 0))
+for nm, n, L_, W_, y, cc in (('fx_shieldA', 9, 1.18, .70, 0, ((0, '#1c6a2a'), (.5, '#3f9f3a'), (1, '#8fd658'))), ('fx_shieldB', 7, .80, .52, -.13, ((0, L1), (.5, '#76cc4c'), (1, '#dcf59a')))):
+    for j in range(n):                                                      # great leaves that lie over each other like the scales of a bud
+        a = 2 * np.pi * (j + (.5 if y else 0)) / n + math.pi / 2
+        d = V(math.cos(a), .10, math.sin(a)); nr = V(-math.cos(a) * .12, -1, -math.sin(a) * .12)
+        g = petal_(SH0 + V(0, y - .02 * (j % 2), 0), d, nr, L_, W_, cc)
+        d_, nr_, s_ = frame3(d, nr)
+        x_ = (g.v - SH0) @ s_ / (W_ / 2); k_ = np.clip((g.v - SH0) @ d_ / L_, 0, 1)
+        g.v += np.outer(.10 * k_ ** 2 * L_ - .10 * W_ * x_ ** 2, -nr_)
+        g.tint('#e9f8a8', np.maximum(smoothstep(np.abs(x_), .10, .03), .0))
+        m.add(g.use('bone').surface('smooth'), nm)
+H_ = Heap()
+blossom(H_, SH0 + V(0, -.30, 0), V(0, -1, .05), .30); blossom(H_, SH0 + V(0, -.34, 0), V(0, -1, .05), .19)
+H_.done('fx_shieldB')
+m.add(star(1.15, .19, 4, 45, '#ffffff', GLOW).move(*(SH_ + V(0, -.50, 0))), 'fx_block'); m.add(star(.8, .19, 4, 0, '#ffffff', LEAFG).move(*(SH_ + V(0, -.52, 0))), 'fx_block')
+m.add(hoop(1.05, .16, LEAFG, '#ffffff', 1, 64).rot(90, 0, 0).move(*(SH_ + V(0, -.48, 0))), 'fx_blockring')
+for nm, R, w, k in (('fx_guard1', 2.05, .13, 8), ('fx_guard2', 2.40, .07, 12)):
+    for j in range(k):
+        a = np.linspace(.10, 2 * math.pi / k - .10, 9) + 2 * math.pi * j / k
+        d = np.stack([np.cos(a), np.sin(a), 0 * a], 1)
+        P = np.stack([d * q for q in (R - w, R - w * .6, R - w * .3, R)]) + P0_
+        m.add(fxgeo(P.reshape(-1, 3), grid(P), [LEAFG] * 9 + ['#f6ffd0'] * 18 + [LEAFG] * 9, np.repeat([0, 1, 1, .5], 9)), nm)
+fx = []
+shove = lambda f: 9 * math.exp(-((f - 31) / 2.6) ** 2)
+for i in range(NRT):                                                        # the wall: a shallow arc, every second root leans the other way, so that they cross
+    u = (i - 3.5) / 3.5
+    p = V(u * 1.75, -1.62 + .42 * u * u, 0)
+    s_ = 1 if i % 2 else -1
+    d = 3.2 * abs(u)
+    fx += root_fx(i, 7 + d, 14 + d, GB + 1 + d * .6, GB + 11 + d * .6, p, 0 if s_ > 0 else 180, 1.10 - .16 * abs(u), lambda f, u=u: 21 + shove(f) * .4, lambda f: -4 + 1.5 * math.sin(f * .14), lambda f: -20 + 2.5 * math.sin(f * .14 + 1), 1.12)
+pu = lambda f: 1 + .08 * math.exp(-((f - 30) / 2.4) ** 2)
+fx += [dict(bone='fx_shieldA', loc=tuple(SH_ - SH0), start=11, peak=19, hold=GB - 1, end=GB + 7, scale=pu, rot=lambda f: (0, -50 * (1 - float(smoothstep(f, 11, 21))), 0)), dict(bone='fx_shieldB', loc=tuple(SH_ - SH0), start=14, peak=22, hold=GB - 3, end=GB + 5, scale=pu, rot=lambda f: (0, 60 * (1 - float(smoothstep(f, 14, 24))), 0)),
+       dict(bone='fx_guard1', start=9, peak=16, hold=GB - 3, end=GB + 4), dict(bone='fx_guard2', start=12, peak=20, hold=GB - 5, end=GB + 2), dict(bone='fx_block', start=27, peak=29, hold=31, end=36), dict(bone='fx_blockring', start=28, peak=34, hold=35, end=41, scale=1.35),
+       dict(bone='fx_fly0', start=28, peak=32, hold=38, end=50, loc=lambda f: tuple(V(0, -2.0, .9 + .03 * (f - 28))), rot=lambda f: (0, 0, 7 * (f - 28)), scale=lambda f: .7 + .05 * (f - 28))]
+mo.clip('defend', DL, K, fx=fx, guard=(GA, GB - 1))
+
+# ================================================================ summon: an old stump with folded crown; the heart beats twice, he stands up and the crown opens
+def joined(W0, L, n=16):
+    """An entrance ends in the first pose of idle: what trails on springs is led there over the last n frames."""
+    def fn(f, W):
+        out, a = {}, float(smoothstep(f, L - n, L))
+        if a > 0:
+            for b in [x for C in BEARD for x in C] + HANG:
+                p = m.bones[b][2]
+                q0, q1 = (Matrix((w[p][0].T @ w[b][0]).tolist()).to_quaternion() for w in (W, W0))
+                out[b] = (np.array(q0.slerp(q1, a).to_matrix()), np.zeros(3), 1.0)
+        return out
+    return fn
+
+
+K = Keys()
+SL, B1_, B2_, UPR = 66, 7, 15, 40
+for f in (0, B2_ + 2):
+    K.body(f, 0, .10, -.46, 17, 0, 0, (15, 0, 0), (17, 0, 0), (12, 0, 0), (20, 0, 0))
+    K.hand(f, 'L', (.74, -.98, .66), (-30, 0, -20)); K.hand(f, 'R', (-.70, -.94, .62), (-16, 0, 12))
+    K.crown(f, -24, -20, .80); K.eyes(f, .05); K.fingers(f, 24, 40)
+K.body(26, 0, .06, -.18, 8, 0, 0, (7, 0, 0), (8, 0, 0), (6, 0, 0), (8, 0, 0)); K.hand(26, 'L', (1.05, -.92, 1.10), (-50, 0, 0)); K.hand(26, 'R', (-1.05, -.86, 1.00), (-30, 0, 0)); K.crown(26, -16, -14, .90)
+K.eyes(24, .05); K.eyes(29, 1.4); K.eyes(UPR + 6, 1.3); K.eyes(58, 1)
+K.body(36, 0, .06, .05, -8, 0, 0, (-6, 0, 0), (-9, 0, 0), (0, 0, 0), (-6, 0, 0)); K.body(UPR + 8, 0, .06, .045, -8, 0, 0, (-6, 0, 0), (-9, 0, 0), (0, 0, 0), (-7, 0, 0)); K.body(58, 0, 0, -.01, 1)
+K.hand(37, 'L', (1.62, -.50, 2.36), (-128, 0, 24)); K.hand(37, 'R', (-1.62, -.46, 2.26), (-120, 0, -22)); K.hand(UPR + 8, 'L', (1.62, -.50, 2.38), (-130, 0, 24)); K.hand(UPR + 8, 'R', (-1.62, -.46, 2.28), (-122, 0, -22)); K.rest(61)
+K.fingers(38, -26, -34); K.fingers(UPR + 8, -24, -30); K.fingers(60, 0)
+K.crown(36, 12, 11, 1.04); K.crown(41, -3, -3, 1.0); K.crown(46, 3, 3, 1.0); K.crown(52, 0, 0, 1.0)
+for f, k in ((0, .7), (B1_ - 2, .7), (B1_ + 1, 1.35), (B1_ + 5, .8), (B2_ - 2, .8), (B2_ + 1, 1.5), (B2_ + 6, 1.0), (34, 1.0), (37, 1.45), (46, 1.05), (56, 1)):
+    K.at(f, heart=dict(scale=k))
+for b, h, y in zip(BIRDS, (.42, .50, .40), (1, -1, 1)):
+    K.at(0, **{b: dict(loc=(0, 0, 0), scale=.002)}); K.at(33, **{b: dict(loc=(.5 * y, -.2, h), rot=(18, 0, -160 * y), scale=.002)}); K.at(37, **{b: dict(loc=(.35 * y, -.25, h * 1.1), rot=(16, 0, -110 * y), scale=1.0)}); K.at(47, **{b: dict(loc=(-.12 * y, -.10, h * .7), rot=(14, 0, -40 * y), scale=1.0)}); K.at(55, **{b: dict(loc=(0, 0, 0), rot=(0, 0, 0), scale=1.0)})
+WS = mo.clip('summon', SL, K, settled=True)
+fx = []
+for i, (n_, f0) in enumerate((('fx_pulse0', B1_), ('fx_pulse1', B2_))):
+    h0 = at_(WS[f0], 'heart', V(0, -.36, 1.735))
+    fx.append(dict(bone=n_, start=f0 - .5, peak=f0 + 6, hold=f0 + 7, end=f0 + 12, loc=lambda f, f0=f0, h0=h0: tuple(h0 + V(0, -.045 * (f - f0), 0) - P0_), scale=lambda f, f0=f0: .6 + .30 * (f - f0)))
+for i in range(NRT):                                                        # roots uncoil from him to all sides and sink back
+    a = 360 * i / NRT + 22.5
+    p = V(math.cos(rad(a)), math.sin(rad(a)), 0) * 1.05
+    d = (i * 3) % 4 * .9
+    fx += root_fx(i, 17 + d, 28 + d, 40 + d, 54 + d, p, a, .62, lambda f: 26 + 20 * float(smoothstep(f, 20, 34)), lambda f: 34 - 60 * float(smoothstep(f, 22, 34)), lambda f: 70 - 130 * float(smoothstep(f, 24, 36)), .85)
+fx += [dict(bone='fx_guard1', start=B2_ + 1, peak=B2_ + 9, hold=30, end=38), dict(bone='fx_guard2', start=33, peak=40, hold=43, end=50, scale=1.1), dict(bone='fx_slam', start=30, peak=36, hold=38, end=46, loc=tuple(-FIST), scale=1.9)]
+for i in range(4):
+    f0 = 35 + 1.5 * i
+    fx.append(dict(bone=f'fx_fly{i}', start=f0, peak=f0 + 4, hold=f0 + 10, end=f0 + 19, loc=lambda f, f0=f0, i=i: tuple(V(0, .1, 3.25 + .05 * (f - f0) - .0028 * (f - f0) ** 2 - .45 * i)), rot=lambda f, f0=f0, i=i: (0, 0, (8 if i % 2 else -7) * (f - f0)), scale=lambda f, f0=f0: .8 + .06 * (f - f0)))
+mo.clip('summon', SL, K, settled=True, fx=fx, after=joined(IDLE[0], SL))
+
+mo.again()
 
 if __name__ == '__main__':
-    m.count()
-    m.finish(ao=.35, card=dict(clip='attack', frame=20, yaw=24, pitch=13, zoom=1.06, shift=(0, -.015)))
+    tot = {}
+    for g in m.parts:
+        k = f"{g.mat.split(':')[0]} {(list(g.w[1])[0])[:6]}"
+        tot[k] = tot.get(k, 0) + sum(len(q) - 2 for q in g.f)
+    print('claw', sorted(tot.items(), key=lambda q: -q[1])[:16])
+    print('claw largest parts', sorted(((sum(len(q) - 2 for q in g.f), g.mat) for g in m.parts), reverse=True)[:10])
+    m.finish(soft=1, ao=.28, ao_dist=.35, ao_tint='#1d3a2a', card=dict(clip='idle', frame=0, yaw=16, pitch=-4, zoom=1.14, shift=(0, .0)))

@@ -10,10 +10,10 @@ const VERB = { summon: 'Summon', rise: 'Revive', set: 'Set', spell: 'Spell', sna
 export function createLog(ctx) {
   let rows = [];
   const who = (p) => (p === ctx.me ? 'You' : ctx.foe()), name = (p, c) => (!c ? 'a hidden card' : c.slug ? ctx.d.cards[c.slug]?.name ?? c.slug : ctx.spellName(c.kind, p));
-  const row = (r) => { rows.push({ out: [], ...r }); if (rows.length > MOST) rows.splice(0, rows.length - MOST); };
+  const row = (r) => { rows.push({ out: [], ...r }); if (rows.length > MOST) rows.splice(0, rows.length - MOST); return rows.at(-1); };
 
   function note(events) {
-    let given = [], open = false; // results without a move of their own (an effect at the start of a turn) join the line before
+    let given = [], open = false, fight = null; // results without a move of their own (an effect at the start of a turn) join the line before
     for (const e of events) {
       const mine = e.p === ctx.me, secret = e.hidden && !mine;
       if (e.e === 'destroy' && ['tribute', 'fuse'].includes(e.why)) { given.push({ k: 'flame', p: e.p, c: { slug: e.slug }, ...(e.why === 'fuse' ? { fuse: true } : {}) }); continue; } // named with the monster it was given up for
@@ -24,14 +24,14 @@ export function createLog(ctx) {
         else if (e.e === 'position') { const m = ctx.d.side[e.p].field[e.z]; row({ t: 'position', p: e.p, a: m && !(m.hidden && !mine) ? { slug: m.slug } : null, pos: e.pos }); }
         else if (e.e === 'set') { const c = ctx.d.side[e.p].back[e.z]; row({ t: 'set', p: e.p, a: mine && c ? { kind: c.kind } : null }); }
         else if (e.e === 'spell' || e.e === 'snare') row({ t: e.e, p: e.p, a: { kind: e.kind } });
-        else if (e.e === 'battle') row({ t: 'battle', p: e.p, a: { slug: e.slug }, b: e.direct ? null : { slug: e.foe }, direct: !!e.direct, atk: e.atk, against: e.against, pos: e.pos });
+        else if (e.e === 'battle') fight = row({ t: 'battle', p: e.p, a: { slug: e.slug }, b: e.direct ? null : { slug: e.foe }, direct: !!e.direct, atk: e.atk, against: e.against, pos: e.pos });
         else if (e.e === 'effect') row({ t: 'effect', p: e.p, a: { slug: e.slug } });
         else if (e.e === 'style') row({ t: 'style', p: e.p, a: { kind: e.kind ?? 'way' } });
         else row({ t: 'win', p: e.p, why: e.why });
         continue;
       }
       if (!open && !rows.length) row({ t: 'turn', p: ctx.d.player, n: ctx.d.turn });
-      const last = rows.at(-1).out;
+      const last = (e.blow && fight ? fight : rows.at(-1)).out; // what a blow costs stands with the blow, also when an effect came in between
       if (e.e === 'life') last.push({ k: 'life', p: e.p, n: e.by });
       else if (e.e === 'destroy') last.push({ k: e.why === 'return' ? 'swap' : 'skull', p: e.p, c: secret ? null : { slug: e.slug } }); // a face-down monster that goes back to the hand or the deck was never seen
       else if (e.e === 'boost') last.push({ k: 'atk', p: e.p, n: e.by });

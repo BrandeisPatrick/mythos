@@ -92,12 +92,14 @@
 .card:is(.foil,.ace,.own) i::before{content:"";position:absolute;inset:0;z-index:1;opacity:calc(.06 + var(--tilt,0)*.5);mix-blend-mode:color-dodge;background:repeating-linear-gradient(115deg,#ff6b8a 0,#ffd86b 9%,#7dffa8 18%,#5cc8ff 27%,#b184ff 36%,#ff6b8a 45%) calc(50% + var(--px,0)*130%) calc(50% + var(--py,0)*130%)/300% 300%}
 .card:is(.ace,.own)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#0000 40%,#ffffff73 48%,#ffffff26 53%,#0000 60%) 120% 0/260% 100% no-repeat;animation:foil 7s infinite}
 @keyframes foil{0%,60%{background-position:120% 0}100%{background-position:-60% 0}}
+/* the blur behind the words needs a card of its own to look at */
+.card{isolation:isolate}
 @container card (max-width:130px){
   .card b,.card .full,.card i::before{display:none!important}
   .card:not(.ace,.spell) i{left:6%;right:6%;top:4.2%;bottom:17%}.card.spell i{height:77%}.card i::after{display:none}
   .card .num{left:3.500%;top:2.600%;width:27%;font-size:calc(var(--w)*.18)}.card.ace .num{left:7%;top:5%;width:23%}
   .card .nums{left:3.5%;right:3.5%;bottom:2.6%;height:16.500%;font-size:calc(var(--w)*.202);letter-spacing:-.01em}.card .nums em::before{display:none}.card .nums em+em{color:#4a5070;font-weight:500}.card .nums em+em.up{color:#0b6b3c}
   .card .brief{display:flex;flex-wrap:nowrap;left:3.5%;right:3.5%;bottom:2.6%;height:16.500%;padding:0;font-size:calc(var(--w)*.19)}.card .brief .w{white-space:nowrap;letter-spacing:-.025em}
-  .card.able .brief{bottom:20.5%;height:13%;left:6%;right:6%;font-size:calc(var(--w)*.166);gap:0 .13em;letter-spacing:-.02em}
+  .card .brief:has(.w+.s){font-size:calc(var(--w)*.164);gap:0 .2em}.card.able .brief{bottom:20.5%;height:13%;left:6%;right:6%;font-size:calc(var(--w)*.166);gap:0 .13em;letter-spacing:-.02em}.card.able .brief:has(.w+.s){font-size:calc(var(--w)*.155);gap:0 .16em}
 }
 @media(prefers-reduced-motion:reduce){.card:is(.ace,.own)::after{animation:none}}
