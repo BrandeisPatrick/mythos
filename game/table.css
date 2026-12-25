@@ -54,6 +54,10 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #mat .atk em:first-child::before,#mat .def em:last-child::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}#mat .def em:last-child::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
 #mat .atk .up:first-child,#mat .def .up:last-child{color:#7fe0a6}#mat .atk .down:first-child,#mat .def .down:last-child{color:#ff9b90}
 #mat .nums.def{color:var(--ink);background:var(--paper)}#mat .veiled .nums{opacity:.85}#mat .rest .nums{background:var(--dim);color:var(--paper)}#mat .def:not(.rest *) .up:last-child{color:#0b7a45}#mat .def:not(.rest *) .down:last-child{color:#b3261e}#mat .faint .nums{opacity:0}
+/* a wound spring: three parts of a dial, golden as they fill, bright when it is full */
+#mat .dial{flex:none;width:1.12em;height:1.12em;--on:#ffcf7a;--off:#ffffff47;background:conic-gradient(var(--on) calc(var(--k)*120deg),var(--off) 0);-webkit-mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg),radial-gradient(#0000 27%,#000 31%);-webkit-mask-composite:source-in;mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg) intersect,radial-gradient(#0000 27%,#000 31%);border-radius:50%}
+#mat .nums.def .dial{--on:#b8640c;--off:#0003}#mat .dial.full{--on:#fff1c4}#mat .nums.def .dial.full{--on:#d9480f}#mat .nums:has(>.dial.full){box-shadow:0 0 0 2px #ffcf7a}
+#mat .tick .dial{animation:tick .36s var(--ease,ease-out)}@keyframes tick{from{rotate:-120deg;scale:1.7}}
 #mat .bound .atk em:first-child::before{background:#ffb1a8;-webkit-mask-image:var(--i-lock);mask-image:var(--i-lock)}/* no attack this turn: a lock in the place of the sword */
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #fff;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff2e}}#mat .set::before{box-shadow:none}
