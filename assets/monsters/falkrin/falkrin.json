@@ -1,0 +1,57 @@
+{
+  "slug": "falkrin",
+  "name": "Falkrin, Drone Falconer",
+  "attribute": "WIND",
+  "type": "Machine Warrior",
+  "deck": "Tech",
+  "role": "small",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "range": "ranged",
+  "accent": "#a792ff",
+  "lore": "It has thrown the same bird from the same arm for a thousand years, and the bird has always come back. What it was sent for has not.",
+  "model": "falkrin.glb",
+  "art": "falkrin_art.png",
+  "tris": 111835,
+  "bones": 103,
+  "size": [
+    1.07,
+    1.07,
+    2.01
+  ],
+  "min": [
+    -0.52,
+    -0.4,
+    0.0
+  ],
+  "max": [
+    0.56,
+    0.67,
+    2.01
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
