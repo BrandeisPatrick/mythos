@@ -27,7 +27,7 @@ Heavy, slow power: every blow takes its time and lands with its whole weight.
 | small | **Skaldvegg**, the Wall that Sleeps | 3 | 1000 / 2100 | a walrus | nine round shields that overlap | wall |
 | small | **Hrafnor**, Messenger of the Black Fell | 4 | 1800 / 1200 | a raven whose feathers are sword blades | two wings of steel with light in the fullers | dives |
 | small | **Ambolt**, Smith below the Mountain | 4 | 1700 / 1800 | a dwarf | the sign on the anvil on his back, a hammer still hot | one heavy blow |
-| medium | **Steinbjorn**, Bearer of the Old Ring | 5 | 2000 / 2400 | a great bear, whole, nothing on him | high hump, claws as long as a hand; the ring is a pale band in the coat | rises and falls |
+| medium | **Steinbjorn**, the Ring that Opens | 5 | 2000 / 2400 | seven standing stones on one iron ring, a shell round a cold light | the light in the open shell, glowing runes | shuts like a wall, flies open and the light strikes |
 | medium | **Vargrim**, Breaker of the Ninth Chain | 6 | 2500 / 1600 | a wolf | iron band on the spine, a great ruff | leaps and bites |
 | medium | **Himmelhorn**, Who Carries the Winter Sky | 6 | 2400 / 1800 | a stag | curtains of northern light between the tines | light from afar |
 | boss | **Drakhavn**, the Ship that Woke | 8 | 3100 / 2500 | a dragon that is a longship | the hull full of northern light, two striped sails | the clear boss |
@@ -37,7 +37,7 @@ In reserve, finished in the same style: Skvaldur (squirrel, 3), Skjalda (shield 
 
 ## Notes
 
-- **The owner's rule (25 December): be one thing, completely.** The second half of the rule came later: one danger of its own as well. So Attefax is now a storm with eight legs (`gait()` and `run()` in his script turn them like a wheel, `RUN` sets pace, flare and tilt for each clip); Steinbjorn waits for the owner's choice between new drafts (`draft3/`). The other eight are liked as they are and stay. Fur of the bear: `pelt()` in his script (pointed tufts in two sizes and fine hair, on matt ground).
+- **The owner's rule (25 December): be one thing, completely.** The second half of the rule came later: one danger of its own as well. So Attefax is now a storm with eight legs (`gait()` and `run()` in his script turn them like a wheel, `RUN` sets pace, flare and tilt for each clip); Steinbjorn is no bear any more but the old ring itself (draft D): each stone turns on its own hinge, its rune is a part of its own; `RUN['open']` and `RUN['rune']` in his script say how far and which, for each clip. The other eight are liked as they are and stay. Fur of the bear: `pelt()` in his script (pointed tufts in two sizes and fine hair, on matt ground).
 
 - Fur rows are one piece each: `locks()` melts neighbours together and leaves the tips free. Bodies carry `tile('fur')`, locks `tile('hair')`, oak `bark`; painted iron stays plain.
 - `dens(part, k)` gives a part k times as many texture pixels a metre. The kit has no such step, so `norse.py` writes it into a copy of `Monster._textures`; if forge.py changes there, all parts simply get the same share again.
