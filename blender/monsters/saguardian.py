@@ -93,7 +93,7 @@ for i in range(8):
     b = fxbone(m, f'fx_sp{i}', p); thorn(m, p - UP * .1, unit(d * .75 + UP), 1.0 + .25 * (i % 2), .11, b, bend=tuple(UP * .12)); SP.append(b)
 
 # ---- moves. The chain is solved for every picture: a guide curve, then links of fixed length between the claw and the globe.
-def solve(c1, c2, to, spin=0.):
+def solve(c1, c2, to, spin=0., claw=(0, 0, 0)):
     X = even([B0, c1, c2, to], LEN); to = A_(*to)
     if np.linalg.norm(to - B0) > sum(LEN) * .985:
         to = B0 + unit(to - B0) * sum(LEN) * .985
@@ -102,7 +102,7 @@ def solve(c1, c2, to, spin=0.):
         for i in range(len(X) - 2, -1, -1): X[i] = X[i + 1] + unit(X[i] - X[i + 1]) * LEN[i]
         X[0] = B0
         for i in range(1, len(X)): X[i] = X[i - 1] + unit(X[i] - X[i - 1]) * LEN[i - 1]
-    out, D0 = {}, Quaternion()
+    out, D0 = {}, quat(claw)                                                    # the claw may lean, the globe still goes where it should
     for i, b in enumerate([*CH, 'ball']):
         Q = V(J[i + 1] - J[i]).rotation_difference(V(X[i + 1] - X[i])) if i < NL else V(BO - J[NL]).rotation_difference(V(X[-1] - X[-2]))
         out[b] = deg(D0.inverted() @ Q); D0 = Q
@@ -116,7 +116,7 @@ def swing(keys, L, loop=False):
 
     def live(p, f):
         v = [pchip(f_, tab[:, i], f % L if loop else min(max(f, 0), L)) for i in range(10)]
-        p.update(solve(v[:3], v[3:6], v[6:9], v[9]))
+        p.update(solve(v[:3], v[3:6], v[6:9], v[9], p.get('claw', (0, 0, 0))))
     return live
 
 
@@ -130,14 +130,14 @@ K = {}
 show(K, 'fx_ring', (HIT - 1, .2), (HIT + 7, 1.0), (HIT + 16, 1.35), (HIT + 21, .02))
 for i, b in enumerate(SP):
     show(K, b, (HIT, (.6, .05, .6)), (HIT + 5 + i % 2, (1.05, 1.1, 1.05)), (HIT + 10, 1.0), (HIT + 26, 1.0), (HIT + 34, (.5, .05, .5), (0, 0, -.1)))
-A.play('attack', 88, {8: {'claw': (-8, 0, 0)}, 26: {'claw': (10, 0, 0)}, HIT: {'claw': (14, 0, 0), '*ball': (1.10, .84, 1.10)} | thorns(1.15), 38: {'claw': (12, 0, 0)}, 56: {'claw': (8, 0, 0)}, 88: {}}, hit=HIT, fxkeys=K, step=2,
-       live=swing({11: ((-2.1, .9, 1.4), (-1.9, 1.9, 2.8), (-.3, 2.0, 2.5), -60), 18: ((-1.9, .8, 1.8), (-1.6, 1.3, 3.6), (-.3, .6, 4.1), -20), 25: ((-1.8, .5, 1.9), (-1.2, -.5, 3.9), (-.1, -1.9, 3.7), 60), HIT: ((-1.7, -.1, 1.9), (-1.0, -1.7, 3.0), (0, -3.10, 1.0), 120),
-                   37: ((-1.7, -.1, 1.6), (-1.0, -1.8, 2.2), (0, -3.05, 1.10), 124), 42: ((-1.7, -.1, 1.4), (-1.0, -1.8, 1.7), (0, -3.05, .98), 124), 52: ((-1.7, 0, 1.3), (-1.0, -1.6, 1.7), (.05, -2.85, .95), 110), 68: ((-2.0, .3, 1.7), (-1.2, -.4, 2.9), (.7, -1.7, 2.3), 40)}, 88))
+A.play('attack', 88, {8: {'claw': (-3, 0, 0)}, 26: {'claw': (3, 0, 0)}, HIT: {'claw': (4, 0, 0), '*ball': (1.10, .84, 1.10)} | thorns(1.0), 38: {'claw': (4, 0, 0)}, 56: {'claw': (3, 0, 0)}, 88: {}}, hit=HIT, fxkeys=K, step=2,
+       live=swing({11: ((-2.1, .9, 1.4), (-1.9, 1.9, 2.8), (-.3, 2.0, 2.5), -60), 18: ((-1.9, .8, 1.8), (-1.6, 1.3, 3.6), (-.3, .6, 4.1), -20), 25: ((-1.8, .5, 1.9), (-1.2, -.5, 3.9), (-.1, -1.9, 3.7), 60), HIT: ((-1.7, -.1, 1.9), (-1.0, -1.7, 3.0), (0, -3.10, 1.62), 120),
+                   37: ((-1.7, -.1, 1.6), (-1.0, -1.8, 2.2), (0, -3.05, 1.84), 124), 42: ((-1.7, -.1, 1.4), (-1.0, -1.8, 1.7), (0, -3.05, 1.47), 124), 52: ((-1.7, 0, 1.3), (-1.0, -1.6, 1.7), (.05, -2.85, 1.55), 110), 68: ((-2.0, .3, 1.7), (-1.2, -.4, 2.9), (.7, -1.7, 2.3), 40)}, 88))
 K = {}
 show(K, 'fx_guard', (8, .4), (17, 1.0), (32, .94), (52, 1.0), (60, .02))
 G1, G2 = (-2.5, -.6, 1.5), (-1.3, -2.1, 2.6)
-A.play('defend', 72, {13: thorns(1.28), 53: thorns(1.28), 72: {}}, guard=(13, 53), fxkeys=K, step=2,
-       live=swing({13: (G1, G2, (.10, -.80, 1.42), 90), 22: (G1, G2, (.10, -.66, 1.40), 150), 40: (G1, G2, (.12, -.72, 1.46), 300), 53: (G1, G2, (.10, -.76, 1.42), 400), 72: (*REST[:3], 360)}, 72))
+A.play('defend', 72, {13: thorns(1.20), 53: thorns(1.20), 72: {}}, guard=(13, 53), fxkeys=K, step=2,
+       live=swing({13: (G1, G2, (.10, -.80, 1.80), 90), 22: (G1, G2, (.10, -.66, 1.78), 150), 40: (G1, G2, (.12, -.72, 1.84), 300), 53: (G1, G2, (.10, -.76, 1.80), 400), 72: (*REST[:3], 360)}, 72))
 K = {}
 show(K, 'fx_guard', (16, .3), (26, 1.0), (36, 1.2), (42, .02))
 A.play('summon', 80, {0: {'*claw': (.05, .05, .05)}, 10: {'*claw': (1.05, 1.05, 1.05)}, 14: {'*claw': (1, 1, 1)}, 80: {}}, fxkeys=K, step=2,
