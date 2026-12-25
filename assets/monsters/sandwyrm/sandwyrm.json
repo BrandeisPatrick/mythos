@@ -1,6 +1,6 @@
 {
   "slug": "sandwyrm",
-  "name": "Sandwyrm, the Crackling Coil",
+  "name": "Sandwyrm, the Molten Snare",
   "deck": "Kitchen",
   "role": "recipe",
   "needs": [
@@ -13,31 +13,31 @@
   "level": 7,
   "atk": 2800,
   "defense": 2200,
-  "accent": "#ff6a4d",
+  "accent": "#ff8a1e",
   "range": "ranged",
-  "lore": "You hear it before you see it: the crust breaks at every turn. The chilli you only notice when it is too late to be polite.",
+  "lore": "It lies open like a gift, and nobody has ever reached for the cheese twice.",
   "model": "sandwyrm.glb",
   "art": "sandwyrm_art.png",
-  "tris": 58560,
-  "bones": 50,
+  "tris": 38680,
+  "bones": 11,
   "size": [
-    5.4,
-    4.33,
-    4.05
+    5.04,
+    5.23,
+    5.37
   ],
   "min": [
-    -2.44,
-    -2.13,
-    -0.0
+    -2.53,
+    -2.62,
+    0.12
   ],
   "max": [
-    2.96,
-    2.2,
-    4.05
+    2.51,
+    2.62,
+    5.49
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
