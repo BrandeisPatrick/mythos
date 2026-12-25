@@ -93,11 +93,11 @@ loafric 2 700 1700
 tomatoad 2 1200 1200
 emmentail 3 1300 1300
 porkullis 4 1800 1000
-mantamelt 5 2200 1700
-bunkertoise 5 2000 2800
-submoray 6 2600 2000
-sandwyrm 7 2800 2200
-clubossus 8 3300 2800
+mantamelt 5 2000 1600
+bunkertoise 5 1900 2400
+submoray 6 2300 1900
+sandwyrm 7 2500 2100
+clubossus 8 3000 2700
 khepsol 3 1500 2000
 selkarth 4 1700 1500
 akridos 4 1800 1200
