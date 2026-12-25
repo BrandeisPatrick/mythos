@@ -3,7 +3,7 @@
 // Before the bar stands the short form for small cards. The full sentence stays beside the enlarged card.
 import { effectSign, effectText } from '../game/effects.js';
 const SAY = {
-  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy one"! "You" heart-#', mend: 'heart+# | heart+# "Draw 1"', burn: '"Rival"! heart-#!',
+  field: 'atk+# | atk+# def+#', equip: 'atk+# | atk+# "to one monster"', smite: '"Destroy"! | "Destroy one"! "You" heart-#', mend: '"Draw 1" heart+# | heart+# "Draw 1"', burn: '"Rival"! heart-#!',
   draw: '"Draw #"', revive: '"Revive" | "Revive your strongest"', hush: '"No attack"! | "Rival cannot attack"!', gale: '"Clear row"! | "Clear the back row"!', mirror: '"Destroy"! | "On attack: destroy"', pit: '"Destroy"! | "On summon: destroy" atk#+!',
   deny: '"Stop"! | "Stops a card"! "−1 card"', dusk: '"Face-down" | "One turns face-down"', bolt: '"Clear one"! | "Destroy one back card"!',
 };
@@ -29,7 +29,7 @@ const node = (tag, cls, text) => { const e = document.createElement(tag); if (cl
 
 // The same as plain pieces, for painting them on the cards of the 3D table: [{ word | sign, text, them }].
 const cutUp = (line, n) => [...line.matchAll(TOKEN)].map(([, words, sign, tail, mark]) => ({ sign, text: (words ?? tail).replace('#', n).replace(/-(?=\d)/, '−'), them: !!mark }));
-export const pieces = (s, deck) => cutUp(lineOf(s, deck).split('|')[0], s.n), monsterPieces = (slug) => { const f = effectSign(slug); return f ? cutUp(f.line, f.n) : []; };
+export const pieces = (s, deck) => cutUp(lineOf(s, deck).split('|')[0], s.n), monsterPieces = (slug) => { const f = effectSign(slug); return f ? cutUp(f.line.split('|')[0], f.n) : []; };
 const TOKEN = /(?:"([^"]+)"|([a-z]+)([^\s!]*))(!?)/g, lineOf = (s, deck) => s.kind === 'way' ? WAY[deck] : s.kind === 'sign' ? SIGN[deck] : s.kind === 'make' ? MAKE[deck] : SAY[s.kind];
 
 // A row of them. say: the sentence it stands for.
@@ -52,7 +52,7 @@ export function spellSigns(s, deck, brief) {
 // What a single monster can do: { full } with its moment or its price in front, { brief } without. null: it simply fights.
 export function monsterSigns(slug, brief) {
   const f = effectSign(slug); if (!f) return null;
-  const row = signs(f.line, f.n, brief ? '' : effectText(slug)), when = node('span', 'when', f.moment); if (f.cost) when.append(...signs(f.cost, f.pay).children);
+  const [a, b] = f.line.split('|'), row = signs(brief ? a : b ?? a, f.n, brief ? '' : effectText(slug)), when = node('span', 'when', f.moment); if (f.cost) when.append(...signs(f.cost, f.pay).children);
   if (!brief && (f.moment || f.cost)) row.prepend(when); return row;
 }
 export const waySigns = (deck, style) => signs(WAY[deck].split('|').at(-1), style.n, style.text);
