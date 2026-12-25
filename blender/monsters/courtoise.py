@@ -1,11 +1,11 @@
-"""Courtoise, Keeper of the Paint: a basketball hoop built as the gate of a fortress. Two towers, between them a board of night blue glass that runs in rails like a portcullis,
+"""Courtoise, Keeper of the Paint: a basketball hoop built as the gate of a fortress. Two towers, between them a board of orange glass that runs in rails like a portcullis,
 the great ring with a net of golden chain, and before it the painted parquet it keeps. Its boast: the gate comes down, and nothing passes the paint."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from sports_things import *
 
-c = Thing('courtoise', 'Courtoise, Keeper of the Paint', H=3.7, role='medium', attribute='EARTH', level=5, atk=1800, defense=2600, accent='#ffd27a', range='ranged',
+c = Thing('courtoise', 'Courtoise, Keeper of the Paint', H=3.7, role='medium', attribute='EARTH', level=5, atk=1800, defense=2600, accent='#f47b20', range='ranged',
           lore='Kings were turned away at this gate, and so were three champions of the league. It opens only for a ball that comes from very far, and then it sends one back.')
 c.bone('body', (0, 0, .30), (0, 0, .7), 'root')
 TX, TY = 1.42, .42                                                           # the towers
@@ -23,9 +23,9 @@ def parquet(t):
     t.shade(.5, np.maximum(t.soft(.0035 - np.abs((x / .105) % 1 - .5 + .5 - 1 * ((x / .105) % 1 > .5)) * .105), t.soft(.0035 - np.abs((v % 1) - 1 * ((v % 1) > .5)) * .62)), '#3a1a10')
     r = np.hypot(x, y + .62)
     lane = np.maximum(t.soft(.62 - np.abs(x)) * (y > -.62), t.soft(.62 - r))
-    navy(t, lane * .94)
+    ivory(t, lane * .94)
     L = np.maximum(t.soft(.016 - np.abs(np.abs(x) - .62)) * (y > -.62), np.maximum(t.soft(.016 - np.abs(r - .62)) * (y < -.60), t.soft(.016 - np.abs(y + .62)) * (np.abs(x) < .62)))
-    ivory(t, L)
+    lacquer(t, L)
     a = np.arctan2(x, -(y + .62))
     s = np.abs((a / (2 * np.pi) * 8) % 1 - .5) * 2
     gold(t, t.soft(.07 + .24 * np.clip(s - .5, 0, .5) * 2 - r), .002)
@@ -33,7 +33,7 @@ def parquet(t):
 
 
 def step(t):
-    navy(t)
+    lacquer(t)
     gold(t, np.maximum(t.band(t.wz, .055, .035), t.band(t.wz, .175, .022)))
     shine(t, .85)
 
@@ -62,7 +62,7 @@ def tower(t):
     win = side * (~x) * t.soft(.055 - np.abs(u)) * t.soft(.26 - np.abs(t.wz - 1.55) - np.abs(u) * 1.2)     # one tall slit of light
     gold(t, side * (~x) * t.soft(.080 - np.abs(u)) * t.soft(.31 - np.abs(t.wz - 1.55) - np.abs(u) * 1.2))
     t.paint(t.ramp(t.wz, [(1.3, '#fff0b0'), (1.8, '#ffa838')]), win)
-    navy(t, t.soft(.52 - t.wz) + t.band(t.wz, 2.80, .20) * 1.)
+    lacquer(t, t.soft(.52 - t.wz) + t.band(t.wz, 2.80, .20) * 1.)
     gold(t, np.maximum.reduce([t.band(t.wz, z, .035) for z in (.30, .53, 2.68, 2.92)]))
     e = t.soft(.062 - np.abs(((u / .19) % 1) - .5) * .19 - np.abs(t.wz - 2.80) * .8) * side
     gold(t, e)
@@ -73,8 +73,8 @@ def roof(t):
     x = np.abs(t.n[:, 0]) > np.abs(t.n[:, 1])
     u = np.where(x, t.wy - TY, np.abs(t.wx) - TX)
     h, rim, k = t.scales(u, t.wz, .11, 1.0)
-    t.paint(t.ramp(t.wz + h * .2, [(3.1, NV_LO), (3.5, NV), (4.0, NV_HI)]))
-    t.shade(.25, k).shade(.65, rim, '#05070f').raise_(.012, h)
+    t.paint(t.ramp(t.wz + h * .2, [(3.1, LQ_LO), (3.5, LQ), (4.0, LQ_HI)]))
+    t.shade(.25, k).shade(.65, rim, '#3a0e06').raise_(.012, h)
     gold(t, t.soft(3.17 - t.wz))
     gold(t, t.soft(t.wz - 4.05))
     light(t, .95, '#4a1020', .6, .05)
@@ -88,7 +88,7 @@ for x in (1, -1):
     put(c, tube([(x * 1.13, TY, .24), (x * 1.13, TY, 2.88)], [(.055, .075)] * 2, 4, 1, cap='flat', section=[(1, 1), (-1, 1), (-1, -1), (1, -1)], sharp=30), solid(iron), 'body', 'metal')   # the rail of the gate
 
 # the bridge between them, and the wheels that carry the gate
-put(c, firm(block((2.36, .34, .30), 1., .03, 2)).move(0, TY + .02, 3.02), lambda t: (navy(t), gold(t, np.maximum(t.band(t.wz, 2.895, .03), t.band(t.wz, 3.145, .03))), gold(t, t.soft(.075 - np.abs(((t.wx / .30) % 1) - .5) * .30 - np.abs(t.wz - 3.02) * .9)), shine(t, .9)), 'body', 'metal')
+put(c, firm(block((2.36, .34, .30), 1., .03, 2)).move(0, TY + .02, 3.02), lambda t: (lacquer(t), gold(t, np.maximum(t.band(t.wz, 2.895, .03), t.band(t.wz, 3.145, .03))), gold(t, t.soft(.075 - np.abs(((t.wx / .30) % 1) - .5) * .30 - np.abs(t.wz - 3.02) * .9)), shine(t, .9)), 'body', 'metal')
 MER = [firm(block((.20, .30, .20), .92, .025, 1), 1).move(q * .39, TY + .02, 3.26) for q in (-2, -1, 1, 2)]
 put(c, join(MER), lambda t: (ivory(t), gold(t, t.soft(t.wz - 3.32)), light(t, .95, '#3a1a5a', .6, .05)))
 c.gear('w', (0, TY - .24, 3.10), (0, -1, 0), .40, 16, 'body', thick=.12, spokes=6)      # one wheel in the middle: two would be eyes over the ring
@@ -103,18 +103,17 @@ YB = TY - .07
 def board_(t):
     x, z = t.wx, t.wz - Z0
     e = np.minimum(BW - np.abs(x), BH - np.abs(z))
-    t.paint(t.ramp(z + .25 * x, [(-.8, '#0c1232'), (0, '#1c2c68'), (.8, '#4a6cc0')]))
+    t.paint(t.ramp(z + .25 * x, [(-.8, '#5c1d08'), (0, '#b94a15'), (.8, '#f08c48')]))
     s = (x * .8 + z) / .62
-    t.light(.16, t.soft(.10 - np.abs(s - np.round(s)) * .62) * t.soft(e - .10), '#a9c8ff')                       # light on the glass
+    t.light(.16, t.soft(.10 - np.abs(s - np.round(s)) * .62) * t.soft(e - .10), '#ffe2c0')                       # light on the glass
     ivory(t, t.soft(.013 - np.abs(e - .13)))
     q = np.maximum(np.abs(x) - .34, np.abs(z + .12) - .27)
     ivory(t, t.soft(.028 - np.abs(q)))
     gold(t, t.soft(.008 - np.abs(q - .045)))
-    orange(t, t.soft(.0, .001) * 0.)
     gold(t, t.soft(.075 - e))
     r = np.minimum(np.hypot((x / .265 - np.round(x / .265)) * .265, np.minimum(np.abs(z - BH + .038), np.abs(z + BH - .038))), np.hypot(np.abs(x) - BW + .038, (z / .233 - np.round(z / .233)) * .233))
     t.shade(.6, t.soft(.017 - r), BRASS_LO).raise_(.008, t.soft(.015 - r))
-    light(t, .95, '#1c0e4a', .5, .06)
+    light(t, .95, '#5a1408', .5, .06)
 
 
 put(c, firm(block((2 * BW, .12, 2 * BH), 1., .025, 2), 3).move(0, YB, Z0), board_, 'gate', 'bone')
@@ -126,7 +125,7 @@ for x in (1, -1):
     c.bend(g.use('metal').surface('smooth').brush(lambda t: (gold(t), t.shade(.6, t.soft((.18 - np.abs((t.wz / .085) % 1 - .5)) * .05), BRASS_LO))[0]), body=k, gate=1 - k)                                      # the chains stay with the bridge above
 RR, ZR, YR = .60, Z0 - .36, YB - .06 - .76                                    # the ring stands out over the floor
 ring_ = tube([(RR * math.sin(q), YR - RR * math.cos(q), ZR) for q in np.linspace(0, 2 * math.pi, 49)], .050, 10, 1, sharp=180)
-put(c, ring_, solid(orange, .9), 'gate', 'metal')
+put(c, ring_, solid(lacquer, .9), 'gate', 'metal')
 ARM = [tube([(x * .28, YB - .05, ZR + dz), (x * .30, YB - .16, ZR + dz * .6), (x * .30, YR + RR * .87, ZR)], [.050, .045, .040], 8, 3, sharp=180) for x in (1, -1) for dz in (0, -.26)]
 put(c, join(ARM + [firm(block((.86, .06, .44), .92, .02, 1), 1).move(0, YB - .075, ZR - .10)]), solid(gold), 'gate', 'metal')
 c.bone('net', (0, YR, ZR), (0, YR, ZR - .5), 'gate')

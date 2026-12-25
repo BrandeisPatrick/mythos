@@ -5,7 +5,7 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from sports_things import *
 
-c = Thing('fairquill', 'Fairquill, Terror of the Back Nine', H=3.0, role='small', attribute='EARTH', level=3, atk=1200, defense=2000, accent='#ffd27a', range='ranged',
+c = Thing('fairquill', 'Fairquill, Terror of the Back Nine', H=3.0, role='small', attribute='EARTH', level=3, atk=1200, defense=2000, accent='#f47b20', range='ranged',
           lore='The ninth hole lay behind a castle wall, and the club would not move it. So the members built this. The wall is gone, and the score still stands at one under.')
 AX = A(0, .25, 1.98)                                                         # the axle
 LEN = 1.80                                                                   # from the axle to the sole of the club
@@ -30,7 +30,7 @@ def framep(t):
     wood(t)
     for z in (.42, 1.62):
         k = t.band(t.wz, z, .075)
-        navy(t, k)
+        lacquer(t, k)
         gold(t, np.maximum(t.band(t.wz, z - .045, .016), t.band(t.wz, z + .045, .016)))
 
 
@@ -64,7 +64,7 @@ def shaft(t):
     t.light(.25, smoothstep(np.abs(t.n[:, 0]), .5, .1), '#dfe8ff')
     for s in (.34, .74, 1.10):
         gold(t, t.band(q, s, .035))
-    navy(t, t.soft(q - 1.24))
+    lacquer(t, t.soft(q - 1.24))
     gold(t, np.maximum(t.band(q, 1.24, .022), t.band(q, 1.36, .014)))
     shine(t, .95)
 
@@ -90,7 +90,7 @@ def dimples(t):
 def weight(t):
     d = dimples(t)
     k = np.abs(d[:, 2])
-    navy(t, t.soft((.13 - k) * .4))
+    lacquer(t, t.soft((.13 - k) * .4))
     gold(t, t.soft((.018 - np.abs(k - .15)) * .4))
     a = np.arctan2(d[:, 0], -d[:, 1])
     u = np.abs((a / (2 * np.pi) * 10) % 1 - .5) * 2 * np.pi / 10
@@ -107,8 +107,8 @@ c.add(g.move(0, .25, z_(-.86)).use('bone').surface('smooth').brush(weight), 'arm
 def clubhead(t):
     """A driver: dark lacquer, a golden sole, one ivory line round the crown; its face looks at the enemy."""
     x, y, z = t.wx, t.wy - .25, t.wz - z_(1.66)
-    navy(t)
-    t.light(.12, np.exp(-((z - .10) / .05) ** 2), '#8fb0ff')
+    lacquer(t)
+    t.light(.12, np.exp(-((z - .10) / .05) ** 2), '#ffc890')
     r = np.hypot((x + .17) / .40, (y - .10) / .40)
     ivory(t, t.soft((.028 - np.abs(r - .74)) * .3) * (z > .02))
     gold(t, t.soft((.012 - np.abs(r - .80)) * .3) * (z > .02))
@@ -146,7 +146,7 @@ c.mesh('pin', 'win', -60, 8, spokes=0, thick=.10, metal=copper)
 # ---------------------------------------------------------------- the ball
 TEE = A(-.17, -.04, .17)
 BALL = TEE + A(0, 0, .235)
-put(c, lathe([(0, 0), (.022, .0), (.026, .05), (.050, .10), (.066, .115), (.0, .10)], 16, 2, 180).move(*TEE), solid(orange), 'body', 'bone')
+put(c, lathe([(0, 0), (.022, .0), (.026, .05), (.050, .10), (.066, .115), (.0, .10)], 16, 2, 180).move(*TEE), solid(lacquer), 'body', 'bone')
 c.bone('ball', BALL, BALL + A(0, 0, .2), 'body')
 
 

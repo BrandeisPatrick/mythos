@@ -1,4 +1,4 @@
-"""Helikar, Thrower of the Falling Star: a master of the fencing hall, tall and calm, in a quilted ivory jacket and a long night blue coat, behind a closed mask of mesh.
+"""Helikar, Thrower of the Falling Star: a master of the fencing hall, tall and calm, in a quilted ivory jacket and a long orange coat, behind a closed mask of mesh.
 Beside him stands one javelin, taller than he is; its head is the star he throws. Cover monster of the Sports deck; replaces goalgrim and bullmitt (same values)."""
 import os
 import sys
@@ -6,11 +6,11 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for 
 from undead import *
 
 IV0, IV1, IV2, IV3 = '#8b7a78', '#c9baa6', '#ece2cf', '#fffaf0'
-NV0, NV1, NV2, NV3 = '#090d22', '#141c42', '#22316a', '#4560ad'
+LQ0, LQ1, LQ2, LQ3 = '#5c1d08', '#b04813', '#d8621a', '#f39a54'                    # the orange of the deck
 GO0, GO1, GO2 = '#8a5a1c', '#dba545', '#ffe6a0'
 ICE, ICE_L = '#6fc4ff', '#e8fbff'
 LE0, LE1, LE2 = '#33160f', '#6a3320', '#a35d38'
-DK = '#2a2050'
+DK = '#4a1420'
 m = Folk('helikar', 'Helikar, Thrower of the Falling Star', H=2.5, build='m', deck='Sports', role='small', attribute='WATER', type='Warrior', level=4, atk=1600, defense=1600, accent='#8fd4ff', range='ranged',
          lore='He has thrown it once in every generation, and each time it took years to come back. Those who saw it go by called it a comet and made a wish.')
 U, P, HC = m.U, m.P, m.HC
@@ -25,8 +25,8 @@ def gold(t, k):
     t.paint(t.ramp(t.n[:, 2], [(-.9, GO0), (0, GO1), (.9, GO2)]), k).raise_(.004, k)
 
 
-def navy(t, lo_=0., hi_=2.1):
-    t.paint(t.ramp((t.wz - lo_) / (hi_ - lo_) + t.n[:, 2] * .15, [(0, NV0), (.5, NV1), (1, NV2), (1.2, NV3)]))
+def dye(t, lo_=0., hi_=2.1):
+    t.paint(t.ramp((t.wz - lo_) / (hi_ - lo_) + t.n[:, 2] * .15, [(0, LQ0), (.5, LQ1), (1, LQ2), (1.2, LQ3)]))
     return t.shade(.55, t.hollow, DK)
 
 
@@ -55,7 +55,7 @@ def glove(t):
 
 
 def trousers(t):
-    navy(t, 0, 1.6)
+    dye(t, 0, 1.6)
 
 
 m.shell(lambda c: lo(c.leg, 98 - c.z, c.z - 7), .02, brush=trousers, share=.3)
@@ -65,11 +65,11 @@ m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .020, brush=glove, share=.3
 shoe(m, length=.42, width=.18, high=.13, sole=IV2)
 
 
-# ---------------------------------------------------------------- the coat: night blue, open in front, round its hem the lanes of the track
+# ---------------------------------------------------------------- the coat: orange, open in front, round its hem the lanes of the track
 def skirt(t):
     u, v = t.x, t.z
     a = np.abs(u) / RH
-    navy(t, 0, 1.5)
+    dye(t, 0, 1.5)
     w = np.interp(v, [0, .3, 1.55], [.42, .30, .15])
     p = t.soft((w - a) * .5)
     t.paint(t.ramp(v, [(0, IV1), (.7, IV2), (1.5, IV3)]), p).shade(.5, p * t.soft(.06 - (w - a) * .5, .05), DK)
@@ -84,11 +84,11 @@ def skirt(t):
 
 
 m.gown([(z0 + .03, .205, .160, yw), (z0 - .10, .245, .205, yw), (z0 - .5, .33, .295, .01), (.55, .42, .39, .02), (.02, RH + .03, RH + .01, .04)], skirt, seg=80, pleats=9, deep=.024, nb=8, rows=13, tail=.12, dens_=1.15, from_=.30)
-m.belt(z=101.5, w=.17, off=.085, col=NV1, trim=GO1, thick=.05)
+m.belt(z=101.5, w=.17, off=.085, col=LQ1, trim=GO1, thick=.05)
 
 # ---------------------------------------------------------------- shoulders: two broad domes of blue steel with a golden rim
 for q in (1, -1):
-    m.pauldron(q, r=.56, cols=(NV1, NV2), layers=2, trim=GO1, mat='metal', flat=.72)
+    m.pauldron(q, r=.56, cols=(LQ1, LQ2), layers=2, trim=GO1, mat='metal', flat=.72)
 
 # ---------------------------------------------------------------- the mask: an egg of dark mesh in a golden frame, ivory behind it, a stiff bib below. No eyes
 
@@ -145,7 +145,7 @@ g = lathe([(.105, .115), (.128, .10), (.172, .045), (.232, -.025), (.255, -.055)
 g.warp(lambda v: np.stack([v[:, 0], v[:, 1] * .92 - .02, v[:, 2] - .10 * np.clip(-v[:, 1] - .10, 0, 1) - .16 * np.maximum(np.abs(v[:, 0]) - .16, 0)], 1))
 m.add(dens(g.move(0, nk[1], nk[2]).paint('#ffffff').use('cloth').brush(bib), 1.3), bones=['chest', 'neck'], power=5)
 
-# ---------------------------------------------------------------- the cape: night blue outside, ivory inside, from shoulder to shoulder down to the floor
+# ---------------------------------------------------------------- the cape: orange outside, ivory inside, from shoulder to shoulder down to the floor
 CZ = Z(134.5)
 
 
@@ -160,7 +160,7 @@ def capep(t):
     W = .35 + .65 * t.z
     x, z = t.x * 1.12 * W, (1 - t.z) * (CZ - .03)
     out = (t.y < .5) * 1.
-    t.paint(t.ramp(t.z, [(0, NV2), (.5, NV1), (1, NV0)]))
+    t.paint(t.ramp(t.z, [(0, LQ2), (.5, LQ1), (1, LQ0)]))
     c = 1.12                                                                    # on his back the falling star: seven rays and a long tail
     r, a = np.hypot(x, z - c), np.arctan2(x, z - c)
     ray = t.soft(.15 * np.clip(np.abs(np.cos(a * 3.5)), 0, 1) ** 5 + .035 - r)
@@ -187,7 +187,7 @@ hp = lambda x, z, y=0.: O + A(x, y, z)
 
 def shaft(t):
     z = t.wz - O[2]
-    t.paint(t.ramp(t.n[:, 0] * .6 - t.n[:, 1] * .3, [(-.8, NV0), (0, NV1), (.8, NV3)]))
+    t.paint(t.ramp(t.n[:, 0] * .6 - t.n[:, 1] * .3, [(-.8, LQ0), (0, LQ1), (.8, LQ3)]))
     on = t.soft(.24 - np.abs(z))                                                 # leather cord round the grip
     a = np.arctan2(t.wx - O[0], t.wy - O[1])
     w = np.abs((z / .026 + a / (2 * pi)) % 1 - .5) * 2

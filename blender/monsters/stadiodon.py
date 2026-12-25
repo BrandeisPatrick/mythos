@@ -5,11 +5,11 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from clockwork import *
 
-c = Clock('stadiodon', 'Stadiodon, the Home Ground', H=4.6, role='ace', attribute='EARTH', type='Machine', level=8, atk=2800, defense=2900, accent='#ffd27a', range='ranged',
+c = Clock('stadiodon', 'Stadiodon, the Home Ground', H=4.6, role='ace', attribute='EARTH', type='Machine', level=8, atk=2800, defense=2900, accent='#f47b20', range='ranged',
           lore='Every team dreams of playing at home. One night the home ground rose from its foundations with every light burning, and since then it has never once been the visitor.')
 c.info['deck'] = 'Sports'
 IV_LO, IV, IV_HI = '#8b7c80', '#d9ccb4', '#fbf3e0'
-NV_LO, NV, NV_HI = '#0b0e28', '#182046', '#36497f'
+LQ_LO, LQ, LQ_HI = '#7c2a0b', '#c9561a', '#f59a50'                    # the colour of the deck: deep warm orange lacquer
 GLOW = 'glow:#ffb050'
 Z0 = 2.0                                                                    # the turf
 c.bone('body', (0, 0, Z0), (0, 0, Z0 + .6), 'root')
@@ -25,9 +25,9 @@ def ivory(t, tint='#6a3a50'):
     return light(t, .72, tint, .6, .05)
 
 
-def navy(t):
-    t.paint(t.ramp(t.n[:, 2], [(-1, NV_LO), (0, NV), (1.1, NV_HI)]))
-    return light(t, .7, '#30105a', .7, .05)
+def lacquer(t):
+    t.paint(t.ramp(t.n[:, 2], [(-1, LQ_LO), (0, LQ), (1.1, LQ_HI)]))
+    return light(t, .7, '#5a1408', .7, .05)
 
 
 def gold(t, m):
@@ -56,9 +56,9 @@ KEEL = [(.0, .60), (.16, .62), (.30, .78), (.44, 1.02), (.72, 1.30), (1.08, 1.50
 def hull(t):
     r, a = polar(t)
     h, rim, k = t.scales(a * .95, -t.wz * 1.3 - r * .5, .15, 1.0)
-    t.paint(t.ramp(t.wz + h * .10, [(.6, NV_LO), (1.3, NV), (1.75, NV_HI)]))
-    t.shade(.25, k).shade(.65, rim, '#0a0628').raise_(.012, h)
-    light(t, .9, '#0a0628', .6, 0)
+    t.paint(t.ramp(t.wz + h * .10, [(.6, LQ_LO), (1.3, LQ), (1.75, LQ_HI)]))
+    t.shade(.25, k).shade(.65, rim, '#3a0e06').raise_(.012, h)
+    light(t, .9, '#3a0e06', .6, 0)
 
 
 turn(KEEL, 64, hull, res=3)
@@ -88,7 +88,7 @@ def arcade(t):
     z = t.wz - 1.80
     w, h = .135, .40
     d = np.where(z < h, w - np.abs(u), w - np.hypot(u, z - h))              # metres inside the arch
-    navy(t)
+    lacquer(t)
     on = t.soft(d) * (z > .0)
     t.paint(t.ramp(z, [(0, '#fff3c4'), (.30, '#ffc25e'), (.56, '#e8781c')]), on)
     bars = np.maximum(t.soft(.008 - np.abs(u)), np.maximum(t.soft(.007 - np.abs(z - .20)), t.soft(.007 - np.abs(z - .40)))) * on
@@ -118,7 +118,7 @@ def cornice(t):
     ivory(t)
     gold(t, t.band(t.wz, 2.665, .05) * t.soft(r - 1.7))
     k = np.abs(((a / (2 * np.pi / 48)) % 1) - .5) * 2
-    t.paint(NV, t.soft((.55 - k) * .06) * t.band(t.wz, 2.745, .045) * t.soft(r - 1.8))
+    t.paint(LQ, t.soft((.55 - k) * .06) * t.band(t.wz, 2.745, .045) * t.soft(r - 1.8))
 
 
 turn([(1.78, 2.54), (1.93, 2.57), (1.97, 2.63), (1.94, 2.70), (2.03, 2.72), (2.06, 2.80), (2.02, 2.85), (1.86, 2.85), (1.80, 2.80)], 96, cornice)
@@ -135,11 +135,11 @@ def stands(t):
     s = np.floor(a * r / .040)
     q = np.abs(np.sin((s * 7.13 + k * 3.77 + 1) * 12.9898) * 43758.5453) % 1
     j = np.floor(b)
-    t.paint(t.ramp(q + (f - .5) * .8, [(-.4, '#101a44'), (.5, '#24408a'), (1.4, '#5f83d8')]))
+    t.paint(t.ramp(q + (f - .5) * .8, [(-.4, '#6e260c'), (.5, '#c9561a'), (1.4, '#f5a05a')]))
     pat = (((j + np.where(up, 0, 1)) % 4) == 0) & (((k % 8) > 1) & ((k % 8) < 7))
     t.paint(t.ramp(q, [(0, IV), (1, IV_HI)]), pat * 1.)                       # every fourth block carries an ivory field
-    t.shade(.65, t.soft(.007 - f * row), '#080a22').raise_(.012, f * 1.)
-    t.shade(.35, t.soft(.005 - np.abs((a * r / .040) % 1 - .5) * .040 + .0), '#080a22')
+    t.shade(.65, t.soft(.007 - f * row), '#3a0e06').raise_(.012, f * 1.)
+    t.shade(.35, t.soft(.005 - np.abs((a * r / .040) % 1 - .5) * .040 + .0), '#3a0e06')
     lit = (q > .955) * 1.                                                    # forty thousand small lights
     t.paint('#ffe9ae', lit * (f > .3) * (np.abs((a * r / .040) % 1 - .5) < .3))
     aisle = t.soft(.020 - np.abs((b + .5) % 1 - .5) * (2 * np.pi / blocks) * r)
@@ -154,7 +154,7 @@ def balcony(t):
     r, a = polar(t)
     ivory(t)
     k = t.band(t.wz, 2.365, .055) * t.soft(1.375 - r)
-    t.paint(NV, k)
+    t.paint(LQ, k)
     u = np.abs((a / (2 * np.pi / 48)) % 1 - .5) * (2 * np.pi / 48) * 1.33
     t.paint('#ffe2a0', k * t.soft(.022 - np.hypot(u, t.wz - 2.365)))
     gold(t, t.soft(t.wz - 2.425) * t.soft(1.40 - r))
@@ -189,7 +189,7 @@ def petalp(t):
     half = np.interp(z, [0, .25, .55, .82, 1], [.60, .60, .46, .22, .0])
     e = half - np.abs(x)
     ivory(t)
-    t.paint(t.ramp(z, [(0, NV_LO), (.5, NV), (1, '#2a3f86')]), t.soft(e - .085) * t.soft(t.z - .10))
+    t.paint(t.ramp(z, [(0, LQ_LO), (.5, LQ), (1, '#e06a1c')]), t.soft(e - .085) * t.soft(t.z - .10))
     for k in (0, 1, 2):                                                       # ribs that run to the tip
         q = t.soft(.010 - np.abs(np.abs(x) - k * .155 * (1 - z ** 2))) * t.soft(e - .085) * t.soft(t.z - .10)
         gold(t, q)
@@ -211,25 +211,25 @@ for i in range(8):
 
 # ---------------------------------------------------------------- four masts bent over the pitch, each with a great floodlight
 def mastp(t):
-    navy(t)
+    lacquer(t)
     for z in (.10, .62, 1.30, 1.98):
         gold(t, t.band(t.z, z, .06))
 
 
 def housing(t):
     t.x, t.y, t.z = t.x / .74, t.y / .74, t.z / .74
-    navy(t)
+    lacquer(t)
     e = np.minimum(.45 - np.abs(t.x), .325 - np.abs(t.z))
     gold(t, t.soft(.050 - e))
     back = t.soft(e - .085) * (t.y > .02)
-    t.shade(.6, back * t.soft(.010 - np.abs((t.x / .085) % 1 - .5) * .085), '#050818')          # cooling ribs
+    t.shade(.6, back * t.soft(.010 - np.abs((t.x / .085) % 1 - .5) * .085), '#3a0e06')          # cooling ribs
     k = t.soft(.105 - np.hypot(t.x, t.z)) * (t.y > .02)
     gold(t, k)
 
 
 def lamps(t):
     t.x, t.y, t.z = t.x / .74, t.y / .74, t.z / .74
-    t.paint(t.ramp(t.z, [(-.3, NV_LO), (.3, NV)]))
+    t.paint(t.ramp(t.z, [(-.3, LQ_LO), (.3, LQ)]))
     u, v = (t.x / .235 + .5) % 1 - .5, (t.z / .235) % 1 - .5
     r = np.hypot(u, v) * .235
     f = (t.y < -.02) * (np.abs(t.x) < .35) * (np.abs(t.z) < .235)
@@ -278,7 +278,7 @@ for r0, r1, al in ((.17, .62, .34), (.40, 1.10, .16)):
 HIT = A(0, -6.2, 1.4)
 c.bone('fx_comet', (0, 0, 0), (0, 0, .4), 'root')
 c.add(ball(.42, 20, 12).use('fx:#fff0c0').paint('#fffbe8', .95), 'fx_comet')
-for r, L_, al, col in ((.40, 2.4, .75, '#ffe6a8'), (.62, 1.7, .32, '#9cc4ff')):
+for r, L_, al, col in ((.40, 2.4, .75, '#ffe6a8'), (.62, 1.7, .32, '#ffb070')):
     g = tube([(0, 0, 0), (0, L_ * .4, .06), (0, L_, .22)], [r, r * .62, .02], 18, 4)
     g.col = np.ones((len(g.v), 4))
     c.add(g.use('fx:' + col).grad(col, col, 'y', 0, L_, al, 0.), 'fx_comet')

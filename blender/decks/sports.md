@@ -55,12 +55,12 @@ The owner kept the new **grandslam**; the bear goalgrim was as "meh" as the frog
 
 ## Fourth round: sport as grand things
 
-Every new thing without a face was called cool, so the deck now shows sport as buildings and machines. Navy, ivory, gold; real leather, lacquered wood, steel, turf; one light. No eyes, no limbs.
+Every new thing without a face was called cool, so the deck now shows sport as buildings and machines. Orange lacquer, ivory, gold (see the last section); real leather, lacquered wood, steel, turf; one light. No eyes, no limbs.
 
 - **stadiodon**, Stadiodon, the Home Ground (cover, same slug and values, type now Machine): a floating stadium with the outline of a crown. Arcade of light, two tiers of seats, turf, four masts, eight roof petals that close as its guard; the ball of light over the kick-off spot is its shot.
 - **blitzhorn**, Blitzhorn, Breaker of Lines (cover, same slug and values, type now Machine, now ranged): a gun with a laced leather chamber, a barrel that opens like a horn, tall wooden wheels; the shot is a comet. The wheels turn exactly as far as it rolls.
 - **tigravane** is dropped: a good animal, but it says nothing about sport. Its files stay, it replaces nobody.
-- **helikar**, Helikar, Thrower of the Falling Star (cover, redrawn from the ground, same values): no longer a man in a thin suit but a master of the fencing hall, calm, with a closed outline: egg-shaped mask of dark mesh without eyes, quilted ivory jacket, blue steel shoulders, long coat with the lanes of the track round its hem, cape with the falling star. One huge javelin whose head is the star; he throws it, and it falls back into his hand when he is summoned. Stands on `Folk` of `undead.py`.
+- **helikar**, Helikar, Thrower of the Falling Star (cover, redrawn from the ground, same values): no longer a man in a thin suit but a master of the fencing hall, calm, with a closed outline: egg-shaped mask of dark mesh without eyes, quilted ivory jacket, orange lacquered shoulders, long orange coat with the lanes of the track round its hem, cape with the falling star. One huge javelin whose head is the star; he throws it, and it falls back into his hand when he is summoned. Stands on `Folk` of `undead.py`.
 
 The rest of the deck in the same spirit; shared colours and parts are in `sports_things.py`. All are type Machine, names and values as before.
 
@@ -71,3 +71,7 @@ The rest of the deck in the same spirit; shared colours and parts are in `sports
 - **courtoise**, Courtoise, Keeper of the Paint: a hoop as the gate of a fortress; the glass board is a portcullis that falls as its guard. Boast: nothing passes the paint. Now ranged, the ball flies in a high arc. (One wheel over the board: two looked like eyes.)
 
 For the card picture every shape is rounded: large flat faces need `firm()`, or they are dented beside a narrow bevel.
+
+## The colour of the deck
+
+Orange, like grandslam (`#f47b20`): every large lacquered surface, cloth and roof is a deep warm orange (`#c9561a` to `#e06a1c`, darker in the hollows), with ivory and gold beside it and a warm white light. Navy only as a thin line or a small sign. helikar keeps his ice blue light as the one opposite. Models, poses and clips are those of the fourth round; only the paint changed.

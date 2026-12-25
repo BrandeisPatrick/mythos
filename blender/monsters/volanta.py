@@ -5,7 +5,7 @@ import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', q) for q in ('decks', '')]
 from sports_things import *
 
-c = Thing('volanta', 'Volanta, Queen of the Long Rally', H=3.0, role='small', attribute='WIND', level=4, atk=1800, defense=1200, accent='#ffd27a', range='ranged',
+c = Thing('volanta', 'Volanta, Queen of the Long Rally', H=3.0, role='small', attribute='WIND', level=4, atk=1800, defense=1200, accent='#f47b20', range='ranged',
           lore='The rally began before the hall had a roof. She has never touched the floor, and she has buried two umpires and a scoreboard.')
 TILT = math.radians(38)
 D = A(0, math.cos(TILT), math.sin(TILT))                                    # from the nose back to the feathers
@@ -22,7 +22,7 @@ def lay(g, paint, bone='body', mat='bone'):
     c.add(fresh(g).aim(tuple(at(0)), tuple(D), FACE).use(mat).surface('smooth').brush(paint), bone)
 
 
-# ---------------------------------------------------------------- the nose: white leather over cork, a night blue band, one golden boss
+# ---------------------------------------------------------------- the nose: white leather over cork, a orange band, one golden boss
 def nose(t):
     a, r = np.arctan2(t.x, -t.y), np.hypot(t.x, t.y)
     hide(t, (IV_LO, IV, IV_HI), .030)
@@ -31,13 +31,13 @@ def nose(t):
     t.shade(.6, t.soft(.007 - u) * on, '#5a3a4a').raise_(-.008, t.soft(.010 - u) * on)
     st = t.soft(.006 - np.abs(u - .026)) * t.soft((.28 - np.abs((t.z / .046) % 1 - .5)) * .046) * on
     gold(t, st, .003)
-    navy(t, t.band(t.z, .60, .15))
+    lacquer(t, t.band(t.z, .60, .15))
     for z in (.515, .685):
         gold(t, t.band(t.z, z, .022))
     k = np.abs(((a / (2 * np.pi) * 16) % 1) - .5) * 2 * np.pi / 16 * r + np.abs(t.z - .60)
     gold(t, t.soft(.036 - k))
     s = t.soft(.055 + .15 * np.abs(np.cos(a * 4)) ** 6 - r) * (t.z < .2)          # a golden star where it strikes
-    navy(t, t.soft(.235 - r) * (t.z < .2))
+    lacquer(t, t.soft(.235 - r) * (t.z < .2))
     gold(t, np.maximum(s, t.soft(.010 - np.abs(r - .235)) * (t.z < .2)))
     light(t, .8, '#3a1a50', .6, .06)
 
@@ -59,8 +59,8 @@ def feather(t):
     t.paint(t.ramp(z + k * .06 + t.n[:, 2] * .1, [(.25, IV_LO), (.45, IV), (.8, IV_HI)]))
     t.shade(.30, smoothstep(f, .72, 1.0), '#7a6a86').raise_(.004, 1 - f)
     tip = t.soft(z * LV - .86 * LV + .05 * k)
-    navy(t, tip)
-    t.shade(.35, smoothstep(f, .7, 1.) * tip, NV_LO)
+    lacquer(t, tip)
+    t.shade(.35, smoothstep(f, .7, 1.) * tip, LQ_LO)
     gold(t, t.soft(.012 - np.abs(z * LV - .855 * LV + .05 * k)))
     q = t.soft(.020 * (1.2 - z) + .004 - np.abs(x))
     t.paint(t.ramp(z, [(0, '#c79a55'), (.4, IV_HI), (1, IV)]), q).raise_(.006, q)
@@ -99,11 +99,11 @@ for s in (1.06, 1.36):                                                         #
     lay(g, lambda t: light(gold(t), .9), 'skirt', 'metal')
 
 # ---------------------------------------------------------------- the turbine inside
-lay(lathe([(.0, .74), (.24, .76), (.33, .86), (.34, 1.0), (.27, 1.05), (.18, 1.0), (0, .98)], 36, 2, 60), solid(navy), mat='metal')
+lay(lathe([(.0, .74), (.24, .76), (.33, .86), (.34, 1.0), (.27, 1.05), (.18, 1.0), (0, .98)], 36, 2, 60), solid(lacquer), mat='metal')
 lay(tube([(.30 * math.cos(q), .30 * math.sin(q), 1.03) for q in np.linspace(0, 2 * math.pi, 41)], .035, 8, 1, sharp=180), lambda t: gold(t), mat='metal')
 lay(lathe([(0, 2.02), (.06, 1.86), (.17, 1.58), (.27, 1.30), (.28, 1.12), (.22, 1.0), (0, .97)], 28, 3, 180), lambda t: t.paint(t.ramp(t.z, [(1.0, '#fffdf0'), (1.45, '#ffe39a'), (1.95, '#ff9a30')])), 'body', 'glow:#ffdc90')
 c.beam('fx_jet', at(1.05), D, 2.3, .20, .62, '#ffe6a8', .55, 'body')
-c.beam('fx_jet', at(1.05), D, 1.5, .32, .95, '#9cc4ff', .22, 'body', make=False)
+c.beam('fx_jet', at(1.05), D, 1.5, .32, .95, '#ffb070', .22, 'body', make=False)
 g = lathe([(0, 1.0), (.34, 1.02), (.50, 1.30), (.55, 1.65), (.40, 1.95), (0, 2.1)], 28, 3, 180)          # a soft glow that fills the skirt
 g.col = np.ones((len(g.v), 4))
 c.add(g.use('fx:#ffd98a').grad('#ffe6a8', '#ffc060', 'z', 1.0, 2.1, .45, .15).aim(tuple(at(0)), tuple(D), FACE), 'fx_jet')
