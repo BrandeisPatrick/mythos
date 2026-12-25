@@ -1,192 +1,216 @@
-"""Rouladon: a Swiss roll as a battering ram. The roll is the shoulders and turns like a wheel, the horns are pastry wound twice, the face a plate of chocolate."""
+"""Rouladon: a roll of sponge and cream that unrolls like a breaking wave. One long sheet of cake, chocolate glaze outside, cream inside, cream peaks as spray on its crest."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from cake import *
+from forge import _stitch
 
-FRUIT, WET, LITE = '#c2164e', '#5e0626', '#ff5a86'
-m = Monster('rouladon', 'Rouladon, Ram of the Rolled Field', deck='Candy', role='small', attribute='EARTH', type='Beast', level=4,
-            atk=1700, defense=1300, accent='#ff9fc8', range='melee', reach=3.3,
-            lore='The baker rolled it up to end an argument. It has been unrolling the hills behind the village ever since, and nobody has reached the end of it.')
-C, R, W, TH = np.array((0, .02, 1.02)), .62, .90, .19                       # the roll: middle, radius, width, thickness of the sheet
+FRUIT, WET, LITE = '#b8163e', '#4e0420', '#f0506e'
+m = Monster('rouladon', 'Rouladon, the Rolling Tide', deck='Candy', role='small', attribute='EARTH', type='Beast', level=4,
+            atk=1700, defense=1300, accent='#ffb86a', range='melee', reach=4.2,
+            lore='The baker rolled it up to end an argument. It has been unrolling over the hills behind the village ever since, and nobody has reached the end of it.')
+TH, W = .30, 1.62                                                          # thickness and width of the sheet
+WAY = [(1.95, .17), (1.45, .17), (.95, .20), (.58, .42), (.38, .90), (.18, 1.48), (-.18, 1.98), (-.74, 2.16), (-1.26, 1.92), (-1.47, 1.42), (-1.27, .98), (-.88, .86), (-.56, 1.06), (-.54, 1.42), (-.80, 1.60), (-1.02, 1.44), (-.96, 1.26)]
+P_ = spline([(0, y, z) for y, z in WAY], 7)[:, 1:]
+S_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))])
+LEN = S_[-1]
+at_ = lambda s: np.stack([np.interp(s, S_, P_[:, 0]), np.interp(s, S_, P_[:, 1])], -1)
+JN = 13
+J = np.linspace(S_[14], LEN, JN + 1)                                         # joints: the tail on the ground stays, the rest is a chain
 m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, .1, .72), (0, .1, 1.0), 'root')
-m.bone('roll', C, C + (0, 0, .4), 'hips')
-m.bone('neck', (0, -.46, .98), (0, -.80, .98), 'hips')
-m.bone('head', (0, -.80, 1.0), (0, -1.15, .96), 'neck')
-m.bone('tail', (0, 1.04, 1.02), (0, 1.40, .86), 'hips')
-LEG = {'f': [(.40, -.22, .84), (.47, -.38, .52), (.46, -.26, .20)], 'b': [(.32, .78, .84), (.40, .60, .54), (.38, .88, .26)]}
-for k, q in LEG.items():
-    m.bone(f'{k}1.L', q[0], q[1], 'hips')
-    m.bone(f'{k}2.L', q[1], q[2], f'{k}1.L')
-    m.bone(f'{k}3.L', q[2], np.add(q[2], (0, -.2, -.1)), f'{k}2.L')
-m.mirror_bones()
-m.bone('fx_burst', (0, -2.9, 1.0), (0, -2.9, 1.4), 'root')
-m.bone('fx_ward', (0, -1.55, 1.0), (0, -1.55, 1.4), 'root')
-
-# ---- the roll: a sheet wound up, with the step where its end lies on the outside
-START = math.radians(52)                                                    # the end of the sheet, measured from the front (-Y) upwards
+m.bone('hips', (0, 1.4, .1), (0, 1.4, .4), 'root')
+CH = []
+for i in range(JN):
+    a, b = at_(J[i]), at_(J[i + 1])
+    m.bone(f'c{i + 1}', (0, *a), (0, *b), CH[-1] if CH else 'hips')
+    CH.append(f'c{i + 1}')
+m.bone('fx_burst', (0, -3.4, .5), (0, -3.4, .9), 'root')
+m.bone('fx_foam', (0, -3.4, 0), (0, -3.4, .4), 'root')
+m.bone('fx_ward', (0, -2.0, 1.3), (0, -2.0, 1.7), 'root')
 
 
-def turn_of(y, z):
-    return ((np.arctan2(z, -y) - START) % (2 * np.pi)) / (2 * np.pi)
+def weigh(s):
+    """Weights along the sheet, by the way along it, not by nearness: the turns of the roll lie close together."""
+    mid = np.concatenate([[J[0] - (J[1] - J[0]) * .5], (J[1:] + J[:-1]) / 2])
+    names = ['hips', *CH]
+    k = np.clip(np.interp(s, mid, np.arange(len(mid))), 0, len(mid) - 1)
+    return ('map', {n: np.clip(1 - np.abs(k - i), 0, 1) for i, n in enumerate(names)}, 0)
 
 
-def drum():
-    n = 100
-    k = np.linspace(0, 1, n)                       # way round, from the inner side of the step back to the end of the sheet
-    ang = START + k * 2 * np.pi * .988
-    rad = R - TH * .8 * (1 - k)
-    rad[-6:] += TH * .10 * np.array([.1, .3, .6, .8, .9, .6])                  # the end lifts a little: a brow
-    pos = lambda f: (lambda q: np.stack([-np.cos(ang) * q, np.sin(ang) * q], 1))(rad - f if f < .1 else np.full(len(rad), R - f - .08))
-    rings_, w = [], W / 2
-    for x, f in ((-w - .035, .42), (-w - .03, .20), (-w, .055), (-w + .03, .012), (-w + .07, 0), (-w * .45, 0), (0, 0), (w * .45, 0), (w - .07, 0), (w - .03, .012), (w, .055), (w + .03, .20), (w + .035, .42)):
-        q = pos(f)
-        rings_.append(np.column_stack([np.full(len(q), x), q]))
-    from forge import _stitch
-    return _stitch(rings_, True, 60)
+N = 104
+s_ = np.linspace(0, LEN, N)
+c_ = at_(s_)
+tg = np.gradient(c_, axis=0)
+tg /= np.linalg.norm(tg, axis=1, keepdims=True)
+nr = np.stack([tg[:, 1], -tg[:, 0]], 1)                                    # the outer side: up on the ground, back on the slope, up on the crest
+thin = .30 + .70 * smoothstep(s_, 0, .55)                                  # the end on the ground runs out flat
 
 
-def cut(t):
-    """Outside the baked skin, on both ends the open spiral: sponge, a line of jam, cream."""
-    r = np.hypot(t.y, t.z)
-    end = smoothstep(np.abs(t.n[:, 0]), .55, .75)
-    # outside
-    up = t.n[:, 2]
-    t.paint(t.ramp(up, [(-1, '#7a1840'), (-.2, '#d8407c'), (.8, '#ff86b4')]))
-    pores(t, .10, .014, '#b23468', .4, 3, 1 - end)
-    a = np.arctan2(t.z, -t.y) * R
-    w_ = .19 + .035 * np.sin(a / (R * 2 * math.pi) * 6.283 * 9)                                       # one tyre of dark glaze, its edge runs
-    e = t.soft(w_ - np.abs(t.x), .005) * (1 - end)
-    t.shade(.5, t.soft(w_ + .03 - np.abs(t.x), .015) * (1 - end), WINE)
-    t.paint(t.ramp(up, [(-1, '#230a12'), (.1, '#5c2228'), (.75, '#a4584a'), (1, '#7a3834')]), e).raise_(.014, e)
-    k_ = t.band(np.abs(t.x), W / 2 - .075, .040, .004) * (1 - end)
-    t.paint(TRIM, k_).raise_(.010, k_)
-    t.shade(.45, t.band(np.abs(t.x), W / 2 - .02, .05, .02), '#a03058')
-    # ends
-    v = (r + TH * (1 - turn_of(t.y, t.z)) - (R - TH * 3.0)) / TH + 6
-    k = v % 1
-    inner = t.soft(r - .055, .01)
-    t.paint(t.ramp(r, [(0, '#c98540'), (R, '#f0be74')]), end)
-    pores(t, .085, .013, '#8a4a1c', .5, 7, end)
-    cr = t.soft(.33 - np.abs(k - .20) * 1.0 - .13, .02) * end * inner
-    t.shade(.45, t.soft(.27 - np.abs(k - .19), .03) * end * inner, '#c23a6c')
-    t.paint(CREAM, cr).raise_(.012, cr)
-    j = t.soft(.055 - np.abs(k - .455), .012) * end * inner
-    t.paint(FRUIT, j).raise_(.006, j)
-    t.paint(FRUIT, end * (1 - inner))
-    t.shade(.4, end * smoothstep(r, R - .05, R - .0), '#a03058')
-    t.shade(.42, t.hollow, WINE)
-    seal(t, (0, 1.10), .2, 'back', FRUIT)
+def sheet(section):
+    """section(i) -> [(x, d)...]: x across, d outwards from the middle of the sheet."""
+    v, own, k = [], [], None
+    for i in range(N):
+        q = np.asarray(section(i), float)
+        k = len(q)
+        p = c_[i] + nr[i] * q[:, 1:2]
+        v.append(np.column_stack([q[:, 0], p]))
+        own.append(np.column_stack([q[:, 0], np.full(k, s_[i]), q[:, 1]]))
+    return v, own, k
 
 
-m.add(dough(drum(), cut).move(*C), 'roll')
-sp = []
-for i_ in range(9):                                                         # the studs of the tyre: chocolate points that lean against the turn
-    b_ = math.radians(18 + 40 * i_)
-    o_ = lambda q, w: np.array((0, -math.cos(b_ + w) * q, math.sin(b_ + w) * q))
-    x_ = (.085, -.085)[i_ % 2]
-    sp.append(tube([C + (x_, 0, 0) + o_(R - .10, 0), C + (x_, 0, 0) + o_(R + .012, .0), C + (x_, 0, 0) + o_(R + .055, .015), C + (x_, 0, 0) + o_(R + .23, .20)], [.095, .092, .056, 0], 10, 3, sharp=180))
-    sp[-1].p0 = np.column_stack([np.zeros(len(sp[-1].v)), np.zeros(len(sp[-1].v)), np.linalg.norm(sp[-1].v[:, 1:] - C[1:], axis=1) - R])
-m.add(icing(join(sp), lambda t: t.paint(t.ramp(t.z, [(-.02, '#2c0c14'), (.012, '#2c0c14'), (.018, TRIM), (.045, TRIM), (.052, '#4a1a22'), (.12, '#a85a2a'), (.20, '#ffd894')]))), 'roll')
-
-# ---- the beast behind it: dark chocolate, lean loins
-bod = fuse([tube([(0, -.84, .98), (0, -.30, .92), (0, .20, .84), (0, .62, .92), (0, 1.04, .98)], [(.23, .25), (.34, .36), (.30, .32), (.30, .31), (.20, .22)], 20, 4),
-            tube([(-.34, .78, .88), (0, .76, .92), (.34, .78, .88)], [.22, .28, .22], 14, 3)], .04, 5, 2400)
-m.add(dough(bod, noir(-.1, 1.5, scale=.12)), bones=['hips', 'neck'], power=4)
-# a crupper of three plates down to the tail
-for i, (y, z, w, h, p) in enumerate(((.68, 1.21, .30, .24, -78), (.90, 1.20, .25, .22, -84), (1.08, 1.12, .19, .20, -104))):
-    o = np.array([(-w, .3 * h), (-w * .5, h), (0, h * 1.15), (w * .5, h), (w, .3 * h), (w * .7, -h * .5), (0, -h), (-w * .7, -h * .5)])
-    m.add(shell(o, .04, .09, .022, rings=3, res=2).rot(0, 0, 180).rot(-p - 180 + 4).move(0, y, z + .005), 'hips')
-
-# ---- the head: carried low, a face plate like the prow of a ship
-first = len(m.parts)
-HD = np.array((0, -1.02, 1.00))
-hs = skull([(.30, .17, .17, .0, -.15, 2, 2), (.12, .215, .225, .02, -.17, 2.3, 2.4), (-.06, .205, .205, .02, -.18, 2.4, 2.6), (-.20, .165, .125, .0, -.20, 2.3, 2.6), (-.31, .140, .06, -.05, -.21, 2.2, 2.4), (-.385, .080, -.02, -.09, -.19, 2, 2)], 28, 3).rot(10)
-m.add(dough(hs.copy(), noir(.4, 1.2)).move(*HD), 'head')
+def body_(i):
+    h, w, r = TH / 2 * thin[i], W / 2 + .012 * math.sin(s_[i] * 5), .035
+    lo, hi = -TH / 2 if i > 14 else -TH / 2, -TH / 2 + TH * thin[i] - .025
+    xs = np.linspace(-w + r, w - r, 9)
+    zs = np.linspace(lo + r, hi - r, 6)
+    return [(x, lo) for x in xs] + [(w, z) for z in zs] + [(x, hi) for x in xs[::-1]] + [(-w, z) for z in zs[::-1]]
 
 
-def visage(t, d):
-    k = t.soft(.026 + .05 * smoothstep(t.z, -.3, .3) - np.abs(t.x), .004)
-    t.shade(.5, t.soft(.044 + .05 * smoothstep(t.z, -.3, .3) - np.abs(t.x), .010), '#1c0410').paint(t.ramp(t.z, [(-.4, '#ffc6de'), (.1, PINK), (.3, DEEP)]), k).raise_(.010, k)
+v, own, k = sheet(body_)
+f = [(i * k + j, i * k + (j + 1) % k, (i + 1) * k + (j + 1) % k, (i + 1) * k + j) for i in range(N - 1) for j in range(k)] + [tuple(range(k))[::-1], tuple((N - 1) * k + j for j in range(k))]
+cake_ = Geo(np.vstack(v), f, sharp=50)
+if (cake_.normals()[k * 60:k * 61] * np.column_stack([np.zeros(k), np.tile(nr[60], (k, 1))])).sum(1)[20] < 0:
+    cake_.f = [q[::-1] for q in cake_.f]
+cake_.p0 = np.vstack(own)
 
 
-fp = np.array([(0, .30), (.13, .27), (.215, .12), (.150, -.02), (.130, -.18), (.085, -.31), (0, -.37), (-.085, -.31), (-.130, -.18), (-.150, -.02), (-.215, .12), (-.13, .27)])
-m.add(shell(fp, .05, .07, .022, visage, rings=4, res=3).rot(-52).move(*(HD + (0, -.17, .085))), 'head')
-slits(m, 'head', hs.copy().move(*HD), HD + (.17, -.17, .045), (.86, -.50, .22), .075, -16, .40, socket=1.25)
-m.add(horn([HD + (.10, -.33, .055), HD + (.185, -.20, .130), HD + (.24, -.04, .165)], [(.02, .02), (.040, .040), (.03, .03)], (), low='#4a1a22', tip='#a4584a', mid=('#5c2228', '#84403a')), 'head', mirror=True)
-
-# ---- the horns: pastry wound to a cone, a turn and a quarter, the points forward: nearly half of the outline
-q = np.linspace(0, 1, 16)
-an = math.radians(140) - q * math.radians(385)                                # from the crown up and back, round the ear, the point forward beside the jaw
-rh = .30 * (1 - .30 * q)
-hp = np.stack([.165 + .45 * q ** .72, .10 + rh * np.cos(an) * .92, .09 + rh * np.sin(an)], 1)
-
-
-def pastry(t):
-    L = .165
-    k = (t.z / L) % 1
-    far = smoothstep(t.z, .75, 1.35)
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#4a1f0c'), (0, '#a05a22'), (.8, '#dc9a48'), (1, '#f0be74')]))
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#230a12'), (0, '#5c2228'), (1, '#a4584a')]), far)                          # dipped in chocolate at the points
-    k = np.where(far > .5, .5, k)
-    t.shade(.65, smoothstep(k, .16, 0) + smoothstep(k, .86, 1) * .6, '#5a2414').light(.3 * 1, t.band(k, .45, .3, .12) * (1 - far), '#fff0c8').raise_(.016, np.sin(k * np.pi))
-    t.shade(.45, t.hollow, WINE)
+def crumb(t):
+    """On the cut sides the real build: cocoa sponge with open pores, a line of jam, whipped cream; the inner face is all cream."""
+    x, s, d = t.x, t.y, t.z + TH / 2                                       # d: 0 inside, TH outside
+    side = t.soft(np.abs(x) - W / 2 + .040, .006)
+    t.paint(t.ramp(d, [(.09, '#d8944c'), (.17, '#c07838'), (TH - .04, '#8a4a22')]))
+    pores(t, .075, .012, '#3a160a', .60, 9, t.soft(d - .105, .006))
+    c = t.soft(.092 + .006 * np.sin(s * 9 + x * 5) - d, .004)
+    t.paint(t.ramp(d, [(0, '#f3d9b8'), (.05, '#fff4e2'), (.09, '#fffaf0')]), c).raise_(.010, c)
+    j = t.band(d, .102, .020, .004)
+    t.shade(.4, t.band(d, .102, .036, .008) * side, '#3a0410').paint(FRUIT, j).raise_(-.004, j).light(.3, t.band(d, .107, .006, .003) * side, '#ffc0c0')
+    w = (.5 + .5 * np.cos((s + .10 * np.sin(x * 5)) / .19 * 6.283)) * (1 - side) * c                  # marks of the palette knife in the cream
+    t.shade(.20, smoothstep(w, .5, 0) * (1 - side) * c, '#c98a5a').raise_(.012, w)
+    t.shade(.50, t.hollow, '#5a2010')
 
 
-ht = tube(hp + HD, np.append(.150 * (1 - np.linspace(0, 1, 15) ** 1.2 * .82), 0), 14, 5)
-far_ = smoothstep(ht.p0[:, 2], 1.0, .55)
-gr = np.abs(np.sin(np.pi * ht.p0[:, 2] / .165)) ** .55                       # every turn of the pastry is a ring that stands out
-ht.v = ht.v + ht.normals() * ((gr - .75) * far_ * .045)[:, None]
-m.add(dough(ht, pastry), 'head', mirror=True)
-for p in m.parts[first:]:
-    p.v = HD + (p.v - HD) * 1.22
+g = m.add(dough(cake_, crumb), 'hips')
+g.w = weigh(g.p0[:, 1])
 
-# ---- collar, legs, tail
-for g0 in storey(.36, .15, 8, seed=6, deep=(.0, .07), width=.18, seg=36):
-    m.add(g0.aim((0, -.34, .98), (0, -1, -.02), (0, 0, 1)), 'neck')
-for k, p in LEG.items():
-    a0 = np.array(p[0])
-    m.add(dough(fuse([tube([a0 + (-.12, 0, -.06), a0 + (0, 0, -.10), p[1]] if k == 'f' else [a0 + (-.10, 0, .10), a0, p[1]], [.17, .18, .125] if k == 'f' else [.20, .20, .125], 14, 3), tube([p[1], p[2], np.add(p[2], (0, -.02, -.10))], [.125, .085, .09], 12, 3)], .036, 4, 800), noir(-.1, 1.4)), bones=[f'{k}1.L', f'{k}2.L', f'{k}3.L'], power=8, mirror=True)
-    m.add(sleeve(np.add(p[1], np.subtract(p[2], p[1]) * .10), np.add(p[2], np.subtract(p[2], p[1]) * -.06), [.135, .150, .125, .14], .024), f'{k}2.L', mirror=True)
-    kn = np.array([(0, .15), (.10, .06), (.09, -.05), (0, -.17), (-.09, -.05), (-.10, .06)])
-    m.add(shell(kn, .03, .06, .018, rings=3, res=2).move(p[1][0], p[1][1] - .115, p[1][2]), f'{k}1.L', mirror=True)
-    hz = p[2][2]
-    hf = skull([(.12, .09, -hz + .13, -hz + .05, -hz, 2, 6), (.04, .125, .02, -hz + .06, -hz, 2, 6), (-.10, .130, -.02, -hz + .06, -hz, 2, 6), (-.20, .105, -hz + .10, -hz + .05, -hz, 2, 6)], 18, 2)
-    m.add(icing(hf, lambda t: (t.paint(t.ramp(t.wz, [(0, '#e8a040'), (.05, '#8a4a22'), (.12, '#2c0c14'), (.2, '#5c2228')])), t.shade(.7, t.soft(.010 - np.abs(t.x), .004) * t.soft(-t.y - .05, .02), '#1c0410'))).move(*p[2]), f'{k}3.L', mirror=True)
-m.add(horn([(0, 1.02, 1.02), (0, 1.22, 1.00), (0, 1.40, .82), (0, 1.46, .56)], [.085, .075, .05, 0], (.16, .5)), 'tail')
+# ---- the glaze: dark chocolate over the whole back, running down both cut sides in long drops
+drop = {}
+for sd in (-1, 1):
+    q = np.random.RandomState(4 if sd > 0 else 9)
+    at = np.arange(.35, LEN - .1, .37) + q.uniform(-.09, .09, len(np.arange(.35, LEN - .1, .37)))
+    ln = q.uniform(.02, .13, len(at))
+    wd = q.uniform(.060, .090, len(at))
+    drop[sd] = (.022 + (ln * np.exp(-(np.abs(s_[:, None] - at) / wd) ** 3)).max(1)) * thin
 
-burst(m, 'fx_burst', (0, -2.9, 1.0), 16, .95, .075, (FRUIT, CREAM, PINK))
-doily(m, 'fx_ward', (0, -1.35, 1.0), 1.05)
 
-# ---- moves
-SOLE = lambda f: ((0, 0, 1), (math.sin(math.radians(f)), -math.cos(math.radians(f)), 0))
-st = {'hips': dict(loc=(0, 0, -.07), rot=(6, 0, -8)), 'neck': (2, 0, 8), 'head': (4, 0, 10)}
-st = P(m, st, L=(.50, -.50, .20), R=(-.48, -.12, .20), out=(.3, -1, 0), chain=('f1', 'f2', 'f3'), hold=0, f3_L=SOLE(8), f3_R=SOLE(-8))
-st = P(m, st, L=(.40, .78, .26), R=(-.40, 1.08, .26), out=(.2, -1, 0), chain=('b1', 'b2', 'b3'), hold=0, b3_L=SOLE(12), b3_R=SOLE(-12))
-m.stance(st)
-for k in 'fb':
-    for s in 'LR':
-        m.ik(k + s, (f'{k}1.{s}', f'{k}2.{s}', f'{k}3.{s}'))
-wag = [dict(bones=['tail'], axis='x', amp=6, cycles=2)]
-m.clip('idle', 72, {36: {'hips': dict(loc=(0, 0, -.025), rot=(1, 0, 0)), 'head': (5, 0, -4), 'roll': (-5, 0, 0)}}, wave=wag, loop=True)
-turn = lambda d: dict(rot=(d, 0, 0))
-m.clip('attack', 62, {
-    12: {'hips': dict(loc=(0, .34, -.10), rot=(4, 0, 4)), 'neck': (6, 0, 0), 'head': (10, 0, -6), 'roll': turn(-60)},
-    17: {'hips': dict(loc=(0, -.35, .16), rot=(-10, 0, 4)), 'neck': (10, 0, 0), 'head': (20, 0, -6), 'roll': turn(60)},
-    22: {'hips': dict(loc=(0, -1.50, .04), rot=(8, 0, 4)), 'neck': (4, 0, 0), 'head': (12, 0, -6), 'roll': turn(200)},
-    27: {'hips': dict(loc=(0, -1.56, -.03), rot=(4, 0, 4)), 'neck': (-10, 0, 0), 'head': (-24, 0, -6), 'roll': turn(320)},
-    34: {'hips': dict(loc=(0, -1.45, -.03), rot=(0, 0, 4)), 'neck': (0, 0, 0), 'head': (-6, 0, -6), 'roll': turn(360)},
-    50: {'hips': dict(loc=(0, -.4, .0), rot=(0, 0, 0)), 'roll': turn(360)}, 62: {'roll': turn(360)},
-}, fx=[dict(bone='fx_burst', start=21, peak=30, hold=31, end=39)], wave=wag, hit=22,
-    ik={**{f'f{s}': {13: (0, 0, 0), 17: (0, -.7, .36), 21 + d: (0, -1.55, 0), 38: (0, -1.55, 0), 44 + d: (0, -.8, .14), 50 + d: (0, 0, 0)} for s, d in (('L', 0), ('R', 1))},
-        **{f'b{s}': {15: (0, 0, 0), 19: (0, -.7, .24), 23 + d: (0, -1.45, 0), 36: (0, -1.45, 0), 42 + d: (0, -.7, .14), 48 + d: (0, 0, 0)} for s, d in (('L', 0), ('R', 1))}})
-low = lambda y, r: {'hips': dict(loc=(0, y, -.10), rot=(4, 0, 6)), 'neck': (2, 0, 0), 'head': (10, 0, -8), 'roll': turn(r)}
-m.clip('defend', 54, {8: low(0, 0), 20: low(.14, 24), 38: low(.03, 0)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=38, end=46)], wave=wag, guard=(8, 40))
-m.clip('summon', 60, {0: {'hips': dict(loc=(0, .0, -.26), rot=(4, 0, 6)), 'neck': (0, 0, 0), 'head': (4, 0, -10), 'roll': turn(-360)},
-                      12: {'hips': dict(loc=(0, .0, -.26), rot=(4, 0, 6)), 'neck': (0, 0, 0), 'head': (4, 0, -10), 'roll': turn(-300)},
-                      22: {'roll': turn(-150), 'hips': dict(loc=(0, 0, -.1), rot=(0, 0, 3))}, 32: {'hips': dict(loc=(0, .06, .05), rot=(-10, 0, 0)), 'neck': (-14, 0, 0), 'head': (-26, 0, -6), 'roll': turn(-20)},
-                      44: {'hips': dict(loc=(0, .05, .04), rot=(-8, 0, 0)), 'neck': (-12, 0, 0), 'head': (-22, 0, -6), 'roll': turn(0)}}, wave=wag)
+def glaze_(i):
+    w, hi, e = W / 2 + .012 * math.sin(s_[i] * 5), -TH / 2 + TH * thin[i] - .03, .040
+    out = []
+    for sd in (-1, 1):
+        L = drop[sd][i]
+        u = np.array([0, .10, .35, .65, 1.])
+        bulge = np.array([.0, .85, 1.12, 1., 1.])
+        out.append([(sd * (w + e * b), hi - L * (1 - a)) for a, b in zip(u, bulge)])
+    top = [(x, hi + e) for x in np.linspace(-w + .01, w - .01, 9)]
+    return out[0] + top + out[1][::-1]
+
+
+v, own, k = sheet(glaze_)
+f = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(N - 1) for j in range(k - 1)]
+gl = Geo(np.vstack(v), f, sharp=180)
+if (gl.normals()[k * 60 + 9] * np.array([0, *nr[60]])).sum() < 0:
+    gl.f = [q[::-1] for q in gl.f]
+gl.p0 = np.vstack(own)
+rim = np.concatenate([np.minimum(np.concatenate([np.array([0, .10, .35, .65, 1.]) * drop[-1][i], np.full(9, .3), np.array([1., .65, .35, .10, 0]) * drop[1][i]]), .3) for i in range(N)])
+gl.p0 = np.column_stack([gl.p0[:, 0], gl.p0[:, 1], rim])
+
+
+def choc(t):
+    t.paint(t.ramp(t.n[:, 2] * .5 + np.abs(t.n[:, 1]) * .3, [(-.4, '#1c070a'), (.1, '#3e1717'), (.5, '#64302a')]))
+    t.light(.50, t.band(t.z, .030, .016, .010), '#ffd2b0')
+    on = t.soft(W / 2 - .10 - np.abs(t.x), .01)
+    d = np.abs(t.x - .56 * np.sin(t.y / .52 * 6.283)) / np.sqrt(1 + (.56 / .52 * 6.283 * np.cos(t.y / .52 * 6.283)) ** 2)      # one thread of pink, thrown to and fro
+    b = t.soft(.020 - d, .004) * on
+    t.shade(.5, t.soft(.036 - d, .010) * on, '#14040a').paint('#ffb0cc', b).raise_(.013, b * np.sqrt(np.clip(1 - (d / .020) ** 2, 0, 1)))
+    c, _ = t.spots(.10, .010, 5, vary=.6, jitter=.95)                         # flakes of roasted nut
+    n = c * smoothstep(t.noise(.5, 7, 1), .05, .5) * (1 - b) * on
+    t.paint('#e8b468', n).raise_(.008, n).shade(.45, t.hollow, '#14040a')
+
+
+g = m.add(icing(gl, choc), 'hips')
+g.w = weigh(g.p0[:, 1])
+
+
+# ---- the spray: peaks of cream along the crest, thrown forward, raspberries between them
+def ride(geo, s, x, lift, lean):
+    """Sets a thing on the outer side of the sheet at way s."""
+    i = int(np.argmin(np.abs(s_ - s)))
+    n, t_ = np.array((0, *nr[i])), np.array((0, *tg[i]))
+    d = n * math.cos(math.radians(lean)) + t_ * math.sin(math.radians(lean))
+    e = -TH / 2 + TH * thin[i]
+    q = m.add(geo.aim(np.array((x, *c_[i])) + n * (e + lift), d, (1, 0, 0)), 'hips')
+    w = weigh(np.full(len(q.v), s))[1]
+    q.w = ('map', w, 0)
+
+
+top = S_[np.argmax(P_[:, 1])]
+for x, h, ds in ((-.60, .44, .04), (-.20, .56, -.04), (.22, .50, .05), (.62, .40, -.02)):
+    ride(whip(kiss(.185, h, 7, 150, (.0, .0)), cream(2.1, 2.8, 7, '#f0c8b0', '#fffaf2', .6, '#c98a70')), top + ds, x, -.03, 30)
+for x, ds in ((-.41, .26), (.02, .28), (.43, .26), (-.62, -.34), (.24, -.36)):
+    ride(icing(lathe([(0, -.02), (.075, -.02), (.112, .04), (.10, .12), (.055, .185), (0, .20)], 18, 2), drupes(FRUIT, WET, LITE, .052)), top + ds, x, -.01, 8)
+
+# ---- in the eye of the roll: hot caramel, the one light
+eye = at_(LEN) + np.array((.10, -.06)) * 0
+hot = tube([(-W / 2 - .02, *(eye + (.05, .10))), (0, *(eye + (.05, .10))), (W / 2 + .02, *(eye + (.05, .10)))], [.085, .080, .085], 16, 3)
+g = m.add(hot.paint('#ffb43c').tint('#fff0b8', smoothstep(np.abs(hot.v[:, 0]), 2., 3.)).use('glow:#ff9a2e'), CH[-1])
+
+# ---- effects: foam that shoots up where it strikes
+w = None
+for x, h, r in ((-.85, .55, .20), (-.45, .85, .24), (0, 1.05, .28), (.45, .80, .24), (.85, .55, .20)):
+    q = tube([(x, 0, -.05), (x, -.04, h * .35), (x * 1.08, -.14, h * .75), (x * 1.15, -.34, h)], [r, r * .8, r * .42, 0], 10, 3).grad('#e8b890', '#fffaf2', 'z', 0, h * .8, 1., .95)
+    w = q if w is None else w + q
+m.add(w.move(0, -3.4, 0).use('fx'), 'fx_foam')
+burst(m, 'fx_burst', (0, -3.4, .5), 18, 1.3, .09, (CREAM, '#8a4a22', FRUIT, '#3e1717'))
+doily(m, 'fx_ward', (0, -2.0, 1.3), 1.45, '#ffd9b0', n=16)
+
+# ---- moves: given as headings of the thirteen links; what follows from them is the turn at every joint
+HEAD0 = np.degrees(np.unwrap([math.atan2(*(at_(J[i + 1]) - at_(J[i]))[::-1]) for i in range(JN)]))
+HEAD0 += 360 * round((90 - HEAD0[2]) / 360)
+
+
+def bend(to, **more):
+    d = np.asarray(to, float) - HEAD0
+    r = np.diff(np.concatenate([[0], d]))
+    return {**{CH[i]: (float(r[i]), 0, 0) for i in range(JN)}, **more}
+
+
+def low(to):
+    """Lowest joint of a pose: nothing may sink into the ground."""
+    p = np.array(at_(J[0]))
+    z = [p[1]]
+    for i in range(JN):
+        l = np.linalg.norm(at_(J[i + 1]) - at_(J[i]))
+        p = p + l * np.array((math.cos(math.radians(to[i])), math.sin(math.radians(to[i]))))
+        z.append(p[1])
+    return np.round(z, 2), round(p[0], 2)
+
+
+k = np.arange(JN)
+curl = lambda q: HEAD0 + q * np.maximum(k - 2, 0)                             # q > 0: tighter
+rear = HEAD0 + np.array([0, -8, -14, -20, -22, -20, -14, -6, 4, 14, 24, 34, 40])
+flat_ = np.array([178, 148, 138, 154, 182, 200, 196, 182, 178, 172, 196, 290, 390.])
+mid_ = HEAD0 * .5 + flat_ * .5 - np.array([0, 4, 8, 12, 14, 14, 12, 10, 8, 4, 0, 0, 0])
+if '--check' in sys.argv:
+    for n_, q in (('rest', HEAD0), ('rear', rear), ('mid', mid_), ('flat', flat_), ('gone', np.array([178, 172, 172, 178, 180, 180, 180, 178, 174, 172, 210, 300, 400.]))):
+        print(n_, *low(q))
+m.stance({'hips': dict(rot=(0, 0, 0))})
+m.clip('idle', 100, {25: bend(curl(1.2)), 50: bend(curl(2.6), hips=dict(loc=(0, 0, 0))), 75: bend(curl(1.2))}, loop=True)
+m.clip('attack', 78, {15: bend(rear, hips=dict(loc=(0, .25, 0))), 20: bend(rear * .96 + HEAD0 * .04, hips=dict(loc=(0, .28, 0))), 26: bend(mid_, hips=dict(loc=(0, .05, 0))), 31: bend(flat_, hips=dict(loc=(0, -.15, 0))),
+                      42: bend(flat_, hips=dict(loc=(0, -.15, 0))), 56: bend(mid_, hips=dict(loc=(0, 0, 0))), 68: bend(curl(3))},
+       fx=[dict(bone='fx_foam', start=29, peak=35, hold=39, end=49), dict(bone='fx_burst', start=30, peak=41, hold=42, end=52)], hit=31)
+m.clip('defend', 58, {9: bend(curl(5), hips=dict(loc=(0, .10, 0))), 22: bend(curl(6), hips=dict(loc=(0, .22, 0))), 41: bend(curl(5), hips=dict(loc=(0, .08, 0)))}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=41, end=50)], guard=(9, 43))
+gone = np.array([178, 172, 172, 178, 180, 180, 180, 178, 174, 172, 210, 300, 400.])
+m.clip('summon', 70, {0: bend(gone, hips=dict(loc=(0, 2.4, .30))), 10: bend(gone, hips=dict(loc=(0, 2.1, .30))), 30: bend(HEAD0 * .55 + gone * .45 - np.array([0, 4, 8, 12, 14, 14, 12, 10, 8, 4, 0, 0, 0]), hips=dict(loc=(0, .5, 0))), 44: bend(rear, hips=dict(loc=(0, .05, 0))), 56: bend(curl(4))})
+shrink(m, .86)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=38, pitch=-2, zoom=1.12, fov=42))
+    m.finish(card=dict(clip='idle', frame=0, yaw=52, pitch=6, zoom=1.08, fov=40))

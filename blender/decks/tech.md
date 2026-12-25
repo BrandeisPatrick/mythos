@@ -26,11 +26,11 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | lodegar | hound | 4, 1800 / 1200 | dog, tail of beads | bites with a head that flies ahead |
 | medusync | **new** whole deep-sea jellyfish of dark steel, no face | 3, 1100 / 1900 | ribbed bell with a hem of light, twelve long threads, four ruffled arms | opens like a flower and fires from its heart |
 | coilopter | **new** gunship on two great fans, no face | 4, 1600 / 1700 | narrow hull, two wide rings, two long coil guns | dives and fires at close range |
-| palmagon | **new** orbital grab, no face | 4, 1900 / 1000 | four steel jaws round a tractor light, two solar wings | pulls with its light and clamps shut |
+| palmagon | **new** orbital grab, no face | 4, 1900 / 1000 | four steel jaws round a tractor light, two small solar panels folded back | pulls with its light and clamps shut |
 | solenake | snake | 3, 1400 / 1300 | S of beads, hood of two plates | whips |
 | repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
-| polarion | dragon, on the card Axivorn | 8, 3000 / 2600 | open rings, two fans of blades, long neck and tail | the ace |
+| polarion | **new** dragon of two poles, on the card Axivorn | 8, 3000 / 2600 | one long curve of plated steel, head and tail tip as poles, an arc of light closes the ring | the arc breaks into a beam; the ace |
 | omnistar | **new** Monadron, an orbital rail cannon, no face, no limbs | 7, 3000 / 2500 | two rails four metres long, a gyro ring, a caged reactor, four radiators | charges ring by ring and fires |
 
 Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, tyrannode. Nothing is removed by this deck.

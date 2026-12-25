@@ -1,35 +1,35 @@
 {
   "slug": "vexillor",
-  "name": "Vexillor, Captain of the Ninth Line",
-  "lore": "Eight lines stood before his and are remembered in stone. He carries a sabre because an order given with a sabre is never misheard.",
-  "range": "melee",
+  "name": "Vexillor, Mast of the Ninth Line",
+  "lore": "Eight crawlers carried this mast before it. When the banner moves forward the line moves forward, and the banner has no other gear.",
   "attribute": "EARTH",
   "type": "Trooper",
   "deck": "Trooper",
+  "accent": "#ffb52e",
   "role": "medium",
-  "accent": "#ffc62e",
   "level": 6,
   "atk": 2400,
   "defense": 1800,
+  "range": "melee",
   "reach": 3.2,
   "model": "vexillor.glb",
   "art": "vexillor_art.png",
-  "tris": 33800,
-  "bones": 43,
+  "tris": 32932,
+  "bones": 42,
   "size": [
-    2.12,
-    1.47,
-    2.66
+    3.0,
+    5.35,
+    5.46
   ],
   "min": [
-    -1.11,
-    -0.57,
-    0.0
+    -1.5,
+    -3.11,
+    -0.02
   ],
   "max": [
-    1.01,
-    0.9,
-    2.67
+    1.5,
+    2.24,
+    5.44
   ],
   "clips": {
     "idle": {
@@ -37,20 +37,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 0.933
+      "hit": 1.0
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.4,
-        1.533
+        0.5,
+        1.6
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.4,
       "loop": false
     }
   },

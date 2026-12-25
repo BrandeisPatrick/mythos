@@ -8,48 +8,49 @@
   "level": 8,
   "atk": 2800,
   "defense": 2900,
-  "accent": "#ffc83a",
+  "accent": "#c8203c",
   "range": "ranged",
-  "lore": "The old forest had one heart, and in the year of the axes it stood up and walked. Where it slept there are villages now, and none of them owns a saw.",
+  "reach": 6.0,
+  "lore": "In the year of the axes the last wild rose of the old forest did not wither. It closed for one long winter, and what opened in the spring had wings. There are villages at the edge now, and none of them owns a saw.",
   "model": "sylvagrand.glb",
   "art": "sylvagrand_art.png",
-  "tris": 60516,
-  "bones": 73,
+  "tris": 54480,
+  "bones": 110,
   "size": [
-    3.65,
-    2.52,
-    5.16
+    5.78,
+    6.27,
+    5.58
   ],
   "min": [
-    -1.89,
-    -0.99,
+    -2.77,
+    -2.15,
     -0.0
   ],
   "max": [
-    1.76,
-    1.53,
-    5.16
+    3.01,
+    4.12,
+    5.58
   ],
   "clips": {
     "idle": {
-      "seconds": 3.6,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
       "seconds": 3.067,
       "loop": false,
-      "hit": 1.467
+      "hit": 1.4
     },
     "defend": {
-      "seconds": 2.467,
+      "seconds": 2.533,
       "loop": false,
       "guard": [
-        0.467,
-        1.767
+        0.5,
+        1.833
       ]
     },
     "summon": {
-      "seconds": 2.6,
+      "seconds": 2.733,
       "loop": false
     }
   },

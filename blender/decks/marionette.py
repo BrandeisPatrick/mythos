@@ -146,7 +146,11 @@ def blank_head(m, bone, R, o, k=1., cracks=(), lo=0., hi=3., face=LACQ):
     g.v *= k
 
     def fn(t):
-        black(t, None, .75, lo, hi, face)
+        if face == LACQ:
+            black(t, None, .75, lo, hi)
+        else:                                               # a mask of old bone
+            t.paint(face).light(.35, S(-t.n[:, 1], .5, 1) * S(t.n[:, 2], -.3, .5), '#efe6d6').shade(.55, S(t.wy / k, -.05, .02), '#3a2c34')
+            t.paint(LACQ, S(t.wy / k, .020, .024))
         s_ = t.soft((.0035 - np.abs(t.wy / k - .022)) * k)     # the mask is a piece of its own
         t.paint(VOID, s_).raise_(-.006 * k, s_)
         t.paint(GUN, t.soft((.0035 - np.abs(t.wy / k - .032)) * k))
@@ -154,6 +158,23 @@ def blank_head(m, bone, R, o, k=1., cracks=(), lo=0., hi=3., face=LACQ):
         for c in cracks:
             crack(t, [(x * k, z * k) for x, z in c], .0042 * k)
     m.add(place(g.use('bone'), R, o, fn), bone)
+
+
+def long_blade(m, bone, path, wide, side, lo=0., hi=3., flat=.13, res=5, light=(.10, .72), thick=1.):
+    """A thin blade of steel along a path with a line of light in its middle; side: the way its flat looks."""
+    w = np.asarray(wide, float)
+    g = tube(path, np.stack([w, np.maximum(w * flat, .0005)], 1), section=[(1, 0), (.42, 1), (0, 1.15), (-.42, 1), (-1, 0), (-.42, -1), (0, -1.15), (.42, -1)], res=res, sharp=25, cap='flat', up=side).use('metal')
+    a, b = light
+
+    def fn(t):
+        q = t.z / float(t.z.max())
+        e = np.abs(t.x) / (np.interp(q, np.linspace(0, 1, len(w)), w) + 1e-4)
+        t.paint('#4a5060').light(.30, S(t.y, 0, .012), STEEL).shade(.5, S(e, .1, .5) * (1 - S(e, .5, .62)), '#0a0612')
+        t.paint('#dfe6f4', S(e, .62, .74))
+        k = S(q, a, a + .06) * (1 - S(q, b, b + .1))
+        t.paint('#4a1070', t.soft(.012 * thick - np.abs(t.x)) * k * .8).paint('#e79cff', t.soft(.0050 * thick - np.abs(t.x)) * k)
+        dusk(t, lo, hi, .85, .2)
+    m.add(g.brush(fn), bone)
 
 
 # ---------------------------------------------------------------- light

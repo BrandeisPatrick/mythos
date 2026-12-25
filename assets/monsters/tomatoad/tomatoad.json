@@ -14,22 +14,22 @@
   "lore": "Ripe since the first of July and on the fire ever since. Nobody stirs it any more. It has begun to stir by itself.",
   "model": "tomatoad.glb",
   "art": "tomatoad_art.png",
-  "tris": 23250,
+  "tris": 23082,
   "bones": 13,
   "size": [
-    1.69,
-    1.79,
-    2.9
+    2.1,
+    2.18,
+    3.18
   ],
   "min": [
-    -0.66,
-    -0.98,
+    -0.84,
+    -1.19,
     -0.02
   ],
   "max": [
-    1.03,
-    0.81,
-    2.88
+    1.26,
+    0.99,
+    3.16
   ],
   "clips": {
     "idle": {

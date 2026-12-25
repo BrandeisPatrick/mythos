@@ -12,22 +12,22 @@
   "lore": "It waves the ships in and waves them out again. Pilots wave back, and only later wonder which of the two had been the order.",
   "model": "palmagon.glb",
   "art": "palmagon_art.png",
-  "tris": 30504,
+  "tris": 31128,
   "bones": 24,
   "size": [
-    4.68,
-    2.94,
-    1.92
+    3.07,
+    3.67,
+    2.47
   ],
   "min": [
-    -2.34,
-    -1.67,
-    0.59
+    -1.54,
+    -2.18,
+    0.35
   ],
   "max": [
-    2.34,
-    1.27,
-    2.51
+    1.54,
+    1.49,
+    2.82
   ],
   "clips": {
     "idle": {

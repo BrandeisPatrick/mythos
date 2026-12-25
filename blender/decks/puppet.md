@@ -22,14 +22,27 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 | | Slug | Kind of puppet | Outline | Level, ATK / DEF | Job |
 | --- | --- | --- | --- | --- | --- |
 | small | `gantodile` | a whole winged dragon of carved dark walnut, wings of old curtain | spread wings, neck in an S, one claw raised | 3, 1500 / 1600 | bites and drags a monster over |
-| small | `springald` | jack-in-the-box: a jester's half-mask on a spring | box, spiral, three-horned cap | 4, 1700 / 1400 | leaps out when it is turned over |
-| small | `paladrel` | an empty suit of blackened steel in its strings, nobody inside | tall, long sword, long torn cloak, open dark helm | 4, 1900 / 1300 | swings in and changes places |
-| medium | `matronyx` | nested doll: a guardian with smaller ones inside | a full pear shape that opens at the belt | 5, 1900 / 2600 | keeps others inside herself |
+| small | `springald` | black box with a crank: a spring spine, an empty hood, one scythe arm | box, tall bent spiral, hood, great scythe | 4, 1700 / 1400 | leaps out when it is turned over |
+| small | `paladrel` | faceless duellist with four jointed arms, each with a blade instead of a hand | bent far forward, four long blades to four sides | 4, 1900 / 1300 | swings in and changes places |
+| medium | `matronyx` | a coffin-shaped cabinet with a cabinet in it, and another; her own arms hold the doors | open doors with blades, light at the end, tilted head | 4, 1300 / 2000 | keeps others inside herself |
 | medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
 | medium | `umbrelace` | shadow puppet: a dragon of pierced hide, lit from behind | flat, long, flames along the back | 6, 2400 / 1800 | draws its shadow over a monster |
 | boss | `kernelith` | nutcracker: a gate house with a jaw | square tower, battlements, a mouth like a portcullis | 7, 2500 / 3000 | stands in the way and cracks what comes |
-| boss | `maestrigon` | the player himself: gloves, mask and mantle, nobody inside | crown and collar, two giant hands, a lit stage, and a cross above him too | 8, 3000 / 2500 | moves the rival's monsters |
+| boss | `maestrigon` | kneeling giant of black lacquer with a whole theatre in its open chest | one arm pulled up high, long fingers with lines of light, lit stage | 8, 3000 / 2500 | moves the rival's monsters |
 
-All eight are new and replace no older monster. All of them side by side: `puppet.webp`. The two small dolls beside Matronyx hang on no string on purpose; her story says so.
+All eight are new and replace no older monster. All of them side by side: `puppet.webp`.
 
-Covers after the owner's taste (`_JUDGE.md`): `gantodile` and `paladrel`, one thing each, own dark colours written in their scripts. The kit's colours stay those of the first look, which `hobbarion` keeps.
+## The second look: creepy in a good way
+
+Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keeps the first look and its colours). Done: `maestrigon`, `springald`, `paladrel`, `matronyx`. Still in an older look: `gantodile`, `kernelith`, `umbrelace`.
+
+| | |
+| --- | --- |
+| Bodies | machines in human shape, adult-sized: turned limbs a little too long, great ball joints with a slot and a brass pin, long fingers of beads |
+| Materials | black lacquer `#101018` with one long cold light, gunmetal `#3c414d`, bone `#c6b9a4`, wine-dark cloth `#5a1028`, a little brass `#a07a3a` |
+| Light | one cold magenta-violet, `#c044ff`: strings, cracks, the stage |
+| Face | none: an empty oval, a split with light behind it, or an empty hood |
+| Strings | thin lines of light out of the dark above, no cross; some are cut |
+| Moves | dead still, then a jerk (`jerks`); the pose is wrong on purpose |
+
+`puppet.webp` still shows the first look.
