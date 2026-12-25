@@ -9,46 +9,46 @@
   "defense": 2300,
   "accent": "#ff2a45",
   "range": "ranged",
-  "lore": "It crossed the desert in nine nights and left no track but six small rings in the sand. On the tenth morning a tower was missing, and the thunder arrived an hour later.",
+  "lore": "It crossed the desert in nine nights and left no track but eight small rings in the sand. On the tenth morning a tower was missing, and the thunder arrived an hour later.",
   "model": "arachnode.glb",
   "art": "arachnode_art.png",
-  "tris": 58408,
-  "bones": 79,
+  "tris": 114684,
+  "bones": 88,
   "size": [
-    3.79,
-    3.79,
-    2.19
+    3.38,
+    3.77,
+    2.46
   ],
   "min": [
-    -1.89,
-    -2.14,
-    -0.0
+    -1.69,
+    -1.92,
+    0.01
   ],
   "max": [
-    1.89,
-    1.65,
-    2.19
+    1.69,
+    1.85,
+    2.46
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.867,
       "loop": false,
-      "hit": 1.2
+      "hit": 1.5
     },
     "defend": {
       "seconds": 2.2,
       "loop": false,
       "guard": [
         0.467,
-        1.667
+        1.633
       ]
     },
     "summon": {
-      "seconds": 2.1,
+      "seconds": 2.133,
       "loop": false
     }
   },
