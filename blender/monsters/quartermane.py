@@ -23,7 +23,7 @@ def body(y):
     b = c.arch(y, ZB(y))
     w, s, z = ww(y), zs(y), zc(y)
     m = b + (s - b) * .52
-    return [(w - .12, b + .02), (w - .015, b), (w, m), (w - .035, s - .07), (w - .17, s + .015), (w * .52, z - .012), (w * .40, z + .022), (0, z + .030)]
+    return [(w - .12, b + .02), (w - .015, b), (w, m), (w - .035, max(s - .07, b + (s - b) * .80)), (w - .17, s + .015), (w * .52, z - .012), (w * .40, z + .022), (0, z + .030)]
 
 
 B = c.shell(body, Y0, Y1, 66, nose=(.20, 5., .70), tail=(.16, 5., .80), res=4, dense=((c.yf, .6), (c.yr, .7)), rake=lambda y, z: -.42 * np.clip(z - .66, 0, 1) * smoothstep(-y, 1.5, 2.2))

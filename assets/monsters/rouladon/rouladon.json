@@ -1,0 +1,58 @@
+{
+  "slug": "rouladon",
+  "name": "Rouladon, Ram of the Rolled Field",
+  "deck": "Candy",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#ff9fc8",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "The baker rolled it up to end an argument. It has been unrolling the hills behind the village ever since, and nobody has reached the end of it.",
+  "model": "rouladon.glb",
+  "art": "rouladon_art.png",
+  "tris": 31192,
+  "bones": 20,
+  "size": [
+    1.06,
+    2.25,
+    1.59
+  ],
+  "min": [
+    -0.53,
+    -1.17,
+    -0.0
+  ],
+  "max": [
+    0.53,
+    1.07,
+    1.59
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.733
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -370,6 +370,24 @@ test('Norse: stronger for every 1000 life lost, up to a limit, and never for lif
 test('Norse: the winter takes everybody, on both sides', () => {
   const { d, c, play } = sign('Norse'); assert.equal(d.canPlay(c), false); d.me.field[0] = mon('small'); d.foe.field[1] = mon('boss'); d.foe.field[3] = mon('wall', { hidden: true, pos: 'def' }); const ev = play(); assert.deepEqual(ev.slice(1).map((e) => [e.p, e.z, e.why]), [[1, 1, 'spell'], [1, 3, 'spell'], [0, 0, 'spell']]); assert.ok(d.side.every((s) => s.field.every((m) => !m) && s.grave.some((x) => x.type === 'monster')));
 });
+test('Puppet: once a turn an open rival monster is turned, one way or the other', () => {
+  const d = styled('Puppet'), pull = (t) => d.do({ a: 'pull', t }); d.foe.field[0] = mon('boss', { pos: 'def' }); d.foe.field[1] = mon('mid'); d.foe.field[2] = mon('wall', { hidden: true, pos: 'def' }); assert.deepEqual([0, 1, 2, 3].map((t) => d.canPull(t)), [true, true, false, false]); const was = d.check(); for (const t of [2, 3, 7, undefined]) assert.throws(() => pull(t)); assert.equal(d.check(), was);
+  assert.deepEqual(pull(1), [{ e: 'style', p: 0 }, { e: 'position', p: 1, z: 1, pos: 'def', forced: true, slug: 'mid' }]); assert.equal(d.foe.field[1].pos, 'def'); assert.throws(() => pull(0), undefined, 'once a turn'); d.finish(); assert.throws(() => d.pull(0), undefined, 'the rival has no strings'); assert.equal(d.canTurn(1), true, 'it may turn back in its own turn');
+  d.finish(); pull(0); assert.equal(d.foe.field[0].pos, 'atk'); d.finish(); d.finish(); d.me.back[4] = null; assert.equal(d.canPull(0), false, 'only with the spell on the table');
+});
+test('Puppet: a rival monster strikes the strongest other one of its side, and the life is lost there', () => {
+  let { d, c, play } = sign('Puppet'); d.foe.field[0] = mon('small'); d.foe.field[2] = mon('boss', { hidden: true, pos: 'def' }); assert.equal(d.canPlay(c), false, 'it needs two that lie open'); d.foe.field[1] = mon('mid'); d.foe.field[3] = mon('wall'); assert.deepEqual(d.marks(c), [0, 1, 3]);
+  assert.deepEqual(d.do({ a: 'play', id: c.id, at: 0 }).slice(1), [{ e: 'feud', p: 1, z: 0, target: 1, slug: 'small', foe: 'mid', pos: 'atk', atk: 1800, against: 2400 }, { e: 'destroy', p: 1, z: 0, slug: 'small', why: 'spell' }, { e: 'life', p: 1, by: -600, now: 7400 }]); assert.equal(d.me.life, 8000);
+  const run = (set, at) => { const s = sign('Puppet'); set(s.d.foe.field); s.d.do({ a: 'play', id: s.c.id, at }); return [s.d.foe.field.map((m) => m?.slug ?? 0).slice(0, 2), s.d.foe.life]; };
+  assert.deepEqual(run((f) => { f[0] = mon('mid'); f[1] = mon('small', { pos: 'def' }); }, 0), [['mid', 0], 8000], 'through a defender nothing is lost'); assert.deepEqual(run((f) => { f[0] = mon('small'); f[1] = mon('wall', { pos: 'def' }); }, 0), [['small', 'wall'], 7700]); assert.deepEqual(run((f) => { f[0] = mon('small'); f[1] = mon('small'); }, 1), [[0, 0], 8000]);
+  ({ d, c } = sign('Puppet')); d.foe.shield = true; d.foe.field[0] = mon('small'); d.foe.field[1] = mon('small'); assert.equal(d.do({ a: 'play', id: c.id, at: 0 }).filter((e) => e.e === 'style').length, 1); assert.ok(d.foe.field[0] && d.foe.field[1]);
+});
+test('Puppet: once set, the card turns an attack on the attacker’s own side', () => {
+  const set = (more) => { const d = styled('Fish', 'Puppet'), c = spell('sign'); d.minds = ['ask', 'ask']; d.foe.back[0] = c; d.me.field[0] = mon('boss'); d.foe.field[3] = mon('small'); if (more) d.me.field[1] = mon('mid'); return d; };
+  let d = set(true), ev = d.attack(0, 3); assert.deepEqual(d.ask.may, [0]); ev = d.do({ a: 'answer', z: 0, p: 1 }); assert.deepEqual(ev.map((e) => [e.e, e.p]), [['snare', 1], ['feud', 0], ['destroy', 0], ['life', 0]]); assert.equal(d.me.life, 7500); assert.equal(d.canAttack(0), false, 'the attack is spent'); assert.ok(d.foe.field[3]); assert.equal(d.foe.grave.at(-1).kind, 'sign');
+  d = set(false); d.attack(0, 3); assert.equal(d.ask, null, 'one alone has nobody to strike'); assert.equal(d.foe.field[3], null);
+  d = styled('Fish', 'Fish'); d.minds = ['ask', 'ask']; d.foe.back[0] = spell('sign'); d.me.field[0] = mon('boss'); d.me.field[1] = mon('mid'); d.attack(0); assert.equal(d.ask, null, 'no other deck has such a card');
+});
 test('Pixel is Arcade under another name', () => {
   assert.equal(STYLES.Pixel, STYLES.Arcade); const own = cards.slice(0, 3), run = (a) => { const d = new Duel(cards, buildDeck(own, a), buildDeck(own, 'Dino'), 11, [a, 'Dino']); d.begin(); while (d.winner === null) { const f = think(d); f ? f() : d.finish(); } return d.check(); };
   assert.equal(run('Pixel'), run('Arcade')); assert.equal(new Duel(cards, [], [], 1, ['Pixel']).side[0].style, 'Arcade'); assert.equal(spellOf('sign', 'Pixel').name, 'One More Life');
@@ -387,6 +405,8 @@ test('the computer plays the new decks with sense', () => {
   assert.equal(plays('Egypt', (x) => { x.foe.field[0] = mon('boss'); x.me.field[0] = mon('small'); }), true); assert.equal(plays('Egypt', (x) => { x.foe.field[0] = mon('small'); x.me.field[0] = mon('boss'); }), false);
   assert.equal(plays('Trooper', (x) => { x.foe.field[0] = mon('boss'); x.foe.field[1] = mon('mid'); x.me.field[0] = mon('small'); x.me.field[1] = mon('mid'); }), true); assert.equal(plays('Trooper', (x) => { x.foe.field[0] = mon('small'); x.me.field[0] = mon('boss'); }), false);
   assert.equal(plays('Starship', (x) => { x.foe.field[0] = mon('boss'); x.me.field[0] = mon('small'); }), true); assert.equal(plays('Bird', (x) => { x.foe.field[0] = mon('boss'); }), false, 'no storm for nobody');
+  d = styled('Puppet'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('wall', { pos: 'def' }); run(d); assert.equal(d.side[1].life, 8000 - 1000, 'pulls the wall out of its defence'); d = styled('Puppet'); d.me.field[0] = mon('small', { plus: 100 }); d.foe.field[0] = mon('boss', { guard: -500 }); run(d); assert.equal(d.side[1].field[0], null); assert.equal(d.side[0].life, 8000);
+  assert.equal(plays('Puppet', (x) => { x.foe.field[0] = mon('boss'); x.foe.field[1] = mon('mid'); }), true); d = styled('Fish', 'Puppet'); d.foe.back[0] = spell('sign'); d.minds = [reply, reply]; d.me.field[0] = mon('boss'); d.me.field[1] = mon('mid'); d.attack(0); assert.equal(d.me.field[1], null); assert.equal(d.foe.life, 8000);
   d = styled('Fish', 'Starship'); d.me.style = 'Sports'; d.me.hand = [spell('smite')]; d.foe.shield = true; d.foe.field[0] = mon('boss'); d.foe.field[1] = mon('boss'); run(d); assert.equal(d.side[0].hand.length, 1, 'nothing is wasted on the shields');
 });
 test('every deck has its signs, its colours and its place, and the log tells what the new cards do', async () => {
@@ -394,7 +414,7 @@ test('every deck has its signs, its colours and its place, and the log tells wha
   for (const n of Object.keys(STYLES)) { for (const k of ['way', 'sign']) { const l = pieces(spellOf(k, n), n); assert.ok(l.length > 0 && l.every((x) => !/undefined|#/.test(x.text)), `${n} ${k}`); } const [f, ink, place] = DECK[n]; assert.match(f, /^#[0-9a-f]{6}$/); assert.match(ink, /^#/); assert.ok(place); }
   assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), artOf('sign', 'Arcade')); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
   const say = (way, set, z) => { const { d, play } = sign(way, set); d.cards = Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])); const log = createLog({ d, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(play(z)); return log.text().split('\n').at(-1).trim(); }, two = (x) => { x.me.field[0] = mon('small'); x.foe.field[1] = mon('boss'); };
-  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.match(say('Topology', two), /^You: play Inside Out\. Rival’s monsters swap ATK and DEF\. drew /); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed');
+  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.match(say('Topology', two), /^You: play Inside Out\. Rival’s monsters swap ATK and DEF\. drew /); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −500 life');
 });
 
 // ---- one duel on two screens
@@ -405,7 +425,7 @@ const moves = (d) => { // a legal move of any kind, as plain data
     if (c.type === 'spell' && d.canPlay(c)) all.push({ a: 'play', id: c.id, ...(d.aims(c) ? { z: of(d.aims(c)) } : {}) });
   }
   for (const i of z) {
-    if (d.canTurn(i)) all.push({ a: 'turn', z: i });
+    if (d.canTurn(i)) all.push({ a: 'turn', z: i }); if (d.canPull(i)) all.push({ a: 'pull', t: i });
     if (d.canAttack(i)) { const t = z.filter((q) => d.foe.field[q]); all.push({ a: 'attack', z: i, ...(d.direct(i) && (!t.length || dice() < 0.5) ? {} : { t: of(t) }) }); }
   }
   return dice() < 0.25 || !all.length ? { a: 'finish' } : of(all);

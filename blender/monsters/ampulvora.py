@@ -71,13 +71,14 @@ def hide(t):
     lip = (s > SAT(PI * .8)) & (s < FOLD)
     t.shade(.5, np.clip(1 - np.abs(d_) / .16, 0, 1) * lip, '#1a0a3a')
     t.paint(MINT, t.soft(.030 - np.abs(d_ - .02), .004) * lip).raise_(.01, t.soft(.04 - np.abs(d_ - .02), .02) * lip)
-    deep = np.maximum(smoothstep(s, FOLD - .10, FOLD + .55), 1 - smoothstep(s, SAT(-.42), SAT(-.25)))                # the throat: the net alone is lit
+    t.paint(NIGHT, (1 - smoothstep(s, SAT(-.42), SAT(-.02))) * .92)      # inside and outside are one skin: near the hole it is dark on both
+    deep = np.maximum(smoothstep(s, FOLD - .10, FOLD + .55), 1 - smoothstep(s, SAT(-.68), SAT(-.56)))                # the throat: the net alone is lit
     if deep.max() > 0:
         v = np.arctan2(t.x, t.y)
         r = np.maximum(rad(s), .05)
         lines, *_ = net(t, s, v, .15, TAU / 14, .020, 1., r)
         t.paint('#54123f', smoothstep(s, FOLD - .16, FOLD - .02)).paint(DEEP, deep)
-        t.paint(MINT, lines * np.maximum(smoothstep(s, FOLD, FOLD + .25), 1 - smoothstep(s, SAT(-.55), SAT(-.32))) * .9)
+        t.paint(MINT, lines * np.maximum(smoothstep(s, FOLD, FOLD + .25), 1 - smoothstep(s, SAT(-.70), SAT(-.60))) * .9)
 
 
 m.along(g.brush(hide))

@@ -83,7 +83,7 @@ def base(t):
 
 OFF = (0, 0, Z)
 m.add(slab(-.10, .44, 0, .03, 7).move(*OFF).use('bone').brush(cheese), 'skull')
-m.add(slab(-.36, -.115, .0, .03, 4).move(*OFF).use('skin').brush(base), 'jaw')
+m.add(slab(-.36, -.115, .0, .03, 4).move(*OFF).use('skin').tile('stone', plain=True).brush(base), 'jaw')
 
 
 def coulis(t):
@@ -117,7 +117,7 @@ for y, h in ((-.98, .20), (-.70, .13), (-.44, .11)):
 # cream and the strawberry on the wide end
 ro, core = swirl(.31, .26, 1.7, .11, n=6, res=3)
 for q in (ro, core):
-    m.add(q.move(0, .24, Z + .455).paint('#ffffff').use('bone').surface('smooth').brush(cream(Z + .4, Z + .75, 6, '#ff9cc2', '#fffaf4', .6, '#f0659c')), 'skull')
+    m.add(q.move(0, .24, Z + .455).paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cream(Z + .4, Z + .75, 6, '#ff9cc2', '#fffaf4', .6, '#f0659c')), 'skull')
 st = lathe([(0, -.26), (.07, -.22), (.16, -.06), (.185, .06), (.14, .145), (.05, .16), (0, .15)], 28, 4)
 at = np.array((0, .24, Z + .86))
 m.add(st.rot(18).move(*at).paint(FRUIT).use('bone').surface('smooth').brush(berry(FRUIT, WET, LITE, '#ffd98a', .062)), 'skull')
@@ -130,13 +130,13 @@ m.add(cal.move(0, 0, .155).rot(18).move(*at).grad('#4f7d22', '#9ccb4a', 'z').use
 # hips, tail, legs: piped cream, dipped feet
 cr = cream(.5, 1.7, 6, '#ff9cc2', '#fff7f2', .6, '#f0659c')
 pel = rope([(0, -.12, 1.36), (0, .1, 1.33), (0, .38, 1.36), (0, .62, 1.42)], [.16, .27, .28, .17], 8, .16, 40)
-m.add(pel.paint('#ffffff').use('bone').surface('smooth').brush(cream(1.1, 1.6, 8, '#ff9cc2', '#fff7f2', .6, '#f0659c')), 'hips')
+m.add(pel.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cream(1.1, 1.6, 8, '#ff9cc2', '#fff7f2', .6, '#f0659c')), 'hips')
 tl = rope([(0, .5, 1.42), (0, .85, 1.38), (0, 1.2, 1.45), (0, 1.5, 1.66), (0, 1.66, 1.90)], [.19, .155, .12, .095, .075], 6, .2, 160, 8)
-m.add(tl.paint('#ffffff').use('bone').surface('smooth').brush(cr), bones=tail, power=5)
+m.add(tl.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=tail, power=5)
 tp = tube([(0, 1.60, 1.80), (0, 1.68, 1.93), (0, 1.74, 2.08), (0, 1.80, 2.32)], [.085, .125, .11, 0], 18, 5)
 m.add(tp.paint('#ffffff').use('bone').surface('smooth').brush(dipped()), 'tail4')
 l = rope([(HIP[0] - .10, HIP[1], HIP[2] - .10), (HIP[0] + .01, HIP[1] - .02, HIP[2] - .06), KNEE, ANK], [.12, .185, .14, .1], 6, .2, 60)
-m.add(l.paint('#ffffff').use('bone').surface('smooth').brush(cr), bones=['leg1.L', 'leg2.L'], power=7, mirror=True)
+m.add(l.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=['leg1.L', 'leg2.L'], power=7, mirror=True)
 f = [tube([(0, 0, .10), (0, 0, 0), (0, -.10, -.16), (0, -.16, -.24)], [.115, .12, .125, .13], 14, 3), ball((.15, .15, .10)).move(0, -.18, -.24)]
 for a in (-30, 0, 30):
     d = (math.sin(math.radians(a)), -math.cos(math.radians(a)))
@@ -145,7 +145,7 @@ f.append(tube([(0, -.08, -.24), (0, .16, -.29)], [.075, .035], 10, 3))
 ft = fuse(f, voxel=.026, smooth=4, tris=2200)
 ft.v[:, 2] = np.maximum(ft.v[:, 2], -.335)
 m.add(ft.move(*ANK).use('bone').surface('smooth').paint('#ffffff').brush(dipped()), 'foot.L', mirror=True)
-m.add(border(.10, .06, 9).brush(bordered(9)).move(ANK[0], ANK[1] + .0, ANK[2] + .09), 'leg2.L', mirror=True)
+m.add(border(.10, .06, 9).use('skin').tile('skin', plain=True).brush(bordered(9)).move(ANK[0], ANK[1] + .0, ANK[2] + .09), 'leg2.L', mirror=True)
 
 
 # ---- effects

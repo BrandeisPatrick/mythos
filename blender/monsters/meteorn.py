@@ -11,7 +11,7 @@ U = m.U
 SH = m.P['shoulder'][2] / U
 
 
-m.armour(bulk=1.14, shoulder=1.04, helmet=dict(fin=.11, flare=1.5, size=.98), hands=(135, 135), boots=1.12)
+m.armour(bulk=1.14, shoulder=1.30, white=True, helmet=dict(fin=.30, flare=1.5, size=1.06), hands=(135, 135), boots=1.12)
 
 # ---- two drop engines on the back, bells down
 CY = m.P['chest'][2]
@@ -31,30 +31,23 @@ for q in (1, -1):
         for k in (-.80, -.88, -.96):
             groove(t, t.band(t.z, k * U, .012))
         inside(t)
-    m.add(g.rot(x=-8, y=q * 7).move(q * .52 * U, 1.12 * U, CY + .42 * U).use('bone').brush(jet), 'chest')
+    m.add(g.rot(x=-8, y=q * 7).move(q * .74 * U, 1.18 * U, CY + .62 * U).use('bone').brush(jet), 'chest')
 m.pack(w=.46, h=1.1, d=.22, z=-.10, y=.78, num=False)
 
-# ---- the cloth between his legs, with the sign: a stitched hem, a woven border
-m.panel(0, 95, 2.45, .62, (OLIVE_D, OLIVE), trim=None, off=.16, flare=.10, tip=.35, inside=BONE_D)
-pan = m.parts[-1]
-
-ZB = np.linspace(pan.v[:, 2].min(), pan.v[:, 2].max(), 14) / U
-WB = np.array([np.abs(pan.v[np.abs(pan.v[:, 2] / U - z_) < .12, 0]).max() / U for z_ in ZB])
-
-
-def cloth_(t):
-    z = t.wz / U
-    zt, zb = 4.45, 2.05
-    t.paint(t.ramp((z - zb) / (zt - zb), [(0, BONE_D), (.5, BONE), (1, BONE_L)]))
-    e = np.interp(z, ZB, WB) - np.abs(t.wx / U)
-    t.paint(OLIVE, t.band(e, .045, .05)); st = t.band(e, .10, .014) * t.stripes(t.wz, .06, .6); t.paint(YELLOW_D, st).raise_(.003, st)
-    t.paint(OLIVE_D, Stencil(t, (0, -3, 3.15 * U), size=.40 * U, on='w', deep=9).sign())
-    t.paint(OLIVE, Stencil(t, (0, -3, 2.72 * U), size=U, on='w', deep=9).box(0, 0, .30, .035, .01))
-    t.shade(.5, smoothstep(t.hollow, .25, .85), '#4a3c1c')
-    t.paint(DUST, .6 * (1 - smoothstep(z + .15 * t.noise(.3, 2, 2, 'w'), 2.0, 2.9)))
+# ---- a broad bone white cloth behind, between the engines, with the sign
+def cloth_(t, L, half):
+    out, z = t.y < 0, t.z / L
+    t.paint(t.ramp(z, [(0, BONE_L), (.6, BONE), (1, BONE_D)])); t.paint(SUIT_L, ~out)
+    d = np.minimum(half() - np.abs(t.x), L - t.z)
+    t.paint(OLIVE, t.band(d, .15 * U, .12 * U))
+    for e in (.05, .25):
+        st = t.band(d, e * U, .016) * t.stripes(np.where(half() - np.abs(t.x) < L - t.z, t.z, t.x), .07, .6); t.paint(YELLOW_D, st).raise_(.003, st)
+    t.paint(OLIVE_D, Stencil(t, (0, 0, .66 * L), (-1, 0, 0), (0, 0, -1), size=1.05 * U, deep=9).sign() * out)
+    t.shade(.4, smoothstep(t.hollow, .2, .8), '#4a3c1c')
+    t.paint(DUST, .65 * (1 - smoothstep(L - t.z + .12 * t.noise(.3, 6, 2), 0, .28 * L)))
 
 
-pan.brush(cloth_)
+m.cape_(cloth_, length=5.0, width=.92, flare=.50, folds=4, off=.42, bones=4, c=(BONE_D, BONE), inner=SUIT_L)
 
 # ---- the hammer: a pile driver on a pole
 sh = pod([(-1.0 * U, .10 * U, .10 * U), (-.92 * U, .10 * U, .10 * U), (-.88 * U, .068 * U, .068 * U), (1.95 * U, .068 * U, .068 * U)], 18, 2.1, 1, .02 * U, None, (0, 0))
@@ -94,7 +87,8 @@ def head(t):
         groove(t, f * t.band(r, e, .03), .006, STEEL_D)
 
 
-m.gun(hd.move(0, 0, HZ).use('metal'), head)
+hd.v *= [1.5, 1.30, 1.5]                                                 # a champion's hammer: thickened after the paint was laid out
+m.gun(hd.move(0, 0, HZ + .10 * U).use('metal'), head)
 m.clasp((0, 0, 1.05 * U), (0, 0, 1), (-1, 0, 0), (1, .5, -.5))
 m.dust(12, r=.24)
 m.shockring('ring', 1.0, .14)
@@ -165,42 +159,50 @@ def grip(p, at, up, face=(0, -1, 0)):
     return m.wield(p, -1, at, f, z, pole=(-1, .7, -.5))
 
 
+def rest(p, dz=0.):
+    """The hammer over the right shoulder, its head up and outwards; the left fist free."""
+    own, m._clasp = m._clasp, None
+    grip(p, (-1.55, -1.02, SH - 1.30 + dz), (-.42, .50, .76), (-.55, -.80, .1))
+    m.hold(p, 1, A(1.62, -.35, SH - 2.42 + dz) * U, (.1, -1, -.1), (-1, .1, 0), (1, .6, -.2))
+    m._clasp = own
+    return p
+
+
 def ready(b=0.):
-    p = m.fight(1, .16 + .02 * b, 1.05, 26, 2 + 1.2 * b)
-    return grip(p, (-.40, -1.02, SH - 2.25 + .03 * b), (.78, -.24, .58), (.30, -1, .0))
+    return rest(m.fight(1, .18 + .02 * b, 1.05, 10, 1 + 1.2 * b), .03 * b)
 
 
 READY = ready(); m.stance(READY)
-live = m.grip2()
-m.play('idle', 96, {0: READY, 48: ready(1)}, live=live, loop=True, step=3)
+hands = lambda a, b, c, d: m.grip2(lambda f: float(smoothstep(f, a, b)) * (1 - float(smoothstep(f, c, d))))        # when the left hand is on the pole
+m.play('idle', 96, {0: READY, 48: ready(1)}, loop=True, step=3)
 
 # ---- attack: a step, the hammer rises behind him, and the ground takes it
 K, HIT = {}, 31
 UPP = grip(m.fight(1, .10, .9, 40, -12, (0, .1)), (-.50, -.30, SH + .55), (-.30, .72, .55), (-.2, -.4, .9))
 OVER = grip(m.fight(1, .35, 1.1, 14, 8, (0, -1.0)), (-.10, -1.70, SH + 1.0), (.0, .10, 1.), (0, -1, 0))
-SLAM = grip(m.fight(1, .95, 1.35, -6, 34, (0, -1.7)), (-.05, -3.45, 2.05), (.02, -.93, -.18), (0, -.2, -1))
-REST = grip(m.fight(1, .90, 1.35, -6, 31, (0, -1.7)), (-.05, -3.42, 2.10), (.02, -.93, -.20), (0, -.2, -1))
+SLAM = grip(m.fight(1, .95, 1.35, -6, 34, (0, -1.7)), (-.05, -3.45, 2.45), (.02, -.93, -.18), (0, -.2, -1))
+REST = grip(m.fight(1, .90, 1.35, -6, 31, (0, -1.7)), (-.05, -3.42, 2.50), (.02, -.93, -.20), (0, -.2, -1))
 LIFT = grip(m.fight(1, .45, 1.0, 16, 10, (0, -.7)), (-.30, -1.90, SH - 2.2), (.35, -.60, .60), (.2, -1, -.3))
 at = tuple(A(0, -5.55, 0) * U + UP * .03)
 show(K, 'fx_ring', (HIT, .3, at), (HIT + 5, 1.7, at), (HIT + 13, 2.2, at), (HIT + 14, .01, at))
 show(K, 'fx_ring2', (HIT + 3, .3, at), (HIT + 9, 1.2, at), (HIT + 16, 1.55, at), (HIT + 17, .01, at))
 m.puff(K, HIT, at, 1.5, 12, 22, .5, 1.25)
-m.play('attack', 74, {13: UPP, 25: OVER, HIT: SLAM, 41: REST, 57: LIFT}, K, live, step=1, hit=HIT)
+m.play('attack', 74, {13: UPP, 25: OVER, HIT: SLAM, 41: REST, 57: LIFT}, K, hands(3, 11, 58, 70), step=1, hit=HIT)
 
 # ---- defend: he sets the hammer down on its head before him and stands like a gate
 K = {}
-PL = grip(m.fight(1, .55, 1.25, 8, 6), (-.92, -1.30, SH - 1.75), (1, -.05, .10), (.0, -1, .1))        # the hammer lies across him like the bar of a gate
-PH = grip(m.fight(1, .72, 1.25, 8, 0, (0, .16)), (-.92, -1.05, SH - 1.98), (1, -.05, .06), (.0, -1, .2))
-RAISE = grip(m.fight(-1, .10, .9, 0, 0, (0, .1)), (-.80, -1.10, SH - 1.0), (.95, -.1, .35), (.0, -1, .1))
+PL = grip(m.fight(1, .55, 1.25, 8, 6), (-1.15, -1.50, SH - 1.65), (1, -.05, .10), (.0, -1, .1))        # the hammer lies across him like the bar of a gate
+PH = grip(m.fight(1, .72, 1.25, 8, 0, (0, .16)), (-1.15, -1.25, SH - 1.88), (1, -.05, .06), (.0, -1, .2))
+RAISE = grip(m.fight(-1, .10, .9, 0, 0, (0, .1)), (-1.0, -1.35, SH - 1.0), (.95, -.1, .35), (.0, -1, .1))
 g0 = (0, -.6 * U, .03)
 show(K, 'fx_ring', (14, .3, g0), (19, 1.25, g0), (27, 1.6, g0), (28, .01, g0))
 m.puff(K, 14, g0, 1.1, 10, 18, .4)
-m.play('defend', 66, {8: RAISE, 14: PL, 28: PL, 31: PH, 38: PL, 50: PL}, K, live, step=2, guard=(14, 50))
+m.play('defend', 66, {8: RAISE, 14: PL, 28: PL, 31: PH, 38: PL, 50: PL}, K, hands(3, 12, 51, 62), step=2, guard=(14, 50))
 
 # ---- summon: the capsule falls, stands, opens; he rises inside it and takes his ground
 K, L, DOWN = {}, 66, 10
-CR = grip(m.fight(1, 1.75, .42, 4, 26), (-.30, -.95, 3.25), (.62, -.10, .80), (.35, -1, 0))
-UPR = grip(m.fight(1, .02, .8, 20, -4), (-.42, -.95, SH - 1.6), (.62, -.22, .80), (.35, -1, 0))
+CR = grip(m.kneel(22, 4), (-.35, -1.15, 3.0), (.35, .15, .93), (0, -1, 0))
+UPR = grip(m.fight(1, .02, .7, 10, -4), (-.45, -1.05, SH - 1.6), (.30, .0, .95), (0, -1, 0))
 h_ = lambda f: 8.5 * max(0, 1 - f / DOWN) ** 1.0
 for f in list(range(0, DOWN + 1, 2)) + list(range(12, 58, 2)):
     dz = h_(f) - .05 * (f in (DOWN, 12)) - 1.5 * float(smoothstep(f, 40, 56))
@@ -221,11 +223,14 @@ show(K, 'fx_ring', (DOWN, .8, g0), (DOWN + 6, 2.2, g0), (DOWN + 14, 2.7, g0), (D
 m.puff(K, DOWN, g0, 2.5, 12, 24, .7, 1.5)
 
 
+SUMH = m.grip2(lambda f: 1 - float(smoothstep(f, 50, 62)))
+
+
 def born(a, f):
-    live(a, f)
+    SUMH(a, f)
     a._set('root', None, None, (max(.001, float(f >= DOWN + 3)),) * 3)
 
 
 m.play('summon', L, {0: CR, 26: CR, 42: UPR, 48: UPR, L: READY}, K, born, step=1)
 
-m.make(dict(clip='attack', frame=15, yaw=24, pitch=0, zoom=.9))
+m.make(dict(clip='idle', frame=0, yaw=22, pitch=0, zoom=.96))
