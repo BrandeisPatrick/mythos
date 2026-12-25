@@ -164,13 +164,10 @@ def gable(t):
     quills(t, .33, 1.35, .905, 4, .56, back=(M1, M2))
     f_, y = t.x, t.z
     joint(t, A(1.35, .4, 2.5), (1, .2, .55), .80, .070, 7); joint(t, A(-1.0, .3, 2.6), (1, -.2, -.5), .70, .065, 8)
-    # the sun of the pediment stands in the middle of the gable, drawn on both sides
-    x, z = np.abs(t.wx) - 1.16, t.wz - 2.62
-    R, a = np.hypot(x, z), np.arctan2(z, x)
-    on = t.soft(.30 - R)
-    t.paint(t.ramp(R, [(0, B2), (.30, B1)]), on)
-    ray = t.soft((.045 * (1 - (R - .12) / .16) - np.abs(((a / (2 * pi) * 14 + .5) % 1) - .5) / 14 * 2 * pi * R)) * (R > .11) * (R < .27)
-    gold(t, np.maximum.reduce([ray, t.soft(.014 - np.abs(R - .285)), t.soft(.012 - np.abs(R - .105)), t.soft(.010 - meander_square(x, z, .060, t.px))]) * on, .009)
+    # a great palmette stands in the middle of the gable, drawn on both sides
+    d, bud = fan(np.abs(t.wx) - 1.16, t.wz - 2.60, .34, 7)
+    gold(t, np.maximum(t.soft(d + .020), t.soft(bud)), .009)
+    t.paint(t.ramp(t.wz, [(2.35, B0), (2.95, B2)]), t.soft(d - .004))
 
 
 m.add(wing_sheet(LEAD, TIP, 7, .10, (0, -1, 0), .05, .11, 71, 10, gable), bones=['wing1.L', 'wing2.L'], power=5, mirror=True)

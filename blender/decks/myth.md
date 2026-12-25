@@ -9,8 +9,8 @@ No retelling of the known heroes and no people.
 | Materials | matt **white marble** (`stone`), old **olive bronze** and glaze (`metal`, once `gem`), **gold** |
 | Colours | warm white `#f4eee8`, in the shade violet `#bfb0cc`, never brown (60 %); olive `#47522a` (30 %); gold `#e0a92e` (10 %): joints, trims, claws |
 | Broken and mended | two or three broad joints of gold right through a large form (`joint`), and one piece that was made again in gold (`chip`: an ear, a corner, a roof tile) |
-| Sign of the family | a laurel wreath round one line that winds into a square, gold on olive. On the shoulders; where there are no shoulders the winding line stands on shield, jar or wing |
-| Frieze | one painted band, key pattern, running wave, laurel or tongues (`frieze`), at neck, waist, wrist or cornice |
+| Sign of the family | an open palmette: seven olive leaves with a gold edge on two gold buds, freestanding (`sign`, `fan`). On the shoulders; larger on axe or wing. **Never** a wreath, a ring, a whirl, a cross or a lone square meander as an emblem, and no meander inside a ring: that comes close to emblems of extremist parties |
+| Frieze | one painted band, key pattern (only as a plain border along an edge), running wave, laurel or tongues (`frieze`), at neck, waist, wrist or cornice |
 | Eyes | inlaid amber that glows, a dark slit, a rim of bronze |
 | Effects | rings of gold laurel, soft gold arcs, chips of marble. No white, no flash |
 | Rank | small: animal and one object. Medium: a second animal, several heads or a weapon. Boss: a whole temple |
