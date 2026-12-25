@@ -495,7 +495,10 @@ async function play(events) {
     }
     if (e.why === 'fuse') { // both rise as light and meet where the new one will stand
       const two = events.filter((x) => x.why === 'fuse'), to = events.find((x) => x.fuse); if (two[0] !== e || fast) { draw(); continue; }
-      if (e.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(e.p), two.map((x) => x.z), to.z, () => { ahead = ahead.filter((x) => x.why !== 'fuse'); draw(); }, set.cam !== 'board')); continue;
+      if (e.p !== ME) await banner(monsterCard(d.cards[to.slug]), 1300); plate(0, null); plate(1, null); $('harm').textContent = ''; sound.play('fuse'); await on(world.fuse(s(e.p), two.map((x) => x.z), to.z, (came) => { if (came) { events = events.filter((x, k) => k <= i || !(x.part || x.why === 'fuse')); /* all of that has been seen */ if (!d.side[to.p].field[to.z]) was[to.p][to.z] = { id: `${to.slug} ${d.turn}`, slug: to.slug, pos: 'atk', hidden: false }; } ahead = ahead.filter((x) => x.why !== 'fuse' && !(came && (x === to || x.part))); draw(); }, set.cam !== 'board', d.cards[to.slug])); continue;
+    }
+    if (e.why === 'split' && !fast) { // its parts come out of it, each to its own zone
+      const l = rest.filter((x) => x.e === 'rise' && x.from === 'split' && x.p === e.p); if (l.length && await on(world.part(s(e.p), e.z, l, () => { for (const x of l) if (!d.side[x.p].field[x.z]) was[x.p][x.z] = { id: `${x.slug} ${d.turn}`, slug: x.slug, pos: 'atk', hidden: false }; ahead = rest.filter((x) => !l.includes(x)); draw(); for (const x of l) heard(x, []); }))) { events = events.filter((x) => !l.includes(x)); continue; }
     }
     if (e.e === 'rise' && e.from === 'form' && !fast) { const old = events.slice(0, i).findLast((x) => x.e === 'destroy' && x.p === e.p && x.under); if (old) { const w = el('span', 'mask'); w.style.setProperty('--f', DECK[names[e.p]][0]); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `${short(d.cards[old.slug])} is broken, ${short(d.cards[e.slug])} stands behind it`); w.append(round_(d.cards[old.slug], 'broken'), round_(d.cards[e.slug], 'on')); $('banner').replaceChildren(w); setTimeout(() => w.remove(), 1700); } } // the mask is broken, not who wore it
     if (e.e === 'summon' || e.e === 'rise') {

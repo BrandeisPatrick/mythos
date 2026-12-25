@@ -161,6 +161,7 @@ export function move(m, plan, body) {
   return {
     level: 2, gaze: null, plan, onland: null, // onland: called when a great one sets down in its entrance
     begin(a) { last = null; if (a.getClip().name === 'summon') { landed = m.rank !== 'ace' || !clips.summon; } else { landed = true; set(0); } },
+    plain() { landed = true; set(0); }, // the clip runs as it is
     // It is destroyed and falls the way the blow went. How long it may take is up to the caller. False: too far away, nothing is shown.
     fall() { if (this.level < 1) return false; if (clock - blowAt > 1.2) { blowX = -Math.sin(m.root.rotation.y); blowZ = -Math.cos(m.root.rotation.y); } down = 0; return true; },
     // A blow or a push: x, z the way it goes, how: 1 for an ordinary one. head: how much of it whips on in the head.
@@ -183,7 +184,7 @@ export function move(m, plan, body) {
       // pressed together when it lands, takes off or is hit, and long again after it: five parts in a hundred at most
       if (jelly && idle && clock > quiver) { quiver = clock + 5 + Math.random() * 7; press[1] -= 0.3 * jelly; } // now and then a soft body quivers
       spring(hard ? 24 : jelly ? 15 - size : 17 - size, jelly ? 0.34 - 0.14 * jelly : 0.34, dt); { const p = press[0], v = press[1]; press[0] = clamp(A_ * p + B_ * v, -0.055 - 0.04 * jelly, 0.045 + 0.02 * jelly); press[1] = C_ * p + D_ * v; }
-      { const b = chest >= 0 || !living ? 0 : Math.sin(clock * breath) * 0.012 * rest, y = 1 + press[0] + b - (down >= 0 && !hard && mode === 'stands' ? 0.16 * Math.min(1, down / 0.5) ** 2 : 0), x = 1 / Math.sqrt(y); R.scale.set(x, y, x); }
+      { const b = chest >= 0 || !living ? 0 : Math.sin(clock * breath) * 0.012 * rest, y = 1 + press[0] + b - (down >= 0 && !hard && mode === 'stands' ? 0.16 * Math.min(1, down / 0.5) ** 2 : 0), x = 1 / Math.sqrt(y); R.scale.set(x * (m.grow ?? 1), y * (m.grow ?? 1), x * (m.grow ?? 1)); } // grow: the size somebody else gives it for a while
       if (this.level < 1) return;
       if (down >= 0) down += dt; const sag = down < 0 ? 0 : Math.min(1, down / 0.38) ** 1.7, bl = Math.hypot(blowX, blowZ) || 1, bx_ = blowZ / bl, bz_ = -blowX / bl; // about this line it falls over
 
