@@ -21,9 +21,9 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 
 | | Slug | Kind of puppet | Outline | Level, ATK / DEF | Job |
 | --- | --- | --- | --- | --- | --- |
-| small | `gantodile` | glove puppet: a crocodile that is a head and a sleeve | huge jaws on a curved velvet stalk | 3, 1400 / 1600 | bites and drags a monster over |
+| small | `gantodile` | a whole winged dragon of carved dark walnut, wings of old curtain | spread wings, neck in an S, one claw raised | 3, 1500 / 1600 | bites and drags a monster over |
 | small | `springald` | jack-in-the-box: a jester's half-mask on a spring | box, spiral, three-horned cap | 4, 1700 / 1400 | leaps out when it is turned over |
-| small | `paladrel` | marionette: a knight of the old knights' theatres | plume, raised sword, round shield, feet off the ground | 4, 1800 / 1300 | swings in and changes places |
+| small | `paladrel` | an empty suit of blackened steel in its strings, nobody inside | tall, long sword, long torn cloak, open dark helm | 4, 1900 / 1300 | swings in and changes places |
 | medium | `matronyx` | nested doll: a guardian with smaller ones inside | a full pear shape that opens at the belt | 5, 1900 / 2600 | keeps others inside herself |
 | medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
 | medium | `umbrelace` | shadow puppet: a dragon of pierced hide, lit from behind | flat, long, flames along the back | 6, 2400 / 1800 | draws its shadow over a monster |
@@ -31,3 +31,5 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 | boss | `maestrigon` | the player himself: gloves, mask and mantle, nobody inside | crown and collar, two giant hands, a lit stage, and a cross above him too | 8, 3000 / 2500 | moves the rival's monsters |
 
 All eight are new and replace no older monster. All of them side by side: `puppet.webp`. The two small dolls beside Matronyx hang on no string on purpose; her story says so.
+
+Covers after the owner's taste (`_JUDGE.md`): `gantodile` and `paladrel`, one thing each, own dark colours written in their scripts. The kit's colours stay those of the first look, which `hobbarion` keeps.

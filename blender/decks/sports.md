@@ -45,3 +45,10 @@ The gear is no longer a toy that came alive, it is **armour that grew on a beast
 
 - **grandslam** (cover, redesigned from the ground): champion dragon; the cup is his breast, its handles his shoulders, its rim his collar; wings are the banners of every season on golden poles; the light of the final burns in his heart.
 - **goalgrim**, Goalgrim, Keeper of the Last Line (cover, new slug, **replaces bullmitt**, same level, ATK, DEF, attribute, type): goalkeeper bear; leg pads like tower shields, blocker, mitt, cage mask, a stick like an axe. The card text is bullmitt's, changed from umpires to strikers.
+
+## Third round: one thing, completely (_JUDGE.md)
+
+The owner kept the new **grandslam**; the bear goalgrim was as "meh" as the frog before him. So no more animals of gear and no orange, white and blue livery. A sport is shown by **one whole athlete** or **one whole animal**. Colours: ivory and midnight navy with a thin golden line and one light, or the natural coat of the animal.
+
+- **helikar**, Helikar, Thrower of the Falling Star (new slug, **replaces goalgrim and bullmitt**, same level, ATK, DEF, attribute; type now Warrior): a tall athlete at the highest tension of the throw, closed helmet without eyes, one mantle, the ball a comet whose tail closes the circle behind him.
+- **tigravane**, Tigravane, Roar of the Final (new slug, **replaces blitzhorn**, same values): a real tiger, whole, nothing stuck on. Stands on the four-legged anatomy of `puppy.py`.

@@ -1,12 +1,12 @@
 # Clockwork (deck 'Clockwork')
 
-**One idea:** every monster *is* one timepiece that came alive. Not a machine with a clock on it: the case is the body, the works are the muscles, the hands are its weapons, horns or brows. At 100 pixels one sees a dial and a wheel at once.
+**One idea:** every monster *is* one timepiece. **Newest rule (`_JUDGE.md`): the bosses are clocks and only clocks, without face, legs or arms; no animal with a clock in its belly.** Clepsamir, cuculore, pendulux and tickit are liked and stay exactly as they are. At 100 pixels one sees a dial and a wheel at once.
 
 ## Building rule
 1. **The case is the trunk**, one big calm form, built like the real clock (chalet, alarm drum, long case, pocket watch, hourglass, tower).
 2. **The dial looks at the camera.** Tilted up, or laid on a roof or a back, so that both cameras of the table (pitch 58) read it. White enamel, minute ring, our own hour marks, engine-turned middle.
 3. **Two to five wheels, big, and they mesh.** `Clock.mesh` sets the second wheel tooth into gap and lets it run the other way at the right speed.
-4. **A winding key** sticks in every back. It is what wakes the monster.
+4. **A winding key** sticks in every back (not in the two bosses). It is what wakes the monster.
 5. Grain, roof tiles, engine-turning, trims, corner stones, moons are painted.
 
 ## Materials
@@ -19,7 +19,7 @@ Walnut `#a35f38` and midnight blue enamel `#22397f` together 60 % (one of them l
 Hour marks of our own: a large lozenge for every quarter (twelve has a stroke on each side), one or two strokes for the hours since. No numerals, so nothing stands on its head. **Sign:** the anchor of an escapement over one round wheel tooth, painted on every dial below the axle, and large on the flank of the case.
 
 ## Eyes
-A lamp behind amber glass in a brass ring; the pupil is a small clock hand.
+A lamp behind amber glass in a brass ring; the pupil is a small clock hand (`Clock.eye`, the default). `Clock.slit` is the narrow one.
 
 ## The hands tell the state
 Idle: they jump with a small recoil, six times in four seconds, and the wheels turn. Attack: they race. Defence: they stand still. Entrance: the key is wound three times, the wheels engage, the hands run to the hour, the hour strikes (a ring of light with twelve marks).
@@ -39,8 +39,8 @@ Small 1.6 to 1.9 m: one case, one job. Medium 2.2 to 2.6 m: a second big form (b
 | medium 5 | **horleon** Horleon, Lion of the Mantelpiece | Tambour mantel clock: arched case on a plinth, round dial, brass feet | lion, the dial and twelve hands for a mane | hunter | gyrelle |
 | medium 5 | **clepsamir** Clepsamir, Serpent of the Last Grain | Hourglass: two bulbs, narrow neck, turned end plates; mainspring: a blue steel spiral | coil with a glass that rears up | caster | fusilex |
 | medium 6 | **tintamar** Tintamar, Boar of the First Bell | Twin-bell alarm: drum, two bells, hammer, key behind | round drum on four legs with two bells, tusks | charge | pistonne |
-| boss 7 | **chronomarch** Chronomarch, the Engine That Thinks (same card) | Astronomical clock: rings within rings, zodiac hand, train of wheels | broad ape on its knuckles, a great dial on the back | crusher | himself |
-| boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: square case, lit dial on two sides, slate roof, open belfry, bell | dragon with raised fans of toothed segments, one great moon on each | caster | boilerheart |
+| boss 7 | **chronomarch** Chronomarch, the Engine That Thinks (same card) | Orrery: sun lamp in a cage, rings on one axis, planets on their arms | four rings round one light, a blade as axis; no face, no limbs | saw: the rings swing into one plane | himself |
+| boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: dial on all four sides, going train, crown wheel, belfry, bell, slate spire | tower with a wheel wider than its foot, needles and blades round the spire; no face, no limbs | caster: the bell | boilerheart |
 
 Zeppelord (an airship captain) has no successor and leaves the deck.
 

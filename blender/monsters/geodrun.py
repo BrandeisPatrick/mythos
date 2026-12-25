@@ -5,6 +5,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from decks.dragon import *
 
+duel()
+
 E = STONE
 m = Knight('geodrun', 'Geodrun, Hammer of the Hollow Hill', H=2.65, build=dict(mix=1.22, wide=1.42, legs=1.0, jaw=1.0, heads=8.3, arm=1.28), deck='Dragon', role='medium', attribute='EARTH', type='Warrior', level=5, atk=1900, defense=2500, accent='#ffb53e', range='melee', reach=3.3,
            lore='The hill was hollow, and what had been inside it was gone. He took the last piece of the wall, put a handle to it, and went to ask where it had gone and whether it needed anything.')

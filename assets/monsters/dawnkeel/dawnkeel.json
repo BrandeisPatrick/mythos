@@ -4,7 +4,7 @@
   "deck": "Starship",
   "attribute": "LIGHT",
   "type": "Machine",
-  "accent": "#ffb468",
+  "accent": "#9fd0ff",
   "level": 8,
   "atk": 3000,
   "defense": 2700,
@@ -12,22 +12,22 @@
   "range": "ranged",
   "model": "dawnkeel.glb",
   "art": "dawnkeel_art.png",
-  "tris": 55132,
-  "bones": 18,
+  "tris": 20356,
+  "bones": 12,
   "size": [
-    4.55,
-    5.68,
-    2.97
+    5.04,
+    5.97,
+    1.74
   ],
   "min": [
-    -2.25,
-    -2.95,
-    0.57
+    -2.48,
+    -3.45,
+    0.81
   ],
   "max": [
-    2.3,
-    2.73,
-    3.54
+    2.56,
+    2.52,
+    2.55
   ],
   "clips": {
     "idle": {
@@ -37,10 +37,10 @@
     "attack": {
       "seconds": 2.933,
       "loop": false,
-      "hit": 1.433
+      "hit": 1.167
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
         0.3,
@@ -48,7 +48,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.0,
       "loop": false
     }
   },

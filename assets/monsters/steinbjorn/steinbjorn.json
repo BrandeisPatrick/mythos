@@ -14,22 +14,22 @@
   "lore": "The people of the valley raised the stones on a small round hill, and met there every midwinter. In the ninth year the hill turned over in its sleep. They still meet there. They only have to find out where it is.",
   "model": "steinbjorn.glb",
   "art": "steinbjorn_art.png",
-  "tris": 27608,
-  "bones": 50,
+  "tris": 38908,
+  "bones": 43,
   "size": [
-    1.5,
-    2.8,
-    2.15
+    1.28,
+    3.17,
+    1.71
   ],
   "min": [
-    -0.75,
-    -1.74,
+    -0.64,
+    -1.94,
     0.0
   ],
   "max": [
-    0.75,
-    1.06,
-    2.16
+    0.64,
+    1.23,
+    1.71
   ],
   "clips": {
     "idle": {

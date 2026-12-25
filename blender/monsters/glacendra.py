@@ -5,6 +5,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from decks.dragon import *
 
+duel()
+
 E = ICE
 m = Knight('glacendra', 'Glacendra, Rider of the Long Winter', H=4.0, build=dict(mix=.45, wide=1.14, legs=1.085, jaw=.2, heads=7.5, arm=1.10), deck='Dragon', role='fusion', attribute='WATER', type='Dragon', level=8, atk=3000, defense=2600, accent='#8fe8ff', range='melee', reach=4.4,
            lore='On the last night of the year the archer went out to the wyvern, and in the morning one set of tracks led back. It has four feet and the stride of someone who is no longer in a hurry.')
