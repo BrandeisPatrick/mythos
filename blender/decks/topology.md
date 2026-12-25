@@ -14,17 +14,17 @@ lines (22 mm small, 40 mm boss), full near the head and faint elsewhere. Lit nod
 
 **The mark of the family:** a circle, a point at rest in it, two lines of the net that cross there and bend away. Mint, on the forehead of every member, where the player looks from above.
 
-**The head (round of 25 December, `_COOL.md`):** a slim wedge skull like a helm, about 1.2 long at k = 1: hard brow, below it the face in black shade, one row of teeth of three sizes along a hard jaw edge, closed at rest and wide open in the blow,
+**Two heads.** bitorvane, sellaphyr, strophane and torulon keep the first head and their first look: the owner likes them as they are (`put_head` without `wears`, the default). The others have
+**the new head** (`wears=`, chosen by the owner for nodurath and trefyrn; `keen=True` adds longer eyes and a stronger jaw for ampulvora and catenyx): a slim wedge skull like a helm, about 1.2 long at k = 1: hard brow, below it the face in black shade, one row of teeth of three sizes along a hard jaw edge, closed at rest and wide open in the blow,
 dark wine red inside. Blade horns and two cheek blades sweep back; no ears, no pink, no round snout. **Eyes:** lit slits of mint without a pupil, 13 percent of the head, black round them. One lozenge of light on the brow.
-Helm white (trefyrn, nodurath, bitorvane, strophane) or violet (torulon, catenyx, sellaphyr, ampulvora).
+Helm white (trefyrn, nodurath) or violet (catenyx, ampulvora). Another version of the liked four with the new head lies in commit 624fafc5, for comparison only.
 
 **Second layer:** three overlapping white plates over the back of the neck (`lames`), each ending in a point; matt scales on the dark side of the chest. **Light in the lines:** the bank of the stream is a thin inlay that is really lit (`seam`).
 
 **Ranks.** Small: shorter snout; a body of 2 m, about 27,000 to 34,000 triangles. Medium: mostly a white helm; 3 m, 35,000 to 39,000. Boss: broad head, a second, wide pair of horns, one big thing of its own
 (nodurath the ball of light in its heart, open to both players, ampulvora the lit throat); 39,000 to 50,000. All of them under 40 loose pieces.
 
-**The horns follow the body:** torulon two sickles that all but close to a ring; catenyx crossed, one over the other; sellaphyr out and up like its wings, with a saddle for a collar; bitorvane two wide sickles, the lying eight cut open;
-strophane twisted like the band; trefyrn three; ampulvora back into the neck they come from; nodurath a crown of four.
+**On the head:** new head: only swept horns, nothing on top (trefyrn a third horn, nodurath a crown of four). First head: torulon horns closed to a ring, sellaphyr a saddle for a collar, bitorvane a crest with two holes, strophane a ribbon with half a twist.
 
 **On the table.** Both players look down at 58 degrees, so the rings and knots lie back and only neck and head rise from them.
 

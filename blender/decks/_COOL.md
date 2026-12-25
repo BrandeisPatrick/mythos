@@ -1,5 +1,7 @@
 # Cool, not creepy: one round over all 206 monsters
 
+> **Read `_JUDGE.md` first.** It holds the owner's measured taste and the order for this round, and it wins wherever this file says something else (above all: Undead, Dino, Bird, Norse keep their look; things need no face).
+
 Newest word of the project owner (25 December). It stands above every other file here.
 
 > Some of them are good. But assets are creepy and each deck should have some cool units too.

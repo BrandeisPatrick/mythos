@@ -54,10 +54,7 @@ m.spine(neck, 14, 0, LN, name='n')
 m.along(sweep(neck, shape, -.05, LN, 76, 22, tail=.10).brush(skin(lambda s: shape(np.atleast_1d(s)), LN, turns=0, phase=PI, half=1.1, every=0.3, around=6)), 'n')
 P, F = neck.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, pale=True, wears='ribbon')
-lames(m, neck, lambda s: shape(np.atleast_1d(s)).mean(1), .14, 3, .30, name='n')
-for side in (PI / 2, -PI / 2):                                  # the one edge, lit: two lines that are one
-    seam(m, way, lambda s: np.full(len(s), w), PER, 0, side, 0, 0, PER, sides=(1,), wide=.016)
+m.put_head(P, F, 'body', K, horns=1.05, pale=True, crest='ribbon')
 pair_fins(m, neck, .46, .92, .15, spine='n', name='fin')
 
 j2 = PER * .56                                                  # the tail leaves near the bottom
@@ -70,7 +67,7 @@ m.spine(tail, 10, 0, LT, name='t')
 m.along(sweep(tail, ts, 0, LT, 64, 18, nose=.10, tail=.04).brush(skin(lambda s: ts(np.atleast_1d(s)), LT, turns=0, phase=0, half=.95, every=0.3, around=6)), 't')
 blade(m, tail, LT - .08, 1.0, 't')
 
-m.stance({'jaw': (0, 0, 0)})
+m.stance({'jaw': (9, 0, 0)})
 AT, AN, ATT = (m.spines[k][1] for k in 'snt')
 hold = 1 - np.exp(-((AT - j1) / .5) ** 2) - np.exp(-((AT - PER - j1) / .5) ** 2) - np.exp(-((AT - j2) / .4) ** 2)     # the band runs fast between the roots of neck and tail
 
@@ -97,7 +94,7 @@ def idle(f, L=100):
     x = f / L
     k = pose(x, .10, .05 * math.sin(TAU * x))
     k['body'] = dict(loc=(0, 0, .06 * math.sin(TAU * x - .7)), rot=(0, 3 * math.sin(TAU * x), 0))
-    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
     return k | both('fin', 0, 11 * math.sin(TAU * x - .5), 0) | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 13 * math.sin(TAU * x - 1.6))}
 
 
@@ -107,7 +104,7 @@ def attack(f, L=68):
     k = pose(x, .10, float(kf(f, (0, 0), (15, -.22), (28, .80), (36, .75), (62, 0))))
     roll = float(kf(f, (0, 0), (14, -30), (31, 372), (42, 360), (68, 360)))
     k['body'] = dict(rot=(0, roll, 0), loc=(0, float(kf(f, (0, 0), (14, .5), (28, -1.5), (38, -1.4), (64, 0))), float(kf(f, (0, 0), (14, .20), (28, .10), (64, 0)))))
-    k['jaw'] = (float(kf(f, (0, 0), (15, 6), (24, 42), (28, 40), (31, -5), (40, -5), (56, 0))), 0, 0)
+    k['jaw'] = (float(kf(f, (0, 0), (15, 6), (24, 30), (28, 24), (30, -5), (40, -5), (56, 0))), 0, 0)
     return k | both('fin', 0, 0, float(kf(f, (0, 0), (14, -14), (24, 42), (40, 26), (62, 0)))) | both('ear', 0, 0, float(kf(f, (0, 0), (18, 22), (36, 20), (62, 0))))
 
 
@@ -142,9 +139,9 @@ for i in range(2):
 m.light('fx_guard', strip(1.05, .20), C + (0, -1.0, .05))
 
 m.bake('idle', idle, 100, 4, loop=True)
-m.bake('attack', attack, 68, 1, hit=29, fx=[dict(bone=f'fx_ring{i}', start=29 + 3 * i, peak=35 + 4 * i, end=47 + 4 * i, hold=39 + 4 * i, scale=1.2 - .3 * i) for i in range(2)])
+m.bake('attack', attack, 68, 1, hit=29, fx=[dict(bone=f'fx_ring{i}', start=27 + 3 * i, peak=34 + 4 * i, end=47 + 4 * i, hold=39 + 4 * i, scale=1.2 - .3 * i) for i in range(2)])
 m.bake('defend', defend, 60, 3, guard=(12, 42), fx=[dict(bone='fx_guard', start=6, peak=14, end=52, hold=40)])
 m.bake('summon', summon, 70, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=28, yaw=32, pitch=6, zoom=1.2, fov=38))
+    m.finish(ao=.30, card=dict(clip='idle', frame=30, yaw=30, pitch=16, zoom=1.22, shift=(.03, 0)))

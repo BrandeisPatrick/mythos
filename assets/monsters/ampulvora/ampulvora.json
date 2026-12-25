@@ -12,22 +12,22 @@
   "lore": "It swallowed its tail and found itself on the outside. What it eats is never gone, only on the other side of a skin that has one side.",
   "model": "ampulvora.glb",
   "art": "ampulvora_art.png",
-  "tris": 39376,
+  "tris": 39056,
   "bones": 47,
   "size": [
-    3.4,
-    5.53,
-    2.41
+    3.31,
+    6.0,
+    2.9
   ],
   "min": [
-    -1.7,
-    -2.53,
-    0.09
+    -1.66,
+    -2.8,
+    -0.03
   ],
   "max": [
-    1.7,
-    3.0,
-    2.5
+    1.66,
+    3.19,
+    2.87
   ],
   "clips": {
     "idle": {

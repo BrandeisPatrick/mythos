@@ -7,7 +7,7 @@ from topology import *
 m = Topo('catenyx', 'Catenyx, Linked Pair', attribute='DARK', level=4, atk=1700, defense=1400, range='melee', reach=3.0,
          lore='Two rings that have never touched and never been apart. One of them bites; the other one makes sure of it.')
 
-K, R, r, LEAN = .64, .62, .165, 46
+K, R, r, LEAN = .70, .78, .150, 46
 c, s_ = math.cos(math.radians(LEAN)), math.sin(math.radians(LEAN))
 EX, EU, EN = np.array((1., 0, 0)), np.array((0, s_, c)), np.array((0, -c, s_))      # across, up in the plane, out of the plane
 A = np.array((-.42, -.02, 1.30))
@@ -34,15 +34,15 @@ m.bone('body', A, A + (0, 0, .3), 'root')
 m.bone('link', B, B + (0, 0, .3), 'body')
 m.spine(w1, 24, 0, L1)
 m.spine(w2, 24, 0, L2 - .02, name='b', parent='link')
-m.along(sweep(w1, r1, -.05, L1, 165, 22, tail=.06).brush(skin(r1, L1, turns=1.5, phase=PI, half=1.0, every=0.25, around=6)))
-base = skin(r2, L2, turns=1, phase=0, half=2.2, every=0.25, around=6)     # the second ring has the colours of the first the other way round
+m.along(sweep(w1, r1, -.05, L1, 165, 22, tail=.06).brush(skin(r1, L1, turns=1.5, phase=PI, half=.75, every=0.25, around=6)))
+base = skin(r2, L2, turns=1, phase=0, half=2.65, every=0.25, around=6)     # the second ring has the colours of the first the other way round
 m.along(sweep(w2, r2, 0, L2, 170, 22, nose=.06, tail=.04).brush(base), 'b')
 P, F = w1.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, wears='link')
+m.put_head(P, F, 'body', K, wears='swept', keen=True)
 lames(m, w1, r1, .12, 3, .27, size=.8)
-seam(m, w1, r1, L1, 1.5, PI, 1.0, .75)
-seam(m, w2, r2, L2, 1, 0, 2.2, .3, name='b')
+seam(m, w1, r1, L1, 1.5, PI, .75, .75)
+seam(m, w2, r2, L2, 1, 0, 2.65, .3, name='b')
 pair_fins(m, w1, .40, .66, r, name='fin')
 blade(m, w2, L2 - .08, .78, 'b')
 
@@ -111,4 +111,4 @@ m.bake('defend', defend, 60, 3, guard=(12, 42), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 68, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=23, yaw=20, pitch=8, zoom=1.2, fov=38))
+    m.finish(ao=.30, card=dict(clip='attack', frame=60, yaw=16, pitch=14, zoom=1.35, fov=38))

@@ -32,13 +32,11 @@ def hide(t):
 
 m.along(g.brush(hide))
 
-TILT = -4
+TILT = 5
 F0 = np.stack([(1, 0, 0), (0, 1, 0), (0, 0, 1)], 1).astype(float)
 P, F = way.at(0.)
 HF = turn(TILT)                                                # columns: left, to the tail, up
-m.put_head(P + (0, .02, -.01), HF, 'body', K, wears='ring')
-lames(m, way, rad, .14, 2, .30, size=.8)
-seam(m, way, rad, way.period, 1, PI + math.radians(ROLL), 2.0, .55, END - .75)
+m.put_head(P + (0, .02, -.01), HF, 'body', K, crest='ring')
 
 pair_fins(m, way, .50, .80, r, frame=turn(0, 18, 0), raise_=.2)
 
@@ -103,4 +101,4 @@ m.bake('defend', defend, 60, 2, guard=(12, 42), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 66, 1)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=52, pitch=30, zoom=1.0))
+    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=24, pitch=38, zoom=1.06))

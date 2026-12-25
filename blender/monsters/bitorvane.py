@@ -94,7 +94,7 @@ for i in range(N):
     m.bone(f's{i}', P[i], P[i] + FR[i][:, 1] * way.L / N * .98, 'body')
 m.spines['s'] = (way, at, P, FR)
 
-H, HD = place(np.array((0, .12, .0))) + np.array((0, -.98, 1.06)), unit((0, 1, -.42))
+H, HD = place(np.array((0, .12, .0))) + np.array((0, -.80, .74)), unit((0, 1, -.42))
 root = place(np.array((0, -.02, -.02)))
 neck = Way(np.stack([H - HD * q for q in np.linspace(.6, 0, 20)]), hermite(H, HD * 1.0, root, unit((0, .75, -.7)) * .9), smooth=30)
 rn = lambda s: .150 + .075 * smoothstep(s, neck.L * .35, neck.L)
@@ -134,11 +134,10 @@ m.along(sweep(neck, rn, -.05, neck.L, 44, 24, tail=.12).brush(skin(rn, neck.L, t
 m.along(sweep(tail, rt, 0, tail.L, 70, 20, nose=.10, tail=.04).brush(skin(rt, tail.L, turns=0, phase=PI, half=1.05, every=0.3, around=6)), 't')
 P, FH = neck.at(0.)
 F0 = np.array(FH)
-m.put_head(P, FH, 'body', K, pale=True, wears='eight')
-lames(m, neck, rn, .14, 3, .30, name='n')
+m.put_head(P, FH, 'body', K, horns=1.05, pale=True, crest='eight')
 blade(m, tail, tail.L - .08, 1.05, 't', flat=2)
 
-m.stance({'jaw': (0, 0, 0)})
+m.stance({'jaw': (9, 0, 0)})
 AT, AN, ATT = at, m.spines['n'][1], m.spines['t'][1]
 X = m.spines['s'][2] - C
 
@@ -166,7 +165,7 @@ def idle(f, L=100):
     x = f / L
     k = pose(x, .07, 0, (.03 * math.sin(TAU * x), 0, .03 * math.sin(TAU * x + 1)))
     k['body'] = dict(loc=(0, 0, .06 * math.sin(TAU * x - .7)), rot=(1.5 * math.sin(TAU * x), 0, 0))
-    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
     return k | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (0, 0, 12 * math.sin(TAU * x - 1.6))}
 
 
@@ -181,7 +180,7 @@ def attack(f, L=74):
     k['body'] = dict(loc=(0, float(kf(f, (0, 0), (22, .40), (31, -.55), (44, -.4), (70, 0))), float(kf(f, (0, 0), (22, .12), (31, 0), (70, 0)))),
                      rot=(float(kf(f, (0, 0), (22, -11), (31, 13), (44, 6), (70, 0))), 0, 0))
     twist(k, 'head', (float(kf(f, (0, 0), (22, 10), (31, -8), (44, -4), (70, 0))), 0, 0))
-    k['jaw'] = (float(kf(f, (0, 0), (22, 4), (31, 42), (44, 34), (62, 0))), 0, 0)
+    k['jaw'] = (float(kf(f, (0, 0), (22, 4), (31, 22), (44, 18), (62, 0))), 0, 0)
     for i in range(2):                                          # each hole sends out its own ring; they meet at the rival
         sx = 1 if i == 0 else -1
         grow = float(kf(f, (8, 0), (24, 1)))
@@ -218,4 +217,4 @@ m.bake('defend', defend, 62, 3, guard=(12, 44), fx=[dict(bone='fx_guard', start=
 m.bake('summon', summon, 70, 2)
 
 if __name__ == '__main__':
-    m.finish(ao=.30, card=dict(clip='attack', frame=46, yaw=24, pitch=14, zoom=1.2, fov=38))
+    m.finish(ao=.30, card=dict(clip='idle', frame=20, yaw=30, pitch=18, zoom=1.24, shift=(-.02, 0)))
