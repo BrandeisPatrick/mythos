@@ -166,4 +166,4 @@ down = add_pose(R_(.1, -.62, 5, 7, 0), jaws(10, -8, -20), {'panel.L': (12, 10, 0
 m.play('defeat', 46, {0: {}, 8: add_pose(R_(0, .10, -4), jaws(12)), 18: add_pose(R_(.05, -.10, 4, 6), jaws(4)), 28: down, 32: add_pose(down, R_(0, .05)), 36: down, 46: down}, light={8: 1.2, 20: 0, 46: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='idle', frame=28, yaw=30, pitch=-3, zoom=1.02, fov=40, shift=(.075, 0)))
+    m.finish(ao=.3, card=dict(clip='idle', frame=28, yaw=30, pitch=-3, zoom=1.12, fov=40, shift=(-.005, 0)))
