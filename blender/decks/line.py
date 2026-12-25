@@ -251,12 +251,10 @@ class Line(Topo):
             u = at / s.loops[i].L
             full = 1 + .045 * np.sin(TAU * (x - 2 * u)) if thick is None else thick(u) * np.ones(len(u))
             g = tips[i]
-            if g is not None and g < 1:                                   # not yet closed: both ends run out into nothing
-                g = max(g, 1e-3)
-                full = full * np.minimum(1, np.maximum(np.minimum(u, 1 - u - 1 / len(u)), 0) * g * w.L / .55) ** .7 + 1e-3
-                k |= s.lay(i, 0., _Part(w, g), full)
-            else:
-                k |= s.lay(i, glide * (-1) ** i, w, full)
+            if g is not None and g < 1:                                   # not yet closed: the line lies where it will lie, and runs out into nothing at its end
+                far = .95 / s.loops[i].L                                  # its point is 95 cm long, longer than from bone to bone
+                full = full * np.clip((g * (1 + far) - u) / far, 0, 1) ** .7 + 1e-5
+            k |= s.lay(i, 0. if g is not None else glide * (-1) ** i, w, full)
             if i == 0:
                 root = w.at(0.)
         n = s.neck_way(root, out, dip)
@@ -402,16 +400,6 @@ class Line(Topo):
 
     def key_body(s, b):
         return np.array(Euler([math.radians(q) for q in b.get('rot', (0, 0, 0))], 'XYZ').to_matrix()), np.array(b.get('loc', (0, 0, 0)), float)
-
-
-class _Part:
-    """The first share g of a loop, for a line that is still being drawn."""
-
-    def __init__(s, w, g):
-        s.w, s.L, s.g = w, w.L * g, g
-
-    def at(s, x):
-        return s.w.at(x)
 
 
 def m_lay(sigma, way, at, P0, F0, size=1.):
