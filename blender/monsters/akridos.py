@@ -1,130 +1,106 @@
-"""Akridos, a temple locust: one long body under two folded cases of papyrus, and a pair of great springing legs."""
+"""Akridos, the scales of the last hour: pillar, beam and bowls are one massive black body. In one bowl lies a small sun, in the other stands a feather. No face."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks')]
 from egypt import *
 
-m = Insect('akridos', 'Akridos, Herald of the Eighth Plague', deck='Egypt', role='small', attribute='WIND', type='Insect', level=4, atk=1800, defense=1100, accent='#ffc63a', range='melee', reach=3.2,
-           lore='It is only the herald. It comes a day early, eats nothing, and asks politely how many fields there are.')
-m.bone('root', (0, 0, 0), (0, 0, .3)); m.bone('body', (0, .20, .86), (0, -.30, .92), 'root'); m.bone('head', (0, -.52, .96), (0, -.80, 1.0), 'body')
-ab = m.chain('ab', [(0, .20, .86), (0, .75, .84), (0, 1.30, .80)], 'body')
+m = Insect('akridos', 'Akridos, Weigher of the Last Hour', deck='Egypt', role='small', attribute='WIND', type='Machine', level=4, atk=1800, defense=1100, accent='#ffb347', range='melee', reach=3.2,
+           lore='It has weighed kings, thieves and one very surprised cat. Only the cat asked to see the feather.')
+PZ = 2.36                                                                   # height of the pivot
+m.bone('root', (0, 0, 0), (0, 0, .3)); m.bone('body', (0, 0, 1.0), (0, 0, 1.5), 'root'); m.bone('beam', (0, 0, PZ), (0, 0, PZ + .4), 'body')
+m.bone('sun', (1.26, 0, 1.38), (1.26, 0, 1.6), 'beam'); m.bone('plume', (-1.26, 0, 1.10), (-1.26, 0, 1.5), 'beam')
 
 
-def trunk(t):
-    lapis(t, .50 + .35 * t.n[:, 2])
-    b = t.soft(-t.n[:, 2] + .05); f = (t.s / .135) % 1
-    t.paint(t.ramp(f, [(0, SAND0), (.25, SAND1), (1, SAND2)]), b); t.raise_(.009, f * b)
-    gold(t, t.soft(t.s - t.L + .13))
+# ---- the pillar: a cut stone, narrow at the waist, with a pointed foot that never touches the ground
+def pillar(t):
+    u, z, s_ = side(t); w = np.maximum(np.abs(t.wx), np.abs(t.wy))
+    obsidian(t, .24 + .28 * (z - .3) / 2.5 + .25 * t.n[:, 2])
+    ridge(t, w - np.abs(u) - .050, .015, .008, s_ * (z > .42) * (z < 2.80))
+    k = s_ * t.soft(z - .56) * t.soft(1.98 - z); g, sf = signs(t, u + .14, z, .28, 4, only=[0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]); k = k * t.soft(.14 - np.abs(u)); gold(t, g * k, v=.45 + 0 * u); t.raise_(-.012, sf * k)
 
 
-m.ringed([(0, -.62, .97), (0, -.35, .95), (0, .05, .88), (0, .50, .85), (0, .95, .83), (0, 1.25, .81), (0, 1.42, .80)], [(.15, .17), (.235, .265), (.245, .255), (.215, .220), (.165, .170), (.090, .095), (.008, .008)], trunk, ['body'] + ab, 28, 6)
-# ---- the saddle on its neck carries the collar
-sd = ball((.285, .36, .315), 34, 22)
-sd.v[:, 2] = np.where(sd.v[:, 2] < 0, sd.v[:, 2] * .80, sd.v[:, 2]); sd.p0 = sd.v.copy()
+m.add(box(.40, 2.83, .36, .155).brush(pillar), 'body')
+m.add(box(.06, .37, .05, .43).brush(lambda t: (obsidian(t, .3), ridge(t, t.wz - .335, .018, .008))), 'body')
+
+# ---- the beam: one bough that leaves the pivot, bows over and comes round below to carry the bowl
+arm = [(0, 0, 2.36), (.50, 0, 2.56), (1.10, 0, 2.60), (1.62, 0, 2.30), (1.86, 0, 1.72), (1.70, 0, 1.12), (1.26, 0, .84)]
+full = [tuple(A(-1, 1, 1) * p) for p in arm[:0:-1]] + arm
+rad = [.165, .125, .110, .105, .115, .15]
+bg = tube(full, [(r * 1.0, r * 1.55) for r in rad[::-1]] + [(.21, .30)] + [(r * 1.0, r * 1.55) for r in rad], 20, 7, up=(0, 1, 0), sharp=180); BL = bg.p0[:, 2].max()
 
 
-def saddle(t):
-    lapis(t, np.clip(.45 + 1.3 * t.z, 0, 1))
-    breastplate(t, (0, -.74, 1.08), .20, .42, 24, 1.0, front=(0, .3, 1), up=(0, 1, 0))
-    g = t.soft(.030 - np.abs(t.x)) * t.soft(t.y - .12) * (t.z > 0); gold(t, g); t.raise_(.008, g)
+def bough(t):
+    obsidian(t, .34 + .36 * t.n[:, 2]); s = np.abs(t.z - BL / 2)
+    ridge(t, np.abs(t.y if np.ptp(t.y) > np.ptp(t.x) else t.x) - .10, .016, .007, t.soft(BL / 2 - .45 - s) * t.soft(s - .30))
+    for e in (.27, BL / 2 - .42):
+        ridge(t, s - e, .024, .010)
 
 
-m.add(sd.use('bone').surface('smooth').brush(saddle).move(0, -.32, 1.0), 'body')
-m.helm((0, -.74, 1.04), .72, 'head', w=.98, ml=.62, drop=.52, horn=1.15, rise=.62, tips=[(.82, .10, .12), (.74, -.34, -.10)], jaws=.55, spread_=.7, crest=.26, gem=1.05, feel=1.15, eye='#ffe9a0')
-for o_, d_, n_, L_, W_, b_ in (((.10, -.46, 1.28), (.62, .72, .42), (.1, -.4, 1), .74, .50, 26), ((.20, -.44, 1.12), (.95, .60, .05), (.6, -.3, .8), .60, .42, 26)):
-    plate_(m, o_, d_, n_, L_, W_, 'body', bend=b_, curl=22, mirror=True, thick=.032, stone_=REDS if L_ > .7 else None)
-for k, q in (('a', [(.17, -.42, .84), (.60, -.84, 1.02), (.86, -1.18, .46), (.98, -1.34, .0)]), ('b', [(.18, -.10, .80), (.72, .0, .98), (1.00, .06, .42), (1.12, .08, .0)])):
-    m.leg(k, q, (.062, .054, .042, .016), sides=12, bandat=.45)
-# ---- the springing legs: a thigh like a club, painted with a feather pattern as real locusts wear it
-H = [(.20, .22, .82), (.62, .92, 1.46), (.82, 1.34, .56), (.90, 1.68, .0)]
+m.add(bg.paint('#ffffff').use('bone').surface('smooth').brush(bough), 'beam')
+# the pillar goes on through the beam and ends in a golden point
+m.add(box(2.86, 3.24, .150, .006).paint('#ffffff').use('metal').brush(lambda t: gold(t, v=np.clip(.30 + 1.2 * (t.wz - 2.86) + .15 * t.n[:, 2], 0, 1))), 'body')
+
+# ---- the bowls, grown from the ends of the bough
+for sx in (1, -1):
+    bw = lathe([(0, .02), (.24, .05), (.42, .18), (.50, .42), (.53, .46), (.47, .46), (.38, .24), (.20, .13), (0, .11)], 44, 3, 180)
+
+    def bowl(t, sx=sx):
+        r = np.hypot(t.x, t.y); inside = (t.z > .08 + .9 * np.maximum(r - .1, 0) ** 1.3) & (r < .47)
+        obsidian(t, .30 + .5 * t.z); ridge(t, t.z - .445, .040, .012); ridge(t, t.z - .33, .012, .006, (~inside) * 1.)
+        if sx > 0:
+            t.paint('#ff9a2e', inside * .8 * t.soft(.44 - t.z))
+    m.add(bw.paint('#ffffff').use('bone').surface('smooth').brush(bowl).move(sx * 1.26, 0, .80), 'beam')
+sb = ball(.40, 28, 18); sb.col[:, :3] = ramp([(0, '#ff7f1a'), (.5, '#ffbe45'), (1, '#fff3c0')], (sb.v[:, 2] / .40 + 1) / 2)
+m.add(sb.move(1.26, 0, 1.38).use('glow:#ffb347'), 'sun')
+# ---- the feather: tall, its tip bowed over
+FL = 1.22
+fe = petal((-1.26, 0, .96), (0, 0, 1), (0, -1, 0), FL, .50, 6, bud(24, .35, .42, .55), .045, .10, 26, curl=8)
+fe.v[:, 0] += .16 * np.clip((fe.v[:, 2] - 1.40) / .8, 0, 1) ** 2
 
 
-def spring(t):
-    L = [np.linalg.norm(A(*b) - A(*a)) for a, b in zip(H[:-1], H[1:])]; z = t.z
-    lapis(t, .5 + .3 * t.n[:, 2])
-    th = t.soft(z - .12) * t.soft(L[0] * .80 - z)
-    u = np.abs(np.arctan2(t.x, t.y)); u = np.minimum(u, pi - u) * .13
-    f = ((z + u * 1.1) / .115) % 1; d = (.5 - np.abs(f - .5)) * .115
-    k = np.floor((z + u * 1.1) / .115)
-    inlay(t, np.minimum(d, .095 - u), THREE, th * t.soft(.105 - u), .013, ((k % 3) + .5) / 3)
-    for q in (L[0] - .07, L[0] + .07):
-        ridge(t, z - q, .030, .010)
-    gold(t, t.soft(z - L[0] - L[1] * .55))
+def barbs(t):
+    k = t.z / FL; t.paint(t.ramp(k, [(0, '#0c1c46'), (.5, '#1f56a0'), (1, '#58c0c8')]))
+    f = ((t.z - np.abs(t.x) * 1.1) / .075) % 1; c = smoothstep(np.abs(f - .5), .32, .5); t.shade(.55, c, '#050a20'); t.raise_(-.006, c)
+    q = t.soft(.018 * (1.2 - k) - np.abs(t.x)); gold(t, q, v=.65 + 0 * k); t.raise_(.012, q)
 
 
-m.leg('h', H, (.120, .066, .044, .012), art=spring, spur=0, sides=18)
-g = m.parts[-1]
-for g in m.parts[-2:]:                                                       # swell the thigh
-    s = g.p0[:, 2]; c = np.exp(-((s - .36) / .20) ** 2)
-    a, b = A(*H[0]) * [np.sign(g.v[:, 0].mean()), 1, 1], A(*H[1]) * [np.sign(g.v[:, 0].mean()), 1, 1]
-    e = b - a; k = np.clip(((g.v - a) @ e) / (e @ e), 0, 1)[:, None]; ax = a + k * e
-    g.v = ax + (g.v - ax) * (1 + .95 * c)[:, None] if True else g.v
+m.add(fe.paint('#ffffff').use('bone').surface('smooth').brush(barbs), 'plume')
 
-
-sickle(m, [(.62, .96, 1.46), (.78, 1.22, 1.30), (.90, 1.44, 1.04), (.97, 1.56, .74)], [.03, .11, .09, .003], (1, .1, 0), 'lh.L', mirror=True, thick=.045, back=-1)
-# ---- the cases: papyrus with a column of signs, folded like a roof; under them two fans, shown only in flight
-def leafcase(t):
-    e = np.minimum(np.minimum(t.v, t.end - t.v), np.minimum(t.u, t.WL - t.u))
-    t.paint(t.ramp(t.v / 1.5, [(0, '#fff0cc'), (.6, '#f0d8a4'), (1, '#d8b276')]))
-    column(t, t.u - t.WL * .5, -t.v, .185, t.soft(t.v - .16) * t.soft(t.end - .30 - t.v), '#fff4d8', LAP, 9, .155)
-    h = t.soft(t.v - t.end + .28); lapis(dye(t, h), .6 + 0 * t.v); bands(t, t.v, t.end - .16, 1, .034, .012)
-    ridge(t, t.v - t.end + .28, .026, .009)
-    g = t.soft(.026 - e); gold(t, g); t.raise_(.008, g); t.shade(.4, t.back, '#6a2a3a')
-
-
-m.wing('case', [(.02, -.06, 1.235), (.14, -.06, 1.20), (.25, -.04, 1.10), (.30, .0, .96)], (0, 3, 5, 6), (1.42, 1.52, 1.48, 1.30), 0, leafcase, down=(0, .985, -.10), split=.6, curve=.05, nv=11, thick=.020)
-
-
-def fan(t):
-    quills(t, t.u, t.v, t.WL / 7, .20, t.end, t.soft(t.v - .20), REDS, GREENS)
-    g = t.soft(.21 - t.v); gold(t, g); t.raise_(.006, g)
-
-
-m.wing('fan', [(.12, .0, 1.12), (.50, .10, 1.24), (.95, .26, 1.26), (1.35, .44, 1.18)], (0, 16, 36, 66), (.95, 1.10, 1.05, .65), 7, fan, down=(0, 1, -.10), thick=.018, nv=8)
-
+# ---------------------------------------------------------------- effects
 for i in range(2):
-    fxbone(m, f'fx_wave{i}'); m.add(sandring(.62 + .1 * i, .45, .24, 40, i).move(0, 0, .5), f'fx_wave{i}')
-    fxbone(m, f'fx_grain{i}'); m.add(grains(13, .38, .028, i + 3).move(0, 0, .5), f'fx_grain{i}')
-    fxbone(m, f'fx_arc{i}'); m.add(crescent(.95 + .2 * i, -66, 60, .24, ('#fff2c0', '#ffc34a', '#d2762a'), 36, .85).move(0, 0, .5), f'fx_arc{i}')
-fxbone(m, 'fx_sun'); m.add(sunring(.78, .15).move(0, 0, .5), 'fx_sun'); m.add(sunring(.55, .05, al=.75).move(0, 0, .5), 'fx_sun')
+    fxbone(m, f'fx_wave{i}'); m.add(sandring(.62 + .16 * i, .45, .24, 40, i).move(0, 0, .5), f'fx_wave{i}')
+    fxbone(m, f'fx_grain{i}'); m.add(grains(13, .40, .030, i + 3).move(0, 0, .5), f'fx_grain{i}')
+fxbone(m, 'fx_arc'); m.add(crescent(1.55, -80, 60, .34, ('#fff2c0', '#ffc34a', '#d2762a'), 40, .85).rot(0, 90, 0).move(0, 0, .5), 'fx_arc')
+fxbone(m, 'fx_sun'); m.add(sunring(.95, .16).move(0, 0, .5), 'fx_sun'); m.add(sunring(.68, .05, al=.75).move(0, 0, .5), 'fx_sun')
 
-shut = both('fan1', 0, 0, 0, scale=.02)
-fanned = lambda up=0, k=1.0: {**both('fan1', 0, -up, 0, scale=k), **both('fan2', 0, -up * .5, 0)}
-cases = lambda o, r=0: both('case1', r, 0, -o)
-m.stance({'head': (-8, 0, 12), **shut})
-sway = dict(bones=ab, axis='x', amp=2, cycles=2, lag=.1)
-m.clip('idle', 90, {0: {}, 45: {'body': dict(loc=(0, 0, .025), rot=(-1.5, 0, 0)), 'head': (4, 0, -10)}, 90: {}}, wave=[sway], loop=True)
-ATT, HIT, D = 62, 29, 2.0
-DUCK = {'body': dict(loc=(0, .10, -.22), rot=(-6, 0, 0)), 'head': (4, 0, -6)}
-hind = {**both('uh', 60, 0, 0), **both('lh', -46, 0, 0)}
-FLY = {'body': dict(loc=(0, -D * .5, 1.05), rot=(-10, 0, 0)), 'head': (8, 0, -6), **cases(44, 12), **fanned(14), **hind, **both('ua', 30, 0, 0), **both('ub', 24, 0, 0)}
-KICK = {'body': dict(loc=(0, -D, .46), rot=(22, 0, 0)), 'head': (-16, 0, -6), **cases(50, 18), **fanned(-6), **hind, **both('ua', -58, 0, 0), **both('la', -40, 0, 0), **both('ub', -20, 0, 0)}
-LAND = {'body': dict(loc=(0, -D, -.10), rot=(4, 0, 0)), 'head': (-4, 0, -6), **cases(16, 4), **fanned(0, .6)}
-HOP = {'body': dict(loc=(0, -D * .45, .50), rot=(-4, 0, 0)), **cases(30, 8), **fanned(12, .9), **both('uh', 24, 0, 0)}
-hold = {0: 1, 11: 1, 14: 0, 31: 0, 35: 1, 42: 1, 45: 0, 51: 0, 55: 1}
-IK = {k + d: track(hold, {2: (0, 0, 0), 12: (0, 0, 0), 16: (0, -D, 0), 43: (0, -D, 0), 46: (0, 0, 0), 58: (0, 0, 0)}) for k in 'abh' for d in ('.L', '.R')}
-fx = {}
-HP = A(0, -D - 1.1, .75)
-show(fx, 'fx_wave0', (10, .4, to((0, .4, .02))), (13, 1.2, to((0, .4, .02))), (17, (1.7, 1.7, .5), to((0, .4, .02))), (19, (1.9, 1.9, .03), to((0, .4, .02))))
-show(fx, 'fx_wave1', (33, .4, to((0, -D, .02))), (37, 1.2, to((0, -D, .02))), (45, (1.7, 1.7, .5), to((0, -D, .02))), (49, (1.9, 1.9, .03), to((0, -D, .02))))
+# ---------------------------------------------------------------- movement: it weighs, always
+m.stance({'body': dict(rot=(5, 0, -20), loc=(0, 0, .12)), 'beam': (0, 11, 0)})
+m.clip('idle', 100, {0: {}, 50: {'body': dict(loc=(0, 0, .08), rot=(-2, 0, 5)), 'beam': (0, -19, 0), 'sun': dict(scale=1.05)}, 100: {}}, loop=True)
+ATT, HIT = 62, 29                                                           # it draws the sun back, then swings it round like a flail
+WIND = {'body': dict(loc=(0, .35, .25), rot=(-10, 0, 75)), 'beam': (0, -8, 0)}
+SWING = {'body': dict(loc=(0, -1.75, -.05), rot=(10, 0, -85)), 'beam': (0, 9, 0), 'sun': dict(scale=1.35)}
+OVER = {'body': dict(loc=(0, -1.70, .0), rot=(6, 0, -115)), 'beam': (0, 5, 0), 'sun': dict(scale=1.2)}
+fx = {}; HP = A(0, -3.05, 1.15)
+show(fx, 'fx_sun', (HIT, .3, to(HP)), (HIT + 5, 1.1, to(HP)), (HIT + 11, 1.6, to(HP)), (HIT + 14, .03, to(HP)))
 for i in range(2):
-    show(fx, f'fx_arc{i}', (HIT - 3 + i, .55, to(HP + A(.3 - .6 * i, .3, .1)), (0, 0, 90)), (HIT + 1 + i, 1.0, to(HP + A(.3 - .6 * i, 0, 0)), (28, 0, 90)), (HIT + 7 + i, 1.06, to(HP + A(.3 - .6 * i, 0, 0)), (46, 0, 90)), (HIT + 11 + i, (1.1, 1.1, .05), to(HP), (50, 0, 90)))
-    show(fx, f'fx_grain{i}', (HIT, .4, to(HP)), (HIT + 7, 1.4, to(HP + A(0, 0, .15))), (HIT + 15, 1.8, to(HP - A(0, 0, .2))), (HIT + 19, .05, to(HP - A(0, 0, .6))))
-m.clip('attack', ATT, merged({9: DUCK, 12: DUCK, 20: FLY, HIT: KICK, 36: LAND, 42: LAND, 49: HOP, 57: {'body': dict(loc=(0, 0, -.06)), **shut}}, fx), wave=[sway], ik=IK, hit=HIT)
-DEF, GA, GB = 58, 11, 44
-GUARD = {'body': dict(loc=(0, .10, -.14), rot=(10, 0, 0)), 'head': (-4, 0, -4), **both('case1', 0, 0, -40), **both('fan1', 0, 16, -96), **both('fan2', 0, 6, -30)}
-GU2 = {**GUARD, 'body': dict(loc=(0, .24, -.18), rot=(10, 0, 0))}
-fx = {}; SPT = A(0, -1.55, 1.0)
-show(fx, 'fx_sun', (GA - 2, .2, to(SPT)), (GA + 5, 1.05, to(SPT)), (GB - 2, 1.08, to(SPT)), (GB + 6, 1.4, to(SPT)), (GB + 7, .03, to(SPT)))
-show(fx, 'fx_wave0', (8, .5, to((0, .2, .02))), (13, 1.3, to((0, .2, .02))), (21, (1.8, 1.8, .5), to((0, .2, .02))), (25, (2, 2, .03), to((0, .2, .02))))
-m.clip('defend', DEF, merged({5: both('fan1', 0, 0, 0, scale=.05), GA: GUARD, 26: GUARD, 29: GU2, 36: GUARD, GB: GUARD, 53: both('fan1', 0, 0, 0, scale=.05)}, fx), guard=(GA, GB))
+    show(fx, f'fx_wave{i}', (HIT + 2 * i, .5, to((0, HP[1], .02))), (HIT + 6 + 2 * i, 1.4, to((0, HP[1], .02))), (HIT + 14 + 2 * i, (1.9, 1.9, .5), to((0, HP[1], .02))), (HIT + 18 + 2 * i, (2.1, 2.1, .03), to((0, HP[1], .02))))
+    show(fx, f'fx_grain{i}', (HIT, .4, to(HP)), (HIT + 7, 1.4, to(HP + A(0, 0, .2))), (HIT + 15, 1.8, to(HP)), (HIT + 19, .05, to(HP - A(0, 0, .6))))
+m.clip('attack', ATT, merged({13: WIND, 18: WIND, HIT: SWING, HIT + 7: OVER, 50: {'body': dict(loc=(0, -.25, .10), rot=(0, 0, 12))}}, fx), hit=HIT)
+DEF, GA, GB = 58, 11, 44                                                    # the beam stands level, both bowls a wall
+EVEN = {'body': dict(loc=(0, .08, -.16), rot=(-8, 0, 20)), 'beam': (0, -11, 0)}
+EVE2 = {**EVEN, 'body': dict(loc=(0, .28, -.16), rot=(-14, 0, 20))}
+fx = {}; SPT = A(0, -1.35, 1.55)
+show(fx, 'fx_sun', (GA - 2, .2, to(SPT)), (GA + 5, 1.25, to(SPT)), (GB - 2, 1.3, to(SPT)), (GB + 6, 1.6, to(SPT)), (GB + 7, .03, to(SPT)))
+show(fx, 'fx_wave0', (8, .5, to((0, 0, .02))), (13, 1.3, to((0, 0, .02))), (21, (1.8, 1.8, .5), to((0, 0, .02))), (25, (2, 2, .03), to((0, 0, .02))))
+m.clip('defend', DEF, merged({GA: EVEN, 26: EVEN, 29: EVE2, 36: EVEN, GB: EVEN}, fx), guard=(GA, GB))
 SUM = 60
-DROP = {'body': dict(loc=(0, .35, 1.5), rot=(-8, 0, 0)), 'head': (6, 0, -6), **cases(50, 16), **fanned(24), **both('uh', 40, 0, 0), **both('ua', 20, 0, 0)}
-LOWD = {'body': dict(loc=(0, 0, -.24), rot=(4, 0, 0)), 'head': (6, 0, -6), **cases(36, 10), **fanned(-4)}
-PROUD = {'body': dict(loc=(0, 0, .08), rot=(-7, 0, 0)), 'head': (6, 0, -6), **cases(34, 8), **fanned(8)}
+DARK = {'body': dict(loc=(0, 0, .9), rot=(-5, 0, 200), scale=.05), 'beam': (0, 30, 0), 'sun': dict(scale=.1), 'plume': dict(scale=.1)}
+COME = {'body': dict(loc=(0, 0, -.12), rot=(-5, 0, 40)), 'beam': (0, -36, 0), 'sun': dict(scale=.4), 'plume': dict(scale=1)}
+WEIGH = {'body': dict(loc=(0, 0, .10), rot=(-5, 0, 14)), 'beam': (0, 10, 0), 'sun': dict(scale=1.3)}
 fx = {}
-show(fx, 'fx_wave1', (20, .5, to((0, .2, .02))), (25, 1.6, to((0, .2, .02))), (34, (2.2, 2.2, .5), to((0, .2, .02))), (39, (2.4, 2.4, .03), to((0, .2, .02))))
-m.clip('summon', SUM, merged({0: DROP, 10: {**DROP, 'body': dict(loc=(0, .25, 1.1), rot=(-8, 0, 0)), **fanned(-14)}, 21: LOWD, 32: PROUD, 45: PROUD, 54: both('fan1', 0, 0, 0, scale=.05)}, fx), wave=[sway], ik={k + d: {0: 0, 14: 0, 20: 1} for k in 'abh' for d in ('.L', '.R')})
+show(fx, 'fx_wave1', (18, .5, to((0, 0, .02))), (24, 1.5, to((0, 0, .02))), (33, (2.1, 2.1, .5), to((0, 0, .02))), (38, (2.3, 2.3, .03), to((0, 0, .02))))
+show(fx, 'fx_sun', (28, .3, to((1.2, 0, 1.3))), (36, 1.0, to((1.1, 0, 1.1))), (45, 1.4, to((1.1, 0, 1.1))), (48, .03, to((1.1, 0, 1.1))))
+m.clip('summon', SUM, merged({0: DARK, 3: DARK, 20: COME, 34: WEIGH, 46: WEIGH}, fx))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=21, yaw=42, pitch=-10, zoom=1.20), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.10), ao=0 if '--draft' in sys.argv else .5)
