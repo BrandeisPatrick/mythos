@@ -183,6 +183,34 @@ def plain(name, col, metal=0.0, rough=0.5, glow=0.0, bump=0.0):
     return m
 
 
+def soft(name, dark, mid, light, kind='stone', rough=0.6, scale=1.0, bump=0.35, edge=0.05, shade=0.85, foot=None):
+    """The calm surface of a renewed battleground: three neighbouring tones, a fine even grain with real relief, edges that look rounded, and shade in every joint.
+    kind: stone, marble (clouds and a few soft veins), sand (worn layers), metal (brushed), bone, plain. foot: (height, height), the shape grows darker from the second down to the first."""
+    m = bpy.data.materials.new(name); nt, N, L = nodes(m); p, g = nt.nodes['Principled BSDF'], N('ShaderNodeNewGeometry')
+    def num(op, a, b=None, c=None):
+        n = N('ShaderNodeMath'); n.operation = op
+        for i, v in enumerate((a, b, c)):
+            if v is None: continue
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L(v, n.inputs[i])
+        return n.outputs[0]
+    def cloud(k, detail, stretch=(1, 1, 1), warp=0.0):
+        t, n = N('ShaderNodeVectorMath'), N('ShaderNodeTexNoise'); t.operation = 'MULTIPLY'; t.inputs[1].default_value = stretch; L(g.outputs['Position'], t.inputs[0]); L(t.outputs[0], n.inputs['Vector'])
+        n.inputs['Scale'].default_value, n.inputs['Detail'].default_value, n.inputs['Distortion'].default_value = k * scale, detail, warp; return num('SUBTRACT', n.outputs['Fac'], 0.5)
+    big, fine = cloud(0.45, 3), cloud(9 if kind != 'metal' else 14, 2, (1, 1, 1) if kind != 'metal' else (1, 1, 0.06)); tone = num('ADD', num('MULTIPLY', big, 0.9), num('MULTIPLY', fine, 0.22)); high = num('MULTIPLY', fine, 0.02)
+    if kind == 'marble': v = cloud(0.5, 3, (1, 1, 0.6), 1.2); vein = num('SMOOTH_MIN', num('MULTIPLY', num('ABSOLUTE', v), 14), 1.0, 0.3); tone = num('ADD', tone, num('MULTIPLY', num('SUBTRACT', 1.0, vein), 0.3)); high = num('MULTIPLY', high, 0.4)
+    if kind == 'sand': v = cloud(1.0, 3, (0.1, 0.1, 1.5), 0.3); tone = num('ADD', tone, num('MULTIPLY', v, 1.1)); high = num('ADD', high, num('MULTIPLY', v, 0.12))
+    if kind == 'bone': v = cloud(2.2, 3, (1, 1, 0.5)); tone = num('ADD', tone, num('MULTIPLY', v, 0.4)); high = num('ADD', high, num('MULTIPLY', v, 0.05))
+    tone = num('ADD', tone, num('MULTIPLY', num('SUBTRACT', g.outputs['Random Per Island'], 0.5), 0.16)); r = N('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[0].color, e[1].position, e[1].color = 0.1, rgb(dark), 0.9, rgb(light); q = e.new(0.5); q.color = rgb(mid)
+    if foot: h, x = N('ShaderNodeMapRange'), N('ShaderNodeSeparateXYZ'); L(g.outputs['Position'], x.inputs[0]); L(x.outputs[2], h.inputs['Value']); h.interpolation_type = 'SMOOTHSTEP'; h.inputs['From Min'].default_value, h.inputs['From Max'].default_value, h.inputs['To Min'].default_value, h.inputs['To Max'].default_value = *foot, -0.4, 0.0; tone = num('ADD', tone, h.outputs[0])
+    L(num('ADD', tone, 0.5), r.inputs[0]); ao, mul = N('ShaderNodeAmbientOcclusion'), N('ShaderNodeMix'); ao.samples = 6; ao.inputs['Distance'].default_value = 1.1; mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = shade
+    k = N('ShaderNodeMapRange'); k.inputs['From Min'].default_value, k.inputs['From Max'].default_value, k.inputs['To Min'].default_value, k.inputs['To Max'].default_value = 0.1, 0.85, 0.25, 1.0; L(ao.outputs['AO'], k.inputs['Value']); L(r.outputs[0], mul.inputs[6]); L(k.outputs[0], mul.inputs[7]); L(mul.outputs[2], p.inputs['Base Color'])
+    b = N('ShaderNodeBump'); b.inputs['Strength'].default_value, b.inputs['Distance'].default_value = bump, 1.0; L(high, b.inputs['Height'])
+    if edge: v = N('ShaderNodeBevel'); v.samples = 4; v.inputs['Radius'].default_value = edge; L(v.outputs[0], b.inputs['Normal'])
+    L(b.outputs[0], p.inputs['Normal']); p.inputs['Roughness'].default_value, p.inputs['Metallic'].default_value = rough, 0.55 if kind == 'metal' else 0.0
+    return m
+
+
 # ------------------------------------------------------------------ building
 class Mesh:
     """Collects solid prisms into one object, so that a floor of hundreds of slabs stays quick."""

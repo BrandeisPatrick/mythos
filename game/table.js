@@ -1,6 +1,7 @@
 // The table: shows the duel on the 3D battleground, takes the player's moves, plays the rival's or passes a friend's on.
 // ME is this player's side in the rules (a guest in a shared duel is side 1); on the screen and in the scene side 0 is always yours.
-import { Duel, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
+import { pt } from './points.js';
+import { Duel, knit, buildDeck, think, reply, spellOf, STYLES, SPELLS, RULES } from './rules.js';
 import { number } from '../viewer/print.js';
 import { DECK, ELEMENT, BASE, FACE, HEAD, GROUNDS, el, short, emblem, emblemOf, fileOf, titleOf, monsterCard, spellCard, cardBack, tilting } from '../viewer/look.js';
 import { monsterSigns, signs, spellSigns, waySigns } from '../viewer/signs.js';
@@ -62,7 +63,7 @@ const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather somethi
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = now; world.toll(s(p), now, RULES.life, still); }
+function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = pt(now); world.toll(s(p), now, RULES.life, still); }
 const dye = (e, deck) => { e.style.setProperty('--f', DECK[deck][0]); e.style.setProperty('--ft', DECK[deck][1]); }; // a deck's colour, and the letters on it
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
@@ -88,14 +89,14 @@ function bed(p, z, c) {
   for (const x of ahead) if (x.p === p) { if (x.e === 'rise' && x.back === z) return { type: 'monster', slug: x.slug, id: x.id, up: true, seed: 1 }; if (x.z === z && x.e === 'seed') return null; if (x.z === z && x.e === 'grown') return { ...c, seed: x.n + 1 }; }
   return c;
 }
-const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
+const seenSide = (p) => ({ ...d.side[p], sky: flying(p), aims: aimed_(p), knots: d.side[p].field.flatMap((_, z) => { const m = stands(p, z), x = stands(1 - p, 4 - z); return m && x && !x.hidden && d.has(m, 'face') ? [z] : []; }), ready: p === ME && (fusions().length > 0 || d.side[p].extra.some((c) => tool(c))), extra: waiting(p), pairs: p === ME && !pick ? couples() : [], ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((_, z) => { const m = stands(p, z), drive = driven(p, m, z); return drive ? { ...m, drive } : m; }), back: d.side[p].back.map((c_, z) => { const c = bed(p, z, c_); return c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null); }) });
 function draw() {
   for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = titleOf(names[1 - ME]); $('who0').textContent = titleOf(names[ME]); $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
   sign(0); sign(1);
   row(0); row(1); hand(); shelf();
   for (const b of document.querySelectorAll('.yard')) { const p = +b.dataset.p ? 1 - ME : ME, n = fallen(p).length; b.classList.toggle('full', n > 0); b.firstChild.textContent = n; b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} graveyard, ${n} cards`); }
-  for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
+  for (const b of document.querySelectorAll('.beside')) { const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? waiting(p)[0] : d.side[p].ground; b.hidden = !c; if (!c) continue; const ready = p === ME && !!c.slug && fusions().some((x) => x.id === c.id); b.setAttribute('aria-label', `${p === ME ? 'Your' : 'The rival’s'} ${c.slug ? `fused monster, ${d.cards[c.slug].name}${ready ? ', ready' : ''}` : `ground, ${spellName(c.kind, p)}`}`); b.classList.toggle('aim', p !== ME && b.dataset.k === 'ground' && goals().back.includes(5)); }
   if (!fast) world.sync({ side: [seenSide(ME), seenSide(1 - ME)], colors: [DECK[names[ME]][0], DECK[names[1 - ME]][0]], crests: [emblemOf(names[ME]), emblemOf(names[1 - ME])], decks: [names[ME], names[1 - ME]], cards: d.cards, face: (kind, p) => { const q = p ? 1 - ME : ME; return { ...spell(kind, q), kind, name: spellName(kind, q), deck: names[q] }; } });
   $('end').disabled = !mine(); document.body.classList.toggle('yours', d.player === ME); document.body.classList.toggle('done', mine() && !moves());
   tell(); settle(); repile(); refetch(); beckon();
@@ -122,11 +123,11 @@ function zone(p, z) {
   if (!m) return p === ME ? landing(z) : el('div');
   const b = el('button'), c = d.cards[m.slug], known = p === ME || !m.hidden, yet = m.hidden ? 0 : ahead.reduce((n, x) => n + (x.e === 'boost' && x.p === p && (x.z === undefined || x.z === z) ? x.by : x.e === 'gear' && x.p === p && x.z === z ? (x.n - x.was) * d.n(p) : 0), 0), gear = driven(p, m, z), late = ahead.filter((x) => x.e === 'wind' && x.p === p && x.z === z).length, wound = Math.max(0, (m.notch ?? 0) - late); // what is still to be shown does not count yet
   b.dataset.z = z;
-  if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet - (late && late * d.n(p))), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', a), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', f)); b.append(n); if (m.hidden) b.classList.add('veiled'); }
+  if (known) { const n = el('span', `nums ${m.pos}`), a = Math.max(0, (d.player === p && m.pos === 'atk' && !m.hidden ? d.strike(p, m) : d.atk(p, m)) - yet - (late && late * d.n(p))), f = d.def(p, m); /* on its own turn: what it strikes with */ n.append(el('em', a > c.atk ? 'up' : a < c.atk ? 'down' : '', pt(a)), el('em', f > c.defense ? 'up' : f < c.defense ? 'down' : '', pt(f))); b.append(n); if (m.hidden) b.classList.add('veiled'); }
   if (gear && known) { const i = el('i', 'gears'); i.style.setProperty('--k', gear); b.lastChild.append(i); } // three notches: the gear it drives in
   if (known && !m.hidden && d.is(p, 'Arcade') && (m.lives ?? 1) > 0) { const i = el('i', 'lives'); i.style.setProperty('--k', Math.min(3, m.lives ?? 1)); b.lastChild.append(i); } // so often it stands up again
   if (wound) { const i = el('i', wound > 2 ? 'dial full' : 'dial'); i.style.setProperty('--k', wound); if (known) b.lastChild.append(i); else { const n = el('span', 'nums'); n.append(i); b.append(n); } } // a spring that is being wound: three parts, then it is full
-  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${d.atk(p, m)}, DEF ${d.def(p, m)}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}${gear ? `, gear ${gear} of 3` : ''}${known && d.is(p, 'Arcade') && (m.lives ?? 1) > 0 ? `, ${m.lives ?? 1} more ${(m.lives ?? 1) > 1 ? 'lives' : 'life'}` : ''}`);
+  b.setAttribute('aria-label', `${p === ME ? 'Your' : 'Rival'} ${known ? `${c.name}, ATK ${pt(d.atk(p, m))}, DEF ${pt(d.def(p, m))}` : 'face-down monster'}, ${m.pos === 'atk' ? 'attack' : 'defence'} position${wound ? `, wound ${wound} of 3` : ''}${gear ? `, gear ${gear} of 3` : ''}${known && d.is(p, 'Arcade') && (m.lives ?? 1) > 0 ? `, ${m.lives ?? 1} more ${(m.lives ?? 1) > 1 ? 'lives' : 'life'}` : ''}`);
   if (chance && touched(p, z)) b.classList.add('aim'); // who strikes, and whom
   if ((d.side[p].hushed || (m.pos === 'atk' && d.faced(p, z))) && known) { b.classList.add('bound'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, cannot attack this turn`); }
   if (mine()) {
@@ -195,6 +196,9 @@ function shelf() {
 // A fused monster joins the hand, in gold, as long as two of yours fit together.
 let gold = []; // it stays in the hand while something else is being shown
 const fusions = () => (gold = mine() ? d.me.extra.filter((c) => d.canFuse(c)) : d.player !== ME || d.winner !== null ? [] : gold.filter((c) => d.me.extra.some((x) => x.id === c.id))), extra = (c) => !!d.cards[c.slug]?.extra, needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
+// What is made of certain two: they glow together, it lies on top beside the deck and in the hand, and one tap does it.
+const waiting = (p) => { const l = d.side[p].extra; if (p !== ME || l.length < 2) return l; const up = new Set(fusions().map((c) => c.id)); return [...l].sort((a, b) => up.has(b.id) - up.has(a.id)); };
+const couples = () => (mine() ? [...new Set(fusions().flatMap((c) => d.couple(c) ?? []))] : []), join = (c) => { const l = mine() && c.slug && extra(c) && d.canFuse(c) ? d.couple(c) : null; if (l) { look = pick = null; act({ a: 'fuse', id: c.id, tributes: l, to: l[0] }); } return !!l; };
 const settable = (c) => mine() && d.canSet(c);
 const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : extra(c) ? d.canFuse(c) : d.canSummon(c) || d.canDock(c));
 function handCard(c) {
@@ -202,7 +206,7 @@ function handCard(c) {
   if (!b) {
     b = el('button'); held.set(c.id, b); b.append(face(c, ME)); for (const i of b.querySelectorAll('img')) i.decoding = 'sync'; b.dataset.id = c.id; if (c.slug && extra(c)) { b.classList.add('fused'); if (!fast) sound.play('ready'); }
     b.setAttribute('aria-label', c.type === 'spell' ? spellName(c.kind, ME) : `${d.cards[c.slug].name}${cost ? `, needs ${cost} of your monsters` : ''}`);
-    b.onclick = () => { if (gives(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
+    b.onclick = () => { if (gives(c) || join(c)) return; if (!mine()) return see({ p: ME, card: c }); look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); };
   }
   const giving = ['pay', 'away'].includes(pick?.mode) || !!chance?.pay, give = giving && !(c.slug && extra(c)); // a card of the hand is given for something, or put away
   const own_ = pick?.mode === 'make' && mine() && (d.parts(pick.card).some((q) => q?.id === c.id) || tool(pick.card) === c), swap = pick?.mode === 'make' && spare(pick.card).includes(c); // what a sandwich is made of, and what may go for the ingredient it lacks
@@ -212,7 +216,7 @@ function handCard(c) {
 // How many monsters have to be given up; lit: already chosen (or there at all).
 const flames = (n, lit = 0, what = 'Tribute') => el('span', 'flames', `${what} ${Math.min(n, lit)}/${n}`);
 
-const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' && ['heart', `−${f.pay}`]; }; // life that is paid, on the button that pays it
+const priceOf = (slug) => { const f = EFFECTS[slug]; return f?.cost === 'life' && ['heart', `−${pt(f.pay)}`]; }; // life that is paid, on the button that pays it
 // Whatever is selected: its card, round buttons right beside it, and the sentence for screen readers and the small "i".
 function tell() {
   const acts = [], add = (name, sign, f, main = !acts.length, price) => { const b = el('button', main ? 'act main' : 'act'); b.dataset.act = name; b.title = name; b.setAttribute('aria-label', name); b.style.setProperty('--m', `var(--i-${sign})`); if (sign !== 'x') b.append(el('span', '', name)); b.onclick = f; if (price) { const e = el('i', 'price', `${price[1]}`); e.style.setProperty('--m', `var(--i-${price[0]})`); b.append(e); b.setAttribute('aria-label', `${name}, costs ${price[1]} ${price[0] === 'heart' ? 'life' : 'of your monsters'}`); } acts.push(b); }, back = () => { add('Back', 'x', () => { pick = null; draw(); }); acts.at(-1).className = 'act small'; };
@@ -247,7 +251,7 @@ function tell() {
       else if (pick.mode === 'tribute') { hint = extra(c) ? 'Choose the two that become one.' : `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length, extra(c) ? 'Fuse' : 'Tribute')); back(); }
       else if (playable(c) && extra(c)) add('Fuse', 'fuse', () => summon(c, false));
       else if (mine() && d.canSummon(c)) { const n = cost && ['flame', cost]; if (d.openly(c)) add('Summon', 'rise', () => summon(c, false), true, n); add('Set', 'veil', () => summon(c, true), !acts.length, n); }
-      else if (mine() && (!d.me.summoned || d.me.more) && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
+      else if (mine() && !d.me.summoned && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
       if (!pick.mode && mine() && !extra(c) && d.canDock(c)) add('Dock', 'fuse', () => { const l = d.docks(); if (l.length === 1) return act({ a: 'dock', id: c.id, z: l[0] }); pick.mode = 'dock'; draw(); }, !acts.length);
     }
   } else if (pick?.z !== undefined) {
@@ -323,7 +327,7 @@ const beckon = () => { for (const b of document.querySelectorAll('.yard')) world
 for (const b of document.querySelectorAll('.yard')) { b.onclick = () => { if (d) pile(+b.dataset.p ? 1 - ME : ME); }; for (const e of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(e, beckon); }
 const turned = [-1, -1]; // which of several is looked at: every tap shows the next
 for (const b of document.querySelectorAll('.beside')) b.onclick = () => { // the fused monster that waits, and the spell of the ground: open to both
-  if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? d.side[p].extra[(turned[p] = (turned[p] + 1) % (d.side[p].extra.length || 1))] : d.side[p].ground; if (!c) return; if (b.classList.contains('aim')) return aimed(5);
+  if (!d) return; const p = +b.dataset.p ? 1 - ME : ME, c = b.dataset.k === 'extra' ? waiting(p)[couples().length && p === ME ? 0 : (turned[p] = (turned[p] + 1) % (d.side[p].extra.length || 1))] : d.side[p].ground; if (!c || (p === ME && join(c))) return; if (b.classList.contains('aim')) return aimed(5);
   if (p === ME && c.slug && fusions().some((x) => x.id === c.id) && mine()) { look = null; pick = pick?.id === c.id ? null : { id: c.id, card: c }; draw(); } else see({ p, card: c });
 };
 $('low').onclick = (e) => { if (d && !e.target.closest('.counts')) see({ p: ME, deck: true }); };
@@ -384,7 +388,7 @@ function tapRival(z) {
 }
 function summon(c, hidden, to) {
   hidden ||= !extra(c) && !d.openly(c); // dragged onto the table while only setting is allowed
-  if (extra(c)) { const l = d.partners(c); if (l.length === 2) { pick = { id: c.id, card: c, mode: 'tribute', give: l, sure: true }; return draw(); } } // both light up: one more tap, and they are one
+  if (join(c)) return; if (extra(c)) { const l = d.partners(c); if (l.length === 2) { pick = { id: c.id, card: c, mode: 'tribute', give: l, sure: true }; return draw(); } } // both light up: one more tap, and they are one
   else if (needs(c)) { const l = [0, 1, 2, 3, 4].filter((z) => d.me.field[z]); if (l.length === needs(c) || l.length === 1) if (d.pays(c, l)) return act({ a: 'summon', id: c.id, hidden, tributes: l, to: to ?? l[0] }); } // nothing to choose
   if (needs(c)) { pick = { id: c.id, card: c, mode: 'tribute', give: [], hidden }; return draw(); }
   act({ a: 'summon', id: c.id, hidden, tributes: [], to });
@@ -601,17 +605,17 @@ function sealSign(p, now, out) {
 }
 async function card(node, ms) { $('banner').replaceChildren(node); await pause(ms); if (node.parentNode === $('banner')) $('banner').replaceChildren(); }
 const seal = (what, p, now) => { plate(0, null); plate(1, null); $('harm').textContent = ''; return world.seal(what, s(p), now, true); }; // no names of an earlier fight over it
-const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.classList.toggle('gold', !!c.extra); v.append(short(c), n === undefined ? lv : el('strong', '', n)); };
+const plate = (p, c, n) => { const v = $('vs' + s(p)); v.replaceChildren(); if (!c) return; const lv = el('span', 'lv'); lv.style.setProperty('--n', c.level); v.classList.toggle('gold', !!c.extra); v.append(short(c), n === undefined ? lv : el('strong', '', pt(n))); };
 // Life changes at the plate of its owner.
 function bump(e) {
   life(e.p, e.now); if (e.by < 0) struck(e.p, -e.by); const l = $('life' + s(e.p)); l.classList.remove('hit', 'up'); void l.offsetWidth; l.classList.add(e.by < 0 ? 'hit' : 'up');
-  const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${Math.abs(e.by)}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
+  const f = el('span', e.by < 0 ? 'pop hurt' : 'pop', `${e.by < 0 ? '−' : '+'}${pt(Math.abs(e.by))}`); l.closest('.plate').append(f); setTimeout(() => f.remove(), 1300);
 }
 // Life lost in a fight runs down beside the name of whoever loses it, in the moment of the blow.
 function tally(e) {
   e.told = true; if (world.mode === 'board') return bump(e);
-  const v = $('vs' + s(e.p)), box = el('span', 'loss'), n = el('b', '', e.now - e.by), from = performance.now(); box.append(n, el('i', '', `−${-e.by}`)); v.append(box); life(e.p, e.now); struck(e.p, -e.by);
-  const run = () => { const t = Math.min(1, (performance.now() - from) / 650 * set.speed); n.textContent = Math.round(e.now - e.by * (1 - t) ** 2); if (t < 1 && box.isConnected) requestAnimationFrame(run); }; run();
+  const v = $('vs' + s(e.p)), box = el('span', 'loss'), n = el('b', '', pt(e.now - e.by)), from = performance.now(); box.append(n, el('i', '', `−${pt(-e.by)}`)); v.append(box); life(e.p, e.now); struck(e.p, -e.by);
+  const run = () => { const t = Math.min(1, (performance.now() - from) / 650 * set.speed); n.textContent = Math.round((e.now - e.by * (1 - t) ** 2) / 100); if (t < 1 && box.isConnected) requestAnimationFrame(run); }; run();
 }
 // The number stands where the blow landed, the larger the more it was, and rises.
 function blowSign([x, y], n, c) {
@@ -624,7 +628,7 @@ async function arrive(e, close) {
 }
 async function battle(e, rest) {
   const a = d.cards[e.slug], t = e.foe && d.cards[e.foe];
-  if (fast) { await card(el('span', '', e.direct ? `${e.atk}` : `${e.atk} : ${e.against}`), 900); return; }
+  if (fast) { await card(el('span', '', e.direct ? `${pt(e.atk)}` : `${pt(e.atk)} : ${pt(e.against)}`), 900); return; }
   const close = worth(e, rest), fall = rest.filter((x) => x.e === 'destroy' && x.why === 'battle').map((x) => (x.p === e.p ? 'a' : 'b')), loss = rest.find((x) => x.blow);
   const hidden = t && world.field[s(1 - e.p)][e.target]?.hidden; if (hidden) { voice(1 - e.p, 'turn'); await reveal(e); }
   const mine_ = e.p === ME ? e.foe : e.slug; if (mine_) felled = { type: 'monster', slug: mine_ };
@@ -693,9 +697,9 @@ function tiles() {
   const T = [
     [[c(small), ic('to'), pic(small)], 'You may summon one monster each turn.'],
     [[pic(small, 'mini'), ic('to'), c(mid), el('span', 'gap'), pic(small, 'mini'), pic(small, 'mini'), ic('to'), c(big)], 'Levels 1 to 4 are small and free. Levels 5 and 6 cost one of your monsters, 7 and up cost two.'],
-    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−400', 'red')], 'Higher ATK wins. The difference is lost as life.'],
+    [[c(small, { atk: 1900 }), ic('atk'), c(other, { atk: 1500 }), sg('−4', 'red')], 'Higher ATK wins. The difference is lost as life.'],
     [[c(small, { atk: 1900 }), ic('atk'), side(c(other, { defense: 1500 })), sg('0')], 'Against a defender, DEF counts. Only an attack that fails costs life.'],
-    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−1900', 'red')], 'No monster in the way? Attack the rival directly.'],
+    [[c(small, { atk: 1900 }), ic('to'), ic('heart'), sg('−19', 'red')], 'No monster in the way? Attack the rival directly.'],
     [[sg('Turn 1'), ic('atk'), ic('x'), el('span', 'gap'), cardBack(), sg('0', 'red')], 'No battle in the very first turn. Whoever cannot draw a card loses.'],
     [[spellCard(spellOf('burn')), el('span', 'gap'), cardBack(), ic('to'), spellCard(spellOf('mirror'))], 'Play a spell, or set it. When the rival attacks, summons or plays a spell, you may open a set card.'],
     [[c(started), ic('to'), ic('spark')], 'Some monsters have a power you start yourself, once a turn. It has a price.'],
@@ -703,8 +707,8 @@ function tiles() {
     [[spellCard(spellOf('way', l[0].deck), spellOf('way', l[0].deck).name, l[0].deck)], 'Your deck\u2019s own power is a spell. It works while the card lies on the table.'],
   ];
   const more = made(l[0].deck), both = more.length ? null : fused[l[0].deck]?.[0]; if (more.length) { const x = more.find((c) => c.needs?.length > 1) ?? more[0]; T.splice(2, 0, [[...(x.needs ? x.needs.slice(0, 2).map((n) => pic(l.find((c) => c.slug === n) ?? small, 'mini')) : [pic(small, 'mini')]), ic('to'), c(x)], x.needs ? 'A recipe stacks the right ingredients into a sandwich. What you can make now is lit in the row beside the table.' : 'A spell gives your hero another form. The ones he can take now are lit in the row beside the table.']); }
-  if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
-  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 8000 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
+  if (both?.needs) { const [r_, g_] = both.needs.map((n) => l.find((c) => c.slug === n) ?? small); T.splice(2, 0, [[pic(r_, 'mini'), sg('+'), pic(g_, 'mini'), ic('to'), c(both)], 'A rider and his own dragon become one: tap the golden card when the two glow.']); } else if (both) { const e = c(both); T.splice(2, 0, [[pic(small, 'mini'), sg('+'), pic(mid, 'mini'), ic('to'), e], `Two of your monsters whose levels add up to ${both.level} or more can become one. The golden card waits beside your deck and comes to your hand when it is ready.`]); }
+  $('tiles').replaceChildren(...T.map(([pic, say]) => { const e = el('div', 'tile'), r = el('div'); r.style.setProperty('--t', pic.reduce((n, x) => n + 9 + (x.classList.contains('across') ? 90 : x.classList.contains('card') ? 62 : x.classList.contains('mini') ? 38 : x.classList.contains('pic') ? 78 : x.classList.contains('gap') ? 4 : x.classList.contains('sg') ? 11 * x.textContent.length : 22), -9)); r.append(...pic); e.append(r, el('p', '', say)); return e; }), el('p', 'goal', 'Bring the rival from 80 life to 0. Tap any card or name plate to see what it does, and the opened card once more to read its story.'));
 }
 // What is fetched, and in which order: the pictures of your hand, the monsters that can come next, the sounds, the music.
 // Small ones in both hands and in the next two draws; bigger ones once their tributes stand there; the fused one once two stand there that could become it. Against a friend only what you may know: your hand, and which small ones the decks hold.
@@ -714,7 +718,7 @@ function coming() {
   else { for (const p of by) add(d.side[p].hand.filter(low)); for (const p of by) add(d.side[p].deck.slice(0, 2).filter(low)); }
   for (const p of pal ? [ME] : by) {
     const n = on(p).length; add(d.side[p].hand.filter((c) => M(c) && !low(c) && n >= (names[p] === 'Dragon' ? 1 : RULES.tributes(of(c).level))));
-    for (const x of d.side[p].extra) if (made(names[p]).length) { if (d.player === p && [...d.side[p].hand, ...d.side[p].back].some((c) => c && d.brings(c.kind) && d.makes(c.kind).some((y) => y.id === x.id))) add([x]); } else if (n > 1) { const l = [...on(p), ...d.side[p].hand.filter(M)].map((c) => of(c).level).sort((a, b) => b - a); if (l.length > 1 && l[0] + l[1] >= of(x).level) add([x]); }
+    for (const x of d.side[p].extra) if (made(names[p]).length) { if (d.player === p && [...d.side[p].hand, ...d.side[p].back].some((c) => c && d.brings(c.kind) && d.makes(c.kind).some((y) => y.id === x.id))) add([x]); } else if (n > 1) { const l = [...on(p), ...d.side[p].hand.filter(M)].map((c) => of(c).level).sort((a, b) => b - a); const has = [...on(p), ...d.side[p].hand.filter(M)].map((c) => c.slug), n_ = of(x).needs; if (n_ ? n_.every((y) => has.includes(y)) : l.length > 1 && l[0] + l[1] >= of(x).level) add([x]); }
   }
   for (const p of pal ? [ME] : by) if (d.servants && names[p] === 'Undead') add(d.servants(p)); // whom it calls from nowhere
   return [...new Set(out)];
@@ -1053,7 +1057,7 @@ function restore() {
 }
 
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
-cards = (await res.json()).filter((c) => c.web); number(cards); world.known(cards);
+cards = (await res.json()).filter((c) => c.web).map(knit); number(cards); world.known(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra && c.role !== 'token' && c.role !== 'form'); fused[n] = l.filter((c) => c.extra); } }
 window.load?.watch(() => world.progress);
 if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (gone_home() || !restore()) choose(); }

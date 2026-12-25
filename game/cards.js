@@ -1,5 +1,6 @@
 // Cards on the table: thrown, turned over, stacked. The same print as in the hand (viewer/print.js), painted once on the blank card
 // of blender/press.py. One small picture per kind of card holds its relief, so that gold, varnish and foil answer to the light and to the turn of the card.
+import { pt } from './points.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DECK, BASE, scene, artOf, emblemOf, drawn } from '../viewer/look.js';
@@ -96,7 +97,7 @@ export function createCards(loader, { small = false } = {}) {
         g.textAlign = 'left'; let at = tl + tw / 2 - wide() / 2; const mid = tu + th / 2; for (const p of bits) { if (p.sign) { stroke(p.sign, at + s * 0.42, mid, s * 0.78, p.ink); at += s * 0.94; } g.fillStyle = p.ink; g.fillText(p.text, at, mid + s * 0.02); at += g.measureText(p.text).width + s * 0.24; } }
       if (!x.slug) { const y = Y(rule(q.kind)), o = g.createLinearGradient(X(-1.9), 0, X(1.9), 0); for (const [at, c] of [[0, '#8a6b3a00'], [0.18, '#8a6b3a'], [0.82, '#8a6b3a'], [1, '#8a6b3a00']]) o.addColorStop(at, c); g.fillStyle = o; g.fillRect(X(-1.9), y - 1, 3.8 * U, 2); g.save(); g.translate(W / 2, y); g.rotate(Math.PI / 4); g.fillStyle = '#f4edde'; g.fillRect(-9, -9, 18, 18); g.fillStyle = '#8a6b3a'; g.fillRect(-5, -5, 10, 10); g.restore(); }
       if (q.text && (q.tale || !x.slug)) { g.fillStyle = q.tale ? '#4b4436' : '#1d2030'; small(q.text, box(low.fine), (q.tale ? 0.31 : 0.28) * U, q.tale); }
-      if (x.slug) { const [vl, vu, vw, vh] = box(b.nums), y = vu + vh / 2, s = 0.86 * U; for (const [i, v, n, c] of [[0, x.atk, 'atk', '#ffffff'], [1, x.defense, 'def', '#d3daee']]) { g.font = `800 ${s}px ${CAPS}`; const w = g.measureText(v).width, a = s * 0.62, at = vl + vw * (0.25 + i * 0.5) - (a + s * 0.12 + w) / 2; stroke(n, at + a / 2, y, a, `${c}cc`); g.fillStyle = '#0008'; g.fillText(v, at + a + s * 0.12, y + 3); g.fillStyle = c; g.fillText(v, at + a + s * 0.12, y + 1); } g.fillStyle = '#ffffff3d'; g.fillRect(W / 2 - 1, vu + vh * 0.2, 2, vh * 0.6); }
+      if (x.slug) { const [vl, vu, vw, vh] = box(b.nums), y = vu + vh / 2, s = 0.86 * U; for (const [i, v, n, c] of [[0, pt(x.atk), 'atk', '#ffffff'], [1, pt(x.defense), 'def', '#d3daee']]) { g.font = `800 ${s}px ${CAPS}`; const w = g.measureText(v).width, a = s * 0.62, at = vl + vw * (0.25 + i * 0.5) - (a + s * 0.12 + w) / 2; stroke(n, at + a / 2, y, a, `${c}cc`); g.fillStyle = '#0008'; g.fillText(v, at + a + s * 0.12, y + 3); g.fillStyle = c; g.fillText(v, at + a + s * 0.12, y + 1); } g.fillStyle = '#ffffff3d'; g.fillRect(W / 2 - 1, vu + vh * 0.2, 2, vh * 0.6); }
       t.needsUpdate = true;
     };
     draw(); Promise.all([(x.slug || !own) && image(scene(x.deck, x.slug ? x.level >= 7 : true)), x.slug ? x.card && image(`${BASE}${x.slug}/${x.card}`) : image(own ? artOf(x.kind, x.deck) : emblemOf(x.deck)), image(file(q.kind, true)), image(DIR + 'signs.webp'), q.crest && image(emblemOf(q.crest)), letters]).then((l) => draw(...l));
