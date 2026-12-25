@@ -460,8 +460,8 @@ BRASS = [(0, '#3a200c'), (.30, '#8a5a20'), (.58, '#cf9a3c'), (.80, '#f4d27a'), (
 COPPER = [(0, '#3a140c'), (.32, '#8a3c1e'), (.60, '#cc7040'), (.82, '#f0a878'), (1, '#ffe0c0')]
 IRON = [(0, '#0b0c0f'), (.42, '#1b1e24'), (.72, '#363c46'), (1, '#767f8c')]
 # The whole flying fleet hangs on two values. Change them here (or try one with RACER_LIGHT=... RACER_HULL=...) and build all eight again.
-LIGHT = os.environ.get('RACER_LIGHT', '#7fdcff')                                 # the one light: turbines, canopy, edges, flames
-HULL = os.environ.get('RACER_HULL', '#1a2742')                                   # the lacquer, in its middle tone
+LIGHT = os.environ.get('RACER_LIGHT', '#c6e61e')                                 # the one light: turbines, canopy, edges, flames
+HULL = os.environ.get('RACER_HULL', '#16181b')                                   # the lacquer, in its middle tone
 
 
 def _shift(col, new, ref):
@@ -471,8 +471,8 @@ def _shift(col, new, ref):
     import colorsys
     rd = lambda h: colorsys.rgb_to_hls(*[int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
     (h, l, q), (hn, ln, qn), (hr, lr, qr) = rd(col), rd(new), rd(ref)
-    g = math.log(ln) / math.log(lr)                                             # white stays white, black stays black
-    c = colorsys.hls_to_rgb((h + hn - hr) % 1, l ** g if l > 0 else 0, min(1, q * qn / max(qr, 1e-3)))
+    l = l * ln / lr if l < lr else 1 - (1 - l) * (1 - ln) / (1 - lr)             # white stays white, black stays black
+    c = colorsys.hls_to_rgb((h + hn - hr) % 1, l, min(1, q * qn / max(qr, 1e-3)))
     return '#' + ''.join(f'{round(255 * v):02x}' for v in c)
 
 
@@ -1148,6 +1148,16 @@ def spark_out(K, sp, f0, far=.9, life=11, drop=.5):
 ICE, ICE1, DEEP = lit('#7fdcff'), lit('#e6fbff'), lit('#0c5c92')
 
 
+def pinstripe(t, x0=0., width=.05, skip=(), m=1.):
+    """The mark of the deck: one thin lacquer line in the colour of the light, along the back. skip: (y0, y1) stretches without it."""
+    k = t.soft(width / 2 - np.abs(t.x - x0)) * smoothstep(t.n[:, 2], .15, .4) * m
+    for a, b in skip:
+        k = k * (1 - t.soft(np.minimum(t.y - a, b - t.y)))
+    t.paint('#020304', (t.soft(width / 2 + .014 - np.abs(t.x - x0)) * smoothstep(t.n[:, 2], .15, .4) * m - k).clip(0, 1) * .7)
+    n = np.clip(t.n[:, 2] * .5 + .5, 0, 1)
+    t.paint(t.ramp(n, [(0, _shift('#0c5c92', LIGHT, '#7fdcff')), (.6, LIGHT), (1, LIGHT)]), k)
+
+
 def fan_light(t, r0, blades, a=0, b=1, u=2, core=.27, twist=.60):
     """Turbine blades of light about an axis: dark near the hub, bright at the rim. a, b: the axes of its plane."""
     P = (t.x, t.y, t.z); r, w_ = np.hypot(P[a], P[b]) / r0, np.arctan2(P[b], P[a])
@@ -1172,10 +1182,10 @@ class Flyer(Car):
         super().__init__(slug, name, fly=True, **k)
         s.tilt = [tuple(q) for q in lean]
         s.high = k.get('info_h') or s.R
-        s.cloud, s.cardfx, s.tint = (lit('#7f98b4'), lit('#e8f6ff')), True, True
+        s.cloud, s.cardfx, s.tint = ('#8d939c', '#eef1f4'), True, True
         s.jets = []
 
-    def fuselage(s, w, top, bot, chine, y0, y1, seams=(), steel=None, line=None, num=None, team=None, marks=(), nose=None, tail=(.05, 4., .86), ny=76, bones=('hips', 'chest', 'head'), sec=None, dorsal=0., paint=None):
+    def fuselage(s, w, top, bot, chine, y0, y1, seams=(), steel=None, line=None, num=None, team=None, marks=(), nose=None, tail=(.05, 4., .86), ny=76, bones=('hips', 'chest', 'head'), sec=None, dorsal=0., paint=None, stripe=(0., .055, ())):
         """The hull: crisp sections over the curves w, top, bot, chine of y; a line of light along the chine from line[0] to line[1]; num, team: (y, z, height)."""
         def cut(y):
             a, z, b, m = w(y), top(y), bot(y), chine(y)
@@ -1199,6 +1209,7 @@ class Flyer(Car):
                 t.paint(ICE1, side.text(s.number, num[:2], num[2], num[2] * .62, .17))
             if team:
                 t.paint('#8aa0b8', side.text(TEAM, team[:2], team[2], team[2] * .76, .17))
+            pinstripe(t, *stripe)
             if paint:
                 paint(t)
         s.put(g, bones=list(bones), paint=skin)

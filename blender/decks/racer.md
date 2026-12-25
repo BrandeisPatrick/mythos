@@ -6,9 +6,10 @@ The steam car (torquebull) was a "meh" and lives in commit `192b5c8c` only. copp
 **Building rule.** A racing machine is a racing machine: no face, no eyes, no legs, no claws. Low, long nose, one cockpit, a start number. Each has its own outline and
 **one** boast; everything else stays quiet, because "busy" loses. The glazed canopy is the core of light. Rings with a turbine of light carry it, a bell of dark steel pushes it.
 
-**Not the Starship deck:** those are grey warships with guns; these are navy, slim, with rings of light, cockpit and number.
+**Not the Starship deck:** those are grey warships with guns; these are black, slim, with rings of light, cockpit and number.
 
-**Colours.** Navy lacquer and gunmetal, thin seams, few rivets. One light: ice blue `#7fdcff`, nearly white in the middle, as a thin line along leading edges and the chine. Steel only at the points.
+**Colours.** Near-black graphite `#16181b` and gunmetal, thin seams, few rivets. One light, the deck's own colour: lime `#c6e61e`, nearly white in the middle, in turbines, canopy, flames and leading
+edges, and as one thin line of lacquer along the back. Never a lime body. Steel only at the points.
 
 **Kit.** In `racer.py`: class `Flyer` with `fuselage()`, `canopy()`, `blade()`, `lance()`, `hoop()`, `bell()`, `gunpipe()`, `drive()`. monopard was made first and holds its own copies of the parts.
 

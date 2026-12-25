@@ -11,46 +11,46 @@
   "reach": 6.3,
   "role": "medium",
   "accent": "#ffd27a",
-  "lore": "The garrison is made of paper, the walls are made of paper, and so is the king. It has never been taken, because nobody who marched against it could bear to be the one who tore it.",
+  "lore": "The walls are paper, the towers are paper, and there is a light in every window although nobody has ever been seen to light one. It has never been taken. Those who came close enough found that the book was already closing.",
   "model": "foldenburg.glb",
   "art": "foldenburg_art.png",
-  "tris": 11524,
-  "bones": 35,
+  "tris": 17884,
+  "bones": 28,
   "size": [
-    2.47,
-    1.8,
-    2.93
+    3.06,
+    2.42,
+    4.45
   ],
   "min": [
-    -1.23,
-    -0.85,
-    -0.0
+    -1.53,
+    -1.21,
+    0.0
   ],
   "max": [
-    1.23,
-    0.95,
-    2.93
+    1.53,
+    1.21,
+    4.45
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.333,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 1.2
+      "hit": 1.333
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.667,
       "loop": false,
       "guard": [
-        0.433,
-        1.6
+        0.533,
+        1.667
       ]
     },
     "summon": {
-      "seconds": 2.467,
+      "seconds": 2.6,
       "loop": false
     }
   },

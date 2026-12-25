@@ -7,7 +7,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for 
 from norse import *
 
 m = Beast('steinbjorn', 'Steinbjorn, Bearer of the Old Ring', deck='Norse', attribute='EARTH', type='Beast', level=5, role='medium', atk=2000, defense=2400, accent='#8fdcff', range='melee', reach=3.8,
-          lore='The people of the valley raised the stones on a small round hill, and met there every midwinter. In the ninth year the hill turned over in its sleep. They still meet there. They only have to find out where it is.')
+          lore='They say the ring on his shoulders is the first snow that ever fell. He has not shaken it off since, and nobody has yet found the courage to brush it away.')
 m.aim = 40000
 SIDES = ((1, '.L'), (-1, '.R'))
 C0, C1, C2, C3 = '#0e1c2c', '#1d3850', '#416a89', '#a4c8dd'             # the coat: steel blue, nearly black on the legs, frost on the tips

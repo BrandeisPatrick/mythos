@@ -23,7 +23,7 @@ def armour(t):
     seam(t, d.ink([[(-.42, 2.7), (-.52, 1.75)], [(.42, 2.7), (.52, 1.75)]], .014))
 
 
-B = c.fuselage(w, top, bot, mid, -3.2, 2.3, sec=sec, seams=(-2.95, -1.85, -.35, 1.85), line=(-2.85, 2.2), dorsal=-9, nose=(.05, 3., .62), tail=(.06, 4., 1.04), num=(1.05, 1.21, .24), team=(-1.1, 1.13, .11), marks=[[(-2.95, .60), (-1.85, .66), (1.85, .74)], [(-.35, 1.30), (1.85, 1.30)]], paint=armour)
+B = c.fuselage(w, top, bot, mid, -3.2, 2.3, sec=sec, seams=(-2.95, -1.85, -.35, 1.85), line=(-2.85, 2.2), dorsal=-9, nose=(.05, 3., .62), tail=(.06, 4., 1.04), num=(1.05, 1.21, .24), team=(-1.1, 1.13, .11), marks=[[(-2.95, .60), (-1.85, .66), (1.85, .74)], [(-.35, 1.30), (1.85, 1.30)]], paint=armour, stripe=(0., .08, ((-9, -1.98),)))
 c.canopy(cv((-1.90, .08), (-1.55, .33), (-1.10, .40), (-.70, .38), (-.30, .28)), cv((-1.90, 1.20), (-1.55, 1.46), (-1.10, 1.70), (-.75, 1.74), (-.30, 1.58)), -1.90, -.30, bows=(-1.42, -.80))
 for n in SPOTS:
     c.hoop(n, H=.44 if n[0] == 'F' else .54, blades=11 if n[0] == 'F' else 13, plates=5, core=.32)
@@ -66,4 +66,4 @@ c.gust(K, 1, c.jets, 2.0, 24)
 c.drive('summon', 68, {0: dict(y=4.6, z=1.6, p=-5), 24: dict(y=.4, z=.60, p=-3), 34: dict(y=-.10, z=-.05, p=2), 42: dict(y=0, z=.18, p=8), 56: dict(z=-.01, p=0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='idle', frame=25, yaw=33, pitch=2, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))
+    c.finish(card=dict(clip='idle', frame=25, yaw=33, pitch=2, zoom=1.22, shift=(0.019, -0.002), fov=46), ao_tint=hull('#0a1422'))

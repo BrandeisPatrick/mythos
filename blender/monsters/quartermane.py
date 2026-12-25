@@ -27,7 +27,7 @@ def bonnet(t):
     roundel_ = View(t, -t.x, -1.95 - t.y, smoothstep(t.n[:, 2], .2, .5)); t.paint(ICE1, roundel_.text(c.number, (0, 0), .34, .20, .17))
 
 
-B = c.fuselage(w, top, bot, mid, -3.3, 1.95, sec=sec, seams=(-2.75, -.30, 1.20), line=(-2.7, 1.8), dorsal=-9, tail=(.05, 4., .78), nose=(.05, 3., .55), team=(-.55, .87, .085), marks=[[(-2.75, .54), (-1.3, .52), (1.2, .54)], [(.35, .92), (1.2, .94)]], paint=bonnet)
+B = c.fuselage(w, top, bot, mid, -3.3, 1.95, sec=sec, seams=(-2.75, -.30, 1.20), line=(-2.7, 1.8), dorsal=-9, tail=(.05, 4., .78), nose=(.05, 3., .55), team=(-.55, .87, .085), marks=[[(-2.75, .54), (-1.3, .52), (1.2, .54)], [(.35, .92), (1.2, .94)]], paint=bonnet, stripe=(0., .075, ((-9, -1.68),)))
 c.canopy(cv((-.42, .06), (-.10, .33), (.35, .43), (.80, .41), (1.35, .30)), cv((-.42, 1.04), (-.10, 1.21), (.35, 1.36), (.75, 1.37), (1.35, 1.17)), -.42, 1.35, bows=(.02, .72), base=lambda y: top(y) + .01)
 for n in SPOTS:
     c.hoop(n, H=.28 if n[0] == 'F' else .36, blades=9 if n[0] == 'F' else 13)
@@ -70,4 +70,4 @@ c.gust(K, 1, c.jets, 2.4, 20)
 c.drive('summon', 62, {0: dict(y=4.6, p=2, z=.2), 20: dict(y=.3, p=0, z=.05), 27: dict(y=-.25, p=-6, z=.0), 38: dict(y=0, p=10, z=.15), 50: dict(p=-1, z=.0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='idle', frame=68, yaw=32, pitch=-2, zoom=1.2, fov=46), ao_tint=hull('#0a1422'))
+    c.finish(card=dict(clip='idle', frame=68, yaw=32, pitch=-2, zoom=1.34, shift=(-0.010, -0.033), fov=46), ao_tint=hull('#0a1422'))

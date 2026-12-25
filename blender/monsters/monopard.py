@@ -39,6 +39,7 @@ def skin(t):
     f = (z - m) / np.maximum(top - m, .02); g = (z - bot) / np.maximum(m - bot, .02)
     seam(t, side.ink([[(-1.62, .86), (-.95, .92)], [(-.12, .98), (.62, 1.02), (1.30, 1.02)], [(.62, .60), (1.30, .62)], [(-1.2, .64), (-.12, .58), (.62, .60)]], .012))
     dots(t, y, z - (m - .055), .16, .009, smoothstep(np.abs(t.n[:, 0]), .3, .5) * t.soft(y + 2.8), '#9fb4c8')
+    pinstripe(t, 0., .055)
     # the line of light that runs along the chine
     k = t.band(z, m + .020, .022) * smoothstep(np.abs(t.n[:, 0]), .1, .3) * t.soft(y + 2.9) * t.soft(1.9 - y)
     t.paint('#02050a', t.band(z, m + .020, .046) * smoothstep(np.abs(t.n[:, 0]), .1, .3) * t.soft(y + 2.95)); t.paint(t.ramp((y + 2.9) / 4.6, [(0, ICE1), (.5, ICE), (1, lit('#38a8e0'))]), k)
@@ -165,7 +166,7 @@ def bell(t):
 
 c.put(g.use('metal'), 'hips', paint=bell)
 JET = [c.plasma('main', (0, 2.50, .86), (0, 1, .02), 1.5, .27), c.plasma('a', (.36, 1.52, .66), (0, 1, .02), .5, .05), c.plasma('b', (-.36, 1.52, .66), (0, 1, .02), .5, .05)]
-c.cloud = (lit('#7f98b4'), lit('#e8f6ff'))
+c.cloud = ('#8d939c', '#eef1f4')
 c.effects(-4.3, R=.26, back=2, dust=5, wall=6, arc=1.7, cols=(lit('#1c86c4'), ICE, ICE1, '#ffffff'))
 c.cardfx = True
 c.stance({})
@@ -189,4 +190,4 @@ c.gust(K, 1, JET, 2.6, 18)
 c.drive('summon', 62, {0: dict(y=4.6, x=-.9, z=1.5, r=-52, p=-6, yaw=14), 14: dict(y=1.4, x=-.35, z=.6, r=-40, p=-2, yaw=9), 26: dict(y=-.45, x=0, z=.12, r=10, p=14, yaw=0), 36: dict(y=-.05, z=.25, r=4, p=11), 46: dict(y=.03, z=.0, r=-3, p=-2), 55: dict(y=0, z=.03, r=1, p=.5)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='attack', frame=22, yaw=31, pitch=-7, zoom=1.3, fov=44), ao_tint=hull('#0a1422'))
+    c.finish(card=dict(clip='attack', frame=22, yaw=31, pitch=-7, zoom=1.37, shift=(-0.003, -0.052), fov=44), ao_tint=hull('#0a1422'))

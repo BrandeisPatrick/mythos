@@ -1,56 +1,56 @@
 {
   "slug": "blottle",
-  "name": "Blottle, Imp of the Last Drop",
+  "name": "Blottle, Tide of the Last Drop",
   "deck": "Magician",
   "attribute": "WATER",
-  "type": "Fiend",
+  "type": "Aqua",
   "level": 4,
   "atk": 1700,
   "defense": 1400,
   "range": "ranged",
   "reach": 6.2,
   "role": "small",
-  "accent": "#c39cff",
-  "lore": "Every contract signed with its ink has a second page. It never lies about this, but it does wait, very politely, until it has been asked.",
+  "accent": "#ffd98a",
+  "lore": "Somebody knocked over the inkwell in the middle of a sentence. The ink has been looking for the end of that sentence ever since, and it no longer cares whose name stands in it.",
   "model": "blottle.glb",
   "art": "blottle_art.png",
-  "tris": 22274,
-  "bones": 25,
+  "tris": 26850,
+  "bones": 21,
   "size": [
-    1.6,
-    1.31,
-    2.33
+    3.34,
+    5.47,
+    2.99
   ],
   "min": [
-    -0.85,
-    -0.71,
+    -1.76,
+    -2.72,
     0.0
   ],
   "max": [
-    0.76,
-    0.6,
-    2.33
+    1.58,
+    2.75,
+    2.99
   ],
   "clips": {
     "idle": {
-      "seconds": 2.8,
+      "seconds": 3.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.067
+      "hit": 1.133
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.267,
       "loop": false,
       "guard": [
-        0.4,
-        1.567
+        0.5,
+        1.6
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.4,
       "loop": false
     }
   },

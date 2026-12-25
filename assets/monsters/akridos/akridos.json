@@ -1,39 +1,39 @@
 {
   "slug": "akridos",
-  "name": "Akridos, Herald of the Eighth Plague",
+  "name": "Akridos, Weigher of the Last Hour",
   "deck": "Egypt",
   "role": "small",
   "attribute": "WIND",
-  "type": "Insect",
+  "type": "Machine",
   "level": 4,
   "atk": 1800,
   "defense": 1100,
-  "accent": "#ffc63a",
+  "accent": "#ffb347",
   "range": "melee",
   "reach": 3.2,
-  "lore": "It is only the herald. It comes a day early, eats nothing, and asks politely how many fields there are.",
+  "lore": "It has weighed kings, thieves and one very surprised cat. Only the cat asked to see the feather.",
   "model": "akridos.glb",
   "art": "akridos_art.png",
-  "tris": 28296,
-  "bones": 38,
+  "tris": 12246,
+  "bones": 11,
   "size": [
-    2.27,
-    3.05,
-    1.54
+    3.7,
+    1.85,
+    3.17
   ],
   "min": [
-    -1.14,
-    -1.36,
-    -0.02
+    -2.0,
+    -0.88,
+    0.18
   ],
   "max": [
-    1.14,
-    1.69,
-    1.52
+    1.7,
+    0.98,
+    3.35
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.333,
       "loop": true
     },
     "attack": {
