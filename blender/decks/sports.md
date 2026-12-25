@@ -38,3 +38,10 @@ Small 1.4 to 1.8 m, one piece of gear. Medium 2.2 m, two pieces that belong toge
 | fusion 8 | 9 | **grandslam** Grandslam, Captain of Champions (rebuilt, same card; type now Dragon) | Trophy cup with two handles; basketball, football, volleyball, baseball, tennis ball; pennants; torch | dragon on two legs, the cup is its trunk | champion | itself |
 
 The boss and the fusion alone may carry gold and one flame.
+
+## Second round: cool, not creepy
+
+The gear is no longer a toy that came alive, it is **armour that grew on a beast**: dark leather body, plates of orange lacquer or stitched leather over it, one trim line, a small head with lit slits under a hard brow. Kit: `Champ`, `wrap()`, `beast4()` in `sports.py`.
+
+- **grandslam** (cover, redesigned from the ground): champion dragon; the cup is his breast, its handles his shoulders, its rim his collar; wings are the banners of every season on golden poles; the light of the final burns in his heart.
+- **goalgrim**, Goalgrim, Keeper of the Last Line (cover, new slug, **replaces bullmitt**, same level, ATK, DEF, attribute, type): goalkeeper bear; leg pads like tower shields, blocker, mitt, cage mask, a stick like an axe. The card text is bullmitt's, changed from umpires to strikers.

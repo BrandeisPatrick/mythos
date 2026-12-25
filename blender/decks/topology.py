@@ -281,7 +281,12 @@ def skin(radius, L, turns=1., phase=PI, half=1.2, every=.26, around=6, start=0.,
         head = 1 - smoothstep(s, 0, L)                                         # the nodes grow towards the head, the net is full near it
         node, halo = beads(t, s, every, 1., border, r * (.06 + .16 * head), every * .48, (r > .07) * (d > 0))
         lines = lines * (r > .05)
+        front = 1 - smoothstep(s, .30 * (full or L), .62 * (full or L))        # matt scales, not skin: they fade away behind the chest
         lay(t, white, lines, node, border, tone=np.cos(v) * .5 + .5, halo=halo, focus=1 - smoothstep(s, .24 * (full or L), .40 * (full or L)))
+        z_ = STYLE['line'] * 4.4
+        rel, rim, k_ = t.scales(v * r, s, z_)
+        dk = (1 - white) * front * t.soft(-border - .03, .02) * (r > .06)
+        t.shade(.16, k_ * dk, '#0b0719').shade(.55, rim * dk, '#0b0719').light(.12, smoothstep(rel, .55, .95) * dk, '#9a86f0').raise_(.007, rel * dk)
         t.light(.16, np.clip(np.cos(v - .5), 0, 1) ** 6 * (1 - white), '#8f7cff')
     return fn
 
@@ -302,193 +307,232 @@ def mark(t, x, y, at, size, colour=MINT, seen=1., base=None):
     return m
 
 
-# ---------------------------------------------------------------- the head
+# ---------------------------------------------------------------- the head: a slim wedge with a hard brow, nothing round on it
 
-def rings(rows, sides=30, res=4):
-    """A form through cross-sections: rows of (y, half width, middle z, height above, height below, squareness)."""
-    q = spline(np.asarray(rows, float), res)
-    a = np.linspace(0, TAU, sides, endpoint=False)
+# y, keel, brow (half width, height), cheek (half width, height), lip (half width, height), underside. k = 1: about 1.35 long
+SKULL = np.array([
+    (.24, .200, .165, .130, .205, .000, .150, -.120, -.170), (.10, .245, .190, .180, .245, .015, .175, -.105, -.130), (-.08, .262, .212, .200, .262, .030, .192, -.085, -.085),
+    (-.26, .245, .212, .188, .225, .035, .186, -.070, -.070), (-.42, .205, .180, .155, .178, .030, .166, -.062, -.062), (-.60, .160, .125, .122, .142, .022, .138, -.060, -.060),
+    (-.80, .122, .085, .092, .112, .010, .112, -.066, -.062), (-.98, .100, .062, .070, .088, -.005, .088, -.080, -.066), (-1.10, .060, .042, .035, .060, -.030, .058, -.112, -.080), (-1.17, .000, .014, -.020, .022, -.060, .020, -.135, -.110)])
+JAW = np.array([  # y, half width, top, half width low, bottom
+    (.16, .060, -.110, .030, -.150), (.08, .150, -.112, .080, -.225), (-.06, .176, -.100, .092, -.245), (-.26, .170, -.082, .080, -.205), (-.46, .148, -.074, .066, -.172),
+    (-.68, .118, -.074, .052, -.155), (-.88, .092, -.080, .042, -.165), (-1.00, .066, -.092, .030, -.195), (-1.06, .024, -.104, .012, -.180)])
+at_y = lambda t, c: (lambda y: np.interp(-np.asarray(y), -t[:, 0], t[:, c]))
+
+
+def wedge(half, table, res=4):
+    """A form through cross-sections with corners: half(row) -> the points of one half, from the keel down. Faces stay plain, corners are slightly rounded."""
+    rows = spline(table, res)
     out = []
-    for y, w, zc, up, dn, p in q:
-        c, s = np.sin(a), np.cos(a)
-        e = 2 / max(p, 1.2)
-        out.append(np.stack([w * np.sign(c) * np.abs(c) ** e, np.full(sides, y), zc + np.where(s > 0, max(up, .002), max(dn, .002)) * np.sign(s) * np.abs(s) ** e], 1))
+    for q in rows:
+        h = np.array(half(q), float)
+        ring_ = np.vstack([h, (h * (-1, 1))[-2:0:-1]])
+        nxt = np.roll(ring_, -1, 0)
+        pts = np.stack([ring_ + (nxt - ring_) * a for a in (.10, .5, .90)], 1).reshape(-1, 2)
+        out.append(np.column_stack([pts[:, 0], np.full(len(pts), q[0]), pts[:, 1]]))
     g = forge._stitch(out, True, 180)
     g.p0 = g.v.copy()
     return g.use('bone', 180).surface('smooth')
 
 
-EYE = (.205, -.395, .085)
+def blade_paint(k, long, wide0, pale=True):
+    """Horn and cheek blade: dark at the root, white, mint at the point, a lit line along the middle."""
+    def fn(t):
+        w = np.clip(t.z / (long * k), 0, 1)
+        t.paint(t.ramp(w, [(0, NIGHT), (.10, VIOLET), (.20, '#8d7ade'), (.32, '#eae4ff'), (.80, WHITE), (1, '#8dffdc')] if pale else [(0, NIGHT), (.35, VIOLET), (.75, '#6d5ac4'), (1, '#d9d0ff')]))
+        wide = np.maximum(wide0 * k * (1 - w * .8), .004)
+        t.paint(MINT, t.soft(.011 * k - np.abs(t.x), .003) * smoothstep(w, .10, .20) * smoothstep(w, .97, .80)).raise_(-.004, t.soft(.011 * k - np.abs(t.x), .003))
+        t.shade(.35, np.clip(np.abs(t.x) / wide - .45, 0, 1), '#2a0f5a').shade(.4, t.hollow, '#2a0f5a')
+    return fn
 
 
-def crest_parts(kind):
-    """What each one wears on its head says what its body is. Sizes for k = 1; -> parts painted from violet to white to mint along their length."""
-    def ivory(g, long, dark=.10):
-        return g.use('bone').surface('smooth').brush(lambda t: t.paint(t.ramp(t.z / t.z.max(), [(0, VIOLET), (dark, '#8d7ade'), (dark + .14, '#eae4ff'), (.72, WHITE), (1, '#8dffdc')])))
+ROOT = [(.080, -.66, .100), (.140, -.52, .142), (.196, -.38, .182), (.226, -.20, .212)]
+HORNS = dict(                                                                  # how the horns go on behind the brow: each says what the body is
+    swept=[(.262, .06, .275), (.300, .42, .355), (.300, .84, .420), (.250, 1.26, .420)],
+    ring=[(.280, .04, .280), (.350, .30, .370), (.310, .58, .470), (.160, .76, .540), (0, .82, .560)],                     # closed to a ring
+    link=[(.250, .06, .300), (.180, .32, .440), (-.040, .56, .500), (-.240, .84, .470), (-.300, 1.14, .380)],               # crossed, each over the other
+    wide=[(.330, -.02, .215), (.540, .14, .230), (.780, .38, .330), (.960, .68, .520)],                                    # out and up, like the wings
+    loop=[(.290, .08, .330), (.400, .34, .450), (.560, .46, .360), (.600, .30, .170), (.500, .06, .110), (.440, -.22, .150)],  # two holes, one on each side
+    back=[(.290, .10, .360), (.380, .42, .470), (.400, .74, .360), (.310, .90, .120), (.150, .80, -.020)])                  # back into the neck it comes from
+WEARS = dict(swept='swept', three='swept', crown='swept', ribbon='swept', ring='ring', link='link', saddle='wide', eight='loop', back='back')
 
-    def round_(pts, r, rim=MINT, sides=12):                                    # a closed ring of its own
-        g = tube(np.vstack([pts, pts[:1]]), r, sides, 1, cap='none').use('bone', 180).surface('smooth')
-        return g.brush(lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#b5a7ee'), (.2, WHITE)]) if rim == MINT else t.ramp(t.n[:, 2], [(-1, NIGHT), (.4, IRIS)])))
-    a = np.linspace(0, TAU, 48, endpoint=False)
-    if kind == 'ring':                                                         # the horns close: a ring, as the body is one
-        p = np.stack([.30 * np.sin(a), .13 + .16 * (1 - np.cos(a)) / 2, .40 - .30 * np.cos(a)], 1)
-        return [round_(p, .050)]
-    if kind == 'link':                                                         # two rings, each through the other
-        p = np.stack([-.13 + .25 * np.cos(a), .10 + .06 * np.sin(a), .46 + .25 * np.sin(a)], 1)
-        q = np.stack([.12 + .25 * np.cos(a), .10 + .23 * np.sin(a), .46 - .12 * np.sin(a)], 1)
-        return [round_(p, .050), round_(q, .050, IRIS)]
-    if kind == 'ribbon':                                                       # one ribbon with half a twist, from the brow back over the neck
-        pts = [(0, -.30, .24), (0, -.12, .42), (0, .14, .58), (0, .44, .62), (0, .74, .52), (0, .98, .34)]
-        g = tube(pts, [(.055, .024), (.12, .026), (.135, .026), (.125, .024), (.09, .020), (.012, .012)], 16, 7, twist=180)
-        return [ivory(g, 1.4)]
-    if kind == 'eight':                                                        # a crest with two holes
-        d = 1 + np.sin(a) ** 2
-        x, z = .46 * np.cos(a) / d, .60 * np.sin(a) * np.cos(a) / d
-        return [round_(np.stack([x, .12 + .5 * x * x, .45 + z + .28 * x * x], 1), .056)]
-    if kind == 'three':                                                        # a third horn, for the third lobe
-        return [ivory(tube([(0, -.20, .22), (0, -.10, .38), (0, .06, .56), (0, .28, .70), (0, .52, .74)], [.064, .060, .048, .032, 0], 14, 5), .9)]
-    if kind == 'back':                                                         # horns that go back into the head they come from
-        pts = [(.20, -.05, .20), (.28, .02, .40), (.36, .20, .56), (.42, .42, .50), (.40, .46, .28), (.30, .34, .12), (.18, .20, .06)]
-        return [ivory(tube(pts, [.075, .070, .062, .056, .050, .046, .042], 14, 5), 1.4)]
-    if kind == 'saddle':                                                       # a collar that bends up one way and down the other
+
+def horn_parts(k, kind, thin=1.):
+    way_ = np.array(ROOT + HORNS[WEARS[kind]])
+    n = len(way_)
+    r = np.interp(np.linspace(0, 1, n), (0, .15, .32, .45, .72, 1), (.012, .036, .050, .056, .042, .0))
+    if kind in ('ring', 'back'):
+        r[-3:] = (.048, .040, .034)
+    if kind == 'loop':
+        r[-1] = 0
+    rr = np.stack([r * 1.25, r * .85], 1) * thin                               # broad and flat, with an edge
+    if kind == 'ribbon':
+        rr = np.stack([r * 1.9, r * .45], 1)
+    out = []
+    section = [(1, 0), (.55, .62), (0, 1), (-.55, .62), (-1, 0), (-.55, -.62), (0, -1), (.55, -.62)]
+    for side in (1, -1) if kind == 'link' else (1,):
+        w = way_ * (side, 1, 1) + (np.outer(smoothstep(np.arange(n), 4, 5.5) * (side < 0), (0, .02, .150)) if kind == 'link' else 0)
+        g = tube(w, rr, 8, 6, section=section, twist=200 if kind == 'ribbon' else 0)
+        out.append((g.use('bone', 180).surface('smooth').brush(blade_paint(k, g.p0[:, 2].max(), np.abs(g.p0[:, 0]).max())), 'head!' if kind == 'link' else 'head'))
+    if kind in ('three', 'crown'):
+        mid = {'three': [(0, -.36, .205), (0, -.10, .335), (0, .28, .500), (0, .72, .610), (0, 1.14, .620)],
+               'crown': [(.085, -.16, .220), (.150, .06, .430), (.250, .34, .680), (.310, .70, .880), (.290, 1.10, .990)]}[kind]
+        g = tube(mid, np.array([(.058, .070), (.050, .062), (.040, .050), (.026, .034), (0, 0)]) * thin, 8, 6, section=section)
+        out.append((g.use('bone', 180).surface('smooth').brush(blade_paint(k, g.p0[:, 2].max(), np.abs(g.p0[:, 0]).max())), 'head'))
+    return out
+
+
+def head_parts(k=1., rank='medium', pale=False, wears='swept'):
+    """The head at size k (about 1.35 k long), looking to -Y, neck joint at the origin. -> [(geo, 'head', 'jaw' or 'ear.L')]
+    rank: small = shorter snout; boss = broader, longer cheek blades. pale: a white helm from the nose to the crown. wears: see HORNS."""
+    half = lambda q: [(0, q[1]), (q[2] * .52, q[1] - (q[1] - q[3]) * .30), (q[2], q[3]), (q[2] * .90, q[3] - .030), (q[4], q[5]), (q[6], q[7]), (q[6] * .72, q[8]), (0, q[8])]
+    skull = wedge(half, SKULL)
+    for sx in (1, -1):                                                         # the eye lies deep under the brow
+        q = skull.v - (sx * .200, -.385, .085)
+        w = np.exp(-((q[:, 1] / .13) ** 2 + (q[:, 2] / .055) ** 2)) * (np.sign(skull.v[:, 0]) == sx) * .034
+        skull.v[:, 0] -= sx * w
+    brow, lipz, lipx = at_y(SKULL, 3), at_y(SKULL, 7), at_y(SKULL, 6)
+
+    def face(t):
+        x, y, z = t.x / k, t.y / k, t.z / k
+        ax = np.abs(x)
+        up = (z - brow(y) + .012) * k                                          # above 0: the helm; below: the face in shade
+        helm_ = t.soft(up, .003)
+        t.paint(t.ramp(smoothstep(-y, -.2, 1.1), [(0, DEEP), (.5, '#1a1138'), (1, VIOLET)]))
+        top = t.ramp(smoothstep(-y, -.2, 1.15), [(0, '#a99bea'), (.35, WHITE), (.8, WHITE), (1, '#c9bdf8')]) if pale else t.ramp(smoothstep(-y, -.2, 1.15), [(0, NIGHT), (.4, VIOLET), (1, '#6a56b8')])
+        t.paint(top, helm_)
+        t.shade(.30 if pale else .35, helm_ * smoothstep(ax, .02, .16) * .8, '#4b3a92')     # the keel catches the light, the flanks fall off
+        t.light(.35, helm_ * np.exp(-(x / .022) ** 2), '#ffffff' if pale else '#a594ff')
+        line = STYLE['line'] * .55
+        t.paint(MINT, t.soft(line * .75 - np.abs(up), .003) * smoothstep(-y, -.18, -.05)).raise_(.004, t.soft(line - np.abs(up), .006))
+        low = (z - lipz(y) - .018) * k
+        t.paint('#1fae8c', t.soft(line * .5 - np.abs(low), .003) * (ax > .02) * smoothstep(-y, .0, .15))     # the closed mouth, a quiet line
+        t.paint('#07040f', t.soft((lipz(y) + .004 - z) * k, .003) * (np.abs(t.n[:, 2]) > .5))
+        n = np.hypot((y + 1.035) / .042, (z - .022 + (y + 1.035) * .5) / .012)  # nostrils: slits
+        t.paint(DEEP, t.soft((1 - n) * .012 * k, .003) * (ax > .03))
+        cheek = t.soft((.020 - np.abs(z - .004 - .20 * (y + .05))) * k, .003) * smoothstep(-y, -.12, -.04) * smoothstep(-y, .30, .14) * (ax > .1)
+        t.paint('#8a77e4', cheek * .8)                                         # one stroke of light over the cheek
+        t.shade(.5, t.hollow, '#1a0a3a')
+        hem = t.soft((.016 - np.abs(y - .205)) * k, .003)
+        t.paint(MINT, hem).raise_(.005, t.soft((.024 - np.abs(y - .205)) * k, .006))
+        if not pale:
+            mark(t, x, y, (0, -.03), .100, MINT, (t.n[:, 2] > .3).astype(np.float32), base='#0b0719')
+        else:
+            mark(t, x, y, (0, -.03), .100, VIOLET, (t.n[:, 2] > .3).astype(np.float32))
+    skull.brush(face)
+    jaw = wedge(lambda q: [(0, q[2]), (q[1], q[2]), (q[1] * .96, q[2] - (q[2] - q[4]) * .45), (q[3], q[4]), (0, q[4] - .012)], JAW)
+
+    def chin(t):
+        y, z = t.y / k, t.z / k
+        t.paint(t.ramp(smoothstep(-y, -.15, 1.05), [(0, VIOLET), (.45, '#4b3a92'), (1, '#8d7ade')] if pale else [(0, '#8d7ade'), (.4, '#e4dcff'), (1, WHITE)]))
+        t.shade(.5, smoothstep(z, -.17, -.10), '#1a0a3a').shade(.5, t.hollow, '#1a0a3a')
+        t.paint('#1c0618', t.soft((t.n[:, 2] - .6) * .05, .01))
+    jaw.brush(chin)
+    teeth = None
+    for y, h in ((-1.045, .100), (-.955, .050), (-.865, .082), (-.775, .056), (-.690, .044), (-.605, .034)):     # one row, three sizes, hooked back
+        x0, z0 = float(lipx(y)) * .93, float(lipz(y)) + .012
+        c = tube([(x0, y, z0), (x0 + .006, y - .004, z0 - h * .55), (x0 - .004, y + .022, z0 - h)], [h * .24 + .004, h * .17, 0], 6, 2)
+        teeth = c if teeth is None else teeth + c
+    low = tube([(.066, -.985, -.10), (.078, -.992, -.045), (.074, -.972, .012)], [.018, .013, 0], 6, 2)
+    ivory = lambda t: t.paint(t.ramp(t.z / max(t.z.max(), 1e-6), [(0, LILAC), (.5, WHITE), (1, WHITE)]))
+    teeth.use('bone').surface('smooth').tile('plain').paint(WHITE)
+    low.use('bone').surface('smooth').tile('plain').paint(WHITE)
+    eye = tube([(.212, -.290, .134), (.196, -.350, .112), (.178, -.415, .092), (.152, -.480, .070)], [(0, 0), (.012, .020), (.012, .017), (0, 0)], 10, 5, up=(0, 0, 1))
+    eye.use('glow:#7dffd6', 180).paint('#c8fff0')
+    v = np.array([(.050, 0, 0), (-.050, 0, 0), (0, .095, 0), (0, -.120, 0), (0, 0, .040), (0, 0, -.03)])
+    gem = Geo(v, [(4, 0, 2), (4, 2, 1), (4, 1, 3), (4, 3, 0), (5, 2, 0), (5, 1, 2), (5, 3, 1), (5, 0, 3)], mat='glow:' + MINT, sharp=5).paint(MINT)
+    gem.tint('#d8fff2', lambda p, n: (p[:, 2] > .02) * 1.).rot(-14).move(0, -.27, .240)
+    out = [(skull, 'head'), (jaw, 'jaw'), (teeth, 'head'), (low, 'jaw'), (eye, 'head'), (gem, 'head!')] + horn_parts(k, wears, 1.15 if rank == 'boss' else 1.)
+    long = dict(small=.72, medium=1., boss=1.12)[rank]                         # cheek blades instead of ears
+    for pts, chord, up, pal in ((((.200, -.06, -.02), (.290, .10, -.01), (.370, .32, .03), (.415, .60, .09), (.420, .90, .17)), (.050, .092, .088, .054, 0), (1, -.3, .2), pale),
+                                (((.165, -.04, -.14), (.235, .10, -.18), (.290, .28, -.21), (.315, .48, -.21), (.300, .70, -.18)), (.045, .072, .062, .036, 0), (1, -.3, -.2), False)):
+        p = np.array(pts)
+        p = p[0] + (p - p[0]) * long
+        g = tube(p, [(c, .016 if c else 0) for c in chord], 10, 5, up=up)
+        out.append((g.use('bone', 180).surface('smooth').brush(blade_paint(k, g.p0[:, 2].max(), np.abs(g.p0[:, 0]).max(), pal)), 'ear.L'))
+    if wears == 'saddle':                                                      # and a collar that bends up one way and down the other
         rho, th = np.linspace(.30, 1, 7), np.linspace(0, TAU, 40, endpoint=False)
-        f = lambda q, b: np.stack([.56 * q * np.cos(b), .20 + .34 * (q * np.cos(b)) ** 2 - .14 * (q * np.sin(b)) ** 2, .02 + .50 * q * np.sin(b)], -1)
+        f = lambda q, b: np.stack([.56 * q * np.cos(b), .24 + .34 * (q * np.cos(b)) ** 2 - .14 * (q * np.sin(b)) ** 2, .02 + .50 * q * np.sin(b)], -1)
         g = sheet(f, rho, th, wrap=True, mat='skin')
         n = len(g.v)
         nn = g.normals() * (.014 * np.sqrt(np.clip(1.02 - ((g.p0[:, 0] - .30) / .70) ** 4, 0, 1)))[:, None]
         rim = [(n - 40 + j, n - 40 + (j + 1) % 40, 2 * n - 40 + (j + 1) % 40, 2 * n - 40 + j) for j in range(40)]
         h = Geo(np.vstack([g.v + nn, g.v - nn]), g.f + [tuple(i + n for i in q[::-1]) for q in g.f] + rim, mat='skin', sharp=180).surface('smooth')
-        h.p0 = np.vstack([np.stack([rho_ * np.sin(b_), rho_ * np.cos(b_), 0 * b_], 1) for rho_, b_ in [(g.p0[:, 0], g.p0[:, 1])] * 2])
+        h.p0 = np.vstack([np.stack([g.p0[:, 0] * np.sin(g.p0[:, 1]), g.p0[:, 0] * np.cos(g.p0[:, 1]), 0 * g.p0[:, 0]], 1)] * 2)
 
-        def paint_(t):
+        def frill(t):
             q, b = np.hypot(t.x, t.y), np.arctan2(t.x, t.y)
             t.paint(t.ramp(q, [(.3, NIGHT), (.55, VIOLET), (.75, '#6d5ac4'), (.88, '#c4b7f6'), (1, WHITE)]))
-            ray = t.soft(.010 - np.abs((b / (TAU / 16)) % 1 - .5) * TAU / 16 * q * .5, .004)
+            ray = t.soft(.012 - np.abs((b / (TAU / 12)) % 1 - .5) * TAU / 12 * q * .5, .004)
             t.paint('#8a77e4', ray * (q < .85) * .6).paint(MINT, t.soft((q - .955) * .5, .004))
-        return [h.brush(paint_)]
-    return []
-
-
-def head_parts(k=1., horns=1.0, rank='medium', pale=False, sides=28, crest=None, flat=False):
-    """The head at size k (its skull is about 1.1 k long), looking to -Y, neck joint at the origin. -> [(geo, 'head' or 'jaw')]
-    crest: see crest_parts; the brows then end short of a horn. flat: like a manta.
-    rank: small = young, short snout, buds of horns, large eyes; medium = fan ears; boss = broad, two pairs of horns. pale: a white crown on the skull."""
-    crown, fins = rank == 'boss', dict(small=.85, medium=1.75, boss=1.1)[rank]
-    skull = rings([(.27, .195, .015, .195, .185, 2), (.255, .236, .015, .232, .215, 2), (.17, .243, .02, .235, .205, 2.05), (.06, .243, .025, .232, .185, 2.1), (-.08, .262, .03, .245, .165, 2.3), (-.24, .268, .03, .245, .150, 2.5),
-                   (-.40, .218, .02, .205, .115, 2.5), (-.56, .165, .00, .150, .080, 2.5), (-.72, .142, -.02, .122, .058, 2.5), (-.86, .130, -.03, .118, .048, 2.4),
-                   (-.95, .100, -.035, .090, .040, 2.2), (-.99, .040, -.04, .040, .022, 2)], sides)
-    for sx in (1, -1):                                                         # sockets, and a soft furrow from them to the nostrils
-        for c, r, d in (((sx * EYE[0], EYE[1], EYE[2]), .115, .050), ((sx * .15, -.62, .05), .10, .014)):
-            q = skull.v - c
-            w = np.exp(-(q ** 2).sum(1) / (r * r) * 1.4) * d
-            skull.v -= np.stack([np.full(len(w), sx * .9), w * 0 - .25, w * 0 + .25], 1) * w[:, None]
-
-    def face(t):
-        x, y, z = t.x / k, t.y / k, t.z / k
-        ax = np.abs(x)
-        low = z - (.045 - .20 * smoothstep(-y, .30, -.10) + .05 * smoothstep(-y, .45, .85) - .10 * np.exp(-((y + .30) / .16) ** 2))   # above: night, below: white
-        border = -low * k
-        white = t.soft(border, .004)
-        dark = t.ramp(smoothstep(-y, -.2, .95), [(0, NIGHT), (.45, VIOLET), (1, '#51409e')])
-        t.paint(dark).paint(t.ramp(np.clip(border / (.14 * k), 0, 1), [(0, '#b5a7ee'), (.5, '#e4dcff'), (1, WHITE)]), white)
-        if pale:                                                               # white crown; the eyes keep their dark mask
-            top = t.soft((z - .125 - .10 * smoothstep(-y, .30, .52) + .06 * smoothstep(y, -.1, .2)) * k, .006) * (y < .19)
-            t.paint(t.ramp(smoothstep(z, .12, .24), [(0, '#b5a7ee'), (1, WHITE)]), top)
-        t.shade(.5, t.hollow, '#2a0f5a')
-        q = np.arctan2(x, z + .10)
-        lines, i, j, far = net(t, y, q, .125, PI / 8, None, k, .27 * k)
-        rest = smoothstep(-y, .62, .30) * smoothstep(-y, .02, .12) * smoothstep(np.abs(q), .30, .55)
-        t.paint('#7d68dc', lines * rest * (1 - white) * (0. if pale else .6))
-        t.paint(MINT, t.soft(STYLE['line'] * .5 - np.abs(border), .003) * smoothstep(-y, -.12, .0)).raise_(.005, t.soft(.014 - np.abs(border), .008))
-        e = np.hypot((y - EYE[1]) / 1.45, z - EYE[2])                          # dark round the eye, so that it shines
-        t.paint(DEEP, t.soft((.082 - e) * k, .012 * k) * (ax > .1))
-        t.light(.30, np.exp(-(x / .035) ** 2) * smoothstep(-y, .42, .6) * smoothstep(-y, .97, .85), '#a594ff')     # light on the bridge of the nose
-        n = np.hypot((ax - .062) / .030, (y + .905) / .020 + (ax - .062) * 14)  # nostrils
-        t.paint(DEEP, t.soft((1 - n) * .02 * k, .004) * (z > .0)).raise_(-.006, t.soft((1.2 - n) * .02 * k, .01) * (z > .0))
-        lip = z + .078 + .012 * np.sin(y * 9)
-        under = np.maximum(t.soft(-(z + .060 + .03 * smoothstep(-y, .7, .1)) * k, .004) * (t.n[:, 2] < -.55) * (y < -.06), 0)
-        t.paint('#4a1450', under).shade(.5, under * smoothstep(-y, .7, .1), '#12021c')
-        hem = t.soft((.022 - np.abs(y - .215)) * k, .003)                       # a rim where the skull sits on the neck
-        t.paint(MINT, hem).raise_(.006, t.soft((.03 - np.abs(y - .215)) * k, .008))
-        mark(t, x, y, (0, -.225), .115, MINT, (t.n[:, 2] > .3).astype(np.float32), base='#0f0824')
-    skull.brush(face)
-
-    jaw = rings([(.10, .030, -.120, .012, .016, 2), (.07, .120, -.130, .024, .045, 2), (.0, .172, -.152, .032, .064, 2.2), (-.10, .196, -.160, .040, .075, 2.4), (-.26, .200, -.155, .042, .082, 2.4), (-.44, .160, -.140, .035, .070, 2.4),
-                 (-.62, .128, -.125, .030, .058, 2.4), (-.78, .112, -.118, .032, .052, 2.3), (-.89, .080, -.110, .036, .046, 2.2), (-.94, .030, -.105, .022, .030, 2)], 24)
-
-    def chin(t):
-        x, y, z = t.x / k, t.y / k, t.z / k
-        t.paint(t.ramp(smoothstep(-y, 0, .95), [(0, '#b5a7ee'), (.5, '#e4dcff'), (1, WHITE)])).shade(.45, t.hollow, '#2a0f5a')
-        t.paint(VIOLET, t.soft((np.abs(x) - .02 - .10 * smoothstep(-y, .75, .05)) * -k, .004) * (t.n[:, 2] < 0) * smoothstep(-y, .80, .74))
-        inn = t.soft((t.n[:, 2] - .55) * .05, .01)
-        t.paint('#4a1450', inn).paint('#b04a86', inn * t.soft((.062 - np.abs(x)) * k, .01) * smoothstep(-y, .84, .70))
-    jaw.brush(chin)
-    jaw.rot(0)
-    out = [(skull, 'head'), (jaw, 'jaw')]
-
-    # brow and horn are one form: it rises on the bridge of the nose, shades the eye and runs out behind the skull
-    h = horns * (.30 if rank == 'small' else 1)
-    thin = .62 if rank == 'small' else 1.15 if rank == 'boss' else 1
-    P = np.array([(.060, -.600, .128), (.130, -.500, .178), (.205, -.385, .200), (.245, -.250, .215), (.255, -.09, .260), (.275, .12, .345),
-                  (.30, .12 + .26 * h, .345 + .13 * h), (.285, .12 + .56 * h, .345 + .19 * h), (.215, .12 + .86 * h, .345 + .13 * h)])
-    if crest not in (None, 'three'):                                           # only the brow is left
-        P = np.vstack([P[:4], [(.250, -.10, .235), (.240, .02, .235)]])
-    horn = tube(P, np.array([(.012, .012), (.042, .030), (.062, .038), (.062, .050), (.064, .062), (.060, .060), (.048, .048), (.030, .030), (0, 0)])[[0, 1, 2, 3, 2, 8] if len(P) == 6 else slice(None)] * thin, 14, 5)
-
-    def bone(t):
-        w = t.z / k
-        if len(P) == 6:
-            t.paint(t.ramp(w, [(0, VIOLET), (.7, IRIS)]))
-            return
-        t.paint(t.ramp(w, [(0, VIOLET), (.36, '#3d2e7c'), (.52, '#8d7ade'), (.68, '#eae4ff'), (1.1, WHITE), (.72 + .86 * h, '#8dffdc')]))
-        for i in range(3):                                                     # three rings where the horn begins
-            c = t.soft(.011 * k - np.abs(w - .60 - i * .075) * k, .003)
-            t.paint(IRIS, c).raise_(-.006, c)
-        t.shade(.4, t.hollow, '#2a0f5a')
-    horn.use('bone').surface('smooth').brush(bone)
-    eye = ball((.040, .082, .052), 16, 10)
-
-    def iris(t):
-        y, z = t.y / k, t.z / k
-        t.paint(t.ramp(z, [(-.045, '#0fbf8c'), (.0, '#4dffc6'), (.045, '#c8fff0')]))
-        t.paint('#04241d', t.soft((.0105 - np.abs(y + .012) - .10 * z * z / .05) * k, .003))
-        t.paint(DEEP, t.soft((np.hypot(y / .074, z / .046) - 1) * .05 * k, .004))
-    eye.use('glow:#46ffc2', 180).brush(iris)
-    eye.p0 = eye.v.copy()
-    if rank == 'small':
-        eye.v *= 1.28
-    eye.rot(0, 10, 9).move(*EYE).move(-.036, 0, -.004)
-    fang = tube([(.088, -.80, -.055), (.090, -.812, -.115), (.082, -.795, -.170)], [.024, .018, 0], 8, 3).paint(WHITE).use('bone').surface('smooth').tile('plain')
-    out += [(horn, 'head'), (eye, 'head')] + ([] if rank == 'small' else [(fang, 'head')])
-    if fins:                                                                   # the ear: one thin fin that carries the net
-        c = [.055, .115, .125, .085, .0]
-        ear = tube([(.20, -.02, -.02), (.33, .10, .00), (.45, .27, .03), (.53, .46, .07), (.565, .66, .11)], [(.055 * fins, .022), (.11 * fins, .018), (.12 * fins, .014), (.08 * fins, .010), (0, 0)], 14, 5, up=(1, -.5, .3))
-        ear.use('skin').surface('smooth').brush(fin_paint(k, .78, chord=np.array([.055, .11, .12, .08, .0]) * fins))
-        out.append((ear, 'ear.L'))
-    out += [(g, 'head' if crest == 'back' else 'head!') for g in crest_parts(crest)]      # !: stands in the middle, no twin
-    if crown and crest is None:                                                                  # bosses wear a second pair
-        P2 = np.array([(.10, -.10, .20), (.19, .02, .38), (.33, .16, .60), (.46, .36, .84), (.50, .64, 1.06)])
-        h2 = tube(P2, [.066, .064, .052, .034, 0], 12, 5).use('bone').surface('smooth')
-        h2.brush(lambda t: t.paint(t.ramp(t.z / k, [(0, VIOLET), (.2, '#8d7ade'), (.4, WHITE), (1.25, '#8dffdc')])))
-        out.append((h2, 'head'))
-    for g, b in out:                                                           # the paint keeps the coordinates from before
-        if rank == 'small':
-            y = g.v[:, 1]
-            g.v[:, 1] = np.where(y < -.42, -.42 + (y + .42) * .56, y)
-        if rank == 'boss':
-            g.v = g.v * (1.16, 1, 1.05)
-        if flat:
-            g.v = g.v * (1.22, 1, .80)
+        out.append((h.brush(frill), 'head!'))
     full = []
     for g, b in out:
+        y = g.v[:, 1]                                                          # the young have a shorter snout
+        g.v[:, 1] = np.where(y < -.45, -.45 + (y + .45) * (.62 if rank == 'small' else .82), y)
+        if rank == 'boss':
+            g.v = g.v * (1.12, 1, 1.05)
+        if wears == 'saddle':
+            g.v = g.v * (1.16, 1, .86)
         full.append((g, b.strip('!')))
-        if abs(g.v[:, 0].mean()) > .02 and b[-1] != '!':
+        if b[-1] != '!' and abs(g.v[:, 0].mean()) > .02:                       # what stands in the middle has no twin
             q = g.mirrored()
             q.p0 = g._p0().copy()
             full.append((q, b.replace('.L', '.R')))
     for g, _ in full:
         g.v, g.p0 = g.v * k, g._p0() * k
     return full
+
+
+# ---------------------------------------------------------------- light and armour on the body
+
+def seam(m, way, radius, L, turns, phase, half, s0=.2, s1=None, start=0., name='s', sides=(1, -1), wide=None, bow=None):
+    """The bank of the white stream as a thin inlay that is really lit. The numbers are those of skin()."""
+    s = np.linspace(s0, L * .93 if s1 is None else s1, int(((L * .93 if s1 is None else s1) - s0) / .055) + 2)
+    P, F = way.at(s)
+    r = np.asarray(radius(s), float)
+    c = phase + TAU * turns * smoothstep((s - start) / (L - start), 0, 1)
+    w = (wide or STYLE['line'] * .42) * np.minimum(1, r / .12) * smoothstep(s, s[0], s[0] + .25)
+    for sd in sides:
+        a = c + sd * half
+        rows = []
+        for q, h in ((-1, -.004), (0, .007), (1, -.004)):
+            b = a + q * w / np.maximum(r, .03)
+            rows.append(P + F[:, :, 0] * (np.sin(b) * (r + h))[:, None] + F[:, :, 2] * (np.cos(b) * (r + h))[:, None])
+        X = np.stack(rows, 1)
+        n = len(s)
+        f = [(i * 3 + j, i * 3 + j + 1, (i + 1) * 3 + j + 1, (i + 1) * 3 + j) for i in range(n - 1) for j in (0, 1)]
+        g = Geo(X.reshape(-1, 3), f, mat='glow:' + MINT, sharp=180).paint(MINT)
+        nn = g.normals()
+        if np.mean(np.sum(nn * (g.v - np.repeat(P, 3, 0)), 1)) < 0:
+            g.f = [q[::-1] for q in g.f]
+        g.way_s = np.repeat(s, 3)
+        m.along(cut(g, X, False, piece=2.), name)
+
+
+def lames(m, way, radius, first=.10, n=3, long=.34, name='s', size=1.):
+    """The gorget: overlapping plates of white lacquer over the back of the neck, each ending in a point. The second layer of the deck."""
+    for i in range(n):
+        s0, ln = first + i * long * .62, long * (1 - .10 * i)
+        u, v = np.linspace(0, 1, 9), np.linspace(-1, 1, 23)
+
+        def f(U, V):
+            s = s0 + ln * U * (.42 + .58 * (1 - np.abs(V)) ** .8 * 1.35)
+            P, F = way.at(s.ravel())
+            r = (np.asarray(radius(s.ravel()), float) * (1.03 + .05 * U.ravel()) + .012 + .050 * size * U.ravel() ** 1.6)
+            a = V.ravel() * math.radians(112)
+            return (P + F[:, :, 0] * (np.sin(a) * r)[:, None] + F[:, :, 2] * (np.cos(a) * r)[:, None]).reshape(*U.shape, 3)
+        g = sheet(f, u, v, thick=.020 * size, mat='bone')
+        U = np.tile(np.repeat(u, 23), 2)
+        V = np.tile(np.tile(v, 9), 2)
+        g.way_s = s0 + ln * U * (.42 + .58 * (1 - np.abs(V)) ** .8 * 1.35)
+
+        def paint(t, i=i):
+            q, e = t.x, np.abs(t.y)
+            t.paint(t.ramp(q, [(0, IRIS), (.35, LILAC), (.75, WHITE)])).shade(.45, smoothstep(e, .45, 1.) * .8, '#4b3a92')
+            t.light(.5, np.exp(-(t.y / .05) ** 2), '#ffffff')
+            t.paint(MINT, np.maximum(t.soft((q - .93) * ln, .004), t.soft((e - .955) * .3, .004))).shade(.4, t.hollow, '#2a0f5a')
+        m.along(g.brush(paint), name)
 
 
 def fin_paint(k, long, lines=5, chord=None):
@@ -568,6 +612,16 @@ class Topo(Monster):
             return {n: g.w[2][:, i] for i, n in enumerate(g.w[1])}
         return super()._weights(g)
 
+    def clip(s, name, length, keys, **kw):
+        low = -s._stance.get('jaw', {}).get('rot', (0, 0, 0))[0]               # a closed mouth stays closed: the jaw never goes through the skull
+        for pose in keys.values():
+            for b in pose:
+                if b.endswith('jaw'):
+                    q = pose[b]
+                    rot = q.get('rot', (0, 0, 0)) if isinstance(q, dict) else q
+                    pose[b] = dict(rot=(max(rot[0], low), *rot[1:]))
+        super().clip(name, length, keys, **kw)
+
     def add(s, geo, *a, **kw):
         g = super().add(geo, *a, **kw)
         g.cut, g.way_s = getattr(geo, 'cut', None), None
@@ -616,7 +670,7 @@ class Topo(Monster):
         s.bone(pre + 'jaw', on(jaw + (0, -.02, -.12)), on(jaw + (0, -.5, -.15)), pre + 'head')
         for sx, e in ((1, '.L'), (-1, '.R')):
             s.bone(pre + 'ear' + e, on((sx * .2, -.02, -.02)), on((sx * .4, .2, .02)), pre + 'head')
-        for g, b in head_parts(k, **kw):
+        for g, b in head_parts(k * .92, **kw):
             g.v = (g.v + (jaw * k if b == 'jaw' else 0)) @ F.T + P
             if np.linalg.det(F) < 0:
                 g.f = [q[::-1] for q in g.f]

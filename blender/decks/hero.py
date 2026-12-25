@@ -22,6 +22,7 @@ GOLD_, GOLD_D, GOLD_L = '#eab13c', '#a86a1c', '#ffe193'
 FORM = dict(base=(WHITE_D, WHITE, WHITE_L), swift=('#5f9a1c', '#b4de2e', '#e8ff8c'), bastion=('#1c358f', '#2f5fe0', '#83aaff'), lance=('#46289c', '#7f55ee', '#c1a6ff'),
             wing=('#0d7f92', '#1fc3d0', '#a2f6f2'), ember=('#a8330c', '#f2701c', '#ffc05a'), final=(GOLD_D, GOLD_, GOLD_L))
 HOLLOW = '#3d1660'
+ANG = [False]                                                       # True: the outline of a blade runs straight from corner to corner, as if cut from plate
 CAP = 9.                                                            # own y or z beyond this: the inside of a shell
 sstep = smoothstep
 
@@ -159,7 +160,7 @@ def blade(P, nrm, wr, wl=None, th=.03, cup=0., ridge=0., twist=0., nu=8, nv=20, 
     N0 = np.broadcast_to(np.asarray(nrm, float), P.shape).copy()
     N0 -= T0 * (N0 * T0).sum(1, keepdims=True); N0 /= np.linalg.norm(N0, axis=1, keepdims=True)
     S0 = np.cross(T0, N0)
-    cw = lambda w, v: pchip([q[0] for q in w], [q[1] for q in w], v)
+    cw = lambda w, v: (np.interp(v, [q[0] for q in w], [q[1] for q in w]) if ANG[0] else pchip([q[0] for q in w], [q[1] for q in w], v))
 
     def fn(u, v):
         sh = np.shape(v); vv = np.ravel(v); uu = np.ravel(u)
@@ -171,7 +172,7 @@ def blade(P, nrm, wr, wl=None, th=.03, cup=0., ridge=0., twist=0., nu=8, nv=20, 
         r = p + s * (uu * w)[:, None] + n * (-cup * uu ** 2 * w + ridge * np.maximum(1 - np.abs(uu) * 1.0, 0) * np.minimum(1, w / (max(q[1] for q in wr) * .5 + 1e-9)))[:, None]
         return r.reshape(*sh, 3)
     mid_ = len(P) // 2
-    return slate(outward(fn, N0[mid_]), nu, nv, th, art, mat=mat, sharp=sharp, us=np.unique(np.concatenate([np.linspace(-1, 1, nu + 1), [0]])), vs=np.linspace(0, 1, nv + 1) ** gather)
+    return slate(outward(fn, N0[mid_]), nu, nv, th, art, mat=mat, sharp=sharp, us=np.unique(np.concatenate([np.linspace(-1, 1, nu + 1), [0]])), vs=np.unique(np.round(np.concatenate([np.linspace(0, 1, nv + 1) ** gather, [q[0] for q in (*wr, *wl)] if ANG[0] else []]), 3)))
 
 
 # ---------------------------------------------------------------- the emblems: d > 0 inside, radius about 1, y up
@@ -282,8 +283,9 @@ class Hero(Human):
         s.ar, s.lines = {}, []
 
     # -- the body: the same in every form
-    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False):
+    def body(s, hands=(140, 140), wraps=True, boots=True, scarf=1., clasp=1., stretch=False, hand=1.22, out=.085, thigh=True):
         s.hands(*hands)
+        s.big_hands(hand); s.clasp_out = out
         s.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.0 - c.sh) * 37), .010, lambda c: np.where((c.hand > -2)[:, None], rgb('#ffffff'), rgb(BLACK)), None, mat='cloth', relax=2)
         s._wear[-1]['art'] = s._suit_art()
         s.head_()
@@ -296,7 +298,8 @@ class Hero(Human):
                 s.boot_(q)
             if wraps:
                 s.wrap_(q)
-            s.thigh_(q)
+            if thigh:
+                s.thigh_(q)
         return s
 
     def _shell(s, field, off, col, trim, trim_r, mat, lift, sink, trim_mat, double, relax, hide, art=None):
@@ -420,7 +423,7 @@ class Hero(Human):
                 r = np.hypot(x, y) * (.30 * U); on = trunk * (nx[:, 1] > .1)
                 t.paint(BLACK_D, on * t.soft(.40 * U - r)); t.paint(MAG, on * t.band(r, .37 * U, .06 * U)); t.paint(WHITE, on * t.soft(emblem(s.form, x, y) * .30 * U))
         return fn
-    back_mark = True
+    back_mark, shoe, trim_ = True, (WHITE_D, WHITE, WHITE_L), WHITE
 
     # -- the head: a black cowl, a white mask, two rising cuts of light
     def hd(s, az, el, off=0.):
@@ -474,7 +477,7 @@ class Hero(Human):
             soc = np.exp(-(d / .17) ** 2) * sstep(np.abs(az), .05, .22)
             t.shade(.62, soc * (t.y < .5), '#4a2a80')
             l = t.band(d, 0, .30) * (np.abs(az) > .08) * (np.abs(az) < 1.12)
-            t.paint(BLACK_D, t.soft((.135 * np.minimum(1, .4 + 1.0 * np.abs(az)) - np.abs(d)) * U * .5) * (np.abs(az) > .07) * (np.abs(az) < 1.20))
+            t.paint(BLACK_D, t.soft((.135 * np.minimum(1, .4 + 1.0 * np.abs(az)) - np.abs(d)) * U * .5) * (np.abs(az) > .07) * (np.abs(az) < 1.0))
             cut(t, t.soft((.016 - np.abs(x)) * U) * (z < -.20), .005, .55)                                     # the seam below the nose
             for q in (1, -1):                                                                                  # one cut along each jaw
                 cut(t, t.band(z - (-.44 + .55 * np.abs(x)), 0, .030 * 1) * (np.abs(x) > .05) * (np.abs(x) < .33) * (y < 0) * 1., .005, .5)
@@ -487,8 +490,8 @@ class Hero(Human):
         # the light of the eyes: two long cuts
         for q in (1, -1):
             def eye(u, v, q=q):
-                az = .13 + .93 * v
-                h = .105 * (sin(pi * np.clip(v * .86 + .06, 0, 1)) ** .7) * (.55 + .55 * v)
+                az = .15 + .70 * v
+                h = .072 * (sin(pi * np.clip(v * .86 + .06, 0, 1)) ** .7) * (.55 + .55 * v)
                 return s.hd(q * az, s.eye_line(az) + u * h, .074)
             g = slate(outward(eye, FRONT), 4, 14, .014 * U, bevel=.12, sharp=180)
             s.add(g.use('glow:' + LIT).brush(lambda t, g=g: t.paint(t.ramp(np.abs(Sheet(t, g).u), [(0, '#ffc4e0'), (.5, '#ff5aa8'), (1, MAG)]))), 'head')
@@ -525,7 +528,7 @@ class Hero(Human):
     def clasp_(s, k=1.):
         U = s.U
         p, n, w = s.spot(0, 121)
-        n = unit(n * [0, 1, 1]); p = p * [0, 1, 1] + n * .085 * U
+        n = unit(n * [0, 1, 1]); p = p * [0, 1, 1] + n * s.clasp_out * U
         s.cl = (p, n)
         R = .285 * U * k
         s.bone('clasp', p, p + n * .2 * U, 'chest')
@@ -700,6 +703,16 @@ class Hero(Human):
             t.shade(.3, (1 - S.out) * sstep(f, .2, 1), '#5a0848')
         return art
 
+    def big_hands(s, k):
+        """Fists nearly a head long: they carry the weapons."""
+        for q, i in ((1, '.L'), (-1, '.R')):
+            wr = s.P['wrist'] * [q, 1, 1]
+            w = sstep(s.C.hand, -3.5, 2.) * (s.C.x * q > 0)
+            s.V = s.V + (s.V - wr) * ((k - 1) * w)[:, None]
+            g, ax, pn = s.grip[q]
+            s.grip[q] = (wr + (g - wr) * k, ax, pn)
+        s._n = None
+
     # -- limbs
     def limb_(s, name, u, t, off, smooth_=4):
         """Points round a limb on a calm hull: u = angle (0 = front, + outwards), t along it 0..1, off metres."""
@@ -735,8 +748,8 @@ class Hero(Human):
         U, P, n = s.U, s.P, '.L' if q > 0 else '.R'
         an, to = P['ankle'] * [q, 1, 1], P['toe'] * [q, 1, 1]
         d = unit((to - an) * [1, 1, 0]); Lf = np.linalg.norm((to - an)[:2]); k = U
-        st = [(-.31 * k, .10 * k, .11 * k, 0, .13 * k), (-.20 * k, .165 * k, .20 * k, 0, .20 * k), (.0, .185 * k, .25 * k, 0, .25 * k), (.30 * k, .19 * k, .185 * k, 0, .17 * k), (Lf + .06 * k, .215 * k, .125 * k, 0, .118 * k), (Lf + .24 * k, .18 * k, .09 * k, 0, .09 * k), (Lf + .34 * k, .08 * k, .05 * k, 0, .06 * k)]
-        g = pod(st, 24, 2.5, 4, .04 * k)
+        st = [(-.34 * k, .07 * k, .10 * k, 0, .13 * k), (-.20 * k, .15 * k, .20 * k, 0, .21 * k), (.0, .17 * k, .27 * k, 0, .27 * k), (.28 * k, .18 * k, .20 * k, 0, .19 * k), (Lf + .06 * k, .20 * k, .125 * k, 0, .118 * k), (Lf + .26 * k, .14 * k, .080 * k, 0, .08 * k), (Lf + .42 * k, .025 * k, .03 * k, 0, .045 * k)]
+        g = pod(st, 24, 2.0, 4, .03 * k)
         v = g.v.copy(); v[:, 1] = np.maximum(v[:, 1], .004)
         g.p0 = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
         o = an * [1, 1, 0]
@@ -745,10 +758,13 @@ class Hero(Human):
             g.f = [f[::-1] for f in g.f]
 
         def foot(t):
-            t.paint(tone3(t, (WHITE_D, WHITE, WHITE_L)))
-            y = -t.y
-            t.paint(tone3(t, (BLACK_D, BLACK, BLACK_L)), t.soft(.03 * U + .5 * (t.z - .2 * U) - y))              # black heel and ankle, white over the toes
-            l = t.soft(.03 * U - np.abs(.06 * U + .5 * (t.z - .2 * U) - y)); t.paint(MAG, l)
+            c = s.shoe
+            t.paint(tone3(t, c)); y = -t.y
+            t.paint(tone3(t, (BLACK_D, BLACK, BLACK_L)), t.soft(-.10 * U + .5 * (t.z - .2 * U) - y))                  # black heel and ankle
+            for e in (.10, .34, .58):                                # lames over the instep, pointing to the toe
+                d = y - (e * U + .30 * (.25 * U - t.z)) + .5 * np.abs(t.x)
+                t.shade(.45, np.exp(-np.maximum(-d, 0) / (.05 * U)) * (d < 0) * (y < Lf + .2 * U), HOLLOW); t.paint(s.trim_, t.soft(.026 * U - np.abs(d - .02 * U)))
+            t.light(.25, t.soft((.035 * U - np.abs(t.x))) * (t.n[:, 2] > .2))
             sole = t.soft(.055 * U - t.z); t.paint(BLACK_D, sole)
             fall(t, s.H, .24)
         s.add(g.use('bone').brush(foot), 'foot' + n)
@@ -759,7 +775,7 @@ class Hero(Human):
             m_ = t.soft((.10 * (1 - S.v) + .035) * U - np.abs(S.x)) * t.soft(S.d - .14 * U)
             t.paint(BLACK, m_).raise_(-.005, m_); t.paint(MAG, t.soft(.03 * U - np.abs(S.x)) * t.soft(S.d - .22 * U))
             fall(t, s.H, .30); t.paint(BLACK_D, 1 - S.out)
-        s.guard_('shin' + n, 'shin' + n, lambda a: -.02 + .20 * a ** 1.3, lambda a: 1.0 - .05 * a, 3.06, lambda u, v: .045 + .045 * np.exp(-((v - .06) / .12) ** 2) * (1 - np.abs(u)), art)
+        s.guard_('shin' + n, 'shin' + n, lambda a: -.02 + .20 * a ** 1.3, lambda a: .97 - .05 * a, 3.06, lambda u, v: .022 + .030 * np.exp(-((v - .06) / .12) ** 2) * (1 - np.abs(u)), art)
 
     def thigh_(s, q):
         """Two plates on the outside of the thigh, the upper one over the lower: they give the long black leg a build."""
@@ -784,6 +800,198 @@ class Hero(Human):
             m_ = t.band(S.v, .74, .13); t.paint(BLACK, m_); t.paint(MAG, t.soft(.030 * U - np.abs(S.x)) * t.soft(S.d - .10 * U))
             fall(t, s.H, .1); t.paint(BLACK_D, 1 - S.out)
         s.guard_('fore' + n, 'fore' + n, lambda a: -.04 + .26 * a ** 1.2, lambda a: .97 + 0 * a, 2.6, .028, art, turn=2.0, nv=10, th=.035)
+
+    # -- the armour kit: plates that follow the muscles, one trim line, gems of one cut
+    def plate(s, c=None, trim=None, tw=.055, art=None, both=True, engrave=0., gleam=-.30, tip=None, deep=.55):
+        """The painter of grown armour: deep colour, a narrow bright band a third of the way in, a dark core, one trim line on the edge, light from above.
+        engrave: distance (heads) of a cut line that follows the rim, for breast and head only."""
+        c, U = c or s.c2, s.U
+        tr = {WHITE: (WHITE_D, WHITE, WHITE_L), GOLD_: (GOLD_D, GOLD_, GOLD_L)}.get(trim or s.trim_, (trim or s.trim_,) * 3)
+
+        def fn(t, S):
+            o = np.ones_like(S.out) if both else S.out
+            t.paint(tone3(t, c))
+            if tip is not None:
+                t.paint(tone3(t, tip), sstep(S.v, .35, 1.) * .9)
+            t.shade(deep, sstep(S.v, .15, 1.) * .55 + np.exp(-((S.u - .42) / .26) ** 2) * .55, HOLLOW)
+            t.light(.62, np.exp(-((S.u - gleam) / .085) ** 2) * sstep(S.d, .06 * U, .14 * U) * (1 - .6 * S.v), '#ffffff')
+            t.light(.22, np.exp(-((S.u - gleam) / .26) ** 2) * (1 - .5 * S.v), c[2])
+            t.shade(.55, t.band(S.d, (tw + .045) * U, .05 * U, .03 * U), HOLLOW)
+            if engrave:
+                l = t.band(S.d, engrave * U, .036 * U); cut(t, l, .006, .75); t.light(.30, t.band(S.d, (engrave - .032) * U, .022 * U), '#ffffff')
+            e = t.soft(tw * U - S.d); t.paint(tone3(t, tr), e).raise_(.004, e)
+            if art:
+                art(t, S)
+            fall(t, s.H, .30)
+            t.paint(BLACK_D, 1 - o)
+        return fn
+
+    def gem_(s, name, p, n, up=UP, size=.15, tall=1.7, col=LIT, set_=True):
+        """One long six-sided stone in a setting: brow, shoulder, belt, hand, hilt. All alike."""
+        U = s.U; p, n = np.asarray(p, float), unit(n); R = size * U
+        a = np.arange(6) * pi / 3 + pi / 6
+        ring_ = lambda r, z: np.stack([r * cos(a), r * sin(a) * tall, np.full(6, z)], 1)
+        if set_:
+            g = _stitch([ring_(1.35 * R, -.4 * R), ring_(1.35 * R, .12 * R), ring_(1.05 * R, .30 * R)], True, 20)
+            tr = (GOLD_D, GOLD_, GOLD_L) if s.trim_ == GOLD_ else (WHITE_D, WHITE, WHITE_L)
+            s.add(g.aim(p, n, up).use('metal').brush(lambda t: t.paint(tone3(t, tr))), name)
+        g = _stitch([ring_(1.02 * R, .1 * R), ring_(.98 * R, .32 * R), ring_(.52 * R, .62 * R)], True, 12)
+
+        def art(t):
+            f = np.clip(t.x / R * .5 + t.y / (R * tall) * .5, -1, 1)                    # two halves of the cut, one lit
+            t.paint(t.ramp(f, [(-1, '#ffd0e8'), (-.25, '#ff6fb8'), (.1, col), (1, MAG_D)]))
+        s.add(g.aim(p, n, up).use('glow:' + LIT).brush(art), name)
+        if name in s.ar:
+            pass
+
+    def cuirass(s, c=None, c_low=None, belly=3, back=True, keel=.13, wide=1.0, art=None, frm=1.7):
+        """Breast and back in one wedge each, three lames down to the waist: the body itself, not a thing hung on it."""
+        U = s.U; H = s.H
+
+        def breast(u, v):
+            au = np.abs(u)
+            top = 133.5 - 3.5 * np.maximum(1 - au * 3, 0) + 1.2 * au
+            bot = 107.5 + 9.5 * au ** 1.15
+            z = top + (bot - top) * v
+            return s._chest(u * 1.62, z, (.13 + keel * np.maximum(1 - au / .20, 0) + .045 * np.exp(-((v - .45) / .30) ** 2) * wide * (1 - au ** 2)) * U)
+        s.shell_('ar_breast', 'chest', slate(outward(breast, FRONT), 18, 12, .06 * U, s.plate(c, engrave=.20, art=art), bevel=.05), frm=A(0, -frm, .2) * H, away=FRONT)
+        if back:
+            def bk(u, v):
+                au = np.abs(u)
+                z = 134.5 + (108 - 9 * (1 - au) - 134.5) * v
+                return s._chest(pi + u * 1.45, z, (.13 + .10 * np.maximum(1 - au / .22, 0)) * U)
+            s.shell_('ar_breast', 'chest', slate(outward(bk, (0, 1, 0)), 14, 10, .06 * U, s.plate(c), bevel=.05))
+        for i in range(belly):
+            z0 = 111.5 - 5.6 * i
+
+            def lame(u, v, z0=z0, i=i):
+                au = np.abs(u)
+                return s._chest(u * (1.50 - .06 * i), z0 - 7.4 * v - 3.4 * (1 - au) ** 1.3 * v + 1.0 * au, (.105 - .014 * i + .045 * np.maximum(1 - au / .2, 0) + .02 * v) * U)
+            s.shell_('ar_belly', 'spine', slate(outward(lame, FRONT), 14, 4, .045 * U, s.plate(c_low or c, tw=.045), bevel=.05), frm=A(0, -frm, -.2) * H, away=FRONT)
+
+    def belt_(s, c=None, tassets=((.42, 1.25, .40), (1.35, 1.65, .52)), front=1.15, gem=True, spread=.30):
+        """A hip ring that dips to a point, long leaves that hang from it: (angle, length, width) on each side, and one in front."""
+        U, H = s.U, s.H
+
+        def ring_(u, v):
+            au = np.abs(u)
+            z = 98.5 - 6.5 * v - 4.2 * np.maximum(1 - au / .30, 0) * v
+            return s._chest(u * pi * .985, z, (.10 + .05 * np.maximum(1 - au / .12, 0)) * U)
+        s.shell_('ar_belt', 'hips', slate(outward(ring_, FRONT), 26, 4, .06 * U, s.plate(c), bevel=.06), frm=A(0, -1.5, -.3) * H, away=FRONT)
+        P0 = s._chest(np.array([0.]), np.array([91.]), .17 * U)[0]
+        if gem:
+            s.gem_('ar_belt', P0 + A(0, -.01, .10) * U, (0, -1, .1), size=.12)
+        if front:
+            P = [P0 + A(0, 0, .02) * U, P0 + A(0, -.10, -front * .45) * U, P0 + A(0, -.06, -front) * U]
+            s.shell_('ar_belt', 'hips', blade(P, FRONT, [(0, .16 * U), (.45, .26 * U), (1, .01 * U)], th=.045 * U, ridge=.05 * U, nu=6, nv=8, art=s.plate(c, both=True)))
+        for q, n in ((1, '.L'), (-1, '.R')):
+            for a, L, w in tassets:
+                o = A(q * sin(a), -cos(a), 0)
+                p = s._chest(np.array([q * a]), np.array([95.]), .13 * U)[0]
+                P = [p, p + (o * (.16 + spread * .4) - UP * L * .40) * U, p + (o * (.26 + spread) - UP * L * .78) * U, p + (o * (.20 + spread * 1.5) - UP * L) * U]
+                g = blade(P, o + UP * .25, [(0, w * .72 * U), (.35, w * U), (.75, w * .62 * U), (1, .01 * U)], th=.05 * U, cup=.32, ridge=.06 * U, nu=8, nv=10, art=s.plate(c))
+                s.shell_('ar_tas' + n if a > .9 else 'ar_tasf' + n, 'thigh' + n, g, at=p, frm=A(q * 1.7, -.3, .0) * H, away=o)
+
+    def pauldron_(s, q, L=1.9, w=.80, up=1.0, c=None, lame=True, gem=True, back=.25, c_low=None):
+        """A shoulder that grows out of the breast: one great blade up and out, a second one down over the arm."""
+        U, H, n = s.U, s.H, '.L' if q > 0 else '.R'
+        o = s.P['shoulder'] * [q, 1, 1] / U
+        P = o + np.array([(-.50 * q, .0, .34), (q * .26 * L / 1.9, -.04, .66), (q * .60 * L, .04, .72 + .30 * up), (q * .92 * L, back, .62 + up * .95)])
+        g = blade(P * U, (q * -.28, -.18, 1), [(0, w * .55 * U), (.30, w * U), (.66, w * .66 * U), (1, .01 * U)], th=.07 * U, cup=.52, ridge=.12 * U, nu=10, nv=14, art=s.plate(c, engrave=.17))
+        s.shell_('ar_sho' + n, 'chest', g, frm=A(q * 1.6, .5, 1.0) * H, away=(q * .5, 0, 1))
+        if gem:
+            s.gem_('ar_sho' + n, (P[1] + A(q * .10, -.05, .19)) * U, (q * .15, -.35, 1), (q, 0, .3), size=.13)
+        if lame:
+            P = o + np.array([(q * .0, -.02, .34), (q * .52, -.02, .36), (q * .92, .02, -.05), (q * 1.05, .10, -.78)])
+            g = blade(P * U, (q * .7, -.1, .8), [(0, w * .45 * U), (.35, w * .74 * U), (.7, w * .55 * U), (1, .01 * U)], th=.055 * U, cup=.50, ridge=.06 * U, nu=8, nv=10, art=s.plate(c_low or c))
+            s.shell_('ar_arm' + n, 'upper' + n, g, frm=A(q * 1.8, .1, .5) * H, away=(q, 0, .4))
+
+    def vambrace_(s, q, c=None, elbow=.95, w=.24, c_el=None):
+        """Closed plate round the forearm with a blade that runs out over the elbow, and a plate on the back of the hand."""
+        U, H, n = s.U, s.H, '.L' if q > 0 else '.R'
+
+        def tube_(u, v):
+            au = np.abs(u); t0 = .02 + .10 * au; t1 = .97
+            return s.limb_('fore' + n, u * 3.06 + 2.0, t0 + (t1 - t0) * v, (.060 + .06 * (1 - v) ** 2 + .05 * np.exp(-((v - 1) / .10) ** 2) + .035 * np.maximum(1 - au / .2, 0)) * U)
+        wr, el = (s.P[k] * [q, 1, 1] / U for k in ('wrist', 'elbow'))
+        d = unit(el - wr); o = unit(A(q * .75, .30, .55) - d * (A(q * .75, .30, .55) @ d))
+        s.shell_('ar_fore' + n, 'fore' + n, slate(outward(tube_, o), 16, 7, .045 * U, s.plate(c), bevel=.05), frm=A(q * 1.7, .3, .6) * H, away=o)
+        if elbow:
+            P = np.array([wr + d * .35 + o * .26, el + o * .40 - d * .15, el + o * .55 + d * .45 * elbow, el + o * .95 * elbow + d * 1.05 * elbow])
+            s.shell_('ar_fore' + n, 'fore' + n, blade(P * U, np.cross(d, o) * q, [(0, .03 * U), (.4, w * U), (.65, w * .85 * U), (1, .01 * U)], [(0, .03 * U), (.5, .10 * U), (1, .01 * U)], th=.05 * U, ridge=.05 * U, nu=6, nv=12, art=s.plate(c_el or c)))
+        g_, ax, pn = s.grip[q]
+        k = -unit(pn); pa = s.P['palm'] * [q, 1, 1]; dh = unit(pa - wr * U)
+        P = [wr * U + k * .12 * U, pa + k * .30 * U - dh * .05 * U, pa + k * .22 * U + dh * .30 * U]
+        s.shell_('ar_hand' + n, 'hand' + n, blade(P, k, [(0, .15 * U), (.6, .27 * U), (1, .10 * U)], th=.05 * U, cup=.35, ridge=.05 * U, nu=6, nv=7, art=s.plate(c)), frm=A(q * 1.7, .3, .4) * H, away=k)
+
+    def leg_(s, q, c=None, knee=.62, cuisse=True, wing=0., c_top=None, c_knee=None):
+        """Greave that follows the calf, a knee like an arrow, a thigh plate that ends in a point above it."""
+        U, H, n = s.U, s.H, '.L' if q > 0 else '.R'
+
+        def greave(u, v):
+            au = np.abs(u); f = np.maximum(1 - au / .30, 0)
+            t0 = .14 - .14 * f; t1 = .90 + .12 * np.maximum(1 - au / .25, 0)
+            return s.limb_('shin' + n, u * 3.06, t0 + (t1 - t0) * v, (.058 + .10 * f ** 1.3 * (1 - .35 * v) + .05 * np.exp(-((v - 1) / .08) ** 2)) * U)
+        s.shell_('ar_shin' + n, 'shin' + n, slate(outward(greave, FRONT), 18, 11, .045 * U, s.plate(c), bevel=.045), frm=A(q * 1.4, -1.0, .1) * H, away=FRONT)
+        kn, an = (s.P[k] * [q, 1, 1] / U for k in ('knee', 'ankle'))
+        P = np.array([kn + A(q * .02, -.36, -.62), kn + A(q * .04, -.50, -.10), kn + A(q * .10, -.52, .28), kn + A(q * .18, -.44, .22 + knee)])
+        s.shell_('ar_shin' + n, 'shin' + n, blade(P * U, (q * .15, -1, 0), [(0, .02 * U), (.38, .27 * U), (.62, .24 * U), (1, .01 * U)], th=.055 * U, cup=.45, ridge=.10 * U, nu=8, nv=11, art=s.plate(c_knee or c)))
+        if wing:
+            P = np.array([kn + A(q * .30, .05, -.70), kn + A(q * .52, .30, -.10), kn + A(q * .80, .70, .45 * wing), kn + A(q * 1.15, 1.10, 1.05 * wing)])
+            s.shell_('ar_shin' + n, 'shin' + n, blade(P * U, (q * .8, -.5, .35), [(0, .05 * U), (.35, .27 * U), (.7, .19 * U), (1, .01 * U)], th=.05 * U, ridge=.05 * U, nu=6, nv=10, art=s.plate(c_knee or c)))
+        if cuisse:
+            def cu(u, v):
+                au = np.abs(u); t0 = .16 + .10 * au; t1 = .92 - .26 * au ** 1.1
+                return s.limb_('thigh' + n, u * 1.95 + .30, t0 + (t1 - t0) * v, (.075 + .07 * np.maximum(1 - au / .22, 0) + .03 * v) * U)
+
+            def lames(t, S):                                         # two lames cut into the plate, their rims lit, and a keel stroke in the trim
+                for a_ in (.30, .56):
+                    d = S.z - a_ * S.L + .55 * np.abs(S.x); o_ = t.soft(S.d - .05 * U)
+                    t.shade(.60, o_ * (d > 0) * np.exp(-np.maximum(d, 0) / (.09 * U)), HOLLOW); t.paint(s.trim_, o_ * t.soft(.024 * U - np.abs(d))).raise_(.004, o_ * t.soft(.024 * U - np.abs(d)))
+            s.shell_('ar_thi' + n, 'thigh' + n, slate(outward(cu, FRONT), 13, 8, .05 * U, s.plate(c_top or c, art=lames), bevel=.05), frm=A(q * 1.5, -1.0, .1) * H, away=FRONT)
+
+    def collar_(s, c=None, h=.62, open_=2.25, flare=.34):
+        """A standing collar: the head sits in it, not on a free neck."""
+        U = s.U; o = s.P['neck'] / U
+
+        def fn(u, v):
+            a, au = pi + u * open_, np.abs(u)
+            r = .52 + flare * v ** .8; z = -.02 + (h * (.55 + .75 * au ** 2.2)) * v
+            return (o + np.stack([sin(a) * r * 1.10, .02 - cos(a) * r, z + 0 * a], -1)) * U
+        s.shell_('ar_breast', 'chest', slate(outward(fn, (0, 1, 0)), 20, 6, .05 * U, s.plate(c), bevel=.05))
+
+    def helm_(s, c=None, brow=.16, cheek=True, art=None):
+        """The shell of the head: a hard brow that stands over the eyes, cheek blades beside the mask. The mask stays his."""
+        U = s.U
+
+        def cap(u, v):
+            au = np.abs(u)
+            phi = 15 + 30 * sstep(au, .0, .62) * (1 - v) - 34 * sstep(au, .62, .98) * (1 - v) + 165 * v
+            az, el = s.over(u * (1.26 - .16 * v), phi)
+            return az, el, .055 + brow * np.exp(-((v - .02) / .055) ** 2) * (1 - .35 * au) + .05 * np.maximum(1 - au / .12, 0)
+        s.cap_(cap, s.plate(c, tw=.05, engrave=.13, art=art), nu=20, nv=14)
+        if cheek:
+            for q in (1, -1):
+                P = [s.hd(q * .72, -.95, .06), s.hd(q * 1.12, -.52, .10), s.hd(q * 1.38, -.06, .12), s.hd(q * 1.62, .30, .22)]
+                s.shell_('ar_crest', 'head', blade(P, A(q, -.35, 0), [(0, .01 * U), (.4, .15 * U), (.8, .13 * U), (1, .02 * U)], th=.04 * U, ridge=.03 * U, nu=6, nv=9, art=s.plate(c, tw=.04)))
+
+    def sword(s, name, z0, z1, w, d, c=None, core=True, q=-1, frm=None, prof=None, art=None):
+        """A diamond blade in the hand: z0..z1 along the thumb (heads), half width w towards the rival, half thickness d. A line of his light runs in its middle."""
+        U = s.U
+        prof = prof or [(0, .55), (.06, .85), (.16, .70), (.60, .62), (.86, .52), (1, .01)]
+        g = pod([((z0 + (z1 - z0) * a) * U, max(d * b, .012) * U, w * b * U) for a, b in prof], 12, 1.05, 1, .004 * U, sharp=28)
+        col = c or (WHITE_D, '#dfe3f2', WHITE_L)
+
+        def fn(t):
+            v = (t.z / U - z0) / (z1 - z0); b = np.interp(v, [p[0] for p in prof], [p[1] for p in prof]) * w * U
+            y = np.abs(t.y) / np.maximum(b, 1e-4)
+            t.paint(tone3(t, col)); t.shade(.45, sstep(y, .72, .30), '#4a3f86')
+            e = t.soft((y - .80) * b); t.paint('#ffffff', e * .85)
+            if core:
+                t.paint(BLACK_D, t.soft((.20 - y) * b) * (v < .84)); t.paint(LIT, t.soft((.115 - y) * b) * (v < .82)); t.paint('#ffd0e8', t.soft((.045 - y) * b) * (v < .80))
+            if art:
+                art(t, v, y)
+        s.hand_(name, g.use('metal'), fn, q, frm, away=s.frame(q)[1][0])
 
     # -- armour that comes and goes
     def shell_(s, name, parent, g, art=None, at=None, frm=None, away=None):
@@ -921,7 +1129,7 @@ class Hero(Human):
         s.turn_clasp(K, 4, 18); s.light_up(K, 9, L - 16); s.ring_floor(K, first + 4, 1.25 * s.H / 2)
         for i, n in enumerate(order or list(s.ar)):
             a = s.ar[n]
-            f0 = first + stag * i
+            f0 = int(first + stag * i)
             o = a['frm']
             sw = unit(np.cross(UP, o)) * .5 * s.H                   # they come in on a bend
             hid = dict(scale=.001, loc=tuple(o + sw), rot=(0, 0, 70))
@@ -931,7 +1139,7 @@ class Hero(Human):
             K.setdefault(f0 + fly, {})[n] = dict(scale=1, loc=(0, 0, 0), rot=(0, 0, 0))
             K.setdefault(f0 + fly + 2, {})[n] = dict(scale=1.05, loc=(0, 0, 0), rot=(0, 0, 0))
             K.setdefault(f0 + fly + 6, {})[n] = dict(scale=1, loc=(0, 0, 0), rot=(0, 0, 0))
-        last = first + stag * (len(s.ar) - 1) + fly
+        last = int(first + stag * (len(s.ar) - 1)) + fly
         OPEN = mid or s.opened()
         L = max(L, last + 14); s.play('summon', L, {0: P0, 8: P0, 20: OPEN, last: OPEN, L: s.pose0}, K, live=live, step=2)
 

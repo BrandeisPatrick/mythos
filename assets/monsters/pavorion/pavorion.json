@@ -12,22 +12,22 @@
   "lore": "Each eye closed once, for a single blink, and in that blink a kingdom went missing. Since then they take turns.",
   "model": "pavorion.glb",
   "art": "pavorion_art.png",
-  "tris": 47256,
+  "tris": 54760,
   "bones": 40,
   "size": [
     4.56,
-    3.12,
-    3.08
+    3.21,
+    3.13
   ],
   "min": [
-    -2.28,
-    -1.0,
+    -2.31,
+    -1.02,
     -0.0
   ],
   "max": [
-    2.28,
-    2.12,
-    3.07
+    2.25,
+    2.19,
+    3.12
   ],
   "clips": {
     "idle": {

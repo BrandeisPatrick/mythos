@@ -11,25 +11,25 @@
   "level": 6,
   "atk": 2500,
   "defense": 1800,
-  "reach": 3.4,
+  "reach": 3.6,
   "model": "lancerin.glb",
   "art": "lancerin_art.png",
-  "tris": 46211,
-  "bones": 49,
+  "tris": 59127,
+  "bones": 74,
   "size": [
-    2.65,
-    2.22,
-    2.29
+    2.36,
+    1.99,
+    2.78
   ],
   "min": [
-    -1.72,
-    -1.28,
+    -1.55,
+    -1.13,
     0.0
   ],
   "max": [
-    0.93,
-    0.93,
-    2.29
+    0.8,
+    0.86,
+    2.78
   ],
   "clips": {
     "idle": {
@@ -50,11 +50,11 @@
       ]
     },
     "summon": {
-      "seconds": 2.5,
+      "seconds": 2.767,
       "loop": false
     },
     "defeat": {
-      "seconds": 2.0,
+      "seconds": 2.133,
       "loop": false
     }
   },
