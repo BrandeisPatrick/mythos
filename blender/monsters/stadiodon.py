@@ -195,8 +195,12 @@ def flag(t):
     t.paint(CHALK, t.soft(e, .005)).paint(INK, t.band(e, -.012, .024, .004))
     f = .5 + .5 * np.sin(x / 1.22 * 5.2 + 2.2)
     t.shade(.28, f, DUSK)
-    r = np.hypot(x - .62, z + .02)  # a mark without a number: both ears are seen side by side, and two equal numbers read as one
-    t.paint(INK, t.band(r, .235, .075, .005)).paint(INK, t.soft(.10 - r, .005))
+    u, v = x - .62, z + .02                                                     # a ball with its seams, no number: two equal numbers read as one
+    r = np.hypot(u, v)
+    t.paint(INK, t.soft(.30 - r, .005)).paint(CHALK, t.soft(.262 - r, .005))
+    on = t.soft(.262 - r, .005)
+    for d in (np.abs(u), np.abs(v), np.abs(np.hypot(u - .36, v) - .235), np.abs(np.hypot(u + .36, v) - .235)):
+        t.paint(INK, on * t.soft(.016 - d, .004))
 
 
 g = cloth_(er, flag)

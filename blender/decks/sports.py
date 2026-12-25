@@ -91,15 +91,16 @@ def number(t, txt, at, size=.3, view='back', colour=CHALK, line=INK, on=None):
 
 
 def kickoff(t, at, size=.14, view='back', on=None, ball=ORANGE):
-    """The sign of the family: two chevrons rise from a ball, on a chalk disc."""
+    """The sign of the family: a big ball with its seam, one roof over it, on a chalk disc."""
     on = seen(t, view) if on is None else on
     a = np.linspace(0, 2 * np.pi, 40, endpoint=False)
     c = np.stack([np.cos(a), np.sin(a)], 1)
     f = lambda p, s=1., d=(0, 0), g=0.: t.shape(np.asarray(p) * s + d, view, on, at, size, 0, res=1, grow=g)
     t.shade(.4, f(c, 1., g=.014), DUSK).paint(INK, f(c)).paint(CHALK, f(c, .87)).raise_(.006, f(c))
-    for y in (.02, .34):
-        t.paint(INK, f([(-.52, y - .20), (0, y + .20), (.52, y - .20), (.52, y - .02), (0, y + .38), (-.52, y - .02)], .92, (0, -.04)))
-    t.paint(ball, f(c, .24, (0, -.46)))
+    t.paint(INK, f([(-.66, .06), (0, .50), (.66, .06), (.66, .30), (0, .74), (-.66, .30)]))
+    b = f(c, .43, (0, -.22))
+    t.paint(INK, b).paint(ball, f(c, .355, (0, -.22)))
+    t.paint(INK, f([(-.36, -.17), (0, -.27), (.36, -.17), (.36, -.25), (0, -.35), (-.36, -.25)]) * b)
     return t
 
 
@@ -144,8 +145,7 @@ def cleat(s=.17, long=1.7, studs=True):
         lo = np.min(z)
         sole = t.soft(lo + s * .34 - z, .005)
         t.paint(CHALK, sole).shade(.5, t.stripes(np.arctan2(t.x, -t.y) * s, s * .32, .4) * t.soft(lo + s * .2 - z, .004), INK)
-        b = t.stripes(t.wy + z * .6, s * .55, .36) * t.soft(z - lo - s * .45, .006) * t.soft(lo + s * 1.05 - z, .006) * smoothstep(np.abs(t.n[:, 0]), .3, .6)
-        t.paint(ORANGE, b)
+        t.paint(ORANGE, t.soft(s * .20 - np.abs(z - lo - s * 1.22), .005))                      # one broad collar round the ankle
     return cloth_(g, fn)
 
 

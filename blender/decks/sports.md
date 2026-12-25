@@ -4,7 +4,7 @@
 
 ## Building rule
 1. **One piece of gear is the trunk or the head**, recognisable from above. Every other part comes from the same sport (tees as spikes, rackets as wings).
-2. **Legs are socks and bandages**, matt, with two stripes; **feet are cleats**, navy with a white sole.
+2. **Legs are socks and bandages**, matt, with two stripes; **feet are cleats**, navy with a white sole and one broad orange collar, never slanted stripes.
 3. Painted, never built: grain panels, seams with stitches, dimples, stripes, tread, seats, numbers. Built only: laces, bars, horns, whatever breaks the outline.
 4. Low, tense, ready for the whistle. Every one stands as if the next second counts.
 
@@ -15,7 +15,7 @@ matt leather and knit (`hide()`) | satin rubber and cloth (`cloth_()`) | one shi
 Orange `#f47b20` 60 % (deep `#a8400c`, light `#ffb163`), chalk `#f6efe2` 30 %, ink navy `#1b2440` 10 %. A single foreign colour only where the sport demands it (grass on the pitch, the boss).
 
 ## Sign and number
-The **Kick-off**: a chalk disc with an ink ring, in it two chevrons that rise from a ball. High on the back or on top. Beside it the **number**: cut corners, chalk with an ink outline, one number each, 1 to 9.
+The **Kick-off**: a chalk disc with an ink ring, in it a big ball with its seam under one roof. High on the back or on top. Beside it the **number**: cut corners, chalk with an ink outline, one number each, 1 to 9.
 
 ## Eyes
 Two slanted floodlight slits in an ink band, always under a rim, a brow pad or a seam (Jabberclaw carries them on stalks).
@@ -27,7 +27,7 @@ Small 1.4 to 1.8 m, one piece of gear. Medium 2.2 m, two pieces that belong toge
 
 | | No. | Monster | Gear, and how the real one is made | Animal | Job | Meant to replace |
 | --- | --- | --- | --- | --- | --- | --- |
-| small 3 | 1 | **jabberclaw** Jabberclaw, Bell of the First Round | Boxing glove: one padded mitt, sewn thumb, laced cuff; a punch ball of eight panels | crab | guard | grappolin |
+| small 3 | 1 | **jabberclaw** Jabberclaw, Bell of the First Round | Punch ball of eight panels; one boxing glove: padded mitt, sewn thumb, laced cuff; one punch pad | crab | guard | grappolin |
 | small 3 | 2 | **fairquill** Fairquill, Terror of the Back Nine | Golf ball: dimples, moulding seam; tees | hedgehog | thorns | halcyra |
 | small 4 | 3 | **volanta** Volanta, Queen of the Long Rally | Shuttlecock: cork with a band, sixteen feathers tied twice; rackets | bird | flyer | volleira |
 | small 4 | 4 | **laceron** Laceron, Hound of the Last Lap | Running shoe: sole with tread, toe cap, tongue, laces, heel tab | hound | hunter | kitsune, strikara |
