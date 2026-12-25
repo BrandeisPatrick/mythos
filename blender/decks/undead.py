@@ -969,3 +969,159 @@ def coffin(ol, thick, r=.02):
     g = _stitch(R, True, 180)
     g.p0 = g.v.copy()
     return g.paint('#ffffff')
+
+
+# ================================================================ second round: cool, not creepy (see _COOL.md, _DUEL.md)
+IRON = (INK0, INK2, INK3)
+
+
+def darkness(m, w=.078, h=.021, slant=.38, x=.165, z=.0, grow=.0, eyes=True):
+    """No face: a black form where the head is, two slits of light under a straight brow."""
+    U = m.U
+    g = rings([m.skull(np.linspace(-pi, pi, 28, endpoint=False), e, grow * U) for e in np.linspace(-1.4, 1.45, 14)], True)
+    m.add(dens(g.paint('#06080d').use('cloth').surface('smooth', 0, 0).brush(lambda t: t.paint('#06080d')), .3), 'head')
+    if eyes:
+        m.eyes(TEAL2, x=x, z=z, w=w, h=h, slant=slant, lift=.026 + grow)
+
+
+def claws(m, q, L=.075, r=.013, col=(BONE1, BONE3), curl=.35, thumb=.8):
+    """Pointed finger ends for a gauntlet, one part. Call it after m.hands(), before anything moves. q: 1 left, -1 right."""
+    from human import _FING
+    g = None
+    pn = m.grip[q][2]
+    for j, ids in enumerate(_FING[q]):
+        last, mid = m.V[list(m.sets[ids[-1]])], m.V[list(m.sets[ids[-2]])]
+        d = unit(last.mean(0) - mid.mean(0))
+        tip = last[np.argmax((last - last.mean(0)) @ d)]
+        l = L * (thumb if j == 0 else 1.0 - .10 * abs(j - 2))
+        p = tip - d * l * .30
+        b = unit(d + pn * curl)
+        c = tube([p, p + d * l * .5, p + d * l * .72 + b * l * .45], [(r * 1.15, r * 1.0), (r * .95, r * .8), (0, 0)], 7, 3, 'flat', sharp=180)
+        g = c if g is None else g + c
+    m.add(g.paint('#ffffff').use('metal').brush(lambda t: t.paint(t.ramp(np.clip(t.z / L, 0, 1), [(0, col[0]), (.6, col[1])]))), 'hand.L' if q > 0 else 'hand.R')
+
+
+def blade_(P, nrm, w, t=.02, sides=8, k=None):
+    """A lancet blade along points P: half width w at its widest, sharp at the end. -> sweep with g.u, g.t"""
+    P = spline(np.asarray(P, float), 4)
+    s = np.linspace(0, 1, len(P))
+    ww = w * (k(s) if k else np.minimum(1, .55 + 1.6 * s) * np.clip(1 - np.maximum(s - .45, 0) / .55, 0, 1) ** .75)
+    return sweep(P, nrm, np.maximum(ww, .0015), np.maximum(t * np.clip(1.15 - s, .06, 1), .0015), 0, sides, 0, True, .9)
+
+
+def trim_(cols=IRON, line=BONE2, w=.012, glow=None):
+    """Painter for plates and blades from sweep(): dark enamel, light towards the tip, one ivory line along the rim, a groove in the middle."""
+    def fn(t):
+        W = max(float(np.abs(t.x).max()), 1e-4); L = max(float(t.z.max()), 1e-4)
+        u, k = np.abs(t.x) / W, t.z / L
+        t.paint(t.ramp(k, [(0, cols[0]), (.55, cols[1]), (1, cols[2])])).light(.16, np.exp(-((u - .35) / .16) ** 2), INK4)
+        pr = np.minimum(1, .55 + 1.6 * k) * np.clip(1 - np.maximum(k - .45, 0) / .55, 0, 1) ** .75
+        e = np.maximum(W - np.abs(t.x), 0) * np.maximum(pr, .12)               # p0 of a sweep runs to its full width everywhere
+        t.paint(line, t.soft(w - e)).raise_(.004, t.soft(w - e)).shade(.4, t.soft(w * .35 - np.abs(t.x)) * (k < .7), VIOLET)
+        if glow:
+            t.paint(glow, t.soft(w * .30 - np.abs(t.x)) * (k > .10) * (k < .72))
+        t.shade(.45, t.hollow, VIOLET)
+    return fn
+
+
+def pauldrons(m, n=3, L=.62, W=.30, up=.55, back=.25, off=.05, cols=IRON, line=BONE2, bone_='chest', z=134.0, x=.0, dens_=1.2, step=.17, droop=26):
+    """Shoulder armour of layered lancet plates that sweep out, up and back: n a side, the largest on top."""
+    U = m.U
+    s0 = m.P['shoulder']
+    for q in (1, -1):
+        g = None
+        for i in range(n):
+            k = 1 - .20 * i
+            o = A(q * (s0[0] - .16 * U + x), s0[1] + .02 * U, m.M(A(0, 0, z / 100))[2] + off * U - step * i * U)
+            a = math.radians(droop * i)
+            d = unit(A(q * 1, back, up)); d = unit(A(d[0], d[1], d[2] * cos(a) - .9 * sin(a)))
+            nn = unit(np.cross(d, A(0, 1, 0)) * -q); nn = nn if nn[2] > 0 else -nn
+            nn = unit(nn + A(0, -.85, 0)); nn = unit(nn - d * (nn @ d))                # the plates look up and forward: both seats of the table and the card see their faces
+            P = [o - d * .10 * U, o + d * L * U * k * .35 + nn * .12 * U * k, o + d * L * U * k * .72 + nn * .10 * U * k, o + d * L * U * k * 1.05 + (nn * .10 + UP * .10) * U * k]
+            b = blade_(P, nn, W * U * k, .030 * U, 10)
+            b.p0[:, 2] += 4 * i
+            g = b if g is None else g + b
+        fn = trim_(cols, line, .030 * U)
+
+        def art(t, fn=fn):
+            i = np.floor((t.z + 1) / 4); z_ = t.z.copy(); t.z = t.z - 4 * i
+            fn(t); t.z = z_
+        m.add(dens(g.paint('#ffffff').use('metal').brush(art), dens_), bone_)
+
+
+def leaf_sheet(pos, nu=25, nv=11, th=.016, hem=None):
+    """Two-sided cloth from pos(u -1..1, k 0..1, offset). p0 = (u, 0 outside / 1 lining, k). hem(u) scales the length of each strand: lancet points."""
+    u, q = np.linspace(-1, 1, nu), np.linspace(0, 1, nv)
+    hm = np.ones(nu) if hem is None else np.array([hem(x) for x in u])
+    A_ = np.vstack([pos(u, k * hm, 0.) for k in q]); B_ = np.vstack([pos(u, k * hm, -th) for k in q])
+    f = [(i * nu + j, i * nu + j + 1, (i + 1) * nu + j + 1, (i + 1) * nu + j) for i in range(nv - 1) for j in range(nu - 1)]
+    n = nu * nv
+    F = f + [tuple(x + n for x in t[::-1]) for t in f]
+    rim = [i * nu for i in range(nv)] + [(nv - 1) * nu + j for j in range(1, nu)] + [i * nu + nu - 1 for i in range(nv - 2, -1, -1)]
+    F += [(rim[i], rim[i + 1], rim[i + 1] + n, rim[i] + n) for i in range(len(rim) - 1)]
+    g = Geo(np.vstack([A_, B_]), F, sharp=180)
+    p = np.concatenate([np.column_stack([u, 0 * u, np.full(nu, k)]) for k in q])
+    g.p0 = np.vstack([p, p + [0, 1, 0]])
+    c = (nv // 2) * nu + nu // 2
+    if g.normals()[c] @ (A_[c] - B_[c]) < 0:
+        g.f = [x[::-1] for x in g.f]
+    return g.paint('#ffffff').use('cloth')
+
+
+def hang(m, g, pos, parent='chest', xs=(-.8, -.3, .3, .8), name='mt', w=.42, gain=.7, amp=1., most=24, from_=.08):
+    """Hangs a leaf_sheet on chains of two bones; its upper edge stays with `parent`."""
+    at = lambda x, k: pos(np.array([x]), np.array([k]), 0.)[0]
+    for i, x in enumerate(xs):
+        m.bone(f'{name}{i}', at(x, .12), at(x, .55), parent); m.bone(f'{name}{i}b', at(x, .55), at(x, 1.), f'{name}{i}')
+        m.soft.append(dict(bones=[f'{name}{i}', f'{name}{i}b'], w=w, gain=gain, amp=amp, phase=x * 2 + i, most=most))
+    uu, kk = g.p0[:, 0], g.p0[:, 2]
+    top, low = smoothstep(kk, from_, from_ + .25), smoothstep(kk, .42, .78)
+    W = {parent: 1 - top}
+    for i in range(len(xs)):
+        h = np.interp(uu, xs, np.eye(len(xs))[i])
+        W[f'{name}{i}'] = top * (1 - low) * h; W[f'{name}{i}b'] = top * low * h
+    return weigh(g, **W)
+
+
+def lancets(n, deep=.16, base=1.):
+    """hem(u) for leaf_sheet: n long points."""
+    def f(u):
+        x = ((u + 1) / 2 * n) % 1
+        return base - deep + deep * 2 * (1 - abs(2 * x - 1)) ** .8 if n else base
+    return f
+
+
+def mantle_(n=0, deep=.16, base=1., size=(2., 2.), rep=.30, lining=(TEAL0, TEAL1, TEAL), out=(INK0, INK1, INK2), line=BONE2, w=.030, crest=None, base_shine=.0):
+    """Painter for a cloak: matt black damask outside, teal light in the lining, one ivory trim that follows its points. size: width and length in metres."""
+    hem = lancets(n, deep, base)
+
+    def fn(t):
+        u, k, ins = t.x, t.z, t.y > .5
+        t.paint(t.ramp(k, [(0, out[2]), (.5, out[1]), (1, out[0])]))
+        damask(t, u * size[0] / 2, k * size[1], rep, INK3, area=(~ins) * smoothstep(k, .10, .3) * smoothstep(k, .90, .72), k=.8)
+        t.paint(t.ramp(k, [(0, lining[0]), (.45, lining[1]), (1, lining[2])]), ins * 1.)
+        t.shade(.5, ins * smoothstep(np.cos(u * pi * max(n, 5)), .3, -.9), VIOLET)
+        e = np.minimum((1 - k) * size[1] * .8, (1 - np.abs(u)) * size[0] / 2)
+        t.paint(line, t.soft(w - e)).paint(INK1, t.soft(w * .22 - np.abs(e - w * 1.5)) * 0)
+        t.paint(line, t.soft(w * .22 - np.abs(e - w * 1.9)) * (~ins))
+        if crest:
+            sign(t, -u * size[0] / 2, (crest[1] - k) * size[1], crest[0], area=(~ins) * 1.)
+        t.shade(.4, t.hollow, VIOLET)
+    return fn
+
+
+def gem(m, at, n, h=.20, bone_='chest', w=None):
+    """The one stone of the deck: a tall lancet of light in an ivory setting."""
+    w = w or h * .62
+    f = plate(arch_(w * 1.34, h * 1.28, 0, 6), h * .10, h * .05, 2, 1, 180).use('metal').brush(lambda t: t.paint(BONE2).shade(.5, t.hollow, PLUM))
+    g = plate(arch_(w, h, 0, 6), h * .16, h * .16, 3, 1, 180).use('glow:' + TEAL).brush(lambda t: (t.paint(t.ramp(t.z / h, [(0, TEAL1), (.35, TEAL2), (.55, TEAL3), (1, TEAL)])), t.shade(.35, t.soft(h * .02 - np.abs(t.x)), INK1)))
+    m.add(dens(f.move(0, 0, -h * .56).aim(at, UP, n) if False else _face(f.move(0, 0, -h * .64), at, n), 1.4), bone_)
+    m.add(dens(_face(g.move(0, -h * .06, -h * .5), at, n), 1.6), bone_)
+
+
+def _face(g, at, n):
+    """Turns a plate that looks to -y so that it looks along n at the point `at`."""
+    n = unit(n); x = unit(np.cross(UP, -n)); x = -x if x[0] < 0 else x
+    z = np.cross(x, -n) * 1.; z = z if z[2] > 0 else -z
+    g.v = np.asarray(at, float) + np.outer(g.v[:, 0], x) - np.outer(g.v[:, 1], n) + np.outer(g.v[:, 2], z)
+    return g

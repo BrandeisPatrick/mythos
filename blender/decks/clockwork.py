@@ -354,6 +354,22 @@ def key_geo(s, metal=None, long=1.):
     return fresh(g).use('metal').surface('smooth').brush(lambda t: (metal or brass)(t))
 
 
+def horn(pts, w, flat=.6, rings=(.10, .20), metal=None):
+    """A long curved horn of blued steel with a keen edge, ending in a point; two brass rings at its root. w: half its width there."""
+    n = len(pts)
+    r = [(w * q, w * q * flat) for q in np.interp(np.linspace(0, 1, n), [0, .12, .45, .75, 1], [.92, 1, .80, .48, 0])]
+    sec = [(1.15, 0), (.55, .72), (0, .95), (-.55, .72), (-1.0, 0), (-.55, -.72), (0, -.95), (.55, -.72)]
+    g = tube(pts, r, res=7, section=sec, sharp=35).use('metal').surface('smooth')
+    L = float(g.p0[:, 2].max())
+    def fn(t):
+        (metal or steel)(t)
+        t.light(.35, t.soft(np.abs(t.x) - np.interp(t.z / L, [0, .5, 1], [.80, .62, .0]) * w, .01) * t.soft(L * .9 - t.z), '#bcd4ff')
+        for q in rings:
+            b = t.band(t.z, q * L, .045 * L)
+            t.paint(BRASS, b).raise_(.010, b)
+    return g.brush(fn)
+
+
 def ray_ring(R, w, seg=72, marks=12, fade=.0, mat=GOLD_FX):
     """The light of the family: a flat ring with twelve marks, on the board, about the origin."""
     v, f, col = [], [], []
@@ -475,21 +491,69 @@ class Clock(Monster):
         s.add(board(key_geo(w, metal, long), at, nn, up), n)
         return n
 
-    def eye(s, at, normal, r, parent='head', mirror=True, bezel=True, colour='#ffb43c', lid=.0, up=(0, 0, 1), pupil=0.):
-        """A lamp behind glass, in a brass ring; its pupil is a clock hand that points to twelve. lid 0..1: how far the brow hides it."""
-        nn = unit(normal)
-        def fn(t):
-            x, y = t.x / r, t.z / r
-            q = np.hypot(x, y)
-            t.paint(t.ramp(q, [(0, '#ffe9a8'), (.45, '#ffc650'), (.8, '#f07a1c'), (1, '#8a2a14')]))
-            px, py = x * math.cos(pupil) - y * math.sin(pupil), y * math.cos(pupil) + x * math.sin(pupil)
-            w = np.interp(py, [-.75, -.2, 0, .3, .8], [.0, .13, .17, .13, .0])
-            t.paint('#1a1030', t.soft((w - np.abs(px)) * r) * (np.abs(py) < .8))
-        g = disc([(0, r * .55), (r * .5, r * .46), (r * .85, r * .22), (r, 0), (r * .9, -r * .25)], 24, 1, 180)
-        s.add(board(g, at, nn, up).use('glow:#ffb040').surface('smooth').brush(fn), parent, mirror=mirror)
+    def eye(s, at, normal, r, parent='head', mirror=True, bezel=True, slant=22., up=(0, 0, 1), long=1.5, **_):
+        """A narrow slit of amber light, set deep in a dark socket, its outer end drawn up. r: half its height with the socket."""
+        nn, a = unit(normal), math.radians(slant)
+        def almond(w, h, d, deep):
+            o = [(-w, -.10 * h), (-.55 * w, .42 * h), (.10 * w, .62 * h), (.62 * w, .42 * h), (w * 1.12, .25 * h), (.50 * w, -.42 * h), (-.15 * w, -.62 * h), (-.68 * w, -.45 * h)]
+            o = [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in o]
+            return fresh(plate(o, deep, d, 3, 4))
         if bezel:
-            b = _hoop([(r * .96, r * .02), (r * 1.02, r * .3), (r * 1.2, r * .36), (r * 1.34, r * .1), (r * 1.34, -r * .5), (r * .96, -r * .5)], 28)
-            s.add(board(b, at, nn, up).use('metal').surface('smooth').brush(lambda t: brass(t)), parent, mirror=mirror)
+            s.add(board(almond(r * long * 1.32, r * 1.5, r * .10, r * .7), np.asarray(at, float), nn, up).use('bone').surface('smooth').brush(lambda t: t.paint('#160a24')), parent, mirror=mirror)
+        def fn(t):
+            q = np.hypot(t.x / (r * long), t.z / r * 1.5)
+            t.paint(t.ramp(q, [(0, '#fff2b8'), (.45, '#ffc848'), (1.1, '#f07818')]))
+        s.add(board(almond(r * long, r * .86, r * .10, r * .3), np.asarray(at, float) + nn * r * .34, nn, up).use('glow:#ffb040').surface('smooth').brush(fn), parent, mirror=mirror)
+
+    def gem(s, at, normal, h, parent='body', w=.62, up=(0, 0, 1), mirror=False, setting=True):
+        """The lozenge of the dial as a cut stone of amber light in a brass setting. h: its height."""
+        nn, W = unit(normal), w * h
+        def fn(t):
+            x, z = t.x / (W / 2), t.z / (h / 2)
+            k = np.where(z > 0, np.where(x > 0, .75, 1.), np.where(x > 0, .25, .5))
+            t.paint(t.ramp(k, [(.2, '#d8560e'), (.5, '#ff9a2a'), (.75, '#ffc044'), (1, '#ffe48a')]))
+            t.light(.7, t.soft((.34 - np.abs(x) - np.abs(z)) * W * .5), '#fffbe0')
+        o = [(0, h / 2), (W / 2, 0), (0, -h / 2), (-W / 2, 0)]
+        if setting:
+            k = 1.36
+            g = fresh(extrude([(x * k, z * k) for x, z in o], h * .16, h * .03))
+            s.add(board(g, at, nn, up).use('metal').surface('smooth').brush(brass), parent, mirror=mirror)
+        v = [(x, 0, z) for x, z in o] + [(x * .42, -h * .16, z * .42) for x, z in o] + [(0, h * .1, 0)]
+        f = [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4, 5, 6, 7)] + [((i + 1) % 4, i, 8) for i in range(4)]
+        g = Geo(v, f, sharp=10)
+        if g.normals()[4][1] > 0:
+            g.f = [q[::-1] for q in g.f]
+        s.add(board(fresh(g), np.asarray(at, float) + nn * h * .085, nn, up).use('glow:#ffb040').surface('smooth').brush(fn), parent, mirror=mirror)
+
+    def armour(s, at, normal, w, h, parent, up=(0, 0, 1), mirror=True, bulge=.30, main=None, teeth=True, lozenge=True, curve=0., thick=None):
+        """The deck's second layer: a domed plate of enamel with a brass rim, its lower edge cut like the teeth of a wheel. curve: bends its sides back (radius as a share of w)."""
+        o = [(-.50, .22), (-.36, .43), (0, .52), (.36, .43), (.50, .22), (.47, -.12)]
+        o += [(.38, -.30), (.28, -.44), (.17, -.35), (.09, -.36), (0, -.62), (-.09, -.36), (-.17, -.35), (-.28, -.44), (-.38, -.30)] if teeth else [(.34, -.36), (0, -.60), (-.34, -.36)]
+        o = np.array(o + [(-.47, -.12)]) * [w, h]
+        ring_ = np.vstack([o, o[:1]])
+        g = fresh(plate(np.concatenate([np.linspace(p, q, 3)[:-1] for p, q in zip(ring_[:-1], ring_[1:])]), thick or .05 * w, bulge * w, 5, 1))
+        def fn(t):
+            (main or night)(t)
+            d = way(t.x, t.z, ring_)
+            b = t.soft(.062 * w - d)
+            t.paint(t.ramp(t.n[:, 2], [(-1, BRASS_LO), (0, BRASS), (1, BRASS_HI)]), b).raise_(.012 * w ** .5, b)
+            t.shade(.5, t.band(d, .085 * w, .03 * w), '#1a0a30')
+            if lozenge:
+                q = np.abs(t.x) / (.10 * w) + np.abs(t.z - .04 * h) / (.17 * h)
+                t.paint(BRASS, t.soft((1.35 - q) * .06 * w)).paint(NIGHT_LO, t.soft((1 - q) * .06 * w))
+        if curve:
+            g.bend_z(curve * w)
+        s.add(board(g, at, normal, up).use('bone').surface('smooth').brush(fn), parent, mirror=mirror)
+
+    def fangs(s, pts, sizes, parent, down=1., back=.25, mirror=False, thick=.30):
+        """One row of slightly curved teeth in three sizes along a hard edge. sizes: the length of each tooth."""
+        P, out = spline(pts, 12), []
+        d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+        for i, l in enumerate(sizes):
+            q = (i + .5) / len(sizes) * d[-1]
+            p = np.array([np.interp(q, d, P[:, k]) for k in range(3)])
+            out.append(tube([p + A(0, 0, down * l * .2), p + A(0, -.05 * l, -down * l * .45), p + A(0, back * l, -down * l)], [thick * l, thick * .72 * l, .002], 8, 3))
+        s.add(join(out).use('bone').surface('smooth').brush(lambda t: t.paint('#efe2c4')), parent, mirror=mirror)
 
     def leg(s, name, hip, knee, ankle, r, parent='body', paint=None, power=5, sides=16, toe=(0, -.2, 0), res=5, pin=True):
         """Two bones and a foot, `<name>1 <name>2 <name>3`, left and right, with the foot planted. r: radii at hip, thigh, knee, shin, ankle."""
@@ -591,9 +655,63 @@ class Clock(Monster):
         k.setdefault(f1 + 1, {bone: dict(scale=HIDDEN, loc=k[f1][bone]['loc'])})
         return k
 
+    base, feet = {}, {}      # the stance: added to every clip. base {bone: (x, y, z) or dict(rot=, loc=)}, feet {ik name: (x, y, z)}
+
+    def _where(s, bone):
+        """How the stance alone moves things that hang on a bone: (rotation, shift), p -> R p + shift."""
+        R, T = np.eye(3), np.zeros(3)
+        chain = []
+        while bone:
+            chain.append(bone)
+            bone = s.bones[bone][2]
+        for b in reversed(chain):
+            q = s.base.get(b)
+            if q is not None:
+                q = q if isinstance(q, dict) else dict(rot=q)
+                r = np.array(Euler([math.radians(x) for x in q.get('rot', (0, 0, 0))], 'XYZ').to_matrix())
+                h = s.bones[b][0]
+                R, T = R @ r, R @ (h - r @ h + np.asarray(q.get('loc', (0, 0, 0)), float)) + T
+        return R, T
+
     def play(s, name, L, *keys, **k):
-        ks = merge(*keys)
-        s.clip(name, L, {f: p for f, p in ks.items() if 0 <= f <= L}, **k)
+        ks = {f: dict(p) for f, p in merge(*keys).items() if 0 <= f <= L}
+        base, feet = dict(s.base), {n: np.asarray(o, float) for n, o in s.feet.items()}
+        for n, (b1, b2, b3) in s.rests if s.base else ():                 # the kit pins a foot where the leaning body carries it: bring it back to the floor, flat
+            R, T = s._where(b2)
+            h = s.bones[b3][0]
+            feet[n] = feet.get(n, np.zeros(3)) + h - (R @ h + T)
+            base[b3] = tuple(math.degrees(x) for x in Matrix(R.T.tolist()).to_euler('XYZ'))
+        full = lambda q: dict(q) if isinstance(q, dict) else dict(rot=q)
+        for b, q in base.items():
+            q = full(q)
+            for f in (0, L):
+                ks.setdefault(f, {}).setdefault(b, (0, 0, 0))
+            for p in ks.values():
+                if b in p:
+                    o = full(p[b])
+                    for c in ('rot', 'loc'):
+                        o[c] = tuple(np.add(o.get(c, (0, 0, 0)), q.get(c, (0, 0, 0))))
+                    p[b] = o
+        ik = {n: dict(v) for n, v in (k.pop('ik', None) or {}).items()}
+        for n, o in feet.items():
+            q = {0: (0, 0, 0), L: (0, 0, 0), **(ik.get(n) or {})}
+            ik[n] = {f: tuple(float(x) for x in np.add(v, o)) for f, v in q.items()}
+        s.clip(name, L, ks, ik=ik, **k)
+
+    def lift(s, dz, keep=()):
+        """Raises everything but the bones in keep (and what hangs on them) by dz: longer legs. Before the legs are made."""
+        for n, (h, t, p) in list(s.bones.items()):
+            if n not in keep and n != 'root' and not n.startswith('fx'):
+                s.bones[n] = (h + A(0, 0, dz), t + A(0, 0, dz), p)
+        for g in s.parts:
+            if g.w[1][0] in keep or g.w[1][0].startswith('fx'):
+                continue
+            g.v[:, 2] += dz
+            if g.art:
+                def fn(t, old=g.art):
+                    t.wz = t.wz - dz
+                    old(t)
+                g.art = fn
 
 
 def _hoop(section, seg=48):

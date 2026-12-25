@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from decks.dragon import *
 
 E = ICE
-m = Knight('glacendra', 'Glacendra, Rider of the Long Winter', H=3.9, build='f', deck='Dragon', role='fusion', attribute='WATER', type='Dragon', level=8, atk=3000, defense=2600, accent='#8fe8ff', range='melee', reach=4.4,
+m = Knight('glacendra', 'Glacendra, Rider of the Long Winter', H=4.0, build=dict(mix=.45, wide=1.14, legs=1.085, jaw=.2, heads=7.5, arm=1.10), deck='Dragon', role='fusion', attribute='WATER', type='Dragon', level=8, atk=3000, defense=2600, accent='#8fe8ff', range='melee', reach=4.4,
            lore='On the last night of the year the archer went out to the wyvern, and in the morning one set of tracks led back. It has four feet and the stride of someone who is no longer in a hurry.')
 U, P = m.U, m.P
 human.Form.__init__.__defaults__ = (76, 44)
@@ -23,6 +23,7 @@ HL = (A(.27, 1.55, 1.26), A(.50, 1.18, .86), A(.50, 1.68, .42), A(.52, 1.45, .10
 FL_ = (A(.30, .12, 1.26), A(.50, .34, .84), A(.50, .02, .44), A(.51, -.14, .10))
 hind, front_ = leg_bones(m, 'h', HL, 'croup'), leg_bones(m, 'f', FL_, 'withers')
 W = dict(shoulder=A(.30, .62, 1.70), elbow=A(1.12, 1.05, 2.42), wrist=A(1.78, .62, 3.25), tips=[A(3.45, 1.30, 3.95), A(3.45, 2.25, 3.05), A(2.80, 2.95, 2.15)], trail=A(1.55, 2.75, 1.65), flank=A(.26, 1.75, 1.62), bow=(0, 0, .16))
+W = {k: ([W['shoulder'] + (t - W['shoulder']) * 1.22 for t in v] if k == 'tips' else v if k in ('bow', 'shoulder', 'flank') else W['shoulder'] + (v - W['shoulder']) * 1.22) for k, v in W.items()}
 wing_bones(m, W, 'withers')
 for n, b in list(m.bones.items()):
     if n.endswith('.L') and n[:-2] + '.R' not in m.bones:
@@ -45,7 +46,7 @@ ft = dict(r=.085, L=.30, claw_l=.20, cl=(E['deep'], E['k1'], E['k3']))
 beast(m, SP, SR, [*TAIL[::-1], 'croup', 'croup', 'withers', 'hips', 'hips'],
       [dict(name='h', pts=HL, r=[(.24, .30), (.22, .29), (.145, .165), (.12, .145), (.082, .088), (.086, .086)], foot=dict(ft, yaw=8), n=(1, -.3, .2)),
        dict(name='f', pts=FL_, r=[(.22, .26), (.19, .23), (.135, .145), (.115, .125), (.085, .088), (.088, .088)], foot=dict(ft, yaw=8), n=(1, -.3, .2))],
-      lambda sk: hide(sk, E, glove=(E['deep'], .50), over=frost), tris=15000, extra=[ball((.20, .30, .22), 16, 10).move(q * .28, .66, 1.60) for q in (1, -1)])
+      lambda sk: hide(sk, E, glove=(E['deep'], .50), over=frost, belly=('#16315c', '#4a8cc4', '#a8dcf4')), tris=15000, extra=[ball((.20, .30, .22), 16, 10).move(q * .28, .66, 1.60) for q in (1, -1)])
 
 
 wing(m, W, wing_skin((C1, C2, '#e8606a'), hem=E['k3'], over=ferns(E), veins=6), E, r=.064, bone_paint=horn((E['k1'], E['k2'], E['k3']), .001), scallop=.19)
@@ -75,8 +76,13 @@ def breast(t, k):
     t.paint(E['deep'], sm(d, 1.25, 1.12) * fr_).paint(t.ramp(d, [(0, '#ffffff'), (.5, E['eye']), (1, '#3fb0e8')]), sm(d, 1.0, .92) * fr_).raise_(.012, sm(d, 1.0, .5) * fr_)
 
 
-armour(m, dict(E), trim=C2, mail_n=15, legs=False, shoulders=.54, layers=2, cols=WHITE, over=breast)
+armour(m, dict(E), trim=C2, mail_n=15, legs=False, shoulders=.62, layers=1, cols=WHITE, over=breast)
 dragon_helm(m, E, [([(.20, -.06, .44), (.28, .20, .80), (.36, .66, 1.10), (.46, 1.26, 1.20)], .100), ([(.34, .02, .30), (.58, .26, .48), (.80, .66, .58), (.96, 1.12, .52)], .078), ([(.40, .10, .06), (.64, .32, .08), (.82, .62, .04), (.94, .96, -.06)], .058)], cols=(E['k0'], E['k1'], '#d4eef8', '#ffffff'))
+NAVY = ('#0e1c3a', '#1c3f74', '#4a8cc4', '#c4ecfa')
+regalia(m, E, 1.08, ((1.0, .55, .95, 1.75, .92), (1.0, .25, .30, 1.30, .84)), collar=1.15, hips=0, elbow=.95, legs=False, trim=E['k3'], gem=E['k2'], cols=NAVY)
+for a, L in ((0, 1.75), (52, 1.6), (-52, 1.6), (104, 1.5), (-104, 1.5), (156, 1.3), (-156, 1.3)):       # her armour runs on over the shoulders of the dragon: here the two are one
+    r = math.radians(a); n = A(sin(r), -cos(r), .15)
+    m.add(scute(A(sin(r) * .66 * U, HY - cos(r) * .56 * U, HZ + .50 * U), A(n[0] * .42, n[1] * .42, -1), n, L * U, .86 * U, E, bend=-8, curl=22, cols=NAVY, trim=E['k3'], base=.7, wide=.4, thick=.05 * U), 'hips')
 at = m.belt(103.5, .13, .10, C1, trim=E['k3'], thick=.04)
 m.jewel(at, .10, E['k1'], E['k3'], 0, 1.2, 'hips')
 
@@ -198,4 +204,4 @@ go('summon', SUM, {0: UPW, 9: DNW, 17: UPW, 24: DNW, 30: LAND, 44: SHOW, 56: SHO
 
 slim(m)
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=22, yaw=38, pitch=4, zoom=1.15, shift=(0, 0)), ao_tint='#3a1030')
+    m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=-7, zoom=1.12), ao_tint='#3a1030')
