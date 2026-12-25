@@ -131,6 +131,7 @@ function zone(p, z) {
       else if (pick?.mode === 'make') { if (part(z)) b.classList.add('aim'); }
       else if (pick?.mode) { b.setAttribute('aria-pressed', !pick.card && pick.z === z); if (pick.mode === 'give' ? d.gives(pick.z).includes(z) : goals().own.includes(z)) b.classList.add('aim'); }
       else { b.setAttribute('aria-pressed', pick?.z === z); if (d.canAttack(z) || d.canStart(z)) b.classList.add('can'); }
+      if (drag?.on && pick?.card && !pick.mode && d.canDock(pick.card) && d.docks().includes(z)) b.classList.add('aim');
       if (m.attacked || m.stuck || m.late === d.turn || d.me.hushed || !d.canBattle()) b.classList.add('rest');
     } else if (pick?.mode ? goals().foe.includes(z) : pick?.z !== undefined && d.canAttack(pick.z)) b.classList.add('aim');
   }
@@ -140,7 +141,7 @@ function zone(p, z) {
 // What the chosen card or power may be aimed at: zones of your own monsters, of the rival's, of the cards behind them (5: the ground).
 const NONE = { own: [], foe: [], back: [] };
 function goals() {
-  if (pick?.mode === 'pull' && mine()) return { ...NONE, foe: [0, 1, 2, 3, 4].filter((z) => d.canPull(z)) }; if (pick?.mode !== 'aim' || !mine()) return NONE; const x = pick.card ?? d.me.field[pick.z], a = pick.card && d.aims(x); if (a) return { ...NONE, own: a };
+  if (pick?.mode === 'dock' && mine()) return { ...NONE, own: d.docks() }; if (pick?.mode === 'pull' && mine()) return { ...NONE, foe: [0, 1, 2, 3, 4].filter((z) => d.canPull(z)) }; if (pick?.mode !== 'aim' || !mine()) return NONE; const x = pick.card ?? d.me.field[pick.z], a = pick.card && d.aims(x); if (a) return { ...NONE, own: a };
   const l = d.marks(x) ?? []; return d.rear(x) ? { ...NONE, back: l } : { ...NONE, foe: l.filter((z) => z < 5), own: l.filter((z) => z > 4).map((z) => z - 5) };
 }
 // What is going on while you are asked: who strikes, arrives or is meant by a spell.
@@ -191,7 +192,7 @@ function shelf() {
 let gold = []; // it stays in the hand while something else is being shown
 const fusions = () => (gold = mine() ? d.me.extra.filter((c) => d.canFuse(c)) : d.player !== ME || d.winner !== null ? [] : gold.filter((c) => d.me.extra.some((x) => x.id === c.id))), extra = (c) => !!d.cards[c.slug]?.extra, needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
 const settable = (c) => mine() && d.canSet(c);
-const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : extra(c) ? d.canFuse(c) : d.canSummon(c));
+const playable = (c) => mine() && (c.type === 'spell' ? d.canPlay(c) : extra(c) ? d.canFuse(c) : d.canSummon(c) || d.canDock(c));
 function handCard(c) {
   let b = held.get(c.id); const ok = playable(c), cost = c.type === 'monster' ? needs(c) : 0;
   if (!b) {
@@ -237,11 +238,13 @@ function tell() {
     } else {
       const cost = needs(c);
       [fx, text] = own(c.slug);
-      if (pick.sure) { hint = 'These two become one.'; add('Fuse', 'fuse', () => act({ a: 'fuse', id: c.id, tributes: pick.give, to: pick.give[0] })); back(); }
+      if (pick.mode === 'dock') { hint = 'Choose the machine it snaps onto.'; back(); }
+      else if (pick.sure) { hint = 'These two become one.'; add('Fuse', 'fuse', () => act({ a: 'fuse', id: c.id, tributes: pick.give, to: pick.give[0] })); back(); }
       else if (pick.mode === 'tribute') { hint = extra(c) ? 'Choose the two that become one.' : `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length, extra(c) ? 'Fuse' : 'Tribute')); back(); }
       else if (playable(c) && extra(c)) add('Fuse', 'fuse', () => summon(c, false));
-      else if (playable(c)) { const n = cost && ['flame', cost]; if (d.openly(c)) add('Summon', 'rise', () => summon(c, false), true, n); add('Set', 'veil', () => summon(c, true), !acts.length, n); }
+      else if (mine() && d.canSummon(c)) { const n = cost && ['flame', cost]; if (d.openly(c)) add('Summon', 'rise', () => summon(c, false), true, n); add('Set', 'veil', () => summon(c, true), !acts.length, n); }
       else if (mine() && (!d.me.summoned || d.me.more) && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
+      if (!pick.mode && mine() && !extra(c) && d.canDock(c)) add('Dock', 'fuse', () => { const l = d.docks(); if (l.length === 1) return act({ a: 'dock', id: c.id, z: l[0] }); pick.mode = 'dock'; draw(); }, !acts.length);
     }
   } else if (pick?.z !== undefined) {
     const z = pick.z, m = d.side[ME].field[z];
@@ -343,6 +346,7 @@ function tapMine(z) {
   }
   if (pick?.mode === 'make') { if (part(z) && tool(pick.card)) return serve(pick.card, d.info(pick.card).role === 'form' ? z : undefined); pick = null; return draw(); }
   if (pick?.mode === 'give') { if (!d.gives(pick.z).includes(z)) return; pick.paid.tributes = [z]; return power(pick.z, true); }
+  if (pick?.mode === 'dock') return goals().own.includes(z) ? act({ a: 'dock', id: pick.id, z }) : undefined;
   if (pick?.mode) { if (!goals().own.includes(z)) return; return pick.card && d.aims(pick.card) ? act({ a: 'play', id: pick.card.id, z }) : aimed(z + 5); }
   pick = pick?.z === z ? null : { z }; draw();
 }
@@ -521,6 +525,7 @@ async function play(events) {
     if (e.tide && !fast && !e.swum) { const l = events.filter((x) => x.tide); for (const x of l) x.swum = true; await on(Promise.all(l.map((x, i) => world.dive(s(x.p), x.z, d.cards[x.slug], i * 0.22)))); }
     if (e.e === 'lives') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(300); }
     if (e.e === 'seed' || e.e === 'grown') { draw(); await wait(rest[0]?.e === e.e ? 120 : e.e === 'seed' ? 420 : 260); }
+    if (e.e === 'dock' || e.e === 'shed') { draw(); spot(e.p, e.z)?.classList.add(e.e === 'dock' ? 'grow' : 'shrink'); await wait(e.e === 'dock' && !fast ? 1050 : 380); }
     if (e.e === 'gear') { draw(); spot(e.p, e.z)?.classList.add('tick'); await wait(rest[0]?.e === 'gear' ? 60 : 300); }
     if (e.e === 'destroy') { draw(); await wait(e.tide ? 40 : { battle: 120, tribute: 250 }[e.why] ?? (rest[0]?.e === 'rise' ? 250 : rest[0]?.e === 'destroy' ? 160 : 600)); } // several in a row fall together
     if (e.e === 'life') {
@@ -561,7 +566,7 @@ function heard(e, rest) {
   if (e.e === 'style') voice(e.p, 'power');
   if (e.e === 'effect') voice(e.p, 'power', { gain: 0.8, rate: 1.12 });
   if (e.e === 'boost') voice(e.p, e.by < 0 ? 'dark' : 'equip', { gain: 0.6 });
-  if (e.e === 'wind') voice(e.p, 'tap', { gain: 0.9, rate: 0.8 + 0.2 * (stands(e.p, e.z)?.notch ?? 1) }); if (e.e === 'seed') voice(e.p, 'set', { gain: 0.7 }); if (e.e === 'grown') voice(e.p, 'tap', { gain: 0.6, rate: 0.9 }); if (e.e === 'lives') voice(e.p, 'equip', { gain: 0.5, rate: 1.3 }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 }); if (e.e === 'unwind') voice(e.p, 'equip', { gain: 0.7, rate: 1.4 });
+  if (e.e === 'wind') voice(e.p, 'tap', { gain: 0.9, rate: 0.8 + 0.2 * (stands(e.p, e.z)?.notch ?? 1) }); if (e.e === 'dock') voice(e.p, 'equip', { gain: 0.8, delay: fast ? 0 : 0.85 / set.speed }); if (e.e === 'shed') voice(e.p, 'swing', { gain: 0.6 }); if (e.e === 'seed') voice(e.p, 'set', { gain: 0.7 }); if (e.e === 'grown') voice(e.p, 'tap', { gain: 0.6, rate: 0.9 }); if (e.e === 'lives') voice(e.p, 'equip', { gain: 0.5, rate: 1.3 }); if (e.e === 'gear' && e.n > e.was) voice(e.p, 'fire', { gain: 0.45, rate: 1 + 0.25 * e.n }); if (e.tide) voice(e.p, 'water', { gain: 0.6 }); if (e.e === 'unwind') voice(e.p, 'equip', { gain: 0.7, rate: 1.4 });
   if (e.e === 'gale') voice(e.p, 'wind');
   if (e.e === 'hush' || e.e === 'tire' || e.e === 'drop') voice(e.p, 'dark', { gain: 0.8 });
   if (e.e === 'coin') voice(e.p, 'pick');
@@ -1000,6 +1005,8 @@ function drop(e, ok) {
   if (!c) { if (g.hit) return attack(g.z, g.hit.id === 'top' ? null : +g.hit.dataset.z); if (d.direct(g.z) && y < innerHeight * 0.4) return attack(g.z, null); return draw(); }
   if (y > $('hand').getBoundingClientRect().top + 24) { pick = null; return draw(); }
   if (pick?.mode) return g.hit ? g.hit.onclick({ target: g.hit }) : draw();
+  if (g.hit && !g.hit.dataset.land && g.hit.dataset.z !== undefined && d.canDock(c) && d.docks().includes(+g.hit.dataset.z)) return act({ a: 'dock', id: c.id, z: +g.hit.dataset.z }); // let go over a machine it snaps on
+  if (c.type === 'monster' && !extra(c) && !d.canSummon(c)) { pick = null; return draw(); }
   if (c.type === 'spell') return playable(c) ? playSpell(c) : act({ a: 'set', id: c.id });
   summon(c, false, g.hit ? +g.hit.dataset.land : undefined);
 }

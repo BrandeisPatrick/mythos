@@ -50,7 +50,7 @@ export const STYLES = {
     win: 'Strike with two at once and be gone before the rival strikes back.', weak: 'The empty table after the tide.',
     sign: { name: 'Drowning Current', text: 'One rival monster returns to the hand.' },
     mix: [18, 3, 2], spells: { sign: 3, field: 1, bolt: 2, dusk: 1 } },
-  Tech: { way: 'Machine', n: 250, name: 'Iron Ascent', text: 'When your turn begins, all your monsters gain 250 ATK and DEF.',
+  Tech: { way: 'Docking', name: 'Iron Ascent', text: 'Once a turn: dock a small machine from your hand onto one of yours. Half its ATK and DEF are added.',
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
     sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK, rounded to a hundred.' },
     mix: [13, 5, 2], spells: { sign: 2, field: 2, deny: 1, hush: 1, dusk: 1, revive: 1, burn: 1, smite: 1 } },
@@ -299,10 +299,6 @@ export class Duel {
   upkeep() { const out = this.power1(); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return out; }
   power1() {
     const n = this.player, p = this.me, own = p.field.filter(Boolean);
-    if (this.is(n, 'Tech') && own.length) {
-      for (const m of own) { m.plus = (m.plus ?? 0) + this.n(n); m.guard = (m.guard ?? 0) + this.n(n); }
-      return [{ e: 'style', p: n }, { e: 'boost', p: n, by: this.n(n) }];
-    }
     if (this.is(n, 'Garden')) { // every seed is a turn older; the ripe ones grow back if there is a place
       const out = []; for (const b of this.seeds(n)) { p.back[b] = { ...p.back[b], seed: Math.max(0, p.back[b].seed - 1) }; if (p.back[b].seed) out.push({ e: 'grown', p: n, z: b, n: p.back[b].seed }); else out.push(...this.sprout(n, b)); } return out;
     }
@@ -414,6 +410,7 @@ export class Duel {
     if (a === 'attack') { this.need(zone(z) && (t === undefined || t === null || zone(t)), 'There is no such zone.'); return this.attack(z, t ?? null); }
     if (a === 'pull') { this.need(zone(t), 'There is no such zone.'); return this.pull(t); }
     if (a === 'trade') return this.trade(id, as);
+    if (a === 'dock') { this.need(zone(z), 'There is no such zone.'); return this.dock(id, z); }
     if (a === 'turn') { this.need(zone(z), 'There is no such zone.'); return this.turnTo(z); }
     this.need(a === 'finish' && (ids === undefined || Array.isArray(ids)), 'Unknown move.');
     return this.finish(ids);
@@ -610,7 +607,7 @@ export class Duel {
   gives(z) { const l = this.me.field, only = this.fx(l[z])?.pay; return [0, 1, 2, 3, 4].filter((q) => q !== z && l[q] && (!only || l[q].token)); } // whom it may give up for its power
   canStart(z) {
     const p = this.me, m = p.field[z], f = m && !m.hidden ? this.fx(m) : null; if (f?.when !== 'main' || m.used || this.winner !== null) return false;
-    if (!{ card: p.hand.length > 0, life: p.life > f.pay, give: this.gives(z).length > 0, rune: p.count >= f.pay, seal: this.seals(this.player) && p.count >= f.pay, seed: this.seeds(this.player).length >= f.pay, rest: this.able(m) && !m.fought }[f.cost]) return false;
+    if (!{ card: p.hand.length > 0, life: p.life > f.pay, give: this.gives(z).length > 0, rune: p.count >= f.pay, seal: this.seals(this.player) && p.count >= f.pay, seed: this.seeds(this.player).length >= f.pay, part: (m.parts?.length ?? 0) >= f.pay, rest: this.able(m) && !m.fought }[f.cost]) return false;
     if (f.deed === 'twice') return this.canAttack(z) && !m.twice;
     if (f.deed === 'raise') return this.free(this.player) !== undefined && p.grave.some((c) => c.type === 'monster' && !this.tier(c));
     if (f.deed === 'recall') return !p.pulled && p.grave.some((c) => c.type === 'spell');
@@ -624,6 +621,7 @@ export class Duel {
     m.used = true;
     if (f.cost === 'card') out.push(this.pay(n, id)); if (f.cost === 'life') out.push(...this.hurt(n, f.pay)); if (f.cost === 'give') out.push(this.destroy(n, give, 'tribute'));
     if (f.cost === 'seed') { const b = this.seeds(n).at(-1), { up, seed, ...c } = p.back[b]; p.back[b] = null; p.grave.push(c); out.push({ e: 'gale', p: n, n: 1, at: [b], own: true }); } // the youngest
+    if (f.cost === 'part') out.push(this.shed(n, m, z));
     if (f.cost === 'rest') m.calm = true; if (f.cost === 'rune' || f.cost === 'seal') { p.count -= f.pay; out.push({ e: 'count', p: n, now: p.count, out: true }); }
     out.push(...DO[f.deed](this, n, f.n, m, z, undefined, at)); this.owe(out, { p: n, slug: m.slug }); return [...out, ...this.after()];
   }
@@ -788,6 +786,16 @@ export class Duel {
     if (this.is(p, 'Garden') && !token && this.side[p].back.includes(null)) { const g = this.side[p].grave, i = g.findLastIndex((c) => c.slug === slug && !this.info(c).extra); if (i >= 0) return [...wrap, ...this.sow(p, g.splice(i, 1)[0])]; }
     return this.is(p, 'Trooper') ? [...wrap, ...this.join(p, 'atk', true)] : wrap;
   }
+  // Tech: once a turn a small machine of the hand snaps onto one that stands there, and half of what it can do is added. m.parts: who hangs on it; they fall with it.
+  docks() { return !this.is(this.player, 'Tech') || this.me.pulled || this.winner !== null ? [] : [0, 1, 2, 3, 4].filter((z) => open(this.me.field[z])); }
+  canDock(card) { return card?.type === 'monster' && !this.info(card).extra && !this.tier(card) && this.me.hand.includes(card) && this.docks().length > 0; }
+  dock(id, z) {
+    const p = this.me, card = p.hand.find((c) => c.id === id); this.need(this.canDock(card), 'You cannot dock that now.'); this.need(this.docks().includes(z), 'Choose the machine it is docked onto.');
+    const m = p.field[z], { atk, defense } = this.info(card), f = EFFECTS[card.slug], n = this.player; p.hand.splice(p.hand.indexOf(card), 1); p.pulled = true; m.parts = [...(m.parts ?? []), { slug: card.slug, id: card.id }]; grown(m, halved(atk), halved(defense));
+    const out = [{ e: 'dock', p: n, z, slug: card.slug, id: card.id, by: halved(atk) }]; if (f?.when === 'dock') { const l = this.owe(DO[f.deed](this, n, f.n, m, z), { p: n, slug: card.slug }); if (l.length) out.push({ e: 'effect', p: n, z, slug: card.slug }, ...l); } return out;
+  }
+  // The part docked last is thrown off again, as the price of a power.
+  shed(n, m, z) { const c = m.parts.at(-1), { atk, defense } = this.info(c); m.parts = m.parts.slice(0, -1); grown(m, -halved(atk), -halved(defense)); this.side[n].grave.push({ type: 'monster', slug: c.slug, id: c.id }); return { e: 'shed', p: n, z, slug: c.slug, id: c.id, by: -halved(atk) }; }
   // Garden: a seed is the plant itself, lying open behind the monsters. seed: how many of its owner's turns it still sleeps.
   seeds(p) { return [0, 1, 2, 3, 4].filter((b) => this.side[p].back[b]?.seed !== undefined).sort((a, b) => this.side[p].back[a].seed - this.side[p].back[b].seed); }
   sow(p, c) { const s = this.side[p], b = s.back.indexOf(null); s.back[b] = { type: 'monster', slug: c.slug, id: c.id, up: true, seed: this.n(p) }; return [{ e: 'seed', p, z: b, slug: c.slug }]; }
@@ -803,8 +811,8 @@ export class Duel {
   destroy(p, z, why) {
     const s = this.side[p], m = s.field[z]; if (s.shield && !['tribute', 'fuse', 'return'].includes(why)) return { e: 'style', p, kind: 'sign' }; // the shields hold
     if (s.style === 'Hero' && !['tribute', 'fuse', 'return'].includes(why) && !(m.under && why === 'battle')) s.lost = true; // see after()
-    s.field[z] = null; if (!m.token) s.grave.push(...(m.under ? [m.under] : []), { type: 'monster', slug: m.slug, id: m.id });
-    return { e: 'destroy', p, z, slug: m.slug, why, ...(m.token ? { token: true } : {}), ...(m.under ? { under: m.under.id } : {}) }; // token: a servant goes to no graveyard; under: the hero in this form
+    s.field[z] = null; if (!m.token) s.grave.push(...(m.under ? [m.under] : []), ...(m.parts ?? []).map((c) => ({ type: 'monster', slug: c.slug, id: c.id })), { type: 'monster', slug: m.slug, id: m.id });
+    return { e: 'destroy', p, z, slug: m.slug, why, ...(m.token ? { token: true } : {}), ...(m.under ? { under: m.under.id } : {}), ...(m.parts?.length ? { parts: m.parts.length } : {}) }; // token: a servant goes to no graveyard; under: the hero in this form
   }
   // Several are destroyed by one card. list: [side, zone] of each. That the shields of a side hold is said once.
   raze(list, why = 'spell') { let held = false; return list.map(([p, z]) => this.destroy(p, z, why)).filter((e) => e.e === 'destroy' || (!held && (held = true))); }
@@ -942,6 +950,7 @@ function tries(d, know) {
   if (know('fuse')) for (const c of me.extra) if (d.canFuse(c)) { const l = d.partners(c); out.push(...l.flatMap((a) => d.partners(c, [a]).filter((b) => a < b).map((b) => ({ a: 'fuse', id: c.id, tributes: [a, b] }))).slice(0, 3)); }
   for (const z of own) if (me.field[z].pos === 'def' && d.canTurn(z)) out.push({ a: 'turn', z });
   for (const t of [0, 1, 2, 3, 4]) if (d.canPull(t)) out.push({ a: 'pull', t });
+  if (know('power')) for (const c of me.hand) if (!had.has(`${c.slug} docked`) && d.canDock(c)) { had.add(`${c.slug} docked`); out.push(...d.docks().filter((z) => d.canAttack(z)).map((z) => ({ a: 'dock', id: c.id, z }))); }
   return out;
 }
 // The most that this turn can bring, roughly and rather too much: without it nothing is tried out.
@@ -957,6 +966,7 @@ function hope(d, know) {
   const forms = [...new Set(kinds.filter((k) => d.brings(k)))].flatMap((k) => d.makes(k)), can = (deed) => forms.some((c) => EFFECTS[c.slug]?.deed === deed); if (forms.length) hits.push(Math.max(...forms.map((c) => d.info(c).atk)) + d.bonus(me) + Math.max(0, ...own.map((m) => m.plus ?? 0)));
   hits.sort((a, b) => b - a); const more = (can('twice') ? hits[0] : 0) + many('equip') * SPELLS.equip.n + (me.ground ? 0 : many('field') * SPELLS.field.n * hits.length) + (sign && me.style === 'Dino' ? hits[0] ?? 0 : 0) + (own.some((m) => EFFECTS[m.slug]?.deed === 'twice') ? hits[0] : 0);
   const clear = (can('past') ? 5 : forms.length ? 1 : 0) + many('smite') + many('dusk') + sign * ({ Fish: 1, Trooper: 2, Egypt: 1, Norse: 5, Puppet: 1 }[me.style] ?? 0) + own.filter((m) => EFFECTS[m.slug]?.when === 'main').length, low = Math.min(...d.foe.field.filter((m) => m && plain(m)).map((m) => (m.pos === 'def' && d.canPull(d.foe.field.indexOf(m)) ? d.atk(1 - p, m) : m.pos === 'atk' || me.style === 'Dino' || own.some((x) => d.has(x, 'pierce')) ? Math.min(d.power(1 - p, m), sign && me.style === 'Topology' ? d.power(1 - p, { ...m, pos: m.pos === 'atk' ? 'def' : 'atk' }) : 1e5) : 1e5)), 1e5);
+  if (hits.length && d.docks().length) sum += Math.max(0, ...me.hand.filter((c) => d.canDock(c)).map((c) => d.info(c).atk / 2 + (EFFECTS[c.slug]?.when === 'dock' && EFFECTS[c.slug].deed === 'grow' ? EFFECTS[c.slug].n : 0)));
   const through = Math.max(0, foes - clear); return sum + (hits.length ? more : 0) + hits.slice(0, Math.max(0, hits.length - through)).reduce((a, x) => a + x, 0) + (through && hits.length ? Math.max(0, hits[0] - low) : 0);
 }
 // A win that lies on the table: spells, powers, a summon and the attacks after them, counted together. Returns its first move. Set cards may still spoil it.
@@ -1014,7 +1024,7 @@ function powers(d, s) {
     const f = EFFECTS[m.slug], l = d.marks(m), A = d.strike(p, m), others = f.cost === 'give' ? s.own.filter((x) => d.gives(z).includes(x.z)) : [], give = others[0]; let at;
     // What the monster would do instead: strike freely, or beat something.
     const blow = !d.canAttack(z) ? 0 : d.direct(z) ? A / 900 : Math.max(0, ...foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).map((x) => 0.4 + dear(d, 1 - p, x)));
-    const cost = { card: me.hand.length > 3 ? 0.7 : me.hand.length > 1 ? 1.1 : 1.5, life: me.life - f.pay < 1500 ? 9 : f.pay / (me.life > 5000 ? 1500 : 1000) - (d.is(p, 'Norse') ? 0.2 * s.own.length * Math.floor(f.pay / 700) : 0), give: give ? dear(d, p, give.m) : 9, rest: blow, seal: me.count >= d.goal - 1 ? 9 : 0.7, seed: 0.5, rune: f.pay * (0.15 + 0.1 * s.own.length) }[f.cost];
+    const cost = { card: me.hand.length > 3 ? 0.7 : me.hand.length > 1 ? 1.1 : 1.5, life: me.life - f.pay < 1500 ? 9 : f.pay / (me.life > 5000 ? 1500 : 1000) - (d.is(p, 'Norse') ? 0.2 * s.own.length * Math.floor(f.pay / 700) : 0), give: give ? dear(d, p, give.m) : 9, rest: blow, seal: me.count >= d.goal - 1 ? 9 : 0.7, seed: 0.5, part: 0.8, rune: f.pay * (0.15 + 0.1 * s.own.length) }[f.cost];
     const gain = {
       kill: () => { if (foe.shield) return 0; at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return d.power(1 - p, x) < s.strike ? 0.6 * v : v + 0.3; }, return: () => { at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return plain(x) && d.power(1 - p, x) < s.strike ? 0.5 * v : 0.9 * v; },
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },
@@ -1027,12 +1037,18 @@ function powers(d, s) {
   return got;
 }
 // What the effect of a monster in the hand is worth just now, in ATK: a small one that draws goes before a plain one that strikes a little harder.
-const LURE = { come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, back: 0.6, bench: 0.2, stack: 0.2, given: 0.2, leave: 0, hold: 0.6, sprout: 0.2 };
+const LURE = { come: 1, flip: 0.6, fall: 0.5, hurt: 0.4, main: 0.6, turn: 0.8, stand: 0.4, win: 0.3, back: 0.6, bench: 0.2, stack: 0.2, given: 0.2, leave: 0, hold: 0.6, sprout: 0.2, dock: 0.1 };
 function lure(d, c, wall) {
   const f = EFFECTS[c.slug]; if (!f || (f.deed === 'surge' && !d.me.summoned)) return 0; const p = d.player, q = 1 - p, open = d.foe.field.filter((m) => m && !m.hidden), now = f.when === 'come' || f.when === 'flip', beaten = d.info(c).atk + d.bonus(d.me) < wall;
   const v = { draw: () => 700 * Math.min(2, f.n), burn: () => f.n, heal: () => f.n * 0.5, plant: () => 1000, kill: () => (!now || d.top(q, f.n) >= 0 ? 1500 : 0), return: () => (open.length ? 1000 : 0), tire: () => (open.length ? 600 : 0), weaken: () => (open.length ? f.n : 0), row: () => (d.behind(q).length ? 800 : 0),
     drop: () => (d.foe.hand.length ? 700 : 0), token: () => 500 * f.n, raise: () => (!now || d.me.grave.some((x) => x.type === 'monster' && !d.tier(x)) ? 1200 : 0), call: () => 1200, grow: () => f.n, hard: () => (beaten ? 1500 : 500), surge: () => 2 * f.n, glue: () => 500 * Math.min(f.n, open.length), wind: () => 800, crank: () => 600, seal: () => (d.seals(p) ? 1500 : 300), muster: () => 800, snip: () => 1000, strings: () => 1000, chime: () => 1200, pass: () => 500, gear: () => 2 * d.n(p), slip: () => 1500, embalm: () => 1000, recall: () => (d.me.count > 1 ? 1000 : 0), aura: () => f.n * 2 * d.me.field.filter(Boolean).length, lord: () => f.n * 4 }[f.deed]?.() ?? 500;
   return v * LURE[f.when];
+}
+// Which small machine goes onto which: the best of the hand that is not needed for the next summon, onto the strongest that can still strike, or onto the one that then gets over the wall.
+function docking(d, wall) {
+  const p = d.player, l = d.me.hand.filter((c) => d.canDock(c)); if (!l.length || (!d.me.summoned && l.length < 2 && d.me.hand.some((c) => d.canSummon(c)))) return null;
+  const f = d.me.field, z = top(d.docks(), (q) => d.atk(p, f[q]) + (d.canAttack(q) || (f[q].pos === 'def' && d.canTurn(q)) ? 1000 : 0) - (f[q].stuck ? 900 : 0)), rise = (c) => d.info(c).atk / 2 + (EFFECTS[c.slug]?.when === 'dock' ? (EFFECTS[c.slug].deed === 'yank' ? (d.foe.field.some((m) => open(m) && m.pos === 'def') ? 900 : 0) : EFFECTS[c.slug].n) : 0);
+  const c = top(l, rise); return () => d.dock(c.id, z);
 }
 // What a rival may know besides monsters and its deck's power, in the order in which a tour teaches it: every new one knows one more.
 export const TRICKS = ['field', 'burn', 'equip', 'sign', 'fuse', 'power', 'mend', 'smite', 'draw', 'mirror', 'dusk', 'gale', 'pit', 'bolt', 'revive', 'hush', 'set', 'deny'];
@@ -1113,6 +1129,7 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
       if (hide && d.openly(c) && !holds && f?.when !== 'flip' && !['Shadow', 'Kitchen'].includes(way)) { const g = gifts(d, c), as = (hidden) => outlook(d, (t) => t.summon(c.id, { hidden, tributes: g })); if (as(false) > as(true) - dare) return () => d.summon(c.id, { hidden: false, tributes: g }); }
       return () => d.summon(c.id, { hidden: hide, tributes: gifts(d, c) });
     }
+    const snap = knows('power') && docking(d, wall); if (snap) return snap;
     const early = sign(); if (early) return early;
     if (way === 'Puppet' && hold('sign')) return hold('sign');
     const power = knows('power') && powers(d, { own, open, target, rear, behind, blind, wall, best, strike }); if (power) return power;

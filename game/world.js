@@ -544,7 +544,7 @@ export function createWorld(canvas) {
           else { if (s.hidden && !m.hidden && p) { const o = s.tile, x = lay(card, s.at, p, { hidden: true, side: s.pos === 'def' }); scene.remove(o); o.dispose(); s.tile = x; } turnCard(s.tile, p, { hidden: m.hidden, side }); }
           s.hidden = m.hidden; s.pos = m.pos; wary(s);
         }
-        if (!m.hidden && !s.body) enter(s); s.gear = m.hidden ? 0 : m.drive ?? 0; drive(s);
+        if (!m.hidden && !s.body) enter(s); s.gear = m.hidden ? 0 : m.drive ?? 0; drive(s); s.hang = m.hidden ? [] : (m.parts ?? []).map((x) => ({ id: x.id, card: d.cards[x.slug] })); fit(s, fly);
       }
       const b = d.side[p].back[z];
       if (b?.up && behind[p][z] && !behind[p][z].open) { const o = behind[p][z]; if (p) { const x = lay(open(d, p, b), spot(p, z, true), p, { hidden: true }); x.no = o.no; scene.remove(o); o.dispose(); behind[p][z] = x; } behind[p][z].open = true; behind[p][z].sealed = b.kind === 'sign'; turnCard(behind[p][z], p, { hidden: false }); } // a set card that stays is turned up where it lies
@@ -594,7 +594,7 @@ export function createWorld(canvas) {
   function enter(s) {
     s.body = prepare(s.info, true).then((m) => {
       if (s.gone) return null;
-      s.m = m; drive(s); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
+      s.m = m; drive(s); fit(s, false); m.u.uWrap.value = +!!s.wrap; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); m.root.position.copy(m.home); m.root.rotation.y = m.face; m.root.visible = false; scene.add(m.root);
       s.up = (s.tile?.landed ?? Promise.resolve()).then(() => { if (!s.gone) { s.ready = m.root.visible = true; summon(s); } }); return m;
     }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
   }
@@ -666,6 +666,30 @@ export function createWorld(canvas) {
     if (f) for (const o of m.jets) { o.material.uniforms.a.value.set(f[2]); o.material.uniforms.b.value.set(f[3]); }
     tween(calm ? 0.01 : 0.35, (t) => { for (const o of m.jets) { const over = up && !calm ? 1 + 0.9 * Math.sin(Math.PI * t) : 1; o.scale.set(f?.[0] ?? 0.1, f?.[0] ?? 0.1, lerp(from, f?.[1] ?? 0.05, t) * over); o.material.uniforms.k.value = lerp(k0, f ? 1 : 0, t); } });
     if (up && !calm) { const b = m.root.children[0], h = m.tall; tween(0.42, (t) => { const j = Math.sin(Math.PI * t) * (1 - t); b.position.z = 0.55 * j; b.rotation.x = -0.16 * j; }); sparks(m.root.position.clone().setY(h * 0.3), 0.3, f[3], 14, 0.7); shine(m.root.position.clone().setY(h * 0.5), f[2], 16, 0.4); }
+  }
+  // Tech: what is docked onto a machine. The small one circles it, closer and closer, snaps on and stays there, in its far body, without ink and shadow; at most three are shown (two on a phone).
+  const SLOT = [[1, 0.72, 0.35], [-1, 0.72, 0.35], [0, 1.12, 0.1]]; // to the right, to the left and above, as seen from your seat
+  function fit(s, fly) {
+    const m = s.m, want = (s.hang ?? []).slice(0, small ? 2 : 3); if (!m) return; m.hung ??= [];
+    for (const h of [...m.hung]) if (!want.some((x) => x.id === h.id)) { // thrown off
+      m.hung.splice(m.hung.indexOf(h), 1); h.gone = true; if (!h.m) continue; const b = h.m, from = b.root.position.clone(), out = V(Math.sign(from.x || 1) * 1.6, 0.6, 0.4);
+      going.add(b); tween(calm ? 0.01 : 0.55, (t) => { b.root.position.copy(from).addScaledVector(out, t); b.root.rotation.z = t * 3; b.u.uGone.value = t; }).then(() => { going.delete(b); m.root.remove(b.root); undress(b); });
+    }
+    for (const x of want) if (!m.hung.some((h) => h.id === x.id)) {
+      const free = [0, 1, 2].find((i) => !m.hung.some((h) => h.slot === i)), h = { id: x.id, slot: free, m: null, at: V(), turn: 0 }; m.hung.push(h); const [a, up, deep] = SLOT[free];
+      prepare(x.card, true).then((b) => {
+        if (h.gone || s.gone) return undress(b); const k = clamp(m.tall * 0.56, 1.05, 1.5) / Math.max(b.tall, b.wide), end = V(a * clamp(m.wide * 0.42, 0.75, 1.25), Math.max(m.tall, 1.6) * (m.wide > 3 ? Math.max(up, 1) : up), deep).applyAxisAngle(UP_, -m.face); h.m = b; b.which.far = true; for (const l of b.lines) l.visible = false; for (const o of b.parts) o.castShadow = false; b.lines.length = 0;
+        b.root.scale.setScalar(k); b.u.uGone.value = 0; m.root.add(b.root); play(b, 'idle', 0); h.at.copy(end); if (!fly || calm) return;
+        const start = Math.atan2(end.x || 0.01, end.z), far_ = Math.max(2, m.wide * 0.9); ring(s.at, m.glow, 1.1);
+        tween(0.85, (t) => { const e = 1 - (1 - t) ** 2, w = start + (1 - e) * 7, r_ = lerp(far_, Math.hypot(end.x, end.z), e); h.at.set(Math.sin(w) * r_, lerp(m.tall * 0.35, end.y, e) + Math.sin(Math.PI * t) * 0.3, Math.cos(w) * r_); h.turn = (1 - e) * 7; b.u.uGone.value = Math.max(0, 0.6 - t * 3); })
+          .then(() => { if (s.gone || h.gone) return; h.at.copy(end); h.turn = 0; const p = b.root.getWorldPosition(V()); sparks(p, 0.2, m.glow, 14, 0.6); shine(p, m.glow, 12, 0.35); });
+      }).catch(() => {});
+    }
+  }
+  // They go with the body also when it leaps: held at its heart, not at its zone. Called for every picture.
+  const UP_ = V(0, 1, 0), HEART = V(); function carry(m, dt) {
+    if (!m.hung?.length) return; m.root.updateMatrixWorld(); const heart = m.root.worldToLocal(HEART.copy(m.heart())); m.heart0 ??= heart.clone();
+    for (const h of m.hung) if (h.m) { h.m.mixer.update(dt); h.m.root.position.copy(h.at).add(heart).sub(m.heart0); h.m.root.rotation.y = h.turn - m.face + 0.5; for (const k of ['uFade', 'uDim', 'uFlash', 'uInk']) h.m.u[k].value = m.u[k].value; if (m.u.uGone.value > 0) h.m.u.uGone.value = Math.max(h.m.u.uGone.value, m.u.uGone.value); }
   }
   // The tide: a small fish leaps, dives into the board as into water, and comes up as a card that flies to its owner's hand.
   async function dive(p, z, card, wait = 0) {
@@ -1154,7 +1178,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (let i = 0; i < jobs.length; i++) { const j = jobs[i], t = j.time <= 0 ? 1 : Math.min((clock - j.from) / j.time, 1); j.f(t); if (t >= 1) { jobs.splice(i--, 1); j.ok(); } }
     for (const m of [...field.flat().map((s) => s?.m), ...going]) if (m) {
       { const whole = m.u.uGone.value <= 0 && m.u.uFade.value <= 0; if (whole !== m.whole) { m.whole = whole; for (const o of m.parts) if (o.castShadow) o.customDepthMaterial = whole ? undefined : m.dark; } } // the shadow of a whole body needs no ash
-      m.mixer.update(dt); if (m.jolt) { m.root.children[0].position.x = slow > 0 ? Math.sin(real * 95) * m.jolt : 0; if (slow <= 0) m.jolt = 0; } // a blow makes both tremble
+      m.mixer.update(dt); carry(m, dt); if (m.jolt) { m.root.children[0].position.x = slow > 0 ? Math.sin(real * 95) * m.jolt : 0; if (slow <= 0) m.jolt = 0; } // a blow makes both tremble
       if (m.turn !== undefined) { // turning starts and ends softly
         let x = (m.root.rotation.y - m.turn) % (2 * Math.PI); if (x > Math.PI) x -= 2 * Math.PI; if (x < -Math.PI) x += 2 * Math.PI; const w = 17, v = (m.spin ?? 0) + w * x, e = Math.exp(-w * dt), to = (x + v * dt) * e; m.spin = ((m.spin ?? 0) - w * v * dt) * e; m.root.rotation.y += to - x;
       }
