@@ -8,7 +8,7 @@ from yokai import *
 m = Yokai('kohakura', 'Kohakura, Ninefold Dusk', attribute='FIRE', type='Beast', level=7, atk=2600, defense=2300, range='ranged', reach=6.4, role='ace', accent='#ffb45a',
           lore='Every hundred years the evening gave her one more tail, and she thanked it by keeping the night waiting a little longer. The ninth was a farewell present; since then nobody has seen the sun hurry.')
 
-PV, HS = A(0, -.92, 2.00), A(1.36, 1.20, 1.30)                             # the head is modelled small and grown about this point
+PV, HS = A(0, -.92, 2.00), A(1.58, 1.34, 1.50)                             # the head is modelled small and grown about this point
 big = lambda p: (A(*p) - PV) * HS + PV
 
 
@@ -34,14 +34,14 @@ for n, P in (('f', F), ('b', B)):
     m.bone(f'{n}4.L', P[3], np.array(P[3]) + A(0, -.20, -.05), f'{n}3.L')
 m.mirror_bones()
 NT = 9
-TH = np.radians(np.linspace(-82, 82, NT))
+TH = np.radians(np.linspace(-74, 74, NT))
 TP, TB = [], []
 for i, th in enumerate(TH):
     o = 1 if i % 2 else 0                                                  # every other tail stands a little further back and lower
-    L = 2.38 - .16 * abs(th) - .20 * o
+    L = (2.62, 2.02, 2.32)[abs(i - 4) % 3] - .12 * abs(th); bend = A(cos(th), 0, -sin(th)) * (.17 if i % 2 else -.17)
     d = A(sin(th) * .98, 0, cos(th) * .92 + .12)
     b = A(.10 * sin(th), .98, 1.42 + .06 * cos(th))
-    pts = [b, b + A(sin(th) * .20, .36, -.02 + .10 * cos(th)), b + d * L * .40 + A(0, .62 + .20 * o, 0), b + d * L * .74 + A(0, .74 + .28 * o, 0), b + d * L + A(sin(th) * .06, .44 + .26 * o, .02), b + d * L * 1.10 + A(-sin(th) * .10, .10 + .2 * o, .06)]
+    pts = [b, b + A(sin(th) * .20, .36, -.02 + .10 * cos(th)), b + d * L * .40 + A(0, .62 + .20 * o, 0) + bend, b + d * L * .74 + A(0, .74 + .28 * o, 0) - bend, b + d * L + A(sin(th) * .06, .44 + .26 * o, .02), b + d * L * 1.10 + A(-sin(th) * .10, .10 + .2 * o, .06)]
     P = spline(np.array(pts), 6); TP.append(P)
     TB.append(m.chain(f't{i}_', [P[k] for k in (2, 9, 16, 23, 30)], 'hips'))
 
@@ -63,8 +63,10 @@ def coat(t):
     r, rim, k = t.scales(x + .02 * np.sin(z * 18), z, .17, 1.9, 5)
     t.paint(t.ramp(r, [(0, P0), (.5, P1), (1, P2)]), pale).shade(.4, rim * pale, V0)
     sock = t.edge(z, .40, .01, .05, .10, 7)                                 # dark stockings with a brushed edge
-    t.paint(t.ramp(z, [(.0, INK), (.42, N0)]), (1 - sock)).paint(V1, t.band(z + .05 * t.noise(.10, 7, 1), .42, .020))
-    t.light(.16, smoothstep(t.n[:, 2], .5, 1) * calm, N3)
+    t.paint(t.ramp(z, [(.0, N0), (.42, N1)]), (1 - sock)).paint(V1, t.band(z + .05 * t.noise(.10, 7, 1), .42, .020))
+    for k_ in (-.045, .045):                                                # toes
+        t.paint(INK, t.soft(.010 - np.abs(np.abs(x) - .235 - k_)) * t.soft(.10 - z) * (t.n[:, 1] < .3))
+    t.light(.34, smoothstep(t.n[:, 2], .3, 1) * calm, N3)
     side = smoothstep(np.abs(t.n[:, 0]), .15, .40)
     moon(t, .30, 1.44, .215, (-y, z, side))                                 # the sign of the family, on both shoulders
     for i in range(3):
@@ -97,24 +99,24 @@ def tail_art(i):
         fur(t, u, L - t.z + 3, .19, i, N0, N3, .40 * 1.0)
         calm = smoothstep(v, .22, .32) * .8
         t.paint(t.ramp(v, [(0, N0), (.45, N1), (.62, N2)]), calm); t.h = t.h * (1 - calm)
-        at = (.655 + .012 * (i % 3)) * L
-        sky = t.ramp(v, [(.60, V1), (.68, '#ef7a4c'), (.755, '#f6cfa0'), (.82, P2), (1, P2)])
+        at = (.575 + .02 * (i % 3)) * L
+        sky = t.ramp(v, [(.53, V1), (.62, '#ef7a4c'), (.71, '#f6cfa0'), (.79, P2), (1, P2)])
         t.paint(sky, t.soft(t.z - at + .08))
-        d = surf(t, u, t.z, at, .15, .46, i, N1, P1, P2, lines=4, step=.062, relief=.010)
-        t.shade(.28, smoothstep(np.abs(((u / .15 + .6 * np.sin(v * 9 + i)) % 1) - .5), .40, .5) * smoothstep(v, .76, .92), V0)
+        d = surf(t, u, t.z, at, .22, .62, i, N1, P1, P2, lines=5, step=.080, relief=.012)
+        t.shade(.40, smoothstep(np.abs(((u / .17 + .6 * np.sin(v * 9 + i)) % 1) - .5), .36, .5) * smoothstep(v, .66, .84), N2)
     return fn
 
 
 # ---------------------------------------------------------------- body
-torso = tube([(0, 1.02, 1.42), (0, .74, 1.42), (0, .32, 1.42), (0, -.12, 1.42), (0, -.52, 1.44), (0, -.74, 1.64), (0, -.88, 1.90)], [(.15, .17), (.31, .33), (.265, .275), (.32, .37), (.36, .42), (.32, .36), (.26, .27)], 28, 5)
-ruff = tube([(0, -.76, 1.86), (0, -.86, 1.60), (0, -.80, 1.32), (0, -.66, 1.02)], [(.30, .20), (.40, .32), (.32, .28), (.05, .05)], 24, 5)
+torso = tube([(0, 1.02, 1.42), (0, .74, 1.42), (0, .32, 1.42), (0, -.12, 1.42), (0, -.52, 1.44), (0, -.74, 1.64), (0, -.88, 1.90)], [(.23, .25), (.37, .39), (.315, .325), (.38, .43), (.43, .49), (.38, .42), (.30, .31)], 28, 5)
+ruff = tube([(0, -.76, 1.86), (0, -.86, 1.60), (0, -.80, 1.32), (0, -.66, 1.02)], [(.36, .24), (.48, .38), (.38, .34), (.07, .07)], 24, 5)
 legs = []
 for q in (1, -1):
     f = [A(*p) * [q, 1, 1] for p in F]; b = [A(*p) * [q, 1, 1] for p in B]
-    legs += [tube([f[0] + A(-q * .05, 0, .12), f[0] + A(0, .04, -.14), f[1], (f[1] + f[2]) / 2 + A(0, -.02, 0), f[2], f[3] + A(0, .01, -.02)], [(.19, .24), (.175, .21), (.120, .145), (.092, .105), (.082, .090), (.092, .092)], 18, 4),
-             tube([f[3] + A(0, .05, -.015), f[3] + A(0, -.10, -.02), f[3] + A(0, -.19, -.035)], [(.092, .080), (.118, .086), (.096, .060)], 16, 4),
-             tube([b[0] + A(-q * .07, .02, .10), b[0] + A(0, -.05, -.16), b[1] + A(0, .02, .04), (b[1] + b[2]) / 2, b[2], (b[2] + b[3]) / 2, b[3] + A(0, .01, -.02)], [(.21, .27), (.225, .29), (.155, .180), (.098, .125), (.078, .094), (.074, .080), (.090, .088)], 18, 4),
-             tube([b[3] + A(0, .05, -.015), b[3] + A(0, -.10, -.02), b[3] + A(0, -.19, -.035)], [(.090, .080), (.114, .086), (.096, .060)], 16, 4)]
+    legs += [tube([f[0] + A(-q * .05, 0, .12), f[0] + A(0, .04, -.14), f[1], (f[1] + f[2]) / 2 + A(0, -.02, 0), f[2], f[3] + A(0, .01, -.02)], [(.19, .24), (.175, .21), (.120, .145), (.098, .110), (.105, .115), (.092, .098)], 18, 4),
+             tube([f[3] + A(0, .05, -.015), f[3] + A(0, -.10, -.02), f[3] + A(0, -.19, -.035)], [(.105, .085), (.150, .100), (.125, .066)], 16, 4),
+             tube([b[0] + A(-q * .07, .02, .10), b[0] + A(0, -.05, -.16), b[1] + A(0, .02, .04), (b[1] + b[2]) / 2, b[2], (b[2] + b[3]) / 2, b[3] + A(0, .01, -.02)], [(.21, .27), (.225, .29), (.155, .180), (.108, .135), (.098, .118), (.078, .084), (.094, .092)], 18, 4),
+             tube([b[3] + A(0, .05, -.015), b[3] + A(0, -.10, -.02), b[3] + A(0, -.19, -.035)], [(.102, .085), (.146, .098), (.122, .066)], 16, 4)]
 body = fuse([torso, ruff, *legs], .030, 5, 10500)
 body.v[:, 2] = np.maximum(body.v[:, 2], .004)
 body.p0 = body.v.copy()
@@ -127,12 +129,12 @@ for b in W:
         W[b] = W[b] * smoothstep(x * (1 if b[-1] == 'L' else -1), -.02, .10) * (1 if b[1] != '1' else smoothstep(z, 1.62, 1.30))
 W['spine'] = W['spine'] + 1e-4
 tot = sum(W.values()); body.w = ('map', {b: w / tot for b, w in W.items()}, 0)
-m.add(body.brush(coat))
+m.add(body.brush(coat).use('cloth').tile('fur', plain=True))
 skull = [ball((.235, .25, .205), 26, 16).move(0, -1.02, 2.12), tube([(0, -1.10, 2.105), (0, -1.32, 2.055), (0, -1.55, 2.015), (0, -1.70, 2.00)], [(.185, .15), (.115, .100), (.075, .066), (.050, .046)], 24, 5)]
 for q in (1, -1):
     skull += [tube([(q * .10, -1.16, 2.03), (q * .20, -.98, 2.00), (q * .315, -.76, 1.93)], [(.09, .10), (.11, .12), (.01, .01)], 16, 5), tube([(q * .06, -1.40, 2.085), (q * .125, -1.22, 2.185), (q * .13, -1.04, 2.26)], [.028, .045, .04], 12, 5)]
 head = fuse(skull, .016, 5, 5200); grow(head)
-m.add(head.paint('#ffffff').brush(face), 'head')
+m.add(head.paint('#ffffff').brush(face).use('cloth').tile('fur', plain=True), 'head')
 jaw = tube([(0, -1.02, 1.95), (0, -1.28, 1.945), (0, -1.50, 1.945), (0, -1.61, 1.955)], [(.13, .06), (.088, .048), (.055, .034), (.030, .022)], 18, 5, sharp=180)
 grow(jaw)
 m.add(jaw.brush(lambda t: wash(t, t.z, [(1.9, P0), (1.95, P1), (1.98, V0)])), 'jaw')
@@ -154,15 +156,21 @@ for g_, col in ((1.0, None),):
 
 for i, P in enumerate(TP):
     k = np.linspace(0, 1, len(P))
-    r = np.interp(k, [0, .10, .30, .55, .74, .88, .96, 1], [.075, .10, .165, .275, .285, .175, .070, 0]) * (1 - .05 * (i % 2))
+    r = np.interp(k, [0, .10, .30, .52, .68, .82, .92, 1], [.10, .13, .19, .29, .285, .19, .095, 0]) * (1 - .05 * (i % 2))
     g = tube(P, [(a * 1.05, a * .80) for a in r], 20, 1, sharp=180, up=A(0, 1, .2))
     g = g.use('skin')
     z = g.p0[:, 2] / g.p0[:, 2].max()
-    m.add(chain_w(m, g, TB[i], np.interp(z, [0, .06, 1], [0, 0, 4]) - .0).brush(tail_art(i)))
+    m.add(chain_w(m, g, TB[i], np.interp(z, [0, .06, 1], [0, 0, 4]) - .0).brush(tail_art(i)).use('cloth').tile('fur', plain=True))
+
+for i in (1, 4, 7):                                                         # her light: a small blue fire at three of the tails
+    p = TP[i][-1] + A(0, 0, .16); q_ = np.linspace(0, 1, 11)
+    g = tube(p + np.stack([.05 * sin(q_ * 6), 0 * q_, -.10 + q_ * .46], 1), list(.125 * np.sin(pi * np.clip(q_ * .84 + .10, 0, 1)) ** .8 * (1 - q_) ** .6 * (q_ > 0)), 12, 1, sharp=180)
+    g.col[:, :3] = ramp([(0, '#dff4ff'), (.4, '#7fc4ff'), (1, '#3f62d8')], smoothstep(g.v[:, 2], p[2] - .1, p[2] + .34))
+    m.add(g.use('glow:#7fc4ff'), TB[i][-1])
 
 # ---- the rope with its paper: it says that this one is not to be touched
 a = np.linspace(0, 2 * pi, 49)
-RP = np.stack([.415 * sin(a), -.80 - .425 * cos(a) + .02, 1.70 + .175 * cos(a) * -1.2 + .03 * cos(2 * a)], 1)
+RP = np.stack([.485 * sin(a), -.82 - .490 * cos(a) + .02, 1.70 + .175 * cos(a) * -1.2 + .03 * cos(2 * a)], 1)
 g = tube(RP, .092, 16, 1, cap='none', sharp=180).use('cloth')
 chw = {'chest': np.full(len(g.v), .45), 'neck': np.full(len(g.v), .55)}
 g.w = ('map', chw, 0)

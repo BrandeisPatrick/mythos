@@ -13,16 +13,16 @@
   "lore": "A sheet of skin pulled as tight as it will go, and no smaller sheet has that rim. The wind has nothing to hold on to.",
   "model": "sellaphyr.glb",
   "art": "sellaphyr_art.png",
-  "tris": 28292,
+  "tris": 28004,
   "bones": 42,
   "size": [
     2.15,
-    3.58,
+    3.44,
     2.01
   ],
   "min": [
     -1.07,
-    -1.33,
+    -1.19,
     0.51
   ],
   "max": [

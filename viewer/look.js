@@ -16,7 +16,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
 };
 const SHARED = { Pixel: 'arcade' }; // a deck whose place, crest and card pictures are those of another one
 export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
-export const FACE = { cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
+export const FACE = { kohakura: [4, 60], megalorn: [4, 8], dawnkeel: [4, 80], bastigon: [50, 40], draxelor: [50, 10], cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
 export const HEAD = { tricoryx: [42, 27, 3], bibliarch: [42, 30, 2.6], thalgrim: [52, 22, 2.6], tyrannode: [36, 16, 2.6], uppercroc: [65, 23, 2.4], anubrax: [50, 28, 3], charonyx: [48, 19, 3], sylvagrand: [46, 32, 2.2], spinarok: [33, 45, 2.4], onibara: [73, 29, 2.6] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
 export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
@@ -27,7 +27,7 @@ export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship'];
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird'];
 const BARE = ['Trooper', 'Bird', 'Puppy', 'Egypt', 'Norse']; // their field and signature cards are still being painted
 export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py

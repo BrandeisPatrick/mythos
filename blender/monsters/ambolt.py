@@ -43,7 +43,7 @@ def glove(t):
     t.paint(t.ramp(t.n[:, 2], [(-1, LE0), (1, LE1)])).shade(.5, t.hollow, NIGHT)
 
 
-m.shell(lambda c: hi(c.hand, (c.fo - .90) * 24), .016, mat='skin', brush=glove, relax=1, share=.34)
+m.shell(lambda c: hi(c.hand, lo((c.fo - .90) * 24, c.arm)), .016, mat='skin', brush=glove, relax=1, share=.34)
 
 
 def bracer(t):
@@ -295,6 +295,7 @@ def arms(p, at, along, palm=(.2, -.3, -1), pole=(-.9, .5, -.4)):
 
 
 Y = lambda k: k / U                                                      # metres -> heads
+m.aim = 33000
 READY = arms(m.fight(1, .14, .66, 14, 4), (-.27, -.40, .72), (-.86, -.22, .50), (.1, -1, -.2))
 m.stance(READY)
 if '--look' in sys.argv:

@@ -47,9 +47,9 @@ def slab(z0, z1, grow=0., rnd=.035, rows=5):
 def flesh(t, up):
     """The inside of the mouth: strawberry, with a ripple of cream along the edge."""
     inner = smoothstep(up, .6, .85)
-    t.paint(t.ramp(t.noise(.22, 4, 2), [(-1, '#5a0a20'), (.2, '#9c1430'), (1, '#c92a44')]), inner)
+    t.paint(t.ramp(t.noise(.22, 4, 2), [(-1, '#2c0412'), (.2, '#4a0a1e'), (1, '#6a1228')]), inner)
     r = np.hypot(t.x / .6, (t.y - .3) / 1.4)
-    t.light(.25, inner * t.stripes(r, .16, .35, .02, .2), '#ff9fb0').raise_(.008, inner * t.stripes(r, .16, .35, .02, .2))
+    t.light(.10, inner * t.stripes(r, .16, .35, .02, .2), '#ff9fb0').raise_(.008, inner * t.stripes(r, .16, .35, .02, .2))
 
 
 def cheese(t):
@@ -57,8 +57,10 @@ def cheese(t):
     t.paint(t.ramp(z, [(-.1, '#ff8db8'), (.12, '#ffb6d0'), (.42, '#ffe0e8')]))
     back = smoothstep(t.n[:, 1], .35, .6)
     side = 1 - np.clip(np.abs(t.n[:, 2]) * 1.2, 0, 1)
-    v = t.stripes(z + .10 * np.sin(t.y * 4.2 + 1) + .03 * np.sin(t.y * 11), .30, .16, .03, .3, 5, .012)               # ripple of strawberry in the cream
-    t.paint('#ee3a62', v * side * (1 - back) * .85)
+    cut = side * (1 - back)                                                                                # seen from the side: cheese, berry, white cream, glaze
+    t.paint(CREAM, t.soft(z - .10, .005) * cut)
+    j = t.band(z, .075, .06, .004) * cut
+    t.paint('#d8213f', j).raise_(-.008, j).light(.3, t.band(z, .115, .016, .005) * cut, '#ffffff')
     pores(t, .085, .012, '#c2386c', .5, 6, side)
     b = t.edge(z + .13 * (t.y + .4), .13, .012, .03, .2) * t.band(t.y, -.42, .74, .05) * side                                   # chocolate band for the eyes, below the brow of glaze
     t.paint(CHOC, b)
@@ -88,10 +90,12 @@ m.add(slab(-.36, -.115, .0, .03, 4).move(*OFF).use('skin').tile('stone', plain=T
 
 def coulis(t):
     d = np.hypot(t.x * 1.25, (t.y - .02) * .62)
-    k = t.edge(-d + .045 * np.sin(np.arctan2(t.x, t.y) * 5 + .6), -.40, .008, .11, .3, 2) * t.soft(t.z - .10, .02)
-    rim = k - t.edge(-d + .045 * np.sin(np.arctan2(t.x, t.y) * 5 + .6), -.375, .012, .11, .3, 2) * t.soft(t.z - .10, .02)
-    t.shade(.35, t.edge(-d + .045 * np.sin(np.arctan2(t.x, t.y) * 5 + .6), -.425, .02, .11, .3, 2), WINE)
-    t.paint(FRUIT, k).paint(LITE, np.clip(rim, 0, 1) * .8).raise_(.012, k)
+    k = t.edge(-d + .02 * np.sin(np.arctan2(t.x, t.y) * 3 + .6), -.40, .008, 0, .3, 2) * t.soft(t.z - .10, .02)
+    rim = k - t.edge(-d + .02 * np.sin(np.arctan2(t.x, t.y) * 3 + .6), -.375, .012, 0, .3, 2) * t.soft(t.z - .10, .02)
+    top_ = t.soft(t.z - .10, .02)
+    t.shade(.35, top_ * t.edge(-d + .02 * np.sin(np.arctan2(t.x, t.y) * 3 + .6), -.425, .02, 0, .3, 2), WINE)
+    t.paint(FRUIT, k).paint('#b40f2c', np.clip(rim, 0, 1)).raise_(.012, k)
+    t.light(.55, k * t.soft(.022 - np.abs(np.hypot(t.x + .02, t.y + .02) - .30), .008) * t.soft(-t.x - .06, .03) * t.soft(-t.y, .05), '#ffffff')
 
 
 e_ = lambda y: (y - TIP) * math.tan(HALF)
@@ -128,15 +132,15 @@ for i in range(6):
 m.add(cal.move(0, 0, .155).rot(18).move(*at).grad('#4f7d22', '#9ccb4a', 'z').use('bone').surface('smooth'), 'skull')
 
 # hips, tail, legs: piped cream, dipped feet
-cr = cream(.5, 1.7, 6, '#ff9cc2', '#fff7f2', .6, '#f0659c')
-pel = rope([(0, -.12, 1.36), (0, .1, 1.33), (0, .38, 1.36), (0, .62, 1.42)], [.16, .27, .28, .17], 8, .16, 40)
-m.add(pel.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cream(1.1, 1.6, 8, '#ff9cc2', '#fff7f2', .6, '#f0659c')), 'hips')
+cr = cream(.5, 1.7, 6)
+pel = rope([(0, .06, 1.12), (0, .22, 1.10), (0, .44, 1.14), (0, .66, 1.32)], [(.20, .10), (.33, .17), (.33, .20), (.19, .17)], 8, .06, 20)
+m.add(dough(pel, sponge(1.0, 1.7, '#c9772f', '#efb765', '#ffd894')), 'hips')
 tl = rope([(0, .5, 1.42), (0, .85, 1.38), (0, 1.2, 1.45), (0, 1.5, 1.66), (0, 1.66, 1.90)], [.19, .155, .12, .095, .075], 6, .2, 160, 8)
 m.add(tl.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=tail, power=5)
 tp = tube([(0, 1.60, 1.80), (0, 1.68, 1.93), (0, 1.74, 2.08), (0, 1.80, 2.32)], [.085, .125, .11, 0], 18, 5)
-m.add(tp.paint('#ffffff').use('bone').surface('smooth').brush(dipped()), 'tail4')
-l = rope([(HIP[0] - .10, HIP[1], HIP[2] - .10), (HIP[0] + .01, HIP[1] - .02, HIP[2] - .06), KNEE, ANK], [.12, .185, .14, .1], 6, .2, 60)
-m.add(l.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(cr), bones=['leg1.L', 'leg2.L'], power=7, mirror=True)
+m.add(whip(tp, marzipan()), 'tail4')
+l = rope([(HIP[0] - .12, HIP[1] + .06, HIP[2] - .24), (HIP[0] + .02, HIP[1] - .02, HIP[2] - .25), KNEE, ANK], [.16, .225, .165, .115], 6, .05, 20)
+m.add(dough(l, sponge(.3, 1.4, '#c9772f', '#efb765', '#ffd894')), bones=['leg1.L', 'leg2.L'], power=7, mirror=True)
 f = [tube([(0, 0, .10), (0, 0, 0), (0, -.10, -.16), (0, -.16, -.24)], [.115, .12, .125, .13], 14, 3), ball((.15, .15, .10)).move(0, -.18, -.24)]
 for a in (-30, 0, 30):
     d = (math.sin(math.radians(a)), -math.cos(math.radians(a)))
@@ -144,7 +148,7 @@ for a in (-30, 0, 30):
 f.append(tube([(0, -.08, -.24), (0, .16, -.29)], [.075, .035], 10, 3))
 ft = fuse(f, voxel=.026, smooth=4, tris=2200)
 ft.v[:, 2] = np.maximum(ft.v[:, 2], -.335)
-m.add(ft.move(*ANK).use('bone').surface('smooth').paint('#ffffff').brush(dipped()), 'foot.L', mirror=True)
+m.add(dough(ft.move(*ANK), cookie()), 'foot.L', mirror=True)
 m.add(border(.10, .06, 9).use('skin').tile('skin', plain=True).brush(bordered(9)).move(ANK[0], ANK[1] + .0, ANK[2] + .09), 'leg2.L', mirror=True)
 
 
@@ -155,7 +159,7 @@ for i, r in enumerate((.35, .6)):
     m.add(ring(r, .018 + .01 * i, 40, 6).rot(90).move(0, -1.5 - .25 * i, 1.75).paint(LIGHT, alpha=.75 - .25 * i).use('fx'), 'fx_roar')
 
 # ---- moves
-base_ = stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(2, 0, -8)), 'skull': (-3, 0, 14), 'jaw': (9, 0, 0), 'tail1': (6, 0, 6), 'tail2': (4, 0, 8)},
+base_ = stand(m, {'hips': dict(loc=(0, 0, -.05), rot=(2, 0, -8)), 'skull': (-9, 0, 14), 'jaw': (25, 0, 0), 'tail1': (6, 0, 6), 'tail2': (4, 0, 8)},
               (.50, -.06, .34), (-.46, .42, .34), (10, -10), (.25, -1, 0))
 m.stance(base_)
 m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
@@ -164,19 +168,19 @@ wag = [dict(bones=tail, axis='z', amp=7, cycles=1, lag=.13)]
 m.clip('idle', 80, {24: {'jaw': (5, 0, 0)}, 40: {'hips': dict(loc=(0, .02, -.04), rot=(1, 0, 0)), 'skull': (-3, 0, -4), 'jaw': (0, 0, 0)}, 60: {'jaw': (5, 0, 0)}}, wave=wag, loop=True)
 m.clip('attack', 62, {
     12: {'hips': dict(loc=(0, .38, -.26), rot=(-6, 0, 0)), 'skull': (-10, 0, 0), 'jaw': (10, 0, 0), 'tail1': (-14, 0, 0)},
-    18: {'hips': dict(loc=(0, -.7, .22), rot=(4, 0, 4)), 'skull': (-30, 0, -4), 'jaw': (48, 0, 0), 'tail1': (16, 0, 0)},
-    22: {'hips': dict(loc=(0, -1.55, -.08), rot=(14, 0, 6)), 'skull': (-4, 0, -6), 'jaw': (40, 0, 0), 'tail1': (14, 0, 0)},
-    24: {'hips': dict(loc=(0, -1.65, -.16), rot=(14, 0, 6)), 'skull': (6, 0, -6), 'jaw': (-8, 0, 0), 'tail1': (4, 0, 0)},
-    29: {'hips': dict(loc=(0, -1.62, -.16), rot=(14, 0, 6)), 'skull': (4, 14, -18), 'jaw': (-8, 0, 0)},
-    34: {'hips': dict(loc=(0, -1.58, -.14), rot=(12, 0, 6)), 'skull': (2, -12, 8), 'jaw': (-8, 0, 0)},
+    18: {'hips': dict(loc=(0, -.7, .22), rot=(4, 0, 4)), 'skull': (-30, 0, -4), 'jaw': (34, 0, 0), 'tail1': (16, 0, 0)},
+    22: {'hips': dict(loc=(0, -1.55, -.08), rot=(14, 0, 6)), 'skull': (-4, 0, -6), 'jaw': (26, 0, 0), 'tail1': (14, 0, 0)},
+    24: {'hips': dict(loc=(0, -1.65, -.16), rot=(14, 0, 6)), 'skull': (6, 0, -6), 'jaw': (-24, 0, 0), 'tail1': (4, 0, 0)},
+    29: {'hips': dict(loc=(0, -1.62, -.16), rot=(14, 0, 6)), 'skull': (4, 14, -18), 'jaw': (-24, 0, 0)},
+    34: {'hips': dict(loc=(0, -1.58, -.14), rot=(12, 0, 6)), 'skull': (2, -12, 8), 'jaw': (-24, 0, 0)},
     48: {'hips': dict(loc=(0, -.6, .05), rot=(0, 0, 0)), 'skull': (-6, 0, 0), 'jaw': (4, 0, 0)},
 }, fx=[dict(bone='fx_burst', start=22, peak=31, hold=32, end=41)], wave=[dict(bones=tail, axis='x', amp=8, cycles=2, lag=.13)], hit=24,
     ik={'foot.L': {13: (0, 0, 0), 18: (0, -.8, .42), 22: (0, -1.6, 0), 40: (0, -1.6, 0), 47: (0, -.7, .24), 54: (0, 0, 0)},
         'foot.R': {14: (0, 0, 0), 19: (0, -.8, .36), 24: (0, -1.5, 0), 36: (0, -1.5, 0), 43: (0, -.8, .24), 50: (0, 0, 0)}})
-low = lambda y: {'hips': dict(loc=(0, y, -.30), rot=(12, 0, 0)), 'skull': (20, 0, -6), 'jaw': (-9, 0, 0), 'tail1': (-20, 0, 0), 'tail2': (-14, 0, 0)}
+low = lambda y: {'hips': dict(loc=(0, y, -.30), rot=(12, 0, 0)), 'skull': (20, 0, -6), 'jaw': (-25, 0, 0), 'tail1': (-20, 0, 0), 'tail2': (-14, 0, 0)}
 m.clip('defend', 56, {8: low(-.05), 20: low(.12), 40: low(0)}, fx=[dict(bone='fx_ward', start=5, peak=11, hold=40, end=48)], wave=wag, guard=(8, 42))
-flat = {'hips': dict(loc=(0, 0, -.62), rot=(-4, 0, 8)), 'skull': (-2, 0, -14), 'jaw': (-9, 0, 0), 'tail1': (-30, 0, 40), 'tail2': (0, 0, 40), 'tail3': (0, 0, 40)}
-roar = lambda k: {'hips': dict(loc=(0, .06, .06), rot=(-10, 0, 0)), 'skull': (-20 + k, 0, -6), 'jaw': (38 - k, 0, 0), 'tail1': (-8, 0, 0)}
+flat = {'hips': dict(loc=(0, 0, -.62), rot=(-4, 0, 8)), 'skull': (-2, 0, -14), 'jaw': (-25, 0, 0), 'tail1': (-30, 0, 40), 'tail2': (0, 0, 40), 'tail3': (0, 0, 40)}
+roar = lambda k: {'hips': dict(loc=(0, .06, .06), rot=(-10, 0, 0)), 'skull': (-20 + k, 0, -6), 'jaw': (24 - k, 0, 0), 'tail1': (-8, 0, 0)}
 m.clip('summon', 64, {0: flat, 14: flat, 27: roar(0), 33: roar(5), 39: roar(0), 45: roar(4)}, fx=[dict(bone='fx_roar', start=26, peak=36, hold=38, end=46)], wave=wag)
 
 if __name__ == '__main__':
