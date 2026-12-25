@@ -170,6 +170,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #start,#over,#room{position:fixed;inset:0;z-index:6}
 #start{--pad:32px;--panel:clamp(320px,30vw,440px);display:none;grid-template:auto minmax(0,1fr) auto auto/var(--panel) minmax(0,1fr);overflow:hidden;color:var(--ft)}.choosing #start{display:grid}
 #start::before,#decks{background:var(--f);transition:background .2s ease-out}
+#decks,#over::before{opacity:.999}/* not quite solid: behind a solid bar as wide as the screen Chrome leaves out a strip of the picture, at the wrong end */
 #start::before{content:"";z-index:-1;pointer-events:none;grid-area:1/1/4/2}
 #logo{grid-area:1/1;display:block;width:120px;aspect-ratio:940/380;margin:calc(var(--s6) + var(--st)) 0 0 calc(var(--pad) + var(--sl));background:currentColor;-webkit-mask:url(../assets/ui/logo.webp) left center/contain no-repeat;mask:url(../assets/ui/logo.webp) left center/contain no-repeat}
 #start>.gear{position:absolute;right:calc(var(--gap) + var(--sr));top:calc(var(--gap) + var(--st));z-index:2}
@@ -184,6 +185,11 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #decks i{display:block;width:var(--d);height:var(--d);border-radius:var(--r);overflow:hidden}
 #decks img,#rival img,.medal img{width:100%;height:100%;object-fit:cover;display:block}
 #decks [aria-pressed=true]{background:var(--mine,#fff)}#decks button:focus-visible{outline-offset:-3px;box-shadow:none}
+/* all of them: at the end of the row, which runs on beneath it */
+#all{position:relative;z-index:1;grid-area:4/2;justify-self:end;align-self:stretch;width:calc(72px + var(--sr));padding:0 var(--sr) var(--sb) 0;display:grid;place-items:center;background:var(--f);transition:background .2s ease-out}#all::before{content:"";width:28px;height:28px;background:radial-gradient(circle closest-side,currentColor 84%,#0000) 0 0/calc(100%/3) calc(100%/3)}
+#start #decks{padding-right:calc(88px + var(--sr))}
+#choice .slab{width:min(880px,100%);justify-items:start;max-height:calc(100dvh - 32px - var(--st) - var(--sb));overflow:auto;overscroll-behavior:contain}#choice .shut{position:sticky;top:0;right:0;grid-area:1/1;justify-self:end;margin:-8px -8px 0 0}#choice h2{grid-area:1/1}.ask #every{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:var(--s3) var(--s2);width:100%;justify-content:stretch;align-items:start}
+.pick{display:grid;justify-items:center;gap:var(--s1);padding:6px 0;border-radius:var(--r);font-size:var(--small);line-height:1.1}.pick i{width:64px;height:64px;border-radius:var(--r);overflow:hidden;background:var(--soft)}.pick img{width:100%;height:100%;object-fit:cover;display:block}.pick b{font-weight:700;white-space:nowrap}.pick[aria-pressed=true]{color:var(--ft);background:var(--f)}
 #launch{grid-area:3/1;display:flex;flex-wrap:wrap;gap:var(--s2);padding:0 var(--pad) var(--s4) calc(var(--pad) + var(--sl))}
 #launch .btn{color:var(--f);background:var(--ft)}#launch #friend{flex:1 0 100%;color:var(--ft);background:color-mix(in srgb,var(--ft) 9%,#0000)}#play{flex:1;min-height:56px;padding:0 var(--s3);font-size:22px}
 #guest{flex:1 0 100%;margin:0 0 var(--s1);font-size:var(--small);font-weight:700;line-height:1.2;text-wrap:balance}
@@ -194,12 +200,12 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #rival{flex:none;width:56px;height:56px}#rival i{width:100%;height:100%}#rival::after{content:"";position:absolute;left:4px;bottom:4px;height:4px;width:calc((100% - 8px)*var(--n));border-radius:2px;background:#f0c14b}
 .medal{width:var(--d,72px);height:var(--d,72px)}.medal i{width:100%;height:100%}.medal[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
 .medal.gold::after{content:"";position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:var(--i-check) center/60% no-repeat,#f0c14b}
-#tour .slab{width:auto;max-width:none;justify-items:start}#ring{display:grid;grid-template-columns:repeat(7,auto);gap:var(--s4);margin:0}
+#tour .slab{width:auto;max-width:none;justify-items:start}#ring{display:grid;grid-template-columns:repeat(8,auto);gap:var(--s4);margin:0}
 
 /* ------------------------------------------------------------ before the duel: both decks, each on its own colour */
 #meet{position:fixed;inset:0;z-index:50;display:grid;grid-template:minmax(0,1fr)/1fr 1fr;overflow:hidden;background:var(--ink)}#meet .you{order:-1}
 #meet>div{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;overflow:hidden;color:var(--ft);background:var(--f)}#meet .you{animation:left .2s ease-out}#meet .foe{animation:right .2s ease-out}
-#meet .boss{position:relative;width:88%;height:100%}#meet img{position:absolute;inset:calc(var(--s6) + var(--st)) 0 0;width:100%;height:calc(100% - var(--s6) - var(--st));object-fit:contain;object-position:50% 100%}#meet .foe img{transform:scaleX(-1)}
+#meet .boss{position:relative;width:88%;height:100%}#meet img{position:absolute;inset:calc(var(--s6) + var(--st)) 0 0;width:100%;height:calc(100% - var(--s6) - var(--st));object-fit:contain;object-position:50% 100%}#meet .foe img{transform:scaleX(-1)}#meet .cut{width:100%}#meet .cut img{object-position:0 100%}
 #meet.same .foe{background:color-mix(in oklab,var(--f) 80%,var(--ink))}#meet .shade{filter:brightness(0);opacity:.3}#meet .full{clip-path:inset(calc(100% - 100%*var(--p,0)) -20% 0 -20%);transition:clip-path .3s linear}
 #meet>div>div:last-child{width:100%;display:grid;gap:var(--s3);padding:var(--s4) var(--s6) calc(40px + var(--sb));text-align:center;justify-items:center}
 #meet small{font-size:var(--body)}#meet b{font:700 var(--word)/.86 var(--big);padding-bottom:.12em}#meet .fx{font-size:var(--body)}
@@ -252,7 +258,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #over #story{position:absolute;right:calc(var(--gap) + var(--sr));top:calc(var(--gap) + var(--st))}
 #over>div:not(#row){justify-content:flex-start}#over .btn{padding:0 var(--s4);color:var(--c);background:var(--ct)}#over :is(#other,#tell){color:var(--ct);background:color-mix(in srgb,var(--ct) 9%,#0000)}#again:disabled{opacity:.6;cursor:default}#again.lit{outline:3px solid var(--ct);outline-offset:3px}
 #crest{--d:88px;display:block;height:0}#crest:empty{display:none}#crest .medal{position:absolute;translate:0 -100%;margin-top:0;border-radius:var(--r);animation:in .2s .25s backwards}#crest .medal i{outline:4px solid var(--c)}
-#row{--d:44px;justify-content:flex-start!important;margin-bottom:var(--s4)}#row:empty{display:none}#row .medal:not(.gold){opacity:.4}#row .medal.gold::after{width:16px;height:16px;right:-3px;bottom:-3px}#row .fresh{animation:in .3s .5s backwards}
+#row{--d:44px;justify-content:flex-start!important;margin-bottom:var(--s4)}#row:empty{display:none}#row .medal:not(.gold){opacity:.4}#row .medal.gold::after{width:14px;height:14px;right:-3px;bottom:-3px}#row .fresh{animation:in .3s .5s backwards}
 .away #over #why{display:block}.away #over #why::after{content:"Your friend is away.";display:block}:is(.choosing #banner,#banner:has(~#over:not([hidden])))::after{content:none}
 #table:has(~#over:not([hidden])) :is(#mat,.plate,#phase,#info,#side,#hand,#acts,#arrows,#skip,.vs,#harm){visibility:hidden}
 #start:has(~#room:not([hidden]))>*{pointer-events:none}
@@ -280,9 +286,9 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
   #start{--pad:20px;--panel:100vw;grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr)}#start::before{grid-area:3/1/6/2;border-radius:var(--R) var(--R) 0 0}
   #logo{position:absolute;left:var(--sl);top:0;width:128px;height:calc(var(--touch) + var(--gap) + var(--st));aspect-ratio:auto;margin:0;background:var(--ink);-webkit-mask:none;mask:none;border-radius:0 0 var(--r) 0}#logo::before{content:"";position:absolute;inset:calc(var(--st) + 10px) 16px 6px;background:var(--paper);-webkit-mask:url(../assets/ui/logo.webp) center/contain no-repeat;mask:url(../assets/ui/logo.webp) center/contain no-repeat}
   #hero{grid-area:3/1;padding:var(--s6) var(--pad) var(--s2);grid-template-columns:1fr auto;align-items:end;gap:var(--s3)}#ask{--word:92px}#ask{font-size:min(var(--word),calc((100vw - 120px)/var(--long,4)))}#plan{grid-column:1/-1;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:var(--s3) 6px;width:100%}#plan .fx{grid-column:1/-1;margin:0;min-height:1.3em}.meter{gap:3px}.meter b{width:auto;margin-right:3px}.meter i{width:9px}
-  #decks{grid-area:4/1;padding:var(--s2) calc(var(--pad) - 4px)}#decks button{--d:60px}
+  #decks{grid-area:4/1;padding:var(--s2) calc(var(--pad) - 4px)}#all{grid-area:4/1;width:60px}#start #decks{padding-right:76px}#decks button{--d:60px}
   #launch{grid-area:5/1;padding:var(--s2) var(--pad) calc(var(--s4) + var(--sb))}
-  #tour #ring{grid-template-columns:repeat(4,auto)}#row{--d:36px;max-width:340px}
+  #tour #ring{--d:52px;gap:10px;grid-template-columns:repeat(5,auto)}.ask #every{grid-template-columns:repeat(4,1fr);gap:var(--s2) 2px}.pick i{width:60px;height:60px}.pick b{font-size:14px}#row{--d:28px;gap:6px!important}
 }
 @media(min-width:601px) and (max-width:1000px) and (orientation:portrait){#decks{justify-content:safe center}#hero,#launch{width:min(560px,100%);justify-self:center}}
 /* and a short one, as in a browser with its bars */
@@ -297,10 +303,10 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
   #big .card{--w:calc(min(146px,(100dvh - 136px)*.68) - var(--less,0px))}#say{gap:4px;padding:var(--s2) var(--s3)}#lore{font-size:var(--small);line-height:1.16}body:has(#info.open) #phase,body:has(#info.open) #low .counts{visibility:hidden}
   .act{width:56px;height:56px}.act:has(span)::before{inset:8px 18px 28px}.act span{bottom:9px;font-size:13px}
   #start{--pad:20px;--panel:calc(max(280px,33vw) + var(--sl))}body.invited .meter{display:none}#logo{width:72px;margin-top:calc(var(--s3) + var(--st))}#hero{padding-block:0 var(--s3);gap:var(--s2);grid-template-columns:1fr auto;align-items:end}#ask{font-size:min(56px,calc((max(280px,33vw) - 104px)/var(--long,4)))}#way{font-size:var(--small)}#plan{grid-column:1/-1;gap:2px}#plan .fx{font-size:var(--small);margin-bottom:var(--s1)}.meter{height:16px}.meter b{width:60px;font-size:14px}.meter i{width:22px;height:5px}
-  #launch{padding-bottom:var(--s2);gap:var(--s2)}#play,#rival{height:44px;min-height:44px;font-size:var(--body)}#rival{width:44px}#decks{padding-block:var(--s1) calc(var(--s2) + var(--sb));justify-content:space-between;gap:0}#decks button{--d:48px}
+  #launch{padding-bottom:var(--s2);gap:var(--s2)}#play,#rival{height:44px;min-height:44px;font-size:var(--body)}#rival{width:44px}#decks{padding-block:var(--s1) calc(var(--s2) + var(--sb));gap:2px}#decks button{--d:48px}#all{width:calc(60px + var(--sr))}#start #decks{padding-right:calc(76px + var(--sr))}#every{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}.pick i{width:52px;height:52px}
   #meet>div>div:last-child{padding:var(--s2) var(--s4) calc(var(--s4) + var(--sb));gap:var(--s2)}#meet img{inset:calc(var(--s2) + var(--st)) 0 0;height:calc(100% - var(--s2) - var(--st))}#versus{padding:10px 14px 7px}
   .slab{padding:var(--s4);gap:var(--s3)}#setup .slab{width:min(720px,100%)}#setup #rows{grid-template-columns:1fr 1fr;gap:4px var(--s6)}.row{min-height:var(--touch);gap:var(--s2)}#rows .seg button{min-width:0}#help .slab{max-height:calc(100dvh - 16px)}.ask{padding:var(--s2)}#help #tiles{grid-template-columns:repeat(3,1fr)}.tile>div{--px:.78px}
-  #tour #ring{--d:60px;gap:var(--s3)}#row{--d:36px;margin-bottom:var(--s3)}#over h2{font-size:88px;margin-top:var(--s6);margin-bottom:var(--s1)}#over>div:not(#row){padding-bottom:calc(var(--s4) + var(--sb))}#over #why{margin-bottom:var(--s2)}
+  #tour #ring{--d:52px;gap:10px;grid-template-columns:repeat(9,auto)}#row{--d:26px;gap:5px!important;margin-bottom:var(--s3)}#over h2{font-size:88px;margin-top:var(--s6);margin-bottom:var(--s1)}#over>div:not(#row){padding-bottom:calc(var(--s4) + var(--sb))}#over #why{margin-bottom:var(--s2)}
 }
 /* phones: only the value that counts, so that the monster stays visible; the card shows both */
 @media(max-width:600px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){#mat .atk em:last-child,#mat .def em:first-child{display:none}#mat .nums{font-size:15px;line-height:1.15;gap:4px;padding:1px 7px 2px 5px;bottom:-12px}}
