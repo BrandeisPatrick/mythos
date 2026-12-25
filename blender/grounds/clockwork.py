@@ -42,11 +42,14 @@ def build(G):
     for i in range(20):
         for u in (0.2, 0.43): d.blob((*polar(14.55, (i + u) * T / 20 + 0.06)[:2], 0), (0.1, 0.1, 0.05), n=5, rough=0)
     G.add(m, copper, 'floor', ink=True); G.add(d, brass, 'floor', ink=True); G.edge(iron, brass, 1.3, 1, 0.18); q = Geo(); q.lathe([(6, -14), (8.5, -9), (9.5, -4.6), (12.4, -2.6), (13.2, -1.2)], (0, 0, 0), 32); G.add(q, wall)
-    g, b = Geo(), Geo(); wheel(g, (0, 0, -3.4), 19.6, 40, 1.3, None, 1.2, 0.84, 0); wheel(b, (21.5, -9.5, -3.6), 7.4, 18, 1.1, None, 1.1); wheel(b, (-21.5, -9.5, -3.6), 7.4, 18, 1.1, None, 1.1, n=0.1)  # the wheels that turn below
+    def runs(mat, c, R, teeth, thick, face, speed, **kw):  # a wheel that turns in the game
+        q = Geo(); wheel(q, c, R, teeth, thick, face, **kw); G.add(q, mat, sharp=40, move=dict(do='turn', at=[float(v) for v in c], axis=[0, 0, 1] if face is None else [round(math.cos(face), 3), round(math.sin(face), 3), 0], speed=speed))
+    g, b = Geo(), Geo(); runs(brass, (0, 0, -3.4), 19.6, 40, 1.3, None, 0.05, h=1.2, rim=0.84, spokes=0); runs(copper, (21.5, -9.5, -3.6), 7.4, 18, 1.1, None, -0.12, h=1.1); runs(copper, (-21.5, -9.5, -3.6), 7.4, 18, 1.1, None, -0.12, h=1.1, n=0.1)  # the wheels that turn below
     G.ground(stone('steam', '#e0d0c4', '#b8a498', 1, 0.2, 0.05, cracks=0), lambda x, y, r, a: -8.6 + 1.3 * swell(x, y, 0.13) + 0.45 * swell(x, y, 0.3, 3), r0=5)
     for sg in (-1, 1):  # trains of gears on both sides, in iron frames
         f = 0 if sg < 0 else math.pi; X = sg * 18.5
-        for y, z, R, t, o, w in ((9.5, 4.2, 5.2, 22, 0.0, b), (1.9, 1.6, 2.9, 13, 0.0, g), (4.6, 8.6, 2.6, 12, 0.9, g), (14.6, 9.6, 2.4, 11, 0.9, g), (-3.9, 3.6, 3.4, 15, 0.9, b), (-8.6, 0.4, 2.3, 11, 0.9, g)): wheel(w, (X + sg * o, y, z), R, t, 0.75, f, n=0.12 * R)
+        for y, z, R, t, o, w, v in ((9.5, 4.2, 5.2, 22, 0.0, copper, 0.12), (1.9, 1.6, 2.9, 13, 0.0, brass, -0.203), (4.6, 8.6, 2.6, 12, 0.9, brass, -0.22), (-3.9, 3.6, 3.4, 15, 0.9, copper, 0.176)): runs(w, (X + sg * o, y, z), R, t, 0.75, f, v * sg, n=0.12 * R)
+        for y, z, R, t, o in ((14.6, 9.6, 2.4, 11, 0.9), (-8.6, 0.4, 2.3, 11, 0.9)): wheel(g, (X + sg * o, y, z), R, t, 0.75, f, n=0.12 * R)
         e = Geo()
         for y, h in ((-6.4, 7.5), (4.6, 12.5), (15.8, 14)): e.box((X + sg * 2.4, y, -8), (0.9, 0.9, 8 + h), 0, 0.08); e.box((X + sg * 2.4, y, h), (1.3, 1.3, 0.5), 0, 0.08)
         for z, y0, y1 in ((3.9, -7, 16.4), (8.9, 4, 16.4)): e.box((X + sg * 2.4, (y0 + y1) / 2, z), (0.6, y1 - y0, 0.7), 0, 0.06)
@@ -57,10 +60,10 @@ def build(G):
     # Behind the rival: the great clock, lit from within, between two turrets; pendulums at its feet.
     y = 26.5; w = Geo(); w.box((0, y + 1.6, -9), (20.5, 3, 26.5), 0, 0.2); w.box((0, y + 1.4, 17), (22, 3.8, 0.9), 0, 0.12); w.box((0, y + 1.2, -0.8), (21.4, 3.8, 0.7), 0, 0.1)
     w.grid([[(-10.4, yy, 17.8), (10.4, yy, 17.8), (0, yy, 24.5)] for yy in (y, y + 3)], (False, True), (True, True)); G.add(w, wall); dial(G, brass, glass, iron, (0, y, 8.4), 7.7, -T / 4); G.lamp((0, y - 4, 8), '#ffc888', 900, 3)
-    towers(G, wall, copper, warm, [(sg * 12.6, y + 1.5, 2.1, 15.5) for sg in (-1, 1)], -9, 'cone', 14, 3); wheel(g, (-7.6, y - 0.6, 18.4), 3.2, 14, 0.8, -T / 4); wheel(b, (7.6, y - 0.6, 18.4), 3.2, 14, 0.8, -T / 4); P, L = Geo(), Geo()
-    def pendulum(x, y, top, long, R, a):
+    towers(G, wall, copper, warm, [(sg * 12.6, y + 1.5, 2.1, 15.5) for sg in (-1, 1)], -9, 'cone', 14, 3); runs(brass, (-7.6, y - 0.6, 18.4), 3.2, 14, 0.8, -T / 4, 0.25); runs(copper, (7.6, y - 0.6, 18.4), 3.2, 14, 0.8, -T / 4, -0.25); P, L = Geo(), Geo()
+    def pendulum(x, y, top, long, R, a, P=P, L=L):
         s = -1 if y > 0 else 1; e = (x + long * math.sin(a), y, top - long * math.cos(a)); P.tube([(x, y, top), e], R * 0.07, 8); P.grid([[(e[0] + math.cos(t) * r, y + s * o * R, e[2] + math.sin(t) * r) for t in np.linspace(0, T, 28, endpoint=False)] for r, o in ((0.05 * R, 0.24), (0.55 * R, 0.2), (0.9 * R, 0.09), (R, 0), (0.9 * R, -0.09), (0.05 * R, -0.2))], (False, True), (True, True)); L.blob((e[0], y + s * 0.24 * R, e[2]), (R * 0.22,) * 3, n=8, rough=0); P.blob((x, y, top), (0.4, 0.4, 0.4), n=7, rough=0)
-    for sg in (-1, 1): pendulum(sg * 9.4, 20.5, 14, 12.5, 1.7, sg * 0.14)
+    for sg in (-1, 1): p, l = Geo(), Geo(); pendulum(sg * 9.4, 20.5, 14, 12.5, 1.7, 0, p, l); go = dict(do='swing', at=[sg * 9.4, 20.5, 14], axis=[0, 1, 0], amp=0.16, speed=1.25, phase=1.57 * (sg + 1)); G.add(p, brass, move=go); G.add(l, warm, move=go)
     e = Geo(); e.box((0, 20.9, 13.8), (22, 0.7, 0.8), 0, 0.08); [e.box((sg * 10.9, 20.9, -8), (0.8, 0.8, 22), 0, 0.08) for sg in (-1, 1)]
     # Behind the player: a second movement, larger and lost in the haze.
     for sg in (-1, 1): e.box((sg * 15, -34, -9), (1.4, 1.4, 31), 0, 0.12); pendulum(sg * 8.6, -33, 20.5, 16.5, 2.6, -sg * 0.2); wheel(b if sg > 0 else g, (sg * 20.5, -32.5, 9), 7.4, 22, 1.2, T / 4)

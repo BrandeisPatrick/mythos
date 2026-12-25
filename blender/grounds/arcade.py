@@ -96,9 +96,10 @@ def build(G):
         x, y = far(a, r)
         for i, f in enumerate((1.0, 0.76, 0.5)): d_.box((x, y, -11 + (h + 11) * (0, 0.55, 0.83)[i]), (s * 1.6 * f, s * 1.6 * f, (h + 11) * (0.55, 0.28, 0.17)[i]), 0, 0.08); c.box((x, y, -11 + (h + 11) * (0.55, 0.83, 1.0)[i] - 0.2), (s * 1.6 * f + 0.2, s * 1.6 * f + 0.2, 0.22), 0, 0)
         f = 1 if x < 0 else -1; [c.box((x + f * (s * 0.8 + 0.04), y + o * s * 0.45, -2 + j * 2.2), (0.1, 0.5, 1.1), 0, 0) for j in range(3) for o in (-1, 0, 1) if rnd.random() < 0.7]
+    c2, fl = Geo(), Geo()
     for i in range(40):
         a = rnd.uniform(0, T); x, y = far(a, rnd.uniform(18, 33)); z, s = rnd.uniform(-6, 13), rnd.choice((0.4, 0.6, 0.9))
-        if abs(y) < 34 and not (y > 14 and abs(x) < 20 and z > 1): (c if i % 5 == 0 else p if i % 7 == 1 else d_).box((x, y, z), (s, s, s), 0, 0)
-    p2 = Geo(); pixels(p2, ['..###..', '.#####.', '##.####', '#.#####', '.#####.', '..###..', '...#...'], -14.5, 27.4, 6.6, 0.6, 0.6, -T / 4 + 0.35); pixels(c, ['...#...', '..###..', '.##.##.', '##...##', '.##.##.', '..###..', '...#...'], 14.5, 27.4, 7.6, 0.6, 0.6, -T / 4 - 0.35); pixels(c, ['.#######.', '#########', '#.#####.#', '#########', '..#####..', '...###...', '....#....', '...###...', '..#####..'], 0, -36.5, 3.4, 1.3, 1.0, T / 4); G.add(p2, pink, smooth=False)
-    G.add(d_, dark, smooth=False); G.add(c, cyan, smooth=False); lanterns(G, metal, cyan, [(sg * 12.9, y) for sg in (-1, 1) for y in (-6.3, 0, 6.3)], '#58dcff', 45, ball=0.3)
+        if abs(y) < 34 and not (y > 14 and abs(x) < 20 and z > 1): (c2 if i % 5 == 0 else fl).box((x, y, z), (s, s, s), 0, 0)
+    p2 = Geo(); pixels(p2, ['..###..', '.#####.', '##.####', '#.#####', '.#####.', '..###..', '...#...'], -14.5, 27.4, 6.6, 0.6, 0.6, -T / 4 + 0.35); pixels(c, ['...#...', '..###..', '.##.##.', '##...##', '.##.##.', '..###..', '...#...'], 14.5, 27.4, 7.6, 0.6, 0.6, -T / 4 - 0.35); pixels(c, ['.#######.', '#########', '#.#####.#', '#########', '..#####..', '...###...', '....#....', '...###...', '..#####..'], 0, -36.5, 3.4, 1.3, 1.0, T / 4); G.add(p2, pink, smooth=False, move=dict(do='turn', at=[-14.5, 27.4, 8.4], axis=[0, 0, 1], speed=0.7)); bob = dict(do='bob', amp=0.4); G.add(fl, dark, smooth=False, move=bob); G.add(c2, cyan, smooth=False, move=bob)
+    G.add(d_, dark, smooth=False); G.add(c, cyan, smooth=False, move=dict(do='pulse', amp=0.3, speed=2.0)); lanterns(G, metal, cyan, [(sg * 12.9, y) for sg in (-1, 1) for y in (-6.3, 0, 6.3)], '#58dcff', 45, ball=0.3)
     G.info.update(fill=['#b8d8e8', '#142c3c', 0.75], fog=['#0c3c54', 55, 150], shade='#02080e', specks=dict(n=150, color='#70e8ff', light=1.0, speed=0.35, size=0.07, sway=0.3))
