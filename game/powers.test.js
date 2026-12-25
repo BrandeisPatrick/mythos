@@ -34,7 +34,7 @@ test('some small ones count as two when they are given up', () => {
 });
 test('the ground and what lies behind can be taken away', () => {
   const d = duel(), g = spell('gale'); d.me.hand = [g]; assert.equal(d.canPlay(g), false); d.foe.ground = spell('field'); d.foe.field[0] = mon('low'); assert.equal(d.atk(1, d.foe.field[0]), 1500 + SPELLS.field.n); assert.ok(d.canPlay(g)); d.foe.back[1] = spell('pit');
-  const ev = d.do({ a: 'play', id: g.id }); assert.deepEqual(ev.at(-1), { e: 'gale', p: 1, n: 2, ground: true }); assert.equal(d.foe.ground, null); assert.equal(d.atk(1, d.foe.field[0]), 1500); assert.equal(d.foe.grave.length, 2);
+  const ev = d.do({ a: 'play', id: g.id }); assert.deepEqual(ev.at(-1), { e: 'gale', p: 1, n: 2, at: [1, 5], ground: true }); assert.equal(d.foe.ground, null); assert.equal(d.atk(1, d.foe.field[0]), 1500); assert.equal(d.foe.grave.length, 2);
   const f = duel(), b = spell('bolt'); f.me.hand = [b]; f.foe.ground = spell('field'); f.foe.back[3] = up('way'); refused(f, { a: 'play', id: b.id, at: 2 }); f.do({ a: 'play', id: b.id, at: 5 }); assert.equal(f.foe.ground, null); assert.ok(f.foe.back[3]);
 });
 test('who is hit is chosen; left open, it is the strongest that lies open', () => {

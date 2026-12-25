@@ -1,4 +1,4 @@
-"""Volleira, Spike Ace: a tall, slim captain in orange and white kit, behind the mask of a crane: a long beak, a dark band over the eyes and a crest of
+"""Volleira, Queen of the Long Rally: a tall, slim captain in orange and white kit, behind the mask of a crane: a long beak, a dark band over the eyes and a crest of
 three rows of feathers. Long plumes grow from her sleeves and open like wings when she leaves the floor. The ball comes back down as a comet.
 """
 import os
@@ -8,10 +8,10 @@ from human import *
 from human import _helm_shape
 from forge import _stitch
 
-m = Human('volleira', 'Volleira, Spike Ace', H=2.0, build=dict(mix=.10, wide=.90, legs=1.10, jaw=0.0, heads=7.9, arm=.93), deck='Sports', role='small',
+m = Human('volleira', 'Volleira, Queen of the Long Rally', H=2.0, build=dict(mix=.10, wide=.90, legs=1.10, jaw=0.0, heads=7.9, arm=.93), deck='Sports', role='small',
           attribute='WIND', type='Winged Warrior', level=4, atk=1800, defense=1200, accent='#ffb14a', range='ranged',
-          lore='She leaves the floor before the ball is thrown, and those who watch forget to count how long she stays. '
-               'What falls out of the light above her has scorched the ground of every court she ever led a team across.')
+          lore='Her longest rally began in spring and outlasted two opponents and the umpire. '
+               'Somewhere in autumn the ball caught fire, and she found that it flew better.')
 U, P = m.U, m.P
 O0, O1, O2, O3 = '#9c3a08', '#e2640f', '#f88a28', '#ffc887'              # the team orange, dark to light
 W0, W1 = '#cfcbd6', '#fffaf2'

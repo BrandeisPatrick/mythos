@@ -1,4 +1,4 @@
-"""Snaptrix, Flytrap Matron: a grand old flytrap in a painted pot, the medium ranged monster of the Garden deck.
+"""Snaptrix, Countess of the Flytraps: a grand old flytrap in a painted pot, the medium ranged monster of the Garden deck.
 
 Three snapping heads share one recipe (`trap`). The pot is a turned profile, and its painting is laid on that profile, so
 that every line follows the curve of the porcelain. `Stage` walks the root legs and lets stems and leaves trail.
@@ -680,10 +680,10 @@ GOLD = '#ffc94a'
 LEAFC = ('#1f8f3c', '#7fd046')
 RIB = '#dcf7a0'
 
-m = Garden('snaptrix', 'Snaptrix, Flytrap Matron', deck='Garden', role='medium', attribute='EARTH', type='Plant', level=5,
+m = Garden('snaptrix', 'Snaptrix, Countess of the Flytraps', deck='Garden', role='medium', attribute='EARTH', type='Plant', level=5,
            atk=2000, defense=2300, accent='#ff4f9e', range='ranged',
-           lore='She has outlived four conservatories and every gardener who called her a houseplant. '
-                'Guests are always welcome at her table, and no one has yet complained of the meal.')
+           lore='At court she is known for her manners, her collar and her appetite. '
+                'Invitations to her table are written in nectar, and it is considered rude to have plans for the following day.')
 
 # ================================================================ skeleton
 

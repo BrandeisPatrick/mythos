@@ -1,4 +1,4 @@
-"""Hoplyon, Lion Guard: a broad hoplite of the temple guard. The helmet is a lion's face of gold with a full mane of gold locks; the same
+"""Hoplyon, Shield of the Temple: a broad hoplite of the temple guard. The helmet is a lion's face of gold with a full mane of gold locks; the same
 lion looks out of the sun on his round shield and from his right shoulder. A white cloak hangs from the left shoulder, the spear is short.
 """
 import os
@@ -7,10 +7,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 from forge import _stitch
 
-m = Human('hoplyon', 'Hoplyon, Lion Guard', H=1.84, build=dict(BUILD['big'], mix=1.05, wide=1.13, heads=7.6, arm=1.05, legs=1.03), deck='Myth', role='small', attribute='LIGHT', type='Warrior', level=4,
+m = Human('hoplyon', 'Hoplyon, Shield of the Temple', H=1.84, build=dict(BUILD['big'], mix=1.05, wide=1.13, heads=7.6, arm=1.05, legs=1.03), deck='Myth', role='small', attribute='LIGHT', type='Warrior', level=4,
           atk=1700, defense=1700, accent='#ffe08a', range='melee', reach=3.4,
-          lore='The temple has been empty for a thousand years, and nobody has thought to tell him. '
-               'Those who come to pray find the door open; those who come to steal find the lion awake.')
+          lore='The temple gave him a shield and asked whether he wanted a spear as well. '
+               'He looked at the door, which was exactly as wide as the shield, and said that it would not be needed.')
 m.budget = 120000
 U = m.U
 A0, A1, A2, A3 = '#94651a', '#dfaa34', '#f8cf5c', '#fff0b8'               # gold, dark to light
