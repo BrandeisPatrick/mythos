@@ -11,25 +11,25 @@
   "accent": "#8fdcff",
   "range": "melee",
   "reach": 4.2,
-  "lore": "Four legs for the road, three for the ice between the worlds. Nobody has ever found out what the eighth is for, though everyone who asked was standing behind it.",
+  "lore": "Eight winds blow over the ice, and each of them has tried to overtake him. Seven have given up. The eighth is still behind him; people in the valley call it winter.",
   "model": "attefax.glb",
   "art": "attefax_art.png",
-  "tris": 32977,
-  "bones": 63,
+  "tris": 30738,
+  "bones": 52,
   "size": [
-    1.26,
-    3.76,
-    2.61
+    1.12,
+    4.03,
+    2.81
   ],
   "min": [
-    -0.5,
-    -1.75,
+    -0.63,
+    -1.76,
     -0.0
   ],
   "max": [
-    0.76,
-    2.01,
-    2.61
+    0.49,
+    2.27,
+    2.81
   ],
   "clips": {
     "idle": {
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.4,
+      "seconds": 2.8,
       "loop": false
     }
   },

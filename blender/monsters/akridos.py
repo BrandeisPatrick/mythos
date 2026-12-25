@@ -30,7 +30,7 @@ def saddle(t):
 
 
 m.add(sd.use('bone').surface('smooth').brush(saddle).move(0, -.32, 1.0), 'body')
-m.helm((0, -.74, 1.04), .72, 'head', w=.86, ml=.84, drop=.62, horn=1.15, rise=.62, jaws=0, crest=.26, gem=.95, feel=1.15, eye='#ffe9a0')
+m.helm((0, -.74, 1.04), .72, 'head', w=.98, ml=.62, drop=.52, horn=1.15, rise=.62, tips=[(.82, .10, .12), (.74, -.34, -.10)], jaws=.55, spread_=.7, crest=.26, gem=1.05, feel=1.15, eye='#ffe9a0')
 for o_, d_, n_, L_, W_, b_ in (((.10, -.46, 1.28), (.62, .72, .42), (.1, -.4, 1), .74, .50, 26), ((.20, -.44, 1.12), (.95, .60, .05), (.6, -.3, .8), .60, .42, 26)):
     plate_(m, o_, d_, n_, L_, W_, 'body', bend=b_, curl=22, mirror=True, thick=.032, stone_=REDS if L_ > .7 else None)
 for k, q in (('a', [(.17, -.42, .84), (.60, -.84, 1.02), (.86, -1.18, .46), (.98, -1.34, .0)]), ('b', [(.18, -.10, .80), (.72, .0, .98), (1.00, .06, .42), (1.12, .08, .0)])):
@@ -52,7 +52,7 @@ def spring(t):
     gold(t, t.soft(z - L[0] - L[1] * .55))
 
 
-m.leg('h', H, (.085, .060, .040, .016), art=spring, sides=18)
+m.leg('h', H, (.120, .066, .044, .012), art=spring, spur=0, sides=18)
 g = m.parts[-1]
 for g in m.parts[-2:]:                                                       # swell the thigh
     s = g.p0[:, 2]; c = np.exp(-((s - .36) / .20) ** 2)
@@ -127,4 +127,4 @@ show(fx, 'fx_wave1', (20, .5, to((0, .2, .02))), (25, 1.6, to((0, .2, .02))), (3
 m.clip('summon', SUM, merged({0: DROP, 10: {**DROP, 'body': dict(loc=(0, .25, 1.1), rot=(-8, 0, 0)), **fanned(-14)}, 21: LOWD, 32: PROUD, 45: PROUD, 54: both('fan1', 0, 0, 0, scale=.05)}, fx), wave=[sway], ik={k + d: {0: 0, 14: 0, 20: 1} for k in 'abh' for d in ('.L', '.R')})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=21, yaw=42, pitch=-6, zoom=1.08), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='attack', frame=21, yaw=42, pitch=-10, zoom=1.20), ao=0 if '--draft' in sys.argv else .5)

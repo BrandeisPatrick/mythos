@@ -287,3 +287,49 @@ class Magnet(Monster):
         """defend: the parts close ranks, a calm sphere of field lines round them."""
         c = add_pose(s.burst(pull, ring=1.), extra or {})
         s.play('defend', L, {9: c, 18: c, 42: c}, fxk={'shield': {4: 0, 11: 1.03, 15: 1., 28: 1.015, 41: 1., 48: 0}}, guard=(9, 43), **kw)
+
+
+# ================================================================ whole machines (after the owner's word: one thing, completely, no loose parts, no face)
+STEEL = [(-1, '#070b14'), (-.4, '#0f1828'), (.1, '#1b2b44'), (.55, '#33507a'), (1, '#5d82ad')]
+IVORY = [(-1, '#7d8aa3'), (-.3, '#b4bfd0'), (.3, '#dfe4ea'), (1, '#f6f5ef')]
+
+
+class Whole(Magnet):
+    """A machine whose parts hold together. g.w = ('mix', names, weights) skins a form by hand: weights is an array for each bone."""
+
+    def _weights(s, g):
+        if g.w[0] == 'mix':
+            return {n: np.asarray(w, float) for n, w in zip(g.w[1], g.w[2])}
+        return super()._weights(g)
+
+    def mix(s, g, art=None, **w):
+        """w: bone (a dot written as __) -> weight of every point; they are made to add up to one."""
+        if art:
+            g.brush(art)
+        W = np.array([np.broadcast_to(v, len(g.v)) for v in w.values()], float)
+        g.w = ('mix', [n.replace('__', '.') for n in w], list(W / np.maximum(W.sum(0), 1e-9)))
+        return s.add(g)
+
+
+def steel(t, ramp=STEEL, lit=1.):
+    """Dark steel: painted light from above, a cool band on the shoulder, a thin light edge on the shaded side."""
+    n = t.n[:, 2]
+    t.paint(t.ramp(n, ramp))
+    t.shade(.45, t.hollow, '#0a1c4a')
+    t.light(.16 * lit, smoothstep(n, .30, .42) * (1 - smoothstep(n, .5, .74)), '#a9d8ff')
+    t.light(.10 * lit, smoothstep(-n, .35, .6) * (1 - smoothstep(-n, .7, .95)), '#5fb4ff')
+
+
+def groove(t, d, w=.013, light=False, on=1.):
+    """A panel joint along d = 0: dark and sunken, with a lighter lower lip; light=True lays a line of light in it."""
+    m = t.soft(w - np.abs(d)) * on
+    t.paint('#050912', m * .9).raise_(-.006, m)
+    t.light(.25, t.soft(w * .5 - np.abs(d - w * 1.6)) * on, '#a9d8ff')
+    if light:
+        t.paint(CYAN, t.soft(w * .5 - np.abs(d)) * on)
+
+
+def bolts(t, a, b, r=.018, on=1.):
+    """One round bolt at a = b = 0 (arrays may repeat)."""
+    q = np.hypot(a, b)
+    t.paint('#7f9cc0', t.soft(r - q) * on).raise_(.004, t.soft(r - q, .004) * on).paint('#0a1220', t.soft(.004 - np.abs(q - r)) * on)

@@ -34,8 +34,7 @@ m.spine(way, 24, 0, L - .02)
 m.along(sweep(way, rad, -.05, L, 130, 22, tail=.04).brush(skin(rad, L, turns=0, phase=PI, half=1.2, every=0.25, around=6)))
 P, F = way.at(0.)
 F0 = np.array(F)
-m.put_head(P, F, 'body', K, wears='saddle')
-seam(m, way, rad, L, 0, PI, 1.2, .35)
+m.put_head(P, F, 'body', K, crest='saddle', flat=True)
 blade(m, way, L - .08, .72)
 
 for sx, e in ((1, '.L'), (-1, '.R')):
@@ -87,7 +86,7 @@ two.w = ('given', names, np.stack([W[n] for n in names], 1))
 two.fx = False
 m.add(two)
 
-m.stance({'jaw': (0, 0, 0)})
+m.stance({'jaw': (8, 0, 0)})
 AT = m.spines['s'][1]
 
 
@@ -112,7 +111,7 @@ def idle(f, L_=72):
     x = f / L_
     k = pose(x, .05 * math.sin(TAU * x))
     k['body'] = dict(loc=(0, 0, .07 * math.sin(TAU * x + .9)), rot=(1.5 * math.sin(TAU * x), 0, 0))
-    k['jaw'] = (.8 - .8 * math.cos(TAU * x), 0, 0)
+    k['jaw'] = (2 - 2 * math.cos(TAU * x), 0, 0)
     for i in range(4):
         k |= both(f'wing{i + 1}', 0, (5 + 2.2 * i) * math.sin(TAU * x - .55 * i), 0)
     return k | both('ear', 0, 0, 5 * math.sin(TAU * x)) | {'blade': (12 * math.sin(TAU * x - 2), 0, 0)}

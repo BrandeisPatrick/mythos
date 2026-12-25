@@ -13,32 +13,32 @@
   "defense": 1700,
   "model": "cinderin.glb",
   "art": "cinderin_art.png",
-  "tris": 48444,
-  "bones": 66,
+  "tris": 43375,
+  "bones": 102,
   "size": [
-    1.32,
-    2.07,
-    2.43
+    1.41,
+    1.4,
+    2.92
   ],
   "min": [
-    -0.83,
-    -0.98,
+    -0.78,
+    -0.64,
     -0.01
   ],
   "max": [
-    0.49,
-    1.09,
-    2.42
+    0.63,
+    0.76,
+    2.91
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.533,
       "loop": false,
-      "hit": 1.3
+      "hit": 1.367
     },
     "defend": {
       "seconds": 2.0,
@@ -49,7 +49,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.833,
+      "seconds": 2.667,
       "loop": false
     },
     "defeat": {

@@ -9,8 +9,10 @@ on three bones a side (arm, forearm, hand); only the outermost finger feathers a
 
 **Sign of the family.** One white band across the wing coverts with three blue bars in it, on the upper side of both wings, seen with the wing open and folded.
 
-**Its own sky.** Seen from the table, a bird carries its own sky on wings or back: Tytonelle the night with full moon and crescent, Rondivane driven clouds, Balaenor morning mist: a white back between dark quills, Casquarion the red evening on its last
-plumes, Pavorion stars between the eyes on the back of the wheel, Kondorath the thunderstorm. Alcyrix and Sagittane stay plain, as approved.
+**Its own sky.** Seen from the table, a bird carries its own sky on wings or back: Tytonelle the night with full moon and crescent, Rondivane driven clouds, Balaenor morning mist: a white back between dark quills, Pavorion stars between the eyes on the back of the wheel, Kondorath the thunderstorm. Alcyrix and Sagittane stay plain, as approved.
+
+**Two looks in one kit.** The plain look is the default (`feet`, `coat`, `tiles` as they were); armour (`shell`, `core`, `slit`, `spike`, `outfit`) and long talons (`feet(talon=True)`) are options, worn by Kondorath and
+Pavorion only. Casquarion is the real animal: near-black blue plumes in three hanging tiers (`drape`), no armour, reared on one leg to strike.
 
 **Stance.** Nobody stands at attention: weight on one foot, neck and beak towards the rival, one wing higher than the other. Sagittane runs, body level and neck stretched. Alcyrix keeps its folded wings.
 
@@ -28,7 +30,7 @@ ground, drops of water, single feathers.
 | small | `rondivane` | Barn swallow | sickle wings, forked streamers | fork tail with white windows, red throat with dark collar, sickle wings | russet `#c8482c` | 4 | fast flyer, melee |
 | medium | `sagittane` | Secretary bird | stilts, crest of quills, long middle tail | crest, dark thighs, bare orange face | flame orange `#ff7a2a` | 6 | stamping kick, melee |
 | medium | `balaenor` | Shoebill | huge clog of a beak on a hunched body | beak with hook, small tuft, broad grey wings | pale straw `#e9c98a` | 5 | heavy guard, high DEF |
-| medium | `casquarion` | Southern cassowary | casque, dome of hanging plumes, no real wings | casque, blue neck with red wattles, dagger claw | wattle red `#d8323c` | 5 | kicker, melee |
+| medium | `casquarion` | Southern cassowary | casque, dome of hanging plumes, no real wings | casque, long hanging coat, dagger claw on three toes | wattle red `#c42a34` | 5 | kicker, melee |
 | boss | `pavorion` | Indian peafowl | wheel of eyes | full fan, crest of little fans, scaled back | gold green `#c9b43a` | 7 | eyes of the fan, ranged |
 | boss | `kondorath` | Andean condor | wings wider than the board, bare head in a white ruff | seven finger feathers, white ruff, comb | comb red `#c8424a` | 8 | storm of its wings, ranged |
 
