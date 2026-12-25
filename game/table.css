@@ -111,6 +111,7 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 #hand button{flex:none;pointer-events:auto;align-self:flex-end}#hand .card{--w:clamp(48px,calc((100vw - 540px - var(--sl) - var(--sr))/var(--n,5) - 8px),96px);transition:transform .15s,box-shadow .15s}
 @media(hover:hover){#hand button:hover .card{transform:translateY(-6px)}}#hand [aria-pressed=true] .card{transform:translateY(-10px);box-shadow:0 0 0 3px #fff,0 12px 26px rgb(20 26 52/.45)}
 #hand button{position:relative;transition:transform .2s,opacity .15s}#hand .no .card{filter:brightness(.84) saturate(.5)}
+#hand .give .card{box-shadow:0 0 0 2.5px #ffffffd9,0 8px 20px rgb(20 26 52/.4)}#hand .give[aria-pressed=true] .card{box-shadow:0 0 0 4px #f08a24,0 12px 26px rgb(20 26 52/.45)}/* one of these is given or put away */
 #hand button::after{content:"";position:absolute;inset:0 -4px}#hand .held{opacity:.25}#hand button{touch-action:none}#hand.long button{touch-action:pan-x}
 .flames{display:flex;align-items:center;height:34px;padding:0 14px;border-radius:17px;background:var(--pale);color:var(--ink);font-weight:700;font-size:17px;line-height:1;white-space:nowrap;font-variant-numeric:lining-nums;box-shadow:0 0 0 1px #fff,0 6px 20px rgb(20 26 52/.38)}
 
@@ -175,6 +176,7 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 #banner{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;z-index:4}
 #banner>*{animation:in .3s}#banner .card{--w:min(210px,46dvh);box-shadow:0 24px 70px rgb(20 26 52/.5)}
 .who{--h:min(190px,38dvh);position:relative;width:var(--h);height:var(--h);border-radius:50%;box-shadow:0 0 0 7px #ffffffd9,0 0 0 12px var(--f),0 20px 60px rgb(20 26 52/.5);animation:above .75s both cubic-bezier(.2,.9,.3,1)!important}.who.us{animation-name:below!important}.who .face{inset:0;box-shadow:none}
+.asked #banner .card{--w:min(128px,26dvh)}/* the card you may answer, small enough to leave the table in sight *//* stopped: struck through, and it goes dark */#banner .cut{position:relative;animation:in .3s,out_ .55s .45s forwards}#banner .cut::before{content:"";position:absolute;inset:-6% -14%;z-index:9;background:linear-gradient(115deg,#0000 49%,#fff 49.4% 50.6%,#0000 51%);filter:drop-shadow(0 0 8px #ff5a6a);animation:slash .28s .12s cubic-bezier(.2,.8,.3,1) backwards}@keyframes slash{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes out_{to{filter:grayscale(1) brightness(.45);opacity:.25}}
 #banner .style{display:flex;align-items:center;gap:12px;padding:10px 24px 10px 12px;border-radius:44px;font-size:30px;max-width:94vw}#banner .style i{flex:none;width:62px;height:62px;background:center/contain no-repeat}
 .away #banner::after{content:"Waiting for your friend";padding:10px 22px 12px;border-radius:24px;background:var(--pale);box-shadow:var(--air);font-weight:700;font-size:19px}
 
