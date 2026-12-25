@@ -195,8 +195,8 @@ def flag(t):
     t.paint(CHALK, t.soft(e, .005)).paint(INK, t.band(e, -.012, .024, .004))
     f = .5 + .5 * np.sin(x / 1.22 * 5.2 + 2.2)
     t.shade(.28, f, DUSK)
-    for s_ in (1, -1):
-        number(t, '8', (.62 * s_, -.02), .60, 'front' if s_ > 0 else 'back', on=(x if s_ > 0 else -x, t.y, z))
+    r = np.hypot(x - .62, z + .02)  # a mark without a number: both ears are seen side by side, and two equal numbers read as one
+    t.paint(INK, t.band(r, .235, .075, .005)).paint(INK, t.soft(.10 - r, .005))
 
 
 g = cloth_(er, flag)
