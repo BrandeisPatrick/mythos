@@ -142,7 +142,33 @@ async function raise(card) {
   const dark = shade(u); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) lines.push(ink(o, u)); }
   body.scale.setScalar(k); root.add(body);
   const mixer = new THREE.AnimationMixer(body), clips = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
-  return { root, mixer, clips, card, lines, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k };
+  const m = { root, mixer, clips, card, lines, k, u, glow, rank: role(card), tall: card.size[2] * k, wide: Math.max(card.size[0], card.size[1]) * k, bend: null };
+  if (card.range !== 'melee') bendable(m, parts, gltf.limbs ??= limbs(gltf.scene)); return m;
+}
+// Whoever shoots stays where he is: his clip lands its blow six metres of the model ahead, here everything it sends out is drawn in along the line of fire,
+// so that it ends at the enemy. m.bend = { dir, keep, ratio }: what lies further ahead than `keep` metres comes nearer by `ratio`.
+// Which bones belong together: 0 the body, 1 an effect of its own (with the box of what hangs on it), 2 something else that flies, a falcon or a fist.
+function limbs(scene) {
+  let all = null; scene.traverse((o) => { if (o.isSkinnedMesh) (all ??= []).push(o); }); if (!all) return null;
+  const { bones } = all[0].skeleton, boxes = bones.map(() => new THREE.Box3()), v = V();
+  for (const o of all) { const at = o.geometry.attributes.position, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; for (let i = 0; i < at.count; i++) { let k = 0; for (let j = 1; j < 4; j++) if (sw.getComponent(i, j) > sw.getComponent(i, k)) k = j; boxes[si.getComponent(i, k)].expandByPoint(v.fromBufferAttribute(at, i)); } }
+  const top = bones.map((b) => { let x = b; while (x.parent?.isBone) x = x.parent; return bones.indexOf(x); }), root = bones.findIndex((b) => b.name === 'root'), body = Math.max(0, bones.findIndex((b) => b.parent === bones[root]));
+  return { bones: bones.map((b, i) => ({ kind: /^fx/.test(b.name) ? 1 : top[i] === root ? 0 : 2, by: top[i] === root ? body : top[i] })), boxes };
+}
+function bendable(m, parts, limb) {
+  const c = V(), h = V();
+  for (const s of new Set(parts.filter((o) => o.isSkinnedMesh).map((o) => o.skeleton))) s.update = function () {
+    THREE.Skeleton.prototype.update.call(this); const b = m.bend; if (!b || !limb) return;
+    const { dir, keep, ratio } = b, less = ratio - 1, o = m.root.position.dot(dir), M = this.boneMatrices, ahead = (q) => q.dot(dir) - o - keep;
+    for (let i = 0; i < this.bones.length; i++) {
+      const l = limb.bones[i], k = i * 16;
+      if (l.kind === 1) {
+        const box = limb.boxes[i]; if (box.isEmpty()) continue; box.getCenter(c); const e = M, x = e[k] * c.x + e[k + 4] * c.y + e[k + 8] * c.z + e[k + 12], y = e[k + 1] * c.x + e[k + 5] * c.y + e[k + 9] * c.z + e[k + 13], z = e[k + 2] * c.x + e[k + 6] * c.y + e[k + 10] * c.z + e[k + 14];
+        if (ahead(h.set(x, y, z)) <= 0) continue; // the whole piece is drawn in, a ray becomes shorter
+        for (let j = 0; j < 16; j += 4) { const w = less * (M[k + j] * dir.x + M[k + j + 1] * dir.y + M[k + j + 2] * dir.z - (j === 12 ? o + keep : 0)); M[k + j] += w * dir.x; M[k + j + 1] += w * dir.y; M[k + j + 2] += w * dir.z; }
+      } else { const w = less * Math.max(0, ahead(h.setFromMatrixPosition(this.bones[l.by].matrixWorld))); if (w) { M[k + 12] += w * dir.x; M[k + 13] += w * dir.y; M[k + 14] += w * dir.z; } }
+    }
+  };
 }
 function play(m, name, fade = 0.15) {
   const a = m.clips[name]; if (!a) return 0;
@@ -595,7 +621,7 @@ export function createWorld(canvas) {
     const end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize();
     // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
     const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = end.distanceTo(A.at);
-    const reach = melee ? Math.min(Math.max((m.card.reach ?? 3.2) * k + shield * 0.55, L ? (L.body + L.deep * 0.3) * k + shield * 0.8 : 0), far) : 6 * k, stand = end.clone().addScaledVector(dir, -reach), face = Math.atan2(dir.x, dir.z);
+    const reach = melee ? Math.min(Math.max((m.card.reach ?? 3.2) * k + shield * 0.55, L ? (L.body + L.deep * 0.3) * k + shield * 0.8 : 0), far) : Math.min(6 * k + shield * 0.5, far), stand = end.clone().addScaledVector(dir, -reach), face = Math.atan2(dir.x, dir.z);
     const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0;
     if (close && !calm) {
       const tall = W < H, two = [block(m, stand), t ? block(t) : [end, end.clone().setY(2)]], pts = [...box(m, stand), stand.clone().setY(m.tall * (melee ? 1.45 : 1.15)), ...box(m, A.at.clone().lerp(stand, melee ? (tall ? 0.45 : 0.12) : 0.3)), ...(t ? box(t) : two[1])], side = flank && mode === 'close' ? flank : A.at.x + end.x > 0 ? -1 : 1; flank = side;
@@ -605,6 +631,7 @@ export function createWorld(canvas) {
       mode = 'close'; lit = [stand, end]; clear([A, B], c, two, [block(m)]); go(c, 3.4); await pause(0.35); if (left()) return;
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
+    if (!melee && 6 * k > reach - shield * 0.5 + 0.05) m.bend = { dir, keep: 0.9 * k, ratio: Math.max(0.2, (reach - shield * 0.5 - 0.9 * k) / (5.1 * k)) };
     const goal = end.clone().addScaledVector(dir, t ? -Math.max(t.wide * 0.18, shield * 0.6) : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
     // The defend move plays on every attack, whatever the position.
     if (def) { t.turn = Math.atan2(-dir.x, -dir.z); after(late / speed, () => play(t, 'defend', 0.12)); }
@@ -626,7 +653,7 @@ export function createWorld(canvas) {
     if (lost && B) { field[b[0]][b[1]] = null; leave(B); onFall?.('b'); }
     if (fall.includes('a')) { field[a[0]][a[1]] = null; leave(A); onFall?.('a'); }
     else {
-      after(Math.max(info.seconds / speed - hit - 0.5, 0.1), () => { if (A.gone) return; const s = m.root.position.clone(); play(m, 'idle', 0.45); m.turn = m.face; tween(0.45, (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(s, A.at, e).setY(Math.sin(x * Math.PI) * 0.3); }).then(() => { m.mixer.timeScale = 1; }); });
+      after(Math.max(info.seconds / speed - hit - 0.5, 0.1), () => { if (A.gone) return; m.bend = null; const s = m.root.position.clone(); play(m, 'idle', 0.45); m.turn = m.face; tween(0.45, (x) => { const e = x * x * (3 - 2 * x); m.root.position.lerpVectors(s, A.at, e).setY(Math.sin(x * Math.PI) * 0.3); }).then(() => { m.mixer.timeScale = 1; }); });
     }
     if (t && !lost) after(Math.max(((G?.seconds ?? 1) - (G ? (G.guard[0] + G.guard[1]) / 2 : 0)) / speed - 0.3, 0.2), () => { if (B.gone) return; t.mixer.timeScale = 1; play(t, 'idle', 0.45); t.turn = t.face; t.root.position.copy(B.at); });
     await pause(close ? (lost ? 0.85 : 0.6) : 0.25); if (left()) return;
