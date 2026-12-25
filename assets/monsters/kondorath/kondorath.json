@@ -12,26 +12,26 @@
   "lore": "It has not moved its wings since the last mountain rose. When it does, the valley below writes down the date.",
   "model": "kondorath.glb",
   "art": "kondorath_art.png",
-  "tris": 52244,
-  "bones": 31,
+  "tris": 53714,
+  "bones": 33,
   "size": [
-    6.2,
-    4.02,
-    2.92
+    5.89,
+    3.35,
+    4.33
   ],
   "min": [
-    -3.18,
-    -2.18,
-    -0.01
+    -3.3,
+    -1.62,
+    0.51
   ],
   "max": [
-    3.02,
-    1.84,
-    2.91
+    2.59,
+    1.73,
+    4.84
   ],
   "clips": {
     "idle": {
-      "seconds": 3.667,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {

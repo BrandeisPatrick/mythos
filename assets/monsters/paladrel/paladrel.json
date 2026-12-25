@@ -1,34 +1,34 @@
 {
   "slug": "paladrel",
-  "name": "Paladrel, Knight of Four Strings",
+  "name": "Paladrel, Blade of the Broken Cross",
   "deck": "Puppet",
   "attribute": "LIGHT",
   "type": "Warrior",
   "level": 4,
-  "atk": 1800,
+  "atk": 1900,
   "defense": 1300,
   "range": "melee",
   "reach": 3.3,
   "accent": "#ffd98a",
-  "lore": "Every night it wins the same battle on the same small stage. When the hall is empty it goes on, because nobody told it that the play is over.",
+  "lore": "Every night it won the same battle on the same small stage. One night it looked up, followed the strings to the hand that held them, and cut.",
   "model": "paladrel.glb",
   "art": "paladrel_art.png",
-  "tris": 31184,
-  "bones": 27,
+  "tris": 35806,
+  "bones": 45,
   "size": [
-    1.33,
-    1.23,
-    1.84
+    2.42,
+    1.88,
+    2.04
   ],
   "min": [
-    -0.73,
-    -0.67,
-    0.06
+    -1.38,
+    -0.82,
+    0.0
   ],
   "max": [
-    0.6,
-    0.56,
-    1.9
+    1.04,
+    1.05,
+    2.04
   ],
   "clips": {
     "idle": {
@@ -36,16 +36,16 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.533,
+      "seconds": 2.333,
       "loop": false,
-      "hit": 0.867
+      "hit": 0.833
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
         0.5,
-        1.467
+        1.433
       ]
     },
     "summon": {
@@ -53,11 +53,11 @@
       "loop": false
     },
     "hit": {
-      "seconds": 1.333,
+      "seconds": 1.267,
       "loop": false
     },
     "defeat": {
-      "seconds": 2.8,
+      "seconds": 2.667,
       "loop": false
     }
   },

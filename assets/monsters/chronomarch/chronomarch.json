@@ -14,22 +14,22 @@
   "lore": "The dancer knew the hour of every war, and the engine had arrived at all of them too late. Now there is one march, and it begins when he has finished counting.",
   "model": "chronomarch.glb",
   "art": "chronomarch_art.png",
-  "tris": 40990,
+  "tris": 44240,
   "bones": 32,
   "size": [
-    3.88,
+    3.47,
     3.43,
-    3.14
+    3.78
   ],
   "min": [
-    -1.94,
-    -1.77,
-    -0.04
+    -1.76,
+    -1.72,
+    -0.05
   ],
   "max": [
-    1.94,
-    1.66,
-    3.1
+    1.71,
+    1.71,
+    3.73
   ],
   "clips": {
     "idle": {

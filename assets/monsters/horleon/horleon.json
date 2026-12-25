@@ -14,22 +14,22 @@
   "lore": "He sat above the fire for two hundred years and watched the family leave the room one by one. When the last chair was empty he stretched, and stepped down.",
   "model": "horleon.glb",
   "art": "horleon_art.png",
-  "tris": 39766,
-  "bones": 40,
+  "tris": 43978,
+  "bones": 34,
   "size": [
-    2.22,
-    3.24,
-    2.49
+    2.92,
+    3.89,
+    2.85
   ],
   "min": [
-    -1.11,
-    -1.66,
-    0.0
+    -1.37,
+    -1.96,
+    0.01
   ],
   "max": [
-    1.11,
-    1.59,
-    2.49
+    1.55,
+    1.93,
+    2.86
   ],
   "clips": {
     "idle": {
