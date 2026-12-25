@@ -1,3 +1,3 @@
-// What the player reads. The rules count in hundreds (an attack of 2900, a life of 8000); on the screen the two zeros are gone: 29 and 80.
-export const pt = (n) => (Math.abs(n) >= 100 ? Math.round(n / 100) : n);
-export const plain = (text) => text.replace(/\b(\d+)00\b/g, '$1').replace(/\bATK\b/g, 'attack').replace(/\bDEF\b/g, 'defence'); // and nothing is shortened
+// What the player reads: attack, defence and life in hundreds, as the rules count them (an attack of 2900, a life of 8000).
+export const pt = (n) => Math.round(n);
+export const plain = (text) => text.replace(/\bATK\b/g, 'attack').replace(/\bDEF\b/g, 'defence'); // nothing is shortened
