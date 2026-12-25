@@ -675,7 +675,9 @@ async function fetching() {
   const l = coming(), { first, all } = world.preload(l.map((x) => d.cards[x]), true); sought = l.join() || '-';
   await first; if (here()) sound.load(); await all; if (here() && d.winner === null) sound.music(names[ME]);
 }
+const back_ = () => { try { localStorage.removeItem(LEFT_); } catch {} };
 function open(greet) {
+  try { localStorage.removeItem(LEFT_); } catch {}
   unstand(); if (begun) window.load?.out();
   $('side').before($('info')); held.clear(); look = null; $('pile').hidden = $('log').hidden = true; tense(); document.body.classList.remove('choosing'); dye(document.body, names[ME]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
@@ -689,7 +691,9 @@ const settled = () => { $('tilt').hidden = true; const f = level; level = null; 
 phone.addEventListener('change', () => { if (!phone.matches && level) settled(); });
 $('upright').onclick = settled;
 $('wide').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { $('wide').hidden = true; } };
-$('quit').onclick = () => { $('setup').hidden = true; $('sure').querySelector('p').textContent = pal ? 'The duel ends for your friend as well.' : 'You go back to the decks.'; $('sure').hidden = false; $('stay').focus({ preventScroll: true }); };
+// A duel against the computer waits on the start page until you come back: nothing is lost, so nobody is asked. A friend is not left without a question.
+const doubt = () => { $('setup').hidden = true; $('sure').querySelector('p').textContent = pal ? 'The duel ends for your friend as well.' : 'It waits for you on the start page.'; $('sure').hidden = false; $('stay').focus({ preventScroll: true }); };
+$('quit').onclick = () => { if (pal) return doubt(); $('setup').hidden = true; $('go').onclick(); };
 $('stay').onclick = () => { $('sure').hidden = true; };
 // "Back" on a phone closes what is open, then asks before it leaves a duel. It never throws anyone out of the game in the middle of a turn.
 const guard = () => { if (history.state !== 'duel') history.pushState('duel', ''); };
@@ -697,11 +701,11 @@ addEventListener('popstate', () => {
   if (invited()) return; if (document.body.classList.contains('choosing') || !d) return; if (!$('over').hidden) return choose(); guard();
   const l = ['sure', 'setup', 'help', 'pile'].map($).filter((e) => !e.hidden); if (l.length) l[0].hidden = true; else if (!unlog()) $('quit').onclick();
 });
-$('go').onclick = () => { if (!pal) forget(); choose(); };
+$('go').onclick = () => { if (!pal) { if (!busy && d?.winner === null) save(); try { localStorage[LEFT_] = 1; } catch {} } choose(); };
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sure').hidden) $('sure').hidden = true; });
 function choose() {
   game++; door++; sought = ''; chance = null; ahead = []; was = [[], []]; $('banner').replaceChildren(); $('harm').textContent = ''; plate(0, null); plate(1, null); level = null; look = null; $('tilt').hidden = $('sure').hidden = $('pile').hidden = $('meet').hidden = $('setup').hidden = $('help').hidden = $('log').hidden = true; document.body.classList.remove('fight'); link?.close(); link = null; document.body.classList.remove('away');
-  sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; $('tour').hidden = $('choice').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
+  sound.music('home'); sound.tension(false); document.body.classList.add('choosing'); saved = stored(); rivalry = saved?.names[1] ?? null; if (saved) chosen = saved.names[0]; $('tour').hidden = $('choice').hidden = true; $('table').inert = true; $('over').hidden = $('room').hidden = true;
   $('decks').replaceChildren(...Object.keys(decks).map((name) => {
     const b = el('button'); b.dataset.deck = name; b.append(face_(name, b), el('b', 'off', titleOf(name))); b.title = titleOf(name); b.onclick = () => take(name);
     return b;
@@ -746,7 +750,7 @@ function take(name, first) {
   chosen = name; try { localStorage['mythos-deck'] = name; } catch {}
   const l = $('decks'); for (const b of l.children) b.setAttribute('aria-pressed', b.dataset.deck === name);
   dye($('start'), name); dye(document.body, name); $('decks').style.setProperty('--mine', DECK[name][1]); fill(name);
-  $('ask').textContent = titleOf(name); $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) rivalry = saved = null; label();
+  $('ask').textContent = titleOf(name); $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) { const o = stored(); saved = o?.names[0] === name ? o : null; rivalry = saved?.names[1] ?? null; } label();
   const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
   ground(name); pose(); hue(name);
 }
@@ -858,7 +862,7 @@ $('leave').onclick = () => { door++; asked = ''; used(); link?.close(); link = n
 // An invitation is a code in the address. It stays there until it is used, so that a reload does not lose it, and then goes: the duel after it is another one.
 const invitation = () => /^#room-([a-z0-9]{5})$/i.exec(location.hash)?.[1].toUpperCase() ?? '';
 const used = () => { if (invitation()) history.replaceState(history.state, '', location.pathname + location.search); };
-const leaveFor = (code) => { $('quit').onclick(); asked = code; }; // a friend is waiting: that is asked first
+const leaveFor = (code) => { doubt(); asked = code; }; // a friend is waiting: that is asked first
 function invited() { // the link was opened in a page that is already here
   const c = invitation(); if (!c || !Object.keys(decks).length) return false; const home = document.body.classList.contains('choosing');
   if (link && c === link.code) { used(); return true; } // one is in there already
@@ -963,7 +967,7 @@ function fit() {
 addEventListener('resize', () => { if (document.body.classList.contains('choosing')) { world.resize(); pose(); } else if (d) fit(); });
 
 // An unfinished duel against the computer survives a reload. Kept twice: in this tab, so that another one cannot take it away, and for the next visit, where the last one to move counts.
-const KEEP = ['ask', 'chain', 'side', 'turn', 'player', 'phase', 'winner', 'ids', 'studied', 'rolls'], SAVE = 'mythos-duel-6', tab = Math.random().toString(36).slice(2), places = [() => sessionStorage, () => localStorage];
+const KEEP = ['ask', 'chain', 'side', 'turn', 'player', 'phase', 'winner', 'ids', 'studied', 'rolls'], SAVE = 'mythos-duel-6', LEFT_ = 'mythos-left', tab = Math.random().toString(36).slice(2), places = [() => sessionStorage, () => localStorage];
 const peek = (at) => { try { return JSON.parse(at()[SAVE]); } catch { return null; } };
 const forget = () => { for (const at of places) if (peek(at)?.by === tab) try { at().removeItem(SAVE); } catch {} };
 function save() {
@@ -971,6 +975,7 @@ function save() {
   const t = JSON.stringify({ by: tab, names, arena, seed: d.seed, log: log.rows, slugs: Object.keys(d.cards), ...Object.fromEntries(KEEP.map((k) => [k, d[k]])) }); for (const at of places) try { at()[SAVE] = t; } catch {}
 }
 const fits = (o) => { try { return o.names.every((n) => decks[n]) && o.side.every((p) => p.life > 0 && p.field.length === RULES.zones && p.back.length === RULES.zones) && o.side.every((p) => [...p.deck, ...p.hand, ...p.field, ...p.grave, ...(p.extra ?? [])].every((c) => !c?.slug || cards.some((q) => q.slug === c.slug))); } catch { return false; } };
+const gone_home = () => { try { return !!localStorage[LEFT_]; } catch { return false; } }; // the duel was left on purpose: the start page offers it
 let saved = null; const stored = () => places.map(peek).find(fits) ?? null; // saved: the duel the start page offers to go on with
 function restore() {
   const o = stored(); if (!o) return false;
@@ -984,7 +989,7 @@ const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No l
 cards = (await res.json()).filter((c) => c.web); number(cards); world.known(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra && c.role !== 'token' && c.role !== 'form'); fused[n] = l.filter((c) => c.extra); } }
 window.load?.watch(() => world.progress);
-if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (!restore()) choose(); }
+if (!(await resume())) { asked = invitation(); if (asked) choose(); else if (gone_home() || !restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
 if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
 begun = true; online().catch(() => {}); // here already when somebody taps: a phone opens its sharing sheet only within the touch
