@@ -1,6 +1,6 @@
 {
   "slug": "volleira",
-  "name": "Volleira, Spike Ace",
+  "name": "Volleira, Queen of the Long Rally",
   "deck": "Sports",
   "role": "small",
   "attribute": "WIND",
@@ -10,7 +10,7 @@
   "defense": 1200,
   "accent": "#ffb14a",
   "range": "ranged",
-  "lore": "She leaves the floor before the ball is thrown, and those who watch forget to count how long she stays. What falls out of the light above her has scorched the ground of every court she ever led a team across.",
+  "lore": "Her longest rally began in spring and outlasted two opponents and the umpire. Somewhere in autumn the ball caught fire, and she found that it flew better.",
   "model": "volleira.glb",
   "art": "volleira_art.png",
   "tris": 108302,

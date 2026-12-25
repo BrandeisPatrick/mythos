@@ -1,5 +1,6 @@
 // Makes the light version of each model that the web pages load: <slug>_web.glb
 //   node tools/web.mjs [slug ...]     no names = every monster whose model is newer than its light version
+//   node tools/web.mjs far            writes the far body (see far) into every finished file that has none, and changes nothing else in it
 import fs from 'node:fs';
 import path from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -28,22 +29,53 @@ function poses(doc) { // for each moment: skin -> matrices of its joints
   }
   return out;
 }
-// Thins one part to a share of its triangles, judged at rest and in every pose.
-function thin(p, skin, moments, ratio, error) {
+// Thins one part to a share of its triangles, judged at rest and in every pose. colors: how much the painted colours count.
+function thinned(p, skin, moments, ratio, error, colors = 0) {
   const pos = p.getAttribute('POSITION'), nor = p.getAttribute('NORMAL'), n = pos.getCount(), P = new Float32Array(n * 3), v = [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   for (let i = 0; i < n; i++) { pos.getElement(i, v); for (let q = 0; q < 3; q++) { P[i * 3 + q] = v[q]; lo[q] = Math.min(lo[q], v[q]); hi[q] = Math.max(hi[q], v[q]); } }
-  const size = Math.max(...hi.map((x, q) => x - lo[q])), sets = [0, 1].filter((s) => skin && p.getAttribute(`JOINTS_${s}`)), use = sets.length ? moments : [], w = use.length * 3 + 3, A = new Float32Array(n * w), j = [], g = [];
+  const tint = colors && p.getAttribute('COLOR_0'), size = Math.max(...hi.map((x, q) => x - lo[q])), sets = [0, 1].filter((s) => skin && p.getAttribute(`JOINTS_${s}`)), use = sets.length ? moments : [], w = use.length * 3 + 3 + (tint ? 4 : 0), A = new Float32Array(n * w), j = [], g = [];
   for (let i = 0; i < n; i++) {
     nor?.getElement(i, v); if (nor) A.set(v, i * w); pos.getElement(i, v);
+    if (tint) { tint.getElement(i, j); for (let q = 0; q < 4; q++) A[i * w + w - 4 + q] = j[q] ?? 1; }
     for (const s of sets) {
       p.getAttribute(`JOINTS_${s}`).getElement(i, j); p.getAttribute(`WEIGHTS_${s}`).getElement(i, g);
       use.forEach((pose, k) => { const M = pose.get(skin); for (let q = 0; q < 4; q++) if (g[q] > 0) { const m = M[j[q]]; for (let r = 0; r < 3; r++) A[i * w + 3 + k * 3 + r] += g[q] * (m[r] * v[0] + m[4 + r] * v[1] + m[8 + r] * v[2] + m[12 + r]); } });
     }
   }
-  const index = Uint32Array.from(p.getIndices().getArray()), goal = Math.max(3, Math.floor(index.length * ratio / 3) * 3), weight = [0.04, 0.04, 0.04, ...Array(use.length * 3).fill(0.6 / size)];
+  const index = Uint32Array.from(p.getIndices().getArray()), goal = Math.max(3, Math.floor(index.length * ratio / 3) * 3), weight = [0.04, 0.04, 0.04, ...Array(use.length * 3).fill(0.6 / size), ...(tint ? Array(4).fill(colors) : [])];
   const [out] = MeshoptSimplifier.simplifyWithAttributes(index, P, 3, A, w, weight, null, goal, error, []);
-  if (out.length >= index.length) return;
-  p.getIndices().setArray(out); compactPrimitive(p);
+  return out.length < index.length ? out : null;
+}
+function thin(...a) { const out = thinned(...a), [p] = a; if (out) { p.getIndices().setArray(out); compactPrimitive(p); } }
+
+// ---- the far body: a second list of triangles over the very same points, for the view of the whole table and for shadows. It is added behind
+// the finished file (accessor number in the part's extras.far), so pictures and shapes stay byte for byte as they are; whoever does not know it sees nothing of it.
+const FAR = 24000, VEIL = 5000; // triangles: the body, its veils and lights
+async function far(f) {
+  const b = fs.readFileSync(f), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n)), bin = b.subarray(28 + n, 28 + n + b.readUInt32LE(20 + n)); if (J.meshes.some((m) => m.primitives.some((p) => p.extras?.far !== undefined))) return null;
+  const doc = await io.readBinary(b), root = doc.getRoot(), moments = poses(doc), skin = new Map(root.listNodes().filter((q) => q.getMesh()).map((q) => [q.getMesh(), q.getSkin()])), more = []; let at = bin.length, sum = 0;
+  const real = J.buffers.findIndex((x) => !x.extensions?.EXT_meshopt_compression?.fallback), veil = (p) => p.getMaterial()?.getName().split(':')[0] === 'fx', size = (p) => p.getIndices().getCount() / 3;
+  let spare = J.buffers.findIndex((x) => x.extensions?.EXT_meshopt_compression?.fallback); if (spare < 0) throw new Error('not compressed: ' + f);
+  const all = root.listMeshes().flatMap((m, i) => m.listPrimitives().map((p, k) => ({ p, s: skin.get(m), def: J.meshes[i].primitives[k] }))), total = (v) => all.filter((x) => veil(x.p) === v).reduce((a, x) => a + size(x.p), 0), body = total(false), light = total(true);
+  const worn = all.some((x) => /^cloth/.test(x.p.getMaterial()?.getName()) && size(x.p) > 100); // a cloak lies close over the body: neither of them may move, or one shows through the other
+  for (const { p, s, def } of all) {
+    const ratio = Math.max(veil(p) ? VEIL / light : FAR / body, 120 / size(p)), kind = p.getMaterial()?.getName().split(':')[0], wide = { fx: [0.004], cloth: [] }[kind] ?? (worn ? [0.003] : [0.012, 0.022]); let out = null; // a ring of light has to stay round
+    if (ratio < 0.9 && size(p) > 150) for (const e of wide) { out = thinned(p, s, moments, ratio, e, veil(p) ? 0.5 : 0) ?? out; if (out && out.length / 3 < size(p) * ratio * 1.25) break; } // a part that hardly gives way may be a little coarser
+    if (!out) { sum += size(p); continue; }
+    sum += out.length / 3; const big = p.getAttribute('POSITION').getCount() > 65535, w = big ? 4 : 2, list = order(out), enc = MeshoptEncoder.encodeGltfBuffer(new Uint8Array((big ? list : Uint16Array.from(list)).buffer), list.length, w, 'TRIANGLES');
+    J.bufferViews.push({ buffer: spare, byteOffset: J.buffers[spare].byteLength, byteLength: list.length * w, target: 34963, extensions: { EXT_meshopt_compression: { buffer: real, byteOffset: at, byteLength: enc.length, byteStride: w, count: list.length, mode: 'TRIANGLES' } } }); J.buffers[spare].byteLength += Math.ceil(list.length * w / 4) * 4;
+    J.accessors.push({ bufferView: J.bufferViews.length - 1, componentType: big ? 5125 : 5123, count: list.length, type: 'SCALAR' }); def.extras = { ...def.extras, far: J.accessors.length - 1 };
+    const pad = Buffer.alloc(Math.ceil(enc.length / 4) * 4); pad.set(enc); more.push(pad); at += pad.length;
+  }
+  if (!more.length) return { sum, extra: 0 };
+  J.buffers[real].byteLength = at; let t = Buffer.from(JSON.stringify(J)); t = Buffer.concat([t, Buffer.alloc((4 - t.length % 4) % 4, 32)]);
+  const head = Buffer.alloc(20), mid = Buffer.alloc(8); head.write('glTF'); head.writeUInt32LE(2, 4); head.writeUInt32LE(28 + t.length + at, 8); head.writeUInt32LE(t.length, 12); head.write('JSON', 16); mid.writeUInt32LE(at, 0); mid.writeUInt32LE(0x004E4942, 4);
+  const out = Buffer.concat([head, t, mid, bin, ...more]); fs.writeFileSync(f, out); return { sum, extra: out.length - b.length };
+}
+// Neighbours next to each other: smaller to store and quicker to draw. The points keep their numbers.
+function order(list) {
+  const mine = Uint32Array.from(list), [remap] = MeshoptEncoder.reorderMesh(mine, true, false), back = new Uint32Array(mine.length ? mine.reduce((a, x) => Math.max(a, x), 0) + 1 : 0);
+  remap.forEach((to, from) => { if (to < back.length) back[to] = from; }); return mine.map((x) => back[x]);
 }
 
 const root = path.resolve(import.meta.dirname, '../assets/monsters');
@@ -51,6 +83,11 @@ await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready, MeshoptSimplifier
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const file = (s, end) => path.join(root, s, s + end), age = (f) => (fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0);
 const names = process.argv.slice(2);
+if (names[0] === 'far') {
+  const list = names[1] ? names.slice(1) : fs.readdirSync(root).filter((s) => fs.existsSync(file(s, '_web.glb')));
+  for (const s of list) { const r = await far(file(s, '_web.glb')); if (r) console.log(s, 'far body:', Math.round(r.sum), 'triangles,', (r.extra / 1000).toFixed(0), 'kB more'); }
+  process.exit();
+}
 const todo = names.length ? names : fs.readdirSync(root).filter((s) => !s.startsWith('_') && age(file(s, '.glb')) > age(file(s, '_web.glb')));
 for (const s of todo) {
   const doc = await io.read(file(s, '.glb')), count = () => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives()).reduce((n, p) => n + p.getIndices().getCount() / 3, 0);
@@ -72,6 +109,6 @@ for (const s of todo) {
     meshopt({ encoder: MeshoptEncoder, level: 'medium' }),
   );
   const out = await io.writeBinary(doc);
-  fs.writeFileSync(file(s, '_web.glb'), out);
+  fs.writeFileSync(file(s, '_web.glb'), out); await far(file(s, '_web.glb'));
   console.log(s, (age && fs.statSync(file(s, '.glb')).size / 1e6).toFixed(1), 'MB ->', (out.length / 1e6).toFixed(1), 'MB,', Math.round(count()), 'triangles');
 }

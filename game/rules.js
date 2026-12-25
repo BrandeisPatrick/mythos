@@ -200,7 +200,7 @@ export class Duel {
   // list: their zones, 5 is the ground.
   blow(p, list) {
     const f = this.side[p], lit = this.seals(p), ground = list.includes(5); for (const i of list) { const { up, ...c } = i === 5 ? f.ground : f.back[i]; f.grave.push(c); if (i === 5) f.ground = null; else f.back[i] = null; }
-    const out = [{ e: 'gale', p, n: list.length, ...(ground ? { ground } : {}) }]; if (lit && !this.seals(p)) { f.count = 0; out.push({ e: 'count', p, now: 0, out: true }); } return out;
+    const out = [{ e: 'gale', p, n: list.length, at: [...list], ...(ground ? { ground } : {}) }]; if (lit && !this.seals(p)) { f.count = 0; out.push({ e: 'count', p, now: 0, out: true }); } return out;
   }
   // Where they lie, in the order in which an effect that chooses by itself takes them: the Seals, set cards, open ones, the ground.
   behind(p) { const { back, ground } = this.side[p], n = (c) => (!c.up ? 1 : c.kind === 'sign' ? 0 : 2); return [...[0, 1, 2, 3, 4].filter((i) => back[i]).sort((i, j) => n(back[i]) - n(back[j])), ...(ground ? [5] : [])]; }

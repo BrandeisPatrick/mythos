@@ -1,4 +1,4 @@
-"""Hoplyon, Lion Guard: the wall of the temple. A broad, low guardian behind a bronze tower shield as tall as his shoulder, worked in relief; a closed helm with a
+"""Hoplyon, Shield of the Temple: the wall of the temple. A broad, low guardian behind a bronze tower shield as tall as his shoulder, worked in relief; a closed helm with a
 full mane of bronze and honey that is all the cloak he has; a lion's skin knotted at the hips; a short broad blade.
 The shield is a bone of its own that is laid by hand in every frame (see SHIELD); his left hand is brought to its grip afterwards.
 """
@@ -9,9 +9,9 @@ from human import *
 from human import _helm_shape
 from forge import _stitch
 
-m = Human('hoplyon', 'Hoplyon, Lion Guard', H=1.90, build=dict(mix=1.0, wide=1.34, legs=.88, jaw=.4, heads=6.5, arm=1.02), attribute='LIGHT', type='Warrior', deck='Myth',
+m = Human('hoplyon', 'Hoplyon, Shield of the Temple', H=1.90, build=dict(mix=1.0, wide=1.34, legs=.88, jaw=.4, heads=6.5, arm=1.02), attribute='LIGHT', type='Warrior', deck='Myth',
           role='small', accent='#ffe08a',
-          lore='The temple has been empty for a thousand years, and nobody has thought to tell him. Those who come to pray find the door open; those who come to steal find the lion awake.',
+          lore='The temple gave him a shield and asked whether he wanted a spear as well. He looked at the door, which was exactly as wide as the shield, and said that it would not be needed.',
           level=4, atk=1700, defense=1700, range='melee', reach=2.9)
 m.budget = 120000
 U, P = m.U, m.P

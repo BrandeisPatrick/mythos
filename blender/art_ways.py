@@ -826,14 +826,14 @@ def way_arcade():
 
 @art
 def way_fish():
-    """Endless Tide: the wave breaks over the emblem; one falls back into it, the next one already rides out."""
-    stage('fish', sky=.4, dark=.5, at=(7, 0, 0))
+    """Endless Tide: the wave breaks over the emblem, and out of its foam rides the next one, lance level. (The one who fell is not shown: two small figures were one too many.)"""
+    stage('fish', sky=.6, dark=.6, at=(7, 0, 0))
     # the wave: a cross-section that curls over, swept along a line that comes towards us on the right
     turn, foot = Matrix.Rotation(math.radians(-27), 3, 'Z'), V3((.5, .75, .25))
 
     def wave(u, t):
         """u along the wave (0 far left, 1 near right), t from the back over the crest to the lip."""
-        size, roll = .98 + .48 * u ** 1.4, 1.75 - .35 * u
+        size, roll = .94 + .30 * u ** 1.4, 1.75 - .35 * u
         if t < .4:
             q = t / .4
             p = V3((0, 2.4 - 2.0 * q, 3.2 * q ** 1.7 - .2))
@@ -864,15 +864,14 @@ def way_fish():
     white = solid('#e6f3f8', .7, 0, '#9fdcf0', .10); age(white, next(n for n in white.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), .8)
     syrup(foam, white, .04)
     coin('fish', (-.15, -.1, 1.42), 1.02, face=2, tilt=-6, spin=-14)
-    hero('corallance', 'attack', .9, at=(2.5, 1.1, 1.95), face=-46, size=1.25)
-    hero('razorfin', 'defend', .9, at=(-1.35, -1.45, .2), face=-60, size=.95, tilt=(0, 48), dark=.9)
+    h = freeze(hero('corallance', 'idle', .5, at=(1.0, .55, 1.95), face=-50, size=1.62, tilt=(10, 0), glow=.6)); print('FISH', box_of(h))
     calm(2)
     camera((-.2, -5.6, .9), (.05, 0, 2.1), lens=40, focus=(0, -.3, 1.9), f=5, roll=7)
     frame(.05, .06, .87)
     drops = [(V3((g.uniform(-2.5, 2.5), g.uniform(-2.2, .4), g.uniform(.3, 3.8))), .012 + .05 * g.uniform() ** 3) for _ in range(60)]
     balls(drops, solid('#cfefff', .08))
-    lamp('SPOT', (1.5, 5.5, 6), '#aef4ff', 60, to=(0, .5, 2), size=.4, angle=55)
-    lamp('AREA', (-3.5, -4.5, 4), '#fff0dc', 5, to=(0, 0, 1.9), size=1.6)
+    lamp('SPOT', (1.5, 5.5, 6), '#dff8ff', 44, to=(0, .5, 2), size=.4, angle=55)
+    lamp('AREA', (-3.5, -4.5, 4), '#fff0dc', 6, to=(.5, 0, 2.8), size=1.6)
     lamp('AREA', (4, -3, 2), '#4a9aff', 3, to=(.8, 0, 2), size=2)
     mist(.006, '#a8e4ff', hi=(20, 25, 9))
 
