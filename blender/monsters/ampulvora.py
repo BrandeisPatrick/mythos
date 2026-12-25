@@ -222,7 +222,7 @@ def glass(mat):
 
 
 def setup(spp, clear=False):
-    _setup(spp if spp < 48 else 128, clear)
+    _setup(128 if spp >= 48 else 64, clear)                                          # also for the outline: with few samples clear glass comes out in dots
     bpy.context.scene.cycles.sample_clamp_direct = 1.2          # the lamp would burn a white hole into the front of the glass
 
 
