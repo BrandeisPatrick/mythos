@@ -5,8 +5,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from puppy import *
 
 d = Dog('tocsin', 'Tocsin, Bell of the Seventh Gate',
-        dict(H=1.62, a=.51, D=.50, W=.190, tuck=.70, leg=.066, fx=.140, hx=.130, paw=.084, neck=(.18, .33), neckr=.150, neckb=1.22, s=.215, prow=.0, shoulder=1.05, thigh=.94, shag=.35,
-             ml=.72, mw=.36, mh=.29, blunt=.94, flew=.35, cheek=.38, sw=.94, ex=.42, ez=.11, er=.155, fang=.4),
+        dict(H=1.52, a=.52, D=.54, W=.225, tuck=.84, leg=.084, fx=.165, hx=.155, paw=.112, neck=(.12, .34), neckr=.185, neckb=1.18, s=.290, prow=.0, shoulder=1.05, thigh=.98, shag=.35,
+             ml=.50, mw=.35, mh=.27, mz=-.18, blunt=.94, flew=.35, cheek=.42, sw=.96, ex=.43, ez=.08, er=.185, fang=.3, brow=.7),
         role='medium', attribute='THUNDER', type='Beast', level=6, atk=2400, defense=1900, accent='#ffc24a', range='ranged',
         lore='It has rung for fire, for flood and for war, and once for a wedding by mistake. The old gate is gone; the watch now stands wherever the bell does.')
 
@@ -42,7 +42,7 @@ def head(t, c):
 
 
 d.coat(body, head, tufts=.25, headtufts=0, lip='#5a2a1e')
-d.eyes(iris='#b06a24', lid=SAND, slant=.38, open_=.34)
+d.eyes(iris='#b06a24', lid=SAND, slant=.22, open_=.54)
 
 
 def ear(q, u, v, inner):
@@ -54,7 +54,7 @@ def ear(q, u, v, inner):
 
 d.ear([(.50, .10, .60), (.82, .08, .74), (1.04, -.04, .42), (1.06, -.10, -.04), (.98, -.14, -.42)], (.22, .35, .40, .34, .12),
       [A(.3, -.3, 1), A(.7, -.2, .8), A(1, -.15, .2), A(1, -.1, 0), A(1, -.1, 0)], ear, cup=-.22, t=.05, soft=dict(w=.42, z=.25, gain=1.1, amp=1.2, axis=(1, 0, 0), most=48))
-F_ = d.collar(k=.56, width=.105, thick=.018, tag=.090)
+F_ = d.collar(k=.46, width=.105, thick=.018, tag=.090)
 
 
 def tail(t, v, c):
@@ -78,28 +78,28 @@ def cloth(t, u, v):
 
 H = d.H
 YB = -.02
-d.mantle(-.38, .30, 72, cloth, lift=.016, flare=.012)
+d.mantle(-.40, .44, 80, cloth, lift=.016, flare=.012)
 top = d.h(0, YB, 1.0)
-arch = [(q * x, 0, z) for q, x, z in ((1, .165, -.10), (1, .185, .10), (1, .150, .28), (1, .065, .37))]
+arch = [(q * x, 0, z) for q, x, z in ((1, .215, -.13), (1, .245, .10), (1, .200, .32), (1, .080, .41))]
 arch = arch + [(-x, y, z) for x, y, z in arch[::-1]]
 g = tube([top + A(*p) * H for p in arch], [(.026 * H, .017 * H)] * len(arch), 12, 4, sharp=180, up=(0, 1, 0))
 d.ride(g.paint(BRASS).use('metal'), at=top - A(0, 0, .02) * H)
 for q in (1, -1):
-    d.ride(ball(A(.040, .055, .055) * H, 18, 12).move(*(top + A(q * .176, 0, -.075) * H)).paint(BRASS_L).use('metal'), at=top - A(0, 0, .02) * H)
-B0 = top + A(0, 0, .365) * H
+    d.ride(ball(A(.040, .055, .055) * H, 18, 12).move(*(top + A(q * .225, 0, -.10) * H)).paint(BRASS_L).use('metal'), at=top - A(0, 0, .02) * H)
+B0 = top + A(0, 0, .405) * H
 d.bone('bell', B0, B0 - A(0, 0, .25 * H), 'body')
 bell = lathe([(r * H, z * H) for r, z in ((0, .0), (.045, -.004), (.074, -.035), (.084, -.10), (.098, -.17), (.130, -.215), (.136, -.235), (.122, -.238), (.092, -.19), (.070, -.10), (0, -.05))], 32, 3, 180)
-bell.move(0, 0, -.03 * H)
+bell.scale(1.38).move(0, 0, -.03 * H)
 bell.p0 = bell.v.copy()
 
 
 def brass(t):
-    z = t.z / H + .03
+    z = (t.z / H + .03) / 1.38
     t.paint(t.ramp(z, [(-.24, BRASS_D), (-.15, BRASS), (0, BRASS_L)]))
     for z0 in (-.055, -.165, -.182):
         k = t.band(z, z0, .007, .002)
         t.shade(.55, k, '#5a2a10').raise_(-.005, k)
-    x, zz = np.abs(t.x) / H / .036, (z + .112) / .036                                             # the paw, once on either side
+    x, zz = np.abs(t.x) / H / 1.38 / .036, (z + .112) / .036                                             # the paw, once on either side
     pad = 1 - smoothstep(np.hypot(x / .52, (zz + .30) / .38), .85, 1.05)
     for px, pz in ((.60, .12), (0, .42)):
         pad = np.maximum(pad, 1 - smoothstep(np.hypot((x - px) / .22, (zz - pz) / .28), .85, 1.08))
@@ -109,7 +109,7 @@ def brass(t):
 
 
 d.add(bell.brush(brass).move(*B0).use('metal'), 'bell')
-d.add(ball(A(.034, .034, .034) * H, 16, 10).move(*(B0 + A(0, 0, -.272) * H)).paint(BRASS_D).use('metal'), 'bell')
+d.add(ball(A(.034, .034, .034) * H, 16, 10).move(*(B0 + A(0, 0, -.355) * H)).paint(BRASS_D).use('metal'), 'bell')
 d.soft.append(dict(bones=['bell'], w=.40, z=.10, gain=1.6, amp=3, axis=(1, 0, 0), cycles=2, most=38))
 
 d.rings(4, cols=('#fff2cf', '#ffc24a'), R=.55, w=.16)
@@ -121,7 +121,7 @@ for i in range(2):
     g = disc_ring(.62 * H, .17 * H, 64, '#fff2cf', '#ffc24a', 0, 0)
     g.col[:, 3] = np.repeat([0, .55, 0], len(g.v) // 3)
     d.add(g.move(*P), f'fx_t{i + 1}')
-d.ready({'body': dict(loc=(0, 0, -.012), rot=(-1, 0, 0)), 'neck': (-3, 0, 6), 'head': (5, 0, 10), 'chest': (0, 0, 2)}, {'fl': (.02, -.12, 0), 'fr': (-.02, .03, 0), 'hl': (.02, .06, 0), 'hr': (-.02, -.09, 0)})
+d.ready({'body': dict(loc=(0, 0, -.012), rot=(-3, 0, 0)), 'neck': (-3, 0, 6), 'head': (4, -9, 10), 'chest': (0, 0, 2)}, {'fl': (.02, -.24, .30, 60), 'fr': (-.02, .0, 0), 'hl': (.03, .07, 0), 'hr': (-.03, -.08, 0)})
 d.idle(90, look=10, wag=3, amp=9)
 d.shake(66, amp=13, down=12)
 d.entrance(63, high=.60, start=.62)
@@ -152,4 +152,4 @@ d.play('attack', 72, {
     bark=[28], burst=[(25, 0, -.45, .8)], far=5.6, wide=1.7, ringz=-.3, hit=38, extra=tone(19, 27))
 
 if __name__ == '__main__':
-    d.finish(card=dict(clip='attack', frame=29, yaw=38, pitch=8, zoom=1.26, shift=(-.080, -.042)))
+    d.finish(card=dict(clip='attack', frame=29, yaw=50, pitch=13, zoom=1.18, shift=(-0.110, -0.052)))

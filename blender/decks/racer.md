@@ -1,5 +1,10 @@
 # Racer: the team NOXARO, flying race cars of the future, every one alive
 
+**State on 25 December:** the **flying** fleet of the future is in the game (`racer.webp`). The steampunk sisters coppermane and brassara wait for the owner's choice (`racer_choice.webp`); the older wheeled cars are only in the history (460e3ed).
+below is kept in commit `101303e6` (`racer_flying.webp`); this puts it in place:
+`git checkout 101303e6 -- $(for s in kartouche gravelope monopard driftara quartermane endurion behemotor torquebull; do echo blender/monsters/$s.py assets/monsters/$s/$s.json assets/monsters/$s/${s}_art.png assets/monsters/$s/${s}_web.glb; done)`.
+`racer_choice.webp` compares two flying pilots of the same car: driftara of the future and brassara, steampunk. The wheeled cars still say REDLINE, a real product name: if they win, set the word to `TEAM` and rebuild.
+
 **Building rule.** A car is an animal that flies low: lamps are eyes under a heavy lid, the radiator is a throat with embers, the bumper is a jaw. No wheels: lift
 rings with a turbine of light carry it. It crouches near the ground, nose up, jets behind. Bodies are one to three poured shells; stripes, gaps, vents, glass, weave
 and signs are painted. Shared parts are in `racer.py`: `Car(..., fly=True)`, `rings()`, `plasma()`, `flame()`, `eye()`, `teeth()`, `drive()` (which also keeps flyers above the ground).
