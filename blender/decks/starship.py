@@ -318,7 +318,7 @@ def livery(win=None, coatfn=None, frames=(), rails=(), mark=None, num=None, extr
             sign(t, x, q + mark[0], mark[1], on=see * on)
         if num:
             x, q, see = flat(t, 'top')
-            number(t, x + num[1], q + num[2], num[3], num[0], on=see * on)
+            number(t, x + num[1], q + num[2], num[3], num[0], *num[4:5], on=see * on)
         if extra:
             extra(t)
         t.light(.35, t.band(t.n[:, 2], .80, .10, .06) * on * .5)
@@ -630,11 +630,11 @@ class Ship(Monster):
         s.fly('idle', L, q, jet={L4: .82, 2 * L4: 1.08, 3 * L4: .86}, look={0: (0, 0), L4: (0, 0), L4 + 7: (3, 16), 2 * L4: (3, 16), 2 * L4 + 8: (-2, -14), 3 * L4 + 4: (-2, -14), 3 * L4 + 12: (0, 0), L: (0, 0)},
               lid={0: 0, L4 - 2: 0, L4 + 2: 34, L4 + 7: 0, 2 * L4: 0, 2 * L4 + 8: 8, 3 * L4: 8, L: 0}, loop=True)
 
-    def arrive(s, L=62, far=(0, 7.5, 3.6), extra=None, **kw):
+    def arrive(s, L=62, far=(0, 4.8, 2.7), extra=None, **kw):
         """summon: comes from far, brakes with the nose up, settles on its place."""
         far = A(*far)
         P = lambda k: tuple(far * k)
-        s.fly('summon', L, {0: {'ship': dict(loc=P(1), rot=(16, -10, 0), scale=.18), **(extra or {}).get(0, {})},
+        s.fly('summon', L, {0: {'ship': dict(loc=P(1), rot=(16, -10, 0), scale=.10), **(extra or {}).get(0, {})},
                             int(L * .30): {'ship': dict(loc=P(.36), rot=(12, 12, 6), scale=.62)},
                             int(L * .52): {'ship': dict(loc=(0, .1, .22), rot=(-20, 5, 2), scale=1.0)},
                             int(L * .66): {'ship': dict(loc=(0, -.10, .02), rot=(-9, -3, -1), scale=1.0)},

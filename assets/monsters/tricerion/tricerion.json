@@ -14,11 +14,11 @@
   "lore": "The old herds set their calendar by the turning of his head. On the one morning he slept late, the sun waited.",
   "model": "tricerion.glb",
   "art": "tricerion_art.png",
-  "tris": 68914,
+  "tris": 51910,
   "bones": 34,
   "size": [
     2.19,
-    5.88,
+    5.84,
     2.76
   ],
   "min": [
@@ -28,7 +28,7 @@
   ],
   "max": [
     1.1,
-    2.97,
+    2.93,
     2.74
   ],
   "clips": {

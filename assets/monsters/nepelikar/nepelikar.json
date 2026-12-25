@@ -1,0 +1,58 @@
+{
+  "slug": "nepelikar",
+  "name": "Nepelikar, Keeper of the Sweet Well",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Plant",
+  "level": 4,
+  "atk": 1600,
+  "defense": 1800,
+  "accent": "#ffb03a",
+  "range": "ranged",
+  "reach": 5.9,
+  "lore": "The well in his beak has never run dry, and travellers praise its sweetness. He listens politely until they lean over the edge to praise it once more.",
+  "model": "nepelikar.glb",
+  "art": "nepelikar_art.png",
+  "tris": 18138,
+  "bones": 44,
+  "size": [
+    1.81,
+    1.99,
+    1.79
+  ],
+  "min": [
+    -0.9,
+    -0.94,
+    -0.0
+  ],
+  "max": [
+    0.91,
+    1.05,
+    1.79
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.067,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
