@@ -36,7 +36,7 @@ def slab(st, cut=.10, bev=.022, fine=0):
 
 def hoop(prof, seg=48, sharp=40):
     """A turned ring that is open in the middle: prof = [(radius, z)], closed by itself."""
-    g = lathe(list(prof) + [prof[0]], seg, 1, sharp); g.f = [f for f in g.f if len(f) <= 4]
+    g = lathe(list(prof) + [prof[0]], seg, 1, sharp); g.f = [f for f in g.f if len(f) == 4 and max(f) < seg * (len(prof) + 1) and len({i // seg for i in f}) > 1]
     return g
 
 
