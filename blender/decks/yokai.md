@@ -25,7 +25,8 @@ a sheet of paper), a face that is a mask or painted like one, and nothing else i
 | origamune | medium, 6 | dragon folded from one long sheet of paper | ranged | gekkora |
 | kohakura | boss, 7 | fox with nine tails, an evening sea on each | ranged | corvaine |
 | onibara | boss, 8 | ogre shogun, horned mask, war coat | melee | itself, new body |
+| shikigon | fusion, 8 | festival robe with nobody in it but night and faces, arch of masks, a lady's mask that splits over the ogre | melee | itself, new body |
 
-Still without a follower, better out of the deck or repainted later: inkit, kagerune, shikigon (shikigon is the fusion of shizuren and onibara and should follow their new look).
+Still without a follower, better out of the deck or repainted later: inkit, kagerune.
 
 What every painter needs is in `yokai.py`; the forms are few, so a new member is one script of about two hundred lines.

@@ -156,7 +156,7 @@ test('Fish: a small one comes when one falls, once a turn', () => {
 test('Tech grows, Garden drains', () => {
   let d = styled('Tech'); d.me.field[0] = mon('small'); next(d); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Tech.n); assert.equal(d.def(0, d.me.field[0]), 1300 + STYLES.Tech.n);
   d = styled('Garden'); d.me.field[0] = mon('small'); d.me.field[1] = mon('small'); next(d); assert.equal(d.foe.life, 8000 - 2 * STYLES.Garden.n); assert.equal(d.me.life, 8000 + 2 * STYLES.Garden.n);
-  const s = [spell('mend'), spell('sign')]; d.me.hand = [...s]; d.foe.field[0] = mon('small'); const was = d.foe.life; d.play(s[0].id); assert.equal(d.foe.life, was - 1000); d.play(s[1].id); assert.equal(d.foe.life, was - 1000 - 3 * STYLES.Garden.sign.n);
+  const s = [spell('mend'), spell('sign')]; d.me.hand = [...s]; d.foe.field[0] = mon('small'); const was = d.foe.life; d.play(s[0].id); assert.equal(d.foe.life, was - 1000); d.play(s[1].id); assert.equal(d.foe.life, was - 1000 - 2 * STYLES.Garden.sign.n, 'only its own monsters count');
 });
 const dust = [['bonelet', 1, 400, 500], ['graveling', 2, 700, 700]].map(([slug, level, atk, defense]) => ({ slug, level, atk, defense, deck: 'Undead', role: 'token' })), servant = (slug) => mon(slug, { token: true, pos: 'def' }); // invented servants
 const night = (a = 'Undead', b, more = []) => { const d = styled(a, b); d.cards = Object.fromEntries([...cards, ...dust, ...more].map((c) => [c.slug, c])); return d; };
@@ -291,7 +291,7 @@ test('Fish against Fish: when both fall, both get a new one', () => {
   const d = styled('Fish', 'Fish'); d.me.field[0] = mon('small'); d.foe.field[0] = mon('small'); const ev = d.attack(0, 0); assert.deepEqual(ev.filter((e) => e.e === 'rise').map((e) => e.p).sort(), [0, 1]);
 });
 test('Garden: no harvest from an empty field', () => {
-  const { d, c } = sign('Garden'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); assert.equal(d.canPlay(c), true);
+  const { d, c } = sign('Garden'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); assert.equal(d.canPlay(c), false, 'the rival’s are no harvest'); d.me.field[0] = mon('small'); assert.equal(d.canPlay(c), true);
 });
 test('nothing happens after the end', () => {
   for (const two of [[null, 'Candy'], ['Candy', null]]) { const d = styled(...two); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('small', { plus: 1100 }); d.me.field[0].plus = 100; d.foe.life = 100; assert.equal(d.attack(0, 0).at(-1).e, 'win'); }
@@ -425,7 +425,7 @@ test('the computer plays the new decks with sense', () => {
 test('every deck has its signs, its colours and its place, and the log tells what the new cards do', async () => {
   const { pieces } = await import('../viewer/signs.js'), { DECK, artOf, emblemOf } = await import('../viewer/look.js'), { createLog } = await import('./log.js');
   for (const n of Object.keys(STYLES)) { for (const k of ['way', 'sign']) { const l = pieces(spellOf(k, n), n); assert.ok(l.length > 0 && l.every((x) => !/undefined|#/.test(x.text)), `${n} ${k}`); } const [f, ink, place] = DECK[n]; assert.match(f, /^#[0-9a-f]{6}$/); assert.match(ink, /^#/); assert.ok(place); }
-  assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), artOf('sign', 'Arcade')); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
+  assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), 'assets/spells/sign_pixel.webp'); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
   const say = (way, set, z) => { const { d, play } = sign(way, set); d.cards = Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])); const log = createLog({ d, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(play(z)); return log.text().split('\n').at(-1).trim(); }, two = (x) => { x.me.field[0] = mon('small'); x.foe.field[1] = mon('boss'); };
   assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.match(say('Topology', two), /^You: play Inside Out\. Rival’s monsters swap ATK and DEF\. drew /); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −500 life');
   const d = night(), log = createLog({ d, names: ['Undead', 'Fish'], me: 0, spellName: (k) => k, foe: () => 'Rival' }); d.cards = { bonelet: { ...dust[0], name: 'Bonelet, the First' } }; log.note([{ e: 'turn', p: 0 }, ...d.power1()]); assert.equal(log.text().split('\n').at(-1).trim(), `You: way works${'. Bonelet, the First rises'.repeat(3)}`);

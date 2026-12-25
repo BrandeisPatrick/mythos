@@ -6,7 +6,7 @@ import numpy as np
 from mathutils import Vector
 
 import art_fields  # noqa: F401  (loaded first, so that the pictures below win)
-import art_signs as old
+import art_next as show
 from art import *
 from art_signs import card_back, soil, whirl
 from art_trooper import place
@@ -62,7 +62,7 @@ def sign_clockwork():
     f = hero('frostvane', 'summon', .9, at=(1.45, 2.0, -1.2), face=-30, size=.98, glow=.4, ghost='#b8a0ff')
     hero('horleon', 'attack', 1.55, at=(-2.3, .55, 0), face=62, size=.88, glow=.9)
     camera((-.15, -4.5, 2.7), (.05, .3, 1.05), lens=33, focus=(-.7, 0, 1.3), f=6, roll=-6); frame(.05)
-    hand = [P(math.radians(222), .1, .10), P(math.radians(222), 1.9, .10)]; tube([hand[0], hand[0].lerp(hand[1], .7), hand[0].lerp(hand[1], .82), hand[1]], [.07, .09, .20, .01], solid('#f0b048', .25, .9, '#ffb040', .5), 4); orb(tuple(P(0, 0, .12)), .16, '#ffc060', 1.4, '#ffd890')
+    hand = [P(math.radians(300), .55, .13), P(math.radians(120), 1.95, .13)]; tube([hand[0], hand[0].lerp(hand[1], .7), hand[0].lerp(hand[1], .82), hand[1]], [.07, .10, .24, .01], solid('#ffb840', .3, .3, '#ff9a20', .9), 4); orb(tuple(P(0, 0, .12)), .22, '#ffc060', 1.6, '#ffd890')
     lamp('POINT', tuple(P(0, .3, .5)), '#a080ff', 4, size=.5)
     lamp('SPOT', (-3.0, 3.4, 5.5), '#ffd098', 34, to=(-.8, .2, 1.2), size=.4, angle=45); lamp('AREA', (-2.6, -3.8, 3.6), '#fff0dc', 6, to=(-.8, .2, 1.2), size=1.6); lamp('AREA', (3.6, -2, 3.2), '#a8a0ff', 5, to=(1, 1.4, 1.5), size=1.5)
     sparks(18, (-.6, 0, .2), (2.4, 2.4, 2.6), '#cbb8ff', .010, 5, 1, seed=5, near=2.6)
@@ -157,3 +157,78 @@ def sign_shadow():
     lamp('POINT', (-.35, -1.1, .55), '#ffa850', 1.5, size=.15); lamp('POINT', (.1, -.4, .5), '#ff9a48', 1.2, size=.2); halo((-.35, -.4, .55), .8, '#ff9a48', .6, 2)
     disc((-3.2, 14, 6.4), 1.9, shine('#d8deff', 1.0)); halo((-3.2, 13.8, 6.4), 5, '#7a90ff', .35, 2)
     lamp('SPOT', (-3.4, 5, 7), '#b8c6ff', 46, to=(.3, 1.4, 2.2), size=.4, angle=45); lamp('AREA', (3.2, -3.2, 4.4), '#c8ccff', 5, to=(.3, .4, 1.8), size=1.5); lamp('AREA', (-2.8, -3.6, 3.4), '#a0b0ff', 2.6, to=(.2, 1, 2), size=1.5)
+
+
+# ------------------------------------------------------------------ Sports, the animals of the kit bag
+@art
+def field_sports():
+    """Hallowed Ground: the little crab of the first round has the whole court to itself; over the stands, in the floodlights, the captain of champions."""
+    place('sports', sky=.8, dark=.85, at=(-3, 3, 0)); GRADE.update(vignette=.4, bloom=.3)
+    hero('jabberclaw', 'idle', .5, at=(-.52, .3, 0), face=22, size=.74, glow=.8)
+    hero('grandslam', 'idle', .5, at=(4.4, 25, 1.2), face=-14, size=2.9, glow=2.0, dark=.55, wear=0); lamp('AREA', (-4, 13, 14), '#b8c8ff', 42, to=(4.4, 25, 8), size=4); lamp('AREA', (12, 17, 12), '#ff9a50', 26, to=(4.4, 25, 8), size=4)
+    camera((.3, -4.3, .7), (.25, 2, 1.75), lens=32, focus=(-.6, 0, .9), f=6, roll=2); frame(.05)
+    halo((-3.4, 36, 15), 7, '#e8f0ff', 1.6, 2); halo((13.5, 36, 15), 7, '#e8f0ff', 1.6, 2); halo((4.6, 42, 8), 15, '#8aa0e8', .55, 1.5)
+    mist(.005, '#b8c4ff', lo=(-40, 12, -2), hi=(45, 21, 12), glow='#40508a')
+    lamp('SPOT', (-3.5, 5, 9), '#eef2ff', 44, to=(-.5, 0, .8), size=.5, angle=40); lamp('AREA', (-2.8, -3.4, 3.2), '#fff2e0', 5.5, to=(-.6, 0, .8), size=1.6); lamp('AREA', (3, 1.5, 3), '#ff9a50', 5, to=(-.4, 0, .9), size=1.3)
+
+
+@art
+def way_sports():
+    """Fresh Legs: the hound of the last lap is spent and lets the medal go; the racket bird takes it on the fly."""
+    place('sports', sky=.55, dark=.7, at=(6, 6, 0)); GRADE.update(vignette=.4, bloom=.3)
+    coin('sports', (-.16, .3, 1.60), .76, face=-6, tilt=6, spin=-14)
+    hero('laceron', 'defend', .9, at=(-1.05, -.25, -.12), face=38, size=.84, glow=.4)
+    hero('volanta', 'attack', .75, at=(1.12, .15, 1.86), face=-24, size=.76, glow=.8, tilt=(-6, -10))
+    camera((0, -5.3, 1.0), (0, 0, 1.78), lens=37, focus=(0, -.1, 1.9), f=6, roll=-6); frame(.03)
+    sweep([(-2.6, 1.2, .5), (-1.2, .9, 1.2), (.2, 1.0, 2.2), (1.7, 1.3, 3.5)], [.25, .8, 1.0, .5], '#ff8a34', 2.4, '#ffe8c8', seed=2)
+    halo((1, 8, 4.5), 6, '#a8b8f0', .5, 1.5)
+    lamp('SPOT', (3.0, 3.4, 7), '#fff0d8', 32, to=(.6, .3, 2.4), size=.3, angle=45); lamp('AREA', (2.8, -3.6, 4.0), '#fff0e0', 5, to=(.7, 0, 2.4), size=1.5); lamp('AREA', (-3.4, -3.0, 2.6), '#c8d4ff', 4, to=(-.9, -.2, .9), size=1.6)
+    sparks(22, (-1.6, -.2, .5), (2, 1.4, 3.6), '#ffd8a0', .009, 6, 5, (1, 0, 1), .15, 5, near=2.6)
+
+
+@art
+def sign_sports():
+    """Call the Champion: the players' tunnel stands open, all light; the small hedgehog steps aside, and the breaker of lines comes out at full charge."""
+    place('sports', sky=.30, dark=.42, at=(0, 7, 0)); GRADE.update(vignette=.44, bloom=.32)
+    arch = lambda r, w: [(.55 + w * math.cos(t), 0, 1.9 + r * math.sin(t)) for t in np.linspace(0, math.pi, 25)]
+    V = [(x, 5.2, z) for x, _, z in [(.55 + 2.0, 0, -.1)] + arch(1.75, 2.0) + [(.55 - 2.0, 0, -.1)]]; mesh(V, [list(range(len(V)))], shine('#ffe4b8', 1.25), False)
+    for k, w, c, p in ((2.18, .16, '#ff8a30', 2.6), (2.46, .05, '#ffe0b0', 3)): tube([(.55 + k, 5.0, -.1)] + [(x, 5.0, z) for x, _, z in arch(k - .25, k)] + [(.55 - k, 5.0, -.1)], w, shine(c, p), 10)
+    hero('blitzhorn', 'attack', .62, at=(.72, 1.6, 0), face=-16, size=1.12, glow=.9)
+    hero('fairquill', 'idle', .5, at=(-1.12, -.45, 0), face=62, size=.66, glow=.5)
+    camera((-.25, -4.7, .85), (.1, 0, 1.45), lens=33, focus=(.3, 0, 1.2), f=6, roll=-4); frame(.05)
+    for i, x in enumerate((-1.1, .1, 1.3, 2.5)): sweep([(.55 + (x - .55) * .5, 4.8, 1.5), (x, 2.5, .8), (.55 + (x - .55) * 1.7, .2, .05)], [.3, .7, 1.1], '#ffd9a0', .8, seed=i + 2)
+    lamp('AREA', (.55, 4.6, 2.2), '#ffd8a0', 26, to=(.3, 0, 1.0), size=3); lamp('AREA', (-2.4, -3.8, 3.2), '#fff2e4', 6, to=(.3, .2, 1.1), size=1.6); lamp('AREA', (3.4, -2.8, 2.6), '#a8b8ff', 3.6, to=(.6, .2, 1.1), size=1.5)
+    sparks(18, (-1.4, -.2, .2), (2.4, 3, 2.6), '#ffe0b0', .010, 5, 1, seed=6, near=2.6)
+
+
+# ------------------------------------------------------------------ Puppet: the rival's monsters on strings
+def strings(h, ends, names):
+    """A thread from each end to a bone of the monster, as far as it has such a bone."""
+    for e, n in zip(ends, names):
+        try: show.thread_(e, spot_of(h, n))
+        except StopIteration: print('no bone', n)
+
+
+@art
+def way_puppet():
+    """Pulled Strings: the crest is the cross in the puppeteer's hand; its threads have the lion of the rival by the paws and lift him out of his leap."""
+    show.scene('puppet', sky=2.2, dark=1.0, at=(0, 3, -.6)); show.house((0, 3, -.6), .62); GRADE.update(show.BRIGHT)
+    camera((.7, -5.9, .75), (.05, 0, 2.05), lens=36, focus=(0, 0, 1.6), f=7, roll=-4)
+    h = hero('trileon', 'attack', .55, at=(1.0, .5, -.55), face=-30, size=1.02, glow=.5, dark=1.1)
+    c = show.badge('puppet', (-.50, -.45, 3.32), .74, face=6, tilt=18, spin=-8, glow=.25)
+    strings(h, [c.matrix_world @ Vector((x, y, .1)) for x, y in ((.55, -.50), (-.45, -.62), (.15, -.78), (.80, -.10))], ('fpaw.L', 'fpaw.R', 'head', 'hips'))
+    lamp('SPOT', (-2.6, -4.5, 7.5), '#ffe2b4', 26, to=(.3, .4, 1.4), size=.3, angle=34); lamp('AREA', (3.5, 2.5, 4.5), '#ff9a6a', 7, to=(.4, .4, 1.6), size=1.6); lamp('AREA', (-3.5, -4.5, 2.5), '#ffe8d8', 3.0, to=(0, .4, 1.4), size=1.6)
+    frame(.04)
+
+
+@art
+def sign_puppet():
+    """The Show Goes On: the hand behind the curtain leans over the stage and lets two of the rival's own beasts fly at each other."""
+    show.scene('puppet', sky=1.7, dark=.8, at=(0, 4.5, -.6)); show.house((0, 4.5, -.6), .45); GRADE.update(show.BRIGHT)
+    camera((-.10, -6.7, .9), (.12, 0, 2.05), lens=36, focus=(0, 0, 1.4), f=8, roll=3)
+    hero('maestrigon', 'idle', .8, at=(.12, 2.7, .35), face=0, size=1.12, glow=.9, dark=.62)
+    a = hero('trileon', 'attack', .80, at=(-2.35, .25, -.45), face=66, size=.88, glow=.4, dark=1.05); b = hero('polarion', 'defend', .8, at=(1.95, .3, -.40), face=-62, size=.60, glow=.7, dark=1.1)
+    strings(a, ((-1.0, 1.2, 3.55), (-1.3, 1.2, 3.5), (-.8, 1.2, 3.6)), ('fpaw.L', 'fpaw.R', 'head')); strings(b, ((1.2, 1.2, 3.6), (1.5, 1.2, 3.55)), ('head', 'neck'))
+    halo((.12, .1, 1.35), .7, '#ffd08a', 1.1, 2.0); sparks(24, (-.5, -.5, .9), (.8, .5, 2.0), '#ffd08a', .014, 6, 3, (0, 0, 1), .8, 4, near=2)
+    lamp('SPOT', (0, -4.0, 8.5), '#ffe6c0', 34, to=(0, 0, 1.0), size=.3, angle=36); lamp('AREA', (4, 3, 4), '#ff8f7a', 6, to=(.6, 0, 1.4), size=1.6); lamp('AREA', (-4, 3, 4), '#9aa4ff', 6, to=(-.8, 0, 1.4), size=1.6)
+    frame(.05)
