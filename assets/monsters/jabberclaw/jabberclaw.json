@@ -4,53 +4,53 @@
   "deck": "Sports",
   "role": "small",
   "attribute": "EARTH",
-  "type": "Beast",
   "level": 3,
   "atk": 1300,
   "defense": 1900,
-  "accent": "#f47b20",
+  "accent": "#ffd27a",
   "range": "melee",
   "reach": 3.5,
-  "lore": "The gym closed, the lights went out, and the lost gloves in the corner began to spar. By morning they had found legs, a temper and the key.",
+  "lore": "The gym was sold, the lights went out, and nobody took the ring down. It still rings for the first round every night, and it has never had to ring for the second.",
+  "type": "Machine",
   "model": "jabberclaw.glb",
   "art": "jabberclaw_art.png",
-  "tris": 30316,
-  "bones": 31,
+  "tris": 33392,
+  "bones": 14,
   "size": [
-    2.6,
-    2.74,
-    1.76
+    2.5,
+    2.5,
+    3.24
   ],
   "min": [
-    -1.38,
-    -1.83,
-    -0.01
+    -1.25,
+    -1.25,
+    -0.0
   ],
   "max": [
-    1.23,
-    0.9,
-    1.75
+    1.25,
+    1.25,
+    3.24
   ],
   "clips": {
     "idle": {
-      "seconds": 2.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 1.933,
+      "seconds": 3.0,
       "loop": false,
-      "hit": 0.7
+      "hit": 1.067
     },
     "defend": {
-      "seconds": 1.8,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.267,
-        1.333
+        0.4,
+        1.467
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.8,
       "loop": false
     }
   },
