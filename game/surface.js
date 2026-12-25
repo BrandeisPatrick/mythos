@@ -20,10 +20,10 @@ const blank = (n) => { const t = new THREE.DataArrayTexture(new Uint8Array(4 * n
 export const detail = { value: blank(LAYERS.length) };
 let asked = null;
 // Fetches the picture, turns its relief into slopes and hands the stack to the graphics card. again: the card has forgotten it.
-export function loadDetail(renderer, small, again = false) {
+export function loadDetail(renderer, S = 512, again = false) { // S: width of a tile
   if (asked && !again) return asked;
   return (asked = (async () => {
-    const S = small ? 256 : 512, n = LAYERS.length, image = await createImageBitmap(await (await fetch(new URL(`../assets/surface/detail_${S}.webp`, import.meta.url))).blob()), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), out = new Uint8Array(S * S * 4 * n); c.width = c.height = S;
+    const n = LAYERS.length, image = await createImageBitmap(await (await fetch(new URL(`../assets/surface/detail_${S}.webp`, import.meta.url))).blob()), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), out = new Uint8Array(S * S * 4 * n); c.width = c.height = S;
     const tile = (row, k) => { g.drawImage(image, (k % 4) * S, (row * 4 + (k >> 2)) * S, S, S, 0, 0, S, S); return g.getImageData(0, 0, S, S).data; };
     for (let k = 0; k < n; k++) {
       const h = new Float32Array(S * S), steep = 127 * 4 * S / 512; { const d = tile(0, k); for (let i = 0; i < h.length; i++) h[i] = d[i * 4] / 255; } const tone = tile(1, k), rough = tile(2, k), q = S - 1, at = k * S * S * 4;
@@ -40,12 +40,12 @@ export function loadDetail(renderer, small, again = false) {
 }
 
 // ---- the material and its share of the shader
-export function surface(kind, src, geometry, { small } = {}) {
+export function surface(kind, src, geometry, { sides = 3, plain = false } = {}) { // sides: 1 = the structure is laid on only from the side a point faces most; plain: no structure and no sky in the bodies, for weak phones
   const painted = !!geometry.userData.paint, m = new THREE.MeshStandardMaterial({ vertexColors: !painted && !!geometry.attributes.color, map: src.map, normalMap: src.normalMap, roughness: 0.5, metalness: METAL[kind] ?? 0, side: THREE.DoubleSide });
-  m.userData = { kind, painted, small: !!small, made: { value: Math.max(0, LAYERS.indexOf(KIND[kind] ?? 'lacquer')) } };
+  m.userData = { kind, painted, one: sides < 3, plain, made: { value: Math.max(0, LAYERS.indexOf(KIND[kind] ?? 'lacquer')) } };
   return m;
 }
-export const surfaceKey = (m) => { const { kind, painted, small } = m.userData; return `${kind === 'metal' ? 'M' : kind === 'gem' ? 'G' : 'B'}${+painted}${+small}`; };
+export const surfaceKey = (m) => { const { kind, painted, one, plain } = m.userData; return `${kind === 'metal' ? 'M' : kind === 'gem' ? 'G' : 'B'}${+painted}${+one}${+plain}`; };
 
 const list = (a, b) => `vec4[16](${LAYERS.map((k) => `vec4(${MADE[k].slice(a, b).map((x) => x.toFixed(3)).join(',')})`).join(',')})`;
 const VERTEX = `flat varying vec4 vMade, vGrip; flat varying vec2 vPart; varying vec3 vRest; varying vec4 vWorn;
@@ -70,7 +70,8 @@ const FRAGMENT = `
 `;
 // The structure at this point: d = slope, tone, roughness; its slope on the body is turned into a slope in the picture, so that skinning needs no thought.
 const SAMPLE = `
-  vec3 px = dFdx(vBody), py = dFdy(vBody), body = vBody / vMade.x, side3 = abs(normalize(vRest)), slope = vec3(0.), w = side3 * side3; vec4 grain; w *= w * side3;
+  vec3 px = dFdx(vBody), py = dFdy(vBody), body = vBody / vMade.x, side3 = abs(normalize(vRest)), slope = vec3(0.), w = side3 * side3; vec4 grain = vec4(.5); w *= w * side3;
+  #ifndef PLAIN
   { float most = max(w.x, max(w.y, w.z)); bvec3 m = bvec3(w.x >= most, w.y >= most && w.x < most, w.z >= most && w.x < most && w.y < most);
     vec4 a = texture(uDetail, vec3(m.x ? vec2(body.z, -body.y) : m.y ? body.xz : vec2(body.x, -body.y), vPart.x)); vec2 g = a.rg - .5; grain = a; slope = m.x ? vec3(0., -g.y, g.x) : m.y ? vec3(g.x, 0., g.y) : vec3(g.x, -g.y, 0.); // the side it faces most
     #ifndef SMALL
@@ -82,6 +83,7 @@ const SAMPLE = `
     }
     #endif
   }
+  #endif
   float tone = (grain.b - .5) * (vMade.y > 0. ? 2. : .3), broad = vWorn.w;
   vec3 flatN = nonPerturbedNormal, r1 = cross(dFdy(-vViewPosition), normal), r2 = cross(normal, dFdx(-vViewPosition)); float det = dot(dFdx(-vViewPosition), r1);
   { vec2 dh = vec2(dot(slope, px), dot(slope, py)) * vMade.y * 5.; normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2)); }
@@ -137,11 +139,11 @@ const BEGIN = THREE.ShaderChunk.lights_fragment_begin.replace('directLight.color
 
 // Changes the shader of a material made by surface(). The caller has declared vAt, vBody (metres at rest) and uTall.
 export function work(s, m, light) {
-  const { kind, painted, small, made } = m.userData; Object.assign(s.uniforms, light, { uDetail: detail, uMade: made });
-  const flags = `${painted ? '#define PAINTED\n' : ''}${small ? '#define SMALL\n' : ''}`;
+  const { kind, painted, one, plain, made } = m.userData; Object.assign(s.uniforms, light, { uDetail: detail, uMade: made });
+  const flags = `${painted ? '#define PAINTED\n' : ''}${one ? '#define SMALL\n' : ''}${plain ? '#define PLAIN\n' : ''}`;
   s.vertexShader = flags + s.vertexShader.replace('void main() {', `${VERTEX}\nvoid main() {`).replace('#include <project_vertex>', `#include <project_vertex>\n${VERTEX_MAIN}`);
   s.fragmentShader = flags + s.fragmentShader.replace('#include <lights_physical_pars_fragment>', PARS(kind)).replace('#include <lights_fragment_begin>', BEGIN)
-    .replace('#include <lights_fragment_maps>', '#if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)\n if (vGrip.y > .15) radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness);\n#endif')
+    .replace('#include <lights_fragment_maps>', `#if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)${plain && !gleams(kind) ? ' && 0' : ''}\n if (vGrip.y > .15) radiance += getIBLRadiance(geometryViewDir, geometryNormal, material.roughness);\n#endif`)
     .replace('#include <lights_fragment_end>', 'reflectedLight.indirectSpecular += radiance * (material.specularColorBlended * material.dfg.x + material.specularF90 * material.dfg.y);')
     .replace('void main() {', `${FRAGMENT}\nvoid main() {`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${SAMPLE}${PAINT(kind)}`)
     .replace('#include <opaque_fragment>', `${FILM(kind)}\n#include <opaque_fragment>`);
