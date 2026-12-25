@@ -41,7 +41,7 @@ The tower clock has stood at five to twelve for a hundred years. Bring back its 
 
 - **Play:** Every card you play moves the hand on. Every gear you lose moves it back. At twelve the bell strikes.
 - **Motion:** Everything moves in ticks. At twelve all of them stop at once.
-- **Units:** Pendulux · Tickit · Cuculore · Clepsamir > Tintamar > Campanorex
+- **Units:** Pendulux · Tickit · Clepsamir · Cuculore > Tintamar > Campanorex
 
 ## Cake
 
@@ -73,7 +73,7 @@ At dusk the forgotten things of a shrine wake and walk in a parade.
 
 - **Play:** They come face-down. When one shows itself, the next in line does too.
 - **Motion:** A mask turns, smoke, and there it stands. The tails of the fox light up one by one.
-- **Units:** Chochinra · Sarakappa · Origamune · Shizuren > Kurohane > Kohakura
+- **Units:** Chochinra · Origamune · Sarakappa · Shizuren > Kurohane > Kohakura
 
 ## Egypt
 
@@ -105,7 +105,7 @@ The Dawn Yard sends one scout. The whole fleet follows.
 
 - **Play:** Mark one rival monster. Each ship you have takes 300 off its attack and defence.
 - **Motion:** They drop out of the light behind you and slide into formation.
-- **Units:** Vigilette · Bombarque · Corvantis · Velocyne > Hangarde > Dawnkeel
+- **Units:** Vigilette · Corvantis · Bombarque · Velocyne > Hangarde > Dawnkeel
 
 ## Racer
 
