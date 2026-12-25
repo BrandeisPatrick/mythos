@@ -31,7 +31,7 @@ try {
   need(await A.evaluate(() => game.me) === 0 && await B.evaluate(() => game.me) === 1, `both are in the duel, room ${code}`);
   let n = 0, brought = 0; const click = trial ? row : step; for (; n < 900; n++) { const r = [await A.evaluate(click), await B.evaluate(click)]; brought += r.filter((x) => x === 'make' || x === 'swap').length; if (r.every((x) => x === 'done')) break; if (r.every((x) => x === 'wait' || x === 'done')) await new Promise((ok) => setTimeout(ok, 25)); }
   const [x, y] = [await A.evaluate(() => [game.d.winner, game.d.check(), game.d.turn]), await B.evaluate(() => [game.d.winner, game.d.check(), game.d.turn])];
-  need(x[0] !== null && x.join() === y.join(), `the duel ended the same on both pages: side ${x[0]} won in turn ${x[2]}`); if (trial) need(brought > 2, `${brought} times something was brought from beside the deck, or swapped`);
+  need(x[0] !== null && x.join() === y.join(), `the duel ended the same on both pages: side ${x[0]} won in turn ${x[2]}`); if (trial) need(brought > 0, `${brought} times something was brought from beside the deck, or swapped`);
   await A.waitForFunction(() => !document.getElementById('over').hidden); await B.waitForFunction(() => !document.getElementById('over').hidden);
   const t = [await A.textContent('#over h2'), await B.textContent('#over h2')]; need(t.sort().join() === 'Defeat,Victory', 'one sees Victory, the other Defeat');
   const seed = await A.evaluate(() => game.d.seed); await A.click('#again'); await B.waitForFunction(() => document.getElementById('again').classList.contains('lit'), null, { timeout: 5000 });

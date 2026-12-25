@@ -132,7 +132,7 @@ export const STYLES = {
   Puppet: { way: 'Strings', name: 'Pulled Strings', text: 'Once a turn, you may turn a face-up rival monster from attack to defence, or from defence to attack.',
     win: 'Turn their weak side to you, and set them on each other.', weak: 'A single rival monster, strong on both sides.',
     sign: { name: 'The Show Goes On', text: 'A face-up rival monster strikes the strongest other one on its side. If it was set, you may open it when a rival monster attacks.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 2, equip: 1, gale: 1, smite: 1, deny: 1, revive: 1 } },
+    mix: [14, 4, 2], spells: { sign: 3, field: 2, equip: 1, mirror: 1, smite: 1, bolt: 1, revive: 1 } },
   Hero: { way: 'Many faces', name: 'Never the Same Mask', text: 'While you have a hero and hold no Quick Change, you draw one from your graveyard or deck instead of the top card.',
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
