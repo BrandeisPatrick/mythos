@@ -19,7 +19,7 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 **Sizes.** Small: under 20 parts, the core half hidden. Medium: one part flies far away from the body. Boss: no body at all, only the core and what circles it.
 
 **Moves.** `idle` the parts breathe apart and together; `attack` burst and snap; `defend` the parts close ranks, a sphere of field lines; `summon` dark parts, light, rise, snap;
-`fall` (0 = standing, the light goes out, the parts drop and lie): an extra clip, the game does not play it yet.
+`defeat` (0 = standing, the light goes out, the parts drop and lie): a fifth clip for when a machine falls in battle.
 
 | Slug | Machine | Level, ATK / DEF | Outline | Job |
 | --- | --- | --- | --- | --- |
@@ -31,5 +31,6 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
 | polarion | dragon | 8, 3000 / 2600 | open rings, two fans of blades, long neck and tail | the ace |
+| omnistar | Monadron, the fusion | 7, 3000 / 2500 | centaur, fists far ahead, a star of six blades behind the back | lodegar and repulsar pulled into one another by a second core |
 
-Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, omnistar, tyrannode. Nothing is removed by this deck.
+Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, tyrannode. Nothing is removed by this deck.

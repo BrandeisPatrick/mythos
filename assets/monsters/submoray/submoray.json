@@ -1,0 +1,67 @@
+{
+  "slug": "submoray",
+  "name": "Submoray, the Long Bite",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "tomatoad",
+    "porkullis"
+  ],
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 6,
+  "atk": 2600,
+  "defense": 2000,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "It lives in the gap behind the counter. Twelve inches, says the menu; nobody has seen the rest of it and come back for a second order.",
+  "model": "submoray.glb",
+  "art": "submoray_art.png",
+  "tris": 38182,
+  "bones": 18,
+  "size": [
+    2.78,
+    3.91,
+    2.37
+  ],
+  "min": [
+    -0.86,
+    -2.0,
+    0.07
+  ],
+  "max": [
+    1.92,
+    1.92,
+    2.44
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

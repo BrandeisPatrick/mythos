@@ -84,7 +84,7 @@ for i in range(2):
 
 # ---------------------------------------------------------------- movement
 wings = lambda up=0, back=0: {**both('wing1', 0, -up, back), **both('wing2', 0, -up * .4, back * .4)}
-cases = lambda o, r=0: {**both('case1', r, 0, o), **both('case2', 0, 0, o * .3)}
+cases = lambda o, r=0: {**both('case1', r, 0, -o), **both('case2', 0, 0, -o * .3)}
 arms = lambda up, el, w=0: {**both('ua', -up, 0, w), **both('la', -el, 0, 0)}
 m.stance({'head': (6, 0, 6), 'chest': (0, 0, 3), **wings(46, -20), **cases(10)})
 m.clip('idle', 110, {0: {}, 55: {'body': dict(loc=(0, 0, .03)), 'chest': (-2, 0, -2), 'head': (2, 0, -9), **wings(5, 3), **cases(4), **arms(5, 4)}, 110: {}}, loop=True)

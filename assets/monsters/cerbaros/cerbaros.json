@@ -2,24 +2,24 @@
   "slug": "cerbaros",
   "name": "Cerbaros, Three at the Gate",
   "deck": "Myth",
-  "role": "ace",
+  "role": "medium",
   "attribute": "DARK",
   "type": "Beast",
-  "level": 8,
-  "atk": 2900,
-  "defense": 2600,
+  "level": 6,
+  "atk": 2400,
+  "defense": 2100,
   "accent": "#ffb52e",
   "range": "melee",
   "reach": 4.6,
   "lore": "One head watches the road in, one watches the road out. The third has never been seen to sleep, and nobody who asked what it was watching has walked away on either road.",
   "model": "cerbaros.glb",
   "art": "cerbaros_art.png",
-  "tris": 55088,
+  "tris": 40088,
   "bones": 55,
   "size": [
     2.72,
-    4.09,
-    2.76
+    4.22,
+    2.75
   ],
   "min": [
     -1.36,
@@ -28,8 +28,8 @@
   ],
   "max": [
     1.36,
-    1.79,
-    2.74
+    1.92,
+    2.73
   ],
   "clips": {
     "idle": {
