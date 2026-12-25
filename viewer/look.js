@@ -36,6 +36,8 @@ export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
 // halo: light behind a dark figure (tools/pack.py).
+// A long word is set smaller, so that it stays on its line.
+const oneLine = (row) => { const n = row.textContent.length + row.querySelectorAll('.s').length * 1.7 + (row.children.length - 1) * 0.4; if (n > 9.6) row.style.setProperty('--one', (9.6 / n).toFixed(3)); };
 // The printed card (print.js says what stands where, cards.css how it is inked): picture, frame, name, element, stones, line of the deck, text, values.
 function card(x, art) {
   dress(); const q = facts(x), e = el('div', `card ${q.kind}`), [f, ft] = DECK[q.deck] ?? [PLATE[q.kind], '#fff'], [g1, g2] = ELEMENT[x.attribute] ?? ['#fff', '#0000'], win = el('i', 'win'), name = el('b', 'name'), band = el('span', 'band'), seal = el('u', `gem elt ${q.sign}`);
@@ -54,12 +56,12 @@ function card(x, art) {
 export function monsterCard(c, atk = c.atk, def = c.defense) {
   const e = card(c, { src: c.card && `${BASE}${c.slug}/${c.card}`, bg: scene(c.deck, c.level >= 7), near: c.near }), n = el('span', 'nums'); e.dataset.slug = c.slug;
   n.append(el('em', atk > c.atk ? 'up' : '', atk), el('em', def > c.defense ? 'up' : '', def)); e.append(n);
-  const own = monsterSigns(c.slug); if (own) { const small = monsterSigns(c.slug, true); own.classList.add('full'); small.classList.add('brief'); e.append(own, small); }
+  const own = monsterSigns(c.slug); if (own) { const small = monsterSigns(c.slug, true); own.classList.add('full'); small.classList.add('brief'); oneLine(small); e.append(own, small); }
   return e;
 }
 export function spellCard(s, name = s.name, deck = 'Dragon') { // the home ground looks different for every deck
   const own = drawn(s.kind, deck), e = card({ ...s, name, deck }, own ? { src: artOf(s.kind, deck) } : { src: emblemOf(deck), bg: scene(deck, true) }); // without a picture of its own: the deck's emblem before its home ground
-  const full = spellSigns(s, deck), brief = spellSigns(s, deck, true); full.classList.add('full'); brief.classList.add('brief'); e.append(full, brief);
+  const full = spellSigns(s, deck), brief = spellSigns(s, deck, true); full.classList.add('full'); brief.classList.add('brief'); oneLine(brief); e.append(full, brief);
   return e;
 }
 // A card that turns with the finger or the mouse, on a spring; its layers and the foil move with it (--px, --py, --tilt).
