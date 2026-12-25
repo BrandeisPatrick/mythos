@@ -660,6 +660,304 @@ def necklace(t, C, axis, W, r, n=30, at=0.0, front=(0, -1, 0), **kw):
     return on
 
 
+# ---------------------------------------------------------------- insects of the tomb
+
+def scaled(fn, C, k):
+    """A painter written for a part of size 1 round the origin, used on the part scaled by k and moved to C."""
+    def f(t):
+        keep = {n: getattr(t, n) for n in ('p', 'w', 'x', 'y', 'z', 'wx', 'wy', 'wz', 'px')}
+        h0 = t.h
+        t.w, t.p, t.px = ((t.w - np.asarray(C)) / k).astype(np.float32), t.p / k, t.px / k
+        t.x, t.y, t.z = t.p.T
+        t.wx, t.wy, t.wz = t.w.T
+        t.h = np.zeros_like(h0)
+        fn(t)
+        h1 = t.h
+        for n, v in keep.items():
+            setattr(t, n, v)
+        t.h = h0 + h1 * k
+    return f
+
+
+def royal(m, C, k0=1.0, bone='head', eye=EYE):
+    """The death mask of a king in the striped cloth, with beard and brow cobra. C: the middle of the mask; at k0 = 1 it is .63 m high."""
+    C = np.asarray(C, float); HD = np.zeros(3)
+
+    def put(g):
+        a = g.art
+        g = g.scale(k0).move(*C)
+        g.art = scaled(a, C, k0) if a else None
+        m.add(g, bone)
+    q_ = lambda x, y, z: HD + A(x, y, z)
+    sk = [ball((.235, .245, .315), 36, 26).move(*q_(0, .0, .03)), ball((.165, .150, .150), 26, 18).move(*q_(0, -.055, -.185)),                      # skull, jaw
+          ball((.062, .050, .045), 16, 10).move(*q_(0, -.180, -.285)),                                                                                 # chin
+          tube([q_(0, -.225, .070), q_(0, -.262, .0), q_(0, -.300, -.062), q_(0, -.262, -.092)], [(.024, .026), (.027, .030), (.040, .034), (.030, .018)], 16, 6),   # nose
+          tube([q_(-.070, -.196, -.158), q_(-.028, -.236, -.144), q_(0, -.236, -.150), q_(.028, -.236, -.144), q_(.070, -.196, -.158)], [.010, .019, .017, .019, .010], 12, 5),
+          tube([q_(-.060, -.196, -.168), q_(0, -.230, -.184), q_(.060, -.196, -.168)], [.010, .023, .010], 12, 6)]
+    for s_ in (1, -1):
+        sk += [ball((.075, .055, .070), 16, 12).move(*q_(s_ * .125, -.150, -.075)), tube([q_(s_ * .035, -.228, .085), q_(s_ * .105, -.225, .112), q_(s_ * .185, -.150, .085)], [.018, .022, .012], 12, 5)]
+
+
+    def mask(t):
+        x, y, z = np.abs(t.wx), t.wy - HD[1], t.wz - HD[2]
+        gold(t, 1., v=np.clip(.55 + z * .8 + .22 * t.n[:, 2] - .10 * (t.n[:, 1] > 0), 0, 1))
+        t.shade(.45, t.hollow, '#6a2a10')
+        F = (x, y, z)
+        for pts, w in (([(.030, .096), (.105, .128), (.195, .096)], .026), ([(.030, .012), (.075, .050), (.125, .050), (.170, .022), (.235, .030)], .022), ([(.030, .012), (.080, -.004), (.130, .000), (.170, .022)], .018)):
+            l = t.line(pts, w, 'front', on=F, soft=.004, taper=.5); t.paint(LAP0, l); t.raise_(.004, l)
+        lp = t.line([(0, -.166), (.035, -.163), (.070, -.160)], .010, 'front', on=F, soft=.003); t.shade(.8, lp, '#4a1008'); t.raise_(-.005, lp)
+        ed = t.soft((x / .175) ** 2 + ((z + .17) / .062) ** 2 - 1) * 0
+        red = t.line([(-.055, -.150), (0, -.150), (.055, -.150)], .020, 'front', on=(t.wx, y, z), soft=.006) + t.line([(-.045, -.182), (0, -.186), (.045, -.182)], .026, 'front', on=(t.wx, y, z), soft=.006)
+        t.paint(CARN, np.clip(red, 0, 1) * .55)
+
+
+    put(beast(sk, .0165, 4, 7000).brush(mask))
+    for s_ in (1, -1):
+        almond(m, C + q_(s_ * .100, -.212, .024) * k0, (s_ * .34, -.94, .02), (-s_ * .02, 0, 1), bone, .120 * k0, eye)
+    br = tube([q_(0, -.185, -.300), q_(0, -.215, -.42), q_(0, -.235, -.56), q_(0, -.285, -.66)], [(.040, .034), (.043, .036), (.050, .042), (.026, .024)], 18, 6, sharp=180)
+
+
+    def plait(t):
+        t.paint(LAP); f = ((t.z + np.abs(t.x) * .5) / .060) % 1
+        g = t.soft(.12 - np.abs(f - .5), .06); gold(t, g); t.raise_(.006, g)
+        gold(t, t.soft(.035 - t.z))
+
+
+    put(br.paint('#ffffff').use('bone').surface('smooth').brush(plait))
+
+    # ---- the royal cloth: broad wings beside the cheeks, two lappets on the breast, a plait on the back
+    N = 72
+    an = np.linspace(-pi, pi, N, endpoint=False); aa = np.abs(an)
+    # how far down each strand reaches from the crown: to the brow before the face, on the breast, over the shoulder, on the back
+    T_ = .225 + (1.18 - .225) * smoothstep(aa, .70, .78) + (.92 - 1.18) * smoothstep(aa, 1.36, 1.55) + (1.24 - .92) * smoothstep(aa, 2.0, 2.6)
+    top = HD[2] + .395
+    ks = np.concatenate([[0, .03, .09, .18, .30], np.linspace(.42, 1, 12)])
+    rows, qs = [], []
+
+
+    def hang(k, o=0.0):
+        d = np.where(T_ < .42, k * T_, np.where(k < .42, k / .42 * .40, .40 + (k - .42) / .58 * (T_ - .40)))
+        zz = top - d
+        X_, G_ = [0, .02, .06, .13, .24, .40, .62, .80, 1.0, 1.4], np.interp
+        r = G_(d, X_, [.015, .10, .175, .235, .275, .315, .395, .420, .370, .33])
+        side = np.abs(sin(an))
+        x = sin(an) * (r * (1 + .16 * side ** 3 * G_(d, [.2, .6, .9, 1.4], [0, 1, .6, 0])) - o)
+        ry = G_(d, X_, [.015, .10, .175, .235, .268, .285, .28, .29, .34, .42])
+        back = G_(d, [0, .3, .8, 1.3], [0, .02, .06, .20])
+        Y = -cos(an) * (ry - o + np.where(cos(an) > 0, 0, back)) + HD[1] + .045
+        lap = smoothstep(d, .52, .86) * smoothstep(aa, 1.62, 1.40) * (aa > .5)      # the two lappets draw together on the breast
+        xl = np.sign(an) * (.085 + np.clip((aa - .74) / .66, 0, 1) * .235)
+        yl = HD[1] - .175 + o + .16 * np.clip((aa - .74) / .66, 0, 1) ** 2 + .05 * smoothstep(d, .8, 1.2)
+        return np.stack([x * (1 - lap) + xl * lap, Y * (1 - lap) + yl * lap, zz], 1)
+
+
+    for k in ks:
+        rows.append(hang(k)); qs.append(k)
+    rows.append(hang(1.0, .025)); qs.append(1.0)
+    for k, o in ((1.0, .040), (.80, .045), (.55, .045)):
+        rows.append(hang(k, o)); qs.append(1.05)
+    g = _stitch(rows, True, 180)
+    q = np.concatenate([np.repeat(qs, N), [0, 1.05]])
+    ed = np.concatenate([np.tile(top - T_, len(rows)), [0, 0]])
+    g.p0 = np.stack([ed, 0 * q, q], 1)
+
+
+    def cloth(t):
+        x, y = t.wx, t.wy - HD[1] - .045
+        a = np.arctan2(x, -y); dn = top - t.wz
+        fan = np.hypot(np.abs(x), dn * .9 + .02)                                  # stripes fan out from the crown, then run level on the lappets
+        s = np.where(dn < .55, fan, .55 + (dn - .55) * 1.0 + np.abs(x) * .25)
+        s = fan * (1 - smoothstep(dn, .45, .75)) + (dn + .10) * smoothstep(dn, .45, .75)
+        nemes(t, s, .108, 1., .010)
+        b = t.soft(.036 - np.abs(t.wz - HD[2] - .215 - .02 * np.cos(a))) * (np.cos(a) > .2) * 0
+        e = t.soft(.045 - (t.wz - t.x)); gold(t, e); t.raise_(.008, e)
+        bands(t, t.wz - t.x, .135, t.soft(-t.wy + HD[1] - .03) * t.soft(HD[2] - .5 - t.wz), .036, .014)
+        t.shade(.4, t.hollow, '#1a0a40'); t.shade(.7, smoothstep(t.z, 1.0, 1.03), '#140a30')
+
+
+    put(g.paint('#ffffff').use('bone').surface('smooth').brush(cloth))
+    # the band on the brow and the small cobra that rises from it
+    a_ = np.linspace(-1.25, 1.25, 30)
+    bp = np.stack([.292 * sin(a_), HD[1] + .045 - .287 * cos(a_), HD[2] + .165 + .03 * cos(a_)], 1)
+    bn = np.stack([sin(a_), -cos(a_), 0 * a_], 1)
+    put(sweep(bp, bn, .036, .013, 0, 12).use('bone').surface('smooth').brush(lambda t: (gold(t), inlay(t, np.minimum(.020 - np.abs(t.x), cells(t.z, t.z, .066, 9)[0]), [BLUES, REDS, GREENS], t.soft(.022 - np.abs(t.x)) * (t.y < .05), .009, (np.floor(t.z / .066) % 3 + .5) / 3))))
+    ur = tube([q_(0, -.245, .19), q_(0, -.305, .24), q_(0, -.300, .32), q_(0, -.285, .385), q_(0, -.315, .43), q_(0, -.375, .425)], [(.024, .020), (.034, .022), (.062, .020), (.040, .022), (.028, .024), (.012, .012)], 16, 6, up=(0, 1, 0), sharp=180)
+    put(ur.use('bone').surface('smooth').brush(lambda t: (gold(t), inlay(t, .030 - np.hypot(t.wx, (t.wz - HD[2] - .315) * .55), REDS, t.soft(.034 - np.hypot(t.wx, (t.wz - HD[2] - .315) * .55)) * (t.n[:, 1] < 0), .010))))
+
+
+def dye(t, on):
+    """The brush, but it reaches only where `on` is."""
+    class M:
+        def __getattr__(s, n):
+            return getattr(t, n)
+
+        def paint(s, c, q=1.):
+            t.paint(c, np.asarray(q, np.float32) * on); return s
+
+        def shade(s, a, q=1., tint='#6a2f6e'):
+            t.shade(a, np.asarray(q, np.float32) * on, tint); return s
+
+        def light(s, a, q=1., tint='#fff0d8'):
+            t.light(a, np.asarray(q, np.float32) * on, tint); return s
+    return M()
+
+
+def merged(keys, extra):
+    """Two key tables in one."""
+    out = {f: dict(p) for f, p in keys.items()}
+    for f, p in extra.items():
+        out.setdefault(f, {}).update(p)
+    return out
+
+
+def track(hold, move):
+    """Keys of a planted foot: hold {frame: 0..1} and offsets {frame: (x, y, z)} in one table."""
+    t = dict(hold)
+    for f, v in move.items():
+        while f in t:
+            f += 1
+        t[f] = v
+    return t
+
+
+def breastplate(t, C, r0, W, n=34, mask=1., front=(0, -1, 0), up=(0, 0, 1), **kw):
+    """The broad collar on any round body: rings by the distance from a point C under the chin."""
+    w = t.w - np.asarray(C, float)
+    f, u = unit(front), unit(up)
+    sd = np.cross(f, u) * -1
+    r = np.linalg.norm(w, axis=1)
+    t.r = np.maximum(r, .02)
+    v = r - r0
+    collar(t, np.arctan2(w @ sd, -(w @ u) + 1e-4), np.clip(v, .001, W * .999), W, t.soft(np.minimum(v + .0, W - v)) * mask, n=n, **kw)
+
+
+class Insect(Quad):
+    """Noble insects: few smooth forms, painted. Bones: root, body, then whatever the parts bring along."""
+
+    def leg(s, k, q, r, parent='body', plant=True, bandat=.55, art=None, sides=14, foot=GOLD1):
+        """One leg from its joints q (left side; three or four points, the last is the tip), both sides at once."""
+        q = [A(*x) for x in q]
+        for n, (a, b) in enumerate(zip(q[:-1], q[1:])):
+            s.bone(f'{"ulfx"[n]}{k}.L', a, b, f'{"ulfx"[n - 1]}{k}.L' if n else parent)
+            s.bone(f'{"ulfx"[n]}{k}.R', a * [-1, 1, 1], b * [-1, 1, 1], f'{"ulfx"[n - 1]}{k}.R' if n else parent)
+        nb = len(q) - 1
+        if plant:
+            for d in ('.L', '.R'):
+                s.ik(k + d, (f'u{k}{d}', f'l{k}{d}', f'f{k}{d}'))
+        P, R_ = [q[0]], [r[0]]
+        for i in range(nb):
+            P.append(q[i] * .45 + q[i + 1] * .55); R_.append((r[i] * .5 + r[i + 1] * .5) * 1.10)
+            P.append(q[i + 1]); R_.append(r[i + 1])
+        g = tube(P, R_, sides, 4, sharp=180)
+        L = np.cumsum([0] + [np.linalg.norm(b - a) for a, b in zip(q[:-1], q[1:])])
+        k_ = max(r) / .075
+
+        def paintleg(t):
+            z = t.z
+            lapis(t, np.clip(.35 + .45 * z / L[-1] * 0 + .30 * t.n[:, 2] + .15, 0, 1))
+            for e in L[1:-1]:
+                ridge(t, z - e + .045 * k_, .026 * k_, .008); ridge(t, z - e - .045 * k_, .026 * k_, .008)
+            if bandat:
+                bands(t, z, L[1] + (L[2] - L[1]) * bandat, 1, .026 * k_, .011 * k_)
+            gold(t, t.soft(z - L[-1] + (L[-1] - L[-2]) * .55))
+        g.paint('#ffffff').use('bone').surface('smooth').brush(art or paintleg)
+        s.add(g, bones=[f'{"ulfx"[n]}{k}.L' for n in range(nb)], power=8, mirror=True)
+        return s
+
+    def wing(s, name, E, ang, ln, nf, art, parent='body', down=(0, 1, -.25), thick=.022, split=.45, curve=.0, scallop=.09, nv=9, mat='bone', out=None, wide=1.0):
+        """A pair of wings: E = leading edge from the root (left side), ang = how far the feathers lean outwards along it (degrees),
+        ln = their lengths, down = the way they hang at 0 degrees. Bones name1, name2 (.L .R).
+        The painter gets t.u along the edge, t.v down the feather, t.end its length there, t.k = u in 0..1, t.back."""
+        S1 = np.linspace(0, 1, max(nf, 1) * 4 + 1 if nf else 41)
+        E = np.array(E, float); E[:, 0] = E[0, 0] + (E[:, 0] - E[0, 0]) * wide
+        E_ = spline(E, 40)
+        e_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(E_, axis=0), axis=1))]); WL = e_[-1]
+        E_ = np.stack([np.interp(S1 * WL, e_, E_[:, i]) for i in range(3)], 1)
+        xs = np.linspace(0, 1, 201); kern = np.hanning(63); kern /= kern.sum()        # soft outlines: no corner where two lengths meet
+        soft_ = lambda y: np.convolve(np.pad(np.interp(xs, np.linspace(0, 1, len(y)), y), 31, 'reflect', reflect_type='odd'), kern, 'valid')
+        lk = lambda y, x: np.interp(x, xs, soft_(y))
+        a = np.radians(lk(ang, S1)); d0 = unit(down); o0 = unit(A(1, 0, 0) if out is None else out)
+        D_ = sin(a)[:, None] * o0 + cos(a)[:, None] * d0
+        L0 = lk(ln, S1); L_ = L0 * (1 - scallop * (2 * np.abs((S1 * nf) % 1 - .5)) ** 2.2) if nf else L0
+        nrm = -unit(np.cross(d0, o0)); V1 = np.linspace(0, 1, nv)
+        pts = np.stack([E_ + D_ * (L_ * v)[:, None] + nrm * curve * sin(v * pi) for v in V1], 1)
+        uv = np.stack([np.stack([S1 * WL, L_ * v], 1) for v in V1], 1)
+        g = sheet(pts, uv, (thick * (1 - .55 * V1))[None])
+
+        def fn(t):
+            t.u, t.v, t.k = t.x, t.z, np.clip(t.x / WL, 0, 1)
+            t.end = lk(ln, t.k).astype(np.float32); t.WL = WL; t.back = t.soft(t.y - .5, .1)
+            art(t)
+        i1 = int(np.argmin(np.abs(S1 - split)))
+        b_ = smoothstep(g.p0[:, 0] / WL, split - .16, split + .16)
+        for sx, d in ((1, '.L'), (-1, '.R')):
+            f = A(sx, 1, 1)
+            s.bone(name + '1' + d, E_[0] * f, E_[i1] * f, parent); s.bone(name + '2' + d, E_[i1] * f, E_[-1] * f, name + '1' + d)
+            h = g.copy()
+            if sx < 0:
+                h.v[:, 0] *= -1; h.f = [q[::-1] for q in h.f]
+            h.w = ('map', {name + '1' + d: 1 - b_, name + '2' + d: b_}, 0); h.sharp = 181
+            s.add(h.brush(fn))
+        return s
+
+    def visage(s, C, k, bone='head', brow=True, feel=1.0, eye=EYE, back=0.0):
+        """The face of the family's insects: a smooth shield of lapis with a golden mask, long kohl eyes, a sun on the brow, two feelers. Height about .9 k."""
+        C = A(*C)
+        q = lambda x, y, z: C + A(x, y, z) * k
+        P_ = [ball((.40 * k, .34 * k, .36 * k), 30, 20).move(*C), ball((.20 * k, .22 * k, .30 * k), 20, 14).move(*q(0, -.14, -.24))]
+        for sx in (1, -1):
+            P_.append(ball((.20 * k, .23 * k, .25 * k), 18, 12).move(*q(sx * .31, -.08, .07)))
+
+        def face(t):
+            x, y, z = np.abs(t.wx - C[0]) / k, (t.wy - C[1]) / k, (t.wz - C[2]) / k
+            lapis(t, np.clip(.62 + z * .7, 0, 1))
+            F = (x, y, z); FF = ((t.wx - C[0]) / k, y, z)
+            px = t.px; t.px = px / k
+            m_ = t.shape([(0, .21), (.10, .14), (.20, .05), (.29, -.10), (.20, -.34), (.09, -.54), (0, -.58), (-.12, -.40), (-.12, .0)], 'front', on=F, soft=.012)
+            gold(t, m_, v=np.clip(.62 + .5 * z, 0, 1)); t.raise_(.006, m_)
+            for w, c in ((.090, None), (.052, KOHL)):
+                a = t.line([(.075, -.030), (.17, .085), (.29, .130), (.42, .085), (.56, .10)], w, 'front', on=F, soft=.008, taper=.5) + t.line([(.075, -.030), (.18, -.035), (.30, .000), (.42, .085)], w, 'front', on=F, soft=.008, taper=.5)
+                a = np.clip(a, 0, 1); t.paint(c, a) if c else gold(t, a)
+            for zz in (-.40, -.47):
+                l = t.line([(0, zz - .03), (.07, zz), (.12, zz + .05)], .022, 'front', on=F, soft=.006); t.shade(.75, l, '#5a1a08')
+            # gold lines run from the brow over the skull to the neck: the own player sees the back
+            top = 1 - m_
+            for x0 in (.0, .20):
+                l = t.soft(.026 - np.abs(x - x0 * (1 - .4 * np.clip(-z, 0, 1)))) * top * ((z > .12) | (y > 0)); gold(t, l); t.raise_(.005, l)
+            t.px = px
+            if brow:
+                r = np.hypot(FF[0], z - .27) * k; on = (y < .05) * 1.0
+                gold(t, t.soft(.105 * k - r) * on); inlay(t, .085 * k - r, REDS, t.soft(.09 * k - r) * on, .018 * k)
+            t.shade(.35, t.hollow, '#1a0a40')
+        s.add(beast(P_, .042 * k, 5, 3600).brush(face), bone)
+        for sx in (1, -1):
+            almond(s, q(sx * .285, -.265, .055), (sx * .52, -.85, .08), (-sx * .22, 0, 1), bone, .30 * k, eye)
+            if feel:
+                g = tube([q(sx * .13, -.12, .30), q(sx * .22, -.30, .62), q(sx * .40, -.38, .92), q(sx * .66, -.28, 1.08 * feel), q(sx * .84, -.12, 1.02 * feel)], [.040 * k, .034 * k, .030 * k, .030 * k, .050 * k], 10, 5, sharp=180)
+                Lg = g.p0[:, 2].max()
+                s.add(g.use('bone').surface('smooth').brush(lambda t, Lg=Lg: (lapis(t, .7 + 0 * t.z), gold(t, t.soft(t.z - Lg * .80)), [ridge(t, t.z - Lg * e, .05 * k, .006) for e in (.25, .45, .65)])), bone)
+        return s
+
+    def ringed(s, P, R_, art, bones, sides=28, res=7, bead=0.0, segs=0, up=(1, 0, 0), power=5):
+        """A tail or abdomen: one tube, swelling between its joints (bead) ; the painter gets t.s = metres along, t.q = 0..1, t.top."""
+        P, R_ = np.asarray(P, float), np.asarray(R_, float)
+        if R_.ndim == 1:
+            R_ = np.stack([R_, R_], 1)
+        p, r = spline(P, res), np.maximum(spline(R_, res), 0)
+        d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+        if segs:
+            n = segs * 6 + 1; u = np.linspace(0, d[-1], n)
+            p = np.stack([np.interp(u, d, p[:, i]) for i in range(3)], 1); r = np.stack([np.interp(u, d, r[:, i]) for i in range(2)], 1)
+            r = r * (1 - bead * (1 - np.abs(sin(np.linspace(0, segs * pi, n))) ** .7))[:, None]
+        g = tube(p, r, sides, 1, up=up, sharp=180); L = g.p0[:, 2].max()
+
+        def fn(t):
+            t.s, t.q, t.L = t.z, np.clip(t.z / L, 0, 1), L
+            art(t)
+        s.add(g.paint('#ffffff').use('bone').surface('smooth').brush(fn), bones=bones, power=power)
+        return s
+
+
 # ---------------------------------------------------------------- effects: sand and soft sunlight
 
 _show0 = show
