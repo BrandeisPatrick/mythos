@@ -11,8 +11,9 @@ const open = async (hash = '') => { const p = await c.newPage(); p.on('pageerror
 // One sensible click, as in tools/play.mjs.
 const step = () => {
   const q = (x) => [...document.querySelectorAll(x)], btn = (t) => q('#acts button').find((x) => x.dataset.act === t), own = q('#f0 button'), aim = q('#f1 .aim'), hand = q('#hand button:not(.no)');
-  if (game.d.winner !== null) return 'done';
+  if (game.d.winner !== null) return 'done'; if (btn('Pass')) { btn('Pass').click(); return 'click'; } // a set card may answer, also when it is not your turn
   if (game.busy || game.d.player !== game.me) return 'wait';
+  const k = game.d.check(); window.same = window.was === k ? window.same + 1 : 0; window.was = k; if (window.same > 12) { document.querySelector('#end').click(); return 'click'; } // a card that leads nowhere
   const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
   (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? btn('Attack') ?? aim[0] ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
   return 'click';
