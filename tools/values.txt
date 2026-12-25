@@ -9,7 +9,7 @@ rhincora 6 2400 2300
 megalorn 8 3000 2300
 vigilette 3 1300 1500
 velocyne 4 1800 1100
-bombarque 4 1900 1000
+bombarque 4 1800 1000
 remendra 4 1700 1500
 corvantis 4 1700 1700
 hangarde 5 2200 2100
@@ -97,7 +97,7 @@ mantamelt 5 2000 1600
 bunkertoise 5 1900 2400
 submoray 6 2300 1900
 sandwyrm 7 2500 2100
-clubossus 8 3000 2700
+clubossus 8 3300 2800
 khepsol 3 1500 2000
 selkarth 4 1700 1500
 akridos 4 1800 1200
@@ -217,5 +217,13 @@ burger 5 2300 1900
 garden_club 6 2500 2400
 fish_sandwich 6 2600 2000
 cheeseburger 7 2800 2300
-figure_eight 6 2800 2200
-fivefold 7 3200 2600
+tetranyx 6 2800 2200
+pentavyrn 7 3200 2600
+holdfast 3 1000 2000
+quickstep 3 1500 900
+longshot 4 1900 900
+kickstar 4 1800 1100
+hardknock 4 1700 1300
+farthrow 5 2200 1700
+skyhook 6 2400 2200
+overtime 8 2900 2500

@@ -17,7 +17,7 @@ import { quicken } from './life.js';
 import { surface, surfaceKey, work, gleams, loadDetail } from './surface.js';
 import { TIERS, STEPS, LAST, plan, firstTier, trial, learn, createPilot } from './tier.js';
 import { reader, grab, join, raw, tidy } from './read.js';
-import { rig, move, dash } from './motion.js';
+import { rig, move, dash } from './motion.js'; import { createStory } from './story.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
 const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
@@ -40,7 +40,7 @@ const pick = (boss) => reader((slope, w) => Math.min(w, (slope ? T.slope : T.ski
 function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
-    const p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    let far = 0, p = null; p = grab(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto', mark: card.mark, size: card.bytes, part: (x) => { far = x; if (p) p.part = x; } }).then((b) => { gone(); return open_(b, card); }).then((g) => { if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; }); p.part = far; // the first report may come at once
     Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);
@@ -519,6 +519,7 @@ export function createWorld(canvas) {
       if (m && !s) { s = field[p][z] = { id: m.id, p, z, at: spot(p, z), hidden: null, pos: null, turn: 0, gone: false }; }
       if (s) {
         const card = d.cards[m.slug]; s.lies = m.hidden; s.wrap = m.mummy; if (m.hidden && s.body) { const o = s; s = field[p][z] = { id: o.id, p, z, at: o.at, lies: true, hidden: false, pos: o.pos, turn: 0, gone: false, tile: lay(card, o.at, p, { side: o.pos === 'def' }) }; leave(o); } s.info = card; // turned face-down again: the figure goes, its card is there once more
+        if (!s.body && !s.tile && !m.hidden && story.awaited(p, z)) { s.hidden = false; s.pos = m.pos; follows(s, story.awaited(p, z)); }
         if (!s.body && !s.tile && up.has(m.id)) { s.hidden = false; s.pos = m.pos; swoop(s); }
         if (s.hidden !== m.hidden || s.pos !== m.pos) {
           const face = m.hidden && p ? null : card, side = m.pos === 'def';
@@ -588,6 +589,14 @@ export function createWorld(canvas) {
     const at = m.root.position; vfx.dust(at, m.wide * 0.42, clamp(m.tall / 3.4, 0.7, 1.5));
     for (const s of field.flat()) if (s?.m && s.m !== m && s.ready) { const x = s.m.root.position.x - at.x, z = s.m.root.position.z - at.z, far = Math.hypot(x, z); if (far > 0.1 && far < 7) s.m.motion?.push(x, z, 0.32 * (1 - far / 8)); }
   }
+  // Decks that join and part in their own way. It comes out of the one before, so no card is laid down and no light rises.
+  const story = createStory({ spot, tween: (t, f) => tween(t, f), after: (t, f) => after(t, f), pause: (t) => pause(t), play, prepare: (c) => prepare(c), undress: (m) => undress(m), going, scene, watch: () => watch(), plain: () => T.tier === 'weak' });
+  function follows(s, show) {
+    s.body = prepare(s.info, true).then((m) => {
+      if (s.gone) return null; s.m = m; drive(s); fit(s, false); m.u.uWrap.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI;
+      m.root.position.copy(m.home); m.root.rotation.y = m.turn = m.face; scene.add(m.root); s.ready = m.root.visible = true; s.told = true; s.risen = show(m, s); return m;
+    }).catch((e) => { console.warn('no model for', s.info.slug, e.message); s.failed = true; return null; });
+  }
   function summon(s) {
     const m = s.m, long = Math.max(play(m, m.clips.summon ? 'summon' : 'idle', 0), 1.3);
     fade(s); ring(s.at, m.glow, m.wide * 0.75); if (calm) pillar(s.at, m.glow, m.wide * 0.42, m.tall * 1.5); shine(V(s.at.x, 1.5, s.at.z), m.glow, calm ? 12 : Math.max(18, vfx.arrive(m)), 0.9);
@@ -596,6 +605,7 @@ export function createWorld(canvas) {
     return long;
   }
   function leave(s) {
+    if (s.story) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } return; } // it goes on in another shape, see story.js
     if (s.kept) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); return; } // it is in the air
     if (s.dived) { s.gone = true; if (s.tile) { scene.remove(s.tile); s.tile.dispose(); } scene.remove(s.m.root); s.m.mixer.stopAllAction(); undress(s.m); return; } // the sea has it already
     s.gone = true; gone(s.id, s.p, s.at.clone().setY(s.m ? Math.min(s.m.tall * 0.5, 1.6) : 0.4), s.m?.glow, s.m ? 0.3 : 0.1); if (s.tile) { if (s.m) { scene.remove(s.tile); s.tile.dispose(); } else burn(s.tile); }
@@ -1038,13 +1048,16 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
 
   // Two of a side become one. The camera comes to them; both rise, circle each other faster and closer, turn to light and meet; the light falls where the new one will stand.
-  async function fuse(p, two, z, gone, close = true) {
+  // Taken apart. to: [{ z, slug }]. False: this one has no clip for it.
+  async function part(p, z, to, gone) { const s = field[p][z]; if (calm || !s?.m) return false; hold++; return story.part(p, s, to, gone); }
+  async function fuse(p, two, z, gone, close = true, into = null) { // into: the card of the one they become
     if (calm) return gone(); const left = watch(), on_ = spot(p, z), S2 = two.map((q) => field[p][q]).filter((s) => s?.m), mid = V(clamp(S2.reduce((n, s) => n + s.at.x / S2.length, 0), -PITCH, PITCH), 0, on_.z), high = 2.6, gold = '#ffd36b'; hold++;
     if (close) { const r = W < H ? 2.6 : 3.4, see = [V(mid.x - r, 0, mid.z), V(mid.x + r, 0, mid.z), V(mid.x, W < H ? 5.6 : 6.4, mid.z), V(mid.x, 0, mid.z + 1.6)], c = sight(see, (p ? [0.35, -0.35, 0, 0.7, -0.7] : [-0.35, 0.35, 0, -0.7, 0.7]), [0.26, 0.4], [H * 0.08, W * 0.1, H * 0.2, W * 0.1]); mode = 'close'; lit = [mid]; clear(S2, c, [see]); go(c, 5.5); await pause(0.45); if (left()) return gone(); }
+    if (into && await story.join(p, S2, z, into, gone)) return;
     for (const [i, s] of S2.entries()) { // the figures themselves leave the ground
       const from = s.m.root.position.clone(), a0 = Math.atan2(from.z - mid.z, from.x - mid.x) || (i ? 0 : Math.PI), r0 = Math.max(from.distanceTo(mid), 1.2), h = Math.min(s.m.tall * 0.5, 1.6); s.m.turn = undefined;
       ring(from, gold, 2.2); vfx.bloom(from.clone().add(V(-0.8, 0, 0)), from.clone().add(V(0.8, 0, 0)), 0.8); shine(from.clone().setY(1.5), gold, 16, 1.2);
-      tween(1.25, (t) => { if (s.gone) return; const e = mild(t), a = a0 + e * e * Math.PI * 2.2, q = r0 * (1 - e * 0.72); s.m.root.position.set(mid.x + Math.cos(a) * q, e * (high - h) + 0.2 * Math.sin(t * 9) * (1 - t), mid.z + Math.sin(a) * q * 0.7); s.m.root.rotation.y += 0.04 + e * 0.16; s.m.root.scale.setScalar(1 - 0.4 * smooth(t, 0.55, 1)); s.m.u.uFlash.value = smooth(t, 0.35, 1) * 0.4; });
+      tween(1.25, (t) => { if (s.gone) return; const e = mild(t), a = a0 + e * e * Math.PI * 2.2, q = r0 * (1 - e * 0.72); s.m.root.position.set(mid.x + Math.cos(a) * q, e * (high - h) + 0.2 * Math.sin(t * 9) * (1 - t), mid.z + Math.sin(a) * q * 0.7); s.m.root.rotation.y += 0.04 + e * 0.16; s.m.grow = 1 - 0.4 * smooth(t, 0.55, 1); s.m.u.uFlash.value = smooth(t, 0.35, 1) * 0.4; });
       for (let q = 0; q < 5; q++) after(0.3 + q * 0.18, () => { if (!left() && !s.gone) sparks(s.m.root.position.clone().setY(s.m.root.position.y + h), 0.7, gold, 8, 0.5); });
     }
     await pause(S2.length ? 1.2 : 0.3); if (left()) return gone(); const top = mid.clone().setY(high); gone();
@@ -1062,7 +1075,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   async function present(p, z, long = true, onRise) { // onRise: the monster stands there now
     const s = field[p][z], left = watch(); if (!s) return; hold++;
     await Promise.race([s.body, new Promise((ok) => setTimeout(ok, long ? 8000 : 1500))]); // a slow connection never stops the duel
-    if (!s.m || left()) return;
+    if (!s.m || left()) return; if (s.told) { onRise?.(); return pause(0.2); } // it has just been seen coming
     if (s.up) await Promise.race([s.up, pause(0.9)]); if (left()) return; onRise?.();
     const time = Math.max(s.m.clips.summon?.getClip().duration ?? 0, 1.5);
     if (long && !calm) { const c = hero(s); mode = 'close'; lit = [s.at]; clear([s], c, [block(s.m)]); go(c, 4); s.m.mixer.setTime(0); play(s.m, s.m.clips.summon ? 'summon' : 'idle', 0); }
@@ -1294,7 +1307,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
   resize();
   return {
-    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, seal, power, resize, home, reset, show, step,
+    sync, keep, toll, setGround, fight: duel_, present, triumph, cast, dive, soar, shoot, fuse, part, seal, power, resize, home, reset, show, step,
     preload, known: (cards) => tidy(cards, BASE), // the list of monsters is there: old versions kept from earlier visits go
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) {

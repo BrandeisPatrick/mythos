@@ -1,5 +1,5 @@
 // Two pages play a whole duel against each other through game/net.js (two tabs, no internet), clicking what players would click.
-//   node tools/pair.mjs [trial]     trial: Hero against Kitchen, also while their monsters are still being built (tools/trial.mjs)
+//   node tools/pair.mjs [trial] [a=Sports b=Kitchen]     trial: Hero against Kitchen, also while their monsters are still being built (tools/trial.mjs)
 import path from 'node:path';
 import { serve, browser } from './sheet.mjs'; import { index, step as row } from './trial.mjs';
 
@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, '..'), s = await serve(), b = awa
 const need = (ok, why) => { if (!ok) throw new Error(why); console.log('ok  ', why); };
 const c = await b.newContext({ viewport: { width: 1280, height: 720 } });
 await c.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
-const trial = process.argv.includes('trial'), two = trial ? ['Hero', 'Kitchen'] : null; if (trial) await c.route('**/assets/monsters/index.json', (r) => r.fulfill({ body: JSON.stringify(index), contentType: 'application/json' }));
+const trial = process.argv.includes('trial'), arg = (k) => process.argv.find((x) => x.startsWith(`${k}=`))?.slice(2), two = trial ? ['Hero', 'Kitchen'] : arg('a') && arg('b') ? [arg('a'), arg('b')] : null; if (trial) await c.route('**/assets/monsters/index.json', (r) => r.fulfill({ body: JSON.stringify(index), contentType: 'application/json' }));
 const open = async (hash = '') => { const p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(`${s.url}/index.html?net=local${hash}`); await p.waitForFunction(() => window.game, null, { timeout: 20000 }); await p.evaluate(() => { game.pace = 0.01; game.fast = true; }); return p; };
 // One sensible click, as in tools/play.mjs.
 const step = () => {
@@ -38,7 +38,8 @@ try {
   need(await A.isDisabled('#again') && await A.textContent('#again') === 'Waiting', 'a rematch: one asks, the button of the other lights up'); await B.click('#again');
   for (const p of [A, B]) await p.waitForFunction((k) => game.d.seed !== k && game.d.winner === null && document.getElementById('over').hidden, seed, { timeout: 8000 });
   const h = () => [game.d.seed, game.d.player, game.d.check(), game.d.me && document.querySelectorAll('#hand button').length > 3].join();
-  need(await A.evaluate(h) === await B.evaluate(h), 'the next duel starts the same on both pages');
+  let same = false; for (let i = 0; i < 50 && !(same = await A.evaluate(h) === await B.evaluate(h)); i++) await A.waitForTimeout(100); // a deck that begins with a question answers it first
+  need(same, 'the next duel starts the same on both pages');
   await A.goBack(); need(await A.evaluate(() => !document.getElementById('sure').hidden && !document.body.classList.contains('choosing')), 'the back button asks before it leaves'); await A.goBack(); need(await A.evaluate(() => document.getElementById('sure').hidden && !!game.d), 'back once more goes on with the duel');
   need(!errs.length, 'no errors');
 } catch (e) { console.log('FAILED', e.message, [...new Set(errs)].join('\n')); process.exitCode = 1; } finally { await b.close(); s.close(); }

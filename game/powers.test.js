@@ -1,9 +1,9 @@
 // What came with the powers: monsters that are started, targets that are chosen, three more answers and their chains, help for whoever has lost the table, six cards at the end.
-import { all as playing, old, soon } from './cast.js';
+import { all as playing, old, guests, soon } from './cast.js';
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { Duel, buildDeck, think, reply, RULES, SPELLS, STYLES, ANSWERS } from './rules.js'; import { EFFECTS } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
 
-const all = playing, low = { slug: 'low', level: 4, atk: 1500, defense: 1200 }, big = { slug: 'big', level: 8, atk: 2800, defense: 2400 }, cards = [low, big, ...all, ...old];
+const all = playing, low = { slug: 'low', level: 4, atk: 1500, defense: 1200 }, big = { slug: 'big', level: 8, atk: 2800, defense: 2400 }, cards = [low, big, ...all, ...old, ...guests];
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o }), up = (kind) => ({ ...spell(kind), up: true });
 function duel(styles = [], minds = ['ask', 'ask']) { const d = new Duel(cards, buildDeck([low, big]), buildDeck([low, big]), 7, styles); d.begin(); d.turn = 3; d.me.hand = []; d.foe.hand = []; d.minds = minds; return d; }
 const kinds = (ev) => ev.map((e) => e.e), refused = (d, m) => { const was = d.check(); assert.throws(() => d.do(m)); assert.equal(d.check(), was, 'a refused move changes nothing'); };
@@ -191,7 +191,7 @@ test('Starship: whom it aims at is destroyed when its next turn begins, if he st
 });
 test('Topology: whoever stands across from a knot cannot attack, as long as it lies open; the computer ties up the strongest', () => {
   const d = duel(['Fish', 'Topology'], [reply, reply]); d.me.field[1] = mon('big'); d.me.field[2] = mon('low'); d.foe.field[3] = mon('strophane', { plus: 500 }); assert.equal(d.canAttack(1), false); assert.ok(d.canAttack(2)); refused(d, { a: 'attack', z: 1, t: 3 }); d.foe.field[3].hidden = true; assert.ok(d.canAttack(1)); d.foe.field[3].hidden = false; d.foe.field[0] = d.foe.field[3]; d.foe.field[3] = null; assert.ok(d.canAttack(1));
-  const t = duel(['Topology', 'Fish'], [reply, reply]); t.me.hand = [hand('strophane')]; t.foe.field[0] = mon('big'); t.foe.field[3] = mon('low', { plus: -500 }); /* one it can stand up to, or it had better hide */ for (let i = 0; i < 5 && !t.me.field.some(Boolean); i++) think(t)?.(); assert.equal(t.me.field[4]?.slug, 'strophane');
+  const t = duel(['Topology', 'Fish'], [reply, reply]); t.me.hand = [hand('strophane')]; t.foe.field[0] = mon('big'); t.foe.field[3] = mon('low', { plus: -400 }); for (let i = 0; i < 5 && !t.me.field.some(Boolean); i++) think(t)?.(); assert.equal(t.me.field[4]?.slug, 'strophane');
 });
 test('Dragon: a rider and his own dragon become one, and whatever brings it down, he lands on his feet', () => {
   const d = duel(['Dragon', 'Fish'], [reply, reply]), f = { id: 7001, type: 'monster', slug: 'kaishenar', extra: true }; d.me.extra = [f]; d.me.field[0] = mon('rimelda'); d.me.field[1] = mon('shenlao'); assert.equal(d.canFuse(f), false, 'not his own'); d.me.field[3] = mon('kaivorn', { hidden: true }); assert.equal(d.canFuse(f), false); d.me.field[3].hidden = false; d.me.field[4] = mon('kaivorn', { attacked: true }); assert.deepEqual(d.couple(f), [3, 1]);
@@ -199,4 +199,10 @@ test('Dragon: a rider and his own dragon become one, and whatever brings it down
   d.finish(); const c = spell('smite'); d.me.hand = [c]; const ev = d.do({ a: 'play', id: c.id, at: 3 }); assert.deepEqual(kinds(ev).slice(-3), ['destroy', 'effect', 'rise']); assert.deepEqual([d.foe.field[3].slug, d.foe.field[3].id, d.foe.field[3].pos], ['kaivorn', rider, 'def']); assert.deepEqual(d.foe.grave.map((x) => x.slug).sort(), ['kaishenar', 'shenlao']);
   const b = duel(['Dragon', 'Fish'], [reply, reply]); b.me.field[1] = mon('glacendra', { plus: -2000 }); b.me.grave = [hand('rimelda'), hand('frostvane')]; b.foe.field[2] = mon('big'); b.do({ a: 'attack', z: 1, t: 2 }); assert.equal(b.me.field[1].slug, 'rimelda'); assert.ok(!b.canAttack(1)); // in battle too
   const t = duel(['Dragon', 'Fish'], [reply, reply]); t.me.extra = [f]; t.me.field[0] = mon('kaivorn'); t.me.field[1] = mon('shenlao'); t.foe.field[2] = mon('low', { plus: 1050 }); think(t)?.(); assert.ok(t.me.field.some((m) => m?.slug === 'kaishenar'), 'the computer joins them when only the one gets through');
+});
+test('Sports: each turn three different players are on offer; one is taken, the others go under the deck', () => {
+  const at = (mind) => { const d = duel(['Fish', 'Sports'], [reply, mind]); d.choice = true; d.foe.deck = [spell('mend'), hand('kickstar'), hand('kickstar'), hand('overtime'), hand('hardknock'), hand('quickstep')]; return [d, d.finish()]; };
+  let [d, ev] = at('ask'); assert.deepEqual([ev.at(-1).e, d.ask.when, d.ask.p], ['ask', 'draft', 1]); assert.equal(d.me.hand.length, 0, 'instead of the card that is drawn'); const n = d.me.deck.length, [a, b, c] = d.ask.ids; assert.deepEqual(d.ask.ids.map((i) => d.me.deck.find((x) => x.id === i).slug), ['kickstar', 'overtime', 'hardknock']);
+  refused(d, { a: 'finish' }); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: d.me.deck[0].id }); ev = d.do({ a: 'answer', z: null, id: b, p: 1 }); assert.deepEqual(kinds(ev), ['draw']); assert.deepEqual(d.me.hand.map((x) => x.slug), ['overtime']); assert.equal(d.me.deck.length, n - 1); assert.deepEqual(d.me.deck.slice(-2).map((x) => x.id), [a, c]); assert.equal(d.ask, null); d.do({ a: 'finish' });
+  [d, ev] = at(reply); assert.equal(ev.at(-1).draft, true); assert.equal(d.ask, null); assert.equal(d.me.hand[0].slug, 'hardknock', 'the computer takes one it can bring at once');
 });

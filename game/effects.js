@@ -16,6 +16,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   medusync: 'flip tire', coilopter: 'flip return', palmagon: 'dock yank', solenake: 'stand double', repulsar: 'main kill 2000 part 1', fluxara: 'come weaken 300', polarion: 'main return 0 part 1',
   // Sports
   kitsune: 'come draw 1', boundra: 'stand pierce', strikara: 'hurt burn 500', slapshot: 'stand hard', clobberack: 'come kill 1800', gridrhino: 'win grow 500', uppercroc: 'main twice 0 life 1000', volleira: 'stand double', halcyra: 'win draw 1', grappolin: 'flip tire', grandslam: 'win grow 500',
+  holdfast: 'bench grow 600', quickstep: 'come past', hardknock: 'win grow 300', farthrow: 'bench draw 1', overtime: 'stand aura 200',
   jabberclaw: 'main twice 0 card', fairquill: 'bench grow 600', volanta: 'come past', helikar: 'bench draw 1', stadiodon: 'stand aura 200',
   // Myth
   amphorax: 'stand hard', gargolet: 'fall call 1800', heliandros: 'main tire 0 card', vipera: 'flip kill 2400', gorrath: 'stand hard', solhart: 'stand aura 200', anubrax: 'main kill 2500 life 1000', zephrax: 'stand double', hoplyon: 'stand aura 100', sphyrra: 'flip draw 1', petasyr: 'come draw 1', heliantheon: 'stand aura 300',
