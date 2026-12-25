@@ -363,8 +363,9 @@ HORNS = dict(                                                                  #
 WEARS = dict(swept='swept', three='swept', crown='swept', ribbon='swept', ring='ring', link='link', saddle='wide', eight='loop', back='back')
 
 
-def horn_parts(k, kind, thin=1.):
+def horn_parts(k, kind, thin=1., grown=1.):
     way_ = np.array(ROOT + HORNS[WEARS[kind]])
+    way_[4:] = way_[3] + (way_[4:] - way_[3]) * grown                          # the young have short horns
     n = len(way_)
     r = np.interp(np.linspace(0, 1, n), (0, .15, .32, .45, .72, 1), (.012, .036, .050, .056, .042, .0))
     if kind == 'back':
@@ -386,7 +387,7 @@ def horn_parts(k, kind, thin=1.):
     return out
 
 
-def head_parts(k=1., rank='medium', pale=False, wears='swept', keen=False):
+def head_parts(k=1., rank='medium', pale=False, wears='swept', keen=False, grown=1.):
     """The head at size k (about 1.35 k long), looking to -Y, neck joint at the origin. -> [(geo, 'head', 'jaw' or 'ear.L')]
     rank: small = shorter snout; boss = broader, longer cheek blades. pale: a white helm from the nose to the crown. wears: see HORNS.
     keen: longer eyes in a black socket, a stronger jaw with a full row below. Off for nodurath and trefyrn, which the owner chose without it."""
@@ -458,8 +459,8 @@ def head_parts(k=1., rank='medium', pale=False, wears='swept', keen=False):
     v = np.array([(.050, 0, 0), (-.050, 0, 0), (0, .095, 0), (0, -.120, 0), (0, 0, .040), (0, 0, -.03)])
     gem = Geo(v, [(4, 0, 2), (4, 2, 1), (4, 1, 3), (4, 3, 0), (5, 2, 0), (5, 1, 2), (5, 3, 1), (5, 0, 3)], mat='glow:' + MINT, sharp=5).paint(MINT)
     gem.tint('#d8fff2', lambda p, n: (p[:, 2] > .02) * 1.).rot(-14).move(0, -.27, .240)
-    out = [(skull, 'head'), (jaw, 'jaw'), (teeth, 'head'), (low, 'jaw'), (eye, 'head'), (gem, 'head!')] + horn_parts(k, wears, 1.15 if rank == 'boss' else 1.)
-    long = dict(small=.72, medium=1., boss=1.12)[rank]                         # cheek blades instead of ears
+    out = [(skull, 'head'), (jaw, 'jaw'), (teeth, 'head'), (low, 'jaw'), (eye, 'head'), (gem, 'head!')] + horn_parts(k, wears, (1.15 if rank == 'boss' else 1.) * min(1, .55 + .45 * grown), grown)
+    long = dict(small=.72, medium=1., boss=1.12)[rank] * (.35 + .65 * min(grown, 1.))                         # cheek blades instead of ears
     for pts, chord, up, pal in ((((.200, -.06, -.02), (.290, .10, -.01), (.370, .32, .03), (.415, .60, .09), (.420, .90, .17)), (.050, .092, .088, .054, 0), (1, -.3, .2), pale),
                                 (((.165, -.04, -.14), (.235, .10, -.18), (.290, .28, -.21), (.315, .48, -.21), (.300, .70, -.18)), (.045, .072, .062, .036, 0), (1, -.3, -.2), False)):
         p = np.array(pts)
