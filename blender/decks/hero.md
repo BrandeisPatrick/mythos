@@ -11,20 +11,21 @@ One fighter, seven armours. Nobody has seen the face. A spell turns the clasp, l
 - **Back.** What the player sees most: every form carries one large shell in its colour there (fin, tower, shoulder shell over the spine, open wings, mantle of fire, sun cape).
 - **Suit.** Three painted textures: ribs round the waist, quilting on the thighs, a broad weave in two darks on breast and arms.
 - **Eyes.** Two long cuts that rise to the temples, magenta, never another shape. Their line runs on round the cowl.
-- **Rank.** Base: body, scarf, half cape. Form: one big thing that makes the outline. Final: ring of six real pieces, one of each armour (blade, half gate, lance tip, feather, flame, half his mask), long cape, diadem.
-- **Stance.** Right foot before, left foot behind and out: so both table cameras see two legs, the breast and the back squarely.
+- **Rank.** Base: body, scarf, cape. Form: full armour and one boast. Final: the sun behind him has six blades, each in the shape and colour of one armour; long cape, crown, greatsword.
+- **Stance.** Seven forms, seven stances (table). Right foot before, left foot behind and out where he stands: so both table cameras see two legs, the breast and the back.
 
-| Slug | Form | Level | ATK / DEF | Second colour | Outline | Attack | role |
+| Slug | Form | Level | ATK / DEF | Colour | The boast | How he waits | Attack |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| masquerin | the hero | 4 | 1600 / 1400 | white | broad scarf tail, wide half cape | flying kick | small |
-| galerin | swift | 5 | 2300 / 1500 | lime `#b4de2e` | forearm and heel blades, back fin, scarf stretched level | drawn cut | form |
-| murarin | bastion | 6 | 1900 / 2900 | cobalt `#2f5fe0` | two halves of a gate at the shoulders | shield push | form |
-| lancerin | lance | 6 | 2500 / 1800 | violet `#7f55ee` | huge lance out to the side, one heavy shoulder, one solid horn | lance thrust | form |
-| alarin | wing | 6 | 2400 / 1900 | turquoise `#1fc3d0` | four hard wings lying open | dive | form |
-| cinderin | ember, ranged | 5 | 2200 / 1700 | orange `#f2701c` | great bow, fan and mantle of fire plates | arrow of embers | form |
-| aurorin | final | 8 | 3000 / 2500 | gold `#eab13c` | ring of armour pieces, diadem, shoulder blades, long cape | blow that travels on as rings | form |
+| masquerin | the hero | 4 | 1600 / 1400 | white, black | cape like a bird of prey | crouched, one hand on the ground | flying kick |
+| galerin | swift | 5 | 2300 / 1500 | lime on pine green | two arm blades | the runner before the start, one line from heel to brow | drawn cut |
+| murarin | bastion | 6 | 1900 / 2900 | cobalt | the two halves of the gate | square and low, a gatehouse | shield push |
+| lancerin (cover) | lance | 6 | 2500 / 1800 | storm violet, steel | the great arm and its bladed lance | leaning into the storm, left fist ahead | lance thrust |
+| alarin | wing | 6 | 2400 / 1900 | turquoise on night blue | four wings | hangs in the air, one knee drawn up | dive |
+| cinderin | ember, ranged | 5 | 2200 / 1700 | ember on burnt wine red | the bow of two flames, drawn | archer on one knee | arrow of embers |
+| aurorin (cover) | final | 8 | 3000 / 2500 | white, gold | the sun of six blades | upright, breast lifted, greatsword low | one cut out of the sun |
 
-**Legs.** Two dark plates with a white rim on each thigh and painted folds at groin and knee: they give the long black legs a build.
+**The armour kit (`hero.py`, second round).** Plates that follow the muscles and leave dark joints: `cuirass()`, `belt_()`, `pauldron_()`, `vambrace_()`, `leg_()`, `collar_()`, `helm_()`, `sword()`, `gem_()`. One painter, `plate()`: a narrow bright band a third of the way in, a dark core, one trim line, shade in the form's own dark (`hollow_`).
+`ANG` cuts the outlines straight from corner to corner, `LOD` thins the corners for all but the boss. Small head (8 to 8.7 heads tall), shoulders at least 3.5 heads wide, fists nearly a head long. Gems are all of one cut and one light. The bare hero (`masquerin`) wears no armour: he is what remains.
 
 **Clips.** `idle`, `attack`, `defend`, `summon` and one more in every model: **`defeat`** (about 2 s, does not loop, ends in the kneeling pose): a push, the shells let go, sink and lie round him, he kneels with the clasp still lit. It is meant to be played instead of the ashes when a form is beaten;
 its last frame shows the bare hero, so the base hero (`masquerin`) can take his place there. `summon` starts with the bare hero as well: a change on the spot needs no cut. Until the game knows `defeat`, it does no harm.
