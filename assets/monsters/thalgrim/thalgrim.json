@@ -12,22 +12,22 @@
   "lore": "He has lost eleven ships, and still commands them. The charts mark his harbour with a blank space, and captains sail around the blank.",
   "model": "thalgrim.glb",
   "art": "thalgrim_art.png",
-  "tris": 119804,
-  "bones": 133,
+  "tris": 101190,
+  "bones": 136,
   "size": [
-    4.26,
-    4.53,
-    3.53
+    3.72,
+    4.62,
+    4.52
   ],
   "min": [
-    -1.94,
-    -1.99,
-    -0.03
+    -1.64,
+    -1.97,
+    -0.01
   ],
   "max": [
-    2.33,
-    2.53,
-    3.5
+    2.08,
+    2.65,
+    4.51
   ],
   "clips": {
     "idle": {
