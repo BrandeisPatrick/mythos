@@ -182,4 +182,4 @@ show(K, 'fx_guard', (28, .3), (38, 1.0), (48, 1.2), (53, .02))
 bud = {'*root': .46, 'root': (0, 0, -70), '@hips': (0, 0, -.84), 'hips': (0, 0, 0), 'belly': (0, 0, 0), 'chest': (10, 0, 0), 'neck1': (34, 0, 0), 'neck2': (30, 0, 0), 'neck3': (20, 0, 0), 'head': (16, 0, 0), '%ray': (1., 0, 0), 'sole.fR': (0, 0, 0)} | F(hL=(.46, 1.20, HH), hR=(-.46, 1.20, HH), fL=(.46, -.56, FH), fR=(-.46, -.56, FH)) | cape(12, -58, 4)
 A.play('summon', 78, {0: bud, 9: bud | {'*root': .52}, 30: bud | {'*root': 1.02, 'root': (0, 0, 0), '@hips': (0, 0, -.60)}, 45: rear | {'*root': 1., 'root': (0, 0, 0)}, 54: rear | {'*root': 1., 'root': (0, 0, 0), '%ray': (-.08, 0, 0)}, 65: {'*root': 1., '@hips': (0, 0, -.12)} | cape(12), 78: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=34, pitch=-8, zoom=1.2, fov=40), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=34, pitch=-8, zoom=1.04, fov=40), ao_tint='#0c2a24', ao=.5)

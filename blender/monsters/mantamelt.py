@@ -1,160 +1,197 @@
-"""Mantamelt: a grilled cheese sandwich turned on its corner is the outline of a manta ray. Two toasts, and the cheese runs out at the trailing edge."""
+"""Mantamelt: a manta ray, whole and real, baked to a dark crust. It glides on the heat of the ovens, and molten cheese runs from the trailing edge of its wings."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from kitchen import *
 
 m = Monster('mantamelt', 'Mantamelt, the Molten Glide', deck='Kitchen', role='recipe', needs=['loafric', 'emmentail'], attribute='WIND', type='Beast', level=5,
-            atk=2200, defense=1700, accent='#ff6a4d', range='melee', reach=3.6,
+            atk=2200, defense=1700, accent='#ff8a1e', range='melee', reach=3.6,
             lore='It rises when the edges turn gold and not one breath sooner. Whoever stands under it is warm for the last time.')
-Zm = 1.45
+Z0, SPAN, LIFT = 1.45, 2.05, .78
 m.bone('root', (0, 0, 0), (0, 0, .3))
-m.bone('hips', (0, .1, Zm), (0, .1, Zm + .3), 'root')
-SPAN, LIFT = 1.62, .52
-lift = lambda x: LIFT * (np.abs(x) / SPAN) ** 1.7
-SETS = ('a', 'b', 'c')                                                           # lower toast, cheese, upper toast: each with its own back and wings
-for i, q in enumerate(SETS):
-    z = Zm + .10 * i
-    m.bone(q, (0, .35, z), (0, -.35, z), 'hips' if i == 0 else SETS[i - 1])
-    m.bone(q + 'w1.L', (.35, .05, z + lift(.35)), (.95, .08, z + lift(.95)), q)
-    m.bone(q + 'w2.L', (.95, .08, z + lift(.95)), (SPAN, .16, z + lift(SPAN)), q + 'w1.L')
-m.bone('tie', (0, -.60, Zm + .1), (0, -.90, Zm + .1), 'a')
-m.bone('head', (0, -.70, Zm), (0, -1.15, Zm), 'a')
-EY = np.array((.335, -.97, Zm + .155))
-m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'head')
-m.chain('horn', [(.24, -1.10, Zm - .02), (.33, -1.38, Zm - .06), (.22, -1.62, Zm - .02)], 'head', '.L')
-m.chain('tail', [(0, .75, Zm), (0, 1.10, Zm + .02), (0, 1.50, Zm + .10), (0, 1.92, Zm + .26), (0, 2.34, Zm + .52)], 'a')
+m.bone('hips', (0, .1, Z0), (0, .1, Z0 + .3), 'root')
+m.bone('body', (0, .45, Z0), (0, -.55, Z0), 'hips')
+lift = lambda x: LIFT * (np.abs(x) / SPAN) ** 1.75
+WX = [.40, .95, 1.50, SPAN]
+lead = lambda x: np.interp(np.abs(x), [0, .25, .45, .8, 1.2, 1.6, 1.9, SPAN], [-.98, -.95, -.78, -.52, -.22, .16, .52, .78])      # the leading edge, swept, its tip drawn back
+trail = lambda x: np.interp(np.abs(x), [0, .20, .45, .8, 1.2, 1.6, 1.9, SPAN], [.92, .88, .66, .46, .42, .54, .70, .80])
+mid = lambda x: (lead(x) + trail(x)) / 2
+m.chain('wing', [(x, float(mid(x)), Z0 + float(lift(x))) for x in WX], 'body', '.L')
+m.bone('lobe.L', (.27, -.92, Z0 - .02), (.36, -1.38, Z0 - .06), 'body')
+m.chain('tail', [(0, .86, Z0), (0, 1.30, Z0 + .03), (0, 1.80, Z0 + .10), (0, 2.35, Z0 + .22), (0, 2.95, Z0 + .42)], 'body')
 m.mirror_bones()
-m.bone('fx_burst', (0, -3.1, .9), (0, -3.1, 1.3), 'root')
-m.bone('fx_ring', (0, -3.1, .02), (0, -3.1, .4), 'root')
-m.bone('fx_ward', (0, -2.0, 1.4), (0, -2.0, 1.9), 'root')
+WB = ['wing1', 'wing2', 'wing3']
+m.bone('fx_burst', (0, -3.0, .8), (0, -3.0, 1.2), 'root')
+m.bone('fx_shock', (0, -3.0, .02), (0, -3.0, .3), 'root')
+m.bone('fx_ward', (0, 0, .02), (0, 0, .4), 'root')
+smooth = lambda f, x, h=.10: (f(x - h) + 2 * f(x) + f(x + h)) / 4                # rounds the corners of the outline
 
-o = even(np.array(spline(np.array([(0, -1.02), (.18, -.95), (.62, -.60), (1.10, -.20), (1.50, .06), (SPAN, .16), (1.50, .27), (1.02, .42), (.55, .66), (.20, .93), (0, 1.0),
-                                   (-.20, .93), (-.55, .66), (-1.02, .42), (-1.50, .27), (-SPAN, .16), (-1.50, .06), (-1.10, -.20), (-.62, -.60), (-.18, -.95), (0, -1.02)]), 8))[:-1], 104)
-up_ = lambda g, z: g.warp(lambda v: v + np.stack([0 * v[:, 0], 0 * v[:, 0], lift(v[:, 0]) + z], 1))
-
-
-def slice_(h, r):
-    a = np.linspace(.15, 1.5, 3)
-    p = [(0, 0, h)] + [(k, 0, h) for k in (.22, .44, .64, .80)] + [(.93, -r * .4, h)] + [(1, -r + r * math.sin(q), h - r + r * math.cos(q)) for q in a]
-    p += [(1, -r + r * math.cos(q), r - r * math.sin(q)) for q in np.linspace(.07, 1.42, 3)] + [(.93, -r * .4, 0)] + [(k, 0, 0) for k in (.80, .64, .44, .22)] + [(0, 0, 0)]
-    return slab(o, p)
-
-
-def grilled(top):
-    def fn(t):
-        q, _ = t._way(t.x, t.y, o, True, 1)
-        face = smoothstep(np.abs(t.n[:, 2]), .45, .7)
-        crust(t, 1 - face, 1.2, 4, up=t.n[:, 2] * .5 + .05, dust=0)
-        crumb(t, face, 4, 1.6, '#f4c678')
-        t.paint('#dc9340', face * smoothstep(t.noise(.45, 6, 3), -.4, .7) * .65)
-        t.paint('#b5642a', face * smoothstep(t.noise(.45, 6, 3), .35, 1.1) * .5)
-        if top:                                                                   # the bars of the grill run along the wings, like the marks of a ray
-            v = t.y + .62 * np.abs(t.x) * .55
-            g = t.stripes(v, .235, .30, .018, .4, 3, .016) * face * t.soft(q - .13, .04) * t.soft(np.abs(t.x) - .10, .05)
-            t.shade(.25, t.stripes(v, .235, .46, .018, .4, 3, .03) * face * t.soft(q - .11, .05), BURNT)
-            t.paint('#6e3013', g * .88).raise_(-.012, g)
-            t.light(.35, t.band(q, .075, .05, .02) * face, '#ffe6a4')
-        t.paint(t.ramp(q, [(0, '#8f4818'), (.05, '#bd6c2c')]), face * t.soft(.045 - q, .015))
-        t.shade(.4, t.hollow, BURNT)
-    return fn
-
-
-B_ = lambda q: [q, q + 'w1.L', q + 'w2.L', q + 'w1.R', q + 'w2.R']
-m.add(up_(matt(slice_(.15, .06), grilled(False)), Zm - .07), bones=B_('a'), power=5)
-R = np.hypot(*o.T).max()
-an = np.arctan2(o[:, 1], o[:, 0])
-aft = smoothstep(o[:, 1], .10, .45)                                              # it runs out behind, hardly in front
-dr_ = drips(21, 0, (.04, .40), .070, 8)(an % (2 * np.pi))
-ch = melt(o * .985, [(0, .02), (R * .3, .02), (R * .55, .02), (R * .8, .02), (R * .965, .015), (R, -.03), (R * 1.0, -.14), (R * .985, -.55)], R * 1.0 + .03 + aft * (.05 + dr_) + (1 - aft) * dr_ * .22, .055, rows=14)
-m.add(up_(ch, Zm + .085), bones=B_('b'), power=5)
-m.add(up_(matt(slice_(.15, .06), grilled(True)), Zm + .125), bones=B_('c'), power=5)
-
-# the ray itself: belly, head with its two horns, tail
-belly = lambda t: smoothstep(-t.n[:, 2], -.05, .35)
-sk = skin_(.6, 1.9, belly=belly)
+# ---- the body: one skin from wing tip to wing tip
+NX, NY = 72, 17
+xs = SPAN * np.sin(np.linspace(-np.pi / 2, np.pi / 2, NX + 1)) * .55 + SPAN * np.linspace(-1, 1, NX + 1) * .45
+v = []
+for sg in (1, -1):
+    for x in xs:
+        a, b = float(smooth(lead, x)), float(smooth(trail, x))
+        th = .030 + .245 * math.exp(-(x / .42) ** 2) + .060 * math.exp(-(x / 1.0) ** 2)
+        for j in range(NY + 1):
+            u = .5 - .5 * math.cos(math.pi * j / NY)
+            f = (u ** .55) * (1 - u) ** .80 * 1.75 * (1 + .25 * (1 - u))
+            z = sg * th * f * (1.0 if sg > 0 else .74)
+            z += -.05 * math.exp(-(x / .3) ** 2) * (1 - u) ** 2
+            v.append((x, a + (b - a) * u, Z0 + float(lift(x)) + z))
+n1, K = (NX + 1) * (NY + 1), NY + 1
+f = [(i * K + j, i * K + j + 1, (i + 1) * K + j + 1, (i + 1) * K + j) for i in range(NX) for j in range(NY)]
+f = [q[::-1] for q in f] + [tuple(k + n1 for k in q) for q in f]
+bd = Geo(v, f, sharp=180)
+if bd.normals()[(NX // 2) * K + 8][2] < 0:
+    bd.f = [q[::-1] for q in bd.f]
+for i in range(NX + 1):                                                           # the rims are one line
+    for j in (0, NY):
+        p = (bd.v[i * K + j] + bd.v[n1 + i * K + j]) / 2
+        bd.v[i * K + j] = p + (0, 0, .004)
+        bd.v[n1 + i * K + j] = p - (0, 0, .004)
+bd.p0 = np.column_stack([bd.v[:, 0], bd.v[:, 1], np.concatenate([np.ones(n1), -np.ones(n1)])])
 
 
-def under(t):
-    sk(t)
-    for s in (-1, 1):
-        for i in range(4):
-            g = t.line([(s * (.13 + .02 * i), -.34 + .15 * i), (s * (.24 + .02 * i), -.38 + .15 * i), (s * (.33 + .01 * i), -.34 + .15 * i)], .030, 'top', on=(t.wx, t.wy, t.wz)) * 0
-            d = np.hypot((np.abs(t.wx) - .26) * .32, t.wy + .32 - .16 * i - (np.abs(t.wx) - .26) ** 2)
-            t.shade(.30, t.soft(.020 - d, .008) * (t.n[:, 2] < -.3), CORAL).raise_(-.008, t.soft(.020 - d, .008) * (t.n[:, 2] < -.3))
+def back(t):
+    x, y = np.abs(t.x), t.y
+    top = smoothstep(t.z, -.2, .2)
+    v = t.noise(.5, 3, 3)
+    sp = x / SPAN
+    t.paint(t.ramp(v * .35 + sp * .5, [(-.3, '#2a100a'), (.05, '#3a170b'), (.35, '#5c2812'), (.65, '#8a451a')]))
+    # crust burst along lines that run from the shoulders to the wing tip, as muscles run under the skin
+    a, b = lead(x), trail(x)
+    u = np.clip((y - a) / np.maximum(b - a, .05), 0, 1)
+    n_ = 6
+    w = u * n_ + .22 * np.sin(x * 3.1) + t.noise(.30, 6, 2) * .22
+    k = np.abs(w % 1 - .5) * (b - a) / n_
+    on = smoothstep(x, .34, .60) * smoothstep(SPAN - x, .05, .5) * smoothstep(u, .06, .16) * smoothstep(u, .97, .88)
+    ln = t.soft(.027 * (1.1 - sp * .5) - k, .008) * on
+    t.light(.22, smoothstep(k, .06, .015) * on * (1 - ln), '#ffb060').raise_(.014, smoothstep(k, .02, .07) * on)
+    t.paint('#160706', t.soft(.044 * (1.1 - sp * .5) - k, .010) * on).raise_(-.016, ln)
+    hot = smoothstep(t.noise(.6, 9, 2), -.6, .1)
+    t.paint('#ff7a14', ln * hot).paint('#ffd070', t.soft(.012 - k, .006) * on * hot)
+    # the pale shoulder marks of a real manta, here two fields of gold crust
+    sh = t.soft(.17 - np.hypot((x - .50) * .62, (y + .46 + .42 * (x - .5)) * 1.55) + t.noise(.14, 4, 2) * .035, .03)
+    t.paint('#d98f3e', sh * .85).paint('#f0bd6c', sh * smoothstep(t.noise(.14, 5, 2), .0, .7) * .6)
+    c, r, i_ = t.cells(.15, 5, jitter=.95)
+    mz = smoothstep(.42 - x, 0, .14)                                              # along the spine the crust broke into small plates
+    t.shade(.5, t.soft(.10 - r, .05) * mz, '#100504').raise_(.008, smoothstep(c, .7, .2) * mz)
+    t.light(.16, smoothstep(c, .4, .1) * mz, '#ffb060')
+    e = smoothstep(u, .90, 1.)
+    t.paint('#b8692a', e * .7)
+    t.light(.25, t.soft(.030 - (y - a), .015), '#e0904a')
+    # below: pale crumb, five gill slits on each side with fire behind them, the wide mouth of a filter feeder
+    lo = 1 - top
+    t.paint(t.ramp(v * .3 + sp, [(-.1, '#f0d29a'), (.35, '#e0b270'), (.7, '#a8622a'), (1, '#6e3414')]), lo)
+    p_, _ = t.spots(.15, .014, 7, vary=.8, jitter=.95)
+    t.shade(.5, p_ * lo * smoothstep(1.2 - x, 0, .4), '#a8622a').raise_(-.006, p_ * lo)
+    for i in range(5):
+        yy = -.50 + .125 * i
+        d = y - yy - (x - .24) ** 2 * 1.2
+        g = t.soft(.020 - np.abs(d), .006) * t.soft(.115 - np.abs(x - .25 + .012 * i), .02) * lo
+        t.paint('#3a120a', t.soft(.034 - np.abs(d), .010) * t.soft(.135 - np.abs(x - .25 + .012 * i), .02) * lo)
+        t.paint('#ff7a14', g).paint('#ffd070', g * t.soft(.008 - np.abs(d), .005)).raise_(-.012, g)
+    mo = t.soft(.030 - np.abs(y + .90 - .10 * x ** 2 * 4), .010) * t.soft(.21 - x, .02) * lo
+    t.paint('#1c0806', mo)
+    t.shade(.45, t.hollow, '#1c0806')
 
 
-bd = ball((.52, .80, .20), 30, 14).move(0, -.02, Zm - .08)
-m.add(satin(bd, under), 'a')
-hd = fuse([ball((.40, .40, .20), 28, 16).move(0, -.86, Zm + .02), ball((.32, .20, .145), 24, 12).move(0, -1.12, Zm), ball((.14, .15, .13), 14, 10).move(.30, -.92, Zm + .11), ball((.14, .15, .13), 14, 10).move(-.30, -.92, Zm + .11)], .035, 7, 2800)
+ALL = ['body'] + [b + s for b in WB for s in ('.L', '.R')]
+m.add(satin(bd, back), bones=ALL, power=5)
+
+# ---- the lobes before the head, rolled like blades
+lb = tube([(.20, -.80, Z0 - .01), (.275, -.96, Z0 - .01), (.345, -1.16, Z0 - .03), (.335, -1.36, Z0 - .07), (.255, -1.50, Z0 - .10)], [(.050, .085), (.042, .105), (.030, .110), (.022, .080), (0, 0)], 14, 5, sharp=180)
 
 
-def face(t):
-    sk(t)
-    x = np.abs(t.wx)
-    l = t.band(t.wz, Zm - .015 + .30 * x ** 2, .030, .006) * t.soft(-t.wy - 1.02, .04) * t.soft(.34 - x, .02)
-    t.paint('#6e1420', l).raise_(-.012, l)
-    for s in (-1, 1):
-        n = t.soft(.020 - np.hypot(t.wx - s * .07, t.wz - Zm - .062), .005) * t.soft(-t.wy - 1.1, .03)
-        t.paint('#6e1420', n)
+def dark(t):
+    t.paint(t.ramp(t.n[:, 2], [(-1, '#d9a45c'), (-.3, '#8a451a'), (.2, '#3a170b'), (1, '#2a100a')]))
+    t.light(.2, smoothstep(np.abs(t.n[:, 2]), .5, 0) * smoothstep(-t.wy, .9, 1.4), '#ffb060')
+    t.shade(.4, t.hollow, '#1c0806')
 
 
-m.add(satin(hd, face), 'head')
-eye(m, 'head', 'lids', EY, .130, (.50, -1, -.02), 20, skin_(1.0, 1.75), open_=26)
-hn = tube([(.17, -1.00, Zm - .01), (.25, -1.14, Zm - .03), (.345, -1.36, Zm - .06), (.30, -1.56, Zm - .05), (.18, -1.68, Zm)], [(.10, .10), (.06, .115), (.042, .115), (.032, .08), (0, 0)], 16, 5, sharp=180)
-m.add(satin(hn, skin_(.6, 1.9, belly=lambda t: smoothstep(-t.n[:, 2], .3, .7) * .8)), bones=['head', 'horn1.L', 'horn2.L'], power=5, mirror=True)
-tl = tube([(0, .55, Zm - .06), (0, .80, Zm - .02), (0, 1.10, Zm + .02), (0, 1.50, Zm + .10), (0, 1.92, Zm + .26), (0, 2.20, Zm + .42), (0, 2.42, Zm + .58)], [.17, .13, .095, .070, .055, .062, 0], 16, 5, sharp=180)
+m.add(satin(lb, dark), bones=['body', 'lobe.L'], power=6, mirror=True)
+# the eye sits on the side of the head, small and dark
+for s in (1, -1):
+    def eye_p(t, s=s):
+        q = t.p / (np.linalg.norm(t.p, axis=1, keepdims=True) + 1e-9)
+        a = np.arccos(np.clip(q @ np.array((s * .85, -.45, .28), np.float32), -1, 1))
+        t.paint(t.ramp(a, [(0, '#0a0404'), (.36, '#0a0404'), (.42, '#ffb52e'), (.62, '#c85a14'), (.72, '#1c0806'), (2, '#1c0806')]))
+    m.add(satin(ball((.075, .15, .058), 16, 10).move(s * .345, -.78, Z0 + .035 + float(lift(.355))), dark), 'body')
+    m.add(wet(ball(.040, 16, 10), eye_p).move(s * .392, -.835, Z0 + .040 + float(lift(.4))), 'body')
 
 
-def tail_(t):
-    skin_(.6, 1.9, belly=lambda t: smoothstep(-t.n[:, 2], .3, .7) * .8)(t)
-    c = t.edge(t.wy, 1.52, .008, .05, .10, 3)                                       # its end was dipped in the cheese
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#f0a020'), (.5, CHEESE), (1, '#ffe07a')]), c).raise_(.016, t.edge(t.wy, 1.52, .02, .05, .10, 3))
-    t.shade(.4, t.band(t.wy, 1.50, .05, .02) * (1 - c), WINE)
+# ---- the whip of the tail, a small fin at its root
+tl = tube([(0, .70, Z0), (0, .92, Z0 + .005), (0, 1.30, Z0 + .03), (0, 1.80, Z0 + .10), (0, 2.35, Z0 + .22), (0, 2.80, Z0 + .37), (0, 3.15, Z0 + .52)], [.085, .070, .050, .038, .028, .017, 0], 12, 5, sharp=180)
 
 
-m.add(satin(tl, tail_), bones=['tail1', 'tail2', 'tail3', 'tail4'], power=5)
-# the cloth: a kerchief round the neck, over the upper toast's nose
-a_ = np.linspace(0, 2 * np.pi, 25)
-kc = tube([(math.sin(q) * .44, -.60 + .10 * math.cos(q), Zm + .075 + math.cos(q) * .285) for q in a_], [(.030, .095)] * 25, 10, 2, cap='none', up=(0, 1, 0), sharp=180)
-m.add(matt(kc, lambda t: (gingham(t, t.z, t.wy + .02, .075), t.shade(.4, t.hollow, WINE))), 'tie')
-m.add(knot(.14).rot(-90, 0, 0).rot(0, 0, 0).move(.0, -.38, Zm + .385), 'tie')
+def whip_(t):
+    dark(t)
+    k = (t.z / .115) % 1
+    t.shade(.4, t.soft(.10 - np.abs(k - .5), .06), '#0e0504').raise_(-.004, t.soft(.10 - np.abs(k - .5), .06))
+    h = smoothstep(t.wy, 2.2, 3.0)
+    t.paint('#ff7a14', h * .8).paint('#ffd070', smoothstep(t.wy, 2.8, 3.1))
 
-crumbs(m, 'fx_burst', (0, -3.1, .9), 18, 1.25, .10, (CHEESE, '#ffe07a', '#e8921c', CREAM), .8)
-shock(m, 'fx_ring', (0, -3.1, .02), 1.15, .085, CHEESE)
-napkin(m, 'fx_ward', (0, -2.0, 1.4), 1.25)
+
+m.add(satin(tl, whip_), bones=['tail1', 'tail2', 'tail3', 'tail4'], power=5)
+fn = extrude([(0, 0), (.24, .02), (.30, .20), (.20, .15), (.08, .09)], .03, 0, 3).rot(0, 0, 90).move(0, .74, Z0 + .055)
+m.add(satin(fn, dark), 'body')
+
+# ---- the cheese: a sheet under the rim that runs off the trailing edge
+n, k = 150, 7
+rs = np.random.RandomState(6)
+c = np.sort(rs.uniform(-1.86, 1.86, 17))
+ln_, wd = rs.uniform(.10, .46, 17), rs.uniform(.045, .085, 17)
+xs2 = np.linspace(-1.96, 1.96, n + 1)
+v, ow = [], []
+for x in xs2:
+    L = .085 + .030 * math.sin(x * 7) + float((ln_ * np.exp(-(np.abs(x - c) / wd) ** 2.6)).max())
+    L *= min(1, (1.99 - abs(x)) / .25) * (.45 + .55 * smoothstep(abs(x), .10, .30)) + .02
+    y0, z0 = float(smooth(trail, x)), Z0 + float(lift(x))
+    for sg in (1, -1):
+        for j in range(k + 1):
+            u = j / k if sg > 0 else 1 - j / k
+            s = -.16 + (L + .16) * u                                              # way over the rim: first along the back, then down
+            yy = y0 + min(s, .045) + (.10 * max(s - .045, 0))
+            zz = z0 + (.020 - .018 * min(max(s, 0) / .045, 1)) - max(s - .045, 0) * .97 + (.030 * min(1, -s / .06) * .5 if s < 0 else 0)
+            tk = .021 * math.sqrt(max(1 - u ** 5, 0)) * (min(1, u / .12 + .15))
+            v.append((x, yy + sg * tk * (1 if s > .03 else .2), zz + sg * tk * (0 if s > .05 else 1)))
+            ow.append((x, 0, (1 - u) * (L + .16)))
+K = 2 * (k + 1)
+ch = Geo(v, [(i * K + j, i * K + (j + 1) % K, (i + 1) * K + (j + 1) % K, (i + 1) * K + j) for i in range(n) for j in range(K)], sharp=180)
+if ch.normals()[(n // 3) * K + 1][2] < 0:
+    ch.f = [q[::-1] for q in ch.f]
+ch.p0 = np.array(ow)
+hot_ = lambda t: t.paint('#ffd266', smoothstep(t.z, .10, .01) * .5)
+m.add(satin(ch, amber(hot_)), bones=ALL, power=5)
+
+crumbs(m, 'fx_burst', (0, -3.0, .8), 16, 1.25, .10, ('#ffb52a', '#ff8a1e', '#6a3112', '#ffd070'), .8)
+shock(m, 'fx_shock', (0, -3.0, .02), 1.15, .09, '#ff9a3a')
+cloche(m, 'fx_ward', (0, 0, .02), 2.1)
+
 
 # ---- moves
-def flap(u, v, pose=None):
-    """Both wings: u raises the inner half, v the tip, degrees."""
-    out = {}
-    for q in SETS:
-        out.update({**both(q + 'w1', 0, -u, 0), **both(q + 'w2', 0, -v, 0)})
-    return merge(out, pose or {})
+def flap(a, b, c_, pose=None):
+    """Both wings, from the root to the tip, degrees upwards."""
+    return merge({**both('wing1', 0, -a, 0), **both('wing2', 0, -b, 0), **both('wing3', 0, -c_, 0)}, pose or {})
 
 
-m.stance(flap(6, 4, {'hips': dict(rot=(-4, 0, -6)), 'tail1': (0, 0, 6), 'tail2': (0, 0, 8)}))
-W = [dict(bones=['tail1', 'tail2', 'tail3', 'tail4'], axis='z', amp=9, lag=.12)]
-m.clip('idle', 80, {0: flap(0, 0), 20: flap(9, -8, {'hips': dict(loc=(0, 0, -.05))}), 40: flap(4, 12, {'hips': dict(loc=(0, 0, .0)), 'lids': shut(0)}), 44: {'lids': shut(1)}, 48: {'lids': shut(0)}, 60: flap(-12, 8, {'hips': dict(loc=(0, 0, .07))}), 80: flap(0, 0)}, loop=True, wave=W)
-m.clip('attack', 66, {
-    12: flap(26, 26, {'hips': dict(loc=(0, .45, .75), rot=(-28, 0, 0)), 'head': (18, 0, 0), 'lids': (16, 0, 0)}), 16: flap(30, 34, {'hips': dict(loc=(0, .45, .85), rot=(-30, 0, 0)), 'head': (20, 0, 0)}),
-    22: flap(4, 24, {'hips': dict(loc=(0, -1.0, .25), rot=(30, 0, 0)), 'head': (-10, 0, 0)}), 26: flap(-46, -34, {'hips': dict(loc=(0, -2.0, -.45), rot=(8, 0, 0)), 'head': (-16, 0, 0), **both('horn1', 0, 0, 18)}),
-    34: flap(-34, -30, {'hips': dict(loc=(0, -2.1, -.42), rot=(2, 0, 0)), 'head': (-8, 0, 0)}), 44: flap(22, 0, {'hips': dict(loc=(0, -1.2, .30), rot=(-14, 0, 0))}), 54: flap(-14, 14, {'hips': dict(loc=(0, -.2, .12), rot=(-4, 0, 0)), 'lids': (0, 0, 0)})},
-       fx=[dict(bone='fx_burst', start=25, peak=35, hold=37, end=46), dict(bone='fx_ring', start=25, peak=34, hold=35, end=44, scale=1.25)], hit=26, wave=[dict(bones=['tail1', 'tail2', 'tail3', 'tail4'], axis='x', amp=14, lag=.12)])
-fold = lambda y, z=0.: flap(38, 30, {'hips': dict(loc=(0, y, -.10 + z), rot=(-38, 0, 0)), 'head': (30, 0, 0), 'lids': (18, 0, 0)})
-m.clip('defend', 56, {9: fold(0), 22: fold(.12, .03), 40: fold(.03)}, fx=[dict(bone='fx_ward', start=6, peak=12, hold=40, end=48)], guard=(9, 42), wave=W)
-K, G = {}, -Zm + .22                                                              # it is stacked on the ground
-last = stack_in(K, ['b', 'c'], 5, 7, 6, 1.7, .03)
-hid = {'tie': dict(scale=1e-6), 'head': dict(scale=1e-6, loc=(0, .5, 0)), 'tail1': dict(scale=1e-6), 'lids': shut(1)}
-flat = flap(-19, -22, {'hips': dict(loc=(0, 0, G), rot=(0, 0, 0))})
-K[0], K[last + 6] = merge(K.get(0, {}), flat, hid), merge(K.get(last + 6, {}), flat, hid)
-K[last + 14] = merge(K.get(last + 14, {}), flap(-30, -10, {'hips': dict(loc=(0, 0, G + .10)), 'head': dict(scale=1, loc=(0, 0, 0)), 'tail1': dict(scale=1), 'tie': dict(scale=1)}))
-K[last + 24] = flap(22, 4, {'hips': dict(loc=(0, 0, .20), rot=(-10, 0, 0)), 'lids': shut(1)})
-K[last + 30] = {'lids': (-6, 0, 0)}
-K[last + 36] = flap(-10, 12, {'hips': dict(loc=(0, 0, .04)), 'lids': (0, 0, 0)})
-m.clip('summon', last + 48, K, wave=[dict(bones=['tail2', 'tail3', 'tail4'], axis='z', amp=9, lag=.12)])   # a waved bone keeps the size it starts with: not tail1
-dn = flap(-24, -20, {'hips': dict(loc=(0, -.05, G + .02), rot=(2, 0, 8)), 'head': (14, 0, 0), 'lids': shut(1), 'c': dict(loc=(.42, .28, .02), rot=(0, 7, 24)), 'b': dict(loc=(-.12, .06, 0), rot=(0, 0, -7)), 'tail1': (-6, 0, 0), 'tail3': (-14, 0, 20), 'tail4': (-14, 0, 20)})
-loose(m, 'defeat', 54, {9: flap(24, 20, {'hips': dict(loc=(0, .10, .22), rot=(-16, 0, 0)), 'lids': (20, 0, 0)}), 23: merge(dn, {'c': dict(loc=(.15, .1, .05), rot=(0, 2, 8))}), 26: merge(dn, flap(-14, -16, {'hips': dict(loc=(0, -.05, G + .08))})), 32: dn, 54: dn})
+m.stance(flap(4, 2, 0, {'hips': dict(rot=(-6, 7, -10)), 'tail1': (0, 0, 7), 'tail2': (0, 0, 8)}))
+W = [dict(bones=['tail1', 'tail2', 'tail3', 'tail4'], axis='z', amp=8, lag=.12)]
+m.clip('idle', 90, {0: {}, 18: flap(8, -2, -12, {'hips': dict(loc=(0, 0, -.05), rot=(0, -3, 0))}), 40: flap(6, 9, 10, {'hips': dict(loc=(0, 0, .0), rot=(1, -5, 0)), **both('lobe', 0, 0, 5)}), 64: flap(-14, -4, 8, {'hips': dict(loc=(0, 0, .09), rot=(0, -2, 0))}), 90: {}}, loop=True, wave=W)
+m.clip('attack', 68, {
+    12: flap(22, 18, 14, {'hips': dict(loc=(0, .5, .85), rot=(-24, -7, 0))}), 17: flap(28, 24, 20, {'hips': dict(loc=(0, .45, 1.0), rot=(-22, -7, 0))}),
+    23: flap(10, 18, 26, {'hips': dict(loc=(0, -.9, .30), rot=(32, -7, 4))}), 27: flap(-40, -26, -14, {'hips': dict(loc=(0, -1.95, -.42), rot=(14, -7, 6)), **both('lobe', 0, 0, 16)}),
+    35: flap(-30, -26, -22, {'hips': dict(loc=(0, -2.2, -.38), rot=(2, -7, 6))}), 45: flap(20, 2, -10, {'hips': dict(loc=(0, -1.4, .35), rot=(-14, -4, 4))}), 57: flap(-12, 2, 10, {'hips': dict(loc=(0, -.3, .12), rot=(-3, 0, 0))})},
+       fx=[dict(bone='fx_burst', start=26, peak=36, hold=38, end=47), dict(bone='fx_shock', start=26, peak=35, hold=36, end=45, scale=1.25)], hit=27, wave=[dict(bones=['tail1', 'tail2', 'tail3', 'tail4'], axis='x', amp=12, lag=.12)])
+fold = lambda y, z=0.: flap(30, 26, 24, {'hips': dict(loc=(0, y, z), rot=(-40, -7, 0))})
+m.clip('defend', 56, {9: fold(0), 22: fold(.12, .05), 40: fold(.03)}, fx=[dict(bone='fx_ward', start=6, peak=12, hold=40, end=48)], guard=(9, 42), wave=W)
+m.clip('summon', 66, {0: flap(34, 30, 24, {'hips': dict(loc=(-1.6, 3.4, 3.6), rot=(26, -30, -24))}), 12: flap(6, 14, 20, {'hips': dict(loc=(-.7, 1.6, .9), rot=(12, -26, -14))}), 22: flap(-26, -14, -4, {'hips': dict(loc=(0, .2, -.45), rot=(-8, -7, 0))}),
+                      32: flap(30, 12, -4, {'hips': dict(loc=(0, 0, .42), rot=(-20, -4, 0))}), 42: flap(-18, -4, 8, {'hips': dict(loc=(0, 0, .18), rot=(-6, 0, 0))}), 53: flap(8, 2, -6, {'hips': dict(loc=(0, 0, -.03))})}, wave=W)
+G = -Z0 + .16
+dn = flap(-19, -17, -14, {'hips': dict(loc=(0, -.05, G), rot=(6, -7, 14)), 'tail1': (-4, 0, 10), 'tail3': (-14, 0, 14), 'tail4': (-14, 0, 14)})
+m.clip('defeat', 54, {9: flap(22, 14, 8, {'hips': dict(loc=(0, .10, .22), rot=(-16, 0, 0))}), 23: dn, 26: merge(dn, flap(-12, -14, -16, {'hips': dict(loc=(0, -.05, G + .09))})), 32: dn, 54: dn})
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=24, zoom=1.2))
+    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=30, zoom=1.25, fov=40))
