@@ -8,26 +8,26 @@
   "level": 7,
   "atk": 2600,
   "defense": 2600,
-  "accent": "#ffc63a",
+  "accent": "#ffb347",
   "range": "ranged",
   "lore": "The priests wrote every way out of the underworld on it and hung it up to dry. In the morning it had read itself and left by the shortest one.",
   "model": "papyrath.glb",
   "art": "papyrath_art.png",
-  "tris": 33068,
+  "tris": 25080,
   "bones": 38,
   "size": [
     3.09,
-    4.3,
-    3.65
+    4.42,
+    3.75
   ],
   "min": [
     -1.58,
-    -1.74,
-    0.05
+    -1.46,
+    -0.05
   ],
   "max": [
     1.51,
-    2.56,
+    2.95,
     3.7
   ],
   "clips": {

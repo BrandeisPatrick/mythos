@@ -2,7 +2,7 @@
 
 **One idea:** every fighter is one plant species, grown to a warrior from its own leaves, stem, fruit and flower. Its armour is grown: plates of leaf, rind and husk, thorns for horns.
 
-**Building rule.** The body is the plant, never a person dressed in leaves: a column, a coil, a cane frame, a stalk, a rosette, a fruit. No two share a build: column, water rider, hooded mage, pelican dragon, sun serpent, lion, rosette, stag, armoured giant, tree. One big head form that is the flower, fruit, cap or trap of the species; at most eight broad leaf sheets.
+**Building rule.** The body is the plant, never a person dressed in leaves, and a plant needs no face (`saguardian`, `bambusar`): a column, a coil, a cane frame, a stalk, a rosette, a fruit. No two share a build: globe, water rider, hooded mage, pelican dragon, sun serpent, lion, rosette, sheaf of lances, armoured giant, rose dragon. One big head form that is the flower, fruit, cap or trap of the species; at most eight broad leaf sheets.
 Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, bark, wax. Shared there: `strip` and `disc` (curved sheets that know their own flat drawing), `leafart`, `petalart`, `stemart`, `sign`, `eyes`, `hands`, `rootfoot`, `bloom` (petals on hinges) and `Actor` (poses with true points for hands and feet, leaves that swing after).
 
 | | |
@@ -23,15 +23,15 @@ Everything else is painted by `garden.py`: veins, ribs, thorn stars, florets, ba
 
 | Slug | Species, and its three telling features | Role | Level, ATK / DEF | Flower colour | Replaces |
 | --- | --- | --- | --- | --- | --- |
-| **saguardian** | Saguaro (*Carnegiea gigantea*): ribs, thorn cushions in rows, one flower and red fruit; brow horns, a crest and a club of thorn, a cracked mouth | small, melee | 3, 1400 / 2000 | crimson | bramblit |
+| **saguardian** | Golden barrel cactus (*Echinocactus grusonii*), and only that, no face: a ribbed globe, long amber thorns, one flower on the crown. It rolls and fires its thorns | small, melee | 3, 1400 / 2000 | crimson and gold | bramblit |
 | **nymphaedra** | White water lily (*Nymphaea alba*): slit pad with violet underside, crown of petals behind a closed helm, skirt of petal blades, pad as shield, bud as spear | small, melee | 3, 1000 / 2100 | rose | herself, new body |
 | **amanitor** | Death cap (*Amanita phalloides*): the cap is the hood of a mage with a dark face, the torn ring a collar, the sac a long coat; a staff with a lamp of spores | small, melee | 4, 1800 / 1300 | ivory | thornwick |
 | **nepelikar** | Tropical pitcher plant (*Nepenthes*) as a pelican dragon: the jug is the throat under a long beak, lid as crest, leaves as wings | small, ranged | 4, 1600 / 1800 | wine red and amber | pollenna |
 | **taraxleon** | Dandelion (*Taraxacum officinale*, the lion's tooth) as a lion: a mane of toothed leaves inside a great clock of seeds that fly away, hide of leaf scales, a flower on the tail | medium, melee | 5, 2200 / 1600 | seed white and yellow | extra, or for verdantis |
 | **girasolde** | Sunflower (*Helianthus annuus*) as a sun serpent: a horned head with a golden mask in front of the bloom, double ring of rays, leaves as a cape | medium, ranged | 5, 2200 / 1700 | gold | extra |
 | **snaptrix** | Venus flytrap (*Dionaea muscipula*): trap with interlocking teeth, red lobes, winged leaf stalks; a crown of thorn, two traps for hands | medium, ranged | 5, 2000 / 2300 | crimson | herself, new body |
-| **bambusar** | Golden bamboo with the green groove (*Phyllostachys vivax*) as a stag: jointed canes with double nodes, antlers swept back, husks as plate, a light in the cage of canes, one great leaf over the back | medium, melee | 6, 2400 / 1700 | gold and husk | mantissa |
+| **bambusar** | Golden bamboo with the green groove (*Phyllostachys vivax*), and only that, no face: canes cut like lances, twisted through one waist of dark rope, green light in the cuts | medium, melee | 6, 2400 / 1700 | gold, green light | mantissa |
 | **cucurbaron** | Giant pumpkin (*Cucurbita maxima*): a king in armour of rind: ribbed shoulders, breast lit from inside, helm with a visor under a crown of thorn, leaf as cape | boss, melee | 7, 2700 / 2700 | orange | scarabront |
-| **sylvagrand** | Horse chestnut (*Aesculus hippocastanum*): dark plated bark with light in its cracks round an amber heart, plates of bark, antlers out of the crown, leaves of seven fingers, the shiny nut | boss, ranged | 8, 2800 / 2900 | amber | himself, new body |
+| **sylvagrand** | A dark rose (*Rosa*) as a dragon: petals for wings and mane, scaled stem, thorns down back and tail; on guard it closes to a bud | boss, ranged | 8, 2800 / 2900 | deep crimson | himself, new body |
 
 **verdantis**, the fusion (level 7, 2900 / 2800, ranged): the stag and the sunflower grown into one; a knightly stag of leaf scales, the bloom a halo behind a horned head, antlers over it, two leaves as a cape. **rosabriar**, the old rose knight, rests.

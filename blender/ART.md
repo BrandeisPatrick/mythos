@@ -172,3 +172,12 @@ These functions take the place of the ones of the same name in `art_fields.py`, 
 | field_pixel | Hallowed Ground: +500 | Lupixel before the last gap; behind the hills of blocks Draxelor waits before the square sun |
 | way_pixel | Twice Risen: two lives | the heart put together from a dead and a living half, Cubolossus stands behind it |
 | sign_pixel | One More Life | the grey Voxalier falls to blocks, the new one stands up out of him, larger |
+
+## Renewal, December 25: the pictures show the new monsters
+Most monsters have a new look (`blender/decks/_JUDGE.md`). Every deck renews its own pictures: `field_<deck>`, `sign_<deck>`, `way_<deck>` and the shared ones it was given.
+- Own file `blender/art_x_<deck>.py` (it is read after the others, so a function with the same name replaces the old picture). Do not edit the other art files.
+- Look first: a picture that shows only monsters which are still current, and that is good, stays. Say so in your line.
+- Use the new monsters as they are in the game (`<slug>_web.glb`). Many are now THINGS without a face: a tank, a burger, a clock tower. They act by what they do (fire, fall, strike, open), not by a look; never give them a face again.
+- The effect must not change its meaning: read what the card does in `game/cards.js` and `game/rules.js` before you draw it.
+- The owner's taste: one clear thing, few parts, dark and calm, one light in the colour of the deck, no toy figures, no crowd.
+- Judge drafts at 58 x 66 px next to the old picture. At most three drafts per picture, then the finished one at 700 x 800.

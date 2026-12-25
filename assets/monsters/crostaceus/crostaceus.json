@@ -1,6 +1,6 @@
 {
   "slug": "crostaceus",
-  "name": "Crostaceus, the Orchard Shell",
+  "name": "Crostaceus, the Rose Window",
   "deck": "Candy",
   "role": "medium",
   "attribute": "WATER",
@@ -8,49 +8,49 @@
   "level": 5,
   "atk": 1700,
   "defense": 2600,
-  "accent": "#ff9fc8",
+  "accent": "#ffb86a",
   "range": "melee",
-  "reach": 3.5,
-  "lore": "Every summer the orchard shed its best fruit onto a flat stone by the well. This year the stone stood up, thanked nobody, and took the well.",
+  "reach": 3.6,
+  "lore": "Every summer the orchard shed its best fruit onto a flat stone by the well. This year the stone rose, turned its face to the village, and all the windows went dark but one.",
   "model": "crostaceus.glb",
   "art": "crostaceus_art.png",
-  "tris": 36040,
-  "bones": 30,
+  "tris": 20688,
+  "bones": 7,
   "size": [
-    3.29,
-    3.87,
-    2.28
+    2.23,
+    1.77,
+    2.6
   ],
   "min": [
-    -1.65,
-    -2.59,
-    -0.0
+    -1.02,
+    -1.08,
+    0.01
   ],
   "max": [
-    1.65,
-    1.28,
-    2.27
+    1.21,
+    0.69,
+    2.61
   ],
   "clips": {
     "idle": {
-      "seconds": 2.667,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.0,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 0.7
+      "hit": 0.9
     },
     "defend": {
-      "seconds": 1.867,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
-        0.267,
-        1.4
+        0.3,
+        1.5
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.4,
       "loop": false
     }
   },

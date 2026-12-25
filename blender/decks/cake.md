@@ -1,42 +1,32 @@
 # Cake (deck 'Candy')
 
-**One idea:** every monster *is* one kind of cake that came alive and took up arms. Since the round "cool, not creepy" (25 December): **cakes that are armour, not costumes.** The part of the cake that opens is the jaw, what is flat the shield, what runs down the skirt of plates, what is boiled sugar the wing.
+**One idea:** splendid cakes. Since the owner's word "not everything has to have a face": every monster is **either one real cake pushed to the extreme, without face, limbs or armour, or one whole creature** made of chocolate, caramel and boiled sugar. Never a sweet with a face, arms or legs.
 
 ## Building rule
-1. The **cake keeps its real build** (paper, sponge, cream, glaze, fruit in their order) and sits where the camera sees it: shoulders, back, head, skirt.
-2. **Body and limbs are dark chocolate or burnt caramel**, matt, with painted scales (`noir`); over it five to nine plates of tempered chocolate (`shell`, `sleeve`, `storey`), each with the one **trim line of caramel gold** `#f2b24e` along its edge. No cream ropes for arms, no gloves, no bare biscuit feet.
-3. **Boiled sugar is church glass**: panes in dark lead, lit from inside (`glass_wing`, `glass_fan`). Two bosses, the duchess's fans, the window in the doughnut; the small ones have one blade or gem of it.
-4. **Heads:** a wedge of plate under a hard brow that runs out into a horn (`skull`, `horn`), or a closed helm with a slot (`helm`). A beast's mouth has one row of curved teeth in three sizes (`fangs`), dark inside, no tongue.
-5. Every figure leans, turns or crouches in `idle`; one thing is far too big and carries the outline (table below).
-
-## Materials
-Matt (`dough()`): chocolate hide, sponge, crust | shiny (`icing()`): tempered plate, glaze, horn | satin (`whip()`): cream, macaron, paper | lit: boiled sugar, eyes.
+1. **The thing itself is the monster.** Take a real cake, keep its real build (crumb, jam, cream, glaze in their order) and push one property: it cuts, breaks like a wave, towers, shines.
+2. **One bold outline**, few parts. Something of the inside is always seen: a cut face, a filling, a crumb.
+3. **One warm light** inside (`#ffb040`): windows, boiling caramel, a hot rim. It takes the place of the face.
+4. **Good enough to eat:** glaze with real thickness and long drops (`poured`, `drape`), open pores, torn feet of macarons, seeds, flakes of nut, gold leaf. Painted, not stuck on.
+5. It threatens with its own parts: it rolls, unrolls, turns, throws light or shards of sugar.
+6. Creatures (torteron, confectra, slicerath): dark chocolate or burnt caramel hide (`noir`), wings and hoods of church glass (`glass_wing`), narrow lit slits under a brow (`slits`).
 
 ## Colours
-Dark chocolate `#4a1a22` to `#a4584a` and pink `#ff9fc8` (deep `#d94f8e`) share the body, trim and tips caramel gold `#f2b24e`, one fruit 10 %: it colours glass, gem and sign.
-
-## Sign of the family
-The **Crown of Kisses**: a scalloped cream medallion with three piped kisses in the fruit colour. Painted high on the back (or on top, where there is no back), once more on shield or chest.
-
-## Eyes
-Two narrow slits of molten sugar (`#ffb52e`, lit) in a dark socket cut into the skull or the slot of the helm, always under a brow of plate (`slits`). No white, no pupil.
-
-## Sizes
-Small 1.5 to 1.8 m, one cake, two forms and one weapon. Medium 2.2 to 2.6 m, one cake used in an unexpected way. Boss 3.3 m and more, a whole piece of confectionery architecture.
+Dark chocolate `#1c070a` to `#74382e`, baked gold `#a8642a` to `#e6b264`, cream `#fff4e2`; wine red and ruby as fruit, a single thread of pink `#ffb0cc`, old gold for stands and leaf. No candy pink bodies, no lime.
 
 ## The eight
 
-| | Monster | Cake | What is armour, what is too big | Fruit | Job |
-| --- | --- | --- | --- | --- | --- |
-| small 3 | **cupalier** Cupalier, Squire of the First Bite | Cupcake | paper case = cuirass, risen sponge = collar, cream = crest; **shield** of biscuit, wafer lance with a glass point | cherry | guard |
-| small 4 | **rouladon** Rouladon, Ram of the Rolled Field | Swiss roll | roll = shoulders and studded wheel, chocolate face plate; **horns** of wound pastry | raspberry | charge |
-| small 4 | **krullor** Krullor, Ring of Knuckles | Ring doughnut | ring = trunk, a lit rose window in the hole, horned helm; **gauntlets** | blueberry | brawler |
-| medium 5 | **macarella** Macarella, Duchess of Layers | Macaron | three shells = skirt, one on each shoulder, plates like running glaze; **two war fans** of lime glass | lime | caster |
-| medium 5 | **crostaceus** Crostaceus, the Orchard Shell | Fruit tart | fluted crust = shell with spikes, keeled face plate; **claws**, the right one a third larger | kiwi | wall |
-| medium 6 | **slicerath** Slicerath, the Missing Piece | Cheesecake slice | **the slice = the jaws**, glaze = brow with horns, legs of wafer scale | strawberry | hunter |
-| boss 7, cover | **confectra** Confectra, Empress of the Last Course | Croquembouche | choux dipped in caramel = scales, layer cake = belly; **hood** of amber glass | apricot | caster |
-| boss 8, cover | **torteron** Marchipane, the Seven-Tier Castle | Wedding cake | seven tiers = two on each shoulder, three down the tail, cut face = belly; **wings** of berry glass | berry | fortress |
+| | Monster | Cake | The bold idea | Attack |
+| --- | --- | --- | --- | --- |
+| small 3 | **cupalier** Cupalier, Palace of the Last Guest | Wedding cake | gothic palace, sugar windows lit from inside, one slice cut out | tiers rise and turn, shards of sugar break out of the ground |
+| small 4 | **rouladon** Rouladon, the Rolling Tide | Swiss roll | a sheet that breaks like a wave, cream peaks as spray, hot caramel in its eye | unrolls over the enemy |
+| small 4 | **krullor** Krullor, the Ring That Rolls | Glazed ring | saw blade, teeth of glowing burnt sugar | rolls in and cuts |
+| medium 5 | **macarella** Macarella, the Turning Tower | Macarons | seven that turn against each other, light in the fillings, a ribbon of caramel | throws two macarons |
+| medium 5 | **crostaceus** Crostaceus, the Rose Window | Fruit tart | shield with a rose window of fruit and sugar above boiling caramel | turns and strikes flat |
+| medium 6 | **slicerath** Slicerath, the Missing Piece | Cheesecake slice | hunter whose jaws are the slice (waits for the owner's word) | bites |
+| boss 7 | **confectra** Confectra, Empress of the Last Course | Caramel | cobra queen, hood of amber glass. **Chosen by the owner: do not change** | spits caramel |
+| boss 8 | **torteron** Marchipane, the Seven-Tier Castle | Wedding cake | chocolate dragon, wings of berry glass, tiers as armour. **Chosen by the owner: do not change** | shards of berry sugar |
 
-All eight keep slug, name, level, ATK, DEF and text. `cake_before.webp` shows the deck before this round.
+Slugs, levels, ATK and DEF are the old ones; five subtitles and texts followed the new bodies. `cake_before.webp` shows the deck before 25 December, afternoon.
+In `cake.py` the looks of the two chosen ones are the defaults (`slits`, `claw`); newer looks are options. `shrink(m, k)` scales a finished monster with its painting and moves.
 
 Soufflara (a cook, not a cake) has no successor here; her place is free or stays as she is.
