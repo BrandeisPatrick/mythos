@@ -87,7 +87,7 @@
 .card .metal{inset:0;background:linear-gradient(112deg,#fff0 36%,#fffbe6d9 47%,#ffe9b0b3 52%,#fff0 64%) calc(50% + var(--px,0)*90%) calc(50% + var(--py,0)*60%)/280% 280%;-webkit-mask:var(--gm) 0 0/100% 100%;mask:var(--gm) 0 0/100% 100%}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#fff0 38%,#ffffff5c 48%,#ffffff1f 54%,#fff0 64%) calc(50% + var(--px,0)*110%) calc(50% + var(--py,0)*70%)/300% 300%;opacity:calc(.12 + var(--tilt,0)*.8)}/* the varnish */
 .card.back{background:url(../assets/cards/back.webp) 0 0/100% 100%}
-@container card (max-width:239px){.card .say:not(.tale){display:none}.card .full{display:inline-flex}}
+@container card (max-width:259px){.card .say:not(.tale){display:none}.card .full{display:inline-flex}}
 @container card (max-width:199px){.card .foot{display:none}}
 @container card (max-width:170px){
   .card :is(.full,.say,.metal){display:none}.card .brief{display:inline-flex;flex-wrap:nowrap;font-size:calc(var(--q)*.78);letter-spacing:-.015em;gap:.1em .22em;padding:0;white-space:nowrap}.card .brief:has(.w+.s){font-size:calc(var(--q)*.7)}

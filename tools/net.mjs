@@ -15,17 +15,17 @@ if (online) {
 } else b = await browser();
 const c = await b.newContext();
 await c.route('**/blank.html*', (r) => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>net</title>' }));
-async function page(name) {
+async function page(name, pace = 10) {
   const p = await c.newPage();
   p.on('pageerror', (e) => errs.push(`${name}: ${e.message}`));
   if (online) p.on('console', (m) => m.type() === 'error' && console.log(name, m.text().slice(0, 200)));
-  await p.goto(`${s.url}/blank.html${online ? '' : '?net=local&pace=10'}`);
-  await p.evaluate(async () => {
-    const net = await import('/game/net.js'); window.net = net; window.log = { starts: [], got: [], lost: [], states: [] };
-    window.on = { onCode: (x) => { log.code = x; }, onStart: (x) => log.starts.push(x), onAction: (a, h) => log.got.push([a, h]), onLost: (why, id) => log.lost.push([why, id]), onState: (x) => log.states.push(x) };
-  });
-  return p;
+  await p.goto(`${s.url}/blank.html${online ? '' : `?net=local&pace=${pace}`}`);
+  await ready(p); return p;
 }
+const ready = (p) => p.evaluate(async () => {
+  const net = await import('/game/net.js'); window.net = net; window.log = { starts: [], got: [], lost: [], states: [] };
+  window.on = { onCode: (x) => { log.code = x; }, onStart: (x) => log.starts.push(x), onAction: (a, h) => log.got.push([a, h]), onLost: (why, id) => log.lost.push([why, id]), onState: (x) => log.states.push(x) };
+});
 const log = (p) => p.evaluate(() => window.log), until = (p, f, ms = 8000) => p.waitForFunction(f, null, { timeout: ms, polling: 20 });
 const open = async (p, deck, ms) => { await p.evaluate((d) => { delete log.code; window.room = net.host(d, on); }, deck); await until(p, () => log.code || log.lost.length, ms); return p.evaluate(() => log.code ?? `lost: ${log.lost[0][0]}`); };
 const enter = (p, code, deck) => p.evaluate(([k, d]) => { window.room = net.join(k, d, on); }, [code, deck]);
@@ -67,7 +67,7 @@ try {
     need(order(await log(B), 55), 'silent line: the heartbeat notices, the moves arrive once');
 
     const bad = ['', 'x', '{', '[]', 'null', '5', '{"k":7}', 'x'.repeat(5000), ...[{ a: 'hack' }, { a: 'attack', z: 9 }, { a: 'attack', z: '1' }, { a: 'attack', z: 1.5 }, { a: 'summon', id: -1 }, { a: 'summon', id: 1, tributes: [1, 1] }, { a: 'summon', id: 1, tributes: [0, 1, 2, 3, 4, 0] }, { a: 'summon', id: 1, hidden: 'yes' }, null, 'attack'].map((x) => JSON.stringify({ k: 'do', n: 56, a: x, h: 1 })),
-      JSON.stringify({ k: 'do', n: 56, a: { a: 'finish' }, h: { x: 1 } }), JSON.stringify({ k: 'do', n: 70, a: { a: 'finish' }, h: 1 }), JSON.stringify({ k: 'do', n: 3, a: { a: 'finish' }, h: 1 }), JSON.stringify({ k: 'ok', n: 1e9 }), JSON.stringify({ k: 'go', v: 1, seed: 1 }), JSON.stringify({ k: 'no', why: 'full' })];
+      JSON.stringify({ k: 'do', n: 56, a: { a: 'finish' }, h: { x: 1 } }), JSON.stringify({ k: 'do', n: 70, a: { a: 'finish' }, h: 1 }), JSON.stringify({ k: 'do', n: 3, a: { a: 'finish' }, h: 1 }), JSON.stringify({ k: 'ok', n: 1e9 }), JSON.stringify({ k: 'go', v: 1, seed: 1 }), JSON.stringify({ k: 'no', why: 'full' }), JSON.stringify({ k: 'dice', n: '0'.repeat(32) })];
     await A.evaluate((l) => l.forEach((t) => netTest.raw(t)), bad); await wait(200);
     need(order(await log(B), 55) && (await log(B)).lost.length === 0, `${bad.length} bad messages ignored`);
     await say(A, 55, 1); await until(B, () => log.got.length === 56); need(order(await log(B), 56), 'and the next good move still counts');
@@ -76,13 +76,19 @@ try {
     await B.evaluate(() => room.close()); await until(A, () => log.lost.length);
     need((await log(A)).lost[0][1] === 'left' && (await log(B)).lost.length === 0, `leaving: ${(await log(A)).lost[0][0]}`);
 
-    const [D, E] = [await page('host 2'), await page('guest 2')], two = await open(D, 'Fish');
+    const [D, E] = [await page('host 2', 40), await page('guest 2', 40)], two = await open(D, 'Fish');
     await enter(E, two, 'Tech'); await until(D, () => log.starts.length); await E.evaluate(() => netTest.silence(1e6)); await until(D, () => log.lost.length, 12000); await until(E, () => log.lost.length, 12000);
     need((await log(D)).lost.length === 1 && (await log(E)).lost[0][1] === 'gone', `never found again: ${(await log(E)).lost[0][0]}`);
-    const F = await page('nobody'); await enter(F, 'AAAAA', 'Tech'); await until(F, () => log.lost.length); need((await log(F)).lost[0][1] === 'unknown', (await log(F)).lost[0][0]);
+    const F = await page('nobody', 40); await enter(F, 'AAAAA', 'Tech'); await until(F, () => log.states.at(-1) === 'absent'); need((await log(F)).lost.length === 0, 'nobody there: the guest goes on trying'); await until(F, () => log.lost.length); need((await log(F)).lost[0][1] === 'unknown', (await log(F)).lost[0][0]);
     const G = await page('typo'); await enter(G, 'O0', 'Tech'); await until(G, () => log.lost.length); need((await log(G)).lost[0][1] === 'code', (await log(G)).lost[0][0]);
+    const [I, J] = [await page('host 3'), await page('guest 3')], six = await open(I, 'Fish'); await enter(J, six, 'Candy'); await until(I, () => log.starts.length); await say(I, 0, 5); await until(J, () => log.got.length === 5); const { seed } = (await log(I)).starts[0];
+    for (const [p, q, n] of [[J, I, 5], [I, J, 10]]) { // the page is loaded again: first the guest's, then the host's
+      await p.reload(); await ready(p); await until(q, () => log.states.at(-1) === 'waiting');
+      const past = await p.evaluate(() => { window.room = net.rejoin(on); return room?.past; }); need(past?.seed === seed && past.moves[0].length + past.moves[1].length === n, `a reload finds the room and its ${n} moves again`);
+      await until(q, () => log.states.at(-1) === 'connected'); await say(p, 0, 5); await until(q, () => log.got.length > 4); need((await log(q)).lost.length === 0, 'and the game goes on');
+    }
     const H = await page('old'); await A.evaluate(() => { log.lost = []; }); const three = await open(A, 'Myth');
-    await H.evaluate(async (k) => { const ch = new BroadcastChannel(`mythos-duel-${k}`); window.back = []; ch.onmessage = ({ data }) => { if (data.to !== 'old') return; if (data.type === 'open-ok') ch.postMessage({ from: 'old', to: data.from, type: 'data', data: JSON.stringify({ k: 'hi', v: 99, deck: 'Tech', key: '0'.repeat(32), got: 0 }) }); else back.push(data); }; ch.postMessage({ from: 'old', to: 'host', type: 'open' }); }, three); await wait(300); need((await H.evaluate(() => back.map((x) => x.data).join())).includes('"version"'), 'another version is turned away, the room stays open');
+    await H.evaluate(async (k) => { const ch = new BroadcastChannel(`mythos-duel-${k}`); window.back = []; ch.onmessage = ({ data }) => { if (data.to !== 'old') return; if (data.type === 'open-ok') ch.postMessage({ from: 'old', to: data.from, type: 'data', data: JSON.stringify({ k: 'hi', v: 99, deck: 'Tech', key: '0'.repeat(32), seal: '0'.repeat(64), got: 0 }) }); else back.push(data); }; ch.postMessage({ from: 'old', to: 'host', type: 'open' }); }, three); await wait(300); need((await H.evaluate(() => back.map((x) => x.data).join())).includes('"version"'), 'another version is turned away, the room stays open');
   }
   need(!errs.length, `no errors on the pages ${errs.join('; ')}`);
 } catch (e) { console.log('FAILED', e.message, errs.join('; ')); process.exitCode = 1; } finally { await b.close(); s.close(); }

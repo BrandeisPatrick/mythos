@@ -61,7 +61,7 @@ export function createCards(loader, { small = false } = {}) {
   // The front of a monster or a spell. x: { slug, name, level, atk, defense, deck, attribute, card } or { kind, name, deck, trap }
   function front(x) {
     const key = x.slug ?? `${x.kind} ${x.deck}`; if (faces.has(key)) return faces.get(key);
-    const q = facts(x), b = place(q.kind, true), [g, t] = sheet(), m = plain(t, relief(q.kind)), own = x.slug || drawn(x.kind, x.deck); faces.set(key, m);
+    const q = facts(x), b = place(q.kind, true), [g, t] = sheet(), m = plain(t, relief(q.kind)), own = x.slug || drawn(x.kind, x.deck); faces.set(key, m); m.userData.deck = x.deck;
     const box = ([l, lo, r, hi], d = 0) => [X(l - d), Y(hi + d), (r - l + 2 * d) * U, (hi - lo + 2 * d) * U], [f] = DECK[q.deck] ?? [PLATE[q.kind]];
     const stroke = (n, sx, sy, size, color) => { g.save(); g.translate(sx - size / 2, sy - size / 2); g.scale(size / 24, size / 24); g.strokeStyle = color; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(SIGN[n])); g.restore(); };
     const draw = (far, near, frame, signs) => {
@@ -106,5 +106,7 @@ export function createCards(loader, { small = false } = {}) {
     for (let i = 0; i < n; i++) { const r = Math.sin(i * 127.1 + n) * 43758.5, a = r - Math.floor(r), b = (a * 7.3) % 1; q.position.set((a - 0.5) * 0.05, (i + 0.5) * step, (b - 0.5) * 0.05); q.rotation.set(0, (b - 0.5) * 0.035, down ? Math.PI : 0); q.scale.set(1, 0.62, 1); q.updateMatrix(); o.setMatrixAt(i, q.matrix); }
     o.high = n * step; return o;
   }
-  return { make, stack };
+  // A new duel: the painted faces of other decks go, with the pictures they were made of.
+  function keep(decks) { for (const [key, m] of faces) if (!decks.includes(m.userData.deck)) { m.map.dispose(); m.dispose(); faces.delete(key); } images.clear(); }
+  return { make, stack, keep };
 }
