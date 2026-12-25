@@ -1,0 +1,73 @@
+{
+  "slug": "trefyrn",
+  "name": "Trefyrn, Trefoil Wyrm",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "attribute": "DARK",
+  "level": 5,
+  "atk": 2400,
+  "defense": 1900,
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Three loops and one dragon. Sailors and kings have tried to undo it; all of them had to pull.",
+  "model": "trefyrn.glb",
+  "art": "trefyrn_art.png",
+  "tris": 22950,
+  "bones": 62,
+  "size": [
+    3.67,
+    3.68,
+    2.29
+  ],
+  "min": [
+    -1.83,
+    -1.41,
+    0.11
+  ],
+  "max": [
+    1.84,
+    2.27,
+    2.4
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 5.0,
+      "loop": true
+    },
+    "stance": {
+      "seconds": 5.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "tie": {
+      "seconds": 1.867,
+      "loop": false
+    },
+    "untie": {
+      "seconds": 1.867,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

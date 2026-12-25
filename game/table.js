@@ -195,8 +195,8 @@ function shelf() {
 }
 // A fused monster joins the hand, in gold, as long as two of yours fit together.
 let gold = []; // it stays in the hand while something else is being shown
-const greatest = (l) => l.filter((c) => !l.some((x) => x !== c && d.dish(x) && d.info(x).needs.length > d.info(c).needs?.length && d.info(c).needs.every((n) => d.info(x).needs.includes(n)))); // the burger is in the cheeseburger already
-const fusions = () => (gold = d.player !== ME || d.winner !== null ? [] : mine() ? greatest(d.me.extra.filter((c) => d.canFuse(c))).sort((a, b) => d.info(b).atk - d.info(a).atk) : gold.filter((c) => d.canFuse(c))), extra = (c) => !!d.cards[c.slug]?.extra, needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
+const greatest = (l) => l.filter((c) => !l.some((x) => x !== c && d.dish(x) && d.info(x).needs?.length > d.info(c).needs?.length && d.info(c).needs.every((n) => d.info(x).needs.includes(n)))); // the burger is in the cheeseburger already
+const fusions = () => (gold = d.player !== ME || d.winner !== null ? [] : mine() ? greatest(d.me.extra.filter((c) => d.canFuse(c))).sort((a, b) => d.info(b).atk - d.info(a).atk) : gold.filter((c) => d.canFuse(c))), extra = (c) => !!(c.extra ?? d.cards[c.slug]?.extra), needs = (c) => (extra(c) ? 2 : d.cost(c, ME));
 // What is made of certain two: they glow together, it lies on top beside the deck and in the hand, and one tap does it.
 const waiting = (p) => { const l = d.side[p].extra; if (p !== ME || l.length < 2) return l; const up = fusions(); return [...up, ...l.filter((c) => !up.includes(c))]; };
 const couples = () => { const c = mine() && !pick && fusions()[0], l = c ? (d.dish(c) ? d.stock(c) : d.couple(c)?.map((z) => ({ z }))) ?? [] : []; return { zones: l.flatMap((x) => x.z ?? []), ids: l.flatMap((x) => x.id ?? []) }; };
@@ -236,7 +236,6 @@ function tell() {
   else if (pick?.mode === 'away') { hint = `Six cards stay in your hand. Choose ${pick.over - pick.ids.length} to put away.`; acts.push(flames(pick.over, pick.ids.length, 'Put away')); back(); }
   else if (pick?.mode === 'make') {
     const x = pick.card, can = !!tool(x); big = face(x, ME); [fx, text] = own(x.slug);
-    if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); if (l.every(Boolean) && !can) r.append(el('i', 'recipe')); acts.push(r); } // everything but the recipe itself
     hint = can && d.me.field.some((m) => m?.attacked && ['novice', 'form'].includes(d.info(m).role) || m?.attacked && d.info(m).deck === 'Hero') ? 'Your hero has already attacked this turn.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add('Change', 'fuse', () => serve(x), true, priceOf(x.slug)); } back();
   }
   else if (pick?.card) {
@@ -266,7 +265,7 @@ function tell() {
         const prey = d.canAttack(z) ? d.foe.field.map((f, i) => (f ? i : -1)).filter((i) => i >= 0) : []; // one in the way: straight at it; several: they light up, and one is chosen
         if (d.canAttack(z) && d.direct(z) && !d.flies(z)) add('Attack', 'atk', () => attack(z, null)); else if (prey.length) add('Attack', 'atk', () => (prey.length === 1 ? attack(z, prey[0]) : call()));
         if (d.canAttack(z) && d.flies(z)) add('Fly past', 'rise', () => attack(z, null), false);
-        if (d.canSplit(z)) add('Take apart', 'gale', () => act({ a: 'split', z }), false);
+        if (d.canSplit(z)) add(names[ME] === 'Topology' ? 'Untie' : 'Take apart', 'gale', () => act({ a: 'split', z }), false);
         if (d.canTurn(z)) { const guard = m.pos === 'atk'; add(guard ? 'Defend' : 'To attack', guard ? 'def' : 'atk', () => act({ a: 'turn', z }), false); }
         if (d.canStart(z)) add('Power', 'spark', () => power(z), !acts.length, priceOf(m.slug)); if (d.me.hushed) hint = 'Your monsters cannot attack this turn.';
       }
@@ -525,7 +524,7 @@ async function play(events) {
     if (e.e === 'draw' && e.help && !fast) { card(slim(e.p, 'No monster', el('span', '', '+1 card')), 900); await wait(300); } // whoever begins a turn on an empty table
     if (e.e === 'coin') await banner(el('span', 'style', e.heads ? 'Heads' : 'Tails'), 700);
     if (e.e === 'wind' || e.e === 'unwind') { draw(); spot(e.p, e.z)?.classList.add(e.e === 'wind' ? 'tick' : 'whirr'); if (e.e === 'wind') await wait(rest[0]?.e === 'wind' ? 130 : 420); }
-    if (e.e === 'boost') { draw(); for (const b of $('f' + s(e.p)).children) if (b.dataset.z && (e.z === undefined || +b.dataset.z === e.z)) b.classList.add(e.by < 0 || e.swap ? 'shrink' : 'grow'); await wait(420); }
+    if (e.e === 'boost') { draw(); for (const b of $('f' + s(e.p)).children) if (b.dataset.z && (e.z === undefined || +b.dataset.z === e.z)) b.classList.add(e.by < 0 ? 'shrink' : 'grow'); await wait(420); }
     if (e.e === 'feud') { if (!fast) world.power(s(e.p), e.z); voice(e.p, 'swing'); await wait(260); voice(e.p, 'hit_heavy'); for (const b of $('f' + s(e.p)).children) if (+b.dataset.z === e.target) b.classList.add('shrink'); await wait(380); } // one of its own strikes it
     if (e.e === 'count' && names[e.p] === 'Myth') {
       draw(); if (e.now || e.out) { $('banner').replaceChildren(sealSign(e.p, e.now, e.out)); if (fast) await wait(1500); else { if (events[i - 1]?.e !== 'gale') { if (e.out || e.now === 1 || e.now >= STYLES.Myth.sign.n - 1) { await on(seal(e.out ? 'out' : 'light', e.p, e.now)); await wait(300); } else { world.seal('light', s(e.p), e.now, false); await wait(420); } } await wait(380); } $('banner').replaceChildren(); }

@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from diner import *
 
-m = Stack('cheddar', 'Aged Cheddar', [(block_(), dict(turn=20)), (cheese_(), dict(turn=65))], pivot=.3, role='normal', attribute='LIGHT', type='Food', level=2, atk=1000, defense=1000, accent='#ffc23a', range='melee', reach=3.0,
+m = Stack('cheddar', 'Aged Cheddar', [(block_(), dict(turn=20)), (cheese_(), dict(turn=65))], pivot=.3, role='small', attribute='LIGHT', type='Food', level=2, atk=1200, defense=1200, accent='#ffc23a', range='melee', reach=3.0,
           lore='Two winters in the cellar taught it patience; one minute of heat and it gives everything.')
 W = 2 * math.pi / 96
 m.act('idle', 96, lambda f: (0, 0, .03 * math.sin(W * f), 1.5 * math.sin(W * f), 1.5 * math.sin(W * f + 1.6), 0), bend=lambda i, j, f: 11 * math.sin(W * f + j * 1.57), cycles=4, loop=True, step=4)

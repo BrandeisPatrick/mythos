@@ -1,13 +1,14 @@
 // What waits beside the deck and is brought by a spell: the forms of the hero, the dishes of the kitchen.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { soon } from './cast.js';
-import { Duel, NEEDS, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS } from './rules.js'; import { EFFECTS, effectText } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
+import { Duel, NEEDS, LOOPS, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS } from './rules.js'; import { EFFECTS, effectText } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
 
 const low = { slug: 'low', level: 4, atk: 1500, defense: 1200 }, mid = { slug: 'mid', level: 6, atk: 2400, defense: 2000 }, big = { slug: 'big', level: 8, atk: 3500, defense: 3000 }, foes = [low, mid, big], cards = [...foes, ...soon];
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), hand = (slug) => ({ type: 'monster', slug, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o }), up = (kind) => ({ ...spell(kind), up: true });
 const of = (deck) => cards.filter((c) => c.deck === deck), whole = (n) => buildDeck(of(n), n);
 function duel(way, minds = ['ask', 'ask']) { const d = new Duel(cards, whole(way), buildDeck(foes, 'Fish'), 7, [way, 'Fish']); d.begin(); d.turn = 3; d.me.hand = []; d.foe.hand = []; d.minds = minds; return d; }
 const kinds = (ev) => ev.map((e) => e.e), refused = (d, m) => { const was = d.check(); assert.throws(() => d.do(m)); assert.equal(d.check(), was, 'a refused move changes nothing'); }, id = (d, slug) => d.me.extra.find((c) => c.slug === slug).id;
-const count = (d) => { const l = d.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field.filter((m) => !m?.token), ...s.field.map((m) => m?.under), ...s.field.flatMap((m) => [...(m?.parts ?? []), ...(m?.of ?? [])]), ...(s.sky ?? []).map((q) => q.m), ...s.back, ...s.grave, ...s.extra, s.ground]).filter(Boolean).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
+const deep = (of) => (of ?? []).flatMap((c) => [c, ...deep(c.of)]);
+const count = (d) => { const l = d.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field.filter((m) => !m?.token), ...s.field.map((m) => m?.under), ...s.field.flatMap((m) => [...(m?.parts ?? []), ...deep(m?.of)]), ...(s.sky ?? []).map((q) => q.m), ...s.back, ...s.grave, ...s.extra, s.ground]).filter(Boolean).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
 
 test('Hero: thirty cards and two of its power, one hero, six forms beside the deck', () => {
   const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 6); assert.equal(duel('Hero').me.extra.length, 6);
@@ -91,7 +92,21 @@ test('Order Up brings what the next dish still lacks', () => {
 test('the cook serves by itself', () => {
   const d = cook(['bun', 'patty']); d.minds = [reply, reply]; for (let i = 0; i < 6 && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } assert.ok(d.side[0].field.some((m) => m?.of));
 });
-test('two devices agree on every change', () => { assert.ok(twins('Hero', 40) > 60); assert.ok(twins('Kitchen', 40) > 60); for (const m of [{ a: 'play', id: 3, as: 'x' }, { a: 'play', id: 3, as: -1 }, { a: 'split', z: 7 }]) assert.equal(cleanAction(m), null); });
+const knots = (...l) => { const d = duel('Topology'); d.me.back[4] = up('way'); l.forEach((slug, z) => { if (slug) d.me.field[z] = mon(slug); }); return d; };
+test('Topology: two side by side become the one with as many loops as both; six and more the greatest', () => {
+  const l = whole('Topology'); assert.equal(l.filter((c) => !c.extra).length, 32); assert.deepEqual(l.filter((c) => c.extra).map((c) => LOOPS[c.slug]).sort(), [2, 3, 4, 5, 6]); assert.ok(!l.some((c) => !c.extra && LOOPS[c.slug] > 3));
+  const d = knots('torulon', null, 'strophane', 'catenyx'), n = count(d); assert.deepEqual(can(d), ['trefyrn'], 'only neighbours'); assert.deepEqual(kinds(make(d, 'trefyrn')).slice(0, 3), ['destroy', 'destroy', 'summon']); assert.equal(d.me.field.filter(Boolean).length, 2); assert.equal(count(d), n); assert.equal(d.me.grave.length, 0);
+  assert.deepEqual(can(knots('figure_eight', 'catenyx')), ['nodurath']); assert.deepEqual(can(knots('fivefold', 'trefyrn')), ['nodurath']); assert.deepEqual(can(knots('nodurath', 'torulon')), []); assert.deepEqual(can(knots('torulon', 'torulon')), ['catenyx']); const h = knots('torulon', 'torulon'); h.me.field[0].hidden = true; assert.deepEqual(can(h), []);
+});
+test('a knot of knots comes apart one by one, and falls with all that is in it', () => {
+  const d = knots('torulon', 'strophane', 'catenyx'), n = count(d); make(d, 'catenyx'); const z = d.me.field.findIndex((m) => m?.of); if (z !== 1) d.me.field[1] = d.me.field[z], d.me.field[z] = null; make(d, 'figure_eight'); assert.equal(count(d), n); const at = () => d.me.field.findIndex((m) => m?.of);
+  d.do({ a: 'split', z: at() }); assert.deepEqual(d.me.field.filter(Boolean).map((m) => m.slug), ['catenyx', 'catenyx']); assert.equal(count(d), n); assert.ok(d.me.extra.some((c) => c.slug === 'figure_eight')); assert.equal(d.canSplit(at()), false, 'once a turn'); d.me.pulled = false; d.do({ a: 'split', z: at() }); assert.deepEqual(d.me.field.filter(Boolean).map((m) => LOOPS[m.slug]).sort(), [1, 1, 2]); assert.equal(count(d), n);
+  const f = knots('torulon', 'strophane', 'catenyx'), m = count(f); make(f, 'catenyx'); f.me.field = [null, f.me.field.find((x) => x?.of), f.me.field[2], null, null]; make(f, 'figure_eight'); f.destroy(0, f.me.field.findIndex(Boolean), 'effect'); assert.equal(f.me.grave.length, 5); assert.equal(count(f), m); assert.ok(f.me.grave.every((c) => !c.of));
+});
+test('Loose Ends: two dragons with one loop stand side by side', () => {
+  const d = knots(), c = { type: 'spell', kind: 'sign', id: ++ids }; d.me.hand = [c]; d.do({ a: 'play', id: c.id }); const l = d.me.field.map((m, z) => (m ? z : -1)).filter((z) => z >= 0); assert.equal(l.length, 2); assert.equal(l[1] - l[0], 1); assert.deepEqual(can(d), ['catenyx']);
+});
+test('two devices agree on every change', () => { assert.ok(twins('Hero', 40) > 60); assert.ok(twins('Kitchen', 40) > 60); assert.ok(twins('Topology', 40) > 30); for (const m of [{ a: 'play', id: 3, as: 'x' }, { a: 'play', id: 3, as: -1 }, { a: 'split', z: 7 }]) assert.equal(cleanAction(m), null); });
 test('the log tells what was made of what', async () => {
   const { createLog } = await import('./log.js'), say = (way, x) => { const log = createLog({ d: { ...x.d, cards: Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])) }, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(x.ev); return log.text().split('\n').map((l) => l.trim()).filter((l) => /^You/.test(l)); };
   let x = { d: cook(['cheddar'], ['bun']) }; x.ev = make(x.d, 'grilled_cheese'); assert.deepEqual(say('Kitchen', x), ['You: summon grilled_cheese. bun given up. cheddar given up']); x.ev = x.d.do({ a: 'split', z: 0 });

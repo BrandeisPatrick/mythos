@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from diner import *
 
-m = Stack('bun', 'Golden Bun', [bread_low(), (bread_top(), dict(at=(0, .30), up=.03, tilt=(-17, 0)))], role='normal', attribute='LIGHT', type='Food', level=2, atk=800, defense=1200, accent='#ffb347', range='melee', reach=3.0,
+m = Stack('bun', 'Golden Bun', [bread_low(), (bread_top(), dict(at=(0, .30), up=.03, tilt=(-17, 0)))], role='small', attribute='LIGHT', type='Food', level=1, atk=600, defense=1600, accent='#ffb347', range='melee', reach=3.0,
           lore='Baked before sunrise, and still warm when the first guest comes in.')
 m.steams([(-.5, -.5, .7), (.6, .1, .8)], 1.3)
 m.act('idle', 96, lambda f: (0, 0, 0, .8 * math.sin(2 * math.pi * f / 96), 1.2 * math.sin(2 * math.pi * f / 96 + 1), 1.5 * math.sin(2 * math.pi * f / 96)), press=lambda f: 22 + 26 * math.sin(2 * math.pi * f / 96), cycles=4, loop=True, step=4, fx=m.puffs((0, 4), (1, 46)))

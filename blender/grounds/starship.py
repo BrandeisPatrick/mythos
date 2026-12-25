@@ -50,7 +50,7 @@ def build(G):
     # The deck: large plates with cut corners; the runway runs through between the rows, its marks stay at the sides.
     s_, c_ = 14.2, 5.4; P = dense(np.array([(s_, -s_ + c_), (s_, s_ - c_), (s_ - c_, s_), (c_ - s_, s_), (-s_, s_ - c_), (-s_, c_ - s_), (c_ - s_, -s_), (s_ - c_, -s_)]), 0.7)
     for _ in range(3): P = (np.roll(P, 1, 0) + 2 * P + np.roll(P, -1, 0)) / 4
-    G.floor(slab, MID('panel', '#4d5667', '#434c5d'), metal, star=0, layout='brick', step=2.3, shape=P, rim=False); m, o = Geo(), Geo(); bpy.data.materials['joint'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = rgb('#262e3e')
+    G.floor(slab, MID('panel', '#4d5667', '#434c5d'), metal, star=0, layout='brick', step=2.3, shape=P, rim=False); m, o = Geo(), Geo(); 
     m.band(inset(P, 0.28), inset(P, 0.42), -0.1, 0.022, 0.005); o.band(inset(P, 0.62), inset(P, 0.86), -0.1, 0.022, 0.005)
     for sg in (-1, 1):
         for i in range(8): m.band(rrect(sg * 11.35, -7.7 + i * 2.2, 0.16, 1.2, 0.05, 2), rrect(sg * 11.35, -7.7 + i * 2.2, 0.06, 1.1, 0.02, 2), -0.1, 0.022, 0.004)
