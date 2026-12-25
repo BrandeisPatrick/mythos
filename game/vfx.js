@@ -189,8 +189,9 @@ export function createVfx(scene, { small = false } = {}) {
     // The blow lands. force 1, or more when it destroys.
     strike(m, p, dir, force = 1) {
       const k = element(m.card), c = tint(k, m.glow), s = size(m) * (0.85 + force * 0.2), n = Math.round(26 * force * some), low = V(p.x, 0.05, p.z);
-      for (let i = 0; i < n; i++) breath[k](p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s, 1.15);
-      if (k === 'fire' || k === 'soul') each(0.5 * force, (k === 'soul' ? 30 : 50) * some, () => breath[k](around(low, rnd(0.2, 1.1) * s), c, s, 1));
+      const hot = k === 'fire' || k === 'light'; // fire stands around whoever is hit, not in front: he stays to be seen
+      for (let i = 0; i < n * (hot ? 0.45 : 1); i++) breath[k](hot ? around(low, rnd(0.7, 1.3) * s).setY(p.y + rnd(-0.7, 0.4)) : p.clone().add(V(rnd(-0.5, 0.5), rnd(-0.6, 0.6), rnd(-0.5, 0.5))), c, s * (hot ? 0.8 : 1), 1.15);
+      if (k === 'fire' || k === 'soul') each(0.5 * force, (k === 'soul' ? 30 : 50) * some, () => breath[k](around(low, rnd(0.6, 1.25) * s), c, s * 0.85, 1));
       if (k === 'bolt') { for (let i = 0; i < 2 + force * 2; i++) bolt(p.clone(), around(low, rnd(0.8, 2)), c, 0.18 * s, 0.24, 0.14, i * 0.04); if (force > 1) bolt(p.clone().add(V(0, 8, 0)), low, c, 0.27 * s, 0.24, 0.05); }
       if (k === 'water' || k === 'wind') for (let i = 0; i < 3; i++) gust(() => low, c, { r: 0.8 * s, h: 1.6 * s, w: 0.26 * s, time: 0.6, wait: i * 0.07, out: 0.8, a: 1 });
       if (k === 'light') for (let i = 0; i < 6; i++) ray(p, c, { h: rnd(1.6, 3) * s, w: 0.24 * s, time: 0.45, lean: 1.2, wait: i * 0.02, a: 0.8 });
