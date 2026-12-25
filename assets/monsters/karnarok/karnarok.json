@@ -1,0 +1,58 @@
+{
+  "slug": "karnarok",
+  "name": "Karnarok, Wrath of the First Age",
+  "deck": "Dino",
+  "role": "fusion",
+  "attribute": "EARTH",
+  "type": "Dinosaur",
+  "level": 7,
+  "atk": 3200,
+  "defense": 1800,
+  "accent": "#ffc23a",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "The hunter dug for the last king, and the river gave him up. Since that night neither of them has been seen, and something that remembers both their names is walking inland.",
+  "model": "karnarok.glb",
+  "art": "karnarok_art.png",
+  "tris": 119848,
+  "bones": 71,
+  "size": [
+    2.97,
+    4.96,
+    3.85
+  ],
+  "min": [
+    -1.55,
+    -2.1,
+    0.01
+  ],
+  "max": [
+    1.42,
+    2.86,
+    3.86
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.633
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
