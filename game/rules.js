@@ -117,7 +117,7 @@ export const STYLES = {
   Starship: { way: 'Broadside', n: 400, name: 'Full Broadside', text: 'When your turn ends, your rival loses 400 life for each of your monsters that did not attack.',
     win: 'Hold the line and let the guns speak.', weak: 'Every ship it loses is a gun less.',
     sign: { name: 'Shields Up', text: 'None of your monsters can be destroyed until your next turn begins.' },
-    mix: [14, 4, 2], spells: { sign: 3, field: 1, mirror: 1, pit: 1, draw: 1, smite: 2, gale: 1 } },
+    mix: [14, 4, 2], spells: { sign: 3, field: 1, mirror: 1, pit: 1, draw: 1, smite: 1, mend: 1, gale: 1 } },
   Puppy: { way: 'Pack', name: 'Come Along', text: 'When you summon a small monster, the weakest small one in your deck comes along, in defence.',
     win: 'Be many, draw more, and call the great ones.', weak: 'Small bodies. Whatever clears the field.',
     sign: { n: 2, name: 'Fetch!', text: 'Draw a card for each of your monsters, two at most.' },
@@ -301,8 +301,14 @@ export class Duel {
     for (const x of up) { const z = p.field[x.z] ? this.free(n) : x.z; if (z === undefined) { p.sky.push(x); continue; } const m = { ...x.m, attacked: false, fought: false, used: false, calm: false, turned: false, again: false, tired: false, stuck: 0 }; delete m.late; p.field[z] = m; out.push({ e: 'alight', p: n, z, slug: m.slug, id: m.id }); if (this.fx(m)?.deed === 'soar' && EFFECTS[m.slug].n) out.push(...DO.row(this, n, 1)); }
     return out;
   }
+  // Aim was taken in the last turn: now the shots fall on those who still stand open, also if the ship itself is lost. z: the ship, or null.
+  shots() {
+    const n = this.player, l = this.me.aims ?? [], out = []; if (l.length) this.me.aims = [];
+    for (const { id, by } of l) { const t = this.foe.field.findIndex((x) => x?.id === id && !x.hidden), z = this.me.field.findIndex((x) => x?.id === by && !x.hidden); if (t >= 0) out.push({ e: 'shot', p: n, z: z < 0 ? null : z, t, id, by }, this.destroy(1 - n, t, 'effect')); }
+    return out;
+  }
   // What the deck's own rule does at the start of the turn.
-  upkeep() { const out = this.power1(); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return out; }
+  upkeep() { const out = this.shots(); if (this.winner !== null) return out; out.push(...this.power1()); for (const [z, m] of this.me.field.entries()) if (m && !m.hidden) out.push(...this.fire('turn', this.player, m, z)); return out; }
   power1() {
     const n = this.player, p = this.me, own = p.field.filter(Boolean);
     if (this.is(n, 'Garden')) { // every seed is a turn older; the ripe ones grow back if there is a place
@@ -603,7 +609,7 @@ export class Duel {
     if (this.rear(x)) return this.behind(q);
     if (k === 'smite' || k === 'return' || (k === 'sign' && SIGN[this.me.style]?.mark)) return foes((m) => k !== 'sign' || SIGN[this.me.style].mark(this, m));
     if (k === 'kill') return foes((m) => open(m) && this.atk(q, m) <= n);
-    if (k === 'tire') return foes(open);
+    if (k === 'tire') return foes(open); if (k === 'lock') return foes((m) => open(m) && !this.me.aims?.some((x) => x.id === m.id));
     if (k === 'gift') return [0, 1, 2, 3, 4].filter((z) => this.is(this.player, 'Arcade') && this.me.field[z] && this.me.field[z] !== x && open(this.me.field[z])).map((z) => z + 5);
     return k === 'dusk' || k === 'veil' ? [...foes(open), ...[0, 1, 2, 3, 4].filter((z) => { const m = this.me.field[z]; return m && m !== x && open(m); }).map((z) => z + 5)] : null;
   }
@@ -985,7 +991,7 @@ function deadly(d, know) {
 // The cheapest of your own monsters that pay for a big one, or null.
 const price = (d, p, m) => (d.is(p, 'Myth') ? d.info(m).defense : d.info(m).atk) + (d.info(m).extra ? 500 : 0) + (m.plus ?? 0) + (m.notch ?? 0) * STYLES.Clockwork.n + 500 * Math.max(0, (m.lives ?? 1) - 1);
 function gifts(d, c) {
-  const n = d.cost(c), f = d.me.field, l = [0, 1, 2, 3, 4].filter((z) => f[z]), sum = (g) => g.reduce((a, z) => a + price(d, d.player, f[z]) - (d.tier(c) === 2 && d.fx(f[z])?.when === 'given' ? 900 : 0), 0); if (!n) return [];
+  const n = d.cost(c), f = d.me.field, l = [0, 1, 2, 3, 4].filter((z) => f[z]), sum = (g) => g.reduce((a, z) => a + price(d, d.player, f[z]) - (d.tier(c) === 2 && d.fx(f[z])?.when === 'given' ? 900 : 0) - (d.foe.aims?.some((x) => x.id === f[z].id) ? 900 : 0), 0); if (!n) return [];
   return [...l.map((z) => [z]), ...(n > 1 ? l.flatMap((a) => l.filter((b) => b > a).map((b) => [a, b])) : [])].filter((g) => d.pays(c, g)).sort((a, b) => sum(a) - sum(b))[0] ?? null;
 }
 
@@ -1035,6 +1041,7 @@ function powers(d, s) {
       kill: () => { if (foe.shield) return 0; at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return d.power(1 - p, x) < s.strike ? 0.6 * v : v + 0.3; }, return: () => { at = s.target(l); const x = foe.field[at], v = dear(d, 1 - p, x); return plain(x) && d.power(1 - p, x) < s.strike ? 0.5 * v : 0.9 * v; },
       tire: () => { at = s.target(l); const x = foe.field[at]; return d.atk(1 - p, x) >= s.best ? 0.5 * dear(d, 1 - p, x) : 0.4; }, row: () => { at = s.rear(l); return s.behind(at); }, veil: () => { at = s.blind(l); return at === null ? 0 : 0.4 + dear(d, 1 - p, foe.field[at]); },
       burn: () => (f.n / 1000) * (foe.life <= 3000 ? 1.6 : 1), heal: () => f.n / (me.life < 3000 ? 900 : 1600), draw: () => f.n, recall: () => ({ sign: me.count - f.pay > 2 ? 1.4 : 0.6, draw: 1.8, burn: 0.9, way: d.on(p) ? 0 : 2, field: me.ground ? 0.2 : 1 }[me.grave.findLast((c) => c.type === 'spell').kind] ?? 1), drop: () => 1.1, raise: () => 1.4, call: () => 1.4, weaken: () => (f.n / 1000) * s.open.length + (A <= s.wall && A + f.n > s.wall ? 1 : 0), token: () => 0.7 * Math.min(f.n, RULES.zones - s.own.length), hide: () => (d.is(p, 'Shadow') ? 1.4 : 0),
+      lock: () => { at = s.target(l); return 0.7 * dear(d, 1 - p, foe.field[at]) - (foe.life < 1500 ? 0.4 : 0); },
       soar: () => { const T = Math.max(0, ...s.open.map((x) => d.atk(1 - p, x))), hit = s.open.reduce((q, x) => q + d.atk(1 - p, x), 0), last = s.own.length === 1; return T < A && !f.n ? 0 : (T >= A ? 0.55 * dear(d, p, m) : 0) + (f.n && d.behind(1 - p).length ? 1 : 0) - (last ? hit / (me.life > hit * 2 ? 2600 : 700) : 0); },
       gift: () => { at = top(l, (z) => dear(d, p, me.field[z - 5])); return 0.35 * dear(d, p, me.field[at - 5]); },
       grow: () => (A < s.wall && A + f.n > s.wall ? 1.9 : 0.9) * (f.n / 800), twice: () => (!foe.field.some(Boolean) ? A / 900 : foe.field.filter((x) => x && plain(x) && d.power(1 - p, x) < A).length > (d.has(m, 'hard') ? 0 : 1) ? 1.8 : foe.field.filter(Boolean).length === 1 && s.open.some((x) => d.power(1 - p, x) < A) ? A / 1000 : 0),
