@@ -1,0 +1,58 @@
+{
+  "slug": "kasaguro",
+  "name": "Kasaguro, Blade in the Rain",
+  "attribute": "WATER",
+  "type": "Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1000,
+  "range": "melee",
+  "reach": 3.2,
+  "deck": "Shadow",
+  "role": "small",
+  "accent": "#9fe0ff",
+  "lore": "He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the rain stops, it is not because the clouds have gone.",
+  "model": "kasaguro.glb",
+  "art": "kasaguro_art.png",
+  "tris": 110980,
+  "bones": 110,
+  "size": [
+    1.46,
+    0.91,
+    1.89
+  ],
+  "min": [
+    -0.42,
+    -0.51,
+    0.0
+  ],
+  "max": [
+    1.05,
+    0.4,
+    1.89
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

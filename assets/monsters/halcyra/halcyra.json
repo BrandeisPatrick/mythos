@@ -1,0 +1,58 @@
+{
+  "slug": "halcyra",
+  "name": "Halcyra, Rink Duellist",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WATER",
+  "type": "Winged Warrior",
+  "level": 4,
+  "atk": 1700,
+  "defense": 1300,
+  "accent": "#9fe8ff",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "She signs her name on the ice before every duel and lets the loser read it afterwards. The lake on which she learned to turn has not thawed since the winter she left it.",
+  "model": "halcyra.glb",
+  "art": "halcyra_art.png",
+  "tris": 80550,
+  "bones": 87,
+  "size": [
+    0.75,
+    0.96,
+    1.9
+  ],
+  "min": [
+    -0.29,
+    -0.39,
+    -0.04
+  ],
+  "max": [
+    0.46,
+    0.57,
+    1.85
+  ],
+  "clips": {
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    }
+  },
+  "_warn": []
+}
