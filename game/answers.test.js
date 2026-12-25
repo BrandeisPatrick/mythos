@@ -1,6 +1,6 @@
 // Cards set before may answer in the rival's turn: who is asked, what each card does then, and what a set spell is good for.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Duel, buildDeck, think, reply, RULES, SPELLS, STYLES } from './rules.js'; import { cleanAction, ACTIONS } from './net.js';
+import { Duel, buildDeck, think, reply, RULES, SPELLS, STYLES } from './rules.js'; import { cleanAction, ACTIONS } from './net.js'; import { sent, whole } from './cast.js';
 
 const cards = [{ slug: 'low', level: 4, atk: 1500, defense: 1200 }, { slug: 'mid', level: 6, atk: 2000, defense: 1600 }, { slug: 'big', level: 8, atk: 2800, defense: 2400 }];
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -42,12 +42,10 @@ test('whole duels: both sides answer, nothing is lost or doubled, and two device
   for (let seed = 1; seed <= 60; seed++) {
     const two = [names[seed % names.length], names[(seed * 7 + 3) % names.length]], open = () => { const d = new Duel(cards, buildDeck(cards, two[0]), buildDeck(cards, two[1]), seed, two); d.minds = ['ask', 'ask']; d.begin(); return d; }, a = open(), b = open(), n = a.ids;
     for (let i = 0; a.winner === null; i++) {
-      assert.ok(i < 3000); let m;
-      if (a.ask) m = { a: 'answer', z: reply(a, a.ask), p: a.ask.p };
-      else { const real = {}; for (const k of ['summon', 'play', 'attack', 'turnTo', 'set', 'start', 'pull', 'dock']) { real[k] = a[k]; a[k] = (...x) => { m = k === 'dock' ? { a: k, id: x[0], z: x[1] } : k === 'start' ? { a: 'power', z: x[0], ...(x[1]?.at === undefined ? {} : { at: x[1].at }), ...(x[1]?.give === undefined ? {} : { tributes: [x[1].give] }) } : k === 'summon' ? { a: k, id: x[0], hidden: !!x[1]?.hidden, tributes: x[1]?.tributes ?? [] } : k === 'play' ? { a: k, id: x[0], ...(x[1] === undefined ? {} : { z: x[1] }), ...(x[2] === undefined ? {} : { at: x[2] }) } : k === 'attack' ? { a: k, z: x[0], t: x[1] ?? null } : k === 'set' ? { a: k, id: x[0] } : k === 'pull' ? { a: k, t: x[0] } : { a: 'turn', z: x[0] }; }; } const f = think(a); f?.(); for (const k of Object.keys(real)) delete a[k]; m = { ...(m ?? { a: 'finish' }), p: a.player }; }
-      const { p, ...sent } = m; assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(sent), sent); if (m.a === 'answer' && m.z !== null) used.add(a.side[p].back[m.z].kind); if (m.a === 'set') used.add('set');
-      a.do(m); b.do({ ...cleanAction(sent), p }); assert.equal(a.check(), b.check());
-      const all = a.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field, ...s.field.flatMap((q) => q?.parts ?? []), ...(s.sky ?? []).map((q) => q.m), ...s.back, ...s.grave, s.ground]).concat(a.chain?.card).filter((c) => c && !c.token).map((c) => c.id); assert.equal(new Set(all).size, all.length); assert.equal(all.length, n);
+      assert.ok(i < 3000); const m = a.ask ? { a: 'answer', z: reply(a, a.ask), p: a.ask.p } : { ...sent(a, think(a)), p: a.player };
+      const { p, ...plain } = m; assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(plain), plain); if (m.a === 'answer' && m.z !== null) used.add(a.side[p].back[m.z].kind); if (m.a === 'set') used.add('set');
+      a.do(m); b.do({ ...cleanAction(plain), p }); assert.equal(a.check(), b.check());
+      assert.ok(whole(a, n), `${two} ${seed}: cards lost or doubled after ${JSON.stringify(m)}`);
     }
   }
   for (const k of ['set', 'mirror', 'pit', 'hush', 'equip', 'deny', 'dusk', 'bolt']) assert.ok(used.has(k), `${k} was used`);

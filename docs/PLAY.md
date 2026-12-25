@@ -1,5 +1,7 @@
 # Play styles: every deck plays as differently as it looks
 
+> The play styles below were the second step. Since then every deck follows its own story: `docs/STORIES.md` has the rules as they are now, `STYLES` in `game/rules.js` their numbers.
+
 The owner: "Get inspired from all yugioh deck and unique deck playstyle and start editing existing deck playstyle." Research and proposal below; this first part is what is decided.
 
 **The rule: one effect, one owner.** An effect that is the heart of a deck belongs to that deck alone. "Counts as two" (21 decks today), "tough" (16), burn, pierce and draw (13 each) disappear from everywhere they are only filler. A simple monster without any effect is fine.

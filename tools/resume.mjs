@@ -1,4 +1,4 @@
-// A saved duel with seals on the table: are they there after a reload? Also takes the phone pictures of the table.
+// A saved duel with a clock that has run to seven and a wrapped monster: are they there after a reload? Also takes the phone pictures of the table.
 import path from 'node:path';
 import { serve, browser } from './sheet.mjs';
 const [w, h, dpr] = process.argv.slice(2).map(Number);
@@ -12,22 +12,21 @@ await p.route('https://**/*', (r) => {
 const open = async () => { await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game); };
 await open();
 await p.evaluate(() => {
-  game.begin('Dragon', 'Myth', 3, 0);
+  game.begin('Egypt', 'Clockwork', 3, 0);
   game.world.stop();
   const d = game.d, by = (n) => Object.values(d.cards).filter((x) => x.deck === n).sort((x, y) => x.level - y.level);
   const m = (x, o) => ({ id: 900 + Math.floor(Math.random() * 1e6), slug: x.slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, dash: 0, ...o });
   d.turn = 7;
-  d.side[1].back[2] = { type: 'spell', kind: 'sign', id: 77, up: true };
   d.side[1].back[1] = { type: 'spell', kind: 'way', id: 78, up: true };
   d.side[0].back[1] = { type: 'spell', kind: 'way', id: 79, up: true };
-  d.side[1].count = 3;
-  d.side[1].field[2] = m(by('Myth')[0], { pos: 'def' });
-  d.side[1].field[1] = m(by('Myth')[3], { pos: 'def' });
-  d.side[0].field[2] = m(by('Dragon')[3]);
-  d.side[0].field[1] = m(by('Dragon').at(-2));
+  d.side[1].count = 7; d.side[1].tomb[4] = by('Clockwork')[1].slug;
+  d.side[1].field[2] = m(by('Clockwork')[0], { pos: 'def' });
+  d.side[1].field[1] = m(by('Clockwork')[3], { pos: 'def' });
+  d.side[0].field[2] = m(by('Egypt')[3]);
+  d.side[0].field[1] = m(by('Egypt').at(-2));
   d.player = 0;
   game.draw();
-  const o = { names: ['Dragon', 'Myth'], arena: 'Dragon' };
+  const o = { names: ['Egypt', 'Clockwork'], arena: 'Egypt' };
   for (const k of ['side', 'turn', 'player', 'phase', 'winner', 'ids', 'called', 'studied', 'rolls']) o[k] = d[k];
   sessionStorage['mythos-duel-6'] = localStorage['mythos-duel-6'] = JSON.stringify(o);
 });
@@ -46,7 +45,7 @@ await p.evaluate(async () => {
   await w.go(1, 0.05);
   w.draw();
 });
-await p.screenshot({ path: `build/look/resume_${w}.png` });
+await p.screenshot({ path: `build/look/resume_${w}.png` }); { const x = await p.evaluate(() => [document.querySelector('.gauge.clockwork')?.style.getPropertyValue('--n'), game.world.field[1][4]?.id, game.d.side[1].tomb.filter(Boolean).length].join(' ')); if (!/^7 tomb \S.* 1$/.test(x)) errs.push(`after the reload: ${x}`); }
 console.log(errs.join('\n') || 'ok');
 await b.close();
 s.close();

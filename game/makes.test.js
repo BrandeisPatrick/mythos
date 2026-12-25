@@ -1,5 +1,5 @@
 // What waits beside the deck and is brought by a spell: the forms of the hero, the dishes of the kitchen.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { soon, old } from './cast.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { soon, old, lying, sent } from './cast.js';
 import { Duel, NEEDS, LOOPS, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS } from './rules.js'; import { EFFECTS, effectText } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
 
 const low = { slug: 'low', level: 4, atk: 1500, defense: 1200 }, mid = { slug: 'mid', level: 6, atk: 2400, defense: 2000 }, big = { slug: 'big', level: 8, atk: 3500, defense: 3000 }, foes = [low, mid, big], cards = [...foes, ...soon, ...old]; // the stashed ones still have to work, they are only in no deck
@@ -7,8 +7,7 @@ let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), han
 const of = (deck) => cards.filter((c) => c.deck === deck && !c.old), waits = (d, slug) => d.me.extra.push({ type: 'monster', slug, id: ++ids, extra: true }), whole = (n) => buildDeck(of(n), n);
 function duel(way, minds = ['ask', 'ask']) { const d = new Duel(cards, whole(way), buildDeck(foes, 'Fish'), 7, [way, 'Fish']); d.begin(); d.turn = 3; d.me.hand = []; d.foe.hand = []; d.minds = minds; return d; }
 const kinds = (ev) => ev.map((e) => e.e), refused = (d, m) => { const was = d.check(); assert.throws(() => d.do(m)); assert.equal(d.check(), was, 'a refused move changes nothing'); }, id = (d, slug) => d.me.extra.find((c) => c.slug === slug).id;
-const deep = (of) => (of ?? []).flatMap((c) => [c, ...deep(c.of)]);
-const count = (d) => { const l = d.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field.filter((m) => !m?.token), ...s.field.map((m) => m?.under), ...s.field.flatMap((m) => [...(m?.parts ?? []), ...deep(m?.of)]), ...(s.sky ?? []).map((q) => q.m), ...s.back, ...s.grave, ...s.extra, s.ground]).filter(Boolean).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
+const count = (d) => { const l = lying(d).map((c) => c.id); assert.equal(new Set(l).size, l.length, 'no card twice'); return l.length; };
 
 test('Hero: thirty cards and two of its power, one hero, five forms beside the deck', () => {
   const l = whole('Hero'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 1); assert.equal(l.length - main.length, 5); assert.equal(duel('Hero').me.extra.length, 5);
@@ -48,7 +47,7 @@ test('while a hero stands, a change is drawn instead of the top card', () => {
   d.me.hand = []; d.me.grave.push(c); d.me.field[1] = null; d.finish(); d.finish(); assert.equal(d.me.deck.length, deck - 2, 'and without a hero');
 });
 test('Last Stand: a hero comes back, stronger for every form that has fallen', () => {
-  const { d } = hero(), c = spell('sign'); d.me.field[1] = null; d.me.hand = [c]; d.me.grave = [hand('masquerin'), d.me.extra.pop(), d.me.extra.pop()]; const ev = d.do({ a: 'play', id: c.id }), z = d.me.field.findIndex(Boolean); assert.deepEqual(kinds(ev), ['spell', 'rise', 'boost']); assert.equal(d.atk(0, d.me.field[z]), 1600 + 2 * STYLES.Hero.sign.n); assert.ok(d.canAttack(z)); assert.equal(d.me.field[z].slug, 'masquerin');
+  const { d } = hero(), c = spell('sign'); d.me.field[1] = null; d.me.hand = [c]; d.me.grave = [hand('masquerin'), d.me.extra.pop(), d.me.extra.pop()]; const ev = d.do({ a: 'play', id: c.id }), z = d.me.field.findIndex(Boolean); assert.deepEqual(kinds(ev), ['spell', 'rise', 'boost']); assert.equal(d.atk(0, d.me.field[z]), d.cards.masquerin.atk + 2 * STYLES.Hero.sign.n); assert.ok(d.canAttack(z)); assert.equal(d.me.field[z].slug, 'masquerin');
 });
 test('two heroes never melt into a form', () => { const { d } = hero(); d.me.field[2] = mon('masquerin'); assert.ok(d.me.extra.every((c) => !d.canFuse(c))); });
 test('the computer takes the form that helps, and sees the win', () => {
@@ -60,8 +59,7 @@ const twins = (way, seeds) => { // the computer plays, and every move goes to a 
   for (let seed = 1; seed <= seeds; seed++) {
     const two = seed & 1 ? [way, others[seed % others.length]] : [others[seed % others.length], way], open = () => { const d = new Duel(cards, whole(two[0]), whole(two[1]), seed, two); d.minds = [reply, reply]; d.begin(); return d; }, a = open(), b = open(), n = count(a);
     for (let i = 0; a.winner === null; i++) {
-      assert.ok(i < 3000); let m = null; const names = ['summon', 'play', 'attack', 'turnTo', 'set', 'fuse', 'start', 'pull', 'dock', 'split', 'do'].filter((k) => a[k]), W = { summon: (id, o) => ({ a: 'summon', id, hidden: !!o?.hidden, tributes: o?.tributes ?? [] }), play: (id, z, at, as) => ({ a: 'play', id, z, at, as }), attack: (z, t) => ({ a: 'attack', z, t: t ?? null }), turnTo: (z) => ({ a: 'turn', z }), set: (id) => ({ a: 'set', id }), fuse: (id, tributes) => ({ a: 'fuse', id, tributes }), start: (z, o) => ({ a: 'power', z, at: o?.at, ...(o?.give === undefined ? {} : { tributes: [o.give] }) }), pull: (t) => ({ a: 'pull', t }), dock: (id, z) => ({ a: 'dock', id, z }), split: (z) => ({ a: 'split', z }), do: (x) => x };
-      for (const k of names) a[k] = (...x) => { m = W[k](...x); }; think(a)?.(); for (const k of names) delete a[k]; m = JSON.parse(JSON.stringify(m ?? { a: 'finish' })); assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(m), m); made += m.as !== undefined || m.a === 'fuse';
+      assert.ok(i < 3000); const m = sent(a, think(a)); assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(m), m); made += m.as !== undefined || m.a === 'fuse';
       a.do(m); b.do(cleanAction(m)); assert.equal(a.check(), b.check()); assert.equal(count(a), n, JSON.stringify(m));
     }
   }

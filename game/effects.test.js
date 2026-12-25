@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Duel, buildDeck, think, RULES } from './rules.js';
-import { all as playing, old } from './cast.js';
+import { all as playing, old, lying, whole } from './cast.js';
 import { EFFECTS, DO, effectText } from './effects.js';
 
 const all = [...playing, ...old], by = Object.fromEntries(all.map((c) => [c.slug, c]));
@@ -15,8 +15,8 @@ const kinds = (l) => l.map((e) => e.e);
 test('every effect belongs to a monster that exists, has a deed, a sentence and a sign', () => {
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
-    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'gone', 'back', 'bench', 'dock', 'sprout', 'stack', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune', 'seal', 'seed', 'part', 'free'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
-    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'slip', 'embalm', 'muster', 'snip', 'strings', 'chime', 'face'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
+    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'gone', 'back', 'light', 'bench', 'dock', 'sprout', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'seed', 'part', 'tier'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
+    assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'muster', 'snip', 'strings', 'peal', 'face'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-z]\.$/);
     assert.doesNotMatch(effectText(slug), /undefined|NaN/);
   }
   assert.equal(effectText('small'), '');
@@ -53,7 +53,7 @@ test('what servants bring: they are called, made stronger, and mourned', () => {
   d = yard(); d.me.field[0] = mon('cairnhound'); d.me.field[1] = imp(); d.me.field[2] = mon('weak'); assert.deepEqual([1, 2, 0].map((z) => d.atk(0, d.me.field[z])), [400 + EFFECTS.cairnhound.n, 1000, by.cairnhound.atk]); d.me.field[0].hidden = true; assert.equal(d.atk(0, d.me.field[1]), 400);
   d = yard(); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = imp(); d.foe.field[1] = mon('weak', { pos: 'def' }); d.foe.field[2] = mon('knellis'); d.attack(0, 0); assert.equal(d.me.life, RULES.life - EFFECTS.knellis.n); d.attack(1, 1); assert.equal(d.me.life, RULES.life - EFFECTS.knellis.n, 'only for a servant');
   const f = yard(); f.me.field[0] = imp(); f.me.field[1] = mon('knellis'); f.me.hand = [a = hand('mortiva')]; f.summon(a.id, { tributes: [0] }); assert.equal(f.foe.life, RULES.life, 'not for one that is given up');
-  assert.equal(effectText('mortiva'), 'When you summon it: 2 servants rise on your side.');
+  assert.equal(effectText('mortiva'), 'When you summon it: 2 pupils rise at your side.');
 });
 test('the computer can weigh every power that is started, whichever deed it has', () => {
   const was = { ...EFFECTS.drakhavn }; let used = 0;
@@ -69,8 +69,7 @@ test('aura and dread reach the others only while the monster lies open', () => {
   assert.equal(d.atk(0, a), 2000); assert.equal(d.atk(0, m), by.maridelle.atk); t.hidden = false; assert.equal(d.atk(0, a), 1800); assert.equal(d.atk(0, m), by.maridelle.atk - 200);
 });
 test('who falls may take the winner along or call for help from the deck', () => {
-  const d = duel(); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('kaleida'); EFFECTS.kaleida.was = EFFECTS.kaleida.deed;
-  const k = { ...EFFECTS.kaleida }; Object.assign(EFFECTS.kaleida, { when: 'fall', deed: 'avenge', n: 0 }); d.attack(0, 0); Object.assign(EFFECTS.kaleida, k); assert.equal(d.me.field[0], null); assert.equal(d.foe.field[0], null);
+  const d = duel(); d.me.field[0] = mon('boss'); d.foe.field[0] = mon('matronyx'); const l = d.attack(0, 0); assert.deepEqual(l.filter((x) => x.e === 'destroy').map((x) => [x.p, x.slug, x.why]), [[1, 'matronyx', 'battle'], [0, 'boss', 'effect']]); assert.equal(d.me.field[0], null); assert.equal(d.foe.field[0], null);
   const f = duel(); f.me.field[0] = mon('boss'); f.foe.field[0] = mon('salvard'); f.foe.deck.push(hand('weak')); const e = f.attack(0, 0); assert.ok(kinds(e).includes('rise')); assert.equal(f.foe.field.filter(Boolean).length, 1);
 });
 test('the first damage of an attack is enough to win: nothing happens after the end', () => {
@@ -78,11 +77,11 @@ test('the first damage of an attack is enough to win: nothing happens after the 
 });
 test('no effect ever empties a deck', () => { const d = duel(); d.me.deck.length = 1; assert.deepEqual(DO.draw(d, 0, 2), []); assert.equal(d.me.deck.length, 1); });
 test('no card appears or gets lost in 60 duels with every deck', () => {
-  const decks = [...new Set(all.map((c) => c.deck))].filter((x) => all.filter((c) => c.deck === x).length > 4 && !['Racer', 'Band', 'Western'].includes(x));
+  const decks = [...new Set(playing.map((c) => c.deck))].filter((x) => playing.filter((c) => c.deck === x).length > 4), seen = new Set();
   for (let i = 0; i < 60; i++) {
-    const [A, B] = [decks[i % decks.length], decks[(i * 5 + 3) % decks.length]], d = new Duel(all, buildDeck(all.filter((c) => c.deck === A), A), buildDeck(all.filter((c) => c.deck === B), B), i + 1, [A, B]);
-    const count = () => d.side.reduce((q, x) => q + x.deck.length + x.hand.length + x.grave.length + x.field.filter(Boolean).length + x.back.filter(Boolean).length, 0), was = count(); d.begin();
-    for (let k = 0; d.winner === null && d.turn < 120 && k < 3000; k++) { if (!think(d)) d.finish(); assert.ok(d.side.every((x) => new Set([...x.deck, ...x.hand, ...x.grave, ...x.field.filter(Boolean), ...x.back.filter(Boolean)].map((c) => c.id)).size === x.deck.length + x.hand.length + x.grave.length + x.field.filter(Boolean).length + x.back.filter(Boolean).length)); }
-    assert.equal(count(), was, `${A} ${B}`); assert.ok(RULES.life);
+    const [A, B] = [decks[i % decks.length], decks[(i * 5 + 3) % decks.length]], pool = i & 1 ? all : playing, d = new Duel(all, buildDeck(pool.filter((c) => c.deck === A), A), buildDeck(pool.filter((c) => c.deck === B), B), i + 1, [A, B]), was = lying(d).length; seen.add(A).add(B); d.begin();
+    for (let k = 0; d.winner === null && d.turn < 120 && k < 3000; k++) { const f = think(d), ev = f ? f() : d.finish(); assert.ok(whole(d, was), `${A} against ${B}, ${i}: after ${kinds(ev)}`); }
+    assert.ok(d.winner !== null, `${A} against ${B}: the duel ends`);
   }
+  assert.equal(seen.size, decks.length);
 });

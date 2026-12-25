@@ -9,7 +9,7 @@
 .btn,.act,#end{--dyed:linear-gradient(168deg,rgb(255 255 255/.34),#fff0 46%,rgb(255 255 255/.12)),color-mix(in srgb,var(--f) 84%,#fff0)}
 
 /* a key */
-.gear,.round,.btn,.flames,.news,#skip,.seals,#banner .mask,#banner .style,.away #banner::after,#versus,.act.small,.onward{border:0;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+.gear,.round,.btn,.flames,.news,#skip,#banner .mask,#banner .style,.away #banner::after,#versus,.act.small,.onward{border:0;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
 :is(.gear,.round,.act.small,.onward,#skip)::before{background:currentColor;opacity:1;filter:none}.gear::before,.round::before,.act.small::before{inset:10px}.onward::before{inset:12px}
 .btn{color:var(--ft);background:var(--dyed)}.btn.dark,#other,#go,#quit,#upright,#launch :is(#all,#friend){color:var(--on);background:var(--glass)}
 .btn,.act,.gear,.round,.onward,#end{transition:scale .18s cubic-bezier(.3,1.6,.5,1),filter .18s}:is(.btn,.act,.gear,.round,.onward,#end):active{scale:.94;filter:brightness(1.2)}

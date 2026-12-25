@@ -1,6 +1,6 @@
 // Fusion: two open monsters whose levels together reach that of the fused one become it.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Duel, buildDeck, think, reply, STYLES } from './rules.js'; import { cleanAction, ACTIONS } from './net.js';
+import { Duel, buildDeck, think, reply, STYLES } from './rules.js'; import { cleanAction, ACTIONS } from './net.js'; import { sent, whole } from './cast.js';
 
 const cards = [{ slug: 'three', level: 3, atk: 1400, defense: 1200 }, { slug: 'four', level: 4, atk: 1700, defense: 1200 }, { slug: 'five', level: 5, atk: 2100, defense: 1600 }, { slug: 'boss', level: 8, atk: 2800, defense: 2400 }, { slug: 'both', level: 8, atk: 3000, defense: 2500, extra: true }];
 let ids = 900; const spell = (kind) => ({ type: 'spell', kind, id: ++ids }), mon = (slug, o = {}) => ({ id: ++ids, slug, pos: 'atk', hidden: false, attacked: false, turned: false, plus: 0, guard: 0, ...o });
@@ -26,18 +26,16 @@ test('the computer fuses when nothing else gets through; two devices agree', () 
   for (let seed = 1; seed <= 52; seed++) {
     const two = [names[seed % 13], names[(seed * 5 + 2) % 13]], open = () => { const d = new Duel(cards, buildDeck(cards, two[0]), buildDeck(cards, two[1]), seed, two); d.begin(); return d; }, a = open(), b = open(), n = a.ids; a.minds = b.minds = [reply, reply];
     for (let i = 0; a.winner === null; i++) {
-      assert.ok(i < 3000); let m = null; const real = {};
-      for (const k of ['summon', 'play', 'attack', 'turnTo', 'set', 'fuse', 'start', 'dock']) { real[k] = a[k]; a[k] = (...x) => { m = k === 'dock' ? { a: k, id: x[0], z: x[1] } : k === 'start' ? { a: 'power', z: x[0], ...(x[1]?.at === undefined ? {} : { at: x[1].at }), ...(x[1]?.give === undefined ? {} : { tributes: [x[1].give] }) } : k === 'summon' ? { a: k, id: x[0], hidden: !!x[1]?.hidden, tributes: x[1]?.tributes ?? [] } : k === 'play' ? { a: k, id: x[0], ...(x[1] === undefined ? {} : { z: x[1] }), ...(x[2] === undefined ? {} : { at: x[2] }) } : k === 'attack' ? { a: k, z: x[0], t: x[1] ?? null } : k === 'set' ? { a: k, id: x[0] } : k === 'fuse' ? { a: k, id: x[0], tributes: x[1] } : { a: 'turn', z: x[0] }; }; }
-      think(a)?.(); for (const k of Object.keys(real)) delete a[k]; m ??= { a: 'finish' }; assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(m), m); fused += m.a === 'fuse';
+      assert.ok(i < 3000); const m = sent(a, think(a)); assert.ok(ACTIONS.has(m.a)); assert.deepEqual(cleanAction(m), m); fused += m.a === 'fuse';
       a.do(m); b.do(cleanAction(m)); assert.equal(a.check(), b.check());
-      const all = a.side.flatMap((s) => [...s.deck, ...s.hand, ...s.field, ...s.field.flatMap((q) => q?.parts ?? []), ...(s.sky ?? []).map((q) => q.m), ...s.back, ...s.grave, ...s.extra, s.ground]).filter((c) => c && !c.token).map((c) => c.id); assert.equal(new Set(all).size, all.length); assert.equal(all.length, n);
+      assert.ok(whole(a, n), `${two} ${seed}: cards lost or doubled after ${JSON.stringify(m)}`);
     } sum += 1;
   }
   assert.ok(fused > sum / 3, `${fused} fusions in ${sum} duels`);
 });
-test('made of one that has attacked it counts as having attacked, for the powers at the end of the turn', () => {
+test('made of one that has attacked it counts as having attacked, until the next turn begins', () => {
   for (const hit of [true, false]) {
-    const d = duel(['Clockwork', 'Fish']), [f] = d.me.extra; d.minds = [reply, reply]; d.me.back[0] = { ...spell('way'), up: true }; d.me.field[0] = mon('five'); d.me.field[1] = mon('four'); if (hit) d.attack(1, null);
-    d.fuse(f.id, [0, 1]); assert.equal(d.me.field[0].slug, 'both'); d.finish(); assert.equal(d.foe.field[0].notch ?? 0, hit ? 0 : 1);
+    const d = duel(), [f] = d.me.extra; d.minds = [reply, reply]; d.me.field[0] = mon('five'); d.me.field[1] = mon('four'); if (hit) d.attack(1, null);
+    d.fuse(f.id, [0, 1]); assert.equal(d.me.field[0].slug, 'both'); assert.equal(d.canAttack(0), !hit); d.finish(); d.finish(); assert.equal(d.canAttack(0), true);
   }
 });
