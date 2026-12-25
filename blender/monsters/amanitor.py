@@ -190,4 +190,4 @@ for i, b in enumerate(SMALL):
 bud = {'*root': .42, 'root': (0, 0, -140), '@hips': (0, 0, -.20), 'hips': (4, 0, 0), 'chest': (14, 0, 0), 'neck': (4, 0, 0), 'head': (8, 0, 0), 'cap': (6, 0, 0), '*cap': (.62, 1.05, .62), 'hand.L': (.20, -.42, 1.02)} | st_((-.22, -.44, .94), (0, -.05, 1))
 A.play('summon', 62, {0: bud, 8: bud | {'*root': .5}, 24: bud | {'*root': 1.04, 'root': (0, 0, -10), '@hips': (0, 0, .06), '*cap': (.7, 1.05, .7)}, 35: high | {'@root': (0, 0, .12), '*root': 1.0, 'root': (0, 0, 0), '*cap': (1.08, .94, 1.08)}, 46: high | {'@root': (0, 0, .06), '*root': 1.0, 'root': (0, 0, 0)}, 62: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=26, pitch=-10, zoom=1.22, fov=38), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=26, pitch=-10, zoom=1.06, fov=38), ao_tint='#0c2a24', ao=.5)

@@ -835,3 +835,155 @@ def cleaver_steel(o):
         t.paint('#cfc8d0', t.soft(-.30 - t.z, .012)).paint('#fff6ea', t.soft(-.43 - t.z, .010))
         t.shade(.5, t.band(t.z, -.293, .016, .006), '#120c12')
     return fn
+
+
+def fire_bed(m, bone, at, R=(.4, .4), flames_=8, coals=14, h=(.25, .5), seed=4, square_=False):
+    """Live coals and flames on a bone of their own (its scale is the fire's height). R: half width and half depth."""
+    rs, (x0, y0, z0) = np.random.RandomState(seed), at
+    o = circle(1., 40) * R if not square_ else pill(R[0], R[1], 44, 8)
+    bed = slab(o, [(0, 0, .04), (.5, 0, .035), (.85, 0, .01), (1, 0, -.03), (.98, 0, -.09), (0, 0, -.10)])
+    bed.paint('#ff5a0c').tint('#ffc23a', smoothstep(np.sin(bed.v[:, 0] * 13) * np.sin(bed.v[:, 1] * 11 + 1), -.2, .8))
+    m.add(bed.move(*at).use('glow:#ff7a14'), bone)
+    spot = lambda i, n: (lambda r, a: (r * math.cos(a) * R[0], r * math.sin(a) * R[1]))(math.sqrt((i + .5) / n) * .88, i * 2.4)
+    co = []
+    for i in range(coals):
+        x, y = spot(i, coals)
+        r = min(R) * rs.uniform(.20, .30)
+        co.append(crystal(r, r * 1.5, 6, .3, .8, i).rot(rs.uniform(0, 180), rs.uniform(0, 180), rs.uniform(0, 360)).bevel(r * .14, 1, 20).move(x0 + x, y0 + y, z0 + rs.uniform(.03, .08)))
+
+    def coal(t):
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#ff8a1e'), (-.4, '#c8380a'), (.1, '#3a1210'), (.7, '#2a2024'), (1, '#6a5c5c')]))
+        d_, r_, _ = t.cells(.07, 3, jitter=.9)
+        t.paint('#ff7a14', t.soft(.07 - r_, .04) * smoothstep(t.noise(.16, 5, 1), -.2, .3))
+    m.add(matt(join(co), coal), bone)
+    fl = None
+    for i in range(flames_):
+        x, y = spot(i + .4, flames_ + 1)
+        H = rs.uniform(*h)
+        w = min(R) * rs.uniform(.13, .20)
+        b = np.array((x0 + x, y0 + y, z0 + .02))
+        k = tube([b, b + (rs.uniform(-.03, .03), 0, H * .35), b + (rs.uniform(-.05, .05), rs.uniform(-.05, .05), H * .72), b + (rs.uniform(-.10, .10), rs.uniform(-.08, .08), H)], [w * .8, w, w * .5, 0], 8, 3, sharp=180)
+        k.paint('#ff6a10').tint('#ffd864', smoothstep(k.v[:, 2], b[2] + H * .75, b[2]))
+        fl = k if fl is None else fl + k
+    m.add(fl.use('glow:#ff8a1e'), bone)
+
+
+def forged(t):
+    """Hammer marks and a trace of rust-red heat for iron(): iron(g, forged)."""
+    d_, _, k_ = t.cells(.12, 4, jitter=.9)
+    t.light(.13, smoothstep(d_, .5, .1), '#a8a0b0').raise_(-.004, smoothstep(d_, .6, .1))
+
+
+class Spine:
+    """A long body along a curve: places, a skin of rings, bones, and for every pixel where on the body it lies. pts from the tail to the neck, base = the
+    point that rests on `hips`. rise: from which height on the back turns from up to backwards."""
+
+    def __init__(s, m, pts, rad, base, rise=(.6, 1.3), flat=1.):
+        s.m, s.P, s.base, s.rise, s.flat = m, np.array(pts, float), base, rise, flat
+        s.PT, s.RT = spline(s.P, 9), spline(np.array(rad, float)[:, None], 9)[:, 0]
+        s.DS = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(s.PT, axis=0), axis=1))])
+        s.L = s.DS[-1]
+        s.at = [float(s.DS[9 * i]) for i in range(len(pts))]
+        m.bone('hips', s.P[base], s.P[base] + (0, 0, .3), 'root')
+        s.up, s.dn = m.chain('s', s.P[base:], 'hips'), m.chain('t', s.P[base::-1], 'hips')
+        s.FS = np.linspace(0, s.L, 240)
+        fr = [s.frame(q) for q in s.FS]
+        s.FP, s.FT, s.FB, s.FN = (np.array([q[i] for q in fr]) for i in range(4))
+        s.FR = np.array([q[4] for q in fr])
+
+    def frame(s, q):
+        p = np.array([np.interp(q, s.DS, s.PT[:, i]) for i in range(3)])
+        a, b = (np.array([np.interp(np.clip(q + e, 0, s.L), s.DS, s.PT[:, i]) for i in range(3)]) for e in (-.06, .06))
+        t = (b - a) / np.linalg.norm(b - a)
+        k = float(smoothstep(p[2], *s.rise))
+        d = np.array((0, k, 1 - k * .9))
+        d -= t * (d @ t)
+        d /= np.linalg.norm(d)
+        return p, t, np.cross(t, d), d, float(np.interp(q, s.DS, s.RT))
+
+    def skin(s, n=84, sides=30, shape=None):
+        """shape: fn(q, angle from the back) -> factor of the radius; the body is s.flat as wide as high."""
+        v, f, A = [], [], np.linspace(-np.pi, np.pi, sides, endpoint=False)
+        for i in range(n + 1):
+            q = s.L * i / n
+            p, t, sd, bk, r = s.frame(q)
+            for a in A:
+                k = r * (shape(q, a) if shape else 1.)
+                v.append(p + sd * math.sin(a) * k * s.flat + bk * math.cos(a) * k)
+        for i in range(n):
+            f += [(i * sides + j, (i + 1) * sides + j, (i + 1) * sides + (j + 1) % sides, i * sides + (j + 1) % sides) for j in range(sides)]
+        for i, rev in ((0, 1), (n, 0)):
+            c = len(v)
+            v.append(s.frame(s.L * i / n)[0])
+            f += [(i * sides + j, i * sides + (j + 1) % sides, c)[::-1 if rev else 1] for j in range(sides)]
+        g = Geo(v, f, sharp=180)
+        if sum(np.dot(g.v[q[0]], np.cross(g.v[q[1]], g.v[q[2]])) for q in g.f) < 0:
+            g.f = [q[::-1] for q in g.f]
+        return g
+
+    def along(s, t):
+        """-> metres along the body, angle from the back, index into s.F*."""
+        w = np.stack([t.wx, t.wy, t.wz], 1)
+        k = np.zeros(len(w), int)
+        for a in range(0, len(w), 60000):
+            k[a:a + 60000] = np.argmin(((w[a:a + 60000, None] - s.FP[None]) ** 2).sum(2), 1)
+        d = w - s.FP[k]
+        q = s.FS[k] + (d * s.FT[k]).sum(1)
+        d -= s.FT[k] * (d * s.FT[k]).sum(1)[:, None]
+        return q.astype(np.float32), np.arctan2((d * s.FB[k]).sum(1), (d * s.FN[k]).sum(1)).astype(np.float32), k
+
+    def fin(s, q0, q1, high, n=130, k=6, wave=(.06, 9.), thick=.022, sink=.9):
+        """One fin on edge along the back from q0 to q1. high: fn(0..1) -> metres. Own coordinates: way along, 0..1 to the rim."""
+        v, ow = [], []
+        for i in range(n + 1):
+            u = i / n
+            q = q0 + (q1 - q0) * u
+            p, t, sd, bk, r = s.frame(q)
+            for sg in (1, -1):
+                for j in range(k + 1):
+                    e = j / k if sg > 0 else 1 - j / k
+                    h = high(u)
+                    v.append(p + bk * (r * sink + e * h) - t * e * h * .35 + sd * (e ** 1.7 * wave[0] * math.sin(q * wave[1] + .6 * math.sin(q * 3)) + sg * thick / 2 * (1 - e ** 3 * .8)))
+                    ow.append((q, e, 0))
+        K = 2 * (k + 1)
+        g = Geo(v, [(i * K + j, i * K + (j + 1) % K, (i + 1) * K + (j + 1) % K, (i + 1) * K + j) for i in range(n) for j in range(K)], sharp=180)
+        g.p0 = np.array(ow)
+        return g
+
+    def bend(s, up=(), dn=(), pose=None):
+        return merge({b: tuple(k) for b, k in list(zip(s.up, up)) + list(zip(s.dn, dn))}, pose or {})
+
+
+def needles(at, rows, sg=-1, lean=.25, r=.019):
+    """Teeth of a hunter as one part: rows = [(y, x, length)...] on both sides of `at`; sg -1 hangs down, 1 stands up; they lean inwards."""
+    gs = []
+    for y, x, h in rows:
+        for s in (-1, 1) if x > 1e-4 else (1,):
+            b = np.asarray(at, float) + (s * x, y, 0)
+            gs.append(tube([b - (0, 0, sg * h * .25), b + (0, h * lean * .2, sg * h * .5), b + (-s * h * .06, h * lean, sg * h)], [r * (1 + h * 2), r * (.8 + h), 0], 8, 3, sharp=180))
+    z = float(np.asarray(at)[2])
+    return satin(join(gs), lambda t: t.paint(t.ramp((t.wz - z) * sg / .12, [(-.1, '#b87a42'), (.5, '#f0d8a8'), (1, '#fff6e0')])))
+
+
+def cutout(g, cutter, voxel=.03, tris=8000, smooth=3):
+    """g without cutter (any closed part), as one even skin; its own coordinates are where it lies now."""
+    a, b = (bpy.data.objects.new(n, _to_mesh(q)) for n, q in (('a', g), ('b', cutter)))
+    for o in (a, b):
+        bpy.context.collection.objects.link(o)
+    md = a.modifiers.new('cut', 'BOOLEAN')
+    md.operation, md.solver, md.object = 'DIFFERENCE', 'EXACT', b
+    me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    out = Geo([tuple(v.co) for v in me.vertices], [tuple(p.vertices) for p in me.polygons], sharp=180)
+    for o in (a, b):
+        bpy.data.objects.remove(o)
+    return fuse([out], voxel, smooth, tris)
+
+
+def oak(t, axis=1):
+    """Old dark wood: long grain, burnt ends."""
+    u = (t.x, t.y, t.z)[axis]
+    g = t.noise(.07, 3, 2, stretch=tuple(9 if i == axis else 1 for i in range(3)))
+    t.paint(t.ramp(t.n[:, 2] * .35 + g * .45, [(-.7, '#1c0c08'), (0, '#45220f'), (.45, '#6e3a1a'), (.9, '#8a5226')]))
+    l = np.abs(g) * .1
+    t.shade(.45, t.soft(.010 - l, .006), '#120605').raise_(-.004, t.soft(.010 - l, .008))
+    t.shade(.4, t.hollow, '#120605')

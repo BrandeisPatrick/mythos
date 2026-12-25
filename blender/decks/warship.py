@@ -118,6 +118,48 @@ def upright(g, at, cant=0., side=1):
     return g
 
 
+def outward(g):
+    """Turns every face outwards (for a closed part)."""
+    c = g.v.mean(0)
+    if sum(np.dot(g.v[q[0]] - c, np.cross(g.v[q[1]] - g.v[q[0]], g.v[q[2]] - g.v[q[0]])) for q in g.f) < 0:
+        g.f = [q[::-1] for q in g.f]
+    return g
+
+
+def rail(path, sec, up=(0, 0, 1), a=.008, b=.018, cap=True):
+    """A hard-edged beam along a path: sec is an outline [(side, up), ...] or a function k (0..1) -> outline. side points to the left of the way along the path.
+    Painter: t.x metres round the outline, t.y metres along, t.z the number of the facet (fraction on the bevels)."""
+    P = np.asarray(path, float)
+    T = np.gradient(P, axis=0)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    rings, own = [], []
+    for i in range(len(P)):
+        s = unit(np.cross(up, T[i]))
+        u = np.cross(T[i], s)
+        r, tag = _round(np.asarray(sec(L[i] / L[-1]) if callable(sec) else sec, float), a, b)
+        per = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(r, axis=0), axis=1))])
+        rings.append(P[i] + r[:, :1] * s + r[:, 1:] * u)
+        own.append(np.stack([per, np.full(len(r), L[i]), tag], 1))
+    return outward(_stitch(rings, cap, 50, own)).use('bone').surface('smooth').paint('#1b2840')
+
+
+def way3(pts, n=24):
+    """A smooth way through points."""
+    return spline(np.asarray(pts, float), max(2, n // (len(pts) - 1)))
+
+
+def box(w, h, k=.72):
+    """An outline with cut corners for rail: w wide, h high."""
+    w, h = w / 2, h / 2
+    return [(-w * k, h), (w * k, h), (w, h * k), (w, -h * k), (w * k, -h), (-w * k, -h), (-w, -h * k), (-w, h * k)]
+
+
+def knife_(w, h):
+    """An outline with a sharp edge on both sides."""
+    return [(-w / 2, 0), (0, h / 2), (w / 2, 0), (0, -h / 2)]
+
+
 # ================================================================ paint
 def courses(a, b, h=.30, l=.95, seed=0):
     """Plates laid in courses like brickwork with uneven joints -> (metres to the nearest joint, a number 0..1 for each plate, metres behind its front edge)."""
@@ -253,3 +295,42 @@ class War(Ship):
         Ship.bubble(s, R, at, c)
         for g in s.parts[k + 1:]:
             g.col[:, :3] = rgb('#cfe6ff')
+
+    def hoop(s, R, w, th, at, d, paint=None, bone='ship'):
+        """A steel hoop with a slightly raised spine."""
+        g = lathe([(R, -w), (R + th, -w), (R + th * 1.25, 0), (R + th, w), (R, w), (R, -w)], 36, 1, 30)
+        s.put(g.use('metal').surface('smooth').aim(A(*at), unit(d), (0, 0, 1) if abs(unit(d)[2]) < .9 else (0, 1, 0)), bone, art=paint or (lambda t: t.paint(t.ramp(t.n[:, 2], GUN))))
+
+    def core(s, at, R, bone='ship', cage=(0, 60, 120), warm=False, ring=True, d=(0, -1, 0)):
+        """The one light of a ship: a sphere in a cage of steel."""
+        at = A(*at)
+        g = ball(R * .86, 24, 16).use(WARM if warm else HOT).move(*at)
+        c = ('#a8541c', '#f0983c', '#ffd08a', '#fff4de') if warm else ('#2a6ad8', '#5aa8ff', '#a4d4ff', '#f4fbff')
+        s.put(g, bone, art=lambda t: t.paint(t.ramp(-t.n[:, 1] * .9 + t.n[:, 2] * .25, [(-1, c[0]), (0, c[1]), (.55, c[2]), (.95, c[3])])))
+        for a in cage:
+            s.hoop(R * .93, R * .042, R * .085, at, (np.cos(np.radians(a)), 0, np.sin(np.radians(a))), None, bone)
+        if ring:
+            s.hoop(R * 1.02, R * .11, R * .15, at, d, None, bone)
+
+    def turret(s, name, at, k=1., parent='ship', under=False, L=1.):
+        """A low armoured house with two barrels on its own bone (turn it with rot z). -> the two muzzles."""
+        at, q = A(*at), -1 if under else 1
+        s.bone(name, at, at + A(0, -.3 * k, 0), parent)
+        g = keel([(-.20, [(.09, .10), (.15, .07), (.16, -.02)]), (-.06, [(.12, .16), (.20, .12), (.22, -.02)]), (.16, [(.11, .15), (.19, .11), (.21, -.02)]), (.24, [(.08, .11), (.14, .08), (.16, -.02)])], a=.008, b=.017)
+        g.v = g.v * A(1, 1, q) * k + at
+        s.put(outward(g), name, art=lambda t: steel(t, t.y * k, t.x * k, NAVY, t.soft(t.y - .10), None, .3, .5, 41, bevels(t)))
+        out = []
+        for x in (.075, -.075):
+            out.append(s.barrel(at + A(x * k, -.14 * k, .075 * q * k), .030 * k, .52 * k * L, bone=name, rings=1, glow=False))
+        return out
+
+
+def canopy(rows, frames, warm=True, bone='ship', a=.006, b=.012):
+    """A faceted cockpit; rows as in keel, frames: y of the dark bars. -> (geometry, painter)"""
+    y0, y1 = rows[0][0], rows[-1][0]
+    c = [(0, '#ffe9c0'), (.35, '#ffd48e'), (.75, '#eda650'), (1, '#9a5a26')] if warm else [(0, '#f0f9ff'), (.35, '#b4dcff'), (.75, '#5a9cf0'), (1, '#28508c')]
+
+    def glass(t):
+        t.paint(t.ramp(np.clip((t.wy - y0) / (y1 - y0), 0, 1), c))
+        t.paint('#0a0e16', np.maximum.reduce([t.soft(.011 - np.abs(t.wy - q)) for q in frames] + [bevels(t) ** 2]))
+    return keel(rows, a=a, b=b, soft=.01).use(WARM if warm else HOT), glass

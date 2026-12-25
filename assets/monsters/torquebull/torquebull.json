@@ -1,34 +1,34 @@
 {
   "slug": "torquebull",
   "name": "Torquebull, the Unbroken",
-  "lore": "He won the crown of the long road in a single race and has never lifted his foot since. Those who hear eight cylinders in the dark step aside; the others are remembered as a mark on the asphalt.",
+  "lore": "He won the crown of the long road in a single race and has never slowed down since. Those who hear one engine in the dark step aside; the others are remembered as a line of light on the asphalt.",
   "attribute": "WIND",
   "level": 8,
   "atk": 3100,
   "defense": 1900,
   "reach": 4.2,
-  "accent": "#ff8a2a",
+  "accent": "#7fdcff",
   "deck": "Racer",
   "type": "Machine",
   "range": "melee",
   "model": "torquebull.glb",
   "art": "torquebull_art.png",
-  "tris": 45270,
-  "bones": 61,
+  "tris": 18156,
+  "bones": 50,
   "size": [
-    3.0,
-    6.42,
-    2.96
+    3.92,
+    7.11,
+    3.74
   ],
   "min": [
-    -1.5,
-    -3.5,
-    -0.0
+    -2.04,
+    -4.28,
+    0.27
   ],
   "max": [
-    1.5,
-    2.92,
-    2.96
+    1.88,
+    2.83,
+    4.0
   ],
   "clips": {
     "idle": {
@@ -36,22 +36,26 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.733,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.4
+      "hit": 1.467
     },
     "defend": {
       "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.633,
-        1.667
+        0.6,
+        1.733
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time",
+    "fx part on bone ['jet_main']: it will be visible all the time"
+  ]
 }

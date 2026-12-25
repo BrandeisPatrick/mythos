@@ -29,7 +29,7 @@ m.bone('fx_ring', (0, -6.2, 1.4), (0, -6.2, 1.8), 'root')
 m.bone('fx_ward', (0, -1.35, 1.45), (0, -1.35, 1.9), 'root')
 
 # ---- the macarons
-low = macaron(.92, .56, .16, .15, 56, 1)
+low = macaron(.80, .56, .16, .15, 56, 1)
 
 
 def court(t):
@@ -50,7 +50,7 @@ def court(t):
 
 
 m.add(whip(low, shell_and_foot(low.size, '#c03f7c', '#f58fba', '#ffbcd8', jam=FRUIT, more=court)).move(0, 0, .40), 'hips')
-mid = macaron(.62, .46, .17, .16, 44, 3)
+mid = macaron(.58, .46, .17, .16, 44, 3)
 m.add(whip(mid, shell_and_foot(mid.size, '#5fa58c', '#a5dcc4', '#d4f5e6', jam=FRUIT)).rot(3, 3).move(0, 0, .86), 'skirt')
 hi_ = macaron(.40, .32, .17, .16, 32, 5)
 m.add(whip(hi_, shell_and_foot(hi_.size, '#7a1c4a', '#c23a78', '#f58fba', jam=FRUIT)).rot(-3).move(0, 0, 1.18), 'waist')
@@ -63,36 +63,36 @@ for an, L_, w in ((38, .98, .17), (92, .92, .18), (146, 1.02, .19)):
     m.add(q.rot(-51).rot(0, 0, an).move(.24 * math.sin(math.radians(an)), -.22 * math.cos(math.radians(an)), 1.46), bones=['waist', 'skirt', 'hips'], power=3, mirror=True)
 
 # ---- the bodice: chocolate, narrow, with a breastplate and a stone of lime
-tr = fuse([tube([(0, 0, 1.22), (0, 0, 1.36), (0, 0, 1.52), (0, 0, 1.70), (0, .01, 1.82)], [(.17, .14), (.135, .115), (.20, .155), (.27, .18), (.15, .13)], 20, 4, up=(0, 1, 0)), tube([(-.42, 0, 1.70), (0, .01, 1.73), (.42, 0, 1.70)], [.095, .14, .095], 14, 3), tube([(0, .02, 1.75), (0, .0, 2.02)], [.115, .09], 12, 2)], .032, 4, 1500)
+tr = fuse([tube([(0, 0, 1.22), (0, 0, 1.36), (0, 0, 1.52), (0, 0, 1.70), (0, .01, 1.84)], [(.17, .14), (.145, .125), (.24, .185), (.33, .215), (.19, .16)], 20, 4, up=(0, 1, 0)), tube([(-.42, 0, 1.70), (0, .01, 1.73), (.42, 0, 1.70)], [.095, .14, .095], 14, 3), tube([(0, .02, 1.75), (0, .0, 2.06)], [.15, .115], 12, 2)], .032, 4, 1500)
 m.add(dough(tr, noir(.9, 2.1)), bones=['waist', 'body'], power=5)
 br = [(-.23, .14), (-.10, .20), (0, .17), (.10, .20), (.23, .14), (.20, -.06), (0, -.34), (-.20, -.06)]
-m.add(shell(br, .04, .10, .024).rot(-8).move(0, -.13, 1.68), 'body')
-m.add(shell(br, .04, .07, .024, lambda t, d: seal(t, (0, -.02), .125, 'back', FRUIT, on=None)).rot(0, 0, 180).rot(8).move(0, .13, 1.68), 'body')
+br = [(a_ * 1.22, b_ * 1.12) for a_, b_ in br]
+m.add(shell(br, .04, .11, .026).rot(-8).move(0, -.165, 1.68), 'body')
+m.add(shell(br, .04, .07, .024, lambda t, d: seal(t, (0, -.02), .125, 'back', FRUIT, on=None)).rot(0, 0, 180).rot(8).move(0, .165, 1.68), 'body')
 st, ge = gemstone(.072, None, FRUIT, WET, LITE, '#c8ff5a')
 for q in (st, ge):
-    m.add(q.rot(-10).move(0, -.265, 1.64), 'body')
+    m.add(q.scale(1.15).rot(-10).move(0, -.315, 1.64), 'body')
 # a high collar of two shells that stand behind the head
 co = np.array([(-.02, -.10), (.10, -.12), (.27, .02), (.36, .24), (.34, .50), (.20, .34), (.05, .16)])
-m.add(shell(co, .025, .05, .020, tone=lambda t: t.paint(t.ramp(t.z, [(-.1, '#7a1c4a'), (.5, PINK)])), rings=3, res=2).rot(12, 0, -28).move(.02, .15, 1.80), 'body', mirror=True)
+m.add(shell(co, .025, .05, .020, tone=lambda t: t.paint(t.ramp(t.z, [(-.1, '#7a1c4a'), (.5, PINK)])), rings=3, res=2).scale(1.18).rot(12, 0, -28).move(.03, .18, 1.80), 'body', mirror=True)
 # shoulders: a macaron each, cut in half
 SA = np.array((.74, .02, .67))
-ms = macaron(.235, .24, .18, .18, 24, 7)
-m.add(whip(ms, shell_and_foot(ms.size, jam=FRUIT)).aim(np.array((SH[0] - .02, .0, SH[1] + .02)), SA, (0, -1, 0)), 'arm1.L', mirror=True)
-s0 = np.array((SH[0] - .02, .0, SH[1] + .02)) + SA * .10
-m.add(horn([s0, s0 + SA * .08, s0 + SA * .20 + (.01, .05, .07), s0 + SA * .22 + (0, .12, .24)], [.07, .06, .036, 0], (.14,)), 'arm1.L', mirror=True)
+ms = macaron(.255, .25, .18, .18, 24, 7)
+m.add(whip(ms, shell_and_foot(ms.size, jam=FRUIT)).aim(np.array((SH[0] - .03, .0, SH[1] + .07)), SA, (0, -1, 0)), 'body', mirror=True)
+s0 = np.array((SH[0] - .03, .0, SH[1] + .07)) + SA * .10
+m.add(horn([s0, s0 + SA * .08, s0 + SA * .20 + (.01, .05, .07), s0 + SA * .22 + (0, .12, .24)], [.07, .06, .036, 0], (.14,)), 'body', mirror=True)
 
 # ---- the helm, with one tall crest of cream that is blown back
-HC, HS = np.array((0, -.03, 2.13)), .98
+HC, HS = np.array((0, -.03, 2.20)), 1.18
 hl = helm(keel=FRUIT, beak=.03).scale(HS).move(*HC)
 m.add(hl.copy(), 'head')
-slits(m, 'head', hl, HC + (.064, -.19, .048), (.40, -1, .05), .050, -14, .36, colour='#d8ff6a', core='#fbffe0', socket=1.0)
+slits(m, 'head', hl, HC + (.075, -.22, .058), (.40, -1, .05), .062, -14, .42, out=.002, colour='#d8ff6a', core='#fbffe0', socket=1.0)
 hh = lambda x, y, z: tuple(HC + np.array((x, y, z)) * HS)
 m.add(whip(rope([hh(0, -.10, .17), hh(0, -.03, .30), hh(0, .08, .46), hh(0, .26, .58), hh(0, .50, .56), hh(0, .66, .42)], [.05, .11, .115, .09, .05, 0], 7, .30, 380, 4), cream(2.3, 2.8, 7, '#ff9cc2', '#fffaf4', .6, '#f0659c')), bones=['head', 'curl'], power=6)
-m.add(horn([hh(.10, -.08, .15), hh(.20, .02, .24), hh(.27, .18, .32), hh(.28, .38, .52)], [.040, .036, .024, 0], (.16,)), 'head', mirror=True)
 
 # ---- arms in plate, two war fans of lime glass
 knight(m, None, (0, 1.2), SH, EL, WR, H, .1, trunk=False, legs=False, suit=noir(.9, 2.1))
-LIME = [('#2f5a0c', '#a8e02a'), ('#4a7a14', '#d8ff6a'), ('#244a0a', '#86c820'), ('#8a1c50', '#ff86b4')]
+LIME = [('#1f4a14', '#7fb43a'), ('#35601c', '#b4d46a'), ('#183c12', '#5f9a34'), ('#7a1848', '#f07aa8')]
 fg, fr_ = glass_fan(.80, 12, 168, 7, 3, LIME, .13, 3, .026, '#c8ff5a', cup=.08, inner=.13, rib=.020)
 fg.v[:, 1] *= -1
 fg.f = [q[::-1] for q in fg.f]

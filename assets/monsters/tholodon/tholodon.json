@@ -1,6 +1,6 @@
 {
   "slug": "tholodon",
-  "name": "Tholodon, Bearer of the Round Temple",
+  "name": "Tholodon, the Wandering Temple",
   "deck": "Myth",
   "role": "small",
   "attribute": "EARTH",
@@ -11,25 +11,25 @@
   "accent": "#ffd76a",
   "range": "melee",
   "reach": 2.8,
-  "lore": "Pilgrims set out every spring to find the little round temple on the hill. The hill is never the same one, but there are always footprints, and at the end of them the door is always open.",
+  "lore": "Every spring it stands on another hill, and nobody has ever seen it arrive. The steps are always swept, the door is never locked, and the light inside has not gone out once. The pilgrims only wonder who it is burning for.",
   "model": "tholodon.glb",
   "art": "tholodon_art.png",
-  "tris": 23406,
-  "bones": 34,
+  "tris": 19604,
+  "bones": 45,
   "size": [
-    1.47,
-    2.37,
-    2.06
+    2.6,
+    2.6,
+    3.42
   ],
   "min": [
-    -0.74,
-    -1.36,
-    -0.01
+    -1.3,
+    -1.3,
+    0.0
   ],
   "max": [
-    0.74,
-    1.0,
-    2.06
+    1.3,
+    1.3,
+    3.42
   ],
   "clips": {
     "idle": {
@@ -39,14 +39,14 @@
     "attack": {
       "seconds": 2.4,
       "loop": false,
-      "hit": 0.967
+      "hit": 0.933
     },
     "defend": {
       "seconds": 2.067,
       "loop": false,
       "guard": [
-        0.467,
-        1.367
+        0.567,
+        1.4
       ]
     },
     "summon": {

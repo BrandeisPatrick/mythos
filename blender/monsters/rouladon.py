@@ -86,9 +86,9 @@ for i_ in range(9):                                                         # th
     b_ = math.radians(18 + 40 * i_)
     o_ = lambda q, w: np.array((0, -math.cos(b_ + w) * q, math.sin(b_ + w) * q))
     x_ = (.085, -.085)[i_ % 2]
-    sp.append(tube([C + (x_, 0, 0) + o_(R - .06, 0), C + (x_, 0, 0) + o_(R + .05, .02), C + (x_, 0, 0) + o_(R + .20, .20)], [.085, .062, 0], 9, 3, sharp=180))
+    sp.append(tube([C + (x_, 0, 0) + o_(R - .10, 0), C + (x_, 0, 0) + o_(R + .012, .0), C + (x_, 0, 0) + o_(R + .055, .015), C + (x_, 0, 0) + o_(R + .23, .20)], [.095, .092, .056, 0], 10, 3, sharp=180))
     sp[-1].p0 = np.column_stack([np.zeros(len(sp[-1].v)), np.zeros(len(sp[-1].v)), np.linalg.norm(sp[-1].v[:, 1:] - C[1:], axis=1) - R])
-m.add(icing(join(sp), lambda t: t.paint(t.ramp(t.z, [(-.02, '#2c0c14'), (.06, '#8a4a22'), (.18, '#ffd894')]))), 'roll')
+m.add(icing(join(sp), lambda t: t.paint(t.ramp(t.z, [(-.02, '#2c0c14'), (.012, '#2c0c14'), (.018, TRIM), (.045, TRIM), (.052, '#4a1a22'), (.12, '#a85a2a'), (.20, '#ffd894')]))), 'roll')
 
 # ---- the beast behind it: dark chocolate, lean loins
 bod = fuse([tube([(0, -.84, .98), (0, -.30, .92), (0, .20, .84), (0, .62, .92), (0, 1.04, .98)], [(.23, .25), (.34, .36), (.30, .32), (.30, .31), (.20, .22)], 20, 4),
@@ -120,7 +120,7 @@ m.add(horn([HD + (.10, -.33, .055), HD + (.185, -.20, .130), HD + (.24, -.04, .1
 q = np.linspace(0, 1, 16)
 an = math.radians(140) - q * math.radians(385)                                # from the crown up and back, round the ear, the point forward beside the jaw
 rh = .30 * (1 - .30 * q)
-hp = np.stack([.11 + .50 * q ** .62, .10 + rh * np.cos(an) * .92, .09 + rh * np.sin(an)], 1)
+hp = np.stack([.165 + .45 * q ** .72, .10 + rh * np.cos(an) * .92, .09 + rh * np.sin(an)], 1)
 
 
 def pastry(t):
@@ -134,7 +134,11 @@ def pastry(t):
     t.shade(.45, t.hollow, WINE)
 
 
-m.add(dough(tube(hp + HD, np.append(.150 * (1 - np.linspace(0, 1, 15) ** 1.6 * .80), 0), 14, 3), pastry), 'head', mirror=True)
+ht = tube(hp + HD, np.append(.150 * (1 - np.linspace(0, 1, 15) ** 1.2 * .82), 0), 14, 5)
+far_ = smoothstep(ht.p0[:, 2], 1.0, .55)
+gr = np.abs(np.sin(np.pi * ht.p0[:, 2] / .165)) ** .55                       # every turn of the pastry is a ring that stands out
+ht.v = ht.v + ht.normals() * ((gr - .75) * far_ * .045)[:, None]
+m.add(dough(ht, pastry), 'head', mirror=True)
 for p in m.parts[first:]:
     p.v = HD + (p.v - HD) * 1.22
 
@@ -185,4 +189,4 @@ m.clip('summon', 60, {0: {'hips': dict(loc=(0, .0, -.26), rot=(4, 0, 6)), 'neck'
                       44: {'hips': dict(loc=(0, .05, .04), rot=(-8, 0, 0)), 'neck': (-12, 0, 0), 'head': (-22, 0, -6), 'roll': turn(0)}}, wave=wag)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=38, pitch=-2, zoom=1.2, fov=42))
+    m.finish(card=dict(clip='idle', frame=0, yaw=38, pitch=-2, zoom=1.12, fov=42))

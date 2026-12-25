@@ -166,4 +166,4 @@ wide = {'coil2': (0, 0, -8), 'neck1': (-4, 0, 0), 'neck2': (-6, 0, 0), 'neck3': 
 m.clip('summon', 66, {0: curl, 12: curl, 32: wide, 46: less(wide, .85)}, wave=[dict(bones=neck, axis='y', amp=4, cycles=1, lag=.1)])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=-5, zoom=1.38, fov=40, shift=(0, .03)))
+    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=-5, zoom=1.12, fov=40, shift=(0, 0)))

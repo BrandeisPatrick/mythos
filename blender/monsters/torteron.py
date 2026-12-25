@@ -43,7 +43,7 @@ trunk = fuse([tube([SP[0], SP[1], (0, .16, 2.35), (0, 0, 2.75), (0, .02, 3.0)], 
               tube([(-.86, .06, 2.78), (0, .02, 2.86), (.86, .06, 2.78)], [.28, .40, .28], 18, 4),
               tube([(.10, -.34, 2.62), (.42, -.30, 2.66), (.70, -.12, 2.70)], [.22, .30, .22], 14, 3), tube([(-.10, -.34, 2.62), (-.42, -.30, 2.66), (-.70, -.12, 2.70)], [.22, .30, .22], 14, 3),
               tube([(0, .02, 2.8), *NK[1:], tuple(HEAD + (0, .1, 0))], [.42, .34, .27, .24, .22], 18, 4),
-              tube([(0, .4, 1.5), *TL[1:]], [.46, .36, .26, .18, .12, .07], 18, 5)], voxel=.045, smooth=5, tris=5200)
+              tube([(0, .4, 1.5), *TL[1:]], [.46, .36, .26, .18, .12, .07], 18, 5)], voxel=.045, smooth=5, tris=4300)
 m.add(dough(trunk, noir(.3, 3.2, scale=.15)), bones=['hips', 'waist', 'chest', *neck, *tail], power=6)
 BP = [(0, .06, 1.22), (0, -.02, 1.62), (0, -.10, 2.05), (0, -.32, 2.50), (0, -.36, 2.92), (0, -.30, 3.28), (0, -.40, 3.58)]
 m.add(cake_belly(BP, [.24, .33, .36, .40, .36, .25, .15], 10, flat=.66), bones=['hips', 'waist', 'chest', *neck], power=6)
@@ -177,8 +177,8 @@ for i in range(3):
         q.grad('#8a0a30', '#ff7a9c', 'z', 0, h * k * .9, .95, .85)
         w = q if w is None else w + q
     m.add(w.move(0, -2.5 - 1.5 * i, 0).use('fx'), f'fx_wave{i + 1}')
-burst(m, 'fx_burst', (0, -6.0, 1.2), 14, 1.45, .12, (BERRY, '#ff7a9c', PINK))
-doily(m, 'fx_ward', (0, -2.0, 1.9), 2.0, '#ff9ab8', n=20)
+burst(m, 'fx_burst', (0, -6.0, 1.2), 10, 1.45, .12, (BERRY, '#ff7a9c', PINK))
+doily(m, 'fx_ward', (0, -2.0, 1.9), 2.0, '#ff9ab8', n=16)
 
 # ---- moves
 DZ = f_.sole
@@ -226,5 +226,7 @@ m.clip('summon', 68, {0: cake_, 15: cake_, 33: call(0), 41: call(6), 49: call(0)
 for i, g in enumerate(m.parts) if '--count' in sys.argv else ():
     print('PART', i, g.mat, sum(len(f) - 2 for f in g.f), np.round(g.v.mean(0), 1))
 
+shrink(m, .845)                                                          # at most six metres from wing to wing
+
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.36, fov=40, shift=(.02, -.035)))
+    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.20, fov=40, shift=(.03, -.01)))

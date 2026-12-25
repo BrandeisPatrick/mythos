@@ -416,7 +416,7 @@ def bronze(t, lo_, hi_, seed=0):
     return t
 
 
-def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
+def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True, pupil=(.16, .45)):
     """An inlaid eye as on old bronzes: amber that glows, a dark pupil, set in a rim of bronze."""
     n = unit(n)
 
@@ -426,7 +426,7 @@ def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
         x, y = (q @ s) / r, (q @ up_) / r
         d = np.hypot(x, y)
         t.paint(t.ramp(d, [(0, '#ffe9a0'), (.55, '#ffb52e'), (1, '#d86a08')]))
-        t.paint('#241408', t.soft((.16 - np.hypot(x, y * .45)) * r))
+        t.paint('#241408', t.soft((pupil[0] - np.hypot(x, y * pupil[1])) * r))
     g = ball((r, r * tall, r * .55), 16, 10).aim(p, n, up)
     # ball's z looks along n: give it the width across
     g = Geo(ball((r, r * tall, r * .55), 16, 10).v, ball((r, r * tall, r * .55), 16, 10).f, mat=EYE, sharp=180).aim(p, n, -np.asarray(up)).paint('#ffb52e')
@@ -436,6 +436,174 @@ def eye(m, p, n, r, bone, up=UP, tall=.62, lid=True, ring_=True):
         k = Geo(ring(1, .16, 20, 6).v * [r * 1.05, r * tall * 1.1, r], ring(1, .16, 20, 6).f, sharp=180).aim(p, n, -np.asarray(up)).paint(B0)
         m.add(k.use('metal'), bone)
 
+
+
+def slit(m, S, p, n, L, bone, up=UP, slope=20, tall=.34):
+    """The eye of the family: a narrow lit slit without white or pupil, its lid a straight cut that falls towards the nose. p is pressed to the skin of S, n = where it looks, L = half its length,
+    slope = how much the outer end stands higher; up = up of the head."""
+    n = unit(n); up = unit(np.asarray(up, float) - n * (np.asarray(up, float) @ n)); s = np.cross(up, n)
+    q = 1 if s @ A(1, 0, 0) * np.sign(np.asarray(p)[0] or 1) > 0 else -1
+    x_ = s * cos(math.radians(slope)) * q + up * sin(math.radians(slope)); y_ = np.cross(n, x_); y_ = y_ if y_ @ up > 0 else -y_
+    c = S.snap(p)[0] if S is not None else np.asarray(p, float)
+    k = np.linspace(-1, 1, 9)
+    hi_ = tall * .55 * (1 - np.abs(k) ** 2.2); lo_ = -tall * (1 - np.abs(k) ** 1.7)                # flat above, deeper below
+    rows = [np.stack([k, lo_ + (hi_ - lo_) * v, .30 * (1 - k ** 2) * (1 - (2 * v - 1) ** 2)], 1) for v in np.linspace(0, 1, 5)]
+    V = np.vstack(rows) * L
+    V = c + np.outer(V[:, 0], x_) + np.outer(V[:, 1], y_) + np.outer(V[:, 2] + L * .10, n)
+    F = [(j * 9 + i, j * 9 + i + 1, (j + 1) * 9 + i + 1, (j + 1) * 9 + i) for j in range(4) for i in range(8)]
+    g = Geo(V, F, sharp=180)
+    if (g.normals()[22] @ n) < 0:
+        g.f = [f[::-1] for f in g.f]
+
+    def lit(t):
+        w = t.w - c
+        d = np.hypot((w @ x_) / L, (w @ y_ + L * tall * .2) / (L * tall))
+        t.paint(t.ramp(d, [(0, '#fff3b8'), (.45, '#ffc63a'), (1, '#e07a08')]))
+    m.add(g.paint('#ffb52e').use(EYE).brush(lit), bone)
+
+
+# ---------------------------------------------------------------- the look of war: helm, jaw, plates, talons
+def blade(S, path, r, ax, f=.34, k=.022, tag='bl', mirror=False, res=6):
+    """A flat plate of bronze along a path, ax = the way it faces. armour() gives it a ridge in the middle and a gold edge."""
+    if not hasattr(S, 'blades'):
+        S.blades = []
+    S.limb(path, r, k=k, mirror=mirror, squash=(ax, f), tag=tag, res=res)
+    P_ = spline(np.asarray(path, float), res); R_ = np.maximum(spline(np.stack([np.asarray(r, float)] * 2, 1), res)[:, 0], .002)
+    for q in ((1, -1) if mirror else (1,)):
+        S.blades.append((P_ * [q, 1, 1], R_, unit(np.asarray(ax, float) * [q, 1, 1])))
+    return S
+
+
+def war_skull(S, h, f, u, s, k, tag='', long=1., wide=1., open_=1.):
+    """The marble under the helm: a wedge of a head with an open jaw. All in units of k from the middle of the skull (see looker)."""
+    r = lambda *v: [x * k * wide for x in v]
+    J = lambda a: h(a, -.20 - .44 * open_ * max(a, 0) / long, 0)
+    S.limb([h(-.16, .02), h(.06, .01)], r(.27, .275), k=.05 * k)
+    S.limb([h(.08, -.02), h(.46 * long, -.055), h(.86 * long, -.095)], r(.235, .165, .118), k=.05 * k, tag='mz' + tag, squash=(s, .92))
+    S.limb([h(-.04, -.21), h(.30 * long, -.24 - .13 * open_), h(.76 * long, -.22 - .31 * open_)], r(.145, .100, .072), k=.035 * k, tag='jaw' + tag)
+    for q in (1, -1):
+        S.egg(h(.03, -.12, q * .19 * wide), r(.10, .10, .17), k=.07 * k)
+        S.egg(h(.335, .045, q * .215 * wide), r(.070, .070, .045), k=.035 * k, cut=True)
+
+
+def war_helm(S, h, f, u, s, k, long=1., wide=1., horn=1., tag='helm'):
+    """The helm that has grown into the skull (a Stone of its own, in bronze): a nose guard, two brows that run out into blades, cheek guards. Between them stays the slit for the eye."""
+    r = lambda *v: [x * k for x in v]
+    S.limb([h(-.30, .235), h(-.02, .265), h(.26, .205), h(.55 * long, .095), h(.90 * long, .005), h(1.0 * long, -.065)], r(.10, .135, .112, .080, .062, .022), k=.03 * k, tag=tag, squash=(u, .62))
+    for q in (1, -1):
+        w = q * wide
+        blade(S, [h(.56 * long, .050, w * .060), h(.36, .130, w * .185), h(.12, .20, w * .30), h(-.16, .30 + .06 * horn, w * .37), h(-.16 - .30 * horn, .42 + .20 * horn, w * .44), h(-.16 - .46 * horn, .44 + .52 * horn, w * .44)],
+              r(.030, .070, .105, .105, .070, .003), unit(u * .8 + s * q * .75), .42, k=.03 * k, tag=tag)
+        blade(S, [h(-.36, .16, w * .28), h(-.10, -.01, w * .325), h(.14, -.125, w * .290), h(.44 * long, -.125, w * .185)], r(.085, .125, .090, .004), unit(s * q + f * .3), .40, k=.03 * k, tag=tag)
+    S.limb([h(-.26, .16), h(-.10, .17)], r(.235, .235), k=.05 * k, tag=tag)
+
+
+def war_mouth(t, h, f, u, s, k, long=1., wide=1., open_=1.):
+    """Paint: the dark inside of the jaw, a hard edge round it, shade round the eyes."""
+    q0 = (t.w - h(0, 0)) / k; a, b, x = q0 @ f / long, q0 @ u, np.abs(q0 @ s) / wide
+    near = (x < .30) * (a > .12) * (a < 1.0)
+    hi_, lo_ = np.interp(a, [.16, .46, .86], [-.215, -.205, -.196]), np.interp(a, [.16, .30, .76, .95], [-.225, -.245 - .125 * open_ + .080, -.22 - .31 * open_ + .055, -.27 - .33 * open_])
+    mo = t.soft(np.minimum(hi_ - b, b - lo_) * k, .006) * near
+    ed = t.soft((.030 + np.minimum(hi_ - b, b - lo_)) * k, .006) * near * (1 - mo)
+    t.shade(.75, ed, '#6f5f94')
+    t.paint('#4a1c30', mo).shade(.8, mo * sst(.70 - a, 0, .4), '#1c0a18')
+    no = np.linalg.norm((t.w - h(.985 * long, -.075, 0)) @ np.stack([f, u * 1.3, s * .9], 1), axis=1)
+    t.paint(t.ramp(t.n[:, 2], [(-.4, '#140f08'), (.8, B0)]), t.soft(.082 * k - no, .006))                   # the nose
+    for q in (1, -1):
+        t.paint('#241a38', .96 * t.soft(.125 * k - np.linalg.norm((t.w - h(.325, .035, q * .215 * wide)), axis=1), .03))
+    return near
+
+
+def fangs(m, h, f, u, s, k, head_, jaw_, long=1., wide=1., open_=1., col='#fff0cc'):
+    """One row of slightly bent teeth in three sizes above and below, each row one piece."""
+    def row(L, bar):
+        T = Stone()
+        T.limb(bar, [.020 * k] * len(bar), k=.006)
+        for p, d, n, r in L:
+            p, d = np.asarray(p, float), unit(d)
+            T.limb([p - d * n * .15, p + d * n * .5 + f * n * .05, p + d * n - f * n * .12], [r, r * .74, .002], k=.006, res=3)
+        return T.mesh(.0095 * k / .8, 520, None, 'bone', col)
+    up_, lo_ = [], []
+    U = lambda a, q: h(a * long, -.180, q * np.interp(a, [.3, .86], [.160, .078]) * wide)
+    D = lambda a, q: h(a * long, np.interp(a, [.30, .76], [-.24 - .13 * open_ + .070, -.22 - .31 * open_ + .045]), q * np.interp(a, [.3, .78], [.085, .048]) * wide)
+    for q in (1, -1):
+        for a, n, r in ((.845, .085, .027), (.74, .200, .043), (.59, .095, .031), (.45, .110, .032), (.33, .070, .026)):
+            up_.append((U(a, q), -u + s * q * .10, n * k, r * k))
+        for a, n, r in ((.70, .170, .038), (.55, .085, .028), (.41, .090, .028)):
+            lo_.append((D(a, q), u + s * q * .16, n * k, r * k))
+    m.add(row(up_, [U(a, 1) for a in (.30, .5, .7, .86)] + [U(a, -1) for a in (.86, .7, .5, .30)]), head_)
+    m.add(row(lo_, [D(a, 1) for a in (.38, .55, .74)] + [D(a, -1) for a in (.74, .55, .38)]), jaw_)
+
+
+def armour(m, body, plates, bones, tris=6000, power=5, voxel=.0150, trim=.020, brush=None, lo_=0., hi_=2., gap=.012):
+    """Bronze plates that follow the body: `plates` is a Stone half sunk in the Stone `body`. What lies inside is thrown away; where plate and body meet runs the one trim line of gold."""
+    g = plates.mesh(voxel, tris, None, 'metal', B2)
+    c = np.array([g.v[list(q)].mean(0) for q in g.f])
+    keep = body.dist(c) > -gap
+    F = [q for q, y in zip(g.f, keep) if y]
+    ix = np.unique(np.concatenate([np.asarray(q) for q in F])); no = np.full(len(g.v), -1); no[ix] = np.arange(len(ix))
+    out = Geo(g.v[ix], [tuple(int(no[i]) for i in q) for q in F], mat='metal', sharp=180)
+    out.p0 = out.v.copy()
+
+    def fn(t):
+        z = (t.wz - lo_) / (hi_ - lo_)
+        t.paint(t.ramp(.55 * z + .30 * t.n[:, 2] + .18, [(0, B0), (.40, B1), (.72, '#5a6a34'), (1.05, B2)]))
+        plates.relief(t)
+        t.shade(.75, sst(t.hollow, .15, .7), '#141c0c')
+        d = body.dist(t.w)
+        t.shade(.6, t.soft(trim * 1.9 - d, .012), '#141c0c')
+        gold(t, t.soft(trim - d), .006)
+        for P_, R_, ax in getattr(plates, 'blades', []):                          # upper face light, lower face dark, gold where the plate turns its edge
+            i_ = np.nonzero(((t.w > P_.min(0) - .3) & (t.w < P_.max(0) + .3)).all(1))[0]
+            if not len(i_):
+                continue
+            Q = t.w[i_]; dd, kk, sd, rr = np.full(len(Q), 9.), np.zeros(len(Q)), np.zeros(len(Q)), np.ones(len(Q))
+            for j, (a, b_) in enumerate(zip(P_[:-1], P_[1:])):
+                e = b_ - a; w = np.clip(((Q - a) @ e) / max(e @ e, 1e-12), 0, 1); o = Q - a - np.outer(w, e)
+                oa = o @ ax; r_ = R_[j] + (R_[j + 1] - R_[j]) * w
+                sg = np.cross(ax, unit(e)); sg = sg if sg[2] >= 0 else -sg
+                n_ = np.sqrt((o ** 2).sum(1) - oa ** 2 + (oa * 2.9) ** 2) / np.maximum(r_, .02)
+                hit = n_ < dd; dd[hit], kk[hit], sd[hit], rr[hit] = n_[hit], ((j + w) / (len(P_) - 1))[hit], (o @ sg)[hit] / np.maximum(r_, .012)[hit], r_[hit]
+            M = lambda v: np.bincount(i_, weights=v, minlength=len(t.w)).astype(np.float32)
+            own = (dd < 1.18) * 1.
+            t.light(.42, M(own * sst(sd, -.02, .06) * sst(.80 - sd, 0, .4)), '#c4cf86'); t.shade(.50, M(own * sst(-sd, -.02, .06)), '#18200e')
+            ed = t.soft(M(np.where(own > 0, trim - (1 - np.abs(sd)) * rr, -1.)) + (np.bincount(i_, minlength=len(t.w)) == 0) * -1.)
+            gold(t, np.maximum(ed, M(own * (kk > .90))), .005)
+        if brush:
+            brush(t)
+    m.add(out.paint(B2).surface('smooth').brush(fn), bones=bones, power=power)
+    return out
+
+
+def gem(m, S, p, r, bone, n=None, up=UP):
+    """The one kind of gem of the deck: a pointed drop of amber in a setting of gold, where the force comes from."""
+    c = S.snap(p)[0]; n = unit(n if n is not None else S.normal(c)[0])
+    o = np.array([(0, -1.35), (.62, -.45), (.70, .25), (0, 1.0), (-.70, .25), (-.62, -.45)]) * r
+    k = plate(o * 1.32, r * .30, r * .20, 3, 1, 30).aim(c + n * r * .02, up, n)
+    m.add(k.paint(O2).use('metal'), bone)
+
+    def amber(t):
+        y = (t.w - c) @ unit(np.asarray(up, float) - n * (np.asarray(up, float) @ n)) / r
+        t.paint(t.ramp(y, [(-1.3, '#fff0a0'), (-.4, '#ffb52e'), (.4, '#e07a08'), (1, '#9a3c04')]))
+    m.add(plate(o, r * .30, r * .55, 3, 1, 20).aim(c + n * r * .26, up, n).paint('#ffb52e').use(EYE).brush(amber), bone)
+
+
+def talons(S, p, r, mirror=True, k=.016, turn=0.):
+    """A paw that grips: high knuckles, four toes, each ends in a long hooked claw (tag 'talon'). p on the ground, r = half its width."""
+    p = np.asarray(p, float)
+    c, q_ = cos(math.radians(turn)), sin(math.radians(turn))
+    w = lambda x, y, z: p + A(x * c - y * q_, x * q_ + y * c, z) * r
+    S.egg(w(0, .20, .70), (r * .78, r * .95, r * .62), k=r * .45, mirror=mirror, tag='paw')
+    for x in (-.72, -.25, .25, .72):
+        y = -.80 if abs(x) < .5 else -.52
+        S.limb([w(x * .75, -.05, .78), w(x * 1.02, y, .74), w(x * 1.12, y - .42, .30)], [r * .27, r * .275, r * .20], k=k, mirror=mirror, tag='paw')
+        S.limb([w(x * 1.10, y - .34, .42), w(x * 1.20, y - .86, .40), w(x * 1.25, y - 1.22, .04)], [r * .155, r * .125, .003], k=k * .5, mirror=mirror, tag='talon')
+
+
+def talon_paint(t, S):
+    on = t.soft(.004 - S.dist(t.w, 'talon'), .006)
+    gold(t, on, .003)
+    t.shade(.6, t.soft(.030 - S.dist(t.w, 'talon'), .02) * (1 - on), '#6f5f94')
 
 
 def torus(c, axis, rx, ry, w, h, up=UP, seg=44):

@@ -1,6 +1,6 @@
 # Clockwork (deck 'Clockwork')
 
-**One idea:** every monster *is* one timepiece. **Newest rule (`_JUDGE.md`): the bosses are clocks and only clocks, without face, legs or arms; no animal with a clock in its belly.** Clepsamir, cuculore, pendulux and tickit are liked and stay exactly as they are. At 100 pixels one sees a dial and a wheel at once.
+**One idea:** every monster *is* one timepiece. **Newest rule (`_JUDGE.md`): chronomarch, campanorex, horleon, metrantis and tintamar are clocks and only clocks, without face, legs or arms; no animal with a clock in its belly.** Clepsamir, cuculore, pendulux and tickit are liked and stay exactly as they are. At 100 pixels one sees a dial and a wheel at once.
 
 ## Building rule
 1. **The case is the trunk**, one big calm form, built like the real clock (chalet, alarm drum, long case, pocket watch, hourglass, tower).
@@ -35,10 +35,10 @@ Small 1.6 to 1.9 m: one case, one job. Medium 2.2 to 2.6 m: a second big form (b
 | small 3 | **pendulux** Pendulux, Keeper of the Hour (same card) | Longcase clock: hood with the dial, trunk with a door for the pendulum, base; two weights on chains | tall narrow guardian with hanging weights for fists | wall | himself |
 | small 3 | **tickit** Tickit, Pocket-Watch Raven (same card) | Hunter-case watch: round case, sprung lids, crown and bow, open works behind | round disc on bird legs, lids as wings | guard, thief | himself |
 | small 4 | **cuculore** Cuculore, Herald of the Little Door | Cuckoo clock: chalet, shingle roof, little door, pine cone weights, leaf pendulum | house on two bird legs, the bird on a spring for a head | striker | sprocket (Saltarelle) |
-| small 4 | **metrantis** Metrantis, Blade of the Third Beat | Metronome: walnut pyramid, scale, steel arm with a sliding weight | mantis on four thin legs, the arm upright on the back | duellist | carillette |
-| medium 5 | **horleon** Horleon, Lion of the Mantelpiece | Tambour mantel clock: arched case on a plinth, round dial, brass feet | lion, the dial and twelve hands for a mane | hunter | gyrelle |
+| small 4 | **metrantis** Metrantis, the Third Beat | Metronome: scale, arm with a sliding weight, train of wheels | obelisk of dark stone, the arm a sword longer than the stone is high | duellist: two cuts, then it tips over | carillette |
+| medium 5 | **horleon** Horleon, the Falling Hour | Escapement: escape wheel, anchor, gridiron rod, bob | a wheel like a saw over a crescent blade, hanging from nothing | executioner: the pendulum falls | gyrelle |
 | medium 5 | **clepsamir** Clepsamir, Serpent of the Last Grain | Hourglass: two bulbs, narrow neck, turned end plates; mainspring: a blue steel spiral | coil with a glass that rears up | caster | fusilex |
-| medium 6 | **tintamar** Tintamar, Boar of the First Bell | Twin-bell alarm: drum, two bells, hammer, key behind | round drum on four legs with two bells, tusks | charge | pistonne |
+| medium 6 | **tintamar** Tintamar, the First Bell | Alarm: bell, two hammers, dial | one huge dark bronze bell with one glowing crack, two war hammers drawn back | the bell bursts in seven shards and closes again | pistonne |
 | boss 7 | **chronomarch** Chronomarch, the Engine That Thinks (same card) | Orrery: sun lamp in a cage, rings on one axis, planets on their arms | four rings round one light, a blade as axis; no face, no limbs | saw: the rings swing into one plane | himself |
 | boss 8 | **campanorex** Campanorex, the Tower That Took Wing | Tower clock: dial on all four sides, going train, crown wheel, belfry, bell, slate spire | tower with a wheel wider than its foot, needles and blades round the spire; no face, no limbs | caster: the bell | boilerheart |
 

@@ -1,218 +1,125 @@
-"""Sarakappa, Wrestler of the Ford: a river warrior. He carries his river in a dish on his helm, whose visor is a beak of old gold; his shell is his armour, breast and
-back and both shoulders. He fights with the forked spear of the ferrymen and stands where the water is deepest (decks/yokai.py)."""
+"""Sarakappa, Wrestler of the Ford: the river itself, risen. One great wave that stands upright and curls forward like a hood; in the hood it is dark, with two lights. On its crest it
+carries the dish with the quiet water, and beside it stands the forked spear of the ferrymen, a thread of the river climbing its shaft (decks/yokai.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from yokai import *
 
-m = Person('sarakappa', 'Sarakappa, Wrestler of the Ford', H=1.98, build=dict(mix=1.2, wide=1.50, legs=.86, jaw=1.0, heads=6.3, arm=1.18), attribute='WATER', type='Aqua', level=4, atk=1600, defense=1700,
-           range='melee', reach=3.3, role='small', accent='#8fd0ff',
-           lore='He challenges everyone who wants to cross, and he always bows first, for the water in his dish is polite as well. Bow back and he has already lost; most travellers remember this on the other bank.')
+m = Yokai('sarakappa', 'Sarakappa, Wrestler of the Ford', attribute='WATER', type='Aqua', level=4, atk=1600, defense=1700, range='melee', reach=3.3, role='small', accent='#8fd0ff',
+          lore='He challenges everyone who wants to cross, and he always bows first, for the water in his dish is polite as well. Bow back and he has already lost; most travellers remember this on the other bank.')
 m.budget = 45000
-U, HC = m.U, m.HC
-SKIN, CUI, TAS, GRE, ARM, OBI = '#ff0010', '#00ff10', '#0010ff', '#ffff00', '#00ffff', '#ff00ff'
-m.hands(left=45, right=215, spread=.5)
-g_, ax, pn = m.grip[-1]
-m.grip[-1] = (g_ + np.cross(ax, pn) * .14 * U - pn * .19 * U, ax, pn)
-ZN, ZH, ZW = m.P['neck'][2], m.P['hips'][2], m.P['waist'][2]
-SEA0, SEA1 = '#23406e', '#5f9cc8'
+B0, B1, B2, B3 = '#0f1a3c', '#1d3f74', '#3f7fb4', '#a9d2ea'                  # the river: the night of the deck with a little teal in it
+CP = np.array([(0, .12, .02), (0, .36, .46), (0, .48, .94), (0, .42, 1.40), (0, .14, 1.78), (0, -.28, 1.93), (0, -.66, 1.78), (0, -.88, 1.46)])
+RS, RU = [.70, .50, .42, .46, .56, .62, .56, .34], [.56, .38, .27, .22, .18, .140, .090, .030]
+m.bone('pool', (0, 0, .02), (0, 0, .2), 'root')
+WB = m.chain('w', CP, 'pool')
+GP = A(-.98, -.40, 1.16); m.bone('spear', GP, GP + UP * .3, 'root')
+DC = A(0, -.10, 2.10); m.bone('dish', DC, DC + UP * .2, WB[4])
 
 
-# ---------------------------------------------------------------- paint
-def hide(t):
-    """Scales like wet slate, larger on the outside of the limbs, and matt."""
-    z = t.wz; x = np.abs(t.wx)
-    wash(t, z, [(0, INK), (.5, N0), (1.0, N1), (1.6, '#4f5aa8')], INK, .55)
-    a = np.where(x > .62 * U, np.arctan2(t.wy, t.wz - 1.4) * .16, np.arctan2(t.wx, -t.wy) * .2); v = np.where(x > 1.0 * U, x, z)
-    r, rim, k = t.scales(a, v, .062, 1.2, 4)
-    t.shade(.42, rim, INK).paint(SEA1, smoothstep(r, .60, .95) * .30).raise_(.006, r)
+# ---------------------------------------------------------------- water, laid with a broad brush
+def water(t, a, s, L, foam):
+    """a round the body (0 in front), s along the flow, L its length: long lines that run up into the crest."""
+    v = s / L
+    wash(t, v, [(0, B0), (.30, B1), (.70, B1), (1, B2)], B0, .5)
+    sw = a + .55 * np.sin(s * 2.3) + .12 * np.sin(s * 7 + a * 3)
+    for i, (n, w, c, o) in enumerate(((7, .105, P1, 0), (7, .055, B3, .24), (7, .045, B2, .40))):
+        f = np.abs(((sw / (2 * pi) * n + o) % 1) - .5); f = .5 - f
+        t.paint(c, t.soft((w * (.35 + .65 * np.abs(np.sin(s * 2.1 + np.floor(sw / (2 * pi) * n + o) * 2.4))) - f) * .30, .003) * (.95 - .15 * i)).raise_(.008, t.soft((w * .7 - f) * .30, .012))
+    e = foam + .05 * np.abs(np.sin(a * 6.0)) + .03 * np.abs(np.sin(a * 13 + 1))
+    k = t.soft(s - (L - e), .004); t.paint(P2, k).raise_(.014, k); t.paint(B0, t.band(s, L - e, .014) * .9)
+    d, _ = t.spots(.085, .013, 4, on=(a * .3, 0 * a, s)); t.paint(P2, d * smoothstep(L - e - s, .22, 0) * (1 - k))
 
 
-def shellplate(t):
-    """Breast of the shell: five pale plates, one over the other, a trim line round them."""
-    z = t.wz; a = turn(t, .3); v = (ZN + .1 - z - .10 * (a / .3) ** 2 * .3) / .135; f = v % 1
-    t.paint(t.ramp(1 - f, [(0, P0), (.25, P1), (.9, P2)])).shade(.55, t.hollow, N1).shade(.6, smoothstep(f, .88, 1.0), N0).raise_(-.010, smoothstep(np.abs(f - 1), .08, 0))
-    e = .98 - np.abs(a / .3)
-    t.paint(t.ramp(z, [(ZW, N0), (ZN, N2)]), t.soft(-e * .3)); gold(t, t.band(e * .3, .0, .016))
-    t.shade(.25, t.band(a, 0, .010), N0)
+def body(t):
+    c = np.array([np.interp(t.z, SL, SP[:, i]) for i in range(3)]).T; n = np.array([np.interp(t.z, SL, SN[:, i]) for i in range(3)]).T
+    p = np.stack([t.wx, t.wy, t.wz], 1) - c; a = np.arctan2(p[:, 0], -(p * n).sum(1))
+    water(t, a, t.z, SL[-1], .22)
+    fr = smoothstep(np.abs(a), 1.5, .9); d = np.hypot(t.wx / .34, (t.wz - 1.16) / .46); k = fr * smoothstep(d, 1.0, .82) * (t.z < 1.9)       # in the hollow it is night
+    t.paint('#04060f', k); t.h = t.h * (1 - k)
+    u = fr * smoothstep(t.z, 1.75, 2.05) * smoothstep(np.abs(a), 1.35, .9); t.paint(B0, u * .75)
 
 
-def tassets(t):
-    a = turn(t, .45, (0, m.P['hips'][1])); lo_ = t.wz.min(); v = t.wz - lo_
-    lames(t, a, v, .150, .19, cord='#4f7fb0')
-    t.paint(V1, t.band(v, .030, .055)); gold(t, t.band(v, .064, .012))
-    k = np.abs(((a / .45 / (2 * pi) * 6) % 1) - .5) * 2 * pi * .45 / 6
-    t.shade(.9, t.soft(k - (.5 * 2 * pi * .45 / 6 - .014)), INK); t.paint(V0, inner(t, (0, m.P['hips'][1])))
+SP = spline(CP, 12); SL = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(SP, axis=0), axis=1))]); T_ = np.gradient(SP, axis=0); T_ /= np.linalg.norm(T_, axis=1, keepdims=True)
+SN = np.stack([0 * T_[:, 0], T_[:, 2], -T_[:, 1]], 1)                         # away from the hollow side
+k_ = np.linspace(0, 7, len(SP)); ang = np.linspace(0, 2 * pi, 40, endpoint=False); X = np.array([1., 0, 0]); V_, P0_ = [], []
+for i in range(0, len(SP), 3):
+    a_, b_ = np.interp(k_[i], np.arange(8), RS), np.interp(k_[i], np.arange(8), RU); h = np.interp(k_[i], [2, 3.5, 6], [0, .62, .72])
+    f = -cos(ang); dep = np.where(f < 0, f * b_ * (1 - h * np.abs(cos(ang)) ** .5), f * b_)                                                    # the inside of the curl is hollow
+    rip = 1 + .035 * np.sin(ang * 7 + k_[i] * 1.3)
+    V_.append(SP[i] + np.outer(sin(ang) * a_ * rip, X) + np.outer(dep * rip, SN[i])); P0_.append(np.stack([ang, 0 * ang, 0 * ang + SL[i]], 1))
+V_, P0_ = np.array(V_), np.array(P0_); nr, na = V_.shape[:2]
+F = [(i * na + j, i * na + (j + 1) % na, (i + 1) * na + (j + 1) % na, (i + 1) * na + j) for i in range(nr - 1) for j in range(na)] + [tuple(range(na))[::-1], tuple((nr - 1) * na + j for j in range(na))]
+g = Geo(V_.reshape(-1, 3), F, mat='cloth', sharp=180); q = 12 * na + 20
+if g.normals()[q] @ (g.v[q] - SP[36]) < 0:
+    g.f = [f[::-1] for f in g.f]
+g.v[:, 2] = np.maximum(g.v[:, 2], .015); g.p0 = P0_.reshape(-1, 3); BODY = g.v.copy(); m.add(chain_w(m, g, WB, np.repeat(np.interp(SL[::3], SL, k_), na)).brush(body))
+# fingers of foam along the lip, one piece: they grip like a hand
+fs = []
+for i, x in enumerate(np.linspace(-1, 1, 11)):
+    s_ = 6.72 - 2.3 * abs(x) ** 2.2; c_ = np.array([np.interp(s_, np.arange(8), CP[:, j]) for j in range(3)]); w_ = np.interp(s_, np.arange(8), RS)
+    p = c_ + A(w_ * np.sign(x) * min(abs(x) * 1.25, .97), -.04, -.02); L = .40 * (1, .66)[i % 2] * (1 - .25 * abs(x))
+    fs.append(tube([p + A(-.05 * x, .06, .09), p, p + A(.10 * x, -.07, -L * .50), p + A(.05 * x, .07, -L)], [.060, .066, .045, .003], 8, 3))
+g = fs[0]
+for h in fs[1:]:
+    g = g + h
+g.sharp = 180; foamp = lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, B3), (.0, P1), (.8, P2)])), t.shade(.35, t.hollow, B1))
+m.add(g.use('cloth').brush(foamp), WB[-1])
+# two lights in the dark of the hollow
+sel = BODY[(np.abs(BODY[:, 0]) < .2) & (np.abs(BODY[:, 2] - 1.24) < .10)]; slits(m, WB[2], (0, float(sel[:, 1].min()) - .012, 1.24), .078, .020, .115, 16, 12, '#8fe4ff')
 
 
-def plate_(t):
-    z = t.wz; x = np.abs(t.wx)
-    wash(t, t.n[:, 2], [(-1, INK), (0, N0), (1, N1)], INK)
-    u = x if x.min() > .9 * U else z; lo_, hi_ = np.quantile(u, .02), np.quantile(u, .98)
-    for e in (lo_, hi_):
-        t.paint(V1, t.band(u, e, .055)); gold(t, t.band(u, e + (.036 if e == lo_ else -.036), .010))
+# ---------------------------------------------------------------- the ford it stands in: one low swell, and a second small wave at its left
+def pool(t):
+    r = np.hypot(t.x, t.y); a = np.arctan2(t.x, -t.y)
+    t.paint(t.ramp(r, [(.4, B1), (.9, B0)])); w = .035 * np.sin(a * 5 + 1) + .02 * np.sin(a * 11)
+    for i, (R, th) in enumerate(((.98, .055), (.85, .022), (.72, .016))):
+        t.paint((P2, B3, B2)[i], t.band(r, (R + w), th))
 
 
-def obi(t):
-    rope(t, P0, P2, .16, line=V1) if 0 else (wash(t, t.wz, [(ZH, V0), (ZW, V1)], V0), gold(t, t.band(t.wz, (t.wz.max() + t.wz.min()) / 2, .024)))
+a = np.linspace(0, 2 * pi, 56, endpoint=False); ed = 1 + .045 * np.sin(a * 5 + 1) + .025 * np.sin(a * 11)
+lay = lambda o: np.array([np.stack([r * ed * sin(a), -r * ed * cos(a), 0 * a + z - o], 1) for r, z in ((.005, .13), (.55, .12), (.80, .075), (.97, .070), (1.03, .022))])
+m.add(sheet(lay(0), lay(.018), True).brush(pool), 'pool')
+c2 = spline(np.array([(.58, .22, .02), (.74, .22, .30), (.80, .12, .54), (.70, -.06, .64), (.58, -.18, .52)]), 5); m.bone('small', c2[0], c2[10], 'pool')
+c2 = c2 + A(0, 0, .06); g = tube(c2[::3], [(r, r * .55) for r in np.interp(np.linspace(0, 1, len(c2[::3])), [0, .5, .85, 1], [.27, .20, .11, .01])], 20, 3, sharp=180, up=(0, 1, 0)).use('cloth'); L2 = float(g.p0[:, 2].max()); g.p0 = g.p0.copy(); g.v[:, 2] = np.maximum(g.v[:, 2], .02)
+m.add(g.brush(lambda t: water(t, np.arctan2(t.x, t.y), np.clip(t.z, 0, L2), L2, .10)), 'small')
 
-
-m.brushes = {SKIN: hide, CUI: shellplate, TAS: tassets, GRE: plate_, ARM: plate_, OBI: obi}
-m.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.04 - c.sh) * 37), .02, SKIN, None, mat='skin', relax=1)
-m.shell(lambda c: lo(c.trunk + 1, c.z - 97, 135.4 - c.z - .07 * np.maximum(c.ax - 8, 0) ** 1.4), .150, CUI, None, mat='bone', relax=18, sink=.06)
-m.shell(lambda c: lo(c.leg, (c.sh - .30) * 37, (.96 - c.sh) * 37), .140, GRE, None, mat='bone', relax=12)
-m.shell(lambda c: lo(c.arm, (c.fo - .16) * 24, (.94 - c.fo) * 24), .120, ARM, None, mat='bone', relax=12)
-m.shoes(N0, INK, trim=None)
-m.belt(100.0, .40, .18, OBI, None, thick=.10, mat='cloth')
-m.skirt(97, 1.35, .34, pleats=6, deep=.022, off=.19, col=TAS, trim=None, inside=V0, line=False, nb=8, mat='bone', thick=.05, seg=66)
-
-
-# ---------------------------------------------------------------- the shell: back and shoulders
-SC = A(0, m.P['chest'][1] + 1.02 * U, ZW + .62 * U); SR = A(1.36, .80, 1.62) * U
-
-
-def shell(t):
-    x, z = t.wx - SC[0], t.wz - SC[2]; e = np.sqrt((x / SR[0]) ** 2 + (z / SR[2]) ** 2); k_ = SR[0]
-    back = smoothstep(t.n[:, 1], -.1, .15); r = np.hypot(x, z - .06)
-    wash(t, z, [(-.5, INK), (-.1, N0), (.5, N1)], INK, .4)
-    fans(t, x, z + 3, .098, back * t.soft(.88 - e, .01) * t.soft(r - .245, .01), P1, .70, .008)
-    t.paint(t.ramp(z, [(-.5, N0), (.5, N1)]), t.soft(.255 - r, .012)); moon(t, 0, SC[2] + .06, .175, (t.wx, t.wz, back))
-    t.paint(t.ramp(t.n[:, 2], [(-.6, V0), (.2, V1), (1, V2)]), t.soft(e - .88, .008)).raise_(.012, t.soft(e - .88, .012)); gold(t, t.band(e * k_, .88 * k_, .014))
-
-
-g = ball(tuple(SR), 36, 24); y = g.v[:, 1]; a = np.arctan2(g.v[:, 2] / SR[2], g.v[:, 0] / SR[0]); e = np.hypot(g.v[:, 0] / SR[0], g.v[:, 2] / SR[2])
-g.v[:, [0, 2]] *= (1 + .085 * smoothstep(e, .8, 1.0) * np.abs(cos(a * 4)) ** 3)[:, None]                        # the rim runs out in blunt points
-g.v[:, 1] = np.where(y < 0, y * .16, y); g = g.rot(8, 0, 0).move(*SC); g.p0 = g.v.copy()
-m.add(g.use('bone').brush(shell), 'chest')
-
-
-def shoulder(t):
-    w = np.abs(t.x).max(); L = np.quantile(t.z, .995); f = t.y < .5
-    wash(t, t.z, [(0, N2), (.6 * L, N1), (L, N0)], INK); fans(t, t.x, L - t.z + .02, .088, f * t.soft(t.z - .30 * L), P1, .65, .008)
-    e = np.minimum(w - np.abs(t.x), L - t.z); t.paint(V1, t.soft(.034 - e) * f).raise_(.008, t.soft(.034 - e) * f); gold(t, t.band(e, .042, .012) * f); t.paint(V0, (~f) * 1.0)
-
-
-for q, n in ((1, '.L'), (-1, '.R')):
-    S0 = m.P['shoulder'] * [q, 1, 1]
-
-    def fn(u, v, q=q, S0=S0):
-        th = u * 1.02; r = .98 * U * (1 + .24 * v)
-        out_ = np.stack([q * np.cos(th) * r, np.sin(th) * r * 1.12, 0 * u], -1)
-        return S0 + A(-q * .10, 0, .52) * U + out_ * (np.sin(np.clip(v * 2.5 + .42, 0, pi / 2)))[..., None] + np.multiply.outer(v, A(q * .60, 0, -1.10) * U) + np.stack([0 * u, 0 * u, -.20 * U * u ** 2 + .16 * U * v ** 2 * (1 - u ** 2)], -1)
-    m.add(cloth(fn, 15, 11, .06 * U, (1.7 * U, 1.5 * U), 'bone').brush(shoulder), 'upper' + n)
-
-# ---------------------------------------------------------------- the helm: a beak for a visor, two lights, a mane of reeds, the dish
-V = lambda x, y, z: HC + A(x, y, z) * U
-helm = fuse([ball((.47 * U, .47 * U, .45 * U), 22, 14).move(*V(0, .0, .05)), ball((.36 * U, .36 * U, .24 * U), 18, 10).move(*V(0, .02, -.18)), tube([V(0, -.14, -.15), V(0, -.52, -.17), V(0, -.80, -.25), V(0, -.90, -.30)], [(.30 * U, .13 * U), (.20 * U, .085 * U), (.08 * U, .05 * U), (.01, .01)], 18, 4),
-             tube([V(0, -.30, .14), V(0, -.62, .06), V(0, -.92, -.12), V(0, -1.04, -.34)], [(.40 * U, .22 * U), (.29 * U, .17 * U), (.14 * U, .11 * U), (.01, .012)], 20, 5),
-             *[tube([V(q * .05, -.46, .24), V(q * .26, -.44, .30), V(q * .50, -.24, .42), V(q * .62, .04, .60)], [.07 * U, .085 * U, .07 * U, .004], 12, 4) for q in (1, -1)]], .030 * U, 4, 3600)
-helm.p0 = helm.v.copy()
-
-
-def helmp(t):
-    x, y, z = np.abs(t.wx) / U, (t.wy - HC[1]) / U, (t.wz - HC[2]) / U
-    wash(t, z, [(-.5, INK), (0, N0), (.5, N1)], INK, .55)
-    e = -y - .34 + .35 * np.maximum(z - .10, 0) - .45 * np.maximum(x - .22, 0)
-    b = t.soft(e * U, .006) * t.soft((.235 - z) * U) * t.soft((z + .36) * U)
-    t.paint(t.ramp(-y, [(.38, G0), (.62, G1), (1.0, G2)]), b).raise_(.006, b); t.paint(INK, t.band(e * U, 0, .012) * (z < .24))
-    t.paint(INK, t.band((z + .085 + .22 * (-y - .4)) * U, 0, .016) * b)                                            # the beak is shut: one line
-    eye_ = t.soft((.080 - np.hypot((x - .285) * .62, z - .130)) * U) * (y < -.2); t.paint('#07070f', eye_).raise_(-.010, eye_)
-    br = smoothstep(z, .22, .27) * (y < .15) * (x > .03); t.paint(t.ramp(x, [(0, V0), (.4, V1), (.65, V2)]), br); gold(t, t.band((z - .235 - .10 * np.maximum(x - .2, 0)) * U, 0, .010) * (y < .1))
-
-
-m.add(helm.use('bone').brush(helmp), 'head')
-b = np.linspace(0, 2 * pi, 33)                                               # a sacred rope for a collar, with its knot of paper
-RC_ = np.stack([.47 * U * sin(b), m.P['neck'][1] - .50 * U * cos(b) - .04 * U, ZN + (.24 - .14 * cos(b)) * U], 1)
-m.add(tube(RC_, .172 * U, 14, 1, cap='none', sharp=180).use('cloth').brush(lambda t: rope(t, P0, P2, .16, line=N2)), 'chest')
-slits(m, 'head', V(0, -.475, .135), .115 * U, .040 * U, .300 * U, 16, 40, '#8fe4ff')
-
-KS = 1.06                                                                     # the dish and the reeds were made for a larger skull
-DC = V(0, .08, .43)
-nz = 60
-a = np.linspace(0, 2 * pi, nz, endpoint=False)
-tuft = 1 + .10 * np.abs(sin(a * 6.5))
-rows = []
-for o in (0, .016):
-    R = []
-    for r, z_, k in ((.150, .035, 0), (.235, .020, 0), (.300, -.040, .3), (.335, -.125, .8), (.345, -.205, 1)):
-        rr = (r - o) * 1.0
-        L_ = smoothstep(np.abs(np.where(a > pi, a - 2 * pi, a)), 1.25, 1.85); fr = 0 * a; rr = np.where(k > 0, .235 + (rr - .235) * (.10 + .90 * L_) + .16 * k * L_ * np.maximum(-cos(a), 0), rr); z_ = np.where(k > 0, z_ * (.10 + .90 * L_ * (1 + 1.5 * np.maximum(-cos(a), 0))), z_)
-        R.append(DC + np.stack([rr * sin(a), -rr * cos(a) * (1 + .02 * fr), z_ * (1 + (tuft - 1) * 2.2 * k) + .085 * fr - o * .5], 1))
-    rows.append(DC + (np.array(R) - DC) * [.76, .82, 1.05])
-hair = sheet(rows[0], rows[1], True, mat='hair')
-
-
-def locks(t):
-    a = np.arctan2(t.wx - DC[0], -(t.wy - DC[1]))
-    wash(t, t.wz, [(DC[2] - .4, '#2b2a5c'), (DC[2] - .1, N0), (DC[2] + .04, INK)], INK, .5)
-    f = np.abs(((a * 6.5 / pi) % 1) - .5) * 2
-    t.shade(.7, smoothstep(f, .80, 1.0), INK).raise_(.010, 1 - f ** 2)
-    h = t.noise(.014, 3, 1, on=(a * .33, 0 * a, t.wz), stretch=(1, 1, 12))
-    t.paint(N3, smoothstep(h, .35, .8) * .35 * t.band(t.wz, DC[2] - .095, .06, .04)).paint(N3, t.band(t.wz, DC[2] - .092 + .01 * np.sin(a * 13), .022, .010) * .35)
-
-
-m.add(hair.brush(locks), 'head')
+# ---------------------------------------------------------------- the dish with the quiet water
 
 
 def porcelain(t):
-    r = np.hypot(t.x, t.y); up = t.n[:, 2] > 0
-    t.paint(P2).shade(.35, t.hollow, N2)
-    a = np.arctan2(t.x, -t.y)
-    d = .176 + .012 * np.sin(a * 9)
-    t.paint(N2, t.band(r, .205, .016) + t.band(r, d, .010)).paint(N1, t.stripes(a * .2, .0698, .30) * t.band(r, .190, .020))
-    fans(t, a * .19, t.z * 1.4 + .3, .040, (~up) * 1.0, N2, .9)
-    _, rim, _ = t.cells(.17, 5, jitter=.95)
-    gold(t, t.soft((.06 - rim) * .06, .002) * (np.abs(a - 1.9) < .9))
+    r = np.hypot(t.x, t.y); up = t.n[:, 2] > 0; a = np.arctan2(t.x, -t.y)
+    t.paint(P2).shade(.35, t.hollow, N2); t.paint(N2, t.band(r, .262, .018)); fans(t, a * .24, t.z * 1.4 + .3, .055, (~up) * 1.0, N2, .9)
+    _, rim, _ = t.cells(.20, 5, jitter=.95); gold(t, t.soft((.06 - rim) * .07, .002) * (np.abs(a - 1.9) < .9))
 
 
-dish = turned([(0, -.020), (.10, -.018), (.165, .005), (.218, .052), (.226, .066), (.214, .070), (.196, .060)], 44, 3)
-dish.v = dish.v * 1.0; dish.p0 = dish.v.copy()
-tilt = (6, 0, 0)
-m.add(dish.scale(KS, KS, .95).rot(*tilt).move(*(DC + A(0, -.02, .05))).brush(porcelain), 'head')
-water = turned([(0, .046), (.200, .046), (.200, .067), (.10, .069), (0, .069)], 40, 1, 'gem'); water.p0 = water.v.copy()
+g = turned([(0, -.030), (.12, -.026), (.20, .006), (.275, .062), (.288, .080), (.272, .086), (.246, .074)], 44, 3); g.p0 = g.v.copy(); m.add(g.rot(7, 0, 0).move(*DC).brush(porcelain), 'dish')
+g = turned([(0, .055), (.250, .055), (.250, .078), (.12, .081), (0, .081)], 40, 1, 'glow:#5fb4e8'); g.p0 = g.v.copy()
+m.add(g.rot(7, 0, 0).move(*DC).brush(lambda t: (t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#e8fbff'), (.10, '#8fdcf4'), (.25, '#2f78b4')])), [t.paint(P2, t.band(np.hypot(t.x + .02, t.y), k, .010) * .8) for k in (.075, .15, .21)])), 'dish')
 
 
-def river(t):
-    r = np.hypot(t.x, t.y)
-    t.paint(t.ramp(r, [(0, '#8fd4ea'), (.12, '#4d8fd0'), (.2, N2)]))
-    for k in (.055, .105, .150):
-        t.paint(P2, t.band(np.hypot(t.x + .02, t.y - .01), k + .004 * np.sin(np.arctan2(t.y, t.x) * 3 + k * 40), .008) * (np.abs((np.arctan2(t.y, t.x) + k * 30 + pi) % (2 * pi) - pi) < 2.2) * .85)
-
-
-m.bone('water', DC + A(0, 0, .08), DC + A(0, 0, .2), 'head')
-m.add(water.scale(KS, KS, .95).rot(*tilt).move(*(DC + A(0, -.02, .05))).brush(river), 'water')
-
-
-# ---------------------------------------------------------------- the forked spear of the ferrymen
-B, sx_, sy_, ax_ = frame(m, -1)
-Z0_, Z1_ = -.92, 1.02
-
-
+# ---------------------------------------------------------------- the spear
 def pole(t):
-    wash(t, t.n[:, 2], [(-1, V0), (0, V1), (1, V2)], V0); L = Z1_ - Z0_
-    for z in (.10, L - .06, L - .30):
-        t.paint(N0, t.band(t.z, z, .06)); gold(t, t.band(t.z, z - .036, .010) + t.band(t.z, z + .036, .010))
-    k = t.soft(.17 - np.abs(t.z + Z0_)); t.paint(P1, k); t.shade(.5, k * t.stripes(t.z + np.arctan2(t.y, t.x) * .012, .038, .3), V0)
+    wash(t, t.n[:, 2] + .6 * t.n[:, 0], [(-1, V0), (0, V1), (1, V2)], V0)
+    for z in (.10, 1.62, 1.90):
+        t.paint(INK, t.band(t.z, z, .07)); gold(t, t.band(t.z, z - .042, .011) + t.band(t.z, z + .042, .011))
 
 
-m.add(tube([B(0, 0, Z0_), B(0, 0, 0), B(0, 0, Z1_)], .026, 12, 6, sharp=180).use('bone').brush(pole), 'hand.R')
-th = np.linspace(-1.0, 1.0, 25)                                              # two prongs, curved like the first and the last of the moon
-P = np.array([B(.235 * np.sign(k) * np.abs(k) ** .62 * (1 - .22 * np.clip(np.abs(k) - .55, 0, 1) / .45), 0, Z1_ + .02 + .46 * np.abs(k) ** 1.6) for k in th])
-g = sweep(P, sy_, .046 * np.interp(np.abs(th), [0, .5, .85, 1], [1.0, 1.15, .75, .03]), np.interp(np.abs(th), [0, .9, 1], [.016, .010, .002]), 0, 12).use('metal')
+B = lambda x, y, z: A(GP[0] + x, GP[1] + y, z); ZT = 2.02
+m.add(tube([B(0, 0, .05), B(0, 0, 1.0), B(0, 0, ZT)], .026, 12, 6, sharp=180).use('bone').brush(pole), 'spear')
+th = np.linspace(-1, 1, 27); P = np.array([B(.27 * np.sign(k) * np.abs(k) ** .60 * (1 - .20 * np.clip(np.abs(k) - .55, 0, 1) / .45), 0, ZT + .02 + .56 * np.abs(k) ** 1.6) for k in th])
 
 
 def fork(t):
-    v = t.x / .05
-    t.paint(t.ramp(np.abs(v), [(0, N1), (.35, INK), (.6, N3), (1, '#eef2ff')])); gold(t, t.band(v, 0, .16) * .9)
+    v = np.abs(t.x / .055); t.paint(t.ramp(v, [(0, N1), (.35, INK), (.6, N3), (1, '#eef2ff')])); gold(t, t.soft((.10 - v) * .055))
 
 
-m.add(g.brush(fork), 'hand.R')
-P = np.array([B(0, 0, Z1_ - .03 + .34 * k) for k in np.linspace(0, 1, 9)])
-m.add(sweep(P, sy_, .040 * np.array([.7, .9, 1, 1, .9, .75, .55, .3, .02]), .014, 0, 12).use('metal').brush(fork), 'hand.R')
-RB = [m.chain(f'rib{i}_', [B(q * .02, 0, Z1_ - .06), B(q * .10, .02, Z1_ - .24), B(q * .15, .02, Z1_ - .46)], 'hand.R') for i, q in enumerate((1, -1))]
-for q, c in zip((1, -1), RB):                                                # two strips of paper at its neck
-    P = spline(np.array([B(q * .02, 0, Z1_ - .05), B(q * .09, .02, Z1_ - .20), B(q * .12, .03, Z1_ - .34), B(q * .17, .02, Z1_ - .48)]), 5); g = sweep(P, sy_, .032, .006, 0, 8).use('cloth')
-    m.add(chain_w(m, g, c, g.t * 2).brush(lambda t: (t.paint(P1), t.shade(.4, (np.floor(t.z / .09) % 2) * 1.0, V0), t.paint(V1, t.soft(t.z - .42)))))
+m.add(sweep(P, A(0, 1, 0), .052 * np.interp(np.abs(th), [0, .5, .85, 1], [1, 1.15, .75, .03]), np.interp(np.abs(th), [0, .9, 1], [.016, .010, .002]), 0, 12).use('metal').brush(fork), 'spear')
+P = np.array([B(0, 0, ZT - .03 + .40 * k) for k in np.linspace(0, 1, 9)]); m.add(sweep(P, A(0, 1, 0), .044 * np.array([.7, .9, 1, 1, .9, .75, .55, .3, .02]), .014, 0, 12).use('metal').brush(fork), 'spear')
+c3 = np.linspace(0, 1, 46); hx = c3 * 6.2 * pi + .4                          # a thread of the river climbs the shaft
+Q = B(0, 0, 0) + np.stack([(.115 - .045 * c3) * cos(hx), (.115 - .045 * c3) * sin(hx), .06 + 1.42 * c3], 1)
+g = tube(Q, .046 * np.interp(c3, [0, .1, .8, 1], [1.5, 1.15, .8, .05]), 9, 1, sharp=180).use('cloth'); L3 = float(g.p0[:, 2].max())
+m.add(g.brush(lambda t: (t.paint(t.ramp(t.z / L3, [(0, B1), (.5, B2), (.85, B3), (1, P2)])).shade(.4, t.hollow, B0), t.paint(P2, t.soft(.10 - np.abs(((np.arctan2(t.y, t.x) / (2 * pi)) % 1) - .5)) * .9))), 'spear')
 
 # ---------------------------------------------------------------- effects: the ford
 END = A(0, -3.15, 1.0)
@@ -220,76 +127,49 @@ fx_ring(m, 'fx_palm', A(0, -2.3, 1.05), FRONT, .60, .16, ('#eaf6ff', N3), .85)
 fx_mist(m, 'fx_burst', END, .9, 8, 5, (N1, '#5a78c8', '#a9c8ea'), .45, .55)
 fx_drops(m, 'fx_drops', END, 14, 1.05, .060, col=('#3d5bb0', '#a9c8ea'))
 fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.1, .2, (P1, N2), .75)
-fx_ring(m, 'fx_stomp', (0, 0, .03), UP, 1.0, .16, (P1, N2), .75)
-fx_drops(m, 'fx_splash', (0, -.2, .15), 13, 1.05, .050, 5, ('#3d5bb0', '#a9c8ea'), (0, 0, .35))
-fx_mist(m, 'fx_fog', (0, 0, .10), 1.05, 7, 2, (N1, N2, N3), .5, .14)
-fx_ring(m, 'fx_moon', A(0, -1.0, .95), A(0, -1, .2), .80, .20, ('#cfe6fa', N2), .8)
-n = fx_bone(m, 'fx_wave', (0, -1.6, .02))                                   # one roll of the sea that runs ahead of the hand
-q = np.linspace(-1, 1, 25)
-for i, (h, c0, c1, al) in enumerate(((.95, N1, N3, .85), (.70, N0, N2, .8))):
+fx_ring(m, 'fx_stomp', (0, 0, .05), UP, 1.15, .16, (P1, N2), .75)
+fx_drops(m, 'fx_splash', (0, -.1, .25), 14, 1.15, .055, 5, ('#3d5bb0', '#a9c8ea'), (0, 0, .5))
+fx_mist(m, 'fx_fog', (0, 0, .10), 1.15, 7, 2, (N1, N2, N3), .5, .14)
+fx_ring(m, 'fx_moon', A(0, -1.15, 1.1), A(0, -1, .2), .95, .20, ('#cfe6fa', N2), .8)
+n = fx_bone(m, 'fx_wave', (0, -1.6, .02)); q = np.linspace(-1, 1, 25)          # one roll of the sea that runs ahead
+for i, (h, c0, c1, al) in enumerate(((.95, B1, B2, .85), (.70, B0, B1, .8))):
     g = loft([np.stack([q * (1.05 - .2 * i), 0 * q - 1.6 + .55 * (1 - s) ** 1.5 - .20 * s ** 3 + .20 * q ** 2 + .12 * i, .02 + h * s * (1 - .75 * q ** 2) * (1 + .06 * sin(q * 14))], 1) for s in np.linspace(0, 1, 9)])
-    zz = np.repeat(np.linspace(0, 1, 9), 25)
-    g.col = np.concatenate([ramp([(0, c0), (.7, c1), (.90, c1), (.93, P2), (1, P2)], zz), (al * np.tile(1 - np.abs(q) ** 4, 9))[:, None]], 1)
-    m.add(g.use('fx'), n)
+    zz = np.repeat(np.linspace(0, 1, 9), 25); g.col = np.concatenate([ramp([(0, c0), (.7, c1), (.90, c1), (.93, P2), (1, P2)], zz), (al * np.tile(1 - np.abs(q) ** 4, 9))[:, None]], 1); m.add(g.use('fx'), n)
 
 
 # ---------------------------------------------------------------- moves
-BR, BL = (-1, .4, -.35), (1, .5, -.4)
-SOFT = [dict(bones=c, w=.45, gain=.9, amp=4, phase=i, most=45) for i, c in enumerate(RB)]
+def P_(b=(0, 0, 0, 0, 0, 0), tw=0, y=0, z=0, side=0, sc=(1, 1, 1), sp=(0, 0, 0), sr=(0, 0, 0), small=0, ds=1.0, ss=1.0):
+    """b: how each joint of the wave bends (+ forward); sp, sr: the spear from its place and its turn."""
+    P = {'pool': dict(loc=(0, y, 0), rot=(0, 0, tw * .3)), 'small': (small, 0, 0), 'dish': dict(rot=(-sum(b) * .8, 0, 0), scale=ds), 'spear': dict(loc=sp, rot=sr, scale=ss)}
+    for i, x in enumerate(b):
+        P[WB[i]] = dict(rot=(x, side / 6, tw * .7 / 6), scale=sc if i == 0 else 1.0, loc=(0, 0, z if i == 0 else 0))
+    return P
 
 
-def pose(p, at, along, palm, left=None, lpole=BL, two=None, pole=BR, hand=(-30, 0, 0)):
-    p['head'] = dict(rot=p['head'], scale=1.12)
-    m.hold(p, -1, at, along, palm, pole)
-    if two is not None:
-        m.hold(p, 1, np.asarray(at, float) + unit(along) * two, along, -np.asarray(palm, float), lpole)
-    elif left is not None:
-        m.place(p, 'arm.L', left, lpole, quat(hand))
-    return p
-
-
-def ready(b=0.0):
-    p = m.fight(1, .40, 1.28, 24, 12 + b)
-    an = m.P['ankle'][2]; m.place(p, 'leg.L', (.62 * U, -.70 * U, an), (.6, -1, .1), 14); m.place(p, 'leg.R', (-.86 * U, .50 * U, an), (-.8, -1, .1), -36)
-    p['head'] = (p['head'][0] - 14, *p['head'][1:]); p['hips'] = dict(p['hips'], loc=(p['hips']['loc'][0], p['hips']['loc'][1], p['hips']['loc'][2] - .012 * b))
-    return pose(p, A(-.76, -.20, 1.02 + .006 * b), (-.30, -.34, .89), (.8, -.6, .1), A(.62, -.74, 1.08 + .012 * b), (1, .3, -.7), hand=(-55, 0, 20))
-
-
-m.stance(ready())
-m.play('idle', 90, {0: ready(), 45: ready(1.4)}, {}, None, SOFT, loop=True, step=3)
+m.stance({})
+SOFT = [dict(bones=['small'], w=.5, gain=.8, amp=6, phase=1.0, most=30)]
+S0 = lambda k=0.0, t=0.0, s=0.0: P_((1 * k, 1.5 * k, 1 * k, -2 * k, -2 * k, -3 * k), -24 + t, 0, 0, s, (1, 1 + .02 * k, 1), (.02 * k, -.02 * k, .02 * k), (4, -9, 0), 3 * k)
+m.move('idle', 96, {0: S0(), 32: S0(1, 4, 3), 64: S0(-1, -3, -3), 96: S0()}, None, SOFT, loop=True, step=3)
 HIT = 36
-LOAD = pose(m.fight(1, .62, 1.15, 48, 12, (0, .24 / U)), A(-.52, .42, 1.12), (.22, -.96, .14), (-.2, .1, -1), None, (1, -.1, -.7), .62, (-1, .4, .1))
-THR = lambda y=-1.05, d=.80: pose(m.fight(-1, d, 1.32, 26, 22, (0, y / U)), A(-.22, y - .34, 1.06), (.05, -.995, .02), (-.2, .1, -1), None, (1, -.1, -.7), .52, (-1, .4, .1))
-BACK = pose(m.fight(1, .40, 1.0, 24, 8, (0, -.4 / U)), A(-.62, -.60, 1.05), (-.10, -.60, .75), (.8, -.6, .1), A(.55, -.95, 1.10), hand=(-50, 0, 10))
-K = {}
+LOAD = lambda k=0.0: P_((-7 - k, -9, -9 - k, -8, -8, -10), -14, .20, 0, 0, (1, 1.08, 1), (.10, .52, .10), (76, 0, 10), -20)
+FALL = lambda y=-.85, k=0.0: P_((13 + k, 15, 13, 7, 4, 0), 4, y, 0, 0, (1, .98, 1), (.42, y - .72, -.06), (90, 0, 2), 24)
+K = {0: S0(), 12: LOAD(), 27: LOAD(2), HIT: FALL(), 42: FALL(-.92, 2), 50: FALL(-.88), 62: P_((3, 3, 2, 0, 0, 0), 10, -.30, 0, 0, (1, .98, 1), (.10, -.36, .02), (26, -6, 0), 4), 76: S0()}
 show(K, 'fx_wave', (27, .25, (0, .9, -.05)), (32, .85, (0, .1, 0)), (HIT + 1, 1.15, (0, -1.0, 0)), (HIT + 6, 1.1, (0, -1.5, -.15)), (HIT + 10, 0, (0, -1.7, -.3)))
 show(K, 'fx_palm', (HIT - 3, .3, (0, .4, 0)), (HIT + 2, 1.0, (0, -.3, 0)), (HIT + 7, 1.35, (0, -.7, 0)), (HIT + 10, 0, (0, -.9, 0)))
 show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 14, 1.1, (0, 0, .1), (0, 0, 80)), (HIT + 19, 0, (0, 0, .2), (0, 0, 100)))
 show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 12, 1.12, (0, 0, -.3)), (HIT + 15, 0, (0, 0, -.5))); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 8, 1.05), (HIT + 12, 1.2), (HIT + 15, 0))
-m.play('attack', 74, {13: LOAD, 27: LOAD, HIT: THR(), 41: THR(-1.10, .84), 48: THR(-1.06, .80), 60: BACK}, K, None, SOFT, hit=HIT)
-WALL = lambda y=.05, d=.66: pose(m.fight(1, d, 1.2, 10, 16, (0, y / U)), A(-.42, -.74 + y, 1.10), (.93, .0, .36), (0, -1, 0), None, (1, .1, -.6), .72, (-1, .1, -.5))
-K = {}
+m.move('attack', 76, K, None, SOFT, hit=HIT)
+W_ = lambda y=.0, k=0.0: P_((-3 + k, -2, 4, 8, 10, 8), 0, y, 0, 0, (1.22, .94, 1.0), (.62, y - .52, -.06), (0, 60, 0), -8)
+K = {0: S0(), 5: P_((-3, -3, -3, -3, -3, -3), 8, 0, 0, 0, (1, 1.05, 1), (0, 0, .06), (4, -9, 0)), 12: W_(), 26: W_(), 30: W_(.16, -4), 38: W_(), 46: W_(), 66: S0()}
 show(K, 'fx_moon', (10, .3, (0, .2, .1)), (16, 1.1, (0, -.1, .1)), (27, 1.06, (0, -.1, .1)), (31, 1.2, (0, -.1, .1)), (38, 1.1, (0, -.1, .1)), (46, 1.1, (0, -.1, .1)), (53, 0, (0, -.1, .1)))
-show(K, 'fx_splash', (28, .3, (0, -.7, .5)), (33, 1.0, (0, -.7, .5)), (39, 1.1, (0, -.7, .2)), (43, 0, (0, -.7, 0)))
-show(K, 'fx_fog', (8, .3), (16, 1.0, (0, 0, 0), (0, 0, 40)), (46, 1.05, (0, 0, 0), (0, 0, 120)), (56, 0, (0, 0, 0), (0, 0, 150)))
-m.play('defend', 66, {12: WALL(), 26: WALL(), 30: WALL(.20, .80), 38: WALL(), 46: WALL()}, K, None, SOFT, guard=(12, 47))
-
-
-def low(b=1.0):
-    """He kneels under his shell like a stone in the river."""
-    p = m.fight(1, .5, .9, 6, 30 * b)
-    p['hips'] = dict(rot=(26 * b, 0, 0), loc=(0, .06, -.60 * ZH)); p['spine'] = (18 * b, 0, 0); p['chest'] = (12 * b, 0, 0); p['neck'] = (8, 0, 0); p['head'] = (10, 0, 0)
-    an = m.P['ankle'][2]
-    m.place(p, 'leg.L', (.30, -.34, an), (.6, -1, .4), 14); m.place(p, 'leg.R', (-.28, .42, an + .14), (-.45, -1, -.6), quat((50, 0, -10)))
-    return pose(p, A(-.52, -.52, .46), (.2, -.97, .02), (0, .1, -1), A(.34, -.60, .36), hand=(-20, 0, 0))
-
-
-UPR = lambda b=0.0: pose(m.fight(1, .34, 1.3, 22, 0 - 2 * b), A(-.84, -.24, 1.24 + .03 * b), (-.42, -.10, .90), (.8, -.6, .1), A(.80, -.50, 1.30 + .04 * b), (1, .3, -.7), hand=(-70, 0, 30))
-K = {}
-show(K, 'fx_stomp', (3, .2), (12, .9), (18, 1.2), (22, 0)); show(K, 'fx_ring', (33, .3, (0, 3.15, 0)), (39, 1.05, (0, 3.15, 0)), (45, 1.3, (0, 3.15, 0)), (48, 0, (0, 3.15, 0)))
-show(K, 'fx_splash', (32, .3), (38, 1.15), (46, 1.25, (0, 0, -.1)), (50, 0, (0, 0, -.2)))
+show(K, 'fx_splash', (28, .3, (0, -.7, .5)), (33, 1.0, (0, -.7, .5)), (39, 1.1, (0, -.7, .2)), (43, 0, (0, -.7, 0))); show(K, 'fx_fog', (8, .3), (16, 1.0, (0, 0, 0), (0, 0, 40)), (46, 1.05, (0, 0, 0), (0, 0, 120)), (56, 0, (0, 0, 0), (0, 0, 150)))
+m.move('defend', 66, K, None, SOFT, guard=(12, 47))
+# Arrival: a ring on still water; the river stands up out of it, the dish on its crest, and takes the spear.
+FLAT = lambda h, k=0.0, ss=.02: P_((k, k, k, k, k, k), 60 * (1 - h), 0, 0, 0, (1.0 + .25 * (1 - h), h, 1.0 + .25 * (1 - h)), (.45 * (1 - h), .2 * (1 - h), -.9 * (1 - h)), (0, -9 * h, 0), 0, 1.0, ss)
+K = {0: FLAT(.03), 14: FLAT(.03), 28: FLAT(1.16, -7, .9), 37: FLAT(.94, 4, 1.0), 48: FLAT(1.03, -1.5, 1.0), 70: S0()}
+show(K, 'fx_stomp', (2, .2), (10, .9), (18, 1.2), (23, 0)); show(K, 'fx_splash', (17, .3), (27, 1.2, (0, 0, .5)), (36, 1.3, (0, 0, .3)), (43, 0, (0, 0, -.1))); show(K, 'fx_ring', (35, .3, (0, 3.15, 0)), (42, 1.1, (0, 3.15, 0)), (49, 1.35, (0, 3.15, 0)), (52, 0, (0, 3.15, 0)))
 show(K, 'fx_fog', (2, .5), (16, 1.0, (0, 0, 0), (0, 0, 40)), (34, 1.15, (0, 0, 0), (0, 0, 90)), (48, 0, (0, 0, .1), (0, 0, 130)))
-m.play('summon', 70, {0: low(), 16: low(1.05), 28: pose(m.fight(1, .55, 1.1, 16, 14), A(-.66, -.46, .90), (-.05, -.60, .80), (.8, -.6, .1), A(.50, -.70, .86), hand=(-40, 0, 10)), 35: UPR(), 48: UPR(1.0)}, K, None, SOFT)
+m.move('summon', 70, K, None, SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='summon', frame=44, yaw=24, pitch=-3, zoom=1.1), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=24, pitch=-5, zoom=1.0), ao_tint='#1a2450', soft=1)

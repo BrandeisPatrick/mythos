@@ -1,6 +1,6 @@
 {
   "slug": "cupalier",
-  "name": "Cupalier, Squire of the First Bite",
+  "name": "Cupalier, Palace of the Last Guest",
   "deck": "Candy",
   "role": "small",
   "attribute": "EARTH",
@@ -8,49 +8,48 @@
   "level": 3,
   "atk": 1300,
   "defense": 1800,
-  "accent": "#ff9fc8",
-  "range": "melee",
-  "reach": 3.2,
-  "lore": "He was set out for a prince who never came down to breakfast. He has kept the plate ever since, and no fly, fork or king has crossed its rim.",
+  "accent": "#ffb86a",
+  "range": "ranged",
+  "lore": "It was set out for a prince who never came down to breakfast. Every night a light goes on behind the sugar windows, and the table has one plate more.",
   "model": "cupalier.glb",
   "art": "cupalier_art.png",
-  "tris": 26140,
-  "bones": 22,
+  "tris": 29130,
+  "bones": 11,
   "size": [
-    2.09,
-    1.48,
-    2.77
+    2.36,
+    2.36,
+    3.59
   ],
   "min": [
-    -0.97,
-    -0.79,
-    -0.0
+    -1.18,
+    -1.18,
+    -0.05
   ],
   "max": [
-    1.13,
-    0.69,
-    2.77
+    1.18,
+    1.18,
+    3.54
   ],
   "clips": {
     "idle": {
-      "seconds": 2.4,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 1.933,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 0.6
+      "hit": 1.3
     },
     "defend": {
-      "seconds": 1.8,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
-        0.267,
-        1.333
+        0.3,
+        1.5
       ]
     },
     "summon": {
-      "seconds": 1.933,
+      "seconds": 2.2,
       "loop": false
     }
   },
