@@ -1,0 +1,57 @@
+{
+  "slug": "megalorn",
+  "name": "Megalorn, Tooth of the First Ocean",
+  "deck": "Shark",
+  "attribute": "WATER",
+  "type": "Megalodon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2300,
+  "accent": "#ff6a3a",
+  "range": "melee",
+  "reach": 4.6,
+  "lore": "The first maps left a white space in the middle of the sea. It was not that nobody had been there. Nobody had come back to draw it.",
+  "model": "megalorn.glb",
+  "art": "megalorn_art.png",
+  "tris": 40544,
+  "bones": 35,
+  "size": [
+    4.36,
+    6.12,
+    2.86
+  ],
+  "min": [
+    -2.22,
+    -2.68,
+    0.9
+  ],
+  "max": [
+    2.14,
+    3.44,
+    3.76
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.6,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.533,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
