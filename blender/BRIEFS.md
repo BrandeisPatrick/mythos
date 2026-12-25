@@ -752,7 +752,7 @@ From now on every Tech monster is **black**: smooth lacquer shells from deep gra
 shells are not. On the pale grey floor of the Tech ground the white ones vanish. Forms, clips and effects of the good ones stay; only their materials change, and what is named here.
 - **voltlynx**: shells black, lines and mane yellow. Nothing else.
 - **ignis07**: shells black, orange light; one clear face: a single broad visor slit, everything round it calmer; a third fewer small parts on the chest; the dust at its feet no solid balls.
-- **kaizuro**: shells black, blue light, cords of silver; a mask of its own (Maridelle and Omnistar wear the same one now): a half mask of a grinning iron guardian with one single horizontal line of light for the eyes.
+- **kaizuro**: shells black, blue light, cords of silver; a mask of its own (Maridelle and Monadron wear the same one now): a half mask of a grinning iron guardian with one single horizontal line of light for the eyes.
 - **tyrannode**: shells black, its light stays; 20 % taller, the head carried high, so that it is the giant of the deck; `reach` in its entry so that it stops in front of a wide shield (its body is 6 m long).
 - **ronix**: made again from nothing. A courier who runs along walls: a tall lean runner's figure, 2.0 m, long blade legs bent back like a cheetah's, black shells drawn like a racing suit, a helmet that runs out into a long swept fin, a short stiff cape of light strips, two long
   curved blades that fold out of the forearms, ice-blue light. Attack: runs a half circle so fast that three after-images stay behind, all four cut at once. Defend: skids to a stop, the after-images overlap to a wall.

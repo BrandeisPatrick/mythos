@@ -654,6 +654,7 @@ for i in range(7):                             # the frost wall: seven broad sla
     H = 2.30 - .24 * abs(k)
     g = shard(1.0, H, (0, 0), (0, 0, 0), 0, .22)
     g.v = c + A(cos(a), sin(a), 0) * (g.v[:, :1] * .52) + o * (g.v[:, 1:2] * .27 + g.v[:, 2:] * .14) + Z * g.v[:, 2:]
+    g.f = [q[::-1] for q in g.f]               # these three axes mirror the crystal: turn its faces outward again
     m.add(g, b)
     for q in (1, -1):
         cc = c + A(cos(a), sin(a), 0) * q * .46 + o * .24

@@ -1103,24 +1103,41 @@ m.stance({b: dict(rot=deg(ST.q[b]), loc=tuple(ST.l[b]), scale=ST.s.get(b, 1)) fo
 
 
 # ================================================================ moonlight, smoke and moons for the clips
-def cloud(seed, R):
-    """A round puff of smoke: a few large balls, clean where they meet."""
-    g = [ball((R * .74, R * .74, R * .66), 14, 8).move(0, 0, R * .10)]
-    for i in range(5):
-        a = 2 * math.pi * i / 5 + seed * 1.3
-        g.append(ball(R * (.54, .40, .58, .36, .47)[i], 12, 8).move(R * .60 * math.cos(a), R * .60 * math.sin(a), R * (-.08, .22, -.02, .34, .04)[i]))
-    return finish_(merge(g), 'cloth', '#7365cf', '#f4f0ff', a=-.8, b=.85)
+def mist(seed, r, span, z, h, lean, al):
+    """One thin sheet of mist wrapped round a standing axis: clear at every edge, combed into strands that tear apart at the ends."""
+    nu, nv = 26, 11
+    u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij')
+    a = seed * 2.4 + span * (u - .5)
+    w = h * np.sin(np.pi * np.clip(u * .92 + .06, 0, 1)) ** .7                 # a crescent: wide in the middle, pointed at both ends
+    y = (v - .5) * w
+    R = r + lean * y + .10 * np.sin(5 * u + seed)
+    P = np.stack([R * np.cos(a), R * np.sin(a), z + y + .16 * np.sin(4.2 * u + 1.7 * seed)], -1).reshape(-1, 3)
+    comb = .5 + .5 * np.sin(v * 17 + 3 * np.sin(3.1 * u + seed) + seed)
+    end = np.abs(2 * u - 1) ** 1.6
+    A = np.sin(np.pi * v) ** 1.1 * np.sin(np.pi * u) ** .55 * (1 - end * (1 - comb)) * (.72 + .28 * comb) * al
+    t = np.clip(.35 + .5 * v + .25 * comb, 0, 1).ravel()
+    g = Geo(P, [(i * nv + j, i * nv + nv + j, i * nv + nv + 1 + j, i * nv + 1 + j) for i in range(nu - 1) for j in range(nv - 1)], sharp=180)
+    g.col[:, :3], g.col[:, 3], g.mat = mix('#8f86e6', '#fbf9ff', t), np.clip(A, 0, 1).ravel(), 'fx'
+    return g
 
 
-PUFF = {}
-for s, c0 in (('a', (0, 0, .9)), ('b', (0, 0, .9))):
+PUFF = {}                                               # each burst: five sheets at different heights that turn against each other
+for s in 'ab':
     PUFF[s] = []
     for i in range(5):
-        a = 2 * math.pi * i / 5 + (.3 if s == 'a' else .9)
-        c = V(.36 * math.cos(a), .36 * math.sin(a), .40 + .36 * (i % 3))
-        n = fxb(f'fx_puff{s}{i}', c)
-        put(n, cloud(i, (.46, .36, .42, .34, .40)[i]).move(*c))
-        PUFF[s].append((n, c, V(math.cos(a), math.sin(a), .55)))
+        z = (.42, .95, 1.42, 1.90, 1.15)[i]
+        n = fxb(f'fx_puff{s}{i}', (0, 0, z))
+        m.add(mist(i + (0 if s == 'a' else 2.7), (.74, .60, .66, .50, .86)[i], (3.9, 3.4, 3.7, 3.2, 2.8)[i], z, (.80, .86, .78, .66, .50)[i], (.55, .20, -.10, -.45, .15)[i], (.92, .88, .85, .80, .70)[i]), n)
+        PUFF[s].append((n, z, 1 if i % 2 else -1))
+GLEAM = []                                              # after the blow no smoke at all: two thin blades of moonlight sweep over him and he is gone
+for i in range(2):
+    n = fxb(f'fx_gleam{i}', (0, 0, 1.0))
+    q = np.linspace(-2.1, 2.1, 40) + math.pi * i - math.pi / 2
+    k = np.sin(np.linspace(0, np.pi, 40)) ** .8
+    d = np.stack([np.cos(q), np.sin(q), 0 * q], 1)
+    R_ = .80 - .10 * i
+    m.add(ribbon(V(0, 0, 1.0) + d * R_ + V(0, 0, 1) * (-.13 * k)[:, None], V(0, 0, 1) * (.26 * k)[:, None] + d * .04, [DEEP, HALO, MOON, HALO, DEEP], [0, .6, 1, .6, 0], (0, .3, .5, .7, 1)), n)
+    GLEAM.append(n)
 
 TG = V(0, -3.45, 1.10)                                  # where the two crescents cross
 E1, E3 = V(1, 0, 0), unit((0, -.30, .95))
@@ -1181,13 +1198,19 @@ sea = [shell(MT, o, t=.010, base=-.02, flow=True, step=.05, inner=4, edge=.008) 
     [(-.78, .30), (-.62, .66), (-.30, .74), (-.12, .52), (-.30, .34), (-.34, .10), (-.62, .02)], [(.12, .60), (.40, .70), (.62, .46), (.52, .18), (.30, .06), (.10, .26)],
     [(-.30, -.28), (.02, -.18), (.34, -.34), (.26, -.62), (-.08, -.70), (-.34, -.54)], circ(.74, -.30, .13, 10), circ(-.74, -.42, .10, 10))]
 put('fx_moon', g, [q.paint('#aab0c0').use('glow:#fff2c4') for q in sea])
+for q in [g, *sea]:                                     # the same moon on its other side: standing, it is seen from both
+    b = q.copy()
+    b.v = b.v - np.outer(2 * (b.v - MC) @ MN, MN)
+    b.f = [x[::-1] for x in b.f]
+    put('fx_moon', b)
+
 fxb('fx_halo', MC)
 a = np.linspace(0, 2 * np.pi, 56, endpoint=False)
 d = np.cos(a)[:, None] * mx + np.sin(a)[:, None] * my
 for R, w, x in ((1.30, .14, .8), (1.56, .05, .7)):
     m.add(ribbon(MC + d * R, d * w, ['#fff3c0', HALO, DEEP], [x, x * .7, 0], closed=True), 'fx_halo')
 
-phases, PR = [], 1.42
+phases = []
 for i in range(8):
     n = fxb(f'fx_ph{i}', (0, 0, 1.0), up=(0, 0, .1))
     c = V(0, 0, 1.0)
@@ -1217,13 +1240,24 @@ for R, w, x in ((.62, .12, .95), (.90, .05, .8)):
     m.add(ribbon(WV + d * R, d * w, [DEEP, HALO, MOON], [0, x * .7, x], closed=True), 'fx_wave')
 
 
-def puffs(keys, s, f0, at, big=1.0):
-    """One burst of smoke round a place on the ground."""
-    for i, (n, c, d) in enumerate(PUFF[s]):
-        f = f0 + i % 2
-        for df, k, sc in ((0, -.5, HIDDEN), (2, .25, 1.0), (4, .55, 1.15), (7, .85, .80), (10, 1.05, HIDDEN)):
-            loc = V(*at) + d * k * .62 * big - (c * V(1, 1, 0) * .5 if df == 0 else 0)
-            keys[f + df][n] = dict(loc=tuple(loc), scale=sc * big if sc > .01 else HIDDEN, rot=(0, 0, 14 * df * (1 if i % 2 else -1)))
+def veil(keys, s, f0, at, end=10):
+    """A burst of mist on the ground at `at`: it closes round him, turns, thins to strands and is gone `end` frames later."""
+    for n, z, w in PUFF[s]:
+        i = int(n[-1])
+        for df in range(0, end + 1):
+            t = df / end
+            wide = .55 + .60 * float(smoothstep(t, 0, .45)) + .45 * float(smoothstep(t, .4, 1))
+            tall = float(smoothstep(t, 0, .25)) * (1 - .93 * float(smoothstep(t, .50 + .04 * i, .96)))
+            keys[f0 + df][n] = dict(scale=HIDDEN if df in (0, end) else (wide, max(tall, .04), wide), rot=(0, 0, w * (150 + 14 * i) * t),
+                                    loc=tuple(V(*at) + (0, 0, .30 * t * t * (i - 1.5) / 1.5)))
+
+
+def gleam(keys, f0, at):
+    """Six frames of moonlight that run over him from the feet and from the head and meet."""
+    for i, n in enumerate(GLEAM):
+        for df, z, k in ((0, 0, HIDDEN), (1, .10, 1.0), (3, .62, 1.0), (5, 1.0, .62), (6, 1.0, HIDDEN)):
+            h = .15 + .95 * z if i == 0 else 2.15 - 1.05 * z
+            keys[f0 + df][n] = dict(scale=k if k < .01 else (k, 1, k), loc=tuple(V(*at) + (0, 0, h - 1.0)), rot=(0, 0, (1 if i else -1) * 60 * df))
 
 
 # ================================================================ attack: gone, and already beside the target
@@ -1248,13 +1282,23 @@ K = {
     47: dict(size=(.62, .62, 1.12), at=AT, turn=TU), 48: dict(size=gone, at=AT, turn=TU), 51: dict(size=gone, at=(0, 0, 0), turn=(0, 0, 0), **{k: low[k] for k in low if k != 'size'}),
     53: dict(size=(1, 1, 1), at=(0, 0, 0), turn=(0, 0, 0)), 56: {**low, 'at': (0, 0, 0)},
 }
-dark = lambda a, b: (lambda f, c: (c.__setitem__('size', V(*gone)) if any(x <= f <= y for x, y in zip(a, b)) else None, {**c, 'tail': c['curl']})[1])
+def dark(a, b):
+    """Out of sight from a to b. On the frame after that he unfolds from a full-height sliver: he never shows as a small wolf."""
+    def fn(f, c):
+        if any(x <= f <= y for x, y in zip(a, b)):
+            c['size'] = V(*gone)
+        elif f - 1 in b:
+            c['size'] = V(.34, .34, 1.06)
+        return {**c, 'tail': c['curl']}
+    return fn
+
+
 att = chain_.run(bake(solve, controls(STANCE, K, L, dark((12, 48), (20, 51))), L, chains, False, caps, jumps=((11, 21), (47, 52))), False, ((11, 21), (47, 52)))
 keys = keys_of(att, range(0, L + 1), ST)
-puffs(keys, 'a', 9, (0, 0, 0))
-puffs(keys, 'b', 18, AT)
-puffs(keys, 'b', 45, AT)
-puffs(keys, 'a', 51, (0, 0, 0))
+veil(keys, 'a', 6, (0, 0, 0), 12)
+veil(keys, 'b', 17, AT, 11)                             # nothing of it is left at the hit (31)
+gleam(keys, 43, AT)
+gleam(keys, 50, (0, 0, 0))
 for (n, turn), f, sg in zip(slash, (24, 29), (1, -1)):
     for df, sc, t in ((0, HIDDEN, 95), (1, .80, 55), (2, 1.0, 14), (3, 1.04, 0), (9, 1.08, -5), (12, 1.10, -8), (15, HIDDEN, -10)):
         keys[f + df][n] = dict(scale=(sc if df < 12 or sc < .01 else sc), rot=turn(sg * t))
@@ -1269,7 +1313,7 @@ for i, (n, d) in enumerate(bits):
 park(keys, L, lambda f: (0, 0, .9) if f < 14 or f > 50 else V(*AT) + (0, 0, .9))
 m.clip('attack', L, keys, hit=31)
 
-# ================================================================ defend: the moon rises behind the crossed blades
+# ================================================================ defend: the moon stands up before him, the crossed blades above it
 L = 66
 X = dict(hips=(0, .10, -.30, 6, 0, 0), waist=(2, 0, 0), chest=(2, 0, 0), head=(4, 0, 0), ear=(-16, 2), hl=(-.13, -.56, 1.62), pl=(.9, .1, -.5), sl=(-.62, -.30, .72),
          hr=(.13, -.50, 1.60), pr=(-.9, .1, -.5), sr=(.62, -.30, .72), fl=(.16, -.34, 0, 0, 18), fr=(-.18, .34, 0, 0, -30))
@@ -1277,19 +1321,21 @@ K = {5: dict(hips=(0, .08, -.36, 16, 0, -4), hl=(.40, -.55, 1.00), hr=(-.42, -.5
      11: X, 28: X, 30: {**X, 'hips': (0, .26, -.40, 0, 0, 0), 'chest': (-3, 0, 0), 'hl': (-.11, -.42, 1.56), 'hr': (.11, -.37, 1.54), 'head': (10, 0, 0), 'ear': (-30, 6)}, 38: X, 50: X}
 dfn = chain_.run(bake(solve, controls(STANCE, K, L, lambda f, c: {**c, 'tail': c['curl']}), L, chains, False, caps), False)
 keys = keys_of(dfn, range(0, L + 1), ST)
-for f, k, z in ((3, HIDDEN, -.6), (6, .35, -.45), (10, .85, -.12), (13, 1.05, .04), (16, 1, 0), (28, 1, 0), (30, 1.07, .04), (34, 1, 0), (50, 1, 0), (55, .75, -.25), (60, HIDDEN, -.6)):
-    keys[f]['fx_moon'] = dict(scale=k, loc=(0, 0, z))
-for f, k in ((11, HIDDEN), (15, 1.06), (18, 1), (28, 1), (30, 1.16), (35, 1), (48, 1), (53, HIDDEN)):
-    keys[f]['fx_halo'] = dict(scale=k)
+UP_ = 66                                                 # turns the lying moon upright, facing the rival, its top a little back
+stand = lambda z: tuple(V(0, -1.30, 1.16 + z) - MC)
+for f, k, z in ((3, HIDDEN, -1.0), (6, .30, -.75), (10, .72, -.18), (13, .90, .05), (16, .86, 0), (28, .86, 0), (30, .92, .04), (34, .86, 0), (50, .86, 0), (55, .62, -.40), (60, HIDDEN, -1.0)):
+    keys[f]['fx_moon'] = dict(scale=k, loc=stand(z), rot=(UP_, 0, 0))
+for f, k in ((11, HIDDEN), (15, .92), (18, .86), (28, .86), (30, 1.0), (35, .86), (48, .86), (53, HIDDEN)):
+    keys[f]['fx_halo'] = dict(scale=k, loc=stand(0), rot=(UP_, 0, 0))
 for i, n in enumerate(phases):
     for f in range(6, 60, 2):
         s = float(smoothstep(f, 7 + .5 * i, 13 + .5 * i)) * (1 - float(smoothstep(f, 48 + .4 * i, 56 + .4 * i)))
         a = math.radians(-90 + 45 * (i - 4)) + math.radians(90) * (float(smoothstep(f, 8, 28)) - 1) + math.radians(90) * float(smoothstep(f, 34, 58))
         kick = math.sin(math.pi * np.clip((f - 28) / 9, 0, 1))
-        r = PR * (.35 + .65 * s) + .16 * kick
+        r = 1.86 * (.35 + .65 * s) + .16 * kick                # wide enough to pass the moon
         keys[f][n] = dict(scale=s * (1 + .12 * kick) if s > .02 else HIDDEN, loc=(r * math.cos(a), r * math.sin(a) - .05, .05 + .07 * math.sin(a * 2) + .1 * kick))
 for f, k in ((28, HIDDEN), (30, .7), (34, 1.3), (37, 1.5), (39, HIDDEN)):
-    keys[f]['fx_wave'] = dict(scale=k)
+    keys[f]['fx_wave'] = dict(scale=k, loc=(0, -.55, 0))
 park(keys, L, lambda f: (0, .05, .8))
 m.clip('defend', L, keys, guard=(13, 50))
 rest = keys_of(idle, range(0, IDLE + 1, 2), ST)
@@ -1308,9 +1354,12 @@ K = {0: bow, 12: bow,
      52: dict(hips=(0, .05, -.29, 18, 0, -18), jaw=(0,))}
 smn = chain_.run(bake(solve, controls(STANCE, K, L, lambda f, c: {**c, 'tail': c['curl']}), L, chains, False, caps, fresh=True), False, fresh=True)
 keys = keys_of(smn, range(0, L + 1), ST)
-for i, (n, c, d) in enumerate(PUFF['a']):               # he is already there when the smoke lets go of him
-    for f, k, sc in ((0, .30, 1.05), (4, .55, 1.15), (10, .95, .85), (17, 1.30, HIDDEN)):
-        keys[f][n] = dict(loc=tuple(d * k * .75), scale=sc, rot=(0, 0, 9 * f * (1 if i % 2 else -1)))
+for n, z, w in PUFF['a']:                               # he is already there when the mist lets go of him
+    i = int(n[-1])
+    for f in range(0, 19):
+        t = f / 18
+        wide, tall = 1.0 + .75 * float(smoothstep(t, .1, 1)), 1 - .95 * float(smoothstep(t, .35 + .05 * i, .97))
+        keys[f][n] = dict(scale=HIDDEN if f == 18 else (wide, tall, wide), rot=(0, 0, w * 170 * t), loc=(0, 0, -.25 * (z > 1) + .25 * t * t * (i - 1.5)))
 for f, k, z in ((0, HIDDEN, -.6), (4, .25, -.5), (14, .72, -.24), (24, 1.02, 0), (30, 1, 0), (33, 1.07, .03), (38, 1, 0), (46, 1, 0), (52, .72, -.25), (57, HIDDEN, -.6)):
     keys[f]['fx_moon'] = dict(scale=k, loc=(0, 0, z))
 for f, k in ((22, HIDDEN), (27, 1), (31, 1), (34, 1.18), (39, 1), (44, 1), (49, HIDDEN)):
@@ -1324,8 +1373,43 @@ for i, (n, d) in enumerate(bits):
 park(keys, L, lambda f: (0, .10, .6))
 m.clip('summon', L, keys, land=33)
 
+
+# ================================================================ the card: both blades bared, the crossed slashes stand behind him
+def card_pose(clip, frame, yaw=0, pitch=0, back=.95, up=1.55, turns=(150, 32), wide=(1.55, 1.30), hide=('fx',)):
+    """The figure as in the clip; then the clip lets go and the two cuts are hung up behind him, facing the camera."""
+    m.pose(clip, frame)
+    m.arm.animation_data.action = None
+    y, p = math.radians(yaw), math.radians(pitch)
+    cam = Vector((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)))
+    right = Vector((math.cos(y), math.sin(y), 0))
+    high = cam.cross(right)
+    for b in m.arm.pose.bones:
+        if b.name.startswith(hide):
+            b.scale = (HIDDEN,) * 3
+    bpy.context.view_layer.update()
+    for (n, _), t, k, ang in zip(slash, turns, wide, (-46, 46)):
+        d0 = Quaternion(Vector(E3), math.radians(ang)) @ Vector(E2)       # which way its belly looks at rest
+        A0 = Matrix((d0, Vector(E3).cross(d0), Vector(E3))).transposed()
+        a = math.radians(t)
+        d1 = right * math.cos(a) + high * math.sin(a)
+        A1 = Matrix((d1, cam.cross(d1), cam)).transposed()
+        c = Vector(m.bones[n][0])
+        mid = Vector((0, 0, up)) - cam * back - d1 * (.55 * k)
+        pb = m.arm.pose.bones[n]
+        pb.matrix = Matrix.Translation(mid) @ (A1 @ A0.transposed()).to_4x4() @ Matrix.Diagonal((k, k, k, 1)) @ Matrix.Translation(-c) @ pb.bone.matrix_local
+    bpy.context.view_layer.update()
+
+
+def card(body, fx, path, clip='summon', frame=40, yaw=30, pitch=8, zoom=1.0, shift=(0, 0), fov=32, size=1100, **kw):
+    import battle
+    card_pose(clip, frame, yaw, pitch, **kw)
+    battle.portrait(body, fx, path, yaw, pitch, zoom, shift, fov, size, m.info['accent'])
+
+
+forge._card = lambda s, body, fx, path, **kw: card(body, fx, path, **kw)
+
 if __name__ == '__main__':
     if '--count' in sys.argv:
         for ln, n in sorted(COUNT.items(), key=lambda q: -q[1])[:14]:
             print(f'  line {ln}: {n} triangles')
-    m.finish(ao=.26, ao_dist=.22, ao_tint='#3a3a7a', card=dict(clip='attack', frame=29, yaw=-32, pitch=22, zoom=1.24, shift=(.015, -.095)))
+    m.finish(ao=.26, ao_dist=.22, ao_tint='#3a3a7a', card=dict(clip='idle', frame=0, yaw=18, pitch=0, zoom=1.16, shift=(-.01, -.012), turns=(225, -10), wide=(1.45, 1.0), up=1.5))
