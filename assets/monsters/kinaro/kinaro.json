@@ -1,0 +1,58 @@
+{
+  "slug": "kinaro",
+  "name": "Kinaro, Runner of the Red Scarf",
+  "deck": "Puppy",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ff7a4a",
+  "reach": 2.7,
+  "lore": "The scarf was a present from the last village it saved, and the one before that had given it the name. It is always one village ahead of its thanks.",
+  "range": "melee",
+  "model": "kinaro.glb",
+  "art": "kinaro_art.png",
+  "tris": 30230,
+  "bones": 42,
+  "size": [
+    0.97,
+    2.04,
+    1.81
+  ],
+  "min": [
+    -0.54,
+    -1.18,
+    0.01
+  ],
+  "max": [
+    0.43,
+    0.86,
+    1.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.1,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.0
+    }
+  },
+  "_warn": []
+}
