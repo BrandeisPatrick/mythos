@@ -33,15 +33,15 @@ export const STYLES = {
   Dragon: { way: 'Giants', name: 'Wyrmblood', text: 'Big monsters, level 7 and up, need one tribute instead of two.',
     win: 'Bring a giant early and crush everything.', weak: 'All its strength in one giant. Traps and spells.',
     sign: { name: 'Call of the Elder Wyrm', text: 'You may summon one more monster this turn.' },
-    mix: [14, 4, 3], spells: { sign: 3, field: 1, draw: 1, smite: 1, mend: 1, revive: 1, gale: 1 } },
+    mix: [14, 4, 3], spells: { sign: 3, field: 1, draw: 2, smite: 1, revive: 1, gale: 1 } },
   Magician: { way: 'Spells', n: 100, name: 'Arcane Rite', text: 'Every spell played leaves a rune. Each rune gives all its monsters 100 ATK. The first spell each turn also draws a card.',
     win: 'Chain spells, gather runes, then let them fall.', weak: 'Slow to start. Fast attacks before the runes are many.',
     sign: { n: 500, name: 'Falling Constellation', text: 'Spend all your runes. Your rival loses 500 life for each.' },
-    mix: [13, 4, 2], spells: { sign: 3, field: 2, draw: 2, burn: 1, smite: 1, mirror: 1, hush: 1 } },
+    mix: [13, 4, 2], spells: { sign: 3, field: 2, draw: 2, burn: 2, smite: 1, hush: 1 } },
   Fish: { way: 'Swarm', name: 'Endless Tide', text: 'When one of its monsters falls in battle, the weakest small one in its deck takes its place. Once a turn.',
     win: 'Flood the field and wash the big ones away.', weak: 'Small monsters. Attacks through defenders.',
     sign: { name: 'Drowning Current', text: 'The rival monster with the highest ATK returns to the hand.' },
-    mix: [18, 4, 2], spells: { sign: 2, field: 1, mend: 1, hush: 1, gale: 1 } },
+    mix: [18, 3, 2], spells: { sign: 2, field: 1, gale: 1, burn: 2, hush: 1 } },
   Tech: { way: 'Machine', n: 300, name: 'Iron Ascent', text: 'Every turn its monsters grow by 300 ATK and DEF.',
     win: 'Build one machine that nothing can match.', weak: 'All in one body. Whatever removes it.',
     sign: { name: 'Core Salvage', text: 'Your strongest fallen monster returns to the deck. One of your monsters gains half its ATK, rounded to a hundred.' },
@@ -50,34 +50,34 @@ export const STYLES = {
     win: 'Strike, tag out, and send in the ace.', weak: 'Nothing it builds stays. Strong walls.',
     sign: { name: 'Call the Champion', text: 'One of your monsters changes places with one of the next size from your deck, ready to attack.' },
     mix: [17, 3, 1], spells: { sign: 2, field: 2, draw: 1, smite: 1, gale: 1, pit: 1, mend: 1 } },
-  Myth: { way: 'Fortress', n: 1000, name: 'Unbroken Wall', text: 'Its monsters in defence have 1000 more DEF.',
+  Myth: { way: 'Fortress', n: 900, name: 'Unbroken Wall', text: 'Its monsters in defence have 900 more DEF.',
     win: 'Play the Seals of Dawn and hold the walls until the last one is lit.', weak: 'Hardly attacks. Losing defenders, or the Seals themselves, puts them out.',
     sign: { n: 5, stay: true, name: 'The Seals of Dawn', text: 'Stays on the table. Each turn you end with a defender lights a seal. 5 seals win the duel. A defender lost in battle puts one out.' },
-    mix: [14, 3, 1], spells: { sign: 3, draw: 2, mend: 3, mirror: 3, pit: 1 } },
+    mix: [14, 3, 1], spells: { sign: 3, draw: 2, mirror: 3, pit: 1, burn: 2, field: 1 } },
   Undead: { way: 'Graveyard', name: 'Restless Dead', text: 'Every turn the top card of its deck goes to the graveyard. With fewer than two monsters, a small one comes back from there.',
     win: 'Fill the graves and raise what lies there, from either side.', weak: 'Its own deck runs out. Machines and sticky rivals.',
     sign: { name: 'Grave Dominion', text: 'The strongest fallen monster of either side rises for you, ready to attack.' },
-    mix: [13, 5, 2], spells: { sign: 3, gale: 1, burn: 1, smite: 2, mend: 1, revive: 2 } },
+    mix: [13, 5, 2], spells: { sign: 3, gale: 1, burn: 2, smite: 1, mend: 1, revive: 2 } },
   Garden: { way: 'Drain', n: 500, name: 'Blood Thorns', text: 'Every turn each of its monsters gives 500 life. Life gained is taken from the other side.',
     win: 'Stay alive and bleed the rival dry.', weak: 'Slow. Losing its monsters.',
-    sign: { n: 500, name: 'Crimson Harvest', text: 'Gain 500 life for each monster on the field, yours and your rival’s.' },
-    mix: [15, 3, 2], spells: { sign: 3, field: 2, draw: 1, smite: 1, mend: 1, pit: 2 } },
+    sign: { n: 600, name: 'Crimson Harvest', text: 'Gain 600 life for each monster on the field, yours and your rival’s.' },
+    mix: [15, 3, 2], spells: { sign: 3, field: 3, draw: 1, smite: 1, pit: 2 } },
   Dino: { way: 'Force', n: 200, name: 'Trample', text: 'Attacks with 200 more ATK, and the damage goes through defenders.',
     win: 'Attack every turn. No wall helps.', weak: 'No traps and poor defence. Bigger monsters and ambushes.',
     sign: { name: 'Primal Fury', text: 'One of your monsters may attack twice this turn.' },
-    mix: [13, 5, 4], spells: { sign: 3, field: 3, equip: 1, draw: 1 } },
-  Shadow: { way: 'Ambush', n: 1800, name: 'Veiled Blade', text: 'When one of its face-down monsters turns over, the strongest enemy with 1800 ATK or less is destroyed.',
+    mix: [13, 5, 4], spells: { sign: 2, field: 3, equip: 1, draw: 1, smite: 1 } },
+  Shadow: { way: 'Ambush', n: 1900, name: 'Veiled Blade', text: 'When one of its face-down monsters turns over, the strongest enemy with 1900 ATK or less is destroyed.',
     win: 'Wait unseen, strike first, leave traps behind.', weak: 'Giants above the blade. Destroyed traps.',
     sign: { name: 'Unseen Blade', text: 'A small monster from your deck is set face-down on your side.' },
-    mix: [13, 5, 2], spells: { sign: 2, draw: 1, smite: 1, gale: 1, mirror: 2, pit: 2, mend: 1 } },
+    mix: [14, 5, 1], spells: { sign: 2, draw: 1, smite: 1, gale: 1, mirror: 2, pit: 1, equip: 2 } },
   Candy: { way: 'Sticky', n: 500, name: 'Honeyed Chains', text: 'Whatever fights its monsters loses 500 ATK and must rest for a turn.',
     win: 'Slow the rival down until nothing bites.', weak: 'Little force of its own. Many small attackers.',
     sign: { n: 400, name: 'Melting Crown', text: 'All rival monsters lose 400 ATK and DEF.' },
-    mix: [15, 3, 2], spells: { sign: 2, field: 2, draw: 1, smite: 1, mend: 2, gale: 1, hush: 1 } },
+    mix: [15, 4, 1], spells: { sign: 2, field: 3, draw: 1, smite: 1, gale: 1, burn: 2 } },
   Clockwork: { way: 'Patience', n: 600, name: 'Gathering Hour', text: 'Its face-up monsters that do not attack gain 600 ATK at the end of the turn.',
     win: 'Wind up, wait, and strike once.', weak: 'The first turns. Attacks while it waits.',
     sign: { name: 'The Stopped Hour', text: 'Your rival cannot summon monsters next turn.' },
-    mix: [12, 4, 4], spells: { sign: 2, field: 2, equip: 1, smite: 1, hush: 1, gale: 2, mend: 1 } },
+    mix: [13, 4, 3], spells: { sign: 2, field: 2, equip: 1, smite: 1, hush: 1, gale: 2, burn: 1 } },
   Arcade: { way: 'Lives', n: 200, name: 'Defy Death', text: 'Every monster has two lives. It survives the first lost battle and gains 200 ATK.',
     win: 'Lose, stand up, and come back stronger.', weak: 'Spells and traps, which take every life at once.',
     sign: { n: 300, name: 'One More Life', text: 'One of your monsters gains one more life and 300 ATK.' },
@@ -203,7 +203,7 @@ export class Duel {
   begin() {
     const p = this.me;
     this.turn++; this.phase = 'main'; p.summoned = false; p.more = 0; this.studied = false; for (const s of this.side) s.called = false;
-    for (const m of p.field) if (m) { m.attacked = m.again = false; m.turned = false; }
+    for (const m of p.field) if (m) { m.attacked = m.again = m.fought = false; m.turned = false; }
     if (this.turn === 1) return this.upkeep(); // whoever starts does not draw: that makes up for the first move
     if (!p.deck.length) return this.end(1 - this.player, 'deck');
     const card = p.deck.shift();
@@ -371,7 +371,7 @@ export class Duel {
     return [...out, ...(when === 'summon' ? this.fire('come', a, m, z) : this.clash(z, t))];
   }
   // Switch between attack and defence once a turn, not on the turn it arrived and not after attacking.
-  canTurn(z) { const m = this.me.field[z]; return !!m && !m.turned && !m.attacked && this.winner === null; }
+  canTurn(z) { const m = this.me.field[z]; return !!m && !m.turned && !m.attacked && !m.fought && this.winner === null; }
   turnTo(z) {
     this.need(this.canTurn(z), 'That monster cannot change position now.');
     const m = this.me.field[z];
@@ -451,7 +451,7 @@ export class Duel {
     this.need(this.canAttack(z), 'That monster cannot attack now.');
     const m = this.me.field[z];
     this.need(target === null ? this.direct(z) : this.foe.field[target], target === null ? 'A monster is in the way.' : 'There is no monster there.');
-    this.phase = 'battle'; m.attacked = true;
+    this.phase = 'battle'; m.attacked = m.fought = true;
     return this.moment('attack', z, target);
   }
   // The blow itself, once nothing stops it any more.

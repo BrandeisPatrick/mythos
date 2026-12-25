@@ -6,51 +6,51 @@
   "level": 4,
   "atk": 1600,
   "defense": 1500,
-  "accent": "#ff8a2a",
+  "range": "ranged",
   "deck": "Magician",
   "role": "small",
-  "range": "ranged",
-  "lore": "A lamp left burning in the archive read every book by its own light, and one night it asked for a hat. Her masters have forbidden her the last chapter, which is why she turns the pages with fire.",
+  "accent": "#ff8a2a",
+  "lore": "The archive allowed her every book but one, and she has read that one by its own light. She still calls herself an apprentice, for the last chapter has not finished burning.",
   "model": "pyrelle.glb",
   "art": "pyrelle_art.png",
-  "tris": 119882,
-  "bones": 86,
+  "tris": 119971,
+  "bones": 113,
   "size": [
-    2.98,
-    1.27,
-    1.78
+    1.81,
+    1.77,
+    2.09
   ],
   "min": [
-    -0.51,
-    -0.57,
+    -0.89,
+    -0.9,
     0.0
   ],
   "max": [
-    2.47,
-    0.7,
-    1.78
+    0.91,
+    0.86,
+    2.09
   ],
   "clips": {
     "idle": {
-      "seconds": 2.667,
+      "seconds": 5.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.333,
+      "seconds": 3.267,
       "loop": false,
-      "hit": 1.333
-    },
-    "summon": {
-      "seconds": 2.0,
-      "loop": false
+      "hit": 1.933
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.467,
       "loop": false,
       "guard": [
-        0.4,
-        1.4
+        0.533,
+        1.633
       ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
     }
   },
   "_warn": []
