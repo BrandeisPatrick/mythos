@@ -280,7 +280,7 @@ def sheet(P, UV, thick=.02, mat='bone'):
     rim = list(i[0]) + list(i[1:, -1]) + list(i[-1, ::-1][1:]) + list(i[::-1, 0][1:-1])
     for a, b in zip(rim, rim[1:] + rim[:1]):
         F.append((a, b, b + n * k, a + n * k))
-    g = Geo(V, F, mat=mat, sharp=180)
+    g = Geo(V, F, mat=mat, sharp=181)                                # 181: Guardian.finish leaves it as it is
     uv = UV.reshape(-1, 2)
     g.p0 = np.vstack([np.stack([uv[:, 0], np.zeros(n * k), uv[:, 1]], 1), np.stack([uv[:, 0], np.ones(n * k), uv[:, 1]], 1)])
     return g.surface('smooth')
@@ -331,7 +331,7 @@ def almond(m, at, look, up, bone, L=.10, col=EYE):
 
 class Guardian(Human):
     """human.py, but every garment has a painter: shell(..., art=fn). total: triangles of the whole body after finish()."""
-    total = 40000
+    total = 31000
 
     def shell(s, *a, art=None, keep=False, **kw):
         super().shell(*a, **kw)
@@ -436,7 +436,7 @@ class Guardian(Human):
     def kilt(s, art, length=2.1, flare=.42, z0=99, pleats=0, off=.055, prefix='sk', mat='cloth', hem=None, deep=.0, gap=0.0, nb=12):
         """One piece of cloth from the belt down. The painter gets t.a (angle, 0 = front), t.q (0 belt .. 1 hem), t.r (radius)."""
         n0 = len(s.parts)
-        s.skirt(z0, length, flare, hem, gap, pleats or 12, deep, off, '#ffffff', None, None, False, prefix, nb, mat, seg=72)
+        s.skirt(z0, length, flare, hem, gap, pleats or 12, deep, off, '#ffffff', None, None, False, prefix, nb, mat, seg=72, thick=.045)
         yc, zt = s.P['hips'][1], s.M(A(0, 0, z0 / 100))[2]
 
         def fn(t):
@@ -552,7 +552,7 @@ class Guardian(Human):
             f._dress()
         n = lambda g: sum(len(q) - 2 for q in g.f)
         solidp = [g for g in s.parts if not g.fx]
-        big = [g for g in solidp if n(g) > 700 and not getattr(g, 'whole', False)]
+        big = [g for g in solidp if n(g) > 700 and g.sharp != 181]
         rest = sum(n(g) for g in solidp) - sum(n(g) for g in big)
         k = min(1, max(s.total - rest, 6000) / max(sum(n(g) for g in big), 1))
         for g in big:

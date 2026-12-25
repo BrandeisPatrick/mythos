@@ -64,9 +64,8 @@ def livery(t):
     # the mane: flames from the nose, over the bonnet and along the flanks
     around = np.arctan2(t.x, np.maximum(t.z - .35, .02)) * .95
     k, rim = flames(t, around, t.y + 2.30, W1)
-    t.paint('#3a060c', rim)
-    t.paint(t.ramp((t.y + 2.3) / 1.6, [(0, '#fffaf0'), (.35, CREAM), (.75, '#ffcf80'), (1, '#ffa040')]), k).raise_(.004, k)
-    t.shade(.45, t.hollow * k, '#8a4a2a')
+    t.paint(WHITE, rim)
+    black(t, k, .004)
     # panel gaps: bonnet, door, tail
     for q in (1, -1):
         panel(t, top.ink([[(q * .62, -.95), (q * .60, .25), (q * .52, .40), (0, .44)]], .014))
@@ -74,13 +73,13 @@ def livery(t):
     panel(t, deck.ink([[(-.62, .16), (-.60, -.30)], [(.62, .16), (.60, -.30)], [(-.62, .16), (.62, .16)]], .014))
     # sill: black with a cream line
     b = t.soft(.40 - t.z, .006) * smoothstep(np.abs(t.n[:, 0]), .2, .4)
-    black(t, b); cream(t, t.band(t.z, .415, .018) * smoothstep(np.abs(t.n[:, 0]), .3, .5))
+    black(t, b); white(t, t.band(t.z, .415, .018) * smoothstep(np.abs(t.n[:, 0]), .3, .5))
     # flank: gills behind the front wheel, number on the door, the word on the haunch
     vents(t, side, (-.72, .76), 3, .17, .030, .062)
     roundel(t, side, (-.08, .67), .22, n68)
     # deck: chequered band over the tail
     chequers(t, deck, -.02, .085, 2, t.soft(.94 - np.abs(t.x)))
-    cream(t, side.text('ZUNDRA', (.36, .80), .07, .05))
+    black(t, side.text('ZUNDRA', (.36, .80), .07, .05))
     c.socket(t)
 
 
@@ -100,12 +99,12 @@ def glasshouse(t):
     roof_v = view(t, 'deck', .42)
     roundel(t, roof_v, (0, 0), .27, n68)
     for x in (.42, -.42):
-        cream(t, t.band(t.x, x, .07) * t.soft(y - .02) * t.soft(.80 - y) * (1 - c0))
+        black(t, t.band(t.x, x, .07) * t.soft(y - .02) * t.soft(.80 - y) * (1 - c0))
 
 
 def chinpaint(t):
     lacquer(t, .2, .6)
-    black(t, t.soft(.335 - t.z)); cream(t, t.band(t.z, .348, .02) * (t.n[:, 1] < .3))
+    black(t, t.soft(.335 - t.z)); white(t, t.band(t.z, .348, .02) * (t.n[:, 1] < .3))
     inner = smoothstep(t.n[:, 1], -.05, .2) * (t.z > .3)
     t.paint('#1a0508', np.maximum(inner, smoothstep(t.n[:, 2], .5, .7) * (np.abs(t.x) < .72) * (t.y > -2.25)))
     vents(t, view(t, 'face'), (0, .43), 2, .62, .026, .055)
@@ -148,7 +147,7 @@ wing = c.shell(lambda y: [(1.02, 1.17 + .22 * (y - 1.72)), (.98, 1.23 + .22 * (y
 def wingpaint(t):
     lacquer(t, 1.1, 1.4)
     V = view(t, 'deck', 1.92)
-    black(t, t.soft(t.y - 2.05)); cream(t, V.text('REDLINE', (0, 0), .16, .13))
+    black(t, t.soft(t.y - 2.05)); black(t, V.text('REDLINE', (0, 0), .16, .13))
 
 
 c.put(wing + wing.copy().move(0, 0, -.035).scale(.99, 1, 1), 'hips', paint=wingpaint)
@@ -182,4 +181,4 @@ c.drive('summon', 62, {0: dict(y=3.4, x=-.5, yaw=30, lid=1, h=-.05, r=0, p=-3, s
                        32: dict(y=-.05, yaw=0, r=0, p=16, ff=.9, h=.02, hp=6, jaw=.6, lid=0, steer=0, spinR=.4), 40: dict(p=20, hp=10, jaw=1, ff=1, hr=5, FLz=.05, FRz=.12), 50: dict(p=-4, h=-.07, hp=-5, ff=0, jaw=.3, y=0, x=0, FLz=0, FRz=0, hr=0), 56: dict(p=1, h=.01, jaw=.1)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=40, yaw=32, pitch=17, zoom=1.2, shift=(-.035, 0)), ao_tint='#3a1020', soft=0)
+    c.finish(card=dict(clip='summon', frame=40, yaw=32, pitch=17, zoom=1.2, shift=(-.035, 0)), ao_tint='#1c2a20', soft=0)

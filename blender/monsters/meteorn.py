@@ -228,4 +228,4 @@ def born(a, f):
 
 m.play('summon', L, {0: CR, 26: CR, 42: UPR, 48: UPR, L: READY}, K, born, step=1)
 
-m.make(dict(clip='attack', frame=15, yaw=24, pitch=2, zoom=.92))
+m.make(dict(clip='attack', frame=15, yaw=24, pitch=0, zoom=.9))

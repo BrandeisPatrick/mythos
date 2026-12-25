@@ -1,7 +1,8 @@
 """The Pixel deck's shared kit: a drawing of cubes on one grid -> a clean mesh, painted in pixels, cut into chunks that can fall apart.
 
     m = Pixel('gelbit', 'Gelbit, ...', accent='#ff4f9a', level=3, ...)
-    m.bone(...)                                  # as in forge.py; at rest every limb is straight, so that all cubes lie on one grid
+    m.bone(...)                                  # as in forge.py, places in cubes with c(x, y, z)
+    # The fighting pose itself is drawn, bent knees and all: in `idle` every cube lies square on the one grid. Only motion turns them.
     v = Vox().ball((0, 0, 5), (6, 5, 5), 'c')    # cells are whole numbers: x to its left, y to its back, z up; cell 0 is centred on x = 0
     v.draw('front', ['.kk.kk.', '.ke.ek.'], at=(-3, 7))   # a picture laid on: one letter, one cube, top row first
     m.part('body', v, 'hips', chunks=20)         # each chunk rides on its own bone below 'hips'
@@ -10,7 +11,7 @@
 
 Only outer faces become triangles; outer edges are rounded by a centimetre, with the light of a round edge. Colour comes from the brush:
 every cube takes a step of its letter's five colours (dark and rich below, light above, dithered in between), a light pixel row along its
-outer edges, a dark one in the corners, a fine joint to its neighbours. Faces that show only when the body falls apart glow inside."""
+outer edges, a dark one in the corners, a fine joint to its neighbours. Faces that show only when the body falls apart are deep blue."""
 import math
 import os
 import sys
@@ -23,24 +24,23 @@ from forge import *           # noqa
 from forge import HIDDEN, Monster, Geo, rgb, smoothstep
 import battle
 
-S = .12                       # the cube of the whole deck
-P = 4                         # fine pixels along a cube
-R = .011                      # rounding of its outer edges
+S = .10                       # the cube of the whole deck
+P = 4                         # fine pixels along a cube, for pictures and edge lights
+R = .010                      # rounding of its outer edges
 CYAN = '#35d0f2'
 battle.soften = lambda *a, **k: None      # the card art shows cubes as cubes, not melted
 
 # letter: (material, five colours from dark to light, tile). A monster may add letters of its own with m.letter().
 LETTERS = {
-    'c': ('bone', ['#0a4f86', '#1184b8', '#1fb0da', '#35d0f2', '#9af1ff'], 'plain'),       # the deck's cyan
+    'c': ('bone', ['#0b5a98', '#1490c8', '#28bfe8', '#3ad6f8', '#a6f4ff'], 'plain'),       # the deck's cyan
     'd': ('bone', ['#071f45', '#0b356a', '#10508c', '#1a70b0', '#3f9ed4'], 'plain'),       # its deep shade: bellies, joints, second plates
     'w': ('bone', ['#7fb0d2', '#b9d8ea', '#e0eff7', '#f7fcff', '#ffffff'], 'plain'),       # white
     'k': ('metal', ['#0a0e1c', '#111829', '#1a2338', '#27334f', '#43557c'], 'plain'),      # near black
-    's': ('bone', ['#0a4f86', '#1184b8', '#1fb0da', '#35d0f2', '#9af1ff'], 'scale'),       # cyan scales
-    'p': ('bone', ['#0a4f86', '#1184b8', '#1fb0da', '#35d0f2', '#9af1ff'], 'stud'),        # cyan, studded
-    'f': ('bone', ['#0a4f86', '#1184b8', '#1fb0da', '#35d0f2', '#9af1ff'], 'fur'),         # cyan fur
+    's': ('bone', ['#0b5a98', '#1490c8', '#28bfe8', '#3ad6f8', '#a6f4ff'], 'scale'),       # cyan scales
+    'p': ('bone', ['#0b5a98', '#1490c8', '#28bfe8', '#3ad6f8', '#a6f4ff'], 'stud'),        # cyan, studded
+    'f': ('bone', ['#0b5a98', '#1490c8', '#28bfe8', '#3ad6f8', '#a6f4ff'], 'fur'),         # cyan fur
     'v': ('metal', ['#0a0e1c', '#111829', '#1a2338', '#27334f', '#43557c'], 'vent'),       # black with slits
 }
-BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + .5) / 16
 VIEWS = {'front': (1, -1), 'back': (1, 1), 'left': (0, 1), 'right': (0, -1), 'top': (2, 1), 'under': (2, -1)}
 # The sign of the family: an open frame with one pixel that has left it. Fine pixels, 8 x 8 = two cubes.
 SIGN = ['aaaaa.aa',
@@ -82,6 +82,26 @@ class Vox:
             for j in r[1]:
                 for k in r[2]:
                     s.c[i, j, k] = letter
+        return s
+
+    def bar(s, pts, size, letter):
+        """A limb, neck, tail or horn: a block of size (x, y, z) drawn along a line through cells, in steps on the grid. size may be a list, one for each point."""
+        q = np.asarray(pts, float)
+        sz = np.asarray(size, float)
+        sz = np.repeat(sz[None], len(q), 0) if sz.ndim == 1 else sz
+        for i in range(len(q) - 1):
+            n = int(np.abs(q[i + 1] - q[i]).max()) + 1
+            for t in np.linspace(0, 1, n):
+                c, h = q[i] + (q[i + 1] - q[i]) * t, np.maximum(np.round(sz[i] + (sz[i + 1] - sz[i]) * t), 1)
+                lo = np.round(c - (h - 1) / 2 - 1e-6).astype(int)
+                s.box(*((int(a), int(a + b - 1)) for a, b in zip(lo, h)), letter)
+        return s
+
+    def sheet(s, tops):
+        """A skin in steps, like a hill seen from above: {(x, y): (z, letter)}. Where a neighbour lies lower the step is closed, so that it hangs together."""
+        for (x, y), (z, l) in tops.items():
+            low = min([z] + [tops[q][0] + 1 for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if q in tops])
+            s.box(x, y, (min(low, z), z), l)
         return s
 
     def ball(s, at, r, letter, p=2.4, where=None):
@@ -181,11 +201,11 @@ class Pixel(Monster):
 
     # ---- parts
     def part(s, name, vox, bone, chunks=1, seed=0, size=None):
-        """Puts the cubes on a bone. chunks: into how many pieces it can fall (each gets a bone below this one)."""
+        """Puts the cubes on a bone. chunks: into how many pieces it can fall (each gets a bone below this one);
+        0: never falls, for planted feet."""
         cells = np.array(list(vox.c), int)
-        if chunks <= 1 or len(cells) <= chunks:
+        if not chunks:
             own = {tuple(c): bone for c in cells}
-            s.chunks.setdefault(name, []).append((bone, s.at(cells.mean(0))))
         else:
             rs = np.random.RandomState(seed + 11)
             pick = [int(np.argmin(np.abs(cells - cells.mean(0)).sum(1)))]
@@ -219,7 +239,7 @@ class Pixel(Monster):
 
     def joint(s, bone, at, letter='k', size=.9):
         """A dark cube in a joint, a little smaller than the others, so that a bent elbow shows no gap. at: metres."""
-        g = block(S * size, bevel=.012, seg=1).move(*at).paint(s.letters[letter][1][2]).use(s.letters[letter][0]).surface('smooth')
+        g = block(S * size, bevel=.012, seg=1).move(*at).paint(s.letters[letter][1][2]).use(s.letters[letter][0]).surface('smooth').tile('plain')
         s.joints.append((g, bone, np.asarray(at, float)))
 
     @staticmethod
@@ -243,6 +263,12 @@ class Pixel(Monster):
         for g, bone, at in s.joints:                                        # a joint goes with the nearest chunk when the body falls apart
             near = [(np.linalg.norm(c - at), b) for q in s.chunks.values() for b, c in q if s.bones[b][2] == bone and b.rpartition('_')[2].isdigit()]
             s.add(g, min(near)[1] if near else bone)
+        taken = {}
+        for i, (n, cells, own) in enumerate(s.vox):                         # where two parts claim a cube, the first one has it
+            for q in [q for q in cells if q in taken]:
+                del cells[q], own[q]
+            taken.update(dict.fromkeys(cells, i))
+        s.taken = taken
         lo = np.min([np.min(list(c), 0) for _, c, _ in s.vox], 0) - 2
         hi = np.max([np.max(list(c), 0) for _, c, _ in s.vox], 0) + 3
         names = [n for n, _, _ in s.vox]
@@ -262,8 +288,10 @@ class Pixel(Monster):
                 if not f:
                     continue
                 g = Geo(v, f, mat=mat).surface('smooth').brush(s._painter(n))
+                if mat == 'bone':
+                    g.tile('skin', plain=True)                              # the lacquer of the game lightens edges by a hand's breadth: blots on a flat of cubes
                 g.w = ('cubes', bones, np.array(w))
-                g.fx = False
+                g.fx, g.vox = False, n
                 s.parts.append(g)
 
     def _weights(s, g):
@@ -274,14 +302,138 @@ class Pixel(Monster):
     def _make_object(s, name, parts):
         ob = super()._make_object(name, parts)
         if not name.endswith('_fx'):
+            s.pid = _one_skin(ob.data, parts)
             _round_light(ob.data)
         return ob
 
     def finish(s, **kw):
         s._build()
         kw.setdefault('ao', .35)
+        kw.setdefault('texture', 1536 if s.info['level'] >= 7 else 2048)
         kw.setdefault('ao_tint', '#1b2f7a')
         super().finish(**kw)
+
+    def _textures(s, *a):
+        """forge.py's bake, but with the deck's own layout of the picture: whole pixels for every cube face."""
+        import forge
+        real, me = forge.bpy, bpy.data.objects[s.slug + '_body'].data
+
+        class With:
+            def __init__(q, base, **own):
+                q._b = base
+                q.__dict__.update(own)
+
+            def __getattr__(q, k):
+                return getattr(q._b, k)
+        uv = With(real.ops.uv, smart_project=lambda **k: s._layout(me))
+        forge.bpy = With(real, ops=With(real.ops, uv=uv))
+        try:
+            super()._textures(*a)
+        finally:
+            forge.bpy = real
+
+    def _layout(s, me):
+        """Every flat stretch of cubes becomes rectangles in the picture, a whole even number of pixels to a cube, so that fine pixels stay
+        sharp. Rounded edges lie in the rim of their cube. Faces between chunks share sixteen squares: they are seen for half a second."""
+        bpy.ops.object.mode_set(mode='OBJECT')
+        W, gap = (1536 if s.info['level'] >= 7 else 1024), 3
+        pid = np.empty(len(me.vertices), np.float32)
+        me.attributes['PID'].data.foreach_get('value', pid)
+        rects, spots, spare, under = {}, [], {}, set()
+        for f in me.polygons:
+            n, m = np.array(f.normal), np.array(f.center)
+            v = s.pid.get(int(round(pid[f.vertices[0]])))
+            if v is None:
+                spare.setdefault(int(round(pid[f.vertices[0]])), len(spare))
+                spots.append((f, None, int(round(pid[f.vertices[0]])), n))
+                continue
+            G = s.grids[v]
+            at = lambda q: G[tuple(np.asarray(q) - s.lo)] >= 0
+            lid = np.abs(n).max() > .999 and f.area < .1 * S * S
+            cell = np.floor((m + n * (.02 if lid else -.02) * S) / S + (.5, .5, 0)).astype(int)
+            dirs = [(i, int(np.sign(n[i]))) for i in range(3) if abs(n[i]) > .3] if not lid else [(i, g) for i in range(3) for g in (-1, 1) if abs(n[i]) < .5]
+            open_ = [d for d in dirs if not at(cell + np.eye(3, dtype=int)[d[0]] * d[1])]
+            if open_:
+                a, g = open_[0]
+                n2 = cell.copy()
+                n2[a] += g
+                if tuple(n2) in s.taken:                                        # covered by another part until something moves: a shared square for each colour
+                    k = 'under', int(G[tuple(cell - s.lo)]), int(_hash(*cell) * 1.99)
+                    under.add(k)
+                    spots.append((f, 'cut', k, a))
+                    continue
+                h = tuple(cell[k] for k in range(3) if k != a)
+                rects.setdefault((v, a, g, cell[a]), set()).add(h)
+                spots.append((f, (v, a, g, cell[a]), h, a))
+            else:
+                spots.append((f, 'cut', int(_hash(*cell) * 15.99), int(np.abs(n).argmax())))
+        boxes = []
+        for k, cells in rects.items():
+            left = set(cells)
+            while left:
+                x, y = min(left)
+                w = h = 1
+                while (x + w, y) in left:
+                    w += 1
+                while all((x + i, y + h) in left for i in range(w)):
+                    h += 1
+                h2 = w2 = 1
+                while (x, y + h2) in left:
+                    h2 += 1
+                while all((x + w2, y + j) in left for j in range(h2)):
+                    w2 += 1
+                if w2 * h2 > w * h:
+                    w, h = w2, h2
+                left -= {(x + i, y + j) for i in range(w) for j in range(h)}
+                boxes.append((k, x, y, w, h))
+        boxes += [('cut', i, 0, 1, 1) for i in [*range(16), *sorted(under)]] + [('spare', i, 0, 1, 1) for i in range(len(spare))]
+        
+        def pack(d):
+            place, x, y, row = {}, 0, 0, 0
+            for b in sorted(boxes, key=lambda b: (-min(b[3:]), -max(b[3:]))):
+                turn = b[4] > b[3]                                              # lying down: low shelves
+                w, h = max(b[3:]) * d + gap, min(b[3:]) * d + gap
+                if x + w > W:
+                    x, y, row = 0, y + row, 0
+                if w > W or y + h > W:
+                    return None
+                place[b] = (x + gap / 2, y + gap / 2, turn)
+                x, row = x + w, max(row, h)
+            return place
+        d = next(d for d in range(64, 2, -2) if pack(d))
+        place = pack(d)
+        print(f'  picture: {d} pixels to a cube, {1000 * S / d:.1f} mm each, {len(boxes)} rectangles')
+        where = {}
+        for b, (px, py, turn) in place.items():
+            if isinstance(b[0], tuple):
+                for i in range(b[3]):
+                    for j in range(b[4]):
+                        where[b[0], b[1] + i, b[2] + j] = (px, py, turn, b[1], b[2])
+            else:
+                where[b[0], b[1]] = (px, py, turn, 0, 0)
+        uv = me.uv_layers.active.data
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get('co', co)
+        co = co.reshape(-1, 3) / S + (.5, .5, 0)
+        for f, k, h, a in spots:
+            if k is None:
+                px, py, _, _, _ = where['spare', spare[h]]
+                for i, l in enumerate(f.loop_indices):
+                    uv[l].uv = ((px + d * (.2 + .6 * (i % 4 in (1, 2)))) / W, (py + d * (.2 + .6 * (i % 4 > 1))) / W)
+                continue
+            q = [i for i in range(3) if i != a]
+            if k == 'cut':
+                px, py, turn, x0, y0 = where['cut', h]
+                o = np.floor(np.array(f.center)[q] / S + np.array([.5, .5, 0])[q])
+            else:
+                px, py, turn, x0, y0 = where[k, h[0], h[1]]
+                o = np.array([x0, y0])
+            for l in f.loop_indices:
+                u, v = co[me.loops[l].vertex_index][q] - o
+                if turn:
+                    u, v = v, u
+                uv[l].uv = ((px + u * d) / W, (py + v * d) / W)
+        bpy.ops.object.mode_set(mode='EDIT')
 
     # ---- the paint
     def _painter(s, n):
@@ -290,6 +442,7 @@ class Pixel(Monster):
         ramps = np.array([[rgb(c) for c in s.letters[l][1]] for l in s.letter_list], np.float32)
         tiles = np.array([['plain', 'stud', 'scale', 'fur', 'lamp', 'vent'].index(s.letters[l][2]) for l in s.letter_list])
         inks = [q for q in s.inks if q[0] == name]
+        wide = max(.0035 * top * S, .006)                                  # half a joint line: a fair share of the height, or it flickers
 
         def fn(t):
             N = t.n
@@ -313,10 +466,11 @@ class Pixel(Monster):
             a2 = np.where(ax == 2, 1, 2)
             u, v = np.take_along_axis(f, a1[:, None], 1)[:, 0], np.take_along_axis(f, a2[:, None], 1)[:, 0]
             pu, pv = np.floor(u * P).astype(int), np.floor(v * P).astype(int)
-            k1, k2, k3 = _hash(c[:, 0], c[:, 1], c[:, 2]), _hash(c[:, 0], c[:, 1], c[:, 2], ax + 3), _hash(c[:, 0] * 4 + pu, c[:, 1] * 4 + pv, c[:, 2], ax + 9)
+            hu, hv = pu // 2, pv // 2                                       # half a cube: nothing repeats finer than that
+            k1, k2, k3 = _hash(c[:, 0], c[:, 1], c[:, 2]), _hash(c[:, 0], c[:, 1], c[:, 2], ax + 3), _hash(c[:, 0] * 4 + hu, c[:, 1] * 4 + hv, c[:, 2], ax + 9)
             up = N[:, 2]
             # which step of the five colours: height, light from above, each cube a little its own
-            step = 1.75 + 1.35 * np.clip((c[:, 2] + .5) / max(top, 1), 0, 1) ** .8 + .45 * np.maximum(up, 0) - 1.1 * np.maximum(-up, 0) + (k1 - .5) * .5
+            step = 1.8 + 1.45 * np.clip((c[:, 2] + .5) / max(top * .85, 1), 0, 1) ** .8 + .45 * np.maximum(up, 0) - 1.1 * np.maximum(-up, 0) + (k1 - .5) * .5
             joint = np.zeros(len(L), np.float32)
             for a, x in ((a1, u), (a2, v)):
                 s_ = np.where(x > .5, 1, -1)
@@ -329,7 +483,7 @@ class Pixel(Monster):
                 low = (a == 2) & (s_ < 0) & (ax != 2)
                 step += np.where(ring_ & ~flat & ~inner, np.where(high, 1.0, np.where(low, -.55, .35)), 0)
                 step -= np.where(ring_ & inner, np.where(d < .5 / P, 1.0, .75), 0)
-                line_ = smoothstep(d * S, .0085, .004)
+                line_ = smoothstep(d * S, wide * 1.35, wide * .6)
                 joint = np.maximum(joint, line_ * np.where(flat & ~inner, np.where(other, 1.0, .72), 0))
             tile = tiles[L]
             side = ax != 2
@@ -337,12 +491,12 @@ class Pixel(Monster):
             step += np.where((tile == 1) & mid, .8, 0)
             step += np.where((tile == 2) & side, np.where(pv == 0, -1.3, np.where((pv == 1) & ((pu == 0) | (pu == P - 1)), -1.3, np.where(pv == P - 1, .7, 0))), 0)
             step += np.where((tile == 2) & ~side, np.where((pu == pv) | (pu == P - 1 - pv), .45, 0), 0)
-            hair = _hash(c[:, 0] * 4 + pu, c[:, 1] * 4 + (ax == 1), np.floor(c[:, 2] + (pv + pu % 2 * 2) / 4), ax)
-            step += np.where(tile == 3, (hair - .5) * 1.5, 0)
-            step += np.where((tile == 5) & side, np.where(pv % 2 == 0, -1.2, .5), 0)
+            hair = _hash(c[:, 0] * 4 + hu, c[:, 1] * 4 + (ax == 1), np.floor(c[:, 2] + (hv + hu) / 2), ax)
+            step += np.where(tile == 3, (hair - .5) * 1.3, 0)
+            step += np.where((tile == 5) & side, np.where(hv == 0, -1.3, .4), 0)
             lamp = tile == 4
-            step = np.where(lamp, 3.0 + np.where(mid, 1.0, 0) - .4 * (k1 - .5), step)
-            step += np.where(lamp, 0, (BAYER[pv, pu] - .5) * .3)           # the dither between two steps
+            step = np.where(lamp, 3.0, step)
+            step += np.where(lamp, 0, (np.array([[.1, .7], [.9, .3]])[hv, hu] - .5) * .34)           # the dither between two steps
             i = np.clip(np.round(step), 0, 4).astype(int)
             t.col = ramps[L, i] * (1 + (k2 - .5) * .24)[:, None].astype(np.float32)
             t.shade(.30, t.hollow * ~cut * ~lamp, '#17307e')
@@ -360,10 +514,10 @@ class Pixel(Monster):
                         r = np.array([rgb(q) for q in s.letters[l][1]], np.float32)
                         t.col[on] = r[np.clip(np.round(3 + (k3[on] - .5) * 1.1 + .4 * np.maximum(up[on], 0)), 0, 4).astype(int)]
                     t.raise_(lift, on.astype(np.float32))
-            t.shade(.62, joint * ~cut * ~lamp, '#0a2a6a')
-            # what one sees when the body falls apart: deep blue, here and there a cube with a lit heart
+            t.shade(.55, joint * ~cut * ~lamp, '#0a2a6a')
+            # what one sees when the body falls apart: deep blue, each cube its own tone
             if cut.any():
-                heart = np.maximum(mid * (k1 > .78) * .9, .16 + .3 * k2 - .16 * (joint > .4))[:, None]
+                heart = (.10 + .42 * k1 - .12 * (joint > .4))[:, None]
                 inside = rgb('#0a2a5e') * (1 - heart) + rgb('#38c6f0') * heart
                 t.col[cut] = inside[cut].astype(np.float32)
         return fn
@@ -452,7 +606,7 @@ class Pixel(Monster):
             put(z + 14, 0)
         return out
 
-    def burst(s, start, hold, back, names=(), out=.8, up=.6, spin=8, centre=None, stagger=6, floor=None, seed=1, first='top', lift=0, most=1.1):
+    def burst(s, start, hold, back, names=(), out=.8, up=.6, spin=0, centre=None, stagger=6, floor=None, seed=1, first='top', lift=0, most=1.1):
         """Keys: the body falls apart into its chunks from `start`, hangs in the air like an opened drawing, every piece still square to the
         grid, and comes together from `back` on, click by click. out, up: how much wider and higher than closed (1 = twice);
         floor: a height in metres the pieces sink to instead (a heap)."""
@@ -551,6 +705,11 @@ def turned(rows):
     return [''.join(r[w - 1 - i] for r in rows) for i in range(w)]
 
 
+def c(x, y, z):
+    """The middle of a cell in metres, for bones. Halves are allowed."""
+    return x * S, y * S, (z + .5) * S
+
+
 def keys(*maps):
     """Joins several {frame: {bone: pose}} to one."""
     out = {}
@@ -579,7 +738,7 @@ def _picture(view, rows, at, w, ax, sg):
 
 
 def _mesh(qs, cells, own, bones):
-    """The outer faces of these cubes, one square for each, outer edges rounded; faces between two chunks lie a hair inside."""
+    """The outer faces of these cubes, one square for each, outer edges rounded; faces between two chunks close each of them."""
     v, f, w, num = [], [], [], {}
     D = [(a, g) for a in range(3) for g in (-1, 1)]
     unit = np.eye(3, dtype=int)
@@ -590,17 +749,24 @@ def _mesh(qs, cells, own, bones):
         n = add(q, m, h)
         return n not in cells and add(n, a, g) not in cells
 
-    def point(q, a, g, m1, h1, m2, h2, cut=False):
+    def point(q, a, g, m1, h1, m2, h2):
         p = [0., 0., 0.]
-        p[a] = g * (.5 * S - (.0012 if cut else 0))
+        p[a] = g * .5 * S
         for m, h in ((m1, h1), (m2, h2)):
-            if cut:
-                n = add(q, m, h)
-                back = own.get(n) != own[q]
-            else:
-                back = edge(q, a, g, m, h)
-            p[m] = h * (.5 * S - (R if back else 0))
+            p[m] = h * (.5 * S - (R if edge(q, a, g, m, h) else 0))
         return p
+
+    def section(q, a, g, m1, m2):
+        """A face between two chunks. Wherever it would come to the surface it stays a centimetre below, or its outline would show there."""
+        out = []
+        for h1, h2 in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            at = lambda i, j, k: add(add(add(q, m1, h1 * i), m2, h2 * j), a, g * k) in cells
+            b1 = any(at(0, j, k) and not at(1, j, k) for j in (0, 1) for k in (0, 1))
+            b2 = any(at(i, 0, k) and not at(i, 1, k) for i in (0, 1) for k in (0, 1))
+            p = [0., 0., 0.]
+            p[a], p[m1], p[m2] = g * .5 * S, h1 * (.5 * S - R * 1.2 * b1), h2 * (.5 * S - R * 1.2 * b2)
+            out.append(p)
+        return out
 
     def put(q, pts, n):
         b = bones.index(own[q])
@@ -629,9 +795,10 @@ def _mesh(qs, cells, own, bones):
             if cut and own[n] == own[q]:
                 continue
             m1, m2 = [x for x in range(3) if x != a]
-            put(q, [point(q, a, g, m1, h1, m2, h2, cut) for h1, h2 in ((-1, -1), (1, -1), (1, 1), (-1, 1))], unit[a] * g)
             if cut:
+                put(q, section(q, a, g, m1, m2), unit[a] * g)
                 continue
+            put(q, [point(q, a, g, m1, h1, m2, h2) for h1, h2 in ((-1, -1), (1, -1), (1, 1), (-1, 1))], unit[a] * g)
             for m, h in ((m1, -1), (m1, 1), (m2, -1), (m2, 1)):
                 if m < a or not edge(q, a, g, m, h):
                     continue
@@ -652,6 +819,36 @@ def _mesh(qs, cells, own, bones):
                     if edge(q, 0, gx, 1, gy) and edge(q, 1, gy, 2, gz) and edge(q, 0, gx, 2, gz) and all(add(q, a, g) not in cells for a, g in ((0, gx), (1, gy), (2, gz))):
                         put(q, [point(q, 0, gx, 1, gy, 2, gz), point(q, 1, gy, 0, gx, 2, gz), point(q, 2, gz, 0, gx, 1, gy)], np.array([gx, gy, gz]))
     return np.array(v).reshape(-1, 3), f, w
+
+
+def _one_skin(me, parts):
+    """Lacquer, metal and light of one chunk share their points, so that a chunk is one piece; all of a part get one painter."""
+    import bmesh
+    n = [len(g.v) for g in parts]
+    part = np.repeat(np.arange(len(parts)), n)
+    first, same = {}, np.zeros(len(parts), int)
+    for i, g in enumerate(parts):
+        k = getattr(g, 'vox', None)
+        same[i] = first.setdefault(k, i) if k is not None else i
+    pid = np.empty(len(me.vertices), np.float32)
+    me.attributes['PID'].data.foreach_get('value', pid)
+    me.attributes['PID'].data.foreach_set('value', (same[part] + 1).astype(np.float32))
+    bone = np.concatenate([g.w[2] if g.w[0] == 'cubes' else np.full(len(g.v), -1 - i) for i, g in enumerate(parts)])
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    seen, weld = {}, {}
+    for i, v in enumerate(bm.verts):
+        if bone[i] >= 0:
+            k = (same[part[i]], bone[i], *(round(c * 1e4) for c in v.co))
+            if k in seen:
+                weld[v] = seen[k]
+            else:
+                seen[k] = v
+    bmesh.ops.weld_verts(bm, targetmap=weld)
+    bm.to_mesh(me)
+    bm.free()
+    return {int(same[i]) + 1: g.vox for i, g in enumerate(parts) if hasattr(g, 'vox')}
 
 
 def _round_light(me):

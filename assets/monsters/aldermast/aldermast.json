@@ -1,0 +1,58 @@
+{
+  "slug": "aldermast",
+  "name": "Aldermast, Elder of the Watch",
+  "deck": "Puppy",
+  "role": "ace",
+  "attribute": "LIGHT",
+  "type": "Beast",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "accent": "#ffd27a",
+  "reach": 4.2,
+  "lore": "Every guardian of the pack learned to stand from him, and none has yet learned to stand as still. When he barks, bells answer in towns that have never heard his name.",
+  "range": "melee",
+  "model": "aldermast.glb",
+  "art": "aldermast_art.png",
+  "tris": 41764,
+  "bones": 34,
+  "size": [
+    1.42,
+    4.43,
+    3.71
+  ],
+  "min": [
+    -0.68,
+    -2.47,
+    0.02
+  ],
+  "max": [
+    0.74,
+    1.97,
+    3.73
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.3,
+      "loop": true
+    },
+    "defend": {
+      "seconds": 2.3,
+      "loop": false,
+      "guard": [
+        0.233,
+        1.733
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.133
+    }
+  },
+  "_warn": []
+}

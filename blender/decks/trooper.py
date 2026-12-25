@@ -19,6 +19,7 @@ SUIT, SUIT_D, SUIT_L = '#8a846c', '#57523f', '#a59d82'                          
 STEEL, STEEL_D, STEEL_L = '#8f9385', '#666a5d', '#c3c6b4'                            # weapons
 BARE, DUST, DARK, INK = '#cfc4a0', '#b0966a', '#3d3a2f', '#34352a'                   # bare metal at a rim, dust, the inside of a shell, stencil ink
 LIT = '#ffc62e'
+FINE, TALL = .76, [2.4]                                                              # share of the corners round a shell; height of the figure
 CAP = 9.                                                                             # own z beyond this: the inside of a shell
 
 
@@ -27,6 +28,7 @@ CAP = 9.                                                                        
 def pod(st, seg=32, n=2.4, res=5, lip=.014, warp=None, open_=(1, 1)):
     """A closed round shell along +Z. st = [(z, half width x, half depth y[, centre x, centre y[, n]])] in metres; n: 2 round .. 5 boxy. Its ends are rolled
     by lip; open_: which of them show the dark inside. warp(v) bends it afterwards, while the painter still sees the straight shape. g.z0, g.z1 = its ends."""
+    seg, res = max(14, 2 * round(seg * FINE / 2)), res if FINE >= 1 else min(res, 3)
     s = np.array([list(q) + [0, 0, n][len(q) - 3:] for q in st], float)
     s = spline(s, res) if res > 1 and len(s) > 2 else s
     s[:, 1:3] = np.maximum(s[:, 1:3], 1e-3)
@@ -34,7 +36,7 @@ def pod(st, seg=32, n=2.4, res=5, lip=.014, warp=None, open_=(1, 1)):
     for q, d in ((s[0], -1), (s[-1], 1)):
         r = min(lip, .45 * min(q[1:3]))
         e = []
-        for k in (35, 65, 90):
+        for k in (45, 90):
             a = math.radians(k)
             e.append([q[0] + d * r * sin(a), q[1] - r * (1 - cos(a)), q[2] - r * (1 - cos(a)), *q[3:]])
         ends.append(e)
@@ -176,6 +178,7 @@ def coat(t, z0=None, z1=None, main='olive', where=None, dust=0., H=2.4, rims=(1,
         t.shade(.5, e, OLIVE_D).raise_(-.003, e)
     t.shade(deep, smoothstep(t.hollow, .25, .85), '#4a3c1c')
     t.light(.16, smoothstep(up, .72, .98))
+    t.shade(.34, 1 - smoothstep(t.wz / TALL[0], .02, .62), '#4a4420')              # the eye goes up: feet darker than hips, hips darker than breast
     if z0 is not None:
         n1, n2 = t.noise(.16, 3, 2), t.noise(.05, 8, 1)
         d = np.minimum((t.z - z0) if rims[0] else 9., (z1 - t.z) if rims[1] else 9.) if rims[0] or rims[1] else np.full(len(t.z), 9.)
@@ -253,7 +256,7 @@ class Trooper(Human):
         base = dict(attribute='EARTH', type='Trooper', deck='Trooper', role='medium', accent=LIT)
         base.update(info)
         super().__init__(slug, name, H=H, build=build, lore=lore, range=range, **base)
-        s.num, s.budget = num, 70000
+        s.num, s.budget, TALL[0] = num, 70000, H
         s._clasp = None
 
     # -- the whole suit
@@ -308,7 +311,7 @@ class Trooper(Human):
                 S2 = Stencil(t, (q_ * .40 * U, -.5 * U, -.02 * U), size=U)
                 for e in (0, -.055, -.11):
                     b_ = S2.box(-q_ * e * .4, e, .24 + e * .5, .024, .010); t.paint(INK, b_ * .9).raise_(-.006, b_)
-                t.paint(YELLOW, Stencil(t, (q_ * .28 * U, -.5 * U, .60 * U), size=U).box(0, 0, .16, .032, .01))
+                t.paint(YELLOW, Stencil(t, (q_ * .205 * U, -.5 * U, .50 * U), size=U).box(0, 0, .16, .034, .01))
             if front:
                 front(t, U)
             if back:
@@ -358,7 +361,10 @@ class Trooper(Human):
             bk = smoothstep(y, .12, .40) * smoothstep(z, -.10, -.45) * flare
             y, z = y + .11 * bk, z - .03 * bk                                                                                                   # the neck guard
             return np.stack([x, y, z], 1) * k
-        g = pod([[q * k for q in r] for r in st], 48, 2.5, 6, .02 * U, shape, (1, 0))
+        global FINE
+        was, FINE = FINE, 1.                                             # the head is looked at from close by
+        g = pod([[q * k for q in r] for r in st], 48, 2.5, 5, .02 * U, shape, (1, 0))
+        FINE = was
         s.helm_geo, bvh = g, BVHTree.FromPolygons([tuple(v) for v in g.v], [tuple(f) for f in g.f])
 
         def fn(t):
@@ -386,9 +392,9 @@ class Trooper(Human):
             inside(t)
         s.add(g.move(*s.HC).use('bone').brush(fn), 'head')
         # the lit glass
-        nu, u = 45, np.linspace(-1, 1, 45)
+        u = np.linspace(-1, 1, 33)
         rows, W = [], .405
-        for e, l in ((-1, -.05), (-1, .004), (-.6, .020), (0, .026), (.6, .020), (1, .004), (1, -.05)):
+        for e, l in ((-1, -.05), (-1, .012), (-.6, .026), (0, .032), (.6, .028), (1, .016), (1, -.05)):
             r = []
             for a in u:
                 x = a * W * .985
@@ -416,7 +422,7 @@ class Trooper(Human):
             P = np.array(P); u = np.linspace(0, 1, 16)
             N = P / np.linalg.norm(P, axis=1, keepdims=True)
             hgt = fin * k * np.sqrt(np.maximum(sin(pi * np.clip(u * .94 + .05, 0, 1)), .02))
-            c = sweep(P + N * hgt[:, None] * .4, N, .055 * k, hgt, 0, 18, sq=.8)
+            c = sweep(P + N * hgt[:, None] * .4, N, .055 * k, hgt, 0, 14, sq=.8)
             c.p0 = c.v.copy()
 
             def comb(t):
@@ -470,7 +476,15 @@ class Trooper(Human):
             p = s.limb(name, np.full(14, k), np.linspace(0, 2 * pi, 14, endpoint=False)) - o
             a, b = p @ x, p @ y
             cx, cy = (a.max() + a.min()) / 2, (b.max() + b.min()) / 2
-            out.append((r[0], max(r[1], np.ptp(a) / 2 + gap), max(r[2], np.ptp(b) / 2 + gap), cx, cy))
+            out.append([r[0], max(r[1], np.ptp(a) / 2 + gap), max(r[2], np.ptp(b) / 2 + gap), cx, cy])
+        if name[:5] == 'thigh':                                         # a plate, not a muscle: nearly straight sides, a slow line
+            for i in (1, 2):
+                w = max(q[i] for q in out)
+                for q, k in zip(out, (.74, .87, 1., .97)):
+                    q[i] = max(q[i], k * w)
+            y = np.linspace(out[0][4], out[-1][4], len(out))
+            for q, v in zip(out, y):
+                q[4] = .35 * q[4] + .65 * v
         return out
 
     def _mir(s, q, st):
@@ -500,7 +514,7 @@ class Trooper(Human):
         if thigh:
             L = np.linalg.norm(hp - kn)
             k = U * b * bw ** .85
-            g = pod(s._mir(q, s._over('thigh.L', [(.20 * L, .30 * U, .31 * U), (.45 * L, .34 * U, .35 * U), (.70 * L, .37 * U, .39 * U), (.86 * L, .36 * U, .39 * U)], L, .05 * U)), 30, 2.4, 5, .03 * U,
+            g = pod(s._mir(q, s._over('thigh.L', [(.20 * L, .30 * U, .31 * U), (.45 * L, .34 * U, .35 * U), (.70 * L, .37 * U, .39 * U), (.86 * L, .36 * U, .39 * U)], L, .05 * U)), 30, 3.0, 5, .03 * U,
                     lambda v: v + np.stack([0 * v[:, 0], 0 * v[:, 0], .20 * U * smoothstep(v[:, 2], .6 * L, .86 * L) * smoothstep(q * v[:, 0], -.1 * U, .35 * U)], 1))
 
             def fn(t, g=g, L=L):
@@ -513,12 +527,6 @@ class Trooper(Human):
                 else:
                     t.paint(BONE, S.box(0, .07, .42, .07, .02)); t.paint(BONE, S.box(0, -.06, .42, .07, .02))
                 rivets(t, Stencil(t, (0, -.2 * U, .25 * L), size=U), [(-.05, 0), (.05, 0)], .024)
-                S = Stencil(t, (0, -.2 * U, .60 * L), size=U)                 # a flat pocket on the front, with its flap and two studs
-                o = S.box(0, -.02, .40, .44, .06); i = S.box(0, -.02, .355, .395, .045)
-                t.light(.10, i); groove(t, np.clip(o - i, 0, 1), .007)
-                f = S.box(0, .125, .355, .02, .005); groove(t, f, .005)
-                rivets(t, S, [(-.10, .075), (.10, .075)], .020)
-                t.paint(BONE, Stencil(t, (0, -.2 * U, .535 * L), size=.10 * U).letters('24' if q > 0 else '53'))
                 inside(t)
             s.add(g.aim(kn, hp - kn, FRONT).use('bone').brush(fn), 'thigh' + n)
         L = np.linalg.norm(kn - an)
@@ -539,11 +547,7 @@ class Trooper(Human):
             t.paint(INK, S.poly([(-.5, .1), (-.5, -.14), (0, -.46), (.5, -.14), (.5, .1), (0, -.21)]))
             S = Stencil(t, (q * .3 * U, 0, .58 * L), (0, q, 0), size=U)
             rivets(t, S, [(-.05, 0), (.05, 0)], .024)
-            for e in (-.14, -.20, -.26):                                       # three breathing cuts on the calf
-                b = S.box(0, e, .22, .026, .012); t.paint(INK, b * .9).raise_(-.006, b)
             t.paint(BONE, Stencil(t, (0, -.3 * U, .55 * L), size=.15 * U).text(s.num))
-            for q2 in (1, -1):                                                 # a yellow tick beside the knee
-                t.paint(YELLOW, Stencil(t, (q2 * .19 * U, -.3 * U, .62 * L), size=U).box(0, 0, .035, .16, .01))
             inside(t)
         s.add(g.aim(an, kn - an, FRONT).use('bone').brush(fn2), 'shin' + n)
         # the boot: heel to toe, flat below; the sole is paint
@@ -672,9 +676,15 @@ class Trooper(Human):
         # half the rows and columns are enough: no thinning that could tear the hem
         cs = [*range(0, 73, 2), 73, *range(74, 147, 2), 147]
         rs_ = [*range(0, 27, 2), 27]
-        ix = np.array([r * 148 + c_ for r in rs_ for c_ in cs] + [28 * 148, 28 * 148 + 1])
+        ix = np.array([r * 148 + c_ for r in rs_ for c_ in cs])
         k = len(cs)
-        h = _stitch([g.v[ix[i * k:(i + 1) * k]] for i in range(len(rs_))], True, 180)
+        h = _stitch([g.v[ix[i * k:(i + 1) * k]] for i in range(len(rs_))], False, 180)
+        for r, sg in ((0, -1), (len(rs_) - 1, 1)):                        # hem and collar are closed from the outside to the inside, not over the middle
+            o = r * k
+            q = [(o + j, o + j + 1, o + 73 - j, o + 74 - j) for j in range(36)] + [(o + 36, o + 37, o + 38), (o + 75, o, o + 74)]
+            d = h.v[o + 18] - h.v[(o + 18 + k) if r == 0 else (o + 18 - k)]
+            c3 = h.v[list(q[18])]; nn = np.cross(c3[2] - c3[0], c3[3] - c3[1])
+            h.f += q if nn @ d > 0 else [x[::-1] for x in q]
         g.v, g.f, g.col, g.p0 = h.v, h.f, g.col[ix], g.p0[ix]
         g.w = ('map', {b: np.broadcast_to(np.asarray(x, float), 28 * 148 + 2)[ix] for b, x in g.w[1].items()}, 0)
         g.brush(lambda t: art(t, length * U, lambda: (width * .66 + flare * np.clip(t.z / (length * U), 0, 1) ** .8) * U))
@@ -689,9 +699,9 @@ class Trooper(Human):
             s.bone(b, (0, 0, 0), (0, 0, .2))
             rs = np.random.default_rng(i)
             g = None
-            for j in range(6):
-                q = r * rs.uniform(.30, .72)
-                e = ball((q, q, q * .8), 12, 8).move(*(rs.uniform(-1, 1, 3) * [r * 1.1, r * 1.1, r * .3] + [0, 0, r * .5]))
+            for j in range(4):
+                q = r * rs.uniform(.36, .78)
+                e = ball((q, q, q * .8), 9, 6).move(*(rs.uniform(-1, 1, 3) * [r * 1.1, r * 1.1, r * .3] + [0, 0, r * .5]))
                 g = e if g is None else g + e
             g.grad(col[0], col[1], 'z').use('fx'); g.col[:, 3] = .30 + .40 * smoothstep(g.v[:, 2], 0, r)
             s.add(g, b, fx=True)
@@ -753,7 +763,7 @@ class Trooper(Human):
         for g in parts:
             k, r = sum(len(f) - 2 for f in g.f), getattr(g, 'lean', None)
             if r is None and g.w[0] == 'map' and k > 5000:
-                r = .40
+                r = .24
             if r and r < 1:
                 v0, w0 = g.v.copy(), g.w
                 g.decimate(int(k * r))
