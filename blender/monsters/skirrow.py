@@ -1,117 +1,105 @@
-"""Skirrow, the scout of the deck Trooper: a long rifle, a short cape and one good eye for distance."""
+"""Skirrow, the scout of the deck Trooper: a needle of a skimmer that flies a hand above the ground, almost all of it barrel and engine."""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.trooper import *
+from decks.trooper_machines import *
+from human import spline as _sp
 
-m = Trooper('skirrow', 'Skirrow, Eye of the First Line', '03', H=1.85, build='f', role='small', level=3, atk=1500, defense=1200, range='ranged',
-            lore='She goes ahead of the line by a day and sends back one word at a time. So far the word has always been "come".')
-U = m.U
-SH = m.P['shoulder'][2] / U
-CY = m.P['chest'][2]
-m.armour(bulk=.98, shoulder=1.02, helmet=dict(flare=.7), hands=(110, 120), boots=.95)
-m.cape_(cape_paint(m, size=.60, at=.55), length=2.35, width=1.02, flare=.62, folds=3, off=.40, hem=lambda u: 1 - .16 * abs(u) ** 2 + .10 * (1 - abs(u)))
+m = Machine('skirrow', 'Skirrow, Needle of the First Line', '03', tall=1.6, role='small', level=3, atk=1500, defense=1200, range='ranged',
+            lore='It goes ahead of the line by a day and sends back one word at a time. So far the word has always been "come".')
+m.hull(.72)
 
-# ---- the listening mast behind the right shoulder
-g = pod([(-.55 * U, .10 * U, .10 * U), (.30 * U, .10 * U, .10 * U), (.42 * U, .055 * U, .055 * U), (1.72 * U, .055 * U, .055 * U), (1.80 * U, .13 * U, .13 * U), (2.20 * U, .15 * U, .15 * U), (2.30 * U, .10 * U, .10 * U)], 20, 2.1, 1, .02 * U, None, (0, 0))
+# ---- the body: one long wedge, sharp in front, cut off square behind
+body = slab([(-2.55, .05, .04, .62, .70), (-1.80, .20, .15, .52, .84), (-.90, .36, .28, .46, 1.00), (.10, .52, .38, .42, 1.14), (1.00, .56, .40, .44, 1.12), (1.46, .46, .34, .52, 1.02)], .07, .016)
 
 
-def mast(t):
-    z = t.z / U
-    coat(t, None, None, 'olive', t.soft((z - 1.76) * U))
-    t.paint(STEEL, t.band(z, 1.08, 1.30) * 1.); t.paint(YELLOW, t.band(z, 1.45, .12)); t.paint(INK, t.band(z, 1.45, .035))
-    t.paint(INK, t.band(z, 1.98, .06)); t.paint(INK, t.band(z, 2.10, .05)); groove(t, t.band(z, .05, .03) + t.band(z, .18, .03))
-
-
-m.add(g.rot(x=-9, y=-7).move(-.46 * U, .66 * U, CY + .55 * U).use('bone').brush(mast), 'chest')
-
-# ---- the long rifle
-rec = barrel([(-1.02 * U, .075 * U, .22 * U, 0, -.05 * U), (-.92 * U, .085 * U, .25 * U, 0, -.05 * U), (-.35 * U, .085 * U, .13 * U, 0, .02 * U), (-.05 * U, .115 * U, .17 * U, 0, .03 * U), (.95 * U, .115 * U, .17 * U, 0, .03 * U), (1.55 * U, .095 * U, .125 * U, 0, .03 * U)], 24, 3.4, 4, .03 * U).move(0, 0, .16 * U)
-
-
-def recp(t):
-    z = t.z / U
-    coat(t, -1.02 * U, 1.55 * U, 'olive', t.soft((-.50 - z) * U), rims=(1, 1), wear=.8)
+def bp(t):
+    top = t.soft(t.n[:, 2] - .3); D = above(t, (0, .42, 1.12))
+    t.paint(GRN_D, Stencil(t, (0, -1.02, 1.), (-1, 0, 0), (0, -1, 0), .30, 'w', 9).text(m.num) * top)
     for q in (1, -1):
-        t.paint(BONE, flank(t, q, .50 * U, .19 * U, y=.03 * U).text(m.num)); t.paint(BONE, flank(t, q, .16 * U, .20 * U, y=.03 * U).sign())
-        S = flank(t, q, 1.15 * U, U, y=.03 * U)
-        for e in (-.18, -.06, .06, .18):
-            k = S.box(e, 0, .035, .12, .015); t.paint(INK, k).raise_(-.006, k)
-    t.paint(YELLOW, t.band(z, .86, .06)); groove(t, t.band(z, -.05, .02))
+        F = flank_(t, q, (q * .5, .46, .76)); o = F.box(0, 0, .62, .26, .05); t.paint('#15181a', o).raise_(-.014, o); f = o * t.stripes(t.wy, .085, .5); t.paint(GUN, f)      # the intake
+        t.paint(IVO, flank_(t, q, (q * .4, -.42, .74), .24).sign()); bolts(t, F, [(a, b) for a in (-.40, .40) for b in (.10, -.10)], .013)
 
 
-m.gun(rec.use('bone'), recp)
-LB = 3.35 * U
-bar = barrel([(1.45 * U, .062 * U, .062 * U), (LB - .50 * U, .055 * U, .055 * U), (LB - .46 * U, .105 * U, .105 * U), (LB, .105 * U, .105 * U)], 18, 2.1, 1, .02 * U, (0, 1)).move(0, 0, .19 * U)
+m.add(body.use('stone').brush(armour(lambda t: t.soft(-t.wy - .62), lambda t: [t.band(t.wy, k, .016) for k in (-.62, -1.72, .02, .92)], bp, low=.2, edge=lambda t: t.wy + 2.55)), 'hull')
+cano = slab([(-.62, .05, .03, 1.00, 1.06), (-.20, .17, .10, 1.02, 1.22), (.42, .19, .12, 1.08, 1.27), (.86, .10, .07, 1.08, 1.17)], .05, .016)      # the dark hood over the pilot's place
+m.add(cano.use('gem').brush(lambda t: (t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#12181c'), (.7, '#27343c'), (1, '#5d7480')])), t.paint('#e0921c', t.band(t.wy, .34, .035)))), 'hull')
+
+# ---- the long gun under the nose, longer than the craft
+GZ = .47
+gun = barrel([(-1.10, .12, .13), (-.98, .16, .17), (.80, .16, .17), (.92, .095, .10), (2.35, .070, .075), (2.40, .115, .12), (2.92, .115, .12), (2.97, .085, .09)], 24, 3.4, 1, .018, (0, 1)).move(0, -.55, GZ)
+m.bone('gun', (0, .2, GZ), (0, -.4, GZ), 'hull')
 
 
-def barp(t):
-    steel(t); z = t.z - LB
-    for e in (-.12, -.24, -.36):
-        k = t.band(z, e * U, .045 * U); t.paint(INK, k).raise_(-.006, k)
-    t.paint(YELLOW, t.band(z, -.62 * U, .07 * U)); inside(t)
+def gp(t):
+    z = t.z; metal(t, GREY, .1)
+    t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, IVO_D), (.6, IVO), (1, '#f6f1e2')]), np.maximum(t.band(z, 1.40, .50), t.band(z, 2.44, .05)))
+    for e in (.0, .40, 1.14, 1.66):
+        cut(t, t.band(z, e, .016))
+    for q in (1, -1):
+        for e in (2.56, 2.68, 2.80):
+            k = flank(t, q, e, 1.).box(0, 0, .045, .13, .015); t.paint('#0f1214', k).raise_(-.010, k)
+    k = t.band(z, .62, .10); t.paint('#e0a020', k); t.paint('#15181a', k * t.stripes(z + t.x + t.y, .10, .45)); inside(t, '#0f1214')
 
 
-m.gun(bar.use('metal'), barp)
-sc = barrel([(-.10 * U, .09 * U, .09 * U), (.0, .10 * U, .10 * U), (.55 * U, .10 * U, .10 * U), (.68 * U, .15 * U, .15 * U), (.95 * U, .15 * U, .15 * U)], 22, 2.1, 1, .02 * U).move(0, 0, .47 * U)
+m.add(gun.use('metal').brush(gp), 'gun')
+for q in (1, -1):                                                          # light along the breech
+    m.lit(slab([(-.95, .012, .012, GZ - .025, GZ + .025), (-.35, .012, .012, GZ - .025, GZ + .025)], .005, 0).move(q * .160), 'gun', '#ffd98a', '#f0a024', lambda t: np.abs(t.wy + .65) / .3)
 
+# ---- two blades swept forward carry the hover pads
+for q, n in ((1, '.L'), (-1, '.R')):
+    c = A(q * .48, .62, .82); m.bone('arm' + n, c, c + A(q * .5, -.2, -.1), 'hull')
+    P = np.array([(q * .40, .74, .86), (q * .82, .56, .90), (q * 1.20, .16, .80), (q * 1.34, -.48, .62)])
+    w = sweep(_sp(P, 5), (0, 0, 1), np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.40, .32, .20]), .055, 0, 14, sq=.55)
 
-def scp(t):
-    z = t.z / U
-    steel(t); t.paint(BONE, t.band(z, .60, .05)); r = np.hypot(t.x, t.y) / U
-    e = t.soft((z - .955) * U + .001); t.paint(INK, e); t.paint(YELLOW_D, e * t.soft((.095 - r) * U)); t.paint('#ffd76a', e * t.soft((.035 - np.hypot(t.x / U + .03, t.y / U - .04)) * U))
+    def wg(t, L=w.p0[:, 2].max(), q=q):
+        k = t.z / L; metal(t, (GRN_D, GRN, GRN_L), .15); t.paint(IVO, t.band(k, .50, .20)); cut(t, t.band(k, .39, .012) + t.band(k, .61, .012)); worn(t, .30 - np.abs(t.x) + 9 * (k > .9), 3, 1.)
+        t.paint('#e0a020', t.band(k, .68, .03))
+    m.add(w.use('stone').brush(wg), 'arm' + n)
+    pad = slab([(-1.28, .06, .05, .40, .52), (-1.06, .19, .16, .32, .66), (.10, .21, .17, .32, .70), (.38, .13, .10, .40, .60)], .06, .016).move(q * 1.36)
+    m.add(pad.use('stone').brush(armour(lambda t: t.soft(-t.wy - .74), lambda t: [t.band(t.wy, k, .015) for k in (-.74, -.14)], lambda t, q=q: (t.paint(IVO, flank_(t, q, (q * 1.57, -.44, .52), .22).text(m.num)), bolts(t, flank_(t, q, (q * 1.57, -.1, .52)), [(a * q, b) for a in (-.12, .12) for b in (.09, -.09)], .013)), low=.2)), 'arm' + n)
+    m.lit(slab([(-.92, .10, .10, .295, .33), (.02, .11, .11, .295, .33)], .02, 0).move(q * 1.36), 'arm' + n, '#ffd27a', '#ee9418', lambda t: np.abs(t.wy + .45) / .5)
 
+# ---- the engine: one ring as big as the hull, a turbine in it, two fins
+EC = A(0, 1.48, .86)
+nac = lathe([(.44, -.34), (.52, -.26), (.55, -.06), (.55, .16), (.47, .44), (.41, .46), (.40, .38), (.45, .10), (.44, -.22), (.40, -.30)], 40, 1, 35)
+nac.f = nac.f; nac = nac.rot(x=-90).move(*EC)
+m.add(turned(nac).use('stone').brush(armour(lambda t: t.band(t.z, .06, .16), lambda t: [t.band(t.z, k, .014) for k in (-.03, .15)] + [t.stripes(np.arctan2(t.x, t.y) * .55, .345, .045)], lambda t: t.paint('#2a2624', t.soft(t.z - .33) * .8), c=GREY, low=.1)), 'hull')
+m.bone('fan', EC, EC + A(0, 0, .3), 'hull')
+bl = [slab([(-.03, .05, .03, .10, .41), (.03, .05, .03, .10, .41)], .012, 0).rot(z=24).rot(y=i * 40) for i in range(9)]
+m.add(many(bl).move(EC[0], EC[1] - .10, EC[2]).use('metal').brush(lambda t: metal(t, ('#3a444c', '#66737c', '#b3bec3'), 0.)), 'fan')
+m.lit(lathe([(.0, .0), (.10, .02), (.26, .02), (.385, .0)], 30, 1, 60).rot(x=-90).move(EC[0], EC[1] + .22, EC[2]), 'hull', '#fff0c4', '#e87f12', lambda t: np.hypot(t.x, t.y) / .385)
+for q in (1, -1):
+    fin = panel([(1.0, 1.06), (1.62, 1.26), (2.16, 1.86), (2.34, 1.86), (1.98, 1.02), (1.72, .94)], .055, .014); fin.p0 = fin.v.copy(); v = fin.v
+    fin.v = np.stack([q * (.30 + (v[:, 2] - 1.0) * .42) + v[:, 1], v[:, 0], v[:, 2]], 1)
+    m.add(turned(fin).use('stone').brush(armour(lambda t: t.soft(t.z - 1.50), lambda t: [t.band(t.z, 1.49, .016)], lambda t: t.paint('#e0a020', t.band(t.z, 1.42, .05)), low=0.)), 'hull')
 
-m.gun(sc.use('metal'), scp)
-m.gun(tube([(0, .02 * U, .08 * U), (0, .04 * U, -.30 * U)], [(.05 * U, .08 * U), (.05 * U, .075 * U)], 14, 3).paint(DARK).use('metal'))
-m.clasp((0, -1.22 * U, .06 * U), (0, -1, 0), (0, 0, 1), (.7, .2, -1))
-MZ = (0, -(LB + .02 * U), .19 * U)
-m.muzzle(MZ, .07, .32); m.round_('slug', .035, .75); m.dust(6, r=.12); m.shockring('ring', 1.0, .18)
+# ---- light
+m.flash((0, -3.55, GZ), 'gun', .15, .55); m.round_('slug', .055, 1.1)
+m.bone('fx_jet', EC + A(0, .3, 0), EC + A(0, .8, 0), 'hull')
+for k, l, c, al in ((1., 1., '#ff8f22', .22), (.66, .8, '#ffb23c', .4), (.34, .6, '#fff0c8', .85)):
+    g = tube([(0, .24, 0), (0, .5, 0), (0, .24 + .6 * l, 0), (0, .24 + 1.5 * l, 0)], [.34 * k, .37 * k, .24 * k, 0], 16, 4, sharp=180).paint(c).use('fx'); g.col[:, 3] = al * (1 - smoothstep(g.v[:, 1], .4, .24 + 1.5 * l) * .85); m.add(g.move(EC[0], EC[1] + .1, EC[2]), 'fx_jet', fx=True)
+m.dust(10, r=.15, col=('#7f7460', '#c2b697')); m.shockring('ring', 1.0, .14); m.shockring('ring2', 1.0, .2, '#ffd98a', '#c08a3a', .7)
+BANK = -7.
+m.stance({'hull': dict(rot=(-3, BANK, 0), loc=(0, 0, .16))})
+spin = lambda n: (lambda a, f: a._set('fan', quat((0, (n * f * 40. / 3 + 180) % 360 - 180, 0))))
 
+K = {}; T(K, 'hull', {0: (0, 0, 0), 24: (.6, 1.5, 0, 0, 0, .05), 48: (0, 0, 0, 0, 0, .0), 72: (-.6, -1.5, 0, 0, 0, .05), 96: (0, 0, 0)}); T(K, 'arm.L', {0: (0, 0, 0), 48: (0, -2, 0), 96: (0, 0, 0)}); T(K, 'arm.R', {0: (0, 0, 0), 48: (0, 2, 0), 96: (0, 0, 0)})
+m.move('idle', 96, K, live=spin(1.), loop=True, step=2)
 
-def aim(p, at, fwd, up=(0, 0, 1), pole=(-1, .6, -.7)):
-    return m.wield(p, -1, at, fwd, up, pole)
+K, SHOT, FLY = {}, 26, 5                                                    # it darts sideways, levels, fires, is thrown back
+T(K, 'hull', {0: (0, 0, 0), 10: (2, 22, 6, .55, .25, .10), 20: (3, -BANK, 0, .1, 0, -.10), SHOT: (3, -BANK, 0, 0, 0, -.10), SHOT + 3: (-6, -BANK, 0, 0, .55, .06), SHOT + 12: (2, -BANK - 5, 0, 0, .15, .0), 52: (1, -4, 0), 66: (0, 0, 0)}); T(K, 'gun', {0: (0, 0, 0), SHOT: (0, 0, 0), SHOT + 2: (0, 0, 0, 0, .26, 0), SHOT + 14: (0, 0, 0)})
+show(K, 'fx_muzzle', (SHOT - 1, .25), (SHOT + 1, 1.), (SHOT + 3, .75), (SHOT + 6, .1)); m.fly(K, 'fx_slug', SHOT, SHOT + FLY, (0, -4.0, .56), (0, -7.0, .5)); show(K, 'fx_jet', (2, .3), (8, 1.), (14, .8), (20, .1))
+impact(m, K, SHOT + FLY, (0, -7.0), .85, 8)
+m.move('attack', 66, K, live=spin(1.6), step=1, hit=SHOT + FLY)
 
+K, GA, GB = {}, 12, 44                                                      # it lies on its side and shows only the edge of its belly
+T(K, 'hull', {0: (0, 0, 0), GA: (0, 52, 8, .35, .2, .42), 26: (0, 50, 8, .35, .2, .46), 29: (0, 60, 8, .50, .25, .44), 35: (0, 52, 8, .35, .2, .42), GB: (0, 52, 8, .35, .2, .42), 60: (0, 0, 0)}); m.puff(K, 6, (0, 0, 0), 1.3, 10, 18, .25, .9)
+m.move('defend', 60, K, live=spin(1.6), step=2, guard=(GA, GB))
 
-def ready(b=0.):
-    p = m.fight(1, .14 + .02 * b, .82, 34, 3 + 1.3 * b)
-    return aim(p, (-.42, -.72, SH - 1.42 + .03 * b), (.62, -.80, -.24 - .02 * b))
-
-
-READY = ready(); m.stance(READY)
-live = m.grip2()
-m.play('idle', 90, {0: READY, 45: ready(1)}, live=live, loop=True, step=3)
-
-K, SHOT, FLY = {}, 26, 6
-CHEEK = (-.30, -.94, SH - .22 - .98)
-
-
-def kneel(b=0., up=0.):
-    p = m.kneel(5 - 6 * b, 26, .06 * b)
-    p['head'] = dict(rot=(-4, -7, 14))
-    return aim(p, (-.36, -.98 + .22 * b, SH - 2.02 + .06 * b), (.03, -1, .02 + .10 * b))
-
-
-G = A(-.30 * U, -4.5 * U, (SH - 1.83) * U)
-e = A(0, -6.4, 1.0)
-show(K, 'fx_muzzle', (SHOT - 1, .25), (SHOT + 1, 1.), (SHOT + 3, .75), (SHOT + 6, .1))
-m.fly(K, 'fx_slug', SHOT, SHOT + FLY, G, e)
-m.puff(K, SHOT + FLY, (0, -6.4, .5), .55, 6, 16, .4, 1.0)
-show(K, 'fx_ring', (SHOT + FLY, .15, (0, -6.4, .04)), (SHOT + FLY + 4, .6, (0, -6.4, .04)), (SHOT + FLY + 9, .8, (0, -6.4, .04)), (SHOT + FLY + 10, .01, (0, -6.4, .04)))
-m.play('attack', 62, {12: kneel(), SHOT: kneel(), SHOT + 3: kneel(1.), SHOT + 11: kneel(), 44: kneel()}, K, live, step=1, hit=SHOT + FLY)
-
-K = {}
-LOW = aim(m.fight(-1, 1.75, .70, 48, 22), (-.55, -.70, SH - 2.75), (.80, -.50, .35))
-LOWH = aim(m.fight(-1, 1.95, .70, 52, 28, (.0, .10)), (-.55, -.55, SH - 2.95), (.80, -.50, .35))
-m.puff(K, 11, (0, 0, 0), .7, 6, 14)
-m.play('defend', 58, {11: LOW, 26: LOW, 29: LOWH, 35: LOW, 44: LOW}, K, live, step=2, guard=(11, 44))
-
-K = {}
-RUN = aim(m.fight(1, 1.25, .85, 30, 30, (0, 4.2)), (-.50, 3.55, SH - 2.5), (.75, -.60, .15))
-SLIDE = aim(m.fight(1, 1.45, 1.05, 34, 12, (0, .5)), (-.50, -.15, SH - 2.4), (.75, -.62, .10))
-LOOK = kneel()
-for i, f in enumerate((4, 9, 14)):
-    m.puff(K, f, (0, (3.0 - i * 1.2) * U, 0), .5, 2, 12, first=2 * i)
-m.play('summon', 58, {0: RUN, 15: SLIDE, 20: SLIDE, 31: LOOK, 41: LOOK, 58: READY}, K, live, step=2)
-
-m.make(dict(clip='attack', frame=20, yaw=38, pitch=4, zoom=1.14))
+K = {}                                                                      # it comes in fast and low, brakes with its nose up
+T(K, 'hull', {0: (3, 0, 0, 0, 6.5, .1), 16: (3, 14, 0, 0, .8, .1), 23: (-17, 6, 0, 0, -.55, .22), 34: (4, -4, 0, 0, .10, -.02), 44: (0, 0, 0), 60: (0, 0, 0)}); show(K, 'fx_jet', (0, 1.5), (14, 1.3), (19, .2))
+for i, f in enumerate((4, 11, 22)):
+    m.puff(K, f, (0, (4., 2., -.6)[i], 0), 1.1, (3, 3, 4)[i], 18, .35, 1., first=3 * i)
+m.move('summon', 60, K, live=spin(1.6), step=2)
+m.make(dict(clip='idle', frame=0, yaw=38, pitch=17, zoom=1.12))

@@ -1,59 +1,57 @@
 {
   "slug": "skirrow",
-  "name": "Skirrow, Eye of the First Line",
-  "lore": "She goes ahead of the line by a day and sends back one word at a time. So far the word has always been \"come\".",
-  "range": "ranged",
+  "name": "Skirrow, Needle of the First Line",
+  "lore": "It goes ahead of the line by a day and sends back one word at a time. So far the word has always been \"come\".",
   "attribute": "EARTH",
   "type": "Trooper",
   "deck": "Trooper",
+  "accent": "#ffb52e",
   "role": "small",
-  "accent": "#ffc62e",
   "level": 3,
   "atk": 1500,
   "defense": 1200,
+  "range": "ranged",
   "model": "skirrow.glb",
   "art": "skirrow_art.png",
-  "tris": 34592,
-  "bones": 36,
+  "tris": 12984,
+  "bones": 21,
   "size": [
-    1.13,
-    1.24,
-    1.61
+    3.11,
+    5.92,
+    1.7
   ],
   "min": [
-    -0.53,
-    -0.72,
-    -0.1
+    -1.52,
+    -3.55,
+    0.28
   ],
   "max": [
-    0.6,
-    0.52,
-    1.51
+    1.6,
+    2.37,
+    1.98
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false,
-      "hit": 1.067
+      "hit": 1.033
     },
     "defend": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
-        0.367,
+        0.4,
         1.467
       ]
     },
     "summon": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false
     }
   },
-  "_warn": [
-    "stance goes 0.10 m below the ground"
-  ]
+  "_warn": []
 }

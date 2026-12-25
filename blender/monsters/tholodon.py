@@ -6,8 +6,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from myth import *
 from forge import _stitch as stitch
 
-m = Beast('tholodon', 'Tholodon, Bearer of the Round Temple', role='small', attribute='EARTH', type='Rock', level=3, atk=1000, defense=2100, accent='#ffd76a', range='melee', reach=2.8,
-          lore='Pilgrims set out every spring to find the little round temple on the hill. The hill is never the same one, but there are always footprints, and at the end of them the door is always open.')
+m = Beast('tholodon', 'Tholodon, the Wandering Temple', role='small', attribute='EARTH', type='Rock', level=3, atk=1000, defense=2100, accent='#ffd76a', range='melee', reach=2.8,
+          lore='Every spring it stands on another hill, and nobody has ever seen it arrive. The steps are always swept, the door is never locked, and the light inside has not gone out once. The pilgrims only wonder who it is burning for.')
 N, RC, FL, CH = 12, .84, .42, 1.42                                              # columns, their ring, height of the floor, height of a column
 TOP = FL + CH
 b = m.bone
@@ -225,4 +225,4 @@ dust.go(K, 31, (0, 0, .1), 18, 1.6, .9)
 m.move('summon', 62, K)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=25, yaw=30, pitch=-7, zoom=1.25), ao_tint='#7a6a9a')
+    m.finish(card=dict(clip='idle', frame=25, yaw=30, pitch=-5, zoom=1.02), ao_tint='#7a6a9a')

@@ -179,7 +179,7 @@ fluxara 5 2200 1900
 repulsar 6 2600 2000
 polarion 8 3000 2600
 quartowl 3 1100 1900
-leafgnaw 3 1400 1400
+vellumyr 3 1400 1400
 blottle 4 1700 1500
 markadder 4 1900 1000
 chaptelain 4 1800 1300
@@ -190,7 +190,7 @@ jabberclaw 3 1300 1900
 fairquill 3 1200 1700
 volanta 4 1700 1300
 laceron 4 1900 1000
-bullmitt 4 1600 1600
+helikar 4 1600 1600
 courtoise 5 2000 2600
 blitzhorn 6 2500 1700
 stadiodon 8 2800 2900
