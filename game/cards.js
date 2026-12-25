@@ -94,7 +94,7 @@ export function createCards(loader, { small = false } = {}) {
   // One card. face: what is on its front, or nothing for a card whose front nobody may know. Own materials, so that it can fade by itself.
   function make(face) {
     const o = new THREE.Group(), m = [(face ? front(face) : back).again(), back.again()], body = new THREE.Mesh(slab, m), dark = new THREE.Mesh(shade.geometry, shade.material.clone()); let left = 1; body.receiveShadow = true; o.add(body, dark); o.body = body; dark.renderOrder = 0;
-    dark.updateMatrixWorld = () => { const e = o.matrixWorld.elements, high = Math.max(0, e[13] - THICK); at.set(e[12] + 0.03 + high * 0.12, 0.014, e[14] + 0.05); axis.set(e[8], e[9], e[10]); turn.setFromAxisAngle(UP, Math.atan2(axis.x, axis.z)); dark.matrixWorld.compose(at, turn, size.setScalar(1 + high * 0.08)); dark.material.opacity = 0.55 * left / (1 + high * high * 1.5); dark.visible = high < 3 && left > 0.02; };
+    dark.updateMatrixWorld = () => { const e = o.matrixWorld.elements, high = Math.max(0, e[13] - THICK); at.set(e[12] + 0.03 + high * 0.12, 0.014, e[14] + 0.05); axis.set(e[8], e[9], e[10]); turn.setFromAxisAngle(UP, Math.atan2(axis.x, axis.z)); dark.matrixWorld.compose(at, turn, size.setScalar(1 + high * 0.08)); dark.material.opacity = 0.55 * left / (1 + high * high * 1.5); dark.visible = high < 3 && left > 0.02; m[0].visible = e[5] > -0.98; }; // lying on its face, its front is not drawn
     o.shine = (x) => { for (const q of m) q.emissiveIntensity = GLOW + x * 0.45; };
     o.clear = (x) => { left = x; body.visible = x > 0.01; for (const q of m) { q.transparent = x < 1; q.opacity = x; q.depthWrite = x > 0.5; } };
     o.dispose = () => { m.forEach((q) => q.dispose()); dark.material.dispose(); };
