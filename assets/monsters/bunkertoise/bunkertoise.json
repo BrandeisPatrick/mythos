@@ -1,0 +1,66 @@
+{
+  "slug": "bunkertoise",
+  "name": "Bunkertoise, the Walking Counter",
+  "deck": "Kitchen",
+  "role": "recipe",
+  "needs": [
+    "loafric",
+    "porkullis"
+  ],
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "atk": 1900,
+  "defense": 2800,
+  "accent": "#ff6a4d",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Armies have broken their teeth on him and gone home fed. He closes the bun, waits until it is quiet, and walks on.",
+  "model": "bunkertoise.glb",
+  "art": "bunkertoise_art.png",
+  "tris": 46522,
+  "bones": 29,
+  "size": [
+    2.5,
+    3.42,
+    2.19
+  ],
+  "min": [
+    -1.24,
+    -1.93,
+    -0.05
+  ],
+  "max": [
+    1.26,
+    1.48,
+    2.15
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.8,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.867
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

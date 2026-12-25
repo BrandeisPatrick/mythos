@@ -137,7 +137,7 @@ export const STYLES = {
     win: 'Answer everything with the right form.', weak: 'One hero, alone. Spells and traps take him with his form.',
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
     sign: { n: 300, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 300 more ATK for each of your fallen forms.' },
-    mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 1, equip: 1, draw: 1, mend: 3, deny: 2, hush: 2, bolt: 2, mirror: 1, dusk: 2, gale: 1, pit: 1 } },
+    mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 1, equip: 1, draw: 1, mend: 3, deny: 1, hush: 1, bolt: 2, mirror: 1, dusk: 2, gale: 1, pit: 1, burn: 1, revive: 1 } },
 };
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one

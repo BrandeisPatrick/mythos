@@ -1,0 +1,64 @@
+{
+  "slug": "maestrigon",
+  "name": "Maestrigon, Hand behind the Curtain",
+  "deck": "Puppet",
+  "attribute": "DARK",
+  "type": "Spellcaster",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2500,
+  "range": "ranged",
+  "accent": "#ffd98a",
+  "lore": "The last master of the travelling stage left his gloves, his mask and his mantle on a nail. In the morning they had gone, and the theatre with them.",
+  "model": "maestrigon.glb",
+  "art": "maestrigon_art.png",
+  "tris": 48186,
+  "bones": 48,
+  "size": [
+    4.26,
+    2.87,
+    4.0
+  ],
+  "min": [
+    -2.06,
+    -1.81,
+    0.18
+  ],
+  "max": [
+    2.2,
+    1.06,
+    4.18
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.3
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

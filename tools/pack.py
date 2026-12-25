@@ -10,18 +10,27 @@ from PIL import Image
 
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
+<<<<<<< HEAD
          'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Puppet', 'Hero', 'Kitchen', 'Band', 'Western']
 MADE = {'Hero', 'Kitchen'}  # few monsters and all small; the great ones, their forms and recipes, wait beside the deck
+=======
+         'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Puppet', 'Hero', 'Kitchen']
+>>>>>>> f8cf0172958693b4a0160269ca836f0168022cfa
 READY = set((Path(__file__).parent / 'ready.txt').read_text().split())  # decks whose new monsters may join: before that a new one waits, so that no deck is half old and half new
 VALUES = {w[0]: [int(x) for x in w[1:4]] for w in (l.split() for l in (Path(__file__).parent / 'values.txt').read_text().splitlines()) if len(w) > 3 and w[0] != '#'}  # level, attack, defence as the game balances them; they go before those of the monster's own script
 REST = set((Path(__file__).parent / 'rest.txt').read_text().split())  # monsters that no longer play: a better one has taken their place (the files stay)
+ASIDE = ('token', 'form')  # monsters that are in no deck from the start: servants a deck calls, forms a hero takes on
 FULL = int(os.environ.get('FULL', 6))  # a deck joins the game with this many monsters, small, medium and boss among them
 
 
 def faces(cards):
     """The row of decks on the start page: each deck's boss, small (192 dots on the shorter side) -> assets/ui/face_<deck>.webp"""
     for d in decks:
+<<<<<<< HEAD
         own = [c for c in cards if c['deck'] == d and (d in MADE or not c.get('extra'))]
+=======
+        own = [c for c in cards if c['deck'] == d and not c.get('extra') and c.get('role') not in ASIDE]
+>>>>>>> f8cf0172958693b4a0160269ca836f0168022cfa
         if len(own) < 5:
             continue
         im = Image.open(root / own[-1]['slug'] / own[-1]['card'])
@@ -89,7 +98,11 @@ for c in cards:
     if c.get('role') in ('fusion', 'form', 'recipe'): c['extra'] = True  # waits beside the deck, see Duel.fuse and Duel.makes in game/rules.js
     if c.get('role') == 'recipe' and not c.get('needs'): sys.exit(f"{c['slug']}: a recipe needs its list of ingredients")
 for d in decks:
+<<<<<<< HEAD
     own = [c for c in cards if c['deck'] == d and (d in MADE or not c.get('extra'))]
+=======
+    own = [c for c in cards if c['deck'] == d and not c.get('extra') and c.get('role') not in ASIDE]
+>>>>>>> f8cf0172958693b4a0160269ca836f0168022cfa
     if own and (len(own) < FULL or not all(any(a <= c['level'] <= b for c in own) for a, b in ((1, 4), (5, 6), (7, 12)))):
         print('not complete yet, left out:', d, len(own))
         cards = [c for c in cards if c['deck'] != d]

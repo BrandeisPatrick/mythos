@@ -12,7 +12,7 @@ const N = +opt('n', 60), plan = arg.includes('plan'), S = +opt('seed', 1);
 const { Duel, buildDeck, think, reply, STYLES } = await import(path.resolve(root, opt('rules', 'game/rules.js')));
 const pick = ({ slug, deck, role, level, atk, defense, extra, needs }) => ({ slug, deck, role, level, atk, defense, ...(extra ? { extra } : {}), ...(needs ? { needs } : {}) });
 const cards = JSON.parse(fs.readFileSync(`${root}/assets/monsters/index.json`)).filter((c) => c.web || plan).map(pick);
-const there = new Set(cards.map((c) => c.deck)); cards.push(...guests.filter((g) => !there.has(g.deck)).map(pick)); // invented ones, until a deck has its own
+cards.push(...guests.map(pick)); // those whose deck is still being built
 if (plan) {
   let deck = '';
   for (const l of fs.readFileSync(`${root}/blender/BRIEFS.md`, 'utf8').split('\n')) {
