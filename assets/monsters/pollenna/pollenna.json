@@ -13,43 +13,43 @@
   "lore": "She has never once landed, for the ground keeps whatever it is given. Make a wish on her clock and it will be heard, though the garden decides whose wish it was.",
   "model": "pollenna.glb",
   "art": "pollenna_art.png",
-  "tris": 118804,
-  "bones": 109,
+  "tris": 119629,
+  "bones": 94,
   "size": [
-    1.44,
-    0.95,
-    1.93
+    1.58,
+    1.04,
+    2.25
   ],
   "min": [
-    -0.44,
-    -0.29,
-    0.15
+    -0.76,
+    -0.55,
+    0.19
   ],
   "max": [
-    0.99,
-    0.66,
-    2.08
+    0.83,
+    0.5,
+    2.44
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.133
+      "hit": 1.367
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.267,
       "loop": false,
       "guard": [
         0.5,
-        1.433
+        1.567
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.133,
       "loop": false
     }
   },

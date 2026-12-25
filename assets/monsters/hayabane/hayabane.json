@@ -1,35 +1,35 @@
 {
   "slug": "hayabane",
   "name": "Hayabane, Falcon Courier",
+  "deck": "Shadow",
+  "role": "small",
   "attribute": "WIND",
   "type": "Warrior",
   "level": 4,
   "atk": 1900,
   "defense": 900,
+  "accent": "#a8f0e6",
   "range": "melee",
   "reach": 3.3,
-  "deck": "Shadow",
-  "role": "small",
-  "accent": "#a8f0e6",
   "lore": "No gate was ever opened to him, and no letter he carried ever came too late. Those who hear the wings have already received the message.",
   "model": "hayabane.glb",
   "art": "hayabane_art.png",
-  "tris": 119932,
-  "bones": 86,
+  "tris": 119012,
+  "bones": 110,
   "size": [
-    1.87,
-    1.73,
-    1.76
+    1.46,
+    2.38,
+    1.91
   ],
   "min": [
-    -0.68,
-    -0.76,
-    0.0
+    -0.73,
+    -0.47,
+    -0.01
   ],
   "max": [
-    1.2,
-    0.97,
-    1.76
+    0.73,
+    1.9,
+    1.9
   ],
   "clips": {
     "idle": {
@@ -37,20 +37,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.033
+      "hit": 1.333
     },
     "defend": {
       "seconds": 2.2,
       "loop": false,
       "guard": [
         0.433,
-        1.533
+        1.6
       ]
     },
     "summon": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false
     }
   },
