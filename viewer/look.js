@@ -22,11 +22,14 @@ export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead',
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
 export const scene = (deck, ace) => { const n = fileOf(deck); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const TITLE = { Fish: 'Shark', Candy: 'Cake', Garden: 'Plant' }; // what a deck is called since it follows one idea; its key stays, for saved duels and files
+export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel'];
-export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship'];
+const BARE = ['Trooper', 'Bird', 'Puppy', 'Egypt', 'Norse']; // their field and signature cards are still being painted
+export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
@@ -34,7 +37,7 @@ const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.cla
 function card(x, art) {
   dress(); const q = facts(x), e = el('div', `card ${q.kind}`), [f, ft] = DECK[q.deck] ?? [PLATE[q.kind], '#fff'], [g1, g2] = ELEMENT[x.attribute] ?? ['#fff', '#0000'], win = el('i', 'win'), name = el('b', 'name'), band = el('span', 'band'), seal = el('u', `gem elt ${q.sign}`);
   e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2};--ink:${INK[q.kind]};--plate:${PLATE[q.kind]};--fit:${nameSize(q.name, q.kind).toFixed(3)};--fits:${nameSize(q.name, q.kind, true).toFixed(3)};--say:${textSize(q.text, q.kind).toFixed(3)}`;
-  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', q.deck));
+  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', titleOf(q.deck)));
   if (rich(q.kind)) win.append(el('u', 'foil')); if (art.bg) win.style.backgroundImage = `url(${new URL(art.bg, document.baseURI)})`; const im = art.src && picture(art.src, x.slug ? 'hero' : art.bg ? 'emb' : 'art'), over = x.slug && rich(q.kind);
   if (im && x.slug) { const seat = () => { const [l, b, r, t] = figure(art.near, im.naturalWidth, im.naturalHeight, q.kind), [L, B, R, T] = over ? stage(q.kind) : place(q.kind).win.map((v, i) => v + (i < 2 ? -0.06 : 0.06)), w = R - L, h = T - B, p = (v) => `${(v * 100).toFixed(2)}%`; Object.assign(im.style, { left: p((l - L) / w), top: p((T - t) / h), width: p((r - l) / w), height: p((t - b) / h) }); }; if (im.complete && im.naturalWidth) seat(); else im.onload = seat; }
   const step = el('i', 'step'); if (over && im) step.append(im); if (im && !over) win.append(im); e.append(win, band, el('u', 'frame'), ...(im && over ? [step] : []), name, seal); // the great ones step out of their window

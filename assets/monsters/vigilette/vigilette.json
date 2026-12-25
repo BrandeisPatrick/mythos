@@ -12,22 +12,22 @@
   "range": "ranged",
   "model": "vigilette.glb",
   "art": "vigilette_art.png",
-  "tris": 27356,
+  "tris": 19068,
   "bones": 10,
   "size": [
     1.4,
     1.55,
-    1.7
+    1.46
   ],
   "min": [
     -0.7,
-    -0.57,
+    -0.56,
     0.34
   ],
   "max": [
     0.7,
     0.99,
-    2.04
+    1.79
   ],
   "clips": {
     "idle": {

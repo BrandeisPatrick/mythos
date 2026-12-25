@@ -5,31 +5,31 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from starship import *
 
+lines(1.6)
 m = Ship('tridorne', 'Tridorne, Battle Cruiser of the Dawn Yard', centre=(0, .2, 1.45), level=7, atk=2800, defense=2400, attribute='THUNDER',
          lore='The yard was asked for three warships and had steel for one. It built the one, and told it about the other two.')
 
-h = hull([(-1.45, .34, 1.28, .26, .32), (-.8, .50, 1.33, .36, .42), (.1, .60, 1.44, .40, .44), (.95, .54, 1.56, .34, .36), (1.55, .36, 1.68, .24, .24)], nose=.2, tail=.08, n=2.3, m=1.7, N=64, K=32, lip=.065)
+h = hull([(-1.45, .34, 1.28, .26, .32), (-.8, .50, 1.33, .36, .42), (.1, .60, 1.44, .40, .44), (.95, .54, 1.56, .34, .36), (1.55, .36, 1.68, .24, .24)], nose=.2, tail=.08, n=2.3, m=1.7, N=52, K=28, lip=.065)
 
 
 def deck(t):
     on = (t.x > 0) * 1.
-    hatch(t, t.y + .55, t.x - .38, .22, .15, on)
-    hatch(t, t.y - .02, t.x - .42, .24, .18, on, colour=ORANGE)
     vents(t, t.y - .50, t.x - .42, .14, 5, .042, on)
 
 
-m.put(h, art=livery(win=(-.72, 1.18, .165, .040, .084), frames=(-.76, -.32, .26, .72, 1.12), rails=(.29, .52), belt=.062, mark=(-.12, .42), extra=deck, coatfn=chevron(1.50, 1.4, (.12, .21), .04)))
-m.eye((0, -1.20, 1.36), .36, pitch=22, lid=18, low=24, mood=18, hood=.85)
+m.put(h, art=livery(win=(-.72, 1.18, .165, .040, .084), frames=(-.60, .30), belt=.062, spine=(-1.0, 1.1, .20, .26), mark=(-.12, .46), extra=deck, coatfn=chevron(1.50, 1.4, (.12, .21), .04)))
+m.eye((0, -1.20, 1.36), .36, pitch=22, lid=11, low=17, mood=16, stern=True, hood=.85)
 
 # the outer prongs
 X = 1.12
-pr = hull([(-2.45, .10, 1.10, .09, .10), (-1.7, .20, 1.12, .17, .19), (-.4, .29, 1.18, .24, .26), (.7, .30, 1.30, .25, .25), (1.45, .22, 1.44, .18, .18)], nose=.12, tail=.07, n=2.3, m=1.65, N=80, K=26, B=16, lip=.05)
+pr = hull([(-2.45, .10, 1.10, .09, .10), (-1.7, .20, 1.12, .17, .19), (-.4, .29, 1.18, .24, .26), (.7, .30, 1.30, .25, .25), (1.45, .22, 1.44, .18, .18)], nose=.12, tail=.07, n=2.3, m=1.65, N=54, K=20, B=10, lip=.05)
 
 
 def prong(t):
     on = (t.x > 0) * 1.
     x, y, see = flat(t, 'top')
-    number(t, x - np.sign(x) * X, y + .16, .27, '07', on=see)
+    roof(t, t.soft(rbox(t.z, t.y - .17, .34, .56, .06)) * on)
+    number(t, x - np.sign(x) * X, y + .16, .27, '07', PEARL_HI, on=see)
     # the rail of the gun, sunk in the spine, with lamps in it
     r = t.soft(.045 - np.abs(np.abs(t.wx) - X)) * on * t.soft(-.42 - t.y) * t.soft(t.y + 2.15)
     t.paint(t.ramp(t.y, [(-2.1, '#6a4a9c'), (-1.8, '#d8783a'), (-1.5, '#e6c078'), (-1.0, '#8a90a6'), (-.5, '#5a6078')]), r).raise_(-.010, r)
@@ -41,7 +41,7 @@ def prong(t):
 
 for q in (X, -X):
     g = pr.copy().move(q)
-    m.put(g, art=livery(win=(-1.35, 1.10, .125, .034, .074), frames=(-1.45, -.92, -.30, .20, .98), belt=.05, coatfn=chevron(1.34, 1.4, (.10,), .036), extra=prong))
+    m.put(g, art=livery(win=(-1.35, 1.10, .125, .034, .074), frames=(-.30,), belt=.05, coatfn=chevron(1.34, 1.4, (.10,), .036), extra=prong))
 
 # the yoke that joins them
 yk = wing([(.36, .42, 1.46), (.72, .48, 1.42), (1.12, .60, 1.30)], [(.55, .50), (.42, .42), (.46, .46)], [.26, .19, .20], tip=0, N=24, K=18)
@@ -59,7 +59,7 @@ def yoke(t):
 m.put(yk, mirror=True, art=yoke)
 m.engine((X, 1.52, 1.45), .25, .74, mirror=True)
 m.engine((0, 1.70, 1.70), .27, .70)
-m.engine((.60, .98, 1.46), .17, .62, mirror=True)
+m.engine((.60, .98, 1.46), .17, .56, mirror=True, nose=True)
 
 # two raked blades
 bl = wing([(1.20, .92, 1.46), (1.32, 1.12, 1.86), (1.38, 1.46, 2.26), (1.36, 1.92, 2.52)], [(.40, .40), (.26, .26), (.17, .17), (.08, .07)], [.12, .09, .07, .045], up=(1, 0, 0), tip=.12, N=36, K=14)
@@ -73,7 +73,7 @@ def blade(t):
 
 
 m.put(bl, mirror=True, art=blade)
-GUN = m.turret('gun', (0, .62, 1.91), 1.15)
+GUN = m.turret('gun', (0, .62, 1.90), 1.35)
 
 # effects
 P = (0, -3.05, 1.40)
@@ -91,8 +91,8 @@ m.bubble((1.95, 2.75, 1.45), (0, -.20, 1.52))
 m.stance({'ship': dict(rot=(-2, 0, 0))})
 m.idle(124, 3, .05, {31: {'gun': (0, 0, 24)}, 62: {'gun': (0, 0, 10)}, 93: {'gun': (0, 0, -26)}})
 m.fly('attack', 84, {
-    15: {'ship': dict(rot=(-9, 24, -24), loc=(.20, .46, .20)), 'gun': (0, 0, 24)},
-    27: {'ship': dict(rot=(4, -8, 4), loc=(0, .12, .08)), 'gun': (0, 0, 0)},
+    15: {'ship': dict(rot=(-9, 42, -28), loc=(.20, .46, .20)), 'gun': (0, 0, 24)},
+    27: {'ship': dict(rot=(4, -18, 6), loc=(0, .12, .08)), 'gun': (0, 0, 0)},
     35: {'ship': dict(rot=(4, 0, 0), loc=(0, .02, .04)), 'gun': (0, 0, 0)},
     42: {'ship': dict(rot=(-1, 0, 0), loc=(0, .24, .06)), 'gun': (0, 0, 0)},
     58: {'ship': dict(rot=(0, 2, 0), loc=(0, .20, .04)), 'gun': (0, 0, 0)},
