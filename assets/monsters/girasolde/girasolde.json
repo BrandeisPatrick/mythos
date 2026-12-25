@@ -1,6 +1,6 @@
 {
   "slug": "girasolde",
-  "name": "Girasolde, Watcher of the Long Day",
+  "name": "Girasolde, Cobra of the Long Day",
   "deck": "Garden",
   "role": "medium",
   "attribute": "LIGHT",
@@ -8,49 +8,49 @@
   "level": 5,
   "atk": 2200,
   "defense": 1700,
-  "accent": "#ffc42e",
+  "accent": "#ffb030",
   "range": "ranged",
   "reach": 6.0,
-  "lore": "She has stood at the edge of the field since the first morning and never once looked away from the sun. In the evening she turns round and looks for whoever put it out.",
+  "lore": "It follows the sun all day, and in the evening it gives the light back.",
   "model": "girasolde.glb",
   "art": "girasolde_art.png",
-  "tris": 36480,
-  "bones": 70,
+  "tris": 30212,
+  "bones": 67,
   "size": [
-    2.97,
-    2.15,
-    3.4
+    3.62,
+    2.8,
+    3.75
   ],
   "min": [
-    -1.42,
-    -1.03,
-    -0.0
+    -1.86,
+    -1.37,
+    -0.01
   ],
   "max": [
-    1.55,
-    1.12,
-    3.4
+    1.76,
+    1.43,
+    3.74
   ],
   "clips": {
     "idle": {
-      "seconds": 3.467,
+      "seconds": 3.6,
       "loop": true
     },
     "attack": {
-      "seconds": 2.4,
+      "seconds": 2.733,
       "loop": false,
-      "hit": 1.133
+      "hit": 1.2
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.4,
-        1.433
+        0.433,
+        1.7
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.6,
       "loop": false
     }
   },
