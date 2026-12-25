@@ -3,10 +3,10 @@
 Armoured infantry of a far future. They come through the dust, they do not hurry, and they do not go back. Grim, heroic, wholly our own.
 
 - **Building rule.** Real adults (`human.py`) in few, large, round shells: helmet, breast, belt, two shoulders, forearms, thighs, shins, boots, one pack, one tool. Every shell is one `pod()`: rounded rings along
-  an axis with rolled ends. Everything else is paint (`trooper.py`): panel cuts, rivets in pairs, numbers, stencils, hazard bars, vents, pockets, worn rims, dust.
+  an axis with rolled ends. Everything else is paint (`trooper.py`): panel cuts, rivets in pairs, numbers, stencils, hazard bars, vents, worn rims, dust. Marks gather at head, breast, shoulders, back and tool; thighs, upper arms and shins rest.
 - **Three materials.** `bone` = lacquered armour, `cloth` = undersuit, straps, capes (padded rings, woven, stitched hems), `metal` = weapons.
 - **Three colours.** Olive `#686a40` (the `#5d6b3f` of the brief, warmed because the game's light turns it green), bone white `#dcd3b8`, signal yellow `#f2b81f`. Undersuit in a middle tone `#8a846c`.
-  Worn rims in two clean tones: light olive `#adae77`, then bare metal `#cfc4a0`. Dust `#b0966a` climbs to the shins.
+  Worn rims in two clean tones: light olive `#adae77`, then bare metal `#cfc4a0`. Dust `#b0966a` climbs to the shins; brightness rises from the feet to the breast.
 - **Sign of the family.** The Low Star: a disc over an open chevron. Dark on the left breast and the belt buckle, bone white on the left shoulder of every member. The right shoulder is bone white and carries the number.
 - **Eyes.** One visor: a single low chevron, lit amber. No other shape is ever lit as an eye. Shield, window and cockpit repeat it.
 - **Writing.** Numbers are stencilled (own figures, cut through the middle); letters are six signs of nobody's alphabet.
@@ -23,3 +23,7 @@ Armoured infantry of a far future. They come through the dust, they do not hurry
 | vexillor | 09 | 6, medium, melee | officer | cape, sabre, comb, banner pole | new |
 | meteorn | 01 | 7, boss, melee | champion, falls in a capsule | giant shoulders, hammer, two drop engines | new |
 | bastigon | 88 | 8, boss, ranged | walking fortress | a round keep on two legs, one long gun | new |
+
+**Size of the work.** 24,000 to 36,000 triangles, 20 to 31 loose pieces, one pixel 3 to 4 mm (fortress 7 mm). `FINE` in `trooper.py` sets the corners of all shells at once.
+**Shared moves.** `wield()` puts a tool into the right hand, `clasp()` and `grip2()` keep the left hand on it in every frame, `kneel()` brings a knee to the ground, `puff()`, `shockring()`, `muzzle()`, `round_()` are all the light and dust there is.
+**The capsule** of the champion rests small and far away (so it does not eat his texture) and is brought to size by the keys of `summon`; its walls can serve as a model for the landing zone and the graveyard.
