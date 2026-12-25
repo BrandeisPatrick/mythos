@@ -60,7 +60,7 @@ const VERTEX_MAIN = `
   #ifdef PAINTED
     part = floor(color.b * 255. + .5); vWorn.xyz = color.rga;
   #endif
-  int made = int(part) / 16; float own = part - float(made) * 16.; vMade = MADE[made]; if (own > 7.5) vMade.yzw = vec3(0.); vGrip = GRIP[made]; vPart = vec2(float(made), mod(own, 8.) / 6.); // 8 and more: only the shine, no grain
+  int made = int(part) / 16; float own = part - float(made) * 16.; vMade = MADE[made]; if (own > 7.5) vMade.yzw = vec3(0., 1., .1); vGrip = GRIP[made]; vPart = vec2(float(made), mod(own, 8.) / 6.); // 8 and more: plain, the shine of the material without its relief and with a trace of its tone
 `;
 const FRAGMENT = `
   precision highp sampler2DArray;
@@ -82,7 +82,7 @@ const SAMPLE = `
     }
     #endif
   }
-  float tone = vMade.z > 0. ? (grain.b - .5) * 2. : 0., broad = vWorn.w;
+  float tone = (grain.b - .5) * (vMade.y > 0. ? 2. : .3), broad = vWorn.w;
   vec3 flatN = nonPerturbedNormal, r1 = cross(dFdy(-vViewPosition), normal), r2 = cross(normal, dFdx(-vViewPosition)); float det = dot(dFdx(-vViewPosition), r1);
   { vec2 dh = vec2(dot(slope, px), dot(slope, py)) * vMade.y * 5.; normal = normalize(abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2)); }
 `;

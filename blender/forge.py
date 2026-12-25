@@ -91,10 +91,11 @@ class Geo:
         """What the part is made of when the game draws it: the fine grain and the shine laid over the texture (game/surface.js).
         weave brocade leather scales hide hammered brushed bone stone lacquer skin hair bark veins crystal fur.
         plain=True keeps the shine and the light of that material and leaves its grain away: glaze, porcelain, jelly.
-        Without it the material decides: skin fine pores, cloth weave, bone lacquer, metal brushed, stone stone, hair strands, gem crystal."""
-        if name not in TILES:
-            raise ValueError(f'unknown tile {name!r}, use one of {" ".join(TILES)}')
-        s.grain = TILES.index(name) + 1 + (32 if plain else 0)
+        tile('plain') does that with the part's own material; every part with a .brush() has it unless it asks for something else.
+        Any other part without tile() goes by its material: skin fine pores, cloth weave, bone lacquer, metal brushed, stone, hair strands, gem crystal."""
+        if name not in (*TILES, 'plain'):
+            raise ValueError(f'unknown tile {name!r}, use plain or one of {" ".join(TILES)}')
+        s.grain = 31 if name == 'plain' else TILES.index(name) + 1 + (32 if plain else 0)
         return s
 
     def __add__(s, o):
@@ -1286,7 +1287,7 @@ class Monster:
             if g.art and not g.fx:
                 s._art[i + 1] = (g.art, own)
                 me.attributes.new('PID', 'FLOAT', 'POINT').data.foreach_set('value', np.full(len(g.v), i + 1, np.float32))
-            if not g.fx:  # tools/paint.mjs reads it: 0 nothing said, 1.. a tile, + 32 without its grain, 31 painted with the brush
+            if not g.fx:  # tools/paint.mjs reads it: 0 nothing said, 1.. a tile, + 32 without its grain, 31 plain (also: painted with the brush)
                 me.attributes.new('_TILE', 'FLOAT', 'POINT').data.foreach_set('value', np.full(len(g.v), (g.grain or (31 if g.art else 0)) / 64, np.float32))
             mt = _material(g.mat)
             if not g.fx and not g.mat.startswith('glow'):

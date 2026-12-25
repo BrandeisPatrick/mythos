@@ -28,10 +28,11 @@ function guess(kind, { h, s, v, size }, deck) {
   if (kind === 'bone') return pale ? 'bone' : gold ? 'lacquer' : brown ? (deck === 'Dino' ? 'bone' : 'leather') : deck === 'Dragon' && size > 0.05 ? 'scales' : MADE_THINGS.includes(deck) ? 'brushed' : 'lacquer';
   return HIDE[deck] ?? 'skin';
 }
-// Models whose design is painted into the texture (blender/brush.py) bring their own scales, feathers and brocade: they get the quiet grain of the bare material, nothing that would fight with it.
+// Models whose design is painted into the texture (blender/brush.py) bring their own scales, feathers and brocade: every part made with .brush() is plain, it keeps the shine of its material and gets no grain that would fight with the painting.
 const QUIET = { skin: 'skin', cloth: 'weave', bone: 'lacquer', metal: 'brushed', stone: 'stone', gem: 'crystal', hair: 'hair', face: 'skin' }, SCRIPTS = path.resolve(import.meta.dirname, '../blender/monsters');
-const brushed = (slug) => { const f = path.join(SCRIPTS, `${slug}.py`), t = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; return /\.brush\(|^\s*(from|import) .*\b(brush|decks)\b/m.test(t); };
-// A part can also say it itself: part.tile('lacquer') in its script (blender/forge.py); that goes before everything else.
+const brushed = (slug) => { const f = path.join(SCRIPTS, `${slug}.py`), t = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; return /\.brush\(|\bdecks\b/.test(t); };
+// A part can also say it itself in its script: part.tile('lacquer'), part.tile('lacquer', plain=True) or part.tile('plain') (blender/forge.py); that goes before everything else.
+// In made.json the same words: "lacquer", "lacquer plain", "plain".
 // Where a look at the figure knows better: [kind, test, what it is made of]; the first that fits counts.
 const dark = (c) => c.v < 0.3, any = () => true;
 const TABLE = JSON.parse(fs.existsSync(path.join(import.meta.dirname, 'made.json')) ? fs.readFileSync(path.join(import.meta.dirname, 'made.json')) : '{}');
@@ -89,7 +90,7 @@ export async function paint(slug, light = false) {
   }
   const P = new Float32Array(count * 3), lists = []; for (const x of body) { P.set(x.P, x.at * 3); lists.push(Uint32Array.from(x.p.getIndices().getArray(), (i) => i + x.at)); }
   const I = new Uint32Array(lists.reduce((a, l) => a + l.length, 0)); { let o = 0; for (const l of lists) { I.set(l, o); o += l.length; } }
-  const quiet = brushed(slug), said = body.some((x) => x.p.getAttribute('_TILE')), keep = !said && body.some((x) => x.def.extras?.paint === 2); // 2: the parts had said what they are; that is only known when the file comes fresh from tools/web.mjs
+  const quiet = brushed(slug) || body.some((x) => { const w = x.p.getAttribute('_TILE'); return w && w.getMax([])[0] > 0; }), said = body.some((x) => x.p.getAttribute('_TILE')), keep = !said && body.some((x) => x.def.extras?.paint === 2); // 2: the parts had said what they are; that is only known when the file comes fresh from tools/web.mjs
   if (keep) return console.log(slug.padEnd(12), 'its parts have chosen their tiles: to change them, make it again with tools/web.mjs');
   const ready = !light && body.every((x) => x.def.extras?.paint), ray = ready ? null : tree(P, I), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < P.length; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); }
   const tall = hi[1] - lo[1], size = Math.max(...hi.map((x, q) => x - lo[q])), wide = Math.min(tall, size) * 0.3, close = Math.min(tall, size) * 0.035, off = size * 0.0006, stats = {};
@@ -121,8 +122,8 @@ export async function paint(slug, light = false) {
     for (let i = 0; i < N; i++) { const k = find(id[i]); let o = parts.get(k); if (!o) parts.set(k, o = { at: i, n: 0, c: [0, 0, 0], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }); const w = area[id[i]] + 1e-12; for (let r = 0; r < 3; r++) { o.lo[r] = Math.min(o.lo[r], x.P[i * 3 + r]); o.hi[r] = Math.max(o.hi[r], x.P[i * 3 + r]); } if (img && uv) { uv.getElement(i, v); const { width: a, height: b } = img.info, e = (Math.min(b - 1, Math.max(0, Math.round(v[1] * b - 0.5))) * a + Math.min(a - 1, Math.max(0, Math.round(v[0] * a - 0.5)))) * 3; for (let r = 0; r < 3; r++) o.c[r] += img.data[e + r] / 255 * w; } o.n += w; }
     for (const [k, o] of parts) {
       const c = o.c.map((y) => y / o.n), a = Math.max(...c), b = Math.min(...c), d = a - b; let h = d < 1e-6 ? 0 : a === c[0] ? ((c[1] - c[2]) / d + 6) % 6 : a === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; const e = o.hi.map((y, r) => y - o.lo[r]);
-      const told = wish ? Math.round(wish.getElement(o.at, v)[0] * 64) : 0, what = told % 32 > 0 && told % 32 <= 16 ? LAYERS[told % 32 - 1] : quiet || told === 31 ? QUIET[x.kind] ?? 'lacquer' : madeOf(slug, x.kind, { h: h * 60, s: a ? d / a : 0, v: a, size: Math.max(...e) / size }, info.deck); if (!LAYERS.includes(what)) throw new Error(`${slug}: ${what}?`); const seed = Math.abs(Math.sin(o.lo[0] * 91.7 + o.lo[1] * 47.3 + o.lo[2] * 63.1 + k * 0.37) * 43758.5) % 1;
-      o.code = LAYERS.indexOf(what) * 16 + (told > 32 ? 8 : 0) + (Math.max(...e) > size * 0.3 ? 3 : Math.floor(seed * 7)); stats[`${x.kind}:${what}`] = (stats[`${x.kind}:${what}`] ?? 0) + o.n;
+      const told = wish ? Math.round(wish.getElement(o.at, v)[0] * 64) : 0, own = QUIET[x.kind] ?? 'lacquer', word = told === 31 || quiet && !wish ? 'plain' : told ? LAYERS[told % 32 - 1] + (told > 32 ? ' plain' : '') : quiet ? own : madeOf(slug, x.kind, { h: h * 60, s: a ? d / a : 0, v: a, size: Math.max(...e) / size }, info.deck), plain = word.endsWith('plain'), what = word === 'plain' ? own : word.split(' ')[0]; if (!LAYERS.includes(what)) throw new Error(`${slug}: ${what}?`); const seed = Math.abs(Math.sin(o.lo[0] * 91.7 + o.lo[1] * 47.3 + o.lo[2] * 63.1 + k * 0.37) * 43758.5) % 1;
+      o.code = LAYERS.indexOf(what) * 16 + (plain ? 8 : 0) + (Math.max(...e) > size * 0.3 ? 3 : Math.floor(seed * 7)); const name = `${x.kind}:${what}${plain ? ' plain' : ''}`; stats[name] = (stats[name] ?? 0) + o.n;
     }
     x.out = new Uint8Array(N * 4); const old = ready && x.p.getAttribute('COLOR_0'), fine = (y, k) => Math.min(255, Math.round(Math.max(0, Math.min(1, y)) * 255 / k) * k); // few steps: they pack well and nobody sees them
     for (let i = 0; i < N; i++) { const w = id[i]; if (ready) { old.getElement(i, v); for (let q = 0; q < 4; q++) x.out[i * 4 + q] = Math.round(v[q] * 255); x.out[i * 4 + 2] = parts.get(find(w)).code; continue; } x.out[i * 4] = fine(open[w], 5); x.out[i * 4 + 1] = fine(0.5 + 0.5 * Math.tanh(bend[w] * size * 0.011), 5); x.out[i * 4 + 2] = parts.get(find(w)).code; x.out[i * 4 + 3] = fine(near[w], 5); }

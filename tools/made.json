@@ -8,7 +8,7 @@
 "mortiva": [["metal", "green big", "hair"], ["metal", "green", "brushed"], ["skin", "any", "brocade"], ["bone", "white", "bone"], ["bone", "green", "brocade"], ["bone", "any", "lacquer"], ["cloth", "any", "weave"]],
 "vectorion": [["skin", "any", "leather"], ["bone", "any", "brushed"], ["cloth", "any", "weave"]],
 "sylvagrand": [["bone", "any", "bark"], ["skin", "any", "bark"], ["cloth", "any", "veins"]],
-"shenlao": [["skin", "white", "skin"]],
+"shenlao": [["skin", "any", "skin plain"]],
 "oriflam": [["cloth", "any", "brocade"]],
 "astrowl": [["bone", "small", "lacquer"], ["bone", "any", "hair"]],
 "morelin": [["skin", "brown", "bark"]],
@@ -40,7 +40,7 @@
 "hollowmere": [["bone", "green", "brushed"]],
 "ossuard": [["bone", "green", "brushed"]],
 "necrolance": [["bone", "green", "brushed"], ["bone", "dark", "brushed"]],
-"domelet": [["gem", "big", "lacquer"]],
+"domelet": [["skin", "any", "skin"], ["gem", "big", "lacquer"]],
 "inkit": [["skin", "any", "fur"]],
 "tanukage": [["skin", "any", "fur"], ["bone", "big", "leather"]],
 "kagerune": [["skin", "any", "fur"]],
@@ -63,5 +63,7 @@
 "violynx": [["bone", "any", "lacquer"], ["skin", "any", "leather"]],
 "amplifex": [["skin", "any", "leather"]],
 "cabinox": [["bone", "any", "lacquer"]],
-"rattlejack": [["skin", "any", "leather"]]
+"rattlejack": [["skin", "any", "leather"]],
+"embrath": [["skin", "any", "skin plain"], ["bone", "any", "lacquer"], ["cloth", "any", "veins"]],
+"dravenna": [["bone", "any", "lacquer"]]
 }
