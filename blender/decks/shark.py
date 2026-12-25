@@ -453,7 +453,7 @@ class Shark(Monster):
         return c, f
 
     # ---------------------------------------------------------------- fins
-    def fin(s, name, le, te, thick=.05, paint=None, bones=None, flare=2.2, mirror=False, chord=11, res=5, spread=None, both_ends=False, hold=.22, mat='skin', dome=0., rigid_root=None):
+    def fin(s, name, le, te, thick=.05, paint=None, bones=None, flare=2.2, mirror=False, chord=11, res=5, spread=None, both_ends=False, hold=.22, mat='skin', dome=0., rigid_root=None, even=False):
         """A fin between its front edge and its back edge (points from the root to the tip; both_ends: from tip to tip, thick in the middle).
         It is moulded like a wing: round in front, thin behind, wider where it grows out of the body. bones: its own bones, root to tip."""
         a, b = spline(le, res), spline(te, res)
@@ -530,8 +530,14 @@ class Shark(Monster):
                 else:
                     q = O[:, 1] * len(bones) - .5
                     w = np.stack([np.clip(1 - np.abs(q - i), 0, 1) for i in range(len(bones))], 1)
-                    w[:, 0] = np.where(q < 0, 1, w[:, 0])
-                    w[:, -1] = np.where(q > len(bones) - 1, 1, w[:, -1])
+                    if even:            # three bones share every point: a long blade bends in one arc, without a wave at each joint
+                        x = [np.abs(q - i) for i in range(-2, len(bones) + 2)]
+                        x = np.stack([np.where(k < .5, .75 - k * k, np.where(k < 1.5, .5 * (1.5 - k) ** 2, 0)) for k in x], 1)
+                        w = x[:, 2:-2].copy()
+                        w[:, 0] += x[:, :2].sum(1)
+                        w[:, -1] += x[:, -2:].sum(1)
+                    w[:, 0] = np.where((q < 0) & (not even), 1, w[:, 0])
+                    w[:, -1] = np.where((q > len(bones) - 1) & (not even), 1, w[:, -1])
                     w *= own_[:, None]
             W = np.column_stack([W * (1 - w.sum(1))[:, None], w])
             names = names + list(bones)
