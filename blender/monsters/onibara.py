@@ -1066,14 +1066,43 @@ SP = V(-.68, -.02, 0)
 fxb('fx_stamp', SP + (0, 0, .05))
 for R, w, x in ((.78, .24, .95), (1.12, .07, .8)):
     m.add(ribbon(SP + (0, 0, .05) + d * R, d * w, ['#8a80e0', '#c9c4ff', '#ffffff'], [0, .5 * x, x], closed=True), 'fx_stamp')
-dust = []
+def wisp(r, span, h, lean, seed, al):
+    """A thin torn sheet of dust that stands on the ground in an arc about the origin and curls outwards; clear at every edge."""
+    nu, nv = 16, 7
+    u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij')
+    q = span * (u - .5)
+    w = h * np.sin(np.pi * np.clip(u * .9 + .05, 0, 1)) ** .8 * (1 + .22 * np.sin(7 * u + seed))
+    R = r + lean * w * v ** 1.6 + .05 * np.sin(5 * u + 2 * seed)
+    P = np.stack([R * np.cos(q), R * np.sin(q), w * (v + .10 * np.sin(np.pi * v)) - .10], -1).reshape(-1, 3)
+    comb = .5 + .5 * np.sin(u * 23 + 5 * v + 2.4 * np.sin(4 * v + seed))
+    A = np.sin(np.pi * np.clip(.10 + .90 * v, 0, 1)) ** .9 * np.sin(np.pi * u) ** .7 * (1 - (1 - comb) * np.clip(v * 1.25, 0, 1) ** 1.3) * al
+    g = Geo(P, [(a_ * nv + b_, a_ * nv + nv + b_, a_ * nv + nv + 1 + b_, a_ * nv + 1 + b_) for a_ in range(nu - 1) for b_ in range(nv - 1)], sharp=180)
+    g.col[:, :3], g.col[:, 3], g.mat = mix('#9a90dc', '#faf8ff', np.clip(.25 + .8 * v, 0, 1).ravel()), np.clip(A, 0, 1).ravel(), 'fx'
+    return g
+
+
+dust = []                                               # each two sheets, one behind the other
 for i in range(6):
     a_ = 2 * math.pi * i / 6 + .3
     n = fxb(f'fx_dust{i}', SP + (0, 0, .16))
-    R = (.30, .24, .27)[i % 3]
-    gs = [ball((R * .8, R * .8, R * .66), 12, 7).move(0, 0, R * .1)] + [ball(R * (.55, .42, .50, .38)[k], 8, 5).move(R * .62 * math.cos(1.57 * k + i), R * .62 * math.sin(1.57 * k + i), R * (.0, .22, .05, .30)[k]) for k in range(4)]
-    put(n, finish_(merge(gs).move(*(SP + (0, 0, .16))), 'cloth', '#7468c8', '#f2eeff', a=-.8, b=.85))
-    dust.append((n, V(math.cos(a_), math.sin(a_), .22)))
+    for r, span, h, lean, al in ((.44, 2.5, .50, .85, .92), (.26, 2.1, .36, .55, .80)):
+        m.add(wisp(r, span, h * (1, .82, .92)[i % 3], lean, i * 1.7 + r * 9, al).move(-.30, 0, 0).rot(0, 0, math.degrees(a_)).move(*(SP + (0, 0, .16))), n)
+    dust.append((n, V(math.cos(a_), math.sin(a_), 0), a_))
+fxb('fx_dustring', SP + (0, 0, .035))                    # and a torn ring that runs out over the ground
+q = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+for R, w, sd, al in ((.92, .46, 0, .80), (.62, .30, 2, .55)):
+    k = .5 + .5 * np.sin(9 * q + sd) * np.sin(5 * q + 1.3 * sd + .6)
+    d_ = np.stack([np.cos(q), np.sin(q), 0 * q], 1)
+    m.add(ribbon(SP + (0, 0, .035 + .01 * sd) + d_ * (R - w * (.6 + .4 * k))[:, None], d_ * (w * (.75 + .5 * k))[:, None], ['#8f86d8', '#cfc9f4', '#fbf9ff', '#cfc9f4'],
+                 [0 * q, al * (.35 + .5 * k), al * (.45 + .55 * k), 0 * q], (0, .45, .78, 1), closed=True), 'fx_dustring')
+
+
+def ground_ring(keys, f0, k, at=None, slim=1.0):
+    at = SP if at is None else at
+    for df, sc in ((0, 0), (2, .75), (5, 1.25), (9, 1.62), (12, 1.8), (13, 0)):
+        keys[f0 + df]['fx_dustring'] = dict(scale=HIDDEN if not sc else (sc * k, 1, sc * k * slim), loc=tuple(at - SP), rot=(0, 0, 5 * df))
+
+
 # the charms burn away: a tongue of fire on each
 burn = []
 for j, u in enumerate((0, 90, 180, 270)):
@@ -1255,9 +1284,10 @@ for i, n in enumerate(ash):
         keys[f][n] = dict(scale=k, loc=tuple(p - m.bones[n][0]), rot=(40 * (f - s) / 3, 0, 30 * (f - s)))
 for f, k in ((17, HIDDEN), (19, .75), (22, 1.45), (25, 1.75), (27, HIDDEN)):
     keys[f]['fx_stamp'] = dict(scale=(k, 1, k) if k > .01 else HIDDEN)
-for i, (n, d_) in enumerate(dust):
-    for f, k, sc in ((17, .3, HIDDEN), (19, .75, 1), (22, 1.15, 1.15), (26, 1.5, .8), (30, 1.7, HIDDEN)):
-        keys[f][n] = dict(loc=tuple(d_ * k), scale=sc, rot=(0, 0, (f - 17) * (6 if i % 2 else -6)))
+ground_ring(keys, 17, 1.0)
+for i, (n, d_, _) in enumerate(dust):
+    for f, k, sc, h in ((17, .15, 0, 1), (19, .42, 1, 1.15), (22, .78, 1.25, 1), (26, 1.12, 1.5, .55), (29, 1.30, 1.6, .16), (30, 1.34, 0, 1)):
+        keys[f][n] = dict(loc=tuple(d_ * k), scale=(sc, sc * h, sc) if sc else HIDDEN, rot=(0, 0, (f - 17) * (2.2 if i % 2 else -2.2)))
 for f, k in ((40, HIDDEN), (42, .8), (45, 1.35), (49, 1.75), (52, 1.9), (54, HIDDEN)):
     keys[f]['fx_shock'] = dict(scale=(k, 1, k) if k > .01 else HIDDEN)
 for r_, n in enumerate(fire):
@@ -1298,10 +1328,12 @@ for q, s in (('L', 1), ('R', -1)):                      # zigzag: the inner leav
         keys[f][f'sb.{q}'] = dict(rot=(0, 0, -s * b_))
 for f, k in ((28, HIDDEN), (30, .7), (33, 1.25), (36, 1.55), (38, HIDDEN)):
     keys[f]['fx_wave'] = dict(scale=k)
-for i, (n, d_) in enumerate(dust):                      # dust where the frame hits the ground
+ground_ring(keys, 9, 1.55, V(0, SY - .05, 0), .42)
+for i, (n, _, a_) in enumerate(dust):                   # dust where the frame hits the ground
     x = (i - 2.5) * .62
-    for f, k, sc in ((9, 0, HIDDEN), (11, .5, .8), (14, 1, .9), (18, 1.4, .5), (21, 1.5, HIDDEN)):
-        keys[f][n] = dict(loc=tuple(V(x * (1 + .2 * k), SY - .25 - .35 * k, .12 + .10 * k) - m.bones[n][0]), scale=sc, rot=(0, 0, 8 * (f - 9)))
+    turn = -90 + 16 * (i - 2.5) - math.degrees(a_)      # every sheet curls away from the screen, towards the rival
+    for f, k, sc, h in ((9, 0, 0, 1), (11, .5, .9, 1), (14, 1, 1.15, .95), (18, 1.4, 1.35, .45), (20, 1.5, 1.4, .15), (21, 1.5, 0, 1)):
+        keys[f][n] = dict(loc=tuple(V(x * (1 + .2 * k), SY - .10 - .35 * k, .16) - m.bones[n][0]), scale=(sc, sc * h, sc) if sc else HIDDEN, rot=(0, 0, turn))
 park(keys, L, lambda f: (0, 0, 1.6))
 m.clip('defend', L, keys, guard=(16, 48))
 rest = keys_of(idle, range(0, IDLE + 1, 2), ST)
@@ -1323,9 +1355,10 @@ smn = bake(solve, controls(STANCE, K, L, lambda f, c: c), L, chains, False, caps
 keys = keys_of(smn, range(0, L + 1), ST)
 for f, k in ((35, HIDDEN), (37, .9), (40, 1.7), (44, 2.2), (46, HIDDEN)):
     keys[f]['fx_stamp'] = dict(scale=(k, 1, k) if k > .01 else HIDDEN)
-for i, (n, d_) in enumerate(dust):
-    for f, k, sc in ((35, .3, HIDDEN), (37, .8, 1), (40, 1.25, 1.15), (44, 1.6, .8), (48, 1.8, HIDDEN)):
-        keys[f][n] = dict(loc=tuple(d_ * k), scale=sc, rot=(0, 0, (f - 35) * (6 if i % 2 else -6)))
+ground_ring(keys, 35, 1.15)
+for i, (n, d_, _) in enumerate(dust):
+    for f, k, sc, h in ((35, .15, 0, 1), (37, .45, 1, 1.15), (40, .85, 1.25, 1), (44, 1.25, 1.5, .55), (47, 1.42, 1.6, .16), (48, 1.46, 0, 1)):
+        keys[f][n] = dict(loc=tuple(d_ * k), scale=(sc, sc * h, sc) if sc else HIDDEN, rot=(0, 0, (f - 35) * (2.2 if i % 2 else -2.2)))
 for r_, (n, w0, h0) in enumerate(((fire[0], 1.62, 1.15), (fire[1], 1.75, .62))):       # two rings of petals, wide enough to stand round him
     s, e = 36 + r_, 50 + r_
     for f in range(s, e + 7):
