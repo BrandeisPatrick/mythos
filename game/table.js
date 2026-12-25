@@ -59,7 +59,7 @@ const COUNT = { Magician: 'runes', Myth: 'seals' }; // decks that gather somethi
 const face = (c, p) => (c.type === 'spell' ? spellFace(c.kind, p) : monsterCard(d.cards[c.slug]));
 const mine = () => d.player === ME && !busy && d.winner === null;
 
-function life(p, now = d.side[p].life) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.setProperty('--v', Math.min(1, now / RULES.life)); world.toll(s(p), now, RULES.life, fast); }
+function life(p, now = d.side[p].life, still = fast) { $('life' + s(p)).textContent = now; $('bar' + s(p)).style.setProperty('--v', Math.min(1, now / RULES.life)); world.toll(s(p), now, RULES.life, still); }
 // Name plate, picture of the deck's boss, and how many cards lie where.
 function sign(p) {
   const q = d.side[p], f = $('face' + s(p)), boss = decks[names[p]]?.at(-1), deck = names[p];
@@ -75,7 +75,7 @@ function stands(p, z) {
 const fallen = (p) => { const g = d.side[p].grave, n = ahead.reduce((q, x) => q + ((x.to ?? x.p) !== p ? 0 : x.e === 'snare' || x.e === 'drop' || (x.e === 'destroy' && x.why !== 'return') || x.card === true ? 1 : x.e === 'gale' ? x.n : 0), 0); return n ? g.slice(0, -n) : g; }; // whoever still has to fall does not lie in the graveyard yet
 const seenSide = (p) => ({ ...d.side[p], ready: p === ME && fusions().length > 0, ground: ahead.some((x) => x.e === 'land' && x.kind === 'field' && x.p === p) ? null : ahead.some((x) => x.ground && x.p === p) ? { type: 'spell', kind: 'field' } : d.side[p].ground, grave: fallen(p), field: d.side[p].field.map((m, z) => stands(p, z)), back: d.side[p].back.map((c, z) => c ?? (ahead.some((x) => x.p === p && (x.e === 'snare' ? x.z : x.e === 'spell' ? x.from : -1) === z) ? { type: 'spell' } : null)) });
 function draw() {
-  for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p);
+  for (const p of [0, 1]) if (!ahead.some((x) => x.e === 'life' && x.p === p)) life(p, undefined, true); // without a blow the marks are simply there
   $('who1').textContent = names[1 - ME]; $('who0').textContent = names[ME]; $('top').setAttribute('aria-label', pal ? 'Friend' : 'Rival'); $('low').setAttribute('aria-label', 'You');
   sign(0); sign(1); $('turn').textContent = d.turn; $('turn').setAttribute('aria-label', `Turn ${d.turn}`); for (const li of document.querySelectorAll('#phase li')) li.classList.toggle('now', li.dataset.phase === (d.winner === null ? d.phase : 'end'));
   row(0); row(1); hand();

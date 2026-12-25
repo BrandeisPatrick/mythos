@@ -405,7 +405,7 @@ export function createWorld(canvas) {
   function stain(p, color, lit = false) { // lit: the spell of the ground is at work, the whole side shines
     const key = `${color} ${lit}`; if (!color || stain[p] === key) return; stain[p] = key; tint_[p] = color; const u = sides[p].material.uniforms; u.c.value.set({ '#15171c': '#9fb6d2', '#2f2d66': '#7f7ce6' }[color] ?? color).lerp(new THREE.Color('#fff'), lit ? 0.25 : 0.08); base_[p] = lit ? 0.75 : 0.34; glow_(p); }
   // The table takes sides: the light leaves the half of whoever loses, and every thousand lost runs a star of fine cracks through the glaze, from where the
-  // blow fell. Healing closes the youngest.
+  // blow fell. Healing closes the youngest. They are drawn before the shadows (dark, 0.012, order 1), which would hide them otherwise.
   const base_ = [0.34, 0.34], share = [1, 1], count_ = [0, 0]; let wound = null;
   function glow_(p) { const u = sides[p].material.uniforms, a = u.a.value, b = base_[p] * (0.4 + 0.6 * Math.min(1, share[p]) + 0.4 * (1 - Math.min(1, share[1 - p]))); tween(calm ? 0.01 : 0.8, (x) => { u.a.value = lerp(a, b, x); }); }
   const rifts = [0, 1].map((p) => {
@@ -419,7 +419,7 @@ export function createWorld(canvas) {
           float w = .012 + .032 * m, line = 1. - smoothstep(w * .45, w, md), halo = (1. - smoothstep(0., .16, md)) * hot * .45; gl_FragColor = vec4(mix(c * .8, c * 2.6 + .4, hot), clamp(line * (.42 + .3 * m + .5 * hot) + halo, 0., 1.) * smoothstep(0., .12, m));
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
-        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 1; o.visible = false; scene.add(o); return o;
+        }` })); o.position.set(0, 0.009, (p ? -1 : 1) * 5); o.renderOrder = 0.5; o.visible = false; scene.add(o); return o;
   });
   function toll(p, life, full, still = false) {
     share[p] = Math.max(0, life) / full; glow_(p); glow_(1 - p); const o = rifts[p], l = o.material.uniforms.s.value, n = clamp(Math.ceil((full - life) / 1000 - 0.001), 0, 7), odd = (i) => { const x = Math.sin(i * 12.9898 + p * 78.233 + 1) * 43758.5453; return x - Math.floor(x); }, w = wound; wound = null;
