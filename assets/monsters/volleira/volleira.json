@@ -13,26 +13,26 @@
   "lore": "She leaves the floor before the ball is thrown, and those who watch forget to count how long she stays. What falls out of the light above her has scorched the ground of every court she ever led a team across.",
   "model": "volleira.glb",
   "art": "volleira_art.png",
-  "tris": 108302,
-  "bones": 89,
+  "tris": 119161,
+  "bones": 81,
   "size": [
-    0.88,
-    0.87,
-    2.14
+    1.52,
+    0.91,
+    2.34
   ],
   "min": [
-    -0.45,
-    -0.38,
-    -0.05
+    -1.13,
+    -0.48,
+    -0.0
   ],
   "max": [
-    0.44,
-    0.49,
-    2.09
+    0.4,
+    0.43,
+    2.34
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 2.8,
       "loop": true
     },
     "attack": {
@@ -49,9 +49,12 @@
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.1,
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['racket']: it will be visible all the time",
+    "fx part on bone ['racket']: it will be visible all the time"
+  ]
 }
