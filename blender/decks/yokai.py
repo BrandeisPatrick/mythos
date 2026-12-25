@@ -24,7 +24,7 @@ hexmix = lambda a, b, k: '#%02x%02x%02x' % tuple(int(round(255 * float(x))) for 
 
 class Yokai(Monster):
     def __init__(s, slug, name, **info):
-        super().__init__(slug, name, deck='Shadow', **info)
+        super().__init__(slug, name, **{'deck': 'Shadow', **info})
         s.bone('root', (0, 0, 0), (0, 0, .25))
 
     def add(s, geo, *a, **kw):
