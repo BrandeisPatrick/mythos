@@ -509,7 +509,7 @@ function tally(e) {
 }
 // The number stands where the blow landed, the larger the more it was, and rises.
 function blowSign([x, y], n, c) {
-  if (world.mode === 'board') return; const h = $('harm'), b = el('b', '', `−${n}`); h.style.cssText = `--x:${Math.max(innerWidth * 0.2, Math.min(innerWidth * 0.8, x)).toFixed()}px;--y:${Math.max(innerHeight * 0.26, Math.min(innerHeight * 0.72, y)).toFixed()}px;--k:${n < 1000 ? 1 : n < 2000 ? 1.3 : 1.65};--c:${c}`; h.replaceChildren(b); setTimeout(() => b.remove(), 1000 / set.speed);
+  if (world.mode === 'board') return; const h = $('harm'), b = el('b', '', `−${n}`), edge = innerWidth < innerHeight ? 0.36 : 0.2; h.style.cssText = `--x:${Math.max(innerWidth * edge, Math.min(innerWidth * (1 - edge), x)).toFixed()}px;--y:${Math.max(innerHeight * 0.26, Math.min(innerHeight * 0.72, y)).toFixed()}px;--k:${n < 1000 ? 1 : n < 2000 ? 1.3 : 1.65};--c:${c}`; h.replaceChildren(b); setTimeout(() => b.remove(), 1000 / set.speed);
 }
 async function arrive(e, close) {
   if (fast) return;
