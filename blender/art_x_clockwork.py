@@ -1,6 +1,6 @@
 """Clockwork renewed: the pictures of the deck with its present timepieces, and the evening that falls over the First Bell.
-way_clockwork (Clepsamir, the hourglass) shows a current monster and stays in art_renewed.py."""
-The tracked pendulux.glb is an old one: build it first (blender/monsters/pendulux.py), or an old figure stands in field_clockwork.
+way_clockwork (Clepsamir, the hourglass) shows a current monster and stays in art_renewed.py.
+The tracked pendulux.glb is an old one: build it first (blender/monsters/pendulux.py), or an old figure stands in field_clockwork."""
 import math
 
 import art_renewed  # noqa: F401  (loaded first, so that the pictures below win)
