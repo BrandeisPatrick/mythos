@@ -8,7 +8,7 @@ from human import *
 from human import Form, _helm_shape
 
 m = Human('parryx', 'Parryx, Versus Champion', H=1.95, build='m', deck='Arcade', role='small', attribute='LIGHT', type='Warrior', level=4,
-          atk=1900, defense=900, accent='#35d0f2', range='melee', reach=2.3,
+          atk=1900, defense=900, accent='#35d0f2', range='melee', reach=1.9,
           lore='He has won every round that was ever begun against him, and he bows before each one. '
                'The third blow is said to be the brightest; those who could describe it were looking the other way.')
 m.budget = 120000
@@ -70,11 +70,11 @@ def on_form(xs, zs, off):
 for q, n in SIDES:                                                       # one bar of light: its lower edge level, the upper one falling to the middle
     c = m.on_face(q * .20, -.15)
     m.bone('eye' + n, c, c + UP * .12 * U, 'head')
-    x = np.linspace(0, 8.3, 26)
-    w = .011 + .046 * np.clip((x - 1.2) / 5.4, 0, 1) ** 1.25 * (1 - smoothstep(x, 6.3, 8.3)) - .006 * smoothstep(x, 6.8, 8.3)
+    x = np.concatenate([np.linspace(0, 6.6, 19), np.linspace(6.8, 7.8, 7)])
+    w = .007 + .050 * np.clip((x - 1.5) / 5.1, 0, 1) * (1 - smoothstep(x, 6.5, 7.8) * .96)
     for k_, c_, o_, lift in ((1.0, '#e0a81c', 1.0, .034), (.74, YEL, .8, .044), (.36, '#fffbe0', .5, .052)):
-        i = slice(None) if k_ > .9 else slice(0, 25) if k_ > .5 else slice(9, 22)
-        P, N = on_form(q * x[i], 148.9 + w[i] * 22.16, lift)
+        i = slice(None) if k_ > .9 else slice(0, 25) if k_ > .5 else slice(8, 22)
+        P, N = on_form(q * x[i], 148.7 + .13 * x[i] + w[i] * 22.16, lift)
         m.add(sweep(P, N, U * np.maximum(w[i] * k_, .004), U * .007, 0, 10).paint(c_).use(GY if k_ > .5 else 'glow:#ffffff'), 'eye' + n)
 for n in ('mouth', 'shout'):
     m.bone(n, m.on_face(0, -.3), m.on_face(0, -.3) + UP * .08 * U, 'head')
@@ -157,7 +157,7 @@ m.draw([(1.4, 125.4), (5, 126.6), (9.0, 125.6)], off=.056, r=.008, col=NAVY, mir
 opening = lambda c: c.ax - 6.2 - .05 * np.maximum(c.z - 104, 0) - .010 * np.maximum(c.z - 124, 0) ** 2 + 60 * (c.y > 0)
 jack = lambda k0, k1: (lambda c: ramp([(0, C0), (.45, C1), (1, C2)], (c.z - k0) / (k1 - k0)))
 m.shell(lambda c: lo(136.8 - c.z, c.z - 97.5, opening(c), c.trunk + 2.2), .104, jack(96, 136), None, mat='cloth', relax=14)
-m.shell(lambda c: lo(132.5 - c.z, c.z - 97.0, opening(c) + .5, 4.4 - opening(c) + .06 * (c.z - 104), c.trunk + 2.2), .126, lambda c: ramp([(0, NAVY), (1, SLATE)], (c.z - 98) / 36), WHITE, mat='cloth', trim_r=.012, trim_mat='bone', relax=8)     # lapels
+m.shell(lambda c: lo(132.5 - c.z, c.z - 97.0, opening(c) + 1.3, 4.4 - opening(c) + .06 * (c.z - 104), c.trunk + 2.2), .126, lambda c: ramp([(0, NAVY), (1, SLATE)], (c.z - 98) / 36), WHITE, mat='cloth', trim_r=.018, trim_mat='bone', relax=3)     # lapels
 m.seam(lambda c: c.ax - 12.2 - .06 * (c.z - 110), lambda c: lo(c.y - 3, c.trunk + 1, 131 - c.z, c.z - 100), .100, C0, .012, 'cloth')
 m.shell(lambda c: lo((.93 - c.up) * 29, c.arm + 2.0), .066, lambda c: ramp([(0, C2), (1, C0)], c.up), None, mat='cloth', relax=6,
         lift=lambda c: .055 * smoothstep(c.up, .0, .7) + .010 * sin(c.up * 26) * smoothstep(c.up, .45, .7))
@@ -264,11 +264,9 @@ for q, n in SIDES:
     lo_, hi_ = (m.limb('shin' + n, np.array([k]), np.array([0.]), np.array([o * U]))[0] for k, o in ((.84, .075), (.22, .090)))
     g = petal(lo_, hi_ - lo_, FRONT, np.linalg.norm(hi_ - lo_), .27 * U, 0, bud(14, .35, .45, .60), .034 * U, -.34, 16, 0, .02 * U)
     m.add(tone(g, [(0, WHITE), (1, WHITE)], SIL).use('bone'), 'shin' + n)
-    o, e = (m.limb('thigh' + n, np.array([k]), np.array([.50]), np.array([w_ * U]))[0] for k, w_ in ((.10, .135), (.88, .135)))
-    g = petal(o, e - o, FRONT + A(q * .55, 0, 0), np.linalg.norm(e - o), .62 * U, 4, bud(16, .25, .62, .45), .050 * U, -.34, 20, 6, .02 * U)      # one long guard on each thigh
+    o, e = (m.limb('thigh' + n, np.array([k]), np.array([.50]), np.array([w_ * U]))[0] for k, w_ in ((.27, .125), (.90, .130)))
+    g = petal(o, e - o, FRONT + A(q * .55, 0, 0), np.linalg.norm(e - o), .58 * U, 4, bud(16, .25, .62, .45), .045 * U, -.34, 20, 6, .02 * U)      # one long guard on each thigh
     m.add(tone(g, [(0, C0), (.5, C1), (1, C2)], NAVY, WHITE, .07).use('bone'), 'thigh' + n)
-    P = np.array([o + (e - o) * k + unit(FRONT + A(q * .55, 0, 0)) * .070 * U for k in np.linspace(.22, .62, 12)])
-    m.add(sweep(P, FRONT + A(q * .55, 0, 0), .022 * U, .012 * U, 0, 10).paint(C3).use(GC), 'thigh' + n)
     o = m.limb('shin' + n, np.array([.05]), np.array([0.]), np.array([.075 * U]))[0]
     m.add(ball((.180 * U, .110 * U, .205 * U), 28, 18).move(*o).grad(SIL, WHITE).use('bone'), 'shin' + n)
     m.add(disc(.085 * U, .035 * U).aim(o + FRONT * .098 * U, FRONT, UP).paint(YEL).use(GY), 'shin' + n)
@@ -508,7 +506,7 @@ for i, (n, d) in enumerate(BIT):                                         # block
     show(K, n, (1 + i, .2, pos(0, .95, .1), (0, 0, 0)), (8 + i, 1, pos(8, .82, .6 + .05 * i), (0, 0, 90)), (15 + i // 2, 1, pos(15, .66, 1.1 + .08 * i), (0, 0, 180)), (22 + i // 2, 0, pos(21, .15, 1.2 + .05 * i), (0, 0, 250)))
 m.play('summon', SUM, {0: AWAY, 9: AWAY, 15: LOOK, 19: LOOK, 23: CROUCH, 28: AIR, 34: DOWN, 38: DOWN, SUM: READY}, K, about, step=1)
 
-CARD = dict(clip='attack', frame=B2 + 1, yaw=24, pitch=-6, zoom=1.2)
+CARD = dict(clip='idle', frame=0, yaw=-38, pitch=-6, zoom=1.14, shift=(0, .01))
 for a_ in sys.argv:
     if a_.startswith('--card='):                                         # try another picture: clip,frame,yaw,pitch,zoom,x,y
         c_ = a_[7:].split(',')
@@ -519,4 +517,4 @@ if __name__ == '__main__':
         v = (('body', 20, 5), ('body', 160, 8), ('head', 22, 3), ('chest', 20, 4))
         m.preview(sys.argv[1], [('body', 35, 12)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 700)
     else:
-        m.finish(card=CARD, ao_tint='#1a2a5a', ao=0 if '--draft' in sys.argv else .5, soft=1)
+        m.finish(card=CARD, ao_tint='#1a2a5a', ao=0 if '--draft' in sys.argv else .38, soft=1)
