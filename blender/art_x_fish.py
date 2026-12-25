@@ -1,4 +1,4 @@
-"""Shark, with the maelstrom shark (megalorn) and the reef trap (shagrune) of December 25. way_fish (hammerhead and sawshark) shows monsters that are still current and stays as it is.
+"""Shark, with the maelstrom shark (megalorn) and the drill shark (shagrune) of December 25. way_fish (hammerhead and sawshark) shows monsters that are still current and stays as it is.
     /opt/blender-venv/bin/python blender/art.py field_fish sign_fish [draft=1 out=build/art]"""
 import art_renewed  # noqa: F401  (loaded first, so that the pictures below win)
 from art import *
@@ -21,10 +21,10 @@ def throat(h, power, size=.3, colour=COLD, ahead=.9):
 
 @art
 def field_fish():
-    """Hallowed Ground: the reef trap leaps up from the sea floor; in the dark water over the ruins opens the mouth in which the maelstrom turns."""
+    """Hallowed Ground: the drill shark shoots up from the sea floor; in the dark water over the ruins opens the mouth in which the maelstrom turns."""
     place('fish', sky=.30, dark=.55, at=(-2, 5, 0)); water('#020b18', '#0b3458', '#2f7fae'); GRADE.update(vignette=.42, bloom=.30, light='#e4f2ff')
     camera((.2, -4.4, .75), (.25, 2, 2.2), lens=29, focus=(-.5, 0, .9), f=7, roll=-3)
-    hero('shagrune', 'attack', .815, at=(-.75, .75, -.42), face=26, size=.86, glow=1.2, dark=.85)
+    hero('shagrune', 'attack', .62, at=(.38, .55, -.20), face=-50, size=.70, tilt=(-15, 0), glow=1.6)
     g = hero('megalorn', 'idle', .6, at=(1.7, 13.5, 3.35), face=-12, size=2.35, glow=2.6, dark=.75, wear=0)
     at = throat(g, 2.2, .6, ahead=1.6)
     halo((2.0, 24, 9), 14, '#4fb4e0', 1.0, 1.4)

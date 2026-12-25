@@ -1,147 +1,118 @@
-"""Girasolde, Watcher of the Long Day: a sunflower (Helianthus annuus) as a sun serpent. The stem lies coiled under leaf scales; before the bloom, which stands behind the skull
-like the hood of a cobra, looks a real head: a helm of rind, swept horns, two slits of amber. Two great leaves are her cape; she spits seeds of light."""
+"""Girasolde, Cobra of the Long Day: a black cobra whose hood is the open sunflower. The coil lies on the ground, the neck stands up in one clean curve, and round it two
+rings of golden blades flare when it means to strike. It spits the sun it has been watching."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from garden import *
 
-m = Monster('girasolde', 'Girasolde, Watcher of the Long Day', deck='Garden', role='medium', attribute='LIGHT', type='Plant', level=5, atk=2200, defense=1700, accent='#ffc42e',
-            range='ranged', reach=6.0, lore='She has stood at the edge of the field since the first morning and never once looked away from the sun. In the evening she turns round and looks for whoever put it out.')
-Y0, Y1, Y2 = '#c9620a', '#ffb514', '#ffe25a'
-SC = A_(0, -.02, 2.16)                                                      # the middle of the bloom
-NX = unit(A_(0, -1, .55))
-FC, FD = A_(0, -.62, 2.20), unit(A_(0, -1, .05))
-
-
-def coil():
-    P = []
-    for k in np.linspace(0, 1, 15):                                         # a turn and a half, from the tail inwards and up
-        w = math.radians(-150 + 560 * k)
-        R = .92 - .36 * k
-        P.append((R * math.sin(w), .16 + R * math.cos(w), .15 + .22 * k + .10 * k ** 3))
-    return P
-
-
-CO = coil()
-RI = [(.10, .54, .70), (-.03, .44, 1.04), (0, .16, 1.36), (0, -.02, 1.68), (0, .10, 1.98), (0, .0, 2.20), (0, -.22, 2.26)]
-PATH = np.array(CO + RI)
-RAD = np.array([.012, .055, .09, .12, .145, .165, .178, .186, .190, .192, .194, .194, .192, .188, .184] + [.184, .186, .190, .182, .155, .150, .14])
-RR = np.stack([RAD * np.array([1.] * 15 + [1., 1.08, 1.22, 1.28, 1.15, 1., 1.]), RAD], 1)
+m = Monster('girasolde', 'Girasolde, Cobra of the Long Day', deck='Garden', role='medium', attribute='LIGHT', type='Plant', level=5, atk=2200, defense=1700, accent='#ffb030',
+            range='ranged', reach=6.0, lore='It follows the sun all day, and in the evening it gives the light back.')
+K_ = np.array([(1.55, 1.05, .10), (1.20, .10, .12), (.35, -.42, .15), (-.70, -.25, .17), (-1.10, .55, .18), (-.45, 1.20, .19), (.50, 1.05, .22), (.80, .42, .36), (.35, .10, .62), (-.12, .22, 1.05), (-.20, .40, 1.62), (-.08, .30, 2.22), (0, -.05, 2.66), (0, -.42, 2.78)])
+R_ = [.02, .09, .135, .165, .185, .20, .205, .205, .20, .20, .20, .19, .165, .13]
+S_, NX = A_(-.05, .34, 2.10), unit((0, -1, .10))
+fr = D.Frame(A_(0, -.66, 2.86), .92, -16)
 m.bone('root', (0, 0, 0), (0, 0, .2))
-m.bone('hips', (0, .16, .12), (0, .16, .40), 'root')
-SPN = m.chain('sp', RI[:6], 'hips')
-fr = D.Frame(A_(0, -.44, 2.26), .92, -6)
-m.bone('head', RI[6], fr(0, .5, .1), SPN[-1]); m.bone('jaw', fr(0, -.16, -.08), fr(0, .6, -.14), 'head')
-m.bone('sun', SC, SC + NX * .3, SPN[-1])
+TL = m.bone('tail', K_[2], K_[0], 'root')
+SPN = []
+for i, k in enumerate((7, 8, 9, 10, 11, 12)):
+    SPN.append(m.bone(f'sp{i}', K_[k], K_[k + 1], SPN[-1] if SPN else 'root'))
+m.bone('head', K_[13], fr(0, .5, .1), SPN[-1]); m.bone('jaw', fr(0, -.16, -.08), fr(0, .5, -.12), 'head')
+m.bone('hood', S_, S_ + NX * .3, SPN[4])
 A = Actor(m, arms=(), legs=())
-NB = [(math.sin(math.radians(-150 + 560 * k)) * .45, math.cos(math.radians(-150 + 560 * k)) * .45, 1) for k in np.linspace(0, 1, 15)] + [(.1, .8, .6), (0, 1, .4), (0, 1, .1), (0, 1, 0), (0, 1, .1), (0, .5, 1), (0, .2, 1)]
+DK = ('#020403', '#0a1a12', '#1c3c26')
+
+# ---- the body, one clean tube
+g = tube(K_, R_, 24, 7, sharp=180)
+P_ = spline(K_, 7); d_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]); at = lambda k: d_[min(k * 7, len(d_) - 1)]
+z_ = np.clip(g.p0[:, 2], 0, d_[-1]); w = {}
+w['tail'] = 1 - smoothstep(z_, at(0), at(3)); left = 1 - w['tail']
+stops = [at(k) for k in (7, 8, 9, 10, 11, 12, 13)]
+prev = np.ones(len(z_))
+names = ['root', *SPN]
+for i, b in enumerate(names):
+    a = prev; n_ = smoothstep(z_, stops[i] - .16, stops[i] + .16) if i < len(SPN) else 0 * z_
+    w[b] = left * (a - n_ if i < len(SPN) else a); prev = n_
+g.w = ('map', w, 0)
 
 
-def stem(t, c):
-    """Gold runs down the middle of the back, one diamond after another."""
-    y = (c.v * .25) % 1
-    dm = .30 * (1 - np.abs(y - .5) * 2) + .05 - c.aa
-    on = smoothstep(c.s, .10, .25) * smoothstep(-c.s, -.93, -.86)
-    t.shade(.6, t.soft((dm + .07) * .19, .004) * on, K0).paint(t.ramp(y, [(0, '#c86a0c'), (1, '#ffc436')]), t.soft(dm * .19, .003) * on).raise_(.006, t.soft(dm * .19, .006) * on)
+def skin(t):
+    a = np.arctan2(t.y, t.x); r, rim, n, rib = leafscales(t, a * 12 / (2 * pi), t.z / .115)
+    t.paint(t.ramp(t.n[:, 2], [(-1, DK[0]), (.2, DK[1]), (1, DK[2])])).shade(.7, rim, '#010202').light(.22, smoothstep(r, .55, .95), '#7aa860').raise_(.010, r)
+    b = np.abs((t.z / .46) % 1 - .5) * 2; t.paint('#e8a024', smoothstep(b, .80, .86) * (r > .15) * .95)
+    f = smoothstep(-t.n[:, 1], .30, .55) * smoothstep(t.wz, .75, 1.0); y = (t.z / .13) % 1
+    t.paint(t.ramp(y, [(0, '#8a5a14'), (.2, '#e8c878'), (1, '#fff0c0')]), f).shade(.5, smoothstep(y, .9, 1) * f, '#3a2408').raise_(.012, y * f)
+    t.shade(.6, smoothstep(t.hollow, .3, .95), '#010202')
 
 
-D.serpent(m, PATH, RR, NB, ['hips', *SPN], [0, 15, 16, 17, 18, 19, 21], lambda sk: leafhide(sk, over=stem, keep=.74), scales=15, belly=.68, sides=20, res=6)
-m.parts[-1].mat = 'cloth'
+g = matt(g).brush(skin)
+m.add(g)
 
-# ---- the head: a viper's, broad behind the eyes
-SK = [(-.48, .12, (.12, .10), (.20, -.02), (.15, -.14), (.08, -.17), -.18), (-.22, .22, (.18, .19), (.315, .02), (.27, -.13), (.16, -.16), -.14), (.02, .235, (.165, .215), (.29, .06), (.25, -.10), (.17, -.12), -.08),
-      (.22, .185, (.125, .175), (.215, .06), (.205, -.075), (.14, -.08), -.04), (.42, .150, (.100, .140), (.170, .04), (.170, -.07), (.11, -.07), -.035), (.58, .115, (.080, .105), (.135, .02), (.130, -.08), (.08, -.08), -.05),
-      (.70, .055, (.050, .045), (.08, -.01), (.07, -.085), (.045, -.085), -.07), (.74, .0, (.02, -.005), (.03, -.02), (.025, -.075), (.015, -.075), -.073)]
-JW = [(-.30, -.05, (.12, -.06), (.18, -.12), (.14, -.20), (.07, -.225), -.23), (-.04, -.10, (.17, -.10), (.245, -.14), (.19, -.22), (.09, -.25), -.255), (.20, -.085, (.13, -.08), (.185, -.115), (.14, -.185), (.07, -.205), -.21),
-      (.42, -.080, (.10, -.075), (.145, -.105), (.11, -.165), (.06, -.18), -.185), (.60, -.085, (.06, -.085), (.09, -.105), (.065, -.145), (.035, -.155), -.16), (.67, -.095, (.02, -.095), (.03, -.105), (.02, -.125), (.01, -.13), -.132)]
+# ---- the hood: the flower, wide at the shoulders, narrow below; every blade on its hinge
+X = A_(1, 0, 0); Y = np.cross(X, NX); Y = Y if Y[2] > 0 else -Y
+dsc = lathe([(0, -.10), (.40, -.09), (.52, 0), (.46, .07), (.2, .08), (0, .08)], 44, 3, 180); dsc.v[:, 1] *= 1.45
+m.add(matt(dsc.aim(S_, NX, tuple(Y))).brush(lambda t: (florets(.60)(t), t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#0a2016'), (.6, '#1c4a2c')]), smoothstep(t.n[:, 1], -.1, .3)).shade(.5, smoothstep(np.abs(np.sin(np.arctan2(t.y, t.x) * 9)), .7, 1) * smoothstep(t.n[:, 1], .1, .4), '#04100a'))), 'hood')
+SUNB = lambda b: bladeart(b, ('#4a1204', '#d86a0c', '#ffb01e', '#ffe48a'), '#fff0b0', wide=.014)
+for k, (n_, w_, tl, sh) in enumerate(((17, .165, .06, 84), (17, .13, .32, 70))):
+    for i in range(n_):
+        a = 2 * pi * (i + .5 * k) / n_; c = cos(a)
+        L = (1.02 + .42 * math.exp(-((abs(math.sin(a)) - .92) / .32) ** 2) * (1 if c > -.35 else .5) - .42 * max(0, -c)) * (1 if not k else .70)
+        d = around(a, X, Y); o = S_ + X * sin(a) * .40 + Y * c * .62 + NX * (.02 + .05 * k); u = unit(d + NX * tl)
+        b = m.bone(f'ray{k}_{i}', o, o + u * .3, 'hood'); A.hinge[b] = (tuple(np.cross(d, NX)), sh, 'ray', 7)
+        m.add(blade([o, o + u * L * .36 + NX * .06, o + u * L * .74 + NX * .12, o + u * L + NX * .02], w_, .032, up=tuple(NX), art=SUNB, prof=(.6, 1., .8, 0), res=5, sides=10).use('cloth'), b)
 
-
-def helm(t, x, f, z):
-    ax, up = np.abs(x), smoothstep(t.n @ fr.z + .25 * (t.n @ fr.f), -.25, .10)
-    w = np.interp(f, [-.18, .0, .22, .45, .66, .72], [.0, .165, .125, .115, .085, .06])
-    e = np.minimum(w - ax, (z + .05) * .9)
-    on = up * (f > -.16)
-    t.shade(.85, t.soft(e + .020, .006) * on, VOID)
-    mk = t.soft(e, .005) * on
-    t.paint(t.ramp(f, [(-.1, '#a8560e'), (.3, '#ffc23a'), (.7, '#e08a18')]), mk).raise_(.012, mk).paint(TRIM0, t.band(e, .014, .009, .003) * on)
-    for q in (.02, .14, .26):
-        y = np.abs(f - q + ax * .9)
-        t.paint('#5a2408', smoothstep(-y, -.016, -.008) * smoothstep(-ax, -.09, -.055) * mk)
-    d = np.hypot((ax - .052) / .024, (f - .645) / .034)
-    t.paint(VOID, smoothstep(-d, -1.1, -.8) * smoothstep(z, -.03, .01))
+# ---- the head of a cobra: broad, flat, two long fangs
+SK = [(-.46, .06, (.14, .05), (.20, .00), (.17, -.08), (.10, -.12), -.13), (-.20, .150, (.20, .13), (.30, .02), (.26, -.10), (.15, -.13), -.12), (.06, .175, (.19, .155), (.285, .05), (.24, -.09), (.15, -.11), -.09),
+      (.32, .150, (.145, .135), (.215, .05), (.20, -.07), (.13, -.08), -.06), (.56, .110, (.115, .10), (.165, .03), (.16, -.065), (.10, -.07), -.05), (.74, .06, (.08, .05), (.115, .00), (.11, -.07), (.07, -.075), -.065), (.80, .00, (.04, -.005), (.05, -.02), (.04, -.06), (.02, -.065), -.062)]
+JW = [(-.30, -.05, (.13, -.06), (.19, -.10), (.15, -.16), (.08, -.18), -.185), (0, -.08, (.16, -.08), (.21, -.115), (.16, -.18), (.08, -.195), -.20), (.30, -.07, (.13, -.065), (.175, -.095), (.13, -.15), (.07, -.165), -.17), (.58, -.07, (.09, -.065), (.125, -.09), (.09, -.13), (.05, -.14), -.145), (.70, -.08, (.04, -.08), (.05, -.095), (.04, -.12), (.02, -.125), -.126)]
 
 
-helmhead(m, fr, SK, JW, over=helm, eye=(.245, .080, .095), eyel=.18, eyeh=.070, fall=22, tris=4200,
-         up_teeth=((.55, .20, .032), (.38, .075, .020), (.24, .060, .018)), low_teeth=((.48, .10, .022), (.30, .065, .018)))
-HP = lambda *p: fr(*p)
-for q, n in ((1, '.L'), (-1, '.R')):
-    m.add(blade([HP(q * .055, .28, .175), HP(q * .175, .16, .205), HP(q * .300, .0, .245), HP(q * .40, -.26, .36), HP(q * .46, -.66, .66)], .062 * fr.k, .044 * fr.k, up=tuple(fr.dir(q * .55, .25, 1)), art=RIND, prof=(.45, .85, 1.0, .85, 0)), 'head')
-    m.add(blade([HP(q * .20, .26, -.10), HP(q * .315, .02, -.125), HP(q * .42, -.22, -.13), HP(q * .60, -.58, -.02)], .085 * fr.k, .034 * fr.k, up=tuple(fr.dir(q, .15, .1))), 'head')
-gem(m, HP(0, .02, .265), fr.dir(0, .45, 1), .062, 'head', up=tuple(fr.dir(0, -1, .3)))
-sunhalo(m, A, SC, NX, 'sun', R=.56, n=12, L=(.86, .58), W=(.125, .105), low=-.90, )
-
-# ---- the leaves: a cape, held out like the shoulders of a cobra
-for q, n in ((1, 'L'), (-1, 'R')):
-    s_ = lambda *p: A_(*p) * [q, 1, 1]
-    capeleaf(m, A, [s_(.12, .06, 1.62), s_(.50, .10, 1.86), s_(1.06, .06, 1.72), s_(1.50, .02, 1.16)], s_(.35, -.75, .55), .84, SPN[2], f'arm{n}#', cup=-.6, phase=q)
-    m.add(armour([s_(.10, -.06, 1.74), s_(.30, -.02, 1.76), s_(.46, .02, 1.56), s_(.50, .06, 1.24)], s_(.7, -.5, .5), .42, cup=-2.), SPN[2])
-gem(m, (0, -.235, 1.60), (0, -1, .05), .085, SPN[2])
-for i in range(2):                                                          # thorns along the coil
-    w = math.radians(-60 + 105 * i); R = .80 - .05 * i
-    o = A_(R * math.sin(w), .16 + R * math.cos(w), .38 + .05 * i); r_ = A_(math.sin(w), math.cos(w), 0); t_ = A_(-math.cos(w), math.sin(w), 0)
-    m.add(blade([o - UP * .10, o + UP * .12 + t_ * .06, o + UP * .26 + t_ * .26 + r_ * .05], .085, .05, up=tuple(r_), art=RIND, prof=(.9, .8, 0)), 'hips')
-
-# ---- effects: seeds of light on the spiral, a warm ring, petals
-SEED = []
-AIM = A_(0, -6.2, 1.35)
-for i in range(9):
-    a = i * 2.39996
-    o = FC + A_(cos(a), 0, sin(a)) * (.05 + .012 * i)
-    d = unit(AIM - o)
-    b = fxbone(m, f'fx_seed{i}', o, d)
-    m.add(tube([o - d * .10, o, o + d * .09, o + d * .16], [(.012, .010), (.045, .03), (.034, .024), 0], 10, 4).paint('#ffd45a').use('glow:#ffb52a'), b)
-    tr = tube([o - d * .95, o - d * .4, o - d * .05], [0, .018, .034], 8, 3).paint('#ffcf4a').use('fx')
-    tr.col[:, 3] = .55 * smoothstep((tr.v - o) @ d, -.95, -.05)
-    m.add(tr, b)
-    SEED.append((b, o, d))
-fxbone(m, 'fx_sun', SC + NX * .2, NX)
-m.add(fxring(1.35, .18, '#fff0b0', '#ffb52a', .8).aim(SC + NX * .2, NX, UP), 'fx_sun')
-fxbone(m, 'fx_hit', AIM)
-m.add(fxring(.75, .14, '#fff0b0', '#ffb52a', .8).aim(AIM, (0, 1, .35), UP), 'fx_hit')
-GOLD = petals_fx(m, 'gold', AIM, 10, .22, .10, petalart(.22, .10, ('#a8480a', '#ffb514', '#ffe982'), lines=5), 'ray')
-RING = leafring_fx(m, 7, 1.75, .62, .28)
-
-# ---- moves: a snake's; she sways, rears back, strikes
-def lift(a, b=0., n=0.):
-    """Both leaf arms: a up, b forward, n the outer part bent."""
-    return {'armL1': (0, -a, -b), 'armR1': (0, a, b), 'armL2': (0, -n, 0), 'armR2': (0, n, 0)}
+def face(t, x, f, z):
+    q = np.interp(f, [-.4, .0, .4, .8], [.03, .09, .055, .01])
+    t.paint('#e8a024', smoothstep(q - np.abs(x), -.01, .01) * smoothstep(t.n @ fr.z, .1, .4) * .95)
 
 
-A.ready = {'sp1': (0, 0, 4), 'sp2': (0, 5, 0), 'sp3': (0, 4, -8), 'sp4': (0, -5, -6), 'sp5': (0, -4, -4), 'head': (2, 0, -10), 'jaw': (0, 0, 0)} | lift(0)
-A.play('idle', 104, {26: {'sp2': (0, 3, 0), 'sp3': (0, 3, -2), 'sp4': (0, -3, 0), 'head': (-2, -3, 6)} | lift(4), 52: {'sp2': (2, 0, 0), 'sp4': (-3, 0, -2), 'head': (2, 0, 0), '%ray': (-.05, 0, 0)} | lift(7, 2), 78: {'sp2': (0, -3, 0), 'sp3': (0, -3, -4), 'sp4': (0, 3, -4), 'head': (-2, 3, 4)} | lift(3)}, loop=True, blink=(34, 82), step=4)
-HIT = 34
-rear = {'sp1': (-8, 0, 0), 'sp2': (-14, 0, 0), 'sp3': (-14, 0, -4), 'sp4': (-6, 0, 0), 'sp5': (14, 0, 0), 'head': (4, 0, 4), 'jaw': (38, 0, 0), '%ray': (-.2, 0, 0)} | lift(34, 10, 10)
-strike = {'sp1': (16, 0, 0), 'sp2': (22, 0, 0), 'sp3': (16, 0, 0), 'sp4': (4, 0, 0), 'sp5': (-10, 0, 0), 'head': (-22, 0, 0), 'jaw': (44, 0, 0), '%ray': (-.05, 0, 0)} | lift(14, -34, -8)
+helmhead(m, fr, SK, JW, cols=('#020403', '#0a1a12', '#143222', '#2c5a38'), over=face, eye=(.235, .20, .085), eyel=.17, eyeh=.062, fall=20, tris=4200, throat=('#8a5a14', '#d8b868', '#fff0c0'), mouth='#5a0a18')
+for q in (1, -1):
+    thorn(m, fr(q * .10, .60, -.05), fr.dir(q * .05, .10, -1), .32, .026, 'head', bend=tuple(-fr.f * .10), cols=('#d8b868', '#fff0d0', '#ffffff'))
+
+# ---- effects: the sun it spits, and the flower of light where it lands
+MO = fr(0, .55, -.12)
+AIM = A_(0, -6.1, .55)
+SPIT = []
+for i in range(7):
+    b = fxbone(m, f'fx_spit{i}', MO); r = (.15, .11, .09, .10, .07, .08, .06)[i]
+    m.add(alight(ball((r, r * 1.35, r), 14, 9).move(*MO), '#fff6d0', '#ffa01e', MO + A_(0, -.05, .03), r * 1.4), b); SPIT.append(b)
+fxbone(m, 'fx_hit', AIM * [1, 1, 0] + UP * .04); m.add(fxring(1.3, .26, '#fff0b0', '#ffb52a', .85).move(*(AIM * [1, 1, 0] + UP * .04)), 'fx_hit')
+fxbone(m, 'fx_sun', S_ + NX * .3, NX); m.add(fxring(1.65, .18, '#fff0b0', '#ffb52a', .75).aim(S_ + NX * .3, NX, UP), 'fx_sun')
+fxbone(m, 'fx_guard', (0, .2, .04)); m.add(fxring(1.75, .18, '#fff0b0', '#ffb52a', .7).move(0, .2, .04), 'fx_guard')
+GOLD = petals_fx(m, 'gold', AIM, 10, .34, .15, petalart(.34, .15, ('#a8480a', '#ffb514', '#ffe982'), lines=5), 'ray')
+
+# ---- moves: it sways; it rears; it strikes
+sp = lambda *a: {f'sp{i}': v if isinstance(v, tuple) else (v, 0, 0) for i, v in enumerate(a)}
+A.ready = sp(0, 0, 0, 0, 0, 0) | {'root': (0, 0, 0), '@root': (0, 0, 0), 'tail': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (44, 0, 0), 'hood': (0, 0, 0), '%ray': (0, 0, 0)}
+A.play('idle', 108, {27: sp((0, 2, 2), (0, 3, 2), (1, 2, 1), (1, -2, 0), (0, -3, 1), 0) | {'head': (-2, -2, 5), 'jaw': (30, 0, 0), '%ray': (.05, 0, 0), 'tail': (0, 0, 5)}, 54: sp((2, 0, 0), (2, 0, 0), (2, 0, 0), (-1, 0, 0), (-2, 0, 0), 0) | {'head': (-2, 0, 0), 'jaw': (18, 0, 0), '%ray': (-.05, 0, 0), 'tail': (0, 0, -3)},
+                     81: sp((0, -2, -2), (0, -3, -2), (1, -2, -1), (1, 2, 0), (0, 3, -1), 0) | {'head': (-2, 2, -5), 'jaw': (34, 0, 0), '%ray': (.05, 0, 0), 'tail': (0, 0, 5)}}, loop=True, blink=(40, 92), step=4)
+HIT = 36
+rear = sp(-6, -10, -14, -12, 6, 10) | {'head': (10, 0, 0), 'jaw': (10, 0, 0), '%ray': (-.24, 0, 0), 'tail': (0, 0, 14)}
+strike = sp(10, 20, 24, 14, -10, -18) | {'head': (-22, 0, 0), 'jaw': (58, 0, 0), '%ray': (-.34, 0, 0), 'tail': (0, 0, -10)}
 K = {}
-show(K, 'fx_sun', (12, .3, (0, .34, .02), (-14, 0, 0)), (21, .75, (0, .36, .02), (-14, 0, 0)), (27, .4, (0, -.1, 0)), (31, .05, (0, -.3, -.1)))
-OFF = A_(0, -.55, -.22)                                                     # where the flower is when she spits
-for i, (b, o, d) in enumerate(SEED):
-    f0 = 24 + i // 2
-    D_ = np.linalg.norm(AIM - o)
-    show(K, b, (f0, .3, OFF), (f0 + 3, .9, OFF + d * .3), (f0 + 9 - (i % 2), 1.2, d * (D_ - .15)), (f0 + 11 - (i % 2), .02, d * D_))
-show(K, 'fx_hit', (HIT, .2), (HIT + 6, 1.1), (HIT + 13, 1.35), (HIT + 17, .02))
-fly(K, GOLD, HIT, HIT + 26, far=1.0, fall=.7)
-A.play('attack', 72, {14: rear, 20: rear, 26: strike, 40: strike | {'jaw': (36, 0, 0)}, 58: {'%ray': (.05, 0, 0)} | lift(-4)}, hit=HIT, fxkeys=K)
-shut = {'sp1': (6, 0, 0), 'sp2': (16, 0, 0), 'sp3': (22, 0, 0), 'sp4': (16, 0, 0), 'sp5': (10, 0, 0), 'head': (8, 0, 0), '%ray': (.86, 0, 0)} | lift(10, -62, -6)
+show(K, 'fx_sun', (8, .4, (0, .3, .1), (-12, 0, 0)), (18, 1.0, (0, .5, .1), (-20, 0, 0)), (23, .5, (0, .2, .1), (-8, 0, 0)), (26, .02))
+S0 = A_(0, -.95, -.30)                                                       # where the mouth is when it strikes
+for i, b in enumerate(SPIT):
+    f0 = 25 + i; to = AIM + A_(.22 * math.sin(i * 2.4), .16 * math.cos(i * 2.4), 0) - MO; mid = S0 * .5 + to * .5 + UP * .55
+    show(K, b, (f0, .3, tuple(S0)), (f0 + 2, 1.0, tuple(S0 * .82 + to * .18 + UP * .28)), (f0 + 6, 1.15, tuple(mid)), (f0 + 10, 1.0, tuple(to)), (f0 + 12, .02, tuple(to)))
+show(K, 'fx_hit', (HIT - 1, .2), (HIT + 7, 1.0), (HIT + 16, 1.35), (HIT + 21, .02))
+fly(K, GOLD, HIT, HIT + 30, far=1.4, fall=.6)
+A.play('attack', 82, {14: rear, 20: rear | {'%ray': (-.30, 0, 0)}, 26: strike, 38: strike | {'jaw': (48, 0, 0)}, 46: strike | {'jaw': (40, 0, 0)}, 66: sp(-2, -2, -2, -2, 0, 0) | {'jaw': (20, 0, 0)}}, hit=HIT, fxkeys=K)
+g_ = sp(2, 8, 8, 2, -4, 2) | {'head': (14, 0, 0), 'jaw': (0, 0, 0), 'hood': (6, 0, 0), '%ray': (.92, 0, 0), 'tail': (0, 0, 22)}
 K = {}
-ring_up(K, RING, 5, 15, 52, 1.2)
-A.play('defend', 62, {12: shut, 20: shut | {'sp1': (2, 0, 0)}, 42: shut, 52: {'%ray': (-.06, 0, 0)}}, guard=(12, 43), fxkeys=K)
+show(K, 'fx_guard', (8, .4), (17, 1.0), (32, .94), (50, 1.0), (58, .02))
+A.play('defend', 70, {13: g_, 22: g_ | {'sp0': (-1, 0, 0)}, 50: g_, 61: {'%ray': (-.10, 0, 0), 'jaw': (30, 0, 0)}}, guard=(13, 51), fxkeys=K)
 K = {}
-ring_up(K, RING, 0, 10, 42, 1.25, 40)
-fly(K, GOLD, 32, 62, at=SC - AIM, far=.9, fall=.9, size=.9)
-bud = {'*root': .46, 'root': (0, 0, -150), 'sp1': (20, 0, 0), 'sp2': (34, 0, 0), 'sp3': (40, 0, 0), 'sp4': (30, 0, 0), 'sp5': (14, 0, 0), 'head': (10, 0, 0), '%ray': (1, 0, 0)} | lift(16, -66, -6)
-A.play('summon', 66, {0: bud, 8: bud | {'*root': .52, 'root': (0, 0, -120)}, 27: {'*root': 1.03, 'root': (0, 0, 0), 'sp2': (8, 0, 0), 'sp3': (10, 0, 0), 'sp4': (6, 0, 0), '%ray': (.92, 0, 0)} | lift(6, -40),
-                      39: {'*root': 1., 'root': (0, 0, 0), 'jaw': (40, 0, 0), 'sp2': (-8, 0, 0), 'sp3': (-10, 0, 0), 'sp4': (-4, 0, 0), 'head': (4, 0, 0), '%ray': (-.12, 0, 0)} | lift(30, 6, 8), 50: {'*root': 1., 'sp2': (-6, 0, 0), 'sp3': (-6, 0, 0)} | lift(24, 4, 6), 66: {'*root': 1.}}, fxkeys=K)
-
+show(K, 'fx_guard', (0, .3), (14, 1.0), (28, .9), (40, 1.2), (47, .02))
+fly(K, GOLD, 42, 72, at=S_ - AIM, far=1.5, fall=.9)
+bud = sp(10, 18, 20, 10, 0, 4) | {'head': (14, 0, 0), 'jaw': (0, 0, 0), '%ray': (1.02, 0, 0), 'tail': (0, 0, 30)}
+A.play('summon', 78, {0: bud | {'*root': .05, 'root': (0, 0, -200)}, 12: bud | {'*root': .60, 'root': (0, 0, -120)}, 28: bud | {'*root': 1., 'root': (0, 0, 0)}, 42: sp(0, -4, -6, -4, 4, 4) | {'*root': 1., '%ray': (.75, 0, 0), 'jaw': (0, 0, 0), 'head': (8, 0, 0)},
+                      50: rear | {'*root': 1., 'jaw': (54, 0, 0), '%ray': (-.30, 0, 0)}, 60: rear | {'*root': 1., 'jaw': (56, 0, 0), '%ray': (-.24, 0, 0)}, 78: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=30, pitch=-6, zoom=1.12, fov=40), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=24, pitch=-4, zoom=1.28, fov=36), ao_tint='#0a1210', ao=.5)
