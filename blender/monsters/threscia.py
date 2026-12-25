@@ -11,7 +11,7 @@ hull = Hull([(-1.42, 1.32, .12, .11, .09, 2), (-1.18, 1.30, .20, .19, .17, 2), (
 m = Shark('threscia', 'Threscia, Scythe of the Shoal', hull, [-.62, -.30, .05, .38, .70, .98, 1.40], jaw=dict(y0=-1.15, y1=-.82, w=.20, fade=.6),
           type='Thresher', level=6, atk=2300, defense=2000, accent='#ff6a3a', range='ranged',
           lore='The herring call it weather. One moment the water is clear, the next there is a sound like a sail tearing, and the shoal is smaller.')
-m.style = dict(yaw=5, tail=9, curve=13, droop=2, lag=.5, gape=15, fins=dict(pec1=1, pec2=1.5))
+m.style = dict(yaw=5, tail=9, curve=30, droop=2, lag=.5, gape=15, fins=dict(pec1=1, pec2=1.5))
 
 
 def current(t, back):
@@ -68,10 +68,22 @@ def water(t):
     t.shade(.4, t.hollow, PAL['deep'])
 
 
-m.fin('whip', [(0, 1.00, 1.44), (0, 1.40, 1.80), (0, 1.86, 2.20), (0, 2.38, 2.53), (0, 2.92, 2.71), (0, 3.46, 2.68)], [(0, 1.36, 1.36), (0, 1.66, 1.62), (0, 2.12, 1.99), (0, 2.58, 2.28), (0, 3.02, 2.48), (0, 3.49, 2.64)],
-      .11, water, whip, hold=.12, res=8, chord=12, flare=1.5)
+def scythe():
+    """Broad and flat: it leaves the body upright like any tail, turns over by a quarter and lies as a blade above the back, its point hooked to one side."""
+    C = np.array([(0, 1.18, 1.40), (0, 1.52, 1.72), (.03, 1.98, 2.10), (.10, 2.46, 2.42), (.10, 2.96, 2.60), (-.12, 3.36, 2.64), (-.42, 3.62, 2.64)])
+    w = np.array([.17, .19, .33, .42, .40, .27, .06])
+    turn = np.radians([0, 25, 62, 85, 90, 90, 90])
+    T = np.gradient(C, axis=0)
+    T /= np.linalg.norm(T, axis=1, keepdims=True)
+    up = np.cross(T, A(1, 0, 0))
+    d = up * np.cos(turn)[:, None] * -np.sign(up[:, 1:2] * -1 + 1e-9) + A(1, 0, 0) * np.sin(turn)[:, None]
+    return C - d * w[:, None], C + d * w[:, None]
+
+
+m.fin('whip', *scythe(), .13, water, whip, hold=.12, res=7, chord=14, flare=1.4)
 m.fin('flukeL', [(0, 1.06, 1.36), (0, 1.26, 1.16), (0, 1.48, 1.02)], [(0, 1.38, 1.38), (0, 1.42, 1.22), (0, 1.55, 1.04)], .07, finish_fin(tip=CORAL, tip_at=.76), hold=.2)
-m.style['soft'] = [(b, 3.2 + .45 * i, 5 + 2.2 * i) for i, b in enumerate(whip)]
+m.style['soft'] = [(b, 3.2 + .45 * i, 4 + 1.2 * i) for i, b in enumerate(whip)]
+m.style['lay'] = {b: (r, 0, 0) for b, r in zip(whip, (56, 42, 24, 16, 8))}
 m.style['hold'] = {'head': (-4, 0, 0), 'neck': (-3, 0, 0)}
 
 pool(m, 1.1)
@@ -100,9 +112,9 @@ m.swim('attack', 74, {
     'fx_arc': dict(scale=[(0, 0), (C - 5, 0), (C, 1), (C + 4, 1.05), (C + 8, 0), (74, 0)]),
     'fx_blade1': fly(0, 0), 'fx_blade2': fly(3, 1), 'fx_blade3': fly(1, 2),
     'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 5, 1), (H + 12, 1.4), (H + 16, 0), (74, 0)], loc=[(0, Z), (H, Z), (H + 16, (0, 0, -.5)), (74, (0, 0, -.5))]),
-}, cycles=2, gain=[(0, 1), (12, .4), (34, .3), (54, 1), (74, 1)], extra=(C, C + 1, C - 1), hit=H)
+}, cycles=2, gain=[(0, 1), (12, .4), (34, .3), (54, 1), (74, 1)], extra=(C, C + 1, C - 1), hit=H, rear=[(0, 1), (12, .55), (20, 0), (44, 0), (64, .95), (74, 1)])
 guard(m, 60, turn=34, roll=10, R=1.35, at=(0, -.55, 1.25), **{b: dict(rot=[(0, Z), (12, (0, 0, 24)), (45, (0, 0, 24)), (60, Z)]) for b in whip})      # the tail folds round it
 rise(m, 68, z=2.8)
 
 if __name__ == '__main__':
-    m.done(clip='idle', frame=0, yaw=52, pitch=14)
+    m.done(clip='idle', frame=0, yaw=45, pitch=38)

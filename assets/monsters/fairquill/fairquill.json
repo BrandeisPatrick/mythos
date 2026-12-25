@@ -1,0 +1,58 @@
+{
+  "slug": "fairquill",
+  "name": "Fairquill, Terror of the Back Nine",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 3,
+  "atk": 1200,
+  "defense": 2000,
+  "accent": "#f47b20",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "It lay in the rough for eleven years, and eleven caddies walked past. The twelfth bent down to pick it up and has worn thick gloves since.",
+  "model": "fairquill.glb",
+  "art": "fairquill_art.png",
+  "tris": 24516,
+  "bones": 19,
+  "size": [
+    1.9,
+    1.93,
+    1.78
+  ],
+  "min": [
+    -0.94,
+    -0.94,
+    -0.0
+  ],
+  "max": [
+    0.96,
+    0.99,
+    1.78
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.667
+    },
+    "defend": {
+      "seconds": 1.8,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.333
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

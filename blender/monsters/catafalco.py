@@ -1,0 +1,221 @@
+"""Catafalco, Porter of the Narrow Trunks. Night porter of the academy; he carries one piece of luggage, it is taller than he is, and he never asks what is in it."""
+import os
+import sys
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
+from undead import *
+
+m = Folk('catafalco', 'Catafalco, Porter of the Narrow Trunks', H=2.10, build='m', deck='Undead', role='small', attribute='EARTH', type='Warrior', level=4, atk=1300, defense=2100, accent=TEAL,
+         range='melee', reach=3.4, lore='One trunk a guest, one guest a trunk. He carries it to the door, he knocks, and he does not wait for a tip.')
+U, P = m.U, m.P
+m.hands(left=60, right=60)
+an, nk = P['ankle'], P['neck']
+Z = lambda cm: m.M(A(0, 0, cm / 100))[2]
+z0, yw = Z(103), P['waist'][1]
+
+
+# ---------------------------------------------------------------- a porter's livery: short coat with two rows of buttons, teal piping, a stripe down the leg
+def coat(t):
+    cloth(t, .8, 1.8)
+    arm = t.soft(np.abs(t.wx) - .245, .004)
+    f = (1 - arm) * (t.wy < 0) * 1.
+    w = np.interp(t.wz, [Z(94), Z(106), Z(128)], [.075, .080, .135])
+    e = np.abs(np.abs(t.wx) - w)
+    t.paint(INK3, f * t.soft(w - np.abs(t.wx)) * .45).paint(TEAL, f * t.soft(.009 - e))
+    k = t.wz / .098
+    t.paint(BONE3, f * t.soft(.019 - np.hypot(np.abs(t.wx) - w + .036, (k - np.floor(k) - .5) * .098)))
+    for z_ in (Z(97) + .0,):
+        t.paint(TEAL, (1 - arm) * t.band(t.wz, z_, .016))
+    s = (1 - arm) * t.soft(.034 - np.abs(np.abs(t.wx) - .165)) * (t.wz > Z(108))
+    t.paint(BONE1, s).raise_(.006, s).shade(.4, (1 - arm) * t.soft(.040 - np.abs(np.abs(t.wx) - .165)) * (1 - s) * (t.wz > Z(108)), PLUM)
+
+
+def trousers(t):
+    cloth(t, .0, .95)
+    t.paint(TEAL, t.soft(.017 - np.abs(t.wy - an[1] - (t.wz - .1) * -.02)) * (np.abs(t.n[:, 0]) > .6) * (np.abs(t.wx) > np.interp(t.wz, [.1, .9], [abs(an[0]), .12])))
+
+
+m.shell(lambda c: lo(hi(lo(c.trunk, c.z - 93), c.arm), 137.5 - c.z, (.88 - c.fo) * 25), .048, brush=coat, share=.34, relax=6)
+m.shell(lambda c: lo(c.arm, (c.fo - .74) * 25, (1.12 - c.fo) * 25), .072, brush=lambda t: (t.paint(BONE3), t.shade(.4, t.hollow, PLUM)), share=.5)
+m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .010, brush=lambda t: t.paint(BONE2).shade(.5, t.hollow, PLUM), share=.26, mat='skin')
+m.shell(lambda c: lo(c.leg + 5, 96 - c.z, c.z - 9), .040, brush=trousers, share=.30, relax=5)
+shoe(m, .36, .155, .12, BONE2)
+# a high stiff collar up to the cheek bones
+a = np.linspace(-pi, pi, 40, endpoint=False)
+rows = []
+for r, z, o in ((.125, -.045, 0), (.100, .0, 0), (.112, .09, 0), (.150, .185, 0), (.155, .19, 0), (.140, .185, 0), (.098, .09, 0)):
+    gap = np.exp(-(a / .30) ** 2)
+    rows.append(np.stack([r * 1.05 * sin(a), nk[1] - .005 - r * cos(a), nk[2] + z - (.13 * gap + .02 * cos(a)) * smoothstep(z, .02, .17)], 1))
+m.add(dens(rings(rows).paint('#ffffff').use('cloth').brush(lambda t: (t.paint(t.ramp(t.wz, [(nk[2], BONE1), (nk[2] + .15, BONE3)])), t.paint(TEAL1, t.soft(.010 - np.abs(np.abs(np.arctan2(t.wx, nk[1] - t.wy)) - .52)) * (t.wz > nk[2] + .02)), t.shade(.5, t.hollow, PLUM))), 1.2), 'neck')
+
+
+# ---------------------------------------------------------------- head: a mask of pressed card with a painted moustache, a flat round cap
+def face(t, x, z):
+    f = porcelain(t, x, z, wide=.115, high=.060, slant=-.06)
+    ax = np.abs(x)
+    ln = lambda d, w: t.soft((w - np.abs(d)) * U)
+    m1 = t.soft((.052 * np.clip(1 - ((ax - .10) / .125) ** 2, 0, 1) ** .7 - np.abs(z + .245 - .18 * np.maximum(ax - .13, 0) - .25 * (ax - .1) ** 2)) * U) * (ax > .004)
+    curl = t.soft((.018 - np.abs(np.hypot(ax - .235, z + .175) - .032)) * U) * (z > -.24)
+    t.paint(INK1, f * np.maximum(m1, curl)).paint(INK1, f * ln(z - .115 + .10 * (ax - .17), .014) * (np.abs(ax - .175) < .10))
+    t.paint(TEAL1, f * t.soft((.020 - np.hypot(ax - .27, z + .10)) * U) * .0)
+    t.paint(PLUM, f * ln(ax - .345, .004) * .6)
+
+
+head_(m, face)
+m.eyes(TEAL2, x=.178, z=.004, w=.076, h=.026, slant=-.06, lift=.022)
+coif(m, lambda a, e: .035 + .05 * np.exp(-((e + .1) / .4) ** 2), line=lambda a: np.interp(a, [0, .8, 1.15, 1.35, 1.9, 3.2], [.70, .62, .25, -.35, -.40, -.50]))
+CP = m.HC + A(0, .035, .30) * U
+cap = lathe([(0, .33), (.30, .33), (.445, .30), (.475, .25), (.455, .20), (.415, .15), (.420, .0), (.405, -.02), (.36, .02), (0, .05)], 40, 1, 180).scale(U)
+
+
+def livery(t):
+    r = np.hypot(t.x, t.y) / U
+    top_ = t.soft(t.z - .245 * U)
+    t.paint(INK1).paint(BONE3, top_).paint(TEAL, t.soft(.012 - np.abs(t.z - .235 * U))).paint(INK1, top_ * t.soft((.012 - np.abs(r - .35)) * U))
+    t.paint(TEAL, t.band(t.z, .065 * U, .045 * U)).paint(BONE2, np.maximum(t.band(t.z, .095 * U, .012 * U), t.band(t.z, .035 * U, .012 * U)))
+    sign(t, t.x, -t.y, .56 * U, area=top_ * (r < .33), frame=INK2)
+
+
+m.add(dens(cap.use('cloth').brush(livery), 1.5).rot(-9, 5, 0).move(*CP), 'head')
+vz = np.linspace(-1.05, 1.05, 15)
+rows = [np.stack([(.40 + d) * U * np.sin(vz) * (1 - .06 * d), -(.40 + d * np.cos(vz * .9)) * U * np.cos(vz), np.full(15, -.0) * U - d * .42 * U * np.cos(vz)], 1) for d in (0, .11, .20)]
+vs = loft(rows, 1, 1, .018); vs.sharp = 180
+m.add(vs.paint('#ffffff').use('skin').brush(lambda t: (t.paint(INK1), t.paint(BONE2, t.soft(-t.y - .0 - 9)))).rot(-9, 5, 0).move(*CP), 'head')
+
+# ---------------------------------------------------------------- the trunk: a coffin of ivory with bands of black iron, straps, a handle, and labels from everywhere
+CH, CW = 1.98, .80
+OL = [(-.20, 0), (.20, 0), (.40, 1.34), (.235, CH), (-.235, CH), (-.40, 1.34)]
+m.bone('trunk', (0, 0, 0), (0, 0, .5), 'root')                              # modelled round the origin, its foot on z = 0, lid towards +y
+m.bone('lid', (-.33, .13, .7), (-.33, .13, 1.2), 'trunk')
+
+
+def _d(t):
+    d, _ = t._way(t.x, t.z, np.array(OL, float), True, 1)
+    return d
+
+
+LAB = [(-.17, 1.52, .21, 12, 0), (.14, 1.22, .24, -9, 1), (-.17, 1.14, .16, 6, 2), (.10, .33, .17, 14, 3), (-.04, 1.76, .15, -8, 2)]
+
+
+def trunk(lid):
+    def fn(t):
+        t.x, t.z = (t.p[:, 0]).astype(np.float32), t.p[:, 2].astype(np.float32)
+        fl = (np.abs(t.y) > (.0 if lid else .10)) * 1.
+        d = _d(t)
+        t.paint(t.ramp(t.z / CH, [(0, BONE1), (.4, BONE2), (1, BONE3)])).shade(.3, t.stripes(t.x, .16, .07) * (d > .03), PLUM)
+        for z_ in (.20, 1.34, 1.78):
+            t.paint(INK2, t.band(t.z, z_, .085)).paint(INK4, np.maximum(t.band(t.z, z_ - .050, .010), t.band(t.z, z_ + .050, .010)))
+        t.paint(INK2, t.soft(.038 - d)).paint(TEAL, t.soft(.007 - np.abs(d - .052)))
+        if lid:
+            sign(t, -t.x, t.z - .76, .52, frame=INK2, area=fl)
+            P_ = Pad(t, t.x, t.z, fl)
+            for x, y, s, r, k in LAB:                                      # luggage labels
+                c, q = math.cos(math.radians(r)), math.sin(math.radians(r))
+                R = lambda p: [((a * c - b * q) * s + x, (a * q + b * c) * s + y) for a, b in p]
+                if k == 1:
+                    t.paint(TEAL1, P_.dot(x, y, s * .5)).paint(BONE3, np.abs(np.hypot(t.x - x, t.z - y) - s * .40) < .007).paint(BONE3, P_.fill(R([(a * .55, b * .55) for a, b in ARCH]), 1)).paint(TEAL1, P_.fill(R([(a * .55, b * .55) for a, b in FLAME]), 4))
+                else:
+                    b_ = [(-.5, -.34), (.5, -.34), (.5, .34), (-.5, .34)]
+                    t.paint((INK3, TEAL1, BONE3, TEAL)[k], P_.fill(R(b_), 1)).paint((BONE3, BONE3, INK2, BONE3)[k], P_.line(R([(a * .84, b * .80) for a, b in b_]), .009, close=True, res=1))
+                    for i, w in enumerate((.30, .22)):
+                        t.paint((BONE3, BONE3, INK2, BONE3)[k], P_.line(R([(-w, .09 - .19 * i), (w, .09 - .19 * i)]), .017, res=1))
+        t.shade(.45, t.hollow, PLUM)
+    return fn
+
+
+def inside(t):
+    t.paint(t.ramp(t.p[:, 2] / CH, [(0, TEAL3), (.5, TEAL2), (1, TEAL)]))
+
+
+bx = extrude(OL, .24, .022, 1).use('bone', 180)
+m.add(dens(bx.brush(trunk(False)), .9), 'trunk')
+gl = extrude([(x * .84, .06 + z * .94) for x, z in OL], .02, 0, 1).use('glow:' + TEAL)
+m.add(dens(gl.brush(inside), .4).move(0, .122, 0), 'trunk')
+ld = extrude(OL, .055, .018, 1).use('bone', 180)
+m.add(dens(ld.brush(trunk(True)), 1.3).move(0, .158, 0), 'lid')
+hd = [tube([(q * .405, y, .98), (q * .465, y, 1.02), (q * .465, y, 1.18), (q * .405, y, 1.22)], .020, 7, 2, sharp=180) for q in (1, -1) for y in (0,)]
+hd.append(tube([(-.10, 0, CH - .01), (-.09, 0, CH + .075), (.09, 0, CH + .075), (.10, 0, CH - .01)], .022, 7, 3, sharp=180))
+m.add(many([h.paint('#ffffff').use('metal') for h in hd]).brush(lambda t: t.paint(INK3)), 'trunk')
+
+m.budget = 45000
+effects(m, hit=(0, -3.3, .8), ward=(0, -1.2, 0), W=1., H=2., big=1.0, ribs=0, clods=7, pit=(1.35, 1.4), wisps=2, windows=1)
+n_ = fx_bone(m, 'fx_glow', (0, -2.0, .1), FRONT)                          # light that falls out of the open trunk
+g = sheet([np.array([(x, -2.02 - k * .2, .12 + z * .92) if k == 0 else (x * (1 + k * .9), -2.0 - 1.9 * k, .05 + z * (.92 - .25 * k)) for x, z in OL]) for k in (0, .45, 1.)], [TEAL2, TEAL, TEAL], [.55, .30, 0])
+m.add(g, n_)
+
+
+# ---------------------------------------------------------------- moves
+BACKP, BACKR = A(.03, .325, .30), (-9, 5, 0)                                # how the trunk hangs on his back
+
+
+def trunk_(tr, L):
+    """k: 0 on his back .. 1 set down in front of him, turned so that its lid looks at the rival; y: how far in front; lid: degrees it stands open; z: lifted; tip: leaning."""
+    tab = {}
+    for n, b in dict(k=0., y=-.75, lid=0., z=0., tip=0.).items():
+        ks = {0: b, L: b, **tr.get(n, {})}
+        x = sorted(ks)
+        tab[n] = pchip(x, [float(ks[i]) for i in x], np.arange(L + 1))
+
+    def live(a, f):
+        k = tab['k'][f]
+        C = a.d('chest')
+        rest = m._D(READY, 'chest')
+        M0 = C @ rest.inverted()
+        p0 = M0 @ Vector(BACKP); q0 = M0.to_quaternion() @ quat(BACKR)
+        hy = a.at('hips', m.bones['hips'][0])[1]
+        p1 = Vector((0, tab['y'][f], tab['z'][f])); q1 = quat((tab['tip'][f], 0, 180))
+        s = math.sin(pi * k)
+        e = Vector((-.95 * s, 0, .32 * s))                                 # it travels round his right side
+        a.put('trunk', p0.lerp(p1, k) + e, q0.slerp(q1, k))
+        a._set('lid', quat((0, 0, tab['lid'][f])))
+        if k > .55:                                                        # both hands on its edges
+            w = smoothstep(k, .55, .95)
+            D = a.d('trunk')
+            for q, n in ((1, '.L'), (-1, '.R')):
+                t_ = D @ Vector((-q * .43, -.10, 1.12))
+                h0 = a.at('hand' + n, m.bones['hand' + n][0])
+                Wr = a.d('hand' + n).to_quaternion()
+                a.reach('upper' + n, 'fore' + n, 'hand' + n, h0.lerp(t_, w), Vector((q * .9, .3, -.6)), Wr)
+    return live
+
+
+def pose(lean=0, turn=0, go=0., drop=0., head=(0, 0, 0), step=0., wide=.17, hands='straps'):
+    p = {'hips': dict(rot=(4 + lean * .45, 0, turn * .5), loc=(0, go, -.02 - drop)), 'spine': (3 + lean * .3, 0, turn * .25), 'chest': (4 + lean * .3, 0, turn * .25), 'neck': (-2 - lean * .3, 0, -turn * .4), 'head': (-9 - lean * .5 + head[0], head[1], head[2] - turn * .5), 'shout': dict(scale=.001)}
+    for q, k in ((1, 'L'), (-1, 'R')):
+        m.place(p, 'leg.' + k, (q * wide, .02 + go - q * step, an[2]), (q * .35, -1, 0), q * 16)
+        if hands == 'straps':
+            c = m._D(p, 'chest') @ Vector((q * .175, P['chest'][1] - .165, Z(119)))
+            m.hold(p, q, tuple(c), unit(A(-q * .2, .0, 1)), unit(A(-q * .5, .85, 0)), (q * .95, .15, -.6))
+        else:
+            c = m._D(p, 'chest') @ Vector((q * .36, P['chest'][1] - .46, Z(104)))
+            m.hold(p, q, tuple(c), unit(A(0, -.3, 1)), unit(A(-q, -.1, 0)), (q * .95, .3, -.6))
+    return p
+
+
+READY = pose()
+m.stance(READY)
+L = 96
+m.play('idle', L, {0: READY, 48: pose(1.5, head=(2, 0, 8)), 70: pose(-1, head=(0, 0, 0)), L: READY}, m.blink({}, 30, 82), trunk_({}, L), loop=True, step=3)
+H = 30
+K = eyes_({}, (0, 1), (14, .5), (H + 6, .5), (H + 12, 1.3), (87, 1))
+crumbs(m, K, H - 6, (0, -2.0, .08), 1.1, .7)
+ring_(m, K, H - 6, (0, -1.9, 0), 1.3, 16)
+show(m, K, 'fx_glow', (H - 2, (.8, .1, .8)), (H + 4, 1.), (H + 18, 1.), (H + 25, (.8, .05, .8)))
+whisper(m, K, H, (0, -3.2, .2), 1.2, 26)
+DOWN = pose(10, 0, -1.05, .16, (4, 0, 0), .10, .24, 'box')
+m.play('attack', 87, {8: pose(12, 14, .05, .10), 17: pose(-6, -8, -.45, .04, step=.12, hands='box'), 24: DOWN, H + 18: DOWN, 62: pose(4, -6, -.55, .06, hands='box'), 74: pose(6, 6, 0, .05), 87: READY}, K,
+       trunk_(dict(k={8: 0, 21: 1, H + 24: 1, 70: 0}, y={0: -1.0, 17: -1.5, 24: -1.82, H + 20: -1.82, 60: -1.2, 70: -.75}, z={14: .3, 20: .42, 24: 0, H + 20: 0, 58: .30, 70: 0}, lid={24: 0, H + 1: 118, H + 15: 118, H + 22: 0}), 87), hit=H)
+K = eyes_({}, (0, 1), (13, .45), (48, .45), (66, 1))
+BH_ = lambda b=0.: pose(8, 0, .28 + b, .20, (8, 0, 0), 0, .22, 'box')
+window_(m, K, 15, 47, 29)
+crumbs(m, K, 13, (0, -.55, .05), .7, .35)
+m.play('defend', 72, {6: pose(8, 10, 0, .06), 14: BH_(), 29: BH_(), 32: BH_(.09), 39: BH_(), 47: BH_(), 60: pose(6, 6, 0, .05), 72: READY}, K,
+       trunk_(dict(k={4: 0, 13: 1, 48: 1, 62: 0}, y={0: -.45, 13: -.45, 29: -.45, 32: -.36, 39: -.45, 72: -.45}, z={9: .22, 13: 0, 48: 0, 55: .22, 62: 0}, tip={29: 0, 32: 5, 38: 0}), 72), guard=(15, 47))
+S = 66
+K = eyes_({}, (0, .05), (40, .05), (47, 1.35), (S, 1))
+open_grave(m, K, 1, 42)
+crumbs(m, K, 13, (0, 0, .05), 1.0, .6)
+whisper(m, K, 40, (0, .3, 1.2), .8, 24)
+SL = pose(10, head=(22, 0, 0))
+m.play('summon', S, {0: SL, 28: SL, 32: pose(14, drop=.06, head=(20, 0, 0)), 40: SL, 46: pose(2, 9), 50: pose(2, -9), 54: pose(1, 5), 59: pose(-2, 0, head=(-3, 0, 0)), S: READY}, K, trunk_({}, S), root={0: (0, 0, -2.7), 5: (0, 0, -2.65), 27: (0, 0, .05), 31: (0, 0, 0), S: (0, 0, 0)})
+if __name__ == '__main__':
+    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=6, zoom=1.08), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
