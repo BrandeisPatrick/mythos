@@ -1,0 +1,57 @@
+{
+  "slug": "omnistar",
+  "name": "Omnistar, Unit Zero",
+  "attribute": "LIGHT",
+  "type": "Machine Warrior",
+  "deck": "Tech",
+  "role": "fusion",
+  "level": 7,
+  "atk": 3000,
+  "defense": 2500,
+  "range": "ranged",
+  "accent": "#8fe6ff",
+  "lore": "Two machines were ordered to destroy each other and refused. What stood there in the morning has never been given a number, for there will be no second.",
+  "model": "omnistar.glb",
+  "art": "omnistar_art.png",
+  "tris": 114926,
+  "bones": 85,
+  "size": [
+    1.44,
+    1.07,
+    3.84
+  ],
+  "min": [
+    -0.67,
+    -0.56,
+    0.0
+  ],
+  "max": [
+    0.77,
+    0.51,
+    3.85
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.8,
+      "loop": false,
+      "hit": 1.467
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
