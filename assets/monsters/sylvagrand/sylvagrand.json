@@ -13,22 +13,22 @@
   "lore": "The old forest had one heart, and in the year of the axes it stood up and walked. Where it slept there are villages now, and none of them owns a saw.",
   "model": "sylvagrand.glb",
   "art": "sylvagrand_art.png",
-  "tris": 64642,
-  "bones": 76,
+  "tris": 55846,
+  "bones": 73,
   "size": [
-    3.02,
-    2.53,
-    4.98
+    3.75,
+    2.54,
+    4.59
   ],
   "min": [
-    -1.52,
-    -1.55,
+    -1.95,
+    -1.01,
     -0.0
   ],
   "max": [
-    1.5,
-    0.98,
-    4.98
+    1.8,
+    1.53,
+    4.59
   ],
   "clips": {
     "idle": {

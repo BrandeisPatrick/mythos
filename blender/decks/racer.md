@@ -1,5 +1,7 @@
 # Racer: the team NOXARO, flying race cars of the future, every one alive
 
+**State on 25 December:** the **flying** fleet of the future is in the game (`racer.webp`). The steampunk sisters coppermane and brassara wait for the owner's choice (`racer_choice.webp`); the older wheeled cars are only in the history (460e3ed).
+
 **Building rule.** A car is an animal that flies low: lamps are eyes under a heavy lid, the radiator is a throat with embers, the bumper is a jaw. No wheels: lift
 rings with a turbine of light carry it. It crouches near the ground, nose up, jets behind. Bodies are one to three poured shells; stripes, gaps, vents, glass, weave
 and signs are painted. Shared parts are in `racer.py`: `Car(..., fly=True)`, `rings()`, `plasma()`, `flame()`, `eye()`, `teeth()`, `drive()` (which also keeps flyers above the ground).
