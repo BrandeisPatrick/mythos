@@ -3,7 +3,7 @@
     M = Magnet('slug', 'Name, Title', level=4, ..., centre=(0, 0, 1))
     M.part('chest', joint, middle)                       # a bone whose turning point lies in the gap, so that a part swings round its ring of light
     M.put(pebble(path, radii), 'chest', art=glass(...))  # one smooth form
-    M.link('neck', at, along, R)                         # the ring in the gap, always lit; its light goes out in summon and fall
+    M.link('neck', at, along, R)                         # the ring in the gap, always lit; its light goes out in summon and defeat
     burst(k)                                             # a pose: every part flies k metres (times its weight) away from the one it belongs to
 
 A pebble's painter: t.z metres along it (below 0 and above L the round ends), t.x t.y across; a plate's (wing): t.x from its root, t.y chord, t.z side."""
@@ -273,7 +273,7 @@ class Magnet(Monster):
         return {n: dict(loc=(0, 0, 0), rot=(0, 0, 0)) for n in s.par}
 
     def rise(s, L=60, seed=1, lift=.0):
-        """summon: dark parts on the floor, the light comes on, they float up, too far apart, and snap together. And `fall`, the same the other way round."""
+        """summon: dark parts on the floor, the light comes on, they float up, too far apart, and snap together. And `defeat`, the same the other way round."""
         d, dark = s.drop(seed), {b: dict(scale=HID) for b in s.links}
         far = s.burst(.20)
         s.play('summon', L, {0: d, int(L * .16): add_pose(d), int(L * .52): add_pose(far, {'rig': dict(loc=(0, 0, .10 + lift))}),
@@ -281,7 +281,7 @@ class Magnet(Monster):
                              int(L * .74): add_pose(s.burst(-.025, ring=1.), {'rig': dict(loc=(0, 0, -.03))}), int(L * .86): s.burst(.012, ring=1.)},
                light={0: 0, int(L * .16): 0, int(L * .30): .55})
         F = 44
-        s.play('fall', F, {0: {}, 7: s.burst(.10), 15: add_pose(s.burst(.04), dark), 24: d, 27: add_pose(d, {n: dict(loc=(0, 0, .05)) for n in list(s.par)[:3]}), 31: d, F: d}, light={15: 0, F: 0})
+        s.play('defeat', F, {0: {}, 7: s.burst(.10), 15: add_pose(s.burst(.04), dark), 24: d, 27: add_pose(d, {n: dict(loc=(0, 0, .05)) for n in list(s.par)[:3]}), 31: d, F: d}, light={15: 0, F: 0})
 
     def guard(s, L=58, pull=-.03, extra=None, **kw):
         """defend: the parts close ranks, a calm sphere of field lines round them."""
