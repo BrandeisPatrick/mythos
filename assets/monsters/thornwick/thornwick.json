@@ -1,0 +1,58 @@
+{
+  "slug": "thornwick",
+  "name": "Thornwick, Hedge Duellist",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1300,
+  "accent": "#fff0a0",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "He bows before every duel and has never been seen to bow after one. Gardeners who trim the old hedge leave one thorn uncut, and count their fingers in the morning.",
+  "model": "thornwick.glb",
+  "art": "thornwick_art.png",
+  "tris": 118291,
+  "bones": 80,
+  "size": [
+    1.27,
+    1.09,
+    1.92
+  ],
+  "min": [
+    -0.7,
+    -0.81,
+    0.0
+  ],
+  "max": [
+    0.57,
+    0.28,
+    1.92
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
