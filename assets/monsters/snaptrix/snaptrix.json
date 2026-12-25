@@ -8,49 +8,50 @@
   "level": 5,
   "atk": 2000,
   "defense": 2300,
-  "accent": "#ff4f9e",
+  "accent": "#ffb545",
   "range": "ranged",
+  "reach": 5.9,
   "lore": "At court she is known for her manners, her collar and her appetite. Invitations to her table are written in nectar, and it is considered rude to have plans for the following day.",
   "model": "snaptrix.glb",
   "art": "snaptrix_art.png",
-  "tris": 118890,
-  "bones": 77,
+  "tris": 119594,
+  "bones": 102,
   "size": [
-    2.38,
-    2.06,
-    2.87
+    2.19,
+    2.01,
+    2.95
   ],
   "min": [
-    -1.2,
-    -1.03,
-    -0.02
+    -1.0,
+    -0.75,
+    0.0
   ],
   "max": [
-    1.18,
-    1.04,
-    2.85
+    1.19,
+    1.26,
+    2.95
   ],
   "clips": {
     "idle": {
-      "seconds": 2.8,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.667,
       "loop": false,
       "hit": 1.433
     },
-    "summon": {
-      "seconds": 2.067,
-      "loop": false
-    },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
         0.5,
-        1.467
+        1.533
       ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
     }
   },
   "_warn": []
