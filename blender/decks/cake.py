@@ -10,6 +10,33 @@ GOLD, BAKED, CHOC, SUGAR = '#e2a558', '#b56a2c', '#430c20', '#ffd27a'
 WINE = '#8a2050'                                  # shadows in pink are wine, never grey
 
 
+# ================================================================ three materials, one way to use them
+
+def dough(g, fn):
+    '''Matt: sponge, crust, biscuit, choux.'''
+    return g.paint('#ffffff').use('skin').surface('smooth').tile('stone', plain=True).brush(fn)
+
+
+def whip(g, fn):
+    '''Satin: whipped cream, buttercream, fondant, macaron shells, paper.'''
+    return g.paint('#ffffff').use('skin').surface('smooth').tile('skin', plain=True).brush(fn)
+
+
+def icing(g, fn):
+    '''Shiny: glaze, fruit, jam, everything that was dipped.'''
+    return g.paint('#ffffff').use('bone').surface('smooth').tile('lacquer', plain=True).brush(fn)
+
+
+def join(gs):
+    '''Several small things as one part.'''
+    out = gs[0]
+    for g in gs[1:]:
+        art, tile = out.art, out.grain
+        out = out + g
+        out.art, out.grain = art, tile
+    return out
+
+
 # ================================================================ painters: each returns fn(t) for part.brush()
 
 def pores(t, every=.075, size=.012, colour=WINE, amount=.5, seed=3, mask=1.):
@@ -63,7 +90,7 @@ def glaze(main=PINK, deep=DEEP, light='#ffbcd9', sprinkles=None, every=.13, seal
     return fn
 
 
-def rods(t, colours, every=.13, size=.05, seed=4, mask=1., view='own'):
+def rods(t, colours, every=.13, size=.075, seed=4, mask=1., view='own'):
     """Sugar sprinkles: short rods lying in every direction, with a lit back."""
     c, _, k = t.cells(every, seed, jitter=.55)
     q = t.p / every
@@ -80,9 +107,9 @@ def rods(t, colours, every=.13, size=.05, seed=4, mask=1., view='own'):
                 h /= np.linalg.norm(h, axis=1, keepdims=True) + 1e-6
                 w = np.clip((v * h).sum(1), -size / 2, size / 2)
                 best = np.minimum(best, np.linalg.norm(v - h * w[:, None], axis=1))
-    m = t.soft(.0125 - best, .003) * mask
-    t.shade(.4, t.soft(.02 - best, .006) * mask, WINE)
-    t.paint(t.pick(k, colours), m).light(.5, t.soft(.005 - best, .003) * mask, '#ffffff').raise_(.007, m)
+    m = t.soft(.0165 - best, .003) * mask
+    t.shade(.4, t.soft(.026 - best, .006) * mask, WINE)
+    t.paint(t.pick(k, colours), m).light(.5, t.soft(.006 - best, .003) * mask, '#ffffff').raise_(.007, m)
 
 
 def crust(lo=0., hi=1., low='#a75c26', mid='#dc9a4c', top='#f3c67f', flute=0, seed=8):
@@ -176,20 +203,20 @@ def dipped(main=DEEP, deep=WINE, light='#ff86b8', edge=None, on='wz'):
 
 # ================================================================ shapes
 
-def star(n=6, depth=.14, per=5):
+def star(n=6, depth=.14, per=4):
     a = np.linspace(0, 2 * np.pi, n * per, endpoint=False)
     r = 1 + depth * (np.cos(n * a) - 1) * .5
     return np.stack([r * np.cos(a), r * np.sin(a)], 1)
 
 
-def rope(path, r, n=6, depth=.2, twist=70, res=6, cap='round', per=5):
+def rope(path, r, n=6, depth=.2, twist=70, res=6, cap='round', per=4):
     """Whipped cream from a star nozzle. Paint with cream()."""
     return tube(path, r, res=res, cap=cap, section=star(n, depth, per), twist=twist, sharp=180)
 
 
 def swirl(R=.4, H=.6, turns=2.6, r=.17, lean=(0, 0), n=6, res=3, tip=.35):
     """One spiral of cream that ends in a kiss. Stands on z = 0. lean: how far (x, y) the top drifts."""
-    k = np.linspace(0, 1, int(turns * 14))
+    k = np.linspace(0, 1, int(turns * 11))
     a = -k * turns * 2 * np.pi
     q = (R - r) * (1 - k) ** .85
     p = np.stack([q * np.cos(a) + lean[0] * k ** 2, q * np.sin(a) + lean[1] * k ** 2, r * .8 + (H - r) * k ** 1.05], 1)
@@ -310,10 +337,10 @@ def fist(s=.13):
     p = [ball((.52, .66, .58), 16, 10).move(-.05, 0, .32)]
     for i, y in enumerate((-.42, 0, .42)):
         p.append(tube([(-.2, y, .5), (.0, y * 1.05, 1.05), (.55, y * 1.05, 1.08), (.78, y * 1.05, .66), (.5, y, .36)], [.27, .29, .28, .26, .22], 10, 3))
-    p.append(tube([(.2, -.62, .05), (.62, -.6, .2), (.92, -.2, .42)], [.24, .25, .2], 10, 3))
+    p.append(tube([(.05, -.42, .30), (.55, -.60, .42), (.90, -.30, .62), (.98, .05, .72)], [.26, .25, .23, .18], 10, 3))
     p.append(tube([(0, 0, -.45), (0, 0, .2)], [.42, .5], 14, 3))
     g = fuse(p, voxel=.075, smooth=4, tris=1500)
-    return g.scale(s).use('bone').surface('smooth').paint('#ffffff').brush(dipped())
+    return icing(g.scale(s), dipped())
 
 
 def boot(s=.16, long=1.9):
@@ -322,7 +349,7 @@ def boot(s=.16, long=1.9):
          tube([(0, .35, -.55), (0, -.3, -.5), (0, -long + .55, -.56)], [(.66, .42), (.8, .52), (.74, .42)], 16, 4)]
     g = fuse(p, voxel=.09, smooth=5, tris=1300)
     g.v[:, 2] = np.maximum(g.v[:, 2], -1.0)
-    return g.scale(s).use('bone').surface('smooth').paint('#ffffff').brush(dipped())
+    return icing(g.scale(s), dipped())
 
 
 EYE = [(-1, .02), (-.55, .3), (.1, .4), (.72, .36), (1.02, .12), (.62, -.22), (0, -.34), (-.6, -.24)]
@@ -341,6 +368,15 @@ def eyes(m, bone, at, face=(0, -1, 0), size=.1, slant=-20, up=(0, 0, 1), socket=
     m.add(e.use('glow:#ffb84a'), bone, mirror=True)
 
 
+def land(g, at, face):
+    """Where a look along -face meets the part g (as it is placed): (point, outward normal)."""
+    bvh = BVHTree.FromPolygons([tuple(p) for p in g.v], [tuple(q) for q in g.f])
+    d = Vector(face).normalized()
+    p, n, _, _ = bvh.ray_cast(Vector(at) + d * 2, -d)
+    n = n if n.dot(d) > 0 else -n
+    return np.array(p), np.array(n)
+
+
 def biped(m, hip, foot, shoulder, elbow, wrist, chest=None, knee=-.05, trunk='body'):
     """Bones for legs and arms: hip (x, z), foot (x, ankle z), shoulder/elbow/wrist (x, z) of the left side, arms sideways."""
     (hx, hz), (fx, fz) = hip, foot
@@ -354,17 +390,19 @@ def biped(m, hip, foot, shoulder, elbow, wrist, chest=None, knee=-.05, trunk='bo
 
 
 def limbs(m, hip, foot, shoulder, elbow, wrist, arm=(.1, .085, .08), leg=(.13, .1, .09), hand=.13, shoe=.16, knee=-.05, n=6,
-          lo=.1, hi=1.2):
+          lo=.1, hi=1.2, root=.06):
+    arm, leg = (arm[0], arm[1], min(arm[2], hand * .56)), (leg[0], leg[1], min(leg[2], shoe * .60))      # they end inside glove and boot
     mid = ((hip[0] + foot[0]) / 2, knee, (hip[1] + foot[1]) / 2)
     paint = cream(lo, hi, n)
-    a = rope([(shoulder[0] - .06, 0, shoulder[1]), (shoulder[0], 0, shoulder[1]), (elbow[0], .03, elbow[1]), (wrist[0], 0, wrist[1])],
-             [arm[0] * .9, arm[0], arm[1], arm[2]], n)
-    m.add(a.paint('#ffffff').use('bone').surface('smooth').brush(paint), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
-    l = rope([(hip[0], 0, hip[1] + .05), (hip[0], 0, hip[1]), mid, (foot[0], 0, foot[1])], [leg[0] * .9, leg[0], leg[1], leg[2]], n)
-    m.add(l.paint('#ffffff').use('bone').surface('smooth').brush(paint), bones=['leg1.L', 'leg2.L'], power=6, mirror=True)
+    a = rope([(shoulder[0] - root, 0, shoulder[1]), (shoulder[0], 0, shoulder[1]), (elbow[0], .03, elbow[1]), (wrist[0], 0, wrist[1])],
+             [arm[0] * .7, arm[0], arm[1], arm[2]], n)
+    m.add(whip(a, paint), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
+    l = rope([(hip[0], 0, hip[1] + .05), (hip[0], 0, hip[1]), mid, (foot[0], 0, foot[1])], [leg[0] * .6, leg[0], leg[1], leg[2]], n)
+    m.add(whip(l, paint), bones=['leg1.L', 'leg2.L'], power=6, mirror=True)
     d = np.subtract(wrist, elbow)
-    cuff = border(arm[2] * .98, arm[2] * .62, 9)
-    m.add(cuff.brush(bordered(9)).aim((wrist[0] - d[0] * .03, 0, wrist[1] - d[1] * .03), (d[0], 0, d[1]), (0, 0, 1)), 'arm2.L', mirror=True)
+    cuff = border(arm[2] * 1.02, arm[2] * .60, 9)
+    d = d / np.linalg.norm(d)
+    m.add(whip(cuff, bordered(9)).aim((wrist[0] - d[0] * hand * .5, 0, wrist[1] - d[1] * hand * .5), (d[0], 0, d[1]), (0, 0, 1)), 'arm2.L', mirror=True)
     m.add(fist(hand).aim((wrist[0], 0, wrist[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L', mirror=True)
     m.add(boot(shoe).move(foot[0], 0, foot[1]), 'foot.L', mirror=True)
 
@@ -532,3 +570,152 @@ def fly(keys, bone, frames, a, b, arch=0.):
         q = min(max((f - t0) / (t1 - t0), 0), 1)
         keys.setdefault(f, {})[bone] = dict(loc=tuple(a + (b - a) * q + (0, 0, arch * 4 * q * (1 - q))))
     return keys
+
+
+def macaron(R, h, gap=.2, foot=.17, seg=96, seed=1):
+    """Two smooth shells with ruffled feet and the filling between them, one mesh about z = 0. Paint with shell_and_foot()."""
+    k = h / 2
+    g_, f_ = k * gap, k * (gap + foot * 2)
+    half = [(R * .90, g_ * .0), (R * .925, g_ * .8), (R * .97, g_ * 1.05), (R * 1.0, g_ + (f_ - g_) * .5), (R * .985, f_), (R * .955, f_ + k * .03),
+            (R * .95, f_ + (k - f_) * .25), (R * .84, f_ + (k - f_) * .66), (R * .58, f_ + (k - f_) * .92), (R * .25, k * .995)]
+    up = spline(half, 2)
+    p = np.vstack([[(0, k)], up[::-1], (up * (1, -1))[1:], [(0, -k)]])
+    g = lathe(p[::-1], seg)
+    a, z = np.arctan2(g.v[:, 1], g.v[:, 0]), np.abs(g.v[:, 2])
+    w = np.exp(-((z - (f_ + g_) / 2) / ((f_ - g_) * .42)) ** 2)
+    q = np.sin(a * 9 + seed) * .5 + np.sin(a * 16 + seed * 2 + np.sign(g.v[:, 2])) * .5
+    g.v[:, :2] *= (1 + w * q * .022)[:, None]
+    g.p0 = g.v.copy()
+    g.size = (R, h, g_, f_)
+    return g
+
+
+def shell_and_foot(size, low=DEEP, main=PINK, top='#ffc4de', fill=CREAM, jam=None, more=None):
+    """The painter for macaron(size)."""
+    R, h, g_, f_ = size
+
+    def fn(t):
+        z, r, a = np.abs(t.z), np.hypot(t.x, t.y), np.arctan2(t.y, t.x)
+        up = t.n[:, 2]
+        t.paint(t.ramp(up, [(-1, low), (-.1, main), (.9, top)]))
+        ft = t.band(z, (f_ + g_) / 2, (f_ - g_) * 1.15, .006) * t.soft(r - R * .86, .01)            # the foot: rough, lighter, torn into ruffles
+        t.paint(t.ramp(up, [(-.6, main), (.4, '#ffd9e8')]), ft)
+        c, rim, k = t.cells(.055, 4, jitter=.95, stretch=(1, 1, .55))
+        t.shade(.45, ft * smoothstep(rim, .28, .0), '#c23a78').raise_(-.008, ft * smoothstep(rim, .28, 0))
+        t.shade(.5, t.band(z, f_ + .008, .02, .008) * t.soft(r - R * .86, .01), WINE)
+        fl = t.soft(g_ * 1.0 - z, .006) * t.soft(r - R * .80, .01)
+        t.paint(fill, fl).shade(.45, fl * smoothstep(z, g_ * .55, g_), '#dd7f98')
+        if jam:
+            t.paint(jam, fl * t.soft(g_ * .38 - z, .005))
+        t.light(.30, t.band(r, R * .62, R * .16, R * .10) * smoothstep(up, .2, .7), '#fff2f8')
+        if more:
+            more(t)
+        t.shade(.42, t.hollow, WINE)
+    return fn
+
+
+def citrus(t, x, y, r, n=9, flesh='#c6e84e', deep='#7fb52a', pith='#f6ffd8', peel='#6fae2a', mask=1., half=False):
+    """A slice of citrus fruit painted flat at x, y (arrays about its middle), radius r."""
+    q, a = np.hypot(x, y), np.arctan2(y, x)
+    on = t.soft(r - q, .003) * mask
+    t.paint(peel, on).paint(pith, t.soft(r * .92 - q, .003) * mask)
+    k = np.abs((a / (2 * np.pi) * n) % 1 - .5) * 2                                            # 0 in the middle of a segment, 1 on the skin between
+    s = t.soft(r * .84 - q, .003) * t.soft((1 - k) * q * np.pi / n - r * .028, .003) * t.soft(q - r * .10, .004) * mask
+    rays = t.noise(.03, 3, 1, on=(a * 1.2, q * .22, q * 0))
+    t.paint(t.ramp(q / r, [(.1, pith), (.35, flesh), (.85, deep)]), s).light(.3, s * smoothstep(rays, .1, .7), '#ffffff')
+    t.raise_(.006, on).raise_(.005, s)
+    return on
+
+
+def kiwi(t, x, y, r, mask=1.):
+    """A slice of kiwi painted flat."""
+    q, a = np.hypot(x, y), np.arctan2(y, x)
+    t.shade(.5, t.soft(r * 1.14 - np.hypot(x - r * .05, y + r * .10), .02) * mask, WINE)
+    on = t.soft(r - q, .003) * mask
+    t.paint(t.ramp(q / r, [(.0, '#f4f7cf'), (.22, '#eef3b4'), (.34, '#a9d648'), (.75, '#7cba2c'), (.93, '#5f9a22'), (1, '#8a6a34')]), on)
+    ray = .5 + .5 * np.cos(a * 22)
+    t.light(.35, on * ray * t.band(q, r * .52, r * .5, r * .12), '#f2ffc0')
+    n = 13
+    k = np.round(a / (2 * np.pi) * n) * 2 * np.pi / n
+    d = np.hypot((q - r * .43) * .62, (a - k) * q)
+    s = t.soft(r * .062 - d, .003) * on
+    t.paint('#2a1420', s).raise_(.004, s)
+    t.raise_(.012, on * np.sqrt(np.clip(1.02 - (q / r) ** 4, 0, 1)))
+    return on
+
+
+MASK = [(0, .10), (.34, .22), (.78, .42), (1.05, .40), (.98, .02), (.72, -.34), (.34, -.36), (0, -.20)]
+
+
+def mask(t, x, y, size, on=1.):
+    """The dark band round the eyes with a clear outline, both halves: x from the middle, y up, metres; size = half its width."""
+    p = _smooth(np.array(MASK) * size)
+    ax = np.abs(x)
+    d, _ = t._way(ax, y, p, False, 1)
+    ins = np.zeros(len(ax), bool)
+    for (x0, y0), (x1, y1) in zip(p, np.roll(p, -1, 0)):
+        h = (y0 > y) != (y1 > y)
+        ins ^= h & (ax < (x1 - x0) * (y - y0) / ((y1 - y0) or 1e-9) + x0)
+    k = t.soft(np.where(ins, d, -d), .004) * on
+    rim = np.clip(t.soft(np.where(ins, d, -d) + size * .07, .006) * on - k, 0, 1)
+    t.shade(.5, rim, WINE).raise_(.010, rim)
+    t.paint(CHOC, k).light(.10, k * smoothstep(y, -.3 * size, .4 * size), '#ff9fc8')
+    return k
+
+
+def _smooth(p):
+    import brush
+    return brush._curve(p, False, 8)
+
+
+def drupes(main, deep, light, size=.055, seed=3):
+    """Raspberry, blackberry: one form, its beads painted in relief."""
+    def fn(t):
+        d, rim, k = t.cells(size, seed, jitter=.25)
+        t.paint(t.ramp(t.n[:, 2], [(-1, deep), (0, main), (1, light)]))
+        t.shade(.7, smoothstep(rim, .25, 0), deep).light(.35, smoothstep(d, .28, .08), '#ffffff').raise_(.012, smoothstep(d, .6, .1))
+    return fn
+
+
+def tier(R, h, cut=None, seg=84, rnd=.06):
+    """One storey of a tall cake from z = 0 to h, with a soft upper edge. cut = (from, to) degrees: a slice is missing, its inside is seen."""
+    pr = spline([(0, 0), (R * .6, 0), (R * .99, .0), (R, .03), (R, h * .35), (R, h * .7), (R, h - rnd), (R - rnd * .3, h - rnd * .3), (R - rnd, h), (R * .55, h), (0, h)], 2)
+    if cut is None:
+        g = lathe(pr, seg)
+    else:
+        a = np.radians(np.linspace(cut[1], cut[0] + 360, seg))
+        v = np.concatenate([np.stack([pr[:, 0] * np.cos(q), pr[:, 0] * np.sin(q), pr[:, 1]], 1) for q in a])
+        k, f = len(pr), []
+        for i in range(seg - 1):
+            f += [(i * k + j, (i + 1) * k + j, (i + 1) * k + j + 1, i * k + j + 1) for j in range(k - 1)]
+        g = Geo(v, f, sharp=50)
+        rad = np.linspace(0, 1, 7)
+        for q, flip in ((a[0], False), (a[-1], True)):                          # the two cut faces, as a net of their own
+            zz = np.linspace(0.004, h - .004, 9)
+            w = [(r * (R - (rnd * .5 if z > h - rnd * .5 else 0)) * math.cos(q), r * (R - (rnd * .5 if z > h - rnd * .5 else 0)) * math.sin(q), z) for z in zz for r in rad]
+            fs = [(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(8) for j in range(6)]
+            g = g + Geo(w, [x[::-1] for x in fs] if flip else fs, sharp=50)
+        g.sharp = 50
+    g.p0 = g.v.copy()
+    g.cut = cut
+    return g
+
+
+def layers(t, h, on, jam, cake=('#d98a4a', '#f6cf8c'), n=3):
+    """The inside of a cut cake: n sheets of sponge, dark at their edges, with cream and jam between."""
+    k = (t.z / h * n) % 1
+    t.paint(t.ramp(k, [(0, cake[0]), (.18, cake[1]), (.62, cake[1]), (.76, cake[0])]), on)
+    pores(t, .075, .012, '#8a4a20', .5, 9, on)
+    c = t.soft((k - .74) * h / n, .004) * on
+    t.paint(CREAM, c).raise_(.010, c)
+    t.paint(jam, t.band((k - .87) * h / n, 0, h / n * .10, .003) * on)
+    t.paint(CREAM, t.soft(np.hypot(t.x, t.y) - t.hull, .004) * on)
+    return t
+
+
+def kiss(R=.2, h=.4, n=7, twist=150, lean=(0, 0)):
+    """One kiss of cream from a star nozzle: fat below, drawn out to a point, its ridges turned. Stands on z = 0. Paint with cream()."""
+    x, y = lean
+    g = tube([(0, 0, -.02), (0, 0, h * .10), (x * .06, y * .06, h * .30), (x * .25, y * .25, h * .55), (x * .55, y * .55, h * .78), (x, y, h)],
+             [R * .80, R, R * .88, R * .52, R * .24, 0], res=4, cap='flat', section=star(n, .30, 5), twist=twist, sharp=180)
+    return g
