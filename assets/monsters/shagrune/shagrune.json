@@ -13,22 +13,22 @@
   "lore": "The reef has a rug before its door. Guests are asked to wipe their feet, and there is always one who does.",
   "model": "shagrune.glb",
   "art": "shagrune_art.png",
-  "tris": 34448,
+  "tris": 41920,
   "bones": 24,
   "size": [
-    2.73,
-    2.38,
-    0.61
+    3.05,
+    2.36,
+    1.01
   ],
   "min": [
     -1.68,
-    -1.41,
-    0.64
+    -1.39,
+    0.82
   ],
   "max": [
-    1.04,
+    1.37,
     0.97,
-    1.25
+    1.83
   ],
   "clips": {
     "idle": {
