@@ -86,3 +86,11 @@ hrimgard 6 2600 2200
 verdorm 8 3000 2700
 taraxleon 4 1900 1200
 nepelikar 4 1700 1500
+khepsol 3 1300 1900
+selkarth 4 1700 1500
+akridos 4 1800 1200
+mantepher 4 1900 1400
+libelunet 4 1500 1800
+vespharia 5 2300 1600
+papyrath 6 2500 2200
+khepharon 8 3000 2600
