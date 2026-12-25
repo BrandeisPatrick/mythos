@@ -26,7 +26,7 @@ hull = Hull([(-1.76, 1.24, W * .97, .070, .060, 2.8), (-1.60, 1.24, W, .092, .07
 m = Shark('malleor', 'Malleor, Hammer of the Reef Gate', hull, [-.86, -.45, -.02, .42, .84, 1.24, 1.74], jaw=dict(y0=-1.33, y1=-1.0, w=.185, fade=.7),
           type='Hammerhead', level=5, atk=2200, defense=1800, accent='#ff6a3a', range='melee', reach=3.5,
           lore='It sees both ends of the horizon at once and has never understood why others argue about the middle. What stands in its way it does not go around.')
-m.style = dict(yaw=6, tail=12, curve=15, droop=-1.2, lag=.6, gape=11, fins=dict(pec1=1, pec2=1.4))
+m.style = dict(yaw=6, tail=12, curve=32, droop=-1.2, lag=.6, gape=11, fins=dict(pec1=1, pec2=1.4))
 
 
 def forge_mark(t, back):

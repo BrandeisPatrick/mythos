@@ -39,7 +39,12 @@ def skin_(lo=0., hi=1.2, belly=None, more=None, main=CORAL, deep=DEEP, light=LIG
     def fn(t):
         k = (t.wz - lo) / (hi - lo)
         t.paint(t.ramp(k + t.n[:, 2] * .22, [(-.2, deep), (.35, main), (.85, main), (1.25, light)]))
-        t.shade(.12, smoothstep(t.noise(.35, 4, 2), 0, .8), DEEP)
+        up = smoothstep(t.n[:, 2], -.35, .35)
+        r = smoothstep(t.noise(.22, 4, 3, on='w') + .35 * t.n[:, 2], .10, .42) * up                # roasted where the fire reached it, with a broken edge
+        t.paint('#d9682c', r * .72).paint('#b04a1c', smoothstep(t.noise(.22, 4, 3, on='w') + .35 * t.n[:, 2], .48, .85) * up * .7)
+        f, _ = t.spots(.10, .012, 7, on='w', vary=.7, jitter=.95)
+        f = f * smoothstep(t.noise(.3, 9, 1, on='w'), -.1, .4) * up
+        t.paint('#ffd9a8', f * .75).raise_(.004, f)
         b = belly(t) if belly else smoothstep(-t.n[:, 2], .45, .8) * .8
         t.paint(t.ramp(k, [(0, '#f3c9a4'), (.7, CREAM)]), b)
         if more:
@@ -419,6 +424,20 @@ def gallop(d, h, out, back=None):
 
 
 # ================================================================ limbs, cloth, eyes
+
+def floury(lo, hi, base=None):
+    """Skin for a limb on tube(): where it leaves the bread (its first centimetres, own z) it is baked and dusted with flour. lo, hi: from where to where."""
+    base = base or skin_(0, 1.2)
+
+    def fn(t):
+        base(t)
+        e = t.z + t.noise(.07, 5, 2) * .035
+        c = smoothstep(e, hi, lo)
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#b5692c'), (1, '#e6a650')]), t.soft(hi - e, .015))
+        t.paint('#fff0d2', smoothstep(t.noise(.09, 8, 2), -.2, .5) * t.soft(hi - e, .02) * .7)
+        t.shade(.4, t.band(e, hi + .012, .024, .010), WINE).raise_(.010, t.soft(hi - e, .015))
+    return fn
+
 
 def paw(s=.16, toes=3, long=1.6, wide=1., lo=0., paint=None):
     """A broad foot: ankle at the origin, sole at z = -s, toes towards -Y. -> (foot, nails)"""

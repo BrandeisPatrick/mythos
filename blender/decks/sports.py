@@ -67,6 +67,7 @@ DIGIT = {
     '6': [[(.26, .5), (-.05, .5), (-.3, .2), (-.3, -.33), (-.14, -.5), (.14, -.5), (.3, -.33), (.3, -.1), (.14, .06), (-.3, .06)]],
     '7': [[(-.3, .5), (.32, .5), (-.05, -.5)]],
     '8': [[(-.14, .04), (-.28, .2), (-.28, .36), (-.14, .5), (.14, .5), (.28, .36), (.28, .2), (.14, .04), (-.14, .04), (-.3, -.12), (-.3, -.34), (-.14, -.5), (.14, -.5), (.3, -.34), (.3, -.12), (.14, .04)]],
+    '9': [[(-.26, -.5), (.05, -.5), (.3, -.2), (.3, .33), (.14, .5), (-.14, .5), (-.3, .33), (-.3, .1), (-.14, -.06), (.3, -.06)]],
 }
 
 
@@ -148,6 +149,22 @@ def cleat(s=.17, long=1.7, studs=True):
     return cloth_(g, fn)
 
 
+def prism(o, z0, z1, rnd=.03, rows=3):
+    """A slab with rounded edges over any outline [(x, y)...] that sees its own middle; its own coordinates are those it is built in."""
+    from forge import _stitch
+    o = np.asarray(o, float)
+    c = o.mean(0)
+    d = np.maximum(np.hypot(*(o - c).T), .05)[:, None]
+    f = lambda k, z: np.column_stack([c + (o - c) * (1 - k / d), np.full(len(o), z)])
+    h = lambda z: np.column_stack([c + (o - c) * .5, np.full(len(o), z)])
+    r = [np.array([[*c, z0]]), h(z0), f(rnd, z0), f(rnd * .3, z0 + rnd * .3), f(0, z0 + rnd)]
+    r += [f(0, z) for z in np.linspace(z0 + rnd, z1 - rnd, rows)[1:]]
+    r += [f(rnd * .3, z1 - rnd * .3), f(rnd, z1), h(z1), np.array([[*c, z1]])]
+    g = _stitch(r, False, 180)
+    g.p0 = g.v.copy()
+    return g
+
+
 def quad(m, legs, trunk='hips'):
     """Bones and pins for legs: {name: [hip, knee, ankle]} of the left side; three bones each, name1..3."""
     for k, q in legs.items():
@@ -201,3 +218,81 @@ def rings(m, bone, at, rs=((.6, .06, ORANGE), (.85, .035, CHALK)), flat=False):
     for r, w, c in rs:
         g = ring(r, w, 44, 8)
         m.add((g if flat else g.rot(90)).move(*at).paint(c, alpha=.8).use('fx'), bone, fx=True)
+
+
+# ================================================================ balls: painters for ball(r) in its own coordinates
+
+def _unit(t):
+    n = np.sqrt(t.x ** 2 + t.y ** 2 + t.z ** 2) + 1e-6
+    return t.x / n, t.y / n, t.z / n
+
+
+def basket(r):
+    def fn(t):
+        u, v, w = _unit(t)
+        tone(t)
+        bow = lambda s: np.abs(np.arccos(np.clip(s * u, -1, 1)) - math.radians(48))
+        for d in (np.abs(v), np.abs(w), bow(1), bow(-1)):
+            t.shade(.3, t.soft(.05 * r - d * r + .012, .02), DUSK).paint(INK, t.soft(.034 * r + .004 - d * r, .004)).raise_(-.010, t.soft(.04 * r - d * r, .01))
+        t.shade(.4, t.hollow, DUSK)
+    return fn
+
+
+def soccer(r, patch=INK, base=CHALK):
+    f = (1 + 5 ** .5) / 2
+    a = np.array([(0, s, q * f) for s in (1, -1) for q in (1, -1)])
+    ico = np.vstack([a, a[:, [1, 2, 0]], a[:, [2, 0, 1]]])
+    ico /= np.linalg.norm(ico, axis=1, keepdims=True)
+    hexa = np.array([ico[i] + ico[j] + ico[k] for i in range(12) for j in range(i) for k in range(j)
+                     if min(ico[i] @ ico[j], ico[j] @ ico[k], ico[i] @ ico[k]) > .4])
+    hexa /= np.linalg.norm(hexa, axis=1, keepdims=True)
+
+    def fn(t):
+        p = np.stack(_unit(t), 1)
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (0, base), (1, '#ffffff')]))
+        d = np.hstack([np.arccos(np.clip(p @ ico.T, -1, 1)) + .035, np.arccos(np.clip(p @ hexa.T, -1, 1))])
+        o = np.sort(d, axis=1)
+        five = d[:, :12].min(1) <= o[:, 0] + 1e-6
+        e = (o[:, 1] - o[:, 0]) * r * .6
+        t.paint(patch, five * 1.).shade(.55, t.soft(.010 - e, .005), INK).raise_(-.008, t.soft(.014 - e, .010)).shade(.4, t.hollow, DUSK)
+    return fn
+
+
+def curve_ball(r, base=CHALK, line=ORANGE, stitched=True):
+    """Baseball, or with a plain chalk line the tennis ball."""
+    def fn(t):
+        u, v, w = _unit(t)
+        if base == CHALK:
+            t.paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (0, CHALK), (1, '#ffffff')]))
+        else:
+            tone(t)
+        d = np.abs(w - .92 * (u * u - v * v)) / 1.7 * r
+        if stitched:
+            s = np.arctan2(v, u) * r * 1.6
+            t.paint(line, t.soft(.034 - d, .004) * t.stripes(s, .062, .32, soft=.005)).paint(line, t.soft(.010 - d, .003))
+        else:
+            t.paint(line, t.soft(.022 - d, .004))
+        t.shade(.4, t.hollow, DUSK)
+    return fn
+
+
+def volley(r):
+    def fn(t):
+        p = np.stack(_unit(t), 1)
+        k = np.abs(p).argmax(1)
+        c = p[np.arange(len(p)), (k + 1) % 3] / np.abs(p).max(1)
+        o = np.abs(c)
+        tone(t)
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#0c1122'), (.1, INK), (1, STEEL)]), t.soft((c - .34) * r * .7, .004)).paint(t.ramp(t.n[:, 2], [(-1, '#b8a79a'), (0, CHALK), (1, '#ffffff')]), t.soft((-.34 - c) * r * .7, .004))
+        q = np.sort(np.abs(p), axis=1)
+        e = np.minimum((q[:, 2] - q[:, 1]) * r, np.abs(o - .34) * r * .7)
+        t.shade(.6, t.soft(.009 - e, .005), INK).raise_(-.008, t.soft(.012 - e, .010)).shade(.4, t.hollow, DUSK)
+    return fn
+
+
+def bowl(r):
+    def fn(t):
+        u, v, w = _unit(t)
+        tone(t, '#0c1122', INK, STEEL, '#070a14')
+        t.paint(ORANGE, t.soft(.05 * r + .006 - np.abs(w - .1) * r, .004)).shade(.4, t.hollow, '#070a14')
+    return fn

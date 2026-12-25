@@ -4,53 +4,53 @@
   "deck": "Sports",
   "role": "fusion",
   "attribute": "THUNDER",
-  "type": "Fused Warrior",
+  "type": "Dragon",
   "level": 8,
   "atk": 3100,
   "defense": 2000,
-  "accent": "#9fe4ff",
+  "accent": "#f47b20",
   "range": "melee",
-  "reach": 4.6,
-  "lore": "Two captains swore that neither would ever kneel to the other, and so the light took both of them and gave back one. The bell that ends the game has not been rung since, for no one dares to stand beside it.",
+  "reach": 4.4,
+  "lore": "Every season ends, and the cup goes to the best. One year it looked round the hall, found nobody good enough, and went by itself.",
   "model": "grandslam.glb",
   "art": "grandslam_art.png",
-  "tris": 119793,
-  "bones": 125,
+  "tris": 41228,
+  "bones": 28,
   "size": [
-    2.22,
-    1.74,
-    3.77
+    6.25,
+    4.92,
+    4.46
   ],
   "min": [
-    -0.99,
-    -1.12,
+    -3.07,
+    -2.38,
     0.0
   ],
   "max": [
-    1.23,
-    0.61,
-    3.77
+    3.18,
+    2.54,
+    4.46
   ],
   "clips": {
     "idle": {
-      "seconds": 3.0,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.267
+      "hit": 1.033
     },
     "defend": {
-      "seconds": 2.267,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
-        0.433,
+        0.3,
         1.6
       ]
     },
     "summon": {
-      "seconds": 2.267,
+      "seconds": 2.2,
       "loop": false
     }
   },

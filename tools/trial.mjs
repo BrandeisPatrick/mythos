@@ -1,7 +1,7 @@
 // For looking at decks whose monsters are not all built yet: a list of monsters for the page in which those still missing borrow the picture and the figure of another one.
 import path from 'node:path'; import fs from 'node:fs'; import { all, guests } from '../game/cast.js';
 const root = path.resolve(import.meta.dirname, '..');
-const there = (f) => fs.existsSync(path.join(root, 'assets/monsters', f)), lent = { galerin: 'parryx', lancerin: 'hoplyon', alarin: 'alcyrix', cinderin: 'embrath', tomatoad: 'jellop', emmentail: 'kitsune', porkullis: 'nougarde', mantamelt: 'rouladon', subodile: 'slicerath', sandwyrm: 'confectra' };
+const there = (f) => fs.existsSync(path.join(root, 'assets/monsters', f)), lent = { galerin: 'parryx', lancerin: 'hoplyon', alarin: 'alcyrix', cinderin: 'embrath', tomatoad: 'jellop', emmentail: 'kitsune', porkullis: 'nougarde', mantamelt: 'rouladon', submoray: 'slicerath', sandwyrm: 'confectra' };
 export const index = [...all, ...guests.map((g) => {
   const own = there(`${g.slug}/${g.slug}_web.glb`), b = own ? JSON.parse(fs.readFileSync(path.join(root, `assets/monsters/${g.slug}/${g.slug}.json`))) : JSON.parse(fs.readFileSync(path.join(root, `assets/monsters/${lent[g.slug]}/${lent[g.slug]}.json`)));
   const at = own ? '' : `../${b.slug}/`, card = own ? [`${g.slug}_card.webp`, `${g.slug}_art.png`].find((f) => there(`${g.slug}/${f}`)) : `../${b.slug}/${b.slug}_card.webp`;

@@ -11,7 +11,7 @@ hull = Hull([(-1.30, .62, .44, .12, .10, 2.7), (-1.05, .62, .60, .185, .125, 2.7
 m = Shark('shagrune', 'Shagrune, Carpet of the Reef', hull, [-.52, -.20, .12, .46, .80, 1.12, 1.45], jaw=dict(y0=-1.24, y1=-.84, w=.46, p=2.6, fade=.42),
           type='Wobbegong', level=3, atk=900, defense=2100, accent='#ff6a3a', range='melee', reach=3.2,
           lore='The reef has a rug before its door. Guests are asked to wipe their feet, and there is always one who does.')
-m.style = dict(yaw=5, tail=12, curve=17, droop=-1.5, lag=.6, gape=14, rear=18, lift=.20, fins=dict(pec1=1.6, pec2=2.2), eyes='round')
+m.style = dict(yaw=5, tail=12, curve=29, droop=-1.5, lag=.6, gape=14, rear=12, lift=.14, fins=dict(pec1=1.6, pec2=2.2), eyes='round')
 
 
 REEF = ['#ff7d5e', '#ffc65a', '#f48fb4', '#8f6fd6', '#3cc0a4', '#ff9a6a', '#46b6e8', '#b58cf0']

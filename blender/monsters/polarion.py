@@ -12,12 +12,13 @@ m = Magnet('polarion', 'Polarion, Dragon of Two Poles', centre=tuple(C), level=8
 
 # the core and its rings
 m.bone('fx_core', C, C + A(0, 0, .3), 'rig'); m.links['fx_core'] = None
-g = egg(.33, C, 32, 18)
-k = np.clip(-g.p0[:, 1] / .33 * .5 + .5, 0, 1)
-g.col[:, :3] = mix('#59d8f6', '#f0fdff', smoothstep(k, .2, .9))
+g = egg(.40, C, 32, 18)
+k = np.clip(-g.p0[:, 1] / .40 * .5 + .5, 0, 1)
+g.col[:, :3] = mix('#9aeeff', '#ffffff', smoothstep(k, .1, .75))
 m.add(g.use(LIGHT), 'fx_core')
-h = egg(.43, C, 28, 16); h.paint(CYAN); h.col[:, 3] = .22
-m.add(h.use('fx'), 'fx_core')
+for q, al in ((.49, .34), (.58, .16)):                                    # two veils: the light stands out into the open body
+    h = egg(q, C, 26, 14); h.paint('#8fe9fc'); h.col[:, 3] = al
+    m.add(h.use('fx'), 'fx_core')
 for i, (R, r, d) in enumerate(((.60, .020, (.25, .35, 1)), (.68, .016, (1, .25, .30)), (.76, .013, (-.35, 1, .35)))):
     b = f'fx_orbit{i}'
     m.bone(b, C, C + unit(d) * .3, 'rig'); m.links[b] = None
@@ -97,7 +98,7 @@ def beads(name, P, art, parent, w):
         j = p - d * l * .75 if prev is None else (prev + p) / 2
         b = f'{name}{i}'
         m.part(b, tuple(j), tuple(p), parent, w)
-        g = pebble([p - d * l * .30, p, p + d * l * .30], [(r * .86, r * .86), (r, r), (r * .82, r * .82)], 2.3, 24, 5)
+        g = bead(r, l * .54, p, d, 26, 16, 2.4)
         m.put(g, b, art=art(i, g, r))
         if prev is not None:
             m.link(b, tuple(j), d, r * .92, parent, b, gap=.05, veil=.30, r=.016)
@@ -134,6 +135,8 @@ FAN = [((.98, -.02, 2.50), (1.62, -.30, 2.98), (2.30, -.42, 3.20), .27), ((1.02,
        ((.94, .56, 2.27), (1.52, 1.06, 2.40), (2.10, 1.58, 2.42), .225), ((.86, .72, 2.17), (1.24, 1.32, 2.20), (1.58, 1.98, 2.18), .20)]
 for i, (a, b, c, w) in enumerate(FAN):
     a, b, c = A(*a), A(*b), A(*c)
+    V = np.array(Euler((0, -np.radians(27 - 3 * i), 0)).to_matrix()) * 1.30    # raised in a V and a third larger than drawn above
+    b, c, w = a + V @ (b - a), a + V @ (c - a), w * 1.30
     n = f'blade{i}'
     m.part(n, tuple(a), tuple(b), 'fan.L', .8 + .1 * i, mirror=True)
     side = unit(np.cross(unit(c - a), (0, 0, 1))) * -1
@@ -172,7 +175,7 @@ for r, c, a in ((.36, '#2fa9d6', .25), (.25, '#7fe6fb', .55), (.15, '#f2fdff', .
 m.halo('g0', tuple(MOUTH + A(0, -.15, -.05)), .55, d=(0, -1, -.3), c=CYAN, w=.09)
 m.halo('hit', (0, -6.9, 1.55), 1.0, c='#8fe6fb', disc=.32)
 m.halo('hit2', (0, -6.8, 1.55), 1.5, c=CYAN, w=.05, a=.6)
-m.bubble((2.0, 2.4, 1.75), (0, -.15, 1.95), c='#8fe6ff')
+m.bubble((2.2, 2.4, 2.0), (0, -.10, 2.15), c='#8fe6ff')
 
 SPIN = lambda k: {'fx_orbit0': (0, 0, 120 * k), 'fx_orbit1': (120 * k, 0, 0), 'fx_orbit2': (0, 120 * k, 0)}
 m.stance({'rig': dict(loc=(0, 0, .02))})

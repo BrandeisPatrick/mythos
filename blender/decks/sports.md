@@ -15,10 +15,10 @@ matt leather and knit (`hide()`) | satin rubber and cloth (`cloth_()`) | one shi
 Orange `#f47b20` 60 % (deep `#a8400c`, light `#ffb163`), chalk `#f6efe2` 30 %, ink navy `#1b2440` 10 %. A single foreign colour only where the sport demands it (grass on the pitch, the boss).
 
 ## Sign and number
-The **Kick-off**: a chalk disc with an ink ring, in it two chevrons that rise from a ball. High on the back or on top. Beside it the **number**: cut corners, chalk with an ink outline, one number each, 1 to 8.
+The **Kick-off**: a chalk disc with an ink ring, in it two chevrons that rise from a ball. High on the back or on top. Beside it the **number**: cut corners, chalk with an ink outline, one number each, 1 to 9.
 
 ## Eyes
-Two slanted floodlight slits in an ink band, always under a rim, a brow pad or a seam.
+Two slanted floodlight slits in an ink band, always under a rim, a brow pad or a seam (Jabberclaw carries them on stalks).
 
 ## Sizes
 Small 1.4 to 1.8 m, one piece of gear. Medium 2.2 m, two pieces that belong together. Boss 3.8 m, a whole stadium.
@@ -35,3 +35,6 @@ Small 1.4 to 1.8 m, one piece of gear. Medium 2.2 m, two pieces that belong toge
 | medium 5 | 6 | **courtoise** Courtoise, Keeper of the Paint | Basketball: eight panels, black channels, pebbled leather; ring and net | tortoise | wall | slapshot |
 | medium 6 | 7 | **blitzhorn** Blitzhorn, Breaker of Lines | Football of four panels with laces; helmet with crown stripe and bars | rhino | charge | clobberack, gridrhino |
 | boss 8 | 8 | **stadiodon** Stadiodon, the Home Ground | Stadium: outer arches, rising stands in blocks, roof ring, pitch, floodlights | elephant | fortress | uppercroc, grandslam |
+| fusion 8 | 9 | **grandslam** Grandslam, Captain of Champions (rebuilt, same card; type now Dragon) | Trophy cup with two handles; basketball, football, volleyball, baseball, tennis ball; pennants; torch | dragon on two legs, the cup is its trunk | champion | itself |
+
+The boss and the fusion alone may carry gold and one flame.
