@@ -13,22 +13,22 @@
   "lore": "He plays one note each evening. The front row has been dead for a century and still rises for it, out of politeness.",
   "model": "threnold.glb",
   "art": "threnold_art.png",
-  "tris": 28247,
-  "bones": 44,
+  "tris": 26890,
+  "bones": 60,
   "size": [
-    1.43,
-    1.61,
-    2.05
+    1.79,
+    1.31,
+    2.78
   ],
   "min": [
-    -0.82,
-    -1.18,
-    -0.0
+    -0.76,
+    -0.47,
+    -0.01
   ],
   "max": [
-    0.61,
-    0.43,
-    2.05
+    1.03,
+    0.84,
+    2.76
   ],
   "clips": {
     "idle": {
@@ -36,7 +36,7 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.5,
+      "seconds": 2.6,
       "loop": false,
       "hit": 1.133
     },
@@ -44,12 +44,12 @@
       "seconds": 2.1,
       "loop": false,
       "guard": [
-        0.433,
+        0.467,
         1.533
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false
     }
   },

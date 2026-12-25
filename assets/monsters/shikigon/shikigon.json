@@ -11,25 +11,25 @@
   "reach": 3.7,
   "role": "fusion",
   "accent": "#ffd27a",
-  "lore": "Once a year the festival robe is hung out to air, and once a year it comes back heavier. Ninety-nine of the faces inside are asleep. The hundredth keeps the lady's face before its own, out of politeness.",
+  "lore": "A hundred lords have lifted that veil to see who stands behind it. The robe has grown a little heavier each time, and nobody has yet come back to describe the face.",
   "model": "shikigon.glb",
   "art": "shikigon_art.png",
-  "tris": 44822,
-  "bones": 50,
+  "tris": 32408,
+  "bones": 35,
   "size": [
-    3.67,
-    2.5,
-    4.15
+    2.49,
+    1.71,
+    4.38
   ],
   "min": [
-    -1.9,
-    -1.39,
-    0.07
+    -1.66,
+    -0.72,
+    -0.01
   ],
   "max": [
-    1.77,
-    1.11,
-    4.22
+    0.83,
+    1.0,
+    4.37
   ],
   "clips": {
     "idle": {

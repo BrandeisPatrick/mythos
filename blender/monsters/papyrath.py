@@ -104,7 +104,7 @@ for i in range(2):
 spread = lambda up=0, back=0: {**both('wa1', 0, -up, back), **both('wa2', 0, -up * .3, back * .4), **both('wb1', 0, -up * .7, back), **both('wb2', 0, -up * .2, back * .4)}
 beat = lambda n, amp=10: [dict(bones=[w + d], axis='z', amp=amp * (1 if d == '.L' else -1), cycles=n, phase=p, lag=0) for w, p in (('wa1', 0), ('wb1', -.10)) for d in ('.L', '.R')]
 tail = dict(bones=ab, axis='x', amp=4, cycles=1, lag=.15)
-m.stance({'head': (-20, 0, 6), 'body': dict(rot=(30, 0, 3), loc=(0, .10, -.42)), **spread(2, 8), ab[0]: (8, 0, 0)})
+m.stance({'head': dict(rot=(-20, 0, 6), loc=(0, -.22, .12)), 'body': dict(rot=(30, 0, 3), loc=(0, .10, -.42)), **spread(14, 10), ab[0]: (8, 0, 0)})
 m.clip('idle', 108, {0: {}, 54: {'body': dict(loc=(0, 0, .12), rot=(2, 0, -3)), 'head': (2, 0, -9)}, 108: {}}, wave=beat(2, 9) + [tail], loop=True)
 ATT, HIT = 84, 48
 OPEN = {'body': dict(loc=(0, .20, .45), rot=(-26, 0, 0)), 'head': (8, 0, -6), **spread(16, 14), ab[0]: (10, 0, 0)}
@@ -136,4 +136,4 @@ for i in range(3):
 m.clip('summon', SUM, merged({0: SHUT, 14: SHUT, 36: READ, 49: READ}, fx), wave=[tail])
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=34, pitch=-4, zoom=1.14), ao=0 if '--draft' in sys.argv else .5)
+    m.finish(card=dict(clip='idle', frame=0, yaw=34, pitch=-4, zoom=1.28), ao=0 if '--draft' in sys.argv else .5)

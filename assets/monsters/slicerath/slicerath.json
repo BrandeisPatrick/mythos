@@ -14,22 +14,22 @@
   "lore": "Eleven guests swore that nobody had touched the cake. The twelfth chair was empty, and the slice was already on its way to the next house.",
   "model": "slicerath.glb",
   "art": "slicerath_art.png",
-  "tris": 36597,
+  "tris": 31125,
   "bones": 17,
   "size": [
-    1.62,
-    2.88,
-    2.77
+    1.87,
+    3.18,
+    2.79
   ],
   "min": [
-    -0.79,
+    -0.94,
     -1.2,
-    0.0
+    0.01
   ],
   "max": [
-    0.83,
-    1.68,
-    2.77
+    0.94,
+    1.98,
+    2.8
   ],
   "clips": {
     "idle": {

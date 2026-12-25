@@ -8,53 +8,53 @@
   "level": 4,
   "atk": 1600,
   "defense": 1300,
-  "accent": "#ff6a4d",
+  "accent": "#ff8a1e",
   "range": "melee",
-  "reach": 3.2,
+  "reach": 3.6,
   "lore": "Three hours over the embers, honey twice, one clove for every gate it has broken. It came out of the oven by itself, through the wall.",
   "model": "porkullis.glb",
   "art": "porkullis_art.png",
-  "tris": 19176,
-  "bones": 22,
+  "tris": 24884,
+  "bones": 13,
   "size": [
-    1.28,
-    2.64,
-    1.5
+    2.36,
+    4.1,
+    2.01
   ],
   "min": [
-    -0.63,
-    -1.38,
-    -0.04
+    -1.18,
+    -2.47,
+    -0.0
   ],
   "max": [
-    0.65,
-    1.25,
-    1.46
+    1.18,
+    1.64,
+    2.0
   ],
   "clips": {
     "idle": {
-      "seconds": 2.4,
+      "seconds": 4.8,
       "loop": true
     },
     "attack": {
-      "seconds": 2.067,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 0.833
+      "hit": 0.733
     },
     "defend": {
-      "seconds": 1.8,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
-        0.267,
-        1.333
+        0.3,
+        1.5
       ]
     },
     "summon": {
-      "seconds": 1.867,
+      "seconds": 2.0,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.6,
+      "seconds": 1.933,
       "loop": false
     }
   },
