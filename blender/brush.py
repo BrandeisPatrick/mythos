@@ -10,7 +10,7 @@
 Coordinates, in metres: t.x t.y t.z the part's own, before it was bent or placed (pattern follows the form); t.wx t.wy t.wz the
 monster at rest (pattern runs on from part to part). t.n is the way the surface looks, t.hollow 0..1 how deep a place lies.
 Masks are arrays 0..1 and can be multiplied, 1 - m, np.maximum(a, b). Colours are '#rrggbb', or an array from pick() and ramp().
-Seen in the game one pixel is 3 to 6 mm: no line thinner than 8 mm, no pattern finer than 3 cm.
+Seen in the game one pixel is 3 mm on a body of few parts, 10 mm on one of hundreds: no line thinner than 0.8 % of the height, no pattern finer than 3 %.
 Look at it with `--nocard --texture=1024` (--draft shows no textures) and `node tools/sheet.mjs <slug> turn`."""
 import numpy as np
 
