@@ -13,7 +13,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Pixel: ['#35d0f2', '#1b0f14', 'Last Level'], Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Topology: ['#b7a4f7', '#1b0f14', 'The Endless Loop'], Trooper: ['#616829', '#fff', 'Landing Zone Nine'], // from here on: blender/decks/_WORLD.md
   Starship: ['#dfe6ee', '#1b0f14', 'Nebula Roads'], Bird: ['#a9dcf7', '#1b0f14', 'The Cloud Eyrie'], Puppy: ['#f3d3a0', '#1b0f14', 'Backyard Kingdom'], Egypt: ['#2a3cae', '#fff', 'House of Two Suns'], Norse: ['#5d7485', '#fff', 'The Last Hall'], Puppet: ['#7d1f45', '#fff', 'The Midnight Theatre'],
   Hero: ['#d81b75', '#fff', 'The Neon Rooftops'], Kitchen: ['#ff6a4d', '#1b0f14', 'The Corner Kitchen'],
-  Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'], // without monsters; the rules and their tests still know them
+  Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
 const SHARED = { Pixel: 'arcade' }; // a deck whose place, crest and card pictures are those of another one
 export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
@@ -28,9 +28,9 @@ export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way', 'make'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse'];
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird', 'Egypt', 'Norse', 'Puppy'];
 const MADE = []; // decks whose card for what waits beside the deck (kind 'make') has its picture: assets/spells/make_<deck>.webp
-const BARE = ['Trooper', 'Bird', 'Puppy', 'Hero']; // their field and signature cards are still being painted
+const BARE = ['Trooper', 'Hero']; // their field and signature cards are still being painted
 export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : kind === 'make' ? MADE.includes(deck) : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };

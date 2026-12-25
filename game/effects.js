@@ -18,7 +18,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Undead
   skullip: 'stand double', wraithel: 'come drop', gravemir: 'flip token 2', mortiva: 'come token 2', hollowmere: 'main kill 2000 give', mammorth: 'stand pierce', charonyx: 'main raise 0 life 500', knellis: 'stand toll 400', ossuard: 'fall raise', cairnhound: 'stand lord 300', necrolance: 'turn token 1',
   // Garden
-  rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 rest', verdantis: 'come heal 1000', nymphaedra: 'flip heal 1000', snaptrix: 'flip kill 2200', saguardian: 'stand hard', amanitor: 'win weaken 300', girasolde: 'come heal 600', bambusar: 'stand double', cucurbaron: 'main grow 600 rest',
+  rosabriar: 'hurt heal 500', sylvagrand: 'main heal 1000 rest', verdantis: 'come heal 1000', nymphaedra: 'flip heal 1000', snaptrix: 'flip kill 2200', saguardian: 'stand hard', amanitor: 'win weaken 300', nepelikar: 'come heal 600', taraxleon: 'stand double', cucurbaron: 'main grow 600 rest',
   // Dino
   pipraptor: 'fall call 1800', ankylord: 'stand hard', tarrok: 'come raise', pterastorm: 'come row 1', tricerion: 'stand aura 200', spinarok: 'main twice 0 card', domelet: 'stand double', karnoth: 'hurt burn 300', stegorin: 'flip weaken 400', cornuphon: 'stand aura 100', karnarok: 'win grow 500',
   // Shadow
@@ -47,7 +47,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
-  mantissa: 'main kill 2000 life 1000', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
+  mantissa: 'main kill 2000 life 1000', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
   jellop: 'flip weaken 400', pretzelot: 'stand double', soufflara: 'main burn 800 card', sorbelle: 'come tire', nougarde: 'stand hard', licorath: 'win grow 300', bonbaron: 'come kill 1600',
   inkit: 'flip draw 1', tanukage: 'stand double', kagerune: 'main hide 0 rest', gekkora: 'main row 1 card', corvaine: 'stand dread 100', hayabane: 'stand pierce',
 }).map(([slug, line]) => { const [when, deed, n, cost, pay] = line.split(' '); return [slug, { when, deed, n: +n || 0, ...(cost ? { cost, pay: +pay || 0 } : {}) }]; }));
