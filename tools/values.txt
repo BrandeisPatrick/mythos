@@ -206,3 +206,14 @@ mothilde 3 1500 1700
 selvedine 4 1800 1000
 catafalco 4 1600 1800
 threnumbra 8 2900 2300
+bun 1 600 1600
+cheddar 2 1200 1200
+lettuce 2 900 1500
+tomato 2 1300 1000
+fillet 3 1600 900
+patty 4 1800 1100
+grilled_cheese 4 2100 1700
+burger 5 2300 1900
+garden_club 6 2500 2400
+fish_sandwich 6 2600 2000
+cheeseburger 7 2800 2300

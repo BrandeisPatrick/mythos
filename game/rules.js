@@ -62,7 +62,7 @@ export const STYLES = {
   Myth: { way: 'Fortress', n: 800, name: 'Unbroken Wall', text: 'While they stand in defence: your monsters have 800 more DEF.',
     win: 'Play the Seals of Dawn and hold the walls until the last one is lit.', weak: 'Hardly attacks. Losing defenders, or the Seals themselves, puts them out.',
     sign: { n: 5, stay: true, name: 'The Seals of Dawn', text: 'Stays on the table. Each turn you end with a defender lights a seal, 5 seals win. A defender lost in battle puts one out. A second copy draws a card.' },
-    mix: [13, 3, 2], spells: { sign: 3, mirror: 1, field: 2, equip: 2, deny: 1, smite: 1, bolt: 1, mend: 1 } },
+    mix: [13, 3, 2], spells: { sign: 3, mirror: 1, field: 2, equip: 2, pit: 1, smite: 1, bolt: 1, mend: 1 } },
   Undead: { way: 'Servants', n: 2, name: 'Night Class', text: 'When your turn begins, servants rise in defence until you have 2 monsters.',
     win: 'Raise servants, and give them up for the great ones.', weak: 'Servants are weak. Attacks through defenders, and whatever hits everybody.',
     sign: { name: 'Raise the Yard', text: 'Servants rise in defence on all your free places. Draw a card.' },
@@ -140,18 +140,18 @@ export const STYLES = {
     make: { name: 'Quick Change', text: 'Your hero takes another form. When it falls in battle, the hero stands there again.' },
     sign: { n: 200, name: 'Last Stand', text: 'A hero comes from your graveyard, deck or hand, with 200 more ATK for each of your fallen forms. If it was set, you may open it when your hero is destroyed.' },
     mix: [7, 0, 0], spells: { make: 3, sign: 3, field: 2, mend: 1, deny: 2, hush: 1, bolt: 2, mirror: 2, dusk: 1, pit: 2, revive: 1, equip: 2, burn: 1 } },
-  Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may swap a hand card for what a sandwich still lacks: an ingredient, or the recipe.',
-    win: 'Gather the ingredients and serve bigger and bigger sandwiches.', weak: 'The first turns: every ingredient alone is small.',
-    make: { name: 'Stack It High', text: 'Stack the right ingredients from your field and hand into a sandwich.' },
-    sign: { name: 'Order Up!', text: 'Make a sandwich, even if one ingredient is missing.' },
-    mix: [15, 0, 0], spells: { make: 2, mend: 1, sign: 3, field: 1, draw: 2, dusk: 1, pit: 1, burn: 2, deny: 2 } },
+  Kitchen: { way: 'Recipes', name: 'Everything in Its Place', text: 'Once a turn, you may take a dish apart: all its ingredients are back on the table.',
+    win: 'Gather the ingredients and cook bigger and bigger dishes.', weak: 'The first turns: every ingredient alone is small.',
+    sign: { name: 'Order Up!', n: 2, text: 'Two ingredients you still lack come from your deck to your hand.' },
+    mix: [18, 0, 0], spells: { mend: 1, sign: 3, field: 1, draw: 2, dusk: 1, pit: 1, burn: 1, deny: 1, mirror: 1 } },
 };
 for (const s of [...Object.values(STYLES).flatMap((s) => [s, s.sign, s.make]), ...Object.values(SPELLS)]) if (s?.text) s.text = short(s.text); // as it is read, see points.js
 STYLES.Pixel = STYLES.Arcade; // the same rules under another name, see LIKE
 export const LIKE = { Pixel: 'Arcade' }; // in a duel such a deck simply is the other one
 // Who becomes whom: the list of those it takes, for each fused monster that is made of certain ones. The rider comes first.
-export const NEEDS = { glacendra: ['rimelda', 'frostvane'], kaishenar: ['kaivorn', 'shenlao'], ashkarion: ['dravenna', 'cindermaw'] };
-export const knit = (c) => (NEEDS[c.slug] ? { ...c, needs: NEEDS[c.slug] } : c);
+export const NEEDS = { glacendra: ['rimelda', 'frostvane'], kaishenar: ['kaivorn', 'shenlao'], ashkarion: ['dravenna', 'cindermaw'],
+  grilled_cheese: ['bun', 'cheddar'], burger: ['bun', 'patty'], fish_sandwich: ['bun', 'fillet', 'lettuce'], garden_club: ['bun', 'tomato', 'lettuce'], cheeseburger: ['bun', 'patty', 'cheddar'], clubossus: ['bun', 'cheddar', 'patty', 'fillet', 'lettuce', 'tomato'] };
+export const knit = (c, i, l) => { const needs = NEEDS[c.slug]; return needs?.every((slug) => l.some((x) => x.slug === slug)) ? { ...c, needs } : c; }; // for a whole list: l.map(knit)
 const PLAIN = { mix: [9, 3, 4], spells: { field: 2, equip: 2, smite: 1, mend: 1, burn: 1, mirror: 1 } };
 
 // Servants (role 'token') are in no deck and no hand, see Duel.servant().
@@ -217,7 +217,7 @@ const SIGN = {
   } },
   Puppet: { mark: (d, m) => open(m) && d.ranks(1 - d.player).length > 1, answer: (d) => d.ranks(d.player).length > 1, run: (d, z, m, n, at) => d.feud(1 - d.player, at) },
   Hero: { ok: (d) => d.free(d.player) !== undefined && !!d.rookie(d.player), answer: () => false, run: (d) => d.rally(d.player) }, // set, it answers the fall of the hero, see after()
-  Kitchen: { lack: 1 }, // it brings a card from beside the deck, see makes(): so many parts may be missing
+  Kitchen: { ok: (d) => d.lacks().length > 0, run: (d) => d.lacks().map((slug) => { const l = d.me.deck, [card] = l.splice(l.findIndex((c) => c.slug === slug), 1); d.me.hand.push(card); return { e: 'draw', p: d.player, card }; }) },
   Norse: { ok: (d) => d.side.some((s) => s.field.some(Boolean)), run: (d) => d.raze([1 - d.player, d.player].flatMap((p) => [0, 1, 2, 3, 4].filter((q) => d.side[p].field[q]).map((q) => [p, q]))) },
 };
 // Powers that add to the ATK of a deck's own monsters as long as they work. z: the zone of the monster, or the one it would come to.
@@ -230,7 +230,7 @@ const LIFT = {
 
 export class Duel {
   constructor(cards, deckA, deckB, seed = Date.now(), styles = []) {
-    this.cards = Object.fromEntries(cards.map((c) => [c.slug, knit(c)]));
+    this.cards = Object.fromEntries(cards.map(knit).map((c) => [c.slug, c]));
     const roll = random(seed); this.rolls = 0;
     this.rnd = () => { this.rolls++; return roll(); };
     this.ids = 0;
@@ -414,7 +414,7 @@ export class Duel {
 
   // ---- the same duel on two screens: plain data in, and a short sum of the whole state to compare
   // One move of the player whose turn it is: { a: 'summon', id, hidden, tributes, to (the zone, if chosen) } | { a: 'play', id, z, at (see marks), as (what a spell brings from beside the deck, see makes) } | { a: 'attack', z, t }
-  // | { a: 'turn', z } | { a: 'set', id } | { a: 'fuse', id, tributes, to } | { a: 'power', z, at, and what is given for it: id a card, tributes a monster } | { a: 'pull', t (the puppet deck turns this rival monster) } | { a: 'trade', id, as (the kitchen gives this card for an ingredient of that sandwich) } | { a: 'finish', ids (put away, if there are too many) },
+  // | { a: 'turn', z } | { a: 'set', id } | { a: 'fuse', id, tributes, to } | { a: 'power', z, at, and what is given for it: id a card, tributes a monster } | { a: 'pull', t (the puppet deck turns this rival monster) } | { a: 'split', z (the kitchen takes this dish apart) } | { a: 'finish', ids (put away, if there are too many) },
   // and { a: 'answer', z, id (the card given for it) } of the player who is asked. With p, the move is refused unless it is that player's turn. A bad move throws and changes nothing.
   do({ a, p, id, z, t, at, as, ids, hidden, tributes, to } = {}) {
     const zone = (q) => Number.isInteger(q) && q >= 0 && q < RULES.zones;
@@ -429,7 +429,7 @@ export class Duel {
     if (a === 'power') { const g = tributes ?? []; this.need(zone(z) && Array.isArray(g) && g.every(zone), 'There is no such zone.'); return this.start(z, { id, give: g[0], at: at ?? undefined }); }
     if (a === 'attack') { this.need(zone(z) && (t === undefined || t === null || zone(t)), 'There is no such zone.'); return this.attack(z, t ?? null); }
     if (a === 'pull') { this.need(zone(t), 'There is no such zone.'); return this.pull(t); }
-    if (a === 'trade') return this.trade(id, as);
+    if (a === 'split') { this.need(zone(z), 'There is no such zone.'); return this.split(z); }
     if (a === 'dock') { this.need(zone(z), 'There is no such zone.'); return this.dock(id, z); }
     if (a === 'turn') { this.need(zone(z), 'There is no such zone.'); return this.turnTo(z); }
     this.need(a === 'finish' && (ids === undefined || Array.isArray(ids)), 'Unknown move.');
@@ -456,56 +456,66 @@ export class Duel {
     const f = this.me.field, n = this.info(card).level, open = f.map((m, z) => z).filter((z) => f[z] && !f[z].hidden && !this.info(f[z]).extra), of = this.info(card).needs, fit = (a, b) => a !== b && (of ? of.includes(f[a].slug) && of.includes(f[b].slug) && f[a].slug !== f[b].slug : this.info(f[a]).level + this.info(f[b]).level >= n);
     return open.filter((a) => (give.length ? !give.includes(a) && fit(a, give[0]) : open.some((b) => fit(a, b))));
   }
-  canFuse(card) { return !['form', 'recipe'].includes(this.info(card).role) && this.winner === null && !this.me.barred && this.me.extra.some((c) => c.id === card.id) && this.partners(card).length > 1; }
+  canFuse(card) { return this.info(card).role !== 'form' && this.winner === null && !this.me.barred && this.me.extra.some((c) => c.id === card.id) && (this.dish(card) ? this.stock(card)?.some((x) => x.z !== undefined || this.free(this.player) !== undefined) ?? false : this.partners(card).length > 1); }
+  // ---- the kitchen: a dish is cooked of what stands on the table and what is in the hand, and holds its ingredients (m.of) until it falls or is taken apart. A smaller dish on the table goes in whole.
+  dish(x) { const { deck, needs } = this.info(x); return deck === 'Kitchen' && !!needs; }
+  // What goes into it: { z } from the table or { id } from the hand; null while something is missing.
+  stock(card) {
+    const f = this.me.field, need = [...this.info(card).needs], n = need.length, out = [], on = [0, 1, 2, 3, 4].filter((z) => f[z]).sort((a, b) => !!f[a].attacked - !!f[b].attacked || (f[b].of?.length ?? 0) - (f[a].of?.length ?? 0) || a - b);
+    const take = (l) => { const rest = [...need]; for (const s of l) { const i = rest.indexOf(s); if (i < 0) return false; rest.splice(i, 1); } need.splice(0, need.length, ...rest); return true; };
+    for (const z of on) if (f[z].of && f[z].of.length < n && take(f[z].of.map((c) => c.slug))) out.push({ z });
+    for (const z of on) if (!f[z].of && take([f[z].slug])) out.push({ z });
+    for (const c of this.me.hand) if (c.slug && take([c.slug])) out.push({ id: c.id });
+    return need.length ? null : out;
+  }
+  cook(card, zone) {
+    const n = this.player, p = this.me, l = this.stock(card), worn = this.worn(l.flatMap((x) => x.z ?? [])), out = [], of = []; p.extra.splice(p.extra.findIndex((c) => c.id === card.id), 1);
+    for (const x of l) if (x.z === undefined) { out.push({ ...this.pay(n, x.id), part: true, kept: true }); of.push(p.grave.pop()); } else { const k = p.grave.length; out.push({ ...this.destroy(n, x.z, 'fuse'), kept: true }); for (const c of p.grave.splice(k)) if (this.info(c).extra) this.stow(n, 'hand', c); else of.push(c); }
+    const to = zone !== undefined && !p.field[zone] ? zone : l.find((x) => x.z !== undefined)?.z ?? this.free(n);
+    p.field[to] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, of, ...this.late, ...worn };
+    return [...out, { e: 'summon', p: n, z: to, hidden: false, slug: card.slug, fuse: true }, ...this.moment({ when: 'summon', z: to })];
+  }
+  canSplit(z) { const m = this.me.field[z]; return this.is(this.player, 'Kitchen') && !this.me.pulled && this.winner === null && open(m) && !!m.of; }
+  split(z) { // on its own place and the free ones; who finds none goes to the hand
+    this.need(this.canSplit(z), 'You cannot take that apart now.'); const n = this.player, p = this.me, { pos, of } = p.field[z], worn = this.worn([z]), k = p.grave.length, out = [{ ...this.destroy(n, z, 'split'), kept: true }]; p.pulled = true;
+    this.stow(n, 'hand', p.grave.splice(k).at(-1)); for (const c of of) { const to = p.field[z] ? this.free(n) : z; if (to === undefined) { p.hand.push(c); out.push({ e: 'draw', p: n, card: c }); } else { out.push(this.rise(n, c, pos, 'split', to)); Object.assign(p.field[to], worn); } } return out;
+  }
+  // The ingredients that bring the cook closest to the next dish, out of the deck: first what the best dish within reach still lacks, then whatever he has none of.
+  lacks() {
+    const n = STYLES.Kitchen.sign.n, p = this.me, left = p.deck.filter((c) => c.slug).map((c) => c.slug), had = [...p.hand, ...p.field.flatMap((m) => m?.of ?? m ?? [])].map((c) => c.slug), out = [], want = (slug) => { const i = left.indexOf(slug); if (i >= 0 && out.length < n) { left.splice(i, 1); out.push(slug); } };
+    const near = p.extra.filter((c) => this.dish(c)).map((c) => ({ up: this.info(c).atk, l: this.info(c).needs.filter((slug) => !had.includes(slug)) })).filter((x) => x.l.length && x.l.length <= n && x.l.every((slug) => left.includes(slug))).sort((a, b) => b.up - a.up)[0];
+    near?.l.forEach(want); for (const slug of [...new Set(left)]) if (!had.includes(slug) && !out.includes(slug)) want(slug); [...left].forEach(want); return out;
+  }
   // The two that would become it by themselves: of several the ones that have not attacked, then the plainest. The place of the second one, the dragon, is where they meet.
   couple(card) {
     const f = this.me.field, l = this.partners(card); if (!this.info(card).needs || l.length < 2) return null;
     return this.info(card).needs.map((slug) => l.filter((z) => f[z].slug === slug).sort((a, b) => !!f[a].attacked - !!f[b].attacked || (f[a].plus ?? 0) - (f[b].plus ?? 0) || a - b)[0]);
   }
-  fuse(id, give, zone) {
+  fuse(id, give = [], zone) {
     const p = this.me, i = p.extra.findIndex((c) => c.id === id), card = p.extra[i], [a, b] = give;
-    this.need(card && this.canFuse(card), 'You cannot fuse now.'); this.need(give.length === 2 && this.partners(card).includes(a) && this.partners(card, [a]).includes(b), 'These two do not fit together.');
+    this.need(card && this.canFuse(card), 'You cannot fuse now.'); if (this.dish(card)) return this.cook(card, zone); this.need(give.length === 2 && this.partners(card).includes(a) && this.partners(card, [a]).includes(b), 'These two do not fit together.');
     this.need(zone === undefined || !p.field[zone] || give.includes(zone), 'That zone is taken.');
     const fed = this.feeds(give, card), worn = this.worn(give), out = give.map((z) => this.destroy(this.player, z, 'fuse')), z = zone ?? a; p.extra.splice(i, 1);
     p.field[z] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late, ...worn };
     return [...out, { e: 'summon', p: this.player, z, hidden: false, slug: card.slug, fuse: true }, ...this.feast(fed, z), ...this.moment({ when: 'summon', z })];
   }
-  // ---- what waits beside the deck and is brought by a spell (kind 'make', and a signature marked so): role 'form', another shape of the hero, or 'recipe', made of the ingredients in its list `needs`.
-  // The parts it takes, one for each it needs: { z } from the field or { id } from the hand, null where one is missing. z: the hero, if there are several.
+  // ---- what waits beside the deck and is brought by a spell (kind 'make'): another shape of the hero (role 'form').
+  // The hero it is made of: [{ z }], or [null]. z: which, if there are several; best one that can still strike.
   parts(card, z) {
-    const { role, needs, deck } = this.info(card), { field, hand } = this.me, taken = new Set(), take = (l) => { const x = l.find((q) => !taken.has(q)); if (x !== undefined) taken.add(x); return x; };
-    const on = [0, 1, 2, 3, 4].filter((q) => field[q]).sort((a, b) => (role === 'form' ? 1 : -1) * (!!field[a].attacked - !!field[b].attacked) || a - b); // a hero that can still strike, but ingredients that have struck
-    if (role === 'form') { const q = on.filter((x) => this.info(field[x]).deck === deck && (z === undefined || x === z))[0]; return [q === undefined ? null : { z: q }]; }
-    return needs.map((slug) => { const q = take(on.filter((x) => field[x].slug === slug)); if (q !== undefined) return { z: q }; const c = take(hand.filter((x) => x.slug === slug)); return c ? { id: c.id } : null; });
+    const { deck } = this.info(card), { field } = this.me, q = [0, 1, 2, 3, 4].filter((x) => field[x] && this.info(field[x]).deck === deck && (z === undefined || x === z)).sort((a, b) => !!field[a].attacked - !!field[b].attacked || a - b)[0];
+    return [q === undefined ? null : { z: q }];
   }
   asks(card) { const f = EFFECTS[card.slug]; return f?.cost === 'card' && f.when !== 'main'; } // a card of the hand, the one that is missed least
   fee(card) { const f = EFFECTS[card.slug]; return f?.cost === 'life' && f.when !== 'main' ? f.pay : 0; } // the life it costs to bring it
-  brings(k) { return k === 'make' || (k === 'sign' && !!SIGN[this.me.style]?.lack); }
-  canMake(card, k = 'make', z) {
-    const { role } = this.info(card), l = role === 'form' || role === 'recipe' ? this.parts(card, z) : [], have = l.filter(Boolean);
-    return have.length > 0 && l.length - have.length <= (k === 'sign' ? SIGN[this.me.style].lack : 0) && this.me.life > this.fee(card) && (!this.asks(card) || this.me.hand.length > 1) && (have.some((x) => x.z !== undefined) || this.free(this.player) !== undefined);
-  }
+  brings(k) { return k === 'make'; }
+  canMake(card, k = 'make', z) { return this.info(card).role === 'form' && !!this.parts(card, z)[0] && this.me.life > this.fee(card) && (!this.asks(card) || this.me.hand.length > 1); }
   // The cards beside the deck that a spell of this kind could bring now.
   makes(k = 'make') { return this.winner !== null || this.me.barred || !this.brings(k) ? [] : this.me.extra.filter((c) => this.canMake(c, k)); }
   make(card, z) {
     const n = this.player, p = this.me, l = this.parts(card, z).filter(Boolean), fee = this.fee(card), out = fee ? this.owe(this.hurt(n, fee), { p: n, slug: card.slug }) : []; if (this.asks(card) && p.hand.length) out.push(this.pay(n)); p.extra.splice(p.extra.indexOf(card), 1);
-    if (this.info(card).role === 'form') { // the same hero: his strength from cards, his position and what he has done stay with him
-      const q = l[0].z, m = p.field[q], left = this.fx(m)?.when === 'leave' ? { ...m } : null, was = { type: 'monster', slug: m.slug, id: m.id }; if (this.info(m).extra) p.extra.push({ ...was, extra: true }); else m.under = was;
-      Object.assign(m, { id: card.id, slug: card.slug, hidden: false }); delete m.known; out.push({ e: 'summon', p: n, z: q, hidden: false, slug: card.slug, form: was.slug }); if (left) out.push(...this.fire('leave', n, left, q)); return [...out, ...this.moment({ when: 'summon', z: q })];
-    }
-    const spice = l.map((x) => (x.z === undefined ? p.hand.find((c) => c.id === x.id) : p.field[x.z]).slug).filter((slug) => EFFECTS[slug]?.when === 'stack'), worn = this.worn(l.map((x) => x.z)), to = l.find((x) => x.z !== undefined)?.z ?? this.free(n); for (const x of l) out.push(x.z === undefined ? { ...this.pay(n, x.id), part: true } : this.destroy(n, x.z, 'fuse'));
-    p.field[to] = { id: card.id, slug: card.slug, pos: 'atk', hidden: false, attacked: false, turned: true, plus: 0, guard: 0, dash: 0, ...this.late, ...worn };
-    return [...out, { e: 'summon', p: n, z: to, hidden: false, slug: card.slug, fuse: true }, ...this.feast(spice, to), ...this.moment({ when: 'summon', z: to })];
-  }
-  // The exchange of the kitchen, once a turn: a card of the hand that this sandwich does not need goes, and the first ingredient it lacks comes from the deck; if only the recipe is missing, that ('make').
-  wanted(card) {
-    const { hand, back, deck } = this.me, l = this.info(card).role === 'recipe' ? this.parts(card) : []; if (!l.length) return undefined; const got = this.info(card).needs.find((slug, i) => !l[i] && deck.some((c) => c.slug === slug)); if (got || l.some((x) => !x)) return got;
-    return ![...hand, ...back].some((c) => c && !c.up && c.type === 'spell' && this.brings(c.kind)) && deck.some((c) => c.kind === 'make') ? 'make' : undefined;
-  }
-  spare(card) { return !this.is(this.player, 'Kitchen') || this.me.pulled || this.winner !== null || !this.wanted(card) ? [] : this.me.hand.filter((c) => !this.parts(card).some((x) => x?.id === c.id)); } // the cards that may go for it
-  trade(id, as) {
-    const p = this.me, n = this.player, card = p.extra.find((c) => c.id === as); this.need(card && this.spare(card).some((c) => c.id === id), 'You cannot swap that now.');
-    const slug = this.wanted(card), [got] = p.deck.splice(p.deck.findIndex((c) => (c.slug ?? c.kind) === slug), 1); p.pulled = true; const gone = this.pay(n, id); p.hand.push(got); return [{ e: 'style', p: n }, gone, { e: 'draw', p: n, card: got }];
+    // the same hero: his strength from cards, his position and what he has done stay with him
+    const q = l[0].z, m = p.field[q], left = this.fx(m)?.when === 'leave' ? { ...m } : null, was = { type: 'monster', slug: m.slug, id: m.id }; if (this.info(m).extra) p.extra.push({ ...was, extra: true }); else m.under = was;
+    Object.assign(m, { id: card.id, slug: card.slug, hidden: false }); delete m.known; out.push({ e: 'summon', p: n, z: q, hidden: false, slug: card.slug, form: was.slug }); if (left) out.push(...this.fire('leave', n, left, q)); return [...out, ...this.moment({ when: 'summon', z: q })];
   }
   novice(c) { return c.type === 'monster' && !this.info(c).extra; } // the plain hero
   // Last Stand: he comes to p's side, ready to strike in his own turn, on guard in the rival's.
@@ -839,11 +849,11 @@ export class Duel {
   // A servant of p's has fallen in battle: whoever mourns it takes life for it.
   toll(p) { return this.side[p].field.flatMap((m, z) => (this.winner === null && this.has(m, 'toll') ? [{ e: 'effect', p, z, slug: m.slug }, ...this.owe(this.hurt(1 - p, EFFECTS[m.slug].n), { p, slug: m.slug })] : [])); }
   destroy(p, z, why) {
-    const s = this.side[p], m = s.field[z]; if (s.shield && !['tribute', 'fuse', 'return'].includes(why)) return { e: 'style', p, kind: 'sign' }; // the shields hold
-    if (s.style === 'Hero' && !['tribute', 'fuse', 'return'].includes(why) && !(m.under && why === 'battle')) s.lost = true; // see after()
-    if (EFFECTS[m.slug]?.deed === 'land' && !m.mummy && !['tribute', 'fuse', 'return'].includes(why)) s.thrown = [...(s.thrown ?? []), { slug: m.slug, z }]; // see land()
-    s.field[z] = null; if (!m.token) s.grave.push(...(m.under ? [m.under] : []), ...(m.parts ?? []).map((c) => ({ type: 'monster', slug: c.slug, id: c.id })), { type: 'monster', slug: m.slug, id: m.id });
-    return { e: 'destroy', p, z, slug: m.slug, why, ...(m.token ? { token: true } : {}), ...(m.under ? { under: m.under.id } : {}), ...(m.parts?.length ? { parts: m.parts.length } : {}) }; // token: a servant goes to no graveyard; under: the hero in this form
+    const s = this.side[p], m = s.field[z]; if (s.shield && !['tribute', 'fuse', 'split', 'return'].includes(why)) return { e: 'style', p, kind: 'sign' }; // the shields hold
+    if (s.style === 'Hero' && !['tribute', 'fuse', 'split', 'return'].includes(why) && !(m.under && why === 'battle')) s.lost = true; // see after()
+    if (EFFECTS[m.slug]?.deed === 'land' && !m.mummy && !['tribute', 'fuse', 'split', 'return'].includes(why)) s.thrown = [...(s.thrown ?? []), { slug: m.slug, z }]; // see land()
+    s.field[z] = null; if (!m.token) s.grave.push(...(m.under ? [m.under] : []), ...(m.of ?? []), ...(m.parts ?? []).map((c) => ({ type: 'monster', slug: c.slug, id: c.id })), { type: 'monster', slug: m.slug, id: m.id });
+    return { e: 'destroy', p, z, slug: m.slug, why, ...(m.token ? { token: true } : {}), ...(m.under ? { under: m.under.id } : {}), ...(m.parts?.length || m.of ? { parts: m.parts?.length ?? m.of.length } : {}) }; // token: a servant goes to no graveyard; under: the hero in this form
   }
   // Several are destroyed by one card. list: [side, zone] of each. That the shields of a side hold is said once.
   raze(list, why = 'spell') { let held = false; return list.map(([p, z]) => this.destroy(p, z, why)).filter((e) => e.e === 'destroy' || (!held && (held = true))); }
@@ -866,7 +876,7 @@ export class Duel {
 // ---- the rival: plays one step at a time, so that the screen can show each. Returns null when its turn is over.
 // When to play the signature card: s is what the rival sees of the table (see think). Returns the zone it is meant for (for Fish: the rival's), or true.
 const WHEN = {
-  Dragon: () => true,
+  Dragon: () => true, Kitchen: () => true,
   Magician: (d, s) => { const k = d.me.count; return stars(k) >= d.foe.life || (k >= 3 && !s.spells); },
   Fish: (d, s) => { const z = d.top(s.q), last = s.seen.length === 1 && d.canBattle() && !d.me.hushed && s.own.filter((x) => d.canAttack(x.z)).length > 1; return z >= 0 && ((s.wall >= 2000 && (d.tier(d.foe.field[z]) > 0 || s.wall > s.best)) || last) ? z : last ? d.foe.field.findIndex(Boolean) : null; }, // or the last one in the way of many
   Tech: (d, s) => s.own.filter((x) => !x.m.hidden && (x.m.pos === 'atk' || d.canTurn(x.z))).at(-1)?.z,
@@ -945,12 +955,6 @@ function outlook(d, first) {
   const T = Math.max(0, ...c.side[q].field.filter((m) => m && !m.hidden).map((m) => c.atk(q, m))), sum = (x) => c.side[x].field.reduce((n, m) => n + (m ? dear(c, x, m) : 0), c.side[x].life / 1000);
   const care = trails(d) ? 0.2 : 0.4, risk = c.side[p].field.reduce((n, m) => n + (m && c.power(p, m) < T ? care * dear(c, p, m) + (m.pos === 'atk' ? (T - c.atk(p, m)) / 1500 : 0) : 0), 0); return sum(p) - sum(q) - risk + 0.6 * c.side[p].hand.length;
 }
-// The exchange that brings the computer closer to a sandwich, better than what it can serve already: { id, as }, or null.
-function errand(d, spells) {
-  const me = d.me, lack = (c) => d.parts(c).filter((x) => !x).length, may = Math.max(-1, ...spells.map((c) => (c.kind === 'sign' ? 1 : 0))), now = Math.max(0, ...spells.flatMap((c) => d.makes(c.kind)).map((c) => d.info(c).atk));
-  const list = me.extra.filter((c) => d.info(c).needs).map((c) => { const n = lack(c) - 1, i = me.hand[d.worst(d.player, (x) => d.spare(c).includes(x) && !(spells.length === 1 && spells[0] === x))]; return { c, i, up: d.info(c).atk / 1000 - (n <= may ? 0 : 1.5 * (n - Math.max(0, may))), n }; }).filter((x) => x.i && (x.n <= may ? d.info(x.c).atk > now : !now)), o = top(list, (x) => x.up);
-  return o ? { id: o.i.id, as: o.c.id } : null;
-}
 function bring(d, c, least = 0.2) {
   const now = outlook(d), l = d.makes(c.kind).flatMap((x) => (d.info(x).role === 'form' ? [0, 1, 2, 3, 4].filter((z) => d.canMake(x, c.kind, z)) : [undefined]).map((z) => ({ c, x, z }))); for (const o of l) o.up = outlook(d, (t) => t.play(c.id, o.z, undefined, o.x.id)) - now;
   const o = top(l, (y) => y.up); return o && o.up > least ? o : null;
@@ -979,9 +983,10 @@ function tries(d, know) {
     else if (['burn', 'sign', 'smite', 'equip', 'field', 'way', 'dusk', 'make'].includes(c.kind) && know(c.kind) && d.canPlay(c)) if (d.brings(c.kind)) out.push(...d.makes(c.kind).map((x) => ({ a: 'play', id: c.id, as: x.id }))); else for (const x of d.aims(c)?.map((z) => ({ z })) ?? at(c)) if (!(x.at > 4)) out.push({ a: 'play', id: c.id, ...x });
   }
   if (know('power')) for (const z of own) if (d.canStart(z)) { const f = EFFECTS[me.field[z].slug], give = f.cost === 'give' ? d.gives(z).sort((a, b) => d.atk(p, me.field[a]) - d.atk(p, me.field[b])).slice(0, 1) : undefined; if (['burn', 'heal', 'kill', 'return', 'grow', 'twice', 'veil', 'weaken'].includes(f.deed)) for (const x of at(me.field[z])) if (!(x.at > 4)) out.push({ a: 'power', z, ...x, ...(give ? { tributes: give } : {}) }); }
-  if (know('fuse')) for (const c of me.extra) if (d.canFuse(c)) { const l = d.partners(c); out.push(...l.flatMap((a) => d.partners(c, [a]).filter((b) => a < b).map((b) => ({ a: 'fuse', id: c.id, tributes: [a, b] }))).slice(0, 3)); }
+  if (know('fuse')) for (const c of me.extra) if (d.canFuse(c)) { if (d.dish(c)) { out.push({ a: 'fuse', id: c.id }); continue; } const l = d.partners(c); out.push(...l.flatMap((a) => d.partners(c, [a]).filter((b) => a < b).map((b) => ({ a: 'fuse', id: c.id, tributes: [a, b] }))).slice(0, 3)); }
   for (const z of own) if (me.field[z].pos === 'def' && d.canTurn(z)) out.push({ a: 'turn', z });
   for (const t of [0, 1, 2, 3, 4]) if (d.canPull(t)) out.push({ a: 'pull', t });
+  if (know('power')) for (const z of own) if (d.canSplit(z) && !me.field[z].attacked) out.push({ a: 'split', z });
   if (know('power')) for (const c of me.hand) if (!had.has(`${c.slug} docked`) && d.canDock(c)) { had.add(`${c.slug} docked`); out.push(...d.docks().filter((z) => d.canAttack(z)).map((z) => ({ a: 'dock', id: c.id, z }))); }
   return out;
 }
@@ -1091,6 +1096,12 @@ function docking(d, wall) {
   const c = top(l, rise); return () => d.dock(c.id, z);
 }
 // What a rival may know besides monsters and its deck's power, in the order in which a tour teaches it: every new one knows one more.
+// What the kitchen does best now: cooks a dish, or takes one apart. By how both sides stand after the attacks of this turn.
+function chef(d, after) {
+  const now = outlook(d), l = d.me.extra.filter((c) => d.dish(c) && d.canFuse(c)).map((c) => ({ go: () => d.fuse(c.id), up: outlook(d, (t) => t.fuse(c.id)) - now + 0.6 * d.stock(c).filter((x) => x.id).length }));
+  if (!after) for (const z of [0, 1, 2, 3, 4]) if (d.canSplit(z)) l.push({ go: () => d.split(z), up: outlook(d, (t) => t.split(z)) - now - 0.4 });
+  const o = top(l, (x) => x.up); return o && o.up > 0.1 ? o.go : null;
+}
 export const TRICKS = ['field', 'burn', 'equip', 'sign', 'fuse', 'power', 'mend', 'smite', 'draw', 'mirror', 'dusk', 'gale', 'pit', 'bolt', 'revive', 'hush', 'set', 'deny'];
 export function think(d, tricks = TRICKS.length) { // tricks: how many of them it knows
   const p = d.player, me = d.me, foe = d.foe, q = 1 - p, way = me.style;
@@ -1135,11 +1146,12 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     if (has('mend') && me.life < 7000) return () => d.play(has('mend').id);
     if (d.is(p, 'Magician') && me.ground && has('field')) return () => d.play(has('field').id); // one more rune
     const sign = () => {
-      const c = d.brings('sign') ? null : has('sign'), z = c && WHEN[way](d, s), aims = c && d.aims(c);
+      const c = has('sign'), z = c && WHEN[way](d, s), aims = c && d.aims(c);
       return !c ? null : aims ? (aims.includes(z) ? () => d.play(c.id, z) : null) : z === true ? () => d.play(c.id) : d.marks(c)?.includes(z) ? () => d.play(c.id, undefined, z) : null;
     }, clear = CLEARS.includes(way) && sign(); if (clear) return clear;
+    if (way === 'Kitchen' && knows('fuse')) { const go = chef(d, after); if (go) return go; }
     // Rider and dragon: at once when the one gets through where the two do not, otherwise when both have struck.
-    const pair = knows('fuse') ? top(me.extra.filter((c) => d.info(c).needs && d.canFuse(c)), (c) => d.info(c).atk) : null, two_ = pair && d.couple(pair);
+    const pair = knows('fuse') ? top(me.extra.filter((c) => d.info(c).needs && !d.dish(c) && d.canFuse(c)), (c) => d.info(c).atk) : null, two_ = pair && d.couple(pair);
     if (pair) { const A = d.info(pair).atk + d.bonus(me), done = two_.every((z) => !d.canAttack(z)); if (after || done || (A > wall && two_.every((z) => d.strike(p, me.field[z]) <= wall))) return () => d.fuse(pair.id, two_); }
     // Two that cannot get through alone become one that can: the weakest pair that fits.
     const fused = after || !knows('fuse') ? null : me.extra.filter((c) => !d.info(c).needs && d.canFuse(c)).sort((a, b) => d.info(b).atk - d.info(a).atk)[0];
@@ -1151,9 +1163,8 @@ export function think(d, tricks = TRICKS.length) { // tricks: how many of them i
     // A set monster turns over when that strikes something: the ambush deck's own, or one with an effect for it.
     const strikes = way === 'Shadow' && d.top(q, d.n(p)) >= 0, trick = (slug) => { const f = EFFECTS[slug]; return f?.when === 'flip' && (f.deed === 'kill' ? d.top(q, f.n) >= 0 : f.deed === 'return' ? seen.length > 0 : true); };
     // What a spell brings from beside the deck; the kitchen first swaps a card when that leads to something better.
-    const change = [has('make'), d.brings('sign') ? has('sign') : null].filter(Boolean), go = way === 'Kitchen' && knows('power') ? errand(d, change) : null, swap = go && (() => d.trade(go.id, go.as)); if (swap && change.length) return swap;
-    for (const c of change) { const o = bring(d, c, c.kind === 'sign' ? 0.6 : 0.2); if (o) return () => d.play(c.id, o.z, undefined, o.x.id); }
-    if (swap) return swap;
+    const change = [has('make')].filter(Boolean);
+    for (const c of change) { const o = bring(d, c); if (o) return () => d.play(c.id, o.z, undefined, o.x.id); }
     const pick = () => {
       const can = me.hand.filter((c) => d.canSummon(c) && worthy(c)), free = can.filter((c) => !d.cost(c));
       // Holding a two-tribute monster with one body on the field: bring a second body first, then the giant.
