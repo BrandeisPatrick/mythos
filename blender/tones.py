@@ -25,7 +25,7 @@ FAMILY = dict(
     kitchen=dict(tones=('#a87a50', '#cc9f72', '#e6c49c'), grain='wood', stones='staves', size=2.35, joint=0.02, round=0.05, step=0.012, gloss=0.45, tone=0.14, accent='#d8583c'),
     sports=dict(tones=('#a86e3c', '#dcb283', '#fff2de'), grain='wood', stones='planks', size=0.62, joint=0.012, round=0.03, step=0.006, gloss=1.3, tone=0.17, accent='#e06a1c'),
     puppet=dict(tones=('#4c302a', '#70493f', '#966a5c'), grain='wood', stones='planks', size=1.5, joint=0.03, round=0.07, step=0.018, gloss=0.7, tone=0.08, accent='#e8b04c'),
-    norse=dict(tones=('#4a4640', '#6a645c', '#8f887d'), grain='wood', stones='planks', size=2.0, joint=0.04, round=0.14, step=0.035, gloss=0.2, tone=0.115, accent='#a8dcf4'),
+    norse=dict(tones=('#4c4645', '#6e6664', '#958c8a'), grain='wood', stones='planks', size=2.0, joint=0.04, round=0.14, step=0.035, gloss=0.2, hush=0.6, tone=0.115, accent='#a8dcf4'),
     # metal
     tech=dict(tones=('#46596a', '#66798a', '#8d9fae'), grain='metal', stones='hex', size=2.6, joint=0.025, round=0.08, step=0.025, gloss=0.9, tone=0.1, accent='#a8ecff'),
     starship=dict(tones=('#8e949c', '#b2b8be', '#d6dade'), grain='metal', stones='grid', size=4.8, joint=0.025, round=0.08, step=0.02, gloss=0.8, tone=0.21, accent='#ff8a2c'),

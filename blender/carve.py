@@ -29,6 +29,7 @@ LOOK = dict(
     size=4.2, joint=0.05, round=0.32, step=0.05,  # metres: size of a stone, half width of a joint, width of its rounded edge, how high it stands above the joint
     grain='basalt',       # basalt, marble, sand, asphalt, wood, metal, glass, icing, grass or woven
     field=(10.75, 8.95, 2.3),  # the one calm slab under all places: half width, half depth, radius of its corners
+    hush=0.0,             # how much of the shadows that fall on the middle is taken away (0 to 1)
     ink=(0.014, 0.5),     # inlays of the theme: how deep they are carved, how much lighter they are
     star=8,               # points of the star in the medallion; sign=[...] puts something else there, marks=[...] adds carved lines and inlaid fields, see drawn()
     gloss=0.35, relief=2.0, shade=0.9, pool=0.16, rim=0.3, seed=3)  # strength of gloss, relief and shade in the joints; how much lighter the middle and darker the rim is
@@ -178,7 +179,7 @@ def shape_mask(edge): return True if edge is None else edge > 0.12
 def paint(light, tone, look, half, shape, sun, px=2048, calm_light=0.85, ink=None):
     """light: what falls on a flat sheet, linear, 1 in the middle; tone: how bright the middle shall be; sun: where it stands. -> the finished floor, linear."""
     o = {**LOOK, **look}; g = ((np.arange(px) + 0.5) / px * 2 * half - half).astype(np.float32); x, y = np.meshgrid(g, -g); m = px / 2 / half  # m: pixels per metre
-    h, own, calm, edge = relief(o, x, y, half, shape); gh, gt = grain(o['grain'], x, y, o['seed'], o); own = blur(own, 1); L = resize(light.astype(np.float32), px); grey = (L @ np.array([0.21, 0.72, 0.07], np.float32))[..., None]; L = mix(L, grey, calm_light); direct = 0.66 * ease(grey[..., 0], 0.45, 1.0)
+    h, own, calm, edge = relief(o, x, y, half, shape); gh, gt = grain(o['grain'], x, y, o['seed'], o); own = blur(own, 1); L = resize(light.astype(np.float32), px); grey = (L @ np.array([0.21, 0.72, 0.07], np.float32))[..., None]; L = mix(L, grey, calm_light); q = (o['hush'] * calm)[..., None] * (1 - ease(grey, 0.75, 1.0)); L = L * mix(1.0, 0.95 / np.maximum(grey, 0.05), q); grey = mix(grey, 0.95, q); direct = 0.66 * ease(grey[..., 0], 0.45, 1.0)
     if ink is not None and ink.size > 1: e = blur(ink.astype(np.float32), 1); e = np.where(shape_mask(edge), e, 0); h = h - o['ink'][0] * e; own = own + o['ink'][1] * e  # the theme's own inlays, carved tone on tone
     k = h + gh * (1 - 0.35 * calm); dx, dy = np.gradient(k, axis=1) * m * o['relief'], -np.gradient(k, axis=0) * m * o['relief']; N = np.stack([-dx, -dy, np.ones_like(dx)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True)
     az = math.atan2(sun[1], sun[0]); el = math.radians(38); S = np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)], np.float32)  # low, so that every carving shows
