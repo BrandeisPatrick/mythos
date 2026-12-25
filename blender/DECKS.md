@@ -56,3 +56,14 @@ Put the shared parts and painters into one file, `blender/decks/<deck>.py`, and 
 - Clips `idle`, `attack`, `defend`, `summon` as in README.md. Final build with 2048 texture, card art, `node tools/web.mjs <slug>`; the web file near 1 MB, at most 1.8 for a boss.
 - Commit script, `<slug>.json`, `<slug>_art.png` and `<slug>_web.glb`. **Never commit the big `<slug>.glb`**: the repository is already huge, and the script makes it again in a minute.
 - Judge from the game's camera (yaw -135 and 45, pitch 58) and from 1.5 m at the head. Put the finished deck side by side in one picture `blender/decks/<deck>.webp` (at most 300 KB).
+
+## How a deck is made by one session
+
+- **Read:** this file, README.md, `brush.py` with `examples/brush_demo.py` and `examples/brush.webp`, `forge.py`; for people `human.py` with `monsters/hoplyon.py`.
+- **Set up:** `python3.13 -m venv /opt/blender-venv && /opt/blender-venv/bin/pip install bpy==5.3.1 numpy pillow` and `npm install`. Chromium for the sheets is there. At most two Blender jobs at a time.
+- **Judge:** after every build draw sheets, open the pictures and be harsh: outline, head, painted surface from 1.5 m, game camera, does it look like its family. A repainted monster is delivered only if it is clearly better than before.
+- **Names:** original, one word, in the manner of the existing ones. Card stats like monsters of the same level in assets/monsters/index.json.
+- **Deliver** on the branch you were given, which many others push to, only your own files: `blender/decks/<deck>.md .py .webp`, `blender/monsters/<slug>.py`, `assets/monsters/<slug>/` with `.json _art.png _web.glb`. No index.json, no `_card.webp`, no game code, no change to
+  forge.py or brush.py: what is missing there goes into your deck's file, and you say so in the report. If a push collides: `git fetch origin <branch> && git merge --no-edit --autostash FETCH_HEAD`, push again. Never force-push, open no pull request, put no person's name, address or AI model name into files or commits (the
+  usual commit trailer is fine), spend no money. If something is refused for another reason, stop that step and report it.
+- **Report** after the three pilots and at the end, at most 120 words: slugs, triangles, size of the web files, what is still weak, path of the picture. Nobody answers at night: decide within this book.
