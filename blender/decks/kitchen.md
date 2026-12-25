@@ -1,0 +1,44 @@
+# Kitchen (deck 'Kitchen')
+
+**One idea:** gather the recipe, then summon the sandwich. Four small living ingredients come first; with the right ones on the table a recipe stacks them into one great creature, and one still sees every layer.
+
+## Building rule
+1. **The food is the body, the bread is the armour.** Each ingredient is one great shape. A sandwich is a real, famous kind of sandwich and one animal: its layers, in their real order, are the anatomy.
+2. **Layers from the side are the signature:** crust, crumb, lettuce frill, tomato, cheese drip, meat, sauce. Every layer stands a little further out than the one above it, so that the camera of the table sees it too.
+3. **Flesh is tomato coral:** head, limbs and tail of all nine are the same smooth coral skin, cream below, with cream nails. That is what ties golden bread, yellow cheese, red tomato and pink ham together.
+4. Every layer has a bone of its own (`lay1`, `lay2` ...): it drops, leans, squeezes and falls apart.
+5. Pores, blisters, seeds, scoring, veins, grill marks and the checked cloth are **painted**. Built are only what changes the outline: frills, drips, slices.
+
+## Materials
+Matt (`matt()`): crumb, cloth, toast, patty | satin (`satin()`): crust, cheese, skin, lettuce, ham | wet (`wet()`): sauce, tomato, eyes, olive.
+
+## Colours
+Tomato coral `#ff6a4d` (deep `#d43a28`, light `#ff9d7e`), cream `#fff2dc`, golden crust `#dc9440`. Shadows are wine `#8a1f2a` in red and burnt sugar `#8a4318` in gold, never grey.
+Ingredients by colour at 100 pixels: bread gold `#dc9440`, cheese yellow `#ffcb3a`, tomato red `#e8291c` with a green star, ham pink `#ff93a4`.
+
+## Sign of the family
+The **checked cloth**, coral and cream, tied round every one (sash, collar or saddle) with a knot of two pointed ends where the camera sees it.
+
+## Eyes
+Round, cream, olive green iris, always under a heavy lid of the creature's own skin: calm and proud. The lid is a bone of its own (`lids`): asleep it is shut, and a sandwich opens its eyes last.
+
+## Sizes
+Ingredients 1.2 to 1.6 m, one shape and the cloth. Sandwiches 2.4 to 4 m long, three to six layers. Boss 3.6 m, broad, everything, the olive on its pick as crown.
+
+## The nine
+
+| | Monster | What it is, and how the real one is built | Outline | Needs | Job |
+| --- | --- | --- | --- | --- | --- |
+| normal 2 | **tomatoad** Tomatoad | Beefsteak tomato, ribbed, green calyx; and the tomato frog, which is real and as red | round, squat | | leaper |
+| normal 2 | **loafric** Loafric | Country loaf: scored crust, the lifted "ear" of the cut, open crumb; shield = one slice | upright egg with a round shield | | guard |
+| normal 3 | **emmentail** Emmentail | Wedge of holey cheese with its rind; a mouse | wedge, two round ears, long tail | | thief |
+| normal 4 | **porkullis** Porkullis | Baked ham: scored in diamonds, a clove in each, honey glaze, cut face with bone and fat rim; a boar | heavy drop with tusks | | charge |
+| recipe 5 | **mantamelt** Mantamelt | Grilled cheese: two toasts with grill marks, cheese that runs out at the edge | kite with raised wings, cheese-string tail | loafric, emmentail | glider |
+| recipe 5 | **bunkertoise** Bunkertoise | Hamburger: bottom bun, lettuce, patty, cheese, tomato, sauce, sesame bun; a tortoise | dome on four legs | loafric, porkullis | wall |
+| recipe 6 | **subodile** Subodile | Submarine roll cut open lengthwise: ham folds, cheese, tomato, lettuce, oil; a crocodile, the cut is its bite | long and low, jaws | loafric, tomatoad, porkullis | hunter |
+| recipe 7 | **sandwyrm** Sandwyrm | Banh mi: thin crackling baguette, pickled carrot, cucumber, coriander, chilli; a long dragon | S with fins and crest | loafric, emmentail, tomatoad | striker |
+| boss, recipe 8 | **clubossus** Clubossus | Club sandwich: three toasts, two fillings, everything on it, held by one pick with an olive | broad giant on his fists | all four | titan |
+
+## Clips
+`idle attack defend summon` as in every deck, and `defeat`: it falls apart into its layers and stays down (the last frame is not the stance).
+JSON: `role` is `normal` or `recipe`; a recipe carries `needs`, the slugs of its ingredients.
