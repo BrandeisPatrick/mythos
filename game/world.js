@@ -446,7 +446,7 @@ export function createWorld(canvas) {
   function prepare(card, now) {
     let p = made.get(card.slug); if (!p) {
       p = raise(card).then(async (m) => {
-        const was = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); odd = true; const programs = renderer.compileAsync(m.root, camera, scene); renderer.setRenderTarget(was);
+        const was = renderer.getRenderTarget(); renderer.setRenderTarget(composer.readBuffer); odd = true; const programs = renderer.compileAsync(m.root, camera, scene); renderer.setRenderTarget(was);
         await Promise.all([Promise.race([programs, new Promise((ok) => setTimeout(ok, 1200))]), upload(m)]); return m;
       }); made.set(card.slug, p); p.catch(() => { if (made.get(card.slug) === p) made.delete(card.slug); });
     }
@@ -808,8 +808,9 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   let under = null, drawn = 0; // whether a page covers the scene: then six pictures a second are enough
   let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
   let calmed = 0, patience = 10, climbed = -99;
+  // composer.readBuffer is the one buffer that the scene is drawn into.
   // The steps, least visible first: coarser bodies a little nearer, no soft glow; no specks; shadows every other picture; then sharpness, at last without smoothed edges.
-  function thrift(n) { spare = n; bloom.enabled = n < 1; const k = n > 4 ? (small ? 0 : 2) : small ? 2 : 4, b = composer.renderTarget1; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
+  function thrift(n) { spare = n; bloom.enabled = n < 1; const k = n > 4 ? (small ? 0 : 2) : small ? 2 : 4, b = composer.readBuffer; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = n < 2; renderer.shadowMap.autoUpdate = n < 3; const s = [1, 1, 1, 1, 0.82, 0.7, 0.6][n]; if (s !== sharp) { sharp = s; resize(); } }
   // Close to a monster the shadows are drawn for it alone: four times as fine at the same cost.
   let lit = null, near = null;
   function aimSun() {
