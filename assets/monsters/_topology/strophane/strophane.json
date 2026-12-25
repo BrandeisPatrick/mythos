@@ -1,0 +1,73 @@
+{
+  "slug": "strophane",
+  "name": "Strophane, One-Sided Drake",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "attribute": "WIND",
+  "level": 3,
+  "atk": 1400,
+  "defense": 1700,
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "It has no other side to be on. Turn your back to it, walk far enough, and you will be facing it.",
+  "model": "strophane.glb",
+  "art": "strophane_art.png",
+  "tris": 18234,
+  "bones": 37,
+  "size": [
+    2.65,
+    2.48,
+    1.57
+  ],
+  "min": [
+    -1.33,
+    -1.04,
+    0.01
+  ],
+  "max": [
+    1.33,
+    1.44,
+    1.57
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.5,
+      "loop": true
+    },
+    "stance": {
+      "seconds": 4.5,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    },
+    "tie": {
+      "seconds": 1.667,
+      "loop": false
+    },
+    "untie": {
+      "seconds": 1.667,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.333,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
