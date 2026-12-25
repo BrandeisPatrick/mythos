@@ -1,35 +1,35 @@
 {
   "slug": "hoplyon",
   "name": "Hoplyon, Lion Guard",
-  "deck": "Myth",
-  "role": "small",
   "attribute": "LIGHT",
   "type": "Warrior",
+  "deck": "Myth",
+  "role": "small",
+  "accent": "#ffe08a",
+  "lore": "The temple has been empty for a thousand years, and nobody has thought to tell him. Those who come to pray find the door open; those who come to steal find the lion awake.",
   "level": 4,
   "atk": 1700,
   "defense": 1700,
-  "accent": "#ffe08a",
   "range": "melee",
-  "reach": 3.4,
-  "lore": "The temple has been empty for a thousand years, and nobody has thought to tell him. Those who come to pray find the door open; those who come to steal find the lion awake.",
+  "reach": 2.9,
   "model": "hoplyon.glb",
   "art": "hoplyon_art.png",
-  "tris": 119199,
-  "bones": 87,
+  "tris": 118772,
+  "bones": 70,
   "size": [
-    1.42,
-    0.99,
-    2.27
+    1.59,
+    1.55,
+    1.92
   ],
   "min": [
     -0.68,
-    -0.52,
-    0.0
+    -0.95,
+    -0.03
   ],
   "max": [
-    0.74,
-    0.47,
-    2.27
+    0.91,
+    0.6,
+    1.89
   ],
   "clips": {
     "idle": {
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.133,
       "loop": false
     }
   },
