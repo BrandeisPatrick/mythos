@@ -296,6 +296,14 @@ def comet(at, r, away, length, c0='#ffc060', c1='#ff3a10', power=6, tongues=14, 
         plume(P, [R * q for q in np.interp(np.linspace(0, 1, len(P)), (0, .15, .35, 1), (.3, .9, 1, .08))], air(c0, c1, power * g.uniform(.8, 1.4), .9, 1.1, 2, .1), 12)
 
 
+def vanish(h, *names):
+    """Materials of a hero that are not seen in this picture."""
+    for m in mats_of(h):
+        if m.name.split('.')[0] in names:
+            nt, N, L = nodes(m); t = N('ShaderNodeBsdfTransparent')
+            L(t.outputs[0], next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL').inputs['Surface'])
+
+
 def calm(h, k=1.0):
     """The shining parts of a hero shine less, so that a face or a dial stays readable."""
     for m in mats_of(h):
@@ -757,7 +765,7 @@ def revive():
 def hush():
     """Bell of Silence: the great bell has spoken. The ring of sound has reached the elbow of the striker, and what it has passed is grey and stiff."""
     stage('shadow', sky=.08, dark=.16)
-    o = hold(hero('onibara', 'attack', 1.25, face=-40, size=1.12, glow=.3)); plant(o, 1.35, .75, .1)
+    o = hold(hero('onibara', 'attack', 1.25, face=-60, size=1.12, glow=.3)); plant(o, 1.5, .4, .12)
     dye(mats_of(o), '#5a564e')
     _, club = blade(o, 'club')
     top = V3((club.x + .55, club.y + .35, club.z - .30))  # under the club, a hand's breadth free
@@ -806,9 +814,9 @@ def gale():
     plant(h, -.3, 1.4, 1.85)
     bend(h, 'neck1', x=8, z=8); bend(h, 'head', x=16, z=10)
     camera((.5, -4.6, .5), (0, 1.0, 3.0), lens=26, focus=(0, -.2, 2.8), f=5, roll=-8)
-    q = rip(3, .5, .22, .06); back = picture('cards/back.webp', .10, dark=.5); shreds = [solid('#26408c', .5), solid('#d8b468', .4, .5), solid('#c8fff0', .5, 0, '#8dffd0', 3)]
-    leafcard((.42, -2.1, 1.15), (14, -30, 26), 1.2, back, right=q, curl=-.25, bend_=.1, edge='#8dffd0')
-    leafcard((1.10, -2.0, 1.55), (-6, -4, -30), 1.2, back, left=q, curl=-.25, bend_=.1, edge='#8dffd0')
+    q = rip(3, .5, .22, .06); back = picture('cards/back.webp', .45, dark=.95); shreds = [solid('#26408c', .5), solid('#d8b468', .4, .5), solid('#c8fff0', .5, 0, '#8dffd0', 3)]
+    leafcard((.42, -2.1, 1.15), (14, -30, 26), 1.2, back, right=q, curl=-.25, bend_=.1, edge='#a8ffdc', power=14)
+    leafcard((1.10, -2.0, 1.55), (-6, -4, -30), 1.2, back, left=q, curl=-.25, bend_=.1, edge='#a8ffdc', power=14)
     for p, rot, z in (((-1.75, -.4, 1.35), (40, 30, 30), .9), ((2.5, 1.2, 2.2), (-30, -40, 20), 1.0), ((-3.0, 3.4, 2.6), (60, 10, 50), 1.0), ((2.9, 4, 5.4), (20, 60, -30), 1.0)):
         leafcard(p, rot, z, back, bend_=.25, twist=.2)
     g = np.random.RandomState(9)
@@ -826,6 +834,8 @@ def gale():
     lamp('SUN', (-3.4, -3.6, 5.0), '#fff4dc', 3.6, to=(0, 0, 0), size=.4)
     lamp('SPOT', (3.6, 5, 5.5), '#8fb0c8', 30, to=(0, 1.2, 3), size=.5, angle=50)
     lamp('AREA', (3.2, -3.8, 1.6), '#9ab0b8', 1.4, to=(0, 0, 2.6), size=2)
+    lamp('SPOT', (3.4, -.2, 3.6), '#d8fff0', 9, to=(.8, -2.0, 1.4), size=.2, angle=40)
+    lamp('SPOT', (-.6, -4.6, 2.6), '#dff4ff', 3.5, to=(.75, -2.0, 1.35), size=.3, angle=34)
     rocks(40, (0, .8, 0), 3.6, .07, 1.2, solid('#7a857f', .9), 3)
     mist(.010, '#c8fff4', hi=(20, 25, 10))
 
@@ -885,7 +895,7 @@ def pit():
                   (26 * k * math.sin(a) + g.normal(0, 3), -26 * k * math.cos(a) + g.normal(0, 3), g.normal(0, 4) * k))
     m = hold(hero('lanternmaw', 'attack', 1.0, size=2.2, dark=.6, glow=.3))
     m['root'].rotation_euler = (math.radians(-36), 0, math.radians(8)); m['root'].location = (.0, -1.2, -3.36)
-    v = hold(hero('vectorion', 'attack', 1.15, size=1.0, glow=.35))
+    v = hold(hero('vectorion', 'attack', 1.15, size=1.0, glow=.35)); vanish(v, 'glow:#ffe23a', 'glow:#ffffff', 'glow:#b9f5ff')
     v['root'].rotation_euler = (Matrix.Rotation(math.radians(30), 3, 'Y') @ Matrix.Rotation(math.radians(-62), 3, 'X') @ Matrix.Rotation(math.radians(4), 3, 'Z')).to_euler()
     v['root'].location += V3((.12, -.3, 2.14)) - spot_of(v, 'hips')
     bpy.context.view_layer.update()

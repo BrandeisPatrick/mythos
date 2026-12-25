@@ -1,0 +1,58 @@
+{
+  "slug": "ronix",
+  "name": "Ronix, Blade Courier",
+  "attribute": "WIND",
+  "type": "Machine Warrior",
+  "deck": "Tech",
+  "role": "small",
+  "level": 4,
+  "atk": 1900,
+  "defense": 800,
+  "range": "melee",
+  "reach": 3.1,
+  "accent": "#7fdcff",
+  "lore": "It has never once stopped at a gate, and it has never once been asked to open one twice. The message is always the same length: two strokes.",
+  "model": "ronix.glb",
+  "art": "ronix_art.png",
+  "tris": 118055,
+  "bones": 64,
+  "size": [
+    0.72,
+    0.67,
+    1.82
+  ],
+  "min": [
+    -0.34,
+    -0.32,
+    -0.0
+  ],
+  "max": [
+    0.38,
+    0.35,
+    1.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
