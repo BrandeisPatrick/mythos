@@ -141,7 +141,7 @@ def sign_egypt():
     k = Z.Skin(); prof = [(1.24, 0), (1.22, 4.5), (1.14, 7.2), (1.0, 9.0), (.98, 9.7), (1.06, 10.3), (1.34, 11.4), (1.85, 12.5), (1.92, 13)]
     for x, t in ((-5.0, .5), (5.0, 2.2)): k.turned([(r * .8, h * .8 - 1) for r, h in prof], (x, 4.2, 0), 40, turn=t, v=[h / 13 for _, h in prof])
     k.add(Put(), E.columns(), sharp=60)
-    b = F.stand(hero('khepharon', 'idle', .4, face=0, size=1.2, glow=1.6), 0, 1.7, -.85)
+    b = F.stand(hero('khepharon', 'idle', .4, face=0, size=1.2, glow=.7), 0, 1.7, -.85)
     gold = solid('#e8a838', .26, 1.0); dark = solid('#2a3cae', .3); g, q = Geo(), Geo(); A, B = np.array((-2.15, -.7, 3.86)), np.array((2.05, -.7, 4.22)); M = np.array((0, -.7, 4.42))
     g.tube([A + (-.12, 0, .16), A + (0, 0, .02), A * .55 + M * .45 + (0, 0, .12), M, B * .55 + M * .45 + (0, 0, .12), B + (0, 0, .02), B + (.12, 0, .16)], [.03, .07, .085, .12, .085, .07, .03], 14, 1, 6); q.blob(M, (.17, .17, .17), 1, 0, 12); g.tube([M, M + (0, 0, .5)], [.05, .03], 10)
     bowls = []

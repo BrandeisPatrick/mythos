@@ -27,11 +27,35 @@ BRICK, OCHRE = '#a8321c', '#e09a35'                      # the display colours: 
 HORN, HORN2, GUM, MOUTH, TONGUE = '#3a2820', '#cdb48a', '#8c3b3a', '#5a1a22', '#b85a58'
 
 
+COAT = [UMBER, BARK, CHESTNUT, TAWNY]
+
+
+def coat(spine, back, flank, low):
+    """The one back colour an animal has for its own, from the spine down to the edge of the belly: from above it is told apart by it.
+    -> (BARK, CHESTNUT, TAWNY) for the rest of its script."""
+    global BARK
+    COAT[:] = [spine, back, flank, low]
+    BARK = back
+    return back, flank, low
+
+
 # ================================================================ kit 1: soft bodies
 
 def unit(a):
     a = np.asarray(a, float)
     return a / (np.linalg.norm(a, axis=-1, keepdims=True) + 1e-12)
+
+
+COAT = [UMBER, BARK, CHESTNUT, TAWNY]
+
+
+def coat(spine, back, flank, low):
+    """The one back colour an animal has for its own, from the spine down to the edge of the belly: from above it is told apart by it.
+    -> (BARK, CHESTNUT, TAWNY) for the rest of its script."""
+    global BARK
+    COAT[:] = [spine, back, flank, low]
+    BARK = back
+    return back, flank, low
 
 
 # ================================================================ kit 1: soft bodies
@@ -845,11 +869,11 @@ class Hide:
         side = np.clip(.49 - .28 * n[:, 2] - .20 * n[:, 0] * np.sign(t.wx) - .14 * np.minimum(n[:, 0] * np.sign(t.wx), 0), 0, 1)
         h.b = (h.a / 180 * (1 - h.limb) + side * h.limb).astype(np.float32)
 
-    def base(h, line=.60, soft=.10, back=BARK, flank=CHESTNUT, low=TAWNY, belly=SAND, wave=.03):
-        """Countershading: dark back, chestnut flank, sand belly."""
-        t = h.t
+    def base(h, line=.60, soft=.10, belly=SAND, wave=.03):
+        """Countershading in the animal's own colours (see coat): dark back, warmer flank, sand belly."""
+        t, (spine_, back, flank, low) = h.t, COAT
         b = h.b + t.noise(.5, 3, 2, 'w') * wave
-        t.paint(t.ramp(b, [(0, UMBER), (line * .20, '#3a1b0d'), (line * .34, back), (line * .56, flank), (line * .84, low), (line + soft * .6, belly), (line + soft * 1.6, CREAM), (1, '#fff4da')]))
+        t.paint(t.ramp(b, [(0, spine_), (line * .20, spine_), (line * .40, back), (line * .62, flank), (line * .86, low), (line + soft * .6, belly), (line + soft * 1.6, CREAM), (1, '#fff4da')]))
         tall = float(np.percentile(t.wz, 97))                                    # darker towards the feet: the eye goes up to the head
         t.shade(.34, 1 - smoothstep(t.wz, .04 * tall, .55 * tall), '#4a1c0c')
         t.shade(.35, smoothstep(t.hollow, .25, .8), '#5a2418')
@@ -1150,13 +1174,17 @@ def shield(center, normal, R, dish_, thick=.05, nr=16, nt=120, power=1.6, mat='s
 AMBER = ('#5e1e06', '#b5430a', '#ea7a10', '#ffab2a', '#ffd772')
 
 
-def amber(t, heart, x, y, size, seed=0, inside=None, bubbles=.10):
+PALE = ('#8a5a22', '#d59a45', '#f0c878', '#fae3ae', '#fff3d4')                 # old, clear amber
+EMBER = ('#2a0603', '#8c1507', '#d2300c', '#f5581a', '#ffa040')                # the red kind, as if it still burned
+
+
+def amber(t, heart, x, y, size, seed=0, inside=None, bubbles=.10, tone=AMBER):
     """Old resin with light in it. heart: 1 where it glows, 0 at the dark rim; x, y: metres over its face; size: how wide the face is.
     inside: a mask 0..1 of the thing that was caught in it; it gets a halo and lies deep."""
     on = [x, y, x * 0]
     flow = t.noise(size * .55, seed, 2, on, (1.6, .7, 1))                        # slow bands, as the resin ran
     k = np.clip(heart + flow * .13, 0, 1)
-    t.paint(t.ramp(k, [(0, AMBER[0]), (.25, AMBER[1]), (.55, AMBER[2]), (.82, AMBER[3]), (1, AMBER[4])]))
+    t.paint(t.ramp(k, [(0, tone[0]), (.25, tone[1]), (.55, tone[2]), (.82, tone[3]), (1, tone[4])]))
     b = t.noise(size * .20, seed + 5, 1, on, (2.5, .5, 1))
     t.light(.22, smoothstep(b, .45, .8) * k, '#ffe08a').shade(.25, smoothstep(-b, .45, .8), '#7a2404')
     if bubbles:

@@ -27,7 +27,7 @@ Deadpan and elegant: high collars, pleats, chalk stripes, lace, iron gates, stai
 | foliander | Keeper of Overdue Souls | 5, 2100 / 2000, ranged | an open book as large as a door | taperling | mortiva |
 | loamund | Gardener of the Last Row | 6, 2400 / 2000, melee | a lantern spade, a hat like a cart wheel | fetchet | gravemir, hollowmere |
 | obsequia | Headmistress of the Last Bell | 8, 2800 / 2500, ranged | gown with a fence and graves on its hem, rose window, a key as tall as a door | all four | charonyx, mammorth |
-| threnumbra | Duet for a Coffin Organ (fusion of threnold and umbrisse) | 8, 2900 / 2300, ranged | an organ whose pipes are coffins; he plays, she stands on top under the umbrella | all four | necrolance |
+| threnumbra | Duet for a Coffin Organ (fusion of threnold and umbrisse) | 8, 2900 / 2300, ranged | an organ whose pipes are coffins; he plays, she stands on top and conducts with her shut umbrella | all four | necrolance |
 
 ## Servants (role `token`: summoned by effects, no cards)
 
