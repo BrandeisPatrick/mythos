@@ -24,7 +24,7 @@ def core(name, at, r, parent='rig'):
 # ---- the hound: black fore part, white hind part, his own core between them
 m.part('fore', H(0, .02, .86), H(0, -.32, .90))
 g = pebble([H(0, -.54, .92), H(0, -.34, .90), H(0, -.10, .87)], [(.26, .27), (.40, .39), (.26, .28)], 2.5, 32, 6)
-m.put(g, 'fore', art=glass(g.L, (1,), .26, extra=lambda t: (t.paint(CYAN, t.soft(.013 - np.abs(np.hypot(t.wx, t.wy + .30) - .25)) * smoothstep(t.n[:, 2], .6, .8)),
+m.put(g, 'fore', art=glass(g.L, (1,), .26, extra=lambda t: (t.paint(t.ramp(t.n[:, 2], WHITE), t.soft(rbox(t.wx, t.wy + .13, .44, .56, .16)) * smoothstep(t.n[:, 2], .35, .45)), t.paint(CYAN, t.soft(.014 - np.abs(rbox(t.wx, t.wy + .13, .44, .56, .16) + .02)) * smoothstep(t.n[:, 2], .35, .45)),
                                                           [circuit(t, (t.wz - 1.16) * 1., (t.wy + .02) * -1, .07, .016, smoothstep(np.abs(t.n[:, 0]), .4, .7))])))
 m.part('hind', H(0, .17, .86), H(0, .44, .84))
 g = pebble([H(0, .28, .86), H(0, .43, .86), H(0, .62, .81)], [(.215, .24), (.285, .305), (.17, .195)], 2.4, 32, 6)
@@ -64,7 +64,11 @@ def chest(t):
     d = rbox(t.wx, t.wz - 2.32, .56, .34, .14)
     f = smoothstep(-t.n[:, 1], .2, .5)
     t.paint(CYAN_LO, t.soft(.017 - np.abs(d)) * f).paint(CYAN, t.soft(.008 - np.abs(d)) * f)
-    warn(t, t.wx, t.wz - 2.32, .12, f * 0)
+    w = smoothstep(t.n[:, 2], .30, .36) * t.soft(t.wz - 2.44)                # the yoke over neck and shoulders in white: what the table sees
+    t.paint(t.ramp(t.n[:, 2], WHITE), w).paint(CYAN, 4 * w * (1 - w))
+    b = smoothstep(t.n[:, 1], .1, .3)
+    for q in (1, -1):                                                       # two broad lines of light down the back
+        t.paint(CYAN, t.soft(.016 - np.abs(t.wx - q * .30)) * b * t.soft(2.44 - t.wz) * t.soft(t.wz - 2.10))
 
 
 m.put(g, 'chest', art=glass(g.L, (0,), .25, extra=chest))

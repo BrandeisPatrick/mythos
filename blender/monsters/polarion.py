@@ -1,4 +1,4 @@
-"""Polarion, Dragon of Two Poles: no body, only one great core of light, and round it, held by three rings, everything a dragon needs: breast plates, a neck and a tail
+"""Axivorn, Dragon of Two Poles: no body, only one great core of light, and round it, held by three rings, everything a dragon needs: breast plates, a neck and a tail
 of beads, a head, two wings of five blades each, two claws. In the attack all of it is thrown outwards, the core stands bare for a moment, then it snaps shut and sends one lance."""
 import os
 import sys
@@ -7,7 +7,7 @@ from tech import *
 
 C = A(0, .10, 1.72)
 lines(1.7)
-m = Magnet('polarion', 'Polarion, Dragon of Two Poles', centre=tuple(C), level=8, atk=3000, defense=2600, attribute='LIGHT', range='ranged',
+m = Magnet('polarion', 'Axivorn, Dragon of Two Poles', centre=tuple(C), level=8, atk=3000, defense=2600, attribute='LIGHT', range='ranged',
            lore='The dock keeps a chart of the sky with a hole in the middle, where every compass on the station points. Once a year the hole looks back.')
 
 # the core and its rings
