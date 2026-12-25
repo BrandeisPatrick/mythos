@@ -695,3 +695,48 @@ forms, fine detail on them; no large plain area, nothing raw. All designs, names
 5. A push that fails with "fetch first", "non-fast-forward" or "cannot lock ref ... expected ..." only met another artist: pull and
    push again, never forced. If a commit or push is refused for any other reason (permission, policy, secrets, file size), stop there,
    leave the files in place and report it.
+
+# Eighth wave: the plainest ones, made again
+
+Beside the newest monsters (`candelorn`, `kasaguro`, `carillette`, `bonbaron`, `cornuphon`, `oriflam`, `tidewrath`) sixteen older ones look bare or like toys. Each is
+**made again from nothing under its old name**: slug, name, deck, attribute, level, ATK / DEF, range and card effect stay as they are in `<slug>.json`; the figure, the four
+clips, the effects and the card art are new. Write a new `blender/monsters/<slug>.py` with the newest kit, do not patch the old one.
+
+What all sixteen need: a silhouette that can be told from far away; **three sizes of detail** (big calm forms, then trims, straps, engraved lines and layered plates, then a few
+tiny things that reward a second look); hair, fur, feathers and cloth in many fine strands or layers; smooth round surfaces with clean gleams, no faceted edges; faces covered or
+stern, never cute; one clever idea in the attack that nobody else has. Serious and noble, as on a boss card, even when it is small.
+
+- **pyrelle** (Magician, violet). No longer a child: a grown fire mage, 1.8 m, in a long violet robe whose hem burns away into embers, a tall bent witch's hat with a brim of layered cloth, gold buckles and a veil of smoke before
+  the face with two orange eyes, long braids of real fire, an open book of burning pages circling her on a gold chain. Attack: tears a page out, it folds itself into a bird of fire that dives. Defend: the pages close into a wall round her.
+- **sigrune** (Magician, violet). The fencer: long split coat with an embroidered lining, layered half cape, a fencing mask of fine gold mesh in the form of a crescent, high collar, braided cord, tall gloves, a rapier whose guard is a ring of turning runes. Attack: writes one rune
+  in the air with the point, steps through it, thrusts three times at once. Defend: a circle of runes parries by itself.
+- **quarrix** (Dragon, crimson). A young stone drake, low and heavy, 1.6 m: overlapping wine-red slate plates with gold veins, the back broken open like a geode with a great crown of clear violet crystals lit from inside, a jaw like an anvil, thick claws, stern narrow eyes.
+  Attack: strikes the ground, a row of crystals runs to the enemy and bursts under it. Defend: rolls in, the geode closes to a sphere.
+- **frostvane** (Dragon, crimson). A noble ice wyvern, 2.8 m: ruby-glass wings with silver ribs and frost patterns, a long neck with a mane of fine icicles, silver mask and horns swept back like a comb, breast plates in many layers, tail with a fan of blades. Attack: one beat of the wings,
+  a storm of ruby splinters that hangs in the air, then all fly at once. Defend: wraps itself in the wings, which freeze to a shield.
+- **nerivane** (Fish, blue). A knight whose cloak is a living manta ray: the ray lies over head and shoulders as hood and cape, white below with patterns, a glowing slit for eyes, fine scale armour, belts of pearl, a long spiral lance of narwhal horn. Attack: the ray spreads, he glides on it low
+  over the ground, lance first, a wave behind him. Defend: the ray folds round him like a shell.
+- **abyssel** (Fish, blue). A deep-sea leviathan eel, 2.0 m coiled: translucent fins with rays along the whole back, rows of lamps under dark glassy skin, plates of old bronze with a sunken crown, a jaw of clear needles, long whiskers with lights. Attack: all lights go out, then the beam. Defend: the
+  coils close, the lamps shine as eyes to frighten.
+- **apix** (Tech, black with green light). A hornet machine as a royal courier, 1.5 m, hovers: body in black lacquer plates with fine light lines, wasp waist, four glass wings with circuit veins, a visor head with folded antennae, a stinger that is a rail gun, six jointed legs that carry a glowing message
+  case. Attack: draws a hexagon of light, shoots through it, the shot splits into six. Defend: hexagons join to a wall.
+- **bulwarq** (Tech, black with orange light). A gate that walks, 2.0 m: a crouching guardian with two huge curved door-shields on its arms that shut before it, a low head between the shoulders with one round lens, stacked armour, hydraulic legs, warning lines in light. Attack: the doors open, a round
+  cannon charges in rings, one heavy shot. Defend: the doors slam, bolts turn, a lock of light appears.
+- **arachnode** (Tech, black with red light). A walking siege spider, 2.6 m: eight long polished legs with several joints, a round body with a sleek hood and a cluster of red lenses, a long twin rail along the back that unfolds, cables, vents, fine panel lines. Attack: anchors all legs, the rail unfolds
+  over the head, lenses gather their lines on one point, the shot. Defend: crosses the front legs, spins a net of light.
+- **voltlynx** (Tech, white with yellow light). A noble machine cat, 1.5 m at the shoulder: long legs, muscles as smooth white shells over a dark frame, a mane of thin light fibres, high tufted ears, a collar of coils, a long tail that ends in three conductors. Attack: becomes a streak that runs in a zigzag, three
+  claw strokes of lightning. Defend: stands proud, a cage of arcs.
+- **pollenna** (Garden, green). No longer a child: the lady of the dandelion clocks, 1.8 m, floats: a tall slim fairy in a gown of many long leaves and seed silk, a hat of an open yellow bloom, a leaf mask, wings of seed parachutes in several rows, a sceptre with a whole dandelion clock. Attack: blows across the
+  sceptre, a hundred seeds circle the enemy and burst in gold. Defend: the clock grows round her into a globe.
+- **sylvagrand** (Garden, green, boss). The oldest tree of the forest, 4.0 m: a broad giant of twisted roots and smooth bark in layers, moss like fur, a crown of branches with hundreds of small leaves and hanging blossoms, a long beard of wisteria in strands, a stern carved face with green light in the eyes, a hollow in the chest with a
+  shining heart, small lanterns and birds in the branches, one arm an oak trunk, one of woven vines. Attack: drives the arm into the ground, roots come up round the enemy, close, and bloom. Defend: roots rise as a wall with leaves.
+- **hayabane** (Shadow, indigo). A falcon knight of the night, 1.9 m: layered lacquer armour, a falcon helmet with a hooked beak and gold eyes, wings of steel feathers in three rows on the arms, a long split scarf, feather skirt, claw boots. Attack: springs out of the picture, falls as a falcon shape of dark light, both wings cut
+  crosswise. Defend: the wings close before him like two shields.
+- **inkit** (Shadow, indigo). A great cat painted with a brush, 1.5 m at the shoulder: a body of black-blue ink that ends in brush strokes and drips, a white lacquered fox-like mask with vermilion lines, a rope collar with paper charms, two tails like wet brushes, claws of ink. Attack: runs, becomes one long brush stroke, the
+  stroke cuts, the ink falls as rain. Defend: flattens itself into an ink circle standing in the air.
+- **tickit** (Clockwork, copper). A raven of the clockmakers, 1.6 m: feathers of thin copper and black enamel in many layers, an open chest with a working movement behind glass, a monocle with several lenses, a crown of clock hands, a chain with a pocket watch, talons with rings. Attack: throws the wings open, clock hands
+  fly out of them like darts, stand still in the air for one tick, then strike. Defend: the wings close, a clock face turns before them.
+- **galaxira** (Arcade, cyan). An ace pilot in a flying armour, 2.0 m: a slim suit with layered plates, a helmet with a wide gold visor and fins, a long jacket collar and short coat tails, a back pack with four wing blades and round engines, two arm cannons, small option drones beside her. Attack: three drones join, a wall of bright round
+  bullets in a pattern, then one wide beam. Defend: a round barrier of cells, one flickers out.
+
+Height, pose and details may change when that looks better; keep the main colour of the deck. The delivery is as in the seventh wave.
