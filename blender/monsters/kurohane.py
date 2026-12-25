@@ -159,7 +159,7 @@ for i, x in enumerate((-.17, .17)):
     p = ST(x, L1 + .24)
     n = m.bone(f'ring{i}', p, p - ax * .1, 'hand.R'); RG.append(n)
     for o in (-.035, .035):
-        m.add(ring(.075, .013, 26, 8, sharp=180).aim(p - ax * .07 + np.sign(x) * side * .02, side + pn * o * 9, ax).use('metal').brush(goldp), n)
+        m.add(ring(.075, .013, 18, 6, sharp=180).aim(p - ax * .07 + np.sign(x) * side * .02, side + pn * o * 9, ax).use('metal').brush(goldp), n)
 
 # ---------------------------------------------------------------- effects
 END = A(0, -3.55, 1.05)

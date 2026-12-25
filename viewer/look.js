@@ -10,27 +10,34 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Tech: ['#15171c', '#fff', 'Orbital Dock'], Sports: ['#f47b20', '#1b0f14', 'Floodlit Stadium'], Myth: ['#e0a92e', '#1b0f14', 'Temple Steps'],
   Undead: ['#3f9ea6', '#1b0f14', 'Lantern Graveyard'], Garden: ['#5aa62e', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
   Candy: ['#ff9fc8', '#1b0f14', 'Sugar Palace'], Clockwork: ['#c8744e', '#1b0f14', 'Steam Terminus'], Arcade: ['#35d0f2', '#1b0f14', 'Last Level'],
-  Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
+  Pixel: ['#35d0f2', '#1b0f14', 'Last Level'], Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Topology: ['#b7a4f7', '#1b0f14', 'The Endless Loop'], Trooper: ['#6b7230', '#fff', 'Landing Zone Nine'], // from here on: blender/decks/_WORLD.md
+  Starship: ['#dfe6ee', '#1b0f14', 'Nebula Roads'], Bird: ['#a9dcf7', '#1b0f14', 'The Cloud Eyrie'], Puppy: ['#f3d3a0', '#1b0f14', 'Backyard Kingdom'], Egypt: ['#2a3cae', '#fff', 'House of Two Suns'], Norse: ['#6f8798', '#fff', 'The Last Hall'], Puppet: ['#7d1f45', '#fff', 'The Midnight Theatre'],
+  Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
-export const FACE = { cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
+const SHARED = { Pixel: 'arcade' }; // a deck whose place, crest and card pictures are those of another one
+export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
+export const FACE = { kohakura: [4, 60], megalorn: [4, 8], dawnkeel: [4, 80], bastigon: [50, 40], draxelor: [50, 10], cindermaw: [78, 12], gridrhino: [14, 12], solhart: [50, 48], uppercroc: [80, 0], ignis07: [50, 30] }; // which part of the picture to show, in % across and down, when it is cropped
 export const HEAD = { tricoryx: [42, 27, 3], bibliarch: [42, 30, 2.6], thalgrim: [52, 22, 2.6], tyrannode: [36, 16, 2.6], uppercroc: [65, 23, 2.4], anubrax: [50, 28, 3], charonyx: [48, 19, 3], sylvagrand: [46, 32, 2.2], spinarok: [33, 45, 2.4], onibara: [73, 29, 2.6] }; // where a boss's head is in its picture (% across, % down) and how much to enlarge it, for the name plate
-export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship', 'bird', 'trooper', 'racer']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
+export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead', 'garden', 'dino', 'shadow', 'tech', 'sports', 'clockwork', 'candy', 'arcade', 'topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse']; // battlegrounds that are finished (blender/ground.py); a deck without one fights in the arena
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
-export const scene = (deck, ace) => { const n = deck.toLowerCase(); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
+export const scene = (deck, ace) => { const n = fileOf(deck); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const TITLE = { Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Shadow: 'Yokai' }; // what a deck is called since it follows one idea; its key stays, for saved duels and files
+export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
-export const emblemOf = (deck) => `assets/ui/emblem_${deck.toLowerCase()}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork'];
-export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
-export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
+export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship'];
+const BARE = ['Trooper', 'Bird', 'Puppy', 'Egypt', 'Norse']; // their field and signature cards are still being painted
+export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
+export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py
 const picture = (src, cls = '') => { const im = new Image(); im.alt = ''; im.className = cls; im.draggable = false; im.decoding = 'async'; im.onerror = () => { im.remove(); }; im.src = src; return im; };
 
 // The printed card (print.js says what stands where, cards.css how it is inked): picture, frame, name, element, stones, line of the deck, text, values.
 function card(x, art) {
   dress(); const q = facts(x), e = el('div', `card ${q.kind}`), [f, ft] = DECK[q.deck] ?? [PLATE[q.kind], '#fff'], [g1, g2] = ELEMENT[x.attribute] ?? ['#fff', '#0000'], win = el('i', 'win'), name = el('b', 'name'), band = el('span', 'band'), seal = el('u', `gem elt ${q.sign}`);
   e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2};--ink:${INK[q.kind]};--plate:${PLATE[q.kind]};--fit:${nameSize(q.name, q.kind).toFixed(3)};--fits:${nameSize(q.name, q.kind, true).toFixed(3)};--say:${textSize(q.text, q.kind).toFixed(3)}`;
-  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', q.deck));
+  split(q.name).forEach((w, i, l) => name.append(el('span', '', w + (i < l.length - 1 ? ' ' : '')))); if (q.gilt) e.classList.add('gilt'); band.append(el('span', '', q.line), el('span', '', titleOf(q.deck)));
   if (rich(q.kind)) win.append(el('u', 'foil')); if (art.bg) win.style.backgroundImage = `url(${new URL(art.bg, document.baseURI)})`; const im = art.src && picture(art.src, x.slug ? 'hero' : art.bg ? 'emb' : 'art'), over = x.slug && rich(q.kind);
   if (im && x.slug) { const seat = () => { const [l, b, r, t] = figure(art.near, im.naturalWidth, im.naturalHeight, q.kind), [L, B, R, T] = over ? stage(q.kind) : place(q.kind).win.map((v, i) => v + (i < 2 ? -0.06 : 0.06)), w = R - L, h = T - B, p = (v) => `${(v * 100).toFixed(2)}%`; Object.assign(im.style, { left: p((l - L) / w), top: p((T - t) / h), width: p((r - l) / w), height: p((t - b) / h) }); }; if (im.complete && im.naturalWidth) seat(); else im.onload = seat; }
   const step = el('i', 'step'); if (over && im) step.append(im); if (im && !over) win.append(im); e.append(win, band, el('u', 'frame'), ...(im && over ? [step] : []), name, seal); // the great ones step out of their window

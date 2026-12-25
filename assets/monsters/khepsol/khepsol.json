@@ -1,0 +1,58 @@
+{
+  "slug": "khepsol",
+  "name": "Khepsol, Roller of the Morning",
+  "deck": "Egypt",
+  "role": "small",
+  "attribute": "FIRE",
+  "type": "Insect",
+  "level": 3,
+  "atk": 1200,
+  "defense": 2100,
+  "accent": "#ff8a4a",
+  "range": "melee",
+  "reach": 3.6,
+  "lore": "Every night it takes the sun home, and every morning it brings it back cleaner. It has asked twice for a cart.",
+  "model": "khepsol.glb",
+  "art": "khepsol_art.png",
+  "tris": 27052,
+  "bones": 33,
+  "size": [
+    1.88,
+    2.22,
+    0.85
+  ],
+  "min": [
+    -0.94,
+    -1.4,
+    -0.02
+  ],
+  "max": [
+    0.94,
+    0.82,
+    0.84
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
