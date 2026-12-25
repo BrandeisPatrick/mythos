@@ -18,7 +18,7 @@ Ice `#b4e2f4` / `#5f9fd0`, storm jade `#1f9a86` / `#7fe0b4`, stone amber `#e2761
 
 | Element | Dragon | Warrior | Fused |
 | --- | --- | --- | --- |
-| Fire | Cindermaw (8) | Dravenna (6) | Ashkarion (8) |
+| Fire | Cindermaw (8) | Dravenna (6) | Ashkarion (8), 119,563 -> 69,469 triangles, same look |
 | Fire, banner | Oriflam (4) | Embrath (4) | |
 | Ice | **Frostvane** (6), repainted: wyvern, frost ferns in the wings | **Rimelda** (5), new: wing cape, bow of ice horns | **Glacendra** (8), new: a dragon with the warrior where its neck was, glaive |
 | Storm | **Shenlao** (6), repainted: long coil, cloud mane | **Kaivorn** (5), new: antlers, spear with the pearl | **Kaishenar** (8), new: warrior above, coil of the dragon below |
