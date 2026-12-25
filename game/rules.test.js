@@ -354,3 +354,8 @@ test('a duel that is lost stays lost, a ban lasts through the next turn, who fal
   d = duel('Undead'); d.side.forEach((s) => { s.style = 'Undead'; }); const c = spell('sign'); d.me.hand = [c]; d.foe.grave.push(inHand('hayabane')); d.phase = 'battle'; d.do({ a: 'play', id: c.id }); const z = d.me.field.findIndex(Boolean); assert.equal(d.canAttack(z), true, 'ready to attack');
   d.destroy(0, z, 'effect'); assert.deepEqual([d.me.grave.filter((x) => x.slug === 'hayabane').length, d.foe.grave.filter((x) => x.slug === 'hayabane').length], [0, 1]);
 });
+
+test('no deck of the game holds a card more than three times', async () => {
+  const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync(new URL('../assets/monsters/index.json', import.meta.url)));
+  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= 3, `${n}: ${x} times ${k}`); }
+});
