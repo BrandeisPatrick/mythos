@@ -47,7 +47,7 @@ lay(lathe([(0, .0), (.16, .02), (.31, .10), (.415, .24), (.45, .42), (.445, .60)
 # ---------------------------------------------------------------- the feathers
 R0, R1, S0, S1 = .37, 1.13, .70, 2.42
 LV = math.hypot(R1 - R0, S1 - S0)
-WD = [(0, .03), (.30, .035), (.40, .13), (.55, .215), (.75, .255), (.90, .235), (.97, .16), (1., .05)]
+WD = [(0, .028), (.40, .030), (.50, .085), (.62, .150), (.78, .195), (.90, .190), (.97, .135), (1., .04)]     # slim: the turbine shines out between them
 
 
 def feather(t):
@@ -93,17 +93,20 @@ for part in range(2):                                                         # 
     g = join(F_)
     g.aim(tuple(at(0)), tuple(D), FACE)
     c.add(g.use('hair').surface('smooth').brush(feather), 'skirt')
-for s in (1.12, 1.52):                                                         # tied twice
-    R = R0 + (R1 - R0) * (s - S0) / (S1 - S0)
-    P = [(math.cos(q) * (R + .045 + .022 * math.cos(q * N)), math.sin(q) * (R + .045 + .022 * math.cos(q * N)), s) for q in np.linspace(0, 2 * math.pi, N * 6 + 1)]
-    lay(tube(P, .026, 6, 1, sharp=180), lambda t: light(gold(t).shade(.4, t.soft((.3 - np.abs((np.arctan2(t.y, t.x) * 22) % 1 - .5)) * .02), BRASS_LO), .85), 'skirt', 'metal')
+for s in (1.06, 1.36):                                                         # tied twice: two clean hoops that lie close on the quills
+    R = R0 + (R1 - R0) * (s - S0) / (S1 - S0) + .012
+    g = unlid(lathe([(R, s - .034), (R + .040, s - .030), (R + .048, s), (R + .040 + .004, s + .030), (R + .006, s + .034), (R, s - .034)], 80, 1, 50), 80)
+    lay(g, lambda t: light(gold(t), .9), 'skirt', 'metal')
 
 # ---------------------------------------------------------------- the turbine inside
 lay(lathe([(.0, .74), (.24, .76), (.33, .86), (.34, 1.0), (.27, 1.05), (.18, 1.0), (0, .98)], 36, 2, 60), solid(navy), mat='metal')
 lay(tube([(.30 * math.cos(q), .30 * math.sin(q), 1.03) for q in np.linspace(0, 2 * math.pi, 41)], .035, 8, 1, sharp=180), lambda t: gold(t), mat='metal')
-lay(lathe([(0, 1.62), (.05, 1.50), (.13, 1.28), (.205, 1.08), (.20, .99), (0, .97)], 24, 3, 180), lambda t: t.paint(t.ramp(t.z, [(1.0, '#fffdf0'), (1.2, '#ffe39a'), (1.55, '#ff9a30')])), 'body', 'glow:#ffdc90')
+lay(lathe([(0, 2.02), (.06, 1.86), (.17, 1.58), (.27, 1.30), (.28, 1.12), (.22, 1.0), (0, .97)], 28, 3, 180), lambda t: t.paint(t.ramp(t.z, [(1.0, '#fffdf0'), (1.45, '#ffe39a'), (1.95, '#ff9a30')])), 'body', 'glow:#ffdc90')
 c.beam('fx_jet', at(1.05), D, 2.3, .20, .62, '#ffe6a8', .55, 'body')
 c.beam('fx_jet', at(1.05), D, 1.5, .32, .95, '#9cc4ff', .22, 'body', make=False)
+g = lathe([(0, 1.0), (.34, 1.02), (.50, 1.30), (.55, 1.65), (.40, 1.95), (0, 2.1)], 28, 3, 180)          # a soft glow that fills the skirt
+g.col = np.ones((len(g.v), 4))
+c.add(g.use('fx:#ffd98a').grad('#ffe6a8', '#ffc060', 'z', 1.0, 2.1, .45, .15).aim(tuple(at(0)), tuple(D), FACE), 'fx_jet')
 
 # ---------------------------------------------------------------- light of the moves
 HIT = A(0, -6.2, 1.2)
