@@ -4,52 +4,52 @@
   "deck": "Sports",
   "role": "small",
   "attribute": "WIND",
-  "type": "Winged Beast",
   "level": 4,
   "atk": 1800,
   "defense": 1200,
-  "accent": "#f47b20",
+  "accent": "#ffd27a",
   "range": "ranged",
   "lore": "The rally began before the hall had a roof. She has never touched the floor, and she has buried two umpires and a scoreboard.",
+  "type": "Machine",
   "model": "volanta.glb",
   "art": "volanta_art.png",
-  "tris": 20312,
-  "bones": 18,
+  "tris": 12854,
+  "bones": 9,
   "size": [
-    3.4,
-    1.95,
-    2.11
+    2.31,
+    2.72,
+    2.58
   ],
   "min": [
-    -1.67,
-    -0.84,
-    0.0
+    -1.15,
+    -0.99,
+    0.78
   ],
   "max": [
-    1.72,
-    1.11,
-    2.12
+    1.15,
+    1.73,
+    3.37
   ],
   "clips": {
     "idle": {
-      "seconds": 2.4,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.267,
+      "seconds": 3.2,
       "loop": false,
-      "hit": 1.167
+      "hit": 1.2
     },
     "defend": {
-      "seconds": 1.8,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.267,
-        1.333
+        0.433,
+        1.533
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.8,
       "loop": false
     }
   },

@@ -61,3 +61,13 @@ Every new thing without a face was called cool, so the deck now shows sport as b
 - **blitzhorn**, Blitzhorn, Breaker of Lines (cover, same slug and values, type now Machine, now ranged): a gun with a laced leather chamber, a barrel that opens like a horn, tall wooden wheels; the shot is a comet. The wheels turn exactly as far as it rolls.
 - **tigravane** is dropped: a good animal, but it says nothing about sport. Its files stay, it replaces nobody.
 - **helikar**, Helikar, Thrower of the Falling Star (cover, redrawn from the ground, same values): no longer a man in a thin suit but a master of the fencing hall, calm, with a closed outline: egg-shaped mask of dark mesh without eyes, quilted ivory jacket, blue steel shoulders, long coat with the lanes of the track round its hem, cape with the falling star. One huge javelin whose head is the star; he throws it, and it falls back into his hand when he is summoned. Stands on `Folk` of `undead.py`.
+
+The rest of the deck in the same spirit; shared colours and parts are in `sports_things.py`. All are type Machine, names and values as before.
+
+- **volanta**, Volanta, Queen of the Long Rally: a shuttlecock as large as a chapel bell with a turbine of light among its sixteen feathers. Boast: it is the shot; it flies at the enemy itself and loops home.
+- **laceron**, Laceron, Hound of the Last Lap: a bobsleigh as a battering ram, a golden spearhead with four wings for a bow, a rocket at the stern. Boast: only the straight line. (The bow must never look like a mouth from ahead.)
+- **jabberclaw**, Jabberclaw, Bell of the First Round: a boxing ring with its own great bell under two crossed arches. Boast: it leaps on the enemy, the ropes lash out, the bell strikes; as a guard the ropes take the blow and give it back.
+- **fairquill**, Fairquill, Terror of the Back Nine: a siege engine whose beam is one gigantic golf club, the counterweight a dimpled ball. Boast: a single stroke. Now ranged.
+- **courtoise**, Courtoise, Keeper of the Paint: a hoop as the gate of a fortress; the glass board is a portcullis that falls as its guard. Boast: nothing passes the paint. Now ranged, the ball flies in a high arc. (One wheel over the board: two looked like eyes.)
+
+For the card picture every shape is rounded: large flat faces need `firm()`, or they are dented beside a narrow bevel.

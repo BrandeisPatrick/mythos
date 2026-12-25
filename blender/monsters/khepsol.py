@@ -7,17 +7,9 @@ from egypt import _seg
 
 m = Insect('khepsol', 'Khepsol, Roller of the Morning', deck='Egypt', role='small', attribute='FIRE', type='Insect', level=3, atk=1200, defense=2100, accent='#ffb347', range='melee', reach=3.6,
          lore='Every night it takes the sun home, and every morning it brings it back cleaner. It has asked twice for a cart.')
-INK, NIGHT, SEA, GLOSS = '#060a16', '#102446', '#1a5874', '#56b8bc'
 TILT = 26.                                                                  # nose up in flight
 _c, _s = cos(math.radians(TILT)), sin(math.radians(TILT))
 world = lambda v: A(v[0], v[1] * _c - v[2] * _s, v[1] * _s + v[2] * _c)     # a direction of the world, seen from the tilted body
-
-
-def enamel(t, v, violet=.55):
-    """Black shell under clear glaze: ink, then sea blue where it turns to the light, a breath of violet along the flanks."""
-    t.paint(t.ramp(np.clip(v, 0, 1), [(0, INK), (.45, NIGHT), (.8, SEA), (1, GLOSS)]))
-    t.paint('#33256e', violet * smoothstep(np.abs(t.n[:, 0]), .45, .95) * (t.n[:, 2] > -.2))
-    return t.shade(.5, t.hollow, '#02030a')
 
 
 m.bone('root', (0, 0, 0), (0, 0, .2))
