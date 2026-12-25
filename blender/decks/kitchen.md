@@ -3,8 +3,21 @@
 > **Round three (after the owner's answers, see `_JUDGE.md`; it wins over everything below).** Two ways only: a real, whole creature, or superb food that is only food.
 > Never a face or limbs on food, no coral skin, no round eyes. Baked browns, black iron, oven light as the one core of light; coral hardly at all.
 > The food threatens with its own tools: cleaver, spit, falling layers, live coals. Kit: the last part of `kitchen.py` (`brioche`, `seared`, `amber`, `cleaver_steel`, `iron`, `cloche`, `steam`).
-> Done: **sandwyrm** (creature, chosen by the owner), **clubossus** (a colossal burger with the cleaver still in its crown), **porkullis** (a ham on an iron spit over live coals).
-> The other six are still the old ones and wait for the owner's answer.
+> The two covers and sandwyrm were rated cool by the owner; the other six follow them. Everything below this list is history (rounds one and two).
+
+| | Slug | What it is | The one boast | Light |
+| --- | --- | --- | --- | --- |
+| recipe 8 | **clubossus** | a colossal burger, its layers afloat | the cleaver in the crown | molten cheese between the patties |
+| recipe 7 | **sandwyrm** | a winged dragon of torn baguette crust | wings of cured ham | embers between the scales |
+| recipe 6 | **submoray** | a moray, smoked and glazed | one long coil, needle teeth | the net of its skin |
+| recipe 5 | **mantamelt** | a manta ray of dark crust | the swept wings | molten cheese off the trailing edge |
+| recipe 5 | **bunkertoise** | a domed brick oven on iron wheels | the fire behind its doors | the hearth |
+| normal 4 | **porkullis** | a glazed ham on the spit | the spit as a lance | live coals |
+| normal 3 | **emmentail** | a wheel of cheese | seven scythes on its hoop | the heart, seen in the missing wedge |
+| normal 2 | **tomatoad** | a cauldron of tomatoes boiling over | three crossed spears | coals and brew |
+| normal 2 | **loafric** | a bread guillotine with its loaf | the slanting blade | the hot edge, the split crust |
+
+`emmentail`: its card is painted with `--art --out=build/emm` only if the normal one shows torn seams.
 
 **One idea:** gather the recipe, then summon the sandwich. Four small living ingredients come first; with the right ones on the table a recipe stacks them into one great creature, and one still sees every layer.
 

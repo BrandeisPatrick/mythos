@@ -14,22 +14,22 @@
   "lore": "It was set for the morning of a battle that was called off. Nobody told it. It has rung in that morning every day since, and every day somebody loses.",
   "model": "tintamar.glb",
   "art": "tintamar_art.png",
-  "tris": 18838,
+  "tris": 21662,
   "bones": 22,
   "size": [
-    5.08,
-    3.31,
-    3.76
+    6.91,
+    3.86,
+    3.99
   ],
   "min": [
-    -2.54,
-    -1.65,
-    0.1
+    -3.46,
+    -1.93,
+    0.12
   ],
   "max": [
-    2.54,
-    1.65,
-    3.86
+    3.46,
+    1.93,
+    4.12
   ],
   "clips": {
     "idle": {
