@@ -1,273 +1,213 @@
-"""Kasaguro, Blade in the Rain: a masterless swordsman under a cone hat, with two lights where a face should be. Behind his shoulder stands a war umbrella as wide as he is
-tall, red as a sun inside, the storm and the eye of the house outside; it is his shield. The blade is what was hidden in its shaft (decks/yokai.py)."""
+"""Kasaguro, Blade in the Rain: he sits still under his straw and lets the umbrella work. It stands behind him like a red sun, and every one of its twelve ribs runs out
+into a sword; it turns slowly, and when it leaves its place it is a saw (decks/yokai.py)."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from yokai import *
 
-m = Person('kasaguro', 'Kasaguro, Blade in the Rain', H=1.86, build=dict(mix=1.05, wide=1.16, legs=1.0, jaw=.6, heads=7.0, arm=1.06), attribute='WATER', type='Warrior', level=4, atk=1800, defense=1000,
-           range='melee', reach=3.2, role='small', accent='#9fe0ff',
-           lore='He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the rain stops, it is not because the clouds have gone.')
+SC = .72                                                                     # drawn at a comfortable size, then made as small as a monster of level 4
+
+
+class Small(Yokai):
+    """Everything is given in the units of the drawing; geometry, bones and what the painters read are scaled here in one place."""
+    def bone(s, name, a, b, parent=None, *r, **k):
+        return super().bone(name, np.asarray(a, float) * SC, np.asarray(b, float) * SC, parent, *r, **k)
+
+    def add(s, geo, *a, **kw):
+        geo = geo.copy(); p0 = np.asarray(geo._p0(), float).copy(); geo.v = geo.v * SC; geo.p0 = p0
+        if geo.art:
+            fn = geo.art
+
+            def art(t, fn=fn):
+                t.wx, t.wy, t.wz = t.wx / SC, t.wy / SC, t.wz / SC; fn(t)
+            art.__name__ = getattr(fn, '__name__', 'art'); geo.art = art
+        return super().add(geo, *a, **kw)
+
+
+m = Small('kasaguro', 'Kasaguro, Blade in the Rain', attribute='WATER', type='Warrior', level=4, atk=1800, defense=1000, range='melee', reach=3.2, role='small', accent='#ff8a5a',
+          lore='He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the umbrella opens behind him, nobody asks about the rain any more.')
 m.budget = 45000
-U, HC = m.U, m.HC
-SUIT, TOP, TRO, GRE, ARM, OBI, TAS = '#ff0010', '#00ff10', '#0010ff', '#ffff00', '#00ffff', '#ff00ff', '#80ff00'
-m.hands(left=215, right=225)
-for q in (1, -1):
-    g_, ax, pn = m.grip[q]
-    m.grip[q] = (g_ + q * -np.cross(ax, pn) * .14 * U - pn * .19 * U, ax, pn)
-ZN, ZH = m.P['neck'][2], m.P['hips'][2]
+STEEL = '#eef3ff'
+S0, S1, S2 = '#141226', '#4b3d3c', '#b2935f'                                # straw
+N_, R, OFF = 12, 1.10, pi / 12
+C = A(0, .78, 1.98); NV = unit(A(0, -1, .10)); X = A(1, 0, 0); Z = unit(np.cross(X, NV)); Z = Z if Z[2] > 0 else -Z
+pt = lambda a, r, h: C + np.multiply.outer(r * sin(a), X) + np.multiply.outer(r * cos(a), Z) + np.multiply.outer(h, NV)
+DISH = lambda k: .30 * np.asarray(k, float) ** 1.7                           # how deep the umbrella is at k of its radius
+
+m.bone('body', (0, -.30, .10), (0, -.30, .70), 'root'); m.bone('torso', (0, -.30, .80), (0, -.30, 1.40), 'body'); m.bone('head', (0, -.32, 1.46), (0, -.32, 1.80), 'torso')
+HEM = []
+for n, x, y in (('hem.L', .62, -.30), ('hemf', 0, -.88), ('hemb', 0, .24)):
+    m.bone(n, (x * .7, -.30 + (y + .30) * .7, .72), (x * 1.4, -.30 + (y + .30) * 1.4, .20), 'body')
+m.bone('wheel', C, C + UP * .3, 'root'); m.bone('spin', C, C + UP * .3, 'wheel')
+RB = [2 * pi * i / N_ + OFF for i in range(N_)]
+for i, b in enumerate(RB):
+    m.bone(f'rib{i}', pt(np.array(b), np.array(.05 * R), np.array(0.)), pt(np.array(b), np.array(R), np.array(.30)), 'spin')
+RAX = [Vector(unit(np.cross(sin(b) * X + cos(b) * Z, NV))) for b in RB]      # about this axis a rib folds forward
+m.mirror_bones()
 
 
-# ---------------------------------------------------------------- paint
-def suit_(t):
-    wash(t, t.wz, [(0, INK), (ZN, N0)], INK, .5)
+def straw(L, seed=0, c=(S0, S1, S2), at=None):
+    """Bundles of straw that hang down: t.x = angle, t.z = metres from the upper edge."""
+    def fn(t):
+        a, z = t.x, t.z
+        if at is not None: a = np.arctan2(t.wx - at[0], -(t.wy - at[1]))          # closed layers: the angle from the place in space, no seam
+        u, w = np.sin(a) * .45, np.cos(a) * .45
+        n = t.noise(.035, seed, 2, on=(u, w, z), stretch=(1, 1, 12)); n2 = t.noise(.10, seed + 4, 1, on=(u, w, z), stretch=(1, 1, 7))
+        t.paint(t.ramp(np.clip(z / L + .22 * n2, 0, 1), [(0, c[0]), (.40, c[1]), (.88, c[2]), (1, c[1])])).shade(.55, t.hollow, INK)
+        t.shade(.55, smoothstep(n, .10, .55), c[0]).light(.25, smoothstep(-n, .3, .8), P2).raise_(.012, smoothstep(-n, -.1, .7))
+        t.paint(INK, (t.y > .5) * .9)
+    return fn
 
 
-def top_(t):
-    x, z = t.wx, t.wz
-    wash(t, z, [(ZH, N0), (ZN - .8 * U, N1), (ZN + .2 * U, N2)], INK, .55)
-    fr = smoothstep(-t.n[:, 1], -.25, .0)
-    for sx, w, c in ((-1, .34, P1), (1, .34, P1), (-1, .15, V1), (1, .15, V1)):
-        p = [(sx * .34 * U, ZN + .30 * U), (sx * .27 * U, ZN - .20 * U), (0, ZN - 1.02 * U), (-sx * .22 * U, ZN - 1.60 * U)]
-        d_, _ = t._way(x, z, p if sx > 0 else p[:3], False, 8)
-        k = t.soft(w * U / 2 - d_) * fr
-        t.paint(c, k).raise_(.006, k).paint(INK, t.band(d_, w * U / 2, .009) * fr * .8)
-    crest(t, 0, ZN - .75 * U, .30 * U, 'back', col=P2)
+def cloak(rows, wind, seed, tip=.16, n=88, thick=.02, at=(0, 0), open_=0.0):
+    """A layer of the rain cloak. rows = (radius x, radius y, height); wind(q) = how far it is blown towards +x; its lower edge is torn into points."""
+    a = np.linspace(open_, 2 * pi - open_, n) if open_ else np.linspace(0, 2 * pi, n, endpoint=False); rn = np.random.default_rng(seed); j = rn.uniform(.35, 1.0, n) * np.where(np.arange(n) % 3 == 0, 1.0, .35)
+    q = np.linspace(0, 1, 14); K = np.linspace(0, 1, len(rows)); rx, ry, z = (np.interp(q, K, [r[i] for r in rows]) for i in range(3))
+
+    def lay(o):
+        R = []
+        for i, k in enumerate(q):
+            f = 1 + .05 * k * np.sin(a * 9 + seed) + .03 * k * np.sin(a * 17 + 2 * seed)
+            x = (rx[i] * f - o) * sin(a); y = -(ry[i] * f - o) * cos(a)
+            blow = wind(k) * (.55 + .45 * sin(a)); lift = .28 * wind(k) * np.clip(sin(a), 0, 1) ** 1.5
+            R.append(np.stack([at[0] + x + blow, at[1] + y + .10 * wind(k), z[i] + lift - tip * j * smoothstep(k, .80, 1.0)], 1))
+        return np.array(R)
+    L = rows[0][2] - rows[-1][2] + tip
+    uv = np.stack(np.broadcast_arrays(a[None], (rows[0][2] - z)[:, None] + tip * j[None] * smoothstep(q, .8, 1.0)[:, None]), -1)
+    if not open_:
+        g = sheet(lay(0), lay(thick), True); g.p0 = np.vstack([np.stack([uv[..., 0].ravel(), np.full(uv[..., 0].size, float(k)), uv[..., 1].ravel()], 1) for k in (0, 1)])
+    else:
+        g = sheet(lay(0), lay(thick), False, uv)
+    return g.use('cloth').brush(straw(L, seed, at=None if open_ else at))
 
 
-def trousers(t):
-    x = np.abs(t.wx); z = t.wz; c = m.P['knee'][0]
-    wash(t, z, [(.15, INK), (.45, N0), (.9, N1)], INK, .55)
-    a = np.arctan2(x - c, -t.wy) * .16
-    for k in (-.22, -.075, .075, .22):
-        fold(t, a - k * (1.4 - z), .035, .30, .006)
-    surf(t, a, z, .46, .045, .34, 4, INK, P1, P2, lines=3, step=.034, relief=.005)
+def hat(at, R, tilt, crest_=True, bone='head'):
+    g = turned([(0, .56 * R), (.06 * R, .545 * R), (.30 * R, .40 * R), (.66 * R, .17 * R), (R, -.02 * R), (R, -.05 * R), (.62 * R, .10 * R), (.30 * R, .20 * R), (0, .22 * R)], 56, 2, 'bone'); g.p0 = g.v.copy()
+
+    def fn(t):
+        r = np.hypot(t.x, t.y); a = np.arctan2(t.x, -t.y); up = t.n[:, 2] > -.1
+        wash(t, r / R, [(0, N1), (.6, N0), (1, INK)], INK, .4); k = np.abs(((a / (2 * pi) * 18) % 1) - .5); t.shade(.5, smoothstep(k, .44, .5) * up, INK)
+        t.paint(V1, t.soft(r - R + .05 * R) * up); gold(t, t.band(r, .935 * R, .014 * R) * up); gold(t, t.soft(.07 * R - r) * up); t.paint(INK, (~up) * 1.0)
+        if crest_: crest(t, 0, -.58 * R, .17 * R, (t.x, t.y, up * 1.0), col=P1)
+    m.add(g.rot(*tilt).move(*at).brush(fn), bone)
 
 
-def plate_(t):
-    z = t.wz; x = np.abs(t.wx)
-    wash(t, t.n[:, 2], [(-1, INK), (0, N0), (1, N1)], INK)
-    z0, z1 = np.quantile(z, .02), np.quantile(z, .98)
-    t.paint(V1, t.soft(z - z1 + .030)); gold(t, t.band(z, z1 - .038, .010))
-    gold(t, t.band(np.abs(x - np.median(x)), .045, .012) * (t.wy < 0) * (z < z1 - .05))
+def head(at, s=1.0, yaw=0, lights=True):
+    at = np.asarray(at, float)
+    m.add(ball((.15 * s, .16 * s, .20 * s), 18, 12).move(*at).use('cloth').brush(lambda t: t.paint('#05050c')), 'head')
+    if lights:
+        for q in (1, -1):
+            r = math.radians(yaw + q * 20); g = ball((.040 * s, .014 * s, .011 * s), 14, 8); g.p0 = g.v.copy()
+            m.add(g.rot(0, -q * 14, 0).rot(0, 0, yaw + q * 20).move(*(at + A(.155 * s * sin(r), -.163 * s * cos(r), .01 * s))).use('glow:#ffc76a').brush(lambda t: t.paint(t.ramp(np.abs(t.x) / (.04 * s), [(0, '#fff0c4'), (1, '#ffb04a')]))), 'head')
 
 
-def obi(t):
-    a = turn(t, .3); c = (t.wz.max() + t.wz.min()) / 2; v = t.wz - c
-    wash(t, v, [(-.08, V0), (.04, V1)], V0); gold(t, t.band(v, 0, .022))
+def sword(a, d, flat, L, w=.05, curve=.0, edge=STEEL, back=(INK, N0, N1), bone='root'):
+    """A blade from its guard at a towards d. flat = the way its broad side looks."""
+    a, d = np.asarray(a, float), unit(d); flat = unit(np.asarray(flat, float) - d * (np.asarray(flat, float) @ d)); side = np.cross(d, flat)
+    k = np.linspace(0, 1, 26); B = a + np.outer(L * k, d) + np.outer(curve * k ** 2, side)
+    g = sweep(B, flat, w * np.interp(k, [0, .1, .70, .90, 1], [.90, 1, .92, .52, .01]), np.interp(k, [0, .9, 1], [.014, .010, .001]), 0, 10).use('metal'); s = -1.0 if np.dot(g.v[np.argmax(g.u * (np.abs(g.t - .5) < .06))] - B[13], side) > 0 else 1.0
+
+    def fn(t):
+        v = t.x / w * s
+        t.paint(t.ramp(v, [(-1, back[0]), (.0, back[1]), (.35, back[2])])); t.paint(t.ramp(v, [(.1, N3), (.7, edge)]), t.soft((v - .28 - .10 * np.sin(t.z * 19) - .05 * np.sin(t.z * 43)) * w, .002))
+    m.add(g.brush(fn), bone)
 
 
-def tas(t):
-    a = turn(t, .4, (0, m.P['hips'][1])); lo_ = t.wz.min()
-    lames(t, a, t.wz - lo_, .115, .15, cord='#5a57ac')
-    t.paint(V1, t.band(t.wz, lo_ + .025, .045)); gold(t, t.band(t.wz, lo_ + .055, .010))
-    k = np.abs(((a / .4 / (2 * pi) * 6) % 1) - .5) * 2 * pi * .4 / 6
-    t.shade(.9, t.soft(k - (.5 * 2 * pi * .4 / 6 - .012)), INK); t.paint(V0, inner(t, (0, m.P['hips'][1])))
+# ---------------------------------------------------------------- the umbrella: a sun of paper inside, the storm outside, a sword on every rib
+na = N_ * 8; a = np.linspace(0, 2 * pi, na, endpoint=False); q = np.linspace(.04, 1, 12); M = len(q); mid = np.abs(sin((a - OFF) * N_ / 2)) ** 1.3
+lay = lambda o: np.array([pt(a, k * R * (1 - .085 * mid * k ** 2), DISH(k) - .035 * mid * k - o + 0 * a) for k in q])
+g = sheet(lay(0), lay(.016), True); g.p0 = np.vstack([np.stack([np.tile(a, M), np.full(na * M, float(k)), np.repeat(q, na)], 1) for k in (0, 1)])
 
 
-m.brushes = {SUIT: suit_, TOP: top_, TRO: trousers, GRE: plate_, ARM: plate_, OBI: obi, TAS: tas}
-m.shell(lambda c: lo(c.headless, 140.4 - c.z, (1.04 - c.sh) * 37), .006, SUIT, None, mat='skin', relax=1)
-m.shell(lambda c: lo(c.headless, 138.5 - c.z + .30 * c.ax, hi(c.z - 94, -9 + 0 * c.z), (.55 - c.up) * 29 + 99 * (c.arm < 0), hi(c.trunk, c.arm) + 2), .10, TOP, None, relax=14, sink=.06)
-m.shell(lambda c: lo(c.leg + 3, (.52 - c.sh) * 37, 98 - c.z), .24, TRO, None, relax=16, sink=.10, lift=lambda c: .16 * smoothstep(c.sh, -.6, .2) * smoothstep(c.sh, .54, .25))
-m.shell(lambda c: lo(c.leg, (c.sh - .36) * 37, (.96 - c.sh) * 37), .130, GRE, None, mat='bone', relax=12)
-m.shell(lambda c: lo(c.arm, (c.fo - .14) * 24, (.94 - c.fo) * 24), .115, ARM, None, mat='bone', relax=12)
-m.shoes(N0, INK, trim=None)
-m.belt(102.0, .50, .17, OBI, None, thick=.08, mat='cloth')
-m.skirt(97, 1.25, .42, pleats=6, deep=.020, off=.20, col=TAS, trim=None, inside=V0, line=False, nb=8, mat='bone', thick=.05, seg=66)
+def paper_sun(t):
+    p = np.stack([t.wx, t.wy, t.wz], 1) - C; x, z = p @ X, p @ Z; r = np.hypot(x, z); an = np.arctan2(x, z); q_ = r / R; ins = t.y < .5
+    k = np.abs((((an - OFF) / (2 * pi) * N_ + .5) % 1) - .5) * 2 * pi / N_ * r
+    t.paint(t.ramp(q_, [(0, '#2c0a14'), (.22, '#5a1018'), (.55, V0), (.85, V1), (1, '#f0683c')]))
+    t.shade(.55, smoothstep(k, .05, 0), '#2c0a14').shade(.25, smoothstep(np.abs(k - np.pi / N_ * r), .06, 0), '#2c0a14')
+    for R_, w, c in ((.62, .012, G1), (.655, .005, G1), (.94, .030, P1)): t.paint(c, t.band(r, R_ * R, w))
+    o = (~ins) * 1.0                                                         # outside: night, one ring of sea, the crest of the house
+    t.paint(t.ramp(q_, [(0, N2), (.5, N1), (1, N0)]), o); surf(t, an * .62, R - r, .26, .10, 2 * pi * .62 / 6, 9, INK, P1, P2, o, lines=3, step=.046, relief=.008)
+    t.shade(.55, smoothstep(k, .030, 0) * o, INK); t.paint(V1, t.band(r, .52, .028) * o); crest(t, 0, 0, .36, (x, z, o), col=P1); t.paint(V1, t.soft(r - R + .045) * o); gold(t, t.band(r, R - .060, .010) * o)
 
 
-# ---------------------------------------------------------------- one great plate on the sword shoulder, a smaller one on the other
-def shoulder(t):
-    w = np.abs(t.x).max(); L = np.quantile(t.z, .995)
-    lames(t, t.x, L - t.z, .105, .12, cord='#5a57ac')
-    t.paint(N0, t.soft(.075 - t.z)); t.h = t.h * (t.z > .075); gold(t, t.band(t.z, .078, .012))
-    t.paint(V1, np.maximum(t.soft(np.abs(t.x) - w + .026), t.soft(t.z - L + .026))).paint(V0, (t.y > .5) * 1.0)
+f = (np.tile(np.tile(a, M), 2) - OFF) / (2 * pi) * N_ % N_; j, w1 = f.astype(int) % N_, f % 1; s = np.tile(np.repeat(q, na), 2)
+W = {f'rib{i}': ((j == i) * (1 - w1) + ((j + 1) % N_ == i) * w1) * smoothstep(s, .03, .16) for i in range(N_)}; W['spin'] = 1 - smoothstep(s, .03, .16); g.w = ('map', W, 0)
+m.add(g.brush(paper_sun))
+goldp = lambda t: gold(t, 1 + 0 * t.x, relief=0)
+for i, b in enumerate(RB):
+    p = [pt(np.array(b), np.array(k * R), DISH(k) + .012) for k in (.05, .5, .9, 1.0)]; d = unit(p[3] - p[2]); d = unit(d - NV * (d @ NV) * .45); bn = f'rib{i}'
+    m.add(tube(p, [.012, .014, .016, .018], 8, 3, sharp=180).use('bone').brush(lambda t: wash(t, t.n[:, 2], [(-1, INK), (1, N1)], INK)), bn)
+    sword(p[3] - d * .10, d, NV, .86 if i % 2 == 0 else .72, .064, .06, bone=bn)
+    m.add(turned([(0, -.03), (.034, -.03), (.044, 0), (.034, .03), (0, .03)], 14, 2, 'metal').aim(p[3] - d * .10, d, NV).brush(goldp), bn)
+m.add(turned([(0, -.05), (.10, -.05), (.095, .0), (.045, .03), (.035, .16), (0, .20)], 18, 2, 'metal').aim(C - NV * .02, -NV, UP).brush(goldp), 'spin')      # the crown at the back, a boss in front
+m.add(turned([(0, 0), (.085, 0), (.075, .05), (.030, .07), (.028, .22), (0, .24)], 18, 2, 'metal').aim(C, NV, UP).brush(goldp), 'spin')
+
+# ---------------------------------------------------------------- the one who sits: straw, a hat, two lights
+hb = lambda g: (lambda an: {'hem.L': np.clip(sin(an), 0, 1) ** 2, 'hem.R': np.clip(-sin(an), 0, 1) ** 2, 'hemf': np.clip(cos(an), 0, 1) ** 2, 'hemb': np.clip(-cos(an), 0, 1) ** 2})(np.arctan2(g.v[:, 0], -(g.v[:, 1] + .30)))
+g = cloak([(.17, .15, 1.42), (.34, .28, 1.24), (.52, .46, .82), (.80, .68, .34), (1.04, .90, .15)], lambda k: 0 * k, 3, .13, 96, at=(0, -.30))
+up_ = smoothstep(g.v[:, 2], .70, 1.10); lo_ = smoothstep(g.v[:, 2], .72, .25); g.w = ('map', {'torso': up_, 'body': (1 - up_) * (1 - lo_), **{k: (1 - up_) * lo_ * w for k, w in hb(g).items()}}, 0); m.add(g)
+g = cloak([(.15, .14, 1.47), (.33, .29, 1.32), (.47, .42, 1.08), (.54, .49, .93)], lambda k: 0 * k, 8, .10, 80, at=(0, -.31)); m.add(g, 'torso')
+head(A(0, -.33, 1.60), 1.0); hat(A(0, -.33, 1.74), .62, (-5, 0, 0))
+b = np.linspace(0, 2 * pi, 29)
+m.add(tube(np.stack([.155 * sin(b), -.32 - .15 * cos(b), 1.475 - .03 * cos(b)], 1), [(.045, .075)] * 29, 12, 1, cap='none', sharp=180).use('cloth').brush(lambda t: (wash(t, t.n[:, 2], [(-1, V0), (.1, V1), (1, V2)], V0), fold(t, ((t.wz + np.arctan2(t.wx, -t.wy) * .03) / .05 % 1 - .5) * .05, .018, .25, .004))), 'torso')
+
+# ---------------------------------------------------------------- effects: rain, and the cut of the saw
+HIT = 34
+END = A(0, -3.05, .9) / SC; G_ = END * [1, 1, 0]
+fx_cut(m, 'fx_cut', A(0, -2.75, 1.9), unit(A(1, -.06, .06)), A(0, -1, -.15), 2.15, .62, 86, ('#eaf6ff', N3, N1))
+fx_cut(m, 'fx_cut2', A(.10, -2.70, 1.9), unit(A(1, .10, -.06)), A(0, -1, .1), 1.75, .26, 80, ('#ffb48a', V1, V0), .85)
+fx_mist(m, 'fx_burst', END, 1.15, 8, 5, (N1, N2, N3), .6, .5)
+fx_drops(m, 'fx_drops', END, 14, 1.35, .075, col=(N0, N3))
+fx_ring(m, 'fx_ring', G_ + UP * .05, UP, 1.4, .24, (P1, V1), .8)
+fx_ring(m, 'fx_pool', (0, -.2, .04), UP, 1.45, .18, (P1, N2), .7)
+fx_mist(m, 'fx_fog', (0, -.1, .14), 1.5, 8, 2, (N1, N2, N3), .5, .14)
+fx_drops(m, 'fx_splash', (0, -2.1, 1.7), 13, 1.25, .070, 5, (N0, N3), (0, -.5, .3))
 
 
-for q, n, k in ((1, '.L', .82), (-1, '.R', 1.22)):
-    S0 = m.P['shoulder'] * [q, 1, 1]
+def sh(K, n, *k):
+    show(K, n, *[(q[0], q[1], *([tuple(np.asarray(q[2], float) * SC)] if len(q) > 2 else []), *q[3:]) for q in k])
 
-    def fn(u, v, q=q, S0=S0, k=k):
-        th = u * .98; r = .88 * U * (1 + .22 * v) * k
-        out_ = np.stack([q * np.cos(th) * r, np.sin(th) * r * 1.10, 0 * u], -1)
-        return S0 + A(-q * .10, 0, .40) * U + out_ * (np.sin(np.clip(v * 2.6 + .42, 0, pi / 2)))[..., None] + np.multiply.outer(v, A(q * .75, 0, -1.10) * U * k) + np.stack([0 * u, 0 * u, -.14 * U * u ** 2 + .10 * U * v ** 2], -1)
-    m.add(cloth(fn, 15, 11, .05 * U, (1.5 * U * k, 1.5 * U * k), 'bone').brush(shoulder), 'upper' + n)
-
-# ---------------------------------------------------------------- hat, darkness, two lights, a scarf up to the cheekbones
-V = lambda x, y, z: HC + A(x, y, z) * U
-hd = ball((.42 * U, .43 * U, .47 * U), 20, 14).move(*V(0, 0, 0))
-m.add(hd.use('skin').brush(lambda t: t.paint(t.ramp(t.wz, [(HC[2] - .4 * U, INK), (HC[2] + .3 * U, '#07070f')]))), 'head')
-guard = tube([V(0, -.05, -.42), V(0, -.34, -.32), V(0, -.56, -.16)], [(.40 * U, .24 * U), (.35 * U, .25 * U), (.04 * U, .07 * U)], 18, 4, sharp=180).use('bone')
-
-
-def halfmask(t):
-    """A guard of lacquer over mouth and nose, one keel, one trim line."""
-    wash(t, t.wz, [(HC[2] - .6 * U, V0), (HC[2] - .1 * U, V1)], V0)
-    gold(t, t.band(t.wz - .42 * (-(t.wy - HC[1]) - .30 * U), HC[2] - .145 * U, .014)); gold(t, t.band(t.wx, 0, .010) * (t.wy < HC[1] - .3 * U))
-
-
-m.add(guard.brush(halfmask), 'head')
-slits(m, 'head', V(0, -.415, .075), .100 * U, .032 * U, .165 * U, 14, 22)
-RH = 1.30 * U
-hat = turned([(0, .72 * U), (.05 * U, .70 * U), (.30 * U, .52 * U), (.74 * U, .22 * U), (RH, -.02 * U), (RH, -.05 * U), (.70 * U, .14 * U), (.36 * U, .28 * U), (0, .30 * U)], 44, 2); hat.p0 = hat.v.copy()
-
-
-def hatp(t):
-    r = np.hypot(t.x, t.y); a = np.arctan2(t.x, -t.y); up = t.n[:, 2] > -.1
-    wash(t, r, [(0, N2), (.6 * RH, N1), (RH, N0)], INK, .4)
-    k = np.abs(((a / (2 * pi) * 16) % 1) - .5) * 2 * pi / 16 * r
-    t.shade(.5, t.soft(.007 - np.abs(k - .5 * 2 * pi / 16 * r)) * up, INK)
-    crest(t, 0, -.60 * RH, .19 * RH, (t.x, t.y, up * 1.0), col=P1)
-    t.paint(V1, t.soft(r - RH + .024) * up); gold(t, t.band(r, RH - .030, .009) * up); t.paint(INK, (~up) * 1.0); gold(t, t.soft(.030 - r) * up)
-
-
-m.add(hat.rot(2, 0, 0).move(*V(0, -.05, .155)).brush(hatp), 'head')
-b = np.linspace(0, 2 * pi, 33); SC_ = np.stack([(.53 + .02 * sin(3 * b)) * U * sin(b), m.P['neck'][1] - .50 * U * cos(b) - .02 * U, ZN + (.26 - .10 * cos(b)) * U], 1)
-
-
-def scarf(t):
-    wash(t, t.n[:, 2], [(-1, V0), (.1, V1), (1, V2)], V0)
-    fold(t, ((t.wz * 1.0 + np.arctan2(t.wx, -t.wy) * .03) / .045 % 1 - .5) * .045, .018, .25, .004)
-
-
-m.add(tube(SC_, [(.115 * U, .25 * U)] * 33, 14, 1, cap='none', sharp=180).use('cloth').brush(scarf), 'chest')
-SF = []
-for i, (x, L) in enumerate(((.16, 1.0), (-.10, .72))):                      # its two ends stand in the wind
-    p0 = A(x, m.P['neck'][1] + .58 * U, ZN + .20 * U)
-    P = spline(np.array([p0, p0 + A(.10 * L * np.sign(x), .28, .10) * L, p0 + A(.22 * np.sign(x), .60, .06) * L, p0 + A(.30 * np.sign(x), .92, .20) * L]), 6)
-    c = m.chain(f'scarf{i}_', [P[k] for k in (0, 6, 12, 18)], 'chest'); SF.append(c); k = np.linspace(0, 1, len(P))
-    g = sweep(P, A(.9 * np.sign(x), 0, .7), .085 * np.interp(k, [0, .3, .85, 1], [.6, 1, 1.15, .1]), .009, .2, 10).use('cloth')
-    m.add(chain_w(m, g, c, k[np.clip((g.t * (len(P) - 1)).round().astype(int), 0, len(P) - 1)] * 3).brush(lambda t: (wash(t, t.z / t.z.max(), [(0, V0), (.4, V1), (1, V2)], V0), t.paint(P1, t.band(t.z / t.z.max(), .84, .05)))), 'chest' if 0 else None)
-
-# ---------------------------------------------------------------- the war umbrella
-PU, sx_, sy_, ax_ = frame(m, 1)
-sy_ = np.cross(ax_, sx_)
-NR, ZT, LR, OPEN = 12, .80, .86, math.radians(66)
-at_ = lambda p: PU(0, 0, 0) + np.multiply.outer(np.asarray(p, float)[..., 0], sx_) + np.multiply.outer(np.asarray(p, float)[..., 1], sy_) + np.multiply.outer(np.asarray(p, float)[..., 2], ax_)
-RA = [2 * pi * (i + .5) / NR for i in range(NR)]
-rib = lambda a, s: np.stack([s * sin(OPEN) * sin(a), -s * sin(OPEN) * cos(a), ZT - s * cos(OPEN) + .16 * s * s - .13 * s + 0 * a], -1)
-m.bone('crown', at_(A(0, 0, ZT)), at_(A(0, 0, ZT + .2)), 'hand.L')
-for i, a in enumerate(RA):
-    m.bone(f'rib{i}', at_(rib(np.array(a), np.array(.03))), at_(rib(np.array(a), np.array(LR))), 'crown')
-
-
-def canopy(t):
-    a, q = t.x, t.z; r = q * LR; out = t.y < .5; x, y = r * sin(a), -r * cos(a)
-    u = a * .55
-    wash(t, q, [(0, N2), (.5, N1), (1, N0)], INK, .35)
-    v = (1 - q) * LR
-    surf(t, u, v, .20, .085, .50, 9, INK, P1, P2, out * 1.0, lines=3, step=.040, relief=.008)
-    ribs = np.abs(((a / (2 * pi) * NR) % 1) - .5) * 2 * pi / NR * r
-    t.shade(.6, smoothstep(np.abs(ribs), .024, .0) * out, INK)
-    # the eye of the house: an almond of paper cut by a slit, in one ring
-    yy = y - .0; al_ = .165 * (1 - (np.abs(x) / .37) ** 1.7) - np.abs(yy)
-    t.paint(V1, t.band(np.hypot(x, y), .455, .030) * out); t.paint(INK, t.soft(al_ + .022) * out); t.paint(P1, t.soft(al_) * out)
-    d = np.hypot(x, yy); t.paint(t.ramp(d, [(0, G2), (.07, G1), (.13, V1)]), t.soft(np.minimum(al_ - .008, .135 - d)) * out); t.paint(INK, t.soft(.020 * (1 - (yy / .15) ** 2) - np.abs(x)) * (np.abs(yy) < .15) * out)
-    hem(t, .022, v, .030)
-    in_ = (~out) * 1.0                                                       # inside: a red sun, its ribs the rays
-    t.paint(t.ramp(q, [(0, '#5a1018'), (.35, V0), (.8, V1), (1, '#e8583a')]), in_)
-    t.paint(INK, t.soft(.010 - np.abs(ribs)) * in_); gold(t, t.band(r, .40, .012) * in_); t.paint(P1, t.band(r, LR - .02, .022) * in_)
-
-
-M, NA = 9, NR * 6
-q = np.linspace(.03, 1, M); a = np.linspace(0, 2 * pi, NA, endpoint=False); mid = np.abs(sin((a - RA[0]) * NR / 2)) ** 1.3
-
-
-def lay(o):
-    P = np.array([rib(a, np.full(NA, s * LR)) for s in q]); P[..., 2] -= mid[None] * .035 * q[:, None] + o; P[..., :2] *= (1 - .07 * mid[None] * q[:, None] ** 2 - o)[..., None]
-    return at_(P)
-
-
-g = sheet(lay(0), lay(.014), True); n_ = NA * M
-g.p0 = np.vstack([np.stack([np.tile(np.where(a > pi, a - 2 * pi, a), M), np.full(n_, float(k)), np.repeat(q, NA)], 1) for k in (0, 1)])
-f = (np.tile(np.tile(a, M), 2) / (2 * pi) * NR - .5) % NR; j, w1 = f.astype(int) % NR, f % 1; s = np.tile(np.repeat(q, NA), 2)
-W = {f'rib{i}': ((j == i) * (1 - w1) + ((j + 1) % NR == i) * w1) * smoothstep(s, .02, .16) for i in range(NR)}; W['crown'] = 1 - smoothstep(s, .02, .16)
-g.w = ('map', W, 0)
-SEAM = [g]
-
-
-def canopy_(t):
-    """The angle runs over a seam: painted from the place in space instead."""
-    p = np.stack([t.wx, t.wy, t.wz], 1) - PU(0, 0, 0); x, y = p @ sx_, p @ sy_
-    t.x = np.arctan2(x, -y); t.z = np.clip(t.z, 0, 1); canopy(t)
-
-
-m.add(g.brush(canopy_))
-m.add(tube([at_(A(0, 0, z)) for z in (-.34, 0, .40, ZT + .02)], .020, 10, 3, sharp=180).use('bone').brush(lambda t: (wash(t, t.n[:, 2], [(-1, INK), (1, N1)], INK), t.paint(V1, t.soft(.050 - np.abs(t.z - .34))), gold(t, t.soft(.03 - t.z)))), 'hand.L')
-m.add(turned([(0, -.03), (.075, -.03), (.070, .02), (.030, .05), (.016, .12), (0, .21)], 16, 2, 'metal').aim(at_(A(0, 0, ZT)), ax_, sx_).brush(lambda t: gold(t, 1 + 0 * t.x, relief=0)), 'crown')
-RIBAX = [Vector(cos(an) * sx_ + sin(an) * sy_) for an in RA]
-
-TIP = blade_in(m, -1, 1.16, .030, .15)
-
-# ---------------------------------------------------------------- effects: rain and ink
-END = A(0, -2.95, 1.0)
-fx_cut(m, 'fx_cut', END, unit(A(-.45, -.15, .85)), A(.10, -1, 0), 1.45, .44, 84, ('#eaf6ff', N3, N1))
-fx_cut(m, 'fx_cut2', END + A(0, .1, .05), unit(A(.70, -.2, .60)), A(0, -1, .2), 1.15, .28, 78, (N3, N2, N0), .85)
-fx_mist(m, 'fx_burst', END, .8, 7, 5, (N1, N2, N3), .6, .5)
-fx_drops(m, 'fx_drops', END, 12, .95, .055, col=(N0, N3))
-fx_ring(m, 'fx_ring', END * [1, 1, 0] + UP * .04, UP, 1.0, .18, (P1, N2), .75)
-fx_ring(m, 'fx_pool', (0, 0, .03), UP, 1.0, .14, (P1, N2), .7)
-fx_mist(m, 'fx_fog', (0, 0, .10), 1.05, 7, 2, (N1, N2, N3), .5, .14)
-fx_drops(m, 'fx_splash', (0, -1.0, 1.1), 12, .85, .050, 5, (N0, N3), (0, -.4, .3))
 
 # ---------------------------------------------------------------- moves
-SOFT = [dict(bones=c, w=.36, gain=.8, amp=7, phase=i * 1.2, most=45, axis=(.6, 0, .8)) for i, c in enumerate(SF)]
+def P_(lean=0, tw=0, z=0, y=0, head=(0, 0, 0), wl=(0, 0, 0), wr=(0, 0, 0), sq=1.0, ws=1.0):
+    """The sitter: lean, turn, height; the wheel: wl from its place, wr its turn."""
+    return {'body': dict(loc=(0, y * SC, z * SC), rot=(lean * .4, 0, tw * .4), scale=(1 + .10 * (1 - sq), sq, 1 + .10 * (1 - sq))), 'torso': (lean * .6, 0, tw * .6), 'head': head, 'wheel': dict(loc=tuple(np.asarray(wl, float) * SC), rot=wr, scale=ws)}
 
 
-def pose(p, at, along, palm, um, ual, upalm=(-1, .2, .2), pole=(-.9, .5, -.5), up=(.9, .4, -.6), spin=0):
-    m.hold(p, -1, at, along, palm, pole); m.hold(p, 1, um, ual, upalm, up)
-    p['head'] = dict(rot=p['head'], scale=1.0)
-    q = Quaternion(Vector(ax_), math.radians(spin)); p['crown'] = deg(q) if spin < 170 else (0, 0, 0)
-    return p
-
-
-def live_(L, dg):
-    x = sorted(dg); D = pchip(x, [dg[k] for k in x], np.arange(L + 1))
+def live_(L, spin, fold_):
+    """spin = {frame: degrees}, fold_ = {frame: degrees each rib leans forward}."""
+    T = np.arange(L + 1); xs, xf = sorted(spin), sorted(fold_); S = pchip(xs, [spin[k] for k in xs], T) if len(xs) > 2 else np.interp(T, xs, [spin[k] for k in xs]); F = pchip(xf, [fold_[k] for k in xf], T)
 
     def live(a, f):
-        for i in range(NR):
-            a._set(f'rib{i}', Quaternion(RIBAX[i], math.radians(-(D[f] + 1.2 * math.sin(2 * pi * f / 48 + i * 2.1) * (abs(D[f]) < 20)))))
+        a._set('spin', Quaternion(Vector(NV), math.radians(S[f])))
+        for i in range(N_):
+            a._set(f'rib{i}', Quaternion(RAX[i], math.radians(F[f])))
     return live
 
 
-def ready(b=0.0):
-    p = m.fight(1, .42, 1.22, 26, 13 - b)
-    p['head'] = (p['head'][0] - 9, p['head'][1], p['head'][2])
-    return pose(p, A(-.62, -.34, .90 + .008 * b), (-.50, -.66, -.42), (.7, -.5, .1), A(.36, -.20, 1.22 + .012 * b), (-.16, .93, .30))
-
-
-m.stance(ready())
-m.play('idle', 96, {0: ready(), 48: ready(1.6)}, {}, live_(96, {0: 0, 48: 3, 96: 0}), SOFT, loop=True, step=3)
-HIT = 28
-DRAW = pose(m.fight(1, .75, 1.1, 46, 20, (0, .20 / U)), A(-.50, .34, 1.05), (-.35, .85, .30), (-.6, .3, .7), A(.42, -.46, 1.06), (.10, -.62, .78))
-CUT = lambda y=-1.20: pose(m.fight(-1, .72, 1.25, 30, 20, (0, y / U)), A(-.26, y - .60, 1.12), (.62, -.78, .06), (.1, -.1, -1), A(.52, y + .32, 1.20), (.35, .86, .36))
-OVER = lambda y=-1.24: pose(m.fight(-1, .74, 1.25, 14, 20, (0, y / U)), A(.18, y - .46, .92), (.96, -.20, -.10), (0, -.2, -1), A(.52, y + .32, 1.18), (.35, .86, .36))
-BACK = pose(m.fight(1, .45, 1.0, 26, 10, (0, -.4 / U)), A(-.56, -.66, 1.0), (-.45, -.60, -.10), (.7, -.5, .1), A(.38, -.60, 1.20), (-.10, .90, .36))
-K = {}
-show(K, 'fx_cut', (HIT - 2, .35, (.5, .7, 0)), (HIT + 1, 1.0, (0, 0, 0)), (HIT + 7, 1.07, (-.05, -.10, 0)), (HIT + 13, 0, (-.1, -.25, 0)))
-show(K, 'fx_cut2', (HIT + 3, .4), (HIT + 6, 1.0), (HIT + 10, 1.06), (HIT + 14, 0))
-show(K, 'fx_burst', (HIT, .3), (HIT + 6, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 13, 1.1, (0, 0, .1), (0, 0, 80)), (HIT + 18, 0, (0, 0, .2), (0, 0, 100)))
-show(K, 'fx_drops', (HIT, .2), (HIT + 6, 1.0), (HIT + 11, 1.1, (0, 0, -.25)), (HIT + 14, 0, (0, 0, -.45))); show(K, 'fx_ring', (HIT + 1, .2), (HIT + 7, 1.05), (HIT + 11, 1.2), (HIT + 14, 0))
-m.play('attack', 68, {11: DRAW, 21: DRAW, HIT: CUT(), 32: OVER(), 42: OVER(-1.26), 54: BACK}, K, live_(68, {0: 0, 11: 6, 21: 8, 27: -14, 42: -12, 54: 4, 68: 0}), SOFT, hit=HIT)
-W_ = lambda y=.05, d=.62: pose(m.fight(1, d, 1.1, 20, 12, (0, y / U)), A(-.58, .10 + y, .86), (-.40, .30, -.70), (.8, .3, .1), A(.10, -.62 + y, 1.02), (.0, -.97, .22), (-1, 0, .2), up=(1, .2, -.4))
-K = {}
-show(K, 'fx_splash', (27, .3), (33, 1.0), (39, 1.12, (0, -.1, -.3)), (43, 0, (0, -.1, -.55))); show(K, 'fx_pool', (9, .3), (16, 1.0), (46, 1.1), (55, 0)); show(K, 'fx_fog', (8, .3), (16, 1.0, (0, 0, 0), (0, 0, 40)), (46, 1.05, (0, 0, 0), (0, 0, 120)), (55, 0, (0, 0, 0), (0, 0, 150)))
-m.play('defend', 66, {12: W_(), 26: W_(), 30: W_(.20, .74), 38: W_(), 46: W_()}, K, live_(66, {0: 0, 12: 10, 26: 10, 30: 16, 38: 10, 46: 10, 66: 0}), SOFT, guard=(12, 47))
-
-
-def kneel(b=1.0):
-    p = m.fight(1, .5, .9, 8, 16 * b)
-    p['hips'] = dict(rot=(10 * b, 0, 0), loc=(0, .06, -.60 * m.P['hips'][2])); p['spine'] = (12 * b, 0, 0); p['chest'] = (10 * b, 0, 0); p['neck'] = (10 * b, 0, 0); p['head'] = (12 * b, 0, 0)
-    an = m.P['ankle'][2]
-    m.place(p, 'leg.L', (.22, -.30, an), (.5, -1, .4), 12); m.place(p, 'leg.R', (-.22, .38, an + .14), (-.4, -1, -.6), quat((50, 0, -8)))
-    return pose(p, A(-.40, -.36, .52), (-.55, -.80, -.05), (.1, .1, -1), A(.24, -.30, .74), (-.10, .10, 1.0), up=(1, .3, -.4))
-
-
-K = {}
-show(K, 'fx_pool', (3, .2), (14, 1.1), (30, 1.4), (36, 0)); show(K, 'fx_drops', (29, .3, (0, 2.9, .4)), (35, 1.2, (0, 2.9, .4)), (42, 1.3, (0, 2.9, .0)), (46, 0, (0, 2.9, -.2)))
-show(K, 'fx_fog', (2, .4), (14, 1.0, (0, 0, 0), (0, 0, 30)), (36, 1.15, (0, 0, 0), (0, 0, 80)), (50, 0, (0, 0, .1), (0, 0, 110)))
-m.play('summon', 66, {0: kneel(), 15: kneel(1.08), 28: pose(m.fight(1, .40, 1.0, 20, 4), A(-.56, -.30, .95), (-.60, -.50, .20), (.7, -.5, .1), A(.36, -.36, 1.22), (0, .25, .97)), 36: pose(m.fight(1, .30, 1.1, 22, 2), A(-.70, -.30, 1.16), (-.75, -.45, .48), (.3, -.7, .4), A(.44, -.30, 1.22), (.10, .60, .80)), 48: pose(m.fight(1, .32, 1.15, 24, 4), A(-.70, -.32, 1.12), (-.75, -.45, .44), (.3, -.7, .4), A(.40, -.26, 1.24), (-.06, .85, .50))},
-       K, live_(66, {0: -44, 24: -44, 34: 12, 42: -3, 66: 0}), SOFT)
+m.stance({})
+SOFT = [dict(bones=[b_], w=.42, gain=.7, amp=2.0, phase=i * 1.4, most=22) for i, b_ in enumerate(('hem.L', 'hemf', 'hem.R', 'hemb'))]
+S0 = lambda b=0.0, t=0.0: P_(0, t, .012 * b, 0, (-1.5 * b, 0, 1.2 * t))
+m.move('idle', 120, {0: S0(), 40: S0(1, 5), 80: S0(.6, -5), 120: S0()}, live_(120, {0: 0, 120: 60}, {0: 0, 60: 5, 120: 0}), SOFT, loop=True, step=3)      # a sixth of a turn, and it looks the same again
+# The wheel gathers speed, rises over him, turns its edge to the enemy and comes down as a saw; he only bows his head.
+K = {0: S0(), 10: P_(5, 0, 0, .05, (8, 0, 0), (0, .15, .05), (0, 0, 0)), 21: P_(-2, 0, 0, .30, (-4, 0, 0), (0, -.30, 2.30), (0, 0, 55)), 27: P_(6, 0, 0, .62, (10, 0, 0), (0, -1.25, 2.20), (0, 0, 88)),
+     30: P_(9, 0, 0, .86, (12, 0, 0), (0, -2.55, 1.75), (0, 0, 90)), 54: P_(7, 0, 0, .62, (6, 0, 0), (0, -2.45, 1.75), (0, 0, 84)),
+     HIT: P_(12, 0, 0, .98, (14, 0, 0), (0, -2.74, -.12), (0, 0, 90)), 41: P_(12, 0, 0, .98, (14, 0, 0), (0, -2.98, -.14), (0, 0, 90)), 48: P_(11, 0, 0, .96, (12, 0, 0), (0, -2.92, -.10), (0, 0, 90)), 60: P_(3, 0, 0, .40, (2, 0, 0), (0, -.90, 2.30), (0, 0, 60)), 70: P_(0, 0, 0, .10, (0, 0, 0), (0, .34, .75), (0, 0, 10)), 80: S0()}
+sh(K, 'fx_cut', (HIT - 4, .35, (0, .9, 1.0)), (HIT, 1.0, (0, 0, 0)), (HIT + 7, 1.06, (0, -.10, 0)), (HIT + 13, 0, (0, -.25, 0)))
+sh(K, 'fx_cut2', (HIT, .4), (HIT + 4, 1.0), (HIT + 10, 1.06), (HIT + 15, 0)); sh(K, 'fx_burst', (HIT, .3), (HIT + 7, 1.0, (0, 0, 0), (0, 0, 40)), (HIT + 15, 1.1, (0, 0, .1), (0, 0, 80)), (HIT + 20, 0, (0, 0, .2), (0, 0, 100)))
+sh(K, 'fx_drops', (HIT, .2), (HIT + 7, 1.0), (HIT + 13, 1.1, (0, 0, -.3)), (HIT + 17, 0, (0, 0, -.55))); sh(K, 'fx_ring', (HIT + 1, .2), (HIT + 8, 1.05), (HIT + 13, 1.2), (HIT + 16, 0))
+m.move('attack', 80, K, live_(80, {0: 0, 10: 60, 21: 400, 50: 1360, 62: 1590, 80: 1680}, {0: 0, 10: 14, 21: -4, 27: -16, 50: -16, 64: 6, 80: 0}), SOFT, hit=HIT)      # laid quite flat it is a blade, not an umbrella
+# Guard: the wheel goes round to the front and leans its swords at whoever comes.
+G = lambda y=0.0, x=0.0: P_(8 + x, 0, 0, .35 + y, (8, 0, 0), (0, -2.37 + y, .04), (-4 + x, 0, 0))
+K = {0: S0(), 7: P_(-3, 0, 0, .12, (-3, 0, 0), (0, -.45, 2.25), (-30, 0, 0)), 14: G(), 27: G(), 31: G(.20, 5), 39: G(), 48: G(), 58: P_(0, 0, 0, .18, (0, 0, 0), (0, -.65, 2.25), (-24, 0, 0)), 72: S0()}
+sh(K, 'fx_splash', (28, .3), (34, 1.0), (40, 1.12, (0, -.1, -.4)), (44, 0, (0, -.1, -.8))); sh(K, 'fx_pool', (10, .3), (17, 1.0), (48, 1.1), (58, 0)); sh(K, 'fx_fog', (8, .3), (17, 1.0, (0, 0, 0), (0, 0, 40)), (48, 1.05, (0, 0, 0), (0, 0, 120)), (58, 0, (0, 0, 0), (0, 0, 150)))
+m.move('defend', 72, K, live_(72, {0: 0, 14: 90, 48: 330, 72: 420}, {0: 0, 14: 34, 27: 34, 31: 24, 39: 34, 48: 34, 60: 4, 72: 0}), SOFT, guard=(14, 49))
+# Arrival: a hat on a heap of straw, and behind it, upright in the ground, a closed umbrella full of swords. It opens.
+SHUT = 66
+LOW = lambda sq, wz, wx, **k: {**P_(0, 0, 0, 0, k.pop('head', (12, 0, 0)), (0, .05, wz), (wx, 0, 0), sq)}
+K = {0: LOW(.42, .9, -84), 13: LOW(.42, -1.52, -84), 17: LOW(.40, -1.58, -84), 26: LOW(.50, -1.45, -84), 38: LOW(1.04, .30, -10, head=(-4, 0, 0)), 47: LOW(.98, -.04, 4, head=(-2, 0, 0)), 56: LOW(1.0, .02, 0, head=(0, 0, 0)), 70: S0()}
+sh(K, 'fx_pool', (12, .2), (20, 1.1), (28, 1.4), (34, 0)); sh(K, 'fx_fog', (11, .3), (20, 1.0, (0, 0, 0), (0, 0, 30)), (40, 1.15, (0, 0, 0), (0, 0, 80)), (54, 0, (0, 0, .1), (0, 0, 110))); sh(K, 'fx_splash', (36, .3, (0, 1.6, .5)), (43, 1.2, (0, 1.4, .5)), (50, 1.35, (0, 1.4, .1)), (54, 0, (0, 1.4, -.3)))
+m.move('summon', 70, K, live_(70, {0: 0, 26: 30, 40: 300, 54: 450, 70: 480}, {0: SHUT, 26: SHUT, 38: -6, 47: 8, 56: 0, 70: 0}), SOFT)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=28, pitch=-3, zoom=1.08), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=12, pitch=-5, zoom=.94), ao_tint='#2a2850', soft=1)

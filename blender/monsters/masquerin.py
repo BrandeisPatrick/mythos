@@ -1,142 +1,183 @@
-"""Masquerin, the hero himself. One idea: a slim black figure, an ivory cloak over one shoulder, and a banner taller than he is with his two half moons."""
+"""Masquerin, the hero himself. One idea: his cloak bursts open, and a storm of masks flies out of it."""
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import decks.hero_armour as kit
+DK = ('#0b0b14', '#1b1b2a', '#4a4a64')                               # black steel
+kit.WHITE_D, kit.WHITE, kit.WHITE_L = DK                             # his own face, gloves and boots are dark: the white faces are the ones he throws
+kit.FORM['base'] = DK
 from decks.hero_armour import *
 
-m = Hero('masquerin', 'Masquerin, the One Who Changes', 'base', H=2.15, role='small', level=4, atk=1600, defense=1400, reach=3.6,
-         build=dict(mix=.74, wide=.95, legs=1.17, jaw=.28, heads=8.2, arm=1.02),
-         lore='Nobody has seen the face, and seven cities claim it as their own. The clasp turns, the light runs, and someone stands between you and the end of the world.')
-ANG[0], LOD[0] = False, .85
+m = Hero('masquerin', 'Masquerin, the One Who Changes', 'base', H=2.3, role='small', level=4, atk=1600, defense=1400, reach=4.2,
+         build=dict(mix=.80, wide=1.0, legs=1.15, jaw=.28, heads=8.0, arm=1.04),
+         lore='Seven cities claim his face as their own, and he has given each of them a different one.')
+LOD[0] = .85
 U, P_ = m.U, m.P
-BK = ('#08080e', '#17161f', '#3a3848')                               # black
-IV = ('#b7aa9a', '#efe6d4', '#fffcf2')                               # ivory
-m.shoe, m.trim_, m.c2, m.star = BK, IV[1], BK, .55
-m.body(hands=(150, 150), thigh=False, out=.20, clasp=1.10, scarf=.0, hand=1.08, slim=.90, yoke=False, wraps=False)
-SH, CH, ZH, ZW = P_['shoulder'] / U, P_['chest'] / U, P_['hips'][2], P_['waist'][2]
-shade = lambda t, k=.45: t.shade(k, sstep(t.hollow, .2, .85), '#4a3c5c')
+IV, GD, BK, RS = ('#a08f7c', '#efe4cf', '#fffaf0'), ('#6e4a16', '#c89a3c', '#ffe6a0'), ('#0b0b14', '#23222f', '#5a5872'), ('#5a0a34', '#c01a68', '#ff7ab8')
+m.shoe, m.trim_, m.c2, m.star = DK, MAG, DK, .55
+m.body(hands=(150, 150), thigh=False, out=.20, clasp=1.15, scarf=0, hand=1.08, slim=.92, yoke=False, wraps=False)
+m.cuirass(DK, c_low=DK); m.collar_(DK, h=.46)
+for q in (1, -1):
+    m.leg_(q, DK, c_top=DK); m.vambrace_(q, DK, elbow=.95, w=.26)
 
 
-def moons(t, x, z, R, c, on):
-    """His sign: two half moons, slid along their cut; a thin ring round them."""
-    t.paint(c, on * t.soft(emblem('base', x / R, z / R) * R)); r = np.hypot(x, z)
-    t.paint(c, on * t.soft(.028 * R - np.abs(r - 1.06 * R)))
+def cap(u, v):
+    au = np.abs(u); phi = 14 + 32 * sstep(au, .0, .60) * (1 - v) - 40 * sstep(au, .60, .98) * (1 - v) + 170 * v
+    az, el = m.over(u * (1.26 - .10 * v), phi)
+    return az, el, .055 + .17 * np.exp(-((v - .02) / .05) ** 2) * (1 - .6 * au) + .06 * np.maximum(1 - au / .12, 0)
 
 
-# ---- the cloak: from the left side of the breast round the left arm and over the whole back, down to the ankles
-W0 = SH[0]
+m.cap_(cap, m.plate(DK, trim=MAG, tw=.05), nu=20, nv=14)
+
+
+# ---- his stance: wide, one hand holds the cloak open, the other sends
+def arms(p, left, right):
+    c = m._D(p, 'chest') @ Vector(P_['chest'])
+    m.place(p, 'arm.L', c + Vector(left) * U, (1, .4, -.6)); m.place(p, 'arm.R', c + Vector(right) * U, (-1, .3, -.5)); return p
+
+
+def stand(b=0.):
+    p = arms(m.fight(-1, .75 + .03 * b, 1.45, 14, 12 + b), (2.05, -.35, 1.55 + .05 * b), (-1.15, -2.0, -.10 + .04 * b)); p['head'] = (-6, 0, -4); return p
+
+
+READY = stand(); m.stance(READY)
+Dc = m._D(READY, 'chest'); BK_ = np.array(Dc.inverted()); home = lambda x: np.asarray(x, float) @ BK_[:3, :3].T + BK_[:3, 3]
+c0 = np.array(Dc @ Vector(P_['chest'])) / U; nk = np.array(Dc @ Vector(P_['neck'])) / U
+LEN = lambda w: np.interp(w, [0, .12, .3, .5, .72, .9, 1], [6.9, 7.3, 6.4, 5.5, 5.3, 4.2, 2.6])
+A0, A1, TIPS = 96, -168, 8
+
+
+def polar(u, v):
+    w = (u + 1) / 2; k = w * TIPS; return np.radians(A0 + (A1 - A0) * w), .30 + (LEN(w) * (.94 + .05 * np.cos(k * 2 * pi + .6) + .03 * np.cos(k * 1.1 * pi)) - .30) * v, k
 
 
 def cloak(u, v):
-    w = (u + 1) / 2; a = (.62 - .30 * v) * (1 - w) + (pi + .42 + .55 * v) * w
-    vv = [0, .045, .10, .17, .30, .60, 1.]
-    r = pchip(vv, [.40, .66, W0 + .16, W0 + .44, W0 + .62, W0 + .72, W0 + .98], np.ravel(v)).reshape(np.shape(v))
-    z = pchip(vv, [.50, .42, .32, .02, -.95, -3.0, .42 - SH[2]], np.ravel(v)).reshape(np.shape(v))
-    d = pchip([0, .2, .6, 1], [.80, .74, .80, .90], np.ravel(v)).reshape(np.shape(v))
-    fo = np.cos(a * 6.5) * v ** .8 * .085; left = np.maximum(sin(a), 0)
-    r = r * (.86 + .14 * left) + fo
-    return np.stack([sin(a) * r, CH[1] + .10 - cos(a) * r * d, SH[2] + z - .22 * (1 - left) * np.minimum(v * 5, 1) * (1 - v) + .10 * cos(a * 6.5) * v ** 3], -1) * U
+    a, r, k = polar(u, v); ct, st = cos(np.radians(12)), sin(np.radians(12)); x, z = cos(a) * r, sin(a) * r
+    y = .62 + .35 * v + 1.25 * np.maximum(-sin(a), 0) ** 1.5 * np.minimum(v * 2.2, 1) - 1.9 * np.abs(u) ** 2.5 * v ** 1.3 + .24 * np.cos(k * 2 * pi) * v ** .8 - .25 * sin(v * 5 + k * .75) * v
+    P = np.stack([nk[0] + x * ct - y * st, nk[1] + x * st + y * ct, np.maximum(nk[2] + z, .12)], -1) * U
+    return home(P.reshape(-1, 3)).reshape(P.shape)
 
 
 def cloak_art(t, S):
-    a = (S.u + 1) / 2 * 2.94 + .62; f = np.cos(a * 6.5); o = S.out
-    t.paint(t.ramp(S.v, [(0, IV[2]), (.5, IV[1]), (1, IV[1])])); t.shade(.42, sstep(-f, .15, 1.) * sstep(S.v, .06, .4), '#8a7898'); t.light(.2, sstep(f, .7, 1.))
-    t.paint(tone3(t, BK), t.soft(.46 * U - (S.L - S.z))); t.paint(BK[1], t.band(S.L - S.z, .60 * U, .030 * U)); t.paint(BK[1], t.soft(.075 * U - np.minimum(S.d, 9)) * (S.v < .97))
-    t.paint(t.ramp(S.v, [(0, BK[0]), (1, BK[1])]), 1 - o); shade(t, .3)
+    a, r, k = polar(S.u, S.v); f = np.cos(k * 2 * pi); o = S.out; L = ('#4a0630', '#b0145c', '#ff5aa0')
+    t.paint(t.ramp(S.v, [(0, L[2]), (.30, L[1]), (.75, L[0]), (1, '#12040c')])); t.shade(.55, sstep(f, .0, 1.) * sstep(S.v, .05, .4), '#16020e'); t.light(.25, sstep(-f, .75, 1.) * (1 - S.v), L[2])
+    t.paint(t.ramp(S.v, [(0, '#14131d'), (1, '#0b0b14')]), 1 - o); t.light(.24, (1 - o) * sstep(f, .5, 1), '#5a5872')
+    W = (np.stack([t.wx, t.wy, t.wz], 1) - BK_[:3, 3]) @ BK_[:3, :3] / U - nk; x, z = (W[:, 0] - 1.95) * U, (W[:, 2] - 1.15) * U; R = 1.7 * U; q = np.hypot(x, z)                                 # on its back, seen by the rival's side of the table: his two half moons
+    t.paint(MAG, (1 - o) * np.maximum(t.soft(emblem('base', x / R, z / R) * R), t.soft(.035 * R - np.abs(q - R)))); t.paint(MAG_D, (1 - o) * t.soft(.045 * U - np.abs(S.d - .26 * U)))
+    t.paint(DK[1], t.soft(.10 * U - S.d))
 
 
-m.cloth_('cloak', cloak, [-.85, -.28, .28, .85], 4, 'chest', cloak_art, 40, 20, .022 * U, dict(w=.26, gain=.55, amp=1.4, most=22), (.6, .8, 0), v0=.24)
-
-# ---- a sash with one long end, black boots with an ivory edge come from the kit
-def sash(u, v):
-    a = u * pi; z = ZW / U - .30 + .46 * v
-    return m._chest(a * .995 + 1e-4, 99.5 + 8.5 * v, .085 * U)
+m.cloth_('cloak', cloak, [-.92, -.5, -.05, .42, .88], 3, 'chest', cloak_art, 84, 15, .03 * U, dict(w=.24, gain=.40, amp=1.3, most=16), tuple(np.array([0, -1, 0]) @ BK_[:3, :3].T), v0=.10, bevel=.004)
+m._grow = [f'cloak{c}1' for c in 'abcde']
 
 
-m.add(slate(outward(sash, FRONT), 36, 4, .04 * U, lambda t, S: t.paint(tone3(t, IV)).paint(BK[1], t.band(S.v * S.L, .5 * S.L, .035 * U)), bevel=.06, sharp=180, mat='cloth'), 'hips')
-
-# ---- the head: a smooth black shell with one ivory crescent over the brow
-def cap(u, v):
-    au = np.abs(u); phi = 18 + 30 * sstep(au, .0, .60) * (1 - v) - 40 * sstep(au, .60, .98) * (1 - v) + 170 * v
-    az, el = m.over(u * (1.26 - .10 * v), phi)
-    return az, el, .055 + .10 * np.exp(-((v - .02) / .06) ** 2) * (1 - .5 * au)
+# ---- the masks: seven, large, each with a temper of its own; long, with a chin like a blade
+def frame_to(n, roll):
+    n = unit(n); x = unit(np.cross(A(0, 0, 1), n)); y = np.cross(n, x); r = np.radians(roll); return np.array([x * cos(r) + y * sin(r), y * cos(r) - x * sin(r), n])
 
 
-m.cap_(cap, m.plate(BK, trim=IV[1], tw=.075), nu=22, nv=14)
+def mask(name, c, n, s, roll, col, mood):
+    R = frame_to(n, roll); c = np.asarray(c, float) * U; w = lambda v: np.interp(v, [0, .10, .34, .62, .85, 1], [.015, .13, .40, .52, .47, .20])
 
-# ---- the banner: a black pole, a plain leaf for its point, a great ivory cloth with a black edge
-LO, HI = -4.70, 4.75
-m.hand_('ar_banner', pod([(LO * U, .05 * U, .05 * U), ((LO + .12) * U, .10 * U, .10 * U), ((LO + .5) * U, .062 * U, .062 * U), (0, .065 * U, .065 * U), ((HI - .05) * U, .055 * U, .055 * U), (HI * U, .10 * U, .10 * U), ((HI + .14) * U, .03 * U, .03 * U)], 12, 2., 1, .02 * U),
-        lambda t: t.paint(tone3(t, BK)).paint(tone3(t, IV), np.maximum(t.soft((LO + .5) * U - t.z), t.soft(t.z - (HI - .12) * U))), frm=A(-1.0, .4, 1.6) * m.H, away=m.frame()[1][0])
-m.hand_('ar_banner', blade(np.array([(0, 0, HI + .06), (0, 0, HI + .5), (0, 0, HI + 1.25)]) * U, (1, 0, 0), [(0, .05 * U), (.35, .20 * U), (1, .008 * U)], th=.09 * U, ridge=.04 * U, nu=6, nv=12, art=m.plate(IV, tw=.03)))
-F0, F1, FW = .25, 4.45, 2.80
+    def fn(u, v):
+        x = u * w(v); z = -1.02 + 1.75 * v + .16 * np.abs(u) ** 2 * (v > .8) * (v - .8) * 5
+        y = .42 * np.sqrt(np.maximum(1 - .80 * u * u, 0)) * (.35 + .65 * sin(pi * np.clip(v * .8 + .15, 0, 1))) + .10 * np.exp(-(u / .16) ** 2) * np.exp(-((v - .50) / .13) ** 2)
+        return c + (x[..., None] * R[0] + z[..., None] * R[1] + y[..., None] * R[2]) * s * U
+    g = slate(outward(fn, R[2]), 14, 17, .035 * s * U, None, bevel=.05, sharp=60)
 
-
-def flag(u, v):
-    mid = (F0 + F1) / 2; h = (F1 - F0) / 2; w = FW * (1 - .26 * (1 - np.abs(u)) ** 1.0 * 1.) * v
-    y = .07 + w; x = .16 * np.sin(v * 5.2 + u * .8) * v ** .8
-    zz = mid + u * h * (1 - .06 * v) - .22 * v ** 1.6
-    q = np.stack([-y, x, zz], -1) * U
-    return m.hold_at(q.reshape(-1, 3)).reshape(q.shape)
-
-
-def flag_art(t, S):
-    y = S.v * FW * U; z = S.u * (F1 - F0) / 2 * U; w = 1 - .26 * (1 - np.abs(S.u))
-    t.paint(tone3(t, IV)); t.shade(.35, sstep(-np.sin(S.v * 5.2 + S.u * .8), .2, 1.), '#8a7898')
-    x = y * w - .98 * U
-    moons(t, x, z, .80 * U, BK[1], np.ones(len(x)))
-    e = np.minimum((1 - S.v) * FW * w * U, (1 - np.abs(S.u)) * (F1 - F0) / 2 * U)
-    t.paint(tone3(t, BK), t.soft(.13 * U - e)); t.paint(BK[1], t.soft(.020 * U - np.abs(e - .24 * U))); shade(t, .25)
+    def art(t):
+        S = Sheet(t, g); q = (np.stack([t.wx, t.wy, t.wz], 1) - c) @ R.T / (s * U); x, z = q[:, 0], q[:, 1]; ax = np.abs(x); px = s * U; el = lambda a: np.sqrt(np.maximum(1 - ((ax - .25) / a) ** 2, 0))
+        t.paint(t.ramp(z, [(-1, col[0]), (-.2, col[1]), (.5, col[2])])); t.shade(.35, sstep(ax, .25, .5), '#2a1030')
+        cr = t.cracks(.34 * px, .010 * px, 3) if hasattr(t, 'cracks') else 0; t.shade(.35, cr * (z > .15), '#2a1030')
+        d = z - (.10 + mood[0] * (ax - .24)); t.paint('#08040a', t.soft((.15 * el(.23) - np.abs(d)) * px)); t.paint(LIT, t.soft((.085 * el(.17) - np.abs(d)) * px)); t.paint('#ffd0e8', t.soft((.035 * el(.12) - np.abs(d)) * px))
+        t.paint('#08040a', t.soft((.045 - np.abs(z + .50 - mood[1] * ax * ax)) * px) * (ax < .26) * bool(mood[1]))
+        t.paint(MAG, t.soft((.030 - ax) * px) * (z > .38)); t.paint('#0c0810', 1 - S.out); t.paint(RS[1], (1 - S.out) * t.soft((.085 * el(.17) - np.abs(d)) * px))
+    m.bone(name, c, c + A(0, 0, .2) * U); m.add(g.brush(art), name); MK.append((name, c, s, g.v.copy())); ROT.append(R)
 
 
-m.cloth_('bann', flag, [-.8, 0, .8], 4, 'ar_banner', flag_art, 22, 16, .022 * U, dict(w=.34, gain=.8, amp=3.2, most=34), (0, 1, 0), v0=.10)
-m._grow, m._grow2 = [f'cloak{c}1' for c in 'abcd'], [f'bann{c}1' for c in 'abc']
-m.lines_(); m.ward_(1.5); m.hit_ring(R=.8, c=('#fffaf0', MAG))
-for i, (r, w) in enumerate(((7.0, 1.2), (6.0, .5))):
-    m.bone(f'fx_cut{i}', (0, 0, 0), (0, 0, .2)); m.add(crescent(r * U, -62, 62, w * U, ('#ffffff', '#f3e9d6', '#8d86b0'), 44, .8).use('fx'), f'fx_cut{i}', fx=True)
+MK, ROT = [], []
+GR, SM, SA, FU = (.75, 0), (.45, 1.6), (-.35, -1.4), (.95, 1.8)
+for i, (x, y, z, s, n, roll, col, mood) in enumerate((
+        (2.25, -.35, 3.35, .68, (.5, -1.2, .1), 14, GD, SM), (.05, -.75, 3.40, .82, (.4, -1.2, .2), -20, IV, FU), (-1.85, -1.0, 2.95, .96, (.5, -1.2, -.1), 24, BK, GR),
+        (-3.35, -1.4, 1.35, 1.18, (.6, -1.2, .1), -16, IV, SM), (-5.05, -1.7, -.15, 1.24, (.7, -1.1, .2), 30, RS, GR),
+        (-4.60, -2.3, -2.55, 1.42, (.7, -1.2, .25), 16, IV, FU), (-2.45, -2.9, -2.70, 1.30, (.4, -1.2, .4), -24, GD, SA))):
+    q = c0 + A(x, y, z); q[2] = max(q[2], 1.02 * s + .25); mask(f'mask{i}', q, n, s, roll, col, mood)
+N = len(MK); heart = (c0 + A(1.3, .1, 1.4)) * U
+m.lines_(); m.ward_(1.9); m.hit_ring(R=1.0)
+swirl = lambda i, f, k=1.: (Vector((.10 * sin(2 * pi * (f / 120 + i * .37)), .07 * sin(2 * pi * (f / 120 + i * .21)), .15 * sin(2 * pi * (f / 120 + i * .61)))) * U * k, quat((5 * k * sin(2 * pi * (f / 120 + i * .3)), 0, 8 * k * sin(2 * pi * (f / 120 + i * .53)))))
 
 
-def hold(p, at, along, trail, pole=(-1, .5, -.5)):
-    """The banner's grip to a point, the pole along `along`, the cloth flying towards `trail`; the left arm rests under the cloak."""
-    m.hold(p, -1, A(*at) * U, along, -np.asarray(trail, float), pole)
-    s_ = m._D(p, 'chest') @ Vector(P_['shoulder']); m.place(p, 'arm.L', s_ + (m._D(p, 'chest').to_quaternion() @ Vector((.16, -.22, -2.45))) * U, (1, .5, 0)); return p
+def storm(way):
+    """live(): way(i, f) -> place (metres), turn and size of mask i, on top of its own quiet drift."""
+    def live(a, f):
+        for i, (n, c, s, _) in enumerate(MK):
+            d, q = swirl(i, f); p, w, k = way(i, f); a._set(n, w @ q, Vector(p) + d * k - Vector(c), max(k, .001))
+    return live
 
 
-# he stands: the pole on the ground at his right, the cloth beside him
-def ready(b=0.):
-    p = hold(m.fight(-1, .01 + .012 * b, .62, 26, -2 + .8 * b), (-1.42, -1.05, 4.72 + .01 * b), (-.03, .02, 1), (-.95, -.22, 0))
-    p['head'] = (-1, 0, -14); return p
+def track(f, *k):
+    """Between places in time: k = (frame, place, turn, size)."""
+    F = [q[0] for q in k]; f = min(max(f, F[0]), F[-1]); j = min(max(int(np.searchsorted(F, f)) - 1, 0), len(F) - 2); e = float(sstep((f - F[j]) / (F[j + 1] - F[j]), 0, 1))
+    a, b = k[j], k[j + 1]; return np.asarray(a[1]) * (1 - e) + np.asarray(b[1]) * e, a[2].slerp(b[2], e), a[3] * (1 - e) + b[3] * e
 
 
-READY = ready(); m.stance(READY)
-m.play('idle', 120, {0: READY, 60: ready(1)}, loop=True, step=3)
+I_ = Quaternion()
+m.play('idle', 120, {0: READY, 60: stand(1)}, live=storm(lambda i, f: (MK[i][1], I_, 1.)), loop=True, step=3)
 
-# ---- attack: he lifts the banner off the ground, and it sweeps the field once from right to left
-K, HIT = {}, 31
-LIFT = hold(m.fight(-1, .12, .85, -26, -3, (0, .2)), (-1.75, .35, 4.9), (-.62, .55, .56), (.35, .75, -.3))
-HOLD = hold(m.fight(-1, .20, .95, -34, -2, (0, .1)), (-1.80, .30, 5.0), (-.86, .42, .28), (.40, .85, 0))
-CUT = hold(m.fight(1, .42, 1.25, 26, 12, (0, -2.4)), (-.75, -4.10, 4.6), (.10, -.98, .12), (-1, -.1, 0))
-OVER = hold(m.fight(1, .44, 1.25, 44, 11, (0, -2.6)), (.05, -4.40, 4.7), (.78, -.60, .16), (-.6, -.8, 0))
-BACK = hold(m.fight(-1, .10, .85, 28, 0, (0, -1.0)), (-1.35, -2.1, 5.0), (-.10, -.25, .96), (-.95, -.1, 0))
-o = A(0, -2.4, 4.8) * U
-for i, dz in enumerate((.1, -.35)):
-    p = tuple(o + A(0, 0, dz) * U); t0 = 180
-    show(K, f'fx_cut{i}', (HIT - 3 + i, .6, p, (4, 0, t0 - 62)), (HIT + 1 + i, 1.0, p, (4, 0, t0 - 4)), (HIT + 6, 1.06, p, (4, 0, t0 + 24)), (HIT + 11, .85, p, (4, 0, t0 + 36)))
-m.play('attack', 74, {12: LIFT, 23: HOLD, HIT: CUT, 40: OVER, 58: BACK}, K, step=1, hit=HIT)
-
-# ---- defend: he sets the pole before him, and the cloth covers him
-K, GA, GB = {}, 13, 46
+# ---- attack: he pulls the cloak round, throws it open, and the masks go, one after the other, chin first
+K, HIT = {}, 34
+PULL = arms(m.fight(-1, .55, 1.2, -34, 6, (0, .3)), (.55, -1.5, .30), (-1.7, .5, .55)); PULL['head'] = (-2, 0, 10)
+THROW = arms(m.fight(-1, .95, 1.55, 40, 24, (0, -1.5)), (2.1, .55, 1.2), (-.45, -2.55, .45)); THROW['head'] = (-10, 0, -10)
+KEEP = arms(m.fight(-1, .92, 1.55, 38, 22, (0, -1.5)), (2.1, .5, 1.3), (-.5, -2.5, .35)); KEEP['head'] = (-10, 0, -10)
+aim = A(-.1, -9.6, 4.3) * U
 
 
-def wall(b=0.):
-    return hold(m.fight(-1, .16 + .03 * b, .85, 22, 3 + b, (0, .10 * b)), (.85, -1.75 + .04 * b, 4.74), (.03, -.02, 1), (-1, -.12, 0))
+def shoot(i, f):
+    n, c, s, _ = MK[i]; c = np.asarray(c); f1 = HIT + 1.6 * (i - 1); e = aim + A(((i * 5) % 8 - 3.5) * .42, -.35 * (i % 3), ((i * 3) % 8 - 3.5) * .40) * U
+    back = c + A(.5, 1.0, .4) * U; W = Matrix.Rotation(math.radians(-72), 3, 'X').to_quaternion() @ quat((0, 0, 40 * (i % 2) - 20)); far = e + A(((i * 5) % 8 - 3.5) * .35, -1.8, 1.0 + .3 * (i % 3)) * U
+    return track(f, (0, c, I_, 1.), (f1 - 13, back, W, 1.02), (f1, e, W, 1.1), (f1 + 8, far, W @ quat((0, 0, 90)), .9), (f1 + 13, far + A(0, 0, .6) * U, W, .001), (60, heart, I_, .001), (68 + i, (heart + c) / 2, I_, .7), (78 + i * .6, c, I_, 1.))
 
 
-at = tuple(A(-.45, -2.9, 6.9) * U)
-show(K, 'fx_ward', (GA - 1, .3, at, (0, 0, -40)), (GA + 5, 1.0, at), (30, 1.05, at, (0, 0, 0)), (GB, 1.0, at), (GB + 5, .3, at))
-m.play('defend', 60, {GA: wall(), 27: wall(), 30: wall(2.5), 36: wall(), GB: wall()}, K, step=2, guard=(GA, GB))
+tp = tuple(aim)
+show(K, 'fx_hit', (HIT, .35, tp), (HIT + 5, .95, tp), (HIT + 11, 1.2, tp), (HIT + 15, .7, tp))
+m.play('attack', 88, {14: PULL, 23: PULL, HIT - 3: THROW, 48: KEEP}, K, storm(shoot), step=1, hit=HIT)
 
-K = m.unfold({}, 18, 38, extra=m._grow2)
-m.entrance(L=76, order=['ar_crest', 'ar_banner'], first=26, stag=8, fly=20, keys=K)
-m.defeat(L=62, stag=3)
-m.make(dict(clip='idle', frame=0, yaw=26, pitch=-4, zoom=1.05, fov=32))
+# ---- defend: the masks fly together before him to one wall of faces
+K, GA, GB = {}, 14, 48
+
+
+def guard(b=0.):
+    p = arms(m.fight(-1, .85 + .03 * b, 1.35, 10, 10 + b, (0, .1 * b)), (1.0, -1.75, .75), (-1.0, -1.85, .75)); p['head'] = (-2, 0, 0); return p
+
+
+SPOT = [(.80, 7.1), (-.75, 7.2), (-1.55, 5.2), (0., 5.3), (1.50, 5.2), (.75, 3.4), (-.85, 3.4)]
+
+
+def wall(i, f):
+    n, c, s, _ = MK[i]; c = np.asarray(c); x, z = SPOT[i]; e = A(x * 1.05, -3.1 - .12 * (i % 2), z) * U; k = 1.25 / s; j = .6 * i; hop = A(0, .35 * math.exp(-((f - 30) / 2.5) ** 2), 0) * U
+    p, w, q = track(f, (0, c, I_, 1.), (GA - 4 + j * .8, e, W_[i], k), (GB - 2, e, W_[i], k), (60 + j, c, I_, 1.)); return p + hop, w, q
+
+
+W_ = [Matrix((frame_to(A(.18, -1, .05), 0).T @ R).tolist()).to_quaternion() for R in ROT]                                    # every one looks straight at the rival
+at = tuple(A(-.2, -3.9, 5.3) * U)
+show(K, 'fx_ward', (GA + 1, .3, at, (0, 0, -40)), (GA + 6, .95, at), (31, 1.0, at, (0, 0, 0)), (GB, .95, at), (GB + 5, .3, at))
+m.play('defend', 66, {GA: guard(), 28: guard(), 31: guard(2.5), 37: guard(), GB: guard()}, K, storm(wall), step=2, guard=(GA, GB))
+
+# ---- he comes: the armour locks on, the cloak unfolds, and the masks come out of its lining
+K = m.unfold({}, 40, 58)
+m.entrance(L=92, first=18, stag=2, fly=17, keys=K, live=storm(lambda i, f: track(f, (0, heart, I_, .001), (54 + 2.4 * i, heart, I_, .001), (72 + 2.4 * i, MK[i][1], I_, 1.), (120, MK[i][1], I_, 1.))))
+
+
+# ---- he is beaten: the light goes out of the masks' flight, they drop round him, face up
+def drop(i, f):
+    n, c, s, V = MK[i]; c = np.asarray(c); f0 = 8 + 2.2 * i; T = 9 + 1.5 * c[2] / U; k = min(max((f - f0) / T, 0), 1); W = Matrix.Rotation(math.radians(-88), 3, 'X').to_quaternion() @ quat((0, 0, 0))
+    e = A(c[0] * .9, c[1] * 1.05 - .2 * U, .30 * s * U); p = c + (e - c) * [k, k, k ** 1.9]; return p, I_.slerp(W, k), 1.
+
+
+def fall(a, f):
+    for i, (n, c, s, _) in enumerate(MK):
+        p, w, k = drop(i, f); d, q = swirl(i, f, max(0., 1 - f / 10)); a._set(n, w @ q, Vector(p) + d - Vector(c), 1.)
+
+
+m.defeat(L=64, stag=2, live=fall)
+m.make(dict(clip='idle', frame=0, yaw=24, pitch=4, zoom=.98, fov=32))

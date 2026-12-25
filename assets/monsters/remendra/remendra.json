@@ -8,39 +8,39 @@
   "level": 5,
   "atk": 2000,
   "defense": 2400,
-  "lore": "It has put back together every ship of the fleet at least once, some of them better than before. It keeps one screw from each and will not say why.",
+  "lore": "It sews torn hulls shut with a thread of light, and now and then it sews shut what was never torn.",
   "range": "ranged",
   "model": "remendra.glb",
   "art": "remendra_art.png",
-  "tris": 24520,
+  "tris": 29840,
   "bones": 14,
   "size": [
-    2.34,
-    4.58,
-    1.33
+    3.84,
+    6.41,
+    3.83
   ],
   "min": [
-    -1.16,
-    -2.51,
-    0.93
+    -1.91,
+    -3.49,
+    0.11
   ],
   "max": [
-    1.18,
-    2.07,
-    2.26
+    1.92,
+    2.92,
+    3.94
   ],
   "clips": {
     "idle": {
-      "seconds": 4.0,
+      "seconds": 5.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.333
+      "hit": 1.167
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
         0.3,
@@ -48,9 +48,12 @@
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.067,
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['thread']: it will be visible all the time",
+    "fx part on bone ['thread']: it will be visible all the time"
+  ]
 }

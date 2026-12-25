@@ -120,5 +120,15 @@ c.play('defend', L, {0: b(), 11: b(-213, -.10, .12), 15: b(-208, -.02, .08), 48:
 L = 96
 c.play('summon', L, {0: b(-123, 0, -4.6), 10: b(-123, 0, -3.2), 26: b(-122, 0, 1.0), 36: b(-108, 0, 1.75), 52: b(-14, 0, .75), 64: b(7, 0, -.08), 76: b(-2, 0, .05), L: b()}, turn({0: -3240, 26: -1500, 50: -500, 80: 0, L: 0}, -.5),
        jet({0: 1.4, 30: 1.7, 48: .6, 66: 1.3, L: 1}), c.show('fx_floor', (6, .3), (18, 1.2), (30, 1.6), (36, .02)))
+
+
+def card_pose(clip, frame, pose=c.pose):
+    """Only for the card picture: a shorter glow, so that it fades out inside the frame."""
+    pose(clip, frame)
+    c.arm.pose.bones['fx_jet'].scale = (.74,) * 3
+    bpy.context.view_layer.update()
+
+
+c.pose = card_pose
 if __name__ == '__main__':
     c.finish(card=dict(clip='idle', frame=0, yaw=54, pitch=4, zoom=1.30, shift=(0.018, -0.015)))

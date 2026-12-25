@@ -1,6 +1,6 @@
 {
   "slug": "saguardian",
-  "name": "Saguardian, Sentry of the Dry Wall",
+  "name": "Saguardian, Flail of the Dry Wall",
   "deck": "Garden",
   "role": "small",
   "attribute": "EARTH",
@@ -11,46 +11,46 @@
   "accent": "#ffae2a",
   "range": "melee",
   "reach": 3.4,
-  "lore": "The wall fell a hundred years ago and nobody told it. It drinks once a year, flowers for one night, and has never let anything through.",
+  "lore": "The wall fell a hundred years ago; its last guard tore itself out of the ground to go on swinging.",
   "model": "saguardian.glb",
   "art": "saguardian_art.png",
-  "tris": 24304,
-  "bones": 80,
+  "tris": 26112,
+  "bones": 61,
   "size": [
-    2.75,
-    2.71,
-    1.99
+    4.92,
+    3.45,
+    4.26
   ],
   "min": [
-    -1.42,
-    -1.27,
-    0.05
+    -2.25,
+    -2.16,
+    -0.0
   ],
   "max": [
-    1.33,
-    1.45,
-    2.04
+    2.68,
+    1.29,
+    4.26
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.933,
       "loop": false,
-      "hit": 0.9
+      "hit": 1.067
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.4,
-        1.567
+        0.433,
+        1.767
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.667,
       "loop": false
     }
   },
