@@ -6,7 +6,7 @@
 // index=<file> swaps in another monster list for testing.
 import fs from 'node:fs';
 import path from 'node:path';
-import { serve, browser } from './sheet.mjs';
+import { serve, browser, watch } from './sheet.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), [mode = 'duel', ...rest] = process.argv.slice(2);
 const o = { w: 1280, h: 720, duels: 2, seed: 7, ...Object.fromEntries(rest.map((x) => x.split('='))) };
@@ -15,7 +15,7 @@ const p = await b.newPage({ viewport: { width: +o.w, height: +o.h }, deviceScale
 const shot = async (n) => { const f = path.join(root, 'build/sheets', `game_${o.w}_${n}.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); await p.screenshot({ path: f }); console.log(f); };
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 try {
-  p.on('pageerror', (e) => errs.push(e.message));
+  await p.addInitScript(watch); p.on('pageerror', (e) => errs.push(e.message));
   p.on('console', (m) => m.type() === 'error' && !/ERR_FAILED|404/.test(m.text()) && errs.push(m.text()));
   p.on('response', (r) => r.status() === 404 && errs.push('missing ' + new URL(r.url()).pathname));
   await p.route('https://**/*', (r) => {
@@ -33,10 +33,11 @@ try {
   need(wide, 'something is off the screen');
   if (mode === 'duel') {
     await p.evaluate(() => { game.pace = 0.01; game.fast = true; });
-    for (let n = 0; n < +o.duels; n++) {
-      await p.evaluate(([a, b, q]) => game.begin(a, b, q), [names[0], names.at(-1), +o.seed + n]);
+    const decks = await p.evaluate(() => [...new Set(Object.values(game.d.cards).map((c) => c.deck))]), pairs = [...Array(+o.duels).fill([names[0], names.at(-1)]), ...(o.decks ? decks.map((x, i) => [x, decks[(i + 7) % decks.length]]) : [])]; // decks=1: afterwards the opening turns of every deck
+    for (let n = 0; n < pairs.length; n++) {
+      const whole = n < +o.duels; await p.evaluate(([a, b, q]) => game.begin(a, b, q), [...pairs[n], +o.seed + n]);
       const did = {};
-      for (let i = 0; i < 400; i++) {
+      for (let i = 0; i < (whole ? 400 : 45); i++) {
         await idle();
         if (await p.evaluate(() => game.d.winner !== null)) break;
         // Read the screen, then click one sensible thing.
@@ -62,6 +63,7 @@ try {
         did[act] = (did[act] ?? 0) + 1;
         if (n === 0 && i === 25) await shot('table');
       }
+      if (!whole) { console.log('deck', pairs[n].join(' against '), 'turn', await p.evaluate(() => game.d.turn), JSON.stringify(did)); continue; }
       need(await p.evaluate(() => game.d.winner !== null), 'the duel did not end: ' + JSON.stringify(did));
       await p.waitForFunction(() => !document.getElementById('over').hidden, null, { timeout: 5000, polling: 50 });
       const r = await p.evaluate(() => ({ winner: game.d.winner, turn: game.d.turn, life: game.d.side.map((x) => x.life), shown: ['life0', 'life1'].map((x) => +document.getElementById(x).textContent), over: !document.getElementById('over').hidden }));

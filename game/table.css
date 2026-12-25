@@ -50,15 +50,15 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #mat button,#mat div div{position:absolute;left:0;top:0;touch-action:none}#mat>div{position:static}
 #mat .nums{position:absolute;width:max-content;left:50%;bottom:-9px;transform:translate(-50%,calc(-1*var(--up,0px)));display:flex;align-items:center;gap:.5em;white-space:nowrap;padding:1px 8px 2px 6px;border-radius:var(--r);background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(15px,1.3vw,19px);line-height:1.25;font-variant-numeric:lining-nums tabular-nums}
 #mat em{font-style:normal;opacity:.72;font-size:.8em;display:flex;align-items:center;gap:.2em}
-#mat .atk em:first-child,#mat .def em:last-child{opacity:1;font-size:1em}#mat .def em:last-child{order:-1}
-#mat .atk em:first-child::before,#mat .def em:last-child::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}#mat .def em:last-child::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
-#mat .atk .up:first-child,#mat .def .up:last-child{color:#7fe0a6}#mat .atk .down:first-child,#mat .def .down:last-child{color:#ff9b90}
-#mat .nums.def{color:var(--ink);background:var(--paper)}#mat .veiled .nums{opacity:.85}#mat .rest .nums{background:var(--dim);color:var(--paper)}#mat .def:not(.rest *) .up:last-child{color:#0b7a45}#mat .def:not(.rest *) .down:last-child{color:#b3261e}#mat .faint .nums{opacity:0}
+#mat .atk em:first-of-type,#mat .def em:last-of-type{opacity:1;font-size:1em}#mat .def em:last-of-type{order:-1}
+#mat .atk em:first-of-type::before,#mat .def em:last-of-type::before{content:"";width:.95em;height:.95em;background:currentColor;-webkit-mask:var(--i-atk) center/contain no-repeat;mask:var(--i-atk) center/contain no-repeat}#mat .def em:last-of-type::before{-webkit-mask-image:var(--i-def);mask-image:var(--i-def)}
+#mat .atk .up:first-of-type,#mat .def .up:last-of-type{color:#7fe0a6}#mat .atk .down:first-of-type,#mat .def .down:last-of-type{color:#ff9b90}
+#mat .nums.def{color:var(--ink);background:var(--paper)}#mat .veiled .nums{opacity:.85}#mat .rest .nums{background:var(--dim);color:var(--paper)}#mat .def:not(.rest *) .up:last-of-type{color:#0b7a45}#mat .def:not(.rest *) .down:last-of-type{color:#b3261e}#mat .faint .nums{opacity:0}
 /* a wound spring: three parts of a dial, golden as they fill, bright when it is full */
 #mat .dial{flex:none;width:1.12em;height:1.12em;--on:#ffcf7a;--off:#ffffff47;background:conic-gradient(var(--on) calc(var(--k)*120deg),var(--off) 0);-webkit-mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg),radial-gradient(#0000 27%,#000 31%);-webkit-mask-composite:source-in;mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg) intersect,radial-gradient(#0000 27%,#000 31%);border-radius:50%}
-#mat .nums.def .dial{--on:#b8640c;--off:#0003}#mat .dial.full{--on:#fff1c4}#mat .nums.def .dial.full{--on:#d9480f}#mat .nums:has(>.dial.full){box-shadow:0 0 0 2px #ffcf7a}
+#mat .nums.def .dial{--on:#b8640c;--off:#0003}#mat .dial.full{--on:#fff1c4}#mat .rest .nums.def .dial{--on:#ffcf7a;--off:#ffffff47}#mat .nums.def .dial.full{--on:#d9480f}#mat .rest .nums.def .dial.full{--on:#fff1c4}#mat .nums:has(>.dial.full){box-shadow:0 0 0 2px #ffcf7a}
 #mat .tick .dial{animation:tick .36s var(--ease,ease-out)}@keyframes tick{from{rotate:-120deg;scale:1.7}}
-#mat .bound .atk em:first-child::before{background:#ffb1a8;-webkit-mask-image:var(--i-lock);mask-image:var(--i-lock)}/* no attack this turn: a lock in the place of the sword */
+#mat .bound .atk em:first-of-type::before{background:#ffb1a8;-webkit-mask-image:var(--i-lock);mask-image:var(--i-lock)}/* no attack this turn: a lock in the place of the sword */
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #fff;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff2e}}#mat .set::before{box-shadow:none}
 /* who stands on the ground is marked there, with a white circle (world.js) */
@@ -332,7 +332,7 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
   #tour #ring{--d:52px;gap:10px;grid-template-columns:repeat(9,auto)}#row{--d:26px;gap:5px!important;margin-bottom:var(--s3)}#over h2{font-size:88px;margin-top:var(--s6);margin-bottom:var(--s1)}#over>div:not(#row){padding-bottom:calc(var(--s4) + var(--sb))}#over #why{margin-bottom:var(--s2)}
 }
 /* phones: only the value that counts, so that the monster stays visible; the card shows both */
-@media(max-width:600px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){#mat .atk em:last-child,#mat .def em:first-child{display:none}#mat .nums{font-size:15px;line-height:1.15;gap:4px;padding:1px 7px 2px 5px;bottom:-12px}}
+@media(max-width:600px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){#mat .atk em:last-of-type,#mat .def em:first-of-type{display:none}#mat .nums{font-size:15px;line-height:1.15;gap:4px;padding:1px 7px 2px 5px;bottom:-12px}}
 /* the smallest phones: narrower numbers, so that no neighbour covers the sword or the shield */
 @media(max-height:560px) and (max-width:740px) and (orientation:landscape){#mat .nums{font-size:12.5px;gap:2px;padding:1px 4px 2px 3px}}
 

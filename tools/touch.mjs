@@ -1,13 +1,13 @@
 // A finger on a phone: drags a card to a zone, an attacker onto its target and onto the rival, taps the empty table.
 //   node tools/touch.mjs [w=390 h=760]
 import path from 'node:path';
-import { serve, browser } from './sheet.mjs';
+import { serve, browser, watch } from './sheet.mjs';
 
 const root = path.resolve(import.meta.dirname, '..'), o = { w: 390, h: 760, ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) };
 const s = await serve(), b = await browser(), errs = [], need = (ok, why) => { if (!ok) throw new Error(why); console.log('ok  ', why); };
 try {
   const c = await b.newContext({ viewport: { width: +o.w, height: +o.h }, hasTouch: true, isMobile: true }), p = await c.newPage(), cdp = await c.newCDPSession(p);
-  p.on('pageerror', (e) => errs.push(e.stack));
+  await p.addInitScript(watch); p.on('pageerror', (e) => errs.push(e.stack));
   await p.route('https://**/*', (r) => { const m = r.request().url().match(/npm\/three@[^/]+\/(.*)$/); return m ? r.fulfill({ path: path.join(root, 'node_modules/three', m[1]), contentType: 'text/javascript' }) : r.abort(); });
   await p.addInitScript(() => { localStorage['mythos-cam'] = 'board'; }); await p.goto(`${s.url}/index.html`); await p.waitForFunction(() => window.game, null, { timeout: 20000 });
   // My side: two attackers and small monsters in the hand; the rival: one weak monster.

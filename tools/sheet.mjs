@@ -20,6 +20,11 @@ export function serve() {
     }).listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}`, close: () => s.close() }));
   });
 }
+// For addInitScript: a word like NaN or undefined on the screen is a fault of the page, even if it is gone a moment later.
+export const watch = () => {
+  const bad = /NaN|undefined|Infinity|\[object /, told = new Set(), look = (n) => { const t = n.nodeType === 1 ? `${n.textContent} ${n.getAttribute('aria-label') ?? ''}` : n.data ?? '', at = t.search(bad); if (at < 0) return; const s = t.slice(Math.max(0, at - 40), at + 40); if (!told.has(s) && told.size < 5) { told.add(s); setTimeout(() => { throw new Error(`on the screen: ${s}`); }); } };
+  addEventListener('DOMContentLoaded', () => new MutationObserver((l) => { for (const m of l) { if (m.type === 'childList') m.addedNodes.forEach(look); else look(m.target); } }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label'] }));
+};
 export async function browser() {
   const req = createRequire(import.meta.url);
   let pw;
