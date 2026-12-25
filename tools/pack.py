@@ -12,7 +12,7 @@ from PIL import Image
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
          'Candy', 'Clockwork', 'Arcade', 'Pixel', 'Racer', 'Topology', 'Trooper', 'Starship', 'Bird', 'Puppy', 'Egypt', 'Norse', 'Puppet', 'Hero', 'Kitchen']
-MADE = {'Hero', 'Kitchen'}  # few monsters and all small; the great ones, their forms and recipes, wait beside the deck
+MADE = {'Hero', 'Kitchen', 'Topology'}  # few monsters and all small; the great ones, their forms and recipes, wait beside the deck
 READY = set((Path(__file__).parent / 'ready.txt').read_text().split())  # decks whose new monsters may join: before that a new one waits, so that no deck is half old and half new
 VALUES = {w[0]: [int(x) for x in w[1:4]] for w in (l.split() for l in (Path(__file__).parent / 'values.txt').read_text().splitlines()) if len(w) > 3 and w[0] != '#'}  # level, attack, defence as the game balances them; they go before those of the monster's own script
 REST = set((Path(__file__).parent / 'rest.txt').read_text().split())  # monsters that no longer play: a better one has taken their place (the files stay)

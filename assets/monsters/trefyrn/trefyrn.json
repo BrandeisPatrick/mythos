@@ -1,44 +1,48 @@
 {
   "slug": "trefyrn",
-  "name": "Trefyrn, Scythe Knot",
+  "name": "Trefyrn, Trefoil Wyrm",
   "deck": "Topology",
   "accent": "#3dffc0",
   "type": "Dragon",
   "attribute": "DARK",
-  "level": 6,
+  "level": 5,
   "atk": 2400,
   "defense": 1900,
   "range": "melee",
   "reach": 3.6,
-  "lore": "Everybody who tried to untie this knot pulled at a loop, and every loop is a scythe.",
+  "lore": "Three loops and one dragon. Sailors and kings have tried to undo it; all of them had to pull.",
   "model": "trefyrn.glb",
   "art": "trefyrn_art.png",
-  "tris": 39020,
-  "bones": 57,
+  "tris": 22950,
+  "bones": 62,
   "size": [
-    4.61,
-    3.35,
-    3.47
+    3.67,
+    3.68,
+    2.29
   ],
   "min": [
-    -2.6,
-    -2.01,
-    0.37
+    -1.83,
+    -1.41,
+    0.11
   ],
   "max": [
-    2.02,
-    1.34,
-    3.84
+    1.84,
+    2.27,
+    2.4
   ],
   "clips": {
     "idle": {
-      "seconds": 3.333,
+      "seconds": 5.0,
+      "loop": true
+    },
+    "stance": {
+      "seconds": 5.0,
       "loop": true
     },
     "attack": {
       "seconds": 2.267,
       "loop": false,
-      "hit": 0.933
+      "hit": 1.067
     },
     "defend": {
       "seconds": 2.0,
@@ -49,7 +53,19 @@
       ]
     },
     "summon": {
-      "seconds": 2.333,
+      "seconds": 2.2,
+      "loop": false
+    },
+    "tie": {
+      "seconds": 1.867,
+      "loop": false
+    },
+    "untie": {
+      "seconds": 1.867,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.333,
       "loop": false
     }
   },

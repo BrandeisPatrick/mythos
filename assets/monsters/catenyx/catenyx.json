@@ -10,35 +10,39 @@
   "defense": 1400,
   "range": "melee",
   "reach": 3.0,
-  "lore": "Two rings that have never touched and never been apart. One of them bites; the other one makes sure of it.",
+  "lore": "Two rings that have never been apart. One of them bites; the other one makes sure of it.",
   "model": "catenyx.glb",
   "art": "catenyx_art.png",
-  "tris": 34344,
-  "bones": 61,
+  "tris": 19324,
+  "bones": 51,
   "size": [
-    3.52,
-    2.3,
-    2.4
+    2.71,
+    1.88,
+    2.0
   ],
   "min": [
-    -1.35,
-    -1.31,
-    0.33
+    -1.36,
+    -0.79,
+    0.13
   ],
   "max": [
-    2.17,
-    1.0,
-    2.73
+    1.36,
+    1.09,
+    2.13
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.667,
+      "loop": true
+    },
+    "stance": {
+      "seconds": 4.667,
       "loop": true
     },
     "attack": {
-      "seconds": 2.2,
+      "seconds": 2.133,
       "loop": false,
-      "hit": 0.9
+      "hit": 1.0
     },
     "defend": {
       "seconds": 2.0,
@@ -49,7 +53,19 @@
       ]
     },
     "summon": {
-      "seconds": 2.267,
+      "seconds": 2.067,
+      "loop": false
+    },
+    "tie": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "untie": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 1.333,
       "loop": false
     }
   },
