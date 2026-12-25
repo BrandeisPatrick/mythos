@@ -606,6 +606,25 @@ def talon_paint(t, S):
     t.shade(.6, t.soft(.030 - S.dist(t.w, 'talon'), .02) * (1 - on), '#6f5f94')
 
 
+def brick(lo_, hi_, cell=.20):
+    """A block of stone or bronze in even squares (long thin faces tear when the card picture is smoothed)."""
+    lo_, hi_ = np.asarray(lo_, float), np.asarray(hi_, float); n3 = np.maximum(np.round((hi_ - lo_) / cell).astype(int), 1); at_, V, F = {}, [], []
+
+    def pt(k3):
+        if k3 not in at_: at_[k3] = len(V); V.append(lo_ + (hi_ - lo_) * np.array(k3) / n3)
+        return at_[k3]
+    for ax in range(3):
+        a1, a2 = (ax + 1) % 3, (ax + 2) % 3
+        for end in (0, int(n3[ax])):
+            for i in range(n3[a1]):
+                for j in range(n3[a2]):
+                    w4 = []
+                    for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                        k3 = [0, 0, 0]; k3[ax], k3[a1], k3[a2] = end, i + di, j + dj; w4.append(pt(tuple(k3)))
+                    F.append(tuple(w4 if end else w4[::-1]))
+    g = Geo(np.array(V), F, sharp=40); g.p0 = g.v.copy(); return g
+
+
 def torus(c, axis, rx, ry, w, h, up=UP, seg=44):
     """A band round a limb or neck: w = its breadth along the axis, h = its thickness; rx along `up` x axis, ry along up."""
     sec = [(0, -.5), (.55, -.52), (1, -.36), (1.0, 0), (1, .36), (.55, .52), (0, .5)]

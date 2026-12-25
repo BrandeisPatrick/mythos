@@ -160,6 +160,8 @@ def lidp(t):
     gold(t, t.soft(.014 - np.abs(y - .20)) * (np.abs(x) < .74), .006)
 
 
+nk_ = lathe([(0, -.62), (.425, -.62), (.425, -.30), (.445, -.26), (.445, -.20), (.50, -.12), (.52, -.05), (0, -.05)], 36, 1, 40); nk_.p0 = nk_.v.copy()      # the neck under it fills the last half turn
+m.add(nk_.move(0, 0, LZ + .02).use('stone').paint(M2).surface('smooth').brush(lambda t: (t.paint(t.ramp(t.z, [(-.6, M1), (-.05, M3)])), t.shade(.8, np.sin((np.arctan2(t.x, t.y) * NF / (2 * pi) % 1) * pi) ** 1.6 * (t.z < -.31), '#6d5c9a'), gold(t, t.soft(.03 - np.abs(t.z + .23)), .006))), 'lid')
 m.add(L_.brush(lidp), 'lid'); m.add(slab(A(0, 0, LZ + .27), A(1, 0, 0), UP, A(0, 1, 0), .82, .075, .50), 'lid')
 
 # ---------------------------------------------------------------- how a spring of marble moves

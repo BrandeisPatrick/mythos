@@ -25,7 +25,7 @@ No retelling of the known heroes and no people.
 | amphorax | octopus in a painted amphora, turned over; the potter's eyes are its eyes | 5, 2100 / 2200 | a jar on eight arms | vipera |
 | trileon | lion of three broken statues: marble, column drum, olive bronze | 5, 2200 / 2000 | a mane and a drum; leaps | hoplyon |
 | asterax | the labyrinth itself: three square walls of marble round a shaft of light, two huge bronze horns out of its sides; the walls rise, the horns gore | 6, 2500 / 1900 | wide horns, wide axe | gorrath |
-| cerbaros | one real hound with three heads, black marble with veins of white and gold; no armour, no serpent | 6, 2400 / 2100 | three heads | petasyr |
+| cerbaros | a gate of black bronze with fire behind it, three hounds' heads burst out of it; the torn leaves slam shut when it defends | 6, 2400 / 2100 | three heads | petasyr |
 | stylodrax | **boss**: dragon with fluted columns for neck and tail, a capital under the head, wings like temple gables, a laurel crown | 8, 3000 / 2600 | two gables; ranged | solhart |
 
 ## Notes for the coordinating session
