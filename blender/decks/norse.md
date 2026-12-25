@@ -3,7 +3,7 @@
 **One idea.** Everything alive in the North wears one endless line. Interlace is carved and painted along belts, collars, shields, horns and flanks; it runs over and under, stands
 proud by about a centimetre, and never ends. Whoever wears it has made a promise.
 
-**Beasts of the North, made of the North.** No retelling of known figures: a ship that woke, a hill with a stone ring that is a bear, a stag who carries the winter sky, a walrus who is a shield wall. One smith, who made the iron on all of them.
+**Beasts of the North, made of the North.** No retelling of known figures: a ship that woke, a stag who carries the winter sky, a walrus who is a shield wall. One smith, who made the iron on all of them.
 
 **Building rule.** One big quiet body, one mass of fur (or hair, or feathers) in large sculpted locks, one or two pieces of iron that carry the interlace. Nothing else. No rows of spikes, no plates upon plates.
 Heavy, slow power: every blow takes its time and lands with its whole weight.
@@ -27,15 +27,17 @@ Heavy, slow power: every blow takes its time and lands with its whole weight.
 | small | **Skaldvegg**, the Wall that Sleeps | 3 | 1000 / 2100 | a walrus | nine round shields that overlap | wall |
 | small | **Hrafnor**, Messenger of the Black Fell | 4 | 1800 / 1200 | a raven whose feathers are sword blades | two wings of steel with light in the fullers | dives |
 | small | **Ambolt**, Smith below the Mountain | 4 | 1700 / 1800 | a dwarf | the sign on the anvil on his back, a hammer still hot | one heavy blow |
-| medium | **Steinbjorn**, Bearer of the Old Ring | 5 | 2000 / 2400 | a bear | a ring of seven standing stones in the snow | rises and falls |
+| medium | **Steinbjorn**, Bearer of the Old Ring | 5 | 2000 / 2400 | a great bear, whole, nothing on him | high hump, claws as long as a hand; the ring is a pale band in the coat | rises and falls |
 | medium | **Vargrim**, Breaker of the Ninth Chain | 6 | 2500 / 1600 | a wolf | iron band on the spine, a great ruff | leaps and bites |
 | medium | **Himmelhorn**, Who Carries the Winter Sky | 6 | 2400 / 1800 | a stag | curtains of northern light between the tines | light from afar |
 | boss | **Drakhavn**, the Ship that Woke | 8 | 3100 / 2500 | a dragon that is a longship | the hull full of northern light, two striped sails | the clear boss |
 | boss | **Verdorm**, Ring around the World | 8 | 2900 / 2700 | a serpent | one endless glowing interlace, two coils long | breath from afar |
 
-In reserve, finished in the same style: Skvaldur (squirrel, 3), Skjalda (shield maiden, 5), Attefax (horse with eight legs, 6), Hrimgard (frost giant, 8). None of them replaces an older monster.
+In reserve, finished in the same style: Skvaldur (squirrel, 3), Skjalda (shield maiden, 5), Attefax (a midnight horse with a silver mane that streams in its own wind, four legs, 6), Hrimgard (frost giant, 8). None of them replaces an older monster.
 
 ## Notes
+
+- **The owner's rule (25 December): be one thing, completely.** Bear and horse were rebuilt as whole animals without iron, stones, saddle or extra legs; the other eight are liked as they are and stay. Fur of the bear: `pelt()` in his script (pointed tufts in two sizes and fine hair, on matt ground).
 
 - Fur rows are one piece each: `locks()` melts neighbours together and leaves the tips free. Bodies carry `tile('fur')`, locks `tile('hair')`, oak `bark`; painted iron stays plain.
 - `dens(part, k)` gives a part k times as many texture pixels a metre. The kit has no such step, so `norse.py` writes it into a copy of `Monster._textures`; if forge.py changes there, all parts simply get the same share again.
