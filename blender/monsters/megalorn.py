@@ -19,7 +19,7 @@ hull = Hull([(-2.72, 2.00, .66, .36, .24, 2.7), (-2.25, 1.95, .86, .54, .42, 2.6
 m = Shark('megalorn', 'Megalorn, Tooth of the First Ocean', hull, [-1.12, -.55, .05, .65, 1.2, 1.7, 2.2, 2.65], jaw=dict(y0=-2.50, y1=-1.46, w=.86, p=2.6, fade=.6),
           type='Megalodon', level=8, atk=3000, defense=2300, accent='#ff6a3a', range='melee', reach=4.6,
           lore='The first maps left a white space in the middle of the sea. It was not that nobody had been there. Nobody had come back to draw it.')
-m.style = dict(yaw=4, tail=9, curve=13, droop=-1.5, lag=.55, gape=27, lift=.55, fins=dict(pec1=.9, pec2=1.2))
+m.style = dict(yaw=4, tail=9, curve=27, droop=-1.5, lag=.55, gape=27, lift=.32, fins=dict(pec1=.9, pec2=1.2))
 
 
 def tides(t, back):
@@ -122,7 +122,7 @@ m.style['hold'] = {'head': (-7, 0, 0), 'neck': (-5, 0, 0)}
 
 # pilot fish: small, striped, each on two bones
 PILOT = [((1.25, -1.35, 1.25), 0.0), ((-1.35, -.55, 2.35), 2.1), ((1.15, .75, 2.55), 4.2)]
-bars = lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, '#dfe8ec'), (0, '#ffffff'), (1, '#fff4ea')])), t.paint(CORAL, t.stripes(t.z, .15, .42, soft=.006)),
+bars = lambda t: (t.paint(t.ramp(t.n[:, 2], [(-1, '#ffffff'), (0, '#dfe9f0'), (1, '#a9bccb')])), t.paint('#1c3f86', t.stripes(t.z, .13, .42, soft=.006)),
                   t.paint('#04102a', t.soft(.021 - np.hypot(t.z - .055, t.y - .012))), t.paint(CORAL, t.soft(.030 - np.hypot(t.z - .055, t.y - .012)) - t.soft(.021 - np.hypot(t.z - .055, t.y - .012))))
 for i, ((x, y, z), _) in enumerate(PILOT):
     a, b = m.bone(f'pilot{i + 1}', (x, y, z), (x, y + .375, z), 'root'), None
@@ -132,7 +132,7 @@ for i, ((x, y, z), _) in enumerate(PILOT):
     m.add(f.use('bone').surface('smooth').paint(SKY).brush(bars), bones=[a, b], power=3)
     for le, te, th in (([(x, y - .02, z + .08), (x, y + .08, z + .15), (x, y + .16, z + .19)], [(x, y + .2, z + .06), (x, y + .17, z + .11), (x, y + .21, z + .18)], .022),
                        ([(x, y + .56, z - .14), (x, y + .42, z - .05), (x, y + .36, z), (x, y + .42, z + .05), (x, y + .56, z + .14)], [(x, y + .60, z - .14), (x, y + .53, z - .06), (x, y + .49, z), (x, y + .53, z + .06), (x, y + .60, z + .14)], .022)):
-        g = m.fin('p', le, te, th, finish_fin(top='#ffe9dc', dark='#ff8a5a'), chord=7, res=4, both_ends=len(le) == 5)
+        g = m.fin('p', le, te, th, finish_fin(top='#b9cad6', dark='#5a7896'), chord=7, res=4, both_ends=len(le) == 5)
         W = smoothstep(g.v[:, 1], y + .12, y + .38)
         g.w = ('own', [a, b], np.column_stack([1 - W, W]))
     for g in m.parts[first:]:
