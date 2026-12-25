@@ -154,9 +154,6 @@ test('Fish: one more small one a turn; the small ones that attacked swim back, a
   d.me.field[4] = mon('boss'); const [y, z] = [a, b].map((x) => d.me.field.findIndex((m) => m?.id === x.id)); d.attack(y); d.attack(4); const ev = d.finish(); assert.deepEqual(ev.filter((e) => e.e === 'destroy'), [{ e: 'destroy', p: 0, z: y, slug: 'small', why: 'return', tide: true, id: a.id }]); assert.equal(d.foe.field[y], null); assert.ok(d.foe.field[z] && d.foe.field[4], 'who rested and who is big stay'); assert.ok(d.foe.hand.some((x) => x.id === a.id));
   const e = styled('Fish'); e.me.field[0] = mon('small'); e.foe.field[0] = mon('boss'); e.foe.field[1] = mon('small', { pos: 'def' }); e.me.field[0].plus = 900; e.attack(0, 1); e.finish(); const back = e.finish(); assert.equal(back.filter((x) => x.e === 'draw').length, 1, 'the sea took them, not the rival'); e.finish(); assert.equal(e.finish().filter((x) => x.e === 'draw').length, 2, 'the turn after that as usual');
 });
-test('Tech grows', () => {
-  let d = styled('Tech'); d.me.field[0] = mon('small'); next(d); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Tech.n); assert.equal(d.def(0, d.me.field[0]), 1300 + STYLES.Tech.n);
-});
 const dust = [['bonelet', 1, 400, 500], ['graveling', 2, 700, 700]].map(([slug, level, atk, defense]) => ({ slug, level, atk, defense, deck: 'Undead', role: 'token' })), servant = (slug) => mon(slug, { token: true, pos: 'def' }); // invented servants
 const night = (a = 'Undead', b, more = []) => { const d = styled(a, b); d.cards = Object.fromEntries([...cards, ...dust, ...more].map((c) => [c.slug, c])); return d; };
 test('Undead: servants rise when the turn begins until there are as many monsters as the text says', () => {
@@ -254,7 +251,7 @@ test('every style: 30 cards and two of the deck\u2019s own spell, known spells, 
       const d = new Duel(cards, buildDeck(cards.slice(0, 3), k), buildDeck(cards.slice(0, 3), o), seed, [k, o]); d.begin();
       for (let i = 0; d.winner === null; i++) {
         assert.ok(i < 3000); const f = think(d); if (f) f(); else d.finish();
-        assert.equal(d.side.flatMap((p) => [...p.deck, ...p.hand, ...p.grave, ...p.field.filter((m) => !m?.token), ...p.back, p.ground]).filter(Boolean).length, 64, `${k} against ${o}: cards lost or doubled`); // the dead may change sides
+        assert.equal(d.side.flatMap((p) => [...p.deck, ...p.hand, ...p.grave, ...p.field.filter((m) => !m?.token), ...p.field.flatMap((m) => m?.parts ?? []), ...p.back, p.ground]).filter(Boolean).length, 64, `${k} against ${o}: cards lost or doubled`); // the dead may change sides
       }
     }
   }

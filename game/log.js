@@ -38,6 +38,7 @@ export function createLog(ctx) {
       else if (e.e === 'destroy') last.push({ k: e.why === 'return' ? 'swap' : 'skull', p: e.p, c: secret ? null : { slug: e.slug } }); // a face-down monster that goes back to the hand or the deck was never seen
       else if (e.e === 'boost') last.push(e.swap ? { k: 'inside', p: e.p } : { k: 'atk', p: e.p, n: e.by });
       else if (e.e === 'gear') last.push({ k: 'atk', p: e.p, n: (e.n - e.was) * STYLES.Racer.n });
+      else if (e.e === 'dock' || e.e === 'shed') last.push({ k: 'atk', p: e.p, n: e.by });
       else if (e.e === 'count') last.push({ k: ctx.names[e.p] === 'Myth' ? 'seal' : 'rune', p: e.p, n: e.now, of: ctx.names[e.p] === 'Myth' ? 5 : 0 });
       else if (e.e === 'coin') last.push({ k: 'coin', p: e.p, say: e.heads ? 'Heads' : 'Tails' });
       else if (e.e === 'tire') last.push({ k: 'atk', p: e.p, no: true });

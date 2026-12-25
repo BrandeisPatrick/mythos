@@ -48,6 +48,7 @@ try {
           const hit = !btn('Attack') && document.querySelector('#acts [data-act=Back]') && document.querySelector('#f1 .aim,#b1 .aim,.beside.aim'); if (hit) return go(hit, 'hit');
           const free = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); if (free) return go(free, 'choose'); // a fusion with only one possible pair has both chosen already
           if (btn('Summon')) return go(btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon'), 'summon');
+          if (btn('Dock')) return go(btn('Dock'), 'dock');
           if (btn('Fuse')) return go(btn('Fuse'), 'fuse');
           if (btn('Play')) return go(btn('Play'), 'play');
           if (btn('Power')) return go(btn('Power'), 'power');
