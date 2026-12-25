@@ -1,0 +1,58 @@
+{
+  "slug": "sobrakar",
+  "name": "Sobrakar, Keeper of the Sluice",
+  "deck": "Egypt",
+  "role": "medium",
+  "attribute": "WATER",
+  "type": "Beast-Warrior",
+  "level": 6,
+  "atk": 2100,
+  "defense": 2700,
+  "accent": "#5fe0cc",
+  "range": "melee",
+  "reach": 2.7,
+  "lore": "The river rises when he opens the gate and falls when he closes it. The priests hold a festival for this. He would prefer a chair.",
+  "model": "sobrakar.glb",
+  "art": "sobrakar_art.png",
+  "tris": 33946,
+  "bones": 57,
+  "size": [
+    1.69,
+    2.72,
+    2.35
+  ],
+  "min": [
+    -0.8,
+    -0.78,
+    0.0
+  ],
+  "max": [
+    0.9,
+    1.94,
+    2.35
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.033
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
