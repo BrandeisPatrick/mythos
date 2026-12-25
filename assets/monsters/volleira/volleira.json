@@ -1,0 +1,57 @@
+{
+  "slug": "volleira",
+  "name": "Volleira, Spike Ace",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "WIND",
+  "type": "Winged Warrior",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ffb14a",
+  "range": "ranged",
+  "lore": "She leaves the floor before the ball is thrown, and those who watch forget to count how long she stays. What falls out of the light above her has scorched the ground of every court she ever led a team across.",
+  "model": "volleira.glb",
+  "art": "volleira_art.png",
+  "tris": 108302,
+  "bones": 89,
+  "size": [
+    0.88,
+    0.87,
+    2.14
+  ],
+  "min": [
+    -0.45,
+    -0.38,
+    -0.05
+  ],
+  "max": [
+    0.44,
+    0.49,
+    2.09
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.533,
+      "loop": false,
+      "hit": 1.433
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

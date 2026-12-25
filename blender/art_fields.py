@@ -53,6 +53,14 @@ def nod(h, up=25, turn=0, bone='head'):
     return h
 
 
+def aim(h, bone, child, to):
+    """After nod(): swings one bone so that its child lies in a direction of the hero (x its left, -y before it, z up)."""
+    rig = h['rig']; b, c = rig.pose.bones[bone], rig.pose.bones[child]
+    d = (rig.matrix_world.inverted().to_3x3() @ h['root'].matrix_world.to_3x3() @ V3(to)).normalized(); p = Matrix.Translation(b.matrix.translation)
+    b.matrix = p @ (c.matrix.translation - b.matrix.translation).rotation_difference(d).to_matrix().to_4x4() @ p.inverted() @ b.matrix; bpy.context.view_layer.update()
+    return h
+
+
 def without(h, bone):
     """Takes away the part of a body that hangs on one bone (a puddle, a prop)."""
     import bmesh
@@ -514,6 +522,13 @@ def tech():
     geo(g, solid('#39424c', .42, .8), True, 30)
     h2 = hero('tyrannode', *POSE); lo, hi = box_of(h2); k = 11.0 / (hi.x - lo.x); hold = link(bpy.data.objects.new('hold', None))  # its body: one flat, dim, even light
     h2['root'].parent = hold; hold.scale = (k, .03, k); hold.location = (X0 - k * (lo.x + hi.x) / 2, 8.16, Z0 - k * lo.z); shape(h2, '#125a7c', '#54d4fa', None, 6, None, 1.5)
+    for m in {q_.material for o in h2['body'] for q_ in o.material_slots}:  # fine lines, brightest at the head
+        nt, N, L = nodes(m); e = next(q_ for q_ in nt.nodes if q_.type == 'EMISSION')
+        g_, sp, w, r, f, x = (N('ShaderNode' + q_) for q_ in ('NewGeometry', 'SeparateXYZ', 'Math', 'MapRange', 'MapRange', 'Math'))
+        L(g_.outputs['Position'], sp.inputs[0]); w.operation = 'PINGPONG'; w.inputs[1].default_value = .075; L(sp.outputs['Z'], w.inputs[0])
+        r.inputs['From Min'].default_value, r.inputs['From Max'].default_value, r.inputs['To Min'].default_value = .025, .045, .12; L(w.outputs[0], r.inputs['Value'])
+        f.interpolation_type = 'SMOOTHSTEP'; f.inputs['From Min'].default_value, f.inputs['From Max'].default_value, f.inputs['To Min'].default_value, f.inputs['To Max'].default_value = Z0 + .5, Z0 + 7.2, 0.35, 3.6; L(sp.outputs['Z'], f.inputs['Value'])
+        x.operation = 'MULTIPLY'; L(r.outputs[0], x.inputs[0]); L(f.outputs[0], x.inputs[1]); L(x.outputs[0], e.inputs[1])
     eye = V3((X0 - k * (lo.x + hi.x) / 2 + k * EYE[0], 7.9, Z0 - k * lo.z + k * EYE[1])); bare(orb(eye, .13, '#ff9a30', 2.5, '#ffb050')); halo(eye, .55, '#ff7a1c', .4, 2)
     fins = Geo()
     for u in np.linspace(.14, .66, 11):  # the fins on its back
@@ -685,17 +700,17 @@ def leaves(lump, n, size, mats, seed=1, out=.12):
 
 def garden():
     """Glass Garden, the sun low behind the old tree: its crown stands dark with glowing edges, and two gaps in it are the eyes of Sylvagrand."""
-    stage(None); backdrop('#f6e6b4', '#5f9aa8', '#d4dcae'); world(.8)
+    stage(None); backdrop('#c89a5c', '#26485c', '#7c8c6a'); world(.42)
     camera((.8, -5.2, .55), (0, 0, 1.75), lens=30, focus=(-.4, -.3, 1.0), f=8, roll=-3)
     L = frozen(hero('sylvagrand', 'attack', .62, at=(.7, 8.5, -3.9), face=0, size=3.4))
     leaves(L, 110000, .17, [vapour(c, soft=.62) for c in ('#1c3a1c', '#234a20', '#17301a', '#2c5a24')])
     few = L[1][L[0][L[1]][:, :, 2].mean(1) > 1.5]; pick = np.random.RandomState(3).rand(len(few)) < .5
     leaves((L[0], few[pick], L[2][:pick.sum()]), 900, .20, [vapour(c, soft=.6, glow=c, power=.25) for c in ('#ff9ac0', '#a07ae0')], 5, .3)
     embers(L, '#ffd24a', 9, .3, lambda x, y, z: z > 4.2 and abs(x - .7) < 1.5)
-    disc((3.1, 60, 25), 3.4, '#fff4c4', 3.0); halo((3.1, 58, 25), 26, '#ffdc80', .75, 1.8)
+    halo((3.1, 58, 25), 26, '#ffb850', .42, 1.8)
     q = np.random.RandomState(9)  # the park outside, pale in the morning air
-    for y, c, h_ in ((34, '#c4d0a0', 5.0), (27, '#8fae86', 3.0)):
-        puffs([(x * 2.6 + q.normal(0, .6), y, h_ * q.uniform(.55, 1.0), q.uniform(2.2, 3.4)) for x in range(-9, 10)], shine(c, .8), 3, .30)
+    for y, c, h_ in ((34, '#7c8a62', 5.0), (27, '#46604c', 3.0)):
+        puffs([(x * 2.6 + q.normal(0, .6), y, h_ * q.uniform(.55, 1.0), q.uniform(2.2, 3.4)) for x in range(-9, 10)], shine(c, .45), 3, .30)
     d = Geo()  # the ribs of the glass house
     for k in range(9):
         a = k * math.pi / 8; t = np.linspace(0, math.pi / 2, 24); d.tube(np.stack([14 * np.cos(t) * math.cos(a), 13 + 9 * np.cos(t) * math.sin(a), 12.5 * np.sin(t)], 1), .10, 8)
@@ -704,7 +719,9 @@ def garden():
     geo(d, solid('#2f4a40', .4, .6))
     lamp('SUN', (0, 0, 9), '#ffe2a0', 9, to=V3((0, 0, 9)) + V3((-.25, -1, -.62)), size=.10)
     lamp('AREA', (9, 12, 8), '#ffd890', 90, to=(.7, 8.5, 5), size=3); lamp('AREA', (-8, 12, 7), '#ffd890', 60, to=(.7, 8.5, 4), size=3)
-    nod(stand(hero('bramblit', 'attack', .66, face=46, size=1.85, glow=.3), -.95, -.1, .0), 16, 16)
+    h = nod(stand(hero('bramblit', 'summon', 1.49, face=26, size=1.62, glow=.3), -1.0, -.1, .0), -2, 8)
+    for q, a in (('L', 1), ('R', -1)):  # both paws up, like the giant
+        aim(h, 'arm1.' + q, 'arm2.' + q, (a * .8, -.25, .9)); aim(h, 'arm2.' + q, 'hand.' + q, (a * .30, -.1, 1)); h['rig'].pose.bones['arm1.' + q].scale = (1.45,) * 3
     terrain(lambda X, Y: .06 * bumps(X, Y, .8, 2) - .03, stone('soil', '#0c140a', '#16200e', .95, 2, .5, cracks=0), (-12, 12), (-6, 16))
     blades(26000, (0, 2.6, 0), 7, .34, vapour('#345c24', soft=.6), 2, .013); blades(50, (-1.7, -3.0, -.3), .5, .9, solid('#0a1c0c', .6), 3, .05); blades(50, (2.2, -2.8, -.3), .5, .9, solid('#0a1c0c', .6), 4, .05)
     lamp('AREA', (-3.4, -3.8, 2.6), '#fff0d8', 3.0, to=(-.7, 0, 1), size=1.6)
@@ -714,10 +731,10 @@ def dino():
     """Fossil Canyon, last sun: right over the little one's helmet the old sail-back in the rock opens its jaws again."""
     stage(None); backdrop('#e09060', '#2c2c58', '#c8785a'); world(.22)
     camera((-1.0, -5.2, .6), (.1, 0, 1.75), lens=30, focus=(0, -.3, .9), f=8, roll=3)
-    X, Z = np.meshgrid(np.linspace(-14, 5.6, 620), np.linspace(-1.5, 11.0, 440))
-    bump = lambda X, Z: .5 * bumps(X, Z * .5, .22, 4) + .04 * np.sin(Z * 4 + 5 * bumps(X, Z, .3, 9)) + .035 * bumps(X, Z, 1.6, 6) + 1.6 * np.clip(X - 4.0, 0, 9) ** 2 + .8 * np.clip(Z - 9.4 + .5 * bumps(X, Z, .5, 3), 0, 9) ** 1.5
+    X, Z = np.meshgrid(np.linspace(-14, 8.6, 700), np.linspace(-1.5, 14.0, 520))
+    bump = lambda X, Z: .5 * bumps(X, Z * .5, .22, 4) + .04 * np.sin(Z * 4 + 5 * bumps(X, Z, .3, 9)) + .035 * bumps(X, Z, 1.6, 6) + 1.6 * np.clip(X - 7.0, 0, 9) ** 2 + .8 * np.clip(Z - 12.0 + .5 * bumps(X, Z, .5, 3), 0, 9) ** 1.5
     g = Geo(); g.grid(np.stack([X, 7.5 + bump(X, Z) + layers(X, Z), Z], -1)); geo(g, stone('cliff', '#4e3426', '#7a563e', .95, 1.0, .7, cracks=.12))
-    fossil(lambda x, z: 7.60 + float(bump(np.array([[x]]), np.array([[z]]))[0, 0]), (-1.05, 2.0), 1.08)
+    fossil(lambda x, z: 7.60 + float(bump(np.array([[x]]), np.array([[z]]))[0, 0]), (-2.55, -1.0), 1.75)
     q = np.random.RandomState(4); far = Geo()  # beyond the mouth of the canyon: pale tables of rock
     for x, y, w, z in ((11.5, 24, 4.0, 7.2), (20, 40, 6.0, 12.0), (14.0, 44, 4.0, 9.0)):
         far.lathe([(w * 1.25, 0), (w * 1.05, z * .45), (w * .92, z * .5), (w * .88, z * .92), (w * .8, z)], (x, y, -1), 28, wave=lambda a, h: 1 + .10 * np.sin(5 * a + 1) + .06 * np.sin(11 * a))
@@ -725,7 +742,7 @@ def dino():
     disc((30, 90, 19.0), 3.6, '#ffe0a0', 4); halo((30, 88, 19.0), 34, '#ff9a4a', .9, 1.9)
     terrain(lambda X, Y: .08 * bumps(X, Y, .9, 2) + .02 * bumps(X, Y, 5, 8), stone('dust', '#4a3024', '#6e4a34', .95, 1.6, .8, cracks=.15), (-16, 30), (-6, 60), 300)
     rocks(26, (0, 6.2, 0), 5.5, .20, .05, stone('scree', '#4e3426', '#7a563e', .95, 2, .5, cracks=0), 7)
-    nod(stand(hero('domelet', 'attack', .30, face=44, size=1.62, glow=.4), .25, -.2), 34)
+    nod(stand(hero('domelet', 'attack', .30, face=44, size=1.22, glow=.4), .30, -.2), 34)
     lamp('SUN', (0, 0, 9), '#ffb070', 7.5, to=V3((0, 0, 9)) + V3((-1, .30, -.30)), size=.05)
     lamp('SPOT', (3.6, 3.4, 3.2), '#ffb878', 24, to=(.2, -.2, 1.2), size=.3, angle=40)
     lamp('AREA', (-3.0, -4.4, 2.4), '#c8c4ff', 3.0, to=(.2, 0, 1.0), size=2)
@@ -737,7 +754,7 @@ def layers(X, Z):
     q = np.random.RandomState(6).uniform(-.42, .30, 64); a, b = q[i.astype(int) % 64], q[(i.astype(int) + 1) % 64]
     t = np.clip((f - .82) / .18, 0, 1); bed = a + (b - a) * t * t * (3 - 2 * t)
     rough = .16 * bumps(X, Z * 2.2, 1.1, 23, 5) + .07 * np.abs(bumps(X * 1.0, Z * .35, 3.0, 24, 4))
-    bare_ = np.exp(-(np.clip(np.hypot((X + .3) / 6.4, (Z - 5.3) / 3.5) - .72, 0, 9) / .16) ** 2)
+    bare_ = np.exp(-(np.clip(np.hypot((X + 1.6) / 10.5, (Z - 5.4) / 6.0) - .72, 0, 9) / .16) ** 2)
     return (bed + rough) * (1 - .93 * bare_) + .10 * bare_
 
 
@@ -807,7 +824,7 @@ def shadow():
 
 def candy():
     """Sugar Palace, a lake of dark berry glaze: the little one touches it, and out of the mirror looks Torteron."""
-    stage('candy', sky=1.0, dark=1.5, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
+    stage('candy', sky=1.0, dark=3.2, keep=('prop',)); trim(lambda x, y, z: z > .1 and y > 9)
     camera((.6, -8.4, .95), (.05, 0, -.95), lens=30, focus=(0, -.6, .6), f=9, roll=3)
     b = hero('torteron', 'idle', .3, at=(-1.25, 2.4, -.42), face=62, size=1.95, wear=.5, glow=1.6); b['root'].scale.z = -1.95
     m = bpy.data.materials.new('glaze'); nt, N, L = nodes(m)
@@ -825,10 +842,13 @@ def candy():
     L(f.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(gl.outputs[0], x.inputs[2]); L(x.outputs[0], out.inputs[0])
     o = mesh([(-30, -12, 0), (30, -12, 0), (30, 15, 0), (-30, 15, 0)], [(0, 1, 2, 3)], m, False); o.visible_shadow = o.visible_diffuse = False
     mesh([(-60, 9, -40), (60, 9, -40), (60, 9, 0), (-60, 9, 0)], [(0, 1, 2, 3)], solid('#3a0c24', 1, glow='#5a1636', power=.55), False)
-    stand(hero('jellop', 'attack', .30, face=52, size=1.6, glow=.3, dark=.30), .15, 0)
+    haze_sheet(8.6, 1.9, 60, 6.5, '#e8a8c4', 1.0, 4, .12)  # pale air before the palace, so that the dark beast stands out
+    h = stand(hero('jellop', 'attack', .30, face=52, size=1.6, glow=.15, dark=.05), .15, 0)
     lamp('AREA', (-5, -5, -2.5), '#fff0e0', 11, to=(-.5, 2, -3), size=2.5); lamp('AREA', (5, 4, -2), '#ff9ac8', 14, to=(-.5, 1.6, -3), size=2)
     lamp('SPOT', (.8, 6, 6), '#ffe0ec', 34, to=(0, 0, .6), size=.4, angle=46)
     lamp('AREA', (-3.4, -4.4, 2.4), '#fff0e6', 4.5, to=(0, 0, .6), size=2)
+    for p in ((2.6, 3.2, 3.4), (-2.8, 3.0, 3.2)):  # a thin edge of light round the dark beast
+        only(lamp('SPOT', p, '#ffb8d4', 260, to=(.15, 0, .7), size=.3, angle=40), h['body'])
     for o in bpy.data.objects:
         if o.type == 'LIGHT':
             o.visible_glossy = o.visible_transmission = False

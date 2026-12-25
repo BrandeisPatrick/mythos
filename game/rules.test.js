@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Duel, buildDeck, think, spellOf, RULES, STYLES, SPELLS } from './rules.js';
+import { Duel, buildDeck, think, spellOf, RULES, STYLES, SPELLS, TRICKS } from './rules.js';
 
 const cards = [
   { slug: 'small', level: 4, atk: 1800, defense: 1300 }, { slug: 'mid', level: 6, atk: 2400, defense: 2000 },
@@ -329,4 +329,16 @@ test('moves that are wrong, or come out of turn, are refused and change nothing'
   for (const m of [undefined, {}, { a: 'destroy' }, { a: 'finish', p: 1 }, { a: 'summon', id: c.id }, { a: 'summon', id: c.id, tributes: 'x' }, { a: 'summon', id: c.id, tributes: [3] }, { a: 'summon', id: 1 }, { a: 'attack', z: 'length' }, { a: 'attack', z: 0 }, { a: 'attack', z: 0, t: 4 }, { a: 'attack', z: 2, t: 1 }, { a: 'turn', z: -1 }, { a: 'play', id: c.id }]) { assert.throws(() => d.do(m), Error, JSON.stringify(m)); assert.equal(d.check(), was, JSON.stringify(m)); }
   d.do({ a: 'summon', p: 0, id: c.id, tributes: [0] }); assert.notEqual(d.check(), was);
   d.winner = 1; assert.throws(() => d.do({ a: 'finish' }));
+});
+
+test('a rival that knows fewer tricks leaves the others in its hand', () => {
+  const kinds = (k) => { const seen = new Set(); for (let s = 0; s < 12; s++) { const d = new Duel(cards, buildDeck(cards.slice(0, 3), 'Dragon'), buildDeck(cards.slice(0, 3), 'Fish'), s, ['Dragon', 'Fish']); d.begin(); for (let i = 0; d.winner === null && i < 900; i++) { const f = think(d, k), ev = f ? f() : d.finish(); for (const e of ev) if (e.e === 'spell' && !e.from) seen.add(e.kind); } } return seen; };
+  assert.deepEqual([...kinds(0)].filter((k) => k !== 'way'), []);
+  assert.deepEqual([...kinds(2)].filter((k) => !['way', 'field', 'burn'].includes(k)), []);
+  assert.ok(kinds(TRICKS.length).size > 5);
+});
+
+test('pages with different cards are different versions', async () => {
+  const net = await import('./net.js'), a = net.mark([['a', 1800]]), b = net.mark([['a', 1900]]), c = net.mark([['a', 1800]]);
+  assert.notEqual(a, b); assert.equal(a, c); assert.match(a, /^\d+-[0-9a-z]+$/);
 });
