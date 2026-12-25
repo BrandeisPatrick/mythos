@@ -29,7 +29,7 @@ clean mesh of outer faces and paints it. The rule "round, not sharp" is lifted f
 
 | Monster | Role | Outline | Job | Accent | Meant to replace |
 | --- | --- | --- | --- | --- | --- |
-| **gelbit**, Keeper of the Save Point | small, level 3, WATER, 1100 / 1900 | **new** the save point itself: a great crystal in a stone ring, no face | wall | mint light `#8df5e4` | cabinox |
+| **gelbit**, Keeper of the Save Point | small, level 3, WATER, 1100 / 1900 | **draft winner** a black treasure chest that has learned to eat: teeth of gold light, a tongue of coins | wall; leaps and bites | gold `#ffc84a` | cabinox |
 | **pinxel**, Low-Tide Raider | small, level 4, EARTH, 1800 / 1200 | low and wide, one huge claw | attacker | orange `#ff9a1f` | tiltaron |
 | **rotorix**, Talon above the Level | small, level 4, WIND, 1700 / 1300 | **new** a whole falcon as it brakes: wings open, talons forward, feather tips going up in pixels | diving attacker, melee | green eyes `#58f07c` | galaxira |
 | **lupixel**, Runner of the Side-Scroll | medium, level 5, WIND, 2300 / 1500 | a whole wolf on the prowl, true to life | swift attacker | amber eyes `#ffc23a` | joystrix |

@@ -954,3 +954,125 @@ def settle(m, K):
                 if low < .02:
                     k['loc'] = (*k['loc'][:2], k['loc'][2] + .02 - low)
     return K
+
+
+# ================================================================ fine cubes: thousands of small ones for the price of a few large faces
+class Fine(Pixel):
+    """Monsters of small cubes (u metres each). Neighbouring faces are melted into large ones and every single cube is painted on them, so that a figure of twenty thousand cubes stays light.
+    skin(cells, bone) puts a drawing {(x, y, z): letter} on a bone; all measures are cells, at(...) gives metres."""
+
+    def __init__(s, slug, name, u=.05, accent='#ffb52e', body='metal', **info):
+        super().__init__(slug, name, accent=accent, **info)
+        s.u, s.body = u, body                                                # one material for all colours that do not glow: larger faces, fewer islands
+        s.letter('b', ['#07070d', '#10121c', '#1b1f2e', '#2b3248', '#566488'], 'metal')
+
+    _weights, _make_object, _textures = Monster._weights, Monster._make_object, Monster._textures
+
+    def finish(s, **kw):
+        kw.setdefault('ao', .35); kw.setdefault('texture', 2048); kw.setdefault('ao_tint', '#1b1430')
+        Monster.finish(s, **kw)
+
+    def glow(s, k, c, hot=None):
+        r = ramp5(c); s.letters[k] = (f'glow:{c}', [r[1], r[2], r[3], r[3], hot or r[4]], 'lamp')
+
+    def at(s, *q):
+        """The middle of a cell, or a point between cells, in metres."""
+        return A_(q[0], q[1], q[2] + .5) * s.u
+
+    def joint_(s, name, at, to, parent='root'):
+        s.bone(name, s.at(*at), s.at(*to), parent)
+
+    def skin(s, cells, bone, fx=False):
+        cells = {tuple(int(v) for v in q): l for q, l in (cells.c if isinstance(cells, Vox) else cells).items()}
+        by = {}
+        for q, l in cells.items():
+            by.setdefault(s.letters[l][0] if s.letters[l][0].startswith('glow') else s.body, {})[q] = l
+        for mat, part in by.items():
+            v, num, f = [], {}, []
+            for ax in range(3):
+                a, b = [q for q in range(3) if q != ax]
+                for g in (1, -1):
+                    lay = {}
+                    for c in part:
+                        n = list(c); n[ax] += g
+                        if tuple(n) not in cells:                            # hidden under a neighbour of any colour
+                            lay.setdefault(c[ax], set()).add((c[a], c[b]))
+                    for lv, left in lay.items():
+                        while left:
+                            u0, v0 = min(left); u1 = u0
+                            while (u1 + 1, v0) in left:
+                                u1 += 1
+                            v1 = v0
+                            while all((i, v1 + 1) in left for i in range(u0, u1 + 1)):
+                                v1 += 1
+                            left -= {(i, j) for i in range(u0, u1 + 1) for j in range(v0, v1 + 1)}
+                            q = []
+                            for i, j in ((u0 - .5, v0 - .5), (u1 + .5, v0 - .5), (u1 + .5, v1 + .5), (u0 - .5, v1 + .5)):
+                                x = [0, 0, 0]; x[ax], x[a], x[b] = lv + .5 * g, i, j; x = tuple(x)
+                                if x not in num:
+                                    num[x] = len(v); v.append(x)
+                                q.append(num[x])
+                            p = [v[i] for i in q]
+                            f.append(tuple(q if np.cross(np.subtract(p[1], p[0]), np.subtract(p[2], p[0]))[ax] * g > 0 else q[::-1]))
+            if not f:
+                continue
+            V = np.array(v, float); G = Geo((V + (0, 0, .5)) * s.u, f, mat=mat, sharp=30); G.p0 = V.copy()
+            s.add(G.surface('smooth').paint(s.letters[next(iter(part.values()))][1][2]).brush(s._cubes(part, mat)), bone, fx=fx)
+
+    def _cubes(s, part, mat):
+        lo = np.min(list(part), 0) - 1; N = np.max(list(part), 0) - lo + 2; G = np.full(N, -1); L = sorted(set(part.values()))
+        for c, l in part.items():
+            G[tuple(np.subtract(c, lo))] = L.index(l)
+        lamp = mat.startswith('glow')
+
+        def art(t):
+            P = np.stack([t.x, t.y, t.z], 1); I = np.arange(len(P)); d = np.abs(P - np.round(P)); ax = d.argmax(1)
+            look = lambda q: G[tuple(np.clip(np.round(q).astype(int) - lo, 0, N - 1).T)]
+            E = np.zeros_like(P); E[I, ax] = .5; under, over = look(P - E), look(P + E); sg = np.where(under >= 0, 1, -1); g = np.maximum(np.where(under >= 0, under, over), 0)
+            q = np.round(P - E * sg[:, None]); h = ((q @ (7.31, 13.17, 5.77)) * 1.618) % 1
+            tone = np.where(ax == 2, np.where(sg > 0, 3, 0), np.where(ax == 1, 2, 1)) + (h > .82) * 1 - (h < .10) * 1
+            o = np.abs(P - q); o[I, ax] = 0; e = .5 - o.max(1)
+            tone = np.clip(np.where(lamp, 2 + (h > .75), tone), 0, 4)
+            for i, l in enumerate(L):
+                for k in range(5):
+                    m = (g == i) & (tone == k)
+                    if m.any():
+                        t.paint(s.letters[l][1][k], m * 1.)
+            rim = smoothstep(-e, -.12, -.03)
+            if lamp:
+                t.shade(.16, rim, '#a04a00')
+            else:
+                t.shade(.55, rim, '#020208').raise_(-.12 * s.u, rim); t.light(.30, smoothstep(-np.abs(e - .17), -.05, 0) * ((ax == 2) & (sg > 0)), '#ffffff'); t.shade(.35, t.hollow, '#06040e')
+        return art
+
+
+def grid_fill(cells, lo, hi, fn, over=True):
+    """fn(x, y, z) -> letters ('' where nothing is), all arrays; written into {cell: letter}."""
+    G = np.stack(np.meshgrid(*(np.arange(int(a), int(b) + 1) for a, b in zip(lo, hi)), indexing='ij'), -1).reshape(-1, 3)
+    l = fn(*G.T.astype(float))
+    for q, k in zip(G[l != ''], l[l != '']):
+        q = tuple(int(i) for i in q)
+        if over or q not in cells:
+            cells[q] = str(k)
+    return cells
+
+
+empty = lambda x: np.full(len(x), '', dtype='<U1')
+
+
+def capsule(x, y, z, a, b, ra, rb=None, sx=1., sy=1., sz=1.):
+    """Distance (cells) to a round limb from a to b."""
+    rb = ra if rb is None else rb; k = A_(1 / sx, 1 / sy, 1 / sz); p = (np.stack([x, y, z], 1) - a) * k; d = (A_(*b) - a) * k
+    t = np.clip(p @ d / max(d @ d, 1e-9), 0, 1); return np.linalg.norm(p - t[:, None] * d, axis=1) - (ra + (rb - ra) * t)
+
+
+def limb_(x, y, z, P, R, **k):
+    return np.min([capsule(x, y, z, a, b, r, q, **k) for a, b, r, q in zip(P[:-1], P[1:], R[:-1], R[1:])], 0)
+
+
+def bumps(x, y, z, s, seed=0):
+    """Smooth noise -1..1 with bumps about s cells wide."""
+    g = np.random.RandomState(seed); o = 0
+    for k in range(5):
+        d = g.normal(0, 1, 3); d = d / np.linalg.norm(d) / s * (1 + .5 * k); o = o + np.sin((x * d[0] + y * d[1] + z * d[2]) * np.pi + g.uniform(0, 6)) / (1 + .35 * k)
+    return o / 2.6

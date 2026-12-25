@@ -2,7 +2,7 @@
   "slug": "gelbit",
   "name": "Gelbit, Keeper of the Save Point",
   "deck": "Pixel",
-  "accent": "#8df5e4",
+  "accent": "#ffc84a",
   "attribute": "WATER",
   "type": "Arcade Relic",
   "level": 3,
@@ -10,25 +10,25 @@
   "defense": 1900,
   "range": "melee",
   "reach": 3.2,
-  "lore": "The last saved game of a world that was about to end lies in this crystal. Whoever breaks it to pieces only makes it load again.",
+  "lore": "Everything you saved is in here, exactly as you left it. It only asks you to reach in a little further.",
   "model": "gelbit.glb",
   "art": "gelbit_art.png",
-  "tris": 18289,
-  "bones": 33,
+  "tris": 5012,
+  "bones": 10,
   "size": [
-    2.5,
-    2.5,
-    3.5
+    2.15,
+    2.63,
+    2.09
   ],
   "min": [
-    -1.25,
-    -1.25,
-    0.0
+    -1.01,
+    -1.65,
+    -0.0
   ],
   "max": [
-    1.25,
-    1.25,
-    3.5
+    1.13,
+    0.97,
+    2.09
   ],
   "clips": {
     "idle": {
@@ -36,20 +36,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.467,
+      "seconds": 2.333,
       "loop": false,
-      "hit": 1.133
+      "hit": 0.933
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.067,
       "loop": false,
       "guard": [
         0.3,
-        1.267
+        1.4
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 2.4,
       "loop": false
     }
   },
