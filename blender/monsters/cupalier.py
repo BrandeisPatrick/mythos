@@ -53,8 +53,24 @@ m.add(shell(np.array(br) * 1.12, .04, .06, .022, lambda t, d: seal(t, (0, .0), .
 # the sponge that rose over the rim: a collar that hides the neck
 top = lathe([(0, 1.40), (.30, 1.405), (.375, 1.44), (.385, 1.48), (.34, 1.53), (.24, 1.59), (.15, 1.64), (0, 1.64)], 36, 2).scale(1, .84, 1)
 m.add(dough(top, sponge(1.38, 1.62, '#a85c28', '#e2a04e', '#ffd894', seed=6)), 'body')
-# tassets: long points of glaze over chocolate
-for x, y, a, w, l in ((.0, -.165, 0, .085, .34), (.155, -.10, 50, .085, .32), (.175, .07, 105, .08, .30)):
+# below the belt the paper case once more, turned over: a short pleated skirt
+sk_ = lathe([(0, 1.03), (.175, 1.03), (.215, .99), (.27, .90), (.325, .80), (.365, .715), (.345, .715), (.24, .88), (0, .93)], N * 4)
+a2, r2 = np.arctan2(sk_.v[:, 1], sk_.v[:, 0]), np.linalg.norm(sk_.v[:, :2], axis=1)
+sk_.v[:, :2] *= (1 + .045 * np.cos(N * a2) * smoothstep(r2, .16, .30))[:, None]
+
+
+def pleats(t):
+    a = np.arctan2(t.y, t.x)
+    k = .5 + .5 * np.cos(N * a)
+    t.paint(t.ramp(t.wz, [(.70, '#ff9cc4'), (.88, '#d8407c'), (1.02, '#8a1648')])).paint(t.ramp(t.wz, [(.70, '#ffffff'), (.88, CREAM), (1.02, '#dba090')]), smoothstep(np.cos(N / 2 * a), -.25, .25))
+    t.shade(.62, smoothstep(k, .4, 0), WINE).light(.35, smoothstep(k, .8, 1), '#ffffff')
+    b = t.band(t.wz, .745, .030, .004)
+    t.shade(.5, t.band(t.wz, .755, .055, .01), WINE).paint(TRIM, b).raise_(.010, b).shade(.4, t.hollow, WINE)
+
+
+m.add(whip(sk_.scale(1, .86, 1), pleats), 'hips')
+# one tasset: a long point of glaze over chocolate
+for x, y, a, w, l in ((.0, -.215, 0, .090, .36),):
     o = np.array([(-w, .10), (0, .12), (w, .10), (w * .95, -l * .35), (0, -l), (-w * .95, -l * .35)])
     m.add(shell(o, .03, .04, .018, rings=3, res=2).rot(-14).rot(0, 0, a).move(x, y, .94), 'hips', mirror=x > 0)
 # shoulders: a dome of dark chocolate under pink glaze, one point that aims back
@@ -66,7 +82,7 @@ for g0 in storey(.215, .165, 6, seed=4, deep=(.0, .05), width=.22, seg=30):
 HC, HS = np.array((0, -.03, 1.77)), 1.0
 hl = helm(keel=PINK)
 m.add(hl.copy().scale(HS).move(*HC), 'head')
-slits(m, 'head', hl.copy().scale(HS).move(*HC), HC + (.066, -.18, .050), (.40, -1, .05), .050, -12, .36, socket=1.0)
+slits(m, 'head', hl.copy().scale(HS).move(*HC), HC + (.066, -.18, .050), (.40, -1, .05), .056, -12, .40, out=.002, socket=1.0)
 m.add(whip(rope([HC + (0, -.14, .17), HC + (0, -.06, .27), HC + (0, .12, .33), HC + (0, .34, .27), HC + (0, .54, .08), HC + (0, .66, -.16)], [.045, .10, .125, .115, .08, 0], 6, .30, 420, 4), cream(1.6, 2.1, 6, '#ff8fbb', '#fff1ee', .75, '#f0659c')), bones=['head', 'plume1', 'plume2'], power=5)
 st, ge = gemstone(.040, None, FRUIT, WET, LITE, '#ff3a4a')
 for q in (st, ge):
