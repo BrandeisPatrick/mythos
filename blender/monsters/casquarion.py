@@ -16,6 +16,8 @@ m.rig(sp, [('hips', 0), ('chest', Z(.16, 1.47)), ('neck1', Z(-.40, 1.62)), ('nec
       leg=[(.22, .12, 1.18), (.24, .30, .70), (.26, .06, .11)], jaw=[(0, -.74, 2.32), (0, -1.0, 2.29)])
 m.fold.update(R1=(4, -20, 54), R2=(0, 0, 20), R3=60, scale=.85, loc=(.10, .06, .02))
 m.lag = 1.6
+m.settle, m.fine = True, False
+m.ready = {'open': .9, 'flap': 26, 'twist': 26, 'sweep': 10, 'pitch': 13, 'neck': 34, 'head': -30, 'z': -.16, 'fy.L': -.44, 'fy.R': .30, 'necky': 5}
 
 # ---- body: one great shaggy dome whose hem hangs down in points
 trunk = tube([(0, .98, 1.02), (0, .78, 1.20), (0, .48, 1.36), (0, .12, 1.44), (0, -.20, 1.50), (0, -.40, 1.60), (0, -.50, 1.76)],
@@ -50,6 +52,10 @@ def coat_(t, s, a, g):
     t.shade(.25, plume_ * (1 - S(np.where(f['on'], 1, -f['d']), 0, .010)), INK)
     t.light(.42, plume_ * S(k['y'], .55, .95) * (.4 + .6 * k['k']), '#8fd0f6').raise_(.012, plume_ * k['y']).raise_(.004, plume_ * f['y'])
     t.light(.25, plume_ * S(t.n[:, 2], .5, 1), '#a5d8f8')
+    # its own sky: the red evening burns on the last plumes and cools into the blue of the back, one low sun behind them
+    e = S(y + .10 * np.sin(np.arctan2(t.wx, z - 1.1) * 5) + (1.36 - z) * .55 + (k['k'] - .5) * .16, .52, 1.12) * plume_
+    t.paint(t.ramp(e, [(0, '#2b78b8'), (.35, '#8a4a8e'), (.7, '#c8364a'), (1, '#f07a4a')]), S(e, .04, .4) * .88)
+    t.shade(.45, plume_ * (1 - S(np.where(k['on'], 1, -k['d']), 0, .022)) * S(e, .1, .4), WINE)
     # the bare neck: sky blue in front, violet-blue behind, a red patch low on the nape, wrinkled like hammered enamel
     c = t.ramp(s, [(Z(-.46, 1.7), '#2466b8'), (Z(-.54, 1.95), '#2f8fdc'), (Z(-.56, 2.2), '#58c0f0'), (sp.long, '#8ed8f6')])
     t.paint(c, bare)
@@ -63,7 +69,7 @@ def coat_(t, s, a, g):
 
 
 body = coat(sp, [(0, '#12365f'), (.5, '#1c5792'), (1.1, '#2b78b8'), (1.6, DEEP)], [(0, '#0e2a4e'), (.6, '#143a63'), (1.2, '#1c5792')], 100, size=.10, show=lambda s, a: s * 0, after=coat_)
-g = fuse([trunk, neck, skull, *brow], voxel=.024, smooth=5, tris=11000)
+g = fuse([trunk, neck, skull, *brow], voxel=.024, smooth=5, tris=9000)
 g.warp(hem)
 g.p0 = g.v.copy()
 g.use('hair').surface('smooth').brush(body)
