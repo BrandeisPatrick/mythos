@@ -11,7 +11,7 @@ A ground has four parts, and every helper below takes the part it belongs to:
   sky    a painted panorama (numpy); it also lights the scene and gives the monsters their reflections.
 What moves (water, flames, wheels, cloth, the crowd) is marked with move=dict(do=...) in G.add and set in motion by game/life.js.
 Axes here are Blender's: x right, y away from the player, z up (in the game: x, -z, y). Keep |x| < 10.5, |y| < 8.8 free of props,
-and nothing taller than 1.5 m in front (y < -9, |x| < 14). A theme is a function theme(G), here or as build(G) in blender/grounds/<name>.py.
+and nothing taller than 0.3 m in front (y < -8, |x| < 10; the game presses down what is higher there), 1.5 m beside it (|x| < 14). A theme is a function theme(G), here or as build(G) in blender/grounds/<name>.py.
 """
 import json
 import math
@@ -364,7 +364,7 @@ class Ground:
             for i in range(-int(R * 1.5 / sx) - 2, int(R * 1.5 / sx) + 2):
                 for j in range(-n, n):
                     x, y = (i + 0.5 + (0.5 * (j % 2) if layout == 'brick' else 0.37 * j % 1 if layout == 'plank' else 0)) * sx, (j + 0.5) * sy
-                    if max(abs(x * c - y * w), abs(x * w + y * c)) < R + 1: a.prism([(u * c - v * w, u * w + v * c) for u, v in rrect(x, y, sx - 0.03, sy - 0.03, 0.03, 1)], -0.4, rnd.uniform(-0.05, -0.02), chamfer=0.025)
+                    if max(abs(x * c - y * w), abs(x * w + y * c)) < R + (sx / 2 if layout == 'plank' else 1): a.prism([(u * c - v * w, u * w + v * c) for u, v in rrect(x, y, sx - 0.03, sy - 0.03, 0.03, 1)], -0.4, rnd.uniform(-0.05, -0.02), chamfer=0.025)
         if shape is None:
             n = 40
             for i in range(n): d.sector(R - 1.2, R, i * T / n, (i + 1) * T / n, -0.4, 0.0, gap=0.03)
