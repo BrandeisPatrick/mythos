@@ -24,7 +24,15 @@ def starship():  # a ship of the yard climbs, seen from above: spindle, wings, o
     relief(s(rect(.42, .085, .03, 0, .25)), .24, .06, 'enamel:#f0802a', .03); q = s([(0, -.53)])[0]; relief([circle(.17, *q), circle(.095, *q)], .16, .06, 'enamel:#f0802a', .03)
 
 
-CRESTS = dict(topology=('#8f76ea', topology), starship=('#dfe6ee', starship))
+def puppet():  # the control cross, three strings, and the mask that hangs on them
+    relief(rect(1.12, .13, .05, 0, .56), .17, .06, 'ivory', .03); relief(turn(rect(.44, .12, .05, 0, .56), .62, 0, .56), .23, .06, 'ivory', .03)
+    for x in (-.46, 0, .46): laid([(x, .52), (x * .80, .10)] if x else [(0, .5), (0, .2)], .045, .09)
+    t = np.linspace(0, TAU, 60, endpoint=False); face = [(.47 * math.cos(a) * (1 - .20 * max(0, -math.sin(a)) ** 1.5), -.22 + (.42 if math.sin(a) > 0 else .50) * math.sin(a)) for a in t]
+    eye = lambda s: [(s * .20 + .115 * math.cos(a), -.17 + (.075 if math.sin(a) > 0 else .02) * math.sin(a)) for a in t[::3]]; b = np.linspace(-1, 1, 14); mouth = [(x * .20, -.46 + .06 * x * x) for x in b] + [(x * .20, -.46 + .06 * x * x + .055 * (1 - x * x) * -1 - .012) for x in b[::-1]]
+    relief([face, eye(-1), eye(1), mouth], .20, .06, 'ivory', .03)
+
+
+CRESTS = dict(topology=('#8f76ea', topology), starship=('#dfe6ee', starship), puppet=('#9a2856', puppet))
 
 
 def crest(n):
