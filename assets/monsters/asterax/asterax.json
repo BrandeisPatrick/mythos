@@ -14,7 +14,7 @@
   "lore": "They built him a house with nine hundred corners so that he would never find the door. In the end the house learned the way better than he did. Now it goes out by itself, and whoever stands before it is already inside.",
   "model": "asterax.glb",
   "art": "asterax_art.png",
-  "tris": 15660,
+  "tris": 16860,
   "bones": 33,
   "size": [
     4.89,
@@ -54,5 +54,9 @@
       "loop": false
     }
   },
-  "_warn": []
+  "_warn": [
+    "fx part on bone ['heart']: it will be visible all the time",
+    "fx part on bone ['heart']: it will be visible all the time",
+    "fx part on bone ['heart']: it will be visible all the time"
+  ]
 }

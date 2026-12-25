@@ -19,10 +19,10 @@ a back with raised bands. What rises from it is folded paper. Everything else is
 | --- | --- | --- | --- |
 | quartowl | small, 3 | owl whose wings are the covers | ranged, wall |
 | leafgnaw | small, 3 | bookworm: a concertina of leaves | melee, eats |
-| blottle | small, 4 | bird of ink in an inkwell on a closed book, a pen nib for a beak | ranged |
+| blottle | small, 4 | **new:** the ink itself, no face: one breaking wave out of a tipped crystal inkwell, a golden pen nib in the crest as its blade. Type Aqua | ranged |
 | markadder | small, 4 | snake of bookmark ribbon that lives in a book | melee, quick |
-| chaptelain | small, 4 | paper knight standing on his chapter | melee |
-| foldenburg | medium, 5 | pop-up castle that walks on its own covers | ranged, wall |
+| chaptelain | small, 4 | **new:** an empty suit of folded paper kneeling on one great leaf, a very long lance, light in the only slit of its helm, a pleated mantle | melee |
+| foldenburg | medium, 5 | **new:** a pop-up castle and only that: keep and four towers of night paper with cut frills, light in every window; it unfolds storey by storey and shuts flat in defence | ranged, wall |
 | snaptome | medium, 6 | grimoire that bites | melee |
 | folianix | boss, 8 | phoenix of printed leaves over an atlas of stars | ranged |
 | arcanthe | fusion, 8 | **new:** one colossal grimoire in flight, no face: covers as wings, gilt corners as talons, a ram on the back, an open chasm of light between the pages | ranged |
