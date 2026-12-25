@@ -13,22 +13,22 @@
   "lore": "The ferrymen follow it at night. It has never told them that it is only following the ferry.",
   "model": "libelunet.glb",
   "art": "libelunet_art.png",
-  "tris": 24740,
+  "tris": 28812,
   "bones": 45,
   "size": [
-    3.2,
-    3.28,
-    1.74
+    3.17,
+    4.25,
+    2.0
   ],
   "min": [
-    -1.63,
-    -1.12,
-    0.42
+    -1.57,
+    -1.53,
+    0.53
   ],
   "max": [
-    1.58,
-    2.16,
-    2.16
+    1.6,
+    2.71,
+    2.53
   ],
   "clips": {
     "idle": {

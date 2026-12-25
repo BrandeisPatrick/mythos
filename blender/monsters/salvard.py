@@ -9,14 +9,15 @@ m = Trooper('salvard', 'Salvard, Mender of the Line', '11', H=1.95, build='m', r
 U = m.U
 SH = m.P['shoulder'][2] / U
 CY = m.P['chest'][2]
-m.armour(bulk=1.12, shoulder=1.05, hands=(125, 110))
+m.armour(bulk=1.06, shoulder=.90, sweep=.55, helmet=dict(horn=.55, flare=1.8), hands=(125, 110))
+m.tails(3.5, 1.7, .95, c=('#8f8566', BONE), inner=SUIT)
 m.pack(w=.78, h=1.22, d=.34, z=-.02, y=.64, num=False, paint=lambda t, k, S: t.paint(BONE, Stencil(t, (0, .1 * k, .62 * k), (-1, 0, 0), size=.56 * k).text('11')))
 
 # ---- the mender's arms: two thick bows from the pack, spread over him like a crab's; a lamp on the right, a clamp on the left
 B0 = A(0, .98 * U, CY + .75 * U)
 m.bone('boom', B0, B0 + UP * .4 * U, 'chest')
-Pt = np.array([(-.58, 1.05, .60), (-1.12, 1.32, 1.42), (-1.72, .95, 1.86), (-2.02, .10, 1.72), (-1.96, -.62, 1.22)]) * U + [0, 0, CY]
-bow = tube(Pt, [.15 * U, .13 * U, .12 * U, .115 * U, .11 * U], 18, 7)
+Pt = np.array([(-.58, 1.05, .60), (-1.25, 1.55, 1.75), (-2.05, 1.25, 2.85), (-2.50, .15, 3.05), (-2.40, -1.10, 2.55)]) * U + [0, 0, CY]
+bow = tube(Pt, [.20 * U, .175 * U, .16 * U, .15 * U, .13 * U], 18, 7)
 
 
 def bowp(t):
@@ -31,15 +32,15 @@ def bowp(t):
 m.add(bow.use('bone').brush(bowp), 'boom')
 lb = bow.copy(); lb.v[:, 0] *= -1; lb.f = [f[::-1] for f in lb.f]
 m.add(lb.use('bone').brush(bowp), 'boom')
-E_, D_ = Pt[-1], unit([0, -.86, -.50])
-lamp = pod([(-.22 * U, .15 * U, .15 * U), (.0, .24 * U, .24 * U), (.22 * U, .27 * U, .27 * U), (.44 * U, .33 * U, .33 * U), (.52 * U, .33 * U, .33 * U)], 30, 2.1, 1, .03 * U, None, (0, 0))
+E_, D_ = Pt[-1], unit([.12, -.88, -.46])
+lamp = pod([(-.22 * U, .15 * U, .15 * U), (.0, .24 * U, .24 * U), (.24 * U, .25 * U, .25 * U), (.34 * U, .15 * U, .15 * U), (.90 * U, .085 * U, .085 * U), (1.42 * U, .012 * U, .012 * U)], 30, 2.1, 1, .03 * U, None, (0, 0))
 
 
 def lampp(t):
     z, r = t.z / U, np.hypot(t.x, t.y) / U
     coat(t, -.2 * U, .5 * U, 'bone', t.band(z, .06, .12), rims=(0, 1))
-    e = t.soft((z - .525) * U)
-    t.paint(t.ramp(r, [(0, '#ffe9a8'), (.12, '#ffc94a'), (.235, '#d98a14'), (.24, INK), (.29, INK), (.295, BONE)]), e); groove(t, e * t.band(r, .16, .012), .004, '#c07a10')
+    e = t.soft((z - .33) * U); t.paint(t.ramp(t.n[:, 2], [(-1, STEEL_D), (1, STEEL_L)]), e)                # a needle of steel, its point hot
+    t.paint(t.ramp(z, [(.85, '#c9760f'), (1.4, '#ffd56a')]), t.soft((z - .92) * U)); groove(t, e * t.stripes(t.z + np.arctan2(t.x, t.y) * .02, .12 * U, .2) * (z < .85), .005, STEEL_D)
     groove(t, t.stripes(np.arctan2(t.x, t.y) * .3 * U, .10 * U, .22) * t.band(z, .06, .10), .005)
 
 
@@ -49,8 +50,8 @@ cl = pod([(-.20 * U, .15 * U, .15 * U), (.0, .24 * U, .24 * U), (.26 * U, .26 * 
 m.add(cl.aim(EL, D_, UP).use('bone').brush(lambda t: (coat(t, None, None, 'bone', t.band(t.z, .06 * U, .14 * U)), groove(t, t.band(t.z, .24 * U, .02)))), 'boom')
 for a in (1, -1):                                                         # two round jaws
     jw = sweep(spline(np.array([(a * .10, 0, .28), (a * .34, 0, .48), (a * .34, 0, .78), (a * .10, 0, .98)]) * U, 5), (a, 0, .2), np.interp(np.linspace(0, 1, 16), [0, .5, 1], [.13, .15, .07]) * U, .065 * U, 0, 12)
-    jw.p0 = jw.v.copy()
-    m.add(jw.aim(EL, D_, UP).use('metal').brush(lambda t: (steel(t), t.paint(YELLOW, t.soft(t.z - .80 * U)), groove(t, t.band(t.z, .78 * U, .02)))), 'boom')
+    jw.v = (jw.v - [0, 0, .28 * U]) * 1.7 + [0, 0, .28 * U]; jw.p0 = jw.v.copy()
+    m.add(jw.aim(EL, D_, UP).use('metal').brush(lambda t: (steel(t), t.paint(YELLOW, t.soft(t.z - 1.12 * U)), groove(t, t.band(t.z, 1.10 * U, .02)))), 'boom')
 
 # ---- the case in the left hand
 CW, CH, CD = .62 * U, .44 * U, .17 * U
@@ -90,7 +91,7 @@ m.gun(tube([(0, .02 * U, .06 * U), (0, .03 * U, -.32 * U)], [(.055 * U, .08 * U)
 hose(m, A(-.50 * U, .80 * U, CY + .10 * U), m.gun_at((0, .28 * U, .18 * U)), A(-.18, .25, -.55) * U, .050)
 
 # ---- light: rings that travel, and a standing pane
-LP = E_ + D_ * .56 * U
+LP = E_ + D_ * 1.45 * U
 RG = []
 for i in range(4):
     b = f'fx_pulse{i}'
@@ -167,4 +168,4 @@ CHECK['head'] = (6, 0, 0)
 m.puff(K, 2, (0, 1.0 * U, 0), .6, 3, 14); m.puff(K, 16, (0, 0, 0), .6, 3, 14, first=3)
 m.play('summon', 58, {0: S1, 15: S2, 30: CHECK, 40: CHECK, 58: READY}, K, step=2)
 
-m.make(dict(clip='summon', frame=35, yaw=22, pitch=3, zoom=1.0))
+m.make(dict(clip='idle', frame=0, yaw=28, pitch=-6, zoom=1.08))

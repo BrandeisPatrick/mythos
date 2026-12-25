@@ -9,27 +9,33 @@ m = Trooper('arcwright', 'Arcwright, Keeper of the Low Thunder', '47', H=2.3, bu
 U = m.U
 SH = m.P['shoulder'][2] / U
 CY = m.P['chest'][2]
-m.armour(bulk=1.12, shoulder=1.0, helmet=dict(flare=1.4), hands=(130, 130))
+m.armour(bulk=1.0, shoulder=.96, sweep=.75, helmet=dict(flare=1.2, horn=1.0), hands=(130, 130))
+m.tails(3.3, 2.1, .70)
 m.pack(w=.50, h=.95, d=.24, z=-.02, y=.66, num=False)
 
-# ---- two tanks that lean apart, bone white, high over the head
+# ---- two pylons that rise from the pack like horns: tank, coil, point; between the points stands a small thunder
+TIPS = {}
 for q in (1, -1):
-    g = pod([(-.95 * U, .10 * U, .10 * U), (-.90 * U, .24 * U, .24 * U), (-.72 * U, .345 * U, .345 * U), (-.4 * U, .36 * U, .36 * U), (1.15 * U, .36 * U, .36 * U), (1.42 * U, .33 * U, .33 * U), (1.62 * U, .20 * U, .20 * U), (1.68 * U, .11 * U, .11 * U), (1.90 * U, .11 * U, .11 * U)], 32, 2.0, 2, .03 * U, None, (0, 0))
+    Q = np.array([(.42, 1.02, -.85), (.55, 1.10, -.10), (.78, 1.22, .75), (1.22, 1.24, 1.75), (1.52, .98, 2.60), (1.42, .62, 3.30)]) * [q, 1, 1] * U + [0, 0, CY]
+    g = tube(Q, [.24 * U, .33 * U, .32 * U, .20 * U, .135 * U, .035 * U], 20, 4)
+    L = g.p0[:, 2].max()
 
-    def tank(t, q=q, g=g):
-        z = t.z / U
-        ends = np.maximum(t.soft((-.62 - z) * U), t.soft((z - 1.28) * U))
-        coat(t, None, None, 'bone', ends)
-        for e in (-.42, .10, 1.10):
-            k = t.band(z, e, .07); t.paint(OLIVE_D, k).raise_(.006, k)
-        S = Stencil(t, (0, .2 * U, .62 * U), (-1, 0, 0), size=.66 * U)
-        t.paint(OLIVE_D, S.text(m.num[(1 - q) // 2]))
-        for v in ((0, .2 * U, -.17 * U),):
-            h, d = Stencil(t, v, (-1, 0, 0), size=U).hazard(.9, .24, .20); t.paint(YELLOW, h); t.paint(INK, d)
-        t.paint(INK, Stencil(t, (0, .2 * U, .99 * U), (-1, 0, 0), size=.12 * U).letters('0410'))
-        t.paint(YELLOW, t.soft((z - 1.72) * U)); groove(t, t.band(z, 1.80, .04), .006, YELLOW_D)
-        t.shade(.35, 1 - smoothstep(z + .1 * t.noise(.2, 3, 2), -1, -.2), '#6a5a34')
-    m.add(g.rot(x=-9, y=q * 11).move(q * .50 * U, 1.12 * U, CY + .30 * U).use('bone').brush(tank), 'chest')
+    def pylon(t, L=L, q=q):
+        z = t.z / L
+        coat(t, None, None, 'bone', np.maximum(t.soft((z - .40) * L), t.soft((.09 - z) * L)))
+        for e in (.10, .385):
+            k = t.band(z, e, .022); t.paint(YELLOW, k).raise_(.006, k)
+        S = Stencil(t, (0, .3 * U, .25 * L), (-1, 0, 0), size=.60 * U, deep=.3)
+        t.paint(OLIVE_D, S.text(m.num[(1 - q) // 2]) * (t.wy > 1.0 * U))
+        c = t.band(z, .60, .30) * t.stripes(t.z, .13 * U, .58)
+        t.paint(t.ramp(t.n[:, 2], [(-1, '#8a5a20'), (.2, '#c98f34'), (1, '#efc66c')]), t.band(z, .60, .30)); t.shade(.6, t.band(z, .60, .30) - c, '#2f2412').raise_(.010, c)
+        t.paint(BONE_L, t.soft((z - .80) * L)); t.paint('#ffc94a', t.soft((z - .94) * L))
+    m.add(g.use('bone').brush(pylon), 'chest')
+    TIPS[q] = Q[-1]
+zz = np.array([(-1, 0), (-.72, .34), (-.60, .10), (-.22, .52), (-.08, .16), (.30, .46), (.42, .08), (.76, .30), (1, 0)])
+for k_, r_, y_ in ((.9, .15, 0.),):                      # lightning, with corners, thick in the middle
+    P = (TIPS[1] + TIPS[-1]) / 2 + np.stack([zz[:, 0] * abs(TIPS[1][0]), y_ * U * (1 - zz[:, 0] ** 2), zz[:, 1] * k_ * U], 1)
+    m.add(tube(P, r_ * U * (1 - .82 * np.abs(zz[:, 0])), 6, 1, sharp=40).use('glow:' + LIT).brush(lambda t: t.paint('#ffc94a')), 'chest')
 # the yoke that joins them
 m.add(tube([(.62 * U, 1.05 * U, CY - .10 * U), (0, 1.40 * U, CY - .05 * U), (-.62 * U, 1.05 * U, CY - .10 * U)], .10 * U, 14, 8).paint(STEEL).use('metal').brush(lambda t: (steel(t), t.paint(YELLOW, t.band(t.x * 0 + t.z, .65 * U, .10 * U)))), 'chest')
 
@@ -67,9 +73,9 @@ for q in (1, -1):
         steel(t); L = 1.42 * U
         t.paint(BONE, t.band(t.z, .45 * L, .30 * L)); t.paint(INK, t.band(t.z, .45 * L, .05 * L)); t.paint('#ffc24a', t.soft(t.z - .90 * L)); groove(t, t.band(t.z, .88 * L, .02), .005, INK)
     m.gun(pr.move(0, 0, .20 * U).use('metal'), prong)
-u = np.linspace(-1, 1, 17)                                               # the low thunder itself: a small arc that never leaves the prongs
+u = np.linspace(-1, 1, 9)                                               # the low thunder itself: a small arc that never leaves the prongs
 for y, a, r in ((-3.62, .10, .045), (-3.30, -.09, .035)):
-    m.gun(tube(np.stack([u * .24 * U, y * U + a * U * (1 - u ** 2), (.20 + .10 * np.sin(u * 5.5 + y)) * U], 1), r * U, 10, 2, sharp=180).use('glow:' + LIT), lambda t: t.paint('#ffc94a'))
+    m.gun(tube(np.stack([u * .24 * U, y * U + a * U * (1 - u ** 2), (.20 + .10 * np.sin(u * 5.5 + y)) * U], 1), r * U, 6, 1, sharp=40).use('glow:' + LIT), lambda t: t.paint('#ffc94a'))
 m.gun(tube([(0, .02 * U, .08 * U), (0, .04 * U, -.32 * U)], [(.06 * U, .09 * U), (.055 * U, .08 * U)], 14, 3).paint(DARK).use('metal'))
 m.clasp((0, -1.22 * U, .10 * U), (0, -1, 0), (0, 0, 1), (.8, .3, -1))
 hose(m, A(-.50 * U, 1.0 * U, CY - .55 * U), m.gun_at((0, .84 * U, .20 * U)), A(-.25, .30, -.45) * U, .070)
@@ -83,7 +89,7 @@ for i in range(3):
     am = .30 * sin(pi * u) ** .8
     P = np.stack([am * sin(u * 9 + i * 2.1), -u * OUT, am * cos(u * 7.5 + i * 2.1) * .8], 1)
     for r, c, al in ((.075, '#ff9f2e', .34), (.032, '#ffe2a0', .92)):
-        g = tube(P, r * (.35 + .65 * sin(pi * np.clip(u * .92 + .06, 0, 1))), 10, 2, sharp=180).paint(c).use('fx'); g.col[:, 3] = al
+        g = tube(P, r * (.35 + .65 * sin(pi * np.clip(u * .92 + .06, 0, 1))), 7, 1, sharp=180).paint(c).use('fx'); g.col[:, 3] = al
         m.add(g, b, fx=True)
 bl = 'fx_ball'
 m.bone(bl, (0, 0, 0), (0, 0, .2))
@@ -143,4 +149,4 @@ for i in range(3):
 m.puff(K, 0, (0, 0, 0), .9, 6, 16)
 m.play('summon', 62, {0: DN, 10: DN, 30: UPP, 42: UPP, 62: READY}, K, live, step=2)
 
-m.make(dict(clip='summon', frame=36, yaw=24, pitch=2, zoom=.96))
+m.make(dict(clip='idle', frame=0, yaw=28, pitch=-7, zoom=1.1))

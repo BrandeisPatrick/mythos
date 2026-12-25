@@ -1,6 +1,6 @@
 # Egypt: the insects of the tomb
 
-**One idea:** insects that grew up among the grave goods and wear them: wing cases of inlaid lapis, joints of gold, linen wound round the breast, wings of papyrus or glass, a golden mask for a face, the sun in their keeping. Noble, round, clean: no hair, no slime.
+**One idea:** insects that grew up among the grave goods and wear them: wing cases of inlaid lapis, joints of gold, linen wound round the breast, wings of papyrus or glass, a golden war helm for a face, blades of gold where nature gave them claws, the sun in their keeping. Noble, sharp, clean: no hair, no slime, nothing human.
 
 **Building rule:** one smooth body, one pair of large forms (cases, wings, claws, crooks), slim banded legs. Whatever is flat is painted by `egypt.py`: stones between thin gold ridges, broad feathers, picture signs of our own that say nothing.
 
@@ -12,20 +12,23 @@
 | Materials | `bone` = polished stone and inlay, linen and papyrus painted matt, `gem` and light only in eyes and sun |
 
 **Sign of the family:** the broad collar behind the head: gold cord, a band of lapis, one of turquoise, one of carnelian, then drops. The same three bands, always in this order, return small where a body has room for them; legs stay plain lapis with one broad gold cuff and a gold claw, stripes are kept for one place on each insect.
-**Face:** a shield of lapis with a golden mask, long kohl eyes with gold irises, a small sun on the brow, gold lines over the skull so that the back of the head is drawn too. Each species has its own shape: the mantis a narrow triangle, the locust long, the wasp with jaws, the dragonfly with round eyes, the moth short and round. Only the king wears a human death mask.
+**Head:** a small golden helm (`Insect.helm`), low between the shoulders: a hard brow ending in swept horns, a ridge down the snout, a sun on the brow. Eyes are narrow lit slits in a dark socket, under the brow; dragonfly and locust have faceted gems instead, without a slit. No iris, no white, no lips. The king wears a war mask with a dark visor slot.
+**Second layer:** two or three pairs of leaf-shaped shells (`plate_`) over shoulders and back, lapis in a gold rim with one carnelian stone.
+**One boast each:** ball of the sun, claws and sting, leaping legs with spurs, sickles, scissor tail, lance, open book, horns with the sun. It stays the largest form; everything else points back.
+**Stance:** nobody just stands: one side forward, head turned to the rival, weapon already raised.
 **Movement:** calm, one clear blow, then stillness. **Effects:** low waves and ribbons of sand, rings of soft sunlight, round grains. No flashes.
 **Rank:** small = body and collar; medium = and wings or a weapon grown from the body; boss = and one unique big form (a book of four wings; horns with the sun, mask and mantle).
 
 | Slug | Level | Who | Outline | Job |
 | --- | --- | --- | --- | --- |
 | khepsol | 3 | scarab that rolls the sun | low dome with a ball | wall that rolls forward |
-| selkarth | 4 | scorpion, seal of the tomb | wide, high arched tail | stab from above |
-| akridos | 4 | locust, herald | long, high knees | leaping kick |
-| mantepher | 5 | mantis priest, fore-arms like two royal crooks | upright, crooks and robe | sends the sun from afar |
-| libelunet | 5 | dragonfly of the Nile | flat cross in the air | a lamp of green light from afar |
+| selkarth | 4 | scorpion, seal of the tomb | wide, one claw raised, high arched tail | stab from above |
+| akridos | 4 | locust, herald | long, high knees with spurs | leaping kick |
+| mantepher | 5 | mantis priest, fore-arms are golden sickles | upright, two sickles and robe | sends the sun from afar |
+| libelunet | 5 | dragonfly of the Nile | diving cross, scissor tail | a lamp of green light from afar |
 | vespharia | 6 | wasp of the royal guard | hanging spear, swept wings | diving stab |
 | papyrath | 7 | moth, a book of papyrus | wide open wings | writes three signs, a storm of sand |
 | khepharon | 8 | scarab that became king | tallest, horns with the sun, wings in a V | the sun descends on the rival |
 
 **Not in the deck any more**, files kept: bastelle, uraethys, ibisor, heruvane, sobrakar and sphinxara (first draft of the deck: gods with animal heads). `anubrax` is again the old figure of the Myth deck. Their scripts still carry `deck='Egypt'`; the index decides.
-Run: `/opt/blender-venv/bin/python blender/monsters/<slug>.py`. Painters, and the class `Insect` with legs, wings, face and mask: `blender/decks/egypt.py`.
+Run: `/opt/blender-venv/bin/python blender/monsters/<slug>.py`. Painters, and the class `Insect` with legs, wings and helm: `blender/decks/egypt.py`.

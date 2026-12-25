@@ -6,7 +6,7 @@ from egypt import *
 
 m = Quad('khepsol', 'Khepsol, Roller of the Morning', deck='Egypt', role='small', attribute='FIRE', type='Insect', level=3, atk=1200, defense=2100, accent='#ff8a4a', range='melee', reach=3.6,
          lore='Every night it takes the sun home, and every morning it brings it back cleaner. It has asked twice for a cart.')
-R = .385                                                                     # the sun
+R = .40                                                                     # the sun
 BC = A(0, -1.02, R)
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('body', (0, .10, .42), (0, -.10, .46), 'root')
@@ -105,7 +105,11 @@ def shovel(t):
 
 m.add(sh.brush(shovel), 'head')
 for s_ in (1, -1):
-    almond(m, (s_ * .205, -.555, .535), (s_ * .72, -.42, .55), (0, .3, 1), 'head', .10)
+    slit(m, (s_ * .150, -.640, .555), (s_ * .42, -.72, .55), (s_ * .9, .3, .25), 'head', .125, .22)
+    w_ = [.022, .042, .046, .034, .003]; p_ = [(s_ * .03, -.70, .555), (s_ * .13, -.625, .60), (s_ * .25, -.50, .665), (s_ * .36, -.30, .82), (s_ * .38, -.12, 1.04)]
+    P2 = spline(np.array(p_), 5); wd = np.interp(np.linspace(0, 1, len(P2)), np.linspace(0, 1, 5), w_)
+    m.add(sweep(P2, A(s_ * .3, -.3, 1), wd, wd * .7 + .003, .1, 12).paint('#ffffff').use('metal').surface('smooth').brush(lambda t: gold(t, v=.7 + .2 * t.n[:, 2])), 'head')
+    plate_(m, A(s_ * .30, -.26, .66), A(s_ * 1, .35, .42), (0, -.15, 1), .56, .46, 'body', bend=30, curl=26, thick=.032, stone_=REDS)
     m.add(tube([(s_ * .20, -.50, .40), (s_ * .30, -.62, .40), (s_ * .33, -.72, .45)], [.018, .015, .030], 10, 5, sharp=180).paint(GOLD1).use('bone').surface('smooth'), 'head')
 
 # ---- legs: thigh, a broad toothed shin, a slim foot; three smooth tubes in one

@@ -20,7 +20,6 @@ m.fold.update(R1=(9, -20, 42), R2=(0, 0, 32), R3=64, scale=.66, loc=(0, .10, .02
 trunk = tube([(0, .86, 1.18), (0, .64, 1.27), (0, .32, 1.39), (0, .04, 1.55), (0, -.15, 1.78), (0, -.26, 2.04), (0, -.29, 2.30), (0, -.30, 2.48)],
              [(.12, .10), (.25, .20), (.34, .31), (.335, .32), (.245, .24), (.155, .155), (.112, .112), (.108, .108)], 28, 6)
 skull = tube([(0, -.19, 2.58), (0, -.29, 2.635), (0, -.42, 2.645), (0, -.55, 2.63), (0, -.62, 2.615)], [(.07, .07), (.125, .118), (.125, .112), (.082, .076), (.045, .042)], 24, 6)
-brow = [tube([(q * .042, -.59, 2.672), (q * .096, -.50, 2.705), (q * .118, -.38, 2.70)], [.014, .025, .013], 10, 5) for q in (1, -1)]
 
 
 def coat_(t, s, a, g):
@@ -41,9 +40,9 @@ def coat_(t, s, a, g):
     t.paint(INK, st).paint(WHITE, np.maximum(up_, dn)).raise_(.004, np.maximum(up_, dn))
 
 
-body = coat(sp, [(0, DEEP), (.8, '#2a78ba'), (1.2, '#1f6fd0'), (1.9, '#2a8be0')], [(0, '#dcecf7'), (.45, WHITE), (.75, '#8cc6ec'), (1.05, '#1f6fd0'), (1.9, '#2a8be0')], 104, size=.095,
+body = coat(sp, [(0, DEEP), (.8, '#2a78ba'), (1.2, '#1f6fd0'), (1.9, '#2a8be0')], [(0, NAVY), (.45, DEEP), (.75, '#1f6fd0'), (1.05, '#1f6fd0'), (1.9, '#2a8be0')], 104, size=.10, long=1.9, point=1.5,
             show=lambda s, a: .3 + .7 * S(s, .3, .5) * (1 - .4 * S(s, 1.8, 2.0)), after=coat_)
-m.trunk([trunk, skull, *brow], body, voxel=.022, tris=11000, blend=.11)
+m.trunk([trunk, skull], body, voxel=.022, tris=11000, blend=.11)
 
 # ---- beak, eyes, crest
 sec = [(math.cos(a) * (1 if math.sin(a) < 0 else 1 - .2 * math.sin(a)), math.sin(a)) for a in np.linspace(0, 2 * np.pi, 16, endpoint=False)]
@@ -51,10 +50,9 @@ up = tube([(0, -.55, 2.622), (0, -.66, 2.622), (0, -.755, 2.598), (0, -.80, 2.55
 lo = tube([(0, -.55, 2.588), (0, -.66, 2.580), (0, -.75, 2.566)], [(.048, .022), (.034, .018), (.004, .004)], 14, 6, sharp=180)
 m.add(up.use('bone').surface('smooth').brush(horn_paint([(0, '#8aa3b8'), (.12, '#d8dfe4'), (.27, '#a89a80')])), 'head')
 m.add(lo.use('bone').surface('smooth').brush(horn_paint([(0, '#8aa3b8'), (.2, '#c8c2b0')])), 'jaw')
-ax = (.88, -.46, .06)
-m.eyes((.098, -.478, 2.655), .040, ax, eye_paint(('#c9882c', '#7a3c1c'), ax, pupil=.40, wide=.66), flat=.7)
+m.add(slit((.108, -.478, 2.650), (.90, -.42, .02), .044, .018, 20), 'head', mirror=True)
 crest = m.bone('crest', (0, -.36, 2.74), (0, -.22, 3.02), 'head')
-cr = Quills(7, [(0, -.035, 0), (7, .035, 0)], [(0, -44), (7, 44)], [(0, .32), (3.5, .40), (7, .32)], thick=.010, camber=.05, cols=4, rows=8)
+cr = Quills(7, [(0, -.035, 0), (7, .035, 0)], [(0, -52), (7, 52)], [(0, .40), (3.5, .54), (7, .40)], thick=.010, camber=.05, cols=4, rows=8)
 
 
 def spoon(t):
@@ -64,7 +62,7 @@ def spoon(t):
 
 
 for i in range(7):
-    g = cr.finger(i, wide=.115, start=.02, lift=.004 * (i % 2), cols=4, rows=10, prof=[(0, .13), (.5, .12), (.62, .3), (.74, .85), (.86, 1), (1, .8)])
+    g = cr.finger(i, wide=.150, start=.02, lift=.004 * (i % 2), cols=4, rows=10, prof=[(0, .13), (.5, .12), (.62, .3), (.74, .85), (.86, 1), (1, .8)])
     m.add(g.use('hair').surface('smooth').brush(spoon).rot(72).move(0, -.36, 2.735), 'crest')
 
 # ---- wings: barred white and blue, dark hand
@@ -79,6 +77,23 @@ def barred(t, q, v, m_, T):
 m.wings(w, 4, A, quill_paint(w, [(0, SKY), (.5, '#b9dff6'), (1, WHITE)], [(0, WHITE), (.5, '#a5d0ee'), (1, '#4a8fc4')], bars=lambda t, q, v, m_, T: (barred(t, q, v, m_, T), t.paint(t.ramp(v, [(.3, DEEP), (1, NAVY)]), S(q, 7.4, 8.8))),
                              rows=[dict(end=[(0, .58), (N, .46)], c=[(0, DEEP), (1, SKY)], u=[(0, WHITE)]), dict(end=[(0, .37), (N, .30)], per=1.5, c=[(0, NAVY), (.6, DEEP), (1, '#58aee6')], u=[(0, '#dcecf7')])],
                              sign=(4.6, 5.2, 0), size=.075))
+
+# ---- the armour of the court: royal blue enamel and gold
+ROYAL = ('#0b2158', '#1f5cc0', '#8fd0f8')
+m.add(shell([(0, -.665, 2.615), (0, -.57, 2.64), (0, -.44, 2.650), (0, -.31, 2.632), (0, -.21, 2.57)], [(.056, .056), (.096, .094), (.140, .132), (.142, .134), (.112, .106)],
+            [42, 62, 84, 112, 72], thick=.022, vee=(-.05, .36), ridge=.12, rim=.013, nu=14, nv=16, steel=ROYAL), 'head')
+for g in core((0, -.545, 2.752), (0, -.55, .8), .030, up=(0, 1, .6)):
+    m.add(g, 'head')
+chest = shell([(0, -.30, 2.06), (0, -.245, 1.88), (0, -.11, 1.69), (0, .08, 1.53), (0, .28, 1.43)], [(.190, .180), (.250, .240), (.322, .305), (.368, .345), (.36, .33)], [76, 88, 76, 46, 10],
+              centre=180, thick=.034, vee=(-.12, .30), ridge=.05, rim=.026, feather=.105, nu=16, nv=15, steel=ROYAL)
+m.add(m.along(chest, .11))
+at_, to_ = chest.spot(0, .40)
+for g in core(at_ + to_ * .01, to_, .068):
+    m.add(m.along(g, .11))
+m.add(shell([(0, -.300, 2.45), (0, -.300, 2.37), (0, -.294, 2.29)], [(.142, .142), (.134, .134), (.150, .150)], [150, 142, 150], centre=180, up=(0, 1, .05), thick=.022, vee=(-.10, .22), ridge=.10, rim=.014, nu=16, feather=.075, steel=('#7a4a14', '#d8a83a', '#fff0b8')), 'neck2')
+m.add(shell([(.13, -.06, 1.74), (.34, .0, 1.79), (.55, .04, 1.78), (.70, .04, 1.74)], [(.15, .09), (.235, .135), (.205, .105), (.10, .05)], [80, 88, 84, 60], thick=.026, vee=(0, .30), ridge=.10, rim=.020, feather=.095, steel=ROYAL), 'wing1.L', mirror=True)
+m.add(shell([(.212, .262, .70), (.220, .180, .46), (.227, .095, .23)], [(.092, .092), (.080, .080), (.090, .090)], [84, 76, 86], up=(0, -1, .4), thick=.020, vee=(-.12, .14), ridge=.16, rim=.014, steel=ROYAL), 'leg2.L', mirror=True)
+m.add(spike([(.222, .155, .37), (.224, .27, .35), (.226, .36, .38), (.226, .42, .47)], [.038, .032, .020, .002], [(0, '#22354c'), (.5, '#8aa3b8'), (1, '#fff2d2')], res=5, sides=10), 'leg2.L', mirror=True)
 
 # ---- the wheel
 F, R_, HALF, TILT = 25, 2.30, 104, 46
@@ -169,13 +184,13 @@ thigh = tube([(.16, .08, 1.36), (.19, .17, 1.08), (.208, .26, .84), (.21, .27, .
 
 
 def breeches(t):
-    k = tiles(t.around(), t.z, .10, 1.6)
-    t.paint(t.ramp(t.wz, [(.68, '#8cc6ec'), (.95, '#cfe4f3'), (1.35, WHITE)])).shade(.4, t.hollow, NAVY)
+    k = tiles(t.around(), t.z, .11, 2.2, 1.45)
+    t.paint(t.ramp(t.wz, [(.68, NAVY), (.95, DEEP), (1.35, '#2a8be0')])).shade(.4, t.hollow, NAVY)
     t.shade(.30, 1 - S(np.where(k['on'], 1, -k['d']), 0, .018), DEEP).raise_(.005, k['y'])
 
 
 m.add(thigh.use('hair').surface('smooth').brush(breeches), bones=['hips', 'leg1.L'], power=3, mirror=True)
-m.feet(toe=.29, r=.048, leg=(.058, .052), claw=.32, paint='#b9a98c', dark='#5a4428', scute=.075)
+m.feet(toe=.29, r=.048, leg=(.058, .052), claw=.62, paint='#5d7690', dark='#14253a', scute=.075, horn='#10151f')
 
 # ---- effects: five eyes leave the wheel and look at the enemy
 def eye_fx(r):
@@ -203,7 +218,7 @@ m.add(ripple(1.3, .22, WHITE, .6) + ripple(1.8, .18, GOLD, .4), 'fx_ring')
 
 m.tuckway = (0, .35, .45)
 m.settle = True
-m.ready = {'pitch': 5, 'neck': 12, 'head': -8, 'chesty': 6, 'necky': 8, 'fy.L': -.20, 'fy.R': .08, 'z': -.05, 'open': .30, 'flap': 8, 'twist': 20}      # a step towards the rival, wings let down like a rooster before the fight
+m.ready = {'pitch': 3, 'neck': 20, 'head': -16, 'chesty': 6, 'necky': 8, 'fy.L': -.42, 'fz.L': .40, 'frot.L': 18, 'toes.L': 34, 'fy.R': .02, 'z': -.03, 'x': -.03, 'open': .30, 'flap': 8, 'twist': 20}      # a step towards the rival, wings let down like a rooster before the fight
 m.act('idle', 110, {'heady': {20: 0, 30: 26, 50: 26, 60: -22, 80: -22, 92: 0}, 'necky': {20: 0, 32: 10, 50: 10, 62: -10, 80: -10, 94: 0}},
       loop=True, wave={'chest': (1.4, 2, 0), 'neck': (2.4, 2, .1), 'z': (.012, 2, .25)}, bones=lambda f: wheel_pose({0: 1}, {0: 0})(f) | {'train': (2.0 * math.sin(2 * math.pi * f / 110), 0, 1.6 * math.sin(4 * math.pi * f / 110))})
 m.act('attack', 78, {
@@ -221,4 +236,4 @@ m.act('summon', 69, {
     bones=wheel_pose({0: 0, 30: 0, 38: .12, 52: 1.05, 60: 1, 69: 1}, {0: -50, 12: -42, 26: -36, 30: -50, 44: 8, 50: 12, 58: 0, 69: 0}, (44, 66, 2.2)))
 
 if __name__ == '__main__':
-    m.finish(ao=.35, ao_tint=NAVY, ao_dist=.7, card=dict(clip='attack', frame=30, yaw=24, pitch=2, zoom=1.10), soft=1)
+    m.finish(ao=.35, ao_tint=NAVY, ao_dist=.7, card=dict(clip='attack', frame=26, yaw=30, pitch=-4, zoom=1.12), soft=1)
