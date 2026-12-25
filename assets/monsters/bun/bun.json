@@ -1,0 +1,62 @@
+{
+  "slug": "bun",
+  "name": "Golden Bun",
+  "role": "normal",
+  "attribute": "LIGHT",
+  "type": "Food",
+  "level": 2,
+  "atk": 800,
+  "defense": 1200,
+  "accent": "#ffb347",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Baked before sunrise, and still warm when the first guest comes in.",
+  "deck": "Kitchen",
+  "model": "bun.glb",
+  "art": "bun_art.png",
+  "tris": 10576,
+  "bones": 6,
+  "size": [
+    2.58,
+    2.88,
+    1.44
+  ],
+  "min": [
+    -1.28,
+    -1.29,
+    -0.02
+  ],
+  "max": [
+    1.29,
+    1.58,
+    1.42
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.933
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
