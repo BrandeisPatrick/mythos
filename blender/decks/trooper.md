@@ -10,7 +10,7 @@ Armoured infantry of a far future. They come through the dust, they do not hurry
 - **Sign of the family.** The Low Star: a disc over an open chevron. Dark on the left breast and the belt buckle, bone white on the left shoulder of every member. The right shoulder is bone white and carries the number. The helmet is bone white with a broad olive stripe: head and number are what the player sees from above.
 - **Eyes.** One visor: a single low chevron, lit amber. No other shape is ever lit as an eye. Shield, window and cockpit repeat it.
 - **Writing.** Numbers are stencilled (own figures, cut through the middle); letters are six signs of nobody's alphabet.
-- **Rank.** Small: 1.8 to 2 m, one tool. Medium: 2.2 to 2.4 m, one big burden that makes the outline. Boss: 3 m and more, two burdens; the champion has both shoulders white, a tall comb, a broad cloth with the sign, and an outline like a T, the fortress is a house with the visor for a window.
+- **Rank.** Small: 1.8 to 2 m, one tool. Medium: 2.2 to 2.4 m, one big burden that makes the outline. Boss: 3 m and more, two burdens; the champion has both shoulders white, a tall comb, a broad cloth with the sign, and an outline like a T, the fortress is a house with the visor for a window and once more as a skylight.
 - **Light.** Muzzle light in three soft amber buds for six frames, one ring on the ground, dust that rolls out. No white, no flicker.
 
 | Slug | No. | Level | Job in play | Outline | Replaces |
@@ -22,8 +22,10 @@ Armoured infantry of a far future. They come through the dust, they do not hurry
 | arcwright | 58 | 5, medium, ranged | arc trooper | two tanks on the back, forked lance | new |
 | vexillor | 09 | 6, medium, melee | officer | cape, sabre, comb, banner pole | new |
 | meteorn | 01 | 7, boss, melee | champion, falls in a capsule | giant shoulders, hammer, two drop engines | new |
-| bastigon | 88 | 8, boss, ranged | walking fortress | a round keep on two legs, one long gun | new |
+| bastigon | 70 | 8, boss, ranged | walking fortress | a round keep on two legs, one long gun | new |
 
 **Size of the work.** 30,000 to 42,000 triangles, champion 50,000, 21 to 33 loose pieces, one pixel 3 to 5 mm (bosses 6 to 7 mm). `FINE` in `trooper.py` sets the corners of all shells at once.
 **Shared moves.** `wield()` puts a tool into the right hand, `clasp()` and `grip2()` keep the left hand on it in every frame, `kneel()` brings a knee to the ground, `puff()`, `shockring()`, `muzzle()`, `round_()` are all the light and dust there is.
 **The capsule** of the champion rests small and far away (so it does not eat his texture) and is brought to size by the keys of `summon`; its walls can serve as a model for the landing zone and the graveyard.
+
+Numbers never used in this deck: 14, 18, 88 and other codes of hate.
