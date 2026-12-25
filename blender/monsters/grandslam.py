@@ -1,268 +1,368 @@
-"""Grandslam: a trophy that came alive as a dragon. The cup is the trunk, its handles carry wings of pennants, neck and tail are strings of
-every ball there is, and it breathes the torch."""
+"""Grandslam, Captain of Champions: a dragon who has won everything. His breast is the cup itself, its two handles are his shoulders, his wings are
+the banners of every season on golden poles, and where the heart beats burns the light of the final. Fusion and cover monster of the Sports deck."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from sports import *
 
-m = Monster('grandslam', 'Grandslam, Captain of Champions', deck='Sports', role='fusion', attribute='THUNDER', type='Dragon', level=8,
-            atk=3100, defense=2000, accent=ORANGE, range='melee', reach=4.4,
-            lore='Every season ends, and the cup goes to the best. One year it looked round the hall, found nobody good enough, and went by itself.')
-GOLD, GOLDD, GOLDL = '#e8981c', '#7a3408', '#ffd873'
-Y0 = .12
-m.bone('root', (0, 0, 0), (0, 0, .25))
-m.bone('hips', (0, Y0, 1.10), (0, Y0, 1.6), 'root')
-m.bone('cup', (0, Y0, 1.60), (0, Y0, 2.4), 'hips')
-NK = [(0, .02, 2.46), (0, -.10, 2.92), (0, -.34, 3.28), (0, -.66, 3.50), (0, -.98, 3.56)]
-neck = m.chain('neck', NK, 'cup')
-HEAD = np.array((0, -1.14, 3.58))
-m.bone('head', HEAD, HEAD + (0, -.5, 0), neck[-1])
-m.bone('jaw', HEAD + (0, .06, -.10), HEAD + (0, -.5, -.16), 'head')
-TL = [(0, .50, 1.12), (0, .98, .86), (0, 1.42, .66), (0, 1.84, .68), (0, 2.18, .92), (0, 2.36, 1.28)]
+m = Champ('grandslam', 'Grandslam, Captain of Champions', role='fusion', attribute='THUNDER', type='Dragon', level=8,
+          atk=3100, defense=2000, accent=ORANGE, range='melee', reach=4.4,
+          lore='Every season ends, and the cup goes to the best. One year it looked round the hall, found nobody good enough, and went by itself.')
+HIP, CH, NB = V3(0, .34, 1.62), V3(0, -.10, 2.42), V3(0, -.26, 2.86)
+NK = [NB, V3(0, -.24, 3.22), V3(0, -.34, 3.52), V3(0, -.62, 3.70)]
+HD = V3(0, -.80, 3.72)
+m.bone('root', (0, 0, 0), (0, 0, .3))
+m.bone('hips', HIP, HIP + (0, -.1, .35), 'root')
+m.bone('chest', HIP + (0, -.1, .35), NB, 'hips')
+neck = m.chain('neck', NK, 'chest')
+m.bone('head', NK[-1], HD + (0, -.6, 0), neck[-1])
+m.bone('jaw', HD + (0, -.06, -.13), HD + (0, -.66, -.22), 'head')
+TL = [HIP + (0, .22, -.02), V3(0, 1.02, 1.36), V3(0, 1.52, 1.02), V3(0, 2.05, .80), V3(0, 2.58, .84), V3(0, 3.02, 1.12), V3(0, 3.28, 1.56)]
 tail = m.chain('tail', TL, 'hips')
-WR = np.array((1.16, Y0 + .10, 2.52))
-m.bone('wing1.L', WR, WR + (.72, .16, .72), 'cup')
-m.bone('wing2.L', WR + (.72, .16, .72), WR + (1.66, .36, .86), 'wing1.L')
-LEG = {'l': [(.42, Y0, 1.14), (.60, -.16, .70), (.58, .06, .26)]}
-quad(m, LEG)
-m.mirror_bones()
-m.bone('fx_ward', (0, -2.1, 2.0), (0, -2.1, 2.6), 'root')
-m.bone('fx_burst', (0, -4.4, 1.1), (0, -4.4, 1.6), 'root')
-m.bone('fx_ring', (0, -4.4, .06), (0, -4.4, .5), 'root')
+m.limb('leg', [(.40, .30, 1.60), (.66, -.22, 1.14), (.62, .34, .56), (.62, -.10, .08)], 'hips', (0, -1, .1))
+m.limb('arm', [(.70, -.22, 2.60), (1.08, .16, 2.12), (1.02, -.46, 1.84), (1.02, -.76, 1.70)], 'chest', (.5, 1, -.2), foot=False)
+WR, WA, WT = V3(.36, .26, 2.86), V3(1.22, .74, 4.02), V3(3.05, 1.10, 3.72)
+m.bone('wing1.L', WR, WA, 'chest')
+m.bone('wing2.L', WA, V3(2.1, .95, 3.6), 'wing1.L')
+m.bone('wing3.L', V3(2.1, .95, 3.6), WT, 'wing2.L')
+for n in ('wing1', 'wing2', 'wing3'):
+    h, t, p = m.bones[n + '.L']
+    m.bone(n + '.R', h * (-1, 1, 1), t * (-1, 1, 1), forge_flip(p))
+
+# ---------------------------------------------------------------- the beast under the armour
+P_ = []
+P_.append(tube([HIP + (0, .16, -.06), HIP + (0, -.02, .22), CH + (0, .02, -.14), CH + (0, .02, .14), NB + (0, .02, -.02)], [(.33, .30), (.31, .27), (.50, .36), (.56, .36), (.30, .27)], 24, 6))
+P_.append(tube([NB + (0, .06, -.12), *NK[1:3], NK[3] + (0, -.06, 0), HD + (0, .02, 0)], [.30, .225, .19, .18, .17], 18, 6))
+P_.append(tube([HIP + (0, .02, .02), *TL], [.30, .27, .22, .17, .13, .10, .075, .05], 18, 6))
+for q in (1, -1):
+    f = V3(q, 1, 1)
+    P_.append(tube([V3(.24, .32, 1.72) * f, V3(.50, .08, 1.42) * f, V3(.66, -.20, 1.13) * f], [(.27, .37), (.27, .35), (.19, .20)], 18, 6, up=(0, -1, 0)))
+    P_.append(tube([V3(.66, -.20, 1.16) * f, V3(.66, .06, .90) * f, V3(.62, .34, .58) * f], [.20, .19, .115], 16, 6))
+    P_.append(tube([V3(.62, .36, .60) * f, V3(.62, .22, .34) * f, V3(.62, .06, .15) * f], [.12, .115, .15], 16, 5))
+    P_.append(tube([V3(.40, -.10, 2.60) * f, V3(.74, -.18, 2.62) * f, V3(.94, .0, 2.36) * f, V3(1.08, .14, 2.12) * f], [.27, .25, .17, .13], 16, 6))
+    P_.append(tube([V3(1.08, .15, 2.13) * f, V3(1.06, -.14, 2.00) * f, V3(1.02, -.44, 1.85) * f], [.13, .155, .095], 16, 6))
+    P_.append(ball((.15, .17, .10), 14, 10).move(*(V3(.62, .02, .11) * f)))
+    P_.append(ball((.13, .15, .10), 14, 10).move(*(V3(1.02, -.54, 1.80) * f)))
+g = m.melt(P_, voxel=.036, smooth=7, tris=11500)
 
 
-def gold(t, by=None):
-    tone(t, GOLDD, GOLD, GOLDL, '#5a1c10', by)
+def hide_(t):
+    """Midnight leather, sewn along the flanks, with orange belly straps from throat to tail."""
+    x, y, z = t.wx, t.wy, t.wz
+    up = t.n[:, 2]
+    t.paint(t.ramp(up * .7 + (z - 1.6) * .22, [(-.9, '#0d1226'), (0, '#1d2747'), (.6, '#33426e'), (1.1, '#5a6d9c')]))
+    n = t.noise(.10, 4, 2)
+    t.shade(.22, smoothstep(n, .1, .9), '#0a0e1c').light(.07, smoothstep(-n, .2, .9), '#a9bce8').raise_(.006, n)
+    fr = np.where(y > .75, smoothstep(-up, .15, .5), smoothstep(-t.n[:, 1], .30, .62)) * (np.abs(x) < .26) * ((z > 1.5) | (y > .4))
+    s_ = np.where(y > .4, y * .95 + z * .3, z - y * .3)
+    k = (s_ / .16) % 1
+    t.paint(t.ramp(k, [(0, '#8a3208'), (.3, '#e06a18'), (1, '#ffb869')]), fr).raise_(.018, fr * k).shade(.5, fr * smoothstep(k, .16, 0), '#3a1020')
+    d = np.abs(x) - .30
+    seam(t, d + .04 * np.sin(z * 4), z + y, on=(z > 1.8) * (np.abs(t.n[:, 1]) > .4) * (y > 0), thread=PEACH, shadow='#0a0e1c')
+    t.shade(.55, t.hollow, '#0a0a20')
 
 
-def metal_(g, fn):
-    return g.paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(fn)
+NAMES = ['hips', 'chest', *neck, 'head', *tail] + [f'{a}{i}.{k}' for a in ('leg', 'arm') for i in (1, 2, 3) for k in 'LR']
+m.body(g.paint('#ffffff').use('skin').surface('smooth').tile('hide', plain=True).brush(hide_), NAMES)
+
+# ---------------------------------------------------------------- the cup: breast, belly stem, collar rim, and the handles as shoulders
+SUN = lambda t, x, z, r: t.soft(r - np.hypot(x, z), .004)
 
 
-# ---- the cup
-prof = [(0, .92), (.30, .93), (.46, 1.02), (.50, 1.16), (.44, 1.30), (.33, 1.42), (.30, 1.50), (.36, 1.58), (.33, 1.66), (.46, 1.76), (.70, 1.92), (.86, 2.12), (.93, 2.34), (.95, 2.50),
-        (1.02, 2.58), (1.03, 2.63), (.98, 2.65), (.90, 2.60), (.84, 2.46), (.55, 2.34), (0, 2.30)]
-cup = lathe(spline(prof, 2), 56)
-cup.p0 = cup.v.copy()
+def cup(t, u, v, e):
+    """Engraved: a frieze of laurel under the rim, gadroons rising from the stem."""
+    a = u * 9
+    gad = np.abs((a % 1) - .5) * 2
+    low = smoothstep(v, .52, .40)
+    t.shade(.42, low * smoothstep(gad, .72, 1), '#5a1c10').light(.22, low * smoothstep(gad, .45, 0), '#fff0c0').raise_(.014, low * (1 - gad ** 2))
+    for b in (.56, .86):
+        k = t.band(v, b, .028, .004)
+        t.paint('#8a4210', k).raise_(-.010, k)
+    k = t.soft(.012 - np.abs(np.abs(v - .71) - .055 - .0 * u), .003) * (np.abs(u) < .95)
+    t.paint('#fff0c0', k).raise_(.006, k)
+    d = np.abs(((u * 6) % 1) - .5) * .42 + np.abs(v - .71)                       # one row of lozenges between two bright lines
+    t.paint(ORANGE, t.soft(.040 - d, .004) * (np.abs(u) > .16)).shade(.5, t.soft(.052 - d, .004) * (1 - t.soft(.040 - d, .004)) * (np.abs(u) > .16), '#5a1c10')
 
 
-def trophy(t):
-    x, y, z = t.x, t.y, t.z
-    r, a = np.hypot(x, y), np.arctan2(x, -y)
-    gold(t, t.n[:, 2] * .55 + (z - 1.75) * .55)
-    # gadroons rise from the stem; a lacquer band in team orange carries sign and number
-    k = .5 + .5 * np.cos(a * 16)
-    g = t.soft(z - 1.70, .02) * t.soft(1.70 + .30 * k ** .5 + .02 - z, .008)
-    t.shade(.40, g * smoothstep(k, .45, .0), GOLDD).light(.25, g * smoothstep(k, .7, 1), '#fff0c0').raise_(.012, g * k)
-    out = t.soft(r - .80 + (z < 2.2) * .5, .01)
-    b = t.band(z, 2.25, .36, .005) * out * t.soft(.97 - r, .01)
-    t.paint(t.ramp(z, [(2.05, RUST), (2.25, ORANGE), (2.45, PEACH)]), b)
-    for q in (2.06, 2.44):
-        t.paint(CHALK, t.band(z, q, .030, .004) * out).paint(INK, t.band(z, q + (.026 if q > 2.2 else -.026), .018, .003) * out)
-    inn = t.soft(.93 - r, .01) * t.soft(z - 2.27, .01) * smoothstep(t.n[:, 2], -.2, .3)
-    t.paint(t.ramp(r, [(0, '#070a14'), (.9, STEEL)]), inn).paint(ORANGE, inn * t.band(r, .70, .05, .005)).paint(CHALK, inn * t.band(r, .655, .018, .004))
-    t.shade(.5, t.hollow, '#5a1c10')
-    on = (x, y, z)
-    # the ribbon of a medal and the sign as the medal itself
-    for s in (1, -1):
-        for w, c in ((.10, INK), (.074, CHALK), (.030, ORANGE)):
-            t.paint(c, t.line([(s * .34, 2.62), (s * .02, 2.24)], w, 'front', on=on, res=1) * out * (y < 0))
-    kickoff(t, (0, 2.16), .24, 'front', on=on)
-    number(t, '9', (0, 2.25), .33, 'back', on=(-x, y, z))
+m.wrap(HIP + (0, -.14, .20), NB + (0, .0, .02), (0, -1, .15), lambda v: 58 + 42 * smoothstep(v, .30, .75), forged(GOLD3, GOLD3, .035, pat=cup, light='#fff3c8'), lift=.035, bulge=.05, flare=(.0, .10), thick=.045, n=(20, 32), tip=(.12, 0))
+# the rim of the cup stands up as a collar behind the neck
+rim = V3(0, .03, 2.86)
+co = lathe([(.36, -.16), (.42, -.04), (.50, .12), (.60, .30), (.635, .35), (.62, .375), (.585, .35), (.47, .14), (.38, -.02), (.33, -.14)], 44, 2, 180)
+co.warp(lambda v: np.stack([v[:, 0] * 1.05, v[:, 1] * .80, v[:, 2] + .30 * np.clip(v[:, 1] / .6, -.62, 1) - .05], 1))
+co.p0 = co.v.copy()
 
 
-m.add(metal_(cup.move(0, Y0, 0), trophy), bones=['hips', 'cup'], power=5)
-hn = tube([(.80, 0, 1.96), (1.12, 0, 1.92), (1.36, 0, 2.14), (1.36, 0, 2.44), (1.16, 0, 2.60), (.94, 0, 2.54)], [.050, .066, .078, .080, .070, .05], 14, 5).move(0, Y0, 0)
-m.add(metal_(hn, lambda t: gold(t)), 'cup', mirror=True)
+def collar(t):
+    gold_ = t.ramp(t.n[:, 2] * .7 + t.z * .6, [(-.8, GOLD3[0]), (.1, GOLD3[1]), (.8, GOLD3[2])])
+    t.paint(gold_)
+    r = np.hypot(t.x / 1.05, t.y / .80)
+    inn = (t.x * t.n[:, 0] + t.y * t.n[:, 1] < 0) * 1.
+    t.paint(t.ramp(t.z, [(-.2, '#2a0c14'), (.25, '#8a2a0c'), (.55, '#d8561a')]), inn).shade(.5, t.hollow, '#5a1c10')
+    a = np.arctan2(t.x, t.y)
+    k = np.abs((a * 14 / np.pi) % 1 - .5)
+    t.shade(.4, (1 - inn) * t.soft(k - .42, .03) * (t.z < .5), '#5a1c10')
 
-# ---- wings: a pole with five pennants, each a triangle of cloth
-N_ = 5
-rib = spline([WR, WR + (.30, .06, .52), WR + (.78, .17, .92), WR + (1.36, .29, 1.02), WR + (1.92, .44, .74)], 10)
-way = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(rib, axis=0), axis=1))])
-at = lambda s: np.array([np.interp(s * way[-1], way, rib[:, i]) for i in range(3)])
-cols, own = [], []
-n_ = N_ * 8
-for i in range(n_ + 1):
-    s = i / n_
-    f = (s * N_) % 1 if i < n_ else 1.
-    tri = 1 - abs(f - .5) * 2                                                 # 0 between two pennants, 1 at a point
-    a = at(s)
-    length = (1.30 - .34 * s) * (.46 + .54 * tri)
-    d = np.array((.16 - .50 * s, 1.05, -.72))
-    d /= np.linalg.norm(d)
-    cols.append([a + d * length * u + np.array((0, .07 * math.sin(u * 3 + s * 9) * u, 0)) for u in np.linspace(0, 1, 8)])
-    own.append([(s * N_, u * length, length) for u in np.linspace(0, 1, 8)])
-wg = Geo(np.array(cols).reshape(-1, 3), [(i * 8 + j, i * 8 + j + 1, (i + 1) * 8 + j + 1, (i + 1) * 8 + j) for i in range(n_) for j in range(7)], sharp=180)
+
+m.ride(co.move(*rim).paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(collar), at=NB + (0, .1, -.05))
+gold_ = lambda t: (t.paint(t.ramp(t.n[:, 2], [(-.9, GOLD3[0]), (0, GOLD3[1]), (.9, GOLD3[2])])).shade(.5, t.hollow, '#5a1c10'), None)[1]
+# the handles: two great golden arcs that rise from the ribs over the shoulder and end in a point behind it
+HN = [V3(.50, -.20, 2.24), V3(.92, -.34, 2.36), V3(1.22, -.30, 2.72), V3(1.22, -.06, 3.10), V3(1.06, .24, 3.40), V3(.98, .52, 3.72)]
+hn = tube(HN, [(.055, .055), (.085, .13), (.10, .19), (.095, .17), (.07, .11), (.008, .010)], 14, 5, up=(0, -1, 0), sharp=180)
+
+
+def handle(t):
+    gold_(t)
+    k = t.z / 2.2
+    t.light(.25, np.exp(-((t.n[:, 2] - .55) / .2) ** 2), '#fff3c8')
+    c = np.arctan2(t.y, t.x)
+    g_ = np.exp(-((np.abs(np.sin(c)) - .0) / .16) ** 2) * (np.abs(k - .45) < .33)
+    t.shade(.5, g_, '#5a1c10').raise_(-.010, g_)
+
+
+for g in (hn, hn.mirrored()):
+    m.ride(g.paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(handle), at=V3(.52 * np.sign(g.v[:, 0].mean()), -.16, 2.56))
+
+# the heart: a round light in a ring, with the seam of a ball across it
+C0 = V3(0, -.60, 2.50)
+h = m.tree.ray_cast(Vector((0, -2, 2.50)), Vector((0, 1, 0)))
+C0 = V3(*h[0]) + (0, -.115, 0)
+
+
+def heart(t):
+    r = np.hypot(t.x, t.z)
+    t.paint(t.ramp(r, [(0, '#fff6cf'), (.09, '#ffb23a'), (.155, '#e2480c')]))
+    for d in (np.abs(t.x), np.abs(np.hypot(np.abs(t.x) - .17, t.z) - .12)):
+        t.paint('#7a1c04', t.soft(.008 - d, .003))
+
+
+g = ball((.150, .080, .150), 26, 14)
+g.p0 = g.v.copy()
+m.ride(g.move(*C0).paint('#ffb23a').use('glow:#ff9a2a').brush(heart), at=C0)
+m.ride(ring(.165, .034, 44, 12).rot(90, 0, 0).move(*(C0 + (0, -.01, 0))).paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(lambda t: gold_(t)), at=C0)
+
+# ---------------------------------------------------------------- plates of the champion: orange lacquer with a golden edge
+OR = forged(ORANGE3, GOLD3, .030, shadow='#5a1420')
+
+
+def chevron(t, u, v, e):
+    d = np.abs(v - .52 - .20 * np.abs(u))
+    t.paint(CHALK, t.soft(.045 - d, .004)).paint(INK, t.soft(.030 - np.abs(v - .69 - .20 * np.abs(u)), .004))
+
+
+ORC = forged(ORANGE3, GOLD3, .032, pat=chevron, shadow='#5a1420')
+for q in (1, -1):
+    f = V3(q, 1, 1)
+    m.wrap(V3(.44, .22, 1.70) * f, V3(.68, -.16, 1.16) * f, V3(.75 * q, -.8, .5), 74, ORC, lift=.03, bulge=.05, tip=(0, .16), flare=(.05, .02), thick=.035, n=(9, 14), mat='bone', tile_='lacquer')     # thigh
+    m.wrap(V3(.66, -.10, 1.16) * f, V3(.62, .30, .60) * f, V3(.10 * q, -1, .1), 78, OR, lift=.03, bulge=.03, tip=(.18, .06), flare=(.05, 0), thick=.032, n=(9, 13), mat='bone', tile_='lacquer')        # shin
+    m.wrap(V3(1.08, .10, 2.16) * f, V3(1.02, -.40, 1.88) * f, V3(.55 * q, .2, 1), 88, OR, lift=.03, bulge=.03, tip=(.20, .02), flare=(.06, .02), thick=.030, n=(9, 13), mat='bone', tile_='lacquer')   # forearm
+    m.wrap(V3(.60, -.16, 2.68) * f, V3(1.00, .02, 2.24) * f, V3(.5 * q, -.1, 1), 96, ORC, lift=.055, bulge=.05, tip=(.04, .14), flare=(.02, .06), thick=.040, n=(11, 15), mat='bone', tile_='lacquer')    # shoulder
+
+
+# ---------------------------------------------------------------- claws, one part a hand and a foot
+def claws(root, ways, size, w=.5, drop=(0, 0, -.35)):
+    out = []
+    for d, o in ways:
+        p = V3(*root) + o
+        d = unit(d)
+        out.append(tube([p - d * size * .1, p + d * size * .40 + V3(0, 0, size * .16), p + d * size * .80 + V3(0, 0, size * .08), p + d * size + V3(*drop) * size * .55], [size * w * .42, size * w * .40, size * w * .20, size * .02], 10, 4))
+    return out
+
+
+for q in (1, -1):
+    f, k = V3(q, 1, 1), 'L' if q > 0 else 'R'
+    toe = claws(V3(.62, -.06, .10) * f, [(V3(.42 * q, -1, 0), V3(.09 * q, 0, 0)), (V3(.02 * q, -1, 0), V3(0, -.05, 0)), (V3(-.36 * q, -1, 0), V3(-.09 * q, 0, 0)), (V3(.05 * q, 1, .05), V3(0, .16, -.01))], .34, .58)
+    m.add(join(toe).paint('#ffffff').use('bone').surface('smooth').tile('bone', plain=True).brush(lambda t: t.paint(t.ramp(t.z, [(0, '#33426e'), (.12, '#dcbf98'), (.34, '#fffaf0')])).shade(.4, t.hollow, INK)), f'leg3.{k}')
+    W0 = V3(1.02, -.60, 1.78) * f
+    fg = claws(W0, [(V3(.36 * q, -1, -.10), V3(.08 * q, 0, .02)), (V3(.05 * q, -1, -.02), V3(.01 * q, -.03, .04)), (V3(-.30 * q, -1, -.10), V3(-.07 * q, 0, .02)), (V3(-.75 * q, -.5, -.45), V3(-.09 * q, .06, -.04))], .40, .50, (0, .10, -.75))
+    m.add(join(fg).paint('#ffffff').use('bone').surface('smooth').tile('bone', plain=True).brush(lambda t: t.paint(t.ramp(t.z, [(0, '#33426e'), (.14, '#dcbf98'), (.38, '#fffaf0')])).shade(.4, t.hollow, INK)), f'arm3.{k}')
+
+# ---------------------------------------------------------------- the head: a long wedge under a golden helm, horns swept back
+at = lambda x, y, z: HD + V3(x, y, z)
+sk = [tube([at(0, .16, .02), at(0, -.10, .06), at(0, -.34, .02), at(0, -.62, -.05), at(0, -.84, -.09)], [(.17, .17), (.205, .165), (.165, .125), (.115, .085), (.085, .062)], 20, 7)]
+for q in (1, -1):
+    sk.append(tube([at(q * .06, -.44, .09), at(q * .15, -.26, .155), at(q * .20, -.04, .16), at(q * .19, .14, .12)], [.035, .062, .066, .05], 10, 5))              # brow
+    sk.append(tube([at(q * .13, -.20, -.07), at(q * .20, .0, -.08), at(q * .20, .16, -.03)], [(.05, .06), (.075, .09), (.04, .05)], 10, 4))                        # cheek
+    sk.append(ball((.030, .045, .028), 10, 8).move(*at(q * .055, -.84, -.050)))
+skull = m_sk = fuse(sk, voxel=.021, smooth=4, tris=4200)
+
+
+def face(t):
+    x, y, z = np.abs(t.wx), t.wy - HD[1], t.wz - HD[2]
+    t.paint(t.ramp(t.n[:, 2] * .8 + z * 1.2, [(-.9, '#0d1226'), (0, '#1d2747'), (.7, '#3a4a78'), (1.1, '#6478a8')]))
+    # the helm: gold from the crown to a point on the nose, orange at the cheeks
+    gl = t.soft(np.minimum(.055 + .13 * smoothstep(y, -.70, -.05) - x, y + .74) , .004) * (t.n[:, 2] > .15)
+    ck = t.soft(np.minimum.reduce([.02 - z - .22 * (y + .1), y + .42, z + .16]), .005) * (np.abs(t.n[:, 0]) > .45)
+    t.paint(t.ramp(t.n[:, 2], [(-.8, ORANGE3[0]), (.0, ORANGE3[1]), (.8, ORANGE3[2])]), ck).raise_(.010, ck)
+    t.paint(t.ramp(t.n[:, 2], [(-.2, GOLD3[0]), (.5, GOLD3[1]), (1, GOLD3[2])]), gl).raise_(.012, gl)
+    t.shade(.5, np.exp(-(x / .012) ** 2) * gl * (y < .1), '#5a1c10')
+    t.paint('#080b16', 1 - smoothstep(np.hypot((x - .060) / .022, (y + .885) / .030), .7, 1.1))
+    so = np.hypot((y + .235) / .15, (z - .062 + .16 * (y + .235)) / .055)
+    t.paint('#080b16', (1 - smoothstep(so, .8, 1.15)) * (t.n[:, 2] < .75))
+    t.shade(.6, t.hollow, '#0a0a20')
+
+
+m.add(skull.paint('#ffffff').use('skin').surface('smooth').tile('hide', plain=True).brush(face), 'head')
+jw = fuse([tube([at(0, .06, -.17), at(0, -.22, -.19), at(0, -.52, -.17), at(0, -.76, -.155)], [(.155, .06), (.135, .055), (.095, .042), (.062, .034)], 16, 6)], voxel=.02, smooth=3, tris=1300)
+
+
+def jaw(t):
+    t.paint(t.ramp(t.n[:, 2], [(-.9, '#a23a08'), (-.2, '#f47b20'), (.3, '#1d2747')]))
+    t.paint('#3a0a14', t.soft(t.n[:, 2] - .62, .06)).shade(.5, t.hollow, '#0a0a20')
+
+
+m.add(jw.paint('#ffffff').use('skin').surface('smooth').tile('hide', plain=True).brush(jaw), 'jaw')
+m.add(tube([at(0, -.05, -.150), at(0, -.34, -.145), at(0, -.60, -.140)], [(.07, .02), (.065, .022), (.03, .012)], 10, 4).paint('#7a1c1c').use('skin').surface('smooth').tile('hide', plain=True), 'jaw')
+UP, DN = [], []
+for i, y in enumerate((-.82, -.72, -.62, -.52, -.42, -.32)):
+    w_ = np.interp(y, (-.84, -.62, -.34), (.045, .092, .130))
+    for q in (1, -1):
+        UP.append((at(q * w_, y, -.125 + .035 * smoothstep(y, -.7, -.3)), V3(q * .10, 0, -1), (.115, .085, .075, .070, .060, .050)[i]))
+        DN.append((at(q * w_ * .86, y + .05, -.150), V3(q * .08, 0, 1), (.085, .070, .065, .060, .050, .045)[i]))
+m.add(fang_row(*zip(*UP)), 'head')
+m.add(fang_row(*zip(*DN)), 'jaw')
+m.slit('head', at(.182, -.235, .062), (.80, -.60, .10), .068, slant=24)
+bands = lambda n_: (lambda t: t.paint(t.ramp(t.z / n_, [(0, '#8a5a3c'), (.2, '#dcbf98'), (.6, CHALK), (1, '#ffffff')])).paint(ORANGE, t.band(t.z / n_, .16, .07, .008)).paint(INK, t.band(t.z / n_, .24, .035, .008)).shade(.4, t.hollow, DUSK))
+m.horn([at(.13, .06, .14), at(.24, .34, .32), at(.36, .72, .42), at(.44, 1.12, .66)], [.078, .070, .045, .004], 'head', bands(1.22))
+m.horn([at(.19, .10, -.02), at(.34, .28, .02), at(.44, .54, .06), at(.50, .78, .20)], [.052, .046, .030, .004], 'head', bands(.84))
+m.horn([at(0, -.02, .19), at(0, .10, .34), at(0, .34, .46), at(0, .60, .50)], [(.020, .075), (.020, .085), (.016, .06), (.004, .008)], 'head', lambda t: gold_(t), mirror=False, mat='metal', tile_='brushed')
+
+# ---------------------------------------------------------------- wings: golden poles, and between them the banners of the seasons
+RIBS = [[WA, V3(2.10, .96, 4.02), WT], [WA, V3(1.98, 1.06, 3.22), V3(2.86, 1.22, 2.30)], [WA, V3(1.62, 1.06, 2.82), V3(2.06, 1.26, 1.52)], [WA, V3(1.12, .92, 2.76), V3(1.16, 1.12, 1.42)], [WR + (0, .03, 0), V3(.50, .58, 2.46), V3(.56, .86, 1.72)]]
+CV = [spline(r, 10) for r in RIBS]
+way_ = [np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]) for c in CV]
+along = lambda i, u: np.array([np.interp(u * way_[i][-1], way_[i], CV[i][:, k]) for k in range(3)])
+rows, own = [], []
+NT, NU = 8, 9
+for i in range(4):
+    for a in range(NT + (i == 3)):
+        k = a / NT
+        cutp = 1 - .20 * math.sin(math.pi * k) ** .8 - .10 * (1 - abs(2 * abs(k - .5) - .5) * 2) * 0
+        row, ow = [], []
+        for u in np.linspace(0, 1, NU):
+            uu = u * cutp
+            p = along(i, uu) * (1 - k) + along(i + 1, uu) * k
+            p = p + V3(0, .16 * math.sin(math.pi * k) * uu + .05 * math.sin(k * 9 + uu * 5) * uu, 0)
+            row.append(p)
+            ow.append((i + k, u, 0))
+        rows.append(row)
+        own.append(ow)
+nr = len(rows)
+wg = Geo(np.array(rows).reshape(-1, 3), [(i * NU + j, i * NU + j + 1, (i + 1) * NU + j + 1, (i + 1) * NU + j) for i in range(nr - 1) for j in range(NU - 1)], sharp=180)
 wg.p0 = np.array(own, float).reshape(-1, 3)
-wg.solidify(.028)
+wg.solidify(.024)
+wg.sharp = 180
 
 
-def bunting(t):
-    k = np.minimum(np.floor(t.x), N_ - 1).astype(int)
-    f = np.abs(t.x - k - .5) * 2
-    u = np.clip(t.y / np.maximum(t.z, .05), 0, 1)
-    c = np.array([rgb(q) for q in (ORANGE, CHALK, INK, ORANGE, CHALK)], np.float32)[k]
-    t.paint(c)
-    t.light(.22, smoothstep(u, .5, 0) * (k != 2)).shade(.28, smoothstep(u, .4, 1), DUSK)
-    t.shade(.25, .5 + .5 * np.sin(t.x * 9 + t.y * 3), DUSK)
-    e = np.minimum(1 - f, 1.) * .21                                              # metres to the slit between two pennants
-    ln = np.array([rgb(q) for q in (CHALK, ORANGE, CHALK, INK, ORANGE)], np.float32)[k]
-    t.paint(ln, t.soft(.030 - e, .004)).paint(ln, t.soft(t.y - t.z + .045, .005)).paint(ln, t.band(t.y, .085, .03, .004))
-    t.paint(ln, t.band(t.y, .34, .07, .005))
+def banner(t):
+    i = np.clip(np.floor(t.x), 0, 3).astype(int)
+    k, u = t.x - i, np.clip(t.y, 0, 1)
+    wd = np.interp(u, (0, 1), (.10, 1.05))
+    c = np.abs(k - .5) * 2
+    A_ = (i % 2 == 0)[:, None]
+    base = np.where(A_, t.ramp(u, [(0, '#b3440a'), (.35, '#f47b20'), (1, '#ffa24a')]), t.ramp(u, [(0, '#0d1226'), (.4, '#202b4e'), (1, '#3a4a78')]))
+    t.paint(base.astype(np.float32))
+    ln = np.where(A_, rgb(CHALK), rgb('#f9a04a')).astype(np.float32)
+    ch = u - .10 * (1 - c)                                                     # chevrons that hang in the middle
+    t.paint(ln, t.soft(.030 - np.abs(ch - .60), .004)).paint(ln, t.soft(.012 - np.abs(ch - .665), .003))
+    t.paint(ln, t.soft(.022 - np.abs(c - .84) * .5 * wd, .004) * (u > .06))
+    t.paint(t.ramp(u, [(0, GOLD3[0]), (1, GOLD3[1])]), t.soft(u - .955, .006)).raise_(.006, t.soft(u - .955, .006))
+    # a crown of five points over a ball, once on each orange banner
+    X_, Z_ = (k - .5) * wd / .20, (.40 - u) * 1.7 / .20
+    crown = t.soft(np.minimum.reduce([1 - np.abs(X_) * (1.05 - .1 * Z_), Z_ + .45, .62 - Z_ - .55 * np.abs(((X_ * 1.25 + .5) % 1 - .5) * 2) * 1.15]) * .2, .004)
+    t.paint(CHALK, crown * (i % 2 == 0)).paint(ORANGE, crown * (i % 2 == 1))
+    t.shade(.34, smoothstep(np.cos(k * 2 * np.pi * 2 + .6), .2, 1) * smoothstep(u, .05, .5), '#3a1020').light(.10, smoothstep(-np.cos(k * 2 * np.pi * 2 + .6), .4, 1), '#fff0d8')
+    t.shade(.5, smoothstep(c, .90, 1), '#2a0c1c')
 
 
-m.add(cloth_(wg, bunting), bones=['wing1.L', 'wing2.L'], power=4, mirror=True)
-pl = tube([tuple(q) for q in rib[::5]] + [tuple(rib[-1])], [.066] + [.056] * (len(rib[::5]) - 2) + [.045, .038], 12, 3)
-m.add(metal_(pl, lambda t: gold(t)), bones=['wing1.L', 'wing2.L'], power=4, mirror=True)
-m.add(metal_(ball(.075, 12, 8).move(*rib[-1]), lambda t: gold(t)), 'wing2.L', mirror=True)
-
-# ---- neck and tail: every ball there is
-core = tube([(0, Y0, 2.32), *NK, tuple(HEAD)], [.24, .24, .21, .18, .16, .16, .16], 14, 4)
-m.add(cloth_(core, rubber()), bones=['cup', *neck], power=6)
-KINDS = (basket, soccer, volley, curve_ball, lambda r: curve_ball(r, ORANGE, CHALK, False))
-mid = lambda a, b, k=.5: np.array(a) * (1 - k) + np.array(b) * k
+WB = ['wing1.L', 'wing2.L', 'wing3.L']
 
 
-def string(r, kind, at_, turn, bone):
-    m.add(hide(_placed(r, turn, at_), kind(r)), bone)
+def wingskin(g):
+    """Near the arm the cloth goes with it, further out with the fold it hangs from."""
+    h2, h3 = m.bones['wing2.L'][0], m.bones['wing3.L'][0]
+    x = g.v[:, 0]
+    a = smoothstep(x, .55, 1.45)
+    b = smoothstep(x, 1.7, 2.6) * a
+    g.w = ('map', {'wing1.L': 1 - a, 'wing2.L': a - b, 'wing3.L': b}, 0)
+    m.add(g)
+    r = g.mirrored()
+    r.w = ('map', {'wing1.R': 1 - a, 'wing2.R': a - b, 'wing3.R': b}, 0)
+    m.add(r)
 
 
-def _placed(r, turn, at_):
-    g = ball(r, 26, 17)
-    g.p0 = g.v.copy()
-    return g.rot(*turn).move(*at_)
+wingskin(wg.paint('#ffffff').use('cloth').surface('smooth').tile('weave', plain=True).brush(banner))
+arm_ = tube([WR + (-.04, -.10, -.06), WR + (.42, .20, .62), WA], [.115, .095, .085], 14, 6)
+poles = [arm_, tube([WA + (-.10, -.05, -.02), *[along(0, u) for u in (.33, .66, .97)], along(0, 1) + unit(along(0, 1) - along(0, .9)) * .42], [.085, .062, .055, .060, .006], 14, 5)]
+for i, r in ((1, .040), (2, .036), (3, .032)):
+    e_ = along(i, 1) - along(i, .92)
+    poles.append(tube([along(i, 0), along(i, .4), along(i, .8), along(i, 1.0), along(i, 1) + unit(e_) * .20], [r * 1.3, r, r * .9, r * 1.2, .005], 10, 4))
+wingskin(join(poles).paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(lambda t: gold_(t)))
+spike = tube([WA + (-.10, -.06, -.10), WA + (-.02, -.12, .16), WA + (.02, -.05, .42), WA + (.10, .10, .72)], [.10, .11, .07, .006], 12, 5)
+wingskin(spike.paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(lambda t: gold_(t)))
 
+# the tail ends in the head of a standard; two rows of small plates lead there
+e_ = TL[-1]
+d_ = unit(TL[-1] - TL[-2])
+s_ = np.cross(d_, V3(1, 0, 0))
+sp = extrude([(-.05, -.10), (.05, -.10), (.06, .04), (.26, .16), (.14, .28), (0, .78), (-.14, .28), (-.26, .16), (-.06, .04)], .060, bevel=.022, res=1)
+sp.p0 = sp.v.copy()
+m.add(sp.aim(e_, d_, (1, 0, 0)).paint('#ffffff').use('metal').surface('smooth').tile('brushed', plain=True).brush(lambda t: (gold_(t), t.paint(ORANGE, t.soft(.05 - np.abs(t.x) - .12 * np.maximum(t.z - .2, 0), .004) * (t.z > .16)))), tail[-1])
+for i, (a, b) in enumerate(((.10, .30), (.34, .52), (.56, .72), (.76, .90))):
+    C_ = spline([HIP + (0, .10, .0), *TL], 10)
+    p, q = C_[int(a * (len(C_) - 1))], C_[int(b * (len(C_) - 1))]
+    m.wrap(p, q, (0, .25, 1), 78 - 6 * i, OR, lift=.025, bulge=.03, tip=(.02, .13), flare=(0, .05), thick=.028, n=(8, 10), mat='bone', tile_='lacquer')
 
-for i, (r, k, at_, tn) in enumerate(((.43, 0, mid(NK[0], NK[1], .30), (20, 0, 24)), (.37, 1, mid(NK[1], NK[2], .32), (34, 10, 0)), (.32, 2, mid(NK[2], NK[3], .40), (60, 20, 0)), (.28, 3, mid(NK[3], NK[4], .55), (70, 0, 20)))):
-    string(r, KINDS[k], at_, tn, neck[i])
-tcore = tube([(0, Y0, 1.12), *TL], [.20, .16, .13, .12, .10, .08, .06], 12, 4)
-m.add(cloth_(tcore, rubber()), bones=['hips', *tail], power=6)
-for i, (r, k) in enumerate(((.34, 2), (.29, 3), (.25, 1), (.215, 4), (.185, 0))):
-    string(r, KINDS[k], mid(TL[i], TL[i + 1], .45), (20 * i, 30, 40 * i), tail[i])
-# the torch on the end of the tail
-tdir = np.array(TL[-1]) - TL[-2]
-tdir /= np.linalg.norm(tdir)
-tc = lathe(spline([(0, -.10), (.05, -.08), (.062, .10), (.085, .26), (.15, .42), (.165, .46), (.13, .465), (0, .44)], 2), 24)
+# ---------------------------------------------------------------- light
+shock(m, 'fx_floor', (0, -3.6, .05), 1.3)
+for i, (r_, tl_) in enumerate(((1.35, -28), (1.15, -28), (.95, -28))):
+    cut(m, f'fx_c{i + 1}', (.10 - .1 * i, -3.0 - .12 * i, 1.75), r_, (15, 175), .19, tl_)
+m.bone('fx_breath', HD + (0, -.8, -.1), HD + (0, -.8, .3), 'root')
+for i in range(5):
+    k = i / 4
+    g = ball((.20 + .20 * k, .44, .20 + .20 * k), 14, 10).move(*(HD + (0, -1.0 - .62 * i, -.16 - .30 * i)))
+    m.add(g.paint(mix('#fff1b0', '#ff6a18', k), alpha=.60 - .28 * k).use('fx'), 'fx_breath')
+shock(m, 'fx_aura', (0, 0, .06), 2.0, ('#ffe9b0', '#f47b20'), .5)
+m.bone('fx_ward', (0, -1.7, 2.2), (0, -1.7, 2.7), 'root')
+rings(m, 'fx_ward', (0, -1.7, 2.2), ((1.5, .05, ORANGE), (1.28, .025, CHALK)))
+v = disc_ring(1.5, 1.5, 48, '#ffb869', '#ff8a2a', 0, 0)
+v.col[:, 3] = np.repeat([.34, .16, .05], len(v.v) // 3)
+m.add(v.rot(90, 0, 0).move(0, -1.7, 2.2), 'fx_ward', fx=True)
 
-
-def torch_(t):
-    gold(t)
-    t.paint(ORANGE, t.band(t.z, .19, .12, .005)).paint(CHALK, t.band(t.z, .265, .022, .003) + t.band(t.z, .115, .022, .003))
-
-
-m.add(metal_(tc.aim(TL[-1], tdir, (0, 1, 0)), torch_), tail[-1])
-
-
-def flame(h, w):
-    return join([tube([(0, 0, 0), (.02 * h, 0, h * .22), (-.04 * h, 0, h * .55), (.05 * h, 0, h)], [w * .55, w, w * .55, 0], 14, 5),
-                 tube([(w * .5, .02, h * .05), (w * .95, .02, h * .28), (w * .9, 0, h * .62)], [w * .3, w * .42, 0], 10, 4),
-                 tube([(-w * .5, -.02, h * .05), (-w * .9, -.02, h * .22), (-w * 1.05, 0, h * .50)], [w * .3, w * .38, 0], 10, 4)])
-
-
-fl = flame(.62, .135)
-fl.grad('#ff7a18', '#ffe9a0', 'z', .45, .05)
-m.add(fl.use('glow:#ff9a2a').aim(np.array(TL[-1]) + tdir * .42, tdir * .4 + (0, 0, .8), (0, 1, 0)), tail[-1])
-
-# ---- the head
-first = len(m.parts)
-
-
-def loaf(z0, z1, wide):
-    p = [(0, .34, 0), (0, .26, 0), (0, .10, 0), (0, -.14, 0), (0, -.40, 0), (0, -.60, 0), (0, -.70, 0)]
-    r = [.13, .23, .285, .275, .225, .19, .11]
-    g = tube(p, [(a * wide, a) for a in r], 26, 4)
-    k = 1 + .26 * np.exp(-((g.v[:, 1] + .02) / .17) ** 2)
-    g.v[:, 2] = np.where(g.v[:, 2] > 0, g.v[:, 2] * z1 / .27 * k, g.v[:, 2] * -z0 / .27)
-    g.p0 = g.v.copy()
-    return g
-
-
-def skull(t):
-    x, y, z = t.x, t.y, t.z
-    tone(t, by=t.n[:, 2] * .8 + .1)
-    t.paint(CHALK, t.soft(.090 - np.abs(x), .004) * t.soft(y + .30, .01) * t.soft(z - .1, .01)).paint(INK, t.soft(.055 - np.abs(x), .004) * t.soft(y + .29, .01) * t.soft(z - .1, .01))
-    s = t.soft(-y - .36 - .25 * z, .005)                                        # the snout dipped in gold
-    t.paint(t.ramp(t.n[:, 2], [(-1, GOLDD), (0, GOLD), (1, GOLDL)]), s).paint(CHALK, t.band(-y - .25 * z, .345, .024, .004))
-    t.paint(INK, t.shape([(-.31, .07), (-.30, .16), (-.12, .225), (.10, .20), (.14, .10), (-.08, .055)], 'side', on=(x, y, z)))
-    n = t.soft(.026 - np.hypot(y + .62, (z - .085) * 1.2), .005)
-    t.paint(INK, n).raise_(-.01, n)
-    t.paint(CHALK, t.band(z, .020, .028, .004) * t.soft(np.abs(t.n[:, 0]) - .2, .1))
-    t.paint('#4a1010', smoothstep(-t.n[:, 2], .6, .8)).shade(.4, t.hollow, DUSK)
-
-
-def chin(t):
-    tone(t, GOLDD, GOLD, GOLDL, '#5a1c10')
-    i = smoothstep(t.n[:, 2], .6, .8)
-    t.paint('#4a1010', i).paint('#e8562c', i * t.soft(.09 - np.abs(t.x), .02))
-
-
-hd = HEAD + (0, -.04, .02)
-sk = loaf(-.03, .27, 1.0).move(*hd)
-m.add(shell_(sk, skull), 'head')
-m.add(metal_(loaf(-.16, .03, .92).move(*(hd + (0, .01, -.075))), chin), 'jaw')
-fc = (.84, -.50, .10)
-ep, en = land(sk, hd + (.2, -.13, .135), fc)
-eyes(m, 'head', ep + en * .003, tuple(en * .9 + np.array(fc) * .1), .115, 16, socket=1.02)
-bw = tube([tuple(hd + q) for q in ((.12, -.36, .205), (.225, -.20, .262), (.275, .04, .275))], [.02, .042, .02], 10, 4)
-m.add(metal_(bw, lambda t: gold(t)), 'head', mirror=True)
-hr = tube([tuple(hd + q) for q in ((.15, .10, .22), (.24, .30, .36), (.32, .58, .42), (.36, .84, .60))], [.085, .078, .055, .008], 14, 5)
-
-
-def horn(t):
-    t.paint(t.ramp(t.z, [(0, '#c9b8a4'), (.35, CHALK), (.8, '#ffffff')]))
-    for z, w in ((.30, .08), (.43, .04)):
-        t.paint(ORANGE, t.band(t.z, z, w, .004))
-
-
-m.add(shell_(hr, horn), 'head', mirror=True)
-for y, x, h in ((-.58, .110, .15), (-.40, .165, .10)):
-    m.add(shell_(almond(h, h * .6).rot(180).move(*(hd + (x, y, -.01))), lambda t: t.paint(CHALK)), 'head', mirror=True)
-    m.add(shell_(almond(h * .7, h * .55).move(*(hd + (x * .92, y + .08, -.06))), lambda t: t.paint(CHALK)), 'jaw', mirror=True)
-for p in m.parts[first:]:
-    p.v = HEAD + (p.v - HEAD) * 1.32
-
-# ---- legs
-for k, p in LEG.items():
-    l = rope([np.add(p[0], (-.16, 0, .06)), p[0], p[1], p[2]], [.24, .335, .235, .185], 6, 0, 0)
-    m.add(cloth_(l, sock(.26, 1.35, CHALK, ORANGE, (.34, .50))), bones=[f'{k}1.L', f'{k}2.L'], power=8, mirror=True)
-    m.add(cleat(.26, 1.75).move(*p[2]), f'{k}3.L', mirror=True)
-
-# ---- moves
-FT = {'l': ((.62, -.22, .26), (-.58, .30, .26))}
-m.stance(plant(m, {'hips': dict(loc=(0, 0, -.05), rot=(3, 0, -8)), 'cup': (2, 0, 0), 'neck1': (-4, 0, 2), 'neck3': (4, 0, 4), 'head': (6, 0, 8), 'jaw': (12, 0, 0)}, FT, (.2, -1, 0), 14))
-pin(m, LEG)
-flap = lambda up, back=0: {**both('wing1', 0, -up, back), **both('wing2', 0, -up * .5, back * .5)}
-wag = [dict(bones=tail, axis='z', amp=8, cycles=1, lag=.11)]
-m.clip('idle', 96, {24: {'jaw': (-5, 0, 0), **flap(-5, 4)}, 48: {'hips': dict(loc=(0, 0, -.035)), 'neck2': (4, 0, -3), 'head': (-2, 0, -5), 'jaw': (2, 0, 0), **flap(5, -3)}, 72: {'jaw': (-5, 0, 0), **flap(-3, 4)}}, wave=wag, loop=True)
-draw = {'hips': dict(loc=(0, .24, -.12), rot=(-8, 0, 0)), 'cup': (-6, 0, 0), 'neck1': (-12, 0, 0), 'neck2': (-16, 0, 0), 'neck3': (-10, 0, 0), 'neck4': (8, 0, 0), 'head': (20, 0, -6), 'jaw': (-8, 0, 0), **flap(26, 22)}
-fire = {'hips': dict(loc=(0, -.42, -.10), rot=(8, 0, 0)), 'cup': (6, 0, 0), 'neck1': (10, 0, 0), 'neck2': (16, 0, 0), 'neck3': (14, 0, 0), 'neck4': (0, 0, 0), 'head': (-10, 0, -8), 'jaw': (26, 0, 0), **flap(-16, -34)}
-W_, o_ = fk(m, fire)['head']
-mouth = o_ + W_ @ (np.array((0, -.62, -.10)) * 1.32)
-AIM_ = np.array((0, -4.6, .75)) - mouth
-FAR = np.linalg.norm(AIM_)
-AIM_ /= FAR
-m.bone('fx_fire', mouth, mouth + (0, 0, .4), 'root')
-jets = []
-for w, s, c0, c1, al in ((.42, 1.0, '#ff6a10', '#ffb63a', .72), (.24, .84, '#ffb63a', '#fff0b8', .9)):
-    j = tube([(0, 0, z * FAR * s) for z in (0, .12, .35, .62, .85, 1.08)], [.03, w * .42, w * .78, w, w * .72, 0], 18, 5)
-    j.v[:, :2] *= (1 + .10 * np.sin(j.v[:, 2] * 5 + np.arctan2(j.v[:, 1], j.v[:, 0]) * 3))[:, None]
-    j.grad(c0, c1, 'z', 0 if s == 1 else FAR, FAR if s == 1 else 0)
-    j.col[:, 3] = al
-    m.add(j.aim(mouth, AIM_, (0, 0, 1)).use('fx'), 'fx_fire')
-burst(m, 'fx_burst', (0, -4.4, 1.1), 20, 1.35, .11, CONFETTI + ('#ffb63a',))
-rings(m, 'fx_ring', (0, -4.4, .06), ((1.10, .08, ORANGE), (1.50, .05, CHALK)), flat=True)
-net(m, 'fx_ward', (0, -2.1, 2.0), 3.6, 3.2, (11, 9))
-half_ = lambda p, f: {b: {q: tuple(x * f for x in w) for q, w in (v if isinstance(v, dict) else {'rot': v}).items()} for b, v in p.items()}
-sweep_ = {**fire, 'neck2': (16, 0, 5), 'head': (-10, 0, -2)}
-m.clip('attack', 84, {16: draw, 22: half_(draw, 1.06), 27: fire, 42: sweep_, 58: half_(fire, .3)},
-       fx=[dict(bone='fx_fire', start=25, peak=31, hold=41, end=48), dict(bone='fx_burst', start=30, peak=43, hold=44, end=55), dict(bone='fx_ring', start=30, peak=42, hold=43, end=51)], wave=wag, hit=31,
-       ik={'lL': {17: (0, 0, 0), 23: (0, -.28, .18), 27: (0, -.48, 0), 48: (0, -.48, 0), 55: (0, -.22, .14), 62: (0, 0, 0)}})
-shut = lambda y: {'hips': dict(loc=(0, y, -.18), rot=(6, 0, 0)), 'cup': (6, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-14, 0, 0), 'neck3': (10, 0, 0), 'neck4': (20, 0, 0), 'head': (14, 0, -4), 'jaw': (-12, 0, 0), **both('wing1', 0, 24, -66), **both('wing2', 0, 6, -34)}
-m.clip('defend', 64, {10: shut(0), 24: shut(.14), 46: shut(.02)}, fx=[dict(bone='fx_ward', start=5, peak=12, hold=46, end=55)], wave=wag, guard=(9, 48))
-cup_ = {'hips': dict(loc=(0, 0, -.40), rot=(0, 0, 6)), 'neck1': dict(rot=(4, 0, 0), loc=(0, .04, -.30)), 'neck2': dict(rot=(34, 0, 0), loc=(0, 0, -.12)), 'neck3': (30, 0, 0), 'neck4': (10, 0, 0), 'head': (-6, 0, -6), 'jaw': (-12, 0, 0), 'tail1': (0, 0, 40), 'tail2': (0, 0, 30), 'tail3': (0, 0, 24),
-        **both('wing1', 0, 66, 40), **both('wing2', 0, 20, 30)}
-hail = lambda k: {'hips': dict(loc=(0, .04, .05), rot=(-5, 0, 0)), 'cup': (-5, 0, 0), 'neck2': (-8, 0, 0), 'neck4': (-8, 0, 0), 'head': (-16 + k, 0, -4), 'jaw': (18 - k, 0, 0), **flap(20 - k, -10)}
-m.clip('summon', 66, {0: cup_, 15: cup_, 32: hail(0), 39: hail(6), 46: hail(0), 52: hail(4)}, wave=wag)
+m.soft = [dict(bones=tail, w=.34, z=.30, gain=1.0, amp=4, axis=(0, 0, 1), cycles=1, lag=.5, most=34),
+          dict(bones=['wing3.L'], w=.5, z=.35, gain=.8, amp=1.5, axis=(0, 1, 0), most=20), dict(bones=['wing3.R'], w=.5, z=.35, gain=.8, amp=1.5, axis=(0, -1, 0), most=20)]
+m.ready({'hips': dict(rot=(4, 0, 9)), 'chest': (4, 0, -7), 'neck2': (0, 0, -4), 'head': (12, 0, -14), 'jaw': (20, 0, 0), 'wing1.L': (0, -4, 6), 'wing1.R': (0, 8, -2)},
+        {'legL': (.10, -.42, 0), 'legR': (-.10, .20, 0), 'armL': dict(c=(.06, -.24, .20), r=(-8, 0, -10)), 'armR': dict(c=(.02, -.02, -.10), r=(6, 0, 12))})
+fold = lambda a, b=0: {**both('wing1', 0, a, b), **both('wing2', 0, a * .7, b * .6)}
+m.play('idle', 96, {24: {'hips': dict(loc=(0, 0, -.03)), 'chest': (-2, 0, 1), 'neck1': (2, 0, 0), 'head': (-2, 0, 5), 'jaw': (-3, 0, 0), **fold(-3)}, 48: {'hips': dict(loc=(.03, 0, 0)), 'chest': (0, 0, 2), 'head': (0, 0, 9), **fold(2)},
+                    72: {'hips': dict(loc=(.01, 0, -.03)), 'chest': (-2, 0, 0), 'neck1': (2, 0, 0), 'head': (-2, 0, 2), 'jaw': (-3, 0, 0), **fold(-2)}},
+       {'armL': {48: dict(c=(0, -.04, .03))}, 'armR': {48: dict(c=(0, .02, .03))}}, loop=True)
+AT = {10: {'hips': dict(loc=(0, .30, -.22), rot=(-10, 0, -10)), 'chest': (-14, 0, -16), 'neck1': (-8, 0, 0), 'head': (4, 0, 12), 'jaw': (-14, 0, 0), **fold(-22, 14)},
+      17: {'hips': dict(loc=(0, -.45, .42), rot=(4, 0, 0)), 'chest': (-6, 0, -12), 'neck1': (0, 0, 0), 'head': (0, 0, 6), 'jaw': (0, 0, 0), **fold(24, 0)},
+      23: {'hips': dict(loc=(0, -1.35, .20), rot=(14, 0, 14)), 'chest': (16, 0, 24), 'neck1': (6, 0, 0), 'head': (-8, 0, -14), 'jaw': (20, 0, 0), **fold(-8, 10)},
+      28: {'hips': dict(loc=(0, -1.70, -.26), rot=(16, 0, 16)), 'chest': (18, 0, 26), 'neck1': (4, 0, 0), 'head': (-14, 0, -18), 'jaw': (26, 0, 0), **fold(-16, 12)},
+      38: {'hips': dict(loc=(0, -1.66, -.20), rot=(10, 0, 10)), 'chest': (10, 0, 16), 'neck1': (0, 0, 0), 'head': (-10, 0, -10), 'jaw': (18, 0, 0), **fold(-8, 6)},
+      50: {'hips': dict(loc=(0, -.70, .20), rot=(-2, 0, 0)), 'chest': (0, 0, 4), 'neck1': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (0, 0, 0), **fold(18, 0)},
+      60: {'hips': dict(loc=(0, .04, -.12), rot=(-2, 0, 0)), 'chest': (0, 0, 0), **fold(-6)}}
+step = lambda o: {12 + o: dict(g=(0, 0, 0), w=1), 18 + o: dict(w=0, c=(0, -.10, .16), r=(22, 0, 0)), 24 + o: dict(g=(0, -1.66, 0)), 26 + o: dict(w=1, g=(0, -1.66, 0), c=(0, 0, 0), r=(0, 0, 0)), 42 + o: dict(w=1, g=(0, -1.66, 0)), 50 + o: dict(w=0, c=(0, .04, .12), g=(0, -.8, 0)), 56 + o: dict(g=(0, 0, 0)), 58 + o: dict(w=1, g=(0, 0, 0), c=(0, 0, 0))}
+m.play('attack', 72, AT, {'legL': step(0), 'legR': step(3),
+       'armR': {10: dict(c=(-.10, .34, .86), r=(-70, 0, 30)), 17: dict(c=(-.10, .10, 1.10), r=(-90, 0, 20)), 23: dict(c=(.40, -.78, .20), r=(0, 0, -10)), 27: dict(c=(1.00, -.62, -.42), r=(30, 0, -30)), 38: dict(c=(.80, -.40, -.30), r=(20, 0, -20)), 52: dict(c=(0, 0, 0), r=(0, 0, 0))},
+       'armL': {10: dict(c=(.10, -.10, .20)), 23: dict(c=(.24, .30, .10), r=(0, 0, 20)), 38: dict(c=(.20, .20, .05)), 52: dict(c=(0, 0, 0))}},
+       merge(show('fx_c1', (21, .3), (25, 1), (31, 1.08), (34, (1.1, .02, 1.1))), show('fx_c2', (22, .3), (26, 1), (32, 1.08), (35, (1.1, .02, 1.1))), show('fx_c3', (23, .3), (27, 1), (33, 1.08), (36, (1.1, .02, 1.1))),
+             show('fx_floor', (27, .2), (36, 1.1), (42, (1.25, .02, 1.25)))), hit=25)
+m.play('defend', 66, {8: {'hips': dict(loc=(0, .12, -.20), rot=(4, 0, -4)), 'chest': (10, 0, 6), 'neck1': (10, 0, 0), 'neck2': (8, 0, 0), 'head': (4, 0, 8), 'jaw': (-18, 0, 0), **both('wing1', 0, 14, -52), **both('wing2', 0, 8, -46), **both('wing3', 0, 0, -30)},
+                      16: {'hips': dict(loc=(0, .20, -.24), rot=(2, 0, -4)), 'chest': (12, 0, 6), 'neck1': (12, 0, 0), 'neck2': (8, 0, 0), 'head': (4, 0, 8), 'jaw': (-18, 0, 0), **both('wing1', 0, 16, -58), **both('wing2', 0, 8, -50), **both('wing3', 0, 0, -34)},
+                      42: {'hips': dict(loc=(0, .12, -.20), rot=(3, 0, -4)), 'chest': (10, 0, 6), 'neck1': (10, 0, 0), 'neck2': (8, 0, 0), 'head': (4, 0, 8), 'jaw': (-18, 0, 0), **both('wing1', 0, 14, -54), **both('wing2', 0, 8, -46), **both('wing3', 0, 0, -30)},
+                      52: {'hips': dict(loc=(0, -.02, .04)), 'chest': (-6, 0, 0), 'neck1': (-4, 0, 0), 'head': (-4, 0, 0), 'jaw': (10, 0, 0), **fold(-12)}},
+       {'armL': {8: dict(c=(-.42, -.20, .46), r=(-50, 0, 40)), 42: dict(c=(-.42, -.20, .46), r=(-50, 0, 40))}, 'armR': {8: dict(c=(.42, -.36, .40), r=(-50, 0, -40)), 42: dict(c=(.42, -.36, .40), r=(-50, 0, -40))}},
+       show('fx_ward', (9, .2), (14, 1), (40, 1), (45, (1.05, 1.05, .02))), guard=(8, 42))
+m.play('summon', 66, {0: {'hips': dict(loc=(0, .10, -.62), rot=(16, 0, 0)), 'chest': (22, 0, 0), 'neck1': (18, 0, 0), 'neck2': (16, 0, 0), 'head': (14, 0, 12), 'jaw': (-20, 0, 0), **both('wing1', 0, 34, -40), **both('wing2', 0, 40, -30), **both('wing3', 0, 20, -20)},
+                      12: {'hips': dict(loc=(0, .10, -.66), rot=(17, 0, 0)), 'chest': (24, 0, 0), 'neck1': (18, 0, 0), 'neck2': (16, 0, 0), 'head': (14, 0, 12), 'jaw': (-20, 0, 0), **both('wing1', 0, 36, -42), **both('wing2', 0, 42, -30), **both('wing3', 0, 20, -20)},
+                      26: {'hips': dict(loc=(0, .06, .06), rot=(-6, 0, 0)), 'chest': (-14, 0, 0), 'neck1': (-14, 0, 0), 'neck2': (-6, 0, 0), 'head': (-10, 0, 8), 'jaw': (16, 0, 0), **both('wing1', 0, -20, 16), **both('wing2', 0, -14, 10), **both('wing3', 0, -8, 0)},
+                      42: {'hips': dict(loc=(0, .06, .02), rot=(-5, 0, 0)), 'chest': (-12, 0, 0), 'neck1': (-12, 0, 0), 'neck2': (-6, 0, 0), 'head': (-12, 0, 8), 'jaw': (20, 0, 0), **both('wing1', 0, -15, 12), **both('wing2', 0, -10, 8), **both('wing3', 0, -6, 0)},
+                      54: {'hips': dict(loc=(0, 0, -.06)), 'chest': (2, 0, 0), 'neck1': (2, 0, 0), 'neck2': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (0, 0, 0), **fold(2)}},
+       {'armL': {0: dict(c=(-.30, -.10, .20), r=(-20, 0, 30)), 12: dict(c=(-.30, -.10, .20), r=(-20, 0, 30)), 26: dict(c=(.36, .10, .16), r=(-20, 0, -30)), 42: dict(c=(.30, .08, .12), r=(-16, 0, -26))},
+        'armR': {0: dict(c=(.30, -.10, .20), r=(-20, 0, -30)), 12: dict(c=(.30, -.10, .20), r=(-20, 0, -30)), 26: dict(c=(-.36, .10, .16), r=(-20, 0, 30)), 42: dict(c=(-.30, .08, .12), r=(-16, 0, 26))}},
+       show('fx_aura', (22, .2), (36, 1.2), (44, (1.4, .02, 1.4))))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=30, pitch=6, zoom=1.12))
+    m.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=-7, zoom=1.52, shift=(.039, .010)), soft=0)

@@ -14,22 +14,22 @@
   "lore": "Every season ends, and the cup goes to the best. One year it looked round the hall, found nobody good enough, and went by itself.",
   "model": "grandslam.glb",
   "art": "grandslam_art.png",
-  "tris": 41228,
-  "bones": 28,
+  "tris": 56558,
+  "bones": 39,
   "size": [
-    6.25,
-    4.92,
-    4.46
+    6.56,
+    5.8,
+    4.91
   ],
   "min": [
-    -3.07,
-    -2.38,
-    0.0
+    -3.27,
+    -1.83,
+    0.01
   ],
   "max": [
-    3.18,
-    2.54,
-    4.46
+    3.28,
+    3.97,
+    4.92
   ],
   "clips": {
     "idle": {
@@ -37,16 +37,16 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.8,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.033
+      "hit": 0.833
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.3,
-        1.6
+        0.267,
+        1.4
       ]
     },
     "summon": {

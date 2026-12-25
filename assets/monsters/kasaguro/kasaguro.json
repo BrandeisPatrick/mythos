@@ -14,43 +14,43 @@
   "lore": "He asks for shelter in fair weather, and the innkeepers have learned to say yes. When the rain stops, it is not because the clouds have gone.",
   "model": "kasaguro.glb",
   "art": "kasaguro_art.png",
-  "tris": 22590,
-  "bones": 37,
+  "tris": 28302,
+  "bones": 61,
   "size": [
-    1.76,
-    1.67,
-    2.2
+    2.3,
+    1.96,
+    2.08
   ],
   "min": [
-    -0.88,
-    -0.57,
+    -1.25,
+    -1.21,
     0.0
   ],
   "max": [
-    0.88,
-    1.09,
-    2.2
+    1.05,
+    0.75,
+    2.09
   ],
   "clips": {
     "idle": {
-      "seconds": 2.8,
+      "seconds": 3.2,
       "loop": true
     },
     "attack": {
-      "seconds": 2.133,
+      "seconds": 2.267,
       "loop": false,
-      "hit": 0.9
+      "hit": 0.933
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
         0.4,
-        1.533
+        1.567
       ]
     },
     "summon": {
-      "seconds": 2.0,
+      "seconds": 2.2,
       "loop": false
     }
   },
