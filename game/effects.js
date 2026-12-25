@@ -38,9 +38,9 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Pixel
   voxalier: 'win life', pinxel: 'fall pass', rotorix: 'win life', tesserax: 'main drop 0 rest', draxelor: 'main gift 0 rest',
   // Topology
-  sellaphyr: 'come return 2000', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 card',
+  strophane: 'stand face', sellaphyr: 'come return 2000', trefyrn: 'stand face', ampulvora: 'come return', nodurath: 'main grow 600 card',
   // Starship
-  bombarque: 'come row 1', remendra: 'main burn 400 rest', hangarde: 'come call 1700', dawnkeel: 'stand aura 200',
+  tridorne: 'main lock 0 rest', corvantis: 'main lock 0 rest', bombarque: 'come row 1', remendra: 'main burn 400 rest', hangarde: 'come call 1700', dawnkeel: 'stand aura 200',
   // Racer
   kartouche: 'stand gear', quartermane: 'win grow 300', endurion: 'stand gear', behemotor: 'stand aura 200', torquebull: 'stand slip',
   // Egypt
@@ -76,6 +76,8 @@ const DEED = {
   spice: (n) => `the sandwich gains ${n} ATK`, scrap: () => 'one of its ingredients returns to your hand', feed: (n) => `that one gains ${n} ATK`, wind: () => 'another monster of yours gains a notch', crank: (n) => `it gains ${n} notches`,
   glue: (n) => `your rival’s ${n > 1 ? `${n > 2 ? n : 'two'} strongest face-up monsters` : 'strongest face-up monster'} cannot attack next turn`, life: () => 'it gains one more life', gift: () => 'another monster of yours gains one more life', seal: () => 'it lights a seal', plant: () => 'a small plant from your deck lies behind as a seed',
   muster: (n) => `When one drops in from your reserves: it gains ${n} ATK`, snip: (n) => `When you turn a rival monster: it loses ${n} ATK`, strings: () => 'Once a turn: you may turn a second monster', chime: () => 'When it strikes with three notches: it may strike once more', pass: () => 'your strongest other monster gains one more life',
+  face: () => 'While it stands open: the monster that faces it cannot attack',
+  lock: () => 'take aim at a face-up rival monster; if that one still stands open when your next turn begins, it is destroyed',
   soar: (n) => `it takes off and is out of reach until your next turn${n ? '; coming back it destroys a card behind your rival’s monsters' : ''}`,
   gear: () => 'While it stands open: it drives one gear higher', slip: () => 'When it attacks in third gear: it may slip past the defenders', embalm: () => 'While it stands open: your mummies have their full strength',
 };
@@ -96,7 +98,7 @@ const WORD = {
   avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"Counts as 2"', lord: 'atk+# | "Servants" atk+#', toll: '"Servants" heart-#! | "Per servant" heart-#!', token: '"+# servants"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"', past: '"Slip past"', guard: '"Defends"', yank: '"To attack"!',
   spice: 'atk+#', scrap: '"Saves one" | "Ingredient back"', feed: 'atk+# | "Your giant" atk+#', wind: '"Winds another"', crank: '"+# notches"', glue: '"Glue #"! | "Glues two"!', life: '"+1 life"', gift: '"Gives a life"', seal: '"+1 seal"', plant: '"+1 seed"',
   muster: 'atk+# | "Reserves" atk+#', snip: 'atk-#! | "Turned"! atk-#!', strings: '"Turn 2"! | "Turn two"!', chime: '"3: twice" | "3 notches: strikes twice"', pass: '"Gives a life"',
-  soar: '"Take off"', recall: '"Recall" | "Last spell back"', surge: 'atk+# | "As second:" atk+#', gear: '"+1 gear"', slip: '"Slip past" | "3rd gear: slip past"', embalm: '"Strong mummies"',
+  face: '"Bars one"! | "Bars who faces it"!', lock: '"Take aim"! | "Take aim, then destroy"!', soar: '"Take off"', recall: '"Recall" | "Last spell back"', surge: 'atk+# | "As second:" atk+#', gear: '"+1 gear"', slip: '"Slip past" | "3rd gear: slip past"', embalm: '"Strong mummies"',
 }, PAID = { card: '"−1 card:"', life: 'heart-#:', give: '"Give one:"', rest: '"Rests:"', rune: 'rune-#:', seal: '"−1 seal:"', seed: '"−1 seed:"', part: '"−1 part:"', free: '' }; // the price stands where the moment does
 export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : f.deed === 'token' && f.n === 1 ? '"+1 servant"' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: f.cost === 'give' && f.pay ? '"−1 servant:"' : PAID[f.cost], pay: f.pay } : {}) } : null; }
 
@@ -136,6 +138,7 @@ export const DO = {
   plant: (d, p) => { const s = d.side[p], i = s.deck.findIndex((c) => c.type === 'monster' && !d.tier(c)); if (i < 0 || s.deck.length < 2 || !d.is(p, 'Garden') || !s.back.includes(null)) return []; const [c] = s.deck.splice(i, 1); return d.sow(p, c); },
   seal: (d, p) => { const s = d.side[p]; if (!d.seals(p)) return []; const out = [{ e: 'count', p, now: ++s.count }]; return s.count >= d.goal ? [...out, ...d.end(p, 'seals')] : out; },
   soar: (d, p, n, m, z) => { const s = d.side[p]; s.field[z] = null; s.sky = [...(s.sky ?? []), { m, z }]; return [{ e: 'soar', p, z, slug: m.slug, id: m.id }]; }, // it comes back in begin()
+  lock: (d, p, n, m, z, x, at) => { const s = d.side[p]; s.aims = [...(s.aims ?? []), { id: d.side[1 - p].field[at].id, by: m.id }]; return [{ e: 'aim', p, z, t: at, id: d.side[1 - p].field[at].id }]; }, // the shot falls in upkeep()
   surge: (d, p, n, m, z) => { if (!d.side[p].pulled) return []; m.dash = (m.dash ?? 0) + n; return [{ e: 'boost', p, z, by: n }]; },
   guard: (d, p, n, m, z) => { if (m.pos === 'def') return []; m.pos = 'def'; m.turned = true; return [{ e: 'position', p, z, pos: 'def', slug: m.slug, forced: true }]; },
 };
