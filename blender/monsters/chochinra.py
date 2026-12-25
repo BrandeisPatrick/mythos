@@ -67,7 +67,7 @@ def lacquer(c0, c1, edge=G1):
 
 # ---------------------------------------------------------------- the body: two halves of paper
 def half(zlo, zhi, top, n):
-    a = np.linspace(-pi, pi, 84, endpoint=False); a = a - .25 * sin(a) * 0
+    a = np.linspace(-pi, pi, 68, endpoint=False)
     q = np.linspace(0, 1, n)[:, None]
     z = zlo(a) * (1 - q) + zhi(a) * q
     P = lambda o: np.stack([(R_(z) - o) * sin(a), -(R_(z) - o) * cos(a), z], -1)
@@ -79,8 +79,8 @@ def half(zlo, zhi, top, n):
     return g.brush(skin)
 
 
-m.add(half(lambda a: 0 * a + Z0, zL, False, 22))
-m.add(half(zU, lambda a: 0 * a + Z0 + H, True, 30))
+m.add(half(lambda a: 0 * a + Z0, zL, False, 17))
+m.add(half(zU, lambda a: 0 * a + Z0 + H, True, 25))
 a = np.linspace(1.40, 2 * pi - 1.40, 34); q = np.linspace(.04, .96, 14)[:, None]       # the light inside
 rr = R_(Z0 + H * q) * .90
 P = np.stack([rr * sin(a), -rr * cos(a), (Z0 + H * q) + 0 * a], -1)
@@ -93,10 +93,7 @@ for z, r, b, c in ((Z0, .225, 'core', (N0, N1)), (Z0 + H, .235, 'cap', (N0, N1))
 h = np.linspace(0, pi, 15)
 m.add(tube(np.stack([.155 * cos(h), 0 * h, Z0 + H + .07 + .16 * sin(h)], 1), .024, 12, 2, sharp=180).use('bone').brush(lambda t: wash(t, t.n[:, 2], [(-1, V0), (0, V1), (1, V2)])), 'cap')
 m.add(eye(.125).move(*EY), 'eye')
-lid = ball((.143, .122, .143), 26, 14)                                       # the upper lid: half a shell that turns over the eye
-keep = {i for i, v in enumerate(lid.v) if v[2] > -.004}
-lid = Geo(lid.v, [f for f in lid.f if all(i in keep for i in f)], lid.col, 'cloth', 180).solidify(.010)
-lid.p0 = lid.v.copy()
+lid = lid_shell((.143, .122, .143))
 
 
 def lidp(t):
