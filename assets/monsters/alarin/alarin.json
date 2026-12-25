@@ -14,35 +14,35 @@
   "reach": 3.2,
   "model": "alarin.glb",
   "art": "alarin_art.png",
-  "tris": 44039,
-  "bones": 49,
+  "tris": 42987,
+  "bones": 66,
   "size": [
-    2.36,
-    1.6,
-    2.1
+    1.2,
+    1.13,
+    2.41
   ],
   "min": [
-    -1.31,
-    -0.66,
-    0.0
+    -0.58,
+    -0.57,
+    -0.0
   ],
   "max": [
-    1.05,
-    0.94,
-    2.1
+    0.63,
+    0.56,
+    2.41
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.667,
       "loop": false,
-      "hit": 1.133
+      "hit": 1.2
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.0,
       "loop": false,
       "guard": [
         0.433,
@@ -50,7 +50,7 @@
       ]
     },
     "summon": {
-      "seconds": 2.567,
+      "seconds": 2.667,
       "loop": false
     },
     "defeat": {
