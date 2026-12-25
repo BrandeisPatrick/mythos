@@ -1,0 +1,58 @@
+{
+  "slug": "scorvane",
+  "name": "Scorvane, Cliff Drake",
+  "deck": "Dragon",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Dragon",
+  "level": 3,
+  "atk": 1200,
+  "defense": 1900,
+  "accent": "#ffb02e",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "The masons counted it as part of the cliff and built the gatehouse against its brow. It let them finish the roof before it stood up.",
+  "model": "scorvane.glb",
+  "art": "scorvane_art.png",
+  "tris": 101720,
+  "bones": 64,
+  "size": [
+    2.27,
+    5.37,
+    2.45
+  ],
+  "min": [
+    -1.14,
+    -2.08,
+    -0.01
+  ],
+  "max": [
+    1.14,
+    3.28,
+    2.44
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
