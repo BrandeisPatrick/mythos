@@ -14,22 +14,22 @@
   "lore": "It is only the herald. It comes a day early, eats nothing, and asks politely how many fields there are.",
   "model": "akridos.glb",
   "art": "akridos_art.png",
-  "tris": 23024,
+  "tris": 26488,
   "bones": 38,
   "size": [
-    1.63,
-    2.67,
-    1.68
+    2.27,
+    3.05,
+    1.64
   ],
   "min": [
-    -0.82,
-    -1.04,
+    -1.14,
+    -1.36,
     -0.02
   ],
   "max": [
-    0.82,
-    1.64,
-    1.67
+    1.14,
+    1.7,
+    1.62
   ],
   "clips": {
     "idle": {
