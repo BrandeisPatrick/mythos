@@ -11,10 +11,10 @@ const MIX = {
   tap: -11, pick: -10, draw: -7, lay: -5, turn: -5, set: -6, summon_small: -5, summon_medium: -3, summon_ace: 0,
   fire: -7, bolt: -8, water: -7, wind: -7, earth: -6, light: -8, dark: -6, soul: -8,
   swing: -7, hit_light: -3, hit_heavy: 0, guard: -3, pierce: -2, fall: -5, life: -4, heal: -5, spell: -5, trap: -3, equip: -5, field: -4,
-  seal_1: -4, seal_2: -4, seal_3: -4, seal_4: -4, seal_5: -1, power: -8, turn_you: -7, turn_foe: -7, win: 0, lose: -2, vs: 0,
+  seal_1: -4, seal_2: -4, seal_3: -4, seal_4: -4, seal_5: -1, power: -8, turn_you: -7, turn_foe: -7, win: 0, lose: -2, vs: 0, fuse: 0, ready: -10,
 };
 // Under these the music steps back: by how many dB, for how many seconds.
-const DUCK = { summon_medium: [3, 0.7], summon_ace: [7, 1.7], hit_light: [2.5, 0.25], hit_heavy: [6, 0.7], guard: [3, 0.4], pierce: [4, 0.4], trap: [4, 0.7], field: [4, 1.4], seal_5: [7, 2.6], vs: [7, 1.8], win: [14, 4], lose: [14, 4] };
+const DUCK = { summon_medium: [3, 0.7], summon_ace: [7, 1.7], hit_light: [2.5, 0.25], hit_heavy: [6, 0.7], guard: [3, 0.4], pierce: [4, 0.4], trap: [4, 0.7], field: [4, 1.4], seal_5: [7, 2.6], vs: [7, 1.8], fuse: [7, 2.8], win: [14, 4], lose: [14, 4] };
 // Length of each loop in seconds, written here by audio/make.py. Around the loop the files carry PAD seconds of itself, so the cut lies inside the music.
 const LOOP = { home: 72.734694, dragon: 68.571429, magician: 80, fish: 76.800000, tech: 80, sports: 73.920000, myth: 76.190476, undead: 71.111111, garden: 68.571429, dino: 72, shadow: 68.571429, candy: 77.142857, clockwork: 76.800000, arcade: 76.371429 };
 const PAD = 0.5, FADE = 1.5, VOICES = 24, TWIN = 0.03, SAME = 4;

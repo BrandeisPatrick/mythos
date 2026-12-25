@@ -19,9 +19,9 @@ try {
   const p = await open('?sound'), look = (f, x) => p.evaluate(f, x);
   need(await look(() => { sound.play('tap'); sound.music('home'); return sound.state.context === null && sound.state.want === 'home'; }), 'before the first touch: silent, no error, the music is remembered');
   await p.click('button'); await p.waitForFunction(() => sound.ready && sound.state.music === 'home', null, { timeout: 15000 }); need(true, 'after the touch: running, the remembered music plays');
-  await look(async () => { window.hear = ear(); sound.load(); }); await p.waitForFunction(() => sound.state.loaded.length === 40, null, { timeout: 15000 }); need(true, '40 effects loaded');
+  await look(async () => { window.hear = ear(); sound.load(); }); await p.waitForFunction(() => sound.state.loaded.length === 42, null, { timeout: 15000 }); need(true, '42 effects loaded');
   need(await look(async () => { sound.play('hit_heavy'); await rest(120); return hear() > 0.02; }), 'an effect is heard');
-  need(await look(async () => { for (let i = 0; i < 300; i++) { sound.play(sound.state.loaded[i % 40], { rate: 1 + i / 1000, pan: Math.sin(i), delay: (i % 7) * 0.05 }); } const n = sound.state.voices; return n <= 24 && n > 15 ? n : false; }), '300 calls at once: at most 24 voices');
+  need(await look(async () => { for (let i = 0; i < 300; i++) { sound.play(sound.state.loaded[i % 42], { rate: 1 + i / 1000, pan: Math.sin(i), delay: (i % 7) * 0.05 }); } const n = sound.state.voices; return n <= 24 && n > 15 ? n : false; }), '300 calls at once: at most 24 voices');
   need(await look(async () => { let most = 0; for (let i = 0; i < 80; i++) { sound.play('tap'); sound.play('hit_light'); await rest(12); most = Math.max(most, sound.state.voices); } return most <= 24; }), 'fast taps');
   need(await look(async () => { await rest(4500); return sound.state.voices === 0; }), 'all voices are given back');
   need(await look(async () => { for (const a of [['nothing'], [null], [undefined, null && 0], ['tap', { gain: NaN, rate: 'x', pan: 9, delay: -3 }], ['tap', { gain: Infinity }], [{}]]) sound.play(...a); sound.level = null; sound.level = { fx: 'a', music: -3 }; const l = sound.level; sound.level = { music: 0.5, fx: 0.8 }; await rest(300); return l.fx === 0.8 && l.music === 0; }), 'nonsense does no harm');
