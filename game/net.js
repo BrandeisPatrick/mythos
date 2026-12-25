@@ -11,7 +11,7 @@
 // With ?net=local two tabs of one browser talk without the internet, for tests.
 import { STYLES } from './rules.js';
 
-export let VERSION = 13; // raise it whenever old and new pages could no longer play together
+export let VERSION = 14; // raise it whenever old and new pages could no longer play together
 // Cards, effects and decks belong to it by themselves: two pages with different ones would soon see two different duels.
 export function mark(...data) { let h = 7; for (const c of JSON.stringify(data)) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0; VERSION = `${parseInt(VERSION, 10)}-${(h >>> 0).toString(36)}`; return VERSION; }
 export const ACTIONS = new Set(['summon', 'play', 'attack', 'turn', 'set', 'fuse', 'power', 'pull', 'answer', 'finish', 'resign', 'again']); // those of Duel.do, giving up, and the wish for a rematch
@@ -78,6 +78,7 @@ export function cleanAction(x) {
   const o = { a: x.a };
   if (x.id !== undefined) { if (!whole(x.id, 9999)) return null; o.id = x.id; }
   for (const k of ['z', 't']) if (x[k] !== undefined) { if (x[k] !== null && !whole(x[k], 4)) return null; o[k] = x[k]; }
+  if (x.as !== undefined) { if (!whole(x.as, 9999)) return null; o.as = x.as; }
   if (x.at !== undefined) { if (!whole(x.at, 9)) return null; o.at = x.at; }
   if (x.ids !== undefined) { if (!Array.isArray(x.ids) || x.ids.length > 40 || !x.ids.every((i) => whole(i, 9999)) || new Set(x.ids).size !== x.ids.length) return null; o.ids = [...x.ids]; }
   if (x.hidden !== undefined) { if (typeof x.hidden !== 'boolean') return null; o.hidden = x.hidden; }

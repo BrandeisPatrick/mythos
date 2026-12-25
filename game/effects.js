@@ -45,6 +45,8 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   skirrow: 'come draw 1', pavisard: 'stand hard', salvard: 'fall heal 800', ordnar: 'come burn 400', arcwright: 'stand double', vexillor: 'stand aura 200', meteorn: 'come kill 1800', bastigon: 'main burn 700 rest',
   // Bird
   tytonelle: 'flip kill 2000', rondivane: 'stand double', alcyrix: 'hurt draw 1', balaenor: 'stand hard', casquarion: 'win burn 400', sagittane: 'stand pierce', pavorion: 'main tire 0 rest', kondorath: 'main row 1 life 800',
+  // Hero: the forms
+  galerin: 'come twice', murarin: 'come guard', lancerin: 'stand pierce', alarin: 'come past', cinderin: 'come kill 2000', aurorin: 'come row 5 life 3000',
   // Made way for better ones: only the tests still play them (tools/rest.txt), as with Arcade above
   razorfin: 'stand pierce', corallance: 'come draw 1', lanternmaw: 'flip kill 2400', harborclaw: 'stand hard', maridelle: 'stand aura 200', maelstra: 'come return', thalgrim: 'main return 0 give', nerivane: 'win draw 1', abyssel: 'flip return', pagurix: 'flip draw 1', cyanelle: 'stand double',
   mantissa: 'main kill 2000 life 1000', girasolde: 'come heal 600', bambusar: 'stand double', bramblit: 'fall burn 500', pollenna: 'flip draw 1', scarabront: 'stand hard', thornwick: 'stand double',
@@ -59,20 +61,23 @@ const DEED = {
   raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest face-up monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
   aura: (n) => `Your other monsters have ${n} more ATK`, dread: (n) => `Rival monsters have ${n} less ATK`, hard: () => 'Survives one lost battle each turn', pierce: () => 'When it beats a defender, the difference is lost as life', lord: (n) => `Your servants have ${n} more ATK`, toll: (n) => `When a servant of yours falls in battle, your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} servants rise on your side` : 'a servant rises on your side'),
-  double: () => 'Counts as two when you give it up for a bigger monster',
+  double: () => 'Counts as two when you give it up for a bigger monster', past: () => 'it may attack past the defenders this turn', guard: () => 'it turns to defence, also after an attack',
 };
 // The same deeds when their owner starts them and chooses what they hit; and what he gives for them.
 const CHOSEN = {
   kill: (n) => `destroy a face-up rival monster with ${n} ATK or less`, return: () => 'a rival monster goes back to the hand', tire: () => 'a face-up rival monster cannot attack next turn', row: () => 'destroy a card behind your rival’s monsters, or your rival’s field spell',
   raise: () => 'a small fallen monster comes back', veil: () => 'another face-up monster turns face-down in defence', hide: () => 'it turns face-down in defence', twice: () => 'it may attack twice this turn',
 };
+DEED.twice = CHOSEN.twice;
+const FORM = 'When the hero takes this form', DISH = 'When it is served'; // for those that wait beside the deck and are brought by a spell
 const PRICE = { card: () => 'give a card from your hand', life: (n) => `pay ${n} life`, give: () => 'give up another of your monsters', rest: () => 'instead of attacking', rune: (n) => `spend ${n} runes` };
-export const effectText = (slug) => { const f = EFFECTS[slug]; return !f ? '' : f.when === 'stand' ? `${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
+// role: of the monster, as in its file.
+export const effectText = (slug, role) => { const f = EFFECTS[slug], pay = f?.cost && f.when !== 'main' ? `Costs ${f.pay} life. ` : ''; return !f ? '' : f.when === 'stand' ? `${pay}${DEED[f.deed](f.n)}.` : f.when === 'main' ? `Once a turn, ${PRICE[f.cost](f.pay)}: ${(CHOSEN[f.deed] ?? DEED[f.deed])(f.n)}.` : `${pay}${(f.when === 'come' && { form: FORM, recipe: DISH }[role]) || WHEN[f.when]}: ${DEED[f.deed](f.n)}.`; };
 // The same as signs (see viewer/signs.js), and the moment in front of them where there is room.
 const MOMENT = { come: 'Summoned', flip: 'Turned over', win: 'Victory', hurt: 'Damage', fall: 'Fallen', turn: 'Each turn' };
 const WORD = {
   draw: '"Draw #"', burn: 'heart-#!', heal: 'heart+#', row: '"Clear one"!', kill: '"Destroy"!', return: '"Return"!', call: '"Reinforce"', raise: '"Revive"', tire: '"No attack"!', weaken: 'atk-#!', drop: '"Discard"!', grow: 'atk+#',
-  avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"2 tributes"', lord: '"Servants" atk+#', toll: '"Per servant" heart-#!', token: '"+# servants"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"',
+  avenge: '"Avenge"!', aura: '"Team" atk+#', dread: '"Theirs"! atk-#!', hard: '"Tough"', pierce: '"Pierce"', double: '"2 tributes"', lord: '"Servants" atk+#', toll: '"Per servant" heart-#!', token: '"+# servants"', veil: '"Face-down"', hide: '"Face-down"', twice: '"2 attacks"', past: '"Slip past"', guard: '"Defends"',
 }, PAID = { card: '"−1 card:"', life: 'heart-#:', give: '"Give one:"', rest: '"Rests:"', rune: 'rune-#:' }; // the price stands where the moment does
 export function effectSign(slug) { const f = EFFECTS[slug]; return f ? { moment: MOMENT[f.when] ?? '', line: f.deed === 'row' && f.n > 1 ? '"Clear row"!' : f.deed === 'token' && f.n === 1 ? '"+1 servant"' : WORD[f.deed], n: f.n, ...(f.cost ? { cost: PAID[f.cost], pay: f.pay } : {}) } : null; }
 
@@ -97,4 +102,6 @@ export const DO = {
   hide: (d, p, n, m, z) => [d.veil(p, z)],
   token: (d, p, n) => Array.from({ length: n }).flatMap(() => d.servant(p)),
   twice: (d, p, n, m) => { m.twice = true; return []; },
+  past: (d, p, n, m) => { m.past = true; return []; },
+  guard: (d, p, n, m, z) => { if (m.pos === 'def') return []; m.pos = 'def'; m.turned = true; return [{ e: 'position', p, z, pos: 'def', slug: m.slug, forced: true }]; },
 };

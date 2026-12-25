@@ -69,6 +69,9 @@ test('Storm Needle takes the card that is laid down in the rival’s turn', () =
   d = duel(); c = spell('pit'); d.me.hand = [c]; d.foe.back[0] = spell('bolt'); assert.deepEqual(kinds(d.do({ a: 'set', id: c.id })), ['set', 'ask']); d.do({ a: 'answer', z: 0 }); assert.equal(d.me.back[0], null); assert.equal(d.me.grave.at(-1).kind, 'pit');
   d = duel(); c = spell('burn'); d.me.hand = [c]; d.foe.back[0] = spell('bolt'); assert.ok(!kinds(d.do({ a: 'play', id: c.id })).includes('ask'), 'what does not stay cannot be hit');
 });
+test('Storm Needle finds nothing where the card it was meant for has just been opened', () => {
+  const d = duel(), c = spell('bolt'); d.me.hand = [c, hand('low')]; d.me.back[0] = spell('deny'); d.foe.back[1] = spell('deny'); d.foe.hand = [hand('low')]; d.do({ a: 'play', id: c.id, at: 1 }); d.do({ a: 'answer', z: 1 }); assert.deepEqual(kinds(d.do({ a: 'answer', z: 0 })), ['snare', 'drop', 'stopped']); assert.equal(d.me.grave.at(-1).kind, 'bolt');
+});
 test('powers are started once a turn, for a price, and hit what was chosen', () => {
   const at = (slug, o) => { const d = duel(o?.styles); d.me.field[0] = mon(slug); d.foe.field[1] = mon('low'); d.foe.field[2] = mon('big'); return d; };
   let d = at('cindermaw'); refused(d, { a: 'power', z: 0, at: 2 }); let ev = d.do({ a: 'power', z: 0, at: 1 }); assert.deepEqual(ev[0], { e: 'effect', p: 0, z: 0, slug: 'cindermaw', main: true }); assert.equal(d.foe.field[1], null); assert.equal(d.canAttack(0), false, 'instead of attacking'); refused(d, { a: 'power', z: 0 });
