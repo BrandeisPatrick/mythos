@@ -1,64 +1,64 @@
 {
   "slug": "behemotor",
   "name": "Behemotor, the Rolling Bastion",
-  "lore": "Five tons that brake with water and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.",
+  "lore": "Five tons that brake with light and corner with contempt. The marshals wave the yellow flag not for him, but for whatever stood in the bend.",
   "attribute": "EARTH",
   "level": 7,
   "atk": 2600,
   "defense": 2900,
   "reach": 4.0,
+  "accent": "#7fdcff",
   "deck": "Racer",
   "type": "Machine",
-  "accent": "#c6e61e",
   "range": "melee",
   "model": "behemotor.glb",
   "art": "behemotor_art.png",
-  "tris": 38288,
-  "bones": 61,
+  "tris": 26460,
+  "bones": 53,
   "size": [
-    5.2,
-    4.73,
-    3.57
+    5.43,
+    6.55,
+    2.36
   ],
   "min": [
-    -2.6,
-    -2.27,
-    0.63
+    -2.69,
+    -3.77,
+    0.42
   ],
   "max": [
-    2.6,
-    2.46,
-    4.2
+    2.73,
+    2.78,
+    2.78
   ],
   "clips": {
     "idle": {
-      "seconds": 3.2,
+      "seconds": 3.333,
       "loop": true
     },
     "attack": {
-      "seconds": 2.867,
+      "seconds": 2.933,
       "loop": false,
-      "hit": 1.533
+      "hit": 1.6
     },
     "defend": {
       "seconds": 2.4,
       "loop": false,
       "guard": [
-        0.633,
-        1.667
+        0.667,
+        1.733
       ]
     },
     "summon": {
-      "seconds": 2.2,
+      "seconds": 2.267,
       "loop": false
     }
   },
   "_warn": [
-    "fx part on bone ['jet_a']: it will be visible all the time",
-    "fx part on bone ['jet_a']: it will be visible all the time",
-    "fx part on bone ['jet_a']: it will be visible all the time",
-    "fx part on bone ['jet_b']: it will be visible all the time",
-    "fx part on bone ['jet_b']: it will be visible all the time",
-    "fx part on bone ['jet_b']: it will be visible all the time"
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mL']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time",
+    "fx part on bone ['jet_mR']: it will be visible all the time"
   ]
 }

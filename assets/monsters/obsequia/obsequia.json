@@ -13,22 +13,22 @@
   "lore": "Nobody has ever left her academy early. A few have left it late, and she wrote each of them a very good reference.",
   "model": "obsequia.glb",
   "art": "obsequia_art.png",
-  "tris": 31554,
-  "bones": 66,
+  "tris": 25449,
+  "bones": 64,
   "size": [
-    3.49,
-    2.95,
-    4.53
+    2.42,
+    2.14,
+    4.28
   ],
   "min": [
-    -1.97,
     -1.33,
-    0.01
+    -0.79,
+    -0.04
   ],
   "max": [
-    1.52,
-    1.63,
-    4.54
+    1.09,
+    1.35,
+    4.23
   ],
   "clips": {
     "idle": {

@@ -267,4 +267,4 @@ c.play('summon', L, *[c.run(n, {0: -720, 44: -360, 66: 0, L: 0}, 2) for n in HM]
        bellk((0, 0), (55, 0), (62, 34), (71, -30), (80, 20), (89, -9), (L, 0)), c.show('fx_floor', (56, .3), (70, 1.3), (80, 1.6), (86, .02)))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=2, zoom=1.15))
+    c.finish(card=dict(clip='idle', frame=0, yaw=32, pitch=2, zoom=1.0, shift=(0, -.045)))
