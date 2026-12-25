@@ -14,7 +14,7 @@ LO = m.chain('low', [FP[3], FP[2], FP[1], FP[0]], 'core'); m.bone('chest', (0, 0
 m.bone('head', (0, 0, 2.52), (0, 0, 2.9), 'chest'); UPF = m.chain('hair', [FP[6], FP[7], FP[8], FP[9]], 'head')
 m.bone('skirt', (0, 0, 1.52), (0, 0, 1.0), 'core'); m.bone('sho.L', (.52, 0, 2.38), (.95, 0, 2.2), 'chest')
 G = A(-1.38, -.34, 2.78)
-m.bone('blade', G, G + UP * .3, 'root')
+m.bone('blade', G, G + UP * .3, 'root'); m.bone('edge', G, G + UP * .3, 'blade')      # the second one only turns the blade about its own length
 m.mirror_bones()
 
 # ---------------------------------------------------------------- the flame
@@ -131,8 +131,8 @@ for q in (1, -1):
 
 # ---------------------------------------------------------------- the blade that nobody holds
 m.grip = {-1: (G, A(0, 0, -1), A(0, 1, 0))}
-TIP = blade_in(m, -1, 2.30, .105, .30, (-.46, .20), 'blade', ('#0a0a18', '#17163c', '#4a1626'), '#ffc070')
-P = spline(np.array([G + UP * .44, G + A(.10, .06, .58), G + A(.05, .14, .76), G + A(.16, .22, .98)]), 5); n = m.bone('wisp', P[0], P[-1], 'blade'); LK.append(n)      # a little of the fire went with it
+TIP = blade_in(m, -1, 2.30, .105, .30, (-.46, .20), 'edge', ('#0a0a18', '#17163c', '#4a1626'), '#ffc070')
+P = spline(np.array([G + UP * .44, G + A(.10, .06, .58), G + A(.05, .14, .76), G + A(.16, .22, .98)]), 5); n = m.bone('wisp', P[0], P[-1], 'edge'); LK.append(n)      # a little of the fire went with it
 m.add(tube(P[::3], np.interp(np.linspace(0, 1, len(P[::3])), [0, .35, 1], [.035, .075, 0]), 12, 2, sharp=180).use('glow:#ff8a34').brush(lambda t: t.paint(t.ramp(1 - t.z / t.z.max(), FIRE))), n)
 
 # ---------------------------------------------------------------- effects
@@ -165,6 +165,8 @@ m.move('idle', 108, {0: S0(), 36: S0(.9, 4), 72: S0(.3, -4), 108: S0()}, None, S
 UPB = lambda b=0: P_(.16, .20 + .03 * b, -10, 8, 0, (-6, 0, 4), (-4, 0, 0), (22, 22), -6, (1.14, .10, .62 + .04 * b), (152 - 4 * b, 0, 4), .12)
 DN = lambda y=-1.35, a=282: P_(y, -.22, 20, 0, 0, (10, 0, 0), (-14, 0, 0), (-8, -8), -16, (1.32, y - .62, -1.02), (a, 0, 0), .02)
 K = {0: S0(), 11: P_(.06, -.06, 4, 18, 0, (4, 0, 6), (6, 0, 6), (-4, -4), 4, (.30, .20, .26), (74, 0, 8), .02), 22: UPB(), 29: UPB(1), HIT: DN(), 42: DN(-1.38, 284), 54: DN(-1.34, 283), 68: P_(-.50, .02, 2, 8, 0, (0, 0, 2), (0, 0, 2), (4, 4), 0, (.40, -.50, .10), (338, 0, 8), .06), 82: {**S0(), 'blade': dict(loc=(0, 0, .05), rot=(357, 5, 10), scale=1.0)}}
+for f, a in ((0, 0), (11, 50), (22, 90), (54, 90), (68, 40), (82, 0)):       # it comes down with its edge, not with its flat
+    K[f]['edge'] = (0, 0, a)
 show(K, 'fx_cut', (HIT - 4, .35, (0, 1.2, .9)), (HIT, 1.0, (0, 0, 0)), (HIT + 6, 1.06, (0, -.08, -.05)), (HIT + 12, 0, (0, -.2, -.1)))
 for i in range(3):
     show(K, f'fx_ring{i}', (HIT + 2 * i, .2), (HIT + 7 + 2 * i, 1.0), (HIT + 12 + 2 * i, 1.18), (HIT + 15 + 2 * i, 0))
