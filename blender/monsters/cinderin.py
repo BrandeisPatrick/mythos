@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from decks.hero import *
+from decks.hero_armour import *
 
 m = Hero('cinderin', 'Cinderin, Ember Form', 'ember', H=2.3, build=dict(mix=1.0, wide=1.08, legs=1.13, jaw=.35, heads=8.2, arm=1.05), level=5, atk=2200, defense=1700, range='ranged',
          lore='He never carries arrows. He draws the string, thinks of every hearth that ever went cold, and lets one of them burn again.')
@@ -12,7 +12,7 @@ m.c2 = ('#7a1608', '#ef5a14', '#ffc25c')
 DEEP = ('#1c0a12', '#4a1520', '#a8483a')
 SUN = ('#e0701a', '#ffb93c', '#fff0b0')
 m.shoe, m.trim_, m.hollow_ = DEEP, '#ffd772', '#7a0c10'
-m.body(hands=(105, 150), scarf=.90, thigh=False, out=.28, clasp=1.15)
+m.body(hands=(105, 150), scarf=.90, thigh=False, out=.33, clasp=1.15)
 SH = m.P['shoulder'] / U
 TIP = ('#e08a1c', '#ffd25e', '#fff0b8')
 
@@ -47,7 +47,7 @@ for x, L in ((0, 1.), (1, .72), (-1, .72)):                          # three fla
     m.shell_('ar_crest', 'head', blade(P * U, (x * .6, -.5, 1), [(0, .04 * U), (.28, .19 * U), (.50, .20 * U), (.55, .10 * U), (.75, .13 * U), (1, .01 * U)], th=.05 * U, ridge=.06 * U, nu=6, nv=14, art=m.plate(tip=SUN, tw=.04)))
 m.gem_('ar_crest', m.hd(0, .50, .245), (0, -1, .5), size=.095)
 for q, n in ((1, '.L'), (-1, '.R')):
-    m.leg_(q, c_top=DEEP, c_knee=SUN, knee=.75)
+    m.leg_(q, c_top=DEEP, c_knee=SUN, knee=.75 if q < 0 else .12)
     m.vambrace_(q, elbow=1.0, w=.28, c_el=SUN)
     m.pauldron_(q, L=1.75, w=.74, up=.80, c_low=DEEP)
 
