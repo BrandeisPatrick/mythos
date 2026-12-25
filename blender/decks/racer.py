@@ -970,7 +970,7 @@ class Car(Monster):
         K = {f: {} for f in frames}
         for n, (q, k) in SPOTS.items():
             if s.fly or s.hoof:                                                           # the turbine turns all the time, faster with spinF, spinR
-                ax = Vector((s.Rot if s.fly else np.eye(3)) @ euler(s.tilt[k][0], q * s.tilt[k][1], q * s.tilt[k][2]) @ A(0, 0, 1)); n0 = max(1, round(L / 15)); top = round(val[L]['spinF' if k == 0 else 'spinR'])
+                ax = Vector((s.Rot if s.fly else np.eye(3)) @ euler(s.tilt[k][0], q * s.tilt[k][1], q * s.tilt[k][2]) @ A(0, 0, 1)); n0 = max(1, round(L / getattr(s, 'pace', 15))); top = round(val[L]['spinF' if k == 0 else 'spinR'])
                 for f in frames:
                     a = 2 * math.pi * (n0 * f / L + val[f]['spinF' if k == 0 else 'spinR'] + (0 - (val[L]['spinF' if k == 0 else 'spinR'] - top)) * f / L)
                     K[f][f'wheel{n}'] = dict(rot=tuple(math.degrees(v) for v in Quaternion(ax, q * a).to_euler('XYZ')))
@@ -988,6 +988,8 @@ class Car(Monster):
                 b = {'hub': 'hips' if b[3:4] == 'R' else 'chest'}.get(b[:3], b)
                 if not g.fx and b in ('hips', 'chest', 'head', 'jaw'):
                     hull.setdefault(b, []).append(g.v[::3])
+            if getattr(s, 'skirt', None) is not None:                          # the sweep of blades that turn
+                hull.setdefault('hips', []).append(s.skirt)
             hull = {b: np.vstack(v) for b, v in hull.items()}
         for f in frames:
             e = val[f]
@@ -1262,8 +1264,8 @@ class Flyer(Car):
             b = bone if isinstance(bone, str) else bone[0 if q > 0 else 1]
             s.put(tube([(p[0] * q, p[1], p[2]) for p in pts], r, section=sec, res=res, up=(0, 0, 1), sharp=40), b, paint=fn, mat='bone')
 
-    def hoop(s, n, H=.30, blades=13, plates=6, core=.27, hubcap=True, inner=.74):
-        """The ring on hub n: gunmetal with navy plates, a turbine of light inside."""
+    def hoop(s, n, H=.30, blades=13, plates=6, core=.27, hubcap=True, inner=.74, whole=False):
+        """The ring on hub n: gunmetal with dark plates, a turbine of light inside. whole=True: the ring itself turns too."""
         q, k = SPOTS[n]; R, r0 = s.R[k], s.R[k] * inner
         T = s.tilt[k]; M = euler(T[0], q * T[1], q * T[2]); e = (s.hub[n] - s.piv - A(0, 0, s.rise)) @ s.Rot + s.piv
         prof = [(r0, -H * .40), (R * .84, -H * .56), (R * .97, -H * .30), (R * 1.03, 0), (R * .97, H * .34), (R * .84, H * .56), (r0, H * .40), (r0 * .985, 0)]
@@ -1276,7 +1278,7 @@ class Flyer(Car):
             t.paint('#02050a', t.band(t.z, 0, .055) * t.soft(r - R * .9)); t.paint(ICE, t.band(t.z, 0, .024) * t.soft(r - R * .9)); t.paint(ICE, t.soft(r0 * 1.03 - r))
         c_ = r0 * core
         d = lathe([(0, H * .55), (c_ * .6, H * .30), (c_, H * .12), (r0 * 1.01, H * .02), (r0 * 1.01, -H * .02), (c_, -H * .12), (c_ * .6, -H * .30), (0, -H * .55)] if hubcap else [(0, H * .02), (r0 * 1.01, H * .02), (r0 * 1.01, -H * .02), (0, -H * .02)], 30 if R < 1 else 48, 1, 60)
-        for part, fn, bn, mt in ((g, shell, f'hub{n}', 'bone'), (d, lambda t: fan_light(t, r0, blades, core=core), f'wheel{n}', 'glow:' + ICE)):
+        for part, fn, bn, mt in ((g, shell, f'wheel{n}' if whole else f'hub{n}', 'bone'), (d, lambda t: fan_light(t, r0, blades, core=core), f'wheel{n}', 'glow:' + ICE)):
             part.p0 = part.v.copy(); part.v = s.at(part.v @ M.T + e); part.use(mt)
             if mt == 'bone':
                 part.surface('smooth').tile('leather', plain=True)

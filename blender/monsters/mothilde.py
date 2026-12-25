@@ -1,256 +1,199 @@
-"""Mothilde, Keeper of the Pale Moths. Her cloak is the folded wings of a great pale moth, and on a long staff she carries a net of lace: in it, what others have lost,
-glows and flutters."""
+"""Mothilde, Moth of the Lost Chapel. A great moth: her wings are church windows, dark glass between ribs of ivory with a flame in every lancet, and the front edge of
+each forewing runs out into a scythe."""
 import os
 import sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
 from undead import *
 
-m = Folk('mothilde', 'Mothilde, Keeper of the Pale Moths', H=2.35, build='f', deck='Undead', role='small', attribute='WIND', type='Spellcaster', level=3, atk=1200, defense=1600, accent=TEAL,
-         range='ranged', lore='Souls come to her light like moths. She pins none of them down. She only asks them to sign the visitors\' book.')
-U, P = m.U, m.P
-m.hands(left=45, right=125)
-an, nk = P['ankle'], P['neck']
-Z = lambda cm: m.M(A(0, 0, cm / 100))[2]
-z0, yw = Z(103), P['waist'][1]
-RH = .56
-
-
-def moth(P_, x, y, s, turn=0.):
-    """The outline of a moth on a Pad: -> (wings, body)"""
-    c, q = math.cos(math.radians(turn)), math.sin(math.radians(turn))
-    R = lambda p: [((a * c - b * q) * s + x, (a * q + b * c) * s + y) for a, b in p]
-    W = np.maximum.reduce([P_.fill(R([(k * a, b) for a, b in f]), 5) for k in (1, -1) for f in ([(.04, .10), (.30, .42), (.56, .44), (.52, .18), (.30, -.02), (.05, -.04)], [(.04, .02), (.28, -.02), (.36, -.22), (.20, -.40), (.05, -.18)])])
-    return W, P_.fill(R([(.0, .20), (.055, .08), (.045, -.16), (0, -.30), (-.045, -.16), (-.055, .08)]), 5)
-
-
-def gown(t):
-    u, v = t.x, t.z
-    cloth(t, .05, 1.6)
-    k = RH * 2 * pi / 12
-    x, y = u - (np.floor(u / k) + .5) * k, v - .36
-    w, b = moth(Pad(t, x, y), 0, 0, .235)
-    t.paint(BONE2, w).paint(INK2, b).raise_(.004, w)                       # a frieze of moths
-    for z_, w_ in ((.185, .020), (.535, .020), (.150, .008), (.572, .008)):
-        t.paint(BONE2, t.band(v, z_, w_))
-    lace(t, u, v, .12, RH * 2 * pi / 24)
-    x2 = u - np.round(u / k) * k
-    for v0, s_ in ((.76, .115), (1.02, .085), (1.24, .062)):               # a few of them fly up along the folds
-        w, b = moth(Pad(t, x2 if v0 != 1.02 else x, v - v0), 0, 0, s_, 14)
-        t.paint(INK4, w * .8)
-    t.shade(.25, t.stripes(u, k / 2, .22) * smoothstep(v, .60, .75), VIOLET)
-
-
-m.gown([(z0 + .02, .172, .132, yw), (z0 - .12, .225, .195, yw), (z0 - .5, .32, .29, .01), (.50, .42, .40, .03), (.02, RH, RH, .04)], gown, seg=78, pleats=12, deep=.018, nb=8, rows=13, dens_=1.15, tail=.12, from_=.30)
-
-
-def bodice(t):
-    cloth(t, 1.1, 2.05)
-    arm = t.soft(np.abs(t.wx) - .245, .004)
-    f = (t.wy < 0) * (1 - arm)
-    k = t.wz / .066
-    t.paint(BONE2, f * t.soft(.012 - np.hypot(t.wx, (k - np.floor(k) - .5) * .066)))
-    for q in (1, -1):
-        t.paint(BONE2, f * t.soft(.0045 - np.abs(t.wx - q * np.interp(t.wz, [z0, Z(131)], [.055, .125]))))
-
-
-m.shell(lambda c: lo(hi(lo(c.trunk, c.z - 99), c.arm), 137.5 - c.z, (.90 - c.fo) * 25), .042, brush=bodice, share=.34, relax=6, lift=lambda c: .16 * np.exp(-((c.up - .35) / .28) ** 2) * smoothstep(c.arm, -2, 5))
-m.shell(lambda c: lo(c.arm, (c.fo - .62) * 25, (1.12 - c.fo) * 25), .075, brush=lambda t: (t.paint(BONE3), t.shade(.35, t.stripes(t.wx, .05, .22), PLUM), t.shade(.4, t.hollow, PLUM)), share=.5, lift=lambda c: .07 * smoothstep(c.fo, .7, 1.1))
-m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 30), .010, brush=lambda t: t.paint(BONE2).shade(.5, t.hollow, PLUM), share=.26, mat='skin')
-
-
-# ---------------------------------------------------------------- head: a still mask, black hair drawn up, two feathered antennae laid back like a hair ornament
-def face(t, x, z):
-    f = porcelain(t, x, z, wide=.112, high=.056, slant=.06)
-    ln = lambda d, w: t.soft((w - np.abs(d)) * U)
-    t.paint(INK1, f * ln(z - .116 - .02 * (np.abs(x) - .17), .0075) * (np.abs(np.abs(x) - .175) < .095))
-    t.paint(INK1, f * t.soft((.050 - np.abs(x)) * U) * t.soft((.020 * (1 - (x / .054) ** 2) - np.abs(z + .290)) * U))
-
-
-head_(m, face, mat='face')
-m.eyes(TEAL2, x=.178, z=.004, w=.074, h=.024, slant=.05, lift=.022)
-coif(m, lambda a, e: .05 + .13 * np.exp(-((e - .55) / .5) ** 2) * smoothstep(np.abs(a), .4, 1.4))
-bun = ball((.25 * U, .24 * U, .23 * U), 22, 14).move(*(m.HC + A(0, .46 * U, .40 * U)))
-m.add(bun.paint('#ffffff').use('hair').brush(lambda t: (t.paint(INK1), t.light(.25, smoothstep(t.n[:, 2], .4, 1.), INK4), t.shade(.5, t.stripes(np.arctan2(t.wx, t.wz - m.HC[2] - .40 * U) + t.wy * 7, .42, .22), VIOLET))), 'head')
-FT = []
-for q in (1, -1):
-    o = m.HC + A(q * .20, -.10, .50) * U
-    FT.append(sweep(spline([o, o + A(q * .22, .02, .42) * U, o + A(q * .52, .22, .72) * U, o + A(q * .88, .52, .80) * U], 4), unit(A(-q * .5, -.75, .45)), np.interp(np.linspace(0, 1, 13), [0, .12, .45, 1], [.016, .10, .125, .008]) * U, .016 * U, .10, 10))
-
-
-def feather(t):
-    W, L_ = np.abs(t.x).max(), t.z.max()
-    t.paint(t.ramp(t.z / L_, [(0, BONE1), (.5, BONE2), (1, BONE3)])).shade(.45, t.stripes(t.z - np.abs(t.x) * .8, .030, .34), PLUM).paint(INK2, t.soft(.006 - np.abs(t.x)))
-
-
-m.add(dens(many(FT).paint('#ffffff').use('cloth').brush(feather), 1.1), 'head')
-# the fur of the moth as a collar: soft long tufts, white
-tf = []
-for r, n, L_, z_, w_, dn in ((.085, 13, .27, .000, .125, .30), (.070, 11, .20, .035, .10, .02)):
-    for i in range(n):
-        b = 2 * pi * (i + .5 * (n == 11)) / n
-        d = A(sin(b), -cos(b), 0)
-        tf.append(petal(A(0, nk[1], nk[2] + z_) + d * r * [1.1, 1, 1], unit(d * [1.15, 1, 1] - UP * dn), unit(UP + d * .3), L_, w_, 10, bud(8, .4, .7, .45), .040, -.3, 8, -20))
-g = many(tf); g.p0 = np.vstack([x.p0 for x in tf])
-m.add(dens(g.paint('#ffffff').use('hair').brush(lambda t: (t.paint(t.ramp(t.z, [(0, BONE1), (.10, BONE2), (.2, BONE3)])), t.shade(.30, t.stripes(t.x, .024, .25), PLUM), t.shade(.5, t.hollow, VIOLET))), 1.), 'chest')
-
-# ---------------------------------------------------------------- the cloak: two folded wings that meet behind her like a roof; each ends in a long point
-CZ = Z(134.5)
-WC, LC_ = 1.20, CZ - .05
-
-
-def hem(u):
-    x = abs(u)
-    return 1.0 - .16 * np.exp(-(x / .11) ** 2) + .02 * np.sin(x * pi) - .10 * max(0, x - .80) / .2
-
-
-def cpos(u, k, o):
-    a_ = u * (1.50 + .16 * k)
-    r = .215 + .03 * k + .46 * k ** 1.1 + o
-    ridge = .10 * k ** .8 * np.exp(-(u / .16) ** 2)                        # the edge where the two wings meet
-    return np.stack([(r) * np.sin(a_) * 1.10, nk[1] + .02 + (r * .88 + ridge) * np.cos(a_) + .20 * k ** 2.4, CZ - k * LC_ - .035 * np.abs(u) * (1 - k)], -1)
-
-
-def wing(t):
-    W = .30 + .70 * t.z
-    x, z = np.abs(t.x) * WC * W, (1 - t.z) * LC_
-    out = (t.y < .5) * 1.
-    t.paint(t.ramp(t.z, [(0, BONE1), (.22, BONE2), (.7, BONE3), (1, BONE2)]))
-    a = np.arctan2(x, np.maximum(LC_ + .10 - z, 1e-3))                     # veins run down and out from the shoulder
-    k = a / .060
-    r = np.hypot(x, LC_ + .10 - z)
-    t.shade(.32, out * t.soft(.0055 - np.abs(k - np.floor(k) - .5) * .060 * r) * (t.z > .16), PLUM)
-    for c0, w_ in ((.30, .040), (.335, .012), (.83, .050), (.875, .014)):  # bands across the wing, as on the real ones
-        d = np.abs(t.z - c0 - .012 * np.sin(k * pi) - .05 * np.abs(t.x) ** 2) * LC_
-        t.paint(INK3 if w_ > .02 else INK2, out * t.soft(w_ / 2 - d) * .85)
-    c = (.335, LC_ * .43)                                                  # the great eye of the wing: the window with the flame
-    q = np.hypot(x - c[0], (z - c[1]) * .92)
-    t.paint(INK1, out * t.soft(.250 - q)).paint(BONE3, out * t.soft(.012 - np.abs(q - .222))).paint(TEAL1, out * t.soft(.192 - q))
-    sign(t, x - c[0], z - c[1], .290, area=out, frame=BONE3)
-    h = np.array([1.0]) if False else 1.0 - .16 * np.exp(-(np.abs(t.x) / .11) ** 2) + .02 * np.sin(np.abs(t.x) * pi) - .10 * np.clip(np.abs(t.x) - .80, 0, 1) / .2
-    e = np.minimum((1 - t.z) * LC_ * h, (1 - np.abs(t.x)) * WC * W)
-    t.paint(INK1, t.soft(.052 - e)).paint(TEAL, t.soft(.007 - np.abs(e - .072)))
-    t.paint(INK2, out * t.soft(.012 - np.abs(t.x) * WC * W) * (t.z > .08))
-    t.paint(t.ramp(t.z, [(0, INK2), (1, INK0)]), 1 - out).shade(.4, t.hollow, VIOLET)
-
-
-cg = leaf_sheet(cpos, 45, 14, .018, hem)
-m.add(dens(hang(m, cg.brush(wing), cpos, 'chest', name='cl', most=26, amp=1.2), 1.3))
-
-# ---------------------------------------------------------------- the net: a long staff, a hoop, and a bag of lace that hangs from it like a banner; three moths of light are in it
-O = A(*m.grip[-1][0])
-m.bone('net', O, O + UP * .5, 'root')
-LOW, TOP, HR = 1.30, 1.10, .270
-HP = O + A(-HR - .02, 0, TOP)                                              # middle of the hoop, standing out to her side
-sp = [tube([O - UP * LOW, O - UP * (LOW - .06), O, O + UP * (TOP - .10), O + UP * (TOP + .10), O + UP * (TOP + .34)], [.008, .024, .023, .022, .026, .002], 9, 2, sharp=180),
-      ring(HR, .020, 40, 7, sharp=180).rot(0, 14, 0).move(*HP)]
-m.add(many([s.paint('#ffffff').use('bone') for s in sp]).brush(lambda t: (bone(t, t.wz, .3, 2.8), t.paint(INK2, np.maximum.reduce([t.band(t.wz, O[2] + z, .05) * (np.abs(t.wx - O[0]) < .03) for z in (-.17, .17, .70)])), t.paint(TEAL, np.maximum.reduce([t.band(t.wz, O[2] + z, .013) * (np.abs(t.wx - O[0]) < .03) for z in (-.17, .17, .70)])))), 'net')
-BL = 1.34
-CP = [HP + A(x, y, -z) for x, y, z in ((0, 0, 0), (-.01, .0, .28), (-.02, .01, .58), (.0, .02, .90), (.05, .03, BL))]
-ch = m.chain('bag', CP, 'net')
-m.soft.append(dict(bones=ch, w=.50, gain=.9, amp=2.2, lag=.7, axis=(.8, .5, 0), most=40))
-nb_ = 40
-a = np.linspace(0, 2 * pi, nb_, endpoint=False)
-rows, p0 = [], []
-pc = spline(np.array(CP), 4)
-for i, c in enumerate(pc):
-    k = i / (len(pc) - 1)
-    r = HR * np.interp(k, [0, .10, .35, .65, .88, 1], [1.0, 1.03, .92, .66, .34, .03]) * (1 + .05 * np.cos(a * 8) * (k > .02))
-    tl = math.tan(math.radians(14)) * (1 - min(k * 3, 1))
-    rows.append(np.stack([c[0] + r * np.sin(a), c[1] - r * np.cos(a), c[2] - r * np.sin(a) * tl], 1)); p0.append(np.stack([a, np.full(nb_, 0.), np.full(nb_, k)], 1))
-g = rings(rows, False); g.p0 = np.vstack(p0)
-if g.normals()[nb_ * 6 + 3] @ (g.v[nb_ * 6 + 3] - pc[6]) < 0:
-    g.f = [f[::-1] for f in g.f]
-
-
-def net(t):
-    """White lace over light: the meshes let it through, moths sit in it as dark shapes."""
-    k = t.z
-    q_ = np.linspace(0, 1, len(pc))
-    a = np.arctan2(t.wx - np.interp(k, q_, pc[:, 0]), np.interp(k, q_, pc[:, 1]) - t.wy)      # from the true place: no seam
-    lit = .35 + .65 * np.exp(-((k - .55) / .30) ** 2)
-    t.paint(t.ramp(k, [(0, '#0b222b'), (.35, TEAL0), (.62, TEAL1), (1, TEAL0)]))
-    n = 16
-    u, v = a / (2 * pi) * n, k * 17.
-    p, q = u + v * .5, u - v * .5
-    w = .13
-    m_ = np.maximum(np.abs(p - np.round(p)) < w, np.abs(q - np.round(q)) < w) * 1.
-    t.paint('#b9b3a4', m_ * .92)
-    r = HR * np.interp(k, [0, .35, .65, 1], [1., .92, .66, .1])
-    for a0, k0, s_, tr in ((-.75, .24, .25, 20), (.75, .37, .23, -18), (-.35, .51, .20, 8), (2.4, .30, .24, -12), (-2.5, .45, .21, 16)):
-        d = np.arctan2(np.sin(a - a0), np.cos(a - a0)) * r
-        w_, b_ = moth(Pad(t, d, (k0 - k) * BL), 0, 0, s_, tr)
-        t.paint(TEAL2, w_).paint(INK1, b_)
-    t.paint(BONE3, t.soft(.030 - k * BL)).paint(INK2, t.soft(.006 - np.abs(k * BL - .048)))
-    t.paint(BONE3, (k > .93) * 1.)
-
-
-m.add(dens(g.paint('#ffffff').use('glow:' + TEAL).brush(net), 1.5), bones=ch, power=6)
-
-ir = [np.column_stack([pc[i][0] + (rows[i][:, 0] - pc[i][0]) * .96, pc[i][1] + (rows[i][:, 1] - pc[i][1]) * .96, rows[i][:, 2]]) for i in (0, 4, 8, 12, len(pc) - 1)]
-g = rings(ir)                                                              # the inside of the bag, seen from above
-if g.normals()[nb_ + 3] @ (g.v[nb_ + 3] - pc[4]) > 0:
-    g.f = [f[::-1] for f in g.f]
-m.add(g.paint('#ffffff').use('glow:' + TEAL).brush(lambda t: t.paint(t.ramp((HP[2] - t.wz) / BL, [(0, TEAL0), (.45, TEAL1), (1, TEAL)]))), bones=ch, power=6)
-
+m = Token('mothilde', 'Mothilde, Moth of the Lost Chapel', deck='Undead', role='small', attribute='WIND', type='Zombie', level=3, atk=1200, defense=1600, accent=TEAL,
+          range='melee', reach=4.0, lore='One night the windows of the chapel flew away, and they took the scythes along.')
 m.budget = 45000
-HIT = A(0, -5.8, 1.15)
-effects(m, hit=tuple(HIT), ward=(0, -1.0, 0), W=.95, H=2.0, big=.95, ribs=0, clods=4, pit=(1.6, 1.5), wisps=2, windows=1)
+K_ = .66                                                                   # everything below is drawn 5 m high and made smaller when it is added
+FLY = A(0, 0, .56)                                                         # so far above the drawing she hovers
+PT = lambda *p: (A(*p) + FLY) * K_
+B1, B2, B3, B4 = (0, -.02, 1.60), (0, .02, 1.25), (0, -.10, .86), (0, -.34, .52)
+m.bone('root', (0, 0, 0), (0, 0, .2))
+m.bone('body', PT(*B1), PT(0, 0, 1.98), 'root')
+m.bone('head', PT(0, -.06, 2.10), PT(0, -.17, 2.36), 'body')
+m.bone('tail1', PT(*B1), PT(*B2), 'body'); m.bone('tail2', PT(*B2), PT(*B3), 'tail1'); m.bone('tail3', PT(*B3), PT(0, -.62, .34), 'tail2')
+FO, HO = A(.13, .02, 1.92), A(.12, .10, 1.72)                               # the shoulders of the two wings
+m.bone('fore1.L', PT(*FO), PT(.75, .15, 2.95), 'body'); m.bone('fore2.L', PT(.75, .15, 2.95), PT(1.35, .25, 3.95), 'fore1.L')
+m.bone('hind1.L', PT(*HO), PT(.62, .20, 1.05), 'body'); m.bone('hind2.L', PT(.62, .20, 1.05), PT(.95, .26, .30), 'hind1.L')
+m.bone('horn1.L', PT(.06, -.21, 2.34), PT(.30, -.27, 2.84), 'head'); m.bone('horn2.L', PT(.30, -.27, 2.84), PT(.92, -.2, 2.92), 'horn1.L')
+LEGS = (((.10, -.10, 1.78), (.42, -.42, 1.92), (.52, -.66, 1.42), (.40, -.80, 1.02)), ((.10, -.05, 1.62), (.36, -.30, 1.52), (.42, -.42, 1.00), (.28, -.50, .62)))
+for i, q in enumerate(LEGS): m.bone(f'leg{i}a.L', PT(*q[0]), PT(*q[1]), 'body'); m.bone(f'leg{i}b.L', PT(*q[1]), PT(*q[3]), f'leg{i}a.L')
+m.mirror_bones()
+m.soft += [dict(bones=['tail1', 'tail2', 'tail3'], w=.42, gain=.7, amp=2.5, most=26), *[dict(bones=[f'horn1.{q}', f'horn2.{q}'], w=.5, gain=.6, amp=1.5, most=22) for q in 'LR'], *[dict(bones=[f'leg{i}a.{q}', f'leg{i}b.{q}'], w=.6, gain=.5, amp=1, most=18) for q in 'LR' for i in (0, 1)]]
+
+
+def put(g, mat, fn, d=1.2, bone='body', bones=None, wing=None):
+    """wing: (which, side, shoulder, reach): the outer half bends a little later than the inner one."""
+    g = g.paint('#ffffff').use(mat); v = np.asarray(g.v, float); g.p0 = np.array(g._p0(), float); g.v = (v + FLY) * K_
+    if wing:
+        n, q, o, R = wing; w = smoothstep(np.linalg.norm(v - o * [q, 1, 1], axis=1) / R, .42, .85); k = '_L' if q > 0 else '_R'
+        weigh(g, **{n + '1' + k: 1 - w, n + '2' + k: w}); bone = None
+
+    def big(t):
+        t.wx, t.wy, t.wz = t.wx / K_, t.wy / K_, t.wz / K_ - FLY[2]
+        fn(t)
+    g = dens(g.brush(big), d)
+    m.add(g, None if wing or bones else bone, bones, 5) if not wing else m.parts.append(_own(g))
+
+
+def _own(g):
+    g.fx = False
+    return g
+
+
+# ---------------------------------------------------------------- the wings: panes set between ribs of stone, each pane a lancet
+def wing(name, q, o, a0, a1, reach, n, back, deep=.20):
+    """q: side; o: shoulder; from angle a0 to a1 (degrees, 0 = outwards, 90 = up); reach(k 0..1): how far; n lancets."""
+    o = A(*o); W_ = (name, q, A(abs(o[0]), o[1], o[2]), float(reach(np.array(.6)))) 
+
+    def at(k, r, off=0.):
+        """k 0..1 across the wing, r 0..1 outwards"""
+        k, r = np.asarray(k, float), np.asarray(r, float)
+        c = k * n; u = np.abs(2 * (c - np.floor(np.clip(c, 0, n - 1e-6))) - 1)
+        R = reach(k) * (1 - deep * (.75 * u + .25 * u ** 3.0)) * r
+        a = np.radians(a0 + (a1 - a0) * k) + .16 * r ** 2 * (a1 > 0)
+        x, z = R * np.cos(a), R * np.sin(a)
+        return np.stack([o[0] + q * x, o[1] + off + back * x - .10 * np.sin(np.clip(r, 0, 1) * pi) * 1., o[2] + z], -1)
+    nu, nr = n * 12 + 1, 13
+    K, r = np.linspace(0, 1, nu), np.linspace(.04, 1, nr)
+    A_, B_ = np.vstack([at(K, np.full(nu, x), -.012) for x in r]), np.vstack([at(K, np.full(nu, x), .012) for x in r])
+    f = [(i * nu + j, i * nu + j + 1, (i + 1) * nu + j + 1, (i + 1) * nu + j) for i in range(nr - 1) for j in range(nu - 1)]
+    N = nu * nr
+    g = Geo(np.vstack([A_, B_]), f + [tuple(x + N for x in t[::-1]) for t in f], sharp=180)
+    p = np.concatenate([np.column_stack([K, 0 * K, np.full(nu, x)]) for x in r]); g.p0 = np.vstack([p, p + [0, 1, 0]])
+    if g.normals()[N // 2][1] > 0:
+        g.f = [t[::-1] for t in g.f]
+
+    def glass(t):
+        k, r_ = t.x, t.z
+        c = k * n; i = np.clip(np.floor(c), 0, n - 1); s = c - i; R = reach(k)
+        w = R * r_ * math.radians(abs(a1 - a0)) / n                         # width of the pane here, metres
+        x = (s - .5) * w
+        t.paint(t.ramp(r_, [(0, TEAL3), (.09, TEAL2), (.20, TEAL1), (.36, TEAL0), (.56, INK1), (1, INK0)]))
+        t.paint(INK0, (.15 + .22 * np.sin(i * 2.4 + 1) + .14 * np.sin(np.floor(r_ * 9) * 5.1 + i * 3 + (x > 0) * 2)).clip(0, 1) * (r_ > .2))
+        lead = np.maximum(t.soft(.010 - np.abs(x)) * (r_ < .62) * (r_ > .16), t.soft(.009 - np.abs((r_ * 9 - np.round(r_ * 9)) / 9 * R)) * (r_ > .15) * (r_ < .62))
+        z = .42 * R; pad = Pad(t, x / z * .5, (r_ - .74) * R / z * .5)                # in the head of every lancet burns the flame of the house
+        t.paint(TEAL1, .85 * np.exp(-(x / (.17 * z)) ** 2 - ((r_ - .74) * R / (.40 * z)) ** 2) * (r_ > .5))
+        t.paint(TEAL2, pad.fill([(a * .5, b * .5) for a, b in FLAME], 4)).paint(TEAL3, pad.fill([(a * .27, b * .3 - .02) for a, b in FLAME], 4))
+        t.paint(INK0, lead).paint(INK0, t.soft(.030 - (w / 2 - np.abs(x))))
+    put(g, 'glow:' + TEAL, glass, 1.2, wing=W_)
+    P = lambda k, r, off=0.: at(np.array([k]), np.array([r]), off)[0]
+    ribs, tips = [], []
+    for i in range(1, n):
+        ribs.append(tube([P(i / n, x) for x in np.linspace(.03, 1, 9)], [.034, .032, .030, .028, .026, .025, .024, .023, .022], 7, 1, sharp=180))
+    ks = np.linspace(0, 1, n * 14 + 1)
+    ribs.append(tube([P(k, 1.0) for k in ks], .026, 7, 1, sharp=180))
+    ribs.append(tube([P(0, x) for x in np.linspace(.03, 1, 9)], .028, 7, 1, sharp=180))
+    ribs.append(tube([P(k, .47) + A(0, -.012, 0) for k in np.linspace(0, 1, n * 6 + 1)], .015, 5, 1, sharp=180))
+    for i in range(n):                                                     # every arch runs out into a blade
+        k = (i + .5) / n; b = P(k, .96); d = unit(P(k, 1) - P(k, .8)); L = .10 + .10 * reach(np.array(k))
+        tips.append(blade_([b - d * .05, b + d * L * .5 + UP * .01, b + d * L + A(0, 0, .04 * (a1 > 0))], A(0, -1, 0), .058, .024, 8, lambda s: np.interp(s, [0, .3, 1], [1, .8, .01])))
+    g = fuse(ribs + tips, .014, 3, 3000 if n > 4 else 2500)                # the tracery is one piece of ivory
+    put(g, 'bone', lambda t: (t.paint(t.ramp(np.sqrt((t.wx - o[0]) ** 2 + (t.wz - o[2]) ** 2), [(.1, BONE1), (.9, BONE2), (1.9, BONE3)])), t.shade(.5, t.hollow, PLUM)), 1.1, wing=W_)
+    return P, W_
+
+
+for q in (1, -1):
+    F, WF = wing('fore', q, (q * .13, .02, 1.92), 2, 64, lambda k: np.interp(k, [0, .25, .6, .85, 1], [1.45, 1.72, 2.05, 2.35, 2.45]), 5, .27)
+    wing('hind', q, (q * .12, .10, 1.72), -84, -8, lambda k: np.interp(k, [0, .16, .45, 1], [2.05, 1.95, 1.40, 1.22]), 4, .30)
+    # the scythe: the front edge of the wing goes on beyond it
+    P = [F(1, x, -.02) for x in (.02, .3, .6, .85, 1.0)]; d = P[-1] - P[-2]
+    P += [P[-1] + d * .9 + A(q * .16, -.03, -.02), P[-1] + d * 1.3 + A(q * .52, -.08, -.20), P[-1] + d * 1.25 + A(q * .92, -.12, -.52)]
+    b = blade_(P, A(0, -1, 0), .19, .035, 10, lambda s: np.interp(s, [0, .25, .55, .72, .88, 1], [.30, .42, .62, 1.0, .55, .01]))
+
+    def steel(t, L=None):
+        L = t.z.max(); k = t.z / L; W = np.interp(k, [0, .25, .55, .72, .88, 1], [.30, .42, .62, 1.0, .55, .01]) * .19
+        t.paint(t.ramp(k, [(0, INK0), (.5, INK1), (1, INK2)])).light(.25, np.exp(-((np.abs(t.x) / np.maximum(W, 1e-3) - .3) / .2) ** 2), INK4)
+        t.paint(BONE3, t.soft(.030 - (W - np.abs(t.x))) * (k > .45)).paint(BONE2, t.soft(.010 - (W - np.abs(t.x)))).paint(TEAL2, t.soft(.007 - np.abs(t.x)) * (k > .1) * (k < .8))
+    put(b, 'metal', steel, 1.3, wing=WF)
+
+# ---------------------------------------------------------------- the body: a dark spindle in furs, ribs of ivory round it like the vault of a nave, a long sting
+S = spline([(0, -.02, 2.10), (0, -.03, 1.86), (0, .00, 1.60), (0, .02, 1.25), (0, -.10, .86), (0, -.34, .52), (0, -.62, .34)], 6)
+s = np.linspace(0, 1, len(S))
+R = np.interp(s, [0, .10, .22, .34, .42, .60, .78, .90, 1], [.10, .19, .22, .15, .19, .17, .10, .045, .002]) * (1 + .05 * np.abs(np.cos(s * 34)) * (s > .38))
+put(tube(S, list(R), 26, 1, sharp=180), 'cloth', lambda t: (t.paint(t.ramp(t.wz, [(.3, INK0), (1.2, INK1), (2.1, INK2)])), t.paint(BONE2, (t.stripes(t.wz, .115, .20)) * (t.wz < 1.36) * (t.wz > .56)), t.paint(BONE3, t.soft(.52 - t.wz)), t.shade(.5, t.hollow, VIOLET)), 1.4, bones=['body', 'tail1', 'tail2', 'tail3'])
+tf = []
+for z, n, L, w, dn, r in ((2.03, 11, .46, .21, .62, .09), (2.09, 9, .36, .19, .05, .09), (2.12, 7, .27, .17, -.75, .13), (1.52, 9, .34, .18, 1.3, .11)):   # collar and belt of long fur
+    for i in range(n):
+        a = 2 * pi * (i + .5 * (n == 9)) / n; d = A(sin(a), -cos(a), 0)
+        tf.append(petal(A(0, 0, z) + d * r, unit(d - UP * dn), unit(UP + d * .4), L * (1 + .12 * math.sin(i * 5)), w, 14, bud(6, .8, .7, .40), .035, -.3, 6, -16))
+g = many(tf); g.p0 = np.vstack([x.p0 for x in tf])
+put(g, 'hair', lambda t: (t.paint(t.ramp(t.z, [(0, INK3), (.12, BONE1), (.26, BONE3)])), t.shade(.35, t.stripes(t.x, .024, .25), PLUM), t.shade(.5, t.hollow, VIOLET)))
+HC = A(0, -.17, 2.21)                                                      # a small dark head, two great calm lights
+put(ball(.155, 30, 20).scale(.95, 1.0, 1.02).move(*HC), 'cloth', lambda t: (t.paint(t.ramp(t.wz, [(2.05, INK0), (2.4, INK2)])), t.shade(.4, t.stripes(t.wx, .03, .25), VIOLET)), 1.4, 'head')
+for q in (1, -1):
+    n_ = unit(A(q * .72, -.72, .10)); c = HC + n_ * .122 + UP * .015
+    e = ball(.075, 26, 16).scale(1.0, .6, .50); e.v = np.asarray(e.v) @ np.array(Matrix.Rotation(q * math.radians(-22), 3, 'Y').transposed()) @ np.array(Matrix.Rotation(q * math.radians(45), 3, 'Z').transposed()) ; e.move(*c)
+    put(e, 'glow:' + TEAL2, lambda t, c=c: t.paint(t.ramp(np.hypot(t.wx - c[0], t.wz - c[2]), [(0, TEAL3), (.05, TEAL2), (.10, TEAL)])), 1.5, 'head')
+    o = HC + A(q * .06, -.04, .13)
+    P = spline([o, o + A(q * .10, -.08, .26), o + A(q * .30, -.10, .52), o + A(q * .62, -.06, .66), o + A(q * .92, .0, .60)], 5)
+    k = np.linspace(0, 1, len(P))
+    put(sweep(P, A(-q * .3, -1, .3), np.interp(k, [0, .10, .5, .85, 1], [.014, .05, .115, .07, .004]), .014, .10, 10), 'cloth', lambda t: (t.paint(t.ramp(t.z / t.z.max(), [(0, BONE1), (1, BONE3)])), t.shade(.75, t.stripes(t.z - np.abs(t.x) * .9, .036, .42), INK2), t.paint(INK1, t.soft(.007 - np.abs(t.x)))), 1.3, bones=[f'horn1.{"L" if q > 0 else "R"}', f'horn2.{"L" if q > 0 else "R"}'])
+    for i, L_ in enumerate(LEGS):
+        put(tube([A(*p) * [q, 1, 1] for p in L_], [.034, .030, .024, .002], 7, 3, sharp=180), 'metal', lambda t: (t.paint(INK1), t.paint(BONE2, t.stripes(t.wz, .16, .16))), .9, bones=[f'leg{i}{j}.{"L" if q > 0 else "R"}' for j in 'ab'])
+
+# ---------------------------------------------------------------- light: the grave, the window, two cuts, and five single moths that come up before her
+HIT = A(0, -4.0, 1.25)
+effects(m, hit=tuple(HIT), ward=(0, -1.35, 0), W=1.15, H=2.3, big=.95, ribs=0, clods=4, pit=(1.5, .9), wisps=1)
+for i, q in enumerate((1, -1)):                                            # the path of a scythe: one clean sickle of light
+    n = fx_bone(m, f'fx_cut{i}', HIT); a = np.radians(np.linspace(-62, 74, 26)); w = np.sin(np.linspace(0, pi, 26)) ** .8
+    P = lambda r: np.column_stack([q * r * np.cos(a) - q * .55, -.25 * np.cos(a), r * np.sin(a)]) + HIT
+    m.add(sheet([P(1.42 - .34 * w), P(1.42 - .12 * w), P(1.42 + .0 * w), P(1.42 + .05 * w)], [TEAL1, TEAL2, TEAL3, TEAL2], [0., .75, 1., 0.], False), n)
 MO = []
-for i in range(7):
-    n_ = m.bone(f'fx_moth{i}', HIT, HIT + UP * .2, None); MO.append(n_)
-    s_ = .30 + .07 * (i % 3)
+for i in range(5):
+    n = fx_bone(m, f'fx_moth{i}', (0, 0, 0)); MO.append(n); s_ = .34
     for q in (1, -1):
-        k = [(q * .02, .10), (q * .30, .42), (q * .56, .44), (q * .52, .18), (q * .30, -.02), (q * .36, -.22), (q * .20, -.40), (q * .03, -.18)]
-        c = np.array([q * .20, .06])
-        rows = [np.column_stack([(c + (np.array(k) - c) * f)[:, 0] * s_, -np.abs((c + (np.array(k) - c) * f)[:, 0]) * .45 * s_, (c + (np.array(k) - c) * f)[:, 1] * s_]) + HIT for f in (.05, .62, 1.)]
-        m.add(sheet(rows, [BONE3, TEAL3, TEAL2], [1., 1., .95]), n_)
-
-# ---------------------------------------------------------------- moves
+        k = np.array([(q * .02, .10), (q * .30, .42), (q * .60, .46), (q * .52, .18), (q * .30, -.02), (q * .36, -.22), (q * .20, -.42), (q * .03, -.18)]); c = np.array([q * .20, .06])
+        m.add(sheet([np.column_stack([(c + (k - c) * f)[:, 0], -np.abs((c + (k - c) * f)[:, 0]) * .5, (c + (k - c) * f)[:, 1]]) * s_ for f in (.05, .62, 1.)], [BONE3, TEAL3, TEAL2], [1., 1., .95]), n)
 
 
-def pose(at=(-.44, -.16, 1.33), along=(-.05, .03, 1), left=(.10, -.29, 1.36), lal=(-.50, -.45, .60), lpalm=(-.25, .95, .1), lean=0, turn=0, go=0., head=(0, 0, 0), palm=(.92, -.2, .1), pole=(-.9, .4, -.6), lpole=(.95, .3, -.6)):
-    """One hand on the staff of the net, the other at rest before her."""
-    p = {'hips': dict(rot=(lean * .4, -2, -5 + turn * .5), loc=(.03, go, -.02)), 'spine': (-3 + lean * .3, 2, -3 + turn * .25), 'chest': (1 + lean * .35, 1, -5 + turn * .25), 'neck': (2 - lean * .2, 0, -turn * .3), 'head': (-7 - lean * .5 + head[0], -2 + head[1], 12 + head[2] - turn * .5), 'shout': dict(scale=.001)}
-    for q, k in ((1, 'L'), (-1, 'R')):
-        m.place(p, 'leg.' + k, (q * .10, .02 + go, an[2]), (q * .2, -1, 0), q * 8)
-    m.hold(p, -1, A(*at) + A(0, go, 0), unit(A(*along)), unit(A(*palm)), pole)
-    m.hold(p, 1, A(*left) + A(0, go, 0), unit(A(*lal)), unit(A(*lpalm)), lpole)
-    return p
+# ---------------------------------------------------------------- moves. f, h: degrees the fore and the hind wings are swept forward (below 0: thrown back)
+def W(f, h=None, tip=None, up=0.):
+    h = f * .7 if h is None else h; tip = f * .30 if tip is None else tip
+    return {**both('fore1', 0, up, -f), **both('fore2', 0, 0, -tip), **both('hind1', 0, up * .4, -h), **both('hind2', 0, 0, -h * .3)}
 
 
-NT = carried(m, 'net')
-READY = pose()
-m.stance(READY)
-L = 96
-m.play('idle', L, {0: READY, 48: pose(at=(-.44, -.16, 1.338), lean=1.5, head=(3, 0, -7)), L: READY}, m.blink({}, 32, 82), NT, loop=True, step=3)
-H = 38
-K = eyes_({}, (0, 1), (14, .6), (H - 4, .6), (H + 2, 1.4), (81, 1))
-START = A(-.45, -1.35, 1.55)
-for i, n_ in enumerate(MO):                                                # she sweeps the net forward and lets them out
-    b, t0 = 2 * pi * i / 7, 24 + i
-    o = lambda f, k: tuple(START * (1 - k) + HIT * k - HIT + A(.75 * sin(b + f * .22) * (.30 + k * .60), 0, .42 * cos(b * 2 + f * .30) * (.4 + .6 * k)) + UP * .30 * math.sin(pi * k))
-    fl = lambda f: (1.15 * (.35 + .75 * abs(math.cos(f * .55 + i))), 1.15, 1.15)
-    ks = [(t0, (.1, .1, .1), o(t0, 0), (0, 0, 0))]
-    for f in range(t0 + 3, H + 23, 3):
-        k = min(1, (f - t0) / (H - t0 + 2.))
-        ks.append((f, fl(f), o(f, k ** 1.25), (0, 0, 25 * math.sin(f * .3 + b))))
-    ks.append((H + 26, (.05, .05, .05), o(H + 26, 1), (0, 0, 0)))
-    show(m, K, n_, *ks)
-ring_(m, K, H, (0, HIT[1], 0), 1.1, 16)
-whisper(m, K, H - 1, (0, HIT[1], .2), 1.1, 24)
-BACK_ = pose((-.46, .02, 1.52), (-.20, .30, 1), lean=-4, turn=-16, head=(-2, 0, 0))
-SWEEP = pose((-.20, -.62, 1.42), (-.05, -.82, .55), (.26, -.40, 1.40), (-.2, -.5, .8), (-.7, .3, .3), lean=6, turn=14, head=(0, -4, 0), palm=(.9, .1, .3), pole=(-.9, .3, -.4))
-m.play('attack', 81, {12: BACK_, 19: BACK_, 27: SWEEP, H + 14: SWEEP, 67: pose((-.42, -.24, 1.36)), 81: READY}, K, NT, hit=H)
-K = eyes_({}, (0, 1), (13, .5), (46, .5), (60, 1))
-window_(m, K, 14, 46, 29)
-GD = lambda y=0., b=0.: pose((-.10, -.44, 1.34), (.02, .0, 1), (.02, -.42, 1.10), (.0, .0, 1), (-.8, -.2, .1), 4 + b, 10, y, (9, 0, 0))
-m.play('defend', 63, {12: GD(), 28: GD(), 31: GD(.09, 4), 38: GD(), 46: GD(), 63: READY}, K, NT, guard=(14, 46))
-S = 66
-K = eyes_({}, (0, .1), (42, .1), (48, 1.35), (S, 1))
-open_grave(m, K, 1, 44)
-crumbs(m, K, 14, (0, 0, .05), 1.0, .5)
-whisper(m, K, 40, (-.4, -.2, .8), .8, 24)
-SL = pose((-.18, -.36, 1.33), (.0, .02, 1), lean=3, head=(20, 0, -6))
-m.play('summon', S, {0: SL, 40: SL, 52: pose((-.46, -.18, 1.39), head=(-4, 0, 0)), S: READY}, K, NT, root={0: (0, 0, -3.3), 5: (0, 0, -3.25), 30: (0, 0, .02), 34: (0, 0, 0), S: (0, 0, 0)})
+def B(z=0., y=0., rot=(0, 0, 0), x=0.):
+    return {'body': dict(loc=(x, y, z), rot=rot)}
+
+
+def key(*ds): return {k: v for d in ds for k, v in d.items()}
+
+
+m.stance({'body': (0, 12, 0)})                                             # she banks a little, always
+L = 90
+m.move('idle', L, {0: key(W(0), B()), 12: key(W(17), B(.05)), 28: key(W(-9), B(-.03)), 45: key(W(0), B(0.)), 57: key(W(17), B(.05)), 73: key(W(-9), B(-.03)), L: key(W(0), B()), 34: {'head': (0, 0, 0)}, 40: {'head': (4, 0, 22)}, 60: {'head': (4, 0, 22)}, 66: {'head': (0, 0, 0)}}, loop=True)
+
+H, L = 36, 78                                                              # wings thrown wide, a plunge, and both scythes close like shears
+K = {0: key(W(0), B()), 8: key(W(20), B(-.14, .10, (4, 0, 0))), 18: key(W(-42, -30, -8), B(.52, .42, (-16, -10, 0))), 25: key(W(-46, -34, -12), B(.58, .30, (-14, -12, 0))), 31: key(W(-20, -20, -18), B(.32, -1.45, (16, -12, 0))),
+     H: key(W(56, 26, 34), B(.02, -2.40, (24, -12, 0))), 39: key(W(82, 34, 40), B(-.02, -2.55, (22, -12, 0))), 46: key(W(78, 30, 34), B(.02, -2.45, (16, -10, 0))), 56: key(W(-14), B(.40, -1.30, (-8, 0, 0))), 64: key(W(22), B(.14, -.25, (-4, 0, 0))), 71: key(W(-6), B(-.03)), L: key(W(0), B()),
+     30: {'head': (-14, 0, 0)}, 44: {'head': (-10, 0, 0)}, 58: {'head': (0, 0, 0)}}
+for i, (n, t) in enumerate((('fx_cut0', H - 3), ('fx_cut1', H - 1))):
+    show(m, K, n, (t, (.5, .5, .5), (0, .3, 0), (0, 0, 0)), (t + 4, 1.05, (0, 0, 0), (0, 0, 0)), (t + 9, 1.18, (0, -.15, 0), (0, 0, 0)), (t + 14, (1.25, .05, .05), (0, -.2, 0), (0, 0, 0)))
+ring_(m, K, H, (0, HIT[1], 0), 1.15, 16)
+whisper(m, K, H + 2, (0, HIT[1], .3), .8, 22)
+m.move('attack', L, K, hit=H)
+
+G0, G1, L = 13, 45, 63                                                     # the wings close before her like the two halves of a church door
+SH = lambda z=0., y=0., d=0.: key(W(74 + d, 60 + d, 20), B(z - .10, y, (6, -12, 0)), {'head': (16, 0, 0)})
+K = {0: key(W(0), B()), 6: key(W(-14), B(.06)), G0: SH(), 27: SH(.03), 30: SH(0, .16, 5), 37: SH(.02), G1: SH(), 54: key(W(-10), B(.04), {'head': (0, 0, 0)}), L: key(W(0), B())}
+window_(m, K, G0, G1, 28)
+m.move('defend', L, K, guard=(G0, G1))
+
+S = 72                                                                     # five moths come out of the grave first; then she, with folded wings, and opens them
+K = {0: key(W(80, 64, 24), B(-4.2)), 18: key(W(80, 64, 24), B(-4.2)), 38: key(W(78, 62, 24), B(.30, 0, (-8, 0, 0))), 46: key(W(-34, -26, -10), B(.10, 0, (4, 0, 0))), 55: key(W(16), B(-.05)), 63: key(W(-6), B(.02)), S: key(W(0), B())}
+open_grave(m, K, 1, 48)
+crumbs(m, K, 19, (0, 0, .05), 1.0, .6)
+for i, n in enumerate(MO):
+    a, t0 = 2 * pi * i / 5 + .5, 6 + 2 * i; ks = [(t0, .05, (0, 0, -.1), (0, 0, 0))]
+    for j in range(1, 14):
+        k = j / 13; f = t0 + 3 * j; r = .35 + 1.35 * k; b = a + 2.3 * k
+        ks.append((f, (.35 + .75 * abs(math.cos(j * 1.25 + i)), 1., 1.) if j < 13 else .02, (r * sin(b), -r * cos(b) * .7 - .2, .25 + 2.9 * k ** .8 + .12 * math.sin(j * 1.1 + i)), (0, 18 * math.sin(j * .9 + i), math.degrees(b) * .25)))
+    show(m, K, n, *ks)
+m.move('summon', S, K)
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=-14, pitch=0, zoom=1.05), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=-24, pitch=2, zoom=1.14), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=0)

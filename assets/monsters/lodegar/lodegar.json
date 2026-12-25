@@ -1,59 +1,59 @@
 {
   "slug": "lodegar",
-  "name": "Lodegar, the Running Blade",
+  "name": "Lodegar, the Riderless Wheel",
   "deck": "Tech",
   "attribute": "EARTH",
-  "type": "Magnetic Beast",
+  "type": "Magnetic Engine",
   "accent": "#5fe4ff",
   "level": 4,
   "atk": 1800,
   "defense": 1200,
   "range": "melee",
   "reach": 4.4,
-  "lore": "It was forged in one piece, from the brow to the tip of the tail, and it has not stood still since. Those it has passed notice it only when the wind follows.",
+  "lore": "The rider fell off long ago. The wheel has noticed that it turns better so.",
   "model": "lodegar.glb",
   "art": "lodegar_art.png",
-  "tris": 32500,
-  "bones": 30,
+  "tris": 22302,
+  "bones": 27,
   "size": [
-    0.49,
-    4.25,
-    1.39
+    1.07,
+    3.35,
+    3.25
   ],
   "min": [
-    -0.24,
-    -1.73,
-    0.35
+    -0.53,
+    -1.67,
+    0.1
   ],
   "max": [
-    0.25,
-    2.53,
-    1.74
+    0.53,
+    1.67,
+    3.35
   ],
   "clips": {
     "idle": {
-      "seconds": 1.867,
+      "seconds": 4.0,
       "loop": true
     },
     "attack": {
-      "seconds": 2.333,
+      "seconds": 2.6,
       "loop": false,
-      "hit": 0.933
+      "hit": 1.133
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
         0.3,
-        1.433
+        1.5
       ]
     },
     "summon": {
-      "seconds": 2.067,
+      "seconds": 2.533,
       "loop": false
     },
     "defeat": {
-      "seconds": 1.667,
+      "seconds": 1.933,
       "loop": false
     }
   },
