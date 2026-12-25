@@ -83,7 +83,6 @@ def body(t):
     for k in range(4):
         s_ = t.soft(rbox((np.abs(w) - 2.2) * .44, t.z - .34 - k * .11, .26, .056, .02)) * out_
         t.paint('#04070e', s_).raise_(-.009, s_); t.paint(CYAN_LO, t.soft(rbox((np.abs(w) - 2.2) * .44, t.z - .34 - k * .11, .19, .018, .008)) * out_)
-    mark(t, -t.wx, -(t.wy - .62), .26, hood * smoothstep(t.n[:, 2], .5, .7), hot=False)
     front = t.soft(.03 - t.z, .02) * (1 - out_)                              # the face of the drum: rings of light round the lens
     t.paint('#050a16', front)
     for q in (.245, .315, .375):
@@ -153,7 +152,7 @@ R_ = lambda y=0, z=0, rx=0, ry=0, rz=0: {'rig': dict(loc=(0, y, z), rot=(rx, ry,
 sun = lambda a: {'panel.L': (a, 0, 0), 'panel.R': (a, 0, 0)}
 m.play('idle', 110, {28: add_pose(R_(0, .06, 0, 4), jaws(5), sun(8)), 55: add_pose(R_(0, .01, 0, 0), jaws(-3), sun(0)), 82: add_pose(R_(0, .06, 0, -4), jaws(5), sun(-8))}, loop=True, light={28: 1.1, 55: .95, 82: 1.1})
 K = {13: add_pose(R_(.20, .12, -8, 0), jaws(-10, -10, -10), sun(24)), 24: add_pose(R_(.28, .16, -5, 22), jaws(26, 26, 22), sun(40)), 31: add_pose(R_(.05, .10, 0, 45), jaws(30, 28, 24), sun(40)), 40: add_pose(R_(-.10, .08, 0, 60), jaws(26, 24, 20), sun(40)),
-     47: add_pose(R_(-.45, .02, 3, 90), jaws(-16, -26, -30), sun(20)), 54: add_pose(R_(-.38, .03, 2, 90), jaws(-14, -24, -28), sun(14)), 68: add_pose(R_(0, .02, 0, 90), jaws(2), sun(0)), 78: R_(0, 0, 0, 90)}
+     47: add_pose(R_(-.45, .02, 3, 90), jaws(-16, -26, -30), sun(20)), 54: add_pose(R_(-.38, .03, 2, 90), jaws(-14, -24, -28), sun(14)), 66: add_pose(R_(-.05, .03, 0, 28), jaws(2), sun(4))}
 for i in range(3):                                                           # rings that run home along the light
     f0 = 31 + 4 * i
     for f_, v_ in {f0: dict(loc=(0, -.3, 0), scale=HID), f0 + 3: dict(loc=(0, .2, 0), scale=1.1), f0 + 12: dict(loc=(0, 4.4, .40), scale=.55), f0 + 14: dict(loc=(0, 4.8, .42), scale=HID)}.items():
@@ -167,4 +166,4 @@ down = add_pose(R_(.1, -.72, 5, 7, 0), jaws(10, -8, -20), {'panel.L': (12, 10, 0
 m.play('defeat', 46, {0: {}, 8: add_pose(R_(0, .10, -4), jaws(12)), 18: add_pose(R_(.05, -.10, 4, 6), jaws(4)), 28: down, 32: add_pose(down, R_(0, .05)), 36: down, 46: down}, light={8: 1.2, 20: 0, 46: 0})
 
 if __name__ == '__main__':
-    m.finish(ao=.3, card=dict(clip='idle', frame=28, yaw=30, pitch=-3, zoom=1.12, fov=40))
+    m.finish(ao=.3, card=dict(clip='idle', frame=28, yaw=30, pitch=-3, zoom=1.02, fov=40, shift=(.075, 0)))

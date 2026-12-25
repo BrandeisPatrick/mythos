@@ -25,8 +25,8 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | --- | --- | --- | --- | --- |
 | lodegar | hound | 4, 1800 / 1200 | dog, tail of beads | bites with a head that flies ahead |
 | medusync | **new** whole deep-sea jellyfish of dark steel, no face | 3, 1100 / 1900 | ribbed bell with a hem of light, twelve long threads, four ruffled arms | opens like a flower and fires from its heart |
-| coilopter | beetle | 4, 1600 / 1700 | round, wing cases wide open | lifts and rams |
-| palmagon | hand | 4, 1900 / 1000 | an open hand, seven parts | grips from afar |
+| coilopter | **new** gunship on two great fans, no face | 4, 1600 / 1700 | narrow hull, two wide rings, two long coil guns | dives and fires at close range |
+| palmagon | **new** orbital grab, no face | 4, 1900 / 1000 | four steel jaws round a tractor light, two solar wings | pulls with its light and clamps shut |
 | solenake | snake | 3, 1400 / 1300 | S of beads, hood of two plates | whips |
 | repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
