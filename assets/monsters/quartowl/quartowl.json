@@ -1,0 +1,58 @@
+{
+  "slug": "quartowl",
+  "name": "Quartowl, Reader of the Small Hours",
+  "deck": "Magician",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 3,
+  "atk": 1100,
+  "defense": 1900,
+  "range": "ranged",
+  "reach": 6.2,
+  "role": "small",
+  "accent": "#ffd98a",
+  "lore": "It was returned to the library ninety years late, and it had read itself in the meantime. The fine is still open, because no clerk has dared to look it in the eye for that long.",
+  "model": "quartowl.glb",
+  "art": "quartowl_art.png",
+  "tris": 21748,
+  "bones": 22,
+  "size": [
+    1.37,
+    0.84,
+    1.58
+  ],
+  "min": [
+    -0.69,
+    -0.43,
+    0.02
+  ],
+  "max": [
+    0.69,
+    0.41,
+    1.6
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.4,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,58 @@
+{
+  "slug": "trileon",
+  "name": "Trileon, Three Times a Lion",
+  "deck": "Myth",
+  "role": "medium",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "atk": 2200,
+  "defense": 2000,
+  "accent": "#ffd76a",
+  "range": "melee",
+  "reach": 3.9,
+  "lore": "Three lions fell from three different gates on the same night. The goldsmith who was asked to mend them had gold enough for one, and has never been asked again how he chose the parts, because it walked out of his shop before he could say.",
+  "model": "trileon.glb",
+  "art": "trileon_art.png",
+  "tris": 35018,
+  "bones": 39,
+  "size": [
+    1.2,
+    2.91,
+    2.31
+  ],
+  "min": [
+    -0.61,
+    -1.46,
+    -0.01
+  ],
+  "max": [
+    0.59,
+    1.45,
+    2.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.3
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
