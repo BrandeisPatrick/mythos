@@ -854,7 +854,7 @@ FR = (0, -1, .15)
 trunk = Limb([(0, .17, .63), (0, .13, .77), (0, .06, .93), (0, -.01, 1.07), (0, -.05, 1.17)], [(.215, .19, .19), (.285, .265, .22), (.290, .265, .20), (.235, .200, .165), (.150, .125, .130)], k=.09, bones=['hips', 'spine', 'chest'], up=FR)
 neck = Limb([(0, -.01, 1.10), (0, -.075, 1.245), (0, -.165, 1.365), (0, -.27, 1.440)], [(.155, .135, .150), (.118, .108, .115), (.102, .096, .100), (.098, .085, .085)], k=.08, bones=['chest', 'neck1', 'neck2', 'head'], up=(0, .6, .8))
 arm = Limb([(.205, -.04, 1.090), (.265, -.01, 1.015), (.345, .035, .900), (.372, .035, .855), (.358, -.075, .800), (.350, -.165, .762)], [(.082, .092), (.080, .085), (.060, .063), (.058, .060), (.050, .052), (.038, .040)], k=.05, bones=['arm1.L', 'arm2.L', 'hand.L'], up=(0, -.5, 1), soft=.6)
-leg = Limb([(.150, .12, .68), (.215, .03, .56), (.262, -.075, .445), (.268, -.060, .380), (.275, .060, .290), (.275, .150, .210)], [(.150, .195), (.145, .175), (.105, .112), (.090, .098), (.068, .076), (.052, .056)], k=.07, bones=['leg1.L', 'leg2.L', 'foot.L'], up=FR, soft=.6)
+leg = Limb([(.150, .12, .68), (.215, .03, .56), (.262, -.075, .445), (.268, -.060, .380), (.275, .060, .290), (.275, .150, .210)], [(.150, .195), (.145, .175), (.105, .112), (.090, .098), (.068, .076), (.052, .056)], k=.07, bones=['leg1.L', 'leg2.L', 'foot.L'], up=FR, soft=1.0)
 shank = Limb([(.275, .155, .210), (.275, .125, .130), (.275, .060, .060)], [(.051, .054), (.052, .053), (.066, .054)], k=.035, bones=['foot.L'], up=FR)
 toes = [Limb([(.275 + .03 * k, .045, .053), (.275 + .072 * k, -.040, .048), (.275 + .100 * k, -.110 + .022 * abs(k), .036)], [(.052, .046), (.050, .042), (.040, .034)], k=.028, bones=['foot.L']) for k in (-1, 0, 1)]
 tl = Limb([(0, .16, .72), *TAIL], [(.205, .19, .19), (.185, .165, .17), (.150, .138, .142), (.118, .108, .112), (.090, .084), (.066, .062), (.047, .045), .030], k=.11, bones=['hips', *tail], up=(0, .3, .95))
@@ -865,7 +865,7 @@ muzzle = Limb([(0, -.38, 1.462), (0, -.50, 1.440), (0, -.61, 1.410), (0, -.695, 
 brow = Limb([(.036, -.52, 1.492), (.074, -.455, 1.522), (.098, -.385, 1.526), (.090, -.300, 1.515)], [.013, .022, .024, .014], k=.026, bones=['head'])
 root_ = Limb([(0, -.52, 1.468), (0, -.40, 1.515), (0, -.25, 1.545), (0, -.12, 1.560)], [(.036, .030), (.058, .052), (.066, .060), (.050, .045)], k=.045, bones=['head'])      # where the crest grows from
 body = Body(trunk, neck, tl, *two(arm, leg, shank, *toes), skull, *two(cheeks), muzzle, *two(brow), root_, *two(Ell(EYE - ED * .010, ER * 1.12, k=.018, bones=['head'])))
-skin = body.mesh(.0172 if not DRAFT else .026, relax=26, tau=.030)
+skin = body.mesh(.0172 if not DRAFT else .026, relax=26, tau=.045, even=40)
 
 
 def zig(x, n=1.0):
@@ -1007,10 +1007,12 @@ nr_ = len(rows)
 f = grid(P, True) + [(nr_ * NS, (j + 1) % NS, j) for j in range(NS)] + [(nr_ * NS + 1, (nr_ - 1) * NS + j, (nr_ - 1) * NS + (j + 1) % NS) for j in range(NS)]
 g = outward(Geo(v, f, sharp=180, mat='bone'))
 g.p0 = np.vstack(Q + [[[0, 0, 1]], [[.80, 0, -1]]])
+round_ = lambda s, a, o: np.stack([np.cos(a) * np.where(o >= 0, 1, .5), s, np.sin(a) * np.where(o >= 0, 1, .5)], 1)      # own coordinates without a seam
+flat_ = lambda q: (q[:, 1], np.arctan2(q[:, 2], q[:, 0]), np.where(np.hypot(q[:, 0], q[:, 2]) > .75, 1, -1))
 
 
 def crest_paint(p, q):
-    s, a, o = q.T
+    s, a, o = flat_(q)
     c = ramp(s, (0, HIDE), (.16, '#a8683a'), (.40, '#d9ae72'), (.70, '#f3dcab'), (1, IVORY))
     c = lay(c, HIDE3, smoothstep(np.sin(a), .2, 1.0) * smoothstep(s, .75, .2) * .55)                          # darker along its back
     L_ = s * cd[-1]
@@ -1029,8 +1031,8 @@ def crest_paint(p, q):
     return np.where((o < 0)[:, None], ins, c)
 
 
-g.p0 = g.p0.copy()
-s_ = g.p0[:, 0]
+s_ = g.p0[:, 0].copy()
+g.p0 = round_(*g.p0.T)
 wh = 1 - smoothstep(s_, .20, .42); w1 = smoothstep(s_, .20, .42) * (1 - smoothstep(s_, .50, .66)); w2 = smoothstep(s_, .50, .66) * (1 - smoothstep(s_, .76, .90)); wb = smoothstep(s_, .76, .90)
 g.w = ('fixed', ['head', 'crest1', 'crest2', 'bell'], np.stack([wh, w1, w2, wb], 1))
 m.add(painted(g.surface('smooth'), crest_paint, 'bone'))
@@ -1082,11 +1084,11 @@ def lid(R, a0, a1, col, tilt, thick=.005):
     return g.paint(col).rot(0, tilt, 0).surface('smooth').aim(EYE, EU, ED)
 
 
-m.add(lid(ER * 1.03, 14, 176, HIDE3, 14), 'lid.L', mirror=True)
+m.add(lid(ER * 1.03, 25, 176, HIDE3, 19), 'lid.L', mirror=True)
 m.add(lid(ER * 1.02, -28, -176, HIDE3, 4, .004), 'head', mirror=True)
 
 # ---------------------------------------------------------------- the mantle: woven, open to the arms, longest behind
-MB = Body(trunk, neck, *two(Ell((.215, -.04, 1.06), (.105, .115, .095), k=.06, bones=['chest'])))
+MB = Body(trunk, neck, *two(Ell((.222, -.035, 1.065), (.122, .128, .108), k=.06, bones=['chest'])))
 NA, NM = 126, 22
 aa = np.linspace(0, 2 * np.pi, NA, endpoint=False)
 fw, sd = np.cos(aa), np.abs(np.sin(aa))                                    # 1 in front, -1 behind
@@ -1128,7 +1130,7 @@ def mantle_w(a, t):
 
 def mantle_paint(p, q):
     """Ivory wool with woven bands: peaks in chestnut, a turquoise band with diamonds, a gold hem."""
-    a, t, o = q.T
+    t, a, o = flat_(q)
     k = a / (2 * np.pi)
     c = ramp(t, (0, '#f7e6c2'), (1, IVORY))
     c = lay(c, IVORY2, edge(.10 - np.abs(((t * 26) % 1) - .5), .05) * .30)                                    # the weave
@@ -1146,6 +1148,7 @@ def mantle_paint(p, q):
 
 
 g.w = mantle_w(g.p0[:, 0], g.p0[:, 1])
+g.p0 = round_(g.p0[:, 1], g.p0[:, 0], g.p0[:, 2])
 m.add(painted(g.surface('smooth'), mantle_paint, 'cloth'))
 hem_ = rowsO[-1]
 for j in range(0, NA, 3):                                                  # tassels
@@ -1439,11 +1442,12 @@ for i in range(RN):                                                        # wha
     if big_:
         m.add(wavehoop(.36, .030, .018, 10, GL2, '#fff6da', .8, 72).move(*P0_), f'fx_ring{i}')
 for i in range(DN):                                                        # dust that rolls along the ground before the sound, as a low curling crest
-    a = np.radians(np.linspace(-90 - 66, -90 + 66, 45))
-    prof_ = np.array([(-.16, .0, 0), (-.05, .035, .35), (.045, .105, .62), (.055, .185, .80), (-.005, .235, .85), (-.075, .215, .62), (-.095, .160, .25), (-.070, .125, 0)])
-    taper = np.sin(np.linspace(.06, np.pi - .06, 45)) ** .75 * (1 + .13 * np.cos(np.linspace(0, 9 * np.pi, 45) + i))
-    P = np.stack([np.stack([np.cos(a) * (.92 + x * taper), np.sin(a) * (.92 + x * taper), z * taper], 1) for x, z, _ in prof_])
-    m.add(fxgeo((P + P0_ - V(0, 0, .045)).reshape(-1, 3), grid(P), ramp(np.repeat(prof_[:, 1] / .235, 45), (0, '#b07a48'), (.6, DUST), (1, '#fbe6c2')), np.repeat(prof_[:, 2], 45) * np.clip(np.tile(taper, 8), 0, 1) ** .6 * .9), f'fx_dust{i}')
+    for j, (R, wd, half, z, al) in enumerate(((1.0, .075, 62, .05, .95), (.84, .055, 48, .10, .75), (.68, .038, 34, .07, .55))):
+        for part in range(3):                                              # broken arcs, one behind the other, like sand drawn by a drum
+            a0 = -half + 2 * half * part / 3 + 3; a1 = -half + 2 * half * (part + 1) / 3 - 3
+            a = np.radians(-90 + (6 if j % 2 else -4) + np.linspace(a0, a1, 12))
+            P = np.stack([np.cos(a) * R, np.sin(a) * R, z + .07 * np.sin(np.linspace(0, np.pi, 12))], 1)
+            m.add(ribbon(P, wd, (0, 0, 1), '#c08a56', '#f7dfb6', al, (1, 1), 2), f'fx_dust{i}')
 for i in range(3):
     m.add(wavehoop(.26, .050, .0, 8, GL2, '#fff6da', .95, 56).move(*P0_), f'fx_beat{i}')
 for nm, k0 in (('fx_in', 0), ('fx_in2', 1)):                               # the breath: strands of wind that stream into the bell
@@ -1609,4 +1613,4 @@ for i in range(RN):
 mo.clip('summon', SL, K, live=trem, settled=True, fx=fx, after=joined(IDLE[0], SL))
 
 if __name__ == '__main__':
-    m.finish(soft=1, ao=.35, ao_dist=.28, ao_tint='#5a3038', card=dict(clip='idle', frame=0, yaw=28, pitch=-3, zoom=1.24, shift=(0, 0)))
+    m.finish(soft=1, ao=.35, ao_dist=.28, ao_tint='#5a3038', card=dict(clip='idle', frame=0, yaw=28, pitch=-3, zoom=1.24, shift=(-.12, 0)))
