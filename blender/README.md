@@ -211,6 +211,12 @@ the twenty places, `G.edge` the side of the platform, `G.ground` the land or sea
   pendulums), `sway` (cloth, leaves; `Geo.mark` or `grid(t=)` says how loose each point is), `bob`, `pulse` (lamps), `crowd`. `G.flame`, `falls` and `crags(flow=)` make shapes of the part `live`, which the game
   draws without a picture. `G.info['flow']` lets the land drift (`water`, `lava`, `mist`, `fog`). Every distinct move costs one draw call, so give things that belong together the same one. `game/life.js` does the rest.
 - `G.lift` raises shadows that would be nearly black: `prop=(0.05, 0.6)` brightens everything darker than 0.05.
+- **The calm finish** (`dragon`, `fish`, `dino`; the others follow): few colours, smooth shapes, fine material, much shade. `G.floor(None, None, None, shape=..., finish=dict(tones=(dark, middle, light), stones='plates|blocks|none',
+  grain='basalt|marble|sand', ...))` hands the floor to `blender/carve.py`: Blender only lights a flat sheet, and numpy carves stones, places, medallion and grain into it as one relief, without noise. All keys: `LOOK` there. After a full run,
+  `blender/carve.py <name>` paints the floor again in half a minute; numbers in `build/grounds/<name>_look.json` are tried out that way before they go into the theme.
+  For everything else: `soft(name, dark, middle, light, kind)` (battle.py: stone, marble, sand, metal, bone, with round edges and shade in the joints), `sheet(name, half, f)` for land drawn point by point, `crags(..., calm=True)`,
+  `smooth` and `fillet` for round outlines, `G.sun(..., angle=0.09)` for soft shadows, `brazier(..., hot=(outer, inner colour of the flame))`.
+  One family of three neighbouring tones for floor, land and props, one small accent, and that one never on the table. Front braziers go to |x| > 10.2: `clearFront` in world.js flattens what stands nearer.
 - `clockwork`, `candy` and `arcade` in `blender/grounds/` are examples of themes in their own file.
 
 ## Graveyards

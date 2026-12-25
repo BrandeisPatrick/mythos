@@ -1,0 +1,62 @@
+{
+  "slug": "fillet",
+  "name": "Crispy Fillet",
+  "role": "normal",
+  "attribute": "WATER",
+  "type": "Food",
+  "level": 3,
+  "atk": 1300,
+  "defense": 900,
+  "accent": "#ffc86a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It came up with the morning boat, and by noon you hear it crackle.",
+  "deck": "Kitchen",
+  "model": "fillet.glb",
+  "art": "fillet_art.png",
+  "tris": 4976,
+  "bones": 8,
+  "size": [
+    3.56,
+    2.83,
+    1.13
+  ],
+  "min": [
+    -1.42,
+    -1.35,
+    -0.02
+  ],
+  "max": [
+    2.14,
+    1.48,
+    1.11
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 1.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

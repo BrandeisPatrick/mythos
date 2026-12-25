@@ -1,0 +1,62 @@
+{
+  "slug": "cheddar",
+  "name": "Aged Cheddar",
+  "role": "normal",
+  "attribute": "LIGHT",
+  "type": "Food",
+  "level": 2,
+  "atk": 1000,
+  "defense": 1000,
+  "accent": "#ffc23a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Two winters in the cellar taught it patience; one minute of heat and it gives everything.",
+  "deck": "Kitchen",
+  "model": "cheddar.glb",
+  "art": "cheddar_art.png",
+  "tris": 7064,
+  "bones": 8,
+  "size": [
+    2.84,
+    2.82,
+    0.98
+  ],
+  "min": [
+    -1.44,
+    -1.41,
+    -0.03
+  ],
+  "max": [
+    1.39,
+    1.41,
+    0.95
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

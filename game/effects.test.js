@@ -15,7 +15,7 @@ const kinds = (l) => l.map((e) => e.e);
 test('every effect belongs to a monster that exists, has a deed, a sentence and a sign', () => {
   const planned = new Set([...fs.readFileSync(new URL('../blender/BRIEFS.md', import.meta.url), 'utf8').matchAll(/^- \*\*(\w+)\*\*/gm)].map((m) => m[1])); // written down, on the way
   for (const [slug, f] of Object.entries(EFFECTS)) {
-    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'back', 'bench', 'dock', 'sprout', 'stack', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune', 'seal', 'seed', 'part', 'free'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
+    assert.ok(by[slug] || planned.has(slug), slug); assert.ok(['come', 'flip', 'win', 'hurt', 'fall', 'gone', 'back', 'bench', 'dock', 'sprout', 'stack', 'given', 'leave', 'hold', 'turn', 'stand', 'main'].includes(f.when), slug); assert.equal(f.when === 'main' || by[slug]?.role === 'form', ['card', 'life', 'give', 'rest', 'rune', 'seal', 'seed', 'part', 'free'].includes(f.cost) || by[slug]?.role === 'form', slug); // a form may have its price
     assert.ok(f.when === 'stand' ? ['aura', 'dread', 'hard', 'pierce', 'double', 'lord', 'toll', 'gear', 'slip', 'embalm', 'muster', 'snip', 'strings', 'chime', 'face'].includes(f.deed) : DO[f.deed], slug); assert.match(effectText(slug), /^[A-Z].*[a-zK]\.$/); assert.ok(effectSign(slug).line, slug);
     assert.doesNotMatch(effectText(slug) + effectSign(slug).line, /undefined|NaN/);
   }

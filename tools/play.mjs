@@ -68,7 +68,7 @@ try {
       need(await p.evaluate(() => game.d.winner !== null), 'the duel did not end: ' + JSON.stringify(did));
       await p.waitForFunction(() => !document.getElementById('over').hidden, null, { timeout: 5000, polling: 50 });
       const r = await p.evaluate(() => ({ winner: game.d.winner, turn: game.d.turn, life: game.d.side.map((x) => x.life), shown: ['life0', 'life1'].map((x) => +document.getElementById(x).textContent), over: !document.getElementById('over').hidden }));
-      need(r.life.join() === r.shown.join(), `the screen shows ${r.shown}, the rules say ${r.life}`);
+      need(r.life.join() === r.shown.map((x) => x * 100).join(), `the screen shows ${r.shown}, the rules say ${r.life}`);
       console.log('duel', n + 1, JSON.stringify({ ...r, ...did }));
     }
     await shot('over');

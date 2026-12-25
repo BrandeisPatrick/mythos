@@ -1,0 +1,62 @@
+{
+  "slug": "tomato",
+  "name": "Ripe Tomato",
+  "role": "normal",
+  "attribute": "WATER",
+  "type": "Food",
+  "level": 2,
+  "atk": 1100,
+  "defense": 900,
+  "accent": "#ff5a3a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "It took the whole of August to get this red, and one good knife to show it.",
+  "deck": "Kitchen",
+  "model": "tomato.glb",
+  "art": "tomato_art.png",
+  "tris": 18404,
+  "bones": 7,
+  "size": [
+    2.49,
+    2.87,
+    2.09
+  ],
+  "min": [
+    -1.23,
+    -1.5,
+    -0.03
+  ],
+  "max": [
+    1.26,
+    1.37,
+    2.06
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 1.933,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

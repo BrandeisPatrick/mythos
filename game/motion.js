@@ -27,7 +27,7 @@ const PILE = { cupalier: /^(t\d|spire)$/, macarella: /^s\d$/, clubossus: /^(lay\
 const OWN = { pavorion: [/^rib\d$/, 3, 0.34, 0.16, 0.02], drakhavn: [/^w[12]$/, 2.8, 0.36, 0.14, 0.012], hrafnor: [/^w[bc]$/, 3.2, 0.36, 0.14, 0.01], alarin: [/^sL\d$/, 3.4, 0.34, 0.12, 0.012], rotorix: [/^t\d\d$/, 2.1, 0.34, 0.24, 0.05], alcyrix: [/^wing[3]$/, 3.1, 0.36, 0.15, 0.012] };
 const CARRIES = /^(hips|root|rig|body|base|rump|loin|croup|withers|hop|pack|core|hull)$/; // what legs hang on besides the trunk
 // How much a deck gives way: flesh and cloth wholly, machines hardly (they only take a recoil), and which loose parts a machine has at all.
-const SOFT = { Tech: 0.3, Starship: 0.3, Racer: 0.3, Trooper: 0.35, Clockwork: 0.35, Topology: 0.5, Pixel: 0.8, Puppet: 0.75 }, HARD = new Set(['Tech', 'Starship', 'Racer', 'Trooper', 'Clockwork']), STILL = /^(cape|thread|arm\d+_\d|tail\d|lobe|jaw)/;
+const SOFT = { Fish: 0.62, Tech: 0.3, Starship: 0.3, Racer: 0.3, Trooper: 0.35, Clockwork: 0.35, Topology: 0.5, Pixel: 0.45, Puppet: 0.75 }, HARD = new Set(['Tech', 'Starship', 'Racer', 'Trooper', 'Clockwork']), STILL = /^(cape|thread|arm\d+_\d|tail\d|lobe|jaw)/;
 const PART = /_\d+$/; // the Pixel deck: single blocks that sit on a bone, they must not come loose from it
 const TAU = Math.PI * 2, clamp = (x, a, b) => (x < a ? a : x > b ? b : x), wrap = (a) => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; };
 const bare = (n) => n.replace(/([a-z\d])[LR]$/, '$1').replace(/^([a-z]+\d*)[LR](_\d+)$/, '$1$2');
@@ -85,7 +85,7 @@ export function rig(gltf, card, body) {
   mixer.stopAllAction(); mixer.uncacheRoot(body); body.updateMatrixWorld(true);
   const quads = legs.some((l) => { for (let x = nodes[l.at_[0]].up; x >= 0; x = nodes[x].up) if (nodes[x].kind === 2) return true; return false; });
   for (const n of nodes) if (n.kind === 2 && n.c) n.share *= 0.3; // a chest that stands on legs of its own cannot give way much
-  return (gltf.rig_ = { nodes, deep, legs: legs.map((l) => l.at_), mode, heart: at.get(heart), size: Math.min(tall, 4.5), quads, gown: tops.some((b) => /^gown/.test(b.name)), hard, soft: SOFT[deck] ?? 1, clips: curves(gltf, card), living: !hard && deck !== 'Topology' && deck !== 'Kitchen', tall });
+  return (gltf.rig_ = { nodes, deep, legs: legs.map((l) => l.at_), mode, heart: at.get(heart), size: Math.min(tall, 4.5), quads, gown: tops.some((b) => /^gown/.test(b.name)), hard, soft: SOFT[deck] ?? 1, clips: curves(gltf, card), living: !hard && deck !== 'Topology' && deck !== 'Kitchen' && deck !== 'Pixel', tall });
 }
 
 // ---- time: which moment of a clip is shown at which moment. Every clip is a chain of even pushes, as fast at its end as at its start; so the wind-up is stretched
@@ -152,7 +152,7 @@ export function move(m, plan, body) {
 
       // pressed together when it lands, takes off or is hit, and long again after it: five parts in a hundred at most
       spring(hard ? 24 : 17 - size, 0.34, dt); { const p = press[0], v = press[1]; press[0] = clamp(A_ * p + B_ * v, -0.055, 0.045); press[1] = C_ * p + D_ * v; }
-      { const b = chest >= 0 || !living ? 0 : Math.sin(clock * breath) * 0.009 * rest, y = 1 + press[0] + b, x = 1 / Math.sqrt(y); R.scale.set(x, y, x); }
+      { const b = chest >= 0 || !living ? 0 : Math.sin(clock * breath) * 0.012 * rest, y = 1 + press[0] + b, x = 1 / Math.sqrt(y); R.scale.set(x, y, x); }
       if (this.level < 1) return;
 
       // while it waits: from one leg to the other, a look about, now and then a shake of the head
@@ -165,13 +165,13 @@ export function move(m, plan, body) {
       const shook = shake > 0 && clock - shake < 0.75 ? Math.sin((clock - shake) * 25) * Math.sin((clock - shake) / 0.75 * Math.PI) * 0.17 : 0, lungs = Math.sin(clock * breath) * rest * (living ? 1 : 0), fx = Math.sin(yaw), fz = Math.cos(yaw);
 
       // the whole leans against its own movement
-      const lean = soft * (mode === 'float' ? 0.075 : mode === 'legs' ? 0.045 : mode === 'hung' ? 0 : 0.018), most = mode === 'float' ? 0.2 : mode === 'legs' ? 0.14 : 0.045; spring(mode === 'float' ? 8 : 12, 0.36, dt); tilt[3] -= dz * lean * 6; tilt[5] += dx * lean * 6;
+      const lean = soft * (mode === 'float' ? 0.075 : mode === 'legs' ? 0.045 : mode === 'hung' ? 0 : 0.018), most = mode === 'float' ? 0.2 : mode === 'legs' ? 0.14 : 0.045; spring(mode === 'float' ? 8 : 12, 0.45, dt); tilt[3] -= dz * lean * 6; tilt[5] += dx * lean * 6;
       for (let q = 0; q < 3; q++) { const p = tilt[q], v = tilt[q + 3]; tilt[q] = clamp(A_ * p + B_ * v, -most, most); tilt[q + 3] = C_ * p + D_ * v; }
 
       // every bone as the clip has it, and where that puts the feet
       for (let i = 0, j = 0; i < N; i++, j += 4) { const q = bones[i].quaternion; base[j] = L[j] = q._x; base[j + 1] = L[j + 1] = q._y; base[j + 2] = L[j + 2] = q._z; base[j + 3] = L[j + 3] = q._w; done[i] = 0; }
       { const p = bones[heart].position; home[0] = p.x; home[1] = p.y; home[2] = p.z; } if (chest >= 0) wide = bones[chest].scale.x; for (const i of near) { const p = bones[i].position; o0[i * 3] = p.x; o0[i * 3 + 1] = p.y; o0[i * 3 + 2] = p.z; }
-      const shift = mode === 'legs' && !plan.gown ? sway * size * k * 0.026 : 0, sink = mode === 'legs' && !plan.gown ? Math.abs(sway) * size * k * -0.006 : 0;
+      const shift = mode === 'legs' && !plan.gown ? sway * size * k * 0.036 : 0, sink = mode === 'legs' && !plan.gown ? Math.abs(sway) * size * k * -0.009 : 0;
       const Hz = mode === 'float' ? Math.sin(clock * breath * 0.61) * size * k * 0.012 * rest : 0, side_ = mode === 'float' ? Math.sin(clock * breath * 0.37 + 1) * size * k * 0.012 * rest : 0;
       for (let i = 0, j = 0, t = 0; i < N; i++, j += 4, t += 3) {
         const n = nodes[i], b = bones[i], u = n.up, p = b.position; let qx, qy, qz, qw, px, py, pz, s;
@@ -186,13 +186,13 @@ export function move(m, plan, body) {
           for (let q = 0; q < 4; q++) { const to = L[j + q], d = (lag[j + q] * sgn - to) * g, v = lagv[j + q] * sgn * g; lag[j + q] = to + A_ * d + B_ * v; lagv[j + q] = C_ * d + D_ * v; l += lag[j + q] * lag[j + q]; }
           l = 1 / Math.sqrt(l); for (let q = 0; q < 4; q++) L[j + q] += (lag[j + q] * l - L[j + q]) * (0.35 + 0.65 * soft);
           mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); let bx = ax, by = ay, bz = az, bw = aw;
-          spring(n.rate, 0.34, dt); const f = n.share * soft * 0.6; ov[t] -= dz * f; ov[t + 2] += dx * f; ov[t + 1] -= dw * f * 0.55; const lim = 0.62 * n.share * (0.4 + 0.6 * soft);
+          spring(n.rate, 0.46, dt); const f = n.share * soft * 0.6; ov[t] -= dz * f; ov[t + 2] += dx * f; ov[t + 1] -= dw * f * 0.55; const lim = 0.62 * n.share * (0.4 + 0.6 * soft);
           for (let q = t; q < t + 3; q++) { const d = o[q], v = ov[q]; o[q] = clamp(A_ * d + B_ * v, -lim, lim); ov[q] = C_ * d + D_ * v; }
-          let ex = o[t], ey = o[t + 1], ez = o[t + 2]; const roll = n.head ? shook : -sway * 0.045 / plan.deep, pitch = lungs * (n.head ? 0.02 : n.chest ? -0.026 : 0) + (n.head ? dip : 0); // to the side about its line of sight, up and down across it
+          let ex = o[t], ey = o[t + 1], ez = o[t + 2]; const roll = n.head ? shook : -sway * 0.075 / plan.deep, pitch = lungs * (n.head ? 0.03 : n.chest ? -0.045 : 0) + (n.head ? dip : 0); // to the side about its line of sight, up and down across it
           ex += fx * roll + fz * pitch; ez += fz * roll - fx * pitch; ey += n.head ? see * (necks ? 0.55 : 0.85) : necks && /neck|nape|side|^n[ab]?\d|rise/.test(n.name) ? see * 0.4 / Math.max(1, necks / Math.max(1, heads)) : 0;
           turnBy(ex, ey, ez); mul(ax, ay, az, aw, bx, by, bz, bw);
         } else if (i === heart) { // the hips or the whole body
-          mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw; let ex = tilt[0], ez = tilt[2]; const roll = mode === 'legs' ? sway * 0.04 : mode === 'float' && living ? sway * 0.035 : 0; ex += fx * roll; ez += fz * roll;
+          mul(qx, qy, qz, qw, L[j], L[j + 1], L[j + 2], L[j + 3]); const bx = ax, by = ay, bz = az, bw = aw; let ex = tilt[0], ez = tilt[2]; const roll = mode === 'legs' ? sway * 0.058 : mode === 'float' && living ? sway * 0.035 : 0; ex += fx * roll; ez += fz * roll;
           X += fz * (shift + side_); Z -= fx * (shift + side_); Y += sink + Hz; if (mode === 'legs') { X += short[0]; Y += short[1]; Z += short[2]; const e = Math.exp(-9 * dt); short[0] *= e; short[1] *= e; short[2] *= e; } turnBy(ex, 0, ez); mul(ax, ay, az, aw, bx, by, bz, bw);
           { const v = (Y - (Number.isFinite(at.hv) ? at.hy : Y)) / dt, a = Number.isFinite(at.hv) ? v - at.hv : 0; at.hy = Y; at.hv = v; if (!hard) press[1] -= clamp(a, -8, 8) * 0.062; } // its own weight presses it together
         } else if (n.kind === 4) { // floats beside it
@@ -213,7 +213,7 @@ export function move(m, plan, body) {
           spin(-qx, -qy, -qz, qw, X - px, Y - py, Z - pz); b.position.set(cx / s, cy / s, cz / s); }
         if (n.kind || done[i]) put(i, qx, qy, qz, qw);
       }
-      if (chest >= 0) bones[chest].scale.setScalar(wide * (1 + lungs * 0.009)); held = true;
+      if (chest >= 0) bones[chest].scale.setScalar(wide * (1 + lungs * 0.013)); held = true;
     },
   };
   function put(i, x, y, z, w) { const j = i * 4, q = bones[i].quaternion; mul(-x, -y, -z, w, Q[j], Q[j + 1], Q[j + 2], Q[j + 3]); const l = 1 / Math.sqrt(ax * ax + ay * ay + az * az + aw * aw); q._x = ax * l; q._y = ay * l; q._z = az * l; q._w = aw * l; }
