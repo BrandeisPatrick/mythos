@@ -299,7 +299,7 @@ for n, a, b, c, par in (('f', SHF, KNF, ANF, 'chest'), ('h', SHH, KNH, ANH, 'pel
     m.bone(f'{n}leg1.L', a, b, par)
     m.bone(f'{n}leg2.L', b, c, f'{n}leg1.L')
     m.bone(f'{n}foot.L', c, c + A(0, -.28, -.2), f'{n}leg2.L')
-TUSK = [(.30, -1.82, 1.98), (.46, -2.16, 1.56), (.74, -2.56, 1.30), (1.00, -2.98, 1.42), (1.05, -3.32, 1.84), (.84, -3.40, 2.30), (.56, -3.22, 2.52)]
+TUSK = [(.30, -1.82, 1.98), (.52, -2.14, 1.54), (.92, -2.50, 1.28), (1.32, -2.86, 1.42), (1.52, -3.10, 1.86), (1.46, -3.16, 2.36), (1.22, -3.04, 2.74)]
 TR = [.158, .165, .152, .130, .100, .062, 0]
 m.bone('tusk.L', TUSK[0], TUSK[2], 'skull')
 m.mirror_bones()
@@ -526,10 +526,10 @@ for q in (1, -1):
     parts.append(tube([(q * .34, -1.52, 2.62), (q * .455, -1.42, 2.47), (q * .42, -1.24, 2.50), (q * .28, -1.12, 2.66)], [.085, .078, .075, .07], 18, 6))
     parts.append(tube([(q * .16, -1.68, 2.80), (q * .33, -1.62, 2.82), (q * .47, -1.44, 2.76)], [.085, .105, .075], 18, 6))    # brows
 parts.append(tube([(0, -1.50, 2.62), (0, -1.74, 2.36), (0, -1.88, 2.16)], [.30, .235, .20], 28, 6))
-sk = fuse(parts, voxel=.021, smooth=7, tris=10500)
+sk = fuse(parts, voxel=.021, smooth=7, tris=9000)
 sk.grad(BONE1, BONE2, 'z', 1.9, 2.8)
 sk.tint(FROST2, lambda v, n: .55 * smoothstep(v[:, 2], 2.12, 1.86))
-m.add(sk.use('bone').surface('smooth'), 'skull')
+EYEP = A(.34, -1.56, 2.60)
 SKIN = BVHTree.FromPolygons([tuple(p) for p in sk.v], [tuple(q) for q in sk.f])
 
 
@@ -546,11 +546,33 @@ ed = unit(A(.62, -.76, .18))
 ep, en = seat(A(.34, -1.50, 2.60), ed)
 en = unit(en + ed)
 up = unit(Z - en * en[2])
-m.add(ball((.165, .055, .145), 40, 20).aim(ep - en * .012, up, en).paint(NIGHT).use('skin'), 'skull', mirror=True)
-m.add(ring(.160, .036, 48, 14).scale(1.04, .90, 1).rot(90, 0, 0).aim(ep + en * .012, up, en).paint(BONE2).use('bone').surface('smooth'), 'skull', mirror=True)
-m.add(ball((.098, .040, .088), 34, 18).aim(ep + en * .034 - up * .012, up, en).grad('#2fb58c', '#eafff6', 'z').use(FIRE), 'skull', mirror=True)
-lid = tube([ep + en * .050 + np.cross(up, en) * x + up * z for x, z in ((-.165, .030), (-.08, .092), (.02, .108), (.12, .092), (.190, .040))], [.020, .034, .038, .034, .018], 16, 6)
-m.add(lid.paint(BONE2).use('bone').surface('smooth'), 'skull', mirror=True)
+ox = np.cross(up, en)                                                        # towards the temple
+SHADE, HOLLOW = '#17443c', '#5f7f70'
+
+
+def dusk(v, n):
+    """Where the skull is hollow it is dark: round the eyes, along the root of the trunk, under brow and diadem, at the temples."""
+    x = np.abs(v[:, 0]); w = np.stack([x, v[:, 1], v[:, 2]], 1)
+    eye = smoothstep(np.linalg.norm((w - (ep - en * .02)) * [1, 1, 1.12], axis=1), .34, .20)
+    front = smoothstep(v[:, 1], -1.42, -1.60)
+    groove = np.exp(-((x - (.115 + .10 * (2.62 - v[:, 2]))) / .050) ** 2) * smoothstep(v[:, 2], 2.72, 2.45) * front
+    keel = .55 * np.exp(-(v[:, 0] / .060) ** 2) * smoothstep(v[:, 2], 2.86, 2.70) * smoothstep(v[:, 2], 2.16, 2.34) * front
+    band = .60 * np.exp(-((v[:, 2] - 2.845 + .10 * x) / .045) ** 2) * front
+    temple = .75 * smoothstep(x, .36, .47) * smoothstep(np.abs(v[:, 2] - 2.72), .22, .08) * smoothstep(v[:, 1], -1.42, -1.25)
+    return np.clip(np.maximum.reduce([.95 * eye, .85 * groove, keel, band, temple]), 0, 1)
+
+
+sk.tint(HOLLOW, lambda v, n: np.clip(dusk(v, n) * 1.6, 0, 1) * .85)
+sk.tint(SHADE, lambda v, n: smoothstep(dusk(v, n), .45, 1.0) * .92)
+m.add(sk.use('bone').surface('smooth'), 'skull')
+m.add(ball((.172, .050, .138), 36, 18).aim(ep - en * .004, up, en).paint('#04100e').use('skin'), 'skull', mirror=True)
+rim = [ep + en * .022 + ox * .185 * cos(b) + up * (.150 * sin(b) + .030 * cos(b)) for b in np.linspace(0, 2 * pi, 40, endpoint=False)]
+m.add(tube([*rim, rim[0]], .026, 10, 1, cap='none', sharp=180).paint(tuple(mix(BONE0, HOLLOW, .45))).use('bone').surface('smooth'), 'skull', mirror=True)
+m.add(ball((.060, .022, .030), 26, 14).rot(0, 0, 0).aim(ep + en * .046 - up * .018 - ox * .012, unit(up + ox * -.30), en).paint('#8dffdf').use('glow:#4dffc4'), 'skull', mirror=True)      # a small, slanted, burning eye
+m.add(ball((.026, .014, .015), 16, 8).aim(ep + en * .062 - up * .018 - ox * .012, unit(up + ox * -.30), en).paint('#f4fffb').use('glow:#ffffff'), 'skull', mirror=True)
+lid = tube([ep + en * e + ox * x + up * z for x, z, e in ((-.250, .020, -.070), (-.17, .062, .020), (-.05, .100, .048), (.08, .124, .040), (.19, .120, -.010), (.27, .080, -.090))], [(.030, .040), (.052, .066), (.062, .074), (.058, .070), (.046, .056), (.024, .034)], 20, 6)      # the brow grows out of the skull and presses down
+lid.paint(BONE2).tint(HOLLOW, lambda v, n: .55 * smoothstep(-n @ up, -.1, .8))
+m.add(lid.use('bone').surface('smooth'), 'skull', mirror=True)
 # Diadem: a gold band over the brow, three plates, one great ice stone.
 bd = []
 for a in np.radians(np.linspace(-78, 78, 27)):
@@ -562,13 +584,29 @@ P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
 m.add(gold(tube(P + np.array([n for p, n in bd]) * .008, [(.050, .024)] * 27, 14, 1, up=(0, 0, 1))), 'skull')
 for e in (.050, -.050):
     m.add(gold(tube(P + np.array([n for p, n in bd]) * .016 + Z * e, .018, 10, 1)), 'skull')
-for k, s in ((13, 1.0), (8, .62), (18, .62), (3, .5), (23, .5)):
+for k, s in ((13, 1.12),):
     p, n = P[k], bd[k][1]
     u = unit(Z - n * n[2])
     pl = plate(closed([(0, -.21 * s), (.10 * s, -.02 * s), (.085 * s, .12 * s), (0, .24 * s), (-.085 * s, .12 * s), (-.10 * s, -.02 * s)], 4), .05, .032, 4)
     m.add(gold(pl.aim(p + n * .026, u, n)), 'skull')
     st = ball((.052 * s + .008, .034, .082 * s + .008), 24, 14).aim(p + n * .074, u, n).grad('#2fb58c', '#eafff6', 'z').use(FIRE)
     m.add(st, 'skull')
+# The crown: young tusks stand up from the band and spread, each bound with gold.
+for k, L, R_, out in ((10, .62, .052, .30), (7, .86, .062, .62), (3, .70, .056, .95)):
+    p, n = P[k], bd[k][1]
+    q = np.sign(p[0]); s = A(q, 0, 0)
+    a0 = p + n * .030 - Z * .02
+    c = [a0, a0 + (Z * .30 + n * .10 + s * out * .16) * L, a0 + (Z * .66 + n * .12 + s * out * .46) * L, a0 + (Z * .98 + n * .02 + s * out * .56) * L, a0 + (Z * 1.20 - n * .10 + s * out * .42) * L]
+    g = tube(c, [R_ * 1.05, R_, R_ * .80, R_ * .48, 0], 16, 6, cap='flat'); f = smoothstep(g.v[:, 2], a0[2] + .55 * L, a0[2] + 1.15 * L)
+    g.col[:, :3] = mix(BONE1, BONE2, smoothstep(g.v[:, 2], a0[2], a0[2] + .5 * L)); g.tint(FROST2, f * .8)
+    g2 = g.copy(); g2.v[:, 0] *= -1; g2.f = [x[::-1] for x in g2.f]
+    pc = spline(c, 10)
+    for h in (g, g2):
+        m.add(h.use('bone').surface('smooth'), 'skull')
+    for j, w in ((2, 1.18), (15, 1.10)):
+        o, d = pc[j], unit(pc[j + 1] - pc[j - 1]); r = R_ * (1.0 if j < 5 else .90)
+        for y in (1, -1):
+            m.add(gold(lathe([(r * .8, -.040), (r + .016, -.034), (r + .024, 0), (r + .016, .034), (r * .8, .040)], 20, 2).aim(o * [y, 1, 1], d * [y, 1, 1])), 'skull')
 # Forelock: five even locks between the domes.
 for i in range(7):
     a = rad(-54 + 18 * i)

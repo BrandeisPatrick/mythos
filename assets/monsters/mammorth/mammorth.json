@@ -14,22 +14,22 @@
   "lore": "The last winter buried him standing, and the ice was the first to give way. Where his heart had been the cold itself took up lodging, and it has kept the fire burning ever since.",
   "model": "mammorth.glb",
   "art": "mammorth_art.png",
-  "tris": 118892,
+  "tris": 119860,
   "bones": 96,
   "size": [
-    2.35,
-    5.59,
-    3.45
+    3.24,
+    5.36,
+    4.03
   ],
   "min": [
-    -1.23,
-    -3.48,
+    -1.66,
+    -3.24,
     -0.03
   ],
   "max": [
-    1.12,
+    1.59,
     2.12,
-    3.43
+    4.0
   ],
   "clips": {
     "idle": {
