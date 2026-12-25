@@ -11,8 +11,8 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Undead: ['#3f9ea6', '#1b0f14', 'Lantern Graveyard'], Garden: ['#5aa62e', '#1b0f14', 'Glass Garden'], Dino: ['#8d4f2a', '#fff', 'Fossil Canyon'], Shadow: ['#2f2d66', '#fff', 'Moonlit Rooftops'],
   Candy: ['#ff9fc8', '#1b0f14', 'Sugar Palace'], Clockwork: ['#c8744e', '#1b0f14', 'Steam Terminus'], Arcade: ['#35d0f2', '#1b0f14', 'Last Level'],
   Pixel: ['#35d0f2', '#1b0f14', 'Last Level'], Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Topology: ['#b7a4f7', '#1b0f14', 'The Endless Loop'], Trooper: ['#616829', '#fff', 'Landing Zone Nine'], // from here on: blender/decks/_WORLD.md
-  Starship: ['#dfe6ee', '#1b0f14', 'Nebula Roads'], Bird: ['#a9dcf7', '#1b0f14', 'The Cloud Eyrie'], Puppy: ['#f3d3a0', '#1b0f14', 'Backyard Kingdom'], Egypt: ['#2a3cae', '#fff', 'House of Two Suns'], Norse: ['#5d7485', '#fff', 'The Last Hall'], Puppet: ['#7d1f45', '#fff', 'The Midnight Theatre'],
-  Hero: ['#d81b75', '#fff', 'The Neon Rooftops'], Kitchen: ['#ff6a4d', '#1b0f14', 'The Corner Kitchen'],
+  Starship: ['#dfe6ee', '#1b0f14', 'Nebula Roads'], Bird: ['#a9dcf7', '#1b0f14', 'The Cloud Eyrie'], Puppy: ['#f3d3a0', '#1b0f14', 'Backyard Kingdom'], Egypt: ['#2a3cae', '#fff', 'House of Two Suns'], Norse: ['#556a79', '#fff', 'The Last Hall'], Puppet: ['#7d1f45', '#fff', 'The Midnight Theatre'],
+  Hero: ['#d21a71', '#fff', 'The Neon Rooftops'], Kitchen: ['#ff6a4d', '#1b0f14', 'The Corner Kitchen'],
   Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'],
 };
 const SHARED = { Pixel: 'arcade' }; // a deck whose place and crest are those of another one; its cards have pictures of their own
