@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from kitchen import *
 
 m = Monster('submoray', 'Submoray, the Long Bite', deck='Kitchen', role='recipe', needs=['loafric', 'tomatoad', 'porkullis'], attribute='WATER', type='Beast', level=6,
-            atk=2500, defense=1700, accent='#ff6a4d', range='melee', reach=3.8,
+            atk=2600, defense=2000, accent='#ff6a4d', range='melee', reach=3.8,
             lore='It lives in the gap behind the counter. Twelve inches, says the menu; nobody has seen the rest of it and come back for a second order.')
 CY, W_, L_ = -.62, .56, 1.42                                                     # the roll: its middle, half its width, half its length
 m.bone('root', (0, 0, 0), (0, 0, .2))

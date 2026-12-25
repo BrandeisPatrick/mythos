@@ -23,7 +23,7 @@ m.bone('head', (0, -.55, 1.78), (0, -1.0, 1.80), CH)
 m.bone('jaw', (0, -.72, 1.51), (0, -1.3, 1.36), 'head')
 EY = (np.array((.25, -1.175, 1.875)) - HO) * HK + HO + HF
 m.bone('lids', (0, EY[1], EY[2]), (0, EY[1], EY[2] + .1), 'head')
-SH, EL, WR = (1.18, .02, 1.86), (1.86, .12, 1.28), (1.66, -.46, .56)
+SH, EL, WR = (1.18, .02, 1.86), (1.86, .12, 1.28), (1.66, -.46, .625)
 m.chain('arm', [SH, EL, WR], CH, '.L')
 HD = np.array((-.10, -.12, -1.)) / np.linalg.norm((-.10, -.12, -1.))
 m.bone('hand.L', WR, np.array(WR) + HD * .3, 'arm2.L')
@@ -188,7 +188,7 @@ def small(t):
 
 for g_, d in ((satin(bun_top(sb, .40, lip=.06), small), .035), (lettuce(sb, inner=.5, out=.13, waves=8, amp=.05, droop=.03, seed=6, seg=84, rows=5), .0)):
     m.add(g_.aim(np.array((1.40, .03, 1.98)) + AX * d, AX, (0, -1, 0)), 'arm1.L', mirror=True)
-leg(m, ['leg1.L', 'leg2.L'], [(.52, .14, .98), (.60, .08, .84), (.81, -.03, .60), (.78, .10, .32)], [.30, .34, .31, .26], (.78, .10, .31), .33, 'foot.L', turn=20, long=1.5, wide=1.05, paint=skin_(0, 1.3))
+leg(m, ['leg1.L', 'leg2.L'], [(.52, .14, .98), (.60, .08, .84), (.81, -.03, .60), (.78, .10, .32)], [.30, .34, .31, .26], (.78, .10, .335), .33, 'foot.L', turn=20, long=1.5, wide=1.05, paint=skin_(0, 1.3))
 
 crumbs(m, 'fx_burst', (0, -4.7, 1.3), 22, 1.6, .13, ('#e3261a', CREAM, LEAF, CHEESE), 1.)
 g = ring(1.0, .10, 56, 10).rot(90, 0, 0).move(0, -4.5, 1.3).use('fx')
@@ -198,7 +198,7 @@ napkin(m, 'fx_ward', (0, -2.1, 1.7), 1.9, n=5)
 # ---- moves
 HID = 1e-6
 GRIP = dict(lance=dict(scale=HID))
-rest = {'hips': dict(loc=(0, 0, 0), rot=(4, 0, 0)), 'lance': dict(scale=HID), 'jaw': (0, 0, 0)}
+rest = {'hips': dict(loc=(0, 0, 0), rot=(4, 0, 0)), "lance": dict(scale=HID), "jaw": (0, 0, 0)}
 m.stance(rest)
 for s in ('.L', '.R'):
     m.ik('foot' + s, ('leg1' + s, 'leg2' + s, 'foot' + s))
