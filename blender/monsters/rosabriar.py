@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from human import *
 from human import Form, _helm_shape
 
-m = Human('rosabriar', 'Rosabriar, Knight of Thorns', H=2.5, build='f', skin='#ffe3d2', attribute='EARTH', type='Plant Knight', deck='Garden', lore='She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.', level=4, atk=1900, defense=1600,
+m = Human('rosabriar', 'Rosabriar, Knight of Thorns', H=2.5, build='f', skin='#ffe3d2', attribute='EARTH', type='Plant', deck='Garden', lore='She swore to guard a garden that no longer exists. Wherever her blade touches the ground, one rose remembers it.', level=4, atk=1900, defense=1600,
           range='melee', reach=3.2)
 m.budget = 120000
 U = m.U

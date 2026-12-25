@@ -1,6 +1,6 @@
 {
   "slug": "snaptrix",
-  "name": "Snaptrix, Flytrap Matron",
+  "name": "Snaptrix, Countess of the Flytraps",
   "deck": "Garden",
   "role": "medium",
   "attribute": "EARTH",
@@ -10,7 +10,7 @@
   "defense": 2300,
   "accent": "#ff4f9e",
   "range": "ranged",
-  "lore": "She has outlived four conservatories and every gardener who called her a houseplant. Guests are always welcome at her table, and no one has yet complained of the meal.",
+  "lore": "At court she is known for her manners, her collar and her appetite. Invitations to her table are written in nectar, and it is considered rude to have plans for the following day.",
   "model": "snaptrix.glb",
   "art": "snaptrix_art.png",
   "tris": 118890,

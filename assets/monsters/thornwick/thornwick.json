@@ -1,6 +1,6 @@
 {
   "slug": "thornwick",
-  "name": "Thornwick, Hedge Duellist",
+  "name": "Thornwick, Fencer of the Hedgerow",
   "deck": "Garden",
   "role": "small",
   "attribute": "EARTH",
@@ -11,7 +11,7 @@
   "accent": "#fff0a0",
   "range": "melee",
   "reach": 3.3,
-  "lore": "He bows before every duel and has never been seen to bow after one. Gardeners who trim the old hedge leave one thorn uncut, and count their fingers in the morning.",
+  "lore": "Two neighbours planted him to mark where one garden ended and the next began. He has moved the line a step further every spring, and by now both of them ask him before they come in.",
   "model": "thornwick.glb",
   "art": "thornwick_art.png",
   "tris": 118291,
