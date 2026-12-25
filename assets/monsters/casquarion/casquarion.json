@@ -9,26 +9,26 @@
   "defense": 1700,
   "range": "melee",
   "reach": 3.5,
-  "accent": "#d8323c",
+  "accent": "#c42a34",
   "lore": "It gave up flying long ago, having found nobody up there worth kicking. The forest keeps a path open for it, and keeps it empty.",
   "model": "casquarion.glb",
   "art": "casquarion_art.png",
-  "tris": 31308,
+  "tris": 37000,
   "bones": 28,
   "size": [
-    2.56,
-    2.64,
-    2.09
+    1.02,
+    2.43,
+    3.08
   ],
   "min": [
-    -1.28,
-    -1.54,
-    -0.01
+    -0.54,
+    -1.2,
+    0.16
   ],
   "max": [
-    1.28,
-    1.1,
-    2.08
+    0.49,
+    1.23,
+    3.24
   ],
   "clips": {
     "idle": {

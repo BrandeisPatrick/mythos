@@ -1,5 +1,11 @@
 # Kitchen (deck 'Kitchen')
 
+> **Round three (after the owner's answers, see `_JUDGE.md`; it wins over everything below).** Two ways only: a real, whole creature, or superb food that is only food.
+> Never a face or limbs on food, no coral skin, no round eyes. Baked browns, black iron, oven light as the one core of light; coral hardly at all.
+> The food threatens with its own tools: cleaver, spit, falling layers, live coals. Kit: the last part of `kitchen.py` (`brioche`, `seared`, `amber`, `cleaver_steel`, `iron`, `cloche`, `steam`).
+> Done: **sandwyrm** (creature, chosen by the owner), **clubossus** (a colossal burger with the cleaver still in its crown), **porkullis** (a ham on an iron spit over live coals).
+> The other six are still the old ones and wait for the owner's answer.
+
 **One idea:** gather the recipe, then summon the sandwich. Four small living ingredients come first; with the right ones on the table a recipe stacks them into one great creature, and one still sees every layer.
 
 ## Building rule
