@@ -51,7 +51,7 @@ def court(t):
 
 m.add(whip(low, shell_and_foot(low.size, '#c03f7c', '#f58fba', '#ffbcd8', jam=FRUIT, more=court)).move(0, 0, .36), 'hips')
 mid = macaron(.60, .50, .17, .16, 68, 3)
-m.add(whip(mid, shell_and_foot(mid.size, jam=FRUIT)).rot(3, 3).move(0, 0, .90), 'skirt')
+m.add(whip(mid, shell_and_foot(mid.size, '#5fa58c', '#a5dcc4', '#d4f5e6', jam=FRUIT)).rot(3, 3).move(0, 0, .90), 'skirt')
 wa, wc = swirl(.33, .36, 2.0, .125, n=7, res=3)
 cr = cream(1.0, 1.9, 7, '#ff9cc2', '#fffaf4', .6, '#f0659c')
 for q in (wa, wc):
@@ -97,7 +97,7 @@ m.add(whip(kiss(.285, .62, 7, 190, (0, .20)), cream(2.3, 2.8, 7, '#ff9cc2', '#ff
 a = rope([(SH[0] - .16, 0, SH[1]), (SH[0], 0, SH[1]), (EL[0], .03, EL[1]), (WR[0], 0, WR[1])], [.06, .10, .072, .060], 6, .18, 80)
 m.add(whip(a, cream(1.2, 1.9, 6, '#ff9cc2', '#fffaf4', .5, '#f0659c')), bones=['arm1.L', 'arm2.L'], power=6, mirror=True)
 m.add(whip(border(.075, .062, 9), bordered(9)).aim((WR[0] - d[0] * .05, 0, WR[1] - d[1] * .05), (d[0], 0, d[1]), (0, 0, 1)), 'arm2.L', mirror=True)
-m.add(fist(H).aim((WR[0], 0, WR[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L', mirror=True)
+m.add(whip(fist(H), marzipan()).aim((WR[0], 0, WR[1]), (d[0], 0, d[1]), (0, 0, 1)), 'hand.L', mirror=True)
 
 
 def lime(t):

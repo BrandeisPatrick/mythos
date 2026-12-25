@@ -27,7 +27,7 @@ export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
 export const emblemOf = (deck) => `assets/ui/emblem_${fileOf(deck)}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${fileOf(deck)}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship'];
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork', 'Pixel', 'Topology', 'Starship', 'Bird'];
 const BARE = ['Trooper', 'Bird', 'Puppy', 'Egypt', 'Norse']; // their field and signature cards are still being painted
 export const drawn = (kind, deck) => (kind === 'way' ? POWERS.includes(deck) : !['field', 'sign'].includes(kind) || !BARE.includes(deck)); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(emblemOf(deck), document.baseURI)})`; // rendered by blender/ui.py

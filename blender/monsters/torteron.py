@@ -29,11 +29,12 @@ m.bone('fx_ward', (0, -1.9, 1.75), (0, -1.9, 2.4), 'root')
 def cover(R, h, look, lo, cut=None):
     """Rolled fondant over a tier: pink, lighter upwards, with the painting that belongs to this storey."""
     def fn(t):
+        white = look == 'swag'
         a, r = np.arctan2(t.y, t.x), np.hypot(t.x, t.y)
         u, up = a * R, t.n[:, 2]
         side = t.soft(.6 - np.abs(up), .1)
         k = np.clip((t.wz - 1.1) / 2, 0, 1)
-        t.paint(t.ramp(t.z / h + k * .25, [(0, '#e0709f'), (.45, PINK), (1.2, '#ffc6de')]))
+        t.paint(t.ramp(t.z / h + k * .25, [(0, '#e8bfa0'), (.45, '#ffeedd'), (1.2, '#fffaf2')] if white else [(0, '#e0709f'), (.45, PINK), (1.2, '#ffc6de')]))
         t.light(.28, t.band(t.z, h - .07, .07, .04) + smoothstep(up, .8, 1) * .4, '#fff2f8')
         if look == 'quilt':                                                     # a net of soft seams with a pearl on every crossing
             n = round(2 * math.pi * R / .30)
@@ -51,7 +52,7 @@ def cover(R, h, look, lo, cut=None):
             e = 2 * math.pi * R / n
             s = (u / e) % 1 - .5
             z0 = h * (.80 if look == 'swag' else .76)
-            for dz, ww, col in ((0, wd, CREAM), (wd * 1.9, wd * .5, FRUIT)):
+            for dz, ww, col in ((0, wd, PINK if white else CREAM), (wd * 1.9, wd * .5, FRUIT)):
                 z = z0 - dz * .6 - (drop + dz) * (1 - 4 * s * s)
                 b = t.band(t.z, z, ww, .005) * side
                 t.shade(.4, t.band(t.z, z - .018, ww + .03, .02) * side, WINE).paint(col, b).raise_(.014, b)

@@ -14,8 +14,8 @@
   "lore": "A fisherman's daughter wrote to the storm and asked for her father back. The letter was long, and she folded it well. The storm has not answered yet, but it has sent the letter home with teeth.",
   "model": "origamune.glb",
   "art": "origamune_art.png",
-  "tris": 12629,
-  "bones": 49,
+  "tris": 13581,
+  "bones": 50,
   "size": [
     2.17,
     2.61,
@@ -55,6 +55,6 @@
     }
   },
   "_warn": [
-    "1034 loose pieces: join them, melt them together, or paint them (DECKS.md)"
+    "1035 loose pieces: join them, melt them together, or paint them (DECKS.md)"
   ]
 }

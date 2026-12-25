@@ -1,0 +1,114 @@
+"""Wickle, Night Light of the Reading Room. A servant: a skull with a candle on its head, a school ruff and two small feet in buttoned shoes."""
+import os
+import sys
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('..', '../decks')]
+from undead import *
+
+m = Token('wickle', 'Wickle, Night Light of the Reading Room', deck='Undead', role='token', attribute='DARK', type='Zombie', level=1, atk=300, defense=600, accent=TEAL,
+          range='melee', reach=3.0, lore='It was asked to keep the light on for five minutes. That was in 1794. It has not complained, but it has begun to sigh.')
+R = .34
+C = A(0, -.01, .60)
+m.bone('root', (0, 0, 0), (0, 0, .2))
+m.bone('body', (0, 0, .20), (0, 0, .40), 'root')
+m.bone('skull', C + A(0, .06, -.22), C + A(0, .06, .3), 'body')
+m.bone('jaw', C + A(0, .16, -.16), C + A(0, -.20, -.30), 'skull')
+m.bone('flame', C + A(0, .02, R + .25), C + A(0, .02, R + .48), 'skull')
+m.bone('leg.L', (.15, .02, .25), (.17, .0, .10), 'body'); m.bone('foot.L', (.17, .0, .10), (.17, -.16, .04), 'root')
+m.mirror_bones()
+
+E = (.45, .0)
+paint = skull_(R, eyes=E, wide=.31, high=.34)
+
+
+def face(t):
+    paint(t)
+    sign(t, -t.x, t.z - .035, .26, area=(t.y > 0) * 1., frame=INK2, ground=INK0)       # the sign, on the back of the head: the player sees it from there
+
+
+m.add(dens(skull(R, 60, 30, eyes=E, wide=.31, high=.34, long=.06, el=(-.84, 1.52)).brush(face), 1.5).move(*C), 'skull')
+m.add(dens(skull(R * .985, 44, 9, long=.06, eyes=E, el=(-1.5, -.89)).brush(paint), 1.4).move(*C), 'jaw')
+for q in (1, -1):
+    d = unit(A(q * math.sin(.43), -math.cos(.43), .0))
+    for g in eye(C + d * R * .84, unit(A(q * .25, -1, .10)), .082, .34, -7 * q):
+        m.add(g, 'skull')
+# the candle, its wax as a white cap of hair
+cap_a = np.linspace(0, 2 * pi, 56, endpoint=False)
+drop = np.interp((cap_a / (2 * pi) * 7) % 1, [0, .22, .5, .78, 1], [0, .55, 1, .55, 0]) * np.array([.60, .95, .50, 1., .62, .88, .45])[(cap_a / (2 * pi) * 7).astype(int) % 7]
+rows = []
+for k, o in ((0, .30), (.3, .055), (.62, .042), (.86, .050), (1., .030), (1., -.03)):
+    el = 1.42 - k * (.36 + .62 * drop)
+    r = R + o * R
+    rows.append(np.stack([r * sin(cap_a) * cos(el), -r * np.where(cos(cap_a) > 0, 1., 1.10) * cos(cap_a) * cos(el), r * .98 * sin(el)], 1))
+g = rings(rows, True).paint('#ffffff').use('bone')
+m.add(g.brush(lambda t: t.paint(t.ramp(t.z, [(.05, BONE2), (.25, BONE3), (.36, TEAL3)])).shade(.5, t.hollow, PLUM)).move(*C), 'skull')
+m.add(candle(.25, .105, 5, 3).brush(wax(.25)).move(C[0], C[1] + .02, C[2] + R * .93), 'skull')
+m.add(rod([(0, 0, 0), (.004, 0, .05)], .010, 6, 2).move(C[0], C[1] + .02, C[2] + R + .215).paint(INK0).use('cloth'), 'skull')
+for g in flame(.27, .088):
+    m.add(g.move(C[0], C[1] + .02, C[2] + R + .245), 'flame')
+# ruff, legs, shoes
+m.add(dens(ruff(.12, .33, .080, 13, 6, -.02, -.02).brush(ruff_(TEAL1)), 1.2).move(0, .0, .235), 'body')
+m.add(ball((.14, .13, .09), 18, 10).move(0, .01, .235).paint(INK1).use('cloth').brush(lambda t: t.paint(INK1)), 'body')
+m.add(tube([(.13, .02, .25), (.165, .01, .16), (.17, .0, .07)], [.050, .044, .046], 12, 3).paint('#ffffff').use('cloth').brush(
+    lambda t: t.paint(BONE2).paint(INK1, t.stripes(t.wz, .062, .5))), bones=['leg.L', 'foot.L'], power=3, mirror=True)
+
+
+def shoe(t):
+    t.paint(t.ramp(t.wz, [(0, INK0), (.10, INK2)])).light(.35, smoothstep(t.n[:, 2], .5, 1.) * (t.wy < -.06), INK4)
+    t.paint(BONE2, t.soft(.024 - t.wz)).paint(TEAL2, t.soft(.016 - np.hypot(t.wy + .035, t.wz - .075)) * (np.abs(t.n[:, 0]) > .3))
+
+
+s = ball((.082, .150, .085), 22, 12)
+s.v[:, 2] = np.where(s.v[:, 2] < 0, s.v[:, 2] * .35, s.v[:, 2] * (1 - .30 * smoothstep(-s.v[:, 1], .02, .15)))
+s.v[:, 0] *= 1 + .16 * smoothstep(-s.v[:, 1], 0, .1)
+m.add(s.move(.17, -.045, .030).paint('#ffffff').use('skin').brush(shoe), 'foot.L', mirror=True)
+
+effects(m, hit=(0, -3.0, .5), ward=(0, -.62, 0), W=.78, H=1.12, big=.62, ribs=0, clods=5, pit=(.72, .72), wisps=1)
+m.budget = 15000
+
+
+def feet(keys):
+    """{frame: (l, r)}: how high each foot stands; both follow the root."""
+    K = {}
+    for f, (l, r, *p) in keys.items():
+        K[f] = {'foot.L': dict(loc=(0, 0, l), rot=(p[0] if p else 0, 0, 0)), 'foot.R': dict(loc=(0, 0, r), rot=(p[0] if p else 0, 0, 0))}
+    return K
+
+
+def glim(L, base=1., n=4):
+    """The flame is never quite still."""
+    return {int(f): {'flame': dict(scale=(1 + .04 * math.sin(2 * pi * n * f / L + 1), base * (1 + .07 * math.sin(2 * pi * n * f / L)), 1), rot=(4 * math.sin(2 * pi * n * f / L * .5), 0, 0))} for f in np.linspace(0, L, n * 4 + 1)}
+
+
+m.stance({'skull': (-9, 0, 0), 'foot.L': (0, 0, 14), 'foot.R': (0, 0, -14)})
+L = 90
+m.move('idle', L, merge(glim(L, 1, 4), {0: {}, 26: {'body': dict(loc=(0, 0, -.012)), 'skull': (2, 0, 0)}, 40: {'skull': (0, 0, 0)}, 46: {'skull': (0, 13, 0)}, 66: {'skull': (0, 13, 0)}, 71: {'skull': (0, 0, 0)}, 90: {}},
+                        feet({0: (0, 0), 48: (0, 0), 51: (0, .03, 0), 54: (0, 0), 57: (0, .03, 0), 60: (0, 0), 90: (0, 0)})), loop=True, step=2)
+H = 27
+K = merge(glim(62, 1, 3), {
+    8: {'body': dict(loc=(0, .06, -.07)), 'skull': (-16, 0, 0), 'jaw': (0, 0, 0)}, 12: {'body': dict(loc=(0, .07, -.09)), 'skull': (-20, 0, 0), 'root': dict(loc=(0, 0, 0))},
+    20: {'root': dict(loc=(0, -1.55, .95), rot=(-10, 0, 0)), 'body': dict(loc=(0, 0, .02)), 'skull': (-26, 0, 0), 'jaw': (26, 0, 0)},
+    25: {'jaw': (30, 0, 0)}, H: {'root': dict(loc=(0, -2.55, .22), rot=(24, 0, 0)), 'skull': (30, 0, 0), 'jaw': (0, 0, 0), 'body': dict(loc=(0, 0, 0))},
+    30: {'root': dict(loc=(0, -2.62, 0), rot=(12, 0, 0)), 'body': dict(loc=(0, 0, -.08)), 'skull': (22, 0, 0)}, 38: {'root': dict(loc=(0, -2.62, 0), rot=(0, 0, 0)), 'body': dict(loc=(0, 0, 0)), 'skull': (4, 0, 0)},
+    44: {'root': dict(loc=(0, -1.95, .28))}, 49: {'root': dict(loc=(0, -1.3, 0)), 'body': dict(loc=(0, 0, -.05))}, 54: {'root': dict(loc=(0, -.6, .26))}, 59: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, -.045)), 'skull': (5, 0, 0)}, 62: {}},
+    feet({0: (0, 0), 12: (0, 0), 16: (-.05, -.05, 40), 24: (.05, .05, -20), 29: (0, 0, 0), 39: (0, 0), 44: (.02, .02, 25), 49: (0, 0), 54: (.02, .02, 25), 59: (0, 0), 62: (0, 0)}))
+ring_(m, K, H, (0, -3.05, 0), .85, 14)
+crumbs(m, K, H, (0, -3.0, .06), .5, .42)
+m.move('attack', 62, K, hit=H)
+G0, G1 = 12, 42
+K = merge(glim(56, 1, 3), {G0: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0), 'jaw': (-3, 0, 0)}, 25: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0)}, 28: {'root': dict(loc=(0, .07, 0)), 'skull': (6, 7, 0), 'jaw': (12, 0, 0)},
+                           30: {'jaw': (0, 0, 0)}, 32: {'jaw': (9, 0, 0), 'skull': (9, -6, 0)}, 34: {'jaw': (0, 0, 0)}, 37: {'skull': (12, 3, 0)}, G1: {'body': dict(loc=(0, .02, -.135)), 'skull': (12, 0, 0), 'root': dict(loc=(0, .05, 0))}, 50: {'root': dict(loc=(0, 0, 0)), 'body': dict(loc=(0, 0, .015)), 'skull': (-3, 0, 0)}, 56: {}},
+          feet({0: (0, 0), 6: (0, 0), G0: (0, 0), 56: (0, 0)}))
+window_(m, K, G0, G1, 26)
+m.move('defend', 56, K, guard=(G0, G1))
+S = 60
+sh = {f: {'skull': (4, 0, (-1) ** i * a), 'jaw': (10 * (i % 2), 0, 0)} for i, (f, a) in enumerate(((33, 24), (36, 22), (39, 17), (42, 11), (45, 5)))}
+K = merge({0: {'flame': dict(scale=.02), 'root': dict(loc=(0, 0, -1.25))}, 9: {'root': dict(loc=(0, 0, -1.20))}, 15: {'root': dict(loc=(0, 0, -.50)), 'skull': (-10, 0, 0)}, 21: {'root': dict(loc=(0, -.03, .30)), 'skull': (6, 0, 0)}, 27: {'root': dict(loc=(0, 0, 0))},
+           29: {'body': dict(loc=(0, 0, -.085)), 'root': dict(loc=(0, 0, 0)), 'skull': (14, 0, 0)}, 32: {'body': dict(loc=(0, 0, 0))}, 46: {'flame': dict(scale=.02), 'skull': (0, 0, 0)}, 50: {'flame': dict(scale=(1.25, 1.5, 1.25))}, 55: {'flame': dict(scale=(.95, .9, .95)), 'skull': (-3, 0, 0)}, S: {'flame': dict(scale=1)}},
+          sh, feet({0: (-.05, -.05, 45), 21: (-.06, -.06, 45), 27: (0, 0, 0), S: (0, 0)}))
+open_grave(m, K, 1, 32, size=.95)
+crumbs(m, K, 13, (0, 0, .05), .62, .55)
+for i, n in enumerate(m.fxs.wisps):
+    whisper(m, K, 40, (0, 0, .1), .6, 20)
+m.move('summon', S, K)
+if __name__ == '__main__':
+    m.finish(card=dict(clip='attack', frame=21, yaw=28, pitch=-4, zoom=1.1), ao_tint='#3a2f63', ao=0 if '--draft' in sys.argv else .5, soft=1)
