@@ -210,7 +210,7 @@ function tell() {
   else if (pick?.mode === 'make') {
     const x = pick.card, { needs, role } = d.info(x), l = d.parts(x), can = !!tool(x), swap = spare(x).length > 0; big = face(x, ME); [fx, text] = own(x.slug);
     if (needs) { const r = el('span', 'parts'); r.setAttribute('role', 'img'); r.setAttribute('aria-label', needs.map((n, i) => `${short(d.cards[n])}${l[i] ? '' : ' is missing'}`).join(', ')); r.append(...needs.map((n, i) => round_(d.cards[n], l[i] ? 'on' : ''))); if (l.every(Boolean) && !can) r.append(el('i', 'recipe')); acts.push(r); } // everything but the recipe itself
-    hint = swap ? 'Choose the card you give for what is missing.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add(role === 'form' ? 'Change' : 'Stack', 'fuse', () => serve(x), true); } if (swap) acts.push(flames(1, 0, 'Swap')); back();
+    hint = swap ? 'Choose the card you give for what is missing.' : can && role === 'form' && d.me.field.some((m) => m?.attacked && ['novice', 'form'].includes(d.info(m).role) || m?.attacked && d.info(m).deck === 'Hero') ? 'Your hero has already attacked this turn.' : can ? 'Everything is there.' : 'It cannot be made now.'; if (can) { add(role === 'form' ? 'Change' : 'Stack', 'fuse', () => serve(x), true); } if (swap) acts.push(flames(1, 0, 'Swap')); back();
   }
   else if (pick?.card) {
     const c = pick.card;
@@ -614,7 +614,7 @@ function over(winner, why) {
   $('crest').replaceChildren(...(won ? [medal(foe_, 'span')] : [])); $('over').style.setProperty('--c', DECK[names[winner]][0]); $('over').style.setProperty('--ct', DECK[names[winner]][1]); if (won && pal) $('crest').firstChild.classList.add('gold'); // what was won, large, before the row of all
   { const g = game; setTimeout(() => { if (g === game && !$('over').hidden) sound.music('home'); }, 5600); } // no dead silence after the theme
   $('again').textContent = won && !pal ? 'Next rival' : 'Rematch'; $('again').dataset.next = won && !pal ? nextRival(names[ME]) : '';
-  $('row').replaceChildren(...(won && !pal ? Object.keys(decks).map((n) => { const m = medal(n, 'span'); if (n === foe_ && fresh) m.classList.add('fresh'); return m; }) : []));
+  if (won && !pal) { const all = Object.keys(decks), n = all.filter((x) => record[x] > 0).length, bar = el('i', 'tally'); bar.style.setProperty('--n', n / all.length); bar.style.setProperty('--was', (n - (fresh ? 1 : 0)) / all.length); $('row').replaceChildren(bar, el('b', '', `${n} / ${all.length}`)); $('row').setAttribute('role', 'img'); $('row').setAttribute('aria-label', `${n} of ${all.length} decks beaten`); } else $('row').replaceChildren();
   offer(); $('again').focus();
 }
 // Friends: the next duel begins as soon as both have asked for it. Its seed follows from the last one, so both devices know it.

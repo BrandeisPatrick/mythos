@@ -844,12 +844,22 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   }
 
   // The end: the winner's strongest monster shows itself once more, and the camera stays with it.
+  // The room a monster really needs while it moves: its body at rest, widened by the way its bones travel in this movement (from: which part of it, 0 to 1, is left out).
+  function sweep(m, name, from) {
+    const bones = []; m.root.traverse((o) => { if (o.isBone) bones.push(o); }); const q = V(), of = () => { m.root.updateMatrixWorld(true); const b = new THREE.Box3(); for (const o of bones) b.expandByPoint(q.setFromMatrixPosition(o.matrixWorld)); return b; };
+    m.mixer.stopAllAction(); m.now = null; play(m, 'idle', 0); m.mixer.update(0); const still = of(), body = new THREE.Box3(); for (const o of m.parts) if (o.isSkinnedMesh && !/_fx/.test(o.name)) { /* beams and sparks wait far away until they are needed */ o.computeBoundingBox(); body.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld)); }
+    if (body.isEmpty() || still.isEmpty()) return null; const low = still.min.clone().sub(body.min), high = body.max.clone().sub(still.max), all = body.clone(), a = m.clips[name];
+    if (a) { play(m, name, 0); for (let k = 0; k <= 8; k++) { a.time = a.getClip().duration * lerp(from, 0.98, k / 8); m.mixer.update(0); const b = of(); b.min.sub(low); b.max.add(high); all.union(b); }
+      const x = V(), y = V(); all.getSize(x); body.getSize(y); if (Math.max(x.x, x.z) > Math.max(y.x, y.z) * 1.4 || all.max.y > body.max.y * 1.35) { m.mixer.stopAllAction(); m.now = null; play(m, 'idle', 0); m.mixer.update(0); return body; } // who sweeps in from afar simply stays where it is
+      a.time = a.getClip().duration * from; m.mixer.update(0); }
+    return all;
+  }
   async function triumph(p, z) {
     const s = field[p][z], left = watch(); if (!s?.m || calm) return false; hold++;
-    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), at = [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.3, s.at.z)], turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3], W > H && H <= 560 ? [H * 0.06, W * 0.04, H * 0.08, Math.max(W * 0.48, 336) + W * 0.04] : [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m) o.away = o !== s; // also the winner itself comes back if it had made way for the seals
+    const sharp = dismiss(), m = s.m, r = Math.max(m.wide * 0.5, 1), room = sweep(m, 'summon', 0.4), at = !room ? [V(s.at.x - r, 0, s.at.z), V(s.at.x + r, 0, s.at.z), V(s.at.x, m.tall * 1.3, s.at.z)] : [0, 1].flatMap((h) => [[0, 0.5], [1, 0.5], [0.5, 0], [0.5, 1], [0.12, 0.12], [0.88, 0.88], [0.12, 0.88], [0.88, 0.12]].map(([x, y]) => V(lerp(room.min.x, room.max.x, x), h ? room.max.y : Math.max(0, Math.min(room.min.y, 0.4)), lerp(room.min.z, room.max.z, y)))), turn = m.face + (s.at.x > 0.1 ? -0.42 : 0.42) * (p ? 1 : -1), c = sight(at, [turn, m.face, 2 * m.face - turn, turn + 0.3, turn - 0.3, m.face + 0.8, m.face - 0.8], [0.16, 0.3], W > H && H <= 560 ? [H * 0.06, W * 0.04, H * 0.08, Math.max(W * 0.48, 336) + W * 0.04] : [H * 0.05, W * 0.12, H * 0.42, W * 0.12]); mode = 'close'; lit = [s.at]; for (const o of field.flat()) if (o?.m) o.away = o !== s; // also the winner itself comes back if it had made way for the seals
      if (sharp) cut(c); go(c, 2.6); await pause(0.45); if (left()) return true;
-    play(m, m.clips.summon ? 'summon' : 'attack', 0.2); vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
-    const time = Math.max(m.clips.summon?.getClip().duration ?? 0, 1.5); after(time - 0.3, () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
+    vfx.arrive(m); ring(s.at, m.glow, m.wide); shine(V(s.at.x, 1.5, s.at.z), m.glow, 20, 1.2); cam.shake = 0.12;
+    after(Math.max((m.clips.summon?.getClip().duration ?? 0) * 0.6 - 0.75, 0.3), () => { if (!left() && !s.gone) play(m, 'idle', 0.45); });
     await pause(1.5); return true;
   }
 
