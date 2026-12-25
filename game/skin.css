@@ -79,7 +79,7 @@
 /* the page of a deck: its painting from edge to edge, darker only where the words stand */
 #shot,#shot figure,#shot::after{position:absolute;inset:0;margin:0;overflow:hidden}#shot{background:color-mix(in oklab,var(--f) 34%,#0b1024)}#shot::after{content:"";background:linear-gradient(90deg,rgb(8 11 30/.62),rgb(8 11 30/.2) 34%,#0000 52%),linear-gradient(#0000 62%,rgb(8 11 30/.4))}
 #shot figure{background:center 42%/cover;opacity:0;transition:opacity .45s}#shot figure.on,#shot img.on{opacity:1}#shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 42%;opacity:0;transition:opacity .3s}
-@media(orientation:portrait){#shot figure{bottom:36%;-webkit-mask:linear-gradient(#000 74%,#0000);mask:linear-gradient(#000 74%,#0000)}#shot::after{background:linear-gradient(rgb(8 11 30/.35),#0000 16%)}}
+@media(orientation:portrait){#shot img{object-position:68% 42%}#shot figure{background-position:68% 42%;bottom:36%;-webkit-mask:linear-gradient(#000 74%,#0000);mask:linear-gradient(#000 74%,#0000)}#shot::after{background:linear-gradient(rgb(8 11 30/.35),#0000 16%)}}
 /* all decks: a sheet of paintings from edge to edge; the last field closes it */
 #choice{padding:0;overflow:hidden;background:#0b1024;-webkit-backdrop-filter:none;backdrop-filter:none}#choice .slab{display:block;width:100%;height:100%;max-height:none;padding:calc(6px + var(--st)) calc(6px + var(--sr)) calc(6px + var(--sb)) calc(6px + var(--sl));border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:auto}
 #choice h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ask #decks{height:100%;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(66px,1fr);gap:6px}
