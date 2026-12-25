@@ -1,88 +1,99 @@
-"""Bombarque, Bomber of the Dawn Yard: one broad boomerang with a round belly that opens. Three engines, a bay with three lamps; in the attack it climbs, tips over
-and lets three warm globes sail down."""
+"""Bombarque, Bomber of the Dawn Yard: one wide wing with a sawn edge behind, and three small suns in long canisters, each in an open bay. In the attack it climbs,
+tips over and lets them sail down."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
-from starship import *
+from warship import *
 
-m = Ship('bombarque', 'Bombarque, Bomber of the Dawn Yard', centre=(0, .1, 1.18), level=4, atk=1900, defense=1000, attribute='FIRE',
-         lore='It carries three small suns and is gentle with every one of them, right up to the end. The crews say it hums on the way home.')
-
-h = hull([(-.66, .30, 1.10, .22, .30), (-.25, .42, 1.12, .29, .42), (.25, .42, 1.17, .27, .40), (.72, .28, 1.25, .18, .22)], nose=.3, tail=.12, n=2.2, m=1.8, N=48, K=28, B=16)
-
-
-def deck(t):
-    on = (t.x > 0) * 1.
-    vents(t, t.y - .40, t.x - .30, .11, 4, .038, on)
-    d = rbox(t.y + .02, t.x + .34, .46, .36, .08) * (t.x < 0)              # the doors of the bay
-    coat(t, t.soft(d) * (t.x < 0))
-    seam(t, t.soft(.007 - np.abs(d)) * (t.x < 0) + t.band(t.z, 0, .014) * t.soft(d) * (t.x < 0))
+m = War('bombarque', 'Bombarque, Bomber of the Dawn Yard', centre=(0, .1, 1.25), level=4, atk=1900, defense=1000, attribute='FIRE',
+        lore='It carries three small suns and is gentle with every one of them, right up to the end. The crews say it hums on the way home.')
+Z = 1.25
+KX = (0, .28, .62, .98, 1.36, 2.06, 2.16)
+FY = lambda x: np.interp(x, KX, (-1.12, -.96, -.62, -.30, .02, .62, .74))   # leading edge
+BY = lambda x: np.interp(x, KX, (.98, .74, .92, .62, .86, .98, .80))         # the sawn edge behind
+HH = lambda x: np.interp(x, KX, (.36, .34, .27, .20, .14, .055, .02))
+DZ = lambda x: Z + .10 * (x / 2.1) ** 2
+xs = np.unique(np.concatenate([np.linspace(-2.16, 2.16, 49), [s * k for k in KX for s in (1, -1)]]))
 
 
-m.put(h, art=livery(win=(-.22, .44, .135, .036, .074), frames=(.52,), spine=(-.4, .56, .19, .19), mark=(-.02, .34), extra=deck, coatfn=chevron(.98, 1.2, (.09,), .04)))
-m.eye((0, -.50, 1.14), .29, pitch=2, lid=10, low=17, mood=14, stern=True, hood=.58)
-
-# the boomerang
-w = wing([(.22, -.06, 1.14), (.58, .10, 1.17), (.96, .38, 1.21), (1.22, .74, 1.33), (1.32, 1.02, 1.56), (1.35, 1.26, 1.82)],
-         [(.36, .50), (.32, .36), (.25, .27), (.18, .19), (.13, .13), (.07, .07)], [.24, .17, .11, .08, .055, .035], tip=.12, N=50, K=18)
-X, FRONT = (.22, .58, .96, 1.22, 1.35), (-.42, -.22, .13, .56, 1.1)
+def sec(k):
+    x = abs(-2.16 + 4.32 * k)
+    f, b, h_ = FY(x), BY(x), HH(x) / 2
+    c = b - f
+    return [(f, 0), (f + min(.34, .22 * c + .02), h_), (b - min(.30, .24 * c + .02), h_ * .9), (b, .0), (b - min(.30, .24 * c + .02), -h_ * .9), (f + min(.34, .22 * c + .02), -h_)]
 
 
-def span(t):
-    pearl(t)
-    x, y, see = flat(t, 'top')
-    ax = np.abs(t.wx)
-    e = t.wy - np.interp(ax, X, FRONT)   # metres behind the front edge
-    coat(t, t.soft(t.wz - 1.42 + t.wy * .10))
-    coat(t, t.soft(.020 - np.abs(t.wz - 1.34 + t.wy * .10)))
-    coat(t, t.soft(.055 - e) * t.soft(1.2 - ax))
-    seam(t, t.band(e, .055, .012), .5)
-    b = np.interp(ax, X, (.30, .34, .54, .84, 1.3))
-    seam(t, t.soft(.0065 - np.abs(t.wy - b)) * t.soft(1.0 - ax), .5)
-    number(t, x - .90 * np.sign(x), y + .34, .19, '03', BLUE, on=see * t.soft(.26 - np.abs(ax - .90)))
-    hatch(t, ax - .60, t.wy - .02, .12, .10, on=(t.z > 0) * 1.)
+w = rail(np.stack([xs, 0 * xs, Z + 0 * xs], 1), sec, a=.010, b=.022)
+w.v[:, 2] += .10 * (w.v[:, 0] / 2.1) ** 2
+SUNS = [(0, -.10, .150, .84), (.60, .14, .120, .70), (-.60, .14, .120, .70)]    # x, y, radius, length
 
 
-m.put(w, mirror=True, art=span)
-m.engine((.56, .56, 1.25), .165, .56, mirror=True, nose=True)
-m.gun((.80, .06, 1.17), .85, mirror=True)
-m.engine((0, .76, 1.26), .17, .46)
-# the bay: three lamps under the belly
-bay = tube([(0, -.20, .70), (0, .26, .72)], [(.17, .07), (.17, .07)], 28, 8).use('metal').surface('smooth').paint(STEEL)
+def wing(t):
+    ax, y, up = np.abs(t.wx), t.wy, t.n[:, 2]
+    s_ = y - .84 * ax
+    top = np.abs(up) > .6
+    iv = (t.soft(.15 - np.abs(ax - 1.52)) + t.soft(.020 - np.abs(ax - 1.31))) + t.soft(.055 - np.abs(s_ + .80)) * (ax < 1.25) * top
+    steel(t, y, ax, NAVY, iv, t.soft(y - (BY(ax) - .17)) + t.soft(ax - 2.02), .31, .62, 5, bevels(t), line=.006, soot=np.clip((y - .60) * 1.5, 0, .6) * (ax < 1.1),
+          lights=dots(t, ax, s_ + .97, .12, .012, .25) * (ax > .30) * (ax < 1.25) * (up > .1))
+    t.paint('#7a1f22', t.soft(.010 - np.abs(ax - 1.75)))
+    for x, yy, r, l in SUNS:                                                # the bays: a steel frame, hot paint round it
+        d = -rbox(t.wx - x, y - yy, 2 * r + .10, l + .12, .05)
+        t.paint(t.ramp(up, GUN), t.soft(.055 - d) * top)
+        t.shade(.6, t.soft(.006 - np.abs(((y - yy) / .14) % 1 - .5) * .14) * t.soft(.05 - d) * top, '#05070c')
+        t.paint('#05070c', t.soft(-d) * top)
+        t.paint('#ffb861', np.clip(1 - np.abs(d) / .09, 0, 1) ** 2 * .45 * top)
+    t.paint(AMBER, t.soft(.020 - np.hypot(ax - 2.02, y - .78)) * (up > 0))
 
 
-def bayart(t):
-    t.paint(t.ramp(t.n[:, 2], [(-1, '#5a6078'), (1, '#a9acbc')]))
-    for q in (-.10, .03, .16):
-        seam(t, t.band(t.wy, q + .065, .012))
+m.put(w, art=wing)
+for x, yy, r, l in SUNS:
+    zz = DZ(abs(x)) + HH(abs(x)) / 2 - .02 + (.02 if x == 0 else 0)
+    k = r / 3
+    g = lathe([(0, -l / 2), (r * .55, -l / 2 + .01), (r * .9, -l / 2 + k), (r, -l / 2 + 2 * k), (r, l / 2 - 2 * k), (r * .9, l / 2 - k), (r * .55, l / 2 - .01), (0, l / 2)], 20, 1, 180)
+    m.put(g.use(WARM).aim((x, yy, zz), (0, -1, 0), (0, 0, 1)), art=lambda t: t.paint(t.ramp(t.n[:, 2], [(-1, '#c8681e'), (0, '#f0983c'), (.6, '#ffd08a'), (1, '#fff4de')])))
+    for c in (-.36, 0, .36):
+        m.hoop(r * .97, .030, r * .16, (x, yy + c * l, zz), (0, 1, 0))
+    for c in (-.5, .5):                                                     # the end caps
+        m.put(block((r * 1.7, .07, r * 1.7), .8, .02).move(x, yy + c * l, zz), art=lambda t: t.paint(t.ramp(t.n[:, 2], GUN)))
 
+# the spine: a low hull before and behind the middle well, small windows, no more than that
+f = keel([(-1.42, [(.012, Z + .02), (.03, Z), (.012, Z - .02)]), (-.92, [(.07, Z + .17), (.15, Z + .05), (.08, Z - .15)]), (-.64, [(.11, Z + .25), (.21, Z + .10), (.11, Z - .20)]), (-.56, [(.09, Z + .22), (.18, Z + .10), (.09, Z - .18)])], a=.008, b=.018)
+m.put(f, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(-t.y - .88 + np.abs(t.wx)) * t.soft(t.y + 1.22), t.soft(-t.y - 1.24), .22, .5, 7, bevels(t), line=.005), t.paint(AMBER, dots(t, t.y, t.wz - Z - .15, .070, .011, .1) * (np.abs(t.n[:, 0]) > .3) * t.soft(t.y + .84))))
+b = keel([(.36, [(.09, Z + .22), (.18, Z + .10), (.10, Z - .17)]), (.44, [(.12, Z + .26), (.22, Z + .10), (.12, Z - .20)]), (.85, [(.10, Z + .22), (.20, Z + .09), (.10, Z - .17)]), (1.18, [(.06, Z + .13), (.12, Z + .05), (.06, Z - .09)])], a=.008, b=.018)
+m.put(b, art=lambda t: (steel(t, t.y, t.x, NAVY, t.soft(.05 - np.abs(t.y - .60)), t.soft(t.y - .72), .22, .5, 8, bevels(t), line=.005, soot=np.clip((t.y - .8) * 2, 0, .7))))
+for q in (1, -1):                                                           # small blades that hold the tips
+    g = slab([(-.20, -.12), (.30, .24), (.32, .44), (-.16, .32)], thick=lambda x, y: .035, edge=.03)
+    m.put(upright(g, (q * 2.06, .50, Z + .09), 12, q), art=lambda t: steel(t, t.y, t.x, NAVY, t.soft(t.x - .19), None, .3, .4, 19, np.clip(1 - np.abs(t.z) * 1.3, 0, 1) * .8, line=.005))
+MB = m.barrel((.115, -.80, Z - .13), .030, .62, mirror=True, rings=1, glow=False)
+m.drive((.34, .70, Z + .02), .115, .26, mirror=True)
+m.drive((.94, .56, Z + .04), .090, .22, mirror=True)
 
-m.put(bay, art=bayart)
-for i, y in enumerate((-.12, .03, .18)):
-    m.add(ball((.062, .055, .05), 18, 10).move(0, y, .655).use(GLOW).paint('#ffc060'), 'ship')
-for i, x in enumerate((0, .55, -.55)):
-    c = (0, -.12 + .15 * i, .52)
-    m.bone(f'fx_bomb{i}', c, A(*c) + A(0, -.2, 0), 'root')
-    for r, col, a in ((.20, '#ff8a2c', .28), (.145, '#ffb050', .6), (.09, '#fff0c8', .98)):
-        m.add(ball(r, 20, 12).move(*c).use('fx').paint(col, alpha=a), f'fx_bomb{i}')
-    m.halo(f'hit{i}', (x * 1.3, -5.7 - .35 * i, .75), .72, d=(0, 0, 1), c='#ffcf90', disc=.4)
-    m.halo(f'wave{i}', (x * 1.3, -5.7 - .35 * i, .66), 1.05, d=(0, 0, 1), c='#ffa050', w=.05, a=.6)
-m.bubble((1.62, 1.45, 1.0), (0, .18, 1.18))
+for i, (x, yy, r, l) in enumerate(SUNS):
+    c = A(x, yy, DZ(abs(x)) - .10)
+    m.bone(f'fx_bomb{i}', c, c + A(0, -.2, 0), 'root')
+    m.add(ball(.13, 16, 10).move(*c).use(WARM).paint('#fff0cc'), f'fx_bomb{i}')
+    for R_, al in ((.20, .40), (.29, .18)):
+        g = ball(R_, 16, 10).move(*c).use('fx').paint('#ffc070'); g.col[:, 3] = al
+        m.add(g, f'fx_bomb{i}')
+END = [(0, -5.7), (.95, -6.0), (-.95, -6.3)]
+for i, (x, y) in enumerate(END):
+    m.halo(f'hit{i}', (x, y, .75), .72, d=(0, 0, 1), c='#ffcf90', disc=.4)
+    m.halo(f'wave{i}', (x, y, .66), 1.05, d=(0, 0, 1), c='#ffa050', w=.05, a=.6)
+m.bubble((2.35, 1.55, .95), (0, .02, 1.28))
 
 m.stance({'ship': dict(rot=(-3, 0, 0))})
-m.idle(100, 5, .06)
-bomb = lambda i, f, x: {f'fx_bomb{i}': {f: dict(loc=(0, 0, .15), scale=HID), f + 3: dict(loc=(0, -.35, .05), scale=1.), f + 9: dict(loc=(x * .7, -3.1 - .25 * i, .62), scale=1.15),
-                                       f + 15: dict(loc=(x * 1.3, -5.58 - .50 * i, .24), scale=1.3), f + 18: dict(loc=(x * 1.3, -5.58 - .50 * i, .22), scale=HID)}}
+m.idle(110, 4.5, .06)
 K = {12: {'ship': dict(rot=(-22, 30, -20), loc=(.10, .50, .42))}, 22: {'ship': dict(rot=(18, -8, 4), loc=(0, -.10, .55))}, 30: {'ship': dict(rot=(14, 0, 0), loc=(0, -.45, .48))},
      40: {'ship': dict(rot=(-6, 0, 0), loc=(0, -.30, .55))}, 54: {'ship': dict(rot=(-8, -10, 4), loc=(0, .16, .20))}}
-for i, (f, x) in enumerate(((19, 0), (23, .55), (27, -.55))):
-    for b, t in bomb(i, f, x).items():
-        for fr, v in t.items():
-            K.setdefault(fr, {})[b] = v
-m.fly('attack', 74, K, jet={12: 1.5, 22: .6, 34: 1.6, 54: .8}, lid={12: 10, 22: 14, 36: -6, 56: 0}, look={12: (-6, 10), 22: (12, 0), 40: (12, 0), 58: (0, 0)},
+for i, (f0, (x, y)) in enumerate(zip((19, 23, 27), END)):
+    s0 = SUNS[i]
+    dx, dy = x - s0[0], y - s0[1]
+    for fr, v in {f0: dict(loc=(0, -.2, .25), scale=HID), f0 + 3: dict(loc=(0, -.5, .10), scale=1.), f0 + 9: dict(loc=(dx * .5, dy * .56, -.35), scale=1.1), f0 + 15: dict(loc=(dx, dy, -.55), scale=1.25), f0 + 18: dict(loc=(dx, dy, -.57), scale=HID)}.items():
+        K.setdefault(fr, {})[f'fx_bomb{i}'] = v
+m.fly('attack', 74, K, jet={9: 2., 22: .7, 34: 1.6, 54: .9},
       fxk={**{f'hit{i}': {33 + 4 * i: 0, 38 + 4 * i: 1, 46 + 4 * i: 1.2, 54 + 4 * i: 0} for i in range(3)}, **{f'wave{i}': {35 + 4 * i: 0, 43 + 4 * i: 1, 51 + 4 * i: 1.2, 58 + 4 * i: 0} for i in range(3)}}, hit=35)
-m.guard(58)
+m.guard(58, extra={'mid': {'ship': dict(rot=(-16, 6, 0), loc=(0, .15, .05))}, 'full': {'ship': dict(rot=(-22, 6, 0), loc=(0, .17, .06))}})
 m.arrive(56)
 
 if __name__ == '__main__':
-    m.finish(ao=.4, card=dict(clip='attack', frame=9, yaw=32, pitch=20, zoom=1.03, shift=(.055, -.03)))
+    m.finish(ao=.5, ao_tint='#0c1226', card=dict(clip='attack', frame=6, yaw=30, pitch=30, zoom=1.12, fov=44, shift=(.06, 0)))
