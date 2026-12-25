@@ -6,7 +6,7 @@ from decks.trooper import *
 import decks.trooper as shop
 from forge import _stitch
 
-NUM = '88'
+NUM = '70'
 shop.TALL[0] = 3.6
 
 
@@ -159,11 +159,26 @@ ck = pod([(-.05, .46, .44), (.22, .44, .42), (.34, .34, .32), (.40, .12, .11)], 
 def cup(t):
     coat(t, -.05, .40, 'bone', None, rims=(0, 0)); a = np.arctan2(t.x, -t.y)
     k = t.band(t.z, .13, .075) * t.stripes(a, pi / 4, .74); t.paint(INK, k).raise_(-.008, k)
-    r = np.hypot(t.x, t.y); t.paint(OLIVE, t.soft(.25 - r) * (t.z > .3)); t.paint(YELLOW, Stencil(t, (0, 0, .40), (-1, 0, 0), (0, -1, 0), size=.34, deep=.2).sign())
+    r = np.hypot(t.x, t.y); t.paint(OLIVE, t.soft(.25 - r) * (t.z > .3)); 
     groove(t, t.band(r, .25, .016) * (t.z > .3))
 
 
-m.add(ck.move(-.15, -.14, HZ + .76).use('bone').brush(cup), 'hull')
+ck.v[:, :2] *= 1.14
+m.add(ck.copy().move(-.15, -.14, HZ + .76).use('bone').brush(cup), 'hull')
+# the visor once more as a skylight: the table sees the roof, not the front
+cb = BVHTree.FromPolygons([tuple(v) for v in ck.v], [tuple(f) for f in ck.f])
+sky = []
+for e, l in ((-1, -.03), (-1, .008), (-.5, .022), (.5, .022), (1, .008), (1, -.03)):
+    r = []
+    for a in np.linspace(-1, 1, 25):
+        x = a * .37
+        y = -.17 + .55 * abs(x) + e * .075 * math.sqrt(max(1 - abs(a * .985) ** 6, 0))
+        r.append(np.array(cb.ray_cast(Vector((x, y, 2)), Vector((0, 0, -1)))[0]) + [0, 0, l])
+    sky.append(r)
+sk = loft(np.array(sky), 1); sk.sharp = 180
+if sk.normals()[:, 2].sum() < 0:
+    sk.f = [f[::-1] for f in sk.f]
+m.add(sk.move(-.15, -.14, HZ + .76).use('glow:' + LIT).brush(lambda t: t.paint('#ffc233')), 'hull')
 
 # ---- the long gun on the right, a round tower on the left
 hs = pod([(-.34, .30, .36), (-.24, .38, .46), (.26, .38, .46), (.36, .28, .36)], 36, 2.6, 1, .05, None, (0, 0))
@@ -184,7 +199,7 @@ gn = barrel([(-.62, .17, .17), (-.55, .24, .24), (.35, .24, .24), (.45, .165, .1
 
 def gunp(t):
     z = t.z
-    steel(t)
+    steel(t); t.paint(t.ramp(t.n[:, 2], [(-1, '#33352d'), (1, '#6d7163')]))
     ol = t.soft(.40 - z); up = np.clip(t.n[:, 2] * .55 + .45, 0, 1)
     t.paint(t.ramp(up, [(0, OLIVE_D), (.48, OLIVE), (1, OLIVE_L)]), np.maximum(ol, t.band(z, 1.02, .76)))
     b = np.maximum(t.band(z, 1.66, .13), t.soft(z - 2.60)); t.paint(t.ramp(up, [(0, BONE_D), (.5, BONE), (1, BONE_L)]), b)
@@ -200,6 +215,8 @@ def gunp(t):
     t.paint('#7d6a48', t.soft(z - 2.98) * .8); inside(t)
 
 
+gn.v *= [1.4, 1, 1.4]
+m.add(barrel([(2.84, .17, .17), (2.95, .17, .17)], 24, 2.1, 1, .02).move(*(GP + A(-.02, 0, .10))).use('glow:' + LIT).brush(lambda t: t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#ffd76a'), (.15, '#e07a10')]))), 'gun')
 m.add(gn.move(*(GP + A(-.02, 0, .10))).use('metal').brush(gunp), 'gun')
 tw = pod([(-.62, .20, .20), (-.50, .34, .34), (-.05, .40, .40), (.48, .40, .40), (.52, .45, .45), (.70, .45, .45), (.76, .38, .38)], 40, 2.0, 1, .03, None, (0, 0))
 
