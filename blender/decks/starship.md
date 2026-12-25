@@ -18,10 +18,10 @@ Large plates with thin seams, rivets and a few sunk fields; ivory panels and a t
 | 01 | vigilette | scout drone | 3, 1300 / 1500 | dart in a broken ring | looks ahead |
 | 02 | velocyne | interceptor | 4, 1800 / 1100 | two sickles that reach forward past the nose | strikes first |
 | 03 | bombarque | bomber | 4, 1900 / 1000 | one wide wing, three glowing canisters | strikes hard |
-| 04 | remendra | repair ship | 5, 2000 / 2400 | open dock: two booms, a welding star, a sliding gantry | mends, holds |
+| 04 | remendra | repair ship | 5, 2000 / 2400 | needle through a great ring, wound in a thread of light | mends, holds |
 | 05 | hangarde | carrier | 6, 2200 / 2300 | angled deck slab, lit hangar at the bow, tower, two fighters | brings others |
 | 06 | corvantis | corvette | 6, 2400 / 1900 | dagger, two sails in a V, reactor between them, twin gun | guards |
-| 07 | tridorne | battle cruiser | 7, 2800 / 2400 | two huge barrels, one reactor between them | breaks lines |
+| 07 | tridorne | battle axe | 7, 2800 / 2400 | the whole bow is one curved blade with a burning edge | breaks lines |
 | 08 | dawnkeel | flagship | 8, 3000 / 2700 | needle-nosed interceptor, amber cockpit, swept knife wings | the ace |
 
 The deck is new and replaces no older monster.

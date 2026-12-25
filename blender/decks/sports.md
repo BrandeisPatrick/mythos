@@ -75,3 +75,10 @@ For the card picture every shape is rounded: large flat faces need `firm()`, or 
 ## The colour of the deck
 
 Orange, like grandslam (`#f47b20`): every large lacquered surface, cloth and roof is a deep warm orange (`#c9561a` to `#e06a1c`, darker in the hollows), with ivory and gold beside it and a warm white light. Navy only as a thin line or a small sign. helikar keeps his ice blue light as the one opposite. Models, poses and clips are those of the fourth round; only the paint changed.
+
+## Fifth round: one real thing and one danger of its own
+
+The owner called seven of nine cool; the plain boxing ring and the plain shuttlecock were not. Out of two drafts each (`draft3/`, `sports_drafts.py`) these won; slugs, titles, level, ATK, DEF as before, new lore.
+
+- **volanta**: the shuttlecock drills. Dark steel, red hot in its grooves, fourteen forged blades for feathers, a flame behind. Drill and blades turn against each other; it bores for half a second in its target, and comes out of the ground nose first.
+- **jabberclaw**: a siege crane whose wrecking ball is the spiked ring bell. The cart brakes and the bell flies on by itself; chain, bell, clapper and counterweight are pendulums of their own. As a guard the bell spins on its chain.
