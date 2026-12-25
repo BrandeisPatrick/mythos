@@ -150,6 +150,8 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 .act::before{content:"";position:absolute;inset:26%;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .act.main{color:#fff;background:linear-gradient(#ffffff40,#fff0 60%),var(--accent);box-shadow:0 0 0 3px #ffffffc7,0 6px 22px color-mix(in srgb,var(--accent) 60%,#0000)}.act.small{width:46px;height:46px}.act:has(span){width:68px;height:68px}.act:has(span)::before{inset:17% 32% 47%}.act span{position:absolute;left:0;right:0;bottom:20%;font-size:14px;font-weight:700;line-height:1;text-align:center;white-space:nowrap}
 .asked #end{visibility:hidden}@media(orientation:portrait){.asked :is(.round,.gear){visibility:hidden}}
+/* the fused monster's card: a golden frame of light, it comes in from above */
+#hand .fused{animation:gift .6s cubic-bezier(.2,1.3,.4,1)}.fused .card,.card.fused{box-shadow:0 0 0 2px #ffe39a,0 0 0 4px #e7ae2c,0 0 22px 4px #ffcf5acc!important}@keyframes gift{from{translate:0 -60px;scale:1.5;opacity:0}}
 .asks #top::before{animation:asks 1.2s ease-in-out infinite}@keyframes asks{50%{box-shadow:0 0 0 5px #ffffffa6}}
 .act:hover{scale:1.06}.act:active{scale:.94}
 #acts .flames{gap:6px}#acts .flames i{width:42px;height:42px;box-shadow:0 0 0 2.5px #f08a24,0 6px 18px rgb(20 26 52/.35)}#acts .flames i:not(.lit){background-color:#ffffffbf}#acts .short i:not(.lit){box-shadow:0 0 0 2.5px var(--red),0 6px 18px rgb(20 26 52/.35);animation:shake .5s}
@@ -189,6 +191,14 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 #decks img{width:100%;height:100%;object-fit:cover;display:block}
 #decks button:hover i{transform:translateY(-2px)}#decks [aria-pressed=true] i{transform:scale(1.1);box-shadow:0 0 0 2px #fff,0 0 0 5px var(--f)}#decks button:focus-visible{outline-offset:-2px;border-radius:20px;box-shadow:none}
 #launch{grid-area:3/2;display:grid;grid-template-rows:44px 1fr;gap:8px}
+/* the rival: its boss in a round frame, the ring around it fills with gold from one beaten deck to the next */
+#rival,.medal{position:relative;display:grid;place-items:center;border-radius:50%;padding:0;transition:scale .15s}#rival i,.medal i{border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,color-mix(in oklab,var(--f) 34%,#fff),color-mix(in oklab,var(--f) 80%,#fff))}#rival img,.medal img{width:100%;height:100%;object-fit:cover;display:block}
+#rival{--d:78px;grid-area:2/2;align-self:end;justify-self:center;width:var(--d);height:var(--d);margin-bottom:12px;background:conic-gradient(#e7ae2c calc(var(--n)*1turn),#ffffffb3 0);box-shadow:0 4px 18px rgb(34 44 84/.28)}#rival i{width:calc(100% - 12px);height:calc(100% - 12px);box-shadow:0 0 0 2px #fff}#rival[hidden]{display:none}
+#rival::after{content:"VS";position:absolute;bottom:-7px;padding:3px 8px 2px;border-radius:10px;background:#fff;color:var(--ink);font:700 13px/1 var(--text,inherit);box-shadow:0 2px 6px rgb(34 44 84/.3)}#rival:hover,.medal:is(button):hover{scale:1.06}
+.medal{width:var(--d,70px);height:var(--d,70px);background:#dfe4ee;box-shadow:0 2px 8px rgb(34 44 84/.2)}.medal i{width:calc(100% - 8px);height:calc(100% - 8px)}.medal[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.medal.gold{background:linear-gradient(140deg,#fff0b8,#e7ae2c 45%,#b77d12)}.medal.gold::after{content:"";position:absolute;right:-3px;bottom:-3px;width:38%;height:38%;border-radius:50%;background:var(--i-check) center/58% no-repeat,#e7ae2c;box-shadow:0 0 0 2px #fff}
+#tour .slab{position:relative;width:auto;max-width:none;padding:22px 26px 28px;gap:18px}#tour h2{justify-self:start;font-size:30px;line-height:1}#tour #ring{display:grid;grid-template-columns:repeat(7,auto);gap:16px 14px;margin:0}
+#row{--d:44px;gap:8px!important;margin:2px 0 4px!important}#row:empty{display:none}#row .medal:not(.gold){opacity:.5}#row .fresh{animation:stamp .7s .5s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes stamp{from{scale:3;opacity:0}60%{opacity:1}}
 #mode{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:22px;background:rgb(255 255 255/.62);box-shadow:inset 0 0 0 1px #ffffffc7}
 #mode button{border-radius:19px;position:relative;display:grid;place-items:center}#mode{grid-template-columns:auto auto!important}#mode button{padding:0 11px}#mode button span{font-weight:700;font-size:15.500px;line-height:1;color:#4a5070}#mode [aria-pressed=true] span{color:var(--ink)}#mode button::after{content:"";position:absolute;inset:-4px 0}#mode [aria-pressed=true]{background:#fff;box-shadow:0 2px 8px rgb(34 44 84/.18)}
 #play{font-size:22px;border-radius:26px}
@@ -202,6 +212,7 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 #crest{display:none}#over{background:radial-gradient(closest-side,#f6f8fdf5,#f6f8fdcc 60%,#f6f8fd80)}#over.lost{background:radial-gradient(closest-side,#e3e7f0f5,#d5dae6d9 60%,#c3cad99e)}
 #over{align-content:end;background:linear-gradient(to top,#f6f8fdf7 24%,#f6f8fdd9 36%,#f6f8fd00 66%)}#over.lost{background:linear-gradient(to top,#dce1ecf7 24%,#d5dae6d9 36%,#aeb6c800 70%)}
 .plate.struck{animation:jolt .45s}#ouch{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 18px #ff5a4a,inset 0 0 26px 4px #fff}#ouch.struck{animation:ouch .7s}
+#again.lit{animation:call 1.1s ease-in-out infinite alternate}#again:disabled{opacity:.6;cursor:default}@keyframes call{to{box-shadow:0 0 0 5px #ffd36b,0 4px 22px #ffc04a}}#copylog.no{animation:shake .5s}
 #over h2{font:700 clamp(64px,13vw,120px)/.95 var(--big);animation:in .5s}#over p{margin:0;font-size:19px;text-align:center}#over p .fx{font-size:34px}#over p:empty{display:none}#over div{margin-top:10px}
 #code{margin:0;font-weight:700;font-size:clamp(48px,14vw,84px);line-height:1;letter-spacing:.1em;padding-left:.1em;font-variant-numeric:lining-nums;user-select:text;-webkit-user-select:text}#code:empty{display:none}
 #typed{font:700 24px/1 var(--text);width:5.6em;height:48px;text-align:center;text-transform:uppercase;background:#ffffffd9;color:var(--ink);border:1px solid #68708c;border-radius:16px;letter-spacing:.1em;user-select:text;-webkit-user-select:text}#leave{min-height:44px;padding:0 22px;font-weight:700;color:var(--soft)}
@@ -228,6 +239,7 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
   #start{grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);gap:0;padding:calc(14px + var(--st)) 0 0;background:linear-gradient(#f3f6fcd9,#f3f6fc00 17%)}
   #start::before{content:"";z-index:-1;pointer-events:none;grid-area:3/1/6/2;background:linear-gradient(#ffffff8c,#ffffff40 40%),var(--glass);border-top:1px solid #fff;border-radius:30px 30px 0 0;box-shadow:0 -8px 30px rgb(34 44 84/.18)}
   #logo{width:112px;justify-self:center}
+  #rival{--d:70px;grid-area:2/1;justify-self:end;margin:0 16px 20px}#tour #ring{grid-template-columns:repeat(4,auto)}#row{--d:36px;max-width:330px}
   #hero{grid-area:3/1;width:auto;padding:18px 22px 0;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px}#ask{font-size:44px}#way{margin:0;font-size:20px}#plan{grid-column:1/-1;margin:4px 0 0;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px 6px;width:100%}#plan .fx{grid-column:1/-1;font-size:23px;margin:0;min-height:1.3em}.meter{gap:3px}.meter b{width:auto;font-size:15px;margin-right:3px}.meter i{width:9px;height:8px}
   #decks{grid-area:4/1;height:96px;padding:0 16px;scroll-padding:0 16px;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}#decks button{flex:none;width:72px}
   #launch{grid-area:5/1;padding:4px 18px calc(16px + var(--sb));gap:10px;grid-template-rows:auto}#mode button{height:38px}#play{height:52px;font-size:21px}
@@ -250,6 +262,7 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
   #start{grid-template:minmax(0,1fr) auto var(--bar)/minmax(270px,32vw) 1fr;gap:0;padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(8px + var(--sb)) calc(12px + var(--sl));background:none}
   #start::before{content:"";z-index:-1;pointer-events:none;grid-area:1/1/3/2;background:var(--glass);border:1px solid var(--edge);border-radius:26px;box-shadow:var(--air)}
   #logo{width:84px;margin:14px 0 0 18px;opacity:.9}#hero{grid-area:1/1;align-self:end;width:auto;padding:0 18px}#ask{font-size:40px}#way{font-size:18px;margin:4px 0 0}#plan{margin-top:8px;gap:5px}#plan .fx{font-size:22px;margin-bottom:4px}.meter{height:16px;gap:4px}.meter b{width:54px;font-size:14.500px}.meter i{width:20px;height:7px}
+  #rival{--d:54px;grid-area:1/1;align-self:start;justify-self:end;margin:12px 14px 0}#tour .slab{padding:16px 22px 22px;gap:14px}#tour h2{font-size:24px}#tour #ring{--d:62px;gap:14px 12px}#row{--d:36px;gap:6px!important;margin:0!important}
   #launch{grid-area:2/1;grid-template:44px/1.35fr 1fr;padding:12px 14px 14px}#play{min-height:44px;font-size:19px;padding:0 8px}
   #decks{grid-area:3/1/4/3;margin-top:8px;border-radius:24px}#decks button{flex:1 0 56px;padding:2px}#decks i{width:52px;height:52px;border-radius:17px}
   #room{align-content:start}.slab{padding:18px 20px;gap:10px}#over h2{font-size:64px}#over div{margin-top:0}#tilt .slab{gap:8px}
@@ -276,3 +289,6 @@ h2{font:700 26px/1.1 var(--big);margin:0;text-align:center;text-wrap:balance}
 /* No blur here, or a reader who wants none: the same sheets, nearly solid. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgb(244 247 253/.93)}}
 @media(prefers-reduced-transparency:reduce){:root{--glass:#f4f7fd;--pale:#fff}}
+
+/* low screens: smaller buttons, so that they leave the numbers of the front row free */
+@media(max-height:480px){.act:has(span){width:58px;height:58px}.act:has(span)::before{inset:15% 32% 49%}.act span{font-size:12.5px}}
