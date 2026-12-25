@@ -1,0 +1,137 @@
+"""Rhincora, Bearer of Small Stars: the whale shark. The broadest head in the sea with the mouth right in front, three ridges along each side, and a night sky painted on its back."""
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
+from shark import *
+
+RIDGE = (.30, .58, .82)
+
+
+def ridges(P, v, y):
+    k = smoothstep(y, -1.5, -.6) * smoothstep(-y, -2.5, -1.4)
+    b = sum(np.exp(-((v - r) / .035) ** 2) for r in RIDGE) * .040 * k
+    c = np.exp(-((y + 2.05) / .22) ** 2 - ((v - .12) / .3) ** 2) * .035            # a swelling that carries the eye
+    e = np.sqrt(np.maximum(1 - v * v, 0))
+    return P + np.stack([np.sign(P[..., 0]) * (b * e + c), 0 * y, b * v], -1)
+
+
+hull = Hull([(-2.62, 1.98, .82, .28, .23, 3.0), (-2.25, 1.97, .94, .38, .36, 2.7), (-1.7, 1.95, .97, .50, .50, 2.4), (-1.0, 1.93, .95, .64, .66, 2.2), (-.2, 1.93, .86, .70, .70, 2.1),
+             (.7, 1.96, .64, .60, .53, 2), (1.5, 2.01, .38, .40, .31, 2), (2.1, 2.06, .21, .21, .17, 2), (2.7, 2.10, .15, .10, .09, 2)], nose=.34, warp=ridges)
+m = Shark('rhincora', 'Rhincora, Bearer of Small Stars', hull, [-1.16, -.55, .05, .65, 1.2, 1.7, 2.2, 2.7], jaw=dict(y0=-2.57, y1=-2.06, w=.80, p=2.9, fade=.7),
+          type='Whale Shark', level=7, atk=2500, defense=2400, accent='#ff6a3a', range='ranged',
+          lore='No two of them wear the same sky. Old pilots learned the stars of one by heart, and when the clouds came in they followed the fish.')
+m.style = dict(yaw=3, tail=8, curve=14, droop=-1.2, lag=.52, gape=9, fins=dict(pec1=1.1, pec2=1.6))
+
+rs = np.random.RandomState(11)
+# the places of the great stars, by hand: (x, y, size); lines join some of them to pictures
+STARS = [(-.44, -1.72, .052), (-.18, -1.94, .034), (.10, -1.80, .044), (.36, -1.98, .032), (.52, -1.64, .050), (.30, -1.44, .030), (-.08, -1.52, .030),
+         (-.60, -.95, .040), (-.70, -.55, .062), (-.46, -.26, .034), (.66, -.98, .034), (.72, -.50, .044), (.50, -.20, .060), (.74, .02, .032),
+         (-.36, .42, .050), (-.16, .74, .032), (-.34, 1.02, .040), (-.10, 1.34, .030), (.30, .52, .034), (.20, .92, .052), (.28, 1.24, .030), (.06, 1.66, .036)]
+LINES = [(0, 1), (1, 2), (2, 3), (3, 4), (2, 6), (4, 5), (7, 8), (8, 9), (10, 11), (11, 12), (12, 13), (14, 15), (15, 16), (16, 17), (18, 19), (19, 20), (20, 21)]
+
+
+def sky(t, back):
+    """The true pattern of the species, brought into order: pale bars across the back, rows of spots between them; and over it the great stars with their lines."""
+    x, y, v = t.wx, t.y, t.x
+    up = (t.n[:, 2] > -.05) * back
+    body = smoothstep(y, -1.45, -1.15)
+    bars = np.zeros(len(y), np.float32)
+    for i in range(9):
+        c = -1.12 + i * .40
+        d = np.abs(y - c - .03 * np.sin(v * 9 + i)) - .015 * np.clip(1.15 - .5 * np.abs(v - .45), .4, 1)
+        bars = np.maximum(bars, t.soft(-d) * (v > .02) * (v < .97))
+    t.light(.50, bars * body * back, '#bfe2ff')
+    dots = np.zeros(len(y), np.float32)
+    for i in range(9):                       # rows of spots between the bars: large in the middle of the flank, small towards the ridge
+        c = -.92 + i * .40
+        for j, vv in enumerate((.10, .44, .70, .92)):
+            r = (.050, .036, .026, .016)[j] * (1.05 - .05 * i) * rs.uniform(.75, 1.25)
+            half = np.maximum(np.interp(c, hull.q[:, 0], hull.q[:, 3]), .1)
+            dots = np.maximum(dots, t.soft(r - np.hypot(y - c - .05 * (j % 2), (v - vv - .02 * math.sin(i * 2.1 + j)) * half * (1.25, 1.1, 1.0, 1.3)[j])))
+    t.paint('#dff1ff', dots * body * back * .92).raise_(.003, dots * body * back)
+    p, k = t.spots(.125, .017, 5, on=(x, y, y * 0), vary=.7, jitter=.9)
+    t.paint('#bfe2ff', p * up * (1 - body) * (k > .25) * .8)
+    xy = np.stack([x, y], 1)
+    seen = smoothstep(t.n[:, 2], .1, .35) * back
+    line, near = np.zeros(len(y), np.float32), np.full(len(y), 9., np.float32)
+    for a, b in LINES:
+        a, b = np.array(STARS[a][:2]), np.array(STARS[b][:2])
+        e = b - a
+        q = np.clip(((xy - a) @ e) / (e @ e), 0, 1)
+        d = np.hypot(*(xy - a - q[:, None] * e).T)
+        line = np.maximum(line, t.soft(.0085 - d) * (q > .12) * (q < .88))
+    t.paint('#8fd0ff', line * seen * .85)
+    for sx, sy, r in STARS:                  # a great star: a round heart in a quiet dark field, four short rays
+        dx, dy = np.abs(x - sx), np.abs(y - sy)
+        d = np.hypot(dx, dy)
+        t.shade(.6, np.exp(-(d / (r * 2.1)) ** 4) * seen, '#0a2560')
+        ray = np.maximum(t.soft(.30 * r * (1 - dx / (r * 2.0)) - dy), t.soft(.30 * r * (1 - dy / (r * 2.0)) - dx)) * (d < r * 2.0)
+        s = np.maximum(ray, t.soft(r * .80 - d)) * seen
+        t.paint('#fbfeff', s).raise_(.005, s)
+    for r in RIDGE:
+        k = np.exp(-((v - r) / .022) ** 2) * smoothstep(y, -1.4, -.6) * smoothstep(-y, -2.5, -1.6)
+        t.light(.32, k * back, '#bfe2ff')
+
+
+skin = coat(line=lambda y: -.16 + .04 * np.sin(y * 3), wobble=.07, every=.34, top='#164c9e', pattern=sky, gill=dict(y=-1.20, step=.125, low=-.42, high=.34, width=.034), mark=dict(at=(0, -.98), size=.66),
+            eyes=(.985, -2.06, 2.01, .062))
+m.body(skin, fine=.055, coarse=.11, cols=88, up=.24, down=.16, inset=.045, throat=1.0)
+m.eye(-2.06, .10, .066, sink=.62, brow=8, slit=False, look=(0, -.4, .10), lid=60, pupil=.36)
+drop(m, -.98, .66)
+
+band = lambda t, e: t.paint('#dff1ff', np.maximum(*[t.soft(r - np.hypot((t.x - c) * .62, (t.y - s) * 1.4)) for c, s, r in ((.42, .34, .036), (.58, .60, .026))]) * (t.n[:, 2] > -.2))
+top = '#1b57b0'
+pec = m.finbones('pec', [(.74, -.62, 1.62), (1.46, -.12, 1.38), (2.08, .46, 1.22)], 'chest')
+m.fin('pec', [(.60, -.88, 1.64), (1.22, -.56, 1.47), (1.80, .02, 1.31), (2.20, .66, 1.18)], [(.58, .04, 1.64), (1.06, .16, 1.49), (1.64, .50, 1.33), (2.12, .80, 1.19)], .20,
+      finish_fin(top=top, under=MILK, tip=CORAL, tip_at=.89, rays=1, pattern=band), pec, mirror=True, chord=13)
+d = m.finbones('dors', [(0, .66, 2.55), (0, .98, 2.98), (0, 1.20, 3.24)], 'tail1', '')
+m.fin('dors', [(0, .40, 2.56), (0, .70, 2.86), (0, .95, 3.10), (0, 1.18, 3.26)], [(0, 1.22, 2.42), (0, 1.10, 2.62), (0, 1.12, 2.98), (0, 1.28, 3.24)], .18, finish_fin(top=top, tip=CORAL, tip_at=.80, rays=1, pattern=band), d, chord=13)
+m.fin('dors2', [(0, 1.62, 2.38), (0, 1.78, 2.53), (0, 1.92, 2.64)], [(0, 1.98, 2.27), (0, 1.92, 2.42), (0, 2.02, 2.62)], .08, finish_fin(top=top, tip=CORAL, tip_at=.74))
+m.fin('pelv', [(.26, 1.00, 1.72), (.52, 1.18, 1.58), (.64, 1.36, 1.51)], [(.20, 1.42, 1.76), (.44, 1.40, 1.62), (.61, 1.47, 1.51)], .08, finish_fin(top=top, under=MILK), mirror=True)
+fl = [m.bone('flukeU', (0, 2.70, 2.18), (0, 3.3, 3.10), m.tail[-1]), m.bone('flukeL', (0, 2.70, 2.02), (0, 3.0, 1.30), m.tail[-1])]
+m.fin('fluke', [(0, 3.10, 1.02), (0, 2.82, 1.46), (0, 2.46, 1.95), (0, 2.42, 2.20), (0, 2.80, 2.80), (0, 3.46, 3.56)], [(0, 3.22, 1.04), (0, 3.04, 1.62), (0, 2.96, 2.02), (0, 2.99, 2.22), (0, 3.22, 2.80), (0, 3.60, 3.55)],
+      .25, finish_fin(top=top, both_ends=True, tip=CORAL, tip_at=.88, rays=1), fl, both_ends=True, spread=.48, chord=13)
+m.style['soft'] = [('flukeU', 4.0, 8), ('flukeL', 3.8, 6)]
+m.style['hold'] = {'head': (-3, 0, 0), 'neck': (-2, 0, 0)}
+
+pool(m, 2.0)
+# what it breathes out: rings of water that grow on their way, and a string of drops
+for i, (y, R) in enumerate(((-4.4, .62), (-5.4, .92), (-6.4, 1.22))):
+    n = f'fx_ring{i + 1}'
+    m.bone(n, (0, y, 1.6), (0, y, 1.95), 'root')
+    m.add(hoop(R, .24 * R, .30 * R, '#4fa8ee', waves=9, amp=.02 * R, seg=84, alpha=.75).rot(90, 0, 0).move(0, y, 1.6), n)
+m.bone('fx_pull', (0, -3.6, 1.7), (0, -3.6, 2.0), 'root')
+m.add(hoop(1.0, .18, .2, '#7fc4f4', waves=7, amp=.04, seg=56, alpha=.6).rot(90, 0, 0).move(0, -3.6, 1.7), 'fx_pull')
+m.bone('fx_stream', (0, -3.1, 1.75), (0, -3.1, 2.1), 'root')
+for r_, al in ((.34, .42), (.20, .75)):
+    g = tube([(0, -3.05, 1.80), (0, -4.0, 1.72), (0, -5.2, 1.60), (0, -6.4, 1.50)], [r_ * .7, r_, r_ * 1.35, r_ * 1.9], 24, 6, cap='none', sharp=180)
+    u = (-g.v[:, 1] - 3.05) / 3.35
+    g.col[:, :3] = mix('#4fa8ee', '#e4f6ff', (al > .5) * .6 + .3 * u)
+    g.col[:, 3] = al * smoothstep(u, 0, .12) * (1 - smoothstep(u, .70, 1.0))
+    m.add(g.use('fx'), 'fx_stream')
+m.bone('fx_splash', (0, -6.3, 1.4), (0, -6.3, 1.8), 'root')
+m.add(drops(20, 1.3, (.03, .075), 8, shape=lambda r: (lambda a, q: A(math.cos(a) * q, r.uniform(-.7, .5), math.sin(a) * q))(r.uniform(0, 6.28), r.uniform(.5, 1.3))).move(0, -6.3, 1.5), 'fx_splash')
+
+m.stance({})
+Z = (0, 0, 0)
+m.swim('idle', 114, cycles=1, loop=True, bob=.05)
+H = 42
+ring = lambda a, b, d: dict(scale=[(0, 0), (a, 0), (b, 1), (b + 7, 1.25), (b + 12, 0), (84, 0)], loc=[(0, (0, d, .15)), (a, (0, d, .15)), (b, Z), (b + 12, (0, -.5, 0)), (84, (0, -.5, 0))], rot=[(0, Z), (84, (0, 60, 0))])
+m.swim('attack', 84, {
+    'body': dict(loc=[(0, Z), (18, (0, .75, .12)), (30, (0, .85, .16)), (38, (0, -.25, .0)), (52, (0, -.10, .0)), (68, (0, .1, .03)), (84, Z)], rot=[(0, Z), (18, (-9, 0, 0)), (30, (-11, 0, 0)), (38, (7, 0, 0)), (52, (5, 0, 0)), (68, (-1, 0, 0)), (84, Z)]),
+    'neck': dict(rot=[(0, Z), (30, (-5, 0, 0)), (38, (3, 0, 0)), (54, (2, 0, 0)), (84, Z)]),
+    'head': dict(rot=[(0, Z), (18, (-9, 0, 0)), (30, (-11, 0, 0)), (38, (3, 0, 0)), (54, (2, 0, 0)), (84, Z)]),
+    'jaw': dict(rot=[(0, Z), (14, (25, 0, 0)), (29, (30, 0, 0)), (34, (-2, 0, 0)), (39, (15, 0, 0)), (53, (13, 0, 0)), (62, (-6, 0, 0)), (84, Z)]),
+    'chest': dict(scale=[(0, 1), (14, 1), (30, (1.10, 1.0, 1.10)), (39, (.98, 1.0, .98)), (56, 1), (84, 1)]),
+    **{b: dict(rot=[(0, Z), (18, (4, 0, 0)), (30, (5, 0, 0)), (39, (-6, 0, 0)), (56, (-1, 0, 0)), (84, Z)]) for b in m.tail},
+    'pec1.L': dict(rot=[(0, Z), (18, (0, -10, 0)), (30, (0, -16, 0)), (39, (0, 16, 16)), (58, (0, 4, 0)), (84, Z)]), 'pec1.R': dict(rot=[(0, Z), (18, (0, 10, 0)), (30, (0, 16, 0)), (39, (0, -16, -16)), (58, (0, -4, 0)), (84, Z)]),
+    'fx_pull': dict(scale=[(0, 0), (9, 0), (14, 1.2), (28, .55), (31, 0), (84, 0)], loc=[(0, (0, -1.2, 0)), (9, (0, -1.2, 0)), (30, (0, .75, .05)), (84, (0, .75, .05))], rot=[(0, Z), (84, (0, -120, 0))]),
+    'fx_stream': dict(scale=[(0, 0), (35, 0), (37, (.6, .3, .6)), (H, 1), (52, (1.05, 1.02, 1.05)), (57, (.2, 1.02, .2)), (58, 0), (84, 0)]),
+    'fx_ring1': ring(35, 39, 1.2), 'fx_ring2': ring(37, 42, 2.2), 'fx_ring3': ring(39, 45, 3.0),
+    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 6, 1), (H + 14, 1.3), (H + 19, 0), (84, 0)], loc=[(0, Z), (H, Z), (H + 19, (0, 0, -.5)), (84, (0, 0, -.5))]),
+}, cycles=2, gain=[(0, 1), (18, .5), (H, .3), (60, 1), (84, 1)], extra=(H,), hit=H)
+guard(m, 68, turn=26, roll=12, back=.6, R=2.25, at=(0, -1.0, 1.9), curl=9, jaw=-5)
+rise(m, 78, z=4.4, back=1.0, splash=1.1)
+
+if __name__ == '__main__':
+    m.done(clip='idle', frame=0, yaw=38, pitch=34)

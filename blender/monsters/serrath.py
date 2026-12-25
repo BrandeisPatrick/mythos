@@ -42,7 +42,7 @@ m.eye(-.60, .52, .040, sink=.74, brow=20, look=(0, -.4, .25))
 # the teeth of the saw: long ones, and a short one between two of them
 out = None
 for q in (1, -1):
-    for i in range(15):
+    for i in (range(15) if q > 0 else reversed(range(15))):
         y = -.84 - .055 * i
         w = float(hull.row(y)[1])
         h = (.115 - .0028 * i) if i % 2 == 0 else .055
@@ -51,6 +51,7 @@ for q in (1, -1):
         k = k.rot(0, 90 * q, 0).move(q * w * .96, y, float(hull.row(y)[0]))
         out = k if out is None else out + k
 tooth = lambda t: t.paint(t.ramp(np.abs(t.wx), [(.05, '#d8b48e'), (.12, '#fdf6e6'), (.2, '#ffffff')]))
+web(out, len(k.v), 8)
 m.ride(out.use('bone').surface('smooth').paint(IVORY).brush(tooth))
 barb = tube([(.055, -1.16, 1.03), (.085, -1.12, .93), (.10, -1.02, .84), (.11, -.90, .80)], [.014, .013, .010, .004], 8, 5, sharp=180)
 m.ride(barb.use('bone').surface('smooth').paint(CORAL).brush(lambda t: t.paint(t.ramp(t.wz, [(.8, '#ffb48a'), (.9, CORAL), (1.02, '#2a63b8')]))), y=-1.15, mirror=True)

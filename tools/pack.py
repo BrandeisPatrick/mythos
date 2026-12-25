@@ -55,6 +55,7 @@ for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswit
     if not f.exists():
         continue
     c = json.loads(f.read_text())
+    c['deck'] = {'Shark': 'Fish', 'Cake': 'Candy', 'Plant': 'Garden', 'Greek': 'Myth', 'Yokai': 'Shadow'}.get(c.get('deck'), c.get('deck'))  # the new name of the idea, the old key of the deck
     if d.name in REST:
         continue
     art = d / c['art']
