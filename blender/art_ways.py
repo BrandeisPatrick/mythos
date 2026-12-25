@@ -522,11 +522,11 @@ def way_myth():
 def way_undead():
     """Restless Dead: the emblem is a leaning gravestone, and out of the broken earth before it somebody bursts, back again."""
     stage('undead', sky=.14, dark=.3, at=(7, 0, 0))
-    coin('undead', (.52, 1.0, 1.55), 1.25, face=-10, tilt=-4, spin=-15)
+    coin('undead', (.56, 1.0, 1.58), 1.25, face=-10, tilt=-4, spin=-15)
     for m in bpy.data.materials:                                   # the sign stays behind the pale bones
         if m.name.startswith('ivory'):
             dye(m, '#8f9a80')
-    hero('skullip', 'summon', 1.0, at=(-.26, -.8, -1.05), face=-44, size=1.62, glow=.5)
+    hero('skullip', 'summon', 1.0, at=(.04, -.8, -1.05), face=-44, size=1.58, glow=.5)
     camera((-.3, -4.9, 2.0), (.05, 0, 1.25), lens=40, focus=(-.2, -.9, 1.2), f=5, roll=-5)
     frame(.10)
     soil = solid('#2c2420', .95)

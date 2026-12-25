@@ -754,14 +754,19 @@ def sign_dragon():
 def sign_garden():
     """Crimson Harvest: her blade goes through the greatest of the roses, and all that is cut flies round her in one red arc."""
     stage('garden', sky=.07, dark=.25, keep=('land', 'prop')); soil('#141814')
-    camera((-.55, -3.9, .95), (.10, 0, 1.95), lens=28, focus=(.3, -.5, 2.2), f=5, roll=7)
+    camera((-.55, -3.9, .95), (.05, 0, 1.95), lens=28, focus=(.3, -.5, 2.2), f=5, roll=7)
     h = loose(place(hero('mantissa', 'attack', .8, face=-32, size=1.72, glow=.1, dark=.75), (1.02, .5, 0))); h['root'].location.z = -.30; bpy.context.view_layer.update()
     sd = 'L' if joint(h, 'arm1.L').x < joint(h, 'arm1.R').x else 'R'
     s0 = joint(h, 'arm1.' + sd)
     reach(h, 'arm1.' + sd, 'arm2.' + sd, 'blade.' + sd, s0 + Vector((-.62, -.75, -.12)), (0, 0, -1))
     j = joint(h, 'blade.' + sd)
-    big = at_view(.30, .47, 2.65)
-    point(h, 'blade.' + sd, big + Vector((-.12, -.02, .02)) - j)
+    big = at_view(.33, .50, 3.1)
+    n_, best = (tip(h, 'blade.' + sd) - j).length, None
+    for d_ in np.linspace(1.5, (j - bpy.context.scene.camera.location).length, 120):  # where along the line of sight the whole blade is seen, neither short nor cut
+        q_ = at_view(.17, .55, d_); e_ = abs((q_ - j).length - n_)
+        if best is None or e_ < best[0]:
+            best = (e_, q_)
+    point(h, 'blade.' + sd, best[1] - j)
     b1 = tip(h, 'blade.' + sd)
     g = np.random.RandomState(5)
     arc = curve([at_view(x, y, d) for x, y, d in ((-.12, .92, 2.0), (.08, .66, 2.4), (.24, .36, 3.4), (.47, .15, 5.0), (.74, .09, 6.6), (.97, .20, 7.6), (1.12, .40, 8.4))], 120)
@@ -777,16 +782,34 @@ def sign_garden():
         spots.append((q + Vector(g.normal(0, sp, 3)), d.normalized() + Vector(g.normal(0, .4, 3)), g.uniform(.6, 1.4)))
     for k in range(46):  # the great one bursts where the blade goes through
         v = Vector(g.normal(0, 1, 3)); v.normalize(); spots.append((big + v * g.uniform(.38, .75), v, g.uniform(.6, 1.2)))
+    eye = bpy.context.scene.camera.location
+    def free(q, pad):  # nothing red between us and the blade
+        for u in np.linspace(.1, 1, 14):
+            m = j.lerp(b1, u); v = m - eye; t = (q - eye).dot(v) / v.dot(v)
+            if t < 1.04 and (q - eye - v * t).length < pad * max(t, .2):
+                return False
+        return True
+    spots = [x for x in spots if free(Vector(x[0]), .30)]
     petals(spots, .16, '#a80a1e', '#ff1030', 2, .10)
     sweep(arc[::17], [.3, .8, 1.0, 1.2, 1.3, 1.2, 1.0, .6][:len(arc[::17])], '#ff1a38', .8, '#ff6a78', 3)
-    d = (b1 - j).normalized(); cut = [big - d * .95 * -1 + Vector((0, -.35, -.06)), big + Vector((0, -.45, 0)), j + Vector((0, -.12, 0))]
-    ribbon(curve(cut, 40), lambda u: .13 * math.sin(math.pi * min(1, u * .9 + .08)) ** .7, '#ff3a50', '#ffffff', 6, 1.4, .0, .0)
+    toward = (bpy.context.scene.camera.location - big).normalized()
+    dg, P = bpy.context.evaluated_depsgraph_get(), []
+    for o in h['body']:  # the outer edge of the blade itself, from its own points
+        k = o.vertex_groups['blade.' + sd].index; e = o.evaluated_get(dg)
+        P += [e.matrix_world @ w.co for v, w in zip(o.data.vertices, e.data.vertices) if any(q.group == k and q.weight > .5 for q in v.groups)]
+    ax = (b1 - j); up = toward.cross(ax).normalized(); up = up if up.z > 0 else -up
+    U = np.array([(p - j).dot(ax) / ax.dot(ax) for p in P]); H = np.array([(p - j).dot(up) for p in P]); edge = []
+    for u in np.linspace(.22, .97, 16):
+        near = np.where(np.abs(U - u) < .04)[0]
+        if len(near):
+            edge.append(P[near[np.argmax(H[near])]] + toward * .03)
+    ribbon(curve(edge + [b1 + toward * .03], 70), lambda u: .075 * (1 - u) ** .35 + .008, '#f0dfb8', '#fffaf0', 1.5, .4, .0, .0, add=False)
     halo(big + Vector((0, -.4, 0)), .5, '#ff4050', .4, 2)
-    lamp('POINT', big + Vector((.25, -.45, .3)), '#ff5060', .7, size=.25)
+    lamp('POINT', big + Vector((.1, -.6, -.5)), '#ff5060', .5, size=.25)
     lamp('POINT', Vector(arc[55]) + Vector((0, -.6, 0)), '#ff3a50', 6, size=.4)
     lamp('SPOT', (3.0, 4.5, 5.5), '#e8ffe0', 30, to=(1, .4, 2.2), size=.3, angle=44)
     key((-.4, -4.2, 3.8), '#f0ffe8', 3.2, (1.0, .4, 2.7), 1.2)
-    key((-3.0, -3.0, 4.0), '#ffe0d8', 2.6, (-.8, -.6, 2.0), 1.4)
+    key((-3.0, -3.0, 4.0), '#ffe0d8', 1.2, (-.8, -.6, 2.0), 1.4)
     key((-3.4, 2.4, 3.6), '#c8d8ff', 8, (-.6, .2, 2.2), 1.4)
     mist(.004, '#98a098', hi=(20, 25, 7))
 
@@ -940,21 +963,21 @@ def sign_fish():
 def sign_shadow():
     """Unseen Blade: a card lifts like a trapdoor; in the dark below it one eye, outside it the last of a tail."""
     stage('shadow', sky=.09, dark=.30, turn=0, keep=('land', 'prop')); soil('#15161e', wet=.6)
-    camera((-.35, -3.6, .50), (.20, 0, 1.02), lens=28, focus=(0, -.9, .8), f=5, roll=9)
+    camera((-.18, -3.6, .50), (.36, 0, 1.22), lens=28, focus=(0, -.9, .8), f=5, roll=9)
     orb((3.4, 12, 5.0), 2.2, '#c8d4ff', 1.3, '#ffffff'); halo((3.4, 11.8, 5.0), 6, '#7a90ff', .35, 2)
-    where, turn_, long_ = Vector((-.02, .42, 1.92)), (43, -6, 9), 3.3
+    where, turn_, long_ = Vector((-.02, .50, 2.36)), (43, -6, 9), 3.1
     c = card_back(where, long_, turn_)
     R = Euler([math.radians(q) for q in turn_]).to_matrix(); w = c.dimensions.x
     a, b = (where + R @ Vector((sx * w * .5, -long_ * .5, 0)) for sx in (-1, 1))
-    h = loose(place(hero('inkit', 'attack', .3, face=-68, size=.98, glow=4, wear=.6, dark=.55), (.0, -.30, 0), 'head'))
-    h['root'].location.z = -.16; bpy.context.view_layer.update()
-    for i, t in enumerate(((1.0, -.5, .1), (1.0, -.6, .1), (1, -.6, .1), (1, -.5, .2), (1, -.4, .5), (.7, -.3, .9))):
+    h = loose(place(hero('inkit', 'attack', .3, face=-68, size=1.47, glow=3, wear=.5, dark=.8), (-.22, -.32, 0), 'head'))
+    h['root'].location.z = -.22; bpy.context.view_layer.update()
+    for i, t in enumerate(((.7, -.9, .1), (.6, -.9, .15), (.5, -.8, .3), (.4, -.6, .6), (.2, -.4, 1), (0, -.2, 1))):
         n = f'tail{i + 1}'
         aim(h, n, f'tail{i + 2}' if i < 5 else 'brush1', joint(h, n) + Vector(t))
     lamp('SPOT', (3.2, 7, 5), '#c0ccff', 60, to=(.5, -.2, .4), size=.25, angle=40)  # the moon, through the gap
     key((-3.0, -2.2, 5.0), '#a8b8f0', 5, (0, .2, 2.2), 1.0)
     head = joint(h, 'head')
-    lamp('SPOT', head + Vector((-1.5, -1.3, -.25)), '#ffd8c8', .42, to=head + Vector((-.16, -.1, .06)), size=.03, angle=14, blend=.9)
+    lamp('SPOT', head + Vector((-1.5, -1.3, -.25)), '#ffe4d8', 1.7, to=head + Vector((-.16, -.1, .06)), size=.03, angle=14, blend=.9)
     ribbon([a.lerp(b, q) for q in np.linspace(-.12, 1.18, 40)], lambda u: .085 * math.sin(math.pi * u) ** .6 + .004, '#9ab0ff', '#ffffff', 6, 1.6, .0, .0)
     s = a.lerp(b, .93); rays(s, .7, '#a8baff', '#ffffff', 2.2, 3, 3, 1.6, 5); halo(s, .2, '#ffffff', 3, 2)
     mist(.005, '#8a90a8', hi=(20, 25, 5))
@@ -1029,26 +1052,26 @@ def sign_tech():
 def sign_sports():
     """Call the Champion: the fox leaves into the dark, slaps the glove, and the champion comes into the light."""
     stage('sports', sky=.16, dark=.4, keep=('land', 'prop')); soil('#231d1c', wet=.3)
-    camera((-.50, -3.7, .55), (.0, 0, 2.12), lens=32, focus=(.5, -.4, 2.4), f=4.5, roll=8)
+    camera((-.74, -4.0, .55), (-.24, 0, 2.05), lens=29, focus=(.5, -.4, 2.4), f=4.5, roll=8)
     u = loose(place(hero('uppercroc', 'summon', 1.6, face=-36, size=1.55, glow=.4), (.86, .45, 0)))
     turn(u, 'head', (math.cos(math.radians(36)), -math.sin(math.radians(36)), 0), 30)
-    k = loose(place(hero('kitsune', 'idle', .5, face=-62, size=1.55, dark=.35, glow=.2), (-.98, -.62, 0))); k['root'].location.z = -.35; bpy.context.view_layer.update()
+    k = loose(place(hero('kitsune', 'idle', .5, face=-62, size=1.55, dark=.22, glow=.1), (-.98, -.62, 0))); k['root'].location.z = -.35; bpy.context.view_layer.update()
     for n in range(3):
         turn(k, f'tail{n}_1', (0, 0, 1), 95)
     hit = at_view(.335, .37, 3.0)
     reach(u, 'arm1.R', 'arm2.R', 'hand.R', hit + Vector((.36, .22, .0)), (0, 0, -1))
     reach(k, 'arm1.L', 'arm2.L', 'hand.L', hit + Vector((-.10, .05, -.16)), (1, .3, -1))
-    rays(hit + Vector((0, .5, 0)), 2.8, '#ff8a28', '#ffffff', 2.0, 5, 2.4, 1.5, 2)
-    halo(hit + Vector((-.05, -.35, .05)), .36, '#ffe8b8', 1.6, 2.2); rays(hit + Vector((-.05, -.35, .05)), .9, '#ffb050', '#ffffff', 3, 4, 3, 1.3, 7)
-    lamp('POINT', hit + Vector((-.05, -.45, .15)), '#ffb060', 1.3, size=.3)
+    rays(hit + Vector((0, .5, 0)), 2.8, '#7aa8ff', '#ffffff', 1.5, 5, 2.4, 1.5, 2)
+    halo(hit + Vector((-.05, -.35, .05)), .36, '#f0f6ff', 1.6, 2.2); rays(hit + Vector((-.05, -.35, .05)), .9, '#a8c8ff', '#ffffff', 3, 4, 3, 1.3, 7)
+    lamp('POINT', hit + Vector((-.05, -.45, .15)), '#dce8ff', 1.3, size=.3)
     for x, y in ((.62, .055), (.88, .10)):  # the floodlights
         c0 = at_view(x, y, 15)
         for i in range(5):
             for j in range(3):
-                orb(c0 + Vector((i * .36, 0, j * .36)), .14, '#fff0d8', 5)
-        halo(c0 + Vector((.7, 0, .36)), 2.4, '#ffe0c0', .4, 2)
+                orb(c0 + Vector((i * .36, 0, j * .36)), .14, '#f0f6ff', 5)
+        halo(c0 + Vector((.7, 0, .36)), 2.4, '#c8dcff', .4, 2)
     lamp('SPOT', (2.8, 4.5, 6), '#fff0dc', 34, to=(.9, .4, 2.4), size=.4, angle=40)
-    lamp('SPOT', (-4, 4, 4), '#ff8a3a', 18, to=(-1, -.5, 1.5), size=.4, angle=40)
+    lamp('SPOT', (-4, 4, 4), '#5a7cff', 26, to=(-1, -.5, 1.5), size=.4, angle=40)
     key((1.4, -4.2, 3.4), '#fff4e4', 2.6, (.9, .4, 2.8), 1.2)
     key((-3.4, -3, 1.6), '#7a8cff', 2.2, (-1, -.5, 1.5), 1.2)
     mist(.006, '#a09aa0', hi=(20, 25, 7))
@@ -1189,7 +1212,14 @@ def sign_clockwork():
         h['rig'].pose.bones[n].scale = (.0001,) * 3
     reach(h, 'upper.R', 'fore.R', 'hand.R', root.lerp(top, .80) + Vector((0, -.08, 0)), (-1, -.3, -.2))
     reach(h, 'upper.L', 'fore.L', 'hand.L', root.lerp(top, .56) + Vector((0, -.08, 0)), (0, -1, -.2))
-    f = place(hero('frostvane', 'attack', .4, face=-22, size=1.45, glow=.5), (1.45, 1.15, 0)); f['root'].location.z = -1.25; bpy.context.view_layer.update()
+    f = place(hero('frostvane', 'attack', .4, face=-80, size=1.45, glow=.2), (1.85, .95, 0)); f['root'].location.z = -1.25; bpy.context.view_layer.update()
+    loose(f)
+    for n in range(5):
+        f['rig'].pose.bones[f'crest{n}'].scale = (.45,) * 3
+    near = min('LR', key=lambda q: joint(f, 'arm2.' + q).y)  # the wing on our side has not come through yet
+    f['rig'].pose.bones['arm1.' + near].scale = (.02,) * 3; bpy.context.view_layer.update()
+    turn(f, 'arm1.' + 'RL'['RL'.index(near) - 1], (0, 0, 1), -62)  # the free wing swept back, clear of the head
+    turn(f, 'head', (0, 1, 0), 8); turn(f, 'jaw', (0, 1, 0), -40)
     dissolve(f, -.1, .9, '#a890ff', 4, inside=.05)
     key((-4.2, 1.6, 4.2), '#a890ff', 16, (-1.1, 0, 2.2), 1.2)
     lamp('SPOT', (3.5, 4, 6), '#ffe0c0', 34, to=(0, .4, 1.2), size=.4, angle=50)
