@@ -78,7 +78,7 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | draw | Vault of Ages: draw two cards | gold on violet. The great vault opens only a slit; Tickit bursts out of the gold light, claws and two cards towards us (do not water this down) |
 | revive | Dawn of the Fallen: strongest fallen one returns in defence | rose dawn. Heliandros kneels behind the shield, half still grey stone, half alive; the chips fly towards the sunrise |
 | hush | Bell of Silence: the rival cannot attack | grey-blue. Onibara's club has stopped a hand's breadth above small Wraithel, who does not even look up. One ring of sound goes out from Wraithel's own bell; Onibara is grey and still. No second bell; in the shadow of the bell only two green lights |
-| gale | Sundering Gale: destroys the rival's set cards | silver-green. Zephrax beats his wings; from the floor we see cards torn up, one splits right before us |
+| gale | Sundering Gale: destroys the rival's set cards | silver-green. Aquilorn beats his wings; from the floor we see cards torn up, one splits right before us |
 | mirror | Vengeful Mirror (trap): the attacker is destroyed | magenta. Shizuren lunges at the glass; the reflection is already outside and strikes first. The real one dark, the reflection pure magenta (do not water this down) |
 | pit | Maw of the Deep (trap): a summoned monster is destroyed | deep blue with one warm lamp. The summoning light is the BAIT: the glowing ring under the newcomer is the lantern on Lanternmaw's forehead, the teeth already come through the floor all round. The victim is Vectorion, proud, wings spread, not yet looking down |
 
@@ -94,7 +94,7 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | sign_undead | Grave Dominion: the strongest fallen one of either side rises | ONE rises, and he was the enemy's: Solhart comes out of the open grave to the waist at Hollowmere's feet, the crown of rays bowed, one shoulder still white and gold, the rest green ghost fire. Hollowmere stands over him with an outstretched hand. No other ghosts; dark night, green only on the risen one |
 | sign_garden | Crimson Harvest: +500 life per monster | the cut is already done: one thin line of red light runs corner to corner through tall roses, all the heads come loose and rise at once. Mantissa stands still at the end of the line, blade low; a bead of light flies to her from every flower. No spinning, no ring of petals |
 | sign_dino | Primal Fury: one monster attacks twice | the claw marks are in FRONT: the first glowing slash runs through a stone slab between us and Spinarok, the second is just opening beside it. Two big parallel strokes must read at hand size |
-| sign_shadow | Unseen Blade: a small monster is set face down | Inkit slips under a face-down card in the moonlight; only the tail and one eye still show; the edge of the card glints like a blade |
+| sign_shadow | Moonless Arrival: a small monster is set face down | Inkit slips under a face-down card in the moonlight; only the tail and one eye still show; the edge of the card glints like a blade |
 | sign_candy | Melting Crown: all rivals −400 | Soufflara pours hot sugar; Solhart's crown and sword bend like wax (do not water this down) |
 | sign_clockwork | The Stopped Hour: the rival cannot summon | from above: the rival's summoning circle IS a clock face in the floor. Gyrelle rams the great hand into it like a bolt. Frostvane's head and one wing are through, the rest stays unborn light |
 | sign_arcade | One More Life: one more life, +300 | a cracked, dim Joystrix on her knees; a bright one steps out of her, blocks flying into place |
@@ -111,10 +111,10 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | sports | Kitsune | four floodlight shadows that meet as Uppercroc |
 | myth | Gargolet | a sunrise shadow on the temple front: Anubrax, wings spread |
 | undead | Skullip | lantern mist: Charonyx and the boat |
-| garden | Bramblit | tree crowns and two sun spots: Sylvagrand's face |
+| garden | Briarlop | tree crowns and two sun spots: Sylvagrand's face |
 | dino | Domelet | the fossil in the canyon wall: Spinarok's sail, seeming to move in the evening light |
 | shadow | Inkit | a figure behind a lit paper wall: Onibara |
-| candy | Jellop | the reflection in the sugar-glazed floor: Torteron |
+| candy | Jellop | the reflection in the sugar-glazed floor: Marchipane |
 | clockwork | Tickit | engine steam, a signal lamp as its heart: Boilerheart |
 | arcade | Joystrix | lit windows of the skyline: Hiscorion |
 
@@ -125,13 +125,13 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | way_dragon | Wyrmblood: bosses cost one tribute | two flames before the medal: one burns, the other is only smoke; one tribute was enough, and Cindermaw's claw is already there |
 | way_magician | Arcane Rite: +100 per spell | Ozymar's glowing tablets circle the medal, a new one just leaps out of it, each brighter than the last |
 | way_fish | Endless Tide: a fallen one is replaced | a wave breaks over it; Razorfin falls back, Corallance already rides out |
-| way_tech | Iron Ascent: +300 every turn | the medal is a lift platform tilted towards us; Ignis-07 rises on it, seen from far below. Three rings of light under it, dim, brighter, white; with each ring more armour snaps on. No disc in a chest |
+| way_tech | Iron Ascent: +300 every turn | the medal is a lift platform tilted towards us; Fornax-07 rises on it, seen from far below. Three rings of light under it, dim, brighter, white; with each ring more armour snaps on. No disc in a chest |
 | way_sports | Fresh Legs: attack, then change places | the medal is the relay baton: Boundra, sinking back below, has thrown it, Strikara takes it in full jump above. One diagonal: tired, medal, fresh |
 | way_myth | Unbroken Wall: +1000 in defence | the inside of the wall: the medal is the boss of a great gate, Gorrath braces his back against it, heels dug in; the fire outside shines in only through the cracks round the medal |
 | way_undead | Restless Dead: small ones come back | the medal is a sunken gravestone; Skullip digs himself out beneath it |
 | way_garden | Blood Thorns: life from the rival | show who pays: at one end the thorns have drained a grey, empty knight's shield, at the other the flower opens blood red; the medal in the middle of the thorns |
-| way_dino | Trample: +200, through defenders | Tricerion's foot stamps the medal into the ground, splinters of a shield fly at us (do not water this down) |
+| way_dino | Crushing Advance: +200, through defenders | Tricerion's foot stamps the medal into the ground, splinters of a shield fly at us (do not water this down) |
 | way_shadow | Veiled Blade: turning up destroys one | the blade has struck: Corvaine closes the fan before his face, a hair-thin cut of light runs through the medal, the upper part has slipped a finger's width |
 | way_candy | Honeyed Chains: attackers −400 | Clobberack's bat sticks to the medal, long golden threads as he pulls |
 | way_clockwork | Gathering Hour: +600 for those who wait | the medal is a flywheel; Pistonne crouches behind it, spring pressed tight, the hand just before twelve |
-| way_arcade | Defy Death: two lives each | the emblem is a heart already, no other hearts: half its blocks are grey, half lit, and Blockard's own shattered arm flies back together with them |
+| way_arcade | Twice Risen: two lives each | the emblem is a heart already, no other hearts: half its blocks are grey, half lit, and Blockard's own shattered arm flies back together with them |

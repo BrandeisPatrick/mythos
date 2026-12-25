@@ -1,4 +1,4 @@
-"""Sprocket, Spring-Heeled Courier: a messenger sealed in copper and leather who stands on two great coil springs. Goggles with a cold green light, a helmet with
+"""Saltarelle, Spring-Heeled Courier: a messenger sealed in copper and leather who stands on two great coil springs. Goggles with a cold green light, a helmet with
 swept messenger's wings, a scarf the colour of old copper roofs, and the long key that winds her up as a weapon. The satchel is a folded fan of
 plates: opened, it is a round shield. `springs()` keeps every coil between boot and ground, whatever the legs do.
 """
@@ -12,7 +12,7 @@ import human
 _Form = human.Form
 human.Form = lambda m_, fn, nu=84, nv=48: _Form(m_, fn, nu, nv)            # a coarser helmet: this costume needs its triangles elsewhere
 
-m = Human('sprocket', 'Sprocket, Spring-Heeled Courier', H=1.62, build='f', deck='Clockwork', role='small', attribute='WIND', type='Machine', level=4, atk=1800,
+m = Human('sprocket', 'Saltarelle, Spring-Heeled Courier', H=1.62, build='f', deck='Clockwork', role='small', attribute='WIND', type='Machine', level=4, atk=1800,
           defense=1200, accent='#7df2dc', range='melee', reach=3.1,
           lore='No door was ever locked quickly enough to keep her letters out. She has delivered every message but one, and that one is addressed to you.')
 U = m.U

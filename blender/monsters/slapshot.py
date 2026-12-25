@@ -52,7 +52,7 @@ class Yeti(Monster):
 m = Yeti('slapshot', 'Slapshot Yeti, Goalkeeper of the Glacier', deck='Sports', attribute='WATER', type='Beast', level=5,
          atk=1900, defense=2700, accent=ICE, range='ranged',
          lore='The rink is a frozen lake no summer has ever reached, and the crease is his. '
-              'He has kept a clean sheet for nine hundred winters, and he returns every shot harder than it came.')
+              'He has not let in a goal for nine hundred winters, and he returns every shot harder than it came.')
 
 # ================================================================ skeleton
 

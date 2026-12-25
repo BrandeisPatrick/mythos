@@ -1,4 +1,4 @@
-"""Tyrannode, Firewall Rex: a cyber tyrant in a few big, polished white shells, with light-blade teeth and hologram fins.
+"""Tyrannode, Rex of the Last Gate: a cyber tyrant in a few big, polished white shells, with light-blade teeth and hologram fins.
 
 The panel kit (Skin, shell, strip, band) is the one from voltlynx and apix: panels and lines are laid on smooth swept skins.
 The fins are see-through, so they hang on fx bones that every clip keeps switched on (see `clip`). The great jaw of the
@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import forge
 from forge import *
 
-m = Monster('tyrannode', 'Tyrannode, Firewall Rex', deck='Tech', attribute='LIGHT', type='Machine', level=8,
+m = Monster('tyrannode', 'Tyrannode, Rex of the Last Gate', deck='Tech', attribute='LIGHT', type='Machine', level=8,
             atk=3000, defense=2000, accent='#4fd8ff', range='melee',
             lore='The old kings of the earth were not extinct, only offline. It guards the last gate of the network, '
                  'and it has never once asked an intruder for the password.')
