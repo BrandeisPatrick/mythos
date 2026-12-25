@@ -23,5 +23,5 @@ edges, and as one thin line of lacquer along the back. Never a lime body. Steel 
 | 5 | driftara | 5 | 2200 / 1800 | a crescent moon round a slim hull | spins and cuts with the rim |
 | 68 | quartermane | 5 | 2300 / 1500 | an air brake of five broad blades behind a long bonnet | rears up and rams |
 | 24 | endurion | 6 | 2300 / 2100 | one flying wing with a bar of light along its front | ranged: two beams |
-| 96 | behemotor | 7 | 2600 / 2900 | an open reactor between four heavy rings | climbs and drops with all its weight |
+| 96 | behemotor | 7 | 2600 / 2900 | a needle that rides a giant saw blade, seven scythes on a turning rim | tips on edge and cuts through |
 | 1 | torquebull | 8 | 3100 / 1900 | a spear through one giant turbine | straight ram |
