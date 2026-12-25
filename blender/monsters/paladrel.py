@@ -199,4 +199,4 @@ m.act('hit', 42, move={'body': dict(loc={0: Z, 5: (0, .34, .02), 15: (0, .18, -.
 m.act('defeat', 92, move={'body': dict(loc={0: Z, 10: (0, 0, .08), 24: Z, 40: (0, -.10, -1.02), 44: (0, -.10, -.96), 48: (0, -.12, -1.04)}, rot={0: Z, 10: (-12, 0, 0), 24: (0, 14, 0), 40: (34, 6, 0), 50: (40, 4, 0)})}, cut={'UL': 7, 'LL': 11, 'LR': 14, 'UR': 18, 'knee': 20, 'head': 22, 'back': 27}, grip={'*': {0: 1, 6: 1, 24: .03}, 'arm1.UL': {0: 1, 6: 1, 9: .03}, 'arm2.UL': {0: 1, 6: 1, 9: .03}}, end=False)
 
 if __name__ == '__main__':
-    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=20, yaw=18, pitch=-8, zoom=1.3, fov=40), soft=0)
+    m.finish(ao=.45, ao_tint='#0a0612', card=dict(clip='idle', frame=20, yaw=18, pitch=-8, zoom=1.45, fov=40), soft=0)
