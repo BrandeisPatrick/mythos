@@ -140,7 +140,7 @@ function touched(p, z) {
 // A free zone takes the chosen monster.
 function landing(z) {
   const c = pick?.card;
-  if (!mine() || pick?.mode || c?.type !== 'monster' || !d.canSummon(c) || d.cost(c)) return el('div');
+  if (!mine() || pick?.mode || c?.type !== 'monster' || !d.canSummon(c) || d.cost(c) || d.me.barred || !d.fits(c, z)) return el('div');
   const b = el('button', 'land'); b.dataset.land = z; b.setAttribute('aria-label', `Summon to zone ${z + 1}`); b.onclick = () => summon(c, false, z);
   return b;
 }
@@ -225,7 +225,7 @@ function tell() {
       if (pick.sure) { hint = 'These two become one.'; add('Fuse', 'fuse', () => act({ a: 'fuse', id: c.id, tributes: pick.give, to: pick.give[0] })); back(); }
       else if (pick.mode === 'tribute') { hint = extra(c) ? 'Choose the two that become one.' : `Choose ${cost - pick.give.length} of your monsters to give up.`; acts.push(flames(cost, pick.give.length, extra(c) ? 'Fuse' : 'Tribute')); back(); }
       else if (playable(c) && extra(c)) add('Fuse', 'fuse', () => summon(c, false));
-      else if (playable(c)) { add('Summon', 'rise', () => summon(c, false)); add('Set', 'veil', () => summon(c, true)); }
+      else if (playable(c)) { if (!d.me.barred) add('Summon', 'rise', () => summon(c, false)); add('Set', 'veil', () => summon(c, true)); }
       else if (mine() && (!d.me.summoned || d.me.more) && cost) { hint = `Needs ${cost} of your monsters as tribute.`; const e = flames(cost, d.me.field.filter(Boolean).length); e.classList.add('short'); acts.push(e); }
     }
   } else if (pick?.z !== undefined) {
@@ -360,6 +360,7 @@ function tapRival(z) {
   see({ p: 1 - ME, z });
 }
 function summon(c, hidden, to) {
+  hidden ||= !extra(c) && d.me.barred; // dragged onto the table while only setting is allowed
   if (extra(c)) { const l = d.partners(c); if (l.length === 2) { pick = { id: c.id, card: c, mode: 'tribute', give: l, sure: true }; return draw(); } } // both light up: one more tap, and they are one
   else if (needs(c)) { const l = [0, 1, 2, 3, 4].filter((z) => d.me.field[z]); if (l.length === needs(c) || l.length === 1) if (d.pays(c, l)) return act({ a: 'summon', id: c.id, hidden, tributes: l, to: to ?? l[0] }); } // nothing to choose
   if (needs(c)) { pick = { id: c.id, card: c, mode: 'tribute', give: [], hidden }; return draw(); }

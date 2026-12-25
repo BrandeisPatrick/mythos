@@ -9,7 +9,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   morelin: 'fall avenge', pyrelle: 'stand double', ozymar: 'come kill 1800', kaleida: 'main return 0 rune 2', vesper: 'main veil 0 life 800', bibliarch: 'turn draw 1', sigrune: 'hurt draw 1', astrowl: 'flip tire', candelorn: 'fall draw 1', arcanthe: 'come draw 2',
   quartowl: 'flip draw 1', leafgnaw: 'main grow 500 card', blottle: 'come weaken 300', markadder: 'hurt draw 1', chaptelain: 'stand double', foldenburg: 'stand hard', snaptome: 'come drop', folianix: 'main burn 800 rune 2',
   // Fish
-  serrath: 'stand double', shagrune: 'flip tire', gobrilith: 'hurt drop', malleor: 'stand pierce', threscia: 'come return', carcharion: 'win grow 300', rhincora: 'stand aura 200', megalorn: 'main kill 2400 life 800', tidewrath: 'come return',
+  serrath: 'stand double', shagrune: 'flip tire', gobrilith: 'hurt drop', malleor: 'stand pierce', threscia: 'come return 2000', carcharion: 'win grow 300', rhincora: 'stand aura 200', megalorn: 'main kill 2400 life 800', tidewrath: 'come return',
   // Tech
   voltlynx: 'come burn 500', apix: 'come draw 1', arachnode: 'main row 1 rest', kaizuro: 'stand pierce', nullblade: 'hurt drop', ignis07: 'main grow 1500 give', tyrannode: 'stand dread 200', ronix: 'come tire', bulwarq: 'flip burn 800', falkrin: 'stand double', omnistar: 'come row 1',
   lodegar: 'stand pierce', medusync: 'flip tire', coilopter: 'flip return', palmagon: 'come yank', solenake: 'stand double', repulsar: 'come kill 2000', fluxara: 'come weaken 300', polarion: 'main return 0 card',
@@ -38,7 +38,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
   // Pixel
   gelbit: 'flip draw 1', pinxel: 'hurt burn 300', rotorix: 'come tire', lupixel: 'stand double', tesserax: 'main drop 0 life 800', voxalier: 'stand hard', cubolossus: 'stand pierce', draxelor: 'main row 1 rest',
   // Topology
-  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 life 600',
+  torulon: 'flip draw 1', catenyx: 'stand double', sellaphyr: 'come return 2000', bitorvane: 'stand hard', strophane: 'hurt burn 300', trefyrn: 'stand aura 200', ampulvora: 'come return', nodurath: 'main grow 600 life 600',
   // Starship
   vigilette: 'flip draw 1', velocyne: 'stand double', bombarque: 'come row 1', remendra: 'main heal 800 rest', corvantis: 'stand hard', hangarde: 'come call 1700', tridorne: 'stand pierce', dawnkeel: 'stand aura 200',
   // Racer
@@ -67,7 +67,7 @@ export const EFFECTS = Object.fromEntries(Object.entries({
 const WHEN = { come: 'When you summon it', flip: 'When it is turned over', win: 'When it destroys a monster in battle', hurt: 'When its attack takes life', fall: 'When it falls in battle', turn: 'When your turn begins' };
 const DEED = {
   draw: (n) => (n > 1 ? `draw ${n} cards` : 'draw a card'), burn: (n) => `your rival loses ${n} life`, heal: (n) => `you gain ${n} life`, row: (n) => (n > 1 ? 'destroy all cards behind your rival’s monsters' : 'destroy a card behind your rival’s monsters'),
-  kill: (n) => `destroy your rival’s strongest face-up monster with ${n} ATK or less`, return: () => 'your rival’s strongest face-up monster goes back to the hand', call: (n) => `a small monster with ${n} ATK or less comes from your deck`,
+  kill: (n) => `destroy your rival’s strongest face-up monster with ${n} ATK or less`, return: (n) => `your rival’s strongest face-up monster${n ? ` with ${n} ATK or less` : ''} goes back to the hand`, call: (n) => `a small monster with ${n} ATK or less comes from your deck`,
   raise: () => 'another small fallen monster comes back', tire: () => 'your rival’s strongest face-up monster cannot attack next turn', weaken: (n) => `all face-up rival monsters lose ${n} ATK`, drop: () => 'your rival loses a card from the hand',
   grow: (n) => `it gains ${n} ATK`, avenge: () => 'the monster that beat it falls as well',
   aura: (n) => `Your other monsters have ${n} more ATK`, dread: (n) => `Rival monsters have ${n} less ATK`, hard: () => 'Survives one lost battle each turn', pierce: () => 'When it beats a defender, the difference is lost as life', lord: (n) => `Your servants have ${n} more ATK`, toll: (n) => `When a servant of yours falls in battle, your rival loses ${n} life`, token: (n) => (n > 1 ? `${n} servants rise on your side` : 'a servant rises on your side'),
@@ -100,7 +100,7 @@ export const DO = {
   heal: (d, p, n) => d.gain(p, n),
   row: (d, p, n, m, z, x, at) => { const l = at === undefined ? d.behind(1 - p).slice(0, n) : [at]; return l.length ? d.blow(1 - p, l) : []; },
   kill: (d, p, n, m, z, x, at) => { const t = best(d, p, at, n); return t < 0 ? [] : [d.destroy(1 - p, t, 'effect')]; },
-  return: (d, p, n, m, z, x, at) => { const t = best(d, p, at); return t < 0 ? [] : [d.bounce(1 - p, t)]; },
+  return: (d, p, n, m, z, x, at) => { const t = best(d, p, at, n || undefined); return t < 0 ? [] : [d.bounce(1 - p, t)]; },
   call: (d, p, n) => d.bid(p, 'deck', n),
   raise: (d, p, n, m) => d.bid(p, 'grave', undefined, m?.id),
   tire: (d, p, n, m, z, x, at) => { const t = best(d, p, at); if (t < 0) return []; d.side[1 - p].field[t].stuck = p === d.player ? 1 : 2; return [{ e: 'tire', p: 1 - p, z: t }]; },

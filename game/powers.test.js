@@ -125,3 +125,8 @@ test('who comes is chosen by whoever owns him, if the screen can ask; otherwise 
   [d, ev] = at(true); assert.equal(ev.at(-1).e, 'ask'); assert.equal(d.ask.when, 'pick'); assert.equal(d.ask.p, 1); assert.deepEqual(d.ask.ids.map((i) => d.foe.deck.find((c) => c.id === i).slug), ['aurippos', 'strixaspis', 'tholodon']); refused(d, { a: 'answer', z: null }); refused(d, { a: 'answer', z: null, id: 1 }); refused(d, { a: 'finish' });
   const m = cleanAction({ a: 'answer', z: null, id: d.ask.ids[2] }); assert.deepEqual(kinds(d.do(m)), ['rise']); assert.equal(d.foe.field.find(Boolean).slug, 'tholodon'); assert.equal(d.ask, null); d.do({ a: 'finish' });
 });
+test('the cheap bounce reaches only 2000 ATK; Starship rests rather than chase small prey; only the strongest tries what is hidden', () => {
+  let d = duel(['Topology', 'Fish']), m = hand('sellaphyr'); d.me.hand = [m]; d.foe.field[0] = mon('big'); d.do({ a: 'summon', id: m.id }); assert.ok(d.foe.field[0]); d = duel(['Topology', 'Fish']); m = hand('sellaphyr'); d.me.hand = [m]; d.foe.field[0] = mon('low'); d.do({ a: 'summon', id: m.id }); assert.equal(d.foe.field[0], null);
+  d = duel(['Starship', 'Fish'], [reply, reply]); d.me.back[0] = up('way'); d.me.field[0] = mon('big'); d.foe.field[0] = mon('low', { plus: -900, pos: 'def' }); d.phase = 'battle'; assert.equal(think(d), null);
+  d = duel(['Fish', 'Fish'], [reply, reply]); d.me.field[0] = mon('low', { plus: 300 }); d.me.field[1] = mon('big'); d.foe.field[0] = mon('low', { hidden: true, pos: 'def', guard: 900 }); d.phase = 'battle'; think(d)(); assert.ok(d.me.field[1].attacked); assert.ok(!d.me.field[0].attacked);
+});

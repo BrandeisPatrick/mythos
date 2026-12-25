@@ -201,9 +201,8 @@ test('a monster goes to the chosen zone, never onto a taken one', () => {
 });
 // ---- the signature cards
 const sign = (way, set) => { const d = styled(way), c = spell('sign'); d.me.hand = [c]; set?.(d); return { d, c, n: STYLES[way].sign.n, play: (z) => d.do({ a: 'play', id: c.id, z }) }; };
-test('Dragon: one more summon', () => {
-  const { d, play } = sign('Dragon'), a = inHand('small'), b = inHand('boss'), c = inHand('small'); d.me.hand.push(a, b, c); d.summon(a.id); assert.equal(d.canSummon(b), false); play(); d.summon(b.id, { tributes: [2] }); assert.equal(d.canSummon(c), false);
-  const e = sign('Dragon'), x = inHand('small'), y = inHand('small'); e.d.me.hand.push(x, y); e.play(); e.d.summon(x.id); e.d.summon(y.id); assert.equal(e.d.me.field.filter(Boolean).length, 2);
+test('Dragon: one more summon, but no giant', () => {
+  const { d, c } = sign('Dragon'), [a, b, g] = ['small', 'small', 'boss'].map(inHand); d.me.hand = [c, a, b, g]; d.summon(a.id); d.play(c.id); assert.equal(d.canSummon(g), false); d.summon(b.id); assert.equal(d.me.field.filter(Boolean).length, 2); d.me.hand = [inHand('small')]; assert.equal(d.canSummon(d.me.hand[0]), false);
 });
 test('Fish: the strongest goes back to the hand', () => {
   const { d, c, play } = sign('Fish'); assert.equal(d.canPlay(c), false); d.foe.field[0] = mon('small'); d.foe.field[1] = mon('boss'); const id = d.foe.field[1].id, ev = play(); assert.equal(ev.at(-1).why, 'return'); assert.deepEqual(d.foe.hand, [{ type: 'monster', slug: 'boss', id }]); assert.equal(d.foe.grave.length, 0); assert.ok(d.foe.field[0]);
@@ -236,8 +235,13 @@ test('Dino: two attacks. Racer: past the defenders', () => {
 test('Shadow: a small one from the deck, set', () => {
   const { d, play } = sign('Shadow'), n = d.me.deck.length, ev = play(); assert.equal(ev.at(-1).hidden, true); assert.equal(d.me.deck.length, n - 1); const m = d.me.field.find(Boolean); assert.equal(m.hidden, true); assert.equal(m.pos, 'def');
 });
-test('Clockwork: no summoning for one turn', () => {
-  const { d, play } = sign('Clockwork'), a = inHand('small'); play(); d.foe.hand = [a]; d.finish(); assert.equal(d.canSummon(a), false); next(d); assert.equal(d.canSummon(a), true);
+test('Clockwork: for one turn the rival can only set', () => {
+  const { d, play } = sign('Clockwork'), a = inHand('small'); play(); d.finish(); d.me.hand = [a]; const was = d.check(); assert.throws(() => d.do({ a: 'summon', id: a.id })); assert.equal(d.check(), was); d.do({ a: 'summon', id: a.id, hidden: true }); assert.ok(d.me.field.find(Boolean).hidden);
+  d.finish(); d.finish(); const b = inHand('small'); d.me.hand = [b]; d.do({ a: 'summon', id: b.id }); assert.equal(d.me.field.filter((m) => m && !m.hidden).length, 1, 'one turn only');
+});
+test('Topology: one more small one a turn, only right beside another', () => {
+  const d = styled('Topology'), l = ['small', 'small', 'small', 'mid'].map(inHand); d.me.hand = [...l]; d.summon(l[0].id, { zone: 0 }); assert.equal(d.canSummon(l[3]), false, 'no bigger one'); assert.deepEqual([1, 2, 3].map((z) => d.fits(l[1], z)), [true, false, false]); assert.throws(() => d.do({ a: 'summon', id: l[1].id, to: 3 })); d.do({ a: 'summon', id: l[1].id, to: 1 }); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Topology.n); assert.equal(d.canSummon(l[2]), false, 'once');
+  const e = styled('Topology'); e.me.back[4] = null; e.me.hand = ['small', 'small'].map(inHand); const [x, y] = e.me.hand; e.summon(x.id); assert.equal(e.canSummon(y), false, 'only with the spell on the table');
 });
 test('Arcade: one more life. Band: loud together, for one turn. Western: all or nothing', () => {
   let { d, n, play } = sign('Arcade', (x) => { x.me.field[0] = mon('small'); }); play(0); assert.equal(d.me.field[0].lives, 2); assert.equal(d.atk(0, d.me.field[0]), 1800 + n);
@@ -435,7 +439,7 @@ test('every deck has its signs, its colours and its place, and the log tells wha
 const moves = (d) => { // a legal move of any kind, as plain data
   const z = d.me.field.map((m, i) => i), of = (a) => a[Math.floor(dice() * a.length)], all = [];
   for (const c of d.me.hand) {
-    if (c.type === 'monster' && d.canSummon(c)) all.push({ a: 'summon', id: c.id, hidden: dice() < 0.4, tributes: z.filter((i) => d.me.field[i]).slice(0, d.cost(c)) });
+    if (c.type === 'monster' && d.canSummon(c)) all.push({ a: 'summon', id: c.id, hidden: d.me.barred || dice() < 0.4, tributes: z.filter((i) => d.me.field[i]).slice(0, d.cost(c)) });
     if (c.type === 'spell' && d.canPlay(c)) all.push({ a: 'play', id: c.id, ...(d.aims(c) ? { z: of(d.aims(c)) } : {}) });
   }
   for (const i of z) {
