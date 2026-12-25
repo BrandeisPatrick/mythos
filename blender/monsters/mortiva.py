@@ -1,4 +1,4 @@
-"""Mortiva, Bone Weaver: a tall lady with a half-moon mask, a skirt like a wound bobbin, four slim arms and a floating spool.
+"""Mortiva, Bone Weaver: a tall lady with a cracked porcelain mask, a skirt like a wound bobbin, four slim arms and a great spool in an iron yoke.
 
 On top of the kit this script adds:
   reach()   puts any of the four hands at a point, with the needle in it along a direction
@@ -255,6 +255,8 @@ BONE0, BONE1, BONE2 = '#d9bf92', '#f6e6c4', '#fffaf0'
 JADE0, JADE1, JADE2, SILK = '#15493f', '#45957f', '#82c6b0', '#cdf0e2'
 TEAL0, TEAL1, TEAL2 = '#17594b', '#4fcfa6', '#d2fbe9'
 BRZ0, BRZ1, BRZ2 = '#7a4a1c', '#b87a34', '#f0c071'
+IRON0, IRON1, IRON2 = '#5a8278', '#78a297', '#b0d2c6'
+PORC0, PORC1 = '#cfdcd4', '#fbfdf8'
 GLOW = 'glow:#5fe6b8'
 
 # The pictures subdivide every surface once more, so the model itself can be lean: same calls, about half the triangles.
@@ -280,6 +282,7 @@ def ring(R=1.0, r=.05, seg=32, sides=8, **kw):
 # ---------------------------------------------------------------- skeleton
 HC = A(0, -.015, 2.215)
 SP = A(0, .98, 1.62)                          # the spool behind her
+HG = A(0, .205, 1.775)                        # the hinge between her shoulder blades that its yoke swings on
 SHU, ELU, WRU = A(.185, .0, 1.885), A(.565, .0, 1.885), A(.935, 0, 1.885)
 SHL, ELL, WRL = A(.155, .0, 1.665), A(.525, .0, 1.665), A(.885, 0, 1.665)
 m.bone('root', (0, 0, 0), (0, 0, .2))
@@ -296,8 +299,9 @@ for s, n in ((A(1, 1, 1), '.L'), (A(-1, 1, 1), '.R')):
         m.bone(f'{k}arm2{n}', b * s, c * s, f'{k}arm1{n}')
         m.bone(f'{k}hand{n}', c * s, (c + A(.12, 0, 0)) * s, f'{k}arm2{n}')
         m.bone(f'{k}needle{n}', (c + A(.092, -.016, 0)) * s, (c + A(.092, -.016, .3)) * s, f'{k}hand{n}')
-m.bone('eye', (-.066, -.17, 2.225), (-.066, -.17, 2.26), 'head')
-m.bone('spool', SP, SP + A(0, 0, .3), 'root')
+m.bone('eye', (-.066, -.17, 2.231), (-.066, -.17, 2.26), 'head')
+m.bone('yoke', HG, HG + (SP - HG) * .4, 'chest')
+m.bone('spool', SP, SP + A(0, 0, .3), 'yoke')
 m.bone('reel', SP, SP + A(.3, 0, 0), 'spool')
 ang = np.linspace(0, 2 * pi, 96, endpoint=False)
 
@@ -328,7 +332,7 @@ g.tint(SILK, smoothstep(t, .55, 1.0) * .75)
 m.add(g.use('metal', 80), 'skirt')
 for i in (2, 5, 8):                           # three turns of gold thread
     z = .205 + .91 * (i + .5) / NW
-    m.add(ring(R(z) + .014, .034, 96, 10).move(0, 0, z).paint(BRZ2).use('metal'), 'skirt')
+    m.add(ring(R(z) + .014, .034, 84, 9).move(0, 0, z).paint(BRZ2).use('metal'), 'skirt')
 # Lower flange: a polished bone wheel with a bronze tyre and sixteen lights, on a spindle point.
 fl = lathe([(0, .13), (.60, .125), (.88, .118), (.965, .125), (.985, .150), (.965, .176), (.90, .190), (.82, .205), (.60, .21), (0, .21)], 112, 3)
 m.add(fl.grad(BONE1, BONE2, 'z', .12, .2).use('bone'), 'skirt')
@@ -343,7 +347,7 @@ for i in range(8):
     z = np.array([1.045, .975, .88, .72, .56, .40, .29, .215])
     r = R(z) + np.array([.006, .034, .050, .050, .050, .050, .050, .046])
     p = np.stack([r * sin(a), -r * cos(a), z], 1)
-    rib = tube(p, [(.026, .020), (.027, .021), (.029, .022), (.032, .023), (.036, .024), (.040, .026), (.044, .028), (.046, .030)], 14, 5, up=(sin(a), -cos(a), 0))
+    rib = tube(p, [(.026, .020), (.027, .021), (.029, .022), (.032, .023), (.036, .024), (.040, .026), (.044, .028), (.046, .030)], 14, 3, up=(sin(a), -cos(a), 0))
     m.add(rib.grad(BONE1, BONE2, 'z', .2, 1.1).use('bone').surface('smooth'), 'skirt')
     m.add(ball((.050, .050, .034), 24, 12).move((R(.215) + .046) * sin(a), -(R(.215) + .046) * cos(a), .212).paint(BRZ2).use('metal'), 'skirt')
 # Peplum: two rows of petals over the top of the bobbin.
@@ -352,7 +356,7 @@ for row, (n, l, w, z0, r0, tilt, c0, c1) in enumerate(((10, .30, .215, 1.150, .2
         a = 2 * pi * (i + .5 * row) / n
         o = A(sin(a), -cos(a), 0)
         d = o * cos(rad(tilt)) - A(0, 0, 1) * sin(rad(tilt))
-        q = plate(closed([(-.30 * w, 0), (.30 * w, 0), (.50 * w, .45 * l), (.36 * w, .80 * l), (0, l), (-.36 * w, .80 * l), (-.50 * w, .45 * l)], 4), .018, .022, 3)
+        q = plate(closed([(-.30 * w, 0), (.30 * w, 0), (.50 * w, .45 * l), (.36 * w, .80 * l), (0, l), (-.36 * w, .80 * l), (-.50 * w, .45 * l)], 3), .018, .022, 3)
         q.warp(lambda v: v + np.stack([0 * v[:, 0], .55 * v[:, 2] ** 2 / l * (-.45 if row == 0 else .30), 0 * v[:, 0]], 1))
         q.grad(c0, c1, 'z').aim(o * r0 + A(0, 0, z0), d, unit(o * sin(rad(tilt)) + A(0, 0, 1) * cos(rad(tilt))))
         m.add(q.use('cloth' if row == 0 else 'bone').surface('smooth'), 'hips')
@@ -373,7 +377,7 @@ def torso(a, z, off=0.0):
     return np.stack([(TX(z) + off + b) * sin(a), -(TY(z) + off + b) * cos(a), z], -1)
 
 
-zs = np.linspace(1.17, 2.12, 34)
+zs = np.linspace(1.17, 2.12, 27)
 g = rings([torso(ang[::2], z) for z in zs], False, 180).use('skin')
 g.col[:, :3] = mix(JADE0, JADE1, smoothstep(g.v[:, 2], 1.2, 1.75))
 g.tint('#a4dcc8', smoothstep(g.v[:, 2], 1.90, 2.02))
@@ -459,9 +463,23 @@ def lune(x0, x1, z0, z1, thick, fn, nx=14, nz=26):
 
 
 W_ = lambda u: MR * np.sqrt(np.maximum(1 - (2 * u - 1) ** 2, 0))
-term = lambda u: -.032 * sin(pi * u)
-m.add(lune(lambda u: term(u) + .000, lambda u: W_(u), -MR * 1.12, MR * 1.12, .017, on(.0)).grad(BONE1, BONE2, 'z').use('bone').surface('smooth'), 'head')
-m.add(lune(lambda u: -W_(u), lambda u: term(u) - .004, -MR * 1.12, MR * 1.12, .012, on(.0)).grad(JADE0, '#1f6153', 'z').use('skin'), 'head')
+bump = lambda x, z, cx, cz, rx, rz: np.exp(-((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2)
+
+
+def relief(x, z):
+    """The carving of the mask: a stern brow, a straight nose, hollow sockets, cheekbones and a chin. No mouth."""
+    ax = np.abs(x)
+    r = .018 * np.exp(-((z - .046 - .34 * ax) / .017) ** 2) * smoothstep(ax, .135, .085)
+    r = r + (.011 + .019 * smoothstep(z, .045, -.040)) * np.exp(-(x / .0155) ** 2) * smoothstep(z, -.066, -.046) * smoothstep(z, .095, .045)
+    return r - .017 * bump(ax, z, .066, .010, .040, .024) + .012 * bump(ax, z, .088, -.042, .032, .024) + .012 * bump(x, z, 0, -.140, .034, .026) + .004 * bump(x, z, 0, -.090, .045, .020)
+
+
+porc = lambda off: (lambda x, z: skull(x, z, off + relief(x, z)))
+g = lune(lambda u: -W_(u), lambda u: W_(u), -MR * 1.12, MR * 1.12, .017, porc(.0), 37, 40)
+x_, z_ = g.p0[:, 0], g.p0[:, 2]
+g.col[:, :3] = mix(PORC0, PORC1, smoothstep(z_, -.19, .02))
+g.tint('#7fa79a', .75 * bump(np.abs(x_), z_, .066, .010, .032, .018))
+m.add(g.use('bone').surface('smooth'), 'head')
 c = np.linspace(0, 2 * pi, 65)[:-1]
 rim = skull(MR * cos(c), MR * 1.12 * sin(c), .008)
 q = [rim + (rim - HC) * 0]
@@ -470,20 +488,15 @@ tan = np.roll(rim, -1, 0) - np.roll(rim, 1, 0)
 tan /= np.linalg.norm(tan, axis=1, keepdims=True)
 bi = np.cross(nrm_, tan)
 m.add(rings([rim + .0155 * (cos(s) * nrm_ + sin(s) * bi) for s in np.linspace(0, 2 * pi, 11)]).paint(BRZ2).use('metal'), 'head')
-# Night side: an open eye of ghost fire. Moon side: an eye that sleeps.
-alm = closed([(-.046, .006), (-.018, .034), (.022, .034), (.048, -.004), (.018, -.026), (-.022, -.020)], 5)
-m.add(onto(flat(alm * [-1.15, 1.25], .005, .004, 4), on(.0125, -.078, .022)).paint('#06211c').use('skin'), 'head')
-m.add(onto(flat(alm * [-.95, 1.0], .004, .009, 4), on(.0165, -.078, .022)).grad(TEAL1, '#d0ffec', 'z').use(GLOW), 'eye')
-m.add(onto(flat(oval(.0125, .024, 24), .003, .003, 3), on(.0285, -.074, .024)).paint('#06332a').use('glow:#06332a'), 'eye')
-br = lambda pts, r, off, c0, mt: m.add(tube(skull(*np.asarray(spline(pts, 6)).T, off), [r * (.35 + .65 * sin(pi * q)) for q in np.linspace(.06, .94, (len(pts) - 1) * 6 + 1)], 10, 1).paint(c0).use(mt), 'head')
-br([(-.134, .028), (-.108, .060), (-.066, .067), (-.030, .040)], .011, .016, BONE2, 'bone')
-br([(.036, .026), (.060, .002), (.094, -.002), (.128, .030)], .012, .018, JADE1, 'skin')
-br([(.040, .070), (.074, .090), (.116, .080)], .009, .017, JADE1, 'skin')
-m.add(onto(flat(flame(.030, .062, 0, 10) * [1, 1], .006, .006, 3), on(.014, .082, -.082)).grad(TEAL1, TEAL2, 'z').use(GLOW), 'head')
-nz = tube([skull(0, .035, .010), skull(0, -.005, .020), skull(0, -.036, .030), skull(0, -.050, .016)], [.007, .011, .016, .009], 14, 6)
-m.add(nz.paint(BONE2).use('bone').surface('smooth'), 'head')
-lip = closed([(-.034, .000), (-.012, .012), (0, .008), (.012, .012), (.034, .000), (.014, -.016), (-.014, -.016)], 5)
-m.add(onto(flat(lip, .008, .008, 3), on(.012, 0, -.096)).paint('#b8503c').use('skin'), 'head')
+# One socket is open and dark, with a cold light far in; through the other, blind one runs a crack mended with gold.
+alm = closed([(-.044, -.012), (-.020, .010), (.016, .021), (.046, .024), (.030, -.004), (-.004, -.018)], 5)
+m.add(onto(flat(alm * [-1.18, 1.32], .004, .001, 5), lambda x, z: porc(.0185)(x - .066, z + .014)).paint('#0b2a25').use('cloth'), 'head')
+m.add(onto(flat(alm * [-.80, .42], .003, .004, 4), lambda x, z: porc(.0230)(x - .066, z + .015)).paint('#d8fff6').use('glow:#8ff5e0'), 'eye')
+for q, r in (([(.034, .188), (.046, .150), (.030, .118), (.052, .080), (.044, .048), (.068, .016), (.058, -.022), (.086, -.060), (.076, -.098), (.092, -.140)], .0052),
+             ([(.052, .080), (.082, .094), (.096, .124)], .0036), ([(.068, .016), (.104, .006), (.124, .022), (.150, .012)], .0040),
+             ([(.058, -.022), (.030, -.040), (.034, -.070), (.018, -.092)], .0036), ([(.086, -.060), (.112, -.070), (.128, -.058)], .0030)):
+    P = np.vstack([np.linspace(a_, b_, 4)[:-1] for a_, b_ in zip(np.array(q)[:-1], np.array(q)[1:])] + [np.array(q)[-1:]])
+    m.add(tube(porc(.0175)(*P.T), r * np.linspace(1, .45, len(P)), 9, 1).paint(BRZ2).use('metal'), 'head')
 
 # Hair: wound like thread, in a coil round the head and a great bobbin of a knot.
 AX = unit(A(0, .62, .78))
@@ -502,12 +515,12 @@ KN = HC + A(0, .175, .235)
 KA = unit(A(0, .50, .85))
 ks = spline([(-.115, .080), (-.10, .125), (-.05, .162), (0, .172), (.05, .162), (.095, .122), (.120, .070), (.128, .02)], 6)
 m.add(coil(KN, KA, ks, 6, .020, 52, JADE2, SILK), 'head')
-m.add(ball(.036, 24, 14).move(*(KN + KA * .135)).paint(BRZ2).use('metal'), 'head')
+m.add(lathe([(0, .115), (.040, .122), (.030, .140), (.014, .152), (.018, .168), (0, .205)], 24, 3).aim(KN, KA).paint(BRZ2).use('metal'), 'head')
 m.add(ring(.118, .018, 56, 12).aim(KN - KA * .105, KA).paint(BRZ2).use('metal'), 'head')
 for q in (1, -1):                              # two bone pins through the knot, two loops at the temples
     d = unit(A(q * .82, .10, .50))
     m.add(tube([KN - d * .27, KN, KN + d * .27], [.010, .017, .019], 12, 4).grad(BONE1, BONE2, 'z').use('bone').surface('smooth'), 'head')
-    m.add(ball(.034, 22, 14).move(*(KN + d * .285)).grad(TEAL1, TEAL2, 'z').use(GLOW), 'head')
+    m.add(lathe([(0, .245), (.024, .252), (.030, .275), (.018, .315), (0, .370)], 20, 3).aim(KN, d).grad(JADE1, SILK, 'x').use('bone').surface('smooth'), 'head')
     p = [(q * .150, -.030, 2.29), (q * .200, -.030, 2.19), (q * .200, .010, 2.09), (q * .165, .085, 2.08), (q * .13, .13, 2.17)]
     m.add(tube(p, [.020, .027, .029, .027, .020], 14, 6).grad(JADE1, JADE2, 'z').use('metal'), 'head')
 # A crescent of bronze behind the head.
@@ -555,7 +568,7 @@ for k_, (S, E, Wr), big in (('u', (SHU, ELU, WRU), 1.0), ('l', (SHL, ELL, WRL), 
     m.add(rings([ey + .0145 * (cos(s) * sd + sin(s) * A(0, 1, 0)) for s in np.linspace(0, 2 * pi, 11)]).paint(BRZ2).use('metal'), nn, mirror=True)
     for z in (-.335, -.115):
         m.add(ring(.027, .012, 24, 10).move(*(G_ + up_ * z)).paint(BRZ2).use('metal'), nn, mirror=True)
-    w_ = turn([(.026 + .010 * abs(math.sin(pi * t * 7)) ** .7, -.32 + .19 * t) for t in np.linspace(0, 1, 29)], 14).move(*G_)
+    w_ = turn([(.026 + .010 * abs(math.sin(pi * t * 7)) ** .7, -.32 + .19 * t) for t in np.linspace(0, 1, 29)], 10).move(*G_)
     m.add(w_.paint(TEAL1).use('metal'), nn, mirror=True)
 
 # ---------------------------------------------------------------- the great spool
@@ -565,16 +578,40 @@ for q in (1, -1):
     m.add(f_.aim(SP, (q, 0, 0), (0, 0, 1)), 'reel')
     m.add(ring(.474, .026, 80, 12).aim(SP + A(q * .328, 0, 0), (q, 0, 0)).paint(BRZ2).use('metal'), 'reel')
     m.add(lathe([(0, .458), (.040, .452), (.066, .432), (.072, .400), (.095, .392), (.098, .38), (0, .37)], 40, 3).grad(BRZ1, BRZ2, 'z').use('metal').aim(SP, (q, 0, 0), (0, 0, 1)), 'reel')
-    m.add(ball((.042, .042, .026), 28, 12).aim(SP + A(q * .458, 0, 0), (q, 0, 0)).paint(TEAL1).use(GLOW), 'reel')
+    m.add(lathe([(.030, .44), (.030, .585), (.052, .592), (.050, .612), (.026, .622), (0, .624)], 28, 2).grad(BRZ1, BRZ2, 'z').use('metal').aim(SP, (q, 0, 0), (0, 0, 1)), 'reel')      # the axle
+    m.add(lathe([(.034, .478), (.078, .478), (.092, .490), (.094, .550), (.080, .566), (.034, .566)], 40, 2, 180).grad(IRON1, IRON2, 'z').use('metal').aim(SP, (q, 0, 0), (0, 0, 1)), 'yoke')      # its bearing
+    m.add(ring(.080, .010, 40, 10).aim(SP + A(q * .566, 0, 0), (q, 0, 0)).paint(BRZ2).use('metal'), 'yoke')
     for i in range(8):                         # eight petals inlaid round the hub
         a = 2 * pi * i / 8
         o = A(0, cos(a), sin(a))
-        p = flat(flame(.105, .235, 0, 12), .012, .006, 3).move(0, 0, .135).aim(SP + A(q * .3835, 0, 0), o * .994 - A(q * .055, 0, 0), (q, 0, 0))
+        p = flat(flame(.105, .235, 0, 9), .012, .006, 2).move(0, 0, .135).aim(SP + A(q * .3835, 0, 0), o * .994 - A(q * .055, 0, 0), (q, 0, 0))
         m.add(p.grad(JADE1, JADE2, o).use('cloth'), 'reel')
 g, idx = rolls(lambda z: .335 + .035 * math.cos(z / .30 * pi / 2), 8, -.292, .292, .028, 60)
 g.col[:, :3] = mix(TEAL1, TEAL2, .5 + .5 * cos(g.v[:, 2] / .30 * pi))
 m.add(g.use('metal', 80).aim(SP, (1, 0, 0), (0, 0, 1)), 'reel')
 
+
+
+# The yoke: wrought iron ribs that grow from a hinge between the shoulders and hold the axle on both sides.
+def iron(P, w0, w1, up, k=4, bone='yoke', sides=14, mir=True):
+    P = spline(P, k)
+    t = np.linspace(0, 1, len(P))
+    w = w0 + (w1 - w0) * t + .010 * sin(pi * t)
+    m.add(tube(P, np.stack([w, w * .62], 1), sides, 1, up=up).grad(IRON0, IRON2, 'z').use('metal').surface('smooth'), bone, mirror=mir)
+
+
+iron([HG + A(.035, .010, .045), (.17, .27, 1.960), (.39, .40, 2.015), (.52, .62, 1.940), (.540, .84, 1.760), (.525, .955, 1.665)], .038, .032, (1, 0, 0), 3)
+iron([HG + A(.035, .010, -.045), (.18, .285, 1.560), (.40, .40, 1.420), (.525, .60, 1.400), (.545, .82, 1.500), (.525, .955, 1.585)], .036, .030, (1, 0, 0), 3)
+iron([(.40, .405, 2.012), (.465, .470, 1.86), (.470, .485, 1.72), (.465, .465, 1.56), (.405, .400, 1.425)], .020, .020, (1, 0, 0), 3)            # a stay between the two
+iron([(.525, .62, 1.935), (.575, .70, 1.86), (.555, .72, 1.76), (.530, .67, 1.76), (.530, .67, 1.81)], .016, .007, (1, 0, 0), 3)                # and a scroll
+iron([(.527, .60, 1.402), (.575, .70, 1.46), (.555, .73, 1.56), (.530, .68, 1.57), (.530, .67, 1.52)], .016, .007, (1, 0, 0), 3)
+for z_, y_, x_ in ((2.005, .385, .355), (1.432, .385, .360)):                 # gilded collars where the stay is forged on
+    m.add(ring(.040, .012, 24, 10).aim((x_, y_, z_), (.9, .45, 0)).paint(BRZ2).use('metal'), 'yoke', mirror=True)
+m.add(tube([HG + A(0, .015, -.085), HG + A(0, .022, 0), HG + A(0, .015, .085)], [(.030, .018), (.058, .026), (.030, .018)], 20, 4, up=(1, 0, 0)).grad(IRON0, IRON2, 'z').use('metal').surface('smooth'), 'yoke')
+m.add(tube([HG - A(.135, 0, 0), HG + A(.135, 0, 0)], .024, 18, 4).paint(BRZ2).use('metal'), 'yoke')                                             # the hinge pin
+m.add(lathe([(.0, .125), (.040, .130), (.046, .145), (.040, .162), (0, .168)], 28, 2).paint(IRON2).use('metal').aim(HG, (1, 0, 0)), 'chest', mirror=True)
+for P in ([HG + A(.145, 0, 0), (.165, .175, 1.86), (.150, .095, 1.925), (.115, .010, 1.925)], [HG + A(.145, 0, 0), (.155, .165, 1.68), (.150, .130, 1.58), (.105, .135, 1.50)]):
+    iron(P, .030, .022, (1, 0, 0), 3, 'chest')                               # her side of it: a strap over the shoulder and one down the back
 
 # ---------------------------------------------------------------- threads
 
@@ -612,7 +649,7 @@ def egg(c, r, h, a, u):
     return np.asarray(c) + np.stack([q * sin(a), -q * cos(a), h * (u - .5)], -1)
 
 
-u = np.linspace(0, 1, 23)
+u = np.linspace(0, 1, 18)
 m.bone('fx_net', HIT, HIT + A(0, 0, .3), 'root')
 m.bone('fx_net2', HIT, HIT + A(0, 0, .3), 'root')
 for i in range(8):
@@ -747,12 +784,14 @@ def lady(L, ch, loop=False):
             M = world(p, k + 'hand' + s)
             wr = {'u': WRU, 'l': WRL}[k]
             hw[h] = M @ Vector((wr + GRIP0) * [q, 1, 1])
-        so = follow[f] - T_['loc'][f] * 0 + T_['spool'][f] + A(0, 0, .045 * sin(ph + 1.2) * e)
-        p['spool'] = dict(loc=tuple(so), rot=(0, 5 * sin(ph + .6) * e, 0))
+        so = follow[f] + T_['spool'][f] + A(0, 0, .045 * sin(ph + 1.2) * e)
+        to, r0 = np.array(C.inverted() @ Vector(SP + so)) - HG, SP - HG    # the yoke swings on its hinge, so that the heavy spool hangs level behind her
+        swing = math.degrees(math.atan2(to[2], to[1]) - math.atan2(r0[2], r0[1]))
+        p['yoke'] = (min(max(swing, -34), 34), 0, 0)
         p['reel'] = (reel[f], 0, 0)
-        S_ = SP + so
+        S_ = world(p, 'spool')
         for n, h, s in (('threadL', 'uL', 1), ('threadR', 'uR', -1)):
-            a, c = S_ + A(s * .12, -.10, .375), np.array(hw[h])
+            a, c = np.array(S_ @ Vector(SP + A(s * .12, -.10, .375))), np.array(hw[h])
             b = (a + c) / 2 + A(s * .16, .12, -.42 * slack[f] + .02)
             move_thread(p, n, a, b, c)
         a, c = np.array(hw['lL']), np.array(hw['lR'])

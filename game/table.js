@@ -376,7 +376,7 @@ async function rival() {
     if (!(await replies(g))) return;
     if (d.player === ME || d.winner !== null) break;
     let ev;
-    if (pal) { ev = await theirs(g); if (!ev) return; } else { await pause(550); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d, set.foe === 'full' ? undefined : set.foe === 'easy' ? 3 : 2 + Math.round(1.3 * beaten().length)); ev = next ? next() : d.finish(); /* each rival of the tour knows one more trick than the last */ }
+    if (pal) { ev = await theirs(g); if (!ev) return; } else { await pause(380); for (let i = 0; look && !fast && i < 200; i++) await new Promise((ok) => setTimeout(ok, 60)); if (g !== game) return; /* the computer waits while you read a card, up to 12 s */ const next = think(d, set.foe === 'full' ? undefined : set.foe === 'easy' ? 3 : 2 + Math.round(1.3 * beaten().length)); ev = next ? next() : d.finish(); /* each rival of the tour knows one more trick than the last */ }
     const shown = show(ev); save(); await shown; if (g !== game) return;
   }
   if (gone && d.winner === null) return lost(gone);
@@ -395,8 +395,8 @@ async function play(events) {
     const e = events[i], rest = ahead = events.slice(i + 1);
     if (world.mode === 'close' && !fast && !e.fuse && !['battle', 'life', 'destroy', 'effect', 'win'].includes(e.e)) world.home(); // it was still waiting for another blow
     if (e.e === 'spell' || e.e === 'snare') by = e.kind; else if (e.e === 'effect') by = EFFECTS[e.slug].deed; else if (e.e === 'battle' || e.e === 'turn' || e.e === 'style') by = '';
-    const act = fast ? null : e.e === 'destroy' && !['battle', 'tribute', 'return'].includes(e.why) ? { smite: 'star', kill: 'star', mirror: 'mirror', pit: 'maw', avenge: 'maw' }[by] ?? (e.why === 'ambush' ? 'mirror' : null) : e.e === 'life' && e.by < 0 && by === 'burn' ? 'cinders' : e.e === 'life' && e.by > 0 && ['mend', 'heal'].includes(by) ? 'bloom' : e.e === 'gale' ? 'storm' : e.e === 'hush' || e.e === 'tire' || (e.e === 'position' && e.hidden) ? 'hush' : e.e === 'boost' && set.cam !== 'board' ? (e.by < 0 ? 'sap' : 'arm') : null;
-    if (act) { sound.play({ star: 'fire', cinders: 'fire', mirror: 'light', maw: 'dark', bloom: 'light', storm: 'wind', hush: 'dark', arm: 'light', sap: 'dark' }[act], { gain: act === 'arm' ? 0.5 : 0.8 }); await on(world.cast(act, s(e.p), ['star', 'mirror', 'maw'].includes(act) || ['tire', 'position', 'boost'].includes(e.e) ? e.z : undefined)); if (act === 'star') sound.play('hit_heavy'); }
+    const act = fast ? null : e.e === 'destroy' && !['battle', 'tribute', 'return'].includes(e.why) ? { smite: 'star', kill: 'star', mirror: 'mirror', pit: 'maw', avenge: 'maw' }[by] ?? (e.why === 'ambush' ? 'mirror' : null) : e.e === 'life' && e.by < 0 && by === 'burn' ? 'cinders' : e.e === 'life' && e.by > 0 && ['mend', 'heal'].includes(by) ? 'bloom' : e.e === 'gale' ? (e.n === 1 ? 'needle' : 'storm') : e.e === 'hush' || e.e === 'tire' || (e.e === 'position' && e.hidden) ? 'hush' : e.e === 'boost' && set.cam !== 'board' ? (e.by < 0 ? 'sap' : 'arm') : null;
+    if (act) { sound.play({ star: 'fire', cinders: 'fire', mirror: 'light', maw: 'dark', bloom: 'light', storm: 'wind', needle: 'bolt', hush: 'dark', arm: 'light', sap: 'dark' }[act], { gain: act === 'arm' ? 0.5 : 0.8 }); await on(world.cast(act, s(e.p), ['star', 'mirror', 'maw'].includes(act) || ['tire', 'position', 'boost'].includes(e.e) ? e.z : act === 'needle' ? e.at[0] : undefined)); if (act === 'star') sound.play('hit_heavy'); }
     heard(e, rest);
     if (e.e === 'turn') { draw(); await banner(turnSign(e.p), 800); }
     if (e.why === 'fuse') { // both rise as light and meet where the new one will stand
@@ -415,7 +415,7 @@ async function play(events) {
       await banner(spellFace(e.kind, e.p), e.e === 'spell' ? (['smite', 'burn', 'gale', 'mend', 'hush'].includes(e.kind) ? 720 : 950) : 850);
     }
     if (e.e === 'land') { // nobody has stopped it
-      draw(); if (e.kind === 'field') { ground(names[e.p]); sound.music(names[e.p]); await wait(900); } else { await wait(700); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
+      draw(); if (e.kind === 'field') { ground(names[e.p]); sound.music(names[e.p]); await wait(900); } else { await wait(450); if (e.kind === 'sign' && !fast) await on(seal('rise', e.p, 0)); }
     }
     if (e.e === 'stopped') { draw(); const f = el('div', 'cut'); f.append(spellFace(e.kind, e.p)); await banner(f, 1000); }
     if (e.e === 'style') await banner(e.kind ? spellFace(e.kind, e.p) : styleSign(e.p), 800);
@@ -587,7 +587,7 @@ function tiles() {
 function open(greet) {
   $('side').before($('info')); held.clear(); look = null; $('pile').hidden = $('log').hidden = true; sound.load(); sound.music(names[ME]); tense(); document.body.classList.remove('choosing'); document.body.style.setProperty('--f', DECK[names[ME]][0]); $('table').inert = false; $('over').hidden = $('room').hidden = true;
   guard(); ground(arena); if (!fast) world.reset(); draw(); save(); if (!fast) world.run(); fit();
-  if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck, ...d.side[ME].extra, ...d.side[1 - ME].extra].filter((c) => c.type === 'monster').map((c) => c.slug); world.preload([...new Set(own)].map((x) => d.cards[x])); }
+  if (!fast) { const own = [...d.side[ME].hand, ...d.side[ME].deck, ...d.side[1 - ME].hand, ...d.side[1 - ME].deck, ...d.side[ME].extra, ...d.side[1 - ME].extra].filter((c) => c.type === 'monster').map((c) => c.slug); world.keep(own); world.preload([...new Set(own)].map((x) => d.cards[x])); }
   const g = game, start = () => { if (g !== game) return; if (d.turn === 1 && !fast) for (let i = 0; i < 5; i++) sound.play('draw', { delay: 0.12 + i * 0.13, gain: 0.7, rate: 1 + 0.03 * i }); if (d.player !== ME) rival(); }, first = () => { if (g !== game) return; if (greet) meet(start); else start(); };
   if (phone.matches && !upright) { $('tilt').hidden = false; $('wide').hidden = !(screen.orientation?.lock && document.documentElement.requestFullscreen); level = first; } else first(); // the duel waits
 }
