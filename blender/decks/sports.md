@@ -52,3 +52,11 @@ The owner kept the new **grandslam**; the bear goalgrim was as "meh" as the frog
 
 - **helikar**, Helikar, Thrower of the Falling Star (new slug, **replaces goalgrim and bullmitt**, same level, ATK, DEF, attribute; type now Warrior): a tall athlete at the highest tension of the throw, closed helmet without eyes, one mantle, the ball a comet whose tail closes the circle behind him.
 - **tigravane**, Tigravane, Roar of the Final (new slug, **replaces blitzhorn**, same values): a real tiger, whole, nothing stuck on. Stands on the four-legged anatomy of `puppy.py`.
+
+## Fourth round: sport as grand things
+
+Every new thing without a face was called cool, so the deck now shows sport as buildings and machines. Navy, ivory, gold; real leather, lacquered wood, steel, turf; one light. No eyes, no limbs.
+
+- **stadiodon**, Stadiodon, the Home Ground (cover, same slug and values, type now Machine): a floating stadium with the outline of a crown. Arcade of light, two tiers of seats, turf, four masts, eight roof petals that close as its guard; the ball of light over the kick-off spot is its shot.
+- **blitzhorn**, Blitzhorn, Breaker of Lines (cover, same slug and values, type now Machine, now ranged): a gun with a laced leather chamber, a barrel that opens like a horn, tall wooden wheels; the shot is a comet. The wheels turn exactly as far as it rolls.
+- **tigravane** is dropped: a good animal, but it says nothing about sport. Its files stay, it replaces nobody.
