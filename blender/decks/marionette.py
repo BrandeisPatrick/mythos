@@ -160,7 +160,7 @@ def blank_head(m, bone, R, o, k=1., cracks=(), lo=0., hi=3., face=LACQ):
     m.add(place(g.use('bone'), R, o, fn), bone)
 
 
-def long_blade(m, bone, path, wide, side, lo=0., hi=3., flat=.13, res=5, light=(.10, .72), thick=1.):
+def long_blade(m, bone, path, wide, side, lo=0., hi=3., flat=.13, res=5, light=(.10, .72), thick=1., base='#4a5060', shine=.30, cut=(.62, .74), ground='#dfe6f4'):
     """A thin blade of steel along a path with a line of light in its middle; side: the way its flat looks."""
     w = np.asarray(wide, float)
     g = tube(path, np.stack([w, np.maximum(w * flat, .0005)], 1), section=[(1, 0), (.42, 1), (0, 1.15), (-.42, 1), (-1, 0), (-.42, -1), (0, -1.15), (.42, -1)], res=res, sharp=25, cap='flat', up=side).use('metal')
@@ -169,8 +169,8 @@ def long_blade(m, bone, path, wide, side, lo=0., hi=3., flat=.13, res=5, light=(
     def fn(t):
         q = t.z / float(t.z.max())
         e = np.abs(t.x) / (np.interp(q, np.linspace(0, 1, len(w)), w) + 1e-4)
-        t.paint('#4a5060').light(.30, S(t.y, 0, .012), STEEL).shade(.5, S(e, .1, .5) * (1 - S(e, .5, .62)), '#0a0612')
-        t.paint('#dfe6f4', S(e, .62, .74))
+        t.paint(base).light(shine, S(t.y, 0, .012), STEEL).shade(.5, S(e, .1, .5) * (1 - S(e, .5, .62)), '#0a0612')
+        t.paint(ground, S(e, *cut))
         k = S(q, a, a + .06) * (1 - S(q, b, b + .1))
         t.paint('#4a1070', t.soft(.012 * thick - np.abs(t.x)) * k * .8).paint('#e79cff', t.soft(.0050 * thick - np.abs(t.x)) * k)
         dusk(t, lo, hi, .85, .2)

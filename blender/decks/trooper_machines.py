@@ -277,3 +277,43 @@ def impact(m, K, f, at, R=1.3, n=9, first=0):
     show(K, 'fx_ring', (f, .2, e), (f + 6, R, e), (f + 15, R * 1.35, e), (f + 16, .01, e))
     show(K, 'fx_ring2', (f + 3, .2, e), (f + 9, R * .68, e), (f + 18, R * .9, e), (f + 19, .01, e))
     m.puff(K, f, (*at[:2], .1), R * .95, n, 22, .7, 1.1, first=first)
+
+
+# ---- bent plates and laid-down turned parts (since the winners of the two-draft round)
+def sheet(P, nu, nv, th=.08, su=1., sv=1.):
+    """A thick bent plate: P(u, v) -> point, u from -1 to 1, v from 0 to 1. Painted as t.x = u su, t.z = v sv, front t.y > 0."""
+    U, V_ = np.linspace(-1, 1, nu), np.linspace(0, 1, nv); G = np.array([[P(u, v) for v in V_] for u in U], float)
+    n = np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1)); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-9)
+    H = np.array([[th(u, v) if callable(th) else th for v in V_] for u in U])[..., None] / 2
+    V = np.concatenate([(G + n * H).reshape(-1, 3), (G - n * H).reshape(-1, 3)]); I = lambda s, i, j: s * nu * nv + i * nv + j; F = []
+    for i in range(nu - 1):
+        for j in range(nv - 1): F += [(I(0, i, j), I(0, i + 1, j), I(0, i + 1, j + 1), I(0, i, j + 1)), (I(1, i, j), I(1, i, j + 1), I(1, i + 1, j + 1), I(1, i + 1, j))]
+        F += [(I(0, i, 0), I(1, i, 0), I(1, i + 1, 0), I(0, i + 1, 0)), (I(0, i, nv - 1), I(0, i + 1, nv - 1), I(1, i + 1, nv - 1), I(1, i, nv - 1))]
+    for j in range(nv - 1): F += [(I(0, 0, j), I(0, 0, j + 1), I(1, 0, j + 1), I(1, 0, j)), (I(0, nu - 1, j), I(1, nu - 1, j), I(1, nu - 1, j + 1), I(0, nu - 1, j + 1))]
+    g = Geo(V, F, sharp=40); a, b = np.meshgrid(U * su, V_ * sv, indexing='ij'); q = np.stack([a.ravel(), 0 * a.ravel(), b.ravel()], 1); g.p0 = np.concatenate([q + [0, .2, 0], q - [0, .2, 0]]); return g
+
+
+def lies(g, y=0, z=0, x=0):
+    """Something turned about Z is laid down: its top looks forward (-Y)."""
+    return g.rot(x=90).move(x, y, z)
+
+
+def cv(P):
+    """A smooth curve through {place: value}, as a function."""
+    k = sorted(P); return lambda v: float(pchip(k, [P[q] for q in k], np.array([min(max(v, k[0]), k[-1])]))[0])
+
+
+def dense(prof, most=.35):
+    """Extra rings on long stretches of a turned part, so that the card picture does not tear what is painted there."""
+    o = [prof[0]]
+    for a, b in zip(prof[:-1], prof[1:]):
+        n = max(1, int(np.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / most))); o += [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for i in range(1, n + 1)]
+    return o
+
+
+def fade(g, c, al):
+    """Light seen through: one colour, al = number or alpha(points)."""
+    g = g.paint(c).use('fx'); g.col[:, 3] = al(g.v) if callable(al) else al; return g
+
+
+IVORY = lambda t: t.ramp(t.n[:, 2] * .5 + .5, [(0, IVO_D), (.6, IVO), (1, '#f6f1e2')])
