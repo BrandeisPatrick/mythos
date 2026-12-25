@@ -1,0 +1,58 @@
+{
+  "slug": "grappolin",
+  "name": "Grappolin, Masked Baron of the Ring",
+  "deck": "Sports",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Beast-Warrior",
+  "level": 3,
+  "atk": 1200,
+  "defense": 2000,
+  "accent": "#ffb347",
+  "range": "melee",
+  "reach": 3.2,
+  "lore": "He has lost his title only once, to a door that opened inwards. The ring he wrestles in has no fourth side: those who climb in find the ropes on every one of them.",
+  "model": "grappolin.glb",
+  "art": "grappolin_art.png",
+  "tris": 118769,
+  "bones": 61,
+  "size": [
+    1.35,
+    0.71,
+    1.82
+  ],
+  "min": [
+    -0.68,
+    -0.34,
+    0.0
+  ],
+  "max": [
+    0.66,
+    0.36,
+    1.82
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.2,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
