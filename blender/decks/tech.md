@@ -11,7 +11,7 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | Materials | black glass and white ceramic (`bone`, plain lacquer), lights `glow:#5fe4ff`, thin fields `fx` |
 | Colours | black `#15171c` (55), white `#f2f4f7` (35), cyan light `#4fdcf7` (10) |
 | Black and white | the trunk and the head are black, what strikes, stands or protects (jaw, paws, shoulders, crest) is white; tips are dipped in the other colour behind one line of light |
-| Painted | circuit inlay of three lines with a pad at each end, only at the brow and the back; crackle in the glaze at one end of a white part; the warning mark: three slanted bars, long, long, short; the lamp of the studio in the glass |
+| Painted | circuit inlay of three lines with a pad at each end, only at the brow and the back; crackle in the glaze at one end of a white part; the warning mark: two upright blocks, one tall and one half as tall, on a thin line; the lamp of the studio in the glass |
 | Sign of the family | two arcs that face each other with a dot held between them, in light, on the back |
 | Eyes | two flat slanted lights, flush in the black glass |
 | Core | one ball of light in the largest gap of the body; the bigger the machine, the more of it one sees |
@@ -30,7 +30,7 @@ A part turns round the middle of its ring, so limbs swing without joints; feet b
 | solenake | snake | 3, 1400 / 1300 | S of beads, hood of two plates | whips |
 | repulsar | gorilla | 6, 2600 / 2000 | hunched giant, fists far in front | shoots its fists |
 | fluxara | manta | 5, 2200 / 1900 | broad wing in slices | glides, sends a wave |
-| polarion | dragon | 8, 3000 / 2600 | open rings, two fans of blades, long neck and tail | the ace |
+| polarion | dragon, on the card Axivorn | 8, 3000 / 2600 | open rings, two fans of blades, long neck and tail | the ace |
 | omnistar | Monadron, the fusion | 7, 3000 / 2500 | centaur, fists far ahead, a star of six blades behind the back | lodegar and repulsar pulled into one another by a second core |
 
 Meant to replace, once all eight stand: bulwarq, apix, falkrin, voltlynx, ronix, arachnode, kaizuro, nullblade, ignis07, tyrannode. Nothing is removed by this deck.
