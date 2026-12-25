@@ -33,10 +33,10 @@ const spot = (p, z, back = false) => V((p ? 2 - z : z - 2) * PITCH, 0, (back ? B
 // ------------------------------------------------------------ monsters
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map();
 const LOOK = { skin: [0.52, 0], bone: [0.42, 0], cloth: [0.82, 0], metal: [0.27, 0.92], gem: [0.1, 0.15], hair: [0.42, 0], face: [0.5, 0] }; // roughness, metalness
-function file(card) {
+function file(card, soon) { // soon: nobody waits for it yet, pictures go first
   if (!files.has(card.slug)) {
     const stop = new AbortController(), gone = () => { if (stop.signal.aborted) throw new DOMException('no longer needed', 'AbortError'); }, dir = `${BASE}${card.slug}/`;
-    const p = fetch(dir + card.web, { signal: stop.signal }).then((q) => { if (!q.ok) throw new Error(`${q.status} for ${card.slug}`); return q.arrayBuffer(); }).then((b) => { gone(); return loader.parseAsync(b, dir); }).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
+    const p = fetch(dir + card.web, { signal: stop.signal, priority: soon ? 'low' : 'auto' }).then((q) => { if (!q.ok) throw new Error(`${q.status} for ${card.slug}`); return q.arrayBuffer(); }).then((b) => { gone(); return loader.parseAsync(b, dir); }).then(async (g) => { await Promise.all([far(g), small && shrink(g, card)]); if (stop.signal.aborted) free(g); gone(); onceUp(g.scene); p.done = true; return g; });
     Object.assign(p, { stop, card, from: dir + card.web }); files.set(card.slug, p); p.catch(() => { if (files.get(card.slug) === p) files.delete(card.slug); });
   }
   return files.get(card.slug);
@@ -591,7 +591,7 @@ export function createWorld(canvas) {
 const each = cards.map((c) => new Promise((ok) => { const look = () => { const p = files.get(c.slug); if (p) p.then(ok, ok); else if (queue.includes(c)) setTimeout(look, 150); else ok(); }; look(); }));
     pull(); return { first: each[0] ?? Promise.resolve(), all: Promise.all(each) };
   }
-  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
+  async function pull() { if (pulling) return; pulling = true; while (queue.length) { const c = queue.shift(); if (!files.has(c.slug) || !files.get(c.slug).done) await file(c, true).catch(() => {}); if (files.has(c.slug) && !made.has(c.slug) && !field.flat().some((s) => s?.info?.slug === c.slug)) await prepare(c).catch(() => {}); } pulling = false; }
   let kept = null; // whoever else is still turning to ash goes when it is over, see leave()
   function keep(slugs) { kept = new Set(slugs); const stay = new Set([...slugs, ...field.flat().map((s) => s?.info?.slug), ...[...going].map((m) => m.card.slug)]); for (const k of [...files.keys()]) if (!stay.has(k)) { made.get(k)?.then(undress, () => {}); made.delete(k); forget(k); } }
   function reset() { table++; seals.clear(); home(true); }
@@ -805,6 +805,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     vfx.step(dt, camera); seals.step(clock, mode === 'close', camera.position, dt, rite); aimSun();
     canvas.style.opacity = 1 - veil;
   }
+  let under = null, drawn = 0; // whether a page covers the scene: then six pictures a second are enough
   let on = false, last = 0, tick = null, late = 0, seen = 0, spare = 0, shot = 0, hurry = false;
   let calmed = 0, patience = 10, climbed = -99;
   // The steps, least visible first: coarser bodies a little nearer, no soft glow; no specks; shadows every other picture; then sharpness, at last without smoothed edges.
@@ -827,7 +828,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       else if (mean < 0.0195) { calmed += mean * 45; if (calmed > patience && spare > 0) { calmed = 0; climbed = clock; thrift(spare - 1); } } else calmed = 0;
     } } odd = false;
     if (renderer.shadowMap.autoUpdate === false) renderer.shadowMap.needsUpdate = ++shot % 2 === 0;
-    composer.render(); tick?.(); if (chores.length) work(real > 0.1);
+    if (!under?.() || t - drawn > 160) { drawn = t; composer.render(); } else odd = true; tick?.(); if (chores.length) work(real > 0.1);
   }
   const P = V();
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
@@ -838,7 +839,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     // Where a zone is on the screen: [left, top, width, height].
     rect(p, z, behindRow = false) { const s = PILES.includes(z) ? home0(p, z) : spot(p, z, behindRow), w = CARD[0] / 2 + 0.25, h = CARD[1] / 2 + 0.1, q = [[-w, -h], [w, -h], [-w, h], [w, h]].map(([x, y]) => project(V(s.x + x, 0, s.z + y))), x = q.map((a) => a[0]), y = q.map((a) => a[1]); return [Math.min(...x), Math.min(...y), Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y)]; },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
-    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; },
+    get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
     run() { if (on) return; on = true; requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; },
     draw() { composer.render(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
