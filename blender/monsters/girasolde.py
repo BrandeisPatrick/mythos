@@ -123,4 +123,4 @@ bud = sp(10, 18, 20, 10, 0, 4) | {'head': (14, 0, 0), 'jaw': (0, 0, 0), '%ray': 
 A.play('summon', 78, {0: bud | {'*root': .05, 'root': (0, 0, -200)}, 12: bud | {'*root': .60, 'root': (0, 0, -120)}, 28: bud | {'*root': 1., 'root': (0, 0, 0)}, 42: sp(0, -4, -6, -4, 4, 4) | {'*root': 1., '%ray': (.75, 0, 0), 'root': (0, 0, 12), 'jaw': (0, 0, 0), 'head': (8, 0, 0)},
                       50: rear | {'*root': 1., 'root': (0, 0, 24), 'jaw': (54, 0, 0), '%ray': (-.30, 0, 0)}, 60: rear | {'*root': 1., 'root': (0, 0, 32), 'jaw': (56, 0, 0), '%ray': (-.24, 0, 0)}, 78: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=62, pitch=-4, zoom=1.28, fov=36), ao_tint='#0a1210', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=62, pitch=-4, zoom=1.12, fov=36), ao_tint='#0a1210', ao=.5)
