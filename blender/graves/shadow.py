@@ -24,10 +24,10 @@ def build():
     P = (-.60, -.64, .50); L = 1.60; at = (0, .2, .400, .408, .62, .84, .848, .925, .933, 1); bone, one, two, edge = '#0f0e20', '#6d68c8', '#4d49a4', '#e9e6f6'
     for i in range(8):
         node = f'fan{i}'; wide = lambda t: .022 + .175 * max(0, (t - .30) / .70) ** 1.0
-        q = loft([[(x * wide(t), t * L + (.030 * L * (1 - x * x) * t if t > .9 else 0), .016 * (1 - abs(x)) * (t > .35)) for x in (-1, 0, 1)] for t in at], 1, 1, .010); y = q.v[:, 1] / L; c = one if i % 2 else two
-        q.paint(c); q.tint(bone, 1.0 * (y < .404)); q.tint('#8f8be0', 1.0 * (y > .844) * (y < .929)); q.tint(edge, 1.0 * (y > .929)); q.rot(z=11 + i * .5).move(P[0], P[1], P[2] + i * .013)
-        G.node(node, (P[0], P[1], P[2]), turn=(0, 0, 1, -(2 + i * 13.8)), late=(7 - i) * .02); G.add(q, 'paper', node)
-    G.add(turned([(.045, .49), (.045, .60), (.03, .62), (1e-6, .625)], 12, at=P[:2]).paint(silver), 'metal'); G.add(turned([(.10, .15), (.085, .30), (.055, .42), (.055, .50)], 14, at=P[:2]).paint(deep), 'gloss')
+        q = loft([[(x * wide(t), t * L + (.030 * L * (1 - x * x) * t if t > .9 else 0), .007 * (1 - abs(x)) * (t > .35)) for x in (-1, 0, 1)] for t in at], 1, 1, .008); y = q.v[:, 1] / L; c = one if i % 2 else two
+        q.paint(c); q.tint(bone, 1.0 * (y < .404)); q.tint('#8f8be0', 1.0 * (y > .844) * (y < .929)); q.tint(edge, 1.0 * (y > .929)); q.rot(z=11 + i * .5).move(P[0], P[1], P[2] + i * .021)
+        G.node(node, (P[0], P[1], P[2]), turn=(0, 0, 1, -(2 + i * 13.8)), late=(7 - i) * .02, clear=True); G.add(q, 'paper', node)
+    G.add(turned([(.045, .49), (.045, .665), (.03, .69), (1e-6, .695)], 12, at=P[:2]).paint(silver), 'metal'); G.add(turned([(.10, .15), (.085, .30), (.055, .42), (.055, .50)], 14, at=P[:2]).paint(deep), 'gloss')
     # strips of paper with a word in ink
     for x, y, a, l in ((.68, -.98, -14, .62), (.95, -.84, 8, .46)):
         w = .125; z = lambda t: .175 + .20 * (1 - t) ** 2 + .015 * math.sin(t * 7); put = lambda g: g.rot(z=a).move(x, y + l * .4, 0)

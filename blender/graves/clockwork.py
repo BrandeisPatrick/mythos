@@ -25,7 +25,7 @@ def build():
     p = np.array(on(.80, 90)[:2]); a = np.radians(np.linspace(84, 206, 15)); s = np.linspace(0, 1, 15); w = .10 + .34 * np.sin(math.pi * np.clip(s * .90 + .06, 0, 1)) ** .8; up = lambda t: .425 + .085 * t
     rows = [np.array([(*on(.84, math.degrees(t))[:2], up(k)), (*on(.84, math.degrees(t))[:2], up(k) + .010), (*on(.84 - v * .5, math.degrees(t))[:2], up(k) + .022), (*on(.84 - v, math.degrees(t))[:2], up(k) + .010), (*on(.84 - v, math.degrees(t))[:2], up(k))]) for t, k, v in zip(a, s, w)]; b = forge._stitch(rows, True, 40)
     r = np.hypot(b.v[:, 0] - C[0], b.v[:, 1] - C[1]); b.paint('#b98a4a'); b.tint('#f0c678', smoothstep(-r, -.62, -.50)); c, q = math.cos(math.radians(-10)), math.sin(math.radians(-10)); x, y = b.v[:, 0] - p[0], b.v[:, 1] - p[1]; b.v[:, 0], b.v[:, 1] = p[0] + x * c - y * q, p[1] + x * q + y * c
-    G.node('blade', (p[0], p[1], .43), ring=8, turn=(0, 0, 1, 33)); G.add(b, 'metal', 'blade')
+    G.node('blade', (p[0], p[1], .43), ring=8, clear=True, turn=(0, 0, 1, 33)); G.add(b, 'metal', 'blade')
     # two wheels on the front corners, driven by the great one
     for name, x, y, R, n, sp, col in (('cog1', -.80, -.93, .30, 11, -11.8, copper), ('cog2', .82, -.96, .26, 9, -14.4, brass)):
         G.node(name, (x, y, .2), spin=(0, 0, 1, sp)); q = wheel(R, .062, n, .15, .235, .085, .014); G.add(q.move(x, y, 0).grad(dark, col, 'z', .13, .235), 'metal', name)

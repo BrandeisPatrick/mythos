@@ -15,9 +15,9 @@ def build():
     for name, s in (('left', -1), ('right', 1)):
         L, w = (y1 - y0 - .46) / math.cos(lean), .515; o = [(0, 0), (w * .5, 0), (w, 0), (w, L * .5), (w, L), (w * .5, L), (0, L), (0, L * .5)]
         q = extrude([(x, y) for x, y in [(0, 0), (w, 0), (w, L), (0, L)]], .05, .012, 1).rot(x=-90); q.paint(iron); l = [(q, 'dull')]
-        for y in (.16, L * .5, L - .16): l.append((block((w * .92, .085, .03), 1, .010, 1).move(w * .5, y, .036).paint('#566468'), 'dull')); [l.append((ball((.026, .026, .02), 8, 4).move(x, y, .052).paint('#9fb0b0'), 'dull')) for x in (.09, w - .09)]
+        for y in (.16, L * .5, L - .16): l.append((block((w * .92, .085, .03), 1, .010, 1).move(w * .5, y, -.036).paint('#566468'), 'dull')); l.append((block((w * .92, .085, .03), 1, .010, 1).move(w * .5, y, .036).paint('#566468'), 'dull')); [l.append((ball((.026, .026, .02), 8, 4).move(x, y, .052).paint('#9fb0b0'), 'dull')) for x in (.09, w - .09)]
         l.append((ring(.075, .014, 16, 5).move(w * .72, L * .30, .06).paint('#b0914a'), 'metal')); hx, hy = s * .53, y0 + .23
-        G.node(name, (hx, hy, top(hy) + .035), turn=(0, -s * math.cos(lean), -s * math.sin(lean), -157), late=.0 if s < 0 else .35)
+        G.node(name, (hx, hy, top(hy) + .035), turn=(0, -s * math.cos(lean), -s * math.sin(lean), 157), late=.0 if s < 0 else .35, clear=True)
         for q, k in l:
             q.v[:, 0] *= s; q.f = q.f if s > 0 else [f[::-1] for f in q.f]; q.rot(y=-s * 23).rot(x=math.degrees(lean)).move(hx, hy, top(hy) + .035); G.add(q, k, name)
     # the headstone, a skull before it
