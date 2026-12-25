@@ -149,7 +149,8 @@ def bw(a, u, front=None):
 
 
 # ---------------------------------------------------------------- paper
-P, T, loops = grid_cut(104, NR * 9 + 1, tear)
+P, T, loops = grid_cut(88, NR * 7 + 1, tear)
+P0_ = P.copy()
 f = tear(P[:, 0], P[:, 1])
 d_ = np.where(np.abs(P[:, 0]) < AM * 1.25, f, .2)
 g = Geo(S(P[:, 0], P[:, 1], .014 * np.exp(-(d_ / .016))), T, mat='skin', sharp=180)
@@ -163,6 +164,8 @@ g.tint(N3, smoothstep(rib, .75, 1) * .16)
 g.tint('#b5476e', np.exp(-(d_ / .085)) * .55)                            # the light shines through the paper round the mouth
 g.tint(F2, np.exp(-(d_ / .040)) * .75)
 g.tint(F1, np.exp(-(d_ / .014)) * .80)
+bk = np.exp(-((np.abs(a) - pi) / 1.05) ** 2 - ((u - .55) / .34) ** 2)      # the light falls through the paper on the back as well
+g.tint('#c85a86', bk * .60); g.tint('#ff8f45', bk ** 2 * .75 * (.60 + .40 * rib)); g.tint(F1, bk ** 5 * .5)
 g.w = bw(a, u)
 m.add(g)
 for L in loops:                                                          # the torn edge: a soft pale lip
@@ -177,15 +180,15 @@ for L in loops:                                                          # the t
     m.add(c)
 for k in range(NR + 1):                                                  # the hoops: pale fine rims on the paper, dark bars across the mouth
     u_ = k / NR
-    a_ = np.linspace(-pi, pi, 56, endpoint=False)
-    ins = tear(a_, np.full(56, u_)) < -.004
+    a_ = np.linspace(-pi, pi, 44, endpoint=False)
+    ins = tear(a_, np.full(44, u_)) < -.004
     if ins.sum() and k not in (3, 4):
         continue
-    q = S(a_, np.full(56, u_), -.002)
+    q = S(a_, np.full(44, u_), -.002)
     c = cord(q, q * [1, 1, 0], .0062, 1, True, None, N0, 6, 'bone')
     s_ = np.repeat(ins, 6)
     c.paint(N2); c.tint('#5a1f12', s_ * 1.0)
-    c.w = bw(np.repeat(a_, 6), np.full(56 * 6, u_), 0 if ins.any() else None)
+    c.w = bw(np.repeat(a_, 6), np.full(44 * 6, u_), 0 if ins.any() else None)
     m.add(c)
 
 # painted bands in pale ink: waves at the foot, a clean double line under the cap
@@ -208,7 +211,7 @@ def ink(pts, w, col=LAC, back=False, off=.013, mat='bone', n=30):
     w = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(w)), w)
     g = sweep(q, S(a, u, 1.0, False) - S(a, u, 0, False), w, .0045, -.05, 10)
     g.paint(col).use(mat)
-    g.w = bw(np.concatenate([np.repeat((a + pi) % (2 * pi) - pi, 10), [a[0], a[-1]]]), np.concatenate([np.repeat(u, 10), [u[0], u[-1]]]))
+    g.w = bw(np.concatenate([np.repeat((a + pi) % (2 * pi) - pi, 10), [(a[0] + pi) % (2 * pi) - pi, (a[-1] + pi) % (2 * pi) - pi]]), np.concatenate([np.repeat(u, 10), [u[0], u[-1]]]))
     m.add(g)
     return q
 
@@ -237,12 +240,26 @@ ink([(-.200, UE + .128), (-.12, UE + .120), (0, UE + .066), (.11, UE + .040), (.
 ink([(-.170, UE - .030), (-.05, UE - .060), (.11, UE - .092)], [.0015, .008, .0015])
 for q in (1, -1):
     ink([(q * .140, UE - .035 * q), (q * .188, UE - .040 * q - .02), (q * .205, UE - .040 * q - .085), (q * .196, UE - .04 * q - .14)], [.008, .009, .005, .001])
-# the back carries its sign: a flame in an open ring
-b_ = np.radians(np.linspace(-62, 242, 40))
-ink([(.112 * cos(x), .60 + .112 / H * sin(x)) for x in b_[::3]], [.003, .012, .015, .012, .003], SIL, True, n=48)
-ink([(.0, .485), (.052, .545), (.030, .625), (.010, .700)], [.004, .017, .014, .001], RED, True)
-ink([(.0, .485), (-.050, .545), (-.028, .605), (-.030, .655)], [.004, .016, .011, .001], RED, True)
-ink([(.0, .500), (.004, .560), (-.002, .610)], [.004, .011, .001], F1, True, .016)
+# the back: a second face that sleeps. Light shows in the slits of its lids and leaks out along the folds of the paper
+UB = .60
+for q in (1, -1):
+    ink([(q * .030, UB + .020), (q * .085, UB - .052), (q * .150, UB - .030), (q * .200, UB + .050)], [.002, .013, .013, .002], LAC, True, .012)
+    ink([(q * .044, UB + .010), (q * .090, UB - .036), (q * .142, UB - .018), (q * .182, UB + .036)], [.001, .0085, .0085, .001], F1, True, .0175, 'glow:#ffc060')
+    ink([(q * .024, UB + .110), (q * .090, UB + .165), (q * .185, UB + .130)], [.002, .012, .001], LAC, True, .012)
+    for i in range(3):                                                   # lashes
+        x = .085 + .040 * i
+        ink([(q * x, UB - .058 + .012 * i), (q * (x + .012), UB - .110 + .016 * i)], [.0060, .001], LAC, True, .012, n=8)
+ink([(-.075, .318), (-.024, .340), (.024, .340), (.075, .318)], [.001, .010, .010, .001], RED, True, .012)
+ink([(-.050, .330), (0, .338), (.050, .330)], [.001, .0045, .001], F1, True, .0175, 'glow:#ffc060')
+ink([(0, .845), (.026, .800), (0, .735), (-.026, .800), (0, .845)], [.004, .008, .008, .008, .004], RED, True, .012)
+for k in range(2, NR):
+    x = np.linspace(-1, 1, 17); w = 1.15 - .28 * abs(k / NR - .5)
+    a_ = pi + w * x
+    q = S(a_, k / NR, .0085)
+    g = sweep(q, q * [1, 1, 0], .0062 * (1 - x ** 2) ** .7 + .0008, .0035, 0, 4)
+    g.paint(F2).tint(F1, np.concatenate([np.repeat(1 - np.abs(x), 4), [0, 0]]))
+    g.w = bw(np.concatenate([np.repeat((a_ + pi) % (2 * pi) - pi, 4), [a_[0], a_[-1] - 2 * pi]]), np.full(len(g.v), k / NR))
+    m.add(g.use('glow:#ff9a3c'))
 
 # ---------------------------------------------------------------- the light inside
 for nm, u0, u1 in (('lightL', .03, UM + .02), ('lightU', UM - .02, .97)):
@@ -375,8 +392,8 @@ for i in range(12):                                                      # torn 
 VEIL = [(0, N0), (.35, N1), (.68, N2), (.90, N3), (1, PALE)]
 for q in (1, -1):                                                        # the shroud: long veils from the brim down its back, open in the middle
     n_ = 'L' if q > 0 else 'R'
-    for k, (dx, L_, w_, dy) in enumerate(((.035, 1.0, .215, -.010), (.105, .74, .150, -.055), (-.022, .84, .110, .020))):
-        Q = spline(np.array([(.105 + dx * .6, .115 + dy, -.022), (.165 + dx * .9, .185 + dy, -.050), (.215 + dx * 1.2, .235 + dy, -.26), (.215 + dx * 1.5, .285 + dy, -.56), (.255 + dx * 1.8, .420 + dy, -.84), (.340 + dx * 2.1, .640 + dy, -1.06)]) * [q, 1, 1], 5)
+    for k, (dx, L_, w_, dy) in enumerate(((.035, 1.0, .185, -.010), (.105, .74, .135, -.055), (-.022, .84, .100, .015))):
+        Q = spline(np.array([(.160 + dx * .2, .010 + dy, -.022), (.235 + dx * .4, .025 + dy, -.050), (.305 + dx * .6, .035 + dy, -.26), (.325 + dx * .8, .080 + dy, -.56), (.365 + dx * 1.0, .220 + dy, -.84), (.430 + dx * 1.2, .440 + dy, -1.06)]) * [q, 1, 1], 5)
         d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]) / 1.0
         x = np.linspace(0, d[-1] * L_, 26)
         Q = np.stack([np.interp(x, d, Q[:, c]) for c in range(3)], 1) + [0, 0, z1]
@@ -409,7 +426,7 @@ for i in range(4):                                                      # all al
 
 
 # ---------------------------------------------------------------- the living body: a few numbers for every frame place all its bones
-BASE = dict(x=0, y=0, z=0, lean=-5, yaw=0, roll=0, bend=15, sway=0, fold=0, open=5, wide=1.0, light=1.0, eye=1.0, fire=1.0, spin=0.0, orbit=1.0, lift=0.0, small=1.0, capz=0.0)
+BASE = dict(x=0, y=0, z=0, lean=-5, yaw=0, roll=0, bend=15, sway=0, fold=0, open=5, wide=1.0, light=1.0, eye=1.0, fire=1.0, spin=0.0, orbit=1.0, lift=0.0, small=1.0, grow=1.0)
 V = lambda *x: Vector([float(v) for v in x])
 
 
@@ -445,7 +462,7 @@ def body(tr, L, loop=False):
         if loop:
             p['z'] += .022 * math.sin(w); p['sway'] += 3.0 * math.sin(w + 1); p['roll'] += 1.5 * math.sin(w + .4); p['bend'] += 2.5 * math.sin(w + 2.2)
         p['fire'] *= 1 + .06 * math.sin(f * 2 * pi * 5 / 90) + .05 * math.sin(f * 2 * pi * 8 / 90 + 1)
-        a._set('core', quat((p['lean'], p['roll'], p['yaw'])), V(p['x'], p['y'], p['z']))
+        a._set('core', quat((p['lean'], p['roll'], p['yaw'])), V(p['x'], p['y'], p['z']), (p['grow'],) * 3)
         C = a.d('core').copy(); Cq = C.to_quaternion()
         sc = (p['wide'] * (1 + .10 * p['fold']), 1 - .88 * p['fold'], p['wide'] * (1 + .10 * p['fold']))
 
@@ -557,22 +574,53 @@ for i in range(10):
     m.add(sweep(END + np.stack([.03 * sin(x * 4), 0 * x, -.10 + .20 * x], 1), A(0, 1, 0), .036 * sin(pi * (x * .9 + .1) ** .7) + .002, .018 * sin(pi * (x * .9 + .1) ** .7) + .002, 0, 8).paint(F1 if i % 2 else F2).use('glow:#ffb040'), n)
 fxb('fx_breath', MO, AX)                                                 # a ring of heat at the mouth
 m.add(disc_ring(.40, .10, 48, F0, F2, .95, 0).aim(MO + AX * .12, AX, UP), 'fx_breath'); MOUTHFX.append('fx_breath')
-SMK = []
-for i in range(4):                                                       # smoke when the light is out: dark ribbons that close over it
-    n = fxb(f'fx_smoke{i}', (0, 0, .62)); SMK.append(n)
-    for k in range(4):
-        t = np.linspace(0, 1, 26)
-        v = rn.uniform(0, 1, 4)
-        b = 2 * pi * ((.42 + .30 * v[0]) * t + k / 4 + i / 16 + .06 * v[1])
-        ph = pi * (.16 + .20 * v[2] + (.46 + .16 * v[3]) * t)
-        rr = (.66 + .05 * i) * sin(ph) ** .8 + .03
-        q = np.stack([rr * cos(b), rr * sin(b), .64 - .60 * cos(ph) + .05 * sin(t * 7 + 5 * v[1])], 1)
-        nr = np.stack([cos(b), sin(b), -.5 * cos(ph)], 1)
-        g = sweep(q, nr, (.055 + .050 * v[3]) * sin(pi * t ** .75) ** 1.4 * (1 + .18 * sin(t * 17 + 9 * v[0])) + .002, .012 * sin(pi * t) + .002, .1, 8)
-        g.col = np.concatenate([ramp([(0, N3), (.22, N2), (.55, N0), (.80, N1), (1, N3)], g.t), (.95 * smoothstep(np.minimum(g.t, 1 - g.t), 0, .22))[:, None]], 1)
-        m.add(g.use('fx'), n)
-fxb('fx_ward', (0, 0, .035)); fxb('fx_ward2', (0, 0, .035))
-m.add(disc_ring(1.05, .13, 72, N3, N2, .95, 0).move(0, 0, .035), 'fx_ward')
+# the defence: the whole lantern lights up, its face burns on the paper, two calm rings of light stand before it
+n = m.bone('fx_glow', (0, 0, Z0), (0, 0, Z0 + .3), 'core')
+P, T, _l = grid_cut(48, NR * 4 + 1, lambda a, u: tear(a, u) - .004)
+g = Geo(S(P[:, 0], P[:, 1], .006), T, mat='fx', sharp=180)
+if (g.normals() * (g.v - [0, 0, Z0 + H / 2]) * [1, 1, 0]).sum() < 0:
+    g.f = [q[::-1] for q in g.f]
+rb = np.abs(sin(pi * NR * P[:, 1]))
+hot = np.clip(1 - np.abs(P[:, 1] - .48) * 1.5, 0, 1) * (.45 + .55 * rb)
+g.col = np.concatenate([ramp([(0, '#c22a10'), (.45, F2), (1, F1)], hot), (.50 + .32 * hot)[:, None]], 1)
+m.add(g, n)
+n = m.bone('fx_face', (0, 0, Z0), (0, 0, Z0 + .3), 'core')
+
+
+def burn(pts, w, c0=F0, c1=F1, off=.022, n_=26, al=1.0):
+    """A line of fire on the front of the paper through (x, u) points."""
+    Q = spline(np.array(pts, float), 8)
+    t = np.linspace(0, len(Q) - 1, n_)
+    x, u = np.interp(t, np.arange(len(Q)), Q[:, 0]), np.interp(t, np.arange(len(Q)), Q[:, 1])
+    a = x / Rs(np.clip(u, 0, 1))
+    q = S(a, np.clip(u, 0, 1), off, False) + UP * (np.maximum(u - 1, 0) * H)[:, None]
+    g = sweep(q, S(a, .5, 1.0, False) - S(a, .5, 0, False), np.interp(np.linspace(0, 1, n_), np.linspace(0, 1, len(w)), w), .004, 0, 6)
+    g.col = np.concatenate([ramp([(0, c1), (.5, c0), (1, c1)], g.t), np.full(len(g.v), al)[:, None]], 1)
+    m.add(g.use('fx'), n)
+
+
+burn([(-.185, UE + .062), (-.07, UE + .050), (.05, UE - .008), (.185, UE - .040)], [.003, .017, .017, .003])              # the eye, open and white-hot
+burn([(-.180, UE + .052), (-.05, UE - .012), (.07, UE - .058), (.185, UE - .044)], [.003, .013, .013, .003])
+burn([(-.215, UE + .175), (-.11, UE + .150), (.02, UE + .080), (.20, UE + .085)], [.002, .022, .020, .002], F1, F2)
+for q in (1, -1):                                                        # flames stream up from the corners of eye and mouth
+    burn([(q * .200, UE - .03 * q), (q * .235, UE + .04), (q * .215, UE + .14), (q * .245, UE + .24)], [.012, .015, .009, .001], F1, F2)
+    burn([(q * .235, .40), (q * .275, .47), (q * .262, .56), (q * .300, .66)], [.014, .018, .011, .001], F1, F2)
+for L in loops:                                                          # and the torn mouth is rimmed with fire
+    if len(L) < 12 or np.ptp(P0_[L, 1]) < .02:
+        continue
+    q = S(P0_[L, 0], P0_[L, 1], .024)[::2]
+    g = cord(q, q * [1, 1, 0], .0105, .6, True, None, F0, 6, 'fx')
+    m.add(g, n)
+for i, (R, w, y_, cc) in enumerate(((.98, .070, -.92, (F0, F2)), (.74, .045, -1.20, ('#ffffff', F1)))):
+    n = fxb(f'fx_halo{i}', A(0, y_, 1.02), FRONT)
+    m.add(disc_ring(R, w, 88, cc[0], cc[1], 1.0, .15).aim(A(0, y_, 1.02), FRONT, UP), n)
+    m.add(disc_ring(R + .075, .075, 88, cc[1], cc[1], 0, .42).aim(A(0, y_, 1.02), FRONT, UP), n)
+    for k in range(8 if i == 0 else 6):                                  # small still flames sit on the ring
+        b = 2 * pi * k / (8 if i == 0 else 6)
+        d = A(cos(b), 0, sin(b)); x = np.linspace(0, 1, 8)
+        q = A(0, y_, 1.02) + np.outer(R + .01 + (.15 if i == 0 else .10) * x, d)
+        m.add(fire(q, FRONT, .030 * sin(pi * (x * .92 + .06) ** .6) + .001, .006, [(0, F0), (.5, F1), (1, F2)], (1, .75), 6), n)
+fxb('fx_ward2', (0, 0, .035))
 m.add(disc_ring(1.05, .20, 72, F0, F2, .95, 0).move(0, 0, .035), 'fx_ward2')
 fxb('fx_flash', (0, -.05, .95))
 m.add(star(.95, 8, .16, '#ffffff', F1, .9).aim(A(0, -.42, .98), FRONT, UP), 'fx_flash')
@@ -602,16 +650,17 @@ play('attack', ATT, dict(lean={9: -14, 17: -19, 22: 10, 30: 14, 43: 11, 55: -7},
 
 DEF, GA, GB = 66, 13, 46
 K = {}
-for i, n in enumerate(SMK):
-    s_ = 1 if i % 2 == 0 else -1
-    show(K, n, (GA - 6, (.35, .35, .2), (0, 0, 0), (0, 0, 0)), (GA + 2, (1.0, 1.0, 1.0), (0, 0, 0), (0, 0, 120 * s_)), (26, .96, (0, 0, 0), (0, 0, 230 * s_)), (30, 1.10, (0, 0, 0), (0, 0, 270 * s_)), (36, 1.0, (0, 0, 0), (0, 0, 330 * s_)),
-         (GB, 1.0, (0, 0, 0), (0, 0, 430 * s_)), (GB + 7, (1.35, 1.35, .3), (0, 0, .25), (0, 0, 540 * s_)), (GB + 9, 0, (0, 0, .4), (0, 0, 570 * s_)))
-show(K, 'fx_ward', (GA - 3, .2), (GA + 4, 1.0), (26, .94), (30, 1.14), (GB, 1.0), (GB + 5, 0))
-show(K, 'fx_flash', (GB + 3, .2), (GB + 6, 1.15), (GB + 11, 0))
-show(K, 'fx_ward2', (GB + 3, .2), (GB + 8, 1.1), (GB + 12, 1.3), (GB + 14, 0))
-play('defend', DEF, dict(fold={4: -.04, 12: 1.0, GB: 1.0, GB + 6: -.07, GB + 10: .02, GB + 13: 0}, z={4: .05, 12: -.06, 27: -.06, 30: -.11, 36: -.06, GB: -.06, GB + 6: .05}, open={5: 0, GB + 2: 0, GB + 7: 26, GB + 14: 5},
-                         eye={6: .05, GB + 3: .05, GB + 7: 1.4}, light={7: 1, 11: 0, GB + 2: 0, GB + 6: 1.0}, fire={7: 1, 11: .3, GB + 3: .4, GB + 7: 1.4}, lean={5: -9, 12: 0, 27: 0, 30: 5, 36: 0, GB: 0, GB + 6: -9}, bend={5: 10, 12: 2, GB: 2},
-                         spin={0: 0, 13: 100, GB: 260, DEF: 360}, orbit={6: 1.05, 12: .45, GB: .45, GB + 7: 1.15}, small={6: 1, 11: .0, GB + 1: 0, GB + 6: 1.25, GB + 12: 1}), K, guard=(GA, GB))
+W_ = lambda w: (w, 1.0, w)
+show(K, 'fx_glow', (4, W_(.98)), (12, W_(1.185)), (16, W_(1.145)), (GB, W_(1.145)), (GB + 7, W_(1.03)), (GB + 10, W_(.97)))
+show(K, 'fx_face', (8, W_(.98)), (12, W_(1.19)), (16, W_(1.15)), (27, W_(1.15)), (31, W_(1.20)), (37, W_(1.15)), (GB, W_(1.15)), (GB + 5, W_(1.03)), (GB + 7, W_(.90)))
+for i in range(2):
+    s_ = 1 if i == 0 else -1
+    show(K, f'fx_halo{i}', (GA - 6 + 2 * i, .15, (0, .5, 0), (0, 0, 0)), (GA + 1 + 2 * i, 1.0, (0, 0, 0), (0, 14 * s_, 0)), (27, 1.0, (0, 0, 0), (0, 30 * s_, 0)), (31, 1.10, (0, .14, 0), (0, 34 * s_, 0)), (37, 1.0, (0, 0, 0), (0, 41 * s_, 0)),
+         (GB, 1.0, (0, 0, 0), (0, 52 * s_, 0)), (GB + 7, .2, (0, .6, 0), (0, 62 * s_, 0)))
+show(K, 'fx_ward2', (6, .2), (GA + 2, .92), (27, .90), (31, 1.05), (37, .92), (GB, .92), (GB + 6, 0))
+play('defend', DEF, dict(grow={4: .93, 12: 1.40, 16: 1.34, 27: 1.34, 31: 1.30, 37: 1.34, GB: 1.34, GB + 9: .97, GB + 14: 1}, wide={4: .95, 12: 1.16, 16: 1.12, GB: 1.12, GB + 9: 1}, z={4: -.03, 12: -.12, GB: -.12, GB + 9: 0},
+                         y={12: 0, 27: 0, 31: .10, 37: 0, GB: 0}, lean={4: 4, 12: 0, 27: 0, 31: -4, 37: 0, GB: 0}, bend={4: 18, 11: 0, GB: 0, GB + 9: 12}, open={4: 0, 11: 0, GB: 0}, eye={4: .5, 12: 1.5, GB: 1.5, GB + 10: 1}, fire={4: .8, 12: 1.45, 31: 1.6, GB: 1.4},
+                         spin={0: 0, 13: 50, GB: 110, DEF: 180}, orbit={12: 1.35, GB: 1.35, GB + 12: 1}, small={12: 1.15, GB: 1.15}), K, guard=(GA, GB))
 
 SUM = 62
 K = {}

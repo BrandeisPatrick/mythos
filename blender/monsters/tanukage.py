@@ -427,7 +427,7 @@ def fxbone(n):
 
 
 BOMB = [fxbone(f'fx_bomb{i}') for i in range(3)]
-PUFF = [fxbone(f'fx_puff{i}') for i in range(9)]
+PUFF = [fxbone(f'fx_puff{i}') for i in range(6)]
 for n in ('fx_smallA', 'fx_smallB', 'fx_leafA', 'fx_leafB', 'fx_leafC', 'fx_leafD', 'fx_beat', 'fx_beat2', 'fx_star', 'fx_shock', 'fx_shock2', 'fx_guard', 'fx_guard2',
           'fx_lantern', 'fx_ltail', 'fx_ltail2', 'fx_lscarf'):
     fxbone(n)
@@ -840,14 +840,75 @@ for n in BOMB:
     m.add(bead([p + (0, 0, .15), p + (.01, .02, .20), p + (.05, .03, .235)], .012, VERM, 4, 8), n)
     m.add(ball(.032, 14, 10).move(*(p + (.058, .032, .245))).paint('#ffe27a').use('glow:#ffb52a'), n)
 
-SM0, SM1 = '#b3a2ea', '#fffdf8'
-for i, n in enumerate(PUFF):
-    a = i * 2.4
-    bs = [((0, 0, 0), .30)] + [((math.cos(a + k * 2.09) * .22, math.sin(a + k * 2.09) * .22, (.06, -.06, .02)[k]), (.22, .19, .205)[k]) for k in range(3)] + [((.05 * math.cos(a), .05 * math.sin(a), .20), .20)]
-    m.add(cloud(bs, SM0, SM1, 640).move(*FXP[n]), n)
-for n in ('fx_smallA', 'fx_smallB'):
-    bs = [((0, 0, .05), .32)] + [((math.cos(k * 1.0472) * .36, math.sin(k * 1.0472) * .36, (-.04, .08)[k % 2]), (.23, .20)[k % 2]) for k in range(6)] + [((.04, 0, .32), .20)]
-    m.add(cloud(bs, SM0, SM1, 900).move(*FXP[n]), n)
+SMOKE0, SMOKE1 = '#a99ddb', '#fbf8ff'
+
+
+def smoke_sheet(n, P, nu, nv, a, loop=False):
+    """One thin see-through sheet of smoke on bone n over P(u, v), light in the middle, fading to nothing at its free edges."""
+    us, vs = np.linspace(0, 1, nu + 1)[:nu if loop else None], np.linspace(0, 1, nv + 1)
+    k = nv + 1
+    v = np.array([P(x, y) for x in us for y in vs])
+    f = [(i * k + j, (i + 1) % len(us) * k + j, (i + 1) % len(us) * k + j + 1, i * k + j + 1) for i in range(nu) for j in range(nv)]
+    g = Geo(v, f, mat='fx', sharp=180)
+    e = np.array([(1 if loop else math.sin(math.pi * x) ** 1.3) * math.sin(math.pi * y) ** 1.35 for x in us for y in vs])
+    g.col[:, :3] = mix(SMOKE0, SMOKE1, smoothstep(e, .15, .95))
+    g.col[:, 3] = a * np.clip(e, 0, 1)
+    m.add(g.move(*FXP[n]), n, fx=True)
+
+
+def smoke_ring(n, R, r, ph=0.0, a=.46):
+    """A loose ring that lies like a shallow dish and breaks up along its length, so that it never closes to a hard tyre."""
+    def P(u, v):
+        t = 2 * math.pi * u
+        w = r * (1 + .30 * math.sin(3 * t + ph))
+        x = R * (1 + .08 * math.sin(2 * t + ph)) + w * (2 * v - 1)
+        return V(math.cos(t) * x, math.sin(t) * x, w * .55 * (2 * v - 1) ** 2 + .07 * math.sin(3 * t + ph))
+    smoke_sheet(n, P, 36, 6, a, True)
+    g = m.parts[-1]
+    t = np.arctan2(*(g.v - FXP[n])[:, [1, 0]].T)
+    g.col[:, 3] *= .55 + .45 * np.sin(2 * t + ph)
+
+
+def smoke_curl(n, R, H, turn=0.0, ph=0.0, a=.80, z=0.0, w=.21):
+    """A ribbon of smoke that winds outward and upward like a brush stroke, leaning away from the middle."""
+    def P(u, v):
+        t = math.radians(turn + 235 * u)
+        x = R * (.50 + .85 * u ** .8) + w * (.75 + .5 * math.sin(math.pi * u)) * (2 * v - 1) * .88
+        q = w * (.75 + .5 * math.sin(math.pi * u)) * (2 * v - 1) * .42
+        return V(math.cos(t) * x, math.sin(t) * x, z + H * (u - .5) + q + .05 * math.sin(7 * u + ph))
+    smoke_sheet(n, P, 26, 6, a)
+
+
+# Six pieces make one puff: two rolled rings and four curls that stand round the middle.
+smoke_ring(PUFF[0], .60, .26, 0)
+smoke_ring(PUFF[1], .42, .22, 2)
+for i in range(4):
+    smoke_curl(PUFF[2 + i], .56, (.95, .75)[i % 2], 90 * i, i * 1.7, w=(.27, .22)[i % 2])
+
+
+for n, ph in (('fx_smallA', 0), ('fx_smallB', 2)):           # and a small one for the lesser bombs
+    smoke_ring(n, .50, .24, ph)
+    smoke_curl(n, .48, .62, 0, ph, z=.34)
+    smoke_curl(n, .48, .62, 180, ph + 1, z=.42)
+
+
+def puff(a0, L, at=(0, 0, 0), k=1.0, tall=1.0):
+    """The puff over L frames from a0: it opens at once, then its sheets drift apart, turn and thin out."""
+    out, at = [], np.asarray(at, float)
+    grow = lambda t: 1 - (1 - t) ** 2.6
+    for i in (0, 1):
+        z = (.20, .92)[i] * tall
+        out.append((PUFF[i], a0, a0 + L, lambda f, t, i=i, z=z: (at + V(0, 0, z + (.10, .45)[i] * t) * k, (4 * math.sin(3 * t), 0, (70, -90)[i] * t),
+                                                               k * (.45 + (1.15, .95)[i] * grow(t)) * V(1, 1, 1) * V(1, 1, float(np.interp(t, (0, .55, 1), (1.1, .8, .04)))))))
+    for i in range(4):
+        a = math.radians(90 * i + 40)
+        d = V(math.cos(a), math.sin(a), 0)
+        z = (.62, .92)[i % 2] * tall
+        out.append((PUFF[2 + i], a0, a0 + L, lambda f, t, d=d, i=i, z=z: (at + (d * (.02 + .34 * grow(t)) + V(0, 0, z + .38 * t)) * k, (0, 0, (75, -60)[i % 2] * t),
+                                                                         k * float(np.interp(t, (0, .14, .6, 1), (.55, 1.05, 1.30, 1.55))) * V(1, 1, 1) * V(1, 1, float(np.interp(t, (0, .55, 1), (1, .9, .04)))) )))
+    return out
+
+
 TINT = ((LEAFG3, LEAFG2, '#eaffb0'), (VERM3, VERM2, '#ffe0a8'), (GOLD2, '#ffe680', '#fff8d8'))
 for j, (n, k) in enumerate((('fx_leafA', 7), ('fx_leafB', 7), ('fx_leafC', 9), ('fx_leafD', 8))):
     for i in range(k):
@@ -1093,7 +1154,7 @@ def make(name, L, keys, extra=None, loop=False, fx=None, **ev):
 
 pop = lambda t, a=.25, b=.7: float(smoothstep(t, 0, a) * (1 - smoothstep(t, b, 1)))      # grow, hold, vanish
 
-shrink({**{n: .3 for n in PUFF}, 'fx_smallA': .3, 'fx_smallB': .3, 'fx_leafA': .5, 'fx_leafB': .5, 'fx_leafC': .5, 'fx_leafD': .5, 'fx_lantern': .7, 'fx_ltail': .7, **{n: .7 for n in BOMB}})
+shrink({'fx_leafA': .5, 'fx_leafB': .5, 'fx_leafC': .5, 'fx_leafD': .5, 'fx_lantern': .7, 'fx_ltail': .7, **{n: .7 for n in BOMB}})
 
 # The ready pose: one paw on the drum, the other making the ninja's sign.
 BASE = dict(
@@ -1227,13 +1288,10 @@ def attack_fx(B):
     up_ = V(0, 0, .55)
     for n, i, s in (('fx_smallA', 0, 1.25), ('fx_smallB', 1, 1.25)):
         b = FLY[i][1]
-        out.append((n, b, b + 17, lambda f, t, i=i, b=b, s=s: (LAND[i] + V(0, 0, .30 + .5 * t), (0, 0, 60 * t), s * RAMP(f - b, (0, .55), (2, 1.02), (4, 1.1), (9, 1.0), (17, .02)))))
+        out.append((n, b, b + 17, lambda f, t, i=i, b=b, s=s: (LAND[i] + V(0, 0, .15 + .45 * t), (0, 0, 80 * t), s * RAMP(f - b, (0, .5), (2, .95), (6, 1.15), (17, 1.35)) * V(1, 1, RAMP(f - b, (0, 1), (8, .9), (17, .03))))))
         out.append((('fx_leafA', 'fx_leafB')[i], b, b + 20, lambda f, t, i=i: (LAND[i] + V(0, 0, .5 + .55 * t), (8 * math.sin(6 * t), 0, (150 if i else -150) * t ** .7), RAMP(t, (0, .25), (.2, .95), (.7, 1.2), (.85, 1.0), (1, .02)))))
     C_ = LAND[2]
-    for i, n in enumerate(PUFF[:8]):
-        a = 2 * math.pi * i / 7 + .3
-        d = V(math.cos(a), math.sin(a), 0) if i < 7 else V(0, 0, 0)
-        out.append((n, HIT, HIT + 20, lambda f, t, d=d, i=i: (C_ + V(0, 0, .45 + (.95 if i == 7 else .25 * (i % 2))) + d * (.25 + .75 * (1 - (1 - t) ** 3)) + V(0, 0, .45 * t), (0, 0, 70 * t), RAMP(f - HIT - (i % 3), (-3, .5), (0, .7), (2, 1.30), (5, 1.38), (10, 1.15), (17, .02)))))
+    out += puff(HIT, 21, C_, 1.45)
     out.append(('fx_leafC', HIT, HIT + 26, lambda f, t: (C_ + V(0, 0, .65 + .9 * t), (6 * math.sin(7 * t), 0, 210 * t ** .7), RAMP(t, (0, .4), (.15, 1.35), (.6, 1.8), (.82, 1.5), (1, .02)))))
     out.append(('fx_leafD', HIT, HIT + 24, lambda f, t: (C_ + V(0, 0, 1.0 + .7 * t), (0, 8 * math.sin(6 * t), -190 * t ** .7), RAMP(t, (0, .3), (.18, 1.0), (.6, 1.35), (.82, 1.15), (1, .02)))))
     out.append(('fx_star', HIT, HIT + 4, lambda f, t: (C_ + V(0, .6, .75), (58 - 90, 0, 0), (1.2, 2.0, 1.7, 1.0, .4)[f - HIT])))
@@ -1251,10 +1309,11 @@ GONE, BACK_ = 11, 47
 DEF = {
     5: dict(hp=(0, .02, .300), hr=(6, 0, 0), cr=(10, 0, 0), er=(6, 0, 0), sz=(1, 1, 1), **both_sign),
     8: dict(hp=(0, .02, .320), cr=(4, 0, 0), er=(-6, 0, 0), sz=(1.04, 1.08, 1.04), ta=(-8, 0, 0), **both_sign),
-    GONE - 1: dict(sz=(.55, .5, .55), **both_sign),
+    GONE - 1: dict(sz=(1.04, 1.06, 1.04), **both_sign),
     GONE: dict(sz=(.001, .001, .001), **both_sign),
     BACK_ - 1: dict(hp=(0, .02, .320), sz=(.001, .001, .001), **both_sign),
-    BACK_ + 1: dict(sz=(.86, .75, .86), hp=(0, .02, .300), cr=(8, 0, 0), er=(0, 0, 0), **both_sign),
+    BACK_: dict(sz=(.92, .84, .92), **both_sign),
+    BACK_ + 1: dict(sz=(1, .97, 1), hp=(0, .02, .300), cr=(8, 0, 0), er=(0, 0, 0), **both_sign),
     BACK_ + 4: dict(sz=(1, 1, 1), hp=(0, .0, .355), cr=(-8, 0, 0), er=(-14, 0, 0), **up(1), **up(-1)),
     BACK_ + 8: dict(hp=(0, 0, .335), cr=(4, 0, 0), er=(-4, 0, 0), sz=(1, 1, 1)),
 }
@@ -1267,11 +1326,11 @@ def defend_fx(B):
     sq = lambda f: V(1, 1, 1) * V(RAMP(f, (9, .7), (12, 1.10), (14, .97), (16, 1), (45, 1), (46, 1.05), (48, .5)), 1, 1)
 
     def body_(f, t):
-        x = RAMP(f, (11, .3), (14, 1.07), (16, .98), (18, 1), (44, 1), (46, 1.06), (47, .5))
-        z = RAMP(f, (11, .1), (14, 1.10), (16, .95), (18, 1.0), (44, 1), (46, .9), (47, .3))
+        x = RAMP(f, (10, .85), (13, 1.07), (16, .98), (18, 1), (44, 1), (46, 1.04))
+        z = RAMP(f, (10, .70), (13, 1.10), (16, .95), (18, 1.0), (44, 1), (46, .94))
         # The bone lies along -Y, so its own axes are x, y (along) and z.
         return V(0, .03 * (rock(f) != 0), 0), (-rock(f), 0, 0), V(x, x, z)
-    out.append(('fx_lantern', 11, BACK_, body_))
+    out.append(('fx_lantern', 11, BACK_ - 1, body_))
 
     def tail_(f, t):
         x = RAMP(f, (10, .05), (15, .05), (18, 1.08), (20, 1), (44, 1), (47, .05))
@@ -1279,11 +1338,7 @@ def defend_fx(B):
         return V(.10, .28, .16) + V(0, .02 * abs(rock(f)) * .1, 0), (0, 0, wag), x * .92
     out.append(('fx_ltail', 10, BACK_, tail_))
     for a0, k in ((7, 1.0), (BACK_ - 3, .92)):
-        for i, n in enumerate(PUFF):
-            a = 2 * math.pi * i / 6 + .5
-            d = V(math.cos(a), math.sin(a), 0) if i < 6 else V((0, .25, -.22)[i - 6], (-.25, .12, .12)[i - 6], 0)
-            z = (.28, .50)[i % 2] if i < 6 else (.95, 1.15, 1.10)[i - 6]
-            out.append((n, a0, a0 + 13, lambda f, t, d=d, i=i, z=z, a0=a0, k=k: (d * (.18 + .62 * (1 - (1 - t) ** 2.5)) + V(0, 0, z + .25 * t), (0, 0, 60 * t + a0), k * RAMP(f - a0 - .5 * (i % 2), (-1, .3), (0, .45), (2, 1.12), (5, 1.20), (8, .95), (12.4, .02)))))
+        out += puff(a0, 14, (0, 0, 0), k)
         out.append((('fx_leafA', 'fx_leafB')[a0 > 20], a0 + 1, a0 + 17, lambda f, t, a0=a0: (V(0, 0, .75 + .3 * t), (0, 0, (170 if a0 < 20 else -170) * t ** .7), RAMP(t, (0, .3), (.25, 1.05), (.7, 1.25), (1, .02)))))
     size = lambda f, a, b: float(smoothstep(f, a, a + 5) * (1 - smoothstep(f, b, b + 5)))
     out.append(('fx_guard', 14, 46, lambda f, t: ((0, 0, .03), (0, 0, f * 3.2), size(f, 13, 41) * (1 + .12 * math.exp(-((f - KNOCK) / 2.5) ** 2)))))

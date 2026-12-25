@@ -14,11 +14,11 @@
   "lore": "It hung before the inn for a hundred years and was never once blown out. The night the last guest left, it unhooked itself and went to look for him.",
   "model": "chochinra.glb",
   "art": "chochinra_art.png",
-  "tris": 119211,
-  "bones": 117,
+  "tris": 118637,
+  "bones": 116,
   "size": [
     1.12,
-    1.38,
+    1.21,
     1.66
   ],
   "min": [
@@ -28,7 +28,7 @@
   ],
   "max": [
     0.55,
-    0.76,
+    0.6,
     1.65
   ],
   "clips": {
