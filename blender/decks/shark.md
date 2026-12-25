@@ -1,24 +1,38 @@
 # Shark (the Fish deck)
 
-**One idea:** every monster is one species of shark, swimming in the air above the table. No armour, no gear, no lamps: the animal itself is the design.
+**One idea:** every monster is one species of shark, swimming in the air above the table, and each carries a piece of the sea on its back. The species is always true; one invention from the common
+element of the deck, the sunken fleet and the tide, makes it a legend.
 
-**Building rule.** One smooth hull from snout to tail with a real mouth cut into it, then only fins, eyes and teeth (`shark.py`). Take the three most telling features of the species and
-exaggerate them. Everything else is painted. Under 45,000 triangles, a boss too. The body bends from the skull to the tail in one travelling wave, `m.swim`; all clips start and end in the same curve.
+**Building rule.** One smooth hull from snout to tail with a real mouth cut into it, a full lower jaw, then only fins, eyes and teeth (`shark.py`). Take the three most telling features of the species and
+exaggerate them. The invention is painted, or it is one great shape. Eighteen to forty loose pieces, the boss sixty: rows of teeth, the saw and the frill are one part each.
 
-**Three colours.** Ocean blue `#1f63c4` (ridge `#123f8c`, flank `#5da2ea`), milk belly `#eef5f6`, coral `#ff6a3a` as the only accent: gill slits, rim of the iris, tips of the fins, one drop in the sign.
-Dark above and light below, as in the real animal, with one clean wavy water line between them.
+**Stance.** Breast to the rival, nose up by 30 degrees (the wobbegong 18), the tail back to the level in an S, so that the table's camera sees face, teeth and gills (`style['rear']`). They lie down for the strike.
+The body bends from the skull to the tail in one travelling wave, `m.swim`; all clips start and end in the same curve.
 
-**Three materials.** Wet skin (`bone`, which the game lacquers), the matt inside of the mouth (`skin`), eyes like glass (`gem`). Teeth are painted ivory, water is `fx`.
+**Three colours.** Ocean blue `#1f63c4`, moved a little for each species with `palette()`; milk belly `#eef5f6`; coral `#ff6a3a` as the accent: gill slits, iris, tips of the fins, one drop in the sign.
+Old gold `#e8b04a` belongs to the sunken fleet (saw, anchor, healed scars). Dark above and light below, as in the real animal, with one clean wavy water line between them.
 
-**Sign of the family.** A ring of tide, open in front, with a wave that curls towards a coral drop: painted in white on the back before the great fin, where the player's camera looks.
-Every member also has five gill slits lined with coral. The rose of the goblin shark is the one exception in colour, because its blood shows through its skin.
+**Three materials.** Matt shark skin with painted strokes, mottling along the water line and a soft net of water light (`skin`), eyes like glass (`gem`), ivory teeth (`bone`). Water is `fx`.
+
+**Sign of the family.** A ring of tide, open in front, with a wave that curls towards a coral drop: painted on the back before the great fin, where the player's camera looks.
+Every member also has five gill slits lined with coral; those of the two bosses burn, and so does the drop in their sign.
 
 **Eyes.** A dark ball with a coral iris and an upright slit, a heavy lid that falls towards the snout, one small light. Only the two patient ones (whale shark, wobbegong) have round pupils.
 
-**Small, medium, boss.** Small: one trick, slender or flat. Medium: full muscle, big fins, one organ of the species as the weapon. Boss: twice the bulk, a pattern over the whole body, larger water,
-and one light: the coral drop in its sign glows (`drop`). Eighteen to thirty loose pieces each: rows of teeth, the saw and the frill are one part each.
+**Small, medium, boss.** Small: one trick, slender or flat. Medium: full muscle, big fins, one organ of the species as the weapon. Boss: twice the bulk, a pattern over the whole body, light, larger water.
 
 **Water.** Soft crescents, rings on the table, a few round drops, a clear wall when it defends. Every shark enters by climbing out of a ring of water.
+
+| Slug | On its back, and its invention |
+| --- | --- |
+| `serrath` | kelp in three broad saddles, turquoise; its saw is the brass blade of a cutter |
+| `shagrune` | a coral reef in flower, five colours, heads of very different size |
+| `gobrilith` | the deep sea with a few lights of its own; its snout is the lantern |
+| `malleor` | sunlight on sand; its head is a ship's anchor with gilded flukes, shank and stock, the sign is the ring |
+| `threscia` | a current that winds around it and runs out into the tail, a scythe of water with a crest of foam |
+| `carcharion` | breaking surf that runs up the flank; three harpoon scars healed with gold |
+| `rhincora` | the night sky, with constellations over the true pattern of bars and spots |
+| `megalorn` | the ribs of a galleon grown in with coral, a torn fin, barnacles and tooth scars on the brow, pale pilot fish |
 
 | Slug | Species, telling features | Level, ATK / DEF | Job in play | Meant to replace |
 | --- | --- | --- | --- | --- |

@@ -13,7 +13,7 @@
   "range": "melee",
   "model": "quartermane.glb",
   "art": "quartermane_art.png",
-  "tris": 35786,
+  "tris": 34602,
   "bones": 58,
   "size": [
     3.56,

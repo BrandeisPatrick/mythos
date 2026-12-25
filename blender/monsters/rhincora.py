@@ -4,6 +4,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
 
+palette('#1c56b6', '#112f78', '#66a6ea')
+
 RIDGE = (.30, .58, .82)
 
 
@@ -16,11 +18,11 @@ def ridges(P, v, y):
 
 
 hull = Hull([(-2.62, 1.98, .82, .28, .23, 3.0), (-2.25, 1.97, .94, .38, .36, 2.7), (-1.7, 1.95, .97, .50, .50, 2.4), (-1.0, 1.93, .95, .64, .66, 2.2), (-.2, 1.93, .86, .70, .70, 2.1),
-             (.7, 1.96, .64, .60, .53, 2), (1.5, 2.01, .38, .40, .31, 2), (2.1, 2.06, .21, .21, .17, 2), (2.7, 2.10, .15, .10, .09, 2)], nose=.34, warp=ridges)
-m = Shark('rhincora', 'Rhincora, Bearer of Small Stars', hull, [-1.16, -.55, .05, .65, 1.2, 1.7, 2.2, 2.7], jaw=dict(y0=-2.57, y1=-2.06, w=.80, p=2.9, fade=.7),
+             (.7, 1.96, .64, .60, .53, 2), (1.5, 2.01, .38, .40, .31, 2), (2.1, 2.06, .21, .21, .17, 2), (2.7, 2.10, .15, .10, .09, 2)], nose=.30, warp=ridges)
+m = Shark('rhincora', 'Rhincora, Bearer of Small Stars', hull, [-1.16, -.55, .05, .65, 1.2, 1.7, 2.2, 2.7], jaw=dict(y0=-2.47, y1=-1.96, w=.82, p=2.9, fade=.7),
           type='Whale Shark', level=7, atk=2500, defense=2400, accent='#ff6a3a', range='ranged',
           lore='No two of them wear the same sky. Old pilots learned the stars of one by heart, and when the clouds came in they followed the fish.')
-m.style = dict(yaw=3, tail=8, curve=14, droop=-1.2, lag=.52, gape=9, fins=dict(pec1=1.1, pec2=1.6))
+m.style = dict(yaw=3, tail=8, curve=14, droop=-1.2, lag=.52, gape=14, fins=dict(pec1=1.1, pec2=1.6))
 
 rs = np.random.RandomState(11)
 # the places of the great stars, by hand: (x, y, size); lines join some of them to pictures
@@ -73,14 +75,15 @@ def sky(t, back):
         t.light(.32, k * back, '#bfe2ff')
 
 
-skin = coat(line=lambda y: -.16 + .04 * np.sin(y * 3), wobble=.07, every=.34, top='#164c9e', pattern=sky, gill=dict(y=-1.20, step=.125, low=-.42, high=.34, width=.034), mark=dict(at=(0, -.98), size=.66),
-            eyes=(.985, -2.06, 2.01, .062))
-m.body(skin, fine=.055, coarse=.11, cols=88, up=.24, down=.16, inset=.045, throat=1.0)
+skin = coat(line=lambda y: -.16 + .04 * np.sin(y * 3), wobble=.07, every=.34, water=0, pattern=sky, gill=dict(y=-1.20, step=.125, low=-.42, high=.34, width=.034), mark=dict(at=(0, -.98), size=.66),
+            eyes=(*hull.at(-2.06, .10)[0], .062))
+m.body(skin, fine=.055, coarse=.11, cols=88, up=.24, down=.16, inset=.045, throat=1.0, chin=.10)
 m.eye(-2.06, .10, .066, sink=.62, brow=8, slit=False, look=(0, -.4, .10), lid=60, pupil=.36)
+lamps(m, -1.20, .125, low=-.42, high=.34, r=.014)
 drop(m, -.98, .66)
 
 band = lambda t, e: t.paint('#dff1ff', np.maximum(*[t.soft(r - np.hypot((t.x - c) * .62, (t.y - s) * 1.4)) for c, s, r in ((.42, .34, .036), (.58, .60, .026))]) * (t.n[:, 2] > -.2))
-top = '#1b57b0'
+top = '#1c56b6'
 pec = m.finbones('pec', [(.74, -.62, 1.62), (1.46, -.12, 1.38), (2.08, .46, 1.22)], 'chest')
 m.fin('pec', [(.60, -.88, 1.64), (1.22, -.56, 1.47), (1.80, .02, 1.31), (2.20, .66, 1.18)], [(.58, .04, 1.64), (1.06, .16, 1.49), (1.64, .50, 1.33), (2.12, .80, 1.19)], .20,
       finish_fin(top=top, under=MILK, tip=CORAL, tip_at=.89, rays=1, pattern=band), pec, mirror=True, chord=13)

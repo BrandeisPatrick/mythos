@@ -1,4 +1,4 @@
-// What waits beside the deck and is brought by a spell: the forms of the hero.
+// What waits beside the deck and is brought by a spell: the forms of the hero, the sandwiches of the kitchen.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { guests, all } from './cast.js';
 import { Duel, buildDeck, think, reply, spellOf, RULES, STYLES, SPELLS } from './rules.js'; import { EFFECTS, effectText } from './effects.js'; import { cleanAction, ACTIONS } from './net.js';
 
@@ -66,4 +66,28 @@ const twins = (way, seeds) => { // the computer plays, and every move goes to a 
   }
   return made;
 };
-test('two devices agree on every change', () => { assert.ok(twins('Hero', 40) > 60); for (const m of [{ a: 'play', id: 3, as: 'x' }, { a: 'play', id: 3, as: -1 }]) assert.equal(cleanAction(m), null); });
+// ---- Kitchen
+const cook = (inHand, onField, kind = 'make') => { const d = duel('Kitchen'), c = spell(kind); d.me.back[4] = up('way'); d.me.hand = [c, ...inHand.map(hand)]; onField.forEach((slug, z) => { if (slug) d.me.field[z] = mon(slug); }); return { d, c }; }, can = (d, kind) => d.makes(kind).map((c) => c.slug).sort();
+test('Kitchen: thirty cards and two of its power, four ingredients, five sandwiches beside the deck', () => {
+  const l = whole('Kitchen'), main = l.filter((c) => !c.extra); assert.equal(main.length, 32); assert.equal(new Set(main.filter((c) => c.type === 'monster').map((c) => c.slug)).size, 4); assert.equal(l.length - main.length, 5);
+  for (const c of of('Kitchen').filter((x) => x.role === 'recipe')) { assert.ok(c.needs.length >= 2 && c.needs.length <= 4, c.slug); assert.ok(c.needs.every((x) => main.some((y) => y.slug === x)), c.slug); }
+});
+test('the ingredients come from the field and the hand and go to the graveyard; the sandwich stands where the first of them lay', () => {
+  const { d, c } = cook(['emmentail', 'loafric'], [null, null, null, 'tomatoad']), n = count(d); assert.deepEqual(can(d), ['mantamelt', 'sandwyrm']); refused(d, { a: 'play', id: c.id, as: id(d, 'clubossus') }); refused(d, { a: 'play', id: c.id });
+  const ev = d.do({ a: 'play', id: c.id, as: id(d, 'sandwyrm') }); assert.deepEqual(kinds(ev), ['spell', 'drop', 'drop', 'destroy', 'summon']); assert.equal(d.me.field[3].slug, 'sandwyrm'); assert.equal(d.me.hand.length, 0); assert.equal(d.me.grave.length, 4); assert.ok(d.canAttack(3)); assert.equal(count(d), n);
+});
+test('each ingredient counts once, the ones on the table go first, and all from the hand need a free place', () => {
+  let { d } = cook(['loafric', 'loafric'], []); assert.deepEqual(can(d), []); ({ d } = cook(['loafric', 'emmentail'], ['loafric'])); const c = d.me.extra.find((x) => x.slug === 'mantamelt'); assert.deepEqual(d.parts(c)[0], { z: 0 }); assert.ok(d.parts(c)[1].id);
+  ({ d } = cook(['loafric', 'emmentail'], ['tomatoad', 'tomatoad', 'tomatoad', 'tomatoad', 'tomatoad'])); assert.deepEqual(can(d), ['sandwyrm'], 'only what takes one from the table');
+});
+test('Order Up: one ingredient may be missing, not two', () => {
+  const { d, c } = cook(['loafric'], ['tomatoad'], 'sign'); assert.deepEqual(can(d), []); assert.deepEqual(can(d, 'sign'), ['bunkertoise', 'mantamelt', 'sandwyrm', 'subodile']); refused(d, { a: 'play', id: c.id, as: id(d, 'clubossus') }); d.foe.field[0] = mon('low'); d.do({ a: 'play', id: c.id, as: id(d, 'subodile') }); assert.equal(d.me.field[0].slug, 'subodile'); assert.equal(d.foe.field[0], null);
+});
+test('once a turn a card goes for the ingredient that is missing', () => {
+  const { d, c } = cook(['loafric', 'loafric'], []), as = id(d, 'mantamelt'), n = count(d), need = d.me.hand[1]; assert.deepEqual(d.spare(d.me.extra.find((y) => y.id === as)).map((y) => y.id), [c.id, d.me.hand[2].id]); refused(d, { a: 'trade', id: need.id, as }); refused(d, { a: 'trade', id: 1, as }); refused(d, { a: 'trade', id: c.id });
+  const ev = d.do({ a: 'trade', id: d.me.hand[2].id, as }); assert.deepEqual(kinds(ev), ['style', 'drop', 'draw']); assert.equal(ev[2].card.slug, 'emmentail'); assert.deepEqual(can(d), ['mantamelt']); assert.equal(count(d), n); refused(d, { a: 'trade', id: c.id, as: id(d, 'clubossus') }); d.finish(); d.finish(); assert.ok(d.spare(d.me.extra.find((y) => y.slug === 'clubossus')).length); d.me.back[4] = null; assert.equal(d.spare(d.me.extra.find((y) => y.slug === 'clubossus')).length, 0, 'only with the spell on the table');
+});
+test('the cook swaps what it has twice, and serves', () => {
+  const { d } = cook(['loafric', 'loafric'], []); d.minds = [reply, reply]; d.me.summoned = true; for (let i = 0; i < 6 && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } assert.ok(d.side[0].field.some((m) => m && d.info(m).role === 'recipe'));
+});
+test('two devices agree on every change', () => { assert.ok(twins('Hero', 40) > 60); assert.ok(twins('Kitchen', 40) > 60); for (const m of [{ a: 'play', id: 3, as: 'x' }, { a: 'play', id: 3, as: -1 }, { a: 'trade', id: 3, as: 1e5 }]) assert.equal(cleanAction(m), null); });

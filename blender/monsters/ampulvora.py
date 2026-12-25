@@ -86,7 +86,7 @@ m.along(g.brush(hide))
 rim = heart(np.array([1.5 * PI]))[0]
 R = S * 4
 HF = TIP @ turn(-13)
-m.put_head(rim + TIP @ np.array((0, .16, R * .78)), HF, 'body', K, horns=1.0, jaw=(0, .10, -.30))
+m.put_head(rim + TIP @ np.array((0, .01, R * .78)), HF, 'body', K, crest='back', jaw=(0, .22, -.30))
 
 for sx, e in ((1, '.L'), (-1, '.R')):                           # two broad fins at the shoulders, a blade where the tail turns
     q = C + TIP @ np.array((sx * S * 5.0, -.35, .02))

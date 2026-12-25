@@ -1,13 +1,13 @@
-"""Driftara, Queen of the Hairpin: a drift coupe. A low wedge with lamps that stand up out of the bonnet like the eyes of a mantis, black below and lime above,
-bolted fenders and a high wing. It never looks where it drives: it swings round the target and strikes with its tail.
+"""Driftara, Queen of the Hairpin: a drift glider. A low wedge between two great lift rings that lean into every bend, with lamps that stand up out of the
+bonnet like the eyes of a mantis and a high wing. It never looks where it drives: it swings round the target and strikes with its tail.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('driftara', 'Driftara, Queen of the Hairpin', yf=-1.24, yr=1.16, track=(.88, .88), R=(.42, .43), wide=(.30, .36), pitch=5, rise=.05, number='5',
-        head=-.95, hip=((.52, -.70, .50), (.50, .62, .50)), knee=(.17, .15), attribute='DARK', level=5, atk=2200, defense=1800, reach=3.4,
+c = Car('driftara', 'Driftara, Queen of the Hairpin', yf=-1.24, yr=.52, track=(1.0, 1.42), R=(.30, .80), wide=(.2, .3), pitch=17, rise=.40, fly=True, info_h=(.4, .62), number='5',
+        head=-.95, hip=((.52, -.70, .50), (.70, .40, .60)), knee=(.1, .1), attribute='DARK', level=5, atk=2200, defense=1800, reach=3.4,
         lore='No road has ever led her straight to anyone, and no one she circled has seen the end of the bend. '
              'What you see coming is her side; what you feel is her tail.')
 ww = cv((-2.10, .72), (-1.85, .84), (-1.24, 1.05), (-.62, .88), (.4, .88), (1.16, 1.08), (1.70, .94), (1.92, .88))
@@ -75,7 +75,7 @@ def livery(t):
     roundel(t, side, (-.10, .62), .185, c.number)
     white(t, side.text('ZUNDRA', (.40, .40), .085, .06))
     # bolted fenders: a seam and a few bolts, painted
-    for y0, R0 in ((c.yf, c.R[0]), (c.yr, c.R[1])):
+    for y0, R0 in ((-1.24, .42), (1.16, .43)):
         d = np.hypot(t.y - y0, t.z - R0)
         s = t.band(d, R0 + .17, .013) * flank * t.soft(t.z - R0 + .1)
         panel(t, s)
@@ -87,7 +87,7 @@ def livery(t):
         vents(t, View(t, t.x * q, t.y + .78, hood.seen), (.30, 0), 3, .24, .026, .060)
     panel(t, side.ink([[(-.50, .82), (-.52, .30)], [(.46, .85), (.40, .55), (.32, .30)]], .012))
     chequers(t, deck, .0, .075, 2, smoothstep(t.n[:, 2], .4, .7) * t.soft(.86 - a))
-    white(t, view(t, 'back').text('REDLINE', (0, .60), .12, .10))
+    white(t, view(t, 'back').text(TEAM, (0, .60), .12, .10))
     c.socket(t)
 
 
@@ -129,7 +129,7 @@ c.tub(.80, -.70, .62, .24, .70, ['hips', 'chest'])
 def wing(t):
     lacquer(t, .8, 1.6)
     V = view(t, 'deck', 1.80)
-    black(t, V.text('REDLINE', (0, .0), .15, .13)); black(t, t.soft(t.y - 1.93))
+    black(t, V.text(TEAM, (0, .0), .15, .13)); black(t, t.soft(t.y - 1.93))
     black(t, smoothstep(np.abs(t.n[:, 0]), .6, .8))
 
 
@@ -138,8 +138,8 @@ for q in (1, -1):
     w = w + block((.035, .44, .26), bevel=.014).move(q * .89, 1.78, 1.44) + block((.04, .16, .54), bevel=.015, shear=(0, .12)).move(q * .46, 1.62, 1.19)
 c.put(w.use('bone'), 'hips', paint=wing)
 c.lamp(B, [(.42, .76), (.80, .76), (.80, .87), (.42, .87)], bars=3)
-c.pipe([(-.48, 1.3, .32), (-.50, 1.7, .32), (-.52, 1.98, .38)], [.07, .085, .10], mirror=False)
-c.wheels('GUMMOR', ('slick', 'slick'), leg=.062, spokes=6)
+c.rings(arm=.13, blades=9, H=(.2, .26), which=(1,), tilt=((0, 0, 0), (0, -30, 0)))
+JET = [c.plasma('a', (.50, 1.86, .62), (0, 1, 0), .7, .12), c.plasma('b', (-.50, 1.86, .62), (0, 1, 0), .7, .12)]
 c.effects(-3.7, R=.36, back=4, dust=5, arc=1.7)
 # her smoke: a trail along the bend round the target
 TR = c.smoke('trail', [(1.2 * math.cos(a) + .2, -1.5 + 1.7 * math.sin(a), .30) for a in np.radians(np.linspace(60, -80, 7))], .36, 60)
@@ -165,4 +165,4 @@ c.burn(K, 10, None, 20, 1.3, 1.1, .3)
 c.drive('summon', 62, {0: dict(y=3.3, x=-1.1, yaw=62, r=-8, steer=-34, lid=1, h=-.05), 14: dict(y=1.0, x=-.55, yaw=70, r=-10, steer=-36, lid=1), 26: dict(y=-.05, x=0, yaw=20, r=-5, steer=-14, lid=1, h=-.06), 31: dict(yaw=-4, r=4, steer=0, h=-.05, lid=1), 36: dict(yaw=0, r=0, lid=0, p=6, h=.03, hp=5, jaw=.5), 43: dict(p=8, hp=9, jaw=1, ff=.4, h=.04, hy=8, steer=14), 53: dict(p=-1, hp=-1, jaw=.1, ff=0, h=-.02, hy=0, steer=0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=42, yaw=34, pitch=19, zoom=1.2), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='summon', frame=42, yaw=20, pitch=24, zoom=1.26), ao_tint='#1c2a20')
