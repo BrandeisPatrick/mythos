@@ -10,26 +10,26 @@
   "defense": 1200,
   "accent": "#8fdcff",
   "range": "melee",
-  "reach": 3.4,
+  "reach": 3.5,
   "lore": "He flies out every morning to see what the world has done, and is back by breakfast with all of it. What he does not say is worth more than what he does. He has never been asked twice.",
   "model": "hrafnor.glb",
   "art": "hrafnor_art.png",
   "tris": 26986,
   "bones": 40,
   "size": [
-    3.27,
-    2.16,
-    1.77
+    4.06,
+    2.63,
+    2.29
   ],
   "min": [
-    -1.64,
-    -0.98,
-    -0.0
+    -2.03,
+    -1.2,
+    -0.01
   ],
   "max": [
-    1.64,
-    1.17,
-    1.76
+    2.03,
+    1.43,
+    2.28
   ],
   "clips": {
     "idle": {

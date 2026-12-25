@@ -188,4 +188,4 @@ c.play('summon', 82, c.run('key', {0: 0, 6: 0, 14: 180, 17: 180, 25: 360, 28: 36
        c.show('fx_ring', (51, .4), (62, 1.5), (70, 1.9), (75, .02)))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=57, yaw=34, pitch=12, zoom=1.12))
+    c.finish(card=dict(clip='summon', frame=57, yaw=34, pitch=12, zoom=.98))
