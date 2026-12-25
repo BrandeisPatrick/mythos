@@ -9,11 +9,11 @@
   "reach": 3.0,
   "deck": "Racer",
   "type": "Machine",
-  "accent": "#d8231f",
+  "accent": "#c6e61e",
   "range": "melee",
   "model": "kartouche.glb",
   "art": "kartouche_art.png",
-  "tris": 42916,
+  "tris": 40188,
   "bones": 52,
   "size": [
     1.91,

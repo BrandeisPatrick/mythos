@@ -27,8 +27,9 @@ def _clean_card(s, body, fx, *a, **k):
 
 forge._card = _clean_card
 
-RED, RED0, RED1 = '#d8231f', '#6e0b14', '#f4553a'
-CREAM, CREAM0 = '#f6ead0', '#c9a67c'
+LIME, LIME0, LIME1 = '#c6e61e', '#3c5a08', '#e8fb72'
+WHITE, WHITE0 = '#f3f5ec', '#a8b0a0'
+RED, RED0, RED1 = '#d8231f', '#6e0b14', '#f4553a'                      # only small: springs, wheel nuts, tail lamps
 BLACK, COAL = '#15161a', '#2b2e35'
 STEEL, STEEL0 = '#dfe3e6', '#7b8490'
 EMBER, AMBER = '#ff5a1e', '#ffb347'
@@ -165,17 +166,17 @@ def view(t, kind, y0=0.):
 
 
 # ================================================================ the livery
-def lacquer(t, z0=.2, z1=1.3, deep=RED0, main=RED, high=RED1):
+def lacquer(t, z0=.2, z1=1.3, deep=LIME0, main=LIME, high=LIME1):
     """Step one: deep and rich below, light above, a soft band of light where the shoulder turns up."""
     v = np.clip((t.z - z0) / (z1 - z0), 0, 1)
-    t.paint(t.ramp(v * .55 + np.clip(t.n[:, 2], -.3, 1) * .45, [(-.1, deep), (.22, '#a8141a'), (.5, main), (.85, '#e2302a'), (1, high)]))
-    t.shade(.75, smoothstep(t.hollow, .12, .75), '#4a0418')
-    t.light(.30, smoothstep(np.abs(t.n[:, 2] - .62), .16, .0), '#ff9a78')
+    t.paint(t.ramp(v * .55 + np.clip(t.n[:, 2], -.3, 1) * .45, [(-.1, deep), (.20, '#86a80e'), (.46, main), (.85, '#d2ee34'), (1, high)]))
+    t.shade(.75, smoothstep(t.hollow, .12, .75), '#2a5a18')
+    t.light(.34, smoothstep(np.abs(t.n[:, 2] - .62), .16, .0), '#fbffd0')
     return t
 
 
-def cream(t, m, up=.004):
-    t.paint(t.ramp(np.clip(t.n[:, 2] * .6 + .4 - t.hollow * .6, 0, 1), [(0, '#b98e66'), (.35, '#ead6b2'), (.8, CREAM), (1, '#fffaf0')]), m)
+def white(t, m, up=.004):
+    t.paint(t.ramp(np.clip(t.n[:, 2] * .6 + .4 - t.hollow * .6, 0, 1), [(0, '#8d9a86'), (.35, '#d5dbc8'), (.8, WHITE), (1, '#ffffff')]), m)
     return t.raise_(up, m) if up else t
 
 
@@ -198,7 +199,7 @@ def carbon(t, m, size=.05):
 
 def panel(t, m):
     """A gap between two panels (mask of a thin line): dark, sunk, with a fine light on its lip."""
-    t.shade(.92, m, '#2a0410')
+    t.shade(.92, m, '#10200a')
     return t.raise_(-.008, m)
 
 
@@ -209,14 +210,14 @@ def vents(t, V, at, n, w, h, step, slant=0.):
         k = V.ink([[(at[0] - w / 2 + h / 2, v), (at[0] + w / 2 - h / 2, v + slant)]], h)
         t.paint('#0b0c0f', k).raise_(-.012, k)
         e = V.ink([[(at[0] - w / 2 + h / 2, v + h * .72), (at[0] + w / 2 - h / 2, v + slant + h * .72)]], .012)
-        t.light(.4, e, '#ffb8a0')
+        t.light(.5, e, '#ffffff')
     return t
 
 
 def roundel(t, V, at, r, num, turn=False):
     """The family sign: a cream disc with a dark rim, the start number, and a chequered ring segment below it."""
     d = V.disc(at, r)
-    t.paint(CREAM, d).light(.5, V.disc((at[0], at[1] + r * .3), r * .7, r * .5) * d, '#ffffff').raise_(.005, d)
+    t.paint(WHITE, d).light(.5, V.disc((at[0], at[1] + r * .3), r * .7, r * .5) * d, '#ffffff').raise_(.005, d)
     t.paint(BLACK, V.ring(at, r * .955, r * .09))
     b = d * (V.v < at[1] - r * .60) * (V.v > at[1] - r * .86) * V.disc(at, r * .86)
     q = r * .13
@@ -230,7 +231,7 @@ def chequers(t, V, axis_v, size, rows, m=1.):
     """The chequered band: a cream ribbon with black squares and a thin dark line on both sides."""
     v = V.v - axis_v
     band = t.soft(size * rows / 2 - np.abs(v)) * V.seen * m
-    cream(t, band, .004)
+    white(t, band, .004)
     sq = ((np.floor(V.u / size) + np.floor((v + size * rows / 2) / size)) % 2) * band
     t.paint(BLACK, sq)
     return t.paint(BLACK, t.soft(.007 - np.abs(np.abs(v) - size * rows / 2 - .012)) * V.seen * m)
@@ -278,14 +279,14 @@ def tyre_paint(R, W, word, tread, band):
             lug = smoothstep(np.abs((g + .8) % 1 - .5), .24, .30) * side * smoothstep(r, R * .84, R * .87)
             t.paint('#0b0c0e', lug).raise_(-.008, lug)
         out = side * (z > 0)
-        cream(t, t.band(r, R * band, .022) * out, .003)
+        white(t, t.band(r, R * band, .022) * out, .003)
         rm = R * .79
         V = View(t, 0, r - rm, out)
         h = R * .145
         for q in (0, math.pi):
             V.u = -((a - math.pi / 2 - q + math.pi) % (2 * math.pi) - math.pi) * rm
             k = V.text(word, (0, 0), h, h * .66, .22, 0, .42)
-            cream(t, k, .004)
+            white(t, k, .004)
         t.light(.16, t.band(r, R * .93, .05, .03) * side, '#9aa4b8')
     return fn
 
@@ -293,15 +294,15 @@ def tyre_paint(R, W, word, tread, band):
 def rim_paint(R, col):
     def fn(t):
         r = np.hypot(t.x, t.z)
-        t.paint(t.ramp(r / R, [(0, '#a98c68'), (.4, '#e8d6b4'), (1, '#fff8e8')]) if col == 'cream' else t.ramp(r / R, [(0, '#5c0b12'), (.5, RED), (1, RED1)]))
+        t.paint(t.ramp(r / R, [(0, '#98a092'), (.4, '#dfe4d6'), (1, '#ffffff')]) if col == 'cream' else t.ramp(r / R, [(0, LIME0), (.5, LIME), (1, LIME1)]))
         t.shade(.5, t.hollow, '#5a3a4a')
-        t.paint(RED if col == 'cream' else CREAM, t.soft(R * .27 - r))
+        t.paint(RED, t.soft(R * .27 - r))
         t.paint(BLACK, t.band(r, R * .27, .014))
         t.paint(STEEL, t.soft(R * .11 - r))
     return fn
 
 
-def wheel(R, W, side=1, word='GUMMOR', tread='slick', band=.67, rim='cream', spokes=5, seg=44, hot=1.):
+def wheel(R, W, side=1, word='GUMMOR', tread='slick', band=.67, rim='cream', spokes=5, seg=36, hot=1.):
     """[(part, painter)] round the origin, axle along x, the outer face towards side * x."""
     r0 = R * .62
     prof = [(r0 - .012, -W * .40), (r0 + .01, -W * .47), (R * .80, -W * .515), (R * .93, -W * .485), (R * .985, -W * .40), (R, -W * .22), (R, W * .22), (R * .985, W * .40), (R * .93, W * .485), (R * .80, W * .515), (r0 + .01, W * .47), (r0 - .012, W * .40), (r0 - .02, W * .1), (r0 - .02, -W * .1)]
@@ -337,11 +338,11 @@ def wheel(R, W, side=1, word='GUMMOR', tread='slick', band=.67, rim='cream', spo
 def puff(R, seed, c0='#a89a90', c1='#fbf4ea', alpha=.62):
     """A round cloud of tyre smoke: balls melted into one soft skin, warm grey below, cream above, half clear."""
     rnd = np.random.default_rng(seed)
-    gs = [ball((R * .9, R * .9, R * .75), 14, 9)]
+    gs = [ball((R * .9, R * .9, R * .75), 12, 8)]
     for a in np.linspace(0, 2 * np.pi, 6)[:-1] + seed:
         d = A(math.cos(a), math.sin(a), rnd.uniform(-.1, .7))
         gs.append(ball(R * rnd.uniform(.42, .6), 10, 7).move(*(d / np.linalg.norm(d) * R * rnd.uniform(.55, .8))))
-    g = fuse(gs, voxel=R * .13, smooth=5, tris=280)
+    g = fuse(gs, voxel=R * .13, smooth=5, tris=200)
     g.col[:, :3] = mix(c0, c1, smoothstep(g.v[:, 2], -R * .8, R * .7))
     g.col[:, 3] = alpha * (.55 + .45 * smoothstep(g.v[:, 2], -R * .9, R * .2))
     g.sharp = 180
@@ -373,7 +374,7 @@ class Car(Monster):
         """yf, yr: axles; track, R, wide: (front, rear) half track, wheel radius, tyre width; pitch, rise: the posture on the hind wheels.
         paw: how far the front wheels are lifted in the posture (out, along, up), like fists.
         hip: ((x, y, z), (x, y, z)) where front and rear legs leave the body, in the flat frame."""
-        info.setdefault('deck', 'Racer'); info.setdefault('type', 'Machine'); info.setdefault('accent', RED); info.setdefault('range', 'melee')
+        info.setdefault('deck', 'Racer'); info.setdefault('type', 'Machine'); info.setdefault('accent', LIME); info.setdefault('range', 'melee')
         super().__init__(slug, name, lore=lore, **info)
         s.yf, s.yr, s.track, s.R, s.wide, s.pitch, s.rise, s.number = yf, yr, track, R, wide, pitch, rise, number
         s.Rot = euler(-pitch)
@@ -439,7 +440,7 @@ class Car(Monster):
         c = np.cumsum(w); c = (c - c[0]) / (c[-1] - c[0])
         a, b = y0 + (nose[0] if nose else 0), y1 - (tail[0] if tail else 0)
         ys = [q for q in np.interp(np.linspace(0, 1, ny), c, y) if a + 1e-6 < q < b - 1e-6]
-        S = (.02, .28, .52, .70, .83, .92, .975, 1)
+        S = (.30, .60, .80, .92, .975, 1)
         off = lambda q, d, n: d * (1 - (1 - q ** n) ** (1 / n))
         st = [(y0 + off(q, *nose[:2]), q, nose[2]) for q in S] if nose else [(y0, 1, 0)]
         st += [(q, 1, 0) for q in ys]
@@ -453,15 +454,21 @@ class Car(Monster):
             if rake:
                 x[:, 1] += rake(x[:, 1], x[:, 2])
             rows.append(x)
-        n = len(rows[0])
+        n, m = len(rows[0]), len(rows)
         f = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
+        for end, i in ((nose, 0), (tail, m - 1)):
+            if end:                                                           # a point in the middle closes the last ring
+                r = rows[i]
+                rows.append((r.mean(0) if np.linalg.norm(r[0] - r[-1]) < 1e-3 else (r[0] + r[-1]) / 2)[None])
+                e = sum(len(r) for r in rows) - 1
+                f += [(e, i * n + j + 1, i * n + j) if i == 0 else (e, i * n + j, i * n + j + 1) for j in range(n - 1)]
         g = Geo(np.vstack(rows), f, sharp=sharp)
         nn, top = g.normals(), np.argmax(g.v[:, 2])
         if nn[top, 2] < 0:
             g.f = [q[::-1] for q in g.f]
         return g.use('bone').surface('smooth')
 
-    def patch(s, body, outline, frm=(0, -1, 0), lift=.012, dome=.02, rings=5, res=5, sink=.02, sharp=180):
+    def patch(s, body, outline, frm=(0, -1, 0), lift=.012, dome=.02, rings=5, res=5, sink=.02, sharp=180, steep=1.5):
         """A lens or lid that lies on the body. outline: [(u, v), ...] seen from direction frm: from the front u = x, v = z; from above u = x, v = y; from the left u = y, v = z."""
         d = -np.asarray(frm, float)
         o = np.asarray(outline, float)
@@ -472,8 +479,7 @@ class Car(Monster):
         P = (lambda q: A(*[(q[0] if i == [j for j in range(3) if j != ax][0] else q[1]) if i != ax else -d[ax] * 12 for i in range(3)]))
         tree = BVHTree.FromPolygons([tuple(q) for q in body.v], body.f)
         c = o.mean(0)
-        rows = []
-        last = None
+        rows, last, c0 = [], None, None
         for j in range(rings + 2):
             k = min(j / rings, 1)
             row = []
@@ -486,6 +492,11 @@ class Car(Monster):
                 n = n if n @ -d > 0 else -n
                 n = n * .5 - d * .5; n /= np.linalg.norm(n)
                 last = x
+                if c0 is None:
+                    c0 = float(x @ d)
+                over = float(x @ d) - c0 - steep * np.linalg.norm((q - c) * k)
+                if over > 0 and j <= rings:
+                    x = x - d * over
                 row.append(x + n * (lift + dome * (1 - k ** 2) if j <= rings else -sink))
             rows.append(np.array(row))
         g = Geo(np.vstack(rows), [], sharp=sharp)
@@ -503,7 +514,7 @@ class Car(Monster):
         pupil: (u, v) of its middle; lid: outline of the brow over it."""
         L = s.patch(body, outline, frm, .010, dome)
         o = np.asarray(outline, float)
-        s.sockets.append((o, plane))
+        s.sockets.append((o, plane, float(L.v[:, 1].max()) + .06))
         c = np.asarray(pupil if pupil is not None else o.mean(0), float)
         r = r or np.ptp(o, axis=0).min() * .30
         a, b = plane
@@ -529,15 +540,15 @@ class Car(Monster):
 
             def skin(t):
                 lacquer(t)
-                t.shade(.6, smoothstep(t.z, q[:, 1].min() + .035, q[:, 1].min()), '#30040c')
+                t.shade(.6, smoothstep(t.z, q[:, 1].min() + .035, q[:, 1].min()), '#1c3a10')
             s.put(g, 'lid.L', paint=skin, mirror=True, mat='bone')
 
     def socket(s, t, grow=.022, col='#120608'):
         """Paints the dark hollow round every eye on the body."""
-        for o, (a, b) in s.sockets:
+        for o, (a, b), back in s.sockets:
             n = -t.n[:, 1] if b == 2 and a == 0 else t.n[:, 2] if b == 1 else np.abs(t.n[:, 0])
             V = View(t, np.abs(t.p[:, a]), t.p[:, b], smoothstep(n, .05, .2))
-            k = V.poly(spline(np.vstack([o, o[:1]]), 5)[:-1], grow)
+            k = V.poly(spline(np.vstack([o, o[:1]]), 5)[:-1], grow) * t.soft(back - t.p[:, 1], .02)
             t.paint(col, k).raise_(-.006, k)
 
     def teeth(s, line, n, h, w, down=True, bone='head', lean=0., bend=.0, big=None):
@@ -547,10 +558,10 @@ class Car(Monster):
         out = None
         for i in range(n):
             k = (i + .5) / n
-            q = A(*[np.interp(k * d[-1], d, p[:, j]) for j in range(3)])
+            q = A(*[np.interp(k * d[-1], d, p[:, j]) for j in range(3)]) + A(0, .045, 0)
             hh = h * (1 if big is None else big(abs(k * 2 - 1)))
             e = A(0, lean * hh, -hh if down else hh)
-            g = tube([q - e * .25, q + e * .2, q + e * .65, q + e], [(w * .5, w * .42), (w * .46, w * .38), (w * .24, w * .20), (.004, .004)], 8, 3)
+            g = tube([q - e * .12, q + e * .2, q + e * .65, q + e], [(w * .5, w * .42), (w * .46, w * .38), (w * .24, w * .20), (.004, .004)], 8, 3)
             out = g if out is None else out + g
 
         def ivory(t):
@@ -560,7 +571,7 @@ class Car(Monster):
         out.sharp = 180
         return s.put(out, bone, paint=ivory, mat='bone')
 
-    def wheels(s, word='GUMMOR', tread=('slick', 'slick'), rim='cream', spokes=5, leg=.075, seg=44, legs=True):
+    def wheels(s, word='GUMMOR', tread=('slick', 'slick'), rim='cream', spokes=5, leg=.075, seg=36, legs=True):
         """Four wheels and the legs that carry them."""
         for n, (q, k) in SPOTS.items():
             for g in wheel(s.R[k], s.wide[k], q, word, tread[k], rim=rim, spokes=spokes, seg=seg):
@@ -749,8 +760,8 @@ class Car(Monster):
         s.f_back = s.smoke('smoke', [(q * (s.track[1] + .10 + .20 * i), s.yr + s.R[1] * .8 + .32 * i, R * .9) for i in range(back) for q in (1, -1)], R)
         s.f_dust = s.smoke('dust', [((i - (dust - 1) / 2) * R * 1.25, end + .22 * abs(i - (dust - 1) / 2) ** 1.2, R * .8) for i in range(dust)], R * .85, 20)
         s.f_sp = s.sparks('spark', (0, end, high), 10)
-        s.fx('arc', (0, end + .5, .06)); s.add(sweep(arc * .5, arc, 200, 340, RED, AMBER, .75), 'fx_arc')
-        s.fx('arc2', (0, end + .5, .08)); s.add(sweep(arc * .88, arc * 1.08, 210, 330, CREAM, '#ffffff', .7), 'fx_arc2')
+        s.fx('arc', (0, end + .5, .06)); s.add(sweep(arc * .5, arc, 200, 340, '#9cc40a', LIME, .8), 'fx_arc')
+        s.fx('arc2', (0, end + .5, .08)); s.add(sweep(arc * .88, arc * 1.08, 210, 330, WHITE, '#ffffff', .7), 'fx_arc2')
         w = wallat or (abs(s.yf) + s.R[0] + .35)
         s.f_wall = s.smoke('wall', [(w * math.cos(a), w * math.sin(a), R) for a in np.radians(np.linspace(205, 335, wall))], R * 1.1, 40)
 

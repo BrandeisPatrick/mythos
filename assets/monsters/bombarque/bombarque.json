@@ -1,0 +1,56 @@
+{
+  "slug": "bombarque",
+  "name": "Bombarque, Bomber of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "FIRE",
+  "type": "Machine",
+  "accent": "#ffb468",
+  "level": 4,
+  "atk": 1900,
+  "defense": 1000,
+  "lore": "It carries three small suns and is gentle with every one of them, right up to the end. The crews say it hums on the way home.",
+  "range": "ranged",
+  "model": "bombarque.glb",
+  "art": "bombarque_art.png",
+  "tris": 33208,
+  "bones": 17,
+  "size": [
+    2.72,
+    2.15,
+    1.14
+  ],
+  "min": [
+    -1.34,
+    -0.81,
+    0.6
+  ],
+  "max": [
+    1.38,
+    1.34,
+    1.74
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.333,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 1.867,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

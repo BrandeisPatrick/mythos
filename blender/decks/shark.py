@@ -185,11 +185,12 @@ class Shark(Monster):
             own.append(A(0, H.y0, 0))
             F += [(len(V) - 1, (j + 1) % cols, j) for j in range(cols)]
         else:   # a broad front: sew the upper and the lower half of the first ring together
-            for j in range(cols // 2):
-                q = (j, (j + 1) % cols, (cols - j - 1) % cols, (cols - j) % cols)
-                q = tuple(dict.fromkeys(q))
-                if len(q) > 2:
-                    F.append(q[::-1])
+            h = cols // 2
+            for j in range(cols // 4):
+                for back_, q in ((True, (j, j + 1, h - j - 1, h - j)), (False, (cols - j, cols - j - 1, h + j + 1, h + j))):
+                    q = tuple(dict.fromkeys(i % cols for i in q))
+                    if len(q) > 2:
+                        F.append(q[::-1] if back_ else q)
         V.append(end)
         own.append(A(0, H.y1, 0))
         F += [(len(V) - 1, (n - 1) * cols + j, (n - 1) * cols + (j + 1) % cols) for j in range(cols)]
@@ -345,13 +346,21 @@ class Shark(Monster):
                 q += h / (np.linalg.norm(h, axis=1, keepdims=True) + 1e-9) * inset * np.sin(np.linspace(0, math.pi, n))[:, None] ** .5 + A(0, 0, inset * .45)
             s.lips.append(q)
 
+    def _bite(s, g, which, P):
+        """Gum and teeth. The upper row slides with the bone gum, but its ends stay at the corners of the mouth, just as the lining does."""
+        if which:
+            return s.add(g, 'jaw')
+        i = np.argmin(((g.v[:, None] - P[None]) ** 2).sum(2), 1)
+        w = np.sin(math.pi * i / (len(P) - 1)) ** .3 * (1 - float(smoothstep(.09, .1, .9)))
+        return s._put(s.own(g, np.column_stack([w, 1 - w]), ['gum', 'head']))
+
     def gums(s, r=.022, inset=(.0, .0), colour=GUM, cut=.06):
         for which, P in enumerate(s.lips):
             n = len(P)
             q = P[int(n * cut):n - int(n * cut)]
             q = q[np.linspace(0, len(q) - 1, 14).round().astype(int)] + A(0, 0, (.35 if which == 0 else -.35) * r)
             rr = r * np.sin(np.linspace(.35, math.pi - .35, len(q))) ** .5
-            s.add(tube(q, rr, 8, 3, sharp=180).paint(colour).surface('smooth').brush(lambda t: t.shade(.35, t.hollow, '#7a1038').light(.2, np.maximum(t.n[:, 1] * -1, 0))), 'jaw' if which else 'gum')
+            s._bite(tube(q, rr, 8, 3, sharp=180).paint(colour).surface('smooth').brush(lambda t: t.shade(.35, t.hollow, '#7a1038').light(.2, np.maximum(t.n[:, 1] * -1, 0))), which, P)
 
     def teeth(s, n=(16, 14), size=(.09, .07), wide=.62, lean=.25, profile=None, span=.9, thick=.34, hook=.25, drop=(0, 0)):
         """Rows of teeth, upper and lower; size falls towards the corners. profile(k in -1..1) -> factor."""
@@ -387,7 +396,8 @@ class Shark(Monster):
                     T.f = [q[::-1] for q in T.f]
                 T.p0 = np.column_stack([np.zeros(33), np.zeros(33), np.append(np.repeat([-.2, .1, .5, .82], 8), 1)])
                 out = T if out is None else out + T
-            s.add(out.use('bone').surface('smooth').paint(IVORY).brush(ivory), 'jaw' if which else 'gum')
+            web(out, 33, 8)
+            s._bite(out.use('bone').surface('smooth').paint(IVORY).brush(ivory).tile('bone', plain=True), which, P)
 
     # ---------------------------------------------------------------- eyes
     def eye(s, y, v, r=.05, iris=CORAL, sink=.66, brow=12, slit=True, look=(0, -.55, .12), lid=72, pitch=-8, coat=None, bone='head', pupil=.34):
@@ -432,7 +442,9 @@ class Shark(Monster):
         def close(a, b, end):       # a round tip: a few more sections, each shorter than the last
             i, j = (-1, -2) if end else (0, 1)
             w, d = b[i] - a[i], (a[i] + b[i] - a[j] - b[j]) / 2
-            d = d / (np.linalg.norm(d) + 1e-9) * np.linalg.norm(w) * .55
+            e = np.linalg.norm(d) + 1e-9
+            fast = (np.linalg.norm(b[j] - a[j]) - np.linalg.norm(w)) / e          # a fin that closes quickly needs only a short cap
+            d = d / e * np.linalg.norm(w) * .55 * np.clip(1 - .55 * fast, .25, 1)
             q = [(a[i] + d * h + w * .5 * (1 - math.sqrt(1 - h * h)) * .9, b[i] + d * h - w * .5 * (1 - math.sqrt(1 - h * h)) * 1.1) for h in (.45, .75, .93, .995)]
             return np.array([x for x, _ in q]), np.array([y for _, y in q])
         ea, eb = close(a, b, True)
@@ -563,8 +575,8 @@ class Shark(Monster):
                 keys[f][b] = dict(rot=tuple(r + A(*s_.get('hold', {}).get(b, (0, 0, 0)))), loc=tuple(l), **({} if c is None else dict(scale=c)))
         s.clip(name, L, keys, **kw)
 
-    def done(s, fill=.93, loose=('pilot',), **card):
-        """Final step. The card is framed by itself: the shark in this pose fills `fill` of the picture. loose: bones whose parts may leave it."""
+    def done(s, fill=.93, loose=('pilot',), water=True, **card):
+        """Final step. The card is framed by itself: the shark in this pose fills `fill` of the picture. loose: bones whose parts may leave it. water=False: without effects."""
         import forge
         plain = forge._card
 
@@ -587,6 +599,8 @@ class Shark(Monster):
                 k = 1 / np.maximum(rad / math.sin(h) / z * .92 - co @ d, .05) / (2 * math.tan(h))
                 a, b = co @ r * k, co @ u * k
                 lo, hi = (z, hi) if max(np.ptp(a), np.ptp(b)) < fill else (lo, z)
+            if fx and not water:
+                fx.hide_render, fx = True, None
             plain(m, body, fx, path, clip, frame, yaw, pitch, z, ((a.min() + a.max()) / 2, (b.min() + b.max()) / 2), fov, **kw)
         forge._card = framed
         s.finish(ao=.42, ao_tint='#0c2f78', ao_dist=.35, soft=1, card=card)
@@ -606,6 +620,16 @@ def maw(t):
 
 def ivory(t):
     t.paint(t.ramp(t.z, [(-.2, '#d9a98a'), (.15, '#f3e2bf'), (.5, '#fffaf0'), (1, '#ffffff')]))
+
+
+def web(g, n, k):
+    """Joins a row of teeth (n points each, the first k their root) into one piece, by a thin strip that lies hidden in the gum."""
+    for i in range(len(g.v) // n - 1):
+        a, b = g.v[i * n:i * n + k], g.v[(i + 1) * n:(i + 1) * n + k]
+        d = b.mean(0) - a.mean(0)
+        p, q = int(np.argmax(a @ d)), int(np.argmin(b @ d))
+        g.f.append((i * n + p, i * n + (p + 1) % k, (i + 1) * n + q, (i + 1) * n + (q + 1) % k))
+    return g
 
 
 def gills(t, y, step=.075, n=5, low=-.42, high=.38, width=.02, curve=.10, lean=.05, glow=CORAL):
@@ -787,6 +811,30 @@ def rise(m, L=66, z=2.6, back=.6, cycles=2, splash=1.):
         'fx_pool2': dict(scale=[(0, 0), (12, 0), (24, 1), (36, 1.5), (42, 0), (L, 0)], rot=[(0, (0, 0, 0)), (L, (0, 0, -60))]),
         'fx_spray': dict(scale=[(0, 0), (13, 0), (24, splash), (33, splash * 1.3), (39, 0), (L, 0)], loc=[(0, (0, 0, 0)), (24, (0, 0, .25)), (39, (0, 0, -.1)), (L, (0, 0, 0))]),
     }, cycles=cycles, gain=[(0, 1), (16, 1.7), (44, 1.4), (L, 1)])
+
+
+def guard(m, L=58, turn=30, roll=12, back=.4, R=1.3, at=(0, -.55, 1.1), curl=9, jaw=-9, rot=(-8, 0), lift=.05, **extra):
+    """The defence shared by most: it turns its flank, folds round like a wall, lifts the near fin, and clear water stands before it."""
+    m.bone('fx_guard', (0, at[1], at[2]), (0, at[1], at[2] + .3), 'root')
+    m.add(shell(R).move(*at), 'fx_guard')
+    Z, a, b = (0, 0, 0), 12, L - 15
+    q = 1 if turn > 0 else -1
+    hold_ = lambda v: dict(rot=[(0, Z), (a, v), (b, v), (L, Z)])
+    T = {'body': dict(loc=[(0, Z), (a, (.1, back * .85, lift)), (25, (.1, back, lift)), (29, (.1, back * 1.7, lift + .03)), (37, (.1, back, lift)), (b, (.1, back * .8, lift)), (L, Z)], rot=[(0, Z), (a, (rot[0], roll, turn)), (b, (rot[0], roll, turn)), (L, Z)]),
+         'head': hold_((2, 0, -turn * .52)), 'neck': hold_((0, 0, -turn * .3)), 'jaw': hold_((jaw, 0, 0)), **{t: hold_((0, 0, curl * q)) for t in m.tail[:4]},
+         ('pec1.L' if q > 0 else 'pec1.R'): hold_((0, 26 * q, -26 * q)),
+         'fx_guard': dict(scale=[(0, 0), (6, 0), (13, 1), (26, 1), (29, 1.1), (35, 1), (b, 1), (b + 6, 0), (L, 0)]), **extra}
+    m.swim('defend', L, T, cycles=1, gain=[(0, 1), (a, .4), (b, .4), (L, 1)], guard=(12, b))
+
+
+def drop(m, y, size, up=.0):
+    """The one light of a boss: the coral drop in the sign on its back glows. y: middle of the sign, size as in sign()."""
+    x, yy = -.27 * size, y - .20 * size
+    a = math.acos(max(-1, min(1, x / float(m.hull.row(yy)[1]))))
+    P = m.hull.pos(yy, a)
+    n = A(P[0] * .4, 0, 1)
+    g = ball((size * .075, size * .075, size * .035), 16, 8).aim(P + A(0, 0, up), n / np.linalg.norm(n), (0, -1, 0)).paint('#ff8a4a').use('glow:#ff6a3a')
+    m.ride(g)
 
 
 def pool(m, R=1., colour='#2f8fe0', y=.1):

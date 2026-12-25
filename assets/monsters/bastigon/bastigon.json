@@ -1,0 +1,57 @@
+{
+  "slug": "bastigon",
+  "name": "Bastigon, the Walking Redoubt",
+  "attribute": "EARTH",
+  "type": "Trooper",
+  "deck": "Trooper",
+  "role": "ace",
+  "level": 8,
+  "atk": 2800,
+  "defense": 3100,
+  "accent": "#ffc62e",
+  "range": "ranged",
+  "lore": "It was built to hold one hill for ever. When the war moved on, the crew voted, the fortress stood up, and the hill has been unguarded since.",
+  "model": "bastigon.glb",
+  "art": "bastigon_art.png",
+  "tris": 32468,
+  "bones": 28,
+  "size": [
+    3.61,
+    5.1,
+    4.79
+  ],
+  "min": [
+    -1.8,
+    -3.14,
+    -0.01
+  ],
+  "max": [
+    1.81,
+    1.95,
+    4.78
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

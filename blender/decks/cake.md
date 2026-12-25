@@ -9,7 +9,7 @@
 4. Proud: chest out, wide stance, weight on both feet. No smile, no mouth unless it is a jaw that bites.
 
 ## Materials
-`skin` sponge, crust, biscuit (the game's leather grain reads as crumb) | `bone` cream, glaze, icing, paper, pearls: smooth and lacquered | `gem` fruit and jam, wet
+Matt (`dough()`): sponge, crust, biscuit | satin (`whip()`): cream, fondant, macaron shells, paper | shiny (`icing()`): glaze, fruit, jam. Marchipane alone adds metal, her blade; Confectra alone sugar glass, her hood. All painted parts stay without the game's grain.
 
 ## Colours
 Pink `#ff9fc8` 60 % (deep `#d94f8e`, light `#ffd3e6`), cream `#fff1df` 30 %, one fruit 10 %. Baked parts are gold `#d99a4e`, never grey or dark brown in large areas.

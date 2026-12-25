@@ -1,0 +1,58 @@
+{
+  "slug": "kurohane",
+  "name": "Kurohane, Abbot of the Last Bell",
+  "deck": "Shadow",
+  "attribute": "WIND",
+  "type": "Winged Beast",
+  "level": 5,
+  "atk": 2200,
+  "defense": 1800,
+  "range": "melee",
+  "reach": 4.0,
+  "role": "medium",
+  "accent": "#ffd27a",
+  "lore": "His temple burned down before there were maps, and he has gone on ringing its hours all the same. Whoever counts nine strokes on a quiet night should be home before he thinks of the tenth.",
+  "model": "kurohane.glb",
+  "art": "kurohane_art.png",
+  "tris": 43321,
+  "bones": 74,
+  "size": [
+    2.0,
+    1.23,
+    3.18
+  ],
+  "min": [
+    -1.13,
+    -0.62,
+    -0.01
+  ],
+  "max": [
+    0.87,
+    0.61,
+    3.17
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

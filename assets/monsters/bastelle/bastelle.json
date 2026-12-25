@@ -1,0 +1,58 @@
+{
+  "slug": "bastelle",
+  "name": "Bastelle, Granary Cat",
+  "deck": "Egypt",
+  "role": "small",
+  "attribute": "LIGHT",
+  "type": "Beast",
+  "level": 4,
+  "atk": 1800,
+  "defense": 1200,
+  "accent": "#ffc63a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "The temple lists her as staff, in charge of mice and of sitting. The scribe who once wrote \"pet\" was moved to a post in the desert.",
+  "model": "bastelle.glb",
+  "art": "bastelle_art.png",
+  "tris": 25546,
+  "bones": 34,
+  "size": [
+    0.49,
+    1.72,
+    1.72
+  ],
+  "min": [
+    -0.25,
+    -0.78,
+    -0.03
+  ],
+  "max": [
+    0.25,
+    0.94,
+    1.69
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.067,
+      "loop": false,
+      "hit": 0.9
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.467
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

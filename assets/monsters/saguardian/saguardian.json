@@ -1,0 +1,58 @@
+{
+  "slug": "saguardian",
+  "name": "Saguardian, Sentry of the Dry Wall",
+  "deck": "Garden",
+  "role": "small",
+  "attribute": "EARTH",
+  "type": "Plant",
+  "level": 3,
+  "atk": 1400,
+  "defense": 2000,
+  "accent": "#ff5a4a",
+  "range": "melee",
+  "reach": 3.4,
+  "lore": "The wall fell a hundred years ago and nobody told him. He drinks once a year, salutes the empty road every evening, and has never let anything through.",
+  "model": "saguardian.glb",
+  "art": "saguardian_art.png",
+  "tris": 35216,
+  "bones": 71,
+  "size": [
+    1.76,
+    0.87,
+    1.93
+  ],
+  "min": [
+    -0.87,
+    -0.51,
+    -0.0
+  ],
+  "max": [
+    0.89,
+    0.36,
+    1.93
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.833
+    },
+    "defend": {
+      "seconds": 2.0,
+      "loop": false,
+      "guard": [
+        0.367,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -1,0 +1,56 @@
+{
+  "slug": "hangarde",
+  "name": "Hangarde, Carrier of the Dawn Yard",
+  "deck": "Starship",
+  "attribute": "LIGHT",
+  "type": "Machine",
+  "accent": "#ffb468",
+  "level": 6,
+  "atk": 2200,
+  "defense": 2300,
+  "lore": "Two small lights leave it in the evening and two come back in the morning. The deck crew counts to two all night long.",
+  "range": "ranged",
+  "model": "hangarde.glb",
+  "art": "hangarde_art.png",
+  "tris": 33268,
+  "bones": 21,
+  "size": [
+    1.52,
+    3.79,
+    1.46
+  ],
+  "min": [
+    -0.76,
+    -1.73,
+    0.73
+  ],
+  "max": [
+    0.76,
+    2.07,
+    2.19
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.867,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 3.2,
+      "loop": false,
+      "hit": 1.167
+    },
+    "defend": {
+      "seconds": 2.067,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.433
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
