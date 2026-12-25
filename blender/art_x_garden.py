@@ -53,15 +53,15 @@ def along(pts, n, wide, seed=1, size=(.6, 1.3)):
 
 @art
 def field_garden():
-    """Hallowed Ground: on the black water of the glass garden one lotus opens and shines; over it, out of the night mist, rises the rose itself, wings wide."""
+    """Hallowed Ground: on the black water of the glass garden the black lily opens and shines; over it, out of the night mist, rises the rose itself, wings wide."""
     stage(None, sky=.62); backdrop('#a9c4b4', '#0f2430', '#46707a')
     camera((-.5, -6.0, 1.0), (.15, 0, 2.30), lens=30, focus=(-.35, -.6, .8), f=7, roll=2)
     F.disc((-3.2, 40, 17.5), 8.2, '#eef6dc', 1.0)
     star('sylvagrand', 'idle', .6, .75, 9.0, -1.3, face=-12, size=2.12, glow=2.6)
     F.haze_sheet(5.6, 1.5, 28, 5.6, '#a8cabc', .62, 2, .5)
     pond()
-    star('nymphaedra', 'idle', .5, -.30, -.7, .02, face=16, size=.95, glow=3.0)
-    lamp('POINT', (-.30, -.95, 1.42), '#ffd08a', .8, size=.25)
+    star('nymphaedra', 'idle', .5, -.30, -.7, .02, face=0, size=.90, glow=3.0)
+    lamp('POINT', (-.30, -.95, 1.35), '#5affd0', 1.1, size=.25)
     S.key((-3.2, -4.6, 3.0), '#f2f6f0', 3.4, (-.3, -.5, .7), 1.8)
     S.key((6, 0, 8), '#ffd0c8', 22, (1.0, 8, 5), 3); S.key((-7, 2, 6), '#cfe4e0', 22, (.6, 8, 5), 3)
     lamp('SPOT', (-3, 20, 17), '#efffe6', 140, to=(1, 9, 6), size=1, angle=50)
