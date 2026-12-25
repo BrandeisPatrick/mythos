@@ -368,22 +368,23 @@ class Ship(Monster):
         s.c = A(*centre)
         s.bone('root', (0, 0, 0), (0, 0, .25))
         s.bone('ship', s.c, s.c + A(0, 0, .3), 'root')
-        s.jets, s.eyes = [], []
+        s.jets, s.eyes, s.wide, s.open = [], [], {}, {}
 
     def put(s, g, bone='ship', mirror=False, art=None):
         if art:
             g.brush(art)
         return s.add(g, bone, mirror=mirror)
 
-    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, stern=False):
+    def eye(s, at, R, pitch=20, lid=24, low=22, mood=10, parent='ship', name='', hood=None, stern=False, wide=1.):
         """The bridge. A globe of dark blue glass that can turn, the ring of lit panes in it is the bridge deck all round. pitch: how far it looks up;
-        lid, low: opening above and below the middle in degrees; stern: a narrower ring and a flat slit of light in a dark pupil. mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
+        lid, low: opening above and below the middle in degrees; wide: above 1 the whole bridge is drawn out sideways to a visor (it then only looks up and down). stern: a narrower ring and a flat slit of light in a dark pupil. mood: above 0 the lid hangs in the middle (stern), below 0 it arches (friendly).
         hood: length of the smooth back that carries it into the hull."""
         at, a = A(*at), np.radians(pitch)
         f, u, x = A(0, -np.cos(a), np.sin(a)), A(0, np.sin(a), np.cos(a)), A(1, 0, 0)
         s.bone('eye' + name, at, at + f * R, parent)
         s.bone('lid' + name, at, at + f * R * 1.2, parent)
         s.eyes.append(name)
+        s.wide[name], s.open[name], first = wide, lid + low, len(s.parts)
 
         def glass(t):
             q = np.degrees(np.arccos(np.clip(t.z / R, -1, 1)))
@@ -471,6 +472,11 @@ class Ship(Monster):
             L, d = hood, A(0, 1, 0)
             q = [at + d * R * .12 - f * R * .05, at + d * L * .35 + A(0, 0, -.02 * L), at + d * L * .7 + A(0, 0, -.08 * L), at + d * L + A(0, 0, -.16 * L)]
             s.put(tube(q, [(R * 1.12, R * 1.12), (R * 1.02, R * .95), (R * .7, R * .55), (R * .16, R * .1)], 28, 5, up=(0, 0, 1)).use('bone').surface('smooth').paint(PEARL), parent, art=back)
+        s._widen(first, at[0], wide)
+
+    def _widen(s, first, x, k):
+        for g in s.parts[first:]:
+            g.v[:, 0] = x + (g.v[:, 0] - x) * k
 
     def engine(s, at, r, L=None, d=(0, 1, 0), bone='ship', plume=1., mirror=False, seg=28, nose=False):
         """The yard's one engine: a smooth barrel with an orange collar, a bell of heat-tinted metal, a warm bowl of light. at: the middle of the barrel."""
@@ -607,8 +613,9 @@ class Ship(Monster):
                 put(f, b, dict(scale=(1, v, 1) if np.isscalar(v) else v))
         for n in s.eyes:
             for f, (a, b) in (look or {}).items():
-                put(f, 'eye' + n, dict(rot=(a, 0, b)))
+                put(f, 'eye' + n, dict(rot=(a, 0, b if s.wide[n] == 1 else 0)))
             for f, a in (lid or {}).items():
+                a *= min(1, s.open[n] / 55) if 0 < a < 30 else 1                 # a narrow eye squints less; from 30 on it is a blink and closes
                 put(f, 'lid' + n, dict(rot=(a, 0, 0)))
         for e, t in (fxk or {}).items():
             fr = sorted(t)

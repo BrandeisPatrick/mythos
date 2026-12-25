@@ -37,8 +37,8 @@ def cape_art(t, S):
 m.cloth_('cape', cape, [-.7, 0, .7], 3, 'chest', cape_art, 20, 16, .016 * U, dict(gain=.9), (1, .4, 0))
 m.lines_(); m.ridge_(); m.ward_(1.5); m.hit_ring(R=.75)
 
-READY = m.guardpose(); m.stance(READY)
-m.play('idle', 84, {0: READY, 42: m.guardpose(1)}, loop=True, step=3)
+READY = m.guardpose(0, .34, 1.25); m.stance(READY)
+m.play('idle', 84, {0: READY, 42: m.guardpose(1, .34, 1.25)}, loop=True, step=3)
 
 
 def fly(at, high, turn, lean, right, left, arms, rf=-70, lf=40, tuck=0):
@@ -59,8 +59,8 @@ K, HIT = {}, 28
 LOW = m.guardpose(0, .55, 1.0, 40, 16, hands=((1.05, .30, -.5), (-.7, -.95, .1)))
 RUN = m.fight(1, .30, 1.0, -10, 18, (0, -1.5))
 JUMP = fly((0, -3.4), 1.15, 20, 4, (-.10, -1.0, -1.7), (.20, .55, -2.3), ((-.9, .1, .5), (1.0, -.6, .6)), -20, 45)
-KICK = fly((0, -5.6), .95, 46, -34, (-.05, -3.72, -.35), (.35, -.55, -1.75), ((-1.15, .75, .10), (.85, -.55, .55)), -68, 20)
-HOLD = fly((0, -5.9), .78, 46, -30, (-.05, -3.66, -.55), (.35, -.50, -1.85), ((-1.15, .75, .05), (.85, -.55, .5)), -66, 20)
+KICK = fly((0, -5.6), .95, 46, -34, (-.05, -3.72, -.35), (.35, -.55, -1.75), ((-1.15, .75, .10), (1.15, -.30, -.10)), -68, 20)
+HOLD = fly((0, -5.9), .78, 46, -30, (-.05, -3.66, -.55), (.35, -.50, -1.85), ((-1.15, .75, .05), (1.15, -.30, -.15)), -66, 20)
 LAND = m.guardpose(0, .85, 1.15, 34, 26); LAND = m.fight(-1, .85, 1.1, 34, 24, (0, -5.0))
 BACK = m.fight(-1, .10, .8, 30, 4, (0, -1.8))
 tip = A(-.10, -9.5, m.P['thigh'][2] / U + .45) * U
@@ -88,4 +88,4 @@ K = {}
 m.turn_clasp(K, 6, 26); m.light_up(K, 12, 44); m.ring_floor(K, 22, 1.4)
 m.play('summon', 60, {0: m.calm(), 10: m.calm(), 28: m.opened(), 40: m.opened(), 60: READY}, K, step=2)
 m.defeat(first=99)
-m.make(dict(clip='attack', frame=27, yaw=50, pitch=0, zoom=1.0))
+m.make(dict(clip='attack', frame=28, yaw=48, pitch=2, zoom=1.0))

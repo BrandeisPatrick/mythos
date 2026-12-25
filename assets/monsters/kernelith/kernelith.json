@@ -1,0 +1,65 @@
+{
+  "slug": "kernelith",
+  "name": "Kernelith, the Wall That Bites",
+  "deck": "Puppet",
+  "attribute": "EARTH",
+  "type": "Machine",
+  "level": 7,
+  "atk": 2500,
+  "defense": 3000,
+  "range": "melee",
+  "reach": 3.6,
+  "accent": "#ffc870",
+  "lore": "It was built to guard a toy town and to crack one nut on each feast day. The town is long lost. It has not been told that everything else is not a nut.",
+  "model": "kernelith.glb",
+  "art": "kernelith_art.png",
+  "tris": 28500,
+  "bones": 27,
+  "size": [
+    3.55,
+    2.46,
+    4.45
+  ],
+  "min": [
+    -1.76,
+    -0.88,
+    0.01
+  ],
+  "max": [
+    1.78,
+    1.58,
+    4.46
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 2.4,
+      "loop": false,
+      "guard": [
+        0.567,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    },
+    "hit": {
+      "seconds": 1.4,
+      "loop": false
+    },
+    "defeat": {
+      "seconds": 3.2,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

@@ -40,14 +40,14 @@ def rind(n, z0, H, R, sun, extra=None):
         t.paint(t.ramp(q, [(0, G0), (.35, G1), (.8, G2), (1, G3)]))
         s = np.abs(np.sin(u * pi * 3)) ** .5
         t.light(.30, (1 - s) * smoothstep(-np.abs(q - .55), -.4, -.1) * (k < .8), G3)
-        fl, _ = t.spots(.10, .017, 4, on=None, vary=.8)
+        fl, _ = t.spots(.14, .026, 4, on=None, vary=.95)
         t.light(.45, fl * (k < .72) * smoothstep(q, .1, .4), '#eefaa8')
         b = sun(t, q, k)
         o = t.ramp(q, [(0, O0), (.45, O1), (.95, O2)])
         t.paint(G0, t.soft(b + .035, .006) * .8).paint(PALE2, t.soft(b + .014, .004)).paint(o, t.soft(b, .004))
         t.light(.16, fl * t.soft(b, .01), '#fff0b0')
         t.shade(.62, smoothstep(k, .62, 1), '#3a1a10').shade(.40, smoothstep(t.hollow, .3, 1), '#4a1a14')
-        t.light(.28, np.exp(-((q - .80) / .07) ** 2) * (1 - smoothstep(k, .4, .85)), '#fff6d0')
+        t.light(.14, np.exp(-((q - .80) / .07) ** 2) * (1 - smoothstep(k, .4, .85)), '#fff6d0')
         t.raise_(.006, t.soft(b, .012))
         if extra:
             extra(t)
@@ -55,7 +55,7 @@ def rind(n, z0, H, R, sun, extra=None):
 
 
 # ---- the belly
-belly = gourd(.80, 1.36, .86, top=.06).scale(1.06, .92, 1).paint('#ffffff').use('bone').surface('smooth')
+belly = gourd(.80, 1.36, .86, top=.06).scale(1.06, .92, 1).paint('#ffffff').use('cloth').surface('smooth')
 
 
 def sunny(t, q, k):
@@ -74,7 +74,7 @@ m.add(belly.brush(rind(NR, .86, 1.36, .8, sunny, collar)), bones=['hips', 'chest
 # ---- the helmet: a smaller fruit, its lower rim open like a visor
 HZ = 2.20
 m.add(tube([(0, .02, 1.95), (0, 0, 2.18), (0, -.06, 2.36), (0, -.09, 2.5)], [.30, .24, .20, .18], 16, 4).paint('#ffffff').surface('smooth').brush(lambda t: stemart((G0, G0, G1), 1.9, 2.5, .08)(t)), bones=['chest', 'neck', 'head'], power=4)
-hd = gourd(.455, .66, HZ, n=10, dent=.10, top=.10).scale(1.04, 1, 1).paint('#ffffff').use('bone').surface('smooth').move(0, -.10, 0)
+hd = gourd(.455, .66, HZ, n=10, dent=.10, top=.10).scale(1.04, 1, 1).paint('#ffffff').use('cloth').surface('smooth').move(0, -.10, 0)
 EX, EZ, EW, EH = .165, 2.50, .225, .090
 
 

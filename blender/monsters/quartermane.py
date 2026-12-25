@@ -169,4 +169,4 @@ c.gust(K, 38, JET, 1.6, 6)
 c.drive('summon', 62, {0: dict(y=3.6, x=-.8, z=1.5, yaw=34, r=-24, p=-22, lid=1), 14: dict(y=1.0, x=-.4, z=.5, yaw=44, r=-26, p=-18, lid=.9), 25: dict(y=-.05, x=0, z=-.16, yaw=6, r=8, p=-14, lid=1), 34: dict(yaw=0, r=0, z=.16, p=8, hp=6, jaw=.7, lid=0), 41: dict(z=.18, p=10, hp=9, jaw=1, hr=5), 52: dict(z=-.05, p=-3, hp=-3, jaw=.2, hr=0)}, K, wave=wag(0, 8, 3))
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=41, yaw=34, pitch=17, zoom=1.16), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='summon', frame=41, yaw=20, pitch=20, zoom=1.42, shift=(-.02, 0)), ao_tint='#1c2a20')

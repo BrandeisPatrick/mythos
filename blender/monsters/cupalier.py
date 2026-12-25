@@ -24,7 +24,7 @@ m.bone('shield', g + (0, 0, 0), g + (0, -.2, 0), 'hand.L')
 m.bone('fx_burst', (0, -3.0, 1.1), (0, -3.0, 1.4), 'root')
 m.bone('fx_ward', (0, -.95, 1.1), (0, -.95, 1.3), 'root')
 
-limbs(m, HIP, FOOT, SH, EL, WR, arm=(.125, .105, .095), leg=(.155, .125, .11), hand=H, shoe=S, lo=.2, hi=1.3)
+limbs(m, HIP, FOOT, SH, EL, WR, arm=(.125, .105, .095), leg=(.155, .125, .11), hand=H, shoe=S, lo=.2, hi=1.3, coat=rolled(), ridge=0, glove=marzipan('#6b3520', '#2e1008', '#a8654a'), sole=marzipan('#6b3520', '#2e1008', '#a8654a'))
 
 # the paper case: 26 pleats that open upwards
 N = 26

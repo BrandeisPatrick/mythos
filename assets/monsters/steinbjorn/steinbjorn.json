@@ -1,0 +1,58 @@
+{
+  "slug": "steinbjorn",
+  "name": "Steinbjorn, Bearer of the Old Ring",
+  "deck": "Norse",
+  "attribute": "EARTH",
+  "type": "Beast",
+  "level": 5,
+  "role": "medium",
+  "atk": 2000,
+  "defense": 2400,
+  "accent": "#8fdcff",
+  "range": "melee",
+  "reach": 3.8,
+  "lore": "The people of the valley raised the stones on a small round hill, and met there every midwinter. In the ninth year the hill turned over in its sleep. They still meet there. They only have to find out where it is.",
+  "model": "steinbjorn.glb",
+  "art": "steinbjorn_art.png",
+  "tris": 27608,
+  "bones": 50,
+  "size": [
+    1.5,
+    2.8,
+    2.15
+  ],
+  "min": [
+    -0.75,
+    -1.74,
+    0.0
+  ],
+  "max": [
+    0.75,
+    1.06,
+    2.16
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.933,
+      "loop": false,
+      "hit": 1.4
+    },
+    "defend": {
+      "seconds": 2.333,
+      "loop": false,
+      "guard": [
+        0.533,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.667,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
