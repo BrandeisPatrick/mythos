@@ -23,7 +23,7 @@ export const GROUNDS = ['arena', 'dragon', 'magician', 'fish', 'myth', 'undead',
 export const BASE = 'assets/monsters/', SPELLART = 'assets/spells/';
 export const scene = (deck, ace) => { const n = fileOf(deck); return `assets/cards/bg_${GROUNDS.includes(n) ? n : 'arena'}${ace ? '_ace' : ''}.webp`; }; // the place behind a monster on its card (tools/scenes.mjs)
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const TITLE = { Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Shadow: 'Yokai' }; // what a deck is called since it follows one idea; its key stays, for saved duels and files
+const TITLE = { Myth: 'Greek', Fish: 'Shark', Candy: 'Cake', Garden: 'Plant', Shadow: 'Yokai' }; // what a deck is called since it follows one idea; its key stays, for saved duels and files
 export const titleOf = (deck) => TITLE[deck] ?? deck;
 export const short = (c) => c.name.split(',')[0];
 
