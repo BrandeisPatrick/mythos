@@ -139,6 +139,11 @@ def vowel(x, v='a', shift=1.0, q=6):
     return sum(g * svf(x, f * shift, q, 'band') for f, g in VOWEL[v]) + 0.12 * svf(x, 500, 0.7)
 
 
+def overtones(x, of, lo, hi, drive=2.5):
+    """What a small speaker plays instead of a deep tone: x below `of` Hz (or between two) is overdriven, and only its new overtones from lo to hi are kept."""
+    a, b = of if isinstance(of, tuple) else (None, of); y = band(x, a, b); y = np.tanh(drive * y / (np.sqrt((y ** 2).mean()) * 1.8 + 1e-9) + .35); return band(y, lo, hi, 3)
+
+
 # ------------------------------------------------------------ room
 def hall(rt=0.9, seed='hall', bright=0.55, pre=0.009):
     """The stone hall: early echoes from the walls, then a dense tail whose highs die first. Stereo, energy 1."""

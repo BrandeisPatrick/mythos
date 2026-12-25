@@ -19,7 +19,9 @@ class Ring:
         x = 0
         if isinstance(d, str): x = d.count('#') - d.count('b'); d = int(d.strip('#b'))
         return s.key + 12 * (d // 7) + s.mode[d % 7] + x
-    def part(s, level, room=0.3, lo=None, hi=None, echo=None): p = Part(s, level, room, lo, hi, echo); s.parts.append(p); return p
+    def part(s, level, room=0.3, lo=None, hi=None, echo=None, drive=None, glow=None):
+        """drive: overtones at 400 to 1500 Hz for what lies too low for a phone; glow: above 2.5 kHz for what would be dull. dB under the part."""
+        p = Part(s, level, room, lo, hi, echo); p.more = ((drive, 380, 400, 1500), (glow, (700, 3500), 2600, 9500)); s.parts.append(p); return p
     def give(s, steps, beat, beats):
         """A tone of a chord that would rub against a long note of a tune (a semitone or a minor ninth) moves to the next free step."""
         near = [n for a, l, n in s.sung for k in (-s.beats, 0, s.beats) if l >= min(1.5, beats) and min(a + k + l, beat + beats) - max(a + k, beat) >= min(1, .9 * beats)]
@@ -52,6 +54,10 @@ class Ring:
             x = p.x
             if p.lo or p.hi: x = s.shape(x, p.lo, p.hi)
             x = x * db(p.level - lufs(np.concatenate([x, x[:, :SR]], 1)))
+            y = x; wide = np.concatenate([x[:, -SR:], x, x[:, :SR]], 1)
+            for level_, of, lo, hi in p.more:
+                if level_ is not None: o = overtones(wide, of, lo, hi)[:, SR:-SR]; y = y + o * db(p.level + level_ - lufs(o))
+            x = y
             if p.echo:
                 beats, again, times = p.echo; k = int(beats * s.beat * SR); y = x
                 for i in range(1, times): y = s.shape(y, 200, 3800); x = x + np.roll(y[::-1 if i & 1 else 1], k * i, -1) * again ** i
@@ -186,7 +192,7 @@ def home():
 @piece(56, 64)
 def dragon():
     """E phrygian, a caldera at night: low drums, swells of brass from three sides, the mountain breathing under it."""
-    s = Ring('dragon', 56, 64, 'E2', 'phrygian', 3.2, .4); fire, drone, br, drum, high, tune = s.part(-17, .3), s.part(-8, .3), s.part(-4, .55), s.part(-6, .45), s.part(-15, .7), s.part(-6, .6)
+    s = Ring('dragon', 56, 64, 'E2', 'phrygian', 3.2, .4); fire, drone, br, drum, high, tune = s.part(-17, .3), s.part(-11, .3, drive=2), s.part(-3, .55, drive=-1, glow=-12), s.part(-8, .45, drive=4), s.part(-13, .7, glow=-6), s.part(-5, .6, glow=-12)
     fire.x += s.air(70, 520) * s.slow(8, .35, 1) * (1 + .3 * s.slow(37, -1, 1)) + .25 * s.air(700, 2400) * s.slow(8, .05, 1, .06)
     for b in range(0, 64, 16): drone.hold(warm(.72, 2, 4, 700), b, (0, 4, 7), 15.5, 1, .4)
     for b, c, g in ((4, (0, 4, 7, 11), .8), (12, (1, 5, 8, 12), .9), (20, (0, 4, 9, 11), .8), (28, (6, 8, 11, 13), 1), (36, (5, 9, 12, 14), .9), (44, (3, 7, 10, 12), .9), (52, (1, 5, 8, 14), 1), (60, (0, 4, 7, 8), .75)): br.hold(brass(.78, 2.2, 2.2), b - 1, c, 3.4, g, .7)
@@ -200,7 +206,7 @@ def dragon():
 @piece(72, 96)
 def magician():
     """G lydian, the tower of hours: glass bells in slow arpeggios that never quite repeat, five against four."""
-    s = Ring('magician', 72, 96, 'G3', 'lydian', 3.0, .6); pad, arp, tune, low, shine, wind = s.part(-9, .5), s.part(-6, .55, echo=(.75, .42, 4)), s.part(-3, .7), s.part(-10, .2), s.part(-17, .9), s.part(-11, .7)
+    s = Ring('magician', 72, 96, 'G3', 'lydian', 3.0, .6); pad, arp, tune, low, shine, wind = s.part(-9, .5), s.part(-6, .55, echo=(.75, .42, 4), glow=-11), s.part(-3, .7, glow=-13), s.part(-10, .2), s.part(-17, .9), s.part(-11, .7)
     chords = [(0, 4, 6, 8), (1, 4, 6, 10), (-2, 2, 4, 8), (-3, 1, 4, 5), (0, 3, 6, 8), (2, 4, 6, 8), (-2, 0, 3, 7), (1, 3, 5, 8), (-4, 0, 2, 6), (-3, 1, 5, 7), (0, 4, 6, 9), (1, 3, 4, 8)]
     for i, c in enumerate(chords):
         b = i * 8; pad.hold(warm(.5, 1.8, 2.8, 900), b, c, 7.6, 1, .6); low.tune(bass(.45, .15, .8, 6), b, f'{c[0] - 7}:7', 0, .8); o = [0, 2, 1, 3, 2]
@@ -215,7 +221,7 @@ def magician():
 @piece(50, 64)
 def fish():
     """D dorian under water: wide pads that rise and sink like a swell, drops, a slow voice far away."""
-    s = Ring('fish', 50, 64, 'D2', 'dorian', 3.6, .4); sea, pad, deep, drops, tune, harp = s.part(-16, .2), s.part(-3, .6), s.part(-9, .2), s.part(-15, .9, echo=(.75, .5, 5)), s.part(-6, .8), s.part(-10, .7, echo=(1.5, .45, 3))
+    s = Ring('fish', 50, 64, 'D2', 'dorian', 3.6, .4); sea, pad, deep, drops, tune, harp = s.part(-16, .2), s.part(-3, .6, drive=-2, glow=-17), s.part(-12, .2, drive=2), s.part(-13, .9, echo=(.75, .5, 5), glow=-9), s.part(-5, .8, glow=-16), s.part(-10, .7, echo=(1.5, .45, 3))
     sea.x += s.air(150, 750) * s.slow(8, .15, 1) + .4 * s.air(500, 1500) * s.slow(8, 0, 1, .08); chords = [(7, 11, 13, 15), (6, 10, 13, 14), (3, 7, 12, 14), (5, 9, 11, 14), (7, 11, 15, 16), (8, 10, 12, 15), (3, 9, 10, 14), (4, 8, 10, 14)]
     for i, c in enumerate(chords):
         b = i * 8; pad.hold(warm(.66, 3.5, 4, 1300), b, c, 7, 1, .75); pad.hold(choir('u', 3, 3.5), b + 2, c[1:3], 5, .5, .5); deep.tune(bass(.6, .8, 1.5, 9), b, f'{c[0] if c[0] < 5 else c[0] - 7}:7', 0, 1)
@@ -227,7 +233,7 @@ def fish():
 @piece(96, 128)
 def tech():
     """A dorian in orbit: a soft pulse, a sequencer that opens and closes, long pads, a signal with an echo."""
-    s = Ring('tech', 96, 128, 'A2', 'dorian', 2.0, .55); kick, seq, pad, low, tune, hat = s.part(-9, .08), s.part(-6, .25, echo=(.75, .4, 4)), s.part(-6, .5), s.part(-7, .05), s.part(-7, .5, echo=(1.5, .5, 4)), s.part(-20, .3)
+    s = Ring('tech', 96, 128, 'A2', 'dorian', 2.0, .55); kick, seq, pad, low, tune, hat = s.part(-10, .08, drive=0), s.part(-4, .25, echo=(.75, .4, 4), glow=-7), s.part(-6, .5, glow=-14), s.part(-9, .05, drive=1), s.part(-6, .5, echo=(1.5, .5, 4), glow=-9), s.part(-18, .3)
     roots = [(0, (0, 4, 8, 9)), (5, (5, 7, 9, 13)), (3, (3, 7, 9, 12)), (6, (6, 8, 11, 13))]; line_ = [0, 7, 4, 8, 7, 11, 4, 9]
     for k in range(16):
         b = k * 8; r, c = roots[k // 2 % 4] if k < 12 else roots[(k * 3) % 4]; pad.hold(warm(.62, 1.5, 2, 900 + 500 * (k % 4 == 3)), b, c, 7.7, 1, .7) if k % 1 == 0 else None
@@ -275,7 +281,7 @@ def myth():
 @piece(54, 64)
 def undead():
     """D minor among lanterns: a music box that limps, a low string that never leaves its note, wind."""
-    s = Ring('undead', 54, 64, 'D3', 'minor', 3.0, .45); wind, dr, box, tune, ghost, knock = s.part(-20, .3), s.part(-5, .4), s.part(-6, .6, echo=(1, .3, 3)), s.part(-6, .5), s.part(-14, .9), s.part(-17, .7)
+    s = Ring('undead', 54, 64, 'D3', 'minor', 3.0, .45); wind, dr, box, tune, ghost, knock = s.part(-20, .3), s.part(-6, .4, drive=-3), s.part(-6, .6, echo=(1, .3, 3), glow=-12), s.part(-6, .5), s.part(-14, .9), s.part(-17, .7)
     wind.x += s.shape(s.r.standard_normal((2, s.n)), 380, 620, 3) * s.slow(5, .05, 1) + .7 * s.shape(s.r.standard_normal((2, s.n)), 650, 950, 3) * s.slow(7, 0, 1, .3)
     for b in range(0, 64, 8): dr.tune(bow(.8, 1.4, 1.8, .003), b, '0:7.8', -1, 1, -.15); dr.tune(bow(.74, 1.6, 1.8, .004), b, f'{(4, 5, 4, 3, 4, 6, 5, 4)[b // 8]}:7.6', -1, .7, .2)
     chords = [(0, 2, 4), (5, 7, 9), (3, 5, 7), (4, '6#', 8), (0, 2, 4), (6, 8, 10), (5, 7, 9), (4, '6#', 8)]
@@ -308,7 +314,7 @@ def garden():
 @piece(80, 96)
 def dino():
     """D dorian without its soft notes, a canyon of bones: skin drums in a slow walk, bone clicks, one big horn."""
-    s = Ring('dino', 80, 96, 'D2', 'dorian', 2.4, .45); dr, hi, bone, horn_, pad, low, rat = s.part(-4, .35), s.part(-9, .4), s.part(-15, .5), s.part(-4, .65), s.part(-10, .5), s.part(-9, .15), s.part(-20, .4)
+    s = Ring('dino', 80, 96, 'D2', 'dorian', 2.4, .45); dr, hi, bone, horn_, pad, low, rat = s.part(-8, .35, drive=6), s.part(-8, .4, drive=2, glow=-11), s.part(-14, .5, glow=-6), s.part(-3, .65, drive=-4, glow=-11), s.part(-10, .5, drive=-1), s.part(-11, .15, drive=2), s.part(-18, .4)
     a, b_, c = big(64, 1.3, .7), hand(118, .6, .25), hand(190, .4, .35)
     for k in range(12):
         b = k * 8; thin = k in (0, 6); beatwork(dr, a, '9..... 5. 7... ..4.' if not thin else '8....... 5.......', b, .5, 1, 8, 1, -.05)
@@ -368,7 +374,7 @@ def clockwork():
 @piece(88, 112)
 def arcade():
     """D mixolydian on the last level: round square voices with a real room and long echoes about them."""
-    s = Ring('arcade', 88, 112, 'D3', 'mixo', 2.6, .5); arp, lead, pad, low, kick, hat = s.part(-9, .4, echo=(.75, .45, 5)), s.part(-3, .5, echo=(1.5, .38, 4)), s.part(-6, .5), s.part(-7, .1), s.part(-10, .15), s.part(-21, .3)
+    s = Ring('arcade', 88, 112, 'D3', 'mixo', 2.6, .5); arp, lead, pad, low, kick, hat = s.part(-7, .4, echo=(.75, .45, 5), glow=-7), s.part(-3, .5, echo=(1.5, .38, 4), glow=-12), s.part(-6, .5, glow=-15), s.part(-8, .1, drive=-1), s.part(-10, .15, drive=-2), s.part(-19, .3)
     chords = [(0, (4, 7, 9, 11)), (6, (6, 8, 10, 13)), (3, (5, 7, 10, 12)), (0, (4, 7, 8, 11)), (5, (5, 7, 9, 13)), (3, (3, 7, 9, 12)), (6, (6, 8, 10, 12))]; blip = square(.6, .004, .12, 0, 1500)
     for k in range(14):
         b = k * 8; r, c = chords[k % 7]; e = r - 7 if r > 3 else r; pad.hold(warm(.58, 1.4, 2, 1100), b, c, 7.6, 1, .8)
@@ -378,3 +384,18 @@ def arcade():
         if k not in (0, 7, 13): beatwork(kick, lambda v: thump(170, 55, .35, .02, .08, 2), '8... ..5. 8... ....', b, .5, 1, 8); beatwork(kick, rim(430), '.... 5... .... 5...', b, .5, 1, 8, .6, .2); beatwork(hat, shake(.05, 3000, 7500, .004), '..5...5...5...53', b, .5, 1, 8, 1, -.3)
     q = square(.62, .02, .3, .005, 1500); lead.tune(q, 8, M + ' 7:5 .:3', 1, .9, .1); lead.tune(q, 28, '8:1.5 7:.5 5:2 4:5', 1, .8, -.1); lead.tune(q, 40, '9:1.5 8:.5 7:1 5:1 4:2 3:2 1:5', 1, .8, .1); lead.tune(q, 64, M + ' 8:3 7:1 9:5', 1, .9, -.1); lead.tune(q, 88, '11:1.5 9:.5 8:2 7:1 5:1 6:2 4:6', 1, .8, .1)
     return s.done()
+
+
+@piece(72, 24)
+def tension():
+    """Not a piece but a layer over any of them, for the last life: a heart of skin, a low string that trembles on A alone.
+    A belongs to the scale of all the others, and there is no third and no fifth, so it fits everywhere."""
+    s = Ring('tension', 72, 24, 'A1', 'minor', 1.8, .5); heart, low, bow_, dust, tk = s.part(-3, .35, drive=4), s.part(-8, .3, drive=2), s.part(-8, .5, glow=-16), s.part(-17, .5), s.part(-16, .6)
+    for b in range(0, 24, 2): heart.add(big(58, .9, .6)(1), b, 1 if b % 4 == 0 else .85); heart.add(big(64, .7, .5)(.7), b + .42, .6)
+    for b in range(0, 24, 8): low.add(bow(.84, 2, 2.4, .002)(55.0, 8.2 * s.beat, 1), b, 1, -.1)
+    t = np.arange(s.n) / SR; turns = round(7.6 * s.n / SR); trem = .55 + .45 * np.sin(TAU * turns * t / (s.n / SR)); hold = np.zeros(s.n)
+    for f in (110.0, 220.0): k = round(f * s.n / SR) / (s.n / SR); hold += harm(np.full(s.n, k), .82, tilt=.8, phase=f) * (1 if f < 200 else .6)  # whole rounds: it closes on the ring
+    bow_.x += np.stack([hold * trem, hold * np.roll(trem, SR // 40)]) * s.slow(3, .45, 1)
+    dust.x += s.air(500, 2600) * s.slow(3, .1, 1) * trem
+    beatwork(tk, hand(330, .25, .5), '..3...4...3...45', 0, .5, 3, 8, 1, .35); beatwork(tk, hand(280, .25, .4), '....2.......3...', 0, .5, 3, 8, 1, -.35)
+    return s.done(-20.0)
