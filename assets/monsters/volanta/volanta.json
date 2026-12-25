@@ -9,26 +9,26 @@
   "defense": 1200,
   "accent": "#f47b20",
   "range": "ranged",
-  "lore": "The rally began before the hall had a roof. She has never touched the floor, and she has buried two umpires and a scoreboard.",
+  "lore": "The rally has gone on for a hundred years, and whatever she touches does not come back over the net.",
   "type": "Machine",
   "model": "volanta.glb",
   "art": "volanta_art.png",
-  "tris": 13046,
-  "bones": 9,
+  "tris": 19670,
+  "bones": 14,
   "size": [
-    2.31,
-    2.72,
-    2.58
+    2.67,
+    4.21,
+    3.17
   ],
   "min": [
-    -1.15,
-    -0.99,
-    0.78
+    -1.33,
+    -1.77,
+    0.61
   ],
   "max": [
-    1.15,
-    1.73,
-    3.37
+    1.33,
+    2.44,
+    3.78
   ],
   "clips": {
     "idle": {
@@ -36,20 +36,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 3.2,
+      "seconds": 4.133,
       "loop": false,
       "hit": 1.2
     },
     "defend": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false,
       "guard": [
-        0.433,
-        1.533
+        0.467,
+        1.6
       ]
     },
     "summon": {
-      "seconds": 2.8,
+      "seconds": 3.2,
       "loop": false
     }
   },
