@@ -1,0 +1,58 @@
+{
+  "slug": "sigrune",
+  "name": "Sigrune, Rune Fencer",
+  "attribute": "LIGHT",
+  "type": "Spellcaster",
+  "level": 4,
+  "atk": 1900,
+  "defense": 1000,
+  "range": "melee",
+  "reach": 3.2,
+  "deck": "Magician",
+  "role": "small",
+  "accent": "#ffe08a",
+  "lore": "She signs every duel in the air before it is fought, and the signature has never needed correcting. The eye on her mask is only paint; those who saw it close were not believed.",
+  "model": "sigrune.glb",
+  "art": "sigrune_art.png",
+  "tris": 119792,
+  "bones": 109,
+  "size": [
+    1.15,
+    1.74,
+    1.87
+  ],
+  "min": [
+    -0.68,
+    -1.36,
+    0.0
+  ],
+  "max": [
+    0.47,
+    0.38,
+    1.87
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.4,
+      "loop": false,
+      "hit": 1.1
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.6,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.0,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

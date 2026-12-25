@@ -20,7 +20,7 @@ export const el = (tag, cls, text) => { const e = document.createElement(tag); i
 export const short = (c) => c.name.split(',')[0];
 
 export const emblemOf = (deck) => `assets/ui/emblem_${deck.toLowerCase()}.webp`, artOf = (kind, deck) => `${SPELLART}${['field', 'sign', 'way'].includes(kind) ? `${kind}_${deck.toLowerCase()}` : kind}.webp`;
-const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow'];
+const POWERS = ['Dragon', 'Magician', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow', 'Candy', 'Arcade', 'Fish', 'Clockwork'];
 export const drawn = (kind, deck) => kind !== 'way' || POWERS.includes(deck); // has a picture of its own; a deck's power without one shows the emblem before the home ground
 export const emblem = (deck) => `url(${new URL(`assets/ui/emblem_${deck.toLowerCase()}.webp`, document.baseURI)})`; // rendered by blender/ui.py
 const style = (e, f, ft, g1, g2, deck) => { e.style.cssText = `--f:${f};--ft:${ft};--g1:${g1};--g2:${g2}`; e.style.setProperty('--e', emblem(deck)); };

@@ -1,0 +1,58 @@
+{
+  "slug": "knellis",
+  "name": "Knellis, Bell Mourner",
+  "deck": "Undead",
+  "attribute": "DARK",
+  "type": "Spirit",
+  "level": 4,
+  "role": "small",
+  "atk": 1800,
+  "defense": 1100,
+  "accent": "#6dffc6",
+  "range": "melee",
+  "reach": 3.3,
+  "lore": "She walks behind every coffin, and no one remembers inviting her. When her bell falls silent, the living feel how heavy their arms have become.",
+  "model": "knellis.glb",
+  "art": "knellis_art.png",
+  "tris": 118674,
+  "bones": 96,
+  "size": [
+    1.25,
+    1.06,
+    2.1
+  ],
+  "min": [
+    -0.67,
+    -0.65,
+    0.0
+  ],
+  "max": [
+    0.58,
+    0.42,
+    2.1
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.133
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.067,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
