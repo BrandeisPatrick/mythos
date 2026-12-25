@@ -15,10 +15,10 @@ sh = m.P['shoulder'] / U
 
 def cape(u, v):
     a = pi * (.62 + .40 * u)                                       # from the breast side of the shoulder round to the back
-    r = .60 + .62 * v ** .9 + .05 * v * np.cos(u * 3.2 * pi)
+    r = .62 + 1.02 * v ** .85 + .05 * v * np.cos(u * 3.2 * pi)
     top = sh[2] + .32 - .10 * (u + .15) ** 2
-    L = 2.75 - .35 * u
-    x, y = sh[0] * .55 + sin(a) * r * (.72 + .30 * v), .10 - cos(a) * r * .78 + .45 * v ** 1.4
+    L = 2.95 - .35 * u
+    x, y = sh[0] * .55 + sin(a) * r * (.80 + .42 * v), .10 - cos(a) * r * .78 + .45 * v ** 1.4
     drape = .40 * sstep(v, 0, .16) * (1 - np.exp(-((v) / .1)))
     return np.stack([x * sstep(v, -.35, .14), y, top - L * v ** 1.12 - drape * .3], -1) * U
 
@@ -34,11 +34,11 @@ def cape_art(t, S):
     t.paint(t.ramp(S.v, [(0, MAG_D), (1, MAG)]), 1 - S.out)
 
 
-m.cloth_('cape', cape, [-.7, 0, .7], 3, 'chest', cape_art, 20, 16, .016 * U, dict(gain=.9), (1, .4, 0))
+m.cloth_('cape', cape, [-.7, 0, .7], 3, 'chest', cape_art, 16, 12, .016 * U, dict(gain=.9), (1, .4, 0))
 m.lines_(); m.ridge_(); m.ward_(1.5); m.hit_ring(R=.75)
 
-READY = m.guardpose(0, .34, 1.25); m.stance(READY)
-m.play('idle', 84, {0: READY, 42: m.guardpose(1, .34, 1.25)}, loop=True, step=3)
+READY = m.guardpose(0, .62, 1.42); m.stance(READY)
+m.play('idle', 84, {0: READY, 42: m.guardpose(1, .62, 1.42)}, loop=True, step=3)
 
 
 def fly(at, high, turn, lean, right, left, arms, rf=-70, lf=40, tuck=0):
