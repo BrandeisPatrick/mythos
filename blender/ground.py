@@ -29,7 +29,9 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import carve  # noqa: E402
 import floors  # noqa: E402
-from battle import Mesh, glyph, nodes, plain, rgb, setup, soft, stone  # noqa: E402
+import tones  # noqa: E402
+import battle  # noqa: E402
+from battle import Mesh, glyph, nodes, plain, rgb, setup, soft  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 T = 2 * math.pi
@@ -225,8 +227,18 @@ circle = lambda r, n=128, x=0, y=0: [(x + r * math.cos(a), y + r * math.sin(a)) 
 
 
 # ------------------------------------------------------------------ materials
+RENEW = [False]  # set by Ground: this place gets the calm finish without a word in its theme
+
+
+def stone(name, a, b, rough=0.8, scale=3.0, bump=0.35, moss=0.0, cracks=0.6):
+    """Stone, wood, leaves in two tones; in a renewed place without cracks and speckles."""
+    if not RENEW[0]: return battle.stone(name, a, b, rough, scale, bump, moss, cracks)
+    h = lambda c: '#' + ''.join('%02x' % int(min(max(v, 0), 1) * 255) for v in c); A, B = (np.array([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]) for c in (a, b)); return soft(name, h(B * 0.9), h((A + B) / 2), h(A * 1.08), 'stone', rough, min(max(scale, 0.6), 1.4), 0.5, 0.05)
+
+
 def marble(name, a, b, vein, rough=0.25, scale=0.5, slab=0.2, veins=0.3):
     """Polished stone with soft veins; every slab its own shade."""
+    if RENEW[0]: return soft(name, b, a, vein, 'marble', rough, 0.8, 0.3)
     m = bpy.data.materials.new(name); nt, N, L = nodes(m); p = nt.nodes['Principled BSDF']; g = N('ShaderNodeNewGeometry')
     big, w = N('ShaderNodeTexNoise'), N('ShaderNodeTexNoise')
     off = N('ShaderNodeVectorMath'); off.operation = 'MULTIPLY_ADD'; off.inputs[1].default_value = (9, 7, 5); L(g.outputs['Random Per Island'], off.inputs[0]); L(g.outputs['Position'], off.inputs[2])
@@ -329,12 +341,14 @@ class Ground:
         s.R, s.shape, s.reach, s.tone = 14.0, None, 46.0, 0.05  # tone: how light the middle of the floor is, the same everywhere
         s.info = dict(bright=1.25, exposure=1.0, sky=1.0, env=0.9, turn=0, fill=['#c8d0e0', '#4a4038', 0.6], shadow=0.55, shade='#000000', fog=None, specks=None)
         s.lift = dict(floor=(0, 1), land=(0, 1), prop=(0, 1))  # shadows darker than the first number are raised by the power of the second
+        s.quiet_ = None; s.renew = name in tones.FAMILY and name not in tones.BY_HAND; RENEW[0] = s.renew; s.kind = tones.FAMILY.get(name, {})  # renew: the kit gives the calm finish by itself
         s.finish_ = None  # the calm, carved floor (carve.py), if the theme asks for one
         s.parts = {'floor': [], 'land': [], 'prop': [], 'live': []}  # live: water, flames: drawn by the game itself, without a baked picture
 
     # ---- light
     def sun(s, at, col='#ffe0b8', power=3.2, angle=0.04):
         """at: where it stands, Blender axes. The game gets the same sun for the monsters."""
+        if s.renew: at, angle = (at[0], at[1], at[2] * 0.82), max(angle, 0.08)  # lower and softer: longer shadows
         s.sunat = at
         li = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); li.data.energy, li.data.color, li.data.angle = power, rgb(col)[:3], angle
         li.rotation_euler = (-Vector(at)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.collection.objects.link(li)
@@ -353,6 +367,28 @@ class Ground:
         im.pixels.foreach_set(np.concatenate([sky.c[::-1], np.ones((h, w, 1), np.float32)], -1).astype(np.float32).ravel())
         wd = bpy.data.worlds.new('w'); bpy.context.scene.world = wd; nt, N, L = nodes(wd)
         bg = next(n for n in nt.nodes if n.type == 'BACKGROUND'); e = N('ShaderNodeTexEnvironment'); e.image = im; L(e.outputs[0], bg.inputs['Color']); bg.inputs['Strength'].default_value = light
+
+    def quiet(s, family=None, k=0.45, keep=(), shade=0.8, edge=0.05):
+        """Pulls everything that stands around into the family of the ground: three tones, or names of materials -> three tones (None: all others). k: how far (0 to 1); keep: materials that hold their colour, the accent.
+        All of them also get round edges and shade in the joints. For themes whose things are painted already; new ones are made with soft()."""
+        s.quiet_ = dict(family=family or tones.FAMILY[s.name]['tones'], k=k, keep=set(keep), shade=shade, edge=edge)
+
+    def quieten(s):
+        q = s.quiet_; done = set()
+        for o in s.parts['prop'] + s.parts['land']:
+            for m in o.data.materials:
+                if m.name in done: continue
+                done.add(m.name); nt, N, L = nodes(m); p = nt.nodes.get('Principled BSDF')
+                if p is None or p.inputs['Emission Strength'].default_value > 0.3 or any(n.type == 'AMBIENT_OCCLUSION' for n in nt.nodes): continue
+                i = p.inputs['Base Color']; src = i.links[0].from_socket if i.links else None; name = m.name.split('.')[0]; k = 0 if name in q['keep'] else q['k']
+                if src is None: c = N('ShaderNodeRGB'); c.outputs[0].default_value = i.default_value; src = c.outputs[0]
+                if k:
+                    f = q['family'].get(name, q['family'].get(None)) if isinstance(q['family'], dict) else q['family']; w, r, x = N('ShaderNodeRGBToBW'), N('ShaderNodeValToRGB'), N('ShaderNodeMix'); L(src, w.inputs[0]); a, b, c = (np.array(rgb(t)) for t in f); lum = lambda t: float(t[:3] @ np.array([0.21, 0.72, 0.07]))
+                    e = r.color_ramp.elements; e[0].position, e[0].color, e[1].position, e[1].color = 0.0, tuple(a * 0.25), 1.0, tuple(np.minimum(c * 1.35, 1)); [setattr(e.new(min(max(lum(t), 0.01), 0.95)), 'color', tuple(t)) for t in (a, b, c)]
+                    L(w.outputs[0], r.inputs[0]); x.data_type = 'RGBA'; x.inputs[0].default_value = k; L(src, x.inputs[6]); L(r.outputs[0], x.inputs[7]); src = x.outputs[2]
+                ao, z, mul = N('ShaderNodeAmbientOcclusion'), N('ShaderNodeMapRange'), N('ShaderNodeMix'); ao.samples = 6; ao.inputs['Distance'].default_value = 1.1; z.inputs['From Min'].default_value, z.inputs['From Max'].default_value, z.inputs['To Min'].default_value = 0.1, 0.85, 0.3; L(ao.outputs['AO'], z.inputs['Value'])
+                mul.data_type, mul.blend_type, mul.inputs[0].default_value = 'RGBA', 'MULTIPLY', q['shade']; L(src, mul.inputs[6]); L(z.outputs[0], mul.inputs[7]); L(mul.outputs[2], i)
+                if q['edge'] and not p.inputs['Normal'].links and o in s.parts['prop']: v = N('ShaderNodeBevel'); v.samples = 4; v.inputs['Radius'].default_value = q['edge']; L(v.outputs[0], p.inputs['Normal'])
 
     # ---- shapes
     def add(s, geo, mat, part='prop', smooth=True, sharp=35, turn=True, ink=False, move=None):
@@ -373,6 +409,7 @@ class Ground:
         """The arena floor: slabs, twenty framed places, a medallion in the middle and a border. shape: a loop of points, or None for a circle.
         places=False: slabs that run through, marks of wear and light, and the deck's emblem in the middle (floors.py).
         finish: a dict for carve.py, which then draws the whole floor as one carved relief; slab, panel and metal are not needed."""
+        if s.renew and finish is None: finish = tones.floor_of(s.name, star=star); s.tone, s.calm = s.kind['tone'], 0.88; s.lift = {**s.lift, 'floor': (0, 1)}; s.quiet_ or s.quiet(k=s.kind.get('quiet', 0.4), keep=s.kind.get('keep', ()))
         rnd = s.rnd; s.shape = None if shape is None else np.asarray(shape, float); R = s.R = R if shape is None else float(np.abs(s.shape).max()) + 0.1
         if finish is not None: s.finish_, s.metal, s.places = finish, (0.5, 0.5, 0.5), True; b = Mesh(); b.prism([(-R, -R), (R, -R), (R, R), (-R, R)], -0.4, 0.0); return s.add(b, plain('calm', finish['tones'][1], 0, 0.75), 'floor', False)
         metal = metal.copy(); q = metal.node_tree.nodes['Principled BSDF'].inputs; q['Metallic'].default_value, q['Roughness'].default_value = 0.45, 0.42  # seen from above it would only mirror the sky
@@ -461,9 +498,13 @@ class Ground:
         s.add(g, stone_); s.add(k, metal)
 
     def brazier(s, metal, fire, x, y, z=0.0, k=1.0, power=260, col='#ff8a3c', hot=None):
-        g, f = Geo(), Geo()
+        x, y = s.aside(x, y); g, f = Geo(), Geo(); hot = hot or (s.renew and (col, '#' + ''.join('%02x' % int(int(col[i:i + 2], 16) * 0.6 + 102) for i in (1, 3, 5)))) or None
         g.lathe([(0.62 * k, 0), (0.62 * k, 0.12 * k), (0.3 * k, 0.24 * k), (0.16 * k, 0.6 * k), (0.2 * k, 0.95 * k), (0.62 * k, 1.2 * k), (0.78 * k, 1.42 * k), (0.72 * k, 1.44 * k), (0.5 * k, 1.3 * k)], (x, y, z), 20)
         s.flame(f, x, y, z + 1.3 * k, 0.56 * k, 1.5 * k); s.add(g, metal); s.add(f, fire, 'live', turn=False, move=dict(do='flame', col=hot[0], hot=hot[1]) if hot else dict(do='flame', col=col)); s.lamp((x, y, z + 2.4 * k), col, power * k)
+
+    def aside(s, x, y):
+        """Lights at the near edge stand beside the field: world.js flattens what stands before the cards."""
+        return (math.copysign(10.95, x), max(y, -7.9)) if s.renew and -13.4 < y < -8.1 and 3 < abs(x) < 10.6 else (x, y)
 
     def flame(s, g, x, y, z, r, h, n=14):
         """The hull of a flame: the game cuts tongues out of it."""
@@ -489,7 +530,7 @@ class Ground:
             a, r, k = s.rnd.uniform(0, T), s.rnd.uniform(r0, r1), s.rnd.uniform(*size); x, y = r * math.cos(a), r * math.sin(a)
             if not front and y < -8 and abs(x) < 15: k *= 0.5
             g.blob((x, y, z), (k * s.rnd.uniform(0.8, 1.3), k * s.rnd.uniform(0.8, 1.3), k * tall * s.rnd.uniform(0.7, 1.4)), i, 0.28, seg, 1.5)
-        s.add(g, mat, part, sharp=60)
+        s.add(g, mat, part, sharp=180 if s.renew else 60)
 
     # ---- pictures
     def camera(s, at, look, lens=None, ortho=None):
@@ -512,11 +553,14 @@ class Ground:
         im = bpy.data.images.new(name, w, h, alpha=a.shape[2] == 4); im.alpha_mode = 'CHANNEL_PACKED'; im.pixels.foreach_set(np.concatenate([c, al], -1)[::-1].astype(np.float32).ravel()); im.pack(); return im
 
     def finish(s):
-        t0, d = time.time(), s.draft; sc = bpy.context.scene; px, lp, bp = (768, 512, 1024) if d else (1600, 896, 1792) if s.finish_ is None else (1024, 1280, 1792); spp = 3 if d else 4 if s.finish_ is None else 24; say = lambda *a: print(s.name, f'{time.time() - t0:.0f}s', *a, flush=True)
+        t0, d = time.time(), s.draft; sc = bpy.context.scene; px, lp, bp = (768, 512, 1024) if d else (1600, 896, 1792) if s.finish_ is None else (1024, 1024, 1024); spp = 3 if d else 4 if s.finish_ is None else 24; say = lambda *a: print(s.name, f'{time.time() - t0:.0f}s', *a, flush=True)
         setup(16); sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0; sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces, sc.cycles.sample_clamp_indirect = 3, 1, 1, 3; sc.cycles.adaptive_threshold = 0.08
         for m in bpy.data.materials:  # fine enough for these pictures, and three times quicker
             for n in (m.node_tree.nodes if m.use_nodes else []):
                 if n.type == 'TEX_NOISE': n.inputs['Detail'].default_value = min(n.inputs['Detail'].default_value, 3.5)
+        if s.quiet_: s.quieten()
+        if s.finish_ is not None:
+            for o in s.parts['floor']: o.hide_render = not o.data.materials[0].name.startswith('calm')  # only the plain sheet is lit; inlays are carved, and none of them shines
         P = s.parts; k = s.haze; s.info['haze'] = list(k); done = set(); moves = sorted({o['move'] for o in P['prop'] if 'move' in o})
         for o in P['prop'] + P['land'] + P['live']:  # far things fade into the haze
             for m in o.data.materials:
@@ -531,9 +575,10 @@ class Ground:
         s.camera((0, 0, 30), None, ortho=2 * s.R); fl = s.shoot(px, px, spp)[..., :3]
         if s.finish_ is not None:
             c = slice(int(px * 0.3), int(px * 0.7)); fl /= max(float(np.median(fl[c, c] @ np.array([0.21, 0.72, 0.07], np.float32))), 1e-5); fpx = 1024 if d else 2048
-            carve.save(ROOT, s.name, light=fl.astype(np.float16), tone=s.tone, look=json.dumps(s.finish_), half=s.R, shape=np.zeros(0) if s.shape is None else s.shape, sun=np.array(s.sunat, float), px=fpx)
+            ink = s.ink(fpx)[..., 0] if any(o['ink'] for o in P['floor']) else np.zeros((1, 1), np.float32)
+            carve.save(ROOT, s.name, ink=(ink * 255).astype(np.uint8), light=fl.astype(np.float16), tone=s.tone, look=json.dumps(s.finish_), half=s.R, shape=np.zeros(0) if s.shape is None else s.shape, sun=np.array(s.sunat, float), px=fpx)
             if s.only: return subprocess.run([sys.executable, os.path.join(ROOT, 'blender/carve.py'), s.name], check=True)
-            fl = carve.paint(fl, s.tone, s.finish_, s.R, s.shape, s.sunat, fpx, s.calm); say('floor')
+            fl = carve.paint(fl, s.tone, s.finish_, s.R, s.shape, s.sunat, fpx, s.calm, ink); say('floor')
         else:
             g = (fl @ np.array([0.21, 0.72, 0.07], np.float32))[..., None]; fl = mix(fl, g, s.calm * (1 - np.maximum(s.ink(px), np.maximum(ease(g, 3.2 * s.tone, 5.5 * s.tone), ease(1 - fl.min(-1, keepdims=True) / np.maximum(fl.max(-1, keepdims=True), 1e-3), 0.8, 0.95)))));
             fl = s.raised(fl, 'floor'); say('floor')
@@ -609,9 +654,11 @@ class Ground:
         """Where the floor's inlays are: 1 there, 0 on stone."""
         sc = bpy.context.scene; kept = []; flat = {}
         for k in (0, 1): m = bpy.data.materials.new('ink'); nt, N, L = nodes(m); e = N('ShaderNodeEmission'); e.inputs[0].default_value = (k, k, k, 1); L(e.outputs[0], nt.nodes['Material Output'].inputs[0]); flat[k] = m
-        for o in s.parts['floor']: kept.append((o, o.data.materials[0])); o.data.materials[0] = flat[int(o['ink'])]
+        for o in s.parts['floor']: o.hide_render = False; kept.append((o, o.data.materials[0])); o.data.materials[0] = flat[int(o['ink'])]
         sc.cycles.use_denoising = False; a = s.shoot(px, px, 3)[..., :1]; sc.cycles.use_denoising = True
         for o, m in kept: o.data.materials[0] = m
+        if s.finish_ is not None:
+            for o in s.parts['floor']: o.hide_render = not o.data.materials[0].name.startswith('calm')
         return np.clip(a, 0, 1)
 
     def look(s, mats):
@@ -662,13 +709,13 @@ def spires(G, mat, spots, z=-6, n=11, bend=0.1, sharp=50):
     for x, y, r, h in spots:
         s = G.rnd.uniform(0, 50); prof = [(r * k * G.rnd.uniform(0.88, 1.12), h * u) for k, u in ((1.25, 0), (1.0, 0.16), (0.86, 0.3), (0.7, 0.48), (0.52, 0.66), (0.33, 0.83), (0.1, 1.0))]
         g.lathe(prof, (x, y, z), n, lambda a, t: 1 + 0.2 * np.sin(a * 3 + s + t * 2) + 0.12 * np.sin(a * 5 + s * 2 - t * 3), lean=(G.rnd.uniform(-bend, bend), G.rnd.uniform(-bend, bend)))
-    G.add(g, mat, sharp=sharp)
+    G.add(g, mat, sharp=180 if G.renew and n > 7 else sharp)
 
 
 def crags(G, mat, spots, z=-6, n=26, flow=None, calm=False):
     """Mountains of real rock: buttresses, gullies and ledges, with lower shoulders around the peak. spots: (x, y, radius, height).
     flow: a material that runs down every second mountain in winding streams, on the side of the arena. calm: rounded by wind and heat, without splinters."""
-    g, f_, R = Geo(), Geo(), G.rnd
+    g, f_, R = Geo(), Geo(), G.rnd; calm = calm or G.renew
     def peak(x, y, r, h, n, m, s):
         a, u = np.linspace(0, T, n, endpoint=False), np.linspace(0, 1, m); A, U = np.meshgrid(a, u); lean = R.uniform(-0.16, 0.16), R.uniform(-0.16, 0.16)
         q = np.stack([np.cos(A) * 1.5 + s, np.sin(A) * 1.5, U * h / r * 0.55], -1); ridge = 1 - np.abs(noise(q, 3)) * 2.2; low = noise(np.stack([np.cos(A) * 0.9 + s, np.sin(A) * 0.9, U * 1.6 + s], -1), 8); fine = noise(q * 2.7, 5)
@@ -789,7 +836,7 @@ def cracked(name, a, b, hot, cold=9.5, glow=1.6, scale=0.42):
 def lanterns(G, metal, glow, spots, col, power=90, h=1.2, ball=0.38):
     """A light on a slim stand."""
     q, l = Geo(), Geo()
-    for x, y in spots: q.lathe([(0.48, 0), (0.48, 0.12), (0.2, 0.28), (0.13, h * 0.75), (0.42, h * 0.95), (0.38, h)], (x, y, 0), 14); l.blob((x, y, h + 0.3), (ball,) * 3, 1, 0, 9); G.lamp((x * 0.95, y * 0.95, h + 0.8), col, power)
+    for x, y in (G.aside(*p) for p in spots): q.lathe([(0.48, 0), (0.48, 0.12), (0.2, 0.28), (0.13, h * 0.75), (0.42, h * 0.95), (0.38, h)], (x, y, 0), 14); l.blob((x, y, h + 0.3), (ball,) * 3, 1, 0, 9); G.lamp((x * 0.95, y * 0.95, h + 0.8), col, power)
     G.add(q, metal); G.add(l, glow)
 
 
@@ -995,13 +1042,13 @@ def undead(G):
 def fish(G):
     """The terrace of a drowned temple, broken and half under water."""
     k = Sky(); k.fade((-1, '#123c4c'), (-0.1, '#346a82'), (0.0, '#b4d4d8', 1.05), (0.12, '#7ea8b4'), (0.5, '#3e6c80'), (1, '#22485c')); k.light((18, 9, 9), '#f0fbff', 3, 0.8, 4, 10); k.clouds('#dce9ea', '#5c8490', 0.55, 1.3, 0.0, 0.85, 12, 3.2); k.hills('#54808e', 6, -3, 1.3, haze='#a8c8ce', sharp=0, steps=4); G.panorama(k, 0.85); rnd = G.rnd
-    G.sun((12, 6, 13), '#fff6e8', 3.4, 0.09); G.haze = ('#86aab2', 0.6); G.calm = 0.8; G.tone = 0.125
+    G.sun((12, 6, 13), '#fff6e8', 3.4, 0.09); G.haze = ('#86aab2', 0.6); G.calm = 0.85; G.tone = 0.135
     pale = ('#8c9ca5', '#b0bec5', '#d4dcde'); wall, bronze, coral, pearl, glow = soft('wall', *pale, 'marble', 0.45, 0.8, 0.5, 0.06, foot=(-1.4, 1.6)), soft('bronze', '#4c6a6c', '#6f8e8c', '#9ab4ae', 'metal', 0.35), soft('coral', '#b05a50', '#cc7a6c', '#e0a08e', rough=0.55, scale=2, bump=0.6, edge=0), soft('pearl', '#c0ccd0', '#dce4e4', '#f4f6f4', 'marble', 0.2, 0.6, 0.15, 0), plain('light', '#d8f4f4', glow=1.0)
     def sea(x, y, r):  # clear water: light over the drowned steps, deep further out, long soft swell
         d = carve.slab(x, y, 14.6, 12.2, 1.5); w = floors.fbm(x, y, 0.09, 3, 3); u, v = x + 2.2 * floors.noise(x, y, 0.16, 11), y + 2.2 * floors.noise(x, y, 0.16, 12); net = np.exp(-(floors.noise(u, v, 0.42, 13) / 0.13) ** 2) + 0.6 * np.exp(-(floors.noise(u, v, 0.75, 14) / 0.13) ** 2); near = np.exp(-np.maximum(d, 0) / 3.2)
         c = ramp(('#1f4d66', '#3a7089', '#74a2b4'), 0.62 * near - 0.32 + 0.35 * w + (0.05 + 0.12 * near) * net); return c, c * 0.35, 0.10 * floors.fbm(x, y, 0.5, 15, 3) + 0.05 * floors.noise(u, v, 0.9, 16)
     P = fillet([(15, -10.9), (15, -6.2), (13.7, -6.2), (13.7, -3.2), (15, -3.2), (15, 4.4), (13.5, 4.4), (13.5, 7.4), (15, 7.4), (15, 12.5), (8.6, 12.5), (8.6, 11.3), (4.2, 11.3), (4.2, 12.5), (-6.4, 12.5), (-6.4, 11.6), (-9.2, 11.6), (-9.2, 12.5), (-13.2, 12.5), (-13.2, 11.0), (-15, 11.0), (-15, 5.6), (-13.8, 5.6), (-13.8, 2.6), (-15, 2.6), (-15, -7.0), (-14.0, -7.0), (-14.0, -12.5), (-8.4, -12.5), (-8.4, -11.4), (-3.8, -11.4), (-3.8, -12.5), (12.8, -12.5), (12.8, -10.9)], 0.4)  # the sea has bitten blocks out of its rim
-    G.floor(None, None, None, shape=P, finish=dict(tones=('#64747e', '#8b9aa3', '#b9c4ca'), stones='blocks', size=2.7, round=0.2, step=0.045, grain='marble', gloss=0.9)); G.edge(wall, wall, 1.5, 1, 0.5, 0.0)
+    G.floor(None, None, None, shape=P, finish=tones.floor_of('fish')); G.edge(wall, wall, 1.5, 1, 0.5, 0.0)
     G.ground(sheet('sea', G.reach, sea, rough=0.25), lambda x, y, r, a: -0.62 + 0.16 * swell(x, y, 0.4) - 0.5 * ease(r, 20, 40), r0=8); q = Geo()
     for i in range(26): a = rnd.uniform(0, T); r = rnd.uniform(16.5, 22); x, y, _ = polar(r, a); q.box((x, y, -1.0), (rnd.uniform(1, 2.4), rnd.uniform(1, 1.8), rnd.uniform(0.5, 0.9)), rnd.uniform(0, T), 0.07, tilt=rnd.uniform(-0.25, 0.25))
     G.add(q, wall)
@@ -1177,10 +1224,12 @@ def hoops(G, metal, white, pad):
 
 def sports(G):
     """The final under floodlights, in a full stadium."""
-    k = Sky(); k.fade((-1, '#141018'), (-0.05, '#2a2430'), (0.02, '#6a5468', 1.0), (0.2, '#1c2038'), (1, '#070a16')); k.stars(900, power=0.8); k.clouds('#7c6880', '#1c1c30', 0.4, 2, 0.02, 0.6, 9, 4); G.panorama(k, 1.1); G.sun((-12, 7, 14), '#fff8ee', 3.2, 0.08); G.haze = ('#4a3a44', 0.42); G.calm = 0.2; G.tone = 0.066; G.lift = dict(floor=(0.03, 0.6), land=(0.03, 0.7), prop=(0.03, 0.7)); rnd = G.rnd
-    slab, wall, br, org, white, paint = painted(stone('slab', '#d8b48a', '#bc946a', 0.32, 0.5, 0.03, cracks=0), 16, court), stone('wall', '#6a6570', '#4c4852', 0.7, 0.8, 0.15, cracks=0), plain('bronze', '#e07828', 0.4, 0.35), plain('orange', '#e06a1c', 0, 0.35), plain('lamp', '#fff4dc', glow=1.0), plain('white', '#ece8e0', 0, 0.5)
-    G.floor(slab, MID('panel', '#58565a', '#4e4c50'), br, layout='plank', shape=rrect(0, 0, 28.6, 23.4, 3.2, 8), star=5, step=1.0, runes=False, lines=False); hoops(G, br, plain('plate', '#d8d4cc', 0, 0.4), org);
-    G.edge(wall, br, 1.2, 1, 0.6); G.ground(stone('track', '#7c3e2a', '#643222', 0.85, 0.6, 0.15, cracks=0), lambda x, y, r, a: -1.25 + 0 * x, r0=9, n=(96, 6)); g, c, o, l = Geo(), Geo(), Geo(), Geo(); ell = lambda r, a: (r * 1.16 * math.cos(a), r * math.sin(a)); A = np.linspace(0, T, 80, endpoint=False)
+    k = Sky(); k.fade((-1, '#141018'), (-0.05, '#2a2430'), (0.02, '#6a5468', 1.0), (0.2, '#1c2038'), (1, '#070a16')); k.stars(900, power=0.8); k.clouds('#7c6880', '#1c1c30', 0.4, 2, 0.02, 0.6, 9, 4); G.panorama(k, 1.1); G.sun((-12, 7, 14), '#fff8ee', 3.2, 0.08); G.haze = ('#4a3a44', 0.42); G.calm = 0.9; G.tone = 0.066; G.lift = dict(floor=(0.03, 0.6), land=(0.03, 0.7), prop=(0.03, 0.7)); rnd = G.rnd
+    dusk = ('#2e2c36', '#494652', '#6c6874'); wall, br, org, white, paint = soft('wall', *dusk, 'stone', 0.7), plain('bronze', '#c87038', 0.4, 0.35), plain('orange', '#e06a1c', 0, 0.35), plain('lamp', '#fff4dc', glow=1.0), plain('white', '#ece8e0', 0, 0.5)
+    arc = lambda r, a, b, x, y=0.0, n=24: [(x + r * math.cos(t), y + r * math.sin(t)) for t in np.linspace(a, b, n)]; mark = dict(up=-0.008, tone=1.3, soft=0.03); court_ = [dict(P=[(12.3, 10.2), (-12.3, 10.2), (-12.3, -10.2), (12.3, -10.2)], ring=True, w=0.05, **mark), dict(r=2.72, w=0.035, **mark)]
+    for sg in (-1, 1): court_ += [dict(P=[(sg * 12.25, 2.5), (sg * 8.3, 2.5), (sg * 8.3, -2.5), (sg * 12.25, -2.5)], w=0.035, **mark), dict(P=[(sg * 12.3, 2.5), (sg * 8.3, 2.5), (sg * 8.3, -2.5), (sg * 12.3, -2.5)][::sg], up=0.0, tone=-0.8, soft=0.03)]
+    G.quiet(dusk, 0.55, ('orange', 'lamp', 'cloth')); G.tone = tones.FAMILY['sports']['tone']; G.floor(None, None, None, shape=rrect(0, 0, 28.6, 23.4, 3.2, 8), finish=tones.floor_of('sports', star=5, marks=court_)); hoops(G, br, plain('plate', '#d8d4cc', 0, 0.4), org);
+    G.edge(wall, br, 1.2, 1, 0.6); G.ground(soft('track', '#4a3230', '#654540', '#80605a', rough=0.85, edge=0), lambda x, y, r, a: -1.25 + 0 * x, r0=9, n=(96, 6)); g, c, o, l = Geo(), Geo(), Geo(), Geo(); ell = lambda r, a: (r * 1.16 * math.cos(a), r * math.sin(a)); A = np.linspace(0, T, 80, endpoint=False)
     o.grid([[(*ell(18.2 + u, a), -1.24 + v) for u, v in ((0, 0), (0, 1.1), (0.25, 1.1), (0.25, 0))] for a in A], (True, False)); rows = 12
     for i in range(rows): r = 18.6 + i * 1.3; z = -0.7 + i * 0.95; g.grid([[(*ell(q, a), h) for q, h in ((r, z - 1), (r, z - 0.05), (r + 0.05, z), (r + 1.32, z))] for a in A], (True, False))
     g.grid([[(*ell(q, a), h) for q, h in ((34.2, 9.7), (34.2, 13.6), (35.2, 13.6))] for a in A], (True, False)); o.grid([[(*ell(q, a), h) for q, h in ((34.1, 12.2), (34.1, 12.9))] for a in A], (True, False)); cols = [Geo() for _ in range(4)]
@@ -1195,7 +1244,7 @@ def sports(G):
             w_ = (*ell(r + rnd.uniform(-0.15, 0.15), a), z + rnd.uniform(-0.12, 0.12)); c_ = cols[side if rnd.random() < 0.45 else rnd.randrange(4)]; f = rnd.uniform(0.9, 1.12)
             card(c_, w_, a, [(-0.33 * f, 0), (0.33 * f, 0), (0.4 * f, 0.42 * f), (0.2 * f, 0.66 * f), (-0.2 * f, 0.66 * f), (-0.4 * f, 0.42 * f)], 0.26); card(skin[rnd.randrange(3)], (w_[0] - math.cos(a) * 0.05, w_[1] - math.sin(a) * 0.05, w_[2] + 0.84 * f), a, [(0.19 * math.cos(q), 0.23 * math.sin(q)) for q in np.linspace(0, T, 6 if i < 5 else 5, endpoint=False)], 0.16)
             if rnd.random() < 0.13: [card(c_, w_, a, [(sg * 0.3, 0.42), (sg * 0.42, 0.4), (sg * 0.56, 1.25), (sg * 0.44, 1.27)][::sg], 0.05) for sg in (-1, 1)]
-    for q, col in zip(cols, ('#e8863c', '#d8d0c4', '#4c4a5c', '#b04c28')): G.add(q, plain('crowd' + col, col, 0, 0.8), sharp=89, turn=False, move=dict(do='crowd'))
+    for q, col in zip(cols, ('#b8764c', '#a8a0a0', '#4c4a5c', '#7c4c40')): G.add(q, plain('crowd' + col, col, 0, 0.8), sharp=89, turn=False, move=dict(do='crowd'))
     for q, col in zip(skin, ('#c08c68', '#8a5a3e', '#4a3026')): G.add(q, plain('skin' + col, col, 0, 0.7), sharp=89, turn=False, move=dict(do='crowd'))
     G.add(g, wall, turn=False); G.add(o, org, turn=False)
     for a in (0.42, 1.02, 2.12, 2.72, -0.42, -2.72, -1.1, -2.04):  # floodlight masts
