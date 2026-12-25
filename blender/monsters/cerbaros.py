@@ -140,7 +140,7 @@ m.add(g, bones=[x for x in m.bones if x != 'root'], power=5)
 for n, H in HEAD.items():
     h, f, u, s, k = (H[x] for x in ('h', 'f', 'u', 's', 'k'))
     for q in (1, -1):
-        slit(m, S, h(.325, .052, q * .225), unit(f * .66 + s * q * .74 + u * .10), .088 * k, 'head' + n, up=u, slope=24, tall=.44)
+        eye(m, S.snap(h(.335, .068, q * .225))[0] - unit(f * .66 + s * q * .74) * .020 * k, unit(f * .66 + s * q * .74 - u * .06), .060 * k, 'head' + n, up=unit(u - s * q * .62), tall=.50, pupil=(.34, .8))          # the eye of a dog: small, amber, round pupil, dark rim
     fangs(m, h, f, u, s, k, 'head' + n, 'jaw' + n, LG, 1.06, col='#f3ead6')
 m.soft = [dict(bones=TL[1:], w=.42, gain=.7, amp=5, axis=(0, 0, 1), most=24)]
 NK = 'CLR'
