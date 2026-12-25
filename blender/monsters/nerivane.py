@@ -596,7 +596,7 @@ DR = []
 for i, d in enumerate(fib(9, .4)):
     fxb(f'fx_drop{i}', END)
     DR.append(unit(d * [1, .55, 1] + A(0, .35, .30)))
-    m.add(ball(.042 + .016 * (i % 3), 10, 6).move(*END).paint('#dff8ff').use('glow:#bff2ff'), f'fx_drop{i}')
+    m.add(ball(.042 + .016 * (i % 3), 10, 6).grad('#7fd4f5', '#ffffff').move(*END).use('fx'), f'fx_drop{i}')
 # on the ground: a rising collar of water, a ring, two sickles that run round
 fxb('fx_surge'); m.add(crown(16, .80, .85, 3, .45), 'fx_surge')
 fxb('fx_pool'); m.add(disc_ring(1.15, .16, 72, W0, W1, 1, 0, .03), 'fx_pool'); m.add(disc_ring(.90, .05, 72, W0, W1, .9, .2, .03), 'fx_pool')

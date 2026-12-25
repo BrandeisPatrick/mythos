@@ -1,0 +1,57 @@
+{
+  "slug": "abyssel",
+  "name": "Abyssel, Coil of the Trench",
+  "attribute": "WATER",
+  "type": "Deep Sea Eel",
+  "deck": "Fish",
+  "role": "small",
+  "accent": "#a8fff0",
+  "lore": "It lies where the last light ends, and the lights the divers follow are its own. Of those who reached the bottom, all were carried back to the surface, and none would say by what.",
+  "level": 3,
+  "atk": 1200,
+  "defense": 1900,
+  "range": "ranged",
+  "model": "abyssel.glb",
+  "art": "abyssel_art.png",
+  "tris": 110112,
+  "bones": 105,
+  "size": [
+    1.88,
+    1.91,
+    1.75
+  ],
+  "min": [
+    -0.87,
+    -0.93,
+    -0.03
+  ],
+  "max": [
+    1.01,
+    0.98,
+    1.72
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.333,
+      "loop": false,
+      "hit": 1.067
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.567
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
