@@ -1,0 +1,62 @@
+{
+  "slug": "lettuce",
+  "name": "Crisp Lettuce",
+  "role": "normal",
+  "attribute": "EARTH",
+  "type": "Food",
+  "level": 2,
+  "atk": 700,
+  "defense": 1300,
+  "accent": "#a8d84a",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Picked behind the kitchen with the dew still on it, and it snaps when you break it.",
+  "deck": "Kitchen",
+  "model": "lettuce.glb",
+  "art": "lettuce_art.png",
+  "tris": 19152,
+  "bones": 13,
+  "size": [
+    3.16,
+    3.04,
+    1.15
+  ],
+  "min": [
+    -1.57,
+    -1.49,
+    0.14
+  ],
+  "max": [
+    1.59,
+    1.55,
+    1.3
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.2,
+      "loop": true
+    },
+    "summon": {
+      "seconds": 1.933,
+      "loop": false
+    },
+    "attack": {
+      "seconds": 2.267,
+      "loop": false,
+      "hit": 0.967
+    },
+    "defend": {
+      "seconds": 1.933,
+      "loop": false,
+      "guard": [
+        0.3,
+        1.467
+      ]
+    },
+    "defeat": {
+      "seconds": 1.8,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
