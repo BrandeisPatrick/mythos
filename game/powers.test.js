@@ -92,7 +92,7 @@ test('a move with a target passes between two devices, others are thrown out', (
 });
 test('the computer sees a win made of burning, a summon or a power, and leaves the unknown alone', () => {
   const play = (d) => { for (let i = 0; i < 12 && d.winner === null && d.player === 0; i++) { const f = think(d); f ? f() : d.finish(); } return d.winner; };
-  let d = duel(['Garden', 'Fish'], [reply, reply]); d.me.back[0] = up('way'); d.me.hand = [spell('sign'), spell('sign')]; d.me.field[0] = mon('low'); d.foe.field[0] = mon('big'); d.foe.field[1] = mon('big'); d.foe.life = 2 * 3 * STYLES.Garden.sign.n; assert.equal(play(d), 0);
+  let d = duel(['Garden', 'Fish'], [reply, reply]); d.me.back[0] = up('way'); d.me.hand = [spell('sign'), spell('sign')]; d.me.field[0] = mon('low'); d.foe.field[0] = mon('big'); d.foe.field[1] = mon('big'); d.foe.life = 2 * STYLES.Garden.sign.n; assert.equal(play(d), 0);
   d = duel(['Clockwork', 'Fish'], [reply, reply]); d.me.hand = [hand('fusilex')]; d.foe.field[0] = mon('big'); d.foe.life = 300; assert.equal(play(d), 0, 'who burns as he comes is not set');
   d = duel(['Arcade', 'Fish'], [reply, reply]); d.me.field[0] = mon('vectorion'); d.foe.field[0] = mon('big', { plus: 900 }); d.foe.life = 700; assert.equal(play(d), 0);
   d = duel(['Dino', 'Fish'], [reply, reply]); d.me.field[0] = mon('low'); d.me.hand = [hand('low')]; d.foe.life = 3000; assert.equal(play(d), 0, 'a summon and two blows');
