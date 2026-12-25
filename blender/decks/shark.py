@@ -346,13 +346,21 @@ class Shark(Monster):
                 q += h / (np.linalg.norm(h, axis=1, keepdims=True) + 1e-9) * inset * np.sin(np.linspace(0, math.pi, n))[:, None] ** .5 + A(0, 0, inset * .45)
             s.lips.append(q)
 
+    def _bite(s, g, which, P):
+        """Gum and teeth. The upper row slides with the bone gum, but its ends stay at the corners of the mouth, just as the lining does."""
+        if which:
+            return s.add(g, 'jaw')
+        i = np.argmin(((g.v[:, None] - P[None]) ** 2).sum(2), 1)
+        w = np.sin(math.pi * i / (len(P) - 1)) ** .3 * (1 - float(smoothstep(.09, .1, .9)))
+        return s._put(s.own(g, np.column_stack([w, 1 - w]), ['gum', 'head']))
+
     def gums(s, r=.022, inset=(.0, .0), colour=GUM, cut=.06):
         for which, P in enumerate(s.lips):
             n = len(P)
             q = P[int(n * cut):n - int(n * cut)]
             q = q[np.linspace(0, len(q) - 1, 14).round().astype(int)] + A(0, 0, (.35 if which == 0 else -.35) * r)
             rr = r * np.sin(np.linspace(.35, math.pi - .35, len(q))) ** .5
-            s.add(tube(q, rr, 8, 3, sharp=180).paint(colour).surface('smooth').brush(lambda t: t.shade(.35, t.hollow, '#7a1038').light(.2, np.maximum(t.n[:, 1] * -1, 0))), 'jaw' if which else 'gum')
+            s._bite(tube(q, rr, 8, 3, sharp=180).paint(colour).surface('smooth').brush(lambda t: t.shade(.35, t.hollow, '#7a1038').light(.2, np.maximum(t.n[:, 1] * -1, 0))), which, P)
 
     def teeth(s, n=(16, 14), size=(.09, .07), wide=.62, lean=.25, profile=None, span=.9, thick=.34, hook=.25, drop=(0, 0)):
         """Rows of teeth, upper and lower; size falls towards the corners. profile(k in -1..1) -> factor."""
@@ -389,7 +397,7 @@ class Shark(Monster):
                 T.p0 = np.column_stack([np.zeros(33), np.zeros(33), np.append(np.repeat([-.2, .1, .5, .82], 8), 1)])
                 out = T if out is None else out + T
             web(out, 33, 8)
-            s.add(out.use('bone').surface('smooth').paint(IVORY).brush(ivory).tile('bone', plain=True), 'jaw' if which else 'gum')
+            s._bite(out.use('bone').surface('smooth').paint(IVORY).brush(ivory).tile('bone', plain=True), which, P)
 
     # ---------------------------------------------------------------- eyes
     def eye(s, y, v, r=.05, iris=CORAL, sink=.66, brow=12, slit=True, look=(0, -.55, .12), lid=72, pitch=-8, coat=None, bone='head', pupil=.34):
