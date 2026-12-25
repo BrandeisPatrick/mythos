@@ -52,8 +52,23 @@ def unit3(n):
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 
 
+HZ0, HZ, BIG = 1.24, 1.98, 1.12                   # where his hips were drawn, where they are, and how much larger the body is
+
+
+def high(p):
+    return (np.asarray(p, float) - V(0, .04, HZ0)) * BIG + V(0, .04, HZ)
+
+
 class Admiral(Monster):
-    """Adds ready-made weights: g.w = ('custom', bone names, one row of weights a vertex)."""
+    """Adds ready-made weights: g.w = ('custom', bone names, one row of weights a vertex).
+    While `up` is set, whatever is added is drawn as if he stood low, and lifted onto his long arms (a little larger too)."""
+    up = False
+
+    def add(s, g, *a, **k):
+        if s.up:
+            g = g.copy()
+            g.v = high(g.v)
+        return super().add(g, *a, **k)
 
     def _weights(s, g):
         if g.w[0] != 'custom':
@@ -81,32 +96,32 @@ m = Admiral('thalgrim', 'Thalgrim, Kraken Admiral', deck='Fish', attribute='DARK
 # ================================================================ skeleton
 
 N_A, N_B = 8, 10                                  # arms, and bones in each
-ALEN = 3.85
+ALEN = 4.75
 AL = ALEN / N_B
 ANG = [28, 72, 115, 155, -155, -115, -72, -28]    # where each arm leaves the body: 0 in front, towards his left
 CMP, ANC, GUN1, FREE1, FREE2, GUN2, GUN3, SAB = range(8)
 HOLD = {CMP: 'compass', ANC: 'anchor', GUN1: 'gun1', GUN2: 'gun2', GUN3: 'gun3', SAB: 'sabre'}
-HZ = 1.24
 radial = lambda i: V(math.sin(math.radians(ANG[i])), -math.cos(math.radians(ANG[i])), 0)
-base0 = lambda i: V(0, .04, HZ) + radial(i) * V(.27, .25, 1)
+base0 = lambda i: V(0, .04, HZ + .07) + radial(i) * V(.17, .15, 1)            # close together, so that they grow out of one body
 
 m.bone('root', (0, 0, 0), (0, 0, .4))
-m.bone('hips', (0, .04, 1.25), (0, .04, 1.52), 'root')
-m.bone('waist', (0, .04, 1.52), (0, .04, 1.82), 'hips')
-m.bone('chest', (0, .04, 1.82), (0, .04, 2.28), 'waist')
-m.bone('neck', (0, .02, 2.28), (0, -.02, 2.44), 'chest')
-m.bone('head', (0, -.02, 2.44), (0, -.02, 2.95), 'neck')
-m.bone('dome', (0, .14, 2.86), (0, .62, 2.98), 'head')
+up_bone = lambda n, a, b, p: m.bone(n, tuple(high(a)), tuple(high(b)), p)
+up_bone('hips', (0, .04, 1.25), (0, .04, 1.52), 'root')
+up_bone('waist', (0, .04, 1.52), (0, .04, 1.82), 'hips')
+up_bone('chest', (0, .04, 1.82), (0, .04, 2.28), 'waist')
+up_bone('neck', (0, .02, 2.28), (0, -.02, 2.44), 'chest')
+up_bone('head', (0, -.02, 2.44), (0, -.02, 2.95), 'neck')
+up_bone('dome', (0, .14, 2.86), (0, .62, 2.98), 'head')
 for i in range(5):                                                       # the beard, and the two ends of the moustache
     x = (-.26, -.13, 0, .13, .26)[i]
     y = (-.21, -.31, -.34, -.31, -.21)[i]
-    m.bone(f'beard{i + 1}', (x, y, 2.44), (x * 1.1, y - .10, 2.06), 'head')
+    up_bone(f'beard{i + 1}', (x, y, 2.44), (x * 1.1, y - .10, 2.06), 'head')
 CL = [-128, -64, 0, 64, 128]                                             # cloak columns: 0 behind
 for i, a in enumerate(CL):
     d = V(math.sin(math.radians(a)), math.cos(math.radians(a)), 0)
     p = [V(0, .04, z) + d * r * V(1.12, .92, 1) for z, r in ((2.12, .50), (1.62, .66), (1.12, .84))]
-    m.bone(f'clk{i + 1}a', tuple(p[0]), tuple(p[1]), 'chest')
-    m.bone(f'clk{i + 1}b', tuple(p[1]), tuple(p[2]), f'clk{i + 1}a')
+    up_bone(f'clk{i + 1}a', tuple(p[0]), tuple(p[1]), 'chest')
+    up_bone(f'clk{i + 1}b', tuple(p[1]), tuple(p[2]), f'clk{i + 1}a')
 arms = []
 for i in range(N_A):
     b = base0(i)
@@ -282,8 +297,10 @@ def pearl(p, r, bone, seg=9):
     return g
 
 
-def rope(pts, r, cols=(GOLD, GOLD2), sides=8, res=4, mat='metal', closed=False, flat=1.0):
-    """A rounded trim along a line."""
+def rope(pts, r, cols=(GOLD, GOLD2), sides=6, res=3, mat='metal', closed=False, flat=1.0):
+    """A rounded trim along a line. Thin trims need five sides at most: the web model then keeps its triangles for the arms."""
+    sides = min(sides, 5)
+    res = min(res, 3)
     P = np.asarray(pts, float)
     if closed:
         P = np.vstack([P, P[:1]])
@@ -292,9 +309,9 @@ def rope(pts, r, cols=(GOLD, GOLD2), sides=8, res=4, mat='metal', closed=False, 
     return g.paint(cols[0]).tint(cols[1], smoothstep(n[:, 2] - n[:, 1] * .3, .2, .9)).use(mat)
 
 
-def turned(o, d, pr, cols, mat, seg=28, face=(0, -1, 0)):
+def turned(o, d, pr, cols, mat, seg=20, face=(0, -1, 0)):
     """A turned part: profile [(t, radius)...] along d from o; cols (from, to)."""
-    g = lathe([(r, t) for t, r in pr], seg, 1, sharp=50).grad(cols[0], cols[1], 'z')
+    g = lathe([(r, t) for t, r in pr], min(seg, 26), 1, sharp=50).grad(cols[0], cols[1], 'z')
     return g.aim(o, d, face).use(mat)
 
 
@@ -325,6 +342,7 @@ def shell_of(fn, us, vs, thick, col, lining=None, mat='cloth', sharp=180):
 
 
 # ================================================================ head
+m.up = True
 
 EC, ER = V(.215, -.225, 2.63), .092
 
@@ -351,9 +369,9 @@ m.add(g.skin(['neck', 'head', 'dome'], 4).surface('smooth', 1, .4))
 
 for k in range(4):                                       # an even row of pale ovals down each side of the dome
     P_, N_ = cast(V(0, .10 + .165 * k, 2.90), (1, 0, .62 - .06 * k), field)
-    m.add(ball((.050 - .006 * k, .085 - .009 * k, .012), 14, 6).aim(P_, N_, (0, 0, 1)).paint(SKIN4).surface('smooth', 1, .2), 'dome', mirror=True)
+    m.add(ball((.050 - .006 * k, .085 - .009 * k, .012), 10, 4).aim(P_, N_, (0, 0, 1)).paint(SKIN4).surface('smooth', 1, .2), 'dome', mirror=True)
 look = unit(V(.42, -.88, -.05))
-b = ball(ER, 22, 13)
+b = ball(ER, 18, 10)
 q = b.v / ER
 b.paint('#0c8f78').tint('#35e0b4', smoothstep(np.hypot(q[:, 0], q[:, 1]), .30, .62))
 m.add(ball((.050, .020, .012), 18, 8).aim(EC + look * (ER - .001), look).paint('#04110f').use('gem').surface('smooth', 1, .1), 'head', mirror=True)
@@ -390,13 +408,13 @@ for i in range(9):
     L_ = .50 - .16 * abs(math.sin(a)) ** 1.5
     sg = 1 if i % 2 else -1
     pts = [o - d * .03 + V(0, 0, .02), o + d * .055 + V(0, 0, -.06), o + d * .075 + V(0, 0, -L_ * .55), o + d * .115 + V(sg * .02, 0, -L_ * .85), o + d * .185 + V(sg * .035, 0, -L_ * .93), o + d * .205 + V(sg * .03, 0, -L_ * .80)]
-    g = tube(pts, [.050, .052, .040, .028, .020, .010], 9, 3, sharp=180)
+    g = tube(pts, [.050, .052, .040, .028, .020, .010], 8, 2, sharp=180)
     t = smoothstep(2.46 - g.v[:, 2], 0, L_)
     g.col[:, :3] = mix(SKIN, SKIN4, t) if i % 2 == 0 else mix(SKIN3, SKIN2, t)
     nm = [f'beard{j + 1}' for j in range(5)]
     g.skin(['head', nm[min(4, int(i / 1.8))]], 3)
     m.add(g.surface('smooth', 1, .3))
-g = tube([V(.045, -.335, 2.505), V(.13, -.375, 2.48), V(.25, -.36, 2.455), V(.36, -.30, 2.50), V(.405, -.27, 2.585), V(.36, -.265, 2.635), V(.325, -.275, 2.60)], [.030, .052, .046, .034, .024, .017, .009], 10, 4, sharp=180)
+g = tube([V(.045, -.335, 2.505), V(.13, -.375, 2.48), V(.25, -.36, 2.455), V(.36, -.30, 2.50), V(.405, -.27, 2.585), V(.36, -.265, 2.635), V(.325, -.275, 2.60)], [.030, .052, .046, .034, .024, .017, .009], 8, 3, sharp=180)
 g.paint(SKIN2).tint(SKIN4, smoothstep(np.abs(g.v[:, 0]), .15, .40))
 m.add(g.surface('smooth', 1, .3), 'head', mirror=True)
 
@@ -581,18 +599,19 @@ for q in (1, -1):
     m.add(g, 'chest')
     m.add(ring(.196, .022, 28, 6).aim(o + d * .008, d).grad(GOLD3, GOLD2, 'z').use('metal'), 'chest')
     m.add(ring(.115, .010, 24, 5).aim(o + d * .050, d).paint(GOLD2).use('metal'), 'chest')
-    m.add(ball((.048, .048, .030), 16, 10).aim(o + d * .056, d).paint(GLOW).tint(GLOW2, lambda v, n: smoothstep(n[:, 2], .3, 1)).use('glow:#46f2c0'), 'chest')
+    m.add(ball((.048, .048, .030), 12, 6).aim(o + d * .056, d).paint(GLOW).tint(GLOW2, lambda v, n: smoothstep(n[:, 2], .3, 1)).use('glow:#46f2c0'), 'chest')
     for i in range(11):
         t = math.radians(-110 + 22 * i)
         r = V(math.cos(t) * q, math.sin(t), 0)
         r = unit(r - d * (r @ d))
-        for j, (s_, h) in enumerate(((.031, .0), (.027, .058), (.023, .108))):
-            pearl(o + r * (.205 + .010 * j) + V(0, 0, -.020 - h), s_, 'chest', 7)
+        for j, (s_, h) in enumerate(((.034, .0), (.028, .064))):
+            pearl(o + r * (.205 + .010 * j) + V(0, 0, -.020 - h), s_, 'chest', 6)
 
 # ================================================================ arms
+m.up = False
 
-arad = lambda s: .158 * (1 - s / ALEN) ** .72 + .036
-tail_n = 38
+arad = lambda s: .205 * (1 - s / ALEN) ** .74 + .046
+tail_n = 62
 for i in range(N_A):
     b, d = base0(i), radial(i)
     sv = np.concatenate([[-.16, -.08], np.linspace(0, ALEN - .02, tail_n)])
@@ -600,7 +619,7 @@ for i in range(N_A):
         rr = [arad(max(s, 0)) for s in sv]
     else:
         rr = [arad(max(s, 0)) * (1 if s < ALEN - .5 else max(.25, (ALEN - s) / .5) ** .7) for s in sv]
-    g = tube([b + d * s for s in sv], rr, 13, 1, up=(0, 0, 1), sharp=180)
+    g = tube([b + d * s for s in sv], rr, 14, 1, up=(0, 0, 1), sharp=180)
     sg = (g.v - b) @ d
     side = np.cross(d, (0, 0, 1))
     w, z = (g.v - b) @ side, g.v[:, 2] - b[2]
@@ -613,20 +632,21 @@ for i in range(N_A):
     # two ordered rows of suckers that shrink to the tip
     s = .50
     k = 0
-    while s < ALEN - .16:
+    while s < ALEN - .22:
         r = arad(s)
-        q = r * .40
+        q = r * .46
         for sd in (1, -1):
             u = unit(side * sd * .56 + V(0, 0, -1))
             o = b + d * (s + (q * .5 if sd > 0 else -q * .5)) + u * r * .955
             bone = arms[i][min(int(s / AL), N_B - 1)]
             t = np.arange(7) * 2 * math.pi / 7
-            g = Geo(np.vstack([np.stack([w_ * q * np.cos(t), w_ * q * np.sin(t), np.full(7, h_)], 1) for w_, h_ in ((1.05, -.012), (1.0, q * .34), (.66, q * .40))]),
-                    [(7 * a_ + e_, 7 * a_ + (e_ + 1) % 7, 7 * a_ + 7 + (e_ + 1) % 7, 7 * a_ + 7 + e_) for a_ in (0, 1) for e_ in range(7)], sharp=60)
+            small = r < .115                                    # near the tips one ring is enough
+            g = Geo(np.vstack([np.stack([w_ * q * np.cos(t), w_ * q * np.sin(t), np.full(7, h_)], 1) for w_, h_ in (((1.05, -.012), (.70, q * .40)) if small else ((1.05, -.012), (1.0, q * .34), (.66, q * .40)))]),
+                    [(7 * a_ + e_, 7 * a_ + (e_ + 1) % 7, 7 * a_ + 7 + (e_ + 1) % 7, 7 * a_ + 7 + e_) for a_ in ((0,) if small else (0, 1)) for e_ in range(7)], sharp=60)
             m.add(g.aim(o, u, d).paint(SKIN4).surface('smooth', 1, .2), bone)
             g = Geo([(q * .68 * math.cos(t), q * .68 * math.sin(t), q * .42) for t in np.arange(7) * 2 * math.pi / 7], [tuple(range(7))], sharp=60)
             m.add(g.aim(o, u, d).paint(GLOW).use('glow:#46f2c0'), bone)
-        s += q * 2.75
+        s += q * 2.9
         k += 1
 
 
@@ -634,7 +654,7 @@ def grip_coil(h, r, x0, x1, turns=2.2, r0=.052, axis=1):
     """The tip of an arm wound round a handle that lies along the item's own axis."""
     o = REST[h]
     pts, rr = [], []
-    for u in np.linspace(0, 1, 30):
+    for u in np.linspace(0, 1, int(14 * turns)):
         a = 2 * math.pi * turns * u
         c = V(math.cos(a), 0, math.sin(a)) * (r + r0 * (1 - .55 * u) * .85)
         pts.append(o + V(0, -(x0 + (x1 - x0) * u), 0) + c)
@@ -694,7 +714,7 @@ h = 'anchor'
 m.add(turned(IT(h, -.36), F_, [(0, 0), (0, .046), (.03, .056), (.10, .050), (.60, .046), (1.02, .062), (1.10, .058), (1.12, 0)], ('#5a6f9c', '#8ba2cc'), 'metal', 18), h)
 for q in (1, -1):
     pts = [IT(h, .74, 0, 0), IT(h, .72, q * .20, 0), IT(h, .60, q * .40, 0), IT(h, .40, q * .53, 0), IT(h, .26, q * .57, 0)]
-    m.add(tube(pts, [(.066, .060), (.062, .052), (.054, .044), (.042, .034), (.0, .0)], 14, 5, up=(0, 0, 1), sharp=180).paint('#6c82b0').tint('#a9bfe4', lambda v, n: smoothstep(n[:, 1], .1, .9)).use('metal'), h)
+    m.add(tube(pts, [(.066, .060), (.062, .052), (.054, .044), (.042, .034), (.0, .0)], 10, 4, up=(0, 0, 1), sharp=180).paint('#6c82b0').tint('#a9bfe4', lambda v, n: smoothstep(n[:, 1], .1, .9)).use('metal'), h)
     g = fin([IT(h, .60, q * .30, 0), IT(h, .42, q * .36, 0), IT(h, .20, q * .575, 0)], [IT(h, .56, q * .56, 0), IT(h, .40, q * .64, 0), IT(h, .205, q * .58, 0)], (0, 0, 1), .034, 14, 14, c0=GOLD3, c1=GOLD, c2=GOLD2, rays=0, tipw=.6)
     m.add(g.use('metal'), h)
 m.add(turned(IT(h, -.24, -.36), (1, 0, 0), [(0, 0), (0, .040), (.05, .046), (.10, .034), (.32, .044), (.40, .044), (.62, .034), (.67, .046), (.72, .040), (.72, 0)], (WINE, WINE2), 'cloth', 18, (0, 0, 1)).surface('smooth'), h)
@@ -709,14 +729,14 @@ grip_coil(h, .050, -.13, .14, 2.0, .056)
 for h in ('gun1', 'gun2', 'gun3'):
     pr = [(-.36, 0), (-.36, .030), (-.335, .046), (-.31, .030), (-.285, .070), (-.262, .150), (-.225, .172), (-.19, .176), (-.175, .160), (-.05, .152), (-.045, .170), (-.015, .170), (-.010, .148), (.20, .128), (.205, .146), (.235, .146),
           (.24, .124), (.40, .114), (.44, .132), (.475, .165), (.505, .170), (.515, .150), (.510, .100), (.36, .088), (.34, 0)]
-    g = lathe([(r, t) for t, r in pr], 20, 1, sharp=50).aim(REST[h], F_)
+    g = lathe([(r, t) for t, r in pr], 18, 1, sharp=50).aim(REST[h], F_)
     t = REST[h][1] - g.v[:, 1]
     r = np.hypot(g.v[:, 0] - REST[h][0], g.v[:, 2] - REST[h][2])
     g.paint(BRONZE).tint(BRONZE2, smoothstep(g.v[:, 2] - REST[h][2], .02, .16) * .7)
     hoop = ((t > -.23) & (t < -.18)) | ((t > -.047) & (t < -.013)) | ((t > .203) & (t < .237)) | ((t > .47) & (r > .12))
     g.tint(GOLD2, hoop * .9).tint('#0b2a2a', ((t > .33) & (r < .102)) * 1.0)
     m.add(g.use('metal'), h)
-    m.add(ball((.082, .012, .082), 20, 8).move(*IT(h, .368)).paint(GLOW).use('glow:#46f2c0'), h)
+    m.add(ball((.082, .012, .082), 12, 4).move(*IT(h, .368)).paint(GLOW).use('glow:#46f2c0'), h)
     for q in (1, -1):                                          # dolphin handles on top
         m.add(rope([IT(h, -.03, q * .055, .135), IT(h, .02, q * .060, .205), IT(h, .12, q * .058, .200), IT(h, .18, q * .050, .120)], .016, sides=8, res=4), h)
         m.add(turned(IT(h, .08, q * .11), (q, 0, 0), [(0, 0), (0, .040), (.09, .040), (.10, .030), (.10, 0)], (GOLD, GOLD2), 'metal', 16, (0, 0, 1)), h)
@@ -770,8 +790,15 @@ class Body:
 
 
 # An arm: where its tip is, which way it comes in, and where it lies on the ground.
+def hand(p):
+    """A place in reach of the low figure -> the same place on the tall one, drawn in at the sides."""
+    x, y, z = p
+    k = float(smoothstep(z, .7, 1.5))
+    return V(x * .86, y * (.90 if y > 0 else 1), z + k * (HZ - HZ0 + .12 * (z - HZ0)))
+
+
 def arm_(px, py, pz, dx, dy, dz, gx, gy):
-    return (px, py, pz, *unit((dx, dy, dz)), gx, gy)
+    return (*hand((px, py, pz)), *unit((dx, dy, dz)), gx * .92, gy)
 
 
 STANCE = dict(
@@ -794,7 +821,7 @@ def curve(p):
 
 def lay_arm(b, dn, c, sway):
     """Joints of one arm from its base b (leaving along dn) to the tip, over the ground, at its full length."""
-    P, d, G = V(*c[:3]), V(*c[3:6]), V(c[6], c[7], .165)
+    P, d, G = V(*c[:3]), V(*c[3:6]), V(c[6], c[7], .275)
     out = unit(G * V(1, 1, 0) - b * V(1, 1, 0))
     tip_low = P[2] < .7
     fw = P - G
@@ -833,7 +860,7 @@ def lay_arm(b, dn, c, sway):
                 else:
                     J[i] += e / 2
                     J[i + 1] -= e / 2
-    J[1:, 2] = np.maximum(J[1:, 2], [arad(AL * (i + 1)) * 1.02 for i in range(N_B)])
+    J[1:, 2] = np.maximum(J[1:, 2], [arad(AL * (i + 1)) * 1.22 + .012 for i in range(N_B)])
     return J
 
 
@@ -1018,7 +1045,7 @@ def strip(P, cols, al, closed=False):
     return Geo(P.reshape(-1, 3), f, col.reshape(-1, 4), 'fx', 180)
 
 
-def tongue(pts, r, c0=SEA, c1=FOAM, a0=.75, a1=.95, sides=6, res=3, flat=.55):
+def tongue(pts, r, c0=SEA, c1=FOAM, a0=.75, a1=.95, sides=5, res=2, flat=.55):
     """A drawn-out drop of water along a curve, with a rounded head and a sharp end where r is 0."""
     r = np.asarray(r, float)
     g = tube(pts, np.stack([r, r * flat], 1), sides, res, sharp=180)
@@ -1032,7 +1059,7 @@ def tongue(pts, r, c0=SEA, c1=FOAM, a0=.75, a1=.95, sides=6, res=3, flat=.55):
 
 def bead(c, r, col=AQUA, a=.9):
     """A round drop with a white glint."""
-    g = ball(r, 8, 6).paint(col, a)
+    g = ball(r, 6, 4).paint(col, a)
     g.tint(FOAM, lambda v, n: smoothstep(n[:, 2] - n[:, 1] * .4, .55, .75))
     return g.move(*c).use('fx')
 
@@ -1052,13 +1079,37 @@ def play(keys, bone, *k):
         d['loc'] = tuple(rest[1]) if len(rest) > 1 else (0, 0, 0)
 
 
-def ripple(R, w, n=48, a=.95, z=0.0):
+def ripple(R, w, n=40, a=.95, z=0.0):
     """Flat ring on the ground with a crest of foam."""
+    n = min(n, 40)
     t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     rs = np.array([R - w, R - w * .35, R, R + w * .30, R + w * .6])
     hs = np.array([0, .5, 1, .5, 0]) * w * .5
     P = np.array([[(q * math.cos(x), q * math.sin(x), z + h) for q, h in zip(rs, hs)] for x in t])
     return strip(P, (SEA, AQUA, FOAM, AQUA, SEA), (0, a * .6, a, a * .7, 0), True)
+
+
+def veil(at, ax, R, n, seed):
+    """Gun smoke: thin curling sheets round an axis, soft at every edge, never a ball."""
+    ax = unit(ax)
+    x = unit(np.cross(ax, (0, 0, 1)))
+    y = np.cross(x, ax)
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        a0, turn, w = 2 * math.pi * i / n + rng.uniform(-.4, .4), rng.uniform(2.6, 3.8), R * rng.uniform(.30, .52)
+        far = rng.uniform(-.5, .5)
+        P, Al = [], []
+        for u in np.linspace(0, 1, 17):
+            a = a0 + turn * u
+            r = R * (1.10 - .70 * u ** 1.3 + .09 * math.sin(u * 8 + i * 2))   # rolls inwards like a drawn-out curl
+            e = x * math.cos(a) + y * math.sin(a)
+            c = at + e * r + ax * R * (1.5 * (u - .5) + far + .12 * math.sin(u * 6 + seed + i))
+            wd = w * (.35 + .65 * math.sin(math.pi * u)) * (1 + .22 * math.sin(u * 11 + i))
+            P.append([c + (e * .55 * k + ax * k * .8 - e * .35 * k * k) * wd for k in (-1, -.5, 0, .5, 1)])
+            Al.append(np.array([0, .16, .27, .16, 0]) * smoothstep(u, 0, .38) * smoothstep(u, 1, .55))
+        out.append(strip(P, ('#7f9fce', '#a5c0e2', '#dcebf9', '#c0d6ee', '#a5c0e2'), np.array(Al)))
+    return merge(out)
 
 
 def crown(at, ax, n, L, r, back=.2):
@@ -1071,13 +1122,14 @@ def crown(at, ax, n, L, r, back=.2):
         a = 2 * math.pi * i / n
         d = x * math.cos(a) + y * math.sin(a)
         l = L * (1 if i % 2 == 0 else .68)
-        out.append(tongue([at + d * l * .08 + ax * .10 * L, at + d * l * .45 - ax * .03 * L, at + d * l * .82 + ax * back * .3, at + d * l + ax * back], [r * .5, r * (1 if i % 2 == 0 else .74), r * .65, 0], FOAM, AQUA, .98, .88, res=4, flat=.5))
-        out.append(bead(at + d * (l + .10) + ax * (back + .04), r * (.5 if i % 2 == 0 else .36), FOAM if i % 4 else AQUA))
+        out.append(tongue([at + d * l * .08 + ax * .10 * L, at + d * l * .45 - ax * .03 * L, at + d * l * .82 + ax * back * .3, at + d * l + ax * back], [r * .5, r * (1 if i % 2 == 0 else .74), r * .65, 0], FOAM, AQUA, .98, .88, res=2, flat=.5, sides=5))
+        if i % 2 == 0:
+            out.append(bead(at + d * (l + .10) + ax * (back + .04), r * (.5 if i % 2 == 0 else .36), FOAM if i % 4 else AQUA))
     return merge(out)
 
 
 
-def swirl(at, ax, n, R, w, turns, cols, a=.92, r0=.10, dome=.0, seg=20):
+def swirl(at, ax, n, R, w, turns, cols, a=.92, r0=.10, dome=.0, seg=14):
     """Arms of water winding out from the middle of a disc: crisp crescents with a bright outer edge."""
     ax = unit(ax)
     x = unit(np.cross(ax, (.13, .2, 1)))
@@ -1102,7 +1154,7 @@ ATT, HIT = 84, 47
 FIRE = {'gun3': 20, 'gun1': 28, 'gun2': 38}
 AIM = {'gun3': V(-1.72, -.42, 1.98), 'gun1': V(1.42, .05, 2.42), 'gun2': V(-.98, .42, 2.98)}
 TGT = V(0, -6.2, 1.45)
-fwd = lambda h: tuple(unit(TGT + V(0, 0, .1) - AIM[h]))
+fwd = lambda h: tuple(unit(TGT + V(0, 0, .1) - hand(AIM[h])))
 A = {
     8: dict(hips=(0, .16, -.05, -5, 0, -8), waist=(-3, 0, -4), chest=(-4, 0, -6), head=(-4, 0, 6),
             a8=arm_(-.92, -.72, 2.30, -.1, .2, 1, -.80, -.92), sabre=(-.15, .25, 1, 0, .9, -.2),
@@ -1151,7 +1203,7 @@ def attack_fx(bodies):
     muzzle = lambda h, f: bodies[f].at(h, REST[h] + V(0, -.52, 0))
     GOAL = {'gun3': V(-.42, -5.9, 1.15), 'gun1': V(.50, -6.1, 1.75), 'gun2': TGT}
     b = fxb('gather', (0, .05, .03))                                       # tide drawn in under him
-    m.add(swirl(V(0, .05, .05), (0, 0, 1), 6, 2.05, .26, .42, (ABYSS, SEA, AQUA, FOAM, FOAM, FOAM), .85, .7, seg=16), b)
+    m.add(swirl(V(0, .05, .05), (0, 0, 1), 6, 2.05, .26, .42, (ABYSS, SEA, AQUA, FOAM, FOAM, FOAM), .85, .7, seg=12), b)
     play(K, b, (3, 0), (7, 1.0, (0, 0, 30)), (12, .96, (0, 0, 90)), (17, .85, (0, 0, 150)), (21, .7, (0, 0, 200)), (24, 0, (0, 0, 230)))
     for n, (h, f0) in enumerate(FIRE.items()):
         big = h == 'gun2'
@@ -1169,23 +1221,22 @@ def attack_fx(bodies):
             out.append(tongue([M, M + e * .20 * k, M + e * (.55 if i % 2 else .38) * k], [.02, .075 * k, 0], FOAM, SEA, .97, .9, flat=.8))
         m.add(merge(out), b)
         play(K, b, (f0 - 1, 0), (f0, 1), (f0 + 2, 1.2), (f0 + 5, 0))
-        b = fxb(f'smoke{n + 1}', M + d * .2)                               # a rolling ring and round puffs
-        o = M + d * .2
-        out = []
-        for i, (u, r_, a) in enumerate(((.0, .10, 0), (.13, .15, 1.0), (.10, .13, 3.1), (.12, .14, 5.0), (.30, .18, 2.1), (.33, .15, 4.6), (.50, .12, .4))):
-            c = o + (x * math.cos(a) + y * math.sin(a)) * (.12 if i else 0) * k + d * (u - .15) * k
-            out.append(ball(r_ * k, 10, 7).paint('#7fa3d8', .95).tint('#e8f3fd', lambda v, nn: smoothstep(nn[:, 2], -.05, .35)).move(*c).use('fx'))
-        m.add(merge(out), b)
-        play(K, b, (f0, 0), (f0 + 2, .8, (0, 0, 0), tuple(d * .15)), (f0 + 6, 1.5, (0, 0, 0), tuple(d * .40 + V(0, 0, .06))), (f0 + 10, 1.9, (0, 0, 0), tuple(d * .55 + V(0, 0, .16))), (f0 + 13, 1.2, (0, 0, 0), tuple(d * .6 + V(0, 0, .25))), (f0 + 15, 0, (0, 0, 0), tuple(d * .6 + V(0, 0, .3))))
+        out_ = unit(V(1.0 * np.sign(M[0]), -.25, .35))                        # smoke: torn veils that roll off to his side, away from the face
+        for q in range(2):
+            o = M + d * (.34 + .26 * q) * k + out_ * .14 * k
+            b = fxb(f'smoke{n + 1}{"ab"[q]}', o)
+            m.add(veil(o, d, (.32 + .10 * q) * k, 5, 7 * n + 3 * q), b)
+            go = d * (.45 + .30 * q) * k + out_ * (.75 + .35 * q) * k
+            play(K, b, (f0 - 1 + q, 0), (f0 + 2 + q, .55, (0, 0, 0), tuple(go * .15)), (f0 + 6 + q, 1.0, (0, 14, 0), tuple(go * .5)), (f0 + 11 + q, 1.35, (0, 26, 0), tuple(go * .8)), (f0 + 16 + q, (1.6, 1.6, .5), (0, 36, 0), tuple(go)), (f0 + 19 + q, 0, (0, 40, 0), tuple(go * 1.05)))
         # the shot, with its wake behind it
         b = fxb(f'ball{n + 1}', M)
         R = .30 if big else .135
-        out = [ball(R * .80, 16, 10).paint(INK, .97).tint(ABYSS, lambda v, nn: smoothstep(nn[:, 2], -.2, .7)).move(*M).use('fx')]
+        out = [ball(R * .80, 12, 7).paint(INK, .97).tint(ABYSS, lambda v, nn: smoothstep(nn[:, 2], -.2, .7)).move(*M).use('fx')]
         for i in range(4 if big else 3):
             a0 = 2 * math.pi * i / (4 if big else 3)
-            t = np.linspace(0, 1, 9)
+            t = np.linspace(0, 1, 17 if big else 12)
             pts = [M + d * R * (1.15 - (6.6 if big else 6.2) * u) + (x * math.cos(a0 + 4.2 * u) + y * math.sin(a0 + 4.2 * u)) * R * (1.28 * math.sin(math.pi * min(.12 + u * 1.05, 1)) ** .7 + .05) for u in t]
-            out.append(tongue(pts, R * .42 * np.sin(np.pi * np.clip(.08 + .92 * t, 0, 1)) ** .6 * (1 - .4 * t), FOAM, SEA, .97, .85, sides=6, res=2, flat=.45))
+            out.append(tongue(pts, R * .42 * np.sin(np.pi * np.clip(.08 + .92 * t, 0, 1)) ** .6 * (1 - .4 * t), FOAM, SEA, .97, .85, sides=5, res=1, flat=.45))
         m.add(merge(out), b)
         f1 = HIT if big else f0 + 7
         ks = [(f0 - 1, 0)]
@@ -1196,22 +1247,22 @@ def attack_fx(bodies):
         play(K, b, *ks)
         if not big:                                                        # first two: quick bursts
             b = fxb(f'burst{n + 1}', G)
-            m.add(merge([crown(G, (0, .5, .85), 7, .72, .080, .25), ball(.14, 12, 8).paint(FOAM, .97).move(*G).use('fx')]), b)
+            m.add(merge([crown(G, (0, .5, .85), 7, .72, .080, .25), ball(.14, 8, 5).paint(FOAM, .97).move(*G).use('fx')]), b)
             play(K, b, (f1 - 1, 0), (f1 + 1, .85), (f1 + 4, 1.15, (0, 10, 0)), (f1 + 7, 1.2, (0, 16, 0)), (f1 + 10, 0, (0, 20, 0)))
     # the last one opens into a whirlpool
     ax = unit(V(0, .45, 1))
     b = fxb('whirl', TGT)
-    m.add(swirl(TGT, ax, 7, 1.55, .36, .60, (INK, ABYSS, SEA, AQUA, FOAM, FOAM), .92, .10, -.45, 24), b)
+    m.add(swirl(TGT, ax, 7, 1.55, .36, .60, (INK, ABYSS, SEA, AQUA, FOAM, FOAM), .92, .10, -.45, 18), b)
     spin = lambda q: _e(Quaternion(Vector(ax), math.radians(q)))
     play(K, b, (HIT - 1, 0), (HIT + 1, .55, spin(0)), (HIT + 4, 1.0, spin(-70)), (HIT + 8, 1.12, spin(-160)), (HIT + 12, 1.10, spin(-250)), (HIT + 16, 1.0, spin(-340)), (HIT + 20, .72, spin(-440)), (HIT + 23, 0, spin(-520)))
     b = fxb('eye', TGT)
-    m.add(swirl(TGT + ax * .30, ax, 5, .95, .17, -.75, (SEA, AQUA, FOAM, FOAM, FOAM, FOAM), .95, .06, -.30, 18), b)
+    m.add(swirl(TGT + ax * .30, ax, 5, .95, .17, -.75, (SEA, AQUA, FOAM, FOAM, FOAM, FOAM), .95, .06, -.30, 13), b)
     play(K, b, (HIT, 0), (HIT + 2, .7, spin(0)), (HIT + 5, 1.05, spin(110)), (HIT + 9, 1.1, spin(230)), (HIT + 13, 1.0, spin(350)), (HIT + 18, .7, spin(490)), (HIT + 21, 0, spin(570)))
     b = fxb('crown', TGT)
     m.add(crown(TGT, ax, 10, 1.55, .15, .55), b)
     play(K, b, (HIT - 1, 0), (HIT + 1, .55), (HIT + 4, 1.0, spin(8)), (HIT + 7, 1.12, spin(14)), (HIT + 10, .8, spin(20)), (HIT + 12, 0, spin(24)))
     b = fxb('blast', TGT)
-    out = [ball(.34, 16, 10).paint(FOAM, .97).move(*TGT).use('fx')]
+    out = [ball(.34, 12, 7).paint(FOAM, .97).move(*TGT).use('fx')]
     m.add(merge(out), b)
     play(K, b, (HIT - 1, 0), (HIT, 1), (HIT + 2, 1.3), (HIT + 5, 0))
     b = fxb('shock', TGT)
@@ -1254,7 +1305,7 @@ def wall(R, H, span, flip, cols, a0, folds, lean, curl):
     prof_ = spline([(.0, .0), (.05, .22), (.04, .48), (-.02, .72), (-.02, .88), (.09, .985), (.23, .985), (.30, .90), (.27, .83)], 3)
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(prof_, axis=0), axis=1))])
     q = d / d[-1]
-    n, k = len(prof_), 47
+    n, k = len(prof_), 29
     P, C, Al = np.zeros((k, n, 3)), np.zeros((k, n, 3)), np.zeros((k, n))
     for j, t in enumerate(np.linspace(-1, 1, k)):
         a = math.radians(span) * t
@@ -1265,7 +1316,7 @@ def wall(R, H, span, flip, cols, a0, folds, lean, curl):
         c = mix(c, cols[2], smoothstep(q, .40, .48))
         fl = smoothstep(np.cos(t * math.pi * folds * 2 + q * 2.2), .80, .92) * smoothstep(q, .10, .2) * smoothstep(q, .66, .55)
         c = c * (1 - .6 * fl[:, None]) + rgb(cols[3]) * .6 * fl[:, None]
-        e = .70 + .030 * math.cos(t * math.pi * folds)
+        e = .80 + .025 * math.cos(t * math.pi * folds)
         lip = np.maximum(smoothstep(q, e, e + .03), smoothstep(abs(t), .965, .985))
         C[j] = c * (1 - lip[:, None]) + rgb(FOAM) * lip[:, None]
         Al[j] = np.maximum(a0 + .25 * fl, .96 * lip)
@@ -1276,7 +1327,7 @@ def defend_fx(bodies):
     K = {}
     O = V(0, -.6, .02)
     grow = [(9, 0), (12, (.85, .45, .85)), (15, (1.02, 1.12, 1.02)), (18, 1), (27, 1), (29, (1.03, .92, 1.03)), (32, (1, 1.05, 1)), (36, 1), (50, 1), (53, (1.03, .6, 1.03)), (56, 0)]
-    for nm, g, late, sw in (('ink', wall(2.02, 2.15, 74, 1, (INK, '#2f2a86', ABYSS, '#6a59d8'), .60, 3, .10, .62), 0, 1), ('wave', wall(2.38, 1.35, 66, -1, (ABYSS, SEA, AQUA, FOAM), .62, 4, .12, .80), 2, -1)):
+    for nm, g, late, sw in (('ink', wall(2.02, 2.60, 74, 1, (INK, '#2f2a86', ABYSS, '#6a59d8'), .60, 3, .10, .62), 0, 1), ('wave', wall(2.38, 1.60, 66, -1, (ABYSS, SEA, AQUA, FOAM), .62, 4, .12, .80), 2, -1)):
         b = fxb(nm, O)
         m.add(g, b)
         play(K, b, *[(f + late, sc, (0, 0, sw * 3.5 * math.sin(f * .28))) for f, sc in grow])
@@ -1287,7 +1338,7 @@ def defend_fx(bodies):
     m.add(ripple(1.9, .26, 56).move(0, 0, .02), b)
     play(K, b, (28, 0), (30, .7), (35, 1.2), (40, 1.4), (43, 0))
     # a circle of runes of light turns behind the wall, round the anchor
-    C_ = V(0, -1.72, 1.42)
+    C_ = V(0, -1.72, 2.05)
     nx = unit((0, -1, .20))
     b = fxb('seal', C_)
     out = [ripple(.92, .09, 48).aim(C_, nx), ripple(.60, .06, 40).aim(C_, nx)]
@@ -1299,9 +1350,9 @@ def defend_fx(bodies):
     m.add(merge(out), b)
     sp = lambda q: _e(Quaternion(Vector(nx), math.radians(q)))
     play(K, b, (12, 0), (15, 1.1, sp(0)), (18, 1, sp(20)), (27, 1, sp(80)), (29, 1.15, sp(94)), (33, 1, sp(120)), (49, 1, sp(226)), (52, .7, sp(246)), (54, 0, sp(260)))
-    FP = V(0, -2.62, 1.45)
+    FP = V(0, -2.62, 1.95)
     b = fxb('strike', FP)
-    m.add(merge([ball(.20, 14, 9).paint(FOAM, .97).move(*FP).use('fx'), crown(FP, (0, -1, .2), 8, 1.05, .090, .35)]), b)
+    m.add(merge([ball(.20, 10, 6).paint(FOAM, .97).move(*FP).use('fx'), crown(FP, (0, -1, .2), 8, 1.05, .090, .35)]), b)
     play(K, b, (26, 0), (28, .8), (31, 1.15, (0, 8, 0)), (35, 1.25, (0, 14, 0)), (38, 0, (0, 18, 0)))
     b = fxb('pulse', FP)
     m.add(ripple(.8, .18, 44).aim(FP, (0, -1, .2)), b)

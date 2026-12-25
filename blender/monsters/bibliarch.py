@@ -452,31 +452,6 @@ def lay(parts, bone=None, M=None, at=None, bones=None, scale=1.0, wmap=None):
             m.add(g, bone, bones=bones)
 
 
-def crane(flap=20, tip=VIO1, th=.010, tail=True, paper=None):
-    """A paper crane, 1 unit from wing tip to wing tip. Flies towards +Z, its back towards -Y, wings along X.
-    The paper is bent, not creased: wings are cupped like a gull's."""
-    P1, P2 = paper or (PAGE1, PAGE2)
-    a = math.radians(flap)
-    pg = [tube([(0, .0, .20), (0, .012, .10), (0, .018, -.02), (0, .0, -.18)], [(.012, .016), (.045, .052), (.048, .056), (.010, .012)], sides=5, res=1, sharp=180, cap='flat').paint(P1)]
-    for s in (1, -1):
-        def W_(u, v, s=s):
-            u, v = np.asarray(u, float), np.asarray(v, float)
-            ch = np.sqrt(np.clip(1 - np.clip((v - .62) / .40, 0, 1) ** 2, .02, 1))
-            z = .01 - .10 * v ** 2 + (.5 - u) * .29 * ch * (1 - .18 * v)
-            x = .5 * v
-            y = -math.sin(a) * x * (1.25 - .55 * v) + .030 * np.cos((u - .5) * 2.6) * -1
-            return np.stack([s * x * math.cos(a * .8), y, z], -1)
-        g = sheet(W_, 3, 5, th)
-        g.col[:, :3] = mix(P2, tip or P2, smoothstep(g.uv[:, 1], .45, .60))
-        pg.append(g)
-    nk = [A(0, .0, .14), A(0, -.045, .25), A(0, -.10, .36)]
-    pg.append(tube(nk, [.026, .017, .011], sides=4, res=1, sharp=180, cap='flat').paint(P1))
-    gd = tube([nk[2] + A(0, .004, -.02), nk[2] + A(0, .012, .030), nk[2] + A(0, .050, .080)], [.014, .017, .003], sides=4, res=1, sharp=180, cap='flat')
-    if tail:
-        pg.append(tube([A(0, .0, -.13), A(0, -.05, -.27), A(0, -.13, -.40)], [.030, .020, .004], sides=4, res=1, sharp=180, cap='flat').paint(P2))
-    return {'bone': join(pg).use('bone', 180), 'metal': gold(gd).paint(GOLD1).use('metal', 180)}
-
-
 basis = lambda x, y, z: np.stack([unit(x), unit(y), unit(z)], 1)
 
 
@@ -1269,35 +1244,91 @@ def loose_page(w=.24, h=.32, c=0, k=0):
 
 
 K = 3.0
-for r in range(3):                          # the river: three helices of pages that turn about -Y
-    add = fxbone(f'river{r}', K)
-    for i in range(10):
-        u = i / 9
-        a = TAU * (r / 3 + u * 1.35)
-        rad = .18 + .58 * math.sin(np.pi * min(u * .85 + .08, 1)) ** .8
-        c = A(math.sin(a) * rad, -3.3 * u, math.cos(a) * rad)
-        tang = unit(A(math.cos(a) * .9, -.75, -math.sin(a) * .9))
-        M = facing(tang, A(math.sin(a), 0, math.cos(a)))
-        s = .75 + .55 * math.sin(np.pi * u)
-        for g in loose_page(.24 * s, .32 * s, (i + r) % 3 == 0, i):
-            g.v = g.v @ M.T + c
-            add(g)
-FL = []
+
+
+def leaflet(c, up, front, w, h, violet, bend):
+    """A small loose page of light: a dark edge, the sheet, two lines of writing, drawn in this order."""
+    M = facing(up, front)
+    X = lambda x, z: c + M @ A(x * w, bend * h * (4 * z * z - .5), z * h)
+    v, f, col = [], [], []
+
+    def strip(x0, x1, zs, cs):
+        k = len(v)
+        for z, q in zip(zs, cs):
+            v.extend([X(x0, z), X(x1, z)]), col.extend([q, q])
+        f.extend([(k + 2 * i, k + 2 * i + 1, k + 2 * i + 3, k + 2 * i + 2) for i in range(len(zs) - 1)])
+    lo, hi, ink = (VIO1, VIO2, '#efe0ff') if violet else (PAGE0, PAGE2, VIO0)
+    strip(-.56, .56, (-.54, 0, .54), (INK1,) * 3)
+    strip(-.50, .50, (-.50, 0, .50), (lo, hi, hi))
+    for i, z in enumerate((.20, -.12)):
+        strip(-.32, .32 - .22 * i, (z - .06, z + .06), (ink, ink))
+    return v, f, [rgb(q) for q in col]
+
+
+def leaves(items):
+    v, f, c = [], [], []
+    for a in items:
+        p, q, r = leaflet(*a)
+        f += [tuple(i + len(v) for i in x) for x in q]
+        v += p
+        c += r
+    g = Geo(np.array(v), f, sharp=180)
+    g.col[:, :3] = np.array(c)
+    return g.use('fx', 180)
+
+
 rs = np.random.RandomState(5)
-for i in range(12):                         # places in the flock: a wedge, larger birds in front
-    row, k = [(0, 0), (1, -1), (1, 1), (2, -2), (2, 0), (2, 2), (3, -3), (3, -1), (3, 1), (3, 3), (4, -4), (4, -2), (4, 0), (4, 2), (4, 4), (5, -3), (5, 1), (5, 3)][i]
-    FL.append((A(k * .36, row * .42, .16 * math.cos(k * 1.3 + row) + .05 * row), 1.0 - .06 * row, k))
-for grp in range(3):                        # flying cranes in three groups, each in two folded shapes
-    for pose_, fl in (('a', 38), ('b', -22)):
-        add = fxbone(f'cr{grp}{pose_}', K)
-        for i, (c, s, k) in enumerate(FL):
-            if i % 3 != grp:
-                continue
-            M = facing(A(-.04 * k, -1, .02), A(0, 0, 1))
-            for mat, g in crane(fl, VIO1 if i % 2 else PAGE2, .014, True, None if i % 2 else (VIO1, VIO2)).items():
-                g = g.scale(s)
-                g.v = g.v @ M.T + c
-                add(g)
+for r in range(3):                          # the storm: three funnels of small pages that turn about -Y
+    it = []
+    for i in range(54):
+        u = (i + .5) / 54
+        a = TAU * (u * 3.2 + r / 3) + rs.uniform(-.2, .2)
+        rad = (.16 + .74 * u ** .8) * rs.uniform(.72, 1.1)
+        d, tg = A(math.sin(a), 0, math.cos(a)), A(math.cos(a), -.55, -math.sin(a))
+        s = rs.uniform(.20, .32)
+        it.append((d * rad + A(0, -2.6 * (1 - u), 0), unit(tg + rs.uniform(-.4, .4, 3)), d + rs.uniform(-.5, .5, 3), s * .74, s, i % 5 in (0, 2, 3), rs.uniform(-.2, .3)))
+    fxbone(f'storm{r}', K)(leaves(it))
+it = []
+for i in range(56):                         # pages thrown up where the nib comes down
+    a, e = TAU * i * .381966, .15 + .85 * ((i * .7549) % 1)
+    d = unit(A(math.sin(a), -math.cos(a), 1.4 * e))
+    s = rs.uniform(.18, .30)
+    it.append((d * (.55 + .75 * ((i * .5698) % 1)), unit(d + rs.uniform(-.6, .6, 3)), np.cross(d, A(math.cos(a), math.sin(a), .4)), s * .74, s, i % 5 in (0, 2, 3), rs.uniform(-.2, .3)))
+fxbone('burst', K)(leaves(it))
+
+# The great quill, 4.7 m, nib at the bone's head: its vane is made of the pages of the storm.
+QK = 4.0
+add = fxbone('pen', QK)
+bow = lambda z: A(.30 * (z / 4.7) ** 2, 0, z)
+add(gold(tube([bow(z) for z in (.0, .10, .30, .50, .62, .70)], [(.004, .004), (.040, .018), (.105, .045), (.085, .060), (.090, .085), (.080, .080)], sides=14, res=3, up=(0, 1, 0))))
+add(tube([A(0, -.040, .12), A(0, -.052, .30)], [.006, .008], sides=5, res=1, cap='flat').paint(INK1).use('cloth'))
+add(tube([A(0, .040, .12), A(0, .052, .30)], [.006, .008], sides=5, res=1, cap='flat').paint(INK1).use('cloth'))
+add(gold(ring(.088, .022, 20, 7).move(*bow(.74))).paint(GOLD1))
+add(tube([bow(z) for z in np.linspace(.66, 4.45, 14)], np.interp(np.linspace(0, 1, 14), [0, .2, 1], [.078, .072, .020]), sides=8, res=1).paint(PAGE1).use('bone').surface('smooth'))
+NB = 13
+pg, tx = [], []
+for i in range(NB):
+    u = i / (NB - 1)
+    for s in (1, -1):
+        L = 1.05 * math.sin(math.pi * (.13 + .72 * u)) ** .7 * (1 if s > 0 else .86)
+        a = math.radians(62 - 34 * u)
+        d, sd = A(s * math.sin(a), 0, math.cos(a)), A(math.cos(a), 0, -s * math.sin(a))
+        b = bow(1.20 + 2.95 * u)
+
+        def BP(U, V, L=L, d=d, sd=sd, b=b, s=s, i=i):
+            U, V = np.asarray(U, float), np.asarray(V, float)
+            w = .40 * np.interp(V, [0, .25, .75, 1], [.45, .92, 1, .62])
+            y = .10 * np.sin(V * np.pi) * (1 if i % 2 else .55) - .16 * V ** 2 + .05 * (U - .5)
+            return b + d * (L * V)[..., None] + sd * ((U - .5) * w)[..., None] + A(0, 0, 1) * (.14 * V ** 2)[..., None] + A(0, 1, 0) * y[..., None]
+        dark = i % 3 == 1
+        g = sheet(limp(BP), 4, 5, .018)
+        g.col[:, :3] = mix(VIO0, VIO1, smoothstep(g.uv[:, 1], 0, .5)) if dark else mix(PAGE0, PAGE2, smoothstep(g.uv[:, 1], 0, .5))
+        g.tint(VIO2 if dark else VIO1, smoothstep(g.uv[:, 1], .74, .76))
+        pg.append(g)
+        for sd_ in (1, -1):
+            tx.append(lines(lambda U, V, F=BP: F(V, U), (.34, .66), .018, '#e9d3ff' if dark else INK2, side=sd_, x0=.24, x1=.66, h=.07))
+add(join(pg).use('bone', 180).surface('smooth'))
+add(join(tx).use('cloth').surface('smooth'))
 
 
 def seal_geo(R, solid=True):
@@ -1331,8 +1362,9 @@ def seal_geo(R, solid=True):
     return out
 
 
-add = fxbone('stamp', K)                    # on the ground under the target
-add(seal_geo(1.0))
+add = fxbone('stamp', K)                    # stands upright behind the enemy, to be read from both sides
+for a in (0, 180):
+    add([g.rot(90, 0, a) for g in seal_geo(1.0)])
 add = fxbone('stampring')
 add([annulus([.93, 1.0], [GOLD2, WHITE], [1, 1], 72).rot(90, 0, 0), annulus([1.08, 1.11], [ACCENT, ACCENT], [1, 1], 72).rot(90, 0, 0)])
 for j in range(20):
@@ -1468,17 +1500,18 @@ def idle(f):
 
 track = lambda tb: (lambda k, f: pchip(tb[k], f))
 
-# ---- attack: he writes, the pages run, the cranes strike
+# ---- attack: he writes, the wall of pages tears, the storm winds itself into a quill that signs the enemy's end; then the seal
 AL, HIT = 96, 56
 at_ = track(dict(
-    loc={0: BASE['loc'], 9: (0, .06, .22), 34: (0, .04, .22), 41: (0, .16, .16), 46: (0, -.20, .16), 66: (0, -.16, .18), 96: BASE['loc']},
-    hips={0: (0, 0, 0), 9: (-3, 0, -6), 34: (-1, 0, 4), 41: (-8, 0, 0), 46: (12, 0, 0), 66: (9, 0, 0), 96: (0, 0, 0)},
-    chest={0: BASE['chest'], 9: (-7, 0, -8), 34: (-4, 0, 6), 41: (-12, 0, 0), 46: (9, 0, 0), 66: (6, 0, 0), 96: BASE['chest']},
+    loc={0: BASE['loc'], 9: (0, .06, .22), 34: (0, .04, .22), 41: (0, .16, .16), 45: (0, -.14, .20), 52: (0, .12, .52), 56: (0, -.26, .08), 72: (0, -.20, .12), 96: BASE['loc']},
+    hips={0: (0, 0, 0), 9: (-3, 0, -6), 34: (-1, 0, 4), 41: (-8, 0, 0), 45: (7, 0, 0), 52: (-9, 0, 0), 56: (15, 0, 0), 72: (10, 0, 0), 96: (0, 0, 0)},
+    chest={0: BASE['chest'], 9: (-7, 0, -8), 34: (-4, 0, 6), 41: (-12, 0, 0), 45: (6, 0, 0), 52: (-15, 0, 0), 56: (12, 0, 0), 72: (7, 0, 0), 96: BASE['chest']},
     neck={0: BASE['neck'], 96: BASE['neck']},
-    head={0: BASE['head'], 9: (-2, 0, 4), 34: (-4, 0, -4), 41: (2, 0, 0), 46: (-24, 0, 0), 66: (-20, 0, 0), 96: BASE['head']}))
+    head={0: BASE['head'], 9: (-2, 0, 4), 34: (-4, 0, -4), 41: (2, 0, 0), 45: (-14, 0, 0), 52: (3, 0, 0), 56: (-27, 0, 0), 72: (-22, 0, 0), 96: BASE['head']}))
 W0, W1 = 10, 34                              # he writes between these frames
 SLEN = np.array([np.sum(np.linalg.norm(np.diff(s, axis=0), axis=1)) for s in SIGN])
 GAP = .16
+NIBY = -6.6                                  # here the great quill comes down
 TT, tt = [], 0.0
 for l in SLEN:
     TT.append((tt, tt + l))
@@ -1505,14 +1538,17 @@ PUSHB = ((.60, -.72, 2.34), (.35, -.92, .20), (-.15, .10, 1), (.6, .4, -.7), 10)
 PUSHQ = ((.42, -.80, 2.42), (.05, -.98, .10), (-.65, -.10, -.75), (.75, .4, -.5), (30, 42, 60, 66))
 PUSHS = ((.80, -.45, 1.86), (.45, -.80, .40), (-.2, -.75, .6), (.5, .7, -.5), 8)
 PUSHG = ((.56, -.62, 1.86), (.10, -.98, .15), (-.95, -.05, -.10), (.6, .7, -.4), 60)
+UPQ = ((.58, .02, 2.86), (.10, -.25, .96), (-.70, -.65, -.10), (.85, .45, .0), (30, 42, 60, 66))
+DOWNQ = ((.40, -.86, 2.02), (.00, -.90, -.42), (-.70, .10, -.70), (.85, .4, -.1), (30, 42, 60, 66))
+UPG = ((.60, -.10, 2.26), (.25, -.35, .90), (-.95, -.2, .1), (.8, .6, .0), 60)
 BACKB = ((.74, -.12, 2.22), (.55, -.80, .1), (-.1, .05, 1), (.55, .55, -.65), 14)
 
 
 def attack(f):
     c = {k: at_(k, f) for k in ('loc', 'hips', 'chest', 'neck', 'head')}
     R = stand(c)
-    wings(R, pchip({0: -12, 9: -4, 34: -6, 41: 16, 46: -26, 66: -20, 96: -12}, f), pchip({0: 0, 9: 8, 34: 6, 41: 16, 46: -4, 66: 0, 96: 0}, f), pchip({0: 0, 41: -8, 46: 14, 66: 8, 96: 0}, f))
-    hands(R, f, '', 1, {0: BOOKH, 34: BOOKH, 41: BACKB, 46: PUSHB, 66: PUSHB, 88: BOOKH, 96: BOOKH})
+    wings(R, pchip({0: -12, 9: -4, 34: -6, 41: 12, 45: -20, 52: 12, 56: -24, 72: -20, 96: -12}, f), pchip({0: 0, 9: 8, 34: 6, 41: 12, 45: 2, 52: 20, 56: -8, 72: -3, 96: 0}, f), pchip({0: 0, 41: -8, 45: 8, 52: -10, 56: 16, 72: 9, 96: 0}, f))
+    hands(R, f, '', 1, {0: BOOKH, 34: BOOKH, 41: BACKB, 45: PUSHB, 52: BACKB, 57: PUSHB, 74: PUSHB, 90: BOOKH, 96: BOOKH})
     # The writing hand is placed so that the nib runs along the sign.
     p2, i, u = nib_at(f)
     d, n = unit(A(-.15, -.80, .30)), unit(A(-.55, -.30, -.70))
@@ -1524,12 +1560,12 @@ def attack(f):
     iW = lambda v: mir(rot(W.inverted(), mir(v)))
     WRT = (loc_, iW(d), iW(n), (.75, .5, -.45), (30, 40, 58, 64))
     w = ss_(f, 2, W0) - ss_(f, W1, 41)
-    base = fcurl({0: QUILL, 34: QUILL, 41: ((.60, -.05, 2.62), (.1, -.35, .9), (-.7, -.6, -.1), (.8, .5, -.2), (30, 42, 60, 66)), 46: PUSHQ, 66: PUSHQ, 88: QUILL, 96: QUILL})
+    base = fcurl({0: QUILL, 34: QUILL, 41: ((.60, -.05, 2.62), (.1, -.35, .9), (-.7, -.6, -.1), (.8, .5, -.2), (30, 42, 60, 66)), 45: PUSHQ, 52: UPQ, 56: DOWNQ, 72: DOWNQ, 90: QUILL, 96: QUILL})
     b = [pchip({k: v[j] for k, v in base.items()}, f) for j in range(5)]
     v = [np.asarray(b[j], float) * (1 - w) + np.asarray(WRT[j], float) * w for j in range(5)]
     arm(R, '', -1, *v, thumb=.5)
-    hands(R, f, 'g', 1, {0: SCRO, 34: SCRO, 46: PUSHS, 66: PUSHS, 88: SCRO, 96: SCRO})
-    hands(R, f, 'g', -1, {0: SEALH, 34: SEALH, 46: PUSHG, 66: PUSHG, 88: SEALH, 96: SEALH})
+    hands(R, f, 'g', 1, {0: SCRO, 34: SCRO, 45: PUSHS, 72: PUSHS, 90: SCRO, 96: SCRO})
+    hands(R, f, 'g', -1, {0: SEALH, 34: SEALH, 45: SEALH, 55: UPG, 60: PUSHG, 74: PUSHG, 90: SEALH, 96: SEALH})
     lf = 0
     if 40 <= f <= 66:
         lf = 180 * (((f - 40) / 6.5) % 1)
@@ -1552,37 +1588,42 @@ def attack(f):
     if 37 <= f <= 53:
         g = pchip({37: .3, 41: 1.0, 45: 1.15, 49: 1.0, 53: .02}, f)
         fxkey(P, 'sun', g, SC + A(0, -1.0 * fly_, -.35 * fly_), Q(0, -5 * (f - 37), 0))
-    # River of pages.
-    if 42 <= f <= 57:
-        ln = pchip({42: .10, 47: .75, 50: 1.0, 53: 1.0, 57: .02}, f)
-        th = pchip({42: .25, 46: 1.0, 52: 1.0, 57: .02}, f)
-        go_ = pchip({42: 0, 49: 0, 57: 3.4}, f)
-        for r in range(3):
-            fxkey(P, f'river{r}', (th, th, ln), A(0, -1.35 - go_, 2.10 - .20 * go_ / 2.2), Q(0, -17 * (f - 42), 0))
-    # The flock.
-    if 47 <= f <= 74:
-        for grp in range(3):
-            a = 47 + grp
+    # A wall of pages shoots up before him and is torn open to both sides.
+    if 35 <= f <= 52:
+        for r in range(5):
+            a = 35 + .9 * r
             if f < a:
                 continue
-            y = pchip({47: -2.2, 52: -4.2, 56: -5.9, 60: -6.9, 74: -8.2}, f - grp * .7)
-            z = pchip({47: 2.0, 52: 1.95, 56: 1.45, 60: 1.9, 74: 3.6}, f - grp * .7)
-            x = (grp - 1) * pchip({47: 0, 56: .0, 74: 1.4}, f)
-            g = pchip({47: .25, 50: 1.0, 66: 1.0, 74: .02}, f - grp * .7)
-            nm = 'a' if ((f + grp) // 3) % 2 == 0 else 'b'
-            pit = pchip({47: 0, 52: 4, 56: 14, 60: -26, 74: -30}, f)
-            fxkey(P, f'cr{grp}{nm}', g, A(x, y, z), Q(pit, 0, (grp - 1) * pchip({56: 0, 74: 16}, f)))
-    # Under the target the seal falls.
-    if 54 <= f <= 80:
-        g = pchip({54: .5, 56: 1.18, 58: 1.10, 75: 1.10, 80: .02}, f)
-        z = pchip({54: 1.6, 56: .02, 80: .02}, f)
-        fxkey(P, 'stamp', g, A(0, -6.35, z), Q(0, 0, 0))
-    if 56 <= f <= 66:
-        g = pchip({56: .7, 59: 1.35, 63: 1.5, 66: .02}, f)
-        fxkey(P, 'stampring', g, A(0, -6.35, .05), Q(0, 0, 3 * (f - 56)))
-    if 56 <= f <= 72:
-        g = pchip({56: .3, 60: 1.1, 66: 1.45, 72: .02}, f)
-        fxkey(P, 'scatter', g, A(0, -6.35, .35 + .55 * ss_(f, 56, 66)), Q(0, 0, 5 * (f - 56)))
+            u, o = min((f - a + 1) / 3.5, 1), ss_(f, 42, 51)
+            sg = 1 if r % 2 else -1
+            fxkey(P, f'wall{r}', pchip({0: .2, .8: 1.06, 1: 1}, u) * (1 - .98 * smoothstep(o, .55, 1)), A(sg * 1.5 * o, -.9 * o, WZ[r] - .5 * (1 - u) + .35 * o), Q(0, sg * 24 * o, sg * 95 * o))
+    # Hundreds of pages rush through the gap, climb over the enemy and wind themselves into the quill.
+    for r in range(3):
+        a = 41.5 + 1.2 * r
+        if a <= f <= 54:
+            u = float(np.clip((f - a) / (52.5 - a), 0, 1)) ** 1.15
+            way = lambda u: A((r - 1) * .55 * math.sin(np.pi * u) + .72 * u * u, -1.5 - 3.4 * u, 1.50 + 2.9 * u ** 1.7 + .5 * math.sin(np.pi * u))
+            d = unit(way(min(u + .02, 1.02)) - way(u))
+            th = pchip({0: .35, .25: .9, .7: 1.15, 1: .42}, u) * (1 - .97 * ss_(f, 52, 54))
+            fxkey(P, f'storm{r}', (th, pchip({0: .3, .4: 1.1, 1: .8}, u) * (1 - .9 * ss_(f, 52, 54)), th), way(u), Vector((0, -1, 0)).rotation_difference(Vector(d)) @ Q(0, -24 * (f - a) + 120 * r, 0))
+    PEN = aimz(A(.34, .30, 1))
+    if 49 <= f <= 84:
+        g = pchip({49: .1, 52: .92, 54: 1.0, 76: 1.0, 84: .02}, f)
+        w = pchip({49: .15, 52: .85, 54: 1.0, 76: 1.0, 82: .2, 84: .02}, f)
+        z = pchip({49: 2.0, 52: 2.6, 53.5: 2.75, 56: .02, 76: .02, 84: .9}, f)
+        sh = 2.2 * math.exp(-max(f - 56, 0) / 3.0) * math.sin((f - 56) * 2.3) * (f >= 56)
+        fxkey(P, 'pen', (w, w, g), A(0, NIBY, z), Q(sh, .6 * sh, 0) @ PEN @ Q(0, 0, 300 * (1 - ss_(f, 49, 54))))
+    if 56 <= f <= 68:                       # light and pages burst from the nib
+        fxkey(P, 'stampring', pchip({56: .6, 59: 1.7, 63: 2.1, 68: .02}, f), A(0, NIBY, .05), Q(0, 0, 3 * (f - 56)))
+    if 56 <= f <= 82:
+        g = pchip({56: .35, 60: 1.35, 68: 1.8, 76: 1.9, 82: .02}, f)
+        fxkey(P, 'burst', g, A(0, NIBY, .10 + .7 * ss_(f, 56, 80)), Q(0, 0, 7 * (f - 56)))
+    # Then the seal is stamped upright behind the enemy.
+    if 57 <= f <= 86:
+        g = pchip({57: 1.2, 58.5: 2.5, 60: 1.86, 62: 2.0, 80: 2.0, 86: .02}, f)
+        fxkey(P, 'stamp', g, A(0, -9.2, pchip({57: 5.6, 60: 2.35, 86: 2.35}, f)), Q(14))
+    if 60 <= f <= 72:
+        fxkey(P, 'sun', pchip({60: 1.9, 63: 2.75, 68: 2.9, 72: .02}, f), A(0, -9.3, 2.35), Q(14) @ Q(0, 5 * (f - 60), 0))
     return P
 
 
