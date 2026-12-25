@@ -1,5 +1,7 @@
 # Egypt: the insects of the tomb
 
+**New direction (`_JUDGE.md`):** be one thing, completely. `khepsol` (a whole, believable scarab) and `khepharon` (a pyramid that is only a pyramid) are the two covers of it; neither uses the helms, slit eyes or plates described below. The other six still show the look before and wait for the owner's word. Colours of the covers: shell of ink, sea blue and a breath of violet; black stone with gold; amber light only in the sun.
+
 **One idea:** insects that grew up among the grave goods and wear them: wing cases of inlaid lapis, joints of gold, linen wound round the breast, wings of papyrus or glass, a golden war helm for a face, blades of gold where nature gave them claws, the sun in their keeping. Noble, sharp, clean: no hair, no slime, nothing human.
 
 **Building rule:** one smooth body, one pair of large forms (cases, wings, claws, crooks), slim banded legs. Whatever is flat is painted by `egypt.py`: stones between thin gold ridges, broad feathers, picture signs of our own that say nothing.
@@ -22,14 +24,14 @@ Each species carries its horns its own way (`tips`): the mantis upright, the loc
 
 | Slug | Level | Who | Outline | Job |
 | --- | --- | --- | --- | --- |
-| khepsol | 3 | scarab that rolls the sun | low dome with a ball, tall forked horn | wall that rolls forward |
+| khepsol | 3 | a real scarab in flight, dark enamel shell, honey-brown wings | open wing cases, spread wings, disc of the sun held high | rams with the sun; shuts its shell behind it |
 | selkarth | 4 | scorpion, seal of the tomb | wide, one claw raised, high arched tail | stab from above |
 | akridos | 4 | locust, herald | long, high knees with spurs | leaping kick |
 | mantepher | 5 | mantis priest, fore-arms are golden sickles | upright, two sickles and robe | sends the sun from afar |
 | libelunet | 5 | dragonfly of the Nile | diving cross, scissor tail | a lamp of green light from afar |
 | vespharia | 6 | wasp of the royal guard | hanging spear, swept wings | diving stab |
 | papyrath | 7 | moth, a book of papyrus | wide open wings | writes three signs, a storm of sand |
-| khepharon | 8 | scarab that became king | tallest, horns with the sun, wings in a V | the sun descends on the rival |
+| khepharon | 8 | a floating pyramid of black stone and gold, no face, no limbs | pyramid with floating capstone, hanging steps below | closes, tips over like a gun, opens and fires the captive sun |
 
 **Not in the deck any more**, files kept: bastelle, uraethys, ibisor, heruvane, sobrakar and sphinxara (first draft of the deck: gods with animal heads). `anubrax` is again the old figure of the Myth deck. Their scripts still carry `deck='Egypt'`; the index decides.
 Run: `/opt/blender-venv/bin/python blender/monsters/<slug>.py`. Painters, and the class `Insect` with legs, wings and helm: `blender/decks/egypt.py`.
