@@ -275,10 +275,10 @@ test('the texts name the numbers that the rules use, in two short sentences at m
   for (const [k, s] of all) { if (s.n > 2) assert.ok(s.text.includes(String(pt(s.n))), `${k}: ${s.text}`); assert.ok(s.text.length <= 160, `${k}: ${s.text.length} letters`); }
   assert.equal(spellOf('sign', 'Fish').name, STYLES.Fish.sign.name); assert.equal(spellOf('burn', 'Fish'), SPELLS.burn);
 });
-test('the screen counts in full hundreds: 2900 is read as 29, and nothing is ever rounded away', () => {
+test('the screen shows the numbers the rules count with, 2900 and not 29, and every one of them is a full hundred', () => {
   const texts = [...Object.values(STYLES).flatMap((s) => [s.text, s.sign?.text, s.make?.text]), ...Object.values(SPELLS).map((s) => s.text), ...Object.keys(EFFECTS).map((k) => effectText(k))].filter(Boolean);
-  for (const t of texts) assert.ok(!/\d{3}/.test(t), t);
-  assert.deepEqual([2900, 100, -400, 0, 3].map(pt), [29, 1, -4, 0, 3]);
+  for (const t of texts) for (const [n] of t.matchAll(/\d+/g)) assert.ok(+n < 10 || +n % 100 === 0, t);
+  assert.deepEqual([2900, 100, -400, 0, 3].map(pt), [2900, 100, -400, 0, 3]);
   const all = JSON.parse(readFileSync(new URL('../assets/monsters/index.json', import.meta.url))); for (const c of all) assert.ok(c.atk % 100 === 0 && c.defense % 100 === 0, c.slug);
   for (const s of [...Object.values(STYLES), ...Object.values(EFFECTS)]) for (const n of [s.n, s.pay, s.most]) assert.ok(!(n >= 100) || n % 100 === 0, `${s.name ?? s.deed} ${n}`);
 });
@@ -419,7 +419,7 @@ test('every deck has its cards in plain words, its colours and its place, and th
   for (const n of Object.keys(STYLES)) { for (const k of ['way', 'sign']) { const x = spellOf(k, n); assert.match(x.text, /^[A-Z].*\.$/, `${n} ${k}`); assert.doesNotMatch(x.text, /undefined|NaN|ATK|DEF/); assert.ok(x.name); } const [f, ink, place] = DECK[n]; assert.match(f, /^#[0-9a-f]{6}$/); assert.match(ink, /^#/); assert.ok(place); }
   assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), 'assets/spells/sign_pixel.webp'); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
   const say = (way, set, z) => { const { d, play } = sign(way, set); d.cards = Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])); const log = createLog({ d, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(play(z)); return log.text().split('\n').at(-1).trim(); }, two = (x) => { x.me.field[0] = mon('small'); x.foe.field[1] = mon('boss'); };
-  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −5 life');
+  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −500 life');
   const d = night(), log = createLog({ d, names: ['Undead', 'Fish'], me: 0, spellName: (k) => k, foe: () => 'Rival' }); d.cards = { bonelet: { ...dust[0], name: 'Bonelet, the First' } }; log.note([{ e: 'turn', p: 0 }, ...d.power1()]); assert.equal(log.text().split('\n').at(-1).trim(), `You: way works${'. Bonelet, the First rises'.repeat(STYLES.Undead.n)}`);
 });
 

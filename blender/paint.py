@@ -35,7 +35,9 @@ clips = m['clips']; clip = P.get('clip', 'idle'); fps = 30
 if clip not in clips: clip, P['frame'] = 'attack', clips['attack'].get('hit', 1) * .45 * fps
 size, great = m['size'], m['level'] >= 7
 long_ = size[1] / max(size[0], size[2] * .8)                                                                   # a shark, a snake, a car: it is shown more from the side
-F = dict(clip=clip, t=P.get('frame', 0) / fps, face=max(-60, min(60, P.get('yaw', 26))) if long_ < 1.35 else 52, roll=0., fill=1.12 if great else 1.0, low=.13, top=.94, over=1.16, eye=.3 if great else .42, sky=.35, dark=.5, halo=1.9, key=.52, rim=1.0, bits=10, lens=34., back='', edge='', ar=.72, spp=14, ground='', sx=0.)
+F = dict(rise=0., clip=clip, t=P.get('frame', 0) / fps, face=max(-60, min(60, P.get('yaw', 26))) if long_ < 1.35 else 52, roll=0., fill=1.12 if great else 1.0, low=.13, top=.94, over=1.16, eye=.3 if great else .42, sky=.35, dark=.5, halo=1.9, key=.52, rim=1.0, bits=10, lens=34., back='', edge='', ar=.72, spp=14, ground='', sx=0.)
+# what is known by its whole shape is shown whole and upright, a little from above: a dish by its layers, a knot by its loops
+own = {**dict(Kitchen=dict(face=22, roll=0, over=.9, rise=.2), Topology=dict(face=20, roll=0, over=.95, rise=.42)).get(m['deck'], {}), **own}
 for d in (own, K): F.update({k: type(F[k])(v) for k, v in d.items() if k in F})
 gr, back, edge = LIGHT[m['deck']]; gr, back, edge = F['ground'] or gr, F['back'] or back, F['edge'] or edge; AR = F['ar']
 scene(gr, sky=F['sky'], dark=F['dark']); GRADE.update(finish=.8, vignette=.3, contrast=1.08, bloom=.24, sat=1.12)
@@ -52,7 +54,7 @@ def frame(roll):
     global cam, look, see, E_, dist
     Q = points(); near = float(np.percentile(Q[:, 1], 25)); see, look = max(H * 1.2, (hi.x - lo.x) / AR), c.copy()
     for _ in range(6):
-        dist = see * F['lens'] / 36; E_ = Vector((look.x - .16 * dist, front - dist, max(.12, lo.z + H * F['eye'] * .6)))
+        dist = see * F['lens'] / 36; E_ = Vector((look.x - .16 * dist, front - dist, max(.12, lo.z + H * F['eye'] * .6) + F['rise'] * dist))
         if cam: bpy.data.objects.remove(cam)
         cam = camera(E_, look, lens=F['lens'], focus=(look.x, near, look.z), f=8, roll=roll); bpy.context.view_layer.update()
         inv = np.array(cam.matrix_world.inverted()); q = (np.c_[Q, np.ones(len(Q))] @ inv.T)[:, :3]; k = F['lens'] / 36; x, y = q[:, 0] / -q[:, 2] * k, q[:, 1] / -q[:, 2] * k   # 0 the middle, .5 the upper edge
