@@ -4,7 +4,7 @@ import math
 
 import ui
 from art import *
-from art import GRADE, TAU
+from art import GRADE, TAU, spot_of
 from art_again import cast
 from art_next import scene
 from art_spells import V3, bend, boulder, cracks, hold, magma, mats_of, plant, rays, shift, stone_, wash
@@ -16,12 +16,13 @@ ui.DECKS.update(ui.NEW)
 
 @art
 def field_trooper():
-    """Hallowed Ground: the shield wall holds the pad; behind it, as large as a hill in the dust, stands the siege tank."""
+    """Hallowed Ground: the three shields hold the pad round their fire; behind it, as large as a hill in the dust, stands the siege tank."""
     place('trooper', sky=.85, dark=.95, at=(-7.5, 3, 0))
     GRADE.update(vignette=.35, bloom=.3)
-    h = cast('pavisard', 'idle', 0, face=26, size=.50, glow=1.6); plant(h, -.62, -.2, 0, 'hull')
+    h = cast('pavisard', 'idle', 0, face=-5, size=.54, glow=1.8); plant(h, -.62, -.1, .16, 'hull')
     b = hold(cast('bastigon', 'idle', .4, face=-34, size=4.4, glow=5.0, dark=.26, wear=0)); bend(b, 'gun', x=-1); plant(b, 4.6, 30, -.6, 'hull')
     camera((.35, -4.6, .62), (.25, 2, 1.65), lens=33, focus=(-.6, -.6, .9), f=6, roll=-2)
+    q = spot_of(h, 'hull'); halo(q + V3((0, .1, 0)), .9, '#ffa040', 1.2); lamp('POINT', q + V3((0, -.32, 0)), '#ffa040', .35, size=.15)
     frame(.05)
     for p, q, w in (((-5.4, 34, 30), (-2.6, 30, 20.2), 1.2), ((-14.6, 40, 32), (-10.6, 38, 21.4), 1.1)):
         sweep([p, tuple((Vector(p) + Vector(q)) / 2 + Vector((.3, 0, 0))), q], [.4, w * .8, w], '#fff0d0', 1.7, '#ffffff', seed=3)
@@ -34,11 +35,11 @@ def field_trooper():
 
 @art
 def way_trooper():
-    """Never Alone: the battery is shot to pieces and sinks; before its smoke has cleared, the dropship is there."""
+    """Never Alone: the siege gun is shot to pieces and sinks; before its smoke has cleared, the dropship is there."""
     place('trooper', sky=.45, dark=.7, at=(4, 8, 0))
     GRADE.update(vignette=.4, bloom=.32)
     coin('trooper', (-.38, .1, 2.30), .76, face=-6, tilt=6, spin=0)
-    b = hold(cast('ordnar', 'idle', 0, face=48, size=.50, glow=.0, dark=.30, tilt=(8, 20))); bend(b, 'box', y=-10, x=27); plant(b, -1.0, -.5, -.42, 'hull')
+    b = hold(cast('ordnar', 'idle', 0, face=58, size=.47, glow=.0, dark=.45, tilt=(6, 16))); bend(b, 'gun', y=34); plant(b, -1.35, -.3, -.36, 'hull')
     s = cast('salvard', 'attack', .6, face=-24, size=.80, glow=3.0, tilt=(20, 8)); plant(s, .95, .7, 2.62, 'hull')
     camera((-.1, -5.4, .95), (.05, 0, 2.05), lens=36, focus=(.1, 0, 2.2), f=6, roll=-5)
     frame(.03)
@@ -55,10 +56,12 @@ def way_trooper():
 
 @art
 def sign_trooper():
-    """Fire from Orbit: the command crawler has called the fire down with its mast, and it does not drive away; the pillar takes the two strongest."""
+    """Fire from Orbit: the planted pod has called the fire down with its beam, and it stays; the pillar takes the two strongest."""
     place('trooper', sky=.24, dark=.5, at=(0, 6, 0))
     GRADE.update(vignette=.45, bloom=.36)
-    h = cast('vexillor', 'idle', 0, face=38, size=.62, glow=6.0); plant(h, -1.30, .55, 0, 'hull')
+    h = cast('vexillor', 'idle', 0, face=42, size=.56, glow=3.0, at=(-1.12, .5, 0)); q = spot_of(h, 'pod')
+    for w, p, c in ((.62, 1.6, '#ff9a2a'), (.22, 5.0, '#fff0c8')): sweep([q + V3((.04, 0, .02)), q + V3((0, 0, .9)), q + V3((-.10, .1, 2.2)), q + V3((-.22, .2, 4.6))], [w * .9, w, w, w * .9], c, p, seed=2, streak=.3)
+    lamp('POINT', q + V3((0, -.1, 1.3)), '#ffb050', .7, size=.15)
     a = cast('cerbaros', 'defend', .7, face=-34, size=1.0, dark=.75, glow=.2, at=(1.55, 3.0, 0))
     d = cast('drakhavn', 'defend', .7, face=-40, size=.80, dark=.7, glow=.2, at=(4.3, 8.4, 0))
     camera((-.1, -5.0, .72), (.35, 2, 2.0), lens=34, focus=(-.9, .2, 1.4), f=6, roll=4)
