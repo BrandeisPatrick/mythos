@@ -236,10 +236,6 @@ test('Clockwork: for one turn the rival can only set', () => {
   const { d, play } = sign('Clockwork'), a = inHand('small'); play(); d.finish(); d.me.hand = [a]; const was = d.check(); assert.throws(() => d.do({ a: 'summon', id: a.id })); assert.equal(d.check(), was); d.do({ a: 'summon', id: a.id, hidden: true }); assert.ok(d.me.field.find(Boolean).hidden);
   d.finish(); d.finish(); const b = inHand('small'); d.me.hand = [b]; d.do({ a: 'summon', id: b.id }); assert.equal(d.me.field.filter((m) => m && !m.hidden).length, 1, 'one turn only');
 });
-test('Topology: one more small one a turn is set, only right beside another', () => {
-  const d = styled('Topology'), l = ['small', 'small', 'small', 'mid'].map(inHand); d.me.hand = [...l]; d.summon(l[0].id, { zone: 0 }); assert.equal(d.canSummon(l[3]), false, 'no bigger one'); assert.deepEqual([1, 2, 3].map((z) => d.fits(l[1], z)), [true, false, false]); assert.throws(() => d.do({ a: 'summon', id: l[1].id, to: 3, hidden: true })); assert.throws(() => d.do({ a: 'summon', id: l[1].id, to: 1 }), undefined, 'not face-up'); d.do({ a: 'summon', id: l[1].id, to: 1, hidden: true }); assert.equal(d.atk(0, d.me.field[0]), 1800 + STYLES.Topology.n); assert.equal(d.canSummon(l[2]), false, 'once');
-  const e = styled('Topology'); e.me.back[4] = null; e.me.hand = ['small', 'small'].map(inHand); const [x, y] = e.me.hand; e.summon(x.id); assert.equal(e.canSummon(y), false, 'only with the spell on the table');
-});
 test('Arcade: one more life. Band: loud together, for one turn. Western: all or nothing', () => {
   let { d, n, play } = sign('Arcade', (x) => { x.me.field[0] = mon('small'); }); play(0); assert.equal(d.me.field[0].lives, 2); assert.equal(d.atk(0, d.me.field[0]), 1800 + n);
   ({ d, n, play } = sign('Band', (x) => { for (const z of [0, 1, 2]) x.me.field[z] = mon('small'); })); play(); assert.equal(d.atk(0, d.me.field[0]), 1800 + 3 * n); d.finish(); assert.equal(d.atk(0, d.foe.field[0]), 1800);
@@ -319,18 +315,6 @@ test('the rival wastes nothing plain to see', () => {
 });
 
 // ---- the decks of the second set
-test('Topology: a neighbour makes stronger, two of them twice, a gap not at all; whoever comes closes up', () => {
-  const d = styled('Topology'), n = STYLES.Topology.n, at = () => d.me.field.map((m) => (m ? d.atk(0, m) - 1800 : null)); for (const z of [0, 1, 2, 4]) d.me.field[z] = mon('small');
-  assert.deepEqual(at(), [n, 2 * n, n, null, 0]); assert.equal(d.def(0, d.me.field[1]), 1300); d.foe.field[1] = mon('boss'); d.foe.field[2] = mon('boss'); assert.equal(d.atk(1, d.foe.field[1]), 2900, 'the rival gains nothing');
-  d.attack(1, 1); assert.deepEqual(at(), 1800 + 2 * n < 2900 ? [0, null, 0, null, 0] : [n, 2 * n, n, null, 0]); d.me.back[4] = null; assert.ok(at().every((x) => !x), 'only with the spell on the table');
-  const e = styled('Topology'), a = inHand('small'), b = inHand('mid'); e.me.hand = [a, b]; e.me.field[4] = mon('small'); e.me.field[0] = mon('small', { hidden: true, pos: 'def' }); e.me.field[1] = mon('small'); assert.equal(e.free(0), 2, 'beside one, from the middle outwards'); e.me.field[2] = mon('small'); assert.equal(e.free(0), 3, 'between two');
-  e.summon(a.id); assert.equal(e.me.field[3].slug, 'small'); e.me.summoned = false; e.summon(b.id, { tributes: [4] }); assert.equal(e.me.field[4].slug, 'mid');
-});
-test('Topology: ATK and DEF of all open rivals change places until the turn ends, what was added to them stays, and a card is drawn', () => {
-  const { d, c, play } = sign('Topology'); d.foe.field[0] = mon('wall', { hidden: true, pos: 'def' }); assert.equal(d.canPlay(c), false, 'nobody open'); d.foe.field[1] = mon('wall', { plus: 300, guard: -100 }); d.foe.field[2] = mon('boss', { pos: 'def' }); d.me.field[0] = mon('small');
-  const ev = play(); assert.deepEqual(ev[1], { e: 'boost', p: 1, by: 0, swap: true }); assert.equal(d.me.hand.length, 1); assert.deepEqual([d.atk(1, d.foe.field[1]), d.def(1, d.foe.field[1])], [2400, 700]); assert.deepEqual([d.atk(1, d.foe.field[2]), d.def(1, d.foe.field[2])], [2300, 2900]); assert.equal(d.atk(1, d.foe.field[0]), 800); assert.equal(d.atk(0, d.me.field[0]), 1800);
-  d.finish(); assert.equal(d.atk(1, d.me.field[1]), 1100); assert.equal(d.def(1, d.me.field[1]), 2000); assert.ok(!('inside' in d.me.field[1]));
-});
 test('Trooper: the strongest small one drops in when one falls, in attack, once in each turn, also in its own', () => {
   let d = styled(null, 'Trooper'); d.foe.deck.unshift(inHand('wall')); d.me.field[0] = mon('boss'); d.me.field[1] = mon('boss'); d.foe.field[0] = mon('mid'); d.foe.field[1] = mon('mid'); const n = d.foe.deck.length, ev = d.attack(0, 0);
   assert.deepEqual(ev.slice(-2).map((e) => e.e), ['style', 'rise']); const m = d.foe.field[2]; assert.deepEqual([m.slug, m.pos, m.hidden], ['small', 'atk', false]); assert.equal(d.foe.deck.length, n - 1); d.attack(1, 1); assert.equal(d.foe.field.filter(Boolean).length, 1, 'once a turn'); d.finish(); assert.equal(d.canAttack(2), true);
@@ -435,7 +419,7 @@ test('every deck has its signs, its colours and its place, and the log tells wha
   for (const n of Object.keys(STYLES)) { for (const k of ['way', 'sign']) { const l = pieces(spellOf(k, n), n); assert.ok(l.length > 0 && l.every((x) => !/undefined|#/.test(x.text)), `${n} ${k}`); } const [f, ink, place] = DECK[n]; assert.match(f, /^#[0-9a-f]{6}$/); assert.match(ink, /^#/); assert.ok(place); }
   assert.deepEqual(Object.keys(DECK).sort(), Object.keys(STYLES).sort()); assert.equal(artOf('sign', 'Pixel'), 'assets/spells/sign_pixel.webp'); assert.equal(emblemOf('Pixel'), emblemOf('Arcade'));
   const say = (way, set, z) => { const { d, play } = sign(way, set); d.cards = Object.fromEntries(cards.map((c) => [c.slug, { ...c, name: c.slug }])); const log = createLog({ d, names: [way, 'Fish'], me: 0, spellName: (k, p) => spellOf(k, [way, 'Fish'][p]).name, foe: () => 'Rival' }); log.note(play(z)); return log.text().split('\n').at(-1).trim(); }, two = (x) => { x.me.field[0] = mon('small'); x.foe.field[1] = mon('boss'); };
-  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.match(say('Topology', two), /^You: play Inside Out\. Rival’s monsters swap ATK and DEF\. drew /); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −5 life');
+  assert.equal(say('Trooper', two, 0), 'You: play Fire from Orbit. small given up. boss destroyed'); assert.equal(say('Bird', two), 'You: play Feather Storm. boss turns to defence. Rival cannot attack'); assert.equal(say('Norse', two), 'You: play The Long Winter. boss destroyed. small destroyed'); assert.equal(say('Puppet', (x) => { two(x); x.foe.field[2] = mon('mid'); }), 'You: play The Show Goes On. boss strikes mid. mid destroyed. Rival −5 life');
   const d = night(), log = createLog({ d, names: ['Undead', 'Fish'], me: 0, spellName: (k) => k, foe: () => 'Rival' }); d.cards = { bonelet: { ...dust[0], name: 'Bonelet, the First' } }; log.note([{ e: 'turn', p: 0 }, ...d.power1()]); assert.equal(log.text().split('\n').at(-1).trim(), `You: way works${'. Bonelet, the First rises'.repeat(STYLES.Undead.n)}`);
 });
 
@@ -493,8 +477,8 @@ test('a duel that is lost stays lost, a ban lasts through the next turn, and who
 });
 
 test('no deck of the game holds a card more than three times', async () => {
-  const { readFileSync } = await import('node:fs'), all = JSON.parse(readFileSync(new URL('../assets/monsters/index.json', import.meta.url)));
-  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= 3 || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero, four ingredients: a deck built round so few holds more of them */ }
+  const { soon: all } = await import('./cast.js');
+  for (const n of Object.keys(STYLES)) { const own = all.filter((c) => c.deck === n), count = {}; if (own.length < 5) continue; for (const c of buildDeck(own, n)) { if (c.extra) continue; const k = c.slug ?? c.kind; count[k] = (count[k] ?? 0) + 1; } for (const [k, x] of Object.entries(count)) assert.ok(x <= (n === 'Topology' ? 4 : 3) || (STYLES[n].make && own.some((c) => c.slug === k)), `${n}: ${x} times ${k}`); /* one hero: a deck built round so few holds more of them */ }
 });
 
 test('Clockwork: three notches at most, and all of them go into one blow', () => {

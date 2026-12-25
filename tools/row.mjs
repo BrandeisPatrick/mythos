@@ -1,9 +1,9 @@
 // The row of what waits beside the deck (forms, sandwiches): pictures of each step, and a whole duel clicked through on the page.
-//   node tools/row.mjs [deck=Hero,Kitchen size=844x390,390x844 out=build/row duel=1]
+//   node tools/row.mjs [size=844x390,390x844 out=build/row duel=1]
 // Monsters that are not built yet borrow the picture and the figure of another one.
 import path from 'node:path'; import fs from 'node:fs'; import { serve, browser } from './sheet.mjs'; import { index, step } from './trial.mjs';
 
-const root = path.resolve(import.meta.dirname, '..'), o = { deck: 'Hero,Kitchen', size: '844x390,390x844', out: 'build/row', duel: '', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }; fs.mkdirSync(path.join(root, o.out), { recursive: true });
+const root = path.resolve(import.meta.dirname, '..'), o = { deck: 'Hero', size: '844x390,390x844', out: 'build/row', duel: '', ...Object.fromEntries(process.argv.slice(2).map((x) => x.split('='))) }; fs.mkdirSync(path.join(root, o.out), { recursive: true });
 const s = await serve(), b = await browser(), errs = [], need = (ok, why) => { if (!ok) throw new Error(why); };
 async function one(deck, size) {
   const [w, h] = size.split('x').map(Number), phone = Math.min(w, h) < 600, c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: phone, isMobile: phone, deviceScaleFactor: 2 }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(`${deck} ${size} ${e.message}`));
