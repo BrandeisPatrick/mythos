@@ -274,7 +274,7 @@ export function createWorld(canvas) {
     if (mode === 'close' && ground) {
       const x = V().crossVectors(V().subVectors(cam.look, from).setY(0), V(0, 1, 0)).normalize();
       for (const [i, h] of hole.value.entries()) {
-        const s = actors[i], m = s?.m; if (!m || !s.ready) { if (!s) h.w = 0; continue; }
+        const s = (stage_ ? pair_ : actors)[i], m = s?.m; if (!m || !s.ready) { if (!s) h.w = 0; continue; }
         const at = m.heart().setY(m.root.position.y), p = (u, v) => at.clone().addScaledVector(x, u * m.wide * 0.35).setY(at.y + v * m.tall); if (!shut) shut = hidden(from, [p(0, 0.5), p(0, 0.95), p(-1, 0.5), p(1, 0.5), p(0, 0.2)]) > 0;
         const c = p(0, 0.5).applyMatrix4(camera.matrixWorldInverse); h.set(c.x, c.y, c.z, Math.max(m.tall, m.wide) * 0.7);
       }
