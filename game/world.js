@@ -462,6 +462,7 @@ export function createWorld(canvas) {
   // On the other side of the zones: the spell of the ground, and below it the fused monster that waits, open to both.
   // Under a fused monster that is ready: light that spills out from beneath its card and breathes.
   const halo = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128; g.filter = 'blur(9px)'; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(30, 22, 68, 84, 8); g.fill(); return { geometry: new THREE.PlaneGeometry(3.6, 4.3).rotateX(-Math.PI / 2), material: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: new THREE.Color('#ffc23d').multiplyScalar(1.6), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }) }; })();
+  const warmth = [[], []]; function warm(p, z, on) { let o = warmth[p][z]; if (!o) { if (!on) return; o = warmth[p][z] = new THREE.Mesh(halo.geometry, halo.material.clone()); o.position.copy(spot(p, z)).setY(0.02); o.scale.setScalar(1.12); scene.add(o); } o.on = on; } // under those that belong together
   const PILES = ['deck', 'extra', 'ground'], piles = [{}, {}], home0 = (p, kind) => { const k = p ? -1 : 1; return V(k * (kind === 'deck' || kind === 'grave' ? 3 : -3) * PITCH, 0, k * (kind === 'deck' || kind === 'extra' ? BACK : ROW)); };
   function pile(p, kind, n, top, fly = false) {
     const old = piles[p][kind], key = `${n} ${top?.slug ?? top?.kind ?? ''}`; if (old?.key === key) return;
@@ -507,7 +508,7 @@ export function createWorld(canvas) {
     for (const p of [0, 1]) if (d.side[p].deck) {
       if (d.side[p].back) seals.sync(p, d.side[p].back.some((b) => b?.up && b.kind === 'sign'), d.side[p].count ?? 0, fly);
       pile(p, 'deck', d.side[p].deck.length);
-      const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) piles[p].extra.ready = !!d.side[p].ready;
+      const x = d.side[p].extra ?? [], land = d.side[p].ground; pile(p, 'extra', x.length, open(d, p, x[0]), clock > 0.5 && !d.still); pile(p, 'ground', land ? 1 : 0, open(d, p, land), fly); if (piles[p].extra) piles[p].extra.ready = !!d.side[p].ready; for (let z = 0; z < 5; z++) warm(p, z, !!d.side[p].pairs?.includes(z));
     }
     const beds = new Map(); for (const p of [0, 1]) for (const [z, o] of behind[p].entries()) if (o?.sprout) { beds.set(o.no, spot(p, z, true).setY(0.3)); if (o.no !== d.side[p].back[z]?.id) { if (d.side[p].field.some((m) => m?.id === o.no)) { sparks(o.at, 0.5, '#8fdc5a', 14, 0.6); scene.remove(o); o.dispose(); } else burn(o); behind[p][z] = null; } }
     for (const p of [0, 1]) for (let z = 0; z < 5; z++) {
@@ -697,7 +698,7 @@ export function createWorld(canvas) {
   // Back from the sky, without a card.
   function swoop(s) {
     const old = up.get(s.id); up.delete(s.id); const come = (m) => {
-      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
+      if (s.gone) return undress(m); s.m = m; m.u.uWrap.value = 0; m.u.uGone.value = 0; m.wary = s.pos === 'def'; m.home = s.at.clone(); m.face = rest(s); if (m.motion) m.motion.gaze = s.p ? 0 : Math.PI; scene.add(m.root); s.ready = m.root.visible = true; play(m, 'idle', 0.2); const side = s.p ? -1 : 1; m.turn = undefined;
       s.risen = tween(calm ? 0.01 : 0.85, (t) => { const e = 1 - (1 - t) ** 2.4; m.root.position.set(s.at.x + 3.2 * (1 - e), 9 * (1 - e), s.at.z + side * 2.4 * (1 - e)); m.root.rotation.set(0.45 * (1 - e), m.face + 1.6 * (1 - e), 0.35 * (1 - e)); }).then(() => { m.root.position.copy(s.at); m.root.rotation.set(0, m.face, 0); m.turn = m.face; if (!s.gone && !calm) ring(s.at, '#dff2ff', 1.5); }); return m;
     };
     s.body = old ? Promise.resolve(come(old.m)) : prepare(s.info, true).then(come).catch(() => { s.failed = true; return null; });
@@ -1037,13 +1038,13 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (const [i, s] of S2.entries()) { // the figures themselves leave the ground
       const from = s.m.root.position.clone(), a0 = Math.atan2(from.z - mid.z, from.x - mid.x) || (i ? 0 : Math.PI), r0 = Math.max(from.distanceTo(mid), 1.2), h = Math.min(s.m.tall * 0.5, 1.6); s.m.turn = undefined;
       ring(from, gold, 2.2); vfx.bloom(from.clone().add(V(-0.8, 0, 0)), from.clone().add(V(0.8, 0, 0)), 0.8); shine(from.clone().setY(1.5), gold, 16, 1.2);
-      tween(1.25, (t) => { if (s.gone) return; const e = mild(t), a = a0 + e * e * Math.PI * 2.2, q = r0 * (1 - e * 0.72); s.m.root.position.set(mid.x + Math.cos(a) * q, e * (high - h) + 0.2 * Math.sin(t * 9) * (1 - t), mid.z + Math.sin(a) * q * 0.7); s.m.root.rotation.y += 0.04 + e * 0.16; s.m.root.scale.setScalar(1 - 0.4 * smooth(t, 0.55, 1)); s.m.u.uFlash.value = smooth(t, 0.35, 1) * 0.9; });
+      tween(1.25, (t) => { if (s.gone) return; const e = mild(t), a = a0 + e * e * Math.PI * 2.2, q = r0 * (1 - e * 0.72); s.m.root.position.set(mid.x + Math.cos(a) * q, e * (high - h) + 0.2 * Math.sin(t * 9) * (1 - t), mid.z + Math.sin(a) * q * 0.7); s.m.root.rotation.y += 0.04 + e * 0.16; s.m.root.scale.setScalar(1 - 0.4 * smooth(t, 0.55, 1)); s.m.u.uFlash.value = smooth(t, 0.35, 1) * 0.4; });
       for (let q = 0; q < 5; q++) after(0.3 + q * 0.18, () => { if (!left() && !s.gone) sparks(s.m.root.position.clone().setY(s.m.root.position.y + h), 0.7, gold, 8, 0.5); });
     }
     await pause(S2.length ? 1.2 : 0.3); if (left()) return gone(); const top = mid.clone().setY(high); gone();
-    vfx.burst('light', top, 2, 2.2); shine(top, '#ffe9b0', 80, 0.7); cam.shake = 0.18; slow = 0.1; for (const [t, w] of [[0, 3], [0.08, 2]]) after(t, () => ring(top.clone(), gold, w)); await pause(0.34); if (left()) return;
+    vfx.burst('light', top, 2, 2.2); shine(top, '#ffe9b0', 40, 0.7); slow = 0.1; for (const [t, w] of [[0, 3], [0.08, 2]]) after(t, () => ring(top.clone(), gold, w)); await pause(0.34); if (left()) return;
     vfx.comet(top, on_.clone().setY(0.2), 0.32, 1.7, 'light'); await pause(0.33); if (left()) return;
-    vfx.burst('light', on_.clone().setY(0.5), 1.7, 2.2); for (const [t, w] of [[0, 3.6], [0.1, 2.4], [0.2, 1.3]]) after(t, () => ring(on_, gold, w)); vfx.bloom(on_.clone().add(V(-1.2, 0, 0)), on_.clone().add(V(1.2, 0, 0)), 0.7); cam.shake = 0.34; slow = 0.06; await pause(0.25);
+    vfx.burst('light', on_.clone().setY(0.5), 1.7, 2.2); for (const [t, w] of [[0, 3.6], [0.1, 2.4], [0.2, 1.3]]) after(t, () => ring(on_, gold, w)); vfx.bloom(on_.clone().add(V(-1.2, 0, 0)), on_.clone().add(V(1.2, 0, 0)), 0.7); slow = 0.06; await pause(0.25);
   }
 
   // The camera of an entrance: before the monster, a little to its side.
@@ -1236,6 +1237,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
       const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, fine = /DARK|LIGHT/.test(m.card.attribute), calmly = { small: 0.04, medium: 0.05, ace: 0.08 }[m.rank] * (fine ? 0.5 : 1); m.power ??= 0; m.power += ((busy ? (fine ? 0.75 : 1.2) : calmly) - m.power) * (1 - Math.exp(-6 * dt)); m.u.uPower.value = small && mode === 'board' ? Math.max(0, m.power - 0.085) : m.power; // at rest and from afar nobody sees it on a phone
       if (m.root.visible && !s.away && (!beyond.on || pair_.includes(s))) vfx.aura(m, dt, m.power);
     }
+    for (const o of warmth.flat()) if (o) { const a = o.on && mode === 'board' ? 0.27 + 0.07 * Math.sin(clock * 2.2) : 0; o.material.opacity += (a - o.material.opacity) * Math.min(1, dt * 4); o.visible = o.material.opacity > 0.01; }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.top.shine(0.35 * x.o.halo.opacity); }
     marks.step(dt); for (const o of sides) o.visible = mode !== 'show'; if (mode === 'show' && view) sway();
     if (small) for (const s of field.flat()) if (s?.m) for (const l of s.m.lines) l.visible = mode !== 'board'; // on phones only where it can be seen
