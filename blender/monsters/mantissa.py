@@ -1,4 +1,4 @@
-"""Mantissa, Orchid Duelist: an orchid mantis who fences with her forearms.
+"""Mantissa, Orchid Duellist: an orchid mantis who fences with her forearms.
 
 Seen from behind, five large petals on her back form one orchid: a high collar, two shoulder petals, two long coat tails,
 with a gold column in the middle. All poses are solved from a few controls: hips, feet, wrists and blade directions.
@@ -393,7 +393,7 @@ def disc_ring(R, w, seg=64, c0='#ffffff', c1='#ffffff', a0=1.0, a1=0.0, h=0.0):
     return Geo(np.vstack(v), f, np.vstack(c), 'fx', 180)
 # ==== end of helpers
 
-m = Fig('mantissa', 'Mantissa, Orchid Duelist', attribute='WIND', type='Insect', level=6, atk=2400, defense=1700,
+m = Fig('mantissa', 'Mantissa, Orchid Duellist', attribute='WIND', type='Insect', level=6, atk=2400, defense=1700,
         accent='#ff5fa8', deck='Garden', role='medium', range='melee', reach=3.9,
         lore='She bows to every opponent, and it is the only slow thing she has ever done. '
              'The petals fall first, and the news of the duel comes after them.')

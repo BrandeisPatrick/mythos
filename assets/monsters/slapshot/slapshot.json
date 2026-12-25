@@ -9,7 +9,7 @@
   "defense": 2700,
   "accent": "#4fd8ff",
   "range": "ranged",
-  "lore": "The rink is a frozen lake no summer has ever reached, and the crease is his. He has kept a clean sheet for nine hundred winters, and he returns every shot harder than it came.",
+  "lore": "The rink is a frozen lake no summer has ever reached, and the crease is his. He has not let in a goal for nine hundred winters, and he returns every shot harder than it came.",
   "model": "slapshot.glb",
   "art": "slapshot_art.png",
   "tris": 116499,

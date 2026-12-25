@@ -11,7 +11,7 @@
   "accent": "#6dffc6",
   "range": "melee",
   "reach": 4.0,
-  "lore": "The king under the hill took his gold with him, and his horses, and one dog. The gold is gone and the horses are dust. The dog has not yet been told to stop.",
+  "lore": "The king under the hill took his gold with him, and his horses, and one dog. Robbers have come for the gold ever since, and have always met the dog first.",
   "model": "cairnhound.glb",
   "art": "cairnhound_art.png",
   "tris": 118727,

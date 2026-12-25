@@ -1,4 +1,4 @@
-"""Omnistar, Unit Zero: the white circuit samurai and the siege frame in one tall guardian machine. A wide bell helmet with a closed white war
+"""Monadron, the Unnumbered: the white circuit samurai and the siege frame in one tall guardian machine. A wide bell helmet with a closed white war
 mask, one great breastplate round a turbine heart, two shoulder shields as long as the trunk that meet as a gate when it defends, long skirt
 shells over black joints, and a lance whose blade is two halves: they part, and the lance is a cannon. Behind the head stands the sign of the
 fused, a ring of gold light broken into two halves.
@@ -12,7 +12,7 @@ import human
 from human import *
 from human import _stitch
 
-m = Human('omnistar', 'Omnistar, Unit Zero', H=3.30, build=dict(mix=1.0, wide=1.0, legs=1.17, jaw=.5, heads=8.6, arm=1.02), attribute='LIGHT', type='Machine Warrior',
+m = Human('omnistar', 'Monadron, the Unnumbered', H=3.30, build=dict(mix=1.0, wide=1.0, legs=1.17, jaw=.5, heads=8.6, arm=1.02), attribute='LIGHT', type='Machine Warrior',
           deck='Tech', role='fusion', level=7, atk=3000, defense=2500, range='ranged', accent='#8fe6ff',
           lore='Two machines were ordered to destroy each other and refused. '
                'What stood there in the morning has never been given a number, for there will be no second.')

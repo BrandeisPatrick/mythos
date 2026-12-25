@@ -1,4 +1,4 @@
-"""Torteron, the Seven-Tier Castle: a gentle marzipan tortoise that carries a wedding-cake castle.
+"""Marchipane, the Seven-Tier Castle: a gentle marzipan tortoise that carries a wedding-cake castle.
 
 Sets the look of the Candy deck. Three things make the material: fat glossy frosting with a round lip (`glaze`, `drape`), piping with
 turned ridges in even rows (`kiss`, `rope`), and warm sugar-glass windows. Every tier rides on its own bone, so that the cake can
@@ -40,7 +40,7 @@ class Cake(Monster):
         return g.w[1] if g.w[0] == 'map' else super()._weights(g)
 
 
-m = Cake('torteron', 'Torteron, the Seven-Tier Castle', deck='Candy', role='ace', attribute='EARTH', type='Beast', level=8,
+m = Cake('torteron', 'Marchipane, the Seven-Tier Castle', deck='Candy', role='ace', attribute='EARTH', type='Beast', level=8,
          atk=2700, defense=3000, accent='#ff8fc0', range='ranged',
          lore='It was baked for the wedding of two kingdoms that went to war before the cake was cut. It has carried the feast ever since, '
               'and no guest who raised a fork against it has been seen again.')

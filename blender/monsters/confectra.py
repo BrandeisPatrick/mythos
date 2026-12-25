@@ -1,4 +1,4 @@
-"""Confectra, Empress of the Last Course: Macarella and Torteron in one body. Her gown is a palace: one poured skirt of pink glaze runs down over lit windows of
+"""Confectra, Empress of the Last Course: Macarella and Marchipane in one body. Her gown is a palace: one poured skirt of pink glaze runs down over lit windows of
 sugar glass, slender columns and four spires, on a foot of macaron. A smooth white mask under a tall crown of spun sugar, a halo of gold light broken into two halves,
 a sceptre like a fountain that froze.
 """

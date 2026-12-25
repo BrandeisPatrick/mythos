@@ -372,8 +372,8 @@ class Vesper(Monster):
 
 m = Vesper('vesper', 'Vesper, Eclipse Magister', attribute='DARK', type='Spellcaster', level=7, atk=2400,
            defense=2200, accent=ACCENT, deck='Magician', role='ace', range='ranged',
-           lore='He dueled the noon sun for a single hour of darkness and won. He has carried that hour in his staff '
-                'ever since, and lends it only to the fallen.')
+           lore='He duelled the noon sun for a single hour of darkness and won. '
+                'He has carried that hour in his staff ever since, and lends it only to the fallen.')
 
 # ---------------------------------------------------------------- skeleton
 
