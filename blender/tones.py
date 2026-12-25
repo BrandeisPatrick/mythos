@@ -33,7 +33,7 @@ FAMILY = dict(
     clockwork=dict(tones=('#4f4334', '#786650', '#a8906c'), grain='metal', stones='rings', size=2.6, joint=0.025, round=0.08, step=0.025, gloss=1.7, tone=0.09, accent='#ffb050'),
     arcade=dict(tones=('#1c3640', '#2f525e', '#50788a'), grain='glass', stones='grid', size=2.0, joint=0.03, round=0.08, step=0.025, gloss=1.0, tone=0.06, accent='#58f0ff'),
     # soft and strange
-    candy=dict(tones=('#d6aab0', '#ecccce', '#fbe8e4'), grain='icing', stones='diamond', size=3.2, joint=0.05, round=0.36, step=0.05, gloss=1.2, tone=0.2, accent='#fff4ec'),
+    candy=dict(tones=('#d88f94', '#f2c2be', '#fff0e2'), grain='icing', stones='diamond', size=3.2, joint=0.05, round=0.36, step=0.05, gloss=1.2, tone=0.2, accent='#fff4ec'),
     topology=dict(tones=('#847ca4', '#a8a0c6', '#d2ccea'), grain='glass', stones='none', gloss=1.4, tone=0.115, accent='#ffffff'),
     puppy=dict(tones=('#58784a', '#789a64', '#9dba86'), grain='grass', stones='none', gloss=0.1, tone=0.17, accent='#d85048'),
     bird=dict(tones=('#b89c74', '#dac29a', '#f0e0c2'), grain='woven', stones='none', gloss=0.25, tone=0.175, accent='#7cc4f0'),
