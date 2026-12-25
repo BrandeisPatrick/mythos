@@ -206,17 +206,17 @@ function play(m, name, fade = 0.15) {
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  canvas.addEventListener('webglcontextrestored', () => { for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); });
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400), pmrem = new THREE.PMREMGenerator(renderer);
+  canvas.addEventListener('webglcontextrestored', () => { for (const [slug, p] of files) if (p.done) recall(slug, p).catch(() => {}); for (const p of grounds.values()) p.then((g) => { g.env.dispose(); g.env = glimmer(g.sky); if (g === ground) scene.environment = g.env.texture; }).catch(() => {}); });
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.5, 400);
   const sun = new THREE.DirectionalLight('#fff', 3), fill = new THREE.HemisphereLight('#fff', '#444', 0.5), blaze = new THREE.PointLight('#fff', 0, 14, 1.6), lamp = new THREE.DirectionalLight('#fff', 1.5); // the lamp goes with the camera, so that no monster is ever a silhouette
   sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 1536 : 2048); sun.shadow.normalBias = 0.04; sun.shadow.bias = -0.0005; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 12, bottom: -12, near: 1, far: 60 });
   scene.add(sun, sun.target, fill, blaze, lamp, lamp.target);
   const dark = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: 0.55 }));
   dark.position.y = 0.012; dark.receiveShadow = true; dark.renderOrder = 1; scene.add(dark);
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 })); // a phone's dots are too small to tell two samples from four
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.32, 0.55, 1);
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
+  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); const last_ = new OutputPass(); last_.needsSwap = false; composer.addPass(last_); // it goes to the screen, so the composer's second buffer is never drawn into and never made
 
   // Where the scenery stands, in boxes of half a metre: enough to know whether something is in the camera's way.
   const CELL = 0.5, cell = (x, y, z) => (Math.floor(x / CELL) + 512) * 1048576 + (Math.floor(y / CELL) + 512) * 1024 + Math.floor(z / CELL) + 512;
@@ -263,10 +263,20 @@ export function createWorld(canvas) {
   // ---- the ground: baked in Blender, with its sky, sun, mist and drifting specks
   const grounds = new Map(), pictures = new THREE.TextureLoader();
   let ground = null, asked = '', veil = 1; // nothing to see until the first ground is there
+  // The light of the sky, from a picture of half the size (a quarter of the memory); what computing it needs is given back at once.
+  function glimmer(sky) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; c.getContext('2d').drawImage(sky.image, 0, 0, 1024, 512); const t = new THREE.CanvasTexture(c), make = new THREE.PMREMGenerator(renderer);
+    t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; const out = make.fromEquirectangular(t); make.dispose(); t.dispose(); return out;
+  }
+  // The sky itself, straight from its picture; three.js would first copy it into a cube of 48 megabytes.
+  const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { map: { value: null }, power: { value: 1 }, turn: { value: new THREE.Matrix3() } },
+    vertexShader: 'varying vec3 vWay; void main(){ vWay = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }',
+    fragmentShader: '#include <common>\nuniform sampler2D map; uniform float power; uniform mat3 turn; varying vec3 vWay; void main(){ gl_FragColor = vec4(texture2D(map, equirectUv(normalize(turn * vWay))).rgb * power, 1.); }' }));
+  dome.frustumCulled = false; dome.renderOrder = -1000; dome.visible = false; scene.add(dome);
   async function build(name) {
     const dir = `assets/grounds/${name}/`, info = await (await fetch(`${dir}ground.json`)).json(), root = new THREE.Group();
     const [gltf, sky] = await Promise.all([loader.loadAsync(`${dir}ground.glb`), pictures.loadAsync(`${dir}sky.webp`)]);
-    sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace;
+    sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace; sky.generateMipmaps = false; sky.minFilter = THREE.LinearFilter;
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
       const s = o.material, map = s.emissiveMap ?? s.map; if (map) { map.anisotropy = 8; map.colorSpace = THREE.SRGBColorSpace; }
@@ -277,7 +287,7 @@ export function createWorld(canvas) {
     // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
     const q = g.getImageData(0, 0, 32, 10).data; let light = 0; for (let i = 0; i < q.length; i += 4) light += (q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11) / 255 / (q.length / 4);
-    return { name, info, root, sky, light, env: pmrem.fromEquirectangular(sky).texture, block: solid(root), live };
+    return { name, info, root, sky, light, env: glimmer(sky), block: solid(root), live };
   }
   async function setGround(name) {
     if (asked === name) return; asked = name;
@@ -290,8 +300,8 @@ export function createWorld(canvas) {
     for (const k of [...grounds.keys()].filter((k) => k !== name).slice(0, small ? undefined : -2)) { // each is some fifty megabytes: phones keep one, others three
       grounds.get(k).then((o) => { o.root.traverse((x) => { if (x.geometry) { x.geometry.dispose(); x.material.map?.dispose(); x.material.dispose(); } }); o.sky.dispose(); o.env.dispose(); o.gone = true; }).catch(() => {}); grounds.delete(k);
     }
-    scene.add(g.root); scene.background = g.sky; scene.environment = g.env; scene.backgroundIntensity = i.sky ?? 1; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
-    scene.backgroundRotation.y = scene.environmentRotation.y = i.turn ?? 0;
+    scene.add(g.root); dome.visible = true; dome.material.uniforms.map.value = g.sky; dome.material.uniforms.power.value = i.sky ?? 1; scene.environment = g.env.texture; scene.environmentIntensity = (i.env ?? 0.9) * lerp(1.1, 0.5, g.light);
+    scene.environmentRotation.y = i.turn ?? 0; dome.material.uniforms.turn.value.setFromMatrix4(new THREE.Matrix4().makeRotationY(i.turn ?? 0)).transpose();
     scene.fog = i.fog ? new THREE.Fog(i.fog[0], i.fog[1], i.fog[2]) : null;
     sun.color.set(i.sun?.color ?? '#fff'); sun.intensity = (i.sun?.power ?? 3) * lerp(1, 0.7, g.light); sun.position.set(...(i.sun?.from ?? [-8, 16, 6])).setLength(28);
     fill.color.set(i.fill?.[0] ?? '#ccd'); fill.groundColor.set(i.fill?.[1] ?? '#443'); fill.intensity = i.fill?.[2] ?? 0.6;
