@@ -54,17 +54,13 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #mat .def em:last-of-type::before{content:"";width:.95em;height:.95em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l7.500 2.600v5.700c0 4.700-3.200 7.900-7.500 9.700-4.300-1.800-7.500-5-7.500-9.700V5.600z%22 fill=%22%23fff%22 stroke=%22%23151a2d%22 stroke-width=%223%22 paint-order=%22stroke%22/%3E%3C/svg%3E") center/contain no-repeat}/* only who defends has a sign: a shield */
 #mat .atk .up:first-of-type,#mat .def .up:last-of-type{color:#8ff0b4}#mat .atk .down:first-of-type,#mat .def .down:last-of-type{color:#ffaba2}
 #mat .veiled .nums{opacity:.7}#mat .rest .nums{opacity:.5}#mat .faint .nums{opacity:0}
-/* a wound spring: three parts of a dial, golden as they fill, bright when it is full */
-#mat .dial{flex:none;width:1.12em;height:1.12em;--on:#ffcf7a;--off:#ffffff47;background:conic-gradient(var(--on) calc(var(--k)*120deg),var(--off) 0);-webkit-mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg),radial-gradient(#0000 27%,#000 31%);-webkit-mask-composite:source-in;mask:repeating-conic-gradient(#0000 0 9deg,#000 10deg 110deg,#0000 111deg 120deg) intersect,radial-gradient(#0000 27%,#000 31%);border-radius:50%}
-#mat .dial.full{--on:#fff1c4}
 /* the gear of a racer: three slanting notches, lit one after the other */
 #mat .gears{flex:none;width:1.15em;height:.82em;--on:#ffcf7a;--off:#ffffff47;background:linear-gradient(90deg,var(--on) calc(var(--k)*33.34%),var(--off) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 24%,#0000 25% 33.33%);mask:repeating-linear-gradient(90deg,#000 0 24%,#0000 25% 33.33%);transform:skewX(-16deg)}
 @media (orientation:portrait){#mat .nums .gears{position:absolute;left:50%;bottom:-.2em;width:2em;height:.36em;margin-left:-1em}}
 /* the lives of a pixel monster: one small square for each time it still stands up again */
-#mat .lives{flex:none;height:.42em;width:calc(var(--k)*.62em - .2em);background:repeating-linear-gradient(90deg,#35d0f2 0 .42em,#0000 .42em .62em)}
-#mat .tick .lives{animation:shift .3s ease-out}@media (orientation:portrait){#mat .nums .lives{position:absolute;left:50%;bottom:-.24em;transform:translateX(-50%)}}
+#mat .steps{flex:none;height:.42em;width:calc(var(--of)*.62em - .2em);background:linear-gradient(90deg,#ffd873 calc(var(--k)*.62em - .1em),#ffffff52 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 .42em,#0000 .42em .62em);mask:repeating-linear-gradient(90deg,#000 0 .42em,#0000 .42em .62em)}
+#mat .tick .steps{animation:shift .3s ease-out}#mat .nums .steps{position:absolute;left:50%;bottom:-.36em;transform:translateX(-50%)}
 #mat .tick .gears{animation:shift .3s ease-out}@keyframes shift{from{scale:1.6 1.9;translate:.3em 0}}
-#mat .tick .dial{animation:tick .36s var(--ease,ease-out)}@keyframes tick{from{rotate:-120deg;scale:1.7}}
 #mat .bound .atk em:first-of-type::before{content:"";width:.8em;height:.8em;background:#ffb1a8;-webkit-mask:var(--i-lock) center/contain no-repeat;mask:var(--i-lock) center/contain no-repeat}/* no attack this turn: a lock */
 #mat button::before{content:"";position:absolute;inset:0;border-radius:var(--r);transition:background var(--quick),box-shadow var(--quick)}
 #mat [aria-pressed=true]::before{box-shadow:inset 0 0 0 3px #ffffffd9;background:#ffffff33}@media(hover:hover){#mat button:hover::before{background:#ffffff40}}#mat .set::before{box-shadow:none}
@@ -93,10 +89,15 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 .pop{z-index:2;position:absolute;left:50%;top:50%;padding:4px 10px 5px;border-radius:var(--r);font-weight:700;font-size:var(--title);line-height:1;color:#fff;background:var(--good);pointer-events:none;animation:pop 1.3s both;font-variant-numeric:lining-nums}.pop.hurt{background:var(--danger)}
 .life.hit,.life.up{animation:up .4s}
 .counts{position:absolute;display:flex;align-items:center;gap:14px;height:28px;cursor:pointer}.counts::after{content:"";position:absolute;inset:-8px}.counts:empty{display:none}#top .counts{top:calc(100% + 10px);right:0}#low .counts{bottom:calc(100% + 10px);left:0}
-.counts span{display:none;align-items:center;gap:5px;font-weight:700;font-size:17px;line-height:1;font-variant-numeric:lining-nums tabular-nums}.told .counts span,.counts .runes,.counts .few{display:flex}/* always there: what the deck gathers, and a deck that runs out */
-.plate:not(.told) .counts:not(:has(.runes,.few)){visibility:hidden}
+.counts span{display:none;align-items:center;gap:5px;font-weight:700;font-size:17px;line-height:1;font-variant-numeric:lining-nums tabular-nums}.told .counts span,.counts .gauge,.counts .few{display:flex}/* always there: what the deck gathers, and a deck that runs out */
+.plate:not(.told) .counts:not(:has(.gauge,.few)){visibility:hidden}
 .counts span::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-deck) center/contain no-repeat;mask:var(--i-deck) center/contain no-repeat}.counts .hand::before{-webkit-mask-image:var(--i-hand);mask-image:var(--i-hand)}.counts .grave::before{-webkit-mask-image:var(--i-grave);mask-image:var(--i-grave)}.counts .few{color:#ffaba2}
-.counts .runes::before{width:24px;height:24px;background:var(--e) center/contain no-repeat;-webkit-mask:none;mask:none}.counts .grow{animation:up .4s}
+.counts .gauge{position:relative;flex:none;width:36px;height:36px;filter:drop-shadow(0 1px 3px rgb(8 11 30/.5))}.counts .gauge::before{content:"";position:absolute;inset:0;width:auto;height:auto;margin:0;-webkit-mask:none;mask:none}
+/* the clock: what has passed of the twelve hours is gold, and the hand points to the hour */
+.gauge.clockwork{border-radius:50%;overflow:hidden}.gauge.clockwork::before{border-radius:50%;background:conic-gradient(#ffd873 calc(var(--n)*30deg),#e8ebf5b0 0);transition:background .2s}.gauge.clockwork::after{content:"";position:absolute;left:50%;top:15%;width:3px;height:35%;margin-left:-1.5px;border-radius:2px;background:#222a48;transform-origin:50% 100%;rotate:calc(var(--n)*30deg);transition:rotate .25s}
+/* the landings: three places, one filled for each */
+.counts .gauge.trooper{width:42px;height:16px}.gauge.trooper::before{background:linear-gradient(90deg,#ffd873 calc(var(--n)*33.34%),#ffffff52 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 28%,#0000 29% 33.33%);mask:repeating-linear-gradient(90deg,#000 0 28%,#0000 29% 33.33%)}
+.counts .grow{animation:up .4s}
 
 /* the menu: log, settings, the way out. The one button of the table: the end of the turn */
 #menu{position:absolute;left:calc(var(--gap) + var(--sl));top:calc(var(--gap) + var(--st));z-index:3;transition:opacity var(--quick),visibility var(--quick),scale var(--quick)}
@@ -165,10 +166,6 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #banner .mask{display:flex;align-items:center;gap:34px;padding:8px;border-radius:99px;background:#fff;box-shadow:var(--lift)}#banner .mask i{position:relative;display:block;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--f)}.mask img{position:absolute;left:50%;top:50%;height:auto}#banner:has(>.mask){place-content:start center;padding-top:calc(var(--gap) + var(--st))}@media(max-width:600px) and (orientation:portrait){#banner:has(>.mask){padding-top:calc(96px + var(--st))}}#banner .mask .broken{filter:grayscale(1) brightness(.6)}#banner .mask .on{box-shadow:0 0 0 3px #fff}#banner .mask::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;translate:-50% -50%;background:#fff;-webkit-mask:var(--i-next) center/contain no-repeat;mask:var(--i-next) center/contain no-repeat}#banner .mask{position:relative}
 #banner .style{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s6) var(--s3) var(--s3);border-radius:var(--R);font-size:var(--title);max-width:94vw;color:var(--ink);background:#fff;box-shadow:var(--lift)}#banner .style i{flex:none;width:56px;height:56px;background:center/contain no-repeat}#meet .them{color:inherit}
 .away #banner::after{content:"Waiting for your friend";padding:var(--s3) var(--s4);border-radius:99px;color:var(--ink);background:#fff;box-shadow:var(--lift);font-weight:700}
-/* the seals of a Myth deck */
-.seals{display:grid;justify-items:center;gap:var(--s3);padding:var(--s4) var(--s6);border-radius:var(--R);color:var(--ink);background:#fff;box-shadow:var(--lift)}.seals>div{display:flex;gap:var(--s2)}.seals>[hidden]{display:none}#banner:has(.seals [hidden]){place-content:end center;padding-right:0;padding-bottom:calc(var(--s6) + var(--sb))}.seals b{font-size:var(--body);line-height:1}.seals.near{color:#fff;background:var(--danger)}
-@media(max-width:700px) and (orientation:portrait){#banner:has(.seals [hidden]){padding-bottom:calc(84px + var(--sb))}}/* above the skip button */
-.seals i{width:52px;height:52px;border-radius:50%;background:var(--i-seal) center/56% no-repeat,#8b92a8}.seals .on{background-color:#f0c14b}.seals .new{animation:in .4s .15s backwards}.seals .gone{animation:doused .8s}@keyframes doused{from{background-color:#f0c14b}}
 body:not(.choosing) .plate.struck{animation:jolt .4s}#ouch{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 6px var(--danger)}#ouch.struck{animation:ouch .9s ease-in-out}
 
 /* ------------------------------------------------------------ home: the chosen deck's boss, its name, and one button. Everything else waits behind a small one */
@@ -289,7 +286,6 @@ body:not(.yours) #shelf .lit i{filter:grayscale(.85) brightness(.5);box-shadow:0
   #big .card{--w:min(106px,14.5dvh)}#lore{font-size:var(--small)}
   .picked #side{opacity:0;pointer-events:none}
   
-  .seals i{width:44px;height:44px}
   #start{--pad:20px;--col:calc(100vw - 40px)}#logo{width:88px;top:calc(var(--gap) + 4px + var(--st))}
   #hero{bottom:calc(184px + var(--sb));justify-items:center;text-align:center}#ask{--word:76px}#launch{bottom:calc(var(--s6) + var(--sb))}#prev{left:var(--s1)}#next{right:var(--s1)}.onward{top:38%}
   #tour #ring{--d:52px;gap:10px;grid-template-columns:repeat(5,auto)}.ask #decks{grid-template-columns:repeat(4,1fr);gap:var(--s3) 2px}.pick i{width:60px;height:60px}.pick b{font-size:14px}.pick.waits::after{top:44px}.pick.waits::before{top:50px}#row{--d:28px;gap:6px!important}

@@ -39,14 +39,20 @@ export function createLog(ctx) {
       else if (e.e === 'destroy') last.push({ k: ['return', 'split'].includes(e.why) ? 'swap' : 'skull', p: e.p, c: secret ? null : { slug: e.slug } }); // a face-down monster that goes back to the hand or the deck was never seen
       else if (e.e === 'boost') last.push({ k: 'atk', p: e.p, n: e.by });
       else if (e.e === 'gear') last.push({ k: 'atk', p: e.p, n: (e.n - e.was) * STYLES.Racer.n });
+      else if (e.e === 'lives') last.push({ k: e.up ? 'level' : 'less', p: e.p, n: e.n });
+      else if (e.e === 'wrap') last.push({ k: 'wrap', p: e.p, c: { slug: e.slug } });
+      else if (e.e === 'aim') last.push({ k: 'mark', p: 1 - e.p, c: { slug: ctx.d.side[1 - e.p].field.find((m) => m?.id === e.id)?.slug } });
+      else if (e.e === 'soar') last.push({ k: 'fly', p: e.p, c: { slug: e.slug } });
+      else if (e.e === 'alight') last.push({ k: 'back', p: e.p, c: { slug: e.slug } });
+      else if (e.e === 'bell' || e.e === 'guns') last.push({ k: e.e, p: e.p });
       else if (e.e === 'dock' || e.e === 'shed') last.push({ k: 'atk', p: e.p, n: e.by });
-      else if (e.e === 'count') last.push({ k: ctx.names[e.p] === 'Myth' ? 'seal' : 'rune', p: e.p, n: e.now, of: ctx.names[e.p] === 'Myth' ? 5 : 0 });
+      else if (e.e === 'count' && !e.out) last.push({ k: 'count', p: e.p, n: e.now, of: STYLES[ctx.names[e.p]].n });
       else if (e.e === 'coin') last.push({ k: 'coin', p: e.p, say: e.heads ? 'Heads' : 'Tails' });
       else if (e.e === 'tire') last.push({ k: 'atk', p: e.p, no: true });
       else if (e.e === 'stopped') last.push({ k: 'stop', p: e.p, c: { kind: e.kind } });
       else if (e.e === 'position') last.push({ k: e.hidden ? 'veil' : e.pos === 'def' ? 'down' : 'up', p: e.p, c: { slug: e.slug } });
       else if (e.e === 'summon') last.push({ k: 'token', p: e.p, c: { slug: e.slug } });
-      else if (e.e === 'feud') last.push({ k: 'feud', p: e.p, c: { slug: e.foe }, by: { slug: e.slug } });
+      else if (e.e === 'feud') last.push({ k: 'feud', p: e.p, c: e.foe ? { slug: e.foe } : null, by: { slug: e.slug } });
       else if (e.e === 'drop') last.push({ k: e.own ? 'gave' : 'drop', p: e.p, c: e.card.slug ? { slug: e.card.slug } : { kind: e.card.kind } });
       else if (e.e === 'hush') last.push({ k: 'atk', p: e.p, no: true });
       else if (e.e === 'gale') last.push({ k: 'trap', p: e.p, no: true, one: e.n === 1 });
@@ -58,11 +64,11 @@ export function createLog(ctx) {
   const signed = (n) => `${n < 0 ? '−' : '+'}${pt(Math.abs(n))}`;
   function result(o) { // the same in words
     const w = who(o.p);
-    return { flame: `${name(o.p, o.c)} given up`, life: `${w} ${signed(o.n)} life`, skull: `${name(o.p, o.c)} destroyed`, swap: `${name(o.p, o.c)} goes back`, atk: o.no ? `${w} cannot attack` : `${w} ATK ${signed(o.n)}`, seal: `${w} ${o.n} of 5 seals`, rune: `${w} ${o.n} runes`, coin: o.say, trap: `${w} loses ${o.one ? 'a card behind the monsters' : 'the back row'}`, stop: `${name(o.p, o.c)} is stopped`, veil: `${name(o.p, o.c)} turns face-down`, down: `${name(o.p, o.c)} turns to defence`, up: `${name(o.p, o.c)} turns to attack`, token: `${name(o.p, o.c)} rises`, feud: `${name(o.p, o.by)} strikes ${name(o.p, o.c)}`, gave: `${w} puts ${name(o.p, o.c)} away`, grave: `${w} buries the top card`, hand: `drew ${name(o.p, o.c)}`, drop: `${w} loses ${name(o.p, o.c)} from the hand` }[o.k];
+    return { flame: `${name(o.p, o.c)} given up`, life: `${w} ${signed(o.n)} life`, skull: `${name(o.p, o.c)} destroyed`, swap: `${name(o.p, o.c)} goes back`, atk: o.no ? `${w} cannot attack` : `${w} ATK ${signed(o.n)}`, count: `${w} ${o.n} of ${o.of}`, level: `${w} up to level ${o.n}`, less: `${w} down to level ${o.n}`, wrap: `${name(o.p, o.c)} is wrapped`, mark: `${name(o.p, o.c)} is marked`, fly: `${name(o.p, o.c)} takes off`, back: `${name(o.p, o.c)} lands again`, bell: 'The bell strikes', guns: 'The guns fire', coin: o.say, trap: `${w} loses ${o.one ? 'a card behind the monsters' : 'the back row'}`, stop: `${name(o.p, o.c)} is stopped`, veil: `${name(o.p, o.c)} turns face-down`, down: `${name(o.p, o.c)} turns to defence`, up: `${name(o.p, o.c)} turns to attack`, token: `${name(o.p, o.c)} rises`, feud: `${name(o.p, o.by)} strikes ${o.c ? name(o.p, o.c) : w}`, gave: `${w} puts ${name(o.p, o.c)} away`, grave: `${w} buries the top card`, hand: `drew ${name(o.p, o.c)}`, drop: `${w} loses ${name(o.p, o.c)} from the hand` }[o.k];
   }
   function sentence(r) {
     const w = who(r.p), a = r.a ? name(r.p, r.a) : 'a hidden card', b = r.b ? name(1 - r.p, r.b) : '';
-    const s = { turn: `Turn ${r.n}, ${w}`, summon: r.hidden ? `${w}: set ${r.a ? a : 'a hidden monster'}` : `${w}: summon ${a}`, rise: `${w}: ${a} comes to the field`, position: `${w}: ${a} to ${r.pos === 'def' ? 'defence' : 'attack'}`, set: `${w}: set ${a}`, spell: `${w}: play ${a}`, snare: `${w}: opens the set card ${a}`, battle: r.direct ? `${w}: ${a} ${r.over ? 'flies past and strikes with half of' : 'attacks directly with'} ${pt(r.atk)}` : `${w}: ${a} ${pt(r.atk)} attacks ${b} ${pt(r.against)}${r.pos === 'def' ? ' DEF' : ''}`, style: `${w}: ${a} works`, effect: `${w}: ${a} uses its effect`, win: `${w}: victory (${r.why})` }[r.t];
+    const s = { turn: `Turn ${r.n}, ${w}`, summon: r.hidden ? `${w}: set ${r.a ? a : 'a hidden monster'}` : `${w}: summon ${a}`, rise: `${w}: ${a} comes to the field`, position: `${w}: ${a} to ${r.pos === 'def' ? 'defence' : 'attack'}`, set: `${w}: set ${a}`, spell: `${w}: play ${a}`, snare: `${w}: opens the set card ${a}`, battle: r.direct ? `${w}: ${a} attacks directly with ${pt(r.atk)}` : `${w}: ${a} ${pt(r.atk)} attacks ${b} ${pt(r.against)}${r.pos === 'def' ? ' DEF' : ''}`, style: `${w}: ${a} works`, effect: `${w}: ${a} uses its effect`, win: `${w}: victory (${r.why})` }[r.t];
     return [s, ...r.out.map(result)].join('. ');
   }
 
@@ -75,16 +81,16 @@ export function createLog(ctx) {
   const icon = (n, cls = '') => { const e = el('i', `ic ${cls}`); e.style.setProperty('--m', `var(--i-${n})`); return e; };
   function chip(o) {
     const good = o.k === 'life' || o.k === 'atk' ? o.n > 0 : false, e = el('span', `chip${o.k === 'life' && o.n < 0 ? ' bad' : good ? ' good' : ''}`); e.style.setProperty('--f', DECK[ctx.names[o.p]][0]);
-    const said = { flame: o.fuse ? 'Fused' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', down: 'To defence', up: 'To attack', token: 'Servant', feud: 'Turned on', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', seal: 'Seals', rune: 'Runes', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
+    const said = { flame: o.fuse ? 'Fused' : 'Tribute', skull: 'Destroyed', swap: 'Returned', hand: 'Drew', drop: 'Discarded', gave: 'Put away', stop: 'Stopped', veil: 'Face-down', down: 'To defence', up: 'To attack', token: 'Rises', feud: 'Turned on', grave: 'Top card to graveyard', trap: o.one ? 'Back card destroyed' : 'Back row cleared', count: STYLES[ctx.names[o.p]].way, level: 'Level up', less: 'Level down', wrap: 'Wrapped', mark: 'Marked', fly: 'Takes off', back: 'Lands', bell: 'The bell strikes', guns: 'The guns fire', coin: 'Coin' }[o.k] ?? (o.no ? 'No attack' : '');
     e.append(said ? el('em', '', said) : icon(o.k === 'life' ? 'heart' : 'atk'));
-    const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'seal' ? `${o.n}/${o.of}` : o.k === 'rune' ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? ''; if (t !== '') e.append(el('span', '', t)); return e;
+    const t = o.k === 'life' || (o.k === 'atk' && !o.no) ? signed(o.n) : o.k === 'count' ? `${o.n}/${o.of}` : ['level', 'less'].includes(o.k) ? o.n : o.c ? (o.c.slug ? short(ctx.d.cards[o.c.slug]) : name(o.p, o.c)) : o.say ?? (o.k === 'feud' ? who(o.p) : ''); if (t !== '') e.append(el('span', '', t)); return e;
   }
   function line(r) {
     const e = el('li', r.t === 'turn' ? 'turn' : r.p === ctx.me ? 'us' : 'them'); e.style.setProperty('--f', DECK[ctx.names[r.p]][0]); e.style.setProperty('--ft', DECK[ctx.names[r.p]][1]);
     const say = el('span', 'off', sentence(r)), chips = el('div', 'chips'); chips.append(...r.out.map(chip));
     if (r.t === 'turn') { e.append(el('b', '', r.n), el('span', 'whose', who(r.p)), chips, say); return e; }
     if (r.t === 'win') { e.classList.add('win'); e.append(el('b', '', r.p === ctx.me ? 'Victory' : 'Defeat'), say); return e; }
-    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.from === 'land' ? 'Lands' : r.from === 'split' ? 'Back again' : r.from === 'form' ? (r.t === 'rise' ? 'Stands again' : 'Change') : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
+    const head = el('div', 'head'), text = (p, c) => el('b', '', c ? (c.slug ? short(ctx.d.cards[c.slug]) : name(p, c)) : '?'), verb = r.t === 'position' ? (r.pos === 'def' ? 'To defence' : 'To attack') : r.t === 'summon' && r.hidden ? 'Set' : r.from === 'deck' ? 'Reinforce' : r.from === 'fuse' ? 'Fuse' : r.from === 'land' ? 'Lands' : r.from === 'split' ? 'Back again' : r.from === 'belly' ? 'Swims free' : r.from === 'form' ? (r.t === 'rise' ? 'Stands again' : 'Change') : r.t === 'snare' && !SPELLS[r.a.kind]?.trap ? 'Answer' : VERB[r.t];
     const who1 = text(r.p, r.a); if (!r.a) who1.textContent = 'Hidden card'; head.append(...(verb ? [el('i', 'verb', verb), who1] : [who1, icon('atk')])); if (r.t === 'battle') { head.children[0].append(el('em', '', pt(r.atk))); if (r.b) { const f = text(1 - r.p, r.b), v = el('em', '', pt(r.against)); f.append(v); if (r.pos === 'def') f.append(icon('def', 'tiny')); head.append(f); } else head.append(icon('heart', 'red')); }
     const mid = el('div', 'mid'); mid.append(head); if (r.out.length) mid.append(chips);
     e.append(thumb(r.p, r.a), mid); if (r.b) e.append(thumb(1 - r.p, r.b)); e.append(say); return e;

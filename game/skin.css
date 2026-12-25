@@ -9,7 +9,7 @@
 .btn,.act,#end{--dyed:linear-gradient(168deg,rgb(255 255 255/.34),#fff0 46%,rgb(255 255 255/.12)),color-mix(in srgb,var(--f) 84%,#fff0)}
 
 /* a key */
-.gear,.round,.btn,.flames,.news,#skip,.seals,#banner .mask,#banner .style,.away #banner::after,#versus,.act.small,.onward{border:0;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+.gear,.round,.btn,.flames,.news,#skip,#banner .mask,#banner .style,.away #banner::after,#versus,.act.small,.onward{border:0;color:var(--on);background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
 :is(.gear,.round,.act.small,.onward,#skip)::before{background:currentColor;opacity:1;filter:none}.gear::before,.round::before,.act.small::before{inset:10px}.onward::before{inset:12px}
 .btn{color:var(--ft);background:var(--dyed)}.btn.dark,#other,#go,#quit,#upright,#launch :is(#all,#friend){color:var(--on);background:var(--glass)}
 .btn,.act,.gear,.round,.onward,#end{transition:scale .18s cubic-bezier(.3,1.6,.5,1),filter .18s}:is(.btn,.act,.gear,.round,.onward,#end):active{scale:.94;filter:brightness(1.2)}
@@ -104,3 +104,22 @@
   #big .card{--w:calc(min(140px,(100dvh - 130px)*.68) - var(--less,0px))}
   #setup #rows{column-gap:var(--s4)}.row{grid-template-columns:1fr auto}.row .ic{display:none}.seg button{padding:0 8px;font-size:14px}
 }
+
+/* ---- square: every piece is a rounded square or a rectangle, its corner about a quarter of the short side; what lies inside another follows its corner */
+:root{--r:15px}
+.btn,.act,.act:not(.small),#play,#launch :is(#all,#friend),#over .btn,#setup .slab>div:last-child .btn{border-radius:18px}
+.gear,.round,.act.small,.onward,#skip,.flames,.news,#versus,#banner .mask,.away #banner::after,#load button{border-radius:var(--r)}
+.slab{border-radius:26px}.seg,.switch,#whose button{border-radius:13px}.seg button{border-radius:10px}.switch::before{border-radius:10px}#whose .face,.news i,.who .face,#rival,#rival i,.medal i{border-radius:10px}.who{border-radius:14px}#banner .mask i{border-radius:9px}
+#cards .go,.counts span,.act .price{border-radius:9px}#say{border-radius:18px}#rival{right:11px;bottom:79px}
+/* a player: one tile, the face in it, the life beside it and as a line below */
+.plate{height:calc(var(--ph) + 12px);padding:6px;gap:10px;border-radius:20px;background:var(--glass);-webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);box-shadow:var(--cast)}
+.plate .face,.yours #low .face,body:not(.yours):not(.choosing) #top .face{border-radius:14px;box-shadow:none}
+.plate::before{z-index:1;top:auto;left:calc(var(--ph) + 18px)!important;right:14px!important;bottom:10px;width:auto;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--lit) calc(var(--k,1)*100%),rgb(255 255 255/.22) 0)!important;box-shadow:none!important}
+#top::before{left:14px!important;right:calc(var(--ph) + 18px)!important}
+.life,#top .life{z-index:0;margin:0;padding:0 8px 8px 0;min-width:74px;text-align:center}#top .life{padding:0 0 8px 8px}.life::before,#top .life::before{content:none}
+.yours #low,body:not(.yours):not(.choosing) #top{outline:2px solid #fff;outline-offset:-1px}.yours #low::before{box-shadow:none}
+#top.aim{outline:3px solid var(--danger)}#top.aim .face,.asks #top .face{box-shadow:none}.asks #top{outline:3px solid var(--f)}
+#end,.yours #end{border-radius:20px;width:76px;height:76px}
+/* where the table is drawn, its last pass makes the glass (game/lens.js) */
+:root[data-lens] .pane,:root[data-lens] .pane:is(.act:not(.small),#end){background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 16px rgb(6 10 30/.26)}
+:root[data-lens] :is(.pane.act.main:not(.small),.yours.done #end,#end.soon){background:color-mix(in srgb,var(--f) 62%,#fff0)}
