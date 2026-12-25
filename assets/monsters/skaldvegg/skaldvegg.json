@@ -1,0 +1,58 @@
+{
+  "slug": "skaldvegg",
+  "name": "Skaldvegg, the Wall that Sleeps",
+  "deck": "Norse",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 3,
+  "role": "small",
+  "atk": 1000,
+  "defense": 2100,
+  "accent": "#8fdcff",
+  "range": "melee",
+  "reach": 3.0,
+  "lore": "Nine crews tried to take the beach. Each of them left one shield behind, and in the morning he had it on. He is waiting for a tenth. There is a gap on the left side that lets in the wind.",
+  "model": "skaldvegg.glb",
+  "art": "skaldvegg_art.png",
+  "tris": 25614,
+  "bones": 38,
+  "size": [
+    1.76,
+    2.89,
+    1.59
+  ],
+  "min": [
+    -0.88,
+    -1.1,
+    -0.01
+  ],
+  "max": [
+    0.88,
+    1.78,
+    1.57
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.733,
+      "loop": false,
+      "hit": 1.267
+    },
+    "defend": {
+      "seconds": 2.2,
+      "loop": false,
+      "guard": [
+        0.467,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
