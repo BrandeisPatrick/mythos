@@ -14,8 +14,8 @@ const step = () => {
   if (game.d.winner !== null) return 'done'; if (btn('Pass')) { btn('Pass').click(); return 'click'; } // a set card may answer, also when it is not your turn
   if (game.busy || game.d.player !== game.me) return 'wait';
   const k = game.d.check(); window.same = window.was === k ? window.same + 1 : 0; window.was = k; if (window.same > 12) { document.querySelector('#end').click(); return 'click'; } // a card that leads nowhere
-  const give = own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true');
-  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Play') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
+  const give = q('#hand .give:not([aria-pressed=true])')[0] ?? (!btn('Attack') && btn('Back') ? q('#f1 .aim,#b1 .aim,.beside.aim')[0] : null) ?? own.find((x) => x.classList.contains('aim') && x.getAttribute('aria-pressed') !== 'true'); // a card that is given, what a card hits, a monster that is given up
+  (give ?? btn(game.d.turn % 5 === 4 ? 'Set' : 'Summon') ?? btn('Fuse') ?? btn('Play') ?? btn('Power') ?? btn('Set') ?? (game.d.phase === 'main' ? hand.at(-1) : null) ?? aim[0] ?? btn('Attack') ?? own.find((x) => x.classList.contains('can')) ?? document.querySelector('#end')).click();
   return 'click';
 };
 try {

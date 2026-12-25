@@ -13,8 +13,8 @@
   "lore": "He planted a single spell beneath the old oak and forgot which one. The village that stood there is very quiet now, and the mushrooms greet him by name.",
   "model": "morelin.glb",
   "art": "morelin_art.png",
-  "tris": 119464,
-  "bones": 99,
+  "tris": 119868,
+  "bones": 105,
   "size": [
     1.63,
     1.28,

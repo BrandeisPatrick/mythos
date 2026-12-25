@@ -28,7 +28,7 @@ class Roc(Monster):
 
 
 m = Roc('zephrax', 'Aquilorn, Tempest Roc', attribute='WIND', type='Winged Beast', level=4, atk=1800, defense=1300,
-            deck='Myth', range='melee', accent='#8dff5a',
+            deck='Myth', range='melee', reach=3.7, accent='#8dff5a',
             lore='It nests in the eye of a storm that has never stopped. Sailors count its wing beats, '
                  'for on the ninth the sky comes down.')
 
@@ -38,6 +38,7 @@ TIP, SHAFT = '#19c9bd', '#fff0b8'
 LIME, GOLD0, GOLD1, GOLD2, ETCH = '#8dff5a', '#5a2c16', '#9c582c', '#e0a468', '#2a1408'      # the armour is dark bronze
 SCALE0, SCALE1, SCALE2 = '#8f4312', '#e8952a', '#ffd070'
 INDIGO0, INDIGO1 = '#1d1f5c', '#4757c9'
+MASK0, MASK1, MASK2 = '#a85f0c', '#f0ae24', '#fff0a4'             # the storm mask and the talons are bright gilding
 A3 = lambda *p: np.asarray(p, float)
 sin, cos = lambda d: math.sin(math.radians(d)), lambda d: math.cos(math.radians(d))
 lerp = lambda a, b, t: np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
@@ -46,7 +47,7 @@ RND = np.random.RandomState(7)
 
 # ---------------------------------------------------------------- skeleton
 HEAD = A3(0, -.38, 2.56)                     # head joint; the head is modelled around it, then scaled by HS
-HS = 1.2
+HS = 1.5
 hd = lambda x, y, z: HEAD + A3(x, y, z) * HS
 
 m.bone('root', (0, 0, 0), (0, 0, .25))
@@ -102,7 +103,7 @@ m.chain('pl', PLUME, 'hips', '.L')
 BAN = [A3(.16, .34, 2.08), A3(.24, .62, 1.86), A3(.34, .86, 1.52), A3(.44, 1.02, 1.14)]          # war ribbons
 m.chain('ban', BAN, 'chest', '.L')
 
-for i in range(4):
+for i in range(2):
     m.bone(f'fx_cut{i + 1}', (0, -2.3, 1.5), (0, -2.3, 1.9), 'root')
 BOLTS = {'fx_boltA.L': ((1.5, -2.5, 2.7), (.3, -4.4, .2), 3), 'fx_boltB.L': ((1.0, -2.6, 1.9), (1.2, -4.5, .5), 8),
          'fx_boltC.L': ((.45, -2.4, 3.0), (.12, -4.7, 1.0), 15)}
@@ -110,18 +111,20 @@ for n, (a, b, _) in BOLTS.items():
     m.bone(n, a, A3(*a) + A3(0, 0, .3), 'root')
 m.bone('fx_claw', (0, -3.7, 1.45), (0, -3.7, 1.85), 'root')
 m.bone('fx_gust', (0, 0, .05), (0, 0, .4), 'root')
-m.bone('fx_dust', (0, 0, .05), (0, 0, .4), 'root')
 m.bone('fx_burst', (0, -1.2, 1.25), (0, -1.2, 1.6), 'root')
 m.bone('fx_streak', (0, -1.0, 1.4), (0, -1.0, 1.8), 'root')
 NF = 6
 for i in range(NF):
     m.bone(f'fx_plume{i + 1}', (.5 * (-1) ** i, -2.4, 1.4), (.5 * (-1) ** i, -2.4, 1.7), 'root')
-CY = 7
+CY = 5
 for i in range(CY):
-    m.bone(f'fx_cy{i + 1}', (0, -.1, .22 + .37 * i), (0, -.1, .45 + .37 * i), 'root')
+    m.bone(f'fx_cy{i + 1}', (0, -.1, .20 + .46 * i), (0, -.1, .43 + .46 * i), 'root')
 for i in range(3):
-    m.bone(f'fx_deb{i + 1}', (0, -.1, .5 + .7 * i), (0, -.1, .8 + .7 * i), 'root')
+    m.bone(f'fx_row{i + 1}', (0, -.1, .02), (0, -.1, .4), 'root')
     m.bone(f'fx_zap{i + 1}', (0, -.1, .6 + .7 * i), (0, -.1, .9 + .7 * i), 'root')
+RUN = [0, 2, 4, 6]                           # the primaries whose edges carry a running bolt
+for k, i in enumerate(RUN):
+    m.bone(f'fx_run{k + 1}.L', PRIM[i][0], PRIM[i][0] + ray(PRIM[i][1]) * .3, f'prim{i + 1}.L')
 m.mirror_bones()
 BODY = ['hips', 'spine', 'chest', 'neck1', 'neck2', 'neck3', 'head', 'arm1.L', 'arm1.R', 'leg1.L', 'leg1.R', 'leg2.L', 'leg2.R', 'tail']
 
@@ -269,18 +272,18 @@ def tree_of(g):
     return BVHTree.FromPolygons([tuple(p) for p in g.v], g.f)
 
 
-def gplate(outline, thick=.03, bulge=.05, k=.78, rings=4, res=3, lo=GOLD0, hi=GOLD2):
+def gplate(outline, thick=.03, bulge=.05, k=.78, rings=4, res=3, lo=GOLD0, hi=GOLD2, mid=GOLD1):
     """Polished gold plate in two steps: a deep border and a bright raised centre. The outline is rounded."""
     o = np.asarray(outline, float)
     c = o.mean(0)
-    return Set([gold(plate(o, thick, bulge, rings=2, res=res, sharp=60), lo, GOLD1),
-                gold(plate(c + (o - c) * k, .022, bulge * k * k, rings=rings, res=res, sharp=60).move(0, -(thick / 2 + bulge * (1 - k * k)) - .008, 0), GOLD1, hi)])
+    return Set([gold(plate(o, thick, bulge, rings=2, res=res, sharp=60), lo, mid),
+                gold(plate(c + (o - c) * k, .022, bulge * k * k, rings=rings, res=res, sharp=60).move(0, -(thick / 2 + bulge * (1 - k * k)) - .008, 0), mid, hi)])
 
 
-def gplume(l, w, lo=GOLD0, hi=GOLD2, **kw):
+def gplume(l, w, lo=GOLD0, hi=GOLD2, mid=GOLD1, **kw):
     """A feather of polished gold."""
     kw = {'shape': 'tile', 'ridge': .032, 'thick': .022, 'shaft': None, 'rows': 8, **kw}
-    return feather(l, w, kw.pop('shape'), [(0, lo), (.55, GOLD1), (1, hi)], **kw).use('metal').surface('metal', 1, .5)
+    return feather(l, w, kw.pop('shape'), [(0, lo), (.55, mid), (1, hi)], **kw).use('metal').surface('metal', 1, .5)
 
 
 def cab(r, seg=20):
@@ -484,8 +487,8 @@ for a, l, b in TOES:
     for t in (.3, .8):
         m.add(ball((.054, .06, .028), 10, 5).move(*(root + d * l * t - up * .034)).paint('#c9702a').use('skin').surface('smooth'), b, mirror=True)
     e = p[-1]
-    tp = [e - d * .03 + up * .015, e + d * .1 + up * .07, e + d * .23 + up * .035, e + d * .28 - up * .06]
-    m.add(gold(tube(tp, [.052, .058, .038, 0], sides=12, res=5, sharp=180), GOLD1, '#fff4c0'), b, mirror=True)
+    tp = [e - d * .03 + up * .015, e + d * .11 + up * .085, e + d * .27 + up * .045, e + d * .34 - up * .075]
+    m.add(gold(tube(tp, [.058, .066, .042, 0], sides=12, res=5, sharp=180), '#c97f10', '#ffd24e'), b, mirror=True)
     m.add(gold(ring(.058, .017, 16, 6, sharp=180), GOLD0, GOLD1).aim(e + up * .022, d + up * .45), b, mirror=True)
 # Greave: one polished shin plate with two swept fins a side and a gem.
 gface, gpos = A3(0, -1, -.35), lerp(ANK, HOCK, .5) + A3(0, -.065, -.02)
@@ -553,7 +556,7 @@ for q in (1, -1):
     on_beak([(-.24, .096), (-.32, .098), (-.39, .08), (-.44, .04), (-.465, -.01)], .012, '#b5560f', q=q)      # lip
     on_beak([(-.292, .158), (-.312, .15), (-.334, .152)], .022, '#2a0d04', q=q)                               # nostril
 cere = tube([(0, -.195, .127), (0, -.25, .137), (0, -.275, .136)], [(.098, .092), (.092, .088), (.081, .079)], section=BSEC, res=5, sharp=60)
-m.add(H(gold(cere, GOLD1, GOLD2)), 'head')
+m.add(H(gold(cere, MASK0, MASK1)), 'head')
 for q in (1, -1):                            # corner of the mouth
     m.add(H(tube([(q * .078, -.235, .098), (q * .092, -.17, .062), (q * .088, -.12, .038), (q * .078, -.17, .02), (q * .066, -.23, .024)], [.004, .013, .015, .013, .004], sides=10, res=6, sharp=180)
             .paint('#e8743a').surface('smooth')), 'head')
@@ -584,13 +587,42 @@ for q, e in ((1, '.L'), (-1, '.R')):
         sh.f = [f for f, k in zip(sh.f, fc @ u / r > th) if k]
         rim = smoothstep(th + .2 - sh.v @ u / r, 0, .12)
         m.add(H(sh.paint(c).tint(GOLD2 if bn != 'head' else '#7a4424', rim).surface('smooth').move(*C)), bn)
+
+
+def mask(lo_, hi_, d0, d1, n=15, k=5):
+    """One smooth leaf of the storm mask, laid on the skull between two edges given as (y, z) from the beak backwards."""
+    A, B = spline([(0, *q) for q in lo_], 8), spline([(0, *q) for q in hi_], 8)
+    pk = lambda P, t: P[int(round(t * (len(P) - 1)))]
+    rows = []
+    for i in range(n):
+        t = i / (n - 1)
+        row = []
+        for j in range(k):
+            u = j / (k - 1)
+            c, d = lerp(pk(A, t), pk(B, t), u), lerp(d0, d1, smoothstep(t, 0, .5))
+            h = surf(c, d, .4, stree) or stree.find_nearest(Vector(c + d * .13))[:2]
+            row.append((A3(*h[0]), A3(*h[1])))
+        rows.append(row)
+    v = [[r[0][0] - r[0][1] * .004] + [p_ + n_ * (.016 + .015 * math.sin(math.pi * j / (k - 1))) for j, (p_, n_) in enumerate(r)] + [r[-1][0] - r[-1][1] * .004] for r in rows]
+    w = k + 2
+    f = [(i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j) for i in range(n - 1) for j in range(w - 1)]
+    g = Geo(np.array(v).reshape(-1, 3), f, sharp=180)
+    if (g.normals()[(n // 2) * w + w // 2] @ rows[n // 2][k // 2][1]) < 0:
+        g.f = [q[::-1] for q in g.f]
+    m.add(H(gold(g, MASK0, MASK2)), 'head', mirror=True)
+    for e in (1, w - 2):                     # a rolled rim along both edges
+        m.add(H(gold(tube([v[i][e] for i in range(0, n, 2)], .0075, sides=6, res=2, sharp=180), MASK1, MASK2)), 'head', mirror=True)
+
+
+mask([(-.225, .058), (-.17, .020), (-.09, .000), (.0, .03), (.11, .135)], [(-.235, .108), (-.205, .098), (-.145, .110), (-.08, .140), (.11, .165)], (.8, -.75, -.1), (1, -.05, 0))
+mask([(-.25, .168), (-.205, .205), (-.15, .198), (-.08, .170), (.11, .185)], [(-.25, .205), (-.19, .245), (-.12, .262), (-.02, .262), (.12, .205)], (.7, -.75, .5), (1, -.05, .75))
 # Brow mask: two smooth gold crescents a side that sweep into horns, a forehead plate and one gem.
 DIA = [(1, 0), (.86, .42), (.6, .72), (.3, .92), (0, 1), (-.4, .86), (-.68, .62), (-1, 0), (-.6, -.55), (0, -.8), (.6, -.55)]
 BR = [(.012, -.32, .18), (.08, -.285, .208), (.148, -.18, .256), (.19, -.0, .33), (.262, .22, .45)]
 brow = tube(BR, [(.03, .034), (.046, .038), (.047, .043), (.034, .042), (0, 0)], section=DIA, res=7, sharp=60)
-m.add(H(gold(brow, GOLD1, GOLD2, 'y')), 'head', mirror=True)
+m.add(H(gold(brow, MASK1, MASK2, 'y')), 'head', mirror=True)
 brow2 = tube([A3(*p) + A3(-.012, .02, .032) for p in BR[:-1]] + [A3(.2, .13, .42)], [(.018, .02), (.03, .026), (.032, .03), (.022, .026), (0, 0)], section=DIA, res=6, sharp=60)
-m.add(H(gold(brow2, GOLD0, GOLD1, 'y')), 'head', mirror=True)
+m.add(H(gold(brow2, MASK0, MASK1, 'y')), 'head', mirror=True)
 P, N, bt = [], [], tree_of(brow)
 for p in spline(BR, 8)[5:30]:                # one bright inlay along the ridge
     p = A3(*p) * HS + HEAD
@@ -599,21 +631,21 @@ for p in spline(BR, 8)[5:30]:                # one bright inlay along the ridge
         P.append(h[0]), N.append(h[1] if h[1].x > 0 or h[1].y < 0 else -h[1])
 if len(P) > 4:
     m.add(strip(P, N, .017, .004, taper=True).paint('#fffbe0').use('metal').surface('smooth'), 'head', mirror=True)
-fore = gplate([(0, -.16), (.045, -.07), (.082, .07), (.05, .15), (0, .23), (-.05, .15), (-.082, .07), (-.045, -.07)], .02, .034, .72, rings=3)
+fore = gplate([(0, -.16), (.045, -.07), (.082, .07), (.05, .15), (0, .23), (-.05, .15), (-.082, .07), (-.045, -.07)], .02, .034, .72, rings=3, lo=MASK0, hi=MASK2, mid=MASK1)
 fore.extend(cab(.03, 18).move(0, -.066, .02))
 H(fore.aim((0, -.21, .238), (0, .82, .42), (0, -.42, .85))).add('head')
-for l, w, d, z in ((.29, .1, (.2, 1, .06), .066), (.22, .085, (.22, 1, -.28), .036)):       # cheek guard: two fins and a gem
-    m.add(H(gplume(l, w, GOLD1, ridge=.02, thick=.016, shaft=None).aim((.1, -.24, z), d, (1, -.25, -.1))), 'head', mirror=True)
-H(cab(.022, 14).aim((.137, -.226, .053), (0, 0, 1), (1, -.35, -.1))).add('head', mirror=True)
+for l, w, d, z in ((.24, .080, (.20, 1, -.34), .022),):       # cheek guard: a fin below the mask and a gem
+    m.add(H(gplume(l, w, MASK0, MASK2, MASK1, ridge=.02, thick=.016, shaft=None).aim((.1, -.24, z), d, (1, -.25, -.1))), 'head', mirror=True)
+H(cab(.019, 14).aim((.142, -.190, .055), (0, 0, 1), (1, -.35, -.1))).add('head', mirror=True)
 
 
-CRESTS = [((.05, .0, .22), .76, .27, (.2, .9, .42), (.7, -.38, .6), ['crest1', 'crest2']), ((.055, .02, .2), .64, .24, (.38, .86, .42), (.66, -.4, .64), ['crestS.L']),
-          ((.08, .04, .16), .54, .21, (.62, .8, .16), (.6, -.5, .6), ['crestS.L']), ((.092, .05, .12), .42, .18, (.76, .7, -.1), (.5, -.5, .7), ['crestS.L'])]
+CRESTS = [((.05, .0, .22), .86, .29, (.16, .95, .30), (.7, -.38, .6), ['crest1', 'crest2']), ((.055, .02, .2), .64, .24, (.32, .92, .20), (.66, -.4, .64), ['crestS.L']),
+          ((.08, .04, .16), .54, .21, (.50, .88, .02), (.6, -.5, .6), ['crestS.L']), ((.092, .05, .12), .42, .18, (.62, .8, -.18), (.5, -.5, .7), ['crestS.L'])]
 for p, l, w, d, fc, bn in CRESTS:            # smooth swept blades, each with a glowing heart
     kw = dict(bones=bn, power=4) if len(bn) > 1 else dict(bone=bn[0])
-    g = feather(l, w * .9, 'long', grade(EMERALD, .4, TURQ, .8, TIP), ridge=.022, thick=.018, sweep=.2, rows=12)
-    h = feather(l * .42, w * .32, 'long', [(0, LIME), (1, '#eaffd0')], ridge=.024, thick=.034, rows=9).use('glow:' + LIME).move(0, 0, l * .41)
-    h.v[:, 0] += .2 * h.v[:, 2] ** 2 / l
+    g = feather(l, w * .72, 'long', grade(INDIGO0, .38, '#2450b8', .80, TIP), ridge=.022, thick=.018, sweep=.26, rows=12)
+    h = feather(l * .34, w * .16, 'long', [(0, LIME), (1, '#eaffd0')], ridge=.024, thick=.034, rows=9).use('glow:' + LIME).move(0, 0, l * .41)
+    h.v[:, 0] += .26 * h.v[:, 2] ** 2 / l
     for q in (g, h):
         m.add(H(q.aim(p, d, fc)), mirror=True, **kw)
 for a in (-52, 0, 52):                       # three feathers over the root of the crest
@@ -763,8 +795,8 @@ def disc(r, c, a, n=10):
     return Geo(v, [(0, 1 + i, 1 + (i + 1) % n) for i in range(n)], [(*rgb(c), a)] + [(*rgb(c), 0)] * n, mat='fx')
 
 
-for i, (R, w, roll) in enumerate(((1.35, .58, 38), (1.5, .62, -34), (1.25, .5, 4), (1.0, .42, -72))):
-    gale(R, w, streaks=9, seed=i).rot(8, 0, 0).rot(0, roll, 0).move(0, -2.3, 1.5).add(f'fx_cut{i + 1}')
+for i, (R, w, roll) in enumerate(((1.35, .50, 38), (1.5, .52, -34))):
+    gale(R, w, streaks=5, seed=i).rot(8, 0, 0).rot(0, roll, 0).move(0, -2.3, 1.5).add(f'fx_cut{i + 1}')
 for n, (a, b, sd) in BOLTS.items():
     z = zigzag(a, b, 7, .17, sd)
     spark(z, .042).add(n, mirror=True)
@@ -788,42 +820,51 @@ def ribbon(r0, h, a0, a1, rise=0., flare=.12, seg=16, cols=(('t', 0), ('g', .38)
     return sheet(rows, cc)
 
 
-CYR = [.95, 1.08, 1.18, 1.28, 1.36, 1.46, 1.58]
-TILT = [(7, 5), (-10, 6), (9, -9), (-7, -10), (12, 7), (-11, 9), (8, -12)]
+CYR = [1.42, 1.50, 1.58, 1.66, 1.76]
+TILT = [(5, 4), (-7, 5), (6, -7), (-5, -7), (8, 5)]
 rs = np.random.RandomState(4)
 for i in range(CY):
     sg = 1 if i % 2 else -1                  # neighbours turn against each other
-    for k, (h, r, sp, w3) in enumerate(((.3, 0, 210, 'g'), (.13, .13, 160, 'l'), (.07, -.12, 200, 'w'))):
+    for k, (h, r, sp, w3) in enumerate(((.24, 0, 210, 'g'), (.10, .13, 160, 'l'), (.05, -.08, 200, 'w'))):
         a0 = 97 * k + 50 * i
-        m.add(ribbon(CYR[i] + r, h, a0, a0 + sg * sp, rise=.1, flare=.35, seg=28 if k == 0 else 24, cols=(('t', 0), (w3, .35), ('l', .65), ('w', .9), ('l', 0)) if k == 0 else (('t', 0), (w3, .95), ('t', 0)))
-              .move(0, 0, .07 * (k - 1.5)).rot(*TILT[i], 0).move(0, -.1, .22 + .37 * i), f'fx_cy{i + 1}')
-for i in range(3):                           # debris: leaves and feathers; arcs of lightning in the wall
-    for k in range(5):
-        a, r, z = 360 * k / 5 + rs.uniform(-15, 15), rs.uniform(1.05, 1.6) + .08 * i, .5 + .7 * i + rs.uniform(-.3, .3)
-        g = [leaf(.17, .09, .01, .01, seg=6).grad('#c8ff70', '#2f9a4a'), feather(.24, .09, 'long', grade(TURQ, .5, TIP), flat=True)][k % 2]
-        m.add(g.use('fx').rot(*rs.uniform(-180, 180, 3)).move(r * cos(a), r * sin(a) - .1, z), f'fx_deb{i + 1}')
+        m.add(ribbon(CYR[i] + r, h, a0, a0 + sg * sp, rise=.1, flare=.35, seg=22 if k == 0 else 20, cols=(('t', 0), (w3, .16), ('l', .32), ('w', .65), ('l', 0)) if k == 0 else (('t', 0), (w3, .7), ('t', 0)))
+              .move(0, 0, .07 * (k - 1.5)).rot(*TILT[i], 0).move(0, -.1, .20 + .46 * i), f'fx_cy{i + 1}')
+NB = 9
+for i in range(NB):                          # the row: feather blades of light that stand round him, a bright rim and a clear heart
+    a = -108 + 216 * i / (NB - 1)
+    h_, w_ = 1.95 + .32 * math.sin(math.pi * i / (NB - 1)), .30
+    n_, sd, up_ = A3(sin(a), -cos(a), 0), A3(cos(a), sin(a), 0), A3(sin(a) * .13, -cos(a) * .13, 1)
+    rows, cc = [], []
+    for t in np.linspace(0, 1, 13):
+        k = np.interp(t, (0, .06, .3, .6, .84, .95, 1), (.10, .45, .82, 1, .74, .38, 0))
+        q = n_ * 1.22 + up_ * h_ * t + A3(0, -.1, .02) + n_ * .10 * t * t
+        rows.append([q + sd * w_ * k * x + n_ * .05 * (1 - x * x) for x in (-1, -.90, -.74, -.07, 0, .07, .74, .90, 1)])
+        cc.append([(*rgb(FXC[c]), al * (.55 + .45 * t)) for c, al in (('t', .5), ('p', .95), ('l', .40), ('g', .20), ('p', .75), ('g', .20), ('l', .40), ('p', .95), ('t', .5))])
+    m.add(sheet(rows, cc), f'fx_row{i % 3 + 1}')
+for i in range(3):                           # arcs of lightning in the wall
     for k in range(3):
         a, z = 120 * k + 40 * i, .6 + .7 * i
-        P = [A3(math.cos(math.radians(a + 13 * j)) * (1.25 + .1 * i + .07 * (-1) ** j), math.sin(math.radians(a + 13 * j)) * (1.25 + .1 * i + .07 * (-1) ** j) - .1, z + .11 * (-1) ** j + .03 * j) for j in range(6)]
+        P = [A3(math.cos(math.radians(a + 13 * j)) * (1.45 + .1 * i + .07 * (-1) ** j), math.sin(math.radians(a + 13 * j)) * (1.45 + .1 * i + .07 * (-1) ** j) - .1, z + .11 * (-1) ** j + .03 * j) for j in range(6)]
         spark(P, .022, False).add(f'fx_zap{i + 1}')
-for k in range(6):
-    m.add(ribbon(.7 + .1 * k, .09, 60 * k, 60 * k + 130, flare=2.5, seg=18).move(0, 0, .05), 'fx_gust')
-for k in range(12):                          # dust: soft puffs thrown outwards along the floor
-    a, r = 30 * k + rs.uniform(-8, 8), rs.uniform(.75, 1.15)
-    for q in (0, 90):
-        m.add(disc(rs.uniform(.2, .34), '#e6f5ee', .6).rot(0, 0, a + q).move(r * cos(a), r * sin(a), .12), 'fx_dust')
-    m.add(fade([A3(cos(a), sin(a), 0) * q + A3(0, 0, .04) for q in np.linspace(.5, r + .75, 5)], .035, (-sin(a), cos(a), 0), 'p', .8), 'fx_dust')
-for k in range(22):                          # impact flash on the feather shield
-    a, l = 360 * k / 22 + rs.uniform(-7, 7), rs.uniform(.45, 1.25)
+for k in range(4):
+    m.add(ribbon(.7 + .15 * k, .09, 90 * k, 90 * k + 150, flare=2.5, seg=18).move(0, 0, .05), 'fx_gust')
+for k, i in enumerate(RUN):                  # a small bolt that runs along the edge of a feather, from root to tip
+    p, a, l = PRIM[i]
+    d, e = ray(a), ray(a + 90)
+    P = [p + d * (.12 + .115 * j) + e * (.150 + .038 * (-1) ** j) + A3(0, -.045 - .016 * (i - 3), 0) for j in range(5)]
+    spark(P, .036, True).add(f'fx_run{k + 1}.L', mirror=True)
+    spark([P[2], P[2] + d * .10 + e * .10, P[2] + d * .20 + e * .10], .026, False).add(f'fx_run{k + 1}.L', mirror=True)
+for k in range(16):                          # impact flash on the feather shield
+    a, l = 360 * k / 16 + rs.uniform(-7, 7), rs.uniform(.45, 1.25)
     d = A3(cos(a), 0, sin(a))
     P = [A3(0, -1.2 - .25 * t * l, 1.25) + d * (.12 + l * t) for t in np.linspace(0, 1, 4)]
     m.add(fade(P, rs.uniform(.03, .075), (-sin(a), 0, cos(a)), 'wlpw'[k % 4], 1, .7), 'fx_burst')
-m.add(disc(.55, '#ffffff', .95, 14).move(0, -1.24, 1.25), 'fx_burst')
-m.add(disc(1.0, LIME, .5, 14).move(0, -1.2, 1.25), 'fx_burst')
-gale(.62, .16, 359, 24).rot(90, 0, 0).move(0, -1.25, 1.25).add('fx_burst')
+m.add(disc(.55, '#ffffff', .6, 14).move(0, -1.24, 1.25), 'fx_burst')
+m.add(disc(1.0, LIME, .25, 14).move(0, -1.2, 1.25), 'fx_burst')
+gale(.62, .16, 359, 24).rot(90, 0, 0).move(0, -1.45, 1.25).add('fx_burst')
 gale(.92, .08, 359, 24).rot(90, 0, 0).move(0, -1.15, 1.25).add('fx_burst')
-for k in range(16):                          # speed lines of the dive
-    a, r = 360 * k / 16 + rs.uniform(-10, 10), rs.uniform(.6, 1.5)
+for k in range(12):                          # speed lines of the dive
+    a, r = 360 * k / 12 + rs.uniform(-10, 10), rs.uniform(.6, 1.5)
     p = A3(r * cos(a), -1.2 + rs.uniform(-.4, .4), 1.4 + r * .75 * sin(a))
     m.add(fade([p + A3(0, q, .12 * q) for q in np.linspace(0, rs.uniform(1.1, 1.9), 5)], .024, (-sin(a), 0, cos(a)), 'wpt'[k % 3], .85), 'fx_streak')
 for i in range(NF):                          # feathers shaken loose
@@ -832,17 +873,23 @@ for i in range(NF):                          # feathers shaken loose
 tally('fx')
 
 # ---------------------------------------------------------------- posing helpers: absolute angles
-FOLD = -84
+ANG = lambda v: math.degrees(math.atan2(v[2], v[0]))
+RA = [ANG(E - S), ANG(W - E), ANG(T - W)]    # how high each arm bone points in the pose it is modelled in
+quat = lambda r: Euler([math.radians(a) for a in r], 'XYZ').to_quaternion()
 
 
-def wing(a1, a2, a3, fold=0., sec=0., side=None, spread=2.2, twist=0.):
-    """Wing pose in absolute angles (left side values). fold 0 = fan as modelled, 1 = primaries closed, below 0 = wider."""
-    p = {**both('arm1', *a1), **both('arm2', *a2), **both('arm3', *a3), **both('ter', 0, sec * .6, 0),
-         **both('pad', a1[0] * .3, a1[1] * .5, a1[2] * .4)}
-    for i, (_, a, _) in enumerate(PRIM):
-        p.update(both(f'prim{i + 1}', 0, fold * (a - (FOLD + spread * i)), twist * i))
+def wing(a, prim, sec, yaw=(0, 0, 0), tilt=(0, 0, 0), side=None, pad=None):
+    """Wing pose in absolute angles, seen from the front, for the left wing: 0 points outwards, 90 up, -90 down.
+    a: upper arm, forearm, hand. prim: first (inner) and last (outer) primary; sec: the feathers of the forearm, elbow to wrist.
+    yaw turns each bone's plane backwards (+) or forwards (-) round the vertical, tilt leans it back."""
+    Q = [quat((0, 0, yaw[k])) @ quat((tilt[k], 0, 0)) @ quat((0, RA[k] - a[k], 0)) for k in range(3)]
+    deg = lambda q: tuple(math.degrees(x) for x in q.to_euler('XYZ'))
+    p = {**both('arm2', *deg(Q[0].inverted() @ Q[1])), **both('arm3', *deg(Q[1].inverted() @ Q[2])),
+         **{'arm1.' + q: dict(rot=r, scale=1.18) for q, r in (('L', deg(Q[0])), ('R', tuple(np.array(deg(Q[0])) * [1, -1, -1])))}, **both('ter', 0, -104 - sec[0] - (RA[0] - a[0]), 0), **both('pad', 0, -(a[0] - RA[0]) * .35 if pad is None else pad, np.clip(yaw[0], -40, 30) * .4)}
+    for i, (_, r, _) in enumerate(PRIM):
+        p.update(both(f'prim{i + 1}', 0, r - lerp(prim[0], prim[1], (i / (NP - 1)) ** .9) - (RA[2] - a[2]), 0))
     for i in range(4):
-        p.update(both(f'sec{i + 1}', 0, sec * (1 - .2 * i), 0))
+        p.update(both(f'sec{i + 1}', 0, SECO[(3 * i + 1) // 2][1] - lerp(sec[0], sec[1], i / 3) - (RA[1] - a[1]), 0))
     return p if side is None else {k: v for k, v in p.items() if k.endswith(side)}
 
 
@@ -878,6 +925,7 @@ def plant(q, lean, hy, hz, a, dy=0.):
 def trunk(lean, y, z, bend=0, neck=(-14, 4, 6), look=4, yaw=0, jaw=3, crest=0, hip=0, roll=0, x=0):
     """Hips to head. look: pitch of the face in the world, + down; yaw: turn of the head, shared by the neck."""
     n1, n2, n3 = neck
+    crest = crest * .35                      # raised high it would look like a pair of ears
     return {'hips': dict(loc=(x, y, z), rot=(lean, roll, hip)), 'spine': (bend * .5, 0, 0), 'chest': (bend * .5, 0, 0),
             'neck1': (n1, 0, yaw * .25), 'neck2': (n2, 0, yaw * .2), 'neck3': (n3, 0, yaw * .2),
             'head': (look - lean - bend - n1 - n2 - n3, 0, yaw * .4), 'jaw': (jaw, 0, 0), 'tongue': (-jaw * .3, 0, 0),
@@ -886,14 +934,14 @@ def trunk(lean, y, z, bend=0, neck=(-14, 4, 6), look=4, yaw=0, jaw=3, crest=0, h
 
 FY = {'L': -.2, 'R': .12}                    # left foot forward, right foot back
 feet = lambda lean, y, z, a=62: {**plant('L', lean, y, z, a + 6, FY['L']), **plant('R', lean, y, z, a - 4, FY['R'])}
-STANCE = {**trunk(17, .06, -.12, 4, look=5), **feet(17, .06, -.12), 'tail': (-26, 0, 0), 'tm1': (-4, 0, 0), 'tm2': (6, 0, 0),
-          **both('pl1', -12, 0, 0), **both('tl1', -6, 0, 0), **both('ban1', -10, 0, 0),
-          **wing((-22, -27, 8), (0, -12, -16), (0, 14, -12), -.05)}
+PROUD = lambda d=0: wing((60 + d, 80 + d, 48 + d), (-96, -40), (-86, -76), (46, 38, 46), (-6, -4, 0))        # wings half folded, raised and back
+FALL = {**both('tl1', -24, 0, -4), **both('tl2', 4, 0, -4), **both('tl3', 26, 0, 0), **both('pl1', -34, 0, -8), **both('pl2', -14, 0, 0)}
+STREAM = {**both('tl1', 0, 0, 0), **both('tl2', 0, 0, 0), **both('tl3', 0, 0, 0), **both('pl1', -6, 0, 0), **both('pl2', 0, 0, 0)}
+STANCE = {**trunk(5, .06, -.06, -6, (-14, 6, 8), look=2), **feet(5, .06, -.06, 58), 'tail': (-23, 0, 0), 'tm1': (-6, 0, 0), 'tm2': (14, 0, 0),
+          **FALL, **both('ban1', -4, 0, 0), **PROUD()}
 m.stance(STANCE)
 for q in 'LR':
     m.ik('foot.' + q, ('leg2.' + q, 'leg3.' + q, 'foot.' + q))
-quat = lambda r: Euler([math.radians(a) for a in r], 'XYZ').to_quaternion()
-
 
 def K(*poses):
     """Absolute poses -> keys on top of the stance."""
@@ -928,14 +976,14 @@ for f in range(0, IL, 4):
     t = f / IL
     o = lambda amp, cyc=2, lag=0.: amp * (math.sin(2 * math.pi * (cyc * t - lag)) + math.sin(2 * math.pi * lag))
     turn = 22 * (smoothstep(t, .1, .2) - smoothstep(t, .38, .5)) - 18 * (smoothstep(t, .58, .68) - smoothstep(t, .84, .97))
-    idle[f] = {'hips': dict(loc=(0, 0, -o(.035, 2, .06))), 'spine': (o(1.5, 2, .1), 0, 0), 'chest': dict(rot=(-o(2.5, 2, .1), 0, turn * .15)),
+    idle[f] = {'hips': dict(loc=(0, 0, -o(.035, 2, .06))), 'spine': (o(1.2, 2, .1), 0, 0), 'chest': dict(rot=(-o(2.0, 2, .1), 0, turn * .15)),
                'neck1': (o(2, 2, .15), 0, turn * .3), 'neck2': (0, 0, turn * .3), 'neck3': (0, 0, turn * .2), 'head': (o(2, 2, .2), turn * .3, turn * .5),
                'jaw': (o(2.5, 1, .1), 0, 0), 'crest1': (o(4, 2, .3), 0, 0), 'crest2': (o(4, 2, .4), 0, 0), **both('crestS', o(4, 2, .35), 0, 0),
                'tail': (o(4, 2, .2), 0, o(3, 1)), 'tm1': (o(4, 2, .3), 0, 0), 'tm2': (o(4, 2, .4), 0, 0),
-               **both('arm1', o(5, 2, .1), o(-15), o(6, 2, .05)), **both('arm2', 0, o(-9, 2, .1), o(5, 2, .1)), **both('arm3', 0, o(-13, 2, .18), o(-8, 2, .18)),
+               **both('arm1', 0, o(-4), o(4, 2, .05)), **both('arm2', 0, o(-3, 2, .1), o(3, 2, .1)), **both('arm3', 0, o(-5, 2, .18), o(-4, 2, .18)),
                **both('pad', 0, o(-6, 2), 0), **both('ter', o(5, 2, .1), 0, 0)}
     for i in range(NP):
-        idle[f].update(both(f'prim{i + 1}', 0, o(-.9 * (i - 2), 2, .24), o(1.2 * i, 2, .24)))
+        idle[f].update(both(f'prim{i + 1}', 0, o(-.7 * (i - 2), 2, .24), o(.7 * i, 2, .24)))
     for i in range(3):
         idle[f].update(both(f'tl{i + 1}', o(7, 2, .25 + .12 * i), 0, o(5, 1, .1 * i)))
         idle[f].update(both(f'pl{i + 1}', o(7, 2, .2 + .12 * i), 0, o(4, 1, .1 * i)))
@@ -944,24 +992,40 @@ for f0 in (30, 62):                          # blinks
     f0 = f0 // 4 * 4
     for df, a in ((-4, 0), (0, 62), (4, 0)):
         idle[f0 + df].update(both('lid', 0, a, 0))
-m.clip('idle', IL, idle, loop=True)
+
+
+def runs(keys, out, times):
+    """Bolts that run along the feather edges. times: (first frame, bolt 1..4, 'L' or 'R')."""
+    for f0, k, q in times:
+        _, a, l = PRIM[RUN[k - 1]]
+        d = ray(a) * (l - .62) * ([1, 1, 1] if q == 'L' else [-1, 1, 1])
+        for f, t in ((f0, 0), (f0 + 1, .1), (f0 + 5, .95), (f0 + 7, 1)):
+            keys.setdefault(f, {})[f'fx_run{k}.{q}'] = dict(loc=tuple(d * t), scale=1)
+        out.append(dict(bone=f'fx_run{k}.{q}', start=f0, peak=f0 + 1, hold=f0 + 5, end=f0 + 7))
+
+
+ifx = []
+runs(idle, ifx, [(4, 4, 'L'), (9, 2, 'R'), (15, 3, 'L'), (22, 4, 'R'), (28, 1, 'L'), (33, 3, 'R'), (40, 4, 'L'), (45, 2, 'L'), (51, 4, 'R'), (57, 3, 'L'), (62, 1, 'R'), (68, 2, 'L'), (73, 3, 'R')])
+m.clip('idle', IL, idle, fx=ifx, loop=True)
 
 # ---------------------------------------------------------------- attack: crouch, wing raise, leap, dive, strike, back-flap, landing
 air = lambda lean, a, b, c, pitch=0, toes=0, d=8: {**leg('L', lean, a, b, c, pitch, toes, 4), **leg('R', lean, a - d, b - d, c, pitch, toes, 4)}
+LIFT, FLAT = (30, 40, 30), (6, 2, -4)
 AT = {
-    8: K(trunk(27, .12, -.3, 6, look=-6, jaw=0, crest=-8), feet(27, .12, -.3, 74), {'tail': (-34, 0, 0)}, wing((-18, -20, 26), (0, 0, -10), (0, 20, 0), .1)),
-    15: K(trunk(31, .16, -.36, 8, look=-10, jaw=0, crest=-12), feet(31, .16, -.36, 78), {'tail': (-40, 0, 0)}, wing((4, -52, 40), (0, -26, 6), (0, -8, 6), -.1)),
-    18: K(trunk(30, .14, -.36, 8, look=-12, jaw=6, crest=-10), feet(30, .14, -.36, 78), {'tail': (-38, 0, 0)}, wing((6, -57, 42), (0, -28, 8), (0, -12, 8), -.12)),
-    23: K(trunk(26, -.24, .74, -4, (-20, 2, 6), look=0, jaw=12, crest=6), air(26, 6, -34, -4, -46, 24), {'tail': (-20, 0, 0)}, wing((-8, 14, 4), (0, 10, -10), (0, 14, -10), -.02)),
-    28: K(trunk(4, -.75, .9, 2, (-16, 4, 8), look=18, jaw=10, crest=14), air(4, 98, -14, 64, 10, 30), {'tail': (4, 0, 0)}, wing((4, -50, 34), (0, -20, 4), (0, -14, 6), -.12)),
-    31: K(trunk(-28, -1.45, .74, -6, (-4, 10, 14), look=14, jaw=28, crest=18), air(-28, 92, 36, 78, 40, -14), {'tail': (14, 0, 0)}, wing((2, -46, 14), (0, -18, 0), (0, -14, 0), -.16)),
-    34: K(trunk(-38, -2.05, .4, 4, (6, 14, 16), look=8, jaw=38, crest=22), air(-38, 90, 62, 86, 50, -20), {'tail': (24, 0, 0)}, wing((-10, -24, -40), (0, -8, -22), (0, -4, -14), -.16)),
-    38: K(trunk(-34, -2.15, .3, 8, (8, 14, 14), look=12, jaw=34, crest=14), air(-34, 86, 64, 80, 30, 36), {'tail': (14, 0, 0)}, wing((-10, 12, -60), (0, 6, -34), (0, 8, -24), -.08)),
-    43: K(trunk(-10, -1.85, .42, 4, (-4, 8, 10), look=8, jaw=20, crest=4), air(-10, 86, 10, 64, 10, 24), {'tail': (-6, 0, 0)}, wing((-10, 14, -36), (0, 6, -22), (0, 12, -16), .05)),
-    49: K(trunk(16, -1.15, .64, 2, look=8, jaw=8, crest=-6), air(16, 84, -30, 46, -10, 26), {'tail': (-24, 0, 0)}, wing((-10, -50, 16), (0, -22, -4), (0, -6, -4), -.08)),
-    55: K(trunk(16, -.24, .3, 0, look=6, jaw=4, crest=8), air(16, 62, -12, 30, -8, -6), {'tail': (-14, 0, 0)}, wing((-14, 12, -10), (0, 6, -14), (0, 12, -12), -.02)),
-    60: K(trunk(24, .06, -.27, 6, look=2, jaw=2, crest=10), feet(24, .06, -.27, 74), {'tail': (-34, 0, 0)}, wing((-20, -16, 2), (0, -8, -16), (0, 12, -12), -.02)),
-    66: K(trunk(18, .06, -.15, 4, look=5, crest=-3), feet(18, .06, -.15, 64), {'tail': (-24, 0, 0)}, wing((-22, -31, 9), (0, -13, -16), (0, 13, -12), -.06)),
+    7: K(trunk(24, .12, -.32, 6, look=-8, jaw=0, crest=-10), feet(24, .12, -.32, 76), {'tail': (-40, 0, 0)}, wing((66, 84, 62), (-70, 4), (-70, -60), (24, 14, 14))),
+    10: K(trunk(20, .04, -.16, 2, look=-14, jaw=4, crest=-8), feet(20, .04, -.16, 66), {'tail': (-36, 0, 0)}, wing((44, 40, 30), (-78, 6), (-86, -80), (8, 0, -4))),
+    14: K(trunk(14, -.22, .72, -4, look=-10, jaw=10, crest=10), air(14, 4, -36, -6, -50, 26), {'tail': (-30, 0, 0)}, STREAM, wing((-14, -26, -36), (-104, -30), (-104, -100), (-6, -14, -20))),
+    19: K(trunk(8, -.55, 1.45, -4, look=2, jaw=8, crest=4, hip=-26, roll=16), air(8, 20, -40, 0, -40, 28), {'tail': (-20, 0, 0)}, STREAM, wing((46, 42, 34), (-66, 22), (-84, -76), (4, 4, 2))),
+    24: K(trunk(24, -1.0, 2.0, 0, look=22, jaw=6, crest=2, hip=-52, roll=34, yaw=34), air(24, 24, -44, 4, -30, 28), {'tail': (-12, 0, 0)}, STREAM, wing(FLAT, (-88, 2), (-94, -88), (8, 6, 4))),
+    28: K(trunk(34, -1.6, 1.85, 0, look=30, jaw=14, crest=8, hip=-14, roll=10, yaw=10), air(34, 50, -30, 20, 0, 24), {'tail': (-6, 0, 0)}, STREAM, wing((38, 58, 20), (-74, -34), (-80, -70), (44, 30, 50))),
+    31: K(trunk(0, -2.15, 1.35, -4, (-8, 10, 14), look=24, jaw=28, crest=16), air(0, 86, 16, 60, 30, -16), {'tail': (8, 0, 0)}, STREAM, wing((52, 62, 50), (-56, 24), (-74, -62), (22, 16, 16))),
+    34: K(trunk(-24, -2.60, .92, 2, (4, 12, 16), look=20, jaw=40, crest=22), air(-24, 82, 40, 66, 44, -22), {'tail': (20, 0, 0)}, STREAM, wing((40, 44, 34), (-62, 28), (-82, -70), (6, 0, -6))),
+    38: K(trunk(-20, -2.62, .74, 6, (6, 12, 14), look=22, jaw=34, crest=14), air(-20, 72, 34, 56, 24, 38), {'tail': (12, 0, 0)}, STREAM, wing((16, 4, -8), (-84, 0), (-94, -88), (-26, -42, -54))),
+    43: K(trunk(-6, -2.30, 1.0, 4, (-4, 8, 10), look=12, jaw=18, crest=4), air(-6, 74, 4, 54, 6, 24), {'tail': (-8, 0, 0)}, STREAM, wing((38, 38, 26), (-68, 16), (-84, -76), (12, 8, 4))),
+    49: K(trunk(10, -1.45, .98, 0, look=8, jaw=6, crest=-6), air(10, 66, -30, 40, -10, 26), {'tail': (-24, 0, 0)}, STREAM, wing((-4, -14, -24), (-98, -20), (-100, -96), (-10, -20, -26))),
+    55: K(trunk(8, -.45, .48, -2, look=6, jaw=4, crest=8), air(8, 56, -14, 30, -8, -6), {'tail': (-26, 0, 0)}, wing((48, 50, 36), (-74, 6), (-84, -76), (18, 14, 14))),
+    60: K(trunk(17, .06, -.27, 4, look=2, jaw=2, crest=10), feet(17, .06, -.27, 72), {'tail': (-30, 0, 0)}, FALL, wing((38, 62, 20), (-98, -44), (-90, -82), (30, 22, 32))),
+    67: K(trunk(5, .06, -.04, -5, look=2, crest=-3), feet(5, .06, -.04, 57), {'tail': (-22, 0, 0)}, PROUD(3)),
 }
 HIT = 34
 
@@ -979,20 +1043,20 @@ def fxkeys(clip, bone, keys):
 
 
 afx = []
-for n, (f0, a, b, big) in {'fx_cut1': (33, (-.1, .1, .1), (-.3, -3.4, -.2), 1), 'fx_cut2': (35, (.1, .0, .1), (.4, -3.6, -.1), 1.05),
-                           'fx_cut3': (37, (0, .1, -.1), (0, -3.6, -.3), 1.15), 'fx_cut4': (38, (0, -.1, .1), (0, -3.2, 0), 1)}.items():
-    fxkeys(AT, n, fly(f0, f0 + 3, f0 + 13, a, b))
-    afx.append(dict(bone=n, start=f0, peak=f0 + 3, end=f0 + 13, scale=big))
+for n, (f0, a, b, big) in {'fx_cut1': (33, (-.1, -.5, .6), (-.2, -1.9, -.5), .9), 'fx_cut2': (36, (.1, -.6, .5), (.2, -2.0, -.6), .95)}.items():
+    fxkeys(AT, n, fly(f0, f0 + 2, f0 + 9, a, b))
+    afx.append(dict(bone=n, start=f0, peak=f0 + 2, end=f0 + 9, scale=big))
 for n, fr in (('fx_boltA', (33, 38)), ('fx_boltB', (35, 40)), ('fx_boltC', (34, 41))):
     for f0 in fr:
         for q in 'LR':
             d = 1 if q == 'R' else 0
             afx.append(dict(bone=f'{n}.{q}', start=f0 + d - 1, peak=f0 + d, hold=f0 + d + 2, end=f0 + d + 3))
-afx += [dict(bone='fx_claw', start=33, peak=35, hold=38, end=43), dict(bone='fx_gust', start=17, peak=23, end=30, scale=1.5),
-        dict(bone='fx_dust', start=18, peak=23, end=30, scale=1.25), dict(bone='fx_dust', start=58, peak=62, end=68, scale=1.0),
-        dict(bone='fx_streak', start=28, peak=31, hold=34, end=39)]
-fxkeys(AT, 'fx_gust', {17: (0, 0, 0), 23: (0, 0, 70), 30: (0, 0, 130)})
-fxkeys(AT, 'fx_streak', {28: dict(loc=(0, .4, .6)), 31: dict(loc=(0, -.3, .5)), 34: dict(loc=(0, -.9, .2)), 39: dict(loc=(0, -1.1, .2))})
+afx += [dict(bone='fx_claw', start=32, peak=34, hold=37, end=43), dict(bone='fx_gust', start=10, peak=15, end=23, scale=1.5),
+        dict(bone='fx_streak', start=27, peak=30, hold=33, end=38)]
+runs(AT, afx, [(5, 4, 'L'), (6, 4, 'R'), (12, 2, 'L'), (13, 3, 'R'), (17, 4, 'R'), (18, 3, 'L'), (22, 1, 'L'), (22, 4, 'L'), (25, 2, 'R'), (27, 3, 'R'), (30, 2, 'L'), (31, 4, 'R'), (32, 4, 'L'), (33, 1, 'R'), (46, 3, 'L'), (48, 2, 'R'), (56, 4, 'L'), (58, 4, 'R')])
+fxkeys(AT, 'fx_gust', {10: (0, 0, 0), 15: (0, 0, 70), 23: (0, 0, 130)})
+fxkeys(AT, 'fx_claw', {32: dict(loc=(0, -.1, .5)), 34: dict(loc=(0, -.15, .1)), 37: dict(loc=(0, -.2, -.15)), 43: dict(loc=(0, -.25, -.4))})
+fxkeys(AT, 'fx_streak', {27: dict(loc=(0, .3, 2.1), rot=(38, 0, 0)), 30: dict(loc=(0, -.4, 1.6), rot=(38, 0, 0)), 33: dict(loc=(0, -1.0, 1.1), rot=(38, 0, 0)), 38: dict(loc=(0, -1.2, .8), rot=(38, 0, 0))})
 for i in range(NF):
     s_ = (-1) ** i
     f0 = 34 + i
@@ -1000,28 +1064,29 @@ for i in range(NF):
                                     f0 + 13: dict(loc=(s_ * (.7 + .1 * i), -1.0 - .1 * i, .1 - .1 * i), rot=(190, 90 * s_, 120)),
                                     f0 + 22: dict(loc=(s_ * (.8 + .12 * i), -1.0, -.7), rot=(280, 60 * s_, 190))})
     afx.append(dict(bone=f'fx_plume{i + 1}', start=f0, peak=f0 + 4, hold=f0 + 13, end=f0 + 22))
-hold = {20: 1, 22: 0, 56: 0, 59: 1}
+hold = {10: 1, 12: 0, 57: 0, 60: 1}
 m.clip('attack', 74, AT, wave=trail(9, 3), fx=afx, ik={'foot.L': hold, 'foot.R': hold}, hit=HIT)
 
 # ---------------------------------------------------------------- defend: hop, slam down behind the wings, take the blow, open out
 
 
 def wrap(k=0., drop=0.):
-    """Both wings folded across the front, the left one outermost. k presses them in, drop lowers them."""
-    return {**wing((-10, 10 + drop, -60 + k), (0, 4, -74 + k), (0, 4, -40), .86, 0, '.L', 3.4), **wing((-10, 10 + drop, -50 + k), (0, 4, -70 + k), (0, 4, -36), .86, 0, '.R', 3.4)}
+    """Both wings folded round the front like a cloak, the left one outermost. k presses them in, drop lowers them."""
+    a, pr, se = (36 - drop, 30 - drop, -26 - drop), (-104, -72), (-100, -90)
+    return {**wing(a, pr, se, (-46 + k, -112 + k, -158 + k), side='.L', pad=-4), **wing(a, pr, se, (-40 + k, -104 + k, -148 + k), side='.R', pad=-4)}
 
 
 GUARD = (13, 49)
 DF = {
-    6: K(trunk(14, .06, .22, -2, look=4, jaw=10, crest=12), air(14, 52, -34, 24, -10, 0), {'tail': (-14, 0, 0)}, wing((-6, -46, 4), (0, -20, -10), (0, -6, -6), -.12)),
-    12: K(trunk(20, .1, -.36, 10, (-20, 0, 4), look=8, jaw=0, crest=10), feet(20, .1, -.36, 80), {'tail': (-36, 0, 0)}, wrap(0, 6)),
-    16: K(trunk(18, .1, -.32, 10, (-20, 0, 4), look=8, jaw=2, crest=-4), feet(18, .1, -.32, 76), {'tail': (-32, 0, 0)}, wrap()),
-    29: K(trunk(18, .08, -.31, 10, (-20, 0, 4), look=7, jaw=2, crest=0), feet(18, .08, -.31, 76), {'tail': (-32, 0, 0)}, wrap()),
-    32: K(trunk(6, .27, -.38, 14, (-14, 4, 8), look=18, jaw=0, crest=8), feet(6, .27, -.38, 74), {'tail': (-14, 0, 0)}, wrap(13, 4)),
-    35: K(trunk(9, .24, -.36, 12, (-16, 2, 6), look=14, jaw=6, crest=6), feet(9, .24, -.36, 74), {'tail': (-24, 0, 0)}, wrap(8, 3)),
-    41: K(trunk(18, .1, -.32, 10, (-20, 0, 4), look=8, jaw=3, crest=0), feet(18, .1, -.32, 76), {'tail': (-32, 0, 0)}, wrap()),
-    49: K(trunk(20, .09, -.33, 10, (-20, 0, 4), look=6, jaw=2, crest=-6), feet(20, .09, -.33, 77), {'tail': (-34, 0, 0)}, wrap(0, 3)),
-    56: K(trunk(11, .05, -.08, 0, look=2, jaw=22, crest=12), feet(11, .05, -.08, 60), {'tail': (-16, 0, 0)}, wing((-16, -44, 0), (0, -18, -14), (0, 0, -8), -.12)),
+    5: K(trunk(8, .06, .10, -4, look=2, jaw=10, crest=12), feet(8, .06, .10, 48), {'tail': (-24, 0, 0)}, wing((54, 60, 44), (-70, 8), (-80, -70), (6, 0, 0))),
+    12: K(trunk(15, .1, -.34, 8, (-18, 0, 4), look=8, jaw=0, crest=10), feet(15, .1, -.34, 78), {'tail': (-44, 0, 0)}, wrap(0, 6)),
+    16: K(trunk(13, .1, -.28, 8, (-18, 0, 4), look=7, jaw=2, crest=-4), feet(13, .1, -.28, 74), {'tail': (-40, 0, 0)}, wrap()),
+    29: K(trunk(13, .08, -.27, 8, (-18, 0, 4), look=6, jaw=2, crest=0), feet(13, .08, -.27, 74), {'tail': (-40, 0, 0)}, wrap()),
+    32: K(trunk(3, .25, -.34, 12, (-14, 4, 8), look=16, jaw=0, crest=8), feet(3, .25, -.34, 72), {'tail': (-26, 0, 0)}, wrap(12, 4)),
+    35: K(trunk(6, .22, -.32, 10, (-16, 2, 6), look=12, jaw=6, crest=6), feet(6, .22, -.32, 72), {'tail': (-34, 0, 0)}, wrap(8, 3)),
+    41: K(trunk(13, .1, -.28, 8, (-18, 0, 4), look=7, jaw=3, crest=0), feet(13, .1, -.28, 74), {'tail': (-40, 0, 0)}, wrap()),
+    49: K(trunk(14, .09, -.29, 8, (-18, 0, 4), look=6, jaw=2, crest=-6), feet(14, .09, -.29, 75), {'tail': (-42, 0, 0)}, wrap(0, 3)),
+    56: K(trunk(3, .05, -.02, -4, look=0, jaw=22, crest=12), feet(3, .05, -.02, 54), {'tail': (-28, 0, 0)}, wing((52, 66, 42), (-84, -16), (-84, -74), (16, 10, 14))),
 }
 dfx = []
 spin = {}
@@ -1031,29 +1096,29 @@ for i in range(CY):
     fxkeys(DF, f'fx_cy{i + 1}', {f: dict(rot=(0, 0, sg * (f - st) * (17 - i))) for f in fr})
     dfx.append(dict(bone=f'fx_cy{i + 1}', start=st, peak=st + 6, hold=46, end=48 + i))
 for i in range(3):
-    fr = [9 + i, 16] + list(range(21, 46, 5)) + [46, 51 + i]
-    fxkeys(DF, f'fx_deb{i + 1}', {f: dict(rot=(0, 0, (f - 9) * (13 + 3 * i)), loc=(0, 0, .1 * math.sin(f * .3 + i))) for f in fr})
-    dfx.append(dict(bone=f'fx_deb{i + 1}', start=9 + i, peak=16, hold=46, end=51 + i))
+    sg = (1, -1, 1)[i]                       # the row of blades rises, one after the other, and breathes with the blow
+    fxkeys(DF, f'fx_row{i + 1}', {9 + i: dict(loc=(0, 0, 0)), 14 + i: dict(loc=(0, 0, 0)), 30: dict(loc=(0, 0, .02 * sg)), 32: dict(loc=(0, .10, 0)), 36: dict(loc=(0, 0, 0)), 47: dict(loc=(0, 0, 0)), 52 + i: dict(loc=(0, -.15, .1))})
+    dfx.append(dict(bone=f'fx_row{i + 1}', start=9 + i, peak=14 + i, hold=47, end=52 + i))
     for f0 in (14 + 3 * i, 27 + 2 * i, 40 + 2 * i):
         fxkeys(DF, f'fx_zap{i + 1}', {f0: (0, 0, 55 * i + 7 * f0), f0 + 1: (0, 0, 55 * i + 7 * f0), f0 + 3: (0, 0, 55 * i + 7 * f0 + 20), f0 + 4: (0, 0, 55 * i + 7 * f0 + 20)})
         dfx.append(dict(bone=f'fx_zap{i + 1}', start=f0, peak=f0 + 1, hold=f0 + 3, end=f0 + 4))
-dfx += [dict(bone='fx_burst', start=30, peak=32, hold=34, end=40, scale=1.1), dict(bone='fx_dust', start=10, peak=15, end=22, scale=1.2),
+dfx += [dict(bone='fx_burst', start=30, peak=32, hold=34, end=40, scale=1.0),
         dict(bone='fx_gust', start=10, peak=16, end=23, scale=1.4)]
 fxkeys(DF, 'fx_gust', {10: (0, 0, 0), 16: (0, 0, 70), 23: (0, 0, 130)})
-hold = {2: 1, 5: 0, 9: 0, 12: 1}
-m.clip('defend', 64, DF, wave=trail(6, 3), fx=dfx, ik={'foot.L': hold, 'foot.R': hold}, guard=GUARD)
+runs(DF, dfx, [(6, 4, 'L'), (7, 4, 'R'), (16, 2, 'L'), (20, 4, 'L'), (24, 3, 'R'), (29, 1, 'L'), (33, 4, 'L'), (34, 2, 'R'), (39, 3, 'L'), (44, 4, 'R'), (53, 4, 'L'), (54, 4, 'R')])
+m.clip('defend', 64, DF, wave=trail(5, 3), fx=dfx, guard=GUARD)
 
 # ---------------------------------------------------------------- summon: a closed ball of wings in a storm, that bursts open with a scream
 SL = 62
 SM = {
-    0: K(trunk(30, .1, -.38, 12, (-6, 6, 10), look=48, jaw=0, crest=-14), feet(30, .1, -.38, 82), {'tail': (-40, 0, 0)}, wrap(0, 8)),
-    11: K(trunk(32, .1, -.40, 12, (-6, 6, 10), look=50, jaw=0, crest=-16), feet(32, .1, -.40, 84), {'tail': (-42, 0, 0)}, wrap(2, 10)),
-    16: K(trunk(26, .1, -.34, 8, (-14, 2, 6), look=14, jaw=4, crest=-4), feet(26, .1, -.34, 78), {'tail': (-34, 0, 0)}, wrap(-3, 2)),
-    23: K(trunk(-2, .04, .02, -4, (-8, 6, 6), look=-12, jaw=36, crest=20), feet(-2, .04, .02, 56), {'tail': (-6, 0, 0)}, wing((0, -36, 16), (0, -15, 2), (0, 0, 0), -.16)),
-    28: K(trunk(-4, .04, .03, -5, (-8, 6, 6), look=-15, jaw=40, crest=24, yaw=6), feet(-4, .04, .03, 56), {'tail': (-2, 0, 0)}, wing((2, -40, 19), (0, -17, 4), (0, -2, 2), -.18)),
-    36: K(trunk(-2, .04, .02, -4, (-8, 6, 6), look=-12, jaw=34, crest=20, yaw=-6), feet(-2, .04, .02, 56), {'tail': (-6, 0, 0)}, wing((0, -35, 16), (0, -14, 2), (0, 0, 0), -.16)),
-    44: K(trunk(20, .06, -.17, 6, look=8, jaw=6, crest=2), feet(20, .06, -.17, 66), {'tail': (-32, 0, 0)}, wing((-24, 2, 2), (0, -2, -16), (0, 16, -12), .0)),
-    53: K(trunk(16, .06, -.11, 4, look=4, crest=-2), feet(16, .06, -.11, 61), {'tail': (-24, 0, 0)}, wing((-22, -32, 9), (0, -14, -16), (0, 12, -12), -.06)),
+    0: K(trunk(26, .1, -.38, 12, (-6, 6, 10), look=46, jaw=0, crest=-14), feet(26, .1, -.38, 82), {'tail': (-44, 0, 0)}, wrap(0, 8)),
+    11: K(trunk(28, .1, -.40, 12, (-6, 6, 10), look=48, jaw=0, crest=-16), feet(28, .1, -.40, 84), {'tail': (-46, 0, 0)}, wrap(2, 10)),
+    16: K(trunk(22, .1, -.34, 8, (-14, 2, 6), look=14, jaw=4, crest=-4), feet(22, .1, -.34, 78), {'tail': (-40, 0, 0)}, wrap(-3, 2)),
+    23: K(trunk(-6, .04, .02, -4, (-8, 6, 6), look=-12, jaw=36, crest=20), feet(-6, .04, .02, 54), {'tail': (-22, 0, 0)}, wing((46, 54, 44), (-66, 22), (-80, -68), (10, 6, 4))),
+    28: K(trunk(-8, .04, .03, -5, (-8, 6, 6), look=-15, jaw=40, crest=24, yaw=6), feet(-8, .04, .03, 54), {'tail': (-20, 0, 0)}, wing((50, 58, 50), (-60, 28), (-78, -64), (14, 8, 6))),
+    36: K(trunk(-6, .04, .02, -4, (-8, 6, 6), look=-12, jaw=34, crest=20, yaw=-6), feet(-6, .04, .02, 54), {'tail': (-22, 0, 0)}, wing((46, 54, 44), (-66, 20), (-80, -68), (12, 8, 6))),
+    45: K(trunk(8, .06, -.12, -2, look=6, jaw=6, crest=2), feet(8, .06, -.12, 62), {'tail': (-37, 0, 0)}, wing((44, 70, 28), (-98, -40), (-88, -80), (32, 24, 36))),
+    54: K(trunk(5, .06, -.05, -6, look=2, crest=-2), feet(5, .06, -.05, 57), {'tail': (-22, 0, 0)}, PROUD(3)),
 }
 sfx = []
 for i in range(CY):                          # the storm that carries him in: it closes round the ball and is torn open from below
@@ -1066,9 +1131,10 @@ for i in range(3):
         fxkeys(SM, f'fx_zap{i + 1}', {f0: (0, 0, 55 * i + 7 * f0), f0 + 1: (0, 0, 55 * i + 7 * f0), f0 + 3: (0, 0, 55 * i + 7 * f0 + 20), f0 + 4: (0, 0, 55 * i + 7 * f0 + 20)})
         sfx.append(dict(bone=f'fx_zap{i + 1}', start=f0, peak=f0 + 1, hold=f0 + 3, end=f0 + 4))
 fxkeys(SM, 'fx_gust', {18: (0, 0, 0), 24: (0, 0, 70), 34: (0, 0, 130)})
-sfx += [dict(bone='fx_gust', start=18, peak=24, end=34, scale=1.7), dict(bone='fx_dust', start=18, peak=23, end=33, scale=1.4)]
+sfx += [dict(bone='fx_gust', start=18, peak=24, end=34, scale=1.7)]
+runs(SM, sfx, [(23, 4, 'L'), (24, 4, 'R'), (27, 2, 'L'), (28, 3, 'R'), (31, 3, 'L'), (33, 1, 'R'), (36, 4, 'L'), (38, 2, 'R'), (44, 3, 'L'), (48, 4, 'R')])
 m.clip('summon', SL, SM, wave=trail(8, 3), fx=sfx)
 
 if __name__ == '__main__':
     print('tris', COUNT)
-    m.finish(ao=.22, ao_dist=.2, ao_tint='#a8763e', card=dict(clip='attack', frame=32, yaw=28, pitch=-6, zoom=1.44, shift=(.024, -.025)))
+    m.finish(ao=.22, ao_dist=.2, ao_tint='#a8763e', card=dict(clip='attack', frame=34, yaw=30, pitch=-2, zoom=1.12, shift=(.04, -.05)))

@@ -339,7 +339,7 @@ for q in (1, -1):
              tube([s((.45, 1.10, 1.0)), s(L0), s((1.0, .98, 1.02)), s(L1)], [.40, .40, .30, .21], 24),
              tube([s(L1), s((1.31, 1.05, .62)), s(L2)], [.21, .19, .145], 24)]
 soft.append(tube(TAIL[:4], [.32, .243, .165, .10], 24))
-body = fuse(soft, voxel=.036, smooth=8, tris=8000)
+body = fuse(soft, voxel=.036, smooth=8, tris=6000)
 BB = ['hips', 'spine', 'chest', 'tail1', 'tail2', 'tail3', 'cn1', 'ln1', 'rn1'] + [f'{b}.{q}' for b in ('arm1', 'arm2', 'leg1', 'leg2') for q in 'LR']
 m.add(hide(body), bones=BB, power=6)
 
@@ -428,7 +428,7 @@ for cnt, ln, w, open_, off in ((9, .36, .20, 72, 0), (9, .28, .17, 48, 20), (6, 
 one('chest', lit(ball((.085, .085, .10), 24, 14).aim(LC + LN * .19, LN)), plum(ring(.085, .016, 28, 10).aim(LC + LN * .17, LN), ROSE, PLUM))
 
 # ================================================================ tail and paddle
-tl = Skin(np.arange(6.), TAIL, [(r, r) for r in (.30, .235, .19, .165, .145, .125)], up=(0, 0, 1))
+tl = Skin(np.arange(6.), TAIL, [(r, r) for r in (.30, .235, .19, .165, .145, .125)], up=(0, 0, 1), side=(-1, 1, 0))      # the tail turns through more than a right angle: this side never flips
 m.add(hide(tl.frame(22, 34, .2, 5)), bones=['hips'] + tail + ['paddle'], power=6)
 for i in range(9):
     v = 4.7 - 4.1 * i / 8
@@ -443,8 +443,10 @@ one('paddle', hide(g).tint(PLUM, smoothstep(r_, .20, .46)).tint(ROSE, smoothstep
 for u in (-1, 1):
     for i in range(4):
         v0 = .22 + .155 * i
+        one('paddle', plum(strip(pad, [(180 - 8 * u, v0), (180 - 50 * u, v0 + .08), (180 - 76 * u, v0 + .15)], .026, .012, taper=(1, .3)), FLAME, RED))      # ribs on both faces: he shows it standing
         one('paddle', plum(strip(pad, [(8 * u, v0), (50 * u, v0 + .08), (76 * u, v0 + .15)], .026, .012, taper=(1, .3)), FLAME, RED))
-one('paddle', plum(strip(pad, [(0, .05), (0, .95)], .05, .022, taper=(1, .3)), FLAME, RED))
+for u in (0, 180):
+    one('paddle', plum(strip(pad, [(u, .05), (u, .95)], .05, .022, taper=(1, .3)), FLAME, RED))
 
 # ================================================================ heads
 BIG = 1.28          # heads a size larger than life, to carry from above
@@ -660,28 +662,50 @@ def gaze(yaw, pitch):
     return V(math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), -math.sin(b))
 
 
-LOW = {'hips': dict(loc=(0, 0, -.17), rot=(0, 0, 0))}
-HOME = dict(c=(V(0, -1.42, 2.88), gaze(0, 14), 10), l=(V(1.72, -1.42, 2.36), gaze(16, 10), 14), r=(V(-1.55, -1.95, 2.02), gaze(-20, 10), 12))
+# At rest he stands on one card: chest up, feet drawn in, the necks steep and close, three heads on three floors, the tail arched over the back.
+LOW = {'hips': dict(loc=(0, 0, -.13), rot=(-10, 0, 0))}
+HOME = dict(c=(V(.02, -.40, 3.36), gaze(0, 16), 10), l=(V(.74, -.28, 2.14), gaze(17, 8), 14), r=(V(-.78, -.24, 2.70), gaze(-19, 22), 12))
+WIDE = dict(c=V(0, -1.42, 2.88), l=V(1.72, -1.42, 2.36), r=V(-1.55, -1.95, 2.02))      # where the heads work from in a fight: the clips below are measured from here
+D_ = {k: WIDE[k] - HOME[k][0] for k in 'clr'}
+far = lambda d: {k: (v[0] + D_[k], *v[1:]) for k, v in d.items()}
 st = dict(LOW)
 
 
 def plant(st, up, lo, end):
-    """Fold a leg so that its foot stays where it was modelled while the hips sink."""
+    """Fold a leg so that its foot stands flat, a little nearer to the middle than it was modelled."""
     P0, K0, E0_ = (m.bones[b][0] for b in (up, lo, end))
-    P = P0 + V(*LOW['hips']['loc'])
-    a, b, d = np.linalg.norm(K0 - P0), np.linalg.norm(E0_ - K0), E0_ - P
+    G_ = E0_ * V(.88, 1, 1) + V(0, .26 if up.startswith('arm') else -.20, 0)
+    A, t = world(st, m.bones[up][2])
+    P = A @ P0 + t
+    a, b, d = np.linalg.norm(K0 - P0), np.linalg.norm(E0_ - K0), G_ - P
     D = min(np.linalg.norm(d), (a + b) * .999)
     u = d / np.linalg.norm(d)
     pole = (K0 - P0) - u * ((K0 - P0) @ u)
     x = (a * a + D * D - b * b) / (2 * D)
     K_ = P + u * x + unit(pole) * math.sqrt(max(a * a - x * x, 0))
     turn = lambda p, q: np.array(Vector(p).rotation_difference(Vector(q)).to_matrix())
-    R0, R1 = turn(K0 - P0, K_ - P), turn(E0_ - K0, E0_ - K_)
-    st[up], st[lo], st[end] = dict(rot=eul(R0)), dict(rot=eul(R0.T @ R1)), dict(rot=eul(R1.T))
+    R0, R1 = turn(K0 - P0, K_ - P), turn(E0_ - K0, P + u * D - K_)
+    st[up], st[lo], st[end] = dict(rot=eul(A.T @ R0)), dict(rot=eul(R0.T @ R1)), dict(rot=eul(R1.T))
+
+
+def arch(st):
+    """The tail rises behind him and comes over the back, the leaf stands up behind his heads like a banner; it turns about itself on the way, so that its scales stay outside."""
+    par = world(st, 'hips')[0]
+    for b, d, tw in zip(tail + ['paddle'], ((-.10, .12, .98), (-.24, .08, .96), (-.42, -.52, .74), (-.42, -.76, .50), (-.28, -.55, .79), (-.14, -.12, .98)), (50, 105, 150, 180, 180, 180)):
+        h, t, _ = m.bones[b]
+        fr = lambda x, n: np.stack([unit(x), unit(n - unit(x) * (n @ unit(x))), np.cross(unit(x), unit(n - unit(x) * (n @ unit(x))))], 1)
+        d = unit(V(*d))
+        n = np.cross(d, unit(np.cross(V(0, 1, .05), V(0, 0, 1.))))                       # towards the head, where the scales would point by themselves
+        n = n if n @ V(0, -1, .6) > 0 else -n
+        n = np.array(Quaternion(Vector(d), math.radians(tw)).to_matrix()) @ unit(n - d * (n @ d))
+        W = fr(d, n) @ fr(t - h, V(0, 0, 1.)).T
+        st[b] = dict(rot=eul(par.T @ W))
+        par = W
 
 
 for b in LEGS.values():
     plant(st, *b)
+arch(st)
 for k in 'clr':
     st = reach(st, k, *HOME[k])
 m.stance(st)
@@ -698,9 +722,6 @@ def pose(hips=(0, 0, 0), rot=(0, 0, 0), chest=(0, 0, 0), **heads):
 
 
 # ================================================================ effects
-TIP = dict(c=('#c8d80c', '#f2f77c'), l=('#3f9c24', '#a6e45c'), r=('#9c1c9c', '#ea7ad6'))
-
-
 def fxgeo(v, f, col, al):
     c = np.ones((len(v), 4))
     c[:, :3] = rgb(col) if isinstance(col, str) else np.asarray(col)
@@ -708,19 +729,103 @@ def fxgeo(v, f, col, al):
     return Geo(v, f, c, mat='fx')
 
 
-def shine(g, a, b, dark, al=.96):
-    """Liquid without real light: a dark lower edge, a clear colour, one bright line on top."""
-    n = g.normals()
-    t = n @ unit((0, -.1, 1))
-    g.use('fx')
-    g.col[:, :3] = mix(dark, a, smoothstep(t, -.9, -.1))
-    g.tint(b, smoothstep(t, .62, .92))
-    g.col[:, 3] = al
+# Three breaths, no two alike: c, the horned head: a heavy green-black fog; l, the hooded one: a jet of shining venom; r, the beaked one: a swarm
+# of violet sparks. All of it is thin sheets that are clear at their edges, layer over layer; nothing is a solid body.
+RF = np.random.RandomState(12)
+
+
+def sheet(P, side, w, cols, al, rows=5):
+    """A ribbon along P, `side` across it, half width w: colours from its middle to its edge, alpha al (one number a point) fades to 0 at the edge."""
+    P, n = np.asarray(P, float), len(P)
+    side = np.broadcast_to(np.asarray(side, float), (n, 3))
+    w, al = np.broadcast_to(w, n), np.broadcast_to(al, n)
+    v, c = [], []
+    for x in np.linspace(-1, 1, rows):
+        v.append(P + side * (w * x)[:, None])
+        c.append(np.column_stack([np.tile(mix(cols[0], cols[1], abs(x) ** 1.3), (n, 1)), al * (1 - abs(x)) ** .7]))
+    f = [(q * n + i, q * n + i + 1, (q + 1) * n + i + 1, (q + 1) * n + i) for q in range(rows - 1) for i in range(n - 1)]
+    g = Geo(np.vstack(v), f, mat='fx', sharp=180)
+    g.col[:] = np.vstack(c)
     return g
 
 
-DARK = dict(c='#7f9a00', l='#0d5230', r='#4c0a62')
-FIRE = dict(c=(V(0, -.62, -.42), None, 40), l=(V(-.62, -.52, -.28), None, 42), r=(V(.40, -.30, -.12), None, 38))
+def around(P):
+    """Two directions across a path, at every point."""
+    t = np.gradient(np.asarray(P, float), axis=0)
+    t /= np.linalg.norm(t, axis=1)[:, None]
+    a = np.cross(t, (0, 0, 1.))
+    a /= np.linalg.norm(a, axis=1)[:, None]
+    return t, a, np.cross(a, t)
+
+
+def spark(p, d, ln, w, c0='#fbeaff', c1='#8a3cff', al=1.0):
+    """A splinter of light: two crossed slivers, white-hot in the middle."""
+    d = unit(d)
+    a = unit(np.cross(d, unit(RF.normal(size=3))))
+    out = []
+    for q in (a, np.cross(d, a)):
+        v = [p - d * ln * .6, p + q * w, p + d * ln * .4, p - q * w, p]
+        g = Geo(v, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], mat='fx', sharp=180)
+        g.col[:] = [(*rgb(c1), 0), (*rgb(c1), al * .8), (*rgb(c1), al * .3), (*rgb(c1), al * .8), (*rgb(c0), al)]
+        out.append(g)
+    return out[0] + out[1]
+
+
+def breath(k, P, R, bone):
+    """The breath of one head along the path P; R: its thickness at each point."""
+    P, n = np.asarray(P, float), len(P)
+    R = np.broadcast_to(R, n)
+    t, a, b = around(P)
+    q = np.linspace(0, 1, n)
+    ends = smoothstep(q, 0, .10) * smoothstep(q, 1.0, .88)
+    if k == 'c':                                            # fog: wide slow sheets that roll over each other, torn into banks
+        for i in range(6):
+            f = 2 * math.pi * i / 6 + 3.2 * q
+            o = a * np.cos(f)[:, None] + b * np.sin(f)[:, None]
+            side = a * np.cos(f + 1.3)[:, None] + b * np.sin(f + 1.3)[:, None]
+            bank = .5 + .5 * np.sin(q * (9 + 2 * i) + i * 2.1)
+            m.add(sheet(P + o * (R * .50)[:, None], side, R * (1.05 + .55 * bank), (('#07130c', '#24401a'), ('#12281a', '#4d7022'), ('#0b1d12', '#35581c'))[i % 3], ends * (.34 + .40 * bank)), bone)
+        for i in range(3):                                  # a sick gleam on its folds
+            f = 2.1 * i + 5 * q
+            o = a * np.cos(f)[:, None] + b * np.sin(f)[:, None]
+            m.add(sheet(P + o * (R * .95)[:, None], o, R * .16, ('#a8d838', '#3d6a1c'), ends * (.5 + .5 * np.sin(q * 11 + i * 2)) * .55, 3), bone)
+    elif k == 'l':                                          # venom: a hard bright jet in a glowing coat, threads that whip round it
+        for i in range(3):
+            f = math.pi * i / 3
+            side = a * math.cos(f) + b * math.sin(f)
+            m.add(sheet(P, side, R * 1.25 * (1 + .18 * np.sin(q * 26 + i * 2)), ('#c4f02a', '#4f9a12'), ends * .60), bone)
+            m.add(sheet(P, side, R * .40, ('#ffffe0', '#e6ff5a'), ends, 3), bone)
+        for i in range(3):
+            f = 2 * math.pi * i / 3 + 13 * q
+            o = a * np.cos(f)[:, None] + b * np.sin(f)[:, None]
+            m.add(sheet(P + o * (R * (.85 + .25 * np.sin(q * 9 + i)))[:, None], np.cross(t, o), R * .15, ('#f4ff9a', '#8fd01a'), ends * .9, 3), bone)
+        for i in range(max(6, n // 3)):                     # drops torn off, drawn out by their flight
+            j = RF.randint(1, n - 1)
+            o = unit(a[j] * RF.normal() + b[j] * RF.normal())
+            m.add(spark(P[j] + o * R[j] * RF.uniform(1.0, 1.7), t[j] + o * .35, .16, .017, '#fbffc8', '#a6dc1c'), bone)
+    else:                                                   # sparks: a swarm round thin trails
+        for i in range(4):
+            f = 2 * math.pi * i / 4 + 7 * q * (1 if i % 2 else -1)
+            o = a * np.cos(f)[:, None] + b * np.sin(f)[:, None]
+            m.add(sheet(P + o * (R * (.55 + .3 * np.sin(q * 7 + i * 1.7)))[:, None], np.cross(t, o), R * .13, ('#e2b8ff', '#5b22d6'), ends * (.45 + .45 * np.sin(q * 15 + 2 * i)), 3), bone)
+        m.add(sheet(P, a, R * 1.3, ('#5a22c8', '#2a0f7a'), ends * .34), bone)
+        m.add(sheet(P, b, R * 1.3, ('#5a22c8', '#2a0f7a'), ends * .34), bone)
+        for i in range(int(n * 1.9)):
+            j = RF.randint(1, n - 1)
+            o = unit(a[j] * RF.normal() + b[j] * RF.normal())
+            m.add(spark(P[j] + o * R[j] * RF.uniform(.1, 1.7) + t[j] * RF.uniform(-.06, .06), t[j] + o * RF.uniform(-.5, .5), RF.uniform(.09, .24), RF.uniform(.010, .022), c1=('#8a3cff', '#b45cff', '#5a34ff')[i % 3]), bone)
+
+
+def tongue(o, d, out, ln, w, cols, a0, a1, bend=.35):
+    """A thin flame of vapour from o along d, bending towards out; clear at its tip and edges."""
+    q = np.linspace(0, 1, 7)
+    P = np.asarray(o) + np.outer(q * ln, unit(d)) + np.outer(q ** 2 * ln * bend, unit(out))
+    side = unit(np.cross(unit(d), unit(out)))
+    return sheet(P, side, w * np.sin(np.pi * np.clip(q * .86 + .12, 0, 1)) ** .8, cols, a0 + (a1 - a0) * q)
+
+
+COL = dict(c=('#12281a', '#4d7022'), l=('#f4ff9a', '#7cc018'), r=('#d9a8ff', '#5b22d6'))
+FIRE = far(dict(c=(V(0, -.62, -.42), None, 40), l=(V(-.62, -.52, -.28), None, 42), r=(V(.40, -.30, -.12), None, 38)))
 KNOT, GOAL = V(0, -4.15, 1.80), V(0, -6.55, 1.25)
 aim_ = {k: unit(KNOT - (HOME[k][0] + FIRE[k][0])) for k in 'clr'}
 shot = pose((0, -.10, -.05), (3, 0, 0), (3, 0, 0), **{k: (FIRE[k][0], aim_[k], FIRE[k][2]) for k in 'clr'})
@@ -736,47 +841,53 @@ for i, k in enumerate('clr'):
     n = 'fx_jet_' + k
     m.bone(n, a, a + unit(b - a) * .3, 'root')
     ln = np.linalg.norm(b - a)
-    sag = V(0, 0, .10) if k == 'c' else V(.12 if k == 'l' else -.12, 0, .06)
-    path = [a + (b - a) * t + sag * math.sin(math.pi * t) for t in np.linspace(0, 1, 7)]
-    m.add(shine(tube(path, [.05, .11, .10, .115, .10, .115, .12], 14, 4), *TIP[k], DARK[k]), n)
+    sag = V(0, 0, -.34) if k == 'c' else V(.12 if k == 'l' else -.12, 0, .06)
+    q_ = np.linspace(0, 1, 22)
+    path = a + np.outer(q_, b - a) + np.outer(np.sin(math.pi * q_), sag)
+    breath(k, path, np.interp(q_, [0, .12, .5, 1], [.07, .15, .19, .20]) * dict(c=1.5, l=.72, r=1.2)[k], n)
     sp = 'fx_spit_' + k
     m.bone(sp, a, a + unit(b - a) * .3, 'root')
-    for j in range(8):
-        w = petal(.44 if j % 2 == 0 else .30, .12, .3, TIP[k][0], TIP[k][1], .02, n=3)
+    for j in range(9):                                      # it bursts from the jaws in torn sheets
         d = unit(b - a)
         u = unit(np.cross(d, (0, 0, 1)))
         w_ = np.cross(d, u)
-        r_ = u * math.cos(math.pi * j / 4) + w_ * math.sin(math.pi * j / 4)
-        w.use('fx').col[:, 3] = .95
-        m.add(w.aim(a + d * .08, unit(d * .75 + r_), unit(d * .5 - r_)), sp)
+        r_ = u * math.cos(2 * math.pi * j / 9) + w_ * math.sin(2 * math.pi * j / 9)
+        m.add(tongue(a + d * .04, d * .9 + r_ * .7, r_, .42 + .16 * (j % 3), .075, COL[k], .85 if k != 'c' else .7, .0), sp)
+        if k == 'r':
+            m.add(spark(a + d * RF.uniform(.1, .5) + r_ * RF.uniform(.1, .4), d + r_, .2, .02), sp)
     # its strand of the braid
     path, rad = [], []
-    for t in np.linspace(0, 1, 30):
+    for t in np.linspace(0, 1, 34):
         th = 2 * math.pi * (1.75 * t + i / 3)
         R = .27 * math.sin(math.pi * min(t * 1.02, 1)) ** .55
         path.append(KNOT + (GOAL - KNOT) * t + (e1 * math.cos(th) + e2 * math.sin(th)) * R)
         rad.append(.125 + .055 * math.sin(math.pi * t))
     if i == 0:
         m.bone('fx_braid', KNOT, KNOT + ax * .3, 'root')
-    m.add(shine(tube(path, rad, 12, 1), *TIP[k], DARK[k]), 'fx_braid')
+    breath(k, path, np.array(rad) * dict(c=1.75, l=.80, r=1.35)[k], 'fx_braid')
 m.bone('fx_knot', KNOT, KNOT + V(0, 0, .3), 'root')
-m.add(shine(ball(.27, 18, 10).move(*KNOT), *TIP['c'], DARK['c']), 'fx_knot')
-for i, k in enumerate('clrclr'):   # three-coloured swirl round the knot
-    th = np.linspace(0, 1, 9)
-    path = [KNOT + V(math.cos(a_) * R, .0, math.sin(a_) * R) for a_, R in ((math.radians(60 * i + 130 * t), .30 + .26 * t) for t in th)]
-    m.add(shine(tube(path, [(.075 * math.sin(math.pi * (t * .9 + .1)) + .002,) * 2 for t in th], 8, 2), *TIP[k], DARK[k]), 'fx_knot')
+for i, k in enumerate('clrclrclr'):                        # where they meet: a whirl of the three, no ball
+    th = np.linspace(0, 1, 16)
+    an, R = np.radians(40 * i + 210 * th), .06 + (.42 + .06 * (i % 3)) * th
+    path = KNOT + np.stack([np.cos(an) * R, .16 * np.sin(th * 5 + i), np.sin(an) * R], 1)
+    o = np.stack([np.cos(an), 0 * an, np.sin(an)], 1)
+    m.add(sheet(path, o, (.13 if k == 'c' else .075) * np.sin(math.pi * (th * .9 + .06)) ** .7, COL[k], smoothstep(th, 1, .6) * (.75 if k == 'c' else .95)), 'fx_knot')
+for i in range(14):
+    d = unit(RF.normal(size=3))
+    m.add(spark(KNOT + d * RF.uniform(.12, .48), np.cross(d, (0, 1, 0)), .18, .02, *(('#fbeaff', '#8a3cff') if i % 2 else ('#fbffc8', '#a6dc1c'))), 'fx_knot')
 
 # where it lands: a lotus of venom, a pool, drops
 FOOT = V(GOAL[0], GOAL[1] - .1, .04)
 for n, h in (('fx_bloom', GOAL - V(0, 0, .80)), ('fx_pool', FOOT), ('fx_wave', FOOT)):
     m.bone(n, h, h + V(0, 0, .3), 'root')
-for cnt, ln, w, open_, k in ((9, 1.35, .46, 66, 'r'), (7, 1.10, .40, 38, 'c')):
-    for i in range(cnt):
-        a = 2 * math.pi * i / cnt + (.3 if k == 'c' else 0)
+for cnt, ln, w, open_, k, a0 in ((9, 1.55, .52, 62, 'c', .92), (7, 1.15, .24, 44, 'l', .75), (7, 1.50, .46, 26, 'c', .88), (6, 1.45, .15, 16, 'r', .80), (6, 1.0, .40, 80, 'c', .85)):
+    for i in range(cnt):                                    # a dark flower of vapour, lit from inside
+        a = 2 * math.pi * (i + .5 * (k == 'l')) / cnt + open_
         d, o_ = V(math.cos(a), math.sin(a), 0), math.radians(open_)
-        g = petal(ln, w, .3, DARK[k], TIP[k][0], .02, n=6, curl=-.10).tint(TIP[k][1], lambda v, n: smoothstep(v[:, 2], ln * .7, ln) * .9)
-        g.use('fx').col[:, 3] = .96
-        m.add(g.aim(GOAL - V(0, 0, .80) + d * .10, d * math.sin(o_) + V(0, 0, math.cos(o_)), V(0, 0, math.sin(o_)) - d * math.cos(o_)), 'fx_bloom')
+        m.add(tongue(GOAL - V(0, 0, .85) + d * .08, d * math.sin(o_) + V(0, 0, math.cos(o_)), V(0, 0, 1) if open_ > 50 else d, ln * RF.uniform(.70, 1.18), w * RF.uniform(.8, 1.2), COL[k] if k != 'r' else ('#a66bff', '#3a18a8'), a0, 0, RF.uniform(.15, .55)), 'fx_bloom')
+for i in range(20):
+    d = unit(V(RF.normal(), RF.normal(), abs(RF.normal()) + .3))
+    m.add(spark(GOAL - V(0, 0, .5) + d * RF.uniform(.35, 1.25), d, RF.uniform(.12, .30), .022), 'fx_bloom')
 
 
 def disc(r0, r1, cols, al, n=48, wob=0.0, z=0.0):
@@ -789,9 +900,19 @@ def disc(r0, r1, cols, al, n=48, wob=0.0, z=0.0):
     return fxgeo(v, f, np.repeat([rgb(c) for c in cols], n, 0), al)
 
 
-m.add(disc(.02, 1.45, ('#8fae00', '#a9c800', '#c9e410', '#f4ff8a'), .92, wob=.055).move(*FOOT), 'fx_pool')
-m.add(disc(1.50, 1.62, ('#4c0a62', '#b41fb8'), .95, wob=.050).move(*FOOT), 'fx_pool')
-m.add(disc(1.78, 1.92, ('#c9e410', '#f4ff8a', '#c9e410'), .95).move(*FOOT), 'fx_wave')
+POOL = disc(.02, 1.60, ('#0a1a10', '#0e2414', '#1d3a18', '#6f9a1e', '#1d3a18'), 1.0, wob=.075)
+POOL.col[:, 3] = np.repeat([.90, .88, .78, .62, 0], 48)
+m.add(POOL.move(*FOOT), 'fx_pool')
+for i in range(7):                                          # veins of venom that shine through it, fog that creeps out over the ground
+    a = 2 * math.pi * i / 7 + .3
+    q_ = np.linspace(0, 1, 14)
+    an = a + .55 * np.sin(q_ * 4 + i)
+    ln_ = (1.2, .7, 1.0, .55, 1.15, .8, .6)[i]
+    path = FOOT + np.stack([np.cos(an) * (.3 + ln_ * q_), np.sin(an) * (.3 + ln_ * q_), .012 + 0 * q_], 1)
+    m.add(sheet(path, np.stack([-np.sin(an), np.cos(an), 0 * an], 1), .05 * (1 - .7 * q_), ('#d4ee5a', '#5d9a16'), .75 * smoothstep(q_, 1, .4) * smoothstep(q_, 0, .3), 3), 'fx_pool')
+    d = V(math.cos(a + .4), math.sin(a + .4), 0)
+    m.add(tongue(FOOT + d * .9 + V(0, 0, .05), d + V(0, 0, .22), V(0, 0, 1), 1.0, .34, COL['c'], .60, 0, .12), 'fx_pool')
+m.add(disc(1.78, 1.92, ('#4d7022', '#d8f06a', '#4d7022'), .85).move(*FOOT), 'fx_wave')
 drops = []
 for i in range(10):
     a = 2 * math.pi * (i + .35) / 10
@@ -799,7 +920,9 @@ for i in range(10):
     n = f'fx_drop{i}'
     o = GOAL + V(math.cos(a) * .25, math.sin(a) * .25, .1)
     m.bone(n, o, o + V(0, 0, .1), 'root')
-    m.add(shine(ball((.085, .085, .11), 10, 7).scale(1 + .4 * (i % 2)).move(*o), *TIP[k], DARK[k]), n)
+    for q in range(3):
+        d = unit(V(math.cos(a), math.sin(a), .8) + RF.normal(size=3) * .3)
+        m.add(spark(o + d * .08 * q, d, .24 + .08 * (i % 2), .034, *dict(c=('#c8e860', '#35581c'), l=('#fbffc8', '#a6dc1c'), r=('#fbeaff', '#8a3cff'))[k]), n)
     drops.append((n, V(math.cos(a), math.sin(a), 0) * (1.05 + .3 * (i % 2)), .75 + .35 * ((i * 3) % 4) / 3))
 
 # the lotus shield is solid: real petals on hidden bones, so that it has light, shade and a shadow
@@ -868,7 +991,7 @@ for f in range(10, 90, 10):
 clip('idle', 90, keys, lambda f: (0, .3, 1.0), wave=HB_, loop=True)
 
 # ================================================================ attack: rear, rear, rear, and three streams become one
-UP = dict(c=(V(0, .72, .40), gaze(0, -34), 4), l=(V(.0, .62, .62), gaze(10, -32), 4), r=(V(.05, .85, .80), gaze(-12, -34), 4))
+UP = far(dict(c=(V(0, .72, .40), gaze(0, -34), 4), l=(V(.0, .62, .62), gaze(10, -32), 4), r=(V(.05, .85, .80), gaze(-12, -34), 4)))
 AT = {k: (FIRE[k][0], aim_[k], FIRE[k][2]) for k in 'clr'}
 NOW = {k: (V(0, 0, 0), HOME[k][1], HOME[k][2]) for k in 'clr'}
 half = lambda a, b, t=.5: (a[0] * (1 - t) + b[0] * t, unit(a[1] * (1 - t) + b[1] * t), a[2] * (1 - t) + b[2] * t)
@@ -899,13 +1022,15 @@ for i, (n, d, h) in enumerate(drops):
     for f, t in ((37, 0), (41, .4), (46, .8), (50, 1.)):
         K.setdefault(f, {})[n] = dict(loc=tuple(d * t + V(0, 0, h * 4 * t * (1 - t * 1.05) * 1.2)))
     fx.append(dict(bone=n, start=36, peak=39, hold=46, end=51))
+TAIL0 = {b: (0, 0, 5 * math.sin(-2 * math.pi * .10 * i)) for i, b in enumerate(tail[1:] + ['paddle'])}      # the tail as idle begins
+K[78] = TAIL0
 clip('attack', 78, K, lambda f: (0, .3, 1.0), fx=fx, hit=37, wave=[dict(bones=tail[1:] + ['paddle'], axis='z', amp=8, cycles=1.5, lag=.10)],
      ik={'hand.L': {8: (0, 0, 0), 12: (.03, .02, .12), 17: (.06, -.08, 0), 62: (.06, -.08, 0), 67: (.03, -.04, .10), 72: (0, 0, 0)},
          'hand.R': {12: (0, 0, 0), 16: (-.03, .0, .12), 21: (-.06, -.12, 0), 64: (-.06, -.12, 0), 69: (-.03, -.06, .10), 74: (0, 0, 0)}})
 
 # ================================================================ defend: the necks cross, the lotus rises
-WALL = dict(c=(V(0, .62, .10), gaze(0, 24), 6), l=(V(-2.62, .02, .16), gaze(-22, 16), 30), r=(V(2.62, .55, .20), gaze(24, 12), 24))
-MID = dict(c=half(NOW['c'], WALL['c'], .8), l=(V(-1.15, -.25, .45), gaze(4, 8), 8), r=(V(1.15, .55, .05), gaze(-4, 8), 8))
+WALL = far(dict(c=(V(0, .62, .10), gaze(0, 24), 6), l=(V(-2.62, .02, .16), gaze(-22, 16), 30), r=(V(2.62, .55, .20), gaze(24, 12), 24)))
+MID = dict(c=half(NOW['c'], WALL['c'], .8), l=(V(-1.15, -.25, .45) + D_['l'], gaze(4, 8), 8), r=(V(1.15, .55, .05) + D_['r'], gaze(-4, 8), 8))
 HITP = {k: (v[0] + V(0, .14, -.05), v[1], v[2] + 6) for k, v in WALL.items()}
 keys = {6: pose((0, .08, -.05), (-1, 0, 0), **MID), 13: pose((0, .14, -.07), (-2, 0, 0), **WALL), 26: pose((0, .14, -.07), (-2, 0, 0), **WALL),
         30: pose((0, .24, -.09), (-3, 0, 0), **HITP), 38: pose((0, .14, -.07), (-2, 0, 0), **WALL), 50: pose((0, .14, -.07), (-2, 0, 0), **WALL),
@@ -919,13 +1044,14 @@ for n, row, i, a in shield:                      # from the front to the back, r
 for n, i in pads:
     s0 = 9 + abs(i - 4)
     fx.append(dict(bone=n, start=s0, peak=s0 + 5, hold=50 - abs(i - 4), end=57 - abs(i - 4)))
+keys[68] = {**keys.get(68, {}), **TAIL0}
 clip('defend', 68, keys, lambda f: (0, .3, 1.0), fx=fx, guard=(13, 50), wave=HB_)
 
 # ================================================================ summon: three heads asleep on the water wake one after the other
 SUM = 63
-SLEEP = dict(c=(V(0, .10, -1.30), gaze(0, 14), 2), l=(V(.25, .25, -.75), gaze(18, 14), 2), r=(V(-.20, .20, -.95), gaze(-18, 14), 2))
-TALL = dict(c=(V(0, .30, .42), gaze(0, -26), 46), l=(V(.10, .10, .72), gaze(20, -24), 48), r=(V(-.05, .30, .78), gaze(-20, -24), 42))
-WAKE = {k: (V(0, .30, .30), gaze(dict(c=0, l=16, r=-16)[k], 6), 6) for k in 'clr'}
+SLEEP = far(dict(c=(V(0, .10, -1.30), gaze(0, 14), 2), l=(V(.25, .25, -.75), gaze(18, 14), 2), r=(V(-.20, .20, -.95), gaze(-18, 14), 2)))
+TALL = far(dict(c=(V(0, .30, .42), gaze(0, -26), 46), l=(V(.10, .10, .72), gaze(20, -24), 48), r=(V(-.05, .30, .78), gaze(-20, -24), 42)))
+WAKE = {k: (V(0, .30, .30) + D_[k], gaze(dict(c=0, l=16, r=-16)[k], 6), 6) for k in 'clr'}
 DOWN = -.40
 more = lambda d, a: {k: (v[0] + V(*a), v[1], v[2] + d) for k, v in TALL.items()}
 keys = {0: pose((0, 0, DOWN), **SLEEP), 9: pose((0, 0, DOWN), **SLEEP),
@@ -944,7 +1070,7 @@ for n, i in pads:                                # lily pads open round her on t
     for f in (s0, 48 + abs(i - 4)):
         keys.setdefault(f, {})[n] = dict(loc=(0, 1.35, 0))
     fx.append(dict(bone=n, start=s0, peak=s0 + 6, hold=40 + abs(i - 4), end=48 + abs(i - 4)))
-clip('summon', SUM, keys, lambda f: (0, .3, 1.0), fx=fx, ik={k_: {f: (0, 0, -DOWN) for f in (0, SUM)} for k_ in LEGS})
+clip('summon', SUM, keys, lambda f: (0, .3, 1.0), fx=fx)
 
 # ================================================================ a clean unwrap
 class _Via:

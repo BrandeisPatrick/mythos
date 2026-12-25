@@ -187,7 +187,7 @@ never gory.
 - **wraithel** "Wraithel, Bell Ghost". DARK, level 4, 1600 / 1400, ranged, small, 1.7 m. A small ghost in a flowing sheet with an even
   scalloped hem who wears a heavy bronze bell as a hat; two big calm eyes shine under the rim. Attack: swings the bell, rings of sound
   grow and strike as a chime of light. Defend: drops the bell over the whole body; it hums with a ring of runes.
-- **gravemir** "Gravemir, Tomb Sentinel". EARTH, level 5, 2100 / 2300, melee, medium, 2.5 m. A broad skeleton knight in rounded moss-
+- **gravemir** "Gravemir, the Last Gravedigger". EARTH, level 5, 2100 / 2300, melee, medium, 2.5 m. A broad skeleton knight in rounded moss-
   green armour whose shield is a tall arched gravestone and whose weapon is a halberd made from a spade. A raven feather plume. Attack: a
   wide scooping sweep, then the flat of the spade slams down and ghost hands of light burst from the floor. Defend: plants the stone.
 - **mortiva** "Mortiva, Bone Weaver". DARK, level 6, 2300 / 1800, ranged, medium, 2.6 m. A tall lady with a half-moon mask, a wide round
@@ -204,13 +204,13 @@ never gory.
 
 Design language: petals, leaves, glossy beetle shells; fresh colours, big soft shapes, dew drops, no brown clutter.
 
-- **bramblit** "Briarlop, Thorn Hare". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
+- **bramblit** "Briarlop, Bramble Scout". EARTH, level 3, 1400 / 2000, melee, small, 1.4 m. A plump hare grown from overlapping leaves with
   long leaf ears, a rosebud tail, and a coat edged with a few big smooth thorns. Leaf green, rose red, cream. Attack: three quick hops, a
   spinning kick with a whip of rose vine. Defend: curls up, and a rose closes round him.
-- **pollenna** "Pollenna, Dandelion Fairy". WIND, level 4, 1600 / 1800, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
+- **pollenna** "Pollenna, Lady of the Seed Clock". WIND, level 4, 1600 / 1800, ranged, small, 1.6 m, floats. A tiny sprite in a dress of yellow
   petals who hangs from a huge dandelion clock like a parasol, with round leaf wings. Attack: blows, seeds sail out in a spiral and burst
   as small suns. Defend: the clock folds down round her as a silver globe.
-- **snaptrix** "Snaptrix, Flytrap Matron". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic
+- **snaptrix** "Snaptrix, Countess of the Flytraps". EARTH, level 5, 2000 / 2300, ranged, medium, 2.6 m. A grand old flytrap in a painted ceramic
   pot that walks on root legs: one big head with long lashes of soft teeth, two smaller heads as hands, a necklace of dew pearls. Lime,
   hot pink, blue-and-white pot. Attack: inhales, spits three nectar balls that burst into clinging petals. Defend: sinks into the pot, lid on.
 - **mantissa** "Mantissa, Orchid Duellist". WIND, level 6, 2400 / 1700, melee, medium, 2.6 m. An orchid mantis as a fencer: petal-shaped
@@ -532,11 +532,11 @@ What the monster does in the game (last words of each line) is already decided; 
   large round amber eye between them. Attack: opens, the eye fires. Defend: closes to a smooth dome. (when turned over: burns the rival)
 
 ## Sports, orange
-- **volleira** "Volleira, Spike Ace". WIND, level 4, 1800 / 1200, ranged, small, 2.0 m. A tall volleyball captain in an orange and white full-body kit with knee guards, long sleeves, a crane-shaped mask
+- **volleira** "Volleira, Queen of the Long Rally". WIND, level 4, 1800 / 1200, ranged, small, 2.0 m. A tall volleyball captain in an orange and white full-body kit with knee guards, long sleeves, a crane-shaped mask
   with a crest of layered feathers, number 1. Not strikara: slim, airborne, light. Attack: run-up, high jump, the smash comes down like a comet. Defend: a two-armed dig on one knee. (burns the rival when it wins a battle)
 
 ## Myth, gold
-- **hoplyon** "Hoplyon, Lion Guard". LIGHT, level 4, 1700 / 1700, melee, small, 1.9 m. A hoplite of the temple guard: lion-faced helmet with a mane of gold locks, round shield with a sun, short spear, white and
+- **hoplyon** "Hoplyon, Shield of the Temple". LIGHT, level 4, 1700 / 1700, melee, small, 1.9 m. A hoplite of the temple guard: lion-faced helmet with a mane of gold locks, round shield with a sun, short spear, white and
   gold cloak over one shoulder. Not heliandros: heavier, calmer, the lion everywhere. Attack: shield strike, then the spear. Defend: kneels behind the shield, a lion of light roars. (your others get stronger)
 - **sphyrra** "Sphyrra, Keeper of the Riddle". EARTH, level 3, 1000 / 2000, ranged, small, 1.4 m. A lying sphinx of honey marble and gold with a smooth mask, folded wings, a striped head cloth, a floating
   tablet of three signs. Attack: the signs burn and fly. Defend: folds the wings over herself, becomes a statue. (when turned over: draws a card)
@@ -548,7 +548,7 @@ What the monster does in the game (last words of each line) is already decided; 
   sword, a tattered banner on the back. Attack: thrusts the door forward. Defend: the door grows a second one of light. (when it falls: a small fallen monster comes back)
 
 ## Garden, leaf green
-- **thornwick** "Thornwick, Hedge Duellist". EARTH, level 4, 1800 / 1300, melee, small, 1.85 m. A slender man in a coat of overlapping green leaves, the head a closed flower bud with a slit of light, a round
+- **thornwick** "Thornwick, Fencer of the Hedgerow". EARTH, level 4, 1800 / 1300, melee, small, 1.85 m. A slender man in a coat of overlapping green leaves, the head a closed flower bud with a slit of light, a round
   collar of petals, a long thorn as a rapier, a buckler of woven branches. Not rosabriar: no rose, no cape, lighter, bowing. Attack: a bow, then a long lunge; blossoms fly. Defend: a hedge grows. (you gain life when it wins)
 
 ## Dino, chestnut brown
@@ -740,3 +740,25 @@ stern, never cute; one clever idea in the attack that nobody else has. Serious a
   bullets in a pattern, then one wide beam. Defend: a round barrier of cells, one flickers out.
 
 Height, pose and details may change when that looks better; keep the main colour of the deck. The delivery is as in the seventh wave.
+
+# Ninth wave: what the reviewers found, deck by deck
+
+Reviewers looked at every monster on the real table. The rules of the eighth wave hold (slug, deck, attribute, level, ATK / DEF, range and card effect stay; the shown name too, see the json). Three things are said to all:
+**the rank must be seen** (a boss is the tallest and heaviest of its deck, a small one small), **no smoke, dust or foam as solid balls** (use thin layered sheets, rings or sparks with `m.fx`), **look at the web model**
+(`_web.glb`), not only at the full one: hands, arms and thin cloth must survive the reduction.
+
+## Tech becomes one family
+From now on every Tech monster is **black**: smooth lacquer shells from deep graphite to black over a dark steel frame, thin clean lines of light. The colour of the light is its own (as it is now), a second small accent of polished silver is allowed, white
+shells are not. On the pale grey floor of the Tech ground the white ones vanish. Forms, clips and effects of the good ones stay; only their materials change, and what is named here.
+- **voltlynx**: shells black, lines and mane yellow. Nothing else.
+- **ignis07**: shells black, orange light; one clear face: a single broad visor slit, everything round it calmer; a third fewer small parts on the chest; the dust at its feet no solid balls.
+- **kaizuro**: shells black, blue light, cords of silver; a mask of its own (Maridelle and Monadron wear the same one now): a half mask of a grinning iron guardian with one single horizontal line of light for the eyes.
+- **tyrannode**: shells black, its light stays; 20 % taller, the head carried high, so that it is the giant of the deck; `reach` in its entry so that it stops in front of a wide shield (its body is 6 m long).
+- **ronix**: made again from nothing. A courier who runs along walls: a tall lean runner's figure, 2.0 m, long blade legs bent back like a cheetah's, black shells drawn like a racing suit, a helmet that runs out into a long swept fin, a short stiff cape of light strips, two long
+  curved blades that fold out of the forearms, ice-blue light. Attack: runs a half circle so fast that three after-images stay behind, all four cut at once. Defend: skids to a stop, the after-images overlap to a wall.
+- **omnistar** (fused, the show piece): made again from nothing. The story calls him one who was never given a number: he must resemble nothing else in the deck, no hat, no samurai. Idea: a machine angel, 4.6 m, black shells with silver edges, no face but a smooth black oval with a ring of
+  light turning before it, six long wing blades that float free behind the shoulders without touching him, a slim waist, a core like a small sun under glass in the chest, long robes of light strips. Attack: the six blades leave their places, stand in a star before him, a beam runs through their
+  middle. Defend: the blades close round him like a bud. His body moves with every one of these.
+
+## Fish
+- **thalgrim**: repair. In the game model the arms are torn, flat planks with slits: give skin more triangles than the effects, thicken the sleeves, look at `_web.glb` from all sides. The cannon smoke is two white balloons that hide his face: make it thin sheets that drift away. He is the biggest of his deck.

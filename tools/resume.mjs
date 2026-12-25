@@ -29,13 +29,13 @@ await p.evaluate(() => {
   game.draw();
   const o = { names: ['Dragon', 'Myth'], arena: 'Dragon' };
   for (const k of ['side', 'turn', 'player', 'phase', 'winner', 'ids', 'called', 'studied', 'rolls']) o[k] = d[k];
-  sessionStorage['mythos-duel-5'] = localStorage['mythos-duel-5'] = JSON.stringify(o);
+  sessionStorage['mythos-duel-6'] = localStorage['mythos-duel-6'] = JSON.stringify(o);
 });
 console.log('saved', await p.evaluate(() => Object.keys(localStorage).join(' ')));
 await open();
 await p.waitForTimeout(500);
 if (await p.isVisible('#upright')) await p.click('#upright');
-await p.waitForFunction(() => window.game.d, null, { timeout: 8000 });
+await p.waitForFunction(() => window.game.d, null, { timeout: 60000, polling: 100 });
 await p.evaluate(async () => {
   const w = game.world;
   w.stop();
