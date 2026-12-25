@@ -895,9 +895,9 @@ def myth(G):
     for x, y in ((-16.2, 14.4), (16.2, 14.4), (-16.2, 5), (16.2, 5), (-16.2, -5), (16.2, -5), (-9, 15.6), (9, 15.6)): G.column(wall, gold, x, y, -3.4 if abs(x) > 10 else -3.4, 11.6, 0.72)
     b, m = Geo(), Geo()
     for sg in (-1, 1): b.box((sg * 16.2, 4.7, 8.0), (1.7, 21.4, 0.9), 0, 0.08); m.box((sg * 15.32, 4.7, 8.3), (0.1, 21.2, 0.3), 0, 0.02)
-    G.add(b, wall); m2, g = Geo(), Geo(); c = (0, 22.0, 7.6); a = np.linspace(0, T, 60, endpoint=False)  # the sun wheel
-    for r, th in ((4.6, 0.34), (3.3, 0.16)): m2.grid([[(math.cos(t) * (r + th * math.cos(u)), c[1] + th * math.sin(u), c[2] + math.sin(t) * (r + th * math.cos(u))) for u in np.linspace(0, T, 8, endpoint=False)] for t in a], (True, True))
-    for i in range(16): t = i * T / 16; long = 8.2 if i % 2 == 0 else 6.6; m2.tube([(math.cos(t) * r, c[1], c[2] + math.sin(t) * r) for r in (3.4, 5.2, long)], [0.16, 0.42, 0.03], 8, 0.5)
+    G.add(b, wall); m2, g = Geo(), Geo(); c = (0, 22.0, 7.6); a = np.linspace(0, T, 60, endpoint=False)  # the sun: a disc, one ring, straight rays; no second ring and no bars between, that comes too close to a far-right sign
+    for r, th in ((4.6, 0.34),): m2.grid([[(math.cos(t) * (r + th * math.cos(u)), c[1] + th * math.sin(u), c[2] + math.sin(t) * (r + th * math.cos(u))) for u in np.linspace(0, T, 8, endpoint=False)] for t in a], (True, True))
+    for i in range(16): t = i * T / 16; long = 8.2 if i % 2 == 0 else 6.6; m2.tube([(math.cos(t) * r, c[1], c[2] + math.sin(t) * r) for r in (4.5, 5.2, long)], [0.34, 0.42, 0.03], 8, 0.5)
     m2.blob(c, (2.0, 0.8, 2.0), 1, 0, 14); g.box((0, 22, -7), (8, 4, 7.2), 0, 0.2); g.box((0, 22, 0.1), (4, 2.4, 1.2), 0, 0.1); G.add(m2, gold, move=dict(do='turn', at=list(c), axis=[0, 1, 0], speed=0.06)); G.add(m, gold); G.add(g, wall)
     isl = Geo()
     for a, r, z, w, h in ((0.2, 34, -3, 11, 7.5), (0.72, 36, 0, 12, 8.5), (2.42, 36, 1, 12, 8.5), (2.94, 34, -3, 11, 7.5), (3.55, 34, -2, 12, 9), (4.71, 37, 0, 15, 10), (5.87, 34, -2, 12, 9)): x, y = far(a, r); temple(G, wall, gold, x, y, z, w, h, math.atan2(-y, -x), 6); isl.lathe([(1, -9), (w * 0.5, -5), (w * 0.95, -1.6), (w, -0.3)], (x, y, z), 14, lambda t, k, s=a: 1 + 0.12 * np.sin(t * 3 + s * 9) + 0.06 * np.sin(t * 7 + s))
