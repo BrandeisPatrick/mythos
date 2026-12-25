@@ -1,40 +1,21 @@
-// Loads a monster GLB and dresses it for the duel: cel shading, ink outline, glowing effects.
+// Loads a monster GLB and dresses it for the duel: its surfaces, ink outline, glowing effects.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { surface, surfaceKey, work, loadDetail } from '../game/surface.js';
 
-const steps = new THREE.DataTexture(new Uint8Array([70, 70, 150, 255]), 4, 1, THREE.RedFormat);
-steps.minFilter = steps.magFilter = THREE.NearestFilter;
-steps.needsUpdate = true;
-
-// src is the material from the file: textured (finished models) or vertex coloured (drafts).
-function cel(kind, accent, src, geo) {
-  const m = new THREE.MeshToonMaterial({ vertexColors: !!geo.attributes.color, map: src.map, normalMap: src.normalMap,
-    gradientMap: steps, side: THREE.DoubleSide });
-  if (src.normalMap) m.normalScale.setScalar(0.8);
+// The same surfaces as in the game (game/surface.js), in even light.
+const light = { uKey: { value: new THREE.Color(1, 0.98, 0.95) }, uShade: { value: new THREE.Color(0.4, 0.4, 0.54) } };
+function cel(kind, src, o, slug, tall) {
+  const m = surface(kind, src, o.geometry, { slug }), q = o.skeleton?.boneInverses[0]?.elements;
   if (src.map) src.map.anisotropy = 8;
-  const shine = { metal: 0.75, gem: 0.8, bone: 0.18, skin: 0.07 }[kind] ?? 0;
   m.onBeforeCompile = (s) => {
-    s.uniforms.uShine = { value: shine };
-    s.uniforms.uRim = { value: new THREE.Color(accent).lerp(new THREE.Color('#ffffff'), 0.35) };
-    s.fragmentShader = s.fragmentShader
-      .replace('void main() {', 'uniform float uShine; uniform vec3 uRim;\nvoid main() {')
-      .replace('#include <opaque_fragment>', `
-        vec3 vd = normalize(vViewPosition);
-        vec3 gn = nonPerturbedNormal; // rim and metal bands follow the form, not the fine relief
-        float edge = 1.0 - clamp(dot(vd, gn), 0.0, 1.0);
-        #if NUM_DIR_LIGHTS > 0
-          vec3 ld = directionalLights[0].direction;
-          float sp = dot(normalize(ld + vd), normal);
-          // Painted metal: a dark horizon line and a bright sky band, as in inked card art.
-          float sky = reflect(-vd, normalize(mix(gn, normal, 0.35))).y;
-          outgoingLight *= mix(1.0, 0.62 + 0.75 * smoothstep(0.18, 0.24, sky) - 0.3 * smoothstep(0.62, 0.66, sky) + 0.25 * smoothstep(-0.32, -0.38, sky), step(0.7, uShine));
-          outgoingLight += uShine * (smoothstep(0.955, 0.965, sp) + 0.35 * smoothstep(0.86, 0.87, sp)) * mix(vec3(1.0), diffuseColor.rgb, 0.45);
-          outgoingLight += uRim * 0.38 * smoothstep(0.66, 0.7, edge) * smoothstep(-0.1, 0.35, gn.y + 0.3 * gn.x);
-        #endif
-        #include <opaque_fragment>`);
+    Object.assign(s.uniforms, { uFit: { value: q ? Math.hypot(q[0], q[1], q[2]) : 1 }, uTall: { value: tall } });
+    work(s, m, light);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uFit;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvBody = position * uFit; vAt = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vAt, vBody; uniform float uTall;\nvoid main() {');
   };
-  m.customProgramCacheKey = () => 'cel';
+  m.customProgramCacheKey = () => surfaceKey(m);
   return m;
 }
 
@@ -76,8 +57,8 @@ function softNormals(g) {
 }
 
 export async function loadMonster(url, info) {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);
-  const accent = info.accent ?? '#88aaff', size = Math.max(...info.size), meshes = [];
+  const [gltf] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url), loadDetail()]);
+  const size = Math.max(...info.size), meshes = [];
   gltf.scene.traverse((o) => o.isMesh && meshes.push(o));
   const root = new THREE.Group();
   root.add(gltf.scene);
@@ -94,7 +75,7 @@ export async function loadMonster(url, info) {
     if (kind === 'glow') {
       o.material = new THREE.MeshBasicMaterial({ vertexColors: !!o.geometry.attributes.color, map: o.material.map });
       o.material.color.setScalar(1.25);
-    } else o.material = cel(kind, accent, o.material, o.geometry);
+    } else o.material = cel(kind, o.material, o, info.slug, info.size[2]);
     o.castShadow = o.receiveShadow = kind !== 'glow';
     softNormals(o.geometry);
     const line = o.isSkinnedMesh ? new THREE.SkinnedMesh(o.geometry, ink(size * 0.0026)) : new THREE.Mesh(o.geometry, ink(size * 0.0026));
