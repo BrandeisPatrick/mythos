@@ -34,7 +34,7 @@ clean mesh of outer faces and paints it. The rule "round, not sharp" is lifted f
 | **rotorix**, the Bird That Loads Again | wide in the air, level 4, WIND, 1700 / 1300 | **draft winner** a black phoenix that burns from the feathers inward and falls apart into glowing pixels at the tail | dives claws first; wraps itself in its wings; gathers itself out of burning pixels | orange `#ff8a24` | arcade phoenix |
 | **lupixel**, Runner of the Side-Scroll | medium, level 5, WIND, 2300 / 1500 | a whole wolf on the prowl, true to life | swift attacker | amber eyes `#ffc23a` | joystrix |
 | **tesserax**, Mage of the Last Tile | medium, level 5, DARK, 2100 / 1800 | tall hat, wide robe, ring of tiles | caster | violet `#b06cff` | glitchara |
-| **voxalier**, Knight of the Last Continue | medium, level 6, LIGHT, 2500 / 1900 | **new** tall and calm, cloak to the ground, greatsword with a core of light planted before him | duelist | red `#ff3b52` | blockard, parryx |
+| **voxalier**, Knight of the Last Continue | tall and long, level 6, LIGHT, 2500 / 1900 | **draft winner** a hooded rider with a scythe on a horse of bones, green fire for heart, mane, tail and hooves | leaps in and reaps; the horse rears behind a wall of fire; rides up out of green flames | green `#3cff7a` | arcade knight |
 | **cubolossus**, the Walking Fortress | boss, level 7, EARTH, 2700 / 2700 | a whole war mammoth, tusks as long as its body | bulwark | ivory `#f7efd8` | vectorion |
 | **draxelor**, the First Boss | boss, level 8, FIRE, 3000 / 2300 | wings, long neck, horns | ace, breath from afar | flame `#ff7a2e` | hiscorion |
 

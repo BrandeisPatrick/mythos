@@ -966,7 +966,69 @@ class Fine(Pixel):
         s.u, s.body = u, body                                                # one material for all colours that do not glow: larger faces, fewer islands
         s.letter('b', ['#07070d', '#10121c', '#1b1f2e', '#2b3248', '#566488'], 'metal')
 
-    _weights, _make_object, _textures = Monster._weights, Monster._make_object, Monster._textures
+    _weights, _make_object = Monster._weights, Monster._make_object
+    sheets = False                                                           # True: faces that lie side by side share one sheet of the picture, so that small cubes stay sharp
+
+    def _textures(s, body, size, *a):
+        import forge
+        old, todo = forge._bake_material, [s.sheets]
+
+        def first(*q):                                                       # the forge has just unwrapped the body: lay it out anew before anything is painted
+            if todo.pop() if todo else False:
+                s._lay(body, size)
+            return old(*q)
+        forge._bake_material = first
+        try:
+            Monster._textures(s, body, size, *a)
+        finally:
+            forge._bake_material = old
+
+    def _lay(s, body, size, most=44):
+        me = body.data; co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) / s.u - (0, 0, .5)
+        Q, G = [], {}
+        for p in me.polygons:
+            v = co[list(p.vertices)]; ax = int(np.argmin(np.ptp(v, 0))); ab = [i for i in range(3) if i != ax]; sg = p.normal[ax] > 0
+            lo, hi = np.round(v.min(0)[ab] + .5).astype(int), np.round(v.max(0)[ab] + .5).astype(int); Q.append((v[:, ab] + .5, lo, hi, int(np.floor(v[0, ax])), p.material_index))
+            for i in range(lo[0], hi[0]):
+                for j in range(lo[1], hi[1]): G.setdefault((ax, sg, p.material_index, i, j), []).append(len(Q) - 1)
+        key = [None] * len(Q)
+        for (ax, sg, mt, i, j), l in G.items():
+            for q in l: key[q] = (ax, sg, mt)
+        left, isl = set(range(len(Q))), []
+        for start in sorted(left, key=lambda q: -np.prod(Q[q][2] - Q[q][1])):
+            if start not in left:
+                continue
+            own, used, todo, lo, hi = [], set(), [start], Q[start][1].copy(), Q[start][2].copy()
+            while todo:
+                q = todo.pop(0); _, a, b, lv, _ = Q[q]; cells = {(i, j) for i in range(a[0], b[0]) for j in range(a[1], b[1])}; l2, h2 = np.minimum(lo, a), np.maximum(hi, b)
+                if q not in left or cells & used or (own and max(h2 - l2) > most):
+                    continue
+                left.discard(q); own.append(q); used |= cells; lo, hi = l2, h2
+                rim = [(i, j) for i in range(a[0] - 1, b[0] + 1) for j in range(a[1] - 1, b[1] + 1) if (i in (a[0] - 1, b[0])) != (j in (a[1] - 1, b[1]))]
+                todo += [n for n in dict.fromkeys(n for c in rim for n in G.get((*key[q], *c), ())) if n in left and abs(Q[n][3] - lv) <= 2]
+            isl.append((own, lo, hi - lo))
+        turn = [d[1] > d[0] for _, _, d in isl]; dim = [d[::-1] if t else d for (_, _, d), t in zip(isl, turn)]; order = sorted(range(len(isl)), key=lambda i: (-dim[i][1], -dim[i][0])); pad = 3.
+
+        def pack(px):                                                        # shelves, each with smaller ones standing on what is left at its end
+            y, shelf, at = pad, [], {}
+            for i in order:
+                w, h = dim[i][0] * px + pad, dim[i][1] * px + pad
+                for q in shelf:
+                    if q[0] + w <= size and h <= q[2]:
+                        at[i] = (q[0], q[1]); q[0] += w; break
+                else:
+                    if y + h > size or w + pad > size:
+                        return None
+                    shelf.append([pad + w, y, h]); at[i] = (pad, y); y += h
+            return at
+        a, b = .5, 40.
+        for _ in range(22):
+            c = (a + b) / 2; a, b = (c, b) if pack(c) else (a, c)
+        at = pack(a); uv = np.empty((len(me.loops), 2)); print(f'  {len(Q)} faces on {len(isl)} sheets, {a:.1f} pixels a cube')
+        for i, (own, lo, _) in enumerate(isl):
+            for q in own:
+                w = (Q[q][0] - lo) * a; p = me.polygons[q]; uv[p.loop_start:p.loop_start + p.loop_total] = (w[:, ::-1] if turn[i] else w) + at[i]
+        me.uv_layers[0].data.foreach_set('uv', (uv / size).ravel())
 
     def finish(s, **kw):
         kw.setdefault('ao', .35); kw.setdefault('texture', 2048); kw.setdefault('ao_tint', '#1b1430')

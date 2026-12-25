@@ -1,155 +1,142 @@
-"""Voxalier, Knight of the Last Continue: a tall calm knight in a cloak that reaches the ground. His sword, as long as he is to the chin, stands planted before him; its core is the last light left on."""
+"""Voxalier, Knight of the Last Continue: a hooded rider with a scythe on a horse of bones. Green fire burns where the horse once had a heart, a mane, a tail and hooves."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from decks.pixel import *
 
-m = Pixel('voxalier', 'Voxalier, Knight of the Last Continue', attribute='LIGHT', type='Arcade Knight', level=6, atk=2500, defense=1900,
-          accent='#ff3b52', range='melee', reach=4.3,
-          lore='When the last coin is gone and the lamps go out, one blade still burns beside the gate. He does not ask whether you want to go on. He makes room.')
-m.letter('n', ['#050d24', '#0a1838', '#10264f', '#19376a', '#2d5590'])          # night blue of the cloak
-m.letter('i', ['#a88f68', '#cdb68c', '#e8d8b4', '#f7efd8', '#fffdf2'])          # ivory
-m.letter('r', ['#3a0512', '#5e0a1c', '#8a1228', '#b01c36', '#d84a5c'])          # lining
-m.letter('s', ['#0e1a2e', '#1a2f4e', '#2a476f', '#43699a', '#86a8cd'])          # dark steel
-GR = (0, -8, 24)                                                             # the grip, where both hands lie
-m.bone('root', (0, 0, 0), (0, 0, .3))
-m.bone('hips', c(0, 0, 15), c(0, 0, 18), 'root')
-m.bone('chest', c(0, 0, 20), c(0, 0, 28), 'hips')
-m.bone('head', c(0, 0, 32), c(0, 0, 38), 'chest')
-m.bone('blade', c(*GR), c(0, -8, 28), 'hips')
-for q, s_ in ((1, '.L'), (-1, '.R')):
-    m.bone('arm1' + s_, c(7 * q, 0, 28), c(9 * q, -2, 22.5), 'chest')
-    m.bone('arm2' + s_, c(9 * q, -2, 22.5), c(2 * q, -7.6, 23.5), 'arm1' + s_)
-    m.bone('hand' + s_, c(2 * q, -7.6, 23.5), c(0, -8, 23.5), 'arm2' + s_)
-    m.bone('leg1' + s_, c(3 * q, 0, 15), c(3 * q, -1, 8), 'hips')
-    m.bone('leg2' + s_, c(3 * q, -1, 8), c(3 * q, 0, 2), 'leg1' + s_)
-    m.bone('foot' + s_, c(3 * q, 0, 2), c(3 * q, -3, .4), 'leg2' + s_)
-cape = m.chain('cape', [c(0, 2, 31), c(0, 4, 21), c(0, 5, 11), c(0, 6, 0)], 'chest')
+U = .042
+m = Fine('voxalier', 'Voxalier, Knight of the Last Continue', U, body='bone', attribute='LIGHT', type='Arcade Knight', level=6, atk=2500, defense=1900, accent='#3cff7a', range='melee', reach=4.3,
+         lore='When the last coin is gone and the lamps go out, one blade still burns beside the gate. He does not ask whether you want to go on. He makes room.')
+m.glow('e', '#3cff7a', '#7affa0'); m.glow('i', '#d0ffd0', '#e8ffe8', of='e')
+m.letter('w', ['#8a846e', '#beb79a', '#e6dfc4', '#f8f3de', '#fffdf2']); m.letter('g', ['#1a1c26', '#2a2e3e', '#434a62', '#6a7694', '#a8b8d4']); m.letter('p', ['#22104a', '#3a1c74', '#5630a4', '#7244cc', '#a884f0']); m.letter('b', ['#07070d', '#10121c', '#1b1f2e', '#2b3248', '#566488'])
+J, unit_ = m.joint_, lambda v: v / np.linalg.norm(v)
 
-# ---- breastplate, belt, long tabard
-torso = Vox()
-for z in range(18, 32):
-    a, b = np.interp(z, [18, 21, 27, 31], [3.6, 4.2, 6.0, 4.6]), np.interp(z, [18, 21, 27, 31], [2.4, 2.6, 3.4, 2.6])
-    for x in range(-7, 8):
-        for y in range(-5, 5):
-            if (abs(x) / a) ** 2.6 + (abs(y) / b) ** 2.6 <= 1:
-                torso.c[x, y, z] = 'k' if z <= 19 else 's'
-f_ = lambda v, x, z: min([b for a, b, k in v.c if a == x and k == z] or [0])
-for z in range(20, 32):                                                     # ivory lines: collar, middle ridge, rim of the breastplate
-    for x in range(-6, 7):
-        if (x, f_(torso, x, z), z) in torso.c and (x == 0 or z == 31 or z == 20 + abs(x) // 3):
-            torso.c[x, f_(torso, x, z), z] = 'i'
-m.part('torso', torso, 'chest', chunks=2)
-hips = Vox().ball((0, 0, 16), (4.4, 3, 2.6), 's', 2.8).box((-4, 4), (-3, 2), 18, 'a').box((-1, 1), -4, (17, 19), 'i').box(0, -4, 18, 'a')
-hips.box((-2, 2), -4, (5, 16), 'i').box((-2, 2), 3, (9, 16), 'n')
-for x in range(-2, 3):
-    hips.c[x, -4, 4 + (abs(x) + 1) // 2] = 'a'
-m.part('hips', hips, 'hips', chunks=1)
-m.sign('hips', 'front', (0, 9), 's')
+# ---- bones
+m.bone('root', (0, 0, 0), (0, 0, .2)); J('hips', (0, 17, 38), (0, 5, 38)); J('chest', (0, 5, 38), (0, -13, 41), 'hips'); J('neck', (0, -14, 42), (0, -24, 57), 'chest'); J('head', (0, -25, 60), (0, -37, 53), 'neck'); J('jaw', (0, -26, 57), (0, -35, 47), 'head')
+J('tail1', (0, 20, 39), (0, 33, 45), 'hips'); J('tail2', (0, 33, 45), (0, 56, 45), 'tail1')
+LEGS = {'legF.L': [A_(5, -11, 38), A_(6, -20, 33), A_(6, -30, 34), A_(6, -34, 25), A_(6, -32, 20)], 'legF.R': [A_(-5, -11, 38), A_(-6, -14, 28), A_(-6, -24, 21), A_(-6, -20, 11), A_(-6, -23, 6)],
+        'legH.L': [A_(5, 18, 38), A_(6, 14, 27), A_(6, 25, 20), A_(6, 22, 11), A_(6, 19, 6)], 'legH.R': [A_(-5, 18, 38), A_(-6, 20, 27), A_(-6, 33, 22), A_(-6, 36, 11), A_(-6, 34, 6)]}
+for n_, P_ in LEGS.items():
+    a, s_ = n_.split('.'); J(f'{a}1.{s_}', P_[0], P_[2], 'chest' if 'F' in a else 'hips'); J(f'{a}2.{s_}', P_[2], P_[3], f'{a}1.{s_}'); J(f'{a}3.{s_}', P_[3], P_[4], f'{a}2.{s_}')
+    if n_ != 'legF.L': m.ik(n_, (f'{a}1.{s_}', f'{a}2.{s_}', f'{a}3.{s_}'))
+J('seat', (0, 4, 41), (0, 3, 52), 'hips'); J('torso', (0, 3, 52), (0, 1, 64), 'seat'); J('hood', (0, 0, 66), (0, 0, 78), 'torso')
+J('cloak1', (0, 4, 65), (0, 20, 66), 'torso'); J('cloak2', (0, 20, 66), (0, 36, 56), 'cloak1'); J('cloak3', (0, 36, 56), (0, 54, 50), 'cloak2')
+A0, D = A_(12, -15, 46), unit_(A_(-.62, .02, .60)); GRIP = A0 + D * 18; J('scythe', GRIP, GRIP + D * 14, 'torso')
+ARM = {'.L': [A_(10, 0, 62), A_(14, -8, 55), A0 + D * 7], '.R': [A_(-10, 0, 62), A_(-15, -7, 56), A0 + D * 30]}
+for s_, (a, b, h) in ARM.items():
+    J('arm1' + s_, a, b, 'torso'); J('arm2' + s_, b, h, 'arm1' + s_); J('hand' + s_, h, h + A_(0, -3, 0), 'arm2' + s_)
+    m.ik('hand' + s_, ('arm1' + s_, 'arm2' + s_, 'hand' + s_), follow='scythe', at=m.at(*h))
 
-# ---- great helm: one block, a black slit with two lights, an ivory cross over face and crown
-head = Vox()
-for z in range(32, 41):
-    a = np.interp(z, [32, 34, 38, 40], [2.9, 3.4, 3.4, 2.4])
-    for x in range(-4, 5):
-        for y in range(-4, 5):
-            if (abs(x) / a) ** 3.2 + (abs(y + .2) / (a + .3)) ** 3.2 <= 1:
-                head.c[x, y, z] = 's'
-for x in range(-3, 4):
-    y = f_(head, x, 36)
-    for k, l in ((37, 'i'), (36, 'k'), (35, 'i')):
-        if (x, f_(head, x, k), k) in head.c:
-            head.c[x, f_(head, x, k), k] = l
-    if abs(x) == 2:
-        head.c[x, f_(head, x, 36), 36] = 'e'
-for z in range(32, 41):
-    head.c[0, f_(head, 0, z), z] = 'i'
-ridge = {(y + b, z + e) for (x, y, z) in head.c if x == 0 for b, e in ((-1, 0), (1, 0), (0, 1), (-1, 1), (1, 1)) if z >= 33 and (0, y + b, z + e) not in head.c}
-for y, z in ridge:                                                          # a comb that lies close round the helmet
-    if y < 2 or z > 35:
-        head.c[0, y, z] = 'i'
-m.part('head', head, 'head', chunks=1)
+# ---- body
+TAKEN = set()
 
-# ---- arms: broad shoulders, both hands on the grip
-for q, a in ((1, 'L'), (-1, 'R')):
-    side = '.' + a
-    pad = Vox().ball((8, 0, 28.6), (3.6, 4.2, 3.2), 's', 2.6, lambda x, y, z: z >= 26)
-    pad.swap('i', lambda x, y, z: z == 26); pad.box((6, 9), (-1, 0), 32, 'i')
-    m.part('pad' + a, pad if q > 0 else pad.mirror(), 'arm1' + side, 2)
-    up = Vox().bar([(8, -.5, 26), (9, -2, 22)], (3, 3, 2), 'k').cut(lambda x, y, z: (x, y, z) in pad.c)
-    m.part('up' + a, up if q > 0 else up.mirror(), 'arm1' + side)
-    fore = Vox().bar([(9, -2.4, 22), (5, -6, 23)], (3, 3, 3), 's').bar([(5, -6, 23), (4, -7, 23)], (2, 4, 4), 'i')
-    m.part('fore' + a, fore if q > 0 else fore.mirror(), 'arm2' + side)
-    m.joint('arm2' + side, c(9 * q, -2, 22.5), size=2.6)
-    z = 24 if q > 0 else 21                                                  # one hand above the other
-    hand = Vox().box((1, 3), (-9, -7), (z - 1, z + 1), 'k').box((-1, 1), -10, (z - 1, z + 1), 'k').box((2, 3), -9, (z, z + 1), 'i')
-    m.part('hand' + a, hand if q > 0 else hand.mirror(), 'blade', 1)
-# ---- legs in greaves, mostly under the cloak
-for q, a in ((1, 'L'), (-1, 'R')):
-    m.part('thigh' + a, Vox().bar([(3 * q, 0, 14), (3 * q, -1, 9)], (3, 3, 2), 'k'), 'leg1.' + a)
-    m.part('shin' + a, Vox().bar([(3 * q, -1, 8), (3 * q, 0, 3)], (4, 4, 2), 's').box((2 * q, 4 * q), -3, (7, 9), 'i'), 'leg2.' + a)
-    m.part('foot' + a, Vox().box((2 * q, 4 * q), (-3, 2), (0, 1), 's').box((2 * q, 4 * q), -4, 0, 'i').box((2 * q, 4 * q), (-1, 1), 2, 's'), 'foot.' + a, 0)
 
-# ---- the sword: guard at the belt, a broad blade with a core of light, its point in the ground
-sw = Vox().box((-2, 2), -8, (3, 17), 'w').box((-1, 1), -8, (1, 2), 'w').box(0, -8, 0, 'w').box(0, -8, (2, 17), 'o').box((-1, 1), (-9, -7), (5, 17), 'w').box(0, (-9, -7), (4, 17), 'o')
-sw.box((-7, 7), -8, 18, 'i').box((-6, 6), (-9, -7), 18, 'i').box((-7, -6), -8, (17, 18), 'i').box((6, 7), -8, (17, 18), 'i').box((-8, -8), -8, 17, 'a').box((8, 8), -8, 17, 'a').box((-1, 1), (-9, -7), 19, 'i').box(0, -8, (20, 26), 'k').box((-1, 1), (-9, -7), (27, 28), 'i').box(0, -8, 29, 'a').box(0, -10, 18, 'a')
-m.part('sword', sw, 'blade', chunks=1)
+def part(bone, lo, hi, fn):
+    c = {q: l for q, l in grid_fill({}, lo, hi, fn).items() if q not in TAKEN}; TAKEN.update(c); m.skin(c, bone)
 
-# ---- the cloak: one bell of cloth in deep folds, open in front, red inside
-CL = [Vox(), Vox(), Vox()]
-for z in range(0, 33):
-    w = np.interp(z, [0, 8, 20, 27, 30, 32], [15, 13, 10.4, 10.2, 8.0, 5.2]); d = np.interp(z, [0, 8, 20, 27, 30, 32], [9.5, 8, 6.2, 5.2, 4.4, 3.8])
-    gap = np.interp(z, [0, 10, 20, 26, 29, 32], [8.6, 7.4, 6.4, 6.8, 6.4, 2.6])
-    for x in range(-18, 19):
-        for y in range(-13, 15):
-            a = math.atan2((y - 1) / d, x / w)
-            fc = math.cos(a * 10); fold = fc * np.interp(z, [0, 12, 26, 30], [.075, .055, .015, 0])
-            e = math.hypot(x / w, (y - 1) / d) - fold
-            th = 2.0 / min(w, d)
-            if 1 - th < e <= 1 and not (y < 0 and abs(x) < gap) and y >= -6:
-                inner = e < 1 - th * .5
-                l = 'r' if inner else 'i' if z == 1 else 's' if fc > .72 and z < 25 and not (y > 0 and abs(x) < 8) else 'n'
-                if y <= 0 and abs(x) < gap + 1.4 and z > 1:
-                    l = 'i'                                                 # ivory hem along the opening
-                CL[0 if z > 20 else 1 if z > 10 else 2].c[x, y, z] = l
-taken = lambda q: any(q in v for v in (torso.c, head.c))
-for i, v in enumerate(CL):
-    v.cut(lambda x, y, z: (x, y, z) in torso.c or (x, y, z) in head.c or (z >= 26 and abs(x) >= 5 and y < 4 and abs(x) > 5 and z < 32 and ((abs(x) - 8) / 3.6) ** 2 + (y / 4.2) ** 2 + ((z - 28.6) / 3.2) ** 2 < 1.0))
-    whole(v)
-    for (x, y, z), l in list(v.c.items()):                                  # red only where cloth lies outside of it
-        if l == 'r' and ((x + (1 if x >= 0 else -1), y, z) not in v.c or (y > 0 and (x, y + 1, z) not in v.c)) and z != 1:
-            v.c[x, y, z] = 'n'
-    m.part(f'cape{i}', v, cape[i], chunks=(2, 4, 4)[i])
-big = [''.join(ch * 2 for ch in r).replace('a', 'i') for r in SIGN for _ in (0, 1)]
-m.ink('cape1', 'back', big, at=(1.5, 18.5), lift=.006)
+
+def draw(*L_):
+    """(distance function, letter) in this order, later ones over earlier ones; '+x' only where nothing is yet."""
+    def fn(x, y, z):
+        o = empty(x)
+        for d, l in L_:
+            k = d(x, y, z) < 0; o[k & (o == '') if l[0] == '+' else k] = l[-1]
+        return o
+    return fn
+
+
+T = lambda P, R, **k: (lambda x, y, z: limb_(x, y, z, P, R, **k))
+O = lambda c, r, sx=1.: (lambda x, y, z: np.sqrt(((x - c[0]) / sx) ** 2 + (y - c[1]) ** 2 + (z - c[2]) ** 2) - r)
+flame = lambda a, b, r, r1=.4: (lambda x, y, z: capsule(x, y, z, a, b, r, r1, sx=.75) + .5 * bumps(x, y, z, 6, 6))
+fire = lambda *F: [(flame(*f), '+e') for f in F]
+
+
+
+
+part('head', (-7, -46, 46), (7, -18, 74), draw((T([A_(0, -25, 63), A_(0, -31, 60), A_(0, -40, 50)], [4.2, 3.7, 2.5], sx=.84), 'w'), *[(T([A_(2.2 * q, -23, 66), A_(3.4 * q, -21, 72)], [1.7, .5]), 'w') for q in (1, -1)],
+     *[(O((3.0 * q, -30, 61), 3.3), 'b') for q in (1, -1)], *[((lambda x, y, z, q=q: np.where((q * x > 1) & (np.abs(y + 30) < 2) & (np.abs(z - 61) < 2), -1, 1)), 'e') for q in (1, -1)], *[(O((2.4 * q, -39.5, 51), 1.3), 'b') for q in (1, -1)]))
+part('jaw', (-5, -42, 42), (5, -22, 60), draw((T([A_(0, -27, 56), A_(0, -33, 50), A_(0, -37, 45)], [2.5, 1.9, 1.5], sx=.8), 'w')))
+part('neck', (-7, -30, 40), (7, 2, 76), draw((T([A_(0, -14, 42), A_(0, -22, 52), A_(0, -26, 60)], [2.7, 2.4, 2.3]), 'w'), *fire(*[(A_(0, -24 + 2.6 * i, 64 - 3.4 * i), A_(0, -13 + 3.4 * i, 71 - 3.2 * i), 2.9) for i in range(6)])))
+
+
+def ribs(x, y, z):
+    o = empty(x); o[limb_(x, y, z, [A_(0, 5, 37.5), A_(0, -4, 38), A_(0, -14, 42)], [2.4, 2.4, 2.7]) < 0] = 'w'; o[limb_(x, y, z, [A_(0, -12, 25), A_(0, 8, 25)], [1.8, 1.4]) < 0] = 'w'
+    for i in range(6):
+        y0 = -11 + i * 3.9; R = 8.8 - abs(i - 2) * .55; r = np.hypot(x / .90, z - 32.2); o[(np.abs(y - y0 - (38 - z) * .12) < 1.0) & (np.abs(r - R) < 1.05) & (z < 41)] = 'w'
+    c = limb_(x, y, z, [A_(0, -7, 32), A_(0, 6, 32)], [4.4, 3.6]); o[(c < 0) & (o == '')] = 'e'; o[(c < -.9) & (o == 'e') & (np.abs(z - 32) < 2.6) & (np.abs(y) < 7)] = 'i'; return o
+
+
+part('chest', (-11, -18, 21), (11, 13, 47), ribs)
+part('hips', (-9, 6, 31), (9, 24, 45), draw((T([A_(0, 20, 38.5), A_(0, 10, 37), A_(0, 5, 37.5)], [3.0, 2.4, 2.4]), 'w'), (T([A_(-5, 18, 38), A_(5, 18, 38)], [2.8, 2.8]), 'w')))
+part('tail1', (-5, 19, 34), (5, 36, 54), draw(*fire((A_(0, 21, 39), A_(0, 34, 46), 3.4, 2.6)))); part('tail2', (-5, 30, 32), (5, 62, 54), draw(*fire((A_(0, 32, 45), A_(0, 48, 40), 3.6, 1.2), (A_(0, 44, 41), A_(0, 58, 46), 2.6))))
+for n_, P in LEGS.items():
+    a, s_ = n_.split('.'); lo, hi = np.min(P, 0) - 8, np.max(P, 0) + (8, 14, 8)
+    part(f'{a}1.{s_}', lo, hi, draw((T(P[:3], [2.9, 2.3, 1.8]), 'w'), (O(P[1], 2.6), 'w'), (O(P[2], 2.5), 'w'))); part(f'{a}2.{s_}', lo, hi, draw((T(P[2:4], [1.8, 1.6]), 'w'), (O(P[3], 2.4), 'w')))
+    part(f'{a}3.{s_}', lo, hi, draw((T(P[3:], [1.6, 1.7]), 'w'), (T([P[4], P[4] - A_(0, 1.5, 2.6)], [2.1, 2.9]), 'g'), *fire((P[4] + A_(0, 2, .5), P[4] + A_(0, 10, 6), 2.9))))
+# the rider
+part('seat', (-14, -12, 17), (14, 12, 54), draw((T([A_(0, 4, 40), A_(0, 3, 53)], [6.6, 6.0], sy=.8), 'b'), *[(T([A_(5 * q, 2, 42), A_(9 * q, -5, 35), A_(9.5 * q, -2, 24), A_(9.5 * q, -7, 21)], [4.2, 3.4, 2.6, 2.4]), 'b') for q in (1, -1)]))
+part('hood', (-9, -10, 63), (9, 16, 90), draw((T([A_(0, 1, 69), A_(0, -1, 74), A_(0, 5, 81), A_(0, 12, 86)], [6.0, 6.2, 3.4, .4]), 'p'), (O((0, -6.2, 72), 4.6, .84), 'b'), *[((lambda x, y, z, q=q: np.where((np.abs(q * x - 2) < 1.2) & (y < -7) & (np.abs(z - 73) < 1.2), -1, 1)), 'e') for q in (1, -1)]))
+part('torso', (-18, -8, 48), (18, 10, 76), draw((T([A_(0, 3, 52), A_(0, 1, 62)], [6.2, 7.2], sy=.8), 'b'), (T([A_(0, 1, 63), A_(0, 2, 66)], [8.4, 6.6], sy=.86), 'p'), *[(T([A_(9 * q, 0, 64), A_(12 * q, 1, 62)], [4.1, 3.2]), 'g') for q in (1, -1)], *[(T([A_(11 * q, 1, 65), A_(16 * q, 3, 73)], [1.9, .5]), 'g') for q in (1, -1)]))
+
+
+def cloak(x, y, z):                                                          # torn, in the wind behind him
+    t = np.clip((y - 4) / 50, 0, 1); hw = 8.5 + 10 * t; top = 65 - 13 * t + 7 * np.sin(t * 4.2) + 1.8 * np.cos(x * .75) * (.3 + t); o = empty(x)
+    on_ = (y >= 4) & (y <= 54 - 9 * np.abs(np.sin(x * .62 + 1)) - 4 * np.abs(np.sin(x * 1.9))) & (np.abs(x) <= hw) & (np.abs(z - top) <= 1.4); o[on_] = 'p'; o[on_ & (z < top - .4)] = 'b'; return o
+
+
+for i, (a, b) in enumerate(((4, 20), (21, 36), (37, 56))): part(f'cloak{i + 1}', (-20, a, 40), (20, b, 80), cloak)
+for s_, (a, b, h) in ARM.items():
+    part('arm1' + s_, np.min([a, b], 0) - 5, np.max([a, b], 0) + 5, draw((T([a, b], [3.5, 2.9]), 'b'))); part('arm2' + s_, np.min([b, h], 0) - 5, np.max([b, h], 0) + 5, draw((T([b, b + (h - b) * .7], [2.9, 3.3]), 'p'))); part('hand' + s_, h - 4, h + 4, draw((O(h, 2.6), 'w')))
+Q = A0 + D * 62; BL = [Q, Q + A_(12, -3, 5), Q + A_(26, -6, 2), Q + A_(37, -8, -8), Q + A_(43, -9, -21)]
+part('scythe', (-54, -30, 20), (36, -4, 108), draw((T([A0 - D * 26, Q], [1.6, 1.6]), 'p'), (T(BL, [3.0, 4.6, 4.2, 3.0, .4], sy=.34), 'w'), (T([q - A_(1.2 * (i > 2), 0, 3.4 - .6 * i) for i, q in enumerate(BL)], [1.4, 2.5, 2.4, 1.9, .9], sy=.9), 'e'), (O(Q, 3.2), 'g')))
 
 # ---- effects
-COL = (CYAN, '#ffffff', '#c8f3ff', '#ff3b52')
-Y0 = -4.3
-m.bone('fx_cut', (0, -1.6, 2.2), (0, -1.6, 2.6), 'root'); m.fx_arc('fx_cut', (0, -1.6, 2.2), 2.65, 125, -38, 36, .19)
-m.bone('fx_hit', (0, Y0, .25), (0, Y0, .6), 'root'); m.fx_crumbs('fx_hit', (0, Y0, .4), 1.0, 30, colours=COL); m.fx_ring('fx_hit', (0, Y0, .07), 1.2, 26, .13, colours=COL)
-m.bone('fx_ward', (0, -.8, .06), (0, -.8, .4), 'root'); m.fx_ring('fx_ward', (0, -.2, .08), 2.1, 42, .14)
-m.bone('fx_plant', (0, -.8, .06), (0, -.8, .4), 'root'); m.fx_ring('fx_plant', (0, -.8, .07), 1.0, 26, .12, colours=COL)
+COL = ('#f0fff0', '#a8ffb8', '#3cff7a', '#12b850')
+m.bone('fx_cut', (0, -3.6, 1.4), (0, -3.6, 1.8), 'root')
+for i, (r, w) in enumerate(((2.3, .24), (2.0, .16))): m.cubes_fx('fx_cut', [(r * math.sin(a), -2.0 - r * math.cos(a), 1.25 + .5 * math.sin(a) + i * .1, w * (.35 + .65 * math.cos(a * .8))) for a in np.linspace(-1.5, 1.5, 34)], colours=COL, seed=i)
+m.bone('fx_burst', (0, -4.0, .1), (0, -4.0, .5), 'root'); m.fx_crumbs('fx_burst', (0, -4.0, .8), 1.4, 34, (.08, .20), flat=1.0, colours=COL)
+m.bone('fx_wall', (0, 0, .05), (0, 0, .5), 'root'); rs = np.random.RandomState(3)
+for i in range(17):                                                          # tongues of fire in a half ring before him
+    a = -1.25 + 2.5 * i / 16; h = 1.0 + .7 * rs.rand() + .5 * math.cos(a)
+    m.cubes_fx('fx_wall', [(2.3 * math.sin(a), .1 - 2.5 * math.cos(a), .12 + h * k / 5, .25 - .036 * k) for k in range(6)], colours=COL, seed=i)
+m.bone('fx_rise', (0, 0, .05), (0, 0, .5), 'root')
+for i in range(16):
+    a = 2 * math.pi * i / 16; h = .9 + .9 * rs.rand(); m.cubes_fx('fx_rise', [(1.1 * math.sin(a), 1.7 * math.cos(a), .12 + h * k / 5, .28 - .04 * k) for k in range(6)], colours=COL, seed=i)
+m.bone('fx_sparks', (0, 0, 1.6), (0, 0, 2.), 'root'); m.fx_crumbs('fx_sparks', (0, 0, 2.0), 2.2, 46, (.07, .18), flat=1.2, seed=9, colours=COL)
 
-m.stance(m.hovering())
-for q in ('.L', '.R'):
-    m.ik('foot' + q, ('leg1' + q, 'leg2' + q, 'foot' + q))
-    m.ik('hand' + q, ('arm1' + q, 'arm2' + q, 'hand' + q), follow='blade', at=c(2 * (1 if q == '.L' else -1), -7.6, 23.5))
-sway = lambda a, n=1: [dict(bones=cape[1:], axis='x', amp=a, cycles=n, lag=.14)]
-K = lambda y=0, z=0, rx=0, ch=0, hd=0, by=0, bz=0, br=0, cp=0, rz=0: {'hips': dict(loc=(0, y, z), rot=(rx, 0, rz)), 'chest': (ch, 0, 0), 'head': (hd, 0, 0), 'blade': dict(loc=(0, by, bz), rot=(br, 0, 0)), 'cape1': (cp, 0, 0), 'cape2': dict(loc=(0, 0, max(0, -z) + max(0, rx + ch) * .009), rot=(cp - max(0, rx + ch) * .5, 0, 0))}
-m.clip('idle', 100, {25: K(0, 0, 0, .8, 1.5), 50: K(0, 0, 0, 1.2, 3), 75: K(0, 0, 0, .6, 1)}, wave=sway(1.3), loop=True)
-step = {'foot.L': {17: (0, 0, 0), 20: (0, -.5, .16), 25: (0, -1.15, 0), 44: (0, -1.15, 0), 51: (0, -.5, .12), 58: (0, 0, 0)}, 'foot.R': {22: (0, 0, 0), 27: (0, -.5, .05), 46: (0, -.5, 0), 53: (0, -.2, .08), 58: (0, 0, 0)}}
-m.clip('attack', 74, keys({
-    6: K(0, 0, 0, 0, 0, -.10, .45, -25), 11: K(.05, 0, -2, -3, -2, -.25, .85, -90, 1), 16: K(.12, 0, -4, -8, -6, -.05, 1.35, -160, 3), 20: K(.15, .02, -5, -11, -8, .15, 1.45, -200, 4),
-    23: K(-.5, -.05, 2, -2, 0, -.15, 1.30, -160, -6), 26: K(-1.15, -.10, 9, 9, 2, -.55, .25, -95, -12), 28: K(-1.25, -.12, 11, 12, 2, -.50, -.50, -68, -10),
-    40: K(-1.25, -.12, 10, 11, 2, -.50, -.47, -69, -2), 50: K(-.6, -.05, 3, 3, 0, -.30, .30, -50, 4), 60: K(0, 0, 0, 0, 0, -.05, .30, -12, 1)}, m.click(24, 42)), ik=step, wave=sway(2),
-    fx=[dict(bone='fx_cut', start=22, peak=27, hold=29, end=36), dict(bone='fx_hit', start=27, peak=32, hold=36, end=46)], hit=28)
-body = [n for n in m.chunks if n != 'loose' and not n.startswith(('hand', 'sword'))]
-G = K(.05, -.04, 1, 2, 6)
-m.clip('defend', 66, keys({7: G, 12: G, 42: G, 54: K()}, settle(m, m.burst(8, 30, 38, [n for n in body if n.startswith('cape')], out=.40, up=.25, stagger=8, centre=(0, .2, 1.4), most=.7))), wave=sway(1),
-       fx=[dict(bone='fx_ward', start=6, peak=12, hold=37, end=45)], guard=(9, 40))
-m.clip('summon', 72, keys(settle(m, m.gather(46, body + [n for n in m.chunks if n.startswith(('hand', 'sword'))], far=1.8)), {0: K(), 44: K(), 52: K(0, 0, 0, -4, -6, -.05, .55, 0), 55: K(0, 0, 0, -4, -6, -.05, .58, 0), 58: K(0, -.04, 0, 3, 6, 0, 0, 0)}), wave=sway(1.5),
-       fx=[dict(bone='fx_plant', start=57, peak=61, hold=63, end=70)])
+# ---- moves
+m.stance({})
+
+
+def K(y=0, z=0, rx=0, chest=0, neck=0, head=0, jaw=0, seat=0, torso=(0, 0, 0), hood=(0, 0, 0), sc=(0, 0, 0), sl=(0, 0, 0), F=(0, 0, 0), R=(0, 0, 0), HL=(0, 0, 0), HR=(0, 0, 0), cloak=0, tail=0):
+    """F, R: the front legs, HL, HR: the hind ones (three joints about x; only the raised one counts while the others are pinned); sc, sl: turn and place of the scythe."""
+    k = {'hips': dict(loc=(0, y, z), rot=(rx, 0, 0)), 'chest': (chest, 0, 0), 'neck': (neck, 0, 0), 'head': (head, 0, 0), 'jaw': (jaw, 0, 0), 'seat': (seat, 0, 0), 'torso': torso, 'hood': hood, 'scythe': dict(rot=sc, loc=sl), 'tail1': (tail, 0, 0)}
+    for i in (1, 2, 3): k[f'cloak{i}'] = (cloak, 0, 0)
+    for n_, v in (('legF', (F, R)), ('legH', (HL, HR))):
+        for i in range(3): k[f'{n_}{i + 1}.L'] = (v[0][i], 0, 0); k[f'{n_}{i + 1}.R'] = (v[1][i], 0, 0)
+    return k
+
+
+wind = lambda a, n=1: [dict(bones=['cloak1', 'cloak2', 'cloak3'], axis='x', amp=a, cycles=n, lag=.17), dict(bones=['tail1', 'tail2'], axis='x', amp=a * 1.3, cycles=n, lag=.2, phase=.3), dict(bones=['tail1', 'tail2'], axis='z', amp=a, cycles=n, lag=.2)]
+m.clip('idle', 90, {22: K(0, -.03, 0, 1, 2, -3, 3, 0, (1, 0, 1), (0, 0, 4), (1, 0, 1), F=(6, -8, 0)), 45: K(0, -.05, .5, 1, 4, -6, 8, 0, (2, 0, 2), (2, 0, 8), (2, 0, 2), F=(-4, 12, 6)), 67: K(0, -.02, 0, 0, 1, 2, 2, 0, (1, 0, 0), (0, 0, -3), (1, 0, 0), F=(5, -6, 0))}, loop=True, wave=wind(6))
+gather, reach = dict(F=(34, -40, 10), R=(40, -46, 10), HL=(-26, 10, 0), HR=(-34, 14, 0)), dict(F=(-22, 26, 10), R=(-52, 40, 16), HL=(30, -14, -6), HR=(34, -16, -6))
+off, on = (0, -2.35, 0), {}
+m.clip('attack', 74, {
+    8: K(.22, -.14, -4, 2, -6, 8, 0, 3, (-6, 0, 14), (4, 0, -8), (-24, 0, 26), (0, .1, 0), F=(-10, 14, 0), cloak=-3), 14: K(-.1, .20, -13, -4, -10, 10, 16, 8, (-10, 0, 30), (4, 0, -20), (-42, 0, 46), (0, .15, .1), cloak=-6, F=(-24, 20, 0), R=(-46, 34, 10)),
+    20: K(-1.1, .48, 0, 0, 4, -4, 20, 0, (-4, 0, 34), (4, 0, -24), (-34, 0, 50), (0, .1, .15), cloak=-10, tail=-10, **reach), 25: K(-1.9, .34, 6, 2, 8, -8, 24, -2, (12, 0, 8), (0, 0, -6), (48, 0, 24), (0, -.25, -.1), cloak=-12, tail=-12, **gather),
+    29: K(-2.35, -.06, 5, 3, 10, -10, 26, -2, (20, 0, -18), (-6, 0, 10), (62, 0, -24), (0, -.38, -.02), F=(-12, 10, 0), cloak=-4), 33: K(-2.4, -.12, 5, 3, 8, -8, 18, -2, (21, 0, -30), (-6, 0, 18), (60, 0, -48), (0, -.36, -.02), F=(-14, 12, 0), cloak=4),
+    42: K(-2.3, -.04, 2, 1, 2, -2, 8, 0, (10, 0, -16), (-2, 0, 10), (34, 0, -26), (0, -.12, -.1), F=(-6, 6, 0), cloak=5), 52: K(-1.3, .24, -5, 0, -4, 4, 4, 2, (2, 0, -4), (0, 0, 2), (6, 0, -6), F=(-8, 8, 0), R=(24, -30, 0), HL=(-12, 6, 0), HR=(-14, 6, 0), cloak=8, tail=6), 62: K(-.1, -.08, 1, 1, 3, -4, 0, 0, F=(5, -4, 0), cloak=3)},
+    fx=[dict(bone='fx_cut', start=25, peak=30, hold=33, end=41), dict(bone='fx_burst', start=28, peak=33, hold=36, end=46)], hit=29,
+    ik={'legF.R': {8: 1, 9: (0, 0, 0), 11: 0, 23: off, 24: 0, 27: 1, 43: off, 44: 1, 47: 0, 55: (0, 0, 0), 58: 0, 61: 1},
+        **{k: {14: 1, 15: (0, 0, 0), 18: 0, 24: off, 27: 0, 30: 1, 45: off, 46: 1, 49: 0, 55: (0, 0, 0), 58: 0, 61: 1} for k in ('legH.L', 'legH.R')}}, wave=wind(5))
+G = K(.10, .0, -30, -4, 8, 6, 14, 20, (4, 0, -4), (6, 0, 0), (26, 34, -8), (.05, -.18, -.05), F=(-6, 20, 14), R=(-58, 62, 20), cloak=-8, tail=14)      # the horse rears up, the scythe lies across, the fire stands before them
+m.clip('defend', 64, {5: K(.05, -.12, 3, 2, 6, -4, 0, 0, F=(8, -4, 0)), 12: G, 28: {**G, 'legF1.L': (6, 0, 0), 'legF1.R': (-44, 0, 0), 'neck': (2, 0, 0)}, 42: G, 51: K(0, -.10, 3, 2, 6, -6, 4, 0, F=(8, -6, 0), cloak=3)},
+       fx=[dict(bone='fx_wall', start=7, peak=13, hold=40, end=48)], guard=(11, 42), ik={'legF.R': {5: 1, 8: 0, 47: 0, 50: 1}}, wave=wind(4))
+S = lambda k, s: {**k, 'hips': {**k['hips'], 'scale': s}}
+low = K(0, -1.45, 0, cloak=-14)
+m.clip('summon', 78, {0: S(low, .02), 13: S(low, .02), 24: S(K(0, -.42, -16, 0, 14, 10, 0, 10, (16, 0, 0), (14, 0, 0), (20, 0, 0), F=(20, -20, 0), R=(20, -20, 0), HL=(-20, 20, 0), HR=(-20, 20, 0), cloak=-12), .62), 35: S(K(.1, .42, -26, -4, -4, 6, 24, 16, (-8, 0, 10), (-6, 0, 0), (-22, 0, 12), (0, 0, .16), F=(-6, 20, 14), R=(-54, 58, 20), cloak=-10, tail=8), 1.),
+                      43: S(K(.1, .10, -22, -4, -2, 6, 22, 14, (-8, 0, 12), (-6, 0, 0), (-26, 0, 14), (0, 0, .16), F=(6, 12, 10), R=(-46, 50, 20), cloak=-6, tail=8), 1.), 53: S(K(0, -.14, 4, 2, 9, -8, 4, 0, (6, 0, 0), (4, 0, 0), (8, 0, 0), F=(8, -8, 0), cloak=5), 1.), 64: S(K(0, -.02, 0, 0, 1, -1, 0, 0, F=(2, 0, 0)), 1.), 78: S(K(), 1.)},
+       fx=[dict(bone='fx_rise', start=2, peak=14, hold=30, end=46), dict(bone='fx_sparks', start=24, peak=36, hold=40, end=54)], ik={'legF.R': {0: 0, 48: 0, 52: 1}, 'legH.L': {0: 0, 38: 0, 41: 1}, 'legH.R': {0: 0, 38: 0, 41: 1}}, wave=wind(5))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=26, pitch=0, zoom=1.0))
+    m.pure, m.sheets = .95, True; m.finish(card=dict(clip='idle', frame=0, yaw=42, pitch=4, zoom=1.10, fov=36))
