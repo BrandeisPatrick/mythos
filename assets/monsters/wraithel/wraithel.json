@@ -13,22 +13,22 @@
   "lore": "When the drowned village lost its last bell ringer, the bell went on ringing. Those who followed the sound to thank him found the rope, the sheet, and nobody inside.",
   "model": "wraithel.glb",
   "art": "wraithel_art.png",
-  "tris": 119474,
-  "bones": 65,
+  "tris": 118844,
+  "bones": 99,
   "size": [
-    1.29,
-    1.36,
-    1.64
+    1.16,
+    1.23,
+    1.91
   ],
   "min": [
-    -0.69,
-    -0.59,
+    -0.55,
+    -0.61,
     0.07
   ],
   "max": [
     0.61,
-    0.77,
-    1.71
+    0.62,
+    1.98
   ],
   "clips": {
     "idle": {
