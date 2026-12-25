@@ -869,7 +869,7 @@ def shell(R=1., turns=(-70, 70), rise=(-50, 62), colour='#5fb8f4', rim='#eefaff'
             C.append((*mix(colour, rim, min(1, hem + .25 * k)), alpha * (.22 + .30 * k * e + .75 * hem) * float(1 - smoothstep(e, .92, 1.0))))
     n = seg + 1
     F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(rows) for j in range(seg)]
-    return Geo(np.array(V), F, np.array(C), mat='fx', sharp=180)
+    return Geo(np.array(V), F, np.array(C), mat='fx', sharp=180).move(0, 0, .36 * R)       # as high as the raised breast
 
 
 def rise(m, L=66, z=2.6, back=.6, cycles=2, splash=1.):

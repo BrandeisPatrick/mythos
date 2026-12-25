@@ -7,28 +7,28 @@
   "atk": 2300,
   "defense": 1500,
   "reach": 3.6,
-  "type": "Machine",
   "deck": "Racer",
+  "type": "Machine",
   "accent": "#c6e61e",
   "range": "melee",
   "model": "quartermane.glb",
   "art": "quartermane_art.png",
-  "tris": 35786,
-  "bones": 58,
+  "tris": 42602,
+  "bones": 56,
   "size": [
-    3.56,
-    5.13,
-    2.05
+    2.34,
+    4.57,
+    1.72
   ],
   "min": [
-    -1.78,
-    -2.25,
-    0.34
+    -1.17,
+    -2.35,
+    -0.0
   ],
   "max": [
-    1.78,
-    2.88,
-    2.39
+    1.17,
+    2.23,
+    1.72
   ],
   "clips": {
     "idle": {
@@ -36,12 +36,12 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.4,
+      "seconds": 2.467,
       "loop": false,
       "hit": 1.267
     },
     "defend": {
-      "seconds": 2.067,
+      "seconds": 2.133,
       "loop": false,
       "guard": [
         0.5,

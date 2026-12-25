@@ -12,7 +12,7 @@ m = Beast('hrafnor', 'Hrafnor, Messenger of the Black Fell', deck='Norse', attri
 m.aim = 27000
 SIDES = ((1, '.L'), (-1, '.R'))
 bb = m.bone
-K0, K1, K2, K3 = '#1a2631', '#33495a', '#668497', '#c6d6e0'                # raven: blue-black with ice on the edges
+K0, K1, K2, K3 = '#142436', '#25486a', '#4d83ab', '#bcdcf0'                # raven: blue-black with ice on the edges
 bb('root', (0, 0, 0), (0, 0, .3))
 bb('body', (0, .10, .92), (0, -.12, 1.12), 'root')
 bb('chest', (0, -.12, 1.10), (0, -.24, 1.34), 'body')
@@ -122,14 +122,14 @@ m.add(dens(brooch(.105).brush(sign(.105)).aim(p + nn * .085, unit(nn + A(0, 0, .
 
 
 # ================================================================ wings and tail: sheets, feathers painted and cut into the edge
-def sheet(top, L_, cut, bow, th=.016, nu=41, nv=9, tip=.30):
+def sheet(top, L_, cut, bow, th=.016, nu=41, nv=9, tip=.40):
     """A wing: top(k) -> (point on the arm, direction of the feather) for k 0..1; L_(k) length; feathers = `cut` of them. p0: (k * cut, side, way down in share), t.z in 0..1."""
     V, P0 = [], []
     ks, qs = np.linspace(0, 1, nu), np.linspace(0, 1, nv)
     for k in ks:
         p, d = top(k)
         f = (k * cut) % 1 if k < 1 else 1
-        edge = 1 - tip * (np.abs(f - .5) * 2) ** 2.2                       # round ends with notches between
+        edge = 1 - tip * (np.abs(f - .5) * 2) ** 1.25                       # round ends with notches between
         nrm = unit(np.cross(A(1, .1, .1), d)); nrm = nrm if nrm[1] * 0 + nrm[2] > 0 else -nrm
         for v in qs:
             V.append(p + d * L_(k) * edge * v + nrm * bow * sin(pi * v) + nrm * .012 * abs(f - .5) * v)
@@ -145,22 +145,27 @@ def sheet(top, L_, cut, bow, th=.016, nu=41, nv=9, tip=.30):
 
 
 def quills(cut, marks=True):
+    """Every feather is a sword: a fuller down the middle, two bevels, a bright edge that ends in a round point; the coverts are the guards."""
     def fn(t):
         c = np.floor(t.x); f = t.x - c - .5; v = t.z
         r = np.abs(np.sin(c * 12.9898) * 43758.5) % 1
-        t.paint(t.ramp(np.clip(v + (r - .5) * .1, 0, 1), [(0, K1), (.25, K2), (.60, K1), (1, K0)]))
-        e = smoothstep(np.abs(f), .36, .48) * smoothstep(v, .30, .40)
-        t.paint(K3, e * (f > 0) * .75)                                    # one edge lit, the other in shadow
-        t.shade(.7, e * (f < 0), NIGHT).raise_(-.006, e)
-        s = smoothstep(np.abs(f), .060, .030) * smoothstep(v, .22, .32)
-        t.paint(ICE1, s * .8).raise_(.005, s)
-        b = np.cos((v * 34 - np.abs(f) * 9) * 1.6)
-        t.light(.10, smoothstep(b, .3, .9) * smoothstep(v, .3, .4), ICE4)
-        for v0, sz in ((.30, 1.0), (.17, 2.0)):                           # two rows of coverts over the quills
-            g = (t.x * sz) % 1 - .5
-            in_ = smoothstep(v0 - .055 * (np.abs(g) * 2) ** 2 - v, -.004, .004)
-            t.shade(.55, smoothstep(v - v0 + .055 * (np.abs(g) * 2) ** 2, .035, .0) * (1 - in_), NIGHT)
-            t.paint(t.ramp(v / v0, [(0, K1), (.6, K2), (.86, K2), (1, K3)]), in_).raise_(.006, in_)
+        tp = .40 * (np.abs(f) * 2) ** 1.25
+        rim = (.5 - np.abs(f)) * .16                                      # metres from the edge of the blade
+        tip_ = (1 - tp - v) * .8 + .0
+        t.paint(t.ramp(np.clip(v, 0, 1), [(0, IR1), (.35, ICE0), (.8, ICE1), (1, ICE2)]))
+        t.light(.34, (f > 0) * smoothstep(v, .2, .5), ICE3).shade(.30, (f < 0) * smoothstep(v, .2, .5), NIGHT)      # two bevels
+        e = np.maximum(smoothstep(rim, .019, .010), smoothstep(tip_, .045, .025)) * smoothstep(v, .26, .34)
+        t.paint(PALE, e).raise_(-.005, e)
+        s = smoothstep(np.abs(f), .105, .075) * smoothstep(v, .24, .30) * smoothstep(v, .80, .72)
+        t.paint(IR0, s).raise_(-.006, s)                                  # the fuller
+        l = smoothstep(np.abs(f), .040, .022) * smoothstep(v, .30, .36) * smoothstep(v, .72, .62) * (c % 3 == 1)
+        t.paint(LIGHT, l).paint(LIGHT1, l ** 2 * .7)                       # light in every third blade
+        for v0, sz in ((.30, 1.0), (.17, 1.0)):
+            g = (t.x * sz + .5 * (v0 < .2)) % 1 - .5
+            b_ = v0 - .060 * (np.abs(g) * 2) ** 1.6
+            in_ = smoothstep(b_ - v, -.004, .004)
+            t.shade(.6, smoothstep(v - b_, .035, .0) * (1 - in_), NIGHT)
+            t.paint(t.ramp(v / v0, [(0, IR0), (.6, IR1), (1, IR2)]), in_).paint(PALE, in_ * smoothstep(b_ - v, .020, .012)).raise_(.007, in_)
         t.shade(.4, t.hollow * .6, NIGHT)
     return fn
 
@@ -187,7 +192,7 @@ def wing_(t):
     shine(t, mark(t, P_, 0, 0, -.02, .20, 0, .022), mark(t, P_, 0, 0, -.02, .20, 0, .05))
 
 
-m.add(wing.paint('#ffffff').brush(wing_), mirror=True)
+m.add(wing.paint('#ffffff').use('bone').tile('brushed', plain=True).brush(wing_), mirror=True)
 arm = tr([SH + A(-.12, .04, -.02), SH, (SH + EL) / 2, EL, (EL + WR) / 2, WR, (WR + TP) / 2, TP], [(.10, .12), (.090, .095), (.066, .070), (.060, .062), (.050, .048), (.046, .044), (.032, .028), (.010, .010)], 14)
 
 
@@ -200,8 +205,8 @@ def arm_(t):
 m.add(dens(arm.paint('#ffffff').use('hair').brush(arm_), .7), bones=['chest', 'wa.L', 'wb.L', 'wc.L'], power=6, mirror=True)
 TC = 7
 ttop = lambda k: (A((k - .5) * .16, .40, .815 - .05 * abs(k - .5)), unit(A((k - .5) * 1.05, 1, -.52)))
-tail = sheet(ttop, lambda k: .92 - .75 * abs(k - .5), TC, .03, nu=TC * 5 + 1, nv=9, tip=.22).solidify(.014)
-m.add(tail.paint('#ffffff').brush(quills(TC)), bones=['tail1', 'tail2'], power=4)
+tail = sheet(ttop, lambda k: .92 - .75 * abs(k - .5), TC, .03, nu=TC * 5 + 1, nv=9, tip=.34).solidify(.014)
+m.add(tail.paint('#ffffff').use('bone').tile('brushed', plain=True).brush(quills(TC)), bones=['tail1', 'tail2'], power=4)
 
 # ================================================================ stance: how a wing folds
 X = effects(m, hit=(0, -3.1, .75), ward=(0, -1.45, 1.15), R=1.0, big=.85, ice=6, flakes=6)

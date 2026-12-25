@@ -45,7 +45,7 @@ def shoe(t):
 
 
 m.put(h, art=livery(win=(-1.90, 1.90, .130, .036, .078), frames=(-1.46, -.56, .56, 1.46), extra=shoe))
-m.eye((0, -1.20, 1.22), .30, pitch=22, lid=21, low=23, mood=8, hood=.52)
+m.eye((0, -1.20, 1.22), .30, pitch=22, lid=13, low=17, mood=10, hood=.52)
 for q in (1, -1):
     m.engine((q * RX, LEG - .10, 1.37), .185, .56)
 

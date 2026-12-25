@@ -497,6 +497,7 @@ class Clock(Monster):
         s.bone(name + '2.L', knee, ankle, name + '1.L')
         s.bone(name + '3.L', ankle, ankle + np.asarray(toe, float), name + '2.L')
         pts = [hip, hip * .45 + knee * .55, knee, knee * .5 + ankle * .5, ankle]
+        r = [(q, q) if np.isscalar(q) else q for q in r]
         g = tube(pts, r, sides, res).use('bone').surface('smooth').brush(paint or (lambda t: walnut(t)))
         s.add(g, bones=[name + '1.L', name + '2.L'], power=power, mirror=True)
         if pin:

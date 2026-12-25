@@ -14,21 +14,21 @@
   "lore": "He flies out every morning to see what the world has done, and is back by breakfast with all of it. What he does not say is worth more than what he does. He has never been asked twice.",
   "model": "hrafnor.glb",
   "art": "hrafnor_art.png",
-  "tris": 26992,
+  "tris": 26986,
   "bones": 40,
   "size": [
-    3.31,
-    2.19,
+    3.27,
+    2.16,
     1.77
   ],
   "min": [
-    -1.65,
+    -1.64,
     -0.98,
     -0.0
   ],
   "max": [
-    1.65,
-    1.21,
+    1.64,
+    1.17,
     1.76
   ],
   "clips": {
