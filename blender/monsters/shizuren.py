@@ -36,7 +36,7 @@ def outer(t):
     top_, low = z.max(), .02
     q = (top_ - z) / (top_ - low)
     out = 1 - inner(t, (0, m.P['hips'][1]))
-    u = a * .62
+    u = a * .85
     wash(t, q, [(0, N1), (.35, N2), (.65, N1), (1, N0)], INK, .5)
     lvl = low + .30 * (top_ - low) + .10 * np.cos(a * 2)
     surf(t, u, z, lvl, .16, .74, 5, INK, P1, P2, out, lines=5, step=.060, relief=.010)
@@ -114,10 +114,10 @@ def hairp(t):
 m.brushes = {ROBE: robe, SKO: outer, SKI: inner_robe, OBI: obi, MASK: face}
 m.shell(lambda c: lo(c.headless, 138.5 - c.z + .30 * c.ax, hi(c.z - 92, -9 + 0 * c.z), (.80 - c.up) * 29 + 99 * (c.arm < 0), hi(c.trunk, c.arm) + 2), .055, ROBE, None, relax=14, sink=.05)
 m.belt(105.0, .80, .15, OBI, None, thick=.06, mat='cloth')
-m.skirt(101, 4.08, .34, pleats=8, deep=.030, off=.05, col=SKI, trim=None, inside=P0, line=False, nb=10, prefix='si', seg=80)
+m.skirt(101, 4.08, .34, pleats=8, deep=.030, off=.05, col=SKI, trim=None, inside=P0, line=False, nb=10, prefix='si', seg=60)
 long_ = lambda a: .985 + .10 * smoothstep(abs(a), 1.6, 2.9)
-m.skirt(103, 4.16, .84, hem=long_, gap=2 * GAP, pleats=9, deep=.050, off=.13, col=SKO, trim=None, inside=V1, line=False, nb=10, prefix='so', seg=96)
-m.sleeve(sleeve, drop=1.95, wide=.29)
+m.skirt(103, 4.16, 1.45, hem=long_, gap=2 * GAP, pleats=9, deep=.050, off=.13, col=SKO, trim=None, inside=V1, line=False, nb=10, prefix='so', seg=84)
+m.sleeve(sleeve, drop=2.25, wide=.36)
 kb = m.torso(np.array([pi]), 106.0, np.array([.34 * U]))[0]                  # the knot of the sash, a pillow of brocade
 knot = block((.92 * U, .30 * U, .74 * U), bevel=.09 * U, seg=3).use('cloth')
 knot.sharp = 180
@@ -136,7 +136,7 @@ F = m.mask((P1, P2), '#ffc04e', None, slant=.30, holes=.72, lower=139.6, upper=1
 F._wear[-1]['col'] = MASK
 
 # ---- the hair: one sheet from the parting over the skull and down
-na, nr = 104, 26
+na, nr = 78, 19
 a = np.linspace(-pi, pi, na, endpoint=False)
 aa = np.abs(a)
 e_end = np.where(aa < 1.0, .62 - .10 * aa, 0) * (1 - smoothstep(aa, .98, 1.10)) + 0
@@ -183,6 +183,11 @@ tt = np.linspace(-1.15, 1.15, 17)                                           # a 
 cb = np.vstack([np.stack([.34 * sin(tt), .34 * cos(tt) - .16], 1), np.stack([.30 * sin(tt[::-1]) * .92, .22 * cos(tt[::-1]) - .13], 1)]) * U
 comb = extrude(cb, .035 * U, .010 * U).rot(-18, 0, 0).move(*(HC + A(0, -.20, .44) * U)).use('metal')
 m.add(comb.brush(lambda t: gold(t, 1 + 0 * t.x, relief=0)), 'head')
+
+bow_ = [ball((.30 * U, .10 * U, .17 * U), 18, 10).rot(0, q * 16, 0).move(*(HC + A(q * .27, .46, .30) * U)) for q in (1, -1)] + [ball((.10 * U, .12 * U, .10 * U), 12, 8).move(*(HC + A(0, .47, .27) * U))]
+bow_ = bow_[0] + bow_[1] + bow_[2]                                           # a red bow at the back of the head, for the table to see
+bow_.p0 = bow_.v.copy()
+m.add(bow_.use('cloth').brush(lambda t: (wash(t, t.wz, [(HC[2] + .1 * U, V0), (HC[2] + .4 * U, V1)], V0), t.paint(P2, t.band(np.abs(t.wx), .46 * U, .05 * U)))), 'head')
 
 # ---------------------------------------------------------------- the blade: black, with an edge of light
 gr = m.grip[-1][0]; side = np.cross(ax, pn)
@@ -232,7 +237,7 @@ def pose(p, at, along, palm, left=None, lpole=BL, pole=BR):
 def ready(b=0.0):
     p = m.stand(1, -14, 1.0, 14, .5)
     p['chest'] = (p['chest'][0] - 2 - 1.2 * b, *p['chest'][1:]); p['head'] = (4 - b, *p['head'][1:])
-    return pose(p, A(-.56, -.30, 1.13 + .010 * b), (-.42, -.62, -.66), (.7, -.5, .1), A(.24, -.52, 1.24 + .012 * b), (1, .2, -.8))
+    return pose(p, A(-.80, -.26, 1.22 + .010 * b), (-.42, -.62, -.66), (.7, -.5, .1), A(.72, -.40, 1.28 + .012 * b), (1, .2, -.8))
 
 
 m.stance(ready())
@@ -275,4 +280,4 @@ m.play('summon', 66, {0: kneel(), 14: kneel(1.1), 28: pose(m.stand(1, -8, .9, 8,
                        46: pose(m.fight(1, .20, .9, 18, 2), A(-.76, -.34, 1.22), (-.70, -.55, -.35), (.3, -.3, -1), A(.42, -.45, 1.34))}, K, m.hang)
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=4, zoom=1.08), ao_tint='#2a2850', soft=1)
+    m.finish(card=dict(clip='idle', frame=0, yaw=22, pitch=4, zoom=1.0), ao_tint='#2a2850', soft=1)
