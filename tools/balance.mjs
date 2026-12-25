@@ -1,5 +1,5 @@
 // Every deck plays every other with the rival's own thinking on both sides, to see whether the ways of playing are fair. Uses all cores.
-//   node tools/balance.mjs [n=60] [seed=1] [only=Dragon,Fish] [now] [try=file.json]
+//   node tools/balance.mjs [n=60] [seed=1] [only=Dragon,Fish] [pairs=Dragon-Fish,Myth-Pixel] [now] [try=file.json]
 // Each pair plays n duels with either side starting. Monsters that wait for their deck (game/cast.js) play already; now: only those that are in the game.
 // try: { values: { slug: [level, atk, defence] }, effects: { slug: 'come draw 1' }, mix: { Deck: [..] }, spells: { Deck: { draw: 2 } }, n: { Deck: 300 }, sign: { Deck: 500 } } to look at changes before they are written down.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -11,7 +11,7 @@ for (const [k, m] of Object.entries(T.mix ?? {})) STYLES[k].mix = m; for (const 
 for (const [k, n] of Object.entries(T.n ?? {})) STYLES[k].n = n; for (const [k, n] of Object.entries(T.sign ?? {})) STYLES[k].sign.n = n;
 const cards = (arg.includes('now') ? all : soon).map(({ slug, deck, role, level, atk, defense, extra, needs }) => { const v = T.values?.[slug] ?? [level, atk, defense]; return { slug, deck, role, level: v[0], atk: v[1], defense: v[2], ...(extra ? { extra } : {}), ...(needs ? { needs } : {}) }; });
 const names = Object.keys(STYLES).filter((n) => cards.filter((c) => c.deck === n).length > 4 && n !== 'Arcade'), only = opt('only', names.join()).split(','), decks = Object.fromEntries(names.map((n) => [n, buildDeck(cards.filter((c) => c.deck === n), n)]));
-const pairs = names.flatMap((a, i) => names.map((b, j) => [a, b, i, j])).filter(([a, b]) => a !== b && (only.includes(a) || only.includes(b)));
+const few = opt('pairs')?.split(',').map((x) => x.split('-')), pairs = names.flatMap((a, i) => names.map((b, j) => [a, b, i, j])).filter(([a, b]) => a !== b && (few ? few.some((x) => x.includes(a) && x.includes(b)) : only.includes(a) || only.includes(b)));
 
 function play([a, b, i, j]) {
   const r = { a, b, won: 0, turns: [], why: {}, back: 0, fused: [0, 0] };
@@ -30,6 +30,7 @@ if (!isMainThread) { parentPort.on('message', (p) => (p ? parentPort.postMessage
   const win = {}, len = {}, fused = {}, why = {}, turns = []; let first = 0, back = 0; for (const n of names) { win[n] = {}; len[n] = []; fused[n] = 0; }
   for (const r of got) { win[r.a][r.b] = (win[r.a][r.b] ?? 0) + r.won; win[r.b][r.a] = (win[r.b][r.a] ?? 0) + N - r.won; for (const n of [r.a, r.b]) len[n].push(...r.turns); fused[r.a] += r.fused[0]; fused[r.b] += r.fused[1]; turns.push(...r.turns); first += r.won; back += r.back; for (const [y, n] of Object.entries(r.why)) why[y] = (why[y] ?? 0) + n; }
   const pc = (n, m) => (100 * win[n][m]) / (2 * N), mean = (l) => l.reduce((x, y) => x + y, 0) / l.length, sum = turns.length, rate = Object.fromEntries(names.map((n) => [n, mean(names.filter((m) => win[n][m] !== undefined).map((m) => pc(n, m)))]));
+  if (few) { for (const [a, b] of few) console.log(`${a} against ${b}: ${pc(a, b).toFixed(1)}%`); process.exit(); }
   console.log('win % of row against column'.padEnd(38), names.map((n) => n.slice(0, 5).padStart(6)).join(''));
   for (const n of names) console.log(`${n.padEnd(9)} ${rate[n].toFixed(1).padStart(5)}%  ${mean(len[n]).toFixed(1).padStart(5)} turns  ${(fused[n] / len[n].length).toFixed(1)} made `, names.map((m) => (win[n][m] === undefined ? '·' : `${Math.round(pc(n, m))}`).padStart(6)).join(''));
   turns.sort((x, y) => x - y); const l = names.filter((n) => rate[n] < 45 || rate[n] > 55), far = names.flatMap((n, i) => names.slice(i + 1).filter((m) => win[n][m] !== undefined && Math.abs(pc(n, m) - 50) > 20).map((m) => (pc(n, m) > 50 ? [n, m, pc(n, m)] : [m, n, pc(m, n)]))).sort((x, y) => y[2] - x[2]);
