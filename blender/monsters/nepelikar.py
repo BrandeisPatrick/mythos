@@ -174,4 +174,4 @@ ring_up(K, RING, 0, 10, 42, 1.2, 40)
 bud = {'*root': .46, 'root': (0, 0, -90), '@hips': (0, 0, -.34), 'hips': (0, 0, 0), 'chest': (12, 0, 0), 'neck1': (26, 0, 0), 'neck2': (26, 0, 0), 'neck3': (16, 0, 0), 'head': (10, 0, 0), 'jaw': (0, 0, 0)} | wing(18, -84, -14)
 A.play('summon', 64, {0: bud, 8: bud | {'*root': .52}, 25: bud | {'*root': 1.03, 'root': (0, 0, 4), '@hips': (0, 0, -.22)}, 37: lift | {'*root': 1., 'root': (0, 0, 0)}, 48: lift | {'*root': 1., 'root': (0, 0, 0), 'jaw': (22, 0, 0)} | wing(26, 2, 6), 64: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=40, pitch=-6, zoom=1.4, fov=40), ao_tint='#0c2a24', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=48, yaw=40, pitch=-6, zoom=1.22, fov=40), ao_tint='#0c2a24', ao=.5)

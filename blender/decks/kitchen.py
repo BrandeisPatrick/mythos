@@ -963,3 +963,27 @@ def needles(at, rows, sg=-1, lean=.25, r=.019):
             gs.append(tube([b - (0, 0, sg * h * .25), b + (0, h * lean * .2, sg * h * .5), b + (-s * h * .06, h * lean, sg * h)], [r * (1 + h * 2), r * (.8 + h), 0], 8, 3, sharp=180))
     z = float(np.asarray(at)[2])
     return satin(join(gs), lambda t: t.paint(t.ramp((t.wz - z) * sg / .12, [(-.1, '#b87a42'), (.5, '#f0d8a8'), (1, '#fff6e0')])))
+
+
+def cutout(g, cutter, voxel=.03, tris=8000, smooth=3):
+    """g without cutter (any closed part), as one even skin; its own coordinates are where it lies now."""
+    a, b = (bpy.data.objects.new(n, _to_mesh(q)) for n, q in (('a', g), ('b', cutter)))
+    for o in (a, b):
+        bpy.context.collection.objects.link(o)
+    md = a.modifiers.new('cut', 'BOOLEAN')
+    md.operation, md.solver, md.object = 'DIFFERENCE', 'EXACT', b
+    me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    out = Geo([tuple(v.co) for v in me.vertices], [tuple(p.vertices) for p in me.polygons], sharp=180)
+    for o in (a, b):
+        bpy.data.objects.remove(o)
+    return fuse([out], voxel, smooth, tris)
+
+
+def oak(t, axis=1):
+    """Old dark wood: long grain, burnt ends."""
+    u = (t.x, t.y, t.z)[axis]
+    g = t.noise(.07, 3, 2, stretch=tuple(9 if i == axis else 1 for i in range(3)))
+    t.paint(t.ramp(t.n[:, 2] * .35 + g * .45, [(-.7, '#1c0c08'), (0, '#45220f'), (.45, '#6e3a1a'), (.9, '#8a5226')]))
+    l = np.abs(g) * .1
+    t.shade(.45, t.soft(.010 - l, .006), '#120605').raise_(-.004, t.soft(.010 - l, .008))
+    t.shade(.4, t.hollow, '#120605')

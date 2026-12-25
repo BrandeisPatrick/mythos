@@ -46,7 +46,7 @@ def cactus(n, R, L, ends=1., face=None, sgn=None):
 # ---- the column
 P = [(0, 0, .30), (0, 0, .46), (0, 0, .72), (0, 0, 1.00), (0, 0, 1.26), (0, 0, 1.46), (0, 0, 1.58), (0, 0, 1.635)]
 col = tube(P, [.20, .275, .315, .325, .315, .265, .15, .03], res=5, section=ribbed(N), sharp=180, up=(0, 1, 0))
-EX, EZ, EW, EH = .122, 1.262, .180, .060
+EX, EZ, EW, EH = .122, 1.262, .190, .066
 
 
 def calm(v):
@@ -68,7 +68,10 @@ def face(t):
     calm = t.shape([(-.24, 1.40), (0, 1.36), (.24, 1.40), (.23, 1.24), (.10, 1.15), (0, 1.17), (-.10, 1.15), (-.23, 1.24)], soft=.02)
     t.paint(t.ramp(t.wz, [(1.1, G1), (1.4, G2)]), calm * .8)
     eyeseat(t, EX, EZ, EW, EH, 16)
-    sign(t, a, 1.13 - t.wz, .30, (t.wz > .8) * 1., PALE)
+    MO = [(-.205, 1.165), (-.15, 1.125), (-.10, 1.158), (-.05, 1.110), (0, 1.150), (.05, 1.110), (.10, 1.158), (.15, 1.125), (.205, 1.165), (.155, 1.075), (.105, 1.100), (.055, 1.050), (0, 1.085), (-.055, 1.050), (-.105, 1.100), (-.155, 1.075)]
+    fr_ = smoothstep(-t.wy, .1, .16)
+    t.paint(IVO2, t.shape(MO, soft=.004, grow=.010) * fr_).paint('#1c0208', t.shape(MO, soft=.004) * fr_).raise_(-.020, t.shape(MO, soft=.008) * fr_)      # a mouth like a crack, with teeth on both sides
+    sign(t, a, 1.02 - t.wz, .30, (t.wz > .8) * 1., PALE)
     t.paint('#6e4a2c', smoothstep(-t.wz, -.42, -.30) * .7)
 
 
@@ -107,14 +110,14 @@ for i, (w, z) in enumerate(((-90, 1.30), (-150, 1.42), (-35, 1.46), (-90, 1.58))
     d = A_(math.sin(math.radians(w)), -math.cos(math.radians(w)), 0)
     o = A_(-.70, -.02, z) + d * .17
     m.add(blade([o - d * .06, o + d * .10 + UP * .03, o + d * .22 + UP * .12, o + d * .26 + UP * .26], .050, .044, up=(0, 0, 1), art=RIND, prof=(.9, 1., .7, 0), res=4, sides=8), 'hand.R')
-gem(m, (0, -.335, 1.045), (0, -1, 0), .070, 'chest')
+gem(m, (0, -.335, .93), (0, -1, 0), .070, 'chest')
 for w in (40, 90, 140):
     d = A_(math.sin(math.radians(w)), -math.cos(math.radians(w)), 0)
     o = A_(.68, -.02, 1.24) + d * .11
     m.add(blade([o - d * .05, o + d * .07 + UP * .05, o + d * .10 + UP * .20], .040, .036, up=(0, 0, 1), art=RIND, prof=(.9, .9, 0), res=4, sides=8), 'hand.L')
 
 # ---- flowers: funnel of waxy white petals, a dome of yellow stamens; one fruit
-WH = petalart(.16, .11, ('#9fc45a', '#fff4e0', '#ffffff'), streak='#f2c9b4', lines=5, amount=.35, base=.2)
+WH = petalart(.16, .11, ('#4a0618', '#b8183c', '#ff6a4a'), streak='#5a0a1c', lines=5, amount=.35, base=.2)
 
 
 def bloom_at(p, d, S, name, bone, n=9, shut=62):
@@ -122,7 +125,7 @@ def bloom_at(p, d, S, name, bone, n=9, shut=62):
     g = tube([A_(*p) - d * .05 * S, A_(*p) + d * .03 * S, A_(*p) + d * .085 * S], [.035 * S, .045 * S,   .062 * S], 12, 3, cap='flat').paint('#ffffff')
     m.add(g.brush(lambda t: t.paint(t.ramp(t.z, [(0, G1), (.12 * S, G3)]))), bone)
     c = A_(*p) + d * .085 * S
-    bloom(m, A, c, d, n, 40, .19 * S, .115 * S, WH, name, bone, 'petal', cup=4, bend=-34, r0=.045 * S, shut=shut, lag=14, dn=7, dk=5, up=(0, -1, 0))
+    bloom(m, A, c, d, n, 40, .21 * S, .085 * S, WH, name, bone, 'petal', cup=4, bend=-34, r0=.045 * S, shut=shut, lag=14, dn=7, dk=5, up=(0, -1, 0))
 
     def heartart(t):
         s, k = t.spots(.020 * S, .008 * S, 2, on=None)
@@ -130,8 +133,7 @@ def bloom_at(p, d, S, name, bone, n=9, shut=62):
     m.add(ball((.056 * S, .056 * S, .045 * S), 14, 8).aim(c + d * .012, d).paint('#ffffff').use('cloth').surface('smooth').brush(heartart), bone)
 
 
-bloom_at((.20, .10, 1.50), (.75, .30, .8), 1.25, 'fa', 'head', 10)
-bloom_at((.68, -.02, 1.36), (.2, -.2, 1), 1.1, 'fc', 'hand.L', 8)
+bloom_at((.68, -.02, 1.36), (.2, -.2, 1), 1.35, 'fc', 'hand.L', 8)
 fr = tube([(0, 0, 0), (0, 0, .05), (0, 0, .13), (0, 0, .19)], [.035, .062, .062, .025], 14, 4)
 def fruit(t):
     t.paint(t.ramp(t.z, [(0, '#5a1220'), (.08, '#d6263a'), (.19, '#ff7a5a')])).light(.6, np.exp(-((t.x + .025) ** 2 + (t.z - .13) ** 2) / .0006), '#ffffff')
