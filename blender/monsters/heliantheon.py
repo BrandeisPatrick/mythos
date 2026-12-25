@@ -1,871 +1,290 @@
-"""Heliantheon, Gate of the Sun: Heliandros and Gorrath in one body. A temple guardian of honey marble and gold with the horns of the bull on his
-shoulders and the crown of rays on a calm mask. Behind him stands a tall slim gate, two worked pillars, an arch and doors of golden bars with the sun
-in them; his mace is its key. The broken ring of light lies in two halves on the doors and in two halves behind his head.
-"""
+"""Heliantheon, Gate of the Sun: the chariot of the sun as one living creature. Four marble horses break out of one great wheel of gold whose spokes are fluted columns; it rises, as on the
+corner of an old gable, out of a sea of stone, and the gate through which it comes is the wheel itself."""
 import os
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from human import *
-from forge import _stitch
-from mathutils import noise
-
-m = Human('heliantheon', 'Heliantheon, Gate of the Sun', H=3.42, build=dict(BUILD['big'], mix=1.12, wide=1.30, heads=8.3, arm=1.14, legs=1.02), deck='Myth', role='fusion', attribute='LIGHT', type='Warrior', level=8,
-          atk=2600, defense=3200, accent='#ffd977', range='melee', reach=4.4,
-          lore='The maze had one way in and the dawn had one way out, and the day they met he was standing in it. '
-               'He has opened the gate for the sun every morning since, and closed it behind whoever came to stop him.')
-m.budget = 120000
-THIN = .36
-U = m.U
-A0, A1, A2, A3 = '#8e5f18', '#dca632', '#f8cc58', '#fff0b8'               # gold
-M0, M1, M2, M3 = '#a87f42', '#dcb877', '#f3dcae', '#fff8e6'               # honey marble
-B0, B1 = '#43260f', '#7a4d1e'                                             # bronze
-EDGE = '#ffdd80'
-SUIT = '#4a2f1a'
-R0, R1 = '#5e1114', '#a3271f'                                            # deep red
-GL, GL1, GL2 = '#ffd977', '#ffab32', '#fff6d0'                            # the light of the gate
-gs = lambda q, s: np.exp(-(q / s) ** 2)
-_cord0 = cord
-
-
-def cord(P, N, r=.01, flat=1.0, closed=False, W=None, col='#f2c14e', sides=6, mat='metal'):
-    g = _cord0(P, N, r, flat, closed, W, col, 5 if sides < 10 else 6, mat)
-    g.sharp = 181                                                          # the mark of line work: it is never thinned, so it stays smooth
-    return g
-
-
-gold = lambda t: ramp([(0, A0), (.35, A1), (.75, A2), (1, A3)], np.clip(t, 0, 1))
-RAY = (np.array([0, .08, .35, .70, .90, .975, 1.0]), np.array([.70, .95, .82, .52, .29, .17, .06]))
-
-
-def vein(P, k=1.0):
-    """Soft veins of a stone at points P (metres): 0..1."""
-    out = np.empty(len(P))
-    for i, p in enumerate(P):
-        v = Vector(p) * 1.15 * k
-        w = noise.noise(v * .8 + Vector((3.1, 0, 7)))
-        out[i] = noise.noise(v + Vector((w, w * 1.7, -w)) * 1.4)
-    return gs(out, .045)
-
-
-def marble(t):
-    """Colour function for a shell: honey marble, lighter upwards by t(c), with golden veins."""
-    def f(c):
-        P = np.stack([c.x, c.y, c.z], 1) / 48
-        col = ramp([(0, M0), (.35, M1), (.75, M2), (1, M3)], np.clip(t(c), 0, 1))
-        w = vein(P)[:, None] * .55
-        return col * (1 - w) + np.array(rgb('#c08a3a')) * w
-    return f
-
-
-def stone_(g, k=1.0):
-    """Marble for a free part whose colour is already painted."""
-    w = vein(g.v * 1.0, k)[:, None] * .5
-    g.col[:, :3] = g.col[:, :3] * (1 - w) + np.array(rgb('#c08a3a')) * w
-    return g.use('bone')
-
-
-m.hands(left=75, right=232)
-for q_ in (1, -1):
-    _g, _a, _p = m.grip[q_]
-    m.grip[q_] = (_g - q_ * np.cross(_a, _p) * .155 * U - _p * .205 * U, _a, _p)
-m.suit(SUIT)
-
-# ---------------------------------------------------------------- the mask: calm, closed, light behind the lids
-FS = .400 * U
-FO, FN = m.HC + A(0, -.135, .0) * U, A(0, -1, 0)
-
-
-def face_d(x, y):
-    ax = np.abs(x)
-    d = .92 * np.sqrt(np.maximum(1 - (x / 1.06) ** 2 - ((y + .02) / 1.52) ** 2, .003)) ** .80
-    nose = gs(ax, .12 + .07 * smoothstep(y, .05, -.28)) * (.13 + .22 * smoothstep(y, .42, -.27)) * smoothstep(y, -.44, -.32) * smoothstep(y, .80, .45)
-    sock = -.12 * gs(ax - .42, .26) * gs(y - .20, .15) + .045 * gs(ax - .43, .20) * gs(y - .17, .085)
-    brow = .10 * gs(y - (.44 - .10 * (ax - .42) ** 2), .085) * smoothstep(ax, .98, .78)
-    lips = .050 * gs(ax, .27) * (gs(y + .635, .058) + 1.05 * gs(y + .755, .062))
-    chin = .15 * gs(ax, .34) * gs(y + 1.12, .20)
-    cheek = .06 * gs(ax - .62, .20) * gs(y + .12, .20)
-    return d + nose + sock + brow + lips + chin + cheek
-
-
-def seat(g, o, n, up, s=1.0):
-    n = unit(n); up = unit(np.asarray(up, float) - n * np.dot(n, up)); x = np.cross(up, n)
-    g.v = g.v * s @ np.array([x, up, n]) + np.asarray(o, float)
-    return g
-
-
-n, k = 47, 61
-s_ = np.linspace(-1, 1, n); s_ = s_ * (.72 + .28 * s_ ** 2)
-S, T = np.meshgrid(s_, np.linspace(-1, 1, k))
-x, y = S * np.sqrt(1 - T ** 2 / 2), T * np.sqrt(1 - S ** 2 / 2) * 1.40
-x = x * (1 - .13 * smoothstep(-y, .25, 1.4))
-d = face_d(x, y)
-i = np.arange(n * k).reshape(k, n)
-F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-FP = np.stack([x, y, d], -1).reshape(-1, 3)
-g = Geo(FP.copy(), F, mat='metal', sharp=180)
-c = np.clip(.55 + .22 * y / 1.4 + 1.0 * (d - .92 * np.sqrt(np.maximum(1 - (x / 1.06) ** 2 - ((y + .02) / 1.52) ** 2, .003)) ** .80 - .03), 0, 1)
-g.col[:, :3] = gold(c.ravel())
-g.tint(A0, (np.exp(-((y + .695) / .022) ** 2) * smoothstep(np.abs(x), .34, .24)).ravel() * .85)
-m.add(seat(g, FO, FN, UP, FS), 'head')
-rim_ = np.concatenate([i[0], i[1:, -1], i[-1, -2::-1], i[-2:0:-1, 0]])[::2]
-m.add(seat(cord(FP[rim_], FP[rim_] * [1, 1, 0] + [0, 0, .3], .060, 1, True, None, A3, 8), FO, FN, UP, FS), 'head')
-fp = lambda a, b, h=0.0: FO + (A(1, 0, 0) * a + UP * b + FN * (float(face_d(np.array(float(a)), np.array(float(b)))) + h)) * FS
-
-
-def fline(pts, r, col, lift=.01, mat='metal'):
-    q = spline(np.array([(a, b, 0) for a, b in pts], float), 6)
-    P = np.array([fp(a, b, lift) for a, b, _ in q]); w_ = np.linspace(0, 1, len(P))
-    m.add(cord(P, P - (FO + A(0, .2 * U, 0)), r * FS * np.minimum(1, .2 + 4 * np.minimum(w_, 1 - w_)), .8, False, None, col, 8, mat), 'head')
-
-
-for q, nm in ((1, '.L'), (-1, '.R')):
-    ex, ey = .43, .165
-    c = fp(q * ex, ey)
-    m.bone('eye' + nm, c, c + A(0, 0, .12 * U), 'head')
-    t = np.linspace(0, 2 * pi, 28, endpoint=False)
-    ox = cos(t) * .235; oy = np.where(sin(t) > 0, .42, .72) * sin(t) * .100 + .07 * ox
-    P0 = np.array([fp(q * (ex + a), ey + b) for a, b in zip(ox, oy)]); c0 = P0.mean(0)
-    for kk, cc, l in ((1.0, B0, .012), (.82, GL, .042), (.44, '#ffffff', .066)):
-        P = np.vstack([c0 + (P0 - c0) * kk, c0 + FN * .03 * FS]) + FN * l * FS
-        m.add(Geo(P, [(a, (a + 1) % 28, 28)[::q] for a in range(28)], sharp=180).paint(cc).use('bone' if kk == 1 else 'glow:' + (GL if kk > .5 else '#ffffff')), 'eye' + nm)
-    fline([(q * .11, .33), (q * .32, .47), (q * .56, .50), (q * .84, .40), (q * .98, .28)], .036, A3, .02)
-    fline([(q * .66, -.02), (q * .74, -.36), (q * .62, -.74), (q * .36, -1.06)], .024, A0, .010)
-for b in ('mouth', 'shout'):
-    m.bone(b, fp(0, -.7), fp(0, -.7) + A(0, 0, .08 * U), 'head')
-fline([(0, .92), (0, .66), (0, .46)], .040, A3, .02)
-
-# ---- helmet: a smooth dome, a neck guard, a broad circlet and the crown of rays
-hd = lathe([(.02 * U, .60 * U), (.22 * U, .565 * U), (.38 * U, .43 * U), (.465 * U, .20 * U), (.48 * U, -.05 * U), (.465 * U, -.28 * U), (.52 * U, -.46 * U), (.58 * U, -.54 * U), (.54 * U, -.555 * U), (.42 * U, -.40 * U)], 44, 3, 180)
-hd.v[:, 1] *= 1.06
-hd.f = [f for f in hd.f if not (np.mean([hd.v[a][1] for a in f]) < -.12 * U and np.mean([hd.v[a][2] for a in f]) < .40 * U and abs(np.mean([hd.v[a][0] for a in f])) < .36 * U)]
-hd.grad(A0, A2, 'z', -.5 * U, .5 * U)
-m.add(hd.move(*(m.HC + A(0, .03, 0) * U)).use('metal'), 'head')
-m.add(ball((.40 * U, .42 * U, .50 * U), 24, 14).move(*(m.HC + A(0, .08, -.02) * U)).paint(B0).use('bone'), 'head')
-CB = lambda a, h=0.0, o=0.0: m.HC + A((.485 + o) * sin(a), -.525 * cos(a) - o * cos(a) + .03, .235 + .105 * cos(a) + h) * U      # the line of the circlet: higher over the brow
-a_ = np.linspace(-pi, pi, 72, endpoint=False)
-P = np.array([CB(a, 0, .025) for a in a_])
-m.add(cord(P, P - m.HC, .075 * U, .38, True, None, A2, 10), 'head')
-for h in (.078, -.078):
-    P = np.array([CB(a, h, .030) for a in a_]); m.add(cord(P, P - m.HC, .015 * U, 1, True, None, A3, 6), 'head')
-for i in range(7):                                                         # seven rays, tallest over the brow
-    a = math.radians(-117 + 39 * i)
-    big = i % 2 == 1
-    L = (1.04 if big else .74) * (1 - .34 * (abs(a) / 2.41) ** 1.5) * U
-    o = CB(a, .04, .02)
-    r_ = A(sin(a), -cos(a), 0)
-    d = unit(UP * 1.0 + r_ * (.30 + .30 * abs(sin(a))))
-    g = petal(o, d, r_, L, (.36 if big else .30) * U, -6, RAY, .085 * U, 0, 12, 0, .035 * U)
-    m.add(tone(g, [(0, A2), (.5, '#ffdf86'), (1, '#fff6d2')], None, EDGE, .13).use('metal'), 'head')
-p = CB(0, .0, .075)
-m.jewel((p, FRONT, None), .070, '#c4231c', A3, 0, 1.25, 'head')
-
-# ---- the broken ring of light behind the head: two halves in golden channels
-HO, HN_ = m.HC + A(0, .62, .18) * U, unit(A(0, -1, .16))
-HU = unit(UP - HN_ * HN_[2]); HX = np.cross(HU, HN_)
-HR = 1.40 * U
-
-
-def arc_(R, a0, a1, n=40):
-    a = np.radians(np.linspace(a0, a1, n))
-    return np.column_stack([R * sin(a), R * cos(a), 0 * a])                 # 0 = top, clockwise towards +x
-
-
-def half_ring(q, R, w, a0=9, a1=171, seg=44, notch=True):
-    """One half of the broken ring in the plane x right, y up, z front: light in a golden channel, stepped ends."""
-    P = arc_(R, a0, a1, seg) * [q, 1, 1]
-    N = np.tile(A(0, 0, 1), (seg, 1))
-    k_ = np.linspace(0, 1, seg); e = np.minimum(1, .55 + 12 * np.minimum(k_, 1 - k_))
-    out = []
-    g = cord(P, N, w * .62 * e, .62, False, None, GL2, 10); g.col[:, :3] = ramp([(0, GL2), (1, GL)], np.abs(np.concatenate([np.repeat(k_, (len(g.v) - 2) // seg), [0, 1]]) - .5) * 2)
-    out.append(g.use('glow:' + GL))
-    for s in (1.0, -1.0):
-        Q = arc_(R + s * w * .78, a0, a1, seg) * [q, 1, 1]
-        out.append(cord(Q, N, w * .30, 1.25, False, None, A2, 8))
-    for a in (a0, a1):                                                     # round caps like lion-less finials
-        c = arc_(R, a, a, 1)[0] * [q, 1, 1]
-        out.append(ball((w * 1.12, w * 1.12, w * .62), 16, 10).move(*c).paint(A1).use('metal'))
-        out.append(ball((w * .42, w * .42, w * .40), 12, 8).move(*c).move(0, 0, w * .42).paint(GL2).use('glow:' + GL))
-    return out
-
-
-for q, nm in ((1, '.L'), (-1, '.R')):
-    c = HO + HX * q * HR
-    m.bone('halo' + nm, c, c + HU * .3 * U, 'neck')
-    for g in half_ring(q, HR, .130 * U):
-        m.add(seat(g, HO, HN_, HU), 'halo' + nm)
-
-m.gorget((A0, A2), 1, EDGE, high=140.6, point=1.0, wide=1.16, mat='metal')
-
-# ---------------------------------------------------------------- the body: one great breastplate of marble, a belly of golden bands
-blob = lambda c, x, z, sx, sz: np.exp(-((c.ax - x) / sx) ** 2 - ((c.z - z) / sz) ** 2)
-muscle = lambda c: np.where(c.y < 1, .050 * blob(c, 7.6, 120.5, 6.6, 5.4), .040 * blob(c, 7.5, 121, 6, 9))
-low = lambda c: c.z - 109.5 + .13 * np.maximum(10 - c.ax, 0) ** 1.2 * (c.y < 0) + .10 * np.maximum(10 - c.ax, 0) ** 1.2 * (c.y > 0)
-m.shell(lambda c: lo(136 - c.z - .08 * np.maximum(c.ax - 9, 0) ** 1.3, low(c), c.trunk + 1.4), .078, marble(lambda c: .25 + .60 * (c.z - 106) / 28 + 2.6 * muscle(c)), A2, mat='bone', lift=muscle, relax=8, trim_r=.020, double=False)
-m.shell(lambda c: lo(136.5 - c.z - .08 * np.maximum(c.ax - 9, 0) ** 1.3, c.z - 116.0 - .62 * c.ax * (c.y < 0) - 5.0 * (c.y >= 0), c.trunk + 1.6), .112, lambda c: gold(.35 + .55 * (c.z - 116) / 20), A3, mat='metal', lift=muscle, relax=6, trim_r=.020, hides=False)
-m.shell(lambda c: lo(114 - c.z, c.z - 96.5, c.trunk + 1.2), .044, lambda c: gold(.30 + .55 * np.exp(-(c.ax / 10) ** 2) * (c.y < 2)), None, mat='metal', relax=14)
-for z in (108.8, 104.6, 100.4):
-    m.seam(lambda c, z=z: c.z - z + .12 * np.maximum(9 - c.ax, 0) ** 1.1 * (c.y < 0), lambda c: c.trunk + 1, .052, A3, .013)
-
-
-def rays_on(c0, n0, up0, R0, R1, n, W, add_, big=.70, cols=((0, A1), (1, A3)), a0=0.0):
-    x_ = np.cross(up0, n0)
-    for i in range(n):
-        a = 2 * pi * i / n + a0
-        d = x_ * sin(a) + up0 * cos(a)
-        g = petal(c0 + d * R0, d, n0, (R1 - R0) * (1 if i % 2 == 0 else big), W, 0, RAY, W * .30, 0, 10, 0, W * .14)
-        add_(tone(g, list(cols), None, EDGE, .13).use('metal'))
-
-
-p, nn, w = m.spot(0, 119.6)
-nn = unit(nn + A(0, 0, .05)); up0 = unit(UP - nn * nn[2])
-put = lambda g: m._put(g, np.tile(w, (len(g.v), 1)))
-rays_on(p + nn * .165 * U, nn, up0, .21 * U, .50 * U, 12, .115 * U, put)
-put(lathe([(0, .02 * U), (.40 * U, .015 * U), (.44 * U, -.01 * U), (.42 * U, -.10 * U)], 36, 2, 180).aim(p + nn * .135 * U, nn, UP).paint(B0).use('metal'))
-put(ring(.435 * U, .024 * U, 40, 6, sharp=180).aim(p + nn * .140 * U, nn, UP).paint(A3).use('metal'))
-put(lathe([(0, .055 * U), (.12 * U, .050 * U), (.20 * U, .015 * U), (.215 * U, -.02 * U), (.19 * U, -.07 * U)], 36, 3, 180).aim(p + nn * .165 * U, nn, UP).grad(A1, A3, tuple(nn)).use('metal'))
-m.jewel((p + nn * .205 * U, nn, w), .098, '#c4231c', A3)
-
-# ---------------------------------------------------------------- shoulders: great domes of marble with the horns of the bull
-def meander(n, w, h, r, fn, col=A2, mat='metal', sides=6, border=True):
-    """A Greek key along a surface: fn(u, v) -> (point, normal), u along (0..n*w), v across (0..h)."""
-    unit_ = [(.06, 0), (.06, 1), (.80, 1), (.80, .30), (.42, .30), (.42, .66)]
-    out = []
-    for i in range(n):
-        q = []
-        for (a, b), (c_, e) in zip(unit_[:-1], unit_[1:]):
-            for t in (0, .5):
-                q.append(((i + a + (c_ - a) * t) * w, (.16 + .68 * (b + (e - b) * t)) * h))
-        q.append(((i + unit_[-1][0]) * w, (.16 + .68 * unit_[-1][1]) * h))
-        X = [fn(*u) for u in q]
-        out.append(cord(np.array([a[0] for a in X]), np.array([a[1] for a in X]), r, .8, False, None, col, 5, mat))
-    if border:
-        for v in (0, h):
-            X = [fn(u, v) for u in np.linspace(0, n * w, max(8, n * 5))]
-            out.append(cord(np.array([a[0] for a in X]), np.array([a[1] for a in X]), r * 1.15, .9, False, None, col, sides, mat))
-    return out
-
-
-for q, nm in ((1, '.L'), (-1, '.R')):
-    sh = m.P['shoulder'] * [q, 1, 1]
-    PB = m.bone('pauld' + nm, sh + A(-q * .10, 0, .05) * U, sh + A(q * .5, 0, .05) * U, 'chest')
-    ax_ = unit(A(q * .66, -.02, .78)); f0 = unit(FRONT - ax_ * (FRONT @ ax_)); s0 = np.cross(f0, ax_)
-    C = sh + A(q * .10, .0, -.16) * U
-    R = .94 * U
-    sp = lambda th, b, o=0.0: C + (ax_ * cos(th) * .86 + (f0 * cos(b) + s0 * sin(b)) * sin(th)) * (R + o)
-    nr = lambda th, b: unit(ax_ * cos(th) / .86 + (f0 * cos(b) + s0 * sin(b)) * sin(th))
-    TH = np.linspace(0, 1.30, 15)
-    rows = [np.array([sp(t, b) for b in np.linspace(0, 2 * pi, 48, endpoint=False)]) for t in TH[1:]] + [np.array([sp(t, b, -.055 * U) for b in np.linspace(0, 2 * pi, 48, endpoint=False)]) for t in TH[:6:-2]]
-    g = _stitch([sp(0, 0)[None]] + rows, False, 180)
-    g.col[:, :3] = ramp([(0, M0), (.35, M1), (.75, M2), (1, M3)], smoothstep(g.v[:, 2], C[2] - .2 * U, C[2] + .95 * U))
-    m.add(stone_(g, .9), PB)
-    bb = np.linspace(0, 2 * pi, 60, endpoint=False)
-    for th, r in ((1.30, .034), (.96, .014), (.36, .020)):
-        m.add(cord(np.array([sp(th, b, .008 * U) for b in bb]), np.array([nr(th, b) for b in bb]), r * U, 1, True, None, A2 if r > .03 else EDGE, 8), PB)
-    g = rings([np.array([sp(t, b, .004 * U) for b in np.linspace(0, 2 * pi, 48, endpoint=False)]) for t in np.linspace(.985, 1.275, 5)]); m.add(g.paint(B0).use('metal'), PB)
-    n_ = 13
-    for g in meander(n_, 2 * pi / n_, .24, .0125 * U, lambda u, v: (sp(1.01 + v, u, .010 * U), nr(1.01 + v, u)), border=False):
-        m.add(g, PB)
-    for th, L, wd in ((1.10, .52, .62), (1.05, .40, .5)) if False else ():
-        pass
-    # second, lower plate of gold over the upper arm
-    C2 = sh + A(q * .30, 0, -.52) * U; a2 = unit(A(q * .93, 0, .30)); f2 = unit(FRONT - a2 * (FRONT @ a2)); s2 = np.cross(f2, a2)
-    rows = [np.array([C2 + (a2 * cos(t) * .80 + (f2 * cos(b) + s2 * sin(b)) * sin(t)) * rr * U for b in np.linspace(0, 2 * pi, 36, endpoint=False)]) for t, rr in [(t, .74) for t in np.linspace(.35, 1.18, 7)] + [(1.18, .70), (.9, .70)]]
-    g = rings(rows); g.grad(A0, A2, 'z'); m.add(g.use('metal'), 'upper' + nm)
-    P = rows[6]; m.add(cord(P, P - C2, .024 * U, 1, True, None, EDGE, 8), 'upper' + nm)
-    # the horn
-    hb = sp(.10, 0, -.02 * U)
-    H_ = [hb, hb + A(q * .34, .02, .22) * U, hb + A(q * .88, .02, .50) * U, hb + A(q * 1.28, -.04, 1.05) * U, hb + A(q * 1.26, -.16, 1.70) * U, hb + A(q * 1.02, -.26, 2.12) * U]
-    g = tube(H_, np.array([.265, .255, .215, .155, .085, .028]) * U, 24, 7, sharp=180)
-    fr = np.clip(((g.v - hb) @ unit(H_[-1] - hb)) / np.linalg.norm(H_[-1] - hb), 0, 1)
-    g.col[:, :3] = ramp([(0, '#b98f56'), (.35, '#ecd3a0'), (1, '#fffaf0')], fr)
-    m.add(g.use('bone').surface('growth', 2.6, .4), PB)
-    hs = spline(np.array(H_), 7); hr = spline(np.column_stack([np.array([.265, .255, .215, .155, .085, .028]) * U] * 2), 7)[:, 0]
-    T_, S_, N_ = frame_along(hs, A(0, -1, 0))
-    for k0, w0, c in ((2, .115, A2), (6, .035, EDGE), (13, .055, A2)):
-        r0 = hr[k0]
-        m.add(seat(lathe([(r0 * .98, -w0 * U), (r0 * 1.10, -w0 * .7 * U), (r0 * 1.13, 0), (r0 * 1.06, w0 * .7 * U), (r0 * .94, w0 * U)], 28, 2, 180), hs[k0], T_[k0], N_[k0]).paint(c).use('metal'), PB)
-    k0 = 34                                                                # golden tip
-    g = tube(np.vstack([hs[k0 - 4:], [hs[-1] + T_[-1] * .03 * U]]), np.append(hr[k0 - 4:] * 1.10 + .006 * U, .010 * U), 20, 1, sharp=180); m.add(g.paint(A2).use('metal'), PB)
-
-# ---------------------------------------------------------------- arms: marble over bronze, long golden bracers
-m.shell(lambda c: lo((c.up - .30) * 29, (.88 - c.up) * 29, c.arm + 1.5), .036, lambda c: ramp([(0, B1), (1, B0)], c.up), None, mat='metal', relax=12)
-m.shell(lambda c: lo((c.fo - .08) * 24, (1.02 - c.fo) * 24, c.arm), .056, lambda c: gold(.88 - .55 * c.fo), EDGE, mat='metal', lift=lambda c: .050 * smoothstep(c.fo, .45, .10), trim_r=.019, relax=10)
-m.seam(lambda c: (c.fo - .30) * 24, lambda c: c.arm, .088, A3, .010); m.seam(lambda c: (c.fo - .82) * 24, lambda c: c.arm, .066, A3, .010)
-for q, nm in ((1, '.L'), (-1, '.R')):
-    e = m.P['elbow'] * [q, 1, 1]
-    m.add(tone(petal(e + A(q * .06, .20, .22) * U, unit(A(q * .25, .15, -1)), unit(A(q * .5, 1, 0)), .52 * U, .40 * U, 8, bud(12, .25, .6, .5), .040 * U, -.22, 16, 10, .012 * U), [(0, A1), (1, A2)], A0, EDGE, .13).use('metal'), 'fore' + nm)
-
-m.shell(lambda c: lo(c.hand + 2, (c.fo - .92) * 24), .010, lambda c: ramp([(0, B1), (1, '#c08a2e')], np.clip((c.fo - .95) * 1.6, 0, 1)), None, mat='metal', relax=2)      # golden gauntlets
-
-# ---------------------------------------------------------------- legs like columns
-m.shoes(A1, B0, shaft=None, toe=A3, trim=EDGE)
-m.shell(lambda c: lo((c.sh + .02) * 37 + 3.5 * cos(np.arctan2(c.x * c.q - 8.5, -c.y)), (.98 - c.sh) * 37, c.leg), .060, lambda c: gold(.95 - .65 * c.sh), A3, mat='metal', trim_r=.022, relax=10)
-m.shell(lambda c: lo((c.th - .40) * 40, (.98 - c.th) * 40, c.leg + 3), .036, lambda c: ramp([(0, B1), (1, B0)], c.th), None, mat='metal', relax=12)
-for q, nm in ((1, '.L'), (-1, '.R')):
-    o = m.limb('shin' + nm, np.array([.06]), np.array([0.]), np.array([.075 * U]))[0]
-    m.add(lathe([(0, .10 * U), (.11 * U, .085 * U), (.19 * U, .035 * U), (.215 * U, 0), (.18 * U, -.06 * U)], 32, 3, 180).aim(o, FRONT, UP).grad(A1, A3, 'z').use('metal'), 'shin' + nm)
-
-# ---------------------------------------------------------------- the robe: fluted like a temple, a golden band of keys above the hem
-m.skirt(100.5, 3.30, .62, gap=.95, pleats=12, col=('#cdb48a', '#fffaf0'), inside=R1, trim=A2, off=.060, deep=.055, nb=12, seg=80, hem=lambda a: 1.0 + .04 * abs(a) / pi, thick=.022)
-m.panel(0, 99.5, 3.05, .74, (A0, A2), trim=EDGE, off=.16, flare=.40, tip=.55, inside=B1, thick=.030, mat='metal')
-for i in range(10):                                                        # broad golden plates round the hips
-    a = 2 * pi * (i + .5) / 10; a = a if a <= pi else a - 2 * pi
-    if abs(a) < .5:
-        continue
-    o = m.torso(np.array([a]), 100.4, np.array([.15 * U]))[0]; r_ = A(sin(a), -cos(a), 0)
-    g = petal(o, -UP + r_ * .30, r_, 1.15 * U, .56 * U, 2, bud(10, .15, .92, .35), .044 * U, -.16, 14, 0)
-    m.add(tone(g, [(0, A0), (.5, A1), (1, A2)], None, EDGE, .12).use('metal'), f'sk{int(round((a % (2 * pi)) / (2 * pi) * 12)) % 12}')
-m.belt(101.8, .16, .125, A1, A3, thick=.040, mat='metal')
-f_ = m.torso(np.zeros(1), 101.4, np.array([.20 * U]))[0]
-m.add(lathe([(0, .07 * U), (.18 * U, .06 * U), (.27 * U, .015 * U), (.25 * U, -.05 * U)], 36, 3, 180).aim(f_, FRONT, UP).grad(A1, A3, 'z').use('metal'), 'hips')
-for q in (1, -1):                                                          # the bull's sign: two small horns round the stone of the belt
-    P = f_ + np.array([(q * .10, -.075, .02), (q * .21, -.07, .06), (q * .25, -.06, .17), (q * .19, -.06, .27)]) * U
-    m.add(tube(P, np.array([.040, .040, .028, .008]) * U, 12, 5, sharp=180).paint(M3).use('bone'), 'hips')
-m.jewel((f_ + FRONT * .060 * U, FRONT, None), .085, '#c4231c', A3, bone='hips')
-
-
-# ---------------------------------------------------------------- the mantle, with the broken ring drawn large on it
-def mantle(length=5.35, folds=5, bones=4):
-    q, u = np.linspace(0, 1, 20), np.linspace(-1, 1, 49)
-    th = .022 * U
-    z1 = m.M(A(0, 0, 1.345))[2]; yb = m.torso(pi, 126)[1] + .30 * U
-
-    def pt(uu, qq, o):
-        uu, qq = np.broadcast_arrays(np.asarray(uu, float), np.asarray(qq, float))
-        w = (.86 + .92 * qq ** .85) * U
-        y = yb + (.12 * qq ** .5 + .40 * qq ** 1.5) * U - .30 * U * np.abs(uu) ** 2.6 * (1 - .5 * qq)
-        am = .085 * U * qq ** .5 * (.35 + .65 * smoothstep(np.abs(np.hypot(uu * 1.25, (qq - .50) * 2.5)), .5, 1.0))      # flat where the emblem lies
-        return np.stack([uu * w, y + am * cos(uu * folds * pi) + o, z1 - qq * length * U - .12 * U * np.abs(uu) ** 1.6 * (1 - qq)], -1)
-    rows = [np.vstack([pt(u, a, th), pt(1.008, a, 0)[None], pt(u, a, -th)[::-1], pt(-1.008, a, 0)[None]]) for a in q]
-    g = _stitch(rows, True, 180)
-    k, n = len(rows[0]), len(u)
-    uu = np.concatenate([np.tile(np.concatenate([u, [1], u[::-1], [-1]]), len(q)), [0, 0]]); qq = np.concatenate([np.repeat(q, k), [0, 1]])
-    out = np.concatenate([np.tile(np.concatenate([np.ones(n + 1, bool), np.zeros(k - n - 1, bool)]), len(q)), [True, True]])
-    g.col[:, :3] = ramp([(0, R0), (1, R1)], np.clip(.62 + .38 * cos(uu * folds * pi) * qq ** .3, 0, 1))
-    g.col[~out, :3] = ramp([(0, B0), (1, B1)], np.clip(.4 + .4 * cos(uu[~out] * folds * pi), 0, 1))
-    ch = {}
-    for nm, x in (('capeL', .75), ('capeM', 0), ('capeR', -.75)):
-        ch[nm] = m.chain(nm, [pt(x, v, 0) for v in np.linspace(.04, 1, bones + 1)], 'chest')
-        m.soft.append(dict(bones=ch[nm], w=.32, gain=.85, amp=1.5, phase=x, most=36))
-
-    def weights(uu, qq):
-        f = np.clip((qq - .04) / .96, 0, 1) * bones
-        Lw = {'capeL': np.clip(uu / .75, 0, 1), 'capeR': np.clip(-uu / .75, 0, 1)}; Lw['capeM'] = 1 - Lw['capeL'] - Lw['capeR']
-        w = {'chest': 1 - smoothstep(f, 0, .5)}
-        for nm, C in ch.items():
-            for i, b in enumerate(C):
-                a = smoothstep(f, 0, .5) if i == 0 else smoothstep(f, i - .5, i + .5)
-                e = smoothstep(f, i + .5, i + 1.5) if i < bones - 1 else 0
-                w[b] = a * (1 - e) * Lw[nm]
-        t_ = sum(w.values())
-        return {b: v / t_ for b, v in w.items()}
-    g.w = ('map', weights(uu, qq), 0)
-    m.add(g.use('cloth')).keep = True
-
-    def line(uu, qq, r, col=A2, o=2.0, closed=False, sides=6, flat=.8, mat='metal'):
-        uu, qq = np.broadcast_arrays(np.asarray(uu, float), np.asarray(qq, float))
-        P = pt(uu, qq, th * o); n_ = len(P)
-        c = cord(P, np.tile(A(0, 1, .15), (n_, 1)), r, flat, closed, None, col, sides, mat)
-        sides = len(c.v) // n_; a, b = np.repeat(uu, sides), np.repeat(qq, sides)
-        if not closed:
-            a, b = np.concatenate([a, uu[:1], uu[-1:]]), np.concatenate([b, qq[:1], qq[-1:]])
-        c.w = ('map', weights(a, b), 0)
-        return m.add(c)
-    line(u, 1.0, .020 * U, EDGE, 0); line(u, 0.0, .024 * U, EDGE, 0)
-    for s in (1, -1):
-        line(np.full(20, s * 1.0), q, .018 * U, EDGE, 0)
-    line(u * .985, .93, .010 * U, A1); line(u * .985, .845, .010 * U, A1)
-    # keys along the hem
-    N = 14
-    for i in range(N):
-        u0, du = -1 + 2 * i / N, 2 / N
-        pts = [(.10, 0), (.10, 1), (.82, 1), (.82, .30), (.44, .30), (.44, .66)]
-        uv = np.array([(a + (c - a) * t, b + (d - b) * t) for (a, b), (c, d) in zip(pts[:-1], pts[1:]) for t in (0, .5)] + [pts[-1]])
-        line((u0 + uv[:, 0] * du) * .97, .915 - .055 * uv[:, 1], .0085 * U, A1, 1.9, False, 5)
-    return pt
-
-
-mantle()
-
-# ---------------------------------------------------------------- the key: a mace whose head is a key bit cut like a maze
-g_, ax, pn = m.grip[-1]
-side = np.cross(ax, pn)
-B = lambda x, y, z: g_ + side * x * U + pn * y * U + ax * z * U
-m.bone('key', B(0, 0, .1), B(0, 0, 2.5), 'hand.R')
-K_ = lambda g: m.add(g, 'key')
-SD = lambda prof, sg=26, rs=2: lathe([(r * U, z * U) for r, z in prof], sg, rs, 180).aim(g_, ax, side)
-KB, KT = 1.75, 3.35                                                        # below and above the fist, in heads
-K_(SD([(.062, -KB), (.070, -KB + .2), (.062, -.7), (.066, .7), (.062, 2.2), (.080, KT - .1)], 18).paint(B1).use('metal'))
-h = np.linspace(0, 1, 90)
-K_(cord(g_ + np.outer(.072 * U * cos(h * 50), side) + np.outer(.072 * U * sin(h * 50), pn) + np.outer((-.55 + 1.1 * h) * U, ax), np.outer(cos(h * 50), side) + np.outer(sin(h * 50), pn), .020 * U, .8, False, None, M3, 6, 'cloth'))
-for z in (-1.35, -.68, .68, 1.75, 2.10, KT - .02):
-    K_(SD([(.062, z - .13), (.105, z - .09), (.122, z), (.105, z + .09), (.062, z + .13)]).paint(A2).use('metal'))
-K_(SD([(.10, KT), (.115, KT + .08), (.085, KT + .20), (.045, KT + .30), (0, KT + .33)]).grad(A1, A3, tuple(ax)).use('metal'))
-# the bow of the key: a small broken ring with a sun
-c = B(0, 0, -KB - .42)
-a_ = np.linspace(0, 2 * pi, 48, endpoint=False)
-P = c + (np.outer(cos(a_), side) + np.outer(sin(a_), ax)) * .36 * U
-K_(cord(P, np.tile(pn, (48, 1)), .070 * U, .85, True, None, A2, 10))
-rays_on(c, pn, ax, .11 * U, .30 * U, 10, .070 * U, K_)
-K_(ball((.115 * U, .115 * U, .085 * U), 18, 12).move(*c).paint('#c4231c').use('gem'))
-# the bit: two broad plates with rounded steps, a maze between them
-bit = np.array([(.05, 1.95), (.62, 1.95), (.62, 2.28), (.40, 2.28), (.40, 2.46), (.78, 2.46), (.78, 2.98), (.40, 2.98), (.40, 3.14), (.62, 3.14), (.62, 3.42), (.05, 3.42)])
-
-
-def slab(o, th, bev):
-    """A flat piece with rolled edges from an outline in (x, y), corners rounded."""
-    k = len(o); q = []
-    for a in range(k):                                                     # round each corner
-        p0, p1, p2 = o[a - 1], o[a], o[(a + 1) % k]
-        r = min(.055, .45 * np.linalg.norm(p1 - p0), .45 * np.linalg.norm(p2 - p1))
-        s, e = p1 + unit(p0 - p1) * r, p1 + unit(p2 - p1) * r
-        q += [(1 - t) ** 2 * s + 2 * t * (1 - t) * p1 + t * t * e for t in (0, .5, 1)]
-    q = np.array(q); q = q[::-1] if np.sum(q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]) < 0 else q
-    T = np.roll(q, -1, 0) - np.roll(q, 1, 0); N = np.column_stack([T[:, 1], -T[:, 0]]); N /= np.linalg.norm(N, axis=1, keepdims=True)
-    n_ = len(q)
-    L = [np.column_stack([q - N * bev * x, np.full(n_, z)]) for x, z in ((1, -th), (.3, -th * .8), (0, -th * .3), (0, th * .3), (.3, th * .8), (1, th))]
-    v = np.vstack(L); f = []
-    for a in range(5):
-        for b in range(n_):
-            c_ = (b + 1) % n_
-            f.append((a * n_ + b, a * n_ + c_, (a + 1) * n_ + c_, (a + 1) * n_ + b))
-    f += [tuple(range(5 * n_, 6 * n_)), tuple(range(n_ - 1, -1, -1))]
-    return Geo(v, f, mat='metal', sharp=50)
-
-
-for s in (1, -1):
-    g = slab(bit * [s, 1], .075, .035) if s > 0 else slab(np.array([(.05, 2.30), (.44, 2.30), (.50, 2.72), (.44, 3.14), (.05, 3.14)]) * [-1, 1], .070, .035)
-    g.v = g_ + np.outer(g.v[:, 0] * U, side) + np.outer(g.v[:, 1] * U, ax) + np.outer(g.v[:, 2] * U, pn)
-    if s < 0:
-        pass
-    K_(g.grad(A1, A3, tuple(ax)))
-for fz in (1, -1):
-    path = np.array([(.14, 2.10), (.50, 2.10), (.50, 2.17), (.26, 2.17), (.26, 2.60), (.66, 2.60), (.66, 2.84), (.40, 2.84), (.40, 2.72)])
-    q = np.concatenate([np.linspace(a, b, 4, endpoint=False) for a, b in zip(path[:-1], path[1:])] + [path[-1:]])
-    P = np.array([B(a, fz * .088, b) for a, b in q])
-    K_(cord(P, np.tile(pn * fz, (len(P), 1)), .022 * U, .8, False, None, GL, 6, 'glow:' + GL))
-
-# ---------------------------------------------------------------- the gate: columns, arch and two doors, as tall as he is
-G0_ = A(0, -4.5, 0)                                                        # where it waits at rest, far from the body; the poses bring it to his side
-m.bone('gate', G0_, G0_ + UP * .5, 'root')
-GW, ZS, RA = .70, 3.26, .585                                               # half distance of the columns, spring of the arch, its inner radius
-Z0 = .20                                                                   # the sill
-RZ = 3.30                                                                  # middle of the ring
-for q, nm in ((1, '.L'), (-1, '.R')):
-    hx = G0_ + A(q * RA, 0, Z0)
-    m.bone('door' + nm, hx, hx + UP * .5, 'gate')
-GP_ = lambda g, b='gate': m.add(seat(g, G0_, FRONT, UP), b)                 # frame: x to its left, y up, z out of its face
-
-for q in (1, -1):                                                          # columns with flutes, base and capital
-    a = np.linspace(0, 2 * pi, 40, endpoint=False)
-    fl = 1 - .10 * np.abs(sin(a * 5)) ** .7 * 0 - .085 * (.5 + .5 * cos(a * 10))
-    zz = [.28, .33, 1.5, 3.00, 3.18]; rr = [.090, .098, .092, .084, .080]
-    rows = [np.column_stack([q * GW + r * fl * cos(a), np.full(40, z), r * fl * sin(a)]) for z, r in zip(zz, rr)]
-    g = _stitch(rows, True, 180); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - .3) / 2.9, 0, 1) * .5 + .5 * np.tile(np.append(0, 0), len(g.v))[:len(g.v)])
-    GP_(stone_(g, 1.2))
-    LT = lambda pf: (lambda g: (setattr(g, 'v', g.v[:, [0, 2, 1]] * [1, 1, -1] + [q * GW, 0, 0]), g)[1])(lathe(pf, 36, 2, 180))
-    GP_(LT([(.142, .165), (.150, .19), (.146, .225), (.116, .25), (.122, .29), (.098, .32)]).paint(A1).use('metal'))
-    GP_(LT([(.082, 3.12), (.108, 3.15), (.100, 3.19), (.116, 3.24), (.150, 3.31), (.166, 3.36), (.160, 3.40), (.13, 3.42)]).paint(A2).use('metal'))
-    for z_ in (1.02, 1.92):                                                 # dark bronze bands with a golden line above and below
-        GP_(LT([(.090, z_ - .10), (.108, z_ - .085), (.110, z_), (.108, z_ + .085), (.090, z_ + .10)]).paint(B0).use('metal'))
-        for d_ in (-.085, .085):
-            GP_(LT([(.10, z_ + d_ - .014), (.121, z_ + d_), (.10, z_ + d_ + .014)]).paint(A2).use('metal'))
-    for s in (1, -1):                                                      # volutes like small horns
-        a2 = np.linspace(0, 2 * pi * 1.25, 26); R = .058 - .042 * a2 / a2[-1]
-        P = np.column_stack([q * GW + s * (.112 + R * cos(a2 + pi * .5) * -1), 3.30 + R * sin(a2 + pi * .5), np.full(26, .125)])
-        GP_(cord(P, np.tile(A(0, 0, 1), (26, 1)), .020, 1, False, None, A3, 7))
-# sill and steps
-def bar(w, h, d, y, mat, col, b=.022):
-    """A plain long block with rolled edges, w wide, h high, d deep, its foot at y."""
-    g = block((w, d, h), 1, b, 3, sharp=40)
-    g = Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [0, y + h / 2, 0], g.f, None, mat, 40)
-    g = GP_(g.paint(col)); g.keep = True
-    return g
-
-
-bar(1.74, .13, .33, 0, 'bone', M2); bar(1.62, .05, .27, .125, 'metal', A1, .015)
-# the arch
-a_ = np.linspace(-pi / 2, pi / 2, 41)
-ar = lambda R, z=0.0, dy=0.0: np.column_stack([R * sin(a_), ZS + .12 + dy + R * cos(a_), np.full(41, z)])
-nrm_ = np.column_stack([sin(a_), cos(a_), 0 * a_])
-g = sweep(ar(RA + .11), A(0, 0, 1), .092, .098, 0, 20, 0, True, .55); g.col[:, :3] = ramp([(0, M1), (.6, M2), (1, M3)], np.clip((g.v[:, 1] - ZS) / 1.0, 0, 1)); GP_(stone_(g, 1.2))
-for R, r, z in ((RA + .200, .024, .05), (RA + .018, .022, .05), (RA + .200, .024, -.05), (RA + .018, .022, -.05)):
-    GP_(cord(ar(R, z), nrm_, r, 1, False, None, A2, 8))
-for z, s in ((.104, 1), (-.104, -1)):                                      # keys round the arch, front and back
-    n_ = 11
-    for g in meander(n_, pi / n_, .112, .0095, lambda u, v, z=z, s=s: (A((RA + .054 + v) * sin(u - pi / 2), ZS + .12 + (RA + .054 + v) * cos(u - pi / 2), z), A(0, 0, s)), border=False):
-        GP_(g)
-for i in range(9):                                                         # a crown of rays on the arch: the gate wears what he wears
-    a = math.radians(-56 + 14 * i); big = i % 2 == 0
-    d2 = A(sin(a), cos(a), 0)
-    g = petal(A(0, ZS + .12, 0) + d2 * (RA + .195), d2, (0, 0, 1), (.42 if big else .26) * (1 - .30 * abs(a)), .135 if big else .100, 0, RAY, .060, 0, 12, 0, .026)
-    GP_(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal'))
-
-# the doors: golden bars, so that he and his mantle are seen through them; above, one half of the ring and one half of the sun each
-for q, nm in ((1, '.L'), (-1, '.R')):
-    b = 'door' + nm
-    x0, x1, ztop = .014, RA - .018, ZS + .12
-    a = np.linspace(0, pi / 2, 12)
-    o = [(q * x0, y_) for y_ in np.linspace(ztop + RA - .03, Z0 + .03, 14)] + [(q * x1, y_) for y_ in np.linspace(Z0 + .03, ztop, 14)] + [(q * x1 * cos(t), ztop + (RA - .018) * sin(t)) for t in a[1:-1]]
-    o = np.array(o); n_ = len(o); c = o.mean(0)
-    GP_(cord(np.column_stack([o, 0 * o[:, 0]]), np.column_stack([o - c, 0 * o[:, 0]]), .026, 1, True, None, A2, 7), b)
-    # below, a solid panel of dark bronze round a field of red enamel, a boss in it
-    xm, wd = q * (x0 + x1) / 2, x1 - x0
-    for w_, h_, d_, cc in ((wd, .70, .036, B0), (wd * .74, .52, .052, R1)):
-        g = block((w_, d_, h_), 1, .012, 2, sharp=40); GP_(Geo(g.v[:, [0, 2, 1]] * [1, 1, -1] + [xm, .60, 0], g.f, None, 'metal', 40).paint(cc), b)
-    for z_ in (.030, -.030):
-        fr = np.array([(xm - wd * .37, .34), (xm + wd * .37, .34), (xm + wd * .37, .86), (xm - wd * .37, .86)])
-        q2 = np.concatenate([np.linspace(a0, a1, 5, endpoint=False) for a0, a1 in zip(fr, np.roll(fr, -1, 0))])
-        GP_(cord(np.column_stack([q2, np.full(len(q2), z_)]), np.tile(A(0, 0, np.sign(z_)), (len(q2), 1)), .013, 1, True, None, A2, 6), b)
-        for i in range(8):
-            t = 2 * pi * i / 8; d2 = A(sin(t), cos(t), 0)
-            GP_(tone(petal(A(xm, .60, z_) + d2 * .05, d2, (0, 0, np.sign(z_)), .10, .040, 0, RAY, .020, 0, 8), [(0, A1), (1, A3)]).use('metal'), b)
-        GP_(ball((.055, .055, .035), 16, 10).move(xm, .60, z_).paint(A2).use('metal'), b)
-    # bars that rise to the ring, bound twice
-    for x_ in (.20, .385):
-        zt = RZ - math.sqrt(max(.455 ** 2 - x_ ** 2, 0)) - .02
-        GP_(rod([A(q * x_, .95, 0), A(q * x_, 1.7, 0), A(q * x_, zt, 0)], .0185, 9, 1).paint(A1).use('metal'), b)
-        for z_ in (1.86, 2.02):
-            GP_(ball((.034, .034, .034), 12, 8).move(q * x_, z_, 0).paint(A3).use('metal'), b)
-    for z_ in (1.86, 2.02):
-        GP_(rod([A(q * x0, z_, 0), A(q * x1, z_, 0)], .016, 8, 1).paint(B1).use('metal'), b)
-    # the half ring: a thin line of light in a golden channel, and the half sun that hangs in it
-    for g in half_ring(q, .455, .040, 5, 175, 34):
-        GP_(g.move(0, RZ, 0), b)
-    g = ball((.125, .125, .075), 22, 14).paint(A2).use('metal'); g.v[:, 0] = np.maximum(g.v[:, 0] * q, .005) * q
-    GP_(g.move(0, RZ, 0), b)
-    for i in range(6):
-        t = math.radians(15 + 30 * i); big = i % 2 == 0
-        d2 = A(q * sin(t), cos(t), 0)
-        g = petal(A(0, RZ, 0) + d2 * .125, d2, (0, 0, 1), .255 if big else .17, .086 if big else .066, 0, RAY, .040, 0, 10, 0, .016)
-        GP_(tone(g, [(0, A1), (1, A3)], None, EDGE, .13).use('metal'), b)
-
-
-# ---------------------------------------------------------------- posture and moves
-GY = .90                                                                   # it stands directly behind him
-
-
-def gate(p, z=0.0):
-    p['gate'] = dict(rot=(0, 0, 0), loc=tuple(A(0, GY, z) - G0_))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
+from myth import *
+from myth import _kit
+
+m = Beast('heliantheon', 'Heliantheon, Gate of the Sun', role='fusion', attribute='LIGHT', type='Beast', level=8, atk=2600, defense=3200, accent='#ffd977', range='melee', reach=4.4,
+          lore='There was a chariot once, and a driver, and four horses that knew the way. The driver let go of the reins a long time ago. The horses have grown together with the wheel since, '
+               'and they still open the gate for the sun every morning, and close it behind whoever came to stop them.')
+WC = A(0, .42, 2.15)                                                                # the middle of the wheel
+S = Stone()
+S.egg(WC + A(0, -.30, -.08), (.95, .42, .50), k=.12)                                # the one body they share
+LK, LEGS, HD = [], [], []
+
+
+def horse(i, o, yaw, pitch, k):
+    """A horse from the ribs forward. o = middle of its chest; H(a, b, x): a forward, b up, x to its left."""
+    H, f, u, s = looker(o, yaw, pitch, k)
+    r = lambda *v: [x * k for x in v]
+    S.limb([WC + A(o[0] * .45, -.10, (o[2] - WC[2]) * .4), H(-.25, -.04), H(.12, .0)], r(.30, .285, .27), k=.10)
+    S.egg(H(.14, -.02), r(.215, .27, .29), k=.08)
+    for q in (1, -1):
+        S.egg(H(.32, -.02, q * .10), r(.10, .11, .15), k=.05)                        # the two halves of the breast
+    N = [H(.02, .10), H(.24, .42), H(.36, .74), H(.55, .98)]
+    S.limb(N, r(.235, .195, .155, .108), k=.07, squash=(s, .80), tag=f'n{i}')
+    S.limb([H(-.10, .22), H(.08, .60), H(.22, .92), H(.46, 1.08)], r(.09, .105, .095, .065), k=.06, squash=(s, .6))
+    H0 = H(.56, .99); hd = unit(f * .80 - UP * .62); hu = unit(np.cross(s, hd)); hu = hu if hu @ (f + UP) > 0 else -hu
+    P = lambda a, b, x=0.: H0 + (hd * a + hu * b + s * x) * k
+    S.limb([P(-.02, 0), P(.14, 0), P(.30, -.005), P(.44, -.012)], r(.098, .095, .070, .064), k=.04, squash=(s, .86), tag=f'h{i}')
+    S.egg(P(.075, -.075), r(.078, .105, .11), k=.04)
+    S.egg(P(.45, -.012), r(.070, .066, .064), k=.025); S.egg(P(.455, -.075), r(.045, .042, .034), k=.018)
+    for q in (1, -1):
+        S.egg(P(.075, -.080, q * .056), r(.040, .092, .092), k=.018)
+        S.limb([P(.02, .050, q * .050), P(.10, .064, q * .062), P(.18, .040, q * .046)], r(.022, .036, .016), k=.018)
+        S.egg(P(.095, .022, q * .088), r(.026, .038, .028), k=.02, cut=True)
+        S.egg(P(.468, .016, q * .054), r(.020, .026, .020), k=.014, cut=True)
+        S.limb([P(-.05, .06, q * .055), P(-.13, .09, q * .070), P(-.215, .10, q * .060)], r(.028, .036, .008), k=.02, squash=(hu, .55), tag=f'e{i}')
+    S.limb([P(.53, -.060), P(.40, -.048, .0), P(.28, -.050, 0)], r(.012, .016, .004), k=.010, cut=True)
+    # mane: seven flames of gold along the crest and one between the ears
+    C = spline([P(-.07, .03), H(.30, 1.04), H(.10, .80), H(-.04, .46), H(-.14, .24)], 8)
+    for j in range(7):
+        b = C[int(round((.02 + .93 * j / 6) * (len(C) - 1)))]; b2 = C[min(int(round((.02 + .93 * j / 6) * (len(C) - 1))) + 3, len(C) - 1)]
+        dn = unit(b2 - b + A(0, 0, -1e-6)); bk = unit(-f + UP * (.65 - .06 * j)); q = (-1) ** j
+        t_ = f'lock{len(LK)}'; LK.append(t_)
+        S.limb([b - bk * .03 * k, b + bk * .10 * k + s * q * .02 * k, b + (bk * .20 + dn * .08 + s * q * .045) * k, b + (bk * .30 + dn * .17 + s * q * .03) * k, b + (bk * .42 + dn * .20) * k], np.array([.070, .085, .066, .042, .004]) * k, k=.014, tag=t_, squash=(s, .72), res=4)
+    t_ = f'lock{len(LK)}'; LK.append(t_)
+    S.limb([P(-.08, .06), P(-.02, .118, .012), P(.08, .108, -.008), P(.18, .090, .01)], r(.032, .036, .025, .004), k=.014, tag=t_, squash=(s, .8), res=4)
+    # forelegs, striding on the air
+    for q in (1, -1):
+        up = (i * 2 + (q > 0)) % 2
+        a = [H(.18, -.12, q * .14), H(.24, -.30, q * .17)]
+        a += [H(.62, -.20, q * .18), H(.60, -.52, q * .17), H(.52, -.62, q * .17)] if up else [H(.50, -.52, q * .18), H(.36, -.80, q * .17), H(.26, -.86, q * .17)]
+        S.limb([a[0], a[1], a[1] * .5 + a[2] * .5, a[2]], r(.125, .100, .070, .056), k=.06)
+        S.egg(a[2], r(.053, .058, .056), k=.03)
+        S.limb([a[2], a[2] * .5 + a[3] * .5, a[3]], r(.052, .039, .047), k=.03)
+        S.limb([a[3], a[3] * .45 + a[4] * .55, a[4]], r(.045, .046, .064), k=.03)
+        LEGS.append((i, q, a, f, k))
+    HD.append(dict(H=H, P=P, f=f, s=s, u=u, hd=hd, hu=hu, k=k, N=N, o=np.asarray(o, float)))
+
+
+horse(0, (.36, -.42, 2.45), 8, 14, 1.04); horse(1, (-.36, -.42, 2.45), -8, 14, 1.04)
+horse(2, (.98, -.22, 2.02), 32, 6, .98); horse(3, (-.98, -.22, 2.02), -32, 6, .98)
+
+
+def marble_horses(t):
+    marble(t, .9, 3.7, 5, cut=.16)
+    S.relief(t)
+    hair = hairline(t, S, LK, ('#d2a024', '#ecc244', '#ffdc6a', '#fff2b4'), .040)
+    body = 1 - hair
+    joint(t, HD[0]['H'](.15, .05, .1), (.4, .5, 1), .52, .060, 1, body); joint(t, HD[3]['H'](.1, .1, -.1), (-.3, .6, .9), .46, .056, 2, body)
+    joint(t, HD[1]['N'][1], (.2, .4, 1), .34, .048, 3, body); joint(t, HD[2]['H'](.1, -.05, .2), (.7, -.2, .7), .40, .052, 4, body)
+    chip(t, HD[2]['P'](-.20, .10, .062), .050, 3)
+    for i, q, a, f, k in LEGS:
+        turn, v, rr = about(t, a[3] * .55 + a[4] * .45, a[4])
+        t.paint(t.ramp(t.n[:, 2], [(-1, B0), (0, B1), (.8, B2)]), t.soft(v) * (rr < .10 * k) * (v < .15))
+    for i, h in enumerate(HD):
+        k, P = h['k'], h['P']
+        tn, v, rr = about(t, h['N'][0], h['N'][1] * .8 + h['N'][2] * .2, h['f'])
+        frieze(t, 0, v, .27 * k, .125 * k, 'key', (tn, 1.18 * k), body * (rr < .30 * k) * (S.dist(t.w, f'n{i}') < .06))
+        hx = (t.w - P(0, 0)) @ h['hd'] / k; near = (S.dist(t.w, f'h{i}') < .05 * k) * body
+        st = np.maximum(t.soft((.014 - np.abs(hx - .315)) * k, .002), draw3(t, [[P(.315, -.02, q * .066), P(.21, -.035, q * .088), P(.09, -.045, q * .100), P(-.03, -.03, q * .088), P(-.055, .04, q * .06)] for q in (1, -1)], .022 * k, 0, on=S))
+        t.paint(t.ramp(t.n[:, 2], [(-.5, B0), (.6, B1)]), st * near).raise_(.007, st * near)
+        for q in (1, -1):
+            t.shade(.9, t.soft(.019 * k - np.linalg.norm(t.w - P(.470, .014, q * .062), axis=1), .006), '#4a3a60')
+            mo = draw3(t, [[P(.520, -.045, 0), P(.475, -.050, q * .044), P(.42, -.046, q * .062), P(.355, -.052, q * .064)]], .013 * k, on=S)
+            t.shade(.85, mo, '#4a3a60')
+            t.shade(.55, t.soft(.055 * k - np.linalg.norm(t.w - P(.095, .020, q * .072), axis=1), .02), '#8676ac')
+            gold(t, t.soft(.018 * k - np.linalg.norm(t.w - S.snap(P(.315, 0, q * .069))[0], axis=1), .003), .008)
+
+
+b = m.bone
+b('root', (0, 0, 0), (0, 0, .4)); b('sea', (0, .1, 0), (0, .1, .4), 'root'); b('body', WC - UP * .5, WC, 'root'); b('wheel', WC, WC + UP * .6, 'body')
+for i, h in enumerate(HD):
+    b(f'ch{i}', WC + (h['o'] - WC) * .35, h['o'], 'body')
+    b(f'na{i}', h['N'][0], h['N'][1], f'ch{i}'); b(f'nb{i}', h['N'][1], h['N'][3], f'na{i}'); b(f'hd{i}', h['P'](0, 0), h['P'](.45, 0), f'nb{i}')
+LN = []
+for i, q, a, f, k in LEGS:
+    n = f'{i}{"L" if q > 0 else "R"}'
+    b('a' + n, a[0], a[1], f'ch{i}'); b('b' + n, a[1], a[2], 'a' + n); b('c' + n, a[2], a[3], 'b' + n); b('d' + n, a[3], a[4], 'c' + n)
+    LN.append((n, i, q, np.cross(UP, f)))
+g = S.mesh(.0165, 27000, marble_horses)
+# every point follows the bones of its own horse only: the necks stand close together
+v = g.v
+who = np.stack([np.min([np.linalg.norm(v - p, axis=1) for p in (h['N'][0], h['N'][1], h['N'][2], h['N'][3], h['P'](.25, 0), h['o'])], 0) for h in HD])
+for (n, i, q, ax), (_, _, a, _, _) in zip(LN, LEGS):
+    who[i] = np.minimum(who[i], np.min([np.linalg.norm(v - p, axis=1) for p in (a[0], a[1], a[2], a[3], a[4], (a[1] + a[2]) / 2, (a[2] + a[3]) / 2)], 0))
+soft_ = np.exp(-who / .035); soft_ /= soft_.sum(0) + 1e-12
+W = {}
+for i, h in enumerate(HD):
+    names = ['body', f'ch{i}', f'na{i}', f'nb{i}', f'hd{i}'] + [c + n for n, j, *_ in LN if j == i for c in 'abcd']
+    gg = Geo(v, []); gg.w = ('skin', names, 5)
+    for n_, w in m._weights(gg).items():
+        W[n_] = W.get(n_, 0) + w * soft_[i]
+tot = sum(W.values())
+
+keep = {k_: w / tot for k_, w in W.items()}
+top = np.sort(np.array(list(keep.values())), axis=0)[-4]
+keep = {k_: np.where(w >= top, w, 0) for k_, w in keep.items()}; tot = sum(keep.values())
+_old = m._weights
+m._weights = lambda g_: {k_: w / tot for k_, w in keep.items()} if g_.w[0] == 'map' else _old(g_)
+g.w = ('map', list(keep), 0)
+m.add(g)
+for i, h in enumerate(HD):
+    for q in (1, -1):
+        eye(m, h['P'](.095, .020, q * .072), unit(h['s'] * q + h['f'] * .42 + UP * .08), .038 * h['k'], f'hd{i}', up=h['hu'] * .5 - h['hd'], tall=.66, ring_=False)
+
+# ---------------------------------------------------------------- the wheel: rim, ten columns, hub, rays. All paint repeats every tenth of a turn
+RI, RO = 1.32, 1.56
+sec = [(RI, -.10), (RI + .03, -.13), (RO - .03, -.13), (RO, -.10), (RO, .10), (RO - .03, .13), (RI + .03, .13), (RI, .10)]
+flat_ = lambda prof, n: _kit._stitch([np.stack([r * np.sin(np.linspace(0, 2 * pi, n, endpoint=False)), np.full(n, y), r * np.cos(np.linspace(0, 2 * pi, n, endpoint=False))], 1) for r, y in prof + [prof[0]]], False, 60)
+
+
+def shine(t, r, lo_, hi_):
+    """Gold that keeps its light while the wheel turns: its tone follows the form, not the sky."""
+    k = np.clip((r - lo_) / (hi_ - lo_), 0, 1)
+    t.paint(t.ramp(k, [(0, O1), (.35, O2), (.6, O3), (1, O2)]))
+
+
+def rim(t):
+    q = t.p - WC; r = np.hypot(q[:, 0], q[:, 2]); a = (np.arctan2(q[:, 0], q[:, 2]) / (2 * pi)) % 1
+    shine(t, r, RI, RO)
+    side = sst(np.abs(t.n[:, 1]), .5, .7)
+    frieze(t, 0, r, 1.44, .175, 'key', (a, 80 * .175 * .56 * 1.18), side)
+    e = np.abs(((a * 40) % 1) - .5) / 40 * 2 * pi * RO
+    t.paint(B1, t.soft(.052 - e) * (1 - side) * (r > 1.45))
+
+
+rg = flat_(sec, 90).move(*WC); rg.p0 = rg.v.copy()
+m.add(rg.use('metal').paint(O2).surface('smooth').brush(rim), 'wheel')
+rows = 20                                                                            # the rays: one star, long and short in turn
+P_ = []
+for i in range(rows * 4):
+    a = 2 * pi * i / (rows * 4); j = i % 8
+    P_.append(((1.95 if j == 0 else 1.78 if j == 4 else 1.60 if j in (2, 6) else 1.68) , a))
+V = [[r * sin(a), y, r * cos(a)] for y in (-.045, .045) for r, a in [(1.50, a) for _, a in P_]] + [[r * sin(a), y * (.25 if r > 1.7 else 1), r * cos(a)] for y in (-.045, .045) for r, a in P_]
+n = len(P_); F = []
+for i in range(n):
+    j = (i + 1) % n
+    F += [(i, j, 2 * n + j, 2 * n + i), (n + j, n + i, 3 * n + i, 3 * n + j), (2 * n + i, 2 * n + j, 3 * n + j, 3 * n + i)]
+st = Geo(np.array(V), F, mat='metal', sharp=40)
+if st.normals()[2 * n + 1] @ A(0, -1, 0) < -.2:
+    st.f = [x[::-1] for x in st.f]
+
+
+def rays(t):
+    r = np.hypot(t.p[:, 0] - WC[0], t.p[:, 2] - WC[2])
+    t.paint(t.ramp(r, [(1.5, O0), (1.65, O1), (1.8, O2), (1.95, O3)]))
+
+
+st.v = st.v + WC; st.p0 = st.v.copy()
+m.add(st.paint(O2).surface('smooth').brush(rays), 'wheel')
+for i in range(10):
+    a = 2 * pi * (i + .5) / 10; d = A(sin(a), 0, cos(a))
+
+    def col(t):
+        an = (np.arctan2(t.y, t.x) / (2 * pi)) % 1; s_ = np.sin(((an * 10) % 1) * pi); z = t.z / t.z.max()
+        t.paint(t.ramp(z, [(0, M1), (.4, M2), (1, M3)])).shade(.5, s_ ** 2, '#8676ac').raise_(-.010, s_)
+        for c, w in ((.02, .05), (.60, .022), (.97, .045)):
+            on = t.soft(w - np.abs(t.z - c * t.z.max())); t.paint(O2, on).raise_(.008, on)
+    m.add(tube([WC + d * .42, WC + d * .85, WC + d * 1.36], [.088, .082, .072], section=flutes(10, .14), res=2, cap='flat', sharp=180).use('stone').paint(M2).surface('smooth').brush(col), 'wheel')
+hub = lathe([(0, -.20), (.30, -.19), (.44, -.13), (.50, -.06), (.50, .06), (.46, .14), (.36, .20), (.20, .26), (0, .29)], 48, 2, 180).rot(-90, 0, 0)
+
+
+def hub_(t):
+    q = t.p - WC; r = np.hypot(q[:, 0], q[:, 2]); a = (np.arctan2(q[:, 0], q[:, 2]) / (2 * pi)) % 1
+    shine(t, r, 0, .5)
+    bk = (t.p[:, 1] > WC[1]) * 1.
+    t.paint(t.ramp(r, [(0, B2), (.30, B1)]), t.soft(.335 - r) * bk)
+    k = np.abs(((a * 10 + .5) % 1) - .5) / 10 * 2 * pi * r                            # ten leaves of laurel round the sign
+    lf = t.soft(.030 * (1 - np.minimum(np.abs(r - .245) / .070, 1) ** 2) - k) * (np.abs(r - .245) < .070) * bk
+    t.paint(O3, lf).raise_(.007, lf)
+    m_ = np.maximum(t.soft(.011 - np.abs(r - .335)), t.soft(.010 - np.abs(r - .150))) * bk
+    t.paint(O2, m_).raise_(.009, m_)
+    ry = t.soft(.020 * (1 - r / .125) - np.abs(((a * 10) % 1) - .5) / 10 * 2 * pi * r) * bk
+    t.paint(O3, np.maximum(ry, t.soft(.035 - r)) * bk).raise_(.006, ry)
+
+
+hub = hub.move(*WC); hub.p0 = hub.v.copy()
+m.add(hub.use('metal').paint(O2).surface('smooth').brush(hub_), 'wheel')
+
+# ---------------------------------------------------------------- the sea of stone: a swell and curling crests
+E = Stone()
+E.egg((0, .22, .14), (1.55, .95, .34), k=.10)
+E.egg((0, .30, .42), (.80, .55, .34), k=.14)
+CR = []
+for i, (x, y, yaw, k) in enumerate(((0, -.62, 0, 1.0), (.72, -.46, 24, 1.1), (-.72, -.46, -24, 1.1), (1.30, -.02, 62, 1.15), (-1.30, -.02, -62, 1.15), (1.15, .72, 125, .95), (-1.15, .72, -125, .95), (0, 1.05, 180, 1.0))):
+    a = math.radians(yaw); f = A(sin(a), -cos(a), 0); s = A(cos(a), sin(a), 0); o = A(x, y, 0)
+    for j, w in enumerate((-.15, .0, .15)):
+        kk = k * (1 - .14 * abs(j - 1))
+        p = [o - f * .22 + UP * .12 + s * w, o - f * .04 + UP * .42 * kk + s * w * 1.1, o + f * .16 + UP * .62 * kk + s * w * 1.1, o + f * .38 + UP * .58 * kk + s * w * 1.0, o + f * .42 + UP * .42 * kk + s * w * .8, o + f * .31 + UP * .38 * kk + s * w * .7]
+        E.limb([np.asarray(q) for q in p], np.array([.18, .155, .130, .100, .066, .014]) * k, k=.13, tag=f'c{i}', res=4)
+    CR.append((o, f, s, k))
+
+
+def sea(t):
+    marble(t, -.1, .85, 91, .5, cut=.15)
+    E.relief(t)
+    low = sst(-t.wz + .05 * t.noise(.3, 4, 2, 'w'), -.58, -.24)
+    t.paint(t.ramp(t.wz, [(0, B0), (.28, B1), (.58, B2)]), low * .92)
+    for o, f, s, k in CR:                                                            # lines of the current run up into every crest
+        q = t.w - o; a, x = q @ f, q @ s
+        near = (np.abs(x) < .40) * (np.abs(a) < .55)
+        c = .5 + .5 * cos((x + .04 * sin(t.wz * 9)) / .085 * 2 * pi)
+        ln = sst(c, .72, .95) * near * sst(t.wz, .10, .25)
+        t.shade(.42, ln, '#8676ac').raise_(-.008, ln)
+        gold(t, t.soft(.060 * k - np.linalg.norm(q - (f * .33 + UP * .39 * k), axis=1) * .55 + .01 * t.noise(.06, 3, 1, 'w')) * near, .005)
+    r = np.hypot(t.wx, (t.wy - .22) * 1.55)
+    frieze(t, 0, t.wz, .085, .10, 'wave', ((np.arctan2(t.wx, -(t.wy - .22)) / (2 * pi)) % 1, 7.6), sst(r, 1.2, 1.3) * (np.abs(t.n[:, 2]) < .8))
+    joint(t, A(.5, .6, .4), (1, .3, .2), .70, .060, 7); joint(t, A(-.8, .1, .3), (.4, 1, .3), .60, .056, 8)
+
+
+m.add(E.mesh(.021, 9500, sea, ground=0.), 'sea')
+
+
+# ---------------------------------------------------------------- moves
+def gallop(L, cyc, amp, spin, stretch=None, extra=None):
+    """The eight legs stride on the air, no two alike; the wheel turns by `spin` tenths of a turn. stretch(f) 0..1 throws all legs forward."""
+    def more(a, f):
+        t = 2 * pi * cyc * f / L
+        st_ = stretch(f) if stretch else 0
+        am = amp(f) if callable(amp) else amp
+        for j, (n, i, q, ax) in enumerate(LN):
+            ph = t + j * 2 * pi * 3 / 8
+            for c, v in (('a', -am * sin(ph) - 34 * st_), ('b', am * .8 * sin(ph + .9) - 10 * st_), ('c', -am * .9 * (sin(ph + 1.7) + .3) + 34 * st_), ('d', am * .4 * sin(ph + 2.2))):
+                a._set(c + n, Quaternion(Vector(ax), math.radians(v)))
+        sp = spin(f) if callable(spin) else spin * f / L
+        a._set('wheel', Quaternion(Vector((0, 1, 0)), math.radians(36 * sp)))
+    return more
+
+
+def ps(at=(0, 0, 0), body=0, tilt=0, turn=0, neck=0, head=0, scale=1., sea=1., fan=0, each=(0, 0, 0, 0)):
+    p = {'body': dict(rot=(body, tilt, turn), loc=at, scale=scale), 'sea': dict(rot=(0, 0, 0), loc=(at[0] * (sea == 1.), at[1] * (sea == 1.) * 1.0, 0), scale=(1, 1, 1) if sea == 1. else (sea, sea, sea))}
+    for i in range(4):
+        q = (1, -1, 1, -1)[i]; e = each[i]
+        p[f'ch{i}'] = (0, 0, q * fan * (.4 if i < 2 else 1)); p[f'na{i}'] = (neck * .5 + e, 0, 0); p[f'nb{i}'] = (neck * .5 + e * .5, 0, 0); p[f'hd{i}'] = (head - e, 0, 0)
     return p
 
 
-def arms(p, key, along, palm=(1, -.3, 0), pole=(-.8, .5, -.7), left=None):
-    """The key in the right hand, its middle at `key`; left = (place, pole, turn) of the free hand."""
-    m.hold(p, -1, key, along, palm, pole)
-    if left:
-        m.place(p, 'arm.L', left[0], left[1], quat(left[2]))
-    return gate(p)
-
-
-def ready(t=0.0):
-    p = m.stand(-1, 8 + t, 1.25, -6 + 6 * t, .50, at=(0, -.10))
-    arms(p, A(-.93, -.50, 1.53 + .015 * t), (-.07, -.08, 1), (1, -.35, 0), left=(A(.90, -.34, 1.52 + .012 * t), (1, .7, 0), (-8, 10, 14)))
-    if t:
-        p['chest'] = (p['chest'][0] - 2.4 * t, *p['chest'][1:]); p['head'] = (-4, 2, 3)
-    return p
-
-
-READY, BREATH = ready(), ready(1)
-m.stance(READY)
-
-
-def shoulders(a, f):
-    """The great domes follow the arms a third of the way."""
-    for nm in ('.L', '.R'):
-        c, u = a.d('chest').to_quaternion(), a.d('upper' + nm).to_quaternion()
-        a.turn('pauld' + nm, c.slerp(u, .22 if c.dot(u) >= 0 else .0))
-
-
-def grip(a, f):
-    shoulders(a, f)
-
-
-# ---------------------------------------------------------------- effects
-_madd = m.add
-
-
-def _add(g, bone=None, *a, **kw):
-    """Whatever hangs on an effect bone is see-through stuff, so that it hides when the effect is off."""
-    if isinstance(bone, str) and bone.startswith('fx_') and g.mat != 'fx':
-        g = g.copy(); g.col[:, 3] = .90; g.use('fx')
-    return _madd(g, bone, *a, **kw)
-
-
-m.add = _add
-
-
-def fxb(n, p, d=UP, L=.3):
-    p = np.asarray(p, float)
-    return m.bone(n, p, p + unit(d) * L, 'root')
-
-
-BIG = 3.0                                                                  # what grows large waits small, high above him
-FAR = A(0, 0, 6.5)
-LOOK = unit(A(0, .18, 1)); LUP = unit(FRONT - LOOK * (FRONT @ LOOK))
-YF, END, OVER = -1.30, A(0, -4.3, 1.60), A(0, -.10, 4.95)                      # the gate before him, where the sun strikes, the middle of the ring
-SK = 1 / BIG
-L0, L1, L2, L3 = '#d9791a', '#ffb02e', '#ffd977', '#fff8dc'
-
-
-def showA(K, bone, home, *keys):
-    """show() with true places: loc is where the thing stands, home where it waits."""
-    show(K, bone, *[(f, sc, tuple(np.asarray(at, float) - home), *rest) for f, sc, at, *rest in keys])
-
-
-SUNP = FAR
-
-
-def strip_(P, N, w):
-    T, S_, N = frame_along(np.asarray(P, float), N); k = len(P)
-    v = np.stack([P - S_ * w[:, None], P, P + S_ * w[:, None]], 1).reshape(-1, 3)
-    return Geo(v, [(i * 3 + j, i * 3 + j + 1, i * 3 + j + 4, i * 3 + j + 3) for i in range(k - 1) for j in range(2)], sharp=180)
-
-
-fxb('fx_sun', SUNP, LOOK)                                                  # the sun that comes through: a heart, two crowns of flames, a ring
-g = ball((.44 * SK, .44 * SK, .44 * SK), 26, 16); g.col[:, :3] = ramp([(0, L2), (.6, L3), (1, '#ffffff')], smoothstep(np.abs(g.v[:, 2]), 0, .44 * SK))
-m.add(seat(g, SUNP, LOOK, LUP).use('glow:' + GL), 'fx_sun')
-for j, (n, r0, L, W, cc, z) in enumerate(((12, .40, .92, .34, [(0, L3), (.5, L2), (1, L1)], .02), (12, .40, 1.25, .30, [(0, L1), (1, L0)], -.05))):
-    for i in range(n):
-        a = 2 * pi * (i + .5 * j) / n
-        d2 = A(sin(a), cos(a), 0); t2 = A(cos(a), -sin(a), 0)
-        q = np.linspace(0, 1, 8)
-        P = (d2 * r0 + np.outer(q * L, d2) + np.outer(.13 * L * sin(q * pi * 1.3), t2)) * SK + [0, 0, z * SK] + np.outer((.34 if j == 0 else -.30) * L * q ** 1.5 * SK, A(0, 0, 1))      # two crowns, one rising, one falling: round from every side
-        g = sweep(P, A(0, 0, 1), W / 2 * SK * np.interp(q, *RAY), .07 * SK, 0, 8)
-        m.add(seat(tone(g, cc, None, L3, .15), SUNP, LOOK, LUP).use('glow:' + GL), 'fx_sun')
-DV = END - OVER
-fxb('fx_beam', OVER, DV)                                                   # the way it takes: five thin ribbons of light
-for i in range(5):
-    t = np.linspace(0, 1, 14); an = 2 * pi * i / 5
-    e1 = unit(np.cross(DV, A(1, 0, 0))); off = np.outer(cos(an + 1.6 * t), A(1, 0, 0)) + np.outer(sin(an + 1.6 * t), e1)
-    P = OVER + np.outer(t, DV) + off * (.62 - .25 * t)[:, None]
-    g = strip_(P, off, .075 * sin(pi * np.clip(t * .94 + .03, 0, 1)))
-    g.col[:, :3] = ramp([(0, L1), (1, L3)], np.repeat(t, 3)); g.col[:, 3] = np.repeat(.75 * t ** .7, 3); m.add(g.use('fx'), 'fx_beam')
-fxb('fx_floor', A(0, GY - .1, .02), FRONT)                                  # what the open gate paints on the ground, and in the air behind him
-for i in range(5):
-    b0 = (i - 2) * .20; w0, w1 = .07, .20
-    v = np.array([(b0 - w0, GY - .15, .02), (b0 + w0, GY - .15, .02), (b0 * 3.2 + w1, GY - 3.2, .02), (b0 * 3.2 - w1, GY - 3.2, .02)])
-    m.add(Geo(v, [(0, 1, 2, 3)], np.array([[*rgb(L2), .75]] * 2 + [[*rgb(L1), 0]] * 2), mat='fx', sharp=180), 'fx_floor')
-fxb('fx_door', A(0, GY, Z0 + .1), UP)                                       # a thin sheet of light that fills the doorway
-v = [(x_ * (RA - .03), GY + .02, z_) for z_ in (Z0 + .1, 1.6, 2.6, ZS + .1, ZS + RA * .8) for x_ in ((-1, 0, 1) if z_ < ZS + .2 else (-.45, 0, .45))]
-m.add(Geo(np.array(v), [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3) for i in range(4) for j in range(2)],
-          np.array([[*rgb(L3 if k % 3 == 1 else L2), (.05, .20, .42, .55, .45)[k // 3] * (1 if k % 3 == 1 else .45)] for k in range(15)]), mat='fx', sharp=180), 'fx_door')
-fxb('fx_star', END, LOOK)
-m.add(star(2.6, 12, .12, '#ffffff', L2).aim(END + LOOK * .3, LOOK, LUP), 'fx_star')
-for j in range(2):
-    fxb(f'fx_ring{j}', END, LOOK)
-    m.add(disc_ring(1.75, .20, 80, '#ffffff', L1, 1, .15).aim(END, LOOK, LUP), f'fx_ring{j}')
-SH = []
-for i in range(12):
-    a = 2 * pi * i / 12 + .2
-    SH.append(unit(A(cos(a), sin(a) * .85, .35 + .45 * (i % 3))))
-    n = fxb(f'fx_mote{i}', END)
-    m.add(lathe([(0, -.15), (.055, 0), (0, .15)], 10, 1, 180).aim(END, SH[-1], UP).paint(L2).use('glow:' + GL), n)
-HP = FAR + A(0, 0, 1.2)
-for i, q in enumerate((1, -1)):                                            # the great ring in two halves, with flames
-    n = fxb(f'fx_half{i}', HP, UP)
-    for g in half_ring(q, 1.62 * SK, .125 * SK, 7, 173, 40):
-        m.add(seat(g, HP, FRONT, UP), n)
-    for k in range(6):
-        a = math.radians(15 + 30 * k); d2 = A(q * sin(a), cos(a), 0)
-        g = petal(d2 * 1.76 * SK, d2, (0, 0, 1), (.74 if k % 2 else .48) * SK, .32 * SK, 0, RAY, .08 * SK, 0, 8, 0, .03 * SK)
-        m.add(seat(tone(g, [(0, L1), (.6, L2), (1, L3)], None, L3, .15).use('glow:' + GL), HP, FRONT, UP), n)
-fxb('fx_wave', A(0, -1.7, 1.9), FRONT)
-m.add(disc_ring(1.8, .20, 80, '#ffffff', L1, 1, .3).aim(A(0, -1.7, 1.9), unit(A(0, -1, .25)), UP), 'fx_wave')
-fxb('fx_dust', A(0, YF, .03))
-m.add(disc_ring(1.55, .16, 72, L3, L1, 1, .2).move(0, YF, .03), 'fx_dust')
-m.add(disc_ring(1.25, .04, 72, L3, L3, .9, .8).move(0, YF, .032), 'fx_dust')
-
-
-def fires(K, keys):
-    """The two halves behind the head: frame -> (how far apart, scale)."""
-    for f, (ap, sc) in keys.items():
-        for q, nm in ((1, '.L'), (-1, '.R')):
-            K.setdefault(f, {})['halo' + nm] = dict(loc=tuple(HX * q * ap), scale=max(sc, .001))
-
-
-K = m.blink({}, 40, shut=.35)
-fires(K, {0: (0, 1), 45: (.045, 1.02), 90: (0, 1)})
-m.play('idle', 90, {0: READY, 45: BREATH}, K, grip, loop=True, step=3)
-
-# ---------------------------------------------------------------- attack: the gate comes down before him, the key turns, the sun comes through
-ATT, HIT = 84, 44
-COIL = arms(m.fight(1, .34, 1.05, 20, 12, (0, -.35)), A(-.98, -.42, 1.62), (-.16, .10, 1), (1, -.2, .1), left=(A(.62, -.62, 1.50), (1, .4, -.4), (-10, 20, -20)))
-COIL['head'] = (12, 0, 0)
-RAISE = arms(m.fight(1, .10, 1.05, 8, -5, (0, -.45)), A(-.86, -.42, 3.02), (-.22, .10, 1), (1, -.2, .2), (-1, .2, -.4), left=(A(.98, -.44, 3.00), (1, .3, -.6), (0, -105, -10)))
-RAISE['head'] = (-16, 0, 0); RAISE['chest'] = (-10, 0, RAISE['chest'][2])
-STRIKE = arms(m.fight(1, .72, 1.20, -14, 18, (0, -1.35)), A(-.30, -1.62, 1.86), (.10, -1, .02), (1, .1, 0), (-1, .5, .1), left=(A(1.12, -.30, 1.72), (1, .6, -.4), (0, 20, 30)))
-FOLLOW = arms(m.fight(1, .66, 1.20, -12, 15, (0, -1.30)), A(-.32, -1.56, 1.84), (.08, -1, .06), (1, .1, 0), (-1, .5, .1), left=(A(1.10, -.32, 1.74), (1, .6, -.4), (0, 20, 30)))
-BACK = arms(m.fight(1, .16, .90, 10, 2, (0, -.35)), A(-.98, -.62, 1.66), (-.10, -.20, 1), (1, -.35, 0), left=(A(.92, -.44, 1.56), (1, .6, -.3), (-8, 10, 10)))
-K = m.blink({}, 76)
-D = lambda f, k, t=0: K.setdefault(f, {}).update({'door.L': dict(rot=(0, 0, -k)), 'door.R': dict(rot=(0, 0, k))})      # they swing away behind it
-for f, k in ((19, 0), (22, 10), (29, 118), (32, 106), (36, 110), (58, 108), (69, 0)):
-    D(f, k)
-fires(K, {16: (0, 1), 26: (.10, 1.04), 34: (.20, 1.10), HIT: (.15, 1.06), 58: (.08, 1.02), 70: (0, 1)})
-show(K, 'fx_door', (20, (.05, 1, 1)), (28, (1, 1, 1)), (36, (1, 1, 1)), (56, (.9, 1, .9)), (66, (.02, 1, 1)))
-showA(K, 'fx_sun', SUNP, (21, .06 * BIG, A(0, GY, 1.9), (72, 0, 0)), (28, .30 * BIG, A(0, GY, 2.9), (72, 0, 0)), (34, .72 * BIG, OVER, (30, 0, 0)), (38, .80 * BIG, OVER + A(0, .10, .06), (22, 0, 0)), (HIT, 1.02 * BIG, END, (6, 0, 0)), (HIT + 4, 1.30 * BIG, END, (0, 0, 14)), (HIT + 9, 1.18 * BIG, END + A(0, 0, .04), (0, 0, 28)), (HIT + 17, 1.22 * BIG, END + A(0, 0, .1), (0, 0, 48)), (HIT + 23, 0, END + A(0, 0, .2), (0, 0, 75)))
-show(K, 'fx_beam', (39, (.5, .10, .5)), (HIT, (1, 1, 1)), (50, (1.1, 1, 1.1)), (57, (.03, 1, .03)))
-show(K, 'fx_floor', (22, (.5, .10, 1)), (29, (1, 1, 1)), (56, (1.05, 1, 1)), (65, (.05, 1, 1)))
-show(K, 'fx_star', (HIT - 1, .2), (HIT + 3, 1.1), (HIT + 9, 0))
-for j in range(2):
-    show(K, f'fx_ring{j}', (HIT + 3 * j, .3), (HIT + 7 + 3 * j, 1.25), (HIT + 12 + 3 * j, 1.6), (HIT + 15 + 3 * j, 0))
-for i, d in enumerate(SH):
-    s_ = 1.6 + .5 * (i % 3)
-    show(K, f'fx_mote{i}', (HIT + 1, .5, (0, 0, 0)), (HIT + 8, 1.3, tuple(d * s_)), (HIT + 17, 1.0, tuple(d * 1.4 * s_)), (HIT + 24, 0, tuple(d * 1.6 * s_)))
-m.play('attack', ATT, {10: COIL, 13: COIL, 25: RAISE, 38: RAISE, HIT - 1: STRIKE, 56: FOLLOW, 71: BACK}, K, grip, hit=HIT)
-
-# ---------------------------------------------------------------- defend: the gate stands, and round it closes the ring
-DEF, GA, GB = 70, 14, 50
-LEFT = lambda y: (A(.34, y, 1.92), (1, .3, -.5), (-70, 0, 10))
-WARD = arms(m.fight(1, .55, 1.05, 14, 8, (0, .05)), A(-1.02, -.20, 1.62), (-.16, .06, 1), (1, -.2, .1), left=(A(.80, -.70, 2.02), (1, .3, -.5), (-60, 0, 0)))
-WALL = arms(m.fight(1, .72, 1.05, 14, 12, (0, .10)), A(-1.02, -.16, 1.52), (-.12, -.06, 1), (1, -.3, .1), left=LEFT(YF + .46))
-PUSH = arms(m.fight(1, .86, 1.08, 16, 16, (0, .25)), A(-1.02, -.08, 1.46), (-.12, -.06, 1), (1, -.3, .1), left=LEFT(YF + .56))
-K = m.blink({}, 28, 60, shut=.4)
-fires(K, {8: (0, 1), 16: (.10, 1.06), 29: (.05, 1.0), 33: (.16, 1.12), GB: (.08, 1.03), 62: (0, 1)})
-off = lambda f, x, y, z=0.0, yaw=0.0: K.setdefault(f, {}).update(gate=dict(loc=(x, y - GY, z), rot=(0, 0, yaw)))      # the gate glides round him to the front, and home again
-for q_ in ((0, 0, GY, 0, 0), (4, 1.35, GY - .02, .25, 18), (8, 2.05, -.35, .32, 62), (11, 1.35, YF - .15, .25, 34), (GA, 0, YF, 0, 0), (27, 0, YF), (31, 0, YF + .10), (38, 0, YF), (GB, 0, YF), (GB + 5, 1.35, YF - .12, .22, 34), (GB + 10, 2.05, -.30, .30, 62), (GB + 14, 1.30, GY - .02, .18, 18), (GB + 19, 0, GY)):
-    off(*q_)
-RP = A(0, YF - .42, 2.02)
-for i, q in enumerate((1, -1)):
-    showA(K, f'fx_half{i}', HP, (GA - 6, .45 * BIG, RP + A(q * 1.7, .3, -.2), (0, 0, q * 40)), (GA + 1, 1.04 * BIG, RP + A(-q * .02, 0, 0), (0, 0, 0)), (GA + 4, 1.0 * BIG, RP, (0, 0, 0)), (26, 1.0 * BIG, RP), (31, 1.10 * BIG, RP + A(q * .07, .10, 0), (0, 0, 0)), (37, 1.0 * BIG, RP),
-          (GB, 1.0 * BIG, RP), (GB + 7, .35 * BIG, RP + A(q * 1.5, .3, 0), (0, 0, q * 40)), (GB + 9, 0, RP + A(q * 1.7, .3, 0), (0, 0, q * 50)))
-show(K, 'fx_wave', (30, .4), (37, 1.3), (42, 1.6), (45, 0))
-show(K, 'fx_dust', (GA - 2, .2), (GA + 4, 1.1), (30, 1.0), (GB, 1.0), (GB + 6, 0))
-m.play('defend', DEF, {8: WARD, GA + 1: WALL, 27: WALL, 31: PUSH, 39: WALL, GB: WALL, GB + 9: WARD}, K, grip, guard=(GA, GB))
-
-# ---------------------------------------------------------------- summon: curled round the ring of light; it parts, rises behind his head, and the gate comes up beside him
-SUM = 63
-RING0 = A(0, -.62, 1.22)
-
-
-def curl(head, lean, sink=2.30):
-    p = gate(m.fight(1, sink, .46, 6, lean, (0, -.10)), -4.95)
-    m.place(p, 'leg.R', A(-.26, .66, m.P['ankle'][2] + .11), (-.25, -.6, -1), quat((40, 0, -10)))
-    m.hold(p, -1, A(-.98, -.46, 1.50), (-.03, .02, 1), (1, -.35, 0), (-1, .4, -.2))
-    m.place(p, 'arm.L', A(.42, -.72, .92), (1, .1, -.3), quat((0, 40, -70)))
-    p['head'] = head
-    return p
-
-
-CURL, WAKE = curl((30, 0, 0), 26), curl((-6, 0, 0), 8, 2.20)
-RISE = gate(m.stand(-1, 2, 1.25, 0, at=(0, -.10)), -1.5)
-m.hold(RISE, -1, A(-1.14, -.42, 1.95), (-.14, -.05, 1), (1, -.35, 0), (-1, .5, -.4)); m.place(RISE, 'arm.L', A(1.12, -.62, 1.95), (1, .3, -.4), quat((0, -95, -10)))
-RISE['head'] = (-12, 0, 0); RISE['chest'] = (-8, -5, -5)
-SET = ready(); SET['hips']['loc'] = tuple(np.array(SET['hips']['loc']) - A(0, 0, .10 * U))
-K = {}
-for f_, v in ((1, .05), (15, .05), (20, 1.4), (34, 1.0), (SUM, 1)):
-    K.setdefault(f_, {}).update({'eye.L': dict(scale=(1, 1, v)), 'eye.R': dict(scale=(1, 1, v))})
-fires(K, {0: (.2, .001), 34: (.2, .001), 38: (.13, 1.12), 44: (0, .98), 50: (0, 1)})
-HB = HO + A(0, .10, 0)
-for i, q in enumerate((1, -1)):
-    showA(K, f'fx_half{i}', HP, (1, .42 * BIG, RING0, (0, 0, 0)), (14, .45 * BIG, RING0, (0, 0, 0)), (19, .50 * BIG, RING0 + A(q * .16, -.05, .08), (0, 0, 0)), (28, .52 * BIG, A(q * 1.05, -.35, 2.45), (0, 0, q * 35)), (36, .36 * BIG, HB + A(q * .10, 0, 0), (0, 0, 0)), (39, 0, HB, (0, 0, 0)))
-GO = (0, GY - YF, 0)
-show(K, 'fx_dust', (34, .2, GO), (41, .75, GO), (52, .95, GO), (57, 0, GO))
-D(38, 0); D(46, 78); D(50, 78); D(60, 0)                                   # it opens once, for him
-show(K, 'fx_door', (40, (.05, 1, 1)), (46, (1, 1, 1)), (51, (1, 1, 1)), (59, (.02, 1, 1)))
-for i, d in enumerate(SH):
-    b_ = HB - END
-    show(K, f'fx_mote{i}', (36, .4, tuple(b_)), (43, 1.0, tuple(b_ + d * [1, .5, 1] * 1.0)), (54, 0, tuple(b_ + d * [1, .5, 1] * 1.5)))
-m.play('summon', SUM, {0: CURL, 14: CURL, 22: WAKE, 25: WAKE, 36: RISE, 40: RISE, 46: SET, SUM: READY}, K, grip)
-
-
-# ---------------------------------------------------------------- leave out what can never be seen
-def lighten(rays=22):
-    """Rigid parts of one bone hide each other for good: drop the faces that are closed in on every side, and thin the densest pieces."""
-    from mathutils.bvhtree import BVHTree
-    m._dress()
-    for f in m._forms:
-        f._dress()
-    m._forms.clear(); m._dress = lambda: None
-    count = lambda: sum(len(q) - 2 for g in m.parts for q in g.f)
-    k = np.arange(rays) + .5
-    ph, th_ = np.arccos(1 - 2 * k / rays), np.pi * (1 + 5 ** .5) * k
-    dirs = [Vector(q) for q in np.stack([cos(th_) * sin(ph), sin(th_) * sin(ph), cos(ph)], 1)]
-    n0, groups = count(), {}
-    for g in m.parts:
-        if g.fx:
-            continue
-        if g.w[0] == 'map' and max(v.max() for v in g.w[1].values()) > .985 and max(np.ptp(v) for v in g.w[1].values()) < .02:
-            g.w = ('rigid', [max(g.w[1], key=lambda q: g.w[1][q].max())], 0)
-        if g.w[0] == 'rigid':
-            groups.setdefault(g.w[1][0], []).append(g)
-    def thin(g, n):
-        """Fewer triangles for a soft part, its weights carried over from the nearest old points."""
-        if sum(len(q) - 2 for q in g.f) <= n:
-            return
-        if g.w[0] == 'map':
-            v0, w0_ = g.v.copy(), g.w[1]
-            kd = KDTree(len(v0))
-            for i, p in enumerate(v0):
-                kd.insert(p, i)
-            kd.balance()
-            g.decimate(n)
-            near = [kd.find_n(p, 3) for p in g.v]
-            ix = np.array([[x[1] for x in q] for q in near]); ds = np.array([[1 / (x[2] + 1e-5) for x in q] for q in near]); ds /= ds.sum(1, keepdims=True)
-            g.w = ('map', {b: (np.asarray(v)[ix] * ds).sum(1) for b, v in w0_.items()}, 0)
-        else:
-            g.decimate(n)
-
-    dense = lambda g: sum(len(q) - 2 for q in g.f)
-    for g in m.parts:                                                       # the armour of the chest keeps its shape
-        if g.w[0] == 'map' and ('spine' in g.w[1] or 'hand.L' in g.w[1] and 'upper.L' not in g.w[1]) and dense(g) > 1500 and g.mat in ('metal', 'bone'):
-            g.keep = True
-    for g in m.parts:
-        if g.fx or getattr(g, 'keep', False) or g.sharp == 181:
-            continue
-        c_ = dense(g)
-        if g.mat == 'skin' and c_ > 5000:
-            thin(g, 3000)
-        elif g.mat == 'skin' and c_ > 3000:
-            thin(g, 1300)
-        elif c_ > 420 and g.w[0] == 'map' and g.mat in ('cloth', 'metal', 'bone'):
-            thin(g, int(c_ * THIN))
-        elif c_ > 420 and g.mat == 'metal' and not g.w[0] == 'map' and not g.w[1][0].startswith('fx'):
-            thin(g, int(c_ * .36))
-    for gs_ in groups.values():
-        v, f, n = [], [], 0
-        for g in gs_:
-            v.append(g.v); f += [tuple(i + n for i in q) for q in g.f]; n += len(g.v)
-        tr = BVHTree.FromPolygons([tuple(p) for p in np.vstack(v)], f)
-        for g in gs_:
-            if getattr(g, 'keep', False) or (g.sharp == 181 and g.w[1][0][:4] in ('halo', 'door', 'gate')):
-                continue
-            keep = []
-            for q in g.f:
-                p = g.v[list(q)]; c = p.mean(0)
-                nn_ = np.cross(p[1] - p[0], p[2] - p[0]) if len(q) == 3 else np.cross(p[2] - p[0], p[3] - p[1])
-                l = np.linalg.norm(nn_)
-                if l < 1e-13:
-                    continue
-                nn_ = Vector(nn_ / l)
-                if not all(tr.ray_cast(Vector(x) + nn_ * .0012, d, 4)[0] is not None for x in (c, *(c + (p - c) * .8)) for d in dirs if d.dot(nn_) > .08):
-                    keep.append(q)
-            if 0 < len(keep) < len(g.f):
-                ids = sorted({i for q in keep for i in q}); mp_ = {i: j for j, i in enumerate(ids)}
-                p0_ = g._p0()[ids]
-                g.v, g.col, g.f = g.v[ids], g.col[ids], [tuple(mp_[i] for i in q) for q in keep]
-                g.p0 = p0_
-    print('  hidden triangles left out:', n0 - count())
-    if '--count' in sys.argv:
-        by = {}
-        for g in m.parts:
-            k_ = (g.mat, list(g.w[1])[0] if g.w[0] == 'rigid' else '*' + list(g.w[1])[0]); by[k_] = by.get(k_, 0) + sum(len(q) - 2 for q in g.f)
-        print('   ', sorted(((v, k_) for k_, v in by.items()), reverse=True)[:22])
-        for g in sorted(m.parts, key=lambda g: -len(g.f))[:28]:
-            print('   ', sum(len(q) - 2 for q in g.f), g.mat, list(g.w[1])[:3], np.round(g.v.mean(0), 2))
-        for mt in ('hair', 'metal', 'bone', 'cloth', 'skin'):
-            print('   ', mt, sum(len(q) - 2 for g in m.parts if g.mat == mt for q in g.f))
-
-
-
-
-if '--draft' not in sys.argv or '--count' in sys.argv:
-    lighten()
+m.stance({})
+ST = ps()
+rings_fx(m, ['fx_w0', 'fx_w1'], 1.0); rings_fx(m, ['fx_g0', 'fx_g1'], 1.0, 'ring')
+fxb(m, 'fx_sun', WC + A(0, -1.2, 0), (0, -1, 0))
+m.add((wreath(1.75, 34, .18, .8) + disc_ring(1.62, 1.50, 60, GF[0], GF[1], .30, .06)).aim(WC + A(0, -1.75, -.2), (0, -1, .05)), 'fx_sun')
+fxb(m, 'fx_arc', (0, -3.0, 1.2))
+m.add((sweep_arc(1.25, 20, 160, .36, .85).rot(0, 90, 0).move(.45, 0, 0) + sweep_arc(1.25, 20, 160, .36, .85).rot(0, 90, 0).move(-.45, 0, 0)).move(0, -2.5, 1.0), 'fx_arc')
+dust = Dust(m, 'chip', 14, .10, 51)
+m.move('idle', 100, {0: ST, 25: ps((0, 0, .035), -1, 1, 1, 2, -1, fan=1, each=(3, -2, -1, 2)), 50: ps((0, 0, -.02), 1, 0, 0, -2, 2, fan=-1, each=(-2, 3, 2, -2)), 75: ps((0, 0, .03), 0, -1, -1, 1, 0, fan=1, each=(1, 1, -3, 3)), 100: ST}, loop=True, step=2, more=gallop(100, 1, 11, 1))
+cv = lambda pts: (lambda f: float(pchip(sorted(pts), [pts[k_] for k_ in sorted(pts)], float(f))))
+AT = A(0, -3.3, 0)
+K = {0: ST, 14: ps((0, .32, .16), -15, neck=-8, head=6, fan=4), 23: ps((0, -.55, .42), -20, neck=-6, head=2, fan=3), 31: ps((0, -1.50, -.16), 16, neck=14, head=-10, fan=-3), 38: ps((0, -1.55, -.10), 13, neck=10, head=-6, fan=-2), 50: ps((0, -1.40, .02), 4, neck=0), 66: ps((0, -.15, .06), -3, neck=-3), 82: ST}
+show(K, 'fx_arc', (26, .5), (31, 1.0), (37, 1.1, (0, 0, -.1)), (42, .2, (0, 0, -.2)))
+show(K, 'fx_w0', (30, .2, tuple(AT)), (38, 1.5, tuple(AT)), (51, 1.8, tuple(AT)), (58, .05, tuple(AT)))
+for i, n in enumerate(('fx_g0', 'fx_g1')):
+    show(K, n, (30 + 4 * i, .2, tuple(AT)), (41 + 4 * i, 2.1, tuple(AT)), (47 + 4 * i, .05, tuple(AT)))
+dust.go(K, 31, AT + UP * .3, 20, 1.3, 1.6)
+m.move('attack', 82, K, step=2, more=gallop(82, 2, cv({0: 11, 14: 24, 40: 16, 82: 11}), cv({0: 0, 14: -.6, 34: 6, 82: 10}), cv({0: 0, 16: 0, 24: .9, 31: .2, 40: 0, 82: 0})), hit=31)
+G = ps((0, .16, -.10), 6, neck=22, head=12, fan=-5)
+K = {0: ST, 12: G, 26: ps((0, .22, -.13), 7, neck=24, head=13, fan=-5), 42: G, 56: ps((0, 0, .04), -2, neck=-4), 70: ST}
+show(K, 'fx_sun', (12, .2), (20, 1), (41, 1.03), (48, .05)); show(K, 'fx_w1', (12, .4), (21, 2.0), (41, 2.05), (48, .05))
+m.move('defend', 70, K, step=2, more=gallop(70, 1, cv({0: 11, 14: 3, 42: 3, 70: 11}), cv({0: 0, 20: 3, 44: 7, 70: 10})), guard=(15, 43))
+# summon: the sea swells out of the ground, and the sun comes up out of it as it does every morning
+K = {0: ps((0, 0, -1.55), 24, neck=26, head=14, scale=.02, sea=.04), 5: ps((0, 0, -1.55), 24, neck=26, head=14, scale=.02, sea=.10), 16: ps((0, 0, -1.35), 22, neck=26, head=14, scale=.20, sea=1.04), 34: ps((0, 0, .10), -12, neck=-10, head=-6, scale=1.03, fan=5), 46: ps((0, 0, .06), -9, neck=-8, head=-8, fan=4), 66: ST}
+show(K, 'fx_w0', (4, .4), (16, 1.9), (36, 2.05), (48, 2.6), (54, .05)); show(K, 'fx_g0', (32, .3), (46, 2.8), (51, .05))
+dust.go(K, 14, (0, 0, .3), 22, 1.7, 2.0)
+m.move('summon', 66, K, step=2, more=gallop(66, 2, cv({0: 8, 20: 20, 46: 22, 66: 11}), cv({0: 0, 14: .5, 40: 7, 66: 10})))
 
 if __name__ == '__main__':
-    if len(sys.argv) > 1 and sys.argv[1].endswith('.png'):
-        clip, *fr = [x for x in sys.argv[2:] if x[:2] != '--'] or ['']
-        v = (('body', 28, 4), ('body', 190, 8), ((A(.05, -.1, 3.05), 1.7), 18, 2), ((A(.2, 0, 2.4), 2.6), -135, 50), ((A(1.4, -.4, 1.7), 3.7), 16, 3))
-        m.preview(sys.argv[1], [((A(0, -.3, 2), 5.4), 28, 4)] * len(fr) if fr else v, clip or None, [int(x) for x in fr] or 0, size=560 if fr else 640)
-    else:
-        m.finish(card=dict(clip='idle', frame=0, yaw=8, pitch=-3, zoom=1.10), ao_tint='#5a3a2a', ao=0 if '--draft' in sys.argv else .5, soft=1)
+    m.finish(card=dict(clip='summon', frame=44, yaw=26, pitch=2, zoom=1.2), ao_tint='#7a6a9a')

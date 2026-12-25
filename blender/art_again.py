@@ -1,4 +1,4 @@
-"""The deck cards of Undead, Dino and Dragon once more, with the creatures these decks have now. Takes the place of the scenes of the same names in
+"""The deck cards of Undead, Dino, Dragon, Tech and Magician once more, with the creatures these decks have now. Takes the place of the scenes of the same names in
 art_fields.py, art_ways.py and art_signs.py (it is read after them).      /opt/blender-venv/bin/python blender/art.py way_undead [draft=1 out=build/art]
 The heroes come from the files the game itself shows (<slug>_web.glb), so they are always the newest; nothing has to be built first."""
 import math
@@ -15,6 +15,7 @@ from art_signs import smoke, curve
 from art_ways import coin, frame, freeze, bend, reach
 
 V3 = Vector
+GRIP, WINGS, QUILL, FAN = .5, .5, .6, .8
 ROAR, LIFT, MAW, EYE, CALL, TWIST = (.8, 1.05), .5, .4, art_signs.sign_dragon, ('summon', 1.4), 0
 
 
@@ -159,3 +160,70 @@ def sign_dragon():
     old = art_signs.hero; art_signs.hero = lambda slug, clip, t, **k: cast(slug, *CALL, **{**k, 'face': k['face'] + TWIST})
     try: EYE()
     finally: art_signs.hero = old
+
+
+# ------------------------------------------------------------------ Tech
+@art
+def field_tech():
+    """Hallowed Ground: Lodegar on the landing field; over the city the lights gather into Polarion."""
+    scene('tech', sky=2.2, dark=1.3); GRADE.update(BRIGHT); camera((-.5, -9.2, .95), (.2, 0, 3.8), lens=28, focus=(-1.2, -4.3, 1.2), f=9); trim(lambda x, y, z: not (z > 2.0 and y > 14 and abs(x) < 15))
+    h = cast('lodegar', 'idle', .6, face=36, size=1.35, glow=1.4); stand(h, -1.25, -4.3, .02)
+    b = cast('polarion', 'idle', .6, face=-40, size=3.9, glow=1.4); veil(b, '#3aa8e0', .30, .6); stand(b, 7.0, 20, 7.2); halo((3.4, 27, 10), 13, '#4aa8f0', .75, 1.4)
+    lamp('AREA', (-5, -8, 5), '#ffffff', 5, to=(-1.1, -4.3, 1.2), size=1.6); lamp('AREA', (-10, 6, 16), '#e4f6ff', 110, to=(2.2, 20, 9), size=4); lamp('AREA', (1.4, -1.8, 3.2), '#5fd8ff', 7, to=(-1.1, -4.3, 1.3), size=1)
+    frame(.05)
+
+
+@art
+def way_tech():
+    """Iron Ascent: one and the same machine, turn after turn: small, larger, towering; every ring of light lifts it a step."""
+    scene('tech', sky=2.0, dark=1.2, at=(2, 5, 0)); GRADE.update(BRIGHT); camera((-1.0, -7.0, .95), (.05, 0, 2.05), lens=34, focus=(-.2, -.3, 1.6), f=9, roll=3); trim(lambda x, y, z: not (z > .6 and y > 17 and abs(x - 2) < 15)); halo((1.6, 20, 5.5), 13, '#7cc8f8', .9, 1.3)
+    for k, (x, y, z, s) in enumerate(((-1.62, -1.55, .10, .42), (-.62, -.20, .30, .74), (1.12, 1.55, .50, 1.32))):
+        r = 1.15 * s; tube([(x, y, q) for q in (0, z * .7, z)], [r * 1.25, r * 1.25, r * 1.15], solid('#22262e', .3, .4), 64); bare(tube([(x + r * 1.27 * math.cos(a), y + r * 1.27 * math.sin(a), z * .72) for a in np.linspace(0, TAU, 90)], .022 + .012 * k, shine('#7fe8ff', 1.6 + 1.2 * k), 10)); h = cast('repulsar', 'idle', .5, face=-22, size=s, glow=1.0 + .5 * k); stand(h, x, y, z + .02)
+    coin('tech', (1.10, -1.75, .88), .56, face=8, tilt=-10, glow=.05, colour='#a8f0ff')
+    lamp('SPOT', (-4, -6, 7), '#ffffff', 40, to=(.2, .2, 1.8), size=.4, angle=46); lamp('AREA', (4, 4, 5.5), '#4fc8ff', 16, to=(.6, 1, 2.2), size=1.8); lamp('AREA', (3.5, -5, 3), '#dff4ff', 4, to=(.4, .4, 1.8), size=2)
+    frame(.09)
+
+
+@art
+def sign_tech():
+    """Core Salvage: the strongest machine has fallen and lies dark; the hand draws the core out of it and takes the light for itself."""
+    scene('tech', sky=2.0, dark=1.15, at=(-3, 5, 0)); GRADE.update(BRIGHT); camera((-.3, -6.6, 1.1), (.05, 0, 1.85), lens=35, focus=(0, -.2, 1.6), f=8, roll=-4); trim(lambda x, y, z: not (z > .6 and y > 17 and abs(x + 3) < 15)); halo((.6, 20, 5), 13, '#7cc8f8', .9, 1.3)
+    d = cast('repulsar', 'idle', .1, face=52, size=1.05, glow=.02, tilt=(-78, 0), dark=.7); stand(d, -1.25, .75, .0)
+    p = cast('palmagon', 'attack', GRIP, face=-38, size=1.42, glow=1.6); stand(p, 1.22, .45, .02); q = V3((-.38, -.55, 2.12)); orb(q, .25, '#22b8f0', 2.6, '#c8f6ff'); halo(q + V3((0, .1, 0)), .8, '#4fd8ff', 1.0, 2.0); bare(tube([V3((-1.1, .3, .85)).lerp(q, t) for t in np.linspace(0, 1, 20)], [.16 - .09 * math.sin(math.pi * t) for t in np.linspace(0, 1, 20)], shine('#4fd8ff', 1.3, .4), 24)); lamp('POINT', q + V3((0, -.2, 0)), '#6fe6ff', 3.5, size=.25)
+    for k, a in enumerate(((-1.15, .25, 1.0), (-.95, -.05, 1.35), (-.68, -.40, 1.72))): a = V3(a); n = (q - V3((-1.2, .3, .9))).normalized(); e = n.to_track_quat('Z', 'Y').to_matrix(); bare(tube([a + e @ V3((.36 * (1 - .2 * k) * math.cos(t), .36 * (1 - .2 * k) * math.sin(t), 0)) for t in np.linspace(0, TAU, 70)], .026, shine('#7fe8ff', 2.4), 10))
+    lamp('SPOT', (-3, -6, 7), '#ffffff', 36, to=(.4, .2, 1.4), size=.4, angle=46); lamp('AREA', (4, 4, 5), '#4fc8ff', 14, to=(.6, .4, 1.8), size=1.6); lamp('AREA', (-4.5, 3, 3.5), '#8ab8ff', 9, to=(-1, .7, .8), size=1.4)
+    frame(.09)
+
+
+# ------------------------------------------------------------------ Magician
+@art
+def field_magician():
+    """Hallowed Ground: Quartowl opens his covers under the great armillary; out of the night Folianix unfolds a thousand leaves."""
+    scene('magician', sky=1.7, dark=1.15); GRADE.update(BRIGHT); camera((-.4, -9.2, 1.0), (.2, 0, 3.9), lens=28, focus=(-1.2, -4.3, 1.2), f=9); trim(lambda x, y, z: not (z > 1.0 and y > 14 and abs(x) < 13))
+    h = cast('quartowl', 'attack', WINGS, face=26, size=1.35, glow=.8); stand(h, -1.05, -4.3, .02)
+    b = cast('folianix', 'idle', .8, face=-12, size=4.6, glow=1.4); veil(b, '#8a5ae8', .34, .75); stand(b, 2.0, 20, 2.4); halo((2.0, 26, 9.5), 12, '#a06cff', .5, 1.5)
+    lamp('AREA', (-5, -8, 5), '#fff2dc', 5, to=(-1.1, -4.3, 1.2), size=1.6); lamp('AREA', (-10, 6, 16), '#ffe6c0', 110, to=(2.0, 20, 9), size=4); lamp('AREA', (1.4, -1.8, 3.2), '#b48cff', 6, to=(-1.1, -4.3, 1.3), size=1)
+    frame(.05)
+
+
+@art
+def way_magician():
+    """Arcane Rite: Blottle writes one rune after the other into the air; each is larger and brighter than the last."""
+    scene('magician', sky=1.5, dark=1.0, at=(2, 5, 0)); GRADE.update(BRIGHT); camera((.2, -6.6, 1.1), (.0, 0, 2.0), lens=35, focus=(0, -.4, 1.8), f=8, roll=3)
+    h = cast('blottle', 'attack', QUILL, face=30, size=1.35, glow=.8); stand(h, -1.05, -.2, .02); coin('magician', (1.02, -.35, 1.12), .66, face=-14, tilt=-8, glow=.25)
+    for k in range(5): a = math.radians(158 - 37 * k); p = V3((.12 + 1.62 * math.cos(a), -.55 - .05 * k, 2.10 + 1.42 * math.sin(a))); art_signs.rune(p, .19 + .065 * k, bpy.context.scene.camera.location, k, '#c08cff', 0, 3.0 + 1.5 * k)
+    lamp('SPOT', (-3.5, -6, 7), '#fff0dc', 34, to=(-.2, 0, 1.5), size=.4, angle=44); lamp('AREA', (4, 4, 5), '#a070ff', 13, to=(0, .3, 2), size=1.6); lamp('AREA', (3.5, -5, 3), '#ffe8d8', 3.4, to=(.1, 0, 1.6), size=2); lamp('POINT', (.6, -1.1, 3.0), '#c09cff', 1.6, size=.4)
+    frame(.08)
+
+
+@art
+def sign_magician():
+    """Falling Constellation: Folianix shakes the runes out of the sky; one after the other they come down on the rival, the first already breaks on his shield."""
+    scene('magician', sky=1.5, dark=.95, at=(-3, 6, 0)); GRADE.update(BRIGHT); camera((.4, -7.0, .95), (.0, 0, 2.15), lens=34, focus=(0, 0, 1.7), f=9, roll=-4); trim(lambda x, y, z: not (z > 1.0 and y > 14 and abs(x + 3) < 9))
+    b = cast('folianix', 'attack', FAN, face=28, size=1.22, glow=1.2); stand(b, -1.75, 2.9, 1.75); v = cast('pavisard', 'defend', .8, face=-52, size=1.28, glow=.3); stand(v, 1.45, .3, .0); c = bpy.context.scene.camera.location
+    S = [V3(q) for q in ((-.62, -.1, 4.02), (.02, -.35, 3.48), (.46, -.60, 2.76), (.62, -.85, 1.86))]
+    for k, p in enumerate(S): art_signs.rune(p, .27 + .07 * k, c, k + 1, '#c08cff', 14 * k, 4 + 1.6 * k)
+    for a, q in zip(S, S[1:]): bare(tube([a.lerp(q, t) for t in np.linspace(.12, .88, 12)], .018, shine('#f0dcff', 3), 8))
+    halo(S[-1] + V3((.1, .1, -.05)), .95, '#c08cff', .55, 2.0); lamp('POINT', S[-1] + V3((.35, .1, .1)), '#c8a0ff', 1.6, size=.3); rocks(16, S[-1], 1.1, .08, mat=solid('#8a6ad0', .5), seed=5, lo=.05)
+    lamp('SPOT', (-3.5, -6, 7), '#fff0dc', 34, to=(.3, .4, 1.8), size=.4, angle=48); lamp('AREA', (4, 4, 5), '#a070ff', 13, to=(.6, .6, 1.8), size=1.6); lamp('AREA', (4, -5, 2.5), '#ffe8d8', 4, to=(1.2, 0, 1.4), size=2)
+    frame(.08)
