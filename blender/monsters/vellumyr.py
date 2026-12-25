@@ -6,28 +6,26 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 import magician as mg
 from decks.dragon import *
-import decks.dragon as dr
+duel()                                                                        # the wedge head with hard brows
 
 A0, A1, A2, P0, P1, P2 = mg.A0, mg.A1, mg.A2, mg.C0, mg.C1, mg.C2
 N0, N1, N2, N3, N4 = '#150c2e', '#2c1a5e', '#4f2f9e', '#7a4cc8', '#b08cf0'
 E = dict(k0='#8a4c18', k1='#c8862c', k2='#f0b444', k3='#ffe6a0', eye='#ffdc6a', deep=N0)
 HIDE = (N0, N1, N2, N3)
-_hide = dr.hide
-dr.hide = lambda *a, **k: _hide(*a, **{'cols': HIDE, **k})                       # the kit is crimson by default: here the arms of the wings are violet as well
 m = Wyrm('vellumyr', 'Vellumyr, Wyrm of the First Page', deck='Magician', role='small', attribute='EARTH', type='Dragon', level=3, atk=1400, defense=1600, range='melee', reach=3.4, accent='#ffd98a',
          lore='Every book of travels has a corner of the map where nothing is drawn. Somebody wrote a warning there in a small neat hand, and something underneath the paper took it for an invitation.')
 m.budget = 45000
-BW, BD, BH = .98, .72, .13
+BW, BD, BH = 1.22, .90, .14
 TOP = .205                                                                  # height of the page
 m.bone('root', (0, 0, 0), (0, 0, .3)); m.bone('book', (0, 0, 0), (0, 0, .2), 'root')
-SP = np.array([(0, .22, .06), (0, .36, .40), (0, .40, .78), (0, .24, 1.14), (0, .02, 1.46), (0, .10, 1.80), (0, .28, 2.13), (0, .10, 2.46)])
-SR = np.array([(.175, .175), (.185, .185), (.205, .21), (.26, .285), (.235, .25), (.158, .168), (.136, .142), (.165, .165)])
+SP = np.array([(0, .20, .10), (0, .36, .40), (0, .60, .76), (0, .42, 1.16), (0, .06, 1.46), (0, .06, 1.80), (0, .28, 2.13), (0, .10, 2.46)])
+SR = np.array([(.215, .215), (.215, .215), (.205, .21), (.26, .285), (.235, .25), (.158, .168), (.136, .142), (.165, .165)])
 B = m.chain('b', SP, 'root')                                                # b1..b7
 BACK = [(0, 1, .3)] * 2 + [(0, 1, .2), (0, .9, .5), (0, 1, .3), (0, 1, -.1), (0, 1, .3), (0, .6, .8)]
 fr = Frame(A(0, -.17, 2.48), .90, -10)
 m.bone('head', SP[7], fr(0, .5, .1), B[-1]); m.bone('jaw', fr(0, -.12, -.06), fr(0, .7, -.10), 'head')
-TP = np.array([(.55, .30, .06), (.66, .40, .34), (.92, .60, .56), (1.26, .72, .50), (1.52, .62, .34), (1.76, .40, .40), (1.86, .20, .62)])     # the tail, root to tip
-TR = [(.115, .115), (.115, .115), (.100, .100), (.080, .080), (.060, .060), (.038, .038), (.012, .012)]
+TP = np.array([(.60, .34, .09), (.66, .40, .34), (.92, .60, .56), (1.26, .72, .50), (1.52, .62, .34), (1.76, .40, .40), (1.86, .20, .62)])     # the tail, root to tip
+TR = [(.165, .165), (.150, .150), (.120, .120), (.080, .080), (.060, .060), (.038, .038), (.012, .012)]
 T_ = m.chain('t', TP, 'root')
 W = dict(shoulder=A(.17, .20, 1.40), elbow=A(.66, .56, 1.86), wrist=A(1.06, .22, 2.46), tips=[A(2.02, .52, 3.02), A(2.36, .98, 2.42), A(2.20, 1.32, 1.72), A(1.66, 1.42, 1.18)],
          trail=A(1.02, 1.20, .92), flank=A(.15, .56, .66), bow=(0, 0, .15))
@@ -65,15 +63,15 @@ def atlas(t):
     side = np.abs(t.n[:, 2]) < .5; f = (~side) * 1.0
     mg.leaf_(t, 1 - .5 * smoothstep(np.abs(u), .20, 0))
     e = np.minimum(np.minimum(np.abs(u) - .12, BW - .10 - np.abs(u)), BD - .10 - np.abs(v))
-    for cx, cy in ((0, -.22), (.55, -.30)):                                    # the page is water where something comes through: rings run out from it
-        d = np.hypot(u - cx, v - cy); R = .30 if cx == 0 else .19
-        k = sm(d, R + .36, R)
-        t.paint(t.ramp(d - R, [(0, '#fff0b8'), (.10, '#ffc862'), (.34, P1)]), k * f)
+    for cx, cy in ((0, -.20), (.60, -.33)):                                    # the page is water where something comes through: rings run out from it
+        d = np.hypot(u - cx, v - cy); R = .32 if cx == 0 else .24
+        k = sm(d, R + .46, R)
+        t.paint(t.ramp(d - R, [(0, '#fff6cc'), (.16, '#ffc456'), (.42, P1)]), k * f)
         for i in range(3):
             t.paint('#b4742a', t.band(d, R + .05 + .085 * i, .020 - .005 * i) * f * (.9 - .25 * i))
-    clear = sm(np.hypot(u, v + .22), .60, .70) * sm(np.hypot(u - .55, v + .30), .46, .54)
+    clear = sm(np.hypot(u, v + .22), .74, .84) * sm(np.hypot(u - .60, v + .33), .60, .68)
     mg.script(t, u, v, f * t.soft(e - .03) * clear, .092, .78, 5)
-    mg.initial(t, u, v, -.74, .48, .20, f)
+    mg.initial(t, u, v, -.93, .62, .24, f)
     mg.rule_frame(t, np.abs(u) - BW / 2 - .03, v, BW / 2 - .06, BD - .02, .045, f, .018)
     mg.edges(t, t.z, side * 1.0, .036)
 
@@ -88,6 +86,21 @@ g = block((2 * BW + .16, 2 * BD + .16, .065), bevel=.024, seg=2).use('bone'); g.
 m.add(g.move(0, 0, .034).brush(boards_), 'book')
 m.add(mg.pages(BW, BD, BH, .42, 18).move(0, 0, .066).brush(atlas), 'book')
 
+def torn(at, r, h, n, seed):
+    """The page it broke through: one rim of torn paper, lit from below."""
+    k = np.random.default_rng(seed).uniform(.55, 1.0, n); k[1::2] *= .45
+    a = np.linspace(0, 2 * pi, n * 4, endpoint=False); tk = np.interp(a, np.arange(n + 1) * 2 * pi / n, np.append(k, k[0]))
+    ring_ = lambda o: np.array([np.stack([at[0] + (r + q * tk * h * 1.0 - o) * cos(a), at[1] + (r + q * tk * h * 1.0 - o) * sin(a), TOP - .06 + o + (.05 + tk * h * z_) * (z_ > 0)], 1) for q, z_ in ((0, 0), (.12, .40), (.45, .80), (1.0, 1.0))])
+    g = sheet_(ring_(.010), ring_(0), True)
+
+    def fn(t):
+        v = np.clip((t.wz - TOP) / h, 0, 1)
+        t.paint(t.ramp(v, [(0, '#ffcf6a'), (.35, P1), (1, P2)])); mg.script(t, np.arctan2(t.wx - at[0], t.wy - at[1]) * r * 1.6, t.wz, 1.0 * (v > .2) * (v < .8), .07, .6, seed)
+    m.add(g.brush(fn), 'book')
+
+
+sheet_ = mg.sheet
+torn((0, .22), .24, .36, 11, 3); torn((.60, .33), .185, .24, 9, 5)
 # ---------------------------------------------------------------- body and tail
 ax = Axis(SP, SR, n=np.array(BACK, float), scales=15, belly=.70, res=8, name='spine')
 g = tube(SP, SR, 26, 8, cap='flat', sharp=180).paint(N2).use('skin').surface('smooth')
@@ -111,7 +124,7 @@ for i, (p, L, W_) in enumerate(((SP[3], .46, .30), (SP[4], .50, .32), (SP[5], .4
     m.add(scute(p + n_ * SR[k][1] * .80, unit(n_ * 1 + UP * .15), unit(UP - n_ * UP @ n_), L, W_, E, bend=16, curl=18, cols=(N0, N1, N2, N3), thick=.030, n=10, sides=12, crest=.2), B[min(k, 6)])
 
 # ---------------------------------------------------------------- wings
-wing(m, W, wing_skin((N1, N2, P1), hem=None, over=wingp, veins=0), E, r=.040, bone_paint=horn((N1, N3, A1, A2), .001), scallop=.17, res=12, cross=8, sag=.09)
+wing(m, W, wing_skin((N1, N2, P1), hem=None, over=wingp, veins=0), E, r=.040, bone_paint=horn((N1, N3, A1, A2), .001), scallop=.17, res=12, cross=8, sag=.09, arm_cols=HIDE)
 
 
 # ---------------------------------------------------------------- head
@@ -138,7 +151,7 @@ fx_arc(m, 'fx_arc', (P2, A1, N3), 1.35, -70, 70, .34, .85)
 # ---------------------------------------------------------------- stance and movement
 wing0 = lambda a, f=0, h=0, s=0: merge({0: both('warm', 0, a, s)}, {0: both('wfore', 0, f, 0)}, {0: both('whand', 0, h, 0)}, {0: {k: v for i in (1, 2, 3, 4) for k, v in both(f'wf{i}b', 0, a * .20, 0).items()}})[0]
 neck = lambda x, z=0, hd=0, j=0: {'b4': (x * .6, 0, z * .2), 'b5': (x, 0, z * .3), 'b6': (x, 0, z * .3), 'b7': (x * .8, 0, z * .2), 'head': (hd, 0, z * .3), 'jaw': (j, 0, 0)}
-m.stance({'b2': (0, 6, 3), 'b3': (0, 5, 3), 'b4': (2, -5, -4), 'b5': (5, -7, 4), 'b6': (6, -4, 6), 'b7': (5, 0, 6), 'head': (-10, 4, 4), 'jaw': (22, 0, 0), **both('warm', 0, 6, 10)})
+m.stance({'b2': (0, 13, 3), 'b3': (0, 7, 3), 'b4': (2, -13, -4), 'b5': (5, -13, 4), 'b6': (6, 1, 6), 'b7': (5, 0, 6), 'head': (-10, 4, 4), 'jaw': (22, 0, 0), **both('warm', 0, 3, 15)})
 SOFT = [dict(bones=T_, w=.34, gain=.6, amp=3.0, axis=(0, 1, 0), most=24)]
 mv = lambda name, L, K, **k: move(m, name, L, K, None, SOFT, **k)
 mv('idle', 90, merge({0: {}, 45: {'b2': (-2, 0, 0), 'b3': (2, 0, 0), **neck(-2.5, 4, 5, 4), **wing0(-6, -3, -3, 4)}, 90: {}}), loop=True, step=3)
