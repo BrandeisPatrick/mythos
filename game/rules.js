@@ -464,7 +464,8 @@ export class Duel {
     }
     const heads = this.is(a, 'Western') && this.rnd() < 0.5, A = this.strike(a, m) + (heads ? this.n(a) : 0);
     if (this.is(a, 'Western')) out.push({ e: 'coin', p: a, heads });
-    if (!t) out.push({ e: 'battle', p: a, z, slug: m.slug, direct: true, atk: A, loss: A }, ...this.hurt(d, A), ...this.fire('hurt', a, m, z));
+    const blow = (p, n) => { const l = this.hurt(p, n); l[0].blow = true; return l; }; // marked: this life was lost in the fight itself, not by an effect
+    if (!t) out.push({ e: 'battle', p: a, z, slug: m.slug, direct: true, atk: A, loss: A }, ...blow(d, A), ...this.fire('hurt', a, m, z));
     else {
       const pos = t.pos, B = this.power(d, t), from = out.length;
       out.push({ e: 'battle', p: a, z, target, slug: m.slug, foe: t.slug, pos, flipped, atk: A, against: B, result: A > B ? 'win' : A < B ? 'lose' : 'tie' });
@@ -481,11 +482,11 @@ export class Duel {
       if (pos === 'atk') {
         if (A >= B) fell(d, target);
         if (A <= B) fell(a, z);
-        if (A !== B) out.push(...this.hurt(A > B ? d : a, Math.abs(A - B)));
+        if (A !== B) out.push(...blow(A > B ? d : a, Math.abs(A - B)));
       } else if (A > B) {
         fell(d, target);
-        if (this.is(a, 'Dino') || this.has(m, 'pierce')) out.push(...this.hurt(d, A - B));
-      } else if (A < B) out.push(...this.hurt(a, B - A));
+        if (this.is(a, 'Dino') || this.has(m, 'pierce')) out.push(...blow(d, A - B));
+      } else if (A < B) out.push(...blow(a, B - A));
       const left = [this.side[a].field[z] === m ? m : null, this.side[d].field[target] === t ? t : null], loss = out.slice(from).some((q) => q.e === 'life' && q.p === d); // who still stands
       if (!left[1]) out.push(...this.fire('fall', d, t, target, left[0] ? z : undefined)); if (!left[0]) out.push(...this.fire('fall', a, m, z, left[1] ? target : undefined));
       if (left[0] && this.side[a].field[z] === m) { if (!left[1]) out.push(...this.fire('win', a, m, z)); if (loss) out.push(...this.fire('hurt', a, m, z)); }
