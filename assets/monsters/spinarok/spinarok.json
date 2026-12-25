@@ -10,26 +10,26 @@
   "defense": 1900,
   "accent": "#ff9a3a",
   "range": "melee",
-  "reach": 4.6,
+  "reach": 5.1,
   "lore": "When his sail stands above the flood, the river halts to learn which way it is to run. Seven kingdoms were built upon his banks, and he remembers each of them by its taste.",
   "model": "spinarok.glb",
   "art": "spinarok_art.png",
-  "tris": 119206,
+  "tris": 119250,
   "bones": 98,
   "size": [
-    1.91,
-    4.78,
-    3.65
+    2.14,
+    5.28,
+    4.07
   ],
   "min": [
-    -0.96,
-    -1.97,
+    -1.07,
+    -2.14,
     -0.0
   ],
   "max": [
-    0.96,
-    2.81,
-    3.64
+    1.07,
+    3.14,
+    4.07
   ],
   "clips": {
     "idle": {

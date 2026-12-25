@@ -16,7 +16,14 @@ import { createVfx, element, tint, SURFACE } from './vfx.js';
 import { quicken } from './life.js';
 
 export const role = (c) => (c.level >= 7 ? 'ace' : c.level >= 5 ? 'medium' : 'small');
-const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board, so that the rank shows at a glance
+const SPAN = { small: 2.5, medium: 3.1, ace: 4.1 }; // metres across on the board
+// The rank shows at a glance: how much of the picture a monster fills (square metres, seen from the table's camera) and how tall, wide and deep it may stand, by level.
+// tools/measure.mjs has measured every body without its spears and wing tips; card.look holds the result.
+const FILL = [2, 2, 2, 2, 2.6, 4.2, 5.4, 7.6, 9], TALL = [2.3, 2.3, 2.3, 2.35, 2.65, 3.2, 3.55, 4.4, 4.85], ROOM = { small: [2.6, 3.2], medium: [3.4, 4.6], ace: [4.5, 5.8] };
+function scaleOf(c) {
+  const l = c.look, r = role(c), more = c.extra ? 1.06 : 1; if (!l) return SPAN[r] / Math.max(c.size[0], c.size[1] * 0.8, c.size[2] * 0.85);
+  return Math.min(Math.sqrt(FILL[Math.min(c.level, 8)] / l.area) * more, TALL[Math.min(c.level, 8)] * more / l.tall, ROOM[r][0] / l.wide, ROOM[r][1] / l.deep);
+}
 export const PITCH = 3, ROW = 3.1, BACK = 6.7, CARD = [1.9, 2.72]; // zone distance, monster row, spell row, card size
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const { lerp, clamp, smoothstep: smooth } = THREE.MathUtils;
@@ -64,7 +71,7 @@ function ink(o, u) {
   line.material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uPixel: pixel });
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vAt; uniform vec2 uPixel;\nvoid main() {').replace('#include <project_vertex>', `#include <project_vertex>
-      vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * min(gl_Position.w, 16.);`);
+      vAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vec2 out2 = (projectionMatrix * vec4(transformedNormal, 0.)).xy; gl_Position.xy += out2 / max(length(out2), .0001) * uPixel * min(gl_Position.w, 16.) * min(length(transformedNormal) * 40., 1.);`);
     s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vAt; uniform float uGone, uTall, uFade;\n${NOISE}\nvoid main() { ${THIN}
       if (uGone * 1.25 - (n3(vAt * 5.) * .6 + n3(vAt * 17.) * .25 + clamp(vAt.y / uTall, 0., 1.) * .3) > 0.) discard;`);
   };
@@ -129,7 +136,7 @@ function dress(o, u, el, dark) {
   o.material.customProgramCacheKey = () => `m${kind === 'glow'}${live ? el : ''}`;
 }
 async function raise(card) {
-  const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = SPAN[role(card)] / Math.max(card.size[0], card.size[1] * 0.8, card.size[2] * 0.85);
+  const gltf = await file(card), root = new THREE.Group(), body = Skeletons.clone(gltf.scene), k = scaleOf(card);
   const glow = new THREE.Color(card.accent ?? '#ffffff'), u = { uGone: { value: 1 }, uFade: { value: 0 }, uFell: { value: 0 }, uFlash: { value: 0 }, uTall: { value: card.size[2] * k }, uGlow: { value: glow }, uHue: { value: tint(element(card), glow) }, uPower: { value: 0 }, uSize: { value: k } }, el = element(card);
   const parts = [], lines = []; body.traverse((o) => { if (o.isMesh) parts.push(o); });
   const dark = shade(u); for (const o of parts) { o.frustumCulled = false; dress(o, u, el, dark); if (o.isSkinnedMesh && !/^(fx|glow)/.test(o.name) && o.material.isMeshStandardMaterial) lines.push(ink(o, u)); }
@@ -586,7 +593,9 @@ export function createWorld(canvas) {
     if (left()) return; if (!A?.m) { onHit?.(); return; }
     const m = A.m, t = B?.m, info = m.card.clips.attack, melee = m.card.range === 'melee', k = m.k, speed = close ? 1 : 1.35;
     const end = B ? B.at.clone() : V(A.at.x * 0.4, 0, a[0] ? BACK + 1.6 : -BACK - 1.6), dir = V().subVectors(end, A.at).normalize();
-    const reach = (melee ? (m.card.reach ?? 3.2) * k + (t ? t.wide * 0.16 : 0) : 6 * k), stand = end.clone().addScaledVector(dir, -reach), face = Math.atan2(dir.x, dir.z);
+    // The blow lands on the shield, not behind it, and the body stays outside: that is how far away it stops. Nobody steps back to strike.
+    const L = m.card.look, shield = t ? (t.card.look?.guard ?? t.wide / t.k * 0.25) * t.k : 0, far = end.distanceTo(A.at);
+    const reach = melee ? Math.min(Math.max((m.card.reach ?? 3.2) * k + shield * 0.55, L ? (L.body + L.deep * 0.3) * k + shield * 0.8 : 0), far) : 6 * k, stand = end.clone().addScaledVector(dir, -reach), face = Math.atan2(dir.x, dir.z);
     const def = t?.m?.clips?.defend ?? t?.clips.defend, G = t?.card.clips.defend, wait = def ? Math.max(0, (G.guard[0] + G.guard[1]) / 2 - info.hit) : 0, late = def ? Math.max(0, info.hit - (G.guard[0] + G.guard[1]) / 2) : 0;
     if (close && !calm) {
       const tall = W < H, two = [block(m, stand), t ? block(t) : [end, end.clone().setY(2)]], pts = [...box(m, stand), stand.clone().setY(m.tall * (melee ? 1.45 : 1.15)), ...box(m, A.at.clone().lerp(stand, melee ? (tall ? 0.45 : 0.12) : 0.3)), ...(t ? box(t) : two[1])], side = flank && mode === 'close' ? flank : A.at.x + end.x > 0 ? -1 : 1; flank = side;
@@ -596,7 +605,7 @@ export function createWorld(canvas) {
       mode = 'close'; lit = [stand, end]; clear([A, B], c, two, [block(m)]); go(c, 3.4); await pause(0.35); if (left()) return;
     }
     m.mixer.timeScale = speed; if (t) t.mixer.timeScale = speed;
-    const goal = end.clone().addScaledVector(dir, t ? -t.wide * 0.18 : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
+    const goal = end.clone().addScaledVector(dir, t ? -Math.max(t.wide * 0.18, shield * 0.6) : 0).setY(t ? Math.min(t.tall * 0.45, 1.7) : 1.4);
     // The defend move plays on every attack, whatever the position.
     if (def) { t.turn = Math.atan2(-dir.x, -dir.z); after(late / speed, () => play(t, 'defend', 0.12)); }
     await pause(wait / speed); if (left()) return;
@@ -643,7 +652,7 @@ export function createWorld(canvas) {
     cheer *= Math.exp(-1.1 * dt); if (ground && !calm) ground.live(clock, dt, cheer);
     time.value = clock;
     if (!calm) for (const s of field.flat()) if (s?.m && !s.hidden) { // stronger while it arrives or strikes
-      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, calmly = { small: 0.12, medium: 0.16, ace: 0.28 }[m.rank]; m.u.uPower.value += ((busy ? 1.35 : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
+      const m = s.m, busy = m.now === m.clips.attack || m.now === m.clips.summon, calmly = { small: 0.12, medium: 0.16, ace: 0.28 }[m.rank]; m.u.uPower.value += ((busy ? (m.card.attribute === 'DARK' ? 0.85 : 1.35) : calmly) - m.u.uPower.value) * (1 - Math.exp(-6 * dt));
       if (m.root.visible && !s.away) vfx.aura(m, dt, m.u.uPower.value);
     }
     for (const { extra: x } of piles) if (x) { const a = x.ready ? 0.75 + 0.25 * Math.sin(clock * 3.2) : 0; x.o.halo.opacity += (a - x.o.halo.opacity) * Math.min(1, dt * 5); x.o.gold.opacity = 0.75 + 0.25 * a; x.top.shine(0.35 * x.o.halo.opacity); }

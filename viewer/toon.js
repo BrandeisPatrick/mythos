@@ -50,7 +50,7 @@ function ink(width) {
           mat4 sk = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW;
           on = (bindMatrixInverse * sk * bindMatrix * vec4(soft, 0.0)).xyz;
         #endif
-        transformed += normalize(on + 1e-6) * uWidth;
+        transformed += normalize(on + 1e-6) * uWidth * min(length(on) * 40.0, 1.0); // a part scaled to nothing draws no line
         #include <project_vertex>`);
   };
   m.customProgramCacheKey = () => 'ink';
