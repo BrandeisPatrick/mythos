@@ -14,15 +14,15 @@ NIGHT = dict(vignette=.40, contrast=1.08, bloom=.32, sat=.92)
 
 @art
 def field_racer():
-    """Hallowed Ground: small Kartouche on the start line; over the city behind the track hangs the greatest of them, Torquebull, one ring of light."""
+    """Hallowed Ground: small Kartouche on the start line; over the city behind the track hangs Behemotor, a saw blade of light as wide as the stands."""
     place('racer', sky=.55, dark=.75, at=(-2.5, 4, 0)); GRADE.update(NIGHT)
     camera((.2, -4.6, .75), (.15, 2, 1.95), lens=30, focus=(-.3, 0, .9), f=7, roll=2); frame(.05)
-    b = cast('torquebull', 'idle', .8, face=-24, size=2.7, glow=1.2, dark=.8, tilt=(4, 6)); stand(b, 2.0, 15.5, 3.4)
+    b = cast('behemotor', 'idle', 0, face=-28, size=2.75, glow=1.2, dark=.55, tilt=(44, 0)); stand(b, 1.5, 15.5, 3.75)
     halo((2.4, 22, 9.0), 9, '#9cc820', .40, 1.6)
     h = cast('kartouche', 'attack', .55, face=24, size=.62, glow=1.0); stand(h, -.15, .1, .46)
     lamp('SUN', (-6, -6, 9), '#dfe6ff', 1.3, to=(0, 0, 0))
     lamp('AREA', (-2.4, -3.8, 2.2), '#eef2ff', 9, to=(-.2, 0, .8), size=1.6); lamp('AREA', (2.4, 2.4, 3.2), LIME, 2.6, to=(-.2, 0, .9), size=1.4)
-    lamp('AREA', (-9, 6, 14), '#e8eeff', 95, to=(2, 15, 7), size=5)
+    lamp('AREA', (-9, 6, 14), '#e8eeff', 38, to=(2, 15, 7), size=5)
 
 
 @art
@@ -44,7 +44,7 @@ def sign_racer():
     """Overtake: the shield is planted and looks ahead, and Driftara is already past it; the light of her bend still hangs in the air."""
     place('racer', sky=.36, dark=.5, at=(0, 6, 0)); GRADE.update(NIGHT)
     camera((-.2, -4.9, 1.15), (.15, 0, 1.55), lens=33, focus=(-.5, -.6, 1.2), f=7, roll=6); frame(.05)
-    cast('pavisard', 'defend', .9, at=(1.0, 1.9, 0), face=-14, size=.78, glow=.4, dark=1.0)
+    cast('pavisard', 'defend', .9, at=(1.0, 1.7, 0), face=-14, size=.62, glow=.4, dark=1.0)
     h = cast('driftara', 'attack', 49 / 30, face=6, size=.45, glow=1.0, tilt=(10, 0)); stand(h, -.38, -.7, .50)
     way = [(5.6, 6.5, 1.9), (3.6, 3.2, 1.45), (2.2, 1.1, 1.0), (1.1, .1, .78), (.35, -.45, .80)]
     sweep(way, [.25, .50, .55, .40, .12], LIME, 2.6, '#ffffff', seed=2)
