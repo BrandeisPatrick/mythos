@@ -23,7 +23,7 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 | --- | --- | --- | --- | --- | --- |
 | small | `gantodile` | beast on all fours made of two mannequins, waist to waist; a steel trap for a head | four long arms, elbows higher than the back, a hand at the end of the tail | 3, 1500 / 1600 | bites and drags a monster over |
 | small | `springald` | black box with a crank: a spring spine, an empty hood, one scythe arm | box, tall bent spiral, hood, great scythe | 4, 1700 / 1400 | leaps out when it is turned over |
-| small | `paladrel` | faceless duellist with four jointed arms, each with a blade instead of a hand | bent far forward, four long blades to four sides | 4, 1900 / 1300 | swings in and changes places |
+| small | `paladrel` | a sword stand that walks: an open ribcage of broad sabres round one violet flame, four blades for legs | cage of thick ribs, one sabre raised, pale oval on top | 4, 1900 / 1300 | snaps its ribs shut on the enemy, then strikes with the one it has drawn |
 | medium | `matronyx` | a coffin-shaped cabinet with a cabinet in it, and another; her own arms hold the doors | open doors with blades, light at the end, tilted head | 4, 1300 / 2000 | keeps others inside herself |
 | medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
 | medium | `umbrelace` | shadow puppet: a dragon of flat black lace with a cold light behind it, on five rods of light | long eyeless skull, two lace wings, curled tail, no legs | 5, 2200 / 1800 | draws its shadow over a monster |
