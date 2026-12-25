@@ -1,0 +1,56 @@
+{
+  "slug": "ampulvora",
+  "name": "Ampulvora, Bottle without Inside",
+  "deck": "Topology",
+  "accent": "#3dffc0",
+  "type": "Dragon",
+  "attribute": "DARK",
+  "level": 7,
+  "atk": 2600,
+  "defense": 2800,
+  "range": "ranged",
+  "lore": "It swallowed its tail and found itself on the outside. What it eats is never gone, only on the other side of a skin that has one side.",
+  "model": "ampulvora.glb",
+  "art": "ampulvora_art.png",
+  "tris": 38796,
+  "bones": 47,
+  "size": [
+    3.4,
+    5.45,
+    2.5
+  ],
+  "min": [
+    -1.7,
+    -2.45,
+    0.09
+  ],
+  "max": [
+    1.7,
+    3.0,
+    2.59
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.6,
+      "loop": false,
+      "hit": 1.333
+    },
+    "defend": {
+      "seconds": 2.133,
+      "loop": false,
+      "guard": [
+        0.433,
+        1.533
+      ]
+    },
+    "summon": {
+      "seconds": 2.467,
+      "loop": false
+    }
+  },
+  "_warn": []
+}

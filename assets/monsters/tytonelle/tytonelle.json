@@ -1,0 +1,57 @@
+{
+  "slug": "tytonelle",
+  "name": "Tytonelle, Hush of Midnight",
+  "deck": "Bird",
+  "attribute": "LIGHT",
+  "type": "Winged Beast",
+  "level": 3,
+  "atk": 1200,
+  "defense": 2000,
+  "range": "melee",
+  "reach": 3.3,
+  "accent": "#e2ae52",
+  "lore": "Its wings make no sound, and so nobody has ever been able to say when it arrived. The mice believe that it was always there.",
+  "model": "tytonelle.glb",
+  "art": "tytonelle_art.png",
+  "tris": 36728,
+  "bones": 28,
+  "size": [
+    0.8,
+    0.89,
+    1.65
+  ],
+  "min": [
+    -0.4,
+    -0.38,
+    -0.0
+  ],
+  "max": [
+    0.4,
+    0.51,
+    1.65
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.5,
+      "loop": false,
+      "hit": 1.0
+    },
+    "defend": {
+      "seconds": 2.3,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.667
+      ]
+    },
+    "summon": {
+      "seconds": 2.1,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
