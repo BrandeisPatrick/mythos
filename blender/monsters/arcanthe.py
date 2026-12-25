@@ -109,7 +109,7 @@ def cloth_(g):
     return _BVH.FromPolygons([tuple(v) for v in g.v], g.f), {k: np.broadcast_to(v, len(g.v)) for k, v in g.w[1].items()}, t
 
 
-def stitch(on, a0, z0, pts, r, off=.008, closed=False, col=G1, sides=5, mat='metal', solid=False):
+def stitch(on, a0, z0, pts, r, off=.008, closed=False, col=G1, sides=4, mat='metal', solid=False):
     """Embroidery on hanging cloth: pts (across, up) in heads round the angle a0 at the height z0 (heads above the ground)."""
     P, N, I = [], [], []
     sb, sw, st = on
@@ -164,7 +164,7 @@ hole = lambda c: (np.sqrt(((c.ax - 4.4) / 2.75) ** 2 + ((c.z - ez(c)) / 1.20) **
 for q, (c0, c1, c2) in ((1, ('#b3a2dc', '#f1ebff', '#ffffff')), (-1, ('#0c0620', '#1d1140', '#3a2670'))):
     MF.shell(lambda c, q=q: lo(hole(c), (1.16 - c.aa) * 9, c.z - 139.6 - .10 * c.ax ** 1.3, 162.5 - c.z, q * c.x + .02), .020,
              lambda c, c0=c0, c1=c1, c2=c2: ramp([(0, c0), (.45, c1), (1, c2)], (c.z - 139) / 19), None, mat='bone', relax=1)
-g = rings([m.skull(np.linspace(-pi, pi, 36, endpoint=False), e, -.012 * U) for e in np.linspace(-1.35, 1.35, 18)], True)
+g = rings([m.skull(np.linspace(-pi, pi, 24, endpoint=False), e, -.012 * U) for e in np.linspace(-1.35, 1.35, 12)], True)
 m.add(g.paint('#07040f').use('cloth').surface('smooth', 0, 0), 'head')
 
 
@@ -182,14 +182,14 @@ for q in (1, -1):                                                         # a fi
     m.add(cord(P, N, .0105 * U, .9, True, None, G1, 7), 'head')
 P, N = onmask(np.zeros(34), np.linspace(140.6, 160.5, 34), .022)
 m.add(cord(P, N, .0115 * U, .9, False, None, G1, 7), 'head')
-for q, n, col, gl in ((1, '.L', '#ffcf6e', GSN), (-1, '.R', '#cdbcff', GMN)):       # the eye of the day and the eye of the night
+for q, n, col, gl in ((1, '.L', '#ffa41c', 'glow:#ff9a14'), (-1, '.R', '#cbb8ff', GMN)):       # the eye of the day and the eye of the night
     x, z, w, h = .198, -.056, .112, .044
     f = lambda a, b: m.on_face(a / U, b / U)
     c = m.on_face(q * x, z)
     m.bone('eye' + n, c, c + A(0, 0, .12 * U), 'head')
     t = np.linspace(0, 2 * pi, 26, endpoint=False)
     ex, e_ = cos(t) * w, np.where(sin(t) > 0, .70, 1.0) * sin(t) * h * (1 - .45 * cos(t))
-    for k, cc, l in ((1.0, tuple(mix(col, '#000000', .30)), .030), (.86, col, .040), (.45, tuple(mix(col, '#ffffff', .8)), .050)):
+    for k, cc, l in ((1.0, tuple(mix(col, '#000000', .30)), .030), (.86, col, .040), (.30, tuple(mix(col, '#ffffff', .8)), .050)):
         o = np.stack([(q * (x + ex * k)), z + e_ * k + SL * ex * k], 1) * U
         m.add(onto(flat(o, .006 * U, .004 * U), f, l * U).paint(cc).use(gl if k > .5 else 'glow:#ffffff'), 'eye' + n)
 for n_ in ('mouth', 'shout'):
@@ -247,7 +247,7 @@ bm, bn = p[0] + p[1] * .10 * U, unit(p[1] + A(0, -.6, 0))
 m.add(ring(.150 * U, .024 * U, 36, 8, sharp=180).aim(bm, bn).paint(G1).use('metal'), 'head')
 g = ball((.142 * U, .142 * U, .07 * U), 28, 14)
 g.col[:, :3] = np.where(g.v[:, :1] < 0, 1, 0) * np.array(rgb(SUN)) + np.where(g.v[:, :1] >= 0, 1, 0) * np.array(rgb(N1))
-xs = np.sign((g.copy().aim(bm, bn).v - bm)[:, 0]); g.col[:, :3] = np.where(xs[:, None] >= 0, rgb('#ffe9b8'), rgb(N1))
+xs_ = (g.copy().aim(bm, bn).v - bm)[:, 0] > 1e-3 * U; g.col[:, :3] = np.where(xs_[:, None], rgb('#ffe9b8'), rgb(N1))
 m.add(g.aim(bm, bn).use('bone'), 'head')
 # hair: two long tails that fall behind the shoulders, white from the night, dark from the day
 m.HAIRC = None
@@ -274,8 +274,6 @@ for q in (1, -1):
     m.shell(lambda c, q=q: lo((.72 - c.fo) * 24 + 30 * (c.arm < -2), c.arm + 2, q * c.x), .026, lambda c, cc=cc: ramp([(0, cc[2]), (1, cc[0])], c.ar * 1.3), None, mat='cloth', relax=8, lift=lambda c: .02)
     m.shell(lambda c, q=q: lo((c.fo - .50) * 24, (1.00 - c.fo) * 24, c.arm, q * c.x), .044, lambda c, cc=cc: ramp([(0, cc[3]), (1, cc[1])], (c.fo - .4) / .6), G1, mat='bone', relax=5, trim_r=.010)
     m.shell(lambda c, q=q: lo(c.hand, (c.fo - .96) * 24, q * c.x), .012, lambda c, q=q: ramp([(0, '#24143f' if q < 0 else D1), (1, N2 if q < 0 else D3)], 1.9 - c.fo), None, mat='skin', relax=1)
-    for k, dz in enumerate((0, -3.0)):                                    # two lines that follow the ribs
-        line(m, [(q * (3.2 + .2 * k), 109.6 + dz), (q * 5.6, 109.9 + dz), (q * 8.0, 111.6 + dz), (q * 9.8, 114.8 + dz)], off=.100, r=.011 - .003 * k)
 # harlequin stones down the middle
 for i, z in enumerate((121.5, 115.5, 110.0)):
     p, n, w = m.spot(.02, z)
@@ -350,7 +348,7 @@ def robe(z0, length, flare, gap, pleats, off, deep, prefix, swap, seg, inside, h
     return cloth_(next(p for p in m.parts[n0:] if p.mat == 'cloth'))
 
 
-gown = robe(101, 4.60, 1.05, 0, 9, .045, .050, 'gn', True, 66, False)
+gown = robe(101, 4.60, 1.05, 0, 9, .045, .050, 'gn', True, 62, False)
 stitch(gown, 0, 0, [(0, y) for y in np.linspace(.35, 4.4, 26)], .014, sides=6)
 over = robe(102, 4.52, 1.75, 1.75, 8, .085, .075, 'sk', False, 89, True, hem=lambda a: .97 + .06 * float(smoothstep(abs(a), 1.6, 3.0)))
 # a seam of gold where night meets day, behind; and a long train panel over it
@@ -462,7 +460,7 @@ for q in (1, -1):
             c0, n0 = Q.mean(0), unit(NN.mean(0))
             Q = Q - np.outer((Q - c0) @ n0, n0) + n0 * .012 * U; NN = np.tile(n0, (len(Q), 1))
             g = _hk._stitch([Q - NN * .004 * U, Q + NN * .012 * U, c0 + (Q - c0) * .55 + n0 * .022 * U], True, 180).paint(G2 if q > 0 else MOON).use('metal' if q > 0 else 'bone')
-            J = np.concatenate([np.tile(I, 3), [gs[2].find(c0)[1]] * 2])
+            J = np.full(len(g.v), gs[2].find(c0)[1])                      # stiff: the sign keeps its shape
             g.w = ('map', {k: vv[J] for k, vv in gs[1].items()}, 0)
             m.add(g)
 
@@ -577,7 +575,7 @@ def moons(t=lambda f: 0.0, over=None):
                 if o:
                     p2, Q2, s2, k = o
                     p = p * (1 - k) + np.asarray(p2) * k; Q = Q.slerp(Q2, k); sc = 1 + (s2 - 1) * k if k < 1 else s2
-            a.put(b, p, Q, max(sc, 1e-3))
+            a.put(b, p, Q, max(sc, 1e-5))
         for n_, s_ in (('halo.L', 1), ('halo.R', -1)):                    # the two halves breathe apart and together
             a._set(n_, None, Vector((s_ * (.030 + .018 * math.sin(2 * pi * f / a.L)), 0, s_ * .035)))
     return live
@@ -736,10 +734,10 @@ def strike(q, f):
         return p, quat((0, roll, 0)), 1 + .28 * float(smoothstep(f, MEET, GO)), k
     if f <= HIT + 14:
         t = (f - HIT) / 14
-        return END + A(q * 2.4 * t ** .6, 0, .7 * t * q), quat((0, 200 + q * 260 * t, 0)), 1.28 * float(1 - smoothstep(t, .45, 1)) + 1e-3, 1.0
+        return END + A(q * 2.4 * t ** .6, 0, .7 * t * q), quat((0, 200 + q * 260 * t, 0)), 1.28 * float(1 - smoothstep(t, .45, 1)) + 1e-5, 1.0
     s_ = float(smoothstep(f, 66, 78))
     p, Q = orbit(q, 720)
-    return p, Q, max(s_ * (1 + .25 * math.exp(-((f - 77) / 2.5) ** 2)), 1e-3), 1.0
+    return p, Q, max(s_ * (1 + .25 * math.exp(-((f - 77) / 2.5) ** 2)), 1e-5), 1.0
 
 
 K = m.blink({}, 70)
@@ -821,10 +819,10 @@ C1 = curl(1.05, .9)
 def born(q, f):
     """The moons are not there at first; they leave the broken ring as its halves fly up."""
     if f < BRK:
-        return RC, IDQ, 1e-3, 1.0
+        return RC, IDQ, 1e-5, 1.0
     t = float(smoothstep(f, BRK, 40))
     p, Q = orbit(q, -200 + 200 * t)
-    return RC * (1 - t) + p * t, IDQ.slerp(Q, t), max(t * (1 + .2 * math.sin(pi * t)), 1e-3), 1.0
+    return RC * (1 - t) + p * t, IDQ.slerp(Q, t), max(t * (1 + .2 * math.sin(pi * t)), 1e-5), 1.0
 
 
 def halo_(a, f):
@@ -832,7 +830,7 @@ def halo_(a, f):
     k = float(smoothstep(f, 30, 38)) * (1 + .22 * math.exp(-((f - 38) / 2.5) ** 2))
     for n_ in ('halo.L', 'halo.R'):
         q_, lo_, _ = a.P[n_]
-        a.P[n_] = [q_, lo_, (max(k, 1e-3),) * 3]; a.D.clear()
+        a.P[n_] = [q_, lo_, (max(k, 1e-5),) * 3]; a.D.clear()
 
 
 K = {}
@@ -843,6 +841,8 @@ HF_ = HO + A(0, -.02, .10) - END
 for q, n in ((1, 'fx_brL'), (-1, 'fx_brR')):
     show(K, n, (1, .60, tuple(o), z0), (10, .66, tuple(o), (0, 70, 0)), (BRK - 4, .60, tuple(o), (0, 170, 0)), (BRK, .72, tuple(o), (0, 180, 0)), (BRK + 5, .75, tuple(o * .5 + HF_ * .5 + A(-q * .75, 0, .15)), (0, 180, 0)),
          (33, .72, tuple(HF_ + A(-q * .05, 0, 0)), (0, 180, 0)), (37, 0, tuple(HF_), (0, 180, 0)))
+for n in ('fx_brL', 'fx_brR'):                                           # the ring is there from the first moment
+    K.setdefault(0, {})[n] = dict(K[1][n])
 show(K, 'fx_mrays', (6, .3, tuple(RC - UPM), z0), (BRK - 2, .55, tuple(RC - UPM), (0, 50, 0)), (BRK + 2, 1.15, tuple(RC - UPM), (0, 66, 0)), (BRK + 8, 0, tuple(RC - UPM), (0, 80, 0)))
 show(K, 'fx_floor', (2, .4, z0, z0), (14, .8, z0, (0, 0, 40)), (BRK + 4, 1.15, z0, (0, 0, 80)), (48, 1.0, z0, (0, 0, 130)), (58, 0, z0, (0, 0, 150)))
 show(K, 'fx_hit', (BRK, .2, tuple(RC - SHC)), (BRK + 6, 1.1, tuple(RC - SHC)), (BRK + 11, 1.5, tuple(RC - SHC)), (BRK + 13, 0, tuple(RC - SHC)))

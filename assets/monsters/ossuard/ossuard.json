@@ -10,7 +10,7 @@
   "defense": 2100,
   "accent": "#6dffc6",
   "range": "melee",
-  "reach": 3.1,
+  "reach": 2.9,
   "lore": "When the gate was lost, he took the door of his own tomb and knelt down in its place. The army that broke it is dust; nobody has told him that he may rise.",
   "model": "ossuard.glb",
   "art": "ossuard_art.png",
