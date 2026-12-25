@@ -286,7 +286,7 @@ export function createWorld(canvas) {
   }
 
   // How far everything is that the first picture needs, from 0 to 1: the ground, and whoever stands on it, by what has really arrived. ready: it has been drawn.
-  let far_ = 0, laid = false, first = false, isReady; const parts_ = {}, ready = new Promise((ok) => { isReady = ok; }), stage__ = (k, x) => { parts_[k] = Math.max(parts_[k] ?? 0, x); };
+  let far_ = 0, laid = false, first = false, bare = false, isReady; const parts_ = {}, ready = new Promise((ok) => { isReady = ok; }), stage__ = (k, x) => { parts_[k] = Math.max(parts_[k] ?? 0, x); };
   const awaited = () => field.flat().filter((s) => s && !s.hidden && !s.lies);
   function progress() {
     if (first) return 1; const l = awaited(), body = !laid ? 0 : l.reduce((n, s) => n + (s.m || s.failed ? 1 : 0.8 * (files.get(s.info.slug)?.part ?? 0)) / l.length, l.length ? 0 : 1);
@@ -309,6 +309,7 @@ export function createWorld(canvas) {
     fragmentShader: '#include <common>\nuniform sampler2D map; uniform float power; uniform mat3 turn; varying vec3 vWay; void main(){ gl_FragColor = vec4(texture2D(map, equirectUv(normalize(turn * vWay))).rgb * power, 1.); }' }));
   dome.frustumCulled = false; dome.renderOrder = -1000; dome.visible = false; scene.add(dome);
   // Lamps and the like at the front corners would stand before the cards there, for the camera sits low: at the near edge they are only low lights in the floor.
+  const FLAT = new Set(['topology', 'starship', 'bird', 'trooper', 'racer', 'puppy', 'egypt', 'norse']); // these were built low in front from the start
   function clearFront(o) {
     const at = o.geometry.attributes.position, v = V(), back = o.matrixWorld.clone().invert();
     for (let i = 0; i < at.count; i++) { v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld); if (v.z > 8.3 && v.z < 13.2 && Math.abs(v.x) < 10 && v.y > 0.1) { v.y = 0.1 + (v.y - 0.1) * 0.12; v.applyMatrix4(back); at.setXYZ(i, v.x, v.y, v.z); } }
@@ -323,7 +324,7 @@ export function createWorld(canvas) {
       o.material = new THREE.MeshBasicMaterial({ map, color: map ? '#fff' : s.color, transparent: s.transparent || s.alphaTest > 0, alphaTest: s.alphaTest, side: s.side });
       o.material.color.multiplyScalar(info.bright ?? 1); o.userData.still = true;
     });
-    gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh) clearFront(o); });
+    if (!info.low && !FLAT.has(name)) { gltf.scene.updateMatrixWorld(true); gltf.scene.traverse((o) => { if (o.isMesh) clearFront(o); }); }
     root.add(gltf.scene); const live = quicken(gltf.scene, info);
     // How bright the sky is, 0 (night) to 1 (white mist): bright grounds need less light on the monsters.
     const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 32; c.height = 16; g.drawImage(sky.image, 0, 0, 32, 16);
@@ -334,7 +335,7 @@ export function createWorld(canvas) {
     if (asked === name) return; asked = name;
     if (!grounds.has(name)) { const p = build(name); grounds.set(name, p); p.catch(() => grounds.delete(name)); }
     const g = await grounds.get(name).catch(() => null);
-    if (asked !== name) return; stage__('ground', 1); if (!g) { if (!ground) veil = 0; return; }
+    if (asked !== name) return; stage__('ground', 1); if (!g) { if (!ground) veil = 0, bare = true; return; } bare = false;
     if (ground) { const old = ground; if (on) await tween(0.45, (t) => { veil = t; }); scene.remove(old.root); if (ground === old) ground = null; }
     if (asked !== name) return; // chosen anew while the old one faded: the newer call brings its own
     ground = g; const i = g.info;
@@ -1090,7 +1091,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     canvas.style.opacity = 1 - veil;
   }
   let under = null, drawn = 0, draws = 0; // whether a page covers the scene: then six pictures a second are enough
-  let on = false, last = 0, tick = null, spare = 0, shot = 0, shots = 1, hurry = false, stirred = 0;
+  let on = false, last = 0, beat = 0, tick = null, spare = 0, shot = 0, shots = 1, hurry = false, stirred = 0;
   const awake = () => { stirred = performance.now(); };
   for (const k of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(k, awake, { capture: true, passive: true });
   // Nothing is going on: nobody moves but in his sleep, and the camera has come to rest.
@@ -1098,7 +1099,7 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
   // The steps are in tier.js. composer.readBuffer is the one buffer that the scene is drawn into.
   function thrift(n) {
     const q = STEPS[n], b = composer.readBuffer, k = q.smooth ? T.samples : T.samples > 2 ? 2 : 0; spare = n; bloom.enabled = T.glow && !!q.glow; if (b.samples !== k) { b.samples = k; b.dispose(); } if (dust) dust.visible = q.specks > 0;
-    shots = q.shots; renderer.shadowMap.autoUpdate = shots < 2; if (q.sharp !== sharp) { sharp = q.sharp; scale(); }
+    shots = q.shots; if (q.sharp !== sharp) { sharp = q.sharp; scale(); }
   }
   // Another tier while the game runs, chosen in the settings: the picture changes at once, bodies and pictures from the next monster on.
   function shift(tier) {
@@ -1120,9 +1121,9 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     for (let r = Math.min(real, 0.25) * speed; r > 1e-4; r -= 0.05) step(Math.min(r, 0.05)); // a slow device drops pictures, but the show keeps its pace
     // A slow device gives up what surrounds the monsters first and only then sharpness, and never while something is going on. What a monster in preparation costs does not count.
     if (auto && !memo.dry && document.visibilityState === 'visible' && real < 0.5 && !odd) { const n = pilot.tick(real, { quiet: rests, want: wish, idle }); if (n !== null) thrift(n); } else if (odd || real >= 0.5) pilot.forget(); odd = false;
-    if (renderer.shadowMap.autoUpdate === false) renderer.shadowMap.needsUpdate = ++shot % shots === 0;
-    if (lost) { tick?.(); return; } // nothing can be drawn until the graphics card is back
-    if (!under?.() || t - drawn > 160) { drawn = t; draws++; beyond.paint(); arrived(); } else odd = true; tick?.(); if (chores.length) work(real > 0.1);
+    { const each = rests && small ? Math.max(2, shots) : shots; renderer.shadowMap.autoUpdate = each < 2; if (each > 1) renderer.shadowMap.needsUpdate = ++shot % each === 0; } // who only breathes gets a new shadow for every second picture
+    if (lost) return; // nothing can be drawn until the graphics card is back
+    if (!under?.() || t - drawn > 160) { drawn = t; draws++; beyond.paint(); arrived(); } else odd = true; if (!rests || ++beat % 4 === 0) tick?.(); if (chores.length) work(real > 0.1);
   }
   const P = V();
   const project = (v) => { P.copy(v).project(camera); return [(P.x + 1) / 2 * W, (1 - P.y) / 2 * H]; };
@@ -1139,13 +1140,13 @@ const each = cards.map((c) => new Promise((ok) => { const look = () => { const p
     open(yes) { if (opening === yes) return; opening = yes; nearer(); },
     head(p, z) { const s = field[p][z]; return s?.m ? project(V(s.at.x, s.m.tall, s.at.z)) : null; },
     get mode() { return mode; }, get waiting() { return waiting; }, get camera() { return camera; }, get field() { return field; }, get aim() { return want; }, set onframe(f) { tick = f; }, set under(f) { under = f; }, stands: (slug) => !!files.get(slug)?.done,
-    run() { if (on) return; on = true; awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; alive(false); },
+    run() { if (on) return; on = true; awake(); if (!memo.dry) alive(true); requestAnimationFrame((t) => { last = t; loop(t); }); }, stop() { on = false; renderer.shadowMap.autoUpdate = true; alive(false); },
     draw() { if (!lost) beyond.paint(); },
     async go(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { step(dt); await null; await new Promise((ok) => setTimeout(ok)); } }, // for automated checks
     set speed(x) { speed = x; },
     // 'auto', or a tier that stays: 'low', 'mid', 'high'.
     quality(x) { auto = x === 'auto'; const t = { low: 'weak', mid: 'middle', high: 'strong' }[x] ?? memo.tier; if (t !== T.tier) shift(t); const n = auto ? memo.step : 0; pilot.set(n, T.fps); thrift(n); },
-    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn
+    get tier() { return T.tier; }, get draws() { return draws; }, get progress() { return progress(); }, get missing() { return bare || awaited().some((s) => s.failed); }, ready, // progress: 0 to 1, by what has really arrived; ready: a promise, kept when the first whole picture has been drawn; missing: its ground or a monster did not come
     get spare() { return spare; },
     // Runs to the end of the scene that is being watched. A scene is a chain of steps, each begun by the one before: hence a breath in between.
     async skip() {
