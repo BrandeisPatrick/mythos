@@ -1,6 +1,7 @@
 """Collect every monster into assets/monsters/index.json, by deck and level, with small card pictures for the web.
-Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py"""
+Run after building monsters: node tools/web.mjs && node tools/measure.mjs && /opt/blender-venv/bin/python tools/pack.py   (pack.py faces: only the small pictures of the start page)"""
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -8,6 +9,22 @@ from PIL import Image
 root = Path(__file__).resolve().parent.parent / 'assets' / 'monsters'
 decks = ['Dragon', 'Magician', 'Fish', 'Tech', 'Sports', 'Myth', 'Undead', 'Garden', 'Dino', 'Shadow',
          'Candy', 'Clockwork', 'Arcade', 'Racer', 'Band', 'Western']
+
+
+def faces(cards):
+    """The row of decks on the start page: each deck's boss, small (192 dots on the shorter side) -> assets/ui/face_<deck>.webp"""
+    for d in decks:
+        own = [c for c in cards if c['deck'] == d and not c.get('extra')]
+        if len(own) < 5:
+            continue
+        im = Image.open(root / own[-1]['slug'] / own[-1]['card'])
+        k = 192 / min(im.size)
+        im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS).save(root.parent / 'ui' / f'face_{d.lower()}.webp', quality=82, method=6)
+
+
+if sys.argv[1:] == ['faces']:  # only these, from the finished list
+    faces(json.loads((root / 'index.json').read_text()))
+    sys.exit()
 cards = []
 look = json.loads((root / 'measure.json').read_text()) if (root / 'measure.json').exists() else {}
 
@@ -62,3 +79,4 @@ for f in sorted(board.glob('*.png')) if board.exists() else []:
     Image.open(f).convert('RGB').save(f.with_suffix('.webp'), quality=88, method=5)
 (root / 'index.json').write_text('[\n' + ',\n'.join(json.dumps(c) for c in cards) + '\n]\n')
 print(len(cards), 'monsters:', ', '.join(c['slug'] for c in cards))
+faces(cards)
