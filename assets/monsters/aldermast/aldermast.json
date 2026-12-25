@@ -14,7 +14,7 @@
   "range": "melee",
   "model": "aldermast.glb",
   "art": "aldermast_art.png",
-  "tris": 41764,
+  "tris": 38780,
   "bones": 34,
   "size": [
     1.42,

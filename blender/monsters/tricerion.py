@@ -40,11 +40,11 @@ gape = Limb([(0, -1.66, 1.375), (0, -2.05, 1.265), (0, -2.40, 1.125), (0, -2.62,
 trunk = [shape, upper, boss]
 body = Body(shape, upper, nosb, *two(*hind.prims, *fore.prims, cheek, boss, brow, rim_, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -1.36, 1.7) - p) @ unit(V(0, 1, -.35))
-parts = skin(body, .070, [(.026, (-.8, -3.2, .8), (.8, -1.05, 2.5), cut), (.036, (0, .3, -.05), (1.1, 1.25, .30)), (.036, (0, -1.3, -.05), (1.1, -.55, .28))], tau=.07,
+parts = skin(body, .080, [(.031, (-.8, -3.2, .8), (.8, -1.05, 2.5), cut), (.044, (0, .3, -.05), (1.1, 1.25, .30)), (.044, (0, -1.3, -.05), (1.1, -.55, .28))], tau=.07,
              rigid=[('head', lambda p: smoothstep(cut(p), -.10, .16) * (p[:, 2] > .8))])
 jaw = Limb([(0, -1.52, 1.40), (0, -1.90, 1.27), (0, -2.25, 1.13), (0, -2.50, 1.02), (0, -2.60, .985)], [(.20, .10, .16), (.155, .055, .13), (.095, .045, .10), (.045, .045, .06), (.02, .03, .03)], k=.05, bones=['jaw'], up=(0, -.3, .95))
 jbody = Body(jaw, Limb([(0, -1.75, 1.36), (0, -2.35, 1.135)], [(.10, .04, .03), (.045, .02, .03)], k=.03, bones=['jaw'], cut=True, up=(0, -.3, .95)))
-jparts = skin(jbody, .022, tau=.05)
+jparts = skin(jbody, .029, tau=.05)
 limbs = [hind.thigh, fore.thigh, *hind.toes, *fore.toes]
 
 # ---------------------------------------------------------------- the frill, one dished shield with a soft wavy rim
@@ -59,7 +59,7 @@ def rim(a):
     return R * (1 + .075 * w ** .8)
 
 
-frill = shield(FC, FN, rim, lambda r, a: -.30 * r ** 2 + .16 * r ** 3 + .05 * r ** 2 * math.cos(math.radians(2 * a)) - .0 * r, .085, 18, 204)
+frill = shield(FC, FN, rim, lambda r, a: -.30 * r ** 2 + .16 * r ** 3 + .05 * r ** 2 * math.cos(math.radians(2 * a)) - .0 * r, .085, 14, 170)
 
 
 def frill_paint(t):

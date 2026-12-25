@@ -54,7 +54,9 @@ for f, (a, b, c), rr in (('f', FL, ((.11, .15), (.108, .125), (.090, .100), (.08
     for i in range(4):
         x = i - 1.5
         pa.append(ball((.040, .080, .052), 14, 10).move(*(p + A(x * .056, -.140 + .016 * abs(x) * 1.6, .050))))
-    g = fuse(pa, .0165, 4, 2100)
+        o = p + A(x * .059, -.205 + .026 * abs(x), .052)                  # the claw grows out of the toe; it is painted dark
+        pa.append(tr([o + A(0, .03, 0), o + A(0, -.036, 0), o + A(0, -.074, -.038)], [.024, .021, .012], 10))
+    g = fuse(pa, .0145, 2, 2100)
     g.v[:, 2] = np.maximum(g.v[:, 2], .003)
     LEG[f] = g
 
@@ -87,6 +89,9 @@ def leg_(t):
     t.paint(BR2, smoothstep(t.n[:, 1], .2, .8) * smoothstep(z, .22, .45) * smoothstep(z, 1.0, .8) * .5)       # rust along the back of the leg
     toe = (z < .13)
     for f in 'fh':
+        k = smoothstep(PAW[f][1] - .200 + .026 * np.abs(np.abs(np.abs(t.wx) - PAW[f][0]) / .059) - t.wy, 0, .012) * (np.abs(t.wy - PAW[f][1]) < .34)
+        t.paint(IR1, k)
+    for f in 'fh':
         for x in (-1, 0, 1):
             d = np.abs(np.abs(t.wx) - PAW[f][0] - x * .056)
             k = (1 - smoothstep(d, .004, .013)) * toe * (t.wy - PAW[f][1] < -.09) * (np.abs(t.wy - PAW[f][1]) < .3)
@@ -98,10 +103,6 @@ m.add(trunk.paint('#ffffff').use('hair').brush(wolf), bones=TRUNK, power=5)
 S = Skin(trunk)
 for f in 'fh':
     m.add(dens(LEG[f].paint('#ffffff').use('hair').brush(leg_), .75), bones=[f + 'a.L', f + 'b.L', f + 'c.L'], power=7, mirror=True)
-    for i in range(4):                                                    # claws
-        x = i - 1.5
-        o = PAW[f] + A(x * .059, -.212 + .026 * abs(x), .052)
-        m.add(tube([o, o + A(0, -.036, .0), o + A(0, -.066, -.036)], [.018, .015, .004], 8, 2, sharp=180).paint(IR1).use('bone'), f + 'c.L', mirror=True)
 
 # ================================================================ head
 hd = [ball((.195, .22, .165), 24, 16).move(0, -1.28, 1.790),
@@ -144,9 +145,9 @@ for q, n in SIDES:
     p, nn = HS.ray((q * .05, -1.475, 1.790), (q * 1, -.60, .10))
     m.bone('eye' + n, p, p + nn * .08, 'head')
     m.add(eye_(p + nn * .004, nn, (q * .35, 1, .42), .058, .025), 'eye' + n)
-    for y, x, l, r in ((-1.775, .052, .095, .020), (-1.655, .074, .048, .016), (-1.59, .082, .044, .016), (-1.525, .090, .040, .016)):
+    for y, x, l, r in ((-1.775, .052, .095, .020), (-1.62, .078, .052, .020), (-1.525, .090, .040, .016)):
         m.add(tube([(q * x, y, 1.680), (q * x * 1.04, y - .008, 1.680 - l * .55), (q * x * .96, y + .006, 1.680 - l)], [r, r * .8, .002], 8, 2, sharp=180).paint('#f4f1e6').use('bone'), 'head')
-    for y, x, l, r in ((-1.745, .042, .078, .017), (-1.62, .064, .038, .014), (-1.555, .074, .036, .014)):
+    for y, x, l, r in ((-1.745, .042, .078, .017), (-1.58, .070, .040, .017)):
         m.add(tube([(q * x, y, 1.632), (q * x * 1.06, y - .006, 1.632 + l * .55), (q * x, y + .004, 1.632 + l)], [r, r * .8, .002], 8, 2, sharp=180).paint('#f4f1e6').use('bone'), 'jaw')
 
 
@@ -179,12 +180,7 @@ def collar(t):
 m.add(dens(col.use('metal').brush(collar), 1.4), bones=['chest', 'neck1'], power=4)
 bp, bn = S.ray((0, -.60, 1.18), (0, -1, .10))
 R = .165
-m.add(dens(brooch(R).brush(sign(R)).aim(bp + bn * .075, unit(bn + A(0, 0, .12)), UP), 1.7), 'chest')
-for q, _ in SIDES:                                                        # two straps carry the disc
-    a0 = S.ray(CN, unit(e1 * q * .55 - e2 * 1))[0] + A(0, -.05, 0)
-    b0 = bp + bn * .055 + A(q * R * .6, 0, R * .55)
-    m.add(tube([a0, (a0 + b0) / 2 + A(0, -.03, 0), b0], [.020, .020, .020], 8, 3).paint(LE1).use('skin'), 'chest')
-
+m.add(dens(brooch(R).brush(sign(R)).aim(bp + bn * .062 + UP * .05, unit(bn + A(0, 0, .12)), UP), 1.7), 'chest')
 
 def link(c, d, s, L=.13, W=.085, r=.021):
     k = np.linspace(0, 2 * pi, 18, endpoint=False)
@@ -252,10 +248,10 @@ for q, _ in SIDES:                                                       # hackl
         for y in np.linspace(-.02, .30, 3) + .07 * j:
             p, nn = S.ray((0, y, zc), (q, 0, .75 if j == 0 else .12))
             L.append(dict(p=p - nn * .012, n=nn, d=(q * .25, 1, -.62 - .1 * j), l=l * rnd.uniform(.9, 1.1), w=.27, lift=.11, curl=.10, side=rnd.uniform(-.06, .06)))
-for y in np.linspace(-.02, .60, 6):                                        # belly fringe
+for y in np.linspace(.05, .55, 3):                                        # belly fringe
     for q, _ in SIDES:
         p, nn = S.ray((0, y, 1.2), (q * .35, 0, -1))
-        L.append(dict(p=p - nn * .015, n=nn, d=(q * .05, .9, -.45), l=.25, w=.16, lift=.18))
+        L.append(dict(p=p - nn * .015, n=nn, d=(q * .05, .9, -.45), l=.34, w=.21, lift=.18))
 for q, _ in SIDES:                                                       # breeches behind the thighs
     for i in range(4):
         z = 1.34 - .10 * i
@@ -288,6 +284,7 @@ for i in range(25):
 m.add(dens(locks(TL).brush(fur('#22323f', ICE1, ICE3, region=lambda t: [(smoothstep(t.wy, 1.45, 1.75), (IR0, IR1, IR2)), (smoothstep(t.wz, 1.15, .9) * smoothstep(t.wy, 1.5, 1.3) * .6, (BR1, BR2, BR3))])), .6), bones=TAIL, power=5)
 
 # ================================================================ stance
+m.aim = 36000
 m.base = {'f.L': A(.02, -.14, 0), 'f.R': A(-.02, .08, 0), 'h.L': A(.02, .12, 0), 'h.R': A(-.02, -.14, 0)}
 m.stance({'body': dict(loc=(0, 0, -.07)), 'neck1': (8, 0, 0), 'neck2': (6, 0, 0), 'head': (-8, 0, 0)})
 m.also.append(lambda a, f: None)
