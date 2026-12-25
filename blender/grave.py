@@ -17,7 +17,7 @@ What moves is a node: G.node(name, at, ...) with how it moves, in Blender's axes
   spin=(x, y, z, degrees a second)  sway=(x, y, z, degrees, seconds)  bob=(metres, seconds)   what it does all the time
   lift=(x, y, z)  how it makes way for a card that is on its way
   hop=(metres, times)  what it does when a card has landed.  late=0..1 it follows the others
-  ring=n: n copies turned round the axis through C.
+  ring=n: n copies turned round the axis through C.  clear=True: hidden or turned away at rest, it is lit once more as it lies when shut.
 """
 import importlib
 import json
@@ -29,6 +29,7 @@ import time
 
 import bpy
 import numpy as np
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forge  # noqa: E402
@@ -120,10 +121,10 @@ class Grave:
     def add(s, geo, kind, node=None):
         geo.mat = kind; s.parts.append((geo, node)); return geo
 
-    def node(s, name, at=(*C, 0), ring=0, parent=None, **how):
+    def node(s, name, at=(*C, 0), ring=0, parent=None, clear=False, **how):
         for k in ('turn', 'move', 'lift', 'spin', 'sway'):
             if k in how: how[k] = Y(how[k])
-        s.nodes[name] = dict(at=at, ring=ring, parent=parent, how=how); return name
+        s.nodes[name] = dict(at=at, ring=ring, parent=parent, clear=clear, how=how); return name
 
     def pool(s, z, r=None, outline=None, node=None, rings=1):
         """What the game paints on: a sheet at height z, a circle of radius r (or (x, y) half axes) round C, or any outline."""
@@ -194,7 +195,7 @@ class Grave:
                 if what == 'colour': o = emit((0, 0, 0, 1) if mouth else col)
                 elif what == 'rough': o = emit(g('rough').outputs[0] if g('rough') else (0, .5, 0, 1))
                 elif what == 'normal': o = diffuse(None, True)
-                elif what == 'clay': o = diffuse() if not mouth else emit((0, 0, 0, 1))
+                elif what in ('clay', 'shut'): o = diffuse() if not mouth else emit((0, 0, 0, 1))
                 elif what == 'glow':
                     o = emit(light, 2.0 * s.lamp * strength) if mouth else emit(col, m['power'] * strength) if lit else diffuse(col)
                     if own: a = new('ShaderNodeAddShader'); L(o, a.inputs[0]); L(emit(own.outputs[0]), a.inputs[1]); o = a.outputs[0]
@@ -237,7 +238,15 @@ class Grave:
             for m in me.materials: n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.name = 'tmp'; n.image = im; m.node_tree.nodes.active = n
             bpy.ops.object.bake(type=kind, **kw); a = np.empty(px * px * 4, np.float32); im.pixels.foreach_get(a); got[what] = a.reshape(px, px, 4)[..., :3].copy(); print(' ', what, 'baked', round(time.time() - t0), 's', flush=True)
         s.sky(1, .8, .35); one('colour', 'EMIT', size, 3); one('rough', 'EMIT', size // 2, 2); one('normal', 'NORMAL', size // 2, 3)
-        one('clay', 'DIFFUSE', size // 2, 28, pass_filter={'DIRECT', 'INDIRECT'}); s.sky(0, 0, 0); one('glow', 'COMBINED', size // 2, 36)
+        one('clay', 'DIFFUSE', size // 2, 28, pass_filter={'DIRECT', 'INDIRECT'})
+        # What is hidden or turned away until the mouth shuts gets its light there too: such parts are held up in the open, as they lie then.
+        parts = [(i + 1, n) for i, n in enumerate(s.nodes.values()) if n['clear']]
+        if parts:
+            ids = np.empty(len(me.polygons), np.int32); me.attributes['node'].data.foreach_get('value', ids); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); up = v.reshape(-1, 3).astype(float)
+            for k, (i, n) in enumerate(parts):
+                q = sorted({j for f in me.polygons if ids[f.index] == i for j in f.vertices}); x, y, z, deg = n['how'].get('turn', (0, 0, 1, 0)); R = np.array(Matrix.Rotation(math.radians(deg), 3, Vector((x, -z, y)))); up[q] = (up[q] - n['at']) @ R.T + n['at'] + (0, 0, 2 + .4 * k)
+            me.vertices.foreach_set('co', up.astype(np.float32).ravel()); me.update(); one('shut', 'DIFFUSE', size // 2, 28, pass_filter={'DIRECT', 'INDIRECT'}); me.vertices.foreach_set('co', v); me.update(); got['clay'] = np.maximum(got['clay'], got.pop('shut'))
+        s.sky(0, 0, 0); one('glow', 'COMBINED', size // 2, 36)
         return got
 
     def finish(s, size=1024):

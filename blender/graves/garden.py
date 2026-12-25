@@ -20,7 +20,7 @@ def build():
     lf = []
     for u in np.linspace(-1, 1, 7): lf.append([(u * .27 * (math.sin(math.pi * min(1, t ** .72 * .98 + .04)) ** .8 + .03), t * .74, .055 * abs(u) * math.sin(math.pi * t) + .30 * t * (1 - t) * 1.0 - .16 * t * t) for t in np.linspace(0, 1, 9)])
     q = loft(lf, 1, 1, .018); y = q.v[:, 1].copy(); u = np.abs(q.v[:, 0]); q.grad('#2c7a22', '#86cc3a', 'y', 0, .74); q.tint('#d9ff96', np.exp(-(u / .016) ** 2)); q.v[:, 1] *= -1; q.f = [f[::-1] for f in q.f]
-    q.scale(.84, .84, .84).rot(x=8).move(C[0], C[1] - .70, .70); G.node('leaf', on(.70, -54, .72), ring=5, turn=(math.cos(math.radians(36)), math.sin(math.radians(36)), 0, -158), sway=(math.cos(math.radians(36)), math.sin(math.radians(36)), 0, 3, 4.4), wave=.012); G.add(around(q, 36), 'soft', 'leaf')
+    q.scale(.84, .84, .84).rot(x=8).move(C[0], C[1] - .70, .70); G.node('leaf', on(.70, -54, .72), ring=5, clear=True, turn=(math.cos(math.radians(36)), math.sin(math.radians(36)), 0, -138), sway=(math.cos(math.radians(36)), math.sin(math.radians(36)), 0, 3, 4.4), wave=.012); G.add(around(q, 36), 'soft', 'leaf')
     G.node('caps', (.72, .84, .72), sway=(0, 1, 0, 2.5, 3.8), turn=(1, 0, 0, 10), hop=(.05, 2), size=.94); cap(G, .60, .80, .74, .235, .40, (.05, .05), 'caps'); cap(G, .86, .62, .62, .16, .27, (.07, 0), 'caps'); cap(G, .30, .98, .80, .13, .22, (0, .05), 'caps')
     G.node('caps2', (-.86, -.42, .2), sway=(0, 1, 0, 3, 3.1), hop=(.05, 2)); cap(G, -.86, -.62, .16, .19, .30, (-.04, -.04), 'caps2'); cap(G, -.62, -.90, .16, .125, .17, (0, -.04), 'caps2')
     for x, y, r in ((.80, -.94, .13), (1.0, -.70, .09)):  # two blossoms
