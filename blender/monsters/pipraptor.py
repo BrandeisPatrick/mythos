@@ -7,7 +7,7 @@ import dino
 from dino import *
 
 m = Dino('pipraptor', 'Pipraptor, Egg Runner', role='small', attribute='WIND', level=4, atk=1800, defense=900, accent='#e09a35', range='melee', reach=3.3,
-         lore='He broke his shell in a hurry and has been running ever since. By night the herd sees only the drops of amber on his wings, already some way ahead.')
+         lore='He broke his shell in a hurry and has been running ever since. By night the herd sees only the drops of amber in his tail, already some way ahead.')
 
 # ---------------------------------------------------------------- skeleton
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -42,7 +42,7 @@ sick = Limb([(.150, .085, .060), (.118, .03, .085), (.110, -.030, .115)], [.030,
 trunk = [shape, upper]
 body = Body(shape, upper, *two(*leg.prims, sick, arm, *fingers, cheek, brow, *eye.flesh()), *two(*eye.hole()), *two(nos), gape)
 cut = lambda p: (V(0, -.63, 1.32) - p) @ unit(V(0, 1, -.35))
-parts = skin(body, .040, [(.0135, (-.25, -1.4, 1.1), (.25, -.50, 1.6), cut), (.0165, (0, -.25, -.05), (.4, .35, .20)), (.0180, (.1, -.75, .60), (.4, -.36, .80))], tau=.028,
+parts = skin(body, .040, [(.0135, (-.25, -1.4, 1.1), (.25, -.50, 1.6), cut), (.0165, (0, -.25, -.05), (.4, .35, .50)), (.0180, (.12, -.75, .60), (.4, -.06, .88)), (.020, (-.15, .95, .8), (.15, 1.9, 1.2))], tau=.028,
              rigid=[('head', lambda p: smoothstep(cut(p), -.02, .06) * (p[:, 2] > 1.15))])
 jaw = Limb([(0, -.69, 1.290), (0, -.82, 1.262), (0, -.96, 1.243), (0, -1.08, 1.238), (0, -1.15, 1.246)], [(.060, .024, .040), (.050, .016, .032), (.034, .013, .023), (.026, .012, .018), (.014, .010, .011)], k=.02, bones=['jaw'], up=(0, .1, 1))
 jbody = Body(jaw, Limb([(0, -.78, 1.284), (0, -.95, 1.262), (0, -1.12, 1.258)], [(.034, .014, .012), (.021, .010, .010), (.013, .008, .008)], k=.010, bones=['jaw'], cut=True))
@@ -106,7 +106,7 @@ for i in range(8):
     d = unit(V(.40 - .10 * u, .62 + .42 * u, -.44 - .28 * u))
     g = vane(L, .138, .10, 8, .009).aim(o + V(.004, 0, -.012 - .003 * (i % 2)), d, unit(V(.85, -.1, .45)))
     g.dense = 1.3
-    m.add(g.brush(barred(every=.066)), 'hand.L' if i < 2 else 'arm2.L', mirror=True)
+    m.add(g.brush(barred(every=.066, drop=False)), 'hand.L' if i < 2 else 'arm2.L', mirror=True)
 for i in range(7):
     a = (i - 3) / 3
     g = vane(.48 - .08 * abs(a) ** 1.5, .140, -.05, 8, .009).aim((.020 * a, 1.46 + .02 * abs(a), 1.004 + .004 * (i % 2) + .012 * (1 - abs(a))), (math.sin(rad(40 * a)), math.cos(rad(40 * a)), .16), (0, -.16, 1))
