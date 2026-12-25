@@ -1,122 +1,161 @@
-"""Cubolossus, the Walking Fortress: a giant of blocks that hover apart, with a gate in its chest and fists like towers."""
+"""Cubolossus, the Walking Fortress: a whole war mammoth, true to life, built of thousands of cubes; ivory tusks as long as its body."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from decks.pixel import *
 
 m = Pixel('cubolossus', 'Cubolossus, the Walking Fortress', attribute='EARTH', type='Arcade Giant', level=7, atk=2700, defense=2700,
-          accent='#ffbe2e', range='melee', reach=4.3,
+          accent='#ffc23a', range='melee', reach=5.0,
           lore='They built the last wall so high that it could see over the edge of the map. It looked for a long time. Then the wall stood up and went to find out.')
+m.letter('n', ['#050d24', '#0a1838', '#10264f', '#19376a', '#2d5590'])          # night blue of the long hair
+m.letter('i', ['#a88f68', '#cdb68c', '#e8d8b4', '#f7efd8', '#fffdf2'])          # ivory
+FX, HX = {'.L': -14, '.R': -8}, {'.L': 9, '.R': 14}
 m.bone('root', (0, 0, 0), (0, 0, .4))
-m.bone('hips', c(0, 0, 13), c(0, 0, 16), 'root')
-m.bone('chest', c(0, 0, 18), c(0, 0, 24), 'hips')
-m.bone('head', c(0, -1, 30), c(0, -1, 35), 'chest')
+m.bone('hips', c(0, 8, 20), c(0, 8, 26), 'root')
+m.bone('chest', c(0, 0, 22), c(0, -8, 24), 'hips')
+m.bone('head', c(0, -15, 27), c(0, -24, 27), 'chest')
+trunk = m.chain('trunk', [c(0, -24, 25), c(0, -28, 18), c(0, -29, 11), c(0, -33, 5), c(0, -38, 4)], 'head')
+m.chain('tail', [c(0, 17, 23), c(0, 20, 17), c(0, 21, 10)], 'hips')
 for q, s_ in ((1, '.L'), (-1, '.R')):
-    m.bone('leg' + s_, c(6.5 * q, 0, 0), c(6.5 * q, 0, 6), 'root')           # the feet stand, whatever the blocks above them do
-    m.bone('pad' + s_, c(16 * q, 0, 26), c(16 * q, 0, 30), 'chest')
-    m.bone('fist' + s_, c(16.5 * q, -2, 17), c(16.5 * q, -2, 10), 'pad' + s_)
-    m.bone('hand' + s_, c(16.5 * q, -4, 11), c(16.5 * q, -9, 9), 'fist' + s_)
+    f, h = FX[s_], HX[s_]
+    m.bone('fore1' + s_, c(6 * q, -10, 20), c(6 * q, f + .5, 11), 'chest')
+    m.bone('fore2' + s_, c(6 * q, f + .5, 11), c(6 * q, f + .6, 3), 'fore1' + s_)
+    m.bone('paw' + s_, c(6 * q, f + .6, 3), c(6 * q, f - 3, .4), 'fore2' + s_)
+    m.bone('leg1' + s_, c(6 * q, 11, 19), c(6 * q, h - 1, 10.5), 'hips')
+    m.bone('leg2' + s_, c(6 * q, h - 1, 10.5), c(6 * q, h + .2, 3), 'leg1' + s_)
+    m.bone('foot' + s_, c(6 * q, h + .2, 3), c(6 * q, h - 3, .4), 'leg2' + s_)
+    m.bone('ear' + s_, c(7 * q, -17, 30), c(9 * q, -13, 24), 'head')
 
-# ---- legs: two towers on broad feet
+L = {
+    'chest': [[(0, -9, 24.5, 9.8, .92), (0, 0, 23.6, 9.6, .96)], [(0, -8, 29.5, 6.2, .85), (0, -3, 28.5, 5.5, .85)]],
+    'hips': [[(0, 5, 22.4, 9.2, .96), (0, 11, 20.6, 7.8, .96)]],
+    'head': [[(0, -18, 28.4, 6.6, .98), (0, -19, 33.6, 4.8, .9)], [(0, -21, 27, 5.0, .95), (0, -23.5, 24, 3.8, .9)]],
+    'trunk1': [[(0, -25.4, 24, 3.1), (0, -28, 18.6, 2.7)]],
+    'trunk2': [[(0, -28.3, 17.6, 2.6), (0, -29, 11.6, 2.2)]],
+    'trunk3': [[(0, -29.2, 10.6, 2.1), (0, -32.6, 5.8, 1.8)]],
+    'trunk4': [[(0, -33.4, 5.2, 1.75), (0, -36.5, 4.6, 1.5), (0, -38.6, 6.4, 1.3)]],
+    'tail1': [[(0, 18, 22, 1.4), (0, 20, 17, 1.2)]],
+    'tail2': [[(0, 20.2, 16, 1.2), (0, 21, 11, 1.7), (0, 21, 9.4, 1.0)]],
+}
+for q, s_ in ((1, 'L'), (-1, 'R')):
+    f, h = FX['.' + s_], HX['.' + s_]
+    L['fore1' + s_] = [[(5.6 * q, -10, 19, 5.2, .82), (6 * q, f + .5, 12, 3.9, .95)]]
+    L['fore2' + s_] = [[(6 * q, f + .5, 11, 3.6), (6 * q, f + .5, 4, 3.2)]]
+    L['paw' + s_] = [[(6 * q, f + .4, 2.4, 3.3), (6 * q, f - .2, .6, 3.6)]]
+    L['leg1' + s_] = [[(5.4 * q, 11, 18, 5.4, .8), (6 * q, h - 1, 11.4, 3.7, .95)]]
+    L['leg2' + s_] = [[(6 * q, h - 1, 10.4, 3.4), (6 * q, h + .2, 4, 3.0)]]
+    L['foot' + s_] = [[(6 * q, h + .2, 2.4, 3.2), (6 * q, h - .4, .6, 3.5)]]
+
+
+def coat(x, y, z, n, part):
+    """Long hair in curtains: sky on hump, crown and back where the light falls, night in the skirt below; bare trunk and feet."""
+    ax = np.abs(x)
+    o = np.full(len(x), 'c', dtype='<U1')
+    lock = (np.abs(np.where(np.abs(n[:, 0]) > np.abs(n[:, 1]), y, x)) % 4).astype(int)
+    lock = np.array([0, 1, 2, 1])[lock]                                         # locks of hair, four cubes wide, hang down in points
+    if part in ('chest', 'hips'):
+        line = np.interp(y, [-18, -8, 2, 17], [24, 22, 20.5, 19])
+        o[z < line - lock] = 'd'
+        o[z < line - 5 - lock] = 'n'
+        o[(ax <= 1) & (z >= 28 - np.clip(y + 3, 0, 20) * .36)] = 'd'              # the mane along the spine
+    elif part == 'head':
+        o[z >= 35 - lock] = 'd'
+        o[(z < 25 - lock * .5) & (y > -23)] = 'd'
+    elif part.startswith('trunk'):
+        o[:] = 'd'
+        o[(z.astype(int) + (y.astype(int) if part[-1] in '34' else 0)) % 4 == 0] = 'n'
+    elif part.startswith('tail'):
+        o[:] = 'd' if part == 'tail1' else 'n'
+    else:
+        o[:] = 'd'
+        o[z >= 19.5 - lock] = 'c'
+        o[z < 15 - lock] = 'n'
+        if part[:4] in ('fore', 'leg2', 'foot', 'pawL', 'pawR') and part[:5] != 'fore1':
+            o[:] = 'n'
+            o[z >= 9 - lock * 0 + 0] = 'n'
+        if part[:3] in ('paw', 'foo'):
+            o[:] = 'd'
+            o[(z <= 1) & (y <= (FX if part[:3] == 'paw' else HX)['.' + part[-1]] - 2) & (ax >= 4) & (ax <= 8) & (n[:, 2] < .8)] = 'i'
+    return o
+
+
+B = sculpt(L, 2.0, coat)
+sk = B['chest'], B['hips']
+for v in sk:                                                                # the skirt: curtains of hair that end in points
+    low = {}
+    for x, y, z in v.c:
+        low[x, y] = min(z, low.get((x, y), 99))
+    for (x, y), z in low.items():
+        if 6 <= abs(x) <= 9 and -17 <= y <= 15 and z < 22:
+            for k in range(1, 3 + [0, 1, 2, 1][abs(y) % 4]):
+                v.c[x, y, z - k] = 'n'
+h = B['head']
+for q in (1, -1):
+    for k, w in (((5, -23), 'n'), ((5, -22), 'n'), ((6, -21), 'n'), ((6, -20), 'n')):
+        h.box(k[0] * q, k[1], 30, 'n')
+    front = lambda x, z: min(b for a, b, k in h.c if a == x and k == z)
+    y5 = front(5 * q, 28)
+    h.box((5 * q, 6 * q), (y5 - 0, y5 + 2), (28, 29), 'k').box((4 * q, 6 * q), (y5 - 1, y5 + 1), 30, 'n')
+    h.c[5 * q, y5, 28] = h.c[6 * q, y5 + 1, 28] = 'e'
+    if (6 * q, y5, 28) in h.c:
+        h.c[6 * q, y5, 28] = 'e'
+CH = dict(chest=8, hips=6, head=5)
+for n in ('trunk1', 'trunk2', 'trunk3', 'trunk4', 'head', 'chest', 'hips', 'tail1', 'tail2'):
+    m.part(n, B[n], n, CH.get(n, 1))
+for n, v in B.items():
+    if n[-1] in 'LR':
+        m.part(n, v, n[:-1] + '.' + n[-1], 0 if n[:3] in ('paw', 'foo') else 1)
+
+# ---- tusks: out, down, forward and up again
 for q, a in ((1, 'L'), (-1, 'R')):
-    ft = Vox().box((3, 10), (-7, 5), (0, 3), 'c').cut(lambda x, y, z: z == 3 and y < -4 or y == -7 and x in (3, 10)).swap('k', lambda x, y, z: z == 0).box((4, 9), -7, (1, 2), 'w')
-    lg = Vox().box((4, 9), (-3, 3), (4, 10), 'd').box((3, 10), (-4, 4), (8, 10), 'c').box((4, 9), -5, (7, 10), 'w').box((6, 7), -5, (8, 9), 'a')
-    m.part('leg' + a, lg if q > 0 else lg.mirror(), 'leg.' + a, chunks=2)
-    m.part('foot' + a, ft if q > 0 else ft.mirror(), 'leg.' + a, 0)
+    t = Vox().bar([(4 * q, -22, 23), (7 * q, -26, 17), (10 * q, -31, 12), (12 * q, -37, 10), (12 * q, -43, 12), (10 * q, -48, 17), (8 * q, -50, 21)],
+                  [(4, 4, 4), (4, 4, 4), (4, 4, 4), (3, 3, 3), (3, 3, 3), (2, 2, 3), (1, 1, 2)], 'i')
+    t.cut(lambda x, y, z: any((x, y, z) in B[k].c for k in ('head', 'trunk1')))
+    m.part('tusk' + a, t, 'head', chunks=3)
+    e = Vox().bar([(8 * q, -17, 30), (9 * q, -14, 26), (9 * q, -13, 22)], [(2, 5, 3), (2, 6, 4), (1, 3, 2)], 'd')
+    e.cut(lambda x, y, z: (x, y, z) in h.c or (x, y, z) in B['chest'].c)
+    m.part('ear' + a, e, 'ear.' + a, 1)
+three = [''.join(l * 2 for l in r).replace('a', 'w') for r in SIGN for _ in (0, 1)]
+for n in ('chest', 'hips'):
+    m.ink(n, 'top', three, at=(-1.5, 5.5), lift=.006)
+for i, (x, y, z, l, o) in enumerate(((8, -50, 23, 'i', (0, 0, .2)), (-8, -50, 23, 'i', (0, 0, .2)), (0, 21, 7, 'n', (0, .1, -.1)))):
+    m.loose(f'bit{i}', Vox({(x, y, z): l}), 'head' if i < 2 else 'tail2', o)
 
-# ---- hips and the light between the blocks
-hp = Vox().box((-8, 8), (-4, 4), (12, 14), 'c').cut(lambda x, y, z: abs(x) == 8 and abs(y) == 4).box((-3, 3), -5, (11, 14), 'w').box((-1, 1), -5, (12, 13), 'a').box((-3, 3), 5, (12, 14), 'd')
-hp.box((-3, 3), (-3, 3), 15, 'k').box((-2, 2), (-2, 2), (16, 17), 'o')
-m.part('hips', hp, 'hips', chunks=3)
-
-# ---- chest: a keep with a gate, lit windows and battlements
-ch = Vox().box((-11, 11), (-6, 6), (18, 28), 'c').cut(lambda x, y, z: abs(x) == 11 and abs(y) == 6 or z == 18 and (abs(x) == 11 or abs(y) == 6))
-ch.swap('w', lambda x, y, z: z in (19, 27) and (abs(x) == 11 or abs(y) == 6)).swap('d', lambda x, y, z: z == 18)
-ch.box((-5, 5), -7, (18, 27), 'w').draw('front', ['..wwwwwww..',
-                                                  '.wwkkkkkww.',
-                                                  'wwkkaaakkww',
-                                                  'wkkaeeeakkw',
-                                                  'wkkaeeeakkw',
-                                                  'wkkaeeeakkw',
-                                                  'wkkkaaakkkw',
-                                                  'wkkkkkkkkkw',
-                                                  'wkwkwkwkwkw',
-                                                  'wkwkwkwkwkw'], at=(-5, 27))
-ch.cut(lambda x, y, z: y == -7 and abs(x) == 5 and z == 27)
-for x in (-9, -7, 7, 9):
-    ch.box(x, -6, (22, 23), 'e')
-for y in (-3, 0, 3):
-    ch.box((11, 11), y, (22, 23), 'e').box((-11, -11), y, (22, 23), 'e')
-ch.box((-5, 5), 7, (19, 27), 'k').box((-4, 4), 7, (20, 26), 'd')
-teeth = Vox()
-for x in range(-11, 12):
-    for y in range(-6, 7):
-        if (abs(x) == 11) != (abs(y) == 6) and ((x + 11) if abs(y) == 6 else (y + 6)) % 4 in (1, 2):
-            teeth.box(x, y, (29, 30), 'w' )
-ch = ch + teeth.cut(lambda x, y, z: abs(x) <= 4 and y < 0)
-m.part('chest', ch, 'chest', chunks=11)
-three = [''.join(l * 3 for l in r).replace('a', 'w') for r in SIGN for _ in range(3)]
-m.ink('chest', 'back', three, at=(2.5, 25.5), lift=.008)
-m.ink('chest', 'top', ['kkkkkkkkkkkk'] * 2 + ['kk........kk'] * 8 + ['kkkkkkkkkkkk'] * 2, at=(-8, 1.5))
-m.ink('chest', 'top', ['kkkkkkkkkkkk'] * 2 + ['kk........kk'] * 8 + ['kkkkkkkkkkkk'] * 2, at=(6, 1.5))
-
-# ---- head: a helm like a watchtower, one visor, two lights
-hd = Vox().box((-3, 3), (-5, 2), (30, 35), 'c').cut(lambda x, y, z: abs(x) == 3 and y in (-5, 2)).box((-2, 2), (-4, 1), 29, 'k')
-hd.draw('front', ['.wwwww.', 'wwwwwww', 'kkkkkkk', 'keekeek', 'wwwwwww', '.wwwww.'], at=(-3, 35)).draw('side', ['.......', 'www....', 'kkkk...', 'kkkk...', 'www....', '.......'], at=(-5, 35))
-hd.box(0, (-6, 1), 36, 'a').box(0, (-4, 2), 37, 'a').box(0, -6, (34, 35), 'a').box(0, 3, (33, 37), 'a')
-m.part('head', hd, 'head', chunks=4)
-for x in (-2, 1):
-    m.ink('head', 'front', ['xxx.....', 'xxx.....', 'xxx.....'], at=(x, 32), x='#fff6dc')
-
-# ---- shoulders and fists hover beside the keep, a thread of light between them
-for q, a in ((1, 'L'), (-1, 'R')):
-    pd = Vox().box((13, 20), (-5, 5), (23, 29), 'c').cut(lambda x, y, z: (x == 20) + (abs(y) == 5) + (z == 29) > 1).swap('w', lambda x, y, z: z == 23)
-    pd.box((15, 18), (-3, 3), 30, 'k').box((16, 17), (-2, 2), 31, 'a').box((15, 18), (-2, 2), 22, 'k').box((16, 17), (-1, 1), (20, 21), 'o')
-    m.part('pad' + a, pd if q > 0 else pd.mirror(), 'pad.' + a, chunks=3)
-    m.ink('pad' + a, 'left' if q > 0 else 'right', ['aaaa....aaaa....', '.aaaa....aaaa...', '..aaaa....aaaa..', '...aaaa....aaaa.', '....aaaa....aaaa', '...aaaa....aaaa.', '..aaaa....aaaa..', '.aaaa....aaaa...', 'aaaa....aaaa....'], at=(-2, 27))
-    cu = Vox().box((13, 20), (-6, 3), (12, 18), 'c').cut(lambda x, y, z: x in (13, 20) and y in (-6, 3)).swap('w', lambda x, y, z: z >= 17).swap('k', lambda x, y, z: z == 12)
-    cu.box((15, 18), (-3, 0), 19, 'k').box(21, (-4, 1), (13, 16), 'a')
-    m.part('cuff' + a, cu if q > 0 else cu.mirror(), 'fist.' + a, chunks=3)
-    fi = Vox().box((12, 21), (-8, 3), (4, 11), 'c').cut(lambda x, y, z: x in (12, 21) and (y == 3 or z == 4) or y == 3 and z == 4)
-    fi.box((12, 21), (-9, -8), (4, 10), 'w').swap('k', lambda x, y, z: y <= -7 and x in (14, 17) or y <= -7 and z == 4 and False)
-    fi.cut(lambda x, y, z: y == -9 and x in (14, 17)).box((11, 11), (-8, -4), (6, 9), 'w')
-    m.part('fist' + a, fi if q > 0 else fi.mirror(), 'hand.' + a, chunks=4)
-for i, (x, z, o) in enumerate(((-13, 9, (.2, -.1, .3)), (-16, 9, (.1, -.3, .4)), (-19, 9, (-.1, -.2, .3)), (-13, 6, (.3, -.3, -.1)), (-16, 6, (0, -.5, 0)), (-19, 6, (-.2, -.4, -.1)))):
-    m.loose(f'bit{i}', Vox().box((x, x + (0 if i % 3 == 0 else 0)), -10, (z - 1, z), 'a'), 'hand.R', o)
-
-# ---- effects: where the fist comes down
-COL = ('#ffbe2e', '#ffe9a8', '#ffffff', CYAN)
-D = lambda loc=(0, 0, 0), rot=(0, 0, 0): dict(loc=loc, rot=rot)
-A = lambda hips=D(), chest=D(), head=D(), pr=D(), fr=D(), hr=D(), pl=D(), fl=D(), hl=D(): {'hips': hips, 'chest': chest, 'head': head, 'pad.R': pr, 'fist.R': fr, 'hand.R': hr, 'pad.L': pl, 'fist.L': fl, 'hand.L': hl}
-BLOW = A(D((0, -.16, -.12), (6, 0, 9)), D((0, -.10, -.02), (10, 0, 9)), D((0, 0, 0), (-8, 0, -12)), D((.15, -.25, -.10), (8, 0, 0)), D((.75, -2.35, .02), (-22, 0, -14)), D((0, 0, 0), (0, 0, 0)), D((0, .10, .10)), D((0, .25, .10)))
-HIT = tuple(np.round(m.where({}, BLOW, 'hand.R', c(-16.5, -6, 4))[:2], 2))      # where the fist stands on the floor
-m.bone('fx_ring', (*HIT, .06), (*HIT, .5), 'root')
-m.bone('fx_wide', (*HIT, .05), (*HIT, .5), 'root')
-m.bone('fx_crumb', (*HIT, .2), (*HIT, .7), 'root')
+# ---- effects: where the feet and the tusks come down
+COL = ('#ffffff', '#c8f3ff', CYAN, '#f7efd8')
+HIT = (0, -4.6)
+for n in ('ring', 'wide', 'crumb'):
+    m.bone('fx_' + n, (*HIT, .06), (*HIT, .5), 'root')
 m.fx_ring('fx_ring', (*HIT, .10), 1.35, 26, .20, colours=COL)
-m.fx_ring('fx_wide', (*HIT, .07), 2.0, 40, .12, colours=COL)
+m.fx_ring('fx_wide', (*HIT, .07), 2.1, 40, .12, colours=COL)
 m.fx_crumbs('fx_crumb', (*HIT, .5), 1.5, 34, (.10, .24), flat=.55, colours=COL)
 m.bone('fx_guard', (0, 0, .06), (0, 0, .4), 'root')
-m.fx_ring('fx_guard', (0, -.1, .08), 2.4, 46, .17)
+m.fx_ring('fx_guard', (0, -.3, .08), 2.9, 52, .17)
 
 m.stance(m.hovering())
-m.clip('idle', 96, {24: {'pad.L': D((0, 0, .05)), 'pad.R': D((0, 0, -.03)), 'fist.L': D((0, 0, -.06)), 'fist.R': D((0, 0, .05))},
-                    48: {'hips': D((0, 0, -.05)), 'chest': D((0, 0, -.05)), 'head': D((0, 0, .04)), **{f'bit{i}': dict(loc=(0, 0, (.07, -.07)[i % 2])) for i in range(6)}},
-                    72: {'pad.L': D((0, 0, -.04)), 'pad.R': D((0, 0, .05)), 'fist.L': D((0, 0, .06)), 'fist.R': D((0, 0, -.06))}}, loop=True)
+feet = [(k, (a + s_, b + s_, k)) for s_ in ('.L', '.R') for a, b, k in (('fore1', 'fore2', 'paw' + s_), ('leg1', 'leg2', 'foot' + s_))]
+for k, ch in feet:
+    m.ik(k, ch)
+wag = lambda a, n=1: [dict(bones=trunk, axis='x', amp=a, cycles=n, lag=.12), dict(bones=['tail1', 'tail2'], axis='y', amp=a * 1.4, cycles=n, lag=.1)]
+H = lambda y=0, z=0, rx=0, chest=0, head=0, hz=0, tr=(0, 0, 0, 0), ears=0: {'hips': dict(loc=(0, y, z), rot=(rx, 0, 0)), 'chest': (chest, 0, 0), 'head': (head, 0, hz),
+    **{b: (a, 0, 0) for b, a in zip(trunk, tr)}, 'ear.L': (0, 0, -ears), 'ear.R': (0, 0, ears)}
+m.clip('idle', 110, {30: H(0, -.03, 0, .6, 1, 3, ears=8), 58: H(0, -.05, 0, 1, 1.5, 0), 84: H(0, -.02, 0, .4, .5, -3, ears=8)}, wave=wag(4), loop=True)
+rear = {k: ({10: (0, 0, 0), 18: (0, .15, .75), 24: (0, -.1, .95), 30: (0, -.9, 0), 46: (0, -.9, 0), 54: (0, -.4, .18), 62: (0, 0, 0)} if k.startswith('paw') else
+            {30: (0, 0, 0), 36: (0, 0, 0), 62: (0, 0, 0)}) for k, _ in feet}
 m.clip('attack', 76, keys({
-    12: A(D((0, .10, -.05), (-2, 0, -8)), D((0, 0, .02), (-4, 0, -8)), D((0, 0, 0), (4, 0, 12)), D((0, .05, .20), (-10, 0, 0)), D((0, .10, .50), (-30, 0, 0)), D((0, 0, .1), (-10, 0, 0)), D((0, 0, -.05)), D((0, -.2, 0))),
-    22: A(D((0, .18, -.08), (-4, 0, -12)), D((0, .05, .03), (-7, 0, -12)), D((0, 0, 0), (6, 0, 18)), D((-.05, .15, .42), (-16, 0, 0)), D((0, .10, 1.35), (-70, 0, 0)), D((0, 0, .1), (-20, 0, 0)), D((.05, 0, -.08)), D((0, -.35, .05))),
-    27: A(D((0, 0, -.02), (0, 0, -4)), D((0, -.05, 0), (0, 0, -4)), D((0, 0, 0), (2, 0, 6)), D((0, -.05, .40), (-10, 0, 0)), D((.2, -.7, 1.5), (-64, 0, 0)), D((0, 0, .05), (-14, 0, 0)), D((.05, 0, -.08)), D((0, -.2, .05))),
-    32: BLOW,
-    44: A(D((0, -.15, -.11), (5, 0, 8)), D((0, -.10, -.02), (9, 0, 8)), D((0, 0, 0), (-7, 0, -11)), D((.15, -.25, -.10), (8, 0, 0)), D((.75, -2.35, .05), (-21, 0, -13)), D((0, 0, 0), (0, 0, 0)), D((0, .10, .08)), D((0, .22, .08))),
-    60: A(D((0, 0, -.02)), D(), D(), D((0, 0, .08)), D((.10, -.5, .35), (-10, 0, 0)), D(), D(), D()),
-    68: A(D((0, 0, 0)), D(), D(), D((0, 0, -.02)), D((0, 0, -.06)), D(), D(), D())}, m.click(29, 46)),
-    fx=[dict(bone='fx_ring', start=31, peak=37, hold=41, end=51), dict(bone='fx_wide', start=33, peak=41, hold=44, end=54), dict(bone='fx_crumb', start=31, peak=37, hold=40, end=50)], hit=32)
+    10: H(.12, -.10, 2, 2, 6, 0, (6, 6, 4, 0), 6),
+    18: H(.30, .16, -14, -10, -10, 0, (-30, -30, -26, -14), 20),
+    24: H(.10, .24, -18, -13, -14, 0, (-44, -40, -34, -20), 26),
+    30: H(-.75, -.22, 7, 7, 14, 0, (-20, -6, 4, 6), -6),
+    34: H(-.80, -.26, 8, 8, 6, 0, (-26, -10, 2, 6), 4),
+    46: H(-.75, -.20, 6, 6, -4, 0, (-14, -4, 0, 4), 6),
+    62: H(-.10, -.05, 0, 0, 0, 0, (0, 0, 0, 0), 0)}, m.click(28, 46)), ik=rear, wave=wag(4),
+    fx=[dict(bone='fx_ring', start=29, peak=36, hold=40, end=50), dict(bone='fx_wide', start=31, peak=40, hold=43, end=53), dict(bone='fx_crumb', start=29, peak=36, hold=39, end=49)], hit=30)
 body = [n for n in m.chunks if n != 'loose']
-G = A(D((0, .06, -.06)), D((0, .04, -.04), (3, 0, 0)), D((0, 0, -.06), (5, 0, 0)), D((.1, -.1, 0)), D((.35, -.45, .25)), D(), D((-.1, -.1, 0)), D((-.35, -.45, .25)), D())
-m.clip('defend', 72, keys({8: G, 16: G, 44: G, 58: A(D((0, 0, -.03)))}, m.burst(9, 32, 40, body, out=.42, up=.34, stagger=10, centre=(0, 0, .4), most=.9)),
+G = H(.10, -.12, 0, 4, 12, 0, (8, 10, 8, 0), -8)
+m.clip('defend', 72, keys({8: G, 14: H(), 46: H(), 60: H(0, -.05)}, m.burst(9, 32, 40, body, out=.34, up=.34, stagger=10, centre=(0, -.4, .4), most=.95)),
     fx=[dict(bone='fx_guard', start=7, peak=14, hold=40, end=49)], guard=(10, 43))
-m.clip('summon', 66, keys(m.gather(54, body, far=2.1, fly=10), {0: A(), 54: A(), 60: A(D((0, 0, -.08)), D((0, 0, -.06), (3, 0, 0)), D((0, 0, -.03)), D((0, 0, .10)), D((0, -.15, .20)), D(), D((0, 0, .10)), D((0, -.15, .20)), D())}))
+m.clip('summon', 68, keys(m.gather(52, body, far=2.4, fly=10), {0: H(), 50: H(), 58: H(.05, .02, -4, -4, -14, 0, (-40, -36, -30, -16), 24), 62: H(.05, .02, -4, -4, -14, 0, (-38, -34, -28, -16), 20)}))
 
 if __name__ == '__main__':
-    m.finish(card=dict(clip='attack', frame=21, yaw=30, pitch=8))
+    m.finish(card=dict(clip='idle', frame=0, yaw=36, pitch=3, zoom=1.15))
