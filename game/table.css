@@ -198,7 +198,7 @@ h2{font:700 var(--title)/1 var(--big);margin:0;text-wrap:balance}
 #meet{position:fixed;inset:0;z-index:50;display:grid;grid-template:minmax(0,1fr)/1fr 1fr;overflow:hidden;background:var(--ink)}#meet .you{order:-1}
 #meet>div{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;overflow:hidden;color:var(--ft);background:var(--f)}#meet .you{animation:left .2s ease-out}#meet .foe{animation:right .2s ease-out}
 #meet .boss{position:relative;width:88%;height:100%}#meet img{position:absolute;inset:calc(var(--s6) + var(--st)) 0 0;width:100%;height:calc(100% - var(--s6) - var(--st));object-fit:contain;object-position:50% 100%}#meet .foe img{transform:scaleX(-1)}
-#meet .shade{filter:brightness(0);opacity:.3}#meet .full{clip-path:inset(calc(100% - 100%*var(--p,0)) -20% 0 -20%);transition:clip-path .1s linear}
+#meet .shade{filter:brightness(0);opacity:.3}#meet .full{clip-path:inset(calc(100% - 100%*var(--p,0)) -20% 0 -20%);transition:clip-path .3s linear}
 #meet>div>div:last-child{width:100%;display:grid;gap:var(--s3);padding:var(--s4) var(--s6) calc(40px + var(--sb));text-align:center;justify-items:center}
 #meet small{font-size:var(--body)}#meet b{font:700 var(--word)/.86 var(--big);padding-bottom:.12em}#meet .fx{font-size:var(--body)}
 #versus{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:1;padding:14px 18px 10px;border-radius:var(--R);color:var(--ink);background:var(--paper);font:700 var(--title)/1 var(--big)}

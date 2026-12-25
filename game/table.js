@@ -22,7 +22,7 @@ const ROWS = {
   speed: ['Speed', 'speed', [[1, '1×'], [1.5, '1.5×'], [2, '2×']]],
   fx: ['Sound', 'sound', [[0, 'Off'], [0.45, 'Soft'], [0.8, 'Full']]],
   music: ['Music', 'music', [[0, 'Off'], [0.5, 'Soft'], [0.8, 'Full']]],
-  gfx: ['Graphics', 'gfx', [['low', 'Light'], ['auto', 'Auto'], ['high', 'Best']]],
+  gfx: ['Graphics', 'gfx', [['auto', 'Auto', 'Fits your device by itself'], ['low', 'Low', 'Smooth and cool'], ['mid', 'Medium'], ['high', 'High']]],
 };
 const set = { foe: 'auto', cam: 'smart', speed: 1, gfx: 'auto', fx: 0.8, music: 0.5 };
 for (const [k, [, , l]] of Object.entries(ROWS)) { let v; try { v = localStorage[`mythos-${k}`]; } catch {} const f = l.find((x) => String(x[0]) === v); if (f) set[k] = f[0]; }
@@ -582,10 +582,10 @@ function meet(go) {
     t.append(el('small', '', p === ME ? 'You' : pal ? 'Friend' : 'Rival'), el('b', '', n), waySigns(n, s)); if (s.sign.stay) t.append(spellSigns(spell('sign', p), n)); return [pic, t];
   };
   for (const [c, p] of [['.you', ME], ['.foe', 1 - ME]]) { const e = $('meet').querySelector(c); dye(e, names[p]); e.replaceChildren(...side(p)); }
-  const g = game, from = performance.now(), need = [`grounds/${place_(names[ME])}/ground.glb`, ...coming().slice(0, 3).map((x) => `${BASE}${x}/`)]; let part = 0;
+  const g = game, from = performance.now(), need = coming().slice(0, 3); let laid = false; Promise.resolve(lies[1]).then(() => { laid = true; }); // the ground, and whoever can come first
   const on = () => { if ($('meet').hidden) return; $('meet').hidden = true; if (g === game) go(); };
   const step = () => {
-    if (g !== game || $('meet').hidden) return; const t = performance.now() - from; part = Math.max(part, window.load?.part(need) ?? 1); $('meet').style.setProperty('--p', Math.min(part, t / 1400).toFixed(3));
+    if (g !== game || $('meet').hidden) return; const t = performance.now() - from, part = (laid + need.filter((x) => world.stands(x)).length) / (1 + need.length); $('meet').style.setProperty('--p', Math.min(part, t / 1400).toFixed(3));
     if ((t > 2000 && part >= 1) || t > 12000) on(); else setTimeout(step, 80);
   };
   sound.play('vs'); $('meet').style.setProperty('--p', 0); $('meet').hidden = false; $('ready').onclick = on; step();
@@ -698,12 +698,12 @@ function take(name, first) {
   dye($('start'), name); dye(document.body, name); $('decks').style.setProperty('--mine', DECK[name][1]); fill(name);
   $('ask').textContent = name; $('way').textContent = STYLES[name].way; $('plan').replaceChildren(waySigns(name, STYLES[name]), ...meters(name)); if (!first) rivalry = saved = null; label();
   const b = l.querySelector('[aria-pressed=true]'); l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: first ? 'auto' : 'smooth' });
-  shown = Promise.all([ground(name), pose()]).catch(() => {}); hue(name);
+  ground(name); pose(); hue(name);
 }
 // The name as large as the sheet allows: how wide it is, in its own letter size.
 const ruler = document.createElement('canvas').getContext('2d'), fill = (word) => { ruler.font = `750 100px Eczar`; $('ask').style.setProperty('--long', (ruler.measureText(word).width / 100 + 0.04).toFixed(3)); };
 document.fonts?.load('750 100px Eczar').then(() => { if (chosen) fill(chosen); }, () => {});
-let shown = null, begun = false; // shown: when the start page stands there; begun: the page has opened, with whatever it opened
+let begun = false; // begun: the page has opened, with whatever it opened
 const hue = (name) => { try { localStorage['mythos-hue'] = DECK[name].slice(0, 2).join(' '); } catch {} }; // the next visit begins in this colour, before any script
 // How a deck compares with the others: force, walls and tricks, one to five.
 let scale = null;
@@ -720,7 +720,7 @@ function pose() {
   if (fast || !chosen) return;
   const at = (id) => $(id).getBoundingClientRect(), hero = at('hero'), row = at('decks'), W = innerWidth, H = innerHeight;
   const room = W > H ? [H * 0.06, W * 0.03, Math.min(H * 0.5, Math.max(H * 0.05, H - row.top + 8)), Math.min(W * 0.5, hero.right + 12)] : [Math.min(H * 0.2, at('logo').bottom + 6), W * 0.05, Math.min(H * 0.62, H - Math.min(hero.top, row.top) + 10), W * 0.05];
-  const there = world.show(star(chosen), room); standIn(star(chosen), room, there); return there;
+  standIn(star(chosen), room, world.show(star(chosen), room));
 }
 // On a slow connection the boss's picture stands where he will stand, until he does.
 let stand = null;
@@ -896,11 +896,10 @@ function restore() {
 }
 
 const res = await fetch(BASE + 'index.json'); if (!res.ok) throw new Error('No list of monsters');
-cards = (await res.json()).filter((c) => c.web); number(cards);
+cards = (await res.json()).filter((c) => c.web); number(cards); world.known(cards);
 for (const n of Object.keys(DECK)) { const l = cards.filter((c) => c.deck === n).sort((a, b) => a.level - b.level); if (l.length > 4 && STYLES[n]) { decks[n] = l.filter((c) => !c.extra); fused[n] = l.filter((c) => c.extra); } }
-// What the page opens with, counted by the loading screen.
-{ const n = decks[chosen] ? chosen : Object.keys(decks)[0], o = !invitation() && stored(), g = place_(o ? o.arena : n), l = o ? [...new Set(o.side.flatMap((q) => q.field).filter(Boolean).map((m) => m.slug))].slice(0, 4) : [star(n).slug]; window.load?.expect([`grounds/${g}/ground.glb`, `grounds/${g}/sky.webp`, ...l.map((x) => `${BASE}${x}/${cards.find((c) => c.slug === x)?.web ?? ''}`)]); }
+window.load?.watch(() => world.progress);
 if (!(await resume())) { asked = invitation(); if (asked) { friend = true; choose(); } else if (!restore()) choose(); }
 // For automated checks only: whoever plays a friend should not find the other's hand in one line of the console.
 if (navigator.webdriver || /[?&]test\b/.test(location.search)) window.game = { log, settle, get d() { return d; }, get busy() { return busy; }, get world() { return world; }, get me() { return ME; }, begin, show, turnSign, styleSign, sealSign, over, set pace(x) { pace = x; }, set fast(x) { fast = x; if (x) world.stop(); }, take, draw, act, role };
-begun = true; export const first = document.body.classList.contains('choosing') ? shown : Promise.all([lies[1], ...world.field.flat().filter(Boolean).map((x) => x.body)]).catch(() => {});
+begun = true; export const { ready } = world, missing = () => world.missing; // when the first whole picture is drawn
