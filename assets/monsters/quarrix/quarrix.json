@@ -13,22 +13,22 @@
   "lore": "The miners took it for a stone and carried it home, where it slept through two kings and a flood. It has since woken once, and the hill it disliked is now a valley.",
   "model": "quarrix.glb",
   "art": "quarrix_art.png",
-  "tris": 85881,
-  "bones": 79,
+  "tris": 118742,
+  "bones": 72,
   "size": [
-    1.35,
-    2.2,
-    1.44
+    1.49,
+    2.95,
+    1.53
   ],
   "min": [
-    -0.68,
-    -1.02,
-    -0.03
+    -0.75,
+    -1.24,
+    0.0
   ],
   "max": [
-    0.68,
-    1.18,
-    1.41
+    0.75,
+    1.71,
+    1.53
   ],
   "clips": {
     "idle": {
@@ -36,20 +36,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.533,
+      "seconds": 2.467,
       "loop": false,
       "hit": 1.2
     },
     "defend": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.4,
-        1.533
+        0.433,
+        1.5
       ]
     },
     "summon": {
-      "seconds": 1.933,
+      "seconds": 2.0,
       "loop": false
     }
   },
