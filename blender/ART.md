@@ -30,7 +30,7 @@ The three first pictures in `art.py` look expensive but fail there: the star hid
 6. Three layers: something dark and blurred in front, the action, a pale place behind it.
 7. One colour family and one accent per picture (the deck's main colour: `DECK` in `viewer/look.js`). Do not make them all orange.
 8. What the card hides (measured on the real card). Everything important lies between 12 and 88 % across and 4 and 79 % down (feet at 78 %; the name lies at 81 to 87 %, the plate from 90 %); for `sign_*` and `way_*` pictures (gold frame) between 16 and 84 % across and 4 and 69 % down (name 71 to 76 %, plate from 78 %).
-9. Few sparks, thin mist. Up to half of the picture may be almost black: real darkness, light only where it matters. Fog in the deck colour over everything looks cheap.
+9. Few sparks, thin mist. At most a third of the picture is almost black (it was a half, and a dozen pictures were nothing but black at hand size): the main figure and the place behind it are always out of the dark. Fog in the deck colour over everything looks cheap.
 10. Test: shrunk to 64 x 73 and in grey one must still see what happens. Next to the others of the deck it must not be mistaken for one of them.
 
 Taste of the owner: serious, clean but detailed, smooth and round, high-end. Everything is original: no scene, symbol or figure from an existing game or card. People are clothed or armoured adults with covered faces.
@@ -72,8 +72,8 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | file | card and effect | scene |
 |---|---|---|
 | equip | Oathbound Blade: one monster +700 attack | white and gold. Solhart; the shield is out of the light or out of the frame. The sword runs corner to corner: the steel ends at its usual length and the rest of the blade is pure light, that is the +700. No wheel behind the head |
-| smite | Star of Ruin: destroys the strongest rival monster | ember red. Gorrath from the front or three-quarter, face lit by the star. The star is as big as his chest, from top right to bottom left, nothing in front of it. The hammer head already breaks apart where they touch |
-| mend | Sacred Spring: +1000 life | turquoise. Quarrix leaps UP out of a great crown of water, the last drops leave as rose light. No cracks. Everything rises here, as everything falls in burn |
+| smite | Star of Ruin: destroys the strongest rival monster | cold blue stone against one hot star. Gorrath, all stone already, turns his face away; the star strikes his shoulder, a horn breaks off, white cracks run through the whole body. Only the star is warm |
+| mend | Sacred Spring: +1000 life | turquoise. Out of the spring rise two jets of clear water that meet as one great heart; small Quarrix stands in it and lifts his head. The heart is the picture, he is only the measure. Rose light goes up from him. Everything rises here, as everything falls in burn |
 | burn | Rain of Cinders: rival −800 life | black and orange. WE are the target: the dark edge of our own shield in front, the first cinder has just hit it. Pyrelle a black hat silhouette high above. Round glowing coals, no teardrops |
 | draw | Vault of Ages: draw two cards | gold on violet. The great vault opens only a slit; Tickit bursts out of the gold light, claws and two cards towards us (do not water this down) |
 | revive | Dawn of the Fallen: strongest fallen one returns in defence | rose dawn. Heliandros kneels behind the shield, half still grey stone, half alive; the chips fly towards the sunrise |
@@ -81,6 +81,9 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | gale | Sundering Gale: destroys the rival's set cards | silver-green. Zephrax beats his wings; from the floor we see cards torn up, one splits right before us |
 | mirror | Vengeful Mirror (trap): the attacker is destroyed | magenta. Shizuren lunges at the glass; the reflection is already outside and strikes first. The real one dark, the reflection pure magenta (do not water this down) |
 | pit | Maw of the Deep (trap): a summoned monster is destroyed | deep blue with one warm lamp. The summoning light is the BAIT: the glowing ring under the newcomer is the lantern on Lanternmaw's forehead, the teeth already come through the floor all round. The victim is Vectorion, proud, wings spread, not yet looking down |
+| deny | Severed Word (trap): the rival's card is stopped | wine red. The word is a strip of light with signs (never letters); Kasaguro's dark blade has gone through it, the half behind the cut is ash already and crumbles |
+| dusk | Curtain of Dusk: one monster turns face down | the last yellow of the sunset below, and a heavy evening-blue cloth with one gold seam comes down over a great figure; we know him only by his outline |
+| bolt | Storm Needle: destroys one card behind the monsters | storm blue. One needle of lightning, thin and white, through one card on a stone table; the cracks run out from the hole. Nothing else happens: gale sweeps, this one stabs |
 
 ### Signature spells — `art_signs.py`
 | file | card and effect | scene |
@@ -89,10 +92,10 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | sign_magician | Falling Constellation: −500 life per rune | from the side: Vesper tears the whole constellation out of the sky. The runes hang on ONE line of light that cracks like a whip from top left to bottom right; the first rune has already struck |
 | sign_fish | Drowning Current: strongest rival monster back to the hand | in the throat of Maelstra's whirlpool the brass king Boilerheart spins away on his back, his furnace heart the only orange dot in all the blue |
 | sign_tech | Core Salvage: a fallen machine makes another stronger | Tyrannode's huge dead head lies in front, one eye going out. Kaizuro stands on it and holds up the torn-out core; its cables still hang down, its light runs down the arm into the sword. No disc in a chest |
-| sign_sports | Call the Champion: a monster changes for a bigger one | Kitsune leaves in shadow and slaps the glove of Uppercroc, who steps into the light, seen from the floor |
+| sign_sports | Call the Champion: a monster changes for a bigger one | the gate of the stadium stands open, all light; Uppercroc fills it and beats his gloves together. Small Kitsune at the side points up at him. Nobody hits anybody: big one comes, small one goes |
 | sign_myth | The Seals of Dawn: five lit seals win | this card wins the duel: the most precious picture of all. Anubrax fills the temple gate, wings spread as the wall, arrows shatter on them. Five seals (`assets/cards/seal.glb`) in an arc over the wings, four burning, the fifth just catching light. May be symmetrical, like an altar |
 | sign_undead | Grave Dominion: the strongest fallen one of either side rises | ONE rises, and he was the enemy's: Solhart comes out of the open grave to the waist at Hollowmere's feet, the crown of rays bowed, one shoulder still white and gold, the rest green ghost fire. Hollowmere stands over him with an outstretched hand. No other ghosts; dark night, green only on the risen one |
-| sign_garden | Crimson Harvest: +500 life per monster | the cut is already done: one thin line of red light runs corner to corner through tall roses, all the heads come loose and rise at once. Mantissa stands still at the end of the line, blade low; a bead of light flies to her from every flower. No spinning, no ring of petals |
+| sign_garden | Crimson Harvest: +600 life per monster | from all four corners the petals stream to Mantissa and close to one great rose before her crossed blades. She stands still and looks at us |
 | sign_dino | Primal Fury: one monster attacks twice | the claw marks are in FRONT: the first glowing slash runs through a stone slab between us and Spinarok, the second is just opening beside it. Two big parallel strokes must read at hand size |
 | sign_shadow | Unseen Blade: a small monster is set face down | Inkit slips under a face-down card in the moonlight; only the tail and one eye still show; the edge of the card glints like a blade |
 | sign_candy | Melting Crown: all rivals −400 | Soufflara pours hot sugar; Solhart's crown and sword bend like wax (do not water this down) |
@@ -129,9 +132,9 @@ Monster files: `assets/monsters/<slug>/<slug>.glb` (clips `idle attack defend su
 | way_sports | Fresh Legs: attack, then change places | the medal is the relay baton: Boundra, sinking back below, has thrown it, Strikara takes it in full jump above. One diagonal: tired, medal, fresh |
 | way_myth | Unbroken Wall: +1000 in defence | the inside of the wall: the medal is the boss of a great gate, Gorrath braces his back against it, heels dug in; the fire outside shines in only through the cracks round the medal |
 | way_undead | Restless Dead: small ones come back | the medal is a sunken gravestone; Skullip digs himself out beneath it |
-| way_garden | Blood Thorns: life from the rival | show who pays: at one end the thorns have drained a grey, empty knight's shield, at the other the flower opens blood red; the medal in the middle of the thorns |
-| way_dino | Trample: +200, through defenders | Tricerion's foot stamps the medal into the ground, splinters of a shield fly at us (do not water this down) |
+| way_garden | Blood Thorns: life from the rival | show who pays: at one end the thorns have drained a grey, empty knight's shield, at the other the flower opens blood red, a red stream runs over from one to the other; the medal in the middle. Few brambles, thick ones |
+| way_dino | Crushing Advance: +200, through defenders | Tricerion comes straight at us, head down, the medal before his muzzle like a ram; the two halves of the shield that stood in the way fly past left and right |
 | way_shadow | Veiled Blade: turning up destroys one | the blade has struck: Corvaine closes the fan before his face, a hair-thin cut of light runs through the medal, the upper part has slipped a finger's width |
-| way_candy | Honeyed Chains: attackers −400 | Clobberack's bat sticks to the medal, long golden threads as he pulls |
+| way_candy | Honeyed Chains: attackers −500 | honey runs over the medal and hardens into chains; Ronix, all white, hangs in them in the middle of his lunge and does not come through. White on rose, so that he reads small |
 | way_clockwork | Gathering Hour: +600 for those who wait | the medal is a flywheel; Pistonne crouches behind it, spring pressed tight, the hand just before twelve |
-| way_arcade | Defy Death: two lives each | the emblem is a heart already, no other hearts: half its blocks are grey, half lit, and Blockard's own shattered arm flies back together with them |
+| way_arcade | Twice Risen: two lives each | the emblem is a heart already, no other hearts: large and from the front, one half grey and falling apart, the other lit; Blockard stands behind it and presses the two together with both hands |

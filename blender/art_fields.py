@@ -439,10 +439,10 @@ def constellation(h, at, wide, n=190, tol=2.4, color='#b9a8ff', star='#fff2d0', 
 
 def magician():
     """Tower of Hours, deep night: over the open book the stars join into the wings of the Bibliarch, and their light falls on the little one."""
-    stage('magician', sky=.10, dark=.35, keep=())
+    stage('magician', sky=.3, dark=.6, keep=())
     camera((.9, -5.6, 1.2), (-.05, 0, 1.75), lens=30, focus=(0, -.3, 1.0), f=8, roll=4)
     constellation(hero('bibliarch', 'idle', .3, face=0), (-2.2, 9.0, 1.7), 10.2)
-    halo((-2.2, 11, 6.5), 8, '#4a2cc0', .40, 1.5)
+    halo((-2.2, 11, 6.5), 9, '#6a48e0', .85, 1.3)
     tw, li = Geo(), Geo()  # the tower with its lit clock, far away
     x, y = 5.6, 20
     tw.lathe([(1.9, 0), (1.7, 7.2), (2.1, 7.5), (2.1, 10.6), (2.4, 10.9), (2.4, 11.2), (.05, 16.5)], (x, y, -4), 10); tw.lathe([(.6, 0), (.55, 3.6), (.8, 3.8), (.04, 6.4)], (x - 2.6, y, -1), 8)
@@ -470,7 +470,7 @@ def magician():
     c = Geo(); c.box((0, 0, -1.0), (5.9, 3.9, .3), r=.08); geo(c, solid('#2a1440', .5), True, 30)
     stand(hero('morelin', 'summon', .87, face=22, size=1.62, glow=.6), -.45, -.2, .20)
     lamp('AREA', (-1.3, 6.5, 6.5), '#b4a0ff', 60, to=(-.3, 0, 1), size=4); lamp('SPOT', (-3.6, 3.5, 3.6), '#a894ff', 26, to=(-.45, 0, 1.2), size=.4, angle=40)
-    lamp('AREA', (1.4, -4.6, 2.0), '#ffd9a0', 2.8, to=(-.5, 0, 1), size=1.6)
+    lamp('AREA', (1.4, -4.6, 2.0), '#ffe0b0', 7, to=(-.5, 0, 1), size=1.6)
 
 
 def fish():
@@ -943,8 +943,8 @@ def scorpion(n=64, m=48):
 
 def arcade():
     """Last Level, a city at night: the lit windows of the skyline are Hiscorion."""
-    stage(None); backdrop('#0c1440', '#04050f'); world(.5)
-    camera((.7, -5.2, .7), (0, 0, 1.8), lens=30, focus=(0, -.3, 1.1), f=8, roll=-4)
+    stage(None); backdrop('#5a2f8a', '#0c1138', '#2c2a7c'); world(1.0)
+    camera((1.9, -5.0, .7), (.42, 0, 1.8), lens=28.5, focus=(0, -.3, 1.1), f=8, roll=-4)
     kinds = scorpion(); hit = kinds > 0; n = hit.shape[1]; s = 11.0 / n; q = np.random.RandomState(3)
     walls, win, roofs = Geo(), {}, []
     i = -10
@@ -974,16 +974,16 @@ def arcade():
         if q.rand() < .5:
             walls.box((x + a, y, z), (.5, .5, .45), r=.03)
         h_ = q.uniform(.6, 1.6); walls.tube([(x - a, y, z), (x - a, y, z + h_)], .03, 6); tops.blob((x - a, y, z + h_), (.07, .07, .07), 1, 0, 6)
-    geo(tops, shine('#ff4a6a', 6)); geo(walls, solid('#161e46', .4, .3), True, 30)
-    for k, c, p in (('off', '#1a2458', .6), ('dim', '#3a6ab0', .6), ('dark', '#1a4a90', .7), ('pink', '#ff3c9e', 3.5), ('gold', '#ffd23c', 4.0), ('cyan', '#3cd0ff', 2.4)):
+    geo(tops, shine('#ff4a6a', 6)); geo(walls, solid('#27346e', .4, .3), True, 30)
+    for k, c, p in (('off', '#2c3a84', .8), ('dim', '#3a6ab0', .6), ('dark', '#1a4a90', .7), ('pink', '#ff3c9e', 3.5), ('gold', '#ffd23c', 4.0), ('cyan', '#3cd0ff', 2.4)):
         if k in win:
             geo(win[k], shine(c, p), False)
     r = Geo(); r.box((0, .6, -.5), (4.4, 4.0, .5), r=.04); r.box((0, 2.5, 0), (4.4, .2, .3), r=.03)
-    geo(r, stone('roof', '#141a34', '#222a4c', .5, 2, .3, cracks=.1), True, 30)
-    stand(hero('joystrix', 'attack', 1.15, face=34, size=1.28, glow=.8), -1.0, -.1)
+    geo(r, stone('roof', '#283260', '#3a467a', .5, 2, .3, cracks=.1), True, 30)
+    stand(hero('joystrix', 'attack', 1.15, face=34, size=1.28, glow=.8), -.95, -.1)
     lamp('SPOT', (.4, 6, 5), '#6fe0ff', 40, to=(0, 0, 1), size=.4, angle=46)
-    lamp('AREA', (-3.4, -3.4, 2.4), '#e6f6ff', 4.0, to=(0, 0, 1.2), size=2)
-    lamp('AREA', (3.4, -1.6, 1.8), '#ff5cb8', 3.4, to=(0, 0, 1), size=2)
+    lamp('AREA', (-3.4, -3.4, 2.4), '#e6f6ff', 10, to=(0, 0, 1.2), size=2)
+    lamp('AREA', (3.4, -1.6, 1.8), '#ff5cb8', 6, to=(0, 0, 1), size=2)
 
 
 # ------------------------------------------------------------------ the table: the place, and how its picture is developed

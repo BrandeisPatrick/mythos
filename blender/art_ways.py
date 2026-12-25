@@ -552,7 +552,7 @@ def way_undead():
 @art
 def way_shadow():
     """Veiled Blade: the blade has already struck; a cut of light runs through the emblem, and the fan closes before the face."""
-    stage('shadow', sky=.22, dark=.45, at=(7, 0, 0))
+    stage('shadow', sky=.42, dark=.7, at=(7, 0, 0))
     h = freeze(hero('corvaine', 'defend', .2, at=(-.62, -.2, -.45), face=16, size=1.15, glow=1.6))
     reach(h, 'arm2.R', spot_of(h, 'arm2.R') + V3((.10, -.10, -.70)))
     bend(h, 'hand.R', (1, 0, 0), -26)
@@ -566,18 +566,18 @@ def way_shadow():
     line = [on(c, -math.sin(a) * (off + .035) + math.cos(a) * t, math.cos(a) * (off + .035) + math.sin(a) * t, .16) for t in np.linspace(-1.75, 1.75, 40)]
     tube(line, [.013 * math.sin(math.pi * i / 39) ** .5 + .001 for i in range(40)], shine('#ffffff', 6), 8)
     glint(on(c, math.cos(a) * 1.35 - math.sin(a) * off, math.sin(a) * 1.35 + math.cos(a) * off, .3), .24, '#ffffff', 6)
-    lamp('SPOT', (-2.5, 5, 6.5), '#a8a4ff', 34, to=(-.4, 0, 2.4), size=.4, angle=46)
-    lamp('AREA', (3.5, -3.5, 3), '#9aa4ff', 2.0, to=(0, 0, 2.5), size=1.6)
-    lamp('AREA', (-2.5, -4, 3.4), '#ffe0d8', 2.4, to=(0, 0, 2.8), size=1.2)
-    halo((.62, 1.9, 2.95), 2.6, '#6a62ff', .5, 1.8)
+    lamp('SPOT', (-2.5, 5, 6.5), '#c8c4ff', 44, to=(-.4, 0, 2.4), size=.4, angle=46)
+    lamp('AREA', (3.5, -3.5, 3), '#b4bcff', 3, to=(0, 0, 2.5), size=1.6)
+    lamp('AREA', (-2.5, -4, 3.4), '#ffe8e0', 2.9, to=(0, 0, 2.8), size=1.2)
+    halo((.3, 3.4, 3.1), 4.6, '#8f8cff', .6, 1.4)
     mist(.005, '#9a9ab8', hi=(20, 25, 9))
 
 
 @art
 def way_sports():
     """Fresh Legs: the emblem is the relay baton; the tired one sinks back and has thrown it, the fresh one takes it at the top of the leap."""
-    stage('sports', sky=.22, dark=.45, at=(7, 2, -1))
-    b = freeze(hero('boundra', 'attack', 1.05, at=(-3.15, .35, -1.62), face=52, size=1.25, dark=.6, glow=.3))
+    stage('sports', sky=.55, dark=.9, at=(7, 2, -1))
+    b = freeze(hero('boundra', 'attack', 1.05, at=(-3.15, .35, -1.62), face=52, size=1.25, glow=.3))
     h = freeze(hero('strikara', 'attack', 1.0, at=(2.05, .75, .42), face=-46, size=1.55, glow=.6))
     c = coin('sports', (.0, -.2, 2.52), .74, face=-14, tilt=12, spin=-24)
     for x in (b, h):
@@ -589,11 +589,12 @@ def way_sports():
     reach(b, 'arm2.R', on(c, -.75, -.95, .1))
     camera((-.3, -5.0, .8), (0, 0, 2.15), lens=37, focus=(.1, -.1, 2.3), f=5, roll=-6)
     frame(.03)
+    halo((.5, 7, 3.6), 6.5, '#9db8f0', .55, 1.5)                     # the lit air of the stadium: both stand out against it
     sweep([(-1.75, -.5, .9), (-1.0, .1, 1.55), (-.1, .25, 2.4), (.9, .5, 3.4)], [.5, 1.0, 1.3, .7], '#ff7a22', 3.0, '#ffe0a0', seed=2)
-    lamp('SPOT', (3.5, 3.5, 7), '#fff0d8', 60, to=(.8, .5, 2.6), size=.3, angle=40)
-    lamp('AREA', (3.5, -3.5, 4.5), '#ffe8d0', 4, to=(.7, .4, 2.6), size=1.4)
+    lamp('SPOT', (3.5, 3.5, 7), '#fff0d8', 34, to=(.8, .5, 2.6), size=.3, angle=40)
+    lamp('AREA', (3.5, -3.5, 4.5), '#ffe8d0', 4.6, to=(.7, .4, 2.6), size=1.4)
     lamp('AREA', (-4, 1.5, 2.5), '#4a78ff', 6, to=(-1.3, -.4, 1.2), size=1.6)
-    lamp('AREA', (-2, -4, 4.5), '#ffe8d0', 1.4, to=(-.1, -.2, 2.2), size=1)
+    lamp('AREA', (-2, -4, 4.5), '#ffe8d0', 2.6, to=(-.6, -.2, 1.9), size=1.4)
     sparks(26, (-2, -1, .5), (2, 2, 4), '#ffc080', .009, 7, 6, (1, 0, 1), .15, 5, near=2)
     mist(.005, '#a8a8b8', hi=(20, 25, 12))
 
@@ -601,7 +602,7 @@ def way_sports():
 @art
 def way_magician():
     """Arcane Rite: tablets circle the emblem, each larger and brighter than the last; the newest just leaps out of it."""
-    stage('magician', sky=.16, dark=.35, at=(7, 0, 0))
+    stage('magician', sky=.4, dark=.7, at=(7, 0, 0))
     h = freeze(hero('ozymar', 'summon', .8, at=(-.12, .75, -1.02), face=-4, size=1.7, glow=.5))
     for k in range(3):                                             # his own tablets stay out of the picture
         h['rig'].pose.bones[f'tab{k}'].scale = (.001,) * 3
@@ -627,50 +628,64 @@ def way_magician():
     sweep([P, P.lerp(q, .5) + V3((.08, 0, .10)), q], [.18, .5, .45], '#ffb050', 4, '#fff0c8', seed=3)
     tablet(q, look @ Euler((-.25, .35, -.22)).to_matrix(), .50, 4, '#fff2d0', 7, solid('#ffe6b0', .4, 0, '#ffb450', .8), solid('#6a4090', .4, 0, '#c070ff', .35))
     lamp('POINT', q + V3((-.35, .3, -.1)), '#ffc070', 1.6, size=.2)
-    lamp('SPOT', (-2.6, -4.2, 4.6), '#ffe4cc', 15, to=spot_of(h, 'head'), size=.5, angle=20)
-    lamp('AREA', (-3.2, -3.5, 2.2), '#ffe4cc', 1.8, to=(0, 0, 1.6), size=1.2)
-    lamp('SPOT', (1.8, 5, 6.5), '#9a7aff', 30, to=(-.4, .5, 2.6), size=.4, angle=50)
+    lamp('SPOT', (-2.6, -4.2, 4.6), '#ffe4cc', 26, to=spot_of(h, 'head'), size=.5, angle=20)
+    lamp('AREA', (-3.2, -3.5, 2.2), '#ffe4cc', 3.6, to=(0, 0, 1.6), size=1.2)
+    lamp('SPOT', (1.8, 5, 6.5), '#b49aff', 42, to=(-.4, .5, 2.6), size=.4, angle=50)
+    halo((-.1, 5, 3.0), 5.2, '#8a6cf0', .65, 1.5)
     sparks(22, (-1.5, -1.5, 1), (2, 1.5, 3.6), '#ffd090', .008, 7, 3, (.4, 0, 1), .3, 4, near=2)
     mist(.003, '#9a94b0', hi=(20, 25, 9))
 
 
 @art
 def way_candy():
-    """Honeyed Chains: the bat sticks to the emblem, and the honey pulls threads."""
-    stage('candy', sky=.22, dark=.25, at=(7, 0, 0))
-    h = hero('clobberack', 'attack', 1.5, at=(2.0, -.1, -.62), face=-14, size=1.16)
-    rig = h['rig']; e = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones['bat']
-    lo, hi = rig.matrix_world @ e.head, rig.matrix_world @ e.tail
-    shift = V3((.16, -.15, 2.62)) - hi                               # the end of the bat goes exactly here
-    h['root'].location += shift; lo += shift; hi += shift
-    bpy.context.view_layer.update()
-    c = coin('candy', hi + V3((-1.52, .35, .10)), .92, face=16, tilt=-2, spin=-10)
-    camera((-.1, -5.2, 1.0), (-.06, 0, 2.18), lens=35, focus=(-.3, .3, 2.3), f=5, roll=26)
-    frame(.13, -.02, .86)
-    honey = amber()
-    g = np.random.RandomState(4)
-    # a crust on the right half of the emblem, running down over the rim
-    B = []
-    for k in range(16):
-        a, r = g.uniform(-1.0, 1.15), g.uniform(.84, 1.08)
-        B.append((on(c, r * math.cos(a), r * math.sin(a), .13 if r < .9 else .16), g.uniform(.09, .14)))
-    for x, y, n in ((.80, -.66, 7),):
-        B += [(on(c, x, y - .075 * i, .15), .13 * (1 - .06 * i) + (.05 if i == n - 1 else 0)) for i in range(n)]
-    syrup(B, honey)
-    for k, (a, r, t, sag, q) in enumerate(((.62, .92, .98, .10, .13), (.02, .98, .86, .20, .15), (-.62, .98, .70, .30, .12))):    # three thick strands
-        P, Q = on(c, r * math.cos(a), r * math.sin(a), .16), lo + (hi - lo) * t
-        thread(P, Q, sag, q, honey, .42)
-        syrup([(P, q * 1.9), (P + (Q - P) * .06, q * 1.6), (Q, q * 1.9), (Q + (P - Q) * .06, q * 1.6)], honey, .025)
-    lamp('AREA', (-3.5, -4.5, 4), '#fff0e0', 4.5, to=(-.4, 0, 2.0), size=1.8)
-    lamp('AREA', (4, -3, 2.5), '#ffb0d0', 5, to=(.8, 0, 1.8), size=2)
-    lamp('SPOT', (.5, 5, 5.5), '#ffd48a', 22, to=(-.3, .3, 2.2), size=.4, angle=50)
+    """Honeyed Chains: one more step and he would strike, but the honey of the emblem has him on its chains and does not let go."""
+    stage('candy', sky=.55, dark=.6, at=(7, 0, 0))
+    c = coin('candy', (-.66, .55, 2.62), 1.12, face=14, tilt=-2, spin=-6)
+    h = freeze(hero('ronix', 'attack', .8, at=(0, 0, 0), face=52, size=1.62, tilt=(0, 0), glow=.5))
+    q = spot_of(h, 'chest'); h['root'].location += V3((.62 - q.x, -.55 - q.y, 0)); lo, hi = box_of(h); h['root'].location.z += .0 - lo.z - .25; bpy.context.view_layer.update()
+    camera((.15, -5.4, 1.0), (.0, 0, 2.05), lens=36, focus=(.2, -.4, 2.2), f=5, roll=-8)
+    frame(.08, .02, 1.06)
+    honey = amber('#ff9410', '#7a2a00', .22); g = np.random.RandomState(4)
+    B = []                                                          # it runs over the upper rim and down the face, the sign stays free
+    for k in range(34):
+        a, r = math.radians(g.uniform(20, 172)), g.uniform(.94, 1.12)
+        B.append((on(c, r * math.cos(a), r * math.sin(a), .12), g.uniform(.12, .19)))
+    for x, y, n, w in ((-.86, .52, 7, .13), (-.55, .80, 3, .12), (.62, .72, 5, .13), (.92, .40, 10, .15), (.05, .98, 2, .12), (-1.05, .05, 8, .10)):
+        B += [(on(c, x, y - .11 * i, .15), w * (1 - .045 * i) + (.06 if i == n - 1 else 0)) for i in range(n)]
+    syrup(B, honey, .04)
+    def chain(a, b, sag, r, turn=0.0):
+        """Links of honey from a to b, drawn tight, every second one on its edge."""
+        P = [V3(a).lerp(V3(b), t) - V3((0, 0, sag * 4 * t * (1 - t))) for t in np.linspace(0, 1, 60)]
+        L = [0.0]
+        for p, q in zip(P, P[1:]):
+            L.append(L[-1] + (q - p).length)
+        n = max(3, round(L[-1] / (r * 1.55)))
+        for k in range(n):
+            s = (k + .5) / n * L[-1]; i = min(max(int(np.searchsorted(L, s)), 1), 59); d = (P[i] - P[i - 1]).normalized()
+            u = d.cross(V3((0, -1, .2))).normalized(); w = d.cross(u); u, w = (u, w) if k % 2 else (w, u); m = P[i]
+            tube([m + d * math.cos(x) * r * 1.12 + u * math.sin(x) * r * .62 for x in np.linspace(0, TAU, 25)], r * .24, honey, 12)
+    hip, back, arm, leg = (spot_of(h, n) for n in ('spine', 'chest', 'fore.L', 'shin.L'))
+    print('CANDY', hip, back, arm, leg, spot_of(h, 'hand.R'), spot_of(h, 'hand.L'))
+    chain(on(c, .95, .30, .2), back + V3((-.10, -.10, .05)), .05, .20)
+    chain(on(c, .55, -.85, .2), hip + V3((-.12, -.12, -.1)), .06, .20)
+    chain(on(c, -.35, -1.02, .2), leg + V3((-.05, -.05, .1)), .08, .18)
+    for p, rx, rz, tilt_ in ((back, .42, .17, 24), (hip, .36, .15, 14)):   # and once round him
+        R = Euler((math.radians(tilt_), math.radians(-14), 0)).to_matrix(); n = 12
+        for k in range(n):
+            a = TAU * k / n; m = p + R @ V3((rx * math.cos(a), rx * .8 * math.sin(a), 0)); d = (R @ V3((-math.sin(a), .8 * math.cos(a), 0))).normalized(); o_ = (m - p).normalized(); z = d.cross(o_)
+            u = z if k % 2 else o_
+            tube([m + d * math.cos(x) * .125 + u * math.sin(x) * .075 for x in np.linspace(0, TAU, 21)], .036, honey, 10)
+    lamp('AREA', (-3.2, -4.6, 4.6), '#fff2e4', 3.2, to=(0, 0, 2.2), size=1.8)
+    lamp('AREA', (4, -3, 2.6), '#ffc0da', 2.8, to=(.6, 0, 1.9), size=2)
+    lamp('SPOT', (1.8, 5, 6), '#ffe2b0', 32, to=(.2, 0, 2.2), size=.4, angle=50)
+    halo((.2, 5, 2.8), 5.6, '#ff9cc4', .55, 1.3)
     mist(.004, '#ffc8dc', hi=(20, 25, 9))
 
 
 @art
 def way_clockwork():
     """Gathering Hour: the emblem is the flywheel; she waits beside it, the spring pressed tight, the hand just before twelve."""
-    stage('clockwork', sky=.09, dark=.22, at=(7, 0, -.5))
+    stage('clockwork', sky=.25, dark=.55, at=(7, 0, -.5))
     h = hero('pistonne', 'attack', .6, at=(1.35, -.1, 0), face=-52, size=1.3)
     calm(2.5)
     c = coin('clockwork', (-.75, .5, 2.15), .82, face=14, tilt=0, spin=0)
@@ -692,9 +707,10 @@ def way_clockwork():
     lamp('POINT', a.lerp(b, .5) + V3((0, -.5, 0)), '#ff6a2a', .5, size=.2)
     camera((.05, -5.0, 1.1), (.1, 0, 2.15), lens=39, focus=(-.1, -.1, 2.1), f=5, roll=-6)
     frame(.07, .02, .95)
-    lamp('AREA', (3.5, -4.5, 4), '#ffe6cc', 6, to=(.4, 0, 1.8), size=1.8)
-    lamp('AREA', (-4, -3, 2.5), '#6a9aff', 3, to=(-.5, 0, 1.6), size=2)
+    lamp('AREA', (3.5, -4.5, 4), '#ffe6cc', 8.5, to=(.4, 0, 1.8), size=1.8)
+    lamp('AREA', (-4, -3, 2.5), '#8ab0ff', 6, to=(-.5, 0, 1.6), size=2)
     lamp('SPOT', (1, 5, 6.5), '#ffc89a', 40, to=(0, 0, 1.8), size=.4, angle=50)
+    halo((.4, 5, 3.0), 5.4, '#b8a08c', .55, 1.4)                    # steam with light in it, so that wheel and fighter are outlines
     mist(.004, '#a09a98', hi=(20, 25, 9))
 
 
@@ -728,87 +744,83 @@ def way_tech():
 
 @art
 def way_dino():
-    """Trample: the foot stamps the emblem into the ground so that it cracks, and the shield that stood in the way bursts."""
-    stage('dino', sky=.05, dark=.14, at=(7, 0, 0))
-    GRADE['flip'] = True                                            # the sign is the same from both sides
-    h = freeze(hero('tricerion', 'attack', .3, at=(-.35, 1.15, 0), face=26, size=1.25, glow=1.0))
-    c = coin('dino', (-.62, -1.05, .82), .82, face=-6, tilt=-22, spin=-10)
-    for m in bpy.data.materials:
-        if m.name.startswith('ivory'):
-            dye(m, '#e6d8b8')
-        elif m.name.startswith('enamel'):
-            dye(m, .30)
-    reach(h, 'arm2.R', on(c, .1, .96, 0) + V3((0, 0, .33)))
-    camera((-.6, -6.0, 1.0), (.1, 0, 1.75), lens=41, focus=(-.3, -1.0, 1.2), f=5, roll=-8)
-    frame(.15, -.03, .92)
-    breakage(c, (.12, .98), -108, 1.25, .085, 3, 3)
-    breakage(c, (-.02, 1.0), -160, .8, .06, 8, 1)
-    cracks((-.6, -1.4), 1.9, solid('#080504', 1), 8, .06, 4)
-    soil = solid('#4a3424', .95)
-    boulders(34, (-.65, -.95, 0), 1.15, .17, .22, soil, 8)
-    boulders(60, (-.5, -.6, .1), 2.6, .09, .8, soil, 3)
-    splinters(17, (-1.8, -2.4, .9), (1.7, -.8, 1.9), .19, solid('#8a5a32', .6), (.3, -1, .5), 16)
-    splinters(9, (-1.6, -2.4, .9), (1.6, -.8, 1.8), .14, solid('#aab0bc', .3, .9), (.3, -1, .5), 19)
-    for x, z, r, k in ((1.0, 2.3, 2.6, .55), (2.2, 1.5, 2.0, .45), (.0, 1.4, 2.0, .40), (1.9, 3.0, 1.5, .3)):    # one light cloud of dust behind the head
-        halo((x, 3.3, z), r, '#a9a4a8', k * .85, 1.4)
-    lamp('SPOT', (3.5, 5, 6), '#ffd8a8', 40, to=(0, 0, 1.6), size=.4, angle=50)
-    lamp('AREA', (-4.6, -2.2, 4.6), '#ffe8cc', 3.5, to=(0, -.5, 1.4), size=1.8)
-    lamp('SPOT', (-2.2, -4.5, 3.6), '#ffe8cc', 16, to=on(c, .1, 1.1, .1), size=.4, angle=24)
-    lamp('SPOT', (3.4, -4.4, 3.8), '#ffe2c0', 24, to=(1.0, -.4, 2.5), size=.6, angle=30)
-    mist(.004, '#a89c90', hi=(20, 25, 6))
+    """Crushing Advance: he comes through; the emblem is the ram before his chest, and the shield that stood in the way flies past us in two halves."""
+    stage('dino', sky=.3, dark=.5, at=(7, 0, 0))
+    h = freeze(hero('tricerion', 'attack', .9, at=(0, 1.0, 0), face=6, size=1.45, glow=.6))
+    lo, hi = box_of(h); h['root'].location += V3((-(lo.x + hi.x) / 2, 0, -lo.z)); bpy.context.view_layer.update()
+    q = spot_of(h, 'head'); print('HEAD', q)
+    c = coin('dino', (.02, q.y - 1.0, 1.13), .68, face=0, tilt=-6, spin=0)
+    camera((.25, -7.3, 1.25), (.0, 0, 1.45), lens=39, focus=(0, q.y, 2.0), f=5, roll=-6)
+    frame(.06, 0, .95)
+    steel, blue = solid('#aeb8c8', .35, .8), solid('#2f62b8', .4, .1)
+    age(steel, next(n for n in steel.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), 1.2, 'metal'); age(blue, next(n for n in blue.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), 1.2)
+    for side, at, rot in (((  # the two halves of a kite shield, torn along a jagged line
+            'M50 4 C38 13 22 16 10 15 C10 54 22 82 49 97 L56 80 L42 64 L57 46 L44 27 Z', 'M46 20 C38 25 29 27 20 27 C21 52 28 71 45 84 L48 80 L34 64 L49 46 L38 28 Z'), (-1.22, -2.35, 1.42), (80, -20, 26)),
+            (('M50 4 C62 13 78 16 90 15 C90 54 78 82 51 97 L60 80 L47 64 L62 46 L48 27 Z', 'M55 20 C63 25 71 27 80 27 C79 52 72 71 56 84 L66 80 L54 64 L69 46 L56 30 Z'), (1.20, -2.30, 1.20), (76, 26, -30))):
+        S = link(bpy.data.objects.new('half', None)); S.location, S.rotation_euler, S.scale = at, [math.radians(a) for a in rot], (.80,) * 3
+        for d, z, h_, m in ((side[0], 0, .16, steel), (side[1], .09, .12, blue)):
+            o = ui.relief(ui.path(d, .021), h_, z, 'steel', .03); o.data.materials[0] = m; o.parent = S
+    splinters(20, (-1.9, -2.7, .9), (1.9, -1.0, 2.9), .17, steel, (.0, -1, .4), 16)
+    boulders(50, (0, -.7, .1), 2.4, .12, .8, solid('#7a5638', .95), 3)
+    for x, z, r, k in ((-1.6, 1.0, 1.7, .5), (1.8, 1.1, 1.9, .55), (.2, 2.8, 3.6, .55)):      # the dust he comes out of
+        halo((x, 3.0, z), r, '#e0b98c', k, 1.3)
+    lamp('SPOT', (3.0, 5, 6), '#ffd8a0', 42, to=(0, .6, 2.4), size=.4, angle=50)
+    lamp('AREA', (-3.4, -4.6, 4.8), '#ffeed8', 4, to=(0, -.5, 2.2), size=1.8)
+    lamp('AREA', (4.0, -3.6, 2.4), '#ffc48a', 2.6, to=(0, -.5, 1.8), size=1.6)
+    mist(.004, '#c0a890', hi=(20, 25, 6))
 
 
 @art
 def way_arcade():
-    """Defy Death: the emblem has burst into blocks, one half grey, one half lit; the builder's own arm flies back together with it."""
-    stage('arcade', sky=.2, dark=.5, at=(7, 0, 0), turn=70)
-    h = freeze(hero('blockard', 'attack', .35, at=(1.72, .85, -.7), face=-20, size=1.5, glow=1.6))
-    a0, a1, a2 = (spot_of(h, n) for n in ('upper.R', 'fore.R', 'hand.R'))
-    for n in ('fore.R',):
-        h['rig'].pose.bones[n].scale = (.001,) * 3
+    """Twice Risen: the emblem is a heart that was broken; one half is grey and dead, the other alight, and he presses them together with both hands."""
+    stage('arcade', sky=.35, dark=.7, at=(7, 0, 0), turn=70)
+    mid = V3((-.02, -.25, 2.04))
+    h = freeze(hero('blockard', 'idle', .5, at=(.05, .72, .0), face=0, size=1.62, glow=1.2))
+    h['rig'].pose.bones['hammer'].scale = (.001,) * 3
+    bend(h, 'head', (1, 0, 0), 22)
     base = link(bpy.data.objects.new('base', None))
-    base.location, base.rotation_euler = (-.62, -.1, 2.3), Euler((math.radians(90), 0, math.radians(-4)))
+    base.location, base.rotation_euler = mid, Euler((math.radians(90), 0, 0))
     bpy.context.view_layer.update()
-    M, g, u = base.matrix_world, np.random.RandomState(5), .125
-    heart = ('.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...')
-    sets = {}
+    M, g, u = base.matrix_world, np.random.RandomState(5), .128
+    heart = ('..XX...XX..', '.XXXX.XXXX.', 'XXXXXXXXXXX', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.', '..XXXXXXX..', '...XXXXX...', '....XXX....', '.....X.....')
+    split = lambda j: (0, 1, 1, 0, -1, -1, 0, 1, 0, -1, 0, 1, 1, 0, -1, 0, 1, 0, 0)[j + 9]                 # the jagged line between the halves
+    lean = Matrix.Rotation(math.radians(9), 3, 'Z')                 # the dead half has tipped to the left
+    sets, seam = {}, []
     for i in range(-9, 10):
         for j in range(-9, 10):
             r = math.hypot(i, j)
             if r > 9.2:
                 continue
-            row, col = 3 - j, i + 3
-            on_ = 0 <= row < 6 and 0 <= col < 7 and heart[row][col] == 'X'
-            kind = 'heart' if on_ else 'rim' if r > 7.6 else 'gold' if r > 6.7 else 'enamel'
-            z = {'heart': .9, 'rim': .9, 'gold': .5, 'enamel': 0}[kind]
-            p, R, s = V3((i * u, j * u, z * u)), Matrix.Identity(3), u * .97
-            dead = i * .85 - j * .15 < -.4                          # the left half has gone out
-            out = max(0, (-i * .85 - j * .5) / 9 - .22)
-            if out > 0:
-                q = out * g.uniform(.4, 2.4) * (.35 if on_ else 1)
-                p += V3((i / 9 * q * 1.5, j / 9 * q * 1.3 - q * .25, q * g.uniform(-.5, 1.6)))
-                R = Euler(g.normal(0, 1.3 * min(1, q * 2), 3)).to_matrix()
-            sets.setdefault((kind, dead), []).append((M @ p, s, M.to_3x3() @ R))
-    look = {'rim': ('#c08a4a', .28, .95), 'gold': ('#ffcf6a', .25, .9), 'enamel': ('#17a8d4', .3, 0), 'heart': ('#fff4e0', .4, 0)}
-    grey = {'rim': '#5a5c62', 'gold': '#6c6e74', 'enamel': '#23262c', 'heart': '#8f9299'}
+            row, col = 5 - j, i + 5
+            on_ = 0 <= row < 10 and 0 <= col < 11 and heart[row][col] == 'X'
+            kind = 'heart' if on_ else 'rim' if r > 7.7 else 'enamel'
+            dead = i < split(j) or (i == split(j) and j % 2 == 0)
+            p, R = V3((i * u, j * u, {'heart': 1.1, 'rim': .9, 'enamel': 0}[kind] * u)), Matrix.Identity(3)
+            if dead:
+                p, R = lean @ (p + V3((0, .55, 0))) + V3((-.11, -.55, .05)), lean.copy()
+                loose_ = max(0, (-i * .8 + j * .55) / 9 - .62)      # its upper corner still comes flying
+                if loose_ > 0 and not on_:
+                    p += V3((-loose_ * g.uniform(.6, 2.6), loose_ * g.uniform(.2, 1.8), g.uniform(0, 1.2) * loose_)); R = Euler(g.normal(0, .5, 3)).to_matrix()
+            elif i == split(j) or i == split(j) + 1:
+                seam.append(M @ V3((i * u - .55 * u, j * u, .02)))
+            sets.setdefault((kind, dead), []).append((M @ p, u * .97, M.to_3x3() @ R))
+    look = {'rim': ('#e0a850', .28, .9), 'enamel': ('#0f8fc0', .3, 0), 'heart': ('#ffe9ee', .4, 0)}
+    grey = {'rim': '#6a6d75', 'enamel': '#34383f', 'heart': '#a9adb6'}
     for (kind, dead), items in sets.items():
         c, ro, me = look[kind]
-        cubes(items, solid(grey[kind], .7) if dead else solid(c, ro, me, *(('#ffe8c8', .35) if kind == 'heart' else ('#17a8d4', .12) if kind == 'enamel' else ())))
-    # the arm: blocks on their way from the emblem to the shoulder; the nearer, the more it is an arm again
-    arm, lit = [], []
-    goal = V3((.25, -.45, 1.8))
-    for k in range(64):
-        t = g.uniform(0, 1)
-        p = a0.lerp(goal, t) + V3(g.normal(0, .05 + .16 * t, 3))
-        (lit if k % 6 == 0 else arm).append((p, .15 * (1.25 - .55 * t) * g.uniform(.7, 1.15), (M.to_3x3() @ Euler(g.normal(0, .15 + 1.0 * t, 3)).to_matrix())))
-    cubes(arm, solid('#2f8fb8', .35, .2)); cubes(lit, solid('#ffe9b0', .3, 0, '#ffdf90', 2.5))
-    camera((-.3, -4.9, 1.0), (.2, 0, 2.2), lens=41, focus=(-.3, 0, 2.2), f=5, roll=-6)
-    frame(.05, .0, .95)
-    sweep([goal + V3((-.5, .3, -.2)), goal.lerp(a0, .5) + V3((0, .25, .15)), a0 + V3((.1, .2, .1))], [.3, .8, .6], '#4ae0ff', 2.6, '#e8fbff', seed=4)
-    lamp('POINT', goal.lerp(a0, .5) + V3((.1, -.9, .2)), '#8feaff', .8, size=.3)
-    lamp('AREA', (-3, -4.5, 4.5), '#ffeedd', 3.5, to=(-.1, 0, 2.2), size=1.6)
-    lamp('SPOT', (2, 5, 6), '#4ae0ff', 34, to=(.6, 0, 2.4), size=.4, angle=50)
-    lamp('SPOT', (-3, 4, 5), '#ff6ac8', 14, to=(-.4, 0, 2.2), size=.4, angle=50)
+        cubes(items, solid(grey[kind], .7) if dead else solid(c, ro, me, *(('#ff4a78', .32) if kind == 'heart' else ('#17a8d4', .22) if kind == 'enamel' else ())))
+    seam.sort(key=lambda p: p.z)
+    tube(seam, .035, shine('#ffffff', 5), 8); tube(seam, .08, shine('#ff9ab4', 2.5, .25), 8)
+    bpy.context.view_layer.update()
+    reach(h, 'fore.R', mid + V3((-1.36, -.02, .02))); reach(h, 'fore.L', mid + V3((1.24, -.02, .02)))
+    camera((.0, -5.2, 1.3), (.0, 0, 2.28), lens=40, focus=(0, -.2, 2.1), f=5, roll=-4)
+    frame(.09, .0, 1.02)
+    lamp('POINT', mid + V3((0, -.75, 0)), '#ffb0c4', .25, size=.3)
+    lamp('AREA', (-3, -4.8, 4.8), '#ffeedd', 2.4, to=(-.1, 0, 2.2), size=1.8)
+    lamp('AREA', (3.6, -3.4, 3.2), '#9ae4ff', 3.4, to=(.4, 0, 2.6), size=1.6)
+    lamp('SPOT', (2.4, 5, 6), '#5ae4ff', 34, to=(.2, .5, 2.8), size=.4, angle=50)
+    lamp('SPOT', (-3, 4, 5.6), '#8ab0ff', 30, to=(-.2, .5, 2.8), size=.4, angle=50)
+    halo((.1, 4, 3.0), 4.6, '#4a7ad8', .6, 1.4)
     mist(.004, '#98a0b8', hi=(20, 25, 9))
 
 
@@ -868,44 +880,44 @@ def way_fish():
 @art
 def way_garden():
     """Blood Thorns: thorns have drained a knight's shield until it is grey and empty; its life runs red past the emblem into one opening flower."""
-    stage('garden', sky=.22, dark=.28, at=(7, 0, 0))
+    stage('garden', sky=.55, dark=.7, at=(7, 0, 0))
     c = coin('garden', (.0, 0, 2.05), 1.0, face=-10, tilt=-4, spin=8)
     for m in bpy.data.materials:
         if m.name.startswith('ivory'):
-            dye(m, '#cdb994')
+            dye(m, '#f0e2c4')
         elif m.name.startswith('enamel'):
-            dye(m, .55)
+            dye(m, .85)
     camera((.1, -5.0, 1.4), (.0, 0, 2.15), lens=37, focus=(-.2, -.4, 2.1), f=5, roll=-6)
-    frame(.09, .04, .90)
+    frame(.09, .01, .84)
     # the shield of the one who pays
     S = link(bpy.data.objects.new('shield', None))
-    S.location, S.rotation_euler, S.scale = (1.0, -.75, 1.05), (Euler((math.radians(74), math.radians(0), math.radians(-24))).to_matrix() @ Matrix.Rotation(math.radians(-22), 3, 'Z')).to_euler(), (.72,) * 3
+    S.location, S.rotation_euler, S.scale = (.98, -.80, 1.22), (Euler((math.radians(74), math.radians(0), math.radians(-24))).to_matrix() @ Matrix.Rotation(math.radians(-22), 3, 'Z')).to_euler(), (.86,) * 3
     kite = 'M50 4 C62 13 78 16 90 15 C90 54 78 82 50 98 C22 82 10 54 10 15 C22 16 38 13 50 4 Z'
     inner = 'M50 17 C60 24 70 27 80 27 C79 54 70 74 50 86 C30 74 21 54 20 27 C30 27 40 24 50 17 Z'
-    dead, dull = solid('#8d8f90', .75, .35), solid('#55585a', .9)
+    dead, dull = solid('#a4acb8', .65, .3), solid('#626a76', .9)
     for d, z, h_, m in ((kite, 0, .16, dead), (inner, .10, .09, dull), ('M46 20 L54 20 L54 84 L46 84 Z', .17, .06, dead), ('M22 42 L78 42 L77 50 L23 50 Z', .17, .06, dead)):
         o = ui.relief(ui.path(d, .021), h_, z, 'steel', .03); o.data.materials[0] = m; o.parent = S
     bpy.context.view_layer.update()
     at = lambda x, y, z: S.matrix_world @ V3((x, y, z))
-    bark, thorn, vein = solid('#2b4420', .6), solid('#7a4a34', .5), shine('#ff1020', 3.2)
-    petal = solid('#8e0618', .55, 0, '#ff1020', .05)
+    bark, thorn, vein = solid('#4f8038', .6), solid('#a06a44', .5), shine('#ff1020', 3.2)
+    petal = solid('#c00c24', .5, 0, '#ff1020', .16)
     for m, k in ((bark, 1.6), (thorn, 1.0), (petal, .9), (dead, 1.3), (dull, 1.3)):
         age(m, next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), k)
     head = V3((-.80, -.95, 3.12)); look = V3((.42, -1, .12))
     wind = lambda a0, a1, n, w, f: [on(c, (1.03 + w * math.cos(f * a)) * math.cos(a), (1.03 + w * math.cos(f * a)) * math.sin(a), w * math.sin(f * a) - .02) for a in np.linspace(a0, a1, n)]
     bramble(smooth([at(.9, -.25, .0), at(.5, .15, .40), at(-.1, .28, .42), at(-.75, .55, .2)] + wind(-.35, 2.7, 24, .26, 4) + [head + V3((.05, .55, -.75)), head + V3((-.05, .15, -.1))], 140), .115, bark, thorn, None, 1, 5, .3)
-    bramble(smooth([at(-.9, -.75, -.1), at(-.3, -.42, .40), at(.45, -.30, .36), at(.98, .25, -.1), on(c, 1.35, .75, -.2)] + wind(.55, -3.9, 30, .24, 5) + [on(c, -1.35, .55, .2), head + V3((-.25, .4, -.55))], 140), .10, bark, thorn, None, 2, 5, .3)
-    bramble(smooth([(-2.6, .9, 1.5), (-1.7, .5, 1.05)] + wind(3.5, 5.3, 20, .27, 4) + [at(-.2, .1, -.3), at(.5, -.1, -.4)], 110), .085, bark, thorn, None, 3, 4, .5)
+    bramble(smooth([at(-.9, -.75, -.1), at(-.3, -.42, .40), at(.45, -.30, .36), at(.98, .25, -.1), on(c, 1.35, .75, -.2)] + wind(.55, -1.6, 16, .20, 3) + [on(c, -.55, -1.28, .2), on(c, -1.15, -1.30, .3), on(c, -1.62, -1.02, .2), on(c, -1.80, -.55, .1), on(c, -1.62, -.25, .1)], 140), .10, bark, thorn, None, 2, 5, .3)
     bloom(head, .64, look, petal, rings=((4, .30, 1.0), (5, .50, .85), (6, .72, .62), (7, .95, .38), (8, 1.15, .1)))
     orb(head + look.normalized() * .14, .08, '#ff5a4a', 3, '#ffd0a0')
     # what flows: one stream from the broken shield round the emblem into the flower, brighter on its way
     way = [at(.35, -.2, .5), on(c, .98, -.55, .42)] + [on(c, 1.17 * math.cos(a), 1.17 * math.sin(a), .40) for a in np.linspace(-.2, 2.05, 6)] + [head + V3((.12, -.25, -.05))]
-    sweep(way, [.10, .16, .18, .20, .22, .25, .28, .30, .22], '#ff1424', 5, '#ffb0a0', seed=3, n=140)
-    tube(smooth(way, 90), [.008 + .024 * i / 89 for i in range(90)], shine('#ff3a3a', 6), 10)
+    sweep(way, [.16, .24, .28, .30, .32, .34, .36, .36, .26], '#e80a20', 5, '#ff5a50', seed=3, n=140)
+    tube(smooth(way, 90), [.014 + .034 * i / 89 for i in range(90)], shine('#ff2030', 5), 10)
     lamp('POINT', head + look * .6, '#ff4a48', .5, size=.15)
     breakage(S, (.35, .75), -115, 1.5, .10, 5, 3, .27)
-    lamp('SPOT', (-3.5, -4.5, 4.2), '#fff0dc', 20, to=(-.1, 0, 2.3), size=1.0, angle=32)
-    lamp('AREA', (3.5, -3, 3), '#d8e4ff', 2.0, to=(1.2, -.5, 1.2), size=1.4)
+    lamp('SPOT', (-3.5, -4.5, 4.2), '#fff0dc', 21, to=(-.1, 0, 2.3), size=1.0, angle=32)
+    lamp('AREA', (3.5, -3, 3), '#d8e4ff', 3.4, to=(1.2, -.5, 1.2), size=1.4)
     lamp('SPOT', (1, 5.5, 6), '#d8ffb0', 45, to=(.2, .2, 2.0), size=.4, angle=50)
     sparks(24, (-2, -1.5, 1), (2, 2, 4), '#ff5a5a', .008, 6, 3, (-1, 0, 1), .3, 5, near=2)
     mist(.005, '#a4b0a8', hi=(20, 25, 9))
+    halo((.2, 5, 3.0), 5.6, '#a4cc9c', .55, 1.4)                    # morning mist: every thorn stands out against it
