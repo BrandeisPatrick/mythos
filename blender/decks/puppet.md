@@ -26,7 +26,7 @@ and `Puppet.act` plays the figure as real rigid bodies with joints, strings and 
 | small | `paladrel` | faceless duellist with four jointed arms, each with a blade instead of a hand | bent far forward, four long blades to four sides | 4, 1900 / 1300 | swings in and changes places |
 | medium | `matronyx` | a coffin-shaped cabinet with a cabinet in it, and another; her own arms hold the doors | open doors with blades, light at the end, tilted head | 4, 1300 / 2000 | keeps others inside herself |
 | medium | `hobbarion` | pantomime beast: two pairs of legs under one cloth | long back, four boots, horned head that claps | 5, 2200 / 1700 | the hind half pushes others aside |
-| medium | `umbrelace` | shadow puppet: a dragon of pierced hide, lit from behind | flat, long, flames along the back | 6, 2400 / 1800 | draws its shadow over a monster |
+| medium | `umbrelace` | shadow puppet: a dragon of flat black lace with a cold light behind it, on five rods of light | long eyeless skull, two lace wings, curled tail, no legs | 5, 2200 / 1800 | draws its shadow over a monster |
 | boss | `kernelith` | an iron press on three thin legs; in it a blank head, parted into two toothed jaws | tall frame, wheel on top, one arm that turns it, pale oval | 6, 2200 / 2700 | stands in the way and cracks what comes |
 | boss | `maestrigon` | kneeling giant of black lacquer with a whole theatre in its open chest | one arm pulled up high, long fingers with lines of light, lit stage | 8, 3000 / 2500 | moves the rival's monsters |
 
@@ -34,7 +34,7 @@ All eight are new and replace no older monster. All of them side by side: `puppe
 
 ## The second look: creepy in a good way
 
-Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keeps the first look and its colours). Done: `maestrigon`, `springald`, `paladrel`, `matronyx`, `gantodile`, `kernelith`. Still in an older look: `umbrelace`.
+Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keeps the first look and its colours). All but `hobbarion` have it.
 
 | | |
 | --- | --- |
@@ -45,4 +45,4 @@ Kit: `marionette.py` (it takes only the stage from `puppet.py`; `hobbarion` keep
 | Strings | thin lines of light out of the dark above, no cross; some are cut |
 | Moves | dead still, then a jerk (`jerks`); the pose is wrong on purpose |
 
-`puppet.webp` still shows the first look.
+The sections above on materials, colours, face and strings describe the first look; for the seven others this table counts.
