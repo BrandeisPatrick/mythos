@@ -680,6 +680,7 @@ def scaled(fn, C, k):
 
 
 def royal(m, C, k0=1.0, bone='head', eye=EYE):
+    # a helm, not a face: hard brow, lit slits, no mouth: two golden jaws close below the nose guard
     """The death mask of a king in the striped cloth, with beard and brow cobra. C: the middle of the mask; at k0 = 1 it is .63 m high."""
     C = np.asarray(C, float); HD = np.zeros(3)
 
@@ -689,11 +690,8 @@ def royal(m, C, k0=1.0, bone='head', eye=EYE):
         g.art = scaled(a, C, k0) if a else None
         m.add(g, bone)
     q_ = lambda x, y, z: HD + A(x, y, z)
-    sk = [ball((.235, .245, .315), 36, 26).move(*q_(0, .0, .03)), ball((.165, .150, .150), 26, 18).move(*q_(0, -.055, -.185)),                      # skull, jaw
-          ball((.062, .050, .045), 16, 10).move(*q_(0, -.180, -.285)),                                                                                 # chin
-          tube([q_(0, -.225, .070), q_(0, -.262, .0), q_(0, -.300, -.062), q_(0, -.262, -.092)], [(.024, .026), (.027, .030), (.040, .034), (.030, .018)], 16, 6),   # nose
-          tube([q_(-.070, -.196, -.158), q_(-.028, -.236, -.144), q_(0, -.236, -.150), q_(.028, -.236, -.144), q_(.070, -.196, -.158)], [.010, .019, .017, .019, .010], 12, 5),
-          tube([q_(-.060, -.196, -.168), q_(0, -.230, -.184), q_(.060, -.196, -.168)], [.010, .023, .010], 12, 6)]
+    sk = [ball((.235, .245, .315), 36, 26).move(*q_(0, .0, .03)), ball((.165, .150, .150), 26, 18).move(*q_(0, -.055, -.185)), ball((.062, .050, .045), 16, 10).move(*q_(0, -.180, -.285)),
+          tube([q_(0, -.225, .070), q_(0, -.262, .0), q_(0, -.300, -.062), q_(0, -.262, -.092)], [(.024, .026), (.027, .030), (.036, .034), (.030, .018)], 16, 6)]
     for s_ in (1, -1):
         sk += [ball((.075, .055, .070), 16, 12).move(*q_(s_ * .125, -.150, -.075)), tube([q_(s_ * .035, -.228, .085), q_(s_ * .105, -.225, .112), q_(s_ * .185, -.150, .085)], [.018, .022, .012], 12, 5)]
 
@@ -705,15 +703,17 @@ def royal(m, C, k0=1.0, bone='head', eye=EYE):
         F = (x, y, z)
         for pts, w in (([(.030, .096), (.105, .128), (.195, .096)], .026), ([(.030, .012), (.075, .050), (.125, .050), (.170, .022), (.235, .030)], .022), ([(.030, .012), (.080, -.004), (.130, .000), (.170, .022)], .018)):
             l = t.line(pts, w, 'front', on=F, soft=.004, taper=.5); t.paint(LAP0, l); t.raise_(.004, l)
-        lp = t.line([(0, -.166), (.035, -.163), (.070, -.160)], .010, 'front', on=F, soft=.003); t.shade(.8, lp, '#4a1008'); t.raise_(-.005, lp)
-        ed = t.soft((x / .175) ** 2 + ((z + .17) / .062) ** 2 - 1) * 0
-        red = t.line([(-.055, -.150), (0, -.150), (.055, -.150)], .020, 'front', on=(t.wx, y, z), soft=.006) + t.line([(-.045, -.182), (0, -.186), (.045, -.182)], .026, 'front', on=(t.wx, y, z), soft=.006)
-        t.paint(CARN, np.clip(red, 0, 1) * .55)
+        e_ = np.hypot((x - .105) / .085, (z - .035) / .040); dk = np.maximum(smoothstep(e_, 1.15, .55), t.soft(.060 - x) * t.soft(-.095 - z)) * (y < 0); t.paint('#0a0a1c', dk * .96); t.raise_(-.010, t.soft(.060 - x) * t.soft(-.095 - z) * (y < 0))
 
 
     put(beast(sk, .0165, 4, 7000).brush(mask))
     for s_ in (1, -1):
-        almond(m, C + q_(s_ * .100, -.212, .024) * k0, (s_ * .34, -.94, .02), (-s_ * .02, 0, 1), bone, .120 * k0, eye)
+        slit(m, C + q_(s_ * .108, -.205, .036) * k0, (s_ * .36, -.93, .02), (s_ * 1, .25, .34), bone, .145 * k0, .17, eye)
+        w_ = np.interp(np.linspace(0, 1, 16), [0, .3, .6, 1], [.014, .030, .032, .004]) * k0                                                        # the brow, a blade over each eye
+        bp_ = C + spline(np.array([q_(s_ * .012, -.292, .030), q_(s_ * .055, -.262, .085), q_(s_ * .150, -.215, .130), q_(s_ * .250, -.120, .175)]), 5) * k0
+        g = sweep(bp_, A(s_ * .3, -.8, .7), w_, w_ * .55 + .003, .1, 12); m.add(g.paint('#ffffff').use('metal').surface('smooth').brush(lambda t: gold(t, v=.75 + .2 * t.n[:, 2])), bone)
+        J_ = [C + q_(s_ * a_, b_, c_) * k0 for a_, b_, c_ in ((.195, -.110, .02), (.165, -.205, -.09), (.112, -.262, -.20), (.040, -.292, -.36))]          # cheek guards, upright, with a dark slot between them
+        sickle(m, J_, [.034 * k0, .080 * k0, .092 * k0, .008 * k0], (s_ * .62, -.78, .05), bone, thick=.045 * k0)
     br = tube([q_(0, -.185, -.300), q_(0, -.215, -.42), q_(0, -.235, -.56), q_(0, -.285, -.66)], [(.040, .034), (.043, .036), (.050, .042), (.026, .024)], 18, 6, sharp=180)
 
 
@@ -850,6 +850,67 @@ def breastplate(t, C, r0, W, n=34, mask=1., front=(0, -1, 0), up=(0, 0, 1), **kw
     collar(t, np.arctan2(w @ sd, -(w @ u) + 1e-4), np.clip(v, .001, W * .999), W, t.soft(np.minimum(v + .0, W - v)) * mask, n=n, **kw)
 
 
+def slit(m, at, look, out, bone, L=.10, h=.17, col=EYE, socket=True):
+    """An eye that is no human eye: a narrow lit gem, pointed at both ends, in a dark socket. out: the way its outer corner points."""
+    n = unit(look); x = unit(np.asarray(out, float) - n * (np.asarray(out, float) @ n)); u = np.cross(n, x)
+    a = np.linspace(0, 2 * pi, 24, endpoint=False)
+    o = np.stack([cos(a) * L / 2, np.sign(sin(a)) * np.abs(sin(a)) ** 1.5 * L * h * np.where(sin(a) > 0, .55, 1.0)], 1)
+    at = np.asarray(at, float)
+    for k, c, mat, lift in (((1.25, 1.7), KOHL, 'gem', 0), ((1.0, 1.0), col, 'glow:' + col, L * .06))[0 if socket else 1:]:
+        g = flat(o * np.array(k), L * .05, L * .09).paint(c).use(mat)
+        g = Geo(at + g.v[:, :1] * x + g.v[:, 2:] * u - (g.v[:, 1:2] - lift) * n, g.f, g.col, g.mat, 180)
+        if np.sum(g.normals() @ n) < 0:
+            g.f = [q[::-1] for q in g.f]
+        m.add(g, bone)
+
+
+def plate_(m, o, d, n, L, W, bone, bend=30, field=lapis, stone_=REDS, cup=.30, curl=0, pointed=.8, mirror=False, thick=.03, wide_=.40):
+    """One shell of armour, grown like a wing case: pointed, domed, gold-rimmed, one stone at its root. o, d, n: root, direction, outside."""
+    g = petal(np.asarray(o, float), unit(d), unit(n), L, W, bend, bud(16, pointed, .55, wide_), thick, cup, 18, curl)
+
+    def art(t):
+        k = t.z / L; w_ = W / 2 * np.interp(k, *bud(40, pointed, .55, wide_))
+        field(t, np.clip(1 - .75 * k, 0, 1))
+        e = np.minimum(np.minimum(w_ - np.abs(t.x), (1 - k) * L * .8), k * L + .004)
+        rim = .055 * W ** .5 * .6 + .008
+        t.light(.25, t.soft(.05 * W - np.abs(np.abs(t.x) - .12 * W), .05 * W) * (k < .7), '#a8ccff')
+        g_ = t.soft(rim - e); gold(t, g_); t.raise_(.012, t.soft(rim - e, .012))
+        if stone_:
+            q = .15 * W - np.hypot(t.x, t.z - .24 * L); gold(t, t.soft(q + .02)); inlay(t, q, stone_, t.soft(q), .012)
+        t.shade(.5, (t.y > .05) * 1.0, '#1a0a30')
+    m.add(g.paint('#ffffff').use('bone').surface('smooth').brush(art), bone, mirror=mirror)
+
+
+def sickle(m, P, W, n, bone, mirror=False, thick=.045, field=LAP, back=1.0):
+    """A curved blade of gold: P its middle line, W half widths, n the way its flat side looks; the edge lies on the inside of the curve."""
+    P = spline(np.asarray(P, float), 7); W = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(W)), W)
+    T, S, N = frame_along(P, n)
+    c = np.gradient(T, axis=0).sum(0)
+    if np.sum(S * np.gradient(T, axis=0)) < 0:
+        S = -S
+    s_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); L = s_[-1]
+    ks = np.array([-1, -.6, -.1, .45, 1.])
+    pts = np.stack([P + S * (W * k)[:, None] for k in ks], 1)              # along the blade, across
+    uv = np.stack([np.stack([W * k, s_], 1) for k in ks], 1)
+    g = sheet(pts, uv, np.outer(np.clip(W / W.max() * 1.5, .03, 1), np.array([.35, .95, 1, .6, .08]) * thick), 'metal')
+
+    def art(t):
+        w_ = np.interp(t.z, s_, W)
+        gold(t, v=.35 + .5 * t.z / L)
+        t.paint('#fff6d8', t.soft(t.x - w_ * .52))                       # the ground edge
+        d = np.minimum(w_ * .30 - np.abs(t.x + w_ * .28), np.minimum(t.z - .05 * L, .80 * L - t.z))
+        inlay(t, d, BLUES, t.soft(d + .012), .013)
+    m.add(g.brush(art), bone, mirror=mirror)
+
+
+def facets(m, at, r, bone, cols=(TURQ0, TURQ, TURQ2), seg=11, rings=8):
+    """A compound eye: one cut stone with flat faces."""
+    g = ball(r, seg, rings, sharp=5).move(*at)
+    h = smoothstep(g.v[:, 2], at[2] - r[2], at[2] + r[2])
+    g.col[:, :3] = ramp([(0, cols[0]), (.55, cols[1]), (1, cols[2])], h)
+    m.add(g.use('gem'), bone)
+
+
 class Insect(Quad):
     """Noble insects: few smooth forms, painted. Bones: root, body, then whatever the parts bring along."""
 
@@ -914,6 +975,66 @@ class Insect(Quad):
                 h.v[:, 0] *= -1; h.f = [q[::-1] for q in h.f]
             h.w = ('map', {name + '1' + d: 1 - b_, name + '2' + d: b_}, 0); h.sharp = 181
             s.add(h.brush(fn))
+        return s
+
+    def helm(s, C, k, bone='head', w=1.0, ml=1.0, drop=.24, horn=1.0, rise=.50, jaws=1.0, crest=.16, gem=0.0, feel=1.0, eye=EYE, slitL=.25, spread_=1.0):
+        """The head of the insects of the tomb: a wedge of lapis under a hard golden brow that runs out into two swept horns, narrow lit eyes in its
+        shadow, a golden nose guard, a pair of jaws. w: width; ml, drop: length and fall of the snout; horn, rise: length and height of the brow horns;
+        crest: height of the comb; gem: size of the cut-stone eyes (0 = lit slits only); feel: length of the feelers, laid back; spread_: how wide the jaws stand."""
+        C = A(*C); q = lambda x, y, z: C + A(x, y, z) * k
+        P_ = [ball((.33 * k * w, .42 * k, .30 * k), 30, 20).move(*q(0, .04, .04)),
+              tube([q(0, -.10, .02), q(0, -.38 * ml, -.05 - .25 * drop), q(0, -.66 * ml, -.10 - .8 * drop), q(0, -.80 * ml, -.14 - drop)], [(.29 * k * w, .26 * k), (.23 * k * w, .20 * k), (.14 * k * w, .13 * k), (.06 * k, .07 * k)], 24, 6)]
+        for sx in (1, -1):
+            P_.append(ball((.13 * k, .22 * k, .14 * k), 16, 10).move(*q(sx * .24 * w, -.16, -.12)))
+
+        def art(t):
+            x, y, z = np.abs(t.wx - C[0]) / k, (t.wy - C[1]) / k, (t.wz - C[2]) / k
+            lapis(t, np.clip(.50 + z * .9 + .15 * t.n[:, 2], 0, 1))
+            up = t.n[:, 2] * .9 - t.n[:, 1] * .5
+            # the nose guard: gold from the tip to between the horns, then a line over the skull to the neck
+            m_ = t.soft((np.interp(-y, [-.5, .10, .35 * ml, .80 * ml], [.045, .055, .11, .10]) - x) * k) * t.soft(up - .1, .1)
+            gold(t, m_, v=np.clip(.6 + .5 * z, 0, 1)); t.raise_(.010 * k ** .5, m_)
+            for x0 in (.17,):
+                l = t.soft((.022 - np.abs(x - x0 * w)) * k) * (y > -.02) * (t.n[:, 2] > -.2); gold(t, l); t.raise_(.006, l)
+            # shadow under the brow: the eyes lie in the dark
+            e = np.hypot((y + .30) / .26, (z - .06) / .13); t.shade(.85, smoothstep(e, 1.15, .6) * (x > .10), '#060a24')
+            lp = t.soft((.022 - np.abs(z - (-.13 - .85 * drop * np.clip(-y / ml, 0, 1)) + .05)) * k) * (y < -.12) * (np.abs(t.n[:, 2]) < .8) * (x > .05)
+            t.shade(.8, lp, '#060a24'); t.raise_(-.008, lp)
+            t.shade(.4, t.hollow, '#1a0a40')
+        s.add(beast(P_, .036 * k, 4, 3400).brush(art), bone)
+        for sx in (1, -1):                                                  # brow and horn are one piece
+            B = np.array([q(sx * .035, -.60 * ml ** .5, .02), q(sx * .13 * w, -.47, .115), q(sx * .30 * w, -.27, .20), q(sx * (.42 * w + .04 * horn), .02, .26 + .12 * rise), q(sx * (.52 * w + .10 * horn), .34 * horn, .30 + .42 * rise), q(sx * (.50 * w + .06 * horn), .78 * horn, .30 + .95 * rise)])
+            p = spline(B, 5); u = np.linspace(0, 1, len(p))
+            wd = np.interp(u, [0, .2, .4, .6, .8, 1], [.030, .085, .115, .095, .060, .004]) * k
+            nr = np.stack([np.full(len(p), sx * .35), np.full(len(p), -.25), np.full(len(p), 1.)], 1)
+            g = sweep(p, nr, wd, wd * .62 + .004, .10, 14, wd * .25)
+            Lb = g.p0[:, 2].max()
+
+            def ab(t, Lb=Lb):
+                f = t.z / Lb; gold(t, v=np.clip(.40 + .5 * f + .15 * t.n[:, 2], 0, 1))
+                b = t.soft((f - .56) * Lb) * t.soft((.90 - f) * Lb); t.paint(LAP, b)
+                for e in (.56, .90):
+                    ridge(t, (f - e) * Lb, .035 * k, .008)
+            s.add(g.paint('#ffffff').use('metal').surface('smooth').brush(ab), bone)
+            if gem:
+                facets(s, q(sx * (.24 * w + .08 * gem), -.20, .055), (.185 * k * gem, .25 * k * gem, .17 * k * gem), bone)
+            if not gem:
+                slit(s, q(sx * (.245 * w + (.17 * gem if gem else .035)), -.345 - .10 * gem, .055 + .02 * gem), (sx * .62, -.78, .10), (sx * .80, .55, .34), bone, slitL * k, .20, eye, socket=not gem)
+            if jaws:
+                j = jaws
+                Jp = [q(sx * .17 * w, -.40 * ml, -.16 - .5 * drop), q(sx * (.20 + .16 * spread_) * w, -.58 * ml - .10 * j, -.22 - .7 * drop), q(sx * (.14 + .16 * spread_) * w, -.74 * ml - .26 * j, -.24 - .9 * drop), q(sx * .03, -.80 * ml - .42 * j, -.24 - 1.0 * drop)]
+                sickle(s, Jp, [.075 * k, .105 * k, .075 * k, .004], (0, 0, 1), bone, thick=.10 * k)
+            if feel:
+                g = tube([q(sx * .10, -.20, .28), q(sx * .20, .06, .46), q(sx * .36, .50 * feel, .56), q(sx * .50, .95 * feel, .46), q(sx * .56, 1.35 * feel, .24)], [.040 * k, .038 * k, .034 * k, .036 * k, .003 * k], 9, 5, sharp=180)
+                Lg = g.p0[:, 2].max()
+                s.add(g.use('bone').surface('smooth').brush(lambda t, Lg=Lg: (lapis(t, .7 + 0 * t.z), gold(t, t.soft(t.z - Lg * .72)))), bone)
+        if crest:
+            a = np.linspace(0, 1, 15); sp_ = spline(np.array([q(0, -.62 * ml, -.02 - .7 * drop), q(0, -.36, .15), q(0, -.02, .33), q(0, .30, .30), q(0, .50, .16)]), 4)
+            sp_ = np.stack([np.interp(a, np.linspace(0, 1, len(sp_)), sp_[:, i]) for i in range(3)], 1)
+            h = crest * k * sin(pi * np.clip(a, 0, 1) ** .8) ** .8 + .004
+            d_ = np.stack([0 * a, .55 + 0 * a, 1 + 0 * a], 1) / 1.14
+            g = sheet(np.stack([sp_ + d_ * (h * v)[:, None] - d_ * .03 * k for v in (0, .5, 1)], 1), np.stack([np.stack([a, 0 * a + v], 1) for v in (0, .5, 1)], 1), np.array([.075, .05, .012])[None] * k, 'metal')
+            s.add(g.brush(lambda t: (gold(t, v=.4 + .5 * t.z), t.paint(CARN, t.soft((.22 - np.abs(t.z - .42)) * .1) * t.soft((.30 - np.abs(t.x - .55)) * .3)))), bone)
         return s
 
     def visage(s, C, k, bone='head', brow=True, feel=1.0, eye=EYE, w=1.0, jw=1.0, jl=1.0, eb=1.0, es=1.0, dome=False, jaws=False, laid=False):

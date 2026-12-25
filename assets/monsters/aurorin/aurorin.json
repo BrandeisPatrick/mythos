@@ -14,22 +14,22 @@
   "reach": 4.5,
   "model": "aurorin.glb",
   "art": "aurorin_art.png",
-  "tris": 51696,
-  "bones": 65,
+  "tris": 61852,
+  "bones": 76,
   "size": [
-    3.18,
-    3.29,
-    3.77
+    3.53,
+    3.76,
+    4.49
   ],
   "min": [
-    -1.69,
-    -1.07,
-    -0.0
+    -2.12,
+    -1.87,
+    0.0
   ],
   "max": [
-    1.49,
-    2.22,
-    3.77
+    1.42,
+    1.89,
+    4.49
   ],
   "clips": {
     "idle": {
@@ -50,11 +50,11 @@
       ]
     },
     "summon": {
-      "seconds": 2.8,
+      "seconds": 3.067,
       "loop": false
     },
     "defeat": {
-      "seconds": 2.2,
+      "seconds": 2.333,
       "loop": false
     }
   },

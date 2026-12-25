@@ -749,3 +749,55 @@ def shide(w, h):
             fold(t, t.z - z * h + (t.x / w - .3) * .02, .045, .5)
         t.paint(V1, t.band(t.z, -.955 * h, .05 * h))
     return g.brush(fn)
+
+
+# ---------------------------------------------------------------- what the warriors of the deck share: lit slits instead of eyes, a black blade, claws
+def slits(m, bone, at, w=.055, h=.016, x=.07, tilt=18, yaw=24, col='#ffc76a'):
+    """Two narrow lights under a brow: no ball, no lid."""
+    for q in (1, -1):
+        g = ball((w, w * .35, h), 16, 8); v = g.v; k = v[:, 0] * q / w
+        v[:, 2] *= np.interp(k, [-1, -.2, 1], [.55, 1.15, .75]); g.p0 = v.copy(); g.sharp = 180
+        m.add(g.use('glow:' + col).brush(lambda t: t.paint(t.ramp(np.hypot(t.x / w, t.z / h), [(0, '#fff0c4'), (.55, col), (1, '#d8622a')]))).rot(0, -q * tilt, 0).rot(0, 0, q * yaw).move(*(np.asarray(at, float) + A(q * x, 0, 0))), bone)
+
+
+def frame(m, q):
+    """The place in a hand where a weapon goes: P(x, y, z) with z along the grip, x across, y away from the palm; and the three axes."""
+    gr, ax, pn = m.grip[q]; side = np.cross(ax, pn); y = np.cross(ax, side)
+    return (lambda x, y_=0.0, z=0.0: gr + side * x + y * y_ + ax * z), side, y, ax
+
+
+def blade_in(m, q, L=1.2, w=.032, curve=.16, grip=(-.20, .16), hand='hand.R', c=(INK, N0, N1), edge='#eef2ff', wrap=V1):
+    """A long blade: dark back, an edge of light with a wave where they meet, a gold guard, a wrapped grip. Returns the point."""
+    P, side, y, ax = frame(m, q)
+    m.add(tube([P(0, 0, grip[0]), P(0, 0, 0), P(0, 0, grip[1])], [(.022, .027)] * 3, 14, 4, sharp=180, up=side).use('cloth').brush(lambda t: (wash(t, t.z, [(0, V0), (.4, wrap)], V0), t.paint(P1, t.soft(.012 - np.abs(((t.z / .070) % 1) - .5) * .070 - np.abs(t.x) * .45)))), hand)
+    m.add(turned([(0, -.012), (.055, -.012), (.064, 0), (.055, .012), (0, .012)], 26, 2, 'metal').scale(1, 1.25, 1).aim(P(0, 0, grip[1] + .012), ax, side).brush(lambda t: gold(t, 1 + 0 * t.x, relief=0)), hand)
+    k = np.linspace(0, 1, 28); B = np.array([P(-curve * i ** 2, 0, grip[1] + .02 + L * i) for i in k])
+    g = sweep(B, y, np.interp(k, [0, .1, .88, 1], [w, w * .95, w * .85, .002]), np.interp(k, [0, .92, 1], [.011, .008, .001]), 0, 10).use('metal')
+    s = 1.0 if np.dot(g.v[np.argmax(g.u * (np.abs(g.t - .5) < .05))] - B[14], side) > 0 else -1.0
+
+    def fn(t):
+        v = t.x / w * s
+        t.paint(t.ramp(v, [(-1, c[0]), (.1, c[1]), (.42, c[2])]))
+        t.paint(t.ramp(v, [(.2, N3), (.8, edge)]), t.soft((v - .40 - .11 * np.sin(t.z * 21) - .05 * np.sin(t.z * 47)) * w, .002))
+    m.add(g.brush(fn), hand)
+    return B[-1]
+
+
+def claw(at, out, palm, s=1.0, spread=.30, n=4, tris=1500):
+    """An armoured claw in one piece: at = wrist, out = where the fingers go, palm = where they bend to."""
+    at, out, palm = np.asarray(at, float), unit(out), np.asarray(palm, float); palm = unit(palm - out * (palm @ out)); e = np.cross(out, palm)
+    fs = [ball((.085 * s, .085 * s, .048 * s), 14, 9).aim(at + out * .07 * s, palm, out)]
+    for k in [*np.linspace(-1, 1, n), 9]:
+        th = k == 9; k = 1.6 if th else k
+        d = unit(out + e * k * spread * (1.7 if th else 1)); p = at + out * (.03 if th else .10) * s + e * k * .062 * s; L = (.17 if th else .235 - .03 * abs(k)) * s
+        fs.append(tube([p, p + d * L * .45 - palm * .028 * s, p + d * L * .85 + palm * .02 * s, p + d * L + palm * .105 * s], [.034 * s, .032 * s, .024 * s, .002], 8, 4))
+    g = fuse(fs, .013 * s, 3, tris); g.p0 = g.v.copy(); g.sharp = 180
+    return g
+
+
+def claw_paint(at, reach=.24, c=(INK, N0, N2)):
+    """Lacquer on the back of the hand, pale horn at the points. at = wrist (left hand)."""
+    def fn(t):
+        l = np.linalg.norm(np.stack([np.abs(t.wx), t.wy, t.wz], 1) - np.asarray(at, float), axis=1)
+        wash(t, t.n[:, 2], [(-1, c[0]), (0, c[1]), (1, c[2])], INK); t.paint(t.ramp(l / reach, [(.80, P0), (1.1, P2)]), t.soft(l - reach * .80)); gold(t, t.band(l, reach * .78, .012))
+    return fn
