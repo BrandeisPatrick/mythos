@@ -130,3 +130,8 @@ test('the cheap bounce reaches only 2000 ATK; Starship rests rather than chase s
   d = duel(['Starship', 'Fish'], [reply, reply]); d.me.back[0] = up('way'); d.me.field[0] = mon('big'); d.foe.field[0] = mon('low', { plus: -900, pos: 'def' }); d.phase = 'battle'; assert.equal(think(d), null);
   d = duel(['Fish', 'Fish'], [reply, reply]); d.me.field[0] = mon('low', { plus: 300 }); d.me.field[1] = mon('big'); d.foe.field[0] = mon('low', { hidden: true, pos: 'def', guard: 900 }); d.phase = 'battle'; think(d)(); assert.ok(d.me.field[1].attacked); assert.ok(!d.me.field[0].attacked);
 });
+
+test('the computer looks at the effect of a small one too, and nobody waits in its hand forever', () => {
+  const small = (slug) => [slug, { slug, level: 4, atk: 1500, defense: 1200 }], came = (l) => { const d = duel(['Fish', 'Fish'], [reply, reply]); d.cards = { ...d.cards, ...Object.fromEntries(['kartouche', 'low'].map(small)), better: { slug: 'better', level: 4, atk: 1700, defense: 1200 } }; d.me.hand = l.map(hand); think(d)(); return d.me.field.find(Boolean).slug; };
+  assert.equal(EFFECTS.kartouche.deed, 'draw'); assert.equal(came(['better', 'kartouche']), 'kartouche', 'a card is worth more than 200 ATK'); assert.equal(came(['low', 'better']), 'better'); assert.equal(came(['low', 'low', 'better']), 'low', 'who has waited longest');
+});
