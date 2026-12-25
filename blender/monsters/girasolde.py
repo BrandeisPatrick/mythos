@@ -50,8 +50,16 @@ m.add(g)
 # ---- the hood: the flower, wide at the shoulders, narrow below; every blade on its hinge
 X = A_(1, 0, 0); Y = np.cross(X, NX); Y = Y if Y[2] > 0 else -Y
 dsc = lathe([(0, -.10), (.40, -.09), (.52, 0), (.46, .07), (.2, .08), (0, .08)], 44, 3, 180); dsc.v[:, 1] *= 1.45
-m.add(matt(dsc.aim(S_, NX, tuple(Y))).brush(lambda t: (florets(.60)(t), t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#0a2016'), (.6, '#1c4a2c')]), smoothstep(t.n[:, 1], -.1, .3)).shade(.5, smoothstep(np.abs(np.sin(np.arctan2(t.y, t.x) * 9)), .7, 1) * smoothstep(t.n[:, 1], .1, .4), '#04100a'))), 'hood')
-SUNB = lambda b: bladeart(b, ('#4a1204', '#d86a0c', '#ffb01e', '#ffe48a'), '#fff0b0', wide=.014)
+m.add(matt(dsc.aim(S_, NX, tuple(Y))).brush(lambda t: (florets(.60)(t), t.paint(t.ramp(np.hypot(t.x, t.y), [(0, '#0a2016'), (.6, '#1c4a2c')]), smoothstep(t.n[:, 1], -.1, .3)).paint('#d88a14', smoothstep(np.abs(np.sin(np.arctan2(t.y, t.x) * 8.5)), .35, .6) * smoothstep(np.hypot(t.x, t.y), .16, .30) * smoothstep(t.n[:, 1], .1, .4)))), 'hood')
+def SUNB(b):
+    base = bladeart(b, ('#4a1204', '#d86a0c', '#ffb01e', '#ffe48a'), '#fff0b0', wide=.014)
+
+    def fn(t):
+        base(t); t.light(.38, smoothstep(t.n[:, 1], .0, .5), '#ffc83a')          # the back catches less light in the duel, so it is painted a little brighter
+    return fn
+
+
+
 for k, (n_, w_, tl, sh) in enumerate(((17, .165, .06, 84), (17, .13, .32, 70))):
     for i in range(n_):
         a = 2 * pi * (i + .5 * k) / n_; c = cos(a)
@@ -89,12 +97,12 @@ GOLD = petals_fx(m, 'gold', AIM, 10, .34, .15, petalart(.34, .15, ('#a8480a', '#
 
 # ---- moves: it sways; it rears; it strikes
 sp = lambda *a: {f'sp{i}': v if isinstance(v, tuple) else (v, 0, 0) for i, v in enumerate(a)}
-A.ready = sp(0, 0, 0, 0, 0, 0) | {'root': (0, 0, 0), '@root': (0, 0, 0), 'tail': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (44, 0, 0), 'hood': (0, 0, 0), '%ray': (0, 0, 0)}
+A.ready = sp(0, 0, 0, 0, 0, 0) | {'root': (0, 0, 38), '@root': (0, 0, 0), 'tail': (0, 0, 0), 'head': (0, 0, 0), 'jaw': (44, 0, 0), 'hood': (5, 0, 0), '%ray': (0, 0, 0)}      # it stands turned to the diagonal: one seat of the board sees the round face, the other the round golden back
 A.play('idle', 108, {27: sp((0, 2, 2), (0, 3, 2), (1, 2, 1), (1, -2, 0), (0, -3, 1), 0) | {'head': (-2, -2, 5), 'jaw': (30, 0, 0), '%ray': (.05, 0, 0), 'tail': (0, 0, 5)}, 54: sp((2, 0, 0), (2, 0, 0), (2, 0, 0), (-1, 0, 0), (-2, 0, 0), 0) | {'head': (-2, 0, 0), 'jaw': (18, 0, 0), '%ray': (-.05, 0, 0), 'tail': (0, 0, -3)},
                      81: sp((0, -2, -2), (0, -3, -2), (1, -2, -1), (1, 2, 0), (0, 3, -1), 0) | {'head': (-2, 2, -5), 'jaw': (34, 0, 0), '%ray': (.05, 0, 0), 'tail': (0, 0, 5)}}, loop=True, blink=(40, 92), step=4)
 HIT = 36
-rear = sp(-6, -10, -14, -12, 6, 10) | {'head': (10, 0, 0), 'jaw': (10, 0, 0), '%ray': (-.24, 0, 0), 'tail': (0, 0, 14)}
-strike = sp(10, 20, 24, 14, -10, -18) | {'head': (-22, 0, 0), 'jaw': (58, 0, 0), '%ray': (-.34, 0, 0), 'tail': (0, 0, -10)}
+rear = sp(-6, -10, -14, -12, 6, 10) | {'head': (10, 0, 0), 'hood': (0, 0, 0), 'root': (0, 0, 0), 'jaw': (10, 0, 0), '%ray': (-.24, 0, 0), 'tail': (0, 0, 14)}
+strike = sp(10, 20, 24, 14, -10, -18) | {'root': (0, 0, 0), 'hood': (0, 0, 0), 'head': (-22, 0, 0), 'jaw': (58, 0, 0), '%ray': (-.34, 0, 0), 'tail': (0, 0, -10)}
 K = {}
 show(K, 'fx_sun', (8, .4, (0, .3, .1), (-12, 0, 0)), (18, 1.0, (0, .5, .1), (-20, 0, 0)), (23, .5, (0, .2, .1), (-8, 0, 0)), (26, .02))
 S0 = A_(0, -.95, -.30)                                                       # where the mouth is when it strikes
@@ -104,7 +112,7 @@ for i, b in enumerate(SPIT):
 show(K, 'fx_hit', (HIT - 1, .2), (HIT + 7, 1.0), (HIT + 16, 1.35), (HIT + 21, .02))
 fly(K, GOLD, HIT, HIT + 30, far=1.4, fall=.6)
 A.play('attack', 82, {14: rear, 20: rear | {'%ray': (-.30, 0, 0)}, 26: strike, 38: strike | {'jaw': (48, 0, 0)}, 46: strike | {'jaw': (40, 0, 0)}, 66: sp(-2, -2, -2, -2, 0, 0) | {'jaw': (20, 0, 0)}}, hit=HIT, fxkeys=K)
-g_ = sp(2, 8, 8, 2, -4, 2) | {'head': (14, 0, 0), 'jaw': (0, 0, 0), 'hood': (6, 0, 0), '%ray': (.92, 0, 0), 'tail': (0, 0, 22)}
+g_ = sp(2, 8, 8, 2, -4, 2) | {'root': (0, 0, 20), 'head': (14, 0, 0), 'jaw': (0, 0, 0), 'hood': (6, 0, 0), '%ray': (.92, 0, 0), 'tail': (0, 0, 22)}
 K = {}
 show(K, 'fx_guard', (8, .4), (17, 1.0), (32, .94), (50, 1.0), (58, .02))
 A.play('defend', 70, {13: g_, 22: g_ | {'sp0': (-1, 0, 0)}, 50: g_, 61: {'%ray': (-.10, 0, 0), 'jaw': (30, 0, 0)}}, guard=(13, 51), fxkeys=K)
@@ -112,7 +120,7 @@ K = {}
 show(K, 'fx_guard', (0, .3), (14, 1.0), (28, .9), (40, 1.2), (47, .02))
 fly(K, GOLD, 42, 72, at=S_ - AIM, far=1.5, fall=.9)
 bud = sp(10, 18, 20, 10, 0, 4) | {'head': (14, 0, 0), 'jaw': (0, 0, 0), '%ray': (1.02, 0, 0), 'tail': (0, 0, 30)}
-A.play('summon', 78, {0: bud | {'*root': .05, 'root': (0, 0, -200)}, 12: bud | {'*root': .60, 'root': (0, 0, -120)}, 28: bud | {'*root': 1., 'root': (0, 0, 0)}, 42: sp(0, -4, -6, -4, 4, 4) | {'*root': 1., '%ray': (.75, 0, 0), 'jaw': (0, 0, 0), 'head': (8, 0, 0)},
-                      50: rear | {'*root': 1., 'jaw': (54, 0, 0), '%ray': (-.30, 0, 0)}, 60: rear | {'*root': 1., 'jaw': (56, 0, 0), '%ray': (-.24, 0, 0)}, 78: {'*root': 1.}}, fxkeys=K)
+A.play('summon', 78, {0: bud | {'*root': .05, 'root': (0, 0, -200)}, 12: bud | {'*root': .60, 'root': (0, 0, -120)}, 28: bud | {'*root': 1., 'root': (0, 0, 0)}, 42: sp(0, -4, -6, -4, 4, 4) | {'*root': 1., '%ray': (.75, 0, 0), 'root': (0, 0, 12), 'jaw': (0, 0, 0), 'head': (8, 0, 0)},
+                      50: rear | {'*root': 1., 'root': (0, 0, 24), 'jaw': (54, 0, 0), '%ray': (-.30, 0, 0)}, 60: rear | {'*root': 1., 'root': (0, 0, 32), 'jaw': (56, 0, 0), '%ray': (-.24, 0, 0)}, 78: {'*root': 1.}}, fxkeys=K)
 if __name__ == '__main__':
-    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=24, pitch=-4, zoom=1.28, fov=36), ao_tint='#0a1210', ao=.5)
+    m.finish(soft=0, card=dict(clip='idle', frame=0, yaw=62, pitch=-4, zoom=1.28, fov=36), ao_tint='#0a1210', ao=.5)
