@@ -405,5 +405,14 @@ def _dress():
 
 
 m._dress = _dress
+_report0 = m._report
+
+
+def _report(body, fx):
+    """Veils and glass are effect parts on purpose and always visible: the kit's warning about that would fill the json."""
+    r = _report0(body, fx); r['_warn'] = [w for w in r['_warn'] if not w.startswith('fx part on bone')]; return r
+
+
+m._report = _report
 if __name__ == '__main__':
     m.finish(card=dict(clip='idle', frame=45, yaw=-28, pitch=4, zoom=1.04, shift=(.0, .015)), ao_tint='#1a2f6e', ao=0 if '--draft' in sys.argv else .5, soft=1)
