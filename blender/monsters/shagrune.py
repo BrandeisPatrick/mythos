@@ -1,203 +1,157 @@
-"""Shagrune, Carpet of the Reef: the tasselled wobbegong, a trap. Flat, dark and broad as a piece of reef, a net of night blues and living coral all over it, a few coral lights in the fringe, a fringe of skin like weed around the head;
-and then the reef opens, and it is one enormous mouth."""
+"""Shagrune, Auger of the Deep: the cookiecutter shark, which bites round holes, grown into what it does. A slim dark body, and in front of the eyes the snout is a drill: one tooth, wound in two threads
+to a single point, embers in the groove. It always turns a little. When it strikes it turns so fast that the water winds up around it, and it goes in and through."""
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from shark import *
 
-palette('#1d3f6c', '#0a1730', '#3f78ac')
-GOLD, SAND, TEAL, RUST = '#4f97cc', '#a9d6ee', '#1c7f8c', '#e0603c'
-
-hull = Hull([(-1.42, .62, .62, .15, .12, 2.8), (-1.10, .62, .80, .21, .155, 2.7), (-.70, .62, .83, .27, .165, 2.6), (-.28, .62, .70, .29, .16, 2.4), (.10, .62, .49, .25, .145, 2.2), (.50, .635, .31, .19, .125, 2),
-             (.95, .66, .165, .13, .095, 2), (1.45, .69, .075, .07, .06, 2)], nose=.24)
-m = Shark('shagrune', 'Shagrune, Carpet of the Reef', hull, [-.52, -.20, .12, .46, .80, 1.12, 1.45], jaw=dict(y0=-1.37, y1=-.62, w=.70, p=2.7, fade=.42),
-          type='Wobbegong', level=3, atk=900, defense=2100, accent='#ff6a3a', range='melee', reach=3.2,
-          lore='The reef has a rug before its door. Guests are asked to wipe their feet, and there is always one who does.')
-m.style = dict(yaw=5, tail=12, curve=29, droop=-1.5, lag=.6, gape=54, rear=14, lift=.34, fins=dict(pec1=1.6, pec2=2.2), eyes='slit')
+palette('#17304f', '#060d1a', '#3f6f9c')
+AX = 1.2                                            # height of the drill's axis
+hull = Hull([(-1.15, AX, .30, .30, .30, 2), (-.85, AX, .37, .37, .36, 2), (-.3, AX, .41, .42, .40, 2), (.3, AX, .34, .36, .33, 2), (.9, 1.22, .20, .23, .19, 2), (1.5, 1.25, .09, .12, .09, 2), (1.95, 1.27, .05, .07, .05, 2)], nose=.10)
+m = Shark('shagrune', 'Shagrune, Auger of the Deep', hull, [-.72, -.30, .10, .50, .90, 1.30, 1.95],
+          type='Cookiecutter', level=3, atk=900, defense=2100, accent='#ff6a3a', range='melee', reach=4.9,
+          lore='It leaves round holes: in whales, in hulls, and once in an island.')
+m.style = dict(yaw=3, tail=11, curve=21, droop=3, lag=.6, rear=-13, lift=.18, bank=-8, fins=dict(pec1=1.2))
 
 
-def net(t, m=1.):
-    """The coat of the wobbegong: dark saddles edged with pale dots, between them a net of gold on brown, and patches where coral has settled on it."""
-    x, y = t.wx, t.wy
-    warp = t.noise(.22, 3, 2, on='w')
-    t.paint('#0c1a36', m)
-    big, rim, k = t.cells(.105, 5, on=(x + warp * .05, y + warp * .04, t.wz), jitter=.75)
-    t.paint(t.pick(k, ['#1a4070', '#235588', '#143058', '#2f6ba0']), smoothstep(rim, .10, .22) * m)
-    t.light(.45, np.exp(-(big / .30) ** 2) * m, SAND)
-    s_ = np.sin(y * 11.5 + 1.1 + 1.3 * warp + .9 * np.abs(x))        # the saddles
-    dark = smoothstep(s_, .18, .34) * m
-    t.paint('#081228', dark * .92)
-    d, _, h = t.cells(.052, 8, on=(x, y, t.wz), jitter=.6)
-    t.paint(SAND, t.soft((.30 - d) * .052) * np.exp(-((s_ - .22) / .16) ** 2) * m)
-    t.paint(GOLD, t.soft((.20 - d) * .052) * (h > .55) * smoothstep(s_, .5, .7) * m)
-    a, e, c = t.cells(.20, 12, on=(x + warp * .08, y, t.wz), jitter=.8)     # living coral: flat crusts with a pale growing edge and small open cups
-    e = .46 - a + .10 * t.noise(.05, 14, 2, on='w')            # round, with lobed edges
-    on = (c > .66) * m
-    crust = smoothstep(e, -.01, .02) * on
-    t.shade(.6, smoothstep(e, -.12, 0) * on * (1 - crust), '#050b1a')
-    t.paint(t.pick((c * 17.3) % 1, [TEAL, '#3a4f9c', '#2392a0', RUST, '#5a58ac']), crust * .92)
-    p, _, _ = t.cells(.036, 15, on=(x, y, t.wz), jitter=.35)
-    t.shade(.55, np.exp(-(p / .22) ** 2) * crust, '#0c1414').light(.40, np.exp(-((p - .36) / .09) ** 2) * crust, SAND)
-    t.light(.55, np.exp(-((e - .04) / .035) ** 2) * crust, SAND).raise_(.012, crust).raise_(.004, smoothstep(rim, .05, .25) * m)
+def old_cuts(t, back):
+    """Fine pale scratches that run back from the drill: what it goes through scrapes along its flanks."""
+    for i, (v, y0, long) in enumerate(((.62, -.86, .34), (.70, -.76, .52), (.40, -.18, .40), (.30, -.10, .30), (.80, .06, .44))):
+        u = (t.y - y0) / long
+        d = np.abs(t.x - v - .05 * u) - .011 * np.maximum(np.sin(math.pi * np.clip(u, 0, 1)), 0) ** .7
+        t.light(.6, t.soft(-d, .006) * (u > 0) * (u < 1) * back, '#b9d8ec')
 
 
-skin = coat(line=lambda y: -.34, wobble=.05, every=.2, pattern=lambda t, back: net(t, back), water=0, belly='#7fa2bd', mark=dict(at=(0, -.30), size=.40, colour='#b4dcf2'), eyes=(*hull.at(-.80, .74)[0], .040), hem='#081228',
-            after=lambda t, back: slits(t))
+m.body(coat(line=lambda y: -.30 + .05 * np.sin(y * 5), wobble=.07, every=.22, water=0, belly='#8fb0c6', hem='#081222', pattern=old_cuts, mark=dict(at=(0, -.62), size=.34, colour='#a9cbe4'),
+            gill=dict(y=-.62, step=.075, low=-.40, high=.46, width=.026), eyes=(*hull.at(-.80, .34)[0], .05)), fine=.034, coarse=.06, cols=64)
+lamps(m, -.60, .075, low=-.40, high=.46, r=.008, colour='#ff6a3a')
+m.eye(-.80, .34, .050, brow=34, sink=.78, lid=66)
+
+# ---- the drill, on a bone of its own that turns round the long axis
+Y0, Y1, R0, TURNS, STARTS = -1.02, -3.25, .37, 3.1, 2
+rad = lambda k: R0 * (1 - k) ** .92 + .004
+m.bone('drill', (0, Y0, AX), (0, Y1, AX), 'head')
+core = lathe([(rad(k) * .86, k) for k in np.linspace(0, 1, 26)], 40, 1, sharp=180)
+core.v = np.stack([core.v[:, 0], Y0 + (Y1 - Y0) * core.v[:, 2], AX + core.v[:, 1]], 1)
+q = len(core.v) // 3
+if core.normals()[q] @ (core.v[q] - A(0, core.v[q][1], AX)) < 0:
+    core.f = [f[::-1] for f in core.f]
 
 
-def slits(t):
-    """Five gills on the shoulder, and the breathing hole behind the eye."""
-    x = np.abs(t.wx)
-    for i in range(5):
-        d = np.abs(t.y - (-.42 + i * .056) - (x - .60) * .45)
-        w = np.sqrt(np.clip(1 - ((x - .60) / .105) ** 2, 0, 1)) * (t.n[:, 2] > 0)
-        t.light(.3, np.exp(-((d - .012) / .012) ** 2) * w, SAND)
-        cut = t.soft(.012 * w - d) * (w > .05)
-        t.paint('#0c0606', cut).raise_(-.012, cut)
-        t.paint(RUST, t.soft(.005 * w - d) * (w > .15))
-    q = np.hypot((x - .50) / .062, (t.y + .66) / .030)
-    t.paint(INK, t.soft((1 - q) * .03) * (t.n[:, 2] > 0)).light(.45, np.exp(-((q - 1.35) / .22) ** 2) * (t.n[:, 2] > 0), SAND)
+def bore(t):
+    k = (t.wy - Y0) / (Y1 - Y0)
+    a = np.arctan2(t.wz - AX, t.wx)
+    w = np.cos(STARTS * (a - 2 * math.pi * TURNS * np.clip(k, 0, 1) ** .85))
+    t.paint(t.ramp(w, [(-1, '#ffa060'), (-.93, '#ff5a26'), (-.75, '#5a1412'), (-.5, '#140a14'), (.3, '#0c1626'), (1, '#1c3350')]))
+    t.shade(.4, smoothstep(t.noise(.05, 5, 3, on='w', stretch=(1, 2.5, 1)), .1, .6) * (w > -.7), '#050a14')
 
 
-def gullet(t):
-    """Pale lips, then nothing but dark."""
-    t.paint(t.ramp(t.z, [(0, '#1a2c50'), (.06, '#6a2c48'), (.22, '#5e1c34'), (.50, '#220a1c'), (1, '#05030a')]))
-    t.shade(.45, t.stripes(t.z, .10, .35, soft=.012) * smoothstep(.8 - t.z, 0, .2) * smoothstep(t.z, .08, .2), '#160408')
+def thread(t):
+    """One tooth: dark at the root, ivory at the cutting edge, with fine lines of growth."""
+    t.paint(t.ramp(t.x, [(0, '#101c30'), (.30, '#3a4a60'), (.52, '#c9b48e'), (.75, '#f6ecd6'), (1, '#ffffff')]))
+    t.shade(.28, t.stripes(t.x, .16, .3, soft=.03) * (t.x > .4), '#8a6a48')
 
 
-m.body(skin, fine=.034, coarse=.06, cols=80, up=.13, down=.07, head=-.35, inset=.03, chin=.03, throat=.55, mouth=gullet)
-coat_ = m.skin_.art
-
-
-def lips(t):
-    """Dark lips: until it opens nobody sees where the reef ends and the mouth begins."""
-    coat_(t)
-    q = np.exp(-((m._r(t.wx, np.minimum(t.wy, -.62)) - 1.) / .09) ** 2) * (t.x < -.02) * (t.wy < -.58)
-    t.paint('#12294c', np.clip(q * 1.4, 0, 1))
-
-
-m.skin_.brush(lips)
-m.gums(.020, cut=.10, colour='#7a3048')
-m.teeth((26, 24), (.150, .135), wide=.34, thick=.34, hook=.30, lean=.10, sizes=(1., .6, .85, .5))
-m.eye(-.80, .74, .046, sink=.62, brow=14, look=(0, -.3, .35), lid=66)
-
-
-# the fringe: one sheet of skin around the head, cut into thin tongues like weed, longest at the corners of the mouth
-TIPS = []
-
-
-def frill(count, long, drop, z, seed):
-    r = np.random.RandomState(seed)
-    ys = hull.rings(.02, .02, 9)
-    ys = ys[ys < -.42]
-    edge = np.vstack([[0, hull.y0 - .002, .62], [hull.pos(y, z) for y in ys]])
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(edge, axis=0), axis=1))])
-    way = lambda u: A(math.copysign(1, u), 1, 1) * A(*[np.interp(abs(u) * d[-1], d, edge[:, k]) for k in range(3)])
-    V, O, F = [], [], []
-    R_, W = 9, 5
-    for i in range(count):
-        u0 = (2 * (i + .5) / count - 1) * .97
-        c = way(u0)
-        T = way(u0 + .01) - way(u0 - .01)
-        T /= np.linalg.norm(T)
-        n = np.cross(T, A(0, 0, 1))
-        n /= np.linalg.norm(n)
-        n = n if n @ (c - A(0, -.75, .62)) > 0 else -n
-        half = d[-1] / count * 1.25
-        L = long * (1.0, .52, .80, .42)[i % 4] * r.uniform(.85, 1.15) * (.50 + .50 * float(smoothstep(abs(u0), .08, .45))) * (1 - .45 * abs(u0) ** 4)
-        sway, lift = r.uniform(-.45, .45), r.uniform(-.25, .30)
-        base = len(V)
-        for side in (1, -1):
-            for a in range(R_):
-                q = a / (R_ - 1)
-                for b in range(W):
-                    s_ = 2 * b / (W - 1) - 1
-                    w = half * ((1 - q) ** .75 * (.62 + .38 * abs(math.cos(math.pi * 1.5 * q))) + .02)          # narrow, with a waist, to a point
-                    p = c + n * (L * q - .05) + T * (s_ * w + sway * L * q * q)
-                    p[2] += -drop * L * q ** 1.6 + lift * L * q + .035 * math.sin(5 * q + 1.7 * i) * q + side * (.013 * (1 - q) + .004) * (1 - .6 * s_ * s_)
-                    V.append(p)
-                    O.append((q, s_, i / count))
-        TIPS.append((V[base + (R_ - 1) * W + W // 2] + V[base + (2 * R_ - 1) * W + W // 2]) / 2)
-        f = lambda sd, a, b: base + sd * R_ * W + a * W + b
-        for a in range(R_ - 1):
-            for b in range(W - 1):
-                F.append((f(0, a, b), f(0, a, b + 1), f(0, a + 1, b + 1), f(0, a + 1, b)))
-                F.append((f(1, a, b), f(1, a + 1, b), f(1, a + 1, b + 1), f(1, a, b + 1)))
-            F.append((f(0, a, 0), f(0, a + 1, 0), f(1, a + 1, 0), f(1, a, 0)))
-            F.append((f(0, a, W - 1), f(1, a, W - 1), f(1, a + 1, W - 1), f(0, a + 1, W - 1)))
-        for b in range(W - 1):
-            F.append((f(0, R_ - 1, b), f(0, R_ - 1, b + 1), f(1, R_ - 1, b + 1), f(1, R_ - 1, b)))
-        if i:           # joined at the root, hidden in the body
-            k = base - 2 * R_ * W
-            F.append((k + W - 1, base, base + R_ * W, k + R_ * W + W - 1))
-    V = np.array(V)
-    g = Geo(V, F, sharp=180)
-    q = F[0]
-    if np.cross(V[q[1]] - V[q[0]], V[q[2]] - V[q[0]])[2] < 0:
+m.add(core.use('skin').surface('smooth').brush(bore), 'drill')
+for s_ in range(STARTS):
+    N = 420
+    k = np.linspace(0, .985, N)
+    a = 2 * math.pi * (TURNS * k ** .85 + s_ / STARTS)
+    saw = (k * 40 * (1 + .4 * k)) % 1                       # its edge is cut into teeth that all point the way it turns
+    h = (.26 * (1 - k) ** .75 + .012) * (.62 + .38 * (1 - saw) ** .8) * smoothstep(k, -.01, .05)
+    rows, own = [], []
+    for q, side in ((-.15, 1), (.35, 1), (.75, 1), (1, 1), (1, -1), (.75, -1), (.35, -1), (-.15, -1)):
+        r = rad(k) * .92 + h * q
+        th = .036 * (1 - k) ** .6 * (1 - max(q, 0)) + .003
+        rows.append(np.stack([r * np.cos(a), Y0 + (Y1 - Y0) * k - .55 * h * max(q, 0) + side * th, AX + r * np.sin(a)], 1))
+        own.append(np.column_stack([np.full(N, max(q, 0)), k, k * 0]))
+    F = [(i * N + j, i * N + j + 1, (i + 1) * N + j + 1, (i + 1) * N + j) for i in range(7) for j in range(N - 1)]
+    g = Geo(np.vstack(rows), F, sharp=180)
+    if g.normals()[N + 60] @ A(0, 1, 0) < 0:
         g.f = [x[::-1] for x in g.f]
-    g.p0 = np.array(O)
-    return g
+    g.p0 = np.vstack(own)
+    m.add(g.use('bone').surface('smooth').paint(IVORY).brush(thread), 'drill')
+m.add(tube([A(.355 * math.cos(q), Y0 + .02, AX + .355 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, 40)], .045, 10, 1, sharp=180).use('skin').surface('smooth').paint('#0e1a2e'), 'head')
+
+# ---- fins
+fin_ = lambda **k: finish_fin(rays=1, tip=CORAL, tip_at=.93, **k)
+pec = m.finbones('pec', [(.30, -.20, 1.07), (.80, .12, .94), (1.20, .62, .83)], 'chest')
+m.fin('pec', [(.26, -.42, 1.08), (.66, -.18, .96), (1.06, .28, .86), (1.34, .86, .82)], [(.26, .10, 1.08), (.56, .24, .98), (.92, .54, .88), (1.32, .92, .82)], .08, fin_(under='#8fb0c6'), pec, mirror=True)
+m.fin('dors', [(0, -.30, 1.54), (0, -.02, 1.84), (0, .30, 2.10), (0, .66, 2.26)], [(0, .32, 1.50), (0, .34, 1.70), (0, .48, 1.96), (0, .70, 2.25)], .08, fin_())
+fl = [m.bone('flukeU', (0, 1.92, 1.32), (0, 2.55, 2.0), m.tail[-1]), m.bone('flukeL', (0, 1.92, 1.20), (0, 2.45, .72), m.tail[-1])]
+m.fin('fluke', [(0, 2.62, .52), (0, 2.14, .82), (0, 1.80, 1.16), (0, 1.80, 1.36), (0, 2.18, 1.80), (0, 2.80, 2.28)], [(0, 2.66, .54), (0, 2.34, .92), (0, 2.12, 1.22), (0, 2.12, 1.32), (0, 2.42, 1.80), (0, 2.85, 2.27)],
+      .10, fin_(both_ends=True), fl, both_ends=True, spread=.5)
+m.style['soft'] = [('flukeU', 4.2, 9), ('flukeL', 4.0, 6)]
+m.style['hold'] = {'head': (5, 0, 0)}
+
+# ---- water that the drill winds up, and what flies off where it goes in
+pool(m, 1.35)
+m.bone('fx_bore', (0, -2.1, AX), (0, -2.1, AX + .3), 'head')
 
 
-def weed(t):
-    q = t.x + t.noise(.05, 4, 2, on='w') * .10
-    t.paint(t.ramp(q, [(0, '#0a1730'), (.35, '#1d4474'), (.70, '#2f6a9e'), (1, '#8cc4e4')]))
-    t.shade(.5, np.exp(-(t.y / .16) ** 2) * smoothstep(t.x, .05, .3) * smoothstep(-t.x, -.85, -.5), '#0a1730')
-    n_ = np.round(t.z * 58)
-    t.paint('#ff7a4a', smoothstep(t.x, .72, .84) * np.isin(n_, (4, 12, 20, 36, 44, 52)))        # the lights sit at the ends of these
-    d, _, k = t.cells(.05, 6, on='w', jitter=.6)
-    t.paint(TEAL, t.soft((.34 - d) * .05) * (k > .6) * (t.x < .7)).shade(.4, t.hollow, '#050b1a')
+def wound(turns=1.6, r0=.34, r1=1.05, y0=-3.2, y1=-.7, w=.13):
+    out = None
+    for s_ in range(3):
+        k = np.linspace(0, 1, 56)
+        a = 2 * math.pi * (turns * k + s_ / 3)
+        r, y = r0 + (r1 - r0) * k ** .8, y0 + (y1 - y0) * k
+        rows = [np.stack([np.cos(a) * r, y + e * w * np.sin(k * math.pi) ** .7, AX + np.sin(a) * r], 1) for e in (-1, .1, 1)]
+        al = np.sin(k * math.pi) ** .7 * .9
+        C = np.vstack([np.column_stack([np.tile(mix(c, c, 0), (56, 1)), al * e]) for c, e in (('#3f9ae8', 0), ('#e4f8ff', 1), ('#3f9ae8', 0))])
+        g = Geo(np.vstack(rows), [(o + j, o + j + 1, p + j + 1, p + j) for j in range(55) for o, p in ((0, 56), (56, 112))], C, mat='fx', sharp=180)
+        out = g if out is None else out + g
+    return out
 
 
-m.ride(frill(58, .40, .42, -.10, 3).use('skin').surface('smooth').paint('#1d4474').brush(weed))
-for p in [TIPS[i] for i in (4, 12, 20, 36, 44, 52)]:            # the lure: a few small coral lights at the ends of the weed
-    m.ride(ball((.011, .011, .013), 10, 6).move(*p).paint('#ff8a5a').use('glow:#ff6a3a'))
-
-
-def spot(t, e):
-    net(t, smoothstep(t.n[:, 2], -.25, .0) if np.ptp(t.wx) > .3 else 1.)
-    t.light(.35, smoothstep(e, .86, .96), SAND)
-
-
-pec = m.finbones('pec', [(.62, -.28, .60), (.95, -.04, .56), (1.20, .20, .53)], 'chest')
-m.fin('pec', [(.52, -.42, .61), (.88, -.36, .575), (1.18, -.14, .545), (1.31, .12, .525)], [(.42, .14, .61), (.72, .32, .575), (1.0, .40, .545), (1.21, .34, .525)], .075, finish_fin(top='#1d3f6c', under='#9db9cc', pattern=spot), pec, mirror=True, chord=13)
-m.fin('pelv', [(.24, .26, .61), (.44, .32, .58), (.58, .46, .55)], [(.18, .62, .62), (.36, .68, .59), (.53, .64, .55)], .05, finish_fin(top='#1d3f6c', under='#9db9cc', pattern=spot), mirror=True)
-fin = finish_fin(top='#1d3f6c', pattern=spot)
-m.fin('dors', [(0, .42, .80), (0, .54, .97), (0, .69, 1.07)], [(0, .74, .76), (0, .74, .90), (0, .80, 1.05)], .055, fin)
-m.fin('dors2', [(0, .82, .78), (0, .93, .91), (0, 1.06, .99)], [(0, 1.10, .74), (0, 1.10, .85), (0, 1.15, .97)], .045, fin)
-fl = [m.bone('flukeU', (0, 1.38, .72), (0, 1.76, .84), m.tail[-1]), m.bone('flukeL', (0, 1.38, .67), (0, 1.55, .58), m.tail[-1])]
-m.fin('fluke', [(0, 1.44, .53), (0, 1.32, .60), (0, 1.22, .69), (0, 1.38, .80), (0, 1.62, .89), (0, 1.90, .95)], [(0, 1.52, .53), (0, 1.54, .61), (0, 1.60, .67), (0, 1.70, .73), (0, 1.84, .79), (0, 1.95, .89)],
-      .065, finish_fin(top='#1d3f6c', both_ends=True, pattern=spot), fl, both_ends=True, spread=.40)
-m.style['soft'] = [('flukeU', 4.2, 12), ('flukeL', 4.0, 6)]
-m.style['hold'] = {'head': (-19, 0, 0), 'neck': (-10, 0, 0)}
-
-pool(m, .95)
-m.bone('fx_bite', (0, -2.7, .8), (0, -2.7, 1.1), 'root')
-for q in (1, -1):
-    m.add(crescent(.66, .98, 20, 160, seg=30).scale(1, .8, q * .72).rot(14 * q, 0, 0).move(0, -2.7, .85), 'fx_bite')
-m.bone('fx_wave', (0, -2.4, .03), (0, -2.4, .3), 'root')
-m.add(hoop(.95, .20, .09, '#3f9ae8', waves=8, amp=.04, seg=60).move(0, -2.4, .03), 'fx_wave')
-m.bone('fx_splash', (0, -2.7, .7), (0, -2.7, 1.), 'root')
-m.add(drops(12, .7, (.02, .045), 5, shape=lambda r: (lambda a: A(math.cos(a) * r.uniform(.5, .95), r.uniform(-.4, .1), abs(math.sin(a)) * r.uniform(.3, .9)))(r.uniform(0, 6.28))).move(0, -2.7, .6), 'fx_splash')
+m.add(wound(), 'fx_bore')
+AT = -4.9                                           # where the point is at the hit
+for n in ('fx_hole', 'fx_hole2'):
+    m.bone(n, (0, AT, 1.05), (0, AT, 1.35), 'root')
+m.add(hoop(.62, .16, .08, '#3f9ae8', waves=6, amp=.05, seg=56).rot(90, 0, 0).move(0, AT, 1.05), 'fx_hole')
+m.add(hoop(.95, .10, .06, '#ff8a4a', rim='#ffe0b8', waves=9, amp=.04, seg=60).rot(90, 0, 0).move(0, AT + .1, 1.05), 'fx_hole2')
+m.bone('fx_splash', (0, AT, 1.05), (0, AT, 1.35), 'root')
+m.add(drops(18, 1., (.03, .075), 5, shape=lambda r: (lambda a, q: A(math.cos(a) * q, r.uniform(-.1, .6), math.sin(a) * q))(r.uniform(0, 6.28), r.uniform(.45, 1.25))).move(0, AT, 1.05), 'fx_splash')
 
 m.stance({})
 Z = (0, 0, 0)
-m.swim('idle', 90, cycles=1, loop=True, bob=.02, scull=7)
+plain_swim = m.swim
+
+
+def turning(name, L, tracks=None, spin=None, **kw):
+    """The drill turns in every clip. spin: [(frame, half turns)]; it has two threads, so whole halves bring it back to where it began."""
+    T = dict(tracks or {})
+    spin = spin or [(0, 0), (L, 2)]
+    T['drill'] = dict(rot=[(f, (0, 180. * float(pchip([q[0] for q in spin], [q[1] for q in spin], f)), 0)) for f in range(L + 1)])
+    plain_swim(name, L, T, step=1, **kw)
+
+
+m.swim = turning
+m.swim('idle', 90, cycles=1, loop=True, bob=.03, spin=[(0, 0), (90, 2)])
 H = 27
-m.swim('attack', 64, {          # it lies down flat, waits, and is suddenly there
-    'body': dict(loc=[(0, Z), (9, (0, .15, -.34)), (18, (0, .28, -.38)), (23, (0, -.7, .28)), (H, (0, -1.35, .16)), (H + 8, (0, -1.35, -.06)), (50, (0, -.5, .04)), (64, Z)],
-                 rot=[(0, Z), (9, (3, 0, 0)), (18, (4, 0, 0)), (23, (-38, 0, 0)), (H, (-5, 0, 0)), (H + 6, (9, 0, 0)), (50, (-2, 0, 0)), (64, Z)]),
-    'neck': dict(rot=[(0, Z), (18, (2, 0, 0)), (23, (-3, 0, 0)), (H, (4, 0, 0)), (44, Z), (64, Z)]),
-    'head': dict(rot=[(0, Z), (9, (22, 0, 0)), (18, (22, 0, 0)), (23, (-10, 0, 0)), (H, (10, 0, 0)), (32, (9, 0, 10)), (37, (9, 0, -9)), (46, Z), (64, Z)]),
-    'jaw': dict(rot=[(0, Z), (9, (-52, 0, 0)), (18, (-52, 0, 0)), (23, (16, 0, 0)), (H - 2, (16, 0, 0)), (H, (-46, 0, 0)), (40, (-44, 0, 0)), (64, Z)], loc=[(0, Z), (18, Z), (24, (0, -.05, 0)), (H + 3, (0, -.03, 0)), (40, Z), (64, Z)]),
-    **{b: dict(rot=[(0, Z), (9, (3, 0, 0)), (18, (-4, 0, 6 if i < 3 else -8)), (23, (6, 0, -4)), (H, (-7, 0, 0)), (40, (2, 0, 0)), (64, Z)]) for i, b in enumerate(m.tail)},
-    'pec1.L': dict(rot=[(0, Z), (9, (0, -9, 0)), (18, (0, -9, 0)), (23, (0, 34, 10)), (H, (0, 6, 14)), (40, (0, -6, 0)), (64, Z)]), 'pec1.R': dict(rot=[(0, Z), (9, (0, 9, 0)), (18, (0, 9, 0)), (23, (0, -34, -10)), (H, (0, -6, -14)), (40, (0, 6, 0)), (64, Z)]),
-    'fx_bite': dict(scale=[(0, 0), (H - 4, 0), (H, 1), (H + 5, 1.1), (H + 9, 0), (64, 0)]),
-    'fx_wave': dict(scale=[(0, 0), (H, 0), (H + 8, 1), (H + 16, 1.5), (H + 21, 0), (64, 0)], rot=[(0, Z), (64, (0, 0, 60))]),
-    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 4, 1), (H + 10, 1.4), (H + 14, 0), (64, 0)], loc=[(0, Z), (H, Z), (H + 14, (0, 0, -.35)), (64, (0, 0, -.35))]),
-}, cycles=2, gain=[(0, 1), (9, .15), (18, .15), (34, .6), (48, 1), (64, 1)], extra=(H,), hit=H)
-guard(m, 60, turn=16, roll=26, R=1.15, at=(0, -.55, .75), curl=8, rot=(-24, 0), lift=.14)        # it sets itself up on edge: a shield of skin
-rise(m, 62, z=1.8, back=.4)
+m.swim('attack', 72, {          # it draws back and spins up, shoots forward, goes in, bores, and pulls itself out
+    'body': dict(loc=[(0, Z), (10, (0, .55, .10)), (18, (0, .80, .14)), (H, (0, -1.45, .02)), (H + 6, (0, -1.72, -.02)), (H + 14, (0, -1.95, -.02)), (56, (0, -.5, .06)), (72, Z)],
+                 rot=[(0, Z), (10, (-4, 0, 0)), (18, (-5, 0, 0)), (H, (1, 0, 0)), (H + 14, (1, 0, 0)), (56, (-2, 0, 0)), (72, Z)]),
+    'chest': dict(rot=[(0, Z), (H, Z)] + [(H + i, (0, 1.6 * (-1) ** (i // 2), 1.4 * (-1) ** (i // 2))) for i in range(2, 14, 2)] + [(H + 16, Z), (72, Z)]),
+    **{b: dict(rot=[(0, Z), (12, (4, 0, 7)), (18, (3, 0, 9)), (H, (-3, 0, 0)), (H + 14, (-2, 0, 0)), (56, (2, 0, 0)), (72, Z)]) for b in m.tail},
+    'pec1.L': dict(rot=[(0, Z), (14, (0, -16, 6)), (H, (0, 14, 30)), (H + 14, (0, 12, 28)), (56, (0, -8, 0)), (72, Z)]), 'pec1.R': dict(rot=[(0, Z), (14, (0, 16, -6)), (H, (0, -14, -30)), (H + 14, (0, -12, -28)), (56, (0, 8, 0)), (72, Z)]),
+    'fx_bore': dict(scale=[(0, 0), (8, 0), (16, .85), (H, 1.05), (H + 13, 1.1), (H + 18, 0), (72, 0)], rot=[(f, (0, 32 * f, 0)) for f in range(73)]),
+    'fx_hole': dict(scale=[(0, 0), (H - 1, 0), (H + 4, 1), (H + 12, 1.5), (H + 17, 0), (72, 0)], rot=[(0, Z), (72, (0, 170, 0))]),
+    'fx_hole2': dict(scale=[(0, 0), (H + 3, 0), (H + 8, .8), (H + 15, 1.35), (H + 19, 0), (72, 0)], rot=[(0, Z), (72, (0, -170, 0))]),
+    'fx_splash': dict(scale=[(0, 0), (H - 1, 0), (H + 4, .8), (H + 13, 1.4), (H + 18, 0), (72, 0)], loc=[(0, Z), (H, Z), (H + 18, (0, .5, -.25)), (72, (0, .5, -.25))]),
+}, cycles=3, gain=[(0, 1), (12, .7), (H, .5), (H + 14, .5), (72, 1)], extra=(H,), hit=H, spin=[(0, 0), (8, .6), (18, 5), (H, 11), (H + 14, 20), (56, 23.6), (72, 24)], rear=[(0, 1), (12, .5), (20, 0), (H + 14, 0), (62, .95), (72, 1)])
+# it holds the turning drill before itself: whoever comes, comes into the spiral
+m.bone('fx_guard', (0, -2.6, 1.2), (0, -2.6, 1.5), 'root')
+m.add(shell(1.55).move(0, -.95, .75), 'fx_guard')
+hold_ = lambda v: dict(rot=[(0, Z), (12, v), (45, v), (60, Z)])
+m.swim('defend', 60, {
+    'body': dict(loc=[(0, Z), (12, (0, .55, .22)), (26, (0, .6, .22)), (30, (0, .95, .24)), (38, (0, .6, .22)), (45, (0, .5, .22)), (60, Z)], rot=[(0, Z), (12, (-24, 0, 0)), (45, (-24, 0, 0)), (60, Z)]),
+    **{b: hold_((-4, 0, 6)) for b in m.tail}, 'pec1.L': hold_((0, 20, 16)), 'pec1.R': hold_((0, -20, -16)),
+    'fx_bore': dict(scale=[(0, 0), (6, 0), (14, 1), (44, 1), (52, 0), (60, 0)], rot=[(f, (0, 26 * f, 0)) for f in range(61)]),
+    'fx_guard': dict(scale=[(0, 0), (6, 0), (13, 1), (26, 1), (29, 1.1), (35, 1), (45, 1), (51, 0), (60, 0)]),
+}, cycles=1, gain=[(0, 1), (12, .4), (45, .4), (60, 1)], guard=(12, 45), spin=[(0, 0), (12, 3), (45, 15), (60, 16)])
+plain_rise = m.swim
+m.swim = lambda name, L, T, **kw: plain_rise(name, L, T, spin=[(0, 0), (30, 9), (46, 12.6), (L, 14)], **kw)      # it comes up through the table like a drill
+rise(m, 64, z=3.4, back=.6, splash=1.1)
 
 if __name__ == '__main__':
-    m.done(clip='idle', frame=0, yaw=34, pitch=27, fill=.88)
+    m.done(clip='idle', frame=0, yaw=60, pitch=17, fill=.92)
