@@ -701,7 +701,7 @@ function meet(go) {
     t.append(el('small', '', p === ME ? 'You' : pal ? 'Friend' : 'Rival'), el('b', '', titleOf(n))); return [f, t];
   };
   for (const [c, p] of [['.you', ME], ['.foe', 1 - ME]]) { const e = $('meet').querySelector(c); dye(e, names[p]); e.replaceChildren(...side(p)); }
-  const g = game, from = performance.now(), here = () => g === game && !$('meet').hidden, need = coming().slice(0, 3), st = stock(fast ? [] : goods(), here); let laid = false, asked_ = 0, done = 0;
+  $('meet').style.setProperty('--p', 0); $('wait').hidden = true; $('meet').hidden = false; const g = game, from = performance.now(), here = () => g === game && !$('meet').hidden, need = coming().slice(0, 3), st = stock(fast ? [] : goods(), here); let laid = false, asked_ = 0, done = 0;
   const lay = () => { asked_ = performance.now(); Promise.resolve(lies[1]).then(() => { if (world.bare && st.done && !fast) { lies = ['', null]; ground(arena); } laid = fast || !world.bare; }); }; lay();
   const on = () => { if ($('meet').hidden) return; $('meet').hidden = true; if (g === game) go(); };
   const step = () => {
@@ -711,7 +711,7 @@ function meet(go) {
     if (t_ > 2200 && st.done && ((laid && stood >= need.length) || now - done > 15000)) on(); else setTimeout(step, 80); // all is here and yet one of them cannot be unpacked: it does not keep the duel from beginning
   };
   $('tip').textContent = ''; window.scenes?.then((all) => { if (all && here()) $('tip').textContent = all.tips[tipped++ % all.tips.length]; }); const tips = setInterval(() => { if (!here()) return clearInterval(tips); window.scenes?.then((all) => { if (all && here()) $('tip').textContent = all.tips[tipped++ % all.tips.length]; }); }, 6000);
-  $('meet').classList.toggle('same', names[0] === names[1]); sound.play('vs'); $('meet').style.setProperty('--p', 0); $('wait').hidden = true; $('meet').hidden = false; $('ready').onclick = () => { if (st.done && laid) on(); }; $('nowait').onclick = () => { $('meet').hidden = true; $('go').onclick(); }; step();
+  $('meet').classList.toggle('same', names[0] === names[1]); sound.play('vs'); $('ready').onclick = () => { if (st.done && laid) on(); }; $('nowait').onclick = () => { $('meet').hidden = true; $('go').onclick(); }; step();
 }
 // How to play: small pictures made of real cards, a sentence each.
 function tiles() {

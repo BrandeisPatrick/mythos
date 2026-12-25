@@ -42,7 +42,7 @@ export function stock(list, live = () => true) {
       return say(x, 1);
     } catch { o.tries++; got.set(x.url, 0); await new Promise((ok) => { const t = setTimeout(ok, Math.min(6000, 700 * 1.6 ** i)); addEventListener('online', () => { clearTimeout(t); ok(); }, { once: true }); }); }
   };
-  const l = [...all]; o.all = Promise.all([0, 1, 2, 3].map(async () => { while (l.length && live()) await one(l.shift()); })).then(() => { if (live()) { o.part = 1; o.done = true; } }); return o;
+  const l = [...all]; o.all = Promise.all([0, 1, 2, 3].map(async () => { while (l.length && live()) await one(l.shift()); })).then(() => { if (all.every((x) => got.get(x.url) === 1)) { o.part = 1; o.done = true; } }); return o;
 }
 // What belongs to a version that is no longer in the list goes. cards: the list of monsters.
 export async function tidy(cards, base) { const good = new Set(cards.filter((c) => c.mark).map((c) => new URL(`${base}${c.slug}/${c.web}?${c.mark}`, document.baseURI).href)); if (!good.size) return; const box = await store(); for (const k of (await box?.keys().catch(() => [])) ?? []) if (!good.has(k.url)) box.delete(k); }
