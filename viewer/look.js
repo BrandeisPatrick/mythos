@@ -13,6 +13,7 @@ export const DECK = { // the archetype's one main colour (as in blender/BRIEFS.m
   Pixel: ['#35d0f2', '#1b0f14', 'Last Level'], Racer: ['#c6e61e', '#1b0f14', 'Midnight Circuit'], Topology: ['#b7a4f7', '#1b0f14', 'The Endless Loop'], Trooper: ['#616829', '#fff', 'Landing Zone Nine'], // from here on: blender/decks/_WORLD.md
   Starship: ['#dfe6ee', '#1b0f14', 'Nebula Roads'], Bird: ['#a9dcf7', '#1b0f14', 'The Cloud Eyrie'], Puppy: ['#f3d3a0', '#1b0f14', 'Backyard Kingdom'], Egypt: ['#2a3cae', '#fff', 'House of Two Suns'], Norse: ['#5d7485', '#fff', 'The Last Hall'], Puppet: ['#7d1f45', '#fff', 'The Midnight Theatre'],
   Hero: ['#d81b75', '#fff', 'The Neon Rooftops'], Kitchen: ['#ff6a4d', '#1b0f14', 'The Corner Kitchen'],
+  Band: ['#e6207e', '#fff', 'Main Stage'], Western: ['#e6cfa0', '#1b0f14', 'Last Mile'], // without monsters; the rules and their tests still know them
 };
 const SHARED = { Pixel: 'arcade' }; // a deck whose place, crest and card pictures are those of another one
 export const fileOf = (deck) => SHARED[deck] ?? deck.toLowerCase(); // the deck's name in the names of files
