@@ -1,0 +1,58 @@
+{
+  "slug": "crostaceus",
+  "name": "Crostaceus, the Orchard Shell",
+  "deck": "Candy",
+  "role": "medium",
+  "attribute": "WATER",
+  "type": "Beast",
+  "level": 5,
+  "atk": 1700,
+  "defense": 2600,
+  "accent": "#ff9fc8",
+  "range": "melee",
+  "reach": 3.5,
+  "lore": "Every summer the orchard shed its best fruit onto a flat stone by the well. This year the stone stood up, thanked nobody, and took the well.",
+  "model": "crostaceus.glb",
+  "art": "crostaceus_art.png",
+  "tris": 43952,
+  "bones": 30,
+  "size": [
+    3.31,
+    3.17,
+    1.97
+  ],
+  "min": [
+    -1.65,
+    -1.94,
+    -0.01
+  ],
+  "max": [
+    1.65,
+    1.24,
+    1.96
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 2.667,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.0,
+      "loop": false,
+      "hit": 0.7
+    },
+    "defend": {
+      "seconds": 1.867,
+      "loop": false,
+      "guard": [
+        0.267,
+        1.4
+      ]
+    },
+    "summon": {
+      "seconds": 2.133,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
