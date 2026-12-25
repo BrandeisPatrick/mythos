@@ -42,8 +42,8 @@ def sign_shadow():
 def hush():
     """Bell of Silence: the great bell has spoken. Where its ring has passed, the armour is grey, its fire is stone, and the blade stands still in the air above the small one."""
     place('shadow', sky=.22, dark=.4); GRADE.update(vignette=.42, bloom=.32)
-    o = hold(cast('onibara', 'attack', 1.135, at=(1.42, .85, 0), face=-52, size=.96, glow=.9)); set_blade(o, 'blade', (.92, -.42, 2.62), (-.87, -.02, -.36), (-.3, 0, -1), 1.02)
-    a, tip = blade(o, 'blade'); c = V3((-.55, .7, 2.30)); r = 1.98
+    o = hold(cast('onibara', 'attack', 1.135, at=(1.42, .85, 0), face=-52, size=.96, glow=.9)); set_blade(o, 'edge', (.92, -.42, 2.62), (-.87, -.02, -.36), (-.3, 0, -1), 1.02)
+    a, tip = blade(o, 'edge'); c = V3((-.55, .7, 2.30)); r = 1.98
     turned(mats_of(o), '#8a929c', c, None, r, soft=.06, rough=.05, light=1.25, edge='#d8f4ff', power=6, line=.05)
     w = cast('hushby', 'attack', .4, at=(-.75, -.35, 0), face=18, size=.98, glow=1.2)
     bell, k = V3((-.75, 3.0, 3.35)), 1.62

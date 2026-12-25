@@ -13,7 +13,7 @@
   "type": "Machine",
   "model": "volanta.glb",
   "art": "volanta_art.png",
-  "tris": 12854,
+  "tris": 13046,
   "bones": 9,
   "size": [
     2.31,
