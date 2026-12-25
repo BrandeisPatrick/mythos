@@ -18,7 +18,7 @@ a sheet of paper), a face that is a mask or painted like one, and nothing else i
 | Slug | Size | What it is | Job | Replaces |
 | --- | --- | --- | --- | --- |
 | chochinra | small, 3 | paper lantern with a torn mouth | ranged, wall | itself, new body |
-| kasaguro | small, 4 | umbrella ronin: cone hat, two lights, one long blade, a war umbrella as shield | melee, quick | itself, new body |
+| kasaguro | small, 4 | sits still in straw and a wide hat; behind him the open umbrella, a red sun whose twelve ribs are swords, and a saw when it strikes | melee, quick | itself, new body |
 | sarakappa | small, 4 | the river itself: one great wave curled like a hood, claws of foam, the dish on its crest, a forked spear beside it | melee, tough | tanukage |
 | shizuren | medium, 5 | masked lady in a long painted robe, one blade | melee | itself, new body |
 | kurohane | medium, 5 | crow monk with cloak wings and ringed staff | melee, leaps | hayabane |

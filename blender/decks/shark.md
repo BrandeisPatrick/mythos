@@ -18,7 +18,7 @@ Old gold `#e8b04a` belongs to the sunken fleet (saw, anchor, healed scars). Dark
 **Sign of the family.** A ring of tide, open in front, with a wave that curls towards a coral drop: painted on the back before the great fin, where the player's camera looks.
 Every member also has five gill slits lined with coral; those of the whale shark burn, and so does the drop in its sign.
 
-**Eyes.** A dark ball with a coral iris and an upright slit, a heavy lid that falls towards the snout, one small light. Only the two patient ones (whale shark, wobbegong) have round pupils.
+**Eyes.** A dark ball with a coral iris and an upright slit, a heavy lid that falls towards the snout, one small light. Only the patient one (whale shark) has round pupils.
 
 **Small, medium, boss.** Small: one trick, slender or flat. Medium: full muscle, big fins, one organ of the species as the weapon. Boss: twice the bulk, a pattern over the whole body, light, larger water.
 
@@ -27,10 +27,10 @@ Every member also has five gill slits lined with coral; those of the whale shark
 | Slug | On its back, and its invention |
 | --- | --- |
 | `serrath` | kelp in three broad saddles, turquoise; its saw is the brass blade of a cutter |
-| `shagrune` | the reef itself: a net of night blues, dark saddles, patches of settled coral, a fringe of thin weed with six small coral lights; a trap that is one enormous mouth |
+| `shagrune` | no pattern, only scratches; the snout is a drill, one ivory tooth wound in two threads to a point, embers in the groove. It always turns; in the strike it races |
 | `gobrilith` | the deep sea with a few lights of its own; its snout is the lantern |
 | `malleor` | sunlight on sand; its head is a ship's anchor with gilded flukes, shank and stock, the sign is the ring |
-| `threscia` | nothing: a plain deep blue thresher, silver at the flank; her boast is the tail, as long as the body: a tall flat scythe that stands over the back and thins in one clean arc |
+| `threscia` | nothing: the whole shark is one sickle from the snout to the point of the tail, its outer edge ground to a thread of cold light, two arcs of water beside it |
 | `carcharion` | breaking surf that runs up the flank; three harpoon scars healed with gold |
 | `rhincora` | the night sky, with constellations over the true pattern of bars and spots |
 | `megalorn` | nothing but scars; its blue has gone almost black. The teeth run inwards in one spiral, and in the throat turns a slow whirlpool, the only light it carries |
@@ -38,10 +38,10 @@ Every member also has five gill slits lined with coral; those of the whale shark
 | Slug | Species, telling features | Level, ATK / DEF | Job in play | Meant to replace |
 | --- | --- | --- | --- | --- |
 | `serrath` | Sawshark: flat saw with long and short teeth by turns, two feelers, two equal fins, saddles | 4, 1800 / 1200 | quick cutter, two slashes | razorfin |
-| `shagrune` | Tasselled wobbegong: flat carpet, fringe of skin around the chin, net pattern | 3, 900 / 2100 | wall that lies in wait | pagurix |
+| `shagrune` | Cookiecutter shark: slim dark cigar, burning gills, bites round holes | 3, 900 / 2100 | holds the turning drill before itself; bores through what it strikes | pagurix |
 | `gobrilith` | Goblin shark: shovel snout, jaws that shoot forward, rosy skin showing through | 4, 1600 / 1500 | reaches further than it looks | corallance |
 | `malleor` | Scalloped hammerhead: notched hammer, eyes at its ends, tall sickle fin | 5, 2200 / 1800 | breaks defences with a blow from above | nerivane |
-| `threscia` | Thresher: tail as long as the body, large eyes, short snout | 6, 2300 / 2000 | whip from afar | maridelle |
+| `threscia` | Thresher: tail longer than the body, small head, large eyes | 6, 2300 / 2000 | turns once round its own circle, the cut flies on without it | maridelle |
 | `carcharion` | Great white: torpedo, ragged water line, black tips under the breast fins, jaws that slide | 6, 2400 / 1800 | plain strength | harborclaw |
 | `rhincora` | Whale shark: broad flat head, mouth in front, ridges, chequerboard of stars | 7, 2500 / 2400 | guardian, breathes a stream of water | maelstra |
 | `megalorn` | Megalodon: broad blunt head, two rows of teeth, long strong body as in the 2025 reconstruction | 8, 3000 / 2300 | the end of the game | thalgrim, tidewrath |
@@ -50,5 +50,6 @@ Every member also has five gill slits lined with coral; those of the whale shark
 - *May stay later as true fish, if they lose their gear and are repainted with `shark.py`:* lanternmaw (anglerfish, without lantern, hoses and plates) and corallance (seahorse, without shell and lance).
 - *Replace:* razorfin, pagurix, harborclaw, thalgrim, abyssel, maelstra. *Replace, or move to a deck of people:* cyanelle, nerivane, maridelle, tidewrath.
 
-**The owner's taste** (`_JUDGE.md`): whole real animals, one long clean curve, nothing stuck on. Tried and dropped: a wreck as wings, a sail of water as tail, armour on the skull, a wave round the body, a plain big shark with wide jaws, flower-like coral stickers on bright blue.
-`shark.py`: every default is the look the owner called cool; `teeth(sizes=)`, `style['bank']`, `style['face']` and `fin(even=)` are options that only `megalorn` and `threscia` use.
+**The owner's taste** (`_JUDGE.md`): whole real animals, one long clean curve, nothing stuck on. Tried and dropped: a wreck as wings, a sail of water as tail, armour on the skull, a wave round the body, a plain big shark with wide jaws, flower-like coral stickers on bright blue, a round gaping mouth on a flat body, a plain thresher with a long tail.
+**Picked by the owner from two drafts each** (`shark_drafts.py`): the drill shark and the sickle shark.
+`shark.py`: every default is the look the owner called cool; `teeth(sizes=)`, `style['bank']`, `style['face']` and `fin(even=)` are options; the first look is always the default.

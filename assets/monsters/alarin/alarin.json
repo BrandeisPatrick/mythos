@@ -1,7 +1,7 @@
 {
   "slug": "alarin",
   "name": "Alarin, Wing Form",
-  "lore": "The tower was burning and the stairs were gone. Those who jumped remember only a shadow with four edges, and that the ground came slowly.",
+  "lore": "When the dust settled, seventeen swords stood round him, and none of them had been drawn.",
   "range": "melee",
   "attribute": "LIGHT",
   "type": "Hero",
@@ -11,25 +11,25 @@
   "level": 6,
   "atk": 2400,
   "defense": 1900,
-  "reach": 3.2,
+  "reach": 4.6,
   "model": "alarin.glb",
   "art": "alarin_art.png",
-  "tris": 42987,
+  "tris": 39423,
   "bones": 66,
   "size": [
-    1.2,
-    1.13,
-    2.41
+    2.1,
+    1.61,
+    3.71
   ],
   "min": [
-    -0.58,
-    -0.57,
-    -0.0
+    -1.05,
+    -1.02,
+    -0.05
   ],
   "max": [
-    0.63,
-    0.56,
-    2.41
+    1.05,
+    0.59,
+    3.66
   ],
   "clips": {
     "idle": {
@@ -37,24 +37,24 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.667,
+      "seconds": 2.8,
       "loop": false,
-      "hit": 1.2
+      "hit": 1.133
     },
     "defend": {
-      "seconds": 2.0,
+      "seconds": 2.067,
       "loop": false,
       "guard": [
         0.433,
-        1.533
+        1.6
       ]
     },
     "summon": {
-      "seconds": 2.667,
+      "seconds": 3.133,
       "loop": false
     },
     "defeat": {
-      "seconds": 2.067,
+      "seconds": 2.2,
       "loop": false
     }
   },
