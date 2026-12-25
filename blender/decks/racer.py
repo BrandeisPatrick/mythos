@@ -409,14 +409,15 @@ SPOTS = {'FL': (1, 0), 'FR': (-1, 0), 'RL': (1, 1), 'RR': (-1, 1)}
 
 
 class Car(Monster):
-    def __init__(s, slug, name, yf, yr, track, R, wide, pitch=8, rise=0., head=None, number='7', lore='', hip=None, knee=(.16, .16), paw=(0, 0, 0), fly=False, info_h=None, **info):
+    def __init__(s, slug, name, yf, yr, track, R, wide, pitch=8, rise=0., head=None, number='7', lore='', hip=None, knee=(.16, .16), paw=(0, 0, 0), fly=False, hoof=False, info_h=None, skew=(0, 0, 0), **info):
         """yf, yr: axles; track, R, wide: (front, rear) half track, wheel radius, tyre width; pitch, rise: the posture on the hind wheels.
         paw: how far the front wheels are lifted in the posture (out, along, up), like fists.
         hip: ((x, y, z), (x, y, z)) where front and rear legs leave the body, in the flat frame."""
         info.setdefault('deck', 'Racer'); info.setdefault('type', 'Machine'); info.setdefault('accent', LIME); info.setdefault('range', 'melee')
         """fly=True: lift rings instead of wheels. track, yf, yr, R then say where the rings sit, height[k] how high; they belong to the body and lean with it."""
         super().__init__(slug, name, lore=lore, **info)
-        s.fly, height = fly, info_h or R
+        s.fly, s.hoof, height = fly, hoof, info_h or R
+        s.tilt = [(0, 0, 0), (0, 0, 0)]
         s.yf, s.yr, s.track, s.R, s.wide, s.pitch, s.rise, s.number = yf, yr, track, R, wide, pitch, rise, number
         s.Rot = euler(-pitch)
         s.piv = A(0, yr, R[1])
@@ -429,6 +430,8 @@ class Car(Monster):
         s.hub, s.legs = {}, {}
         for n, (q, k) in SPOTS.items():
             h = A(q * track[k], (yf, yr)[k], height[k]) + (A(q * paw[0], paw[1], paw[2]) if k == 0 else 0)
+            if n == 'FR':
+                h = h + A(*skew)
             if fly:
                 h = P(*h)
             hp = A(*(hip[k] if hip else (track[k] - wide[k] / 2 - .16, (yf + .42, yr - .42)[k], R[k] + .16)))
@@ -614,7 +617,7 @@ class Car(Monster):
             q = A(*[np.interp(k * d[-1], d, p[:, j]) for j in range(3)]) + A(0, .045, 0)
             hh = h * (1 if big is None else big(abs(k * 2 - 1)))
             e = A(0, lean * hh, -hh if down else hh)
-            g = tube([q - e * .12, q + e * .2, q + e * .65, q + e], [(w * .5, w * .42), (w * .46, w * .38), (w * .24, w * .20), (.004, .004)], 8, 3)
+            g = tube([q - e * .12, q + e * .2, q + e * .65, q + e], [(w * .5, w * .42), (w * .46, w * .38), (w * .24, w * .20), (.004, .004)], 7, 2)
             out = g if out is None else out + g
 
         def ivory(t):
@@ -632,25 +635,40 @@ class Car(Monster):
                 s.add(g, f'wheel{n}')
             if not legs:
                 continue
-            a, b, c = s.legs[n]
-            r = leg
+            s.leg(n, leg)
 
-            def steel(t):
-                t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#2a2d34'), (.6, '#8e97a2'), (1, '#eef1f2')])).shade(.5, t.hollow, '#2a1a38')
+    def leg(s, n, leg=.075):
+        """One leg: a steel upper arm, a damper with a red spring."""
+        a, b, c = s.legs[n]
+        r = leg
 
-            def strut(t):                                                       # lower leg: a damper with a red spring
-                L = np.linalg.norm(c - b)
-                k = t.stripes(t.z + t.around() * .12, .07, .52) * (t.z > L * .16) * (t.z < L * .72)
-                t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#17181c'), (1, '#4a4f5a')]))
-                t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, RED0), (.6, RED), (1, RED1)]), k).raise_(.012, k)
-            s.add(tube([a, (a + b) / 2, b], [(r * .9, r * 1.35), (r * .8, r * 1.1), (r * .75, r * .95)], 14, 3).use('metal').surface('smooth').brush(steel), f'up{n}')
-            s.add(tube([b, (b + c) / 2, c], [r * .95, r * 1.0, r * .85], 14, 4).use('skin').surface('smooth').brush(strut), f'lo{n}')
-            s.add(ball((r * .8, r * 1.35, r * 1.35), 14, 8).move(*b).use('metal').surface('smooth').brush(steel), f'lo{n}')
-            s.add(lathe([(0, -.06), (r * 1.3, -.05), (r * 1.3, .05), (0, .06)], 16).rot(y=90).move(*c).use('metal').surface('smooth').brush(steel), f'hub{n}')
+        def steel(t):
+            t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#2a2d34'), (.6, '#8e97a2'), (1, '#eef1f2')])).shade(.5, t.hollow, '#2a1a38')
+
+        def strut(t):                                                       # lower leg: a damper with a red spring
+            L = np.linalg.norm(c - b)
+            k = t.stripes(t.z + t.around() * .12, .07, .52) * (t.z > L * .16) * (t.z < L * .72)
+            t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#17181c'), (1, '#4a4f5a')]))
+            t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, RED0), (.6, RED), (1, RED1)]), k).raise_(.012, k)
+        s.add(tube([a, (a + b) / 2, b], [(r * .9, r * 1.35), (r * .8, r * 1.1), (r * .75, r * .95)], 14, 3).use('metal').surface('smooth').brush(steel), f'up{n}')
+        s.add(tube([b, (b + c) / 2, c], [r * .95, r * 1.0, r * .85], 14, 4).use('skin').surface('smooth').brush(strut), f'lo{n}')
+        s.add(ball((r * .8, r * 1.35, r * 1.35), 14, 8).move(*b).use('metal').surface('smooth').brush(steel), f'lo{n}')
+        s.add(lathe([(0, -.06), (r * 1.3, -.05), (r * 1.3, .05), (0, .06)], 16).rot(y=90).move(*c).use('metal').surface('smooth').brush(steel), f'hub{n}')
+
+    def finish(s, **kw):
+        if '--count' in sys.argv:
+            import collections
+            n = collections.Counter()
+            for g in s.parts:
+                n[('fx ' if g.fx else '') + g.w[1][0] + ' ' + g.mat[:6]] += sum(len(f) - 2 for f in g.f)
+            print('COUNT', n.most_common(14))
+        super().finish(**kw)
 
     # ---- parts every car has
     def arch(s, y, base, gap=(.10, .09)):
         """The lower edge of a body: lifted to a round arch over each wheel."""
+        if s.fly or s.hoof:                                                    # no wheels, no arches: one poured form
+            return base
         for y0, R, g in zip((s.yf, s.yr), s.R, gap):
             d, r = abs(y - y0), R + g
             if d < r:
@@ -689,23 +707,31 @@ class Car(Monster):
         L = s.patch(body, outline, frm, lift, dome)
         o = np.asarray(outline, float); lo, hi = o.min(0), o.max(0)
 
-        def fn(t):
+        def fn(t):                                                              # a second pair of eyes: red, with a dark slit
             u, v = (np.abs(t.x) - lo[0]) / (hi[0] - lo[0]), (t.z - lo[1]) / (hi[1] - lo[1])
-            t.paint(t.ramp(1 - np.abs(v - .5) * 2, [(0, '#6a0a08'), (1, '#ff5a36')])).paint('#1a0406', t.band((u * bars) % 1, 0, .10) + t.band((u * bars) % 1, 1, .10))
+            d = np.hypot((u - .45) * 1.1, (v - .5) * .8)
+            t.paint(t.ramp(d, [(0, '#ffd0a0'), (.22, '#ff5a36'), (.6, '#8a0c0a')])).paint('#1a0406', t.soft(.11 * (hi[0] - lo[0]) - np.abs(np.abs(t.x) - lo[0] - .45 * (hi[0] - lo[0]))))
         return s.put(L, bone, paint=fn, mirror=mirror, mat='glow:' + col)
 
-    def rings(s, arm=.10, blades=7, root=None, H=(.20, .24)):
-        """Four lift rings in place of wheels, each on one smooth wing blade."""
+    def rings(s, arm=.10, blades=7, H=(.20, .24), which=(0, 1), tilt=((0, 0, 0), (0, 0, 0)), arms=True):
+        """Lift rings in place of wheels, each on one smooth wing blade. which: 0 front, 1 rear pair; tilt: how a pair is turned (left side, the right one mirrors it)."""
+        s.tilt = list(tilt)
         for n, (q, k) in SPOTS.items():
+            if k not in which:
+                continue
+            turn = euler(tilt[k][0], q * tilt[k][1], q * tilt[k][2])
             g, shell, d, fan = lift_ring(s.R[k], H[k], blades)
-            c = (s.hub[n] - s.piv - A(0, 0, s.rise)) @ s.Rot + s.piv
+            c = (s.hub[n] - s.piv - A(0, 0, s.rise)) @ s.Rot + s.piv if s.fly else s.hub[n]
             for part, fn, b in ((g, shell, f'hub{n}'), (d, fan, f'wheel{n}')):
                 part.p0 = part.v.copy()
-                part.v = s.at(part.v + c)
+                part.v = part.v @ turn.T + c
+                part.v = s.at(part.v) if s.fly else part.v
                 part.use('bone' if part is g else 'glow:' + CYAN)
                 if part is g:
                     part.surface('smooth').tile('leather', plain=True)
                 s.add(part.brush(fn), b)
+            if not arms:
+                continue
             a, e = s.legs[n][0], s.legs[n][2]
 
             def blade(t):
@@ -750,6 +776,9 @@ class Car(Monster):
             T[q] = pchip(x, [fr[i] for i in x])
         frames = sorted(set(range(0, L + 1, step)) | {L} | set(keys))
         val = {f: {q: float(T[q](f)) for q in T} for f in frames}
+        if s.fly:
+            for e in val.values():
+                e['ff'] = e['rf'] = 1
         # rolling
         roll = {n: [0.] for n in SPOTS}
         for a, b in zip(frames[:-1], frames[1:]):
@@ -762,8 +791,8 @@ class Car(Monster):
                 roll[n].append(roll[n][-1] + math.degrees((ground(b) - ground(a)) @ h / s.R[k]))
         K = {f: {} for f in frames}
         for n, (q, k) in SPOTS.items():
-            if s.fly:                                                           # the turbine turns all the time, faster with spinF, spinR
-                ax = Vector(s.Rot @ A(0, 0, 1)); n0 = max(1, round(L / 15)); top = round(val[L]['spinF' if k == 0 else 'spinR'])
+            if s.fly or s.hoof:                                                           # the turbine turns all the time, faster with spinF, spinR
+                ax = Vector((s.Rot if s.fly else np.eye(3)) @ euler(s.tilt[k][0], q * s.tilt[k][1], q * s.tilt[k][2]) @ A(0, 0, 1)); n0 = max(1, round(L / 15)); top = round(val[L]['spinF' if k == 0 else 'spinR'])
                 for f in frames:
                     a = 2 * math.pi * (n0 * f / L + val[f]['spinF' if k == 0 else 'spinR'] + (0 - (val[L]['spinF' if k == 0 else 'spinR'] - top)) * f / L)
                     K[f][f'wheel{n}'] = dict(rot=tuple(math.degrees(v) for v in Quaternion(ax, q * a).to_euler('XYZ')))
@@ -774,6 +803,14 @@ class Car(Monster):
             for i, f in enumerate(frames):
                 w = smoothstep(f, 0, L)
                 K[f][f'wheel{n}'] = dict(rot=(tot[i] + miss * float(w), 0, 0))
+        hull, low = {}, {}
+        if s.fly:                                                              # where the body is lowest, frame by frame
+            for g in s.parts:
+                b = g.w[1][0]
+                b = {'hub': 'hips' if b[3:4] == 'R' else 'chest'}.get(b[:3], b)
+                if not g.fx and b in ('hips', 'chest', 'head', 'jaw'):
+                    hull.setdefault(b, []).append(g.v[::3])
+            hull = {b: np.vstack(v) for b, v in hull.items()}
         for f in frames:
             e = val[f]
             tr = math.sin(f * 2 * math.pi / 6) * shake if shake else 0
@@ -800,6 +837,11 @@ class Car(Monster):
                 G[b] = (R_, Op + Rp @ (h + np.asarray(loc)) - R_ @ h)
             go('hips', K[f]['hips']['rot'], loc)
             go('chest', K[f]['chest']['rot'])
+            go('head', K[f]['head']['rot'])
+            if 'jaw' in K[f]:
+                go('jaw', K[f]['jaw']['rot'])
+            if s.fly:
+                low[f] = min(((R_ @ v.T)[2] + O_[2]).min() for b, v in hull.items() for R_, O_ in (G[b],))
             for n, (q, k) in SPOTS.items():
                 a, kn, end = s.legs[n]
                 par = 'chest' if k == 0 else 'hips'
@@ -828,6 +870,13 @@ class Car(Monster):
                 K[f][f'up{n}'] = dict(rot=deg(Rp.T @ r1))
                 K[f][f'lo{n}'] = dict(rot=deg(r1.T @ r2))
                 K[f][f'hub{n}'] = dict(rot=deg(r2.T @ r3))
+        if s.fly:                                                              # a flyer never dips into the ground: it is lifted over it in good time
+            need = np.array([max(0., .06 - low[f]) for f in frames])
+            fr = np.array(frames, float)
+            up = np.array([max(n * math.exp(-((f - g) / 5) ** 2) for n, g in zip(need, fr)) for f in fr])
+            for f, u in zip(frames, up):
+                x, y, z = K[f]['root']['loc']
+                K[f]['root']['loc'] = (x, y, z + float(u) * min(1, f / 3 if name != 'summon' else 1, (L - f) / 3))
         for f, pose in (extra or {}).items():
             K.setdefault(f, {}).update(pose)
         s.clip(name, L, K, **kw)

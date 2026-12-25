@@ -1,13 +1,13 @@
-"""Gravelope, Leaper of the Loose Stones: a rally car. Short, tall and light on long legs, two ringed horns swept back from the roof, four round lamps on
-the bonnet, mud on the flanks. It crouches, leaps in a high bow and lands with all four wheels.
+"""Gravelope, Leaper of the Loose Stones: a rally flyer. Short, tall and light on four long legs that end in hooves of light, two ringed horns swept back from the
+roof, four round lamps on the bonnet, dust on the flanks. It crouches, leaps in a high bow and lands with all four hooves.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('gravelope', 'Gravelope, Leaper of the Loose Stones', yf=-.98, yr=.98, track=(.72, .72), R=(.40, .40), wide=(.25, .25), pitch=6, rise=.17, number='14',
-        head=-.75, hip=((.44, -.50, .55), (.44, .50, .55)), knee=(.17, .17), attribute='EARTH', level=4, atk=1700, defense=1400, reach=3.4,
+c = Car('gravelope', 'Gravelope, Leaper of the Loose Stones', yf=-.98, yr=.98, track=(.92, .92), R=(.27, .27), wide=(.20, .20), pitch=15, rise=.62, hoof=True, number='14',
+        head=-.75, hip=((.50, -.62, .50), (.52, .70, .50)), knee=(.22, .30), attribute='EARTH', level=4, atk=1700, defense=1400, reach=3.4,
         lore='Between two bends it touches the ground only to be polite. The herd it runs with is a cloud of dust that has not settled for years.')
 ww = cv((-1.62, .62), (-1.35, .74), (-.98, .84), (-.5, .77), (.4, .77), (.98, .86), (1.35, .80), (1.52, .74))
 zs = cv((-1.62, .80), (-1.3, .88), (-.98, .93), (-.45, .92), (.4, .94), (.98, 1.00), (1.52, .96))
@@ -57,7 +57,7 @@ def livery(t):
     k = side.poly([(-.62, .86), (-.30, .86), (.10, .36), (-.22, .36)]) + side.poly([(-.22, .86), (-.12, .86), (.28, .36), (.18, .36)])
     black(t, k)
     roundel(t, side, (.32, .66), .185, c.number)
-    n = hood.text(c.number, (0, .02), .26, .17, .2, .1)
+    n = view(t, 'deck', -.98).text(c.number, (0, -.12), .24, .15, .2, .1)
     t.paint(WHITE, n).raise_(.003, n)
     for q in (1, -1):
         panel(t, hood.ink([[(q * .52, -.45), (q * .55, .38), (0, .44)]], .013))
@@ -65,7 +65,8 @@ def livery(t):
     panel(t, side.ink([[(-.52, .92), (-.54, .40)], [(.58, .92), (.50, .62), (.44, .40)]], .013))
     chequers(t, deck, .0, .07, 2, t.soft(.72 - a) * smoothstep(t.n[:, 2], .4, .7))
     black(t, view(t, 'back').text('ZUNDRA', (0, .74), .12, .10))
-    mud(t)
+    dust = np.clip((.62 - t.z) / .25 + t.noise(.2, 3, 2) * .5, 0, 1) * smoothstep(np.abs(t.n[:, 0]), .2, .5)
+    t.paint('#9a7a4a', dust * .55)
     c.socket(t)
 
 
@@ -95,7 +96,7 @@ def chin(t):
     lacquer(t, .2, .5)
     b = t.soft(.345 - t.z); black(t, b); white(t, t.band(t.z, .357, .018) * (t.n[:, 1] < .3))
     t.paint('#1a0508', t.soft(t.n[:, 2] - .5, .05) * t.soft(.55 - np.abs(t.x)) * t.soft(t.y + 1.58) + smoothstep(t.n[:, 1], -.05, .2) * (t.z > .37))
-    black(t, view(t, 'face').text('REDLINE', (0, .408), .055, .055))
+    black(t, view(t, 'face').text(TEAM, (0, .408), .055, .055))
 
 
 c.put(J, 'jaw', paint=chin)
@@ -135,7 +136,7 @@ c.put(g, 'chest', paint=horn, mirror=True, mat='bone')
 def wing(t):
     lacquer(t, .9, 1.7)
     V = view(t, 'deck', 1.56)
-    black(t, V.text('REDLINE', (0, .0), .15, .125)); black(t, t.soft(t.y - 1.70))
+    black(t, V.text(TEAM, (0, .0), .15, .125)); black(t, t.soft(t.y - 1.70))
     s = smoothstep(np.abs(t.n[:, 0]), .6, .8); white(t, s)
 
 
@@ -143,13 +144,10 @@ w = block((1.50, .36, .045), bevel=.018).rot(x=10).move(0, 1.56, 1.62)
 for q in (1, -1):
     w = w + block((.035, .46, .30), bevel=.014).move(q * .76, 1.54, 1.60) + block((.04, .16, .46), bevel=.015, shear=(0, .10)).move(q * .40, 1.40, 1.38)
 c.put(w.use('bone'), 'hips', paint=wing)
-flap = extrude([(-.13, .36), (.13, .36), (.13, .10), (-.13, .08)], .022, .006)
-for k, y in ((0, c.yf + .50), (1, c.yr + .50)):
-    for q in (1, -1):
-        g = flap.copy().move(q * .70, y, .06)
-        c.put(g.use('skin'), 'hips' if k else 'chest', paint=lambda t: (t.paint(LIME).shade(.35, t.hollow), white(t, t.band(t.z, .19, .03)), mud(t, .32, 5)))
-c.pipe([(.34, .9, .36), (.36, 1.3, .36), (.36, 1.60, .40)], [.05, .055, .065], mirror=False)
-c.wheels('GUMMOR', ('block', 'block'), leg=.062, seg=40)
+c.rings(H=(.17, .17), blades=5, arms=False)
+for n in SPOTS:
+    c.leg(n, .085)
+JET = [c.plasma('a', (.34, 1.46, .56), (0, 1, 0), .6, .10), c.plasma('b', (-.34, 1.46, .56), (0, 1, 0), .6, .10)]
 c.effects(-3.6, R=.32, arc=1.5)
 
 c.stance({})
