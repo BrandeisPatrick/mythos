@@ -14,22 +14,22 @@
   "lore": "He grew a hand every night and listened to the wind every day. When the storm had broken all the old trees of the valley he was still bowing, and then he stood up.",
   "model": "bambusar.glb",
   "art": "bambusar_art.png",
-  "tris": 36752,
-  "bones": 46,
+  "tris": 45036,
+  "bones": 48,
   "size": [
-    3.14,
-    3.23,
-    3.15
+    2.97,
+    3.5,
+    3.35
   ],
   "min": [
-    -1.39,
-    -1.31,
+    -1.29,
+    -1.56,
     -0.0
   ],
   "max": [
-    1.75,
+    1.68,
     1.93,
-    3.15
+    3.35
   ],
   "clips": {
     "idle": {

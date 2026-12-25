@@ -1,176 +1,54 @@
-"""Kartouche, Imp of the Apex: a hover kart. The number plate is its forehead, the front fairing its jaw; it rides on two lift rings and holds two turbines
-up like a boxer, one higher than the other, with a bucket seat on its back and the motor on its right hip.
+"""Kartouche, Imp of the Apex: two engines and hardly anything between them. The pod is as narrow as the pilot's shoulders, the turbines on both sides are each bigger than the
+whole pod; small, mean and always on the inside of the bend.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'decks'))
 from racer import *
 
-c = Car('kartouche', 'Kartouche, Imp of the Apex', yf=-.66, yr=.62, track=(.78, .80), R=(.33, .42), wide=(.24, .30), pitch=30, rise=.20, fly=True, info_h=(.40, .24), skew=(.04, -.16, .20), number='3',
-        head=-.35, paw=(.02, -.34, .0), hip=((.40, -.40, .34), (.40, .50, .28)), knee=(.12, .10), attribute='WIND', level=3, atk=1400, defense=1500, reach=3.0,
-        lore='Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it finds two hot turbines on the bonnet.')
+X, ZE, RE = .92, .92, .56
+c = Flyer('kartouche', 'Kartouche, Imp of the Apex', yf=-1.02, yr=.62, track=(X, X), R=(RE, .3), info_h=(ZE, ZE), pitch=4, rise=.22, number='3', lean=((90, 0, 0), (90, 0, 0)),
+          head=-.9, hip=((.2, -.5, .85), (.2, .5, .85)), attribute='WIND', level=3, atk=1400, defense=1500, reach=3.0,
+          lore='Too small for the big grid, so it learned to take the inside of every bend. Whoever closes the door on it looks into two hot turbines.')
+w = cv((-2.5, .014), (-2.0, .08), (-1.3, .17), (-.5, .24), (.4, .25), (1.1, .15))
+top = cv((-2.5, .70), (-2.0, .76), (-1.3, .86), (-.5, .98), (.4, 1.02), (1.1, .96))
+bot = cv((-2.5, .68), (-2.0, .63), (-1.3, .57), (-.5, .52), (.4, .56), (1.1, .74))
+mid = cv((-2.5, .69), (-1.3, .70), (.4, .78), (1.1, .84))
+c.fuselage(w, top, bot, mid, -2.5, 1.1, seams=(-1.95, -1.25, .55), steel=-1.95, dorsal=-1.0, tail=(.05, 4., .84), marks=[[(-1.25, .63), (.55, .64)]], ny=56)
+c.canopy(cv((-1.15, .02), (-.85, .115), (-.40, .165), (.05, .16), (.45, .10)), cv((-1.15, .87), (-.85, 1.03), (-.45, 1.18), (-.05, 1.23), (.45, 1.12)), -1.15, .45, bows=(-.75, .0))
+for n in ('FL', 'FR'):
+    c.hoop(n, H=.30, blades=11, plates=5, core=.36, inner=.78)
+for q, n in ((1, 'FL'), (-1, 'FR')):                                            # the engine behind each ring: a long drum that narrows
+    g = lathe([(RE * .80, -.92), (RE * .93, -.86), (RE * .95, -.30), (RE * .88, .35), (RE * .70, .95), (RE * .64, 1.02), (0, 1.02)], 36, 1, 40).rot(x=-90).move(q * X, 0, ZE)
 
-
-# ---- the tray: floor and side pods in one shell
-pod = cv((-.62, .40), (-.40, .50), (-.10, .60), (.25, .58), (.45, .40), (.92, .34))
-top = cv((-.62, .30), (-.3, .36), (.1, .44), (.3, .43), (.5, .36), (.92, .40))
-
-
-def tray(y):
-    w, z = pod(y), top(y)
-    return [(0, .13), (w * .7, .13), (w, .17), (w + .02, .28), (w - .05, z), (w - .16, z + .01), (w * .55, z - .06), (0, .27)]
-
-
-T = c.shell(tray, -.62, .92, 22, nose=(.10, 3., .22), tail=(.10, 3., .26), res=4)
-
-
-def traypaint(t):
-    lacquer(t, .1, .5)
-    side, deck = view(t, 'side'), view(t, 'deck', .0)
-    carbon(t, t.soft(.36 - np.abs(t.x)) * t.soft(t.n[:, 2] - .2) + t.soft(.17 - t.z, .01), .045)
-    white(t, t.band(np.abs(t.x), .385, .02) * t.soft(t.n[:, 2] - .2))
-    k = side.poly([(-.42, .16), (-.20, .16), (.06, .50), (-.16, .50)]) + side.poly([(-.14, .16), (-.08, .16), (.18, .50), (.12, .50)])
-    black(t, k)
-    roundel(t, side, (.16, .295), .105, c.number)
-    belly = View(t, t.x, t.y, smoothstep(-t.n[:, 2], .3, .6))
-    lacquer_ = belly.poly([(-.34, -.60), (.34, -.60), (.26, .10), (-.26, .10)])
-    t.paint(LIME, lacquer_); t.shade(.35, t.hollow * lacquer_, '#2a5a18'); roundel(t, belly, (0, -.30), .19, c.number)
-    t.paint(CYAN, (belly.poly([(-.34, -.60), (.34, -.60), (.26, .10), (-.26, .10)], .03) - lacquer_).clip(0, 1))
-
-
-c.put(T, bones=['hips', 'chest'], paint=traypaint)
-
-# ---- the head: a cowl like a visor, the number plate as its forehead
-hw = cv((-1.02, .34), (-.85, .42), (-.55, .44), (-.25, .36))
-hz = cv((-1.02, .54), (-.85, .70), (-.60, .86), (-.42, .90), (-.25, .82))
-hb = cv((-1.02, .36), (-.7, .36), (-.25, .40))
-
-
-def cowl(y):
-    w, z, b = hw(y), hz(y), hb(y)
-    return [(0, b + .03), (w * .8, b + .02), (w, b + .03), (w + .02, b + (z - b) * .40), (w * .90, b + (z - b) * .80), (w * .60, z - .01), (0, z + .02)]
-
-
-HD = c.shell(cowl, -1.04, -.22, 16, nose=(.20, 3.4, .50), tail=(.10, 3., .62), res=4)
-EYE = [(.085, .590), (.22, .560), (.350, .600), (.372, .700), (.24, .705), (.09, .640)]
-LID = [(.05, .605), (.21, .650), (.385, .690), (.395, .760), (.23, .755), (.06, .690)]
-c.eye(HD, EYE, pupil=(.200, .602), r=.044, lid=LID, dome=.035)
-
-
-def headpaint(t):
-    lacquer(t, .35, .95)
-    H = view(t, 'hood', -.52)
-    # cream forehead with the number, a chequered band behind it
-    k = H.poly([(-.19, -.42), (.19, -.42), (.30, .10), (-.30, .10)])
-    white(t, k)
-    t.paint(BLACK, (H.poly([(-.19, -.42), (.19, -.42), (.30, .10), (-.30, .10)], .018) - k).clip(0, 1))
-    n = view(t, 'deck', -.52).text(c.number, (0, .13), .25, .17, .21, .1)
-    t.paint(BLACK, n).raise_(.004, n)
-    chequers(t, H, .20, .052, 2)
-    f = view(t, 'face')
-    for q in (1, -1):                                                         # nostrils
-        v = f.ink([[(q * .035, .47), (q * .085, .485)]], .026)
-        t.paint('#1a0408', v).raise_(-.01, v)
-    vents(t, view(t, 'side'), (-.47, .60), 3, .16, .024, .052)
-    c.socket(t, .018)
-
-
-c.put(HD, 'head', paint=headpaint)
-
-# ---- the fairing is the jaw: broad, low, turned up at the ends
-jw = cv((-1.22, .44), (-1.02, .56), (-.80, .58))
-
-
-def fairing(y):
-    w = jw(y)
-    return [(0, .10), (w * .7, .10), (w, .13), (w + .02, .22), (w - .02, .31), (w - .09, .30), (w * .62, .25), (0, .25)]
-
-
-J = c.shell(fairing, -1.24, -.68, 9, nose=(.18, 3.5, .22), tail=(.08, 2.5, .20), res=4)
-c.jaw(-.55, .30, 26)
-
-
-def jawpaint(t):
-    lacquer(t, .05, .36)
-    inner = t.soft(t.n[:, 2] - .55, .05) * t.soft(.47 - np.abs(t.x)) * t.soft(t.y + 1.13) * (t.z < .29)
-    t.paint('#2a060a', inner)
-    f = view(t, 'face')
-    white(t, f.poly([(-.30, .115), (.30, .115), (.36, .215), (-.36, .215)]))
-    t.paint(BLACK, f.text(TEAM, (0, .165), .062, .05, .22))
-    black(t, t.soft(.118 - t.z))
-
-
-c.put(J, 'jaw', paint=jawpaint)
-c.maw(.34, -.70, .24, .46, slat=.05)
-c.teeth([(-.36, -.86, .40), (-.24, -.99, .385), (0, -1.03, .38), (.24, -.99, .385), (.36, -.86, .40)], 9, .075, .080, big=lambda k: .8 + .5 * math.exp(-((k - .62) / .2) ** 2))
-c.teeth([(-.40, -.92, .27), (-.26, -1.06, .26), (0, -1.11, .255), (.26, -1.06, .26), (.40, -.92, .27)], 7, .05, .075, down=False, bone='jaw')
-
-# ---- seat, wheel, motor
-def seat(y):
-    k = (y - .08) / .62
-    z = .30 + .16 * k + .52 * max(k - .42, 0) ** 1.3 * 1.6
-    w = .25 - .05 * max(k - .5, 0)
-    lip = .20 * (1 - .95 * max(k, 0) ** 2)
-    return [(0, z - .05), (w * .8, z - .03), (w + .05, z + lip * .6), (w + .055, z + lip), (w + .015, z + lip + .005), (w - .03, z + lip * .45), (w * .6, z + .02), (0, z)]
-
-
-S = c.shell(seat, .08, .74, 11, nose=(.05, 2.5, .34), tail=(.08, 2.5, .92), res=4)
-
-
-def seatpaint(t):
-    black(t, 1.)
-    t.light(.12, t.stripes(t.x, .09, .5) * t.soft(t.n[:, 2] - .3), '#8a90a0')
-    rim = smoothstep(np.abs(t.x), .22, .24) * t.soft(t.n[:, 2] - .55, .05)
-    white(t, rim)
-    V = view(t, 'deck', .50)
-    B = view(t, 'back')
-    roundel(t, B, (0, .60), .13, c.number)
-
-
-c.put(S.use('skin'), 'hips', paint=seatpaint)
-sw = ring(.155, .024, 28, 8, sharp=180) + block((.27, .05, .018), bevel=.006) + lathe([(0, -.02), (.05, -.02), (.05, .02), (0, .025)], 14)
-c.put(sw.rot(x=38).move(0, -.12, .80).use('skin'), 'chest', paint=lambda t: black(t, 1.).paint(LIME, t.soft(.045 - np.hypot(t.x, (t.y + .12) * 1.2)) * (t.n[:, 2] > .4)))
-c.put(tube([(0, -.36, .60), (0, -.12, .79)], [.028, .024], 10, 3).use('metal'), 'chest', paint=lambda t: t.paint(STEEL).shade(.5, t.hollow))
-
-
-def motor(t):
-    t.paint(t.ramp(t.n[:, 2] * .5 + .5, [(0, '#4a525e'), (.6, '#aab3bc'), (1, '#f0f2f2')]))
-    f = t.stripes(t.z, .045, .45) * (np.abs(t.n[:, 2]) < .5) * (t.z > .40)
-    t.paint('#1c1f26', f).raise_(-.012, f)
-    t.paint(LIME, t.soft(t.z - .63)).shade(.4, t.hollow, '#3a2a48')
-
-
-c.put(block((.22, .26, .36), bevel=.03).move(-.44, .22, .50).use('metal'), 'hips', paint=motor)
-c.pipe([(-.44, .06, .56), (-.50, -.10, .50), (-.58, .02, .40), (-.60, .36, .38), (-.58, .72, .46), (-.55, .98, .60)], [.04, .05, .085, .095, .06, .05], mirror=False)
-c.rings(arm=.07, blades=6, H=(.26, .20), tilt=((84, 0, 0), (0, 0, 0)), arms=False)
-for n, (q, k) in SPOTS.items():                                                  # arms that can punch: elbow, forearm
-    c.leg(n, .055 if k == 0 else .06)
-JET = [c.plasma('a', (.16, .96, .30), (0, 1, 0), .55, .09), c.plasma('b', (-.16, .96, .30), (0, 1, 0), .55, .09)]
-c.effects(-3.0, R=.26, back=3, dust=5, wall=6, wallat=1.35, arc=1.3)
-
+    def drum(t, q=q):
+        x, z, y = t.x - q * X, t.z - ZE, t.y; a = np.arctan2(z, x * q)
+        coat(t, NAVY); coat(t, GUN, t.soft(np.abs(((a / (2 * math.pi) * 5) % 1) - .5) - .30, .004) * t.soft(y + .62) * t.soft(.35 - y)); coat(t, GUN, t.soft(y - .35))
+        for y0 in (-.62, .35, .80):
+            seam(t, t.band(y, y0, .012))
+        t.paint('#02050a', t.band(y, .42, .050)); t.paint(ICE, t.band(y, .42, .020))
+        t.paint(ICE1, view(t, 'side').text(c.number, (-.12, ZE + .02), .36, .25, .19)); dots(t, a * RE, y + .70, .14, .009, 1., '#9fb4c8')
+    c.put(g.use('bone'), f'hub{n}', paint=drum)
+    c.put(lathe([(0, -1.95), (.018, -1.80), (.085, -1.35), (.135, -1.10), (.15, -.98), (0, -.98)], 24, 1, 60).rot(x=-90).move(q * X, 0, ZE).use('metal'), f'hub{n}', paint=lambda t: (coat(t, IRON), t.paint('#dfeaf2', t.soft(-1.55 - t.y, .06)), t.paint(ICE, t.band(t.y, -1.12, .016))))
+c.bell('e', (X, .96, ZE), .38, L=.42, flame=1.25, both=True)
+# one arched wing over the pod holds both engines
+c.blade([(.0, -.05, 1.52), (.42, .0, 1.46), (.80, .10, 1.28)], [(.0, .95, 1.62), (.42, .85, 1.52), (.80, .72, 1.30)], [.09, .09, .10], 'hips', seams=([(.45, -.05), (.48, .9)],), n=10)
+c.blade([(0, .0, 1.04), (0, .14, 1.28), (0, .28, 1.54)], [(0, .80, 1.0), (0, .80, 1.28), (0, .85, 1.54)], [.10, .08, .07], 'hips', 'side', both=False, n=8)
+c.blade([(.18, -.70, .72), (.32, -.60, .78), (.48, -.52, .84)], [(.20, .10, .74), (.32, .05, .80), (.48, .0, .86)], [.09, .08, .08], 'chest', n=6)
+c.fx_set(-3.3, R=.22, high=.8, arc=1.4)
 c.stance({})
-c.drive('idle', 84, {0: {}, 12: dict(FLz=.05, FRz=-.04, h=.012, hr=2), 24: dict(FLz=-.03, FRz=.06, hy=7, h=-.01, FLy=-.05, FRy=.03), 36: dict(FLz=.05, FRz=-.03, h=.015, jaw=.35, hp=3, FLy=.02, FRy=-.05), 44: dict(lid=0), 48: dict(lid=1), 52: dict(lid=0),
-                     60: dict(FLz=-.03, FRz=.05, hy=-7, h=-.012, jaw=.08, hp=0), 72: dict(FLz=.03, FRz=-.02, hy=-2, h=.01, FLy=0, FRy=0)}, loop=True, shake=.004)
-# attack: down on all fours, a dash in a bend, up again and a left-right combination with hot tyres
-J1, H = 34, 40
+c.keep = dict(r=8)
+c.drive('idle', 72, {0: {}, 12: dict(z=.05, r=-8, x=.03), 26: dict(z=-.02, r=4), 38: dict(z=.04, r=9, x=-.03), 54: dict(z=0, r=-3)}, loop=True)
+H = 36
 K = {}
-c.burn(K, 6, None, 16, 1.4)
-c.blow(K, H, .9)
-c.drive('attack', 72, {8: dict(p=-20, h=-.03, jaw=0, lid=.6, y=.18, FLz=-.22, FRz=-.22, hp=14), 13: dict(p=-24, y=.28, FLz=-.22, FRz=-.22, FLy=.05, FRy=.05, hp=18, spinR=1.5, spinF=0, yaw=0, x=0, lid=.6),
-                       21: dict(y=-.55, x=.34, yaw=-24, r=8, p=-22, hp=16, FLz=-.22, FRz=-.22, steer=14, spinR=3), 28: dict(y=-1.05, x=.12, yaw=14, r=-4, p=6, hp=0, FLz=-.1, FRz=.05, FLy=.12, FRy=.12, steer=0, jaw=.5, spinF=1, lid=0),
-                       J1: dict(y=-1.42, x=0, yaw=22, p=2, FRy=-.62, FRz=.02, FLy=.10, FLz=.05, tw=-6, by=8, jaw=.7, hy=-10), 36: dict(FRy=-.45, FLy=.14, spinF=4),
-                       H: dict(y=-1.62, yaw=-22, p=-4, FLy=-.66, FLz=-.02, FRy=.08, FRz=.04, tw=6, by=-10, hy=12, jaw=1, hp=4), H + 4: dict(y=-1.64, yaw=-20, FLy=-.60, jaw=.9, spinF=7), H + 12: dict(yaw=-4, FLy=.0, FLz=0, FRy=0, FRz=0, p=3, jaw=.4, by=0, tw=0, hy=0),
-                       62: dict(y=-.12, yaw=0, jaw=.05, p=-3, spinR=3, spinF=8), 67: dict(y=.03, p=1)}, K, hit=H)
-# defend: drops, tucks in behind crossed front wheels
+c.gust(K, 14, c.jets, 2.2, 20); c.blow(K, H)
+c.drive('attack', 68, {8: dict(y=.35, p=-2), 15: dict(y=.1, x=.65, r=-38, yaw=10, z=.12), 24: dict(y=-.8, x=-.6, r=42, yaw=-20, z=.15), H: dict(y=-1.7, x=0, r=-6, yaw=8, p=-4, z=.0), H + 4: dict(y=-1.85, r=0, yaw=0, p=3), H + 12: dict(y=-1.6, p=8, z=.15), 60: dict(y=-.05, p=0, z=.0)}, K, hit=H)
 K = {}
-c.screen(K, 12, 24, .9)
-c.drive('defend', 62, {7: dict(p=4, h=.02), 15: dict(p=-9, h=-.02, y=.14, FLx=-.36, FRx=-.30, FLy=-.24, FRy=-.02, FLz=.10, FRz=-.10, lid=.7, hp=-12, jaw=0, spinF=0), 24: dict(p=-10, y=.17, FLx=-.38, FRx=-.32, FLy=-.24, FRy=-.02, lid=.55, spinF=2, spinR=0),
-                       42: dict(p=-9, y=.16, FLx=-.36, FRx=-.30, FLy=-.24, FRy=-.02, FLz=.10, FRz=-.10, lid=.6, hp=-12, spinF=5), 52: dict(p=3, FLx=.03, FRx=-.03, FLy=0, FRy=0, FLz=.02, FRz=.02, hp=3, y=0, jaw=.3, lid=0)}, K, guard=(14, 44))
-# summon: comes in on two wheels through a bend, spins once and stands up
+c.screen(K, 10, 22, .9)
+c.drive('defend', 58, {6: dict(z=.04), 15: dict(p=-14, y=.35, z=.10, spinF=2), 27: dict(p=-15, y=.38, z=.12, r=-14, spinF=5), 41: dict(p=-14, y=.35, z=.10, r=0, spinF=8), 51: dict(p=2, y=0, z=.02), 58: dict(spinF=9)}, K, guard=(14, 43))
 K = {}
-c.burn(K, 10, None, 18, 1.2, 1.1, .3)
-c.drive('summon', 60, {0: dict(y=2.6, x=.9, yaw=-28, p=-26, hp=18, FLz=-.22, FRz=-.22, lid=.4, r=6), 12: dict(y=.55, x=.35, yaw=-50, p=-26, r=14, steer=20), 20: dict(y=.05, x=.02, yaw=-190, r=4, p=-24, FLz=-.22, FRz=-.22, steer=0), 28: dict(y=0, x=0, yaw=-335, r=-5, p=-16, FLz=-.22, FRz=-.22, hp=12, lid=.4),
-                       34: dict(yaw=-360, r=0, p=12, FLz=.12, FRz=.18, hp=0, jaw=.6, lid=0, spinF=.6), 40: dict(p=9, FLz=.16, FRz=.02, FLy=-.12, jaw=1, hp=5), 50: dict(p=-2, FLz=-.02, FRz=-.02, FLy=0, jaw=.1, hp=0), 60: dict(yaw=-360)}, K)
+c.gust(K, 1, c.jets, 2.2, 16)
+c.drive('summon', 58, {0: dict(y=3.6, x=1.2, z=.7, r=-60, yaw=20), 12: dict(y=1.0, x=-.5, z=.5, r=50, yaw=-14), 22: dict(y=-.3, x=.1, z=.1, r=-20, yaw=4, p=6), 32: dict(y=0, x=0, z=.12, r=8, p=6, yaw=0), 46: dict(r=0, p=0, z=0)}, K)
 
 if __name__ == '__main__':
-    c.finish(card=dict(clip='summon', frame=40, yaw=30, pitch=24, zoom=1.16, shift=(-.05, 0)), ao_tint='#1c2a20')
+    c.finish(card=dict(clip='attack', frame=16, yaw=24, pitch=-3, zoom=1.2, fov=46), ao_tint='#0a1422')

@@ -1,35 +1,35 @@
 {
   "slug": "tintamar",
-  "name": "Tintamar, Boar of the First Bell",
+  "name": "Tintamar, the First Bell",
   "deck": "Clockwork",
   "role": "medium",
   "attribute": "FIRE",
-  "type": "Machine Beast",
+  "type": "Machine",
   "level": 6,
   "atk": 2500,
   "defense": 1700,
   "accent": "#ffb43c",
   "range": "melee",
   "reach": 3.8,
-  "lore": "He was set for the morning of a battle that was called off. Nobody told him. He has rung in that morning every day since, and every day somebody loses.",
+  "lore": "It was set for the morning of a battle that was called off. Nobody told it. It has rung in that morning every day since, and every day somebody loses.",
   "model": "tintamar.glb",
   "art": "tintamar_art.png",
-  "tris": 27462,
-  "bones": 31,
+  "tris": 18838,
+  "bones": 22,
   "size": [
-    1.9,
-    2.05,
-    2.51
+    5.08,
+    3.31,
+    3.76
   ],
   "min": [
-    -0.95,
-    -0.99,
-    -0.03
+    -2.54,
+    -1.65,
+    0.1
   ],
   "max": [
-    0.95,
-    1.05,
-    2.49
+    2.54,
+    1.65,
+    3.86
   ],
   "clips": {
     "idle": {
@@ -37,20 +37,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.8,
+      "seconds": 3.333,
       "loop": false,
-      "hit": 1.4
+      "hit": 1.6
     },
     "defend": {
       "seconds": 2.2,
       "loop": false,
       "guard": [
         0.5,
-        1.533
+        1.567
       ]
     },
     "summon": {
-      "seconds": 2.8,
+      "seconds": 3.2,
       "loop": false
     }
   },

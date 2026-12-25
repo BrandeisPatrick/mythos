@@ -9,7 +9,7 @@ m = Monster('krullor', 'Krullor, Ring of Knuckles', deck='Candy', role='small', 
             atk=1800, defense=1200, accent='#ff9fc8', range='melee', reach=3.2,
             lore='They fried him twice and he asked for a third time. The hole in the middle is where his fear used to be.')
 RR, r_, Z = .52, .265, 1.56                                                # the ring: radius to the middle of the dough, its thickness, its height
-HIP, FOOT, SH, EL, WR, H, S = (.24, .90), (.42, .18), (.74, 1.74), (1.13, 1.64), (1.50, 1.54), .27, .18
+HIP, FOOT, SH, EL, WR, H, S = (.25, .92), (.44, .215), (.74, 1.74), (1.13, 1.64), (1.50, 1.54), .27, .215
 m.bone('root', (0, 0, 0), (0, 0, .25))
 m.bone('hips', (0, 0, .90), (0, 0, 1.13), 'root')
 m.bone('body', (0, 0, 1.13), (0, 0, 1.78), 'hips')
@@ -77,7 +77,6 @@ def front(t):
     q = np.hypot(t.x, t.y)
     w = t.soft(.020 - np.abs(q - RR - .10 * np.sin(a * 9)), .004) * smoothstep(-t.n[:, 1], .2, .5)             # one thread of dark chocolate, thrown to and fro
     t.shade(.4, t.soft(.034 - np.abs(q - RR - .10 * np.sin(a * 9) + .008), .010) * smoothstep(-t.n[:, 1], .2, .5), WINE).paint('#4a1a22', w).raise_(.012, w)
-    seal(t, (0, 1.10), .19, 'front', FRUIT)
 
 
 m.add(place(icing(gl, glaze('#d8407c', '#861346', '#ff86b4', more=front))), 'body')
@@ -95,7 +94,7 @@ for q in (st, ge):
 HC, HS = np.array((0, -.20, Z + RR + .185)), 1.12
 hl = helm(keel=PINK, beak=.02).scale(HS).move(*HC)
 m.add(hl.copy(), 'head')
-slits(m, 'head', hl, HC + (.074, -.20, .056), (.40, -1, .05), .058, -14, .38, socket=1.0)
+slits(m, 'head', hl, HC + (.074, -.20, .056), (.40, -1, .05), .064, -14, .42, socket=1.0, out=.002)
 hh = lambda x, y, z: tuple(HC + np.array((x, y, z)) * HS)
 m.add(horn([hh(.12, .0, .10), hh(.27, .02, .16), hh(.40, .08, .30), hh(.40, .20, .52)], [.075, .070, .045, 0], (.14,)), 'head', mirror=True)
 m.add(icing(lathe([(0, 0), (.30, .0), (.33, .05), (.29, .13), (.20, .17), (0, .17)], 30, 2), lambda t: (temper(t), t.paint(TRIM, t.band(t.z, .15, .03, .004)))).rot(10).move(0, -.12, Z + RR - .06), 'head')
@@ -106,11 +105,12 @@ for q in storey(.30, .22, 7, (FRUIT, WET, LITE), 4, (.0, .09), .22, 34):
     m.add(q.aim(np.array((SH[0] - .02, .02, SH[1] + .02)), SA, (0, -1, 0)), 'arm1.L', mirror=True)
 s0 = np.array((SH[0] - .02, .02, SH[1] + .02)) + SA * .20
 m.add(horn([s0, s0 + SA * .14 + (.02, .02, .03), s0 + SA * .27 + (0, .08, .14), s0 + SA * .28 + (-.02, .18, .32)], [.11, .09, .055, 0], (.12,)), 'arm1.L', mirror=True)
-knight(m, HIP, FOOT, SH, EL, WR, H, S, bulk=1.0, trunk=False, suit=twisted(3), cuff=1.12)
+knight(m, HIP, FOOT, SH, EL, WR, H, S, bulk=1.0, trunk=False, suit=noir(.4, 2.2), cuff=1.12, shut=True, root=.3)
+m.add(dough(ball((.27, .25, .26), 16, 10).move(SH[0] - .05, .02, SH[1]), noir(.4, 2.2)), 'body', mirror=True)
 m.add(dough(fuse([tube([(0, .0, 1.02), (0, .0, .94), (0, .0, .82)], [(.22, .13), (.27, .18), (.20, .16)], 18, 3, up=(0, 1, 0)), tube([(-.24, .0, .92), (0, 0, .94), (.24, 0, .92)], [.17, .18, .17], 14, 3)], .04, 4, 900), noir(.2, 1.4)), 'hips')
 d_ = np.subtract((WR[0], 0, WR[1]), (EL[0], .03, EL[1]))
 d_ = d_ / np.linalg.norm(d_)
-kn = talons([[(-.05 * H, y * H, .95 * H), (.10 * H, y * 1.08 * H, 1.45 * H), (.30 * H, y * 1.15 * H, 1.95 * H)] for y in (-.46, 0, .46)], .24 * H)
+kn = talons([[(-.02 * H, y * H, .95 * H), (.02 * H, y * 1.35 * H, 1.45 * H), (.10 * H, y * 1.85 * H, 1.98 * H)] for y in (-.47, 0, .47)], .27 * H)
 m.add(kn.aim((WR[0], 0, WR[1]), d_, (0, 0, 1)), 'hand.L', mirror=True)
 bp = np.array([(-.13, .12), (0, .15), (.13, .12), (.11, -.10), (0, -.30), (-.11, -.10)])
 for x, y, a_ in ((0, -.215, 0), (.20, -.12, 50)):
@@ -123,7 +123,7 @@ doily(m, 'fx_ward', (0, -1.25, 1.3), 1.15)
 
 # ---- moves
 UP = .18
-m.stance(P(m, stand(m, {'hips': dict(loc=(0, 0, -.07), rot=(3, 0, 20)), 'body': (4, 0, 18)}, (.48, -.30, .18), (-.46, .30, .18), (14, -18)),
+m.stance(P(m, stand(m, {'hips': dict(loc=(0, 0, -.07), rot=(3, 0, 20)), 'body': (4, 0, 18)}, (.54, -.32, .215), (-.52, .32, .215), (14, -18)),
            L=(1.02, -.62, 1.36 + UP), R=(-.30, -1.04, 1.36 + UP), out=(.9, .3, -.5), hold=0))
 m.ik('foot.L', ('leg1.L', 'leg2.L', 'foot.L'))
 m.ik('foot.R', ('leg1.R', 'leg2.R', 'foot.R'))
