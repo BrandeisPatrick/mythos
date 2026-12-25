@@ -1,14 +1,13 @@
 /* Cards, and the letters and signs of the whole game. */
-/* The letters: Alegreya on the printed cards (small capitals for names and words, roman for sentences; tools/fonts.py), Eczar for great words of the page, Asap for everything else there. All are cut for the game (open licences, assets/fonts): only the
+/* The letters: Alegreya on the printed cards (small capitals for names and words, roman for sentences; tools/fonts.py), and for the great words of the page; Asap for everything else there. All are cut for the game (open licences, assets/fonts): only the
    letters it needs, figures of one height and one width, and capitals that stand in the middle of their line. */
 @font-face{font-family:"Alegreya SC";font-weight:700 900;font-display:swap;src:url(../assets/fonts/alegreya-sc-800.woff2) format("woff2")}
 @font-face{font-family:Alegreya;font-weight:400 600;font-display:swap;src:url(../assets/fonts/alegreya-500.woff2) format("woff2")}
 @font-face{font-family:Alegreya;font-weight:700 900;font-display:swap;src:url(../assets/fonts/alegreya-800.woff2) format("woff2")}
 @font-face{font-family:Alegreya;font-weight:400 600;font-style:italic;font-display:swap;src:url(../assets/fonts/alegreya-500i.woff2) format("woff2")}
-@font-face{font-family:Eczar;font-weight:700 800;font-display:swap;src:url(../assets/fonts/eczar-750.woff2) format("woff2")}
 @font-face{font-family:Asap;font-weight:500;font-display:swap;src:url(../assets/fonts/asap-500.woff2) format("woff2")}
 @font-face{font-family:Asap;font-weight:700;font-display:swap;src:url(../assets/fonts/asap-700.woff2) format("woff2")}
-:root{--caps:"Alegreya SC",Georgia,serif;--book:Alegreya,Georgia,serif;--big:Eczar,Georgia,serif;--text:Asap,"Segoe UI",system-ui,sans-serif}
+:root{--caps:"Alegreya SC",Georgia,serif;--book:Alegreya,Georgia,serif;--big:var(--caps);--text:Asap,"Segoe UI",system-ui,sans-serif}
 /* the signs, one picture each (also used by game/table.css) */
 :root{
   --i-atk:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.500 3.500l-1 5.200-9 9-4.200-4.200 9-9zM4 13l7 7M7 17l-3.500 3.500%22/%3E%3C/svg%3E");
@@ -93,7 +92,7 @@
 .card .metal{inset:0;background:linear-gradient(112deg,#fff0 36%,#fffbe6d9 47%,#ffe9b0b3 52%,#fff0 64%) calc(50% + var(--px,0)*90%) calc(50% + var(--py,0)*60%)/280% 280%;-webkit-mask:var(--gm) 0 0/100% 100%;mask:var(--gm) 0 0/100% 100%}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,#fff0 38%,#ffffff5c 48%,#ffffff1f 54%,#fff0 64%) calc(50% + var(--px,0)*110%) calc(50% + var(--py,0)*70%)/300% 300%;opacity:calc(.12 + var(--tilt,0)*.8)}/* the varnish */
 .card.back{background:url(../assets/cards/back.webp) 0 0/100% 100%}
-@container card (max-width:259px){.card .say:not(.tale){display:none}.card .full{display:inline-flex}}
+@container card (max-width:199px){.card .say:not(.tale){display:none}.card .full{display:inline-flex}}
 @container card (max-width:170px){
   .card :is(.full,.say,.metal){display:none}.card .brief{display:inline-flex;flex-wrap:nowrap;font-size:calc(var(--q)*.68);letter-spacing:0;gap:.1em .22em;padding:0;white-space:nowrap}.card .brief:has(.w+.s){font-size:calc(var(--q)*.6)}
   .card .fine{display:flex;align-items:center;justify-content:center;text-align:center;font:500 calc(var(--q)*var(--fine,.27))/1.06 var(--book);text-wrap:balance}.card .fine.tale{font-style:italic}.card .rule{display:block;background:linear-gradient(90deg,#0000,#8a6b3a 18% 82%,#0000) 50%/100% 18% no-repeat}.card .rule::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--q)*.13);height:calc(var(--q)*.13);background:#8a6b3a;box-shadow:0 0 0 calc(var(--q)*.04) #f4edde;transform:translate(-50%,-50%) rotate(45deg)}
