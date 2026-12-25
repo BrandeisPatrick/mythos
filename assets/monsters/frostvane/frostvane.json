@@ -12,22 +12,22 @@
   "lore": "Sailors swore the silver vane on the northern cape always pointed towards the coming winter. They were right to fear the day it turned its head and looked at them.",
   "model": "frostvane.glb",
   "art": "frostvane_art.png",
-  "tris": 112238,
-  "bones": 140,
+  "tris": 51260,
+  "bones": 58,
   "size": [
-    5.37,
-    3.58,
-    3.53
+    5.49,
+    4.98,
+    4.01
   ],
   "min": [
-    -2.72,
-    -1.15,
-    0.0
+    -2.75,
+    -2.19,
+    -0.05
   ],
   "max": [
-    2.65,
-    2.43,
-    3.54
+    2.75,
+    2.8,
+    3.96
   ],
   "clips": {
     "idle": {
@@ -35,20 +35,20 @@
       "loop": true
     },
     "attack": {
-      "seconds": 2.6,
+      "seconds": 2.4,
       "loop": false,
-      "hit": 1.533
+      "hit": 1.267
     },
     "defend": {
       "seconds": 2.2,
       "loop": false,
       "guard": [
-        0.467,
-        1.567
+        0.5,
+        1.533
       ]
     },
     "summon": {
-      "seconds": 2.133,
+      "seconds": 2.2,
       "loop": false
     }
   },

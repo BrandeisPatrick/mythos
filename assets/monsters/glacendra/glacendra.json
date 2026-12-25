@@ -1,0 +1,58 @@
+{
+  "slug": "glacendra",
+  "name": "Glacendra, Rider of the Long Winter",
+  "deck": "Dragon",
+  "role": "fusion",
+  "attribute": "WATER",
+  "type": "Dragon",
+  "level": 8,
+  "atk": 3000,
+  "defense": 2600,
+  "accent": "#8fe8ff",
+  "range": "melee",
+  "reach": 4.0,
+  "lore": "On the last night of the year the archer went out to the wyvern, and in the morning one set of tracks led back. It has four feet and the stride of someone who is no longer in a hurry.",
+  "model": "glacendra.glb",
+  "art": "glacendra_art.png",
+  "tris": 57192,
+  "bones": 84,
+  "size": [
+    6.91,
+    6.0,
+    4.59
+  ],
+  "min": [
+    -3.46,
+    -0.94,
+    0.02
+  ],
+  "max": [
+    3.46,
+    5.06,
+    4.61
+  ],
+  "clips": {
+    "idle": {
+      "seconds": 3.0,
+      "loop": true
+    },
+    "attack": {
+      "seconds": 2.467,
+      "loop": false,
+      "hit": 1.2
+    },
+    "defend": {
+      "seconds": 2.267,
+      "loop": false,
+      "guard": [
+        0.5,
+        1.6
+      ]
+    },
+    "summon": {
+      "seconds": 2.4,
+      "loop": false
+    }
+  },
+  "_warn": []
+}
