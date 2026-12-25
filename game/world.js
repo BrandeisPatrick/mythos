@@ -126,7 +126,7 @@ function dress(o, u, el, dark, slug) {
   }
   if (kind === 'glow') { o.material = new THREE.MeshBasicMaterial({ vertexColors: colors, map: src.map }); o.material.color.setScalar(1.7); }
   else {
-    o.material = surface(kind, src, o.geometry, { slug, small });
+    o.material = surface(kind, src, o.geometry, { small });
     if (src.map) src.map.anisotropy = 8;
     o.castShadow = o.receiveShadow = true; o.customDepthMaterial = dark;
   }
