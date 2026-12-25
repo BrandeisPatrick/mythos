@@ -1,0 +1,109 @@
+{
+"tips": [
+"Bring your rival from 80 life to 0.",
+"You may summon one monster each turn.",
+"Small monsters are free. Great ones cost one or two of yours.",
+"The higher attack wins, and the difference is lost as life.",
+"No monster in the way? Attack your rival directly.",
+"A monster in defence protects your life.",
+"Set a card face down. Your rival has to guess.",
+"Tap any card to read what it does.",
+"Your deck has a power of its own. It works while its card lies on the table.",
+"Tap a graveyard to see which cards are gone.",
+"Great monsters need others first. Fill the table early."
+],
+"decks": {
+"Kitchen": [
+"Kitchen",
+"You are the chef of the last kitchen on the road. Gather, cook, serve."
+],
+"Topology": [
+"Topology",
+"A dragon that is one endless line. Every loop makes it stronger."
+],
+"Sports": [
+"Sports",
+"You manage the last team of the league. Draft, train, win the cup."
+],
+"Dragon": [
+"Dragon",
+"A rider can win one dragon in a lifetime. When the bond holds, the two are one."
+],
+"Dino": [
+"Dino",
+"A nest in the last warm valley. Bring your young through."
+],
+"Garden": [
+"Plant",
+"One garden, one year. What you plant in spring is a giant by autumn."
+],
+"Tech": [
+"Tech",
+"One magnet broke into pieces. The pieces want to be whole again."
+],
+"Clockwork": [
+"Clockwork",
+"The tower clock has stood at five to twelve for a hundred years. Bring back its parts."
+],
+"Candy": [
+"Cake",
+"A cake so high that it became a castle. Every guest brings a tier."
+],
+"Undead": [
+"Undead",
+"A boarding school whose pupils never went home."
+],
+"Puppet": [
+"Puppet",
+"The master of the theatre is gone. The strings still move."
+],
+"Shadow": [
+"Yokai",
+"At dusk the forgotten things of a shrine wake and walk in a parade."
+],
+"Egypt": [
+"Egypt",
+"Every treasure in the tomb is an insect asleep. Break the seal, and it opens its wings."
+],
+"Myth": [
+"Greek",
+"A temple broken in the war. Every stone that wakes brings it closer to standing."
+],
+"Norse": [
+"Norse",
+"The beasts of the world tree. When winter comes, they fight for it to the last."
+],
+"Trooper": [
+"Trooper",
+"Planet 27 must be held until the last ship has landed."
+],
+"Starship": [
+"Starship",
+"The Dawn Yard sends one scout. The whole fleet follows."
+],
+"Racer": [
+"Racer",
+"One night race above the city. Every lap the engine gets hotter."
+],
+"Pixel": [
+"Pixel",
+"An old arcade machine, left on overnight. Level one begins."
+],
+"Fish": [
+"Shark",
+"Blood in the water. The small one hunts, and the bigger one comes for it."
+],
+"Magician": [
+"Magician",
+"A library at night. The ink spills, and what is written wakes up."
+],
+"Bird": [
+"Bird",
+"The flock flies south, and one condor breaks the storm for all."
+],
+"Hero": [
+"Hero",
+"One nameless hero. Every mask is somebody he could not save."
+]
+}
+}
