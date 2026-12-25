@@ -30,7 +30,7 @@ two wet eyes, teeth, claws, and at most one great display form: dome, frill, cre
 | --- | --- | --- | --- | --- | --- | --- |
 | `stegorin` 3 | Stegosaurus stenops | arched back, plates, four spikes | rows of low cones, barred legs | plates: a frond of fern in each | wall that hits with the tail | itself |
 | `domelet` 4 | Pachycephalosaurus | upright biped with a dome | fawn dapples | dome: a coiled sea shell, seen from above | ram | itself |
-| `pipraptor` 4 | Velociraptor | feathered runner, wings, tail fan | hawk barring | great claws, quills, a drop on every feather | leap | itself, `karnoth` |
+| `pipraptor` 4 | Velociraptor | feathered runner, wings, tail fan | hawk barring | great claws, quills, a drop on every tail feather | leap | itself, `karnoth` |
 | `ankylord` 5 | Ankylosaurus | low, broad, flank spikes | giraffe net between bone buttons | tail club: a beetle | fortress | itself, `tarrok` |
 | `lyrhadon` 6 | Parasaurolophus walkeri | long curved horn | okapi bars on haunch and arm | horn: dragonflies | ranged: its call | `cornuphon`, `pterastorm` |
 | `tricerion` 7 | Triceratops horridus | frill laid back, three horns | dark back, low cones | frill: stained panes round two false eyes, on both faces | charge | itself |
